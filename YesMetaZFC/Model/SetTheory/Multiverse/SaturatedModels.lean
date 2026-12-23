@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.Saturation
 import YesMetaZFC.Model.SetTheory.Countable
 import YesMetaZFC.Model.Henkin.StrongCompleteness
 import YesMetaZFC.Logic.Arithmetic.Recursive.Universal
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_OmegaPower
 /-! # 自然数指标超幂中可数型的实现
@@ -26,7 +27,7 @@ theoremₛ tail_ultrafilter_l : ∃ U : Filter Nat, U.IsUltrafilter ∧ ∀ k, U
     inter_mem := fun {_ _} ⟨n, h⟩ ⟨m, g⟩ => ⟨max n m, fun i hi =>
       ⟨h i (Nat.le_trans (Nat.le_max_left ..) hi), g i (Nat.le_trans (Nat.le_max_right ..) hi)⟩⟩ }
   have proper : F.Proper := fun ⟨n, h⟩ => h n (Nat.le_refl n)
-  obtain_dep ⟨U, u, ext⟩ := Filter.tarski_filter_extension_l F proper
+  haveₛ⟨U, u, ext⟩ := Filter.tarski_filter_extension_l F proper
   exact ⟨U, u, fun k => ext _ ⟨k, fun _ => id⟩⟩
 
 theoremₛ choice_witness_l (U : Filter Nat) : Witness_m M U :=
@@ -101,7 +102,7 @@ noncomputable def Gh_accept_d (e n : Nat) : Prop := ∃ t k,
 
 theoremₛ gh_accept_index_l {P} (h : Arithmetic.Recursive.Ce_d P) :
     ∃ e, ∀ n, P n ↔ Gh_accept_d e n := by
-  obtain_dep ⟨f, hf, check⟩ := h
+  haveₛ⟨f, hf, check⟩ := h
   obtain ⟨c, rfl⟩ := Arithmetic.PrimitiveRecursive.complete_m hf
   refine ⟨Arithmetic.Recursive.Universal.index_l c, fun n => (check n).trans ⟨?_, ?_⟩⟩
   · rintro ⟨t, hit⟩
@@ -140,13 +141,13 @@ theoremₛ gh_countable_hull_l (M) (sat : Mv_saturated_d M) (f : Nat → M.Carri
       Mv_saturated_d A.structure_m ∧ ∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e := by
   let R : Hull_requests_d M := fun i d η a => ∀ φ : OpenFormula ℒ (.set :: d),
     Gh_accept_d i (formula_encode pure_symbols_l φ) → φ.satisfies (η.pushFree a)
-  obtain_dep ⟨A, elem, seed, enum, closed⟩ := countable_elementary_with_l M f R
+  haveₛ⟨A, elem, seed, enum, closed⟩ := countable_elementary_with_l M f R
   refine ⟨A, elem, seed, ?_, enum⟩
   intro d η p rec finite
   obtain ⟨i, hi⟩ := gh_accept_index_l rec.1
   have accept (φ : OpenFormula ℒ (.set :: d)) : p φ ↔ Gh_accept_d i (formula_encode pure_symbols_l φ) := by
     refine ⟨fun h => (hi _).mp ⟨φ, h, rfl⟩, fun h => ?_⟩
-    obtain_dep ⟨ψ, hp, eq⟩ := (hi _).mpr h
+    haveₛ⟨ψ, hp, eq⟩ := (hi _).mpr h
     exact (formula_encode_injective _ eq) ▸ hp
   let ν := η.map A.incl_m.map
   have read (φ : OpenFormula ℒ (.set :: d)) (a : A.structure_m.Carrier .set) :
@@ -161,11 +162,11 @@ theoremₛ gh_countable_hull_l (M) (sat : Mv_saturated_d M) (f : Nat → M.Carri
 /-- 每个一致的纯隶属理论都有可数可计算饱和模型。取 T 为纯 ZFC 即得复宇宙的非空性所需模型。 -/
 theoremₛ gh_ccsm_exists_l (T : Theory ℒ) (hc : Derives.Consistent T (free := []) []) :
     ∃ M : FirstOrder.Structure.{0,0,0,0} ℒ, Mv_ccsm_d T M := by
-  obtain_dep ⟨M, model, _⟩ := Completeness.enumerated_model_m (schedule pure_symbols_l) hc
-  obtain_dep ⟨U, u, tail⟩ := Ultrapower.tail_ultrafilter_l
+  haveₛ⟨M, model, _⟩ := Completeness.enumerated_model_m (schedule pure_symbols_l) hc
+  haveₛ⟨U, u, tail⟩ := Ultrapower.tail_ultrafilter_l
   let P := Ultrapower.structure_m M U
   obtain ⟨a⟩ := P.nonempty .set
-  obtain_dep ⟨A, elem, _, sat, enum⟩ := gh_countable_hull_l P (gh_power_saturated_l M u tail) (fun _ => a)
+  haveₛ⟨A, elem, _, sat, enum⟩ := gh_countable_hull_l P (gh_power_saturated_l M u tail) (fun _ => a)
   exact ⟨A.structure_m, by
     balance [Iff.mpr, A.models_iff_m, Ultrapower.models_iff_m, Ultrapower.choice_witness_l], sat, enum⟩
 

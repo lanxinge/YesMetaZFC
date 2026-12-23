@@ -18,8 +18,8 @@ private theoremₛ dj_stationary_complement_l {κ F A B} (club : Oc_club_filter_
   classical
   constructor
   · intro stat bf
-    obtain_dep ⟨_, C, hc, cb⟩ := (club B).mp bf
-    obtain_dep ⟨x, xa, xc⟩ := stat.2 C hc
+    haveₛ⟨_, C, hc, cb⟩ := (club B).mp bf
+    haveₛ⟨x, xa, xc⟩ := stat.2 C hc
     exact ((diff x).mp (cb x xc)).2 xa
   · intro no
     refine ⟨ak, fun C hc => Classical.byContradiction fun miss => no ((club B).mpr
@@ -29,8 +29,8 @@ private theoremₛ dj_stationary_complement_l {κ F A B} (club : Oc_club_filter_
 theoremₛ Dj_stage_d.stationary_l (Z : M.Models ZF) {κ F X U A}
     (club) (cut : Ra_cut_d F X U) (st : Dj_stage_d κ X U)
     (ax : M.mem A X) (stat : Oc_stationary_d κ A) : M.mem A F := by
-  obtain_dep ⟨a, oa, lev⟩ := st.level
-  obtain_dep ⟨B, bx, diff⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1.exists_l
+  haveₛ⟨a, oa, lev⟩ := st.level
+  haveₛ⟨B, bx, diff⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1.exists_l
     (ZF.modelsKP Z) .diff st.index ax st.index
   rcases st.ultra.decides A B ax stat.1 bx diff with au | bu
   · balance [cut.1]
@@ -52,19 +52,19 @@ theoremₛ dj_club_of_stationary_l {ω κ F a X U}
   have tr := ja_value_trans_l K lev
   have fact {A} (au : M.mem A U) := (club A).mp (cut.1 A au).2
   have meet {A B} (au : M.mem A U) (hb : Oc_club_d κ B) : ∃ x, M.mem x A ∧ M.mem x B := by
-    obtain_dep ⟨_, C, hc, ca⟩ := fact au
-    obtain_dep ⟨E, he, inter⟩ := oc_inter_club_l I z hw wk reg hc hb
-    obtain_dep ⟨x, xe, _⟩ := he.2 ω wk
+    haveₛ⟨_, C, hc, ca⟩ := fact au
+    haveₛ⟨E, he, inter⟩ := oc_inter_club_l I z hw wk reg hc hb
+    haveₛ⟨x, xe, _⟩ := he.2 ω wk
     exact ⟨x, ca x ((inter x).mp xe).1, ((inter x).mp xe).2⟩
   have ultra : Sf_ultra_d X κ U := by
     refine ⟨⟨fun _ h => (fact h).1, cut.2 κ kx ((club κ).mpr
       ⟨fun _ h => h, κ, oc_self_club_l reg.isLimitOrdinal, fun _ h => h⟩), ?_⟩, ?_, ?_, ?_⟩
     · intro A B au bu
-      obtain_dep ⟨ak, C, hc, ca⟩ := fact au
-      obtain_dep ⟨_, D, hd, db⟩ := fact bu
-      obtain_dep ⟨T, ht, both⟩ := oc_inter_club_l I z hw wk reg hc hd
+      haveₛ⟨ak, C, hc, ca⟩ := fact au
+      haveₛ⟨_, D, hd, db⟩ := fact bu
+      haveₛ⟨T, ht, both⟩ := oc_inter_club_l I z hw wk reg hc hd
       let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem ..}
-      obtain_dep ⟨E, ex, inter⟩ := ja_separation_l z oa lev (cut.1 A au).1 φ
+      haveₛ⟨E, ex, inter⟩ := ja_separation_l z oa lev (cut.1 A au).1 φ
         ⟨fun _ => B, fun _ => B⟩ (fun _ => (cut.1 B bu).1)
       have read x : M.mem x E ↔ M.mem x A ∧ M.mem x B := inter x
       exact ⟨E, cut.2 E ex ((club E).mpr ⟨fun x hx => ak x ((read x).mp hx).1, T, ht, fun x hx =>
@@ -72,7 +72,7 @@ theoremₛ dj_club_of_stationary_l {ω κ F a X U}
         fun x hx => ((read x).mp hx).1, fun x hx => ((read x).mp hx).2⟩
     · balance via []
     · intro A B au bx bk ab
-      obtain_dep ⟨_, C, hc, ca⟩ := fact au
+      haveₛ⟨_, C, hc, ca⟩ := fact au
       exact cut.2 B bx ((club B).mpr ⟨bk, C, hc, fun x hx => ab x (ca x hx)⟩)
     · intro A B ax ak bx diff
       by_cases bf : M.mem B F
@@ -82,25 +82,25 @@ theoremₛ dj_club_of_stationary_l {ω κ F a X U}
   refine ⟨⟨a, oa, ja_value_trace_l K oa lev cut⟩, reg.isCardinal.1, kx, ultra, ?_, ?_⟩
   · intro A f au fx fn down
     have ak := (fact au).1
-    obtain_dep ⟨J, ns⟩ := ns_ideal_exists_l z κ
+    haveₛ⟨J, ns⟩ := ns_ideal_exists_l z κ
     have pos := (ns_pos_iff_stationary_l ns A).mpr ⟨ak, fun _ hc => meet au hc⟩
     obtainₛ g, res := ⟪f ↾ A⟫ using I
     have fg := fn0_of_function_l k (res.isSetFunctionFromTo (fn0_function_l k fn) ak)
     have fg' := fg.retarget_l (C := κ) fun i y iy =>
       reg.isCardinal.1.transitive i (ak i (fg.bound_l iy).1) y (down i y (fg.bound_l iy).1 ((res.2 i y).mp iy).2)
-    obtain_dep ⟨y, T, yk, tp, row⟩ := ns_normal_l I Z hw wk reg ns A g pos fg'
+    haveₛ⟨y, T, yk, tp, row⟩ := ns_normal_l I Z hw wk reg ns A g pos fg'
       (fun i v hi iv => down i v hi ((res.2 i v).mp iv).2)
-    obtain_dep ⟨B, bx, fiber⟩ := cl.exists_l k .fiber fx (tr κ kx y yk) fx
+    haveₛ⟨B, bx, fiber⟩ := cl.exists_l k .fiber fx (tr κ kx y yk) fx
     have stat : Oc_stationary_d κ B := by
       refine ⟨fun i hi => (fn.bound_l ((fiber i).mp hi)).1, fun C hc => ?_⟩
-      obtain_dep ⟨i, it, ic⟩ := ((ns_pos_iff_stationary_l ns T).mp tp).2 C hc
+      haveₛ⟨i, it, ic⟩ := ((ns_pos_iff_stationary_l ns T).mp tp).2 C hc
       exact ⟨i, (fiber i).mpr ((res.2 i y).mp ((row i).mp it).2).2, ic⟩
     exact ⟨y, B, yk, by balance [cut.2, dec] , fun i => (fiber i).mp⟩
   · intro x xk
     let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪y ∈ x⟫, delta0 := deltaₛ .mem ..}
-    obtain_dep ⟨B, bx, read⟩ := ja_separation_l z oa lev kx φ
+    haveₛ⟨B, bx, read⟩ := ja_separation_l z oa lev kx φ
       ⟨fun _ => x, fun _ => x⟩ (fun _ => tr κ kx x xk)
-    obtain_dep ⟨C, hc, tail⟩ := oc_tail_club_l k reg.isLimitOrdinal xk
+    haveₛ⟨C, hc, tail⟩ := oc_tail_club_l k reg.isLimitOrdinal xk
     have eq := z.1.eq_of_same_members C B fun i => (tail i).trans (read i).symm
     subst C
     exact ⟨B, cut.2 B bx ((club B).mpr ⟨hc.1.1, B, hc, fun _ h => h⟩), fun i hi => ((tail i).mp hi).2⟩
@@ -112,20 +112,20 @@ theoremₛ Dj_club_top_d.split_l {ω κ F b B W}
       (∀ x, M.mem x D ↔ M.mem x κ ∧ ¬ M.mem x A) ∧ Oc_stationary_d κ A ∧ Oc_stationary_d κ D := by
   classical
   let K := ZF.models_kpi_l z
-  obtain_dep ⟨ob, lb, cb, ib, all⟩ := top
+  haveₛ⟨ob, lb, cb, ib, all⟩ := top
   have st := ib.stage_l z
-  obtain_dep ⟨s, os, bs⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨Y, lev⟩ := ja_value_exists_l K F s
+  haveₛ⟨s, os, bs⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨Y, lev⟩ := ja_value_exists_l K F s
   haveₛ step := ja_successor_l via []
   have ky := (ja_step_spec_l K step).2.1 κ st.index
-  obtain_dep ⟨A, ay, stat, no⟩ : ∃ A, M.mem A Y ∧ Oc_stationary_d κ A ∧ ¬ M.mem A F := by
+  obtain ⟨A, ay, stat, no⟩ : ∃ A, M.mem A Y ∧ Oc_stationary_d κ A ∧ ¬ M.mem A F := by
     apply Classical.byContradiction
     intro fail
-    obtain_dep ⟨U, cut⟩ := ra_cut_exists_l k F Y
+    haveₛ⟨U, cut⟩ := ra_cut_exists_l k F Y
     have it := dj_club_of_stationary_l Z hw wk reg club os lev ky cut
       (fun A ay ha => Classical.byContradiction fun nf => fail ⟨A, ay, ha, nf⟩)
     exact KP.mem_irrefl_d k b (all s ⟨os, Y, U, it, cut, lev, ky⟩ b bs.predecessor_mem)
-  obtain_dep ⟨D, dy, diff⟩ := (ja_value_closed_l K os lev).1.exists_l k .diff ky ay ky
+  haveₛ⟨D, dy, diff⟩ := (ja_value_closed_l K os lev).1.exists_l k .diff ky ay ky
   have dk : M.MemberSubset D κ := fun x hx => ((diff x).mp hx).1
   have rev x : M.mem x A ↔ M.mem x κ ∧ ¬ M.mem x D := by
     refine ⟨fun xa => ⟨stat.1 x xa, fun xd => ((diff x).mp xd).2 xa⟩, fun h => ?_⟩

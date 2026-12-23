@@ -29,9 +29,9 @@ theoremₛ Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π}
     (h : Tg_anchor_d (kp_pair_l hKP) γ B X R π) (trans : M.TransitiveSet X)
     (model : Smem_d (kp_pair_l hKP) c X R) :
     M.mem γ X ∧ M.mem B X ∧ Vr_d X γ B ∧ ∀ x, M.mem x B → Rd_entry_d x x π := by
-  obtain_dep ⟨a, V, s, t, height, layer, rank, fixed⟩ := h
-  obtain_dep ⟨ea, _⟩ := fillₛ height.mem_l via []
-  obtain_dep ⟨ev, graph⟩ := fillₛ layer.mem_l via []
+  haveₛ⟨a, V, s, t, height, layer, rank, fixed⟩ := h
+  haveₛ⟨ea, _⟩ := height.mem_l via []
+  haveₛ⟨ev, graph⟩ := layer.mem_l via []
   have hγ := ea ▸ height.member
   have hB := ev ▸ layer.member
   exact ⟨hγ, hB, (fillₛ rr_rank_mem_l .. hKP model trans hγ hB).mp (ea ▸ ev ▸ rank),
@@ -48,7 +48,7 @@ theoremₛ Tg_anchor_d.extend_l {γ B Y S C W q q' j h a V r s t}
     (right : Rr_layer_d I B C W V t) (rank : Rr_rank_d I C W a V)
     (step : ∀ x b, Rd_entry_d x b r → ∀ E, Rd_entry_d x E t ↔ Rd_entry_d b E j)
     (comp : It_comp_d q j q') : Tg_anchor_d I γ B C W q' := by
-  obtain_dep ⟨a₀, V₀, s₀, t₀, _, old, _, fixed⟩ := prior
+  haveₛ⟨a₀, V₀, s₀, t₀, _, old, _, fixed⟩ := prior
   have eq := (left.unique_l hKP old ext).2
   refine_pack ⟨a, V, s, t, height, right, rank, ?_⟩
   chaseₛ [left.injection.1.2, right.injection, comp]
@@ -62,8 +62,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Tg_anchor_d.of_mem_l {γ B c X R π} (model : Smem_d I c X R)
     (trans) (hγ : M.mem γ X) (hB : M.mem B X) (rank : Vr_d X γ B)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x π) : Tg_anchor_d I γ B X R π := by
-  obtain_dep ⟨s, height, _⟩ := fillₛ rr_layer_mem_l via [(rank.ordinal_l hB).transitive]
-  obtain_dep ⟨t, layer, graph⟩ := fillₛ rr_layer_mem_l via [rank.transitive_l trans hB]
+  haveₛ⟨s, height, _⟩ := rr_layer_mem_l via [(rank.ordinal_l hB).transitive]
+  haveₛ⟨t, layer, graph⟩ := rr_layer_mem_l via [rank.transitive_l trans hB]
   refine_pack ⟨γ, B, s, t, height, layer, by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] , ?_⟩
   balance via []
 
@@ -114,8 +114,8 @@ theoremₛ Tg_anchor_d.peer_l {ω β B r Z Q x X R y Y S π σ C₀ C D}
   have inhabited := nd
   obtain ⟨a⟩ := inhabited
   let θ : Env (rt_model_l D nd) n := ⟨fun i => ⟨(ρ.bound i).val, inside i⟩, fun _ => a⟩
-  obtain_dep ⟨f, left, cf⟩ := fillₛ rr_layer_mem_l via [j.1.1.output_mem_of_pairMember iC]
-  obtain_dep ⟨g, right, dg⟩ := fillₛ rr_layer_mem_l via [k.1.1.output_mem_of_pairMember iD]
+  haveₛ⟨f, left, cf⟩ := rr_layer_mem_l via [j.1.1.output_mem_of_pairMember iC]
+  haveₛ⟨g, right, dg⟩ := rr_layer_mem_l via [k.1.1.output_mem_of_pairMember iD]
   exact ⟨θ, fun _ => rfl, (smap_peer_l hZF hω mz mx.1 my.1 j k left right iC iD nc nd
     φ closed ρ θ (fun i => (ρ.bound i).val) (fun i => (ρ.bound i).val) (fun i => (θ.bound i).val)
     fixed fixed' (fun i => (cf _ _).mpr ⟨(ρ.bound i).property, rfl⟩)
@@ -140,7 +140,7 @@ theoremₛ Tg_anchor_d.alphabet_l {γ Bγ X R p A a}
     (hA : M.mem A Bγ) (image : Rd_entry_d A a p) :
     ∃ L t, (∀ y, M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R) ∧
       M.IsSetBijectionFromTo I t A L ∧ M.IsRestrictionOf I t p A := by
-  obtain_dep ⟨_,_,_,s,_,layer,_,fixed⟩ := anchor
+  haveₛ⟨_,_,_,s,_,layer,_,fixed⟩ := anchor
   chaseₛ [layer.injection.1.2, function] as hAa : Rd_entry_d A a s
   have graph x y (hx : M.mem x A) : Rd_entry_d x y p ↔ Rd_entry_d x y s := by
     constructor
@@ -195,10 +195,10 @@ theoremₛ Tg_anchor_d.native_peer_l {ω γ B r Z Q x X R y Y S π σ C₀ H f}
     ∃ θ : Env (rt_model_l D nd) n,
       (∀ i, ∃ a, Rd_entry_d a (ρ.bound i).val.val f ∧ Rd_entry_d a (θ.bound i).val.val σ) ∧
       Formula.satisfies θ φ := by
-  obtain_dep ⟨a, U, s, t, _, layer, _, fixed⟩ := anchor
+  haveₛ⟨a, U, s, t, _, layer, _, fixed⟩ := anchor
   have eq := (fillₛ source.unique_l via [layer]).2
   have lift x y (hxy : Rd_entry_d x y f) : Rd_entry_d x y π := fixed x y (eq ▸ hxy)
-  obtain_dep ⟨b, V, s', t', _, next, _, fixed'⟩ := target
+  haveₛ⟨b, V, s', t', _, next, _, fixed'⟩ := target
   obtainₛ v from Classical.axiomOfChoice (fun i => (source.image (ρ.bound i).val.val).mp (low i))
   have points i : ∃ z : (rt_model_l D nd).Domain, Rd_entry_d (v i) z.val.val σ := by
     chaseₛ [next.injection] at (v i) as ⟨z, hz, hz'⟩
@@ -233,7 +233,7 @@ noncomputable def Tg_basis_d (γ B C₀ w X R C p : M.Domain) : Prop :=
 
 theoremₛ Tg_basis_d.anchor_l {γ B C₀ w X R C p}
     (h : Tg_basis_d I γ B C₀ w X R C p) : Tg_anchor_d I γ B X R p := by
-  obtain_dep ⟨_,a,V,z,t,height,layer,rank,_,_,fixed⟩ := h
+  haveₛ⟨_,a,V,z,t,height,layer,rank,_,_,fixed⟩ := h
   balance via []
 
 variable (hZF : M.Models ZF)
@@ -245,8 +245,8 @@ theoremₛ Tg_basis_d.of_mem_l {γ B C₀ w c X R C p}
     (hγ : M.mem γ X) (hB : M.mem B X) (limit : M.IsLimitOrdinal γ) (rank : Vr_d X γ B)
     (omega : M.mem w B) (image : Rd_entry_d C₀ C p)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x p) : Tg_basis_d J γ B C₀ w X R C p := by
-  obtain_dep ⟨s,height,_⟩ := fillₛ rr_layer_mem_l via [limit.1.transitive]
-  obtain_dep ⟨t,layer,graph⟩ := fillₛ rr_layer_mem_l via [rank.transitive_l trans hB]
+  haveₛ⟨s,height,_⟩ := rr_layer_mem_l via [limit.1.transitive]
+  haveₛ⟨t,layer,graph⟩ := rr_layer_mem_l via [rank.transitive_l trans hB]
   have truth : Rr_truth_d J X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => γ) := by
     let nx : Nonempty {x // M.mem x X} := ⟨⟨γ,hγ⟩⟩
     exact ⟨fun _ => hγ,(smem_formula_l J model nx _ envₛ[(rt_model_l X nx) | γ]).mp

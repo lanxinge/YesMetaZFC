@@ -48,8 +48,8 @@ set_predicate Eq_force_d / eq_force_m (B R z p s t) in M :=
 
 theoremₛ triple_inj_l {q p s t p' s' t'} (h : Triple_d M q p s t) (k : Triple_d M q p' s' t') :
     p = p' ∧ s = s' ∧ t = t' := by
-  obtain_dep ⟨a, ha, hq⟩ := h
-  obtain_dep ⟨a', ha', hq'⟩ := k
+  haveₛ⟨a, ha, hq⟩ := h
+  haveₛ⟨a', ha', hq'⟩ := k
   chaseₛ
 
 theoremₛ rel_mono_l {F G} (h : ∀ q, M.mem q F → M.mem q G) {p s t}
@@ -59,7 +59,7 @@ theoremₛ rel_mono_l {F G} (h : ∀ q, M.mem q F → M.mem q G) {p s t}
 theoremₛ match_mono_l {F G} (h) (k : Bool) {B R z p s t}
     (hf : Match_d M k B R z F p s t) : Match_d M k B R z G p s t := by
   intro a b hab q hq hqb
-  obtain_dep ⟨r, d, c, hr, hd, hc, hf⟩ := hf a b hab q hq hqb
+  haveₛ⟨r, d, c, hr, hd, hc, hf⟩ := hf a b hab q hq hqb
   refine_pack ⟨r, d, c, hr, hd, hc, ?_⟩
   cases k <;> exact rel_mono_l M h hf
 
@@ -110,11 +110,11 @@ theoremₛ bisim_max_on_l (kp) (sep : Sep_schema_d M)
     fun q hq => (hF q).mpr ⟨G, hG, hq⟩
   refine ⟨F, ⟨?_, ?_, fun G hG hb => hg ((hc G).mpr ⟨hG, hb⟩)⟩⟩
   · intro q hq
-    obtain_dep ⟨G, hG, hq⟩ := (hF q).mp hq
+    haveₛ⟨G, hG, hq⟩ := (hF q).mp hq
     exact ((hc G).mp hG).1 q hq
   · rintro p s t ⟨q, hq, hqF⟩
-    obtain_dep ⟨G, hG, hqG⟩ := (hF q).mp hqF
-    obtain_dep ⟨hl, hr⟩ := ((hc G).mp hG).2 p s t ⟨q, hq, hqG⟩
+    haveₛ⟨G, hG, hqG⟩ := (hF q).mp hqF
+    haveₛ⟨hl, hr⟩ := ((hc G).mp hG).2 p s t ⟨q, hq, hqG⟩
     exact ⟨by balance [match_mono_l, hg] , by balance [match_mono_l, hg]⟩
 
 theoremₛ bisim_max_l (hZF : M.Models ZF) (B R z X) :
@@ -163,12 +163,12 @@ private theoremₛ fb_match_iff_l (k) {B R z S F p s t}
     cases k <;> exact fb_rel_iff_l M
   constructor
   · intro h a b ab q hq qb
-    obtain_dep ⟨aS,bB⟩ := supp_entry_l M hS hs ab
-    obtain_dep ⟨r,rB,d,dS,c,cB,rz,rq,dc,rc,rd⟩ := h a aS b bB ab q hq.1 hq.2.1 hq.2.2 qb
+    haveₛ⟨aS,bB⟩ := supp_entry_l M hS hs ab
+    haveₛ⟨r,rB,d,dS,c,cB,rz,rq,dc,rc,rd⟩ := h a aS b bB ab q hq.1 hq.2.1 hq.2.2 qb
     exact_pack ⟨r,d,c,⟨rB,rz,rq⟩,dc,rc,rel.mp rd⟩
   · intro h a _ b _ ab q qB qz qp qb
-    obtain_dep ⟨r,d,c,hr,dc,rc,rd⟩ := h a b ab q ⟨qB,qz,qp⟩ qb
-    obtain_dep ⟨dS,cB⟩ := supp_entry_l M hS ht dc
+    haveₛ⟨r,d,c,hr,dc,rc,rd⟩ := h a b ab q ⟨qB,qz,qp⟩ qb
+    haveₛ⟨dS,cB⟩ := supp_entry_l M hS ht dc
     exact_pack ⟨r,hr.1,d,dS,c,cB,hr.2.1,hr.2.2,dc,rc,rel.mpr rd⟩
 
 variable (e : Extensional M) in
@@ -186,14 +186,14 @@ private theoremₛ fb_cert_iff_l {B R z S X F} (hS)
   constructor
   · intro h
     refine ⟨h.1,fun p s t rel => ?_⟩
-    obtain_dep ⟨q,tag,qF⟩ := rel
-    obtain_dep ⟨p',s',t',pB,sS,tS,tag'⟩ := (hX q).mp (h.1 q qF)
+    haveₛ⟨q,tag,qF⟩ := rel
+    haveₛ⟨p',s',t',pB,sS,tS,tag'⟩ := (hX q).mp (h.1 q qF)
     obtain ⟨rfl,rfl,rfl⟩ := triple_inj_l M tag tag'
-    obtain_dep ⟨left,right⟩ := h.2 p pB s sS t tS ((fb_rel_iff_l M).mpr ⟨q,tag,qF⟩)
+    haveₛ⟨left,right⟩ := h.2 p pB s sS t tS ((fb_rel_iff_l M).mpr ⟨q,tag,qF⟩)
     exact ⟨by balance [Iff.mp, fb_match_iff_l] ,by balance [Iff.mp, fb_match_iff_l]⟩
   · rintro ⟨sub,sim⟩
     refine ⟨sub,fun p _ s sS t tS rel => ?_⟩
-    obtain_dep ⟨left,right⟩ := sim p s t ((fb_rel_iff_l M).mp rel)
+    haveₛ⟨left,right⟩ := sim p s t ((fb_rel_iff_l M).mp rel)
     exact ⟨by balance [Iff.mpr, fb_match_iff_l] ,by balance [Iff.mpr, fb_match_iff_l]⟩
 
 /-- 支撑已闭时，每个可模拟三元组只需收集一个有界证书。收集证书的并得到最大关系。 -/
@@ -209,15 +209,15 @@ theoremₛ bisim_max_support_l (kp sep) {B R z S X}
   have cert G (gC : M.mem G C) := (fb_cert_iff_l M hS hX).mp ((valid G).mp gC).2
   refine ⟨F,⟨?_,?_,?_⟩⟩
   · intro q qF
-    obtain_dep ⟨G,gC,qG⟩ := (u q).mp qF
+    haveₛ⟨G,gC,qG⟩ := (u q).mp qF
     balance [cert]
   · rintro p s t ⟨q,tag,qF⟩
-    obtain_dep ⟨G,gC,qG⟩ := (u q).mp qF
-    obtain_dep ⟨left,right⟩ := (cert G gC).2 p s t ⟨q,tag,qG⟩
+    haveₛ⟨G,gC,qG⟩ := (u q).mp qF
+    haveₛ⟨left,right⟩ := (cert G gC).2 p s t ⟨q,tag,qG⟩
     exact ⟨by balance [match_mono_l, join] ,by balance [match_mono_l, join]⟩
   · intro G sub sim q qG
     have qD := (cut q).mpr ⟨sub q qG,G,qG,(fb_cert_iff_l M hS hX).mpr ⟨sub,sim⟩⟩
-    obtain_dep ⟨H,hW,qH,c⟩ := cover q qD
+    haveₛ⟨H,hW,qH,c⟩ := cover q qD
     balance [join]
 
 end Bounded
@@ -251,17 +251,17 @@ theoremₛ bisim_restrict_l (kp) {B R z S X F}
   letₛ G := ⟪z ∈ F | z ∈ X⟫
   refine ⟨G, hG, ?_⟩
   rintro p s t ⟨q, hq, hqG⟩
-  obtain_dep ⟨hqF, hqX⟩ := (hG q).mp hqG
-  obtain_dep ⟨p', s', t', hp, hs, ht, hq'⟩ := (hX q).mp hqX
+  haveₛ⟨hqF, hqX⟩ := (hG q).mp hqG
+  haveₛ⟨p', s', t', hp, hs, ht, hq'⟩ := (hX q).mp hqX
   obtain ⟨rfl, rfl, rfl⟩ := triple_inj_l M hq hq'
   have hm (k : Bool) {s t} (hs : M.mem s S) (ht : M.mem t S)
       (h : Match_d M k B R z F p s t) : Match_d M k B R z G p s t := by
     intro a b hab r hr hrb
-    obtain_dep ⟨v, d, c, hv, hd, hvc, hvF⟩ := h a b hab r hr hrb
+    haveₛ⟨v, d, c, hv, hd, hvc, hvF⟩ := h a b hab r hr hrb
     have ha := (supp_entry_l M hS hs hab).1
     have hdS := (supp_entry_l M hS ht hd).1
     refine_pack ⟨v, d, c, hv, hd, hvc, ?_⟩
-    cases k <;> obtain_dep ⟨w, hw, hwF⟩ := hvF
+    cases k <;> haveₛ⟨w, hw, hwF⟩ := hvF
     · exact ⟨w, hw, (hG w).mpr ⟨hwF, (hX w).mpr ⟨v, a, d, hv.1, ha, hdS, hw⟩⟩⟩
     · exact ⟨w, hw, (hG w).mpr ⟨hwF, (hX w).mpr ⟨v, d, a, hv.1, hdS, ha, hw⟩⟩⟩
   have h := hF p s t ⟨q, hq, hqF⟩
@@ -274,7 +274,7 @@ theoremₛ eq_force_local_l (kp) {B R z S X F}
     Eq_force_d M B R z p s t ↔ Rel_d M F p s t := by
   constructor
   · rintro ⟨_, G, hg, q, hq, hqG⟩
-    obtain_dep ⟨H, hH, hh⟩ := bisim_restrict_l M kp hS hX hg
+    haveₛ⟨H, hH, hh⟩ := bisim_restrict_l M kp hS hX hg
     have hi r (hr : M.mem r H) := ((hH r).mp hr).2
     exact ⟨q, hq, hF.greatest H hi hh q
       ((hH q).mpr ⟨hqG, (hX q).mpr ⟨p, s, t, hp, hs, ht, hq⟩⟩)⟩
@@ -315,11 +315,11 @@ private theoremₛ match_local_l (kp : M.Models KP) {B R z S X F}
     · exact (eq_force_local_l M kp hS hX hF hr hd ha).symm
   constructor
   · intro h a b hab q hq hqb
-    obtain_dep ⟨r, d, c, hr, hd, hrc, hF⟩ := h a b hab q hq hqb
+    haveₛ⟨r, d, c, hr, hd, hrc, hF⟩ := h a b hab q hq hqb
     exact_pack ⟨r, d, c, hr, hd, hrc, (he hr.1 (supp_entry_l M hS hs hab).1
       (supp_entry_l M hS ht hd).1).mp hF⟩
   · intro h a b hab q hq hqb
-    obtain_dep ⟨r, d, c, hr, hd, hrc, hE⟩ := h a b hab q hq hqb
+    haveₛ⟨r, d, c, hr, hd, hrc, hE⟩ := h a b hab q hq hqb
     exact_pack ⟨r, d, c, hr, hd, hrc, (he hr.1 (supp_entry_l M hS hs hab).1
       (supp_entry_l M hS ht hd).1).mpr hE⟩
 
@@ -328,7 +328,7 @@ theoremₛ eq_force_unfold_weak_l (kp) (sep : Sep_schema_d M)
     {B R z p s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : Eq_force_d M B R z p s t ↔
       M.mem p B ∧ Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s := by
-  obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
+  haveₛ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
   obtainₛ X from triple_carrier_l M kp B S
   obtainₛ F from bisim_max_support_l M kp sep (R := R) (z := z) hS hX
   have he hp : Eq_force_d M B R z p s t ↔
@@ -390,19 +390,19 @@ theoremₛ fb_eq_table_read_l (kp sep)
     refine (Iff.trans ?_ (eq_force_unfold_weak_l M kp sep ⟨S,hs,hS⟩ ⟨S,ht,hS⟩).symm)
     refine ⟨fun ⟨h,k⟩ => ⟨hp,?_,?_⟩,fun ⟨_,h,k⟩ => ⟨?_,?_⟩⟩
     · intro a b ab q hq qb
-      obtain_dep ⟨r,d,c,hr,dc,rc,ad⟩ := h a b ab q hq qb
+      haveₛ⟨r,d,c,hr,dc,rc,ad⟩ := h a b ab q hq qb
       exact_pack ⟨r,d,c,hr,dc,rc,(ih a (entry_descent_l M ab) (supp_entry_l M hS hs ab).1
         (supp_entry_l M hS ht dc).1 hr.1).mp ((fb_rel_iff_l M).mpr ad)⟩
     · intro a b ab q hq qb
-      obtain_dep ⟨r,d,c,hr,dc,rc,da⟩ := k a b ab q hq qb
+      haveₛ⟨r,d,c,hr,dc,rc,da⟩ := k a b ab q hq qb
       exact_pack ⟨r,d,c,hr,dc,rc,(ih d (entry_descent_l M dc) (supp_entry_l M hS hs dc).1
         (supp_entry_l M hS ht ab).1 hr.1).mp ((fb_rel_iff_l M).mpr da)⟩
     · intro a b ab q hq qb
-      obtain_dep ⟨r,d,c,hr,dc,rc,ad⟩ := h a b ab q hq qb
+      haveₛ⟨r,d,c,hr,dc,rc,ad⟩ := h a b ab q hq qb
       exact_pack ⟨r,d,c,hr,dc,rc,(fb_rel_iff_l M).mp ((ih a (entry_descent_l M ab)
         (supp_entry_l M hS hs ab).1 (supp_entry_l M hS ht dc).1 hr.1).mpr ad)⟩
     · intro a b ab q hq qb
-      obtain_dep ⟨r,d,c,hr,dc,rc,da⟩ := k a b ab q hq qb
+      haveₛ⟨r,d,c,hr,dc,rc,da⟩ := k a b ab q hq qb
       exact_pack ⟨r,d,c,hr,dc,rc,(fb_rel_iff_l M).mp ((ih d (entry_descent_l M dc)
         (supp_entry_l M hS hs dc).1 (supp_entry_l M hS ht ab).1 hr.1).mpr da)⟩
 
@@ -423,11 +423,11 @@ theoremₛ fb_mem_read_l (kp sep wf) ..
     Fb_mem_d M B R z S F p s t ↔ Mem_force_d M B R z p s t := by
   refine ⟨fun h => ⟨h.1,?_⟩,fun h => ⟨h.1,?_⟩⟩
   · intro q hq
-    obtain_dep ⟨r,hr,a,ha,b,hb,rz,rq,ab,rb,sa⟩ := h.2 q hq.1 hq.2.1 hq.2.2
+    haveₛ⟨r,hr,a,ha,b,hb,rz,rq,ab,rb,sa⟩ := h.2 q hq.1 hq.2.1 hq.2.2
     exact_pack ⟨r,a,b,⟨hr,rz,rq⟩,ab,rb,by balance [Iff.mp, fb_eq_table_read_l]⟩
   · intro q hq qz qp
-    obtain_dep ⟨r,a,b,hr,ab,rb,sa⟩ := h.2 q ⟨hq,qz,qp⟩
-    obtain_dep ⟨ha,hb⟩ := supp_entry_l M hS ht ab
+    haveₛ⟨r,a,b,hr,ab,rb,sa⟩ := h.2 q ⟨hq,qz,qp⟩
+    haveₛ⟨ha,hb⟩ := supp_entry_l M hS ht ab
     exact_pack ⟨r,hr.1,a,ha,b,hb,hr.2.1,hr.2.2,ab,rb,by balance [Iff.mpr, fb_eq_table_read_l, hr.1]⟩
 
 end Table

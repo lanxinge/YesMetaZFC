@@ -34,7 +34,7 @@ theoremₛ Ew_agree_d.neg_l (h : Ew_agree_d ω d ζ F ps η φ) :
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
+variable (nodes : ∀ i, Eg_word_d ω X d ζ X (ps i))
 include nodes
 
 theoremₛ ew_decide_l (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
@@ -48,14 +48,14 @@ theoremₛ ew_decide_l (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
       ⟨T,_,dt,no⟩ | ⟨q,nq,yes⟩
   · exact .inr (no.mono_l fun _ _ miss ρ env sat => (miss ρ env).2 d dt ((weak ρ d).mpr sat))
   · refine .inl (Ew_big_d.mono_l yes fun e fe hit ρ env => ?_)
-    obtain_dep ⟨x,_,qx,_⟩ := nq.value_l k fe
+    haveₛ⟨x,_,qx,_⟩ := nq.value_l k fe
     balance [env.push_l]
 
 omit ob lx dx in
 theoremₛ Ew_agree_d.truth_l (h : Ew_agree_d ω d ζ F ps η φ) :
     Formula.satisfies η φ ↔ Ew_true_d ω d ζ F ps φ := by
   refine ⟨fun yes => Ew_big_d.mono_l h fun _ _ sat ρ env => (sat ρ env).mp yes,fun yes => ?_⟩
-  obtain_dep ⟨e,fe,eq,hit⟩ := Ew_big_d.compatible_l Z base hw h yes
+  haveₛ⟨e,fe,eq,hit⟩ := Ew_big_d.compatible_l Z base hw h yes
   obtain ⟨ρ,env⟩ := ew_env_l k nodes fe
   balance [eq]
 

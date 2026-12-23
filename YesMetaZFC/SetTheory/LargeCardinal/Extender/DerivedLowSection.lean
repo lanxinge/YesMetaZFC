@@ -40,19 +40,19 @@ theoremₛ Eg_hull_d.derived_section_l :
         (M.mem b β ∧ Rd_entry_d b ρ j ∧ Rd_entry_d V U j ∧ Ra_card_d ρ Y ∧ Ra_agree_d ζ U Y)) := by
   haveₛ agree := cut.agree_l via []
   have src := ja_generated_source_l Z hw cut.ordinal cut.level (agree.sub _ agree.index)
-  obtain_dep ⟨d',_,dd⟩ := emb.inject.1.2.2 d (agree.sub _ agree.index)
+  haveₛ⟨d',_,dd⟩ := emb.inject.1.2.2 d (agree.sub _ agree.index)
   have same := hull.agreement_l Z hw lb.1 lv agree src emb dd map dz trace (fam.trace_l Z seq V) ty
   have high := (same d agree.index _).mpr dz
   have common {D T} (sub : M.MemberSubset D V) (law : Ra_image_union_d π D T) : Ra_image_union_d j D T :=
     fun y => (law y).trans (exists_congr fun x => and_congr_right fun xd =>
       exists_congr fun t => and_congr (same x (sub _ xd) t).symm Iff.rfl)
-  obtain_dep ⟨ρ,U,lr,sup,lu,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
+  haveₛ⟨ρ,U,lr,sup,lu,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
   have ht' := sup.height_l Z map pass lb lv ht (fun _ h => h) lr lu low
   have span := common (fun _ h => h) low
   have image := common (fun x h => ((ht x).mp h).1) sup
   have uy : M.MemberSubset U Y := by
     intro x xu
-    obtain_dep ⟨_,_,T,e,xt⟩ := (span x).mp xu
+    haveₛ⟨_,_,T,e,xt⟩ := (span x).mp xu
     exact ty T (emb.inject.1.output_mem_of_pairMember e) x xt
   have oz : M.IsOrdinal ζ := by
     have od := ld.1
@@ -64,12 +64,12 @@ theoremₛ Eg_hull_d.derived_section_l :
   rcases KP.ordinal_trichotomy_l k lb.1 cut.ordinal with eq | lt | gt
   · have vx := ja_value_unique_l K (eq ▸ lv) cut.level
     refine .inl ⟨eq,vx,Z.1.eq_of_same_members U Y fun x => ⟨uy x,fun xy => ?_⟩⟩
-    obtain_dep ⟨T,R,tr,xr⟩ := co x xy
+    haveₛ⟨T,R,tr,xr⟩ := co x xy
     exact (span x).mpr ⟨T,vx.symm ▸ emb.inject.1.input_mem_of_pairMember tr,R,tr,xr⟩
   · have bx := ja_value_ordinals_l K cut.ordinal cut.level b lt
     have vx := ja_value_mem_l K lt lv cut.level
-    obtain_dep ⟨r,_,br⟩ := emb.inject.1.2.2 b bx
-    obtain_dep ⟨T,_,vt⟩ := emb.inject.1.2.2 V vx
+    haveₛ⟨r,_,br⟩ := emb.inject.1.2.2 b bx
+    haveₛ⟨T,_,vt⟩ := emb.inject.1.2.2 V vx
     have full := hull.continuous_l Z hw ld lb lv ht db num cut db emb ty br
     have all := hull.low_image_l Z hw ld lb lv ht db num cut ty emb high vt
     have br' : Rd_entry_d b ρ j :=
@@ -77,7 +77,7 @@ theoremₛ Eg_hull_d.derived_section_l :
     have vu : Rd_entry_d V U j :=
       Z.1.eq_of_same_members T U (fun x => (all x).trans (span x).symm) ▸ vt
     haveₛ card := emb.card_l via [src.transitive, cut.cardinal_l Z hw lb lv ht db num bx]
-    obtain_dep ⟨A',_,fin⟩ := emb.trace_l Z ty A
+    haveₛ⟨A',_,fin⟩ := emb.trace_l Z ty A
     haveₛ target := emb.successor_image_l via [cut.ordinal, cut.level]
     exact .inr ⟨lt,br',vu,card,target.2.2.2.2⟩
   · exact (KP.mem_irrefl_d k β (cut.above _ gt)).elim

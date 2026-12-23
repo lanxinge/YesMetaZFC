@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCRealCollapse
 import YesMetaZFC.SetTheory.Card.Aleph.Hartogs
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 遗传可数对象的有根实数码 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -38,7 +39,7 @@ theoremₛ Kc_iso_d.child_l {ω z f g b D Y F x j c a}
     (h jc) (ac : M.mem a c) :
     ∃ i, M.mem i ω ∧ Rd_entry_d i a F ∧ Kc_edge_d f g b i j := by
   have aY := h.2.2.2.1 c (h.fn_l.bound_l jc).2 a ac
-  obtain_dep ⟨i,iD,ia⟩ := h.2.2.2.2.2.1 a aY
+  haveₛ⟨i,iD,ia⟩ := h.2.2.2.2.2.1 a aY
   balance [h.1, h.edge_l]
 
 /-- KP 已足以反转同构图，把实际坍塌值域计数到原 ω 中。 -/
@@ -51,7 +52,7 @@ theoremₛ Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have sat a i : φ.schema.denote ρ a i ↔ Rd_entry_d i a F :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
-  obtain_dep ⟨e,ef,read⟩ := s1_function_l kp φ ρ T ω
+  haveₛ⟨e,ef,read⟩ := s1_function_l kp φ ρ T ω
     (fun a ha => (h.2.2.2.2.2.1 a ha).imp fun i hi => (sat a i).mpr hi.2)
     (fun a ha i j hi hj => by
       have ia := (sat a i).mp hi
@@ -104,9 +105,9 @@ theoremₛ kc_cover_hmem_l {ω ν x} (hν : M.IsHartogsNumber I ν ω) (wν : M.
     chaseₛ [cover.2.2, fn] as inj : M.IsSetInjective I h
     exact ZF.hmem_of_transitive_l I Z cover.1 cover.2.1 wν ⟨h,fn,inj⟩
   · rintro ⟨T,μ,t,μν,h⟩
-    obtain_dep ⟨e,ei⟩ := h
-    obtain_dep ⟨j,ji⟩ := (hν.2 μ (hν.1.mem μν)).mp μν
-    obtain_dep ⟨k,kf,ki⟩ := ZF.exists_compositionInjection Z I ei ji
+    haveₛ⟨e,ei⟩ := h
+    haveₛ⟨j,ji⟩ := (hν.2 μ (hν.1.mem μν)).mp μν
+    haveₛ⟨k,kf,ki⟩ := ZF.exists_compositionInjection Z I ei ji
     exact_pack ⟨T,k,t.1,t.2.1,fn0_of_function_l kp kf,fun a _ c _ i _ => ki a c i⟩
 
 /-- 将基点原编号与零交换，其余图条目保持不变。 -/
@@ -128,21 +129,21 @@ theoremₛ kc_root_index_l {ω z T h x} (zw : M.mem z ω) (cover : Kc_cover_d ω
     · exact ⟨j,⟨j,jw,aj,.inr (.inr ⟨jt,jz,rfl⟩)⟩⟩
   case unique =>
     intro a _ i k hi hk
-    obtain_dep ⟨j,_,aj,ji⟩ := hi
-    obtain_dep ⟨l,_,al,lk⟩ := hk
+    haveₛ⟨j,_,aj,ji⟩ := hi
+    haveₛ⟨l,_,al,lk⟩ := hk
     have eq : j = l := fn.1.2 a j l aj al
     subst l
     balance [kc_swap_unique_l]
   case bound =>
     intro a i _ h
-    obtain_dep ⟨j,jw,_,⟨_,rfl⟩ | ⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := h
+    haveₛ⟨j,jw,_,⟨_,rfl⟩ | ⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := h
     · exact zw
     · exact tw
     · exact jw
   have inj : M.IsSetInjective I e := by
     intro a c i ai ci
-    obtain_dep ⟨j,jw,aj,ji⟩ := ((edge a i).mp ai).2
-    obtain_dep ⟨k,kw,ck,ki⟩ := ((edge c i).mp ci).2
+    haveₛ⟨j,jw,aj,ji⟩ := ((edge a i).mp ai).2
+    haveₛ⟨k,kw,ck,ki⟩ := ((edge c i).mp ci).2
     have eq := kc_swap_unique_l (kc_swap_symm_l ji) (kc_swap_symm_l ki)
     subst k
     balance [cover.2.2.2, ef.input_mem_of_pairMember]
@@ -153,7 +154,7 @@ theoremₛ kc_root_index_l {ω z T h x} (zw : M.mem z ω) (cover : Kc_cover_d ω
     · intro a aT
       chaseₛ [ef] at a as ⟨i,_,ai⟩
       exact ⟨i,(range i).mpr ⟨a,ai⟩,ai⟩
-    · obtain_dep ⟨a,ai⟩ := (range i).mp hi
+    · haveₛ⟨a,ai⟩ := (range i).mp hi
       balance via []
   obtainₛ F, inv, read := ⟪invₛ(e)⟫
   exact_pack ⟨t,D,F,tw,sub,inv,(read z x).mpr ((edge x z).mpr ⟨cover.2.1,⟨t,tw,xt,.inl ⟨rfl,rfl⟩⟩⟩),
@@ -163,13 +164,13 @@ theoremₛ kc_root_index_l {ω z T h x} (zw : M.mem z ω) (cover : Kc_cover_d ω
 theoremₛ kc_object_encode_l {ω z f g T h x} (hw : M.IsOmega ω) (zw)
     (index : Kc_index_d I ω f g) (cover) :
     ∃ b D F, Bc_binary_d ω b ∧ Kc_iso_d ω z f g b D T F x := by
-  obtain_dep ⟨_,D,F,_,sub,bij,zx,_⟩ := kc_root_index_l Z zw cover
+  haveₛ⟨_,D,F,_,sub,bij,zx,_⟩ := kc_root_index_l Z zw cover
   obtainₛ R, rel, read := ⟪i, j ∈ D | ∃ a c, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, c, F) ∧ a ∈ c⟫ using I
   have edge {i j a c} (ia : Rd_entry_d i a F) (jc : Rd_entry_d j c F) : Rd_entry_d i j R ↔ M.mem a c := by
     constructor
     · chaseₛ
     · chaseₛ
-  obtain_dep ⟨b,bin,code⟩ := kc_relation_encode_l Z hw index sub rel (fun i iD ii => by
+  haveₛ⟨b,bin,code⟩ := kc_relation_encode_l Z hw index sub rel (fun i iD ii => by
     chaseₛ [bij] at i as ⟨a,_,ia⟩
     exact KP.mem_irrefl_d kp a ((edge ia ia).mp ii))
   exact_pack ⟨b,D,F,bin,sub,fun i _ => code.carrier i,by chaseₛ,cover.1,
@@ -181,12 +182,12 @@ theoremₛ Kc_iso_d.valid_l {ω z A B f g b D T F x} (hw)
     (hz : ∀ t, ¬ M.mem t z) (zw) (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
     (index) (bf : Fn0_d ω ω b) (cert : Kc_iso_d ω z f g b D T F x) :
     Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) := by
-  obtain_dep ⟨E,R,_,sub,read⟩ := kc_relation_decode_l Z hw index bf
+  haveₛ⟨E,R,_,sub,read⟩ := kc_relation_decode_l Z hw index bf
   have eq : E = D := Z.1.eq_of_same_members E D fun i => ⟨fun iE =>
     (cert.2.1 i (sub i iE)).mpr ((read.carrier i).mp iE),
     fun iD => (read.carrier i).mpr ((cert.2.1 i (cert.1 i iD)).mp iD)⟩
   subst E
-  obtain_dep ⟨S,wf,mems⟩ := wf_membership_l Z T
+  haveₛ⟨S,wf,mems⟩ := wf_membership_l Z T
   have edges {i j a v} (ia : Rd_entry_d i a F) (jv : Rd_entry_d j v F) : Rd_entry_d i j R ↔ M.mem a v :=
     (read.edges i j).trans (cert.edge_l ia jv)
   have ranked := wf_of_map_l Z wf cert.fn_l (fun i j a v ij ia jv =>
@@ -196,10 +197,10 @@ theoremₛ Kc_iso_d.valid_l {ω z A B f g b D T F x} (hw)
     chaseₛ [cert.fn_l] at i as ⟨a,aT,ia⟩
     chaseₛ [cert.fn_l] at j as ⟨v,_,jv⟩
     have av : a = v := Z.1.eq_of_same_members a v fun d => ⟨fun da => by
-      obtain_dep ⟨k,_,kd,ki⟩ := cert.child_l ia da
+      haveₛ⟨k,_,kd,ki⟩ := cert.child_l ia da
       exact (edges kd jv).mp ((h k (cert.fn_l.bound_l kd).1).mp ((read.edges k i).mpr ki)),
       fun dv => by
-        obtain_dep ⟨k,_,kd,kj⟩ := cert.child_l jv dv
+        haveₛ⟨k,_,kd,kj⟩ := cert.child_l jv dv
         balance [cert.fn_l.bound_l]⟩
     exact cert.2.2.2.2.2.2.1 i iD j jD a aT ia (av.symm ▸ jv)
   exact Kc_valid_d.truth_l Z hw hz zw Breal index.fst sub read ⟨cert.2.2.1,ext,ranked⟩

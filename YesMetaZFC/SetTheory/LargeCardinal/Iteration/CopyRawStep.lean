@@ -49,26 +49,26 @@ theoremₛ Ic_history_d.copy_cert_l
       M.MemberSubset H H' ∧ M.MemberSubset QT QT' ∧ M.MemberSubset GT GT' ∧
       Ic_at_d H' m P C τ v Y γ ∧ Ic_bound_d I H' Q P Rp τ m l ∧
       Ic_agree_d I N R B σ P Rp C τ ℓ.val l L U₁ V₂ Δ t := by
-  obtain_dep ⟨finite,closed,carrier,hβU,hβX,transβ,products,length,raw,diagram,limit,mp,
+  haveₛ⟨finite,closed,carrier,hβU,hβX,transβ,products,length,raw,diagram,limit,mp,
     _,_,_,embed,_,constants,agreement,payload,_,_,_,
     Uc,_,_,_,_,lc,Vc,Dc,tc,common₀,_,_,rest⟩ := data
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
-  obtain_dep ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,present,prepare,_⟩ := pool
-  obtain_dep ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
-    (fillₛ hist.copy_step_l via [fn0_of_function_l (ZF.modelsKP hZF) ft.1, fn0_of_function_l (ZF.modelsKP hZF) embed.1.1])
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
+  haveₛ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,present,prepare,_⟩ := pool
+  haveₛ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
+    hist.copy_step_l via [fn0_of_function_l (ZF.modelsKP hZF) ft.1, fn0_of_function_l (ZF.modelsKP hZF) embed.1.1]
   -- 复制已经给出实际良基目标；其源证书提供原目标的外延性。
-  obtain_dep ⟨d',hd',_,next⟩ := result.row_l hZF last
+  haveₛ⟨d',hd',_,next⟩ := result.row_l hZF last
   have eq := tree.diagram.model_function.2 m d' d hd' hd
   subst d'
-  obtain_dep ⟨P₀,Rp₀,_,_,_,mp₀,target,_⟩ := (next.source_l hZF).objects
-  obtain_dep ⟨eqP,eqR⟩ := smdl_unique_l I mp₀ mp
+  haveₛ⟨P₀,Rp₀,_,_,_,mp₀,target,_⟩ := (next.source_l hZF).objects
+  haveₛ⟨eqP,eqR⟩ := smdl_unique_l I mp₀ mp
   subst P₀ Rp₀
-  obtain_dep ⟨b',hb',_,own⟩ := hist.row_l hZF an
+  haveₛ⟨b',hb',_,own⟩ := hist.row_l hZF an
   have eq := tree.diagram.model_function.2 n b' b hb' hb
   subst b'
-  obtain_dep ⟨R',S,_,a,_,_,mn',mb,_,_,_,_,_,_,map⟩ := own
+  haveₛ⟨R',S,_,a,_,_,mn',mb,_,_,_,_,_,_,map⟩ := own
   have eq := (smdl_unique_l I mn' mn).2
   subst R'
   balance via [adjacent.common_unique_l hZF common tree.omega mn mb map target.ext]
@@ -95,7 +95,7 @@ theoremₛ Ic_history_d.copy_original_cert_l
       M.MemberSubset H H₁ ∧ M.MemberSubset QT QT₁ ∧ M.MemberSubset GT GT₁ ∧
       Ic_at_d H₁ m P C τ v Y γ ∧ Ic_bound_d I H₁ Q₁ P Rp τ m l ∧
       Ic_agree_d I N R B σ P Rp C τ ℓ.val l ψ U₁ V₂ Δ t := by
-  obtain_dep ⟨Λ₁,lf₁,levels₁,entries,hist₁⟩ := fillₛ hist.original_extend_l via []
+  haveₛ⟨Λ₁,lf₁,levels₁,entries,hist₁⟩ := hist.original_extend_l via []
   haveₛ bound₁ := hist.bound_extend_l via [hm.predecessor_mem]
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hk := (tree.diagram.model_domain k).mpr ⟨c,hc⟩
@@ -105,14 +105,14 @@ theoremₛ Ic_history_d.copy_original_cert_l
     refine ⟨hk,fun i => (extension.2.1 i m).trans ?_⟩
     exact ⟨fun h => h.elim (fun h => (ir m (tree.diagram.order.bound i m h).2).elim)
       (fun h => h.2.imp_right (order i).mpr),fun h => Or.inr ⟨rfl,h.imp_right (order i).mp⟩⟩
-  obtain_dep ⟨b',hb',_,own⟩ := hist.row_l hZF an
+  haveₛ⟨b',hb',_,own⟩ := hist.row_l hZF an
   have eq := tree.diagram.model_function.2 n b' b hb' hb
   subst b'
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,map⟩ := own
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,map⟩ := own
   chaseₛ [map.1, ξ.property] at ξ.val as ⟨κ,_,hξ⟩
   chaseₛ [map.1, ℓ.property] at ℓ.val as ⟨ψ,_,hℓ⟩
   chaseₛ [map.1, e.property] at e.val as ⟨F,_,he⟩
-  obtain_dep ⟨Y,v,C,γ,τ,r,H₁,ST₁,QT₁,GT₁,succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
+  haveₛ⟨Y,v,C,γ,τ,r,H₁,ST₁,QT₁,GT₁,succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
     hist₁.copy_cert_l hZFC mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data numbers source rank height loc quality
       hξ hℓ he hU hD rA rB hη square parent_image parent_small common next hn hm pred
       (extension.2.2.1 k c hc) (extension.2.2.1 n b hb) hd edge move

@@ -10,6 +10,7 @@ import YesMetaZFC.Model.Forcing.Ground.DenseEnumeration
 import YesMetaZFC.Model.Forcing.Ground.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Ground.RealGround
 import YesMetaZFC.Model.SetTheory.Embedding.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 吸收阶段的实际集合帧及原公式
 
@@ -211,8 +212,8 @@ private theoremₛ Ab_frame_d.with_kernel_l {Ω cY Y} {v}
         Fp_product_d native ⟨Ω, hω⟩ ⟨v 4, hA⟩ ⟨v 5, hP⟩ ⟨v 6, hU⟩ →
         Fp_prefix_d native ⟨Ω, hω⟩ ⟨v 4, hA⟩ ⟨v 7, hn⟩ ⟨v 8, hC⟩ ⟨v 9, hT⟩ → Q) : Q := by
   have native := ZFC.models_zf_l (h.theory.native_l J hZF hΩ)
-  obtain_dep ⟨hω, hA, hP, hU, hn, hC, hT, _⟩ := h.inside
-  obtain_dep ⟨hw, seq, prod, st⟩ :=
+  haveₛ⟨hω, hA, hP, hU, hn, hC, hT, _⟩ := h.inside
+  haveₛ⟨hw, seq, prod, st⟩ :=
     (ab_kernel_read_l J h.model h.transitive native ⟨Ω, hω⟩ ⟨v 4, hA⟩ ⟨v 5, hP⟩ ⟨v 6, hU⟩
       ⟨v 7, hn⟩ ⟨v 8, hC⟩ ⟨v 9, hT⟩).mp h.kernel
   balance [k]
@@ -224,8 +225,8 @@ theoremₛ Ab_frame_d.tasks_l ..
       (∀ D, M.mem D E ↔ M.mem D (v 1) ∧ Dense_set_d M (v 5) (v 6) (v 5) D) ∧
       M.IsSetFunctionFromTo J e Ω E ∧ M.IsSetSurjectiveOnto J e Ω E := by
   refine h.with_kernel_l hZF hΩ fun native {_ _ hP hU _ _ _} _ _ prod _ => ?_
-  obtain_dep ⟨E, family, e, fn, onto⟩ :=
-    (fillₛ h.model.dense_enumeration_l via [h.transitive, native, h.count, prod.order_l native])
+  haveₛ⟨E, family, e, fn, onto⟩ :=
+    h.model.dense_enumeration_l via [h.transitive, native, h.count, prod.order_l native]
   refine_pack ⟨E.val, e, E.property, fun D => ?_, fn, onto⟩
   have dense_code (D₀) := h.model.dense_code_l J hZF.1 h.transitive (ZF.modelsKP native) ⟨v 5, hP⟩ ⟨v 6, hU⟩ ⟨v 5, hP⟩ D₀
   have mem (hD) := ab_sub_member_l J h.model h.transitive (a := ⟨D, hD⟩) (b := E)
@@ -254,14 +255,14 @@ theoremₛ Ab_frame_d.select_l {Ω cY Y D} {v}
   rw [eq] at generic
   have hn₀ : N.mem n ⟨Ω, hω⟩ := member.mp h.index
   obtain ⟨δ, alphabet⟩ := (sequence.domain n).mp hn₀
-  obtain_dep ⟨m, d, q, hm, lt, hit, fd, cut, _, ready⟩ := product.task_l native hw hn₀ alphabet stage generic
+  haveₛ⟨m, d, q, hm, lt, hit, fd, cut, _, ready⟩ := product.task_l native hw hn₀ alphabet stage generic
     ((h.model.dense_code_l J hZF.1 h.transitive (ZF.modelsKP native) ⟨v 5, hP⟩ ⟨v 6, hU⟩ ⟨v 5, hP⟩ ⟨D, hD⟩).mp dense)
   -- 投影 q 已被接受，且 q 正是 d 的原前缀，故已有坐标无需重新选择。
   have ready' : Fp_ready_d J n.val (v 10) d.val := by
     intro i p hi ip
-    obtain_dep ⟨i₀, p₀, edge, ei, ep⟩ := (image_entries_l (M := N) (N := M) Subtype.val full fd.function.1 i p).mp ip
+    haveₛ⟨i₀, p₀, edge, ei, ep⟩ := (image_entries_l (M := N) (N := M) Subtype.val full fd.function.1 i p).mp ip
     have hi₀ : M.mem i₀.val n.val := ei.symm ▸ hi
-    obtain_dep ⟨K, iK, pK⟩ := ready i₀.val p₀.val hi₀
+    haveₛ⟨K, iK, pK⟩ := ready i₀.val p₀.val hi₀
       ((entry i₀ p₀ q).mp ((cut.2 i₀ p₀).mpr ⟨member.mp hi₀, edge⟩))
     exact ⟨K, ei ▸ iK, ep ▸ pK⟩
   have sub : M.MemberSubset n.val m.val :=
@@ -317,12 +318,12 @@ theoremₛ ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω
     ⟨sequence.function, sequence.domain, fun i hi => ((sequence.domain i).mp hi).elim fun δ edge =>
       ⟨δ, (range δ).mpr ⟨i, edge⟩, edge⟩⟩
   -- 二、同一坐标列的有限限制给出原前缀，检查名字补齐帧的实数证书。
-  obtain_dep ⟨F, seq, rows, prefixes⟩ := Smem_d.product_coordinates_l hZF source xt native hw fa product generic
+  haveₛ⟨F, seq, rows, prefixes⟩ := Smem_d.product_coordinates_l hZF source xt native hw fa product generic
   have gG := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) P T P G).mp generic).2
   have member {a b : N.Domain} : N.mem a b ↔ M.mem a.val b.val := (ab_sub_member_l I source xt).symm
   refine_pack ⟨x, fx, F, eqω ▸ seq, eqω ▸ rows, ?_⟩
   intro n C S hn stage
-  obtain_dep ⟨f, H, sf, cut, projection, accepted, frozen, gH⟩ := prefixes n C S hn stage
+  haveₛ⟨f, H, sf, cut, projection, accepted, frozen, gH⟩ := prefixes n C S hn stage
   have g := ((source.generic_code_l I hZF.1 xt (ZF.modelsKP native) C S C H).mp gH).2
   have name := fn_bg_ground_l I hZF.1 source xt native C S C ω ω x H (stage.order_l native) g fx
   have kernel := (ab_kernel_read_l I source xt native ω A P T n C S).mpr ⟨hw, sequence, product, stage⟩
@@ -332,11 +333,11 @@ theoremₛ ab_frame_prefix_l {Ω c X R cY Y π G : M.Domain} (hΩ : M.IsOmega Ω
     ⟨source, certificate, xt, count, embed,
       ⟨eqω ▸ ω.property, A.property, P.property, T.property, n.property, C.property, S.property, ω.property⟩,
       eqω ▸ member.mp hn, eqω ▸ kernel, sf.2.1, sf.2.2, accepted, gH, ambient, eqω ▸ name⟩
-  obtain_dep ⟨r, tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
+  haveₛ⟨r, tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
   refine_pack ⟨f, H, r, sf, cut, projection, tuple, frame, frozen, ?_⟩
   -- 三、任务条件属于原 G，因而在每个已冻结坐标上均已被接受。
   intro D dense
-  obtain_dep ⟨m, d, hm, nm, gd, dD, fd⟩ := product.task_in_generic_l native hw hn fa gG dense
+  haveₛ⟨m, d, hm, nm, gd, dD, fd⟩ := product.task_in_generic_l native hw hn fa gG dense
   have block := (ab_block_read_l I source xt (ZF.modelsKP native) ω A m d).mpr fd
   have bound : M.MemberSubset n.val m.val :=
     (hΩ.members_areOrdinals (ZF.modelsKP hZF) m.val (eqω ▸ member.mp hm)).transitive n.val (member.mp nm)

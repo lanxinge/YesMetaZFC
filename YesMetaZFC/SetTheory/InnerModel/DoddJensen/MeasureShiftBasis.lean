@@ -25,12 +25,12 @@ include hw wt reg r
 /-- 略过一个空档后，一条足够晚的临界尾列逐点不动。 -/
 theoremₛ fixed_tail_l (gap : Ot_shift_d I θ a b f) (move : Dj_seed_shift_d k θ T V B r.N f g) :
     ∃ E, Oc_club_d θ E ∧ ∀ i, M.mem i E → Rd_entry_d i i g := by
-  obtain_dep ⟨L,club,fixed⟩ := oc_fixed_club_l C hw wt reg
-  obtain_dep ⟨δ,dl,bd⟩ := club.2 b gap.2.1
-  obtain_dep ⟨E,ce,tail⟩ := r.tail_club_l Z (club.1.1 δ dl)
+  haveₛ⟨L,club,fixed⟩ := oc_fixed_club_l C hw wt reg
+  haveₛ⟨δ,dl,bd⟩ := club.2 b gap.2.1
+  haveₛ⟨E,ce,tail⟩ := r.tail_club_l Z (club.1.1 δ dl)
   refine ⟨E,ce,?_⟩
   intro x xe
-  obtain_dep ⟨i,id',ix⟩ := (tail x).mp xe
+  haveₛ⟨i,id',ix⟩ := (tail x).mp xe
   have ii := fixed δ dl gap bd i (r.column.bound_l ix).1 id'
   exact move.2.2.2 i i x x ii ix ix
 
@@ -50,30 +50,30 @@ theoremₛ basis_l (inf : M.IsInfiniteCardinal I ω κ)
   have root := (r.history.stages _ _ _ _ _ _ r.root).1
   have wb : M.MemberSubset ω B := fun z zw => (ran z).mpr
     ⟨z,leg.2.2.2 z (hw.subset_limitOrdinal k root.limit_l z zw)⟩
-  obtain_dep ⟨S,sz,read⟩ := fs_term_bound_l Z hw inf r.column size inf.2
-  obtain_dep ⟨G,code⟩ := fs_support_graph_l Z hw θ T r.N B
+  haveₛ⟨S,sz,read⟩ := fs_term_bound_l Z hw inf r.column size inf.2
+  haveₛ⟨G,code⟩ := fs_support_graph_l Z hw θ T r.N B
   refine ⟨S,sz,fun x xs => ((read x).mp xs).elim fun _ h => (h.2.bounds_l Z hw).1,?_⟩
   intro D dt ne back
   obtainₛ R,v := ⟪p ∈ 𝒫(θ) | ∃ x ∈ D, rd_entry0_sat_l(x,p,G)⟫
   have put {x p} (xd : M.mem x D) (xp : Rd_entry_d x p G) : M.mem p R :=
     (v p).mpr ⟨(((code x p).mp xp).bounds_l Z hw).2.2,x,xd,xp⟩
   have fam p (pr : M.mem p R) : Finite_d I ω p ∧ M.MemberSubset p θ := by
-    obtain_dep ⟨_,x,_,xp⟩ := (v p).mp pr
+    haveₛ⟨_,x,_,xp⟩ := (v p).mp pr
     exact (((code x p).mp xp).bounds_l Z hw).2
-  obtain_dep ⟨y,yd⟩ := ne
-  obtain_dep ⟨p,term⟩ := r.history.term_l Z hw r.empty r.root r.tip r.leg r.res ran (dt y yd)
-  obtain_dep ⟨z,_,zw⟩ := hw.1.1
-  obtain_dep ⟨q,qr,qw⟩ := oc_support_min_l I Z hw reg wt zw (hw.isLimitOrdinal k)
+  haveₛ⟨y,yd⟩ := ne
+  haveₛ⟨p,term⟩ := r.history.term_l Z hw r.empty r.root r.tip r.leg r.res ran (dt y yd)
+  haveₛ⟨z,_,zw⟩ := hw.1.1
+  haveₛ⟨q,qr,qw⟩ := oc_support_min_l I Z hw reg wt zw (hw.isLimitOrdinal k)
     ⟨p,put yd ((code y p).mpr term)⟩ fam (by
       intro i l f p _ gap pr av
-      obtain_dep ⟨_,x,xd,xp⟩ := (v p).mp pr
-      obtain_dep ⟨g,move⟩ := r.history.seed_shift_l Z r.empty r.root r.tip r.leg ux r.length reg r.res ran gap
+      haveₛ⟨_,x,xd,xp⟩ := (v p).mp pr
+      haveₛ⟨g,move⟩ := r.history.seed_shift_l Z r.empty r.root r.tip r.leg ux r.length reg r.res ran gap
       have act := move.action_l Z st leg.2.1 hw wb r.column gap code
-      obtain_dep ⟨u,t,ut,ux',im⟩ := act.pull xp av
+      haveₛ⟨u,t,ut,ux',im⟩ := act.pull xp av
       have low z (zd : M.mem z d) := move.2.2.1 z ((ran z).mpr ⟨z,leg.2.2.2 z zd⟩)
       haveₛ ud := back via [move.base_l Z st leg.2.1, r.fixed_tail_l C hw wt reg gap move]
       balance via [])
-  obtain_dep ⟨_,x,xd,xq⟩ := (v q).mp qr
+  haveₛ⟨_,x,xd,xq⟩ := (v q).mp qr
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_high_run_m

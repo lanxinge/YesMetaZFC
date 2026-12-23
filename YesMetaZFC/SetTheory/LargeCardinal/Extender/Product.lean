@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.JointFiber
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从测度族构造扩展器算子
 
@@ -24,7 +25,7 @@ theoremₛ ex_operator_exists_l (hZF : M.Models ZF) (K S F) : ∃ E, Ex_operator
   let ρ := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push S
   let φ : BinarySchema 2 := { code := closedₛ set! (B A S F) ⟪⌜ex_value_m⌝ₚ(F, S, A, B)⟫ }
   have sat A B : φ.denote ρ A B ↔ Ex_value_d F S A B := readₛ ex_value_sat_l hZF.1 _ _ _ _ _
-  obtain_dep ⟨E, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := Q)
+  haveₛ⟨E, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := Q)
     (fun A _ => by
       obtainₛ B, hb := ⟪a ∈ S | ∃ y z, Rd_entry_d(a, y, F) ∧ z ∈ y ∧ z ⊆ A⟫
       exact ⟨B, (sat A B).mpr hb⟩)
@@ -35,18 +36,18 @@ theoremₛ ex_operator_exists_l (hZF : M.Models ZF) (K S F) : ∃ E, Ex_operator
 
 theoremₛ Ex_operator_d.at_l {K S F E A B} (h : Ex_operator_d K S F E)
     (hab : Rd_entry_d A B E) : M.MemberSubset A K ∧ Ex_value_d F S A B := by
-  obtain_dep ⟨_, _, hp, _, _, hs⟩ := h
+  haveₛ⟨_, _, hp, _, _, hs⟩ := h
   exact ⟨(hp A).mp ((hs A B).mp hab).1, ((hs A B).mp hab).2⟩
 
 theoremₛ Ex_operator_d.total_l {K S F E A} (h)
     (ha : M.MemberSubset A K) : ∃ B, Rd_entry_d A B E := by
-  obtain_dep ⟨_, _, hp, _, he, _⟩ := h
+  haveₛ⟨_, _, hp, _, he, _⟩ := h
   exact (he.2.1 A ((hp A).mpr ha)).imp fun _ hh => hh.2
 
 theoremₛ ex_value_at_l (hE : Extensional M) {ω κ L F S n a U A B}
     (hF : Em_family_d ω κ L F) (haS : M.mem a S) (ha : Fn0_d n L a) (haU : Rd_entry_d a U F)
     (hA : ∀ s, M.mem s A → Fn0_d n κ s) (hv : Ex_value_d F S A B) : M.mem a B ↔ M.mem A U := by
-  obtain_dep ⟨m, D, _, hm, hd, hu⟩ := hF.measure a U haU
+  haveₛ⟨m, D, _, hm, hd, hu⟩ := hF.measure a U haU
   have e := hm.domain_eq_l hE ha
   subst m
   exact (hv a).trans ⟨fun ⟨_, V, C, haV, hc, hCA⟩ =>
@@ -56,8 +57,8 @@ theoremₛ ex_value_at_l (hE : Extensional M) {ω κ L F S n a U A B}
 theoremₛ ex_value_type_l (hE) ..
     (hF hA hv) : ∀ a, M.mem a B → Fn0_d n L a := by
   intro a ha
-  obtain_dep ⟨_, U, T, hu, ht, sub⟩ := (hv a).mp ha
-  obtain_dep ⟨m, D, _, hm, hd, hU⟩ := hF.measure a U hu
+  haveₛ⟨_, U, T, hu, ht, sub⟩ := (hv a).mp ha
+  haveₛ⟨m, D, _, hm, hd, hU⟩ := hF.measure a U hu
   obtainₛ s from hU.2.1 T ht
   have e := ((hd s).mp (hU.1.1 T ht s hs)).domain_eq_l hE (hA s (sub s hs))
   exact e ▸ hm
@@ -76,7 +77,7 @@ variable {M : Structure.{u}}
 theoremₛ Ex_value_d.mono_l {F S A B C D} (h : Ex_value_d F S A B)
     (g : Ex_value_d F S C D) (hc : M.MemberSubset A C) : M.MemberSubset B D := by
   intro a ha
-  obtain_dep ⟨hs, U, T, hu, ht, sub⟩ := (h a).mp ha
+  haveₛ⟨hs, U, T, hu, ht, sub⟩ := (h a).mp ha
   exact (g a).mpr ⟨hs, U, T, hu, ht, fun s hs => hc s (sub s hs)⟩
 
 theoremₛ ex_inter_l {ω κ L F S A B C A' B' C'} (hF : Em_family_d ω κ L F)
@@ -89,12 +90,12 @@ theoremₛ ex_inter_l {ω κ L F S A B C A' B' C'} (hF : Em_family_d ω κ L F)
     exact ⟨hc.mono_l ha (fun s hs => ((hC s).mp hs).1) a h,
       hc.mono_l hb (fun s hs => ((hC s).mp hs).2) a h⟩
   · rintro ⟨ha', hb'⟩
-    obtain_dep ⟨hs, U, D, hu, hd, hdA⟩ := (ha a).mp ha'
-    obtain_dep ⟨_, V, E, hv, he, heB⟩ := (hb a).mp hb'
+    haveₛ⟨hs, U, D, hu, hd, hdA⟩ := (ha a).mp ha'
+    haveₛ⟨_, V, E, hv, he, heB⟩ := (hb a).mp hb'
     have e := hF.function a V U hv hu
     subst V
-    obtain_dep ⟨_, _, _, _, _, hU⟩ := hF.measure a U hu
-    obtain_dep ⟨G, hg, gd, ge⟩ := hU.1.2.2.2 D E hd he
+    haveₛ⟨_, _, _, _, _, hU⟩ := hF.measure a U hu
+    haveₛ⟨G, hg, gd, ge⟩ := hU.1.2.2.2 D E hd he
     exact (hc a).mpr ⟨hs, U, G, hu, hg, fun s hs => (hC s).mpr ⟨hdA s (gd s hs), heB s (ge s hs)⟩⟩
 
 theoremₛ ex_compl_l (hZF : M.Models ZF) {ω κ L F K S A B A' B'}
@@ -106,26 +107,26 @@ theoremₛ ex_compl_l (hZF : M.Models ZF) {ω κ L F K S A B A' B'}
   intro a
   constructor
   · intro hx
-    obtain_dep ⟨hs, U, D, hu, hd, hdB⟩ := (hb a).mp hx
+    haveₛ⟨hs, U, D, hu, hd, hdB⟩ := (hb a).mp hx
     refine ⟨hs, fun hy => ?_⟩
-    obtain_dep ⟨_, V, E, hv, he, heA⟩ := (ha a).mp hy
+    haveₛ⟨_, V, E, hv, he, heA⟩ := (ha a).mp hy
     have e := hF.function a V U hv hu
     subst V
-    obtain_dep ⟨_, _, _, _, _, hU⟩ := hF.measure a U hu
-    obtain_dep ⟨G, hg, gd, ge⟩ := hU.1.2.2.2 D E hd he
-    obtain_dep ⟨s, hs⟩ := hU.2.1 G hg
+    haveₛ⟨_, _, _, _, _, hU⟩ := hF.measure a U hu
+    haveₛ⟨G, hg, gd, ge⟩ := hU.1.2.2.2 D E hd he
+    haveₛ⟨s, hs⟩ := hU.2.1 G hg
     exact ((hB s).mp (hdB s (gd s hs))).2 (heA s (ge s hs))
   · rintro ⟨hs, hn⟩
-    obtain_dep ⟨n, hnω, hna⟩ := (hS a).mp hs
-    obtain_dep ⟨U, hu⟩ := hF.total n a hnω (fn0_of_function_l (ZF.modelsKP hZF) hna)
-    obtain_dep ⟨m, D, hm, _, hD, hU⟩ := hF.measure a U hu
+    haveₛ⟨n, hnω, hna⟩ := (hS a).mp hs
+    haveₛ⟨U, hu⟩ := hF.total n a hnω (fn0_of_function_l (ZF.modelsKP hZF) hna)
+    haveₛ⟨m, D, hm, _, hD, hU⟩ := hF.measure a U hu
     obtainₛ G, hg := ⟪z ∈ D | z ∈ A⟫
     obtainₛ H, hh := ⟪z ∈ D | z ∉ G⟫
     obtainₛ P, power := ⟪𝒫(D)⟫
     have hH : M.mem H U := (FilterZF.maximal_decides_d (ZF.modelsKP hZF) power hU (fun s hs => ((hg s).mp hs).1) hh).elim
       (fun hx => (hn ((ha a).mpr ⟨hs, U, G, hu, hx, fun s ht => ((hg s).mp ht).2⟩)).elim) id
     refine (hb a).mpr ⟨hs, U, H, hu, hH, fun s ht => ?_⟩
-    obtain_dep ⟨hsD, hsG⟩ := (hh s).mp ht
+    haveₛ⟨hsD, hsG⟩ := (hh s).mp ht
     exact (hB s).mpr ⟨(hK s).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hsD)⟩,
       fun hsA => hsG ((hg s).mpr ⟨hsD, hsA⟩)⟩
 
@@ -137,7 +138,7 @@ theoremₛ ex_reindex_l (hZF) {ω κ L F S m n q a b U V A B A' B'}
     (haV : Rd_entry_d a V F) (hbU : Rd_entry_d b U F) (hA : ∀ s, M.mem s A → Fn0_d m κ s)
     (hB : Es_pull_d m n κ q A B) (heA : Ex_value_d F S A A') (heB : Ex_value_d F S B B') :
     M.mem a B' ↔ M.mem b A' := by
-  obtain_dep ⟨Z, hz, hu⟩ := hc m n q a b U V A hm hn hq ha hab haV hbU hA
+  haveₛ⟨Z, hz, hu⟩ := hc m n q a b U V A hm hn hq ha hab haV hbU hA
   have e := hZF.1.eq_of_same_members Z B fun s => (hz s).trans (hB s).symm
   subst Z
   exact (ex_value_at_l hZF.1 hF haS ha haV (fun s hs => ((hB s).mp hs).1) heB).trans
@@ -186,19 +187,19 @@ theoremₛ ex_product_l (hZF) {ω κ L F S m n l q r A B C A' B' C'}
   have typeC s (hs : M.mem s C) := ((hC s).mp hs).1
   have point c (hf : Fn0_d l L c) a b (hqa : Cp0_d m l L q c a) (hrb : Cp0_d n l L r c b) :
       M.mem c C' ↔ M.mem a A' ∧ M.mem b B' := by
-    obtain_dep ⟨U, haU⟩ := hF.total m a hm hqa.1
-    obtain_dep ⟨V, hbV⟩ := hF.total n b hn hrb.1
-    obtain_dep ⟨W, hcW⟩ := hF.total l c hl hf
-    obtain_dep ⟨P, hp, hPU⟩ := hc m l q c a U W A hm hl hq hf hqa hcW haU hA
-    obtain_dep ⟨Q, hq', hQV⟩ := hc n l r c b V W B hn hl hr hf hrb hcW hbV hB
+    haveₛ⟨U, haU⟩ := hF.total m a hm hqa.1
+    haveₛ⟨V, hbV⟩ := hF.total n b hn hrb.1
+    haveₛ⟨W, hcW⟩ := hF.total l c hl hf
+    haveₛ⟨P, hp, hPU⟩ := hc m l q c a U W A hm hl hq hf hqa hcW haU hA
+    haveₛ⟨Q, hq', hQV⟩ := hc n l r c b V W B hn hl hr hf hrb hcW hbV hB
     have inter s : M.mem s C ↔ M.mem s P ∧ M.mem s Q := by
       refine (hC s).trans ⟨?_, ?_⟩
       · rintro ⟨hs, a, b, ha, hb, hqa, hrb⟩
         exact ⟨(hp s).mpr ⟨hs, a, ha, hqa⟩, (hq' s).mpr ⟨hs, b, hb, hrb⟩⟩
       · rintro ⟨hP, hQ⟩
-        obtain_dep ⟨hs, a, ha, hqa⟩ := (hp s).mp hP
+        haveₛ⟨hs, a, ha, hqa⟩ := (hp s).mp hP
         balance via [(hq' s).mp hQ]
-    obtain_dep ⟨d, D, _, hd, hD, hW⟩ := hF.measure c W hcW
+    haveₛ⟨d, D, _, hd, hD, hW⟩ := hF.measure c W hcW
     have ed := hd.domain_eq_l hZF.1 hf
     subst d
     have meet : M.mem C W ↔ M.mem P W ∧ M.mem Q W := by

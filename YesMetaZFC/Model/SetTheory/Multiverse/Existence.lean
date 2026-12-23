@@ -34,7 +34,7 @@ theoremₛ gh_model_exists_l (h : Consistent ZFC) :
     strong_reverse_ultrapower := fun M hM D U hU => ?_
   }⟩
   · balance via [hc]
-  · obtain_dep ⟨z,s,c⟩ := gh_family_code_l M hM
+  · haveₛ⟨z,s,c⟩ := gh_family_code_l M hM
     exact ⟨M,z,hM,gh_sg_countability_l hw M z s c⟩
   · balance via [gh_sg_strong_reverse_ultrapower_l hw M hM D U hU]
 

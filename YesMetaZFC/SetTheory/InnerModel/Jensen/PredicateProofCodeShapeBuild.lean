@@ -34,30 +34,30 @@ private theoremₛ ra_si_instr_exists_l (Z : M.Models ZF) {ω A n m P T F R L i}
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
   chaseₛ [r] at i as ⟨p, hp, ip⟩
-  obtain_dep ⟨h, hh, c, hc, x, hx, tr, _, valid⟩ := cert.row p hp
+  haveₛ⟨h, hh, c, hc, x, hx, tr, _, valid⟩ := cert.row p hp
   have pack {q a b d : M.Domain} (qw : M.mem q ω) (aw : M.mem a ω) (bw : M.mem b ω) (dw : M.mem d ω)
       (step : Ra_si_rule_d T F R L m h c q a b d) :
       ∃ z, M.mem z ω ∧ Ra_si_instr_d k T F R L m ω i z := by
-    obtain_dep ⟨z, zw, code⟩ := oc_quad_exists_l I Z hw qw aw bw dw
+    haveₛ⟨z, zw, code⟩ := oc_quad_exists_l I Z hw qw aw bw dw
     exact ⟨z, zw, h, hh, c, hc, x, hx, ⟨p, hp, ip, tr⟩, q, qw, a, aw, b, bw, d, dw, code, step⟩
   have child {u y : M.Domain} (hc : Pc_read_d F h u y) :
       ∃ j, M.mem j ω ∧ Ra_si_child_d T F R h j u := by
-    obtain_dep ⟨l, lh, p, hp, tr⟩ := hc
-    obtain_dep ⟨j, jn, jp⟩ := r.2 p hp
+    haveₛ⟨l, lh, p, hp, tr⟩ := hc
+    haveₛ⟨j, jn, jp⟩ := r.2 p hp
     exact ⟨j, ow.transitive n hn j jn, l, lh, y, (cert.at_l ⟨p, hp, tr⟩).2.2.1, p, hp, jp, tr⟩
-  obtain_dep ⟨e, he, ew⟩ := hw.1.1
+  haveₛ⟨e, he, ew⟩ := hw.1.1
   rcases valid with ⟨α, hα, _, _, head, _⟩ | ⟨u, hu, y, hy, head, ch, cut⟩ |
     ⟨f, hf, u, hu, v, hv, w, hw', u', _, v', _, w', _, head, uread, vread, wread, val⟩
   · have αP := (leaf α).mpr ⟨hα, p, hp, h, hh, c, hc, x, hx, tr, head⟩
-    obtain_dep ⟨a, am, aα⟩ := s.2 α αP
+    haveₛ⟨a, am, aα⟩ := s.2 α αP
     exact pack ew (ow.transitive m hm a am) ew ew (.inl ⟨he, he, he, am, α, hα, aα, head⟩)
   · obtainₛ q from num_exists_l k 14
-    obtain_dep ⟨a, aw, ha⟩ := child ch
+    haveₛ⟨a, aw, ha⟩ := child ch
     exact pack (num_mem_l Z.1 hw hq) aw ew ew (.inr (.inl ⟨hq, he, he, u, hu, head, ha⟩))
   · obtainₛ q from num_exists_l k (pc_tag_l f)
-    obtain_dep ⟨a, aw, ha⟩ := child uread
-    obtain_dep ⟨b, bw, hb⟩ := child vread
-    obtain_dep ⟨d, dw, hd⟩ := child wread
+    haveₛ⟨a, aw, ha⟩ := child uread
+    haveₛ⟨b, bw, hb⟩ := child vread
+    haveₛ⟨d, dw, hd⟩ := child wread
     exact pack (num_mem_l Z.1 hw hq) aw bw dw (.inr (.inr ⟨f, hf, hq, u, hu, v, hv, w, hw', head, ha, hb, hd⟩))
 
 private theoremₛ ra_si_instr_graph_l (Z) {ω A n m B T F R L}
@@ -73,8 +73,8 @@ private theoremₛ ra_si_instr_graph_l (Z) {ω A n m B T F R L}
   case total =>
     intro i hi
     obtainₛ B, mem := ⟪b ∈ ω | Ra_si_instr_d(T, F, R, L, m, ω, i, b)⟫
-    obtain_dep ⟨z, zw, hz⟩ := fillₛ ra_si_instr_exists_l via []
-    obtain_dep ⟨q, hq, least⟩ := ow.least_eq_l Z.1 (fun q hq => ((mem q).mp hq).1) ⟨z, (mem z).mpr ⟨zw, hz⟩⟩
+    haveₛ⟨z, zw, hz⟩ := ra_si_instr_exists_l via []
+    haveₛ⟨q, hq, least⟩ := ow.least_eq_l Z.1 (fun q hq => ((mem q).mp hq).1) ⟨z, (mem z).mpr ⟨zw, hz⟩⟩
     have hq' := (mem q).mp hq
     refine ⟨q, ⟨hq'.1, hq'.2, fun b bq hb => ?_⟩⟩
     rcases least b ((mem b).mpr ⟨ow.transitive q hq'.1 b bq, hb⟩) with eq | qb
@@ -98,10 +98,10 @@ theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
       Ra_si_trace_d A n m S L T F R t X η Q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨S, fn, read⟩ := fillₛ ra_si_instr_graph_l via []
-  obtain_dep ⟨t, tw, bound⟩ := oc_range_nat_bound_l Z hw hn fn
+  haveₛ⟨S, fn, read⟩ := ra_si_instr_graph_l via []
+  haveₛ⟨t, tw, bound⟩ := oc_range_nat_bound_l Z hw hn fn
   obtainₛ X, prod := ⟪t × t⟫ using I
-  obtain_dep ⟨η, Q, sq⟩ := oc_square_exists_l Z ((hw.isOrdinal k).mem tw) prod
+  haveₛ⟨η, Q, sq⟩ := oc_square_exists_l Z ((hw.isOrdinal k).mem tw) prod
   have target : M.IsSetFunctionFromTo I S n t := ⟨fn.1, fn.2.1, fun i hi => by
     chaseₛ⟩
   have sub b (hb : M.mem b B) := ((leaf b).mp hb).1
@@ -109,7 +109,7 @@ theoremₛ ra_si_trace_exists_l (Z) {ω A n m B T F R L}
     fn0_of_function_l k (s.1.1.mono_target_l I sub), fn0_of_function_l k target, ?_⟩
   intro i hi
   chaseₛ [target] at i as ⟨z, zt, iz⟩
-  obtain_dep ⟨h, hh, c, hc, x, hx, row, q, qw, a, aw, b, bw, d, dw, code, step⟩ := read i z iz
+  haveₛ⟨h, hh, c, hc, x, hx, row, q, qw, a, aw, b, bw, d, dw, code, step⟩ := read i z iz
   balance via [(fillₛ code.square_l via [])]
 
 end YesMetaZFC.SetTheory.InnerModel

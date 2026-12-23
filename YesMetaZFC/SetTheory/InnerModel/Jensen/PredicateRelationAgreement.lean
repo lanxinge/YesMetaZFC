@@ -35,20 +35,20 @@ theoremₛ Ra_card_d.relation_power_l (card : Ra_card_d σ X)
     · exact ⟨i,is',fun _ h => h,fun _ h => h⟩
     · exact ⟨a,as',(os.mem as').transitive _ lt,fun _ h => h⟩
     · exact ⟨i,is',fun _ h => h,(os.mem is').transitive _ gt⟩
-  obtain_dep ⟨d,ds,id',ad⟩ := bound
+  haveₛ⟨d,ds,id',ad⟩ := bound
   have rd : M.IsSetRelationOn I A d := ⟨rel.1,fun x y e =>
     ⟨id' _ (rel.2 x y e).1,id' _ (rel.2 x y e).2⟩⟩
   apply Classical.byContradiction
   intro out
-  obtain_dep ⟨γ,U,V,ga,first⟩ := ra_first_power_l Z ob ly oa lx wx (fun y h => ad _ (wa y h)) out
-  obtain_dep ⟨D,dv,dd,miss⟩ := first.fresh
+  haveₛ⟨γ,U,V,ga,first⟩ := ra_first_power_l Z ob ly oa lx wx (fun y h => ad _ (wa y h)) out
+  haveₛ⟨D,dv,dd,miss⟩ := first.fresh
   have yu := ja_value_mono_l K first.above ly first.level
   have du := yu _ ((ht d).mp ds).1
-  obtain_dep ⟨f,fv,inj⟩ := fillₛ ja_bounded_accept_l via
+  haveₛ⟨f,fv,inj⟩ := ja_bounded_accept_l via
     [first.ordinal, first.level, first.step, (ja_step_spec_l K first.step).2.1 d du, os.mem ds]
   have fx := (ja_value_equation_l K lx f).mpr ⟨γ,ga,U,first.level,V,first.step,fv⟩
   have dx := ja_value_trans_l K lx _ card.1 d ds
-  obtain_dep ⟨g,gx,small⟩ := ja_restrict_injection_l Z oa lx fx card.1 dx inj
+  haveₛ⟨g,gx,small⟩ := ja_restrict_injection_l Z oa lx fx card.1 dx inj
     (fun x h => yu x ((ht x).mp h).1)
   exact card.2.2 d ds ⟨g,gx,(co_inj0_iff_l k).mpr small⟩
 
@@ -58,7 +58,7 @@ theoremₛ Ra_pr1_d.relation_power_l (hs : Spred_d I c X A R)
   rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
   · obtain rfl := ja_value_unique_l K ly (eq.symm ▸ lx)
     exact wx
-  · obtain_dep ⟨r,rx,part⟩ := ja_ordinal_part_l Z oa lx (ja_value_mem_l K lt ly lx)
+  · haveₛ⟨r,rx,part⟩ := ja_ordinal_part_l Z oa lx (ja_value_mem_l K lt ly lx)
     have sx : M.mem σ X := Z.1.eq_of_same_members r σ (fun j => (part j).trans (ht j).symm) ▸ rx
     haveₛ card := proj.card_l via [ja_value_closed_l K oa lx]
     balance [card.relation_power_l]

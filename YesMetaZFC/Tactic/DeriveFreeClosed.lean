@@ -1,5 +1,6 @@
 import Lean.Elab.Command
 import Lean.Elab.Tactic.Simp
+import YesMetaZFC.Tactic.Slim.Closed
 import YesMetaZFC.SetTheory.Definitional.Language
 
 /-!
@@ -254,7 +255,9 @@ elab_rules : tactic
         f := v.consumeMData
       let saved ← Tactic.saveState
       let ok ← try
-        let some h ← closeLocalFormula f | pure false
+        -- 优先按已登记的闭合性引理组合。显式局部证据和特殊参数列仍走原有的解构。
+        let some h ← (YesMetaZFC.Tactic.Slim.Closed.prove? p f false <||> closeLocalFormula f)
+          | pure false
         let h ← instantiateMVars h
         pure (!h.hasExprMVar && !h.hasSorry && (← g.checkedAssign h))
       catch e =>
@@ -271,7 +274,7 @@ private def tryProveFreeClosedDirect (source : Name) (type : Expr) : TermElabM (
   let env ← getEnv
   let some (.defnInfo defn) := env.find? source | return none
   try
-    forallTelescope type fun xs _ => do
+    forallTelescope type fun xs target => do
       let mut hyps : Std.HashMap Expr Expr := {}
       let mut termArgs : Array Expr := #[]
       for x in xs do
@@ -295,7 +298,8 @@ private def tryProveFreeClosedDirect (source : Name) (type : Expr) : TermElabM (
       let tCache ← IO.mkRef {}
       let tvCache ← IO.mkRef {}
       let fCache ← IO.mkRef {}
-      let some prf ← proveFormulaClosed env hyps tCache tvCache fCache body | return none
+      let some prf ← (proveFormulaClosed env hyps tCache tvCache fCache body <||>
+          YesMetaZFC.Tactic.Slim.Closed.prove? target body true) | return none
       let fullPrf ← mkLambdaFVars xs prf
       synthesizeSyntheticMVarsNoPostponing
       let fullPrf ← instantiateMVars fullPrf

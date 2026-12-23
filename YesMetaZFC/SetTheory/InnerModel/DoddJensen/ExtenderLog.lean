@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderRaise
 import YesMetaZFC.Model.SetTheory.TransfiniteChoice
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Tuple
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 记录表示、常值图与坍塌的内部扩张序列
 -/
@@ -36,12 +37,12 @@ end
 
 theoremₛ Dj_pass_d.end_l {r a b} (pass : Dj_pass_d k Λ κ L U δ V j r a b) :
     Dj_station_d k Λ κ L U δ b := by
-  obtain_dep ⟨_, _, _, _, _, T, B, q, E, _, _, _, _, _, code, _, _, pres, _⟩ := pass
+  haveₛ⟨_, _, _, _, _, T, B, q, E, _, _, _, _, _, code, _, _, pres, _⟩ := pass
   balance via []
 
 theoremₛ Dj_pass_d.code_l .. (pass) :
     ∃ c, Rd_triple_d r a b c := by
-  obtain_dep ⟨c, _, _, _, _, _, _, _, _, _, _, _, code, _⟩ := pass
+  haveₛ⟨c, _, _, _, _, _, _, _, _, _, _, _, code, _⟩ := pass
   balance via []
 
 structure Dj_log_d (k : M.Models KP) (Λ ω κ L U δ V j H : M.Domain) : Prop where
@@ -62,29 +63,29 @@ theoremₛ dj_log_l (C : M.Models ZFC) (hw : M.IsOmega ω)
   have data {i S x r} (hist : M.IsRecursiveSequence I (φ.denote ρ) S i) (xr : Rd_entry_d x r S) :
       ∃ R, M.IsRestrictionOf I R S x ∧ Dj_route_d k Λ κ L U δ V j R r :=
     (hist.2 x ((hist.1.2.2 x).mpr ⟨r, xr⟩) r xr).imp fun R h => ⟨h.1, (read R r).mp h.2⟩
-  obtain_dep ⟨F, run⟩ := ZFC.transfinite_dependent_choice_l I C hw (hw.isOrdinal k) φ ρ (by
+  haveₛ⟨F, run⟩ := ZFC.transfinite_dependent_choice_l I C hw (hw.isOrdinal k) φ ρ (by
     intro i S _ hist
     by_cases last : ∃ s, M.IsSuccessorLengthSequenceWithLast I S s
     · obtainₛ s from last
       have ent : ∃ x, Rd_entry_d x s S := by
         balance via [hs]
-      obtain_dep ⟨x, xs⟩ := ent
-      obtain_dep ⟨_, _, a, b, prev, _⟩ := data hist xs
-      obtain_dep ⟨r, d, next⟩ := advance b (prev.end_l Z)
+      haveₛ⟨x, xs⟩ := ent
+      haveₛ⟨_, _, a, b, prev, _⟩ := data hist xs
+      haveₛ⟨r, d, next⟩ := advance b (prev.end_l Z)
       refine ⟨r, (read S r).mpr ⟨b, d, next, ?_⟩⟩
       intro t p q u ht code
-      obtain_dep ⟨_, src⟩ := prev.code_l Z
+      haveₛ⟨_, src⟩ := prev.code_l Z
       exact ((Rd_triple_d.unique_l (hs.last_eq Z.1 ht ▸ src) code).2.1).symm
-    obtain_dep ⟨a, src⟩ := start
-    obtain_dep ⟨r, b, p⟩ := advance a src
+    haveₛ⟨a, src⟩ := start
+    haveₛ⟨r, b, p⟩ := advance a src
     exact ⟨r, (read S r).mpr ⟨a, b, p, fun t _ _ _ ht => (last ⟨t, ht⟩).elim⟩⟩)
   refine ⟨F, fun {i r s} ir is' => run.1.2.1.2 i r s ir is', ?_, ?_⟩
   · intro i iw
-    obtain_dep ⟨r, ir⟩ := (run.1.2.2 i).mp iw
+    haveₛ⟨r, ir⟩ := (run.1.2.2 i).mp iw
     balance via [data run ir]
   intro i l r s a b c d e f il ir ls hr hs
-  obtain_dep ⟨R, res, x, y, p, eq⟩ := data run ls
-  obtain_dep ⟨_, code⟩ := p.code_l Z
+  haveₛ⟨R, res, x, y, p, eq⟩ := data run ls
+  haveₛ⟨_, code⟩ := p.code_l Z
   have last : M.IsSuccessorLengthSequenceWithLast I R r :=
     ⟨i, (hw.isOrdinal k).mem ((run.1.2.2 i).mpr ⟨r, ir⟩), l, il,
       run.1.restriction ((run.1.2.2 l).mpr ⟨s, ls⟩) res, (res.2 i r).mpr ⟨il.predecessor_mem, ir⟩⟩

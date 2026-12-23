@@ -34,10 +34,10 @@ private theoremₛ dj_lower_cut_or_top_l {r V κ F b B W}
       Dj_club_top_d k κ F b B W := by
   classical
   by_cases ext : ∃ a, Dj_club_wit_d k κ F κ a ∧ M.mem b a
-  · obtain_dep ⟨a, ⟨oa, Y, U, iy, _, ly, ky⟩, ba⟩ := ext
+  · haveₛ⟨a, ⟨oa, Y, U, iy, _, ly, ky⟩, ba⟩ := ext
     have by' := ja_value_mem_l K ba lb ly
-    obtain_dep ⟨T, ty, cut⟩ := ja_rank_cut_l Z oa ly by' (ja_value_trans_l K ly κ ky r rk) rank
-    obtain_dep ⟨H, hh⟩ := ZF.v_exists_l I Z (iy.stage_l Z).ordinal
+    haveₛ⟨T, ty, cut⟩ := ja_rank_cut_l Z oa ly by' (ja_value_trans_l K ly κ ky r rk) rank
+    haveₛ⟨H, hh⟩ := ZF.v_exists_l I Z (iy.stage_l Z).ordinal
     have th := (ZF.v_unfold_l I Z hh T).mpr ⟨r, V, rk, rank, fun x hx => ((cut x).mp hx).1⟩
     exact .inl ⟨T, .inr ⟨κ, Y, U, H, iy, hh, ty, th⟩,
       fun x => (cut x).trans (and_congr_right (read x))⟩
@@ -56,10 +56,10 @@ private theoremₛ dj_lower_pure_cut_l .. (rank)
     · rintro ⟨a, X, oa, lev, xx⟩
       exact .inl ⟨a, X, ⟨oa, ja_empty_l K empty lev⟩, xx⟩
     · rintro (⟨a, X, ⟨oa, lev⟩, xx⟩ | ⟨D, X, U, _, it, _⟩)
-      · obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K E a
+      · haveₛ⟨Y, ly⟩ := ja_value_exists_l K E a
         exact ⟨a, Y, oa, ly, jh_value_unique_l K lev (ja_empty_l K empty ly) ▸ xx⟩
       · exact (no ⟨D, X, U, it⟩).elim
-  obtain_dep ⟨T, ht, cut⟩ := ja_member_rank_cut_l Z E rank
+  haveₛ⟨T, ht, cut⟩ := ja_member_rank_cut_l Z E rank
   exact ⟨T, (eq T).mp ht, fun x => (cut x).trans (and_congr Iff.rfl (eq x))⟩
 
 section
@@ -74,16 +74,15 @@ theoremₛ dj_lower_rank_or_tail_l {ω r V} (hw : M.IsOmega ω) (rank : V_d J r 
       ∃ κ F b B W, M.mem r κ ∧ Dj_club_tail_d l ω κ F b B W := by
   classical
   by_cases has : ∃ D X U, Dj_iterable_d l D X U
-  · obtain_dep ⟨_, _, _, it⟩ := has
-    obtain_dep ⟨κ, F, b, B, W, rk, wk, reg, club, ob, lb, cb, ib, read⟩ := dj_lower_club_stage_l C hw rank it
+  · haveₛ⟨_, _, _, it⟩ := has
+    haveₛ⟨κ, F, b, B, W, rk, wk, reg, club, ob, lb, cb, ib, read⟩ := dj_lower_club_stage_l C hw rank it
     apply Classical.or_iff_not_imp_left.mpr
     intro miss
     have top := (dj_lower_cut_or_top_l z rank rk ob lb cb ib read).resolve_left miss
-    obtain_dep ⟨_, eq⟩ := (fillₛ top.cardinal_l via []).2.symm z J
+    haveₛ⟨_, eq⟩ := (fillₛ top.cardinal_l via []).2.symm z J
     refine ⟨κ, F, b, B, W, rk, wk, reg, club, top, fun δ P kd rd cp => ?_⟩
     have down := rd.isCardinal.1.transitive κ kd
-    obtain_dep ⟨Y, U, move, iy, cy, a, oa, ly⟩ :=
-      ib.regular_iterate_l C hw rd (down ω wk) kd ⟨_, eq.1⟩ cp
+    haveₛ⟨Y, U, move, iy, cy, a, oa, ly⟩ := ib.regular_iterate_l C hw rd (down ω wk) kd ⟨_, eq.1⟩ cp
     have trace x (xv : M.mem x V) := (move.low_rank_l z (.inl rk) rank x xv).symm.trans (read x xv)
     exact ⟨a, Y, U, move, (dj_lower_cut_or_top_l z rank (down r rk) oa ly cy iy trace).resolve_left miss⟩
   · exact .inl (dj_lower_pure_cut_l z rank has)

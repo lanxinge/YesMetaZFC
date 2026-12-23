@@ -2,8 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.TreeBranch
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.FunctionMap
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SourceTrace
-import YesMetaZFC.SetTheory.LargeCardinal.Extender.ValueBound
-import YesMetaZFC.SetTheory.LargeCardinal.Extender.UltraSupport
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.BoundedRepresentative
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CopySeed
 
 /-! # 实际支撑迹沿所属源嵌入传输
@@ -25,7 +24,7 @@ theoremₛ Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E'
     (hF : Rd_entry_d F F' σ) (hD : Rd_entry_d D D' σ) (hE : Rd_entry_d E E' σ)
     (ha : Rd_entry_d a a' σ) (hf : Rd_entry_d f f' σ) (hZ : Rd_entry_d Z Z' σ)
     (trace : Eb_trace_d ω κ L K X F m D E a f Z) : Eb_trace_d ω κ' L' K' Y F' m D' E' a' f' Z' := by
-  obtain_dep ⟨B, J, U, V, ι, T, hBX, hJX, hUX, hVX, hιX, hTX, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
+  haveₛ⟨B, J, U, V, ι, T, hBX, hJX, hUX, hVX, hιX, hTX, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
   chaseₛ [hσ.1] at B as ⟨B', hBY, hB⟩
   chaseₛ [hσ.1] at J as ⟨J', hJY, hJ⟩
   chaseₛ [hσ.1] at U as ⟨U', hUY, hU⟩
@@ -57,7 +56,7 @@ theoremₛ Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E'
   simp only [φ, Formula.satisfies_conj_iff, rd_graph_sat_l (ZF.modelsKP hZF), fn0_sat_l hZF.1,
     Formula.satisfies_forallMem_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, eb_edge_sat_l hZF.1] at tr
-  obtain_dep ⟨range', rel', fb', fi', ids', sub', spec'⟩ := tr.mp ⟨range, rel, fb, fi, ids, sub, spec⟩
+  haveₛ⟨range', rel', fb', fi', ids', sub', spec'⟩ := tr.mp ⟨range, rel, fb, fi, ids, sub, spec⟩
   exact_pack ⟨B', J', U', V', ι', T', hBY, hJY, hUY, hVY, hιY, hTY,
     (hσ.subset_l hZF hω hX hY hm hn hK hB).mp kb, indices', range', rel', fb', fi', ids',
     (fun t => (seq' t).trans (exists_congr fun n => and_congr_right fun _ =>
@@ -116,20 +115,10 @@ theoremₛ ep_copy_subsets_l
   chaseₛ as hFN : M.mem F N
   have hJN := ep_indices_mem_l hZF owner hLN system.indices
   intro m Q B B' hmω hQ hBP bound hBB
-  obtain_dep ⟨H, hHB⟩ := (range B).mp hBP
-  obtain_dep ⟨n, a, D, f, hnω, haJ, ha, hd, hfX, ff, fv⟩ :=
-    ep_repr_surjective_l hZF family system limit (hg.1.1.input_mem_of_pairMember hHB)
-  -- 在同一支撑上取常值界，保留原集合的同一超幂值。
-  obtain_dep ⟨b₀, j, code, hj, constants⟩ := fillₛ ep_value_constants_l via []
-  chaseₛ [hj.1] at κ as ⟨Γ, _, hκΓ⟩
-  obtain_dep ⟨u, huX, hu, uc, uv⟩ := constants κ Γ hκΓ
-  have cover := ep_value_support_l hZF source family system limit model mdl hg fixed haJ hnω ha hd huX hu uc uv
-  obtain_dep ⟨E, hEX, he⟩ := source.space_l hZF hmω
-  obtain_dep ⟨f₀, hf₀X, fn, fb, value⟩ := ep_value_bound_l hZFC source family coherent system limit model hP mdl hg
-    haJ hnω hmω ha hd he hfX ff ⟨H, fv, hHB⟩ hu
-    (fun s x hsx => by
-      have eq := (fn0_function_l (ZF.modelsKP hZF) hu).1.2 s x κ hsx (uc s (hu.bound_l hsx).1)
-      balance [eq]) uv (fun t ht => ((hQ t).mp (bound t ht)).mono_target_l cover)
+  haveₛ⟨E,hEX,he⟩ := source.space_l hZF hmω
+  haveₛ⟨hωP,n,a,D,f₀,hnω,haJ,ha,hd,hf₀X,fn,fb,value⟩ :=
+    ep_bounded_repr_l hZFC source family coherent system limit model hP mdl hg range fixed
+      hmω he hBP (fun t ht => (hQ t).mp (bound t ht))
   chaseₛ [hπ.1] at f₀ as ⟨f', hfY, hff⟩
   have hfσ := maps.set_function_l hZF source owner target.transitive owner'.transitive hm hn hπ h₀ h₁ hσ
     hκπ hκσ hnω hmω hd he hf₀X fn fb hff
@@ -147,15 +136,15 @@ theoremₛ ep_copy_subsets_l
     h₀ h₁ hσ owner.omega_mem hLσ haa ((system.indices a).mp haJ))
   have fn' := (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff
     (source.function_l hZF hf₀X fn)).function_l target.transitive
-  obtain_dep ⟨H', hHC', fv'⟩ := ep_repr_exists_l hZF family' system' limit' haJ' ha' hd' (inside f' hfY) (fn'.mono_target_l inside)
+  haveₛ⟨H', hHC', fv'⟩ := ep_repr_exists_l hZF family' system' limit' haJ' ha' hd' (inside f' hfY) (fn'.mono_target_l inside)
   chaseₛ [hg'.1] at H' as ⟨B'', _, hHB'⟩
-  obtain_dep ⟨H₀, fv₀, hH₀B⟩ := value
+  haveₛ⟨H₀, fv₀, hH₀B⟩ := value
   haveₛ mapped := copied .. haa hff ⟨H₀, fv₀, hH₀B⟩ ⟨H', fv', hHB'⟩
   have eq := hk.1.1.1.2 B B'' B' mapped hBB
   subst B''
   -- 所属源内实际分离出的迹先辨认为 B，再沿 σ 搬运。
   have fnN := fn.retarget_l (fun s x hsx => (rd_entry_transitive_l owner.transitive hfN hsx).2)
-  obtain_dep ⟨B₀, hB₀, trace⟩ := eb_trace_l hZF owner hLN hFN system.indices haJ hmω he hfN fnN
+  haveₛ⟨B₀, hB₀, trace⟩ := eb_trace_l hZF owner hLN hFN system.indices haJ hmω he hfN fnN
   have read := trace.read_l hZFC source family coherent system limit model hP mdl hg fixed
     hnω hmω ha hd he hf₀X ⟨H₀, fv₀, hH₀B⟩
   have eq := hZF.1.eq_of_same_members B₀ B fun t => (read t).trans
@@ -166,7 +155,6 @@ theoremₛ ep_copy_subsets_l
     owner.omega_mem hmω hκσ hLσ hKK hFσ hDσ hEσ haa hfσ hBσ
   have read' := trace'.read_l hZFC ambient family' coherent' system' limit' model' hB mb hg' fixed'
     hnω hmω ha' hd' he' (inside f' hfY) ⟨H', fv', hHB'⟩
-  have hωP := hj.1.1.output_mem_of_pairMember (hj.omega_l I hZF source.omega source.transitive hP code mdl source.omega_mem)
   have mσ := hk.natural_l hZF source.omega hP hP' mdl mdl' hωP m hmω
   have tr := smap_delta_l I hZF source.omega hP hP' mdl mdl' hk (n := 3)
     (ep_subspace_m (.bound 2) (.bound 1) .newest) (by closedₛ) (ep_subspace_delta_l ..)

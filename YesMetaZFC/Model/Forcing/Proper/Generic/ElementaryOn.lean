@@ -40,28 +40,28 @@ theoremₛ ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
     ((hA x).mp hx).elim (fun h => (hu x h).elim) (fun e => e.symm ▸ uX)
   have uω : M.CardinalLessOrEqual I u ω :=
     ZF.exists_inclusionInjection hZF I (fun x hx => (hu x hx).elim)
-  obtain_dep ⟨C₀,c₀,r₀⟩ := Ideal.cc_club_above_l I hZF hω hC AX (ZF.countable_insert_l I hZF hω uω hA)
+  haveₛ⟨C₀,c₀,r₀⟩ := Ideal.cc_club_above_l I hZF hω hC AX (ZF.countable_insert_l I hZF hω uω hA)
   obtain ⟨μ,nμ⟩ := ng_name_exists_l M hZF B X
-  obtain_dep ⟨w,hw,_,_⟩ := zf_check_l M hZF hb ω
+  haveₛ⟨w,hw,_,_⟩ := zf_check_l M hZF hb ω
   obtainₛ D from scode_exists_l I hZF hω
   letₛ T := ⟪D × ω⟫ using I
   obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
   letₛ P := ⟪T × S⟫ using I
-  obtain_dep ⟨K,L,hK,hL,hk,hl⟩ := ng_operations_l hZFC (ssk_mem_s kpair_convention_l)
+  haveₛ⟨K,L,hK,hL,hk,hl⟩ := ng_operations_l hZFC (ssk_mem_s kpair_convention_l)
     (ng_elementary_env_l w μ u) B R z b ω uX hBound hP
   letₛ J := ⟪idₛ(ω)⟫ using I
   have tω := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hD) ⟨J,hJ.1⟩ hT
-  obtain_dep ⟨C₁,c₁,r₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hK tω c₀
-  obtain_dep ⟨C₂,c₂,r₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hL tω c₁
+  haveₛ⟨C₁,c₁,r₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hK tω c₀
+  haveₛ⟨C₂,c₂,r₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hP hL tω c₁
   refine ⟨C₂,c₂,fun N hN => ?_⟩
   obtain ⟨n₁,cl⟩ := (r₂ N).mp hN
   obtain ⟨n₀,ck⟩ := (r₁ N).mp n₁
-  obtain_dep ⟨nc,seed⟩ := (r₀ N).mp n₀
+  haveₛ⟨nc,seed⟩ := (r₀ N).mp n₀
   have ⟨nX,nω⟩ := hC.members N nc
   refine ⟨nc,fun q hm U g bg qg => ?_⟩
-  obtain_dep ⟨Y,Z,v,c,T',d,S',readY,readZ,vω,hc,hs,he⟩ := ng_elementary_l O hZF g bg hω un
+  haveₛ⟨Y,Z,v,c,T',d,S',readY,readZ,vω,hc,hs,he⟩ := ng_elementary_l O hZF g bg hω un
     (seed u ((hA u).mpr (.inr rfl))) hw nμ hD hT hS hP hK hL hk hl nX ck cl hm qg
-  obtain_dep ⟨Z',v',hz,hv,sz⟩ := ng_countable_l O hZF g hω nω
+  haveₛ⟨Z',v',hz,hv,sz⟩ := ng_countable_l O hZF g hω nω
   have ent := extension_ext_l O hZF g
   have eqZ : Z' = Z := ent.eq_of_same_members _ _ (fun x => (hz x).trans (readZ x).symm)
   have eqv : v' = v := hv.eq_l ent vω
@@ -87,13 +87,13 @@ theoremₛ ng_elementary_on_l {ω A p X} (hω) (hP : Proper_d I ω B R z)
   have hpX := hX B (hBound B (fun _ h => h)) p hp
   have hA'X : M.MemberSubset A' X := fun x hx =>
     ((hA' x).mp hx).elim (hAX x) (fun he => he.symm ▸ hpX)
-  obtain_dep ⟨c,T₀,hModel,hMem⟩ := smdl_membership_l I hZF ⟨p,hpX⟩
-  obtain_dep ⟨C₀, hC₀, hMaster⟩ := hP X (hX B (hBound B (fun _ h => h)))
-  obtain_dep ⟨C,hC,lift⟩ := fillₛ ng_elementary_club_l via []
-  obtain_dep ⟨N,d,S₀,hSub,hElem,hAN,hN⟩ := selem_club_hull_l I hZFC hω hModel hC hA'X ha
+  haveₛ⟨c,T₀,hModel,hMem⟩ := smdl_membership_l I hZF ⟨p,hpX⟩
+  haveₛ⟨C₀, hC₀, hMaster⟩ := hP X (hX B (hBound B (fun _ h => h)))
+  haveₛ⟨C,hC,lift⟩ := ng_elementary_club_l via []
+  haveₛ⟨N,d,S₀,hSub,hElem,hAN,hN⟩ := selem_club_hull_l I hZFC hω hModel hC hA'X ha
   have hN₀ := (lift N hN).1
   have hCount := (hC₀.members N hN₀).2
-  obtain_dep ⟨q,hqp,hm⟩ := hMaster N hN₀ p (hAN p ((hA' p).mpr (.inr rfl))) hp hpz
+  haveₛ⟨q,hqp,hm⟩ := hMaster N hN₀ p (hAN p ((hA' p).mpr (.inr rfl))) hp hpz
   refine_pack ⟨c, T₀, N, d, S₀, q, ⟨hModel, hMem⟩, hSub, hElem,
     fun a ha => hAN a ((hA' a).mpr (.inl ha)), hCount, hqp, hm, ?_⟩
   intro U hU hq

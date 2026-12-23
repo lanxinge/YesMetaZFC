@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpSmall
 import YesMetaZFC.Model.Forcing.Collapse.ProductStepCoherence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 各实际有限前缀的共同扩张给出对称实数合并等式 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -35,17 +36,17 @@ private theoremₛ rp_positive_l {ω η P R W o one} (hw : M.IsOmega ω)
       ∃ j : M.Domain → X.Domain, (∀ a, Gval_d M C S C H a (j a)) ∧
         ∃ τ a, Qval_d M C S C H τ a ∧ Qval_d M P R P G τ x ∧ Fn0_d (j ω) (j ω) a := by
   classical
-  obtain_dep ⟨n,C,S,b,hn,stage,k,kg,τ,a,vτ,vx,fn⟩ := real
+  haveₛ⟨n,C,S,b,hn,stage,k,kg,τ,a,vτ,vx,fn⟩ := real
   by_cases e : n = o
   · subst n
-    obtain_dep ⟨D,T,d,later⟩ := p.stage_l z hw h₁ fa
-    obtain_dep ⟨σ,ns,vs⟩ := Fp_prefix_d.name_extend_l z hw hn h₁ fa p stage.stage later.stage
+    haveₛ⟨D,T,d,later⟩ := p.stage_l z hw h₁ fa
+    haveₛ⟨σ,ns,vs⟩ := Fp_prefix_d.name_extend_l z hw hn h₁ fa p stage.stage later.stage
       (fun i hi => (ho i hi).elim) g (qval_name_l vτ) vx
-    obtain_dep ⟨h,l,li,lf,lv,lg⟩ := later.stage.extension_l z p hw h₁ fa g
-    obtain_dep ⟨a',va'⟩ := name_value_l (R := T) (z := D) (U := fun p => M.mem p D ∧ G p) ns
+    haveₛ⟨h,l,li,lf,lv,lg⟩ := later.stage.extension_l z p hw h₁ fa g
+    haveₛ⟨a',va'⟩ := name_value_l (R := T) (z := D) (U := fun p => M.mem p D ∧ G p) ns
     obtainₛ q from h.inhabited
     let OD := later.stage.order_l z
-    obtain_dep ⟨j,jc,_,_⟩ := check_map_l OD z h hq
+    haveₛ⟨j,jc,_,_⟩ := check_map_l OD z h hq
     have jg s := (gval_check_map_l OD z h hq j jc s (j s)).mpr rfl
     have fx := Rp_value_d.function_l z hw fa p g (l ∘ j) (fun s => lg s _ (jg s))
       ⟨o,C,S,b,hn,stage,k,kg,τ,a,vτ,vx,fn⟩
@@ -93,17 +94,17 @@ theoremₛ cr_prefix_reals_l .. (hw)
     let E := extension_l M z C S C H
     let F := extension_l N z' (i C) (i S) (i C) L
     haveₛ s' := s.ground_image_l via []
-    obtain_dep ⟨gE,_,_,_,_,_⟩ := s.stage.extension_l z p hw hn fa g
-    obtain_dep ⟨gF,_,_,_,_,_⟩ := s'.stage.extension_l z' p' hiω ((image_member_l i ii ifull).mpr hn) fn k
+    haveₛ⟨gE,_,_,_,_,_⟩ := s.stage.extension_l z p hw hn fa g
+    haveₛ⟨gF,_,_,_,_,_⟩ := s'.stage.extension_l z' p' hiω ((image_member_l i ii ifull).mpr hn) fn k
     let OE := s.stage.order_l z
     let OF := s'.stage.order_l z'
     let zE := preserves_zf_l OE z gE
     let zF := preserves_zf_l OF z' gF
-    obtain_dep ⟨j,ji,jo,jf,jw,values⟩ := matchPrefix n C S b hn ne s
+    haveₛ⟨j,ji,jo,jf,jw,values⟩ := matchPrefix n C S b hn ne s
     obtainₛ pE from gE.inhabited
     obtainₛ pF from gF.inhabited
-    obtain_dep ⟨jp,hp,_,_⟩ := check_map_l OE z gE hpE
-    obtain_dep ⟨jq,hq,_,_⟩ := check_map_l OF z' gF hpF
+    haveₛ⟨jp,hp,_,_⟩ := check_map_l OE z gE hpE
+    haveₛ⟨jq,hq,_,_⟩ := check_map_l OF z' gF hpF
     have jpg a := (gval_check_map_l OE z gE hpE jp hp a (jp a)).mpr rfl
     have jqg a := (gval_check_map_l OF z' gF hpF jq hq a (jq a)).mpr rfl
     have omega : j (jp ω) = jq (i ω) := (jw _ (jpg ω)).unique_l OF z' gF (jqg (i ω))
@@ -116,12 +117,12 @@ theoremₛ cr_prefix_reals_l .. (hw)
     constructor
     · rintro ⟨s,sg,τ,a,ta,tu,ha⟩
       have eq := (sg ω).unique_l OE z gE (jpg ω)
-      obtain_dep ⟨σ,sa,su⟩ := (values a u).mp ⟨τ,ta,tu⟩
+      haveₛ⟨σ,sa,su⟩ := (values a u).mp ⟨τ,ta,tu⟩
       exact_pack ⟨jq,jqg,σ,j a,sa,su,(real a).mp (eq ▸ ha)⟩
     · rintro ⟨s,sg,τ,a,ta,tu,ha⟩
       obtain ⟨b,rfl⟩ := jo a
       have eq := (sg (i ω)).unique_l OF z' gF (jqg (i ω))
-      obtain_dep ⟨σ,sa,su⟩ := (values b u).mpr ⟨τ,ta,tu⟩
+      haveₛ⟨σ,sa,su⟩ := (values b u).mpr ⟨τ,ta,tu⟩
       balance via []
   intro y
   obtain ⟨x,rfl⟩ := onto y
@@ -129,17 +130,17 @@ theoremₛ cr_prefix_reals_l .. (hw)
   · intro real
     have empty' y (hy : N.mem y (i o)) : False := by
       balance [empty] via [(ifull o y).mp hy]
-    obtain_dep ⟨n',C',S',b',hn',ne',stage',tail⟩ := rp_positive_l z' hiω empty'
+    haveₛ⟨n',C',S',b',hn',ne',stage',tail⟩ := rp_positive_l z' hiω empty'
       ((image_member_l i ii ifull).mpr h₁) (fun eq => ne (ii eq)) fn p' k real
     obtain ⟨n,hn,rfl⟩ := (ifull ω n').mp hn'
-    obtain_dep ⟨C,S,b,stage⟩ := p.stage_l z hw hn fa
-    obtain_dep ⟨eC,eS,eb⟩ := (fillₛ stage.ground_image_l via []).unique_l z' stage'
+    haveₛ⟨C,S,b,stage⟩ := p.stage_l z hw hn fa
+    haveₛ⟨eC,eS,eb⟩ := (fillₛ stage.ground_image_l via []).unique_l z' stage'
     subst C' S' b'
     exact ⟨x,⟨n,C,S,b,hn,stage,(stageMove n hn (fun eq => ne' (congrArg i eq)) C S b stage x).mpr tail⟩,rfl⟩
   · rintro ⟨x',real,eq⟩
     have e : x' = x := fi eq
     subst x'
-    obtain_dep ⟨n,C,S,b,hn,ne',stage,tail⟩ := fillₛ rp_positive_l via []
+    haveₛ⟨n,C,S,b,hn,ne',stage,tail⟩ := rp_positive_l via []
     exact_pack ⟨i n,i C,i S,i b,(image_member_l i ii ifull).mpr hn,
       by balance [stage.ground_image_l] ,by balance [Iff.mp, stageMove]⟩
 
@@ -176,17 +177,17 @@ theoremₛ cr_small_common_l {ω η P R W o one κ Q T b}
   let Y := ext E ZE (i P) (i R) (i P) K
   let OP := p.order_l Z
   haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZE]
-  obtain_dep ⟨A,B,joint,OA⟩ := product_order_l Z O OP
-  obtain_dep ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := fillₛ joint.step_prefix_l via []
-  obtain_dep ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fillₛ fp_first_coherent_l via [(g.proper b hb).1]
+  haveₛ⟨A,B,joint,OA⟩ := product_order_l Z O OP
+  haveₛ⟨gen,f,fm,fi,fo,fg,prefix'⟩ := joint.step_prefix_l via []
+  haveₛ⟨G,h,j,jm,ji,jo,jg,prefix₀⟩ := fp_first_coherent_l via [(g.proper b hb).1]
   have full a y : Y.mem y (f (j a)) ↔ ∃ x, (ext M Z P R P G).mem x a ∧ f (j x) = y := by
     obtain ⟨u,rfl⟩ := (fo.comp jo) y
     exact ((fm (j u) (j a)).symm.trans (jm u a).symm).trans
       ⟨fun r => ⟨u,r,rfl⟩,fun ⟨v,hv,eq⟩ => ((fi.comp ji) eq) ▸ hv⟩
   have coherent : Cr_prefix_images_d Z ZE i ω η P R o G K (f ∘ j) := by
     intro n C T v hn ne stage
-    obtain_dep ⟨D,V,ps,OD,hC,hD,e,em,ei,eo,eg,ev⟩ := fillₛ prefix₀ via []
-    obtain_dep ⟨l,lm,li,lo,lg,lv⟩ := fillₛ prefix' via [stage.stage]
+    haveₛ⟨D,V,ps,OD,hC,hD,e,em,ei,eo,eg,ev⟩ := prefix₀ via []
+    haveₛ⟨l,lm,li,lo,lg,lv⟩ := prefix' via [stage.stage]
     have inc := li.comp ei
     have onto := lo.comp eo
     refine_pack ⟨l ∘ e,inc,onto,?_,fun a h => (lg ω _).mp ((eg ω _).mp h),?_⟩

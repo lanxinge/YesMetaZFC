@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
 import YesMetaZFC.Model.Forcing.CCC.Predense
 import YesMetaZFC.SetTheory.CountableHull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # CCC 的内部可数主条件闭包
 
@@ -43,23 +44,23 @@ theoremₛ ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, cmp_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨F, hF, hf⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := P) (by
+  haveₛ⟨F, hF, hf⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := P) (by
     intro D _
     classical
     by_cases hd : Dense_set_d M B R z D
-    · obtain_dep ⟨Y, hYD, hy, hpred⟩ := ccc_predense_l O hZFC hc hd.1
+    · haveₛ⟨Y, hYD, hy, hpred⟩ := ccc_predense_l O hZFC hc hd.1
       refine ⟨Y, (hP Y).mpr (fun p hp => hBX p (hd.1 p (hYD p hp)).1), (hφ D Y).mpr ⟨hy, fun _ => ⟨hYD, ?_⟩⟩⟩
       intro p hp hn
-      obtain_dep ⟨r, hr, hrD⟩ := hd.2 p hp hn
+      haveₛ⟨r, hr, hrD⟩ := hd.2 p hp hn
       exact hpred p hp ⟨r, hrD, r, hr, O.refl r hr.1⟩
     · obtainₛ E, he := ⟪∅[M]⟫
       exact ⟨E, (hP E).mpr (fun x hx => False.elim (he x hx)), (hφ D E).mpr
         ⟨ZF.exists_inclusionInjection hZF I (fun x hx => False.elim (he x hx)), fun h => False.elim (hd h)⟩⟩)
-  obtain_dep ⟨N, haN, hNX, hn, hclosed⟩ := ZFC.cc_hull_l I hZFC hω hP hF
+  haveₛ⟨N, haN, hNX, hn, hclosed⟩ := ZFC.cc_hull_l I hZFC hω hP hF
     (fun D Y hDY => ((hφ D Y).mp (hf D Y hDY)).1) hAX hA
   refine ⟨N, haN, hNX, hn, fun p hp hz => ⟨hp, hz, fun D hDN hd r hr => ?_⟩⟩
   chaseₛ [hF] at D as ⟨Y, _, hDY⟩
-  obtain_dep ⟨s, hs, hrs⟩ := (((hφ D Y).mp (hf D Y hDY)).2 hd).2 r hr.1 hr.2.1
+  haveₛ⟨s, hs, hrs⟩ := (((hφ D Y).mp (hf D Y hDY)).2 hd).2 r hr.1 hr.2.1
   exact ⟨s, (((hφ D Y).mp (hf D Y hDY)).2 hd).1 s hs, by balance [hclosed D] , hrs⟩
 
 /-- 一键闭包允许种子包含任意对象；环境自动加入全部条件及其子集。 -/
@@ -70,7 +71,7 @@ theoremₛ ccc_mstr_l (O hZFC hω hc)
     ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
   let hZF := ZFC.models_zf_l hZFC
   letₛ X := ⟪(B ∪ 𝒫(B) as Y) ∪ A⟫
-  obtain_dep ⟨N, hAN, _, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc
+  haveₛ⟨N, hAN, _, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc
     (fun p hp => (hX p).mpr (Or.inl ((hY p).mpr (Or.inl hp))))
     (fun a ha => (hX a).mpr (Or.inr ha)) hA
   balance via []

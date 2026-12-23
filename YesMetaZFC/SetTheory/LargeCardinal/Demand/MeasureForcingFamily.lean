@@ -40,9 +40,9 @@ theoremₛ rq_forcing_family_l {ω P Q F W U A τ κ}
   let ZE := preserves_zf_l O Z gen
   let KE := ZF.modelsKP ZE
   let J := kp_pair_l KE
-  obtain_dep ⟨L,i,θ,C,D,Λ,Q',F',seq,index,budget,chart,_,pair',words',complements⟩ :=
+  haveₛ⟨L,i,θ,C,D,Λ,Q',F',seq,index,budget,chart,_,pair',words',complements⟩ :=
     rq_measured_complements_l Z CM hw small pow size oκ τκ wκ pool
-  obtain_dep ⟨U',pool',count,all⟩ := fillₛ rq_forcing_complements_l via []
+  haveₛ⟨U',pool',count,all⟩ := rq_forcing_complements_l via []
   haveₛ hw' := image_omega_kp_l via [Z]
   have truth (T : M.Domain) (tW : M.mem T W) x (hx : Fn0_d ω ω x) :
       Tp_projection_d I ω ω Q F T x ↔ Td_measured_projection_d ω P Q T U x :=
@@ -53,17 +53,17 @@ theoremₛ rq_forcing_family_l {ω P Q F W U A τ κ}
         ∀ x, Fn0_d (e ω) (e ω) x →
           (Tp_projection_d J (e ω) (e ω) (e Q) (e F) (e T) x ↔ Td_measured_projection_d (e ω) (e P) (e Q) (e T) U' x) ∧
           (Tp_projection_d J (e ω) (e ω) (e Q') (e F') (e S) x ↔ ¬ Tp_projection_d J (e ω) (e ω) (e Q) (e F) (e T) x) := by
-    obtain_dep ⟨S,tree,nodes,neg⟩ := complements Q T
+    haveₛ⟨S,tree,nodes,neg⟩ := complements Q T
     exact ⟨S,tree,fun x hx => (neg x hx).trans (not_congr (truth T tW x hx).symm),
       by balance [all, (family T tW).1, truth]⟩
   refine ⟨U',pool',count,?_,?_⟩
   · intro T hT
     obtain ⟨T,tW,rfl⟩ := (ef W T).mp hT
-    obtain_dep ⟨_,_,_,exact⟩ := read T tW
+    haveₛ⟨_,_,_,exact⟩ := read T tW
     exact ⟨image_tree_l e ei ef (family T tW).1,fun x hx => (exact x hx).1⟩
   · intro T S tW sW ground x hx
-    obtain_dep ⟨C,tC,negT,t⟩ := read T tW
-    obtain_dep ⟨D,tD,negS,s⟩ := read S sW
+    haveₛ⟨C,tC,negT,t⟩ := read T tW
+    haveₛ⟨D,tD,negS,s⟩ := read S sW
     have same y (hy : Fn0_d ω ω y) : Tp_projection_d I ω ω Q F S y ↔ Tp_projection_d I ω ω Q' F' C y :=
       Classical.not_not.symm.trans ((not_congr (ground y hy)).symm.trans (negT y hy).symm)
     have inv y (hy : Fn0_d ω ω y) : Tp_projection_d I ω ω Q F T y ↔ ¬ Tp_projection_d I ω ω Q' F' C y :=

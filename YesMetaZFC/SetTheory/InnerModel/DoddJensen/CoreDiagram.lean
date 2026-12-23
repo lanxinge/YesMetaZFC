@@ -73,15 +73,15 @@ theoremₛ above_l (xy ox) : M.MemberSubset x y := by
   intro a ih
   apply (read a).mpr
   intro oa b ab c ca
-  obtain_dep ⟨d,_,cd⟩ := m.graph.2.1 c (m.source a (m.graph.bound_l ab).1 c ca)
+  haveₛ⟨d,_,cd⟩ := m.graph.2.1 c (m.source a (m.graph.bound_l ab).1 c ca)
   exact ordinal_down_l k (oa.mem ca) (m.ordinal_l Z ab oa)
     ((read c).mp (ih c ca) (oa.mem ca) d cd) ((m.member_l cd ab).mp ca)
 
 include hw in
 theoremₛ omega_l (wx : M.mem ω X) : Rd_entry_d ω ω j := by
-  obtain_dep ⟨o,ho,finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨o,ho,finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   obtain rfl := ho.eq_l Z.1 hw
-  obtain_dep ⟨v,_,ov⟩ := m.graph.2.1 o wx
+  haveₛ⟨v,_,ov⟩ := m.graph.2.1 o wx
   have tr := m.delta (n := 1) (φ := omega0_m .newest) (omega0_delta_l _)
     (by closedₛ) ⟨fun _ => o,fun _ => o⟩ ⟨fun _ => v,fun _ => v⟩ (fun _ => ov)
   simp only [omega0_sat_l Z.1] at tr

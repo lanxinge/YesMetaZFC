@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramSource
 import YesMetaZFC.SetTheory.Combinatorics.SequenceTree
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限值集析取的语法证书
 
@@ -44,9 +45,9 @@ private theoremₛ Sg_step_d.extend_l {ω n F m G s D b i p q} (h : Sg_step_d I 
 
 theoremₛ Sg_trace_d.extend_l {ω m F m' G s D b n R r} (h : Sg_trace_d I D b n m F R r)
     (g : Sbuild_d I ω m F m' G s) : Sg_trace_d I D b n m' G R r := by
-  obtain_dep ⟨l, nl, fr, nr, ⟨z, p, ez, zp, start⟩, rows⟩ := h
+  haveₛ⟨l, nl, fr, nr, ⟨z, p, ez, zp, start⟩, rows⟩ := h
   refine ⟨l, nl, fr.mono_target_l I g.span, nr, ⟨z, p, ez, zp, start.extend_l I g⟩, fun i hi => ?_⟩
-  obtain_dep ⟨j, jl, ij, a, b, ia, jb, op⟩ := rows i hi
+  haveₛ⟨j, jl, ij, a, b, ia, jb, op⟩ := rows i hi
   balance [op.extend_l]
 
 /-- 在任意已有程序之后构造有穷析取，返回可逐行核验的整张根表。 -/
@@ -65,16 +66,16 @@ theoremₛ sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n}
     refine_balance [hw.induction, ZF.separation_exists_d]
     · intro z ze
       have zw := num_mem_l Z.1 hw (show Num_d 0 z from ze)
-      obtain_dep ⟨l, zl, _⟩ := hw.1.2 z zw
-      obtain_dep ⟨a, A, U, s, hU, ts, nU, eq⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide) bw bw
-      obtain_dep ⟨m, G, W, t, hW, us, aW, no⟩ := sb_nor_build_l I Z hw s.program hU nU nU
+      haveₛ⟨l, zl, _⟩ := hw.1.2 z zw
+      haveₛ⟨a, A, U, s, hU, ts, nU, eq⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide) bw bw
+      haveₛ⟨m, G, W, t, hW, us, aW, no⟩ := sb_nor_build_l I Z hw s.program hU nU nU
       obtainₛ R, fr, vals := ⟪l ↦ a⟫ using I via t.root
       have za := (vals z a).mpr ⟨zl.predecessor_mem,rfl⟩
       refine (sat z).mpr ⟨m, G, W, a, R, t.program, hW, (s.comp I t).cut, (s.comp I t).span,
         fun _ h => us _ (ts _ h), aW, l, zl, fr, za, ⟨z, a, ze, za, N, eq.extend_l I t, no⟩, ?_⟩
       exact fun i iz => (ze i iz).elim
     · intro i iw ih j ij
-      obtain_dep ⟨m, G, U, r, R, hG, hU, cut, span, tu, ru, l, il, fr, ir, start, rows⟩ := (sat i).mp ih
+      haveₛ⟨m, G, U, r, R, hG, hU, cut, span, tu, ru, l, il, fr, ir, start, rows⟩ := (sat i).mp ih
       have eq := Structure.SuccessorOf.eq Z.1 il ij
       subst l
       have next : ∃ m' G' U' q, Sbuild_d I ω m G m' G' q ∧ Sb_roots_d I G' m' U' ∧ M.MemberSubset U U' ∧
@@ -83,37 +84,37 @@ theoremₛ sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n}
         · have self : M.IsRestrictionOf I G G m := ⟨hG.2.1.2.1.1, fun k x => ⟨fun kx =>
             ⟨(hG.2.1.2.2 k).mpr ⟨x,kx⟩, kx⟩, And.right⟩⟩
           exact ⟨m, G, U, r, ⟨hG, self, fun _ h => h, hU.1 r ru⟩, hU, fun _ h => h, ru, .inl ⟨iD, rfl⟩⟩
-        · obtain_dep ⟨a, A, V, s, hV, uv, ar, eq⟩ := sb_atom_build_l I Z hw hG hU 1 (by decide) bw iw
-          obtain_dep ⟨b, B, W, t, hW, vw, wr, no⟩ := sb_nor_build_l I Z hw s.program hV (uv _ ru) ar
-          obtain_dep ⟨m', G', U', v, hU', wu, br, yes⟩ := sb_nor_build_l I Z hw t.program hW wr wr
+        · haveₛ⟨a, A, V, s, hV, uv, ar, eq⟩ := sb_atom_build_l I Z hw hG hU 1 (by decide) bw iw
+          haveₛ⟨b, B, W, t, hW, vw, wr, no⟩ := sb_nor_build_l I Z hw s.program hV (uv _ ru) ar
+          haveₛ⟨m', G', U', v, hU', wu, br, yes⟩ := sb_nor_build_l I Z hw t.program hW wr wr
           exact ⟨m', G', U', b, (s.comp I t).comp I v, hU', fun _ h => wu _ (vw _ (uv _ h)), br,
             .inr ⟨iD, m, eq.extend_l I (t.comp I v), a, no.extend_l I v, yes⟩⟩
-      obtain_dep ⟨m', G', U', q, g, hU', uu, qu, op⟩ := next
+      haveₛ⟨m', G', U', q, g, hU', uu, qu, op⟩ := next
       have old : Sbuild_d I ω N F m G r := ⟨hG, cut, span, hU.1 r ru⟩
-      obtain_dep ⟨t, it, tw⟩ := hw.1.2 i iw
+      haveₛ⟨t, it, tw⟩ := hw.1.2 i iw
       have eq := Structure.SuccessorOf.eq Z.1 it ij
       subst t
-      obtain_dep ⟨l, jl, _⟩ := hw.1.2 j tw
-      obtain_dep ⟨R', fr', read⟩ := Combinatorics.tr_append_l I k (ow.mem tw) jl (fr.mono_target_l I g.span) g.root
+      haveₛ⟨l, jl, _⟩ := hw.1.2 j tw
+      haveₛ⟨R', fr', read⟩ := Combinatorics.tr_append_l I k (ow.mem tw) jl (fr.mono_target_l I g.span) g.root
       have incl {i p} (ip : M.PairMember I i p R) := (read i p).mpr (.inl ip)
-      obtain_dep ⟨z, u, ez, zu, base⟩ := start
+      haveₛ⟨z, u, ez, zu, base⟩ := start
       refine (sat j).mpr ⟨m', G', U', q, R', g.program, hU', (old.comp I g).cut, (old.comp I g).span,
         fun _ h => uu _ (tu _ h), qu, l, jl, fr', (read j q).mpr (.inr ⟨rfl, rfl⟩),
         ⟨z, u, ez, incl zu, base.extend_l I g⟩, ?_⟩
       intro k hk
       rcases (ij k).mp hk with ki | eq
-      · obtain_dep ⟨t, tj, kt, p, q, kp, tq, op⟩ := rows k ki
+      · haveₛ⟨t, tj, kt, p, q, kp, tq, op⟩ := rows k ki
         balance [op.extend_l]
       · have e := Z.1.eq_of_same_members k i eq
         subst k
         balance via []
-  obtain_dep ⟨m, G, U, r, R, hG, hU, cut, span, sub, ru, trace⟩ := all n nw
+  haveₛ⟨m, G, U, r, R, hG, hU, cut, span, sub, ru, trace⟩ := all n nw
   exact ⟨m, G, U, r, R, ⟨hG, cut, span, hU.1 r ru⟩, hU, sub, ru, trace⟩
 
 theoremₛ sg_or_read_l (Z) {ω X R E F n H r p q f}
     (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ (Ssat_d I X R E F n p f ∨ Ssat_d I X R E F n q f) := by
-  obtain_dep ⟨a, ha, hr⟩ := h
+  haveₛ⟨a, ha, hr⟩ := h
   rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, or_self]
   exact Classical.not_not
 
@@ -128,7 +129,7 @@ theoremₛ Sg_trace_d.read_l (Z) {ω D b n m F V r}
     Ssat_d I X R E F m r f ↔ ∃ i, M.mem i n ∧ ¬ M.mem i D ∧ M.PairMember I i x f := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
-  obtain_dep ⟨l, nl, fv, nr, ⟨z, u, ze, zu, a, ha, hu⟩, rows⟩ := h
+  haveₛ⟨l, nl, fv, nr, ⟨z, u, ze, zu, a, ha, hu⟩, rows⟩ := h
   obtainₛ J from seval_exists_l I Z X R E F hF.2.1.1
   let η : Env M 10 := ⟨fun j => [x,f,l,V,m,F,E,R,X,D].get j, fun _ => f⟩
   let φ : UnarySchema 10 := {code := closedₛ (sg_trace_eval_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8)
@@ -153,7 +154,7 @@ theoremₛ Sg_trace_d.read_l (Z) {ω D b n m F V r}
       have in' : M.mem i n := ((nl j).mp jl).elim
         (fun jn => (ow.mem nw).transitive j jn i ij.predecessor_mem)
         (fun eq => Z.1.eq_of_same_members j n eq ▸ ij.predecessor_mem)
-      obtain_dep ⟨j', _, ij', a, q', ia, jq', op⟩ := rows i in'
+      haveₛ⟨j', _, ij', a, q', ia, jq', op⟩ := rows i in'
       have ej := Structure.SuccessorOf.eq Z.1 ij' ij
       subst j'
       have eq := fv.1.2 j q' q jq' jq

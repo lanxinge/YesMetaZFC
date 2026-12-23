@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
 import YesMetaZFC.Model.SetTheory.Embedding.FiniteTruthTable
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
 import YesMetaZFC.SetTheory.CumulativeClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FiniteAssignmentCheck
 /-! # 全内部有限赋值域的有界检验 -/
@@ -41,16 +42,16 @@ theoremₛ sft_fseq_iff_l {ω X J} (hw : M.IsOmega ω) :
         intro f ff
         by_cases ne : ∃ i, M.mem i m
         · have mw := hm.elim (fun e => e ▸ nw) (fun h => hw.transitive kp n nw m h)
-          obtain_dep ⟨l,lw,sl⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ne
+          haveₛ⟨l,lw,sl⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ne
           obtainₛ p, cut := ⟪f ↾ l⟫ using I
           have sub : M.MemberSubset l m := fun _ h => (sl _).mpr (.inl h)
           have pp := fn0_of_function_l kp (cut.isSetFunctionFromTo (fn0_function_l kp ff) sub)
           have pj := ih l sl.predecessor_mem p pp
           chaseₛ [ff, sl.predecessor_mem] at l as ⟨x,hx,lx⟩
-          obtain_dep ⟨g,gj,gg,pg,lg⟩ := fillₛ step via []
+          haveₛ⟨g,gj,gg,pg,lg⟩ := step via []
           have graph i y (iy : Rd_entry_d i y f) : Rd_entry_d i y g := by
             rcases (sl i).mp (ff.bound_l iy).1 with il | eq
-            · obtain_dep ⟨q,hq,hp⟩ := (cut.2 i y).mpr ⟨il,iy⟩
+            · haveₛ⟨q,hq,hp⟩ := (cut.2 i y).mpr ⟨il,iy⟩
               exact ⟨q,hq,pg q hp⟩
             · have e := Z.1.eq_of_same_members i l eq
               chaseₛ
@@ -67,14 +68,14 @@ theoremₛ sft_fseq_iff_l {ω X J} (hw : M.IsOmega ω) :
     exact ⟨fun hf => (typed f hf).imp fun n h => ⟨h.1,fn0_function_l kp h.2⟩,
       fun ⟨n,nw,h⟩ => all n nw f (fn0_of_function_l kp h)⟩
   · intro Jf
-    obtain_dep ⟨o,zero,ow⟩ := hw.1.1
+    haveₛ⟨o,zero,ow⟩ := hw.1.1
     have e := Structure.IsSequenceOfLength.empty I zero
     have ofn : M.IsSetFunctionFromTo I o o X := ⟨e.2.1,e.2.2,fun i h => (zero i h).elim⟩
     refine ⟨⟨o,(Jf o).mpr ⟨o,ow,ofn⟩,zero⟩,fun f hf => ((Jf f).mp hf).imp fun n hn =>
       ⟨hn.1,fn0_of_function_l kp hn.2⟩,?_⟩
     intro n nw m mw s f _ ff x hx
     have fn := fn0_function_l kp ff
-    obtain_dep ⟨g,hg,entries⟩ := Structure.IsSequenceOfLength.exists_append (value := x) kp I
+    haveₛ⟨g,hg,entries⟩ := Structure.IsSequenceOfLength.exists_append (value := x) kp I
       ⟨(hw.isOrdinal kp).mem nw,fn.1,fn.2.1⟩ ((hw.isOrdinal kp).mem mw) s
     have gf : M.IsSetFunctionFromTo I g m X := ⟨hg.2.1,hg.2.2,fun i hi => by
       rcases (s i).mp hi with h | eq
@@ -84,8 +85,8 @@ theoremₛ sft_fseq_iff_l {ω X J} (hw : M.IsOmega ω) :
     refine ⟨g,(Jf g).mpr ⟨m,mw,gf⟩,fn0_of_function_l kp gf,?_,
       (entries n x).mpr (.inr ⟨rfl,rfl⟩)⟩
     intro p hp
-    obtain_dep ⟨i,y,hp₀⟩ := fn.1.1 p hp
-    obtain_dep ⟨q,hq,h⟩ := (entries i y).mpr (.inl ⟨p,hp₀,hp⟩)
+    haveₛ⟨i,y,hp₀⟩ := fn.1.1 p hp
+    haveₛ⟨q,hq,h⟩ := (entries i y).mpr (.inl ⟨p,hp₀,hp⟩)
     exact (I).unique hq hp₀ ▸ h
 
 end YesMetaZFC.SetTheory.Internal
@@ -166,9 +167,9 @@ theoremₛ sft_at_truth_l {ω X R C J T b n F E r f}
 theoremₛ sft_chart_l {ω b n L F X R J C T} (hw : M.IsOmega ω)
     (p : Fb_program_d kp ω b n L F) (codes space table) :
     Sft_chart_d kp b n L F X R J C T := by
-  obtain_dep ⟨prog,bound⟩ := p.read_l Z hw
+  haveₛ⟨prog,bound⟩ := p.read_l Z hw
   letₛ E := ⟪b ⟶ X⟫ using I
-  obtain_dep ⟨H,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
+  haveₛ⟨H,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
   have atRow {r f} (hr : M.mem r n) (hf : Fn0_d b X f) :=
     sft_at_truth_l Z codes space table prog p.1 bound hE hr ((hE f).mpr (fn0_function_l kp hf))
   intro r hr c _ f _ rc hf
@@ -184,7 +185,7 @@ theoremₛ sft_chart_l {ω b n L F X R J C T} (hw : M.IsOmega ω)
     exact ⟨fun ⟨_,x,ix,jx⟩ => ⟨x,(hf.bound_l ix).2,ix,jx⟩,
       fun ⟨x,_,ix,jx⟩ => ⟨hfe,x,ix,jx⟩⟩
   · intro i _ j _ hs
-    obtain_dep ⟨hi,hj⟩ := (prog.2.2 r c rc).refs_l I kp hs
+    haveₛ⟨hi,hj⟩ := (prog.2.2 r c rc).refs_l I kp hs
     exact (atRow hr hf).trans ((ssat_nor_l I Z prog ev rc hs hfe).trans
       (not_congr (or_congr (atRow (prev hi) hf).symm (atRow (prev hj) hf).symm)))
   · intro i hi j _ hs
@@ -233,7 +234,7 @@ theoremₛ sft_chart_truth_l {ω b n L F X R J C T E r f} (hw p codes space)
     (chart : Sft_chart_d kp b n L F X R J C T)
     (hE hr hf) :
     Sft_at_d C T F r f ↔ Ssat_d I X R E F n r f := by
-  obtain_dep ⟨U,_,table⟩ := sft_table_l Z ω X R C J
+  haveₛ⟨U,_,table⟩ := sft_table_l Z ω X R C J
   have agree := sft_chart_agree_l Z hw p chart (fillₛ sft_chart_l via []) hr f
     ((space f).mpr ⟨b,p.1,(hE f).mp hf⟩) (fn0_of_function_l kp ((hE f).mp hf))
   balance [agree.trans, sft_at_truth_l, (p.read_l Z hw).1, p.1, (p.read_l Z hw).2]
@@ -290,7 +291,7 @@ theoremₛ Sft_arrow_d.read_l {ω c d P L C X R Y S j J K T U} (hw : M.IsOmega �
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P)
     (codes : Scode_d I ω C) (src : Smdl_d I c X R) (dst : Smdl_d I d Y S)
     (h : Sft_arrow_d kp ω L C X R Y S j J K T U) : Smap_d I ω c d X Y j := by
-  obtain_dep ⟨jt,kt,fn,_,_,inj,check⟩ := h
+  haveₛ⟨jt,kt,fn,_,_,inj,check⟩ := h
   apply (smap_finite_iff_l Z hw src dst).mpr
   have hJ := (sft_fseq_iff_l Z hw).mp jt
   have hK := (sft_fseq_iff_l Z hw).mp kt
@@ -298,13 +299,13 @@ theoremₛ Sft_arrow_d.read_l {ω c d P L C X R Y S j J K T U} (hw : M.IsOmega �
     inj x (fn.bound_l xz).1 y (fn.bound_l yz).1 z (fn.bound_l xz).2 xz yz⟩,?_⟩
   intro b n F E D bw prog bnd hE hD r hr f g fe gd a
   have fl : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi => by
-    obtain_dep ⟨v,iv⟩ := (prog.2.1.2.2 i).mp hi
+    haveₛ⟨v,iv⟩ := (prog.2.1.2.2 i).mp hi
     exact ⟨v,(fillₛ sfm_node_mem_l via [hw.transitive kp n prog.1 i hi, prog.2.2 i v iv]),iv⟩⟩
   haveₛ p := fb_program_of_l via [bnd, fn0_of_function_l kp fl]
   obtainₛ k from (I).total F r
   have kc := (codes k).mpr ⟨n,F,r,hk,prog,hr⟩
-  obtain_dep ⟨q,qk,Fq⟩ := (kpair_union_l M hk F).mpr (.inl rfl)
-  obtain_dep ⟨t,u,cmp⟩ := fillₛ check via [prog.1]
+  haveₛ⟨q,qk,Fq⟩ := (kpair_union_l M hk F).mpr (.inl rfl)
+  haveₛ⟨t,u,cmp⟩ := check via [prog.1]
   have ff := fn0_of_function_l kp ((hE f).mp fe)
   have gg := fn0_of_function_l kp ((hD g).mp gd)
   have fp := (hJ f).mpr ⟨b,bw,(hE f).mp fe⟩
@@ -316,16 +317,16 @@ theoremₛ Sft_arrow_d.read_l {ω c d P L C X R Y S j J K T U} (hw : M.IsOmega �
 /-- 给定初等图，两张实际赋值真值表覆盖所有内部程序，无需给行载体预先编号。 -/
 theoremₛ smap_chart_exists_l {ω c d L C X R Y S j} (hw codes src dst)
     (h : Smap_d I ω c d X Y j) : ∃ J K T U, Sft_arrow_d kp ω L C X R Y S j J K T U := by
-  obtain_dep ⟨inj,agree⟩ := (smap_finite_iff_l Z hw src dst).mp h
+  haveₛ⟨inj,agree⟩ := (smap_finite_iff_l Z hw src dst).mp h
   obtainₛ J from ZF.fseq_space_exists_l I Z hw X
   obtainₛ K from ZF.fseq_space_exists_l I Z hw Y
-  obtain_dep ⟨T,tBound,tRead⟩ := sft_table_l Z ω X R C J
-  obtain_dep ⟨U,uBound,uRead⟩ := sft_table_l Z ω Y S C K
+  haveₛ⟨T,tBound,tRead⟩ := sft_table_l Z ω X R C J
+  haveₛ⟨U,uBound,uRead⟩ := sft_table_l Z ω Y S C K
   let fn := fn0_of_function_l kp inj.1
   refine_pack ⟨J,K,T,U,(sft_fseq_iff_l Z hw).mpr hJ,(sft_fseq_iff_l Z hw).mpr hK,fn,tBound,uBound,
     fun x _ y _ z _ => inj.2 x y z,fun _ _ _ _ F _ b _ n _ p => ?_⟩
   refine ⟨by balance [sft_chart_l] ,by balance [sft_chart_l] ,?_⟩
-  obtain_dep ⟨prog,bnd⟩ := p.read_l Z hw
+  haveₛ⟨prog,bnd⟩ := p.read_l Z hw
   letₛ E := ⟪b ⟶ X⟫ using I
   letₛ D := ⟪b ⟶ Y⟫ using I
   intro r hr f _ g _ hf cp
@@ -345,14 +346,14 @@ theoremₛ smap_chart_iff_l {ω c d P L C X R Y S j} (hw prod ops codes src dst)
       Sft_arrow_d kp ω L C X R Y S j J K T U := by
   constructor
   · intro h
-    obtain_dep ⟨J,K,T,U,hcert⟩ := smap_chart_exists_l Z hw (L := L) codes src dst h
+    haveₛ⟨J,K,T,U,hcert⟩ := smap_chart_exists_l Z hw (L := L) codes src dst h
     haveₛ jSmall := ZF.countable_fseq_l via [(sft_fseq_iff_l Z hw).mp hcert.1]
     haveₛ kSmall := ZF.countable_fseq_l via [(sft_fseq_iff_l Z hw).mp hcert.2.1]
     have small {J T : M.Domain} (size : M.CardinalLessOrEqual I J ω)
         (bound : ∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ b, M.mem b J ∧ KPair_d M p a b) :
         M.CardinalLessOrEqual I T ω := by
       obtainₛ D, prod := ⟪C ×ₖ J⟫
-      obtain_dep ⟨f,fi⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes) size prod
+      haveₛ⟨f,fi⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes) size prod
       obtainₛ g, gi := ⟪T ↪ D⟫ using I via (fun p pT => (prod p).mpr (bound p pT))
       balance [ZF.exists_compositionInjection]
     exact_pack ⟨J,K,T,U,jSmall,kSmall,small jSmall hcert.2.2.2.1,small kSmall hcert.2.2.2.2.1,hcert⟩
@@ -364,15 +365,15 @@ theoremₛ Sft_arrow_d.rank_l {ω L C X R Y S j J K T U ν V : M.Domain} (hw : M
     (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V) (wV : M.mem ω V) (cV : M.mem C V)
     (xV : M.mem X V) (yV : M.mem Y V) (h : Sft_arrow_d kp ω L C X R Y S j J K T U) :
     M.mem J V ∧ M.mem K V ∧ M.mem T V ∧ M.mem U V := by
-  obtain_dep ⟨js,ks,_,t,u,_,_⟩ := h
+  haveₛ⟨js,ks,_,t,u,_,_⟩ := h
   haveₛ jV := ZF.v_fseq_mem_l via [(sft_fseq_iff_l Z hw).mp js]
   haveₛ kV := ZF.v_fseq_mem_l via [(sft_fseq_iff_l Z hw).mp ks]
-  obtain_dep ⟨A,AV,cA,jA⟩ := v_joint_bound_l I rank cV jV
-  obtain_dep ⟨B,BV,cB,kB⟩ := v_joint_bound_l I rank cV kV
+  haveₛ⟨A,AV,cA,jA⟩ := v_joint_bound_l I rank cV jV
+  haveₛ⟨B,BV,cB,kB⟩ := v_joint_bound_l I rank cV kV
   exact ⟨jV,kV,v_relation_mem_l I rank lim AV (fun p hp => by
-    obtain_dep ⟨a,aC,b,bJ,ab⟩ := t p hp
+    haveₛ⟨a,aC,b,bJ,ab⟩ := t p hp
     exact ⟨a,cA a aC,b,jA b bJ,ab⟩),v_relation_mem_l I rank lim BV (fun p hp => by
-    obtain_dep ⟨a,aC,b,bK,ab⟩ := u p hp
+    haveₛ⟨a,aC,b,bK,ab⟩ := u p hp
     balance via [])⟩
 
 end YesMetaZFC.SetTheory.Internal

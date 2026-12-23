@@ -31,7 +31,7 @@ theoremₛ ew_fixed_push_l
     (test : ∀ n, M.mem n ω → ∀ a, Co_inj0_d n ζ a → ∀ x y, Rd_entry_d x y π →
       Eg_hit_d F a x → ∃ P, Eg_hit_d F' a P ∧ M.MemberSubset P y) :
     ∃ s, Co_inj0_d ζ ζ s ∧ (∀ i, M.mem i ζ → Rd_entry_d i i s) ∧ Ew_push_d ω ζ ζ F F' π s := by
-  obtain_dep ⟨s,fs,read⟩ := fn0_identity_l k ζ
+  haveₛ⟨s,fs,read⟩ := fn0_identity_l k ζ
   have inj : Co_inj0_d ζ ζ s := ⟨fs,fun x _ y _ _ _ a b =>
     ((read _ _).mp a).2.trans ((read _ _).mp b).2.symm⟩
   refine ⟨s,inj,fun _ h => (read _ _).mpr ⟨h,rfl⟩,?_⟩
@@ -39,7 +39,7 @@ theoremₛ ew_fixed_push_l
   have eq : a = b := by
     apply ha.1.ext_l Z.1 ab.1
     intro i ni
-    obtain_dep ⟨x,xz,ix⟩ := ha.1.2.1 i ni
+    haveₛ⟨x,xz,ix⟩ := ha.1.2.1 i ni
     exact ⟨x,ix,(ab.value_l ha.1 fs ix).mpr ((read x x).mpr ⟨xz,rfl⟩)⟩
   balance [eq]
 
@@ -49,8 +49,8 @@ theoremₛ Es_family_d.shift_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U) (wu 
     (fam : Es_family_d I π d ζ S F) :
     ∃ j G s, Ra_delta_map_d k U W j ∧ Rd_entry_d κ ζ j ∧ Es_family_d I j κ ζ S G ∧
       Co_inj0_d ζ ζ s ∧ (∀ i, M.mem i ζ → Rd_entry_d i i s) ∧ Ew_push_d ω ζ ζ G F g s := by
-  obtain_dep ⟨j,G,im,kz,_,old,test⟩ := fillₛ fam.factor_l via []
-  obtain_dep ⟨s,inj,fixed,push⟩ := ew_fixed_push_l Z fun n nw a ha x y xy h =>
+  haveₛ⟨j,G,im,kz,_,old,test⟩ := fam.factor_l via []
+  haveₛ⟨s,inj,fixed,push⟩ := ew_fixed_push_l Z fun n nw a ha x y xy h =>
     ⟨y,(test n nw a ha x y xy).mp h,fun _ e => e⟩
   balance via []
 
@@ -61,8 +61,8 @@ theoremₛ Wd_crit_d.push_l (hw) (tx : M.TransitiveSet X)
     ∃ s, Co_inj0_d ζ ζ s ∧ (∀ i, M.mem i ζ → Rd_entry_d i i s) ∧ Ew_push_d ω ζ ζ F F π s := by
   apply ew_fixed_push_l Z
   intro n nw a ha T U tu hit
-  obtain_dep ⟨V,av,tv⟩ := hit
-  obtain_dep ⟨m,D,_,fn,sp,ultra⟩ := meas.measure a V av
+  haveₛ⟨V,av,tv⟩ := hit
+  haveₛ⟨m,D,_,fn,sp,ultra⟩ := meas.measure a V av
   obtain rfl := ha.1.domain_eq_l Z.1 fn
   have nd := hw.subset_limitOrdinal k (crit.limit_l Z emb) n nw
   refine ⟨T,⟨V,av,tv⟩,fun t ht => ?_⟩
@@ -76,7 +76,7 @@ theoremₛ Ew_push_d.extend_l (l : M.Models KP) (low : Ew_push_d ω ζ ζ' F F' 
     (res : M.IsRestrictionOf (kp_pair_l l) g π V) :
     Ew_push_d ω ζ ζ' F F' π s := by
   intro n a b T U nw ha ab tu hit
-  obtain_dep ⟨Q,aq,tq⟩ := hit
+  haveₛ⟨Q,aq,tq⟩ := hit
   exact low nw ha ab ((res.2 T U).mpr ⟨src aq tq,tu⟩) ⟨Q,aq,tq⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

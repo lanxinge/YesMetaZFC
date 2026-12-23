@@ -31,11 +31,11 @@ theoremₛ ha_sat_l (hE : Extensional M) .. (ρ : Env M d) (k A x) :
 
 theoremₛ ha_oa_l {k A x} (h : Ha_d (M := M) k A x) : Oa_d k A x := h.elim fun _ h => h.2.2 x h.2.1
 theoremₛ ha_trans_l {k A x y} (h) (hy : M.mem y x) : Ha_d k A y := by
-  obtain_dep ⟨T, ht, hx, ho⟩ := h
+  haveₛ⟨T, ht, hx, ho⟩ := h
   exact ⟨T, ht, ht x hx y hy, ho⟩
 
 theoremₛ hb_of_hod_l (hZF : M.Models ZF) (A) {x} (h : Hod_d x) : Hb_d A x := by
-  obtain_dep ⟨T, ht, hx, ho⟩ := h
+  haveₛ⟨T, ht, hx, ho⟩ := h
   exact ⟨T, ht, hx, fun y hy => oa_bracket_l.mpr (ob_of_od_l hZF A (ho y hy))⟩
 
 /-- 序数参数不改变遗传序数可定义类。 -/
@@ -46,13 +46,13 @@ theoremₛ hb_ordinal_parameter_l (hZF) {A x} (hA : M.IsOrdinal A) :
   exact ⟨T, ht, hx, fun y hy => (ob_ordinal_parameter_l hZF hA).mp (oa_bracket_l.mp (ho y hy))⟩
 
 theoremₛ ha_ordinal_l (hZF k A) {x} (hx : M.IsOrdinal x) : Ha_d k A x := by
-  obtain_dep ⟨s, hs, hxs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) hx
+  haveₛ⟨s, hs, hxs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) hx
   exact ⟨s, hs.transitive, hxs.predecessor_mem, fun y hy => oa_ordinal_l hZF k A (hs.mem hy)⟩
 
 /-- 可定义集合的成员已遗传可定义时，分离出一个遗传容器即可。 -/
 theoremₛ ha_of_members_l (hZF) {k A x} (hx : Oa_d (M := M) k A x)
     (hm : ∀ y, M.mem y x → Ha_d k A y) : Ha_d k A x := by
-  obtain_dep ⟨a, V, hv, hxm⟩ := ZF.v_cover_l (kp_pair_l (ZF.modelsKP hZF)) hZF x
+  haveₛ⟨a, V, hv, hxm⟩ := ZF.v_cover_l (kp_pair_l (ZF.modelsKP hZF)) hZF x
   have ht := v_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hv
   letₛ T := ⟪y ∈ V | (y = x ∨ ha_sat_l[k] (A, y))⟫
   refine ⟨T, ?_, (hT x).mpr ⟨hxm, Or.inl rfl⟩, fun y hy =>

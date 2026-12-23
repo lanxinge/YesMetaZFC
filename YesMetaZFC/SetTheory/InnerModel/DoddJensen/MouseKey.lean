@@ -37,7 +37,7 @@ theoremₛ Spred_s0map_d.parameter_order_l (k : M.Models KP)
 theoremₛ Dj_history_d.root_at_l {k} {D X U α L Q G K V z}
     (h : Dj_history_d k D X U α L Q G K V) (ne : ∃ i, M.mem i α) (hz : ∀ x, ¬ M.mem x z) :
     ∃ c R, Dj_at_d Q K V z D X U c R := by
-  obtain_dep ⟨a,Y,W,c,R,s⟩ := h.at_l (h.diagram.order.ordinal.empty_mem_of_nonempty k ne hz)
+  haveₛ⟨a,Y,W,c,R,s⟩ := h.at_l (h.diagram.order.ordinal.empty_mem_of_nonempty k ne hz)
   obtain ⟨rfl,rfl,rfl⟩ := h.root z a Y W c R hz s
   exact ⟨c,R,s⟩
 
@@ -49,18 +49,18 @@ theoremₛ Dj_mouse1_d.fixed_key_l (zf : M.Models ZF) {ω κ F D X U}
     ∃ β ρ r, Dj_key_d (ZF.modelsKP zf) ω κ F D X U β ρ r := by
   let k := ZF.modelsKP zf
   let Kp := ZF.models_kpi_l zf
-  obtain_dep ⟨ρ,p,std⟩ := m.standard_l zf hw
-  obtain_dep ⟨α,L,Q,G,K,V,s,h⟩ := m.2.1.at_l reg.isCardinal.1
+  haveₛ⟨ρ,p,std⟩ := m.standard_l zf hw
+  haveₛ⟨α,L,Q,G,K,V,s,h⟩ := m.2.1.at_l reg.isCardinal.1
   have kk := (h.index_value_iff_l zf s.predecessor_mem).mp fixed
-  obtain_dep ⟨Y,W,c,R,sκ⟩ := h.at_index_l kk
+  haveₛ⟨Y,W,c,R,sκ⟩ := h.at_index_l kk
   obtainₛ z, zero := ⟪∅[M]⟫
-  obtain_dep ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
+  haveₛ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
   have st := (h.stages κ κ Y W c R sκ).1
   have zκ := st.ordinal.empty_mem_of_nonempty k st.limit_l.2.1 zero
-  obtain_dep ⟨f,j⟩ := h.map_l ((s z).mpr (.inl zκ)) s.predecessor_mem (.inr zκ)
-  obtain_dep ⟨r,_,_,_,_,_,_,_,pr,fin,ord,_,_,_,_,_,_,_,_⟩ := h.generator_range_l zf hw j s₀ sκ std.1
+  haveₛ⟨f,j⟩ := h.map_l ((s z).mpr (.inl zκ)) s.predecessor_mem (.inr zκ)
+  haveₛ⟨r,_,_,_,_,_,_,_,pr,fin,ord,_,_,_,_,_,_,_,_⟩ := h.generator_range_l zf hw j s₀ sκ std.1
   haveₛ cut := h.club_trace_l via [st.limit_l]
-  obtain_dep ⟨β,oβ,hY⟩ := st.level
+  haveₛ⟨β,oβ,hY⟩ := st.level
   have level := ja_value_congr_l Kp oβ hY (fun x hx => ⟨fun h => (cut.1 x h).2,cut.2 x hx⟩)
   exact ⟨β,ρ,r,oβ,fin,ord,p,α,L,Q,G,K,V,z,f,Y,W,c,R,std,s,(dj_history0_iff_l k).mpr h,zero,j,sκ,pr,cut,level⟩
 
@@ -78,10 +78,10 @@ theoremₛ Dj_key_d.unique_l (Z : M.Models ZF) {ω κ F D X U β γ ρ σ r t}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let Kp := ZF.models_kpi_l Z
-  obtain_dep ⟨oβ,_,_,p,α,L,Q,G,K,V,z,f,Y,W,c,R,std,s,rec,zero,ij,sκ,pr,_,hy⟩ := x
-  obtain_dep ⟨oγ,_,_,q,α',L',Q',G',K',V',z',g,Y',W',c',R',std',s',rec',zero',ij',sκ',qt,_,hy'⟩ := y
+  haveₛ⟨oβ,_,_,p,α,L,Q,G,K,V,z,f,Y,W,c,R,std,s,rec,zero,ij,sκ,pr,_,hy⟩ := x
+  haveₛ⟨oγ,_,_,q,α',L',Q',G',K',V',z',g,Y',W',c',R',std',s',rec',zero',ij',sκ',qt,_,hy'⟩ := y
   have h := (dj_history0_iff_l k).mp rec
-  obtain_dep ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
+  haveₛ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
   obtain ⟨rfl,rfl⟩ := std.unique_l (h.stages z D X U d S s₀).1.ordinal std'
   have eα : α' = α := Z.1.eq_of_same_members _ _ (fun x => (s' x).trans (s x).symm)
   subst α'
@@ -105,13 +105,13 @@ theoremₛ dj_key_injective_l (Z) {ω κ F D X U E Y V β ρ r}
     (x)
     (y : Dj_key_d (ZF.modelsKP Z) ω κ F E Y V β ρ r) : D = E ∧ X = Y ∧ U = V := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨_,_,_,p,α,L,Q,G,K,W,z,f,A,B,c,R,std,s,rec,zero,ij,sa,pr,cut,ha⟩ := x
-  obtain_dep ⟨_,_,_,q,α',L',Q',G',K',W',z',g,A',B',c',R',std',s',rec',zero',ij',sb,qr,cut',ha'⟩ := y
+  haveₛ⟨_,_,_,p,α,L,Q,G,K,W,z,f,A,B,c,R,std,s,rec,zero,ij,sa,pr,cut,ha⟩ := x
+  haveₛ⟨_,_,_,q,α',L',Q',G',K',W',z',g,A',B',c',R',std',s',rec',zero',ij',sb,qr,cut',ha'⟩ := y
   obtain rfl := ja_value_unique_l (ZF.models_kpi_l Z) ha ha'
   have h := (dj_history0_iff_l k).mp rec
   have h' := (dj_history0_iff_l k).mp rec'
-  obtain_dep ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
-  obtain_dep ⟨d',S',t₀⟩ := h'.root_at_l ⟨κ,s'.predecessor_mem⟩ zero'
+  haveₛ⟨d,S,s₀⟩ := h.root_at_l ⟨κ,s.predecessor_mem⟩ zero
+  haveₛ⟨d',S',t₀⟩ := h'.root_at_l ⟨κ,s'.predecessor_mem⟩ zero'
   have agree w (hw : M.mem w A) : M.mem w B ↔ M.mem w B' :=
     ⟨fun h => cut'.2 w hw (cut.1 w h).2,fun h => cut.2 w hw (cut'.1 w h).2⟩
   balance via [(fillₛ dj_generator_unique_l via [std.1, std'.1])]

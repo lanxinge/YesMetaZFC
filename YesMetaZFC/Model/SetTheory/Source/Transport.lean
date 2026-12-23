@@ -35,12 +35,12 @@ theoremₛ Smap_d.pe_trace_l {ω c d X R Y S q D D' E K F n r b a a'}
       (∀ v, M.mem v Y → (M.PairMember I v A' S ↔ M.PairMember I v D' S ∧ Pe_sat_d I b D' Y S K F n r a' v)) := by
   have hE := hm.2.2.1
   have hK := hn.2.2.1
-  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 b hb
-  obtain_dep ⟨m, G, T, build⟩ := fillₛ pe_compile_bound_l via []
+  haveₛ⟨t, ht, htω⟩ := hω.1.2 b hb
+  haveₛ⟨m, G, T, build⟩ := pe_compile_bound_l via []
   chaseₛ [build.2.1] at r as ⟨k, hk, hrk⟩
-  obtain_dep ⟨aD, update, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb hm.2.2.2.1
-  obtain_dep ⟨aD', update', haD'⟩ := senv_update_exists_l I hZF ((hK a').mp ha') hb hn.2.2.2.1
-  obtain_dep ⟨A, hAX, sep⟩ := fillₛ source.separation .. hE build.1 hk htω ((hE aD).mpr haD) hm.2.2.2.1
+  haveₛ⟨aD, update, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb hm.2.2.2.1
+  haveₛ⟨aD', update', haD'⟩ := senv_update_exists_l I hZF ((hK a').mp ha') hb hn.2.2.2.1
+  haveₛ⟨A, hAX, sep⟩ := source.separation .. hE build.1 hk htω ((hE aD).mpr haD) hm.2.2.2.1
   chaseₛ [hq.1] at A as ⟨A', _, hAA⟩
   haveₛ next := hq.separation_l via
     [hm.2.1, hn.2.1, build.1, (hE aD).mpr haD, (hK aD').mpr haD', assign.update_l I hq.1.1.1 hD update update']

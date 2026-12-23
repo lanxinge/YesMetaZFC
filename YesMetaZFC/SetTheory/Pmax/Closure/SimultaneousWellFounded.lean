@@ -32,15 +32,15 @@ theoremₛ Cl_limit_row_table_d.successor_history_l
           Res0_d R₀ T Y' Y' ∧ It_cone_d I ω β N₀ G₀ d Y' R₀ F₀ ∧
           Cl_terminal_table_d Z ne w e β N₀ Y' F₀ := by
   have well := il_relation_external_wf_l Z wf (old.well_founded_l K)
-  obtain_dep ⟨p,_,root,_,w,ip,_,_,_,_,_,kp,cert,hb,start,lim,carrier,_,_,_,_,_,_,_,_,decoded,_⟩ :=
-    (fillₛ h.successor_archive_l via [])
-  obtain_dep ⟨D₀,V₀,e,scope,ze,ce,ke,je,_,_⟩ := decoded
-  obtain_dep ⟨_,_,init,below⟩ := raw.critical j W' jw'
-  obtain_dep ⟨_,be,_,blim,_,_⟩ := scope.length_read_l Z kp cert lim init old (fun x =>
+  haveₛ⟨p,_,root,_,w,ip,_,_,_,_,_,kp,cert,hb,start,lim,carrier,_,_,_,_,_,_,_,_,decoded,_⟩ :=
+    h.successor_archive_l via []
+  haveₛ⟨D₀,V₀,e,scope,ze,ce,ke,je,_,_⟩ := decoded
+  haveₛ⟨_,_,init,below⟩ := raw.critical j W' jw'
+  haveₛ⟨_,be,_,blim,_,_⟩ := scope.length_read_l Z kp cert lim init old (fun x =>
     (below x).trans (and_congr_right fun _ => hb.symm ▸ Iff.rfl))
-  obtain_dep ⟨_,basis⟩ := root.row_l Z wf hw
-  obtain_dep ⟨T₀,N₀,G₀,H₀,hist,pre⟩ := scope.prefix_l Z kp cert hw basis start be ze ke je ce
-  obtain_dep ⟨d,R₀,F₀,cut,cone,table⟩ := scope.terminal_cone_l Z kp cert hw be blim lim hist pre carrier
+  haveₛ⟨_,basis⟩ := root.row_l Z wf hw
+  haveₛ⟨T₀,N₀,G₀,H₀,hist,pre⟩ := scope.prefix_l Z kp cert hw basis start be ze ke je ce
+  haveₛ⟨d,R₀,F₀,cut,cone,table⟩ := scope.terminal_cone_l Z kp cert hw be blim lim hist pre carrier
   exact_pack ⟨p,root,ip,w,e,T₀,N₀,G₀,H₀,d,R₀,F₀,blim,hist,pre,cut,cone,table⟩
 
 /-- 给定同一个许可正规超滤子，原始同时后继的所有行都良基。 -/
@@ -53,14 +53,14 @@ theoremₛ Cl_limit_row_table_d.raw_well_founded_l
     ∀ i Y', Rd_entry_d i Y' D → WellFounded (fun x y : {a // M.mem a Y'} => Rd_entry_d x.val y.val T) := by
   intro i Y' iy'
   have iω := (raw.function.2 i).mpr ⟨Y',iy'⟩
-  obtain_dep ⟨j,s,jω⟩ := hw.1.2 i iω
-  obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iω
-  obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp jω
-  obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iω
-  obtain_dep ⟨V,jv⟩ := (h.ideals.2 j).mp jω
-  obtain_dep ⟨W',jw'⟩ := (raw.function.2 j).mp jω
+  haveₛ⟨j,s,jω⟩ := hw.1.2 i iω
+  haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iω
+  haveₛ⟨W,jw⟩ := (h.models.2 j).mp jω
+  haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iω
+  haveₛ⟨V,jv⟩ := (h.ideals.2 j).mp jω
+  haveₛ⟨W',jw'⟩ := (raw.function.2 j).mp jω
   have small := (hΩ.2 β ord).mpr count
-  obtain_dep ⟨_,root,_,_,_,_,_,_,_,_,_,_,lim,hist,_,cut,cone,_⟩ := h.successor_history_l CM wf hw zero ef u sub norm
+  haveₛ⟨_,root,_,_,_,_,_,_,_,_,_,_,lim,hist,_,cut,cone,_⟩ := h.successor_history_l CM wf hw zero ef u sub norm
     (fun A => avoid j V A jv) rel pool model raw old s.predecessor_mem iy il jw jv iy' jw'
   exact cl_archive_terminal_wf_l Z hw lim hΩ.1 (.inr small) root.iterable hist cone cut
 

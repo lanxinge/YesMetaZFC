@@ -20,18 +20,18 @@ theoremₛ co_trans_history_image_l {ω z c κ U D S α T Q G H}
     (src : Smem_d J c D S) (ext : Extensional (smdl_structure_l J (R := S) src.1.2.1))
     (hist : Co_trans_history_d W ω z c κ U α T Q G H) :
     Co_trans_history_d Z (e ω) (e z) (e c) (e κ) (e U) (e α) (e T) (e Q) (e G) (e H) := by
-  obtain_dep ⟨diag,lin,steps,limits⟩ :=
+  haveₛ⟨diag,lin,steps,limits⟩ :=
     il_iteration_image_l W Z e ei ef hw hw' hist.diagram hist.linear hist.first src.1 ext hist.steps hist.limits
   have entry := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   refine_pack ⟨diag,lin,(entry z c Q).mp hist.first,?_,steps,limits,?_⟩
   · intro i iα
     obtain ⟨j,ja,rfl⟩ := (ef α i).mp iα
-    obtain_dep ⟨d,X,R,jd,tr,m⟩ := hist.rows j ja
+    haveₛ⟨d,X,R,jd,tr,m⟩ := hist.rows j ja
     exact_pack ⟨e d,e X,e R,(entry j d Q).mp jd,image_transitive_l e ef tr,by balance [image_smem_l]⟩
   · intro i u iu
-    obtain_dep ⟨j,v,jv,rfl,rfl⟩ := (image_entries_l e ef hist.steps.1.1 i u).mp iu
-    obtain_dep ⟨ja,p,s⟩ := hist.filter_index j v jv
+    haveₛ⟨j,v,jv,rfl,rfl⟩ := (image_entries_l e ef hist.steps.1.1 i u).mp iu
+    haveₛ⟨ja,p,s⟩ := hist.filter_index j v jv
     exact ⟨mem.mpr ja,e p,image_successor_l (hEN := Z.1) e ei ef W.1 s⟩
 
 include W Z in
@@ -54,12 +54,12 @@ theoremₛ co_history_stage_image_l {ω z c κ U α T Q G H β S Q' G' H' i}
     balance via [(image_entries_l e ef rel (e i) x).mp a]
   have arrow {F : N.Domain} (rel : N.IsSetRelation J F) {k f : M.Domain} (a : It_map_d (e F) k (e i) f) :
       ∃ g, e g = f := by
-    obtain_dep ⟨r,_,rf⟩ := a
+    haveₛ⟨r,_,rf⟩ := a
     balance via [(image_entries_l e ef rel r f).mp rf]
   have earlier k (h : k = e i ∨ M.mem k (e i)) : ∃ j, (j = i ∨ N.mem j i) ∧ e j = k := by
     rcases h with rfl | h
     · exact ⟨i,.inl rfl,rfl⟩
-    · obtain_dep ⟨j,ji,eq⟩ := (ef i k).mp h
+    · haveₛ⟨j,ji,eq⟩ := (ef i k).mp h
       exact ⟨j,.inr ji,eq⟩
   have moveLeg {F k f : N.Domain} : It_map_d F k i f ↔ It_map_d (e F) (e k) (e i) (e f) :=
     co_history_leg_iff_l W Z e ei ef

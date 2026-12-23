@@ -43,8 +43,8 @@ theoremₛ ce_m (X) : Ce_d X (jump_d X) := relative_ce_m (Prim.bit (X := X)).rec
 /-- 归约只把一个固定的普通程序编号与原输入配对。 -/
 theoremₛ complete_m {X} {P} (h : Ce_d X P) :
     ∃ e, ∀ n, P n ↔ jump_d X (pair_l e n) := by
-  obtain_dep ⟨v, hv, ev⟩ := h
-  obtain_dep ⟨p, hp, ep⟩ := approx_m hv
+  haveₛ⟨v, hv, ev⟩ := h
+  haveₛ⟨p, hp, ep⟩ := approx_m hv
   obtain ⟨c, hc⟩ := PrimitiveRecursive.complete_m (hp.eq_test_m (primitive_l.const_m 2))
   refine ⟨Universal.index_l c, fun n => ?_⟩
   simp only [jump_d, fst_pair_l, snd_pair_l]

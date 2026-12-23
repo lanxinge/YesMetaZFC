@@ -42,43 +42,43 @@ theoremₛ kq_num_domain_l (CM : M.Models ZFC) {ω N}
   let z := ZFC.models_zf_l CM
   let k := ZF.modelsKP z
   let J := kp_pair_l k
-  obtain_dep ⟨o,zero,ow⟩ := hw.1.1
-  obtain_dep ⟨a,oa,aw⟩ := hw.1.2 o ow
+  haveₛ⟨o,zero,ow⟩ := hw.1.1
+  haveₛ⟨a,oa,aw⟩ := hw.1.2 o ow
   have ne : o ≠ a := fun h => zero o (h.symm ▸ oa.predecessor_mem)
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l J z (hw.isOrdinal k)
-  obtain_dep ⟨j,ij⟩ := ZFC.v_omega_countable_l CM hw rank
-  obtain_dep ⟨f,ifn,readf⟩ := kq_fixed_digit_l z digits ow
-  obtain_dep ⟨g,fg,comp⟩ := ZF.fseq_compose_l J z ifn.1 ij.1
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l J z (hw.isOrdinal k)
+  haveₛ⟨j,ij⟩ := ZFC.v_omega_countable_l CM hw rank
+  haveₛ⟨f,ifn,readf⟩ := kq_fixed_digit_l z digits ow
+  haveₛ⟨g,fg,comp⟩ := ZF.fseq_compose_l J z ifn.1 ij.1
   have injective : M.IsSetInjective J g := by
     intro x y b hx hy
-    obtain_dep ⟨i,xi,ib⟩ := (comp.2 x b).mp hx
-    obtain_dep ⟨j,yj,jb⟩ := (comp.2 y b).mp hy
+    haveₛ⟨i,xi,ib⟩ := (comp.2 x b).mp hx
+    haveₛ⟨j,yj,jb⟩ := (comp.2 y b).mp hy
     exact ij.2 x y i xi ((ifn.2 i j b ib jb).symm ▸ yj)
   obtainₛ B, range := ⟪ranₛ(g)⟫
   have subB b (hb : M.mem b B) : M.mem b ω := by
-    obtain_dep ⟨x,xb⟩ := (range b).mp hb
+    haveₛ⟨x,xb⟩ := (range b).mp hb
     chaseₛ
   have bg : M.IsSetBijectionFromTo J g V B :=
     ⟨⟨⟨fg.1,fg.2.1,fun x hx => by
-      obtain_dep ⟨b,_,xb⟩ := fg.2.2 x hx
+      haveₛ⟨b,_,xb⟩ := fg.2.2 x hx
       exact ⟨b,(range b).mpr ⟨x,xb⟩,xb⟩⟩,injective⟩,fun b hb => by
-      obtain_dep ⟨x,xb⟩ := (range b).mp hb
+      haveₛ⟨x,xb⟩ := (range b).mp hb
       chaseₛ⟩
   obtainₛ H, bH := ⟪invₛ(g)⟫
   have make (i : Fin n) : ∃ w b, Num_d i.val w ∧ M.mem b ω ∧ Np_d J N a w b := by
-    obtain_dep ⟨w,nw⟩ := num_exists_l k i.val
-    obtain_dep ⟨b,bw,ab⟩ := np_total_l J digits aw (num_mem_l z.1 hw nw)
+    haveₛ⟨w,nw⟩ := num_exists_l k i.val
+    haveₛ⟨b,bw,ab⟩ := np_total_l J digits aw (num_mem_l z.1 hw nw)
     exact ⟨w,b,nw,bw,ab⟩
   have codes (i : Fin n) : ∃ t : M.Domain × M.Domain,
       Num_d i.val t.1 ∧ M.mem t.2 ω ∧ Np_d J N a t.1 t.2 := by
-    obtain_dep ⟨w,b,h⟩ := make i
+    haveₛ⟨w,b,h⟩ := make i
     exact ⟨(w,b),h⟩
-  obtain_dep ⟨t,tag⟩ := Classical.axiomOfChoice codes
+  haveₛ⟨t,tag⟩ := Classical.axiomOfChoice codes
   let p (i : Fin n) := (t i).1
   let q (i : Fin n) := (t i).2
   have sep i (h : M.mem (q i) B) : False := by
-    obtain_dep ⟨x,xq⟩ := (range (q i)).mp h
-    obtain_dep ⟨k,_,h⟩ := (comp.2 x (q i)).mp xq
+    haveₛ⟨x,xq⟩ := (range (q i)).mp h
+    haveₛ⟨k,_,h⟩ := (comp.2 x (q i)).mp xq
     exact ne ((np_injective_l J digits ((readf k (q i)).mp h) (tag i).2.2).1)
   have inj : Function.Injective q := by
     intro i j e
@@ -91,13 +91,13 @@ theoremₛ kq_num_domain_l (CM : M.Models ZFC) {ω N}
     · exact eq
     · have h : M.mem (p j) (p i) := num_lt_l z.1 (tag j).1 (tag i).1 lt
       exact (KP.mem_irrefl_d k (p j) ((congrArg (M.mem (p j)) same).mp h)).elim
-  obtain_dep ⟨m,mn⟩ := num_exists_l k n
-  obtain_dep ⟨s,seq⟩ := wt_seq_exists_l J k q
+  haveₛ⟨m,mn⟩ := num_exists_l k n
+  haveₛ⟨s,seq⟩ := wt_seq_exists_l J k q
   have fs := seq.function_l J k mn (fun i => (tag i).2.1)
   obtainₛ T, rng := ⟪ranₛ(s)⟫
   have read x : M.mem x T ↔ ∃ i, q i = x := by
     refine (rng x).trans ⟨fun ⟨b,bx⟩ => ?_,fun ⟨i,e⟩ => ?_⟩
-    · obtain_dep ⟨i,_,e⟩ := (seq.entries b x).mp bx
+    · haveₛ⟨i,_,e⟩ := (seq.entries b x).mp bx
       exact ⟨i,e⟩
     · exact ⟨p i,(seq.entries (p i) x).mpr ⟨i,(tag i).1,e⟩⟩
   obtainₛ D, union := ⟪B ∪ T⟫
@@ -139,12 +139,12 @@ theoremₛ kq_slot_link_read_l {ω V H a f r x}
       Kq_address_d V H a k b ∧ Rd_entry_d k d x ∧ Rd_entry_d d b f := by
   constructor
   · rintro ⟨p,pV,ap,pr⟩
-    obtain_dep ⟨k,b,kb⟩ := (fn0_function_l K fr).1.1 p pr
-    obtain_dep ⟨d,kd,db⟩ := (slot.2 k b).mp ⟨p,kb,pr⟩
+    haveₛ⟨k,b,kb⟩ := (fn0_function_l K fr).1.1 p pr
+    haveₛ⟨d,kd,db⟩ := (slot.2 k b).mp ⟨p,kb,pr⟩
     exact_pack ⟨k,b,d,(fr.bound_l ⟨p,kb,pr⟩).1,(fr.bound_l ⟨p,kb,pr⟩).2,(fx.bound_l kd).2,
       ⟨p,pV,ap,kb⟩,kd,db⟩
   · rintro ⟨k,b,d,_,_,_,⟨p,pV,ap,kb⟩,kd,db⟩
-    obtain_dep ⟨q,tag,qr⟩ := (slot.2 k b).mpr ⟨d,kd,db⟩
+    haveₛ⟨q,tag,qr⟩ := (slot.2 k b).mpr ⟨d,kd,db⟩
     exact ⟨p,pV,ap,kpair_unique_l M Z.1 tag kb ▸ qr⟩
 
 /-- 旧编号之间读取原固定边，参数槽的入边读取该槽实数图。
@@ -158,7 +158,7 @@ theoremₛ kq_number_graph_l {V H D} {n} (t r : Fin n → M.Domain) :
     exact ⟨R,rel,fun a b => (read a b).trans (and_congr_right fun _ => and_congr_right fun _ =>
       ⟨Or.inl,fun h => h.elim id (fun ⟨i,_⟩ => Fin.elim0 i)⟩)⟩
   | succ n ih =>
-    obtain_dep ⟨S,_,old⟩ := ih (fun i => t i.succ) (fun i => r i.succ)
+    haveₛ⟨S,_,old⟩ := ih (fun i => t i.succ) (fun i => r i.succ)
     let ρ : Env M 5 := ⟨fun i => [S,V,H,r 0,t 0].get i,fun _ => V⟩
     let φ : BinarySchema 5 := {code := closedₛ set! (y x R V H r a) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∨ y = a ∧
       ⌜kq_slot_link_m⌝ₚ(V, H, r, x)⟫}
@@ -167,7 +167,7 @@ theoremₛ kq_number_graph_l {V H D} {n} (t r : Fin n → M.Domain) :
       exact (Formula.satisfies_disj_iff ..).trans (or_congr (rd_entry0_sat_l Z.1 ..)
         ((Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..)
           (kq_slot_link_sat_l Z.1 ..))))
-    obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
+    haveₛ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
     refine ⟨R,rel,fun a b => (read a b).trans (and_congr_right fun aD => and_congr_right fun bD =>
       (sat a b).trans ?_)⟩
     constructor

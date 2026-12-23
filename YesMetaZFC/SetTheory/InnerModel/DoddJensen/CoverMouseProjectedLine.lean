@@ -37,19 +37,19 @@ private theoremₛ Dj_mouse_sync_m.projected_image_l {E} {c₀}
     (by rowₛ [m.omega_l Z hw, q.seed, q.step, cc])
   have back : Dj_projected_seq_d l o t u v := (dj_projected_seq_sat_l l l.1 ρ .newest (.bound 1) (.bound 2)
     (.bound 3)).mp (eq.mpr ((dj_projected_seq_sat_l k Z.1 ξ .newest (.bound 1) (.bound 2) (.bound 3)).mpr seq))
-  obtain_dep ⟨d,X,U,b,A,J,D,a,C,move,col,aa,cat,enum⟩ := back.image_l Z m.trans m.ne_l l hw
+  haveₛ⟨d,X,U,b,A,J,D,a,C,move,col,aa,cat,enum⟩ := back.image_l Z m.trans m.ne_l l hw
   have lw := (m.mem_l Z hw q.step (m.omega_l Z hw)).mpr nw
   refine ⟨a,ff,q.θ,b,A,J,D,⟨q.R,q.t,q.l,lw,d,X,U,q.index,q.pool,q.pos,q.first,move,col⟩,
     aa,C,cat,?_⟩
   intro i iw
-  obtain_dep ⟨z,x,g,iz,ix,order⟩ := enum i iw
+  haveₛ⟨z,x,g,iz,ix,order⟩ := enum i iw
   have xa := (rd_entry_transitive_l m.trans (m.src_l cc) ix).2
-  obtain_dep ⟨y,xy⟩ := m.value_l xa
+  haveₛ⟨y,xy⟩ := m.value_l xa
   have iy := (m.entry_l Z hw (lr_natural_l Z hw m i iw) xy cc).mp ix
   have low := (m.mem_l Z hw xy q.height).mpr (fn.bound_l iy).2
-  obtain_dep ⟨w,_,xw⟩ := q.inverse.2.1.1.2.2 x
+  haveₛ⟨w,_,xw⟩ := q.inverse.2.1.1.2.2 x
     (q.inverse.1 q.θ (q.inverse.2.1.1.input_mem_of_pairMember q.index) x low)
-  obtain_dep ⟨y',xy',yw⟩ := q.commute xw
+  haveₛ⟨y',xy',yw⟩ := q.commute xw
   obtain rfl := m.unique_l xy' xy
   have hit := read iy yw
   chaseₛ
@@ -66,10 +66,10 @@ theoremₛ Dj_prepared_d.projected_sequence_l (hw : M.IsOmega ω) (wm : M.mem ω
     (lim : M.IsLimitOrdinal η) (front : Dj_front_d k ω η S) (first : Dj_first_d k ω η S s)
     (et : Rd_entry_d η τ p) (st : Rd_entry_d S T p) (nw : M.mem n ω)
     (seq : Dj_projected_seq_d k ω s n c) (fn : Fn0_d ω η c) : M.mem c B := by
-  obtain_dep ⟨f,ff,read,back⟩ := lr_line_l Z hw top et fn
+  haveₛ⟨f,ff,read,back⟩ := lr_line_l Z hw top et fn
   obtain ⟨q⟩ := prep.mouse_sync_l C hw wm reg top lim front first et st
     (lr_natural_l Z hw top n nw) [projected] [c]
-  obtain_dep ⟨c₀,cc⟩ := q.hit c (List.mem_singleton.mpr rfl)
+  haveₛ⟨c₀,cc⟩ := q.hit c (List.mem_singleton.mpr rfl)
   exact back (q.projected f (q.projected_image_l Z hw nw cc seq fn ff read))
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -22,7 +22,7 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     ∃ H, M.mem H U ∧ ∀ i n R, Rd_entry_d i n A → Rd_entry_d i R F →
       Mh_hom_d (kp_pair_l (ZF.modelsKP hZF)) n H R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨V, Q, _, hQ, tables⟩ := fillₛ mh_iteration_l via []
+  haveₛ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l via []
   have aSingle := (fn0_function_l (ZF.modelsKP hZF) arity).1.2
   have fSingle := (fn0_function_l (ZF.modelsKP hZF) colors).1.2
   have qSingle := (fn0_function_l (ZF.modelsKP hZF) hQ).1.2
@@ -36,7 +36,7 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     chaseₛ [(tables n C hnC).1] at R as ⟨H, _, hRH⟩
     refine ⟨H, ((tables n C hnC).1.bound_l hRH).2, ⟨n, C, R, hin, hnC, hiR, hRH⟩, ?_⟩
     intro K hk
-    obtain_dep ⟨m, D, T, him, hmD, hiT, hTK⟩ := hk
+    haveₛ⟨m, D, T, him, hmD, hiT, hTK⟩ := hk
     have eq := aSingle i n m hin him
     subst m
     have eq := qSingle n C D hnC hmD
@@ -46,13 +46,13 @@ theoremₛ mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F}
     exact (fn0_function_l (ZF.modelsKP hZF) (tables n C hnC).1).1.2 R H K hRH hTK
   have selected i n R H (hin : Rd_entry_d i n A) (hiR : Rd_entry_d i R F)
       (hiH : Rd_entry_d i H L) : Mh_hom_d I n H R := by
-    obtain_dep ⟨m, C, T, him, hmC, hiT, hTH⟩ := ((read i H).mp hiH).2
+    haveₛ⟨m, C, T, him, hmC, hiT, hTH⟩ := ((read i H).mp hiH).2
     have eq := aSingle i m n him hin
     subst m
     have eq := fSingle i T R hiT hiR
     subst T
     exact (tables n C hmC).2 R H hTH
-  obtain_dep ⟨H, hHU, intersection⟩ := fillₛ nm_indexed_intersection_l via
+  haveₛ⟨H, hHU, intersection⟩ := nm_indexed_intersection_l via
     [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hL]
   refine ⟨H, hHU, fun i n R hin hiR => ?_⟩
   chaseₛ [hL] at i as ⟨K, _, hiK⟩

@@ -29,11 +29,11 @@ theoremₛ row_iteration_pr_family_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n
     (h : Row_iteration_d I k ω b φ ρ δ F G) : ∃ U, Row_pr_family_d I δ F G b U := by
   apply row_pr_family_l hZFC h.1
   intro α β D V hβ hD hV
-  obtain_dep ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
+  haveₛ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hs, ha⟩ | hl
   · rw [row_rule_env_cons_l ρ β F' G' b] at ha
-    obtain_dep ⟨α', B, R, hβ', hB, hR, hn⟩ := hPr β F' G' b D V hi.1 hs ha
+    haveₛ⟨α', B, R, hβ', hB, hR, hn⟩ := hPr β F' G' b D V hi.1 hs ha
     have he := Structure.SuccessorOf.predecessor_eq hZF.1 hα hβ hβ'
     subst α'
     exact ⟨B, R, ((hF.2 α B).mp hB).2, ((hG.2 α R).mp hR).2, hn⟩
@@ -54,9 +54,9 @@ theoremₛ row_iteration_pr_prepare_l .. {φ} {ρ} {k ω δ F G b A}
 /-- 现有 Cohen 规则满足 proper 名称后继规格，有限及可数支撑共同使用此实例。 -/
 theoremₛ cohen_rule_pr_l (ρ : Env M 1) : Row_pr_rule_d I cohen_rule_s ρ := by
   intro δ F G b D V h _ hc
-  obtain_dep ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F G b D V).mp hc
+  haveₛ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F G b D V).mp hc
   haveₛ hs := h.stages via []
-  obtain_dep ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
+  haveₛ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
   have he := hu k hk
   have hkn : Name_d M B k := he.symm ▸ hkn
   have hne : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hs.base)

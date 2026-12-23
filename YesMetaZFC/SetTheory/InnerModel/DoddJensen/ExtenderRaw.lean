@@ -46,11 +46,12 @@ theoremₛ external_map_l {A H}
     ∃ T F, Dj_ext_raw_d k κ b f H T F := by
   obtainₛ D, prod := ⟪H ×ₖ b⟫
   obtainₛ E, _rel, read := ⟪p, q ∈ D | Dj_ext_edge_d(κ, f, p, q)⟫ using I
-  have sample := (h.stages o κ X U c R so).1.sample_l C hw cc
+  have st := (h.stages o κ X U c R so).1
+  have sample := cc.sample_l C hw st.ordinal st.ultra.base st.tails
   have wf : Wf_rel_d D E := by
     refine_balance [h.external_wf_l]
     intro p q pq g ξ g' η left right
-    obtain_dep ⟨pd, qd, _, _, _, _, R, T, tag, tag', rt, xy, all⟩ := (read p q).mp pq
+    haveₛ⟨pd, qd, _, _, _, _, R, T, tag, tag', rt, xy, all⟩ := (read p q).mp pq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M left tag
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M right tag'
     have fn {p i u} (hp : M.mem p D) (pair : KPair_d M p u i) : Fn0_d κ A u := by
@@ -59,7 +60,7 @@ theoremₛ external_map_l {A H}
     have fg' := fn qd right
     exact ⟨R, T, rt, xy, fun i a w z iw az ia =>
       (dj_apply_iff_l fg fg' iw az M.mem).mp (all i (fg.bound_l iw).1 a (fg'.bound_l az).1 ia)⟩
-  obtain_dep ⟨T, F, col⟩ := wc_map_exists_l Z wf
+  haveₛ⟨T, F, col⟩ := wc_map_exists_l Z wf
   exact ⟨T, F, D, E, prod, read, col⟩
 
 end Dj_history_d

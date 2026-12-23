@@ -37,26 +37,26 @@ theoremₛ ng_indexed_club_l {ω χ X δ F G b C A} (hω : M.IsOmega ω)
             (∀ x, x ∈ Y ↔ Ng_mem_d M B R B U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R B U N x) ∧
             E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧
             Smem_d J c' Y T' ∧ Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
-  obtain_dep ⟨u, hu, huω⟩ := hω.1.1
+  haveₛ⟨u, hu, huω⟩ := hω.1.1
   have hXtr := ZF.h_transitive_l I hZF hX
   have huX := hXtr ω (ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hX hωχ) u huω
   letₛ A' := ⟪A ∪ {u}⟫
   have hA'X : M.MemberSubset A' X := fun x hx => ((hA' x).mp hx).elim (hA x) (fun he => he.symm ▸ huX)
   haveₛ ha' := ZF.countable_insert_l via [hZF]
-  obtain_dep ⟨c, J, hModel, hMem⟩ := smdl_membership_l I hZF ⟨u, huX⟩
+  haveₛ⟨c, J, hModel, hMem⟩ := smdl_membership_l I hZF ⟨u, huX⟩
   obtainₛ w from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
   obtainₛ V from scode_exists_l I hZF hω
   letₛ T := ⟪V × ω⟫ using I
   obtainₛ S from ZF.fseq_space_exists_l I hZF hω X
   letₛ D := ⟪T × S⟫ using I
   have bounds i B hi hiB := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hX (hB i B hi hiB)
-  obtain_dep ⟨P, hP, hp⟩ := ng_joint_exists_l hZFC false ω δ F G b w D huX bounds
-  obtain_dep ⟨Q, hQ, hq⟩ := ng_joint_exists_l hZFC true ω δ F G b w D huX bounds
+  haveₛ⟨P, hP, hp⟩ := ng_joint_exists_l hZFC false ω δ F G b w D huX bounds
+  haveₛ⟨Q, hQ, hq⟩ := ng_joint_exists_l hZFC true ω δ F G b w D huX bounds
   letₛ id := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hV) ⟨id, hid.1⟩ hT
-  obtain_dep ⟨C₁, hC₁, h₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hD hP ht hC
-  obtain_dep ⟨C₂, hC₂, h₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hD hQ ht hC₁
-  obtain_dep ⟨N, d, K, hSub, hElem, hAN, hN₂⟩ := selem_club_hull_l I hZFC hω hModel hC₂ hA'X ha'
+  haveₛ⟨C₁, hC₁, h₁⟩ := ZFC.fc_club_refine_l I hZFC hω hS hD hP ht hC
+  haveₛ⟨C₂, hC₂, h₂⟩ := ZFC.fc_club_refine_l I hZFC hω hS hD hQ ht hC₁
+  haveₛ⟨N, d, K, hSub, hElem, hAN, hN₂⟩ := selem_club_hull_l I hZFC hω hModel hC₂ hA'X ha'
   have hN₁ := ((h₂ N).mp hN₂).1
   have hNC := ((h₁ N).mp hN₁).1
   have hNP := ((h₁ N).mp hN₁).2
@@ -110,7 +110,7 @@ theoremₛ ng_family_hull_l {ω δ F G b A} (hω : M.IsOmega ω)
   obtainₛ A₄, h₄ := ⟪A₃ ∪ {b}⟫
   have ha₄ := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
     (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω ha h₁) h₂) h₃) h₄
-  obtain_dep ⟨χ, X, hχ, hωχ, hX, hA₄X⟩ := ZFC.h_cover_l I hZFC hω A₄
+  haveₛ⟨χ, X, hχ, hωχ, hX, hA₄X⟩ := ZFC.h_cover_l I hZFC hω A₄
   have hXtr := ZF.h_transitive_l I hZF hX
   have hA₄ := hXtr A₄ hA₄X
   have hA₃ a ha := hA₄ a ((h₄ a).mpr (Or.inl ha))
@@ -118,8 +118,8 @@ theoremₛ ng_family_hull_l {ω δ F G b A} (hω : M.IsOmega ω)
   have hA₁ a ha := hA₂ a ((h₂ a).mpr (Or.inl ha))
   have hFX := hA₁ F ((h₁ F).mpr (Or.inr rfl))
   have hB i B (_ : M.mem i δ) (hiB : Entry_d M i B F) := (trans_entry_l hXtr hFX hiB).2
-  obtain_dep ⟨C, hC, _⟩ := ZFC.cc_all_l I hZFC hω X
-  obtain_dep ⟨c, J, N, d, K, hM, hSub, hElem, hAN, _, hn, hg⟩ :=
+  haveₛ⟨C, hC, _⟩ := ZFC.cc_all_l I hZFC hω X
+  haveₛ⟨c, J, N, d, K, hM, hSub, hElem, hAN, _, hn, hg⟩ :=
     ng_indexed_club_l hZFC hω hχ hωχ hX hF hG hB hC hA₄ ha₄
   have hA₃N a ha := hAN a ((h₄ a).mpr (Or.inl ha))
   have hA₂N a ha := hA₃N a ((h₃ a).mpr (Or.inl ha))

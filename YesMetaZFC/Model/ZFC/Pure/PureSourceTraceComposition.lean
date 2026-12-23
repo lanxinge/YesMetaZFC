@@ -111,11 +111,10 @@ theoremₛ collect (h𝒩 step hMono)
     · intro point hp
       exact False.elim (PureSourceNumerals.empty_spec h𝒩 point hp)
   | cons root roots ih =>
-    obtain_dep ⟨left, hLeft, hRoot, hClosed⟩ := hRoots root List.mem_cons_self
-    obtain_dep ⟨right, hRight, hRootsMem, hRightClosed⟩ := ih
+    haveₛ⟨left, hLeft, hRoot, hClosed⟩ := hRoots root List.mem_cons_self
+    haveₛ⟨right, hRight, hRootsMem, hRightClosed⟩ := ih
       (fun point hp => hRoots point (List.mem_cons_of_mem root hp))
-    obtain_dep ⟨joined, hBound, hLeftSub, hRightSub, hJoined⟩ :=
-      merge h𝒩 step hMono hLeft hRight hClosed hRightClosed
+    haveₛ⟨joined, hBound, hLeftSub, hRightSub, hJoined⟩ := merge h𝒩 step hMono hLeft hRight hClosed hRightClosed
     refine ⟨joined, hBound, ?_, hJoined⟩
     intro point hp
     rcases List.mem_cons.mp hp with rfl | hp

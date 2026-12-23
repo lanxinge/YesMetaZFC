@@ -43,11 +43,11 @@ private theoremₛ Itb_part_d.fill_l :
   obtainₛ f,read := ⟪s ∈ U | ∃ x ∈ A, ∃ a ∈ W, kpair0_sat_l(s,x,a) ∧ Itb_fill_d(X,D,g,Y,V,x,a)⟫ via₀ k
   have intro' {x a} (xa : M.mem x A) (aw : M.mem a W) (test : Itb_fill_d X D g Y V x a) :
       Rd_entry_d x a f := by
-    obtain_dep ⟨s,tag⟩ := (kp_pair_l k).total x a
+    haveₛ⟨s,tag⟩ := (kp_pair_l k).total x a
     exact ⟨s,tag,(read _).mpr ⟨(prod _).mpr ⟨x,xa,a,aw,tag⟩,x,xa,a,aw,tag,test⟩⟩
   have fill {x a} (xa : Rd_entry_d x a f) : Itb_fill_d X D g Y V x a := by
-    obtain_dep ⟨s,key,sf⟩ := xa
-    obtain_dep ⟨_,u,_,v,_,tag,ok⟩ := (read s).mp sf
+    haveₛ⟨s,key,sf⟩ := xa
+    haveₛ⟨_,u,_,v,_,tag,ok⟩ := (read s).mp sf
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M key tag
     exact ok
   have inc {x a} (xa : Rd_entry_d x a g) : Rd_entry_d x a f := by
@@ -57,7 +57,7 @@ private theoremₛ Itb_part_d.fill_l :
   refine ⟨f,⟨fun s sf => (prod s).mp ((read s).mp sf).1,?_,?_⟩,fun {_ _} => inc,fun {_ _} => fill⟩
   · intro x xa
     by_cases xd : M.mem x D
-    · obtain_dep ⟨a,ay,e⟩ := part.values.2.1 _ xd
+    · haveₛ⟨a,ay,e⟩ := part.values.2.1 _ xd
       balance via []
     by_cases xx : M.mem x X
     · exact ⟨Y,vw _ inV,intro' xa (vw _ inV) ⟨iff_of_true inV xx,iff_of_false
@@ -79,7 +79,7 @@ private theoremₛ Itb_part_d.fill_l :
 omit part ys vs in
 theoremₛ Itb_trace_d.above_l (tree : It_order_d α T) (ib : M.mem i B) :
     ∃ x j, M.mem x X ∧ Rd_entry_d x j p ∧ Rd_entry_d i j T := by
-  obtain_dep ⟨x,j,xx,xj,le⟩ := trace.cofinal i (trace.branch.subset _ ib)
+  haveₛ⟨x,j,xx,xj,le⟩ := trace.cofinal i (trace.branch.subset _ ib)
   have jb := (trace.active xj).mp xx
   refine ⟨x,j,xx,xj,?_⟩
   rcases trace.branch.chain _ _ ib jb with ij | ji
@@ -91,14 +91,14 @@ theoremₛ Itb_trace_d.above_l (tree : It_order_d α T) (ib : M.mem i B) :
 
 theoremₛ Itb_part_d.marks_l (tree) (proj : Fn0_d A α p) (ty : M.TransitiveSet Y) :
     ∃ f, Itb_marks_d α T A p E R Y P Q L H V W f ∧ ∀ i, M.mem i B ↔ Itb_on_d A V α p T f i := by
-  obtain_dep ⟨f,fn,inc,fill⟩ := part.fill_l k trace ys vs
+  haveₛ⟨f,fn,inc,fill⟩ := part.fill_l k trace ys vs
   have unique := (fn0_function_l k fn).1.2
   have value {x a} (xa : Rd_entry_d x a f) (ay : M.mem a Y) :=
     (fill xa).2.2 ((fill xa).2.1.mp ay)
   refine ⟨f,⟨fn,fun b by' => (part.onto b by').imp fun _ e => inc e,?_,?_⟩,?_⟩
   · intro i ia
-    obtain_dep ⟨x,j,xx,xj,le⟩ := trace.cofinal i ia
-    obtain_dep ⟨a,_,xa⟩ := fn.2.1 x (trace.names _ xx)
+    haveₛ⟨x,j,xx,xj,le⟩ := trace.cofinal i ia
+    haveₛ⟨a,_,xa⟩ := fn.2.1 x (trace.names _ xx)
     exact ⟨x,a,j,xa,(fill xa).1.mpr xx,xj,le⟩
   · intro x a y b xa yb
     have atX := (fill xa).1.mp
@@ -116,15 +116,15 @@ theoremₛ Itb_part_d.marks_l (tree) (proj : Fn0_d A α p) (ty : M.TransitiveSet
       have eq := part.equal (atX av) g'
       have rel := part.below (atX av) g'
       have low (xy : Rd_entry_d x y R) : M.mem a b := by
-        obtain_dep ⟨c,xc,cb⟩ := rel.mp xy
+        haveₛ⟨c,xc,cb⟩ := rel.mp xy
         exact unique _ _ _ (inc xc) xa ▸ cb
       have ay (ab : M.mem a b) := ty _ by' _ ab
       balance [eq.trans]
   · intro i
     constructor
     · intro ib
-      obtain_dep ⟨x,j,xx,xj,ij⟩ := trace.above_l k tree ib
-      obtain_dep ⟨a,_,xa⟩ := fn.2.1 _ (trace.names _ xx)
+      haveₛ⟨x,j,xx,xj,ij⟩ := trace.above_l k tree ib
+      haveₛ⟨a,_,xa⟩ := fn.2.1 _ (trace.names _ xx)
       exact ⟨x,trace.names _ xx,a,(fill xa).1.mpr xx,j,(proj.bound_l xj).2,xa,xj,ij⟩
     · rintro ⟨x,_,a,av,j,_,xa,xj,ij⟩
       exact trace.branch.down _ _ ij ((trace.active xj).mp ((fill xa).1.mp av))

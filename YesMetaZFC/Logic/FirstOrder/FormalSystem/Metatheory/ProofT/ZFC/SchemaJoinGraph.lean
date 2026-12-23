@@ -65,9 +65,9 @@ theoremₛ inputs_of_run (kind n) (input output : Tree)
     ∃ bodies, CorrectInputs kind n input bodies ∧ SchemaClosure.close n (SchemaTemplate.build kind bodies) = output := by
   rw [← assemble_eq] at h
   unfold assemble at h
-  obtain_dep ⟨first, hFirst, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain_dep ⟨second, hSecond, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain_dep ⟨third, hThird, h⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨first, hFirst, h⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨second, hSecond, h⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨third, hThird, h⟩ := Option.bind_eq_some_iff.mp h
   refine ⟨SchemaTemplate.three first second third, ?_, Option.some.inj h⟩
   intro i
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceComposition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源内函数值族的逐点求值
 
@@ -19,13 +20,13 @@ theoremₛ sc_apply_on_l {ω c X R D A f x}
     (total : ∀ s, M.mem s A → ∃ t z y, Rd_entry_d s t f ∧ Rd_entry_d s z x ∧ Rd_entry_d z y t) :
     ∃ g, M.mem g X ∧ Fn0_d D X g ∧
       ∀ s t z y, M.mem s A → Rd_entry_d s t f → Rd_entry_d s z x → Rd_entry_d s y g → Rd_entry_d z y t := by
-  obtain_dep ⟨B, hB, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).envelope_l hf
-  obtain_dep ⟨H, hH, un⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).union B hB
-  obtain_dep ⟨C, hC, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).envelope_l hH
-  obtain_dep ⟨P, hP, boundX⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).envelope_l hx
-  obtain_dep ⟨Q, hQ, insert⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).insert_l hC hD
+  haveₛ⟨B, hB, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).envelope_l hf
+  haveₛ⟨H, hH, un⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).union B hB
+  haveₛ⟨C, hC, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).envelope_l hH
+  haveₛ⟨P, hP, boundX⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).envelope_l hx
+  haveₛ⟨Q, hQ, insert⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX model).insert_l hC hD
   have inside t z y (ht : M.mem t B) (entry : Rd_entry_d z y t) : M.mem y C := by
-    obtain_dep ⟨p, pair, hp⟩ := entry
+    haveₛ⟨p, pair, hp⟩ := entry
     exact (coords z y ⟨p, pair, (un p).mpr ⟨t, ht, hp⟩⟩).2
   let ρ : Env M 6 := ⟨fun i => [f, x, A, B, P, D].get i, fun _ => D⟩
   let φ : BinarySchema 6 := {
@@ -38,7 +39,7 @@ theoremₛ sc_apply_on_l {ω c X R D A f x}
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have params : ∀ i, M.mem (ρ.bound i) X := by rowₛ
-  obtain_dep ⟨g, hg, fg, choose⟩ := sc_uniform_source_l hZF hω hX model theory φ
+  haveₛ⟨g, hg, fg, choose⟩ := sc_uniform_source_l hZF hω hX model theory φ
     (by
       simp only [schema_read, φ]
       exact .disj (.conj (.mem _ _) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
@@ -72,15 +73,15 @@ theoremₛ sc_insert_enumeration_l {ω c Z R κ A f x} (hω : M.IsOmega ω)
     (hA : M.mem A Z) (hf : M.mem f Z) (hx : M.mem x Z) (bij : M.IsSetBijectionFromTo I f κ A) :
     ∃ B g, M.mem B Z ∧ M.mem g Z ∧ (∀ y, M.mem y B ↔ M.mem y A ∨ y = x) ∧ M.IsSetBijectionFromTo I g κ B := by
   classical
-  obtain_dep ⟨B, hB, insert⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hZ hm).insert_l hA hx
+  haveₛ⟨B, hB, insert⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hZ hm).insert_l hA hx
   by_cases hxA : M.mem x A
   · have eq := hZF.1.eq_of_same_members A B (fun y => ⟨fun h => (insert y).mpr (Or.inl h),
       fun h => ((insert y).mp h).elim id (fun e => e ▸ hxA)⟩)
     exact_pack ⟨B, f, hB, hf, insert, eq ▸ bij⟩
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
   let shift i m := (M.mem m ω ∧ M.SuccessorOf i m) ∨ (¬ M.mem m ω ∧ i = m)
   have succω i m (hm : M.mem m ω) (hs : M.SuccessorOf i m) : M.mem i ω := by
-    obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 m hm
+    haveₛ⟨j, hj, hjω⟩ := hω.1.2 m hm
     exact Structure.SuccessorOf.eq hZF.1 hj hs ▸ hjω
   have input i m n (h : shift i m) (k : shift i n) : m = n := by
     rcases h with ⟨hm, hs⟩ | ⟨hm, rfl⟩ <;> rcases k with ⟨hn, ht⟩ | ⟨hn, he⟩
@@ -118,11 +119,11 @@ theoremₛ sc_insert_enumeration_l {ω c Z R κ A f x} (hω : M.IsOmega ω)
       by_cases hiω : M.mem i ω
       · have ne : ∃ a, M.mem a i := Classical.byContradiction (fun no => hi0 (hZF.1.eq_of_same_members i z
           (fun a => iff_of_false (fun ha => no ⟨a, ha⟩) (hz a))))
-        obtain_dep ⟨m, hm, hs⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hiω ne
+        haveₛ⟨m, hm, hs⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hiω ne
         exact ⟨m, hωκ m hm, Or.inl ⟨hm, hs⟩⟩
       · exact ⟨i, hi, Or.inr ⟨hiω, rfl⟩⟩
     chaseₛ
-  obtain_dep ⟨g, hg, fn, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
+  haveₛ⟨g, hg, fn, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
     (by
       simp only [schema_read, φ]
       exact .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..)
@@ -138,9 +139,9 @@ theoremₛ sc_insert_enumeration_l {ω c Z R κ A f x} (hω : M.IsOmega ω)
     · balance [output]
   · have pre : ∃ i, M.mem i κ ∧ φ.denote ρ i y := by
       rcases (insert y).mp hy with hy | rfl
-      · obtain_dep ⟨m, hm, hmy⟩ := bij.2 y hy
+      · haveₛ⟨m, hm, hmy⟩ := bij.2 y hy
         by_cases hmω : M.mem m ω
-        · obtain_dep ⟨i, hs, hiω⟩ := hω.1.2 m hmω
+        · haveₛ⟨i, hs, hiω⟩ := hω.1.2 m hmω
           exact ⟨i, hωκ i hiω, (read i y).mpr (Or.inr ⟨m, hm, hmy, Or.inl ⟨hmω, hs⟩⟩)⟩
         · exact ⟨m, hm, (read m y).mpr (Or.inr ⟨m, hm, hmy, Or.inr ⟨hmω, rfl⟩⟩)⟩
       · exact ⟨z, hωκ z hzω, (read z y).mpr (Or.inl ⟨rfl, rfl⟩)⟩
@@ -163,11 +164,11 @@ theoremₛ sc_fiber_function_l {ω c X R D P} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (hD : M.mem D X) (hP : M.mem P X) : ∃ F C, M.mem F X ∧ M.mem C X ∧ Fn0_d D C F ∧
       ∀ d t, Rd_entry_d d t F ↔ M.mem d D ∧ Rd_fiber_d P d t := by
-  obtain_dep ⟨C, hC, fibers⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).fibers P D hP hD
+  haveₛ⟨C, hC, fibers⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).fibers P D hP hD
   let φ : BinarySchema 1 := { code := closedₛ set! (D y R) ⟪⌜rd_fiber0_m⌝ₚ(R, y, D)⟫ }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
   have sat d t : φ.denote ρ d t ↔ Rd_fiber_d P d t := readₛ rd_fiber0_sat_l hZF.1 ..
-  obtain_dep ⟨F, hF, hf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+  haveₛ⟨F, hF, hf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact rd_fiber0_delta_l ..)
     ρ (fun _ => hP) hD hC (fun d hd => by
@@ -189,10 +190,10 @@ theoremₛ sc_separation_function_l {ω c X R D A} (hω hX hm theory)
     rw [BinarySchema.denote_iff, BinarySchema.denote_iff]
     simp only [schema_read, ψ]
     exact (Formula.satisfies_rename ..).trans (Formula.closed_env_l φ.code.erase φ.code.closed (by rowₛ))
-  obtain_dep ⟨Q, hQX, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory ψ (by
+  haveₛ⟨Q, hQX, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory ψ (by
     simp only [schema_read, ψ]
     exact hd.rename_l e) ρ hρ hA hD
-  obtain_dep ⟨F, C, hF, hC, hf, fibers⟩ := sc_fiber_function_l hZF hω hX hm theory hD hQX
+  haveₛ⟨F, C, hF, hC, hf, fibers⟩ := sc_fiber_function_l hZF hω hX hm theory hD hQX
   exact_pack ⟨F, C, hF, hC, hf, fun d t hdt x => ((fibers d t).mp hdt).2 x |>.trans ((spec x d).trans
     ⟨fun ⟨hx, _, h⟩ => ⟨hx, (sat x d).mp h⟩,
       fun ⟨hx, h⟩ => ⟨hx, (hf.bound_l hdt).1, (sat x d).mpr h⟩⟩)⟩
@@ -203,7 +204,7 @@ theoremₛ sc_inverse_mem_l {ω c X R A B f g} (hω hX hm theory hA) (hB : M.mem
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
   let φ : BinarySchema 1 := { code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have sat b a : φ.denote ρ b a ↔ Rd_entry_d a b f := readₛ rd_entry0_sat_l hZF.1 ..
-  obtain_dep ⟨G, hG, shape, gs⟩ := sc_relation_source_l hZF hω hX hm theory φ (by
+  haveₛ⟨G, hG, shape, gs⟩ := sc_relation_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact rd_entry0_delta_l ..) ρ (fun _ => hf) hB hA
   chaseₛ as eq : g = G
@@ -235,8 +236,8 @@ theoremₛ sc_reindex_l {ω c X R m n κ q D E} (hω : M.IsOmega ω)
       KPair_d M p i x ∧ Rd_entry_d i j q ∧ Rd_entry_d j x s := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨P, hPX, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product m κ hmX hκX
-  obtain_dep ⟨t, C, htX, _, hTC, row⟩ := sc_separation_function_l hZF hω hX hm theory φ
+  haveₛ⟨P, hPX, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product m κ hmX hκX
+  haveₛ⟨t, C, htX, _, hTC, row⟩ := sc_separation_function_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
@@ -248,10 +249,10 @@ theoremₛ sc_reindex_l {ω c X R m n κ q D E} (hω : M.IsOmega ω)
       rw [row s u hsu p, sat s p]
       constructor
       · rintro ⟨_, i, _, x, _, j, _, code, hij, hjx⟩
-        obtain_dep ⟨v, hv, hvR⟩ := (hr.value_l hq hs hij).mpr hjx
+        haveₛ⟨v, hv, hvR⟩ := (hr.value_l hq hs hij).mpr hjx
         exact kpair_unique_l M hZF.1 hv code ▸ hvR
       · intro hp
-        obtain_dep ⟨i, hi, x, hx, code⟩ := hr.1.1 p hp
+        haveₛ⟨i, hi, x, hx, code⟩ := hr.1.1 p hp
         chaseₛ [hq] at i as ⟨j, hj, hij⟩
         exact_pack ⟨(product p).mpr ⟨i, hi, x, hx, code⟩, i, hi, x, hx, j, hj, code, hij,
           (hr.value_l hq hs hij).mp ⟨p, code, hp⟩⟩
@@ -281,7 +282,7 @@ theoremₛ sc_relation_relative_l {ω c X R B} (hω : M.IsOmega ω)
     (hB : M.mem B X) : ∃ Q, M.mem Q X ∧ M.IsSetRelationOn I Q B ∧
       ∀ x y : (rt_model_l X hn).Domain, Rd_entry_d x.val y.val Q ↔
         M.mem x.val B ∧ M.mem y.val B ∧ φ.denote ρ x y := by
-  obtain_dep ⟨P, hP, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product B B hB hB
+  haveₛ⟨P, hP, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product B B hB hB
   let η := ρ.push ⟨B, hB⟩
   let e : Fin (p+2) → Fin (p+4) := Fin.cases 0 (Fin.cases 1 (fun i => i.succ.succ.succ.succ))
   let ψ : UnarySchema (p+1) := {
@@ -298,23 +299,23 @@ theoremₛ sc_relation_relative_l {ω c X R B} (hω : M.IsOmega ω)
       ∃ x : (rt_model_l X hn).Domain, M.mem x.val B ∧ ∃ y : (rt_model_l X hn).Domain,
         M.mem y.val B ∧ KPair_d M q.val x.val y.val ∧ φ.denote ρ x y := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair, point]; rfl
-  obtain_dep ⟨Q, hQ, sub, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory hn ψ η hP
+  haveₛ⟨Q, hQ, sub, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory hn ψ η hP
   have bounds x y (h : Rd_entry_d x y Q) : M.mem x B ∧ M.mem y B := by
-    obtain_dep ⟨q, code, hq⟩ := h
-    obtain_dep ⟨a, ha, b, hb, code'⟩ := (product q).mp (sub q hq)
+    haveₛ⟨q, code, hq⟩ := h
+    haveₛ⟨a, ha, b, hb, code'⟩ := (product q).mp (sub q hq)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code' code
     exact ⟨ha, hb⟩
   refine ⟨Q, hQ, ⟨fun q hq => ((product q).mp (sub q hq)).elim fun x hx =>
     hx.2.elim fun y hy => ⟨x, y, hy.2⟩, bounds⟩, fun x y => ⟨?_, ?_⟩⟩
   · intro h
-    obtain_dep ⟨q, code, hq⟩ := h
-    obtain_dep ⟨a, ha, b, hb, pair, val⟩ := (sat ⟨q, hX Q hQ q hq⟩).mp ((spec ⟨q, hX Q hQ q hq⟩).mp hq).2
-    obtain_dep ⟨ea, eb⟩ := kpair_injective_l M pair code
+    haveₛ⟨q, code, hq⟩ := h
+    haveₛ⟨a, ha, b, hb, pair, val⟩ := (sat ⟨q, hX Q hQ q hq⟩).mp ((spec ⟨q, hX Q hQ q hq⟩).mp hq).2
+    haveₛ⟨ea, eb⟩ := kpair_injective_l M pair code
     have eax : a = x := Subtype.ext ea
     have eby : b = y := Subtype.ext eb
     balance via []
   · rintro ⟨hx, hy, val⟩
-    obtain_dep ⟨q, code⟩ := (I).total x.val y.val
+    haveₛ⟨q, code⟩ := (I).total x.val y.val
     have hq : M.mem q P := (product q).mpr ⟨x.val, hx, y.val, hy, code⟩
     exact ⟨q, code, (spec ⟨q, hX P hP q hq⟩).mpr ⟨hq,
       (sat ⟨q, hX P hP q hq⟩).mpr ⟨x, hx, y, hy, code, val⟩⟩⟩

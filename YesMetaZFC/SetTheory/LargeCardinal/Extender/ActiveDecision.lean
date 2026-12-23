@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.ActiveQueryImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 对一批支撑和测试同时决定正反两项
 
@@ -43,11 +44,11 @@ theoremₛ Eg_trace_d.complement_l (src : Eg_source_d ω d X) (nw : M.mem n ω)
     (sp : Ep_space_d d n D) (inj : Co_inj0_d n β a) (xx : M.mem x X) (yx : M.mem y X)
     (sub : M.MemberSubset x D) (diff : Rd_fun_d .diff D x D y) :
     Eg_hit_d F a x ↔ ¬ Eg_hit_d F a y := by
-  obtain_dep ⟨Q,Q',_,space,qq,power⟩ := src.spaces_l Z hw emb crit.image nw
+  haveₛ⟨Q,Q',_,space,qq,power⟩ := src.spaces_l Z hw emb crit.image nw
   have same := Z.1.eq_of_same_members D Q fun u => (sp u).trans (space u).symm
   subst D
-  obtain_dep ⟨x',_,xj⟩ := emb.inject.1.2.2 x xx
-  obtain_dep ⟨y',_,yj⟩ := emb.inject.1.2.2 y yx
+  haveₛ⟨x',_,xj⟩ := emb.inject.1.2.2 x xx
+  haveₛ⟨y',_,yj⟩ := emb.inject.1.2.2 y yx
   have neg : Rd_fun_d .diff Q x Q y := diff
   have test : Rd_fun_d .diff Q' x' Q' y' := by
     transferₛ from neg via emb.delta using [qq,xj,qq,yj,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
@@ -71,20 +72,20 @@ theoremₛ Eg_active_d.ready_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_v
   have tx := ja_value_trans_l K lx
   have cx := (ja_value_closed_l K lim.1 lx).1
   have src := ja_generated_source_l Z hw lim.1 lx crit.source
-  obtain_dep ⟨ξ,L,ib,l'v,li,dl,tl⟩ := ja_layer_pair_l Z lb lv hv agree.index tv
-  obtain_dep ⟨P,px,piece⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index
+  haveₛ⟨ξ,L,ib,l'v,li,dl,tl⟩ := ja_layer_pair_l Z lb lv hv agree.index tv
+  haveₛ⟨P,px,piece⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index
     (lim.1.transitive _ cb) agree.sub agree.small l'v
-  obtain_dep ⟨γ,Q,gb,_,lg,pq,uq⟩ := ja_layer_pair_l Z lim lx ht px ux
+  haveₛ⟨γ,Q,gb,_,lg,pq,uq⟩ := ja_layer_pair_l Z lim lx ht px ux
   have ix := ((ht ξ).mp (lim.1.transitive b bb _ ib)).1
   have gx := ((ht γ).mp gb).1
-  obtain_dep ⟨q,key⟩ := rd_quad_exists_l k ξ γ U T
+  haveₛ⟨q,key⟩ := rd_quad_exists_l k ξ γ U T
   refine ⟨q,key.closed_l k cx ix gx ux (agree.sub _ tv),?_⟩
   intro W tw cw wx qw G cut z zu oz a au inj
   obtain ⟨iw,gw,uw,tW⟩ := key.mem_l tw qw
   have li' := li
   have lg' := lg
-  obtain_dep ⟨_,_,ll,hi⟩ := li'
-  obtain_dep ⟨_,_,lq,hg⟩ := lg'
+  haveₛ⟨_,_,ll,hi⟩ := li'
+  haveₛ⟨_,_,lq,hg⟩ := lg'
   have di := (hi d).mpr ⟨dl,crit.ordinal⟩
   have zg := (hg z).mpr ⟨ja_value_trans_l K lq U uq z zu,oz⟩
   have ag := eg_support_mono_l k inj ((lim.1.mem gb).transitive z zg)

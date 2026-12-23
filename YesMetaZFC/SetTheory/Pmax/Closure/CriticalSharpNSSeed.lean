@@ -37,14 +37,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 theoremₛ cl_ns_canonical_graph_l {ω Ω γ π} (hw : M.IsOmega ω)
     (hΩ : M.IsHartogsNumber I Ω ω) (oγ : M.IsOrdinal γ) (pf : M.IsSetFunction I π) :
     ∃ f, Fn0_d Ω Ω f ∧ ∀ i a, Rd_entry_d i a f ↔ M.mem i Ω ∧ Cl_otp_d i γ π a := by
-  obtain_dep ⟨f,fn,read⟩ := cl_canonical_exists_l K (ZF.separates_l Z) (κ := Ω) (p := π) oγ
+  haveₛ⟨f,fn,read⟩ := cl_canonical_exists_l K (ZF.separates_l Z) (κ := Ω) (p := π) oγ
   refine ⟨f,fn0_of_function_l K ⟨fn,?_,?_⟩,read⟩
   · intro i
     exact ⟨fun hi => by
-      obtain_dep ⟨A,R,a,F,q⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := π) oγ
+      haveₛ⟨A,R,a,F,q⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := π) oγ
       exact ⟨a,(read i a).mpr ⟨hi,A,R,F,q⟩⟩,fun ⟨a,ia⟩ => ((read i a).mp ia).1⟩
   · intro i hi
-    obtain_dep ⟨A,R,a,F,q⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := π) oγ
+    haveₛ⟨A,R,a,F,q⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := π) oγ
     exact ⟨a,cl_slice_hartogs_l K (hw.isOrdinal K) oγ hΩ hi pf.2 q,(read i a).mpr ⟨hi,A,R,F,q⟩⟩
 
 /-- 原 NS 泛型商中，规范代表的严格序与地面序数一致。任一落在最高规范代表以下的
@@ -63,28 +63,28 @@ theoremₛ cl_ns_canonical_cut_l {ω Ω γ π J Q R} {U}
   haveₛ normal := ns_normal_l via []
   have ub A (hA : U A) : M.MemberSubset A Ω := ((pos A).mp (gen.proper A hA).1).1
   have meet A B (hA : U A) (hB : U B) : ∃ i, M.mem i A ∧ M.mem i B := by
-    obtain_dep ⟨D,hD,dA,dB⟩ := gen.directed A B hA hB
-    obtain_dep ⟨i,hi,_⟩ := ((ns_pos_iff_stationary_l ns D).mp ((pos D).mp (gen.proper D hD).1)).2
+    haveₛ⟨D,hD,dA,dB⟩ := gen.directed A B hA hB
+    haveₛ⟨i,hi,_⟩ := ((ns_pos_iff_stationary_l ns D).mp ((pos D).mp (gen.proper D hD).1)).2
       Ω (oc_self_club_l reg.isLimitOrdinal)
     exact ⟨i,((order D A).mp dA).2.2 i hi,((order D B).mp dB).2.2 i hi⟩
   have tail n (hn : M.mem n Ω) : ∃ T, U T ∧ ∀ i, M.mem i T → M.mem n i := by
-    obtain_dep ⟨T,club,read⟩ := oc_tail_club_l K reg.isLimitOrdinal hn
+    haveₛ⟨T,club,read⟩ := oc_tail_club_l K reg.isLimitOrdinal hn
     exact ⟨T,by balance [cl_ns_club_l K] ,fun i hi => ((read i).mp hi).2⟩
   have forward {β δ f h} (od : M.IsOrdinal δ) (dγ : δ = γ ∨ M.mem δ γ) (bd : M.mem β δ)
       (ff : Fn0_d Ω Ω f) (hf : Fn0_d Ω Ω h) (cf : Cl_canonical_d β π f) (ch : Cl_canonical_d δ π h) :
       Cl_ns_lt_d U f h := by
     have bγ : M.mem β γ := dγ.elim (fun he => he ▸ bd) (fun hd => oγ.transitive δ hd β bd)
-    obtain_dep ⟨n,nΩ,np⟩ := p.2 β bγ
-    obtain_dep ⟨T,hT,tr⟩ := tail n nΩ
+    haveₛ⟨n,nΩ,np⟩ := p.2 β bγ
+    haveₛ⟨T,hT,tr⟩ := tail n nΩ
     refine ⟨T,hT,fun i hi => ?_⟩
     have iΩ := ub T hT i hi
     chaseₛ [ff] at i as ⟨a,_,ia⟩
     chaseₛ [hf] at i as ⟨b,_,ib⟩
-    obtain_dep ⟨A,R,F,q⟩ := cf i a ia
-    obtain_dep ⟨D,S,G,r⟩ := ch i b ib
+    haveₛ⟨A,R,F,q⟩ := cf i a ia
+    haveₛ⟨D,S,G,r⟩ := ch i b ib
     chaseₛ [r.2.2.2.function, (r.carrier_l.mpr ⟨bd,n,tr i hi,np⟩)] at β as ⟨v,hv,bv⟩
     exact ⟨a,b,ia,ib,(cl_slice_point_l K sep od q r bv).symm ▸ hv⟩
-  obtain_dep ⟨g,gf,gs⟩ := cl_ns_canonical_graph_l CM hw hΩ oγ p.1.1.1
+  haveₛ⟨g,gf,gs⟩ := cl_ns_canonical_graph_l CM hw hΩ oγ p.1.1.1
   have cg : Cl_canonical_d γ π g := fun i a ia => ((gs i a).mp ia).2
   refine ⟨g,gf,cg,?_,?_⟩
   · intro β δ f h ob od dγ bγ ff hf cf ch
@@ -92,34 +92,34 @@ theoremₛ cl_ns_canonical_cut_l {ω Ω γ π J Q R} {U}
     rintro ⟨A,hA,lt⟩
     rcases ob.trichotomy Z.1 od (KP.difference_exists_d K) (KP.intersection_exists_d K β δ) with eq | bd | db
     · have e := Z.1.eq_of_same_members β δ eq
-      obtain_dep ⟨i,hi,_⟩ := meet A A hA hA
-      obtain_dep ⟨a,b,ia,ib,ab⟩ := lt i hi
-      obtain_dep ⟨D,S,F,q⟩ := cf i a ia
-      obtain_dep ⟨E,T,G,r⟩ := ch i b ib
+      haveₛ⟨i,hi,_⟩ := meet A A hA hA
+      haveₛ⟨a,b,ia,ib,ab⟩ := lt i hi
+      haveₛ⟨D,S,F,q⟩ := cf i a ia
+      haveₛ⟨E,T,G,r⟩ := ch i b ib
       exact (KP.mem_irrefl_d K b (cl_slice_unique_l K sep (e ▸ q) r ▸ ab)).elim
     · exact bd
-    · obtain_dep ⟨B,hB,gt⟩ := fillₛ forward via []
-      obtain_dep ⟨i,ia,ib⟩ := meet A B hA hB
-      obtain_dep ⟨x,y,ix,iy,xy⟩ := lt i ia
-      obtain_dep ⟨y',x',iy',ix',yx⟩ := gt i ib
+    · haveₛ⟨B,hB,gt⟩ := forward via []
+      haveₛ⟨i,ia,ib⟩ := meet A B hA hB
+      haveₛ⟨x,y,ix,iy,xy⟩ := lt i ia
+      haveₛ⟨y',x',iy',ix',yx⟩ := gt i ib
       have ex := (fn0_function_l K ff).1.2 i x' x ix' ix
       have ey := (fn0_function_l K hf).1.2 i y' y iy' iy
       have oy := hΩ.1.mem (hf.bound_l iy).2
       exact (KP.mem_irrefl_d K y (oy.transitive x xy y (ey ▸ ex ▸ yx))).elim
   · intro h hf lt
-    obtain_dep ⟨A,hA,read⟩ := lt
-    obtain_dep ⟨r,rf,regress,witness⟩ := cl_regressive_exists_l K sep hΩ.1 oγ (ub A hA) p.1.1.1
+    haveₛ⟨A,hA,read⟩ := lt
+    haveₛ⟨r,rf,regress,witness⟩ := cl_regressive_exists_l K sep hΩ.1 oγ (ub A hA) p.1.1.1
       (fn0_function_l K hf).1 (fun i hi => by
         balance via [])
-    obtain_dep ⟨n,B,nΩ,hB,_,fiber⟩ := id_generic_normal_kp_l K normal pos order gen hA rf
+    haveₛ⟨n,B,nΩ,hB,_,fiber⟩ := id_generic_normal_kp_l K normal pos order gen hA rf
       (fun _ _ _ h => regress _ _ h)
     chaseₛ [p] at n as ⟨β,bγ,nβ⟩
-    obtain_dep ⟨f,ff,fs⟩ := cl_ns_canonical_graph_l CM hw hΩ (oγ.mem bγ) p.1.1.1
+    haveₛ⟨f,ff,fs⟩ := cl_ns_canonical_graph_l CM hw hΩ (oγ.mem bγ) p.1.1.1
     refine_pack ⟨β,f,bγ,ff,(fun i a ia => ((fs i a).mp ia).2),B,hB,fun i hi => ?_⟩
     chaseₛ [hf] at i as ⟨a,_,ia⟩
-    obtain_dep ⟨D,S,t,G,u,ba⟩ := witness i n a β (fiber i hi) ia nβ
+    haveₛ⟨D,S,t,G,u,ba⟩ := witness i n a β (fiber i hi) ia nβ
     chaseₛ [ff] at i as ⟨b,_,ib⟩
-    obtain_dep ⟨E,T,F,q⟩ := ((fs i b).mp ib).2
+    haveₛ⟨E,T,F,q⟩ := ((fs i b).mp ib).2
     exact ⟨a,ia,cl_slice_point_l K sep oγ q u ba ▸ ib⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -144,10 +144,10 @@ theoremₛ cl_ns_filter_l {Ω J Q R} {U}
   refine ⟨fun a ha => ((pos a).mp (gen.proper a ha).1).1,
     by balance [cl_ns_club_l, oc_self_club_l] ,?_,?_,?_⟩
   · intro a b ha hb
-    obtain_dep ⟨c,hc,ca,cb⟩ := gen.directed a b ha hb
+    haveₛ⟨c,hc,ca,cb⟩ := gen.directed a b ha hb
     exact ⟨c,hc,((order c a).mp ca).2.2,((order c b).mp cb).2.2⟩
   · intro a ha
-    obtain_dep ⟨i,hi,_⟩ := ((ns_pos_iff_stationary_l ns a).mp ((pos a).mp (gen.proper a ha).1)).2
+    haveₛ⟨i,hi,_⟩ := ((ns_pos_iff_stationary_l ns a).mp ((pos a).mp (gen.proper a ha).1)).2
       Ω (oc_self_club_l lim)
     exact ⟨i,hi⟩
   · intro a b asub comp
@@ -178,7 +178,7 @@ theoremₛ cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → 
   constructor
   · rintro ⟨D,hD,read⟩
     have small i (hi : M.mem i D) : ∃ a β, Rd_entry_d i a f.graph ∧ M.mem a A ∧ Rd_entry_d a β e ∧ M.mem β i := by
-      obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
+      haveₛ⟨a,b,ia,ib,ab⟩ := read i hi
       balance via [(seed i b ib a).mp ab]
     obtainₛ v, vr := ⟪f.graph ↾ D⟫ using I
     have vd := vr.isDomainOf f.domain (uΩ D hD)
@@ -186,30 +186,30 @@ theoremₛ cl_ns_seed_member_l {ω Ω J Q R X A e : M.Domain} {U : M.Domain → 
       (small i hi).elim fun a ⟨β,ia,ha,aβ,_⟩ => ⟨a,sub a ha,(vr.2 i a).mpr ⟨hi,ia⟩⟩⟩
     obtainₛ r, rf, rs := ⟪e ∘ v⟫
     have back i β (iβ : Rd_entry_d i β r) : M.mem i D ∧ ∃ a, Rd_entry_d i a f.graph ∧ Rd_entry_d a β e := by
-      obtain_dep ⟨hi,a,ia,aβ⟩ := (rs i β).mp iβ
+      haveₛ⟨hi,a,ia,aβ⟩ := (rs i β).mp iβ
       exact ⟨hi,a,((vr.2 i a).mp ia).2,aβ⟩
     have regress i β (iβ : Rd_entry_d i β r) : M.mem β i := by
       chaseₛ
-    obtain_dep ⟨β,F,_,hF,FD,fiber⟩ := id_generic_normal_kp_l K normal pos order gen hD
+    haveₛ⟨β,F,_,hF,FD,fiber⟩ := id_generic_normal_kp_l K normal pos order gen hD
       (fn0_of_function_l K rf) (fun i b _ h => regress i b h)
-    obtain_dep ⟨i,iF,_⟩ := ((ns_pos_iff_stationary_l ns F).mp ((pos F).mp (gen.proper F hF).1)).2
+    haveₛ⟨i,iF,_⟩ := ((ns_pos_iff_stationary_l ns F).mp ((pos F).mp (gen.proper F hF).1)).2
       Ω (oc_self_club_l reg.isLimitOrdinal)
-    obtain_dep ⟨_,a,ia,aβ⟩ := back i β (fiber i iF)
-    obtain_dep ⟨b,_,ib,bA,_,_⟩ := small i (FD i iF)
+    haveₛ⟨_,a,ia,aβ⟩ := back i β (fiber i iF)
+    haveₛ⟨b,_,ib,bA,_,_⟩ := small i (FD i iF)
     have aA := (f.function.2 i b a ib ia) ▸ bA
     obtainₛ c from nu_const_exists_l I Z (κ := Ω) a
     refine_pack ⟨a,aA,c,hc,F,hF,fun i hi => ?_⟩
-    obtain_dep ⟨_,x,ix,xβ⟩ := back i β (fiber i hi)
+    haveₛ⟨_,x,ix,xβ⟩ := back i β (fiber i hi)
     exact ⟨a,(en.2 x a β xβ aβ) ▸ ix,hc i (uΩ F hF i hi)⟩
   · rintro ⟨a,aA,c,hc,D,hD,same⟩
     chaseₛ [en] at a as ⟨β,βΩ,aβ⟩
-    obtain_dep ⟨T,club,read⟩ := oc_tail_club_l K reg.isLimitOrdinal βΩ
+    haveₛ⟨T,club,read⟩ := oc_tail_club_l K reg.isLimitOrdinal βΩ
     haveₛ hT := cl_ns_club_l via [K]
-    obtain_dep ⟨F,hF,FD,FT⟩ := gen.directed D T hD hT
+    haveₛ⟨F,hF,FD,FT⟩ := gen.directed D T hD hT
     refine ⟨F,hF,fun i hi => ?_⟩
     have iΩ := uΩ F hF i hi
-    obtain_dep ⟨x,ix,cx⟩ := same i (((order F D).mp FD).2.2 i hi)
-    obtain_dep ⟨b,ib⟩ := s.total_l I iΩ
+    haveₛ⟨x,ix,cx⟩ := same i (((order F D).mp FD).2.2 i hi)
+    haveₛ⟨b,ib⟩ := s.total_l I iΩ
     have eq := c.function.2 i x a cx (hc i iΩ)
     have βi := ((read i).mp (((order F T).mp FT).2.2 i hi)).2
     exact ⟨a,b,eq ▸ ix,ib,(seed i b ib a).mpr ⟨aA,β,aβ,βi⟩⟩
@@ -221,7 +221,7 @@ theoremₛ cl_ns_subset_seed_l {ω Ω J Q R A} {U}
       Cl_ns_lt_d U f.graph s.graph ↔ ∃ x, M.mem x A ∧ ∃ c : Nu_rep_m I Ω,
         Nu_const_d I x c ∧ Cl_ns_eq_d U f.graph c.graph := by
   obtainₛ e, id := ⟪idₛ(Ω)⟫ using I
-  obtain_dep ⟨s,seed⟩ := nu_seed_rep_l Z (κ := Ω) (A := A) (e := e)
+  haveₛ⟨s,seed⟩ := nu_seed_rep_l Z (κ := Ω) (A := A) (e := e)
   exact ⟨s,by balance [cl_ns_seed_member_l, id.1]⟩
 
 /-- 以实际恒等函数作种子，原始超幂的序数 Ω 以下恰有原 Ω 的常值类。 -/
@@ -263,7 +263,7 @@ theoremₛ cl_ns_raw_subsets_l ..
   let hU := fillₛ cl_ns_filter_l via [K, reg.isLimitOrdinal]
   let N := nu_pred_structure_l I hU Z
   have model := nu_pred_models_zfc_l hU CM
-  obtain_dep ⟨s,diag,seed⟩ := fillₛ cl_ns_id_seed_l via []
+  haveₛ⟨s,diag,seed⟩ := cl_ns_id_seed_l via []
   let d : N.Domain := nu_pred_class_l I hU s
   have below (q : N.Domain) : N.mem q d ↔ ∃ x, M.mem x Ω ∧ Nu_pred_image_d I hU x q := by
     obtain ⟨f,rfl⟩ := Quotient.exists_rep q
@@ -276,7 +276,7 @@ theoremₛ cl_ns_raw_subsets_l ..
   obtainₛ t, inter := ⟪z ∈ d | z ∈ p⟫
   refine ⟨p,t,hp,inter,fun q => (inter q).trans ⟨?_,?_⟩⟩
   · rintro ⟨qd,qp⟩
-    obtain_dep ⟨x,_,hx⟩ := (below q).mp qd
+    haveₛ⟨x,_,hx⟩ := (below q).mp qd
     exact ⟨x,(nu_pred_image_member_l I hU hx hp).mp qp,hx⟩
   · rintro ⟨x,hx,pair⟩
     exact ⟨(below q).mpr ⟨x,sub x hx,pair⟩,(nu_pred_image_member_l I hU pair hp).mpr hx⟩

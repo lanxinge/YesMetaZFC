@@ -37,7 +37,7 @@ theoremₛ surjective_m (h) :
     ∀ s, Function.Surjective ((embedding_l L h).map s)
   | .num => fun n => ⟨n, rfl⟩
   | .set => fun X => by
-    obtain_dep ⟨Y, e⟩ := X.property
+    haveₛ⟨Y, e⟩ := X.property
     exact ⟨Y, Subtype.ext (funext (fun n => propext (e n)))⟩
 
 end YesMetaZFC.Model.Arithmetic.Z2.ExtensionalDomain

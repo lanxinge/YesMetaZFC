@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.FunctionCode
 import YesMetaZFC.Model.SetTheory.Source.Theory
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源中有界关系的实际分离
 
@@ -23,11 +24,11 @@ theoremₛ sc_separate_relative_l (hZF : M.Models ZF) {ω c X R D}
   letₛ e := ⟪∅[M]⟫
   let ψ := spred_core_l (source_core_l φ.code.erase)
   have closed := spred_core_closed_l (source_core_l φ.code.erase) (source_core_closed_l φ.code.erase φ.code.closed)
-  obtain_dep ⟨a, n, F, r, v, hF, hv, hc⟩ := source_compile_l I hZF hω ψ closed
+  haveₛ⟨a, n, F, r, v, hF, hv, hc⟩ := source_compile_l I hZF hω ψ closed
   have hinj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
   have hωv i := num_mem_l hZF.1 hω (hv i)
   letₛ E := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨f, hf, hp⟩ := senv_params_l I hZF hE hm.1.2.1 v
+  haveₛ⟨f, hf, hp⟩ := senv_params_l I hZF hE hm.1.2.1 v
     (fun i => ((ρ.push ⟨z, hz⟩).bound i).val) hinj hωv (fun i => ((ρ.push ⟨z, hz⟩).bound i).property)
   have read (x : (rt_model_l X hn).Domain) g (hu : Senv_update_d I f (v 0) x.val g) :
       Ssat_d I X R E F n r g ↔ φ.denote ρ x := by
@@ -38,10 +39,10 @@ theoremₛ sc_separate_relative_l (hZF : M.Models ZF) {ω c X R D}
       ⟨(ρ.push x).bound, (ρ.push x).free⟩ params).trans
       ((spred_core_sat_l I (ZF.modelsKP hZF) (hm.empty_pred_l I he) hn (source_core_l φ.code.erase) (ρ.push x)).trans
         ((source_core_sat_l φ.code.erase (ρ.push x)).trans (UnarySchema.denote_iff φ ρ x).symm))
-  obtain_dep ⟨A, hAX, spec⟩ := fillₛ theory.separation_l via [hm, hF.2.1, hF.2.2, hωv 0, hf, hD]
+  haveₛ⟨A, hAX, spec⟩ := theory.separation_l via [hm, hF.2.1, hF.2.2, hωv 0, hf, hD]
   refine ⟨A, hAX, fun x hx => ((spec x).mp hx).1, fun x => (spec x.val).trans (and_congr_right fun _ => ?_)⟩
   refine ⟨fun ⟨g, hu, ht⟩ => (read x g hu).mp ht, fun ht => ?_⟩
-  obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (hωv 0) x.property
+  haveₛ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (hωv 0) x.property
   balance via []
 
 theoremₛ sc_separate_source_l (hZF) ..
@@ -56,7 +57,7 @@ theoremₛ sc_separate_source_l (hZF) ..
     apply (rt_model_delta_l hX hn hd (η.push ⟨x, hx⟩)).trans
     apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
     exact Formula.closed_env_l φ.code.erase φ.code.closed (by rowₛ)
-  obtain_dep ⟨A, hA, sub, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory hn φ η hD
+  haveₛ⟨A, hA, sub, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory hn φ η hD
   exact ⟨A, hA, fun x => ⟨fun hx =>
     ⟨sub x hx, (read x (hX A hA x hx)).mp ((spec ⟨x, hX A hA x hx⟩).mp hx).2⟩,
     fun ⟨hx, ht⟩ => (spec ⟨x, hX D hD x hx⟩).mpr ⟨hx, (read x (hX D hD x hx)).mpr ht⟩⟩⟩
@@ -79,7 +80,7 @@ theoremₛ sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
     {p} (φ : BinarySchema p) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p) (hρ : ∀ i, M.mem (ρ.bound i) X)
     (hD : M.mem D X) (hC : M.mem C X) : ∃ Q, M.mem Q X ∧ M.IsSetRelation I Q ∧
       ∀ x y, Rd_entry_d x y Q ↔ M.mem x D ∧ M.mem y C ∧ φ.denote ρ x y := by
-  obtain_dep ⟨P, hPX, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product D C hD hC
+  haveₛ⟨P, hPX, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product D C hD hC
   let e : Fin (p+2) → Fin (p+5) := Fin.cases 0 (Fin.cases 1 (fun i => i.succ.succ.succ.succ.succ))
   let η := (ρ.push D).push C
   let ψ : UnarySchema (p+2) := {
@@ -91,7 +92,7 @@ theoremₛ sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
   have sat q : ψ.denote η q ↔ ∃ x, M.mem x D ∧ ∃ y, M.mem y C ∧ KPair_d M q x y ∧ φ.denote ρ x y := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, point]; rfl
-  obtain_dep ⟨Q, hQX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
+  haveₛ⟨Q, hQX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (hd.rename_l e)))) η
@@ -111,7 +112,7 @@ theoremₛ sc_identity_l .. (hω hX hm theory hD) : ∃ f, M.mem f X ∧ Fn0_d D
   let φ : BinarySchema 0 := { code := closedₛ set! (y x) ⟪x = y⟫ }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => D⟩
   have eqs x y : φ.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨f, hf, rel, spec⟩ := sc_relation_source_l hZF hω hX hm theory φ (by
+  haveₛ⟨f, hf, rel, spec⟩ := sc_relation_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact .atom ..) ρ (fun i => Fin.elim0 i) hD hD
   have graph x y : Rd_entry_d x y f ↔ M.mem x D ∧ x = y := (spec x y).trans
@@ -123,20 +124,20 @@ theoremₛ sc_identity_l .. (hω hX hm theory hD) : ∃ f, M.mem f X ∧ Fn0_d D
 
 theoremₛ sc_uniform_source_l .. (hω hX hm theory) (φ hd ρ hρ hD hC) (ht : ∀ x, M.mem x D → ∃ y, M.mem y C ∧ φ.denote ρ x y) :
     ∃ B, M.mem B X ∧ Fn0_d D C B ∧ ∀ x y, Rd_entry_d x y B → φ.denote ρ x y := by
-  obtain_dep ⟨Q, hQ, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory φ hd ρ hρ hD hC
-  obtain_dep ⟨B, hB, hf, sub⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).choice D C Q hD hC hQ (fun x hx => by
+  haveₛ⟨Q, hQ, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory φ hd ρ hρ hD hC
+  haveₛ⟨B, hB, hf, sub⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).choice D C Q hD hC hQ (fun x hx => by
     balance via [])
   exact ⟨B, hB, hf, fun x y ⟨q, code, hq⟩ => ((spec x y).mp ⟨q, code, sub q hq⟩).2.2⟩
 
 /-- 两次并给出的坐标界内可以分离精确值域；关系无需单值。 -/
 theoremₛ sc_range_source_l {ω c X R F} (hω hX hm theory)
     (hF : M.mem F X) : ∃ C, M.mem C X ∧ M.IsRangeOf I C F := by
-  obtain_dep ⟨P, hP, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
+  haveₛ⟨P, hP, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
   let ρ := envₛ[F, P]
   let φ : UnarySchema 2 := { code := closedₛ set! (y R z) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have sat b : φ.denote ρ b ↔ ∃ a, M.mem a P ∧ Rd_entry_d a b F := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨C, hC, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+  haveₛ⟨C, hC, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by simp only [schema_read, φ]; exact .existsMem _ (rd_entry0_delta_l ..)) ρ (by rowₛ) hP
   exact ⟨C, hC, fun b => (spec b).trans ((and_congr_right fun _ => sat b).trans
     ⟨fun ⟨_, a, _, h⟩ => ⟨a, h⟩, fun ⟨a, h⟩ => ⟨(coords a b h).2, a, (coords a b h).1, h⟩⟩)⟩
@@ -147,8 +148,8 @@ theoremₛ sc_constant_l {ω c X R D x} (hω hX hm theory hD) (hx : M.mem x X) :
   let φ : BinarySchema 1 := { code := closedₛ set! (y _ z) ⟪y = z⟫ }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have sat a y : φ.denote ρ a y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨C, hC, hc⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).pair x x hx hx
-  obtain_dep ⟨g, hg, hf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+  haveₛ⟨C, hC, hc⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).pair x x hx hx
+  haveₛ⟨g, hg, hf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact .atom _ _ _)
     ρ (fun _ => hx) hD hC (fun a _ => ⟨x, (hc x).mpr (Or.inl rfl), (sat a x).mpr rfl⟩)
@@ -158,12 +159,12 @@ theoremₛ sc_constant_l {ω c X R D x} (hω hX hm theory hD) (hx : M.mem x X) :
 /-- 已在源中的函数图也有源内值域界，因而属于代码化函数域。 -/
 theoremₛ sc_function_domain_l {X D F} (algebra : Sc_algebra_d X)
     (hF) (hf : Fn0_d D X F) : Sfun_d X D F := by
-  obtain_dep ⟨C, hC, bound⟩ := algebra.envelope_l hF
+  haveₛ⟨C, hC, bound⟩ := algebra.envelope_l hF
   exact ⟨hF, C, hC, hf.retarget_l (fun a b hab => (bound a b hab).2)⟩
 
 /-- 逐项读取源内函数图的首坐标，再分离出精确的定义域。 -/
 theoremₛ sc_function_domain_mem_l {ω c X R A B F} (hω hX hm theory hF) (hf : Fn0_d A B F) : M.mem A X := by
-  obtain_dep ⟨C, hCX, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
+  haveₛ⟨C, hCX, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
   have bound a (ha : M.mem a A) : M.mem a C := by
     chaseₛ
   let η : Env M 1 := ⟨fun _ => F, fun _ => F⟩
@@ -171,13 +172,13 @@ theoremₛ sc_function_domain_mem_l {ω c X R A B F} (hω hX hm theory hF) (hf :
     code := closedₛ set! (x z) ⟪∃ p ∈ z, ∃ u ∈ p, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫ }
   have read a : ψ.denote η a ↔ ∃ p, M.mem p F ∧ ∃ t, M.mem t p ∧ ∃ b, M.mem b t ∧ KPair_d M p a b := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
-  obtain_dep ⟨D, hDX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
+  haveₛ⟨D, hDX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
     (by simp only [schema_read, ψ]; exact .existsMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) η (fun _ => hF) hCX
   have eq : D = A := hZF.1.eq_of_same_members D A (fun a => by
     rw [spec a, read a]
     refine ⟨fun ⟨_, p, hp, _, _, b, _, hab⟩ => (hf.bound_l ⟨p, hab, hp⟩).1, fun ha => ?_⟩
-    obtain_dep ⟨b, _, p, hp, hpf⟩ := hf.2.1 a ha
-    obtain_dep ⟨t, ht, hb⟩ := (kpair_union_l M hp b).mpr (Or.inr rfl)
+    haveₛ⟨b, _, p, hp, hpf⟩ := hf.2.1 a ha
+    haveₛ⟨t, ht, hb⟩ := (kpair_union_l M hp b).mpr (Or.inr rfl)
     balance via [])
   exact eq ▸ hDX
 

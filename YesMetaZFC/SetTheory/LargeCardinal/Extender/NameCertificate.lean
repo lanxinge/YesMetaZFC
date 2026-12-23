@@ -36,14 +36,14 @@ include Z in
 theoremₛ Eg_check_d.shrink_l {o} (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
     (check : Eg_check_d o ω V d χ C m a f n b g c T) :
     ∃ ξ, M.mem ξ χ ∧ Eg_check_d o ω V d ξ C m a f n b g c T := by
-  obtain_dep ⟨l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,data⟩ := check
-  obtain_dep ⟨ξ,ic,small⟩ := eg_support_bound_l Z hw lc lw inj
+  haveₛ⟨l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,data⟩ := check
+  haveₛ⟨ξ,ic,small⟩ := eg_support_bound_l Z hw lc lw inj
   exact ⟨ξ,ic,l,lw,small,r,rv,s,sv,fr,fs,ca.retarget_l small.1,cb.retarget_l small.1,data⟩
 
 theoremₛ Eg_check_d.mono_l {o} (l₀ : M.Models KP) (sub : M.MemberSubset ξ χ)
     (check : Eg_check_d o ω V d ξ C m a f n b g c T) :
     Eg_check_d o ω V d χ C m a f n b g c T := by
-  obtain_dep ⟨l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,data⟩ := check
+  haveₛ⟨l,lw,inj,r,rv,s,sv,fr,fs,ca,cb,data⟩ := check
   exact ⟨l,lw,eg_support_mono_l l₀ inj sub,r,rv,s,sv,fr,fs,cp0_mono_l sub ca,cp0_mono_l sub cb,data⟩
 
 variable (hw : M.IsOmega ω) (ht : Ra_height_d χ W) (cw : Rd_closed_d W)
@@ -59,16 +59,16 @@ theoremₛ Eg_denote_d.match_iff_l (o : Bool)
     (if o then x = y else M.mem x y) ↔ ∃ v : Fin 10 → {a // M.mem a W},
       M.mem (v 0).val R ∧ Eg_match_d o ω V d C p t (v 0).val (v 1).val (v 2).val (v 3).val
         (v 4).val (v 5).val (v 6).val (v 7).val (v 8).val (v 9).val := by
-  obtain_dep ⟨m,a,f,tag,fst,ax⟩ := left
-  obtain_dep ⟨n,b,g,tag',snd,by'⟩ := right
+  haveₛ⟨m,a,f,tag,fst,ax⟩ := left
+  haveₛ⟨n,b,g,tag',snd,by'⟩ := right
   apply (fst.compare_l Z hw ob lv dv cv snd src emb crit.image vx cd trace cl ax by' o piece).trans
   constructor
   · rintro ⟨c,T,tv,check,u,pair,ur⟩
-    obtain_dep ⟨ξ,ic,small⟩ := check.shrink_l Z hw lc
+    haveₛ⟨ξ,ic,small⟩ := check.shrink_l Z hw lc
     have wc := hw.subset_limitOrdinal k lc
     haveₛ aw := eg_support_mem_l via [fst.1, fst.2.1]
     haveₛ bw := eg_support_mem_l via [snd.1, snd.2.1]
-    obtain_dep ⟨l,lw,inj,_⟩ := check
+    haveₛ⟨l,lw,inj,_⟩ := check
     haveₛ cm := eg_support_mem_l via []
     have tm := tw _ vw _ tv
     have uw := cw .opair c T c cm tm cm u (rd_opair_value_l Z.1 pair)

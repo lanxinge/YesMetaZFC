@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Stationary.FullRankTable
 import YesMetaZFC.SetTheory.Stationary.FullHeight
 import YesMetaZFC.SetTheory.Stationary.FullExtensionQuotient
 import YesMetaZFC.SetTheory.Collapse.RelationSequence
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FullOrdinalTable
 /-! # 不依赖泛型选择的实际序数代表表
@@ -26,7 +27,7 @@ theoremₛ Fo_code_d.unique_l {β f g} (h : Fo_code_d hZF β f) (k : Fo_code_d h
 
 theoremₛ fo_code_exists_l {β A} (hβ : M.IsOrdinal β) (power : M.IsPowerSetOf A β) :
     ∃ f, M.IsSetFunctionFromTo I f A A ∧ Fo_code_d hZF β f := by
-  obtain_dep ⟨_, f, _, fn, graph⟩ := fo_trace_function_l hZF hβ A
+  haveₛ⟨_, f, _, fn, graph⟩ := fo_trace_function_l hZF hβ A
   have read z α : M.PairMember I z α f ↔ M.MemberSubset z β ∧ Fo_type_d z α := by
     rw [graph z α]
     constructor
@@ -37,7 +38,7 @@ theoremₛ fo_code_exists_l {β A} (hβ : M.IsOrdinal β) (power : M.IsPowerSetO
     · rintro ⟨sub, type⟩
       exact ⟨(power z).mpr sub, z, (fun x => ⟨fun hx => ⟨hx, sub x hx⟩, And.left⟩), type⟩
   have bound z α (edge : M.PairMember I z α f) : M.mem α A := by
-    obtain_dep ⟨sub, type⟩ := (read z α).mp edge
+    haveₛ⟨sub, type⟩ := (read z α).mp edge
     apply (power α).mpr
     rcases type.bound_l hZF hβ sub with eq | lt
     · balance [eq.symm]
@@ -46,7 +47,7 @@ theoremₛ fo_code_exists_l {β A} (hβ : M.IsOrdinal β) (power : M.IsPowerSetO
 
 theoremₛ Fo_code_d.function_l {β A f} (code : Fo_code_d hZF β f)
     (hβ power) : M.IsSetFunctionFromTo I f A A := by
-  obtain_dep ⟨g, fn, hc⟩ := fo_code_exists_l hZF hβ power
+  haveₛ⟨g, fn, hc⟩ := fo_code_exists_l hZF hβ power
   balance [hc.unique_l]
 
 /-- 规范图落在原极限秩层，无需额外小性或正规测度。 -/
@@ -65,7 +66,7 @@ theoremₛ fo_table_exists_l .. (limit rank) :
     ⟪β ∈ m ↦ f ∈ V | Fo_code_d(β, f)⟫ using I
   case total =>
     intro β hβ
-    obtain_dep ⟨A, power⟩ := ZF.exists_powerSet hZF β
+    haveₛ⟨A, power⟩ := ZF.exists_powerSet hZF β
     balance via [fo_code_exists_l hZF (limit.1.mem hβ) power]
   balance via []
 
@@ -142,11 +143,10 @@ theoremₛ ft_rank_table_height_l (above : M.mem ω m) (regular : M.IsRegularCar
       Rk_d NI (ft_class_l Z order generic r) (ft_class_l Z order generic s) ∧
       Ft_image_d Z order generic m jm ∧ (N).mem (ft_class_l Z order generic s) jm ∧
       M.mem β m ∧ Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic s) := by
-  obtain_dep ⟨s, same, support, hV, edge, fs, rk⟩ :=
-    (fillₛ ft_rank_table_rep_l via [])
-  obtain_dep ⟨jm, image, member⟩ := ft_representative_member_l Z order generic s
+  haveₛ⟨s, same, support, hV, edge, fs, rk⟩ := ft_rank_table_rep_l via []
+  haveₛ⟨jm, image, member⟩ := ft_representative_member_l Z order generic s
     (fn0_function_l (ZF.modelsKP Z) fs)
-  obtain_dep ⟨β, hβ, copy⟩ := ((fillₛ ft_height_exact_l via []).2.1
+  haveₛ⟨β, hβ, copy⟩ := ((fillₛ ft_height_exact_l via []).2.1
     (ft_class_l Z order generic s)).mp member
   exact_pack ⟨s, jm, β, same, support, hV, edge, fs, rk, image, member, hβ, copy⟩
 
@@ -198,7 +198,7 @@ include hω limit rank carrier order generic in
 theoremₛ fe_ordinal_bounded_l {β f} (hβ : M.mem β m) (code : Fo_code_d Z β f) :
     ∃ r : Ft_rep_m I G, r.graph = f ∧ Fe_bounded_d Z V r ∧
       Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r) := by
-  obtain_dep ⟨r,eq,_,power,copy⟩ := fillₛ fo_code_ordinal_l via []
+  haveₛ⟨r,eq,_,power,copy⟩ := fo_code_ordinal_l via []
   haveₛ hAV := v_power_mem_l via [ZF.v_ordinal_mem_l I Z rank hβ]
   have fn := fn0_of_function_l (ZF.modelsKP Z) (code.function_l Z (limit.1.mem hβ) power)
   refine ⟨r,eq,⟨eq.symm ▸ code.rank_l Z limit rank hβ,?_⟩,copy⟩
@@ -219,12 +219,12 @@ theoremₛ fe_rank_value_sound_l {B y} (value : Fe_rank_value_d (e F) (e T) q B 
     ∃ r : Ft_rep_m I G, Fe_bounded_d Z V r ∧ Rd_entry_d (e r.graph) B q ∧
       ∃ β p, M.mem β m ∧ e β = y ∧ Ft_ordinal_d hZFC order generic β p ∧
         Rk_d NI (ft_class_l Z order generic r) p := by
-  obtain_dep ⟨f,g,h,c,fb,fg,yh,gc,hc⟩ := value
+  haveₛ⟨f,g,h,c,fb,fg,yh,gc,hc⟩ := value
   obtain ⟨r,hr,rfl⟩ := (quot.representatives f).mp (quot.function.bound_l fb).1
-  obtain_dep ⟨β,t,edge,rfl,rfl⟩ := (image_entries_l e full ordFn.1.1 y h).mp yh
+  haveₛ⟨β,t,edge,rfl,rfl⟩ := (image_entries_l e full ordFn.1.1 y h).mp yh
   obtain ⟨hβ,code⟩ := (ordRead β t).mp edge
-  obtain_dep ⟨o,ho,bo,copy⟩ := fillₛ fe_ordinal_bounded_l via []
-  obtain_dep ⟨s,_,_,hs,rs,fs,rks⟩ := fillₛ ft_rank_table_rep_l via [hr.1, hr.2]
+  haveₛ⟨o,ho,bo,copy⟩ := fe_ordinal_bounded_l via []
+  haveₛ⟨s,_,_,hs,rs,fs,rks⟩ := ft_rank_table_rep_l via [hr.1, hr.2]
   have bs : Fe_bounded_d Z V s := ⟨hs,fs.mono_target_l (ZF.v_ordinal_subset_l I Z rank)⟩
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full V V F).mp rankFn
   have rsE := (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1 r.graph s.graph F).mp rs
@@ -236,10 +236,8 @@ theoremₛ fe_rank_value_sound_l {B y} (value : Fe_rank_value_d (e F) (e T) q B 
 
 theoremₛ fe_rank_value_unique_l {B x y}
     (hx : Fe_rank_value_d (e F) (e T) q B x) (hy : Fe_rank_value_d (e F) (e T) q B y) : x = y := by
-  obtain_dep ⟨r,hr,rd,α,p,_,ex,cp,rp⟩ :=
-    (fillₛ fe_rank_value_sound_l via [quot, hx])
-  obtain_dep ⟨s,hs,sd,β,t,_,ey,ct,st⟩ :=
-    (fillₛ fe_rank_value_sound_l via [quot, hy])
+  haveₛ⟨r,hr,rd,α,p,_,ex,cp,rp⟩ := fe_rank_value_sound_l via [quot, hx]
+  haveₛ⟨s,hs,sd,β,t,_,ey,ct,st⟩ := fe_rank_value_sound_l via [quot, hy]
   have eq := (ft_class_eq_l Z order generic r s).mpr ((quot.equality r s B B hr hs rd sd).mp rfl)
   have pt := rk_unique_l NI NZ.1 rp (eq.symm ▸ st)
   haveₛ ab := ft_ordinal_injective_l .. hω rank carrier order generic cp (pt.symm ▸ ct)
@@ -249,13 +247,12 @@ theoremₛ fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCard
     (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m)
     {B} (hB : E.mem B C) :
     ∃ y, E.mem y (e m) ∧ Fe_rank_value_d (e F) (e T) q B y := by
-  obtain_dep ⟨x,xb⟩ := (quot.range B).mp hB
+  haveₛ⟨x,xb⟩ := (quot.range B).mp hB
   obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xb).1
-  obtain_dep ⟨s,_,β,_,_,hs,rs,fs,_,_,_,hβ,copy⟩ :=
-    (fillₛ ft_rank_table_height_l via [hr.1, hr.2])
+  haveₛ⟨s,_,β,_,_,hs,rs,fs,_,_,_,hβ,copy⟩ := ft_rank_table_height_l via [hr.1, hr.2]
   chaseₛ [ordFn] at β as ⟨t,_,bt⟩
   have code := ((ordRead β t).mp bt).2
-  obtain_dep ⟨o,ho,bo,copyo⟩ := fillₛ fe_ordinal_bounded_l via []
+  haveₛ⟨o,ho,bo,copyo⟩ := fe_ordinal_bounded_l via []
   have bs : Fe_bounded_d Z V s := ⟨hs,fs.mono_target_l (ZF.v_ordinal_subset_l I Z rank)⟩
   chaseₛ [quot.function, ((quot.representatives _).mpr ⟨s,bs,rfl⟩)] at (e s.graph) as ⟨c,_,sc⟩
   chaseₛ [quot.function, ((quot.representatives _).mpr ⟨o,bo,rfl⟩)] at (e o.graph) as ⟨d,_,od⟩
@@ -268,10 +265,8 @@ theoremₛ fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCard
 
 theoremₛ fe_rank_value_decrease_l {B D x y} (bd : Rd_entry_d B D L)
     (hx) (hy : Fe_rank_value_d (e F) (e T) q D y) : E.mem x y := by
-  obtain_dep ⟨r,hr,rb,α,p,_,ex,cp,rp⟩ :=
-    (fillₛ fe_rank_value_sound_l via [quot, hx])
-  obtain_dep ⟨s,hs,sd,β,t,_,ey,ct,st⟩ :=
-    (fillₛ fe_rank_value_sound_l via [quot, hy])
+  haveₛ⟨r,hr,rb,α,p,_,ex,cp,rp⟩ := fe_rank_value_sound_l via [quot, hx]
+  haveₛ⟨s,hs,sd,β,t,_,ey,ct,st⟩ := fe_rank_value_sound_l via [quot, hy]
   have rs := (quot.membership r s B D hr hs rb sd).mp bd
   have pt := ZF.rk_member_l NI NZ rp st rs
   have ab := (ft_ordinal_member_l hZFC hω rank carrier order generic cp ct).mp pt
@@ -290,8 +285,8 @@ theoremₛ fe_rank_function_l (above regular strong cofinal) : ∃ K,
 
 /-- 良基性沿真实秩函数回拉；使用的是扩张内基础公理，未假设地模型外部良基。 -/
 theoremₛ fe_quotient_wf_l (above regular strong cofinal) : Wf_rel_d C L := by
-  obtain_dep ⟨K,fn,_,decrease⟩ := fillₛ fe_rank_function_l via []
-  obtain_dep ⟨S,wf,read⟩ := wf_membership_l hE (e m)
+  haveₛ⟨K,fn,_,decrease⟩ := fe_rank_function_l via []
+  haveₛ⟨S,wf,read⟩ := wf_membership_l hE (e m)
   exact wf_of_map_l hE wf fn (fun B D x y bd bx dy =>
     (read x y).mpr ⟨(fn.bound_l bx).2,(fn.bound_l dy).2,by balance [decrease]⟩)
 

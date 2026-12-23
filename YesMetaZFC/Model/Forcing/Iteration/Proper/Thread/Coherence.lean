@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Proper.Lemma
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Natural
 import YesMetaZFC.Model.SetTheory.ClassChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Syntax
 /-! # 变动主前缀与商名称的内部递归状态
@@ -71,16 +72,15 @@ theoremₛ row_pr_move_l {ω χ H c J d N S α B R b β C T D V E x}
     (hP : Row_pil_d I α B R b C T N) (hd : Dense_set_d M D V D E)
     (hx : Row_pr_state_d I α B R b D N x) :
     ∃ y, Row_pr_state_d I β C T b D N y ∧ Row_pr_move_d I α B R b D V N β T E x y := by
-  obtain_dep ⟨p, τ, K, hx, hm, hτ, hK, hτK⟩ := hx
+  haveₛ⟨p, τ, K, hx, hm, hτ, hK, hτK⟩ := hx
   have kl := row_link_comp_l hZF O hαβ k l
-  obtain_dep ⟨σ, ν, η, hσ, hν, hη, hσK, hση, hστ⟩ :=
-    (fillₛ row_dense_name_l via [])
-  obtain_dep ⟨ρ, K', f, F, hρ, hK', hf, hF, happ, hρK, hσρ⟩ :=
+  haveₛ⟨σ, ν, η, hσ, hν, hη, hσK, hση, hστ⟩ := row_dense_name_l via []
+  haveₛ⟨ρ, K', f, F, hρ, hK', hf, hF, happ, hρK, hσρ⟩ :=
     row_project_name_l hZF hω hχ hH hJ hSub hElem hβN hαβ h l hK hσ hσK
-  obtain_dep ⟨q, hq, hpq, hqm, hl⟩ := hP ρ p K' hK' hρ hρK hm
+  haveₛ⟨q, hq, hpq, hqm, hl⟩ := hP ρ p K' hK' hρ hρK hm
   obtainₛ γ from gname_exists_l hZF (k.mem b h.base)
   have hργ := row_quot_accept_l hZF h.order L k hρ hq hpq hK' hρK hγ hl
-  obtain_dep ⟨K'', hK'', hσ', hσK'⟩ := row_quot_transfer_l hZF h L k hq hpq hf hF hK hσ hρ hσK hσρ hγ hργ
+  haveₛ⟨K'', hK'', hσ', hσK'⟩ := row_quot_transfer_l hZF h L k hq hpq hf hF hK hσ hρ hσK hσρ hγ hργ
   obtainₛ y from (I).total q σ
   exact_pack ⟨y, ⟨q, σ, K'', hy, hqm, hσ', hK'', hσK'⟩,
     p, τ, q, σ, K, ν, η, hx, hy, hpq, hσ, hK, hν, hη, hσK, hση, hστ,
@@ -131,10 +131,10 @@ theoremₛ row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
     readₛ row_pr_advance_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
   have hβ := h.conditions.1.mem ((h.conditions.2.2 β).mpr ⟨D, hD⟩)
   have htr := ZF.h_transitive_l I hZF hH
-  obtain_dep ⟨X, Q, hQ, hz, hv, hs⟩ := ZFC.class_indexed_choice_l I hZFC θ φ ρ hω h.empty ((hθ b x).mpr hx) (by
+  haveₛ⟨X, Q, hQ, hz, hv, hs⟩ := ZFC.class_indexed_choice_l I hZFC θ φ ρ hω h.empty ((hθ b x).mpr hx) (by
     intro i j y hiω hj hy
-    obtain_dep ⟨α, B, R, hiα, hB, hR, hy⟩ := (hθ i y).mp hy
-    obtain_dep ⟨j', hj', hjω⟩ := hω.1.2 i hiω
+    haveₛ⟨α, B, R, hiα, hB, hR, hy⟩ := (hθ i y).mp hy
+    haveₛ⟨j', hj', hjω⟩ := hω.1.2 i hiω
     have he := hZFC.1.eq_of_same_members j' j (fun t => (hj' t).trans (hj t).symm)
     have hjω := he ▸ hjω
     chaseₛ [hA] at j as ⟨γ, _, hjγ⟩
@@ -145,7 +145,7 @@ theoremₛ row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
     have hαγ := hm i j α γ hj.predecessor_mem hiα hjγ
     haveₛ hBN := selem_entry_value_l via [hZF, (hi i α hiα).1, h.conditions.2.1.2]
     haveₛ hRN := selem_entry_value_l via [hZF, (hi i α hiα).1, h.relations.2.1.2]
-    obtain_dep ⟨z, hz, hm⟩ := row_pr_move_l hZFC hω hχ hH hJ hSub hElem (hi j γ hjγ).1 hαγ
+    haveₛ⟨z, hz, hm⟩ := row_pr_move_l hZFC hω hχ hH hJ hSub hElem (hi j γ hjγ).1 hαγ
       hBN hRN hDN hVN hUN (h.stages α B R hB hR) (h.stages γ C T hC hT).order
       (h.stages β D V hD hV).order (h.links α γ B R C T hB hR hC hT hαγ)
       (h.links γ β C T D V hC hT hD hV (hβ.transitive.memberSubset (hi j γ hjγ).2))
@@ -182,9 +182,9 @@ theoremₛ row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
       Entry_d M i α A → Entry_d M j β A → KPair_d M x p τ → KPair_d M y q σ →
       M.MemberSubset α β → M.IsRestrictionOf I p q α := by
   have rows i x α p τ (hx : Entry_d M i x Q) (hα : Entry_d M i α A) (hp : KPair_d M x p τ) : Row_d M α p := by
-    obtain_dep ⟨β, B, R, hβ, hB, hR, q, σ, K, hq, hqm, _⟩ := hv i x hx
+    haveₛ⟨β, B, R, hβ, hB, hR, q, σ, K, hq, hqm, _⟩ := hv i x hx
     have he := hA.1.2 i β α hβ hα
-    obtain_dep ⟨hep, _⟩ := kpair_injective_l M hq hp
+    haveₛ⟨hep, _⟩ := kpair_injective_l M hq hp
     exact he ▸ hep ▸ (h.stages β B R hB hR).rows q hqm.1
   have self {α β p} (hp : Row_d M α p) (hαβ : M.MemberSubset α β) : M.IsRestrictionOf I p p β :=
     ⟨hp.graph, fun k t => ⟨fun hk => ⟨hαβ k (hp.domain k t hk), hk⟩, And.right⟩⟩
@@ -200,16 +200,16 @@ theoremₛ row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
     · exact fun e he _ _ _ _ _ _ _ hij => (he i hij).elim
     · intro j hj ih k hk y β q σ hy hβ hq hik
       chaseₛ [hQ] at j as ⟨z, _, hz⟩
-      obtain_dep ⟨γ, B, R, hγ, _, _, r, η, K, hr, _⟩ := hv j z hz
-      obtain_dep ⟨k', γ', B', R', β', C', T', U, hk', hγ', hβ', _, _, _, _, _, hmove⟩ := hs j k z y hk hz hy
+      haveₛ⟨γ, B, R, hγ, _, _, r, η, K, hr, _⟩ := hv j z hz
+      haveₛ⟨k', γ', B', R', β', C', T', U, hk', hγ', hβ', _, _, _, _, _, hmove⟩ := hs j k z y hk hz hy
       have hek := hZF.1.eq_of_same_members k' k (fun t => (hk' t).trans (hk t).symm)
       subst k'
       have heγ := hA.1.2 j γ' γ hγ' hγ
       have heβ := hA.1.2 k β' β hβ' hβ
       subst γ'; subst β'
-      obtain_dep ⟨r', η', q', σ', _, _, _, hr', hq', hpre, _⟩ := hmove
-      obtain_dep ⟨her, _⟩ := kpair_injective_l M hr' hr
-      obtain_dep ⟨heq, _⟩ := kpair_injective_l M hq' hq
+      haveₛ⟨r', η', q', σ', _, _, _, hr', hq', hpre, _⟩ := hmove
+      haveₛ⟨her, _⟩ := kpair_injective_l M hr' hr
+      haveₛ⟨heq, _⟩ := kpair_injective_l M hq' hq
       subst r'; subst q'
       rcases (hk i).mp hik with hij | heij
       · exact (ih z γ r η hz hγ hr hij).comp_l hpre (hm i j α γ hij hα hγ)

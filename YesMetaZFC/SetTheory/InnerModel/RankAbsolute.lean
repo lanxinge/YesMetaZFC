@@ -19,24 +19,24 @@ theoremₛ rk_table_exists_l (Z : M.Models ZF) {T} (tr : M.TransitiveSet T) :
   classical
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D, f, od, fn, _, read⟩ := ZF.rk_image_l I Z tr
+  haveₛ⟨D, f, od, fn, _, read⟩ := ZF.rk_image_l I Z tr
   refine ⟨D, f, tr, od, fn0_of_function_l k fn, fun x xt r rd xr => ?_⟩
   have rank := ((read x r).mp xr).2
   refine ⟨fun y yx s _ ys => ZF.rk_member_l I Z ((read y s).mp ys).2 rank yx, ?_⟩
   intro a ar
-  obtain_dep ⟨V, hv⟩ := ZF.v_exists_l I Z ((od.mem rd).mem ar)
+  haveₛ⟨V, hv⟩ := ZF.v_exists_l I Z ((od.mem rd).mem ar)
   -- 若成员秩都低于 a，则 x 的秩至多为 a。
   apply Classical.byContradiction
   intro miss
   have sub : M.MemberSubset x V := by
     intro y yx
-    obtain_dep ⟨s, sd, ys⟩ := fn.2.2 y (tr x xt y yx)
+    haveₛ⟨s, sd, ys⟩ := fn.2.2 y (tr x xt y yx)
     apply (ZF.rk_mem_l I Z ((read y s).mp ys).2 hv).mpr
     rcases KP.ordinal_trichotomy_l k (od.mem sd) ((od.mem rd).mem ar) with eq | lt | gt
     · exact (miss ⟨y, yx, s, sd, ys, .inr eq.symm⟩).elim
     · exact lt
     · exact (miss ⟨y, yx, s, sd, ys, .inl gt⟩).elim
-  obtain_dep ⟨_, _, _, least⟩ := rank
+  haveₛ⟨_, _, _, least⟩ := rank
   exact KP.mem_irrefl_d k a (least a V hv sub a ar)
 
 theoremₛ rk_image_mem_l (Z) (W : N.Models ZF) (e : M.Domain → N.Domain)
@@ -46,8 +46,8 @@ theoremₛ rk_image_mem_l (Z) (W : N.Models ZF) (e : M.Domain → N.Domain)
     M.mem x X ↔ N.mem (e x) Y := by
   let k := ZF.modelsKP Z
   let l := ZF.modelsKP W
-  obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l (kp_pair_l k) Z x
-  obtain_dep ⟨D, f, table⟩ := rk_table_exists_l Z tc.1
+  haveₛ⟨T, tc⟩ := ZF.tc_exists_l (kp_pair_l k) Z x
+  haveₛ⟨D, f, table⟩ := rk_table_exists_l Z tc.1
   chaseₛ [table.2.2.1, tc.2.1] at x as ⟨a, _, xa⟩
   have out : Rk_table_d (e T) (e D) (e f) := by
     transferₛ from table via e
@@ -72,7 +72,7 @@ theoremₛ rc_rank_cut_l {P} (ord : ∀ x, M.IsOrdinal x → P x)
   have o := v_ordinal_l I rank
   let a : N.Domain := ⟨r, ord r o⟩
   have oa := (KP.kp_ord_image_l (ZF.modelsKP W) k e ei full (a := a)).mpr o
-  obtain_dep ⟨D, hd⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP W)) W oa
+  haveₛ⟨D, hd⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP W)) W oa
   have read := rk_image_mem_l W Z e ei full hd rank
   exact ⟨e D, D.property, fun x =>
     ⟨fun h => ⟨(read ⟨x, tr D.property h⟩).mp h, tr D.property h⟩,

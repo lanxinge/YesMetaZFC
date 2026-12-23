@@ -32,11 +32,11 @@ private theoremₛ eg_column_delta_l {l₀} (n f x p q : Term l₀) :
 
 private theoremₛ Eg_column_d.inject_l {y} (l₀ : M.Models KP) (one : Num_d 1 n)
     (xy : M.mem x y) (col : Eg_column_d n f x p q) : Co_inj0_d n y q := by
-  obtain_dep ⟨z,zero,step⟩ := one
+  haveₛ⟨z,zero,step⟩ := one
   have same i (hi : M.mem i n) : i = z :=
     ((step i).mp hi).elim (fun h => (zero _ h).elim) (l₀.1.eq_of_same_members i z)
   have val {i t} (it : Rd_entry_d i t q) : t = x := by
-    obtain_dep ⟨r,tag,rq⟩ := it
+    haveₛ⟨r,tag,rq⟩ := it
     chaseₛ [col.2]
   refine ⟨⟨?_,fun i h => ⟨x,xy,col.2.2 i h⟩,fun _ _ _ _ _ _ h g => (val h).trans (val g).symm⟩,
     fun i hi j hj _ _ _ _ => (same i hi).trans (same j hj).symm⟩
@@ -77,25 +77,25 @@ theoremₛ eg_ordinal_names_l :
       (∃ p, ψ.denote (⟨Fin.cases n (fun _ => f),fun _ => f⟩ : Env N 2) x p) ∧
       ∀ p, ψ.denote ⟨Fin.cases n (fun _ => f),fun _ => f⟩ x p →
         Eg_denote_d ω V j d χ C p.val x.val := by
-  obtain_dep ⟨n,f,one,nw,fv,⟨D,sp,fn⟩,proj⟩ := fillₛ crit.projection_l via []
+  haveₛ⟨n,f,one,nw,fv,⟨D,sp,fn⟩,proj⟩ := crit.projection_l via []
   have wc := hw.subset_limitOrdinal k lc
   let n' : N.Domain := ⟨n,((ht n).mp (wc n nw)).1⟩
   let f' : N.Domain := ⟨f,vw _ fv⟩
-  obtain_dep ⟨ψ,read⟩ := eg_column_formula_l Z hs tw n' f'
+  haveₛ⟨ψ,read⟩ := eg_column_formula_l Z hs tw n' f'
   refine ⟨n',f',ψ,fun x xc => ⟨?_,?_⟩⟩
   · obtainₛ q,hq,at' := ⟪n ↦ x.val ∈ χ⟫ using I
-    obtain_dep ⟨p,tag⟩ := pc_triple_exists_l k n q f
+    haveₛ⟨p,tag⟩ := pc_triple_exists_l k n q f
     have col : Eg_column_d n f x.val p q := by
       refine ⟨tag,?_,fun i hi => (at' i x.val).mpr ⟨hi,rfl⟩⟩
       intro t tq
-      obtain_dep ⟨i,y,iy⟩ := hq.1.1 t tq
+      haveₛ⟨i,y,iy⟩ := hq.1.1 t tq
       obtain ⟨hin,rfl⟩ := (at' i y).mp ⟨t,iy,tq⟩
       exact ⟨i,hin,iy⟩
     haveₛ qw := eg_support_mem_l via [col.inject_l k one xc]
     have pw := cw .triple n q f n'.property qw f'.property p (rd_triple_value_l Z.1 tag)
     exact ⟨⟨p,pw⟩,(read _ _).mpr ⟨q,qw,col⟩⟩
   · intro p h
-    obtain_dep ⟨q,_,col⟩ := (read _ _).mp h
+    haveₛ⟨q,_,col⟩ := (read _ _).mp h
     have inj := col.inject_l k one xc
     exact ⟨n,q,f,col.1,⟨nw,inj,fv,D,sp,fn.mono_target_l dc⟩,
       proj q x.val (inj.1.mono_target_l cd) col.2.2⟩
@@ -110,9 +110,9 @@ theoremₛ eg_ordinal_truth_l {l₀ n₀ : Nat} {D₀ : UnarySchema l₀} {G₀ 
     (cx : M.MemberSubset χ X) (φ : BinarySchema n₀) (η : Env J₀ n₀) :
     ∃ (ψ : BinarySchema (l₀+n₀+2)) (ρ : Env N (l₀+n₀+2)), ∀ x y (xc : M.mem x χ) (yc : M.mem y χ),
       ψ.denote ρ ⟨x,((ht x).mp xc).1⟩ ⟨y,((ht y).mp yc).1⟩ ↔ φ.denote η ⟨x,cx x xc⟩ ⟨y,cx y yc⟩ := by
-  obtain_dep ⟨n,f,p,names⟩ := fillₛ eg_ordinal_names_l via []
-  obtain_dep ⟨q,μ,eval⟩ := read.binary_l φ η
-  obtain_dep ⟨ψ,law⟩ := iq_precompose_l q μ p n f
+  haveₛ⟨n,f,p,names⟩ := eg_ordinal_names_l via []
+  haveₛ⟨q,μ,eval⟩ := read.binary_l φ η
+  haveₛ⟨ψ,law⟩ := iq_precompose_l q μ p n f
   refine ⟨ψ,(μ.push f).push n,fun x y xc yc => ?_⟩
   let a : N.Domain := ⟨x,((ht x).mp xc).1⟩
   let b : N.Domain := ⟨y,((ht y).mp yc).1⟩
@@ -121,15 +121,15 @@ theoremₛ eg_ordinal_truth_l {l₀ n₀ : Nat} {D₀ : UnarySchema l₀} {G₀ 
   · rintro ⟨u,v,au,bv,test⟩
     exact (eval u v ⟨x,cx x xc⟩ ⟨y,cx y yc⟩ ((names a xc).2 u au) ((names b yc).2 v bv)).mp test
   · intro test
-    obtain_dep ⟨u,au⟩ := (names a xc).1
-    obtain_dep ⟨v,bv⟩ := (names b yc).1
+    haveₛ⟨u,au⟩ := (names a xc).1
+    haveₛ⟨v,bv⟩ := (names b yc).1
     exact ⟨u,v,au,bv,(eval u v ⟨x,cx x xc⟩ ⟨y,cx y yc⟩
       ((names a xc).2 u au) ((names b yc).2 v bv)).mpr test⟩
 
 /-- 对内部可定义子集也保持原来的低序数坐标。量词仍按原程序的内部行数编译。 -/
 theoremₛ eg_ordinal_subset_l .. (read cx) (ac : M.MemberSubset A χ)
     (orig : Ra_def_subset_d I ω e₀ X A B) : Ra_def_subset_d I ω c W A B := by
-  obtain_dep ⟨n,f,p,names⟩ := fillₛ eg_ordinal_names_l via []
+  haveₛ⟨n,f,p,names⟩ := eg_ordinal_names_l via []
   obtainₛ T,both := ⟪W ∪ X⟫
   obtainₛ J,_rel,code := ⟪u,x ∈ T | Eg_denote_d(ω,V,j,d,χ,C,u,x)⟫ using I
   have same (u : N.Domain) (x : J₀.Domain) : M.PairMember I u.val x.val J ↔

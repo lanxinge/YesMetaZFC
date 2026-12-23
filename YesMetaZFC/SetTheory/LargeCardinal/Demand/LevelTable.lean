@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.HistoryConstruction
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.Setup
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 双图请求的实际实现高度
 
@@ -28,7 +29,7 @@ theoremₛ Td_generic_target_d.level_l {p}
     {ℓ s k N β a b v₀ w₀ κ C v u}
     (h : Td_generic_target_d hZF p ℓ s k N β a b v₀ w₀ κ C v u) :
     Td_level_d hZF p.ω p.e p.δ p.S k κ u β a b := by
-  obtain_dep ⟨μ,Y,c,H,m,V,P,r,hμ,hY,model,hm,constants,full,first,last,groups,d,add,succ⟩ := h.2.2.2.1
+  haveₛ⟨μ,Y,c,H,m,V,P,r,hμ,hY,model,hm,constants,full,first,last,groups,d,add,succ⟩ := h.2.2.2.1
   exact_pack ⟨μ,Y,c,H,d,N,m,C,V,P,r,hμ,hY,model,add,succ,hm,h.2.1,constants,full,first,last,groups⟩
 
 variable (hZFC : M.Models ZFC)
@@ -39,15 +40,15 @@ local_alias "J" => kp_pair_l (ZF.modelsKP hZ)
 theoremₛ Td_setup_d.level_reset_l {p} {X n h v ℓ κ u}
     (setup : Td_setup_d hZFC p X) (aux : Td_aux_d hZ p n h v) (move : Td_move_d v ℓ p.e κ u) :
     Td_level_d hZ p.ω p.e p.δ p.S p.e κ u p.ν p.e p.e := by
-  obtain_dep ⟨ℓ',k,κ',u',d,q,N,m,_,s,B,U,Du,Dw,pn,pm,pp,pb,ph,_,_,_,_,_,_,_,
+  haveₛ⟨ℓ',k,κ',u',d,q,N,m,_,s,B,U,Du,Dw,pn,pm,pp,pb,ph,_,_,_,_,_,_,_,
     parsed,_,hκ,arity,_,_,request,data,_,_,_,_,_,branch⟩ := aux
-  obtain_dep ⟨el,ek,ec,eu⟩ := parsed.unique_l move
+  haveₛ⟨el,ek,ec,eu⟩ := parsed.unique_l move
   subst ℓ' k κ' u'
   have zero : Td_arity_d J p.e p.e p.a p.b p.c :=
     ⟨(ZF.ordinalAddition_zero_iff hZ J setup.empty).mpr rfl,setup.one,setup.two,setup.three⟩
-  obtain_dep ⟨ed,eq,en,em⟩ := arity.unique_l hZ zero
+  haveₛ⟨ed,eq,en,em⟩ := arity.unique_l hZ zero
   subst d q N m
-  obtain_dep ⟨_,_,_,_,_,rank,constants,_⟩ := setup.queries.read_l hZFC hκ request data
+  haveₛ⟨_,_,_,_,_,rank,constants,_⟩ := setup.queries.read_l hZFC hκ request data
   rcases branch with ⟨_,μ,Y,c,H,r,hμ,hY,model,full,first,last⟩ | ⟨ne,_⟩
   · have groups : Td_groups_d J p.ω p.e p.a r p.e p.e := by
       constructor <;> intro x <;> refine iff_of_false (setup.empty x) ?_ <;>
@@ -110,8 +111,8 @@ theoremₛ td_level_table_l (p X Z U₁ U₂) :
     rfl
   obtainₛ R, rel, read := ⟪q, α ∈ C | sat(q, α)⟫ using I
   refine ⟨R,rel.1,fun q α => (read q α).trans ⟨fun h => h.2.2,fun h => ?_⟩⟩
-  obtain_dep ⟨v,k,a,b,code,key⟩ := h
-  obtain_dep ⟨t,ab,w,kw,vw⟩ := code
+  haveₛ⟨v,k,a,b,code,key⟩ := h
+  haveₛ⟨t,ab,w,kw,vw⟩ := code
   have hq := (hD₃ q).mpr ⟨v,key.1,w,(hD₂ w).mpr ⟨k,key.2.1,t,
     (hD₁ t).mpr ⟨a,(power a).mpr key.2.2.1,b,(power b).mpr key.2.2.2.1,ab⟩,kw⟩,vw⟩
   have hα := key.2.2.2.2.2.2.1.elim (fun h => (hν α).mpr (Or.inl h))

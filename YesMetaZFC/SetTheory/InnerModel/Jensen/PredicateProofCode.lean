@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHistoryLocal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层的构造推导
 
@@ -59,7 +60,7 @@ theoremₛ Ra_pc_step_d.mono_l {A T U F G h c x} (s : Ra_pc_step_d A T F h c x)
 theoremₛ ra_pc_congr_l (Z : M.Models ZF) {A B F T} (h : Ra_pc_cert_d A F T)
     (same : ∀ x, M.mem x T → (M.mem x A ↔ M.mem x B)) : Ra_pc_cert_d B F T := by
   refine ⟨h.trans, h.graph, fun p hp => ?_⟩
-  obtain_dep ⟨n, hn, c, hc, x, hx, ht, on, s⟩ := h.row p hp
+  haveₛ⟨n, hn, c, hc, x, hx, ht, on, s⟩ := h.row p hp
   refine ⟨n, hn, c, hc, x, hx, ht, on, ?_⟩
   rcases s with ⟨a, ha, H, hH, l, r⟩ | ⟨a, ha, u, hu, m, r, cut⟩ | ⟨f, hf, s⟩
   · exact .inl ⟨a, ha, H, hH, l, ra_history_congr_l Z r (fun t ht => same t (h.trans x hx t ht))⟩
@@ -69,16 +70,16 @@ theoremₛ ra_pc_congr_l (Z : M.Models ZF) {A B F T} (h : Ra_pc_cert_d A F T)
 
 private theoremₛ ra_pc_leaf_mark_false_l (k) {T U c a b : M.Domain}
     (h : Pc_leaf_d T c a) (g : Ra_pc_mark_d U c b) : False := by
-  obtain_dep ⟨e, _, he, hc⟩ := h
-  obtain_dep ⟨t, _, ht, hg⟩ := g
+  haveₛ⟨e, _, he, hc⟩ := h
+  haveₛ⟨t, _, ht, hg⟩ := g
   have eq := (kpair_injective_l M hc hg).1
   subst t
   exact (by decide : ¬ (0 : Nat) = 14) (num_injective_l k he ht)
 
 private theoremₛ ra_pc_mark_node_false_l (k) {T U c a b d e : M.Domain} {f : Rd_sym}
     (h : Ra_pc_mark_d T c a) (g : Pc_node_d f U c b d e) : False := by
-  obtain_dep ⟨t, _, ht, hc⟩ := h
-  obtain_dep ⟨s, _, _, _, hs, _, hg⟩ := g
+  haveₛ⟨t, _, ht, hc⟩ := h
+  haveₛ⟨s, _, _, _, hs, _, hg⟩ := g
   have eq := (kpair_injective_l M hc hg).1
   subst s
   exact (show (14 : Nat) ≠ pc_tag_l f by cases f <;> decide) (num_injective_l k ht hs)
@@ -100,8 +101,8 @@ theoremₛ ra_pc_unique_l (Z) {A F G T U n m c x y}
   apply (sat n).mpr
   intro c x y m hx hy
   have child {a u v} (p : Pc_read_d F n a u) (q : Pc_read_d G m a v) : u = v := by
-    obtain_dep ⟨i, hi, p⟩ := p
-    obtain_dep ⟨j, _, q⟩ := q
+    haveₛ⟨i, hi, p⟩ := p
+    haveₛ⟨j, _, q⟩ := q
     exact (sat i).mp (ih i hi) a u v j p q
   rcases (h.at_l hx).2.2.2.2 with ⟨a, _, H, _, l, s⟩ | ⟨a, _, u, _, l, p, s⟩ |
     ⟨f, _, a, _, b, _, d, _, u, _, v, _, w, _, l, p, q, r, s⟩ <;>
@@ -113,8 +114,8 @@ theoremₛ ra_pc_unique_l (Z) {A F G T U n m c x y}
   · exact (ra_pc_leaf_mark_false_l k l l').elim
   · exact (pc_leaf_node_false_l k l l').elim
   · exact (ra_pc_leaf_mark_false_l k l' l).elim
-  · obtain_dep ⟨t, _, _, ht⟩ := l
-    obtain_dep ⟨t', _, _, ht'⟩ := l'
+  · haveₛ⟨t, _, _, ht⟩ := l
+    haveₛ⟨t', _, _, ht'⟩ := l'
     obtain ⟨_, rfl⟩ := kpair_injective_l M ht ht'
     have e := child p p'
     subst u'
@@ -122,7 +123,7 @@ theoremₛ ra_pc_unique_l (Z) {A F G T U n m c x y}
   · exact (ra_pc_mark_node_false_l k l l').elim
   · exact (pc_leaf_node_false_l k l' l).elim
   · exact (ra_pc_mark_node_false_l k l' l).elim
-  · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l k l l'
+  · haveₛ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l k l l'
     have eu := child p p'
     have ev := child q q'
     have ew := child r r'

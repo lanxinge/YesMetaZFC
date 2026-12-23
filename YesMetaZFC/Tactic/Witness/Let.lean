@@ -107,7 +107,7 @@ private partial def atom? (s : Syntax) : Option Term := Id.run do
 private def proofName (d : Ident) (pre := "h") (required := false) : TacticM Ident := do
   let n := d.getId.appendBefore pre
   if (← getLCtx).findFromUserName? n |>.isSome then
-    if required then throwErrorAt d "证据名 {n} 已在使用，请用 obtain_dep 显式指定新名字"
+    if required then throwErrorAt d "证据名 {n} 已在使用，请用 haveₛ⟨…⟩ 显式指定证据名"
     return mkIdent (← mkFreshUserName n)
   return mkIdentFrom d n
 

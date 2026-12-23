@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.HistoryIterability
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationDescentCheck
 import YesMetaZFC.SetTheory.Pmax.Condition.CircleCode
 import YesMetaZFC.SetTheory.Card.Aleph.Multiplication
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_OrderSet
 /-! # 遗传可数条件码上的实际加强关系图 -/
@@ -66,7 +67,7 @@ theoremₛ co_condition_hc_l {ω Ω z p H} (hw : M.IsOmega ω)
   have dH := (hc P.D).mpr (ZF.hmem_of_subset_l I Z lim P.transitive (fun _ h => h) wΩ P.count)
   have jH := ZF.h_transitive_l I Z hc P.D dH P.J.val P.J.property
   have aH := ZF.h_transitive_l I Z hc P.D dH P.a.val P.a.property
-  obtain_dep ⟨t,dp,u,jp,eq⟩ := P.code
+  haveₛ⟨t,dp,u,jp,eq⟩ := P.code
   change u = P.a.val at eq
   subst u
   balance [ZF.h_kpair_limit_l]
@@ -181,8 +182,8 @@ theoremₛ co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c 
     (h : Co_condition_base_d Z ω p D J a c R κ) (it : Co_iterable_d Z ω Ω z c κ J) :
     ∃ P : Co_pmax_condition_d Z ω Ω z p, P.D = D ∧ P.c = c ∧ P.R = R ∧
       P.k.val = κ ∧ P.J.val = J ∧ P.a.val = a := by
-  obtain_dep ⟨tag,chart,⟨f,inj⟩,wD,kD,jD,aD,circle,cover,collect,fields,bound⟩ := h
-  obtain_dep ⟨tr,src⟩ := (co_member0_iff_l K).mp chart
+  haveₛ⟨tag,chart,⟨f,inj⟩,wD,kD,jD,aD,circle,cover,collect,fields,bound⟩ := h
+  haveₛ⟨tr,src⟩ := (co_member0_iff_l K).mp chart
   let L := smdl_structure_l I (R := R) src.1.2.1
   let w : L.Domain := ⟨ω,wD⟩
   let k : L.Domain := ⟨κ,kD⟩
@@ -193,7 +194,7 @@ theoremₛ co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c 
   have rows : (fun i => (v i).val) = Surface.sp_cons ω (Surface.sp_cons κ (Surface.sp_cons J (Surface.sp_cons a Fin.elim0))) :=
     by rowₛ
   have eval := (fillₛ rr_truth_native_l .. co_native_fields_closed_l v).mp (rows.symm ▸ fields)
-  obtain_dep ⟨om,height,ma,ideal,normal,parameter⟩ := (co_native_fields_l kp w k j b).mp eval
+  haveₛ⟨om,height,ma,ideal,normal,parameter⟩ := (co_native_fields_l kp w k j b).mp eval
   exact_pack ⟨{
     D := D,c := c,R := R,src := src,transitive := tr,count := ⟨f,(co_inj0_iff_l K).mp inj⟩,
     kpD := kp,w := w,k := k,J := j,a := b,omega_eq := rfl,omega := om,height := height,
@@ -203,7 +204,7 @@ theoremₛ co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c 
 
 theoremₛ co_condition_base_of_l (wf) {ω Ω z p} (hw)
     (P : Co_pmax_condition_d Z ω Ω z p) : Co_condition_base_d Z ω p P.D P.J.val P.a.val P.c P.R P.k.val := by
-  obtain_dep ⟨f,inj⟩ := P.count
+  haveₛ⟨f,inj⟩ := P.count
   have wD : M.mem ω P.D := Eq.mp (congrArg (fun n => M.mem n P.D) P.omega_eq) P.w.property
   let L := smdl_structure_l I (R := P.R) P.src.1.2.1
   let v : Fin 4 → L.Domain := fun i => [P.w,P.k,P.J,P.a].get i
@@ -224,7 +225,7 @@ theoremₛ co_condition_code_iff_l (wf) {ω Ω z p} (hw) :
     Co_condition_code_d Z ω Ω z p ↔ Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
   constructor
   · rintro ⟨D,J,a,c,R,κ,h,it⟩
-    obtain_dep ⟨P,_⟩ := co_condition_base_make_l Z wf hw h ((co_iterable0_iff_l Z wf).mp it)
+    haveₛ⟨P,_⟩ := co_condition_base_make_l Z wf hw h ((co_iterable0_iff_l Z wf).mp it)
     exact ⟨P⟩
   · rintro ⟨P⟩
     exact_pack ⟨P.D,P.J.val,P.a.val,P.c,P.R,P.k.val,co_condition_base_of_l Z wf hw P,
@@ -254,9 +255,9 @@ theoremₛ co_pmax_relation_l {ω Ω z} (wf hw)
   have card := hΩ.isCardinal Z I
   have lim := ZF.infiniteCardinal_isLimitOrdinal Z I hw (ZF.omega_cardinal_l I Z hw)
     ⟨card,ZF.exists_inclusionInjection Z I (hΩ.1.transitive.memberSubset wΩ)⟩
-  obtain_dep ⟨H,hc⟩ := ZF.h_exists_l I Z card
-  obtain_dep ⟨B,carrier⟩ := co_pmax_carrier_l Z wf hw lim wΩ hc (z := z)
-  obtain_dep ⟨S,_,strict⟩ := co_strength_set_l Z hw lim wΩ hc (z := z)
+  haveₛ⟨H,hc⟩ := ZF.h_exists_l I Z card
+  haveₛ⟨B,carrier⟩ := co_pmax_carrier_l Z wf hw lim wΩ hc (z := z)
+  haveₛ⟨S,_,strict⟩ := co_strength_set_l Z hw lim wΩ hc (z := z)
   obtainₛ R, rel, rows := ⟪q, p ∈ B | p = q ∨ Rd_entry_d(q, p, S)⟫ using I
   refine ⟨B,R,carrier,rel,fun p q P Q => (rows q p).trans ?_⟩
   have edge := or_congr (Iff.rfl : p = q ↔ p = q) (strict p q P Q)

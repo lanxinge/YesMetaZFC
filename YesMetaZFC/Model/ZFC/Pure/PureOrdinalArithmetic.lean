@@ -124,7 +124,7 @@ theoremₛ functional (hℳ operation left right) :
 theoremₛ agrees (hℳ operation)
     {left right} (hLeft hRight output) :
     (graph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔ OrdinalValue hℳ operation output left right := by
-  obtain_dep ⟨witness,hWitness,_⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
+  haveₛ⟨witness,hWitness,_⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
   exact (fillₛ PureRelationFunctions.totalized_agrees ..
     ⟨witness, (body_correct hℳ operation witness left right).mpr ⟨⟨hLeft,hRight⟩,hWitness⟩⟩ output).trans
       ((body_correct hℳ operation output left right).trans ⟨And.right,fun h => ⟨⟨hLeft,hRight⟩,h⟩⟩)
@@ -139,11 +139,11 @@ theoremₛ sequence_exists (hℳ operation)
     rcases (succ_spec hℳ length input).mp hInput with hLess | rfl
     · exact (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hLess
     · exact hLength
-  obtain_dep ⟨sequence,hMapping,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
+  haveₛ⟨sequence,hMapping,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (schema operation) (env left left)
     (source := succ hℳ length) (target := omega hℳ)
     (fun input hInput => by
-      obtain_dep ⟨output,hOutput,_⟩ := ordinal_existsUnique hℳ operation left hLeft (hInputOmega hInput)
+      haveₛ⟨output,hOutput,_⟩ := ordinal_existsUnique hℳ operation left hLeft (hInputOmega hInput)
       exact ⟨output,by balance [Iff.mpr, denote_correct]⟩)
     (fun input hInput first second hFirst hSecond => ordinal_unique hℳ operation hLeft (hInputOmega hInput)
       ((denote_correct hℳ operation left input first left).mp hFirst) ((denote_correct hℳ operation left input second left).mp hSecond))

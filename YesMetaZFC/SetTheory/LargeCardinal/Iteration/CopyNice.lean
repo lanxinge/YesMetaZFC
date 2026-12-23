@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Relations.Parity
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ActivityRead
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 已实施复制步的原生支撑证据
 
@@ -25,15 +26,14 @@ theoremₛ Ic_history_d.quality_l {ω T Q G E L m H S Q' G' i j p κ ρ F X A π
     (hj : M.mem j m) (succ : M.SuccessorOf j i) (step : It_step_d hZF ω T Q G E i j) :
     ∃ κ' ρ' F', Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π ∧
       Ic_quality_d hZF ω κ' ρ' F' z Z := by
-  obtain_dep ⟨k,_,_,_,_,_,pred,_⟩ := step
+  haveₛ⟨k,_,_,_,_,_,pred,_⟩ := step
   have hk := hist.diagram.order.ordinal.transitive j hj k pred.1
-  obtain_dep ⟨_,Y,B,σ,u,U,β,parent,_,_,_⟩ := hist.at_l hZF hk
-  obtain_dep ⟨_,P,C,τ,v,V,γ,next,_,_,_⟩ := hist.at_l hZF hj
+  haveₛ⟨_,Y,B,σ,u,U,β,parent,_,_,_⟩ := hist.at_l hZF hk
+  haveₛ⟨_,P,C,τ,v,V,γ,next,_,_,_⟩ := hist.at_l hZF hj
   have kk := ((hist.order k k).mp (hist.diagram.order.refl k hk)).1
   obtainₛ g from hist.diagram.map_l hZF
     ((hist.order k j).mpr ⟨(pred.2 k).mpr (Or.inr kk),hj⟩)
-  obtain_dep ⟨κ',ρ',F',hκ,hρ,hF,_,_,good⟩ :=
-    (fillₛ hist.steps via [])
+  haveₛ⟨κ',ρ',F',hκ,hρ,hF,_,_,good⟩ := hist.steps via []
   balance via []
 
 /-- 工作环境中的真实不可达性经秩限制和同一复制图返回原模型。 -/
@@ -42,13 +42,13 @@ theoremₛ Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ}
     (numbers : Rr_layer_d I ω X R w s) (ext : Rf_ext_d I X R)
     (image : Rd_entry_d L φ π) (card : Sc_inaccessible_d ω Z φ) :
     Rr_truth_d I X R (sc_inaccessible_m (.bound 1) .newest) (Fin.cases L (fun _ : Fin 1 => w)) := by
-  obtain_dep ⟨R₀,S,V,a,K,K',model,ma,_,source,ambient,hA,rank,limit,copy⟩ := row
+  haveₛ⟨R₀,S,V,a,K,K',model,ma,_,source,ambient,hA,rank,limit,copy⟩ := row
   have eq := (smdl_unique_l I model mx).2
   subst R₀
   haveₛ small := card.rank_l via
     [ambient.source.transitive, (ambient.source.algebra_l (ZF.modelsKP hZF)).pair, copy.1.1.output_mem_of_pairMember image]
   have iw := (fillₛ numbers.omega_image_mem_l via [source.omega, source.transitive]).1
-  obtain_dep ⟨hw,hφ,truth⟩ := small
+  haveₛ⟨hw,hφ,truth⟩ := small
   let ψ := set! (κ ω) ⟪⌜sc_inaccessible_m⌝ₚ(ω, κ)⟫
   let η := { envₛ[(rt_model_l A ⟨⟨ω,hw⟩⟩) | φ, ω] with free := fun _ => ⟨ω,hw⟩ }
   have closed : ψ.FreeClosed := sc_inaccessible_m_freeClosed _ _ rfl rfl
@@ -82,7 +82,7 @@ set_predicate Ic_operation_d / ic_operation_m (H E i q) in M :=
 theoremₛ Ic_operation_d.active_l {H E i q κ ρ F : M.Domain}
     (h : Ic_operation_d H E i q) (pay : It_payload_d q κ ρ F) : Ic_move_d H E i q := by
   rcases h with ⟨_, empty⟩ | h
-  · obtain_dep ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := pay
+  · haveₛ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := pay
     exact (empty u ((pair u).mpr (Or.inl rfl))).elim
   · exact h
 
@@ -103,26 +103,26 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     obtainₛ p from I.total κ r
     exact ⟨p, r, hp, hr⟩
   have code_unique {p q κ ρ F : M.Domain} (h : It_payload_d p κ ρ F) (g : It_payload_d q κ ρ F) : p = q := by
-    obtain_dep ⟨r, hp, hr⟩ := h
-    obtain_dep ⟨s, hq, hs⟩ := g
+    haveₛ⟨r, hp, hr⟩ := h
+    haveₛ⟨s, hq, hs⟩ := g
     exact pn_triple_unique_l hZF.1 ⟨r, hr, hp⟩ ⟨s, hs, hq⟩
   have quality {i p κ ρ F X A π z Z α} (here : Ic_at_d H i X A π z Z α)
       (hp : Rd_entry_d i p E) (pay : It_payload_d p κ ρ F) :
       ∃ κ' ρ' F', Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π ∧
         Ic_quality_d hZF ω κ' ρ' F' z Z := by
     have hi := (hist.domain i).mpr (here.imp fun _ h => h.1)
-    obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
+    haveₛ⟨j, hj, hjω⟩ := hω.1.2 i hi
     exact fillₛ hist.quality_l via [original.steps i j hjω hj]
   have total i (hi : M.mem i ω) : ∃ q, Ic_operation_d H E i q := by
-    obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
+    haveₛ⟨j, hj, hjω⟩ := hω.1.2 i hi
     obtainₛ p from (original.move_domain i).mpr ⟨j, hjω, hj⟩
     by_cases act : ∃ κ ρ F, It_payload_d p κ ρ F
-    · obtain_dep ⟨κ, ρ, F, pay⟩ := act
-      obtain_dep ⟨c, X, A, π, z, Z, α, here, hc, _, row⟩ := hist.at_l hZF hi
-      obtain_dep ⟨κ', ρ', F', hκ, hρ, hF, _⟩ := quality here hp pay
+    · haveₛ⟨κ, ρ, F, pay⟩ := act
+      haveₛ⟨c, X, A, π, z, Z, α, here, hc, _, row⟩ := hist.at_l hZF hi
+      haveₛ⟨κ', ρ', F', hκ, hρ, hF, _⟩ := quality here hp pay
       obtainₛ q from payload κ' ρ' F'
       exact ⟨q, Or.inr ⟨X, A, π, z, Z, α, p, κ, ρ, F, κ', ρ', F', here, hp, pay, hκ, hρ, hF, hq⟩⟩
-    · obtain_dep ⟨k, c, d, b, f, q, _, _, _, _, _, hq, step⟩ := original.steps i j hjω hj
+    · haveₛ⟨k, c, d, b, f, q, _, _, _, _, _, hq, step⟩ := original.steps i j hjω hj
       have eq := original.move_function.2 i q p hq hp
       subst q
       rcases step with ⟨empty, _⟩ | ⟨κ, ρ, F, _, _, _, _, pay, _⟩
@@ -133,14 +133,14 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
       ∃ κ' ρ' F', Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π ∧ It_payload_d q κ' ρ' F' := by
     rcases move with ⟨hq, empty⟩ | move
     · have eq := original.move_function.2 i p q hp hq
-      obtain_dep ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
+      haveₛ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
       exact (empty u ((pair u).mpr (Or.inl rfl))).elim
-    obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, p₁, κ₁, ρ₁, F₁, κ', ρ', F', here', hp', pay', rest⟩ := move
-    obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := fillₛ here'.unique_l .. hist.function here
+    haveₛ⟨X₁, A₁, π₁, z₁, Z₁, α₁, p₁, κ₁, ρ₁, F₁, κ', ρ', F', here', hp', pay', rest⟩ := move
+    haveₛ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := here'.unique_l .. hist.function here
     subst X₁ A₁ π₁ z₁ Z₁ α₁
     have ep := original.move_function.2 i p₁ p hp' hp
     subst p₁
-    obtain_dep ⟨e₁, e₂, e₃⟩ := pay'.unique_l pay
+    haveₛ⟨e₁, e₂, e₃⟩ := pay'.unique_l pay
     subst κ₁ ρ₁ F₁
     exact ⟨κ', ρ', F', rest⟩
   have unique i p q (hp : Ic_operation_d H E i p) (hq : Ic_operation_d H E i q) : p = q := by
@@ -148,12 +148,12 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     · rcases hq with ⟨hq, _⟩ | ⟨_, _, _, _, _, _, r, κ, ρ, F, _, _, _, _, hr, pay, _⟩
       · balance [original.move_function.2]
       · have eq := original.move_function.2 i r p hr hp
-        obtain_dep ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
+        haveₛ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
         exact (empty u ((pair u).mpr (Or.inl rfl))).elim
-    obtain_dep ⟨X, A, π, z, Z, α, r, κ, ρ, F, κ', ρ', F', here, hr, pay, hκ, hρ, hF, hp'⟩ := hp
-    obtain_dep ⟨_, _, _, hκ', hρ', hF', hq'⟩ := read here hr pay hq
-    obtain_dep ⟨_, _, _, row⟩ := hist.row_l hZF here
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hπ⟩ := row
+    haveₛ⟨X, A, π, z, Z, α, r, κ, ρ, F, κ', ρ', F', here, hr, pay, hκ, hρ, hF, hp'⟩ := hp
+    haveₛ⟨_, _, _, hκ', hρ', hF', hq'⟩ := read here hr pay hq
+    haveₛ⟨_, _, _, row⟩ := hist.row_l hZF here
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hπ⟩ := row
     exact code_unique hp' (hπ.1.1.1.2 κ _ κ' hκ' hκ ▸ hπ.1.1.1.2 ρ _ ρ' hρ' hρ ▸ hπ.1.1.1.2 F _ F' hF' hF ▸ hq')
   letₛ (via [total, unique]) B := ⟪i ∈ ω ↦ p | Ic_operation_d(H, E, i, p)⟫ using I with bs
   letₛ (via [total, unique, fun i hi p hp => (bs p).mpr ⟨i, hi, hp⟩]) E' :=
@@ -162,17 +162,17 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     ⟨fun h => h.2, fun h => ⟨by
       rcases h with ⟨hp, _⟩ | ⟨_, _, _, _, _, _, p, _, _, _, _, _, _, _, hp, _⟩
       all_goals
-        obtain_dep ⟨j, hj, succ⟩ := (original.move_domain i).mp ⟨_, hp⟩
+        haveₛ⟨j, hj, succ⟩ := (original.move_domain i).mp ⟨_, hp⟩
         exact hω.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem, h⟩⟩
   have roots q (hq : ∀ x, ¬ M.mem x q) : Rd_entry_d q c' Q' := by
     have eq := hZF.1.eq_of_same_members q o (fun x => iff_of_false (hq x) (ho x))
-    obtain_dep ⟨_, _, hz, _⟩ := hist.row_l hZF initial
+    haveₛ⟨_, _, hz, _⟩ := hist.row_l hZF initial
     exact eq.symm ▸ hz
   have sources i a (ha : Rd_entry_d i a Q') : It_source_d hZF ω a := by
-    obtain_dep ⟨c, X, A, π, z, Z, α, _, _, hz, row⟩ := hist.at_l hZF ((hist.diagram.model_domain i).mpr ⟨a, ha⟩)
+    haveₛ⟨c, X, A, π, z, Z, α, _, _, hz, row⟩ := hist.at_l hZF ((hist.diagram.model_domain i).mpr ⟨a, ha⟩)
     have eq := hist.diagram.model_function.2 i a z ha hz
     subst a
-    obtain_dep ⟨_, _, V, _, _, _, _, _, mz, _, full, _⟩ := row
+    haveₛ⟨_, _, V, _, _, _, _, _, mz, _, full, _⟩ := row
     exact it_source_mem_l hZF mz full.source
   have tree : It_tree_d hZF ω c' ω T Q' G' E' := by
     refine {
@@ -190,65 +190,65 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     · intro i j hj succ
       have hi := hω.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem
       by_cases act : ∃ ρ, Rd_entry_d i ρ L
-      · obtain_dep ⟨k, b, a, d, f, p, pred, hb, ha, _, hf, hp, op⟩ := original.steps i j hj succ
+      · haveₛ⟨k, b, a, d, f, p, pred, hb, ha, _, hf, hp, op⟩ := original.steps i j hj succ
         have active : It_active_d hZF ω b a d f p := by
           rcases op with ⟨empty, _⟩ | op
           · obtain ⟨ρ, hiρ⟩ := act
-            obtain_dep ⟨q, κ, F, hq, pay⟩ := (levels₀ i ρ).mp hiρ
+            haveₛ⟨q, κ, F, hq, pay⟩ := (levels₀ i ρ).mp hiρ
             have eq := original.move_function.2 i q p hq hp
-            obtain_dep ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
+            haveₛ⟨r, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
             exact (empty u ((pair u).mpr (Or.inl rfl))).elim
           · exact op
-        obtain_dep ⟨κ, ρ, F, _, _, _, _, pay, _⟩ := active
-        obtain_dep ⟨b₀, N, B, σ, u, U, β, ai, hb₀, hu, own⟩ := hist.at_l hZF hi
-        obtain_dep ⟨a₀, X, A, π, z, Z, α, ak, ha₀, hz, row⟩ := hist.at_l hZF (hω.transitive (ZF.modelsKP hZF) j hj k pred.1)
-        obtain_dep ⟨_, P, C, τ, v, V, γ, aj, _, hv, _⟩ := hist.at_l hZF hj
+        haveₛ⟨κ, ρ, F, _, _, _, _, pay, _⟩ := active
+        haveₛ⟨b₀, N, B, σ, u, U, β, ai, hb₀, hu, own⟩ := hist.at_l hZF hi
+        haveₛ⟨a₀, X, A, π, z, Z, α, ak, ha₀, hz, row⟩ := hist.at_l hZF (hω.transitive (ZF.modelsKP hZF) j hj k pred.1)
+        haveₛ⟨_, P, C, τ, v, V, γ, aj, _, hv, _⟩ := hist.at_l hZF hj
         have eq := original.diagram.model_function.2 i b₀ b hb₀ hb
         subst b₀
         have eq := original.diagram.model_function.2 k a₀ a ha₀ ha
         subst a₀
         obtainₛ g from hist.diagram.map_l hZF (original.diagram.map_bound_l hZF hf)
-        obtain_dep ⟨κ', ρ', F', hκ, hρ, hF, big, agree, good⟩ := fillₛ hist.steps via []
-        obtain_dep ⟨_, _, W, _, _, _, _, _, mu, _, full, _, _, _, _⟩ := own
-        obtain_dep ⟨Rᵤ, _, _, code, up, strong, card⟩ := good
+        haveₛ⟨κ', ρ', F', hκ, hρ, hF, big, agree, good⟩ := hist.steps via []
+        haveₛ⟨_, _, W, _, _, _, _, _, mu, _, full, _, _, _, _⟩ := own
+        haveₛ⟨Rᵤ, _, _, code, up, strong, card⟩ := good
         have eq := (smdl_unique_l I code.1 mu.1).2
         subst Rᵤ
         have ord' := (fillₛ up.ordinals_l .. full.source.transitive ⟨u, mu⟩).1
         have data := up
-        obtain_dep ⟨hwU, hkU, _, _, pre⟩ := (it_local_mem_l I ⟨u, mu⟩).mp data
+        haveₛ⟨hwU, hkU, _, _, pre⟩ := (it_local_mem_l I ⟨u, mu⟩).mp data
         rw [ex_short_m, Formula.satisfies_conj_iff, ex_pre_m, Formula.satisfies_conj_iff,
           Formula.satisfies_conj_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
         have low := ord'.transitive ω pre.1.2.2.1
-        obtain_dep ⟨K, owner⟩ := full.source.rebase_l hkU low
+        haveₛ⟨K, owner⟩ := full.source.rebase_l hkU low
           (fillₛ sc_ordinal_small_l via [full.source.transitive, full.source.theory])
-        obtain_dep ⟨_, _, Vz, _, _, _, _, _, mz, _, parentFull, _⟩ := row
+        haveₛ⟨_, _, Vz, _, _, _, _, _, mz, _, parentFull, _⟩ := row
         -- 同一工作扩展器的质量和共同有限幂恢复父模型中的实际施加。
         have reverse : Ea_agree_d ω κ' U Z := fun n D A hn hd ha => (agree n D A hn hd ha).symm
-        obtain_dep ⟨Kp, parent⟩ := reverse.subset_l.alphabet_l hZF owner parentFull.source ord'
+        haveₛ⟨Kp, parent⟩ := reverse.subset_l.alphabet_l hZF owner parentFull.source ord'
         have family := (up.measures_l hZF hω (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
         have coherent := (up.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
         -- 复制历史给出的这条真实坍塌边，产生相同目标与映射的原关系活动证书。
-        obtain_dep ⟨q, pq, copied⟩ := fillₛ big.active_l via [owner.read_source_l hZF, owner.theory]
+        haveₛ⟨q, pq, copied⟩ := big.active_l via [owner.read_source_l hZF, owner.theory]
         exact_pack ⟨k, u, z, v, g, q, pred, hu, hz, hv, hg,
           (moves i q).mpr (Or.inr ⟨N, B, σ, u, U, β, p, κ, ρ, F, κ', ρ', F', ai, hp, pay, hκ, hρ, hF, pq⟩),
           Or.inr copied⟩
-      · obtain_dep ⟨k, b, a, d, f, p, pred, hb, _, _, _, hp, step⟩ := original.steps i j hj succ
+      · haveₛ⟨k, b, a, d, f, p, pred, hb, _, _, _, hp, step⟩ := original.steps i j hj succ
         have pad : (∀ x, ¬ M.mem x p) ∧ k = i := by
           rcases step with ⟨empty, eq, _⟩ | ⟨κ, ρ, F, _, _, _, _, pay, _⟩
           · balance via []
           · exact (act ⟨ρ, (levels₀ i ρ).mpr ⟨p, κ, F, hp, pay⟩⟩).elim
-        obtain_dep ⟨empty, eq⟩ := pad
+        haveₛ⟨empty, eq⟩ := pad
         subst k
-        obtain_dep ⟨b₀, X, A, π, z, Z, α, here, _, hz, _⟩ := hist.at_l hZF hi
-        obtain_dep ⟨same, ident⟩ := fillₛ hist.pads via []
-        obtain_dep ⟨r, hr, cell⟩ := here
+        haveₛ⟨b₀, X, A, π, z, Z, α, here, _, hz, _⟩ := hist.at_l hZF hi
+        haveₛ⟨same, ident⟩ := hist.pads via []
+        haveₛ⟨r, hr, cell⟩ := here
         have next : Ic_at_d H j X A π z Z α := ⟨r, (same r).mp hr, cell⟩
-        obtain_dep ⟨_, _, hz', _⟩ := hist.row_l hZF next
+        haveₛ⟨_, _, hz', _⟩ := hist.row_l hZF next
         obtainₛ g from hist.diagram.map_l hZF ((pred.2 i).mpr (Or.inr (original.diagram.order.refl i hi)))
         exact_pack ⟨i, z, z, z, g, p, pred, hz, hz, hz', hg, (moves i p).mpr (Or.inl ⟨hp, empty⟩),
           Or.inl ⟨empty, rfl, rfl, fun x y hxy => ident g x y hg hxy⟩⟩
     · intro δ hδ limit
-      obtain_dep ⟨i, hi, succ⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hδ limit.2.1
+      haveₛ⟨i, hi, succ⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hδ limit.2.1
       exact (it_successor_not_limit_l hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) succ limit).elim
   -- 支撑列按新操作码读取；函数性由实际三元组唯一性保证。
   letₛ D := ⟪i ∈ ω | ∃ a p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ with ds
@@ -257,8 +257,8 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
   have l_unique i (_ : M.mem i D) a b
       (ha : ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F)
       (hb : ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ b F) : a = b := by
-    obtain_dep ⟨p, κ, F, hp, pay⟩ := ha
-    obtain_dep ⟨q, μ, G, hq, pay'⟩ := hb
+    haveₛ⟨p, κ, F, hp, pay⟩ := ha
+    haveₛ⟨q, μ, G, hq, pay'⟩ := hb
     exact (pay.unique_l (ef.1.2 i q p hq hp ▸ pay')).2.1
   letₛ (via [l_total, l_unique]) C :=
     ⟪i ∈ D ↦ a | ∃ p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ using I with cs
@@ -269,26 +269,26 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     balance via []
   refine ⟨E', L', ⟨tree, lf.1, levels, ?_, ?_⟩, moves⟩
   · intro i q κ' ρ' F' hq pq
-    obtain_dep ⟨X, A, π, z, Z, α, p, κ, ρ, F, k, r, f, here, hp, pay, hκ, hρ, hF, pay'⟩ := ((moves i q).mp hq).active_l pq
-    obtain_dep ⟨e₁, e₂, e₃⟩ := pay'.unique_l pq
+    haveₛ⟨X, A, π, z, Z, α, p, κ, ρ, F, k, r, f, here, hp, pay, hκ, hρ, hF, pay'⟩ := ((moves i q).mp hq).active_l pq
+    haveₛ⟨e₁, e₂, e₃⟩ := pay'.unique_l pq
     subst k r f
-    obtain_dep ⟨b, hb, hz, _, _, _, _, _, _, _, _, _, _, _, _, _, _, map⟩ := hist.row_l hZF here
-    obtain_dep ⟨κ₀, ρ₀, F₀, hκ₀, hρ₀, hF₀, good⟩ := quality here hp pay
+    haveₛ⟨b, hb, hz, _, _, _, _, _, _, _, _, _, _, _, _, _, _, map⟩ := hist.row_l hZF here
+    haveₛ⟨κ₀, ρ₀, F₀, hκ₀, hρ₀, hF₀, good⟩ := quality here hp pay
     have eκ := map.1.1.1.2 κ κ₀ κ' hκ₀ hκ
     have eρ := map.1.1.1.2 ρ ρ₀ ρ' hρ₀ hρ
     have eF := map.1.1.1.2 F F₀ F' hF₀ hF
     subst κ₀ ρ₀ F₀
     balance via [good]
   · intro i j a b hi hj hij
-    obtain_dep ⟨p', κ', F', hp', pp'⟩ := (levels i a).mp hi
-    obtain_dep ⟨q', μ', G', hq', qq'⟩ := (levels j b).mp hj
-    obtain_dep ⟨X, A, π, z, Z, α, p, κ, ρ, F, _, a₀, _, ai, hp, pp, _, hρ, _, pp₀⟩ := ((moves i p').mp hp').active_l pp'
-    obtain_dep ⟨Y, B, σ, u, U, β, q, μ, ψ, F₀, _, b₀, _, aj, hq, qq, _, hψ, _, qq₀⟩ := ((moves j q').mp hq').active_l qq'
+    haveₛ⟨p', κ', F', hp', pp'⟩ := (levels i a).mp hi
+    haveₛ⟨q', μ', G', hq', qq'⟩ := (levels j b).mp hj
+    haveₛ⟨X, A, π, z, Z, α, p, κ, ρ, F, _, a₀, _, ai, hp, pp, _, hρ, _, pp₀⟩ := ((moves i p').mp hp').active_l pp'
+    haveₛ⟨Y, B, σ, u, U, β, q, μ, ψ, F₀, _, b₀, _, aj, hq, qq, _, hψ, _, qq₀⟩ := ((moves j q').mp hq').active_l qq'
     have ea := (pp₀.unique_l pp').2.1
     have eb := (qq₀.unique_l qq').2.1
     subst a₀ b₀
     have hρL := (levels₀ i ρ).mpr ⟨p, κ, F, hp, pp⟩
-    obtain_dep ⟨r, succ, hr⟩ := hω.1.2 j (ef.input_mem_of_pairMember hq')
+    haveₛ⟨r, succ, hr⟩ := hω.1.2 j (ef.input_mem_of_pairMember hq')
     exact hist.increasing i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr hρL
       ((levels₀ j ψ).mpr ⟨q, μ, F₀, hq, qq⟩) hρ hψ hij
 

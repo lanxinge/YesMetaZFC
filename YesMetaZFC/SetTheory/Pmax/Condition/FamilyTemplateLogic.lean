@@ -26,18 +26,17 @@ theoremₛ co_family_template_exclude_l {ω Ω Λ A T S U} {C} {n}
     ∀ v : Fin n → E.Domain, (∀ i, E.mem (v i) C) →
       Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) v → Kq_value_d J (e ω) (e d.Q) (e d.F) (e S) v →
         ¬ Kq_value_d J (e ω) (e d.Q) (e d.F) (e U) v := by
-  obtain_dep ⟨T',ht,_,t'⟩ := kq_normalized_tree_l CM d hw t n
-  obtain_dep ⟨S',hs,_,s'⟩ := kq_normalized_tree_l CM d hw s n
-  obtain_dep ⟨U',hu,_,u'⟩ := kq_normalized_tree_l CM d hw u n
-  obtain_dep ⟨P,Q,F,V,pair,space,tree,both,ext⟩ :=
-    tp_projection_inter_l Z hw d.pair d.pair d.words d.words ht hs
+  haveₛ⟨T',ht,_,t'⟩ := kq_normalized_tree_l CM d hw t n
+  haveₛ⟨S',hs,_,s'⟩ := kq_normalized_tree_l CM d hw s n
+  haveₛ⟨U',hu,_,u'⟩ := kq_normalized_tree_l CM d hw u n
+  haveₛ⟨P,Q,F,V,pair,space,tree,both,ext⟩ := tp_projection_inter_l Z hw d.pair d.pair d.words d.words ht hs
   have full : ∀ a y, M.mem y (id a) ↔ ∃ b, M.mem b a ∧ id b = y :=
     fun a y => ⟨fun h => ⟨y,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   have ground x (h : Tp_projection_d I ω ω Q F V x) : ¬ Tp_projection_d I ω ω d.Q d.F U' x := by
     have fx := fn0_of_function_l K (h.elim fun _ h => h.2.2.1)
-    obtain_dep ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n
+    haveₛ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n
     have vb i := (d.baire.2 (v i)).mpr (fn0_function_l K (raw.real_l.2 i))
-    obtain_dep ⟨p,q⟩ := (both x).mp h
+    haveₛ⟨p,q⟩ := (both x).mp h
     exact fun r => no v vb
       ((t' M Z id (fun _ _ h => h) full d.baire v x raw).mp p)
       ((s' M Z id (fun _ _ h => h) full d.baire v x raw).mp q)
@@ -45,7 +44,7 @@ theoremₛ co_family_template_exclude_l {ω Ω Λ A T S U} {C} {n}
   have dis := tp_disjoint_image_l Z ZE e ei ef hw ba.1 (ZFC.dc_l I CM hw)
     pair d.pair space d.words tree hu ground
   intro v vC h₁ h₂ h₃
-  obtain_dep ⟨x,raw⟩ := kq_raw_encode_l ZE (kq_digits_image_l Z ZE e ei ef d.n_pair) v
+  haveₛ⟨x,raw⟩ := kq_raw_encode_l ZE (kq_digits_image_l Z ZE e ei ef d.n_pair) v
     (fun i => fn0_of_function_l KE ((ba.2 _).mp (vC i)))
   exact dis x ((ext E ZE e ei ef ba.1 x).mpr
     ⟨by balance [Iff.mpr, t'] ,by balance [Iff.mpr, s']⟩)
@@ -59,9 +58,9 @@ theoremₛ kq_value_complement_l {N : Structure.{u}} (ZN : N.Models ZF) {ω B Q 
     Kq_value_d (kp_pair_l (ZF.modelsKP ZN)) ω Q F T v ↔ ¬ Kq_value_d (kp_pair_l (ZF.modelsKP ZN)) ω Q F S v := by
   let KN := ZF.modelsKP ZN
   let IN := kp_pair_l KN
-  obtain_dep ⟨a,na⟩ := num_exists_l KN n
-  obtain_dep ⟨s,ws⟩ := wt_seq_exists_l IN KN v
-  obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l ZN ba (num_mem_l ZN.1 ba.1 na) (ws.function_l IN KN na vB)
+  haveₛ⟨a,na⟩ := num_exists_l KN n
+  haveₛ⟨s,ws⟩ := wt_seq_exists_l IN KN v
+  haveₛ⟨b,_,pack,_⟩ := rs_pack_exists_l ZN ba (num_mem_l ZN.1 ba.1 na) (ws.function_l IN KN na vB)
   exact (kq_value_iff_l ZN ws pack).symm.trans ((comp b pack.1.1).trans
     (not_congr (kq_value_iff_l ZN ws pack)))
 
@@ -145,7 +144,7 @@ theoremₛ co_family_template_false_l .. {C} {n}
 private theoremₛ kq_real_nonmember_l {N : Structure.{u}} (z : N.Models ZF) {ω x y : N.Domain}
     (hw : N.IsOmega ω) (fx : Fn0_d ω ω x) (fy : Fn0_d ω ω y) : ¬ N.mem x y := by
   let kp := ZF.modelsKP z
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l (kp_pair_l kp) z (hw.isOrdinal kp)
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l (kp_pair_l kp) z (hw.isOrdinal kp)
   exact fun h => (rc_real_rank_l z hw rank fx).2 ((rc_real_rank_l z hw rank fy).1 _ h)
 
 include ei ef in

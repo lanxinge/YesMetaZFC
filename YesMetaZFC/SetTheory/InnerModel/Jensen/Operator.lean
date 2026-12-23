@@ -42,8 +42,8 @@ theoremₛ jh_step_exists_l (hM : M.Models KPi) (X) : ∃ Y, Jh_step_d X Y := by
 
 theoremₛ jh_step_unique_l (hM) {X Y Z : M.Domain}
     (hy : Jh_step_d X Y) (hz : Jh_step_d X Z) : Y = Z := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
-  obtain_dep ⟨T, ht, hz⟩ := hz
+  haveₛ⟨S, hs, hy⟩ := hy
+  haveₛ⟨T, ht, hz⟩ := hz
   have he := Structure.SuccessorOf.eq (KPi.models_iff_l.mp hM).1.1 hs ht; subst T
   balance [rd_closure_unique_l]
 
@@ -71,8 +71,8 @@ theoremₛ jh_op_total_l (hM ρ F) :
 
 theoremₛ jh_op_unique_l (hM ρ) (F Y Z : M.Domain)
     (hy : jh_op_s.schema.denote ρ F Y) (hz : jh_op_s.schema.denote ρ F Z) : Y = Z := by
-  obtain_dep ⟨R, P, hr, hp, hy⟩ := (jh_op_sat_l hM ρ F Y).mp hy
-  obtain_dep ⟨R', P', hr', hp', hz⟩ := (jh_op_sat_l hM ρ F Z).mp hz
+  haveₛ⟨R, P, hr, hp, hy⟩ := (jh_op_sat_l hM ρ F Y).mp hy
+  haveₛ⟨R', P', hr', hp', hz⟩ := (jh_op_sat_l hM ρ F Z).mp hz
   have he := rd_fun_unique_l (KPi.models_iff_l.mp hM).1.1 hr hr'; subst R'
   have he := (KPi.models_iff_l.mp hM).1.1.eq_of_same_members P P' (fun t => (hp t).trans (hp' t).symm); subst P'
   balance [rd_fun_unique_l, (KPi.models_iff_l.mp hM).1.1]

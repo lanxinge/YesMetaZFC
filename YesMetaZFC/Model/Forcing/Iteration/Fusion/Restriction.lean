@@ -44,20 +44,20 @@ theoremₛ row_fusion_reconstruct_l (hZF) ..
     (∀ v, M.mem v q ↔ ∃ α p, Entry_d M α p Q ∧ M.mem v p) ∧
     ∀ α p, Entry_d M α p Q → M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α ∧ Entry_d M q p V := by
-  obtain_dep ⟨Q, hQ, he⟩ := fillₛ row_fusion_restrict_l via []
+  haveₛ⟨Q, hQ, he⟩ := row_fusion_restrict_l via []
   have qr := ((hl.conditions q).mp hq).1
   refine ⟨Q, hQ, fun v => ⟨fun hv => ?_, ?_⟩, fun α p hp => ?_⟩
-  · obtain_dep ⟨i, s, his⟩ := qr.graph v hv
-    obtain_dep ⟨α, hα, hiα⟩ := hcof i (qr.domain i s ⟨v, his, hv⟩)
+  · haveₛ⟨i, s, his⟩ := qr.graph v hv
+    haveₛ⟨α, hα, hiα⟩ := hcof i (qr.domain i s ⟨v, his, hv⟩)
     obtainₛ p from (hQ.domain α).mp hα
-    obtain_dep ⟨w, hw, hwp⟩ := (((he α p).mp hp).2.2 i s).mpr ⟨hiα, v, his, hv⟩
+    haveₛ⟨w, hw, hwp⟩ := (((he α p).mp hp).2.2 i s).mpr ⟨hiα, v, his, hv⟩
     exact ⟨α, p, hp, kpair_unique_l M hZF.1 hw his ▸ hwp⟩
   · rintro ⟨α, p, hp, hv⟩
     have hr := ((he α p).mp hp).2
-    obtain_dep ⟨i, s, his⟩ := hr.1 v hv
-    obtain_dep ⟨w, hw, hwq⟩ := ((hr.2 i s).mp ⟨v, his, hv⟩).2
+    haveₛ⟨i, s, his⟩ := hr.1 v hv
+    haveₛ⟨w, hw, hwq⟩ := ((hr.2 i s).mp ⟨v, his, hv⟩).2
     exact kpair_unique_l M hZF.1 hw his ▸ hwq
-  · obtain_dep ⟨B, hB, _⟩ := hQ.conditions α p hp
+  · haveₛ⟨B, hB, _⟩ := hQ.conditions α p hp
     obtainₛ R from (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
     have hpre := ((he α p).mp hp).2
     exact ⟨hpre, (row_lim_link_l hZF h hω hl hB hR (hS α B hB)).below q p hq hpre⟩

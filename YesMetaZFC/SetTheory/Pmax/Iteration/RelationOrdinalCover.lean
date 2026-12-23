@@ -13,7 +13,7 @@ private theoremₛ il_ord_bound_l (kp : M.Models KP) (B : M.Domain) :
   obtainₛ A, elements := ⟪x ∈ B | Ord(x)⟫ via₀ kp
   obtainₛ β, un := ⟪⋃A⟫
   have ob := Structure.IsOrdinal.of_union kp un (fun x hx => ((elements x).mp hx).2)
-  obtain_dep ⟨η,oη,s⟩ := KP.ordinal_successor_l kp ob
+  haveₛ⟨η,oη,s⟩ := KP.ordinal_successor_l kp ob
   exact ⟨η,oη,fun x xB ox => ordinal_down_l kp ox oη
     (fun y hy => (un y).mpr ⟨x,(elements x).mpr ⟨xB,ox⟩,hy⟩) s.predecessor_mem⟩
 
@@ -33,13 +33,13 @@ theoremₛ Il_rel_ultra_d.constant_container_l {ω H E t A₀ U c X R κ a F p B
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP)
     (hy : M.mem y B) :
     ∃ A A', Rd_entry_d A A' j ∧ Rd_entry_d y A' T := by
-  obtain_dep ⟨ft,_,_,_,ultra,_,family,model,map,rows⟩ := h
-  obtain_dep ⟨g,gy⟩ := (model.map.range y).mp hy
+  haveₛ⟨ft,_,_,_,ultra,_,family,model,map,rows⟩ := h
+  haveₛ⟨g,gy⟩ := (model.map.range y).mp hy
   chaseₛ [model.map.projection] as gF : M.mem g F
   have rep := (rc_family_native_l I src.2.1 kp.1 ⟨κ,k⟩ ft).mp family
-  obtain_dep ⟨fg,A,f,ff,values⟩ := (rep g).mp gF
+  haveₛ⟨fg,A,f,ff,values⟩ := (rep g).mp gF
   chaseₛ [map.1, A.property] at A.val as ⟨A',_,AA⟩
-  obtain_dep ⟨_,r,_,hr,rA⟩ := (rows A.val A').mp AA
+  haveₛ⟨_,r,_,hr,rA⟩ := (rows A.val A').mp AA
   refine ⟨A.val,A',AA,(model.relation g r y A' gy rA).mpr ⟨E,ultra.base.top,?_⟩⟩
   intro s hs
   chaseₛ [ft] at s as ⟨x,xX,sx⟩
@@ -53,11 +53,11 @@ theoremₛ Il_succ_d.constant_container_l {ω c X R κ J H a B T j y}
     (src) (dst : Smdl_d I a B T) (k)
     (kp : (smdl_structure_l I (R := R) src.2.1).Models KP) (hy) :
     ∃ A A', Rd_entry_d A A' j ∧ Rd_entry_d y A' T := by
-  obtain_dep ⟨q,E,t,A,U,b,F,p,C,S,g,ν,_,power,_,bij,rec,comp⟩ := h
+  haveₛ⟨q,E,t,A,U,b,F,p,C,S,g,ν,_,power,_,bij,rec,comp⟩ := h
   have md := power.2.2.2.2.2.2.2.1.code
   have mp := power.2.2.2.2.2.2.2.2.1
-  obtain_dep ⟨x,hx,xy⟩ := bij.2 y hy
-  obtain_dep ⟨D,D',dd,xd⟩ := power.constant_container_l Z src k kp hx
+  haveₛ⟨x,hx,xy⟩ := bij.2 y hy
+  haveₛ⟨D,D',dd,xd⟩ := power.constant_container_l Z src k kp hx
   chaseₛ [bij] at D' as ⟨Y,_,mv⟩
   balance [comp.2, Iff.mp, rec.relation_l]
 
@@ -69,11 +69,11 @@ theoremₛ Il_rel_ultra_d.ordinal_cofinal_l {ω H E t A₀ U c X R κ a F p B T 
       (smdl_structure_l I (R := R) src.2.1).IsOrdinal η ∧ Rd_entry_d η.val η' j ∧ Rd_entry_d y η' T := by
   let A := smdl_structure_l I (R := R) src.2.1
   let C := smdl_structure_l I (R := T) dst.2.1
-  obtain_dep ⟨D,D',dd,yd⟩ := h.constant_container_l Z src k kp hy
-  obtain_dep ⟨_,_,_,_,_,_,_,_,map,_⟩ := h
+  haveₛ⟨D,D',dd,yd⟩ := h.constant_container_l Z src k kp hy
+  haveₛ⟨_,_,_,_,_,_,_,_,map,_⟩ := h
   let d : A.Domain := ⟨D,by chaseₛ⟩
   let d' : C.Domain := ⟨D',by chaseₛ⟩
-  obtain_dep ⟨η,oη,bound⟩ := il_ord_bound_l kp d
+  haveₛ⟨η,oη,bound⟩ := il_ord_bound_l kp d
   chaseₛ [map.1, η.property] at η.val as ⟨η',hη',edge⟩
   let u : C.Domain := ⟨η',hη'⟩
   let ρ := envₛ[d, η]
@@ -104,13 +104,13 @@ theoremₛ Il_succ_d.ordinal_cofinal_l {ω c X R κ J H a B T j y}
     (hy oy) :
     ∃ η : (smdl_structure_l I (R := R) src.2.1).Domain, ∃ η',
       (smdl_structure_l I (R := R) src.2.1).IsOrdinal η ∧ Rd_entry_d η.val η' j ∧ Rd_entry_d y η' T := by
-  obtain_dep ⟨q,E,t,A,U,b,F,p,C,S,g,ν,_,power,_,bij,rec,comp⟩ := h
+  haveₛ⟨q,E,t,A,U,b,F,p,C,S,g,ν,_,power,_,bij,rec,comp⟩ := h
   have md := power.2.2.2.2.2.2.2.1.code
   have mp := power.2.2.2.2.2.2.2.2.1
   haveₛ kpC := mp.native_models_l via []
-  obtain_dep ⟨x,hx,xy⟩ := bij.2 y hy
+  haveₛ⟨x,hx,xy⟩ := bij.2 y hy
   have ox := (il_ord_arrow_l Z hw md dst rec kpC xy).mpr oy
-  obtain_dep ⟨η,η₀,oη,edge,lt⟩ := power.ordinal_cofinal_l Z src md k hw kp hx ox
+  haveₛ⟨η,η₀,oη,edge,lt⟩ := power.ordinal_cofinal_l Z src md k hw kp hx ox
   chaseₛ [bij] at η₀ as ⟨η',_,mv⟩
   balance [comp.2, Iff.mp, rec.relation_l]
 

@@ -82,14 +82,14 @@ noncomputable defₛ Flattens (hℳ) (family output : Carrier ℳ) : Prop :=
 
 theoremₛ exists_flattening (hℳ) {family} (hFamily : Family hℳ family) :
     ∃ output, Flattens hℳ family output := by
-  obtain_dep ⟨accumulator,hAccumulator⟩ := accumulator_exists hℳ hFamily.1
+  haveₛ⟨accumulator,hAccumulator⟩ := accumulator_exists hℳ hFamily.1
   exact ⟨value hℳ accumulator (domain hℳ family),(fillₛ accumulator_finite_values via
     [(succ_spec hℳ (domain hℳ family) (domain hℳ family)).mpr (Or.inr rfl)]),accumulator,hAccumulator,rfl⟩
 
 theoremₛ unique (hℳ) {family first second} (hFamily : Finite hℳ family)
     (hFirst : Flattens hℳ family first) (hSecond : Flattens hℳ family second) : first = second := by
-  obtain_dep ⟨_,f,hF,hFirst⟩ := hFirst
-  obtain_dep ⟨_,g,hG,hSecond⟩ := hSecond
+  haveₛ⟨_,f,hF,hFirst⟩ := hFirst
+  haveₛ⟨_,g,hG,hSecond⟩ := hSecond
   rw [hFirst,hSecond,accumulator_unique hℳ hFamily hF hG]
 
 noncomputable def guard : Formula S [] [s,s] := FormalSystem.finite_sequence_family_condition vₘ[.there .here]
@@ -132,7 +132,7 @@ theoremₛ body_correct (hℳ family output) :
 
 theoremₛ exists_body (hℳ) {family} (hFamily : Family hℳ family) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons family .nil))) := by
-  obtain_dep ⟨output,hOutput⟩ := exists_flattening hℳ hFamily
+  haveₛ⟨output,hOutput⟩ := exists_flattening hℳ hFamily
   exact ⟨output,(body_correct hℳ family output).mpr ⟨hFamily,hOutput⟩⟩
 
 theoremₛ functional (hℳ family) :

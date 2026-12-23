@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.SimultaneousRaw
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完整跨行代表族的逐点真值与见证选择 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -69,12 +70,12 @@ private theoremₛ cl_common_eval_sat_l .. {Y R c} (src : Smem_d I c Y R)
           exact (ua i).trans (congrArg (fun x : N.Domain => x.val) e).symm))
   constructor
   · rintro ⟨v,hy,h⟩
-    obtain_dep ⟨edge,tf⟩ := (Formula.satisfies_conj_iff ..).mp h
+    haveₛ⟨edge,tf⟩ := (Formula.satisfies_conj_iff ..).mp h
     refine ⟨fun i => ⟨v i,hy i⟩,fun i => ?_,fun g => (truth v hy g).mp tf⟩
     simpa only [rd_entry0_sat_l Z.1,rt_lift_eval_l,read] using (rb_conj_sat_l ..).mp edge i
   · rintro ⟨v,hv,tf⟩
     let w : Fin n → M.Domain := fun i => (v i).val
-    obtain_dep ⟨x,xY⟩ := src.1.2.1
+    haveₛ⟨x,xY⟩ := src.1.2.1
     refine ⟨w,fun i => (v i).property,(Formula.satisfies_conj_iff ..).mpr
       ⟨(rb_conj_sat_l ..).mpr (fun i => ?_),(truth w (fun i => (v i).property) (fun _ => ⟨x,xY⟩)).mpr (tf _)⟩⟩
     simpa only [rd_entry0_sat_l Z.1,rt_lift_eval_l,read] using hv i
@@ -94,7 +95,7 @@ theoremₛ cl_common_truth_inside_l {ω δ Y R c W S d κ J Q}
     (fun i => by simpa only [ρ,Fin.cases_succ,Fin.addCases_left] using hf i)
     (fun i => by
       simpa only [ρ,Fin.cases_succ,Fin.addCases_right] using work.transitive Y yW _ (a i).property)))
-  obtain_dep ⟨A,aW,read⟩ := il_delta_separate_l Z work.model work.transitive work.kp ψ ρ args dW
+  haveₛ⟨A,aW,read⟩ := il_delta_separate_l Z work.model work.transitive work.kp ψ ρ args dW
   refine ⟨A,aW,fun s => (read s).trans (and_congr_right fun _ => ?_)⟩
   apply (UnarySchema.read_open _ _ ρ s).trans
   have sat := cl_common_eval_sat_l Z src tr φ closed (ρ.push s) (.bound 1) .newest
@@ -119,7 +120,7 @@ theoremₛ cl_common_witness_inside_l {ω δ Y R c W S d κ J Q B} (hw : M.IsOme
       ∀ s (x : (smdl_structure_l I (R := R) src.1.2.1).Domain), M.mem s B → Rd_entry_d s x.val g →
         Cl_point_truth_d Z src.1.2.1 φ f (fun _ => x) s := by
   let N := smdl_structure_l I (R := R) src.1.2.1
-  obtain_dep ⟨z,zy⟩ := src.1.2.1
+  haveₛ⟨z,zy⟩ := src.1.2.1
   let ψ : Delta0BinarySchema (n+3) := {
     code := closedₛ[⟨⟨⟨rfl,rfl⟩,cl_common_eval_closed_l _ closed _ _ _ _ rfl rfl (fun _ => rfl) (fun _ => rfl)⟩,
       ⟨⟨rfl,rfl⟩,(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩⟩] .disj (.conj (.mem (.bound 1) (.bound 3))
@@ -138,7 +139,7 @@ theoremₛ cl_common_witness_inside_l {ω δ Y R c W S d κ J Q B} (hw : M.IsOme
     exact or_congr (and_congr Iff.rfl read)
       (and_congr Iff.rfl (Formula.satisfies_extensionalEq_iff_eq Z.1 ..))
   have args : ∀ i, M.mem (ρ.bound i) W := Fin.cases yW (Fin.cases bW (Fin.cases (work.transitive Y yW z zy) hf))
-  obtain_dep ⟨g,gw,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory ψ.toBinarySchema ψ.delta0
+  haveₛ⟨g,gw,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory ψ.toBinarySchema ψ.delta0
     ρ args dW yW (fun s sd => by
       by_cases sb : M.mem s B
       · obtainₛ x from total s sd sb
@@ -156,11 +157,11 @@ theoremₛ cl_work_cover_chain_l (CM : M.Models ZFC) {ω Ω z δ a E F N J X}
     Cl_work_cover_d (ZFC.models_zf_l CM) ω δ X := by
   intro v hv
   let Z := ZFC.models_zf_l CM
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨j,W,jw,jW,own⟩ := cl_chain_finite_row_l K (hw.isOrdinal K) ⟨i,iw⟩
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨j,W,jw,jW,own⟩ := cl_chain_finite_row_l K (hw.isOrdinal K) ⟨i,iw⟩
     h.models.1 h.models.2 h.union (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) v hv
-  obtain_dep ⟨V,jV⟩ := (h.ideals.2 j).mp jw
-  obtain_dep ⟨d,S,Q,row,_⟩ := h.theory j W V jW jV
+  haveₛ⟨V,jV⟩ := (h.ideals.2 j).mp jw
+  haveₛ⟨d,S,Q,row,_⟩ := h.theory j W V jW jV
   exact_pack ⟨W,d,S,V,Q,fun x xW => (h.union x).mpr ⟨j,jw,W,jW,xW⟩,own,row⟩
 
 /-- 精确真值集属于原模型并。 -/
@@ -169,7 +170,7 @@ theoremₛ cl_common_truth_l {ω δ X Y R c} (cover : Cl_work_cover_d Z ω δ X)
     {n m} (φ closed f) (hf : ∀ i, M.mem (f i) X)
     (a) :
     ∃ A, M.mem A X ∧ ∀ s, M.mem s A ↔ M.mem s δ ∧ Cl_point_truth_d Z src.1.2.1 φ f a s := by
-  obtain_dep ⟨W,d,S,J,Q,sub,own,row⟩ := cover (Y::δ::List.ofFn f) (by
+  haveₛ⟨W,d,S,J,Q,sub,own,row⟩ := cover (Y::δ::List.ofFn f) (by
     intro x hx
     rcases List.mem_cons.mp hx with rfl | hx
     · exact yX
@@ -177,7 +178,7 @@ theoremₛ cl_common_truth_l {ω δ X Y R c} (cover : Cl_work_cover_d Z ω δ X)
     · exact dX
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
     exact hf i)
-  obtain_dep ⟨A,aW,read⟩ := cl_common_truth_inside_l Z src tr row (own Y (by simp)) (own δ (by simp)) φ closed f
+  haveₛ⟨A,aW,read⟩ := cl_common_truth_inside_l Z src tr row (own Y (by simp)) (own δ (by simp)) φ closed f
     (fun i => own (f i) (by simp)) a
   balance via []
 
@@ -186,7 +187,7 @@ theoremₛ cl_common_witness_l {ω δ X Y R c B} (hw cover src tr yX dX) (bX : M
     ∃ g, M.mem g X ∧ Fn0_d δ Y g ∧
       ∀ s (x : (smdl_structure_l I (R := R) src.1.2.1).Domain), M.mem s B → Rd_entry_d s x.val g →
         Cl_point_truth_d Z src.1.2.1 φ f (fun _ => x) s := by
-  obtain_dep ⟨W,d,S,J,Q,sub,own,row⟩ := cover (Y::δ::B::List.ofFn f) (by
+  haveₛ⟨W,d,S,J,Q,sub,own,row⟩ := cover (Y::δ::B::List.ofFn f) (by
     intro x hx
     rcases List.mem_cons.mp hx with rfl | hx
     · exact yX
@@ -196,7 +197,7 @@ theoremₛ cl_common_witness_l {ω δ X Y R c B} (hw cover src tr yX dX) (bX : M
     · exact bX
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
     exact hf i)
-  obtain_dep ⟨g,gW,fg,read⟩ := cl_common_witness_inside_l Z hw src tr row (own Y (by simp)) (own δ (by simp))
+  haveₛ⟨g,gW,fg,read⟩ := cl_common_witness_inside_l Z hw src tr row (own Y (by simp)) (own δ (by simp))
     (own B (by simp)) φ closed f (fun i => own (f i) (by simp)) total
   balance via []
 

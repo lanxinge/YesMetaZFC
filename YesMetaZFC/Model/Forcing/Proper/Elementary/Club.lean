@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
 import YesMetaZFC.SetTheory.CountableDirected
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部初等模型捕获 club
 
@@ -33,7 +34,7 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
   have hAc := ZF.exists_compositionInjection hZF I hF hG
   have hAn : ∃ a, M.mem a A := by
     letₛ E := ⟪∅[M]⟫
-    obtain_dep ⟨a, haC, _⟩ := hC.unbounded E (fun x hx => (hE x hx).elim)
+    haveₛ⟨a, haC, _⟩ := hC.unbounded E (fun x hx => (hE x hx).elim)
       (ZF.exists_inclusionInjection hZF I (fun x hx => (hE x hx).elim))
     let φ : UnarySchema 1 := { code := .mem 0 1 }
     let ρ : Env L 1 := ⟨fun _ => c', fun _ => c'⟩
@@ -45,10 +46,10 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     exact ⟨a'.val, (ha a'.val).mpr ⟨(hφ _).mp ha', a'.property⟩⟩
   have directed a b (haA : M.mem a A) (hbA : M.mem b A) :
       ∃ v, M.mem v A ∧ M.MemberSubset a v ∧ M.MemberSubset b v := by
-    obtain_dep ⟨haC, haN⟩ := (ha a).mp haA
-    obtain_dep ⟨hbC, hbN⟩ := (ha b).mp hbA
+    haveₛ⟨haC, haN⟩ := (ha a).mp haA
+    haveₛ⟨hbC, hbN⟩ := (ha b).mp hbA
     letₛ U := ⟪a ∪ b⟫
-    obtain_dep ⟨v, hvC, hUv⟩ := hC.unbounded U
+    haveₛ⟨v, hvC, hUv⟩ := hC.unbounded U
       (fun x hx => ((hU x).mp hx).elim ((hC.members a haC).1 x) ((hC.members b hbC).1 x))
       (ZF.countable_union_two_l I hZF hω (hC.members a haC).2 (hC.members b hbC).2 hU)
     let ρ : Env L 3 := ((⟨fun _ => c', fun _ => c'⟩ : Env L 1).push ⟨a, hS.subset a haN⟩).push ⟨b, hS.subset b hbN⟩
@@ -61,15 +62,15 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     obtainₛ v' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
       ⟨⟨v, hHtr C c'.property v hvC⟩, (hφ _).mpr ⟨hvC,
         fun x hx => hUv x ((hU x).mpr (Or.inl hx)), fun x hx => hUv x ((hU x).mpr (Or.inr hx))⟩⟩
-    obtain_dep ⟨hv'C, hav, hbv⟩ := (hφ _).mp hv'
+    haveₛ⟨hv'C, hav, hbv⟩ := (hφ _).mp hv'
     exact ⟨v'.val, (ha v'.val).mpr ⟨hv'C, v'.property⟩, hav, hbv⟩
   have hUnion : M.IsUnionOf K A := by
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨hxN, hxX⟩ := (hK x).mp hx
+      haveₛ⟨hxN, hxX⟩ := (hK x).mp hx
       letₛ Y := ⟪(∅[M] as E) ∪ {x}⟫
-      obtain_dep ⟨v, hvC, hYv⟩ := hC.unbounded Y
+      haveₛ⟨v, hvC, hYv⟩ := hC.unbounded Y
         (fun y hy => ((hY y).mp hy).elim (fun hy => (hE y hy).elim) (fun hy => hy.symm ▸ hxX))
         (ZF.countable_insert_l I hZF hω (ZF.exists_inclusionInjection hZF I (fun y hy => (hE y hy).elim)) hY)
       let ρ : Env L 2 := (⟨fun _ => c', fun _ => c'⟩ : Env L 1).push ⟨x, hS.subset x hxN⟩
@@ -80,10 +81,10 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
         exact and_congr (cmem v) (smem_member_l I hS.source hM.2 ⟨x, hS.subset x hxN⟩ v)
       obtainₛ v' from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
         ⟨⟨v, hHtr C c'.property v hvC⟩, (hφ _).mpr ⟨hvC, hYv x ((hY x).mpr (Or.inr rfl))⟩⟩
-      obtain_dep ⟨hv'C, hxv⟩ := (hφ _).mp hv'
+      haveₛ⟨hv'C, hxv⟩ := (hφ _).mp hv'
       exact ⟨v'.val, (ha v'.val).mpr ⟨hv'C, v'.property⟩, hxv⟩
     · rintro ⟨v, hv, hxv⟩
-      obtain_dep ⟨hvC, hvN⟩ := (ha v).mp hv
+      haveₛ⟨hvC, hvN⟩ := (ha v).mp hv
       exact (hK x).mpr ⟨selem_countable_subset_l I hM.2 hZFC hω hχ hωχ hH hS he hωN hvN (hC.members v hvC).2 x hxv,
         (hC.members v hvC).1 x hxv⟩
   exact ZFC.cc_club_directed_l I hZFC hω hC (fun a ha' => ((ha a).mp ha').1) hAc hAn directed hUnion

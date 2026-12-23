@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Ord.Code.SquareCertificate
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 自然数关系及一般实数的规范二值编码
 
@@ -34,10 +35,10 @@ theoremₛ Bc_binary_d.row_iff_l (kp : M.Models KP) {ω b c i}
       rcases h.2 i v bv with empty | succ
       · rcases g.2 i u cu with empty' | succ'
         · exact kp.1.eq_of_same_members v u fun a => iff_of_false (empty a) (empty' a)
-        · obtain_dep ⟨w,step,bw⟩ := pos.mpr ⟨u,succ',cu⟩
+        · haveₛ⟨w,step,bw⟩ := pos.mpr ⟨u,succ',cu⟩
           have eq := (fn0_function_l kp h.1).1.2 i w v bw bv
           exact (empty i (eq ▸ step.predecessor_mem)).elim
-      · obtain_dep ⟨w,step,cw⟩ := pos.mp ⟨v,succ,bv⟩
+      · haveₛ⟨w,step,cw⟩ := pos.mp ⟨v,succ,bv⟩
         balance [succ.eq]
     exact eq.symm ▸ cu
   balance [pos.symm]
@@ -78,7 +79,7 @@ theoremₛ bc_edges_encode_l (hZF : M.Models ZF) {ω r} (hω : M.IsOmega ω)
         ∃ i, M.mem i ω ∧ ∃ j, M.mem j ω ∧ Oc_pair_d (kp_pair_l (ZF.modelsKP hZF)) i j k ∧ Rd_entry_d i j r := by
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  obtain_dep ⟨z,hz,hzω⟩ := hω.1.1
+  haveₛ⟨z,hz,hzω⟩ := hω.1.1
   let active k := ∃ n, M.mem n ω ∧ ∃ y, M.mem y ω ∧ Oc_pair_d I n y k ∧ Rd_entry_d n y r
   let ρ : Env M 3 := ⟨fun i => [ω,z,r].get i,fun _ => z⟩
   let χ : Formula 1 5 := set[5] ⟪∃ n ∈ ⌜(.bound 2 : Term 5)⌝ₛ, ∃ y ∈ ⌜(.bound 2 : Term 5)⌝ₛ,
@@ -94,7 +95,7 @@ theoremₛ bc_edges_encode_l (hZF : M.Models ZF) {ω r} (hω : M.IsOmega ω)
     rfl
   have bounded k (hk : M.mem k ω) v (hv : (active k ∧ M.SuccessorOf v k) ∨ (¬ active k ∧ v = z)) : M.mem v ω := by
     rcases hv with ⟨_,succ⟩ | ⟨_,rfl⟩
-    · obtain_dep ⟨s,hs,hsω⟩ := hω.1.2 k hk
+    · haveₛ⟨s,hs,hsω⟩ := hω.1.2 k hk
       exact Structure.SuccessorOf.eq hZF.1 hs succ ▸ hsω
     · exact hzω
   obtainₛ b, fb, edges := ⟪k ∈ ω ↦ v ∈ ω | sat(k, v)⟫ using I
@@ -102,7 +103,7 @@ theoremₛ bc_edges_encode_l (hZF : M.Models ZF) {ω r} (hω : M.IsOmega ω)
     intro k hk
     classical
     by_cases yes : active k
-    · obtain_dep ⟨v,hv,_⟩ := hω.1.2 k hk
+    · haveₛ⟨v,hv,_⟩ := hω.1.2 k hk
       exact ⟨v,(Or.inl ⟨yes,hv⟩)⟩
     · exact ⟨z,(Or.inr ⟨yes,rfl⟩)⟩
   case unique =>
@@ -120,10 +121,10 @@ theoremₛ bc_edges_encode_l (hZF : M.Models ZF) {ω r} (hω : M.IsOmega ω)
     · exact Or.inl hz
   refine ⟨b,binary,fun n y => ⟨?_,?_⟩,fun k => ⟨?_,?_⟩⟩
   · intro ny
-    obtain_dep ⟨hn,hy⟩ := fr.2 n y ny
-    obtain_dep ⟨k,code⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals hKP n hn) (hω.members_areOrdinals hKP y hy)
+    haveₛ⟨hn,hy⟩ := fr.2 n y ny
+    haveₛ⟨k,code⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals hKP n hn) (hω.members_areOrdinals hKP y hy)
     haveₛ hk := oc_pair_natural_l via [code]
-    obtain_dep ⟨v,hv,hvω⟩ := hω.1.2 k hk
+    haveₛ⟨v,hv,hvω⟩ := hω.1.2 k hk
     exact_pack ⟨hn,hy,k,hk,v,hvω,code,hv,(edges k v).mpr ⟨hk,(Or.inl ⟨⟨n,hn,y,hy,code,ny⟩,hv⟩)⟩⟩
   · rintro ⟨_,_,k,_,v,_,code,succ,edge⟩
     rcases ((edges k v).mp edge).2 with ⟨⟨a,_,c,_,code',ac⟩,_⟩ | ⟨_,eq⟩
@@ -131,19 +132,19 @@ theoremₛ bc_edges_encode_l (hZF : M.Models ZF) {ω r} (hω : M.IsOmega ω)
       exact ac
     · exact (hz k (eq ▸ succ.predecessor_mem)).elim
   · rintro ⟨v,succ,kv⟩
-    obtain_dep ⟨kw,h⟩ := (edges k v).mp kv
+    haveₛ⟨kw,h⟩ := (edges k v).mp kv
     refine ⟨kw,?_⟩
     rcases h with yes | ⟨_,rfl⟩
     · exact yes.1
     · exact (hz k succ.predecessor_mem).elim
   · rintro ⟨kw,yes⟩
-    obtain_dep ⟨v,succ,_⟩ := hω.1.2 k kw
+    haveₛ⟨v,succ,_⟩ := hω.1.2 k kw
     exact ⟨v,succ,(edges k v).mpr ⟨kw,(.inl ⟨yes,succ⟩)⟩⟩
 
 /-- 全部一般实数共用关系编码构造；函数性保留在原解码证书中。 -/
 theoremₛ bc_encode_l (hZF) {ω r} (hω) (fr : Fn0_d ω ω r) :
     ∃ b, Bc_binary_d ω b ∧ Bc_read_d (kp_pair_l (ZF.modelsKP hZF)) ω b r := by
-  obtain_dep ⟨b,binary,edges,_⟩ := bc_edges_encode_l hZF hω
+  haveₛ⟨b,binary,edges,_⟩ := bc_edges_encode_l hZF hω
     ⟨(fn0_function_l (ZF.modelsKP hZF) fr).1.1,fun _ _ edge => fr.bound_l edge⟩
   balance via []
 
@@ -201,10 +202,10 @@ theoremₛ bc_decode_l (hKP : M.Models KP) {ω X E b : M.Domain} (valid : Bc_val
     delta0 := deltaₛ bc_entry_delta_l .. }
   have sat n y : (S1_binary.of_delta0 φ).schema.denote ρ n y ↔ Bc_entry_d ω X E b n y :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ bc_entry_sat_l hKP.1 ..)
-  obtain_dep ⟨r,fr,edge⟩ := s1_function_l hKP (.of_delta0 φ) ρ ω ω
+  haveₛ⟨r,fr,edge⟩ := s1_function_l hKP (.of_delta0 φ) ρ ω ω
     (fun n hn => (valid n hn).imp fun y hy => (sat n y).mpr hy.2.1)
     (fun n hn y v hy hv => by
-      obtain_dep ⟨u,_,_,unique⟩ := valid n hn
+      haveₛ⟨u,_,_,unique⟩ := valid n hn
       exact (unique y ((sat n y).mp hy).2.1 ((sat n y).mp hy)).trans
         (unique v ((sat n v).mp hv).2.1 ((sat n v).mp hv)).symm)
     (fun n _ y hy => ((sat n y).mp hy).2.1)
@@ -219,7 +220,7 @@ theoremₛ bc_entry_pair_l (hZF : M.Models ZF) {ω X η E b n y} (square : Oc_sq
   · rintro ⟨hn,hy,p,hp,pair,k,hk,pk,v,hv,succ,kv⟩
     exact_pack ⟨hn,hy,k,hk,v,hv,((square.codes_l hZF n y k).mpr ⟨p,hp,pair,pk⟩).1,succ,kv⟩
   · rintro ⟨hn,hy,k,hk,v,hv,code,succ,kv⟩
-    obtain_dep ⟨p,hp,pair⟩ := square.2.1.2 n hn y hy
+    haveₛ⟨p,hp,pair⟩ := square.2.1.2 n hn y hy
     chaseₛ [square.2.2.2.1] at p as ⟨d,_,pd⟩
     have code' := ((square.codes_l hZF n y d).mpr ⟨p,hp,pair,pd⟩).1
     haveₛ eq := oc_pair_unique_l .. hZF code' code
@@ -256,7 +257,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ bc_edges_decode_l {ω} (hw : M.IsOmega ω) (b : M.Domain) :
     ∃ R, M.IsSetRelationOn I R ω ∧ Bc_edges_d I ω b R := by
   obtainₛ X, product := ⟪ω × ω⟫ using I
-  obtain_dep ⟨η,E,square⟩ := oc_square_exists_l hZF (hw.isOrdinal (ZF.modelsKP hZF)) product
+  haveₛ⟨η,E,square⟩ := oc_square_exists_l hZF (hw.isOrdinal (ZF.modelsKP hZF)) product
   obtainₛ R, rel, edges := ⟪n, y ∈ ω | bc_entry_sat_l(ω, X, E, b, n, y)⟫ using I
   refine ⟨R, rel, fun n y => (edges n y).trans ?_⟩
   exact (Iff.intro (fun h => h.2.2) (fun h => ⟨h.1,h.2.1,h⟩)).trans (bc_entry_pair_l hZF square)
@@ -271,7 +272,7 @@ noncomputable defₛ Wo_read_d (J : kpair_convention_l.Interpretation M) (ω b D
     ∀ i j, Rd_entry_d i j R ↔ M.mem i D ∧ M.mem j D ∧ i ≠ j ∧ Rd_entry_d i j U
 
 theoremₛ wo_decode_l .. (hw b) : ∃ D R, Wo_read_d I ω b D R := by
-  obtain_dep ⟨U,rel,edges⟩ := bc_edges_decode_l hZF hw b
+  haveₛ⟨U,rel,edges⟩ := bc_edges_decode_l hZF hw b
   obtainₛ D, sep := ⟪i ∈ ω | rd_entry0_sat_l(i, i, U)⟫
   have diag i : M.mem i D ↔ Rd_entry_d i i U :=
     (sep i).trans ⟨And.right,fun h => ⟨(rel.2 i i h).1,h⟩⟩
@@ -280,8 +281,8 @@ theoremₛ wo_decode_l .. (hw b) : ∃ D R, Wo_read_d I ω b D R := by
 
 theoremₛ Wo_read_d.unique_l {ω b D R D' R'}
     (read : Wo_read_d I ω b D R) (read' : Wo_read_d I ω b D' R') : D = D' ∧ R = R' := by
-  obtain_dep ⟨U,rel,edges,diag,rr,graph⟩ := read
-  obtain_dep ⟨U',rel',edges',diag',rr',graph'⟩ := read'
+  haveₛ⟨U,rel,edges,diag,rr,graph⟩ := read
+  haveₛ⟨U',rel',edges',diag',rr',graph'⟩ := read'
   have eq := bc_edges_unique_l hZF rel.1 rel'.1 edges edges'
   subst U'
   have eD : D = D' := hZF.1.eq_of_same_members _ _ (fun i => (diag i).trans (diag' i).symm)
@@ -298,7 +299,7 @@ theoremₛ wo_encode_l {ω D R} (hw) (sub : M.MemberSubset D ω)
       have hi : M.mem i D := h.elim And.left (fun edge => (rel.2 i j edge).1)
       have hj : M.mem j D := h.elim (fun h => h.2 ▸ h.1) (fun edge => (rel.2 i j edge).2)
       balance via []⟩
-  obtain_dep ⟨b,binary,read,_⟩ := bc_edges_encode_l hZF hw ur
+  haveₛ⟨b,binary,read,_⟩ := bc_edges_encode_l hZF hw ur
   refine_pack ⟨b,binary,U,ur,read,fun i => ?_,rel.1,fun i j => ?_⟩
   · exact ⟨fun hi => (edges i i).mpr (Or.inl ⟨hi,rfl⟩),fun h =>
       ((edges i i).mp h).elim And.left (fun edge => (irrefl i (rel.2 i i edge).1 edge).elim)⟩
@@ -316,8 +317,8 @@ noncomputable defₛ Wo_code_d (J) (ω b β : M.Domain) : Prop :=
 /-- 实际计数单射先生产原序型的良序副本，再合并载体与边，得到一个吸收实数。 -/
 theoremₛ wo_code_exists_l {ω β} (hw) (hβ : M.IsOrdinal β)
     (count : M.CardinalLessOrEqual I β ω) : ∃ b, Wo_code_d I ω b β := by
-  obtain_dep ⟨f,inj⟩ := count
-  obtain_dep ⟨D,R,sub,rel,order,type⟩ := ZF.exists_wellOrderRealization_of_ordinalInjection hZF I hβ inj
+  haveₛ⟨f,inj⟩ := count
+  haveₛ⟨D,R,sub,rel,order,type⟩ := ZF.exists_wellOrderRealization_of_ordinalInjection hZF I hβ inj
   balance via [wo_encode_l hZF hw sub rel order.linear.2.1.1]
 
 end YesMetaZFC.SetTheory.Descriptive

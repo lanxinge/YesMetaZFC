@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Membership
 import YesMetaZFC.Model.Forcing.Proper.Hereditary.NameBound
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部初等模型的可数集合闭包
 
@@ -56,15 +57,15 @@ theoremₛ smem_function_l (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b)
   refine ⟨fun hf => image_function_l (M := L) (N := M) (hEN := hE) (hPN := hP)
     Subtype.val (fun _ _ he => Subtype.ext he) hm hf, fun hf => ?_⟩
   have coords {a b} (hab : Entry_d M a b F.val) : M.mem a X ∧ M.mem b X := by
-    obtain_dep ⟨p, hp, hpF⟩ := hab
+    haveₛ⟨p, hp, hpF⟩ := hab
     have hc x (hx : x = a ∨ x = b) : M.mem x X := by
-      obtain_dep ⟨v, hv, hxv⟩ := (kpair_union_l M hp x).mpr hx
+      haveₛ⟨v, hv, hxv⟩ := (kpair_union_l M hp x).mpr hx
       balance [hX, (hX p (hX F.val F.property p hpF) v hv)]
     exact ⟨hc a (Or.inl rfl), hc b (Or.inr rfl)⟩
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · intro p hp
     have hp' := (smem_member_l I hM hR p F).mp hp
-    obtain_dep ⟨a, b, hpab⟩ := hf.1.1 p.val hp'
+    haveₛ⟨a, b, hpab⟩ := hf.1.1 p.val hp'
     have hc := coords ⟨p.val, hpab, hp'⟩
     exact ⟨⟨a, hc.1⟩, ⟨b, hc.2⟩, (smem_kpair_l I hM hR hX p _ _).mpr hpab⟩
   · intro a b c hab hac
@@ -120,14 +121,14 @@ theoremₛ selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega 
     obtainₛ D from ZF.separation_exists_d hZF φ (⟨fun _ => N, fun _ => N⟩ : Env M 1) ω
     exact ⟨D, fun n => by simpa only [schema_read, φ, Formula.satisfies_mem_iff] using! hD n⟩
   · intro e he₀
-    obtain_dep ⟨e', he', heω⟩ := hω.1.1
+    haveₛ⟨e', he', heω⟩ := hω.1.1
     have heq := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he₀ x))
     balance [hzN]
   · intro n hn hnN s hs
     let φ : UnarySchema 1 := { code := closedₛ Formula.isSuccessor .newest (.bound 1) }
     let ρ : Env A 1 := ⟨fun _ => ⟨n, hS.subset n hnN⟩, fun _ => ⟨n, hS.subset n hnN⟩⟩
     let η : Env K 1 := ⟨fun _ => ⟨n, hnN⟩, fun _ => ⟨n, hnN⟩⟩
-    obtain_dep ⟨s₀, hs₀, hs₀ω⟩ := hω.1.2 n hn
+    haveₛ⟨s₀, hs₀, hs₀ω⟩ := hω.1.2 n hn
     have hsω : M.mem s ω := (hZF.1.eq_of_same_members s₀ s (fun x => (hs₀ x).trans (hs x).symm)) ▸ hs₀ω
     let s' : A.Domain := ⟨s, by balance [hX, hS.subset]⟩
     have read (x : A.Domain) : φ.denote ρ x ↔ M.SuccessorOf x.val n := by
@@ -173,15 +174,15 @@ theoremₛ selem_countable_subset_l (hZFC : M.Models ZFC) {ω χ d N S A}
   letₛ P := ⟪A × ω⟫ using J
   haveₛ hPH := ZFC.h_product_l via [hS.subset A hAN, hS.subset ω hωN]
   have hFH := ZF.h_subsets_l J hZF hχ.isLimitOrdinal hH hPH F (fun v hv => by
-    obtain_dep ⟨a, b, hv⟩ := hF.1.1.1 v hv
+    haveₛ⟨a, b, hv⟩ := hF.1.1.1 v hv
     have hab : Entry_d M a b F := ⟨v, hv, ‹M.mem v F›⟩
     exact (hP v).mpr ⟨a, hF.1.input_mem_of_pairMember hab, b, hF.1.output_mem_of_pairMember hab, hv⟩)
   obtainₛ f from selem_witness_l I hZF hω hS he φ ρ η (by rowₛ)
     ⟨⟨F, hFH⟩, (hφ ⟨F, hFH⟩).mpr hF⟩
   have hf' := (hφ ⟨f.val, hS.subset f.val f.property⟩).mp hf
   intro a ha
-  obtain_dep ⟨n, hn, han⟩ := hf'.1.2.2 a ha
-  obtain_dep ⟨a', ha'N, ha'n⟩ := selem_entry_witness_l I hR hX hZF hω hS he f.property
+  haveₛ⟨n, hn, han⟩ := hf'.1.2.2 a ha
+  haveₛ⟨a', ha'N, ha'n⟩ := selem_entry_witness_l I hR hX hZF hω hS he f.property
     (selem_omega_subset_l I hR hX hZF hω hS he hωN n hn) ⟨a, han⟩
   exact hf'.2 a' a n ha'n han ▸ ha'N
 

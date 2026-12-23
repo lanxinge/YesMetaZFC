@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureColumn
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDefinable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可定义而缺失的子集迫使有限级纯理论缺失
 
@@ -35,37 +36,37 @@ theoremₛ rth_capture_l (ha : Sformula_d I ω a m F r) (dw : M.mem δ ω)
     (rn : M.SuccessorOf n r) (g : Rth_level_d k ω c X θ n G σ)
     (large : Rth_above_d k ω c X θ ω n) (full : Rth_full_d X G κ) : M.mem W X := by
   have kx : M.MemberSubset κ X := fun x h => tx x (ot.transitive κ kt x h)
-  obtain_dep ⟨D,ρ,h,next⟩ := g.prev_l hw rn
+  haveₛ⟨D,ρ,h,next⟩ := g.prev_l hw rn
   have wr := large r rn.predecessor_mem _ _ h
   have wx := tr ω (tx ω (h.unfold_l.2.1.sub_l ot _ wr))
   have low : Rth_above_d k ω c X θ ω r := fun j jr => large j ((rn j).mpr (.inl jr))
-  obtain_dep ⟨t,tc,query⟩ := rth_eval_query_l Z hw tr cl wx hs
-  obtain_dep ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.2.1 iw dw
+  haveₛ⟨t,tc,query⟩ := rth_eval_query_l Z hw tr cl wx hs
+  haveₛ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.2.1 iw dw
   obtainₛ E,space := ⟪b ⟶ X⟫ using I
   haveₛ good := h.correct_l via [ha.2.1]
   -- 原参数列用默认值填满，再限制到程序的全部读写槽。
-  obtain_dep ⟨f,fill,fn⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
+  haveₛ⟨f,fill,fn⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
   obtainₛ v,cut := ⟪f ↾ b⟫ using I
   have sub := (hw.isOrdinal k).transitive b bw
   have vf := cut.isSetFunctionFromTo fn sub
   have agree : Senv_agree_d I b f v := fun j y jb =>
     ⟨fun jy => (cut.2 j y).mpr ⟨jb,jy⟩,fun jy => ((cut.2 j y).mp jy).2⟩
   have fx := (ha.1.mem_l M tr (rd_sformula_mem_l Z hw cl wx ha)).1
-  obtain_dep ⟨C,cx,column⟩ := good.column_l Z hw ot tr cl tx hs kt h.unfold_l.2.1 wr next full
+  haveₛ⟨C,cx,column⟩ := good.column_l Z hw ot tr cl tx hs kt h.unfold_l.2.1 wr next full
     fx tc ha.2.1.1 ha.2.2 (fun _ h => h) bw space ((space v).mpr vf) ib
   obtainₛ U,all := ⟪ω ⟶ X⟫ using I
   have eq : W = C := by
     refine Z.1.eq_of_same_members W C fun x => (read x).trans (Iff.trans ?_ (column x).symm)
     refine and_congr_right fun xk => ?_
     have xx := kx x xk
-    obtain_dep ⟨f',ff',fn'⟩ := senv_update_exists_l I Z fn iw xx
+    haveₛ⟨f',ff',fn'⟩ := senv_update_exists_l I Z fn iw xx
     rw [ssk_wit_decode_l I Z.1 dw sn fill ff',satisfies_decode_l I Z.1 hs.1 ha all]
     have val {y} (up : Senv_update_d I v i x y) :=
       ssat_spaces_l I Z (R := R) ha.2.1 bound all space sub (fun _ h => h) ha.2.2
         ((all f').mpr fn') ((space y).mpr (up.function_l I vf ib xx)) (agree.update_l I ff' up)
     constructor
     · intro yes
-      obtain_dep ⟨y,up,_⟩ := senv_update_exists_l I Z vf ib xx
+      haveₛ⟨y,up,_⟩ := senv_update_exists_l I Z vf ib xx
       balance via []
     · balance via []
   exact eq.symm ▸ cx
@@ -85,7 +86,7 @@ theoremₛ rth_drop_bound_l (ha dw sn ux iw read)
       exact (out (rd_finite_mem_l Z hw cl ux (ZF.finite_subset_l I Z fin sub)
         (fun x h => tr κ (tx κ kt) x (sub x h)))).elim
   have rw' := ow.transitive _ ha.2.1.1 r ha.2.2
-  obtain_dep ⟨n',rn',nw⟩ := hw.1.2 r rw'
+  haveₛ⟨n',rn',nw⟩ := hw.1.2 r rw'
   have nw : M.mem n ω := rn'.eq Z.1 rn ▸ nw
   obtainₛ B,cut := ⟪j ∈ ω | j ⊆ n ∧ ∃ D s, Rth_level_d(ω,c,X,θ,j,D,s) ∧ s ⊆ κ⟫
   have high {j D ρ} (g : Rth_level_d k ω c X θ j D ρ) (jn : M.MemberSubset j n)
@@ -98,15 +99,15 @@ theoremₛ rth_drop_bound_l (ha dw sn ux iw read)
   have hit : ∃ j, M.mem j B := by
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨G,σ,g⟩ := rth_level_exists_l Z hw ot c X n nw
+    haveₛ⟨G,σ,g⟩ := rth_level_exists_l Z hw ot c X n nw
     have large : Rth_above_d k ω c X θ ω n := by
       intro j jn D ρ h
       have kr := high h ((ow.mem nw).transitive _ jn) (fun jb => no ⟨j,jb⟩)
       exact KP.ordinal_mem_transitive_of_subset_l k ow ok wk (h.unfold_l.2.1.ordinal_l ot).transitive kr
     have ks := high g (fun _ h => h) (fun h => no ⟨n,h⟩)
     exact out (fillₛ rth_capture_l via [g.unfold_l.2.1.2 κ ks])
-  obtain_dep ⟨j,jb,least⟩ := KP.mem_minimal_exists_d k hit
-  obtain_dep ⟨jw,jn,D,ρ,g,rk⟩ := (cut j).mp jb
+  haveₛ⟨j,jb,least⟩ := KP.mem_minimal_exists_d k hit
+  haveₛ⟨jw,jn,D,ρ,g,rk⟩ := (cut j).mp jb
   refine ⟨j,D,ρ,jn,g,rk,?_⟩
   intro v vj S σ h
   exact high h (fun x xv => jn x ((ow.mem jw).transitive _ vj _ xv)) (fun vb => least v vb vj)
@@ -115,8 +116,8 @@ theoremₛ rth_drop_bound_l (ha dw sn ux iw read)
     对解释谓词不要求截取封闭性。 -/
 theoremₛ Ra_def_subset_d.project_l (h : Ra_def_subset_d I ω c X κ W) (out) :
     ∃ n D ρ, Rth_drop_d k ω c X θ κ n D ρ := by
-  obtain_dep ⟨a,m,F,r,b,s,u,i,ha,bw,sn,ux,iw,read⟩ := h
-  obtain_dep ⟨n,rn,_⟩ := hw.1.2 r ((hw.isOrdinal k).transitive _ ha.2.1.1 _ ha.2.2)
+  haveₛ⟨a,m,F,r,b,s,u,i,ha,bw,sn,ux,iw,read⟩ := h
+  haveₛ⟨n,rn,_⟩ := hw.1.2 r ((hw.isOrdinal k).transitive _ ha.2.1.1 _ ha.2.2)
   balance via [(fillₛ rth_drop_bound_l via [])]
 
 end YesMetaZFC.SetTheory.InnerModel

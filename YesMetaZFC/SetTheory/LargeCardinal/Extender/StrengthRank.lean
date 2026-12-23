@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawOwnedCopy
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawExactHistory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 最大强度的实际有界证书及外层回拉
 
@@ -56,7 +57,7 @@ theoremₛ ex_strength0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω κ L X F
     have eq := hKP.1.eq_of_same_members K₀ (K.eval ρ) fun f => (seq f).trans (sk f).symm
     subst K₀
     have owned : M.mem A (X.eval ρ) ∧ M.mem Q (X.eval ρ) ∧ M.mem e (X.eval ρ) := by
-      obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _⟩ := col
+      haveₛ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _⟩ := col
       exact ⟨pool.carrier, hQ, he⟩
     balance [owned.1, owned.2.1, owned.2.2]
 
@@ -70,8 +71,8 @@ theoremₛ Ex_strength_d.pull_l (hZF : M.Models ZF) {ω B R b U S u π X P K Y �
     (big : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' L' Y F') : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F := by
   haveₛ hωπ := hj.omega_l via [source.omega]
   have own x (hx : M.mem x X) := bt X (by chaseₛ) x hx
-  obtain_dep ⟨D, hD, sd⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 κ ((hj.member_l _ hZF source.omega mb mu hκ hXY).mpr big.2.1)
-  obtain_dep ⟨H, hH, sh⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L ((hj.member_l _ hZF source.omega mb mu hL hXY).mpr big.2.2.1)
+  haveₛ⟨D, hD, sd⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 κ ((hj.member_l _ hZF source.omega mb mu hκ hXY).mpr big.2.1)
+  haveₛ⟨H, hH, sh⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L ((hj.member_l _ hZF source.omega mb mu hL hXY).mpr big.2.2.1)
   chaseₛ [hj.1] at D as ⟨D', _, hDD⟩
   chaseₛ [hj.1] at H as ⟨H', _, hHH⟩
   have sd' := hj.sequences_l hZF source.omega bt ut mb mu theory hωB hκ hDD sd
@@ -95,27 +96,27 @@ theoremₛ Ex_strength_d.rank_l (hZF : M.Models ZF) {ω κ K X α V R L F W}
     (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hL : M.mem L V) (hF : M.mem F V)
     (limit : M.IsLimitOrdinal L) (hκ : M.mem κ L) (level : Er_level_d V L W)
     (h : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F) : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L V F := by
-  obtain_dep ⟨_, _, _, _, ho, K₀, P, A, Q, Y, e, _, hP, _, seq, power, collapse, strength⟩ := h
+  haveₛ⟨_, _, _, _, ho, K₀, P, A, Q, Y, e, _, hP, _, seq, power, collapse, strength⟩ := h
   have eq := hZF.1.eq_of_same_members K₀ K (fun f => (seq f).trans ((source.finite_l (ZF.modelsKP hZF)) f).symm)
   subst K₀
   have hPV := rank.subsets_mem_l hX hV hα source.cardinal_mem hP (fun x hx => ((power x).mp hx).2)
   have hκW := level.hierarchy.ordinal_subset_l hZF source.transitive level.member κ hκ
   have hPW := level.hierarchy.subsets_mem_l source.transitive level.member limit hκW hPV
     (fun x hx => ((power x).mp hx).2)
-  obtain_dep ⟨hYV, collapse'⟩ := fillₛ collapse.rank_l via []
+  haveₛ⟨hYV, collapse'⟩ := collapse.rank_l via []
   refine_pack ⟨source.omega_mem, source.cardinal_mem, hL, hF, ho, K, P, A, Q, Y, e,
     source.finite.mem_l, hPV, hYV, (source.finite_l (ZF.modelsKP hZF)), fun x => ?_, collapse', ?_, ?_⟩
   · exact ⟨fun hx => ⟨source.transitive P hPV x hx, ((power x).mp hx).2⟩,
       fun ⟨hx, sub⟩ => (power x).mpr ⟨hX V hV x hx, sub⟩⟩
   · exact fun β hβ x hx => strength.1 β hβ x (hX V hV x hx)
-  · obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
+  · haveₛ⟨x, hx, sub, missing⟩ := strength.2
     exact ⟨x, by balance [rank.subset_mem_l] , sub, missing⟩
 
 /-- 大源已有的 L 以下子集及有界代表全部属于截断，所以最大强度反向保持。 -/
 theoremₛ Ex_strength_d.of_rank_l (hZF) {ω κ X α V L F}
     (hX hV rank hα)
     (h : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L V F) : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F := by
-  obtain_dep ⟨hw, hk, hl, hf, ho, K, P, A, Q, Y, e, hK, hP, hY, seq, power, collapse, strength⟩ := h
+  haveₛ⟨hw, hk, hl, hf, ho, K, P, A, Q, Y, e, hK, hP, hY, seq, power, collapse, strength⟩ := h
   have ht := rank.transitive_l hX hV
   have inside := hX V hV
   refine_pack ⟨inside ω hw, inside κ hk, inside L hl, inside F hf, ho, K, P, A, Q, Y, e,
@@ -124,7 +125,7 @@ theoremₛ Ex_strength_d.of_rank_l (hZF) {ω κ X α V L F}
   · exact ⟨fun hx => ⟨inside x ((power x).mp hx).1, ((power x).mp hx).2⟩,
       fun ⟨hx, sub⟩ => (power x).mpr ⟨by balance [rank.subset_mem_l] , sub⟩⟩
   · exact fun β hβ x hx sub => strength.1 β hβ x (rank.subset_mem_l hX hV (ht L hl β hβ) hx sub) sub
-  · obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
+  · haveₛ⟨x, hx, sub, missing⟩ := strength.2
     balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -19,7 +19,7 @@ theoremₛ ev_cof_functions_l (h : M.Models ZF) {ω N e Seed F γ}
   obtainₛ (point) v, hv, read := ⟪i ∈ γ ↦ g ∈ N | Ev_cof_func_at_d(F, i, g)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨p, B, g, row⟩ := ev_cof_at_l I seq hi
+    haveₛ⟨p, B, g, row⟩ := ev_cof_at_l I seq hi
     refine ⟨g, (ev_cof_read_l I h seq row).func, ⟨p, B, row⟩, ?_⟩
     rintro f ⟨q, L, b⟩
     exact (ev_cof_at_eq_l I seq.1.2.1 row b).2.2

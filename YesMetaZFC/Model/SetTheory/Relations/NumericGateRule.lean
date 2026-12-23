@@ -126,7 +126,7 @@ theoremₛ Nr_tpl.rule_l (ext : Extensional M) .. (g)
     refine ⟨fun i => w (i.natAdd r),fun i => ww (i.natAdd r),h.1,fun j => ?_⟩
     exact ⟨w (j.castAdd n),h.2 j,reads _ (List.mem_map.mpr ⟨j,List.mem_finRange j,rfl⟩)⟩
   · rintro ⟨v,vA,h,reads⟩
-    obtain_dep ⟨idx,hi⟩ := Classical.axiomOfChoice reads
+    haveₛ⟨idx,hi⟩ := Classical.axiomOfChoice reads
     let w : Fin (r+n) → M.Domain := Fin.addCases idx v
     have legal : ∀ i, M.mem (w i) A := by
       refine fun i => Fin.addCases (motive := fun j => M.mem (w j) A) ?_ ?_ i
@@ -286,11 +286,11 @@ theoremₛ nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
       simp only [ht,hk,hv,Fin.addCases_right,Fin.addCases_left,a',Fin.lastCases_castSucc]
     constructor
     · rintro ⟨w,wA,h,hr⟩
-      obtain_dep ⟨h,bad⟩ := (guard w).mp h
+      haveₛ⟨h,bad⟩ := (guard w).mp h
       exact ⟨_,_,⟨fun i => wA (i.castAdd 3),h⟩,fun i => (reads w i).mp (hr i),bad⟩
     · rintro ⟨u,v,⟨uA,h⟩,hr,bad⟩
       have vA i : M.mem (v i) A := by
-        obtain_dep ⟨_,_,iv⟩ := hr i
+        haveₛ⟨_,_,iv⟩ := hr i
         exact ωA (v i) (ff.bound_l iv).2
       let w : Fin 6 → M.Domain := @Fin.addCases 3 3 (fun _ => M.Domain) u v
       refine ⟨w,?_,(guard w).mpr ?_,fun i => (reads w i).mpr ?_⟩
@@ -305,7 +305,7 @@ theoremₛ nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
   refine not_congr ((t.rule_l ext ωA ff a').trans unpack) |>.trans ⟨?_,?_⟩
   · intro pass u hu
     have found i := nr_tag_value_exists_l pair ew ref ff (keys u hu i)
-    obtain_dep ⟨v,hr⟩ := Classical.axiomOfChoice found
+    haveₛ⟨v,hr⟩ := Classical.axiomOfChoice found
     have bit i : (v i = one) ↔ Nr_tag_value_d A k f (tags i) (u i) one :=
       ⟨fun h => h ▸ hr i,fun h => nr_tag_value_unique_l ext ref ff (hr i) h⟩
     have ok : v 0 = one ↔ g.denote (v 1 = one) (v 2 = one) :=

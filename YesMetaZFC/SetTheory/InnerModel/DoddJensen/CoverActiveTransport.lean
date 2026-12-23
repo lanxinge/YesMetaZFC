@@ -42,8 +42,8 @@ theoremₛ shift_l : Dj_shift_base_d k η W h.Ξ T g := by
   refine ⟨⟨m.inject_l Z,fun {_ _} => m.delta_l Z⟩,fix,h.carrier_l Z gap m fix,sub,
     fun f fa => gap.inside f (h.sub_l K f fa),?_⟩
   intro v f u ve fa fn fu
-  obtain_dep ⟨F,x,key⟩ := h.param_l Z fa fn
-  obtain_dep ⟨y,_,xy⟩ := (m.inject_l Z).1.2.2 x (sub x key.1)
+  haveₛ⟨F,x,key⟩ := h.param_l Z fa fn
+  haveₛ⟨y,_,xy⟩ := (m.inject_l Z).1.2.2 x (sub x key.1)
   exact h.admit_l Z ve (h.push_l Z gap m fix ve key xy fu)
 
 theoremₛ pull_l (ve) (key : Param v u F y) (xy) :
@@ -55,8 +55,8 @@ theoremₛ pull_l (ve) (key : Param v u F y) (xy) :
   · have fn : Fn0_d v W x := by
       transferₛ from key.2.1 via (m.delta_l Z) using [fix v ve,ww,xy,fn0_delta_l] reading fn0_sat_l
     exact ⟨x,h.target.family.admit ve xw fn,⟨xw,fn,.inl ⟨zero,rfl⟩⟩,xy⟩
-  obtain_dep ⟨f,fa,src⟩ := fillₛ h.section_l via []
-  obtain_dep ⟨z,_,fz⟩ := (m.inject_l Z).1.2.2 f (gap.inside f (h.sub_l K f fa))
+  haveₛ⟨f,fa,src⟩ := h.section_l via []
+  haveₛ⟨z,_,fz⟩ := (m.inject_l Z).1.2.2 f (gap.inside f (h.sub_l K f fa))
   have dst := h.push_l Z gap m fix ve src xy fz
   exact ⟨f,fa,src,h.unique_l Z dst key ▸ fz⟩
 

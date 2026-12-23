@@ -34,12 +34,12 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
   have pair : Il_pair_rows_d I α Q G Q' G' A F := lift.2.1
   have zc : Rd_entry_d z c Q' := lift.2.2.1.1
   have zD : Rd_entry_d z D A := lift.2.2.1.2.1
-  obtain_dep ⟨f₀,zf,identity⟩ := lift.2.2.1.2.2
+  haveₛ⟨f₀,zf,identity⟩ := lift.2.2.1.2.2
   have hi := (big.model_domain i).mpr ⟨b,ib⟩
-  obtain_dep ⟨a,B,L,ia,lo⟩ := small.model_l Z hi
-  obtain_dep ⟨p,zp⟩ := il_root_map_l Z small linear hz ((small.model_domain z).mpr ⟨d,zd⟩) hi
-  obtain_dep ⟨q,zq⟩ := il_root_map_l Z big linear hz ((big.model_domain z).mpr ⟨c,zc⟩) hi
-  obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp hi
+  haveₛ⟨a,B,L,ia,lo⟩ := small.model_l Z hi
+  haveₛ⟨p,zp⟩ := il_root_map_l Z small linear hz ((small.model_domain z).mpr ⟨d,zd⟩) hi
+  haveₛ⟨q,zq⟩ := il_root_map_l Z big linear hz ((big.model_domain z).mpr ⟨c,zc⟩) hi
+  haveₛ⟨m,im⟩ := (pair.marker_domain i).mp hi
   obtain ⟨f,if₀⟩ := (pair.factor_domain i).mp hi
   haveₛ bp := big.elementary via [srcN.1]
   haveₛ sp := small.elementary via [srcD.1]
@@ -56,9 +56,9 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
         intro ax
         exact bad ⟨x.val,ax,fun y ay yx => ih ⟨y,sub y ay⟩ yx ay⟩
     exact ne.elim fun x hx => none ⟨x,sub x hx⟩ hx
-  obtain_dep ⟨N',g,_,c',R',trN',_,onto,large,iso,_,_,_⟩ := fillₛ wc_smaps_l via []
-  obtain_dep ⟨j,jm,jread⟩ := smap_comp_l I Z bp iso
-  obtain_dep ⟨_,fn,ran,_⟩ := fillₛ pair.row .. im if₀ ia ib lo row
+  haveₛ⟨N',g,_,c',R',trN',_,onto,large,iso,_,_,_⟩ := wc_smaps_l via []
+  haveₛ⟨j,jm,jread⟩ := smap_comp_l I Z bp iso
+  haveₛ⟨_,fn,ran,_⟩ := pair.row .. im if₀ ia ib lo row
   haveₛ dm := pair.marker_move .. zq zD im
   chaseₛ [onto] at m as ⟨D',dN',md⟩
   chaseₛ as dN : M.mem D N
@@ -74,13 +74,13 @@ theoremₛ il_lifted_stage_l {ω α T Q G Q' G' A F z κ J V c N R d D S i b Y E
     chaseₛ [fn] at x as ⟨y,hy,xy⟩
     chaseₛ [onto] at y as ⟨v,_,yv⟩
     exact ⟨v,((large.2 v D').mp ((iso.relation_l I Z hw row large.1 yv md).mp ((ran y).mpr ⟨x,xy⟩))).2.2⟩
-  obtain_dep ⟨d',S',sm,rel⟩ := smdl_membership_l I Z nonempty
+  haveₛ⟨d',S',sm,rel⟩ := smdl_membership_l I Z nonempty
   have small' : Smem_d I d' D' S' := ⟨sm,rel⟩
-  obtain_dep ⟨h,hbijection,hm,hread⟩ := pair.collapsed_cut_l Z hw im if₀ ia ib lo row large trN' iso onto md small'
-  obtain_dep ⟨k,km,kread⟩ := smap_comp_l I Z sp hm
+  haveₛ⟨h,hbijection,hm,hread⟩ := pair.collapsed_cut_l Z hw im if₀ ia ib lo row large trN' iso onto md small'
+  haveₛ⟨k,km,kread⟩ := smap_comp_l I Z sp hm
   have le x (hx : M.mem x D) y (xy : Rd_entry_d x y k) : Rd_entry_d x y j := by
-    obtain_dep ⟨_,u,xu,uy⟩ := (kread x y).mp xy
-    obtain_dep ⟨v,uv,vy⟩ := (hread u y).mp uy
+    haveₛ⟨_,u,xu,uy⟩ := (kread x y).mp xy
+    haveₛ⟨v,uv,vy⟩ := (hread u y).mp uy
     chaseₛ [bp.1, (trN D dN x hx)] at x as ⟨v',_,xv'⟩
     have x0 := (identity x x).mpr ⟨hx,rfl⟩
     haveₛ uv' := pair.commute .. zp zq zf if₀ x u x v' xu x0 xv'

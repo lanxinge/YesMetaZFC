@@ -27,26 +27,26 @@ theoremₛ sh14_capture_hull_l {ω η L o δ V b C}
       (∃ t, M.mem t b ∧ Ch_hit_d b Y t) ∧
       ∀ i ε W D, Rd_entry_d i ε η → V_d 𝕀 ε W →
         M.mem D Y → M.MemberSubset D W → Ct_predense_d 𝕀 ω W D → Ch_capture_d D Y := by
-  obtain_dep ⟨B,T,table,data⟩ := fillₛ co_table_exists_l via []
-  obtain_dep ⟨⟨hbV,U,K,unionB,stationary⟩,points⟩ := condition
+  haveₛ⟨B,T,table,data⟩ := co_table_exists_l via []
+  haveₛ⟨⟨hbV,U,K,unionB,stationary⟩,points⟩ := condition
   haveₛ hUV := ft_support_rank_l via [Z₀]
   let p : Fin 5 → M.Domain := fun i => [ω,η,T,b,U].get i
-  obtain_dep ⟨A,finite,members⟩ := ZF.finite_params_l 𝕀 Z₀ hω p
+  haveₛ⟨A,finite,members⟩ := ZF.finite_params_l 𝕀 Z₀ hω p
   obtainₛ S, join := ⟪C ∪ A⟫
   haveₛ small := ZF.countable_union_two_l via [Z₀, ZF.finite_countable_l 𝕀 Z₀ hω finite]
-  obtain_dep ⟨χ,H,regular,above,hH,hSH⟩ := ZFC.h_cover_l 𝕀 hZFC hω S
+  haveₛ⟨χ,H,regular,above,hH,hSH⟩ := ZFC.h_cover_l 𝕀 hZFC hω S
   have trans := ZF.h_transitive_l 𝕀 Z₀ hH
   have seed : M.MemberSubset S H := trans S hSH
   have param j : M.mem (p j) S := (join (p j)).mpr (Or.inr ((members (p j)).mpr ⟨j,rfl⟩))
-  obtain_dep ⟨c,R,model,relation⟩ := smdl_membership_l 𝕀 Z₀ ⟨ω,seed _ (param 0)⟩
-  obtain_dep ⟨X,d,Q,sub,elem,sx,count,t,ht,trace⟩ := ch_stationary_initial_l 𝕀 hZFC hω model seed small
+  haveₛ⟨c,R,model,relation⟩ := smdl_membership_l 𝕀 Z₀ ⟨ω,seed _ (param 0)⟩
+  haveₛ⟨X,d,Q,sub,elem,sx,count,t,ht,trace⟩ := ch_stationary_initial_l 𝕀 hZFC hω model seed small
     (trans U (seed U (param 4))) ⟨stationary,points⟩
   have initial : Co_state_d 𝕀 ω η T H (fun i => [o,X,U].get i) :=
     ⟨fn.input_mem_of_pairMember eδ,⟨c,R,d,Q,⟨model,relation⟩,sub,elem⟩,count,
       sx _ (param 0),sx _ (param 1),sx _ (param 2),sx _ (param 4),δ,V,eδ,rank,hUV⟩
-  obtain_dep ⟨A',g,r,tuple,run,first⟩ := fillₛ co_sequence_l via []
-  obtain_dep ⟨D,Y,unionY,read,elemY,countY⟩ := run.union_l hZFC hω
-  obtain_dep ⟨xy,keep⟩ := run.protect_l 𝕀 Z₀ hω unionY read first tuple
+  haveₛ⟨A',g,r,tuple,run,first⟩ := co_sequence_l via []
+  haveₛ⟨D,Y,unionY,read,elemY,countY⟩ := run.union_l hZFC hω
+  haveₛ⟨xy,keep⟩ := run.protect_l 𝕀 Z₀ hω unionY read first tuple
   have hit := ch_hit_of_trace_l unionB trace
   refine_pack ⟨χ,H,Y,regular,above,hH,elemY,countY,
     (fun x hx => xy x (sx x ((join x).mpr (Or.inl hx)))),xy _ (sx _ (param 0)),
@@ -95,18 +95,18 @@ theoremₛ sh14_closed_point_l {b S F} (condition : Ct_cond_d 𝕀 ω V b)
     (test : M.IsSetFunctionFromTo 𝕀 F S U) :
     ∃ X, Sh14_d 𝕀 ω η U X ∧ Fs_closed_d 𝕀 ω F X ∧ M.mem b X ∧
       ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-  obtain_dep ⟨c,R,model,relation⟩ := smdl_membership_l 𝕀 Z₀ ⟨η,hη⟩
-  obtain_dep ⟨u,C,Q,T,D,G,skolem⟩ := ssk_exists_l 𝕀 hZFC hω c model.2.1
+  haveₛ⟨c,R,model,relation⟩ := smdl_membership_l 𝕀 Z₀ ⟨η,hη⟩
+  haveₛ⟨u,C,Q,T,D,G,skolem⟩ := ssk_exists_l 𝕀 hZFC hω c model.2.1
   let v : Fin 4 → M.Domain := fun i => [ω,T,G,F].get i
-  obtain_dep ⟨B,finite,members⟩ := ZF.finite_params_l 𝕀 Z₀ hω v
-  obtain_dep ⟨χ,H,Y,regular,above,hH,elemY,countY,byY,hwY,heY,hbY,⟨t,ht,hit⟩,capture⟩ :=
-    (fillₛ sh14_capture_hull_l via [ZF.finite_countable_l 𝕀 Z₀ hω finite])
+  haveₛ⟨B,finite,members⟩ := ZF.finite_params_l 𝕀 Z₀ hω v
+  haveₛ⟨χ,H,Y,regular,above,hH,elemY,countY,byY,hwY,heY,hbY,⟨t,ht,hit⟩,capture⟩ :=
+    sh14_capture_hull_l via [ZF.finite_countable_l 𝕀 Z₀ hω finite]
   have params i : M.mem (v i) Y := byY _ ((members _).mpr ⟨i,rfl⟩)
-  obtain_dep ⟨cH,RH,d,SY,mH,subY,eY⟩ := elemY
-  obtain_dep ⟨X,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) U Y
+  haveₛ⟨cH,RH,d,SY,mH,subY,eY⟩ := elemY
+  haveₛ⟨X,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) U Y
   have xy : M.MemberSubset X Y := fun x hx => ((trace x).mp hx).1
   have xu : M.MemberSubset X U := fun x hx => ((trace x).mp hx).2
-  obtain_dep ⟨j,ji⟩ := countY
+  haveₛ⟨j,ji⟩ := countY
   obtainₛ k, ki := ⟪X ↪ Y⟫ using 𝕀
   have countX := ZF.exists_compositionInjection Z₀ 𝕀 ki ji
   obtainₛ identity, id := ⟪idₛ(ω)⟫ using 𝕀
@@ -117,12 +117,12 @@ theoremₛ sh14_closed_point_l {b S F} (condition : Ct_cond_d 𝕀 ω V b)
     rintro x ⟨n,s,t,p,hn,fs,ht,pair,edge⟩
     exact (trace x).mpr ⟨closedY x ⟨n,s,t,p,hn,fs.mono_target_l 𝕀 xy,ht,pair,edge⟩,
       skolem.graph.output_mem_of_pairMember edge⟩
-  obtain_dep ⟨dX,RX,sx,ex⟩ := fillₛ selem_of_skolem_l via
+  haveₛ⟨dX,RX,sx,ex⟩ := selem_of_skolem_l via
     [Z₀, skolem.codes, skolem.point_mem_l 𝕀 Z₀ hω model closedX, skolem.closed_l 𝕀 xu closedX]
   have captureX : ∀ i ε W D, Rd_entry_d i ε η → V_d 𝕀 ε W →
       M.mem D X → M.MemberSubset D W → Ct_predense_d 𝕀 ω W D → Ch_capture_d D X := by
     intro i ε W D edge rankW hD subD dense
-    obtain_dep ⟨b',hbD,hbY',t',ht',hit'⟩ := fillₛ capture via [xy _ hD]
+    haveₛ⟨b',hbD,hbY',t',ht',hit'⟩ := capture via [xy _ hD]
     have hbW := subD b' hbD
     haveₛ low := cover via [edge]
     have vt := v_transitive_l 𝕀 rankW
@@ -145,12 +145,12 @@ theoremₛ sh14_below_stationary_l .. (condition) :
   have read X : M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
     exact (sep X).trans ((and_congr (hP X) Iff.rfl).trans
       ⟨And.right,fun h => ⟨h.1.1.subset_l 𝕀,h⟩⟩)
-  obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l 𝕀 Z₀ hω U
+  haveₛ⟨S,space⟩ := ZF.fseq_space_exists_l 𝕀 Z₀ hω U
   have meet F (test : M.IsSetFunctionFromTo 𝕀 F S U) : ∃ X, M.mem X A ∧ Fs_closed_d 𝕀 ω F X := by
-    obtain_dep ⟨X,good,closed,hb,hit⟩ := fillₛ sh14_closed_point_l via []
+    haveₛ⟨X,good,closed,hb,hit⟩ := sh14_closed_point_l via []
     exact ⟨X,(read X).mpr ⟨good,hb,hit⟩,closed⟩
   obtainₛ F, constant, _ := ⟪S ↦ η⟫ using 𝕀
-  obtain_dep ⟨X,hX,_⟩ := meet F constant
+  haveₛ⟨X,hX,_⟩ := meet F constant
   exact ⟨S,A,⟨⟨space,fun X hX => ((read X).mp hX).1.1.subset_l 𝕀,⟨X,hX⟩,meet⟩,
     fun X hX => ((read X).mp hX).1.2.1⟩,read⟩
 
@@ -164,20 +164,20 @@ theoremₛ sh14_stationary_l :
     (sep X).trans ⟨And.right, fun h => ⟨h.1.subset_l 𝕀, h⟩⟩
   have below b (condition : Ct_cond_d 𝕀 ω V b) : ∃ T B, Cs_stationary_d 𝕀 ω U T B ∧
       M.MemberSubset B A ∧ Ft_le_d (M := M) B b := by
-    obtain_dep ⟨T,B,stationary,member⟩ := fillₛ sh14_below_stationary_l via []
-    obtain_dep ⟨_,W,_,unionB,_⟩ := condition.1
+    haveₛ⟨T,B,stationary,member⟩ := sh14_below_stationary_l via []
+    haveₛ⟨_,W,_,unionB,_⟩ := condition.1
     haveₛ hWV := ft_support_rank_l via [Z₀, condition.1.1]
     refine_pack ⟨T,B,stationary,(fun X hX => (read X).mpr ((member X).mp hX).1),
       U,W,stationary.1.union_l 𝕀 Z₀ hω,unionB,
       (fun x hx => cover o δ V eδ rank x (v_transitive_l 𝕀 rank W hWV x hx)),?_⟩
     intro X hX
-    obtain_dep ⟨_,_,t,ht,hit⟩ := (member X).mp hX
+    haveₛ⟨_,_,t,ht,hit⟩ := (member X).mp hX
     refine ⟨t,ht,fun x => ⟨fun hx => ⟨hit.1 x hx,(unionB x).mpr (hit.2.1 x hx)⟩,?_⟩⟩
     rintro ⟨hxX,hxW⟩
     balance [hit.2.2] via [(unionB x).mp hxW]
-  obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := woodin o δ eδ
-  obtain_dep ⟨Q,_,carrier,_,_,b,hb⟩ := ct_rank_exists_l hZFC hω regular.isLimitOrdinal rank
-  obtain_dep ⟨S,B,stationary,sub,_⟩ := below b ((carrier b).mp hb)
+  haveₛ⟨_,_,_,_,regular,_,_,_⟩ := woodin o δ eδ
+  haveₛ⟨Q,_,carrier,_,_,b,hb⟩ := ct_rank_exists_l hZFC hω regular.isLimitOrdinal rank
+  haveₛ⟨S,B,stationary,sub,_⟩ := below b ((carrier b).mp hb)
   exact ⟨S,A,⟨stationary.1.mono_l 𝕀 sub (fun X hX => ((read X).mp hX).1.subset_l 𝕀),
     fun X hX => ((read X).mp hX).2.1⟩,read,below⟩
 

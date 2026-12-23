@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Presentation
 import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Automorphism.RealSetName
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Cohen 行交换
 交换指标的两行，保持自然数列与该列的值。整个作用图由地模型的分离与替换构造。
@@ -23,24 +24,24 @@ set_predicate Cs_move_d / cs_move_m (i j p q) in M :=
 variable {i j a b c v w t p q : M.Domain}
 
 theoremₛ Cs_cell_d.symm_l (h : Cs_cell_d i j a b) : Cs_cell_d i j b a := by
-  obtain_dep ⟨x, y, n, ha, hb, h⟩ := h
+  haveₛ⟨x, y, n, ha, hb, h⟩ := h
   exact_pack ⟨y, x, n, hb, ha, h.symm_l⟩
 
 theoremₛ Cs_cell_d.unique_l (hE : Extensional M)
     (h) (k : Cs_cell_d i j a c) : b = c := by
-  obtain_dep ⟨x, y, n, ha, hb, h⟩ := h
-  obtain_dep ⟨x', z, n', ha', hc, k⟩ := k
+  haveₛ⟨x, y, n, ha, hb, h⟩ := h
+  haveₛ⟨x', z, n', ha', hc, k⟩ := k
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M ha ha'
   exact kpair_unique_l M hE ((h.unique_l k) ▸ hb) hc
 
 theoremₛ Cs_pair_d.symm_l (h : Cs_pair_d i j v w) : Cs_pair_d i j w v := by
-  obtain_dep ⟨a, b, c, hv, hw, h⟩ := h
+  haveₛ⟨a, b, c, hv, hw, h⟩ := h
   exact_pack ⟨b, a, c, hw, hv, h.symm_l⟩
 
 theoremₛ Cs_pair_d.unique_l (hE)
     (h : Cs_pair_d i j v w) (k : Cs_pair_d i j v t) : w = t := by
-  obtain_dep ⟨a, b, c, hv, hw, h⟩ := h
-  obtain_dep ⟨a', b', d, hv', ht, k⟩ := k
+  haveₛ⟨a, b, c, hv, hw, h⟩ := h
+  haveₛ⟨a', b', d, hv', ht, k⟩ := k
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
   exact kpair_unique_l M hE ((h.unique_l hE k) ▸ hw) ht
 
@@ -52,7 +53,7 @@ theoremₛ Cs_move_d.entry_l (hE) (hP : ∀ a b, ∃ p, KPair_d M p a b)
     obtainₛ w from hP b c
     exact ⟨w, hw, (h w).mpr ⟨v, vp, a, b, c, hv, hw, ab⟩⟩
   · rintro ⟨w, hw, wq⟩
-    obtain_dep ⟨v, vp, a', b', d, hv, hw', ab'⟩ := (h w).mp wq
+    haveₛ⟨v, vp, a', b', d, hv, hw', ab'⟩ := (h w).mp wq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hw hw'
     have e := ab'.symm_l.unique_l hE ab.symm_l
     exact ⟨v, e ▸ hv, vp⟩
@@ -67,7 +68,7 @@ include hZF
 private theoremₛ cs_cell_total_l (hX : M.IsCartesianProduct I X κ ω)
     (hi : M.mem i κ) (hj : M.mem j κ) (ha : M.mem a X) :
     ∃ b, M.mem b X ∧ Cs_cell_d i j a b := by
-  obtain_dep ⟨x, hx, n, hn, ha⟩ := (hX a).mp ha
+  haveₛ⟨x, hx, n, hn, ha⟩ := (hX a).mp ha
   have swap : ∃ y, M.mem y κ ∧ Swap_val_d i j x y := by
     classical
     by_cases xi : x = i
@@ -75,15 +76,15 @@ private theoremₛ cs_cell_total_l (hX : M.IsCartesianProduct I X κ ω)
     by_cases xj : x = j
     · exact ⟨i, hi, Or.inr (Or.inl ⟨xj, rfl⟩)⟩
     exact ⟨x, hx, Or.inr (Or.inr ⟨xi, xj, rfl⟩)⟩
-  obtain_dep ⟨y, hy, xy⟩ := swap
+  haveₛ⟨y, hy, xy⟩ := swap
   obtainₛ b from (I).total y n
   exact_pack ⟨b, (hX b).mpr ⟨y, hy, n, hn, hb⟩, x, y, n, ha, hb, xy⟩
 
 private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
     ∃ q, Cs_move_d i j p q ∧ Cs_move_d i j q p ∧ Fn_d I ω X Y q := by
   have total {v} (hv : M.mem v p) : ∃ w, Cs_pair_d i j v w := by
-    obtain_dep ⟨a, c, hv'⟩ := hp.1.1.1 v hv
-    obtain_dep ⟨b, _, ab⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ⟨v, hv', hv⟩).1
+    haveₛ⟨a, c, hv'⟩ := hp.1.1.1 v hv
+    haveₛ⟨b, _, ab⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ⟨v, hv', hv⟩).1
     obtainₛ w from (I).total b c
     balance via []
   letₛ q := ⟪v ∈ p ↦ w | Cs_pair_d(i, j, v, w)⟫
@@ -93,15 +94,15 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
     intro v
     constructor
     · intro vp
-      obtain_dep ⟨w, vw⟩ := total vp
+      haveₛ⟨w, vw⟩ := total vp
       balance [vw.symm_l]
     · rintro ⟨w, wq, wv⟩
-      obtain_dep ⟨t, tp, tw⟩ := (f w).mp wq
+      haveₛ⟨t, tp, tw⟩ := (f w).mp wq
       balance [tw.symm_l.unique_l, hZF.1]
   have edge {b c} (e : Entry_d M b c q) :
       ∃ a, Entry_d M a c p ∧ Cs_cell_d i j a b := by
-    obtain_dep ⟨w, hw, wq⟩ := e
-    obtain_dep ⟨v, vp, a, b', c', hv, hw', ab⟩ := (f w).mp wq
+    haveₛ⟨w, hw, wq⟩ := e
+    haveₛ⟨v, vp, a, b', c', hv, hw', ab⟩ := (f w).mp wq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hw hw'
     exact ⟨a, ⟨v, hv, vp⟩, ab⟩
   have hqf : Pfn_d I X Y q := by
@@ -109,12 +110,12 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
     · intro w wq
       balance via [f]
     · intro b c d bc bd
-      obtain_dep ⟨a, ac, ab⟩ := edge bc
-      obtain_dep ⟨a', ad, ab'⟩ := edge bd
+      haveₛ⟨a, ac, ab⟩ := edge bc
+      haveₛ⟨a', ad, ab'⟩ := edge bd
       exact hp.1.1.2 a c d ac ((ab'.symm_l.unique_l hZF.1 ab.symm_l) ▸ ad)
     · intro b c bc
-      obtain_dep ⟨a, ac, ab⟩ := edge bc
-      obtain_dep ⟨b', hb, ab'⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ac).1
+      haveₛ⟨a, ac, ab⟩ := edge bc
+      haveₛ⟨b', hb, ab'⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ac).1
       exact ⟨(ab'.unique_l hZF.1 ab) ▸ hb, (hp.1.2 a c ac).2⟩
   obtainₛ J, fn, edge' := ⟪w ∈ q ↦ v ∈ p | v ∈ p ∧ Cs_pair_d(i, j, w, v)⟫ using I
   case total => exact fun w hw => ((f w).mp hw).elim fun v ⟨hv, vw⟩ => ⟨v, ⟨hv, vw.symm_l⟩⟩
@@ -125,7 +126,7 @@ private theoremₛ cs_move_exists_l (hX hi hj) (hp : Fn_d I ω X Y p) :
     obtain ⟨_, hw⟩ := (edge' w v).mp e₁
     obtain ⟨_, ht⟩ := (edge' t v).mp e₂
     exact hw.2.symm_l.unique_l hZF.1 ht.2.symm_l
-  obtain_dep ⟨n, hn, H, hH⟩ := hp.2
+  haveₛ⟨n, hn, H, hH⟩ := hp.2
   exact_pack ⟨q, f, g, hqf, n, hn, ZF.exists_compositionInjection hZF I hJ hH⟩
 
 /-- 行交换是实际的地模型自动同构；反向包含序逐条传递。 -/
@@ -138,7 +139,7 @@ theoremₛ cohen_row_swap_l {B R} (hX)
     hZF.1.eq_of_same_members _ _ (fun v => (f v).trans (g v).symm)
   have total p (hp : M.mem p B) :
       ∃ q, M.mem q B ∧ Cs_move_d i j p q ∧ Cs_move_d i j q p := by
-    obtain_dep ⟨q, f, g, hq⟩ := cs_move_exists_l hZF hX hi hj ((hB p).mp hp)
+    haveₛ⟨q, f, g, hq⟩ := cs_move_exists_l hZF hX hi hj ((hB p).mp hp)
     exact ⟨q, (hB q).mpr hq, f, g⟩
   obtainₛ F, hF, h := ⟪p ∈ B ↦ q ∈ B | Cs_move_d(i, j, p, q)⟫ using I
   case bound =>
@@ -151,13 +152,13 @@ theoremₛ cohen_row_swap_l {B R} (hX)
   have mono {p q r s} (f : Cs_move_d i j p r) (g : Cs_move_d i j q s)
       (h : M.MemberSubset p q) : M.MemberSubset r s := by
     intro w hw
-    obtain_dep ⟨v, vp, vw⟩ := (f w).mp hw
+    haveₛ⟨v, vp, vw⟩ := (f w).mp hw
     exact (g w).mpr ⟨v, h v vp, vw⟩
   refine ⟨F, aut_of_bij_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ⟨⟨hF, ?_⟩, ?_⟩ ?_ ?_, e⟩
   · intro p q s ps qs
     balance [unique, rev]
   · intro q hq
-    obtain_dep ⟨p, hp, _, f⟩ := total q hq
+    haveₛ⟨p, hp, _, f⟩ := total q hq
     balance via []
   · intro p q r s pr qs
     rw [hR p q, hR r s]
@@ -188,7 +189,7 @@ theoremₛ cs_fresh_l (hZFC : M.Models ZFC) {p} (hω : M.IsOmega ω)
     induction L with
     | nil => exact ⟨p, hp, fun _ h => h, fun _ h => (List.not_mem_nil h).elim⟩
     | cons i L ih =>
-      obtain_dep ⟨S, hS, hsub, hL⟩ := ih
+      haveₛ⟨S, hS, hsub, hL⟩ := ih
       obtainₛ a from J.total i ω
       obtainₛ v from J.total a ω
       letₛ T := ⟪S ∪ {v}⟫
@@ -196,16 +197,16 @@ theoremₛ cs_fresh_l (hZFC : M.Models ZFC) {p} (hω : M.IsOmega ω)
       intro j hj
       rcases List.mem_cons.mp hj with rfl | hj
       · exact_pack ⟨v, (hT v).mpr (Or.inr rfl), a, ω, ω, hv, ha⟩
-      · obtain_dep ⟨w, hw, hwj⟩ := hL j hj
+      · haveₛ⟨w, hw, hwj⟩ := hL j hj
         balance via []
-  obtain_dep ⟨S, hS, hpS, hL⟩ := cover
+  haveₛ⟨S, hS, hpS, hL⟩ := cover
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
   let φ : BinarySchema 0 := { code := closedₛ cs_used_m (.bound 1) .newest }
   have hφ i v : φ.denote ρ i v ↔ Cs_used_d M i v := readₛ cs_used_sat_l hZF.1 _ _ _
-  obtain_dep ⟨j, hj, hS'⟩ := ZFC.finite_avoid_l J hZFC hω hS φ ρ (by
+  haveₛ⟨j, hj, hS'⟩ := ZFC.finite_avoid_l J hZFC hω hS φ ρ (by
     intro i j v _ _ _ hi hj
-    obtain_dep ⟨a, n, c, hv, ha⟩ := (hφ i v).mp hi
-    obtain_dep ⟨b, m, d, hv', hb⟩ := (hφ j v).mp hj
+    haveₛ⟨a, n, c, hv, ha⟩ := (hφ i v).mp hi
+    haveₛ⟨b, m, d, hv', hb⟩ := (hφ j v).mp hj
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
     chaseₛ)
   refine ⟨j, hj, ?_, fun v hv h => hS' v (hpS v hv) ((hφ j v).mpr h)⟩
@@ -221,17 +222,17 @@ theoremₛ cs_common_l (hω)
     ∃ r, M.mem r B ∧ Entry_d M r p R ∧ Entry_d M r q R := by
   have agree : Agree_d I p q := by
     intro a c d ac ad
-    obtain_dep ⟨w, hw, wq⟩ := ad
-    obtain_dep ⟨v, vp, b, a', e, hv, hw', ba⟩ := (h w).mp wq
+    haveₛ⟨w, hw, wq⟩ := ad
+    haveₛ⟨v, vp, b, a', e, hv, hw', ba⟩ := (h w).mp wq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hw hw'
-    obtain_dep ⟨x, y, n, hb, ha, xy⟩ := ba
+    haveₛ⟨x, y, n, hb, ha, xy⟩ := ba
     rcases xy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨_, _, rfl⟩
-    · obtain_dep ⟨t, ht, tp⟩ := ac
+    · haveₛ⟨t, ht, tp⟩ := ac
       exact (fresh t tp ⟨a, n, c, ht, ha⟩).elim
     · exact (fresh v vp ⟨b, n, d, hv, hb⟩).elim
     · have eq := kpair_unique_l M hZF.1 hb ha
       exact ((hB p).mp hp).1.1.2 a c d ac ⟨v, eq ▸ hv, vp⟩
-  obtain_dep ⟨r, hr, sub⟩ := ZF.fn_union_l I hZF hω ((hB p).mp hp) ((hB q).mp hq) agree
+  haveₛ⟨r, hr, sub⟩ := ZF.fn_union_l I hZF hω ((hB p).mp hp) ((hB q).mp hq) agree
   have hr' := (hB r).mpr hr
   balance [sub.1]
 

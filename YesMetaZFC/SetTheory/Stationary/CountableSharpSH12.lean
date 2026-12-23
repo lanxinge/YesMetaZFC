@@ -9,6 +9,7 @@ import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 import YesMetaZFC.SetTheory.Stationary.CountableSharpForce
 import YesMetaZFC.SetTheory.Stationary.CountableSharpShortSyntax
 import YesMetaZFC.Model.SetTheory.ProjectReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpIdentification
 /-! # 从上方塔和共同坍缩构造原地面 SH12 -/
@@ -41,57 +42,56 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I zC
   have wm : M.mem ω m := by
-    obtain_dep ⟨_,w,_,hw',hm,_,_,_⟩ := meas
+    haveₛ⟨_,w,_,hw',hm,_,_,_⟩ := meas
     have eq := hw'.eq_l Z.1 hw
     exact eq ▸ hm
   have ωW := ZF.v_ordinal_mem_l I Z rank wm
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv ωW)
   have μm := reg.isCardinal.1.transitive α αm μ μa
-  obtain_dep ⟨B,T,carrier,order,O,_⟩ := ft_rank_exists_l Z hw reg.isLimitOrdinal rank
-  obtain_dep ⟨U,a,pow,cond,compatible,ctx⟩ := fillₛ sh14_context_l via [reg.isLimitOrdinal]
+  haveₛ⟨B,T,carrier,order,O,_⟩ := ft_rank_exists_l Z hw reg.isLimitOrdinal rank
+  haveₛ⟨U,a,pow,cond,compatible,ctx⟩ := sh14_context_l via [reg.isLimitOrdinal]
   have aB := (carrier a).mpr cond.1
-  obtain_dep ⟨G,g,ga⟩ := internal_generic_l O u onto aB (fun h => KP.mem_irrefl_d (ZF.modelsKP Z) B (h ▸ aB))
+  haveₛ⟨G,g,ga⟩ := internal_generic_l O u onto aB (fun h => KP.mem_irrefl_d (ZF.modelsKP Z) B (h ▸ aB))
   let h := ctx G g ga
   let E := extension_l M Z B T B G
   let ZE := preserves_zf_l O Z g
-  obtain_dep ⟨e,ei,ef,eg,P₀,tr,fixed,height,np,model,trace,_,_,A₀,q,C,S,F,qu,iso⟩ :=
-    (fillₛ fe_extension_bounded_l via [])
-  obtain_dep ⟨H,hH,_⟩ := g.value_set_l Z O e eg
-  obtain_dep ⟨w,iw⟩ := cr_image_total_l zC h ω
-  obtain_dep ⟨t,it⟩ := cr_image_total_l zC h m
-  obtain_dep ⟨b,ib⟩ := cr_image_total_l zC h W
-  obtain_dep ⟨C₀,S₀,j,D,f,lo,map,rel,nd,modelD⟩ := fillₛ cr_rank_collapse_l via []
-  obtain_dep ⟨Q,R₀,poset⟩ := fillₛ cc_order_l via []
-  obtain_dep ⟨p,hp,top⟩ := fillₛ cc_top_l via []
+  haveₛ⟨e,ei,ef,eg,P₀,tr,fixed,height,np,model,trace,_,_,A₀,q,C,S,F,qu,iso⟩ := fe_extension_bounded_l via []
+  haveₛ⟨H,hH,_⟩ := g.value_set_l Z O e eg
+  haveₛ⟨w,iw⟩ := cr_image_total_l zC h ω
+  haveₛ⟨t,it⟩ := cr_image_total_l zC h m
+  haveₛ⟨b,ib⟩ := cr_image_total_l zC h W
+  haveₛ⟨C₀,S₀,j,D,f,lo,map,rel,nd,modelD⟩ := cr_rank_collapse_l via []
+  haveₛ⟨Q,R₀,poset⟩ := cc_order_l via []
+  haveₛ⟨p,hp,top⟩ := cc_top_l via []
   have pn : p ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP ZE) Q (eq ▸ hp)
   let dflt : Quot (Name_eq_d M B T B G) := e o
   let v (i : Nat) : Quot (Name_eq_d M B T B G) := if en : Name_d M B (u i) then
     Quot.mk (Name_eq_d M B T B G) ⟨u i,en⟩ else dflt
   have ev : Function.Surjective v := by
     intro x
-    obtain_dep ⟨τ,τn,τv⟩ := value_name_l x
-    obtain_dep ⟨i,eq⟩ := onto τ
+    haveₛ⟨τ,τn,τv⟩ := value_name_l x
+    haveₛ⟨i,eq⟩ := onto τ
     refine ⟨i,?_⟩
     subst τ
     dsimp only [v]
     rw [dite_eq_left τn]
     obtain ⟨_,rfl⟩ := τv
     rfl
-  obtain_dep ⟨G',g',_⟩ := internal_generic_l poset.order v ev hp pn
-  obtain_dep ⟨_,_,jH,H,_,gH,A_H,av,l,k,γ,D_H,_,_,_,_,_,_,_,γm,μγ,maps,kg,regH,sizeH,short,_,_,
+  haveₛ⟨G',g',_⟩ := internal_generic_l poset.order v ev hp pn
+  haveₛ⟨_,_,jH,H,_,gH,A_H,av,l,k,γ,D_H,_,_,_,_,_,_,_,γm,μγ,maps,kg,regH,sizeH,short,_,_,
     w,J,d,Jg,dg,Cρ,root,_,decision,eq,_⟩ :=
     cr_rank_sharp_l zC h ZE e ei ef hH inc meas acc μm qu iso lo map ib rel nd modelD tr fixed height model
       trace product name pW rW poset g'
   let ZU := preserves_zf_l (product.order_l Z) Z gH
-  obtain_dep ⟨p',pg⟩ := gH.inhabited
-  obtain_dep ⟨k',ck,kf,ki⟩ := check_map_l (product.order_l Z) Z gH pg
+  haveₛ⟨p',pg⟩ := gH.inhabited
+  haveₛ⟨k',ck,kf,ki⟩ := check_map_l (product.order_l Z) Z gH pg
   have same (x : M.Domain) : k' x = k x := by
     exact ((gval_check_map_l (product.order_l Z) Z gH pg k' ck x (k' x)).mpr rfl).unique_l
       (product.order_l Z) Z gH (kg x)
-  obtain_dep ⟨_,_,_,_,_,B,S',X,c,R',H',space',tc,lev,src,tasks,bp,ind,ready,hSW,F',U',en,incr,meas',large⟩ := root
+  haveₛ⟨_,_,_,_,_,B,S',X,c,R',H',space',tc,lev,src,tasks,bp,ind,ready,hSW,F',U',en,incr,meas',large⟩ := root
   have ab := baire_unique_l I Z.1 space' space
   subst B
-  obtain_dep ⟨_,_,_,_,_,_,_,_,wγH,_,realsH,_⟩ := short
+  haveₛ⟨_,_,_,_,_,_,_,_,wγH,_,realsH,_⟩ := short
   have wγ : M.mem ω γ := (image_member_l k' ki kf).mp (by simpa only [same] using wγH)
   have regαH := small_regular_l (product.order_l Z) zC gH hw wα μa psize pg k' ki kf ck regα
   have k'g a := (gval_check_map_l (product.order_l Z) Z gH pg k' ck a (k' a)).mpr rfl
@@ -124,8 +124,7 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   refine ⟨Jg,dg,tasks,source,fun r => (cr_decision_top_l Z decision).trans ⟨fun h => (sameTop r).mp h.2,?_⟩⟩
   intro top
   have top₀ := (sameTop r).mpr top
-  obtain_dep ⟨_,_,_,_,_,J',_,_,_,_,_,tasks',hr,_⟩ :=
-    (cr_top_query_l Z hw fn product name gH k' k'g av).mp top₀
+  haveₛ⟨_,_,_,_,_,J',_,_,_,_,_,tasks',hr,_⟩ := (cr_top_query_l Z hw fn product name gH k' k'g av).mp top₀
   exact ⟨(fillₛ tasks.image_mem_of_base_l via [Z, r]).mp hr,top₀⟩
 
 end YesMetaZFC.SetTheory.Stationary
@@ -237,7 +236,7 @@ theoremₛ Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α
       ∀ r, M.mem r D ↔ Cr_top_d ω α P R σ r := by
   let Z := ZFC.models_zf_l zC
   let a : Fin 13 → M.Domain := fun i => [ω,η,L,ρ,m,W,P,R,σ,A,α,μ,S].get i
-  obtain_dep ⟨U,elem,params,ext,u,onto⟩ := countable_parameters_l M zC.1 a
+  haveₛ⟨U,elem,params,ext,u,onto⟩ := countable_parameters_l M zC.1 a
   let N := reduct U.structure_m
   let nC := (submodel_models_l U elem zC.1 ZFC).mpr zC
   let NZ := ZFC.models_zf_l nC
@@ -258,21 +257,21 @@ theoremₛ Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α
       change M.mem q.val p.val at qp
       exact eq ▸ qp
   have ax := na acc (ξ.bound 5) rfl
-  obtain_dep ⟨o,empty,oω⟩ := sel.omega.1.1
+  haveₛ⟨o,empty,oω⟩ := sel.omega.1.1
   chaseₛ [sel.heights] at o as ⟨δ,_,od⟩
-  obtain_dep ⟨V,low⟩ := ZF.v_exists_l I NZ (sel.woodin o δ od |>.elim fun w h =>
+  haveₛ⟨V,low⟩ := ZF.v_exists_l I NZ (sel.woodin o δ od |>.elim fun w h =>
     h.elim fun X hs => hs.2.2.1.isCardinal.1)
-  obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I NZ sel.limit.1
-  obtain_dep ⟨J,D,tasks,sharp,law⟩ := sh12_countable_l nC u onto sel.omega sel.heights sel.woodin sel.step
+  haveₛ⟨K,rK⟩ := ZF.v_exists_l I NZ sel.limit.1
+  haveₛ⟨J,D,tasks,sharp,law⟩ := sh12_countable_l nC u onto sel.omega sel.heights sel.woodin sel.step
     empty od low sel.limit rK sel.bound sel.rank sel.below sel.measurable ax sel.product sel.name
     sel.pW sel.rW sel.reals sel.above sel.αm sel.regular sel.μa sel.psize sel.asize sel.support sel.sW sel.sσ sel.ssize
   let φ := sh12_result_m (.bound 0 : Term 13) (.bound 9) (.bound 10) (.bound 6) (.bound 7) (.bound 8)
   have closed : φ.FreeClosed := by balance [sh12_result_m_freeClosed, Eq.refl]
   have valid := (sh12_result_sat_l NZ ξ ..).mpr ⟨J,D,tasks,sharp,law⟩
-  obtain_dep ⟨J,D,tasks,sharp,law⟩ := (sh12_result_sat_l Z η ..).mp
+  haveₛ⟨J,D,tasks,sharp,law⟩ := (sh12_result_sat_l Z η ..).mp
     ((submodel_formula_l U elem zC.1 ext φ closed ξ).mp valid)
   have sub : M.MemberSubset D J := by
-    obtain_dep ⟨_,_,_,_,_,_,J',_,_,_,_,_,_,_,t,_,_,_,bp,_⟩ := sharp
+    haveₛ⟨_,_,_,_,_,_,J',_,_,_,_,_,_,_,t,_,_,_,bp,_⟩ := sharp
     have eq := tasks.unique_l Z.1 t
     exact fun r hr => eq.symm ▸ ((bp r).mp hr).1
   let I₀ := kp_pair_l (ZF.modelsKP Z)
@@ -282,15 +281,15 @@ theoremₛ Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α
   have real x (_ : Relative.La_d S₀ x) : Fn0_d ω ω x ↔ M.mem x A :=
     ⟨fun h => (b.reals.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((b.reals.2 x).mp h)⟩
-  obtain_dep ⟨D₀,measured,long⟩ := cr_measured_sharp_l zC b.omega std tc real b.measurable
+  haveₛ⟨D₀,measured,long⟩ := cr_measured_sharp_l zC b.omega std tc real b.measurable
     b.αm b.above b.regular b.μa b.asize
   have eq := Cr_sharp_club_d.eq_l Z b.regular measured sharp
   subst D₀
   -- 反射所得的 D 本身给出决定证书，只需恢复顶条件的规范检查名。
   obtainₛ o, empty := ⟪∅[M]⟫
   have top := (b.product.empty_top_l Z b.omega empty).1
-  obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z top ω
-  obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z top α
+  haveₛ⟨s,cs,_,_⟩ := zf_check_l M Z top ω
+  haveₛ⟨t,ct,_,_⟩ := zf_check_l M Z top α
   refine_pack ⟨J,D,tasks,sharp,⟨o,s,t,empty,cs,ct,fun r => ?_⟩,long,law⟩
   have read := cr_top_checks_l Z (P := P) (R := R) (σ := σ) (r := r) empty cs ct
   exact ⟨fun h => ⟨sub r h,read.mp ((law r).mp h)⟩,fun h => (law r).mpr (read.mpr h.2)⟩

@@ -21,7 +21,7 @@ theoremₛ Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d 
   have ht := v_transitive_l I rank
   have hk := strong.above κ hκL
   obtainₛ P, power := ⟪𝒫(κ)⟫
-  obtain_dep ⟨U,measure,maximal,nonprincipal⟩ := fillₛ ed_critical_measure_l via
+  haveₛ⟨U,measure,maximal,nonprincipal⟩ := ed_critical_measure_l via
     [strong.embedding, strong.transitive, strong.critical, v_power_mem_l I rank limit strong.critical.source power]
   haveₛ complete := ed_complete_l via [strong.embedding, strong.transitive, strong.critical, strong.critical.image]
   exact_pack ⟨(fillₛ ed_cardinal_l via [I, strong.critical.ordinal]),
@@ -31,12 +31,12 @@ theoremₛ Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d 
 theoremₛ Wd_closed_strength_d.low_fixed_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
     (hκL) {W} (rankW : V_d I κ W) :
     ∀ x, M.mem x W → Rd_entry_d x x i := by
-  obtain_dep ⟨c,d,mx,mn,map,_,_⟩ := strong.models
+  haveₛ⟨c,d,mx,mn,map,_,_⟩ := strong.models
   have hκδ := ZF.v_ordinal_height_l hZF rank strong.critical.ordinal strong.critical.source
   haveₛ hWX := ZF.v_mem_l via [rank]
   have hWN := strong.cover W (fillₛ ZF.v_mem_l via [rankV])
-  obtain_dep ⟨P,F,hPX,hFX,histX,_⟩ := fillₛ vr_source_l via [hκδ]
-  obtain_dep ⟨Q,G,hQV,hGV,histN,_⟩ := fillₛ vr_source_l via [hκL]
+  haveₛ⟨P,F,hPX,hFX,histX,_⟩ := vr_source_l via [hκδ]
+  haveₛ⟨Q,G,hQV,hGV,histN,_⟩ := vr_source_l via [hκL]
   exact map.rank_fixed_l hZF hω (v_transitive_l I rank) strong.transitive mx mn strong.critical.image
     strong.critical.fixed hWX ⟨P,F,hPX,hFX,fun t _ => histX t⟩ hWN
     ⟨Q,G,strong.cover Q hQV,strong.cover G hGV,fun t _ => histN t⟩
@@ -46,16 +46,16 @@ theoremₛ Wd_closed_strength_d.small_image_l {A B μ} (hμ : M.mem μ κ)
     (hA : M.mem A X) (small : M.CardinalLessOrEqual I A μ) (image : Rd_entry_d A B i) :
     ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g B μ ∧
       ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
-  obtain_dep ⟨_,_,mx,mn,map,_,_⟩ := strong.models
+  haveₛ⟨_,_,mx,mn,map,_,_⟩ := strong.models
   have tx := v_transitive_l I rank
-  obtain_dep ⟨f,fi⟩ := small
+  haveₛ⟨f,fi⟩ := small
   have hμX := tx κ strong.critical.source μ hμ
-  obtain_dep ⟨Q,hQ,aQ,mQ⟩ := v_joint_bound_l I rank hA hμX
+  haveₛ⟨Q,hQ,aQ,mQ⟩ := v_joint_bound_l I rank hA hμX
   have hf : M.mem f X := v_relation_mem_l I rank limit hQ (fun p hp => by
-    obtain_dep ⟨x,n,pair⟩ := fi.1.1.1 p hp
+    haveₛ⟨x,n,pair⟩ := fi.1.1.1 p hp
     have edge : Rd_entry_d x n f := ⟨p,pair,hp⟩
     exact ⟨x,aQ x (by chaseₛ),n,mQ n (by chaseₛ),pair⟩)
-  obtain_dep ⟨g,hg,_,gi,read⟩ := map.index_image_l hZF hω tx strong.transitive mx mn image (strong.critical.fixed μ hμ)
+  haveₛ⟨g,hg,_,gi,read⟩ := map.index_image_l hZF hω tx strong.transitive mx mn image (strong.critical.fixed μ hμ)
     (fun n hn => strong.critical.fixed n (strong.critical.ordinal.transitive μ hμ n hn)) hf
     (strong.critical.ordinal.mem hμ) fi
   balance via []
@@ -73,12 +73,12 @@ theoremₛ Wd_closed_strength_d.small_low_trace_l (rankV limitL hκL) {K K' A B 
     ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g B μ ∧
       (∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i) ∧
       ∀ y, M.mem y B ∧ M.mem y K' ↔ M.mem y A ∧ M.mem y K := by
-  obtain_dep ⟨_,_,mx,mn,map,_,_⟩ := strong.models
-  obtain_dep ⟨g,hg,gi,read⟩ := fillₛ strong.small_image_l via []
+  haveₛ⟨_,_,mx,mn,map,_,_⟩ := strong.models
+  haveₛ⟨g,hg,gi,read⟩ := strong.small_image_l via []
   have fixed := strong.low_fixed_l hZF hω rank limit rankV limitL hκL rankK
   refine ⟨g,hg,gi,read,fun y => ⟨?_,?_⟩⟩
   · rintro ⟨hy,hk⟩
-    obtain_dep ⟨x,hx,xy⟩ := (read y).mp hy
+    haveₛ⟨x,hx,xy⟩ := (read y).mp hy
     have hK := (map.member_l I hZF hω mx mn xy imageK).mpr hk
     chaseₛ
   · rintro ⟨hy,hk⟩
@@ -95,15 +95,15 @@ theoremₛ Wd_closed_strength_d.bounded_low_trace_l (rankV limitL hκL) .. (rank
       M.CardinalLessOrEqual I T ω ∧
       (∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K) ∧
       (∀ y, M.mem y Z → M.mem y K → M.mem y P) := by
-  obtain_dep ⟨small,trace⟩ := fillₛ strong.low_trace_l via []
+  haveₛ⟨small,trace⟩ := strong.low_trace_l via []
   obtainₛ C, cap := ⟪z ∈ Z | z ∈ K⟫
   obtainₛ f, fi := ⟪C ↪ Z⟫ using I via (fun y hy => ((cap y).mp hy).1)
-  obtain_dep ⟨g,gi⟩ := count
+  haveₛ⟨g,gi⟩ := count
   haveₛ countC := ZF.exists_compositionInjection via []
   obtainₛ j, ji := ⟪idₛ(C)⟫ using I
   have fn := ji.1.1.mono_target_l I (fun y hy => ((cap y).mp hy).2)
   have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  obtain_dep ⟨β,P,hβ,hP,jp⟩ := ZF.v_small_range_l hZF
+  haveₛ⟨β,P,hβ,hP,jp⟩ := ZF.v_small_range_l hZF
     ((fillₛ strong.measurable_l via []).regular_l I hZF) hωκ countC rankK fn
   refine_pack ⟨β,P,hβ,hP,small,trace,fun y hyZ hyK => ?_⟩
   chaseₛ

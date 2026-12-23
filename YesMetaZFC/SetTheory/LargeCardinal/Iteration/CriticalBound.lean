@@ -23,7 +23,7 @@ theoremₛ It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ}
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (hγ : M.mem γ X)
     (ord : M.IsOrdinal γ) (hκ : M.mem κ X) (lower : M.MemberSubset γ κ) :
     It_lower_d I γ X R κ := by
-  obtain_dep ⟨z, layer, _⟩ := fillₛ rr_layer_mem_l via [ord.transitive]
+  haveₛ⟨z, layer, _⟩ := rr_layer_mem_l via [ord.transitive]
   exact ⟨γ, z, layer, fun x hx => (model.2 x κ).mpr
     ⟨((model.2 x γ).mp hx).1, hκ, lower x ((model.2 x γ).mp hx).2.2⟩⟩
 
@@ -57,7 +57,7 @@ theoremₛ It_extension_d.critical_bound_l {γ α ξ k T Q G E β U Q' G' E'}
   intro i p κ L F entry payload
   by_cases eq : i = ξ
   · exact eq ▸ new p κ L F (eq ▸ entry) payload
-  · obtain_dep ⟨c, X, R, node, model, lower⟩ := old i p κ L F
+  · haveₛ⟨c, X, R, node, model, lower⟩ := old i p κ L F
       ((extension.2.2.2.2.2 i p eq).mp entry) payload
     exact_pack ⟨c, X, R, extension.2.2.1 i c node, model, lower⟩
 

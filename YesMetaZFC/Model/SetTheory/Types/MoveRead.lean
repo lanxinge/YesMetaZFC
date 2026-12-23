@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteTailSource
 import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # V(ν+ω) 中指定序数的完整类型
 
@@ -29,15 +30,15 @@ include hZF in
 theoremₛ li_type_exists_l {ω e γ U D ν} (hω : M.IsOmega ω)
     (hU : V_d I γ U) (hν : M.IsOrdinal ν) (hγν : M.mem γ ν) :
     ∃ t, Li_type_d I ω e U D ν t := by
-  obtain_dep ⟨η, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
+  haveₛ⟨η, sum, _⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
   have hη := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I hν).1.2 _ _ (hω.isOrdinal (ZF.modelsKP hZF)) sum
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
   have hνη := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) sum).mpr
     (Or.inr ⟨z, hzω, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩)
   obtainₛ X from ZF.v_exists_l I hZF hη
   haveₛ point := ZF.v_ordinal_mem_l via []
-  obtain_dep ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨ν, point⟩
-  obtain_dep ⟨t, truth, _⟩ := tt_truth_exists_l I hZF ω c e e ν D
+  haveₛ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨ν, point⟩
+  haveₛ⟨t, truth, _⟩ := tt_truth_exists_l I hZF ω c e e ν D
   exact_pack ⟨t, η, X, c, R, sum, hX, model, point,
     ZF.v_mono_l I hZF hU hX (hη.transitive γ (hη.transitive ν hνη γ hγν)), truth⟩
 
@@ -45,14 +46,14 @@ include hZF in
 /-- 每个固定高度的完整类型唯一，包含全部内部公式码。 -/
 theoremₛ Li_type_d.unique_l {ω e U D ν t u} (hω)
     (h : Li_type_d I ω e U D ν t) (k : Li_type_d I ω e U D ν u) : t = u := by
-  obtain_dep ⟨η, X, c, R, sum, hX, model, _, _, truth⟩ := h
-  obtain_dep ⟨θ, Y, d, S, sum', hY, model', _, _, truth'⟩ := k
-  obtain_dep ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
+  haveₛ⟨η, X, c, R, sum, hX, model, _, _, truth⟩ := h
+  haveₛ⟨θ, Y, d, S, sum', hY, model', _, _, truth'⟩ := k
+  haveₛ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I ν (hω.isOrdinal (ZF.modelsKP hZF))
   have eqη := (unique η sum).trans (unique θ sum').symm
   subst θ
   have eqX := ZF.v_unique_l I hZF hX hY
   subst Y
-  obtain_dep ⟨eqc, eqR⟩ := smem_unique_l I hZF.1 model' model
+  haveₛ⟨eqc, eqR⟩ := smem_unique_l I hZF.1 model' model
   subst d S
   exact hZF.1.eq_of_same_members t u (fun p => (truth p).trans (truth' p).symm)
 
@@ -61,7 +62,7 @@ theoremₛ Li_type_d.realized_l .. (he : ∀ x, ¬ M.mem x e) (heω : M.mem e ω
     (pool : Tt_pool_d I ω e U D) (h) :
     ∃ η X c R, M.IsOrdinalAddition I η ν ω ∧ V_d I η X ∧ Smem_d I c X R ∧
       Tt_realized_d I ω c X R e e ν U D t := by
-  obtain_dep ⟨η, X, c, R, sum, hX, model, point, constants, truth⟩ := h
+  haveₛ⟨η, X, c, R, sum, hX, model, point, constants, truth⟩ := h
   have tuple : Fn0_d e X e := ⟨fun p hp => (he p hp).elim,
     fun i hi => (he i hi).elim, fun i hi => (he i hi).elim⟩
   balance via [model]
@@ -100,7 +101,7 @@ theoremₛ Tt_realized_d.point_congr_l {ω n U D t c X R s δ d Y S r ε}
   have values {c X R s δ} (h : Tt_realized_d Q ω c X R n s δ U D t) :
       ∀ i, Tn_value_d n s δ (v i) ((h.point_env_l Q a ha).bound i).val :=
     Fin.cases (Or.inr (Or.inl ⟨rfl, rfl⟩)) (fun i => Or.inr (Or.inr (hb i)))
-  obtain_dep ⟨p, _, read⟩ := fillₛ tt_fixed_query_l via [h.pool]
+  haveₛ⟨p, _, read⟩ := tt_fixed_query_l via [h.pool]
   exact (fillₛ read via [values h]).symm.trans
     (fillₛ read via [values g])
 
@@ -157,7 +158,7 @@ theoremₛ tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D
     (Fin.cases n (Fin.cases Z (Fin.cases E (Fin.cases δ (Fin.cases e (fun _ => t)))))))))), fun _ => ν⟩
   have ext := rt_model_ext_l hZF.1 T ny
   have add (b : (N).Domain) : (N).IsOrdinalAddition J b ν k ↔ b.val = β := by
-    obtain_dep ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν.val (hω.members_areOrdinals (ZF.modelsKP hZF) k.val hk)
+    haveₛ⟨a, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF Q ν.val (hω.members_areOrdinals (ZF.modelsKP hZF) k.val hk)
     exact (rt_oa_l hZF hη hY ny ν k b hν).trans
       ⟨fun hb => (unique b.val hb).trans (unique β sum).symm, fun eq => eq.symm ▸ sum⟩
   have layer (b V : (N).Domain) (eq : b.val = β) : V_d L b V ↔ V.val = A :=
@@ -186,7 +187,7 @@ theoremₛ tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D
   · intro truth
     let b : (N).Domain := ⟨β, ZF.v_ordinal_mem_l Q hZF hY hβ⟩
     let V : (N).Domain := ⟨A, by balance [ZF.v_mem_l]⟩
-    obtain_dep ⟨h, flat, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
+    haveₛ⟨h, flat, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
     have hhY := v_subset_mem_l Q hY V.property
       (fp_function_rank_l Q hZF hω hA hων (fun i hi => ZF.v_ordinal_mem_l Q hZF hA (hων i (hω.transitive (ZF.modelsKP hZF) _ hn i hi))) flat)
     let h' : (N).Domain := ⟨h, hhY⟩

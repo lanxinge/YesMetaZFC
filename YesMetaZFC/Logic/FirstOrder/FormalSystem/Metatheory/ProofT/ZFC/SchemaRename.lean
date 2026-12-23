@@ -231,7 +231,7 @@ theoremₛ formula_eq_some_iff (targetDepth table hValid) (input output : Tree) 
   · intro h
     have hSome : (formula table input).isSome = true := by rw [h]; rfl
     rw [formula_isSome] at hSome
-    obtain_dep ⟨body, hClosed, hCode⟩ := (SchemaBody.check_eq_true_iff table.length input).mp hSome
+    haveₛ⟨body, hClosed, hCode⟩ := (SchemaBody.check_eq_true_iff table.length input).mp hSome
     haveₛ hOutput := formula_encode_rename via [indexMap targetDepth table hValid]
     rw [encode_indexMap, hCode] at hOutput
     exact ⟨body, hClosed, hCode, Option.some.inj (hOutput.symm.trans h)⟩

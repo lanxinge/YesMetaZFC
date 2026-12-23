@@ -78,8 +78,8 @@ theoremₛ budget_regular_below_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair hKP)
   have hHη := ZFC.inaccessible_hereditary_l I hZFC hω hωη hRegη hStrη hVη
-  obtain_dep ⟨T_A, μ_A, hTA, hμA, hTA_le⟩ := (hHη A_seed).mp hSeedV
-  obtain_dep ⟨μ₁, hμ₁η, hμ₁Inf, hωμ₁, hμA_le⟩ := ZF.common_cardinal_l I hZF hRegη.isCardinal.1 hωη hωη hμA
+  haveₛ⟨T_A, μ_A, hTA, hμA, hTA_le⟩ := (hHη A_seed).mp hSeedV
+  haveₛ⟨μ₁, hμ₁η, hμ₁Inf, hωμ₁, hμA_le⟩ := ZF.common_cardinal_l I hZF hRegη.isCardinal.1 hωη hωη hμA
   obtainₛ θ from ZF.exists_hartogsNumber hZF I μ₁
   have hθReg : M.IsRegularCardinal I θ := by balance [ZFC.hartogs_regular_l]
   have hμ₁_ord := hRegη.isCardinal.1.mem hμ₁η
@@ -87,8 +87,8 @@ theoremₛ budget_regular_below_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hωθ : M.mem ω θ := (hθ.2 ω (hω.isOrdinal hKP)).mpr hωμ₁
   letₛ P₁ := ⟪𝒫(μ₁)⟫
   have hP₁V : M.mem P₁ V_η := by balance [v_power_mem_l, ZF.v_ordinal_mem_l, hRegη.isLimitOrdinal]
-  obtain_dep ⟨ν₀, hν₀η, hPν₀⟩ := ZF.hmem_size_l I hZF ((hHη P₁).mp hP₁V)
-  obtain_dep ⟨lam₀, g, hlam₀η, hlam₀Card, hBij⟩ := ZF.small_enumeration_l I hZF hRegη.isCardinal hν₀η hPν₀
+  haveₛ⟨ν₀, hν₀η, hPν₀⟩ := ZF.hmem_size_l I hZF ((hHη P₁).mp hP₁V)
+  haveₛ⟨lam₀, g, hlam₀η, hlam₀Card, hBij⟩ := ZF.small_enumeration_l I hZF hRegη.isCardinal hν₀η hPν₀
   have hθη : M.mem θ η := by
     rcases KP.ordinal_trichotomy_l hKP hθReg.isCardinal.1 hlam₀Card.1 with rfl | hθl | hlθ
     · exact hlam₀η
@@ -102,13 +102,13 @@ theoremₛ budget_regular_below_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           (ZF.cardinalLess_powerSet hZF I hP₁).1
           (ZF.exists_compositionInjection hZF I hfP.1 hgL))
   obtain ⟨H_θ, hHθ⟩ := ZF.h_exists_l I hZF hθReg.isCardinal
-  obtain_dep ⟨F_T, hFT⟩ := hTA_le
+  haveₛ⟨F_T, hFT⟩ := hTA_le
   obtain ⟨F_μ, hFμ⟩ := hμA_le
   have hSeedH : M.mem A_seed H_θ := (hHθ A_seed).mpr
     ⟨T_A, μ₁, hTA, hμ₁θ, by balance [ZF.exists_compositionInjection]⟩
   obtain ⟨V_θ, hVθ⟩ := ZF.v_exists_l I hZF hθReg.isCardinal.1
   have hHθ_sub : M.MemberSubset H_θ V_θ := fun x hx => by
-    obtain_dep ⟨T_x, μ_x, hTx, hμx, hTx_le⟩ := (hHθ x).mp hx
+    haveₛ⟨T_x, μ_x, hTx, hμx, hTx_le⟩ := (hHθ x).mp hx
     balance [ZF.rk_transitive_bound_l, hTx.1, hθReg.isCardinal, hTx.2.1]
   have hVθV : M.mem V_θ V_η :=
     (ZF.v_unfold_l I hZF hVη V_θ).mpr ⟨θ, V_θ, hθη, hVθ, fun _ h => h⟩
@@ -144,7 +144,7 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
   have hEKP := ZF.modelsKP hEZF
   let J := kpair_interpretation_l E hEZFC.1 (KP.exists_pair hEKP)
   have hHη := ZFC.inaccessible_hereditary_l I hZFC hω hωη hRegη hStrη hVη
-  obtain_dep ⟨μ_B, hμBη, hBμ⟩ := ZF.hmem_size_l I hZF ((hHη B).mp hBV)
+  haveₛ⟨μ_B, hμBη, hBμ⟩ := ZF.hmem_size_l I hZF ((hHη B).mp hBV)
   have hEω : E.IsOmega (e ω) := by balance [image_omega_kp_l]
   have hEωη : E.mem (e ω) (e η) := (image_member_l e hi he).mpr hωη
   have hEReg : E.IsRegularCardinal J (e η) := by balance [small_regular_l]
@@ -155,26 +155,26 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
     letₛ Pow_β := ⟪𝒫((β × B as Prod_β))⟫ using I
     have hProdV : M.mem Prod_β V_η := by
       have hβV := ZF.v_ordinal_mem_l I hZF hVη hβη
-      obtain_dep ⟨Y, hYV, hβY, hBY⟩ := v_joint_bound_l I hVη hβV hBV
+      haveₛ⟨Y, hYV, hβY, hBY⟩ := v_joint_bound_l I hVη hβV hBV
       refine v_relation_mem_l I hVη hRegη.isLimitOrdinal hYV fun p hp => ?_
-      obtain_dep ⟨ξ, hξβ, q, hqB, hCode⟩ := (hProd_β p).mp hp
+      haveₛ⟨ξ, hξβ, q, hqB, hCode⟩ := (hProd_β p).mp hp
       exact ⟨ξ, hβY ξ hξβ, q, hBY q hqB, (prep_kpair_iff_l hZF.1 I p ξ q).mp hCode⟩
     have hPowβV : M.mem Pow_β V_η := by balance [v_power_mem_l, hRegη.isLimitOrdinal]
-    obtain_dep ⟨μ_P, hμPη, hPowμ⟩ := ZF.hmem_size_l I hZF ((hHη Pow_β).mp hPowβV)
+    haveₛ⟨μ_P, hμPη, hPowμ⟩ := ZF.hmem_size_l I hZF ((hHη Pow_β).mp hPowβV)
     let ρChk : Env M 1 := (⟨Fin.elim0, fun _ => e₀⟩ : Env M 0).push e₀
     let φChk : BinarySchema 1 := { code := closedₛ bg_chk_m }
     have hChkSat ξ c_ξ : φChk.denote ρChk ξ c_ξ ↔ Check_d M e₀ ξ c_ξ :=
       readₛ bg_chk_sat_l hZF.1 ((ρChk.push ξ).push c_ξ)
-    obtain_dep ⟨Chk_β, hChkFn, hChk_spec⟩ := ZFC.uniformize_formula_l I hZFC φChk ρChk (X := β) (Y := V_η) (fun ξ hξ => by
-      obtain_dep ⟨c_ξ, hc_ξ, _, _⟩ := zf_check_l M hZF he₀B ξ
+    haveₛ⟨Chk_β, hChkFn, hChk_spec⟩ := ZFC.uniformize_formula_l I hZFC φChk ρChk (X := β) (Y := V_η) (fun ξ hξ => by
+      haveₛ⟨c_ξ, hc_ξ, _, _⟩ := zf_check_l M hZF he₀B ξ
       have hcV : M.mem c_ξ V_η := by balance [lcoll_check_v_mem_l, hRegη.isCardinal.1.transitive]
       balance via [])
     have hChk_read ξ c_ξ (hMem : M.PairMember I ξ c_ξ Chk_β) : M.mem ξ β ∧ Check_d M e₀ ξ c_ξ :=
       ⟨by chaseₛ, (hChkSat ξ c_ξ).mp (hChk_spec ξ c_ξ hMem)⟩
     letₛ Checks_img := ⟪ranₛ(Chk_β)⟫
     have hS₀_memB {S₀ ξ q} (hS₀ : M.mem S₀ Pow_β) (hSq : M.PairMember I ξ q S₀) : M.mem q B := by
-      obtain_dep ⟨p, hKp, hpS₀⟩ := hSq
-      obtain_dep ⟨_, _, q', hq'B, hCode⟩ := (hProd_β p).mp ((hPow_β S₀).mp hS₀ p hpS₀)
+      haveₛ⟨p, hKp, hpS₀⟩ := hSq
+      haveₛ⟨_, _, q', hq'B, hCode⟩ := (hProd_β p).mp ((hPow_β S₀).mp hS₀ p hpS₀)
       exact (kpair_injective_l M hKp ((prep_kpair_iff_l hZF.1 I p _ q').mp hCode)).2 ▸ hq'B
     obtainₛ R_S, hRS_spec, F_RS, hFRS_fn, hFRS_read := ⟪S₀ ∈ Pow_β ↦ n₀ |
       (∀ w ∈ n₀, ∃ ξ q c_ξ, ξ ∈ β ∧ ⟨ξ, q⟩[_] ∈ S₀ ∧ ⟨ξ, c_ξ⟩[_] ∈ Chk_β ∧ KPair_d(w, c_ξ, q)) ∧ (∀ ξ q, ξ ∈ β → q ∈ B → ⟨ξ, q⟩[_] ∈ S₀ → ∃ c_ξ, ⟨ξ, c_ξ⟩[_] ∈ Chk_β ∧ Entry_d(c_ξ, q, n₀))⟫ using I
@@ -183,10 +183,10 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
       letₛ CxB := ⟪Checks_img × B⟫ using I
       letₛ n₀ := ⟪w ∈ CxB | ∃ ξ q c_ξ, ⟨ξ, q⟩[_] ∈ S₀ ∧ ⟨ξ, c_ξ⟩[_] ∈ Chk_β ∧ KPair_d(w, c_ξ, q)⟫ using I
       refine ⟨n₀, ⟨fun w hw => ?_, fun ξ q hξβ hqB hS => ?_⟩⟩
-      · obtain_dep ⟨_, ξ, q, c_ξ, hS, hC, hKw⟩ := (hn₀ w).mp hw
+      · haveₛ⟨_, ξ, q, c_ξ, hS, hC, hKw⟩ := (hn₀ w).mp hw
         balance via []
       · chaseₛ [hChkFn] at ξ as ⟨c_ξ, _, hξc⟩
-        obtain_dep ⟨w, hKw⟩ := I.total c_ξ q
+        haveₛ⟨w, hKw⟩ := I.total c_ξ q
         have hwC : M.mem w CxB :=
           (hCxB w).mpr ⟨c_ξ, (hChecks_img c_ξ).mpr ⟨ξ, hξc⟩, q, hqB, (prep_kpair_iff_l hZF.1 I w c_ξ q).mpr hKw⟩
         exact ⟨c_ξ, hξc, w, hKw, (hn₀ w).mpr ⟨hwC, ξ, q, c_ξ, hS, hξc, hKw⟩⟩
@@ -196,25 +196,25 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
           (ha : ∀ w, M.mem w na → ∃ ξ q c_ξ, M.mem ξ β ∧ M.PairMember I ξ q S₀ ∧ M.PairMember I ξ c_ξ Chk_β ∧ KPair_d M w c_ξ q)
           (hb : ∀ ξ q, M.mem ξ β → M.mem q B → M.PairMember I ξ q S₀ → ∃ c_ξ, M.PairMember I ξ c_ξ Chk_β ∧ Entry_d M c_ξ q nb) :
           M.MemberSubset na nb := fun w hw => by
-        obtain_dep ⟨ξ, q, c_ξ, hξ, hSq, hCc, hKw⟩ := ha w hw
-        obtain_dep ⟨c', hCc', w', hKw', hw'⟩ := hb ξ q hξ (hS₀_memB hS₀ hSq) hSq
+        haveₛ⟨ξ, q, c_ξ, hξ, hSq, hCc, hKw⟩ := ha w hw
+        haveₛ⟨c', hCc', w', hKw', hw'⟩ := hb ξ q hξ (hS₀_memB hS₀ hSq) hSq
         have hEqC := hChkFn.1.2 ξ c_ξ c' hCc hCc'
         subst c'
         exact (kpair_unique_l M hZF.1 hKw hKw') ▸ hw'
       exact hZF.1.eq_of_same_members n₁ n₂ fun w => ⟨fun hw => hSubRS h1.1 h2.2 w hw, fun hw => hSubRS h2.1 h1.2 w hw⟩
     have hFRS_surj : M.IsSetSurjectiveOnto I F_RS Pow_β R_S := fun n₀ hn₀ => by
-      obtain_dep ⟨S₀, hS₀, hNS⟩ := (hRS_spec n₀).mp hn₀
+      haveₛ⟨S₀, hS₀, hNS⟩ := (hRS_spec n₀).mp hn₀
       balance via []
     obtainₛ f_RS_le from fillₛ ZFC.surjection_bound_l via [hFRS_fn]
     letₛ S_all := ⟪R_S ∪ Checks_img⟫
     have hSall_supp : Supp_d M B S_all := fun t ht p hp => by
       rcases (hS_all t).mp ht with htR | htC
-      · obtain_dep ⟨S₀, hS₀, hNS⟩ := (hRS_spec t).mp htR
-        obtain_dep ⟨ξ, q, c_ξ, _, hSq, hCc, hKp⟩ := hNS.1 p hp
+      · haveₛ⟨S₀, hS₀, hNS⟩ := (hRS_spec t).mp htR
+        haveₛ⟨ξ, q, c_ξ, _, hSq, hCc, hKp⟩ := hNS.1 p hp
         exact ⟨c_ξ, q, hKp, (hS_all c_ξ).mpr (Or.inr ((hChecks_img c_ξ).mpr ⟨ξ, hCc⟩)), hS₀_memB hS₀ hSq⟩
       · obtain ⟨ξ, hξc⟩ := (hChecks_img t).mp htC
         obtain ⟨hξβ, hChkξ⟩ := hChk_read ξ t hξc
-        obtain_dep ⟨y, s, hyξ, hsChk, hKp⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) hChkξ p).mp hp
+        haveₛ⟨y, s, hyξ, hsChk, hKp⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) hChkξ p).mp hp
         chaseₛ [hChkFn, (hβOrd.transitive ξ hξβ y hyξ)] at y as ⟨c_y, _, hycy⟩
         have hc_y_eq : s = c_y := by
           balance [check_unique_l, check_ind_l, (hChk_read y c_y hycy).2, hZF.1]
@@ -225,22 +225,22 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
     have hP_names : ∀ Y, E.mem Y P_E → ∃ n_Y, M.mem n_Y R_S ∧ Qval_d M B R z G n_Y Y := by
       intro Y hYPE
       have hYβ : E.MemberSubset Y (e β) := (hPE Y).mp hYPE
-      obtain_dep ⟨τ_Y, _, hτY_val⟩ := value_name_l (M := M) (B := B) (R := R) (z := z) (U := G) Y
+      haveₛ⟨τ_Y, _, hτY_val⟩ := value_name_l (M := M) (B := B) (R := R) (z := z) (U := G) Y
       letₛ S_Y := ⟪p ∈ Prod_β |
         ∃ ξ q c_ξ, KPair_d(p, ξ, q) ∧ ⟨ξ, c_ξ⟩[_] ∈ Chk_β ∧ Mem_force_d(B, R, z, q, c_ξ, τ_Y)⟫ using I
       have hSY_pow : M.mem S_Y Pow_β := (hPow_β S_Y).mpr fun p hp => ((hS_Y p).mp hp).1
       chaseₛ [hFRS_fn] at S_Y as ⟨n_Y, hnY_RS, hnY_read⟩
-      obtain_dep ⟨_, hY_a, hY_b⟩ := (hFRS_read S_Y n_Y).mp hnY_read
+      haveₛ⟨_, hY_a, hY_b⟩ := (hFRS_read S_Y n_Y).mp hnY_read
       have hnY_name : Name_d M B n_Y := hName_S n_Y hnY_RS
-      obtain_dep ⟨V_nY, hnY_val⟩ := name_value_l (M := M) (B := B) (R := R) (z := z) (U := G) hnY_name
+      haveₛ⟨V_nY, hnY_val⟩ := name_value_l (M := M) (B := B) (R := R) (z := z) (U := G) hnY_name
       have hV_eq : V_nY = Y := hEZF.1.eq_of_same_members V_nY Y fun w => by
         constructor
         · intro hw
-          obtain_dep ⟨s, q, ⟨p₀, hKp₀, hp₀n⟩, hqG, hsw⟩ := (qval_mem_l O hZF hG hnY_val).mp hw
-          obtain_dep ⟨ξ, q', c_ξ, hξβ, ⟨p₁, hKp₁, hp₁S⟩, hCc, hKp₀'⟩ := hY_a p₀ hp₀n
+          haveₛ⟨s, q, ⟨p₀, hKp₀, hp₀n⟩, hqG, hsw⟩ := (qval_mem_l O hZF hG hnY_val).mp hw
+          haveₛ⟨ξ, q', c_ξ, hξβ, ⟨p₁, hKp₁, hp₁S⟩, hCc, hKp₀'⟩ := hY_a p₀ hp₀n
           obtain ⟨hs_eq, rfl⟩ := kpair_injective_l M hKp₀ hKp₀'
           subst s
-          obtain_dep ⟨_, ξ₁, q₁, c₁, hKp₁', hCc₁, hMF⟩ := (hS_Y p₁).mp hp₁S
+          haveₛ⟨_, ξ₁, q₁, c₁, hKp₁', hCc₁, hMF⟩ := (hS_Y p₁).mp hp₁S
           obtain ⟨hξ_eq, hq_eq⟩ := kpair_injective_l M hKp₁ hKp₁'
           subst ξ₁ q₁
           have hcEq := hChkFn.1.2 ξ c_ξ c₁ hCc hCc₁
@@ -253,29 +253,29 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
           obtain ⟨ξ, hξβ, rfl⟩ := (he β w).mp (hYβ w hw)
           chaseₛ [hChkFn] at ξ as ⟨c_ξ, _, hcMem⟩
           have hChkξ := (hChk_read ξ c_ξ hcMem).2
-          obtain_dep ⟨q, hqG, hMF⟩ := (qval_mem_forcing_l O hZF hG (hv ξ c_ξ hChkξ) hτY_val).mpr hw
+          haveₛ⟨q, hqG, hMF⟩ := (qval_mem_forcing_l O hZF hG (hv ξ c_ξ hChkξ) hτY_val).mpr hw
           have hqB : M.mem q B := hMF.1
           obtain ⟨p₁, hKp₁⟩ := I.total ξ q
           have hp₁Prod : M.mem p₁ Prod_β := (hProd_β p₁).mpr ⟨ξ, hξβ, q, hqB, (prep_kpair_iff_l hZF.1 I p₁ ξ q).mpr hKp₁⟩
           have hp₁S : M.mem p₁ S_Y := (hS_Y p₁).mpr ⟨hp₁Prod, ξ, q, c_ξ, hKp₁, hcMem, hMF⟩
-          obtain_dep ⟨c', hc', hEntry⟩ := hY_b ξ q hξβ hqB ⟨p₁, hKp₁, hp₁S⟩
+          haveₛ⟨c', hc', hEntry⟩ := hY_b ξ q hξβ hqB ⟨p₁, hKp₁, hp₁S⟩
           have hcEq := hChkFn.1.2 ξ c' c_ξ hc' hcMem
           subst c'
           exact (qval_mem_l O hZF hG hnY_val).mpr ⟨c_ξ, q, hEntry, hqG, hv ξ c_ξ hChkξ⟩
       exact ⟨n_Y, hnY_RS, hV_eq ▸ hnY_val⟩
-    obtain_dep ⟨V_map, _, hVmap_spec⟩ := support_values_l (O := O) hZF hG he₀B hSall_supp e hv
+    haveₛ⟨V_map, _, hVmap_spec⟩ := support_values_l (O := O) hZF hG he₀B hSall_supp e hv
     letₛ dom_map := ⟪x ∈ (e R_S) | ∃ Y ∈ P_E, entry_sat_l(x, Y, V_map)⟫
     obtainₛ F_map, hF_fn, hF_read := ⟪x ∈ dom_map ↦ Y ∈ P_E | Y ∈ P_E ∧ Entry_d(x, Y, V_map)⟫ using J
     case unique =>
       intro x _ Y₁ Y₂ h1 h2
-      obtain_dep ⟨_, hEnt1⟩ := h1
-      obtain_dep ⟨_, hEnt2⟩ := h2
-      obtain_dep ⟨s₁, _, hs₁, hQ1⟩ := (hVmap_spec x Y₁).mp hEnt1
-      obtain_dep ⟨s₂, _, hs₂, hQ2⟩ := (hVmap_spec x Y₂).mp hEnt2
+      haveₛ⟨_, hEnt1⟩ := h1
+      haveₛ⟨_, hEnt2⟩ := h2
+      haveₛ⟨s₁, _, hs₁, hQ1⟩ := (hVmap_spec x Y₁).mp hEnt1
+      haveₛ⟨s₂, _, hs₂, hQ2⟩ := (hVmap_spec x Y₂).mp hEnt2
       obtain rfl := hi (hs₁.trans hs₂.symm)
       balance [qval_unique_l]
     have hF_surj : E.IsSetSurjectiveOnto J F_map dom_map P_E := fun Y hYP => by
-      obtain_dep ⟨n_Y, hnY_RS, hQ⟩ := hP_names Y hYP
+      haveₛ⟨n_Y, hnY_RS, hQ⟩ := hP_names Y hYP
       have hEnt : Entry_d E (e n_Y) Y V_map :=
         (hVmap_spec (e n_Y) Y).mpr ⟨n_Y, (hS_all n_Y).mpr (Or.inl hnY_RS), rfl, hQ⟩
       have hxDom : E.mem (e n_Y) dom_map :=
@@ -300,7 +300,7 @@ theoremₛ budget_small_inaccessible_l .. (hZFC)
   refine ⟨hEω, hEωη, hEReg, hEStr, fun V_E hVE => ?_⟩
   have hHE : H_d J (e η) V_E := by balance [ZFC.inaccessible_hereditary_l]
   refine ⟨hHE, fun X_E hXE => ?_⟩
-  obtain_dep ⟨μ_E, hμE, hXle⟩ := ZF.hmem_size_l J hEZF ((hHE X_E).mp hXE)
+  haveₛ⟨μ_E, hμE, hXle⟩ := ZF.hmem_size_l J hEZF ((hHE X_E).mp hXE)
   obtain ⟨μ, hμη, rfl⟩ := (he η μ_E).mp hμE
   balance via []
 
@@ -335,32 +335,32 @@ theoremₛ ns_array_closure_fn_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let φCl : BinarySchema 3 := { code := closedₛ bg_cl_m }
   have hφCl_sat ξ y : φCl.denote ρCl ξ y ↔ Bg_cl_d I y ξ κ T_arr ω :=
     readₛ bg_cl_sat_l I hZF.1 ((ρCl.push ξ).push y)
-  obtain_dep ⟨F₀, hF₀_fn, hF₀_spec⟩ := ZFC.uniformize_formula_l I hZFC φCl ρCl (X := η) (Y := η) (by
+  haveₛ⟨F₀, hF₀_fn, hF₀_spec⟩ := ZFC.uniformize_formula_l I hZFC φCl ρCl (X := η) (Y := η) (by
     intro ξ hξη
     have hRow_step : ∀ n, M.mem n ω → ∃ γ_n, M.mem γ_n η ∧
         ∀ F_n β τ, M.PairMember I n F_n T_arr → M.mem β ξ → M.PairMember I β τ F_n →
           ∃ W, V_d I γ_n W ∧ M.mem τ W := by
       intro n hnω
-      obtain_dep ⟨F_n, hnFn⟩ := (hArr.2.1 n).mp hnω
+      haveₛ⟨F_n, hnFn⟩ := (hArr.2.1 n).mp hnω
       have hFnProp := hArr.2.2.2.2 n F_n hnFn
       let ρRow : Env M 1 := (⟨Fin.elim0, fun _ => F_n⟩ : Env M 0).push F_n
       let ψRow : BinarySchema 1 := { code := closedₛ bg_row_m }
       have hψRow β γ : ψRow.denote ρRow β γ ↔ Bg_row_d I γ β F_n :=
         readₛ bg_row_sat_l I hZF.1 ((ρRow.push β).push γ)
-      obtain_dep ⟨G_n, hGn, hGn_spec⟩ := ZFC.uniformize_formula_l I hZFC ψRow ρRow (X := ξ) (Y := η) (by
+      haveₛ⟨G_n, hGn, hGn_spec⟩ := ZFC.uniformize_formula_l I hZFC ψRow ρRow (X := ξ) (Y := η) (by
         intro β hβξ
         have hβη := hOrdη.transitive ξ hξη β hβξ
         obtain ⟨τ, hβτ⟩ := (hFnProp.2.1 β).mp hβη
-        obtain_dep ⟨γ, W, hγη, hW, hτW⟩ := (ZF.v_limit_mem_l I hZF hVη hRegη.isLimitOrdinal.2.2 τ).mp (hFnProp.2.2.1 β τ hβτ).2
+        haveₛ⟨γ, W, hγη, hW, hτW⟩ := (ZF.v_limit_mem_l I hZF hVη hRegη.isLimitOrdinal.2.2 τ).mp (hFnProp.2.2.1 β τ hβτ).2
         exact ⟨γ, hγη, (hψRow β γ).mpr ⟨W, τ, hβτ, hW, hτW⟩⟩)
       letₛ R_n := ⟪ranₛ(G_n)⟫
-      obtain_dep ⟨γ₀, hγ₀η, hBound_n⟩ := (hRegη.range_bounded_of_domain_mem hZF I hξη hGn hR_n).exists_bound
-      obtain_dep ⟨γ_n, hγnη, hγlt⟩ := hRegη.isLimitOrdinal.2.2 γ₀ hγ₀η
-      obtain_dep ⟨W_n, hWn⟩ := ZF.v_exists_l I hZF (hOrdη.mem hγnη)
+      haveₛ⟨γ₀, hγ₀η, hBound_n⟩ := (hRegη.range_bounded_of_domain_mem hZF I hξη hGn hR_n).exists_bound
+      haveₛ⟨γ_n, hγnη, hγlt⟩ := hRegη.isLimitOrdinal.2.2 γ₀ hγ₀η
+      haveₛ⟨W_n, hWn⟩ := ZF.v_exists_l I hZF (hOrdη.mem hγnη)
       refine ⟨γ_n, hγnη, fun F' β τ hnF' hβξ hβτ => ?_⟩
       obtain rfl := hArr.1.2 n F' F_n hnF' hnFn
       chaseₛ [hGn] at β as ⟨γ, _, hβγ⟩
-      obtain_dep ⟨W, τ', hβτ', hW, hτW⟩ := (hψRow β γ).mp (hGn_spec β γ hβγ)
+      haveₛ⟨W, τ', hβτ', hW, hτW⟩ := (hψRow β γ).mp (hGn_spec β γ hβγ)
       obtain rfl := hFnProp.1.2 β τ τ' hβτ hβτ'
       have hγ_mem : M.mem γ γ_n := (hBound_n γ ((hR_n γ).mpr ⟨β, hβγ⟩)).elim
         (fun e => e ▸ hγlt) (fun hlt => (hOrdη.mem hγnη).transitive γ₀ hγlt γ hlt)
@@ -369,38 +369,37 @@ theoremₛ ns_array_closure_fn_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     let φAll : BinarySchema 2 := { code := closedₛ bg_all_m }
     have hφAll n γ : φAll.denote ρAll n γ ↔ Bg_all_d I γ n T_arr ξ :=
       readₛ bg_all_sat_l I hZF.1 ((ρAll.push n).push γ)
-    obtain_dep ⟨G_all, hGall, hGall_spec⟩ := ZFC.uniformize_formula_l I hZFC φAll ρAll (X := ω) (Y := η) (by
+    haveₛ⟨G_all, hGall, hGall_spec⟩ := ZFC.uniformize_formula_l I hZFC φAll ρAll (X := ω) (Y := η) (by
       intro n hnω
-      obtain_dep ⟨γ_n, hγnη, hSpec⟩ := hRow_step n hnω
+      haveₛ⟨γ_n, hγnη, hSpec⟩ := hRow_step n hnω
       exact ⟨γ_n, hγnη, (hφAll n γ_n).mpr hSpec⟩)
     letₛ R_all := ⟪ranₛ(G_all)⟫
-    obtain_dep ⟨γ_max, hγmax_η, hBound_all⟩ :=
-      (hRegη.range_bounded_of_domain_mem hZF I hωη hGall hR_all).exists_bound
+    haveₛ⟨γ_max, hγmax_η, hBound_all⟩ := (hRegη.range_bounded_of_domain_mem hZF I hωη hGall hR_all).exists_bound
     have h_two_max {a b : M.Domain} (ha : M.mem a η) (hb : M.mem b η) :
         ∃ c, M.mem c η ∧ (a = c ∨ M.mem a c) ∧ (b = c ∨ M.mem b c) := by
       rcases KP.ordinal_trichotomy_l hKP (hOrdη.mem ha) (hOrdη.mem hb) with rfl | hab | hba
       · exact ⟨a, ha, Or.inl rfl, Or.inl rfl⟩
       · exact ⟨b, hb, Or.inr hab, Or.inl rfl⟩
       · exact ⟨a, ha, Or.inl rfl, Or.inr hba⟩
-    obtain_dep ⟨m₁, hm₁η, hκm₁, hξm₁⟩ := h_two_max hκη hξη
-    obtain_dep ⟨m₂, hm₂η, hm₁m₂, hγm₂⟩ := h_two_max hm₁η hγmax_η
-    obtain_dep ⟨y, hyη, hm₂y⟩ := hRegη.isLimitOrdinal.2.2 m₂ hm₂η
+    haveₛ⟨m₁, hm₁η, hκm₁, hξm₁⟩ := h_two_max hκη hξη
+    haveₛ⟨m₂, hm₂η, hm₁m₂, hγm₂⟩ := h_two_max hm₁η hγmax_η
+    haveₛ⟨y, hyη, hm₂y⟩ := hRegη.isLimitOrdinal.2.2 m₂ hm₂η
     have hy_ord := hOrdη.mem hyη
     have hLeTrans {a b} (hab : a = b ∨ M.mem a b) (hb : M.mem b y) : M.mem a y :=
       hab.elim (fun e => e ▸ hb) (fun h => hy_ord.transitive b hb a h)
     have hm₁y := hLeTrans hm₁m₂ hm₂y
-    obtain_dep ⟨V_y, hVy⟩ := ZF.v_exists_l I hZF hy_ord
+    haveₛ⟨V_y, hVy⟩ := ZF.v_exists_l I hZF hy_ord
     refine ⟨y, hyη, (hφCl_sat ξ y).mpr ⟨hLeTrans hκm₁ hm₁y, hLeTrans hξm₁ hm₁y, fun n F_n β τ hnω hnFn hβξ hβτ => ?_⟩⟩
     chaseₛ [hGall] at n as ⟨γ_n, _, hnγn⟩
-    obtain_dep ⟨W, hW, hτW⟩ := (hφAll n γ_n).mp (hGall_spec n γ_n hnγn) F_n β τ hnFn hβξ hβτ
+    haveₛ⟨W, hW, hτW⟩ := (hφAll n γ_n).mp (hGall_spec n γ_n hnγn) F_n β τ hnFn hβξ hβτ
     have hγn_y := hLeTrans (hBound_all γ_n ((hR_all γ_n).mpr ⟨n, hnγn⟩)) (hLeTrans hγm₂ hm₂y)
     exact ⟨V_y, hVy, ZF.v_mono_l I hZF hW hVy (hy_ord.transitive γ_n hγn_y) τ hτW⟩)
   refine ⟨F₀, hF₀_fn, fun ξ hξη y hξy => ?_⟩
-  obtain_dep ⟨hκy, hξy', hClose⟩ := (hφCl_sat ξ y).mp (hF₀_spec ξ y hξy)
+  haveₛ⟨hκy, hξy', hClose⟩ := (hφCl_sat ξ y).mp (hF₀_spec ξ y hξy)
   chaseₛ as hyη : M.mem y η
   have hyOrd := hOrdη.mem hyη
   refine ⟨hκy, hξy', fun n F_n β τ hnω hnFn hβξ hβτ V_y B_y R_y hVy hColy => ?_⟩
-  obtain_dep ⟨V', hV', hτV'⟩ := fillₛ hClose via []
+  haveₛ⟨V', hV', hτV'⟩ := hClose via []
   have hτVy : M.mem τ V_y := (ZF.v_unique_l I hZF hV' hVy) ▸ hτV'
   have hNice_η : Lcoll_nice_sub_d M e₀ κ B_η τ := by balance via [hArr.2.2.2]
   have hNice_y : Lcoll_nice_sub_d M e₀ κ B_y τ := by balance [lcoll_nice_sub_from_v_mem_l]

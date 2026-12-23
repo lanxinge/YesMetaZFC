@@ -23,17 +23,17 @@ theoremₛ Et_stretch_d.subtype_l {ω θ κ L F X R n U D t t₀ E v b a z}
     (h : Et_stretch_d hZF ω κ L F X R t₀ E v)
     {ℓ τ m U₀ w} (subtype : Ts_subtype_d ω n ℓ τ m U₀ w b σ z v) :
     ∃ v', Et_stretch_d hZF ω κ L F X R t E v' ∧ Ts_subtype_d ω n ℓ τ m U₀ w b σ z v' := by
-  obtain_dep ⟨c, d, Z, S, j, t₀', hm, hn, ultra, ht₀, cut⟩ := h
+  haveₛ⟨c, d, Z, S, j, t₀', hm, hn, ultra, ht₀, cut⟩ := h
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hZ := ultra.transitive_l hZF hn.1
   have htX := v_subset_mem_l I hX hDX (fun p hp => ((type.truth p).mp hp).1)
   chaseₛ [hj.1] at t as ⟨t', _, htt⟩
   chaseₛ [hj.1] at D as ⟨D', _, hDD⟩
-  obtain_dep ⟨hτ, nm, q, code, hq⟩ := subtype
+  haveₛ⟨hτ, nm, q, code, hq⟩ := subtype
   have omega : ∃ C H, KPair_d M q z C ∧ Fn0_d b H C ∧ ∃ e, KPair_d M e ω ω ∧ Rd_entry_d (σ 6) e C := by
-    obtain_dep ⟨_, N, C, v, _, column, _, params, vals, pair⟩ := code
+    haveₛ⟨_, N, C, v, _, column, _, params, vals, pair⟩ := code
     exact_pack ⟨C, N, pair, column, v 6, vals.2.2.2.2.2.2, params 6⟩
-  obtain_dep ⟨C, H, pair, column, omega⟩ := omega
+  haveₛ⟨C, H, pair, column, omega⟩ := omega
   have raised := hj.subtype_minus_l hZF hω hX hθ hωX hZ hm hn prog hUX hDD htt ht₀ minus
     hA hY hs lower upper type tuple point constants pair column omega ((cut q).mp hq).2
   obtainₛ v', cut' := ⟪p ∈ E | p ∈ t'⟫

@@ -17,12 +17,12 @@ private theoremₛ oc_pair_lt_of_less_l (hZF : M.Models ZF) {ω a b x y c d m n}
     (hm : M.IsOrdinalMaximum a b m) (hn : M.IsOrdinalMaximum x y n)
     (lt : M.mem m n ∨ (m = n ∧ (M.mem a x ∨ (a = x ∧ M.mem b y))))
     (left : Oc_pair_d I a b c) (right : Oc_pair_d I x y d) : M.mem c d := by
-  obtain_dep ⟨_, p, hp, pc⟩ := left
-  obtain_dep ⟨_, q, hq, qd⟩ := right
+  haveₛ⟨_, p, hp, pc⟩ := left
+  haveₛ⟨_, q, hq, qd⟩ := right
   have ow := hw.isOrdinal (ZF.modelsKP hZF)
   letₛ X := ⟪ω × ω⟫ using I
-  obtain_dep ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
-  obtain_dep ⟨_, ⟨F, hf, _⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
+  haveₛ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
+  haveₛ⟨_, ⟨F, hf, _⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have px := (hX p).mpr ⟨a, ha, b, hb, hp⟩
   have qx := (hX q).mpr ⟨x, hx, y, hy, hq⟩
   exact (hf.relation_iff_mem hZF I ho (oc_at_function_l I hZF ow hr hf px pc)
@@ -69,10 +69,10 @@ theoremₛ oc_pair_left_bound_l (hZF) {ω a b c}
       exact ⟨D, hD⟩
     · exact fun _ he _ _ _ _ x hx => (he x hx).elim
     · intro n hn ih m sm y hy z code
-      obtain_dep ⟨m', sm', hm⟩ := hw.1.2 n hn
+      haveₛ⟨m', sm', hm⟩ := hw.1.2 n hn
       have hm : M.mem m ω := sm'.eq hZF.1 sm ▸ hm
       have on := hw.members_areOrdinals kp n hn
-      obtain_dep ⟨d, nd⟩ := oc_pair_exists_l I hZF on on
+      haveₛ⟨d, nd⟩ := oc_pair_exists_l I hZF on on
       have sub := ih n hn d nd
       have dz := oc_pair_diagonal_lt_l I hZF hw hn hm hy (.inl sm.predecessor_mem) nd code
       have oz := (oc_pair_types_l I hZF code).2.2
@@ -90,7 +90,7 @@ theoremₛ oc_pair_right_bound_l (hZF) ..
   have ow := hw.isOrdinal kp
   have iw := ow.transitive b hb i ib
   have oi := ow.mem iw
-  obtain_dep ⟨d, diag⟩ := oc_pair_exists_l I hZF oi oi
+  haveₛ⟨d, diag⟩ := oc_pair_exists_l I hZF oi oi
   have dc := oc_pair_diagonal_lt_l I hZF hw iw ha hb (.inr ib) diag pair
   balance [ordinal_down_l, (oc_pair_types_l I hZF pair).2.2, oc_pair_left_bound_l]
 

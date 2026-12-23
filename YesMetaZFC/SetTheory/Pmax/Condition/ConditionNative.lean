@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.ConditionOrder
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionUniform
 import YesMetaZFC.SetTheory.Pmax.Condition.UlamMatrix
 import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从条件公理恢复第一行的原生迭代数据 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -24,7 +25,7 @@ private theoremₛ co_condition_algebra_l {D c R} (src : Smem_d I c D R)
     exact ⟨d,by balance [close] ,hd⟩
   refine ⟨fun a b => op .pair a b,fun a aD => op .union a a aD aD,?_,?_,fun a b => op .fibers a b⟩
   · intro a b aD bD
-    obtain_dep ⟨d,dD,pr⟩ := op .prod a b aD bD
+    haveₛ⟨d,dD,pr⟩ := op .prod a b aD bD
     exact ⟨d,dD,fun t => (pr t).trans ⟨fun ⟨x,y,xa,yb,tag⟩ => ⟨x,xa,y,yb,tag⟩,
       fun ⟨x,xa,y,yb,tag⟩ => ⟨x,y,xa,yb,tag⟩⟩⟩
   · intro A B R aD bD rD total
@@ -35,10 +36,10 @@ private theoremₛ co_condition_algebra_l {D c R} (src : Smem_d I c D R)
     have entry (x y f : E.Domain) : Rd_entry_d x y f ↔ Rd_entry_d x.val y.val f.val := by
       let ρ : Env E 3 := ⟨fun i => [x,y,f].get i,fun _ => x⟩
       transferₛ via src
-    obtain_dep ⟨ν,e,ord,bij⟩ := choice b
-    obtain_dep ⟨f,fn,sub⟩ := co_ordinal_bounded_choice_l kD ord bij (R := r) (A := a) (by
+    haveₛ⟨ν,e,ord,bij⟩ := choice b
+    haveₛ⟨f,fn,sub⟩ := co_ordinal_bounded_choice_l kD ord bij (R := r) (A := a) (by
       intro x xa
-      obtain_dep ⟨y,yB,xy⟩ := total x.val ((mem x a).mp xa)
+      haveₛ⟨y,yB,xy⟩ := total x.val ((mem x a).mp xa)
       let y₀ : E.Domain := ⟨y,tr B bD y yB⟩
       exact ⟨y₀,(mem y₀ b).mpr yB,(entry x y₀ r).mpr xy⟩)
     let ρ : Env E 3 := ⟨fun i => [a,b,f].get i,fun _ => a⟩
@@ -68,8 +69,8 @@ theoremₛ Co_pmax_condition_d.row_l {ω Ω z p} (P : Co_pmax_condition_d Z ω �
   let E := smdl_structure_l I (R := P.R) P.src.1.2.1
   haveₛ lim := co_hartogs_omega_limit_l .. P.omega P.height
   have lim₀ : M.IsLimitOrdinal P.k.val := by transferₛ from lim via P.src
-  obtain_dep ⟨theory,uniform⟩ := co_condition_theory_l Z wf hw P.src P.transitive P.kpD P.omega P.height P.circle
-  obtain_dep ⟨B,C,pow,_⟩ := P.circle.double_power
+  haveₛ⟨theory,uniform⟩ := co_condition_theory_l Z wf hw P.src P.transitive P.kpD P.omega P.height P.circle
+  haveₛ⟨B,C,pow,_⟩ := P.circle.double_power
   have mem (a b : E.Domain) := smem_member_l I P.src.1 P.src.2 a b
   have sub (a b : E.Domain) : E.MemberSubset a b ↔ M.MemberSubset a.val b.val := by
     refine ⟨fun h x xa => ?_,fun h x xa => (mem x b).mpr (h x.val ((mem x a).mp xa))⟩

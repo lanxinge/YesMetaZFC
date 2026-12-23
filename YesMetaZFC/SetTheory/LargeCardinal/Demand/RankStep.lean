@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.CatalogRead
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.ControlRecord
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 合法 demanding 请求的实际 24 槽载荷
 
@@ -39,13 +40,13 @@ theoremₛ Td_setup_d.issue_payload_l (hZFC : M.Models ZFC) {p}
     ∃ v : Fin 24 → M.Domain, Td_issue_payload_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       p.ω p.δ p.E p.P a v := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
+  haveₛ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
     move,hk,hκ,arity,_,_,request,_,_,data,_⟩ := aux
-  obtain_dep ⟨d₀,q₀,N₀,m₀,arity₀,hd,hq,hN,hm⟩ := td_arity_exists_l hZF setup.omega hk
-  obtain_dep ⟨ed,eq,en,em⟩ := arity₀.unique_l hZF arity
+  haveₛ⟨d₀,q₀,N₀,m₀,arity₀,hd,hq,hN,hm⟩ := td_arity_exists_l hZF setup.omega hk
+  haveₛ⟨ed,eq,en,em⟩ := arity₀.unique_l hZF arity
   subst d₀ q₀ N₀ m₀
-  obtain_dep ⟨H,_,table,_⟩ := setup.programs
-  obtain_dep ⟨b,z,σ,_,program,_⟩ := table.get_l hZFC hq
+  haveₛ⟨H,_,table,_⟩ := setup.programs
+  haveₛ⟨b,z,σ,_,program,_⟩ := table.get_l hZFC hq
   let v : Fin 24 → M.Domain := fun i =>
     [ℓ,k,κ,u,d,q,N,m,B,U,E,g₀,g₁,g₂,g₃,b,z,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i
   refine_pack ⟨v,move,hk,hκ,arity,hd,hq,hN,hm,request.1,data,?_⟩
@@ -186,7 +187,7 @@ theoremₛ Td_rules_d.answer_at_l {p} {X F L G J h i n v}
     (hi : M.mem i p.ω) (fn : Fn0_d i X h) (hn : M.mem n p.ω)
     (event : Tg_event_d I p.c n p.a h v) :
     ∃ s, M.MemberSubset s h ∧ Td_answer_d hZF p n s v := by
-  obtain_dep ⟨j,div,value⟩ := event
+  haveₛ⟨j,div,value⟩ := event
   have hKP := ZF.modelsKP hZF
   have fj := (fn.bound_l value).1
   have hj := rules.omega.transitive hKP i hi j fj
@@ -194,11 +195,11 @@ theoremₛ Td_rules_d.answer_at_l {p} {X F L G J h i n v}
   have fs := cut.isSetFunctionFromTo (fn0_function_l hKP fn)
     ((rules.omega.members_areOrdinals hKP i hi).transitive j fj)
   have sub := (ds_restrict_iff_l I fs (fn0_function_l hKP fn).1).mp cut
-  obtain_dep ⟨k,t,hk,ft,endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hj fs (fn.bound_l value).2
+  haveₛ⟨k,t,hk,ft,endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hj fs (fn.bound_l value).2
   have th := ds_append_sub_l I hZF.1 fs endt sub value
   have check := ((rules.checks t).mp
     (((legal h).mp hh).2 t ((space t).mpr ⟨k,hk,ft⟩) th)).2
-  obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
+  haveₛ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
   have step := (td_step_read_l hZF (rules.omega.members_areOrdinals hKP j hj)
     (rules.omega.members_areOrdinals hKP p.c hc) ⟨p.b,rules.three.predecessor_mem⟩ hn div).mp
       (check.end_l hZF (fn0_of_function_l hKP fs) endt)
@@ -226,23 +227,23 @@ theoremₛ td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_
   have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) := by
     balance [Iff.mp, td_rules_sat_l, control.2.2.1]
   have position := (cg_control_sat_l I hZF.1 false ..).mp control.2.1
-  obtain_dep ⟨h,sub,valid⟩ := rules.answer_at_l hZF position.space position.legal
+  haveₛ⟨h,sub,valid⟩ := rules.answer_at_l hZF position.space position.legal
     ((position.positions _).mp state.position).1 state.time state.history
       (rules.omega.transitive hKP _ state.round _ earlier) answer
-  obtain_dep ⟨a',ℓ',j',κ',u',τ',w',d',q',n',m',_,_,_,_,_,_,_,C,V,Du,Dw,pn,pm,pp,pb,ph,
+  haveₛ⟨a',ℓ',j',κ',u',τ',w',d',q',n',m',_,_,_,_,_,_,_,C,V,Du,Dw,pn,pm,pp,pb,ph,
     _,_,_,_,_,_,_,_,_,request',move',pair',arity',_,hτ,queryRequest,queryRow,_,reply⟩ := valid
-  obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
+  haveₛ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
   have request' : Tg_event_d I (ι.bound 4) (ι.bound 22) (ι.bound 1) (ι.bound 20) a' := by
-    obtain_dep ⟨i,div,p,pair,hp⟩ := request'
+    haveₛ⟨i,div,p,pair,hp⟩ := request'
     exact ⟨i,div,p,pair,sub p hp⟩
   have eq := request'.unique_l hZF (rules.omega.members_areOrdinals hKP _ hc)
     (fn0_function_l hKP state.history).1 request
   subst a'
-  obtain_dep ⟨eℓ,ej,eκ,eu⟩ := move'.unique_l move
+  haveₛ⟨eℓ,ej,eκ,eu⟩ := move'.unique_l move
   subst ℓ' j' κ' u'
   obtain ⟨eτ,ew⟩ := kpair_injective_l M pair' pair
   subst τ' w'
-  obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
+  haveₛ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
   have tables := control.1
   simp only [td_tables_m,Formula.satisfies_conj_iff] at tables
@@ -253,9 +254,9 @@ theoremₛ td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_
   simp only [Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,td_arity_sat_l I hZF.1,
     v_sat_l I hZF.1,tt_constants0_sat_l hZF.1,tt_pool_sat_l I hKP,
     tg_height_query_sat_l I hKP] at row
-  obtain_dep ⟨d',q',n',m',arity',base,constants',_,pool',_,_,_,_,height,_⟩ := row
+  haveₛ⟨d',q',n',m',arity',base,constants',_,pool',_,_,_,_,height,_⟩ := row
   change Td_arity_d I j d' q' n' m' at arity'
-  obtain_dep ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
+  haveₛ⟨ed,eq,en,em⟩ := arity'.unique_l hZF arity
   subst d' q' n' m'
   have eB : C = B := by balance [ZF.v_unique_l]
   subst C
@@ -294,16 +295,16 @@ theoremₛ td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at data
   have rules := (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp data.2.2.1
   have parsed := aux
-  obtain_dep ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
+  haveₛ⟨ℓ,k,κ,u,d,q,N,m,_,_,_,_,_,_,_,_,_,_,_,B,U,E,g₀,g₁,g₂,g₃,
     move,hk,hκ,arity,_,_,request,_,_,ee,_⟩ := parsed
-  obtain_dep ⟨d',q',N',m',arity',hd,hq,hN,hm⟩ := td_arity_exists_l hZF rules.omega hk
-  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := arity'.unique_l hZF arity
+  haveₛ⟨d',q',N',m',arity',hd,hq,hN,hm⟩ := td_arity_exists_l hZF rules.omega hk
+  haveₛ⟨rfl,rfl,rfl,rfl⟩ := arity'.unique_l hZF arity
   have tables := data.1
   simp only [td_tables_m,Formula.satisfies_conj_iff] at tables
   have programs := tables.1.2.2.1
   simp only [Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,
     tg_program_data_sat_l hZF.1,Definitional.Term.eval_weaken] at programs
-  obtain_dep ⟨b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆,program⟩ := programs q' hq
+  haveₛ⟨b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆,program⟩ := programs q' hq
   let ψ : Env M 47 := ⟨fun i =>
     [ρ.bound 0,ρ.bound 1,ρ.bound 2,ρ.bound 3,ρ.bound 4,ρ.bound 5,ρ.bound 6,
       ρ.bound 7,ρ.bound 8,ρ.bound 9,ρ.bound 10,ρ.bound 11,ρ.bound 12,ρ.bound 13,
@@ -330,10 +331,9 @@ theoremₛ td_issued_start_l (ρ control) :
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at data
   have rules := (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp data.2.2.1
   have strategy := (cg_control_sat_l I hZF.1 false ..).mp data.2.1
-  obtain_dep ⟨a,h,j,_,value,ending,hj,_,fn,position,clock,aux,event,ℓ,κ,u,move⟩ :=
-    rules.start_l hZF strategy
+  haveₛ⟨a,h,j,_,value,ending,hj,_,fn,position,clock,aux,event,ℓ,κ,u,move⟩ := rules.start_l hZF strategy
   have hn := num_mem_l hZF.1 rules.omega (show Num_d 0 (ρ.bound 1) from rules.empty)
-  obtain_dep ⟨ψ,head,round,history,played,time,valid⟩ :=
+  haveₛ⟨ψ,head,round,history,played,time,valid⟩ :=
     td_control_issue_l hZF ρ control hn hj fn position clock event ending aux
   have payload := (td_issued_sat_l I hZF.1 ψ).mp valid |>.payload
   have parsed : Td_move_d a (ψ.bound 22) (ψ.bound 23) (ψ.bound 24) (ψ.bound 25) :=
@@ -415,16 +415,15 @@ theoremₛ td_issued_next_l (ι issued)
     by_cases even : Gm_even_d I p.ω (ι.bound 19)
     · exact ⟨x,input,fun _ => rfl,fun no => (no even).elim,
         by balance [rules.digit_l, state.round]⟩
-    · obtain_dep ⟨y,hy,value,ending⟩ :=
+    · haveₛ⟨y,hy,value,ending⟩ :=
         rules.digit_strategy_l hZF strategy hj state.round position fn clock even
       exact ⟨y,hy,fun yes => (even yes).elim,fun _ => value,ending⟩
-  obtain_dep ⟨y,hy,even,odd,t,j₁,n,et,hj₁,hn,sj₁,sn,ft,ht,clock₁,digit⟩ := choose
-  obtain_dep ⟨a,h',j₂,_,value,eh,hj₂,_,fh,hh,clock₂,aux,event⟩ :=
-    rules.aux_l hZF strategy hj₁ hn ht ft clock₁
-  obtain_dep ⟨ψ,head,round,history,played,_,valid⟩ := td_control_issue_l hZF
+  haveₛ⟨y,hy,even,odd,t,j₁,n,et,hj₁,hn,sj₁,sn,ft,ht,clock₁,digit⟩ := choose
+  haveₛ⟨a,h',j₂,_,value,eh,hj₂,_,fh,hh,clock₂,aux,event⟩ := rules.aux_l hZF strategy hj₁ hn ht ft clock₁
+  haveₛ⟨ψ,head,round,history,played,_,valid⟩ := td_control_issue_l hZF
     ⟨fun i => ι.bound (i.castAdd 28),fun _ => ι.bound 0⟩ state.control
       hn hj₂ fh hh clock₂ event eh aux
-  obtain_dep ⟨ℓ,k,κ,u,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
+  haveₛ⟨ℓ,k,κ,u,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     move,_,_,_,_,_,_,_,_,_,_,_,growth,_⟩ := aux
   have next := (td_issued_sat_l I hZF.1 ψ).mp valid
   have parsed : Td_move_d a (ψ.bound 22) (ψ.bound 23) (ψ.bound 24) (ψ.bound 25) :=
@@ -437,12 +436,12 @@ theoremₛ td_issued_next_l (ι issued)
     · haveₛ ordinal := rules.omega.members_areOrdinals via [hKP, state.round]
       have eq := sn.predecessor_eq hZF.1 ordinal sn₀
       subst n₀
-      obtain_dep ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
+      haveₛ⟨hc,_⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three state.time
       have clockOrdinal := rules.omega.members_areOrdinals hKP p.c hc
       have oldEvent := (state.event.end_l answer).end_l et
       have eq := event₀.unique_l hZF clockOrdinal (fn0_function_l hKP ft).1 oldEvent
       subst a₀
-      obtain_dep ⟨_,_,eq,_⟩ := move₀.unique_l state.payload.1
+      haveₛ⟨_,_,eq,_⟩ := move₀.unique_l state.payload.1
       exact (show κ₀ = ι.bound 24 from eq) ▸ above
   exact_pack ⟨y,t,ψ,hy,even,odd,et,history.symm ▸ played.symm ▸ eh,played.symm ▸ value,
     head,round.symm ▸ sn,valid,increase,
@@ -480,7 +479,7 @@ theoremₛ td_issued_rank_l (hKP : M.Models KP) (ι : Env M 47)
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at data
   have rank := data.2.2.2.2.2.2.2.1
   simp only [cg_rank_m,Formula.satisfies_exists_iff] at rank
-  obtain_dep ⟨α,F,rank⟩ := rank
+  haveₛ⟨α,F,rank⟩ := rank
   exact ⟨α,F,(cg_rank0_sat_l hKP ..).mp rank⟩
 
 /-- 只消费本回合已经构造的原边、回答历史及下一请求。 -/
@@ -510,8 +509,8 @@ theoremₛ Smap_d.demand_rank_step_l
     fun x hx => history x (ending.subset_l (kp_pair_l hP) x hx)
   have ne : ι'.bound 20 ≠ ψ.bound 20 := by
     intro eq
-    obtain_dep ⟨n,m,last⟩ := ending
-    obtain_dep ⟨p,pair,hp⟩ := last.last_value
+    haveₛ⟨n,m,last⟩ := ending
+    haveₛ⟨p,pair,hp⟩ := last.last_value
     have hp' : P.mem p (ι'.bound 20) := eq.symm ▸ history p hp
     have mm := (last.prefix_sequence.2.2.2 m).mpr ⟨b,p,pair,hp'⟩
     exact last.prefix_sequence.2.1.wellOrder.linear.irrefl m mm mm
@@ -532,7 +531,7 @@ theoremₛ Smap_d.demand_rank_step_l
   have valid : Formula.satisfies ν φ := (Formula.satisfies_conj_iff ..).mpr
     ⟨(cg_rank0_sat_l hN ..).mpr rank,(rd_entry0_sat_l hN.1 ..).mpr value⟩
   have moved : Formula.satisfies η φ := by transferₛ from valid along j
-  obtain_dep ⟨rank',value'⟩ := (Formula.satisfies_conj_iff ..).mp moved
+  haveₛ⟨rank',value'⟩ := (Formula.satisfies_conj_iff ..).mp moved
   have rank' : Cg_rank_d (ι'.bound 0) (ι'.bound 12) (ι'.bound 18) β' G' :=
     (cg_rank0_sat_l hP ..).mp rank'
   have value' : Rd_entry_d (ι'.bound 20) b' G' := (rd_entry0_sat_l hP.1 ..).mp value'

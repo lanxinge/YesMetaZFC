@@ -14,6 +14,7 @@ import YesMetaZFC.Model.SetTheory.Relations.Parity
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.SetTheory.CumulativeFunction
 import YesMetaZFC.Tactic.DSL.SetTheory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源内传递包络
 
@@ -46,13 +47,13 @@ theoremₛ sc_cover_sat_l {X} (hX : M.TransitiveSet X)
 theoremₛ sc_v_cover_l (hZF : M.Models ZF) {δ X}
     (hx : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) : Sc_cover_d X := by
   intro A hA
-  obtain_dep ⟨β, T, hβ, ht, sub⟩ := (ZF.v_unfold_l _ hZF hx A).mp hA
+  haveₛ⟨β, T, hβ, ht, sub⟩ := (ZF.v_unfold_l _ hZF hx A).mp hA
   exact ⟨T, by balance [ZF.v_mem_l] , v_transitive_l _ ht, sub⟩
 
 theoremₛ sc_h_cover_l (hZF) {χ X} (hχ : M.IsLimitOrdinal χ)
     (hx : H_d (kp_pair_l (ZF.modelsKP hZF)) χ X) : Sc_cover_d X := by
   intro A hA
-  obtain_dep ⟨T, μ, ht, hμ, size⟩ := (hx A).mp hA
+  haveₛ⟨T, μ, ht, hμ, size⟩ := (hx A).mp hA
   exact ⟨T, (hx T).mpr (ZF.hmem_of_subset_l _ hZF hχ ht.1 (fun _ h => h) hμ size), ht.1, ht.1 A ht.2.1⟩
 
 theoremₛ sc_cover_iff_l (hZF) {ω c d X R Y S j}
@@ -72,9 +73,9 @@ theoremₛ sc_cover_iff_l (hZF) {ω c d X R Y S j}
 
 theoremₛ sc_rank_cover_l {Z α V}
     (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (rank : Vr_d Z α V) : Sc_cover_d V := by
-  obtain_dep ⟨B, F, hB, _, cert⟩ := rank
+  haveₛ⟨B, F, hB, _, cert⟩ := rank
   intro A hA
-  obtain_dep ⟨β, hβ, T, hT, hβT, sub⟩ := ((cert A (hZ V hV A hA)).2.2.2).mp hA
+  haveₛ⟨β, hβ, T, hT, hβT, sub⟩ := ((cert A (hZ V hV A hA)).2.2.2).mp hA
   exact ⟨T, ((cert T (hZ B hB T hT)).2.2.2).mpr ⟨β, hβ, T, hT, hβT, fun _ h => h⟩,
     (vc_transitive_l hZ hV hB cert).2 β hβ T hβT, sub⟩
 
@@ -107,7 +108,7 @@ theoremₛ sc_v_branch_l (hZF : M.Models ZF) {ω δ V} (hδ : M.IsLimitOrdinal �
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) δ V) (hωV : M.mem ω V) : Sc_branch_d ω V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro A R hA _ ⟨f, hf, hd⟩
-  obtain_dep ⟨Y, hY, hωY, hAY⟩ := v_joint_bound_l I hV hωV hA
+  haveₛ⟨Y, hY, hωY, hAY⟩ := v_joint_bound_l I hV hωV hA
   exact ⟨f, v_relation_mem_l I hV hδ hY (fun p hp =>
     (hf.1 p hp).elim fun i hi => hi.2.elim fun a ha => ⟨i, hωY i hi.1, a, hAY a ha.1, ha.2⟩), hf, hd⟩
 
@@ -222,16 +223,16 @@ theoremₛ sb_bad_wf_l {ω X Q} (hDC : Dc_d I ω) (branches : Sc_branch_d ω X)
     apply Classical.byContradiction
     intro nh
     exact no ⟨v, hv, fun w hw hr => nh ⟨w, hw, hr⟩⟩
-  obtain_dep ⟨v, hv, hvu⟩ := prev u hu
-  obtain_dep ⟨A, R, hA, hR, ⟨x, _, y, hy, _, hty, _⟩, absent⟩ := (rel v u (sub v hv) (sub u hu)).mp hvu
+  haveₛ⟨v, hv, hvu⟩ := prev u hu
+  haveₛ⟨A, R, hA, hR, ⟨x, _, y, hy, _, hty, _⟩, absent⟩ := (rel v u (sub v hv) (sub u hu)).mp hvu
   have wf : Wf_rel_d A R := wf_of_no_desc_l hZF hDC
     (fun f hf hd => absent (branches A R hA hR ⟨f, hf, hd⟩))
   obtainₛ C, cs := ⟪z ∈ A | ∃ w ∈ B, Rd_triple_d(w, A, R, z)⟫
-  obtain_dep ⟨z, hz, least⟩ := wf C (fun z hz => ((cs z).mp hz).1) ⟨y, (cs y).mpr ⟨hy, u, hu, hty⟩⟩
-  obtain_dep ⟨_, w, hw, htw⟩ := (cs z).mp hz
-  obtain_dep ⟨v, hv, hvw⟩ := prev w hw
-  obtain_dep ⟨A', R', _, _, ⟨x', hx', y', _, htx, hty', hr⟩, _⟩ := (rel v w (sub v hv) (sub w hw)).mp hvw
-  obtain_dep ⟨ea, er, ey⟩ := pc_triple_inj_l hty' htw
+  haveₛ⟨z, hz, least⟩ := wf C (fun z hz => ((cs z).mp hz).1) ⟨y, (cs y).mpr ⟨hy, u, hu, hty⟩⟩
+  haveₛ⟨_, w, hw, htw⟩ := (cs z).mp hz
+  haveₛ⟨v, hv, hvw⟩ := prev w hw
+  haveₛ⟨A', R', _, _, ⟨x', hx', y', _, htx, hty', hr⟩, _⟩ := (rel v w (sub v hv) (sub w hw)).mp hvw
+  haveₛ⟨ea, er, ey⟩ := pc_triple_inj_l hty' htw
   subst A' R' y'
   exact least x' ((cs x').mpr ⟨hx', v, hv, htx⟩) hr
 
@@ -242,24 +243,24 @@ theoremₛ sb_bad_branch_l .. (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
   apply Classical.byContradiction
   intro absent
   have tag x (hx : M.mem x A) : ∃ u, M.mem u X ∧ Rd_triple_d u A R x := by
-    obtain_dep ⟨v, hv, hc⟩ := algebra.kpair_l hR (hX A hA x hx)
+    haveₛ⟨v, hv, hc⟩ := algebra.kpair_l hR (hX A hA x hx)
     balance via [algebra.kpair_l hA hv]
   obtainₛ (point) g, hg, gs := ⟪i ∈ ω ↦ u ∈ X | ∃ x, Rd_entry_d(i, x, f) ∧ Rd_triple_d(u, A, R, x)⟫ using I
   case value =>
     intro i hi
     chaseₛ [hf] at i as ⟨x, hx, hix⟩
-    obtain_dep ⟨u, _, hu⟩ := tag x hx
+    haveₛ⟨u, _, hu⟩ := tag x hx
     refine ⟨u, ?_, ⟨x, hix, hu⟩, ?_⟩
-    · obtain_dep ⟨v, hv, ht⟩ := tag x (hf.bound_l hix).2
+    · haveₛ⟨v, hv, ht⟩ := tag x (hf.bound_l hix).2
       exact pn_triple_unique_l hZF.1 ht hu ▸ hv
     · intro v hv
-      obtain_dep ⟨y, hiy, hy⟩ := hv
+      haveₛ⟨y, hiy, hy⟩ := hv
       have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 i y x hiy hix
       exact pn_triple_unique_l hZF.1 hu (eq ▸ hy)
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i m u v hmi hiu hmv
-  obtain_dep ⟨x, hix, htx⟩ := ((gs i u).mp hiu).2
-  obtain_dep ⟨y, hmy, hty⟩ := ((gs m v).mp hmv).2
+  haveₛ⟨x, hix, htx⟩ := ((gs i u).mp hiu).2
+  haveₛ⟨y, hmy, hty⟩ := ((gs m v).mp hmv).2
   exact (rel v u (by chaseₛ) (by chaseₛ)).mpr
     ⟨A, R, hA, hR, ⟨y, (hf.bound_l hmy).2, x, (hf.bound_l hix).2, hty, htx, by balance [hd]⟩, absent⟩
 
@@ -290,45 +291,45 @@ theoremₛ sb_hull_delta_l {d} (T B : Term d) : Formula.IsDelta0 (sb_hull_m T B)
 
 theoremₛ Sb_hull_d.closed_l (hE : Extensional M) {T B A R u v}
     (h : Sb_hull_d T B) (hv : M.mem v B) (edge : Sb_edge_d A R u v) : M.mem u B := by
-  obtain_dep ⟨x, hx, y, _, ux, vy, _⟩ := edge
+  haveₛ⟨x, hx, y, _, ux, vy, _⟩ := edge
   have coords {z a b : M.Domain} (hz : M.mem z T) (pair : KPair_d M z a b) : M.mem a T ∧ M.mem b T := by
     have bound k (hk : k = a ∨ k = b) : M.mem k T := by
-      obtain_dep ⟨s, hs, hks⟩ := (kpair_union_l M pair k).mpr hk
+      haveₛ⟨s, hs, hks⟩ := (kpair_union_l M pair k).mpr hk
       balance [h.1, (h.1 z hz s hs)]
     exact ⟨bound a (Or.inl rfl), bound b (Or.inr rfl)⟩
   have labels : M.mem A T ∧ M.mem R T := by
     rcases h.2.2.1 v hv with hv | ⟨A', ha, R', hr, x', _, vt⟩
-    · obtain_dep ⟨q, qr, vq⟩ := vy
+    · haveₛ⟨q, qr, vq⟩ := vy
       have aq := coords hv vq
       balance [aq.1, aq.2]
     · obtain ⟨rfl, rfl, _⟩ := pc_triple_inj_l vt vy
       exact ⟨ha, hr⟩
-  obtain_dep ⟨w, hw, wx⟩ := h.2.2.2 A labels.1 R labels.2 x (h.1 A labels.1 x hx)
+  haveₛ⟨w, hw, wx⟩ := h.2.2.2 A labels.1 R labels.2 x (h.1 A labels.1 x hx)
   exact pn_triple_unique_l hE wx ux ▸ hw
 
 theoremₛ sc_sb_hull_l (hKP : M.Models KP) {X P} (algebra : Sc_algebra_d X)
     (cover : Sc_cover_d X) (hP : M.mem P X) : ∃ T B, M.mem T X ∧ M.mem B X ∧ M.MemberSubset P B ∧ Sb_hull_d T B := by
-  obtain_dep ⟨T, hT, trans, sub⟩ := cover P hP
-  obtain_dep ⟨Q, hQ, tt⟩ := algebra.product T T hT hT
-  obtain_dep ⟨H, hH, tq⟩ := algebra.product T Q hT hQ
-  obtain_dep ⟨U, hU, pair⟩ := algebra.pair T H hT hH
-  obtain_dep ⟨B, hB, union⟩ := algebra.union U hU
+  haveₛ⟨T, hT, trans, sub⟩ := cover P hP
+  haveₛ⟨Q, hQ, tt⟩ := algebra.product T T hT hT
+  haveₛ⟨H, hH, tq⟩ := algebra.product T Q hT hQ
+  haveₛ⟨U, hU, pair⟩ := algebra.pair T H hT hH
+  haveₛ⟨B, hB, union⟩ := algebra.union U hU
   have bs u : M.mem u B ↔ M.mem u T ∨ ∃ A, M.mem A T ∧ ∃ R, M.mem R T ∧ ∃ x, M.mem x T ∧ Rd_triple_d u A R x := by
     constructor
     · intro hu
-      obtain_dep ⟨D, hd, hu⟩ := (union u).mp hu
+      haveₛ⟨D, hd, hu⟩ := (union u).mp hu
       rcases (pair D).mp hd with rfl | rfl
       · exact Or.inl hu
-      · obtain_dep ⟨A, ha, q, hq, code⟩ := (tq u).mp hu
-        obtain_dep ⟨R, hr, x, hx, tuple⟩ := (tt q).mp hq
+      · haveₛ⟨A, ha, q, hq, code⟩ := (tq u).mp hu
+        haveₛ⟨R, hr, x, hx, tuple⟩ := (tt q).mp hq
         exact Or.inr ⟨A, ha, R, hr, x, hx, q, tuple, code⟩
     · rintro (hu | ⟨A, ha, R, hr, x, hx, q, tuple, code⟩)
       · exact (union u).mpr ⟨T, (pair T).mpr (Or.inl rfl), hu⟩
       · exact (union u).mpr ⟨H, (pair H).mpr (Or.inr rfl), (tq u).mpr ⟨A, ha, q, (tt q).mpr ⟨R, hr, x, hx, tuple⟩, code⟩⟩
   refine_pack ⟨T, B, hT, hB, fun p hp => (bs p).mpr (Or.inl (sub p hp)), trans,
     fun t ht => (bs t).mpr (Or.inl ht), fun u hu => (bs u).mp hu, fun A ha R hr x hx => ?_⟩
-  obtain_dep ⟨q, qr⟩ := (kp_pair_l hKP).total R x
-  obtain_dep ⟨u, uq⟩ := (kp_pair_l hKP).total A q
+  haveₛ⟨q, qr⟩ := (kp_pair_l hKP).total R x
+  haveₛ⟨u, uq⟩ := (kp_pair_l hKP).total A q
   exact ⟨u, (bs u).mpr (Or.inr ⟨A, ha, R, hr, x, hx, q, qr, uq⟩), q, qr, uq⟩
 
 /-- 全相对公式在已有界上给出源内无枝关系；背景良基性由实际枝反射保证。 -/
@@ -341,7 +342,7 @@ theoremₛ sc_sb_relation_l (hZF : M.Models ZF) {ω c X R B} (hω : M.IsOmega ω
   let ne : Nonempty {x // M.mem x X} := ⟨⟨ω, hωX⟩⟩
   let φ : BinarySchema 0 := { code := closedₛ[sb_bad_closed_l] sb_bad_m }
   let ρ : Env (rt_model_l X ne) 0 := ⟨Fin.elim0, fun _ => ⟨ω, hωX⟩⟩
-  obtain_dep ⟨Q, hQ, rel, spec⟩ := sc_relation_relative_l hZF hω hX hm theory ne φ ρ hB
+  haveₛ⟨Q, hQ, rel, spec⟩ := sc_relation_relative_l hZF hω hX hm theory ne φ ρ hB
   have read (u v : (rt_model_l X ne).Domain) : φ.denote ρ u v ↔ Sb_bad_d ω X u.val v.val :=
     (smem_formula_l I hm ne sb_bad_m ((ρ.push u).push v)).trans (sb_bad_sat_l hZF hω hX hωX hm _)
   refine ⟨Q, hQ, rel, fun u v => ⟨fun huv => ?_, fun ⟨hu, hv, edge⟩ => ?_⟩⟩
@@ -375,20 +376,20 @@ theoremₛ Sc_branch_d.pull_l {ω c d X R Y S j}
   have ff := fn0_function_l (ZF.modelsKP hZF) (hf.mono_target_l (hX A hA))
   obtainₛ g, hg, comp := ⟪j ∘ f⟫ via ff, hj.1.1
   have gf : Fn0_d ω B g := (fn0_of_function_l (ZF.modelsKP hZF) hg).retarget_l (fun i y hiy => by
-    obtain_dep ⟨_, x, hix, hxy⟩ := (comp i y).mp hiy
+    haveₛ⟨_, x, hix, hxy⟩ := (comp i y).mp hiy
     exact ((hn.2 y B).mp ((hj.relation_l I hZF hω hm.1 hn.1 hxy hAB).mp
       ((hm.2 x A).mpr ⟨by chaseₛ, hA, (hf.bound_l hix).2⟩))).2.2)
   have gd : Wf_desc_d Q g := by
     intro i m x y hmi hix hmy
-    obtain_dep ⟨_, a, hia, hax⟩ := (comp i x).mp hix
-    obtain_dep ⟨_, b, hmb, hby⟩ := (comp m y).mp hmy
+    haveₛ⟨_, a, hia, hax⟩ := (comp i x).mp hix
+    haveₛ⟨_, b, hmb, hby⟩ := (comp m y).mp hmy
     balance [Iff.mp, hj.entry_l, (hd i m a b hmi hia hmb)]
-  obtain_dep ⟨g', hg', gg⟩ := branches B Q hB hQ ⟨g, gf, gd⟩
+  haveₛ⟨g', hg', gg⟩ := branches B Q hB hQ ⟨g, gf, gd⟩
   have tr := hj.exists_delta_l hZF hω hX hY hm hn (n := 3)
     (sb_chain_m (.bound 3) (.bound 2) (.bound 1) .newest) (by closedₛ) (sb_chain_delta_l ..)
     { envₛ[P, A, ω] with free := fun _ => A }
     { envₛ[Q, B, ω] with free := fun _ => B } (by rowₛ)
-  obtain_dep ⟨f', hf', hs⟩ := tr.mpr ⟨g', hg', (sb_chain_sat_l hZF.1 ..).mpr gg⟩
+  haveₛ⟨f', hf', hs⟩ := tr.mpr ⟨g', hg', (sb_chain_sat_l hZF.1 ..).mpr gg⟩
   exact ⟨f', hf', (sb_chain_sat_l hZF.1 ..).mp hs⟩
 
 omit hZF in
@@ -397,7 +398,7 @@ theoremₛ Sc_branch_d.rank_l {ω Z α V} (branches : Sc_branch_d ω Z)
     (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (rank : Vr_d Z α V)
     (hα : M.IsLimitOrdinal α) (hωV : M.mem ω V) : Sc_branch_d ω V := by
   intro A R hA hR branch
-  obtain_dep ⟨f, hf, fn, desc⟩ := branches A R (hZ V hV A hA) (hZ V hV R hR) branch
+  haveₛ⟨f, hf, fn, desc⟩ := branches A R (hZ V hV A hA) (hZ V hV R hR) branch
   exact ⟨f, rank.relation_mem_l hZ hV hα hωV hA hf (fun p hp => fn.1 p hp), fn, desc⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -433,7 +434,7 @@ theoremₛ Sc_omega_closed_d.at_l (hKP : M.Models KP) {ω X R w z}
     (hω : M.IsOmega ω) (ext : Rf_ext_d I X R) (closed : Sc_omega_closed_d I ω X R)
     (numbers : Rr_layer_d I ω X R w z) : ∀ f, Fn0_d ω X f →
       ∃ F, Rf_fun_d I X R w F ∧ Rc_graph_d I X R z F f := by
-  obtain_dep ⟨v, t, old, lift⟩ := closed
+  haveₛ⟨v, t, old, lift⟩ := closed
   obtain ⟨rfl, rfl⟩ := old.omega_unique_l I hKP hω numbers ext
   exact lift
 
@@ -442,20 +443,20 @@ theoremₛ Sc_bounded_omega_closed_d.at_l (hKP) ..
     (numbers) : ∀ A f, M.mem A X → Fn0_d ω X f →
       (∀ n x, Rd_entry_d n x f → M.PairMember I x A R) →
         ∃ F, Rf_fun_d I X R w F ∧ Rc_graph_d I X R z F f := by
-  obtain_dep ⟨v, t, old, lift⟩ := closed
+  haveₛ⟨v, t, old, lift⟩ := closed
   obtain ⟨rfl, rfl⟩ := old.omega_unique_l I hKP hω numbers ext
   exact fun A f hA => lift A hA f
 
 theoremₛ Sc_omega_closed_d.bounded_l {ω X R}
     (closed : Sc_omega_closed_d I ω X R) : Sc_bounded_omega_closed_d I ω X R := by
-  obtain_dep ⟨w, z, numbers, lift⟩ := closed
+  haveₛ⟨w, z, numbers, lift⟩ := closed
   exact ⟨w, z, numbers, fun _ _ f ff _ => lift f ff⟩
 
 private theoremₛ sc_omega_read_l (hE : Extensional M) {ω c X R z f F}
     (hX : M.TransitiveSet X) (model : Smem_d I c X R) (hw : M.mem ω X)
     (id : ∀ n x, Rd_entry_d n x z ↔ M.mem n ω ∧ n = x)
     (ff : Fn0_d ω X f) (fn : Rf_fun_d I X R ω F) (graph : Rc_graph_d I X R z F f) : Sfun_d X ω f := by
-  obtain_dep ⟨hF, B, hB, fn⟩ := (rf_fun_mem_l I hE hX model hw).mp fn
+  haveₛ⟨hF, B, hB, fn⟩ := (rf_fun_mem_l I hE hX model hw).mp fn
   have eq := ff.ext_l hE (fn.mono_target_l (hX B hB)) (fun n hn => by
     chaseₛ [ff] at n as ⟨x, _, hnx⟩
     exact ⟨x, hnx, (rf_val_mem_l I hE hX model hF).mp
@@ -467,7 +468,7 @@ local_alias "Kp" => kp_pair_l hKP
 
 private theoremₛ sc_omega_identity_l {ω c X R} (hω hX) (model : Smem_d Kp c X R) (hw) :
     ∃ z, Rr_layer_d Kp ω X R ω z ∧ ∀ n x, Rd_entry_d n x z ↔ M.mem n ω ∧ n = x := by
-  obtain_dep ⟨z, fz, graph⟩ := fn0_identity_l hKP ω
+  haveₛ⟨z, fz, graph⟩ := fn0_identity_l hKP ω
   have trans := hω.transitive hKP
   have fn := (fn0_function_l hKP fz).mono_target_l Kp (hX ω hw)
   refine ⟨z, ⟨trans, hw, ⟨fn, fun x y b hx hy =>
@@ -485,7 +486,7 @@ private theoremₛ sc_omega_identity_l {ω c X R} (hω hX) (model : Smem_d Kp c 
 /-- 隶属实例回收同一函数及其源内值域，不增加源模型公理。 -/
 theoremₛ sc_omega_closed_mem_l {ω c X R} (hω hX) (model : Smem_d Kp c X R) (hw) :
     Sc_omega_closed_d Kp ω X R ↔ ∀ f, Fn0_d ω X f → Sfun_d X ω f := by
-  obtain_dep ⟨z, numbers, id⟩ := sc_omega_identity_l hKP hω hX model hw
+  haveₛ⟨z, numbers, id⟩ := sc_omega_identity_l hKP hω hX model hw
   constructor
   · intro closed f ff
     balance [sc_omega_read_l, hKP.1] via [closed.at_l Kp hKP hω (rf_ext_mem_l Kp hKP.1 hX model) numbers f ff]
@@ -499,11 +500,11 @@ theoremₛ sc_omega_closed_mem_l {ω c X R} (hω hX) (model : Smem_d Kp c X R) (
 
 theoremₛ sc_bounded_omega_closed_mem_l {ω c X R} (hω hX) (model : Smem_d Kp c X R) (hw) :
     Sc_bounded_omega_closed_d Kp ω X R ↔ ∀ A, M.mem A X → ∀ f, Fn0_d ω A f → M.mem f X := by
-  obtain_dep ⟨z, numbers, id⟩ := sc_omega_identity_l hKP hω hX model hw
+  haveₛ⟨z, numbers, id⟩ := sc_omega_identity_l hKP hω hX model hw
   constructor
   · intro closed A hA f ff
     have fx := ff.mono_target_l (hX A hA)
-    obtain_dep ⟨F, fn, graph⟩ := closed.at_l Kp hKP hω (rf_ext_mem_l Kp hKP.1 hX model) numbers A f hA fx
+    haveₛ⟨F, fn, graph⟩ := closed.at_l Kp hKP hω (rf_ext_mem_l Kp hKP.1 hX model) numbers A f hA fx
       (fun _ x hnx => (model.2 x A).mpr ⟨(fx.bound_l hnx).2, hA, (ff.bound_l hnx).2⟩)
     exact (sc_omega_read_l Kp hKP.1 hX model hw id fx fn graph).1
   · intro closed
@@ -534,9 +535,9 @@ theoremₛ sc_v_bounded_omega_closed_l {ω δ V c R} (hω)
     Sc_bounded_omega_closed_d Kp ω V R := by
   apply (sc_bounded_omega_closed_mem_l hKP hω (v_transitive_l Kp hV) model hw).mpr
   intro A hA f hf
-  obtain_dep ⟨B, hB, wb, ab⟩ := v_joint_bound_l Kp hV hw hA
+  haveₛ⟨B, hB, wb, ab⟩ := v_joint_bound_l Kp hV hw hA
   exact v_relation_mem_l Kp hV hδ hB (fun p hp => by
-    obtain_dep ⟨x, hx, y, hy, pair⟩ := hf.1 p hp
+    haveₛ⟨x, hx, y, hy, pair⟩ := hf.1 p hp
     exact ⟨x, wb x hx, y, ab y hy, pair⟩)
 
 theoremₛ sc_v_omega_closed_l (hZF : M.Models ZF) {ω δ ν V c R} (hω)
@@ -547,7 +548,7 @@ theoremₛ sc_v_omega_closed_l (hZF : M.Models ZF) {ω δ ν V c R} (hω)
   apply (sc_omega_closed_mem_l (ZF.modelsKP hZF) hω (v_transitive_l J hV) model hωV).mpr
   letₛ i := ⟪idₛ(ω)⟫ using J
   intro f hf
-  obtain_dep ⟨B, hB, fn, own⟩ := ZF.v_small_function_l hZF cf hw ⟨i, hi.1⟩ hωV hV (fn0_function_l (ZF.modelsKP hZF) hf)
+  haveₛ⟨B, hB, fn, own⟩ := ZF.v_small_function_l hZF cf hw ⟨i, hi.1⟩ hωV hV (fn0_function_l (ZF.modelsKP hZF) hf)
   exact ⟨own, B, hB, by balance [fn0_of_function_l]⟩
 
 end YesMetaZFC.SetTheory.Internal

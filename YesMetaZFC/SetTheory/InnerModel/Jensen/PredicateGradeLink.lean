@@ -50,7 +50,7 @@ theoremₛ grade_link_l
   rcases g.unfold_l.2.2 with ⟨zero,flag⟩ | ⟨i,im,_,_,sc,a,b⟩
   · haveₛ sk := cl.skolem_l via []
     exact f.flag_on_l Z hw ob hy od hp sx sy sk ran oa hx og hl flag (s.zero_l zero)
-  · obtain_dep ⟨_,_,p,q⟩ := s.prev_l hw sc
+  · haveₛ⟨_,_,p,q⟩ := s.prev_l hw sc
     have ev := (fillₛ lower_grade_l via []).2
     exact f.jump_on_l Z sx sy (ja_value_trans_l K hx) (ja_value_trans_l K hy)
       (ja_value_closed_l K oa hx).1 a.functions_l.2 p.functions_l.2 ev

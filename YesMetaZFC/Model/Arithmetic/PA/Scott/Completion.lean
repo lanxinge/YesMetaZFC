@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Arithmetic.PA.Scott.Tree
 import YesMetaZFC.Model.Arithmetic.Standard
 import YesMetaZFC.Model.Henkin.StrongCompleteness
 import YesMetaZFC.Model.Henkin.SyntaxNatCoding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用有界反证树选择完全算术理论 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Scott
@@ -44,9 +45,9 @@ private noncomputable def ax_union {T U : Theory σ} (ax : Axioms T) (ay : Axiom
 private theoremₛ union_covers {T U : Theory σ} {ax : Axioms T} {ay : Axioms U}
     (hx : ax.Covers) (hy : ay.Covers) : (ax_union ax ay).Covers := by
   rintro p (hp|hp)
-  · obtain_dep ⟨i,_,e⟩ := hx hp
+  · haveₛ⟨i,_,e⟩ := hx hp
     exact ⟨node_l 0 i,.inl hp,by simp [ax_union,e]⟩
-  · obtain_dep ⟨i,_,e⟩ := hy hp
+  · haveₛ⟨i,_,e⟩ := hy hp
     exact ⟨node_l 1 i,.inr hp,by simp [ax_union,e]⟩
 
 private noncomputable defₛ sign_l (i : Nat) (b : Bool) : Sentence σ :=
@@ -140,7 +141,7 @@ theoremₛ enumerated_model_m {T} (hT : Derives.Consistent T (free := []) []) :
     sort := ⟨fun _ => 0,by intro a b _; cases a; cases b; rfl⟩
     function := ⟨C.code,fun a b h => Option.some.inj (by simpa only [C.roundtrip] using congrArg C.read h)⟩
     relation := ⟨(fun a => nomatch a),(fun a => nomatch a)⟩ }
-  obtain_dep ⟨M, hm, E, hE⟩ := Completeness.enumerated_model_m (Automation.SyntaxNatCoding.schedule coding) hT
+  haveₛ⟨M, hm, E, hE⟩ := Completeness.enumerated_model_m (Automation.SyntaxNatCoding.schedule coding) hT
   exact ⟨M, hm, E .num, hE .num⟩
 
 include C in
@@ -151,8 +152,8 @@ theoremₛ model_m .. (hT) :
 /-- 一致性保证二叉树的每一层有节点。只在这个存在性证明中选取模型。 -/
 theoremₛ tree_infinite_m (f) (hT : Derives.Consistent (stream_d f) (free := []) []) :
     ∀ n, ∃ l : List Bool, l.length = n ∧ tree_test_m C f l = true := by
-  obtain_dep ⟨M,hM⟩ := model_m C hT
-  obtain_dep ⟨r,hr⟩ := tree_of_model C f M hM
+  haveₛ⟨M,hM⟩ := model_m C hT
+  haveₛ⟨r,hr⟩ := tree_of_model C f M hM
   exact fun n => ⟨path_l r n,path_length r n,hr n⟩
 
 noncomputable defₛ limit_d (f) (r : Nat → Bool) : Theory σ :=
@@ -172,12 +173,12 @@ private theoremₛ limit_support (f r) (l : List (Sentence σ))
   induction l with
   | nil => exact ⟨0,fun _ h => (List.not_mem_nil h).elim⟩
   | cons a l ih =>
-    obtain_dep ⟨k,hk⟩ := ih (fun p hp => hl p (List.mem_cons_of_mem _ hp))
+    haveₛ⟨k,hk⟩ := ih (fun p hp => hl p (List.mem_cons_of_mem _ hp))
     have a_stage : ∃ n, stage_d C (fun j : Fin n => f j) (path_l r n) a := by
       rcases hl a List.mem_cons_self with ⟨j,eq⟩ | ⟨j,eq⟩
       · exact ⟨j+1,.inl ⟨⟨j,Nat.lt_succ_self j⟩,eq⟩⟩
       · exact ⟨j+1,.inr ⟨⟨j,by simp⟩,by simpa [signs] using eq⟩⟩
-    obtain_dep ⟨n,hn⟩ := a_stage
+    haveₛ⟨n,hn⟩ := a_stage
     refine ⟨max n k,fun p hp => ?_⟩
     rcases List.mem_cons.mp hp with rfl | hp
     · balance [grow, Nat.le_max_left]
@@ -189,8 +190,8 @@ theoremₛ limit_consistent_m (f) {r}
     Derives.Consistent (limit_d C f r) (free := []) [] := by
   intro hc
   obtain ⟨w⟩ := Derives.finiteTheorySupport hc
-  obtain_dep ⟨k,hk⟩ := fillₛ limit_support .. w.subset
-  obtain_dep ⟨i,hi⟩ := refute_complete C (union_covers (fin_covers (fun j : Fin k => f j))
+  haveₛ⟨k,hk⟩ := limit_support .. w.subset
+  haveₛ⟨i,hi⟩ := refute_complete C (union_covers (fin_covers (fun j : Fin k => f j))
     (fin_covers (signs C (path_l r k)))) (w.derivation.theory_weaken (fun hp => hk _ hp))
   let n := max k (i+1)
   have kn : k ≤ n := Nat.le_max_left _ _
@@ -235,7 +236,7 @@ theoremₛ pa_stream_m (p : Sentence signature_m) :
       have ep : x.val = p := by simpa [pa_stream_l,h] using e
       exact ep ▸ x.property
   · intro h
-    obtain_dep ⟨i,_,e⟩ := pa_covers_m h
+    haveₛ⟨i,_,e⟩ := pa_covers_m h
     exact ⟨i,by simp [pa_stream_l,e]⟩
 
 theoremₛ pa_tree_infinite_m : ∀ n, ∃ l : List Bool,
@@ -456,9 +457,9 @@ private theoremₛ scott_tree_m {S} (hS : Scott_d S) (f)
   have pref (l : List Bool) (e : T (bits_code_l l) = true) (k : Nat) : T (bits_code_l (l.take k)) = true := by
     simpa [T] using tree_prefix_m C f (by simpa [T] using e) k
   have inf (n : Nat) : ∃ l : List Bool, l.length = n ∧ T (bits_code_l l) = true := by
-    obtain_dep ⟨l,e,hl⟩ := tree_infinite_m C f hc n
+    haveₛ⟨l,e,hl⟩ := tree_infinite_m C f hc n
     exact ⟨l,e,by simpa [T] using hl⟩
-  obtain_dep ⟨r,hr,hp⟩ := hS.path_m T ht pref inf
+  haveₛ⟨r,hr,hp⟩ := hS.path_m T ht pref inf
   obtain ⟨U,hU⟩ := complete_m C f (r := r) (fun n => by simpa [T] using hp n)
   balance via []
 

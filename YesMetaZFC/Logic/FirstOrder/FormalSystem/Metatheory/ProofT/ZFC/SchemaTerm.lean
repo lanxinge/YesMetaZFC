@@ -55,7 +55,7 @@ theoremₛ condition_delta0 {bound free} (depth input) :
 theoremₛ positive (depth input) (h : check depth input = true) :
     ⊢ₘ[intrinsic_zfc_theory]
       (condition (numₘ(depth)) (numₘ(treeValue input) : Code)) := by
-  obtain_dep ⟨index, hIndex, hShape⟩ := (check_eq_true_iff depth input).mp h
+  haveₛ⟨index, hIndex, hShape⟩ := (check_eq_true_iff depth input).mp h
   exact CodePattern.unary_positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.contains_successor pattern depth _ index hIndex
     ((value_iff input index).mpr hShape)

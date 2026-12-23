@@ -29,10 +29,10 @@ theoremₛ Tg_game_d.control_context_l
         [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q, A, F, L, G, J, σ, H].get i
       Rt_tuple_d v r ∧ ∃ nc : Nonempty {x // M.mem x C}, ∃ ρ : Env (rt_model_l C nc) 19,
         (∀ i, (ρ.bound i).val = v i) ∧ Formula.satisfies ρ tg_control0_m := by
-  obtain_dep ⟨H, r, tuple, _, valid⟩ := fillₛ game.control_l via []
+  haveₛ⟨H, r, tuple, _, valid⟩ := game.control_l via []
   let φ : Formula 1 1 := rt_record_m tg_control0_m .newest
   have hc : φ.FreeClosed := rt_record_closed_l _ _ tg_control0_closed_l rfl
-  obtain_dep ⟨θ, X, R, c, K, η, C, regular, rank, model, source, context, hr, reflect⟩ :=
+  haveₛ⟨θ, X, R, c, K, η, C, regular, rank, model, source, context, hr, reflect⟩ :=
     tg_context_l hZFC game.setup.omega r [⟨1, φ, hc⟩]
   have reflected := (reflect ⟨1, φ, hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0, fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
@@ -44,7 +44,7 @@ theoremₛ Tg_game_d.control_context_l
       rfl (fun _ => rfl)) (ρ := ((⟨Fin.elim0, fun _ => p.ω⟩ : Env M 0).push r).push C)
       (η := envₛ[C, r]) (by rowₛ)).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω, (context.omega_l source.source.code)⟩⟩
-  obtain_dep ⟨_, v, code, valid⟩ := (rt_record_in_read_l hZF.1 tg_control0_m tg_control0_closed_l
+  haveₛ⟨_, v, code, valid⟩ := (rt_record_in_read_l hZF.1 tg_control0_m tg_control0_closed_l
     (context.read_l hZF source.source).1.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple
   exact_pack ⟨H, r, θ, X, R, c, K, η, C, regular, rank, model, source, context, record, tuple,
@@ -90,12 +90,12 @@ theoremₛ Tg_game_d.root_l {p} {A F L G J B W O Z g σ}
             Rd_entry_d p.e c Q ∧ It_map_d D p.e p.e π ∧ Rd_entry_d C C π ∧
             Tg_anchor_d I (ε.bound 5).val (ε.bound 14).val X R π ∧
             ∃ ℓ, Formula.satisfies (tg_issued_start_env_d ρ ε a h ℓ (ρ.bound 2)) tg_issued0_m := by
-  obtain_dep ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, _, nc, ρ, eqρ, valid⟩ :=
-    (fillₛ game.control_context_l via [])
+  haveₛ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, _, nc, ρ, eqρ, valid⟩ :=
+    game.control_context_l via []
   have fs := (context.read_l hZF source.source).1
   let Q := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  obtain_dep ⟨a, h, j, _, value, _, _, succ, fn, next, _, event, v, seed, hw, he, hd, hS, hν, hk, hb, hs, ht, hg, move, elastic, program, letters,
+  haveₛ⟨a, h, j, _, value, _, _, succ, fn, next, _, event, v, seed, hw, he, hd, hS, hν, hk, hb, hs, ht, hg, move, elastic, program, letters,
     ℓ, issued⟩ :=
     tg_control_start_l Q ext ρ valid
   let ε : Env (rt_model_l C nc) 38 := ⟨v, ρ.free⟩
@@ -122,7 +122,7 @@ theoremₛ Tg_game_d.root_l {p} {A F L G J B W O Z g σ}
   have letters : M.mem p.A (v 14).val := hρB ▸ letters
   have facts := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at facts
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, language, _⟩ := facts
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, language, _⟩ := facts
   let pick : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
   let ζ := Definitional.Env.substitute ε pick
@@ -134,11 +134,11 @@ theoremₛ Tg_game_d.root_l {p} {A F L G J B W O Z g σ}
   have hκ := source.source.transitive C context.member (v 5).val (v 5).property
   have hB := source.source.transitive C context.member (v 14).val (v 14).property
   have relative := (context.rank_l (ZF.modelsKP hZF) source.source.transitive source.source.code).of_rank_l source.source.transitive context.member (v 14).property inner
-  obtain_dep ⟨o, α, T, Q₀, D, ho, ha, tree⟩ := it_nice_root_l hZF (it_source_mem_l hZF code source.source)
+  haveₛ⟨o, α, T, Q₀, D, ho, ha, tree⟩ := it_nice_root_l hZF (it_source_mem_l hZF code source.source)
   have eo := hZF.1.eq_of_same_members o p.e (fun z => iff_of_false (ho z) (game.setup.empty z))
   subst o
   have hc := tree.tree.root p.e game.setup.empty
-  obtain_dep ⟨π, self, fixed, anchor⟩ := tree.tree.diagram.anchor_root_l hZF hc code source.source.transitive hκ hB relative
+  haveₛ⟨π, self, fixed, anchor⟩ := tree.tree.diagram.anchor_root_l hZF hc code source.source.transitive hκ hB relative
   exact_pack ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, nc, ρ, valid, eqρ,
     a, h, value, fn, next, event, ε, seed, (congrArg Subtype.val hw).trans (eqρ 0),
     (congrArg Subtype.val he).trans (eqρ 1), (congrArg Subtype.val hd).trans (eqρ 5),
@@ -168,10 +168,10 @@ theoremₛ Tg_game_d.run_start_l {p} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ}
     ∃ θ X R c C γ V, M.IsRegularCardinal I θ ∧ V_d I θ X ∧ Smem_d I c X R ∧
       M.IsLimitOrdinal γ ∧ M.mem p.ω V ∧ M.mem p.A V ∧ M.mem p.S X ∧
       ∃ v u, Tg_run_d hZF p.ω c p.e C γ V p.A v u ∧ u 19 = p.e ∧ Rd_entry_d p.S (u 7) (v 16) := by
-  obtain_dep ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, nc, ρ, valid, eqρ,
+  haveₛ⟨H, r, θ, X, R, c, K, η, C, regular, rank, code, source, context, record, nc, ρ, valid, eqρ,
     a, h, _, _, _, _, ε, seed, hw, _, _, hS, _, _, _, _, _, _, _, _, _, limit, letters,
-    α, T, Q, G, π, ha, tree, hc, self, iC, anchor, ℓ, issued⟩ := fillₛ game.root_l via []
-  obtain_dep ⟨_, hZ, rankZ, _⟩ := fillₛ anchor.read_l via [source.source.transitive]
+    α, T, Q, G, π, ha, tree, hc, self, iC, anchor, ℓ, issued⟩ := game.root_l via []
+  haveₛ⟨_, hZ, rankZ, _⟩ := anchor.read_l via [source.source.transitive]
   let ι := tg_issued_start_env_d ρ ε a h ℓ (ρ.bound 2)
   have fs := (context.read_l hZF source.source).1
   let X₀ := smdl_structure_l I (R := R) code.1.2.1
@@ -181,7 +181,7 @@ theoremₛ Tg_game_d.run_start_l {p} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ}
       (code.2 p.ω C).mpr ⟨source.source.omega_mem, context.member, (context.omega_l source.source.code)⟩⟩⟩
   have inside := source.source.transitive C context.member
   let ι₀ := code.native_env_d I C₀ inside nd nc ι
-  obtain_dep ⟨r₀, record', values⟩ := fillₛ rf_record_save_l ..
+  haveₛ⟨r₀, record', values⟩ := rf_record_save_l ..
     (smem_ext_l I code.1 code.2 source.source.transitive hZF.1) tg_issued0_m tg_issued0_closed_l C₀
     (code.slice_transitive_l I C₀ fs.transitive) (code.slice_pair_l I C₀ inside fs.pair) nd ι₀
     ((code.native_formula_l I C₀ inside nd nc tg_issued0_m ι).mp issued)

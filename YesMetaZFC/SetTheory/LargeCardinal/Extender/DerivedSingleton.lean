@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.NameTruth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由同一张低枚举取得单点名字
 
@@ -54,15 +55,15 @@ theoremₛ eg_single_names_l (cc : Rd_entry_d C C' π)
     (yc : M.mem y C') : Eg_named_d ω V π d ζ C y := by
   have dv := map.inject.1.input_mem_of_pairMember dd
   have cv := map.inject.1.input_mem_of_pairMember cc
-  obtain_dep ⟨h',_,hh⟩ := map.inject.1.2.2 h hv
+  haveₛ⟨h',_,hh⟩ := map.inject.1.2.2 h hv
   have all : Eg_covers_d d C h := fun x xc => (onto _ xc).imp fun i e => ⟨(fn.bound_l e).1,e⟩
   have out : Eg_covers_d ζ C' h' := by
     transferₛ from all via map.delta using [dd,cc,hh,eg_covers_delta_l] reading eg_covers_sat_l
-  obtain_dep ⟨i,iz,iy⟩ := out y yc
-  obtain_dep ⟨z,empty,zw⟩ := hw.1.1
-  obtain_dep ⟨n,step,nw⟩ := hw.1.2 z zw
-  obtain_dep ⟨a,inj,zi⟩ := eg_single_support_l Z (show Num_d 0 z from empty) step iz
-  obtain_dep ⟨D,D',_,sp,ds,sp'⟩ := src.spaces_l Z hw map dd nw
+  haveₛ⟨i,iz,iy⟩ := out y yc
+  haveₛ⟨z,empty,zw⟩ := hw.1.1
+  haveₛ⟨n,step,nw⟩ := hw.1.2 z zw
+  haveₛ⟨a,inj,zi⟩ := eg_single_support_l Z (show Num_d 0 z from empty) step iz
+  haveₛ⟨D,D',_,sp,ds,sp'⟩ := src.spaces_l Z hw map dd nw
   have zv := src.closed.naturals_l Z hw dv _ zw
   haveₛ zz := map.natural_l via [src.transitive]
   let φ : Delta0BinarySchema 3 := {
@@ -70,18 +71,18 @@ theoremₛ eg_single_names_l (cc : Rd_entry_d C C' π)
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let η : Env M 3 := ⟨fun t => [z,d,h].get t,fun _ => V⟩
   have sat v s : φ.denote η v s ↔ Eg_first_d z d h v s := readₛ eg_first_sat_l Z.1 ..
-  obtain_dep ⟨f,fv,fun',read⟩ := src.uniform_l Z nw sp cv φ η (by rowₛ) (by
+  haveₛ⟨f,fv,fun',read⟩ := src.uniform_l Z nw sp cv φ η (by rowₛ) (by
       intro s sd
-      obtain_dep ⟨u,ud,zu⟩ := ((sp s).mp sd).2.1 z step.predecessor_mem
-      obtain_dep ⟨v,vc,uv⟩ := fn.2.1 u ud
+      haveₛ⟨u,ud,zu⟩ := ((sp s).mp sd).2.1 z step.predecessor_mem
+      haveₛ⟨v,vc,uv⟩ := fn.2.1 u ud
       exact ⟨v,vc,(sat v s).mpr ⟨u,ud,zu,uv⟩⟩)
   have proj : Eg_single_d z d C D h f := by
     intro s sd u _ zu v _ uv
-    obtain_dep ⟨w,_,sw⟩ := fun'.2.1 s sd
-    obtain_dep ⟨r,_,zr,rw⟩ := (sat w s).mp (read s w sw)
+    haveₛ⟨w,_,sw⟩ := fun'.2.1 s sd
+    haveₛ⟨r,_,zr,rw⟩ := (sat w s).mp (read s w sw)
     obtain rfl := (fn0_function_l k ((sp s).mp sd)).1.2 z u r zu zr
     exact (fn0_function_l k fn).1.2 u w v rw uv ▸ sw
-  obtain_dep ⟨f',_,ff⟩ := map.inject.1.2.2 f fv
+  haveₛ⟨f',_,ff⟩ := map.inject.1.2.2 f fv
   have lift : Eg_single_d z ζ C' D' h' f' := by
     transferₛ from proj via map.delta using [zz,dd,cc,ds,hh,ff,eg_single_delta_l] reading eg_single_sat_l
   exact ⟨n,a,f,⟨nw,inj,fv,D,sp,fun'⟩,f',ff,lift a ((sp' a).mpr inj.1) i iz zi y yc iy⟩

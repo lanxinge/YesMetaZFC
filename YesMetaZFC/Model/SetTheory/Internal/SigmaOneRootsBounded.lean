@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 theoremₛ sb_at_vars_mem_l {k} {o} {U F r i j}
     (tr : M.TransitiveSet U) (fu : M.mem F U) (h : Sb_at_d (kp_pair_l k) o F r i j) : M.mem i U ∧ M.mem j U := by
-  obtain_dep ⟨c,rc,a,_,_,ab,tag⟩ := h
+  haveₛ⟨c,rc,a,_,_,ab,tag⟩ := h
   exact ab.mem_l M tr ((tag.mem_l M tr (rd_entry_transitive_l tr fu rc).2).2)
 
 variable (k : M.Models KP) in
@@ -36,7 +36,7 @@ private theoremₛ sb_node0_read_l {k} {U F T r} (tr fu) :
   refine or_congr (atom 0) (or_congr (atom 1) (or_congr Iff.rfl ⟨fun ⟨i,_,j,_,q,hq,h⟩ => ⟨i,j,q,hq,h⟩,?_⟩))
   rintro ⟨i,j,q,hq,h⟩
   have g := h
-  obtain_dep ⟨_,_,_,_,_,_,a,_,_,row,_⟩ := g
+  haveₛ⟨_,_,_,_,_,_,a,_,_,row,_⟩ := g
   balance via [sb_at_vars_mem_l tr fu row]
 
 variable (k : M.Models KP) in

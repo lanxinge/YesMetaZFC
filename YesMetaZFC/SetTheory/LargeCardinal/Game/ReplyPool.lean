@@ -37,7 +37,7 @@ theoremₛ Tg_image_at_d.reply_pool_l
     ∃ nb : Nonempty {x // M.mem x B}, ∃ ρ : Env (rt_model_l B nb) 22,
       (∀ i, (ρ.bound i).val = tg_reply_values_d ω l n κ' τ U' D' Q u' w b z p.root p.bound p.height σ i) ∧
       Formula.satisfies ρ tg_reply0_m := by
-  obtain_dep ⟨rankX, source, _, _, _, _, hQW, loc, _, _, mx, my, ultra, critical, _, hκ',
+  haveₛ⟨rankX, source, _, _, _, _, hQW, loc, _, _, mx, my, ultra, critical, _, hκ',
     iU, iD, iu, _, reply⟩ := image
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
   have hj := ultra.elementary_l hZF mx.1 my.1
@@ -46,13 +46,13 @@ theoremₛ Tg_image_at_d.reply_pool_l
   have iβ := (fillₛ owned.image_l via [v_transitive_l I rank]).1
   chaseₛ as hBY : M.mem B Y
   chaseₛ [hj.1, (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)] at α as ⟨a, _, ia⟩
-  obtain_dep ⟨Z, f, hZ, hf, history, _⟩ := fillₛ vr_source_l via []
+  haveₛ⟨Z, f, hZ, hf, history, _⟩ := vr_source_l via []
   have relative : Vr_d X α β := ⟨Z, f, hZ, hf, fun x _ => history x⟩
   have rankB := (hj.hierarchy_l hZF source.omega source.transitive yt mx my ia iβ).mp relative
   have limitB := (hj.limit_l hZF source.omega source.transitive yt mx my ia).mp limit
   have bt := rankB.transitive_l yt hBY
   have theory := source.theory.map_l I hZF source.omega mx.1 my.1 hj
-  obtain_dep ⟨K', target⟩ := source.successor_l hZF mx my yt hj
+  haveₛ⟨K', target⟩ := source.successor_l hZF mx my yt hj
     (by chaseₛ [critical.image])
     (source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ')
     (fillₛ sc_ordinal_small_l via [source.omega, hj.1.1.output_mem_of_pairMember critical.image, hκ'.1])
@@ -60,8 +60,8 @@ theoremₛ Tg_image_at_d.reply_pool_l
   have hD' := (hj.member_l I hZF source.omega mx my iD iβ).mp hD
   have hu' := (hj.member_l I hZF source.omega mx my iu iβ).mp hu
   have data := reply
-  obtain_dep ⟨_, v, _, ⟨_, _, q, query, _⟩, hr, hq, hh⟩ := data
-  obtain_dep ⟨hw, hn, hl, hτ, hk, hω⟩ := query.constants
+  haveₛ⟨_, v, _, ⟨_, _, q, query, _⟩, hr, hq, hh⟩ := data
+  haveₛ⟨hw, hn, hl, hτ, hk, hω⟩ := query.constants
   have low x (hx : M.mem x U') := bt U' hU' x hx
   have small x (hx : M.mem x ω) := bt ω (low ω hω) x hx
   let values : Fin 22 → M.Domain := fun i =>
@@ -74,7 +74,7 @@ theoremₛ Tg_image_at_d.reply_pool_l
       bt w (low w hw) _ hq, bt w (low w hw) _ hh,
       small _ (hσ 0), small _ (hσ 1), small _ (hσ 2), small _ (hσ 3),
       small _ (hσ 4), small _ (hσ 5), small _ (hσ 6), fun i => Fin.elim0 i⟩
-  obtain_dep ⟨cB, RB, modelB⟩ := smdl_membership_l I hZF ⟨ω, members 0⟩
+  haveₛ⟨cB, RB, modelB⟩ := smdl_membership_l I hZF ⟨ω, members 0⟩
   have theoryB := target.rank_theory_l hZF hBY rankB limitB modelB
   let nb : Nonempty {x // M.mem x B} := ⟨⟨ω, members 0⟩⟩
   let ρ : Env (rt_model_l B nb) 22 := ⟨fun i => ⟨values i, members i⟩, fun _ => ⟨ω, members 0⟩⟩

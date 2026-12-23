@@ -48,14 +48,14 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
   obtainₛ p from (kp_pair_l hKP).total A y
   have hP := rd_fun_enclosed_l hKP hC hA hop.enclosed_l hA (rd_opair_value_l hKP.1 hp)
   have hpC : M.mem p C := hP.elim fun B h => hc B h.1 p h.2.2
-  obtain_dep ⟨G, _, hg⟩ := rd_insert_closed_l hKP hC (hc T hTC F h.graph) hpC
+  haveₛ⟨G, _, hg⟩ := rd_insert_closed_l hKP hC (hc T hTC F h.graph) hpC
   haveₛ hG := rd_insert_enclosed_l via []
-  obtain_dep ⟨S, hSC, hs⟩ := rd_insert_closed_l hKP hC (hc T hTC A h.domain) (hc T hTC A h.domain)
+  haveₛ⟨S, hSC, hs⟩ := rd_insert_closed_l hKP hC (hc T hTC A h.domain) (hc T hTC A h.domain)
   have st : M.TransitiveSet S := fun a ha b hb => (hs b).mpr (Or.inl (((hs a).mp ha).elim
     (fun ha => h.hereditary a ha b hb) (fun he => he ▸ hb)))
   haveₛ hS := rd_transitive_enclosed_l via []
-  obtain_dep ⟨W, hWC, hwt, hyW, hw⟩ := hop
-  obtain_dep ⟨B, hBC, hb, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [T, W] (by
+  haveₛ⟨W, hWC, hwt, hyW, hw⟩ := hop
+  haveₛ⟨B, hBC, hb, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [T, W] (by
     intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     exact hx.elim (fun e => e ▸ rd_transitive_enclosed_l hKP hC hTC h.trans)
       (fun e => e ▸ rd_transitive_enclosed_l hKP hC hWC hwt))
@@ -65,7 +65,7 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
     refine ⟨?_, ?_, ?_⟩
     · intro q hq
       rcases (hg q).mp hq with hq | rfl
-      · obtain_dep ⟨a, ha, z, hz, hq⟩ := h.function.1 q hq
+      · haveₛ⟨a, ha, z, hz, hq⟩ := h.function.1 q hq
         balance via []
       · exact ⟨A, (hs A).mpr (Or.inr rfl), y, hyB, hp⟩
     · intro a ha
@@ -78,12 +78,12 @@ theoremₛ rc_local_extend_l (hKP) {C A F T y : M.Domain} (hC)
       · exact (KP.mem_irrefl_d hKP A (hv.1 ▸ (h.function.bound_l hz).1)).elim
       · exact (KP.mem_irrefl_d hKP A (hz.1 ▸ (h.function.bound_l hv).1)).elim
       · balance [hz.2.trans]
-  obtain_dep ⟨D, hDC, hd⟩ := rc_local_cover_l hKP hC hBC hb st fn hS hG φ ρ (by
+  haveₛ⟨D, hDC, hd⟩ := rc_local_cover_l hKP hC hBC hb st fn hS hG φ ρ (by
     intro a ha z haz
     rcases (hs a).mp ha with ha | he
     · chaseₛ [h] as hazF : Rd_entry_d a z F
-      obtain_dep ⟨R, hRT, hr, hrφ⟩ := h.step a ha
-      obtain_dep ⟨w, hwT, hw⟩ := hrφ z (h.function.bound_l hazF).2 hazF
+      haveₛ⟨R, hRT, hr, hrφ⟩ := h.step a ha
+      haveₛ⟨w, hwT, hw⟩ := hrφ z (h.function.bound_l hazF).2 hazF
       have old := res0_restriction_l hKP h.function hr
       refine_pack ⟨R, tb R hRT, w, tb w hwT, ⟨old.1, fun b v => ?_⟩, hw⟩
       exact (old.2 b v).trans (and_congr_right fun hba =>

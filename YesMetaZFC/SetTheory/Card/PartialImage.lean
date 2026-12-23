@@ -23,7 +23,7 @@ theoremₛ partial_image_l (Z : M.Models ZF) {A B R κ} (ok : M.IsOrdinal κ)
   case unique =>
     balance via []
   obtainₛ _,inc := ⟪D ↪ A⟫ using I via (fun x h => ((read x).mp h).1)
-  obtain_dep ⟨_,inj⟩ := small
+  haveₛ⟨_,inj⟩ := small
   apply ordinal_image_bound_l I Z ok (exists_compositionInjection Z I inc inj) fn
   intro y yb
   balance via []

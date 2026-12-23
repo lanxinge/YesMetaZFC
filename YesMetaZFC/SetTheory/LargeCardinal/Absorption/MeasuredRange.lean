@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredBranch
 import YesMetaZFC.Tactic.Transfer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定高层目标中的返回像递推 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -54,17 +55,17 @@ theoremₛ nm_seed_image_target_l {ω κ κ' μ L K K' P U c d R S σ η H}
   intro y
   constructor
   · rintro ⟨a,a',n,D,f,hn,fa,inj,ds,hf,fn,aa,f',ff,ay⟩
-    obtain_dep ⟨D',dd,ds'⟩ := space n D hn ds
+    haveₛ⟨D',dd,ds'⟩ := space n D hn ds
     have rf := (rf_fun_mem_l I Z.1 xt mx (by chaseₛ)).mpr (source.function_l Z hf fn)
     have moved := rf.map_l I Z hw mx.1 my.1 map dd ff
     have actual := (rf_fun_mem_l I Z.1 yt my (by chaseₛ)).mp moved
     exact_pack ⟨a,a',n,D',f',hn,fa,inj,ds',(range f').mpr ⟨f,ff⟩,actual.function_l yt,aa,ay⟩
   · rintro ⟨a,a',n,D',f',hn,fa,inj,ds',hf',fn',aa,ay⟩
-    obtain_dep ⟨D,_,ds⟩ := source.space_l Z hn
-    obtain_dep ⟨D₀,dd,ds₀⟩ := space n D hn ds
+    haveₛ⟨D,_,ds⟩ := source.space_l Z hn
+    haveₛ⟨D₀,dd,ds₀⟩ := space n D hn ds
     have eq := Z.1.eq_of_same_members D₀ D' (fun x => (ds₀ x).trans (ds' x).symm)
     subst D₀
-    obtain_dep ⟨f,ff⟩ := (range f').mp hf'
+    haveₛ⟨f,ff⟩ := (range f').mp hf'
     chaseₛ as fU : M.mem f' U
     have rf := (rf_fun_mem_l I Z.1 yt my (by chaseₛ)).mpr (target.function_l Z fU fn')
     have pulled := nm_fun_pull_l Z hw mx my xt yt map dd ff rf
@@ -99,23 +100,23 @@ theoremₛ nm_range_table_l {ω B T E C F U H₀} (hw) :
     readₛ nm_range_op_sat_l Z Z.1 ..
   have op : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro P hP
-    obtain_dep ⟨i,_,_,dom⟩ := hP
+    haveₛ⟨i,_,_,dom⟩ := hP
     letₛ A := ⟪y ∈ U | Nm_branch_value_d(ω, B, T, E, C, F, U, H₀, i, P, y)⟫ with chart
     refine ⟨A,(sat P A).mpr ⟨i,dom,chart⟩,?_⟩
     intro D hd
-    obtain_dep ⟨j,dj,ds⟩ := (sat P D).mp hd
+    haveₛ⟨j,dj,ds⟩ := (sat P D).mp hd
     have eq := dj.eq Z.1 dom
     subst j
     exact Z.1.eq_of_same_members D A (fun y => (ds y).trans (chart y).symm)
-  obtain_dep ⟨H,seq,steps⟩ := ZF.recursiveSequence_exists Z I ρ φ op (hw.isOrdinal kp)
+  haveₛ⟨H,seq,steps⟩ := ZF.recursiveSequence_exists Z I ρ φ op (hw.isOrdinal kp)
   refine ⟨H,seq,fun i A ia => ?_⟩
-  obtain_dep ⟨P,rest,step⟩ := steps i ((seq.2.2 i).mpr ⟨A,ia⟩) A ia
+  haveₛ⟨P,rest,step⟩ := steps i ((seq.2.2 i).mpr ⟨A,ia⟩) A ia
   have dom : M.IsDomainOf I i P := by
     intro x
     exact ⟨fun hx => (seq.2.2 x).mp ((hw.isOrdinal kp).transitive i
         ((seq.2.2 i).mpr ⟨A,ia⟩) x hx) |>.imp fun y xy => (rest.2 x y).mpr ⟨hx,xy⟩,
       fun ⟨y,xy⟩ => ((rest.2 x y).mp xy).1⟩
-  obtain_dep ⟨j,dj,read⟩ := (sat P A).mp step
+  haveₛ⟨j,dj,read⟩ := (sat P A).mp step
   exact ⟨P,rest,(dj.eq Z.1 dom) ▸ read⟩
 
 /-- 回到指定树前驱，排除同一条活动边在递推式中的重复表示。 -/
@@ -168,7 +169,7 @@ theoremₛ nm_active_value_read_l {ω C F U ξ k i p A y κ ℓ f σ κ₁ L r K
     Nm_active_value_d ω C F U ξ k i p A y ↔ Nm_target_value_d ω K L U A η y := by
   constructor
   · rintro ⟨κ',ℓ',f',σ',κ₁',L',r',K',η',pay,cs',kk',ll',kr',kK',iη',val⟩
-    obtain_dep ⟨a,b,c⟩ := pay.unique_l payload
+    haveₛ⟨a,b,c⟩ := pay.unique_l payload
     chaseₛ
   · intro val
     balance via []

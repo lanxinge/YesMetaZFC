@@ -27,10 +27,10 @@ theoremₛ Sq_compile_d.nor_l {a} (prog : Sfm_d I ω n F) (ra : M.PairMember I r
     (p₁ : Sq_compile_d I ω X R E Y S D J b s h n F j) :
     Sq_compile_d I ω X R E Y S D J b s h n F r := by
   intro m G base
-  obtain_dep ⟨m₀,G₀,t₀,h₀,read₀⟩ := p₀ m G base
-  obtain_dep ⟨m₁,G₁,t₁,h₁,read₁⟩ := p₁ m₀ G₀ h₀.program
-  obtain_dep ⟨m₂,G₂,t₂,h₂,gate⟩ := sfm_nor_l I Z hw h₁.program (h₁.span t₀ h₀.root) h₁.root
-  obtain_dep ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
+  haveₛ⟨m₀,G₀,t₀,h₀,read₀⟩ := p₀ m G base
+  haveₛ⟨m₁,G₁,t₁,h₁,read₁⟩ := p₁ m₀ G₀ h₀.program
+  haveₛ⟨m₂,G₂,t₂,h₂,gate⟩ := sfm_nor_l I Z hw h₁.program (h₁.span t₀ h₀.root) h₁.root
+  haveₛ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
   refine ⟨m₂,G₂,t₂,(h₀.comp I h₁).comp I h₂,fun f fe g gd rel keep => ?_⟩
   exact (gate Y S D g gd).trans ((not_congr (or_congr
     ((h₁.sat_l I Z h₀.program h₀.root Y S D g).symm.trans (fillₛ read₀ via []))
@@ -43,7 +43,7 @@ theoremₛ sq_binary_l (φ : BinarySchema l) (is' : M.mem i s) (js : M.mem j s) 
       ∀ p q : V.Domain, M.PairMember I i p.val g → M.PairMember I j q.val g →
         (Ssat_d I Y S D H m' t g ↔ φ.denote σ p q) := by
   let w := (Fin.cases j (Fin.cases i v) : Fin (l+2) → M.Domain)
-  obtain_dep ⟨m',H,t,ext,read⟩ := sfm_template_l I Z hw base φ.code.erase φ.code.closed w sw
+  haveₛ⟨m',H,t,ext,read⟩ := sfm_template_l I Z hw base φ.code.erase φ.code.closed w sw
     (Fin.cases js (Fin.cases is' (fun u => (par u).1)))
   refine ⟨m',H,t,ext,fun g gd keep p q ip jq => ?_⟩
   exact (read Y S sy.2.1 D space g gd ((σ.push p).push q)
@@ -53,7 +53,7 @@ theoremₛ sq_binary_l (φ : BinarySchema l) (is' : M.mem i s) (js : M.mem j s) 
 theoremₛ sq_unary_l (φ : UnarySchema l) (is' base) :
     ∃ m' H t, Sbuild_d I ω m G m' H t ∧ ∀ g, M.mem g D → Sq_keep_d I b s h g →
       ∀ p : V.Domain, M.PairMember I i p.val g → (Ssat_d I Y S D H m' t g ↔ φ.denote σ p) := by
-  obtain_dep ⟨m',H,t,ext,read⟩ := sfm_template_l I Z hw base φ.code.erase φ.code.closed (Fin.cases i v) sw
+  haveₛ⟨m',H,t,ext,read⟩ := sfm_template_l I Z hw base φ.code.erase φ.code.closed (Fin.cases i v) sw
     (Fin.cases is' (fun u => (par u).1))
   refine ⟨m',H,t,ext,fun g gd keep p ip => ?_⟩
   exact (read Y S sy.2.1 D space g gd (σ.push p)
@@ -70,11 +70,11 @@ theoremₛ Sq_compile_d.exists_l (prog ra)
     Sq_compile_d I ω X R E Y S D J b s h n F r := by
   have iw := hw.transitive (ZF.modelsKP Z) s sw i (bs i ib)
   intro m G base
-  obtain_dep ⟨m₀,G₀,t₀,h₀,body⟩ := prev m G base
-  obtain_dep ⟨m₁,G₁,t₁,h₁,dom⟩ := fillₛ sq_unary_l via [D₀, bs i ib, h₀.program]
-  obtain_dep ⟨m₂,G₂,t₂,h₂,and'⟩ := sfm_and_l I Z hw h₁.program h₁.root (h₁.span _ h₀.root)
-  obtain_dep ⟨m₃,G₃,t₃,h₃,ex⟩ := sfm_ex_l I Z hw h₂.program iw h₂.root
-  obtain_dep ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
+  haveₛ⟨m₀,G₀,t₀,h₀,body⟩ := prev m G base
+  haveₛ⟨m₁,G₁,t₁,h₁,dom⟩ := sq_unary_l via [D₀, bs i ib, h₀.program]
+  haveₛ⟨m₂,G₂,t₂,h₂,and'⟩ := sfm_and_l I Z hw h₁.program h₁.root (h₁.span _ h₀.root)
+  haveₛ⟨m₃,G₃,t₃,h₃,ex⟩ := sfm_ex_l I Z hw h₂.program iw h₂.root
+  haveₛ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
   refine ⟨m₃,G₃,t₃,((h₀.comp I h₁).comp I h₂).comp I h₃,fun f fe g gd rel keep => ?_⟩
   have entry {p g'} (py : M.mem p Y) (ug : Senv_update_d I g i p g') :
       Ssat_d I Y S D G₂ m₂ t₂ g' ↔ (∃ x : U.Domain, M.PairMember I p x.val J) ∧
@@ -93,11 +93,11 @@ theoremₛ Sq_compile_d.exists_l (prog ra)
   constructor
   · rintro ⟨p,g',py,ug,sat⟩
     obtain ⟨⟨x,px⟩,yes⟩ := (entry py ug).mp sat
-    obtain_dep ⟨f',uf,_⟩ := senv_update_exists_l I Z ((old f).mp fe) iw x.property
+    haveₛ⟨f',uf,_⟩ := senv_update_exists_l I Z ((old f).mp fe) iw x.property
     exact ⟨x.val,f',x.property,uf,(lift py x.property ug uf px).mp yes⟩
   · rintro ⟨x,f',xx,uf,yes⟩
-    obtain_dep ⟨p,px⟩ := read.onto ⟨x,xx⟩
-    obtain_dep ⟨g',ug,_⟩ := senv_update_exists_l I Z ((space g).mp gd) iw p.property
+    haveₛ⟨p,px⟩ := read.onto ⟨x,xx⟩
+    haveₛ⟨g',ug,_⟩ := senv_update_exists_l I Z ((space g).mp gd) iw p.property
     exact ⟨p.val,g',p.property,ug,(entry p.property ug).mpr
       ⟨⟨⟨x,xx⟩,px⟩,(lift p.property xx ug uf px).mpr yes⟩⟩
 

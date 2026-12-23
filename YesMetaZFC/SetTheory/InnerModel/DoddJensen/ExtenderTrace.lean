@@ -18,8 +18,8 @@ theoremₛ Dj_stock_d.trace_l {P} (pool : Dj_stock_d κ A G P)
     {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) :
     ∃ S, P S ∧ ∀ i, M.mem i S ↔ M.mem i κ ∧ Dj_point_d h φ i := by
   let ρ : Env M (n+1) := ⟨Fin.cases T h, fun _ => κ⟩
-  obtain_dep ⟨ψ, read⟩ := dj_point_schema_l k φ d c
-  obtain_dep ⟨S, cs, sep⟩ := pool.sep pool.index ψ ρ
+  haveₛ⟨ψ, read⟩ := dj_point_schema_l k φ d c
+  haveₛ⟨S, cs, sep⟩ := pool.sep pool.index ψ ρ
     (Fin.cases ct (fun t => ((pool.read _).mp (hg t)).2))
   exact ⟨S, cs, fun i => (sep i).trans (and_congr_right fun _ =>
     read ρ i (fun t x ix => at' x (((pool.read _).mp (hg t)).1.bound_l ix).2))⟩

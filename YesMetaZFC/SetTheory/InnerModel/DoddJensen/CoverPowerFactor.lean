@@ -29,13 +29,13 @@ structure Dj_seed_factor_d (κ j q Y F p : M.Domain) : Prop where
 theoremₛ Dj_rows_d.factor_l (ck : Dj_core_d k ω κ) (ce : Dj_core_d k ω E)
     (ef : Rd_entry_d E F j) (r : Dj_rows_d k ω κ E V Y i G q) (gb : M.MemberSubset G B) :
     ∃ p, Dj_seed_factor_d κ j q Y F p := by
-  obtain_dep ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := h.graph
+  haveₛ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := h.graph
   have fn {f A x} (fx : Rd_entry_d f x q) (fa : Rd_entry_d f A j) : Fn0_d δ F A :=
     (map.function_l Z hw h.trans tr src dst move ef fa).mp (r.function_l Z fx).2
   have compare {x y a b} (xa : Dj_evaluate_d κ j q x a) (yb : Dj_evaluate_d κ j q y b) :
       (x = y ↔ a = b) ∧ (M.mem x y ↔ M.mem a b) := by
-    obtain_dep ⟨f, A, fx, fa, ka⟩ := xa
-    obtain_dep ⟨g, H, gy, gh, kb⟩ := yb
+    haveₛ⟨f, A, fx, fa, ka⟩ := xa
+    haveₛ⟨g, H, gy, gh, kb⟩ := yb
     have cf := (r.function_l Z fx).1
     have cg := (r.function_l Z gy).1
     exact ⟨(r.equal fx gy).trans (dj_eval_eq_l Z hw h move kd u pow ultra cut ck ce ef cf cg
@@ -44,15 +44,15 @@ theoremₛ Dj_rows_d.factor_l (ck : Dj_core_d k ω κ) (ce : Dj_core_d k ω E)
   obtainₛ (point) p, fp, spec := ⟪x ∈ Y ↦ y ∈ F | Dj_evaluate_d(κ, j, q, x, y)⟫ using I
   case value =>
     intro x xy
-    obtain_dep ⟨f, fx⟩ := r.onto x xy
-    obtain_dep ⟨A, fa⟩ := h.value_l (gb f (r.values.bound_l fx).1)
+    haveₛ⟨f, fx⟩ := r.onto x xy
+    haveₛ⟨A, fa⟩ := h.value_l (gb f (r.values.bound_l fx).1)
     chaseₛ [(fn fx fa)] at κ as ⟨a, _, ka⟩
     refine ⟨a, ((fn fx fa).bound_l ka).2, ⟨f, A, fx, fa, ka⟩, ?_⟩
     intro b xb
     exact (compare ⟨f, A, fx, fa, ka⟩ xb).1.mp rfl
   have val x a : Rd_entry_d x a p ↔ Dj_evaluate_d κ j q x a := by
     refine (spec x a).trans ⟨fun e => e.2, fun e => ⟨?_, e⟩⟩
-    obtain_dep ⟨_, _, fx, _⟩ := e
+    haveₛ⟨_, _, fx, _⟩ := e
     exact (r.values.bound_l fx).2
   exact ⟨p, fn0_of_function_l k fp,
     fun xa ya => (compare ((val _ _).mp xa) ((val _ _).mp ya)).1.mpr rfl,

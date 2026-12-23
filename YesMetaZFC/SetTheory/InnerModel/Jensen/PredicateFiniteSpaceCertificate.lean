@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSpace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限赋值空间的有界证书
 
@@ -43,7 +44,7 @@ private theoremₛ ra_fs_zero_iff_l (Z : M.Models ZF) {X E e} (he : Num_d 0 e) :
       fun i hi => (he i hi).elim⟩
   have eq f (hf : M.IsSetFunctionFromTo I f e X) : f = e :=
     Z.1.eq_of_empty_l (fun p hp => by
-      obtain_dep ⟨i, x, h⟩ := hf.1.1 p hp
+      haveₛ⟨i, x, h⟩ := hf.1.1 p hp
       exact he i (hf.input_mem_of_pairMember ⟨p, h, hp⟩)) he
   constructor
   · rintro ⟨z, zE, hz, sing⟩
@@ -70,7 +71,7 @@ private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
         · exact ⟨q, qab, (mem q).mpr (.inl hq)⟩
         · exact ⟨p, hp, (mem p).mpr (.inr rfl)⟩
     have rel : M.IsSetRelation I g := fun p' hp' => ((mem p').mp hp').elim (hf.1.1 p') (fun eq => ⟨i, x, eq.symm ▸ hp⟩)
-    obtain_dep ⟨G, hG, rd⟩ := (show M.IsSequenceOfLength I f i from ⟨oi, hf.1, hf.2.1⟩).exists_append
+    haveₛ⟨G, hG, rd⟩ := (show M.IsSequenceOfLength I f i from ⟨oi, hf.1, hf.2.1⟩).exists_append
       k I (KP.successor_isOrdinal k oi hs) hs (value := x)
     have eq := hG.2.1.1.eq_of_pairMember_iff Z.1 rel (fun a b => (rd a b).trans (graph a b).symm)
     have fn : M.IsSetFunctionFromTo I G j X := ⟨hG.2.1, hG.2.2, fun a ha => by
@@ -83,14 +84,14 @@ private theoremₛ ra_fs_next_iff_l (Z) {i j X E D} (oi : M.IsOrdinal i)
     · intro hg
       balance [add, Iff.mp, hE] via [next.1 g hg]
     · intro hg
-      obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs hg
-      obtain_dep ⟨G, hG, app'⟩ := next.2 f ((hE f).mpr hf) x hx
+      haveₛ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs hg
+      haveₛ⟨G, hG, app'⟩ := next.2 f ((hE f).mpr hf) x hx
       obtainₛ p from I.total i x
       have eq := Z.1.eq_of_same_members G g fun a => (app'.mem_l hp Z.1 a).trans (app.mem_l hp Z.1 a).symm
       exact eq ▸ hG
   · intro hD
     refine ⟨fun g hg => ?_, fun f hf x hx => ?_⟩
-    · obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs ((hD g).mp hg)
+    · haveₛ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs ((hD g).mp hg)
       exact ⟨f, (hE f).mpr hf, x, hx, app⟩
     · obtainₛ p from I.total i x
       obtainₛ g, ins := ⟪f ∪ {p}⟫
@@ -108,8 +109,8 @@ theoremₛ Ra_fs_cert_d.space_l (Z) {ω X b E m D H} (hw : M.IsOmega ω)
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let ow := hw.isOrdinal k
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
-  obtain_dep ⟨bn, hs, fn, ⟨e, _, he, B, _, eB, zero⟩, step, edge⟩ := h
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨bn, hs, fn, ⟨e, _, he, B, _, eB, zero⟩, step, edge⟩ := h
   have bw : M.mem b ω := (hw'.eq_l Z.1 hw) ▸ (nat b).mpr bn
   let φ : UnarySchema 3 := { code := closedₛ set! (i X H m) ⟪⌜ra_fs_stage_m⌝ₚ(m, H, X, i)⟫ }
   let ρ := envₛ[X, H, m]
@@ -131,7 +132,7 @@ theoremₛ Ra_fs_cert_d.space_l (Z) {ω X b E m D H} (hw : M.IsOmega ω)
     have ib : M.mem i b := ((hs j).mp jm).elim
       (fun h => (ow.mem bw).transitive j h i sj.predecessor_mem)
       (fun e => Z.1.eq_of_same_members j b e ▸ sj.predecessor_mem)
-    obtain_dep ⟨j', _, sj', A, _, B, _, iA, jB, next⟩ := step i ib
+    haveₛ⟨j', _, sj', A, _, B, _, iA, jB, next⟩ := step i ib
     have eq := sj'.eq Z.1 sj
     subst j'
     have eq := (fn0_function_l k fn).1.2 j F B hF jB
@@ -149,9 +150,9 @@ theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtain_dep ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
   have nat i : M.mem i ω ↔ KP.N0_d i := (hw'.eq_l Z.1 hw) ▸ wnat i
-  obtain_dep ⟨m, hs, mw⟩ := hw.1.2 b bw
+  haveₛ⟨m, hs, mw⟩ := hw.1.2 b bw
   let φ : BinarySchema 1 := { code := closedₛ Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 2) }
   have sat i F : φ.denote envₛ[X] i F ↔ M.IsFunctionSpace I F i X := by
     simp only [φ, schema_read, Formula.satisfies_isFunctionSpace_iff I Z.1]; rfl
@@ -162,14 +163,14 @@ theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
   case total => balance via []
   case bound =>
     intro i F hi h
-    obtain_dep ⟨G, gC, hg⟩ := ex i hi
+    haveₛ⟨G, gC, hg⟩ := ex i hi
     balance [uniq]
   haveₛ hc := rd_finite_seq_mem_l via []
-  obtain_dep ⟨D, dc, ran⟩ := cl.exists_l k .range hc hc hc
+  haveₛ⟨D, dc, ran⟩ := cl.exists_l k .range hc hc hc
   have fn : Fn0_d m D H := fn0_of_function_l k ⟨hn.1, hn.2.1, fun i hi => by
     chaseₛ [hn] at i as ⟨F, _, hF⟩
     exact ⟨F, (ran F).mpr ⟨i, hF⟩, hF⟩⟩
-  obtain_dep ⟨e, he, ew⟩ := hw.1.1
+  haveₛ⟨e, he, ew⟩ := hw.1.1
   have em : M.mem e m := by
     rcases ow.compare_eq_l Z.1 ew bw with eq | lt | gt
     · exact eq.symm ▸ hs.predecessor_mem
@@ -180,7 +181,7 @@ theoremₛ rd_finite_space_cert_l (Z) {ω C X b E} (hw)
     ⟨e, em, he, B, bD, eB, (ra_fs_zero_iff_l Z he).mpr (((read e B).mp eB).2)⟩,
     ?_, (read b E).mpr ⟨hs.predecessor_mem, hE⟩⟩
   intro i ib
-  obtain_dep ⟨j, sj, jw⟩ := hw.1.2 i (ow.transitive b bw i ib)
+  haveₛ⟨j, sj, jw⟩ := hw.1.2 i (ow.transitive b bw i ib)
   have jm : M.mem j m := by
     rcases ow.compare_eq_l Z.1 jw bw with eq | lt | gt
     · exact eq.symm ▸ hs.predecessor_mem

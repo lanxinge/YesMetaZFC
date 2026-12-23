@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerAlgebra
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界公式、固定参数和原测度的序列解释
 -/
@@ -17,7 +18,7 @@ include t
 
 
 private theoremₛ empty_l : ∃ R, Dj_good_d Λ ω δ j H R := by
-  obtain_dep ⟨o, zero, ow⟩ := t.omega.1.1
+  haveₛ⟨o, zero, ow⟩ := t.omega.1.1
   obtainₛ B, fn, read := ⟪ω ↦ o⟫ using I
   have none x y : ¬ Rd_entry_d x y o := fun ⟨p, _, po⟩ => zero p po
   refine ⟨o, (dj_good_iff_l).mpr ⟨o, B, ow, ?_⟩⟩
@@ -37,7 +38,7 @@ theoremₛ bounded_l {d} (dl : M.mem d L) {φ} (b : φ.IsDelta0) (c : φ.FreeClo
     (P : M.Domain → M.Domain → M.Domain → Prop)
     (read : ∀ (ρ : Env M 3), Formula.satisfies ρ φ ↔ P (ρ.bound 2) (ρ.bound 1) (ρ.bound 0)) :
     Rj_rel_d L (Dj_good_d Λ ω δ j H) (P d) := by
-  obtain_dep ⟨_, r⟩ := t.empty_l Z
+  haveₛ⟨_, r⟩ := t.empty_l Z
   let e : Fin 3 → Term 7 := [.newest, .bound 1, .bound 6].get
   let ψ : Delta0BinarySchema 5 := {
     code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed e (by rowₛ) φ).mpr c] φ.bind e
@@ -54,7 +55,7 @@ theoremₛ bounded_l {d} (dl : M.mem d L) {φ} (b : φ.IsDelta0) (c : φ.FreeClo
     refine t.law_l Z vw.succ src dst ?_
     intro ξ xd f fg g gg u z fu gz
     have s := (t.step b' c' vw.succ).ext
-    obtain_dep ⟨d', h, dd, hg, con, hw⟩ := t.constant_l Z vw.succ xd w.par
+    haveₛ⟨d', h, dd, hg, con, hw⟩ := t.constant_l Z vw.succ xd w.par
     have eq := ((t.base_l Z b').inject_l Z).1.1.2 d d' v.c dd v.par
     subst d'
     let q : Fin 3 → M.Domain := Fin.cases g (Fin.cases f (fun _ => h))
@@ -67,7 +68,7 @@ theoremₛ bounded_l {d} (dl : M.mem d L) {φ} (b : φ.IsDelta0) (c : φ.FreeClo
     exact (read ⟨p, fun _ => i⟩).symm.trans (val.trans (read (ρ w.c u z)))
 
 theoremₛ predicate_l : Rj_rel_d L (Dj_good_d Λ ω δ j H) (fun x _ => M.mem x U) := by
-  obtain_dep ⟨_, r⟩ := t.empty_l Z
+  haveₛ⟨_, r⟩ := t.empty_l Z
   let φ : Delta0BinarySchema 5 := {
     code := closedₛ .mem (.bound 1) (.bound 3)
     delta0 := deltaₛ .mem .. }
@@ -75,7 +76,7 @@ theoremₛ predicate_l : Rj_rel_d L (Dj_good_d Λ ω δ j H) (fun x _ => M.mem x
   · intro D W A B c x y
     simp only [φ, schema_eval, Formula.satisfies_mem_iff]; rfl
   · intro a b _ _ _ x _ u _ xu _
-    obtain_dep ⟨_, _, _, _, src, dst, p⟩ := (t.base_l Z b).graph
+    haveₛ⟨_, _, _, _, src, dst, p⟩ := (t.base_l Z b).graph
     balance [p.pred_l]
   · intro a b c _ _ _ _ bc T T' _ src dst
     refine t.law_l Z bc.succ src dst ?_
@@ -90,14 +91,14 @@ theoremₛ predicate_l : Rj_rel_d L (Dj_good_d Λ ω δ j H) (fun x _ => M.mem x
       (((ra_cut_iff_l.mp step.cut u).trans (and_iff_right ud)).symm)
 
 theoremₛ trans_l : M.TransitiveSet L := by
-  obtain_dep ⟨_, _, iw⟩ := t.omega.1.1
-  obtain_dep ⟨a, _⟩ := t.log.node_l Z iw
-  obtain_dep ⟨_, _, lev⟩ := (t.base_l Z a).level
+  haveₛ⟨_, _, iw⟩ := t.omega.1.1
+  haveₛ⟨a, _⟩ := t.log.node_l Z iw
+  haveₛ⟨_, _, lev⟩ := (t.base_l Z a).level
   exact ja_value_trans_l K lev
 
 theoremₛ pair_l {x y z} (xl : M.mem x L) (yl : M.mem y L) (p : KPair_d M z x y) : M.mem z L := by
-  obtain_dep ⟨_, _, iw⟩ := t.omega.1.1
-  obtain_dep ⟨a, _⟩ := t.log.node_l Z iw
+  haveₛ⟨_, _, iw⟩ := t.omega.1.1
+  haveₛ⟨a, _⟩ := t.log.node_l Z iw
   exact (t.base_l Z a).closed_l Z .opair x y x xl yl xl z (rd_opair_value_l Z.1 p)
 
 theoremₛ algebra_l : Rj_algebra_d κ L (Dj_good_d Λ ω δ j H) := by

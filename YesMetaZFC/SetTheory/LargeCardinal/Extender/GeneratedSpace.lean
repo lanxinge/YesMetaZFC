@@ -36,20 +36,20 @@ theoremₛ Eg_source_d.space_l (nw : M.mem n ω) (sp : Ep_space_d d n D) (dd : R
   have space : M.IsFunctionSpace I D n d := fun t => (sp t).trans ⟨fn0_function_l k,fn0_of_function_l k⟩
   have dx := emb.inject.1.input_mem_of_pairMember image
   have wx := src.closed.naturals_l Z hw dx
-  obtain_dep ⟨m,R,G,mx,rx,gx,cert⟩ := rd_finite_space_cert_l Z hw src.closed wx dx
+  haveₛ⟨m,R,G,mx,rx,gx,cert⟩ := rd_finite_space_cert_l Z hw src.closed wx dx
     (fun i h => (src.space i h).imp fun _ t =>
       ⟨t.1,fun q => (t.2 q).trans ⟨fn0_function_l k,fn0_of_function_l k⟩⟩) nw space
   have nn := emb.natural_l Z hw src.transitive nw (wx n nw)
-  obtain_dep ⟨b,_,mb⟩ := emb.inject.1.2.2 m mx
-  obtain_dep ⟨S,_,rs⟩ := emb.inject.1.2.2 R rx
-  obtain_dep ⟨H,_,gh⟩ := emb.inject.1.2.2 G gx
+  haveₛ⟨b,_,mb⟩ := emb.inject.1.2.2 m mx
+  haveₛ⟨S,_,rs⟩ := emb.inject.1.2.2 R rx
+  haveₛ⟨H,_,gh⟩ := emb.inject.1.2.2 G gx
   have new : Ra_fs_cert_d d' n D' b S H := by
     transferₛ from cert via emb.delta using [image,nn,dd,mb,rs,gh,ra_fs_cert_delta_l] reading ra_fs_cert_sat_l
   exact fun q => (new.space_l Z hw q).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
 
 theoremₛ Eg_source_d.spaces_l (nw) :
     ∃ D D', M.mem D X ∧ Ep_space_d d n D ∧ Rd_entry_d D D' j ∧ Ep_space_d d' n D' := by
-  obtain_dep ⟨D,dx,sp⟩ := src.space n nw
+  haveₛ⟨D,dx,sp⟩ := src.space n nw
   chaseₛ [emb.inject] at D as ⟨D',_,dd⟩
   exact ⟨D,D',dx,sp,dd,src.space_l Z hw emb image nw sp dd⟩
 
@@ -57,14 +57,14 @@ omit src hw image in
 /-- 临界点以下的短列逐点不动。这里连有限性都无需假设。 -/
 theoremₛ Wd_crit_d.fixed_seq_l (crit : Wd_crit_d I X j d d') (md : M.mem m d) (hx : M.mem h X) (fn : Fn0_d m d h) :
     Rd_entry_d h h j := by
-  obtain_dep ⟨H,_,hh⟩ := emb.inject.1.2.2 h hx
+  haveₛ⟨H,_,hh⟩ := emb.inject.1.2.2 h hx
   have mm := crit.fixed _ md
   have ft : Fn0_d m d' H := by
     transferₛ from fn via emb.delta using [mm,crit.image,hh,fn0_delta_l] reading fn0_sat_l
   have eq : h = H := by
     apply (fn.mono_target_l (crit.ordinal_image.transitive d (crit.moves_l Z emb))).ext_l Z.1 ft
     intro i im
-    obtain_dep ⟨r,rd,ir⟩ := fn.2.1 i im
+    haveₛ⟨r,rd,ir⟩ := fn.2.1 i im
     have ii := crit.fixed i (crit.ordinal.transitive m md i im)
     have rr := crit.fixed r rd
     have ir' : Rd_entry_d i r H := by
@@ -75,9 +75,9 @@ theoremₛ Wd_crit_d.fixed_seq_l (crit : Wd_crit_d I X j d d') (md : M.mem m d) 
 /-- 用源函数的值域给目标值一个属于像的集合界。 -/
 theoremₛ Eg_at_d.enclose_l (nw)
     (rep : Eg_at_d X j d n q y) : ∃ B B', M.mem B X ∧ Rd_entry_d B B' j ∧ M.mem y B' := by
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := fillₛ src.spaces_l via []
-  obtain_dep ⟨f,fx,fun',g,fg,val⟩ := rep
-  obtain_dep ⟨B,bx,ran⟩ := src.closed.exists_l k .range fx fx fx
+  haveₛ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l via []
+  haveₛ⟨f,fx,fun',g,fg,val⟩ := rep
+  haveₛ⟨B,bx,ran⟩ := src.closed.exists_l k .range fx fx fx
   chaseₛ [emb.inject] at B as ⟨B',_,bb⟩
   have fn := (fun'.at_l Z.1 sp).retarget_l (C := B) (fun x z xz => (ran z).mpr ⟨x,xz⟩)
   have gt : Fn0_d D' B' g := by
@@ -86,8 +86,8 @@ theoremₛ Eg_at_d.enclose_l (nw)
 
 theoremₛ Eg_span_d.mem_l (ty : M.TransitiveSet Y)
     (rep : Eg_span_d ω X j d χ y) : M.mem y Y := by
-  obtain_dep ⟨n,nw,_,_,at'⟩ := rep
-  obtain_dep ⟨_,B,_,bb,yb⟩ := fillₛ at'.enclose_l via []
+  haveₛ⟨n,nw,_,_,at'⟩ := rep
+  haveₛ⟨_,B,_,bb,yb⟩ := at'.enclose_l via []
   exact ty B (by chaseₛ [emb.inject.1]) y yb
 
 end YesMetaZFC.SetTheory.LargeCardinal

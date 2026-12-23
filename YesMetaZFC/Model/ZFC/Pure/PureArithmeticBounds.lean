@@ -156,7 +156,7 @@ theoremₛ positive_square_bound (hℳ) ..
   have hNonempty := _root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_isNonemptyOnOrdinals
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hBase)
     hPositive (succ hℳ (zero hℳ)) (ordinal hℳ hOne) _ hPrevious
-  obtain_dep ⟨previous, hValue, hProduct⟩ :=
+  haveₛ⟨previous, hValue, hProduct⟩ :=
     (_root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_successor_iff (project_modelsZF hℳ)
       (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hBase) (ordinal hℳ hOne)
       (succ_project hℳ _)).mp (arithmetic_correct hℳ .exponentiation hBase (succ_mem hℳ hOne))

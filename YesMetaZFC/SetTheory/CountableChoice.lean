@@ -26,19 +26,19 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
   let ψ : BinarySchema 0 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 5) (.bound 3) (.bound 2)) (.conj (kpair_m (.bound 4) (.bound 1) .newest)
       (Formula.isSuccessor (.bound 1) (.bound 3))))))) }
-  obtain_dep ⟨S, _, hs⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ⟨Fin.elim0, fun _ => R⟩ D
+  haveₛ⟨S, _, hs⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ⟨Fin.elim0, fun _ => R⟩ D
   have step s t : Rd_entry_d s t S → ∃ i x j y, KPair_d M s i x ∧ KPair_d M t j y ∧ M.SuccessorOf j i := by
     intro hst
     have h := ((hs s t).mp hst).2.2
     simpa only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_isSuccessor_iff] using! h
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
-  obtain_dep ⟨a, ha, hoa⟩ := ht o hoω
+  haveₛ⟨o, ho, hoω⟩ := hω.1.1
+  haveₛ⟨a, ha, hoa⟩ := ht o hoω
   obtain ⟨s, hsa⟩ := I.total o a
-  obtain_dep ⟨G, hG, hz, next⟩ := hDC D S s ((hD s).mpr ⟨o, hoω, a, ha, hsa, hoa⟩) (fun u hu => by
-    obtain_dep ⟨i, hi, x, _, hux, _⟩ := (hD u).mp hu
-    obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i hi
-    obtain_dep ⟨y, hy, hjy⟩ := ht j hjω
+  haveₛ⟨G, hG, hz, next⟩ := hDC D S s ((hD s).mpr ⟨o, hoω, a, ha, hsa, hoa⟩) (fun u hu => by
+    haveₛ⟨i, hi, x, _, hux, _⟩ := (hD u).mp hu
+    haveₛ⟨j, hji, hjω⟩ := hω.1.2 i hi
+    haveₛ⟨y, hy, hjy⟩ := ht j hjω
     obtainₛ v from I.total j y
     have hvD := (hD v).mpr ⟨j, hjω, y, hy, hv, hjy⟩
     refine ⟨v, hvD, (hs u v).mpr ⟨hu, hvD, ?_⟩⟩
@@ -54,12 +54,12 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
     · intro i hi ih j hji t hjt
       chaseₛ [hG] at i as ⟨u, _, hiu⟩
       obtain ⟨x, hux⟩ := ih u hiu
-      obtain_dep ⟨i', x', j', y, hux', hty, hji'⟩ := step u t (next i j u t hji hiu hjt)
+      haveₛ⟨i', x', j', y, hux', hty, hji'⟩ := step u t (next i j u t hji hiu hjt)
       obtain ⟨rfl, rfl⟩ := I.injective hux hux'
       exact ⟨y, Structure.SuccessorOf.eq hZF.1 hji' hji ▸ hty⟩
   have val i x (hx : ∃ s, Rd_entry_d i s G ∧ KPair_d M s i x) : M.mem x X ∧ Rd_entry_d i x R := by
-    obtain_dep ⟨t, hit, htx⟩ := hx
-    obtain_dep ⟨j, _, y, hy, hty, hjy⟩ := (hD t).mp (by chaseₛ)
+    haveₛ⟨t, hit, htx⟩ := hx
+    haveₛ⟨j, _, y, hy, hty, hjy⟩ := (hD t).mp (by chaseₛ)
     obtain ⟨rfl, rfl⟩ := I.injective htx hty
     exact ⟨hy, hjy⟩
   obtainₛ (via [hG.2.2, coords]) F, hf, spec :=
@@ -73,8 +73,8 @@ theoremₛ dc_uniformize_formula_l (hZF) {n} (φ : BinarySchema n) (ρ : Env M n
     (ht : ∀ i, M.mem i ω → ∃ x, M.mem x X ∧ φ.denote ρ i x) :
     ∃ F, Fn0_d ω X F ∧ ∀ i x, Rd_entry_d i x F → φ.denote ρ i x := by
   letₛ W := ⟪ω ∪ X⟫
-  obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ W
-  obtain_dep ⟨F, hf, spec⟩ := dc_uniformize_l hZF hω hDC (fun i hi => (ht i hi).imp fun x hx =>
+  haveₛ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ W
+  haveₛ⟨F, hf, spec⟩ := dc_uniformize_l hZF hω hDC (fun i hi => (ht i hi).imp fun x hx =>
     ⟨hx.1, (hr i x).mpr ⟨(hW i).mpr (Or.inl hi), (hW x).mpr (Or.inr hx.1), hx.2⟩⟩)
   exact ⟨F, hf, fun i x hx => ((hr i x).mp (spec i x hx)).2.2⟩
 

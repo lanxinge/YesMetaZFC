@@ -1,4 +1,5 @@
 import YesMetaZFC.Tactic.Flow.Index
+import YesMetaZFC.Tactic.ObtainDep
 import Lean.Elab.Tactic.ElabTerm
 import Lean.Elab.App
 import Lean.Util.CollectLooseBVars
@@ -7,6 +8,7 @@ import Lean.Util.CollectLooseBVars
 # 由证据正向实例化定理
 
 `haveₛ g := f .. a b` 把 a、b 对齐到最后两个显式参数，前缀只靠统一恢复。
+`haveₛ⟨x, h⟩ := e` 按存在和合取的依赖顺序拆解证明，右端也可使用 `..` 与 `via`。
 `haveₛ g := f via [a]` 以 a 为必用证据，用局部事实补足其余前提。
 两种形式都能在证明项中写成 `fillₛ f …`，结果就是原来的定理应用。
 `haveₛ?`、`fillₛ?` 从原调用推荐简写。`trace.forward` 显示匹配及分支次数。
@@ -848,6 +850,41 @@ private def introduce (id : Ident) (t? : Option Term)
       | `(forwardRow| $h:ident $[: $t]? := $f:term via [$vs,*]) =>
         introduce h t (anchoredApp f vs.getElems p)
       | _ => throwUnsupportedSyntax
+
+/-! ## 把正向推断的结果就地解构
+
+保留原模式的语法树和位置。只处理最外层的后缀和证据列表，
+普通项、嵌套模式以及依赖搬运均复用现有的消去器。
+-/
+section
+open Lean.Parser.Tactic YesMetaZFC.Tactic.ObtainDep
+
+/-- 只在右侧外层保留 via，避免将参数列表误读成普通列表后再回溯。 -/
+def valueTerm := Lean.Parser.withForbidden "via" Lean.Parser.termParser
+
+syntax (name := unpackSyntax) "haveₛ" "⟨" rcasesPatLo,+ "⟩" " := " valueTerm
+  (&" via " "[" term,* "]")? : tactic
+
+private def unpackValue (rhs : Syntax) : Syntax := Id.run do
+  unless rhs.isOfKind ``Lean.Parser.Term.app do return rhs
+  let args := rhs[1].getArgs
+  if args.size < 2 then return rhs
+  let mark := args[0]!
+  let token := mkAtomFrom rhs[0] "fillₛ"
+  if mark.isOfKind ``Lean.Parser.Term.ellipsis then
+    return mkNode ``fillTail #[token,rhs[0],mark[0],mkNullNode (args.extract 1 args.size)]
+  return rhs
+
+@[tactic unpackSyntax]
+def unpack : Tactic.Tactic := fun s => do
+  let tuple := mkNode ``rcasesPat.tuple #[s[1],s[2],s[3]]
+  let p := mkNode ``rcasesPatMed #[mkNullNode #[tuple]]
+  let rhs := if s[6].isNone then unpackValue s[5] else
+    mkNode ``fillUsing (#[mkAtomFrom s[4] "fillₛ",s[5]] ++ s[6].getArgs)
+  let vs := mkNullNode #[s[4],mkNullNode #[rhs]]
+  evalObtainDep <| mkNode ``obtainDep #[mkAtomFrom s[0] "obtain_dep",mkNullNode #[p],mkNullNode,vs]
+
+end
 
 /-! ## 由原始调用推荐简写
 

@@ -27,13 +27,13 @@ theoremₛ weak_preimage_l (s : Ra_ordered_d A X L) (t : Ra_ordered_d B Y P)
   · rintro a ⟨r,x,y,z,xh,yh,zh,op⟩
     exact m.rud_preimage_l Z (s.closed_l Z).1 rud pre r x y z xh yh zh a op
   intro x xh a val
-  obtain_dep ⟨y,yj,xy⟩ := (pre x).mp xh
+  haveₛ⟨y,yj,xy⟩ := (pre x).mp xh
   have ax : M.mem a X := by
     rcases val with cut | pick | box
     · exact (s.closed_l Z).2 x (m.inject.1.input_mem_of_pairMember xy) a cut
     · exact pick.1
     · exact box.1
-  obtain_dep ⟨b,_,ab⟩ := m.inject.1.2.2 a ax
+  haveₛ⟨b,_,ab⟩ := m.inject.1.2.2 a ax
   refine (pre a).mpr ⟨b,cl.2.2 y yj b ?_,ab⟩
   balance [val.imp, m.cut, Or.imp, m.pick_l, m.box_l]
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.DescentRelation
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SupportEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 高代表的低标签名字
 
@@ -31,28 +32,28 @@ set_predicate Ew_label_d / ew_label_m (d ζ S T h D p q) in M using (Extensional
 
 theoremₛ Ew_indexed_d.label_l (src : Eg_source_d ω d V) (dv : M.mem d V)
     (seq : Fseq_space_d I ω d S) (prod : M.IsCartesianProduct I D d S) (dd : M.mem D V)
-    (tr : M.TransitiveSet T) (ht : M.mem h T) (np : Ew_node_d ω d ζ X p)
-    (idx : Ew_indexed_d d h p) : ∃ q, Ew_node_d ω d ζ V q ∧ Ew_label_d d ζ S T h D p q := by
-  obtain_dep ⟨n,a,f,pt,nw,inj,_,fun'⟩ := np
-  obtain_dep ⟨m,b,g,code,i,id',ib⟩ := idx
+    (tr : M.TransitiveSet T) (ht : M.mem h T) (np : Eg_word_d ω X d ζ X p)
+    (idx : Ew_indexed_d d h p) : ∃ q, Eg_word_d ω V d ζ V q ∧ Ew_label_d d ζ S T h D p q := by
+  haveₛ⟨n,a,f,pt,nw,inj,_,fun'⟩ := np
+  haveₛ⟨m,b,g,code,i,id',ib⟩ := idx
   obtain ⟨rfl,rfl,rfl⟩ := pt.unique_l code
   have ft := (rd_entry_transitive_l tr ht ib).2
-  obtain_dep ⟨E,_,sp⟩ := src.space n nw
+  haveₛ⟨E,_,sp⟩ := src.space n nw
   have es t (te : M.mem t E) := (seq t).mpr ⟨n,nw,fn0_function_l k ((sp t).mp te)⟩
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (y p x) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
     delta0 := deltaₛ kpair0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => i,fun _ => V⟩
   have sat w t : φ.denote η w t ↔ KPair_d M w i t := readₛ kpair0_sat_l Z.1 ..
-  obtain_dep ⟨r,rv,fr,read⟩ := src.uniform_l Z nw sp dd φ η (fun _ => src.transitive d dv i id') (by
+  haveₛ⟨r,rv,fr,read⟩ := src.uniform_l Z nw sp dd φ η (fun _ => src.transitive d dv i id') (by
     intro t te
-    obtain_dep ⟨w,tag⟩ := I.total i t
+    haveₛ⟨w,tag⟩ := I.total i t
     exact ⟨w,(prod w).mpr ⟨i,id',t,es _ te,tag⟩,(sat ..).mpr tag⟩)
-  obtain_dep ⟨q,qt⟩ := pc_triple_exists_l k n a r
+  haveₛ⟨q,qt⟩ := pc_triple_exists_l k n a r
   refine ⟨q,⟨n,a,r,qt,nw,inj,rv,E,sp,fr.mono_target_l (src.transitive _ dd)⟩,?_⟩
   intro e fe x y px qy
-  obtain_dep ⟨t,ct,tx⟩ := (Ew_value_d.read_l pt).mp px
-  obtain_dep ⟨u,cu,uy⟩ := (Ew_value_d.read_l qt).mp qy
+  haveₛ⟨t,ct,tx⟩ := (Ew_value_d.read_l pt).mp px
+  haveₛ⟨u,cu,uy⟩ := (Ew_value_d.read_l qt).mp qy
   obtain rfl := cp0_unique_l Z.1 inj.1 fe ct cu
   obtain ⟨te,yd⟩ := fr.bound_l uy
   exact ⟨yd,(rd_entry_transitive_l tr ft tx).2,i,id',t,es _ te,(sat ..).mp (read _ _ uy),
@@ -60,13 +61,13 @@ theoremₛ Ew_indexed_d.label_l (src : Eg_source_d ω d V) (dv : M.mem d V)
 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d A b V)
     (dv : M.mem d V) (base : Ew_source_d k ω d ζ V F)
-    (raw : Ew_raw_d ω d ζ V F G R) (col : Wc_map_d G R Y J) (diag : Ew_diag_d d ζ J π)
+    (raw : Ew_raw_d ω d ζ V V F G R) (col : Wc_map_d G R Y J) (diag : Ew_diag_d d ζ J π)
 include hw ob lv dv base raw col diag
 
 theoremₛ Ew_label_d.bound_l (np) (lab : Ew_label_d d ζ S T h D p q)
     (qy : Rd_entry_d q y J) (dd : Rd_entry_d D D' π) : M.mem y D' := by
   refine (raw.test_l Z hw ob lv dv base col diag qy dd).mpr (base.all_l Z hw fun e fe u qu => ?_)
-  obtain_dep ⟨x,_,px,_⟩ := np.value_l k fe
+  haveₛ⟨x,_,px,_⟩ := np.value_l k fe
   exact (lab e fe x u px qu).1
 
 end YesMetaZFC.SetTheory.LargeCardinal

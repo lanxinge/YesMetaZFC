@@ -23,7 +23,7 @@ theoremₛ checked_iff (mode depth parameter input output : Nat) :
     obtain ⟨tree, rfl, hRun⟩ := fillₛ checked_sound .. h
     simpa using hRun
   · intro h
-    obtain_dep ⟨tree, hTree, hRun⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨tree, hTree, hRun⟩ := Option.bind_eq_some_iff.mp h
     rw [← treeValue_of_decode hTree]
     balance [checked_complete]
 

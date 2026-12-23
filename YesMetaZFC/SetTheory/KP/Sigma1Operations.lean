@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.KP.Sigma1
 import YesMetaZFC.SetTheory.KP.Kuratowski
 import YesMetaZFC.SetTheory.KP.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Σ₁ 正规形的复合与集合像
 
@@ -36,7 +37,7 @@ theoremₛ S1_binary.pair_sat_l (hKP : M.Models KP) .. (φ ψ) (ρ : Env M n) (x
   · rintro ⟨a, b, ha, hb, hp⟩
     obtainₛ w from (φ.sat_l ρ x a).mp ha
     obtainₛ v from (ψ.sat_l ρ x b).mp hb
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [a, b, w, v]
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [a, b, w, v]
     exact_pack ⟨T, a, (ht a (by simp)).2, b, (ht b (by simp)).2,
       w, (ht w (by simp)).2, v, (ht v (by simp)).2, hw, hv, hp⟩
 
@@ -89,18 +90,18 @@ theoremₛ S1_binary.image_sat_l (hKP) .. (φ ρ) (X Y : M.Domain)
   · rintro ⟨T, ht, hy⟩ y
     constructor
     · intro h
-      obtain_dep ⟨x, hx, w, _, hw⟩ := hy y h
+      haveₛ⟨x, hx, w, _, hw⟩ := hy y h
       exact ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩
     · rintro ⟨x, hx, hxy⟩
-      obtain_dep ⟨z, hz, w, _, hw⟩ := ht x hx
+      haveₛ⟨z, hz, w, _, hw⟩ := ht x hx
       exact (hu x hx z y ((φ.sat_l ρ x z).mpr ⟨w, hw⟩) hxy) ▸ hz
   · intro hy
     obtainₛ T from KP.s1_collection_l hKP φ ρ X ht
     refine ⟨T, fun x hx => ?_, fun y hyY => ?_⟩
-    · obtain_dep ⟨y, _, w, hwT, hw⟩ := hT x hx
+    · haveₛ⟨y, _, w, hwT, hw⟩ := hT x hx
       exact ⟨y, (hy y).mpr ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩, w, hwT, hw⟩
-    · obtain_dep ⟨x, hx, hxy⟩ := (hy y).mp hyY
-      obtain_dep ⟨z, _, w, hwT, hw⟩ := hT x hx
+    · haveₛ⟨x, hx, hxy⟩ := (hy y).mp hyY
+      haveₛ⟨z, _, w, hwT, hw⟩ := hT x hx
       have he := hu x hx z y ((φ.sat_l ρ x z).mpr ⟨w, hw⟩) hxy
       subst z
       exact ⟨x, hx, w, hwT, hw⟩
@@ -149,7 +150,7 @@ theoremₛ S1_binary.separate_sat_l (hKP) .. (φ ψ : Delta0BinarySchema n) (ρ 
       · have hn : ∃ w, ψ.toBinarySchema.denote ρ x w := Classical.not_not.mp (fun hn => hp ((hc x hx).mpr hn))
         balance [hn.imp])
     refine ⟨T, fun x hx => ((hy x).mp hx).1, fun x hx => ?_⟩
-    obtain_dep ⟨w, hw, h⟩ := ht x hx
+    haveₛ⟨w, hw, h⟩ := ht x hx
     rcases (hθ x w).mp h with h | h
     · exact Or.inl ⟨(hy x).mpr ⟨hx, w, h⟩, w, hw, h⟩
     · exact Or.inr ⟨fun hxy => (hc x hx).mp ((hy x).mp hxy).2 ⟨w, h⟩, w, hw, h⟩

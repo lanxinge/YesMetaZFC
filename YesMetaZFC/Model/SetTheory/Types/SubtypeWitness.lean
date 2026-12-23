@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.FlatPairing.RankObjects
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原类型元组的有限排列
 
@@ -168,9 +169,9 @@ private theoremₛ ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D}
     have vc := (rt_fp_v_l Q hZF hω hY hωY κ C).mp hc
     have fg := (rt_fp_function_from_l Q hZF hω hY hωY g ⟨ω, hωY⟩ A).mp fg
     have fh := (rt_fp_function_from_l Q hZF hω hY hωY h m A).mp fh
-    obtain_dep ⟨s, fs, agree⟩ := fn_recode_l K Q hZF fh
+    haveₛ⟨s, fs, agree⟩ := fn_recode_l K Q hZF fh
     have same : Sx_graph_d Q K s h.val := fun i x => (agree i x).symm
-    obtain_dep ⟨c, R, model⟩ := smdl_membership_l Q hZF ⟨δ.val, hd⟩
+    haveₛ⟨c, R, model⟩ := smdl_membership_l Q hZF ⟨δ.val, hd⟩
     have ba := ZF.v_mono_l Q hZF hB va ((v_ordinal_l Q va).transitive τ.val (ZF.v_ordinal_height_l hZF va hτ.1 hτA))
     have ua : M.MemberSubset U A.val := fun x hx => ((constants x).mp hx).elim (ba x) (fun eq => eq.symm ▸ hτA)
     exact_pack ⟨ν.val, A.val, c, R, s, g.val, h.val, π.val,
@@ -182,7 +183,7 @@ private theoremₛ ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D}
     have hτA := type.constants τ.val ((constants τ.val).mpr (Or.inr rfl))
     have hων := bound ha hτA
     have nat : M.MemberSubset ω A := fun i hi => ZF.v_ordinal_mem_l Q hZF ha (hων i hi)
-    obtain_dep ⟨C, hc⟩ := ZF.v_exists_l Q hZF hκ.1
+    haveₛ⟨C, hc⟩ := ZF.v_exists_l Q hZF hκ.1
     let ν' : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l Q hZF hY hν⟩
     let A' : (N).Domain := ⟨A, by balance [ZF.v_mem_l]⟩
     let C' : (N).Domain := ⟨C, by balance [ZF.v_mem_l, ZF.v_ordinal_height_l, hκ.1, κ.property]⟩
@@ -225,7 +226,7 @@ theoremₛ ts_below_guard_l {Y} (ht) (ne : Nonempty {x // M.mem x Y})
 
 theoremₛ Ts_below_d.mono_l {ω δ m U D w n p η θ} (h : Ts_below_d hZF ω δ m U D w n p η)
     (sub : M.MemberSubset η θ) : Ts_below_d hZF ω δ m U D w n p θ := by
-  obtain_dep ⟨ν, A, c, R, s, g, f, π, hν, rest⟩ := h
+  haveₛ⟨ν, A, c, R, s, g, f, π, hν, rest⟩ := h
   exact_pack ⟨ν, A, c, R, s, g, f, π, sub ν hν, rest⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -273,11 +274,11 @@ theoremₛ ts_prefix_l {ω η Y δ n s m U D w g} (hω : M.IsOmega ω) (hY : V_d
     have sub := ZF.v_mono_l Q hZF hA hY ((v_ordinal_l Q hY).transitive ν hν)
     have hwA := type.constants ω hwU
     have hων := (v_ordinal_l Q hA).transitive ω (ZF.v_ordinal_height_l hZF hA (hω.isOrdinal (ZF.modelsKP hZF)) hwA)
-    obtain_dep ⟨p, hp, cp⟩ := fp_finite_rank_l Q hZF hω hA hων ff hn
+    haveₛ⟨p, hp, cp⟩ := fp_finite_rank_l Q hZF hω hA hων ff hn
     have ff' : M.IsSetFunctionFromTo K f ω Y := ⟨ff.1, ff.2.1, fun i hi =>
       (ff.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩
     have hωη := (v_ordinal_l Q hY).transitive ω (ZF.v_ordinal_height_l hZF hY (hω.isOrdinal (ZF.modelsKP hZF)) (sub ω hwA))
-    obtain_dep ⟨H, trace, _⟩ := fp_trace_rank_l Q hZF hω hY hωη fg
+    haveₛ⟨H, trace, _⟩ := fp_trace_rank_l Q hZF hω hY hωη fg
     exact_pack ⟨p, sub p hp, (cp.mono_l K sub).transport_l K hZF hω ff' fg trace
       (fun i x hi => (orig i x hi).symm.trans (same i x hi)),
       ν, A, c, R, r, f, h, π, hν, hA, model, type, ff, fh, graph, cp, bij, perm⟩
@@ -286,9 +287,9 @@ theoremₛ ts_prefix_l {ω η Y δ n s m U D w g} (hω : M.IsOmega ω) (hY : V_d
 theoremₛ ts_at_self_l {ω ν A c R n s δ U D w} (hω)
     (hA : V_d Q ν A) (model : Smem_d Q c A R) (type : Tt_realized_d Q ω c A R n s δ U D w) :
     Ts_at_d hZF ω δ n s n U D w ν := by
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple) type.point
-  obtain_dep ⟨g, fg, agree⟩ := fn_recode_l Q K hZF ff
-  obtain_dep ⟨h, fh, graph⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple)
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple) type.point
+  haveₛ⟨g, fg, agree⟩ := fn_recode_l Q K hZF ff
+  haveₛ⟨h, fh, graph⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple)
   have orig i x (hi : M.mem i n) : Rd_entry_d i x s ↔ M.PairMember K i x g :=
     (show Rd_entry_d i x s ↔ Rd_entry_d i x f from
       ⟨fun hx => (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) n type.finite i hi, Or.inl ⟨hi, hx⟩⟩,

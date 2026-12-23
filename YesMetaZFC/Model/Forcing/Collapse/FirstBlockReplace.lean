@@ -32,12 +32,12 @@ theoremₛ fr_order_l {n p q x y}
   constructor
   · intro h
     exact ⟨fun i s is => by
-      obtain_dep ⟨hi,is⟩ := (yq.2 i s).mp is
-      obtain_dep ⟨t,it,st⟩ := h i s is
+      haveₛ⟨hi,is⟩ := (yq.2 i s).mp is
+      haveₛ⟨t,it,st⟩ := h i s is
       balance [xp.2] ,fun i s _ is => h i s is⟩
   · rintro ⟨front,tail⟩ i s is
     by_cases hi : M.mem i n
-    · obtain_dep ⟨t,it,st⟩ := front i s ((yq.2 i s).mpr ⟨hi,is⟩)
+    · haveₛ⟨t,it,st⟩ := front i s ((yq.2 i s).mpr ⟨hi,is⟩)
       balance [xp.2]
     · balance [tail]
 
@@ -58,7 +58,7 @@ private theoremₛ fr_tail_move_l {n p q r s x y}
       (h₁ : ∀ i u, ¬ M.mem i n → (Entry_d M i u a ↔ Entry_d M i u b))
       (h₂ : ∀ i u, ¬ M.mem i n → (Entry_d M i u d ↔ Entry_d M i u c))
       (h : Fr_tail_d n a c) : Fr_tail_d n b d := fun i u hi hu => by
-    obtain_dep ⟨v,hv,uv⟩ := h i u hi ((h₂ i u hi).mp hu)
+    haveₛ⟨v,hv,uv⟩ := h i u hi ((h₂ i u hi).mp hu)
     balance via []
   exact ⟨move e (fun i u hi => (f i u hi).symm),
     move (fun i u hi => (e i u hi).symm) f⟩
@@ -97,18 +97,18 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     j.prefix_l Z ((first.conditions x).mp hx).function.1 (domain hx)
   have tailJoin {x p q r} (hx : M.mem x C) (j : Ft_join_d n x p q)
       (tail : Fr_tail_d n p r) : Fr_tail_d n q r := fun i u hi hu => by
-    obtain_dep ⟨t,ht,ut⟩ := tail i u hi hu
+    haveₛ⟨t,ht,ut⟩ := tail i u hi hu
     exact ⟨t,(fr_join_tail_l Z (domain hx) j i t hi).mp ht,ut⟩
   have extend {p p' x} (hx : M.mem x C)
       (cut : M.IsRestrictionOf I x p' n) (le : Fp_le_d I p p') : p ≠ o := by
-    obtain_dep ⟨s,os⟩ := (domain hx o).mp succ.predecessor_mem
-    obtain_dep ⟨t, ⟨a,_,ha⟩, _⟩ := le o s ((cut.2 o s).mp os).2
+    haveₛ⟨s,os⟩ := (domain hx o).mp succ.predecessor_mem
+    haveₛ⟨t, ⟨a,_,ha⟩, _⟩ := le o s ((cut.2 o s).mp os).2
     exact fun e => ho a (e ▸ ha)
   have active {x p} (hx : M.mem x C) (cut : M.IsRestrictionOf I x p n) : p ≠ o :=
     extend hx cut (Fp_le_d.refl_l I p)
   have polar {p} (hp : M.mem p P) (pt : p ≠ o) :
       ∃ x, M.mem x C ∧ M.IsRestrictionOf I x p n := by
-    obtain_dep ⟨m,hm,fp⟩ := shape p hp
+    haveₛ⟨m,hm,fp⟩ := shape p hp
     have sub : M.MemberSubset n m := by
       rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare n hn m hm with eq | lt | gt
       · exact fun i hi => (eq i).mp hi
@@ -118,16 +118,16 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
         · have e := Z.1.eq_of_same_members m o h
           refine (pt (Z.1.eq_of_same_members p o fun v => iff_of_false ?_ (ho v))).elim
           intro vp
-          obtain_dep ⟨i,s,pair⟩ := fp.function.1 v vp
+          haveₛ⟨i,s,pair⟩ := fp.function.1 v vp
           exact ho i (e ▸ (fp.domain i).mpr ⟨s,⟨v,pair,vp⟩⟩)
-    obtain_dep ⟨x,cut,fx⟩ := fp.restrict_l Z sub
+    haveₛ⟨x,cut,fx⟩ := fp.restrict_l Z sub
     exact ⟨x,(first.conditions x).mpr fx,cut⟩
   have join {p x y} (hp : M.mem p P) (hx : M.mem x C) (cut : M.IsRestrictionOf I x p n)
       (hy : M.mem y C) : ∃ r, M.mem r P ∧ Ft_join_d n y p r := by
-    obtain_dep ⟨m,hm,fp⟩ := shape p hp
+    haveₛ⟨m,hm,fp⟩ := shape p hp
     have sub i (hi : M.mem i n) : M.mem i m := by
       chaseₛ [fp.domain]
-    obtain_dep ⟨r,fr,_,_,read⟩ := fp.splice_l Z ((first.conditions y).mp hy) sub
+    haveₛ⟨r,fr,_,_,read⟩ := fp.splice_l Z ((first.conditions y).mp hy) sub
     exact ⟨r,closed hp fp hm fr,fr.function.1,read⟩
   have sc {a q s} (ha : M.mem a A) (p : KPair_d M a q s) := (small.components_l Z ha p).2
   have jc {v q r} (hv : M.mem v U) (p : KPair_d M v q r) := (joint.components_l Z hv p).2
@@ -136,11 +136,11 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
   have total p (hp : M.mem p P) : ∃ v, M.mem v U ∧ Fr_step_d Z o n C F d p v := by
     by_cases ht : p = o
     · exact ⟨d,hd,Or.inl ⟨ht,rfl⟩⟩
-    obtain_dep ⟨x,hx,cut⟩ := polar hp ht
-    obtain_dep ⟨y,xy⟩ := map.total x hx (nz hx)
-    obtain_dep ⟨q,hq,s,hs,ys⟩ := (small.pair y).mp (map.domain x y xy).2.2.1
-    obtain_dep ⟨r,hr,j⟩ := join hp hx cut hs
-    obtain_dep ⟨v,pair⟩ := (I).total q r
+    haveₛ⟨x,hx,cut⟩ := polar hp ht
+    haveₛ⟨y,xy⟩ := map.total x hx (nz hx)
+    haveₛ⟨q,hq,s,hs,ys⟩ := (small.pair y).mp (map.domain x y xy).2.2.1
+    haveₛ⟨r,hr,j⟩ := join hp hx cut hs
+    haveₛ⟨v,pair⟩ := (I).total q r
     exact ⟨v,(joint.pair v).mpr ⟨q,hq,r,hr,pair⟩,Or.inr ⟨x,y,q,s,r,hx,cut,ys,xy,pair,j⟩⟩
   have unique p v w (hv : Fr_step_d Z o n C F d p v) (hw' : Fr_step_d Z o n C F d p w) : v = w := by
     rcases hv with ⟨ep,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩ <;>
@@ -174,7 +174,7 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
   have range p v (pv : Entry_d M p v g) : Below_d M U V U v d := by
     have hv := (proper pv).2
     refine ⟨hv,nz hv,?_⟩
-    obtain_dep ⟨hp,h⟩ := (graph p v).mp pv
+    haveₛ⟨hp,h⟩ := (graph p v).mp pv
     rcases h with ⟨e,ev⟩ | ⟨x,y,q,s,r,hx,cut,ys,xy,vr,j⟩
     · exact ev.symm ▸ OU.refl d hd
     have hy := (map.domain x y xy).2.2.1
@@ -195,11 +195,11 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     have hy' := (map.domain x' y' xy').2.2.1
     have hv := (proper pv).2
     have hw' := (proper qw).2
-    obtain_dep ⟨l,u⟩ := (fr_order_l Z cut cut').mp ((ord p p' pp pp').mp le)
+    haveₛ⟨l,u⟩ := (fr_order_l Z cut cut').mp ((ord p p' pp pp').mp le)
     exact (moveOrder (jc hv vr) (jc hw' wr') hv hw' ys ys' vr wr' hy hy' j j').mpr
       ⟨map.mono _ _ _ _ xy xy' ((first.order x x').mpr ⟨hx,hx',l⟩),u⟩
   have self {x p} (hp : M.mem p P) (cut : M.IsRestrictionOf I x p n) : Ft_join_d n x p p := by
-    obtain_dep ⟨_,_,fp⟩ := shape p hp
+    haveₛ⟨_,_,fp⟩ := shape p hp
     exact ⟨fp.function.1,fun i s => ⟨fun is => by
       by_cases hi : M.mem i n
       · exact Or.inl ((cut.2 i s).mpr ⟨hi,is⟩)
@@ -221,17 +221,17 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     have hy' := (map.domain x' y' xy').2.2.1
     have hr := jc hv vr
     have hr' := jc hw' wr'
-    obtain_dep ⟨w₁,hv₁,hw₁⟩ := cmp
-    obtain_dep ⟨q₁,hq₁,t,ht,wt⟩ := (joint.pair w₁).mp hv₁.1
+    haveₛ⟨w₁,hv₁,hw₁⟩ := cmp
+    haveₛ⟨q₁,hq₁,t,ht,wt⟩ := (joint.pair w₁).mp hv₁.1
     have hs := sc hy ys
     have rt := ((joint.pair_order_l Z hv₁.1 hv wt vr).mp hv₁.2.2).2
-    obtain_dep ⟨s₁,hs₁,cut₁⟩ := polar ht (extend hs (joinPrefix hs j) ((ord t r ht hr).mp rt))
+    haveₛ⟨s₁,hs₁,cut₁⟩ := polar ht (extend hs (joinPrefix hs j) ((ord t r ht hr).mp rt))
     obtain ⟨y₁,ys₁⟩ := (I).total q₁ s₁
     have hy₁ := (small.pair y₁).mpr ⟨q₁,hq₁,s₁,hs₁,ys₁⟩
-    obtain_dep ⟨yx,tx⟩ := (moveOrder ht hr hv₁.1 hv ys₁ ys wt vr hy₁ hy (self ht cut₁) j).mp hv₁.2.2
-    obtain_dep ⟨yx',tx'⟩ := (moveOrder ht hr' hv₁.1 hw' ys₁ ys' wt wr' hy₁ hy' (self ht cut₁) j').mp hw₁
-    obtain_dep ⟨x₁,le,le'⟩ := map.compat _ _ _ _ xy xy' ⟨y₁,⟨hy₁,nz hy₁,yx⟩,yx'⟩
-    obtain_dep ⟨u,hu,ju⟩ := join ht hs₁ cut₁ le.1
+    haveₛ⟨yx,tx⟩ := (moveOrder ht hr hv₁.1 hv ys₁ ys wt vr hy₁ hy (self ht cut₁) j).mp hv₁.2.2
+    haveₛ⟨yx',tx'⟩ := (moveOrder ht hr' hv₁.1 hw' ys₁ ys' wt wr' hy₁ hy' (self ht cut₁) j').mp hw₁
+    haveₛ⟨x₁,le,le'⟩ := map.compat _ _ _ _ xy xy' ⟨y₁,⟨hy₁,nz hy₁,yx⟩,yx'⟩
+    haveₛ⟨u,hu,ju⟩ := join ht hs₁ cut₁ le.1
     have lower {p x} (hp : M.mem p P) (cx : M.IsRestrictionOf I x p n) (xl : Entry_d M x₁ x S)
         (tail : Fr_tail_d n t p) : Entry_d M u p R :=
       (ord u p hu hp).mpr ((fr_order_l Z (joinPrefix le.1 ju) cx).mpr
@@ -239,21 +239,21 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
     exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,(fillₛ lower via [])⟩
   have dense v (hv : Below_d M U V U v d) :
       ∃ p w, Entry_d M p w g ∧ Entry_d M w v V := by
-    obtain_dep ⟨q,hq,r,hr,vr⟩ := (joint.pair v).mp hv.1
-    obtain_dep ⟨qle,rle⟩ := (joint.pair_order_l Z hv.1 hd vr dd).mp hv.2.2
-    obtain_dep ⟨s,hs,cut⟩ := polar hr (extend hs₀ cut₀ ((ord r r₀ hr hr₀).mp rle))
-    obtain_dep ⟨y,ys⟩ := (I).total q s
+    haveₛ⟨q,hq,r,hr,vr⟩ := (joint.pair v).mp hv.1
+    haveₛ⟨qle,rle⟩ := (joint.pair_order_l Z hv.1 hd vr dd).mp hv.2.2
+    haveₛ⟨s,hs,cut⟩ := polar hr (extend hs₀ cut₀ ((ord r r₀ hr hr₀).mp rle))
+    haveₛ⟨y,ys⟩ := (I).total q s
     have hy := (small.pair y).mpr ⟨q,hq,s,hs,ys⟩
     have ya := (small.pair_order_l Z hy ha ys ad).mpr ⟨qle,(first.order s s₀).mpr
       ⟨hs,hs₀,((fr_order_l Z cut cut₀).mp ((ord r r₀ hr hr₀).mp rle)).1⟩⟩
-    obtain_dep ⟨x,y',xy',yle⟩ := map.dense y ⟨hy,nz hy,ya⟩
+    haveₛ⟨x,y',xy',yle⟩ := map.dense y ⟨hy,nz hy,ya⟩
     have hx := (map.domain x y' xy').1
     have hy' := (map.domain x y' xy').2.2.1
-    obtain_dep ⟨q',hq',s',hs',ys'⟩ := (small.pair y').mp hy'
-    obtain_dep ⟨p,hp,pj⟩ := join hr hs cut hx
+    haveₛ⟨q',hq',s',hs',ys'⟩ := (small.pair y').mp hy'
+    haveₛ⟨p,hp,pj⟩ := join hr hs cut hx
     have cp := joinPrefix hx pj
-    obtain_dep ⟨t,ht,tj⟩ := join hp hx cp hs'
-    obtain_dep ⟨w,wt⟩ := (I).total q' t
+    haveₛ⟨t,ht,tj⟩ := join hp hx cp hs'
+    haveₛ⟨w,wt⟩ := (I).total q' t
     have hw' := (joint.pair w).mpr ⟨q',hq',t,ht,wt⟩
     have pw := (graph p w).mpr ⟨hp,Or.inr ⟨x,y',q',s',t,hx,cp,ys',xy',wt,tj⟩⟩
     have tail : Fr_tail_d n p r := fun i a hi ia =>

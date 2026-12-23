@@ -36,7 +36,7 @@ include carrier order generic
 theoremₛ Ft_copy_d.entry_l {F p q : (N).Domain} {x : M.Domain}
     (image : Ft_image_d Z order generic x p) (copy : Ft_copy_d hZFC order generic F x q) :
     Rd_entry_d (M := N) p q F := by
-  obtain_dep ⟨r,jr,edge⟩ := copy
+  haveₛ⟨r,jr,edge⟩ := copy
   exact (ft_image_eq_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jr image).mpr rfl ▸ edge
 
 include hω rank
@@ -47,19 +47,19 @@ theoremₛ fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha :
     (iso : Mc_iso_d (ft_class_l Z order generic s) B F)
     (copy : Ft_copy_d hZFC order generic F a q) (trace : Ft_seed_d I X t) :
     Fg_trace_d (M := N) F q (ft_class_l Z order generic t) := by
-  obtain_dep ⟨total,_,pred⟩ := fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]
+  haveₛ⟨total,_,pred⟩ := ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]
   intro v
   constructor
   · intro hv
-    obtain_dep ⟨x,hx,image⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic trace v).mp hv
-    obtain_dep ⟨z,za,xz⟩ := (union x).mp hx
+    haveₛ⟨x,hx,image⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic trace v).mp hv
+    haveₛ⟨z,za,xz⟩ := (union x).mp hx
     have hz := transT a ha z za
-    obtain_dep ⟨y,_,xy⟩ := total x (transT z hz x xz)
-    obtain_dep ⟨w,_,zw⟩ := total z hz
+    haveₛ⟨y,_,xy⟩ := total x (transT z hz x xz)
+    haveₛ⟨w,_,zw⟩ := total z hz
     balance [xy.entry_l]
   · rintro ⟨y,z,vy,yz,zq⟩
-    obtain_dep ⟨b,ba,bz⟩ := (pred a q copy z).mp zq
-    obtain_dep ⟨x,xb,r,image,ry⟩ := (pred b z bz y).mp yz
+    haveₛ⟨b,ba,bz⟩ := (pred a q copy z).mp zq
+    haveₛ⟨x,xb,r,image,ry⟩ := (pred b z bz y).mp yz
     have eq := iso.injective v r y vy ry
     exact (ft_seed_exact_l hZFC hω rank carrier order generic trace v).mpr
       ⟨x,(union x).mpr ⟨b,ba,xb⟩,eq.symm ▸ image⟩
@@ -70,11 +70,11 @@ theoremₛ fg_selected_generic_l {T a} (transT ha) (condition : M.mem a P) {s} {
   obtainₛ X, union := ⟪⋃a⟫
   have sub : M.MemberSubset X T := by
     intro x hx
-    obtain_dep ⟨z,za,xz⟩ := (union x).mp hx
+    haveₛ⟨z,za,xz⟩ := (union x).mp hx
     balance [transT z, transT]
-  obtain_dep ⟨t,_,_,trace⟩ := ft_seed_rep_l I Z s.generic s.union (fun x hx => seed.1 x (sub x hx))
+  haveₛ⟨t,_,_,trace⟩ := ft_seed_rep_l I Z s.generic s.union (fun x hx => seed.1 x (sub x hx))
   haveₛ read := fg_trace_seed_l .. hω rank carrier order generic transT ha union seed transB iso copy trace
-  obtain_dep ⟨r,image,rq⟩ := copy
+  haveₛ⟨r,image,rq⟩ := copy
   constructor
   · rintro ⟨r',t',edge,ht,member⟩
     haveₛ er := iso.injective .. edge rq
@@ -97,8 +97,8 @@ theoremₛ ft_generic_separation_l {T D : M.Domain} (transT)
   refine ⟨g,fun p hp => ((read p).mp hp).1,fun p => ?_⟩
   constructor
   · intro hp
-    obtain_dep ⟨pd,selected⟩ := (read p).mp hp
-    obtain_dep ⟨a,ha,ap⟩ := (pred D d copy p).mp pd
+    haveₛ⟨pd,selected⟩ := (read p).mp hp
+    haveₛ⟨a,ha,ap⟩ := (pred D d copy p).mp pd
     exact ⟨a,ha,by balance [Iff.mp, fg_selected_generic_l, transT, conditions] ,ap⟩
   · rintro ⟨a,ha,hG,ap⟩
     exact (read p).mpr ⟨(pred D d copy p).mpr ⟨a,ha,ap⟩,

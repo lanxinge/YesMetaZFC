@@ -43,19 +43,19 @@ theoremₛ row_pr_limit_thread_l {ω δ F G b β χ H N α B R D V p τ K}
       (∀ i y ζ C T q σ, Entry_d M i y Q → Entry_d M i ζ A →
         Entry_d M ζ C F → Entry_d M ζ T G → KPair_d M y q σ → Row_cut_lower_d I α B R b D N τ p ζ T q) ∧
       ∀ r, M.mem r N → Row_d M β r → Row_supp_d I true ω r → Row_d M γ r := by
-  obtain_dep ⟨hω, hχ, hωχ, hH, hCount, c, J, d, S, hM, hSub, hElem⟩ := hN
+  haveₛ⟨hω, hχ, hωχ, hH, hCount, c, J, d, S, hM, hSub, hElem⟩ := hN
   have htr := ZF.h_transitive_l I hZF hH
   haveₛ hDN := selem_entry_value_l via [hM.2, hZF, hSub, h.conditions.2.1.2, hD]
   haveₛ hVN := selem_entry_value_l via [hM.2, hZF, hSub, h.relations.2.1.2, hV]
-  obtain_dep ⟨C, γ, A, E, hC, hγ, hγβ, hA, hc, ha, hE, hd, he, hbound⟩ :=
-    (fillₛ row_model_sequence_l via [hM.2, (h.stages β D V hD hV).order])
+  haveₛ⟨C, γ, A, E, hC, hγ, hγβ, hA, hc, ha, hE, hd, he, hbound⟩ :=
+    row_model_sequence_l via [hM.2, (h.stages β D V hD hV).order]
   have idx i ξ (hi : Entry_d M i ξ A) : M.mem ξ N ∧ M.mem ξ β := (hC ξ).mp (hA.output_mem_of_pairMember hi)
   have inc : Cc_increasing_d I A := by
     intro i j ξ ζ hij hi hj
     rcases hc.2.1.2 i (by chaseₛ) j (by chaseₛ) hij ξ ζ hi hj with he | hlt
     · balance [he]
     · exact (hβ.1.mem (idx j ζ hj).2).transitive.memberSubset hlt
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+  haveₛ⟨o, ho, hoω⟩ := hω.1.1
   have hob := hZFC.1.eq_of_same_members o b (fun i => iff_of_false (ho i) (h.empty i))
   have hbω := hob ▸ hoω
   chaseₛ [hA] at b as ⟨α₀, _, hα₀⟩
@@ -67,17 +67,17 @@ theoremₛ row_pr_limit_thread_l {ω δ F G b β χ H N α B R D V p τ K}
   haveₛ t := h.stages .. hB₀ hR₀
   haveₛ k := h.links .. hB hR hB₀ hR₀ hαα₀
   haveₛ l := h.links .. hB₀ hR₀ hD hV (hβ.1.transitive.memberSubset (idx b α₀ hα₀).2)
-  obtain_dep ⟨σ, K', f, T, hσ, hK', hf, hT, happ, hσK, hτσ⟩ :=
+  haveₛ⟨σ, K', f, T, hσ, hK', hf, hT, happ, hσK, hτσ⟩ :=
     row_project_name_l hZF hω hχ.isLimitOrdinal hH hM.2 hSub hElem (idx b α₀ hα₀).1 hαα₀ s l hK hτ hτK
-  obtain_dep ⟨p₀, hp₀, hpre, hmaster, hlower⟩ :=
+  haveₛ⟨p₀, hp₀, hpre, hmaster, hlower⟩ :=
     hPast α₀ (idx b α₀ hα₀).1 (idx b α₀ hα₀).2 α B R B₀ R₀ hαN hαα₀ hB hR hB₀ hR₀ σ p K' hK' hσ hσK hp
   obtainₛ g from gname_exists_l hZF (k.mem b s.base)
   have hσg := row_quot_accept_l hZF s.order t.order k hσ hp₀ hpre hK' hσK hg hlower
-  obtain_dep ⟨K'', hK'', hτ', hτK'⟩ := row_quot_transfer_l hZF s t.order k hp₀ hpre hf hT hK hτ hσ hτK hτσ hg hσg
+  haveₛ⟨K'', hK'', hτ', hτK'⟩ := row_quot_transfer_l hZF s t.order k hp₀ hpre hf hT hK hτ hσ hτK hτσ hg hσg
   obtainₛ x from (I).total p₀ τ
   have hx' : Row_pr_thread_d I F G b D N A b x := ⟨α₀, B₀, R₀, hα₀, hB₀, hR₀,
     p₀, τ, K'', hx, hmaster, hτ', hK'', hτK'⟩
-  obtain_dep ⟨X, Q, hQ, hz, hv, hs⟩ := row_pr_thread_l hZFC hω hχ.isLimitOrdinal hH hM.2 hSub hElem
+  haveₛ⟨X, Q, hQ, hz, hv, hs⟩ := row_pr_thread_l hZFC hω hχ.isLimitOrdinal hH hM.2 hSub hElem
     h hD hV hFN hGN hDN hVN hA idx inc (fun i ξ hi => hPast ξ (idx i ξ hi).1 (idx i ξ hi).2) hE hd hx'
   have low := row_cut_project_l hZF hω hχ.isLimitOrdinal hH hM.2 hSub hElem (idx b α₀ hα₀).1 hαα₀ s hf happ hlower
   have leβ i ξ (hi : Entry_d M i ξ A) := hβ.1.transitive.memberSubset (idx i ξ hi).2

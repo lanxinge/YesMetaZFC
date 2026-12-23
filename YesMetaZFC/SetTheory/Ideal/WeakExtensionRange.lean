@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ideal.WeakExtensionImage
 import YesMetaZFC.Model.Forcing.Proper.Generic.Hull
 import YesMetaZFC.SetTheory.KP.Transitive
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一个滤子下小扩张在大扩张中的实际载体 -/
 namespace YesMetaZFC.SetTheory.Ideal
@@ -15,17 +16,17 @@ private theoremₛ il_weak_name_down_l (kp : M.Models KP) (kn : N.Models KP)
     (subsets : ∀ A X, N.MemberSubset X (j A) → ∃ Y, j Y = X)
     {B t} (named : Name_d N (j B) (j t)) : Name_d M B t := by
   have ki : M.Models KPi := (KPi.models_iff_l).mpr ⟨kp,fun _ _ step x => wf.induction x step⟩
-  obtain_dep ⟨T,tr,tT⟩ := KPi.transitive_cover_l ki t
-  obtain_dep ⟨S,tS,hS⟩ := named
+  haveₛ⟨T,tr,tT⟩ := KPi.transitive_cover_l ki t
+  haveₛ⟨S,tS,hS⟩ := named
   letₛ A := ⟪z ∈ S | z ∈ ⌜j T⌝ₛ⟫
-  obtain_dep ⟨U,jU⟩ := subsets T A (fun a h => ((hA a).mp h).2)
+  haveₛ⟨U,jU⟩ := subsets T A (fun a h => ((hA a).mp h).2)
   have tr' : N.TransitiveSet (j T) := by
     transferₛ from tr via j reading Formula.satisfies_isTransitive_iff
   have sup : Supp_d N (j B) A := by
     intro s sa p ps
-    obtain_dep ⟨sS,sT⟩ := (hA s).mp sa
-    obtain_dep ⟨a,b,ab,aS,bB⟩ := hS s sS p ps
-    obtain_dep ⟨q,qp,aq⟩ := (kpair_union_l N ab a).mpr (.inl rfl)
+    haveₛ⟨sS,sT⟩ := (hA s).mp sa
+    haveₛ⟨a,b,ab,aS,bB⟩ := hS s sS p ps
+    haveₛ⟨q,qp,aq⟩ := (kpair_union_l N ab a).mpr (.inl rfl)
     exact ⟨a,b,ab,(hA a).mpr ⟨aS,by balance [tr']⟩,bB⟩
   have tj : N.mem (j t) (j U) := jU.symm ▸ (hA (j t)).mpr ⟨tS,(image_member_l j ji jf).mpr tT⟩
   exact ⟨U,(image_member_l j ji jf).mp tj,(image_supp_l kp kn.1 j ji jf).mpr (jU.symm ▸ sup)⟩
@@ -54,47 +55,47 @@ theoremₛ il_weak_extension_range_l (kp kn) (sep : Sep_schema_d N)
   letₛ S := ⟪t ∈ C | Name_d(⌜j B⌝ₛ, t)⟫ via sep with read
   have sup : Supp_d N (j B) S := by
     intro s sS p ps
-    obtain_dep ⟨sC,n⟩ := (read s).mp sS
+    haveₛ⟨sC,n⟩ := (read s).mp sS
     obtain ⟨s₀,rfl⟩ := (range s).mp sC
     obtain ⟨p₀,_,rfl⟩ := (jf s₀ p).mp ps
-    obtain_dep ⟨T,sT,hT⟩ := n
-    obtain_dep ⟨a,r,ar,aT,rB⟩ := hT (j s₀) sT (j p₀) ps
-    obtain_dep ⟨q,qp,aq⟩ := (kpair_union_l N ar a).mpr (.inl rfl)
+    haveₛ⟨T,sT,hT⟩ := n
+    haveₛ⟨a,r,ar,aT,rB⟩ := hT (j s₀) sT (j p₀) ps
+    haveₛ⟨q,qp,aq⟩ := (kpair_union_l N ar a).mpr (.inl rfl)
     obtain ⟨q₀,_,rfl⟩ := (jf p₀ q).mp qp
     obtain ⟨a₀,_,rfl⟩ := (jf q₀ a).mp aq
     exact ⟨j a₀,r,ar,(read (j a₀)).mpr ⟨(range _).mpr ⟨a₀,rfl⟩,T,aT,hT⟩,rB⟩
   letₛ t := ⟪S ×ₖ (j B)⟫ with prod
   have tn : Name_d N (j B) t := name_adjoin_l N (KP.exists_pair kn) (KP.exists_union kn) sup (fun p hp => by
-    obtain_dep ⟨s,sS,r,rB,sr⟩ := (prod p).mp hp
+    haveₛ⟨s,sS,r,rB,sr⟩ := (prod p).mp hp
     balance via [])
   have canonical : Ng_name_d N (j B) C t := by
     refine ⟨tn,fun s r => ⟨?_,?_⟩⟩
     · rintro ⟨p,sr,pt⟩
       chaseₛ
     · intro h
-      obtain_dep ⟨p,c⟩ := Iₙ.total s r
+      haveₛ⟨p,c⟩ := Iₙ.total s r
       exact ⟨p,c,(prod p).mpr ⟨s,(read s).mpr ⟨h.1,h.2.1⟩,r,h.2.2,c⟩⟩
-  obtain_dep ⟨D,td,_⟩ := val_exists_unique_l N wn (ground_setlike_l N) (j B) G tn
+  haveₛ⟨D,td,_⟩ := val_exists_unique_l N wn (ground_setlike_l N) (j B) G tn
   have member x : x ∈ D ↔ ∃ s, N.mem s S ∧ Val_d N (j B) G s x := by
     refine (val_mem_l N td).trans ⟨?_,?_⟩
     · rintro ⟨s,r,sr,_,sx⟩
-      obtain_dep ⟨sC,ns,_⟩ := (canonical.2 _ _).mp sr
+      haveₛ⟨sC,ns,_⟩ := (canonical.2 _ _).mp sr
       balance via []
     · rintro ⟨s,sS,sx⟩
-      obtain_dep ⟨sC,ns⟩ := (read s).mp sS
+      haveₛ⟨sC,ns⟩ := (read s).mp sS
       balance [canonical.2]
   refine ⟨t,(⟨D,(xeval D).mpr ⟨t,td⟩⟩ : F.Domain),canonical,td,fun x => ?_⟩
   change x.val ∈ D ↔ ∃ a : E.Domain, a.val = x.val
   rw [member]
   constructor
   · rintro ⟨s,sS,sx⟩
-    obtain_dep ⟨sC,n⟩ := (read s).mp sS
+    haveₛ⟨sC,n⟩ := (read s).mp sS
     obtain ⟨a,rfl⟩ := (range s).mp sC
-    obtain_dep ⟨Y,ay,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j)
+    haveₛ⟨Y,ay,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j)
       (fillₛ il_weak_name_down_l via [])
     exact ⟨⟨Y,(aeval _).mpr ⟨a,ay⟩⟩,by balance [val_unique_l, weak_val_image_l, kn.1]⟩
   · rintro ⟨a,h⟩
-    obtain_dep ⟨s,sx⟩ := (aeval a.val).mp a.property
+    haveₛ⟨s,sx⟩ := (aeval a.val).mp a.property
     haveₛ v := weak_val_image_l via [kn.1]
     exact ⟨j s,(read _).mpr ⟨(range _).mpr ⟨s,rfl⟩,v.elim fun _ h => h.1.1⟩,h ▸ v⟩
 

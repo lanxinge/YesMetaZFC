@@ -58,8 +58,8 @@ theoremₛ co_checked_force_eval_l {L : Structure.{u}} (kp : L.Models KP) (sep :
     ∀ e : L.Domain → E.Domain, (∀ x, (e x).val = ground_map_l L wf x) →
       Formula.satisfies (⟨e ∘ v,fun _ => e a⟩ : Env E n) φ := by
   intro E e ev
-  obtain_dep ⟨t,check,ft⟩ := force
-  obtain_dep ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) (g.proper p pg).1 a
+  haveₛ⟨t,check,ft⟩ := force
+  haveₛ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) (g.proper p pg).1 a
   let ρ : Env L n := ⟨t,fun _ => s⟩
   let η : Env E n := ⟨e ∘ v,fun _ => e a⟩
   have val : ∀ τ : Term n, Val_d L Q U (τ.eval ρ) (τ.eval η).val := by

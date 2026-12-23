@@ -31,8 +31,7 @@ theoremₛ oc_two_step_preservation_l {ω κ B R z b A T W C S}
   let E := extension_l M Z C S C V
   let G := First_generic_d M B R V
   let N := extension_l M Z B R z G
-  obtain_dep ⟨g₀,bg,Q,D,J,hQ,hD,hJ,K,g₁,j,jv,jf,ji,f,mem,fi,fo,over⟩ :=
-    two_step_factors_over_l O Z step L nT pre g
+  haveₛ⟨g₀,bg,Q,D,J,hQ,hD,hJ,K,g₁,j,jv,jf,ji,f,mem,fi,fo,over⟩ := two_step_factors_over_l O Z step L nT pre g
   let H := Second_generic_d M Z B R z G V Q D
   have cn := preserves_zfc_l O CM g₀
   let zn := ZFC.models_zf_l cn
@@ -47,19 +46,19 @@ theoremₛ oc_two_step_preservation_l {ω κ B R z b A T W C S}
   let φ := ccc_exists_m (.bound (0 : Fin 2)) (.bound 1)
   have cccD := (forcing_closed_truth_l Z O g₀ φ (ccc_exists_m_freeClosed _ _ rfl rfl)
     (ord_env_l M A T) (ord_env_l N Q D) (by rowₛ)).mp ⟨b,bg,ccc⟩
-  obtain_dep ⟨w,wo,cd⟩ := (ccc_exists_sat_l In cn.1 (ord_env_l N Q D) (.bound 0) (.bound 1)).mp cccD
+  haveₛ⟨w,wo,cd⟩ := (ccc_exists_sat_l In cn.1 (ord_env_l N Q D) (.bound 0) (.bound 1)).mp cccD
   have eq : w = j ω := wo.eq_l cn.1 wN
   subst w
   have cj : Ccc_d N In (j ω) Q J Q := by
     intro A aA
     apply cd A
     refine ⟨aA.1,fun x y hx hy cmp => aA.2 x y hx hy ?_⟩
-    obtain_dep ⟨p,px,py⟩ := cmp
+    haveₛ⟨p,px,py⟩ := cmp
     exact ⟨p,⟨px.1,px.2.1,(hJ p x).mpr ⟨px.1,(aA.1 x hx).1,px.2.2⟩⟩,
       (hJ p y).mpr ⟨px.1,(aA.1 y hy).1,py⟩⟩
   have pr := ccc_proper_l K cn wN cj
-  obtain_dep ⟨r,rg⟩ := g₁.inhabited
-  obtain_dep ⟨k,kv,kf,ki⟩ := check_map_l K zn g₁ rg
+  haveₛ⟨r,rg⟩ := g₁.inhabited
+  haveₛ⟨k,kv,kf,ki⟩ := check_map_l K zn g₁ rg
   have wF := image_omega_kp_l k ki kf zn (ZF.modelsKP zf) wN
   haveₛ κF := proper_omega_one_l via [ki, κN]
   have same a : f (e a) = k (j a) := ((gval_check_map_l K zn g₁ rg k kv (j a) (f (e a))).mp

@@ -38,12 +38,11 @@ theoremₛ induction {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hα : St
   classical
   apply Classical.byContradiction
   intro hαBad
-  obtain_dep ⟨C, hC⟩ := hCounterexamples
+  haveₛ⟨C, hC⟩ := hCounterexamples
   have hNe : ∃ v, ℳ.mem v C := Classical.byContradiction fun hE =>
     hαBad (hProgressive α hα fun p hp => Classical.byContradiction fun hpBad =>
       hE ⟨p, (hC p).mpr ⟨hp, hpBad⟩⟩)
-  obtain_dep ⟨least, hLeastC, hLeast⟩ :=
-    hα.wellOrder.least C (fun v hv => (hC v).mp hv |>.1) hNe
+  haveₛ⟨least, hLeastC, hLeast⟩ := hα.wellOrder.least C (fun v hv => (hC v).mp hv |>.1) hNe
   have ⟨hLeastα, hLeastBad⟩ := (hC least).mp hLeastC
   apply hLeastBad
   refine hProgressive least (mem hα hLeastα) fun p hp => Classical.byContradiction fun hpBad => ?_
@@ -58,7 +57,7 @@ theoremₛ inductionWithin .. (hα property hCounterexamples)
     (hProgressive : ∀ β, Structure.IsOrdinal ℳ β → (β = α ∨ ℳ.mem β α) →
       (∀ predecessor, ℳ.mem predecessor β → property predecessor) → property β) :
     property α := by
-  obtain_dep ⟨C, hC⟩ := hCounterexamples
+  haveₛ⟨C, hC⟩ := hCounterexamples
   exact hα.induction (fun β => (β = α ∨ ℳ.mem β α) → property β)
     ⟨C, fun v => (hC v).trans ⟨fun ⟨hv, hp⟩ => ⟨hv, fun h => hp (h (Or.inr hv))⟩,
       fun ⟨hv, hg⟩ => ⟨hv, fun hp => hg fun _ => hp⟩⟩⟩
@@ -76,7 +75,7 @@ theoremₛ classify {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hExt : Ex
   have hNe : ∃ v, ℳ.mem v α :=
     Classical.byContradiction fun h => hEmpty fun v hv => h ⟨v, hv⟩
   by_cases hG : ∃ p, ℳ.mem p α ∧ ∀ v, ℳ.mem v α → ℳ.mem v p ∨ ℳ.SameMembers v p
-  · obtain_dep ⟨p, hp, hG⟩ := hG
+  · haveₛ⟨p, hp, hG⟩ := hG
     exact Or.inr <| Or.inl ⟨p, hα.mem hp, fun v => ⟨hG v, fun hv => hv.elim
       (fun hvp => hα.transitive p hp v hvp)
       (fun hs => hExt.eq_of_same_members v p hs ▸ hp)⟩⟩

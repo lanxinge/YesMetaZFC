@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.PreparationWoodinSemiproper
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationPartitionNames
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationReflectedPartition
 import YesMetaZFC.SetTheory.Ideal.CCCPrecipitous
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_LevyMAPreparation
 /-! # 大小恰为 η 的实际二步准备 -/
@@ -42,15 +43,15 @@ private theoremₛ co_check_table_hchi_l {ω η χ H X b W G} (hw : M.IsOmega ω
     intro xX s cs
     have rows {p} (hp : M.mem p s) := (check_mem_l M Z.1 (check_ind_l M Z) cs p).mp hp
     obtainₛ g, hg := ⟪s ↪ D⟫ using I via (fun p hp => by
-      obtain_dep ⟨y,r,yx,cr,code⟩ := rows hp
+      haveₛ⟨y,r,yx,cr,code⟩ := rows hp
       exact (hD p).mpr ⟨r,(tab.1 r).mpr ⟨y,tr x xX y yx,cr⟩,b,(hU b).mpr rfl,code⟩)
     apply ZFC.h_small_closed_l I CM hw reg wχ hH _ ηχ (ZF.exists_compositionInjection Z I hg hf)
     intro p hp
-    obtain_dep ⟨y,r,yx,cr,code⟩ := rows hp
+    haveₛ⟨y,r,yx,cr,code⟩ := rows hp
     exact ZFC.h_kpair_l CM hw reg wχ hH code ((read y).mp (ih y yx) (tr x xX y yx) r cr) bH
   refine_balance [ZFC.h_small_closed_l]
   intro s hs
-  obtain_dep ⟨x,xX,cs⟩ := (tab.1 s).mp hs
+  haveₛ⟨x,xX,cs⟩ := (tab.1 s).mp hs
   exact (read x).mp (check_ind_l M Z φ ρ step x) xX s cs
 
 /-- 二步条件只用 `η+1` 上的检查名称。保留原坍缩和尾项的名称证书，
@@ -69,28 +70,28 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
         let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l L CM g)))
         ∃ ω' κ' η' : E.Domain, Gval_d M C S C U ω ω' ∧ Gval_d M C S C U κ κ' ∧ Gval_d M C S C U η η' ∧
           Co_levy_ma_result_d J ω' κ' η' := by
-  obtain_dep ⟨O,b,empty,bB,top⟩ := lcoll_on_order_l Z coll
-  obtain_dep ⟨w,k,a,t,T,cw,ck,ca,ct,_,_,nT,force⟩ := fillₛ co_levy_ma_tail_name_l via []
-  obtain_dep ⟨pre,ccc,tailtop⟩ := co_ma_tail_structure_l Z.1 force
+  haveₛ⟨O,b,empty,bB,top⟩ := lcoll_on_order_l Z coll
+  haveₛ⟨w,k,a,t,T,cw,ck,ca,ct,_,_,nT,force⟩ := co_levy_ma_tail_name_l via []
+  haveₛ⟨pre,ccc,tailtop⟩ := co_ma_tail_structure_l Z.1 force
   have nz {p} (hp : M.mem p B) : p ≠ B := fun eq => KP.mem_irrefl_d K B (eq ▸ hp)
   letₛ X := ⟪η ∪ {η}⟫
-  obtain_dep ⟨W,G,tab⟩ := check_image_exists_l Z b X
+  haveₛ⟨W,G,tab⟩ := check_image_exists_l Z b X
   have tr : M.TransitiveSet X := fun x hx y hy => (hX y).mpr (.inl (by
     rcases (hX x).mp hx with xη | rfl
     · balance [reg.isCardinal.1.transitive]
     · exact hy))
   have supp : Supp_d M B W := fun s hs p hp => by
-    obtain_dep ⟨x,hx,cx⟩ := (tab.1 s).mp hs
-    obtain_dep ⟨y,r,hy,cy,hr⟩ := (check_mem_l M Z.1 (check_ind_l M Z) cx p).mp hp
+    haveₛ⟨x,hx,cx⟩ := (tab.1 s).mp hs
+    haveₛ⟨y,r,hy,cy,hr⟩ := (check_mem_l M Z.1 (check_ind_l M Z) cx p).mp hp
     exact ⟨r,b,hr,(tab.1 r).mpr ⟨y,tr x hx y hy,cy⟩,bB⟩
   have aW := (tab.1 a).mpr ⟨η,(hX η).mpr (.inr rfl),ca⟩
-  obtain_dep ⟨u,eu,uω⟩ := hw.1.1
+  haveₛ⟨u,eu,uω⟩ := hw.1.1
   have bu := Z.1.eq_of_same_members b u (fun x => iff_of_false (empty x) (eu x))
   have bη : M.mem b η := bu.symm ▸ reg.isCardinal.1.transitive ω wη u uω
   have tW := (tab.1 t).mpr ⟨b,(hX b).mpr (.inl bη),ct⟩
-  obtain_dep ⟨C,S,step,L⟩ := two_step_on_l O Z supp aW nT bB pre
-  obtain_dep ⟨d,_,dC,dtop⟩ := fillₛ two_step_top_l via [Z, nz bB]
-  obtain_dep ⟨P,F,hP,_,emb⟩ := fillₛ two_step_embed_l via [Z]
+  haveₛ⟨C,S,step,L⟩ := two_step_on_l O Z supp aW nT bB pre
+  haveₛ⟨d,_,dC,dtop⟩ := two_step_top_l via [Z, nz bB]
+  haveₛ⟨P,F,hP,_,emb⟩ := two_step_embed_l via [Z]
   have PB : P = B := Z.1.eq_of_same_members P B fun p => (hP p).trans ⟨And.left,fun hp => ⟨hp,nz hp,top p hp⟩⟩
   subst P
   have inj : M.IsSetInjectionFromTo I F B C := by
@@ -99,7 +100,7 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
     · intro p hp
       obtainₛ x from emb.total p hp (nz hp)
       exact ⟨x,(emb.domain p x hx).2.2.1,hx⟩
-  obtain_dep ⟨BV,f,hf⟩ := lcoll_v_eta_equinum_l CM hw wη hκ κη reg strong rank coll
+  haveₛ⟨BV,f,hf⟩ := lcoll_v_eta_equinum_l CM hw wη hκ κη reg strong rank coll
   letₛ f' := ⟪invₛ(f)⟫ via hf
   letₛ G' := ⟪invₛ(G)⟫ via tab.2.1
   letₛ i := ⟪idₛ(η)⟫ using I
@@ -134,7 +135,7 @@ theoremₛ co_levy_ma_preparation_l {ω κ η V B R} (hw)
   haveₛ CH := ZF.h_subsets_l via [Z, rχ.isLimitOrdinal]
   refine ⟨CH,ZFC.h_relation_l CM hw rχ wχ hH CH CH ?_⟩
   intro p ps
-  obtain_dep ⟨x,y,xy⟩ := step.graph p ps
+  haveₛ⟨x,y,xy⟩ := step.graph p ps
   have h := (step.relation x y).mp ⟨p,xy,ps⟩
   balance [h.1, h.2.1]
 
@@ -185,9 +186,9 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
   have read n t : φ.denote ρ n t ↔ Co_safe_select_d I ω κ b k δ E B R A n t :=
     readₛ co_safe_select_sat_l I Z.1 ((ρ.push n).push t) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
-  obtain_dep ⟨f,ff,fs⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := E) (fun n nω => by
-    obtain_dep ⟨U,nU⟩ := total n nω
-    obtain_dep ⟨t,V,cert⟩ := rows n nω U nU
+  haveₛ⟨f,ff,fs⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := E) (fun n nω => by
+    haveₛ⟨U,nU⟩ := total n nω
+    haveₛ⟨t,V,cert⟩ := rows n nω U nU
     exact ⟨t,cert.2.1,(read n t).mpr ⟨U,nU,V,cert⟩⟩)
   obtainₛ D, d := ⟪ranₛ(f)⟫
   have fD : M.IsSetFunctionFromTo I f ω D :=
@@ -195,45 +196,45 @@ theoremₛ co_safe_rows_array_l {ω κ b k δ E B R A}
   have source {n t} (nt : Rd_entry_d n t f) :=
     (read n t).mp (fs n t nt)
   have ds t (tD : M.mem t D) : Name_d M B t := by
-    obtain_dep ⟨n,h⟩ := (d t).mp tD
+    haveₛ⟨n,h⟩ := (d t).mp tD
     balance via [source h]
-  obtain_dep ⟨T,tRel,tRead⟩ := ng_graph_l O Z g (g.proper b bg).1 ds e ev
+  haveₛ⟨T,tRel,tRead⟩ := ng_graph_l O Z g (g.proper b bg).1 ds e ev
   obtainₛ P, pow := ⟪𝒫(e κ)⟫
   have pW := v_power_mem_l J rank lim (ZF.v_ordinal_mem_l J ZE rank kℓ) pow
   have eval {t} (ht : M.mem t D) :
       ∃ Y : F.Domain, F.mem Y W ∧ Qval_d M B R B G t Y := by
-    obtain_dep ⟨n,nt⟩ := (d t).mp ht
-    obtain_dep ⟨_,_,cert⟩ := source nt
-    obtain_dep ⟨Y,vY,pY,_,_⟩ := fillₛ co_safe_row_value_l via []
+    haveₛ⟨n,nt⟩ := (d t).mp ht
+    haveₛ⟨_,_,cert⟩ := source nt
+    haveₛ⟨Y,vY,pY,_,_⟩ := co_safe_row_value_l via []
     exact ⟨Y,v_subset_mem_l J rank pW (fun x hx => (pow x).mpr (pY.1 x hx)),vY⟩
   have fnT : F.IsSetFunctionFromTo J T (e D) W := by
     refine ⟨⟨tRel,?_⟩,?_,?_⟩
     · intro x y z hxy hxz
-      obtain_dep ⟨s,_,sx,vy⟩ := (tRead x y).mp hxy
-      obtain_dep ⟨t,_,tx,vz⟩ := (tRead x z).mp hxz
+      haveₛ⟨s,_,sx,vy⟩ := (tRead x y).mp hxy
+      haveₛ⟨t,_,tx,vz⟩ := (tRead x z).mp hxz
       exact qval_unique_l vy ((ei (sx.trans tx.symm)).symm ▸ vz)
     · intro x
       constructor
       · intro xD
         obtain ⟨t,td,rfl⟩ := (ef D x).mp xD
-        obtain_dep ⟨Y,_,vY⟩ := eval td
+        haveₛ⟨Y,_,vY⟩ := eval td
         exact ⟨Y,(tRead _ _).mpr ⟨t,td,rfl,vY⟩⟩
       · rintro ⟨y,h⟩
-        obtain_dep ⟨t,td,rfl,_⟩ := (tRead x y).mp h
+        haveₛ⟨t,td,rfl,_⟩ := (tRead x y).mp h
         balance via []
     · intro x xD
       obtain ⟨t,td,rfl⟩ := (ef D x).mp xD
-      obtain_dep ⟨Y,yW,vY⟩ := eval td
+      haveₛ⟨Y,yW,vY⟩ := eval td
       exact ⟨Y,yW,(tRead _ _).mpr ⟨t,td,rfl,vY⟩⟩
   have ff' : F.IsSetFunctionFromTo J (e f) (e ω) (e D) := image_function_l e ei ef fD
-  obtain_dep ⟨L,lf,comp⟩ := SetTheory.ZF.exists_compositionFunction ZE J ff' fnT
+  haveₛ⟨L,lf,comp⟩ := SetTheory.ZF.exists_compositionFunction ZE J ff' fnT
   refine ⟨L,lf,fun n Y nY => ?_⟩
-  obtain_dep ⟨_,v,nv,vY⟩ := (comp n Y).mp nY
-  obtain_dep ⟨m,t,h,rfl,rfl⟩ := (image_entries_l e ef ff.1.1 n v).mp nv
-  obtain_dep ⟨s,_,st,Yval⟩ := (tRead (e t) Y).mp vY
+  haveₛ⟨_,v,nv,vY⟩ := (comp n Y).mp nY
+  haveₛ⟨m,t,h,rfl,rfl⟩ := (image_entries_l e ef ff.1.1 n v).mp nv
+  haveₛ⟨s,_,st,Yval⟩ := (tRead (e t) Y).mp vY
   have Yval' : Qval_d M B R B G t Y := ei st ▸ Yval
-  obtain_dep ⟨U,nU,cert⟩ := source h
-  obtain_dep ⟨Y',vY',pred,semip,exactRow⟩ := fillₛ co_safe_row_value_l via []
+  haveₛ⟨U,nU,cert⟩ := source h
+  haveₛ⟨Y',vY',pred,semip,exactRow⟩ := co_safe_row_value_l via []
   have eq : Y' = Y := qval_unique_l vY' Yval'
   exact_pack ⟨eq ▸ pred,eq ▸ semip,m,U,ff.input_mem_of_pairMember h,rfl,nU,eq ▸ exactRow⟩
 
@@ -257,14 +258,14 @@ private theoremₛ co_nice_early_l {ω κ η V B R b s}
     (sV : M.mem s V) (nice : Lcoll_nice_sub_d M b κ B s) :
     ∃ ν, M.mem ν η ∧ ∀ δ B₀ R₀, M.IsOrdinal δ → M.mem ν δ →
       Lcoll_d I ω κ δ B₀ R₀ → Lcoll_nice_sub_d M b κ B₀ s := by
-  obtain_dep ⟨ν,W,νη,rankν,sW⟩ := (ZF.v_limit_mem_l I Z rank reg.2.2 s).mp sV
+  haveₛ⟨ν,W,νη,rankν,sW⟩ := (ZF.v_limit_mem_l I Z rank reg.2.2 s).mp sV
   have tr := v_transitive_l I rankν
   refine ⟨ν,νη,fun δ B₀ R₀ oδ νδ early q qs => ?_⟩
-  obtain_dep ⟨α,c,p,ακ,cc,pB,_,pair⟩ := nice q qs
+  haveₛ⟨α,c,p,ακ,cc,pB,_,pair⟩ := nice q qs
   have pW := (pair.mem_l M tr (tr _ sW q qs)).2
   have pCond := (col.1 p).mp pB
   have pB₀ : M.mem p B₀ := (early.1 p).mpr ⟨pCond.1,fun u y uy => by
-    obtain_dep ⟨ξ,γ,int,ξη,γκ,yξ⟩ := pCond.2.1 u y uy
+    haveₛ⟨ξ,γ,int,ξη,γκ,yξ⟩ := pCond.2.1 u y uy
     have ξW := (int.mem_l M tr (rd_entry_transitive_l tr pW uy).1).1
     haveₛ ξν := ZF.v_ordinal_height_l via [Z, reg.1.mem ξη]
     exact ⟨ξ,γ,int,oδ.transitive ν νδ ξ ξν,γκ,yξ⟩,pCond.2.2⟩
@@ -285,25 +286,24 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   let O := (lcoll_on_order_l Z col).1
   let E := extension_l M Z B R B G
   let ZE := preserves_zf_l O Z g
-  obtain_dep ⟨wη,rη,sη,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  haveₛ⟨wη,rη,sη,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   let oη := rη.isCardinal.1
   have bB := (g.proper b bg).1
-  obtain_dep ⟨_,b₀,emp,_,top₀⟩ := lcoll_on_order_l Z col
+  haveₛ⟨_,b₀,emp,_,top₀⟩ := lcoll_on_order_l Z col
   have eqb := Z.1.eq_of_same_members b₀ b (fun x => iff_of_false (emp x) (empty x))
   have top : ∀ p, M.mem p B → Entry_d M p b R := eqb ▸ top₀
   intro S F seq
-  obtain_dep ⟨s,A,ns₀,sV,sS,array,exactRow⟩ := co_lcoll_partition_names_l CM hw wη hκ κη rη sη
+  haveₛ⟨s,A,ns₀,sV,sS,array,exactRow⟩ := co_lcoll_partition_names_l CM hw wη hκ κη rη sη
     rank col O bB empty top g bg e ei ef ev ns seq
-  obtain_dep ⟨ν,νη,earlier⟩ := fillₛ co_nice_early_l via [rη.isLimitOrdinal]
-  obtain_dep ⟨k,ck,_,_⟩ := zf_check_l M Z bB κ
-  obtain_dep ⟨δ,δη,κδ,νδ,rδ,_,B₀,R₀,early,rows⟩ :=
-    (fillₛ co_lcoll_woodin_semiproper_l via [νη, array])
+  haveₛ⟨ν,νη,earlier⟩ := co_nice_early_l via [rη.isLimitOrdinal]
+  haveₛ⟨k,ck,_,_⟩ := zf_check_l M Z bB κ
+  haveₛ⟨δ,δη,κδ,νδ,rδ,_,B₀,R₀,early,rows⟩ := co_lcoll_woodin_semiproper_l via [νη, array]
   have sub := oη.transitive.memberSubset δη
   let O₀ := (lcoll_on_order_l Z early).1
-  obtain_dep ⟨G₀,g₀,t,p,a,d,j,tg,pg,agree,av,dv,ai,af,di,df,ji,jf,ground,stat,value⟩ :=
+  haveₛ⟨G₀,g₀,t,p,a,d,j,tg,pg,agree,av,dv,ai,af,di,df,ji,jf,ground,stat,value⟩ :=
     co_lcoll_factor_over_l CM hw hκ sub early col g
   let D := extension_l M Z B₀ R₀ B₀ G₀
-  obtain_dep ⟨_,u,eu,ub,ut⟩ := lcoll_on_order_l Z early
+  haveₛ⟨_,u,eu,ub,ut⟩ := lcoll_on_order_l Z early
   have uEq : u = b := Z.1.eq_of_same_members u b (fun x => iff_of_false (eu x) (empty x))
   have Otop : ∀ q, M.mem q B₀ → Entry_d M q b R₀ := uEq ▸ ut
   have bB₀ : M.mem b B₀ := uEq ▸ ub
@@ -319,13 +319,13 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   have js : j S₀ = S := value s S₀ S s₀ sS
   have sp : Oc_stationary_d (a κ) S₀ := (stat S₀).mpr (by
     rw [js,de]; exact (ns_pos_iff_stationary_l ns S).mp seq.1)
-  obtain_dep ⟨CD,wa,ka,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via
+  haveₛ⟨CD,wa,ka,_,_⟩ := lcoll_on_preserves_omega1_stationary_l via
     [hκ, (lcoll_on_closed_l CM hw early).1, av₀]
   let ZD := ZFC.models_zf_l CD
   let JD := kp_pair_l (ZF.modelsKP ZD)
-  obtain_dep ⟨ℓ,H,c,T,add,lim,kℓ,rH,model⟩ := sp_core_exists_l CD wa ka.1
+  haveₛ⟨ℓ,H,c,T,add,lim,kℓ,rH,model⟩ := sp_core_exists_l CD wa ka.1
   have total n nω : ∃ U, Rd_entry_d n U A := (array.2.1 n).mp nω
-  obtain_dep ⟨L,lf,read⟩ := fillₛ co_safe_rows_array_l via [rows, rH]
+  haveₛ⟨L,lf,read⟩ := co_safe_rows_array_l via [rows, rH]
   have seq' : Id_part_seq_d (j (a ω)) (j (a κ)) J (j S₀) F := by
     rw [je,je,js]
     exact seq
@@ -337,13 +337,13 @@ theoremₛ co_lcoll_precipitous_l {ω κ η V B R b}
   have exactRows n U x (nU : Rd_entry_d n U L) (xU : D.mem x U) :
       (∃ Y, Rd_entry_d (j n) Y F ∧ E.mem (j x) Y) ∨
         (∀ z, E.mem z (j x) → ¬ E.mem z (j S₀)) := by
-    obtain_dep ⟨_,_,m,V₀,mω,rfl,mV,read₀⟩ := read n U nU
-    obtain_dep ⟨β,τ,βδ,βτ,vx⟩ := (read₀ x).mp xU
-    obtain_dep ⟨x',vx'⟩ := name_value_l (R := R) (z := B) (U := G) (mono.2.2.2.2 τ (qval_name_l vx))
+    haveₛ⟨_,_,m,V₀,mω,rfl,mV,read₀⟩ := read n U nU
+    haveₛ⟨β,τ,βδ,βτ,vx⟩ := (read₀ x).mp xU
+    haveₛ⟨x',vx'⟩ := name_value_l (R := R) (z := B) (U := G) (mono.2.2.2.2 τ (qval_name_l vx))
     have eqv : j x = x' := by balance [value]
     rw [je,eqv,js]
     balance [exactRow, (sub β βδ)]
-  obtain_dep ⟨T,branch⟩ := co_reflected_partition_branch_l CD ZE wa ka sp add rH model lf
+  haveₛ⟨T,branch⟩ := co_reflected_partition_branch_l CD ZE wa ka sp add rH model lf
     (fun n Y edge => ⟨(read n Y edge).1.1,(read n Y edge).2.1⟩) j ji jf keep ns' seq' exactRows
   exact ⟨T,je ω ▸ branch⟩
 
@@ -356,17 +356,16 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
     ∃ w k NS : F.Domain, Gval_d M C S C U ω w ∧ Gval_d M C S C U κ k ∧
       Ns_ideal_d k NS ∧ Id_precipitous_d w k NS := by
   intro F
-  obtain_dep ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,_,_,_,_,rank,coll,empty,_,_,ca,_⟩,step,nT,force⟩ := data
+  haveₛ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,_,_,_,_,rank,coll,empty,_,_,ca,_⟩,step,nT,force⟩ := data
   let O := (lcoll_on_order_l Z coll).1
   have f : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b :=
     (forces_env_l (B := B) (R := R) (z := B) Z.1 co_ma_tail_s.code.erase co_ma_tail_s.code.closed _ _
       (by rowₛ) b).mp force
-  obtain_dep ⟨pre,ccc,_⟩ := co_ma_tail_structure_l Z.1 f
-  obtain_dep ⟨g₀,bg,Q,D,J,va,vt,edges,O₁,g₁,e,ev,ef,ei,iso⟩ :=
-    two_step_factors_over_l O Z step L nT pre g
+  haveₛ⟨pre,ccc,_⟩ := co_ma_tail_structure_l Z.1 f
+  haveₛ⟨g₀,bg,Q,D,J,va,vt,edges,O₁,g₁,e,ev,ef,ei,iso⟩ := two_step_factors_over_l O Z step L nT pre g
   let G₀ := First_generic_d M B R U
   let E₀ := extension_l M Z B R B G₀
-  obtain_dep ⟨C₀,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
+  haveₛ⟨C₀,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l CM O hw hκ
     (lcoll_on_closed_l CM hw coll).1 g₀ bg e ei ef ev
   let Z₀ := ZFC.models_zf_l C₀
   let I₀ := kp_pair_l (ZF.modelsKP Z₀)
@@ -378,7 +377,7 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
   let ξ := ord_env_l E₀ (e η) D
   have sat := (forcing_closed_truth_l Z O g₀ (ccc_exists_m .newest (.bound 1))
     (ccc_exists_m_freeClosed _ _ rfl rfl) (ord_env_l M a T) ξ (by rowₛ)).mp ⟨b,bg,ccc⟩
-  obtain_dep ⟨ω',w',cd⟩ := (ccc_exists_sat_l I₀ C₀.1 ξ .newest (.bound 1)).mp sat
+  haveₛ⟨ω',w',cd⟩ := (ccc_exists_sat_l I₀ C₀.1 ξ .newest (.bound 1)).mp sat
   have wEq : ω' = e ω := w'.eq_l C₀.1 wE
   have cccJ : Ccc_d E₀ I₀ (e ω) (e η) J (e η) := by
     intro A ant
@@ -387,17 +386,17 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
       exact ant.2 p q pA qA ⟨r,⟨rp.1,rp.2.1,(edges r p).mpr ⟨rp.1,(ant.1 p pA).1,rp.2.2⟩⟩,
         (edges r q).mpr ⟨rp.1,(ant.1 q qA).1,rq⟩⟩
     exact wEq ▸ cd A antD
-  obtain_dep ⟨_,_,_,_,wκ,_⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  haveₛ⟨_,_,_,_,wκ,_⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   have wκE := (image_member_l e ei ef).mpr wκ
   obtainₛ j, jj := ⟪idₛ(e ω)⟫ using I₀
   have kReg := ZFC.hartogs_regular_l I₀ C₀ wE ⟨ZF.omega_cardinal_l I₀ Z₀ wE,j,jj.1⟩ kE
   obtain ⟨NS₀,ns₀⟩ := ns_ideal_exists_l Z₀ (e κ)
   have prec₀ := co_lcoll_precipitous_l CM hw hκ wd rank coll empty g₀ bg e ei ef ev ns₀
   obtainₛ s₁ from g₁.inhabited
-  obtain_dep ⟨e₁,hv,hf,hi⟩ := check_map_l O₁ Z₀ g₁ hs₁
+  haveₛ⟨e₁,hv,hf,hi⟩ := check_map_l O₁ Z₀ g₁ hs₁
   obtain ⟨NS₁,ns₁⟩ := ns_ideal_exists_l Z₁ (e₁ (e κ))
   have prec₁ := ccc_ns_precipitous_l O₁ C₀ g₁ wE wκE cccJ hs₁ e₁ hi hf hv kReg ns₀ prec₀ ns₁
-  obtain_dep ⟨j,jm,_,jo,over⟩ := iso.symm_l
+  haveₛ⟨j,jm,_,jo,over⟩ := iso.symm_l
   let σ := (⟨fun n => [e₁ (e ω),e₁ (e κ),NS₁].get n,fun _ => NS₁⟩ : Env E₁ 3)
   let φ := set! (ω y J) ⟪⌜ns_ideal_m⌝ₚ(y, J) ∧ ⌜id_precipitous_m⌝ₚ(ω, y, J)⟫
   have stmt : Formula.satisfies σ φ := (Formula.satisfies_conj_iff ..).mpr
@@ -407,7 +406,7 @@ theoremₛ co_levy_ma_order_precipitous_l {ω κ η C S} (wd)
   have parts := (Formula.satisfies_conj_iff (image_env_l j σ) (ns_ideal_m (.bound 1) (.bound 2))
     (id_precipitous_m (.bound 0) (.bound 1) (.bound 2))).mp transported
   have ground x : Gval_d E₀ (e η) J (e η) H (e x) (e₁ (e x)) := by
-    obtain_dep ⟨c,cc,_,_⟩ := zf_check_l E₀ Z₀ (g₁.proper s₁ hs₁).1 (e x)
+    haveₛ⟨c,cc,_,_⟩ := zf_check_l E₀ Z₀ (g₁.proper s₁ hs₁).1 (e x)
     exact ⟨s₁,c,hs₁,cc,hv _ _ cc⟩
   exact_pack ⟨j (e₁ (e ω)),j (e₁ (e κ)),j NS₁,(over ω _).mp (ground ω),(over κ _).mp (ground κ),
     by balance [Iff.mp, ns_ideal_sat_l, image_env_l, parts.1] ,
@@ -426,15 +425,15 @@ theoremₛ co_woodin_ma_preparation_l .. (hw hκ wd) :
         ∃ w k a NS : E.Domain, Gval_d M C S C G ω w ∧ Gval_d M C S C G κ k ∧
           Gval_d M C S C G η a ∧ Co_levy_ma_result_d J w k a ∧
           Ns_ideal_d k NS ∧ Id_precipitous_d w k NS := by
-  obtain_dep ⟨wη,reg,strong,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
-  obtain_dep ⟨B,R,col⟩ := lcoll_on_exists_l Z ω κ η
-  obtain_dep ⟨C,S,d,_,_,_,_,_,_,_,O,top,size,cut,cert,_,_,_,_,_,bound,ma⟩ :=
+  haveₛ⟨wη,reg,strong,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
+  haveₛ⟨B,R,col⟩ := lcoll_on_exists_l Z ω κ η
+  haveₛ⟨C,S,d,_,_,_,_,_,_,_,O,top,size,cut,cert,_,_,_,_,_,bound,ma⟩ :=
     co_levy_ma_preparation_l CM hw wη hκ κη reg strong rank col
   refine_pack ⟨C,S,d,O,top,size,cut,cert,bound,?_⟩
   intro G g
-  obtain_dep ⟨w,k,a,hw',hk',ha,ma'⟩ := ma g
-  obtain_dep ⟨w',k',NS,vo,vk,ns,prec⟩ := co_levy_ma_order_precipitous_l CM wd cert O g
+  haveₛ⟨w,k,a,hw',hk',ha,ma'⟩ := ma g
+  haveₛ⟨w',k',NS,vo,vk,ns,prec⟩ := co_levy_ma_order_precipitous_l CM wd cert O g
   have wEq : w' = w := vo.unique_l O Z g hw'
   have kEq : k' = k := vk.unique_l O Z g hk'
   exact_pack ⟨w,k,a,NS,hw',hk',ha,ma',kEq ▸ ns,wEq ▸ kEq ▸ prec⟩

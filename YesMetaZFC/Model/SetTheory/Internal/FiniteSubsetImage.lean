@@ -30,14 +30,14 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
       rfl
     by_cases h : N.mem a B <;> simpa only [h, ite_true, ite_false, not_true, not_false_eq_true,
       true_and, false_and, true_or, false_or, or_false] using read
-  obtain_dep ⟨f, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote W (kp_pair_l l) φ ρ
+  haveₛ⟨f, hf, read⟩ := ZF.exists_setFunctionFromTo_of_denote W (kp_pair_l l) φ ρ
     (source := e n) (target := e D) (fun a _ => ⟨_, (val a _).mpr rfl⟩)
     (fun a _ b c ab ac => ((val a b).mp ab).trans ((val a c).mp ac).symm)
     (fun a b _ ab => (val a b).mp ab ▸ by
       by_cases ha : N.mem a B <;> simp only [ha, ite_true, ite_false]
       · balance [cod]
       · balance [cod])
-  obtain_dep ⟨m, g, _, _, em, eg⟩ := fillₛ image_finite_function_pull_l via [(image_member_l e ei full).mpr hn, hf]
+  haveₛ⟨m, g, _, _, em, eg⟩ := image_finite_function_pull_l via [(image_member_l e ei full).mpr hn, hf]
   have eq : m = n := ei em
   subst m
   letₛ A := ⟪a ∈ n | rd_entry0_sat_l(a, o, g)⟫ via₀ k
@@ -55,7 +55,7 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
   · rintro ⟨a, ha, rfl⟩
     balance [read']
   · intro hy
-    obtain_dep ⟨a, _, rfl⟩ := (full n y).mp (sub y hy)
+    haveₛ⟨a, _, rfl⟩ := (full n y).mp (sub y hy)
     balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

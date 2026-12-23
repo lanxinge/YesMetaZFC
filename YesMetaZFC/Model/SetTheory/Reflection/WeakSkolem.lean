@@ -63,7 +63,7 @@ theoremₛ wsk_choice_decode_l {ω c X u a i t s p x}
 
 theoremₛ wsk_choice_unique_l {ω c X u p x y}
     (hx : Wsk_choice_d I ω c X u p x) (hy : Wsk_choice_d I ω c X u p y) : x = y := by
-  obtain_dep ⟨a, i, t, s, ht, hp, hx⟩ := hx
+  haveₛ⟨a, i, t, s, ht, hp, hx⟩ := hx
   balance [wsk_value_unique_l, Iff.mp, wsk_choice_decode_l]
 
 /-- 实际代码池、有限参数池及其完整唯一值函数图。 -/
@@ -85,12 +85,12 @@ theoremₛ wsk_exists_l (hZF : M.Models ZF) {ω X u} (hω : M.IsOmega ω)
     Wsk_choice_d(ω, c, X, u, p, x)⟫ using I
   case total =>
     intro p hp
-    obtain_dep ⟨t, ht, s, _, hps⟩ := (hD p).mp hp
-    obtain_dep ⟨a, _, i, _, hti⟩ := (hT t).mp ht
+    haveₛ⟨t, ht, s, _, hps⟩ := (hD p).mp hp
+    haveₛ⟨a, _, i, _, hti⟩ := (hT t).mp ht
     balance via [wsk_value_total_l I (ω := ω) (c := c) (a := a) (i := i) (s := s) hu]
   case bound =>
     intro p x _ hx
-    obtain_dep ⟨_, _, _, _, _, _, hx⟩ := hx
+    haveₛ⟨_, _, _, _, _, _, hx⟩ := hx
     rcases hx with hx | ⟨_, rfl⟩
     · exact hx.1
     · exact hu
@@ -116,11 +116,11 @@ theoremₛ Wsk_d.graph_unique_l (hE : Extensional M) {ω c X u C S T D K L}
   intro z
   constructor
   · intro hz
-    obtain_dep ⟨p, x, code⟩ := h.graph.1.1 z hz
+    haveₛ⟨p, x, code⟩ := h.graph.1.1 z hz
     exact (g.spec p x).mpr ((h.spec p x).mp ⟨z, code, hz⟩) |>.elim fun v hv =>
       (I.unique hv.1 code) ▸ hv.2
   · intro hz
-    obtain_dep ⟨p, x, code⟩ := g.graph.1.1 z hz
+    haveₛ⟨p, x, code⟩ := g.graph.1.1 z hz
     exact (h.spec p x).mpr ((g.spec p x).mp ⟨z, code, hz⟩) |>.elim fun v hv =>
       (I.unique hv.1 code) ▸ hv.2
 
@@ -128,8 +128,8 @@ theoremₛ Wsk_d.graph_unique_l (hE : Extensional M) {ω c X u C S T D K L}
 theoremₛ wsk_pair_exists_l (hZF) {ω X Y u v} (hω)
     (c d : M.Domain) (hu) (hv : M.mem v Y) :
     ∃ C T A A' D D' K K', Wsk_d I ω c X u C A T D K ∧ Wsk_d I ω d Y v C A' T D' K' := by
-  obtain_dep ⟨C, A, T, D, K, h⟩ := wsk_exists_l I hZF hω c hu
-  obtain_dep ⟨C', A', T', D', K', g⟩ := wsk_exists_l I hZF hω d hv
+  haveₛ⟨C, A, T, D, K, h⟩ := wsk_exists_l I hZF hω c hu
+  haveₛ⟨C', A', T', D', K', g⟩ := wsk_exists_l I hZF hω d hv
   have codes : C' = C := hZF.1.eq_of_same_members C' C fun a => (g.codes a).trans (h.codes a).symm
   subst C'
   have labels : T' = T := hZF.1.eq_of_same_members T' T fun a => (g.labels a).trans (h.labels a).symm

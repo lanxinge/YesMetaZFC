@@ -24,57 +24,57 @@ namespace Dj_program_copy_m
 theoremₛ preimage_l (cl : Ra_mclosed_d W P n C)
     (pre : ∀ x, M.mem x D ↔ ∃ y, M.mem y C ∧ Rd_entry_d x y e) :
     Ra_mclosed_d R p.Q n D := by
-  obtain_dep ⟨_,oa,lev⟩ := p.map.level
+  haveₛ⟨_,oa,lev⟩ := p.map.level
   have tr := ja_value_trans_l K lev
-  obtain_dep ⟨_,_,_,_,src,dst,f⟩ := p.map.graph
+  haveₛ⟨_,_,_,_,src,dst,f⟩ := p.map.graph
   have da x (xd : M.mem x D) : M.mem x A := by
-    obtain_dep ⟨_,_,xy⟩ := (pre _).mp xd
+    haveₛ⟨_,_,xy⟩ := (pre _).mp xd
     chaseₛ
   refine ⟨?_,?_,?_⟩
   · intro x xd
-    obtain_dep ⟨_,yc,xy⟩ := (pre x).mp xd
+    haveₛ⟨_,yc,xy⟩ := (pre x).mp xd
     exact (f.mem_l k src dst xy p.carrier).mpr (cl.1 _ yc)
   · intro o a b c ad bd cd x val
-    obtain_dep ⟨_,uc,au⟩ := (pre a).mp ad
-    obtain_dep ⟨_,vc,bv⟩ := (pre b).mp bd
-    obtain_dep ⟨_,wc,cw⟩ := (pre c).mp cd
+    haveₛ⟨_,uc,au⟩ := (pre a).mp ad
+    haveₛ⟨_,vc,bv⟩ := (pre b).mp bd
+    haveₛ⟨_,wc,cw⟩ := (pre c).mp cd
     have xa := (ja_value_closed_l K oa lev).1 o _ _ _ (da _ ad) (da _ bd) (da _ cd) _ val
-    obtain_dep ⟨y,_,xy⟩ := f.inject.1.2.2 _ xa
+    haveₛ⟨y,_,xy⟩ := f.inject.1.2.2 _ xa
     have hit := (f.rud_l I k src dst tr p.map.trans o au bv cw xy).mp val
     exact (pre x).mpr ⟨y,cl.2.1 o _ _ _ uc vc wc y hit,xy⟩
   · intro F nf x xd y xy
-    obtain_dep ⟨_,ng,fg⟩ := p.large_l Z nf
-    obtain_dep ⟨_,uc,xu⟩ := (pre _).mp xd
+    haveₛ⟨_,ng,fg⟩ := p.large_l Z nf
+    haveₛ⟨_,uc,xu⟩ := (pre _).mp xd
     have yr := ((p.ops.bound_l nf).2.2.bound_l xy).2
-    obtain_dep ⟨v,_,yv⟩ := f.inject.1.2.2 y (tr R (f.inject.1.input_mem_of_pairMember p.carrier) y yr)
+    haveₛ⟨v,_,yv⟩ := f.inject.1.2.2 y (tr R (f.inject.1.input_mem_of_pairMember p.carrier) y yr)
     balance [cl.2.2, f.entry_l, p.map.trans]
 
 theoremₛ image_l (cl : Ra_mclosed_d R p.Q n D)
     (im : ∀ y, M.mem y C ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y e) :
     Ra_mclosed_d W P n C := by
-  obtain_dep ⟨_,_,lev⟩ := p.map.level
+  haveₛ⟨_,_,lev⟩ := p.map.level
   have tr := ja_value_trans_l K lev
-  obtain_dep ⟨_,_,_,_,src,dst,f⟩ := p.map.graph
+  haveₛ⟨_,_,_,_,src,dst,f⟩ := p.map.graph
   have take {x} (xd : M.mem x D) := f.inject.1.2.2 x
     (tr R (f.inject.1.input_mem_of_pairMember p.carrier) x (cl.1 _ xd))
   refine ⟨?_,?_,?_⟩
   · intro y yc
-    obtain_dep ⟨_,xd,xy⟩ := (im y).mp yc
+    haveₛ⟨_,xd,xy⟩ := (im y).mp yc
     exact (f.mem_l k src dst xy p.carrier).mp (cl.1 _ xd)
   · intro o a b c ac bc cc y val
-    obtain_dep ⟨_,ud,ua⟩ := (im a).mp ac
-    obtain_dep ⟨_,vd,vb⟩ := (im b).mp bc
-    obtain_dep ⟨_,wd,wc⟩ := (im c).mp cc
-    obtain_dep ⟨x,xd,hx⟩ := cl.2.1.exists_l k o ud vd wd
-    obtain_dep ⟨z,_,xz⟩ := take xd
+    haveₛ⟨_,ud,ua⟩ := (im a).mp ac
+    haveₛ⟨_,vd,vb⟩ := (im b).mp bc
+    haveₛ⟨_,wd,wc⟩ := (im c).mp cc
+    haveₛ⟨x,xd,hx⟩ := cl.2.1.exists_l k o ud vd wd
+    haveₛ⟨z,_,xz⟩ := take xd
     have hit := (f.rud_l I k src dst tr p.map.trans o ua vb wc xz).mp hx
     exact (im _).mpr ⟨x,xd,rd_fun_unique_l Z.1 hit val ▸ xz⟩
   · intro G ng y yc z yz
-    obtain_dep ⟨F,nf,fg⟩ := p.small_l Z ng
-    obtain_dep ⟨x,xd,xy⟩ := (im _).mp yc
-    obtain_dep ⟨w,_,xw⟩ := (p.ops.bound_l nf).2.2.2.1 x (cl.1 _ xd)
+    haveₛ⟨F,nf,fg⟩ := p.small_l Z ng
+    haveₛ⟨x,xd,xy⟩ := (im _).mp yc
+    haveₛ⟨w,_,xw⟩ := (p.ops.bound_l nf).2.2.2.1 x (cl.1 _ xd)
     have wd := cl.2.2 _ nf x xd _ xw
-    obtain_dep ⟨v,_,wv⟩ := take wd
+    haveₛ⟨v,_,wv⟩ := take wd
     have yv := (f.entry_l k src dst tr p.map.trans xy wv fg).mp xw
     balance [fn0_function_l, t.bound_l]
 
@@ -101,8 +101,8 @@ theoremₛ span_l (a : Ra_mspan_d W P n s q N i C) (fix : ∀ x, M.mem x b → R
     (im _).mpr ⟨u,seed.2.1,uq⟩,fun j ji z jz => (im _).mpr
       ⟨z,seed.2.2 j ji z jz,fix z (low j ji z jz)⟩⟩ (p.image_l Z cl im)
   intro x xd
-  obtain_dep ⟨y,yc,xy⟩ := (pre _).mp xd
-  obtain_dep ⟨v,vb,vy⟩ := (im _).mp (ce y yc)
+  haveₛ⟨y,yc,xy⟩ := (pre _).mp xd
+  haveₛ⟨v,vb,vy⟩ := (im _).mp (ce y yc)
   balance [p.map.inject_l]
 
 end Dj_program_copy_m

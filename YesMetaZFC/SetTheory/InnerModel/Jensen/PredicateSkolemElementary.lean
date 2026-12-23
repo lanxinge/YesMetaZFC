@@ -20,9 +20,9 @@ theoremₛ Ra_sw_closed_d.host_witness_l (Z : M.Models ZF) {ω A B α β c C R L
     (inside : ∀ j, M.mem (ρ.bound j).val H)
     (ex : ∃ x : {y // M.mem y C}, Formula.satisfies (ρ.push x) p) :
     ∃ x : {y // M.mem y C}, M.mem x.val H ∧ Formula.satisfies (ρ.push x) p := by
-  obtain_dep ⟨a, n, F, r, i, b, s, ha, iw, bw, fs, read⟩ :=
+  haveₛ⟨a, n, F, r, i, b, s, ha, iw, bw, fs, read⟩ :=
     pr_s1_query_l Z hw hs (ja_value_trans_l (ZF.models_kpi_l Z) hC) h.1 hu hp cp ρ inside
-  obtain_dep ⟨y, hy, sat⟩ := h.witness_l Z hw oa hC ob hL hs same hu ha iw bw fs
+  haveₛ⟨y, hy, sat⟩ := h.witness_l Z hw oa hC ob hL hs same hu ha iw bw fs
     (ex.elim fun x q => ⟨x.val, x.property, (read x).mpr q⟩)
   exact ⟨⟨y, h.1 y hy⟩, hy, (read ⟨y, h.1 y hy⟩).mp sat⟩
 
@@ -46,7 +46,7 @@ theoremₛ Ra_sw_closed_d.rud_l (Z) {ω A α β c C R L H u}
     rw [pr_base_sat_l I k hs tr _ _ (jc_rud_s f).delta0]
     simp only [jc_rud_s, schema_read, rd_graph_sat_l k]
     rfl
-  obtain_dep ⟨t, th, sat⟩ := h.host_witness_l Z hw oa hC ob hL hs (fun _ _ => Iff.rfl) hu
+  haveₛ⟨t, th, sat⟩ := h.host_witness_l Z hw oa hC ob hL hs (fun _ _ => Iff.rfl) hu
     (.bounded (.pure (jc_rud_s f).delta0)) (pr_base_closed_l q (jc_rud_s f).code.closed) ρ
     (by rowₛ) ⟨⟨w, wC⟩, (read ⟨w, wC⟩).mpr val⟩
   exact rd_fun_unique_l Z.1 ((read t).mp sat) val ▸ th
@@ -69,7 +69,7 @@ theoremₛ Ra_sw_hull_d.collapse_l (Z) {ω A α β c C R L T H u}
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let I := kp_pair_l (ZF.modelsKP Z)
   have inH := h.1 u hu
-  obtain_dep ⟨d, S, sub⟩ := smdl_substructure_l I Z hs.1 h.2.1.1 ⟨u, inH⟩
+  haveₛ⟨d, S, sub⟩ := smdl_substructure_l I Z hs.1 h.2.1.1 ⟨u, inH⟩
   exact ra_sigma1_hull_collapse_l Z hw oa hC hs sub
     (h.2.1.elementary_l Z hw oa hC ob hL hs (fun _ _ => Iff.rfl) inH sub)
 

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalTruth
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderSegment
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordBounded
 import YesMetaZFC.Model.SetTheory.ProjectBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层的规范 Σ₁ Skolem 见证
 
@@ -58,11 +59,11 @@ private theoremₛ ra_sw_first_delta_l {d} (w x : Term d) : (ra_sw_first_m w x).
   .existsMem _ (.existsMem _ (kpair0_delta_l ..))
 
 variable (k : M.Models KP) in
-private set_predicate Ra_sw_min_d / ra_sw_min_m (E V S u a i s w x) in M using k, k.1 :=
+set_predicate Ra_sw_min_d / ra_sw_min_m (E V S u a i s w x) in M using k, k.1 :=
   ⟪w ∈ V ∧ sw_pack(E, V, u, a, i, s, w) ∧
     (∀ y ∈ V, rd_entry0_sat_l(y, w, S) → ¬ sw_pack(E, V, u, a, i, s, y)) ∧ Ra_sw_first_d(w, x)⟫
 
-private theoremₛ ra_sw_min_delta_l {d} (E V S u a i s w x : Term d) :
+theoremₛ ra_sw_min_delta_l {d} (E V S u a i s w x : Term d) :
     (ra_sw_min_m E V S u a i s w x).IsDelta0 :=
   .conj (.mem ..) (.conj (ra_sw_pack_delta_l ..)
     (.conj (.forallMem _ (.imp (rd_entry0_delta_l ..) (.neg (ra_sw_pack_delta_l ..)))) (ra_sw_first_delta_l ..)))
@@ -166,7 +167,7 @@ theoremₛ pr_skw_body_congr_l (k) ..
     pr_sw_min_sat_l k hs tr, hw, hx, hu, ha, hi, hf]
 
 /-- 良序使用的谓词与证书使用的谓词可以分别取迹。 -/
-private theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a i s : M.Domain}
+theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a i s : M.Domain}
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
     (old : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y A'))
     (marks : ∀ y, M.mem y C → (M.mem y B ↔ M.mem y B')) (amen : Ra_closed_d B C) :
@@ -184,7 +185,7 @@ private theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a 
   dsimp only
   constructor
   · rintro ⟨w, V, S, E, b, p, T, D, hist, cut, hw, check, least, value⟩
-    obtain_dep ⟨d, od, hV⟩ := (ja_order_seg_cert_l Z oa hC V.property old).mp ⟨b, p, T, D, hist⟩
+    haveₛ⟨d, od, hV⟩ := (ja_order_seg_cert_l Z oa hC V.property old).mp ⟨b, p, T, D, hist⟩
     have tv := (ra_order_coherence_l K od hV).1
     haveₛ init := ra_order_inside_l via [V.property]
     have eq {y} (hy : M.mem y V.val) := ra_sw_pack_trace_l (C := C) (u := u) (a := a) (i := i) (s := s)
@@ -193,7 +194,7 @@ private theoremₛ ra_sw_segment_l (Z : M.Models ZF) {A B A' B' α β C L x u a 
     obtain ⟨yv, h⟩ := (init.2 y w.val hw).mp hy
     exact fun h' => least y yv h ((eq yv).mp h')
   · rintro ⟨w, wC, check, least, value⟩
-    obtain_dep ⟨d, V, vC, S, od, hV, wV⟩ := ja_order_cover_l Z oa hC wC
+    haveₛ⟨d, V, vC, S, od, hV, wV⟩ := ja_order_cover_l Z oa hC wC
     obtain ⟨b, p, T, D, hist⟩ := (ja_order_seg_cert_l Z oa hC vC old).mpr ⟨d, od, hV⟩
     have sC := (hist.2.2.1.mem_l M tr p.property).2
     obtain ⟨E, cut⟩ := ra_cut_exists_l k B V
@@ -303,11 +304,11 @@ private theoremₛ ra_sw_first_l {w : M.Domain} {v : Fin 5 → M.Domain} (h : Rt
 theoremₛ Ra_sw_val_d.unique_l {k} {A C L u a i s x y}
     (h : Ra_sw_val_d k A C L u a i s x) (g : Ra_sw_val_d k A C L u a i s y)
     (wo : M.IsSetCodedWellOrder (kp_pair_l k) L C) : x = y := by
-  obtain_dep ⟨p, pC, hp, pm, hx⟩ := h
-  obtain_dep ⟨q, qC, hq, qm, hy⟩ := g
+  haveₛ⟨p, pC, hp, pm, hx⟩ := h
+  haveₛ⟨q, qC, hq, qm, hy⟩ := g
   rcases (wo.linear.2.2 p pC q qC).imp_left (k.1.eq_of_same_members p q) with rfl | lt | lt
-  · obtain_dep ⟨_, _, _, _, px⟩ := hx
-    obtain_dep ⟨_, _, _, _, py⟩ := hy
+  · haveₛ⟨_, _, _, _, px⟩ := hx
+    haveₛ⟨_, _, _, _, py⟩ := hy
     chaseₛ
   · exact (qm p lt hp).elim
   · exact (pm q lt hq).elim
@@ -329,21 +330,21 @@ theoremₛ Ra_sw_val_d.realizes_l (Z : M.Models ZF) {ω A α B c C R L u a i s n
   have truth_at (x : {y // M.mem y C}) := ja_s1_witness_local_l Z hw oa hC hs closed ha
     aC uC hi x.property (s := s)
   refine ⟨fun x hx => ?_, ?_⟩
-  · obtain_dep ⟨w, _, h, _, hx⟩ := hx
-    obtain_dep ⟨v, inC, tag, pred, cert⟩ := h
-    obtain_dep ⟨_, _, _, _, pair⟩ := ra_sw_first_l tag
-    obtain_dep ⟨_, _, _, _, pair'⟩ := hx
+  · haveₛ⟨w, _, h, _, hx⟩ := hx
+    haveₛ⟨v, inC, tag, pred, cert⟩ := h
+    haveₛ⟨_, _, _, _, pair⟩ := ra_sw_first_l tag
+    haveₛ⟨_, _, _, _, pair'⟩ := hx
     have eq := (kpair_injective_l M pair pair').1
-    obtain_dep ⟨tu, hu, hv, rel, truth⟩ := cert
+    haveₛ⟨tu, hu, hv, rel, truth⟩ := cert
     exact (truth_at x).mpr ⟨v 1, inC 1, tu, hu, eq ▸ hv, v 2, inC 2, pred,
       v 3, v 4, inC 3, inC 4, rel, eq ▸ truth⟩
   · rintro ⟨x, hx⟩
-    obtain_dep ⟨U, uC, tu, uU, xU, D, dC, hD, S, W, sC, wC, rel, truth⟩ := (truth_at x).mp hx
+    haveₛ⟨U, uC, tu, uU, xU, D, dC, hD, S, W, sC, wC, rel, truth⟩ := (truth_at x).mp hx
     let v : Fin 5 → {y // M.mem y C} := fun j => [x, ⟨U, uC⟩, ⟨D, dC⟩, ⟨S, sC⟩, ⟨W, wC⟩].get j
-    obtain_dep ⟨w, tag⟩ := rt_tuple_exists_l k (fun j => (v j).val)
+    haveₛ⟨w, tag⟩ := rt_tuple_exists_l k (fun j => (v j).val)
     have check : Q w := ⟨_, fun j => (v j).property, tag, hD, tu, uU, xU, rel, truth⟩
     obtainₛ E, mem := ⟪t ∈ C | ra_sw_pack_sat_l(B, C, u, a, i, s, t)⟫
-    obtain_dep ⟨p, hp, least⟩ := wo.least E (fun t ht => ((mem t).mp ht).1)
+    haveₛ⟨p, hp, least⟩ := wo.least E (fun t ht => ((mem t).mp ht).1)
       ⟨w, (mem w).mpr ⟨rd_tuple_mem_l k cl tag (fun j => (v j).property), check⟩⟩
     obtain ⟨pC, pQ⟩ := (mem p).mp hp
     have strict t (ht : Rd_entry_d t p L) (tQ : Q t) : False := by
@@ -372,13 +373,13 @@ theoremₛ ja_skw_l (Z) {ω A B α c C R n F r}
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   haveₛ level := ja_value_congr_l via []
-  obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa level
+  haveₛ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa level
   have wo := (ra_order_coherence_l K ob hL).2.1
   have read (x : {y // M.mem y C}) := pr_skw_read_l Z oa level ob hL hs (fun _ _ => Iff.rfl) (ρ.push x)
   have sk := Ra_sw_val_d.realizes_l Z hw oa level hs (ja_value_closed_l K oa level) wo ha
     (ρ.bound 1).property (ρ.bound 0).property hi (s := (ρ.bound 3).val)
   refine ⟨fun x hx => sk.1 x ((read x).mp hx),fun h => ?_⟩
-  obtain_dep ⟨y,val⟩ := sk.2 h
+  haveₛ⟨y,val⟩ := sk.2 h
   exact ⟨y,(read y).mpr val,fun z hz => Subtype.ext (((read z).mp hz).unique_l val wo)⟩
 
 private noncomputable def pr_sw_frame_m {n} (A D b p T V S : Term n) : Formula 1 n :=

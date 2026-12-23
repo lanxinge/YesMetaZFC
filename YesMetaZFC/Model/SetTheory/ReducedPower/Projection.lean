@@ -21,13 +21,13 @@ theoremₛ rs_pullback_eq_l (hZF : M.Models ZF) {ω c X R D E P Q U V t f g f' g
     (hD : M.mem D X) (hP : Source_d X D P) (hU : Rel_ultra_d D P U) (hV : Rel_ultra_d E Q V)
     (ht : Push_d D E P Q U V t) (hf : Sfun_d X D f) (hg : Sfun_d X D g)
     (hF : Cp0_d E D X t f f') (hG : Cp0_d E D X t g g') : Rp_eq_d X U f g ↔ Rp_eq_d X V f' g' := by
-  obtain_dep ⟨A, hAX, ha⟩ := fillₛ sc_equalizer_l via [hm, hf, hg.1]
+  haveₛ⟨A, hAX, ha⟩ := sc_equalizer_l via [hm, hf, hg.1]
   have hAP := (hP A).mpr ⟨hAX, fun v hv => ((ha v).mp hv).1⟩
-  obtain_dep ⟨B, hB, hb, he⟩ := ht.2 A hAP
+  haveₛ⟨B, hB, hb, he⟩ := ht.2 A hAP
   have spec v : M.mem v B ↔ M.mem v E ∧ ∃ x, M.mem x X ∧ Rd_entry_d v x f' ∧ Rd_entry_d v x g' := by
     refine (hb v).trans ⟨?_, ?_⟩
     · rintro ⟨hv, w, hw, hvw⟩
-      obtain_dep ⟨_, x, hx, hfx, hgx⟩ := (ha w).mp hw
+      haveₛ⟨_, x, hx, hfx, hgx⟩ := (ha w).mp hw
       exact ⟨hv, x, hx, (hF.value_l ht.1 (hf.function_l hX) hvw).mpr hfx,
         (hG.value_l ht.1 (hg.function_l hX) hvw).mpr hgx⟩
     · rintro ⟨hv, x, hx, hfx, hgx⟩
@@ -55,9 +55,9 @@ theoremₛ sc_full_trace_l {ω c X R D E z n F r a}
     (hz : Sformula_d I ω z n F r) (ha : M.mem a E) (hh : Pe_repr_d I ω D X R a) :
     ∃ A, M.mem A X ∧ ∀ v, M.mem v A ↔ M.mem v D ∧
       ∃ f, M.mem f E ∧ Pe_assign_d I ω D X R a f v ∧ Satisfies_d I ω c z f := by
-  obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hz.2.1
+  haveₛ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hz.2.1
   have bω := hω.transitive (ZF.modelsKP hZF) b hb
-  obtain_dep ⟨A, hAX, hA⟩ := sc_pe_trace_l hZF hω hX hm theory hD hE hz.2.1 hz.2.2 hb hB ha
+  haveₛ⟨A, hAX, hA⟩ := sc_pe_trace_l hZF hω hX hm theory hD hE hz.2.1 hz.2.2 hb hB ha
     (fun i g hi => hh i g (bω i hi))
   refine ⟨A, hAX, fun v => (hA v).trans (and_congr_right fun hv => ?_)⟩
   apply (pe_sat_full_l I hZF (rf_ext_mem_l I hZF.1 hX hm) hE hz.2.1 hB bω hz.2.2 ha hh (hX D hD v hv) ((hm.2 v D).mpr ⟨hX D hD v hv, hD, hv⟩)).trans
@@ -93,19 +93,19 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
     ((hG₀ g).mp hg).1 ((hG₀ g).mp hg).2
   have s₁ g (hg : M.mem g G₁) := sc_function_domain_l (theory.algebra_l _ (ZF.modelsKP hZF) hX hm)
     ((hG₁ g).mp hg).1 ((hG₁ g).mp hg).2
-  obtain_dep ⟨K, hK, hk⟩ := fillₛ rs_pullback_family_l via [ht.1]
-  obtain_dep ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU₀.base hU₁.base hM₀.map hM₁.map hK (fun f g f' g' hf hg =>
+  haveₛ⟨K, hK, hk⟩ := rs_pullback_family_l via [ht.1]
+  haveₛ⟨j, hj, lift⟩ := rp_lift_exists_l I hZF hU₀.base hU₁.base hM₀.map hM₁.map hK (fun f g f' g' hf hg =>
     rs_pullback_eq_l I hZF hω hX hm theory hD₀ hP₀ hU₀ hU₁ ht
       (s₀ f (hK.input_mem_of_pairMember hf)) (s₀ g (hK.input_mem_of_pairMember hg)) ((hk f f').mp hf).2.2 ((hk g g').mp hg).2.2)
   obtainₛ A from scode_exists_l I hZF hω
   letₛ E := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨K, j, hK, hk, ⟨hj, A, hA, fun z e₀ e₁ hz he₀ he₁ hh => ?_⟩, lift⟩
-  obtain_dep ⟨n, F, r, hcode⟩ := (hA z).mp hz
-  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hcode.2.1
+  haveₛ⟨n, F, r, hcode⟩ := (hA z).mp hz
+  haveₛ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hcode.2.1
   have bω := hω.transitive (ZF.modelsKP hZF) b hb
-  obtain_dep ⟨a₀, ha₀, finite⟩ := fillₛ rp_finite_representatives_l via [hM₀.map]
-  obtain_dep ⟨u₀, hu₀, eval₀⟩ := smap_assign_exists_l I hZF hM₀.map.projection ha₀
-  obtain_dep ⟨u₁, hu₁, image⟩ := smap_assign_exists_l I hZF hj.1 hu₀
+  haveₛ⟨a₀, ha₀, finite⟩ := rp_finite_representatives_l via [hM₀.map]
+  haveₛ⟨u₀, hu₀, eval₀⟩ := smap_assign_exists_l I hZF hM₀.map.projection ha₀
+  haveₛ⟨u₁, hu₁, image⟩ := smap_assign_exists_l I hZF hj.1 hu₀
   -- 两端的新赋值只需在本公式的内部有限支撑上与原赋值一致。
   have agree {C f g} (hf : M.IsSetFunctionFromTo I f ω C) (hg : M.IsSetFunctionFromTo I g ω C)
       (forward : ∀ i x, M.mem i b → M.PairMember I i x f → M.PairMember I i x g) :
@@ -153,7 +153,7 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
       Pe_assign_d I ω D₀ X R a₀ f w ↔ Pe_assign_d I ω D₁ X R a₁ f v := by
     constructor
     · intro h i hi
-      obtain_dep ⟨g, x, hig, _, hwx, hix⟩ := h i hi
+      haveₛ⟨g, x, hig, _, hwx, hix⟩ := h i hi
       chaseₛ as hg : M.mem g G₀
       chaseₛ [hK] at g as ⟨g', hg', hgg⟩
       exact_pack ⟨g', x, (comp i g').mpr ⟨hi, g, hig, hgg⟩, by balance [Iff.mpr, rf_fun_mem_l, hZF.1, s₁] ,
@@ -161,16 +161,16 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
           ((((hk g g').mp hgg).2.2.value_l ht.1 ((hG₀ g).mp hg).2 hvw).mpr
             ((rf_val_mem_l I hZF.1 hX hm ((hG₀ g).mp hg).1).mp hwx)), hix⟩
     · intro h i hi
-      obtain_dep ⟨g', x, hig', _, hvx, hix⟩ := h i hi
+      haveₛ⟨g', x, hig', _, hvx, hix⟩ := h i hi
       chaseₛ [ha₀] at i as ⟨g, hg, hig⟩
       chaseₛ [hK] at g as ⟨g'', hg'', hgg⟩
       have eq := ha₁.1.2 i g' g'' hig' ((comp i g'').mpr ⟨hi, g, hig, hgg⟩)
       exact_pack ⟨g, x, hig, (rf_fun_mem_l I hZF.1 hX hm hD₀).mpr (s₀ g hg), (rf_val_mem_l I hZF.1 hX hm ((hG₀ g).mp hg).1).mpr
         ((((hk g g'').mp hgg).2.2.value_l ht.1 ((hG₀ g).mp hg).2 hvw).mp
           ((rf_val_mem_l I hZF.1 hX hm ((hG₁ g'').mp hg'').1).mp (eq ▸ hvx))), hix⟩
-  obtain_dep ⟨B, hBX, hB⟩ := fillₛ sc_full_trace_l via [(hE a₀).mpr a₀X, r₀.repr_l I ha₀.1]
+  haveₛ⟨B, hBX, hB⟩ := sc_full_trace_l via [(hE a₀).mpr a₀X, r₀.repr_l I ha₀.1]
   have hBP := (hP₀ B).mpr ⟨hBX, fun v hv => ((hB v).mp hv).1⟩
-  obtain_dep ⟨C, hCQ, hC, measure⟩ := ht.2 B hBP
+  haveₛ⟨C, hCQ, hC, measure⟩ := ht.2 B hBP
   have trace v : M.mem v C ↔ M.mem v D₁ ∧
       ∃ f, M.mem f E ∧ Pe_assign_d I ω D₁ X R a₁ f v ∧ Satisfies_d I ω c z f := by
     refine (hC v).trans ⟨?_, ?_⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Operator
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Order.JoinOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Hierarchy
 /-! # Jensen 有序微层级的内部构造
@@ -36,13 +37,13 @@ theoremₛ js_state_equation_l (hM) .. (hp) :
   let hKP := (KPi.models_iff_l.mp hM).1
   have state b r : Rc_value_d rw_op_s (js_env_l a) b r ↔ Js_state_d b r :=
     (rc_value_sat_l hKP.1 ..).symm.trans Iff.rfl
-  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM rw_op_s (js_env_l a) (rw_op_unique_l hKP _)
+  haveₛ⟨F, _, hf, he⟩ := rc_value_equation_l hM rw_op_s (js_env_l a) (rw_op_unique_l hKP _)
     ((rc_value_sat_l hKP.1 ..).mp hp)
-  obtain_dep ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp hf
+  haveₛ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp hf
   refine ⟨Y, hp, fun q => (hy q).trans ?_⟩
   constructor
   · rintro ⟨r, hrX, hrq⟩
-    obtain_dep ⟨b, hbr⟩ := (hx r).mp hrX
+    haveₛ⟨b, hbr⟩ := (hx r).mp hrX
     balance via []
   · rintro ⟨b, hb, r, hr, hrq⟩
     exact ⟨r, (hx r).mpr ⟨b, (he b r).mpr ⟨hb, (state b r).mpr hr⟩⟩, hrq⟩
@@ -54,12 +55,12 @@ theoremₛ js_state_pair_l (hM) .. (hp) : ∃ U R, KPair_d M p U R := by
 
 theoremₛ js_value_exists_l (hM a) : ∃ U R, Js_value_d a U R := by
   obtainₛ p from js_state_exists_l hM a
-  obtain_dep ⟨U, R, hpUR⟩ := js_state_pair_l hM hp
+  haveₛ⟨U, R, hpUR⟩ := js_state_pair_l hM hp
   balance via []
 theoremₛ js_value_unique_l (hM) {a U R V S : M.Domain} (h : Js_value_d a U R) (g : Js_value_d a V S) :
     U = V ∧ R = S := by
-  obtain_dep ⟨p, hp, h⟩ := h
-  obtain_dep ⟨q, hq, g⟩ := g
+  haveₛ⟨p, hp, h⟩ := h
+  haveₛ⟨q, hq, g⟩ := g
   have he := js_state_unique_l hM hp hq; subst q
   balance [kpair_injective_l]
 
@@ -67,13 +68,13 @@ theoremₛ js_value_equation_l (hM) .. (h) :
     ∃ Y, Rp_union_d false Y U ∧ Rp_union_d true Y R ∧ ∀ A S,
       Rd_entry_d A S Y ↔ ∃ b, M.mem b a ∧ ∃ V T, Js_value_d b V T ∧ Rw_successor_d V T A S := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨p, hp, hpair⟩ := h
-  obtain_dep ⟨Y, hy, hY⟩ := js_state_equation_l hM hp
+  haveₛ⟨p, hp, hpair⟩ := h
+  haveₛ⟨Y, hy, hY⟩ := js_state_equation_l hM hp
   refine ⟨Y, (hy.coordinates_l hpair).1, (hy.coordinates_l hpair).2, fun A S => ?_⟩
   constructor
   · rintro ⟨q, hq, hqY⟩
-    obtain_dep ⟨b, hb, r, hr, hrq⟩ := (hY q).mp hqY
-    obtain_dep ⟨V, T, hrVT⟩ := js_state_pair_l hM hr
+    haveₛ⟨b, hb, r, hr, hrq⟩ := (hY q).mp hqY
+    haveₛ⟨V, T, hrVT⟩ := js_state_pair_l hM hr
     exact_pack ⟨b, hb, V, T, ⟨r, hr, hrVT⟩, (rw_state_pair_l hKP.1 hrVT hq).mp hrq⟩
   · rintro ⟨b, hb, V, T, ⟨r, hr, hrVT⟩, h⟩
     obtainₛ q from (kp_pair_l hKP).total A S
@@ -155,18 +156,18 @@ theoremₛ js_coherence_l (hM : M.Models KPi) {a U R} (ha : M.IsOrdinal a) (h : 
   intro hb V S hv
   have prev c hc A Q (h : Js_value_d c A Q) :=
     (js_coherence_sat_l hKP (js_env_l a) c).mp (ih c hc) (hb.mem hc) A Q h
-  obtain_dep ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM hv
+  haveₛ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM hv
   have good A Q (h : Rd_entry_d A Q Y) : M.TransitiveSet A ∧ M.IsSetCodedWellOrder (kp_pair_l hKP) Q A := by
-    obtain_dep ⟨c, hc, D, F, hd, hw⟩ := (hy A Q).mp h
+    haveₛ⟨c, hc, D, F, hd, hw⟩ := (hy A Q).mp h
     haveₛ hi := prev via []
     exact ⟨rw_successor_transitive_l hKP hi.1 hw, (rw_successor_correct_l hKP hi.2.1 hw).2.1⟩
   have bound A Q (h : Rd_entry_d A Q Y) x y (hxy : Rd_entry_d x y Q) : M.mem x A ∧ M.mem y A := by
-    obtain_dep ⟨_, _, _, _, _, hw⟩ := (hy A Q).mp h
+    haveₛ⟨_, _, _, _, _, hw⟩ := (hy A Q).mp h
     exact (rw_successor_bounded_l hw).entry_l hxy
   have chain A Q B T (hA : Rd_entry_d A Q Y) (hB : Rd_entry_d B T Y) :
       Rw_end_d A Q B T ∨ Rw_end_d B T A Q := by
-    obtain_dep ⟨c, hc, D, F, hd, hw⟩ := (hy A Q).mp hA
-    obtain_dep ⟨d, hdB, G, H, hg, hw'⟩ := (hy B T).mp hB
+    haveₛ⟨c, hc, D, F, hd, hw⟩ := (hy A Q).mp hA
+    haveₛ⟨d, hdB, G, H, hg, hw'⟩ := (hy B T).mp hB
     rcases hb.compare_eq_l hKP.1 hc hdB with he | hcd | hdc
     · subst d
       obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hd hg
@@ -179,29 +180,29 @@ theoremₛ js_coherence_l (hM : M.Models KPi) {a U R} (ha : M.IsOrdinal a) (h : 
   have wo := rw_join_wellorder_l hKP hu hr (fun A Q h => (good A Q h).2) bound chain
   refine ⟨?_, wo.1, fun c hc A Q B T hA hw => rw_join_end_l hu hr bound chain ((hy B T).mpr ⟨c, hc, A, Q, hA, hw⟩)⟩
   intro x hx y hyx
-  obtain_dep ⟨A, Q, hA, hxA⟩ := (rp_union_entry_l hu x).mp hx
+  haveₛ⟨A, Q, hA, hxA⟩ := (rp_union_entry_l hu x).mp hx
   exact (rp_union_entry_l hu y).mpr ⟨A, Q, hA, (good A Q hA).1 x hxA y hyx⟩
 
 theoremₛ js_value_bounded_l (hM) .. (h) : Rw_bound_d U R := by
-  obtain_dep ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM h
+  haveₛ⟨Y, hu, hr, hy⟩ := js_value_equation_l hM h
   intro p hp
-  obtain_dep ⟨A, S, hAS, hpS⟩ := (rp_union_entry_l hr p).mp hp
-  obtain_dep ⟨_, _, _, _, _, hw⟩ := (hy A S).mp hAS
-  obtain_dep ⟨x, hx, y, hy, hp⟩ := rw_successor_bounded_l hw p hpS
+  haveₛ⟨A, S, hAS, hpS⟩ := (rp_union_entry_l hr p).mp hp
+  haveₛ⟨_, _, _, _, _, hw⟩ := (hy A S).mp hAS
+  haveₛ⟨x, hx, y, hy, hp⟩ := rw_successor_bounded_l hw p hpS
   exact ⟨x, (rp_union_entry_l hu x).mpr ⟨A, S, hAS, hx⟩,
     y, (rp_union_entry_l hu y).mpr ⟨A, S, hAS, hy⟩, hp⟩
 
 theoremₛ js_end_l (hM) {a b U R V S} (ha) (hb : M.mem b a)
     (hu : Js_value_d b U R) (hv : Js_value_d a V S) : Rw_end_d U R V S := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨A, Q, h⟩ := rw_successor_exists_l hKP U R
+  haveₛ⟨A, Q, h⟩ := rw_successor_exists_l hKP U R
   exact rw_end_trans_l (rw_successor_correct_l hKP (js_coherence_l hM (ha.mem hb) hu).2.1 h).2.2
     ((js_coherence_l hM ha hv).2.2 b hb U R A Q hu h)
 
 theoremₛ js_value_mem_l (hM) .. (ha hb hu hv) : M.mem U V := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨A, Q, h⟩ := rw_successor_exists_l hKP U R
-  obtain_dep ⟨B, hbU, hbA⟩ := (rw_successor_correct_l hKP (js_coherence_l hM (ha.mem hb) hu).2.1 h).1
+  haveₛ⟨A, Q, h⟩ := rw_successor_exists_l hKP U R
+  haveₛ⟨B, hbU, hbA⟩ := (rw_successor_correct_l hKP (js_coherence_l hM (ha.mem hb) hu).2.1 h).1
   exact ((js_coherence_l hM ha hv).2.2 b hb U R A Q hu h).1 U ((hbA U).mpr (Or.inl hbU.predecessor_mem))
 
 end YesMetaZFC.SetTheory.InnerModel

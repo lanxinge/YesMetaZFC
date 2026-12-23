@@ -35,12 +35,12 @@ theoremₛ Spred_s1map_d.small_subset_l (Z : M.Models ZF)
   have ty := ja_value_trans_l K hC
   have cl := ja_value_closed_l K oa hC
   chaseₛ as dB : M.mem D B₀
-  obtain_dep ⟨p,pB,fin,op,T,tB,W,wB,name⟩ := ra_si_name_cover_l Z hw ob₀ h₀ dB
+  haveₛ⟨p,pB,fin,op,T,tB,W,wB,name⟩ := ra_si_name_cover_l Z hw ob₀ h₀ dB
   chaseₛ [f.inject] at p as ⟨p',p'C,pp⟩
   chaseₛ [f.inject] at T as ⟨T',t'C,tt⟩
   chaseₛ [f.inject] at W as ⟨W',w'C,ww⟩
   have name' := (f.si_name_l Z s₀ s tx ty (ja_value_closed_l K ob₀ h₀) tt ww pp dx).mp name
-  obtain_dep ⟨v,vp⟩ := support pp fin (fun a ha => (ht₀ a).mpr ⟨tx p pB a ha,op a ha⟩)
+  haveₛ⟨v,vp⟩ := support pp fin (fun a ha => (ht₀ a).mpr ⟨tx p pB a ha,op a ha⟩)
   let v₀ : {a // M.mem a Y} := ⟨v,by chaseₛ⟩
   let v₁ : {a // M.mem a C} := ⟨p',p'C⟩
   let η : Env (smdl_structure_l I (R := R') s'.1.2.1) 1 := ⟨fun _ => v₀, fun _ => v₀⟩
@@ -54,7 +54,7 @@ theoremₛ Spred_s1map_d.small_subset_l (Z : M.Models ZF)
   chaseₛ [h.inject, y.property] at y.val as ⟨z,zC,yz⟩
   let z₁ : {a // M.mem a C} := ⟨z,zC⟩
   have hz := (h.source pr_si_name_m pr_si_name_closed_l pr_si_name_sigma1_l (η.push y) (θ.push z₁) (by rowₛ)).mp hy
-  obtain_dep ⟨U,_,V,_,nameZ⟩ := (pr_si_name_sat_l I Z s ty cl (θ.push z₁)).mp hz
+  haveₛ⟨U,_,V,_,nameZ⟩ := (pr_si_name_sat_l I Z s ty cl (θ.push z₁)).mp hz
   have eq := ra_si_name_unique_l Z hw nameZ name'
   have yx : Rd_entry_d y.val x g := eq ▸ yz
   have ⟨ξB,oξ⟩ := (ht₀ ξ).mp lt
@@ -88,11 +88,11 @@ theoremₛ Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S 
   chaseₛ [f.inject] at U as ⟨U',_,uu⟩
   chaseₛ [f.inject] at W as ⟨W',w'Y,ww⟩
   have lt := (hy ξ').mpr ⟨ξ'Y,(f.ordinal_l k sx sy tx ty ξξ).mp oξ⟩
-  obtain_dep ⟨D,hd⟩ := ra_cut_exists_l k Q W'
+  haveₛ⟨D,hd⟩ := ra_cut_exists_l k Q W'
   have dY := amen ξ' lt t' t'Y U' W'
     ((f.rud_l I k sx sy tx ty .pair tt tt tt uu).mp pair)
     ((f.rud_l I k sx sy tx ty .prod ξξ uu ξξ ww).mp prod) D hd
-  obtain_dep ⟨a,b,ab,db⟩ := cof D dY
+  haveₛ⟨a,b,ab,db⟩ := cof D dY
   let η := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | a, W]
   let θ := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | b, W']
   let φ : Formula 1 2 := pr_some_m .newest (pr_cut_m (.bound 2) .newest)
@@ -104,7 +104,7 @@ theoremₛ Ra_column_amen_d.pullback_l (k : M.Models KP) {X Y P Q ρ σ c R d S 
     rfl
   have test := f.source φ ⟨pr_mem_closed_l _ _ rfl rfl,pr_cut_closed_l _ _ rfl rfl⟩
     (.some _ (.cut ..)) η θ (by rowₛ)
-  obtain_dep ⟨x,_,hc⟩ := (read sx tx η).mp (test.mpr ((read sy ty θ).mpr ⟨⟨D,dY⟩,db,hd⟩))
+  haveₛ⟨x,_,hc⟩ := (read sx tx η).mp (test.mpr ((read sy ty θ).mpr ⟨⟨D,dY⟩,db,hd⟩))
   exact ra_cut_unique_l k.1 hc cut ▸ x.property
 
 end YesMetaZFC.SetTheory.InnerModel

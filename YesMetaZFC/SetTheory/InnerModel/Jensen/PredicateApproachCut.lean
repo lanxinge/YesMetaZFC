@@ -34,12 +34,12 @@ theoremₛ Lr_stage_d.cut_l (zh : M.mem ζ H) (th : M.mem θ H) (ah : M.mem α H
   have tn := h.2.1.1
   have e := spred_s1_of_emb_l I Z hw h.2.2.1
   have onto := h.2.1.2.2.1
-  obtain_dep ⟨d,_,dz⟩ := onto ζ zh
-  obtain_dep ⟨b,_,bt⟩ := onto θ th
-  obtain_dep ⟨β,_,ba⟩ := onto α ah
+  haveₛ⟨d,_,dz⟩ := onto ζ zh
+  haveₛ⟨b,_,bt⟩ := onto θ th
+  haveₛ⟨β,_,ba⟩ := onto α ah
   have uw := tw _ yw _ (ja_value_mem_l (ZF.models_kpi_l Z) ta lu old.level)
-  obtain_dep ⟨V,_,vu,ld,db,lb,lv,hv,sz⟩ := fillₛ e.local_preimage_l via [old.ordinal.mem ta]
-  obtain_dep ⟨X,bb,xy,cut⟩ := fillₛ e.power_preimage_l via []
+  haveₛ⟨V,_,vu,ld,db,lb,lv,hv,sz⟩ := e.local_preimage_l via [old.ordinal.mem ta]
+  haveₛ⟨X,bb,xy,cut⟩ := e.power_preimage_l via []
   obtainₛ π,res := ⟪σ ↾ V⟫ using I
   obtain ⟨map,pass⟩ := e.section_l Z tn tw vu res
   exact ⟨d,b,V,β,X,π,dz,bt,vu,ld,db,lb,lv,hv,sz,bb,ba,xy,cut,res,map,pass,

@@ -43,40 +43,40 @@ theoremₛ ew_pair_assignment_l (ne : ∃ x, M.mem x d)
       ∀ i a f x n, Rd_entry_d i a A' → Rd_entry_d i f F → Rd_entry_d i x L →
         Fn0_d n ζ a → ∃ t y, Cp0_d n ζ d a e t ∧ Rd_entry_d t y f ∧ Rd_entry_d x y j' := by
   have map := emb.bounded_l k tn (ZF.h_transitive_l I Z hh)
-  obtain_dep ⟨x,xd⟩ := ne
-  obtain_dep ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ (map.inject.1.input_mem_of_pairMember dz) _ xd)
+  haveₛ⟨x,xd⟩ := ne
+  haveₛ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ (map.inject.1.input_mem_of_pairMember dz) _ xd)
   have yz : M.mem y ζ := by
     transferₛ from xd via map.delta using [xy,dz] reading Formula.satisfies_mem_iff
-  obtain_dep ⟨E,ez,ew,used⟩ := ew_used_l Z hw seq fa
-  obtain_dep ⟨E',ez',ew',used'⟩ := ew_used_l Z hw seq fa'
+  haveₛ⟨E,ez,ew,used⟩ := ew_used_l Z hw seq fa
+  haveₛ⟨E',ez',ew',used'⟩ := ew_used_l Z hw seq fa'
   obtainₛ R,join := ⟪E ∪ E'⟫
   have rz : M.MemberSubset R ζ := fun x h => ((join x).mp h).elim (ez x) (ez' x)
-  obtain_dep ⟨h,g,fh,fg,back⟩ := ew_number_l Z hw ⟨y,yz⟩ rz (fillₛ ZF.countable_union_two_l via [Z])
-  obtain_dep ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw ω
-  obtain_dep ⟨Q,fq,pos⟩ := ew_positions_l Z seq fa space (fun i a u x ia ux =>
+  haveₛ⟨h,g,fh,fg,back⟩ := ew_number_l Z hw ⟨y,yz⟩ rz (fillₛ ZF.countable_union_two_l via [Z])
+  haveₛ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw ω
+  haveₛ⟨Q,fq,pos⟩ := ew_positions_l Z seq fa space (fun i a u x ia ux =>
     (join x).mpr (.inl (used i a u x ia ux))) fh back
-  obtain_dep ⟨Q',fq',pos'⟩ := ew_positions_l Z seq fa' space (fun i a u x ia ux =>
+  haveₛ⟨Q',fq',pos'⟩ := ew_positions_l Z seq fa' space (fun i a u x ia ux =>
     (join x).mpr (.inr (used' i a u x ia ux))) fh back
-  obtain_dep ⟨j',v,low,⟨fv,tests⟩,equal⟩ := ew_pair_reflect_l C hw reg wc hh tn cl wn closed emb
+  haveₛ⟨j',v,low,⟨fv,tests⟩,equal⟩ := ew_pair_reflect_l C hw reg wc hh tn cl wn closed emb
     dz tv vv tu size yy pp up space fq fq' fl fb ff fg (by
       intro i E q ie iq
-      obtain_dep ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
-      obtain_dep ⟨E',ee,ae⟩ := hit i a E ia ie
-      obtain_dep ⟨n,nw,aq,qa⟩ := pos i a q ia iq
+      haveₛ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
+      haveₛ⟨E',ee,ae⟩ := hit i a E ia ie
+      haveₛ⟨n,nw,aq,qa⟩ := pos i a q ia iq
       exact ⟨n,E',nw,aq.1,ee,a,ae,qa⟩) (by
       intro i f q x ifi iq ix
-      obtain_dep ⟨a,_,ia⟩ := fa'.2.1 i (ff.bound_l ifi).1
-      obtain_dep ⟨y,ay,xy⟩ := fillₛ same via []
-      obtain_dep ⟨n,nw,aq,qa⟩ := pos' i a q ia iq
+      haveₛ⟨a,_,ia⟩ := fa'.2.1 i (ff.bound_l ifi).1
+      haveₛ⟨y,ay,xy⟩ := same via []
+      haveₛ⟨n,nw,aq,qa⟩ := pos' i a q ia iq
       exact ⟨n,a,y,nw,aq.1,qa,ay,xy⟩)
   obtainₛ e from cp0_exists_l k fh fv
   refine ⟨j',e,low,he.1,?_,?_⟩
   · intro i a E n t ia ie at' an
-    obtain_dep ⟨B,_,q,_,ib,iq,m,_,qm,u,ub,qu⟩ := tests i (fa.bound_l ia).1
+    haveₛ⟨B,_,q,_,ib,iq,m,_,qm,u,ub,qu⟩ := tests i (fa.bound_l ia).1
     obtain rfl := (fn0_function_l k fb).1.2 _ _ _ ib ie
     exact cp0_unique_l Z.1 an he.1 (fillₛ pos.evaluate_l via [Z]) at' ▸ ub
   · intro i a f x n ia ifi ix an
-    obtain_dep ⟨r,_,q,_,z,_,ir,iq,iz,m,_,qm,t,_,y,_,qt,ty,zy⟩ := equal i (fa'.bound_l ia).1
+    haveₛ⟨r,_,q,_,z,_,ir,iq,iz,m,_,qm,t,_,y,_,qt,ty,zy⟩ := equal i (fa'.bound_l ia).1
     obtain rfl := (fn0_function_l k ff).1.2 _ _ _ ir ifi
     obtain rfl := (fn0_function_l k fl).1.2 _ _ _ iz ix
     exact ⟨t,y,pos'.evaluate_l Z fh fv he ia iq an qm qt,ty,zy⟩

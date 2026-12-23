@@ -27,11 +27,11 @@ theoremₛ Td_seed_section_d.bad_eval_l
     Td_bad_eval_d l Y γ r a := by
   let kp := ZF.modelsKP Z
   have r_in i B (ib : Rd_entry_d i B K) : M.mem r B := by
-    obtain_dep ⟨_,k,t,w,f,ki,ft,ts,tw,wf⟩ := (sec.domain i B).mp ib
-    obtain_dep ⟨_,_,B₀,f₀,_,_,wf₀,fiber⟩ := seeds.read t w tw
+    haveₛ⟨_,k,t,w,f,ki,ft,ts,tw,wf⟩ := (sec.domain i B).mp ib
+    haveₛ⟨_,_,B₀,f₀,_,_,wf₀,fiber⟩ := seeds.read t w tw
     have eq := (kpair_injective_l M wf₀ wf).1
     exact eq ▸ (fiber.1 r).mpr ⟨h,hb,fun a ha => hs a (ts a ha),hr⟩
-  obtain_dep ⟨fn,fiber,drop⟩ := (sec.members a).mp aR
+  haveₛ⟨fn,fiber,drop⟩ := (sec.members a).mp aR
   have f := fn0_function_l kp fn
   refine ⟨fn,?_,?_⟩
   · chaseₛ [sec.domains.2]
@@ -50,21 +50,21 @@ theoremₛ Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r}
   obtainₛ G, fg, reads := ⟪n ∈ ω ↦ b ∈ γ | ∃ x ∈ Y, Rd_entry_d(n, x, f) ∧ Rd_entry_d(r, b, x)⟫ using I
   case total =>
     intro n nw
-    obtain_dep ⟨m,s,mw⟩ := hw.1.2 n nw
-    obtain_dep ⟨a,⟨fn,all,_⟩,af⟩ := with_prefix m mw
+    haveₛ⟨m,s,mw⟩ := hw.1.2 n nw
+    haveₛ⟨a,⟨fn,all,_⟩,af⟩ := with_prefix m mw
     chaseₛ [fn, s.predecessor_mem] at n as ⟨x,xY,nx⟩
     chaseₛ
   case unique =>
     chaseₛ
   case bound =>
     chaseₛ
-  obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z γ
+  haveₛ⟨E,wf,edges⟩ := wf_membership_l Z γ
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m b c nm nb mc
-  obtain_dep ⟨x,xY,nx,rb⟩ := ((reads n b).mp nb).2
-  obtain_dep ⟨y,yY,my,rc⟩ := ((reads m c).mp mc).2
-  obtain_dep ⟨l,ml,lw⟩ := hw.1.2 m (fg.input_mem_of_pairMember mc)
-  obtain_dep ⟨a,⟨fn,_,drop⟩,af⟩ := with_prefix l lw
+  haveₛ⟨x,xY,nx,rb⟩ := ((reads n b).mp nb).2
+  haveₛ⟨y,yY,my,rc⟩ := ((reads m c).mp mc).2
+  haveₛ⟨l,ml,lw⟩ := hw.1.2 m (fg.input_mem_of_pairMember mc)
+  haveₛ⟨a,⟨fn,_,drop⟩,af⟩ := with_prefix l lw
   have nl := (ml n).mpr (.inl nm.predecessor_mem)
   chaseₛ [fn] at n as ⟨x',_,nx'⟩
   chaseₛ [fn, ml.predecessor_mem] at m as ⟨y',_,my'⟩
@@ -87,7 +87,7 @@ theoremₛ Td_seed_table_d.thread_bad_l
   classical
   intro complete
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨fh,path⟩ := bad.path h hb
+  haveₛ⟨fh,path⟩ := bad.path h hb
   chaseₛ [code] at h as ⟨r,_,hr⟩
   obtainₛ C, power := ⟪𝒫(H)⟫
   have existsTest l : ∃ B, Td_bad_tests_d H Y γ r l B := by
@@ -105,7 +105,7 @@ theoremₛ Td_seed_table_d.thread_bad_l
     have nw := fa.input_mem_of_pairMember nQ
     by_cases kn : n = o
     · subst n
-      obtain_dep ⟨D₀,sp,ultra,_⟩ := pool.zero
+      haveₛ⟨D₀,sp,ultra,_⟩ := pool.zero
       have eq := Z.1.eq_of_same_members Q D₀ fun a => (read nQ a).trans
         ⟨fun h => (sp a).mpr (fn0_function_l kp h.2.1),fun h => by
           have f := (sp a).mp h
@@ -116,13 +116,13 @@ theoremₛ Td_seed_table_d.thread_bad_l
         apply Classical.byContradiction
         intro no
         exact kn (Z.1.eq_of_same_members n o fun x => iff_of_false (fun h => no ⟨x,h⟩) (empty x))
-      obtain_dep ⟨m,mw,mn⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
-      obtain_dep ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark.words fh).mp path n nw
+      haveₛ⟨m,mw,mn⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
+      haveₛ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark.words fh).mp path n nw
       have fs := sh.isSetFunctionFromTo fh (hw.transitive kp n nw)
       have hs := (ds_restrict_iff_l I fs fh.1).mp sh
       have sd := (seeds.domain s).mpr ⟨sT,m,n,mn,fn0_of_function_l kp fs⟩
       chaseₛ [pool.function] at s as ⟨U,_,sU⟩
-      obtain_dep ⟨l,D₀,C₀,K,R,f₀,space,ultra,_,sec,rU⟩ := pool.measures s U sU
+      haveₛ⟨l,D₀,C₀,K,R,f₀,space,ultra,_,sec,rU⟩ := pool.measures s U sU
       have len := (fn0_function_l kp f₀).2.1.eq Z.1 fs.2.1
       subst l
       have step a (aR : M.mem a R) := sec.bad_eval_l Z seeds hs hb hr aR
@@ -131,11 +131,11 @@ theoremₛ Td_seed_table_d.thread_bad_l
       have qd : M.MemberSubset Q D₀ := fun x hx => (space x).mpr
         (fn0_function_l kp ((read nQ x).mp hx).2.1)
       exact .inr ⟨s,U,fn0_of_function_l kp fs,hs,sU,ultra.1.2.2.1 R Q rU rd qd⟩
-  obtain_dep ⟨f,ff,thread⟩ := complete C A power (fn0_of_function_l kp fa) large
+  haveₛ⟨f,ff,thread⟩ := complete C A power (fn0_of_function_l kp fa) large
   have with_prefix n (nw : M.mem n ω) :
       ∃ a, Td_bad_eval_d n Y γ r a ∧ M.MemberSubset a f := by
     chaseₛ [fa] at n as ⟨Q,_,nQ⟩
-    obtain_dep ⟨a,aQ,af,sub⟩ := thread n Q nQ
+    haveₛ⟨a,aQ,af,sub⟩ := thread n Q nQ
     exact ⟨a,((read nQ a).mp aQ).2,sub⟩
   balance [letters.bad_eval_false_l]
 

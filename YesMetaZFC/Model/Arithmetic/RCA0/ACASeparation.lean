@@ -18,18 +18,18 @@ theoremₛ wkl_omits_jump_m (X : Nat → Bool) :
     ∃ F, Scott_d F ∧ countable_d F ∧ F X ∧ ¬Family_d F (Jump.jump_d X) := by
   by_cases existsJ : ∃ J : Nat → Bool, ∀ i, Jump.jump_d X i ↔ J i=true
   · obtain ⟨J, eJ⟩ := existsJ
-    obtain_dep ⟨F, hS, count, hx, upper⟩ := bounded_scott_m eJ
+    haveₛ⟨F, hS, count, hx, upper⟩ := bounded_scott_m eJ
     refine ⟨F, hS, count, hx, ?_⟩
     rintro ⟨K, hk, eK⟩
     have same : K=J := funext (fun i => Bool.eq_iff_iff.mpr ((eK i).symm.trans (eJ i)))
     exact omits_bound_m hS upper (same ▸ hk)
-  · obtain_dep ⟨F, hS, count, cover⟩ := countable_cover_m (fun _ => X)
+  · haveₛ⟨F, hS, count, cover⟩ := countable_cover_m (fun _ => X)
     exact ⟨F, hS, count, cover 0, fun ⟨J, _, e⟩ => existsJ ⟨J, e⟩⟩
 
 theoremₛ wkl_not_aca_m (X) : ∃ (F : (Nat → Bool) → Prop) (hF : ∃ Y, F Y), countable_d F ∧ F X ∧
     Theory.Models (omega_l hF) Logic.Arithmetic.WKL0.theory_m ∧
     ¬Theory.Models (omega_l hF) Logic.Arithmetic.ACA0.theory_m := by
-  obtain_dep ⟨F, hS, count, hx, miss⟩ := wkl_omits_jump_m X
+  haveₛ⟨F, hS, count, hx, miss⟩ := wkl_omits_jump_m X
   refine_pack ⟨F, hS.inhabited_m, count, hx, (omega_wkl_iff_m _).mpr hS, fun h => ?_⟩
   exact miss (((ACA0.omega_aca_iff_jump_m _).mp h).2 X hx)
 
@@ -40,7 +40,7 @@ theoremₛ countable_strict_extension_m {F} (hc : countable_d F) :
   obtain ⟨e, he⟩ := hc
   let R (k : Nat) := (e k).val
   let Z (i : Nat) := R (Logic.Arithmetic.PrimitiveRecursive.fst_l i) (Logic.Arithmetic.PrimitiveRecursive.snd_l i)
-  obtain_dep ⟨G, hG, count, hz, hw, bad⟩ := wkl_not_aca_m Z
+  haveₛ⟨G, hG, count, hz, hw, bad⟩ := wkl_not_aca_m Z
   have ideal := ((omega_wkl_iff_m hG).mp hw).toIdeal_d
   refine_pack ⟨G, hG, count, fun X hx => ?_, hw, bad⟩
   obtain ⟨k, ek⟩ := he ⟨X,hx⟩
@@ -52,7 +52,7 @@ theoremₛ range_independent_m :
     (¬Derives Logic.Arithmetic.WKL0.theory_m [] (.neg Logic.Arithmetic.ACA0.Range.range_m)) := by
   constructor
   · intro p
-    obtain_dep ⟨_, _, _, _, hw, bad⟩ := wkl_not_aca_m (fun _ => false)
+    haveₛ⟨_, _, _, _, hw, bad⟩ := wkl_not_aca_m (fun _ => false)
     apply bad
     exact ACA0.Range.models_iff_m.mp (Theory.models_insert.mpr
       ⟨p.sound hw Env.empty (by intro θ hθ; cases hθ), fun θ hθ => hw θ (.inr hθ)⟩)

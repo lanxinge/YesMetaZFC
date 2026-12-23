@@ -60,14 +60,14 @@ theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
     (included bij)
     (points : ∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x r ↔ Rd_entry_d j x s)) :
     Ts_at_d hZF ω δ n r m U D w ν := by
-  obtain_dep ⟨A,c,R,t,g,h,π,rank,model,type,fg,fh,realized,original,bijπ,perm⟩ := witness
-  obtain_dep ⟨θ,bijθ,extend⟩ := fillₛ tp_extend_l via []
+  haveₛ⟨A,c,R,t,g,h,π,rank,model,type,fg,fh,realized,original,bijπ,perm⟩ := witness
+  haveₛ⟨θ,bijθ,extend⟩ := tp_extend_l via []
   obtainₛ g₀, cut := ⟪g ↾ m⟫ using K
   have fm := hw.transitive (ZF.modelsKP hZF) m type.finite
   have fg₀ := cut.isSetFunctionFromTo fg fm
-  obtain_dep ⟨θK,fθK,recode⟩ := fn_recode_l Q K hZF bijθ.1.1
-  obtain_dep ⟨v,fv,composition⟩ := ZF.exists_compositionFunction hZF K fθK fg₀
-  obtain_dep ⟨g',fill,fg'⟩ := senv_fill_exists_l K hZF fv type.point
+  haveₛ⟨θK,fθK,recode⟩ := fn_recode_l Q K hZF bijθ.1.1
+  haveₛ⟨v,fv,composition⟩ := ZF.exists_compositionFunction hZF K fθK fg₀
+  haveₛ⟨g',fill,fg'⟩ := senv_fill_exists_l K hZF fv type.point
   have filled i x (hi : M.mem i m) : M.PairMember K i x g' ↔ M.PairMember K i x v := by
     exact (fill.2 i x).trans ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim),
       fun hx => ⟨fm i hi,Or.inl ⟨hi,hx⟩⟩⟩
@@ -90,10 +90,10 @@ theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
   refine_pack ⟨A,c,R,t,g',h,π',rank,model,type,fg',fh,realized,newOriginal,bijπ',fun i hi x hx => ?_⟩
   constructor
   · intro ix
-    obtain_dep ⟨j,hj,ij,jx⟩ := (perm i hi x hx).mp ix
+    haveₛ⟨j,hj,ij,jx⟩ := (perm i hi x hx).mp ix
     chaseₛ
   · rintro ⟨k,_,ik,kx⟩
-    obtain_dep ⟨_,j,ij,jk⟩ := (composed i k).mp ik
+    haveₛ⟨_,j,ij,jk⟩ := (composed i k).mp ik
     exact (perm i hi x hx).mpr ⟨j,by chaseₛ,ij,
       (renamed k j x ((back j k).mp jk)).mp kx⟩
 
@@ -115,7 +115,7 @@ theoremₛ ts_at_prefix_l {ω ν A c R q m s r δ U D w}
     (type : Tt_realized_d I ω c A R m r δ U D w) (sub : M.MemberSubset q m)
     (kept : ∀ i x, M.mem i q → (Rd_entry_d i x s ↔ Rd_entry_d i x r)) :
     Ts_at_d hZF ω δ q s m U D w ν := by
-  obtain_dep ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,orig,bij,perm⟩ := fillₛ ts_at_self_l via []
+  haveₛ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,orig,bij,perm⟩ := ts_at_self_l via []
   exact_pack ⟨B,d,H,t,f,g,π,hB,lower,actual,ff,fg,graph,
     fun i x hi => (kept i x hi).trans (orig i x (sub i hi)),bij,perm⟩
 

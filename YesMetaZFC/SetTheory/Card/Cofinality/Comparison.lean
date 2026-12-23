@@ -92,10 +92,9 @@ private theoremₛ ordinal_least_total_l
     (hA : ∀ i, ℳ.mem i A ↔ ℳ.mem i source ∧ P i)
     (hNonempty : ∃ w, ℳ.mem w source ∧ P w) :
     ∃ i, ℳ.mem i source ∧ P i ∧ ∀ j, ℳ.mem j i → ¬ P j := by
-  obtain_dep ⟨w, hw, hPw⟩ := hNonempty
-  obtain_dep ⟨i, hi, hLeast⟩ :=
-    hOrd.least_eq_l hExt (fun j hj => ((hA j).mp hj).1) ⟨w, (hA w).mpr ⟨hw, hPw⟩⟩
-  obtain_dep ⟨hSrc, hPi⟩ := (hA i).mp hi
+  haveₛ⟨w, hw, hPw⟩ := hNonempty
+  haveₛ⟨i, hi, hLeast⟩ := hOrd.least_eq_l hExt (fun j hj => ((hA j).mp hj).1) ⟨w, (hA w).mpr ⟨hw, hPw⟩⟩
+  haveₛ⟨hSrc, hPi⟩ := (hA i).mp hi
   refine ⟨i, hSrc, hPi, fun j hji hPj => ?_⟩
   have hEq := (hOrd.mem hSrc).eq_of_eq_or_mem
     (hLeast j ((hA j).mpr ⟨hOrd.transitive i hSrc j hji, hPj⟩)) (Or.inr hji)
@@ -161,14 +160,14 @@ theoremₛ exists_firstIndexAboveFunction
                         ℳ.mem input value := by
   have f := hCofinal.isSetFunctionFromTo
   have ord := hCofinal.isNondecreasing.1.1.1
-  obtain_dep ⟨R, range, union⟩ := hCofinal.isLimit.2.2
+  haveₛ⟨R, range, union⟩ := hCofinal.isLimit.2.2
   letₛ F := ⟪x ∈ α ↦ i ∈ length |
     i ∈ length ∧ (∃ v, ⟨i, v⟩[_] ∈ sequence ∧ x ∈ v) ∧
     ∀ j ∈ i, ¬ ∃ v, ⟨j, v⟩[_] ∈ sequence ∧ x ∈ v⟫ using 𝕀 with fn, edge
   case total =>
     intro x hx
-    obtain_dep ⟨v, hv, xv⟩ := (union x).mp hx
-    obtain_dep ⟨w, wv⟩ := (range v).mp hv
+    haveₛ⟨v, hv, xv⟩ := (union x).mp hx
+    haveₛ⟨w, wv⟩ := (range v).mp hv
     letₛ A := ⟪i ∈ length | ∃ y, ⟨i, y⟩[_] ∈ sequence ∧ x ∈ y⟫
     exact ordinal_least_total_l hZF.1 ord hA ⟨w, by chaseₛ, v, wv, xv⟩
   case unique =>
@@ -194,16 +193,15 @@ theoremₛ eq_or_mem_of_cofinalFunctionRange
   have hSurj : ℳ.IsSetSurjectiveOnto 𝕀 function source range := fun y hy => by
     obtainₛ x from (hRange y).mp hy
     chaseₛ
-  obtain_dep ⟨rangeToSource, hRangeToSource, _⟩ :=
-    (fillₛ ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [hSourceCardinal.1])
-  obtain_dep ⟨relation, orderType, hRelation, hOrder, hOrderType⟩ :=
+  haveₛ⟨rangeToSource, hRangeToSource, _⟩ :=
+    ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [hSourceCardinal.1]
+  haveₛ⟨relation, orderType, hRelation, hOrder, hOrderType⟩ :=
     ZF.exists_membershipWellOrderType_of_subsetOrdinal
       hZF 𝕀 hCofinalRange.1.1 hCofinalRange.2.1
   haveₛ hOrderTypeOrd := hOrderType.isOrdinal via []
   have hCofLeOrdType :=
     (fillₛ hCofinalRange.cofinality_le_orderType via [])
-  obtain_dep ⟨orderTypeToRange, hOrderTypeToRange⟩ :=
-    (hOrderType.equinumerous hZF 𝕀 hOrder).symm hZF 𝕀
+  haveₛ⟨orderTypeToRange, hOrderTypeToRange⟩ := (hOrderType.equinumerous hZF 𝕀 hOrder).symm hZF 𝕀
   rcases hCofLeOrdType with hSame | hκOrderType
   · subst orderType
     letₛ orderTypeToSource := ⟪rangeToSource ∘ orderTypeToRange⟫
@@ -226,17 +224,16 @@ theoremₛ cofinality_eq_lengthCofinality
         sequence length α) (hLengthCofinality : ℳ.IsCofinality 𝕀 κ length) (hTargetCofinality : ℳ.IsCofinality 𝕀 μ α) :
     κ = μ := by
   -- 复合 `cf(length) → length → α`，其值域共尾，得到 `cf(α) ≤ cf(length)`。
-  obtain_dep ⟨lengthSeq, hLengthSeq⟩ := hLengthCofinality.hasCofinalSequence
-  obtain_dep ⟨targetComp, hTargetComp⟩ := fillₛ hCofinal.exists_composition via []
+  haveₛ⟨lengthSeq, hLengthSeq⟩ := hLengthCofinality.hasCofinalSequence
+  haveₛ⟨targetComp, hTargetComp⟩ := hCofinal.exists_composition via []
   have hTargetCompFun := hTargetComp.isSetFunctionFromTo
   letₛ targetRange := ⟪ranₛ(targetComp)⟫
   have hTargetLeLength :=
     (fillₛ hTargetCofinality.eq_or_mem_of_cofinalFunctionRange via
       [hLengthCofinality.isCardinal, hTargetComp.range_isCofinalSubset hZF.1 htargetRange])
   -- 对 `α` 的共尾序列逐点取首次越过索引，所得值域在 `length` 中共尾。
-  obtain_dep ⟨targetSeq, hTargetSeq⟩ := hTargetCofinality.hasCofinalSequence
-  obtain_dep ⟨firstIndex, hFirstIndexFun, hFirstIndexPairs⟩ :=
-    hCofinal.exists_firstIndexAboveFunction hZF 𝕀
+  haveₛ⟨targetSeq, hTargetSeq⟩ := hTargetCofinality.hasCofinalSequence
+  haveₛ⟨firstIndex, hFirstIndexFun, hFirstIndexPairs⟩ := hCofinal.exists_firstIndexAboveFunction hZF 𝕀
   letₛ indexSeq := ⟪firstIndex ∘ targetSeq⟫ via hTargetSeq.isSetFunctionFromTo, hFirstIndexFun
     with hIndexSeqFun, hIndexSeqPairs
   letₛ indexRange := ⟪ranₛ(indexSeq)⟫
@@ -246,13 +243,12 @@ theoremₛ cofinality_eq_lengthCofinality
     refine ⟨hLengthSeq.isLimitOrdinal, fun idx hIdx => ?_, fun idx => ⟨fun hIdxLen => ?_, ?_⟩⟩
     · balance via [(hindexRange idx).mp hIdx]
     · chaseₛ [hSeqFun] at idx as ⟨idxVal, hIdxValα, hIdxValPair⟩
-      obtain_dep ⟨tSeqRange, hTSeqRange, hTSeqUnion⟩ := hTargetSeq.isLimit.2.2
-      obtain_dep ⟨tVal, htValR, hIdxValT⟩ := (hTSeqUnion idxVal).mp hIdxValα
-      obtain_dep ⟨tIdx, htIdxVal⟩ := (hTSeqRange tVal).mp htValR
+      haveₛ⟨tSeqRange, hTSeqRange, hTSeqUnion⟩ := hTargetSeq.isLimit.2.2
+      haveₛ⟨tVal, htValR, hIdxValT⟩ := (hTSeqUnion idxVal).mp hIdxValα
+      haveₛ⟨tIdx, htIdxVal⟩ := (hTSeqRange tVal).mp htValR
       chaseₛ [hTargetSeq.isSetFunctionFromTo] as htIdxκ : ℳ.mem tIdx μ
       chaseₛ [hFirstIndexFun, (hTargetSeq.value_mem htIdxκ htIdxVal)] at tVal as ⟨selIdx, hSelIdxLen, htValSelIdx⟩
-      obtain_dep ⟨_, _, ⟨selVal, hSelIdxVal, htValSel⟩, _⟩ :=
-        (hFirstIndexPairs tVal selIdx).mp htValSelIdx
+      haveₛ⟨_, _, ⟨selVal, hSelIdxVal, htValSel⟩, _⟩ := (hFirstIndexPairs tVal selIdx).mp htValSelIdx
       have hIdxValOrd := hCofinal.isNondecreasing.1.2 idx hIdxLen idxVal hIdxValPair
       have hSelValOrd := hCofinal.isNondecreasing.1.2 selIdx hSelIdxLen selVal hSelIdxVal
       have hIdxValSel := hSelValOrd.transitive tVal htValSel idxVal hIdxValT

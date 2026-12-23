@@ -71,10 +71,10 @@ theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
   have ⟨ob,ly,height,_,old⟩ := stage
   have sy := ((height σ).mp st).1
   haveₛ card := proj.card_l via []
-  obtain_dep ⟨μ,mn,_,_,lm,_⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim (fun i h => ((ht _).mp h).1) kn num
+  haveₛ⟨μ,mn,_,_,lm,_⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim (fun i h => ((ht _).mp h).1) kn num
   have wn := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lm.1
     (ra_limit_omega_l Z hw lm) lim.1.transitive mn
-  obtain_dep ⟨γ,V,gb,lg,lv,hv⟩ := card.level_l Z hw ob ly (ns _ wn)
+  haveₛ⟨γ,V,gb,lg,lv,hv⟩ := card.level_l Z hw ob ly (ns _ wn)
   have vy := ja_value_mem_l K gb lv ly
   have sub := ja_value_trans_l K ly _ vy
   have uv := Ra_layer_d.mono_l Z hw (show Ra_layer_d A ν U from ⟨ν,lim.1,lu,ht⟩)
@@ -85,11 +85,11 @@ theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
   have wv := ja_nat_subset_l Z hw lv av
   have power : ∀ r, M.mem r σ → ∀ T, M.mem T Y → M.MemberSubset T r → M.mem T V :=
     fun _ h _ => card.relation_power_l Z hw ob ly lg.1 lv hv (ns _ inn) rel h
-  obtain_dep ⟨δ,L,od,ord⟩ := ja_order_rep_l Z ob ly
+  haveₛ⟨δ,L,od,ord⟩ := ja_order_rep_l Z ob ly
   have sx := ja_value_mono_l K ba ly big.level _ sy
-  obtain_dep ⟨s,sz,gen,first⟩ := cond.least_generator_l Z hw ob ly hs cl proj od ord
+  haveₛ⟨s,sz,gen,first⟩ := cond.least_generator_l Z hw ob ly hs cl proj od ord
     big.ordinal big.level py (ja_value_trans_l K lv) cv wv sub nv av sx (fun x h => ((hv _).mp h).1) (old σ st)
-  obtain_dep ⟨E,e,S,diag,ce,dst⟩ := proj.diagram_l Z hw ob ly hs cl lg lv hv sub power sz
+  haveₛ⟨E,e,S,diag,ce,dst⟩ := proj.diagram_l Z hw ob ly hs cl lg lv hv sub power sz
   have names y (hy : M.mem y Y) := ((gen y).mp hy).2
   have kv := uv _ ((ht _).mp kn).1
   have def' := diag.subset_l Z (ja_value_trans_l K lv) dst cv sub hs names hw
@@ -99,7 +99,7 @@ theoremₛ Rwc_model_d.descend_l (model : Rwc_model_d k ω X N κ W Y B c R)
       ⟨ν,lim.1,lu,ht⟩ (fun _ h => eq.symm ▸ h)
     obtain rfl := Z.1.eq_of_same_members V U fun x => ⟨vu x,uv x⟩
     exact .inl (fillₛ def'.club_l via [])
-  · obtain_dep ⟨q,qv,cap⟩ := fillₛ diag.cond_l via [big.ordinal, big.level]
+  · haveₛ⟨q,qv,cap⟩ := diag.cond_l via [big.ordinal, big.level]
     exact .inr ⟨γ,gb,V,σ,E,e,S,⟨lg.1,lv,hv,lt,fun r h T tx tr =>
       power r h T (old r ((height _).mpr ⟨sub _ ((hv _).mp h).1,proj.1.mem h⟩) _ tx tr) tr⟩,
       ⟨dst,ce,def',q,qv,cap⟩,.inl lg⟩

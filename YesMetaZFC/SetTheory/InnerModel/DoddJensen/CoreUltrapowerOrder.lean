@@ -41,7 +41,7 @@ theoremₛ mouse_l (xy : Dj_jump_d P x y) :
   obtain ⟨cx, cy⟩ := u.endpoints_l C xy
   let s : D.Domain := ⟨x, cx⟩
   let t : L.Domain := ⟨y, cy⟩
-  obtain_dep ⟨o, w, ho, wo, eo, ew, jump⟩ := u.naturals_l C hw
+  haveₛ⟨o, w, ho, wo, eo, ew, jump⟩ := u.naturals_l C hw
   let ρ := envₛ[o, s]
   let ξ := envₛ[w, t]
   have law := (u.cofinal_l C hw).elementary_l W ho (dj_mouse_code_m .newest (.bound 1))
@@ -62,7 +62,7 @@ theoremₛ order_l {a b} (xy) (ab : Dj_jump_d P a b)
   let t : D.Domain := ⟨a, (u.endpoints_l C ab).1⟩
   let h : L.Domain := ⟨y, (u.endpoints_l C xy).2⟩
   let i : L.Domain := ⟨b, (u.endpoints_l C ab).2⟩
-  obtain_dep ⟨o, w, ho, wo, eo, ew, jump⟩ := u.naturals_l C hw
+  haveₛ⟨o, w, ho, wo, eo, ew, jump⟩ := u.naturals_l C hw
   have im := dj_core_inner_l Z ω
   have im' := u.inner_l C
   have oh : M.IsOmega o.val := eo.symm ▸ hw

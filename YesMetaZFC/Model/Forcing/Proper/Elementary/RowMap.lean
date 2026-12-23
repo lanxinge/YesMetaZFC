@@ -34,8 +34,8 @@ theoremₛ Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) c q :
     Entry_d M c q F ↔ M.mem c C ∧ M.mem q D ∧ Row_code_d M α t c q := by
   constructor
   · intro hcq
-    obtain_dep ⟨v, hv, hvF⟩ := hcq
-    obtain_dep ⟨c', q', hc, hq, hv'⟩ := h.1 v hvF
+    haveₛ⟨v, hv, hvF⟩ := hcq
+    haveₛ⟨c', q', hc, hq, hv'⟩ := h.1 v hvF
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
     exact ⟨hc, hq, (h.2 _ _ hc hq).mp ⟨v, hv, hvF⟩⟩
   · balance [Iff.mpr, h.2] via []
@@ -55,7 +55,7 @@ theoremₛ smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
   · rintro ⟨hF, hf⟩
     refine ⟨fun v hv => ?_, fun c q hc hq => ?_⟩
     · let v' : L.Domain := ⟨v, hH F.val F.property v hv⟩
-      obtain_dep ⟨c, q, hc, hq, hv⟩ := hF v' ((smem_member_l I hM hJ v' F).mpr hv)
+      haveₛ⟨c, q, hc, hq, hv⟩ := hF v' ((smem_member_l I hM hJ v' F).mpr hv)
       exact ⟨c.val, q.val, (smem_member_l I hM hJ c C).mp hc, (smem_member_l I hM hJ q D).mp hq,
         by balance [Iff.mp, smem_kpair_l]⟩
     · let c' : L.Domain := ⟨c, hH C.val C.property c hc⟩
@@ -65,7 +65,7 @@ theoremₛ smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
           (smem_row_code_l I hM hJ hH α t c' q'))
   · rintro ⟨hF, hf⟩
     refine ⟨fun v hv => ?_, fun c q hc hq => ?_⟩
-    · obtain_dep ⟨c, q, hc, hq, hv⟩ := hF v.val ((smem_member_l I hM hJ v F).mp hv)
+    · haveₛ⟨c, q, hc, hq, hv⟩ := hF v.val ((smem_member_l I hM hJ v F).mp hv)
       let c' : L.Domain := ⟨c, hH C.val C.property c hc⟩
       let q' : L.Domain := ⟨q, hH D.val D.property q hq⟩
       exact ⟨c', q', (smem_member_l I hM hJ c' C).mpr hc, (smem_member_l I hM hJ q' D).mpr hq,

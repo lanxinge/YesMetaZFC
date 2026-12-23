@@ -29,7 +29,7 @@ theoremₛ ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (�
     intro s hs
     obtainₛ x from total s hs
     let θ : UnarySchema (n + 1) := { code := φ.code }
-    obtain_dep ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
+    haveₛ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
     exact ⟨y, ⟨hy, least⟩⟩
   case unique =>
     intro s hs x y hx hy

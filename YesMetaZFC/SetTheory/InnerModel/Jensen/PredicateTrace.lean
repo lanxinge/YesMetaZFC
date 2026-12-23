@@ -57,7 +57,7 @@ theoremₛ ja_value_of_prior_l (K) {A B a X} (hX : Ja_value_d A a X)
 theoremₛ ja_value_congr_l (K) {A B a Y}
     (oa : M.IsOrdinal a) (hy : Ja_value_d A a Y)
     (hab : ∀ t, M.mem t Y → (M.mem t A ↔ M.mem t B)) : Ja_value_d B a Y := by
-  obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
+  haveₛ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ := envₛ[a, B, A]
   let φ : UnarySchema 3 := {
     code := closedₛ set! (x y z u) ⟪x ⊆ y → ∀ v, ⌜ja_value_m⌝ₚ(u, x, v) → ⌜ja_value_m⌝ₚ(z, x, v)⟫ }
@@ -91,7 +91,7 @@ theoremₛ ja_next_trace_l (K) {A X Y}
 private theoremₛ ja_step_empty_l (K) {A X Y}
     (ha : ∀ t, ¬ M.mem t A) (hy) : Jh_step_d X Y := by
   let h := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨S, hs, hy⟩ := hy
+  haveₛ⟨S, hs, hy⟩ := hy
   obtain ⟨C, hc⟩ := rd_closure_exists_l K S
   have r := ra_closure_spec_l K hy
   have p := rd_closure_spec_l K hc
@@ -106,7 +106,7 @@ private theoremₛ ja_step_empty_l (K) {A X Y}
 /-- 空谓词的第 a 层与普通 Jensen 层逐层相同。 -/
 theoremₛ ja_empty_l (K) {A a Y}
     (ha hy) : Jh_value_d a Y := by
-  obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
+  haveₛ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : UnarySchema 1 := { code := closedₛ set! (a y) ⟪∀ Y, ⌜ja_value_m⌝ₚ(y, a, Y) → ⌜jh_value_m⌝ₚ(a, Y)⟫ }
   have sat b : φ.denote ρ b ↔ ∀ X, Ja_value_d A b X → Jh_value_d b X := by
@@ -133,7 +133,7 @@ theoremₛ ja_empty_l (K) {A a Y}
 
 theoremₛ ja_value_ordinals_l (K) {A a Y}
     (oa hy) : M.MemberSubset a Y := by
-  obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
+  haveₛ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : UnarySchema 1 := { code := closedₛ set! (a y) ⟪⌜KP.ord0_m⌝ₚ(a) → ∀ z, ⌜ja_value_m⌝ₚ(y, a, z) → a ⊆ z⟫ }
   have hφ b : φ.denote ρ b ↔ (M.IsOrdinal b → ∀ X, Ja_value_d A b X → M.MemberSubset b X) := by
@@ -148,7 +148,7 @@ theoremₛ ja_value_ordinals_l (K) {A a Y}
   obtain ⟨Z, hz⟩ := ja_step_exists_l K A X
   have spec := ja_step_spec_l K hz
   let ψ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
-  obtain_dep ⟨D, hd, hD⟩ := rd_bounded_filter_l h spec.1.1
+  haveₛ⟨D, hd, hD⟩ := rd_bounded_filter_l h spec.1.1
     (ja_step_trans_l K (ja_value_trans_l K hx) hz) spec.2.2 (ja_value_trans_l K hx)
     ψ (jh_env_l c) (fun i => i.elim0)
   have ords t : M.mem t D ↔ M.mem t X ∧ M.IsOrdinal t :=

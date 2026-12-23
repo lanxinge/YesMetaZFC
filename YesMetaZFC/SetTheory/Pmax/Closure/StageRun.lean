@@ -44,8 +44,8 @@ theoremₛ Cl_stage_prefix_d.trans_kp_l (k : M.Models KP)
     fun t s a hs => (g.common t s a (into s hs)).trans (f.common t s a hs),?_⟩
   intro i q e w s iq ie iw is
   have hi := (qd i).mpr ⟨q,iq⟩
-  obtain_dep ⟨p,ip⟩ := (qm i).mp hi
-  obtain_dep ⟨r,ir⟩ := (gm i).mp hi
+  haveₛ⟨p,ip⟩ := (qm i).mp hi
+  haveₛ⟨r,ir⟩ := (gm i).mp hi
   haveₛ p₀ := f.columns .. iq ie ip ir
   haveₛ p₁ := g.columns .. ip ir iw is
   balance [p₁.1, p₀.1]
@@ -60,13 +60,13 @@ theoremₛ Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X'
       Cl_stage_prefix_d α T Qs Gs H As L U A B H' As' L' ∧
       Rd_entry_d α β H' ∧ Rd_entry_d α b As' ∧
       ∀ t f, M.mem t α → (It_map_d L' t α f ↔ Rd_entry_d t f D) := by
-  obtain_dep ⟨η,U,A,B,H',As',L',e,hη,cols,lin,hf,hd,lf,ld,us,hr,ar,lr,er,read⟩ :=
+  haveₛ⟨η,U,A,B,H',As',L',e,hη,cols,lin,hf,hd,lf,ld,us,hr,ar,lr,er,read⟩ :=
     h.toCl_stage_columns_d.append_l CM wf hw h.linear h.heights.1 h.heights.2 h.common_keys.1 h.common_keys.2 new incoming
   have no := KP.mem_irrefl_d K α
   have ord : M.IsOrdinal α := by
-    obtain_dep ⟨i,_,iw⟩ := hw.1.1
-    obtain_dep ⟨Q,iq⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp iw
+    haveₛ⟨i,_,iw⟩ := hw.1.1
+    haveₛ⟨Q,iq⟩ := (h.models.2 i).mp iw
+    haveₛ⟨G,ig⟩ := (h.arrows.2 i).mp iw
     exact (h.diagram i Q G iq ig).order.ordinal
   have preserve {t : M.Domain} (ht : M.mem t α) {P Q R : Prop} (read : P ↔ Q ∨ t = α ∧ R) : P ↔ Q :=
     read.trans ⟨fun a => a.elim id (fun ⟨eq,_⟩ => (no (eq ▸ ht)).elim),Or.inl⟩
@@ -80,7 +80,7 @@ theoremₛ Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X'
     refine ⟨fun t s hs => preserve hs (us t s),fun t k ht => preserve ht (hr t k),
       fun t a ht => preserve ht (ar t a),fun t s f hs => preserve hs (lr t s f),?_⟩
     intro i Q G Q' G' iq ig iq' ig'
-    obtain_dep ⟨Q₀,G₀,r,u,v,iq₀,ig₀,_,_,_,_,qr,gr⟩ := fillₛ read via []
+    haveₛ⟨Q₀,G₀,r,u,v,iq₀,ig₀,_,_,_,_,qr,gr⟩ := read via []
     have eq := h.models.1.2 i Q₀ Q iq₀ iq
     have eq' := h.arrows.1.2 i G₀ G ig₀ ig
     subst Q₀ G₀
@@ -95,9 +95,9 @@ theoremₛ Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X'
   intro t f ht
   refine (lr t α f).trans ⟨?_,fun hf => .inr ⟨rfl,.inr hf⟩⟩
   rintro (⟨r,tag,rf⟩ | ⟨_,⟨rfl,_⟩ | tf⟩)
-  · obtain_dep ⟨i,_,iw⟩ := hw.1.1
-    obtain_dep ⟨Q,iq⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨G,ig⟩ := (h.arrows.2 i).mp iw
+  · haveₛ⟨i,_,iw⟩ := hw.1.1
+    haveₛ⟨Q,iq⟩ := (h.models.2 i).mp iw
+    haveₛ⟨G,ig⟩ := (h.arrows.2 i).mp iw
     exact (no ((h.diagram i Q G iq ig).order.bound t α ⟨r,tag,(h.common_keys.2 r).mpr ⟨f,rf⟩⟩).2).elim
   · exact (no ht).elim
   · exact tf
@@ -114,10 +114,10 @@ theoremₛ Cl_stage_run_d.limit_append_l ..
       (∀ x, M.mem x b ↔ ∃ t a, Rd_entry_d t a As ∧ M.mem x a) ∧
       (∀ t f, M.mem t α → (It_map_d L' t α f ↔ Rd_entry_d t f D)) ∧
       (∀ x, M.mem x X ↔ ∃ t j y, Rd_entry_d t j D ∧ Rd_entry_d y x j) := by
-  obtain_dep ⟨C,table⟩ := h.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inr αΩ) h.linear
+  haveₛ⟨C,table⟩ := h.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inr αΩ) h.linear
     h.heights.1 h.heights.2 h.small h.strict ef
-  obtain_dep ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := α) (C := C)
-  obtain_dep ⟨β,b,F,N,J,X,core,_,small,_,sup,higher,param,fans,move,_,cover⟩ :=
+  haveₛ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := α) (C := C)
+  haveₛ⟨β,b,F,N,J,X,core,_,small,_,sup,higher,param,fans,move,_,cover⟩ :=
     h.toCl_stage_columns_d.simultaneous_limit_l CM wf hw zero hΩ lim h.linear
       h.heights.1 h.heights.2 h.common_keys.1 h.small h.strict ef table legs
   obtain ⟨βΩ,count⟩ := small αΩ
@@ -125,10 +125,10 @@ theoremₛ Cl_stage_run_d.limit_append_l ..
   have incoming : Cl_stage_incoming_d CM ω Ω z α Qs Gs H As E β b F N J X C D := by
     refine ⟨⟨table.function,table.domain⟩,⟨legs.function,legs.domain⟩,?_,?_⟩
     · intro i Q G r Y iq ig ir iy
-      obtain_dep ⟨v,tag,eq,sm,cone,_⟩ := fillₛ fans via []
+      haveₛ⟨v,tag,eq,sm,cone,_⟩ := fans via []
       exact ⟨v,tag,eq,sm,cone.toIt_embedding_d⟩
     · balance via []
-  obtain_dep ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := fillₛ h.append_l via []
+  haveₛ⟨η,U,A,B,H',As',L',hη,out,pre,tip,aTip,edges⟩ := h.append_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

@@ -44,32 +44,32 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
   haveₛ fj := measurable_fully_jonsson_l via [h.omega]
   have ht := meas.1.1
   have lim := fj.2.2.1.isLimitOrdinal
-  obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω
-  obtain_dep ⟨rank,tb,nb,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
+  haveₛ⟨w,iw⟩ := cr_image_total_l hZFC h ω
+  haveₛ⟨rank,tb,nb,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
   have height := cr_rank_height_l hZFC h hE e inj full meas quot iso lo map ib rel
   have bsub := fun x hx => ZF.v_ordinal_mem_l I Z h.rank (sub x hx)
   have fsub : M.MemberSubset F₀ W := by
     intro z hz
-    obtain_dep ⟨i,k,pair⟩ := fn.1.1 z hz
+    haveₛ⟨i,k,pair⟩ := fn.1.1 z hz
     have ik : M.PairMember I i k F₀ := ⟨z,pair,hz⟩
     chaseₛ as hi : M.mem i m
     have hk := sub k (by chaseₛ)
     have upper : ∃ β, M.mem β m ∧ M.mem i β ∧ M.mem k β := by
       rcases ht.wellOrder.linear.compare i hi k hk with eq | lt | gt
-      · obtain_dep ⟨β,hβ,jβ⟩ := lim.2.2 k hk
+      · haveₛ⟨β,hβ,jβ⟩ := lim.2.2 k hk
         exact ⟨β,hβ,(Z.1.eq_of_same_members _ _ eq).symm ▸ jβ,jβ⟩
-      · obtain_dep ⟨β,hβ,kβ⟩ := lim.2.2 k hk
+      · haveₛ⟨β,hβ,kβ⟩ := lim.2.2 k hk
         exact ⟨β,hβ,(ht.mem hβ).transitive k kβ i lt,kβ⟩
-      · obtain_dep ⟨β,hβ,iβ⟩ := lim.2.2 i hi
+      · haveₛ⟨β,hβ,iβ⟩ := lim.2.2 i hi
         exact ⟨β,hβ,iβ,(ht.mem hβ).transitive i iβ k gt⟩
-    obtain_dep ⟨β,hβ,iβ,kβ⟩ := upper
-    obtain_dep ⟨Y,rY⟩ := ZF.v_exists_l I Z (ht.mem hβ)
+    haveₛ⟨β,hβ,iβ,kβ⟩ := upper
+    haveₛ⟨Y,rY⟩ := ZF.v_exists_l I Z (ht.mem hβ)
     obtainₛ Q, prod := ⟪Y × Y⟫ using I
     have hQ := ZF.v_product_mem_l I Z h.rank lim (ZF.v_mem_l I Z rY h.rank hβ) (ZF.v_mem_l I Z rY h.rank hβ) prod
     exact (v_transitive_l I h.rank) Q hQ z ((prod z).mpr
       ⟨i,ZF.v_ordinal_mem_l I Z rY iβ,k,ZF.v_ordinal_mem_l I Z rY kβ,pair⟩)
-  obtain_dep ⟨H',_,readH⟩ := cr_rank_trace_l hZFC h hE e inj full fj.2.1 fj.2.2.1 fj.2.2.2.1 quot lo map rel iH bsub
-  obtain_dep ⟨g',_,readG⟩ := fillₛ cr_rank_trace_l via [fj.2.1, fj.2.2.1, fj.2.2.2.1]
+  haveₛ⟨H',_,readH⟩ := cr_rank_trace_l hZFC h hE e inj full fj.2.1 fj.2.2.1 fj.2.2.2.1 quot lo map rel iH bsub
+  haveₛ⟨g',_,readG⟩ := cr_rank_trace_l via [fj.2.1, fj.2.2.1, fj.2.2.2.1]
   haveₛ subH := cr_image_subset_l via [iH]
   haveₛ subg := cr_image_subset_l via [ib]
   have rawOrd := v_ordinal_l I₁ rank
@@ -93,52 +93,52 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
       Cr_rank_copy_d hZFC h e q j F r y ∧ Rd_entry_d p r g := by
     constructor
     · rintro ⟨z,hz,zg⟩
-      obtain_dep ⟨a,ag,az⟩ := (readG z).mp zg
+      haveₛ⟨a,ag,az⟩ := (readG z).mp zg
       have hzD := (rel.right _).mpr ⟨_,az⟩
       have hxy := KPair_d.mem_l E hz lo.transitive hzD
-      obtain_dep ⟨p,px⟩ := (rel.right _).mp hxy.1
-      obtain_dep ⟨r,ry⟩ := (rel.right _).mp hxy.2
+      haveₛ⟨p,px⟩ := (rel.right _).mp hxy.1
+      haveₛ⟨r,ry⟩ := (rel.right _).mp hxy.2
       exact_pack ⟨p,r,px,ry,a,(pair px ry az).mpr hz,ag⟩
     · rintro ⟨p,r,px,ry,a,ha,ag⟩
-      obtain_dep ⟨z,az⟩ := (rel.left _).mp (subg _ ag)
+      haveₛ⟨z,az⟩ := (rel.left _).mp (subg _ ag)
       exact ⟨z,(pair px ry az).mp ha,(readG z).mpr ⟨a,ag,az⟩⟩
   let J := kp_pair_l (ZF.modelsKP hE)
   have fn' : Fn0_d (e m) H' g' := by
     refine ⟨?_,?_,?_⟩
     · intro z zg
-      obtain_dep ⟨a,ag,az⟩ := (readG z).mp zg
-      obtain_dep ⟨p,r,pr⟩ := bij.1.1.1.1 a ag
+      haveₛ⟨a,ag,az⟩ := (readG z).mp zg
+      haveₛ⟨p,r,pr⟩ := bij.1.1.1.1 a ag
       have edge : Rd_entry_d p r g := ⟨a,pr,ag⟩
       have pt := bij.1.1.input_mem_of_pairMember edge
       have rH := bij.1.1.output_mem_of_pairMember edge
-      obtain_dep ⟨x,px⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank pt)
-      obtain_dep ⟨y,ry⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank (subH _ rH))
+      haveₛ⟨x,px⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank pt)
+      haveₛ⟨y,ry⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank (subH _ rH))
       exact ⟨x,on px |>.mp pt,y,(readH _).mpr ⟨_,rH,ry⟩,(pair px ry az).mp pr⟩
     · intro x hx
-      obtain_dep ⟨p,px⟩ := (rel.right _).mp ((height x).mpr hx).1
+      haveₛ⟨p,px⟩ := (rel.right _).mp ((height x).mpr hx).1
       chaseₛ [bij] at p as ⟨r,rH,pr⟩
-      obtain_dep ⟨y,ry⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank (subH _ rH))
+      haveₛ⟨y,ry⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank (subH _ rH))
       balance via []
     · intro x _ y _ z _ xy xz
-      obtain_dep ⟨p,r,px,ry,pr⟩ := (reads _ _).mp xy
-      obtain_dep ⟨s,t,sx,tz,st⟩ := (reads _ _).mp xz
+      haveₛ⟨p,r,px,ry,pr⟩ := (reads _ _).mp xy
+      haveₛ⟨s,t,sx,tz,st⟩ := (reads _ _).mp xz
       have eq := (rel.compare p s x x px sx).1.mpr rfl
       balance [rel.compare]
   refine_pack ⟨H',g',fun x hx => ?_,⟨⟨by balance [fn0_function_l] ,?_⟩,?_⟩,?_,readH,reads⟩
   · balance via []
   · intro x y z xz yz
-    obtain_dep ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
-    obtain_dep ⟨s,t,sy,tz,st⟩ := (reads _ _).mp yz
+    haveₛ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
+    haveₛ⟨s,t,sy,tz,st⟩ := (reads _ _).mp yz
     have eq := (rel.compare r t z z rz tz).1.mpr rfl
     balance [rel.compare]
   · intro y hy
-    obtain_dep ⟨r,rH,ry⟩ := (readH _).mp hy
-    obtain_dep ⟨p,pt,pr⟩ := bij.2 r rH
-    obtain_dep ⟨x,px⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank pt)
+    haveₛ⟨r,rH,ry⟩ := (readH _).mp hy
+    haveₛ⟨p,pt,pr⟩ := bij.2 r rH
+    haveₛ⟨x,px⟩ := (rel.left _).mp (ZF.v_ordinal_mem_l I₁ NZ rank pt)
     chaseₛ
   · intro x y z w xy xz yw
-    obtain_dep ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
-    obtain_dep ⟨s,t,sy,tw,st⟩ := (reads _ _).mp yw
+    haveₛ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
+    haveₛ⟨s,t,sy,tw,st⟩ := (reads _ _).mp yw
     balance [rel.compare, inc.2, bij.1.1]
 
 end YesMetaZFC.SetTheory.Stationary
@@ -172,7 +172,7 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
   have tb := v_transitive_l I₁ rank
   let s₀ : (rt_model_l b nb).Domain := ⟨s,(rel.left _).mpr ⟨_,ps⟩⟩
   let S₀ : (rt_model_l D nd).Domain := ⟨S,(rel.right _).mpr ⟨_,ps⟩⟩
-  obtain_dep ⟨Y,y⟩ := Relative.ja_value_exists_l S (ZF.models_kpi_l hE) α
+  haveₛ⟨Y,y⟩ := Relative.ja_value_exists_l S (ZF.models_kpi_l hE) α
   have rN := Relative.ja_local_equation_l NZ tb nb zb s₀ (ZF.v_ordinal_subset_l I₁ NZ rank) lev
   have rE := Relative.ja_local_equation_l hE td nd zd S₀ (fun x hx => ((height x).mpr hx).1) y
   have on {p x} (px : Cr_rank_copy_d hZFC h e q j f p x) : (N).mem p t ↔ E.mem x α :=
@@ -210,12 +210,12 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
   refine ⟨Y,y,Xb,fun x => ⟨?_,?_⟩⟩
   · intro hx
     rcases (rE x).mp hx with hs | ⟨i,hi,V,T,lv,st,xt⟩
-    · obtain_dep ⟨p,px⟩ := (rel.right _).mp (td S S₀.property x hs)
+    · haveₛ⟨p,px⟩ := (rel.right _).mp (td S S₀.property x hs)
       exact ⟨p,(rN p).mpr (Or.inl ((rel.compare p s x S px ps).2.mpr hs)),px⟩
-    · obtain_dep ⟨a,ai⟩ := (rel.right _).mp i.property
-      obtain_dep ⟨U,uv⟩ := (rel.right _).mp V.property
-      obtain_dep ⟨W,wt⟩ := (rel.right _).mp T.property
-      obtain_dep ⟨p,px⟩ := (rel.right _).mp (td T.val T.property x xt)
+    · haveₛ⟨a,ai⟩ := (rel.right _).mp i.property
+      haveₛ⟨U,uv⟩ := (rel.right _).mp V.property
+      haveₛ⟨W,wt⟩ := (rel.right _).mp T.property
+      haveₛ⟨p,px⟩ := (rel.right _).mp (td T.val T.property x xt)
       let a₀ : (rt_model_l b nb).Domain := ⟨a,(rel.left _).mpr ⟨_,ai⟩⟩
       let U₀ : (rt_model_l b nb).Domain := ⟨U,(rel.left _).mpr ⟨_,uv⟩⟩
       let W₀ : (rt_model_l b nb).Domain := ⟨W,(rel.left _).mpr ⟨_,wt⟩⟩
@@ -224,9 +224,9 @@ theoremₛ cr_rank_relative_l (hE : E.Models ZF)
   · rintro ⟨p,hp,px⟩
     rcases (rN p).mp hp with hs | ⟨a,ha,U,W,lv,st,pw⟩
     · exact (rE x).mpr (Or.inl ((rel.compare p s x S px ps).2.mp hs))
-    · obtain_dep ⟨i,ai⟩ := (rel.left _).mp a.property
-      obtain_dep ⟨V,uv⟩ := (rel.left _).mp U.property
-      obtain_dep ⟨T,wt⟩ := (rel.left _).mp W.property
+    · haveₛ⟨i,ai⟩ := (rel.left _).mp a.property
+      haveₛ⟨V,uv⟩ := (rel.left _).mp U.property
+      haveₛ⟨T,wt⟩ := (rel.left _).mp W.property
       let i₀ : (rt_model_l D nd).Domain := ⟨i,(rel.right _).mpr ⟨_,ai⟩⟩
       let V₀ : (rt_model_l D nd).Domain := ⟨V,(rel.right _).mpr ⟨_,uv⟩⟩
       let T₀ : (rt_model_l D nd).Domain := ⟨T,(rel.right _).mpr ⟨_,wt⟩⟩

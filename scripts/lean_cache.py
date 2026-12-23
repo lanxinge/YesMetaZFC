@@ -42,14 +42,30 @@ def sources(root: Path) -> list[Path]:
     return [root / "YesMetaZFC.lean", *modules]
 
 
-def build_all(root: Path, kind: str, *, no_build: bool = False) -> None:
+def build_all(root: Path, kind: str, *, no_build: bool = False,
+              reuse: bool = False, scope: str | None = None) -> None:
     targets = ["+" + p.relative_to(root).with_suffix("").as_posix().replace("/", ".")
                for p in sources(root)]
+    if scope:
+        prefix = "+" + scope
+        targets = [m for m in targets if m == prefix or m.startswith(prefix + ".")]
+        if not targets:
+            raise ValueError(f"找不到模块或子模块：{scope}")
     options = ["--wfail", *(["--no-build"] if no_build else []), "build"]
     print(f"{'验证缓存' if no_build else '构建'}：{len(targets)} 个 Lean 模块", flush=True)
     # 对象目标已经依赖本模块的 leanArts；静态库和共享库仍使用原来的库入口。
     if kind == "full":
-        targets = [*NATIVE_TARGETS, *(f"{m}:o" for m in targets)]
+        targets = [*([] if scope else NATIVE_TARGETS), *(f"{m}:o" for m in targets)]
+    if reuse:
+        if no_build:
+            raise ValueError("只读检查不应启动批量编译器")
+        if __package__:
+            from .lean_reuse import run_batch
+        else:
+            from lean_reuse import run_batch
+        run(root, "lake", "--dir=tools/LeanBatch", "--wfail", "build")
+        run_batch(root, targets)
+        return
     # 同一 Lake 进程共享依赖图。Windows 为 elan 转发后的命令留出空间；
     # Unix 的 ARG_MAX 则由参数和环境共同占用。
     if os.name == "nt":
@@ -112,6 +128,25 @@ def confined(path: Path, root: Path) -> Path:
     return resolved
 
 
+def refresh_libs(root: Path) -> None:
+    """只刷新 ProofSearch 的精确模块清单，避免把同目录下的下游证明并入共享库。"""
+    roots = ["YesMetaZFC.Tactic.Core", "YesMetaZFC.Tactic.Chase"]
+    output = run(root, "lake", "--wfail", "--json", "query",
+                 *(f"+{n}:transImports" for n in roots), capture=True)
+    deps = [json.loads(line) for line in output.splitlines()]
+    modules = sorted(set(roots).union(*deps))
+    if len(deps) != len(roots) or any(not m.startswith("YesMetaZFC.Tactic.") for m in modules):
+        raise ValueError("检索层依赖发生变化，请检查 Core 和 Chase 的导入边界")
+    path = root / "lakefile.toml"
+    text = path.read_text(encoding="utf-8")
+    start = text.index("globs = [\n", text.index('name = "ProofSearch"')) + len("globs = [\n")
+    end = text.index("\n]", start)
+    updated = text[:start] + "\n".join(f'  "{m}",' for m in modules) + text[end:]
+    if updated != text:
+        path.write_text(updated, encoding="utf-8", newline="\n")
+    print(f"ProofSearch：{len(modules)} 个模块")
+
+
 def precompiled_files(root: Path, build: Path) -> set[PurePosixPath]:
     """由 Lake 确定预编译库的对象、库内导入的插件和跨库导入的共享库。"""
     config = tomllib.loads((root / "lakefile.toml").read_text(encoding="utf-8"))
@@ -122,10 +157,12 @@ def precompiled_files(root: Path, build: Path) -> set[PurePosixPath]:
 
     files = set()
     for lib in config.get("lean_lib", []):
-        if not lib.get("precompileModules", False):
+        per_module = lib.get("precompileModules", False)
+        if not (per_module or lib.get("precompileLibrary", False)):
             continue
         name = lib["name"]
-        roots = lib.get("roots", [name])
+        # 库级预编译只在跨库导入时加载整库。本层内部不依赖逐模块动态库。
+        roots = lib.get("roots", [name]) if per_module else []
         modules, *imports = query(f"{name}:modules", *(f"+{m}:precompileImports" for m in roots))
         plugins = set(modules) & {m for group in imports for m in group}
         for file in query(f"{name}:shared", *(f"+{m}:o.export" for m in modules),
@@ -341,9 +378,13 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=ROOT, help="项目根目录")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("info", help="显示当前缓存标识")
+    commands.add_parser("refresh-libs", help="根据当前导入刷新检索层共享库")
     build = commands.add_parser("build", help="检查全部独立模块")
-    build.add_argument("--native", action="store_true", help="另构建静态库与共享库")
-    build.add_argument("--no-build", action="store_true", help="只验证目标已存在，不允许重编译")
+    build.add_argument("--native", action="store_true", help="编译原生对象，全源时另构建静态库与共享库")
+    build.add_argument("--scope", metavar="MODULE", help="只选择此模块及同一名称前缀下的子模块")
+    mode = build.add_mutually_exclusive_group()
+    mode.add_argument("--reuse", action="store_true", help="在同一轮 Lake 构建内复用有序导入前缀")
+    mode.add_argument("--no-build", action="store_true", help="只验证目标已存在，不允许重编译")
     for command in ("pack", "get", "restore"):
         subparser = commands.add_parser(command)
         subparser.add_argument("--kind", choices=("lean", "full"), default="lean")
@@ -358,9 +399,11 @@ def main() -> None:
     root = args.root.resolve()
     if args.command == "info":
         print(json.dumps(identity(root), ensure_ascii=False, indent=2))
+    elif args.command == "refresh-libs":
+        refresh_libs(root)
     elif args.command == "build":
         kind = "full" if args.native else "lean"
-        build_all(root, kind, no_build=args.no_build)
+        build_all(root, kind, no_build=args.no_build, reuse=args.reuse, scope=args.scope)
     elif args.command == "pack":
         pack_cache(root, args.output or root / "tmp/lean-cache", args.kind, allow_dirty=args.allow_dirty)
     elif args.command == "get":

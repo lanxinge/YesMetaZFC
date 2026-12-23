@@ -16,15 +16,15 @@ variable (tx : M.TransitiveSet X) (ty : M.TransitiveSet Y) (f : Spred_s1_emb_d I
 include tx ty f
 
 theoremₛ Spred_s1_emb_d.bounded_l : Ra_delta_map_d k X Y j := by
-  obtain_dep ⟨_,_,_,_,sx,sy,map⟩ := f
+  haveₛ⟨_,_,_,_,sx,sy,map⟩ := f
   exact ⟨map.inject,fun {_ _} d c => map.s0_l.base_l I k sx sy tx ty d c⟩
 
 theoremₛ Spred_s1_emb_d.exists_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
     (image : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
     (∃ x, M.mem x X ∧ φ.denote ρ x) ↔ ∃ y, M.mem y Y ∧ φ.denote η y := by
-  obtain_dep ⟨c,R,d,S,sx,sy,map⟩ := f
-  obtain_dep ⟨a,ax⟩ := sx.1.2.1
-  obtain_dep ⟨b,by'⟩ := sy.1.2.1
+  haveₛ⟨c,R,d,S,sx,sy,map⟩ := f
+  haveₛ⟨a,ax⟩ := sx.1.2.1
+  haveₛ⟨b,by'⟩ := sy.1.2.1
   let u : Env (smdl_structure_l I (R := R) sx.1.2.1) n :=
     ⟨fun i => ⟨ρ.bound i,by chaseₛ⟩,fun _ => ⟨a,ax⟩⟩
   let v : Env (smdl_structure_l I (R := S) sy.1.2.1) n :=

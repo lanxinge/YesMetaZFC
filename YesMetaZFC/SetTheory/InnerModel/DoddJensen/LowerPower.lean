@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureComparison
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistorySubsets
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低部的序数幂集迹
 
@@ -21,10 +22,10 @@ theoremₛ Dj_history_d.fixed_power_l (Z : M.Models ZF)
     Rd_entry_d P P f ∧ ∀ x, M.mem x P ↔ M.mem x B ∧ M.MemberSubset x r := by
   let k := ZF.modelsKP Z
   let Kp := ZF.models_kpi_l Z
-  obtain_dep ⟨st, C, src⟩ := h.stages i a A N c R si
-  obtain_dep ⟨en, E, dst⟩ := h.stages j b B W d S sj
-  obtain_dep ⟨_, _, hA⟩ := st.level
-  obtain_dep ⟨_, _, hB⟩ := en.level
+  haveₛ⟨st, C, src⟩ := h.stages i a A N c R si
+  haveₛ⟨en, E, dst⟩ := h.stages j b B W d S sj
+  haveₛ⟨_, _, hA⟩ := st.level
+  haveₛ⟨_, _, hB⟩ := en.level
   have move := (h.elementary_l Z).arrows i j f c A C R d B E S ij si.2.2.1 sj.2.2.1 src.2 dst.2
   chaseₛ [move.inject] at P as ⟨P', hP', pp⟩
   have tx := ja_value_trans_l Kp hA
@@ -47,7 +48,7 @@ theoremₛ Dj_iterate_d.subsets_l (Z) {D X U i a Y W C}
     (p : Dj_iterate_d (ZF.modelsKP Z) D X U i a Y W) (sub : M.MemberSubset C D) :
     M.mem C X ↔ M.mem C Y := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨α, L, Q, G, K, V, c, R, ha, p, si⟩ := p
+  haveₛ⟨α, L, Q, G, K, V, c, R, ha, p, si⟩ := p
   have h := (dj_history0_iff_l k).mp p
   have oa := h.diagram.order.ordinal
   obtainₛ z, zero := ⟪∅[M]⟫
@@ -55,7 +56,7 @@ theoremₛ Dj_iterate_d.subsets_l (Z) {D X U i a Y W C}
   have hz := oa.empty_mem_of_nonempty k ⟨i, hi⟩ zero
   have zi : z = i ∨ M.mem z i :=
     (oa.compare_eq_l Z.1 hz hi).elim Or.inl (fun t => t.elim Or.inr (fun h => (zero i h).elim))
-  obtain_dep ⟨b, A, B, d, S, sz⟩ := h.at_l hz
+  haveₛ⟨b, A, B, d, S, sz⟩ := h.at_l hz
   obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   balance [h.subsets_l]
 
@@ -66,8 +67,7 @@ theoremₛ dj_bounded_subsets_compare_l (Z) {D X U E Y V}
       (∀ C, M.MemberSubset C D → M.MemberSubset C E → M.mem C Y → M.mem C X) := by
   let K := ZF.models_kpi_l Z
   obtainₛ o, zero := ⟪∅[M]⟫
-  obtain_dep ⟨δ, X', U', Y', V', _, _, s, t, a⟩ :=
-    dj_compare_l Z (Structure.IsOrdinal.of_no_members zero) p q
+  haveₛ⟨δ, X', U', Y', V', _, _, s, t, a⟩ := dj_compare_l Z (Structure.IsOrdinal.of_no_members zero) p q
   rcases a with ⟨_, _, _, _, le, hx, hy, _⟩ | ⟨_, _, _, _, le, hy, hx, _⟩
   · exact .inl fun C cd ce cx => (t.subsets_l Z ce).mpr (ja_value_mono_l K le hx hy C ((s.subsets_l Z cd).mp cx))
   · exact .inr fun C cd ce cy => (s.subsets_l Z cd).mpr (ja_value_mono_l K le hy hx C ((t.subsets_l Z ce).mp cy))

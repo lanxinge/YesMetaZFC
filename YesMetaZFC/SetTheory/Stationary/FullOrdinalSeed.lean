@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.FullOrdinalSeedSyntax
 import YesMetaZFC.SetTheory.Stationary.FullSeedCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全塔中的统一低序数副本
 
@@ -33,9 +34,9 @@ theoremₛ ft_ordinal_rep_l {A Y β} (hA : G A) (hY : M.IsUnionOf Y A)
     t.condition = A ∧
     (∀ z α, M.PairMember I z α t.graph ↔ M.mem z A ∧ Fo_trace_d β z α) ∧
     Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic t) := by
-  obtain_dep ⟨_, f, _, fn, graph⟩ := fo_trace_function_l Z hβ A
+  haveₛ⟨_, f, _, fn, graph⟩ := fo_trace_function_l Z hβ A
   let t : Ft_rep_m I G := ⟨A, Y, hY, f, fn.1, fn.2.1, hA⟩
-  obtain_dep ⟨s, hs, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
+  haveₛ⟨s, hs, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   have belowS : Ft_le_d (M := M) A s.condition := by rw [hs]; exact ft_le_refl_l hY
   let r : Fin 2 → Ft_rep_m I G := Fin.cases s (fun _ => t)
   let η : Env (N) 2 := ⟨fun i => ft_class_l Z order generic (r i), fun _ => ft_class_l Z order generic t⟩
@@ -44,7 +45,7 @@ theoremₛ ft_ordinal_rep_l {A Y β} (hA : G A) (hY : M.IsUnionOf Y A)
   have holds : Ft_holds_d Z (source_core_l φ) r β := by
     refine ⟨A, hA, Fin.cases belowS (fun _ => ft_le_refl_l hY), fun z hz => ?_⟩
     chaseₛ [fn] at z as ⟨α, _, hza⟩
-    obtain_dep ⟨X, cap, type⟩ := ((graph z α).mp hza).2
+    haveₛ⟨X, cap, type⟩ := ((graph z α).mp hza).2
     let w : Fin 2 → M.Domain := Fin.cases X (fun _ => α)
     refine ⟨w, by rowₛ [(seed.eval_l I Z.1 belowS hz X).mpr cap, (t.eval_at_l I Z.1 hz).mpr hza], ?_⟩
     exact (source_core_sat_l φ (⟨w, fun _ => β⟩ : Env M 2)).mpr
@@ -59,7 +60,7 @@ theoremₛ ft_ordinal_trace_l .. {t} (hβ)
     (sub : M.MemberSubset β t.support)
     (graph : ∀ z α, M.PairMember I z α t.graph ↔ M.mem z t.condition ∧ Fo_trace_d β z α) :
     Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic t) := by
-  obtain_dep ⟨u, hu, read, copy⟩ := fillₛ ft_ordinal_rep_l via [t.generic, t.union]
+  haveₛ⟨u, hu, read, copy⟩ := ft_ordinal_rep_l via [t.generic, t.union]
   have below : Ft_le_d (M := M) t.condition u.condition := by rw [hu]; exact ft_le_refl_l t.union
   have eq : Ft_eq_d I t u := by
     refine ⟨t.condition, t.generic, ft_le_refl_l t.union, below, fun z hz => ?_⟩
@@ -73,14 +74,14 @@ theoremₛ ft_ordinal_trace_l .. {t} (hβ)
 /-- 每个严格低于塔高的序数都有实际副本。 -/
 theoremₛ ft_ordinal_total_l (hδ : M.IsLimitOrdinal δ) {β} (hβ : M.mem β δ) :
     ∃ q : (N).Domain, Ft_ordinal_d hZFC order generic β q := by
-  obtain_dep ⟨A, Y, hA, hY, sub⟩ := fillₛ ft_generic_support_l via [ZF.v_ordinal_mem_l I Z hV hβ]
+  haveₛ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l via [ZF.v_ordinal_mem_l I Z hV hβ]
   balance via [(fillₛ ft_ordinal_rep_l via [hδ.1.mem hβ])]
 
 /-- 同一地面序数的所有支撑与所有实际坍塌给出同一个商对象。 -/
 theoremₛ ft_ordinal_unique_l {β} {q r}
     (h : Ft_ordinal_d hZFC order generic β q) (k : Ft_ordinal_d hZFC order generic β r) : q = r := by
-  obtain_dep ⟨_, s, seedS, typeS⟩ := h
-  obtain_dep ⟨_, t, seedT, typeT⟩ := k
+  haveₛ⟨_, s, seedS, typeS⟩ := h
+  haveₛ⟨_, t, seedT, typeT⟩ := k
   have eq : ft_class_l Z order generic s = ft_class_l Z order generic t := NZ.1.eq_of_same_members _ _
     (fun p => (ft_seed_exact_l hZFC hω hV carrier order generic seedS p).trans
       (ft_seed_exact_l hZFC hω hV carrier order generic seedT p).symm)
@@ -92,17 +93,17 @@ theoremₛ ft_ordinal_value_l {α β : M.Domain} {s : Ft_rep_m I G} {q F p r : (
     (iso : Mc_iso_d (M := N) (ft_class_l Z order generic s) q F)
     (hα : M.mem α β) (image : Ft_image_d Z order generic α p) (edge : Rd_entry_d (M := N) p r F) :
     Ft_ordinal_d hZFC order generic α r := by
-  obtain_dep ⟨t, _, _, seedT⟩ := ft_seed_rep_l I Z s.generic s.union
+  haveₛ⟨t, _, _, seedT⟩ := ft_seed_rep_l I Z s.generic s.union
     (fun x hx => seed.1 x (hβ.transitive α hα x hx))
   have cut (v : (N).Domain) : (N).mem v (ft_class_l Z order generic t) ↔
       (N).mem v (ft_class_l Z order generic s) ∧ (N).mem v p := by
     constructor
     · intro hv
-      obtain_dep ⟨γ, hγ, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seedT v).mp hv
+      haveₛ⟨γ, hγ, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seedT v).mp hv
       exact ⟨(ft_seed_exact_l hZFC hω hV carrier order generic seed v).mpr
         ⟨γ, hβ.transitive α hα γ hγ, jγ⟩, (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jγ image).mpr hγ⟩
     · rintro ⟨hv, vp⟩
-      obtain_dep ⟨γ, _, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed v).mp hv
+      haveₛ⟨γ, _, jγ⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed v).mp hv
       exact (ft_seed_exact_l hZFC hω hV carrier order generic seedT v).mpr
         ⟨γ, (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jγ image).mp vp, jγ⟩
   obtainₛ f from fo_iso_predecessors_l NZ iso ordinal.transitive edge cut
@@ -112,15 +113,15 @@ theoremₛ ft_ordinal_value_l {α β : M.Domain} {s : Ft_rep_m I G} {q F p r : (
 theoremₛ ft_ordinal_pred_l {β} {q}
     (copy : Ft_ordinal_d hZFC order generic β q) (r : (N).Domain) :
     (N).mem r q ↔ ∃ α, M.mem α β ∧ Ft_ordinal_d hZFC order generic α r := by
-  obtain_dep ⟨hβ, s, seed, ordinal, F, iso⟩ := copy
+  haveₛ⟨hβ, s, seed, ordinal, F, iso⟩ := copy
   constructor
   · intro hr
-    obtain_dep ⟨p, edge⟩ := iso.onto r hr
-    obtain_dep ⟨α, hα, image⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mp
+    haveₛ⟨p, edge⟩ := iso.onto r hr
+    haveₛ⟨α, hα, image⟩ := (ft_seed_exact_l hZFC hω hV carrier order generic seed p).mp
       (iso.function.bound_l edge).1
     exact ⟨α, hα, by balance [ft_ordinal_value_l]⟩
   · rintro ⟨α, hα, copyα⟩
-    obtain_dep ⟨p, image⟩ := ft_image_total_l Z order generic α
+    haveₛ⟨p, image⟩ := ft_image_total_l Z order generic α
     have hp := (fillₛ ft_seed_exact_l via [hV, seed, p]).mpr ⟨α, hα, image⟩
     chaseₛ [iso.function, hp] at p as ⟨v, hv, edge⟩
     have copyV := ft_ordinal_value_l hZFC hω hV carrier order generic hβ seed ordinal iso hα image edge
@@ -142,7 +143,7 @@ theoremₛ ft_ordinal_member_l {α β} {p q}
     (N).mem p q ↔ M.mem α β := by
   constructor
   · intro hpq
-    obtain_dep ⟨γ, hγ, hc⟩ := (fillₛ ft_ordinal_pred_l via [hV, hb, p]).mp hpq
+    haveₛ⟨γ, hγ, hc⟩ := (fillₛ ft_ordinal_pred_l via [hV, hb, p]).mp hpq
     exact (ft_ordinal_injective_l hZFC hω hV carrier order generic hc ha) ▸ hγ
   · exact fun h => (fillₛ ft_ordinal_pred_l via [hV, hb, p]).mpr ⟨α, h, ha⟩
 

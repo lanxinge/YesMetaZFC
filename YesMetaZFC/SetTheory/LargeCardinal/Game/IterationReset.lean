@@ -27,7 +27,7 @@ theoremₛ Tg_reset_native_d.iteration_l
     ∃ w b, Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A w b ∧ Tg_iteration_next_d hZF ω c₀ x v w a b := by
   have low : M.PairMember I (v 14) (ι.bound 24).val.val (v 1) :=
     Eq.mpr (congrArg (fun z => M.PairMember I (v 14) z (v 1)) (eq 24)) h.request.below
-  obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,j₁,H₁,ST₁,QT₁,GT₁,q₁,_,mid,first,node₁,edge₁,identity,_,_,history₁,rows₁,codes₁,maps₁,_,_,_,_,_,_,ρ,_,request,_,length_empty,short_empty,tag_empty,graph_empty,tree_eq,_,_,L,W,r,_,code,_,X,K,R₁,F,c₁,d₁,Y,S,j₀,κ₁,U₁,D₁,u₁,_,
+  haveₛ⟨θ,T₁,Q₁,G₁,E₁,j₁,H₁,ST₁,QT₁,GT₁,q₁,_,mid,first,node₁,edge₁,identity,_,_,history₁,rows₁,codes₁,maps₁,_,_,_,_,_,_,ρ,_,request,_,length_empty,short_empty,tag_empty,graph_empty,tree_eq,_,_,L,W,r,_,code,_,X,K,R₁,F,c₁,d₁,Y,S,j₀,κ₁,U₁,D₁,u₁,_,
     V,Γ,k,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,P,R₂,j₂,q₂,p₂,_,_,_,_,θ₂,T₂,Q₂,G₂,E₂,Λ₂,H₂,ST₂,QT₂,GT₂,u₂,Y₂,β₂,B₂,σ₂,χ₂,φ,Uc,Vc,Dc,t,tree₂,second,critical,qn₂,edge₂,_,_,lf₂,levels₂,_,history₂,rows₂,codes₂,maps₂,last,bound₂,_,
     Aₚ,Qₚ,Bₚ,eₚ,Dₚ,Bp,tₚ,_,_,_,_,_,_,_,_,model,w₂,η₂,C₂,_,_,_,context,nd,ι₂,ε₂,_,_,_,_,_,_,_,z₂,_,_,_,_,_,_,_,_,_,_,_,_,_,Aq,Uq,Dq,rq,mq,bq,hq,qq,_,_,_,_,ready⟩ := reset
   have empty_a : a 23 = a 1 :=

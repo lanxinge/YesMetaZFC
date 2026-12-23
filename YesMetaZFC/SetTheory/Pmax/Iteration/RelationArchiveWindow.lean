@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryNumericRank
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRankBound
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryAnchor
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryArchiveCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryFixedRank
 /-! # 从原坏窗口构造带共同秩界的单实数 -/
@@ -42,9 +43,9 @@ theoremₛ il_bad_window_ranked_real_l
       (M.mem α A₀ → w 4 = α) ∧ (M.mem z A₀ → w 8 = z) ∧ (M.mem κ A₀ → w 9 = κ) ∧
       (M.mem J A₀ → w 10 = J) ∧ (M.mem i A₀ → w 17 = i) ∧ (M.mem a A₀ → w 18 = a) ∧
       (M.mem c A₀ → w 21 = c) := by
-  obtain_dep ⟨N,K,H',d',Y',S',j',b',f',new,root',steps',limits',id',dst',ij',ab',bad',tV,nV,kV,hV,bV,fV⟩ :=
-    (fillₛ il_numeric_bad_l via [])
-  obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := fillₛ il_history0_rank_l via []
+  haveₛ⟨N,K,H',d',Y',S',j',b',f',new,root',steps',limits',id',dst',ij',ab',bad',tV,nV,kV,hV,bV,fV⟩ :=
+    il_numeric_bad_l via []
+  haveₛ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := il_history0_rank_l via []
   let v : Fin 22 → M.Domain := fun k => [U₀,ω,L,C,α,T,N,K,z,κ,J,H',D,W,A,U,B,i,a,b',f',c].get k
   have cols : Il_bad_cols_d kp v :=
     ⟨zα,empty,root',end',(hist.bad_code_l Z end'.predecessor_mem ij' ab' id' dst').mpr bad'⟩
@@ -62,10 +63,10 @@ theoremₛ il_bad_window_ranked_real_l
     refine Fin.cases (up U uU) (Fin.cases (up B bU) (Fin.cases (up₀ i (tr α aV i end'.predecessor_mem)) ?_))
     refine Fin.cases (up₀ a (tr X xV a aa)) (Fin.cases (up₀ b' bV) (Fin.cases (up₀ f' fV) (Fin.cases (up₀ c rV) ?_)))
     exact fun k : Fin 0 => Fin.elim0 k
-  obtain_dep ⟨r,p,B,D₀,R₀,F,o,g,w,s,_,sub,_,iso,op,tuple,check,entries,fix,test,ext,hr⟩ :=
-    (fillₛ il_bad_history_ranked_real_l via [ref.transitive])
-  obtain_dep ⟨n,num,_⟩ := hr.number_l kp ord
-  obtain_dep ⟨h,anchor,match'⟩ := il_anchor_exists_l kp ref iso sub
+  haveₛ⟨r,p,B,D₀,R₀,F,o,g,w,s,_,sub,_,iso,op,tuple,check,entries,fix,test,ext,hr⟩ :=
+    il_bad_history_ranked_real_l via [ref.transitive]
+  haveₛ⟨n,num,_⟩ := hr.number_l kp ord
+  haveₛ⟨h,anchor,match'⟩ := il_anchor_exists_l kp ref iso sub
   exact_pack ⟨r,D₀,R₀,o,n,h,p,B,F,w,s,test,ext,num,anchor,match',iso,op,tuple,check,entries,sub,
     fix 1,fix 2,fix 3,fix 4,fix 8,fix 9,fix 10,fix 17,fix 18,fix 21⟩
 
@@ -109,9 +110,9 @@ theoremₛ il_bad_window_param_archive_l
     (want : List (Fin 22 × M.Domain))
     (fixed : ∀ q ∈ want, q ∈ il_archive_window_slots_m ω L C α z κ J i a c ∧ M.mem q.2 A₀) :
     Il_param_archive_d I ω P θ A₀ want := by
-  obtain_dep ⟨r,D₀,R₀,o,F,H',p,B,K,w,v,test,ext,rank',match',cp,iso,_,_,_,read,_,
+  haveₛ⟨r,D₀,R₀,o,F,H',p,B,K,w,v,test,ext,rank',match',cp,iso,_,_,_,read,_,
     h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈,h₂₁⟩ :=
-    (fillₛ il_bad_window_ranked_real_l via [])
+    il_bad_window_ranked_real_l via []
   have slots : ∀ q ∈ il_archive_window_slots_m ω L C α z κ J i a c, M.mem q.2 A₀ → w q.1 = q.2 := by
     simp only [il_archive_window_slots_m,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
     exact_pack ⟨h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈,h₂₁⟩
@@ -141,8 +142,8 @@ theoremₛ il_bad_cols_window_l (Z₀ : M.Models ZF) {ω L C P α z κ J i a c X
       w 9 = κ ∧ w 10 = J ∧ w 17 = i ∧ w 18 = a ∧ w 21 = c := by
     simpa only [il_archive_window_slots_m,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
       using agree
-  obtain_dep ⟨h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈,h₂₁⟩ := same
-  obtain_dep ⟨zα,empty,root,end',hist⟩ := cols
+  haveₛ⟨h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈,h₂₁⟩ := same
+  haveₛ⟨zα,empty,root,end',hist⟩ := cols
   change M.mem (w 8) (w 4) at zα
   change (∀ x, ¬ M.mem x (w 8)) at empty
   change Rd_entry_d (w 8) (w 21) (w 6) at root
@@ -154,8 +155,8 @@ theoremₛ il_bad_cols_window_l (Z₀ : M.Models ZF) {ω L C P α z κ J i a c X
   rw [h₈,h₂₁] at root
   rw [h₄,h₁₇] at end'
   rw [h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,h₁₇,h₁₈] at hist
-  obtain_dep ⟨hist,_,j,_,b,_,Y,_,S,_,edge,ab,ib,dst,down⟩ := hist
-  obtain_dep ⟨diag,lin,steps,lim⟩ := fillₛ hist.read_l via []
+  haveₛ⟨hist,_,j,_,b,_,Y,_,S,_,edge,ab,ib,dst,down⟩ := hist
+  haveₛ⟨diag,lin,steps,lim⟩ := hist.read_l via []
   exact_pack ⟨w 5,w 6,w 7,w 11,b,Y,S,j,w 19,w 20,diag,lin,zα,empty,root,steps,lim,end',
     it_map0_iff_l.mp edge,ib,(smdl0_iff_l kp₀).mp dst,ab,down⟩
 
@@ -173,7 +174,7 @@ theoremₛ il_bad_window_archive_iff_l
       Il_bad_window_d Z ω α z κ J i a c := by
   constructor
   · intro archive
-    obtain_dep ⟨B,p,w,_,_,_,_,_,cols,agree⟩ := il_param_archive_collapse_l kp (ZF.separates_l Z) archive
+    haveₛ⟨B,p,w,_,_,_,_,_,cols,agree⟩ := il_param_archive_collapse_l kp (ZF.separates_l Z) archive
     balance [il_bad_cols_window_l]
   · rintro ⟨T,Q,G,H,b,Y,S,j,y,f,diag,linear,zα,empty,root,steps,limits,end',ij,ib,dst,ay,bad⟩
     let w := il_archive_window_slots_m ω L C α z κ J i a c

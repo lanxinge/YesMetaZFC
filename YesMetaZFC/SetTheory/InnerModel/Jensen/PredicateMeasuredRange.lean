@@ -45,7 +45,7 @@ theoremₛ Ra_fin_map_d.measured_range_l {b} (m : Ra_fin_map_d k V B D A f)
   · rintro ⟨a,aw,az⟩
     exact ⟨(ran z).mpr ⟨a,az⟩,(m.member az wx).mp aw⟩
   · rintro ⟨zu,zx⟩
-    obtain_dep ⟨a,az⟩ := (ran z).mp zu
+    haveₛ⟨a,az⟩ := (ran z).mp zu
     exact ⟨a,(m.member az wx).mpr zx,az⟩
 
 end YesMetaZFC.SetTheory.InnerModel

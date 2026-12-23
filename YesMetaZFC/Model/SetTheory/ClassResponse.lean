@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.ClassChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可定义类状态的统一输入响应表
 
@@ -25,9 +26,9 @@ theoremₛ ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,pred_sat_l]
     rfl
   let v : Fin (n+2) → M.Domain := Fin.cases a (Fin.cases A ρ.bound)
-  obtain_dep ⟨B,_,bs⟩ := ZF.finite_params_l I hZF hw v
+  haveₛ⟨B,_,bs⟩ := ZF.finite_params_l I hZF hw v
   have hb i : M.mem (v i) B := (bs _).mpr ⟨i,rfl⟩
-  obtain_dep ⟨α,X,rank,_,bx,closed⟩ := ZF.lr_closed_layer_l I hZF hw [⟨n+2,ψ⟩] B
+  haveₛ⟨α,X,rank,_,bx,closed⟩ := ZF.lr_closed_layer_l I hZF hw [⟨n+2,ψ⟩] B
   have tr := v_transitive_l I rank
   have ax : M.mem a X := tr B bx a (hb 0)
   have alphabet : M.mem A X := tr B bx A (hb 1)
@@ -56,15 +57,15 @@ theoremₛ ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
       I.realizes,Formula.satisfies_disj_iff,pred_sat_l,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,env]
     rfl
-  obtain_dep ⟨K,fn,values⟩ := ZFC.uniformize_formula_l I hZFC θ aenv (X := D) (Y := X) (by
+  haveₛ⟨K,fn,values⟩ := ZFC.uniformize_formula_l I hZFC θ aenv (X := D) (Y := X) (by
     intro p hp
-    obtain_dep ⟨s,hs,x,hx,pair⟩ := (product p).mp hp
+    haveₛ⟨s,hs,x,hx,pair⟩ := (product p).mp hp
     by_cases hv : V.denote ρ s
-    · obtain_dep ⟨t,ht,valid⟩ := total s x hs hx hv
+    · haveₛ⟨t,ht,valid⟩ := total s x hs hx hv
       exact ⟨t,ht,(read p t).mpr ⟨s,x,pair,Or.inl ⟨hv,valid⟩⟩⟩
     · exact ⟨a,ax,(read p a).mpr ⟨s,x,pair,Or.inr ⟨hv,rfl⟩⟩⟩)
   refine_pack ⟨X,D,K,ax,product,fn,fun s x t p pair hp hv => ?_⟩
-  obtain_dep ⟨s',x',pair',ht⟩ := (read p t).mp (values p t hp)
+  haveₛ⟨s',x',pair',ht⟩ := (read p t).mp (values p t hp)
   obtain ⟨rfl,rfl⟩ := I.injective pair pair'
   exact ht.elim (fun h => (sat s x t).mp h.2) (fun h => (h.1 hv).elim)
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Formula
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.SetImage
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Certificate
 /-! # 固定运算菜单的 Δ₀ 构造证书
@@ -92,23 +93,23 @@ theoremₛ rw_fold_cert_mono_l {L B B' U R P V S W T} (h : Rw_fold_cert_d (M := 
   induction L generalizing V S with
   | nil => exact h
   | cons k L ih =>
-    obtain_dep ⟨A, ha, Q, hq, ⟨Y, hy, Z, hz, h⟩, hf⟩ := h
+    haveₛ⟨A, ha, Q, hq, ⟨Y, hy, Z, hz, h⟩, hf⟩ := h
     exact_pack ⟨A, hb A ha, Q, hb Q hq, ⟨Y, hb Y hy, Z, hb Z hz, h⟩, ih hf⟩
 theoremₛ rw_fold_cert_sound_l .. (h) :
     Rw_fold_d L U R P V S W T := by
   induction L generalizing V S with
   | nil => exact h
   | cons k L ih =>
-    obtain_dep ⟨A, _, Q, _, ⟨Y, _, Z, _, h⟩, hf⟩ := h
+    haveₛ⟨A, _, Q, _, ⟨Y, _, Z, _, h⟩, hf⟩ := h
     exact ⟨A, Q, ⟨Y, Z, h⟩, ih hf⟩
 theoremₛ rw_fold_cert_exists_l (hKP) {L U R P V S W T} (h : Rw_fold_d (M := M) L U R P V S W T) :
     ∃ B, Rw_fold_cert_d L B U R P V S W T := by
   induction L generalizing V S with
   | nil => exact ⟨U, h⟩
   | cons k L ih =>
-    obtain_dep ⟨A, Q, ⟨Y, Z, hy⟩, hf⟩ := h
-    obtain_dep ⟨D, hd⟩ := ih hf
-    obtain_dep ⟨B, hb⟩ := kp_finite_cover_l hKP [A, Q, Y, Z, D]
+    haveₛ⟨A, Q, ⟨Y, Z, hy⟩, hf⟩ := h
+    haveₛ⟨D, hd⟩ := ih hf
+    haveₛ⟨B, hb⟩ := kp_finite_cover_l hKP [A, Q, Y, Z, D]
     exact_pack ⟨B, A, (hb A (by simp)).2, Q, (hb Q (by simp)).2,
       ⟨Y, (hb Y (by simp)).2, Z, (hb Z (by simp)).2, hy⟩, rw_fold_cert_mono_l hd (hb D (by simp)).1⟩
 
@@ -171,7 +172,7 @@ theoremₛ rw_successor_matrix_l (hKP : M.Models KP) (ρ : Env M 2) (U V B : M.D
 
 theoremₛ rw_successor_cert_sound_l {B U R V S : M.Domain} (h : Rw_successor_cert_d B U R V S) :
     Rw_successor_d U R V S := by
-  obtain_dep ⟨A, _, Q, _, P, _, Y, _, E, _, hy, he, ha, hq, hp, hf⟩ := h
+  haveₛ⟨A, _, Q, _, P, _, Y, _, E, _, hy, he, ha, hq, hp, hf⟩ := h
   exact ⟨A, Q, ⟨Y, E, hy, he, ha, hq⟩, ⟨P, hp, rw_fold_cert_sound_l hf⟩⟩
 
 theoremₛ rw_successor_matrix_formula_l (hKP) {n} (ρ : Env M n)
@@ -182,9 +183,9 @@ theoremₛ rw_successor_matrix_formula_l (hKP) {n} (ρ : Env M n)
 
 theoremₛ rw_successor_cert_exists_l (hKP) {U R V S : M.Domain} (h : Rw_successor_d U R V S) :
     ∃ B, Rw_successor_cert_d B U R V S := by
-  obtain_dep ⟨A, Q, ⟨Y, E, hy, he, ha, hq⟩, ⟨P, hp, hf⟩⟩ := h
-  obtain_dep ⟨D, hd⟩ := rw_fold_cert_exists_l hKP hf
-  obtain_dep ⟨B, hb⟩ := kp_finite_cover_l hKP [A, Q, P, Y, E, D]
+  haveₛ⟨A, Q, ⟨Y, E, hy, he, ha, hq⟩, ⟨P, hp, hf⟩⟩ := h
+  haveₛ⟨D, hd⟩ := rw_fold_cert_exists_l hKP hf
+  haveₛ⟨B, hb⟩ := kp_finite_cover_l hKP [A, Q, P, Y, E, D]
   exact_pack ⟨B, A, (hb A (by simp)).2, Q, (hb Q (by simp)).2, P, (hb P (by simp)).2,
     Y, (hb Y (by simp)).2, E, (hb E (by simp)).2, hy, he, ha, hq, hp,
     rw_fold_cert_mono_l hd (hb D (by simp)).1⟩
@@ -199,17 +200,17 @@ theoremₛ rw_successor_sat_l (hKP ρ U V) :
 theoremₛ rw_successor_defined_l (hKP) (U R : M.Domain) : ∃ V S,
     rw_successor_s.schema.denote (⟨Fin.cases R (fun _ => S), fun _ => U⟩ : Env M 2) U V ∧
       ∀ V' S', rw_successor_s.schema.denote (⟨Fin.cases R (fun _ => S'), fun _ => U⟩ : Env M 2) U V' → V' = V ∧ S' = S := by
-  obtain_dep ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
+  haveₛ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
   exact ⟨V, S, (rw_successor_sat_l hKP _ U V).mpr h, fun V' S' h' =>
     rw_successor_unique_l hKP.1 ((rw_successor_sat_l hKP _ U V').mp h') h⟩
 
 /-- 载体的局部性：微后继集合本身仍属于原有限基闭包。 -/
 theoremₛ rw_successor_carrier_closed_l (hKP) {C U R V S}
     (hC : Rd_closed_d C) (hU : M.mem U C) (hu : M.TransitiveSet U) (h) : M.mem V C := by
-  obtain_dep ⟨A, Q, ha, hv⟩ := h
+  haveₛ⟨A, Q, ha, hv⟩ := h
   have hs := rw_adjoin_carrier_l hKP.1 ha
-  obtain_dep ⟨Y, hYC, hy⟩ := hC.exists_l hKP .pair hU hU hU
-  obtain_dep ⟨A', hAC, hA⟩ := hC.union_l hKP hU hYC
+  haveₛ⟨Y, hYC, hy⟩ := hC.exists_l hKP .pair hU hU hU
+  haveₛ⟨A', hAC, hA⟩ := hC.union_l hKP hU hYC
   have heq : A' = A := hKP.1.eq_of_same_members _ _ fun x => (hA x).trans
     ((or_congr Iff.rfl ((hy x).trans ⟨fun h => (h.elim id id) ▸ (fun _ => Iff.rfl),
       fun h => Or.inl (hKP.1.eq_of_same_members x U h)⟩)).trans (hs x).symm)

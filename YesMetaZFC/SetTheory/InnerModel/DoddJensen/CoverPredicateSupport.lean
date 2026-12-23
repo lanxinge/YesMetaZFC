@@ -65,7 +65,7 @@ variable (m : Dj_gap_map_d k ω R η L a X Y N r)
 include m
 
 theoremₛ limit_l : M.IsLimitOrdinal η := by
-  obtain_dep ⟨v,ve,_⟩ := m.new
+  haveₛ⟨v,ve,_⟩ := m.new
   exact m.height.limit_l K m.source ⟨v,ve⟩
 
 end Dj_gap_map_d
@@ -78,9 +78,9 @@ theoremₛ two_l {x y} (xe : M.mem x η) (ye : M.mem y η) :
     ∃ v, M.mem v η ∧ M.IsLimitOrdinal v ∧ M.mem x v ∧ M.mem y v := by
   rcases m.limit.1.compare_eq_l Z.1 xe ye with rfl | xy | yx
   · balance via [m.raise]
-  · obtain_dep ⟨v,ve,lv,yv⟩ := m.raise ye
+  · haveₛ⟨v,ve,lv,yv⟩ := m.raise ye
     exact ⟨v,ve,lv,lv.1.transitive y yv x xy,yv⟩
-  · obtain_dep ⟨v,ve,lv,xv⟩ := m.raise xe
+  · haveₛ⟨v,ve,lv,xv⟩ := m.raise xe
     exact ⟨v,ve,lv,xv,lv.1.transitive x xv y yx⟩
 
 /-- 取一个同时覆盖任意给定有限族的低极限界。 -/
@@ -89,12 +89,12 @@ theoremₛ bound_l {n} (d : Fin n → M.Domain) (low : ∀ i, M.mem (d i) η) :
   have lim := m.limit
   induction n with
   | zero =>
-    obtain_dep ⟨b,be⟩ := lim.2.1
-    obtain_dep ⟨v,ve,lv,_⟩ := m.raise be
+    haveₛ⟨b,be⟩ := lim.2.1
+    haveₛ⟨v,ve,lv,_⟩ := m.raise be
     exact ⟨v,ve,lv,fun i => i.elim0⟩
   | succ n ih =>
-    obtain_dep ⟨u,ue,_,old⟩ := ih (fun i => d i.succ) (fun i => low i.succ)
-    obtain_dep ⟨v,ve,lv,dv,uv⟩ := m.two_l Z (low 0) ue
+    haveₛ⟨u,ue,_,old⟩ := ih (fun i => d i.succ) (fun i => low i.succ)
+    haveₛ⟨v,ve,lv,dv,uv⟩ := m.two_l Z (low 0) ue
     exact ⟨v,ve,lv,Fin.cases dv (fun i => lv.1.transitive u uv _ (old i))⟩
 
 end Dj_family_d
@@ -108,25 +108,25 @@ private theoremₛ dj_self_pad_l (pool : Dj_pool_d X v X G)
     (lv : M.IsLimitOrdinal v) {D g} (dv : M.mem D v) (gx : M.mem g X) (gn : Fn0_d D X g) :
     ∃ f, M.mem f G ∧ ∀ ⦃i z⦄, Rd_entry_d i z g → Rd_entry_d i z f := by
   have dx := pool.1.trans_l Z v pool.1.1 D dv
-  obtain_dep ⟨_,_,oa,lev⟩ := pool.1.2
-  obtain_dep ⟨T,tx,tr,dt,_,val⟩ := dj_coord_enclosure_l Z oa lev dx
+  haveₛ⟨_,_,oa,lev⟩ := pool.1.2
+  haveₛ⟨T,tx,tr,dt,_,val⟩ := dj_coord_enclosure_l Z oa lev dx
     (fun _ : Fin 1 => g) (fun _ => gx)
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ dj_pad_row_m
     delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.neg (.mem ..)) (.atom ..)) }
   let σ := envₛ[D, g]
   have read y i : φ.denote σ y i ↔ Dj_pad_row_d i y D g := readₛ dj_pad_row_sat_l Z.1 _
-  obtain_dep ⟨f,fx,fn,sel⟩ := ja_uniform_l Z oa lev pool.1.1 tx φ σ (by rowₛ) (by
+  haveₛ⟨f,fx,fn,sel⟩ := ja_uniform_l Z oa lev pool.1.1 tx φ σ (by rowₛ) (by
     intro i _
     by_cases hi : M.mem i D
-    · obtain_dep ⟨y,_,iy⟩ := gn.2.1 i hi
+    · haveₛ⟨y,_,iy⟩ := gn.2.1 i hi
       exact ⟨y,val i y 0 iy,(read y i).mpr (.inl iy)⟩
     · exact ⟨D,dt,(read _ i).mpr (.inr ⟨hi,rfl⟩)⟩)
   have fg := (pool.2 f).mpr ⟨fn.mono_target_l (pool.1.trans_l Z T tx),fx⟩
   refine ⟨f,fg,?_⟩
   intro i z iz
   have id' := (gn.bound_l iz).1
-  obtain_dep ⟨y,_,iy⟩ := fn.2.1 i (lv.1.transitive D dv i id')
+  haveₛ⟨y,_,iy⟩ := fn.2.1 i (lv.1.transitive D dv i id')
   have iy' := ((read y i).mp (sel i y iy)).resolve_right fun h => h.1 id'
   chaseₛ
 
@@ -135,7 +135,7 @@ theoremₛ dj_self_window_l (hw : M.IsOmega ω) (host : Dj_host_d v X) (lv)
     (base : Dj_frame_d k v L δ N r)
     (known : ∀ ⦃x⦄, M.mem x X → Ra_bounded_d v x → M.mem x L) :
     ∃ G, Dj_window_d k v L δ N r X X G := by
-  obtain_dep ⟨G,pool⟩ := dj_pool_exists_l Z host X
+  haveₛ⟨G,pool⟩ := dj_pool_exists_l Z host X
   obtain ⟨ext,proj⟩ := fillₛ pool.self_extender_l via []
   exact ⟨G,ext,pool.2,fun _ _ => dj_self_pad_l Z pool lv,proj,
     pool.self_distinguish_l Z,pool.self_choice_l Z known⟩
@@ -154,7 +154,7 @@ theoremₛ family_l (m : Dj_gap_map_d k ω R η L a X Y N r) :
   have oe := (m.limit_l Z).1
   have vl := ((m.height v).mp ve).1
   have sub := ja_value_mono_l K m.above m.source m.level
-  obtain_dep ⟨δ,_,mv⟩ := m.inject.1.2.2 v vl
+  haveₛ⟨δ,_,mv⟩ := m.inject.1.2.2 v vl
   have b : Dj_frame_d k v L δ N r := ⟨mv,m.inject,(ja_value_closed_l K oe m.source).1,
     m.delta,fun _ h => ja_separation_l Z oe m.source h,fun φ ρ => ja_uniform_l Z oe m.source vl vl φ ρ⟩
   have host : Dj_host_d v X := ⟨sub v vl,R,a,m.ordinal,m.level⟩
@@ -171,7 +171,7 @@ theoremₛ Dj_window_d.pad_l (w : Dj_window_d k v L δ N r X Ξ G)
     ∃ y : Dj_term_m G δ, x.pads y := by
   have lt : M.mem x.image δ := by
     transferₛ from dv via w.delta using [x.move,w.move] reading Formula.satisfies_mem_iff
-  obtain_dep ⟨f,fg,read⟩ := w.extend dv x.member x.graph
+  haveₛ⟨f,fg,read⟩ := w.extend dv x.member x.graph
   have od : M.IsOrdinal δ := by transferₛ from lv.1 via w.delta using [w.move] reading KP.ord0_sat_l
   exact ⟨⟨f,x.pt,fg,od.transitive x.image lt x.pt x.index⟩,rfl,read⟩
 

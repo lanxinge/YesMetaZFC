@@ -50,7 +50,7 @@ local_alias "Src" => smdl_structure_l I (R := S) src.1.2.1
 theoremₛ Dj_site_m.env_l {i} (iv : M.mem i s.v) {f : Fin n → M.Domain}
     (fw : ∀ j, M.mem (f j) s.W) : ∃ ρ : Env Src n, ∀ j, Rd_entry_d i (ρ.bound j).val (f j) := by
   have fn j := s.win.functions _ (fw j)
-  obtain_dep ⟨e,rows⟩ := dj_point_coords_l fn iv
+  haveₛ⟨e,rows⟩ := dj_point_coords_l fn iv
   exact ⟨⟨fun j => ⟨e j,((fn j).bound_l (rows j)).2⟩,fun _ => ⟨i,s.inside_l Z iv⟩⟩,rows⟩
 
 end
@@ -61,7 +61,7 @@ local_alias "Src" => smdl_structure_l I (R := h.P) h.model.1.2.1
 theoremₛ Dj_target_m.los_l : Dj_pred_los_d t.toDj_collapse_m h.model t.model := by
   constructor
   · intro s f y fw out
-    obtain_dep ⟨q,qw,qr,const⟩ := t.constant_l Z s t.fixed
+    haveₛ⟨q,qw,qr,const⟩ := t.constant_l Z s t.fixed
     let ρ := envₛ[y, R]
     have test := t.delta_l Z s (n := 2) (φ := .mem .newest (.bound 1)) (.mem ..) ⟨rfl,rfl⟩
       (Fin.cases f (fun _ => q)) (by rowₛ) ρ (by rowₛ)
@@ -69,10 +69,10 @@ theoremₛ Dj_target_m.los_l : Dj_pred_los_d t.toDj_collapse_m h.model t.model :
     intro i hit x ix
     exact hit.2 (Fin.cases x (fun _ => R)) (by rowₛ)
   intro s n f fw φ pr cl
-  obtain_dep ⟨p,px,run⟩ := h.terms_l Z f fun j => ((s.win.pool _).mp (fw j)).2
-  obtain_dep ⟨q,z,qx,zx,ask⟩ := h.grade.select_l Z h.omega h.ordinal h.level
+  haveₛ⟨p,px,run⟩ := h.terms_l Z f fun j => ((s.win.pool _).mp (fw j)).2
+  haveₛ⟨q,z,qx,zx,ask⟩ := h.grade.select_l Z h.omega h.ordinal h.level
     (ja_value_closed_l K h.ordinal h.level) (ra_order_coherence_l K h.index h.order).2.1 h.model p px pr cl
-  obtain_dep ⟨g,gw,val⟩ := h.realize_l Z s.low s.win.pool zx
+  haveₛ⟨g,gw,val⟩ := h.realize_l Z s.low s.win.pool zx
   let T := h.T
   let v := s.v
   obtainₛ W,cut := ⟪i ∈ v | Ra_pos_d(X,T,q,i)⟫
@@ -83,7 +83,7 @@ theoremₛ Dj_target_m.los_l : Dj_pred_los_d t.toDj_collapse_m h.model t.model :
   obtain ⟨yes,wit⟩ := ask i (s.inside_l Z iv) ρ (run i (fun j => (ρ.bound j).val) args)
   have eq := ((cut i).trans (and_iff_right iv)).trans yes
   refine ⟨eq,fun iw y iy => ?_⟩
-  obtain_dep ⟨x,zx,hit⟩ := wit (eq.mp iw)
+  haveₛ⟨x,zx,hit⟩ := wit (eq.mp iw)
   have ex : x = y := Subtype.ext ((fn0_function_l k fn).1.2 i x.val y.val ((val i iv _).mpr zx) iy)
   exact ex ▸ hit
 

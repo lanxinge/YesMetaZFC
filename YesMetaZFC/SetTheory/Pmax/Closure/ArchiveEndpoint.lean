@@ -31,7 +31,7 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
   let N := smdl_structure_l I (R := R) ne
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
-  obtain_dep ⟨fn,atoms⟩ := cl_archive_arrow_l kp cert.1 ic src last dst leg
+  haveₛ⟨fn,atoms⟩ := cl_archive_arrow_l kp cert.1 ic src last dst leg
   have hfn := fn0_function_l kp fn
   let t := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have closed : t.FreeClosed := rd_entry0_m_freeClosed _ _ _ rfl rfl rfl
@@ -67,12 +67,12 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
   obtainₛ (point) g, gg, tab := ⟪x ∈ A ↦ y ∈ C | read(x, y)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨a,ax,ea⟩ := (names x).mp hx
+    haveₛ⟨a,ax,ea⟩ := (names x).mp hx
     chaseₛ [fn] at a as ⟨b,hb,ab⟩
     have bc := (carrier b.val).mpr ⟨b.property,hb⟩
     refine ⟨b.val, bc, ⟨bc,a,ea,ab⟩, ?_⟩
     intro z hz
-    obtain_dep ⟨_,b,bx,bz⟩ := hz
+    haveₛ⟨_,b,bx,bz⟩ := hz
     have same : a = b := Subtype.ext ((scope.iso.bijection_l K).1.2 a.val b.val x ea bx)
     exact congrArg (fun t : N.Domain => t.val) (hfn.1.2 _ _ _ ab (same.symm ▸ bz))
   have row x y : Rd_entry_d x y g ↔ M.mem x A ∧ ∃ hy : M.mem y W,
@@ -86,8 +86,8 @@ theoremₛ Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : �
       exact ⟨(carrier y).mpr ⟨hy,hfn.output_mem_of_pairMember ay⟩,a,ax,ay⟩
   refine ⟨g,gg,row,?_⟩
   intro x u y v xy uv
-  obtain_dep ⟨_,yw,a,ax,ay⟩ := (row x y).mp xy
-  obtain_dep ⟨_,vw,b,bu,bv⟩ := (row u v).mp uv
+  haveₛ⟨_,yw,a,ax,ay⟩ := (row x y).mp xy
+  haveₛ⟨_,vw,b,bu,bv⟩ := (row u v).mp uv
   let y₀ : N.Domain := ⟨y,yw⟩
   let v₀ : N.Domain := ⟨v,vw⟩
   have ab := atoms a (fn.bound_l ay).1 b (fn.bound_l bv).1 y₀ (fn.bound_l ay).2 v₀ (fn.bound_l bv).2 ay bv
@@ -121,17 +121,17 @@ theoremₛ Cl_prefix_scope_d.terminal_cover_l .. {ne}
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   have ha := (cert.2.1 (w 10)).mpr (.inr fun _ => Iff.rfl)
-  obtain_dep ⟨i,hi,f,a,leg,ab⟩ := cert.1.2.2.2.2.2.read_l kp ha lim last
+  haveₛ⟨i,hi,f,a,leg,ab⟩ := cert.1.2.2.2.2.2.read_l kp ha lim last
     ((co_member0_iff_l kp).mp dst).2.1 bX
   have ia := (cert.2.1 i).mpr (.inl hi)
   chaseₛ [cert.1.1.2.1] at i as ⟨c,cb,ic⟩
-  obtain_dep ⟨X,_,S,_,src,_⟩ := cert.1.2.1 i ia c cb ic
+  haveₛ⟨X,_,S,_,src,_⟩ := cert.1.2.1 i ia c cb ic
   have f₀ := it_map0_iff_l.mpr leg
-  obtain_dep ⟨d,A,T,cd,xa,st,tr,sm,read⟩ := scope.chart_read_l Z kp hi ic src
+  haveₛ⟨d,A,T,cd,xa,st,tr,sm,read⟩ := scope.chart_read_l Z kp hi ic src
   have aX := (cl_archive_arrow_l kp cert.1 ic src last dst f₀).1.bound_l ab |>.1
   have xd := scope.initial.2 X.val (scope.iso.function.bound_l xa).1 a.val a.property aX
   chaseₛ [scope.iso.function] at a.val as ⟨x,_,ax⟩
-  obtain_dep ⟨g,gg⟩ := fillₛ scope.terminal_leg_l via [ic, f₀, xa]
+  haveₛ⟨g,gg⟩ := scope.terminal_leg_l via [ic, f₀, xa]
   exact_pack ⟨i,c,X,S,f,hi,ic,src,f₀,d,A,T,g,x,cd,xa,st,tr,sm,gg,
     (gg.read x y).mpr ⟨(read x).mpr ⟨a,aX,ax⟩,b.property,a,ax,ab⟩⟩
 
@@ -147,8 +147,8 @@ theoremₛ Cl_prefix_scope_d.terminal_comp_l {W R B D V e A C Y g p q} {ne}
     (left : Cl_terminal_leg_d Z ne e A C f₀ p) (right : Cl_terminal_leg_d Z ne e Y C f₁ q)
     {x y z} (xy : Rd_entry_d x y g) (yz : Rd_entry_d y z q) (xA : M.mem x A) :
     Rd_entry_d x z p := by
-  obtain_dep ⟨a,_,ax⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso xa x).mp xA
-  obtain_dep ⟨_,zw,b,by₀,bz⟩ := (right.read y z).mp yz
+  haveₛ⟨a,_,ax⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso xa x).mp xA
+  haveₛ⟨_,zw,b,by₀,bz⟩ := (right.read y z).mp yz
   have ab := (cl_collapse_entry_l Z ne kp.1 scope.initial scope.iso ax by₀ fg).mpr xy
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
@@ -176,7 +176,7 @@ theoremₛ Cl_prefix_scope_d.terminal_join_l .. {ne}
         Cl_terminal_leg_d Z ne e E C f jₜ ∧ Rd_entry_d x a j₀ ∧ Rd_entry_d y b j₁ ∧
         Rd_entry_d a u jₜ ∧ Rd_entry_d b v jₜ ∧ (a = b ↔ u = v) ∧ (M.mem a b ↔ Rd_entry_d u v R) := by
   let N := smdl_structure_l I (R := R) ne
-  obtain_dep ⟨k,hk,ik,jk⟩ : ∃ k, N.mem k (w 10) ∧ (i = k ∨ N.mem i k) ∧ (j = k ∨ N.mem j k) := by
+  obtain ⟨k,hk,ik,jk⟩ : ∃ k, N.mem k (w 10) ∧ (i = k ∨ N.mem i k) ∧ (j = k ∨ N.mem j k) := by
     rcases ord.wellOrder.linear.compare i hi j hj with eq | h | h
     · exact ⟨j,hj,.inl (kp.1.eq_of_same_members i j eq),.inl rfl⟩
     · exact ⟨j,hj,.inr h,.inl rfl⟩
@@ -184,13 +184,13 @@ theoremₛ Cl_prefix_scope_d.terminal_join_l .. {ne}
   have ka := (cert.2.1 k).mpr (.inl hk)
   have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
   chaseₛ [cert.1.1.2.1] at k as ⟨cₖ,cb,kc⟩
-  obtain_dep ⟨Xₖ,_,Sₖ,_,sm,_⟩ := cert.1.2.1 k ka cₖ cb kc
+  haveₛ⟨Xₖ,_,Sₖ,_,sm,_⟩ := cert.1.2.1 k ka cₖ cb kc
   obtain ⟨g₀,ig⟩ := cl_archive_leg_l kp cert.1 ka ik
   obtain ⟨g₁,jg⟩ := cl_archive_leg_l kp cert.1 ka jk
-  obtain_dep ⟨f,kf⟩ := cl_archive_leg_l kp cert.1 ta (.inr hk)
-  obtain_dep ⟨_,E,_,_,xe,_,_,_,_⟩ := scope.chart_read_l Z kp hk kc sm
-  obtain_dep ⟨j₀,e₀,h₀,_⟩ := fillₛ scope.arrow_read_l via [ig]
-  obtain_dep ⟨j₁,e₁,h₁,_⟩ := fillₛ scope.arrow_read_l via [jg]
+  haveₛ⟨f,kf⟩ := cl_archive_leg_l kp cert.1 ta (.inr hk)
+  haveₛ⟨_,E,_,_,xe,_,_,_,_⟩ := scope.chart_read_l Z kp hk kc sm
+  haveₛ⟨j₀,e₀,h₀,_⟩ := scope.arrow_read_l via [ig]
+  haveₛ⟨j₁,e₁,h₁,_⟩ := scope.arrow_read_l via [jg]
   obtain ⟨jₜ,term⟩ := fillₛ scope.terminal_leg_l via [kc]
   chaseₛ [left.fn] as xA : M.mem x A
   chaseₛ [right.fn] as yY : M.mem y Y

@@ -30,22 +30,22 @@ include hw ct g wt it cr rel ln lev
 theoremₛ Dj_lift_d.predicate_collapse_l {S P} (be : M.mem b η) (sub : M.MemberSubset S b)
     (sl : M.mem S L) (pl : M.mem P L) (iso : Wc_iso_d S P T f) : M.mem T L := by
   have m := g.toLr_map_d
-  obtain_dep ⟨G,V,ag,rank,lim,_,read⟩ := g.slice
+  haveₛ⟨G,V,ag,rank,lim,_,read⟩ := g.slice
   have part := cr.predicate_part_l C hw wt ct it lev rel
   have pull {x} (xl : M.mem x L) : ∃ y, Rd_entry_d x y j ∧ M.mem x A ∧ Ja_member_d R y := by
-    obtain_dep ⟨y,xy⟩ := m.value_l (m.trans L (m.src_l ln) x xl)
+    haveₛ⟨y,xy⟩ := m.value_l (m.trans L (m.src_l ln) x xl)
     obtain ⟨hy,build⟩ := (part y).mp ((m.mem_l Z hw xy ln).mp xl)
     have cy := (cr.jensen_l Z hw lim.1 lev).transitive_l Z ((m.mem_l Z hw xy ln).mp xl)
     exact ⟨y,xy,(m.mem_l Z hw xy ag).mpr ((read y (hy.rank_l Z hw ct rank)).mpr cy),build⟩
-  obtain_dep ⟨s,ss,sa,hs⟩ := pull sl
-  obtain_dep ⟨p,pp,pa,hp⟩ := pull pl
-  obtain_dep ⟨_,fa,β,H,bb,th,tr,small⟩ := g.collapse_l Z hw rfl ct be sub sa pa iso
-  obtain_dep ⟨h,fh⟩ := m.value_l (g.subLevel f fa)
+  haveₛ⟨s,ss,sa,hs⟩ := pull sl
+  haveₛ⟨p,pp,pa,hp⟩ := pull pl
+  haveₛ⟨_,fa,β,H,bb,th,tr,small⟩ := g.collapse_l Z hw rfl ct be sub sa pa iso
+  haveₛ⟨h,fh⟩ := m.value_l (g.subLevel f fa)
   haveₛ out := g.iso_image_l via [Z]
   have code : Wc_map_d s p H h := ⟨tr,out.function,out.onto,
     fun u _ x _ ux y _ => (out.graph_l.2 u x ux).2.2 y⟩
   have model := (ja_class_l Z R).inner_l
-  obtain_dep ⟨U,eq⟩ := wc_recover_l (ja_model_zf_l Z R) Z Subtype.val model.inj model.full
+  haveₛ⟨U,eq⟩ := wc_recover_l (ja_model_zf_l Z R) Z Subtype.val model.inj model.full
     (a := ⟨s,hs⟩) (R := ⟨p,hp⟩) code
   apply (m.mem_l Z hw th ln).mpr
   refine (part H).mpr ⟨?_,eq ▸ U.property⟩
@@ -55,21 +55,21 @@ theoremₛ Dj_lift_d.predicate_collapse_l {S P} (be : M.mem b η) (sub : M.Membe
   have ty : D.TransitiveSet y := fun x xy z zx => tr x.val xy z.val zx
   have im := dj_core_inner_l Z ω
   have lt := (KP.kp_limit_image_l l k Subtype.val im.inj im.full (a := t)).mpr lim
-  obtain_dep ⟨E,he⟩ := ZF.h_exists_l J W ct
+  haveₛ⟨E,he⟩ := ZF.h_exists_l J W ct
   exact (dj_region_l Z hw he H).mp ((he y).mpr
     (ZF.hmem_of_subset_l J W lt ty (fun _ h => h) (μ := u) bt (dj_small_core_l Z hw (a := y) (d := u) small)))
 
 theoremₛ Dj_lift_d.gap_small_l (gap : Ra_first_gap_d R η L a X Y)
     (be) (tr : M.TransitiveSet T) (tx : M.mem T X)
     (fx : M.mem f X) (inj : M.IsSetInjectionFromTo I f T b) : M.mem T L := by
-  obtain_dep ⟨_,_,_,sub,sl,pl,iso⟩ := gap.code_l Z be tr tx fx inj
+  haveₛ⟨_,_,_,sub,sl,pl,iso⟩ := gap.code_l Z be tr tx fx inj
   balance [g.predicate_collapse_l]
 
 variable (ll : Ja_value_d R η L)
 include ll
 
 theoremₛ Dj_lift_d.predicate_height_l : Ra_height_d η L := by
-  obtain_dep ⟨_,_,_,_,lim,_⟩ := g.slice
+  haveₛ⟨_,_,_,_,lim,_⟩ := g.slice
   haveₛ ht := cr.predicate_height_l via []
   have out : ¬ M.mem η L := fun el => KP.mem_irrefl_d k t.val
     ((ht t.val).mpr ⟨(g.toLr_map_d.mem_l Z hw g.image ln).mp el,lim.1⟩)
@@ -84,7 +84,7 @@ theoremₛ Dj_lift_d.predicate_height_l : Ra_height_d η L := by
 /-- 若前驱层已压缩 η，读回其序数关系会使 η 成为自身高度层的成员。 -/
 theoremₛ Dj_lift_d.gap_cardinal_l (gap) :
     Dj_no_collapse_d k η X := by
-  obtain_dep ⟨_,_,_,_,lim,_⟩ := g.slice
+  haveₛ⟨_,_,_,_,lim,_⟩ := g.slice
   rcases KP.ordinal_trichotomy_l k g.height gap.ordinal with eq | lt | gt
   · have same := ja_value_unique_l K (eq ▸ ll) gap.level
     exact same ▸ g.no_collapse_l Z hw rfl ct ln (cr.jensen_l Z hw lim.1 lev)

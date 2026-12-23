@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedThreadBad
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全部有限标记的实际下降纤维表 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -42,13 +43,13 @@ theoremₛ Td_seed_table_d.fiber_table_l
     ⌜td_fiber_row_m⌝ₚ(o, L, J, Y, γ, F, z, s, R)⟫}
   have sat s R : φ.denote ρ s R ↔ Td_fiber_row_d o μ.Y J Y γ Gₘ U₀ s R :=
     readₛ td_fiber_row_sat_l Z Z ..
-  obtain_dep ⟨P,G,fn,rows⟩ := ZFC.collect_choice_l I CM φ ρ μ.T (by
+  haveₛ⟨P,G,fn,rows⟩ := ZFC.collect_choice_l I CM φ ρ μ.T (by
     intro s st
-    obtain_dep ⟨n,nw,fs⟩ := (mark.words s).mp (mark.tree.1 s st)
+    haveₛ⟨n,nw,fs⟩ := (mark.words s).mp (mark.tree.1 s st)
     classical
     by_cases eq : n = o
     · subst n
-      obtain_dep ⟨D₀,space,ultra,_⟩ := pool.zero
+      haveₛ⟨D₀,space,ultra,_⟩ := pool.zero
       have sec : Td_seed_section_d Z μ.Y J s o Y o o γ D₀ := by
         refine ⟨ds_empty_fun_l I empty,fun i B => ⟨?_,fun h => (empty i h.1).elim⟩,?_⟩
         · rintro ⟨p,_,hp⟩
@@ -63,24 +64,24 @@ theoremₛ Td_seed_table_d.fiber_table_l
         apply Classical.byContradiction
         intro no
         exact eq (Z.1.eq_of_same_members n o fun x => iff_of_false (fun h => no ⟨x,h⟩) (empty x))
-      obtain_dep ⟨k,_,kn⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
+      haveₛ⟨k,_,kn⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
       have sd := (seeds.domain s).mpr ⟨st,k,n,kn,fn0_of_function_l kp fs⟩
       chaseₛ [pool.function] at s as ⟨U,_,sU⟩
-      obtain_dep ⟨l,_,P,K,R,fl,_,_,_,sec,rU⟩ := pool.measures s U sU
+      haveₛ⟨l,_,P,K,R,fl,_,_,_,sec,rU⟩ := pool.measures s U sU
       exact ⟨R,(sat s R).mpr ⟨l,P,K,fl,(td_section_code_l Z).mpr sec,.inr ⟨U,sU,rU⟩⟩⟩)
   have read s R (sR : Rd_entry_d s R G) := (sat s R).mp (rows s R sR)
   obtainₛ C, power := ⟪𝒫(H)⟫
   refine ⟨C,G,⟨fn.1,fn.2.1,?_⟩,power,?_⟩
   · intro s st
     chaseₛ [fn] at s as ⟨R,_,sR⟩
-    obtain_dep ⟨l,P,K,fs,sc,_⟩ := read s R sR
-    obtain_dep ⟨k,kw,f⟩ := (mark.words s).mp (mark.tree.1 s st)
+    haveₛ⟨l,P,K,fs,sc,_⟩ := read s R sR
+    haveₛ⟨k,kw,f⟩ := (mark.words s).mp (mark.tree.1 s st)
     have lw := (f.2.1.eq Z.1 (fn0_function_l kp fs).2.1) ▸ kw
     have sec := (td_section_code_l Z).mp sc
     exact ⟨R,(power R).mpr (fun a ha => (letters.words a).mpr
       ⟨l,lw,fn0_function_l kp ((sec.members a).mp ha).1⟩),sR⟩
   · intro s R sR
-    obtain_dep ⟨l,P,K,fs,sc,h⟩ := read s R sR
+    haveₛ⟨l,P,K,fs,sc,h⟩ := read s R sR
     exact_pack ⟨l,P,K,fs,(td_section_code_l Z).mp sc,h⟩
 
 /-- 剪去后续标记，只会删除后续定义域和比较。 -/
@@ -94,12 +95,12 @@ theoremₛ Td_seed_section_d.prefix_l
     chaseₛ [fs] at i as ⟨x,_,ix⟩
     exact (ft.bound_l (ix.elim fun p hp => ⟨p,hp.1,st p hp.2⟩)).1
   have rows i B (iB : Rd_entry_d i B K) : M.mem B D ∧ Rd_entry_d i B H := by
-    obtain_dep ⟨il,n,r,w,f,ns,fr,rs,rw,wf⟩ := (sec.domain i B).mp iB
+    haveₛ⟨il,n,r,w,f,ns,fr,rs,rw,wf⟩ := (sec.domain i B).mp iB
     have hit := (late.domain i B).mpr ⟨lt i il,n,r,w,f,ns,fr,fun p hp => st p (rs p hp),rw,wf⟩
     exact ⟨by chaseₛ [late.domains] ,hit⟩
   have push {i x} (ix : Rd_entry_d i x a) : Rd_entry_d i x b :=
     ix.elim fun p hp => ⟨p,hp.1,ab p hp.2⟩
-  obtain_dep ⟨_,fib,drop⟩ := (late.members b).mp bs
+  haveₛ⟨_,fib,drop⟩ := (late.members b).mp bs
   refine (sec.members a).mpr ⟨fa,?_,?_⟩
   · intro i il B _ x xY iB ix
     balance [fib, lt, push] via [rows i B iB]
@@ -125,23 +126,23 @@ theoremₛ Td_fiber_table_d.thread_l {ω o L J Y H γ T F U₀ C G h B}
   obtainₛ (point) A, fa, read := ⟪n ∈ ω ↦ R ∈ C | Td_fiber_read_d(L, h, G, n, R)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨a,aT,r⟩ := (tree_branch_l I Z hw space fh).mp path n nw
+    haveₛ⟨a,aT,r⟩ := (tree_branch_l I Z hw space fh).mp path n nw
     have fn := r.isSetFunctionFromTo fh (hw.transitive kp n nw)
     chaseₛ [tab.function] at a as ⟨R, hR, ar⟩
     refine ⟨R, hR, ⟨a, fn0_of_function_l kp fn, (ds_restrict_iff_l I fn fh.1).mp r, ar⟩, ?_⟩
     intro S s
-    obtain_dep ⟨b, fb, bh, bS⟩ := s
+    haveₛ⟨b, fb, bh, bS⟩ := s
     have b₀ := (ds_restrict_iff_l I (fn0_function_l kp fb) fh.1).mpr bh
     exact tab.function.1.2 a R S ar ((r.eq Z.1 b₀).symm ▸ bS)
   have large : Td_thread_large_d o L h F U₀ A := by
     intro n R nr
-    obtain_dep ⟨s,fs,sh,sr⟩ := ((read n R).mp nr).2
-    obtain_dep ⟨l,_,_,fs',_,big⟩ := tab.section_at s R sr
+    haveₛ⟨s,fs,sh,sr⟩ := ((read n R).mp nr).2
+    haveₛ⟨l,_,_,fs',_,big⟩ := tab.section_at s R sr
     have eq := (fn0_function_l kp fs').2.1.eq Z.1 (fn0_function_l kp fs).2.1
     rcases big with ⟨lo,rU⟩ | ⟨U,sU,rU⟩
     · exact .inl ⟨eq.symm.trans lo,rU⟩
     · exact .inr ⟨s,U,fs,sh,sU,rU⟩
-  obtain_dep ⟨f,ff,thread⟩ := complete C A tab.power (fn0_of_function_l kp fa) large
+  haveₛ⟨f,ff,thread⟩ := complete C A tab.power (fn0_of_function_l kp fa) large
   exact ⟨f,ff,fun n nw s R fs sh sr => thread n R ((read n R).mpr ⟨nw,⟨s,fs,sh,sr⟩⟩)⟩
 
 /-- 下降纤维的实际分支排除坏标记。 -/
@@ -157,14 +158,14 @@ theoremₛ Td_fiber_table_d.not_bad_l
   chaseₛ [code] at h as ⟨r,_,hr⟩
   apply letters.bad_eval_false_l Z hw ff (r := r)
   intro n nw
-  obtain_dep ⟨s,sT,sr⟩ := (tree_branch_l I Z hw space fh).mp path n nw
+  haveₛ⟨s,sT,sr⟩ := (tree_branch_l I Z hw space fh).mp path n nw
   have fs := sr.isSetFunctionFromTo fh (hw.transitive kp n nw)
   have sh := (ds_restrict_iff_l I fs fh.1).mp sr
   chaseₛ [tab.function] at s as ⟨R,_,sR⟩
-  obtain_dep ⟨l,_,_,fs',sec,_⟩ := tab.section_at s R sR
+  haveₛ⟨l,_,_,fs',sec,_⟩ := tab.section_at s R sR
   have ln := (fn0_function_l kp fs').2.1.eq Z.1 fs.2.1
   subst l
-  obtain_dep ⟨a,aR,_,af⟩ := thread n nw s R (fn0_of_function_l kp fs) sh sR
+  haveₛ⟨a,aR,_,af⟩ := thread n nw s R (fn0_of_function_l kp fs) sh sR
   balance [sec.bad_eval_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

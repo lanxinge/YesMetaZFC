@@ -77,7 +77,7 @@ theoremₛ tarski_vaught_m (A) : A.Elementary_m ↔ A.WitnessClosed_m := by
   · intro h
     apply A.incl_m.elementary_of_witness_m
     intro b f s φ ρ hφ
-    obtain_dep ⟨a, ha, hφ⟩ := h φ (ρ.map A.incl_m.map) (A.params_map_m ρ) hφ
+    haveₛ⟨a, ha, hφ⟩ := h φ (ρ.map A.incl_m.map) (A.params_map_m ρ) hφ
     exact ⟨⟨a, ha⟩, hφ⟩
 
 theoremₛ models_iff_m (A) (h : A.Elementary_m) (T : Theory σ) :

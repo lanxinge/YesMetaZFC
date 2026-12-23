@@ -23,10 +23,10 @@ theoremₛ od_order_element_l (cx : Od_d X) (cr : Od_d R)
     (wo : M.IsSetCodedWellOrder I R X) (xx : M.mem x X) : Od_d x := by
   obtainₛ q from (od_code_range_l I Z).mp cx
   obtainₛ r from (od_code_range_l I Z).mp cr
-  obtain_dep ⟨a,type,_⟩ := ZF.wellOrderType_existsUnique Z I wo
+  haveₛ⟨a,type,_⟩ := ZF.wellOrderType_existsUnique Z I wo
   have oa := type.isOrdinal Z I wo
-  obtain_dep ⟨f,col,ran⟩ := type
-  obtain_dep ⟨i,xi⟩ := (col.2.1 x).mp xx
+  haveₛ⟨f,col,ran⟩ := type
+  haveₛ⟨i,xi⟩ := (col.2.1 x).mp xx
   have oi := oa.mem ((ran i).mpr ⟨x,xi⟩)
   let φ : UnarySchema 3 := ⟨closedₛ od_index_m (𝒞 := kpair_convention_l)
     (.bound 1) (.bound 2) (.bound 3) .newest⟩
@@ -37,8 +37,8 @@ theoremₛ od_order_element_l (cx : Od_d X) (cr : Od_d R)
   · rintro ⟨Y,S,hy,hs,yy,atY⟩
     obtain rfl := od_eval_unique_l I Z hy hq
     obtain rfl := od_eval_unique_l I Z hs hr
-    obtain_dep ⟨j,yj⟩ := (col.2.1 y).mp yy
-    obtain_dep ⟨_,_,un⟩ := ZF.wellOrderCollapseValue_existsUnique Z I wo y yy
+    haveₛ⟨j,yj⟩ := (col.2.1 y).mp yy
+    haveₛ⟨_,_,un⟩ := ZF.wellOrderCollapseValue_existsUnique Z I wo y yy
     have eq := (un j (col.collapseValue_of_pairMember Z I wo yy yj)).trans (un i atY).symm
     subst j
     balance [col.isSetInjective]

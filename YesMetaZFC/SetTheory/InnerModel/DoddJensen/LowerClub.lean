@@ -29,9 +29,9 @@ theoremₛ Dj_iterable_d.regular_iterate_l (Z : M.Models ZFC) {ω μ κ D X U F}
   let I := kp_pair_l k
   have lim := ZF.infiniteCardinal_isLimitOrdinal z I hw (ZF.omega_cardinal_l I z hw)
     ⟨reg.isCardinal, ZF.exists_inclusionInjection z I (reg.isCardinal.1.transitive ω wκ)⟩
-  obtain_dep ⟨α, L, Q, G, K, V, sa, hist, row⟩ := fillₛ it.cardinal_fixed_l via [reg.isCardinal]
+  haveₛ⟨α, L, Q, G, K, V, sa, hist, row⟩ := it.cardinal_fixed_l via [reg.isCardinal]
   have h := (dj_history0_iff_l k).mp hist
-  obtain_dep ⟨Y, W, c, R, sy⟩ := h.at_index_l row
+  haveₛ⟨Y, W, c, R, sy⟩ := h.at_index_l row
   have move : Dj_iterate_d k D X U κ κ Y W := ⟨α, L, Q, G, K, V, c, R, sa, hist, sy⟩
   exact ⟨Y, W, move, move.iterable_l z it, by balance [move.club_level_l]⟩
 
@@ -46,38 +46,38 @@ theoremₛ dj_lower_club_l (Z) {ω κ F D X U x}
   let I := kp_pair_l k
   let K := ZF.models_kpi_l z
   have oκ := reg.isCardinal.1
-  obtain_dep ⟨T, ν, tc, νκ, small⟩ := hx
-  obtain_dep ⟨V, rank⟩ := ZF.v_exists_l I z oκ
+  haveₛ⟨T, ν, tc, νκ, small⟩ := hx
+  haveₛ⟨V, rank⟩ := ZF.v_exists_l I z oκ
   have xv := ZF.rk_transitive_bound_l I z tc.1 reg.isCardinal νκ small rank x tc.2.1
   constructor
   · intro low
-    obtain_dep ⟨r, H, rκ, hr, xh⟩ := (ZF.v_limit_mem_l I z rank reg.isLimitOrdinal.2.2 x).mp xv
+    haveₛ⟨r, H, rκ, hr, xh⟩ := (ZF.v_limit_mem_l I z rank reg.isLimitOrdinal.2.2 x).mp xv
     have or' := oκ.mem rκ
-    obtain_dep ⟨a, A, N, E, it, hE, xA, xE⟩ := (dj_lower_iff_l z p).mp low
-    obtain_dep ⟨δ, B, P, _, _, rδ, _, t, _, _⟩ := dj_compare_l z or' it it
+    haveₛ⟨a, A, N, E, it, hE, xA, xE⟩ := (dj_lower_iff_l z p).mp low
+    haveₛ⟨δ, B, P, _, _, rδ, _, t, _, _⟩ := dj_compare_l z or' it it
     have bt := t.stage_l
-    obtain_dep ⟨_, _, lev⟩ := bt.level
+    haveₛ⟨_, _, lev⟩ := bt.level
     have trB := ja_value_trans_l K lev
     have xB := (t.low_rank_l z (.inr rfl) hE x xE).mp xA
     -- T ∪ (r+1) 是传递种子，既固定 x，也让坍塌后的临界点仍越过其秩界。
-    obtain_dep ⟨s, os, rs⟩ := KP.ordinal_successor_l k or'
+    haveₛ⟨s, os, rs⟩ := KP.ordinal_successor_l k or'
     obtainₛ J, un := ⟪T ∪ s⟫
     have tr : M.TransitiveSet J := fun y hy a ay => (un a).mpr
       (((un y).mp hy).imp (fun yt => tc.1 y yt a ay) (fun ys => os.transitive y ys a ay))
     have sub : M.MemberSubset J B := fun y hy => ((un y).mp hy).elim (tc.2.2 B trB xB y)
       (fun ys => trB δ bt.index y ((rs y).mp ys |>.elim (bt.ordinal.transitive r rδ y)
         (fun eq => (z.1.eq_of_same_members y r eq).symm ▸ rδ)))
-    obtain_dep ⟨μ, μκ, inf, νμ, rμ⟩ := ZF.common_cardinal_l I z oκ wκ νκ rκ
-    obtain_dep ⟨_, h₁⟩ := small
-    obtain_dep ⟨_, h₂⟩ := νμ
+    haveₛ⟨μ, μκ, inf, νμ, rμ⟩ := ZF.common_cardinal_l I z oκ wκ νκ rκ
+    haveₛ⟨_, h₁⟩ := small
+    haveₛ⟨_, h₂⟩ := νμ
     have sμ := ZF.infinite_insert_l I z hw inf rμ (a := r) (S := s)
       (fun y => (rs y).trans (or_congr Iff.rfl ⟨z.1.eq_of_same_members y r, fun e => e ▸ fun _ => Iff.rfl⟩))
     have jμ := ZF.infinite_union_two_l I z hw inf (ZF.exists_compositionInjection z I h₁ h₂) sμ un
-    obtain_dep ⟨d, C, W, S, it', cμ, hS, jc, vs⟩ := (t.iterable_l z it).lower_hull_l Z hw inf tr sub jμ
+    haveₛ⟨d, C, W, S, it', cμ, hS, jc, vs⟩ := (t.iterable_l z it).lower_hull_l Z hw inf tr sub jμ
       ((un r).mpr (.inr rs.predecessor_mem)) rδ hr
-    obtain_dep ⟨Y, U', move, itY, cut, level⟩ := fillₛ it'.regular_iterate_l via []
+    haveₛ⟨Y, U', move, itY, cut, level⟩ := it'.regular_iterate_l via []
     have hY := (move.low_rank_l z (.inr rfl) hS x (vs x xh)).mp (jc x ((un x).mpr (.inl tc.2.1)))
-    obtain_dep ⟨b, ob, hy⟩ := level
+    haveₛ⟨b, ob, hy⟩ := level
     balance via []
   · rintro ⟨_, _, Y, W, q, _, _, xY⟩
     exact .inr ⟨κ, Y, W, V, q, rank, xY, xv⟩

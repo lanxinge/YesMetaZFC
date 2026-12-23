@@ -21,7 +21,7 @@ theoremₛ rc_coordinate_l {ω c' Y S D t G}
     (ft : Fn0_d D Y t) (domain : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d.val S)
     (family : Rc_family_d I Y S D d.val t G) : M.mem t G := by
   have en := ext.native_l I source.2.1
-  obtain_dep ⟨f, ff, diagonal⟩ := fillₛ sc_identity_raw_l via [d]
+  haveₛ⟨f, ff, diagonal⟩ := sc_identity_raw_l via [d]
   apply (family t).mpr
   refine ⟨ft, f.val, (fillₛ rf_fun_native_l .. en d f).mpr ⟨d, ff⟩, ?_⟩
   intro s x y hsx
@@ -49,8 +49,8 @@ theoremₛ rc_application_l {ω c' Y S D t P U o G p C T b V W j f g k A B K a v
   have ht := model.map.projection.input_mem_of_pairMember htA
   have hg := model.map.projection.input_mem_of_pairMember hgB
   have hk := model.map.projection.input_mem_of_pairMember hkK
-  obtain_dep ⟨_, i, fi, gi⟩ := (family t).mp ht
-  obtain_dep ⟨fk, k', fk', gk⟩ := (family k).mp hk
+  haveₛ⟨_, i, fi, gi⟩ := (family t).mp ht
+  haveₛ⟨fk, k', fk', gk⟩ := (family k).mp hk
   let ρ : Env (smdl_structure_l I (R := W) target.2.1) 3 :=
     ⟨Fin.cases ⟨a, by chaseₛ⟩
       (Fin.cases ⟨v, by chaseₛ⟩ (fun _ => ⟨F, by chaseₛ⟩)),

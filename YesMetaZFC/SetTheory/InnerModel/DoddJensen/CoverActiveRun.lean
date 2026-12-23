@@ -41,15 +41,15 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_iterate_d.run_l (run : Dj_iterate_d k d X U θ θ T V) :
     Nonempty (Dj_high_run_m k d X U θ T V) := by
-  obtain_dep ⟨α,L,Q,G,K,J,l,S,suc,rec,tip⟩ := run
+  haveₛ⟨α,L,Q,G,K,J,l,S,suc,rec,tip⟩ := run
   have h := (dj_history0_iff_l k).mp rec
   obtainₛ o,zero := ⟪∅[M]⟫
   have ta := suc.predecessor_mem
   have oa := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨θ,ta⟩ zero
-  obtain_dep ⟨c,R,root⟩ := h.root_at_l ⟨θ,ta⟩ zero
-  obtain_dep ⟨f,leg⟩ := h.map_l oa ta ((h.diagram.order.ordinal.compare_eq_l Z.1 oa ta).imp_right
+  haveₛ⟨c,R,root⟩ := h.root_at_l ⟨θ,ta⟩ zero
+  haveₛ⟨f,leg⟩ := h.map_l oa ta ((h.diagram.order.ordinal.compare_eq_l Z.1 oa ta).imp_right
     (fun t => t.resolve_right (zero θ)))
-  obtain_dep ⟨N,fn,res⟩ := h.indices_l Z tip
+  haveₛ⟨N,fn,res⟩ := h.indices_l Z tip
   exact ⟨α,L,Q,G,K,J,o,c,R,l,S,f,N,h,suc,zero,root,tip,leg,fn,res⟩
 
 namespace Dj_high_run_m
@@ -75,13 +75,13 @@ theoremₛ cont_l (li : M.IsLimitOrdinal i) (ix) (y : M.Domain) :
   · balance via [r.res]
 
 theoremₛ cofinal_l (xt : M.mem x θ) : ∃ i y, M.mem i θ ∧ Rd_entry_d i y r.N ∧ M.mem x y := by
-  obtain_dep ⟨i,y,it,iy,xy⟩ := (r.history.index_limit_l Z (r.stage_l Z).limit_l r.tip.1 x).mp xt
+  haveₛ⟨i,y,it,iy,xy⟩ := (r.history.index_limit_l Z (r.stage_l Z).limit_l r.tip.1 x).mp xt
   balance [r.res.2]
 
 theoremₛ tail_l (xt : M.mem x T) (sub : M.MemberSubset x θ) :
     ∃ i, M.mem i θ ∧ ∀ j z, (i = j ∨ M.mem i j) → Rd_entry_d j z r.N →
       (M.mem x V ↔ M.mem z x) := by
-  obtain_dep ⟨i,it,tail⟩ := r.history.limit_measure_tail_l Z (r.stage_l Z).limit_l r.tip xt sub
+  haveₛ⟨i,it,tail⟩ := r.history.limit_measure_tail_l Z (r.stage_l Z).limit_l r.tip xt sub
   exact ⟨i,it,fun j z ij jz =>
     let a := (r.res.2 _ _).mp jz
     tail j z a.1 ij a.2⟩
@@ -91,9 +91,9 @@ theoremₛ shift_l (ux : M.MemberSubset U X) (reg : M.IsRegularCardinal I θ)
     ∃ g, Dj_base_d k θ T V θ T V g ∧ Rd_entry_d x y g ∧
       (∀ a b, Rd_entry_d a b r.f → Rd_entry_d b b g) ∧
       ∀ l z, M.mem l i → Rd_entry_d l z r.N → Rd_entry_d z z g := by
-  obtain_dep ⟨_,_,_,s,_⟩ := ot_gap_reindex_l I Z reg ij (r.column.bound_l jy).1 r.length
+  haveₛ⟨_,_,_,s,_⟩ := ot_gap_reindex_l I Z reg ij (r.column.bound_l jy).1 r.length
   obtainₛ B,ran := ⟪ranₛ(r.f)⟫ via r.history.arrow_function_l r.leg r.root r.tip
-  obtain_dep ⟨g,h⟩ := r.history.seed_shift_l Z r.empty r.root r.tip r.leg ux r.length reg r.res ran s
+  haveₛ⟨g,h⟩ := r.history.seed_shift_l Z r.empty r.root r.tip r.leg ux r.length reg r.res ran s
   have sub := (r.history.trace_model_l Z ux r.tip).2.2.1
   exact ⟨g,h.base_l Z (r.stage_l Z) sub,h.2.2.2 _ _ _ _ (s.move_l I) ix jy,
     fun a b ab => h.2.2.1 _ ((ran b).mpr ⟨a,ab⟩),fun l z li lz => h.2.2.2 _ _ _ _ (s.fix_l I li) lz lz⟩

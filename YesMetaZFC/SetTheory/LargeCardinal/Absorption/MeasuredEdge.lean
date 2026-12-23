@@ -29,28 +29,28 @@ theoremₛ It_ultra_d.high_cut_return_l
       Rd_entry_d k k₁ i ∧ M.mem N U ∧ Vr_d U k₁ N ∧ Sc_regular_d U k₁ ∧
       M.IsRestrictionOf I j i X ∧ M.IsRestrictionOf I η τ N ∧
       (∀ y, (∃ x, Rd_entry_d x y τ) ↔ Nm_seed_image_d ω κ L P σ η y) := by
-  obtain_dep ⟨l,U,S₀,i,τ,mu,ut,up,tau,square,seeds,image⟩ := fillₛ low.high_return_l
+  haveₛ⟨l,U,S₀,i,τ,mu,ut,up,tau,square,seeds,image⟩ := low.high_return_l
     via [hZFC, high, mp, xP, rank, hk, my, yt, map, mv, vt, ret, comp, cut]
   have agree : Ea_agree_d ω κ X P := fun n D B hn hd sub =>
     high.rank_agree_l Z xP rank hk source.cardinal_mem n D B hn hd sub
   have fam := family.transfer_l agree
   have nt := low.transitive_l Z mn.1
-  obtain_dep ⟨_,_,b,R₁,k₁,N₁,c₁,S₁,i₁,small,ms,kU,ki,nU,level,reg,mm,old,lower,_⟩ :=
-    (fillₛ it_ultra_rank_l via [coherent.transfer_l Z agree, source.cardinal_mem])
-  obtain_dep ⟨eq,er⟩ := smem_unique_l I Z.1 ms mx
+  haveₛ⟨_,_,b,R₁,k₁,N₁,c₁,S₁,i₁,small,ms,kU,ki,nU,level,reg,mm,old,lower,_⟩ :=
+    it_ultra_rank_l via [coherent.transfer_l Z agree, source.cardinal_mem]
+  haveₛ⟨eq,er⟩ := smem_unique_l I Z.1 ms mx
   subst b R₁
-  obtain_dep ⟨eq,ed,ei⟩ := it_ultra_unique_l Z source family mx mm mn old low
+  haveₛ⟨eq,ed,ei⟩ := it_ultra_unique_l Z source family mx mm mn old low
   subst N₁ c₁ i₁
   have move : ∀ x y, Rd_entry_d x y η → Rd_entry_d x y τ := by
     intro x y xy
-    obtain_dep ⟨X₀,R₀,N₀,S₀,J,O,W,A,p,T,B,q,z,C,E,h,g,
+    haveₛ⟨X₀,R₀,N₀,S₀,J,O,W,A,p,T,B,q,z,C,E,h,g,
       mx₀,mn₀,system,limit,model,wc,bj,eg,eh,const,jj,compose⟩ := low
-    obtain_dep ⟨ex,er⟩ := smdl_unique_l I mx₀.1 mx.1
-    obtain_dep ⟨en,es⟩ := smdl_unique_l I mn₀.1 mn.1
+    haveₛ⟨ex,er⟩ := smdl_unique_l I mx₀.1 mx.1
+    haveₛ⟨en,es⟩ := smdl_unique_l I mn₀.1 mn.1
     subst X₀ R₀ N₀ S₀
     chaseₛ as hx : M.mem x N
-    obtain_dep ⟨H,hH,Hx⟩ := bj.2 x hx
-    obtain_dep ⟨n,a,D,f,hn,haJ,ha,hD,hf,fn,rep⟩ := ep_repr_surjective_l Z family system limit hH
+    haveₛ⟨H,hH,Hx⟩ := bj.2 x hx
+    haveₛ⟨n,a,D,f,hn,haJ,ha,hD,hf,fn,rep⟩ := ep_repr_surjective_l Z family system limit hH
     have ei : Ei_d ω L a := (system.indices a).mp haJ
     chaseₛ [jj.1] at f as ⟨f₀,fN,ff⟩
     have fixed := (ep_seed_collapse_l Z source hκ.transitive hL.transitive family coherent atoms normal
@@ -65,7 +65,7 @@ theoremₛ It_ultra_d.high_cut_return_l
     chaseₛ as ff' : Rd_entry_d f₀ f' τ
     chaseₛ [tau.1, (ut N nU x hx)] at x as ⟨y',_,yy⟩
     have entry' := (tau.entry_l Z source.omega ut yt mu my (seeds a a' ei aa) yy ff').mp ax
-    obtain_dep ⟨_,B,bP,fb⟩ := high.function_l Z (high.transitive X xP f hf)
+    haveₛ⟨_,B,bP,fb⟩ := high.function_l Z (high.transitive X xP f hf)
       (fn.mono_target_l (high.transitive X xP))
     chaseₛ [map.1] at B as ⟨B',_,bb⟩
     chaseₛ [map.1, (high.space_mem_l Z hn hD)] at D as ⟨D',_,dd⟩
@@ -98,14 +98,14 @@ theoremₛ It_ultra_d.measured_return_l
   have hw := source.omega
   have rk := (map.regular_l Z hw high.transitive yt mp my kk).mpr (sc_regular_l Z reg Y)
   have hk := (map.limit_l Z hw high.transitive yt mp my kk).mpr reg.isLimitOrdinal
-  obtain_dep ⟨l,U,S₀,i,τ,K,mu,ut,ultra,back,square,ki,nU,vr,rg,small,restriction,image⟩ :=
-    fillₛ low.high_cut_return_l via [hZFC, xP, rank, hk, rk, my, yt, map, mv, vt, ret, comp, cut]
+  haveₛ⟨l,U,S₀,i,τ,K,mu,ut,ultra,back,square,ki,nU,vr,rg,small,restriction,image⟩ :=
+    low.high_cut_return_l via [hZFC, xP, rank, hk, rk, my, yt, map, mv, vt, ret, comp, cut]
   have hi := ultra.elementary_l Z mp.1 mu.1
   chaseₛ [hi.1] at u.val as ⟨V,vU,ui⟩
   let k₁ : (smdl_structure_l I (R := S₀) mu.1.2.1).Domain := ⟨K,by chaseₛ⟩
   let u₁ : (smdl_structure_l I (R := S₀) mu.1.2.1).Domain := ⟨V,vU⟩
-  obtain_dep ⟨a,ka,ak⟩ := (square.2 _ _).mp kk
-  obtain_dep ⟨b,ub,bu⟩ := (square.2 _ _).mp uu
+  haveₛ⟨a,ka,ak⟩ := (square.2 _ _).mp kk
+  haveₛ⟨b,ub,bu⟩ := (square.2 _ _).mp uu
   have eₖ := hi.1.1.1.2 _ _ _ ka ki
   have eᵤ := hi.1.1.1.2 _ _ _ ub ui
   exact_pack ⟨l,U,S₀,i,τ,mu,ut,ultra,back,square,nU,small,restriction,image,k₁,u₁,ki,ui,

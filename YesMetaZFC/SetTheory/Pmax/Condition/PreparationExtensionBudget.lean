@@ -23,7 +23,7 @@ theoremₛ co_weak_extension_power_l {M : Structure.{u}} (kp : M.Models KP) (sep
   change ∀ a : E.Domain, ∃ P, E.IsPowerSetOf P a
   intro a
   obtain ⟨s,sa⟩ := (eval a.val).mp a.property
-  obtain_dep ⟨t,P,tP,read⟩ := val_powerset_name_l kp sep power wf O g bg sa
+  haveₛ⟨t,P,tP,read⟩ := val_powerset_name_l kp sep power wf O g bg sa
   let p : E.Domain := ⟨P,(eval P).mpr ⟨t,tP⟩⟩
   refine ⟨p,fun X => (read X.val).trans ⟨?_,?_⟩⟩
   · exact fun h x hx => h.2 x.val hx
@@ -64,7 +64,7 @@ theoremₛ co_bounded_representatives_l ..
     exact (image_member_l k ki kf).mpr ((uU y).mpr ⟨A,(tT A).mpr h,hy⟩)
   apply cover V f
   intro t tf
-  obtain_dep ⟨x,xa,y,yb,s,r,sx,rxy,trs⟩ := fn.1 t tf
+  haveₛ⟨x,xa,y,yb,s,r,sx,rxy,trs⟩ := fn.1 t tf
   have xU := bound (.inl rfl) xa
   have yU := bound (.inr rfl) yb
   have sP := (pF s).mpr (fun z hz => ((sx z).mp hz).symm ▸ xU)

@@ -29,15 +29,15 @@ theoremₛ Ev_preimage_d.size_l {κ} (pre : Ev_preimage_d I f B A) (small : M.Ca
     M.CardinalLessOrEqual I A κ := by
   have ad : M.MemberSubset A D := fun x xa =>
     ((pre x).mp xa).elim fun _ h => inj.1.input_mem_of_pairMember h.2
-  obtain_dep ⟨C,im⟩ := ev_image_l I Z inj.1 ad
+  haveₛ⟨C,im⟩ := ev_image_l I Z inj.1 ad
   have cb : M.MemberSubset C B := by
     intro y yc
-    obtain_dep ⟨x,xa,xy⟩ := (im y).mp yc
+    haveₛ⟨x,xa,xy⟩ := (im y).mp yc
     exact (pre.mem_l I inj.1.1 xy).mp xa
-  obtain_dep ⟨_,a⟩ := im.equiv_l I Z inj ad
+  haveₛ⟨_,a⟩ := im.equiv_l I Z inj ad
   obtainₛ _,b := ⟪C ↪ B⟫ using I via cb
-  obtain_dep ⟨_,c⟩ := small
-  obtain_dep ⟨_,d⟩ := ZF.exists_compositionInjection Z I b c
+  haveₛ⟨_,c⟩ := small
+  haveₛ⟨_,d⟩ := ZF.exists_compositionInjection Z I b c
   exact ZF.exists_compositionInjection Z I a.1 d
 
 end YesMetaZFC.SetTheory

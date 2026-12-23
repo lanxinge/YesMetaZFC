@@ -24,7 +24,7 @@ private theoremₛ nm_range_factor_l {ω c d e X Y U A B s t}
   case value =>
     intro x hx
     chaseₛ [left.1] at x as ⟨z,_,xz⟩
-    obtain_dep ⟨y,yz⟩ := (tb z).mp (incl z ((sa z).mpr ⟨x,xz⟩))
+    haveₛ⟨y,yz⟩ := (tb z).mp (incl z ((sa z).mpr ⟨x,xz⟩))
     refine ⟨y, by chaseₛ, ⟨z,xz,yz⟩, ?_⟩
     chaseₛ
   have read x y := (fs x y).trans (
@@ -50,17 +50,17 @@ theoremₛ nm_range_diagram_l
       c = d ∧ τ = σ := by
     have eq := seq.2.1.2 i A' A ib ia
     subst A'
-    obtain_dep ⟨X,R,mx,xt,ex,sa⟩ := a
-    obtain_dep ⟨Y,S,my,yt,ey,tb⟩ := b
-    obtain_dep ⟨xy,ts⟩ := nm_range_return_unique_l Z hw mx my mt xt yt ex ey sa tb
+    haveₛ⟨X,R,mx,xt,ex,sa⟩ := a
+    haveₛ⟨Y,S,my,yt,ey,tb⟩ := b
+    haveₛ⟨xy,ts⟩ := nm_range_return_unique_l Z hw mx my mt xt yt ex ey sa tb
     subst Y
     exact ⟨(smem_unique_l I Z.1 mx my).1,ts⟩
   have qunique i (_ : M.mem i ω) c d (hc : ∃ A τ, Rd_entry_d i A H ∧ Nm_range_model_d Z ω e U A c τ)
       (hd : ∃ A τ, Rd_entry_d i A H ∧ Nm_range_model_d Z ω e U A d τ) : c = d := by
-    obtain_dep ⟨_,_,ia,ma⟩ := hc; obtain_dep ⟨_,_,ib,mb⟩ := hd; exact (unique ia ib ma mb).1
+    haveₛ⟨_,_,ia,ma⟩ := hc; haveₛ⟨_,_,ib,mb⟩ := hd; exact (unique ia ib ma mb).1
   have punique i (_ : M.mem i ω) s t (hs : ∃ A c, Rd_entry_d i A H ∧ Nm_range_model_d Z ω e U A c s)
       (ht : ∃ A c, Rd_entry_d i A H ∧ Nm_range_model_d Z ω e U A c t) : s = t := by
-    obtain_dep ⟨_,_,ia,ma⟩ := hs; obtain_dep ⟨_,_,ib,mb⟩ := ht; exact (unique ia ib ma mb).2
+    haveₛ⟨_,_,ia,ma⟩ := hs; haveₛ⟨_,_,ib,mb⟩ := ht; exact (unique ia ib ma mb).2
   letₛ (via [total, qunique]) D :=
     ⟪i ∈ ω ↦ c | ∃ A τ, Rd_entry_d(i, A, H) ∧ Nm_range_model_d(ω, e, U, A, c, τ)⟫ using I with ds
   letₛ (via [total, qunique, ds]) Q :=
@@ -71,8 +71,8 @@ theoremₛ nm_range_diagram_l
     ⟪i ∈ ω ↦ τ ∈ A | ∃ A c, Rd_entry_d(i, A, H) ∧ Nm_range_model_d(ω, e, U, A, c, τ)⟫ using I with pf, pres
   have model i A c t (ia : Rd_entry_d i A H) (ic : Rd_entry_d i c Q) (it : Rd_entry_d i t P) :
       Nm_range_model_d Z ω e U A c t := by
-    obtain_dep ⟨A',d,ib,mb⟩ := ((pres i t).mp it).2
-    obtain_dep ⟨A'',s,ix,mx⟩ := ((qs i c).mp ic).2
+    haveₛ⟨A',d,ib,mb⟩ := ((pres i t).mp it).2
+    haveₛ⟨A'',s,ix,mx⟩ := ((qs i c).mp ic).2
     have eq := seq.2.1.2 i A' A ib ia
     have cd := (unique ix ib mx mb).1
     subst A' d
@@ -82,11 +82,11 @@ theoremₛ nm_range_diagram_l
       (is : Rd_entry_d i s P) (jt : Rd_entry_d j t P) (ic : Rd_entry_d i c Q) (jd : Rd_entry_d j d Q)
       (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) :
       ∃ f, Smap_d I ω c d X Y f ∧ Nm_range_factor_d s t f := by
-    obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp (order.bound i j ij).1
+    haveₛ⟨A,ia⟩ := (seq.2.2 i).mp (order.bound i j ij).1
     obtain ⟨B₀,jb⟩ := (seq.2.2 j).mp (order.bound i j ij).2
-    obtain_dep ⟨X',R',mc,_,es,sa⟩ := model i A c s ia ic is
-    obtain_dep ⟨Y',S',md,_,et,tb⟩ := model j B₀ d t jb jd jt
-    obtain_dep ⟨ex,er⟩ := smdl_unique_l I mc.1 mx
+    haveₛ⟨X',R',mc,_,es,sa⟩ := model i A c s ia ic is
+    haveₛ⟨Y',S',md,_,et,tb⟩ := model j B₀ d t jb jd jt
+    haveₛ⟨ex,er⟩ := smdl_unique_l I mc.1 mx
     obtain ⟨ey,es₀⟩ := smdl_unique_l I md.1 my
     subst X' R' Y' S'
     balance [nm_range_factor_l, (included i j A B₀ ij ia jb)]
@@ -95,24 +95,24 @@ theoremₛ nm_range_diagram_l
       (fun x y => (a.2 x y).trans (b.2 x y).symm)
   have ftotal p (hp : M.mem p T) :
       ∃ f, ∃ i j s t, KPair_d M p i j ∧ Rd_entry_d i s P ∧ Rd_entry_d j t P ∧ Nm_range_factor_d s t f := by
-    obtain_dep ⟨i,j,pair⟩ := order.relation p hp
+    haveₛ⟨i,j,pair⟩ := order.relation p hp
     have ij : Rd_entry_d i j T := ⟨p,pair,hp⟩
-    obtain_dep ⟨_,is⟩ := (pf.2.1 i).mp (order.bound i j ij).1
-    obtain_dep ⟨_,jt⟩ := (pf.2.1 j).mp (order.bound i j ij).2
-    obtain_dep ⟨c,ic⟩ := (qf.2.1 i).mp (order.bound i j ij).1
-    obtain_dep ⟨d,jd⟩ := (qf.2.1 j).mp (order.bound i j ij).2
-    obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp (order.bound i j ij).1
+    haveₛ⟨_,is⟩ := (pf.2.1 i).mp (order.bound i j ij).1
+    haveₛ⟨_,jt⟩ := (pf.2.1 j).mp (order.bound i j ij).2
+    haveₛ⟨c,ic⟩ := (qf.2.1 i).mp (order.bound i j ij).1
+    haveₛ⟨d,jd⟩ := (qf.2.1 j).mp (order.bound i j ij).2
+    haveₛ⟨A,ia⟩ := (seq.2.2 i).mp (order.bound i j ij).1
     obtain ⟨B₀,jb⟩ := (seq.2.2 j).mp (order.bound i j ij).2
-    obtain_dep ⟨X,R,mx,_⟩ := model i A c _ ia ic is
-    obtain_dep ⟨Y,S,my,_⟩ := model j B₀ d _ jb jd jt
-    obtain_dep ⟨f,_,spec⟩ := fillₛ factor .. ij is jt ic jd mx.1 my.1
+    haveₛ⟨X,R,mx,_⟩ := model i A c _ ia ic is
+    haveₛ⟨Y,S,my,_⟩ := model j B₀ d _ jb jd jt
+    haveₛ⟨f,_,spec⟩ := factor .. ij is jt ic jd mx.1 my.1
     exact ⟨f,⟨i,j,_,_,pair,is,jt,spec⟩⟩
   have funique p (_ : M.mem p T) f g
       (hf : ∃ i j s t, KPair_d M p i j ∧ Rd_entry_d i s P ∧ Rd_entry_d j t P ∧ Nm_range_factor_d s t f)
       (hg : ∃ i j s t, KPair_d M p i j ∧ Rd_entry_d i s P ∧ Rd_entry_d j t P ∧ Nm_range_factor_d s t g) :
       f = g := by
-    obtain_dep ⟨i,j,s,t,hp,is,jt,fs⟩ := hf
-    obtain_dep ⟨i',j',s',t',hp',is',jt',gs⟩ := hg
+    haveₛ⟨i,j,s,t,hp,is,jt,fs⟩ := hf
+    haveₛ⟨i',j',s',t',hp',is',jt',gs⟩ := hg
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp hp'
     have es := pf.1.2 i s' s is' is
     have et := pf.1.2 j t' t jt' jt
@@ -124,8 +124,8 @@ theoremₛ nm_range_diagram_l
     ∃ i j s t, KPair_d(p, i, j) ∧ Rd_entry_d(i, s, P) ∧ Rd_entry_d(j, t, P) ∧ Nm_range_factor_d(s, t, f)⟫ using I with gf, gs
   have spec {i j f s t} (ij : It_map_d G i j f) (is : Rd_entry_d i s P) (jt : Rd_entry_d j t P) :
       Nm_range_factor_d s t f := by
-    obtain_dep ⟨p,pair,pf₀⟩ := ij
-    obtain_dep ⟨i',j',s',t',pair',is',jt',read'⟩ := ((gs p f).mp pf₀).2
+    haveₛ⟨p,pair,pf₀⟩ := ij
+    haveₛ⟨i',j',s',t',pair',is',jt',read'⟩ := ((gs p f).mp pf₀).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
     have es := pf.1.2 i s' s is' is
     have et := pf.1.2 j t' t jt' jt
@@ -133,51 +133,51 @@ theoremₛ nm_range_diagram_l
     exact read'
   have comm {i j f s t x y z} (ij : It_map_d G i j f) (is : Rd_entry_d i s P) (jt : Rd_entry_d j t P)
       (xy : Rd_entry_d x y f) (yz : Rd_entry_d y z t) : Rd_entry_d x z s := by
-    obtain_dep ⟨w,xw,yw⟩ := ((spec ij is jt).2 x y).mp xy
-    obtain_dep ⟨A,ja⟩ := (seq.2.2 j).mp (pf.2.1 j |>.mpr ⟨t,jt⟩)
-    obtain_dep ⟨c,jc⟩ := (qf.2.1 j).mp (pf.2.1 j |>.mpr ⟨t,jt⟩)
-    obtain_dep ⟨_,_,_,_,em,_⟩ := model j A c t ja jc jt
+    haveₛ⟨w,xw,yw⟩ := ((spec ij is jt).2 x y).mp xy
+    haveₛ⟨A,ja⟩ := (seq.2.2 j).mp (pf.2.1 j |>.mpr ⟨t,jt⟩)
+    haveₛ⟨c,jc⟩ := (qf.2.1 j).mp (pf.2.1 j |>.mpr ⟨t,jt⟩)
+    haveₛ⟨_,_,_,_,em,_⟩ := model j A c t ja jc jt
     exact em.1.1.1.2 y w z yw yz ▸ xw
   have diag : It_diagram_d I ω ω T Q G := by
     refine_pack ⟨order,qf.1,qf.2.1,?_,gf.1,gf.2.1,?_,?_,?_⟩
     · intro i c ic
       have hi := qf.input_mem_of_pairMember ic
-      obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp hi
-      obtain_dep ⟨t,it⟩ := (pf.2.1 i).mp hi
+      haveₛ⟨A,ia⟩ := (seq.2.2 i).mp hi
+      haveₛ⟨t,it⟩ := (pf.2.1 i).mp hi
       balance via [model i A c t ia ic it]
     · intro i j f c X R d Y S ij ic jd mx my
-      obtain_dep ⟨s,is⟩ := (pf.2.1 i).mp (qf.input_mem_of_pairMember ic)
-      obtain_dep ⟨t,jt⟩ := (pf.2.1 j).mp (qf.input_mem_of_pairMember jd)
-      obtain_dep ⟨g,em,sg⟩ := factor i j s t c d X Y R S
-        (by obtain_dep ⟨p,hp,hg⟩ := ij; exact ⟨p,hp,gf.input_mem_of_pairMember hg⟩) is jt ic jd mx my
+      haveₛ⟨s,is⟩ := (pf.2.1 i).mp (qf.input_mem_of_pairMember ic)
+      haveₛ⟨t,jt⟩ := (pf.2.1 j).mp (qf.input_mem_of_pairMember jd)
+      haveₛ⟨g,em,sg⟩ := factor i j s t c d X Y R S
+        (by haveₛ⟨p,hp,hg⟩ := ij; exact ⟨p,hp,gf.input_mem_of_pairMember hg⟩) is jt ic jd mx my
       balance [same]
     · intro i f ii x y xy
       have edge := ii
-      obtain_dep ⟨p,hp,fp⟩ := edge
+      haveₛ⟨p,hp,fp⟩ := edge
       have hi := (order.bound i i ⟨p,hp,gf.input_mem_of_pairMember fp⟩).1
-      obtain_dep ⟨s,is⟩ := (pf.2.1 i).mp hi
-      obtain_dep ⟨c,ic⟩ := (qf.2.1 i).mp hi
-      obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp hi
-      obtain_dep ⟨_,_,_,_,em,_⟩ := model i A c s ia ic is
-      obtain_dep ⟨z,xz,yz⟩ := ((spec ii is is).2 x y).mp xy
+      haveₛ⟨s,is⟩ := (pf.2.1 i).mp hi
+      haveₛ⟨c,ic⟩ := (qf.2.1 i).mp hi
+      haveₛ⟨A,ia⟩ := (seq.2.2 i).mp hi
+      haveₛ⟨_,_,_,_,em,_⟩ := model i A c s ia ic is
+      haveₛ⟨z,xz,yz⟩ := ((spec ii is is).2 x y).mp xy
       balance [em.1.2]
     · intro i j k f g h ij jk ik x y z xy yz
       have first := ij
       have next := jk
-      obtain_dep ⟨p,hp,fp⟩ := first
-      obtain_dep ⟨q,hq,gq⟩ := next
-      obtain_dep ⟨s,is⟩ := (pf.2.1 i).mp (order.bound i j ⟨p,hp,gf.input_mem_of_pairMember fp⟩).1
-      obtain_dep ⟨t,jt⟩ := (pf.2.1 j).mp (order.bound i j ⟨p,hp,gf.input_mem_of_pairMember fp⟩).2
-      obtain_dep ⟨u,ku⟩ := (pf.2.1 k).mp (order.bound j k ⟨q,hq,gf.input_mem_of_pairMember gq⟩).2
-      obtain_dep ⟨v,yv,zv⟩ := ((spec jk jt ku).2 y z).mp yz
+      haveₛ⟨p,hp,fp⟩ := first
+      haveₛ⟨q,hq,gq⟩ := next
+      haveₛ⟨s,is⟩ := (pf.2.1 i).mp (order.bound i j ⟨p,hp,gf.input_mem_of_pairMember fp⟩).1
+      haveₛ⟨t,jt⟩ := (pf.2.1 j).mp (order.bound i j ⟨p,hp,gf.input_mem_of_pairMember fp⟩).2
+      haveₛ⟨u,ku⟩ := (pf.2.1 k).mp (order.bound j k ⟨q,hq,gf.input_mem_of_pairMember gq⟩).2
+      haveₛ⟨v,yv,zv⟩ := ((spec jk jt ku).2 y z).mp yz
       exact ((spec ik is ku).2 x z).mpr ⟨v,comm ij is jt xy yv,zv⟩
   letₛ P₀ := ⟪P ↾ B⟫ using I with rest
   have p₀ := rest.isSetFunctionFromTo pf (fun i hi => branch.subset i hi)
   have output : It_embedding_d I ω B Q G e U S P₀ := by
     refine ⟨mt.1,p₀.1,p₀.2.1,?_,?_⟩
     · intro i t c X R it ic mx
-      obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp (by chaseₛ)
-      obtain_dep ⟨X',R',m,_,em,_⟩ := model i A c t ia ic ((rest.2 i t).mp it).2
+      haveₛ⟨A,ia⟩ := (seq.2.2 i).mp (by chaseₛ)
+      haveₛ⟨X',R',m,_,em,_⟩ := model i A c t ia ic ((rest.2 i t).mp it).2
       chaseₛ
     · chaseₛ
   exact_pack ⟨Q,G,P₀,diag,output,fun i A c t ia ic it => model i A c t ia ic ((rest.2 i t).mp it).2⟩

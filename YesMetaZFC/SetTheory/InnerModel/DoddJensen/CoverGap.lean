@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMeasure
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureClass
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由临界点测度得到第一处缺失
 
@@ -31,11 +32,11 @@ theoremₛ dj_first_gap_l {b} (ob : M.IsOrdinal b) (h : Dj_gap_d κ Q B U b) :
   let ρ : Env M 4 := ⟨fun i => [κ, Q, B, U].get i, fun _ => U⟩
   let φ : UnarySchema 4 := ⟨closedₛ dj_gap_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest⟩
   have read a : φ.denote ρ a ↔ Dj_gap_d κ Q B U a := readₛ dj_gap_sat_l k ..
-  obtain_dep ⟨a, oa, ha, min⟩ := ZF.ordinal_min_l Z φ ρ ob ((read b).mpr h)
-  obtain_dep ⟨X, Y, R, lx, step, ry, rel, miss⟩ := (read a).mp ha
+  haveₛ⟨a, oa, ha, min⟩ := ZF.ordinal_min_l Z φ ρ ob ((read b).mpr h)
+  haveₛ⟨X, Y, R, lx, step, ry, rel, miss⟩ := (read a).mp ha
   refine ⟨a, X, Y, R, oa, lx, step, ?_, ry, rel, miss⟩
   intro x xx kind
-  obtain_dep ⟨c, ca, P, lp, T, next, xt⟩ := (ja_value_equation_l K lx x).mp xx
+  haveₛ⟨c, ca, P, lp, T, next, xt⟩ := (ja_value_equation_l K lx x).mp xx
   exact Classical.byContradiction fun no => min c ca ((read c).mpr ⟨P, T, x, lp, next, xt, kind, no⟩)
 
 variable (h : Dj_normal_d κ B U) (sq : M.IsCartesianProduct I Q κ κ)
@@ -44,7 +45,7 @@ include h sq
 theoremₛ Dj_normal_d.total_l
     (all : ∀ R, Ja_member_d U R → (M.MemberSubset R κ ∨ M.MemberSubset R Q) → M.mem R B) :
     ∃ V, Dj_total_d κ U V := by
-  obtain_dep ⟨V, vu, pred, _⟩ := ja_union_trace_l Z U
+  haveₛ⟨V, vu, pred, _⟩ := ja_union_trace_l Z U
   refine ⟨V, ja_member_ordinal_l Z U h.ordinal, vu, ?_⟩
   intro a Y oa ly ky vy
   have st := h.stage_l Z ⟨a, oa, ly⟩ ky sq (fun x xy => all x ⟨a, Y, oa, ly, xy⟩)
@@ -63,14 +64,14 @@ theoremₛ Dj_normal_d.gap_l {D} (hw : M.IsOmega ω) (wk : M.mem ω κ) (no : ¬
     apply Classical.byContradiction
     intro fail
     apply no
-    obtain_dep ⟨_, total⟩ := h.total_l Z sq (by
+    haveₛ⟨_, total⟩ := h.total_l Z sq (by
       rintro R ⟨a, Y, oa, ly, ry⟩ rel
-      obtain_dep ⟨b, ba, X, lx, T, step, rt⟩ := (ja_value_equation_l K ly R).mp ry
+      haveₛ⟨b, ba, X, lx, T, step, rt⟩ := (ja_value_equation_l K ly R).mp ry
       exact sub R (Classical.byContradiction fun miss =>
         fail ⟨b, oa.mem ba, X, T, R, lx, step, rt, rel, miss⟩))
     balance [total.inner_l]
-  obtain_dep ⟨b, ob, m⟩ := missing
-  obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb⟩ := dj_first_gap_l Z ob m
+  haveₛ⟨b, ob, m⟩ := missing
+  haveₛ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb⟩ := dj_first_gap_l Z ob m
   exact ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb,
     fun kx => h.stage_l Z ⟨a, oa, lx⟩ kx sq (fun x hx r => sub x (low x hx r))⟩
 

@@ -141,12 +141,12 @@ theoremₛ iterates_of_graph (hℳ) {step : Project.BinarySchema 0}
     (PureRelationFunctions.application_spec hSequence.1.2.1 ((hSequence.1.2.2 input).mp hInput) _).mp
       (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
   refine ⟨hSequence.1.2.1,hSequence.1.2.2,?_,?_⟩
-  · obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (zero hℳ) (zero_mem hℳ) _ (hValue (zero_mem hℳ))
+  · haveₛ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (zero hℳ) (zero_mem hℳ) _ (hValue (zero_mem hℳ))
     have hRestriction := hSequence.1.restriction (zero_mem hℳ) hRestricted
-    obtain_dep ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨zero hℳ,hRestriction⟩
+    haveₛ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨zero hℳ,hRestriction⟩
     balance [Eq.trans, hUnique, (hUnique seed (Or.inl ⟨⟨zero hℳ,hRestriction,zero_spec hℳ⟩,rfl⟩)).symm]
   · intro input hInput
-    obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (succ hℳ input) (succ_mem hℳ hInput) _ (hValue (succ_mem hℳ hInput))
+    haveₛ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (succ hℳ input) (succ_mem hℳ hInput) _ (hValue (succ_mem hℳ hInput))
     have hRestriction := hSequence.1.restriction (succ_mem hℳ hInput) hRestricted
     have hLast := (hRestricted.2 input (value hℳ sequence input)).mpr
       ⟨(succ_spec hℳ input input).mpr (Or.inr rfl),hValue hInput⟩
@@ -154,8 +154,8 @@ theoremₛ iterates_of_graph (hℳ) {step : Project.BinarySchema 0}
         (PureKuratowskiProject.interpretation hℳ) restricted (value hℳ sequence input) :=
       ⟨input,(omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) input hInput,
         succ hℳ input,succ_project hℳ input,hRestriction,hLast⟩
-    obtain_dep ⟨next,hNext,_⟩ := hTotal (value hℳ sequence input)
-    obtain_dep ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨succ hℳ input,hRestriction⟩
+    haveₛ⟨next,hNext,_⟩ := hTotal (value hℳ sequence input)
+    haveₛ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨succ hℳ input,hRestriction⟩
     have hEqual := (hUnique _ hOutput).trans (hUnique next (Or.inr (Or.inl ⟨_,hSuccessor,hNext⟩))).symm
     balance [hEqual.symm]
 

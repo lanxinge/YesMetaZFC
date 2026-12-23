@@ -43,7 +43,7 @@ theoremₛ Ic_common_d.demand_view_l
   have omega := (td_round_native_l hX ρ round).1
   have parts := (td_round0_sat_l ρ).mp round |>.2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at parts
-  obtain_dep ⟨_,_,_,_,_,_,language,type,elastic,_,record,_⟩ := parts
+  haveₛ⟨_,_,_,_,_,_,language,type,elastic,_,record,_⟩ := parts
   have type := (tt_realized_sat_l (kp_pair_l hX) hX ..).mp type
   have elastic := (ee_elastic_sat_l ..).mp elastic
   have record := (td_record_sat_l (kp_pair_l hX) hX.1 ..).mp record
@@ -55,7 +55,7 @@ theoremₛ Ic_common_d.demand_view_l
   let Un : Xn.Domain := ⟨U,common.left_rank.2.1⟩
   have rank := (rr_rank_native_l I mx.2.1 hX (⟨L,common.left_rank.1⟩ : Xn.Domain) Un).mp common.left_rank
   have hk : Xn.mem (ρ.bound 0) Un := KP.v_ordinal_subset_l hX rank _ below
-  obtain_dep ⟨low,θ,points,hw,language'⟩ :=
+  haveₛ⟨low,θ,points,hw,language'⟩ :=
     common.language_model_l hZF hΩ mb mx my zx hZY left right ext root source target a rfl hk valid
   -- 原类型是同一完整查询池的子集，故也属于共同秩层。
   have typeLow : Xn.mem (ρ.bound 4) Un :=
@@ -79,10 +79,10 @@ theoremₛ Ic_common_d.demand_view_l
         (Fin.cases (v_transitive_l (kp_pair_l hX) rank _ (low 0) _ hq)
           (Fin.cases (v_transitive_l (kp_pair_l hX) rank _ (low 0) _ hn) (fun i => Fin.elim0 i)))))
   have values i : ∃ y : Yn.Domain, Rd_entry_d (ρ.bound (ix i)).val y.val t := by
-    obtain_dep ⟨y,hy,xy⟩ := common.injection.1.2.2 (ρ.bound (ix i)).val
+    haveₛ⟨y,hy,xy⟩ := common.injection.1.2.2 (ρ.bound (ix i)).val
       ((common.carrier _).mpr ⟨(ρ.bound _).property,bound i⟩)
     exact ⟨⟨y,hy⟩,xy⟩
-  obtain_dep ⟨v,images⟩ := Classical.axiomOfChoice values
+  haveₛ⟨v,images⟩ := Classical.axiomOfChoice values
   have mem (i : Fin 10) (h : Xn.mem (a.bound i) (ρ.bound 4)) :
       Yn.mem (θ.bound i) (v 0) := (common.pred _ _ (images 0) _).mpr ⟨_,h,points i⟩
   have elastic' : Ee_elastic_d ⟨θ.bound 6,θ.bound 7,θ.bound 8,θ.bound 9⟩ (v 0) :=
@@ -101,7 +101,7 @@ theoremₛ Ic_common_d.demand_view_l
     (left.extensional_l hZF hΩ mb mx ext) (right.extensional_l hZF hΩ mb my ext) root source target
     (td_arity_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
     (by closedₛ) α β (fun i => by
-      obtain_dep ⟨n,_,hn⟩ := (source.image _).mp (finite i)
+      haveₛ⟨n,_,hn⟩ := (source.image _).mp (finite i)
       exact Or.inr ⟨n,hn,(digits.2 n _).mpr ⟨_,hn,links i⟩⟩)).mp
         ((td_arity_sat_l (kp_pair_l hX) hX.1 α (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr arity)
   refine_pack ⟨θ,v 0,v 1,v 2,v 3,v 4,language',hw,elastic',

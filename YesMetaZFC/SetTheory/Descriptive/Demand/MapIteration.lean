@@ -22,7 +22,7 @@ set_predicate Iv_d / iv_m (ω X F a n b) in M using I :=
 
 theoremₛ iv_exists_l (hZF : M.Models ZF) {ω X F a n} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I F X X) (ha : M.mem a X) (hn : M.mem n ω) : ∃ b, Iv_d I ω X F a n b := by
-  obtain_dep ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hf ha
+  haveₛ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hf ha
   balance via [hH.2.2 n hn]
 
 theoremₛ iv_bound_l {ω X F a n b} (h : Iv_d I ω X F a n b) : M.mem b X :=
@@ -30,8 +30,8 @@ theoremₛ iv_bound_l {ω X F a n b} (h : Iv_d I ω X F a n b) : M.mem b X :=
 
 theoremₛ iv_unique_l (hZF) {ω X F a n b c} (hω)
     (hf : M.IsSetFunction I F) (h) (k : Iv_d I ω X F a n c) : b = c := by
-  obtain_dep ⟨H, hH, hb⟩ := h
-  obtain_dep ⟨G, hG, hc⟩ := k
+  haveₛ⟨H, hH, hb⟩ := h
+  haveₛ⟨G, hG, hc⟩ := k
   have all : ∀ n, M.mem n ω → ∀ x y, M.PairMember I n x H → M.PairMember I n y G → x = y := by
     apply hω.induction
     · letₛ C := ⟪n ∈ ω | ∀ x y, ⟨n, x⟩[_] ∈ H → ⟨n, y⟩[_] ∈ G → x = y⟫ using I
@@ -49,7 +49,7 @@ theoremₛ iv_zero_l (hZF) {ω X F a z b} (hω)
   · rintro ⟨H, hH, hb⟩
     balance [hH.1.1.2, hH.2.1]
   · rintro rfl
-    obtain_dep ⟨H, hH, hz', hs⟩ := ZFC.iterate_l I hZF hω hf ha
+    haveₛ⟨H, hH, hz', hs⟩ := ZFC.iterate_l I hZF hω hf ha
     exact ⟨H, ⟨hH, hz', hs⟩, hz' z hz⟩
 
 theoremₛ iv_succ_l (hZF) {ω X F a n m b} (hω)
@@ -60,7 +60,7 @@ theoremₛ iv_succ_l (hZF) {ω X F a n m b} (hω)
     chaseₛ [hH.1] at n as ⟨c, _, hc⟩
     exact ⟨c, ⟨H, hH, hc⟩, by balance [hH.2.2]⟩
   · rintro ⟨c, ⟨H, hH, hc⟩, hcb⟩
-    obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
+    haveₛ⟨m', hm', hmω⟩ := hω.1.2 n hn
     have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
     chaseₛ [hH.1] at m as ⟨b', _, hb⟩
     exact ⟨H, hH, hf.2 c b' b (hH.2.2 n m c b' hm hc hb) hcb ▸ hb⟩
@@ -70,7 +70,7 @@ theoremₛ iv_shift_l (hZF) {ω X F a a' n m b} (hω)
     (hf : M.IsSetFunctionFromTo I F X X) (hn hm)
     (haa : M.PairMember I a a' F) : Iv_d I ω X F a m b ↔ Iv_d I ω X F a' n b := by
   have shift {b} (h : Iv_d I ω X F a m b) : Iv_d I ω X F a' n b := by
-    obtain_dep ⟨H, hH, hb⟩ := h
+    haveₛ⟨H, hH, hb⟩ := h
     obtainₛ G, hG, eg := ⟪F ∘ H⟫ via hH.1, hf
     have it : It_d I ω X F a' G := by
       refine ⟨hG, fun z hz => (eg z a').mpr ⟨hH.1.input_mem_of_pairMember (hH.2.1 z hz), a, hH.2.1 z hz, haa⟩, ?_⟩
@@ -79,7 +79,7 @@ theoremₛ iv_shift_l (hZF) {ω X F a a' n m b} (hω)
     chaseₛ [hH.1] at n as ⟨c, _, hc⟩
     exact ⟨G, it, (eg n b).mpr ⟨hn, c, hc, by balance [hH.2.2]⟩⟩
   refine ⟨shift, fun h => ?_⟩
-  obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
+  haveₛ⟨m', hm', hmω⟩ := hω.1.2 n hn
   have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
   obtainₛ c from iv_exists_l I hZF hω hf (hf.input_mem_of_pairMember haa) hmω
   exact iv_unique_l I hZF hω hf.1 (shift hc) h ▸ hc

@@ -144,13 +144,13 @@ theoremₛ nr_atom_rule_l (ext pair)
     have h := nr_atom_task_sat_l ext b ρ (ω := ω) (X := X) (p := u 0) (q := u 1) (r := u 2)
       rfl rfl rfl rfl rfl
     refine ⟨fun hu => h.mp hu.2,fun hu => ⟨?_,h.mpr hu⟩⟩
-    obtain_dep ⟨hp,eq,e,_,key⟩ := hu
+    haveₛ⟨hp,eq,e,_,key⟩ := hu
     have qA := (ks e (u 1) key).1
     exact Fin.cases (XA _ hp) (Fin.cases qA (Fin.cases (eq.symm ▸ qA) (fun j => Fin.elim0 j)))
   refine (nr_gate_rule_l ext pair ew ref ωA ff tags a .copy (nr_atom_task_m b)
     (nr_atom_task_closed_l b) (nr_atom_task_delta_l b) ?_).trans ?_
   · intro u hu i
-    obtain_dep ⟨hp,eq,e,_,key⟩ := (task u).mp hu
+    haveₛ⟨hp,eq,e,_,key⟩ := (task u).mp hu
     have q := (ks e (u 1) key).2
     refine Fin.cases (fun r hr => kt _ r hp hr) (Fin.cases q (Fin.cases ?_ (fun j => Fin.elim0 j))) i
     exact fun r hr => q r (eq ▸ hr)

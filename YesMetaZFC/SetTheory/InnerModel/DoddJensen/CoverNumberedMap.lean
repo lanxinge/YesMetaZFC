@@ -25,15 +25,15 @@ include left
 theoremₛ Dj_numbered_map_d.source_l :
     Dj_region_map_d k ω κ E δ F r ∧ ∃ v t U : D.Domain, v.val = κ ∧ U.val = E ∧
       D.IsInfiniteCardinal J o v ∧ D.IsRegularCardinal J t ∧ D.mem v t ∧ M.mem ω t.val ∧ H_d J t U := by
-  obtain_dep ⟨wk,lim,⟨η,region⟩,⟨_,tf,c,R,d,S,src,dst,map⟩,mv,_⟩ := left
-  obtain_dep ⟨v,t,U,rfl,rfl,rfl,cv,nt,hh⟩ := (dj_successor_region_l Z hw).mp region
+  haveₛ⟨wk,lim,⟨η,region⟩,⟨_,tf,c,R,d,S,src,dst,map⟩,mv,_⟩ := left
+  haveₛ⟨v,t,U,rfl,rfl,rfl,cv,nt,hh⟩ := (dj_successor_region_l Z hw).mp region
   have inf : D.IsInfiniteCardinal J o v := ⟨cv,ZF.exists_inclusionInjection W J (cv.1.transitive _ wk)⟩
   haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw, dj_core_omega_l Z hw]
   have wt := (nt.2 o (dj_core_omega_l Z hw |>.isOrdinal l)).mpr inf.2
   have rr : M.IsRestrictionOf I r r U.val := ⟨map.1.1.1.1,
     fun x y => ⟨fun xy => ⟨map.1.1.input_mem_of_pairMember xy,xy⟩,And.right⟩⟩
   have elem : Dj_elementary_d k ω U.val F r := ⟨c,R,d,S,r,src,dst,rr,map⟩
-  obtain_dep ⟨a,ar,frame⟩ := fillₛ elem.region_l via [reg.isLimitOrdinal, wt, map.1.1.input_mem_of_pairMember mv]
+  haveₛ⟨a,ar,frame⟩ := elem.region_l via [reg.isLimitOrdinal, wt, map.1.1.input_mem_of_pairMember mv]
   have eq := Structure.IsSetRelation.eq_of_pairMember_iff Z.1 (𝕀 := I) ar.1 rr.1
     (fun x y => (ar.2 x y).trans (rr.2 x y).symm)
   exact ⟨eq ▸ frame,v,t,U,rfl,rfl,inf,reg,

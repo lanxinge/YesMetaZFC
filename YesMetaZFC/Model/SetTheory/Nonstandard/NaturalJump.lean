@@ -26,7 +26,7 @@ theoremₛ ns_back_l (K : M.Models KP) {ω b} (hw : M.IsOmega ω)
   | succ k ih =>
     rcases omega_cases_l K hw hb with he | ⟨c, hc, hs⟩
     · exact (hn ⟨0, he⟩).elim
-    · obtain_dep ⟨a, ha, hna, s, u⟩ := ih hc (fun h => hn ((std_succ_iff_l K.1 hs).mpr h))
+    · haveₛ⟨a, ha, hna, s, u⟩ := ih hc (fun h => hn ((std_succ_iff_l K.1 hs).mpr h))
       refine ⟨a, ha, hna, ⟨c, s, hs⟩, ?_⟩
       rintro x ⟨v, t, hv⟩
       have e := Structure.SuccessorOf.predecessor_eq K.1 (hw.members_areOrdinals K c hc) hs hv
@@ -48,7 +48,7 @@ theoremₛ ns_steps_iff_l {a b d} (ha : M.IsOrdinal a)
     induction n generalizing e y with
     | zero => exact (ZF.ordinalAddition_zero_iff Z I he).symm
     | succ n ih =>
-      obtain_dep ⟨v, hv, hs⟩ := he
+      haveₛ⟨v, hv, hs⟩ := he
       rw [ZF.ordinalAddition_successor_iff Z I (ord hv) hs]
       exact exists_congr fun c => and_congr (ih (y := c) hv) Iff.rfl
   constructor
@@ -68,12 +68,12 @@ theoremₛ ns_distance_l {ω a b} (hw hb) :
   · intro hab
     have ob := hw.members_areOrdinals (ZF.modelsKP Z) b hb
     rcases hab with rfl | lt
-    · obtain_dep ⟨e, he, heω⟩ := hw.1.1
+    · haveₛ⟨e, he, heω⟩ := hw.1.1
       have hz : M.IsOrdinalAddition I a a e := (ZF.ordinalAddition_zero_iff Z I he).mpr rfl
       exact ⟨e, heω, hz, fun c hc => ZF.ordinalAddition_right_injective Z I ob
         hc.right_isOrdinal hz.right_isOrdinal hc hz⟩
     · have oa := ob.mem lt
-      obtain_dep ⟨d, hd, huniq⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I oa ob lt
+      haveₛ⟨d, hd, huniq⟩ := ZF.ordinalAddition_existsUnique_rightRemainder Z I oa ob lt
       have hdω : M.mem d ω := (ZF.ordinalAddition_right_eq_or_mem Z I oa hd.right_isOrdinal hd).elim
         (fun h => h.symm ▸ hb) (hw.transitive (ZF.modelsKP Z) b hb d)
       balance via []

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Certificate
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Construction
 /-! # 比较证书的拼接与展开 -/
@@ -14,7 +15,7 @@ theoremₛ po_extend_l (hM : M.Models KPi) {A T F h c d : M.Domain}
   let hKP := (KPi.models_iff_l.mp hM).1
   obtainₛ r from pc_triple_exists_l hKP h c d
   obtainₛ G, hg := ⟪F ∪ {r}⟫
-  obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [A, T, G, h, c, d]
+  haveₛ⟨U, hu, hU⟩ := pc_cover_l hM [A, T, G, h, c, d]
   have ai := hu A (hU A (by simp))
   have ti := hu T (hU T (by simp))
   have fi : M.MemberSubset F G := fun s hs => (hg s).mpr (Or.inl hs)
@@ -23,7 +24,7 @@ theoremₛ po_extend_l (hM : M.Models KPi) {A T F h c d : M.Domain}
   refine_pack ⟨h, U, G, ⟨hu, hU G (by simp), ?_⟩, r, (hg r).mpr (Or.inr rfl), hr⟩
   intro s hsg
   rcases (hg s).mp hsg with hs | rfl
-  · obtain_dep ⟨n, hn, a, ha, b, hb, he, ho, hs⟩ := hf.row s hs
+  · haveₛ⟨n, hn, a, ha, b, hb, he, ho, hs⟩ := hf.row s hs
     exact_pack ⟨n, ai n hn, a, ai a ha, b, ai b hb, he, ho, po_step_mono_l ai (read n) hs⟩
   · exact_pack ⟨h, hU h (by simp), c, hU c (by simp), d, hU d (by simp), hr, hn, po_step_mono_l ti (read h) hs⟩
 
@@ -31,7 +32,7 @@ theoremₛ po_close_l (hM) {T c d : M.Domain} (hs : Po_step_d T Po_lt_d c d) : P
   let hKP := (KPi.models_iff_l.mp hM).1
   have base (hs : Po_step_d T (fun _ _ => False) c d) : Po_lt_d c d := by
     obtainₛ F, he := ⟪∅[M]⟫
-    obtain_dep ⟨A, ha, hA⟩ := pc_cover_l hM [F]
+    haveₛ⟨A, ha, hA⟩ := pc_cover_l hM [F]
     exact po_extend_l hM ⟨ha, hA F (by simp), fun r hr => (he r hr).elim⟩ (KP.n0_empty_l he)
       (po_step_mono_l (fun _ h => h) (fun _ _ h => h.elim) hs)
   rcases hs with hl | ht | ⟨k, a, ha, b, hb, e, he, x, hx, y, hy, z, hz, hc, hd, hs⟩
@@ -39,7 +40,7 @@ theoremₛ po_close_l (hM) {T c d : M.Domain} (hs : Po_step_d T Po_lt_d c d) : P
   · exact base (Or.inr (Or.inl ht))
   have lift (p q : M.Domain) (hpq : Po_lt_d p q)
       (hh : Po_lex_d (fun i j => i = p ∧ j = q) a b e x y z) : Po_lt_d c d := by
-    obtain_dep ⟨n, A, F, hf, hpq⟩ := hpq
+    haveₛ⟨n, A, F, hf, hpq⟩ := hpq
     obtainₛ s, hs := ⟪succₛ(n)⟫
     have hn := (hf.at_l hpq).2.2.2.1
     apply po_extend_l hM hf (KP.n0_succ_l hKP.1 hn hs)
@@ -52,7 +53,7 @@ theoremₛ po_close_l (hM) {T c d : M.Domain} (hs : Po_step_d T Po_lt_d c d) : P
   · exact lift e z f (Or.inr ⟨h, Or.inr ⟨g, rfl, rfl⟩⟩)
 
 theoremₛ po_unfold_l {c d : M.Domain} (h : Po_lt_d c d) : ∃ T, Po_step_d T Po_lt_d c d := by
-  obtain_dep ⟨n, T, F, hf, hc⟩ := h
+  haveₛ⟨n, T, F, hf, hc⟩ := h
   exact ⟨T, po_step_mono_l (fun _ h => h)
     (fun _ _ ⟨m, hm⟩ => ⟨m, T, F, hf, hm.2⟩) (hf.at_l hc).2.2.2.2⟩
 
@@ -89,21 +90,21 @@ theoremₛ po_leaf_iff_l (hM : M.Models KPi) {A B c d a b}
     rcases po_unfold_l h with ⟨_, ⟨x, _, y, _, hx, hy, h⟩ | ⟨t, _, s, _, x, _, y, _, hx, hy, h⟩ |
       ⟨k, x, _, y, _, z, _, p, _, q, _, r, _, hx, _, _⟩⟩
     · exact pc_leaf_inj_l hx hc ▸ pc_leaf_inj_l hy hd ▸ h
-    · obtain_dep ⟨e, _, he, hec⟩ := hc
-      obtain_dep ⟨f, _, hf, hfd⟩ := hd
+    · haveₛ⟨e, _, he, hec⟩ := hc
+      haveₛ⟨f, _, hf, hfd⟩ := hd
       exact (Nat.lt_irrefl 0 (fillₛ tag_l via [])).elim
     · exact (pc_leaf_node_false_l hKP hc hx).elim
   · intro h
-    obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a, b]
+    haveₛ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a, b]
     simp only [List.forall_mem_cons] at hT
-    obtain_dep ⟨hA, hB, ha, hb, _⟩ := hT
+    haveₛ⟨hA, hB, ha, hb, _⟩ := hT
     exact po_close_l hM (.inl ⟨a, ha, b, hb, po_leaf_mono_l (ht A hA) hc, po_leaf_mono_l (ht B hB) hd, h⟩)
 
 theoremₛ po_leaf_node_l (hM) {A B c d a x y z} {k}
     (hc) (hd : Pc_node_d k B d x y z) : Po_lt_d c d := by
-  obtain_dep ⟨e, he, hn, hp⟩ := hc
-  obtain_dep ⟨t, htt, v, hv, ho, _, hq⟩ := hd
-  obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a]
+  haveₛ⟨e, he, hn, hp⟩ := hc
+  haveₛ⟨t, htt, v, hv, ho, _, hq⟩ := hd
+  haveₛ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a]
   simp only [List.forall_mem_cons] at hT
   exact po_close_l hM (.inr (.inl ⟨e, ht A hT.1 e he, t, ht B hT.2.1 t htt,
     a, hT.2.2.1, v, ht B hT.2.1 v hv, hp, hq, num_lt_l (KPi.models_iff_l.mp hM).1.1 hn ho (pc_tag_pos_l k)⟩))
@@ -111,11 +112,11 @@ theoremₛ po_leaf_node_l (hM) {A B c d a x y z} {k}
 theoremₛ po_node_leaf_false_l (hKP) {A B c d a x y z : M.Domain} {k}
     (hc : Pc_node_d k A c x y z) (hd : Pc_leaf_d B d a) : ¬ Po_lt_d c d := by
   intro h
-  obtain_dep ⟨T, h⟩ := po_unfold_l h
+  haveₛ⟨T, h⟩ := po_unfold_l h
   rcases h with ⟨p, _, q, _, hp, _, _⟩ | ⟨t, _, s, _, p, _, q, _, hp, hq, h⟩ |
     ⟨l, p, _, q, _, r, _, u, _, v, _, w, _, _, hq, _⟩
   · balance [pc_leaf_node_false_l]
-  · obtain_dep ⟨t', _, v, _, ht, _, he⟩ := hc
+  · haveₛ⟨t', _, v, _, ht, _, he⟩ := hc
     balance [Nat.not_lt_zero, tag_l] via [hd]
   · balance [pc_leaf_node_false_l]
 
@@ -128,21 +129,21 @@ theoremₛ po_node_iff_l (hM) {A B c d a b e x y z : M.Domain} {k l}
     rcases po_unfold_l h with ⟨_, ⟨p, _, q, _, hp, _, _⟩ | ⟨t, _, s, _, p, _, q, _, hp, hq, h⟩ |
       ⟨j, a', _, b', _, e', _, x', _, y', _, z', _, hp, hq, h⟩⟩
     · exact (pc_leaf_node_false_l hKP hp hc).elim
-    · obtain_dep ⟨t', _, v, _, ht, _, he⟩ := hc
+    · haveₛ⟨t', _, v, _, ht, _, he⟩ := hc
       balance [Or.inl, tag_l] via [hd]
-    · obtain_dep ⟨u, ha, hb, he⟩ := pc_node_inj_l hKP hp hc
-      obtain_dep ⟨v, hx, hy, hz⟩ := pc_node_inj_l hKP hq hd
+    · haveₛ⟨u, ha, hb, he⟩ := pc_node_inj_l hKP hp hc
+      haveₛ⟨v, hx, hy, hz⟩ := pc_node_inj_l hKP hq hd
       exact .inr ⟨u.symm.trans v, ha ▸ hb ▸ he ▸ hx ▸ hy ▸ hz ▸ h⟩
   · rintro (h | ⟨rfl, h⟩)
-    · obtain_dep ⟨t, ht, v, hv, ho, _, hp⟩ := hc
-      obtain_dep ⟨s, hs, w, hw, hn, _, hq⟩ := hd
-      obtain_dep ⟨T, hT, hU⟩ := pc_cover_l hM [A, B]
+    · haveₛ⟨t, ht, v, hv, ho, _, hp⟩ := hc
+      haveₛ⟨s, hs, w, hw, hn, _, hq⟩ := hd
+      haveₛ⟨T, hT, hU⟩ := pc_cover_l hM [A, B]
       simp only [List.forall_mem_cons] at hU
       exact po_close_l hM (.inr (.inl ⟨t, hT A hU.1 t ht, s, hT B hU.2.1 s hs,
         v, hT A hU.1 v hv, w, hT B hU.2.1 w hw, hp, hq, num_lt_l hKP.1 ho hn h⟩))
-    · obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a, b, e, x, y, z]
+    · haveₛ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a, b, e, x, y, z]
       simp only [List.forall_mem_cons] at hT
-      obtain_dep ⟨hA, hB, ha, hb, he, hx, hy, hz, _⟩ := hT
+      haveₛ⟨hA, hB, ha, hb, he, hx, hy, hz, _⟩ := hT
       exact po_close_l hM (.inr (.inr ⟨k, a, ha, b, hb, e, he, x, hx, y, hy, z, hz,
         po_node_mono_l (ht A hA) hc, po_node_mono_l (ht B hB) hd, h⟩))
 
@@ -169,7 +170,7 @@ theoremₛ ps_rank_unfold_l {n c} (hc : Ps_rank_d n c) :
       ∃ T k a b d, Pc_node_d k T c a b d ∧
         (∃ m, M.mem m n ∧ Ps_rank_d m a) ∧ (∃ m, M.mem m n ∧ Ps_rank_d m b) ∧
           (∃ m, M.mem m n ∧ Ps_rank_d m d) := by
-  obtain_dep ⟨T, F, hf, hc⟩ := hc
+  haveₛ⟨T, F, hf, hc⟩ := hc
   have child {d} (h : Ps_read_d F n d) : ∃ m, M.mem m n ∧ Ps_rank_d m d :=
     h.imp (fun m hm => ⟨hm.1, T, F, hf, hm.2⟩)
   rcases (hf.at_l hc).2.2.2 with ⟨a, _, h, ha⟩ | ⟨k, a, _, b, _, d, _, h, ha, hb, hd⟩
@@ -185,7 +186,7 @@ theoremₛ ps_valid_unfold_l {c} (hc : Ps_valid_d c) :
   · exact Or.inr ⟨T, k, a, b, d, h, ha.imp (fun _ h => h.2), hb.imp (fun _ h => h.2), hd.imp (fun _ h => h.2)⟩
 
 theoremₛ po_irrefl_l (hM : M.Models KPi) {c} (hc) : ¬ Po_lt_d c c := by
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtainₛ n from hc
   -- 内部归纳公式用 P → ⊥ 表达 ¬P。
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest) (.imp (po_lt_m .newest .newest) .falsum)) }
@@ -204,7 +205,7 @@ theoremₛ po_irrefl_l (hM : M.Models KPi) {c} (hc) : ¬ Po_lt_d c c := by
 
 theoremₛ po_compare_l (hM) {c d} (hc) (hd : Ps_valid_d d) :
     c = d ∨ Po_lt_d c d ∨ Po_lt_d d c := by
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtainₛ n from hc
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.forallE (.imp (ps_valid_m .newest) (.disj (Formula.extensionalEq (.bound 1) .newest)
@@ -244,7 +245,7 @@ theoremₛ po_compare_l (hM) {c d} (hc) (hd : Ps_valid_d d) :
 
 theoremₛ po_trans_l (hM) {c d e}
     (hc hd) (he : Ps_valid_d e) (hcd : Po_lt_d c d) (hde : Po_lt_d d e) : Po_lt_d c e := by
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtainₛ n from hc
   let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.forallE (.forallE (.imp (ps_valid_m (.bound 1)) (.imp (ps_valid_m .newest)

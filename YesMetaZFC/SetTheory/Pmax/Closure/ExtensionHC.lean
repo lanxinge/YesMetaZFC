@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.ForcingOrderLR
 import YesMetaZFC.Model.Forcing.Distributive.Extension
 import YesMetaZFC.Model.Forcing.Extension.GenericSet
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Pmax 泛型扩张保留 ω₁ 与整个遗传可数层 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -35,8 +36,7 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
     Co_extension_hc_d Z B R ω Ω G := by
   let E := extension_l M Z B R B G
   obtainₛ p from generic.inhabited
-  obtain_dep ⟨ZE,j,values,full,inj,ow,_,functions,small,count,hartogs⟩ :=
-    (fillₛ distributive_extension_l via [])
+  haveₛ⟨ZE,j,values,full,inj,ow,_,functions,small,count,hartogs⟩ := distributive_extension_l via []
   let L := ZF.modelsKP ZE
   let J := kp_pair_l L
   have mem {a b : M.Domain} : E.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
@@ -49,8 +49,8 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
     ⟨card,ZF.exists_inclusionInjection ZE J (ok.1.transitive.memberSubset wΩ')⟩
   have bound' A (sub : E.MemberSubset A (j Ω)) (size : E.CardinalLessOrEqual J A (j ω)) :
       ∃ b, E.mem b (j Ω) ∧ E.MemberSubset A b := by
-    obtain_dep ⟨T,tΩ,tn,rfl⟩ := small Ω A sub size
-    obtain_dep ⟨b,bΩ,tb⟩ := bound T tΩ tn
+    haveₛ⟨T,tΩ,tn,rfl⟩ := small Ω A sub size
+    haveₛ⟨b,bΩ,tb⟩ := bound T tΩ tn
     exact ⟨j b,mem.mpr bΩ,fun x hx => by
       obtain ⟨a,ha,rfl⟩ := (full T x).mp hx
       balance [mem.mpr, tb]⟩
@@ -62,29 +62,29 @@ private theoremₛ co_distributive_hc_l {ω Ω B R} {G}
     rcases ok.1.trichotomy ZE.1 od (KP.difference_exists_d L) (KP.intersection_exists_d L (j Ω) δ) with eq | lt | smallδ
     · exact .inl (ZE.1.eq_of_same_members _ _ eq)
     · exact .inr lt
-    · obtain_dep ⟨A,ran,un⟩ := hF.isLimit.2.2
+    · haveₛ⟨A,ran,un⟩ := hF.isLimit.2.2
       have fn := hF.isSetFunctionFromTo
       have fa : E.IsSetFunctionFromTo J F δ A := ⟨fn.1,fn.2.1,fun i hi => by
         chaseₛ [fn] at i as ⟨a,_,ia⟩
         exact ⟨a,(ran a).mpr ⟨i,ia⟩,ia⟩⟩
       have onto a (aA : E.mem a A) : ∃ i, E.mem i δ ∧ E.PairMember J i a F := by
-        obtain_dep ⟨i,ia⟩ := (ran a).mp aA
+        haveₛ⟨i,ia⟩ := (ran a).mp aA
         exact ⟨i,by chaseₛ,ia⟩
       have aΩ : E.MemberSubset A (j Ω) := fun a ha => ((onto a ha).elim fun _ h => by chaseₛ)
       have size := ZF.ordinal_image_bound_l J ZE (ow.isOrdinal L) ((ok.2 δ od).mp smallδ) fa onto
-      obtain_dep ⟨b,bΩ,ab⟩ := bound' A aΩ size
-      obtain_dep ⟨a,ha,ba⟩ := (un b).mp bΩ
+      haveₛ⟨b,bΩ,ab⟩ := bound' A aΩ size
+      haveₛ⟨a,ha,ba⟩ := (un b).mp bΩ
       exact (KP.mem_irrefl_d L b ((ok.1.mem bΩ).transitive a (ab a ha) b ba)).elim
-  obtain_dep ⟨z,_,zw⟩ := hw.1.1
+  haveₛ⟨z,_,zw⟩ := hw.1.1
   have cover x (hx : Hmem_d J (j Ω) x) : ∃ a, j a = x :=
     kc_hmem_range_l Z ZE j inj full ow zw
       (fun f hf => (functions ω f (fn0_function_l L hf)).imp fun _ h => h.2) ok hx
-  obtain_dep ⟨H,hH,gset⟩ := generic.value_set_l Z order j
+  haveₛ⟨H,hH,gset⟩ := generic.value_set_l Z order j
     (fun a => (gval_check_map_l order Z generic hp j values a (j a)).mpr rfl)
   refine_pack ⟨ZE,j,H,inj,full,⟨p,hp,values⟩,hH,gset,ow,ok,reg,functions,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain ⟨a,rfl⟩ := cover x hx
-    obtain_dep ⟨T,μ,tc,mΩ,f,hf⟩ := hx
+    haveₛ⟨T,μ,tc,mΩ,f,hf⟩ := hx
     obtainₛ g from (ok.2 μ (ok.1.mem mΩ)).mp mΩ
     have sz := ZF.exists_compositionInjection ZE J hf hg
     have TH := ZF.hmem_of_subset_l J ZE lim tc.1 (fun _ h => h) wΩ' sz
@@ -116,8 +116,7 @@ theoremₛ co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z}
   let N := InnerModel.Relative.lr_model_l V
   let I₀ := kp_pair_l (ZF.modelsKP V)
   let J := kp_pair_l (ZF.modelsKP W)
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer,_,dist,_⟩ :=
-    (fillₛ co_pmax_forcing_lr_l via [])
+  haveₛ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer,_,dist,_⟩ := co_pmax_forcing_lr_l via []
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l V
@@ -133,8 +132,8 @@ theoremₛ co_pmax_extension_lr_l (CM : M.Models ZFC) {ω Ω Λ m B₀ K₀ z}
     have size' : M.CardinalLessOrEqual I₀ (e A) ω := by
       rw [← ew]
       exact ⟨e g,image_injection_l (hEN := V.1) (hPN := KP.exists_pair (ZF.modelsKP V)) e ei full hg⟩
-    obtain_dep ⟨b,bΩ,ab⟩ := (ZF.small_subset_bounded_l I₀ V reg sub' wΩ size').exists_bound
-    obtain_dep ⟨c,cΩ,bc⟩ := reg.isLimitOrdinal.2.2 b bΩ
+    haveₛ⟨b,bΩ,ab⟩ := (ZF.small_subset_bounded_l I₀ V reg sub' wΩ size').exists_bound
+    haveₛ⟨c,cΩ,bc⟩ := reg.isLimitOrdinal.2.2 b bΩ
     have ck : M.mem c (e k) := by
       change M.mem c k.val
       rw [ek]

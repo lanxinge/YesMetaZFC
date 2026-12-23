@@ -24,8 +24,9 @@ open Descriptive
 variable {O K D₁' H₁ r₂ P₁ D₁ V₁ X₁ Y₁ : M.Domain}
 variable {Φ : List Lr_formula}
 
-structure Itp_edge_d (k : M.Models KP) (ω T O G P i j V D W E h d L F : M.Domain) : Prop where
+structure Itp_edge_d (k : M.Models KP) (ω T O G R P i j V D W E h d L F : M.Domain) : Prop where
   pred : It_pred_d T i j
+  used : ∃ ξ p, M.SuccessorOf j ξ ∧ Rd_entry_d ξ p R ∧ It_payload_d p d L F
   source : Itp_node_d O P i V D
   target : Itp_node_d O P j W E
   map : It_map_d G i j h
@@ -44,33 +45,34 @@ variable (tree : It_tree_d Z ω c α T O G R)
 include tree models
 
 theoremₛ It_tree_d.incoming_l (P : M.Domain) (ja : M.mem j α) (succ : M.SuccessorOf j ξ) :
-    (∃ i, It_pred_d T i j ∧ ∀ y, Ep_at_d O j y → Ep_at_d O i y ∧ It_arrow_d G i j y y) ∨
-      ∃ i V D W E h d L F p, Rd_entry_d ξ p R ∧ It_payload_d p d L F ∧
-        Itp_edge_d k ω T O G P i j V D W E h d L F := by
-  obtain_dep ⟨i,b,c',e,h,p,pred,xb,ic,je,ij,xp,step⟩ := tree.steps ξ j ja succ
+    (∃ p, Rd_entry_d ξ p R ∧ (∀ x, ¬ M.mem x p) ∧ It_pred_d T ξ j ∧
+      ∀ y, Ep_at_d O j y → Ep_at_d O ξ y ∧ It_arrow_d G ξ j y y) ∨
+      ∃ i V D W E h d L F, Itp_edge_d k ω T O G R P i j V D W E h d L F := by
+  haveₛ⟨i,b,c',e,h,p,pred,xb,ic,je,ij,xp,step⟩ := tree.steps ξ j ja succ
   have graph := tree.diagram
-  obtain_dep ⟨V,S,K,mv,parent⟩ := (tree.sources _ _ ic).mem_l Z (models _ _ ic)
-  obtain_dep ⟨W,Q,mw,tw⟩ := models _ _ je
+  haveₛ⟨V,S,K,mv,parent⟩ := (tree.sources _ _ ic).mem_l Z (models _ _ ic)
+  haveₛ⟨W,Q,mw,tw⟩ := models _ _ je
   rcases step with pad | active
-  · refine .inl ⟨i,pred,?_⟩
+  · obtain rfl := pad.2.1
+    refine .inl ⟨p,xp,pad.1,pred,?_⟩
     intro y yj
-    obtain_dep ⟨U,fn⟩ := graph.family_l Z
+    haveₛ⟨U,fn⟩ := graph.family_l Z
     have yw := (ep_at_read_l fn je mw.1.1).mp yj
     haveₛ next := graph.elementary via [mv.1, mw.1]
     have src : M.mem y V := by
-      obtain ⟨_,rfl,rfl,_⟩ := pad
+      obtain ⟨_,_,rfl,_⟩ := pad
       obtain rfl := graph.model_function.2 _ _ _ ic xb
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I mv.1 mw.1
       exact yw
-    obtain_dep ⟨z,_,yz⟩ := next.1.1.2.2 _ src
+    haveₛ⟨z,_,yz⟩ := next.1.1.2.2 _ src
     exact ⟨(ep_at_read_l fn ic mv.1.1).mpr src,h,ij,(pad.2.2.2 _ _ yz).symm ▸ yz⟩
-  · obtain_dep ⟨U,T₀,K₀,mu,owner⟩ := (tree.sources _ _ xb).mem_l Z (models _ _ xb)
-    obtain_dep ⟨D,src⟩ := itp_node_l k graph.model_function ic mv P
-    obtain_dep ⟨E,dst⟩ := itp_node_l k graph.model_function je mw P
+  · haveₛ⟨U,T₀,K₀,mu,owner⟩ := (tree.sources _ _ xb).mem_l Z (models _ _ xb)
+    haveₛ⟨D,src⟩ := itp_node_l k graph.model_function ic mv P
+    haveₛ⟨E,dst⟩ := itp_node_l k graph.model_function je mw P
     have pay : ∃ d L F, It_payload_d p d L F := by
-      obtain_dep ⟨d,L,F,_,_,_,_,hp,_⟩ := active
+      haveₛ⟨d,L,F,_,_,_,_,hp,_⟩ := active
       exact ⟨d,L,F,hp⟩
-    obtain_dep ⟨d,L,F,hp⟩ := pay
-    exact .inr ⟨i,V,D,W,E,h,d,L,F,p,xp,hp,pred,src,dst,ij,(fillₛ active.edge_l via [])⟩
+    haveₛ⟨d,L,F,hp⟩ := pay
+    exact .inr ⟨i,V,D,W,E,h,d,L,F,pred,⟨ξ,p,succ,xp,hp⟩,src,dst,ij,(fillₛ active.edge_l via [])⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

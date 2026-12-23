@@ -40,7 +40,7 @@ theoremₛ Tg_raw_iteration_d.pack_l
     ∃ s, Rt_tuple_d (Fin.addCases (m := 20) (n := 46) (motive := fun _ => M.Domain) v a) s ∧
       Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s := by
   let q : Fin 66 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v a
-  obtain_dep ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
+  haveₛ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
   exact ⟨s,code,q,code,by simpa only [q,Fin.addCases_left,Fin.addCases_right] using h⟩
 
 /-- 同一状态码的任何完整解码都恢复这份实际状态。 -/
@@ -49,7 +49,7 @@ theoremₛ Tg_raw_iteration_code_d.read_l
     (h : Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s) (code : Rt_tuple_d v s) :
     Tg_raw_iteration_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A
       (fun i => v (i.castAdd 46)) (fun i => v (Fin.natAdd 20 i)) := by
-  obtain_dep ⟨w,cw,state⟩ := h
+  haveₛ⟨w,cw,state⟩ := h
   exact (rt_tuple_inj_l cw code) ▸ state
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -20,9 +20,9 @@ theoremₛ nm_no_drop_l (hZF : M.Models ZF) {θ X e} (hθ : M.IsOrdinal θ)
     ∀ i x, M.PairMember I i x e → ¬ M.mem x i := by
   obtainₛ B, spec := ⟪i ∈ θ | ∃ x, ⟨i, x⟩[_] ∈ e ∧ x ∈ i⟫ using I
   intro i x hix hxi
-  obtain_dep ⟨j, hj, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+  haveₛ⟨j, hj, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨i, (spec i).mpr ⟨by chaseₛ, x, hix, hxi⟩⟩
-  obtain_dep ⟨hjθ, y, hjy, hyj⟩ := (spec j).mp hj
+  haveₛ⟨hjθ, y, hjy, hyj⟩ := (spec j).mp hj
   have hyθ := hθ.transitive j hjθ y hyj
   chaseₛ [he] at y as ⟨z, _, hyz⟩
   exact minimal y ((spec y).mpr ⟨hyθ, z, hyz, (fillₛ inc via [])⟩) hyj
@@ -33,9 +33,9 @@ theoremₛ nm_large_enumeration_l (hZF) {κ U H}
     (nonprincipal : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U) (hHU : M.mem H U) :
     ∃ e, M.IsSetBijectionFromTo I e κ H ∧ M.IsIncreasingOrdinalSequence I e κ := by
   have hHκ := hU.1.1 H hHU
-  obtain_dep ⟨R, θ, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ hHκ
+  haveₛ⟨R, θ, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ hHκ
   haveₛ hθ := type.isOrdinal via []
-  obtain_dep ⟨c, collapse, range⟩ := type
+  haveₛ⟨c, collapse, range⟩ := type
   have cf : M.IsSetFunctionFromTo I c H θ :=
     ⟨collapse.1, collapse.2.1, fun x hx => ((collapse.2.1 x).mp hx).imp
       (fun y hxy => ⟨(range y).mpr ⟨x, hxy⟩, hxy⟩)⟩
@@ -56,8 +56,8 @@ theoremₛ nm_large_enumeration_l (hZF) {κ U H}
       (KP.intersection_exists_d (ZF.modelsKP hZF) θ κ) with eq | short | long
   · have eq := hZF.1.eq_of_same_members θ κ eq
     balance via []
-  · obtain_dep ⟨C, hCU, hc⟩ := fillₛ ed_range_complement_l via [eb.1.1.mono_target_l I hHκ]
-    obtain_dep ⟨B, hBU, hBH, hBC⟩ := hU.1.2.2.2 H C hHU hCU
+  · haveₛ⟨C, hCU, hc⟩ := ed_range_complement_l via [eb.1.1.mono_target_l I hHκ]
+    haveₛ⟨B, hBU, hBH, hBC⟩ := hU.1.2.2.2 H C hHU hCU
     obtainₛ x from hU.2.1 B hBU
     exact (((hc x).mp (hBC x hx)).2 (eb.2 x (hBH x hx))).elim
   · chaseₛ [eb] at κ as ⟨x, hxH, hκx⟩
@@ -70,14 +70,14 @@ theoremₛ nm_large_unbounded_l (hZF) ..
   let K := kp_pair_l (ZF.modelsKP hZF)
   intro α hα
   letₛ f := ⟪idₛ(α)⟫ using K
-  obtain_dep ⟨C, hCU, hc⟩ := fillₛ ed_range_complement_l via [hf.1.1.mono_target_l K (hκ.transitive α hα)]
+  haveₛ⟨C, hCU, hc⟩ := ed_range_complement_l via [hf.1.1.mono_target_l K (hκ.transitive α hα)]
   letₛ s := ⟪{α}⟫
   obtainₛ D, hd := ⟪z ∈ κ | z ∉ s⟫
   obtainₛ P, hp := ⟪𝒫(κ)⟫
   have hDU := (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU
     (fun x hx => (hs x).mp hx ▸ hα) hd).elim (fun h => (nonprincipal α s hs h).elim) id
-  obtain_dep ⟨A, hAU, hAH, hAC⟩ := hU.1.2.2.2 H C hHU hCU
-  obtain_dep ⟨B, hBU, hBA, hBD⟩ := hU.1.2.2.2 A D hAU hDU
+  haveₛ⟨A, hAU, hAH, hAC⟩ := hU.1.2.2.2 H C hHU hCU
+  haveₛ⟨B, hBU, hBA, hBD⟩ := hU.1.2.2.2 A D hAU hDU
   obtainₛ β from hU.2.1 B hBU
   have hβH := hAH β (hBA β hβ)
   have hβα : ¬ M.mem β α := fun h => ((hc β).mp (hAC β (hBA β hβ))).2 (hf.2 β h)

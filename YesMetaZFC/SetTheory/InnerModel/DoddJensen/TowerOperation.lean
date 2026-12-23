@@ -37,8 +37,8 @@ include t
 
 
 theoremₛ index_l : M.mem κ L := by
-  obtain_dep ⟨_, _, iw⟩ := t.omega.1.1
-  obtain_dep ⟨a, _⟩ := t.log.node_l Z iw
+  haveₛ⟨_, _, iw⟩ := t.omega.1.1
+  haveₛ⟨a, _⟩ := t.log.node_l Z iw
   have p := t.base_l Z a
   exact (p.inject_l Z).1.input_mem_of_pairMember p.move
 
@@ -56,48 +56,48 @@ theoremₛ operate_l {R S d} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω
       ∀ T T', M.mem T Λ → Dj_on_d b.D T (f b.D b.W v.P v.Q v.c) →
         Dj_on_d c.D T' (f c.D c.W w.P w.Q w.c) → Dj_law_d δ j b.G b.F T T') :
     Rj_rel_d L (Dj_good_d Λ ω δ j H) (f L U R S d) := by
-  obtain_dep ⟨n, B, C, l, h⟩ := t.align_l Z r s
-  obtain_dep ⟨m, mn, mw⟩ := t.omega.1.2 n l.start
-  obtain_dep ⟨E, rows⟩ := t.rows_l Z l h dl φ
-  obtain_dep ⟨D, _, sep⟩ := ZF.exists_setRelationOn_of_denote Z I φ.toBinarySchema (dj_row_env_l L U R S d) L
+  haveₛ⟨n, B, C, l, h⟩ := t.align_l Z r s
+  haveₛ⟨m, mn, mw⟩ := t.omega.1.2 n l.start
+  haveₛ⟨E, rows⟩ := t.rows_l Z l h dl φ
+  haveₛ⟨D, _, sep⟩ := ZF.exists_setRelationOn_of_denote Z I φ.toBinarySchema (dj_row_env_l L U R S d) L
   have base : Dj_on_d L D (f L U R S d) := fun x xl y yl =>
     (sep x y).trans ((and_iff_right xl).trans ((and_iff_right yl).trans (read L U R S d x y)))
   refine ⟨D, (dj_good_iff_l).mpr ⟨m, E, mw, ?_⟩, base⟩
   have data (a : Dj_node_m ω H) (an : ¬ M.mem a.i n) :
       ∃ u : Dj_input_m Λ R S d a, Dj_slot_d a.i u.P B ∧ Dj_slot_d a.i u.Q C := by
-    obtain_dep ⟨P, lp, cp, left, _⟩ := l.row a an
-    obtain_dep ⟨Q, rq, cq, right, _⟩ := h.row a an
+    haveₛ⟨P, lp, cp, left, _⟩ := l.row a an
+    haveₛ⟨Q, rq, cq, right, _⟩ := h.row a an
     balance via [((t.base_l Z a).inject_l Z).1.2.2 d dl]
   have link {a b : Dj_node_m ω H} {u : Dj_input_m Λ R S d a} {v : Dj_input_m Λ R S d b}
       (an : ¬ M.mem a.i n) (ab : M.SuccessorOf b.i a.i) (up : Dj_slot_d a.i u.P B) (uq : Dj_slot_d a.i u.Q C)
       (vp : Dj_slot_d b.i v.P B) (vq : Dj_slot_d b.i v.Q C) : Dj_adjacent_d δ j u v := by
-    obtain_dep ⟨_, lp, _, _, left⟩ := l.row a an
-    obtain_dep ⟨_, rq, _, _, right⟩ := h.row a an
+    haveₛ⟨_, lp, _, _, left⟩ := l.row a an
+    haveₛ⟨_, rq, _, _, right⟩ := h.row a an
     obtain rfl := lp.eq_l up
     obtain rfl := rq.eq_l uq
     exact ⟨ab, left b.i b.iw ab _ vp.1, right b.i b.iw ab _ vq.1⟩
   have out (a : Dj_node_m ω H) (an : ¬ M.mem a.i n) (u : Dj_input_m Λ R S d a)
       (p : Dj_slot_d a.i u.P B) (q : Dj_slot_d a.i u.Q C) :
       ∃ T, Dj_slot_d a.i T E ∧ M.mem T Λ ∧ Dj_on_d a.D T (f a.D a.W u.P u.Q u.c) := by
-    obtain_dep ⟨T, e, ct, ht⟩ := fillₛ rows via [u.par]
+    haveₛ⟨T, e, ct, ht⟩ := rows via [u.par]
     exact ⟨T, e, ct, fun x xd y yd => (ht x xd y yd).trans (read _ _ _ _ _ x y)⟩
   intro b bm
-  obtain_dep ⟨a, ab, an⟩ := t.previous_l Z l.start mn bm
+  haveₛ⟨a, ab, an⟩ := t.previous_l Z l.start mn bm
   have bn := t.later_l Z l.start an ab
-  obtain_dep ⟨u, up, uq⟩ := data a an
-  obtain_dep ⟨v, vp, vq⟩ := data b bn
+  haveₛ⟨u, up, uq⟩ := data a an
+  haveₛ⟨v, vp, vq⟩ := data b bn
   have uv := link (u := u) (v := v) an ab up uq vp vq
-  obtain_dep ⟨T, e, ct, ht⟩ := out b bn v vp vq
+  haveₛ⟨T, e, ct, ht⟩ := out b bn v vp vq
   refine ⟨T, e, ct, ?_, ?_⟩
   · intro x y z w xz yw
     have fn := ((t.base_l Z b).inject_l Z).1
     exact (base x (by chaseₛ) y (by chaseₛ)).trans
       ((tr uv x y z w xz yw).trans (ht z (by chaseₛ) w (by chaseₛ)).symm)
   · intro i iw ib T' it
-    obtain_dep ⟨c, rfl⟩ := t.log.node_l Z iw
+    haveₛ⟨c, rfl⟩ := t.log.node_l Z iw
     have cn := t.later_l Z l.start bn ib
-    obtain_dep ⟨w, wp, wq⟩ := data c cn
-    obtain_dep ⟨_, e', _, ht'⟩ := out c cn w wp wq
+    haveₛ⟨w, wp, wq⟩ := data c cn
+    haveₛ⟨_, e', _, ht'⟩ := out c cn w wp wq
     obtain rfl := e'.2 T' it
     balance [law]
 

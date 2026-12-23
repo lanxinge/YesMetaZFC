@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.TransfiniteChoice
 import YesMetaZFC.SetTheory.Filter.Extension
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 模型内部的滤子延拓与 ω 尾滤子 -/
 
@@ -28,7 +29,7 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
   let K := ZF.modelsKP S
   let I := kp_pair_l K
   letₛ P := ⟪𝒫(D)⟫
-  obtain_dep ⟨α,e,ord,ef,eo⟩ := ZFC.ordinal_enum_l Z I P
+  haveₛ⟨α,e,ord,ef,eo⟩ := ZFC.ordinal_enum_l Z I P
   let ρ : Env M 3 := ⟨fun i => [D,F,e].get i,fun _ => D⟩
   let ψ : BinarySchema 3 := {
     code := closedₛ uf_stage_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
@@ -54,27 +55,27 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
       (hs.2 i ((hs.1.2.2 i).mpr ⟨H,p⟩) H p).imp fun t ⟨rt,h⟩ => ⟨rt,((read t H).mp h).1⟩
     have keep {i H j A} (ih : M.PairMember I i H s) (ja : M.PairMember I j A s) (lt : M.mem j i) :
         M.MemberSubset A H := by
-      obtain_dep ⟨t,rt,h⟩ := stage ih
+      haveₛ⟨t,rt,h⟩ := stage ih
       exact h.2.2.2 j A ((rt.2 j A).mpr ⟨lt,ja⟩)
     have one x (hx : M.mem x G) : ∃ H, IsFilter_d (ℳ := M) D H ∧ Proper_d (ℳ := M) H ∧
         M.MemberSubset H G ∧ M.mem x H := by
       rcases (entry x).mp hx with xF | ⟨i,H,ih,xH⟩
       · exact ⟨F,hF,pF,fun y hy => (entry y).mpr (.inl hy),xF⟩
-      · obtain_dep ⟨_,_,h⟩ := stage ih
+      · haveₛ⟨_,_,h⟩ := stage ih
         exact ⟨H,h.1,h.2.1,fun y hy => (entry y).mpr (.inr ⟨i,H,ih,hy⟩),xH⟩
     have meet x y (hx : M.mem x G) (hy : M.mem y G) :
         ∃ a, M.mem a G ∧ M.MemberSubset a x ∧ M.MemberSubset a y := by
       have use {H} (h : IsFilter_d (ℳ := M) D H) (sub : M.MemberSubset H G)
           (xH : M.mem x H) (yH : M.mem y H) :
           ∃ a, M.mem a G ∧ M.MemberSubset a x ∧ M.MemberSubset a y := by
-        obtain_dep ⟨a,ha,ax,ay⟩ := h.2.2.2 x y xH yH
+        haveₛ⟨a,ha,ax,ay⟩ := h.2.2.2 x y xH yH
         exact ⟨a,sub a ha,ax,ay⟩
       rcases (entry x).mp hx with xF | ⟨i,A,ia,xA⟩ <;>
         rcases (entry y).mp hy with yF | ⟨j,B,jb,yB⟩
       · exact use hF (fun a ha => (entry a).mpr (.inl ha)) xF yF
-      · obtain_dep ⟨_,_,h⟩ := stage jb
+      · haveₛ⟨_,_,h⟩ := stage jb
         exact use h.1 (fun a ha => (entry a).mpr (.inr ⟨j,B,jb,ha⟩)) (h.2.2.1 x xF) yB
-      · obtain_dep ⟨_,_,h⟩ := stage ia
+      · haveₛ⟨_,_,h⟩ := stage ia
         exact use h.1 (fun a ha => (entry a).mpr (.inr ⟨i,A,ia,ha⟩)) xA (h.2.2.1 y yF)
       · have hA := (stage ia).elim fun _ h => h.2.1
         have hB := (stage jb).elim fun _ h => h.2.1
@@ -88,31 +89,31 @@ theoremₛ uf_extend_l (Z : M.Models ZFC) {ω D F} (hw : M.IsOmega ω)
         · balance [use, (keep ia jb lt y yB)]
     have filt : IsFilter_d (ℳ := M) D G := by
       refine ⟨fun x hx => ?_,(entry D).mpr (.inl hF.2.1),fun x y hx xy yD => ?_,meet⟩
-      · obtain_dep ⟨_,hf,_,_,hx⟩ := one x hx
+      · haveₛ⟨_,hf,_,_,hx⟩ := one x hx
         balance [hf.1]
-      · obtain_dep ⟨_,hf,_,sub,hx⟩ := one x hx
+      · haveₛ⟨_,hf,_,sub,hx⟩ := one x hx
         balance [sub, hf.2.2.1]
     exact ⟨G,⟨filt,fun x hx => (one x hx).elim fun _ h => h.2.1 x h.2.2.2,
       fun x hx => (entry x).mpr (.inl hx),
       fun i H ih x hx => (entry x).mpr (.inr ⟨i,H,ih,hx⟩)⟩,entry⟩
   have step i s (hi : M.mem i α) (hs : M.IsRecursiveSequence I (ψ.denote ρ) s i) :
       ∃ y, ψ.denote ρ s y := by
-    obtain_dep ⟨X,_,ex⟩ := ef.2.2 i hi
+    haveₛ⟨X,_,ex⟩ := ef.2.2 i hi
     have same j Y (h : M.IsSequenceOfLength I s j) (jy : M.PairMember I j Y e) : Y = X := by
       have eq : j = i := Z.1.eq_of_same_members _ _ (fun n => (h.2.2 n).trans (hs.1.2.2 n).symm)
       exact ef.1.2 i Y X (eq ▸ jy) ex
     by_cases h : ∃ H, Uf_upper_d I D F s H ∧ M.mem X H
-    · obtain_dep ⟨H,hH,xH⟩ := h
+    · haveₛ⟨H,hH,xH⟩ := h
       exact ⟨H,(read _ _).mpr ⟨hH,fun j Y hj jy _ => (same j Y hj jy).symm ▸ xH⟩⟩
-    · obtain_dep ⟨H,hH,_⟩ := union hs
+    · haveₛ⟨H,hH,_⟩ := union hs
       exact ⟨H,(read _ _).mpr ⟨hH,fun j Y hj jy near => (h ((same j Y hj jy) ▸ near)).elim⟩⟩
   obtainₛ s from ZFC.transfinite_dependent_choice_l I Z hw ord ψ ρ step
-  obtain_dep ⟨U,hU,_⟩ := union hs
+  haveₛ⟨U,hU,_⟩ := union hs
   refine ⟨U,⟨hU.1,hU.2.1,?_⟩,hU.2.2.1⟩
   intro G hG pG uG X xG
-  obtain_dep ⟨i,hi,ix⟩ := eo X ((hP X).mpr (hG.1 X xG))
-  obtain_dep ⟨H,iH⟩ := (hs.1.2.2 i).mp hi
-  obtain_dep ⟨t,rt,run⟩ := hs.2 i hi H iH
+  haveₛ⟨i,hi,ix⟩ := eo X ((hP X).mpr (hG.1 X xG))
+  haveₛ⟨H,iH⟩ := (hs.1.2.2 i).mp hi
+  haveₛ⟨t,rt,run⟩ := hs.2 i hi H iH
   have length := restricted ⟨α,hs.1⟩ (ord.mem hi) rt
     (fun j hj => (hs.1.2.2 j).mp (ord.transitive i hi j hj))
   have upper : Uf_upper_d I D F t G :=
@@ -131,14 +132,14 @@ theoremₛ uf_tail_filter_l (S : M.Models ZF) .. (hw) :
   obtainₛ F, read := ⟪A ∈ 𝒫(ω) | Uf_tail_d(ω, A)⟫
   have base : IsFilter_d (ℳ := M) ω F := by
     refine ⟨fun A h => ((read A).mp h).1,?_,?_,?_⟩
-    · obtain_dep ⟨n,_,hn⟩ := hw.1.1
+    · haveₛ⟨n,_,hn⟩ := hw.1.1
       exact (read _).mpr ⟨fun _ h => h,n,hn,fun _ h _ => h⟩
     · intro A B aF sub bω
-      obtain_dep ⟨_,n,hn,tail⟩ := (read A).mp aF
+      haveₛ⟨_,n,hn,tail⟩ := (read A).mp aF
       exact (read B).mpr ⟨bω,n,hn,fun k hk lt => sub k (tail k hk lt)⟩
     · intro A B aF bF
-      obtain_dep ⟨aω,n,hn,ta⟩ := (read A).mp aF
-      obtain_dep ⟨_,m,hm,tb⟩ := (read B).mp bF
+      haveₛ⟨aω,n,hn,ta⟩ := (read A).mp aF
+      haveₛ⟨_,m,hm,tb⟩ := (read B).mp bF
       letₛ C := ⟪z ∈ A | z ∈ B⟫
       let O := hw.isOrdinal K
       have tail : Uf_tail_d ω C := by
@@ -151,8 +152,8 @@ theoremₛ uf_tail_filter_l (S : M.Models ZF) .. (hw) :
         fun k hk => ((hC k).mp hk).1,fun k hk => ((hC k).mp hk).2⟩
   have proper : Proper_d (ℳ := M) F := by
     intro A aF
-    obtain_dep ⟨_,n,hn,t⟩ := (read A).mp aF
-    obtain_dep ⟨k,s,hk⟩ := hw.1.2 n hn
+    haveₛ⟨_,n,hn,t⟩ := (read A).mp aF
+    haveₛ⟨k,s,hk⟩ := hw.1.2 n hn
     exact ⟨k,t k hk s.predecessor_mem⟩
   balance via []
 
@@ -160,8 +161,8 @@ theoremₛ uf_tail_filter_l (S : M.Models ZF) .. (hw) :
 theoremₛ uf_omega_l (Z) .. (hw) :
     ∃ U, Maximal_d (ℳ := M) ω U ∧
       ∀ A, M.MemberSubset A ω → (∃ n, M.mem n ω ∧ ∀ k, M.mem k ω → M.mem n k → M.mem k A) → M.mem A U := by
-  obtain_dep ⟨_,base,proper,read⟩ := uf_tail_filter_l (ZFC.models_zf_l Z) hw
-  obtain_dep ⟨U,hU,h⟩ := fillₛ uf_extend_l via []
+  haveₛ⟨_,base,proper,read⟩ := uf_tail_filter_l (ZFC.models_zf_l Z) hw
+  haveₛ⟨U,hU,h⟩ := uf_extend_l via []
   exact ⟨U,hU,fun A sub t => h A ((read A).mpr ⟨sub,t⟩)⟩
 
 end YesMetaZFC.SetTheory.FilterZF

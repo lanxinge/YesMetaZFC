@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeTerminal
 import YesMetaZFC.SetTheory.Pmax.Closure.ScheduledTapeTerminalNS
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一条件内的全长种子检验及原理想迹 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -44,24 +45,24 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
     fun i p ip => by simpa only [e,wω,zz] using roots i p ip
   let v := cl_stage_run_native_view_l k h.native
   have lw : W.mem l ω₀ := mem.mp ((h.core.models.2 (e l)).mpr ⟨e Y,(rd l Y N).mp ly⟩)
-  obtain_dep ⟨Q,lq⟩ := (v.models.2 l).mp lw
-  obtain_dep ⟨G,lg⟩ := (v.arrows.2 l).mp lw
-  obtain_dep ⟨rC,lr⟩ := (h.native_cones.domain l).mp lw
-  obtain_dep ⟨z,tag,_,dst,cone⟩ := h.native_cones.row l rC Q G lr lq lg
-  obtain_dep ⟨z',tag',ye,_,_⟩ := h.incoming.fans l Q G rC Y lq lg lr ly
+  haveₛ⟨Q,lq⟩ := (v.models.2 l).mp lw
+  haveₛ⟨G,lg⟩ := (v.arrows.2 l).mp lw
+  haveₛ⟨rC,lr⟩ := (h.native_cones.domain l).mp lw
+  haveₛ⟨z,tag,_,dst,cone⟩ := h.native_cones.row l rC Q G lr lq lg
+  haveₛ⟨z',tag',ye,_,_⟩ := h.incoming.fans l Q G rC Y lq lg lr ly
   have ye : z 1 = Y := (congrFun (rt_tuple_inj_l tag tag') 1).trans ye
   have dstY : Smem_d ι (z 0) Y (z 2) := ye ▸ dst
   have coneY : It_cone_d ι ω₀ P.k Q G (z 0) Y (z 2) (z 3) := ye ▸ cone
-  obtain_dep ⟨za,tagA,_,_,ca⟩ := fillₛ h.cones.row .. ((rd l rC C).mp lr) ((rd l Q Qs).mp lq) ((rd l G Gs).mp lg)
+  haveₛ⟨za,tagA,_,_,ca⟩ := h.cones.row .. ((rd l rC C).mp lr) ((rd l Q Qs).mp lq) ((rd l G Gs).mp lg)
   have eqz := rt_tuple_inj_l tagA ((cl_tuple_image_l K.1 k.1 e ei full).mp tag)
   have amb : It_cone_d I (e ω₀) (e P.k) (e Q) (e G) (e (z 0)) (e Y) (e (z 2)) (e (z 3)) := by
     subst za
     exact congrArg e ye ▸ ca
-  obtain_dep ⟨_,_,_,last,_⟩ := fillₛ h.core.theory .. ((rd l Y N).mp ly) ((rd l JY J).mp lj)
+  haveₛ⟨_,_,_,last,_⟩ := h.core.theory .. ((rd l Y N).mp ly) ((rd l JY J).mp lj)
   let d := v.diagram l Q G lq lg
   have same {t i f g : W.Domain} (tf : It_map_d L t i f) (tg : It_map_d L t i g) : f = g := by
-    obtain_dep ⟨p,pt,pf⟩ := tf
-    obtain_dep ⟨u,ut,ug⟩ := tg
+    haveₛ⟨p,pt,pf⟩ := tf
+    haveₛ⟨u,ut,ug⟩ := tg
     exact v.common_keys.1.2 p f g pf (kpair_unique_l W k.1 ut pt ▸ ug)
   have stage (t : W.Domain) (ht : W.mem t P.k) :
       ∃ (s r : W.Domain) (v₀ : Fin 7 → W.Domain) (u : Fin 4 → W.Domain) (w : Fin 6 → W.Domain)
@@ -75,19 +76,19 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
         Rd_entry_d (w 0) P.k f ∧ Rd_entry_d U JY f ∧
         (∀ x, W.mem x (w 0) → Rd_entry_d x x f) ∧
         ∀ A, W.mem A X → ∀ l' U', Rd_entry_d l' U' (w 4) → W.mem A U' → W.mem A U := by
-    obtain_dep ⟨r,tr⟩ := (tape.1.2.2 t).mp ht
-    obtain_dep ⟨_,s,_,v₀,u,w,slots,_,_⟩ := cl_tape_next_read_l k tape tr
-    obtain_dep ⟨rows,tδ,ta,en,onto,charts⟩ := cl_tape_stage_native_l k h.native tape tr slots
+    haveₛ⟨r,tr⟩ := (tape.1.2.2 t).mp ht
+    haveₛ⟨_,s,_,v₀,u,w,slots,_,_⟩ := cl_tape_next_read_l k tape tr
+    haveₛ⟨rows,tδ,ta,en,onto,charts⟩ := cl_tape_stage_native_l k h.native tape tr slots
       (h.preserve t r s tr v₀ u w slots).1
-    obtain_dep ⟨c,X,R,lX,tc,sm⟩ := charts l Q lq
-    obtain_dep ⟨j,tj⟩ := (h.incoming.common.2 t).mp ht
-    obtain_dep ⟨f,tf⟩ := (coneY.domain t).mp ht
-    obtain_dep ⟨jd,_,fix⟩ := fillₛ h.incoming.marks .. tj tδ ta
+    haveₛ⟨c,X,R,lX,tc,sm⟩ := charts l Q lq
+    haveₛ⟨j,tj⟩ := (h.incoming.common.2 t).mp ht
+    haveₛ⟨f,tf⟩ := (coneY.domain t).mp ht
+    haveₛ⟨jd,_,fix⟩ := h.incoming.marks .. tj tδ ta
     have rest := (fillₛ h.incoming.restrict .. tj lq lg lr ly tag tc sm.1).2 f tf
-    obtain_dep ⟨_,_,_,_,_,domain,_,_,union⟩ := rows.1
-    obtain_dep ⟨U,lU⟩ := (domain l).mp lw
+    haveₛ⟨_,_,_,_,_,domain,_,_,union⟩ := rows.1
+    haveₛ⟨U,lU⟩ := (domain l).mp lw
     have old := (cl_countable_rows_iff_l CM wf nw roots₀).mp (cl_countable_rows_image_l K k e ei full rows)
-    obtain_dep ⟨_,_,_,row,_⟩ := fillₛ old.theory .. ((rd l X (w 3)).mp lX) ((rd l U (w 4)).mp lU)
+    haveₛ⟨_,_,_,row,_⟩ := old.theory .. ((rd l X (w 3)).mp lX) ((rd l U (w 4)).mp lU)
     have oldCrit := mem.mp row.kappa_mem
     have oldIdeal := mem.mp row.ideal_mem
     have move := (h.move t j (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) tj rows tδ ta charts).2 l U JY lU lj
@@ -102,16 +103,16 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
       (tc : Rd_entry_d t c Q) (ic : Rd_entry_d i c' Q)
       (src : Smem_d ι c X R) (dst : Smem_d ι c' X' R') (ab : Rd_entry_d a b f) :
       ∃ p a', It_map_d L t i p ∧ Rd_entry_d a a' p ∧ W.mem a' X' ∧ Rd_entry_d a' b g := by
-    obtain_dep ⟨q,tag,tq⟩ := v.linear t i hi it
-    obtain_dep ⟨j,jq⟩ := (d.map_domain q).mp tq
+    haveₛ⟨q,tag,tq⟩ := v.linear t i hi it
+    haveₛ⟨j,jq⟩ := (d.map_domain q).mp tq
     have edge : It_map_d G t i j := ⟨q,tag,jq⟩
     haveₛ em := d.elementary .. edge tc ic src.1 dst.1
     haveₛ lf := coneY.elementary .. tf tc src.1
     haveₛ mg := coneY.elementary .. ig ic dst.1
-    obtain_dep ⟨a',aX,aa⟩ := em.1.1.2.2 a (lf.1.1.input_mem_of_pairMember ab)
-    obtain_dep ⟨b',_,ab'⟩ := mg.1.1.2.2 a' aX
+    haveₛ⟨a',aX,aa⟩ := em.1.1.2.2 a (lf.1.1.input_mem_of_pairMember ab)
+    haveₛ⟨b',_,ab'⟩ := mg.1.1.2.2 a' aX
     have eq := lf.1.1.1.2 a b' b (coneY.commute t i j f g edge tf ig a a' b' aa ab') ab
-    obtain_dep ⟨p,tp,read⟩ := v.common l l Q G Q G lq lg lq lg t i j j edge edge
+    haveₛ⟨p,tp,read⟩ := v.common l l Q G Q G lq lg lq lg t i j j edge edge
     exact_pack ⟨p,a',tp,((read c X R c X R tc tc src.1 src.1).1 _ _ |>.mp aa).2,aX,eq ▸ ab'⟩
   have element {t f c X R : W.Domain} (tf : Rd_entry_d t f (z 3)) (tc : Rd_entry_d t c Q)
       (src : Smem_d ι c X R) :
@@ -126,10 +127,10 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
         {n p D : W.Domain}, Rd_entry_d i r F → Cl_tape_slots_d r s v₀ u w → Rd_entry_d n A (u 2) →
         KPair_d W p i n → Rd_entry_d p D S → W.mem δ D → ¬ W.mem B₀ JY → W.mem δ B₀) := by
     have tt := (v.heights.2 t).mpr ⟨δ,tδ⟩
-    obtain_dep ⟨s,r,v₀,u,w,j,f₁,c₁,X₁,R₁,U₁,tr,slots,tδ₀,_,_,lift₁,tf₁,tc₁,src₁,tr₁,δX,U₁X,lU₁,
+    haveₛ⟨s,r,v₀,u,w,j,f₁,c₁,X₁,R₁,U₁,tr,slots,tδ₀,_,_,lift₁,tf₁,tc₁,src₁,tr₁,δX,U₁X,lU₁,
       f₁δ,uJ,_,reflect⟩ := stage t tt
     have eq := v.heights.1.2 t (w 0) δ tδ₀ tδ
-    obtain_dep ⟨p,A₁,ip,aa,A₁X,aB⟩ := fillₛ move via []
+    haveₛ⟨p,A₁,ip,aa,A₁X,aB⟩ := move via []
     haveₛ em₁ := element via [tf₁]
     have aU : W.mem A₁ U₁ ↔ W.mem B₀ JY :=
       mem.symm.trans ((em₁.member_l I Z nw (smImage src₁) (smImage dstY) ((rd A₁ B₀ f₁).mp aB)
@@ -137,11 +138,11 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
     have aSub : W.MemberSubset A₁ (w 0) :=
       sub.mp ((em₁.subset_l Z nw tr₁ last.transitive (smImage src₁) (smImage dstY)
         ((rd A₁ B₀ f₁).mp aB) ((rd (w 0) P.k f₁).mp f₁δ)).mpr (sub.mpr bSub))
-    obtain_dep ⟨η,g,U,ηκ,succ,tη,avoid,req,seed⟩ :=
+    haveₛ⟨η,g,U,ηκ,succ,tη,avoid,req,seed⟩ :=
       cl_tape_successor_seed_l k lim tape d.order v.common_keys.2
         (fun i r s ir v₀ u w slots => (h.preserve i r s ir v₀ u w slots).1) tr slots
-    obtain_dep ⟨_,_,_,_,w₂,_,f₂,c₂,X₂,R₂,U₂,_,_,ηδ,_,_,_,ηf,ηc,src₂,_,_,_,_,_,_,fix₂,_⟩ := stage η ηκ
-    obtain_dep ⟨g',A₂,tg,aa',_,a₂B⟩ := fillₛ move via [succ.predecessor_mem, aB]
+    haveₛ⟨_,_,_,_,w₂,_,f₂,c₂,X₂,R₂,U₂,_,_,ηδ,_,_,_,ηf,ηc,src₂,_,_,_,_,_,_,fix₂,_⟩ := stage η ηκ
+    haveₛ⟨g',A₂,tg,aa',_,a₂B⟩ := move via [succ.predecessor_mem, aB]
     have aSeed := seed A₁ A₂ (lift₁ A₁ A₁X) aSub (same tg tη ▸ aa')
     have δ₂ : Rd_entry_d (w 0) (w 0) f₂ := by balance [fix₂, w, v.strict, w₂, succ.predecessor_mem]
     have em₂ := element ηf ηc src₂
@@ -158,12 +159,12 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
   have exceptions {i a : W.Domain} (ia : Rd_entry_d i a H) :
       ∃ U₀, W.mem U₀ P.J ∧ ∀ b, W.mem b P.k → ¬ W.mem b U₀ → ∃ t, W.mem i t ∧ Rd_entry_d t b H := by
     have aκ := v.small i a ia
-    obtain_dep ⟨β,βκ,aβ⟩ := lim.2.2 a aκ
-    obtain_dep ⟨U₀,uJ,spec⟩ := P.ideal.1.2.2.2 C₀ β cJ (small β βκ)
+    haveₛ⟨β,βκ,aβ⟩ := lim.2.2 a aκ
+    haveₛ⟨U₀,uJ,spec⟩ := P.ideal.1.2.2.2 C₀ β cJ (small β βκ)
     refine ⟨U₀,uJ,fun b bκ no => ?_⟩
     have bC : W.mem b B := Classical.byContradiction fun nc =>
       no ((spec b).mpr (.inl ((cut b).mpr ⟨bκ,nc⟩)))
-    obtain_dep ⟨t,tb⟩ := (h.range b).mp bC
+    haveₛ⟨t,tb⟩ := (h.range b).mp bC
     have ab : W.mem a b := by
       rcases lim.1.wellOrder.linear.compare a aκ b bκ with eq | ab | ba
       · exact (no ((spec b).mpr (.inr (k.1.eq_of_same_members a b eq ▸ aβ)))).elim
@@ -187,34 +188,34 @@ theoremₛ Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pma
       have bL := (last.model.2 (e B₀) (e JY)).mpr ⟨mem.mpr bY,last.ideal_mem,mem.mpr bl⟩
       exact ((last.model.2 x (e P.k)).mp (last.ideal.1.1 ⟨e B₀,mem.mpr bY⟩ bL
         ⟨x,bx⟩ ((last.model.2 x (e B₀)).mpr ⟨bx,mem.mpr bY,xb⟩))).2.2)
-    obtain_dep ⟨i,f,A,if',AB⟩ := coneY.cover B₀ bY
-    obtain_dep ⟨_,_,_,_,w,_,g,c,X,R,U,_,_,iδ,_,_,_,ig,ic,src,_,_,_,_,_,_,_,_⟩ :=
+    haveₛ⟨i,f,A,if',AB⟩ := coneY.cover B₀ bY
+    haveₛ⟨_,_,_,_,w,_,g,c,X,R,U,_,_,iδ,_,_,_,ig,ic,src,_,_,_,_,_,_,_,_⟩ :=
       stage i ((coneY.domain i).mpr ⟨f,if'⟩)
     have eq := coneY.function.2 i g f ig if'
-    obtain_dep ⟨D,dJ,tail⟩ := exceptions iδ
+    haveₛ⟨D,dJ,tail⟩ := exceptions iδ
     refine ⟨bY,P.ideal.1.2.2.1 D B₀ dJ (fun β βB => Classical.byContradiction fun no => ?_)⟩
-    obtain_dep ⟨t,it,tβ⟩ := tail β (bSub β βB) no
+    haveₛ⟨t,it,tβ⟩ := tail β (bSub β βB) no
     exact (test (eq ▸ ig) ic src AB bSub it tβ).1 bl βB
   · rintro ⟨bY,bJ⟩
     apply Classical.byContradiction
     intro no
     have bSub := P.ideal.1.1 B₀ bJ
-    obtain_dep ⟨i,f,A,if',AB⟩ := coneY.cover B₀ bY
+    haveₛ⟨i,f,A,if',AB⟩ := coneY.cover B₀ bY
     have ii := (coneY.domain i).mpr ⟨f,if'⟩
-    obtain_dep ⟨s,r,v₀,u,w,_,g,c,X,R,U,ir,slots,iδ,en,onto,into,ig,ic,src,_,_,_,_,_,_,_,_⟩ := stage i ii
+    haveₛ⟨s,r,v₀,u,w,_,g,c,X,R,U,ir,slots,iδ,en,onto,into,ig,ic,src,_,_,_,_,_,_,_,_⟩ := stage i ii
     have eq := coneY.function.2 i g f ig if'
     have ax := (coneY.elementary i f c X R if' ic src.1).1.1.input_mem_of_pairMember AB
-    obtain_dep ⟨n,nω,nA⟩ := onto A (into A ax)
-    obtain_dep ⟨p,tag⟩ := ι.total i n
+    haveₛ⟨n,nω,nA⟩ := onto A (into A ax)
+    haveₛ⟨p,tag⟩ := ι.total i n
     obtain ⟨W₀,pw⟩ := (sched p).mp ((prod p).mpr ⟨i,ii,n,nω,tag⟩)
     have pos := positive p W₀ pw
-    obtain_dep ⟨D,dJ,tail⟩ := exceptions iδ
-    obtain_dep ⟨B',b'J,both⟩ := P.ideal.1.2.2.2 B₀ D bJ dJ
+    haveₛ⟨D,dJ,tail⟩ := exceptions iδ
+    haveₛ⟨B',b'J,both⟩ := P.ideal.1.2.2.2 B₀ D bJ dJ
     apply pos.2 (P.ideal.1.2.2.1 B' W₀ b'J _)
     intro β βW
     by_cases hD : W.mem β D
     · exact (both β).mpr (.inr hD)
-    · obtain_dep ⟨t,it,tβ⟩ := tail β (pos.1 β βW) hD
+    · haveₛ⟨t,it,tβ⟩ := tail β (pos.1 β βW) hD
       exact (both β).mpr (.inl ((test (eq ▸ ig) ic src AB bSub it tβ).2 ir slots nA tag pw βW no))
 
 end YesMetaZFC.SetTheory.Pmax

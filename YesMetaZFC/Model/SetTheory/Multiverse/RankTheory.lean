@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.ElementaryTrace
 import YesMetaZFC.Model.SetTheory.Internal.Collapse
 import YesMetaZFC.Model.FirstOrder.SubstitutionSemantics
 import YesMetaZFC.SetTheory.CumulativeOmega
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在观察者内部反射其完整理论
 
@@ -132,8 +133,8 @@ private theoremₛ gh_rank_finite_l (B : Mv_bg_m.{u}) (a : B.model.Domain) (L : 
       Smem_d B.pair_l N.code N.carrier N.rel ∧
       ∀ φ ∈ L, φ.TrueIn (native_l N) ↔ φ.TrueIn (model_l B.model) := by
   let q (φ : FirstOrder.Sentence ℒ) : Lr_formula := ⟨0, proj_m φ, proj_closed_l φ rfl⟩
-  obtain_dep ⟨α,X,V,_,ha,reflect⟩ := ZF.lr_finite_l B.pair_l B.zf (L.map q) a
-  obtain_dep ⟨c,R,n,mem⟩ := smdl_membership_l B.pair_l B.zf ⟨a,ha⟩
+  haveₛ⟨α,X,V,_,ha,reflect⟩ := ZF.lr_finite_l B.pair_l B.zf (L.map q) a
+  haveₛ⟨c,R,n,mem⟩ := smdl_membership_l B.pair_l B.zf ⟨a,ha⟩
   let N : B.world_m := ⟨c,X,R,n⟩
   haveₛ E := smem_ext_l via [v_transitive_l B.pair_l V, B.zf.1]
   refine_pack ⟨α,N,V,ha,⟨n,mem⟩,fun φ hφ => ?_⟩
@@ -166,12 +167,12 @@ theoremₛ gh_rank_theory_l (B) (Z : B.model.Models ZFC)
   have standard d (hd : Std_d d) : RankPrefix_d I g B.omega (v 0) a A d := by
     obtain ⟨n, dn⟩ := hd
     let L := (List.range n).map f
-    obtain_dep ⟨α,N,V,cover,mem,ref⟩ := gh_rank_finite_l B A L
-    obtain_dep ⟨E,space,b,hb⟩ := senv_space_l I B.zf B.omega N.spec.2.1
+    haveₛ⟨α,N,V,cover,mem,ref⟩ := gh_rank_finite_l B A L
+    haveₛ⟨E,space,b,hb⟩ := senv_space_l I B.zf B.omega N.spec.2.1
     refine_pack ⟨α,N.carrier,N.code,N.rel,E,b,V,cover,mem,space,hb,?_⟩
     intro i hi ia
     obtain ⟨k, ki⟩ := (num_members_l B.zf.1 dn).mp hi
-    obtain_dep ⟨φ, eq, sat⟩ := (type k.val).mp ⟨i,ki,ia⟩
+    haveₛ⟨φ, eq, sat⟩ := (type k.val).mp ⟨i,ki,ia⟩
     have inL : φ ∈ L := by
       have read : f k.val = φ := by
         rw [← eq]
@@ -188,13 +189,13 @@ theoremₛ gh_rank_theory_l (B) (Z : B.model.Models ZFC)
     all_goals first | rfl | intro j; rfl
   obtainₛ C, sep := ⟪d ∈ B.omega | RankPrefix_d(g, ⌜B.omega⌝ₛ, ⌜v 0⌝ₛ, a, A, d)⟫ via B.zf using I
   have ns := gh_nonstandard_l K B.natural S
-  obtain_dep ⟨d, dc, nd⟩ := std_overspill_l B.zf.1 B.natural ns (fun d h =>
+  haveₛ⟨d, dc, nd⟩ := std_overspill_l B.zf.1 B.natural ns (fun d h =>
     (sep d).mpr ⟨h.elim (fun k nk => num_mem_l B.zf.1 B.natural nk), (standard d h)⟩)
-  obtain_dep ⟨α,X,c,R,E,b,V,cover,mem,space,hb,truth⟩ := ((sep d).mp dc).2
+  haveₛ⟨α,X,c,R,E,b,V,cover,mem,space,hb,truth⟩ := ((sep d).mp dc).2
   let N : B.world_m := ⟨c,X,R,mem.1⟩
   have keep (φ : FirstOrder.Sentence ℒ) (h : φ.TrueIn (model_l B.model)) : φ.TrueIn (native_l N) := by
     have ini := ns_above_l K B.natural ((sep d).mp dc).1 nd ⟨_,num (enc φ)⟩
-    obtain_dep ⟨x,nx,xa⟩ := (type (enc φ)).mpr ⟨φ,rfl,h⟩
+    haveₛ⟨x,nx,xa⟩ := (type (enc φ)).mpr ⟨φ,rfl,h⟩
     have ax := num_unique_l B.zf.1 nx (num (enc φ)) ▸ xa
     exact (truth_read_l (M := N) B.zf D B.natural space hb hb FirstOrder.Env.empty
       (fun j => nomatch j) (fun j => nomatch j) φ).mp (truth _ ini ax)
@@ -217,14 +218,13 @@ theoremₛ gh_countable_copy_l (B Z S)
   let I := B.pair_l
   let K := ZF.modelsKP B.zf
   have ns := gh_nonstandard_l K B.natural S
-  obtain_dep ⟨⟨b,bw⟩,bn⟩ := omega_nonstd_l ns
+  haveₛ⟨⟨b,bw⟩,bn⟩ := omega_nonstd_l ns
   obtainₛ A, pow := ⟪𝒫(b)⟫ via B.zf
   have finite : Finite_d I B.omega b := ⟨b,bw,ZF.exists_inclusionInjection B.zf I (fun _ h => h)⟩
   have small := ZF.finite_countable_l I B.zf B.natural (ZF.finite_power_l B.zf I B.natural finite pow)
-  obtain_dep ⟨_,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
+  haveₛ⟨_,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
   have trans := v_transitive_l I rank
-  obtain_dep ⟨Y,c,R,sub,seed,count,elem⟩ :=
-    selem_hull_l I Z B.natural U.spec (trans A cover) small
+  haveₛ⟨Y,c,R,sub,seed,count,elem⟩ := selem_hull_l I Z B.natural U.spec (trans A cover) small
   let N : B.world_m := ⟨c,Y,R,sub.target⟩
   have sm := smem_sub_l I mem sub
   have edge (x y : N.native_l.Domain) : N.native_l.mem x y ↔ B.model.mem x.val y.val :=
@@ -254,7 +254,7 @@ theoremₛ gh_countable_copy_l (B Z S)
     induction n generalizing x with
     | zero => exact fun y hy => nx y.val ((edge y _).mp hy)
     | succ n ih =>
-      obtain_dep ⟨a,na,step⟩ := nx
+      haveₛ⟨a,na,step⟩ := nx
       let a' : N.native_l.Domain := ⟨a,inside na⟩
       refine ⟨a', ih na, fun y => ?_⟩
       have same : B.model.SameMembers y.val a ↔ N.native_l.SameMembers y a' := by
@@ -298,9 +298,9 @@ theoremₛ gh_countable_copy_l (B Z S)
     rw [dite_eq_left hy]
     exact Subtype.ext hi
   letₛ w := ⟪ωₛ[N.native_l]⟫
-  obtain_dep ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
+  haveₛ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
     sys ⟨r,onto⟩ ⟨e,he⟩ th
-  obtain_dep ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem
+  haveₛ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem
   let Q : B.world_m := ⟨d,X,T,sm'.1⟩
   have value (x : Q.native_l.Domain) :
       ∃ a : N.native_l.Domain, B.model.PairMember I x.val a.val g := by
@@ -313,7 +313,7 @@ theoremₛ gh_countable_copy_l (B Z S)
     exact Subtype.ext (hg.1.2 _ _ _ p (hq y))
   have qo : Function.Surjective q := by
     intro a
-    obtain_dep ⟨x,hx,p⟩ := hg.2 a.val a.property
+    haveₛ⟨x,hx,p⟩ := hg.2 a.val a.property
     exact ⟨⟨x,hx⟩,Subtype.ext (hg.1.1.1.2 _ _ _ (hq ⟨x,hx⟩) p)⟩
   have qm (x y : Q.native_l.Domain) : Q.native_l.mem x y ↔ N.native_l.mem (q x) (q y) :=
     (smem_member_l I sm'.1 sm'.2 x y).trans

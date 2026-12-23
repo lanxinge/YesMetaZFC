@@ -22,7 +22,7 @@ theoremₛ Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Ge
   have extend (n : Nat) (p : A) : ∃ r : A, Entry_d M r.val p.val R ∧
       (U (a n) → Entry_d M r.val (a n) R) := by
     by_cases hn : U (a n)
-    · obtain_dep ⟨r, hr, rp, ra⟩ := fillₛ generic.directed .. p.property hn
+    · haveₛ⟨r, hr, rp, ra⟩ := generic.directed .. p.property hn
       exact ⟨⟨r, hr⟩, rp, fun _ => ra⟩
     · exact ⟨p, O.refl p.val (generic.proper p.val p.property).1, fun h => (hn h).elim⟩
   obtainₛ p from generic.inhabited
@@ -35,7 +35,7 @@ theoremₛ Generic_d.cofinal_sequence_l (O : Cond_order_d M P R z) (generic : Ge
     | refl => exact O.refl _ (prop n)
     | @step k _ ih => exact fillₛ O.trans .. (prop (k + 1)) (prop k) (prop n) (step k).1 ih
   refine_pack ⟨fun n => (f n).val, fun n => (f n).property, fun n m h => mono h, fun r hr k => ?_⟩
-  obtain_dep ⟨n, rfl⟩ := onto r (generic.proper r hr).1
+  haveₛ⟨n, rfl⟩ := onto r (generic.proper r hr).1
   exact ⟨max k (n + 1), Nat.le_max_left .., O.trans _ _ _ (prop _) (prop _)
     (generic.proper _ hr).1 (mono (Nat.le_max_right ..)) ((step n).2 hr)⟩
 
@@ -54,8 +54,8 @@ theoremₛ generic_nonrefute_l {q : Nat → M.Domain} (accepted : ∀ n, U (q n)
   · intro no
     apply Classical.byContradiction
     intro falsehood
-    obtain_dep ⟨p, hp, forced⟩ := htruth.mpr falsehood
-    obtain_dep ⟨n, hn, below⟩ := cofinal p hp k
+    haveₛ⟨p, hp, forced⟩ := htruth.mpr falsehood
+    haveₛ⟨n, hn, below⟩ := cofinal p hp k
     have hqn := generic.proper _ (accepted n)
     exact no n hn ((forces_regular_l O hZF (.neg φ) ρ (env_val_name_l hZF values)).1 p (q n)
       (generic.proper p hp).1 ⟨hqn.1, hqn.2, below⟩ forced)
@@ -66,7 +66,7 @@ theoremₛ Generic_d.nonrefute_sequence_l (a onto) :
       ∀ {d} (φ : Formula 1 d), φ.FreeClosed → ∀ ρ : Env M d, ∀ η : Env E d,
         Env_val_d hZF ρ η → ∀ k, Formula.satisfies η φ ↔
           ∀ n, k ≤ n → ¬ Forces_d M P R z (.neg φ) ρ (q n) := by
-  obtain_dep ⟨q, accepted, mono, cofinal⟩ := generic.cofinal_sequence_l O a onto
+  haveₛ⟨q, accepted, mono, cofinal⟩ := generic.cofinal_sequence_l O a onto
   exact_pack ⟨q, accepted, mono, generic_nonrefute_l O hZF generic accepted cofinal⟩
 
 end YesMetaZFC.Model.Forcing.Internal

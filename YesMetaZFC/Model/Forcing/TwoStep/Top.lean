@@ -57,7 +57,7 @@ theoremₛ two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT)
   obtainₛ x from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total b t
   have hxC := (two_step_mem_l h hx).mpr ⟨ht, below_refl_l O h.base hb, (top (below_refl_l O h.base hb)).1⟩
   refine ⟨x, hx, hxC, fun y hy => ?_⟩
-  obtain_dep ⟨p, s, hyps, hs, hp, hm⟩ := (h.conditions y).mp hy
+  haveₛ⟨p, s, hyps, hs, hp, hm⟩ := (h.conditions y).mp hy
   exact (two_step_le_l h hy hxC hyps hx).mpr ⟨hp, (top hp).2 s ⟨W, hs, h.closed⟩ hm⟩
 
 /-- 名称库由条件集名称与顶名称唯一确定，并对混合闭合；后继同时给出实际最大条件。 -/
@@ -68,7 +68,7 @@ theoremₛ two_step_pointed_l .. (hA hT) (ht : Name_d M B t)
     ∃ W C S, Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C ∧ Name_pool_d M B A t W ∧
       ∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S := by
   obtainₛ W from name_pool_exists_l M hZF hA ht
-  obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
+  haveₛ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
   exact_pack ⟨W, C, S, h, L, hW, by balance [two_step_top_l, hW.right]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

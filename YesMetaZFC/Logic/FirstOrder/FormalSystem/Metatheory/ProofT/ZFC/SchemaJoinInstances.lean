@@ -44,7 +44,7 @@ theoremₛ negative_at_tree (kind n input output)
     ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(kind.tag)) (numₘ(n)) (tree input) (tree output)) := by
   have hNum := negative kind n input (treeValue output) (by
     intro hNum
-    obtain_dep ⟨actual, hRun, hValue⟩ := Option.map_eq_some_iff.mp hNum
+    haveₛ⟨actual, hRun, hValue⟩ := Option.map_eq_some_iff.mp hNum
     exact h (treeValue_injective hValue ▸ hRun))
   have hInput := FirstOrder.Derives.eq_subst
     (body := ¬ₘ condition ((numₘ(kind.tag) : Code).weakenBound SetSort.set)

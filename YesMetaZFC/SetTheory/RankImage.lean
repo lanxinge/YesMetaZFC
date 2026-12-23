@@ -27,7 +27,7 @@ theoremₛ rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
     intro α hα β hβα
     have hβo := (hγ.ordinal I).mem (hAγ α hα) |>.mem hβα
     letₛ D := ⟪δ ∈ A | (δ = β ∨ β ∈ δ)⟫
-    obtain_dep ⟨δ, hδ, hMin⟩ := (hγ.ordinal I).wellOrder.least D
+    haveₛ⟨δ, hδ, hMin⟩ := (hγ.ordinal I).wellOrder.least D
       (fun δ hδ => hAγ δ ((hD δ).mp hδ).1) ⟨α, (hD α).mpr ⟨hα, Or.inr hβα⟩⟩
     obtain ⟨hδA, he | hβδ⟩ := (hD δ).mp hδ
     · exact he ▸ hδA
@@ -36,7 +36,7 @@ theoremₛ rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
       obtainₛ V from v_exists_l I hZF hβo
       have hn : ¬ M.MemberSubset x V := by
         intro hxV
-        obtain_dep ⟨_, _, _, h⟩ := hrx
+        haveₛ⟨_, _, _, h⟩ := hrx
         exact KP.mem_irrefl_d (modelsKP hZF) β (h β V hV hxV β hβδ)
       obtain ⟨y, hyx, hyV⟩ : ∃ y, M.mem y x ∧ ¬ M.mem y V := by
         apply Classical.byContradiction
@@ -65,7 +65,7 @@ theoremₛ rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
 theoremₛ rk_transitive_mem_l (hZF) {T κ μ V}
     (hT) (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ)
     (ht : M.CardinalLessOrEqual I T μ) (hV : V_d I κ V) : M.mem T V := by
-  obtain_dep ⟨α, F, hα, hF, hs, hf⟩ := rk_image_l I hZF hT
+  haveₛ⟨α, F, hα, hF, hs, hf⟩ := rk_image_l I hZF hT
   obtainₛ G from fillₛ ordinal_image_bound_l via [hκ.1.mem hμ]
   have not_le (hκα : M.MemberSubset κ α) : False := by
     obtainₛ J, hJ := ⟪κ ↪ α⟫ using I

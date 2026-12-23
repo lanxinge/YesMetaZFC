@@ -17,7 +17,7 @@ theoremₛ mstr_trace_l {N X Y q} (hX : M.MemberSubset B X)
     (hY : ∀ x, M.mem x Y ↔ M.mem x N ∧ M.mem x X) (hm : Mstr_d M B R z N q) :
     Mstr_d M B R z Y q := by
   refine ⟨hm.1, hm.2.1, fun D hD hd r hr => ?_⟩
-  obtain_dep ⟨s, hsD, hsN, hc⟩ := hm.2.2 D ((hY D).mp hD).1 hd r hr
+  haveₛ⟨s, hsD, hsN, hc⟩ := hm.2.2 D ((hY D).mp hD).1 hd r hr
   balance [hd.1]
 
 /-- 接受主条件的任意泛型都在 N 内遇到 N 的每个实际稠密集。 -/
@@ -32,9 +32,9 @@ theoremₛ mstr_generic_l (hZF : M.Models ZF) {N q U}
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨p, hp, s, hsD, hsN, hps⟩ := generic_pick_l hZF hU ⟨3, φ, ρ, hφ⟩ hq (by
+  haveₛ⟨p, hp, s, hsD, hsN, hps⟩ := generic_pick_l hZF hU ⟨3, φ, ρ, hφ⟩ hq (by
     intro r hr
-    obtain_dep ⟨s, hsD, hsN, p, hpr, hps⟩ := hm.2.2 D hD hd r hr
+    haveₛ⟨s, hsD, hsN, p, hpr, hps⟩ := hm.2.2 D hD hd r hr
     balance via [])
   exact ⟨s, hsN, hsD, hU.upward p s hp (hd.1 s hsD).1 hps⟩
 

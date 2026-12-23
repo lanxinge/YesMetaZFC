@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptanceHistory
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInternalCardinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可接受性沿共尾有界嵌入保持
 
@@ -37,10 +38,10 @@ theoremₛ Ra_delta_map_d.history_l (fin : Ra_fin_map_d k X A Y B j)
     ∃ H G, Ra_history_d A r U H ∧ Ra_history_d B t V G ∧ Rd_entry_d H G j ∧
       (Ra_acceptable_d k A r ↔ Ra_acceptable_d k B t) := by
   have ux := emb.inject.1.input_mem_of_pairMember uv
-  obtain_dep ⟨H,hx,hist⟩ := fillₛ ra_history_local_l via []
-  obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k A U
-  obtain_dep ⟨Q,_,pq⟩ := emb.inject.1.2.2 P (cl.2 U ux P cut)
-  obtain_dep ⟨G,_,hg⟩ := emb.inject.1.2.2 H hx
+  haveₛ⟨H,hx,hist⟩ := ra_history_local_l via []
+  haveₛ⟨P,cut⟩ := ra_cut_exists_l k A U
+  haveₛ⟨Q,_,pq⟩ := emb.inject.1.2.2 P (cl.2 U ux P cut)
+  haveₛ⟨G,_,hg⟩ := emb.inject.1.2.2 H hx
   have cut' := fin.cut uv pq cut
   have src := ra_history_congr_l Z hist (B := P)
     (fun x xu => ⟨cut.2 x xu,fun xp => (cut.1 x xp).2⟩)
@@ -58,7 +59,7 @@ theoremₛ Ra_delta_map_d.initial_acceptable_l (fin)
     (or' lu rt uv) :
     M.IsOrdinal t ∧ Ja_value_d B t V ∧ Ra_acceptable_d k B t := by
   haveₛ ra := ra_level_lt_l via [K, emb.inject.1.input_mem_of_pairMember uv]
-  obtain_dep ⟨_,_,_,dst,_,ok⟩ := fillₛ emb.history_l via [ja_value_trans_l K lx, ja_value_closed_l K oa lx]
+  haveₛ⟨_,_,_,dst,_,ok⟩ := emb.history_l via [ja_value_trans_l K lx, ja_value_closed_l K oa lx]
   exact ⟨dst.1,(ra_history_sound_l Z dst).1,ok.mp fun i ir => acc i (oa.transitive r ra i ir)⟩
 
 /-- 不需预设目标层是极限层。给定的每个目标初段都落入更高的一份可接受像。 -/
@@ -67,10 +68,10 @@ theoremₛ Ra_delta_map_d.acceptable_l (fin)
     (ob : M.IsOrdinal b) (ly : Ja_value_d B b Y) (acc) :
     Ra_acceptable_d k B b := by
   intro i ib W D lw step
-  obtain_dep ⟨x,y,xy,wy⟩ := co W (ja_value_mem_l K ib lw ly)
-  obtain_dep ⟨r,ra,U,lu,xu⟩ := (ja_limit_l K lim lx x).mp (emb.inject.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨t,_,rt⟩ := emb.inject.1.2.2 r (ja_value_ordinals_l K lim.1 lx r ra)
-  obtain_dep ⟨V,_,uv⟩ := emb.inject.1.2.2 U (ja_value_mem_l K ra lu lx)
+  haveₛ⟨x,y,xy,wy⟩ := co W (ja_value_mem_l K ib lw ly)
+  haveₛ⟨r,ra,U,lu,xu⟩ := (ja_limit_l K lim lx x).mp (emb.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨t,_,rt⟩ := emb.inject.1.2.2 r (ja_value_ordinals_l K lim.1 lx r ra)
+  haveₛ⟨V,_,uv⟩ := emb.inject.1.2.2 U (ja_value_mem_l K ra lu lx)
   obtain ⟨ot,lv,av⟩ := emb.initial_acceptable_l Z fin lim.1 lx acc (lim.1.mem ra) lu rt uv
   have wv := ja_value_trans_l K lv y ((fin.member xy uv).mp xu) W wy
   exact av i (ra_level_lt_l K ot (ob.mem ib) lv lw wv) W D lw step
@@ -83,7 +84,7 @@ theoremₛ Ra_delta_map_d.card_l (tx co)
     transferₛ from oa via emb.delta using [ab,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   refine ⟨by chaseₛ [emb.inject.1] ,ob,?_⟩
   rintro i ib ⟨f,fy,inj⟩
-  obtain_dep ⟨U,V,uv,fv⟩ := co f fy
+  haveₛ⟨U,V,uv,fv⟩ := co f fy
   chaseₛ [emb.inject.1] as ux : M.mem U X
   have no : Ra_no_drop_d a U := fun t ta g gu hg => card.2.2 t ta ⟨g,tx _ ux _ gu,hg⟩
   have no' : Ra_no_drop_d b V := by

@@ -46,14 +46,14 @@ theoremₛ bp_ordinal_family_l (hM : M.Models ZFDC) {ω κ μ c X R B u}
   let hZF := ZFDC.models_zf_l hM
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ext := smem_ext_l I source.1 source.2 transitive hZF.1
-  obtain_dep ⟨U, H, e, Cf, Q, S, P, Tf, J, A, Ff, D,
+  haveₛ⟨U, H, e, Cf, Q, S, P, Tf, J, A, Ff, D,
       hU, nonprincipal, complete, normal, hH, he, hei, ind, family, blueprint⟩ :=
     bp_measurable_exists_l hM I hω meas hμκ hμ c X B u bound
-  obtain_dep ⟨Cw, Sw, T, Dw, K, weak⟩ := wsk_exists_l I hZF hω c hu
+  haveₛ⟨Cw, Sw, T, Dw, K, weak⟩ := wsk_exists_l I hZF hω c hu
   refine_pack ⟨U, H, e, Cf, Q, S, P, Tf, J, A, Ff, D, Cw, Sw, T, Dw, K,
     weak, family, blueprint, ind, ⟨hU, nonprincipal, complete, normal, hH, he, hei⟩, ?_⟩
   intro α hα subα
-  obtain_dep ⟨L, f, initial, sub, _, hf, hfi⟩ := bp_initial_exists_l I hZF hα subα he.1.1 hei
+  haveₛ⟨L, f, initial, sub, _, hf, hfi⟩ := bp_initial_exists_l I hZF hα subα he.1.1 hei
   refine_pack ⟨L, f, sub, initial, hf, hfi, ?_, ?_, ?_⟩
   · balance [bq_image_bijective_l]
   · balance [bq_image_member_l]

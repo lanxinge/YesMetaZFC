@@ -22,12 +22,12 @@ theoremₛ Reg_map_d.dense_ground_values_l (h : Reg_map_d M P R z Q S w F) (hZF 
       (∀ a s t, Qval_d M P R z (Pull_generic_d M F V) s a → Nmap_d M F s t → Qval_d M Q S w V t (f a)) ∧
       (∀ a b, a ∈ b ↔ f a ∈ f b) ∧ Function.Injective f ∧ Function.Surjective f ∧
       ∀ x a, Gval_d M P R z (Pull_generic_d M F V) x a ↔ Gval_d M Q S w V x (f a) := by
-  obtain_dep ⟨f,values,mem,inj,onto⟩ := fillₛ h.dense_extension_l via []
+  haveₛ⟨f,values,mem,inj,onto⟩ := h.dense_extension_l via []
   haveₛ source := reg_generic_l via [h.dense_hit_l hZF L generic hb dense]
   have over x a (ha : Gval_d M P R z (Pull_generic_d M F V) x a) :
       Gval_d M Q S w V x (f a) := by
-    obtain_dep ⟨p,s,⟨q,pq,hq⟩,hs,sa⟩ := ha
-    obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
+    haveₛ⟨p,s,⟨q,pq,hq⟩,hs,sa⟩ := ha
+    haveₛ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
     have mapped := nmap_check_l hZF
       (fun r => ⟨fun pr => functional p r q pr pq,fun eq => eq.symm ▸ pq⟩) hs ht
     exact ⟨q,t,hq,ht,by balance [values]⟩
@@ -39,7 +39,7 @@ theoremₛ Reg_map_d.dense_ground_l (h hZF O L functional)
     .. (generic) (hb dense) :
     Miso_over_d (Internal.extension_l M hZF P R z (Pull_generic_d M F V)) (Internal.extension_l M hZF Q S w V)
       (Gval_d M P R z (Pull_generic_d M F V)) (Gval_d M Q S w V) := by
-  obtain_dep ⟨f,_,mem,inj,onto,over⟩ := fillₛ h.dense_ground_values_l via []
+  haveₛ⟨f,_,mem,inj,onto,over⟩ := h.dense_ground_values_l via []
   exact ⟨f,mem,inj,onto,over⟩
 
 theoremₛ Dmap_d.ground_l (h : Dmap_d P R z Q S w F) (hZF O L)

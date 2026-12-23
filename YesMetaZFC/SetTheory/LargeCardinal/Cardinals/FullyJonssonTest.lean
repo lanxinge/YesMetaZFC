@@ -23,13 +23,13 @@ theoremₛ fj_positive_test_l (hZF : M.Models ZF) {ω κ V X A T}
   · rintro ⟨T', B, points, stationary⟩ F hF
     have eq : T' = T := hZF.1.eq_of_same_members T' T (fun s => (stationary.1 s).trans (space s).symm)
     subst T'
-    obtain_dep ⟨Z, hZ, closed⟩ := stationary.2.2.2 F hF
+    haveₛ⟨Z, hZ, closed⟩ := stationary.2.2.2 F hF
     exact ⟨Z, (points Z).mp hZ, closed⟩
   · intro test
     obtain ⟨B, points⟩ := fj_points_exists_l I hZF κ V X A
     obtainₛ v from nonempty
     obtainₛ F, hF, _ := ⟪T ↦ v⟫ using I via hv
-    obtain_dep ⟨Z, point, _⟩ := test F hF
+    haveₛ⟨Z, point, _⟩ := test F hF
     exact_pack ⟨T, B, points, space, (fun z hz => ((points z).mp hz).1), ⟨Z, (points Z).mpr point⟩,
       fun G hG => (test G hG).imp fun z hz => ⟨(points z).mpr hz.1, hz.2⟩⟩
 

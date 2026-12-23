@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionOrder
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointAgreement
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointCodingReal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从 Pmax 条件公理取得可迭代的规范族 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -16,7 +17,7 @@ private theoremₛ co_ad_height_omega_l {L : Structure.{u}} (k : L.Models KP) {w
   let φ := S1_binary.of_delta0 ψ
   have read i j : φ.schema.denote ρ i j ↔ i = j :=
     (S1_binary.of_delta0_sat_l ψ ρ i j).trans (readₛ Formula.satisfies_extensionalEq_iff_eq k.1 ..)
-  obtain_dep ⟨f,fn,eq⟩ := s1_function_l k φ ρ w w (fun i _ => ⟨i,(read i i).mpr rfl⟩)
+  haveₛ⟨f,fn,eq⟩ := s1_function_l k φ ρ w w (fun i _ => ⟨i,(read i i).mpr rfl⟩)
     (fun i _ j q hj hq => ((read i j).mp hj).symm.trans ((read i q).mp hq))
     (fun i iw j h => (read i j).mp h ▸ iw)
   refine (height.2 w (hw.isOrdinal k)).mpr ⟨f,fn0_function_l k fn,?_⟩
@@ -37,7 +38,7 @@ theoremₛ co_ad_native_code_l .. (k) (wf : WellFounded M.mem)
   haveₛ wκ := co_ad_height_omega_l via []
   have sub := height.1.transitive w wκ
   have xκ : L.MemberSubset x κ := fun r rx => sub r (xw r rx)
-  obtain_dep ⟨Y,fn,rows⟩ := fillₛ co_ad_norm_rows_l via [height.1]
+  haveₛ⟨Y,fn,rows⟩ := co_ad_norm_rows_l via [height.1]
   balance [co_ad_ma_code_l, height.1] via [co_ad_task_index_l Z k sep e ei full hw mw height]
 
 /-- 直接取原条件的实数见证。构造只用条件的 KP、分离和相对 Hartogs 条款。 -/
@@ -54,7 +55,7 @@ theoremₛ Co_pmax_condition_d.ad_norm_l {ω Ω z p} (P : Co_pmax_condition_d Z 
     (fun h => (image_member_l e ei full).mpr h) (InvImage.wf e wf)
   let K : L.Models KPi := KPi.models_iff_l.mpr ⟨P.kpD,fun _ _ h u => wfL.induction u h⟩
   have sep : Sep_schema_d L := Co_zf_core_d.separates_l P.circle.core
-  obtain_dep ⟨x, ak, xw, S, seed, count⟩ := P.parameter
+  haveₛ⟨x, ak, xw, S, seed, count⟩ := P.parameter
   haveₛ wκ := co_ad_height_omega_l .. P.omega P.height
   have xκ : L.MemberSubset x P.k := fun r rx => P.height.1.transitive P.w wκ r (xw r rx)
   have mw : M.IsOmega (e P.w) := Eq.mpr (congrArg M.IsOmega P.omega_eq) hw
@@ -72,7 +73,7 @@ theoremₛ Co_pmax_condition_d.ad_code_l {ω Ω z p} (P wf hw)
   have full := smem_full_l I P.src P.transitive
   have sep : Sep_schema_d L := Co_zf_core_d.separates_l P.circle.core
   have mw : M.IsOmega (e P.w) := Eq.mpr (congrArg M.IsOmega P.omega_eq) hw
-  obtain_dep ⟨V,_,pow,_⟩ := P.circle.double_power
+  haveₛ⟨V,_,pow,_⟩ := P.circle.double_power
   have ma := (co_ma_le_sat_l (kp_pair_l P.kpD) P.kpD.1 envₛ[P.w, P.k] (.bound 0) (.bound 1)).mp P.ma
   exact co_ad_native_code_l Z P.kpD wf e ei full sep P.omega mw P.height pow ma witness.1 witness.2.1 norm
 
@@ -138,7 +139,7 @@ theoremₛ Co_pmax_condition_d.ad_norm_end_l ..
     (last tr map kk ab)
     (wit norm gg) :
     Co_ad_norm_d ω κ b x.val g := by
-  obtain_dep ⟨wY,xY,_,_,_,_,_,_,native⟩ := fillₛ P.ad_code_row_l via []
+  haveₛ⟨wY,xY,_,_,_,_,_,_,native⟩ := P.ad_code_row_l via []
   let N := smdl_structure_l I (R := S) last.1.2.1
   let k := map.native_models_l Z hw P.src.1 last.1 P.kpD
   let e : N.Domain → M.Domain := Subtype.val

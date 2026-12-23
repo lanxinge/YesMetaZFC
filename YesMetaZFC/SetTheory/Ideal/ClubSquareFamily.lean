@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ideal.ClubSquareInduction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Shelah 引理 4.4 的相容短列族
 
@@ -30,24 +31,24 @@ theoremₛ Oc_shelah_series_d.short_l (ck : M.IsCardinal I κ) (lim : M.IsLimitO
     (direct : Oc_shelah_direct_d (M := M) α T D B) :
     ∃ τ, M.mem τ κ ∧ ∃ r, Or_subset_rank_d I B τ r := by
   have ik := (s.1.2.1 i).mpr ⟨D,id'⟩
-  obtain_dep ⟨j,oj,step⟩ := KP.ordinal_successor_l k (lim.1.mem ik)
-  obtain_dep ⟨a,ak,ia⟩ := lim.2.2 i ik
+  haveₛ⟨j,oj,step⟩ := KP.ordinal_successor_l k (lim.1.mem ik)
+  haveₛ⟨a,ak,ia⟩ := lim.2.2 i ik
   have jk := ordinal_down_l k oj lim.1 (fun x h => ((step x).mp h).elim
     ((lim.1.mem ak).transitive i ia x) (fun e => (Z.1.eq_of_same_members x i e).symm ▸ ia)) ak
-  obtain_dep ⟨E,je⟩ := (s.1.2.1 j).mp jk
+  haveₛ⟨E,je⟩ := (s.1.2.1 j).mp jk
   have de := s.1.2.2.2.1 i j D E step.predecessor_mem id' je
   have be : M.MemberSubset B E := by
     intro x xb
     obtain ⟨xa,hit⟩ := (direct x).mp xb
     exact hit.elim (fun h => de x h.1) (s.2.2 i j D E step id' je x xa)
-  obtain_dep ⟨_,b,bk,g,small⟩ := s.1.2.2.1 j E je
-  obtain_dep ⟨τ,r,rank⟩ := or_subset_rank_l I Z oa (fun x h => ((direct x).mp h).1)
+  haveₛ⟨_,b,bk,g,small⟩ := s.1.2.2.1 j E je
+  haveₛ⟨τ,r,rank⟩ := or_subset_rank_l I Z oa (fun x h => ((direct x).mp h).1)
   obtainₛ u,inv := ⟪invₛ(r)⟫ via rank.2.1
   obtainₛ _,inc := ⟪B ↪ E⟫ using I via be
-  obtain_dep ⟨_,inj⟩ := ZF.exists_compositionInjection Z I inc small
+  haveₛ⟨_,inj⟩ := ZF.exists_compositionInjection Z I inc small
   have no (sub : M.MemberSubset κ τ) : False := by
     obtainₛ _,a := ⟪κ ↪ τ⟫ using I via sub
-    obtain_dep ⟨_,p⟩ := ZF.exists_compositionInjection Z I a inv.1
+    haveₛ⟨_,p⟩ := ZF.exists_compositionInjection Z I a inv.1
     exact ZF.cardinal_not_le_member_l I Z ck bk (ZF.exists_compositionInjection Z I p inj)
   refine ⟨τ,?_,r,rank⟩
   rcases KP.ordinal_trichotomy_l k rank.1 ck.1 with eq | lt | gt
@@ -63,31 +64,31 @@ theoremₛ oc_shelah_family_l (C : M.Models ZFC) (hw : M.IsOmega ω)
     ∃ F, Oc_shelah_family_d I κ ν F := by
   let Z := ZFC.models_zf_l C
   have wk := reg.isCardinal.1.transitive δ dk ω wd
-  obtain_dep ⟨T,small⟩ := oc_small_ordinals_l I Z κ ν
-  obtain_dep ⟨z,_,_⟩ := hw.1.1
-  obtain_dep ⟨R,G,gf,gd⟩ := oc_shelah_filtration_table_l I C (z := z) hw wk reg next
+  haveₛ⟨T,small⟩ := oc_small_ordinals_l I Z κ ν
+  haveₛ⟨z,_,_⟩ := hw.1.1
+  haveₛ⟨R,G,gf,gd⟩ := oc_shelah_filtration_table_l I C (z := z) hw wk reg next
   let φ : BinarySchema 5 := ⟨closedₛ (oc_shelah_candidate_m (𝒞 := 𝒞)) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest⟩
   let e : Env M 5 := ⟨fun i => [ω,δ,ν,T,G].get i,fun _ => z⟩
   have sat i H : φ.denote e i H ↔ Oc_shelah_candidate_d I ω δ ν T G i H :=
     readₛ oc_shelah_candidate_sat_l I Z.1 ..
-  obtain_dep ⟨_,F,fn,read⟩ := ZFC.collect_choice_l I C φ e κ fun i ik =>
+  haveₛ⟨_,F,fn,read⟩ := ZFC.collect_choice_l I C φ e κ fun i ik =>
     (oc_shelah_candidates_l I Z (χ := δ) hw next.1 ik small gf gd).imp fun H h => (sat i H).mpr h
   have get i H (ih : M.PairMember I i H F) := (sat i H).mp (read i H ih)
   refine ⟨F,⟨reg.isCardinal.1,fn.1,fn.2.1⟩,fun _ _ p => (get _ _ p).1,?_⟩
   intro α an μ mk cf
   have at' := (small α).mpr ⟨an,(oc_short_limit_cf_l I C reg.isCardinal.1 cf).mpr mk⟩
-  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
-  obtain_dep ⟨E,ce,ready⟩ := fillₛ oc_shelah_ready_l via [cof.isLimitOrdinal]
-  obtain_dep ⟨i,ie,ci⟩ := fillₛ oc_club_cf_member_l via []
+  haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨E,ce,ready⟩ := oc_shelah_ready_l via [cof.isLimitOrdinal]
+  haveₛ⟨i,ie,ci⟩ := oc_club_cf_member_l via []
   have ik := ce.1.1 i ie
-  obtain_dep ⟨H,_,ih⟩ := fn.2.2 i ik
+  haveₛ⟨H,_,ih⟩ := fn.2.2 i ik
   have hc := get i H ih
-  obtain_dep ⟨B,ab⟩ := (hc.2.1 α).mp an
+  haveₛ⟨B,ab⟩ := (hc.2.1 α).mp an
   obtain ⟨good,direct⟩ := fillₛ ready via []
-  obtain_dep ⟨S,_,as'⟩ := gf.2.2 α an
+  haveₛ⟨S,_,as'⟩ := gf.2.2 α an
   have series := gd α S as'
-  obtain_dep ⟨D,id'⟩ := (series.1.2.1 i).mp ik
+  haveₛ⟨D,id'⟩ := (series.1.2.1 i).mp ik
   exact ⟨i,H,B,ih,ab,good,series.short_l I Z reg.isCardinal reg.isLimitOrdinal (next.1.mem an)
     id' (direct S D as' id')⟩
 

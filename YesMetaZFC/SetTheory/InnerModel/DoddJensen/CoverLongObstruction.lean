@@ -42,7 +42,7 @@ theoremₛ long_obstruction_l {R} (no : ¬ Im_measurable_d Z)
         Dj_long_chain_d k ω κ r δ b.val W₀ T₀ ∧ Dj_long_chain_d k ω κ s ν b.val W₀ T₀ ∧
         ∀ D, Dj_core_d k ω D → M.MemberSubset D b.val → Dj_values_d W₀ D →
           ∃ h, Dj_core_d k ω h ∧ Or_subset_rank_d I D b.val h := by
-  obtain_dep ⟨r,α,jr,m,oa,ea,desc,first⟩ := g.long_l C hw inf wm hd bad agree no
+  haveₛ⟨r,α,jr,m,oa,ea,desc,first⟩ := g.long_l C hw inf wm hd bad agree no
   let b : K.Domain := ⟨α,dj_core_ordinal_l Z α oa⟩
   have fix i (ik : M.mem i κ) :=
     (jr.2 i i).mpr ⟨g.sourceTrans κ g.critical i ik,g.fixed i ik⟩
@@ -51,7 +51,7 @@ theoremₛ long_obstruction_l {R} (no : ¬ Im_measurable_d Z)
   have wk := g.limit.1.transitive μ g.lower ω wm
   have ex := desc.exhaust_l C hw (v := v) (a := b)
     ⟨cv,ZF.exists_inclusionInjection W J (cv.1.transitive _ wk)⟩ oa first
-  obtain_dep ⟨ad,ν,ξ,N,p,L,D,V,G,H,f,s,W₀,T₀,h,q,hit,av,fs,wn,tn,low,mid⟩ :=
+  haveₛ⟨ad,ν,ξ,N,p,L,D,V,G,H,f,s,W₀,T₀,h,q,hit,av,fs,wn,tn,low,mid⟩ :=
     g.long_bound_l C hw inf wm hd bad no extra jr oa desc first Ψ
   exact ⟨r,b,jr,m,ea,ad,cf,ex,first,ν,ξ,N,p,L,D,V,G,H,f,s,W₀,T₀,h,q,hit,av,fs,wn,tn,low,mid,
     fun _ cd sub values => low.order_l Z hw v.property cd values oa sub first⟩

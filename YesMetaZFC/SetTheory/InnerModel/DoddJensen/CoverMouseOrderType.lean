@@ -49,7 +49,7 @@ private theoremₛ no_short_l (p : Dj_trace_enum_d z A b g) (ab : M.mem a b) : F
     intro i ib
     chaseₛ [p.2.1, ib] at i as ⟨x,xz,ix⟩
     have xa := (p.2.2.1 x xz).mpr ⟨i,ib,ix⟩
-    obtain_dep ⟨j,ja,jx⟩ := (h.2.2.1 x xz).mp xa
+    haveₛ⟨j,ja,jx⟩ := (h.2.2.1 x xz).mp xa
     refine ⟨j,ja,⟨x,ix,jx⟩,?_⟩
     rintro l ⟨y,iy,ly⟩
     obtain rfl := (fn0_function_l k p.2.1).1.2 i x y ix iy
@@ -60,8 +60,8 @@ private theoremₛ no_short_l (p : Dj_trace_enum_d z A b g) (ab : M.mem a b) : F
   chaseₛ [fn] at a as ⟨t,ta,at'⟩
   refine nm_no_drop_l I Z p.1 fn ?_ a t at' ta
   intro i j u v ij iu jv
-  obtain_dep ⟨_,x,ix,ux⟩ := (read i u).mp iu
-  obtain_dep ⟨_,y,jy,vy⟩ := (read j v).mp jv
+  haveₛ⟨_,x,ix,ux⟩ := (read i u).mp iu
+  haveₛ⟨_,y,jy,vy⟩ := (read j v).mp jv
   balance [h.order_l, p.order_l]
 
 theoremₛ unique_l (p) : a = b := by

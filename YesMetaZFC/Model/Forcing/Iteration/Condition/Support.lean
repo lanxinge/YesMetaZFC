@@ -44,7 +44,7 @@ theoremₛ row_append_supp_l (hZF) {k ω α t p s q} (hω)
     (hp : Row_supp_d I k ω p) (h : Row_append_d M α t p s q) : Row_supp_d I k ω q := by
   rcases h with ⟨_, rfl⟩ | ⟨hs, v, hv, hq⟩
   · exact hp
-  · obtain_dep ⟨D, hD, hd⟩ := hp
+  · haveₛ⟨D, hD, hd⟩ := hp
     letₛ E := ⟪D ∪ {α}⟫
     have hh : Row_append_d M α t p s q := Or.inr ⟨hs, v, hv, hq⟩
     have he : Coord_d M q E := by
@@ -66,7 +66,7 @@ theoremₛ row_append_supp_l (hZF) {k ω α t p s q} (hω)
 theoremₛ row_restrict_supp_l (hZF) {k ω p q β}
     (hp) (hq : M.IsRestrictionOf
       (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q p β) : Row_supp_d I k ω q := by
-  obtain_dep ⟨D, hD, hd⟩ := hp
+  haveₛ⟨D, hD, hd⟩ := hp
   obtainₛ E from coord_exists_l M hZF q
   refine ⟨E, hE, supp_size_subset_l I hZF hd (fun i hi => ?_)⟩
   obtain ⟨s, his⟩ := (hE i).mp hi

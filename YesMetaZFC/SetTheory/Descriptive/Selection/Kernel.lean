@@ -51,12 +51,12 @@ theoremₛ Dpc_kernel_d.greatest_l (k : M.Models KP) (h : Dpc_kernel_d P D U α 
   have prior {i} (low : M.MemberSubset i α) (ok : ∀ j, M.mem j i → ¬ M.mem j E)
       {p} (pg : M.mem p G) : Dpc_before_d D F B i p := by
     intro j ji V vb jv d dd
-    obtain_dep ⟨q,qg,pq,hit⟩ := more p pg d dd
+    haveₛ⟨q,qg,pq,hit⟩ := more p pg d dd
     exact ⟨q,Classical.byContradiction fun out =>
       ok j ji ((read j).mpr ⟨low _ ji,V,vb,jv,q,qg,out⟩),pq,hit⟩
   have none i (_ : M.mem i α) (ie : M.mem i E) : False := by
-    obtain_dep ⟨j,je,first⟩ := KP.mem_minimal_exists_d k (set := E) ⟨i,ie⟩
-    obtain_dep ⟨ja,V,vb,jv,p,pg,no⟩ := (read j).mp je
+    haveₛ⟨j,je,first⟩ := KP.mem_minimal_exists_d k (set := E) ⟨i,ie⟩
+    haveₛ⟨ja,V,vb,jv,p,pg,no⟩ := (read j).mp je
     exact no (h.2.2.2.2.1 j ja V vb jv p (sub _ pg)
       (prior (h.1.transitive _ ja) (fun r rj re => first r re rj) pg))
   exact fun p pg => h.2.2.2.2.2 p (sub _ pg) (prior (fun _ t => t) none pg)

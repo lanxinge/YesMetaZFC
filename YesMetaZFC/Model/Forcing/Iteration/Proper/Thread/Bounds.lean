@@ -30,7 +30,7 @@ theoremₛ row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
     (hs : ∀ i j y z, M.SuccessorOf j i → Entry_d M i y Q → Entry_d M j z Q →
       Row_pr_advance_d I F G b D V N A E i y z) : Row_pr_bounds_d I F G b D N A Q := by
   intro i j x y α B R p τ q σ hj hx hy hiα hB hR hxp hyq
-  obtain_dep ⟨j', α', B', R', γ, C, T, U, hj', hiα', hjγ, hB', hR', hC, hT, _, hmove⟩ := hs i j x y hj hx hy
+  haveₛ⟨j', α', B', R', γ, C, T, U, hj', hiα', hjγ, hB', hR', hC, hT, _, hmove⟩ := hs i j x y hj hx hy
   have he := hZF.1.eq_of_same_members j' j (fun z => (hj' z).trans (hj z).symm)
   subst j'
   have heα := hA.1.2 i α' α hiα' hiα
@@ -38,7 +38,7 @@ theoremₛ row_pr_bounds_l {ω δ F G b β D V N A Z E X Q}
   have heB := h.conditions.2.1.2 α B' B hB' hB
   have heR := h.relations.2.1.2 α R' R hR' hR
   subst B'; subst R'
-  obtain_dep ⟨p', τ', q', σ', _, _, _, hxp', hyq', hpq, hσ, _, _, _, _, _, _, hLow⟩ := hmove
+  haveₛ⟨p', τ', q', σ', _, _, _, hxp', hyq', hpq, hσ, _, _, _, _, _, _, hLow⟩ := hmove
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hxp hxp'
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hyq hyq'
   exact ⟨hσ, row_pr_bound_l hZF hω h hD hV hA hm hi hQ hv hs hB hR hσ hy hjγ hT hyq

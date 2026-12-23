@@ -231,7 +231,7 @@ theoremₛ satisfies_disjunctionList_iff .. (env formulas) :
             cases hSat with
             | inl hHead => exact ⟨formula, List.mem_cons_self, hHead⟩
             | inr hRest =>
-                obtain_dep ⟨member, hMem, hSat⟩ := ih.mp hRest
+                haveₛ⟨member, hMem, hSat⟩ := ih.mp hRest
                 exact ⟨member, List.mem_cons_of_mem formula hMem, hSat⟩
           · rintro ⟨member, hMem, hSat⟩
             cases hMem with

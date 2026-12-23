@@ -30,10 +30,10 @@ private theoremₛ ra_enumeration_delta_l {n} (d V : Term n) :
 private theoremₛ ra_enumeration_iff_l : Ra_enumerable_d d V ↔ Ra_enumeration_d d V := by
   constructor
   · intro h x xv
-    obtain_dep ⟨T,f,tv,tr,xt,fv,fn,onto⟩ := h x xv
+    haveₛ⟨T,f,tv,tr,xt,fv,fn,onto⟩ := h x xv
     exact ⟨T,tv,f,fv,tr,xt,fn,fun y yt => (onto y yt).imp fun _ e => ⟨(fn.bound_l e).1,e⟩⟩
   · intro h x xv
-    obtain_dep ⟨T,tv,f,fv,tr,xt,fn,onto⟩ := h x xv
+    haveₛ⟨T,tv,f,fv,tr,xt,fn,onto⟩ := h x xv
     exact ⟨T,f,tv,tr,xt,fv,fn,fun y yt => (onto y yt).imp fun _ e => e.2⟩
 
 theoremₛ lr_agree_l {Φ} (hw : M.IsOmega ω) (m : Lr_map_d k ω N j Φ)
@@ -52,18 +52,18 @@ theoremₛ ja_countable_layers_l (hw) (lv : Ja_value_d A b V)
     (cf : M.IsCofinality I ω b) :
     ∃ T, M.MemberSubset T V ∧ M.CardinalLessOrEqual I T ω ∧
       ∀ x, M.mem x V → ∃ y, M.mem y T ∧ M.mem x y := by
-  obtain_dep ⟨U,⟨lb,sub,co⟩,size⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
+  haveₛ⟨U,⟨lb,sub,co⟩,size⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
   obtainₛ (point) F,fn,pick := ⟪i ∈ U ↦ y ∈ V | Ja_value_d(A,i,y)⟫ using I
   case value =>
     intro i iu
-    obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K A i
+    haveₛ⟨Y,ly⟩ := ja_value_exists_l K A i
     exact ⟨Y,ja_value_mem_l K (sub i iu) ly lv,ly,fun _ h => ja_value_unique_l K ly h⟩
   obtainₛ T,ran := ⟪ranₛ(F)⟫ via fn
   refine ⟨T,fun y yt => ((ran y).mp yt).elim fun _ e => fn.output_mem_of_pairMember e,
     (fillₛ ZF.range_size_l via [hw.isOrdinal k]),fun x xv => ?_⟩
-  obtain_dep ⟨a,ab,D,ld,xd⟩ := (ja_limit_l K lb lv x).mp xv
-  obtain_dep ⟨i,iu,ai⟩ := (co a).mp ab
-  obtain_dep ⟨Y,_,iy⟩ := fn.2.2 i iu
+  haveₛ⟨a,ab,D,ld,xd⟩ := (ja_limit_l K lb lv x).mp xv
+  haveₛ⟨i,iu,ai⟩ := (co a).mp ab
+  haveₛ⟨Y,_,iy⟩ := fn.2.2 i iu
   exact ⟨Y,(ran _).mpr ⟨i,iy⟩,ja_value_mono_l K ((lb.1.mem (sub i iu)).transitive _ ai) ld
     ((pick _ _).mp iy).2 x xd⟩
 

@@ -26,8 +26,8 @@ include hw wk card cut
 
 theoremₛ Dj_cutoff_d.enumerable_l : Ra_enumerable_d d.val Y := by
   intro x xy
-  obtain_dep ⟨T, tr, small, xt⟩ := cut.member_l C xy
-  obtain_dep ⟨A, g, ty, ay, ad, gy, bij⟩ := fillₛ cut.enumeration_l via []
+  haveₛ⟨T, tr, small, xt⟩ := cut.member_l C xy
+  haveₛ⟨A, g, ty, ay, ad, gy, bij⟩ := cut.enumeration_l via []
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ set! (x y z R) ⟪x ∈ z → ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .imp (.mem ..) (rd_entry0_delta_l ..) }
@@ -35,7 +35,7 @@ theoremₛ Dj_cutoff_d.enumerable_l : Ra_enumerable_d d.val Y := by
   have read v i : φ.denote ρ v i ↔ (M.mem i A → Rd_entry_d i v g) := by
     simp only [schema_read, φ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨f, fy, fn, choose⟩ := ja_uniform_l Z cut.limit.1 cut.layer
+  haveₛ⟨f, fy, fn, choose⟩ := ja_uniform_l Z cut.limit.1 cut.layer
     (cut.iterable.stage_l Z).index ty φ ρ (by rowₛ) (by
       intro i _
       by_cases ia : M.mem i A

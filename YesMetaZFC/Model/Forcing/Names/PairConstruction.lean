@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.Truth
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部可定义加权名称构造
 
@@ -115,7 +116,7 @@ theoremₛ source_val_l {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
     {s t p} {x y : Name_quot_l M B R z U} (ht : Qval_d M B R z U t x) (hs : Qval_d M B R z U s y)
     (h : Source_d M R t s p) (hp : U p) : y ∈ x := by
-  obtain_dep ⟨b, hb, hpb⟩ := h
+  haveₛ⟨b, hb, hpb⟩ := h
   have hn : Name_d M B t := qval_name_l ht
   exact (qval_mem_l O hZF hU ht).mpr ⟨s, b, hb, hU.upward p b hp (name_entry_l M hn hb).2 hpb, hs⟩
 
@@ -146,7 +147,7 @@ theoremₛ name_comp_l (hZF) {n} (φ ρ B S) (hS : ∀ s, M.mem s S → Name_d M
     ∃ t, Name_d M B t ∧
       (∀ q, M.mem q t ↔ ∃ s b, M.mem s S ∧ M.mem b B ∧ KPair_d M q s b ∧ φ.denote ρ s b) ∧
       ∀ s b, Entry_d M s b t ↔ M.mem s S ∧ M.mem b B ∧ φ.denote ρ s b := by
-  obtain_dep ⟨t,hm,he⟩ := name_rows_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) φ ρ B S
+  haveₛ⟨t,hm,he⟩ := name_rows_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) φ ρ B S
   refine ⟨t,(name_unfold_l M (name_ops_l M hZF) B t).mpr ?_,hm,he⟩
   balance via []
 
@@ -195,8 +196,8 @@ theoremₛ nkpair_l (hZF B a b) : ∃ t, Nkpair_d M B a b t := by
 
 theoremₛ nkpair_unique_l (hE) {B a b s t} (hs : Nkpair_d M B a b s)
     (ht : Nkpair_d M B a b t) : s = t := by
-  obtain_dep ⟨c, d, hc, hd, hs⟩ := hs
-  obtain_dep ⟨e, f, he, hf, ht⟩ := ht
+  haveₛ⟨c, d, hc, hd, hs⟩ := hs
+  haveₛ⟨e, f, he, hf, ht⟩ := ht
   have heq := npair_unique_l M hE hc he
   have hfq := npair_unique_l M hE hd hf
   subst e; subst f
@@ -206,7 +207,7 @@ theoremₛ npair_name_weak_l (kp) {B a b t} (ha : Name_d M B a) (hb : Name_d M B
     (ht : Npair_d M B a b t) : Name_d M B t := by
   let hP := KP.exists_pair kp
   let hU := KP.exists_union kp
-  obtain_dep ⟨W, haW, hbW, hW⟩ := name_support_l M hP hU ha hb
+  haveₛ⟨W, haW, hbW, hW⟩ := name_support_l M hP hU ha hb
   apply name_adjoin_l M hP hU hW
   intro v hv
   obtain ⟨p, hp, hv | hv⟩ := (ht v).mp hv
@@ -218,7 +219,7 @@ theoremₛ npair_name_l (hZF) {B a b t} (ha hb)
 
 theoremₛ nkpair_name_l (hZF) {B a b t} (ha hb)
     (ht : Nkpair_d M B a b t) : Name_d M B t := by
-  obtain_dep ⟨s, v, hs, hv, ht⟩ := ht
+  haveₛ⟨s, v, hs, hv, ht⟩ := ht
   balance [npair_name_l]
 
 theoremₛ npair_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ t, Pair_d M t a b) {B a b t}
@@ -244,7 +245,7 @@ theoremₛ npair_components_l (hE hP)
 theoremₛ nkpair_components_l (hE hP)
     {B a b t p} (hp) (ht : Name_d M B t) (h : Nkpair_d M B a b t) :
     Name_d M B a ∧ Name_d M B b := by
-  obtain_dep ⟨s, v, _, hv, h⟩ := h
+  haveₛ⟨s, v, _, hv, h⟩ := h
   balance [npair_components_l, (npair_components_l M hE hP hp ht h).2]
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
@@ -258,10 +259,10 @@ theoremₛ npair_val_l {a b t} {x y v : (E).Domain} (ht : Npair_d M B a b t)
   intro c
   constructor
   · intro hc
-    obtain_dep ⟨s, p, hsp, _, hsc⟩ := (qval_mem_l O hZF hU hv).mp hc
-    obtain_dep ⟨_, he⟩ := (npair_entry_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ht s p).mp hsp
+    haveₛ⟨s, p, hsp, _, hsc⟩ := (qval_mem_l O hZF hU hv).mp hc
+    haveₛ⟨_, he⟩ := (npair_entry_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ht s p).mp hsp
     exact he.elim (fun e => Or.inl (qval_unique_l (e ▸ hsc) ha)) (fun e => Or.inr (qval_unique_l (e ▸ hsc) hb))
-  · rintro (rfl | rfl) <;> obtain_dep ⟨p, hp⟩ := hU.inhabited
+  · rintro (rfl | rfl) <;> haveₛ⟨p, hp⟩ := hU.inhabited
     · exact (qval_mem_l O hZF hU hv).mpr ⟨a, p,
         (npair_entry_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ht a p).mpr ⟨(hU.proper p hp).1, Or.inl rfl⟩, hp, ha⟩
     · exact (qval_mem_l O hZF hU hv).mpr ⟨b, p,
@@ -270,7 +271,7 @@ theoremₛ npair_val_l {a b t} {x y v : (E).Domain} (ht : Npair_d M B a b t)
 theoremₛ nkpair_val_l {a b t} {x y v : (E).Domain} (ht : Nkpair_d M B a b t)
     (ha : Qval_d M B R z U a x) (hb : Qval_d M B R z U b y) (hv) :
     KPair_d E v x y := by
-  obtain_dep ⟨s, u, hs, hu, ht⟩ := ht
+  haveₛ⟨s, u, hs, hu, ht⟩ := ht
   obtainₛ c from name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l ha) hs)
   obtainₛ d from name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l hb) hu)
   haveₛ hc' := npair_val_l via [hs, ha]

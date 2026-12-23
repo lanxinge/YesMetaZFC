@@ -47,7 +47,7 @@ theoremₛ function_m (c) : ∃ X : set_l ℳ,
   obtain ⟨X, hX⟩ := graph_m hZ₂ c
   refine ⟨X, hX, ?_⟩
   intro x
-  obtain_dep ⟨y, hy, h⟩ := Arithmetic.PrimitiveRecursive.exists_unique_m (reduct_models_m hZ₂) c x
+  haveₛ⟨y, hy, h⟩ := Arithmetic.PrimitiveRecursive.exists_unique_m (reduct_models_m hZ₂) c x
   obtain ⟨p, hp⟩ := Arithmetic.Pairing.total_m (ℳ := reduct_m ℳ) x y
   exact ⟨y, p, hp, (hX x y p hp).mpr hy, fun z q hq hz => h z ((hX x z q hq).mp hz)⟩
 
@@ -58,7 +58,7 @@ theoremₛ unique_m (c) {X Y}
       (mem_l p Y ↔ Arithmetic.PrimitiveRecursive.relation_l (ℳ := reduct_m ℳ) c x y)) : X = Y := by
   apply (ext_m hZ₂ X Y).mpr
   intro p
-  obtain_dep ⟨x, y, hp⟩ := Arithmetic.PA.Pairing.surjective_m (Arithmetic.PA.delta_models_m (reduct_models_m hZ₂)) p
+  haveₛ⟨x, y, hp⟩ := Arithmetic.PA.Pairing.surjective_m (Arithmetic.PA.delta_models_m (reduct_models_m hZ₂)) p
   exact (hX x y p hp).trans (hY x y p hp).symm
 
 end YesMetaZFC.Model.Arithmetic.Z2.PrimitiveRecursive

@@ -18,7 +18,7 @@ private theoremₛ countable_hlift_l (e : Nat → M.Domain) (he : Function.Surje
     (ha : M.CardinalLessOrEqual I A ω) : ∃ χ X N w v,
       Hsub_d I ω χ X N ∧ M.MemberSubset A N ∧ M.mem F N ∧ M.mem G N ∧ M.mem δ N ∧ M.mem b N ∧
       Hlift_d M ω δ F G b χ X N w v := by
-  obtain_dep ⟨χ, X, c, J, N, d, K, hχ, hωχ, hX, hM, hSub, hElem, hAN, hn, hFN, hGN, hδN, hbN, hg⟩ :=
+  haveₛ⟨χ, X, c, J, N, d, K, hχ, hωχ, hX, hM, hSub, hElem, hAN, hn, hFN, hGN, hδN, hbN, hg⟩ :=
     ng_family_hull_l (δ := δ) (b := b) hZFC hω hF hG ha
   obtainₛ w from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b ω
   obtainₛ v from check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b χ
@@ -35,8 +35,8 @@ private theoremₛ countable_hlift_l (e : Nat → M.Domain) (he : Function.Surje
   let E := extension_l M hZF B R B U
   let J := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
-  obtain_dep ⟨g, Y, Z, ω', c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hω', _, hn', hM', hSub', hElem'⟩ :=
-    (fillₛ hg via [])
+  haveₛ⟨g, Y, Z, ω', c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hω', _, hn', hM', hSub', hElem'⟩ :=
+    hg via []
   have hYeq : Y = η.bound 1 := hE.1.eq_of_same_members _ _
     (fun x => (hY x).trans (ng_value_l O hZF hU hν (hη 1) x).symm)
   have hZeq : Z = η.bound 0 := hE.1.eq_of_same_members _ _
@@ -90,7 +90,7 @@ theoremₛ ng_family_forcing_l {ω δ F G b A} (hω hF hG ha) :
   apply (result M hZFC ρ).mp
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun K hK e he η hp => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨hω, hF, hG, ha⟩)
-  obtain_dep ⟨hω', hF', hG', ha'⟩ := (raw K hK η).mp hp
+  haveₛ⟨hω', hF', hG', ha'⟩ := (raw K hK η).mp hp
   exact (result K hK η).mpr (countable_hlift_l hK e he hω' hF' hG' ha')
 
 end YesMetaZFC.Model.Forcing.Internal

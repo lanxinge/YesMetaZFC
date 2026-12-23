@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpNSCollapse
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpSuccessorFunction
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CriticalSharpNSReading
 /-! # 在同一个原始商中读出两种后继函数 -/
@@ -37,11 +38,11 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
           (∀ x, M.mem x γ → ∃ q, N.mem q (nu_pred_class_l I hU g) ∧ H x q) ∧
           (∀ q, N.mem q (nu_pred_class_l I hU g) ↔ ∃ x, M.mem x γ ∧ H x q) ∧
           ∀ x y q r, H x q → H y r → (N.mem q r ↔ M.mem x y) := by
-  obtain_dep ⟨hU,model,s,diag,below,subsets⟩ := fillₛ cl_ns_raw_subsets_l via []
+  haveₛ⟨hU,model,s,diag,below,subsets⟩ := cl_ns_raw_subsets_l via []
   let N := nu_pred_structure_l I hU Z
   let nk := ZF.modelsKP (ZFC.models_zf_l model)
-  obtain_dep ⟨f,ff,fs⟩ := cl_ind_next_graph_l Z hΩ.1 club
-  obtain_dep ⟨g,gf,gs⟩ := cl_ns_canonical_graph_l CM hw hΩ oγ p.1.1.1
+  haveₛ⟨f,ff,fs⟩ := cl_ind_next_graph_l Z hΩ.1 club
+  haveₛ⟨g,gf,gs⟩ := cl_ns_canonical_graph_l CM hw hΩ oγ p.1.1.1
   let F := fn0_function_l K ff
   let G := fn0_function_l K gf
   let fr : Nu_rep_m I Ω := ⟨f,F.1,F.2.1⟩
@@ -52,7 +53,7 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
     apply (KP.ord0_sat_l nk ρ .newest).mp
     apply (nu_pred_project_l hU CM (KP.ord0_m .newest) (KP.ord0_m_freeClosed _ rfl) (fun _ => r) ρ (fun _ => rfl) Ω).mpr
     refine ⟨Ω,hU.top,fun i hi => ?_⟩
-    obtain_dep ⟨x,ox,ix⟩ := hr i hi
+    haveₛ⟨x,ox,ix⟩ := hr i hi
     exact ⟨fun _ => x,fun _ => ix,(KP.ord0_sat_l K (⟨fun _ => x,fun _ => Ω⟩ : Env M 1) .newest).mpr ox⟩
   refine_pack ⟨hU,s,fr,gr,model,diag,fs,gs,?_,ordinalClass s (fun i hi => ⟨i,hΩ.1.mem hi,diag i hi⟩),below,?_,?_,?_⟩
   · obtainₛ c from nu_const_exists_l I Z (κ := Ω) C
@@ -86,7 +87,7 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
       let a : Fin 4 → M.Domain := Fin.cases i (Fin.cases γ (Fin.cases π fun _ => b))
       exact ⟨a,(by rowₛ [diag i hi, hu i hi, hv i hi]),
         (cl_otp_sat_l K (⟨a,fun _ => Ω⟩ : Env M 4) ..).mpr ((gs i b).mp ib).2⟩)
-    obtain_dep ⟨A,R,F,slice⟩ := (cl_otp_sat_l nk ρ ..).mp sat
+    haveₛ⟨A,R,F,slice⟩ := (cl_otp_sat_l nk ρ ..).mp sat
     let T : N.Domain := nu_pred_class_l I hU gr
     let qπ : N.Domain := nu_pred_class_l I hU v
     let qγ : N.Domain := nu_pred_class_l I hU u
@@ -101,30 +102,30 @@ theoremₛ cl_ns_raw_functions_l {ω Ω C γ π J Q R} {U}
     have source (q : N.Domain) : N.mem q A ↔ ∃ x, M.mem x γ ∧ Nu_pred_image_d I hU x q := by
       constructor
       · intro qa
-        obtain_dep ⟨_,i,id,iq⟩ := slice.carrier_l.mp qa
-        obtain_dep ⟨a,aΩ,ia⟩ := (below i).mp id
+        haveₛ⟨_,i,id,iq⟩ := slice.carrier_l.mp qa
+        haveₛ⟨a,aΩ,ia⟩ := (below i).mp id
         chaseₛ [p] at a as ⟨x,xγ,ax⟩
-        obtain_dep ⟨z,xz⟩ := nu_pred_image_total_l I hU Z x
+        haveₛ⟨z,xz⟩ := nu_pred_image_total_l I hU Z x
         have iz := (nu_pred_entry_l hU CM ia xz iπ).mpr ax
         exact ⟨x,xγ,(inj.1.1.2 i q z iq iz).symm ▸ xz⟩
       · rintro ⟨x,xγ,xq⟩
-        obtain_dep ⟨a,aΩ,ax⟩ := p.2 x xγ
-        obtain_dep ⟨i,ai⟩ := nu_pred_image_total_l I hU Z a
+        haveₛ⟨a,aΩ,ax⟩ := p.2 x xγ
+        haveₛ⟨i,ai⟩ := nu_pred_image_total_l I hU Z a
         exact slice.carrier_l.mpr ⟨(nu_pred_image_member_l I hU xq iγ).mpr xγ,i,
           (below i).mpr ⟨a,aΩ,ai⟩,(nu_pred_entry_l hU CM ai xq iπ).mpr ax⟩
     let H (x : M.Domain) (y : N.Domain) := ∃ a, N.mem a A ∧ Nu_pred_image_d I hU x a ∧ Rd_entry_d a y F
     let iso := slice.2.2.2
     refine ⟨cl_slice_ordinal_l nk oqγ slice,H,?_,?_,?_⟩
     · intro x xγ
-      obtain_dep ⟨a,xa⟩ := nu_pred_image_total_l I hU Z x
+      haveₛ⟨a,xa⟩ := nu_pred_image_total_l I hU Z x
       have aA := (source a).mpr ⟨x,xγ,xa⟩
       chaseₛ [iso.function] at a as ⟨y,yT,ay⟩
       exact_pack ⟨y,yT,a,aA,xa,ay⟩
     · intro y
       constructor
       · intro yT
-        obtain_dep ⟨a,aA,ay⟩ := iso.onto y yT
-        obtain_dep ⟨x,xγ,xa⟩ := (source a).mp aA
+        haveₛ⟨a,aA,ay⟩ := iso.onto y yT
+        haveₛ⟨x,xγ,xa⟩ := (source a).mp aA
         exact_pack ⟨x,xγ,a,aA,xa,ay⟩
       · rintro ⟨x,_,a,_,_,ay⟩
         exact (iso.function.bound_l ay).2
@@ -161,13 +162,13 @@ theoremₛ cl_ns_bounded_const_l {Ω A β} {U} (hU : Nu_filter_d Ω U)
   intro p ip q
   refine ⟨?_,fun ⟨x,hx,ix⟩ => (nu_pred_image_member_l I hU ix ip).mpr hx⟩
   intro qp
-  obtain_dep ⟨e,ee⟩ := small
-  obtain_dep ⟨b,ib⟩ := nu_pred_image_total_l I hU Z β
-  obtain_dep ⟨E,iE⟩ := nu_pred_image_total_l I hU Z e
+  haveₛ⟨e,ee⟩ := small
+  haveₛ⟨b,ib⟩ := nu_pred_image_total_l I hU Z β
+  haveₛ⟨E,iE⟩ := nu_pred_image_total_l I hU Z e
   haveₛ inj := nu_pred_injection_l via []
   chaseₛ [inj] at q as ⟨v,vb,qv⟩
   have bs := (seed.2 b).mpr ⟨β,βΩ,ib⟩
-  obtain_dep ⟨a,_,av⟩ := (seed.2 v).mp (seed.1.transitive b bs v vb)
+  haveₛ⟨a,_,av⟩ := (seed.2 v).mp (seed.1.transitive b bs v vb)
   let φ := set! (z y R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have fc : φ.FreeClosed := ⟨⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
   let ρ := envₛ[A, a, e]
@@ -178,9 +179,9 @@ theoremₛ cl_ns_bounded_const_l {Ω A β} {U} (hU : Nu_filter_d Ω U)
   have right : Formula.satisfies τ φ ↔ ∃ x, N.mem x p ∧ Rd_entry_d x v E := by
     simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l nZ.1]
     rfl
-  obtain_dep ⟨x,hx,xe⟩ := left.mp ((nu_pred_elementary_l hU CM φ fc ρ τ (by rowₛ)).mp
+  haveₛ⟨x,hx,xe⟩ := left.mp ((nu_pred_elementary_l hU CM φ fc ρ τ (by rowₛ)).mp
     (right.mpr ⟨q,qp,qv⟩))
-  obtain_dep ⟨t,xt⟩ := nu_pred_image_total_l I hU Z x
+  haveₛ⟨t,xt⟩ := nu_pred_image_total_l I hU Z x
   have eq := inj.2 t q v ((nu_pred_entry_l hU CM xt av iE).mpr xe) qv
   balance via []
 
@@ -216,10 +217,10 @@ theoremₛ cl_ns_syntax_l {ω Ω} {U} (hU s) (hw : M.IsOmega ω) (wΩ : M.mem ω
     refine ⟨?_,fun ⟨i,hi,in₀⟩ => (nu_pred_image_member_l I hU in₀ iw).mpr hi⟩
     intro hn
     have ws := (seed.2 w).mpr ⟨ω,wΩ,iw⟩
-    obtain_dep ⟨i,_,in₀⟩ := (seed.2 n).mp (seed.1.transitive w ws n hn)
+    haveₛ⟨i,_,in₀⟩ := (seed.2 n).mp (seed.1.transitive w ws n hn)
     exact ⟨i,(nu_pred_image_member_l I hU in₀ iw).mp hn,in₀⟩
-  · obtain_dep ⟨C,k,hC,ck⟩ := scode_numbering_l I Z hw
-    obtain_dep ⟨D,iD⟩ := nu_pred_image_total_l I hU Z C
+  · haveₛ⟨C,k,hC,ck⟩ := scode_numbering_l I Z hw
+    haveₛ⟨D,iD⟩ := nu_pred_image_total_l I hU Z C
     let ρ := envₛ[ω, C]
     let τ := envₛ[w, D]
     have d := (scode_sat_l (kp_pair_l (ZF.modelsKP nZ)) nZ.1 τ (.bound 0) (.bound 1)).mp
@@ -227,7 +228,7 @@ theoremₛ cl_ns_syntax_l {ω Ω} {U} (hU s) (hw : M.IsOmega ω) (wΩ : M.mem ω
         (Fin.cases iw fun _ => iD)).mpr ((scode_sat_l I Z.1 ρ (.bound 0) (.bound 1)).mpr hC))
     intro a l F r hf
     have aD := (d a).mpr ⟨l,F,r,hf⟩
-    obtain_dep ⟨b,bC,ba⟩ := (cl_ns_bounded_const_l CM hU s wΩ ⟨k,ck⟩ seed D iD a).mp aD
+    haveₛ⟨b,bC,ba⟩ := (cl_ns_bounded_const_l CM hU s wΩ ⟨k,ck⟩ seed D iD a).mp aD
     balance via [(hC b).mp bC]
 
 /-- 短项的序数标签对应。低段取地面常值类，余下的每个指标由同一个自然数
@@ -258,11 +259,11 @@ theoremₛ cl_ns_em_labels_l {ω Ω ℓ} {U} (hU s hw) (oΩ : M.IsOrdinal Ω) (s
     rw [ZF.ordinalAddition_mem_iff Z I ow sum]
     refine ⟨?_,?_⟩
     · rintro (hx | ⟨n,hn,hx⟩)
-      · obtain_dep ⟨q,xq⟩ := nu_pred_image_total_l I hU Z x
+      · haveₛ⟨q,xq⟩ := nu_pred_image_total_l I hU Z x
         exact ⟨q,Or.inl ⟨hx,xq⟩⟩
-      · obtain_dep ⟨k,nk⟩ := nu_pred_image_total_l I hU Z n
+      · haveₛ⟨k,nk⟩ := nu_pred_image_total_l I hU Z n
         have kw := (nat k).mpr ⟨n,hn,nk⟩
-        obtain_dep ⟨q,hq,_⟩ := ZF.ordinalAddition_existsUnique nZ J a (nw₀.mem kw)
+        haveₛ⟨q,hq,_⟩ := ZF.ordinalAddition_existsUnique nZ J a (nw₀.mem kw)
         exact ⟨q,Or.inr ⟨n,hn,k,nk,hx,hq⟩⟩
     · rintro ⟨q,h | ⟨n,hn,k,nk,hx,hq⟩⟩
       · exact Or.inl h.1
@@ -271,10 +272,10 @@ theoremₛ cl_ns_em_labels_l {ω Ω ℓ} {U} (hU s hw) (oΩ : M.IsOrdinal Ω) (s
     rw [ZF.ordinalAddition_mem_iff nZ J nw₀ ad]
     refine ⟨?_,?_⟩
     · rintro (qa | ⟨k,kw,hq⟩)
-      · obtain_dep ⟨x,hx,xq⟩ := (head q).mp qa
+      · haveₛ⟨x,hx,xq⟩ := (head q).mp qa
         exact ⟨x,Or.inl ⟨hx,xq⟩⟩
-      · obtain_dep ⟨n,hn,nk⟩ := (nat k).mp kw
-        obtain_dep ⟨x,hx,_⟩ := ZF.ordinalAddition_existsUnique Z I Ω (ow.mem hn)
+      · haveₛ⟨n,hn,nk⟩ := (nat k).mp kw
+        haveₛ⟨x,hx,_⟩ := ZF.ordinalAddition_existsUnique Z I Ω (ow.mem hn)
         exact ⟨x,Or.inr ⟨n,hn,k,nk,hx,hq⟩⟩
     · rintro ⟨x,h | ⟨n,hn,k,nk,hx,hq⟩⟩
       · exact Or.inl ((head q).mpr ⟨x,h.1,h.2⟩)
@@ -289,8 +290,8 @@ theoremₛ cl_ns_em_labels_l {ω Ω ℓ} {U} (hU s hw) (oΩ : M.IsOrdinal Ω) (s
     · exact (ZF.ordinalAddition_values_mem_iff nZ J oa (nw₀.mem ((nat k).mpr ⟨n,hn,nk⟩))
         (nw₀.mem ((nat l).mpr ⟨m,hm,ml⟩)) qk rl).trans ((nu_pred_image_member_l I hU nk ml).trans
           (ZF.ordinalAddition_values_mem_iff Z I oΩ (ow.mem hn) (ow.mem hm) hx hy).symm)
-  · obtain_dep ⟨k,hk,kw⟩ := nw.1.1
-    obtain_dep ⟨n,hn,nk⟩ := (nat k).mp kw
+  · haveₛ⟨k,hk,kw⟩ := nw.1.1
+    haveₛ⟨n,hn,nk⟩ := (nat k).mp kw
     have empty x (hx : M.mem x n) : False := by
       balance [hk, Iff.mpr, nu_pred_image_member_l] via [nu_pred_image_total_l I hU Z x]
     exact Or.inr ⟨n,hn,k,nk,(ZF.ordinalAddition_zero_iff Z I empty).mpr rfl,

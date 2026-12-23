@@ -21,15 +21,15 @@ theoremₛ dj_lr_iterable_l {D X U b Y V} (sx : Dj_stage_d D X U)
     (db : Rd_entry_d D b j) (xy : Rd_entry_d X Y j) (uv : Rd_entry_d U V j) :
     Dj_iterable_d k D X U := by
   have sy := it.stage_l Z
-  obtain_dep ⟨c, R, mx⟩ := spred_exists_l I Z ⟨D, sx.index⟩ ux
-  obtain_dep ⟨d, S, my⟩ := spred_exists_l I Z ⟨b, sy.index⟩ vy
-  obtain_dep ⟨p, G, q, W, T, tw, src, dst, map, _⟩ := h.graph
+  haveₛ⟨c, R, mx⟩ := spred_exists_l I Z ⟨D, sx.index⟩ ux
+  haveₛ⟨d, S, my⟩ := spred_exists_l I Z ⟨b, sy.index⟩ vy
+  haveₛ⟨p, G, q, W, T, tw, src, dst, map, _⟩ := h.graph
   obtainₛ z, empty := ⟪∅[M]⟫
   have m : Spred_s0map_d I p G q T j src.1 dst.1 :=
     ⟨map.1, fun φ hc _ => smap_source_l I Z hw src.1 dst.1 map φ hc⟩
-  obtain_dep ⟨_, _, lx⟩ := sx.level
-  obtain_dep ⟨_, _, ly⟩ := sy.level
-  obtain_dep ⟨f, s1, res⟩ := fillₛ m.restrict_l via
+  haveₛ⟨_, _, lx⟩ := sx.level
+  haveₛ⟨_, _, ly⟩ := sy.level
+  haveₛ⟨f, s1, res⟩ := m.restrict_l via
     [src.empty_pred_l I empty, dst.empty_pred_l I empty, h.trans, ja_value_trans_l K lx, ja_value_trans_l K ly]
   have tx : Dj_stage_model_d I X U c U R := ⟨⟨fun x hx => ⟨ux x hx, hx⟩, fun _ _ hx => hx⟩, mx⟩
   have ty : Dj_stage_model_d I Y V d V S := ⟨⟨fun x hx => ⟨vy x hx, hx⟩, fun _ _ hx => hx⟩, my⟩
@@ -39,11 +39,11 @@ theoremₛ dj_lr_mouse_l {s t D X U} (code : Rd_triple_d s D X U)
     (sx ux) (st : Rd_entry_d s t j)
     (mouse : Dj_mouse_code_d k ω t) : Dj_iterable_d k D X U := by
   have src := rd_triple_mem_l code h.trans (h.src_l st)
-  obtain_dep ⟨b, db⟩ := h.value_l src.1
-  obtain_dep ⟨Y, xy⟩ := h.value_l src.2.1
-  obtain_dep ⟨V, uv⟩ := h.value_l src.2.2
+  haveₛ⟨b, db⟩ := h.value_l src.1
+  haveₛ⟨Y, xy⟩ := h.value_l src.2.1
+  haveₛ⟨V, uv⟩ := h.value_l src.2.2
   have tc : Rd_triple_d t b Y V := by transferₛ from code via h
-  obtain_dep ⟨_, _, _, c, m⟩ := mouse
+  haveₛ⟨_, _, _, c, m⟩ := mouse
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tc c
   exact dj_lr_iterable_l Z hw h sx ux m.2.1 m.2.2.1 db xy uv
 
@@ -56,15 +56,15 @@ theoremₛ Dj_short_run_d.read_l {θ s : N.Domain} {t : M.Domain}
     (mouse) : Dj_short_d k ω θ.val s.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l h.trans h.ne_l
-  obtain_dep ⟨D, X, U, γ, ρ, p, ⟨z, xu, dz⟩, stg, sub, rt, step, rd, ⟨n, nw, f, inj⟩, op, run⟩ := run
+  haveₛ⟨D, X, U, γ, ρ, p, ⟨z, xu, dz⟩, stg, sub, rt, step, rd, ⟨n, nw, f, inj⟩, op, run⟩ := run
   have code : Rd_triple_d s.val D.val X.val U.val :=
     ⟨z.val, image_kpair_l e full xu, image_kpair_l e full dz⟩
   have stage := dj_stage0_iff_l.mp stg
-  obtain_dep ⟨a, oa, lx⟩ := stage.level
+  haveₛ⟨a, oa, lx⟩ := stage.level
   have sx := (dj_stage_image_iff_l l k e ei full oa lx).mp stage
   have ux : M.MemberSubset U.val X.val := fun x hx => sub ⟨x, h.trans U.val U.property x hx⟩ hx
   haveₛ it := dj_lr_mouse_l via []
-  obtain_dep ⟨β, L, T, ob, ord, seed, hull⟩ := run.read_l Z h.trans h.ne_l l hw
+  haveₛ⟨β, L, T, ob, ord, seed, hull⟩ := run.read_l Z h.trans h.ne_l l hw
   have fin : Finite_d I ω p.val := ⟨n.val, nw, f.val, by balance [KP.kp_injection_image_l]⟩
   have ords x (hx : M.mem x p.val) : M.IsOrdinal x := by
     let y : N.Domain := ⟨x, h.trans p.val p.property x hx⟩

@@ -98,7 +98,7 @@ theoremₛ Sp_projection_d.comp_l (hE) {X Y P Q V f g h}
     have eq := cap.unique_l hE ((hh.graph z t).mp hzt).2
     balance via []
   · rintro ⟨s, hzs, hst⟩
-    obtain_dep ⟨hz, hs⟩ := (hg.graph z s).mp hzs
+    haveₛ⟨hz, hs⟩ := (hg.graph z s).mp hzs
     exact (hh.graph z t).mpr ⟨hz, hs.comp_l sub ((hf.graph s t).mp hst).2⟩
 
 /-- 条件 A 沿投影的实际逆像，以交集方程直接表述。 -/
@@ -118,7 +118,7 @@ theoremₛ Sp_lift_d.value_l (hE) {X Q A B z t}
     M.mem z B ↔ M.mem t A := by
   refine ⟨?_, fun ha => (h z).mpr ⟨hz, t, ha, ht⟩⟩
   intro hzB
-  obtain_dep ⟨_, s, hs, cap⟩ := (h z).mp hzB
+  haveₛ⟨_, s, hs, cap⟩ := (h z).mp hzB
   balance [cap.unique_l]
 
 /-- 拉回一次或沿中间支撑分两次拉回给出同一个集合。 -/
@@ -130,7 +130,7 @@ theoremₛ Sp_lift_d.comp_l (hKP) {X Y Q V A B C}
   intro _
   constructor
   · rintro ⟨s, hs, cap⟩
-    obtain_dep ⟨_, t, ht, cut⟩ := (h s).mp hs
+    haveₛ⟨_, t, ht, cut⟩ := (h s).mp hs
     exact ⟨t, ht, cap.comp_l sub cut⟩
   · rintro ⟨t, ht, cap⟩
     obtainₛ s from sp_inter_exists_l hKP Y z
@@ -162,7 +162,7 @@ theoremₛ sp_condition_projection_l (hZF) (X A B : M.Domain)
   case unique => exact fun z _ s t hs ht => hs.unique_l hZF.1 ht
   case bound =>
     intro z t hz ht
-    obtain_dep ⟨s, hs, cap⟩ := total z hz
+    haveₛ⟨s, hs, cap⟩ := total z hz
     exact cap.unique_l hZF.1 ht ▸ hs
   balance via []
 

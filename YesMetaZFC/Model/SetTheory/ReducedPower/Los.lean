@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 赋值族在超滤意义下的真值
 
@@ -38,7 +39,7 @@ theoremₛ rp_holds_conj_l {D U V Z T B} (hU : FilterZF.Base_d (ℳ := M) D U) (
     (hB : ∀ v, M.mem v B ↔ M.mem v Z ∧ M.mem v T) : Rp_holds_d I U V B ↔ Rp_holds_d I U V Z ∧ Rp_holds_d I U V T := by
   refine ⟨fun h => ⟨h.mono_l I (fun v hv => ((hB v).mp hv).1), h.mono_l I (fun v hv => ((hB v).mp hv).2)⟩, ?_⟩
   rintro ⟨⟨A, hAU, hA⟩, ⟨C, hCU, hC⟩⟩
-  obtain_dep ⟨E, hEU, hEA, hEC⟩ := hU.meet A C hAU hCU
+  haveₛ⟨E, hEU, hEA, hEC⟩ := hU.meet A C hAU hCU
   refine ⟨E, hEU, fun d hd => ?_⟩
   chaseₛ
 
@@ -51,7 +52,7 @@ theoremₛ rp_holds_relative_not_l {D E P U V Z T A B} (hU : FilterZF.Rel_ultra_
     constructor
     · rintro ⟨hd, v, hv, hvT⟩
       refine ⟨hd, fun hdA => ?_⟩
-      obtain_dep ⟨_, w, hw, hwZ⟩ := (hA d).mp hdA
+      haveₛ⟨_, w, hw, hwZ⟩ := (hA d).mp hdA
       exact ((hT v).mp hvT).2 (hV.1.2 d w v hw hv ▸ hwZ)
     · rintro ⟨hd, hn⟩
       chaseₛ [hV] at d as ⟨v, hvE, hv⟩
@@ -107,11 +108,11 @@ theoremₛ rp_update_exists_l (hZF : M.Models ZF) {ω D Q E V i f} (hE : M.IsFun
     intro d hd
     chaseₛ [hV] at d as ⟨v, hv, hdv⟩
     chaseₛ [hf] at d as ⟨x, hx, hdx⟩
-    obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE v).mp hv) hi hx
+    haveₛ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE v).mp hv) hi hx
     refine ⟨w, ?_, ⟨v, x, hdv, hdx, hw⟩, ?_⟩
     · exact (hE w).mpr (hw.function_l I ((hE v).mp (hV.output_mem_of_pairMember hdv)) hi (hf.bound_l hdx).2)
     · intro z hz
-      obtain_dep ⟨v', x', hv', hx', hz⟩ := hz
+      haveₛ⟨v', x', hv', hx', hz⟩ := hz
       have ev := hV.1.2 d v' v hv' hdv
       have ex := hf.2.2 d hd x' (hf.bound_l hx').2 x (hf.bound_l hdx).2 hx' hdx
       exact senv_update_unique_l I hZF.1 hw (ev ▸ ex ▸ hz)
@@ -128,10 +129,10 @@ theoremₛ rp_ex_exists_l (hZF) (Q E i Z : M.Domain) : ∃ B, Rp_ex_d I Q E i Z 
 /-- 从一个实际见证函数向逐点存在量词传输，不需要选择或滤子公理。 -/
 theoremₛ rp_ex_update_l {D Q E U V i f W Z B} (hV hf) (hW : Rp_update_d I D E V i f W) (hB : Rp_ex_d I Q E i Z B)
     (h : Rp_holds_d I U W Z) : Rp_holds_d I U V B := by
-  obtain_dep ⟨A, hA, ht⟩ := h
+  haveₛ⟨A, hA, ht⟩ := h
   refine ⟨A, hA, fun d hd => ?_⟩
-  obtain_dep ⟨w, hdw, hw⟩ := ht d hd
-  obtain_dep ⟨_, v, x, hdv, hdx, he⟩ := (hW.2 d w).mp hdw
+  haveₛ⟨w, hdw, hw⟩ := ht d hd
+  haveₛ⟨_, v, x, hdv, hdx, he⟩ := (hW.2 d w).mp hdw
   exact ⟨v, hdv, (hB v).mpr ⟨by chaseₛ, x, (hf.bound_l hdx).2, w, hw, he⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -160,8 +161,8 @@ theoremₛ rp_column_exists_l (hZF : M.Models ZF) {ω D Q E V i} (hE : M.IsFunct
     balance via [((hE v).mp hv).2.2 i hi]
   case unique =>
     intro d _ x y hx hy
-    obtain_dep ⟨v, hdv, hix⟩ := hx
-    obtain_dep ⟨w, hdw, hiy⟩ := hy
+    haveₛ⟨v, hdv, hix⟩ := hx
+    haveₛ⟨w, hdw, hiy⟩ := hy
     exact ((hE v).mp (by chaseₛ)).1.2 i x y hix (hV.1.2 d w v hdw hdv ▸ hiy)
   case bound =>
     exact fun d x _ hx => hx.elim fun v hv =>
@@ -188,13 +189,13 @@ theoremₛ rp_eval_exists_l (hZF) {ω D Q E U G p C V} (hp : Rp_map_d I D Q U G 
   obtainₛ e, he, spec := ⟪i ∈ ω ↦ B ∈ C | ∃ f ∈ G, ⟨f, B⟩[_] ∈ p ∧ Rp_column_d(D, V, i, f)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨f, hf, hc⟩ := rp_column_exists_l I hZF hE hV hi
+    haveₛ⟨f, hf, hc⟩ := rp_column_exists_l I hZF hE hV hi
     chaseₛ [hp.projection] at f as ⟨B, _, hb⟩
     balance via []
   case unique =>
     intro i _ B A hB hA
-    obtain_dep ⟨f, hf, hfp, hF⟩ := hB
-    obtain_dep ⟨g, hg, hgp, hG⟩ := hA
+    haveₛ⟨f, hf, hfp, hF⟩ := hB
+    haveₛ⟨g, hg, hgp, hG⟩ := hA
     have eq := rp_column_unique_l I hZF.1 hV (hp.functions f hf) (hp.functions g hg) hF hG
     balance [hp.projection.1.2]
   case bound => exact fun i B _ hB => hB.elim fun _ hf => hp.projection.output_mem_of_pairMember hf.2.1
@@ -209,15 +210,15 @@ theoremₛ Rp_eval_d.update_l {ω D Q E p V e i f B W e'} (h : Rp_eval_d I ω D 
   by_cases eq : j = i
   · subst j
     refine ⟨f, B, hp, (he.2 i B).mpr (Or.inl ⟨rfl, rfl⟩), fun d hd w hw x => ?_⟩
-    obtain_dep ⟨_, v, y, _, hy, hrow⟩ := (hW.2 d w).mp hw
+    haveₛ⟨_, v, y, _, hy, hrow⟩ := (hW.2 d w).mp hw
     refine ⟨fun hx => (hrow.2 i x).mpr (Or.inl ⟨rfl, ?_⟩), fun hx => ?_⟩
     · balance [hf.2.2, (hf.bound_l hx).2, (hf.bound_l hy).2]
     · rcases (hrow.2 i x).mp hx with ⟨_, hxy⟩ | ⟨hn, _⟩
       · exact hxy.symm ▸ hy
       · exact (hn rfl).elim
-  · obtain_dep ⟨g, A, hgp, hje, hg⟩ := h j hj
+  · haveₛ⟨g, A, hgp, hje, hg⟩ := h j hj
     refine ⟨g, A, hgp, (he.2 j A).mpr (Or.inr ⟨eq, hje⟩), fun d hd w hw x => ?_⟩
-    obtain_dep ⟨_, v, _, hv, _, hrow⟩ := (hW.2 d w).mp hw
+    haveₛ⟨_, v, _, hv, _, hrow⟩ := (hW.2 d w).mp hw
     exact (hg d hd v hv x).trans ⟨fun hx => (hrow.2 j x).mpr (Or.inr ⟨eq, hx⟩),
       fun hx => ((hrow.2 j x).mp hx).elim (fun he => (eq he.1).elim) And.right⟩
 
@@ -237,15 +238,15 @@ theoremₛ rp_holds_rel_l {D Q E U V R i j f g Z} (hU : ∀ A, M.mem A U → M.M
   constructor
   · rintro ⟨A, hAU, hA⟩
     refine ⟨A, hAU, fun d hd => ?_⟩
-    obtain_dep ⟨v, hv, hvZ⟩ := hA d hd
-    obtain_dep ⟨_, x, y, hx, hy, hxy⟩ := (hZ v).mp hvZ
+    haveₛ⟨v, hv, hvZ⟩ := hA d hd
+    haveₛ⟨_, x, y, hx, hy, hxy⟩ := (hZ v).mp hvZ
     have hdx := (hF d (hU A hAU d hd) v hv x).mpr hx
     have hdy := (hG d (hU A hAU d hd) v hv y).mpr hy
     chaseₛ
   · rintro ⟨A, hAU, hA⟩
     refine ⟨A, hAU, fun d hd => ?_⟩
     chaseₛ [hV] at d as ⟨v, hvE, hv⟩
-    obtain_dep ⟨x, _, y, _, hx, hy, hxy⟩ := hA d hd
+    haveₛ⟨x, _, y, _, hx, hy, hxy⟩ := hA d hd
     exact ⟨v, hv, (hZ v).mpr ⟨hvE, x, y, by balance [Iff.mp, hF, hU] ,
       by balance [Iff.mp, hG, hU] , hxy⟩⟩
 
@@ -255,14 +256,14 @@ theoremₛ rp_holds_eq_l {D Q E U V i j f g Z} (hU hV hf hF hG)
   constructor
   · rintro ⟨A, hAU, hA⟩
     refine ⟨A, hAU, fun d hd => ?_⟩
-    obtain_dep ⟨v, hv, hvZ⟩ := hA d hd
-    obtain_dep ⟨_, x, hx, hy⟩ := (hZ v).mp hvZ
+    haveₛ⟨v, hv, hvZ⟩ := hA d hd
+    haveₛ⟨_, x, hx, hy⟩ := (hZ v).mp hvZ
     have hdx := (hF d (hU A hAU d hd) v hv x).mpr hx
     exact ⟨x, (hf.bound_l hdx).2, hdx, by balance [Iff.mpr, hG, hU]⟩
   · rintro ⟨A, hAU, hA⟩
     refine ⟨A, hAU, fun d hd => ?_⟩
     chaseₛ [hV] at d as ⟨v, hvE, hv⟩
-    obtain_dep ⟨x, _, hx, hy⟩ := hA d hd
+    haveₛ⟨x, _, hx, hy⟩ := hA d hd
     exact ⟨v, hv, (hZ v).mpr ⟨hvE, x, by balance [Iff.mp, hF, hU] ,
       by balance [Iff.mp, hG, hU]⟩⟩
 
@@ -319,12 +320,12 @@ theoremₛ rp_exists_l (hZFC : M.Models ZFC) {ω D Q E U V i Z B}
         Formula.satisfies_orderedPairMem_iff I, senv_update_sat_l I hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1]
       rfl
-    obtain_dep ⟨f, hf, select⟩ := ZFC.uniformize_formula_l (kp_pair_l (ZF.modelsKP hZF)) hZFC φ ρ
+    haveₛ⟨f, hf, select⟩ := ZFC.uniformize_formula_l (kp_pair_l (ZF.modelsKP hZF)) hZFC φ ρ
       (X := D) (Y := Q) (fun d _ => by
         classical
         by_cases hd : M.mem d A
-        · obtain_dep ⟨v, hdv, hv⟩ := hA d hd
-          obtain_dep ⟨_, x, hx, w, hw, he⟩ := (hB v).mp hv
+        · haveₛ⟨v, hdv, hv⟩ := hA d hd
+          haveₛ⟨_, x, hx, w, hw, he⟩ := (hB v).mp hv
           exact ⟨x, hx, (sat d x).mpr (Or.inl ⟨hd, v, w, hw, hdv, he⟩)⟩
         · exact ⟨z, hz, (sat d z).mpr (Or.inr ⟨hd, rfl⟩)⟩)
     have hf' := fn0_of_function_l (ZF.modelsKP hZF) hf
@@ -401,15 +402,15 @@ theoremₛ rp_los_l (hZFC : M.Models ZFC) {ω D Q U R c G p C T E K F n H r}
   intro V e Z hV he hZ hv
   obtainₛ o from (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r o ho with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-  · obtain_dep ⟨f, B, hf, hie, hfc⟩ := hv i hi
-    obtain_dep ⟨g, A, hg, hje, hgc⟩ := hv j hj
+  · haveₛ⟨f, B, hf, hie, hfc⟩ := hv i hi
+    haveₛ⟨g, A, hg, hje, hgc⟩ := hv j hj
     have src v := (seval_row_l I hZF hF hH ho hZ v).trans
       (and_congr_right fun _ => snode_decode_l I (ZF.modelsKP hZF) 0 hs)
     exact (fillₛ rp_holds_rel_l via [hU.1.1, hM.map.functions f (hM.map.projection.input_mem_of_pairMember hf),
       hM.map.functions g (hM.map.projection.input_mem_of_pairMember hg)]).trans
       ((hM.relation f g B A hf hg).symm.trans (fillₛ ssat_rel_l via []).symm)
-  · obtain_dep ⟨f, B, hf, hie, hfc⟩ := hv i hi
-    obtain_dep ⟨g, A, hg, hje, hgc⟩ := hv j hj
+  · haveₛ⟨f, B, hf, hie, hfc⟩ := hv i hi
+    haveₛ⟨g, A, hg, hje, hgc⟩ := hv j hj
     have src v := (seval_row_l I hZF hF hH ho hZ v).trans
       (and_congr_right fun _ => snode_decode_l I (ZF.modelsKP hZF) 1 hs)
     exact (fillₛ rp_holds_eq_l via [hU.1.1, hM.map.functions f (hM.map.projection.input_mem_of_pairMember hf)]).trans
@@ -432,11 +433,11 @@ theoremₛ rp_los_l (hZFC : M.Models ZFC) {ω D Q U R c G p C T E K F n H r}
     constructor
     · rintro ⟨f, W, hf, hW, hw⟩
       chaseₛ [hM.map.projection] at f as ⟨B, hB, hfB⟩
-      obtain_dep ⟨e', he', hk⟩ := senv_update_exists_l I hZF ((hK e).mp he) hi hB
+      haveₛ⟨e', he', hk⟩ := senv_update_exists_l I hZF ((hK e).mp he) hi hB
       exact ⟨B, e', hB, he', ((sat j).mp (ih j hj) W e' A hW.1 ((hK e').mpr hk) hA
         (fillₛ hv.update_l via [])).mp hw⟩
     · rintro ⟨B, e', hB, he', ht⟩
-      obtain_dep ⟨f, hfB⟩ := (hM.map.range B).mp hB
+      haveₛ⟨f, hfB⟩ := (hM.map.range B).mp hB
       have hf := hM.map.functions f (by chaseₛ [hM.map.projection])
       obtainₛ W from fillₛ rp_update_exists_l via []
       have hk := (hK e').mpr (he'.function_l I ((hK e).mp he) hi hB)
@@ -450,7 +451,7 @@ theoremₛ rp_satisfies_l (hZFC) {ω D Q U R c G p C T s A E V e a}
     Satisfies_d I ω c a e ↔ ∃ B, M.mem B U ∧ ∀ d, M.mem d B →
       ∃ v, M.PairMember I d v V ∧ Satisfies_d I ω s a v := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨n, F, r, hf⟩ := (hA a).mp ha
+  haveₛ⟨n, F, r, hf⟩ := (hA a).mp ha
   letₛ K := ⟪ω ⟶ C⟫ using I
   obtainₛ H from seval_exists_l I hZF Q R E F hf.2.1.2.1.1
   obtainₛ Z from (hH.1.2.2 r).mp hf.2.2

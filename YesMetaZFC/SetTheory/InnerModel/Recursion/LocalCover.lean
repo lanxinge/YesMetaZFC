@@ -18,7 +18,7 @@ theoremₛ rc_local_cover_l (hKP : M.Models KP) {C B A F} (hC : Rd_closed_d C)
     (hs : ∀ a, M.mem a A → ∀ y, Rd_entry_d a y F → ∃ G, M.mem G B ∧ ∃ w, M.mem w B ∧
       M.IsRestrictionOf (kp_pair_l hKP) G F a ∧ φ.matrix.toUnarySchema.denote ((ρ.push G).push y) w) :
     ∃ T, M.mem T C ∧ Rc_cert_d φ ρ A F T := by
-  obtain_dep ⟨T, hTC, ht, bt, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb [A, F] (by
+  haveₛ⟨T, hTC, ht, bt, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb [A, F] (by
     intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     exact hx.elim (fun h => h ▸ hA) (fun h => h ▸ hF))
   have fn := fn0_function_l hKP hf
@@ -26,7 +26,7 @@ theoremₛ rc_local_cover_l (hKP : M.Models KP) {C B A F} (hC : Rd_closed_d C)
     (hf.2.1 a ha).elim fun y hy => ⟨y, bt y hy.1, hy.2⟩⟩
   refine_pack ⟨T, hTC, ht, hL A (by simp), hL F (by simp), ha, fnT, fun a ha => ?_⟩
   chaseₛ [hf] at a as ⟨y, hyB, hyF⟩
-  obtain_dep ⟨G, hGB, w, hwB, hg, hw⟩ := hs a ha y hyF
+  haveₛ⟨G, hGB, w, hwB, hg, hw⟩ := hs a ha y hyF
   refine ⟨G, bt G hGB, res0_of_restriction_l hKP fnT hg, fun z _ hz => ?_⟩
   have he := hf.2.2 a ha y hyB z (hf.bound_l hz).2 hyF hz
   exact ⟨w, bt w hwB, he ▸ hw⟩

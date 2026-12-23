@@ -58,20 +58,20 @@ theoremₛ Ra_closed_d.columns_l (lb : M.IsLimitOrdinal β) (lx : Ja_value_d A �
   obtainₛ P,read := ⟪w ∈ X | Rth_flip_d(X,f,H,w)⟫
   refine ⟨P,⟨cl.1,?_⟩,?_⟩
   · intro D dx W cut
-    obtain_dep ⟨u,ux,pair⟩ := cl.1.pair_l k dx fx
-    obtain_dep ⟨δ,db,V,lv,uv⟩ := (ja_limit_l K lb lx u).mp ux
+    haveₛ⟨u,ux,pair⟩ := cl.1.pair_l k dx fx
+    haveₛ⟨δ,db,V,lv,uv⟩ := (ja_limit_l K lb lx u).mp ux
     have vx := ja_value_mem_l K db lv lx
     have tv := ja_value_trans_l K lv
     have cv := (ja_value_closed_l K (lb.1.mem db) lv).1
     have tx := ja_value_trans_l K lx
     obtain ⟨dv,fv⟩ := pair.mem_l M tv uv
-    obtain_dep ⟨G,cap⟩ := ra_cut_exists_l k H V
+    haveₛ⟨G,cap⟩ := ra_cut_exists_l k H V
     let φ : Delta0UnarySchema 3 := {
       code := closedₛ set! (w X f H) ⟪⌜rth_flip_m⌝ₚ(X, f, H, w)⟫
       delta0 := deltaₛ rth_flip_delta_l .. }
     let η : Env M 3 := ⟨Fin.cases V (Fin.cases f (fun _ => G)),fun _ => X⟩
     have sat w : φ.denote η w ↔ Rth_flip_d V f G w := readₛ rth_flip_sat_l Z.1 ..
-    obtain_dep ⟨T,tx',sep⟩ := ja_separation_l Z lb.1 lx dx φ η (by rowₛ [vx, fx, cl.2 _ vx _ cap])
+    haveₛ⟨T,tx',sep⟩ := ja_separation_l Z lb.1 lx dx φ η (by rowₛ [vx, fx, cl.2 _ vx _ cap])
     have eq : W = T := by
       refine Z.1.eq_of_same_members W T fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
       refine and_congr_right fun wd => (read w).trans ((and_iff_right (tx D dx w wd)).trans ?_)
@@ -80,13 +80,13 @@ theoremₛ Ra_closed_d.columns_l (lb : M.IsLimitOrdinal β) (lx : Ja_value_d A �
   · intro i y ix yx
     constructor
     · rintro ⟨w,_,wp,packet⟩
-      obtain_dep ⟨_,j,_,x,_,q,qx,v,vx,tag,pair,t,tt,ti,z,zx,code,edge⟩ := (read w).mp wp
+      haveₛ⟨_,j,_,x,_,q,qx,v,vx,tag,pair,t,tt,ti,z,zx,code,edge⟩ := (read w).mp wp
       have other : Ra_packet_d X w j x := ⟨q,qx,v,vx,tag,pair⟩
       obtain ⟨rfl,rfl⟩ := packet.unique_l other
       balance via []
     · rintro ⟨t,tt,ti,z,zx,code,v,vx,edge⟩
-      obtain_dep ⟨q,qx,pair⟩ := cl.1.pair_l k ix yx
-      obtain_dep ⟨w,wx,tag⟩ := cl.1.pair_l k qx vx
+      haveₛ⟨q,qx,pair⟩ := cl.1.pair_l k ix yx
+      haveₛ⟨w,wx,tag⟩ := cl.1.pair_l k qx vx
       have wp := (read w).mpr ⟨wx,i,ix,y,yx,q,qx,v,vx,tag,pair,t,tt,ti,z,zx,code,edge⟩
       balance via []
 
@@ -101,15 +101,15 @@ theoremₛ Ra_power_cut_d.column_bound_l (hw : M.IsOmega ω) (lim : M.IsLimitOrd
         (∀ z, M.mem z X → Rd_entry_d z t T → z = y) → M.mem y b := by
   have ux := ja_value_mono_l K cut.above lu cut.level
   have tx := ja_value_trans_l K cut.level
-  obtain_dep ⟨μ,mn,mk,_,lm,low⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim
+  haveₛ⟨μ,mn,mk,_,lm,low⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim
     (fun i h => ((ht i).mp h).1) kn num
-  obtain_dep ⟨V,f,_,tr,dv,fu,inj⟩ := ja_container_l Z hw lim lu ht mn low du
-  obtain_dep ⟨P,cp,read⟩ := cl.columns_l Z lb cut.level (ux _ fu)
+  haveₛ⟨V,f,_,tr,dv,fu,inj⟩ := ja_container_l Z hw lim lu ht mn low du
+  haveₛ⟨P,cp,read⟩ := cl.columns_l Z lb cut.level (ux _ fu)
   rcases (cut.shrink_l mk).witness_bound_l Z hw lm lim lu ht mn low cp with club | ⟨b,bn,bound⟩
   · exact .inl (club.imp fun _ h => h.mono_l mk)
   refine .inr ⟨b,bn,?_⟩
   rintro t td y yn ⟨z,pair,zt⟩ uniq
-  obtain_dep ⟨i,im,ti⟩ := inj.1.2.2 t (tr D dv t td)
+  haveₛ⟨i,im,ti⟩ := inj.1.2.2 t (tr D dv t td)
   have ix := ux _ ((ht i).mp (lim.1.transitive _ mn _ im)).1
   have yx := ux _ ((ht y).mp yn).1
   have tt := ux _ (ja_value_trans_l K lu D du t td)
@@ -117,7 +117,7 @@ theoremₛ Ra_power_cut_d.column_bound_l (hw : M.IsOmega ω) (lim : M.IsLimitOrd
   refine bound i y im yn ((read i y ix yx).mpr ⟨t,tt,ti,z,zx,pair,(proj z zx).mp zt⟩) ?_
   intro r w wx wp pack
   have rx := (pack.local_l tx wx).2.1
-  obtain_dep ⟨t',_,t'i,q,qx,tag,hit⟩ := (read i r ix rx).mp ⟨w,wx,wp,pack⟩
+  haveₛ⟨t',_,t'i,q,qx,tag,hit⟩ := (read i r ix rx).mp ⟨w,wx,wp,pack⟩
   obtain rfl := inj.2 t t' i ti t'i
   exact uniq _ rx ⟨q,tag,(proj q qx).mpr hit⟩
 

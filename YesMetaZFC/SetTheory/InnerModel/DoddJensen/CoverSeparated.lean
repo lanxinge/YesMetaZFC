@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStationary
 import YesMetaZFC.SetTheory.Card.PowerBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在 K 的强极限点上，分离族没有 K 内的同基数覆盖
 
@@ -30,12 +31,12 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
     (sm : M.CardinalLessOrEqual I T μ) (sub : M.MemberSubset T Y) (sy : Dj_small_d k ω d.val Y) :
     ∃ β g, M.mem β d.val ∧ M.IsSetFunctionFromTo I g d.val β ∧
       ∀ a b i, Rd_entry_d a i g → Rd_entry_d b i g → ∀ X, M.mem X T → (M.mem a X ↔ M.mem b X) := by
-  obtain_dep ⟨cy, f, cf, fi⟩ := sy
+  haveₛ⟨cy, f, cf, fi⟩ := sy
   obtainₛ t, res := ⟪f ↾ T⟫ using I
-  obtain_dep ⟨γ, gd, num⟩ := ZF.ord_range_bound_l I Z reg md sm (res.isSetFunctionFromTo fi.1 sub)
+  haveₛ⟨γ, gd, num⟩ := ZF.ord_range_bound_l I Z reg md sm (res.isSetFunctionFromTo fi.1 sub)
   let a : D.Domain := ⟨γ, d.property.transitive_l Z gd⟩
   obtainₛ P, pow := ⟪𝒫(a)⟫ via W
-  obtain_dep ⟨β, bd, h, hi⟩ := ZF.ordinal_small_bound_l J W strong.1.1 (strong.2 a gd P pow)
+  haveₛ⟨β, bd, h, hi⟩ := ZF.ordinal_small_bound_l J W strong.1.1 (strong.2 a gd P pow)
   have im := dj_core_inner_l Z ω
   haveₛ hi' := KP.kp_injection_image_l via [k, im.inj, im.full, hi]
   let φ : BinarySchema 3 := {
@@ -46,7 +47,7 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
     let ψ : Delta0UnarySchema 3 := {
       code := closedₛ set! (y z R u) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) ∧ u ∈ x⟫
       delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
-    obtain_dep ⟨p, cp, sep⟩ := a.property.sep_l Z hw ψ envₛ[Y, f, x] (by rowₛ [d.property.transitive_l Z xd])
+    haveₛ⟨p, cp, sep⟩ := a.property.sep_l Z hw ψ envₛ[Y, f, x] (by rowₛ [d.property.transitive_l Z xd])
     have test i : M.mem i p ↔ M.mem i γ ∧ ∃ X, M.mem X Y ∧ Rd_entry_d X i f ∧ M.mem x X := by
       refine (sep i).trans (and_congr_right fun _ => ?_)
       simp only [ψ, schema_read, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -55,13 +56,13 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
     refine ⟨p, (pow ⟨p, cp⟩).mpr (fun i ip => ((test i.val).mp ip).1), (read x p).mpr ?_⟩
     intro X xy i ig xi
     refine ⟨fun hx => (test i).mpr ⟨ig, X, xy, xi, hx⟩, fun ip => ?_⟩
-    obtain_dep ⟨_, D', _, di, dx⟩ := (test i).mp ip
+    haveₛ⟨_, D', _, di, dx⟩ := (test i).mp ip
     exact fi.2 D' X i di xi ▸ dx
-  obtain_dep ⟨p, fp, code⟩ := ZFC.uniformize_formula_l I C φ ρ total
-  obtain_dep ⟨g, fg, comp⟩ := ZF.exists_compositionFunction Z I fp hi'.1
+  haveₛ⟨p, fp, code⟩ := ZFC.uniformize_formula_l I C φ ρ total
+  haveₛ⟨g, fg, comp⟩ := ZF.exists_compositionFunction Z I fp hi'.1
   refine ⟨β.val, g, bd, fg, fun a b i ai bi X xt => ?_⟩
-  obtain_dep ⟨_, u, au, ui⟩ := (comp a i).mp ai
-  obtain_dep ⟨_, v, bv, vi⟩ := (comp b i).mp bi
+  haveₛ⟨_, u, au, ui⟩ := (comp a i).mp ai
+  haveₛ⟨_, v, bv, vi⟩ := (comp b i).mp bi
   obtain rfl := hi'.2 u v i ui vi
   chaseₛ [num] at X as ⟨j, jg, xj⟩
   have edge := ((res.2 X j).mp xj).2
@@ -70,8 +71,8 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
 
 theoremₛ dj_separating_uncovered_l {L} .. (reg strong md sm) (sep : Oc_separating_d ω d.val L T)
     (sub sy) : False := by
-  obtain_dep ⟨β, g, bd, fg, law⟩ := fillₛ dj_pattern_l via []
-  obtain_dep ⟨S, stat, _, witness⟩ := sep
+  haveₛ⟨β, g, bd, fg, law⟩ := dj_pattern_l via []
+  haveₛ⟨S, stat, _, witness⟩ := sep
   obtainₛ f, res := ⟪g ↾ S⟫ using I
   have ff := res.isSetFunctionFromTo fg stat.1
   have small : M.CardinalLessOrEqual I S β := by
@@ -81,12 +82,12 @@ theoremₛ dj_separating_uncovered_l {L} .. (reg strong md sm) (sep : Oc_separat
     chaseₛ as hb : M.mem b S
     rcases reg.isCardinal.1.compare_eq_l Z.1 (stat.1 a ha) (stat.1 b hb) with eq | lt | gt
     · exact eq
-    · obtain_dep ⟨F, fn, pos, no⟩ := witness b hb
+    · haveₛ⟨F, fn, pos, no⟩ := witness b hb
       exact (no ⟨a, lt, fun j x jx => (same x (fn.bound_l jx).2).mpr (pos j x jx)⟩).elim
-    · obtain_dep ⟨F, fn, pos, no⟩ := witness a ha
+    · haveₛ⟨F, fn, pos, no⟩ := witness a ha
       exact (no ⟨b, gt, fun j x jx => (same x (fn.bound_l jx).2).mp (pos j x jx)⟩).elim
-  obtain_dep ⟨_, bij⟩ := stat.full_l Z I reg
-  obtain_dep ⟨_, inj⟩ := small
+  haveₛ⟨_, bij⟩ := stat.full_l Z I reg
+  haveₛ⟨_, inj⟩ := small
   exact ZF.cardinal_not_le_member_l I Z reg.isCardinal bd (ZF.exists_compositionInjection Z I bij.1 inj)
 
 end YesMetaZFC.SetTheory.InnerModel

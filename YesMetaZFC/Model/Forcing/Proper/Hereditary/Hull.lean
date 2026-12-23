@@ -34,17 +34,17 @@ theoremₛ ng_hchi_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B R 
           E.IsOmega v ∧ E.TransitiveSet Y ∧ E.CardinalLessOrEqual J Z v ∧ Smem_d J c' Y T' ∧
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
   letₛ Q := ⟪{A, B}⟫
-  obtain_dep ⟨χ, X, hχ, hωχ, hH, hQX⟩ := ZFC.h_cover_l I hZFC hω Q
+  haveₛ⟨χ, X, hχ, hωχ, hH, hQX⟩ := ZFC.h_cover_l I hZFC hω Q
   have hX := ZF.h_transitive_l I hZF hH
   have hAX := hX Q hQX A ((hQ A).mpr (Or.inl rfl))
   have hBX := hX Q hQX B ((hQ B).mpr (Or.inr rfl))
-  obtain_dep ⟨c, T, N, d, S, q, hc, hs, he, ha, hn, hq, hm, hg⟩ := ng_elementary_on_l O hZFC hω hP hA hp hpz hX
+  haveₛ⟨c, T, N, d, S, q, hc, hs, he, ha, hn, hq, hm, hg⟩ := ng_elementary_on_l O hZFC hω hP hA hp hpz hX
     (ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hBX) (hX A hAX)
   refine_pack ⟨χ, X, c, T, N, d, S, q, hχ, hωχ, hH, hc, hs, he, ha, hn, hq, hm, ?_⟩
   intro U hU hqU
-  obtain_dep ⟨Y, Z, v, c', T', d', S', hY, hZ, hv, hYt, hZc, hc', hs', he'⟩ := hg U hU hqU
-  obtain_dep ⟨e, hval, hmem, hinj⟩ := check_map_l O hZF hU hqU
-  obtain_dep ⟨hreg, hH'⟩ := fillₛ h_generic_l via []
+  haveₛ⟨Y, Z, v, c', T', d', S', hY, hZ, hv, hYt, hZc, hc', hs', he'⟩ := hg U hU hqU
+  haveₛ⟨e, hval, hmem, hinj⟩ := check_map_l O hZF hU hqU
+  haveₛ⟨hreg, hH'⟩ := h_generic_l via []
   exact_pack ⟨e, Y, Z, v, c', T', d', S', hval, hmem, hinj, hreg, hH', hY, hZ, hv, hYt, hZc, hc', hs', he'⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -33,21 +33,21 @@ theoremₛ Ra_power_cut_d.names_bound_l (du : M.mem D U) :
     ∃ b, M.mem b ν ∧ ∀ y, M.mem y ν → ∀ w, M.mem w D → Rnm_name_d k X B p w y → M.mem y b := by
   have ux := ja_value_mono_l K cut.above lu cut.level
   have tx := ja_value_trans_l K cut.level
-  obtain_dep ⟨μ,mn,mk,_,lm,low⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim (fun i h => ((ht i).mp h).1) kn num
-  obtain_dep ⟨T,f,_,tr,dt,fu,inj⟩ := ja_container_l Z hw lim lu ht mn low du
-  obtain_dep ⟨H,amen,read⟩ := rnm_packets_l Z hs hw cut.ordinal cut.level cl px (ux _ fu)
+  haveₛ⟨μ,mn,mk,_,lm,low⟩ := Ra_local_size_d.cardinal_l Z hw lim.1 lu lim (fun i h => ((ht i).mp h).1) kn num
+  haveₛ⟨T,f,_,tr,dt,fu,inj⟩ := ja_container_l Z hw lim lu ht mn low du
+  haveₛ⟨H,amen,read⟩ := rnm_packets_l Z hs hw cut.ordinal cut.level cl px (ux _ fu)
   rcases (cut.shrink_l mk).witness_bound_l Z hw lm lim lu ht mn low amen with club | ⟨b,bn,bound⟩
   · exact .inl (club.imp fun _ h => h.mono_l mk)
   refine .inr ⟨b,bn,?_⟩
   intro y yn w wd name
-  obtain_dep ⟨i,ik,wi⟩ := inj.1.2.2 w (tr D dt w wd)
+  haveₛ⟨i,ik,wi⟩ := inj.1.2.2 w (tr D dt w wd)
   have ix := ux _ ((ht i).mp (lim.1.transitive _ mn _ ik)).1
   have yx := ux _ ((ht y).mp yn).1
   have wx := ux _ (ja_value_trans_l K lu D du w wd)
   refine bound i y ik yn ((read i y ix yx).mpr ⟨w,wx,wi,name.1⟩) ?_
   intro z v vx vh pack
   have zx := (pack.local_l tx vx).2.1
-  obtain_dep ⟨u,_,ui,val⟩ := (read i z ix zx).mp ⟨v,vx,vh,pack⟩
+  haveₛ⟨u,_,ui,val⟩ := (read i z ix zx).mp ⟨v,vx,vh,pack⟩
   obtain rfl := inj.2 w u i wi ui
   balance [name.2]
 
@@ -56,7 +56,7 @@ theoremₛ Ra_power_cut_d.sigma_bound_l (du) :
     ∃ b, M.mem b ν ∧ ∀ y, M.mem y ν → ∀ a n F r i m s, Ss1_formula_d I ω a n F r →
       M.mem i ω → M.mem m ω → M.IsSetFunctionFromTo I s m D →
       (∀ z, M.mem z X → (Ssk_wit_d I ω c X p a i s z ↔ z = y)) → M.mem y b := by
-  obtain_dep ⟨δ,dn,Y,ly,dy⟩ := (ja_limit_l K lim lu D).mp du
+  haveₛ⟨δ,dn,Y,ly,dy⟩ := (ja_limit_l K lim lu D).mp du
   have yu := ja_value_mem_l K dn ly lu
   rcases cut.names_bound_l Z hw lim lu ht kn num hs cl px yu with club | ⟨b,bn,bound⟩
   · exact .inl club
@@ -65,7 +65,7 @@ theoremₛ Ra_power_cut_d.sigma_bound_l (du) :
   have ux := ja_value_mono_l K cut.above lu cut.level
   have yx := ux _ ((ht y).mp yn).1
   have sub : M.MemberSubset Y X := fun x xy => ux _ (ja_value_trans_l K lu _ yu _ xy)
-  obtain_dep ⟨w,wy,name⟩ := rnm_program_name_l Z hw cut.ordinal cut.level hs cl
+  haveₛ⟨w,wy,name⟩ := rnm_program_name_l Z hw cut.ordinal cut.level hs cl
     (ja_value_closed_l K (lim.1.mem dn) ly).1 (ja_nat_subset_l Z hw ly dy)
     (ja_value_trans_l K ly D dy) sub px yx ha iw mw fn uniq
   balance [bound]

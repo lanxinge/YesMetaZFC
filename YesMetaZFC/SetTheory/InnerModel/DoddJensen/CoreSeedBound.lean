@@ -21,15 +21,15 @@ include hw wt ht ha
 
 theoremₛ dj_parameter_pair_l (hx : Hmem_d I θ x) (Φ : List Lr_formula) :
     ∃ μ B j, M.mem μ θ ∧ Lr_map_d k ω B j Φ ∧ M.CardinalLessOrEqual I B μ ∧ Rd_entry_d A A j ∧ Rd_entry_d x x j := by
-  obtain_dep ⟨R, r, tr, rt, _, f⟩ := ha
-  obtain_dep ⟨S, s, ts, st, _, g⟩ := hx
-  obtain_dep ⟨μ, mt, inf, ⟨_, rμ⟩, _, sμ⟩ := ZF.common_cardinal_l I Z ht.1 wt rt st
+  haveₛ⟨R, r, tr, rt, _, f⟩ := ha
+  haveₛ⟨S, s, ts, st, _, g⟩ := hx
+  haveₛ⟨μ, mt, inf, ⟨_, rμ⟩, _, sμ⟩ := ZF.common_cardinal_l I Z ht.1 wt rt st
   have rm := ZF.exists_compositionInjection Z I f rμ
   have sm := ZF.exists_compositionInjection Z I g sμ
   obtainₛ U, un := ⟪R ∪ S⟫
   have tu : M.TransitiveSet U := fun a au z za => (un z).mpr
     (((un a).mp au).imp (fun ar => tr.1 a ar z za) (fun as' => ts.1 a as' z za))
-  obtain_dep ⟨B, j, _, _, g, small, _, _, fix⟩ := dj_parameter_hull_l C hw inf Φ tu
+  haveₛ⟨B, j, _, _, g, small, _, _, fix⟩ := dj_parameter_hull_l C hw inf Φ tu
     (ZF.infinite_union_two_l I Z hw inf rm sm un) θ A
   exact ⟨μ, B, j, mt, g, small, fix A ((un A).mpr (.inl tr.2.1)), fix x ((un x).mpr (.inr ts.2.1))⟩
 
@@ -39,15 +39,15 @@ theoremₛ dj_seed_bound_l (tc : Tc_d A T) (ly : Relative.Ja_value_d T θ Y) :
   haveₛ lim := ZF.infiniteCardinal_isLimitOrdinal via [Z, ZF.omega_cardinal_l I Z hw]
   constructor
   · intro xy
-    obtain_dep ⟨a, at', X, lx, xx⟩ := (Relative.ja_limit_l T K lim ly x).mp xy
-    obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I Z ht
+    haveₛ⟨a, at', X, lx, xx⟩ := (Relative.ja_limit_l T K lim ly x).mp xy
+    haveₛ⟨H, hh⟩ := ZF.h_exists_l I Z ht
     have small := (hh a).mp (ZF.h_ordinal_l I Z lim hh at')
-    obtain_dep ⟨μ, B, j, mt, g, bm, aa, ii⟩ := dj_parameter_pair_l C hw wt ht ha small []
+    haveₛ⟨μ, B, j, mt, g, bm, aa, ii⟩ := dj_parameter_pair_l C hw wt ht ha small []
     have xb := rt_relative_layer_l K g.trans g.ne_l g.native (g.src_l aa) (g.src_l ii) tc lx
     exact ⟨ZF.hmem_of_transitive_l I Z g.trans (g.trans X xb x xx) mt bm, T, tc, θ, Y, ⟨ht.1, ly⟩, xy⟩
   · rintro ⟨hx, cx⟩
     let p : Lr_formula := ⟨2, dj_mouse_construct_m .newest (.bound 1), by closedₛ⟩
-    obtain_dep ⟨μ, B, j, mt, g, ⟨_, bm⟩, aa, xx⟩ := dj_parameter_pair_l C hw wt ht ha hx [p]
+    haveₛ⟨μ, B, j, mt, g, ⟨_, bm⟩, aa, xx⟩ := dj_parameter_pair_l C hw wt ht ha hx [p]
     let N := rt_model_l B g.ne_l
     let l := (KPi.models_iff_l.mp g.native).1
     let a : N.Domain := ⟨A, g.src_l aa⟩
@@ -56,7 +56,7 @@ theoremₛ dj_seed_bound_l (tc : Tc_d A T) (ly : Relative.Ja_value_d T θ Y) :
     let η := envₛ[A, x]
     have mem : (⟨2, dj_mouse_construct_m .newest (.bound 1), by closedₛ⟩ : Lr_formula) ∈ [p] := List.mem_cons_self ..
     have c : Dj_mouse_construct_d a u := by transferₛ from cx via g
-    obtain_dep ⟨R, i, X, tr, oi, lx, xX, _, ib, _⟩ := rt_dj_construct_l Z g (a := a) (u := u) c
+    haveₛ⟨R, i, X, tr, oi, lx, xX, _, ib, _⟩ := rt_dj_construct_l Z g (a := a) (u := u) c
     obtain rfl := tc_unique_l Z.1 tc tr
     obtainₛ _, inc := ⟪i ↪ B⟫ using I via (g.trans i ib)
     have small := ZF.exists_compositionInjection Z I inc bm
@@ -65,7 +65,7 @@ theoremₛ dj_seed_bound_l (tc : Tc_d A T) (ly : Relative.Ja_value_d T θ Y) :
       · exact (ZF.cardinal_not_le_member_l I Z ht mt (e ▸ small)).elim
       · exact lt
       · obtainₛ _, sub := ⟪θ ↪ i⟫ using I via (oi.transitive θ gt)
-        obtain_dep ⟨_, f⟩ := small
+        haveₛ⟨_, f⟩ := small
         exact (ZF.cardinal_not_le_member_l I Z ht mt (ZF.exists_compositionInjection Z I sub f)).elim
     exact Relative.ja_mono_l _ K (ht.1.transitive i it) lx ly x xX
 

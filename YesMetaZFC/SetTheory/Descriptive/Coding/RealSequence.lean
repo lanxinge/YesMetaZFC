@@ -41,7 +41,7 @@ theoremₛ rs_pack_exists_l (z : M.Models ZF) {ω B n s}
     exact ⟨(space.1.isOrdinal kp).transitive n hn i (by chaseₛ),
       oc_pair_natural_l I z space.1 (by chaseₛ) (by chaseₛ) pair,
       ⟨r,j,y,ir,jy,pair⟩⟩
-  obtain_dep ⟨b,bb,encoded,rows⟩ := bc_edges_encode_l z space.1 rel
+  haveₛ⟨b,bb,encoded,rows⟩ := bc_edges_encode_l z space.1 rel
   refine ⟨b,(space.2 b).mpr (fn0_function_l kp bb.1),⟨bb,fun k => (rows k).trans ?_⟩,
     fun i k => (cell i k).symm.trans (encoded i k)⟩
   exact and_congr_right fun _ => exists_congr fun i => and_congr_right fun _ =>
@@ -79,7 +79,7 @@ theoremₛ rs_pack_prefix_l (z) {ω B n d q q' b b'}
         ∀ j, M.mem j d → ∀ v, Rd_entry_d j v r → Rd_entry_d j v s)
       (k : M.Domain) (kd : M.mem k d) (h : ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b) :
       ∃ v, M.SuccessorOf v k ∧ Rd_entry_d k v b' := by
-    obtain_dep ⟨kw,i,iw,l,lw,outer,r,j,v,ir,jv,inner⟩ := (p.2 k).mp h
+    haveₛ⟨kw,i,iw,l,lw,outer,r,j,v,ir,jv,inner⟩ := (p.2 k).mp h
     have fr := (space.2 r).mp (by chaseₛ)
     chaseₛ as jw : M.mem j ω
     chaseₛ as vw : M.mem v ω
@@ -104,15 +104,15 @@ theoremₛ rs_code_unique_l (z) {ω B n m s t b}
       (read : ∀ i k, Rs_cell_d I s i k ↔ Rs_cell_d I t i k) {i r : M.Domain} (ir : Rd_entry_d i r s) :
       Rd_entry_d i r t := by
     have fr := (space.2 r).mp (by chaseₛ)
-    obtain_dep ⟨j,_,hj⟩ := space.1.1.1
+    haveₛ⟨j,_,hj⟩ := space.1.1.1
     chaseₛ [fr] at j as ⟨y,hy,jy⟩
     have o := space.1.isOrdinal (ZF.modelsKP z)
-    obtain_dep ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem hj) (o.mem hy)
-    obtain_dep ⟨u,_,_,iu,_,_⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
+    haveₛ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem hj) (o.mem hy)
+    haveₛ⟨u,_,_,iu,_,_⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
     have fu := (space.2 u).mp (by chaseₛ)
     have same j y (jy : Rd_entry_d j y r) : Rd_entry_d j y u := by
-      obtain_dep ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem (fr.input_mem_of_pairMember jy)) (o.mem (fr.output_mem_of_pairMember jy))
-      obtain_dep ⟨u',j',y',iu',j'y',p⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
+      haveₛ⟨v,pair⟩ := oc_pair_exists_l I z (o.mem (fr.input_mem_of_pairMember jy)) (o.mem (fr.output_mem_of_pairMember jy))
+      haveₛ⟨u',j',y',iu',j'y',p⟩ := (read i v).mp ⟨r,j,y,ir,jy,pair⟩
       obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I z pair p
       exact ft.1.2 i u' u iu' iu ▸ j'y'
     have eq : r = u := fr.1.1.eq_of_pairMember_iff z.1 fu.1.1 (fun j y => ⟨same j y,fun jy => by

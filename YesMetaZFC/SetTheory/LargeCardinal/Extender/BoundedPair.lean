@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.ReflectionHull
 import YesMetaZFC.Model.SetTheory.LevyReflection.Selection
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.BoundedReflection
 import YesMetaZFC.Model.SetTheory.LevyReflection.Pair
@@ -50,7 +51,7 @@ theoremₛ Eg_hull_d.bounded_pair_l (cf : ¬ M.IsCofinality I ω b)
     (level : Ra_level_d Q Y) (old : M.MemberSubset T₀ Y') (cur : M.MemberSubset T₀ Y) (mark : M.mem ζ T₀)
     (small : M.CardinalLessOrEqual I E ω) (Φ : List Lr_formula) :
     ∃ N₀ τ U B₀ U' B₁ T δ j₀ g, Lr_map_d k ω N₀ τ Φ ∧ M.CardinalLessOrEqual I N₀ ω ∧
-      (∀ y, M.mem y E → ∃ x, Rd_entry_d x y τ) ∧ Lr_sections_d k ω τ ∧ Lr_choices_d N₀ ∧
+      (∀ y, M.mem y E → ∃ x, Rd_entry_d x y τ) ∧ Lr_sections_d k ω τ ∧ Lr_choices_d N₀ ∧ Ek_hull_d N₀ ∧
       Lr_pair_d k ω ω Y' P' Y Q T₀ ζ τ U B₀ U' B₁ T δ j₀ g ∧
       ∀ p₀, M.mem p₀ N₀ → ∃ e, Rdg_small_d k ω N₀ e U B₀ U' B₁ T δ p₀ ∧
         ∀ φ : Formula 1 1, φ.FreeClosed → Rh_holds_d W e φ →
@@ -61,25 +62,28 @@ theoremₛ Eg_hull_d.bounded_pair_l (cf : ¬ M.IsCofinality I ω b)
             ∀ x, M.mem x T → ∃ y, M.mem y V ∧ Rd_entry_d x y j₀ ∧ Rd_entry_d x y g := by
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
-  obtain_dep ⟨choice,reflect⟩ := ZF.lr_choices_l Z hw (ZFC.dc_l I C hw)
-  obtain_dep ⟨N₀,τ,U,B₀,U',B₁,T,δ,j₀,g,m,size,hit,sec,pair⟩ :=
-    ZFC.lr_pair_l C hw inf small (choice :: Φ) first left ty right old cur mark
+  haveₛ⟨height,keepHeight⟩ := ek_hull_l Z hw
+  haveₛ⟨choice,reflect⟩ := ZF.lr_choices_l Z hw (ZFC.dc_l I C hw)
+  haveₛ⟨N₀,τ,U,B₀,U',B₁,T,δ,j₀,g,m,size,hit,sec,pair⟩ :=
+    ZFC.lr_pair_l C hw inf small (choice :: height :: Φ) first left ty right old cur mark
   have choices := reflect m (List.mem_cons_self ..) size
-  have m' : Lr_map_d k ω N₀ τ Φ := m.small_l (fun _ h => List.mem_cons_of_mem _ h)
+  have bounds := keepHeight m (List.mem_cons_of_mem _ (List.mem_cons_self ..))
+  have m' : Lr_map_d k ω N₀ τ Φ := m.small_l
+    (fun _ h => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h))
   have elem := spred_s1_of_emb_l I Z hw pair.right
   have lev : Ra_level_d B₁ U' := by
-    obtain_dep ⟨_,oa,ly⟩ := level
+    haveₛ⟨_,oa,ly⟩ := level
     exact spred_sigma1_condensation_l I Z hw pair.right_trans oa ly elem
   have keep := elem.cards_l Z pair.right_trans ty
   have part : Ra_fin_map_d k U' B₁ Y Q g := by
-    obtain_dep ⟨_,_,_,_,a,b,r⟩ := elem
+    haveₛ⟨_,_,_,_,a,b,r⟩ := elem
     exact r.s0_l.fin_map_l k a b pair.right_trans ty
-  obtain_dep ⟨D,B,R,S,f,D',B',R',S',f',tables,cover⟩ :=
+  haveₛ⟨D,B,R,S,f,D',B',R',S',f',tables,cover⟩ :=
     hull.tables_l Z hw ld lb lv ht db num cut rv gen acc ty map fin co dz ends
       (ZFC.dc_l I C hw) cf same pair.right_size (fn0_of_function_l k part.inject.1)
-  refine ⟨N₀,τ,U,B₀,U',B₁,T,δ,j₀,g,m',size,hit,sec,choices,pair,fun p₀ pn => ?_⟩
+  refine ⟨N₀,τ,U,B₀,U',B₁,T,δ,j₀,g,m',size,hit,sec,choices,bounds,pair,fun p₀ pn => ?_⟩
   have cl := rt_rd_closed_l m.trans m.ne_l (KPi.models_iff_l.mp m.native).1 k
-  obtain_dep ⟨e,en,code⟩ := rdg_code_exists_l k cl (m.src_l pair.first) (m.src_l pair.left_predicate)
+  haveₛ⟨e,en,code⟩ := rdg_code_exists_l k cl (m.src_l pair.first) (m.src_l pair.left_predicate)
     (m.src_l pair.second) (m.src_l pair.right_predicate) (m.src_l pair.segment) (m.src_l pair.point) pn
   have input : Rdg_small_d k ω N₀ e U B₀ U' B₁ T δ p₀ :=
     ⟨m.trans,size,en,code,pair.left_trans,lev,pair.index⟩

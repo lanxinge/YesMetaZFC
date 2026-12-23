@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationLimit
 import YesMetaZFC.SetTheory.CollectionChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从阶段模型表和共同过渡图收集实际双行比较 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -39,12 +40,12 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
   let φ : BinarySchema 1 := {code := closedₛ set! (X i N) ⟪⌜cl_stage_marker_m⌝ₚ(N, i, X)⟫}
   let ρ : Env M 1 := ⟨fun _ => N,fun _ => N⟩
   have sat t X : φ.denote ρ t X ↔ Cl_stage_marker_d N t X := readₛ cl_stage_marker_sat_l Z.1 ..
-  obtain_dep ⟨_,A,af,ac⟩ := ZFC.collect_choice_l I CM φ ρ α (fun t ht => by
-    obtain_dep ⟨c,X,R,tc,src⟩ := small.model_l Z ht
+  haveₛ⟨_,A,af,ac⟩ := ZFC.collect_choice_l I CM φ ρ α (fun t ht => by
+    haveₛ⟨c,X,R,tc,src⟩ := small.model_l Z ht
     exact ⟨X,(sat t X).mpr ⟨c,R,tc,src.1⟩⟩)
   have exactMark {t X c Y R} (tx : Rd_entry_d t X A) (tc : Rd_entry_d t c N) (src : Smdl_d I c Y R) :
       X = Y := by
-    obtain_dep ⟨c',R',tc',tag⟩ := (sat t X).mp (ac t X tx)
+    haveₛ⟨c',R',tc',tag⟩ := (sat t X).mp (ac t X tx)
     have eq := small.model_function.2 t c' c tc' tc
     exact (kpair_injective_l M (eq ▸ tag) src.1).1
   have mark t c X R (tc : Rd_entry_d t c N) (src : Smdl_d I c X R) : Rd_entry_d t X A := by
@@ -52,14 +53,14 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
   let ψ : BinarySchema 1 := {code := closedₛ set! (f i A) ⟪⌜cl_stage_include_m⌝ₚ(A, i, f)⟫}
   let η : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   have sat' t f : ψ.denote η t f ↔ Cl_stage_include_d A t f := readₛ cl_stage_include_sat_l Z.1 ..
-  obtain_dep ⟨_,F,ff,fc⟩ := ZFC.collect_choice_l I CM ψ η α (fun t ht => by
+  haveₛ⟨_,F,ff,fc⟩ := ZFC.collect_choice_l I CM ψ η α (fun t ht => by
     chaseₛ [af] at t as ⟨X,_,tx⟩
-    obtain_dep ⟨c,_,_,_,_⟩ := small.model_l Z ht
-    obtain_dep ⟨f,spec,read⟩ := smap_identity_l I Z (X := X) (c := c) hw
+    haveₛ⟨c,_,_,_,_⟩ := small.model_l Z ht
+    haveₛ⟨f,spec,read⟩ := smap_identity_l I Z (X := X) (c := c) hw
     exact ⟨f,(sat' t f).mpr ⟨X,tx,fn0_of_function_l K spec.1.1,fun x xx => (read x x).mpr ⟨xx,rfl⟩⟩⟩)
   have idGraph t X f x y (tx : Rd_entry_d t X A) (tf : Rd_entry_d t f F) :
       Rd_entry_d x y f ↔ M.mem x X ∧ y = x := by
-    obtain_dep ⟨Y,ty,hf,point⟩ := (sat' t f).mp (fc t f tf)
+    haveₛ⟨Y,ty,hf,point⟩ := (sat' t f).mp (fc t f tf)
     have eq := af.1.2 t Y X ty tx
     subst Y
     chaseₛ
@@ -67,18 +68,18 @@ theoremₛ cl_limit_pair_rows_l {ω α T N G N' G' J}
   · intro t X f c Y R d W S tx tf tc td mY mW
     have eq := exactMark tx tc mY
     subst X
-    obtain_dep ⟨src,dst,yW,into⟩ := fillₛ rows via []
-    obtain_dep ⟨D,tD,hf,_⟩ := (sat' t f).mp (fc t f tf)
+    haveₛ⟨src,dst,yW,into⟩ := rows via []
+    haveₛ⟨D,tD,hf,_⟩ := (sat' t f).mp (fc t f tf)
     have eq := af.1.2 t D Y tD tx
     subst D
     have fn := fn0_function_l K hf
     balance [fn.mono_target_l]
   · intro t s g X Y tg tx sy
     have bound := large.order.bound t s (large.map_bound_l Z tg)
-    obtain_dep ⟨c,X',R,tc,mx⟩ := small.model_l Z bound.1
-    obtain_dep ⟨d,Y',S,sd,my⟩ := small.model_l Z bound.2
-    obtain_dep ⟨b,W,U,tb,mw⟩ := large.model_l Z bound.1
-    obtain_dep ⟨f,tf⟩ := small.map_l Z (large.map_bound_l Z tg)
+    haveₛ⟨c,X',R,tc,mx⟩ := small.model_l Z bound.1
+    haveₛ⟨d,Y',S,sd,my⟩ := small.model_l Z bound.2
+    haveₛ⟨b,W,U,tb,mw⟩ := large.model_l Z bound.1
+    haveₛ⟨f,tf⟩ := small.map_l Z (large.map_bound_l Z tg)
     chaseₛ
   · chaseₛ [large, small]
 

@@ -38,14 +38,14 @@ theoremₛ dj_function_space_l (ck : Dj_core_d k ω κ) (cx : Dj_core_d k ω X) 
 theoremₛ dj_core_power_exists_l (ck cx)
     (ne : ∃ x, M.mem x X) (base : Base_d κ U) (R : M.Domain) :
     ∃ c G p B S, Dj_core_power_d k ω κ X U R c G p B S := by
-  obtain_dep ⟨G, _, space⟩ := dj_function_space_l Z hw ck cx
-  obtain_dep ⟨x, xx⟩ := ne
+  haveₛ⟨G, _, space⟩ := dj_function_space_l Z hw ck cx
+  haveₛ⟨x, xx⟩ := ne
   let a : D.Domain := ⟨x, cx.transitive_l Z xx⟩
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨f, fn, _⟩ := ZF.exists_constantFunction W J (source := ⟨κ, ck⟩) (target := ⟨X, cx⟩) (value := a) xx
+  haveₛ⟨f, fn, _⟩ := ZF.exists_constantFunction W J (source := ⟨κ, ck⟩) (target := ⟨X, cx⟩) (value := a) xx
   have fg := (space f.val).mpr ⟨f.property,
     fn0_of_function_l k (KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full fn)⟩
-  obtain_dep ⟨c, p, B, S, m⟩ := rp_model_exists_l I Z base (fun t ht => ((space t).mp ht).2) ⟨_, fg⟩ R
+  haveₛ⟨c, p, B, S, m⟩ := rp_model_exists_l I Z base (fun t ht => ((space t).mp ht).2) ⟨_, fg⟩ R
   balance via []
 
 theoremₛ dj_core_field_l {P} (ck) (pow : Dj_power_d k ω κ P) : Field_d κ P := by
@@ -54,11 +54,11 @@ theoremₛ dj_core_field_l {P} (ck) (pow : Dj_power_d k ω κ P) : Field_d κ P 
   refine ⟨fun x xp => ((pow x).mp xp).1, form κ ck (fun _ h => h), ?_, ?_⟩
   · intro x xp
     let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∉ y⟫, delta0 := deltaₛ .neg (.mem ..)}
-    obtain_dep ⟨T, ct, cut⟩ := ck.sep_l Z hw φ ⟨fun _ => x, fun _ => x⟩ (fun _ => ((pow x).mp xp).2)
+    haveₛ⟨T, ct, cut⟩ := ck.sep_l Z hw φ ⟨fun _ => x, fun _ => x⟩ (fun _ => ((pow x).mp xp).2)
     exact ⟨T, form T ct (fun i it => ((cut i).mp it).1), fun i => cut i⟩
   · intro x y xp yp
     let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem ..}
-    obtain_dep ⟨T, ct, cut⟩ := ((pow x).mp xp).2.sep_l Z hw φ ⟨fun _ => y, fun _ => y⟩ (fun _ => ((pow y).mp yp).2)
+    haveₛ⟨T, ct, cut⟩ := ((pow x).mp xp).2.sep_l Z hw φ ⟨fun _ => y, fun _ => y⟩ (fun _ => ((pow y).mp yp).2)
     exact ⟨T, form T ct (fun i it => ((pow x).mp xp).1 i ((cut i).mp it).1), fun i => cut i⟩
 
 theoremₛ Dj_lift_d.core_filter_l {μ δ τ η H j A Q} {Φ}
@@ -66,12 +66,12 @@ theoremₛ Dj_lift_d.core_filter_l {μ δ τ η H j A Q} {Φ}
     (agree : Dj_agree_d k ω κ Q A) :
     ∃ P V, Dj_power_d k ω κ P ∧ Rel_ultra_d κ P V ∧ Ra_cut_d U P V := by
   have ck := dj_core_ordinal_l Z (ω := ω) κ h.limit.1
-  obtain_dep ⟨P, _, pow⟩ := dj_core_power_l Z hw ck
-  obtain_dep ⟨U', eu, ultra⟩ := h.toDj_hull_map_d.measure_l Z hw
+  haveₛ⟨P, _, pow⟩ := dj_core_power_l Z hw ck
+  haveₛ⟨U', eu, ultra⟩ := h.toDj_hull_map_d.measure_l Z hw
   obtain rfl := ed_filter_unique_l I Z.1 eu u
   have sub : M.MemberSubset P H := fun x xp =>
     h.subLevel x (agree x ((pow x).mp xp).2 (.inl ((pow x).mp xp).1))
-  obtain_dep ⟨V, filt, cut⟩ := ultra.restrict_l k sub (dj_core_field_l Z hw ck pow)
+  haveₛ⟨V, filt, cut⟩ := ultra.restrict_l k sub (dj_core_field_l Z hw ck pow)
   exact ⟨P, V, pow, filt, ra_cut_iff_l.mpr cut⟩
 
 end YesMetaZFC.SetTheory.InnerModel

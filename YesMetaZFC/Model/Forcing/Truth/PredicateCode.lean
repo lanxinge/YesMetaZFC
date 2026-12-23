@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Truth.PredicateSyntax
 import YesMetaZFC.Model.SetTheory.EM.StandardDecode
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标准根行的有限参数和实际等号 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -22,7 +23,7 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
   classical
   induction k using Nat.strongRecOn generalizing r with
   | ind k ih =>
-    obtain_dep ⟨a,ra⟩ := (hF.2.1.2.2 r).mp hr
+    haveₛ⟨a,ra⟩ := (hF.2.1.2.2 r).mp hr
     rcases hF.2.2 r a ra with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
     · refine_pack ⟨2,.mem (.bound 0) (.bound 1),Fin.cases i (fun _ => j),⟨rfl,rfl⟩,
         by rowₛ,fun s hE hH ρ f hf read => ?_⟩
@@ -30,10 +31,10 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
     · refine_pack ⟨2,pf_equal_m (.bound 0) (.bound 1),Fin.cases i (fun _ => j),
         (fun j => Fin.cases rfl (Fin.cases rfl (fun x => Fin.elim0 x)) j), by rowₛ,fun _ hE hH ρ f hf read => ?_⟩
       exact (ssat_eq_l I Z hF hH ra op hE hf (read 0) (read 1)).trans ⟨Subtype.ext,congrArg Subtype.val⟩
-    · obtain_dep ⟨p,np⟩ := (wt_num_members_l Z.1 nr i).mp hi
-      obtain_dep ⟨q,nq⟩ := (wt_num_members_l Z.1 nr j).mp hj
-      obtain_dep ⟨a,φ,v,fc,vm,φread⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr i hi) np
-      obtain_dep ⟨b,ψ,w,gc,wm,ψread⟩ := ih q.val q.isLt (hF.2.1.1.transitive r hr j hj) nq
+    · haveₛ⟨p,np⟩ := (wt_num_members_l Z.1 nr i).mp hi
+      haveₛ⟨q,nq⟩ := (wt_num_members_l Z.1 nr j).mp hj
+      haveₛ⟨a,φ,v,fc,vm,φread⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr i hi) np
+      haveₛ⟨b,ψ,w,gc,wm,ψread⟩ := ih q.val q.isLt (hF.2.1.1.transitive r hr j hj) nq
       refine_pack ⟨a+b,.neg (.disj (φ.rename (Fin.castAdd b)) (ψ.rename (Fin.natAdd a))),Fin.addCases v w,
         ⟨(Definitional.Formula.freeClosed_rename _ _).mpr fc,(Definitional.Formula.freeClosed_rename _ _).mpr gc⟩,
         Fin.addCases (fun t => by simpa using vm t) (fun t => by simpa using wm t),?_⟩
@@ -45,8 +46,8 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
       exact (fillₛ ssat_nor_l via []).trans (not_congr (or_congr
         (a₀.trans (Definitional.Semantics.satisfies_rename _ _ _ _).symm)
         (b₀.trans (Definitional.Semantics.satisfies_rename _ _ _ _).symm)))
-    · obtain_dep ⟨p,np⟩ := (wt_num_members_l Z.1 nr j).mp hj
-      obtain_dep ⟨d,φ,v,fc,vm,readφ⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr j hj) np
+    · haveₛ⟨p,np⟩ := (wt_num_members_l Z.1 nr j).mp hj
+      haveₛ⟨d,φ,v,fc,vm,readφ⟩ := ih p.val p.isLt (hF.2.1.1.transitive r hr j hj) np
       let u (t : Fin d) : Term (d+1) := if v t = i then .newest else .bound t.succ
       have uc (t : Fin d) : (u t).freeSupport = [] := by by_cases e : v t = i <;> simp [u,e]
       refine_pack ⟨d,.existsE (φ.bind u),v,(Definitional.Formula.freeClosed_bind_iff_of_closed _ uc _).mpr fc,vm,?_⟩
@@ -67,7 +68,7 @@ theoremₛ pf_ssat_standard_l (Z : M.Models ZF) {ω F n r} (hF : Sfm_d I ω n F)
       · rintro ⟨x,g,hx,hg,hs⟩
         exact ⟨⟨x,hx⟩,(env ⟨x,hx⟩ g hg ((hE g).mpr (hg.function_l I ((hE f).mp hf) hi hx))).mp hs⟩
       · rintro ⟨y,hy⟩
-        obtain_dep ⟨g,hg,hgE⟩ := senv_update_exists_l I Z ((hE f).mp hf) hi y.property
+        haveₛ⟨g,hg,hgE⟩ := senv_update_exists_l I Z ((hE f).mp hf) hi y.property
         exact ⟨y.val,g,y.property,hg,(env y g hg ((hE g).mpr hgE)).mpr hy⟩
 
 /-- 实际图在所有有限带谓词公式上初等时，在标准自然数上的整个内部码域也初等。 -/
@@ -78,20 +79,20 @@ theoremₛ pf_smap_l (Z) {ω c d X Y R S j} (hw : M.IsOmega ω)
     (graph : ∀ x, M.PairMember I x.val (e x).val j)
     (el : ∀ {n} (φ : Pf_formula n), φ.FreeClosed → ∀ ρ : Env (smdl_structure_l I (R := R) s.2.1) n,
       Pf_sat_d ρ φ ↔ Pf_sat_d (image_env_l e ρ) φ) : Smap_d I ω c d X Y j := by
-  obtain_dep ⟨C,cs⟩ := scode_exists_l I Z hw
+  haveₛ⟨C,cs⟩ := scode_exists_l I Z hw
   letₛ A := ⟪ω ⟶ X⟫ using I with a
   letₛ B := ⟪ω ⟶ Y⟫ using I with b
   refine_pack ⟨hj,C,cs,?_⟩
   intro r f g hr hf hg align
-  obtain_dep ⟨n,F,k,code⟩ := (cs r).mp hr
+  haveₛ⟨n,F,k,code⟩ := (cs r).mp hr
   have kω := (hw.isOrdinal (ZF.modelsKP Z)).transitive n code.2.1.1 k code.2.2
-  obtain_dep ⟨m,num⟩ := std k kω
-  obtain_dep ⟨p,φ,v,fc,vm,read⟩ := pf_ssat_standard_l I Z code.2.1 code.2.2 num
+  haveₛ⟨m,num⟩ := std k kω
+  haveₛ⟨p,φ,v,fc,vm,read⟩ := pf_ssat_standard_l I Z code.2.1 code.2.2 num
   obtainₛ H from seval_exists_l I Z X R A F code.2.1.2.1.1
   obtainₛ J from seval_exists_l I Z Y S B F code.2.1.2.1.1
   have total (i : Fin p) : ∃ x : (smdl_structure_l I (R := R) s.2.1).Domain, M.PairMember I (v i) x.val f := by
-    obtain_dep ⟨x,hx,fx⟩ := hf.2.2 _ (vm i); exact ⟨⟨x,hx⟩,fx⟩
-  obtain_dep ⟨w,hw'⟩ := Classical.axiomOfChoice total
+    haveₛ⟨x,hx,fx⟩ := hf.2.2 _ (vm i); exact ⟨⟨x,hx⟩,fx⟩
+  haveₛ⟨w,hw'⟩ := Classical.axiomOfChoice total
   obtainₛ x from s.2.1
   let ρ : Env (smdl_structure_l I (R := R) s.2.1) p := ⟨w,fun _ => ⟨x,hx⟩⟩
   have hρ i := align (v i) (vm i) (w i).val (e (w i)).val (hw' i) (graph (w i))
@@ -125,8 +126,8 @@ theoremₛ pf_spred_l (Z) {ω X A Y B j} (hw std)
           (@image_env_l (pf_expand_l (InnerModel.rt_model_l X nx) (fun a => M.mem a.val A))
             (pf_expand_l (InnerModel.rt_model_l Y ny) (fun a => M.mem a.val B)) e n ρ) φ) :
     Spred_emb_d I ω X A Y B j := by
-  obtain_dep ⟨c,R,s⟩ := spred_exists_l I Z (show ∃ x, M.mem x X from nx.elim fun x => ⟨x.val,x.property⟩) sa
-  obtain_dep ⟨d,S,t⟩ := spred_exists_l I Z (show ∃ y, M.mem y Y from ny.elim fun y => ⟨y.val,y.property⟩) sb
+  haveₛ⟨c,R,s⟩ := spred_exists_l I Z (show ∃ x, M.mem x X from nx.elim fun x => ⟨x.val,x.property⟩) sa
+  haveₛ⟨d,S,t⟩ := spred_exists_l I Z (show ∃ y, M.mem y Y from ny.elim fun y => ⟨y.val,y.property⟩) sb
   refine_pack ⟨c,R,d,S,s,t,pf_smap_l I Z hw std s.1 t.1 hj e graph ?_⟩
   intro n φ fc ρ
   let τ : Env (pf_expand_l (InnerModel.rt_model_l X nx) (fun a => M.mem a.val A)) n := ⟨ρ.bound,ρ.free⟩

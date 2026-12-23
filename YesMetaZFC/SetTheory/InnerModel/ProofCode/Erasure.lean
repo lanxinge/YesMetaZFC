@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Coverage
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_WellFormed
 /-! # 独立于求值的内部码合法性
@@ -63,8 +64,8 @@ theoremₛ ps_cert_sat_l (hKP) .. (ρ F T) :
 
 theoremₛ Ps_cert_d.at_l {F T h c} (hf : Ps_cert_d F T) (hc : Rd_entry_d h c F) :
     M.mem h T ∧ M.mem c T ∧ KP.N0_d h ∧ Ps_step_d T F h c := by
-  obtain_dep ⟨r, hr, hrf⟩ := hc
-  obtain_dep ⟨n, hn, d, hd, hp, ho, hs⟩ := hf.row r hrf
+  haveₛ⟨r, hr, hrf⟩ := hc
+  haveₛ⟨n, hn, d, hd, hp, ho, hs⟩ := hf.row r hrf
   chaseₛ
 
 noncomputable defₛ Ps_rank_d (h c) : Prop := ∃ T F, Ps_cert_d F T ∧ Rd_entry_d h c F
@@ -89,8 +90,8 @@ theoremₛ ps_rank_formula_l (hKP) {n} (ρ h c) :
   rw [ps_rank_m, binary_pred_sat_l, ps_rank_sat_l hKP]
 
 theoremₛ ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ x, Pc_eval_d c x := by
-  obtain_dep ⟨h, hc⟩ := hc
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨h, hc⟩ := hc
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 0 := {
     code := closedₛ[⟨ps_rank_m_freeClosed _ _ rfl rfl, pc_eval_m_freeClosed _ _ rfl rfl⟩]
       .forallE (.imp (ps_rank_m (.bound 1) .newest) (.existsE (pc_eval_m (.bound 1) .newest))) }
@@ -135,14 +136,14 @@ private theoremₛ pc_table_cover_l (hKP : M.Models KP) {U D} (hu : M.Transitive
   rcases (hi z).mp hz with ((hz | hz) | hz) | rfl
   · balance [Or.inl, hu]
   · exact Or.inl (Or.inr ((hV t).mpr ⟨z, hz, htz⟩))
-  · obtain_dep ⟨r, hr, hz⟩ := (hV z).mp hz
-    obtain_dep ⟨a, ha, b, hb, hp⟩ := hd r hr
+  · haveₛ⟨r, hr, hz⟩ := (hV z).mp hz
+    haveₛ⟨a, ha, b, hb, hp⟩ := hd r hr
     exact Or.inl (Or.inl (Or.inl (((kpair_union_l M hp t).mp ⟨z, hz, htz⟩).elim
       (fun he => he.symm ▸ ha) (fun he => he.symm ▸ hb))))
   · balance [Or.inl, Or.inr]
 
 theoremₛ pc_eval_valid_l (hKP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_valid_d c := by
-  obtain_dep ⟨h, U, F, hf, hc⟩ := hx
+  haveₛ⟨h, U, F, hf, hc⟩ := hx
   let ρ : Env M 1 := rd_seed_env_l U
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (u v w) ⟪
@@ -154,36 +155,36 @@ theoremₛ pc_eval_valid_l (hKP) {c x : M.Domain} (hx : Pc_eval_d c x) : Ps_vali
       rd_triple0_sat_l hKP.1, kpair0_sat_l hKP.1]; rfl
   obtainₛ D from KP.d0_image_l hKP φ ρ F (by
     intro r hr
-    obtain_dep ⟨n, hn, d, hd, y, hy, hp, _⟩ := hf.row r hr
-    obtain_dep ⟨p, hc⟩ := (kp_pair_l hKP).total n d
+    haveₛ⟨n, hn, d, hd, y, hy, hp, _⟩ := hf.row r hr
+    haveₛ⟨p, hc⟩ := (kp_pair_l hKP).total n d
     exact ⟨p, (hφ r p).mpr ⟨n, hn, d, hd, y, hy, hp, hc⟩⟩) (by
     intro r _ p q hp hq
-    obtain_dep ⟨n, _, d, _, y, _, hr, hp⟩ := (hφ r p).mp hp
-    obtain_dep ⟨m, _, e, _, z, _, hs, hq⟩ := (hφ r q).mp hq
+    haveₛ⟨n, _, d, _, y, _, hr, hp⟩ := (hφ r p).mp hp
+    haveₛ⟨m, _, e, _, z, _, hs, hq⟩ := (hφ r q).mp hq
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hr hs
     balance [kpair_unique_l, hKP.1])
   have entry n d : Rd_entry_d n d D ↔ ∃ y, Pc_at_d F n d y := by
     constructor
     · rintro ⟨p, hp, hpd⟩
-      obtain_dep ⟨r, hr, hg⟩ := (hD p).mp hpd
-      obtain_dep ⟨m, _, e, _, y, _, hs, hg⟩ := (hφ r p).mp hg
+      haveₛ⟨r, hr, hg⟩ := (hD p).mp hpd
+      haveₛ⟨m, _, e, _, y, _, hs, hg⟩ := (hφ r p).mp hg
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hg hp
       balance via []
     · rintro ⟨y, r, hr, hp⟩
-      obtain_dep ⟨p, hg⟩ := (kp_pair_l hKP).total n d
+      haveₛ⟨p, hg⟩ := (kp_pair_l hKP).total n d
       have hb := hf.at_l ⟨r, hr, hp⟩
       exact ⟨p, hg, (hD p).mpr ⟨r, hr, (hφ r p).mpr ⟨n, hb.1, d, hb.2.1, y, hb.2.2.1, hp, hg⟩⟩⟩
-  obtain_dep ⟨T, ht, ui, hDT⟩ := pc_table_cover_l hKP hf.trans (by
+  haveₛ⟨T, ht, ui, hDT⟩ := pc_table_cover_l hKP hf.trans (by
     intro p hp
-    obtain_dep ⟨r, _, h⟩ := (hD p).mp hp
-    obtain_dep ⟨n, hn, d, hd, _, _, _, hp⟩ := (hφ r p).mp h
+    haveₛ⟨r, _, h⟩ := (hD p).mp hp
+    haveₛ⟨n, hn, d, hd, _, _, _, hp⟩ := (hφ r p).mp h
     balance via [])
   have read {n d y} (h : Pc_read_d F n d y) : Ps_read_d D n d :=
     h.elim fun m hm => ⟨m, hm.1, (entry m d).mpr ⟨y, hm.2⟩⟩
   have cert : Ps_cert_d D T := by
     refine ⟨ht, hDT, fun p hp => ?_⟩
-    obtain_dep ⟨r, hr, hg⟩ := (hD p).mp hp
-    obtain_dep ⟨n, hn, d, hd, y, _, hs, hp⟩ := (hφ r p).mp hg
+    haveₛ⟨r, hr, hg⟩ := (hD p).mp hp
+    haveₛ⟨n, hn, d, hd, y, _, hs, hp⟩ := (hφ r p).mp hg
     have hh := hf.at_l ⟨r, hr, hs⟩
     refine_pack ⟨n, ui n hn, d, ui d hd, hp, hh.2.2.2.1, ?_⟩
     rcases hh.2.2.2.2 with ⟨a, ha, ⟨e, he, hz, hc⟩, ho, _⟩ |

@@ -24,7 +24,7 @@ theoremₛ co_native_ns_l {K Ω NS} (trans : M.TransitiveSet K) (ΩK : M.mem Ω 
   intro A
   constructor
   · intro AJ
-    obtain_dep ⟨sub,C,cl,dis⟩ := (ns A.val).mp AJ
+    haveₛ⟨sub,C,cl,dis⟩ := (ns A.val).mp AJ
     let B : N.Domain := ⟨C,cover C cl.1.1⟩
     exact ⟨fun x hx => sub x.val hx,B,(club B).mp cl,fun a ha ac => dis a.val ha ac⟩
   · rintro ⟨sub,C,hC,dis⟩

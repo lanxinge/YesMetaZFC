@@ -38,7 +38,7 @@ theoremₛ relative_m (T) {Δ : SortContext σ} {Γ : Context σ Δ} {φ : OpenF
     have hd : Derives (Theory.union U T) [] (Metatheory.Formula.forall_close ψ) := by
       apply FirstOrder.Completeness.strong_completeness (Automation.SyntaxNatCoding.schedule Arithmetic.Completeness.coding_m)
       intro M hM
-      obtain_dep ⟨C, hC, base⟩ := expand M (fun θ hθ => hM θ (Or.inl hθ))
+      haveₛ⟨C, hC, base⟩ := expand M (fun θ hθ => hM θ (Or.inl hθ))
       have hv : Theory.Models (set_structure_l M C hC) (extend_m V T) := by
         rintro χ (hχ | ⟨θ, hθ, rfl⟩)
         · balance [base]

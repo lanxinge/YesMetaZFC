@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.Model.SetTheory.Relations.Collection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系初等图保持固定定义域上的全内部统一化 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -18,18 +19,18 @@ private theoremₛ il_marked_valid_l {ω c X R d Y S J μ μ' v F n r E K}
     (valid : ∀ f, M.mem f E → Rd_entry_d v μ f → Ssat_d I X R E F n r f) :
     ∀ g, M.mem g K → Rd_entry_d v μ' g → Ssat_d I Y S K F n r g := by
   obtainₛ f, ff, constant := ⟪ω ↦ μ⟫ using I via (h.1.1.input_mem_of_pairMember row)
-  obtain_dep ⟨g,gg,fg⟩ := smap_assign_exists_l I Z h.1.1 ff
+  haveₛ⟨g,gg,fg⟩ := smap_assign_exists_l I Z h.1.1 ff
   have fe := (hE f).mpr ff
   have gk := (hK g).mpr gg
   have mark := (constant v μ).mpr ⟨vw,rfl⟩
   have mark' := fg v vw μ μ' mark row
-  obtain_dep ⟨m,H,k,p,kr,close⟩ := sall_exists_l I Z hw hF hr vw
+  haveₛ⟨m,H,k,p,kr,close⟩ := sall_exists_l I Z hw hF hr vw
   have ftrue := (close X R E f hE fe).mpr (fun a ha tail =>
     valid a ha ((tail v vw (KP.mem_irrefl_d (ZF.modelsKP Z) v) μ).mp mark))
   have gtrue := (h.ssat_l I Z.1 src dst p kr hE hK fe gk fg).mp ftrue
   intro a ha av
   have low := hw.transitive (ZF.modelsKP Z) v vw
-  obtain_dep ⟨b,bf,agree,tail⟩ := senv_patch_l I Z gg ((hK a).mp ha) low
+  haveₛ⟨b,bf,agree,tail⟩ := senv_patch_l I Z gg ((hK a).mp ha) low
   have bk := (hK b).mpr bf
   have bv := (tail v vw (KP.mem_irrefl_d (ZF.modelsKP Z) v) μ').mp mark'
   balance [stays]
@@ -41,11 +42,11 @@ theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
     (h) (kk : Rd_entry_d κ κ' J)
     (uniform : Sc_uniform_d I ω X R κ) : Sc_uniform_d I ω Y S κ' := by
   intro _ E₁ F n r i j g A hE₁ hF hr hi hj hij hg aY sub total
-  obtain_dep ⟨s,hs,hb,his,hjs⟩ := sbound_above_l I Z hw hF hi hj
-  obtain_dep ⟨t,ht,htω⟩ := hw.1.2 s hs
-  obtain_dep ⟨u,hu,huω⟩ := hw.1.2 t htω
-  obtain_dep ⟨v,hv,hvω⟩ := hw.1.2 u huω
-  obtain_dep ⟨w,hw₀,hwω⟩ := hw.1.2 v hvω
+  haveₛ⟨s,hs,hb,his,hjs⟩ := sbound_above_l I Z hw hF hi hj
+  haveₛ⟨t,ht,htω⟩ := hw.1.2 s hs
+  haveₛ⟨u,hu,huω⟩ := hw.1.2 t htω
+  haveₛ⟨v,hv,hvω⟩ := hw.1.2 u huω
+  haveₛ⟨w,hw₀,hwω⟩ := hw.1.2 v hvω
   have st : M.MemberSubset s t := fun x hx => (ht x).mpr (.inl hx)
   have tu : M.MemberSubset t u := fun x hx => (hu x).mpr (.inl hx)
   have uv : M.MemberSubset u v := fun x hx => (hv x).mpr (.inl hx)
@@ -53,20 +54,20 @@ theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
   have sv := uv s (tu s ht.predecessor_mem)
   have ir := KP.mem_irrefl_d (ZF.modelsKP Z)
   have hsi : s ≠ i := fun e => ir i (e ▸ his)
-  obtain_dep ⟨n₁,F₁,r₁,b₁,choose⟩ := sfm_uniform_raw_l I Z hw hF hr hvω
+  haveₛ⟨n₁,F₁,r₁,b₁,choose⟩ := sfm_uniform_raw_l I Z hw hF hr hvω
     (uv i (tu i (st i his))) (uv j (tu j (st j hjs))) sv
     (uv t hu.predecessor_mem) hv.predecessor_mem hij hsi
     (fun e => ir i (e ▸ st i his)) (fun e => ir j (e ▸ st j hjs)) (fun e => ir t (e ▸ ht.predecessor_mem))
     (fun e => ir s (e ▸ tu s ht.predecessor_mem)) (fun e => ir t (e ▸ hu.predecessor_mem)) hb (fun h => ir t (st t h))
-  obtain_dep ⟨n₂,F₂,r₂,b₂,test⟩ := sfm_total_raw_l I Z hw b₁.program (b₁.span r hr) hi hj hs hsi
-  obtain_dep ⟨n₃,F₃,r₃,b₃,imp⟩ := sfm_imp_l I Z hw b₂.program b₂.root (b₂.span r₁ b₁.root)
+  haveₛ⟨n₂,F₂,r₂,b₂,test⟩ := sfm_total_raw_l I Z hw b₁.program (b₁.span r hr) hi hj hs hsi
+  haveₛ⟨n₃,F₃,r₃,b₃,imp⟩ := sfm_imp_l I Z hw b₂.program b₂.root (b₂.span r₁ b₁.root)
   let φ := set! (x y) ⟪y ⊆ x⟫
   let slot : Fin 2 → M.Domain := Fin.cases v (fun _ => s)
   have slots (i : Fin 2) : M.mem (slot i) w :=
     by revert i; rowₛ [hw₀.predecessor_mem, vw s sv]
-  obtain_dep ⟨n₄,F₄,r₄,b₄,guard⟩ := sfm_template_l I Z hw b₃.program φ
+  haveₛ⟨n₄,F₄,r₄,b₄,guard⟩ := sfm_template_l I Z hw b₃.program φ
     (by closedₛ) slot hwω slots
-  obtain_dep ⟨m,H,k,b₅,all⟩ := sfm_imp_l I Z hw b₄.program b₄.root (b₄.span r₃ b₃.root)
+  haveₛ⟨m,H,k,b₅,all⟩ := sfm_imp_l I Z hw b₄.program b₄.root (b₄.span r₃ b₃.root)
   have early {Z₀ T E f x y : M.Domain} :
       Sbin_d I Z₀ T E F₁ n₁ r i j f x y ↔ Sbin_d I Z₀ T E F n r i j f x y :=
     exists_congr fun a => exists_congr fun b => and_congr_right fun _ => and_congr_right fun _ =>
@@ -115,8 +116,8 @@ theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
         (exists_congr fun p => exists_congr fun C => and_congr_right fun _ =>
           forall_congr' fun x => forall_congr' fun y => imp_congr_right fun _ => point x y))).trans
        (read dst ey ⟨A,aY⟩ ⟨κ',yκ⟩ hE₁ hb₀ sb vb).symm)
-  obtain_dep ⟨g',upd,fn⟩ := senv_update_exists_l I Z ((hE₁ g).mp hg) hs aY
-  obtain_dep ⟨g'',upd',fn'⟩ := senv_update_exists_l I Z fn hvω yκ
+  haveₛ⟨g',upd,fn⟩ := senv_update_exists_l I Z ((hE₁ g).mp hg) hs aY
+  haveₛ⟨g'',upd',fn'⟩ := senv_update_exists_l I Z fn hvω yκ
   have hg'' := (hE₁ g'').mpr fn'
   have change₁ := upd.agree_l I (ir s)
   have change₂ := upd'.agree_l I (fun vv => ir v (((hw.isOrdinal (ZF.modelsKP Z)).mem hvω).transitive s sv v vv))
@@ -128,9 +129,9 @@ theoremₛ il_uniform_image_l {ω c X R d Y S J κ κ'}
   have value := (read dst ey ⟨A,aY⟩ ⟨κ',yκ⟩ hE₁ hg'' sa kk').mp truth
     (fun x hx => sub x.val x.property hx)
     (fun x hx => by
-      obtain_dep ⟨y,hy,truth⟩ := total x.val x.property hx
+      haveₛ⟨y,hy,truth⟩ := total x.val x.property hx
       exact ⟨⟨y,hy⟩,by balance [Iff.mp, sbin_agree_l, x.property]⟩)
-  obtain_dep ⟨p,B,fp,choose⟩ := value
+  haveₛ⟨p,B,fp,choose⟩ := value
   exact ⟨⟨p.val,p.property⟩,⟨B.val,B.property⟩,fp,fun x y xy =>
     (sbin_agree_l I Z (R := S) hF hb hr hi hj hE₁ hg hg'' agr x.property y.property).mpr (choose ⟨x.val,x.property⟩ ⟨y.val,y.property⟩ xy)⟩
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.FragmentRestriction
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRowApproximation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在有界矩形内读取片段的出现情况
 
@@ -60,8 +61,8 @@ private theoremₛ eg_missing_iff_l (g : Ra_history_d A i W G) (h : Ra_history_d
   · rintro ⟨_,_,_,_,rt,zh,no⟩
     balance [read]
   · intro no
-    obtain_dep ⟨T,tw,rt⟩ := g.2.1.2.1 r ri
-    obtain_dep ⟨H,hu,zh⟩ := h.2.1.2.1 z za
+    haveₛ⟨T,tw,rt⟩ := g.2.1.2.1 r ri
+    haveₛ⟨H,hu,zh⟩ := h.2.1.2.1 z za
     exact ⟨T,tw,H,hu,rt,zh,(read rt zh).mp no⟩
 
 include Z in
@@ -71,28 +72,28 @@ theoremₛ Eg_piece_d.window_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d
     ∃ R, M.mem R X ∧ ∀ r z, M.mem r i → M.mem z a → (Rd_entry_d r z R ↔ Eg_absent_d ω χ F A r z) := by
   have cl := ja_value_closed_l K ob lx
   have tr := ja_value_trans_l K lx
-  obtain_dep ⟨U,lu⟩ := ja_value_exists_l K A a
+  haveₛ⟨U,lu⟩ := ja_value_exists_l K A a
   have wx := ja_value_mem_l K ib lw lx
   have ux := ja_value_mem_l K ab lu lx
-  obtain_dep ⟨G,gx,g⟩ := ra_history_local_l Z (ob.mem ib) lw wx tr cl
-  obtain_dep ⟨N,nx,h⟩ := ra_history_local_l Z (ob.mem ab) lu ux tr cl
+  haveₛ⟨G,gx,g⟩ := ra_history_local_l Z (ob.mem ib) lw wx tr cl
+  haveₛ⟨N,nx,h⟩ := ra_history_local_l Z (ob.mem ab) lu ux tr cl
   have ix := ja_value_ordinals_l K ob lx i ib
   have ax := ja_value_ordinals_l K ob lx a ab
-  obtain_dep ⟨P,px,prod⟩ := ja_prod_l k cl.1 ix ax
+  haveₛ⟨P,px,prod⟩ := ja_prod_l k cl.1 ix ax
   let φ : Delta0UnarySchema 7 := {
     code := closedₛ set! (p i a W U B G N) ⟪⌜eg_cell_m⌝ₚ(i, a, W, U, B, G, N, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (eg_missing_delta_l ..))) }
   let ρ : Env M 7 := ⟨fun t => [i,a,W,U,B,G,N].get t,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Eg_cell_d i a W U B G N p := readₛ eg_cell_sat_l Z.1 ..
-  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z ob lx px φ ρ (by rowₛ)
+  haveₛ⟨R,rx,read⟩ := ja_separation_l Z ob lx px φ ρ (by rowₛ)
   refine ⟨R,rx,fun r z ri za => Iff.trans ?_ (eg_missing_iff_l Z g h piece ri za)⟩
   constructor
   · rintro ⟨p,rz,pr⟩
-    obtain_dep ⟨u,_,v,_,uv,miss⟩ := (sat p).mp ((read p).mp pr).2
+    haveₛ⟨u,_,v,_,uv,miss⟩ := (sat p).mp ((read p).mp pr).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M rz uv
     exact miss
   · intro miss
-    obtain_dep ⟨p,rz⟩ := I.total r z
+    haveₛ⟨p,rz⟩ := I.total r z
     exact ⟨p,rz,(read p).mpr ⟨(prod p).mpr ⟨r,ri,z,za,rz⟩,(sat p).mpr ⟨r,ri,z,za,rz,miss⟩⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

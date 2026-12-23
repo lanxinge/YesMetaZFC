@@ -31,23 +31,23 @@ theoremₛ Tg_sequence_d.branch_fixed_l {ω c o C γ Z A D f X R b d N W P : M.D
   have root := tree.tree.root o ho
   refine_balance [cone.fixed_l hZF, tree.tree.diagram, mx.1]
   intro i hi
-  obtain_dep ⟨k, hk, ik, m, r, t, ⟨p, pp, hp⟩, pair⟩ := odd i (branch.subset i hi)
-  obtain_dep ⟨v, l, s, ls, code, hp⟩ := (columns 5 p).mp hp
+  haveₛ⟨k, hk, ik, m, r, t, ⟨p, pp, hp⟩, pair⟩ := odd i (branch.subset i hi)
+  haveₛ⟨v, l, s, ls, code, hp⟩ := (columns 5 p).mp hp
   have run := (h.read_l hZF ls code).1
-  obtain_dep ⟨k', Y, R, μ, K, η, C, L, V, q, cell, source, _⟩ := run.past.rows m r ⟨p, pp, hp⟩
+  haveₛ⟨k', Y, R, μ, K, η, C, L, V, q, cell, source, _⟩ := run.past.rows m r ⟨p, pp, hp⟩
   have eq : k' = k := (kpair_injective_l M cell.choose_spec.1 pair).1
   subst k'
   have row : Tg_past_at_d (v 13) m k Y R μ K η C L V q := ⟨r, ⟨p, pp, hp⟩, cell⟩
-  obtain_dep ⟨⟨j, edge, _, anchor⟩, _⟩ := run.roots m k Y R μ K η C L V q row
-  obtain_dep ⟨a, node, my⟩ := run.links m k Y R μ K η C L V q row
+  haveₛ⟨⟨j, edge, _, anchor⟩, _⟩ := run.roots m k Y R μ K η C L V q row
+  haveₛ⟨a, node, my⟩ := run.links m k Y R μ K η C L V q row
   have node' : Rd_entry_d k a (U 1) := by
-    obtain_dep ⟨p, pair, hp⟩ := node
+    haveₛ⟨p, pair, hp⟩ := node
     exact ⟨p, pair, (columns 1 p).mpr ⟨v, l, s, ls, code, hp⟩⟩
   have edge' : It_map_d (U 2) o k j := by
-    obtain_dep ⟨a, ap, b, bp, hb⟩ := edge
+    haveₛ⟨a, ap, b, bp, hb⟩ := edge
     exact ⟨a, ap, b, bp, (columns 2 b).mpr ⟨v, l, s, ls, code, hb⟩⟩
   haveₛ jt := tree.tree.diagram.elementary via [mx.1, my.1]
-  obtain_dep ⟨_, H, _, t, _, layer, _, fixed⟩ := anchor
+  haveₛ⟨_, H, _, t, _, layer, _, fixed⟩ := anchor
   refine_pack ⟨k,j,a,Y,R,hk,branch.forward_l tree.tree.diagram.order hi hk ik,
     edge',node',my.1,layer.transitive,?_,?_⟩
   · balance via [layer.injection.1.2]
@@ -85,11 +85,11 @@ theoremₛ Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domai
     (hwN : M.mem ω N) (cone : It_cone_d I ω b (U 1) (U 2) d N W P) :
     ∃ π, (∀ x y, Rd_entry_d x y π → x = y) ∧ Tg_odd_limit_d hZF ω (U 0) (U 2) b (U 5) π N P := by
   have hw := tree.tree.omega
-  obtain_dep ⟨r, pack⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) (fun i : Fin 4 => [ω,U 1,U 2,U 5].get i)
-  obtain_dep ⟨K, hrK, kt⟩ := ZF.mem_hull_l M hZF I r
+  haveₛ⟨r, pack⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) (fun i : Fin 4 => [ω,U 1,U 2,U 5].get i)
+  haveₛ⟨K, hrK, kt⟩ := ZF.mem_hull_l M hZF I r
   have bound := Rt_tuple_d.members_l pack kt hrK
-  obtain_dep ⟨k, R, mk⟩ := smdl_membership_l I hZF ⟨ω, bound 0⟩
-  obtain_dep ⟨π, identity, values⟩ := smap_identity_l I hZF (X := K) (c := k) hw
+  haveₛ⟨k, R, mk⟩ := smdl_membership_l I hZF ⟨ω, bound 0⟩
+  haveₛ⟨π, identity, values⟩ := smap_identity_l I hZF (X := K) (c := k) hw
   haveₛ ar := h.archive_l via []
   have growth := cone.toIt_embedding_d.odd_l hZF hw tree.tree.diagram mn nt
     (fun x y h => ((values x y).mp h).2) ar.2.1 ar.2.2
@@ -97,19 +97,19 @@ theoremₛ Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domai
       M.mem n ω ∧ M.mem S N ∧ M.mem s N ∧ M.mem t N ∧ M.mem g N ∧
       Tg_node_d I n S s t g ∧ Tg_return_node_d ω (U 5) π P m i n S s t g := by
     intro m i r t₀ hi hr pair
-    obtain_dep ⟨p, pr, hp⟩ := hr
-    obtain_dep ⟨v, l, z, hz, code, hp⟩ := (columns 5 p).mp hp
-    obtain_dep ⟨i', Y, R', μ, K', η, C', L, V, q, cell, _, saved, _⟩ := (h.read_l hZF hz code).1.past.rows m r ⟨p, pr, hp⟩
+    haveₛ⟨p, pr, hp⟩ := hr
+    haveₛ⟨v, l, z, hz, code, hp⟩ := (columns 5 p).mp hp
+    haveₛ⟨i', Y, R', μ, K', η, C', L, V, q, cell, _, saved, _⟩ := (h.read_l hZF hz code).1.past.rows m r ⟨p, pr, hp⟩
     have eq : i' = i := (kpair_injective_l M cell.choose_spec.1 pair).1
     subst i'
     have row : Tg_past_at_d (U 5) m i Y R' μ K' η C' L V q :=
       ⟨r, ⟨p, pr, (columns 5 p).mpr ⟨v, l, z, hz, code, hp⟩⟩, cell⟩
-    obtain_dep ⟨a, ha, my⟩ := ar.2.1 m i Y R' μ K' η C' L V q row
+    haveₛ⟨a, ha, my⟩ := ar.2.1 m i Y R' μ K' η C' L V q row
     have yt := (ar.2.2 m i Y R' μ K' η C' L V q row).1
     have yK := (my.1.1.mem_l M kt (rd_entry_transitive_l kt (bound 1) ha).2).1
-    obtain_dep ⟨ρ, cq, _, _, _⟩ := saved.membership_l I hZF.1 my (yt C' saved.context.member)
+    haveₛ⟨ρ, cq, _, _, _⟩ := saved.membership_l I hZF.1 my (yt C' saved.context.member)
       ⟨⟨ω, saved.context.omega_l ⟨a, my⟩⟩⟩
-    obtain_dep ⟨hn, member, node⟩ := fillₛ saved.node_l via []
+    haveₛ⟨hn, member, node⟩ := saved.node_l via []
     let w : Fin 54 → M.Domain := fun a => (ρ.bound a).val
     have fixed a : Rd_entry_d (w a) (w a) π := (values _ _).mpr ⟨kt Y yK (w a) (member a), rfl⟩
     obtainₛ j from (cone.domain i).mp hi
@@ -129,7 +129,7 @@ theoremₛ Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domai
       growth.growth_l hZF hw tree.tree.diagram.order branch archive nodes⟩⟩
   intro i j hij
   obtainₛ c from (tree.tree.diagram.model_domain i).mp (branch.subset i ((cone.domain i).mpr ⟨j, hij⟩))
-  obtain_dep ⟨X, R, mx⟩ := tree.tree.diagram.models i c hc
+  haveₛ⟨X, R, mx⟩ := tree.tree.diagram.models i c hc
   balance [cone.elementary]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -160,17 +160,17 @@ theoremₛ Tg_sequence_d.branch_tree_l {ω c o C γ Z A D f X R b d N W P π r S
   haveₛ jr := cone.elementary via [mx.1]
   have fixed := h.branch_fixed_l hZF tree columns ho mx branch odd mn nt cone r hr
   chaseₛ [jr.1] at S as ⟨S', hS', iS⟩
-  obtain_dep ⟨σ, idmap, ids⟩ := smap_identity_l I hZF (X := N) (c := d) hw
+  haveₛ⟨σ, idmap, ids⟩ := smap_identity_l I hZF (X := N) (c := d) hw
   refine_pack ⟨S', σ, iS, d, W, mn, idmap, hS', (ids _ _).mpr ⟨hS', rfl⟩, ?_, ?_⟩
   · intro m i n T s t g trace
-    obtain_dep ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, _, a, _, _, _, j, ia, _, _, _, hj, val, _⟩ := trace
-    obtain_dep ⟨f, hf, image⟩ := names m i Y R μ K η C L V q (v 19) (v 22) (v 40) (v 41) (v 42)
+    haveₛ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, _, a, _, _, _, j, ia, _, _, _, hj, val, _⟩ := trace
+    haveₛ⟨f, hf, image⟩ := names m i Y R μ K η C L V q (v 19) (v 22) (v 40) (v 41) (v 42)
       row ⟨v, code, rfl, rfl, rfl, rfl, rfl⟩
     have eq := identity a (v 19) ia
     chaseₛ [cone.commute]
   · intro m i n T s t g trace
-    obtain_dep ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, _, _, a, _, _, j, _, ia, _, _, hj, _, val, _⟩ := trace
-    obtain_dep ⟨_, low, sub, f, hf, image⟩ := plays m i Y R μ K η C L V q v row code
+    haveₛ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, _, _, a, _, _, j, _, ia, _, _, hj, _, val, _⟩ := trace
+    haveₛ⟨_, low, sub, f, hf, image⟩ := plays m i Y R μ K η C L V q v row code
     have eq := identity a (v 40) ia
     haveₛ old := cone.commute .. hf hr hj (v 40) (v 40) s image (eq ▸ val)
     have same := jr.1.1.1.2 (v 40) s (v 40) old (fixed (v 40) low)
@@ -212,29 +212,29 @@ theoremₛ Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : 
   have memF := (space.bounds_l I).2.2
   have memS : M.mem S X := closed.elim fun members _ => members 0
   have branch := wf.1
-  obtain_dep ⟨B, evenBranch, even⟩ := h.even_branch_l hZF tree.tree columns
+  haveₛ⟨B, evenBranch, even⟩ := h.even_branch_l hZF tree.tree columns
   have ne : b ≠ B := fun eq => h.even_illfounded_l hZF tree columns even (eq ▸ wf)
-  obtain_dep ⟨odd, tail⟩ := fillₛ h.odd_tail_l via []
-  obtain_dep ⟨β, T', Q', G', ext⟩ := it_wf_branch_extend_l hZF tree.tree (hw.isLimitOrdinal (ZF.modelsKP hZF)) wf
-  obtain_dep ⟨_, _, _, _, _, _, d, N, W, P, _, _, _, mn, nt, cone, nodes, _⟩ := ext.limit
+  haveₛ⟨odd, tail⟩ := h.odd_tail_l via []
+  haveₛ⟨β, T', Q', G', ext⟩ := it_wf_branch_extend_l hZF tree.tree (hw.isLimitOrdinal (ZF.modelsKP hZF)) wf
+  haveₛ⟨_, _, _, _, _, _, d, N, W, P, _, _, _, mn, nt, cone, nodes, _⟩ := ext.limit
   have ready := ext.tree.sources ω d ((nodes ω d).mpr (Or.inr ⟨rfl, rfl⟩))
-  obtain_dep ⟨N₀, W₀, K, mn₀, sn⟩ := ready.mem_l hZF ⟨N, W, mn, nt⟩
-  obtain_dep ⟨eN, eW⟩ := smdl_unique_l I mn₀.1 mn.1
+  haveₛ⟨N₀, W₀, K, mn₀, sn⟩ := ready.mem_l hZF ⟨N, W, mn, nt⟩
+  haveₛ⟨eN, eW⟩ := smdl_unique_l I mn₀.1 mn.1
   subst N₀ W₀
   have root := tree.tree.root o ho
-  obtain_dep ⟨k, hk, _⟩ := branch.cofinal o (num_mem_l hZF.1 hw (show Num_d 0 o from ho))
+  haveₛ⟨k, hk, _⟩ := branch.cofinal o (num_mem_l hZF.1 hw (show Num_d 0 o from ho))
   have hob := branch.down o k (tree.tree.diagram.order.root_l hZF ho k (branch.subset k hk)) hk
   obtainₛ j from (cone.domain o).mp hob
   haveₛ map := cone.elementary .. hj root model.1
-  obtain_dep ⟨π, identity, limit⟩ := fillₛ h.branch_limit_l via [sn.transitive, sn.omega_mem]
-  obtain_dep ⟨D', J, F₀, seq⟩ := fillₛ h.return_sequence_l via []
+  haveₛ⟨π, identity, limit⟩ := h.branch_limit_l via [sn.transitive, sn.omega_mem]
+  haveₛ⟨D', J, F₀, seq⟩ := h.return_sequence_l via []
   obtain ⟨g₀, union₀⟩ := seq.union_l hZF 0
   obtain ⟨g₁, union₁⟩ := seq.union_l hZF 1
   obtain ⟨g₂, union₂⟩ := seq.union_l hZF 2
   have unions : ∀ a : Fin 3, Tg_return_union_d hZF ω N F₀ a ([g₀,g₁,g₂].get a) := by rowₛ
-  obtain_dep ⟨S', σ, iS, origin⟩ := h.branch_tree_l hZF tree columns ho model memS branch odd mn sn.transitive cone hj identity
+  haveₛ⟨S', σ, iS, origin⟩ := h.branch_tree_l hZF tree columns ho model memS branch odd mn sn.transitive cone hj identity
     (fillₛ h.root_tree_l via []) (fillₛ h.archive_play_l via [])
-  obtain_dep ⟨Y₀, q, t, u, cofinal, ft, fu, join⟩ := fillₛ seq.image_l via [sn.transitive]
+  haveₛ⟨Y₀, q, t, u, cofinal, ft, fu, join⟩ := seq.image_l via [sn.transitive]
   -- 原树和有限空间在原根内解释；只有良基分支的实际坍塌目标作字面读取。
   chaseₛ [map.1] at Y as ⟨Y', hY', iY⟩
   chaseₛ [map.1] at F as ⟨F', hF', iF⟩
@@ -249,7 +249,7 @@ theoremₛ Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : 
   have nw := read ⟨ω, sn.omega_mem⟩ sn.toEr_source_d.natural
   have eq : v = ω := congrArg Subtype.val (nv.eq_l (sn.ext.native_l I mn.1.2.1) nw)
   subst v
-  obtain_dep ⟨targetSpace,targetTree⟩ := Smap_d.tree_space_l hZF hw model.1 mn nt map
+  haveₛ⟨targetSpace,targetTree⟩ := Smap_d.tree_space_l hZF hw model.1 mn nt map
     (sn.algebra_l (ZF.modelsKP hZF)).pair (sn.algebra_l (ZF.modelsKP hZF)).union
     iw iY iF iS space closed
   haveₛ projection := cofinal.projection_l via []
@@ -295,12 +295,12 @@ theoremₛ Tg_run_code_d.shifted_strategy_l {ω c o C γ Z A r S X R w Y F a}
     (closed : Rr_truth_d I X R (tree_m (.bound 1) .newest) (Fin.cases S (fun _ : Fin 1 => F))) :
     ∃ K σ, Fseq_space_d I ω A K ∧ Fn0_d K A σ ∧
       ∀ x, Fn0_d ω A x → Gm_follows_d I false ω σ x → Tg_shifted_d hZF ω o c γ Y F S x := by
-  obtain_dep ⟨D, E, J, machine⟩ := fillₛ initial.choice_l via []
-  obtain_dep ⟨K, finite⟩ := ZF.fseq_space_exists_l I hZF hw A
-  obtain_dep ⟨σ, strategy, values⟩ := fillₛ machine.strategy_l via []
+  haveₛ⟨D, E, J, machine⟩ := initial.choice_l via []
+  haveₛ⟨K, finite⟩ := ZF.fseq_space_exists_l I hZF hw A
+  haveₛ⟨σ, strategy, values⟩ := machine.strategy_l via []
   refine ⟨K, σ, finite, strategy, fun x input follows => ?_⟩
-  obtain_dep ⟨H, sequence, names, played⟩ := fillₛ machine.sequence_l via []
-  obtain_dep ⟨U, tree, archive, columns⟩ := sequence.union_l hZF hw
+  haveₛ⟨H, sequence, names, played⟩ := machine.sequence_l via []
+  haveₛ⟨U, tree, archive, columns⟩ := sequence.union_l hZF hw
   exact_pack ⟨U 0, U 1, U 2, U 3, U 4, tree, by balance [sequence.critical_bound_l, columns] ,
     fun b wf => sequence.wf_projection_l hZF tree archive columns
     ho model names played input natural space closed (b := b) wf⟩

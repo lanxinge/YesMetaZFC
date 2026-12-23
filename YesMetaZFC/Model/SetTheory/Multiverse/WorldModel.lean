@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.Ambient
 import YesMetaZFC.Model.SetTheory.Multiverse.NativeTransport
 import YesMetaZFC.Model.SetTheory.Multiverse.SaturatedModels
 import YesMetaZFC.Model.SetTheory.Internal.WellFoundedSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 良基背景中的 ZFC 模型码
 
@@ -19,7 +20,7 @@ private theoremₛ gh_row_values_l (M : B.world_m) {n} (v : Fin n → B.model.Do
     (hf : B.model.IsSetFunctionFromTo B.pair_l f B.omega M.carrier) :
     ∃ a : Fin n → M.native_l.Domain, ∀ i, B.model.PairMember B.pair_l (v i) (a i).val f := by
   have value i : ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l (v i) x.val f := by
-    obtain_dep ⟨x,hx,h⟩ := hf.2.2 _ (hv i)
+    haveₛ⟨x,hx,h⟩ := hf.2.2 _ (hv i)
     exact ⟨⟨x,hx⟩,h⟩
   balance [Classical.axiomOfChoice]
 
@@ -46,7 +47,7 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
       read _ (.zf .union),read _ (.zf .powerSet),read _ (.zf .infinity),
       read _ (.zf .foundation),read _ .choice⟩
   · intro D F n r i f A hD hF hr hi hf hA
-    obtain_dep ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
+    haveₛ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
     obtainₛ a from gh_row_values_l M v hv ((hD f).mp hf)
     let ρ : Env M.native_l k := ⟨a,fun _ => ⟨A,hA⟩⟩
     let t (j : Fin k) : Term (k+1) := if v j = i then .newest else .bound j.succ
@@ -73,13 +74,13 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
       have v' := sem M.carrier M.rel D M.code g M.spec ext hD hg
         (Definitional.Env.substitute τ t) at_j
       exact v'.trans ((UnarySchema.read_open ψ closed ρ x).trans (Formula.satisfies_bind τ t φ)).symm
-    obtain_dep ⟨C, hc⟩ := ZF.separation_exists_d S D' ρ ⟨A,hA⟩
+    haveₛ⟨C, hc⟩ := ZF.separation_exists_d S D' ρ ⟨A,hA⟩
     refine ⟨C.val,C.property,fun x hx => (hc ⟨x,hx⟩).trans (and_congr_right fun _ => ?_)⟩
     refine ⟨fun ht => ?_,fun ⟨g,u,ht⟩ => (read ⟨x,hx⟩ g u).mp ht⟩
-    obtain_dep ⟨g,u,_⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi hx
+    haveₛ⟨g,u,_⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi hx
     exact ⟨g,u,(read ⟨x,hx⟩ g u).mpr ht⟩
   · intro D F n r i j f A hD hF hr hi hj ne hf hA total
-    obtain_dep ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
+    haveₛ⟨k,v,φ,_,hv,hφ,sem⟩ := sfm_decompile_l B.zf wf B.natural hF hr
     obtainₛ a from gh_row_values_l M v hv ((hD f).mp hf)
     let ρ : Env M.native_l k := ⟨a,fun _ => ⟨A,hA⟩⟩
     let t (l : Fin k) : Term (k+2) :=
@@ -99,8 +100,8 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
     let D' : BinarySchema k := {code := closedₛ[closed] ψ}
     have read (x y : M.native_l.Domain) :
         Sbin_d I M.carrier M.rel D F n r i j f x.val y.val ↔ D'.denote ρ x y := by
-      obtain_dep ⟨g,ug,fg⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi x.property
-      obtain_dep ⟨h,uh,fh⟩ := senv_update_exists_l I B.zf fg hj y.property
+      haveₛ⟨g,ug,fg⟩ := senv_update_exists_l I B.zf ((hD f).mp hf) hi x.property
+      haveₛ⟨h,uh,fh⟩ := senv_update_exists_l I B.zf fg hj y.property
       let τ := (ρ.push x).push y
       have at_l l : B.model.PairMember I (v l) ((t l).eval τ).val h := by
         by_cases eq : v l = i
@@ -118,10 +119,10 @@ theoremₛ gh_zfc_wf_l (wf : WellFounded B.model.mem) (M) (Z : M.native_l.Models
       exact (sbin_value_l I E ug uh).trans (v'.trans
         ((BinarySchema.read_open ψ closed ρ x y).trans (Formula.satisfies_bind τ t φ)).symm)
     obtainₛ C from ZF.collection_exists_d S D' ρ ⟨A,hA⟩ (fun x hx => by
-      obtain_dep ⟨y,hy,h⟩ := total x.val x.property hx
+      haveₛ⟨y,hy,h⟩ := total x.val x.property hx
       exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mp h⟩)
     refine ⟨C.val,C.property,fun x hx ha => ?_⟩
-    obtain_dep ⟨y,hy,ht⟩ := hC ⟨x,hx⟩ ha
+    haveₛ⟨y,hy,ht⟩ := hC ⟨x,hx⟩ ha
     exact ⟨y.val,y.property,hy,(read ⟨x,hx⟩ y).mpr ht⟩
 
 /-- 家族以实际集合码标记。在良基小图背景中，内部证书与外部 ZFC 模型性
@@ -133,7 +134,7 @@ noncomputable def Gh_family_d (B : Mv_bg_m.{u}) (c : B.model.Domain) : Prop :=
 theoremₛ gh_family_code_l (M) (h : Gh_family_d B M.code) :
     M.zfc_d B.omega ∧ Mv_saturated_d (model_l M.native_l) ∧
       ∃ e : Nat → M.native_l.Domain, Function.Surjective e := by
-  obtain_dep ⟨⟨c,X,R,hm⟩,h,z,s,n⟩ := h
+  haveₛ⟨⟨c,X,R,hm⟩,h,z,s,n⟩ := h
   cases M with
   | mk d Y S hk =>
     change c = d at h
@@ -143,8 +144,8 @@ theoremₛ gh_family_code_l (M) (h : Gh_family_d B M.code) :
 
 theoremₛ gh_family_inhabited_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (h : Consistent ZFC) : ∃ c, Gh_family_d (gh_sg_m hw) c := by
-  obtain_dep ⟨M,Z,S,N⟩ := gh_ccsm_exists_l (fo_theory ZFC) h
-  obtain_dep ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N
+  haveₛ⟨M,Z,S,N⟩ := gh_ccsm_exists_l (fo_theory ZFC) h
+  haveₛ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N
   have ZK := gh_mem_models_l e o m (gh_reduct_zfc_l M Z)
   have SK := gh_mem_sat_l e i o m (gh_reduct_sat_l M S)
   obtainₛ f from N

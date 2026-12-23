@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Semantics
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 序数算术的递归定理
 本层先提取序数算术共同使用的零、后继、极限三分支递归算子，并证明该算子在所有
@@ -48,8 +49,8 @@ namespace IsOrdinalOne
 theorem eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {left right : ℳ.Domain} (hLeft : ℳ.IsOrdinalOne left) (hRight : ℳ.IsOrdinalOne right) :
     left = right := by
-  obtain_dep ⟨leftZero, hLeftEmpty, hLeftSuccessor⟩ := hLeft
-  obtain_dep ⟨rightZero, hRightEmpty, hRightSuccessor⟩ := hRight
+  haveₛ⟨leftZero, hLeftEmpty, hLeftSuccessor⟩ := hLeft
+  haveₛ⟨rightZero, hRightEmpty, hRightSuccessor⟩ := hRight
   have hZeroEq : leftZero = rightZero := by balance [hExt.eq_of_empty_l]
   subst rightZero
   balance [SuccessorOf.eq]
@@ -69,8 +70,8 @@ theoremₛ not_successorLength {ℳ : Structure.{u}}
     {sequence previous : ℳ.Domain} (hZero : ℳ.IsZeroLengthSequence 𝕀 sequence)
     (hSuccessor : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous) :
     False := by
-  obtain_dep ⟨zero, hZeroSequence, hEmpty⟩ := hZero
-  obtain_dep ⟨predecessor, _, length, hLength, hSuccessorSequence, _⟩ := hSuccessor
+  haveₛ⟨zero, hZeroSequence, hEmpty⟩ := hZero
+  haveₛ⟨predecessor, _, length, hLength, hSuccessorSequence, _⟩ := hSuccessor
   have hLengthEq := IsSequenceOfLength.length_eq hExt hZeroSequence hSuccessorSequence
   subst length
   exact hEmpty predecessor hLength.predecessor_mem
@@ -80,8 +81,8 @@ theoremₛ not_limitLength ..
     {sequence limit} (hZero)
     (hLimit : ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence limit) :
     False := by
-  obtain_dep ⟨zero, hZeroSequence, hEmpty⟩ := hZero
-  obtain_dep ⟨length, hLimitOrdinal, hLimitSequence, _⟩ := hLimit
+  haveₛ⟨zero, hZeroSequence, hEmpty⟩ := hZero
+  haveₛ⟨length, hLimitOrdinal, hLimitSequence, _⟩ := hLimit
   have hLengthEq := IsSequenceOfLength.length_eq hExt hZeroSequence hLimitSequence
   subst length
   balance [hEmpty] via [hLimitOrdinal.2.1]
@@ -94,8 +95,8 @@ theoremₛ last_eq {ℳ : Structure.{u}}
     (hFirst : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence first)
     (hSecond : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence second) :
     first = second := by
-  obtain_dep ⟨firstPredecessor, hFirstOrdinal, firstLength, hFirstLength, hFirstSequence, hFirstValue⟩ := hFirst
-  obtain_dep ⟨secondPredecessor, _, secondLength, hSecondLength, hSecondSequence, hSecondValue⟩ := hSecond
+  haveₛ⟨firstPredecessor, hFirstOrdinal, firstLength, hFirstLength, hFirstSequence, hFirstValue⟩ := hFirst
+  haveₛ⟨secondPredecessor, _, secondLength, hSecondLength, hSecondSequence, hSecondValue⟩ := hSecond
   have hLengthEq := IsSequenceOfLength.length_eq hExt hFirstSequence hSecondSequence
   subst secondLength
   haveₛ hPredecessorEq := SuccessorOf.predecessor_eq via [hFirstLength, hSecondLength]
@@ -108,12 +109,11 @@ theoremₛ not_limitLength {ℳ : Structure.{u}}
     (hSuccessor : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous)
     (hLimit : ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence limit) :
     False := by
-  obtain_dep ⟨predecessor, hPredecessorOrdinal, length, hLength, hSuccessorSequence, _⟩ := hSuccessor
-  obtain_dep ⟨limitLength, hLimitOrdinal, hLimitSequence, _⟩ := hLimit
+  haveₛ⟨predecessor, hPredecessorOrdinal, length, hLength, hSuccessorSequence, _⟩ := hSuccessor
+  haveₛ⟨limitLength, hLimitOrdinal, hLimitSequence, _⟩ := hLimit
   have hLengthEq := IsSequenceOfLength.length_eq hExt hSuccessorSequence hLimitSequence
   subst limitLength
-  obtain_dep ⟨larger, hLargerMember, hPredecessorLarger⟩ :=
-    hLimitOrdinal.2.2 predecessor hLength.predecessor_mem
+  haveₛ⟨larger, hLargerMember, hPredecessorLarger⟩ := hLimitOrdinal.2.2 predecessor hLength.predecessor_mem
   rcases (hLength larger).mp hLargerMember with hLargerPredecessor | hSame
   · balance [hPredecessorOrdinal.wellOrder.linear.irrefl, hPredecessorOrdinal.transitive]
   · haveₛ hEq := hExt.eq_of_same_members .. hSame
@@ -128,8 +128,8 @@ theorem union_eq {ℳ : Structure.{u}}
     (hLeft : ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence left)
     (hRight : ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence right) :
     left = right := by
-  obtain_dep ⟨leftLength, _, hLeftSequence, leftRange, hLeftRange, hLeftUnion⟩ := hLeft
-  obtain_dep ⟨rightLength, _, hRightSequence, rightRange, hRightRange, hRightUnion⟩ := hRight
+  haveₛ⟨leftLength, _, hLeftSequence, leftRange, hLeftRange, hLeftUnion⟩ := hLeft
+  haveₛ⟨rightLength, _, hRightSequence, rightRange, hRightRange, hRightUnion⟩ := hRight
   have hLengthEq := IsSequenceOfLength.length_eq hExt hLeftSequence hRightSequence
   subst rightLength
   have hRangeEq := IsRangeOf.eq hExt hLeftRange hRightRange
@@ -163,7 +163,7 @@ theorem range_iff_recursionValue {ℳ : Structure.{u}}
     have hIndex : ℳ.mem index length := (hSequence.1.2.2 index).mpr ⟨value, hValue⟩
     exact_pack ⟨index, hIndex, by balance [hSequence.recursionValue_of_pairMember]⟩
   · rintro ⟨index, hIndex, hValue⟩
-    obtain_dep ⟨selected, hSelected⟩ := (hSequence.1.2.2 index).mp hIndex
+    haveₛ⟨selected, hSelected⟩ := (hSequence.1.2.2 index).mp hIndex
     have hSelectedValue := hSequence.recursionValue_of_pairMember hIndex hSelected
     balance via []
 end IsRecursiveSequence
@@ -190,8 +190,8 @@ theorem limit_range {ℳ : Structure.{u}}
           ∃ index, ℳ.mem index α ∧
             ℳ.IsRecursionValue 𝕀 operator index member) ∧
         ℳ.IsUnionOf value range := by
-  obtain_dep ⟨sequence, hSequence, hOutput⟩ := hValue
-  obtain_dep ⟨_, _, _, range, hRange, hUnion⟩ := hLimitStep hSequence hOutput
+  haveₛ⟨sequence, hSequence, hOutput⟩ := hValue
+  haveₛ⟨_, _, _, range, hRange, hUnion⟩ := hLimitStep hSequence hOutput
   exact_pack ⟨range, by balance [hSequence.range_iff_recursionValue], hUnion⟩
 end IsRecursionValue
 end Structure
@@ -199,7 +199,7 @@ namespace KP
 /-- KP 模型中任意对象都有后继。 -/
 theoremₛ exists_successor {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (predecessor : ℳ.Domain) :
     ∃ successor, ℳ.SuccessorOf successor predecessor := by
-  obtain_dep ⟨successor, hSuccessor⟩ := exists_insert hKP predecessor predecessor
+  haveₛ⟨successor, hSuccessor⟩ := exists_insert hKP predecessor predecessor
   refine ⟨successor, fun value => ?_⟩
   rw [hSuccessor value]
   exact ⟨fun h => h.elim Or.inl (fun hEq => hEq ▸ Or.inr fun _ => Iff.rfl),
@@ -207,7 +207,7 @@ theoremₛ exists_successor {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
 /-- KP 模型中存在序数一。 -/
 theoremₛ exists_ordinalOne .. (hKP) :
     ∃ one, ℳ.IsOrdinalOne one := by
-  obtain_dep ⟨zero, hZero⟩ := exists_empty hKP
+  haveₛ⟨zero, hZero⟩ := exists_empty hKP
   balance via [exists_successor hKP zero]
 /--
 KP 模型中，序数的后继仍是序数。
@@ -253,21 +253,20 @@ theoremₛ successor_isOrdinal .. (hKP)
         · exact Or.inl fun value => (hRightSame value).symm
   · intro subset hSubset hNonempty
     by_cases hHasPredecessorMember : ∃ value, ℳ.mem value subset ∧ ℳ.mem value predecessor
-    · obtain_dep ⟨intersection, hIntersection⟩ := intersection_exists_d hKP subset predecessor
+    · haveₛ⟨intersection, hIntersection⟩ := intersection_exists_d hKP subset predecessor
       have hIntersectionSubset : ℳ.MemberSubset intersection predecessor :=
         fun value hValue => ((hIntersection value).mp hValue).2
       have hIntersectionNonempty : ∃ value, ℳ.mem value intersection := by
-        obtain_dep ⟨value, hValueSubset, hValuePredecessor⟩ := hHasPredecessorMember
+        haveₛ⟨value, hValueSubset, hValuePredecessor⟩ := hHasPredecessorMember
         exact ⟨value, (hIntersection value).mpr ⟨hValueSubset, hValuePredecessor⟩⟩
-      obtain_dep ⟨candidate, hCandidate, hLeast⟩ :=
-        (fillₛ hPredecessor.wellOrder.least via [])
+      haveₛ⟨candidate, hCandidate, hLeast⟩ := hPredecessor.wellOrder.least via []
       have hCandidateData := (hIntersection candidate).mp hCandidate
       refine_pack ⟨candidate, hCandidateData.1, ?_⟩
       intro value hValueSubset
       rcases (hSuccessor value).mp (hSubset value hValueSubset) with hValuePredecessor | hSame
       · exact hLeast value <| (hIntersection value).mpr ⟨hValueSubset, hValuePredecessor⟩
       · exact Or.inr <| (hSame candidate).mpr hCandidateData.2
-    · obtain_dep ⟨candidate, hCandidate⟩ := hNonempty
+    · haveₛ⟨candidate, hCandidate⟩ := hNonempty
       have sameOfMem {x : ℳ.Domain} (hx : ℳ.mem x subset) : ℳ.SameMembers x predecessor := by
         rcases (hSuccessor x).mp (hSubset x hx) with hXP | hSame
         · exact False.elim <| hHasPredecessorMember ⟨x, hx, hXP⟩
@@ -277,7 +276,7 @@ theoremₛ successor_isOrdinal .. (hKP)
 /-- KP 模型中的序数一确实是序数。 -/
 theoremₛ ordinalOne_isOrdinal .. (hKP) {one} (hOne : ℳ.IsOrdinalOne one) :
     ℳ.IsOrdinal one := by
-  obtain_dep ⟨zero, hZero, hSuccessor⟩ := hOne
+  haveₛ⟨zero, hZero, hSuccessor⟩ := hOne
   balance [successor_isOrdinal, Structure.IsOrdinal.of_no_members]
 end KP
 namespace ZF
@@ -297,15 +296,14 @@ theoremₛ exists_range_of_setFunction {ℳ : Structure.{u}} (hZF : ℳ.Models S
   have hTotal : ∀ input, ℳ.mem input domain →
       ∃ output, (setCodedSchema 𝒞).denote env input output := by
     intro input hInput
-    obtain_dep ⟨output, hOutput⟩ := (hDomain input).mp hInput
+    haveₛ⟨output, hOutput⟩ := (hDomain input).mp hInput
     exact ⟨output, (hDenote input output).mpr hOutput⟩
   have hUnique : ∀ input, ℳ.mem input domain →
       ∀ first second, (setCodedSchema 𝒞).denote env input first →
         (setCodedSchema 𝒞).denote env input second → first = second := by
     intro input _ first second hFirst hSecond
     exact hFunction.2 input first second ((hDenote input first).mp hFirst) ((hDenote input second).mp hSecond)
-  obtain_dep ⟨range, hRange⟩ :=
-    (fillₛ exists_functionalImageOn via [hTotal])
+  haveₛ⟨range, hRange⟩ := exists_functionalImageOn via [hTotal]
   refine ⟨range, fun output => ?_⟩
   balance via []
 /-- ZF 中，极限长度函数序列具有值域之并。 -/
@@ -313,8 +311,8 @@ theoremₛ exists_limitLengthSequenceWithUnion .. (hZF)
     {𝒞} (𝕀)
     {sequence length} (hSequence : ℳ.IsSequenceOfLength 𝕀 sequence length) (hLimit : ℳ.IsLimitOrdinal length) :
     ∃ union, ℳ.IsLimitLengthSequenceWithUnion 𝕀 sequence union := by
-  obtain_dep ⟨range, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hSequence.2.1 hSequence.2.2
-  obtain_dep ⟨union, hUnion⟩ := KP.exists_union (ZF.modelsKP hZF) range
+  haveₛ⟨range, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hSequence.2.1 hSequence.2.2
+  haveₛ⟨union, hUnion⟩ := KP.exists_union (ZF.modelsKP hZF) range
   exact_pack ⟨union, length, hLimit, hSequence, range, hRange, hUnion⟩
 /--
 零、后继、极限三分支算子在所有超限序列上全定义且单值。
@@ -329,9 +327,9 @@ theoremₛ zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
         ∀ other, successorOperation previous other → other = output) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀
       (ℳ.IsZeroSuccessorLimitStep 𝕀 initialCondition successorOperation) := by
-  obtain_dep ⟨initial, hInitial, hInitialUnique⟩ := hInitialCondition
+  haveₛ⟨initial, hInitial, hInitialUnique⟩ := hInitialCondition
   intro sequence hSequence
-  obtain_dep ⟨length, hSequence⟩ := hSequence
+  haveₛ⟨length, hSequence⟩ := hSequence
   rcases Structure.IsOrdinal.classify hZF.1 hSequence.1 with hZero | hSuccessor | hLimit
   · have hZeroLength : ℳ.IsZeroLengthSequence 𝕀 sequence := ⟨length, hSequence, hZero⟩
     refine_pack ⟨initial, Or.inl ⟨hZeroLength, hInitial⟩, fun other hOther => ?_⟩
@@ -339,12 +337,12 @@ theoremₛ zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     · balance [hInitialUnique, hOther.2]
     · exact False.elim <| hZeroLength.not_successorLength hZF.1 hPrevious
     · exact False.elim <| hZeroLength.not_limitLength hZF.1 hOther
-  · obtain_dep ⟨predecessor, hPredecessorOrdinal, hLength⟩ := hSuccessor
+  · haveₛ⟨predecessor, hPredecessorOrdinal, hLength⟩ := hSuccessor
     have hPredecessorMem : ℳ.mem predecessor length := (hLength predecessor).mpr (Or.inr fun _ => Iff.rfl)
-    obtain_dep ⟨previous, hPreviousValue⟩ := (hSequence.2.2 predecessor).mp hPredecessorMem
+    haveₛ⟨previous, hPreviousValue⟩ := (hSequence.2.2 predecessor).mp hPredecessorMem
     have hSuccessorLength : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous :=
       ⟨predecessor, hPredecessorOrdinal, length, hLength, hSequence, hPreviousValue⟩
-    obtain_dep ⟨output, hOutput, hOutputUnique⟩ := hSuccessorOperation previous
+    haveₛ⟨output, hOutput, hOutputUnique⟩ := hSuccessorOperation previous
     refine_pack ⟨output, Or.inr (Or.inl ⟨previous, hSuccessorLength, hOutput⟩), fun other hOther => ?_⟩
     rcases hOther with hOther | ⟨otherPrevious, hOtherLength, hOtherOutput⟩ | hOther
     · exact False.elim <| hOther.1.not_successorLength hZF.1 hSuccessorLength
@@ -352,7 +350,7 @@ theoremₛ zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
       subst otherPrevious
       balance [hOutputUnique]
     · exact False.elim <| hSuccessorLength.not_limitLength hZF.1 hOther
-  · obtain_dep ⟨union, hLimitLength⟩ := fillₛ exists_limitLengthSequenceWithUnion via []
+  · haveₛ⟨union, hLimitLength⟩ := exists_limitLengthSequenceWithUnion via []
     refine_pack ⟨union, Or.inr (Or.inr hLimitLength), fun other hOther => ?_⟩
     rcases hOther with hOther | ⟨_, hPrevious, _⟩ | hOther
     · exact False.elim <| hOther.1.not_limitLength hZF.1 hLimitLength
@@ -368,7 +366,7 @@ private theorem classFunctionOnTransfiniteSequences_of_denote_iff
     (hIff : ∀ sequence output, step sequence output ↔ schema.denote env sequence output) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (schema.denote env) := by
   intro sequence hSequence
-  obtain_dep ⟨output, hOutput, hUnique⟩ := hStep sequence hSequence
+  haveₛ⟨output, hOutput, hUnique⟩ := hStep sequence hSequence
   exact_pack ⟨output, (hIff sequence output).mp hOutput,
     fun other hOther => hUnique other ((hIff sequence other).mpr hOther)⟩
 
@@ -390,7 +388,7 @@ private theoremₛ isClassFunctionOnOrdinals_of_recursionSchema
   }
   haveₛ hClass := transfiniteRecursion_isClassFunctionOnOrdinals via [hOp env rfl]
   intro right hRight
-  obtain_dep ⟨value, hValue, hUnique⟩ := hClass right hRight
+  haveₛ⟨value, hValue, hUnique⟩ := hClass right hRight
   exact_pack ⟨value, (hDenote env rfl right value).mp hValue,
     fun other hOther => hUnique other ((hDenote env rfl right other).mpr hOther)⟩
 
@@ -418,14 +416,14 @@ private theoremₛ recursionValue_zero_iff
     (hZero : ∀ member, ¬ ℳ.mem member zero) :
     ℳ.IsRecursionValue 𝕀 step zero value ↔ init value := by
   have forward {v : ℳ.Domain} (hV : ℳ.IsRecursionValue 𝕀 step zero v) : init v := by
-    obtain_dep ⟨sequence, hSequence, hOutput⟩ := hV
+    haveₛ⟨sequence, hSequence, hOutput⟩ := hV
     have hZeroLength : ℳ.IsZeroLengthSequence 𝕀 sequence := ⟨zero, hSequence.1, hZero⟩
     rcases (hStepIff sequence v).mp hOutput with hZ | ⟨_, hS, _⟩ | hL
     · exact hZ.2
     · exact False.elim <| hZeroLength.not_successorLength hExt hS
     · exact False.elim <| hZeroLength.not_limitLength hExt hL
   refine ⟨forward, fun hVal => ?_⟩
-  obtain_dep ⟨selected, hSelected⟩ := hExists
+  haveₛ⟨selected, hSelected⟩ := hExists
   have hEq : selected = value := hInitUnique (forward hSelected) hVal
   simpa [hEq] using hSelected
 
@@ -445,9 +443,9 @@ private theoremₛ recursionValue_successor_iff
       ∃ previous, ℳ.IsRecursionValue 𝕀 step predecessor previous ∧ succOp previous value := by
   have characterize {v : ℳ.Domain} (hV : ℳ.IsRecursionValue 𝕀 step successor v) :
       ∃ previous, ℳ.IsRecursionValue 𝕀 step predecessor previous ∧ succOp previous v := by
-    obtain_dep ⟨sequence, hSequence, hOutput⟩ := hV
+    haveₛ⟨sequence, hSequence, hOutput⟩ := hV
     have hPredecessorMem : ℳ.mem predecessor successor := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-    obtain_dep ⟨previous, hPrevious⟩ := (hSequence.1.2.2 predecessor).mp hPredecessorMem
+    haveₛ⟨previous, hPrevious⟩ := (hSequence.1.2.2 predecessor).mp hPredecessorMem
     have hSuccessorLength : ℳ.IsSuccessorLengthSequenceWithLast 𝕀 sequence previous :=
       ⟨predecessor, hPredecessor, successor, hSuccessor, hSequence.1, hPrevious⟩
     have hPreviousValue : ℳ.IsRecursionValue 𝕀 step predecessor previous :=
@@ -460,8 +458,8 @@ private theoremₛ recursionValue_successor_iff
     · exact False.elim <| hSuccessorLength.not_limitLength hExt hL
   refine ⟨characterize, ?_⟩
   rintro ⟨previous, hPrevious, hOut⟩
-  obtain_dep ⟨selected, hSelected⟩ := hExistsSucc
-  obtain_dep ⟨selectedPrevious, hSelectedPrevious, hSelectedOut⟩ := characterize hSelected
+  haveₛ⟨selected, hSelected⟩ := hExistsSucc
+  haveₛ⟨selectedPrevious, hSelectedPrevious, hSelectedOut⟩ := characterize hSelected
   have hPreviousEq := hPredUnique hSelectedPrevious hPrevious
   subst selectedPrevious
   have hSelectedEq := hSuccUnique hSelectedOut hOut
@@ -492,15 +490,15 @@ private theoremₛ recursionValue_limit_iff
     refine Structure.IsRecursionValue.limit_range hV ?_
       (fun index hIndex _ _ hF hS => hIndexUnique hIndex hF hS)
     intro sequence output hSequence hOutput
-    obtain_dep ⟨_, hCanonical⟩ := exists_limitLengthSequenceWithUnion hZF 𝕀 hSequence.1 hLimit
+    haveₛ⟨_, hCanonical⟩ := exists_limitLengthSequenceWithUnion hZF 𝕀 hSequence.1 hLimit
     rcases (hStepIff sequence output).mp hOutput with hZ | ⟨_, hS, _⟩ | hL
     · exact False.elim <| hZ.1.not_limitLength hZF.1 hCanonical
     · exact False.elim <| hS.not_limitLength hZF.1 hCanonical
     · exact hL
   refine ⟨characterize, ?_⟩
   rintro ⟨range, hRange, hUnion⟩
-  obtain_dep ⟨selected, hSelected⟩ := hExistsLimit
-  obtain_dep ⟨selectedRange, hSelectedRange, hSelectedUnion⟩ := characterize hSelected
+  haveₛ⟨selected, hSelected⟩ := hExistsLimit
+  haveₛ⟨selectedRange, hSelectedRange, hSelectedUnion⟩ := characterize hSelected
   have hRangeEq : range = selectedRange := by balance [hZF.1.eq_of_spec_l]
   subst selectedRange
   have hValueEq := Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
@@ -514,7 +512,7 @@ theoremₛ ordinalAdditionStep_isClassFunctionOnTransfiniteSequences
     hZF 𝕀 (fun output => output = left) (fun previous output => ℳ.SuccessorOf output previous)
     ⟨left, rfl, fun _ hOther => hOther⟩
     fun previous => by
-      obtain_dep ⟨output, hOutput⟩ := KP.exists_successor (ZF.modelsKP hZF) previous
+      haveₛ⟨output, hOutput⟩ := KP.exists_successor (ZF.modelsKP hZF) previous
       exact ⟨output, hOutput, fun _ hOther => Structure.SuccessorOf.eq hZF.1 hOther hOutput⟩
   simpa [Structure.IsZeroSuccessorLimitStep, Structure.IsOrdinalAdditionStep] using! hStep
 /--
@@ -554,7 +552,7 @@ theoremₛ ordinalAddition_existsUnique
 theoremₛ ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
     .. (hZF) (𝕀 left) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsOrdinalMultiplicationStep 𝕀 left) := by
-  obtain_dep ⟨zero, hZero⟩ := KP.exists_empty (ZF.modelsKP hZF)
+  haveₛ⟨zero, hZero⟩ := KP.exists_empty (ZF.modelsKP hZF)
   by_cases hLeft : ℳ.IsOrdinal left
   · have hStep := zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
       hZF 𝕀 (fun output => ∀ value, ¬ ℳ.mem value output)
@@ -562,7 +560,7 @@ theoremₛ ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
       ⟨zero, hZero, fun _ hOther => hZF.1.eq_of_empty_l hOther hZero⟩
       fun previous => ordinalAddition_existsUnique hZF 𝕀 previous hLeft
     intro sequence hSequence
-    obtain_dep ⟨output, hOutput, hUnique⟩ := hStep sequence hSequence
+    haveₛ⟨output, hOutput, hUnique⟩ := hStep sequence hSequence
     refine_pack ⟨output, Or.inr ⟨hLeft, hOutput⟩, fun other hOther => ?_⟩
     rcases hOther with hOutside | hIn
     · balance [False.elim, hOutside.1]
@@ -613,7 +611,7 @@ theoremₛ ordinalExponentiationStep_isClassFunctionOnTransfiniteSequences
     {𝒞} (𝕀)
     {base} (hBase : ℳ.IsOrdinal base) :
     ℳ.IsClassFunctionOnTransfiniteSequences 𝕀 (ℳ.IsOrdinalExponentiationStep 𝕀 base) := by
-  obtain_dep ⟨one, hOne⟩ := KP.exists_ordinalOne (ZF.modelsKP hZF)
+  haveₛ⟨one, hOne⟩ := KP.exists_ordinalOne (ZF.modelsKP hZF)
   have hStep := zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     hZF 𝕀 ℳ.IsOrdinalOne (fun previous output => ℳ.IsOrdinalMultiplication 𝕀 output previous base)
     ⟨one, hOne, fun _ hOther => Structure.IsOrdinalOne.eq hZF.1 hOther hOne⟩

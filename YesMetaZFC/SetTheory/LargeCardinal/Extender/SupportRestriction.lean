@@ -23,52 +23,61 @@ variable {ρ σ τ γ₀ Y₀ S₀ W₀ D₀ U₀ A₀ X₀ V₀ H₀ d₀ b₀ 
 variable {π κ ν θ τ' h' L' N' ι G' T₀ α' δ' C' R' p' q' : M.Domain}
 variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ C₀ C₁ r₁ e₀ e₁ G₀ G₁ J₀ J₁ : M.Domain}
 
+section
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d P b V)
-    (agree : Ra_agree_d d V X) (oa : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
-    (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
-include hw ob lv agree oa lx base raw col
+    (dv : M.mem d V) (vx : M.MemberSubset V X) (va : M.MemberSubset V A)
+    (sections : ∀ f, M.mem f A → Ra_closed_d f V)
+    (base : Ew_source_d k ω d ζ H F) (sep : Ew_separates_d ω d ζ A X F)
+    (raw : Ew_raw_d ω d ζ A X F G R) (col : Wc_map_d G R Y J)
+include hw ob lv dv vx va sections base sep raw col
 
-theoremₛ Ew_raw_d.restriction_l (low : Ew_raw_d ω d ζ V F G₀ R') :
+theoremₛ Ew_raw_d.restriction_l (low : Ew_raw_d ω d ζ V V F G₀ R') :
     ∃ U L, Wc_map_d G₀ R' U L ∧ ∀ p x, Rd_entry_d p x L ↔ M.mem p G₀ ∧ Rd_entry_d p x J := by
-  have dx := agree.sub _ agree.index
-  haveₛ src := ja_generated_source_l via []
+  have src := ja_generated_source_l Z hw ob lv dv
   have sub : M.MemberSubset G₀ G := fun p h =>
-    (raw.node p).mpr (((low.node p).mp h).enlarge_l agree.sub agree.sub)
+    (raw.node p).mpr (((low.node p).mp h).enlarge_l va vx)
   obtainₛ L,res := ⟪J ↾ G₀⟫ using I
   have fn := res.isSetFunctionFromTo (fn0_function_l k col.function) sub
   obtainₛ U,ran := ⟪ranₛ(L)⟫ via fn
   have onto x (xu : M.mem x U) : ∃ p, M.mem p G₀ ∧ Rd_entry_d p x L := by
-    obtain_dep ⟨p,px⟩ := (ran x).mp xu
+    haveₛ⟨p,px⟩ := (ran x).mp xu
     exact ⟨p,fn.input_mem_of_pairMember px,px⟩
   have equation p (pg : M.mem p G₀) x (px : Rd_entry_d p x L) y :
       M.mem y x ↔ ∃ q, M.mem q G₀ ∧ Rd_entry_d q p R' ∧ Rd_entry_d q y L := by
     have a := ((res.2 p x).mp px).2
     constructor
     · intro yx
-      obtain_dep ⟨r,rg,rp,ry⟩ := ((col.graph_l.2 p x a).2.2 y).mp yx
+      haveₛ⟨r,rg,rp,ry⟩ := ((col.graph_l.2 p x a).2.2 y).mp yx
       have nr := (raw.node r).mp rg
       have cmp := ((raw.edge r p).mp rp).2.2
-      obtain_dep ⟨q,nq,eq⟩ := fillₛ nr.below_l via [(low.node p).mp pg]
+      haveₛ⟨q,nq,eq⟩ := nr.below_l Z src sections base lv ((low.node p).mp pg) cmp
       have qg := (low.node _).mpr nq
-      obtain_dep ⟨z,_,qz⟩ := col.function.2.1 q (sub _ qg)
-      obtain rfl := (raw.equal_l Z hw oa lx dx base col ry qz).mpr eq
+      haveₛ⟨z,_,qz⟩ := col.function.2.1 q (sub _ qg)
+      obtain rfl := (raw.equal_l Z hw base sep col ry qz).mpr eq
       exact ⟨q,qg,(low.edge q p).mpr ⟨qg,pg,nr.left_l Z eq base hw cmp⟩,(res.2 q y).mpr ⟨qg,qz⟩⟩
     · rintro ⟨q,_,qp,qy⟩
-      exact (raw.member_l Z hw oa lx dx base col ((res.2 q y).mp qy).2 a).mpr
+      exact (raw.member_l Z hw base sep col ((res.2 q y).mp qy).2 a).mpr
         ((low.edge q p).mp qp).2.2
   refine ⟨U,L,⟨?_,(fn0_of_function_l k fn).retarget_l (fun p x px => (ran x).mpr ⟨p,px⟩),
     onto,fun p pg x _ px y _ => equation p pg x px y⟩,res.2⟩
   intro x xu y yx
-  obtain_dep ⟨p,pg,px⟩ := onto x xu
-  obtain_dep ⟨q,_,_,qy⟩ := (equation p pg x px y).mp yx
+  haveₛ⟨p,pg,px⟩ := onto x xu
+  haveₛ⟨q,_,_,qy⟩ := (equation p pg x px y).mp yx
   exact (ran y).mpr ⟨q,qy⟩
 
-theoremₛ Ew_raw_d.low_l (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
+end
+
+theoremₛ Ew_raw_d.low_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d P b V)
+    (agree : Ra_agree_d d V X) (oa : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
+    (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
+    (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
     (old : Ew_source_d k ω d ζ V F) (trace : Eg_trace_d ω d ζ V π F)
-    (np : Ew_node_d ω d ζ V p) : Rd_entry_d p x J ↔ Eg_denote_d ω V π d ζ V p x := by
-  obtain_dep ⟨G₀,R',low⟩ := ew_raw_l Z hw d ζ V F
-  obtain_dep ⟨U,L,r,res⟩ := fillₛ raw.restriction_l via []
-  obtain_dep ⟨T,H,_,h,read⟩ := fillₛ low.interpret_l via [agree.small]
+    (np : Eg_word_d ω V d ζ V p) : Rd_entry_d p x J ↔ Eg_denote_d ω V π d ζ V p x := by
+  haveₛ⟨G₀,R',low⟩ := ew_raw_l Z hw d ζ V V F
+  have sec := agree.sections_l Z (ja_value_closed_l K ob lv).1 (ja_value_closed_l K oa lx).1
+  have sep := ew_zero_separates_l Z hw oa lx (agree.sub _ agree.index) base
+  haveₛ⟨U,L,r,res⟩ := raw.restriction_l Z hw ob lv agree.index agree.sub agree.sub sec base sep col low
+  haveₛ⟨T,H,_,h,read⟩ := low.interpret_l via [agree.small]
   obtain rfl := r.graph_unique_l Z h
   exact ((res p x).trans (and_iff_right ((low.node p).mpr np))).symm.trans (read p x)
 

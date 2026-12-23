@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureSupportIndex
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 外部函数沿有限支撑迭代的良基性
 -/
@@ -42,20 +43,20 @@ theoremₛ external_wf_l {A H D E}
     readₛ dj_outer_label_sat_l Z ..
   refine nm_labeled_wf_l C (X := A) hw dst.ordinal sample φ ρ ?_ ?_ ?_
   · intro p pd
-    obtain_dep ⟨g, gh, ξ, xb, pair⟩ := (prod p).mp pd
-    obtain_dep ⟨n, P, F, s, F', label⟩ := fillₛ h.index_label_l via [Z]
-    obtain_dep ⟨B, comp⟩ := cp0_exists_l k label.2.2.2.2.1 (fam g gh)
-    obtain_dep ⟨t, tag⟩ := I.total B s
+    haveₛ⟨g, gh, ξ, xb, pair⟩ := (prod p).mp pd
+    haveₛ⟨n, P, F, s, F', label⟩ := h.index_label_l via [Z]
+    haveₛ⟨B, comp⟩ := cp0_exists_l k label.2.2.2.2.1 (fam g gh)
+    haveₛ⟨t, tag⟩ := I.total B s
     exact ⟨t, (read p t).mpr ⟨g, ξ, n, P, F, s, F', B, pair, fam g gh, label, comp, tag⟩⟩
   · intro p t pt
-    obtain_dep ⟨_, _, n, P, _, s, _, B, _, _, ⟨hn, _, _, sp, _, ss, _⟩, comp, tag⟩ := (read p t).mp pt
+    haveₛ⟨_, _, n, P, _, s, _, B, _, _, ⟨hn, _, _, sp, _, ss, _⟩, comp, tag⟩ := (read p t).mp pt
     exact ⟨B, s, n, tag, hn, ss.1, fun w fw => comp.1.2.1 w ((sp w).mpr (fn0_function_l k fw))⟩
   · intro p q t u pq pt qu
-    obtain_dep ⟨g, ξ, n, P, F, s, F', B, ps, fg, a, comp, ts⟩ := (read p t).mp pt
-    obtain_dep ⟨h', η, m, D, J, v, J', T, qv, fh, b, comp', uv⟩ := (read q u).mp qu
-    obtain_dep ⟨hn, px, _, sp, ff, ss, ff', sx⟩ := a
-    obtain_dep ⟨hm, dx, _, sd, fj, vv, jj', vy⟩ := b
-    obtain_dep ⟨_, _, ee, xy, color⟩ := fillₛ edges via []
+    haveₛ⟨g, ξ, n, P, F, s, F', B, ps, fg, a, comp, ts⟩ := (read p t).mp pt
+    haveₛ⟨h', η, m, D, J, v, J', T, qv, fh, b, comp', uv⟩ := (read q u).mp qu
+    haveₛ⟨hn, px, _, sp, ff, ss, ff', sx⟩ := a
+    haveₛ⟨hm, dx, _, sd, fj, vv, jj', vy⟩ := b
+    haveₛ⟨_, _, ee, xy, color⟩ := edges via []
     exact fillₛ h.relation_edge_l via []
 
 end Dj_history_d

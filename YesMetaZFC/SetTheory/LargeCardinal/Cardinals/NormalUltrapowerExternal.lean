@@ -11,17 +11,17 @@ include hU
 omit hU in
 private theoremₛ nu_pred_symm_l {f g : Nu_rep_m I₀ κ} (h : Nu_pred_atom_d I₀ U Eq f g) :
     Nu_pred_atom_d I₀ U Eq g f := by
-  obtain_dep ⟨A,hA,eq⟩ := h
+  haveₛ⟨A,hA,eq⟩ := h
   exact ⟨A,hA,fun i hi => (eq i hi).elim fun x ⟨y,ix,iy,e⟩ => ⟨y,x,iy,ix,e.symm⟩⟩
 
 private theoremₛ nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g' : Nu_rep_m I₀ κ}
     (h : Nu_pred_atom_d I₀ U P f g) (hf : Nu_pred_atom_d I₀ U Eq f f')
     (hg : Nu_pred_atom_d I₀ U Eq g g') : Nu_pred_atom_d I₀ U P f' g' := by
-  obtain_dep ⟨A,hA,a⟩ := h
-  obtain_dep ⟨B,hB,b⟩ := hf
-  obtain_dep ⟨C,hC,c⟩ := hg
-  obtain_dep ⟨D,hD,dA,dB⟩ := hU.directed A B hA hB
-  obtain_dep ⟨E,hE,eD,eC⟩ := hU.directed D C hD hC
+  haveₛ⟨A,hA,a⟩ := h
+  haveₛ⟨B,hB,b⟩ := hf
+  haveₛ⟨C,hC,c⟩ := hg
+  haveₛ⟨D,hD,dA,dB⟩ := hU.directed A B hA hB
+  haveₛ⟨E,hE,eD,eC⟩ := hU.directed D C hD hC
   refine ⟨E,hE,fun i hi => ?_⟩
   balance via [f.function, g.function]
 
@@ -59,7 +59,7 @@ private theoremₛ nu_pred_const_atom_l {P : M.Domain → M.Domain → Prop} {x 
   refine ⟨?_,fun h => ⟨κ,hU.top,fun i hi => ⟨x,y,hf i hi,hg i hi,h⟩⟩⟩
   rintro ⟨A,hA,read⟩
   obtainₛ i from hU.proper A hA
-  obtain_dep ⟨a,b,ia,ib,ab⟩ := read i hi
+  haveₛ⟨a,b,ia,ib,ab⟩ := read i hi
   have iκ := hU.bounds A hA i hi
   exact (f.function.2 i a x ia (hf i iκ)) ▸ (g.function.2 i b y ib (hg i iκ)) ▸ ab
 
@@ -81,7 +81,7 @@ noncomputable defₛ nu_pred_structure_l (z) : Structure.{u} where
   mem := nu_pred_member_d I₀ hU
   nonempty := by
     obtain ⟨x⟩ := M.nonempty
-    obtain_dep ⟨q,_⟩ := nu_pred_image_total_l I₀ hU z x
+    haveₛ⟨q,_⟩ := nu_pred_image_total_l I₀ hU z x
     exact ⟨q⟩
 
 section
@@ -119,10 +119,10 @@ theoremₛ nu_pred_models_zfc_l : (N).Models ZFC := by
         let φ : Formula 0 2 := st_eq_m (.bound 0) (.bound 1)
         have holds := (nu_pred_los_l hU CM φ (st_eq_closed_l _ _ rfl rfl) r ρ (fun _ => rfl) o).mp
           ((source_core_sat_l (Formula.extensionalEq (.bound 0) (.bound 1)) ρ).mpr same)
-        obtain_dep ⟨A,hA,truth⟩ := holds
+        haveₛ⟨A,hA,truth⟩ := holds
         apply (nu_pred_class_eq_l I hU f g).mpr
         refine ⟨A,hA,fun i hi => ?_⟩
-        obtain_dep ⟨w,hw,h⟩ := truth i hi
+        haveₛ⟨w,hw,h⟩ := truth i hi
         exact ⟨w 0,w 1,hw 0,hw 1,(st_eq_sat_l Z.1 (⟨w,fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
   · intro s hs free
     obtain ⟨o⟩ := M.nonempty
@@ -146,7 +146,7 @@ theoremₛ nu_pred_elementary_l .. (φ closed)
   constructor
   · rintro ⟨A,hA,truth⟩
     obtainₛ i from hU.proper A hA
-    obtain_dep ⟨w,hw,yes⟩ := truth i hi
+    haveₛ⟨w,hw,yes⟩ := truth i hi
     have same : w = ρ.bound := funext fun j => (r j).function.2 i (w j) (ρ.bound j) (hw j)
       ((hr j).1 i (hU.bounds A hA i hi))
     balance [Iff.mp, source_core_sat_l, pure_closed_env_l]

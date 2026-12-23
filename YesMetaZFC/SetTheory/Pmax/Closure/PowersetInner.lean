@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericHereditaryDecode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一不可数幂集生成的相对构造模型读回小档案和 NS -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,10 +23,10 @@ theoremₛ cl_la_nested_l {S T x} (tr) (tL : La_d S T) (xL : La_d T x) :
   have native : N.Models KPi := ZF.models_kpi_l (la_model_zf_l S Z tr)
   have ei : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have full := cl_la_member_full_l Z tr
-  obtain_dep ⟨α,Y,layer,xy⟩ := xL
+  haveₛ⟨α,Y,layer,xy⟩ := xL
   let a : N.Domain := ⟨α,la_ordinal_l S K₀ tr layer.1⟩
   let t : N.Domain := ⟨T,tL⟩
-  obtain_dep ⟨V,val⟩ := ja_value_exists_l (M := N) t native a
+  haveₛ⟨V,val⟩ := ja_value_exists_l (M := N) t native a
   have outer := ja_value_image_l (M := N) (N := M) Subtype.val ei full val
   have eq : V.val = Y := ja_value_unique_l T K₀ outer layer.2
   have vL : La_d S Y := eq ▸ V.property
@@ -57,20 +58,19 @@ theoremₛ cl_lpowerset_archive_l {ω Ω μ P S H NS}
     constructor
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (full H₀ x).mp hx
-      obtain_dep ⟨b,bd,ba⟩ := (rh a).mp ha
-      obtain_dep ⟨L,ν,F,E,R,r,V,f,_,code,iso,ra⟩ :=
-        cl_hvalue_image_l Z k e ei full ba
+      haveₛ⟨b,bd,ba⟩ := (rh a).mp ha
+      haveₛ⟨L,ν,F,E,R,r,V,f,_,code,iso,ra⟩ := cl_hvalue_image_l Z k e ei full ba
       obtainₛ g, gg := ⟪invₛ(f)⟫ via (iso.bijection_l K)
       obtainₛ h, hh := ⟪E ↪ (e Ω₀)⟫ using I via code.1
       exact (layer _).mpr (ZF.hmem_of_transitive_l I Z iso.transitive (iso.function.bound_l ra).2 Ωμ
         (ZF.exists_compositionInjection Z I gg.1 hh))
     · intro hx
-      obtain_dep ⟨V,ν,tc,νμ,a,aa⟩ := (layer x).mp hx
-      obtain_dep ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
-      obtain_dep ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,read,iso,rx,tx⟩ := cl_hsmall_encode_l Z hw hΩ zero
+      haveₛ⟨V,ν,tc,νμ,a,aa⟩ := (layer x).mp hx
+      haveₛ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
+      haveₛ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,read,iso,rx,tx⟩ := cl_hsmall_encode_l Z hw hΩ zero
         ⟨V,tc,ZF.exists_compositionInjection Z I aa bb⟩
       obtain ⟨b,bp,rfl⟩ := (full p B).mp ((pow B).mpr bΩ)
-      obtain_dep ⟨y,ey,hy,_⟩ := cl_hsmall_decode_l Z k e ei full (ZF.separates_l W) (z := z₀) (B := b) ord sq read iso rx tx
+      haveₛ⟨y,ey,hy,_⟩ := cl_hsmall_decode_l Z k e ei full (ZF.separates_l W) (z := z₀) (B := b) ord sq read iso rx tx
       exact (full H₀ x).mpr ⟨y,(rh y).mpr ⟨b,(rd b).mpr ⟨bp,y,hy⟩,hy⟩,ey⟩
   refine ⟨hEq ▸ H₀.property,?_⟩
   let ξ := envₛ[p, Ω₀]
@@ -90,7 +90,7 @@ theoremₛ cl_lpowerset_archive_l {ω Ω μ P S H NS}
     · rintro ⟨T,_,cl,dis⟩
       exact (ns (e b)).mpr ⟨BΩ,T,cl,dis⟩
     · intro h
-      obtain_dep ⟨_,T,cl,dis⟩ := (ns (e b)).mp h
+      haveₛ⟨_,T,cl,dis⟩ := (ns (e b)).mp h
       exact ⟨T,(pow T).mpr cl.1.1,cl,dis⟩
   obtain ⟨NS₀,rn⟩ := KP.separation_exists_d k χ ξ p
   have ne : e NS₀ = NS := Z.1.eq_of_same_members _ _ fun x => by
@@ -116,7 +116,7 @@ theoremₛ cl_lpowerset_real_seed_l {ω Ω μ P S H B T}
   have full := cl_la_member_full_l Z seed.1
   let w : N.Domain := ⟨ω,la_ordinal_l S K₀ seed.1 (hw.isOrdinal K)⟩
   have ow : N.IsOmega w := la_omega_l S Z seed.1 hw
-  obtain_dep ⟨b,bb⟩ := baire_exists_l (kp_pair_l k) W ow
+  haveₛ⟨b,bb⟩ := baire_exists_l (kp_pair_l k) W ow
   have real (a : N.Domain) : Fn0_d w w a ↔ Fn0_d ω ω (e a) := by
     transferₛ via e
   obtainₛ i, idω := ⟪idₛ(ω)⟫ using I
@@ -139,7 +139,7 @@ theoremₛ cl_lpowerset_real_seed_l {ω Ω μ P S H B T}
       have xH := ZF.h_subsets_l I Z lim layer lH x (fun p hp => (prod p).mpr (fn.1 p hp))
       let a : N.Domain := ⟨x,la_transitive_l S K₀ seed.1 hL xH⟩
       exact (full b x).mpr ⟨a,(bb.2 a).mpr (fn0_function_l k ((real a).mpr fn)),rfl⟩
-  obtain_dep ⟨s,ts⟩ := ZF.tc_exists_l (kp_pair_l k) W b
+  haveₛ⟨s,ts⟩ := ZF.tc_exists_l (kp_pair_l k) W b
   obtainₛ j, idw := ⟪idₛ(w)⟫ using (kp_pair_l k)
   have nonempty : ∃ r, N.mem r b := ⟨j,(bb.2 j).mpr idw.1.1⟩
   have shape := (rf_seed0_iff_l k (ow.transitive k) (fun x hx => fn0_of_function_l k ((bb.2 x).mp hx)) nonempty).mpr ts

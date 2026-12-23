@@ -24,21 +24,21 @@ theoremₛ reflect_l {x} (xy : M.mem x Y) :
   have ly := cut.level_l C
   have cl := (ja_value_closed_l K cut.limit.1 ly).1
   have st := cut.iterable.stage_l Z
-  obtain_dep ⟨T, W, p, a, L, S, ty, tt, xt, wy, ly', py, oa, ord, seed, gen⟩ := cut.generated_l C hw wk xy
-  obtain_dep ⟨r, tw⟩ := I.total T W
-  obtain_dep ⟨s, lp⟩ := I.total L p
-  obtain_dep ⟨q, rs⟩ := I.total r s
+  haveₛ⟨T, W, p, a, L, S, ty, tt, xt, wy, ly', py, oa, ord, seed, gen⟩ := cut.generated_l C hw wk xy
+  haveₛ⟨r, tw⟩ := I.total T W
+  haveₛ⟨s, lp⟩ := I.total L p
+  haveₛ⟨q, rs⟩ := I.total r s
   have ry := cl .opair T W T ty wy ty r (rd_opair_value_l Z.1 tw)
   have sy := cl .opair L p L ly' py ly' s (rd_opair_value_l Z.1 lp)
   have qy := cl .opair r s r ry sy ry q (rd_opair_value_l Z.1 rs)
-  obtain_dep ⟨H, B, _, _, d, _, core, db, lb, trace, _, _, _⟩ := cut.core_l C hw wk qy
-  obtain_dep ⟨_, _, _, start, _, _, hull⟩ := core.hull
+  haveₛ⟨H, B, _, _, d, _, core, db, lb, trace, _, _, _⟩ := cut.core_l C hw wk qy
+  haveₛ⟨_, _, _, start, _, _, hull⟩ := core.hull
   obtain ⟨rh, sh⟩ := core.unpair_l Z ly (hull.1 q ((start q).mpr (.inr rfl))) rs
   obtain ⟨th, wh⟩ := core.unpair_l Z ly rh tw
   obtain ⟨lh, ph⟩ := core.unpair_l Z ly sh lp
   have sub := core.contains_l Z hw cut.limit.1 ly (st.ordinal.transitive ω wk) oa ord seed gen th wh lh ph
   refine ⟨B, ja_value_mem_l K db lb ly, fun φ ρ par v vy test => ?_⟩
-  obtain_dep ⟨w, wb, mark, val⟩ := core.reflect_l Z hw cut.limit.1 ly tt sub φ ρ
+  haveₛ⟨w, wb, mark, val⟩ := core.reflect_l Z hw cut.limit.1 ly tt sub φ ρ
     (fun i => tt x xt _ (par i)) vy test
   exact ⟨w, wb, fun vv => (trace.1 w (mark vv)).2, val⟩
 
@@ -48,12 +48,12 @@ theoremₛ reflect_family_l .. (xy) {n} (ρ : Env M n)
       ∃ w, M.mem w B ∧ (M.mem z V → M.mem w V) ∧ φ.denote ρ i w := by
   have ly := cut.level_l C
   have cl := (ja_value_closed_l K cut.limit.1 ly).1
-  obtain_dep ⟨T, ty, tt, xt⟩ := ja_transitive_enclosure_l Z ly xy
-  obtain_dep ⟨D, dy, _, td, all⟩ := rd_finite_enclosed_l k cl ty tt (List.ofFn ρ.bound) (by
+  haveₛ⟨T, ty, tt, xt⟩ := ja_transitive_enclosure_l Z ly xy
+  haveₛ⟨D, dy, _, td, all⟩ := rd_finite_enclosed_l k cl ty tt (List.ofFn ρ.bound) (by
     intro p hp
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hp
     balance [ja_transitive_enclosure_l Z ly, par])
-  obtain_dep ⟨B, by', reflect⟩ := cut.reflect_l C hw wk dy
+  haveₛ⟨B, by', reflect⟩ := cut.reflect_l C hw wk dy
   refine ⟨B, by', fun φ i ix => ?_⟩
   let ψ : Delta0UnarySchema (n+1) := { code := φ.code, delta0 := φ.delta0 }
   exact reflect ψ (ρ.push i) (Fin.cases (td i (tt x xt i ix)) (fun j => all _ (List.mem_ofFn.mpr ⟨j, rfl⟩)))
@@ -61,7 +61,7 @@ theoremₛ reflect_family_l .. (xy) {n} (ρ : Env M n)
 theoremₛ collect_l .. (xy) {n} (φ : Delta0BinarySchema n) (ρ par)
     (total : ∀ i, M.mem i x → ∃ z, M.mem z Y ∧ φ.denote ρ i z) :
     ∃ B, M.mem B Y ∧ ∀ i, M.mem i x → ∃ z, M.mem z B ∧ φ.denote ρ i z := by
-  obtain_dep ⟨B, by', reflect⟩ := fillₛ cut.reflect_family_l via []
+  haveₛ⟨B, by', reflect⟩ := cut.reflect_family_l via []
   refine ⟨B, by', fun i ix => ?_⟩
   balance [via] via [total i ix]
 

@@ -38,7 +38,7 @@ theoremₛ Fe_stage_d.subset_l {V A q Q B C} (h : Fe_stage_d V A q Q B) (fn) :
 theoremₛ Fe_stage_d.mono_l {V A q Q Q' B B'}
     (h) (h' : Fe_stage_d V A q Q' B') (sub : E.MemberSubset Q Q') : E.MemberSubset B B' := by
   intro x hx
-  obtain_dep ⟨f,hf,edge,a,ha,fn⟩ := (h x).mp hx
+  haveₛ⟨f,hf,edge,a,ha,fn⟩ := (h x).mp hx
   exact (h' x).mpr ⟨f,hf,edge,a,sub a ha,fn⟩
 
 theoremₛ fe_stage_read_l (hZF : M.Models ZF) (hE : Extensional E)
@@ -50,7 +50,7 @@ theoremₛ fe_stage_read_l (hZF : M.Models ZF) (hE : Extensional E)
       Fe_bounded_d hZF V r ∧ M.mem r.condition Q ∧ Rd_entry_d (e r.graph) x q := by
   constructor
   · intro hx
-    obtain_dep ⟨f,hf,edge,a,ha,fn⟩ := (stage x).mp hx
+    haveₛ⟨f,hf,edge,a,ha,fn⟩ := (stage x).mp hx
     obtain ⟨r,bounded,rfl⟩ := (quot.representatives f).mp hf
     have same := fn.domain_eq_l hE ((fe_fn_image_l hZF.1 hE e inj full r.condition V r.graph).mp bounded.2)
     exact ⟨r,bounded,(image_member_l e inj full).mp (same ▸ ha),edge⟩

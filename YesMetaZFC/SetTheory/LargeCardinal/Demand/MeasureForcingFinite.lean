@@ -26,7 +26,7 @@ theoremₛ rq_words_image_l {ω n P X}
     obtain ⟨a,ax,rfl⟩ := (ef X v).mp xv
     balance [Iff.mp, rq_fn_image_l, xx]
   · intro fv
-    obtain_dep ⟨k,a,_,fa,kn,av⟩ := fillₛ image_finite_function_pull_l via
+    haveₛ⟨k,a,_,fa,kn,av⟩ := image_finite_function_pull_l via
       [(image_member_l e ei ef).mpr nw, fn0_function_l (ZF.modelsKP ZN) fv]
     have eq := ei kn
     subst k
@@ -42,12 +42,12 @@ theoremₛ rq_zip_image_l {s v q} (fs : M.IsSetRelation I s)
   · intro z i p
     constructor
     · intro ip
-      obtain_dep ⟨i₀,p₀,h,rfl,rfl⟩ := (image_entries_l e ef fq i p).mp ip
-      obtain_dep ⟨a,b,ia,ib,ab⟩ := (z i₀ p₀).mp h
+      haveₛ⟨i₀,p₀,h,rfl,rfl⟩ := (image_entries_l e ef fq i p).mp ip
+      haveₛ⟨a,b,ia,ib,ab⟩ := (z i₀ p₀).mp h
       exact ⟨e a,e b,(en i₀ a s).mp ia,(en i₀ b v).mp ib,image_kpair_l e ef ab⟩
     · rintro ⟨a,b,ia,ib,ab⟩
-      obtain_dep ⟨i₀,a₀,ia₀,rfl,rfl⟩ := (image_entries_l e ef fs i a).mp ia
-      obtain_dep ⟨i₁,b₀,ib₀,eq,rfl⟩ := (image_entries_l e ef fv (e i₀) b).mp ib
+      haveₛ⟨i₀,a₀,ia₀,rfl,rfl⟩ := (image_entries_l e ef fs i a).mp ia
+      haveₛ⟨i₁,b₀,ib₀,eq,rfl⟩ := (image_entries_l e ef fv (e i₀) b).mp ib
       have same := ei eq
       subst i₁
       obtain ⟨p₀,ab₀⟩ := (I).total a₀ b₀
@@ -56,9 +56,9 @@ theoremₛ rq_zip_image_l {s v q} (fs : M.IsSetRelation I s)
   · intro z i p
     constructor
     · intro ip
-      obtain_dep ⟨a,b,ia,ib,ab⟩ := (z (e i) (e p)).mp ((en i p q).mp ip)
-      obtain_dep ⟨j,a₀,ia₀,eq,rfl⟩ := (image_entries_l e ef fs (e i) a).mp ia
-      obtain_dep ⟨k,b₀,ib₀,eq',rfl⟩ := (image_entries_l e ef fv (e i) b).mp ib
+      haveₛ⟨a,b,ia,ib,ab⟩ := (z (e i) (e p)).mp ((en i p q).mp ip)
+      haveₛ⟨j,a₀,ia₀,eq,rfl⟩ := (image_entries_l e ef fs (e i) a).mp ia
+      haveₛ⟨k,b₀,ib₀,eq',rfl⟩ := (image_entries_l e ef fv (e i) b).mp ib
       have same := ei eq
       have same' := ei eq'
       subst j k
@@ -85,7 +85,7 @@ theoremₛ rq_tag_section_image_l {n P X Q T s E}
   constructor
   · intro ve
     obtain ⟨a,ae,rfl⟩ := (ef E v).mp ve
-    obtain_dep ⟨ax,q,qt,fq,z⟩ := (sec a).mp ae
+    haveₛ⟨ax,q,qt,fq,z⟩ := (sec a).mp ae
     exact ⟨(image_member_l e ei ef).mpr ax,e q,(image_member_l e ei ef).mpr qt,
       by balance [Iff.mp, rq_fn_image_l] ,
       (rq_zip_image_l Z ZN e ei ef fs (fn0_function_l kp ((xx a).mp ax)).1.1 (fn0_function_l kp fq).1.1).mp z⟩
@@ -104,7 +104,7 @@ theoremₛ rq_concentrates_image_l {n P X Q T s U} {U'}
     (base : ∀ C, N.mem C U' ↔ N.MemberSubset C (e X) ∧ ∃ A, M.mem A U ∧ N.MemberSubset (e A) C) :
     (∃ E, M.mem E U ∧ Td_tag_section_d n Q X T s E) ↔
       ∃ E, N.mem E U' ∧ Td_tag_section_d (e n) (e Q) (e X) (e T) (e s) E := by
-  obtain_dep ⟨E,sec⟩ := rq_tag_section_l Z n Q X T s
+  haveₛ⟨E,sec⟩ := rq_tag_section_l Z n Q X T s
   haveₛ z := rq_tag_section_image_l via []
   have mem := rq_basis_image_mem_l e ei ef (B := E) u base
   refine ⟨fun ⟨D,du,d⟩ => ⟨e E,mem.mp (Z.1.eq_of_same_members D E
@@ -147,7 +147,7 @@ theoremₛ rq_project_image_l {ω P n m X Y U V} {U' V'}
   have sy := (rq_words_l Z).mp yy
   have sx' := (rq_words_l ZN).mp (fillₛ rq_words_image_l via [xx])
   have sy' := (rq_words_l ZN).mp (fillₛ rq_words_image_l via [yy])
-  obtain_dep ⟨t,ft,law⟩ := rq_prefix_map_l Z nm sx sy
+  haveₛ⟨t,ft,law⟩ := rq_prefix_map_l Z nm sx sy
   have law' := rq_prefix_law_image_l Z ZN e ei ef ft law
   exact (rq_project_iff_push_l Z sx sy u law).trans
     ((show Ed_push_d Y X V t U ↔ Ed_push_d (e Y) (e X) V' (e t) U' from

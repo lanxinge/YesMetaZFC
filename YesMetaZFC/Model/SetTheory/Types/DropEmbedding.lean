@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 裸类型的原语法投影与 dcp
 
@@ -21,21 +22,21 @@ set_predicate Td_query_d / td_query_m (n m p q) in M using I :=
 
 theoremₛ Td_query_d.unique_l (hE : Extensional M) {n m p q r}
     (h : Td_query_d I n m p q) (k : Td_query_d I n m p r) : q = r := by
-  obtain_dep ⟨z, E, F, cp, cq, cf⟩ := h
-  obtain_dep ⟨z', E', F', cp', cr, cf'⟩ := k
-  obtain_dep ⟨ez, ee⟩ := I.injective cp' cp
+  haveₛ⟨z, E, F, cp, cq, cf⟩ := h
+  haveₛ⟨z', E', F', cp', cr, cf'⟩ := k
+  haveₛ⟨ez, ee⟩ := I.injective cp' cp
   subst z' E'
   balance [I.unique, cf'.unique_l]
 
 theoremₛ td_query_exists_l (hZF : M.Models ZF) {ω n m U D P p}
     (sub : M.MemberSubset n m) (small : Tt_pool_d I ω n U D) (large : Tt_pool_d I ω m U P) (hp : M.mem p D) :
     ∃ q, M.mem q P ∧ Td_query_d I n m p q := by
-  obtain_dep ⟨N, E, names, seq, prod⟩ := small
-  obtain_dep ⟨N', E', names', seq', prod'⟩ := large
-  obtain_dep ⟨z, hz, f, hf, cp⟩ := (prod p).mp hp
-  obtain_dep ⟨b, hb, ff⟩ := (seq f).mp hf
-  obtain_dep ⟨g, cg, fg⟩ := fillₛ td_column_exists_l via []
-  obtain_dep ⟨q, cq⟩ := I.total z g
+  haveₛ⟨N, E, names, seq, prod⟩ := small
+  haveₛ⟨N', E', names', seq', prod'⟩ := large
+  haveₛ⟨z, hz, f, hf, cp⟩ := (prod p).mp hp
+  haveₛ⟨b, hb, ff⟩ := (seq f).mp hf
+  haveₛ⟨g, cg, fg⟩ := td_column_exists_l via []
+  haveₛ⟨q, cq⟩ := I.total z g
   exact_pack ⟨q, (prod' q).mpr ⟨z, hz, g, (seq' g).mpr ⟨b, hb, fg⟩, cq⟩, z, f, g, cp, cq, cg⟩
 
 set_predicate Td_project_d / td_project_m (n m D t u) in M using I :=
@@ -81,7 +82,7 @@ theoremₛ Td_name_d.value_l (hKP : M.Models KP) {n m U X s r δ a b}
     · exact hy.elim (fun h => Or.inl (kept _ _ h))
         (fun h => h.elim (fun h => (ne h.1).elim) (fun h => Or.inr (Or.inr h)))
   refine ⟨go x, fun hx => ?_⟩
-  obtain_dep ⟨y, _, hy⟩ := fillₛ tn_value_exists_l via []
+  haveₛ⟨y, _, hy⟩ := tn_value_exists_l via []
   exact (tn_value_unique_l hKP om fr hx (go y hy)).symm ▸ hy
 
 theoremₛ Td_column_d.domain_l (I : kpair_convention_l.Interpretation M) {n m b E F}
@@ -105,7 +106,7 @@ theoremₛ Td_column_d.assign_l {n m U X N b E F s r δ v}
     exact ⟨b, (h.2 i b).mpr ⟨a, ha, hb⟩,
       (fillₛ hb.value_l via [ZF.modelsKP hZF, (names a).mp (col.output_mem_of_pairMember ha), x]).mp hx⟩
   · rintro ⟨b, hb, hx⟩
-    obtain_dep ⟨a, ha, ab⟩ := (h.2 i b).mp hb
+    haveₛ⟨a, ha, ab⟩ := (h.2 i b).mp hb
     exact ⟨a, ha,
       (fillₛ ab.value_l via [ZF.modelsKP hZF, (names a).mp (col.output_mem_of_pairMember ha), x]).mpr hx⟩
 
@@ -114,16 +115,16 @@ theoremₛ Td_query_d.read_l {ω c X R n m U D P s r δ t p q}
     (fs kept)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D) (code : Td_query_d I n m p q) :
     Tt_query_d I ω c n s δ p ↔ Tt_query_d I ω c m r δ q := by
-  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
-  obtain_dep ⟨z, hz, f, hf, cp⟩ := (prod p).mp hp
-  obtain_dep ⟨b, hb, ff⟩ := (seq f).mp hf
-  obtain_dep ⟨z', f', g, cp', cq, column⟩ := code
-  obtain_dep ⟨ez, ef⟩ := (I).injective cp' cp
+  haveₛ⟨N, E, names, seq, prod⟩ := pool
+  haveₛ⟨z, hz, f, hf, cp⟩ := (prod p).mp hp
+  haveₛ⟨b, hb, ff⟩ := (seq f).mp hf
+  haveₛ⟨z', f', g, cp', cq, column⟩ := code
+  haveₛ⟨ez, ef⟩ := (I).injective cp' cp
   subst z' f'
   have on := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
   have om := hω.members_areOrdinals (ZF.modelsKP hZF) m type.finite
-  obtain_dep ⟨v, assign, fv⟩ := tn_assign_exists_l hZF on fs type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) ff)
-  obtain_dep ⟨h, fill, _⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fv) type.point
+  haveₛ⟨v, assign, fv⟩ := tn_assign_exists_l hZF on fs type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) ff)
+  haveₛ⟨h, fill, _⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fv) type.point
   haveₛ assign' := column.assign_l via [type.tuple, type.point, type.constants]
   exact (tt_query_decode_l I (ZF.modelsKP hZF) cp hz hb ff.2.1 assign fill).trans
     (tt_query_decode_l I (ZF.modelsKP hZF) cq hz hb (column.domain_l I ff.2.1) assign' fill).symm
@@ -148,13 +149,13 @@ theoremₛ Tt_realized_d.project_l {ω c X R n m U D P r δ t}
   obtainₛ s, cut := ⟪r ↾ n⟫ using I
   have fs := fn0_of_function_l (ZF.modelsKP hZF) (cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) type.tuple) sub)
   have kept i x (hx : Rd_entry_d i x s) : Rd_entry_d i x r := ((cut.2 i x).mp hx).2
-  obtain_dep ⟨u, project⟩ := td_project_exists_l I hZF n m D t
+  haveₛ⟨u, project⟩ := td_project_exists_l I hZF n m D t
   refine ⟨s, u, cut, project, ⟨type.model, hn, fs, type.point, type.constants, pool, fun p => ?_⟩⟩
   refine (project p).trans (and_congr_right fun hp => ⟨?_, ?_⟩)
   · rintro ⟨q, code, hq⟩
     balance [Iff.mpr, code.read_l, ((type.truth q).mp hq).2]
   · intro truth
-    obtain_dep ⟨q, hq, code⟩ := fillₛ td_query_exists_l via [type.pool]
+    haveₛ⟨q, hq, code⟩ := td_query_exists_l via [type.pool]
     exact ⟨q, code, (type.truth q).mpr ⟨hq, by balance [Iff.mp, code.read_l]⟩⟩
 
 /-- 原 5.8 的 dcp：内部后继元数的末位删除，结果字面唯一。 -/
@@ -162,7 +163,7 @@ theoremₛ Tt_realized_d.dcp_l ..
     (hω) (succ : M.SuccessorOf m n)
     (type pool) :
     ∃ s u, M.IsRestrictionOf I s r n ∧ Td_dcp_d I n m D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
-  obtain_dep ⟨s, u, cut, project, small⟩ := type.project_l hZF hω
+  haveₛ⟨s, u, cut, project, small⟩ := type.project_l hZF hω
     (hω.transitive (ZF.modelsKP hZF) m type.finite n succ.predecessor_mem) (fun i hi => (succ i).mpr (Or.inl hi)) pool
   balance via []
 
@@ -185,13 +186,13 @@ theoremₛ Tt_realized_d.append_l {ω c X R n m s δ U D P t x}
     ∃ r u, Tt_realized_d I ω c X R m r δ U P u ∧ Td_dcp_d I n m D u t ∧
       (∀ i y, M.mem i n → (Rd_entry_d i y r ↔ Rd_entry_d i y s)) ∧ Rd_entry_d n x r := by
   have on := hω.members_areOrdinals (ZF.modelsKP hZF) n type.finite
-  obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n type.finite
+  haveₛ⟨m', hm', hmω⟩ := hω.1.2 n type.finite
   have hm : M.mem m ω := (hm'.eq hZF.1 succ) ▸ hmω
-  obtain_dep ⟨r, fn, kept, last⟩ := tt_column_append_l hZF on succ (fn0_function_l (ZF.modelsKP hZF) type.tuple) hx
-  obtain_dep ⟨u, truth, _⟩ := tt_truth_exists_l I hZF ω c m r δ P
+  haveₛ⟨r, fn, kept, last⟩ := tt_column_append_l hZF on succ (fn0_function_l (ZF.modelsKP hZF) type.tuple) hx
+  haveₛ⟨u, truth, _⟩ := tt_truth_exists_l I hZF ω c m r δ P
   have full : Tt_realized_d I ω c X R m r δ U P u :=
     ⟨type.model, hm, by balance [fn0_of_function_l] , type.point, type.constants, pool, truth⟩
-  obtain_dep ⟨s', t', cut, drop, small⟩ := full.dcp_l hZF hω succ type.pool
+  haveₛ⟨s', t', cut, drop, small⟩ := full.dcp_l hZF hω succ type.pool
   have eqs : s' = s := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) hZF.1 cut.1
     (fn0_function_l (ZF.modelsKP hZF) type.tuple).1.1 (fun i y => (cut.2 i y).trans
       ⟨fun h => (kept i y h.1).mp h.2, fun h =>
@@ -228,7 +229,7 @@ theoremₛ rt_td_column_l (n m E F : (N).Domain) : Td_column_d J n m E F ↔ Td_
     refine ⟨by balance [Iff.mp, rt_relation_l] , fun i b => ⟨?_, ?_⟩⟩
     · intro hib
       have ib := rd_entry_transitive_l hX F.property hib
-      obtain_dep ⟨a, hia, name⟩ := (read ⟨i, ib.1⟩ ⟨b, ib.2⟩).mp ((ent ..).mpr hib)
+      haveₛ⟨a, hia, name⟩ := (read ⟨i, ib.1⟩ ⟨b, ib.2⟩).mp ((ent ..).mpr hib)
       exact ⟨a.val, (ent ..).mp hia, (rt_td_name_l nx ..).mp name⟩
     · rintro ⟨a, hia, name⟩
       have ia := rd_entry_transitive_l hX E.property hia
@@ -237,7 +238,7 @@ theoremₛ rt_td_column_l (n m E F : (N).Domain) : Td_column_d J n m E F ↔ Td_
   · rintro ⟨rel, read⟩
     refine ⟨by balance [Iff.mpr, rt_relation_l] , fun i b => ⟨?_, ?_⟩⟩
     · intro hib
-      obtain_dep ⟨a, hia, name⟩ := (read i.val b.val).mp ((ent ..).mp hib)
+      haveₛ⟨a, hia, name⟩ := (read i.val b.val).mp ((ent ..).mp hib)
       exact ⟨⟨a, (rd_entry_transitive_l hX E.property hia).2⟩, (ent ..).mpr hia, (rt_td_name_l nx ..).mpr name⟩
     · rintro ⟨a, hia, name⟩
       exact (ent ..).mpr ((read i.val b.val).mpr ⟨a.val, (ent ..).mp hia, (rt_td_name_l nx ..).mp name⟩)
@@ -259,7 +260,7 @@ theoremₛ rt_td_project_l (n m D t v : (N).Domain) :
   · intro h p
     constructor
     · intro hp
-      obtain_dep ⟨hd, q, code, hq⟩ := (h ⟨p, hX v.val v.property p hp⟩).mp hp
+      haveₛ⟨hd, q, code, hq⟩ := (h ⟨p, hX v.val v.property p hp⟩).mp hp
       exact ⟨hd, q.val, by balance [Iff.mp, rt_td_query_l] , hq⟩
     · rintro ⟨hd, q, code, hq⟩
       exact (h ⟨p, hX D.val D.property p hd⟩).mpr ⟨hd, ⟨q, hX t.val t.property q hq⟩,
@@ -297,7 +298,7 @@ theoremₛ td_project_source_exists_l (hZF : M.Models ZF) {ω c R n m D t}
       by balance [Iff.mp, rt_td_query_l, hZF.1, ZF.modelsKP] , hq⟩,
       fun ⟨q, code, hq⟩ => ⟨⟨q, hX t ht q hq⟩,
         by balance [Iff.mpr, rt_td_query_l, hZF.1, ZF.modelsKP] , hq⟩⟩
-  obtain_dep ⟨v, hv, sub, sep⟩ := sc_separate_relative_l K₀ hZF hω hX model theory nc φ ρ hD
+  haveₛ⟨v, hv, sub, sep⟩ := sc_separate_relative_l K₀ hZF hω hX model theory nc φ ρ hD
   exact ⟨v, hv, fun p => ⟨fun hp => ⟨sub p hp,
     (read ⟨p, hX v hv p hp⟩).mp ((sep ⟨p, hX v hv p hp⟩).mp hp).2⟩,
     fun hp => (sep ⟨p, hX D hD p hp.1⟩).mpr ⟨hp.1, (read ⟨p, hX D hD p hp.1⟩).mpr hp.2⟩⟩⟩

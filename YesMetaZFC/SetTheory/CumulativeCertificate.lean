@@ -48,14 +48,14 @@ theoremₛ vc_sound_l (hKP : M.Models KP) {a X B F} (h : ∀ t, Vc_d a X B F t) 
 
 theoremₛ vc_complete_l (hKP) {a X} (h : V_d (kp_pair_l hKP) a X) :
     ∃ B F, ∀ t, Vc_d a X B F t := by
-  obtain_dep ⟨F, hf, hx⟩ := h
+  haveₛ⟨F, hf, hx⟩ := h
   obtainₛ B from rd_fun_exists_l hKP .range F F F
   have hb Y : M.mem Y B ↔ ∃ b, Rd_entry_d b Y F := hB Y
   have hF : M.IsSetFunctionFromTo (kp_pair_l hKP) F a B :=
     ⟨hf.1.2.1, hf.1.2.2, fun b hba => (hf.1.2.2 b).mp hba |>.elim fun Y hy => ⟨Y, (hb Y).mpr ⟨b, hy⟩, hy⟩⟩
   refine ⟨B, F, fun t => ⟨hf.1.1, fn0_of_function_l hKP hF, ?_, ?_⟩⟩
   · intro b hba Y _ hY
-    obtain_dep ⟨P, hP, hp⟩ := hf.2 b hba Y hY
+    haveₛ⟨P, hP, hp⟩ := hf.2 b hba Y hY
     exact (hp t).trans ⟨fun ⟨c, Z, hz, ht⟩ => ⟨c, ((hP.2 c Z).mp hz).1, Z,
       hF.output_mem_of_pairMember ((hP.2 c Z).mp hz).2, ((hP.2 c Z).mp hz).2, ht⟩,
       fun ⟨c, hc, Z, _, hz, ht⟩ => ⟨c, Z, (hP.2 c Z).mpr ⟨hc, hz⟩, ht⟩⟩

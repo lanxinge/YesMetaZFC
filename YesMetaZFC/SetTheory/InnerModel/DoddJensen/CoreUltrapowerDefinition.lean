@@ -40,7 +40,7 @@ theoremₛ Dj_core_ultra_d.diagram_l (hw : M.IsOmega ω) (u : Dj_core_ultra_d k 
   refine ⟨fun _ _ _ h => h.1,?_,?_,fun _ _ _ _ _ _ p q sub => (u.extend_l C hw p q sub).2,
     fun _ _ _ _ _ _ => u.value_l C hw,?_⟩
   · intro X Y j part
-    obtain_dep ⟨_,_,_,_,src,dst,map⟩ := part.2.2.elementary
+    haveₛ⟨_,_,_,_,src,dst,map⟩ := part.2.2.elementary
     refine ⟨part.2.1,part.2.2.trans,fn0_of_function_l k map.1.1,?_⟩
     intro _ φ d c
     exact smap_delta_l I Z hw part.2.1 part.2.2.trans src dst map φ c d

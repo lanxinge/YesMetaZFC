@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedFiberProjection
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedTagThread
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MarkedTagSections
 /-! # 正负纤维积的有限截面及标签测度的集中性 -/
@@ -17,20 +18,20 @@ private theoremₛ td_zip_associated_l {n P f x t w a b v q}
   intro i z
   constructor
   · intro iz
-    obtain_dep ⟨p,ip,pz⟩ := (bq.2 i z).mp iz
-    obtain_dep ⟨_,x,t,a,l,r,xt,la,ta,xr⟩ := (law p z).mp pz
-    obtain_dep ⟨l',a',il',ia',la'⟩ := (bw i p).mp ip
-    obtain_dep ⟨el,ea⟩ := kpair_injective_l M la' la
+    haveₛ⟨p,ip,pz⟩ := (bq.2 i z).mp iz
+    haveₛ⟨_,x,t,a,l,r,xt,la,ta,xr⟩ := (law p z).mp pz
+    haveₛ⟨l',a',il',ia',la'⟩ := (bw i p).mp ip
+    haveₛ⟨el,ea⟩ := kpair_injective_l M la' la
     subst l' a'
-    obtain_dep ⟨x',t',ix,it,xt'⟩ := (wx i l).mp il'
-    obtain_dep ⟨ex,et⟩ := kpair_injective_l M xt' xt
+    haveₛ⟨x',t',ix,it,xt'⟩ := (wx i l).mp il'
+    haveₛ⟨ex,et⟩ := kpair_injective_l M xt' xt
     subst x' t'
     exact ⟨x,r,ix,(vt i r).mpr ⟨t,a,it,ia',ta⟩,xr⟩
   · rintro ⟨x,r,ix,ir,xr⟩
-    obtain_dep ⟨t,a,it,ia,ta⟩ := (vt i r).mp ir
-    obtain_dep ⟨l,xt⟩ := (I).total x t
+    haveₛ⟨t,a,it,ia,ta⟩ := (vt i r).mp ir
+    haveₛ⟨l,xt⟩ := (I).total x t
     have il := (wx i l).mpr ⟨x,t,ix,it,xt⟩
-    obtain_dep ⟨p,la⟩ := (I).total l a
+    haveₛ⟨p,la⟩ := (I).total l a
     have ip := (bw i p).mpr ⟨l,a,il,ia,la⟩
     exact (bq.2 i z).mpr ⟨p,ip,(law p z).mpr ⟨(fb.bound_l ip).2,x,t,a,l,r,xt,la,ta,xr⟩⟩
 
@@ -55,12 +56,12 @@ theoremₛ Td_fiber_product_d.tag_section_l
     (sR : Rd_entry_d s R G) (kU : Rd_entry_d k U G_t) :
     ∃ X E, M.IsFunctionSpace I X n P ∧ M.mem E U ∧ Td_tag_section_d n Q X D x E := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨n',s',t',Y,X,U',f,ix,yspace,xspace,src,tag,push,ultra,_,_,_⟩ := (tags.row k U kU).measure_l Z old
-  obtain_dep ⟨es,et⟩ := kpair_injective_l M ix.1 idx.1
+  haveₛ⟨n',s',t',Y,X,U',f,ix,yspace,xspace,src,tag,push,ultra,_,_,_⟩ := (tags.row k U kU).measure_l Z old
+  haveₛ⟨es,et⟩ := kpair_injective_l M ix.1 idx.1
   subst s' t'
   have e := (fn0_function_l kp ix.2.1).2.1.eq Z.1 (fn0_function_l kp idx.2.1).2.1
   subst n'
-  obtain_dep ⟨m,C₀,K₀,fs,sec,hit⟩ := fiber.section_at s R sR
+  haveₛ⟨m,C₀,K₀,fs,sec,hit⟩ := fiber.section_at s R sR
   have e := (fn0_function_l kp fs).2.1.eq Z.1 (fn0_function_l kp idx.2.1).2.1
   subst m
   have zero (e : n = o) : M.mem R U' := by
@@ -80,17 +81,17 @@ theoremₛ Td_fiber_product_d.tag_section_l
       · exact zero e
       · balance [old.function.1.2]
   obtainₛ E, value := ⟪v ∈ X | ∃ y ∈ D, Fn0_d(n, Q, y) ∧ Td_zip_d(x, v, y)⟫
-  obtain_dep ⟨R',inverse⟩ := ed_pull_l Z Y f E
+  haveₛ⟨R',inverse⟩ := ed_pull_l Z Y f E
   have sub : M.MemberSubset R R' := by
     intro a aR
     have fa := ((sec.members a).mp aR).1
     have aY := (yspace a).mpr (fn0_function_l kp fa)
     chaseₛ [tag.2] at a as ⟨v,vX,av⟩
-    obtain_dep ⟨_,fv,vt⟩ := (tag.1 a v).mp av
-    obtain_dep ⟨b,fb,bw⟩ := td_zip_exists_l Z pair fw fa
+    haveₛ⟨_,fv,vt⟩ := (tag.1 a v).mp av
+    haveₛ⟨b,fb,bw⟩ := td_zip_exists_l Z pair fw fa
     have bT := (fillₛ product.fiber via [idx.2.1]).mpr aR
-    obtain_dep ⟨q,fq,bq⟩ := ZF.fseq_compose_l I Z map (fn0_function_l kp fb)
-    obtain_dep ⟨_,q',q'D,bq'⟩ := (pull b).mp bT
+    haveₛ⟨q,fq,bq⟩ := ZF.fseq_compose_l I Z map (fn0_function_l kp fb)
+    haveₛ⟨_,q',q'D,bq'⟩ := (pull b).mp bT
     have qD := bq'.unique_l I Z.1 bq ▸ q'D
     exact (inverse a).mpr ⟨aY,v,(value v).mpr ⟨vX,q,qD,fn0_of_function_l kp fq,by balance [td_zip_associated_l]⟩,av⟩
   exact ⟨X,E,xspace,(push.member_l Z.1 (fun v h => ((value v).mp h).1) inverse).mpr
@@ -126,32 +127,32 @@ theoremₛ Td_measured_projection_d.branch_l (CM : M.Models ZFC)
     (hw : M.IsOmega ω) (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω Q F)
     (fx : Fn0_d ω ω x) : Tp_projection_d I ω ω Q F D x := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨N,_,sections,_,complete⟩ := h
+  haveₛ⟨N,_,sections,_,complete⟩ := h
   let ρ : Env M 6 := ⟨fun i => [N,x,D,Q,P,ω].get i,fun _ => x⟩
   let φ : BinarySchema 6 := {code := closedₛ set! (E n N x D Q P ω) ⟪⌜td_section_test_m⌝ₚ(ω, P, Q, D, x, N, n, E)⟫}
   have sat n E : φ.denote ρ n E ↔ Td_section_test_d ω P Q D x N n E := readₛ td_section_test_sat_l Z.1 ..
-  obtain_dep ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
+  haveₛ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     balance via [])
   have hit n R (nR : Rd_entry_d n R E) := (sat n R).mp (read n R nR)
-  obtain_dep ⟨b,fb,thread⟩ := complete C E (fn0_of_function_l kp fn) (fun n R nR => by
+  haveₛ⟨b,fb,thread⟩ := complete C E (fn0_of_function_l kp fn) (fun n R nR => by
     balance via [hit])
-  obtain_dep ⟨q,fq,zip⟩ := td_zip_exists_l Z pair fx fb
+  haveₛ⟨q,fq,zip⟩ := td_zip_exists_l Z pair fx fb
   have qf := fn0_function_l kp fq
   refine ⟨q,qf,(tree_branch_l I Z hw words qf).mpr ?_,⟨fn0_function_l kp fx,fun i u => ?_⟩⟩
   · intro n nw
     chaseₛ [fn] at n as ⟨R,_,nR⟩
-    obtain_dep ⟨U,X,s,_,_,_,fs,sx,sec⟩ := hit n R nR
-    obtain_dep ⟨v,vR,fv,vb⟩ := thread n R nR
-    obtain_dep ⟨_,r,rD,fr,sr⟩ := (sec v).mp vR
+    haveₛ⟨U,X,s,_,_,_,fs,sx,sec⟩ := hit n R nR
+    haveₛ⟨v,vR,fv,vb⟩ := thread n R nR
+    haveₛ⟨_,r,rD,fr,sr⟩ := (sec v).mp vR
     have sub := (Td_zip_d.subset_l Z fs fv fr sr zip).mpr ⟨sx,vb⟩
     exact ⟨r,rD,(ds_restrict_iff_l I (fn0_function_l kp fr) qf.1).mpr sub⟩
   · constructor
     · intro iu
       chaseₛ [fb] at i as ⟨v,_,iv⟩
-      obtain_dep ⟨p,c⟩ := (I).total u v
+      haveₛ⟨p,c⟩ := (I).total u v
       exact ⟨p,v,(zip i p).mpr ⟨u,v,iu,iv,c⟩,c⟩
     · rintro ⟨p,v,ip,c⟩
-      obtain_dep ⟨u',v',iu',iv',c'⟩ := (zip i p).mp ip
+      haveₛ⟨u',v',iu',iv',c'⟩ := (zip i p).mp ip
       exact (kpair_injective_l M c' c).1 ▸ iu'
 
 private theoremₛ td_tag_columns_l
@@ -159,16 +160,16 @@ private theoremₛ td_tag_columns_l
     (sync : Td_sync_tree_d Z ω μ p A V F T) (fw : M.IsSetFunctionFromTo I w ω V)
     (cols : Td_sync_columns_d Z ω μ.Y w x h k) :
     ∃ t, M.IsSetFunctionFromTo I t ω A ∧ Td_zip_d x t w := by
-  obtain_dep ⟨d,e,fd,fe,law⟩ := cl_pair_maps_l Z sync.alphabet
-  obtain_dep ⟨y,fy,wy⟩ := ZF.fseq_compose_l I Z fd fw
-  obtain_dep ⟨t,ft,wt⟩ := ZF.fseq_compose_l I Z fe fw
+  haveₛ⟨d,e,fd,fe,law⟩ := cl_pair_maps_l Z sync.alphabet
+  haveₛ⟨y,fy,wy⟩ := ZF.fseq_compose_l I Z fd fw
+  haveₛ⟨t,ft,wt⟩ := ZF.fseq_compose_l I Z fe fw
   haveₛ zip := td_zip_of_recode_l via [sync.alphabet]
   have into {i a} (ia : Rd_entry_d i a y) : Rd_entry_d i a x := by
     chaseₛ [ft] at i as ⟨b,_,ib⟩
-    obtain_dep ⟨c,ab⟩ := (I).total a b
+    haveₛ⟨c,ab⟩ := (I).total a b
     have ic := (zip i c).mpr ⟨a,b,ia,ib,ab⟩
     chaseₛ as bA : M.mem b A
-    obtain_dep ⟨u,_,v,_,uv⟩ := (sync.aux b).mp bA
+    haveₛ⟨u,_,v,_,uv⟩ := (sync.aux b).mp bA
     exact ((cols.rows i a u v).mp ⟨c,b,ic,ab,uv⟩).1
   have same := fy.1.1.eq_of_pairMember_iff Z.1 cols.real.1.1 (fun i a => ⟨into,fun ia => by
     chaseₛ [fy.2, cols.real, cols.real.1]⟩)
@@ -197,20 +198,19 @@ theoremₛ Td_fiber_product_d.represent_l (CM)
   refine ⟨?_,fun h => h.branch_l Z CM hw qp words fx⟩
   intro hx
   have assoc u v (uv : Rd_entry_d u v g) := ((law u v).mp uv).2
-  obtain_dep ⟨w,h,k,fw,wp,cols,complete⟩ :=
-    (prod.projection_l Z sync hw bp space words bij assoc pull).mp hx
-  obtain_dep ⟨t,ft,xt⟩ := td_tag_columns_l Z sync fw cols
+  haveₛ⟨w,h,k,fw,wp,cols,complete⟩ := (prod.projection_l Z sync hw bp space words bij assoc pull).mp hx
+  haveₛ⟨t,ft,xt⟩ := td_tag_columns_l Z sync fw cols
   haveₛ hm := cols.mark_branch_l via [(sync.branch_iff_l Z hw fw).mp wp]
-  obtain_dep ⟨N,fn,rows,coherent,threads⟩ := fillₛ tags.tower_l via [mark.words, cols.mark, fn0_of_function_l kp ft]
+  haveₛ⟨N,fn,rows,coherent,threads⟩ := tags.tower_l via [mark.words, cols.mark, fn0_of_function_l kp ft]
   refine ⟨N,fn,?_,coherent,threads⟩
   intro n nw
   chaseₛ [fn] at n as ⟨U,_,nU⟩
-  obtain_dep ⟨_,v,s,t₀,st,sh,tt,kU⟩ := (rows n U).mp nU
+  haveₛ⟨_,v,s,t₀,st,sh,tt,kU⟩ := (rows n U).mp nU
   have fs := fn0_function_l kp st.2.1
   have sT := hm s ((mark.words s).mpr ⟨n,nw,fs⟩) sh
   chaseₛ [fiber.function] at s as ⟨R,_,sR⟩
-  obtain_dep ⟨a,fa,ax,_⟩ := ds_prefix_l I Z hw cols.real nw
-  obtain_dep ⟨u,uT,uw⟩ := (tree_branch_l I Z hw sync.words fw).mp wp n nw
+  haveₛ⟨a,fa,ax,_⟩ := ds_prefix_l I Z hw cols.real nw
+  haveₛ⟨u,uT,uw⟩ := (tree_branch_l I Z hw sync.words fw).mp wp n nw
   have fu := uw.isSetFunctionFromTo fw (hw.transitive kp n nw)
   have rt := (ds_restrict_iff_l I (fn0_function_l kp st.2.2) ft.1).mpr tt
   have rs := (ds_restrict_iff_l I fs cols.mark.1).mpr sh
@@ -221,12 +221,12 @@ theoremₛ Td_fiber_product_d.represent_l (CM)
       have iw := hw.transitive kp n nw i in₀
       chaseₛ [cols.real] at i as ⟨y,_,iy⟩
       chaseₛ [cols.number] at i as ⟨l,_,il⟩
-      obtain_dep ⟨p,q,ip,py,qb⟩ := (cols.rows i y b l).mpr ⟨iy,ib₀,il⟩
+      haveₛ⟨p,q,ip,py,qb⟩ := (cols.rows i y b l).mpr ⟨iy,ib₀,il⟩
       exact_pack ⟨y,l,p,q,(uw.2 i p).mpr ⟨in₀,ip⟩,py,qb⟩
     · rintro ⟨y,l,p,q,ip,py,qb⟩
       obtain ⟨in₀,ip₀⟩ := (uw.2 i p).mp ip
       exact (rs.2 i b).mpr ⟨in₀,((cols.rows i y b l).mp ⟨p,q,ip₀,py,qb⟩).2.1⟩
-  obtain_dep ⟨X,E,ws,eU,sec⟩ := prod.tag_section_l Z fiber old tags bp bij.1.1 law pull empty nw
+  haveₛ⟨X,E,ws,eU,sec⟩ := prod.tag_section_l Z fiber old tags bp bij.1.1 law pull empty nw
     (fn0_of_function_l kp fu) uT (xt.restrict_l Z ax rt uw) st read sR kU
   exact_pack ⟨E,U,X,a,nU,eU,fun z => (ws z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
     fn0_of_function_l kp fa,(ds_restrict_iff_l I fa cols.real.1).mp ax,sec⟩

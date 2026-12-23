@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共尾有界图的右消去
 
@@ -25,8 +26,8 @@ theoremₛ Ra_delta_map_d.factor_l (left : Ra_delta_map_d k L V r)
   obtainₛ τ,fn,read := ⟪x ∈ L ↦ u ∈ U | ∃ y, rd_entry0_sat_l(x,y,r) ∧ rd_entry0_sat_l(u,y,g)⟫ using I
   case total =>
     intro x xl
-    obtain_dep ⟨y,_,xy⟩ := left.inject.1.2.2 x xl
-    obtain_dep ⟨u,uy⟩ := sub x y xy
+    haveₛ⟨y,_,xy⟩ := left.inject.1.2.2 x xl
+    haveₛ⟨u,uy⟩ := sub x y xy
     balance via []
   case unique =>
     rintro x _ u v ⟨y,xy,uy⟩ ⟨z,xz,vz⟩
@@ -39,19 +40,19 @@ theoremₛ Ra_delta_map_d.factor_l (left : Ra_delta_map_d k L V r)
     left.inject.1.input_mem_of_pairMember xy))
   refine ⟨τ,⟨⟨fn,?_⟩,?_⟩,law,?_⟩
   · intro x y u xu yu
-    obtain_dep ⟨v,xv,uv⟩ := (law x u).mp xu
-    obtain_dep ⟨w,yw,uw⟩ := (law y u).mp yu
+    haveₛ⟨v,xv,uv⟩ := (law x u).mp xu
+    haveₛ⟨w,yw,uw⟩ := (law y u).mp yu
     obtain rfl := right.inject.1.1.2 _ _ _ uv uw
     balance [left.inject.2]
   · intro n φ hd hc ρ η val
-    obtain_dep ⟨t,mid⟩ := Classical.axiomOfChoice (fun i => (law _ _).mp (val i))
+    haveₛ⟨t,mid⟩ := Classical.axiomOfChoice (fun i => (law _ _).mp (val i))
     let ξ : Env M n := ⟨t,ρ.free⟩
     exact (left.delta hd hc ρ ξ (fun i => (mid i).1)).trans
       (right.delta hd hc η ξ (fun i => (mid i).2)).symm
   · intro co u hu
-    obtain_dep ⟨v,hy,uv⟩ := right.inject.1.2.2 u hu
-    obtain_dep ⟨x,y,xy,vy⟩ := co v hy
-    obtain_dep ⟨z,zy⟩ := sub x y xy
+    haveₛ⟨v,hy,uv⟩ := right.inject.1.2.2 u hu
+    haveₛ⟨x,y,xy,vy⟩ := co v hy
+    haveₛ⟨z,zy⟩ := sub x y xy
     refine ⟨x,z,(law x z).mpr ⟨y,xy,zy⟩,?_⟩
     transferₛ from vy via right.delta using [uv,zy] reading Formula.satisfies_mem_iff
 
@@ -59,7 +60,7 @@ theoremₛ Ra_delta_map_d.factor_l (left : Ra_delta_map_d k L V r)
 theoremₛ ra_identity_l (X A : M.Domain) :
     ∃ j, Ra_delta_map_d k X X j ∧ Ra_fin_map_d k X A X A j ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ x = y := by
-  obtain_dep ⟨j,fn,read⟩ := fn0_identity_l k X
+  haveₛ⟨j,fn,read⟩ := fn0_identity_l k X
   have eq {x y} (xy : Rd_entry_d x y j) := ((read _ _).mp xy).2
   have inj : M.IsSetInjectionFromTo I j X X :=
     ⟨fn0_function_l k fn,fun _ _ _ xz yz => (eq xz).trans (eq yz).symm⟩

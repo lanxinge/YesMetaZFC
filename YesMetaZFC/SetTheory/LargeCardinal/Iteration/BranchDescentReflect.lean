@@ -16,35 +16,35 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
     (hw : M.IsOmega ω) (diagram : It_diagram_d I ω ω T Q G)
     (models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R)
     (returned : It_return_at_d Z ω o T Q G d Y π B) (desc : It_ordinal_desc_d ω Q G D) : False := by
-  obtain_dep ⟨L,A,p,H,R,r,c,N,V,P,σ,branch,_,_,mN,cone,_,_,_,_,_,_,wf⟩ := returned
+  haveₛ⟨L,A,p,H,R,r,c,N,V,P,σ,branch,_,_,mN,cone,_,_,_,_,_,_,wf⟩ := returned
   obtain ⟨Θ,fn⟩ := desc.1
   letₛ U := ⟪x ∈ N | It_cone_desc_value_d(B, D, P, x)⟫ with uu
   have src {i a} (ia : Rd_entry_d i a D) : ∃ ci X S, Rd_entry_d i ci Q ∧ Smem_d I ci X S ∧ M.mem a X := by
-    obtain_dep ⟨_,ci,X,S,ic,p,ax⟩ := desc.2.1 i a ia
-    obtain_dep ⟨X',S',m⟩ := models i ci ic
+    haveₛ⟨_,ci,X,S,ic,p,ax⟩ := desc.2.1 i a ia
+    haveₛ⟨X',S',m⟩ := models i ci ic
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p m.1.1
     exact_pack ⟨ci,X,S,ic,m,ax⟩
   have value i (hi : M.mem i B) : ∃ a f x, Rd_entry_d i a D ∧ Rd_entry_d i f P ∧ Rd_entry_d a x f ∧ M.mem x N := by
     chaseₛ [fn, (branch.subset i hi)] at i as ⟨a,_,ia⟩
-    obtain_dep ⟨f,fi⟩ := (cone.domain i).mp hi
-    obtain_dep ⟨ci,X,S,ic,m,ax⟩ := src ia
+    haveₛ⟨f,fi⟩ := (cone.domain i).mp hi
+    haveₛ⟨ci,X,S,ic,m,ax⟩ := src ia
     balance via [(cone.elementary i f ci X S fi ic m.1).1.1.2.2 a ax]
   have nonempty : ∃ x, M.mem x U := by
-    obtain_dep ⟨o,_,ow⟩ := hw.1.1
-    obtain_dep ⟨i,ib,_⟩ := branch.cofinal o ow
-    obtain_dep ⟨a,f,x,ia,fi,ax,xN⟩ := value i ib
+    haveₛ⟨o,_,ow⟩ := hw.1.1
+    haveₛ⟨i,ib,_⟩ := branch.cofinal o ow
+    haveₛ⟨a,f,x,ia,fi,ax,xN⟩ := value i ib
     exact ⟨x,(uu x).mpr ⟨xN,⟨i,ib,a,f,ia,fi,ax⟩⟩⟩
-  obtain_dep ⟨x,xU,min⟩ := wf.2 U (fun y h => ((uu y).mp h).1) nonempty
-  obtain_dep ⟨i,ib,a,f,ia,fi,ax⟩ := ((uu x).mp xU).2
-  obtain_dep ⟨l,succ,lw⟩ := hw.1.2 i (branch.subset i ib)
-  obtain_dep ⟨j,jb,h⟩ := branch.cofinal l lw
+  haveₛ⟨x,xU,min⟩ := wf.2 U (fun y h => ((uu y).mp h).1) nonempty
+  haveₛ⟨i,ib,a,f,ia,fi,ax⟩ := ((uu x).mp xU).2
+  haveₛ⟨l,succ,lw⟩ := hw.1.2 i (branch.subset i ib)
+  haveₛ⟨j,jb,h⟩ := branch.cofinal l lw
   have ij : M.mem i j := h.elim (fun eq => eq ▸ succ.predecessor_mem)
     (fun h => (hw.isOrdinal (ZF.modelsKP Z)).mem (branch.subset j jb) |>.transitive l h i succ.predecessor_mem)
-  obtain_dep ⟨g,ig⟩ := diagram.map_l Z (branch.forward_l diagram.order ib jb (.inr ij))
-  obtain_dep ⟨b,h,y,jd,jh,by₀,yN⟩ := value j jb
-  obtain_dep ⟨t,at₀,bt⟩ := desc.2.2 i j g a b ij ig ia jd
-  obtain_dep ⟨ci,X,S,ic,m,aX⟩ := src ia
-  obtain_dep ⟨cj,Y,T₀,jc,n,bY⟩ := src jd
+  haveₛ⟨g,ig⟩ := diagram.map_l Z (branch.forward_l diagram.order ib jb (.inr ij))
+  haveₛ⟨b,h,y,jd,jh,by₀,yN⟩ := value j jb
+  haveₛ⟨t,at₀,bt⟩ := desc.2.2 i j g a b ij ig ia jd
+  haveₛ⟨ci,X,S,ic,m,aX⟩ := src ia
+  haveₛ⟨cj,Y,T₀,jc,n,bY⟩ := src jd
   chaseₛ [diagram] as tY : M.mem t Y
   haveₛ leg := cone.elementary via [n.1]
   chaseₛ [leg.1] at t as ⟨s,_,ts⟩
@@ -64,12 +64,12 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   have hw := nice.tree.omega
   let v : Fin 4 → M.Domain := fun i => [z,E,L,D].get i
-  obtain_dep ⟨B,Rb,b,J,U,Ru,u,J',C,V,π,Q₀,G₀,sb,su,mb,mu,hπ,count,hC,fs,vt,hCV,hT,hQ,hG,hTT,hQQ,hGG,
+  haveₛ⟨B,Rb,b,J,U,Ru,u,J',C,V,π,Q₀,G₀,sb,su,mb,mu,hπ,count,hC,fs,vt,hCV,hT,hQ,hG,hTT,hQQ,hGG,
     diagram,_,reflect,params⟩ := it_diagram_hull_l CM hw nice.tree.diagram nice.tree.sources v
-  obtain_dep ⟨z₀,_,hz⟩ := params 0
-  obtain_dep ⟨E₀,hE,hEE⟩ := params 1
-  obtain_dep ⟨L₀,hL,hLL⟩ := params 2
-  obtain_dep ⟨D₀,hD,hDD⟩ := params 3
+  haveₛ⟨z₀,_,hz⟩ := params 0
+  haveₛ⟨E₀,hE,hEE⟩ := params 1
+  haveₛ⟨L₀,hL,hLL⟩ := params 2
+  haveₛ⟨D₀,hD,hDD⟩ := params 3
   have bt := sb.transitive
   have ut := su.transitive
   have nat := hπ.natural_l Z hw bt ut mb mu sb.omega_mem
@@ -77,7 +77,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
   have small := it_pnice_pull_l CM sb su mb mu hπ hC fs vt hCV hQ hG hE hL
     hz hTT hQQ hGG hEE hLL diagram nice
     (fun i c ic => by
-      obtain_dep ⟨X,R,_,m,s⟩ := nodes i c ic
+      haveₛ⟨X,R,_,m,s⟩ := nodes i c ic
       exact ⟨X,R,m,s.source.transitive⟩)
     reflect
   have stage i a (ia : Rd_entry_d i a Q₀) :
@@ -87,8 +87,8 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
     have hA := bt C hC a (rd_entry_transitive_l fs.transitive hQ ia).2
     chaseₛ [hπ.1] at a as ⟨c,_,ac⟩
     have ic := (hπ.entry_l Z hw bt ut mb mu (nat i hi) ac hQQ).mp ia
-    obtain_dep ⟨Y,S,_,m,s⟩ := nodes i c ic
-    obtain_dep ⟨X,R,J,p,mx,sx,im,_,_⟩ := ep_set_source_pull_l Z sb su mb mu hπ ac m s.source
+    haveₛ⟨Y,S,_,m,s⟩ := nodes i c ic
+    haveₛ⟨X,R,J,p,mx,sx,im,_,_⟩ := ep_set_source_pull_l Z sb su mb mu hπ ac m s.source
     exact_pack ⟨c, X, R, Y, S, J, ic, ac, mx, sx, m, im⟩
   obtain ⟨Θ,large⟩ := desc.1
   have lf := fn0_function_l kp large
@@ -99,9 +99,9 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
       have hi := (smallFn.bound_l ix).1
       chaseₛ [hπ.1, (bt C hC x (smallFn.bound_l ix).2)] at x as ⟨y,_,xy⟩
       have iy := (hπ.entry_l Z hw bt ut mb mu (nat i hi) xy hDD).mp ix
-      obtain_dep ⟨oy,c,Y,S,ic,cs,yY⟩ := desc.2.1 i y iy
-      obtain_dep ⟨a,ia⟩ := (diagram.model_domain i).mp hi
-      obtain_dep ⟨c',X,R,Y',S',_,ic',_,m,_,n,jX⟩ := stage i a ia
+      haveₛ⟨oy,c,Y,S,ic,cs,yY⟩ := desc.2.1 i y iy
+      haveₛ⟨a,ia⟩ := (diagram.model_domain i).mp hi
+      haveₛ⟨c',X,R,Y',S',_,ic',_,m,_,n,jX⟩ := stage i a ia
       have eq := nice.tree.diagram.model_function.2 i c' c ic' ic
       subst c'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M cs n.1.1
@@ -112,11 +112,11 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
       apply it_drop_pull_l Z hw bt ut mb mu hπ sb.omega_mem hGG hDD
         (fun k l g x y kg kl kx ly => desc.2.2 k l g x y kl kg kx ly)
         i j g x y hg ij (smallFn.bound_l ix).1 (smallFn.bound_l jy).1 ix jy
-  obtain_dep ⟨X,R,J,p,m,s,hXW,_,restrict⟩ := ep_set_source_pull_l Z sb su mb mu hπ hz mW root
-  obtain_dep ⟨a,ai⟩ := count
+  haveₛ⟨X,R,J,p,m,s,hXW,_,restrict⟩ := ep_set_source_pull_l Z sb su mb mu hπ hz mW root
+  haveₛ⟨a,ai⟩ := count
   letₛ e := ⟪X ↪ B⟫ using I via (bt X (hπ.1.1.input_mem_of_pairMember hXW)) with ei
   have countX := ZF.exists_compositionInjection Z I ei ai
-  obtain_dep ⟨branch,returned⟩ := it_copyable_return_l CM small.tree (small.copyable_l CM)
+  haveₛ⟨branch,returned⟩ := it_copyable_return_l CM small.tree (small.copyable_l CM)
     m s.transitive countX zero rank mW restrict
   exact returned.no_desc_l Z hw diagram (fun i c ic => by
     balance via []) smallDesc

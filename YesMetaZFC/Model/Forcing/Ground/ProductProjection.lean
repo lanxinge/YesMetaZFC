@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以原载体为稠密参数域的背景泛型公式
 
@@ -33,20 +34,20 @@ theoremₛ Smem_d.dense_code_l (hN : (N).Models KP) (B T z D : (N).Domain) :
     refine ⟨fun p hp => ⟨member.mp (h.1 p.val (member.mpr hp)).1,
       fun eq => (h.1 p.val (member.mpr hp)).2 (congrArg Subtype.val eq)⟩,?_⟩
     intro p hp nz
-    obtain_dep ⟨q,qp,qD⟩ := h.2 p.val (member.mpr hp) (fun eq => nz (inj eq))
-    obtain_dep ⟨r,_,eq⟩ := (full B q).mp qp.1
+    haveₛ⟨q,qp,qD⟩ := h.2 p.val (member.mpr hp) (fun eq => nz (inj eq))
+    haveₛ⟨r,_,eq⟩ := (full B q).mp qp.1
     subst q
     balance [member.mp]
   · intro h
     constructor
     · intro p hp
-      obtain_dep ⟨q,hq,eq⟩ := (full D p).mp hp
+      haveₛ⟨q,hq,eq⟩ := (full D p).mp hp
       subst p
       exact ⟨member.mpr (h.1 q hq).1,fun eq => (h.1 q hq).2 (inj eq)⟩
     · intro p hp nz
-      obtain_dep ⟨q,hq,eq⟩ := (full B p).mp hp
+      haveₛ⟨q,hq,eq⟩ := (full B p).mp hp
       subst p
-      obtain_dep ⟨r,rq,rD⟩ := h.2 q hq (fun eq => nz (congrArg Subtype.val eq))
+      haveₛ⟨r,rq,rD⟩ := h.2 q hq (fun eq => nz (congrArg Subtype.val eq))
       balance [member.mpr]
 
 theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
@@ -63,13 +64,13 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
       Dense_d M B.val T.val z.val (fun q => M.mem q D.val) p.val := by
     constructor
     · intro h q hq
-      obtain_dep ⟨q₀,_,eq⟩ := (full B q).mp hq.1
+      haveₛ⟨q₀,_,eq⟩ := (full B q).mp hq.1
       subst q
-      obtain_dep ⟨s,sp,sD⟩ := h q₀ ((below q₀ p).mpr hq)
+      haveₛ⟨s,sp,sD⟩ := h q₀ ((below q₀ p).mpr hq)
       balance [member.mpr]
     · intro h q hq
-      obtain_dep ⟨s,sq,sD⟩ := h q.val ((below q p).mp hq)
-      obtain_dep ⟨s₀,_,eq⟩ := (full B s).mp sq.1
+      haveₛ⟨s,sq,sD⟩ := h q.val ((below q p).mp hq)
+      haveₛ⟨s₀,_,eq⟩ := (full B s).mp sq.1
       subst s
       balance [member.mp]
   constructor
@@ -78,23 +79,23 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
     · intro p hp
       exact ⟨member.mp (h.proper p.val hp).1,fun eq => (h.proper p.val hp).2 (congrArg Subtype.val eq)⟩
     · obtainₛ p from h.inhabited
-      obtain_dep ⟨q,_,eq⟩ := (full B p).mp (h.proper p hp).1
+      haveₛ⟨q,_,eq⟩ := (full B p).mp (h.proper p hp).1
       balance via []
     · intro p q hp hq pq
       balance [h.upward]
     · intro p q hp hq
-      obtain_dep ⟨s,hs,sp,sq⟩ := fillₛ h.directed .. hp hq
-      obtain_dep ⟨r,_,eq⟩ := (full B s).mp (h.proper s hs).1
+      haveₛ⟨s,hs,sp,sq⟩ := h.directed .. hp hq
+      haveₛ⟨r,_,eq⟩ := (full B s).mp (h.proper s hs).1
       subst s
       balance via []
     · intro p hp D hd
-      obtain_dep ⟨q,hq,qD⟩ := h.meets p.val hp D.val D.property ((density D p).mp hd)
-      obtain_dep ⟨q₀,_,eq⟩ := (full B q).mp (h.proper q hq).1
+      haveₛ⟨q,hq,qD⟩ := h.meets p.val hp D.val D.property ((density D p).mp hd)
+      haveₛ⟨q₀,_,eq⟩ := (full B q).mp (h.proper q hq).1
       subst q
       balance [member.mp]
   · rintro ⟨sub,generic⟩
     have lift p (hp : M.mem p H) : ∃ q : (N).Domain, M.mem q.val H ∧ q.val = p := by
-      obtain_dep ⟨q,_,eq⟩ := (full B p).mp (sub p hp)
+      haveₛ⟨q,_,eq⟩ := (full B p).mp (sub p hp)
       exact ⟨q,eq.symm ▸ hp,eq⟩
     refine ⟨?_,?_,?_,?_,?_⟩
     · intro p hp
@@ -103,13 +104,13 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
     · balance via [generic.inhabited]
     · intro p q hp hq pq
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
-      obtain_dep ⟨q₀,hq₀,eq⟩ := (full B q).mp hq
+      haveₛ⟨q₀,hq₀,eq⟩ := (full B q).mp hq
       subst q
       balance [generic.upward, ((edge p₀ q₀ T).mpr pq)]
     · intro p q hp hq
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       obtain ⟨q₀,hq,rfl⟩ := lift q hq
-      obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p₀ q₀ hp hq
+      haveₛ⟨r,hr,rp,rq⟩ := generic.directed p₀ q₀ hp hq
       balance via []
     · intro p hp D hD hd
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
@@ -229,12 +230,12 @@ theoremₛ Gset_d.image_l (hM : M.Models ZF) (hN : Extensional N)
   · intro p q hp hq
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full H q).mp hq
-    obtain_dep ⟨c,hc,ca,cb⟩ := g.directed a b ha hb
+    haveₛ⟨c,hc,ca,cb⟩ := g.directed a b ha hb
     balance [mem.mpr]
   · intro p hp D hD dense
     obtain ⟨a,ha,rfl⟩ := (full H p).mp hp
     obtain ⟨E,hE,rfl⟩ := (full X D).mp hD
-    obtain_dep ⟨b,hb,bE⟩ := g.meets a ha E hE ((image_dense_set_l hM hN e inj full).mp dense)
+    haveₛ⟨b,hb,bE⟩ := g.meets a ha E hE ((image_dense_set_l hM hN e inj full).mp dense)
     balance [mem.mpr]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -289,7 +290,7 @@ theoremₛ Fp_filter_project_d.image_l {N} (hM : M.Models KP) (hN : Extensional 
   constructor
   · intro hq
     obtain ⟨q₀,hq₀,rfl⟩ := (full K q).mp hq
-    obtain_dep ⟨qc,p,hp,pq⟩ := (h q₀).mp hq₀
+    haveₛ⟨qc,p,hp,pq⟩ := (h q₀).mp hq₀
     exact ⟨(image_member_l e inj full).mpr qc,e p,(image_member_l e inj full).mpr hp,
       by balance [Iff.mp, image_entry_iff_l, KP.exists_pair]⟩
   · rintro ⟨hq,p,hp,pq⟩
@@ -334,9 +335,9 @@ theoremₛ Smem_d.product_project_l
     (product stage)
     (generic : Gset_d P.val T.val P.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
-  obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P H).mp generic
+  haveₛ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P H).mp generic
   haveₛ small := product.project_generic_l via [fa, stage, g]
-  obtain_dep ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
+  haveₛ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
   have read := Smem_d.project_filter_read_l hM source trans native product stage hn sub projection
   have same : (fun q => M.mem q.val K) = Fp_project_d (kp_pair_l (ZF.modelsKP native)) C (fun p => M.mem p.val H) :=
     funext (fun q => propext (read q))
@@ -352,7 +353,7 @@ theoremₛ Smem_d.prefix_project_l
     (small : Fp_prefix_d native ω A n C S) (large : Fp_prefix_d native ω A m D V)
     (generic : Gset_d D.val V.val D.val X H) :
     ∃ K, Fp_filter_project_d C.val T.val H K ∧ Gset_d C.val S.val C.val X K := by
-  obtain_dep ⟨hD,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) D V D H).mp generic
+  haveₛ⟨hD,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) D V D H).mp generic
   haveₛ gp := small.project_generic_l via [g]
   have hP : M.MemberSubset H P.val := by
     intro p hp
@@ -360,7 +361,7 @@ theoremₛ Smem_d.prefix_project_l
     have pp := ((fillₛ large.product_read_l via []).1 p₀).mp
       ((source.2 p D.val).mpr ⟨p₀.property,D.property,hD p hp⟩)
     exact ((source.2 p P.val).mp pp.1).2.2
-  obtain_dep ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
+  haveₛ⟨K,projection⟩ := fp_filter_project_l (ZF.modelsKP hM) C.val T.val H
   have read := Smem_d.project_filter_read_l hM source trans native product small hn hP projection
   have same : (fun q => M.mem q.val K) = Fp_project_d (kp_pair_l (ZF.modelsKP native)) C (fun p => M.mem p.val H) :=
     funext (fun q => propext (read q))

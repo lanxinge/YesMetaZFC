@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalElementarity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 每个临界点的 K 秩段都反射整个 K
 
@@ -31,13 +32,13 @@ private theoremₛ later_l {i r T P} (p : Dj_iterate_d k d.val Y V i r T P) (R x
     ∃ (j B N : M.Domain) (u S : D.Domain), M.mem i j ∧ Dj_iterate_d k d.val Y V j u.val B N ∧
       V_d J u S ∧ D.MemberSubset R S ∧ D.mem x S := by
   have oi : M.IsOrdinal i := by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, step, rec, _⟩ := p
+    haveₛ⟨_, _, _, _, _, _, _, _, step, rec, _⟩ := p
     exact ((dj_history0_iff_l k).mp rec).diagram.order.ordinal.mem step.predecessor_mem
   obtainₛ A, pair := ⟪{R, x}⟫ via l
-  obtain_dep ⟨j, B, N, H, ij, q, rank, _, ah⟩ := fillₛ out.capture_l via [A.property]
+  haveₛ⟨j, B, N, H, ij, q, rank, _, ah⟩ := out.capture_l via [A.property]
   let u : D.Domain := ⟨j, dj_core_ordinal_l Z j q.stage_l.ordinal⟩
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨S, ls⟩ := ZF.v_exists_l J W ((KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := u)).mpr
+  haveₛ⟨S, ls⟩ := ZF.v_exists_l J W ((KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := u)).mpr
     q.stage_l.ordinal)
   have inc := (rk_image_mem_l W Z Subtype.val im.inj im.full ls rank A).mpr ah
   have sub := v_transitive_l J ls A inc
@@ -70,7 +71,7 @@ private theoremₛ rank_truth_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed)
     rw [Formula.satisfies_exists_iff]
     constructor
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := out.later_l C hw wk card cut p R x
+      haveₛ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := out.later_l C hw wk card cut p R x
       apply (out.rank_agree_l C hw wk card cut ij p q lr ls (.existsE φ) cl ρ par).mpr
       rw [Lr_env_d]
       exact ⟨x, xs, ((ih cl q ls (ρ.push x) (Fin.cases xs (fun t => rs _ (par t)))).trans (row ρ x S φ)).mp hx⟩
@@ -82,7 +83,7 @@ private theoremₛ rank_truth_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed)
     · rw [Lr_env_d]
       exact fun h x xr => ((ih cl p lr (ρ.push x) (Fin.cases xr par)).trans (row ρ x R φ)).mp (h x)
     · intro h x
-      obtain_dep ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := out.later_l C hw wk card cut p R x
+      haveₛ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := out.later_l C hw wk card cut p R x
       have all := (out.rank_agree_l C hw wk card cut ij p q lr ls (.forallE φ) cl ρ par).mp h
       rw [Lr_env_d] at all
       exact ((ih cl q ls (ρ.push x) (Fin.cases xs (fun t => rs _ (par t)))).trans (row ρ x S φ)).mpr (all x xs)

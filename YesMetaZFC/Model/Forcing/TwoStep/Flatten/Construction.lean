@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Names.Depth
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Syntax
 /-! # 二步名称摊平的内部递归规格
@@ -65,8 +66,8 @@ theoremₛ flat_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B R z C x : M.
     have sub {H J s t} (hH : Flat_graph_d M B R z C H) (hJ : Flat_graph_d M B R z C J)
         (hs : Entry_d M x s H) (ht : Entry_d M x t J) : ∀ v, M.mem v s → M.mem v t := by
       intro v hv
-      obtain_dep ⟨a, c, p, b, u, ha, hc, hcp, hf, hau, hv⟩ := ((hH.2 x s hs).2 v).mp hv
-      obtain_dep ⟨w, haw⟩ := (hJ.2 x t ht).1 a ha
+      haveₛ⟨a, c, p, b, u, ha, hc, hcp, hf, hau, hv⟩ := ((hH.2 x s hs).2 v).mp hv
+      haveₛ⟨w, haw⟩ := (hJ.2 x t ht).1 a ha
       have he := (hφ a).mp (ih a ha) u w ⟨⟨H, hH, hau⟩, ⟨J, hJ, haw⟩⟩
       exact ((hJ.2 x t ht).2 v).mpr ⟨a, c, p, b, w, ha, hc, hcp, hf, haw, he ▸ hv⟩
     exact hE.eq_of_same_members s t (fun v => ⟨sub hH hJ hs ht v, sub hJ hH ht hs v⟩)))
@@ -77,32 +78,32 @@ theoremₛ flat_mem_l (hE hI) {B R z C x t}
     (h : Flat_d M B R z C x t) v : M.mem v t ↔ ∃ a c p s u,
       Entry_path_d M 3 x a ∧ M.mem c C ∧ KPair_d M c p s ∧ Rel_force_d M B R z x p a s ∧
         Flat_d M B R z C a u ∧ KPair_d M v u c := by
-  obtain_dep ⟨H, hH, ht⟩ := h
+  haveₛ⟨H, hH, ht⟩ := h
   constructor
   · intro hv
     balance via [((hH.2 x t ht).2 v).mp hv]
   · rintro ⟨a, c, p, s, u, ha, hc, hcp, hf, hu, hv⟩
-    obtain_dep ⟨w, haw⟩ := (hH.2 x t ht).1 a ha
+    haveₛ⟨w, haw⟩ := (hH.2 x t ht).1 a ha
     have he := flat_unique_l M hE hI B R z C a u w hu ⟨H, hH, haw⟩
     exact ((hH.2 x t ht).2 v).mpr ⟨a, c, p, s, w, ha, hc, hcp, hf, haw, he ▸ hv⟩
 
 theoremₛ flat_union_l (hE hI) {B R z C A H}
     (hA : ∀ J, M.mem J A → Flat_graph_d M B R z C J) (hH : M.IsUnionOf H A) : Flat_graph_d M B R z C H := by
   refine ⟨fun v hv => ?_, fun x t ht => ?_⟩
-  · obtain_dep ⟨J, hJ, hv⟩ := (hH v).mp hv
+  · haveₛ⟨J, hJ, hv⟩ := (hH v).mp hv
     exact (hA J hJ).1 v hv
-  · obtain_dep ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
+  · haveₛ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
     have hj := hA J hJ
     refine ⟨fun a ha => ?_, fun v => ?_⟩
-    · obtain_dep ⟨u, hau⟩ := (hj.2 x t ht).1 a ha
+    · haveₛ⟨u, hau⟩ := (hj.2 x t ht).1 a ha
       exact ⟨u, (entry_union_l M hH a u).mpr ⟨J, hJ, hau⟩⟩
     · constructor
       · intro hv
-        obtain_dep ⟨a, c, p, s, u, ha, hc, hcp, hf, hau, hv⟩ := ((hj.2 x t ht).2 v).mp hv
+        haveₛ⟨a, c, p, s, u, ha, hc, hcp, hf, hau, hv⟩ := ((hj.2 x t ht).2 v).mp hv
         exact_pack ⟨a, c, p, s, u, ha, hc, hcp, hf, (entry_union_l M hH a u).mpr ⟨J, hJ, hau⟩, hv⟩
       · rintro ⟨a, c, p, s, u, ha, hc, hcp, hf, hau, hv⟩
-        obtain_dep ⟨F, hF, hau⟩ := (entry_union_l M hH a u).mp hau
-        obtain_dep ⟨w, haw⟩ := (hj.2 x t ht).1 a ha
+        haveₛ⟨F, hF, hau⟩ := (entry_union_l M hH a u).mp hau
+        haveₛ⟨w, haw⟩ := (hj.2 x t ht).1 a ha
         have he := flat_unique_l M hE hI B R z C a u w ⟨F, hA F hF, hau⟩ ⟨J, hj, haw⟩
         exact ((hj.2 x t ht).2 v).mpr ⟨a, c, p, s, w, ha, hc, hcp, hf, haw, he ▸ hv⟩
 
@@ -126,14 +127,14 @@ theoremₛ flat_adjoin_l (hE hI)
     · exact hE.eq_of_same_members _ _ (fun v => (ht.2 v).trans ((hH.2 y a ha).2 v).symm)
   have step {y s} (hs : Flat_step_d M B R z C H y s) : Flat_step_d M B R z C J y s := by
     refine ⟨fun a ha => ?_, fun v => ?_⟩
-    · obtain_dep ⟨u, hau⟩ := hs.1 a ha
+    · haveₛ⟨u, hau⟩ := hs.1 a ha
       balance via []
     · constructor
       · intro hv
-        obtain_dep ⟨a, c, p, b, u, ha, hc, hcp, hf, hau, hv⟩ := (hs.2 v).mp hv
+        haveₛ⟨a, c, p, b, u, ha, hc, hcp, hf, hau, hv⟩ := (hs.2 v).mp hv
         balance via []
       · rintro ⟨a, c, p, b, u, ha, hc, hcp, hf, hau, hv⟩
-        obtain_dep ⟨w, haw⟩ := hs.1 a ha
+        haveₛ⟨w, haw⟩ := hs.1 a ha
         balance [hs.2]
   refine ⟨J, ⟨?_, ?_⟩, (hj x t).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro v hv
@@ -150,7 +151,7 @@ theoremₛ flat_entry_l (hE hI hP)
       Entry_path_d M 3 x a ∧ M.mem c C ∧ KPair_d M c p s ∧ Rel_force_d M B R z x p a s ∧ Flat_d M B R z C a u := by
   constructor
   · rintro ⟨v, hv, hvt⟩
-    obtain_dep ⟨a, c', p, s, u', ha, hc, hcp, hf, hau, hv'⟩ := (flat_mem_l M hE hI h v).mp hvt
+    haveₛ⟨a, c', p, s, u', ha, hc, hcp, hf, hau, hv'⟩ := (flat_mem_l M hE hI h v).mp hvt
     chaseₛ
   · rintro ⟨a, p, s, ha, hc, hcp, hf, hau⟩
     obtainₛ v from (kpair_interpretation_l M hE hP).total u c
@@ -181,7 +182,7 @@ private theoremₛ flat_image_l (hZF : M.Models ZF) (B R z C H x : M.Domain) : �
     entry_path_sat_l[3] (x, a) ∧ c ∈ C ∧ KPair_d(c, p, s) ∧
     rel_force_sat_l(B, R, z, x, p, a, s) ∧ entry_sat_l(a, u, H) ∧ KPair_d(v, u, c)⟫
   refine ⟨t, fun v => (ht v).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
-  obtain_dep ⟨a, c, _, _, u, _, hc, _, _, hau, hv⟩ := h
+  haveₛ⟨a, c, _, _, u, _, hc, _, _, hau, hv⟩ := h
   exact (hP v).mpr ⟨u, (hA u).mpr ⟨a, hau⟩, c, hc, hv⟩
 
 private theoremₛ flat_collect_l (hZF B R z C x)
@@ -192,7 +193,7 @@ private theoremₛ flat_collect_l (hZF B R z C x)
   obtainₛ (via [hA, h]) D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Flat_graph_d(B, R, z, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
   letₛ D := ⟪H ∈ D₀ | Flat_graph_d(B, R, z, C, H)⟫
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a ha => ?_⟩
-  obtain_dep ⟨H, hH, hH', t, ht⟩ := hd a ((hA a).mpr ha)
+  haveₛ⟨H, hH, hH', t, ht⟩ := hd a ((hA a).mpr ha)
   balance via []
 
 /-- 只需原 ZF，任意输入对象都有实际内部摊平递归图。 -/
@@ -208,23 +209,23 @@ theoremₛ flat_exists_l (hZF B R z C x) : ∃ t, Flat_d M B R z C x t := by
   apply entry_path_ind_l hZF.1 hI 3 (by decide) φ ρ
   intro x ih
   apply (hφ x).mpr
-  obtain_dep ⟨D, hD, hd⟩ := flat_collect_l M hZF B R z C x (fun a ha => (hφ a).mp (ih a ha))
+  haveₛ⟨D, hD, hd⟩ := flat_collect_l M hZF B R z C x (fun a ha => (hφ a).mp (ih a ha))
   letₛ H := ⟪⋃D⟫
   have hg := flat_union_l M hZF.1 hI hD hH
   obtainₛ t from flat_image_l M hZF B R z C H x
   refine ⟨t, flat_adjoin_l M hZF.1 hI (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hg ⟨?_, ht⟩⟩
   intro a ha
-  obtain_dep ⟨J, u, hJ, hau⟩ := hd a ha
+  haveₛ⟨J, u, hJ, hau⟩ := hd a ha
   exact ⟨u, (entry_union_l M hH a u).mpr ⟨J, hJ, hau⟩⟩
 
 /-- 摊平图的值域本身是目标名称的闭支撑，不增加任何外部递归实例。 -/
 theoremₛ flat_name_l (hZF) {B R z C x t} (h : Flat_d M B R z C x t) : Name_d M C t := by
-  obtain_dep ⟨H, hH, ht⟩ := h
+  haveₛ⟨H, hH, ht⟩ := h
   obtainₛ Z from check_range_l M hZF H
   refine ⟨Z, (hZ t).mpr ⟨x, ht⟩, fun u hu v hv => ?_⟩
-  obtain_dep ⟨a, hau⟩ := (hZ u).mp hu
-  obtain_dep ⟨d, c, p, s, w, _, hc, _, _, hdw, hv⟩ := ((hH.2 a u hau).2 v).mp hv
+  haveₛ⟨a, hau⟩ := (hZ u).mp hu
+  haveₛ⟨d, c, p, s, w, _, hc, _, _, hdw, hv⟩ := ((hH.2 a u hau).2 v).mp hv
   exact ⟨w, c, hv, (hZ w).mpr ⟨d, hdw⟩, hc⟩
 
 end YesMetaZFC.Model.Forcing.Internal

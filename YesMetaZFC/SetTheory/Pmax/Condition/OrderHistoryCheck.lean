@@ -65,8 +65,8 @@ theoremₛ co_history_filters0_delta_l .. (B α H) :
 private theoremₛ Co_history_filters0_d.read_l {B α H i U}
     (h : Co_history_filters0_d B α H) (iu : Rd_entry_d i U H) :
     M.mem i α ∧ M.mem U B ∧ ∃ k, M.SuccessorOf i k := by
-  obtain_dep ⟨p,tag,pH⟩ := iu
-  obtain_dep ⟨j,jα,V,vB,tag',k,_,sk⟩ := h.1 p pH
+  haveₛ⟨p,tag,pH⟩ := iu
+  haveₛ⟨j,jα,V,vB,tag',k,_,sk⟩ := h.1 p pH
   chaseₛ
 
 theoremₛ Co_history_filters0_d.function_l (K : M.Models KP) ..
@@ -110,9 +110,9 @@ theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
     Co_history_eval0_d B α T N G H z κ J := by
   have members : Co_history_members0_d B α N := by
     intro i iα d _ id
-    obtain_dep ⟨a,Y,S,ia,trY,sy⟩ := stage i iα
+    haveₛ⟨a,Y,S,ia,trY,sy⟩ := stage i iα
     obtain rfl := diag.model_function.2 i a d ia id
-    obtain_dep ⟨yB,sB,sub⟩ := charts id sy.1
+    haveₛ⟨yB,sB,sub⟩ := charts id sy.1
     exact_pack ⟨Y,yB,S,sB,(co_member0_iff_l kp).mpr ⟨trY,sy⟩,sub⟩
   have core : Il_history_core0_d B α T N G := by
     have target {D F} (fn : M.IsSetFunction I F) (dom : M.IsDomainOf I D F)
@@ -122,37 +122,37 @@ theoremₛ co_history_eval_bound_l {ω α T N G H z c X R κ J P B}
       target diag.model_function diag.model_domain (fun _ _ _ h => dB h),
       target diag.map_function diag.map_domain ?_,?_,?_,?_⟩
     · intro p pt f pf
-      obtain_dep ⟨i,j,ij⟩ := diag.order.relation p pt
+      haveₛ⟨i,j,ij⟩ := diag.order.relation p pt
       exact fB (show It_map_d G i j f from ⟨p,ij,pf⟩)
     · balance via [members]
     · exact fun i _ f _ m x _ y _ xy => diag.identity i f (it_map0_iff_l.mp m) x y xy
     · balance [diag.comp, it_map0_iff_l.mp]
   have atoms : Co_history_atoms0_d B α N G := by
     intro i _ j _ c _ X _ R _ d _ Y _ S _ f _ ic old jd new hf
-    obtain_dep ⟨_,mx⟩ := (co_member0_iff_l kp).mp old
-    obtain_dep ⟨_,my⟩ := (co_member0_iff_l kp).mp new
+    haveₛ⟨_,mx⟩ := (co_member0_iff_l kp).mp old
+    haveₛ⟨_,my⟩ := (co_member0_iff_l kp).mp new
     haveₛ map := diag.elementary via [it_map0_iff_l.mp hf, mx.1, my.1]
     refine ⟨fn0_of_function_l kp map.1.1,fun x _ a _ y _ b _ xy ab => ⟨?_,by balance [map.member_l]⟩⟩
     exact ⟨fun eq => map.1.1.1.2 a y b (eq ▸ xy) ab,fun eq => map.1.2 x a b (eq ▸ xy) ab⟩
   have filters : Co_history_filters0_d B α H := by
     refine ⟨?_,fun i _ U _ V _ => steps.1.2 i U V⟩
     intro p hp
-    obtain_dep ⟨i,U,tag⟩ := steps.1.1 p hp
-    obtain_dep ⟨iα,k,sk⟩ := filterIndex i U ⟨p,tag,hp⟩
+    haveₛ⟨i,U,tag⟩ := steps.1.1 p hp
+    haveₛ⟨iα,k,sk⟩ := filterIndex i U ⟨p,tag,hp⟩
     exact_pack ⟨i,iα,U,uB ⟨p,tag,hp⟩,tag,k,sk.predecessor_mem,sk⟩
   refine_pack ⟨core,members,atoms,filters,?_,(il_input_limits0_iff_l Z).mpr lim⟩
   intro i iα t ti si
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩
   have tα := diag.order.ordinal.transitive i iα t ti
-  obtain_dep ⟨a,Y,S,ta,trY,sy⟩ := stage t tα
-  obtain_dep ⟨b,W,V,ib,trW,sw⟩ := stage i iα
-  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear empty zα tα
-  obtain_dep ⟨f,tf⟩ := diag.map_l Z (linear t i iα ti)
-  obtain_dep ⟨ζ,K,P',kζ,jK,_,row⟩ := fillₛ root.image_l via [(fillₛ diag.elementary via [root.model.1, sy.1])]
-  obtain_dep ⟨U,iu,step⟩ := steps.2 i t iα si
-  obtain_dep ⟨gen,eval⟩ := fillₛ co_succ_graph_of_step_l via [(fillₛ step via [sy.1, sw.1])]
-  obtain_dep ⟨yB,sB,yb⟩ := charts ta sy.1
-  obtain_dep ⟨wB,vB,_⟩ := charts ib sw.1
+  haveₛ⟨a,Y,S,ta,trY,sy⟩ := stage t tα
+  haveₛ⟨b,W,V,ib,trW,sw⟩ := stage i iα
+  haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear empty zα tα
+  haveₛ⟨f,tf⟩ := diag.map_l Z (linear t i iα ti)
+  haveₛ⟨ζ,K,P',kζ,jK,_,row⟩ := root.image_l via [(fillₛ diag.elementary via [root.model.1, sy.1])]
+  haveₛ⟨U,iu,step⟩ := steps.2 i t iα si
+  haveₛ⟨gen,eval⟩ := co_succ_graph_of_step_l via [(fillₛ step via [sy.1, sw.1])]
+  haveₛ⟨yB,sB,yb⟩ := charts ta sy.1
+  haveₛ⟨wB,vB,_⟩ := charts ib sw.1
   exact_pack ⟨a,dB ta,Y,yB,S,sB,b,dB ib,W,wB,V,vB,p,fB zp,f,fB tf,ζ,yb ζ row.kappa_mem,K,yb K row.ideal_mem,
     U,uB iu,ta,(co_member0_iff_l kp).mpr ⟨trY,sy⟩,ib,
     (co_member0_iff_l kp).mpr ⟨trW,sw⟩,it_map0_iff_l.mpr zp,it_map0_iff_l.mpr tf,
@@ -169,16 +169,16 @@ theoremₛ co_history_eval_archive_l {ω α T N G H z c X R κ J P e E L}
   -- 三张表先取共同的条目界。第一次取坐标得到全部模型码、箭头及滤子，
   -- 第二次取坐标得到模型载体与关系，再取并集收进各载体的成员。
   let tables : Fin 3 → {x // M.mem x E} := fun j => [⟨N,nE⟩,⟨G,gE⟩,⟨H,hE⟩].get j
-  obtain_dep ⟨C,cE,tab⟩ := co_finite_inside_l trE src kE tables
-  obtain_dep ⟨D,dE,coord⟩ := co_pair_bound_l kp close cE
+  haveₛ⟨C,cE,tab⟩ := co_finite_inside_l trE src kE tables
+  haveₛ⟨D,dE,coord⟩ := co_pair_bound_l kp close cE
   have val {F i x} (sub : M.MemberSubset F C) (ix : Rd_entry_d i x F) : M.mem x D := by
-    obtain_dep ⟨p,tag,pF⟩ := ix
+    haveₛ⟨p,tag,pF⟩ := ix
     exact (coord p i x (sub p pF) tag).2
-  obtain_dep ⟨W,wE,pair⟩ := co_pair_bound_l kp close dE
+  haveₛ⟨W,wE,pair⟩ := co_pair_bound_l kp close dE
   letₛ A := ⟪⋃W⟫
   have aE := close .union W W W wE wE wE A hA
   let bounds : Fin 3 → {x // M.mem x E} := fun j => [⟨D,dE⟩,⟨W,wE⟩,⟨A,aE⟩].get j
-  obtain_dep ⟨B,bE,cover⟩ := co_finite_inside_l trE src kE bounds
+  haveₛ⟨B,bE,cover⟩ := co_finite_inside_l trE src kE bounds
   have store {F i x} (sub : M.MemberSubset F C) (ix : Rd_entry_d i x F) : M.mem x B :=
     (cover 0).1 x (val sub ix)
   refine ⟨B,bE,co_history_eval_bound_l Z hw diag linear empty zc root stage steps lim filterIndex

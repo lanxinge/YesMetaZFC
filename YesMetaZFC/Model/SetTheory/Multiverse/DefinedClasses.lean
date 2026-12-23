@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.Ambient
 import YesMetaZFC.Model.SetTheory.Multiverse.WorldModel
 import YesMetaZFC.Model.SetTheory.Multiverse.Hamkins
 import YesMetaZFC.Model.SetTheory.Multiverse.CodedStandardSystem
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableObservation
 /-! # 小图背景中的复宇宙可数性公理 -/
@@ -18,20 +19,20 @@ theoremₛ gh_sg_reads_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (onto : Function.Surjective e) (mem : ∀ x y, K.native_l.mem x y ↔ N.native_l.mem (e x) (e y)) :
     M.reads_d J K N := by
   let B := gh_sg_m hw
-  obtain_dep ⟨X, sep⟩ := SG_set.separation M.carrier
+  haveₛ⟨X, sep⟩ := SG_set.separation M.carrier
     (fun x => ∃ a : K.native_l.Domain, a.val.val = x)
   have carrier x : B.model.mem x X ↔ ∃ a : M.native_l.Domain, a.val = x ∧ M.native_l.mem a K.carrier :=
     (sep x).trans ⟨fun ⟨_,t,eq⟩ => ⟨t.val,eq,t.property⟩,
       fun ⟨t,eq,ht⟩ => ⟨eq ▸ t.property,⟨t,ht⟩,eq⟩⟩
   have inside (x : {x // B.model.mem x X}) : B.model.mem x.val M.carrier := ((sep _).mp x.property).1
   have bound (x : {x // B.model.mem x X}) : M.native_l.mem ⟨x.val,inside x⟩ K.carrier := by
-    obtain_dep ⟨a,ha,hm⟩ := (carrier _).mp x.property
+    haveₛ⟨a,ha,hm⟩ := (carrier _).mp x.property
     exact (show a = ⟨x.val,inside x⟩ from Subtype.ext ha) ▸ hm
   let q (x : {x // B.model.mem x X}) : K.native_l.Domain := ⟨⟨x.val,inside x⟩,bound x⟩
   have qi : Function.Injective q := fun _ _ h => Subtype.ext (congrArg (fun a : K.native_l.Domain => a.val.val) h)
   have qo : Function.Surjective q := fun a =>
     ⟨⟨a.val.val,(carrier _).mpr ⟨a.val,rfl,a.property⟩⟩,Subtype.ext (Subtype.ext rfl)⟩
-  obtain_dep ⟨f,bij,read⟩ := gh_sg_bij_l hw (X := X) (Y := N.carrier) (e ∘ q) (inj.comp qi) (onto.comp qo)
+  haveₛ⟨f,bij,read⟩ := gh_sg_bij_l hw (X := X) (Y := N.carrier) (e ∘ q) (inj.comp qi) (onto.comp qo)
   refine ⟨X,f,carrier,bij,fun a b x y p r => ?_⟩
   obtain ⟨s,hs,rfl⟩ := (read a.val x).mp p
   obtain ⟨t,ht,rfl⟩ := (read b.val y).mp r
@@ -48,7 +49,7 @@ theoremₛ gh_sg_countability_l .. (hw M) (z : M.zfc_d w) (s : Mv_saturated_d (G
   have Z := B.models_l z
   letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M z ω hω
-  obtain_dep ⟨N,_,count,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z s n
+  haveₛ⟨N,_,count,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z s n
   exact ⟨ω,hω,N,by balance [gh_sg_reads_l] ,count⟩
 
 end YesMetaZFC.SetTheory.Multiverse
@@ -75,8 +76,8 @@ theoremₛ gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let B := gh_sg_m hw
   let I := B.pair_l
   let K := ZF.modelsKP B.zf
-  obtain_dep ⟨l,F,r,prog⟩ := hq
-  obtain_dep ⟨d,t,φ,_,ht,closed,dec⟩ := sfm_decompile_l B.zf SG_set.mem_wf hw prog.2.1 prog.2.2
+  haveₛ⟨l,F,r,prog⟩ := hq
+  haveₛ⟨d,t,φ,_,ht,closed,dec⟩ := sfm_decompile_l B.zf SG_set.mem_wf hw prog.2.1 prog.2.2
   have std (i : {x // B.model.mem x w}) : ∃ k, Num_d (M := B.model) k i.val :=
     std_of_acc_l K hw (SG_set.mem_wf.apply i.val) i.property
   obtainₛ j from Classical.axiomOfChoice std
@@ -106,7 +107,7 @@ theoremₛ gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       simpa only [gh_arg_m,dite_eq_right hm] using ha i (num_mem_l B.zf.1 hw hi) no
   · intro h
     let s (x : {x // B.model.mem x w}) := gh_arg_m a v (j x)
-    obtain_dep ⟨f,hf,hfR⟩ := gh_sg_fun_l hw (X := w) (Y := M.carrier) s
+    haveₛ⟨f,hf,hfR⟩ := gh_sg_fun_l hw (X := w) (Y := M.carrier) s
     have values m i (hi : Num_d (M := B.model) m i) :
         B.model.PairMember I i (gh_arg_m a v m).val f := by
       let x : {x // B.model.mem x w} := ⟨i,num_mem_l B.zf.1 hw hi⟩
@@ -143,9 +144,9 @@ theoremₛ gh_sg_def_source_l {w : SG_set.{u}} (hw)
     (onto : Function.Surjective e) (mem : ∀ x y, K.native_l.mem x y ↔ M.native_l.mem (e x) (e y)) :
     ∃ (a : K.native_l.Domain) (ψ : Formula 1 2), ψ.FreeClosed ∧ ∀ x : K.native_l.Domain,
       Formula.satisfies ((⟨fun _ => a,fun _ => a⟩ : Env K.native_l 1).push x) ψ ↔ (e x).val ∈ A := by
-  obtain_dep ⟨q,b,hq,hb,defn⟩ := hA
-  obtain_dep ⟨d,k,φ,closed,holds⟩ := gh_sg_holds_l hw M ext hq
-  obtain_dep ⟨a,ea⟩ := onto ⟨b,hb⟩
+  haveₛ⟨q,b,hq,hb,defn⟩ := hA
+  haveₛ⟨d,k,φ,closed,holds⟩ := gh_sg_holds_l hw M ext hq
+  haveₛ⟨a,ea⟩ := onto ⟨b,hb⟩
   let s (i : Fin d) : Term 2 := if k i = 0 then .newest else .bound 1
   refine ⟨a,φ.bind s,(Definitional.Formula.freeClosed_bind_iff_of_closed s (fun i => by
     by_cases h : k i = 0
@@ -177,7 +178,7 @@ theoremₛ gh_sg_def_carrier_l .. (hw)
     {M} (ext) {A} (hA)
     {V} (K e onto mem) :
     ∃ D, ∀ x, V.model.mem x D ↔ ∃ t : K.native_l.Domain, t.val = x ∧ (e t).val ∈ A := by
-  obtain_dep ⟨a,φ,closed,source⟩ := fillₛ gh_sg_def_source_l via []
+  haveₛ⟨a,φ,closed,source⟩ := gh_sg_def_source_l via []
   let ρ : Env V.model 3 := ⟨fun i => [K.carrier,K.rel,a.val].get i,fun _ => a.val⟩
   let s : Fin 2 → Term 4 := Fin.cases .newest (fun _ => .bound 3)
   let ψ := rr_rel_m kpair_convention_l φ (.bound 1) (.bound 2) s
@@ -201,9 +202,9 @@ theoremₛ gh_sg_def_rel_l {w : SG_set.{u}} (hw)
     ∃ c S, Smdl_d V.pair_l c D S ∧ ∀ x y : K.native_l.Domain,
       V.model.mem x.val D → V.model.mem y.val D → (V.model.PairMember V.pair_l x.val y.val S ↔
         (gh_sg_m hw).model.PairMember (gh_sg_m hw).pair_l (e x).val (e y).val R) := by
-  obtain_dep ⟨_,q,b,hq,hb,defn⟩ := hR
-  obtain_dep ⟨d,k,φ,closed,holds⟩ := gh_sg_holds_l hw M ext hq
-  obtain_dep ⟨a,ea⟩ := onto ⟨b,hb⟩
+  haveₛ⟨_,q,b,hq,hb,defn⟩ := hR
+  haveₛ⟨d,k,φ,closed,holds⟩ := gh_sg_holds_l hw M ext hq
+  haveₛ⟨a,ea⟩ := onto ⟨b,hb⟩
   let ρ : Env V.model 3 := ⟨fun i => [K.carrier,K.rel,a.val].get i,fun _ => a.val⟩
   let s (i : Fin d) : Term 5 := if k i = 0 then .bound 1 else if k i = 1 then .newest else .bound 4
   let ψ := rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) s
@@ -248,7 +249,7 @@ theoremₛ gh_sg_def_rel_l {w : SG_set.{u}} (hw)
     exact pref.trans ((formula_image_l e onto mem φ η).trans
       (val.symm.trans ((defn (e x).val (e y).val).trans
         ((and_iff_right (e x).property).trans (and_iff_right (e y).property))).symm))
-  obtain_dep ⟨c,S,h,hs⟩ := smdl_exists_l V.pair_l V.zf P ρ hD
+  haveₛ⟨c,S,h,hs⟩ := smdl_exists_l V.pair_l V.zf P ρ hD
   exact ⟨c,S,h,fun x y hx hy => (hs x.val y.val).trans
     ((and_iff_right hx).trans ((and_iff_right hy).trans (read x y)))⟩
 
@@ -257,26 +258,26 @@ theoremₛ gh_sg_realizes_closed_l {w : SG_set.{u}} (hw)
     (hA : M.defines_d w N.carrier) (hR : M.defines_rel_d w N.rel) (hZ : N.zfc_d w) :
     Gh_family_d (gh_sg_m hw) N.code ∧ ∀ P, Mv_ssy_d M.native_l P ↔ Mv_ssy_d N.native_l P := by
   let B := gh_sg_m hw
-  obtain_dep ⟨_,sat,count⟩ := gh_family_code_l M hM
+  haveₛ⟨_,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l z
   letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M z ω hω
-  obtain_dep ⟨K,_,_,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z sat count
+  haveₛ⟨K,_,_,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z sat count
   obtainₛ D from gh_sg_def_carrier_l hw Z.1 hA K e onto mem
-  obtain_dep ⟨_,_,_,_,hc⟩ := hA
+  haveₛ⟨_,_,_,_,hc⟩ := hA
   have cover (y : N.native_l.Domain) : B.model.mem y.val M.carrier := ((hc _).mp y.property).1
   have ne : ∃ x, V.model.mem x D := by
     obtain ⟨y⟩ := N.native_l.nonempty
     obtainₛ t from onto ⟨y.val,cover y⟩
     exact ⟨t.val,(hD _).mpr ⟨t,rfl, (congrArg Subtype.val ht).symm ▸ y.property⟩⟩
-  obtain_dep ⟨c,R,hr,edge⟩ := gh_sg_def_rel_l hw Z.1 hR K e onto mem ne
+  haveₛ⟨c,R,hr,edge⟩ := gh_sg_def_rel_l hw Z.1 hR K e onto mem ne
   let Q : V.world_m := ⟨c,D,R,hr⟩
   have place (x : Q.native_l.Domain) : V.model.mem x.val K.carrier := by
-    obtain_dep ⟨t,ht,_⟩ := (hD _).mp x.property
+    haveₛ⟨t,ht,_⟩ := (hD _).mp x.property
     exact ht ▸ t.property
   let i (x : Q.native_l.Domain) : K.native_l.Domain := ⟨x.val,place x⟩
   have image (x : Q.native_l.Domain) : B.model.mem (e (i x)).val N.carrier := by
-    obtain_dep ⟨t,ht,h⟩ := (hD _).mp x.property
+    haveₛ⟨t,ht,h⟩ := (hD _).mp x.property
     exact (show t = i x from Subtype.ext ht) ▸ h
   let j (x : Q.native_l.Domain) : N.native_l.Domain := ⟨(e (i x)).val,image x⟩
   have ji : Function.Injective j := by
@@ -305,7 +306,7 @@ theoremₛ gh_sg_realizability_l .. (hw)
     (hN : (gh_sg_m hw).realizes_d M N z) :
     (gh_sg_m hw).member_d (Gh_family_d (gh_sg_m hw)) N := by
   have h := (gh_sg_realizes_closed_l hw z hM hN.1 hN.2.1 hN.2.2.1).1
-  obtain_dep ⟨f,bij,edges⟩ := gh_sg_bij_l hw (X := N.carrier) (Y := N.carrier) id
+  haveₛ⟨f,bij,edges⟩ := gh_sg_bij_l hw (X := N.carrier) (Y := N.carrier) id
     (fun _ _ h => h) (fun x => ⟨x,rfl⟩)
   refine ⟨N,h,f,bij,fun x y a b hx hy => ?_⟩
   obtain ⟨t,rfl,rfl⟩ := (edges x a).mp hx

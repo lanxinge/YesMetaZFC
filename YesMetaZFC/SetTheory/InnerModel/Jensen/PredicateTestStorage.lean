@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalEvaluation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredChoice
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestTables
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在包含载体、解释谓词和良序的层内形成测试图
 
@@ -70,9 +71,9 @@ private theoremₛ ra_sw_store_l (py : M.mem P Y) (flag : Ra_sw_flag_d k P X O G
       φ.denote ρ y q ↔ Ra_answer_d X y (Ra_sw_query_d k P X O q) :=
     (show φ.denote ρ y q ↔ Ra_sw_out_d k P X O q y from readₛ ra_sw_out_sat_l k ..).trans
       (ra_sw_out_iff_l tr qx yx)
-  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
+  haveₛ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
       intro q qx
-      obtain_dep ⟨y,yx,qy⟩ := flag.1.2.2 q qx
+      haveₛ⟨y,yx,qy⟩ := flag.1.2.2 q qx
       exact ⟨y,yx,(sat q y qx yx).mpr (flag.2 q y qy)⟩)
   have copy : Ra_sw_flag_d k P X O F := ⟨fn0_function_l k hf,fun q y qy =>
     (sat q y (hf.bound_l qy).1 (hf.bound_l qy).2).mp (read q y qy)⟩
@@ -88,9 +89,9 @@ private theoremₛ ra_jump_store_l (ty : M.mem T Y) (jump : Ra_jump_d k X O T G)
       φ.denote ρ y q ↔ Ra_answer_d X y (Ra_next_d X O T q) := by
     have read : φ.denote ρ y q ↔ Ra_next_out_d X O T q y := readₛ ra_next_out_sat_l Z.1 ..
     exact read.trans ((and_iff_right (tr y yx)).symm.trans ra_cut_bounded_l)
-  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
+  haveₛ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
       intro q qx
-      obtain_dep ⟨y,yx,qy⟩ := jump.1.2.2 q qx
+      haveₛ⟨y,yx,qy⟩ := jump.1.2.2 q qx
       exact ⟨y,yx,(sat q y yx).mpr (jump.2 q y qy)⟩)
   have copy : Ra_jump_d k X O T F := ⟨fn0_function_l k hf,fun q y qy =>
     (sat q y (hf.bound_l qy).2).mp (read q y qy)⟩
@@ -104,7 +105,7 @@ private theoremₛ ra_eval_store_l (cl : Rd_closed_d X) (gy : M.mem G Y)
     delta0 := deltaₛ ra_tm_at_delta_l .. }
   let ρ := envₛ[X, G]
   have sat q y : φ.denote ρ y q ↔ Ra_tm_at_d k X G q y := readₛ ra_tm_at_sat_l k ..
-  obtain_dep ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
+  haveₛ⟨F,fy,hf,read⟩ := ja_uniform_l Z oa ly xy xy φ ρ (by rowₛ) (by
     intro q qx
     chaseₛ [eval.1] at q as ⟨y,yx,qy⟩
     balance [eval.2])
@@ -124,19 +125,19 @@ theoremₛ Ra_grade_d.store_l (hw : M.IsOmega ω) (cl py)
   · intro e empty _ _ g
     balance [finish, ra_sw_store_l, g.zero_l]
   · intro i _ ih j ij _ _ g
-    obtain_dep ⟨S,T,prev,jump⟩ := g.prev_l hw ij
+    haveₛ⟨S,T,prev,jump⟩ := g.prev_l hw ij
     exact finish g (fillₛ ra_jump_store_l via [(ih S T prev).2])
 
 include Z in
 /-- 已知统一求值表时，收集指定测试截面只需有界分离。 -/
 theoremₛ Ra_test_d.store_l (hy : M.mem H Y) (dy : M.mem D Y) (test : Ra_test_d X H D E) : M.mem E Y := by
-  obtain_dep ⟨p,px,read⟩ := test
+  haveₛ⟨p,px,read⟩ := test
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases H (fun _ => p)),fun _ => X⟩
   have sat x : φ.toUnarySchema.denote ρ x ↔ Ra_pos_d X H p x := readₛ ra_pos_sat_l Z.1 ..
-  obtain_dep ⟨W,wy,cut⟩ := ja_separation_l Z oa ly dy φ ρ (by rowₛ [ja_value_trans_l K ly X xy p px])
+  haveₛ⟨W,wy,cut⟩ := ja_separation_l Z oa ly dy φ ρ (by rowₛ [ja_value_trans_l K ly X xy p px])
   have eq := Z.1.eq_of_same_members W E fun x =>
     (cut x).trans ((and_congr_right fun _ => sat x).trans (read x).symm)
   exact eq ▸ wy

@@ -77,8 +77,8 @@ theoremₛ selem_entry_witness_l (hZF : M.Models ZF) {ω d N S F p} (hω : M.IsO
     exact smem_entry_l I hS.source hR hX s ⟨p, hS.subset p hp⟩ ⟨F, hS.subset F hF⟩
   obtainₛ s from he
   have hsX : M.mem s X := by
-    obtain_dep ⟨r, hr, hrF⟩ := hs
-    obtain_dep ⟨t, htr, hst⟩ := (kpair_union_l M hr s).mpr (Or.inl rfl)
+    haveₛ⟨r, hr, hrF⟩ := hs
+    haveₛ⟨t, htr, hst⟩ := (kpair_union_l M hr s).mpr (Or.inl rfl)
     balance [hX, (hX r (hX F (hS.subset F hF) r hrF) t htr)]
   obtainₛ t from selem_witness_l I hZF hω hS h φ ρ η (by rowₛ)
     ⟨⟨s, hsX⟩, (hφ ⟨s, hsX⟩).mpr hs⟩
@@ -98,8 +98,8 @@ theoremₛ selem_entry_value_l (hZF) {ω d N S F p q} (hω hS h hF hp)
     simp only [schema_read, φ, entry_sat_l A (smem_ext_l I hS.source hR hX hZF.1)]
     exact smem_entry_l I hS.source hR hX ⟨p, hS.subset p hp⟩ s ⟨F, hS.subset F hF⟩
   have hqX : M.mem q X := by
-    obtain_dep ⟨r, hr, hrF⟩ := hpq
-    obtain_dep ⟨t, htr, hqt⟩ := (kpair_union_l M hr q).mpr (Or.inr rfl)
+    haveₛ⟨r, hr, hrF⟩ := hpq
+    haveₛ⟨t, htr, hqt⟩ := (kpair_union_l M hr q).mpr (Or.inr rfl)
     balance [hX, (hX r (hX F (hS.subset F hF) r hrF) t htr)]
   obtainₛ s from selem_witness_l I hZF hω hS h φ ρ η (by rowₛ)
     ⟨⟨q, hqX⟩, (hφ _).mpr hpq⟩

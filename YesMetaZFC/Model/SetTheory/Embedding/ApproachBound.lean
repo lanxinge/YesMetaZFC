@@ -29,9 +29,9 @@ private theoremₛ lr_ordinals_l (cm : M.IsCardinal I μ) (size : Fc_below_d I �
     ∃ Q, M.MemberSubset Q μ ∧ Fc_below_d I ω μ Q ∧
       ∀ N j, Lr_inverse_d k P N j → ∀ x, M.mem x N → M.IsOrdinal x → M.mem x Q := by
   by_cases has : ∃ N j, Lr_inverse_d k P N j
-  · obtain_dep ⟨N,j,inv⟩ := has
+  · haveₛ⟨N,j,inv⟩ := has
     obtainₛ Q,read := ⟪x ∈ N | KP.ord0_sat_l(x)⟫
-    obtain_dep ⟨ν,vm,inf,u,inj⟩ := size
+    haveₛ⟨ν,vm,inf,u,inj⟩ := size
     have small := ZF.exists_compositionInjection Z I inv.2.1 inj
     have below : Fc_below_d I ω μ N := ⟨ν,vm,inf,small⟩
     refine ⟨Q,?_,below.subset_l I Z (fun x h => ((read x).mp h).1),?_⟩
@@ -39,7 +39,7 @@ private theoremₛ lr_ordinals_l (cm : M.IsCardinal I μ) (size : Fc_below_d I �
       obtain ⟨xn,ox⟩ := (read x).mp xq
       have no (sub : M.MemberSubset μ x) : False := by
         obtainₛ t,it := ⟪μ ↪ N⟫ using I via (fun z h => inv.1 x xn z (sub z h))
-        obtain_dep ⟨_,fn⟩ := small
+        haveₛ⟨_,fn⟩ := small
         exact ZF.cardinal_not_le_member_l I Z cm vm (ZF.exists_compositionInjection Z I it fn)
       rcases KP.ordinal_trichotomy_l k ox cm.1 with rfl | lt | gt
       · exact (no fun _ h => h).elim
@@ -56,7 +56,7 @@ theoremₛ lr_above_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularC
     (im : M.mem i μ) (size) :
     ∃ a, Lr_above_d k μ i P a := by
   have om := reg.isCardinal.1
-  obtain_dep ⟨Q,qm,qs,high⟩ := lr_ordinals_l Z reg.isCardinal size
+  haveₛ⟨Q,qm,qs,high⟩ := lr_ordinals_l Z reg.isCardinal size
   obtainₛ D,read := ⟪x ∈ P | x ∈ μ⟫
   obtainₛ E,add := ⟪D ∪ Q⟫
   have ⟨ν,vm,_,f,fp⟩ := size
@@ -68,9 +68,9 @@ theoremₛ lr_above_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg : M.IsRegularC
     ((add x).mp h).elim (fun l => ((read x).mp l).2) (qm x)
   have bm : M.MemberSubset B μ := fun x h => ((put x).mp h).elim (em x) (fun e => e.symm ▸ vm)
   have tm : M.MemberSubset T μ := fun x h => ((ins x).mp h).elim (bm x) (fun e => e.symm ▸ im)
-  obtain_dep ⟨v,low,_,bound⟩ := small
-  obtain_dep ⟨a,am,bd⟩ := (fillₛ ZF.small_subset_bounded_l via [reg]).exists_bound
-  obtain_dep ⟨b,mb,ab⟩ := reg.isLimitOrdinal.2.2 a am
+  haveₛ⟨v,low,_,bound⟩ := small
+  haveₛ⟨a,am,bd⟩ := (fillₛ ZF.small_subset_bounded_l via [reg]).exists_bound
+  haveₛ⟨b,mb,ab⟩ := reg.isLimitOrdinal.2.2 a am
   have sub : M.MemberSubset T b := fun x h =>
     (bd x h).elim (fun e => e.symm ▸ ab) ((om.mem mb).transitive a ab x)
   have eb : M.MemberSubset E b := fun x h => sub x ((ins x).mpr (.inl ((put x).mpr (.inl h))))

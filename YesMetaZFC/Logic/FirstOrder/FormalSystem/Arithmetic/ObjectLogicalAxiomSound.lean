@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectLogicalAxiom
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 逻辑公理局部模式的类型可靠性
 
@@ -80,42 +81,42 @@ private theoremₛ rule_sound (shape : Shape) (hShape : shape ∈ shapes) (value
     all_goals dsimp only [rule20, rule21, rule22, rule23, rule24, rule25, rule26] at values hQueries ⊢
     all_goals simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true] at hQueries
     · obtain ⟨q1, q2, q3⟩ := hQueries
-      obtain_dep ⟨body, hbody⟩ := formula_query 1 (values 0) (values 1) q1
-      obtain_dep ⟨point, hpoint⟩ := term_query (values 0) (values 2) q2
+      haveₛ⟨body, hbody⟩ := formula_query 1 (values 0) (values 1) q1
+      haveₛ⟨point, hpoint⟩ := term_query (values 0) (values 2) q2
       haveₛ hResult3 := instantiate_query .. hbody hpoint (values 3) q3
       simpa [Expr.eval, hbody, hpoint, hResult3] using
         (fillₛ Meaning.logical .. (.forall_specialization SetSort.set body point))
     · obtain ⟨q1, q2, q3, q4⟩ := hQueries
-      obtain_dep ⟨a, ha⟩ := formula_query 0 (values 0 + 1) (values 1) q1
-      obtain_dep ⟨b, hb⟩ := formula_query 0 (values 0 + 1) (values 2) q2
+      haveₛ⟨a, ha⟩ := formula_query 0 (values 0 + 1) (values 1) q1
+      haveₛ⟨b, hb⟩ := formula_query 0 (values 0 + 1) (values 2) q2
       have hResult3 := abstract_query a ha (values 3) q3
       have hResult4 := abstract_query b hb (values 4) q4
       simpa [Expr.eval, ha, hb, hResult3, hResult4] using
         (fillₛ Meaning.logical .. (.forall_distribution SetSort.set a b))
-    · obtain_dep ⟨body, hbody⟩ := formula_query 0 (values 0) (values 1) hQueries
+    · haveₛ⟨body, hbody⟩ := formula_query 0 (values 0) (values 1) hQueries
       simpa [Expr.eval, hbody] using
         (fillₛ Meaning.logical .. (.vacuous_forall SetSort.set body))
     · obtain ⟨q1, q2, q3⟩ := hQueries
-      obtain_dep ⟨body, hbody⟩ := formula_query 1 (values 0) (values 1) q1
-      obtain_dep ⟨point, hpoint⟩ := term_query (values 0) (values 2) q2
+      haveₛ⟨body, hbody⟩ := formula_query 1 (values 0) (values 1) q1
+      haveₛ⟨point, hpoint⟩ := term_query (values 0) (values 2) q2
       haveₛ hResult3 := instantiate_query .. hbody hpoint (values 3) q3
       simpa [Expr.eval, hbody, hpoint, hResult3] using
         (fillₛ Meaning.logical .. (.exists_introduction SetSort.set body point))
     · obtain ⟨q1, q2, q3⟩ := hQueries
-      obtain_dep ⟨body, hbody⟩ := formula_query 0 (values 0 + 1) (values 1) q1
-      obtain_dep ⟨conclusion, hconclusion⟩ := formula_query 0 (values 0) (values 2) q2
+      haveₛ⟨body, hbody⟩ := formula_query 0 (values 0 + 1) (values 1) q1
+      haveₛ⟨conclusion, hconclusion⟩ := formula_query 0 (values 0) (values 2) q2
       haveₛ hResult3 := abstract_query .. hbody (values 3) q3
       simpa [Expr.eval, hbody, hconclusion, hResult3] using
         (fillₛ Meaning.logical .. (.exists_elimination SetSort.set body conclusion))
     · obtain ⟨q1, q2, q3, q4, q5⟩ := hQueries
-      obtain_dep ⟨left, hleft⟩ := term_query (values 0) (values 1) q1
-      obtain_dep ⟨right, hright⟩ := term_query (values 0) (values 2) q2
-      obtain_dep ⟨body, hbody⟩ := formula_query 1 (values 0) (values 3) q3
+      haveₛ⟨left, hleft⟩ := term_query (values 0) (values 1) q1
+      haveₛ⟨right, hright⟩ := term_query (values 0) (values 2) q2
+      haveₛ⟨body, hbody⟩ := formula_query 1 (values 0) (values 3) q3
       have hResult4 := instantiate_query body left hbody hleft (values 4) q4
       have hResult5 := instantiate_query body right hbody hright (values 5) q5
       simpa [Expr.eval, hleft, hright, hbody, hResult4, hResult5] using
         (fillₛ Meaning.logical .. (.equality_substitution SetSort.set left right body))
-    · obtain_dep ⟨point, hpoint⟩ := term_query (values 0) (values 1) hQueries
+    · haveₛ⟨point, hpoint⟩ := term_query (values 0) (values 1) hQueries
       simpa [Expr.eval, hpoint] using
         (fillₛ Meaning.logical .. (.equality_reflexivity point))
   -- 仅改写实际参数的码，保持配数和整行求值的封装。

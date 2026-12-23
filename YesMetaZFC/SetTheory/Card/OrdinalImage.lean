@@ -26,9 +26,9 @@ theoremₛ ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOr
   case total =>
     intro x hx
     obtainₛ D, hd := ⟪n ∈ κ | Ord_image_d(G, F, x, n)⟫ using I
-    obtain_dep ⟨a, ha, hax⟩ := hs x hx
+    haveₛ⟨a, ha, hax⟩ := hs x hx
     chaseₛ [hG] at a as ⟨n, hn, han⟩
-    obtain_dep ⟨m, hm, hmin⟩ := hκ.least_eq_l hZF.1 (fun i hi => ((hd i).mp hi).1) ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
+    haveₛ⟨m, hm, hmin⟩ := hκ.least_eq_l hZF.1 (fun i hi => ((hd i).mp hi).1) ⟨n, (hd n).mpr ⟨hn, a, han, hax⟩⟩
     have hmκ := ((hd m).mp hm).1
     refine ⟨m, ⟨hmκ, ((hd m).mp hm).2, fun j hj hjm => ?_⟩⟩
     have hjκ := hj.elim fun a ha => hG.1.output_mem_of_pairMember ha.1
@@ -38,8 +38,8 @@ theoremₛ ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOr
     · balance [hκ.wellOrder.linear.irrefl m, hκ.wellOrder.linear.trans]
   case unique =>
     intro x _ n m hn hm
-    obtain_dep ⟨hnκ, hnx, hn⟩ := hn
-    obtain_dep ⟨hmκ, hmx, hm⟩ := hm
+    haveₛ⟨hnκ, hnx, hn⟩ := hn
+    haveₛ⟨hmκ, hmx, hm⟩ := hm
     rcases hκ.compare_eq_l hZF.1 hnκ hmκ with he | hnm | hmn
     · exact he
     · exact (hm n hnx hnm).elim
@@ -48,8 +48,8 @@ theoremₛ ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOr
   intro x y n e₁ e₂
   obtain ⟨_, hx⟩ := (edge x n).mp e₁
   obtain ⟨_, hy⟩ := (edge y n).mp e₂
-  obtain_dep ⟨a, ha, hax⟩ := hx.2.1
-  obtain_dep ⟨b, hb, hby⟩ := hy.2.1
+  haveₛ⟨a, ha, hax⟩ := hx.2.1
+  haveₛ⟨b, hb, hby⟩ := hy.2.1
   chaseₛ
 
 end YesMetaZFC.SetTheory

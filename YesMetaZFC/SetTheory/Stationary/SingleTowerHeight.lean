@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.SingleTowerOrdinals
 import YesMetaZFC.SetTheory.Stationary.SingleTowerSeedCollapse
 import YesMetaZFC.SetTheory.CumulativeOrdinalHeight
 import YesMetaZFC.SetTheory.FunctionRetraction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单 Woodin 塔的高度恰为原扩张和塔目标的第一不可数序数 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -62,7 +63,7 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
   dsimp only
   intro π pi pf copies u iu eu
   have wd := woodin
-  obtain_dep ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
+  haveₛ⟨w,_,hw',wδ,reg,_,_,_⟩ := wd
   have eq := hw'.eq_l Z.1 hw
   subst w
   have ord := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z generic) reg.isCardinal.1
@@ -75,29 +76,29 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
     rw [← eu]
     exact image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) π pi pf fn
   have small {a : N.Domain} (ah : E.mem (π a) (e δ)) : N.CardinalLessOrEqual K a u := by
-    obtain_dep ⟨α,hα,h⟩ := (ef δ (π a)).mp ah
+    haveₛ⟨α,hα,h⟩ := (ef δ (π a)).mp ah
     have oα := reg.isCardinal.1.mem hα
-    obtain_dep ⟨s,B,F,v,_,_,be,iv,count,_,_⟩ :=
-      (fillₛ ct_seed_collapse_l via [copies, ZF.v_ordinal_mem_l I Z rank hα, oα.transitive])
+    haveₛ⟨s,B,F,v,_,_,be,iv,count,_,_⟩ :=
+      ct_seed_collapse_l via [copies, ZF.v_ordinal_mem_l I Z rank hα, oα.transitive]
     have au := pi (h.symm.trans be.symm)
     have vu := (fillₛ ft_image_eq_l .. points iv iu).mpr rfl
     exact au ▸ vu ▸ count
   have big : ¬ E.CardinalLessOrEqual J (e δ) (e ω) := by
     rintro ⟨g,inj⟩
-    obtain_dep ⟨f,ff,read⟩ := ZF.injection_retract_l J ZE inj (fun _ h => h)
+    haveₛ⟨f,ff,read⟩ := ZF.injection_retract_l J ZE inj (fun _ h => h)
       ((image_member_l e ei ef).mpr wδ)
-    obtain_dep ⟨β,W,hβ,rW,bound⟩ := fillₛ ct_named_bounded_l via
+    haveₛ⟨β,W,hβ,rW,bound⟩ := ct_named_bounded_l via
       [ZF.v_ordinal_subset_l I Z rank, fn0_of_function_l (ZF.modelsKP ZE) ff]
     chaseₛ [inj] at (e β) as ⟨n,nw,edge⟩
     obtain ⟨k,_,rfl⟩ := (ef ω n).mp nw
     exact KP.mem_irrefl_d (ZF.modelsKP Z) β
       (fillₛ KP.v_ordinal_height_l .. rW (reg.isCardinal.1.mem hβ) (bound k β (read _ _ edge)))
-  obtain_dep ⟨d,od,de⟩ := fillₛ ct_ordinals_l via [copies]
+  haveₛ⟨d,od,de⟩ := ct_ordinals_l via [copies]
   have height : E.IsHartogsNumber J (e δ) (e ω) := by
     refine ⟨ord,fun x ox => ⟨?_,?_⟩⟩
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (pf d x).mp (de.symm ▸ hx)
-      obtain_dep ⟨f,fn⟩ := small hx
+      haveₛ⟨f,fn⟩ := small hx
       exact ⟨π f,transport fn⟩
     · rintro ⟨f,fn⟩
       rcases ord.trichotomy ZE.1 ox (KP.difference_exists_d (ZF.modelsKP ZE))
@@ -113,7 +114,7 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
     have h := (height.2 (π a) o).mpr ⟨π f,transport fn⟩
     exact mem.mp (de.symm ▸ h)
   obtainₛ κ from ZF.exists_hartogsNumber Z I ω
-  obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic κ
+  haveₛ⟨p,ip⟩ := ft_image_total_l Z order generic κ
   let φ := ct_hartogs_m (.bound (0 : Fin 2)) (.bound 1)
   let ξ := envₛ[κ, ω]
   let η := envₛ[N | p, u]

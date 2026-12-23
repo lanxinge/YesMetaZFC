@@ -37,13 +37,13 @@ theoremₛ eg_responses_delta_l {m} (W H T : Term m) : (eg_responses_m W H T).Is
 
 theoremₛ Eg_yes_d.mono_l (wy : M.MemberSubset W Y) (cut : Ra_cut_d H W G)
     (h : Eg_yes_d W G a x) : Eg_yes_d Y H a x := by
-  obtain_dep ⟨p,pg,t,tw,⟨i,iw,num,tag⟩,ξ,bw,γ,gw,code⟩ := h
+  haveₛ⟨p,pg,t,tw,⟨i,iw,num,tag⟩,ξ,bw,γ,gw,code⟩ := h
   exact ⟨p,(cut.1 _ pg).2,t,wy _ tw,⟨i,wy _ iw,num,tag⟩,ξ,wy _ bw,γ,wy _ gw,code⟩
 
 theoremₛ Eg_yes_d.restrict_l (tw : M.TransitiveSet W) (cut)
     (code : Rd_quad_d t ξ γ a x) (tag : Ra_tag_d 1 Y p t)
     (pw : M.mem p W) (ph : M.mem p H) : Eg_yes_d W G a x := by
-  obtain_dep ⟨i,_,one,pair⟩ := tag
+  haveₛ⟨i,_,one,pair⟩ := tag
   obtain ⟨iw,tt⟩ := pair.mem_l M tw pw
   obtain ⟨bw,gw,_,_⟩ := code.mem_l tw tt
   exact ⟨p,cut.2 _ pw ph,t,tt,⟨i,iw,one,pair⟩,ξ,bw,γ,gw,se_quad_l.mpr code⟩
@@ -53,7 +53,7 @@ include act
 
 theoremₛ Eg_active_d.positive_l (l : M.Models KP) (tx : M.TransitiveSet X)
     (yes : Eg_yes_d X H a x) : Eg_hit_d F a x := by
-  obtain_dep ⟨p,ph,t,tt,tag,ξ,_,γ,_,code⟩ := yes
+  haveₛ⟨p,ph,t,tt,tag,ξ,_,γ,_,code⟩ := yes
   balance via [(act.star_l l ((act p).mp ph).1 tt tag tx (se_quad_l.mp code)).mp ph]
 
 include Z in
@@ -61,9 +61,9 @@ theoremₛ Eg_active_d.certify_l (tx) (wx : M.MemberSubset W X)
     (cw : Rd_closed_d W) (cut) (iw : M.mem ξ W) (gw : M.mem γ W)
     (aw : M.mem a W) (xw : M.mem x W) (star : Eg_star_d ω A A d b χ β F ξ γ a x) :
     Eg_yes_d W G a x := by
-  obtain_dep ⟨t,code⟩ := rd_quad_exists_l k ξ γ a x
+  haveₛ⟨t,code⟩ := rd_quad_exists_l k ξ γ a x
   haveₛ tt := code.closed_l via [k]
-  obtain_dep ⟨p,pw,i,iw',num,tag⟩ := cw.tag_l k 1 tt
+  haveₛ⟨p,pw,i,iw',num,tag⟩ := cw.tag_l k 1 tt
   have ph := (act.star_l k (wx _ pw) (wx _ tt) ⟨i,wx _ iw',num,tag⟩ tx code).mpr star
   exact ⟨p,cut.2 _ pw ph,t,tt,⟨i,iw',num,tag⟩,ξ,iw,γ,gw,se_quad_l.mpr code⟩
 
@@ -87,16 +87,16 @@ theoremₛ Eg_active_d.response_bound_l (hw : M.IsOmega ω)
     (hw.subset_limitOrdinal k (crit.limit_l Z emb)) ob.transitive ((ht d).mpr ⟨crit.source,crit.ordinal⟩))).1
   have cl := ob.transitive χ cb
   intro D dx
-  obtain_dep ⟨δ,W,db,wX,⟨s,os,lw,hW⟩,dw,_⟩ := ja_layer_pair_l Z lim lx ht dx same.index
-  obtain_dep ⟨i,U,ib,lu,out⟩ := span.occurrence_l Z hw lim lx lb lv (ja_value_mem_l K bb lv lx)
+  haveₛ⟨δ,W,db,wX,⟨s,os,lw,hW⟩,dw,_⟩ := ja_layer_pair_l Z lim lx ht dx same.index
+  haveₛ⟨i,U,ib,lu,out⟩ := span.occurrence_l Z hw lim lx lb lv (ja_value_mem_l K bb lv lx)
     agree cv dc ce xe wx same.index same.small emb crit ty cd cl ob bound trace wX
   refine ⟨U,ja_value_mem_l K ib lu lv,fun Q cut a _ x _ yes => ?_⟩
-  obtain_dep ⟨p,pq,t,td,⟨r,rd,num,tag⟩,ξ,_,γ,gd,code⟩ := yes
+  haveₛ⟨p,pq,t,td,⟨r,rd,num,tag⟩,ξ,_,γ,gd,code⟩ := yes
   have sub := ja_value_trans_l K lx D dx
   have ph := (cut.1 p pq).2
   have star := (act.star_l k ((act p).mp ph).1 (sub _ td) ⟨r,sub _ rd,num,tag⟩
     (ja_value_trans_l K lx) (se_quad_l.mp code)).mp ph
-  obtain_dep ⟨_,_,gb,T,L,P,⟨h,oh,lt,_⟩,ll,piece,pl,xt,_⟩ := star
+  haveₛ⟨_,_,gb,T,L,P,⟨h,oh,lt,_⟩,ll,piece,pl,xt,_⟩ := star
   have gδ := (hW γ).mpr ⟨ja_value_trans_l K lw D dw _ gd,ob.mem gb⟩
   have pw := ja_value_trans_l K lw _ (ll.mem_l Z ⟨s,os,lw,hW⟩ gδ) _ pl
   rcases KP.ordinal_trichotomy_l k oh (lb.1.mem ib) with eq | hi | ih

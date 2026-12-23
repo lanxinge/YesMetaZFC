@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.ClosedReading
 import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperNice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # §7.3a `NS_κ⁺` 预稠密族向落入 `V_η` 的 nice 名称阵列的混合回拉（单行力迫与求值）
 
@@ -250,7 +251,7 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
     cases v with
     | free _ => exact hAFVal
     | bound i =>
-      obtain_dep ⟨k, _⟩ := i
+      haveₛ⟨k, _⟩ := i
       match k with
       | 0 => exact hv α c_α hcα
       | 1 => exact hv ξ c_ξ hcξ
@@ -268,13 +269,13 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
     constructor
     · intro hx
       obtain ⟨α, hακ, rfl⟩ := (he κ x).mp (hSubτ x hx)
-      obtain_dep ⟨s, q, hs, hsq, hqU⟩ := (hPtτ α hακ).mp hx
-      obtain_dep ⟨c_α, hcα, _, _⟩ := zf_check_l K hK he₀B α
-      obtain_dep ⟨c_ξ, hcξ, _, _⟩ := zf_check_l K hK he₀B ξ
+      haveₛ⟨s, q, hs, hsq, hqU⟩ := (hPtτ α hακ).mp hx
+      haveₛ⟨c_α, hcα, _, _⟩ := zf_check_l K hK he₀B α
+      haveₛ⟨c_ξ, hcξ, _, _⟩ := zf_check_l K hK he₀B ξ
       have hsEq : s = c_α := by balance [check_unique_l, check_ind_l, hK.1]
       subst s
       have hqNotAp : ¬ K.mem q A_perp := fun hqAp => by
-        obtain_dep ⟨r, hrU, hrq, hrp₀⟩ := hU.directed q p₀ hqU hp₀U
+        haveₛ⟨r, hrU, hrq, hrp₀⟩ := hU.directed q p₀ hqU hp₀U
         exact hPerpDisj q hqAp ⟨r, ⟨(hU.proper r hrU).1, (hU.proper r hrU).2, hrq⟩, hrp₀⟩
       have hFrc := (fillₛ hSound via []).2
       let σM : Env K 4 := arr_env4_d c_α c_ξ c_n α_F (fun _ => α_F)
@@ -283,29 +284,29 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
       have hFrc' : Forces_d K B_η R_η B_η arr_mem_m σM q :=
         (forces_env_l (B := B_η) (R := R_η) (z := B_η) hK.1 arr_mem_m arr_mem_m_freeClosed
           (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) σM (fun _ => rfl) q).mp hFrc
-      obtain_dep ⟨f'', B'', h1, h2, hMem⟩ := (arr_mem_sat_l hEKext J ξM).mp
+      haveₛ⟨f'', B'', h1, h2, hMem⟩ := (arr_mem_sat_l hEKext J ξM).mp
         ((forcing_truth_l L hK hU arr_mem_m arr_mem_m_freeClosed σM ξM (mkEnvVal hcα hcξ)).mp ⟨q, hqU, hFrc'⟩)
       obtain rfl := hAFFun.2 (e n) f'' f' h1 hAFMem
       obtain rfl := hf'Fn.1.2 (e ξ) B'' B_f h2 hf'ξ
       exact hMem
     · intro hx
       obtain ⟨α, hακ, rfl⟩ := (he κ x).mp (hBfSub x hx)
-      obtain_dep ⟨c_α, hcα, hcαN, _⟩ := zf_check_l K hK he₀B α
-      obtain_dep ⟨c_ξ, hcξ, hcξN, _⟩ := zf_check_l K hK he₀B ξ
+      haveₛ⟨c_α, hcα, hcαN, _⟩ := zf_check_l K hK he₀B α
+      haveₛ⟨c_ξ, hcξ, hcξN, _⟩ := zf_check_l K hK he₀B ξ
       let σM : Env K 4 := arr_env4_d c_α c_ξ c_n α_F (fun _ => α_F)
       let ξM : Env (extension_l K hK B_η R_η B_η U) 4 :=
         arr_env4_d (e α) (e ξ) (e n) α_F_val (fun _ => α_F_val)
       have hMemM : Formula.satisfies ξM arr_mem_m :=
         (arr_mem_sat_l hEKext J ξM).mpr ⟨f', B_f, hAFMem, hf'ξ, hx⟩
-      obtain_dep ⟨r₀, hr₀U, hr₀F⟩ := (forcing_truth_l L hK hU arr_mem_m arr_mem_m_freeClosed σM ξM (mkEnvVal hcα hcξ)).mpr hMemM
-      obtain_dep ⟨r, hrU, hrr₀, hrp₀⟩ := hU.directed r₀ p₀ hr₀U hp₀U
+      haveₛ⟨r₀, hr₀U, hr₀F⟩ := (forcing_truth_l L hK hU arr_mem_m arr_mem_m_freeClosed σM ξM (mkEnvVal hcα hcξ)).mpr hMemM
+      haveₛ⟨r, hrU, hrr₀, hrp₀⟩ := hU.directed r₀ p₀ hr₀U hp₀U
       have hrP := hU.proper r hrU
       have hr₀P := hU.proper r₀ hr₀U
       have hσN : ∀ t : Term 4, Name_d K B_η (t.eval σM) := fun t => by
         cases t with
         | free _ => exact hAFN
         | bound i =>
-          obtain_dep ⟨k, _⟩ := i
+          haveₛ⟨k, _⟩ := i
           match k with
           | 0 => exact hcαN
           | 1 => exact hcξN
@@ -321,24 +322,23 @@ theoremₛ arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
           ⟨hu.1, hu.2.1, L.trans u r p₀ hu.1 hrP.1 (hU.proper p₀ hp₀U).1 hu.2.2 hrp₀⟩
         have huF' := (forces_env_l (B := B_η) (R := R_η) (z := B_η) hK.1 arr_mem_m arr_mem_m_freeClosed σM
           (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) (fun _ => rfl) u).mp huF
-        obtain_dep ⟨q, hqEntry, u', hu'u, hu'q⟩ :=
-          (fillₛ hComp via [])
+        haveₛ⟨q, hqEntry, u', hu'u, hu'q⟩ := hComp via []
         exact ⟨u', hu'u, (hD_meet u').mpr ⟨hu'u.1, ⟨q, hqEntry, ⟨hu'u.1, hu'u.2.1, hu'q⟩⟩⟩⟩
-      obtain_dep ⟨u, huU, huD⟩ := fillₛ hU.meets via []
-      obtain_dep ⟨q, hqEntry, huq⟩ := ((hD_meet u).mp huD).2
+      haveₛ⟨u, huU, huD⟩ := hU.meets via []
+      haveₛ⟨q, hqEntry, huq⟩ := ((hD_meet u).mp huD).2
       have hqB : K.mem q B_η := by
-        obtain_dep ⟨w, hKw, hwτ⟩ := hqEntry
-        obtain_dep ⟨_, _, q', _, _, hq'B, _, hKw'⟩ := hNiceτ w hwτ
+        haveₛ⟨w, hKw, hwτ⟩ := hqEntry
+        haveₛ⟨_, _, q', _, _, hq'B, _, hKw'⟩ := hNiceτ w hwτ
         exact (kpair_injective_l K hKw hKw').2 ▸ hq'B
       exact (hPtτ α hακ).mpr ⟨c_α, q, hcα, hqEntry, hU.upward u q huU hqB huq.2.2⟩
   apply hEKext.eq_of_same_members
   intro B'
   constructor
   · intro hB'
-    obtain_dep ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (fillₛ ns_nice_fam_name_val_l via [B']).mp hB'
+    haveₛ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (fillₛ ns_nice_fam_name_val_l via [B']).mp hB'
     chaseₛ
   · intro hB'
-    obtain_dep ⟨y, hyη, hyB'⟩ := hf'Surj B' hB'
+    haveₛ⟨y, hyη, hyB'⟩ := hf'Surj B' hB'
     obtain ⟨ξ, hξ, rfl⟩ := (he η y).mp hyη
     obtain ⟨τ, hτPm⟩ := (hFnDom ξ).mp hξ
     have hEnt : Entry_d K ξ τ F_n := (prep_pm_iff_l hK.1 IK F_n ξ τ).mp hτPm
@@ -446,12 +446,12 @@ theoremₛ arr_row_force_predense_l
     arr_row_force_hyp_m arr_row_force_hyp_m_freeClosed eArgs
     (.bound 16) (.bound 15) (.bound 16) (.bound 12) hArgs rfl rfl rfl rfl
     (fun K hK δ L _ he₀K _ hh U hU he₀U ζ hζ => by
-      obtain_dep ⟨_, _, _, _, hp₀BK, _, hnωK, hcωK, hcκK, hcηK, hcnK, hAANK, hAFNK,
+      haveₛ⟨_, _, _, _, hp₀BK, _, hnωK, hcωK, hcκK, hcηK, hcnK, hAANK, hAFNK,
         hForceK, hPerpDK, _, hFnDomK, hNiceK, hFamK, hSoundK, hCompK, hTopCovK⟩ := (hRaw K hK δ).mp hh
       let EK := extension_l K hK (δ.bound 16) (δ.bound 15) (δ.bound 16) U
       let hEKext := extension_ext_l L hK hU
       let JK := kpair_interpretation_l EK hEKext (internal_pair_l L hK hU)
-      obtain_dep ⟨e, hv, he, hi⟩ := check_map_l L hK hU he₀U
+      haveₛ⟨e, hv, he, hi⟩ := check_map_l L hK hU he₀U
       have hκVal : ζ.bound 0 = e (δ.bound 11) := (qval_unique_l (hv _ _ hcκK) (hζ 0)).symm
       refine_balance [Iff.mpr, ns_predense_fam_sat_l]
       change Ns_predense_fam_d (ζ.bound 0) (ζ.bound 1)
@@ -468,7 +468,7 @@ theoremₛ arr_row_force_predense_l
           cases v with
           | free _ => exact hAAVal
           | bound i =>
-            obtain_dep ⟨k, _⟩ := i
+            haveₛ⟨k, _⟩ := i
             match k with
             | 0 => exact hv _ _ hcωK
             | 1 => exact hv _ _ hcκK
@@ -483,15 +483,15 @@ theoremₛ arr_row_force_predense_l
             (arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
             (arr_env5_d (δ.bound 9) (δ.bound 8) (δ.bound 7) (δ.bound 5) (δ.bound 4) δ.free)
             σExt (fun _ => rfl) (δ.bound 3)).mp hForceK
-        obtain_dep ⟨_, hAADom, hAFFn, hAFDom, hPairSpec⟩ := (arr_ext_spec_sat_l hEKext JK ξExt
+        haveₛ⟨_, hAADom, hAFFn, hAFDom, hPairSpec⟩ := (arr_ext_spec_sat_l hEKext JK ξExt
           (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
           ((forcing_truth_l L hK hU _ (arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
             σExt ξExt hEnvVal).mp ⟨δ.bound 3, hp₀U, hForceK'⟩)
         have henMem : EK.mem (e (δ.bound 13)) (e (δ.bound 14)) :=
           (he (δ.bound 14) (e (δ.bound 13))).mpr ⟨_, hnωK, rfl⟩
-        obtain_dep ⟨A', hA'Mem⟩ := (hAADom (e (δ.bound 13))).mp henMem
-        obtain_dep ⟨f', hf'Mem⟩ := (hAFDom (e (δ.bound 13))).mp henMem
-        obtain_dep ⟨hPredA', hf'Fn, hf'Surj⟩ := fillₛ hPairSpec via []
+        haveₛ⟨A', hA'Mem⟩ := (hAADom (e (δ.bound 13))).mp henMem
+        haveₛ⟨f', hf'Mem⟩ := (hAFDom (e (δ.bound 13))).mp henMem
+        haveₛ⟨hPredA', hf'Fn, hf'Surj⟩ := hPairSpec via []
         have hSoundK' : ∀ ξ, K.mem ξ (δ.bound 10) → ∀ τ, Entry_d K ξ τ (δ.bound 1) →
             ∀ α, K.mem α (δ.bound 11) → ∀ c_α c_ξ q,
               Check_d K (δ.bound 12) α c_α → Check_d K (δ.bound 12) ξ c_ξ →
@@ -529,17 +529,17 @@ theoremₛ arr_row_force_predense_l
             ∃ a ∈ ⌜δ.bound 2⌝ₛ, Below_d(⌜δ.bound 16⌝ₛ, ⌜δ.bound 15⌝ₛ, ⌜δ.bound 16⌝ₛ, v, a))⟫
         have hDenseBot : Dense_d K (δ.bound 16) (δ.bound 15) (δ.bound 16) (fun v => K.mem v D_bot) (δ.bound 12) := by
           intro u hu
-          obtain_dep ⟨v, hvu, hvChoice⟩ := hPerpDK.2 u hu.1 hu.2.1
+          haveₛ⟨v, hvu, hvChoice⟩ := hPerpDK.2 u hu.1 hu.2.1
           exact ⟨v, hvu, (hD_bot v).mpr ⟨hvu.1, ⟨hvu.2.1, hvChoice⟩⟩⟩
-        obtain_dep ⟨v, hvU, hvD⟩ := hU.meets (δ.bound 12) he₀U D_bot hDenseBot
-        obtain_dep ⟨_, hvChoice⟩ := ((hD_bot v).mp hvD).2
+        haveₛ⟨v, hvU, hvD⟩ := hU.meets (δ.bound 12) he₀U D_bot hDenseBot
+        haveₛ⟨_, hvChoice⟩ := ((hD_bot v).mp hvD).2
         obtain ⟨a, haAp, hva⟩ :
             ∃ a, K.mem a (δ.bound 2) ∧ Below_d K (δ.bound 16) (δ.bound 15) (δ.bound 16) v a := by
           rcases hvChoice with hvp₀ | ⟨a, haAp, hva⟩
           · exact False.elim (hp₀U (fillₛ hU.upward .. hvU hp₀BK hvp₀.2.2))
           · balance via []
         have haU : U a := hU.upward v a hvU (hPerpDK.1 a haAp).1 hva.2.2
-        obtain_dep ⟨he₀η', τ₀, hτ₀F, hτ₀Cov⟩ := hTopCovK
+        haveₛ⟨he₀η', τ₀, hτ₀F, hτ₀Cov⟩ := hTopCovK
         haveₛ hτ₀Nice := hNiceK via []
         obtain ⟨V₀, hV₀Val⟩ := name_value_l (R := δ.bound 15) (z := δ.bound 16) (U := U)
           (lcoll_nice_sub_name_l hK he₀K hτ₀Nice)
@@ -549,13 +549,13 @@ theoremₛ arr_row_force_predense_l
           intro x
           refine ⟨fun hx => hV₀Sub x hx, fun hx => ?_⟩
           obtain ⟨α, hακ, rfl⟩ := (he (δ.bound 11) x).mp hx
-          obtain_dep ⟨c_α, hcα, _, _⟩ := zf_check_l K hK he₀K α
+          haveₛ⟨c_α, hcα, _, _⟩ := zf_check_l K hK he₀K α
           exact (hV₀Pt α hακ).mpr ⟨c_α, a, hcα, (by balance [hτ₀Cov]), haU⟩
         have heκMem : EK.mem (e (δ.bound 11)) (ζ.bound 1) :=
           (ns_nice_fam_name_val_l L hK hU he₀U hFamK hAnVal (e (δ.bound 11))).mpr
             ⟨δ.bound 12, τ₀, he₀η', hτ₀F, hV₀Eq ▸ hV₀Val⟩
         refine ⟨fun B' hB' x hx => ?_, fun T hTκ hStatT => ?_⟩
-        · obtain_dep ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (ns_nice_fam_name_val_l L hK hU he₀U hFamK hAnVal B').mp hB'
+        · haveₛ⟨ξ, τ, hξ, hEnt, hValτ⟩ := (ns_nice_fam_name_val_l L hK hU he₀U hFamK hAnVal B').mp hB'
           exact (lcoll_nice_sub_val_l L hK hU e hi he hv (hNiceK ξ hξ τ hEnt) hValτ).1 x hx
         · balance via [])
     hZF ρ O hNames he₀B he₀Bne hHypM

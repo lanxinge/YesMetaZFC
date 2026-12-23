@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.PowerBound
 import YesMetaZFC.SetTheory.HereditaryClosure
 import YesMetaZFC.SetTheory.CumulativeClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 不可达层的遗传大小刻画
 
@@ -44,8 +45,8 @@ theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
     balance via []
   case unique =>
     intro β _ P Q hp hq
-    obtain_dep ⟨U, hU, hp⟩ := hp
-    obtain_dep ⟨T, hT, hq⟩ := hq
+    haveₛ⟨U, hU, hp⟩ := hp
+    haveₛ⟨T, hT, hq⟩ := hq
     have e := ZF.v_unique_l I hZF hT hU
     subst T
     exact hZF.1.eq_of_same_members P Q fun x => (hp x).trans (hq x).symm
@@ -58,12 +59,12 @@ theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
       obtainₛ P, hP := ⟪𝒫(U)⟫
       exact ⟨P, (hb P).mpr ⟨β, hβ, ⟨U, hU, hP⟩⟩, (hP x).mpr hx⟩,
      fun ⟨P, hp, hx⟩ => by
-      obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
-      obtain_dep ⟨U, hU, hP⟩ := hp
+      haveₛ⟨β, hβ, hp⟩ := (hb P).mp hp
+      haveₛ⟨U, hU, hP⟩ := hp
       exact ⟨β, U, hβ, hU, (hP x).mp hx⟩⟩
   refine_balance [small_union_l]
   intro P hp
-  obtain_dep ⟨β, hβ, U, hU, hP⟩ := (hb P).mp hp
+  haveₛ⟨β, hβ, U, hU, hP⟩ := (hb P).mp hp
   balance [ZF.strong_power_bound_l] via [(sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU]
 
 /-- 不可达秩层的每个元素都有严格较小的基数界。 -/
@@ -72,8 +73,8 @@ theoremₛ inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC) {ω δ
     (hs : M.IsStrongLimitCardinal J δ) (rank : V_d J δ V) (hA : M.mem A V) :
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual J A μ := by
   let z := models_zf_l hZFC
-  obtain_dep ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
-  obtain_dep ⟨μ,hμ,f,hf⟩ := fillₛ inaccessible_level_small_l via []
+  haveₛ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
+  haveₛ⟨μ,hμ,f,hf⟩ := inaccessible_level_small_l via []
   obtainₛ e, he := ⟪A ↪ W⟫ using J
   exact ⟨μ,hμ,ZF.exists_compositionInjection z J he hf⟩
 
@@ -83,7 +84,7 @@ theoremₛ inaccessible_hereditary_l (hZFC) {ω δ V}
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
+    haveₛ⟨α, W, hα, hW, hx⟩ := (ZF.v_limit_mem_l I hZF hV hr.isLimitOrdinal.2.2 x).mp hx
     balance [ZF.hmem_of_transitive_l, v_transitive_l] via [(fillₛ inaccessible_level_small_l via [])]
   · rintro ⟨T, μ, ht, hμ, htμ⟩
     balance [ZF.rk_transitive_bound_l, ht.1, hr.isCardinal, ht.2.1]

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Types.PointwiseWitness
 import YesMetaZFC.Model.SetTheory.Relations.Collection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原始关系源中的存在行见证
 
@@ -29,10 +30,10 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
   have en := context.1.native_l I model.2.1
   have hi := (hB.operands_l I hc hs).1
   have hiω := hω.transitive (ZF.modelsKP hZF) b hb i hi
-  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 b hb
-  obtain_dep ⟨u, hu, huω⟩ := hω.1.2 t htω
-  obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 u huω
-  obtain_dep ⟨σ, hσ, hσω⟩ := hω.1.2 v hvω
+  haveₛ⟨t, ht, htω⟩ := hω.1.2 b hb
+  haveₛ⟨u, hu, huω⟩ := hω.1.2 t htω
+  haveₛ⟨v, hv, hvω⟩ := hω.1.2 u huω
+  haveₛ⟨σ, hσ, hσω⟩ := hω.1.2 v hvω
   have bt : M.MemberSubset b t := fun x hx => (ht x).mpr (Or.inl hx)
   have tu : M.MemberSubset t u := fun x hx => (hu x).mpr (Or.inl hx)
   have uv : M.MemberSubset u v := fun x hx => (hv x).mpr (Or.inl hx)
@@ -44,25 +45,25 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
   have bt' : b ≠ t := fun eq => ir t (eq ▸ ht.predecessor_mem)
   have bu : b ≠ u := fun eq => ir u (eq ▸ tu b ht.predecessor_mem)
   have tu' : t ≠ u := fun eq => ir u (eq ▸ hu.predecessor_mem)
-  obtain_dep ⟨m, G, T, compile⟩ := fillₛ pe_compile_bound_l via []
+  haveₛ⟨m, G, T, compile⟩ := pe_compile_bound_l via []
   chaseₛ [compile.2.1] at j as ⟨k, hk, hjk⟩
-  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_function_raw_l I hZF hω compile.1 hσω
+  haveₛ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_function_raw_l I hZF hω compile.1 hσω
     (vσ i (uv i (tu i (bt i hi)))) (vσ b (uv b (tu b ht.predecessor_mem))) hσ.predecessor_mem
     (fun eq => ir b (eq ▸ uv b (tu b ht.predecessor_mem))) (fun eq => ir i (eq ▸ uv i (tu i (bt i hi))))
   let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   let w : Fin 3 → M.Domain := Fin.cases t (Fin.cases u (fun _ => i))
-  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_template_l I hZF hω h₁.program φ (by closedₛ) w hσω
+  haveₛ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_template_l I hZF hω h₁.program φ (by closedₛ) w hσω
     (by rowₛ [vσ t (uv t hu.predecessor_mem), vσ u hv.predecessor_mem, vσ i (uv i (tu i (bt i hi)))])
-  obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_and_l I hZF hω h₂.program (h₂.span r₁ h₁.root) h₂.root
-  obtain_dep ⟨n₄, F₄, r₄, h₄, a₄⟩ := sfm_and_l I hZF hω h₃.program h₃.root (h₃.span k (h₂.span k (h₁.span k hk)))
-  obtain_dep ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_ex_l I hZF hω h₄.program hiω h₄.root
-  obtain_dep ⟨aD, hDa, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb D.property
+  haveₛ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_and_l I hZF hω h₂.program (h₂.span r₁ h₁.root) h₂.root
+  haveₛ⟨n₄, F₄, r₄, h₄, a₄⟩ := sfm_and_l I hZF hω h₃.program h₃.root (h₃.span k (h₂.span k (h₁.span k hk)))
+  haveₛ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_ex_l I hZF hω h₄.program hiω h₄.root
+  haveₛ⟨aD, hDa, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb D.property
   obtainₛ V from seval_exists_l I hZF Y S E F hF.2.1.1
   have matrix (p x : N.Domain) f f' (hp : Rd_entry_d p.val D.val S)
       (hf : M.mem f E) (he : Pe_assign_d I b D.val Y S a f p.val) (hff : Senv_update_d I f i x.val f') :
       Sbin_d I Y S E F₅ n₅ r₅ t u aD p.val x.val ↔ Ssat_d I Y S E F n j f' := by
-    obtain_dep ⟨aT, hT, haT⟩ := senv_update_exists_l I hZF haD htω p.property
-    obtain_dep ⟨aU, hU, haU⟩ := senv_update_exists_l I hZF haT huω x.property
+    haveₛ⟨aT, hT, haT⟩ := senv_update_exists_l I hZF haD htω p.property
+    haveₛ⟨aU, hU, haU⟩ := senv_update_exists_l I hZF haT huω x.property
     have agree : Senv_agree_d I b a aU := fun s y hsb =>
       (hDa.agree_l I (ir b) s y hsb).trans ((hT.agree_l I (fun h => ir t (bt t h)) s y hsb).trans
         (hU.agree_l I (fun h => ir u (tu u (bt u h))) s y hsb))
@@ -77,7 +78,7 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
         Ssat_d I Y S E F₄ n₄ r₄ aG ↔
           (Rf_fun_d I Y S D.val g.val ∧ Rf_val_d I Y S p.val x.val g.val) ∧ Ssat_d I Y S E G m k aG := by
       have hge := (hE aG).mpr (hG.function_l I haU hiω g.property)
-      obtain_dep ⟨bd, tp, ux, ig⟩ := params g aG hG
+      haveₛ⟨bd, tp, ux, ig⟩ := params g aG hG
       let ρ := envₛ[p, x, g]
       have atom := (a₂ Y S model.2.1 E hE aG hge ρ (by rowₛ)).trans
         ((rd_entry0_sat_l en ρ .newest (.bound 1) (.bound 2)).trans (fillₛ rf_val_native_l .. en p x g).symm)
@@ -98,21 +99,21 @@ theoremₛ sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
     · rintro ⟨g, aG, hg, hG, truth⟩
       balance [Iff.mpr, row] via [(body ⟨g, hg⟩ aG hG).mp truth]
     · intro truth
-      obtain_dep ⟨g, fn, val⟩ := context.2.2.2.2 x.val x.property
-      obtain_dep ⟨aG, hG, _⟩ := senv_update_exists_l I hZF haU hiω (fn.mem_l I)
+      haveₛ⟨g, fn, val⟩ := context.2.2.2.2 x.val x.property
+      haveₛ⟨aG, hG, _⟩ := senv_update_exists_l I hZF haU hiω (fn.mem_l I)
       exact ⟨g, aG, fn.mem_l I, hG, (body ⟨g, fn.mem_l I⟩ aG hG).mpr
         ⟨⟨fn, val p.val p.property hp⟩, (row ⟨g, fn.mem_l I⟩ aG hG fn (val p.val p.property hp)).mp truth⟩⟩
-  obtain_dep ⟨g, C, fn, select⟩ := uniform.on_l I hZF hω model.2.1 D A hE h₅.program h₅.root
+  haveₛ⟨g, C, fn, select⟩ := uniform.on_l I hZF hω model.2.1 D A hE h₅.program h₅.root
     htω huω tu' ((hE aD).mpr haD) (fun p hp hpA => by
-      obtain_dep ⟨f, hf, he, truth⟩ := total p hp hpA
-      obtain_dep ⟨x, f', hx, hff, truth⟩ := (ssat_exists_l I hZF hF hV hc hs hf).mp truth
+      haveₛ⟨f, hf, he, truth⟩ := total p hp hpA
+      haveₛ⟨x, f', hx, hff, truth⟩ := (ssat_exists_l I hZF hF hV hc hs hf).mp truth
       exact ⟨⟨x, hx⟩, (matrix p ⟨x, hx⟩ f f' hp hf he hff).mpr truth⟩)
   have fg := (fillₛ rf_fun_native_l .. en D g).mpr ⟨C, fn⟩
-  obtain_dep ⟨a', update, _⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hiω g.property
+  haveₛ⟨a', update, _⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hiω g.property
   refine_pack ⟨g, C, fn, a', update, fun p hp hpA => ?_⟩
-  obtain_dep ⟨f, hf, he, _⟩ := total p hp hpA
+  haveₛ⟨f, hf, he, _⟩ := total p hp hpA
   chaseₛ [fn, hp] at p as ⟨x, _, hpx⟩
-  obtain_dep ⟨f', hff, hf'⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hiω x.property
+  haveₛ⟨f', hff, hf'⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hiω x.property
   exact ⟨f', (hE f').mpr hf', by balance [he.update_l, Iff.mpr, rf_val_native_l, model.2.1] ,
     by balance [Iff.mp, matrix, (select p x hpx hpA)]⟩
 

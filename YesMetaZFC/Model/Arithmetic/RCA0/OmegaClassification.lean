@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Arithmetic.RCA0.IdealModel
 import YesMetaZFC.Model.Arithmetic.RCA0.ScottCoding
 import YesMetaZFC.Model.Arithmetic.ACA0.OmegaTree
 import YesMetaZFC.Model.Arithmetic.RCA0.ComputableComprehension
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_ScottModel
 /-! # 图灵理想的 ω 模型与 Scott 路径条件
@@ -22,12 +23,12 @@ theoremₛ scott_wkl_iff_m : Scott_d S ↔ Theory.Models 𝒩 Logic.Arithmetic.W
     apply Theory.models_insert.mpr
     refine ⟨wkl_iff_m.mpr ?_, ideal_models_m hI⟩
     intro T inf
-    obtain_dep ⟨X, hx, ex⟩ := T.property
+    haveₛ⟨X, hx, ex⟩ := T.property
     have htree := hI.down_m X (checked_l X) hx (checked_rec_m X)
     have levels := (omega_inf_m (C := Family_d S) (hC := hI.nonempty_m) T).mp inf
-    obtain_dep ⟨r, hr, path⟩ := hS.path_m _ htree (checked_prefix_m X) (by
+    haveₛ⟨r, hr, path⟩ := hS.path_m _ htree (checked_prefix_m X) (by
       intro n
-      obtain_dep ⟨f, hf⟩ := levels n
+      haveₛ⟨f, hf⟩ := levels n
       exact ⟨path_l f n, path_length f n, (checked_path_m X f n).mpr (fun k hk => (ex _).mp (hf k hk))⟩)
     let B : Z2.set_l 𝒩 := ⟨fun i => r i = true, r, hr, fun _ => Iff.rfl⟩
     refine ⟨B, (omega_path_m (C := Family_d S) (hC := hI.nonempty_m) T B r (fun _ => Iff.rfl)).mpr ?_⟩
@@ -43,14 +44,14 @@ theoremₛ scott_wkl_iff_m : Scott_d S ↔ Theory.Models 𝒩 Logic.Arithmetic.W
       apply (omega_inf_m (C := Family_d S) (hC := hI.nonempty_m) T).mpr
       intro n
       obtain ⟨l, rfl, hl⟩ := inf n
-      obtain_dep ⟨f, ef⟩ := list_path_m l
+      haveₛ⟨f, ef⟩ := list_path_m l
       refine ⟨f, fun k hk => ?_⟩
       change X (packed_l (word_l f k)) = true
       rw [packed_word_m, ← path_take f hk, ← ef]
       balance [pref]
     have hw := wkl_iff_m.mp (hW wkl_m (.inl rfl))
-    obtain_dep ⟨B, hB⟩ := hw T ht
-    obtain_dep ⟨r, hr, er⟩ := B.property
+    haveₛ⟨B, hB⟩ := hw T ht
+    haveₛ⟨r, hr, er⟩ := B.property
     have h := (omega_path_m (C := Family_d S) (hC := hI.nonempty_m) T B r er).mp hB
     refine ⟨r, hr, fun n => ?_⟩
     simpa only [T, Y, packed_word_m] using h n

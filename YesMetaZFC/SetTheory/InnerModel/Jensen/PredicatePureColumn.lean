@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把变化的自由输入读成固定理论的一列
 
@@ -92,26 +93,26 @@ theoremₛ Rth_correct_d.column_l (hw) (ot : M.IsOrdinal θ)
   have iw := (hw.isOrdinal k).transitive δ dw i ib
   have fn := (space s).mp se
   haveₛ sx := rd_finite_seq_mem_l via []
-  obtain_dep ⟨z,zx,key⟩ := cl.pair_l k fx tc
-  obtain_dep ⟨p,arg⟩ := rd_quad_exists_l k r i s z
+  haveₛ⟨z,zx,key⟩ := cl.pair_l k fx tc
+  haveₛ⟨p,arg⟩ := rd_quad_exists_l k r i s z
   have px := arg.closed_l k cl (wx _ rw') (wx _ iw) sx zx
-  obtain_dep ⟨v,vx,query⟩ := fillₛ rth_fetch_query_l via []
-  obtain_dep ⟨Q,qx,tab⟩ := full p px
-  obtain_dep ⟨W,wX,cut⟩ := cl.exists_l k .fiber qx vx qx
+  haveₛ⟨v,vx,query⟩ := rth_fetch_query_l via []
+  haveₛ⟨Q,qx,tab⟩ := full p px
+  haveₛ⟨W,wX,cut⟩ := cl.exists_l k .fiber qx vx qx
   refine ⟨W,wX,fun x => (cut x).trans ((query.next_l cl rx next tab (ot.mem kt) kx).trans
     (and_congr_right fun xk => ?_))⟩
   constructor
   · rintro ⟨b,br,q,qX,T,Tx,hit,u,tag,h⟩
-    obtain_dep ⟨rb,yes,y,_,par,write⟩ := (rth_fetch_iff_l tr px (rx b br) qX Tx tag arg key).mp h
+    haveₛ⟨rb,yes,y,_,par,write⟩ := (rth_fetch_iff_l tr px (rx b br) qX Tx tag arg key).mp h
     have up := (se_write_l k fn.1.1).mp write
     have ye := (space y).mpr (up.function_l I fn ib (kx x xk))
     exact ⟨y,up,(good r rm rn y ye q qX par b (rt b br) rb T hit).mp yes⟩
   · rintro ⟨y,up,yes⟩
     haveₛ yf := up.function_l via [kx x xk]
     have yx := rd_finite_seq_mem_l Z hw cl tc dw yf
-    obtain_dep ⟨q,qX,par⟩ := rth_arg_l k cl fx yx tc
-    obtain_dep ⟨T,Tx,hit⟩ := prev.2 ω wr q qX
-    obtain_dep ⟨u,tag⟩ := rd_quad_exists_l k p ω q T
+    haveₛ⟨q,qX,par⟩ := rth_arg_l k cl fx yx tc
+    haveₛ⟨T,Tx,hit⟩ := prev.2 ω wr q qX
+    haveₛ⟨u,tag⟩ := rd_quad_exists_l k p ω q T
     have val := (good r rm rn y ((space y).mpr yf) q qX par ω wt rw' T hit).mpr yes
     exact ⟨ω,wr,q,qX,T,Tx,hit,u,tag,(rth_fetch_iff_l tr px (tx _ wt) qX Tx tag arg key).mpr
       ⟨rw',val,y,yx,par,(se_write_l k fn.1.1).mpr up⟩⟩

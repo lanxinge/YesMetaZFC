@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseOrderRelative
 import YesMetaZFC.Model.SetTheory.LevyReflection.Closure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 最小鼠模型生成元
 
@@ -20,7 +21,7 @@ theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨t, ht, hx⟩ := h
+  haveₛ⟨t, ht, hx⟩ := h
   let ψ : UnarySchema 3 := ⟨closedₛ (.conj (dj_mouse_code_m (.bound 2) .newest)
     (.conj (dj_mouse_construct_m .newest (.bound 3)) (dj_mouse_lt_m (.bound 2) .newest (.bound 1))))⟩
   let φ : UnarySchema 2 := ⟨closedₛ (.conj (dj_mouse_code_m (.bound 1) .newest)
@@ -33,7 +34,7 @@ theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, dj_mouse_code_sat_l k, dj_mouse_construct_sat_l k, dj_mouse_lt_sat_l k]
     rfl
   letₛ A := ⟪({ω, x} as B) ∪ {t}⟫
-  obtain_dep ⟨δ, V, hV, _, aV, closed⟩ := ZF.lr_closed_layer_l I z hw [⟨3, ψ⟩] A
+  haveₛ⟨δ, V, hV, _, aV, closed⟩ := ZF.lr_closed_layer_l I z hw [⟨3, ψ⟩] A
   have inside y (hy : M.mem y A) := v_transitive_l I hV A aV y hy
   have tV := inside t ((hA t).mpr (.inr rfl))
   have params : ∀ i, M.mem (ρ.bound i) V := Fin.cases
@@ -42,15 +43,15 @@ theoremₛ dj_generator_least_l (Z : M.Models ZFC) {ω x} (hw : M.IsOmega ω)
   obtainₛ C from ZF.separation_exists_d z φ ρ V
   have read s : M.mem s C ↔ M.mem s V ∧ Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s x :=
     (hC s).trans (and_congr Iff.rfl (sat s))
-  obtain_dep ⟨R, order, rel⟩ := dj_mouse_wellorder_l Z hw (fun s hs => ((read s).mp hs).2.1)
-  obtain_dep ⟨s, hs, least⟩ := order.least C (fun _ h => h) ⟨t, (read t).mpr ⟨tV, ht, hx⟩⟩
+  haveₛ⟨R, order, rel⟩ := dj_mouse_wellorder_l Z hw (fun s hs => ((read s).mp hs).2.1)
+  haveₛ⟨s, hs, least⟩ := order.least C (fun _ h => h) ⟨t, (read t).mpr ⟨tV, ht, hx⟩⟩
   obtain ⟨sV, sm, sx⟩ := (read s).mp hs
   refine ⟨s, sm, sx, fun b bm bx => ?_⟩
   rcases dj_mouse_compare_l Z hw sm bm with eq | lt | gt
   · exact .inl eq
   · exact .inr lt
   · have bound := closed ⟨3, ψ⟩ (List.mem_cons_self ..)
-    obtain_dep ⟨c, cV, hc⟩ := bound (ρ.push s) (Fin.cases sV params) ⟨b, (earlier b s).mpr ⟨bm, bx, gt⟩⟩
+    haveₛ⟨c, cV, hc⟩ := bound (ρ.push s) (Fin.cases sV params) ⟨b, (earlier b s).mpr ⟨bm, bx, gt⟩⟩
     obtain ⟨cm, cx, cs⟩ := (earlier c s).mp hc
     have hc₀ := (read c).mpr ⟨cV, cm, cx⟩
     have e := (rel c s).mpr ⟨hc₀, hs, cs⟩
@@ -74,11 +75,11 @@ theoremₛ Im_d.dj_construct_l (h : Im_d (M := M) (N := N) e) (W : N.Models ZF) 
     haveₛ out := Relative.ja_value_image_l via []
     exact ⟨e T, tc.image_l L K e ei full, e a, e Y, ⟨(KP.kp_ord_image_l l k e ei full).mp oa, out⟩, h.mem_l.mpr hx⟩
   · rintro ⟨T, tc, a, Y, ⟨oa, lev⟩, hx⟩
-    obtain_dep ⟨T₀, tc₀⟩ := ZF.tc_exists_l (kp_pair_l l) W s
+    haveₛ⟨T₀, tc₀⟩ := ZF.tc_exists_l (kp_pair_l l) W s
     obtain rfl := tc_unique_l Z.1 (tc₀.image_l L K e ei full) tc
-    obtain_dep ⟨a₀, rfl⟩ := h.ord a oa
+    haveₛ⟨a₀, rfl⟩ := h.ord a oa
     have oa₀ := (KP.kp_ord_image_l l k e ei full).mpr oa
-    obtain_dep ⟨Y₀, lev₀⟩ := Relative.ja_value_exists_l T₀ L a₀
+    haveₛ⟨Y₀, lev₀⟩ := Relative.ja_value_exists_l T₀ L a₀
     have eqY : e Y₀ = Y := by balance [Relative.ja_value_image_l, Relative.ja_value_unique_l]
     exact ⟨T₀, tc₀, a₀, Y₀, ⟨oa₀, lev₀⟩, h.mem_l.mp (eqY.symm ▸ hx)⟩
 
@@ -102,7 +103,7 @@ theoremₛ la_generator_least_l (C : M.Models ZFC) {o t x} (ho : Nₛ.IsOmega o)
       ∀ b, Dj_mouse_code_d k (e o) b → Dj_mouse_construct_d b (e x) → e s = b ∨ Dj_mouse_lt_d k (e o) (e s) b := by
   have tm := ((la_inner_l Z tr).dj_mouse_l W Z ho hw).mp ht
   have tx := ((la_inner_l Z tr).dj_construct_l W Z).mp hx
-  obtain_dep ⟨s, sm, sx, least⟩ := dj_generator_least_l C hw ⟨e t, tm, tx⟩
+  haveₛ⟨s, sm, sx, least⟩ := dj_generator_least_l C hw ⟨e t, tm, tx⟩
   have hs : La_d S s := by
     rcases least (e t) tm tx with eq | lt
     · exact eq.symm ▸ t.property

@@ -14,7 +14,7 @@ theoremₛ Vr_d.absolute_l (hKP : M.Models KP) {Z α V}
     (trans : M.TransitiveSet Z) (member : M.mem V Z)
     (closed : ∀ A B, M.mem A Z → M.MemberSubset B A → M.mem B Z)
     (rank : Vr_d Z α V) : V_d (kp_pair_l hKP) α V := by
-  obtain_dep ⟨B,F,hB,_,cert⟩ := rank
+  haveₛ⟨B,F,hB,_,cert⟩ := rank
   have base := cert V member
   apply vc_sound_l hKP (B := B) (F := F)
   intro t

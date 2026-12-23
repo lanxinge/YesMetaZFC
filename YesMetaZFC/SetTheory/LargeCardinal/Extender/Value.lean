@@ -21,10 +21,10 @@ theoremₛ Ep_value_d.unique_l (hZF : M.Models ZF)
     (family : Em_source_d ω κ L X F)
     (system : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T V) (limit : Di_limit_d A p T V q C W)
     (he : Fn0_d C N e) (hx : Ep_value_d q e a f x) (hy : Ep_value_d q e a f y) : x = y := by
-  obtain_dep ⟨E, fv, hEx⟩ := hx
-  obtain_dep ⟨H, fw, hHy⟩ := hy
-  obtain_dep ⟨_, n, hn, ha, _⟩ := fillₛ fv.source_l via []
-  obtain_dep ⟨U, haU⟩ := family.total n a hn ha
+  haveₛ⟨E, fv, hEx⟩ := hx
+  haveₛ⟨H, fw, hHy⟩ := hy
+  haveₛ⟨_, n, hn, ha, _⟩ := fv.source_l via []
+  haveₛ⟨U, haU⟩ := family.total n a hn ha
   have eq := (ep_repr_atoms_l hZF family system limit haU fv fw).1.mpr
     ((fillₛ ep_repr_atoms_l via [system, fv, fv]).1.mp rfl)
   chaseₛ
@@ -45,10 +45,10 @@ theoremₛ ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T
         (∀ i, Rd_entry_d s (η.bound i).val (f i)) → Formula.satisfies η φ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨_, hz⟩ := h.codes
+  haveₛ⟨_, hz⟩ := h.codes
   have models := h.components
   chaseₛ [hz] at a as ⟨o, _, hao⟩
-  obtain_dep ⟨m, D', U', G, r, H, Q, hn, ha', hD', haU', hG, md⟩ := models a o hao
+  haveₛ⟨m, D', U', G, r, H, Q, hn, ha', hD', haU', hG, md⟩ := models a o hao
   have en := ha'.domain_eq_l hZF.1 ha
   subst m
   have eD := hZF.1.eq_of_same_members D' D (fun s => (hD' s).trans (hD s).symm)
@@ -56,15 +56,15 @@ theoremₛ ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T
   haveₛ eU := family.function .. haU' haU
   subst U'
   haveₛ ultra := family.at_l via [hZF.1]
-  obtain_dep ⟨v, hv, vs⟩ := fillₛ ep_stage_embedding_l via
+  haveₛ⟨v, hv, vs⟩ := ep_stage_embedding_l via
     [source.omega, h.toEg_graph_d, h.diagram, h.toEp_graph_d.elementary_l hZF source family coherent, md.code]
-  obtain_dep ⟨t, ht, ts⟩ := smap_comp_l I hZF hv he
+  haveₛ⟨t, ht, ts⟩ := smap_comp_l I hZF hv he
   have read i : ∃ B, Rd_entry_d (f i) B r ∧ Rd_entry_d B (ρ.bound i).val t := by
-    obtain_dep ⟨E, ⟨u, B, hu, hfB, huE⟩, hEx⟩ := values i
+    haveₛ⟨E, ⟨u, B, hu, hfB, huE⟩, hEx⟩ := values i
     have hBH := (ep_at_read_l hz hao md.code.1).mp (h.toEp_graph_d.at_l (limit.projection.bound_l huE).1 hu)
     exact ⟨B, md.map.member_l I hZF.1 ultra.base hBH hfB,
       (ts B (ρ.bound i).val).mpr ⟨hBH, E, (vs B E).mpr ⟨hBH, u, hu, huE⟩, hEx⟩⟩
-  obtain_dep ⟨b, code⟩ := source.code
+  haveₛ⟨b, code⟩ := source.code
   have los := rs_formula_image_l hZF source.omega source.transitive code source.theory
     (source.uniform_l hZF hn hD) (source.space_mem_l hZF hn hD) ultra hG md target ht φ hφ f
     (fun i => (read i).elim fun _ h => by chaseₛ [md.map.projection]) ρ read
@@ -99,7 +99,7 @@ theoremₛ ep_delta_value_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d N S 
   constructor
   · intro holds s hs η entries
     have inside i : M.mem (η.bound i) X := by
-      obtain_dep ⟨E, rep, _⟩ := values i
+      haveₛ⟨E, rep, _⟩ := values i
       exact (rd_entry_transitive_l source.transitive (fillₛ rep.source_l via []).1 (entries i)).2
     let η' : Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) k :=
       ⟨fun i => ⟨η.bound i, inside i⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
@@ -119,18 +119,18 @@ theoremₛ ep_value_constants_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d 
       ∃ f, M.mem f X ∧ Fn0_d D X f ∧ Rs_const_d D x f ∧ Ep_value_d q e a f y := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨_, hz⟩ := h.codes
+  haveₛ⟨_, hz⟩ := h.codes
   chaseₛ [hz] at a as ⟨o, _, hao⟩
-  obtain_dep ⟨b, i, m, D', U, G, r, H, Q, code, hi, _, ha', hD', haU, hG, md, spec⟩ :=
-    (fillₛ ep_constant_limit_l via [h.toEp_graph_d.elementary_l hZF source family coherent])
+  haveₛ⟨b, i, m, D', U, G, r, H, Q, code, hi, _, ha', hD', haU, hG, md, spec⟩ :=
+    ep_constant_limit_l via [h.toEp_graph_d.elementary_l hZF source family coherent]
   have en := ha'.domain_eq_l hZF.1 ha
   subst m
   have eD := hZF.1.eq_of_same_members D' D fun s => (hD' s).trans (hD s).symm
   subst D'
-  obtain_dep ⟨j, hj, js⟩ := smap_comp_l I hZF hi he
+  haveₛ⟨j, hj, js⟩ := smap_comp_l I hZF hi he
   refine ⟨b, j, code, hj, fun x y hxy => ?_⟩
-  obtain_dep ⟨_, E, hxE, hEy⟩ := (js x y).mp hxy
-  obtain_dep ⟨_, f, B, u, hf, hc, hfr, hu, huE⟩ := (spec x E).mp hxE
+  haveₛ⟨_, E, hxE, hEy⟩ := (js x y).mp hxy
+  haveₛ⟨_, f, B, u, hf, hc, hfr, hu, huE⟩ := (spec x E).mp hxE
   exact_pack ⟨f, ((hG f).mp hf).1, ((hG f).mp hf).2, hc,
     E, ⟨u, B, hu, md.map.representative_l I (family.at_l hZF.1 haU ha hD).base hfr, huE⟩, hEy⟩
 
@@ -141,8 +141,8 @@ theoremₛ ep_value_natural_l (hZFC) {ω κ K L X R F J O Z A p T V q c C W d N 
     (haJ ha hD)
     (hm : M.mem m ω) (hf : Fn0_d D X f) (hc : Rs_const_d D m f) : Ep_value_d q e a f m := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨b, j, code, hj, constants⟩ := fillₛ ep_value_constants_l via []
-  obtain_dep ⟨g, _, hg, gc, value⟩ := constants m m
+  haveₛ⟨b, j, code, hj, constants⟩ := ep_value_constants_l via []
+  haveₛ⟨g, _, hg, gc, value⟩ := constants m m
     (fillₛ hj.natural_l via [source.omega, source.transitive, source.omega_mem])
   have eq := hg.ext_l hZF.1 hf fun s hs => ⟨m, gc s hs, hc s hs⟩
   balance [eq]

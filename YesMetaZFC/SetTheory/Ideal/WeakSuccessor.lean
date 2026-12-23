@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Check.BoundedName
 import YesMetaZFC.SetTheory.Ideal.GenericUltrapower
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_WeakSuccessorChoice
 /-! # 由实际滤子和旧代表枚举决定最早的下降后继 -/
@@ -51,7 +52,7 @@ theoremₛ il_pick_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (hit : ∃ p, U p ∧ Il_pick_d Q R b τ T ν L f g p) :
     ground_map_l M wf g ∈ Y ∧
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T := by
-  obtain_dep ⟨p,hp,_,_,_,hy,⟨q,hq,pq,d⟩,_⟩ := hit
+  haveₛ⟨p,hp,_,_,_,hy,⟨q,hq,pq,d⟩,_⟩ := hit
   exact ⟨(named_mem_val_l kp sep wf O gen gb val g).mp ⟨p,hp,hy⟩,q,gen.upward p q hp hq pq,d⟩
 
 /-- 先在外部取首个合格的旧序数下标，再由一个泛型条件统一排除所有更早下标。 -/
@@ -65,10 +66,10 @@ theoremₛ il_pick_exists_l (kp sep wf)
   classical
   let A i := M.mem i ν ∧ ∃ p, U p ∧ Il_step_index_d Q R b τ T L i f p
   have nonempty : ∃ i, A i := by
-    obtain_dep ⟨g,gC,gY,q,hq,d⟩ := next
-    obtain_dep ⟨i,hi,ig⟩ := fo g gC
-    obtain_dep ⟨p,hp,m⟩ := (named_mem_val_l kp sep wf O gen gb val g).mpr gY
-    obtain_dep ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
+    haveₛ⟨g,gC,gY,q,hq,d⟩ := next
+    haveₛ⟨i,hi,ig⟩ := fo g gC
+    haveₛ⟨p,hp,m⟩ := (named_mem_val_l kp sep wf O gen gb val g).mpr gY
+    haveₛ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
     have rQ := gen.proper r hr
     exact_pack ⟨i,hi,r,hr,g,ig,named_mem_lower_l O p r (gen.proper p hp).1 ⟨rQ.1,rQ.2,rp⟩ m,
       q,(gen.proper q hq).1,rq,d⟩
@@ -78,8 +79,8 @@ theoremₛ il_pick_exists_l (kp sep wf)
       by_cases h : ∃ k, M.mem k i ∧ A k
       · balance [ih] via [h]
       · exact ⟨i,hi,fun k ki hk => h ⟨k,ki,hk⟩⟩
-  obtain_dep ⟨i,hi⟩ := nonempty
-  obtain_dep ⟨j,⟨hj,p,hp,g,jg,pg,d⟩,least⟩ := min i hi
+  haveₛ⟨i,hi⟩ := nonempty
+  haveₛ⟨j,⟨hj,p,hp,g,jg,pg,d⟩,least⟩ := min i hi
   let η : Env M 8 := ⟨fun n => [Q,R,b,τ,T,L,j,f].get n,fun _ => Q⟩
   let ψ : UnarySchema 8 := {
     code := closedₛ set! (p Q R b τ T L i f) ⟪⌜il_earlier_m⌝ₚ(Q, R, b, τ, T, L, i, f, p)⟫ }
@@ -88,10 +89,10 @@ theoremₛ il_pick_exists_l (kp sep wf)
   have lower : Lower_d M Q R Q (Il_earlier_d Q R b τ T L j f) := by
     rintro p q hp qp ⟨k,kj,h⟩
     exact ⟨k,kj,by balance [il_hit_lower_l]⟩
-  obtain_dep ⟨s,hs,neg⟩ := (generic_neg_sep_l O kp.1 sep gen defBad lower).mpr (by
+  haveₛ⟨s,hs,neg⟩ := (generic_neg_sep_l O kp.1 sep gen defBad lower).mpr (by
     rintro ⟨r,hr,k,kj,h⟩
     exact least k kj ⟨o.transitive j hj k kj,r,hr,h⟩)
-  obtain_dep ⟨r,hr,rp,rs⟩ := gen.directed p s hp hs
+  haveₛ⟨r,hr,rp,rs⟩ := gen.directed p s hp hs
   have rQ := gen.proper r hr
   have rp' : Below_d M Q R Q r p := ⟨rQ.1,rQ.2,rp⟩
   exact_pack ⟨g,r,hr,j,hj,jg,named_mem_lower_l O p r (gen.proper p hp).1 rp' pg,
@@ -104,9 +105,9 @@ theoremₛ il_pick_unique_l (kp) {Q R b τ T ν L C f g h}
     {U} (gen)
     (gg : ∃ p, U p ∧ Il_pick_d Q R b τ T ν L f g p)
     (hh : ∃ p, U p ∧ Il_pick_d Q R b τ T ν L f h p) : g = h := by
-  obtain_dep ⟨p,hp,i,hi,ig,pg,dg,li⟩ := gg
-  obtain_dep ⟨q,hq,j,hj,jh,qh,dh,lj⟩ := hh
-  obtain_dep ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
+  haveₛ⟨p,hp,i,hi,ig,pg,dg,li⟩ := gg
+  haveₛ⟨q,hq,j,hj,jh,qh,dh,lj⟩ := hh
+  haveₛ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
   have rQ := gen.proper r hr
   have pp : Below_d M Q R Q r p := ⟨rQ.1,rQ.2,rp⟩
   have qq : Below_d M Q R Q r q := ⟨rQ.1,rQ.2,rq⟩
@@ -131,7 +132,7 @@ local_alias "I" => kp_pair_l kp
 private theoremₛ il_append_l (kp : M.Models KP) {n m C F a}
     (s : M.SuccessorOf m n) (f : Fn0_d n C F) (aC : M.mem a C) :
     ∃ G, Fn0_d m C G ∧ ∀ i x, Rd_entry_d i x G ↔ Rd_entry_d i x F ∨ i = n ∧ x = a := by
-  obtain_dep ⟨p,c⟩ := I.total n a
+  haveₛ⟨p,c⟩ := I.total n a
   letₛ G := ⟪F ∪ {p}⟫
   have read i x : Rd_entry_d i x G ↔ Rd_entry_d i x F ∨ i = n ∧ x = a := by
     constructor
@@ -145,7 +146,7 @@ private theoremₛ il_append_l (kp : M.Models KP) {n m C F a}
   refine ⟨G,⟨?_,?_,?_⟩,read⟩
   · intro q h
     rcases (hG q).mp h with h | rfl
-    · obtain_dep ⟨i,hi,x,hx,code⟩ := f.1 q h
+    · haveₛ⟨i,hi,x,hx,code⟩ := f.1 q h
       exact ⟨i,(s i).mpr (.inl hi),x,hx,code⟩
     · exact ⟨n,s.predecessor_mem,a,aC,c⟩
   · intro i hi
@@ -199,33 +200,33 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
   have opair {p x y : M.Domain} : KPair_d M p x y → KPair_d E (i p) (i x) (i y) :=
     image_kpair_l (N := E) i full
   have ow := hw.isOrdinal kp
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
   have pred n := SetTheory.Internal.omega_cases_eq_l kp hw hz (x := n)
   have total n : M.mem n ω → ∃ f p, U p ∧ M.mem f C ∧ i f ∈ Y ∧ Il_trace_d Q R b τ T ν L ω C z a n f p := by
     induction n using wf.induction with
     | h n ih =>
       intro hn
-      obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
+      haveₛ⟨m,sm,hm⟩ := hw.1.2 n hn
       rcases pred n hn with eq | ⟨k,hk,sk⟩
       · subst n
         letₛ e := ⟪∅[M]⟫
         have f₀ : Fn0_d z C e := ⟨fun q h => (he q h).elim,fun q h => (hz q h).elim,
           fun q h => (hz q h).elim⟩
-        obtain_dep ⟨F,ff,read⟩ := il_append_l kp sm f₀ aC
+        haveₛ⟨F,ff,read⟩ := il_append_l kp sm f₀ aC
         have za := (read z a).mpr (.inr ⟨rfl,rfl⟩)
         refine_pack ⟨a,b,gb,aC,aY,m,hm,sm,F,ff,za,za,fun j l x y s jx ly => ?_⟩
         have only {j x} : Rd_entry_d j x F → j = z := fun h => ((read j x).mp h).elim
           (fun e => (hz j (f₀.bound_l e).1).elim) And.left
         exact (hz j (only ly ▸ s.predecessor_mem)).elim
-      · obtain_dep ⟨f,p,hp,fC,fY,l,hl,sl,F,ff,root,kf,path⟩ := ih k sk.predecessor_mem hk
+      · haveₛ⟨f,p,hp,fC,fY,l,hl,sl,F,ff,root,kf,path⟩ := ih k sk.predecessor_mem hk
         have e := sl.eq kp.1 sk
         subst l
-        obtain_dep ⟨g,q,hq,step⟩ := il_pick_exists_l kp sep wf O gen gb val o onto (next f fC fY)
+        haveₛ⟨g,q,hq,step⟩ := il_pick_exists_l kp sep wf O gen gb val o onto (next f fC fY)
         have gC : M.mem g C := by
           balance [fn.output_mem_of_pairMember] via [step]
         have gY := (il_pick_read_l kp sep wf O gen gb val ⟨q,hq,step⟩).1
-        obtain_dep ⟨G,gf,read⟩ := il_append_l kp sm ff gC
-        obtain_dep ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
+        haveₛ⟨G,gf,read⟩ := il_append_l kp sm ff gC
+        haveₛ⟨r,hr,rp,rq⟩ := gen.directed p q hp hq
         have rQ := gen.proper r hr
         have r₁ : Below_d M Q R Q r p := ⟨rQ.1,rQ.2,rp⟩
         have r₂ : Below_d M Q R Q r q := ⟨rQ.1,rQ.2,rq⟩
@@ -269,43 +270,43 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
   have sat w p : φ.denote ρ w p ↔ ∃ n, M.mem n ω ∧ ∃ f, M.mem f C ∧
       KPair_d M w n f ∧ Il_trace_d Q R b τ T ν L ω C z a n f p :=
     readₛ il_trace_pair_sat_l kp.1 ((ρ.push w).push p) ..
-  obtain_dep ⟨t,A,hA,read⟩ := check_subset_name_l kp sep wf (A := P) gen gb φ ρ
+  haveₛ⟨t,A,hA,read⟩ := check_subset_name_l kp sep wf (A := P) gen gb φ ρ
   have elem w (h : E.mem w A) : ∃ n, M.mem n ω ∧ ∃ f, M.mem f C ∧ KPair_d E w (i n) (i f) ∧
       ∃ p, U p ∧ Il_trace_d Q R b τ T ν L ω C z a n f p := by
-    obtain_dep ⟨d,_,⟨p,hp,guard⟩,rfl⟩ := (read w).mp h
-    obtain_dep ⟨n,hn,f,hf,c,k⟩ := (sat d p).mp guard
+    haveₛ⟨d,_,⟨p,hp,guard⟩,rfl⟩ := (read w).mp h
+    haveₛ⟨n,hn,f,hf,c,k⟩ := (sat d p).mp guard
     exact_pack ⟨n,hn,f,hf,opair c,p,hp,k⟩
   have entry n f : Rd_entry_d (M := E) (i n) (i f) A ↔ M.mem n ω ∧ M.mem f C ∧
       ∃ p, U p ∧ Il_trace_d Q R b τ T ν L ω C z a n f p := by
     constructor
     · rintro ⟨w,c,wA⟩
-      obtain_dep ⟨j,hj,g,hg,d,p,hp,t⟩ := elem w wA
-      obtain_dep ⟨e₁,e₂⟩ := kpair_injective_l E d c
+      haveₛ⟨j,hj,g,hg,d,p,hp,t⟩ := elem w wA
+      haveₛ⟨e₁,e₂⟩ := kpair_injective_l E d c
       obtain rfl := ii e₁
       obtain rfl := ii e₂
       balance via []
     · rintro ⟨hn,hf,p,hp,h⟩
-      obtain_dep ⟨w,c⟩ := I.total n f
+      haveₛ⟨w,c⟩ := I.total n f
       exact ⟨i w,opair c,(read (i w)).mpr ⟨w,(hP w).mpr ⟨n,hn,f,hf,c⟩,
         ⟨p,hp,(sat w p).mpr ⟨n,hn,f,hf,c,h⟩⟩,rfl⟩⟩
   refine ⟨t,A,hA,⟨?_,?_,?_⟩,?_⟩
   · intro w h
-    obtain_dep ⟨n,hn,f,hf,k,_⟩ := elem w h
+    haveₛ⟨n,hn,f,hf,k,_⟩ := elem w h
     exact ⟨i n,mem.mpr hn,i f,mem.mpr hf,k⟩
   · intro y hy
     obtain ⟨n,hn,rfl⟩ := (full ω y).mp hy
-    obtain_dep ⟨f,p,hp,hf,_,h⟩ := total n hn
+    haveₛ⟨f,p,hp,hf,_,h⟩ := total n hn
     exact ⟨i f,mem.mpr hf,(entry n f).mpr ⟨hn,hf,p,hp,h⟩⟩
   · intro y hy c hc d hd ec ed
     obtain ⟨n,hn,rfl⟩ := (full ω y).mp hy
     obtain ⟨f,hf,rfl⟩ := (full C c).mp hc
     obtain ⟨g,hg,rfl⟩ := (full C d).mp hd
-    obtain_dep ⟨_,_,p,hp,l,hl,_,F,fF,af,nf,sF⟩ := (entry n f).mp ec
-    obtain_dep ⟨_,_,q,hq,m,hm,_,G,fG,ag,ng,sG⟩ := (entry n g).mp ed
+    haveₛ⟨_,_,p,hp,l,hl,_,F,fF,af,nf,sF⟩ := (entry n f).mp ec
+    haveₛ⟨_,_,q,hq,m,hm,_,G,fG,ag,ng,sG⟩ := (entry n g).mp ed
     balance [congrArg, agree]
   · intro n m f g hn hm s hf hg nf mg
-    obtain_dep ⟨_,_,p,hp,l,hl,_,F,fF,af,nf,sF⟩ := (entry n f).mp nf
-    obtain_dep ⟨_,_,q,hq,r,hr,sr,G,fG,ag,mg,sG⟩ := (entry m g).mp mg
+    haveₛ⟨_,_,p,hp,l,hl,_,F,fF,af,nf,sF⟩ := (entry n f).mp nf
+    haveₛ⟨_,_,q,hq,r,hr,sr,G,fG,ag,mg,sG⟩ := (entry m g).mp mg
     chaseₛ [fG, ((sr n).mpr (.inl s.predecessor_mem))] at n as ⟨y,_,ny⟩
     have e := agree hl hr fF fG hp hq af ag sF sG n f y nf ny
     subst y
@@ -339,8 +340,8 @@ theoremₛ id_named_subset_min_l (kp sep)
     Classical.byContradiction fun no => fail ⟨f,hf,fy,no⟩
   obtainₛ y from nonempty
   obtain ⟨a,ha,rfl⟩ := (ground_map_full_l M wf C y).mp (sub y hy)
-  obtain_dep ⟨ν,L,o,fn,onto⟩ := enum C
-  obtain_dep ⟨t,A,eval,seq,down⟩ := il_descent_name_l kp sep wf hw O o fn onto gen hb val ha hy next
+  haveₛ⟨ν,L,o,fn,onto⟩ := enum C
+  haveₛ⟨t,A,eval,seq,down⟩ := il_descent_name_l kp sep wf hw O o fn onto gen hb val ha hy next
   exact id_named_val_descent_false_l kp sep power enum wf hw ideal prec O pos order gen hb well pool eval seq down
 
 end

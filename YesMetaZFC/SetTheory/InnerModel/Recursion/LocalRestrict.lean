@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.LocalCover
 import YesMetaZFC.SetTheory.InnerModel.Separation.Bounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 层内递归证书对传递前段的限制 -/
 
@@ -13,7 +14,7 @@ theoremₛ rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : 
     (hTC : M.mem T C) (hd : M.TransitiveSet D) (hDA : M.MemberSubset D A)
     (hD : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem D B) :
     ∃ G B, M.mem B C ∧ Rc_cert_d φ ρ D G B ∧ M.IsRestrictionOf (kp_pair_l hKP) G F D := by
-  obtain_dep ⟨U, hUC, hu, tu, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [D, T] (by
+  haveₛ⟨U, hUC, hu, tu, hL⟩ := rd_finite_enclosed_l hKP hC hTC h.trans [D, T] (by
     intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     exact hx.elim (fun e => e ▸ hD) (fun e => e ▸ rd_transitive_enclosed_l hKP hC hTC h.trans))
   let η := envₛ[T, D]
@@ -22,7 +23,7 @@ theoremₛ rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : 
     delta0 := deltaₛ .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
   have sat p : ψ.toUnarySchema.denote η p ↔ ∃ a, M.mem a D ∧ ∃ y, M.mem y T ∧ KPair_d M p a y := by
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]; rfl
-  obtain_dep ⟨G, hGC, hg⟩ := rd_separation_l hKP hC hc hUC hu ψ η
+  haveₛ⟨G, hGC, hg⟩ := rd_separation_l hKP hC hc hUC hu ψ η
     (by rowₛ [hL T (by simp), hL D (by simp)]) (tu F h.graph)
   have gm p : M.mem p G ↔ M.mem p F ∧ ∃ a, M.mem a D ∧ ∃ y, M.mem y T ∧ KPair_d M p a y :=
     (hg p).trans (and_congr_right fun _ => sat p)
@@ -35,13 +36,13 @@ theoremₛ rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : 
     refine ⟨gr.2.1, fun a ha => ?_, fun a ha y hy z hz hxy hxz => ?_⟩
     · chaseₛ [h]
     · balance [h.function.2.2]
-  obtain_dep ⟨V, hVC, hv, _, hGV⟩ := rd_bounded_enclosed_l hKP hC hTC h.trans hGC
+  haveₛ⟨V, hVC, hv, _, hGV⟩ := rd_bounded_enclosed_l hKP hC hTC h.trans hGC
     (fun p hp => h.trans F h.graph p (gr.1 p hp))
-  obtain_dep ⟨B, hBC, hb⟩ := rc_local_cover_l hKP hC hTC h.trans hd fn hD ⟨V, hVC, hv, hGV⟩ φ ρ (by
+  haveₛ⟨B, hBC, hb⟩ := rc_local_cover_l hKP hC hTC h.trans hd fn hD ⟨V, hVC, hv, hGV⟩ φ ρ (by
     intro a ha y hay
-    obtain_dep ⟨R, hRT, hr, hs⟩ := h.step a (hDA a ha)
+    haveₛ⟨R, hRT, hr, hs⟩ := h.step a (hDA a ha)
     have hayF := ((res.2 a y).mp hay).2
-    obtain_dep ⟨w, hwT, hw⟩ := hs y (h.function.bound_l hayF).2 hayF
+    haveₛ⟨w, hwT, hw⟩ := hs y (h.function.bound_l hayF).2 hayF
     have old := res0_restriction_l hKP h.function hr
     refine_pack ⟨R, hRT, w, hwT, ⟨old.1, fun b z => ?_⟩, hw⟩
     exact (old.2 b z).trans (and_congr_right fun hb =>

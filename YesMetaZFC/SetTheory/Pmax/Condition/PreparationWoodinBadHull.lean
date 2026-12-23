@@ -69,12 +69,12 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
   have wδ := rδ.isCardinal.1.transitive κ κδ ω wκ
   have wη := rη.isCardinal.1.transitive δ δη ω wδ
   have κη := rη.isCardinal.1.transitive δ δη κ κδ
-  obtain_dep ⟨O,b₁,e₁,b₁B,top₁⟩ := lcoll_on_order_l Z early
+  haveₛ⟨O,b₁,e₁,b₁B,top₁⟩ := lcoll_on_order_l Z early
   have beq : b₁ = b := Z.1.eq_of_same_members b₁ b
     (fun x => ⟨fun h => (e₁ x h).elim,fun h => (empty x h).elim⟩)
   have bB : M.mem b B := beq ▸ b₁B
   have bn : b ≠ B := fun e => KP.mem_irrefl_d K B (e ▸ bB)
-  obtain_dep ⟨BX,RX⟩ := (lcoll_on_inacc_v_mem_l CM hw wη rη sη κη rank).2
+  haveₛ⟨BX,RX⟩ := (lcoll_on_inacc_v_mem_l CM hw wη rη sη κη rank).2
     δ δ B R δη (fun _ h => h) early
   have small := (lcoll_on_inacc_v_mem_l CM hw wδ rδ sδ κδ rankδ).1
     δ B R (fun _ h => h) early
@@ -93,13 +93,13 @@ theoremₛ co_lcoll_woodin_bad_catalog_l
       (check_name_l M (check_range_l M Z) bB ck) (Fin.cases nμ.1 (fun _ => nα))))
   haveₛ X₀X := v_subset_mem_l via []
   have μ₀X := co_ng_name_rank_l Z rank rη.isLimitOrdinal BX X₀X nμ₀
-  obtain_dep ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
+  haveₛ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
   chaseₛ [map.1] at B as ⟨C,CN,eC⟩
   chaseₛ [map.1] at R as ⟨U,UN,eU⟩
   chaseₛ [map.1] at μ₀ as ⟨h,hN,eh⟩
   chaseₛ [map.1] at H as ⟨H',HN,eH⟩
   chaseₛ [map.1] at X₀ as ⟨X',XN,eX⟩
-  obtain_dep ⟨f,ef⟩ := Classical.axiomOfChoice (fun j => map.1.1.2.2 _ (bound j))
+  haveₛ⟨f,ef⟩ := Classical.axiomOfChoice (fun j => map.1.1.2.2 _ (bound j))
   let nx : Nonempty {a // M.mem a X} := ⟨⟨B,BX⟩⟩
   let D := rt_model_l X nx
   let B₀ : D.Domain := ⟨B,BX⟩
@@ -208,7 +208,7 @@ theoremₛ co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
   let η := qenv_l (R := U) (z := C) (U := G) ZE ρ n
   have vals : ∀ i, Qval_d E C U C G (ξ.bound i) (η.bound i) :=
     fun i => qenv_val_l ZE ρ n (.bound i)
-  obtain_dep ⟨Y,vY⟩ := name_value_l (R := U) (z := C) (U := G) shell.1
+  haveₛ⟨Y,vY⟩ := name_value_l (R := U) (z := C) (U := G) shell.1
   have T := preserves_zf_l O ZE g
   haveₛ tg := g.upward via []
   have sat := (fillₛ forcing_closed_truth_l via [co_bad_catalog_s.code.closed, vals]).mp ⟨t,tg,cat⟩
@@ -256,9 +256,8 @@ theoremₛ co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transit
   have qC : M.mem q.val C.val := hit.1
   haveₛ qg := g.upward via [pq.2.2]
   have tg := g₀.upward q t qg tC top
-  obtain_dep ⟨η,Y,vals,_,ambient,small,bad⟩ :=
-    co_woodin_bad_value_l ZE O₀ ξ names carrier shell cat hit tC top g₀ qg
-  obtain_dep ⟨e,hv,he,hi⟩ := check_map_l O₀ ZE g₀ tg
+  haveₛ⟨η,Y,vals,_,ambient,small,bad⟩ := co_woodin_bad_value_l ZE O₀ ξ names carrier shell cat hit tC top g₀ qg
+  haveₛ⟨e,hv,he,hi⟩ := check_map_l O₀ ZE g₀ tg
   have wEq := qval_unique_l (vals 1) (fillₛ hv .. cw)
   have kEq := qval_unique_l (vals 2) (fillₛ hv .. ck)
   have ca₀ : Check_d E t a c := (rt_check_iff_l ZM tr ny ZE).mp ca
@@ -266,7 +265,7 @@ theoremₛ co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transit
   let r : E.Domain := ⟨p,tr _ C.property p pq.1⟩
   have hit₀ : Mem_force_d E C U C r c τ := by balance [Iff.mp, rt_mem_force_iff_l]
   have nτ₀ : Name_d E C τ := (rt_name_iff_l ZM tr ny ZE).mp nτ
-  obtain_dep ⟨T,vT⟩ := name_value_l (R := U) (z := C) (U := G₀) nτ₀
+  haveₛ⟨T,vT⟩ := name_value_l (R := U) (z := C) (U := G₀) nτ₀
   have trace : F.mem (e a) T :=
     (qval_mem_forcing_l O₀ ZE g₀ (hv a c ca₀) vT).mp ⟨r,pg,hit₀⟩
   have member : F.mem T (η.bound 4) := (qval_mem_l O₀ ZE g₀ (vals 4)).mpr

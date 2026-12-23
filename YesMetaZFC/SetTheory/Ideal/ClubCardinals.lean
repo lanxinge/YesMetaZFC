@@ -19,7 +19,7 @@ include Z
 theoremₛ ot_uncountable_tail_l (hw : M.IsOmega ω) (un : M.IsUncountableCardinal I ω ν)
     (an : M.mem a ν) : ∃ f, Ot_reindex_d I ν a ν f := by
   have o := un.1.1
-  obtain_dep ⟨b,sum,_⟩ := ZF.ordinalAddition_existsUnique Z I a o
+  haveₛ⟨b,sum,_⟩ := ZF.ordinalAddition_existsUnique Z I a o
   rcases ZF.ordinalAddition_right_eq_or_mem Z I (o.mem an) o sum with eq | nb
   · exact ot_addition_tail_l Z I (o.mem an) o (eq.symm ▸ sum)
   rcases (ZF.ordinalAddition_mem_iff Z I o sum).mp nb with na | ⟨i,hin,ni⟩
@@ -36,13 +36,13 @@ theoremₛ ZF.cardinal_cases_above_l (wd : M.mem ω δ) (cd : M.IsCardinal I δ)
   apply Classical.byContradiction
   intro bad
   refine no ⟨cn,fun a an => ?_⟩
-  obtain_dep ⟨κ,kn,inf,ak,dk⟩ := ZF.common_cardinal_l I Z cn.1 (cn.1.transitive δ dn ω wd) an dn
+  haveₛ⟨κ,kn,inf,ak,dk⟩ := ZF.common_cardinal_l I Z cn.1 (cn.1.transitive δ dn ω wd) an dn
   have sub : M.MemberSubset δ κ := by
     rcases cn.1.compare_eq_l Z.1 dn kn with eq | lt | gt
     · balance [eq]
     · exact inf.1.1.transitive δ lt
     · exact (ZF.cardinal_not_le_member_l I Z cd gt dk).elim
-  obtain_dep ⟨b,next⟩ := ZF.exists_hartogsNumber Z I κ
+  haveₛ⟨b,next⟩ := ZF.exists_hartogsNumber Z I κ
   have bn := next.le_card_l I Z cn kn
   rcases KP.ordinal_trichotomy_l k next.1 cn.1 with eq | lt | gt
   · exact (bad ⟨κ,sub,kn,inf.1,eq ▸ next⟩).elim
@@ -59,19 +59,19 @@ theoremₛ Oc_cardinal_grid_d.acc_l (grid : Oc_cardinal_grid_d I δ ν S)
     M.mem δ γ ∧ M.IsLimitCardinal I γ := by
   have above a (ag : M.mem a γ) :
       ∃ b, M.mem b γ ∧ M.MemberSubset δ b ∧ M.IsCardinal I b ∧ M.mem a b := by
-    obtain_dep ⟨b,bg,ab,bs⟩ := acc.2 a ag
+    haveₛ⟨b,bg,ab,bs⟩ := acc.2 a ag
     have bc := ((grid b).mp bs).2.resolve_left (fun e => e a ab)
     exact ⟨b,bg,bc.1,bc.2,ab⟩
-  obtain_dep ⟨x,xg,_⟩ := acc.1
-  obtain_dep ⟨b,bg,db,cb,_⟩ := above x xg
+  haveₛ⟨x,xg,_⟩ := acc.1
+  haveₛ⟨b,bg,db,cb,_⟩ := above x xg
   have dg := KP.ordinal_mem_transitive_of_subset_l k od cb.1 db o.transitive bg
   refine ⟨dg,⟨o,?_⟩,fun a ag => ?_⟩
   · intro a ag eq
-    obtain_dep ⟨_,bij⟩ := eq.symm Z I
-    obtain_dep ⟨r,rg,_,cr,ar⟩ := above a ag
+    haveₛ⟨_,bij⟩ := eq.symm Z I
+    haveₛ⟨r,rg,_,cr,ar⟩ := above a ag
     obtainₛ _,inc := ⟪r ↪ γ⟫ using I via o.transitive r rg
     exact ZF.cardinal_not_le_member_l I Z cr ar (ZF.exists_compositionInjection Z I inc bij.1)
-  · obtain_dep ⟨r,rg,_,cr,ar⟩ := above a ag
+  · haveₛ⟨r,rg,_,cr,ar⟩ := above a ag
     balance via []
 
 theoremₛ oc_cardinal_club_l (od dn)
@@ -86,13 +86,13 @@ theoremₛ oc_cardinal_club_l (od dn)
   · intro x xn
     have exists' : ∃ a, M.mem a ν ∧ M.mem x a ∧ M.MemberSubset δ a ∧ M.IsCardinal I a := by
       rcases o.compare_eq_l Z.1 dn xn with eq | dx | xd
-      · obtain_dep ⟨a,an,ca,xa⟩ := lim.2 x xn
+      · haveₛ⟨a,an,ca,xa⟩ := lim.2 x xn
         exact ⟨a,an,xa,ca.1.transitive δ (eq.symm ▸ xa),ca⟩
-      · obtain_dep ⟨a,an,ca,xa⟩ := lim.2 x xn
+      · haveₛ⟨a,an,ca,xa⟩ := lim.2 x xn
         exact ⟨a,an,xa,ca.1.transitive δ (ca.1.transitive x xa δ dx),ca⟩
-      · obtain_dep ⟨a,an,ca,da⟩ := lim.2 δ dn
+      · haveₛ⟨a,an,ca,da⟩ := lim.2 δ dn
         exact ⟨a,an,ca.1.transitive δ da x xd,ca.1.transitive δ da,ca⟩
-    obtain_dep ⟨a,an,xa,da,ca⟩ := exists'
+    haveₛ⟨a,an,xa,da,ca⟩ := exists'
     exact ⟨a,(grid a).mpr ⟨an,.inr ⟨da,ca⟩⟩,xa⟩
   · obtainₛ z,zero := ⟪∅[M]⟫
     have zn : M.mem z ν := by

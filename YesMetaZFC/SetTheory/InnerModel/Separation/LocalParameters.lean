@@ -20,9 +20,9 @@ theoremₛ rt_definable_params_l (k : M.Models KP) {C U} (cl : Rd_closed_d C)
   have last : e (Fin.last n) = d := Fin.lastCases_last
   have inside i : M.mem (e i).val C :=
     Fin.lastCases (by rw [last]; exact dC) (fun j => by rw [read]; exact par j) i
-  obtain_dep ⟨T,tC,ht⟩ := rt_formula_l k cl uC tr ⟨d⟩ φ.code.erase φ.code.closed Fin.castSucc
-  obtain_dep ⟨q,qC,hq⟩ := rt_tuple_closed_l k cl (fun i => (e i).val) inside
-  obtain_dep ⟨R,rC,hr⟩ := cl.exists_l k .fiber tC qC qC
+  haveₛ⟨T,tC,ht⟩ := rt_formula_l k cl uC tr ⟨d⟩ φ.code.erase φ.code.closed Fin.castSucc
+  haveₛ⟨q,qC,hq⟩ := rt_tuple_closed_l k cl (fun i => (e i).val) inside
+  haveₛ⟨R,rC,hr⟩ := cl.exists_l k .fiber tC qC qC
   refine ⟨R,rC,fun x => ((ht.fiber_l k e hq).mp hr x).trans ?_⟩
   apply exists_congr
   intro hx

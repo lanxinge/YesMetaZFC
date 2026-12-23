@@ -57,12 +57,12 @@ theoremₛ dj_lower_power_core_l {d P} (od : D.IsOrdinal d)
     refine (power y).mpr ⟨yd, (dj_lower_ordinal_subset_iff_l W wo od yd).mpr ?_⟩
     rcases (dj_lower_ordinal_subset_iff_l Z hw ok sub).mp low with ⟨a, Y, ha, xy⟩ | ⟨m, H, U, mouse, dm, xh⟩
     · let v : D.Domain := ⟨a, dj_core_ordinal_l Z a ha.1⟩
-      obtain_dep ⟨A, lev⟩ := jh_value_exists_l (ZF.models_kpi_l W) v
+      haveₛ⟨A, lev⟩ := jh_value_exists_l (ZF.models_kpi_l W) v
       have image := lev.image_l e im.inj im.full
       have ay : A.val = Y := jh_value_unique_l (ZF.models_kpi_l Z) image ha.2
       exact .inl ⟨v, A, ⟨(KP.kp_ord_image_l l k e im.inj im.full).mpr ha.1, lev⟩,
         show M.mem x A.val from ay.symm ▸ xy⟩
-    · obtain_dep ⟨s, code⟩ := pc_triple_exists_l k m H U
+    · haveₛ⟨s, code⟩ := pc_triple_exists_l k m H U
       have cs : Dj_mouse_code_d k ω s := ⟨m, H, U, code, mouse⟩
       obtain ⟨cm, ch, cu⟩ := Dj_mouse_construct_d.coordinates_l Z code
       let m' : D.Domain := ⟨m, dj_core_of_single_l Z (.inr ⟨s, cs, cm⟩)⟩

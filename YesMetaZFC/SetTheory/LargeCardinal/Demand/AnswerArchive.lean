@@ -84,12 +84,12 @@ theoremₛ Td_archive_d.finish_round_l
         (ψ.bound 4).val (ψ.bound 1).val (ψ.bound 2).val zy (ψ.bound 20).val D₀ k := by
   intro Yn native J
   have hX := ZF.modelsKP (ZFC.models_zf_l ((root.map_l hZF hΩ mx left).native_l I hZF hΩ))
-  obtain_dep ⟨b,pair,answer,keys⟩ := fillₛ common.demand_answer_l via []
-  obtain_dep ⟨h,n,m',Da',r,E,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,archive⟩ :=
+  haveₛ⟨b,pair,answer,keys⟩ := common.demand_answer_l via []
+  haveₛ⟨h,n,m',Da',r,E,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,archive⟩ :=
     old.answer_l hZF (i := i) hΩ hm sequence my native mx hX left ρ round rootLow lettersRoot treeRoot
       depth chosen alphabetCode powerCount supportBelow sourceNumbers below
       small cofinal common square (Or.inr rfl) ι issued index b (η.bound 5) (η.bound 10) pair answer keys real
-  obtain_dep ⟨y,t,ψ,hy,even,odd,digit,aux,value,head,successor,valid,increase,history⟩ :=
+  haveₛ⟨y,t,ψ,hy,even,odd,digit,aux,value,head,successor,valid,increase,history⟩ :=
     td_issued_next_l native ι issued ending hn fn position clock hx
   chaseₛ [targetNumbers.injection] at m' as ⟨n',hn',idx⟩
   have step : Yn.SuccessorOf ⟨n',hn'⟩ (ι.bound 19) :=

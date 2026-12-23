@@ -41,8 +41,8 @@ theoremₛ pull_power_l {S P} (ss : Rd_entry_d S.val S.val j)
       exact ⟨fun z zx => (pow u).mp xp ⟨z, u.property.transitive_l Z zx⟩ zx, u.property⟩
     · rintro ⟨sub, cx⟩
       exact (pow ⟨x, cx⟩).mpr (fun z zx => sub z.val zx)
-  obtain_dep ⟨i, id', pi⟩ := small
-  obtain_dep ⟨inA, v, vk, sm⟩ := h.capture_power_l Z hw hd ss pt low read
+  haveₛ⟨i, id', pi⟩ := small
+  haveₛ⟨inA, v, vk, sm⟩ := h.capture_power_l Z hw hd ss pt low read
     ⟨i.val, id', dj_core_small_l Z hw (a := P) (d := i) pi⟩
   let u : D.Domain := ⟨v, dj_core_ordinal_l Z v (h.limit.1.mem vk)⟩
   exact ⟨fun x sub cx => inA x ((read x).mpr ⟨sub, cx⟩), u, vk, dj_small_core_l Z hw (a := P) (d := u) sm⟩
@@ -57,7 +57,7 @@ theoremₛ below_power_l (no : ¬ Im_measurable_d Z)
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wv' : D.mem w v := Eq.mpr (congrArg (fun x => M.mem x v.val) eq) wv
-  obtain_dep ⟨q, qv, inf, aq, _⟩ := ZF.common_cardinal_l J W ov wv' av av
+  haveₛ⟨q, qv, inf, aq, _⟩ := ZF.common_cardinal_l J W ov wv' av av
   have qd : D.mem q d := hd.1.transitive κ h.upper q.val (vk q qv)
   have card := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := d) (hd.isCardinal Z I)
   have small {S T : D.Domain} (sq : D.CardinalLessOrEqual J S q) (power : D.IsPowerSetOf T S) :=
@@ -78,7 +78,7 @@ theoremₛ below_power_l (no : ¬ Im_measurable_d Z)
   obtain ⟨ss, fix⟩ := h.fixed_square_l Z hw ak raw
   have loc (Q : M.Domain) (rel : M.IsCartesianProduct I Q δ δ) : M.MemberSubset S.val Q := by
     intro p ps
-    obtain_dep ⟨x, xa, y, ya, tag⟩ := (raw p).mp ps
+    haveₛ⟨x, xa, y, ya, tag⟩ := (raw p).mp ps
     exact (rel p).mpr ⟨x, hd.1.transitive _ ad x xa, y, hd.1.transitive _ ad y ya, tag⟩
   have sub := h.pull_power_l C hw hd ss fix (fun Q q => .inr (loc Q q)) pt
     (small (ZF.infinite_product_l J W wo inf aq aq prod) pt)

@@ -28,7 +28,7 @@ theoremₛ ra_unival_iff_l :
     Ra_unival_d f ↔ ∀ ⦃x y z⦄, Rd_entry_d x y f → Rd_entry_d x z f → y = z := by
   constructor
   · rintro yes x y z ⟨p,tag,pf⟩ ⟨q,key,qf⟩
-    obtain_dep ⟨s,sp,xs⟩ := (kpair_union_l M tag x).mpr (.inl rfl)
+    haveₛ⟨s,sp,xs⟩ := (kpair_union_l M tag x).mpr (.inl rfl)
     balance [yes] via [(kpair_union_l M tag y).mpr (.inr rfl), (kpair_union_l M key z).mpr (.inr rfl)]
   · exact fun h p pf _ _ _ _ _ _ _ _ tag q qf _ _ _ _ key => h ⟨p,tag,pf⟩ ⟨q,key,qf⟩
 
@@ -48,7 +48,7 @@ theoremₛ Ra_delta_map_d.finite_image_l (nw : M.mem n ω) (fn : Fn0_d n U f) (f
     ∃ V, Fn0_d n V g := by
   chaseₛ [map.inject.1] as fx : M.mem f X
   haveₛ nn := map.natural_l via [cl.naturals_l Z hw fx _ nw]
-  obtain_dep ⟨R,rx,ran⟩ := cl.exists_l k .range fx fx fx
+  haveₛ⟨R,rx,ran⟩ := cl.exists_l k .range fx fx fx
   chaseₛ [map.inject] at R as ⟨V,_,rv⟩
   have fr := fn.retarget_l (C := R) fun x y xy => (ran y).mpr ⟨x,xy⟩
   refine ⟨V,?_⟩
@@ -58,12 +58,12 @@ theoremₛ Ra_delta_map_d.fixed_tuple_l (ax : M.mem a X) (fixed : ∀ x, M.mem x
     (nw fn) : Rd_entry_d f f j := by
   have sub : M.MemberSubset U X := fun _ h => map.inject.1.input_mem_of_pairMember (fixed _ h)
   haveₛ fx := rd_finite_seq_mem_l via [(fn0_function_l k fn).mono_target_l I sub]
-  obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fx
-  obtain_dep ⟨_,gg⟩ := map.finite_image_l Z hw tx cl nw fn fg
+  haveₛ⟨g,_,fg⟩ := map.inject.1.2.2 f fx
+  haveₛ⟨_,gg⟩ := map.finite_image_l Z hw tx cl nw fn fg
   have eq : f = g := by
     apply fn.ext_l Z.1 gg
     intro i hi
-    obtain_dep ⟨x,xu,ix⟩ := fn.2.1 _ hi
+    haveₛ⟨x,xu,ix⟩ := fn.2.1 _ hi
     have iw := hw.transitive k n nw i hi
     haveₛ ii := map.natural_l via [cl.naturals_l Z hw fx _ iw]
     refine ⟨x,ix,?_⟩

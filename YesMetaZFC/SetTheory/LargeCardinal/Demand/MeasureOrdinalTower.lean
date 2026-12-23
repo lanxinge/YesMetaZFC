@@ -29,14 +29,14 @@ theoremₛ rq_prefix_map_l {n m P X Y}
   obtainₛ (via [short, fn0_function_l kp]) t, fn, graph := ⟪a ∈ Y ↦ b ∈ X | Fn0_d(n, P, b) ∧ b ⊆ a⟫ using I
   case total =>
     intro a ha
-    obtain_dep ⟨b,cut⟩ := ZF.exists_restriction Z I a n
+    haveₛ⟨b,cut⟩ := ZF.exists_restriction Z I a n
     have fa := (long a).mp ha
     have fb := cut.isSetFunctionFromTo fa nm
     exact ⟨b,⟨fn0_of_function_l kp fb,(ds_restrict_iff_l I fb fa.1).mp cut⟩⟩
   case unique =>
     intro a ha b c hb hc
-    obtain_dep ⟨fb,ba⟩ := hb
-    obtain_dep ⟨fc,ca⟩ := hc
+    haveₛ⟨fb,ba⟩ := hb
+    haveₛ⟨fc,ca⟩ := hc
     have fa := (long a).mp ha
     exact ((ds_restrict_iff_l I (fn0_function_l kp fb) fa.1).mpr ba).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fc) fa.1).mpr ca)
@@ -72,16 +72,16 @@ theoremₛ rq_project_iff_push_l {n m P X Y U V t}
     constructor
     · intro dU
       have sub := u.1 D dU
-      obtain_dep ⟨E,read,meas⟩ := project D sub
+      haveₛ⟨E,read,meas⟩ := project D sub
       exact ⟨sub,E,meas.mp dU,(inverse sub).mp read⟩
     · rintro ⟨sub,E,eV,pull⟩
-      obtain_dep ⟨E',read,meas⟩ := project D sub
+      haveₛ⟨E',read,meas⟩ := project D sub
       have same := Z.1.eq_of_same_members E E' fun a => (pull a).trans (((inverse sub).mp read) a).symm
       balance [meas.mpr]
   · intro push
     refine ⟨X,Y,fun a => (short a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun a => (long a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,fun D sub => ?_⟩
-    obtain_dep ⟨E,pull⟩ := ed_pull_l Z Y t D
+    haveₛ⟨E,pull⟩ := ed_pull_l Z Y t D
     exact ⟨E,(inverse sub).mpr pull,push.member_l Z.1 sub pull⟩
 
 /-- 由集中塔的投影检验读取实际前缀图和推前关系。 -/
@@ -93,7 +93,7 @@ theoremₛ rq_prefix_push_l {n m P X Y U V}
     ∃ t, Fn0_d Y X t ∧ Ed_push_d Y X V t U ∧
       ∀ a b, Rd_entry_d a b t ↔ M.mem a Y ∧ M.mem b X ∧ M.MemberSubset b a := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,law⟩ := fillₛ rq_prefix_map_l via []
+  haveₛ⟨t,ft,law⟩ := rq_prefix_map_l via []
   exact ⟨t,ft,(rq_project_iff_push_l Z short long u law).mp
     ⟨X,Y,fun a => (short a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun a => (long a).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,project⟩,law⟩
@@ -110,13 +110,13 @@ theoremₛ Td_coherent_tower_d.ordinal_prefix_l
       (∀ x y, Rd_entry_d x y j ↔ Rq_lift_value_d Y X θ t q r x y) ∧
       ∀ x y z w, Rd_entry_d x z j → Rd_entry_d y w j → (M.mem x y ↔ M.mem z w) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨X',Y',xs,ys,project⟩ := tower n m U V nU mV nm
+  haveₛ⟨X',Y',xs,ys,project⟩ := tower n m U V nU mV nm
   have ex := Z.1.eq_of_same_members X' X fun f => (xs f).trans
     ⟨fun hf => (short f).mpr (fn0_function_l kp hf),fun hf => fn0_of_function_l kp ((short f).mp hf)⟩
   have ey := Z.1.eq_of_same_members Y' Y fun f => (ys f).trans
     ⟨fun hf => (long f).mpr (fn0_function_l kp hf),fun hf => fn0_of_function_l kp ((long f).mp hf)⟩
   subst X' Y'
-  obtain_dep ⟨t,ft,push,law⟩ := fillₛ rq_prefix_push_l via []
+  haveₛ⟨t,ft,push,law⟩ := rq_prefix_push_l via []
   balance via [a.project_l Z b u v push ft]
 
 end YesMetaZFC.SetTheory.LargeCardinal

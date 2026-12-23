@@ -13,13 +13,13 @@ variable {M : Structure.{u}}
 
 theoremₛ rd_triple_injective_l {s a ρ p b σ q : M.Domain}
     (x : Rd_triple_d s a ρ p) (y : Rd_triple_d s b σ q) : a = b ∧ ρ = σ ∧ p = q := by
-  obtain_dep ⟨u,up,su⟩ := x
-  obtain_dep ⟨v,vq,sv⟩ := y
+  haveₛ⟨u,up,su⟩ := x
+  haveₛ⟨v,vq,sv⟩ := y
   chaseₛ
 
 theoremₛ rd_triple_mem_l {s a ρ p T} (h : Rd_triple_d s a ρ p)
     (tr : M.TransitiveSet T) (hs : M.mem s T) : M.mem a T ∧ M.mem ρ T ∧ M.mem p T := by
-  obtain_dep ⟨u,up,su⟩ := h
+  haveₛ⟨u,up,su⟩ := h
   balance [su.mem_l, up.mem_l] via [su.mem_l]
 
 variable (k : M.Models KP) in
@@ -50,9 +50,9 @@ theoremₛ Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u}
     (ht : Dj_key_tuple_d (ZF.modelsKP Z) ω t) (hu : Dj_key_tuple_d (ZF.modelsKP Z) ω u)
     (st : Dj_tuple_lt_d s t) (tu : Dj_tuple_lt_d t u) : Dj_tuple_lt_d s u := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨a,ρ,p,b,σ,q,sx,ty,st⟩ := st
-  obtain_dep ⟨c,τ,r,uz,oc,oτ,_,or⟩ := hu
-  obtain_dep ⟨b',σ',q',ty',_,_,_,oq⟩ := ht
+  haveₛ⟨a,ρ,p,b,σ,q,sx,ty,st⟩ := st
+  haveₛ⟨c,τ,r,uz,oc,oτ,_,or⟩ := hu
+  haveₛ⟨b',σ',q',ty',_,_,_,oq⟩ := ht
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l ty ty'
   have h := (dj_tuple_lt_read_l ty uz).mp tu
   refine (dj_tuple_lt_read_l sx uz).mpr ?_
@@ -67,8 +67,8 @@ theoremₛ Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u}
   · exact .inl lt
   refine .inr ⟨rfl,?_⟩
   letₛ B := ⟪{q, r}⟫
-  obtain_dep ⟨T,tr,bT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) B
-  obtain_dep ⟨δ,od,hδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨T,tr,bT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) B
+  haveₛ⟨δ,od,hδ⟩ := KP.ordinal_part_l k tr
   have qT := tr B bT q ((hB q).mpr (.inl rfl))
   have rT := tr B bT r ((hB r).mpr (.inr rfl))
   exact g.trans_l k od (fun z zq => (hδ z).mpr ⟨tr q qT z zq,oq z zq⟩)
@@ -89,11 +89,11 @@ theoremₛ dj_tuple_least_l (Z) {ω C} (hw : M.IsOmega ω)
     ∃ s, M.mem s C ∧ ∀ t, M.mem t C → s = t ∨ Dj_tuple_lt_d s t := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨T,tr,cT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) C
-  obtain_dep ⟨δ,od,hδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨T,tr,cT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) C
+  haveₛ⟨δ,od,hδ⟩ := KP.ordinal_part_l k tr
   have inside {s a ρ p} (sC : M.mem s C) (x : Rd_triple_d s a ρ p) :
       M.mem a δ ∧ M.mem ρ δ ∧ M.mem p T ∧ Finite_d I ω p ∧ M.MemberSubset p δ := by
-    obtain_dep ⟨b,σ,q,y,ob,oσ,f,o⟩ := fam s sC
+    haveₛ⟨b,σ,q,y,ob,oσ,f,o⟩ := fam s sC
     obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l x y
     obtain ⟨aT,ρT,pT⟩ := rd_triple_mem_l x tr (tr C cT s sC)
     exact ⟨(hδ a).mpr ⟨aT,ob⟩,(hδ ρ).mpr ⟨ρT,oσ⟩,pT,f,fun x xp => (hδ x).mpr ⟨tr p pT x xp,o x xp⟩⟩
@@ -102,29 +102,29 @@ theoremₛ dj_tuple_least_l (Z) {ω C} (hw : M.IsOmega ω)
   have aA a : M.mem a A ↔ Dj_height_in_d C a :=
     (hA a).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,_,_,x⟩ => (inside sC x).1,h⟩⟩
-  obtain_dep ⟨u,uC⟩ := hne
-  obtain_dep ⟨b,σ,q,x,_,_,_,_⟩ := fam u uC
-  obtain_dep ⟨a,ha,leastA⟩ := od.least_eq_l Z.1 (fun b hb => ((hA b).mp hb).1)
+  haveₛ⟨u,uC⟩ := hne
+  haveₛ⟨b,σ,q,x,_,_,_,_⟩ := fam u uC
+  haveₛ⟨a,ha,leastA⟩ := od.least_eq_l Z.1 (fun b hb => ((hA b).mp hb).1)
     ⟨b,(aA b).mpr ⟨u,uC,σ,q,x⟩⟩
-  obtain_dep ⟨v,vC,ν,r,y⟩ := (aA a).mp ha
+  haveₛ⟨v,vC,ν,r,y⟩ := (aA a).mp ha
   let η := ρ₀.push a
   letₛ B := ⟪ρ ∈ δ | Dj_projectum_in_d(C, a, ρ)⟫
   have bB ρ : M.mem ρ B ↔ Dj_projectum_in_d C a ρ :=
     (hB ρ).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,_,x⟩ => (inside sC x).2.1,h⟩⟩
-  obtain_dep ⟨ρ,hρ,leastB⟩ := od.least_eq_l Z.1 (fun b hb => ((hB b).mp hb).1)
+  haveₛ⟨ρ,hρ,leastB⟩ := od.least_eq_l Z.1 (fun b hb => ((hB b).mp hb).1)
     ⟨ν,(bB ν).mpr ⟨v,vC,r,y⟩⟩
-  obtain_dep ⟨w,wC,q',z⟩ := (bB ρ).mp hρ
+  haveₛ⟨w,wC,q',z⟩ := (bB ρ).mp hρ
   letₛ P := ⟪p ∈ T | Dj_parameter_in_d(C, a, ρ, p)⟫
   have pP p : M.mem p P ↔ Dj_parameter_in_d C a ρ p :=
     (hP p).trans ⟨And.right,fun h =>
       ⟨h.elim fun s ⟨sC,x⟩ => (inside sC x).2.2.1,h⟩⟩
-  obtain_dep ⟨p,hp,leastP⟩ := op_least_l Z I hw od ⟨q',(pP q').mpr ⟨w,wC,z⟩⟩ (fun q hq => by
-    obtain_dep ⟨s,sC,t⟩ := (pP q).mp hq
+  haveₛ⟨p,hp,leastP⟩ := op_least_l Z I hw od ⟨q',(pP q').mpr ⟨w,wC,z⟩⟩ (fun q hq => by
+    haveₛ⟨s,sC,t⟩ := (pP q).mp hq
     balance [inside])
-  obtain_dep ⟨s,sC,sx⟩ := (pP p).mp hp
+  haveₛ⟨s,sC,sx⟩ := (pP p).mp hp
   refine ⟨s,sC,fun t tC => ?_⟩
-  obtain_dep ⟨b,σ,q,tx,_,_,_,_⟩ := fam t tC
+  haveₛ⟨b,σ,q,tx,_,_,_,_⟩ := fam t tC
   rcases leastA b ((aA b).mpr ⟨t,tC,σ,q,tx⟩) with rfl | lt
   · rcases leastB σ ((bB σ).mpr ⟨t,tC,q,tx⟩) with rfl | lt
     · rcases leastP q ((pP q).mpr ⟨t,tC,tx⟩) with rfl | lt
@@ -139,7 +139,7 @@ theoremₛ dj_tuple_compare_l (Z) {ω s t} (hw)
   letₛ B := ⟪{s, t}⟫
   have sB := (hB s).mpr (.inl rfl)
   have tB := (hB t).mpr (.inr rfl)
-  obtain_dep ⟨v,vB,least⟩ := dj_tuple_least_l Z hw ⟨s,sB⟩ (fun u hu => ((hB u).mp hu).elim
+  haveₛ⟨v,vB,least⟩ := dj_tuple_least_l Z hw ⟨s,sB⟩ (fun u hu => ((hB u).mp hu).elim
     (fun eq => eq.symm ▸ hs) (fun eq => eq.symm ▸ ht))
   rcases (hB v).mp vB with rfl | rfl
   · exact (least t tB).imp id Or.inl

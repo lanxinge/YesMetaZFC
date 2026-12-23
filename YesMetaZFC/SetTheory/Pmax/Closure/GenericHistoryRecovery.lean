@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericHistorySize
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由末参数和实际 NS 迹反射原加强 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -33,7 +34,7 @@ private theoremₛ cl_checked_root_cover_l ..
   obtainₛ g, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (hw.isOrdinal K)).mpr ⟨g,idω.1⟩
   have lim := co_hartogs_omega_limit_l K hw hΩ
-  obtain_dep ⟨C,layer⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
+  haveₛ⟨C,layer⟩ := ZF.h_exists_l I Z (hΩ.isCardinal Z I)
   haveₛ tr := ZF.h_transitive_l via []
   have copy {x y : M.Domain} := image_member_l j ji jf (a := x) (b := y)
   have trD := image_transitive_l j jf P.transitive
@@ -46,21 +47,21 @@ private theoremₛ cl_checked_root_cover_l ..
   obtainₛ D, prod := ⟪(j P.D) × (j P.D)⟫ using I
   have sm := image_smem_l j ji jf L K P.src
   have rC := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wΩ layer dC dC prod) (j P.R) (fun p hp => by
-    obtain_dep ⟨x,y,tag⟩ := sm.1.2.2.1 p hp
-    obtain_dep ⟨xD,yD,_⟩ := (sm.2 x y).mp ⟨p,tag,hp⟩
+    haveₛ⟨x,y,tag⟩ := sm.1.2.2.1 p hp
+    haveₛ⟨xD,yD,_⟩ := (sm.2 x y).mp ⟨p,tag,hp⟩
     exact (prod p).mpr ⟨x,xD,y,yD,tag⟩)
   have cC := ZF.h_kpair_limit_l Z hw lim wΩ layer dC rC sm.1.1
-  obtain_dep ⟨empty,he,ew⟩ := hw.1.1
+  haveₛ⟨empty,he,ew⟩ := hw.1.1
   have ze : j z = empty := Z.1.eq_of_same_members _ _ fun x =>
     iff_of_false (fun hx => ((jf z x).mp hx).elim fun a h => zero a h.1) (he x)
   have zC := ze.symm ▸ tr _ (fillₛ ZF.h_ordinal_l via []) _ ew
   have code := (cl_tuple_image_l Z.1 W.1 j ji jf).mp P.code
   have pC := cl_h_tuple_limit_l Z hw lim wΩ layer code (by rowₛ)
   let s : Fin 6 → E.Domain := fun i => [j p,j z,j P.k.val,j P.J.val,j P.c,j P.a.val].get i
-  obtain_dep ⟨b,pack⟩ := rt_tuple_exists_l K s
+  haveₛ⟨b,pack⟩ := rt_tuple_exists_l K s
   have bC := cl_h_tuple_limit_l Z hw lim wΩ layer pack (by rowₛ)
-  obtain_dep ⟨T,ν,tc,νΩ,f,ff⟩ := (layer b).mp bC
-  obtain_dep ⟨g,gg⟩ := (hΩ.2 ν (hΩ.1.mem νΩ)).mp νΩ
+  haveₛ⟨T,ν,tc,νΩ,f,ff⟩ := (layer b).mp bC
+  haveₛ⟨g,gg⟩ := (hΩ.2 ν (hΩ.1.mem νΩ)).mp νΩ
   obtainₛ t, tt := ⟪g ∘ f⟫
   have inj := (co_inj0_iff_l K).mpr tt
   exact_pack ⟨b,T,t,pack,tc.1,tc.2.1,inj.1,inj.2⟩
@@ -81,8 +82,8 @@ theoremₛ cl_end_certificate_strength_l .. {j} {G}
     (P)
     (history : Cl_end_certificate_d Z (j ω) (j Ω) (j z) (j p) μ A NS) :
     ∃ q, G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, Co_pmax_lt_d W P Q := by
-  obtain_dep ⟨r,rμ,v,tag,record⟩ := history
-  obtain_dep ⟨cert,hz,_,hA,_,D,R,dcode,model,height⟩ := (cl_record0_iff_l K).mp record
+  haveₛ⟨r,rμ,v,tag,record⟩ := history
+  haveₛ⟨cert,hz,_,hA,_,D,R,dcode,model,height⟩ := (cl_record0_iff_l K).mp record
   have pcode := cl_checked_code_image_l W Z ji jf P
   have eq := rt_tuple_inj_l dcode pcode
   have dD : D = j P.D := congrFun eq 0
@@ -92,40 +93,40 @@ theoremₛ cl_end_certificate_strength_l .. {j} {G}
     (image_smem_l j ji jf L K P.src)).1
   have hk : v 7 = j P.k.val := cl_upper_height_unique_l Z (dD ▸ height)
     ((cl_height0_image_l K L j ji jf).mp (cl_condition_height_l W P))
-  obtain_dep ⟨b,T,f,base,count⟩ := fillₛ cl_checked_root_cover_l via [P]
+  haveₛ⟨b,T,f,base,count⟩ := cl_checked_root_cover_l via [P]
   obtainₛ g, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (ow.isOrdinal K)).mpr ⟨g,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   haveₛ trC := ZF.h_transitive_l via []
-  obtain_dep ⟨tC,fC⟩ := fillₛ kh_cover_members_l via []
+  haveₛ⟨tC,fC⟩ := kh_cover_members_l via []
   have bC := trC T tC b count.2.1
   let s : Fin 4 → E.Domain := fun i => [r,b,T,f].get i
-  obtain_dep ⟨x,pack⟩ := rt_tuple_exists_l K s
+  haveₛ⟨x,pack⟩ := rt_tuple_exists_l K s
   have xC := cl_h_tuple_limit_l Z ow lim wμ layer pack (by rowₛ [(layer r).mpr rμ])
-  obtain_dep ⟨q,gq,Q,a,T₀,N,F,H,u,Y,root,ax⟩ := capture x ((layer x).mp xC)
-  obtain_dep ⟨J,jJ,traceQ⟩ := fillₛ trace via []
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,_,_,_,_⟩ := root.terminal
+  haveₛ⟨q,gq,Q,a,T₀,N,F,H,u,Y,root,ax⟩ := capture x ((layer x).mp xC)
+  haveₛ⟨J,jJ,traceQ⟩ := trace via []
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,_,_,_,_⟩ := root.terminal
   have src := image_smem_l j ji jf L K Q.src
   have trD := image_transitive_l j jf Q.transitive
   haveₛ map := cone.elementary .. zu root.history.first src.1
-  obtain_dep ⟨t,_,img⟩ := fillₛ map.tuple_preimage_l via []
+  haveₛ⟨t,_,img⟩ := map.tuple_preimage_l via []
   have copy {x y : M.Domain} := image_member_l j ji jf (a := x) (b := y)
   have ωD : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have wD := copy.mpr ωD
   have hf : E.IsSetInjectionFromTo I f T (j ω) := (co_inj0_iff_l K).mp ⟨count.2.2.1,count.2.2.2⟩
-  obtain_dep ⟨eT,fix,h,hD,hinj⟩ := co_countable_transitive_preimage_l Z ow trD tr src sm map wD
+  haveₛ⟨eT,fix,h,hD,hinj⟩ := co_countable_transitive_preimage_l Z ow trD tr src sm map wD
     (img 2) count.1 (map.1.1.output_mem_of_pairMember (img 3)) hf
   have eqT : t 2 = T := eT
   have coord := Rt_tuple_d.members_l base count.1 count.2.1
   have owned : Kh_counted_in_d (j Q.D) (j ω) (j p) :=
     ⟨T,eqT ▸ map.1.1.input_mem_of_pairMember (img 2),h,hD,count.1,coord 0,(co_inj0_iff_l K).mpr (eqT ▸ hinj)⟩
-  obtain_dep ⟨w,_,entry⟩ := map.tuple_preimage_l Z ow trD tr src sm (img 0) tag
+  haveₛ⟨w,_,entry⟩ := map.tuple_preimage_l Z ow trD tr src sm (img 0) tag
   have mid : E.mem (v 12) Y := map.1.1.output_mem_of_pairMember (entry 12)
   have amend : Co_ns_trace0_d (v 15) (v 12) J := by
     have old : Co_ns_trace0_d (v 15) (v 12) NS := cert.2.2.2.2.2.2.2.2
     exact ⟨fun a ha => let h := old.1 a ha; ⟨h.1,traceQ.2 a (tr _ mid a h.1) h.2⟩,
       fun a av aj => old.2 a av (traceQ.1 a aj).2⟩
-  obtain_dep ⟨c₀,c₁,c₂,c₃,c₄,c₅,c₆,c₇,_⟩ := cert
+  haveₛ⟨c₀,c₁,c₂,c₃,c₄,c₅,c₆,c₇,_⟩ := cert
   have check : Co_strength_check0_d (Fin.lastCases J v) := ⟨c₀,c₁,c₂,c₃,c₄,c₅,c₆,c₇,amend⟩
   let v₁ : Fin 19 → E.Domain := Fin.lastCases J v
   let w₁ : Fin 19 → E.Domain := Fin.lastCases (j Q.J.val) w
@@ -143,7 +144,7 @@ theoremₛ cl_end_certificate_strength_l .. {j} {G}
   have move := smap_delta_l I Z ow trD tr src sm map φ close δ ρ η img'
   have back := move.mpr ((co_strength_check0_sat_l K η e).mpr check)
   have coords : ∀ i, E.mem (w₁ i) (j Q.D) := fun i => map.1.1.input_mem_of_pairMember (img' i)
-  obtain_dep ⟨y,atY⟩ := Classical.axiomOfChoice (fun i => (jf Q.D (w₁ i)).mp (coords i))
+  haveₛ⟨y,atY⟩ := Classical.axiomOfChoice (fun i => (jf Q.D (w₁ i)).mp (coords i))
   let σ : Env M 19 := ⟨y,fun _ => ω⟩
   have es : image_env_l j σ = ρ := by
     change (⟨fun i => j (y i),fun _ => j ω⟩ : Env E 19) = ⟨w₁,fun _ => j ω⟩
@@ -154,7 +155,7 @@ theoremₛ cl_end_certificate_strength_l .. {j} {G}
     ji ((atY i).2.trans (map.1.2 _ _ _ (img' i) (h.symm ▸ fix₀)))
   have ep : y 17 = Q.a.val := pins hA root.parameter
   have ej : y 18 = Q.J.val := ji (atY 18).2
-  obtain_dep ⟨_,pRow⟩ := P.row_l W wf hw
+  haveₛ⟨_,pRow⟩ := P.row_l W wf hw
   exact ⟨q,gq,Q,co_strength_checked_read_l W hw P Q pRow (fun i => (atY i).1)
     ((kh_counted_image_l W.1 Z.1 j ji jf).mpr owned) read
     (pins hz (fix _ (coord 1))) (pins hk (fix _ (coord 2))) (pins hJ (fix _ (coord 3))) (pins hc (fix _ (coord 4)))
@@ -171,10 +172,9 @@ theoremₛ cl_end_certificate_iff_l {ω Ω z p B R} {j} {G}
     G p ↔ Cl_end_certificate_d Z (j ω) (j Ω) (j z) (j p) μ A NS := by
   constructor
   · intro gp
-    obtain_dep ⟨T,Q,F,H,u,Y,root⟩ := roots p gp P
-    obtain_dep ⟨J,jJ,tr⟩ := fillₛ trace via []
-    obtain_dep ⟨r,rC,v,tag,cert,hz,hk,hJ,hc,hΩ',_,_,_,ha,hA,crit⟩ :=
-      (fillₛ root.history_certificate_l via [])
+    haveₛ⟨T,Q,F,H,u,Y,root⟩ := roots p gp P
+    haveₛ⟨J,jJ,tr⟩ := trace via []
+    haveₛ⟨r,rC,v,tag,cert,hz,hk,hJ,hc,hΩ',_,_,_,ha,hA,crit⟩ := root.history_certificate_l via []
     have src := image_smem_l j ji jf L K P.src
     have shape : Co_member0_d (v 9) (j P.D) (j P.R) :=
       hc.symm ▸ (co_member0_iff_l K).mpr ⟨image_transitive_l j jf P.transitive,src⟩
@@ -186,7 +186,7 @@ theoremₛ cl_end_certificate_iff_l {ω Ω z p B R} {j} {G}
     exact ⟨r,(layer r).mp rC,v,tag,(cl_record0_iff_l K).mpr
       ⟨cert,hz,hΩ',hA,hΩ' ▸ crit,j P.D,j P.R,pc,shape,ht⟩⟩
   · intro h
-    obtain_dep ⟨q,gq,Q,qp⟩ := fillₛ cl_end_certificate_strength_l via [P]
+    haveₛ⟨q,gq,Q,qp⟩ := cl_end_certificate_strength_l via [P]
     exact gen.upward q p gq ((ord.carrier p).mpr ⟨P⟩) ((ord.edges p q P Q).mpr (.inr qp))
 
 end YesMetaZFC.SetTheory.Pmax

@@ -31,14 +31,13 @@ theoremₛ link_delta_l {n} {φ} (dp : φ.IsDelta0) (cp : φ.FreeClosed)
     (ρ σ : Env M n) (par : ∀ i, Dj_link_d k ω κ j α β (ρ.bound i) (σ.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
   let a (i : Fin n) : D.Domain := ⟨ρ.bound i,(s.link_ends_l C hw t (par i)).1⟩
-  obtain_dep ⟨B,all⟩ := kp_finite_cover_l l (List.ofFn a)
-  obtain_dep ⟨A,T,m,⟨ca,ta,ka,G,F,sp,raw,_⟩,bt⟩ :=
-    ((s.diagram_l C hw s.wf).equality_l C hw B.val).mpr B.property
+  haveₛ⟨B,all⟩ := kp_finite_cover_l l (List.ofFn a)
+  haveₛ⟨A,T,m,⟨ca,ta,ka,G,F,sp,raw,_⟩,bt⟩ := ((s.diagram_l C hw s.wf).equality_l C hw B.val).mpr B.property
   have b : Dj_board_d k ω κ j α A G T F := ⟨ca,ta,ka,sp,raw⟩
   obtain ⟨p,left⟩ := s.read_l C hw b
-  obtain_dep ⟨ξ,xa,f,fg,old⟩ := p.common_l Z ρ.bound (fun i =>
+  haveₛ⟨ξ,xa,f,fg,old⟩ := p.common_l Z ρ.bound (fun i =>
     p.trans_l Z B.val bt _ (all _ (List.mem_ofFn.mpr ⟨i,rfl⟩)).2)
-  obtain_dep ⟨H,R,L,c⟩ := t.board_l C hw ca ta ka
+  haveₛ⟨H,R,L,c⟩ := t.board_l C hw ca ta ka
   have eq := Z.1.eq_of_same_members H G fun g => (c.2.2.2.1 g).trans (sp g).symm
   subst H
   obtain ⟨q,right⟩ := t.read_l C hw c
@@ -46,19 +45,19 @@ theoremₛ link_delta_l {n} {φ} (dp : φ.IsDelta0) (cp : φ.FreeClosed)
     (f := f i) (ξ := ξ) ⟨A,G,T,F,b,fg i,xa,old i⟩) c (fg i)
   have bot := p.los_l Z left dp cp ξ xa f fg ρ old
   have top := q.los_l Z right dp cp ξ (sub ξ xa) f fg σ new
-  obtain_dep ⟨i,ik,lo,hi⟩ := p.realize_l Z (p.principal_l Z (s.part ξ xa)) (p.inter_l Z bot top)
-  obtain_dep ⟨v,row⟩ := dj_point_coords_l (fun i => p.functions _ (fg i)) ik
+  haveₛ⟨i,ik,lo,hi⟩ := p.realize_l Z (p.principal_l Z (s.part ξ xa)) (p.inter_l Z bot top)
+  haveₛ⟨v,row⟩ := dj_point_coords_l (fun i => p.functions _ (fg i)) ik
   balance [lo]
 
 theoremₛ link_l :
     Gf_map_d (M := D) (N := D) (fun a b => Dj_link_d k ω κ j α β a.val b.val) := by
   constructor
   · intro a
-    obtain_dep ⟨y,ay⟩ := s.link_total_l C hw t sub a.property
+    haveₛ⟨y,ay⟩ := s.link_total_l C hw t sub a.property
     exact ⟨⟨y,(s.link_ends_l C hw t ay).2⟩,ay⟩
   · intro b
-    obtain_dep ⟨x,y,xy,by'⟩ := ((t.diagram_l C hw t.wf).self_l C hw).cofinal b
-    obtain_dep ⟨z,xz⟩ := ((s.diagram_l C hw s.wf).self_l C hw).total x
+    haveₛ⟨x,y,xy,by'⟩ := ((t.diagram_l C hw t.wf).self_l C hw).cofinal b
+    haveₛ⟨z,xz⟩ := ((s.diagram_l C hw s.wf).self_l C hw).total x
     exact ⟨z,y,t.link_jump_l C hw sub xz xy,by'⟩
   · intro n φ dp cp ρ σ par
     have im := dj_core_inner_l Z ω
@@ -71,7 +70,7 @@ theoremₛ link_code_l {q a} (code : Od_eval_d J q a)
     (fixed : Dj_link_d k ω κ j α β q.val q.val) :
     Dj_link_d k ω κ j α β a.val a.val := by
   haveₛ g := s.link_l via []
-  obtain_dep ⟨b,ab⟩ := g.total a
+  haveₛ⟨b,ab⟩ := g.total a
   letₛ o := ⟪ωₛ[D]⟫ via W
   let φ : Formula 1 2 := od_eval_m (𝒞 := kpair_convention_l) (.bound 1) .newest
   let ρ (x : D.Domain) := envₛ[x, q]

@@ -23,22 +23,22 @@ theoremₛ Dj_succ_copy_d.range_bounded_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a,oa,hY⟩ := h₀.level
-  obtain_dep ⟨b,ob,hX⟩ := h.level
+  haveₛ⟨a,oa,hY⟩ := h₀.level
+  haveₛ⟨b,ob,hX⟩ := h.level
   have ty := ja_value_trans_l K hY
   have tx := ja_value_trans_l K hX
-  obtain_dep ⟨p₀, F₀, p, F, ⟨r₀,c₀,G₀,C₀,V₀,raw₀,_⟩, dst, _, read⟩ := copy
-  obtain_dep ⟨r,c₁,G,C,V,raw,iso⟩ := dst
-  obtain_dep ⟨r',G',c',p',C',V',F',raw',iso',_,_,_,const⟩ := next
+  haveₛ⟨p₀, F₀, p, F, ⟨r₀,c₀,G₀,C₀,V₀,raw₀,_⟩, dst, _, read⟩ := copy
+  haveₛ⟨r,c₁,G,C,V,raw,iso⟩ := dst
+  haveₛ⟨r',G',c',p',C',V',F',raw',iso',_,_,_,const⟩ := next
   obtain ⟨_,_,_,rfl,rfl,rfl⟩ := raw.unique_l k raw'
   obtain rfl := iso.graph_unique_l Z iso'
   have m₀ := ((rp_model0_iff_l k).mp raw₀.2.2.2).map
   have m := (rp_model0_iff_l k).mp raw'.2.2.2
   have mark := ((const T T').mp tt).2
   intro x y xy
-  obtain_dep ⟨f,f',⟨E,fE,_⟩,ff,rep⟩ := (read x y).mp xy
+  haveₛ⟨f,f',⟨E,fE,_⟩,ff,rep⟩ := (read x y).mp xy
   chaseₛ as fY : M.mem f Y
-  obtain_dep ⟨L,lY,ran⟩ := (ja_value_closed_l K oa hY).1.exists_l k .range fY fY fY
+  haveₛ⟨L,lY,ran⟩ := (ja_value_closed_l K oa hY).1.exists_l k .range fY fY fY
   chaseₛ [g.inject] at L as ⟨L',_,ll⟩
   have srcFn := (m₀.functions f (by chaseₛ [m₀.projection])).retarget_l (C := L)
     fun u v uv => (ran v).mpr ⟨u,uv⟩

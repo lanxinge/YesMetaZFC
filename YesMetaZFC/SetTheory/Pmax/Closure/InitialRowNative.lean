@@ -43,12 +43,12 @@ theoremₛ cl_countable_rows_source_l {C c R : M.Domain}
       (W[K,src,R]).IsSetFunction (kp_pair_l k) A ∧ (W[K,src,R]).IsDomainOf (kp_pair_l k) ω A := by
     refine ⟨⟨fun r rA => ?_,fun i x y ix iy => Subtype.ext (af.2 i.val x.val y.val
       ((rd i x A).mp ix) ((rd i y A).mp iy))⟩,fun i => ?_⟩
-    · obtain_dep ⟨i,x,tag⟩ := af.1 r.val ((m r A).mp rA)
-      obtain_dep ⟨iC,xC⟩ := tag.mem_l M tr r.property
+    · haveₛ⟨i,x,tag⟩ := af.1 r.val ((m r A).mp rA)
+      haveₛ⟨iC,xC⟩ := tag.mem_l M tr r.property
       exact ⟨⟨i,iC⟩,⟨x,xC⟩,(smem_kpair_l I src.1 src.2 tr r ⟨i,iC⟩ ⟨x,xC⟩).mpr tag⟩
     · constructor
       · intro iw
-        obtain_dep ⟨x,ix⟩ := (ad i.val).mp ((m i ω).mp iw)
+        haveₛ⟨x,ix⟩ := (ad i.val).mp ((m i ω).mp iw)
         let y : (W[K,src,R]).Domain := ⟨x,(owned ix).2⟩
         exact ⟨y,(rd i y A).mpr ix⟩
       · rintro ⟨y,iy⟩
@@ -60,9 +60,9 @@ theoremₛ cl_countable_rows_source_l {C c R : M.Domain}
   · intro i r ir
     have ir' := (rd i r F).mp ir
     have iw := (h.archives.2 i.val).mpr ⟨r.val,ir'⟩
-    obtain_dep ⟨Y,iY⟩ := (h.models.2 i.val).mp iw
-    obtain_dep ⟨V,iV⟩ := (h.ideals.2 i.val).mp iw
-    obtain_dep ⟨p,_,t,v,ip,it,tag,cert,vy,vj⟩ := h.row i.val Y V iY iV
+    haveₛ⟨Y,iY⟩ := (h.models.2 i.val).mp iw
+    haveₛ⟨V,iV⟩ := (h.ideals.2 i.val).mp iw
+    haveₛ⟨p,_,t,v,ip,it,tag,cert,vy,vj⟩ := h.row i.val Y V iY iV
     have tag' : Rt_tuple_d v r.val := h.archives.1.2 i.val t r.val it ir' ▸ tag
     let u : Fin 19 → (W[K,src,R]).Domain := fun n => ⟨v n,Rt_tuple_d.members_l tag' tr r.property n⟩
     let p₀ : (W[K,src,R]).Domain := ⟨p,(owned ip).2⟩
@@ -71,7 +71,7 @@ theoremₛ cl_countable_rows_source_l {C c R : M.Domain}
     exact_pack ⟨p₀,u,(rd i p₀ E).mpr ip,cl_tuple_source_l K src tr tag',by balance [cl_limit_record_source_l] ,
       (rd i (u 12) N).mpr y,(rd i (u 15) J).mpr j⟩
   · intro i j Y B L U ij iy il jb ju
-    obtain_dep ⟨yB,trace,⟨f,fB,inj⟩,p,r,v,ip,⟨T,tB,g,gB,hc⟩,rB,tag,cert,vy,vl⟩ := h.link
+    haveₛ⟨yB,trace,⟨f,fB,inj⟩,p,r,v,ip,⟨T,tB,g,gB,hc⟩,rB,tag,cert,vy,vl⟩ := h.link
       ((m i j).mp ij) ((rd i Y N).mp iy) ((rd i L J).mp il) ((rd j B N).mp jb) ((rd j U J).mp ju)
     let f₀ : (W[K,src,R]).Domain := ⟨f,tr B.val B.property f fB⟩
     let p₀ : (W[K,src,R]).Domain := ⟨p,(owned ip).2⟩
@@ -122,11 +122,11 @@ theoremₛ cl_initial_table_decode_l {ω Ω z δ a E F N J X g p f₀ f₁ b D T
       ∃ own : ∀ i : Fin 10, M.mem ([ω,z,δ,a,E,F,N,J,X,g].get i) C,
         let v : Fin 10 → (smdl_structure_l I (R := R) src.1.2.1).Domain := fun i => ⟨_,own i⟩
         Cl_countable_rows_native_d k (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) := by
-  obtain_dep ⟨L,lC,prod,fC,f₁C⟩ := index.owned_l Z src tr k sep hw wC nw
-  obtain_dep ⟨o,oz,ow⟩ := hw.1.1
+  haveₛ⟨L,lC,prod,fC,f₁C⟩ := index.owned_l Z src tr k sep hw wC nw
+  haveₛ⟨o,oz,ow⟩ := hw.1.1
   have zw : M.mem z ω := Z.1.eq_of_same_members o z (fun x => iff_of_false (oz x) (zero x)) ▸ ow
-  obtain_dep ⟨U,H,dC,uC,hC,pC,cert⟩ := iso.decode_owned_l Z wf src tr k sep zw wC lC fC f₁C bC prod index.fst index.snd
-  obtain_dep ⟨h,hC',count⟩ := kc_iso_cover_in_l Z tr src k wC (tr ω wC z zw) fC f₁C bC dC uC hC pC cert
+  haveₛ⟨U,H,dC,uC,hC,pC,cert⟩ := iso.decode_owned_l Z wf src tr k sep zw wC lC fC f₁C bC prod index.fst index.snd
+  haveₛ⟨h,hC',count⟩ := kc_iso_cover_in_l Z tr src k wC (tr ω wC z zw) fC f₁C bC dC uC hC pC cert
   have own := Rt_tuple_d.members_l tag tr pC
   let v : Fin 10 → (smdl_structure_l I (R := R) src.1.2.1).Domain := fun i => ⟨_,own i⟩
   exact ⟨⟨U,uC,h,hC',count⟩,own,cl_countable_rows_source_l CM src tr k
@@ -146,19 +146,19 @@ theoremₛ Cl_limit_row_table_d.decode_condition_l
       let W := smdl_structure_l I (R := P.R) P.src.1.2.1
       let v : Fin 10 → W.Domain := fun i => ⟨_,own i⟩
       W.mem (v 2) P.k ∧ Cl_countable_rows_native_d P.kpD (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) := by
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨Y,iY⟩ := (rows.models.2 i).mp iw
-  obtain_dep ⟨V,iV⟩ := (rows.ideals.2 i).mp iw
-  obtain_dep ⟨_,_,_,row,_⟩ := rows.theory i Y V iY iV
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨Y,iY⟩ := (rows.models.2 i).mp iw
+  haveₛ⟨V,iV⟩ := (rows.ideals.2 i).mp iw
+  haveₛ⟨_,_,_,row,_⟩ := rows.theory i Y V iY iV
   have δX := (rows.union δ).mpr ⟨i,iw,Y,iY,row.kappa_mem⟩
   let W := smdl_structure_l I (R := P.R) P.src.1.2.1
   have wP : M.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   have w_eq : (⟨ω,wP⟩ : W.Domain) = P.w := Subtype.ext P.omega_eq.symm
   have nw : W.IsOmega ⟨ω,wP⟩ := w_eq.symm ▸ P.omega
-  obtain_dep ⟨hc,own,native⟩ := cl_initial_table_decode_l CM wf hw zero tag rows.toCl_row_core_d inj index iso
+  haveₛ⟨hc,own,native⟩ := cl_initial_table_decode_l CM wf hw zero tag rows.toCl_row_core_d inj index iso
     P.src P.transitive P.kpD (Co_zf_core_d.separates_l P.circle.core) wP nw bP
   have roots j p (jp : Rd_entry_d j p E) : Kh_counted_in_d P.D ω p := by
-    obtain_dep ⟨U,uP,k,kP,cover⟩ := hc
+    haveₛ⟨U,uP,k,kP,cover⟩ := hc
     have eU := Rt_tuple_d.members_l tag cover.1 cover.2.1 4
     exact_pack ⟨U,uP,k,kP,cover.1,(rd_entry_transitive_l cover.1 eU jp).2,cover.2.2⟩
   let v : Fin 10 → W.Domain := fun i => ⟨_,own i⟩
@@ -189,7 +189,7 @@ theoremₛ cl_descending_initial_in_condition_l {ω Ω z E}
           let W := smdl_structure_l I (R := P.R) P.src.1.2.1
           let v : Fin 10 → W.Domain := fun i => ⟨_,own i⟩
           W.mem (v 2) P.k ∧ Cl_countable_rows_native_d P.kpD (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) := by
-  obtain_dep ⟨δ,a,F,N,J,X,g,d,f₀,f₁,b,D,T,G,_,_,rows,inj,tag,index,bin,iso⟩ :=
+  haveₛ⟨δ,a,F,N,J,X,g,d,f₀,f₁,b,D,T,G,_,_,rows,inj,tag,index,bin,iso⟩ :=
     cl_descending_table_real_l CM wf hw zero hΩ chain dom step
   exact_pack ⟨δ,a,F,N,J,X,g,d,b,rows,bin,tag,fun _ P bP => rows.decode_condition_l CM wf hw zero inj tag index iso P bP⟩
 

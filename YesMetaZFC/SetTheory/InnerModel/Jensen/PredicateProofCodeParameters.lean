@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeCover
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Finite
 import YesMetaZFC.SetTheory.Ord.FiniteParameterOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 构造推导的有限序数参数
 
@@ -33,17 +34,17 @@ theoremₛ Ra_pc_leaf_row_d.value_l (Z : M.Models ZF) {A T F p b}
     (h : Ra_pc_leaf_row_d T p b) (hf : Ra_pc_cert_d A F T) (hp : M.mem p F) :
     ∃ x, M.mem x T ∧ M.IsOrdinal b ∧ Ja_value_d A b x := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨n, _, c, _, x, hx, tag, l⟩ := h
+  haveₛ⟨n, _, c, _, x, hx, tag, l⟩ := h
   have r := (hf.at_l ⟨p, hp, tag⟩).2.2.2.2
   rcases r with ⟨a, _, H, _, l', hH⟩ | ⟨a, _, _, _, ⟨t, _, ht, tag'⟩, _, _⟩ | ⟨f, _, h⟩
   · have e := pc_leaf_inj_l l l'
     subst a
     exact ⟨x, hx, hH.1, (ra_history_sound_l Z hH).1⟩
-  · obtain_dep ⟨s, _, hs, tag⟩ := l
+  · haveₛ⟨s, _, hs, tag⟩ := l
     have e := (kpair_injective_l M tag tag').1
     subst t
     exact ((by decide : ¬ (0 : Nat) = 14) (num_injective_l k hs ht)).elim
-  · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, l', _⟩ := h
+  · haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, l', _⟩ := h
     exact (pc_leaf_node_false_l k l l').elim
 
 private theoremₛ ra_pc_leaves_finite_l (Z) {ω T F P} (hw : M.IsOmega ω)
@@ -60,8 +61,8 @@ private theoremₛ ra_pc_leaves_finite_l (Z) {ω T F P} (hw : M.IsOmega ω)
   · intro p hp
     exact (((hG p).mp hp).2).imp (fun b => (sat p b).mpr)
   · intro p _ a b pa pb
-    obtain_dep ⟨n, _, c, _, x, _, t, l⟩ := ((sat p a).mp pa).2
-    obtain_dep ⟨m, _, d, _, y, _, s, l'⟩ := ((sat p b).mp pb).2
+    haveₛ⟨n, _, c, _, x, _, t, l⟩ := ((sat p a).mp pa).2
+    haveₛ⟨m, _, d, _, y, _, s, l'⟩ := ((sat p b).mp pb).2
     obtain ⟨_, rfl, _⟩ := pc_triple_inj_l t s
     balance [pc_leaf_inj_l]
   · intro b
@@ -79,10 +80,10 @@ set_predicate Ra_pc_param_d / ra_pc_param_m (ω A C x P) in M using k, k.1, (kp_
 theoremₛ Ra_pc_param_d.bounds_l (Z) {ω A C x P} (hw)
     (tr : M.TransitiveSet C) (h : Ra_pc_param_d (ZF.modelsKP Z) ω A C x P) :
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P ∧ ∀ b, M.mem b P → M.mem b C ∧ M.IsOrdinal b := by
-  obtain_dep ⟨_, _, T, hT, F, _, n, _, cert, hf, _, leaves⟩ := h
+  haveₛ⟨_, _, T, hT, F, _, n, _, cert, hf, _, leaves⟩ := h
   refine ⟨by balance [ra_pc_leaves_finite_l] , fun b hb => ?_⟩
-  obtain_dep ⟨bT, p, hp, row⟩ := (leaves b).mp hb
-  obtain_dep ⟨_, _, ob, _⟩ := row.value_l Z cert hp
+  haveₛ⟨bT, p, hp, row⟩ := (leaves b).mp hb
+  haveₛ⟨_, _, ob, _⟩ := row.value_l Z cert hp
   exact ⟨tr T hT b bT, ob⟩
 
 /-- 局部构造推导的叶参数在原层内成集。 -/
@@ -91,8 +92,8 @@ theoremₛ ra_pc_param_exists_l (Z) {ω A a C x} (hw)
     ∃ P, Ra_pc_param_d (ZF.modelsKP Z) ω A C x P := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨c, T, hT, F, fT, n, nT, cert, ff, hx⟩ := ra_pc_cover_l Z hw oa hC x hx
-  obtain_dep ⟨P, hp⟩ := ra_pc_leaves_exists_l k T F
+  haveₛ⟨c, T, hT, F, fT, n, nT, cert, ff, hx⟩ := ra_pc_cover_l Z hw oa hC x hx
+  haveₛ⟨P, hp⟩ := ra_pc_leaves_exists_l k T F
   have tr := ja_value_trans_l K hC
   have pC := rd_finite_mem_l Z hw (ja_value_closed_l K oa hC).1 hT (ra_pc_leaves_finite_l Z hw ff hp)
     (fun b hb => tr T hT b ((hp b).mp hb).1)
@@ -105,13 +106,13 @@ theoremₛ ra_pc_param_least_l (Z) .. (hw oa hC hx) :
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
   letₛ B := ⟪P ∈ C | Ra_pc_param_d(ω, A, C, x, P)⟫
   have read P : M.mem P B ↔ Ra_pc_param_d k ω A C x P :=
     (hB P).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
   obtainₛ R from ra_pc_param_exists_l Z hw oa hC hx
-  obtain_dep ⟨P, hp, least⟩ := op_least_l Z I hw od ⟨R, (read R).mpr hR⟩ (fun Q hq => by
-    obtain_dep ⟨fin, sub⟩ := ((read Q).mp hq).bounds_l Z hw tr
+  haveₛ⟨P, hp, least⟩ := op_least_l Z I hw od ⟨R, (read R).mpr hR⟩ (fun Q hq => by
+    haveₛ⟨fin, sub⟩ := ((read Q).mp hq).bounds_l Z hw tr
     balance via [])
   exact ⟨P, (read P).mp hp, fun Q hq => least Q ((read Q).mpr hq)⟩
 
@@ -126,10 +127,10 @@ theoremₛ ra_pc_param_decreasing_l (Z) .. (hw oa hC hx) :
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l K hC
-  obtain_dep ⟨P, hp, least⟩ := ra_pc_param_least_l Z hw oa hC hx
-  obtain_dep ⟨fin, bound⟩ := hp.bounds_l Z hw tr
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
-  obtain_dep ⟨n, s, hn, hs, desc⟩ := op_decreasing_l Z I hw od fin (fun b hb => (memδ b).mpr (bound b hb))
+  haveₛ⟨P, hp, least⟩ := ra_pc_param_least_l Z hw oa hC hx
+  haveₛ⟨fin, bound⟩ := hp.bounds_l Z hw tr
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨n, s, hn, hs, desc⟩ := op_decreasing_l Z I hw od fin (fun b hb => (memδ b).mpr (bound b hb))
   exact ⟨P, n, s, hp, hn, rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 hx hn
     (hs.1.1.mono_target_l I fun b hb => (bound b hb).1), hs, desc, least⟩
 

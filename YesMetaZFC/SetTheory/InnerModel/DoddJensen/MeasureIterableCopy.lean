@@ -22,14 +22,14 @@ theoremₛ Dj_iterable_d.pullback_l (Z : M.Models ZF)
   apply (dj_iterable_iff_l Z sx).mpr
   rintro ⟨α,L,Q₀,G₀,K₀,U₀,h₀,stop⟩
   have oa := h₀.diagram.order.ordinal
-  obtain_dep ⟨β,ob,hβ⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨Lt,Qt,Gt,Kt,Ut,found⟩ := it β ob
+  haveₛ⟨β,ob,hβ⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨Lt,Qt,Gt,Kt,Ut,found⟩ := it β ob
   have ht := (dj_history0_iff_l k).mp found
-  obtain_dep ⟨l,q,g,a,u,p⟩ := dj_prefix_exists_l Z α Lt Qt Gt Kt Ut
+  haveₛ⟨l,q,g,a,u,p⟩ := dj_prefix_exists_l Z α Lt Qt Gt Kt Ut
   have h := ht.prefix_l oa (fun i hi => (hβ i).mpr (.inl hi)) p
   have eq := dj_copy_order_l k (h.elementary_l Z) (h₀.elementary_l Z)
   subst l
-  obtain_dep ⟨J,rec⟩ := fillₛ dj_copy_record_exists_l via []
+  haveₛ⟨J,rec⟩ := dj_copy_record_exists_l via []
   balance [h₀.copy_no_stop_l, ((dj_copy_check_iff_l Z h₀ h).mp rec.1), hβ.predecessor_mem]
 
 /-- 第一归约的向下延拓保留原归约，同时给出实际可迭代的单测度源层。 -/
@@ -55,8 +55,8 @@ theoremₛ Dj_iterable_d.downward_extension_l (Z)
         (∀ x, M.mem x B₀ → ∀ y, Rd_entry_d x y g ↔ Rd_entry_d x y j) ∧ Ra_cut_d A' B₀ A₀ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D',Y,A',e,R',g,b,u,src,ob,hY,incl,s',hg,dd,up,proj,gen,red,read,trace⟩ :=
-    (fillₛ stage.downward_extension_l via [])
+  haveₛ⟨D',Y,A',e,R',g,b,u,src,ob,hY,incl,s',hg,dd,up,proj,gen,red,read,trace⟩ :=
+    stage.downward_extension_l via []
   have model : Dj_stage_model_d I Y A' e A' R' :=
     ⟨ra_cut_iff_l.mpr fun x => ⟨fun hx => ⟨s'.2.1 x hx,hx⟩,And.right⟩,s'⟩
   haveₛ iter := it.pullback_l via [hg.s0_l I]

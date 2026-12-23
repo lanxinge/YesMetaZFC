@@ -28,13 +28,13 @@ theoremₛ co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b}
   have BLa := la_transitive_l K₀ kpI tc.1 hk tc.2.1
   let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  obtain_dep ⟨A,la,cut⟩ := la_separation_l K₀ kpI tc.1 φ ρ (fun _ => bLa) BLa
+  haveₛ⟨A,la,cut⟩ := la_separation_l K₀ kpI tc.1 φ ρ (fun _ => bLa) BLa
   have read x : M.mem x A ↔ M.mem x B₀ ∧ x = b := by
     exact (cut x).trans (and_congr_right fun _ => by
       apply (UnarySchema.read_open _ _ ρ x).trans
       balance [Formula.satisfies_extensionalEq_iff_eq Z.1])
   have bA := (read b).mpr ⟨bb,rfl⟩
-  obtain_dep ⟨q,s,x,v,Q,code,lt⟩ := co_pmax_prepare_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas
+  haveₛ⟨q,s,x,v,Q,code,lt⟩ := co_pmax_prepare_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas
     baire tc la (fun x hx => ((read x).mp hx).1) zero P
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   obtainₛ e, id := ⟪idₛ(ω)⟫ using I
@@ -43,31 +43,30 @@ theoremₛ co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b}
   have wH := ZF.h_ordinal_l I Z regular.isLimitOrdinal hH wΩ
   have bH : Hmem_d I Ω b :=
     (hH b).mp (kq_function_hmem_l Z hw regular.isLimitOrdinal wΩ hH wH wH bf)
-  obtain_dep ⟨z₁,α,T,Q₁,G,H,f,zEmpty,len,diag,lin,root,steps,limits,_,_,_,_⟩ :=
+  haveₛ⟨z₁,α,T,Q₁,G,H,f,zEmpty,len,diag,lin,root,steps,limits,_,_,_,_⟩ :=
     co_history_root_l Z hw Q.src.1 Q.k.property Q.J.property
   have eq := Z.1.eq_of_same_members z₁ z (fun x => iff_of_false (zEmpty x) (zero x))
   subst z₁
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
   have zw : M.mem z ω := (Z.1.eq_of_same_members o z (fun x => iff_of_false (empty x) (zero x))) ▸ ow
   have bound (i : M.Domain) (hi : M.mem i α) : i = Ω ∨ M.mem i Ω := by
     have eq := ((len i).mp hi).elim (fun iz => (zero i iz).elim) (Z.1.eq_of_same_members i z)
     exact .inr (eq.symm ▸ hΩ.1.transitive ω wΩ z zw)
-  obtain_dep ⟨Y,c,R,g,A',tr,src,map,leg,_,_,trace,truth⟩ :=
-    (fillₛ Q.stages via [len.predecessor_mem])
+  haveₛ⟨Y,c,R,g,A',tr,src,map,leg,_,_,trace,truth⟩ := Q.stages via [len.predecessor_mem]
   have sentence : Kh_truth_d A (Hmem_d I Ω) (.existsE (.holds (0 : Fin 1))) Fin.elim0 :=
     ⟨b,bH,bA⟩
-  obtain_dep ⟨b',inside,bb'⟩ := (truth 0 (.existsE (.holds (0 : Fin 1))) Fin.elim0 (fun i => Fin.elim0 i)).mpr sentence
-  obtain_dep ⟨b'A,b'Y⟩ := (trace b').mp bb'
+  haveₛ⟨b',inside,bb'⟩ := (truth 0 (.existsE (.holds (0 : Fin 1))) Fin.elim0 (fun i => Fin.elim0 i)).mpr sentence
+  haveₛ⟨b'A,b'Y⟩ := (trace b').mp bb'
   have bY : M.mem b Y := ((read b').mp b'A).2 ▸ b'Y
-  obtain_dep ⟨d,X,S,p,j,zd,xmdl,_,bij,jmap,_⟩ := leg
+  haveₛ⟨d,X,S,p,j,zd,xmdl,_,bij,jmap,_⟩ := leg
   have eq := diag.model_function.2 z d Q.c zd root
-  obtain_dep ⟨xEq,sEq⟩ := smdl_unique_l I (eq ▸ xmdl) Q.src.1
+  haveₛ⟨xEq,sEq⟩ := smdl_unique_l I (eq ▸ xmdl) Q.src.1
   subst d X S
   have iso : Wc_iso_d Q.D Q.R Y j :=
     ⟨tr,fn0_of_function_l K bij.1.1,bij.2,fun a _ b _ u _ au bu => bij.1.2 a b u au bu,
       fun a _ b _ u hu w hw au bw => (jmap.relation_l I Z ‹M.IsOmega ω› Q.src.1 src.1 au bw).trans
         ⟨fun h => ((src.2 u w).mp h).2.2,fun h => (src.2 u w).mpr ⟨hu,hw,h⟩⟩⟩
-  obtain_dep ⟨g,gf,gr⟩ := fn0_identity_l K Q.D
+  haveₛ⟨g,gf,gr⟩ := fn0_identity_l K Q.D
   have trivial : Wc_iso_d Q.D Q.R Q.D g :=
     ⟨Q.transitive,gf,fun b hb => ⟨b,hb,(gr b b).mpr ⟨hb,rfl⟩⟩,
       fun _ _ _ _ _ _ au bu => ((gr _ _).mp au).2.trans ((gr _ _).mp bu).2.symm,
@@ -86,12 +85,12 @@ theoremₛ cl_descending_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E}
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
     ∃ q, ∃ Q : Co_pmax_condition_d Z ω Ω z q,
       ∀ i p, Rd_entry_d i p E → ∀ P : Co_pmax_condition_d Z ω Ω z p, Co_pmax_lt_d Z P Q := by
-  obtain_dep ⟨b,bin,read⟩ := cl_descending_lower_bound_code_l CM wf hw zero hΩ chain dom step
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨p,ip⟩ := (dom i).mp iw
+  haveₛ⟨b,bin,read⟩ := cl_descending_lower_bound_code_l CM wf hw zero hΩ chain dom step
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨p,ip⟩ := (dom i).mp iw
   obtain ⟨P⟩ := cl_chain_condition_roots_l CM hw dom step i p ip
-  obtain_dep ⟨q,Q,bQ,_⟩ := fillₛ co_prepared_contains_binary_l via [P]
-  obtain_dep ⟨q',Q',_,_,lower⟩ := read q Q bQ
+  haveₛ⟨q,Q,bQ,_⟩ := co_prepared_contains_binary_l via [P]
+  haveₛ⟨q',Q',_,_,lower⟩ := read q Q bQ
   balance via []
 
 variable (ext : Extensional M) in
@@ -110,7 +109,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
   classical
   have o := hw.isOrdinal K
   by_cases constant : ∃ i p, Rd_entry_d i p E ∧ ∀ j q, M.mem i j → Rd_entry_d j q E → q = p
-  · obtain_dep ⟨i,p,ip,tail⟩ := constant
+  · haveₛ⟨i,p,ip,tail⟩ := constant
     obtain ⟨P⟩ := roots i p ip
     refine ⟨p,P,fun j q jq Q => ?_⟩
     rcases o.wellOrder.linear.compare j ((dom j).mpr ⟨q,jq⟩) i ((dom i).mpr ⟨p,ip⟩) with eq | ji | ij
@@ -123,11 +122,11 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
     intro i
     refine ⟨?_,fun ⟨j,jB,ij⟩ => o.transitive j (sub j jB) i ij⟩
     intro iw
-    obtain_dep ⟨p,ip⟩ := (dom i).mp iw
+    haveₛ⟨p,ip⟩ := (dom i).mp iw
     have later : ∃ j q, M.mem i j ∧ Rd_entry_d j q E ∧ q ≠ p := by
       refine Classical.byContradiction fun h => ?_
       exact constant ⟨i,p,ip,fun j q ij jq => Classical.byContradiction fun ne => h ⟨j,q,ij,jq,ne⟩⟩
-    obtain_dep ⟨j,q,ij,jq,ne⟩ := later
+    haveₛ⟨j,q,ij,jq,ne⟩ := later
     have first (k : M.Domain) (kq : Rd_entry_d k q E) :
         ∃ t, Rd_entry_d t q E ∧ ∀ s, M.mem s t → ¬ Rd_entry_d s q E := by
       induction k using wf.induction with
@@ -135,7 +134,7 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
         by_cases h : ∃ s, M.mem s k ∧ Rd_entry_d s q E
         · balance via []
         · exact ⟨k,kq,fun s sk sq => h ⟨s,sk,sq⟩⟩
-    obtain_dep ⟨t,tq,min⟩ := first j jq
+    haveₛ⟨t,tq,min⟩ := first j jq
     have tw := (dom t).mpr ⟨q,tq⟩
     refine ⟨t,(read t).mpr ⟨tw,q,tq,min⟩,?_⟩
     rcases o.wellOrder.linear.compare i iw t tw with eq | it | ti
@@ -148,33 +147,33 @@ theoremₛ cl_nonincreasing_lower_bound_lr_l ..
       rcases desc ij ip jq P Q with eq | pq
       · exact (ne eq.symm).elim
       exact (Co_pmax_lt_d.irrefl_l Z Q (co_pmax_lt_trans_l CM wf hw zero Q P Q qp pq)).elim⟩
-  obtain_dep ⟨F,ff,ord⟩ := ZF.cc_strict_cofinal_l I Z hw cofinal (ZF.exists_inclusionInjection Z I sub)
-  obtain_dep ⟨A,rng⟩ := rd_fun_exists_l K .range E E E
+  haveₛ⟨F,ff,ord⟩ := ZF.cc_strict_cofinal_l I Z hw cofinal (ZF.exists_inclusionInjection Z I sub)
+  haveₛ⟨A,rng⟩ := rd_fun_exists_l K .range E E E
   have ef : M.IsSetFunctionFromTo I E ω A := ⟨chain,dom,fun i iw => by
-    obtain_dep ⟨p,ip⟩ := (dom i).mp iw
+    haveₛ⟨p,ip⟩ := (dom i).mp iw
     exact ⟨p,(rng p).mpr ⟨i,ip⟩,ip⟩⟩
   have fw : M.IsSetFunctionFromTo I F ω ω := ⟨ff.1,ff.2.1,fun i iw => by
     chaseₛ⟩
   obtainₛ D, df, comp := ⟪E ∘ F⟫
   have step {i j p q} (ij : M.SuccessorOf j i) (ip : Rd_entry_d i p D) (jq : Rd_entry_d j q D) :
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q := by
-    obtain_dep ⟨iw,k,ik,kp⟩ := (comp i p).mp ip
-    obtain_dep ⟨jw,t,jt,tq⟩ := (comp j q).mp jq
+    haveₛ⟨iw,k,ik,kp⟩ := (comp i p).mp ip
+    haveₛ⟨jw,t,jt,tq⟩ := (comp j q).mp jq
     have kt := ord.isIncreasing.2 i iw j jw ij.predecessor_mem k t ik jt
     obtain ⟨P⟩ := roots k p kp
     obtain ⟨Q⟩ := roots t q tq
     rcases desc kt kp tq P Q with eq | lt
-    · obtain_dep ⟨s,ts,min⟩ := ((read t).mp (by chaseₛ)).2
+    · haveₛ⟨s,ts,min⟩ := ((read t).mp (by chaseₛ)).2
       have es := chain.2 t q s tq ts
       exact (min k kt (es ▸ eq ▸ kp)).elim
     · exact ⟨P,Q,lt⟩
-  obtain_dep ⟨q,Q,lower⟩ := cl_descending_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+  haveₛ⟨q,Q,lower⟩ := cl_descending_lower_bound_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
     df.1 df.2.1 step
   refine ⟨q,Q,fun i p ip P => .inr ?_⟩
-  obtain_dep ⟨Y,rg,un⟩ := ord.isLimit.2.2
-  obtain_dep ⟨j,jY,ij⟩ := (un i).mp ((dom i).mpr ⟨p,ip⟩)
-  obtain_dep ⟨k,kj⟩ := (rg j).mp jY
-  obtain_dep ⟨r,jr⟩ := (dom j).mp (by chaseₛ)
+  haveₛ⟨Y,rg,un⟩ := ord.isLimit.2.2
+  haveₛ⟨j,jY,ij⟩ := (un i).mp ((dom i).mpr ⟨p,ip⟩)
+  haveₛ⟨k,kj⟩ := (rg j).mp jY
+  haveₛ⟨r,jr⟩ := (dom j).mp (by chaseₛ)
   have kr := (comp k r).mpr ⟨by chaseₛ,j,kj,jr⟩
   obtain ⟨R⟩ := roots j r jr
   rcases desc ij ip jr P R with eq | lt

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNameRudimentary
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDefinable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 宏后继上的名字消去
 
@@ -21,15 +22,15 @@ theoremₛ ra_def_section_l (hw : M.IsOmega ω) (model : Smdl_d I c X R)
     (yx : M.mem y X) (dx : M.MemberSubset D X)
     (cut : ∀ x, M.mem x U ↔ M.mem x D ∧ M.PairMember I x y Q) :
     Ra_def_subset_d I ω c X D U := by
-  obtain_dep ⟨n,F,t,i,j,fn,tn,iw,jw,ne,read⟩ := rel
-  obtain_dep ⟨a,pair⟩ := I.total F t
+  haveₛ⟨n,F,t,i,j,fn,tn,iw,jw,ne,read⟩ := rel
+  haveₛ⟨a,pair⟩ := I.total F t
   have form : Sformula_d I ω a n F t := ⟨pair,fn,tn⟩
-  obtain_dep ⟨b,jb,bw⟩ := hw.1.2 j jw
+  haveₛ⟨b,jb,bw⟩ := hw.1.2 j jw
   obtainₛ s,sn,val := ⟪b ↦ y⟫ using I
-  obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I Z sn yx (ω := ω)
+  haveₛ⟨f,fill,ff⟩ := senv_fill_exists_l I Z sn yx (ω := ω)
   have jy := (fill.2 j y).mpr ⟨jw,.inl ⟨jb.predecessor_mem,(val j y).mpr ⟨jb.predecessor_mem,rfl⟩⟩⟩
   refine ⟨a,n,F,t,b,s,y,i,form,bw,sn,yx,iw,fun x => (cut x).trans (and_congr_right fun xd => ?_)⟩
-  obtain_dep ⟨g,upd,gg⟩ := senv_update_exists_l I Z ff iw (dx x xd)
+  haveₛ⟨g,upd,gg⟩ := senv_update_exists_l I Z ff iw (dx x xd)
   rw [ssk_wit_decode_l I Z.1 bw sn fill upd,satisfies_decode_l I Z.1 model form space]
   exact (read g ((space g).mpr gg) x y ((upd.2 i x).mpr (.inl ⟨rfl,rfl⟩))
     ((upd.2 j y).mpr (.inr ⟨Ne.symm ne,jy⟩))).symm
@@ -39,25 +40,25 @@ theoremₛ Ra_named_d.def_l (hw) (oa : M.IsOrdinal α) (lev : Ja_value_d A α X)
     (hs : Spred_d I c X y R) (space)
     (h : Ra_named_d I ω X R E U) (ud : M.MemberSubset U D) (dx) :
     Ra_def_subset_d I ω c X D U := by
-  obtain_dep ⟨B,⟨_,_,f,Q,pres,base⟩,ub⟩ := h
-  obtain_dep ⟨q,qx,qu⟩ := pres.2.1 U ub
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space pres.2.2.1
+  haveₛ⟨B,⟨_,_,f,Q,pres,base⟩,ub⟩ := h
+  haveₛ⟨q,qx,qu⟩ := pres.2.1 U ub
+  haveₛ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space pres.2.2.1
   let k := ZF.modelsKP Z
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1
   have tag := ra_idf_tag_l Z (b := b) (ja_value_trans_l (ZF.models_kpi_l Z) lev) hs 0 (0 : Fin 3) 1
   let P := fun x z => ∃ p, M.mem p b.X ∧ Ra_tag_d 0 b.X p x ∧ M.PairMember I p z Q
-  obtain_dep ⟨L,rel,_,edge⟩ := Idf_base_m.defines.relation_l Z (P := P) ((tag.and_l Z (read.call_l Z 0 2)).ex_l Z)
+  haveₛ⟨L,rel,_,edge⟩ := Idf_base_m.defines.relation_l Z (P := P) ((tag.and_l Z (read.call_l Z 0 2)).ex_l Z)
   refine ra_def_section_l Z hw hs.1 space rel qx dx ?_
   intro x
   constructor
   · intro xu
     have xd := ud x xu
     have xx := dx x xd
-    obtain_dep ⟨p,px,t⟩ := cl.tag_l k 0 xx
+    haveₛ⟨p,px,t⟩ := cl.tag_l k 0 xx
     exact ⟨xd,(edge x q xx qx).mpr ⟨p,px,t,(pres.2.2.2 p q x U (base p px x xx t) qu).mpr xu⟩⟩
   · rintro ⟨xd,xq⟩
     have xx := dx x xd
-    obtain_dep ⟨p,px,t,pq⟩ := (edge x q xx qx).mp xq
+    haveₛ⟨p,px,t,pq⟩ := (edge x q xx qx).mp xq
     exact (pres.2.2.2 p q x U (base p px x xx t) qu).mp pq
 
 /-- 宏后继中落在 D 上的子集都可由底层的内部公式定义，不要求 D 本身在底层。 -/

@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.QuotientInterpretation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 名字解释下可定义的关系
 
@@ -24,7 +25,7 @@ variable {P Q : (Fin n → N.Domain) → Prop}
 theoremₛ Iq_read_d.define_l (h : Iq_read_d D G σ R) (p : Formula 1 n) (cp : p.FreeClosed)
     (law : ∀ η : Env N n, Formula.satisfies η p ↔ P η.bound) : Iq_def_d σ R P := by
   intro d a w ca cw
-  obtain_dep ⟨q,cq,read⟩ := iq_translate_l.{u,v} D G p cp a w ca cw
+  haveₛ⟨q,cq,read⟩ := iq_translate_l.{u,v} D G p cp a w ca cw
   obtain ⟨z⟩ := N.nonempty
   exact ⟨q,cq,fun ρ y ha hy => (read h ρ ⟨y,fun _ => z⟩ ha hy).trans (law _)⟩
 
@@ -45,21 +46,21 @@ theoremₛ congr_l (h : Iq_def_d σ R P) (eq : ∀ t, P t ↔ Q t) : Iq_def_d σ
 theoremₛ subst_l (h) (f : Fin n → Fin m) :
     Iq_def_d σ R (fun t => P (fun i => t (f i))) := by
   intro d a w ca cw
-  obtain_dep ⟨q,cq,read⟩ := h a (fun i => w (f i)) ca (fun i => cw (f i))
+  haveₛ⟨q,cq,read⟩ := h a (fun i => w (f i)) ca (fun i => cw (f i))
   exact ⟨q,cq,fun ρ y ha hy => read ρ (fun i => y (f i)) ha fun i => hy (f i)⟩
 
 theoremₛ and_l (h) (g : Iq_def_d σ R Q) :
     Iq_def_d σ R (fun y => P y ∧ Q y) := by
   intro d a w ca cw
-  obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
-  obtain_dep ⟨q,cq,rq⟩ := g a w ca cw
+  haveₛ⟨p,cp,rp⟩ := h a w ca cw
+  haveₛ⟨q,cq,rq⟩ := g a w ca cw
   exact ⟨.conj p q,⟨cp,cq⟩,fun ρ y ha hy => and_congr (rp ρ y ha hy) (rq ρ y ha hy)⟩
 
 theoremₛ iff_l (h g) :
     Iq_def_d σ R (fun y => P y ↔ Q y) := by
   intro d a w ca cw
-  obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
-  obtain_dep ⟨q,cq,rq⟩ := g a w ca cw
+  haveₛ⟨p,cp,rp⟩ := h a w ca cw
+  haveₛ⟨q,cq,rq⟩ := g a w ca cw
   exact ⟨.iff p q,⟨cp,cq⟩,fun ρ y ha hy => iff_congr (rp ρ y ha hy) (rq ρ y ha hy)⟩
 
 variable {B : (Fin (n+1) → N.Domain) → Prop}
@@ -69,7 +70,7 @@ theoremₛ some_l (h : Iq_def_d σ R B) (read : Iq_read_d D G σ R) :
   intro d a w ca cw
   let e := fun i => (a i).weaken
   have ce i : (e i).freeSupport = [] := by simpa [e] using ca i
-  obtain_dep ⟨p,cp,law⟩ := h e (Fin.cases .newest fun i => (w i).weaken)
+  haveₛ⟨p,cp,law⟩ := h e (Fin.cases .newest fun i => (w i).weaken)
     ce (Fin.cases rfl (fun i => by simpa using cw i))
   refine ⟨.existsE (.conj (pred_m D e .newest) p),⟨pred_m_freeClosed _ _ _ ce rfl,cp⟩,?_⟩
   intro ρ y ha hy
@@ -87,7 +88,7 @@ theoremₛ some_l (h : Iq_def_d σ R B) (read : Iq_read_d D G σ R) :
 
 theoremₛ neg_l (h : Iq_def_d σ R P) : Iq_def_d σ R (fun y => ¬ P y) := by
   intro d a w ca cw
-  obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
+  haveₛ⟨p,cp,rp⟩ := h a w ca cw
   exact ⟨.neg p,cp,fun ρ y ha hy => not_congr (rp ρ y ha hy)⟩
 
 theoremₛ all_l (h : Iq_def_d σ R B) (read) :
@@ -100,7 +101,7 @@ theoremₛ all_l (h : Iq_def_d σ R B) (read) :
 theoremₛ fix_l (h : Iq_def_d σ R B) {x z} (xz : R x z) :
     Iq_def_d (σ.push x) R (fun y : Fin n → N.Domain => B (Fin.cases z y)) := by
   intro d a w ca cw
-  obtain_dep ⟨p,cp,rp⟩ := h (fun i => a i.succ) (Fin.cases (a 0) w) (fun i => ca i.succ) (Fin.cases (ca 0) cw)
+  haveₛ⟨p,cp,rp⟩ := h (fun i => a i.succ) (Fin.cases (a 0) w) (fun i => ca i.succ) (Fin.cases (ca 0) cw)
   exact ⟨p,cp,fun ρ y ha hy => rp ρ (Fin.cases z y) (fun i => ha i.succ)
     (Fin.cases (show R ((a 0).eval ρ) z from (ha 0).symm ▸ xz) (fun i => by simpa using hy i))⟩
 
@@ -108,7 +109,7 @@ theoremₛ fix_l (h : Iq_def_d σ R B) {x z} (xz : R x z) :
 theoremₛ at_l (h : Iq_def_d σ R B) (i : Fin k) {z} (iz : R (σ.bound i) z) :
     Iq_def_d σ R (fun y : Fin n → N.Domain => B (Fin.cases z y)) := by
   intro d a w ca cw
-  obtain_dep ⟨p,cp,rp⟩ := h a (Fin.cases (a i) w) ca (Fin.cases (ca i) cw)
+  haveₛ⟨p,cp,rp⟩ := h a (Fin.cases (a i) w) ca (Fin.cases (ca i) cw)
   exact ⟨p,cp,fun ρ y ha hy => rp ρ (Fin.cases z y) ha
     (Fin.cases (show R ((a i).eval ρ) z from (ha i).symm ▸ iz) (fun i => by simpa using hy i))⟩
 

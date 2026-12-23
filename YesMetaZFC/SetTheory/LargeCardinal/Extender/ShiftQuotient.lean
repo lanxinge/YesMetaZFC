@@ -22,7 +22,7 @@ variable {F₀ σ₀ L₀ D₁ j₁ σ₁ J' r' ζ' π κ ν θ τ' h' L' N' ι 
 variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ C₀ C₁ r₁ e₀ e₁ G₀ G₁ J₀ J₁ : M.Domain}
 
 variable (hw : M.IsOmega ω) (base : Ew_source_d k ω d ζ X F)
-    (raw : Ew_raw_d ω d ζ X F G R) (fn : Fn0_d G₀ G L)
+    (raw : Ew_raw_d ω d ζ X X F G R) (fn : Fn0_d G₀ G L)
     (edge : ∀ p q u v, Rd_entry_d p u L → Rd_entry_d q v L →
       (Rd_entry_d p q R' ↔ Rd_entry_d u v R)) (onto : Ew_onto_d ω d ζ F G L)
 include hw base raw fn edge onto
@@ -32,13 +32,13 @@ theoremₛ Ew_onto_d.wf_iff_l : Wf_rel_d G₀ R' ↔ Wf_rel_d G R := by
   intro wf B sub ne
   obtainₛ D,all := ⟪p ∈ G₀ | ∃ u, rd_entry0_sat_l(p,u,L) ∧
     ∃ x ∈ B, ew_cmp_sat_l[true] (ω,d,ζ,F,u,x)⟫
-  obtain_dep ⟨x,xb⟩ := ne
-  obtain_dep ⟨p,u,pu,ux⟩ := onto x (sub _ xb)
+  haveₛ⟨x,xb⟩ := ne
+  haveₛ⟨p,u,pu,ux⟩ := onto x (sub _ xb)
   have pd := (all p).mpr ⟨(fn.bound_l pu).1,u,pu,x,xb,ux⟩
-  obtain_dep ⟨a,ad,min⟩ := wf D (fun t h => ((all t).mp h).1) ⟨p,pd⟩
-  obtain_dep ⟨_,v,av,y,yb,vy⟩ := (all a).mp ad
+  haveₛ⟨a,ad,min⟩ := wf D (fun t h => ((all t).mp h).1) ⟨p,pd⟩
+  haveₛ⟨_,v,av,y,yb,vy⟩ := (all a).mp ad
   refine ⟨y,yb,fun z zb zy => ?_⟩
-  obtain_dep ⟨q,w,qw,wz⟩ := onto z (sub _ zb)
+  haveₛ⟨q,w,qw,wz⟩ := onto z (sub _ zb)
   have qd := (all q).mpr ⟨(fn.bound_l qw).1,w,qw,z,zb,wz⟩
   apply min q qd
   apply (edge _ _ _ _ qw av).mpr
@@ -50,23 +50,23 @@ theoremₛ Ew_onto_d.wf_iff_l : Wf_rel_d G₀ R' ↔ Wf_rel_d G R := by
 theoremₛ Ew_onto_d.collapse_l (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (col : Wc_map_d G R Y J) :
     ∃ J₀, Wc_map_d G₀ R' Y J₀ ∧ Cp0_d G₀ G Y L J J₀ := by
-  obtain_dep ⟨J₀,comp⟩ := cp0_exists_l k fn col.function
+  haveₛ⟨J₀,comp⟩ := cp0_exists_l k fn col.function
   have full x (xy : M.mem x Y) : ∃ p, M.mem p G₀ ∧ Rd_entry_d p x J₀ := by
-    obtain_dep ⟨q,qg,qx⟩ := col.onto x xy
-    obtain_dep ⟨p,u,pu,uq⟩ := onto q qg
-    obtain_dep ⟨y,_,uy⟩ := col.function.2.1 u (fn.bound_l pu).2
-    have eq := (raw.equal_l Z hw ob lx dx base col uy qx).mpr uq
+    haveₛ⟨q,qg,qx⟩ := col.onto x xy
+    haveₛ⟨p,u,pu,uq⟩ := onto q qg
+    haveₛ⟨y,_,uy⟩ := col.function.2.1 u (fn.bound_l pu).2
+    have eq := (raw.equal_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col uy qx).mpr uq
     exact ⟨p,(fn.bound_l pu).1,(comp.value_l fn col.function pu).mpr (eq ▸ uy)⟩
   refine ⟨J₀,⟨col.transitive,comp.1,full,?_⟩,comp⟩
   intro p _ x _ px y yy
-  obtain_dep ⟨u,pu,ux⟩ := (comp.entry_l fn col.function).mp px
+  haveₛ⟨u,pu,ux⟩ := (comp.entry_l fn col.function).mp px
   have rel q (qy : Rd_entry_d q y J₀) : M.mem y x ↔ Rd_entry_d q p R' := by
-    obtain_dep ⟨v,qv,vy⟩ := (comp.entry_l fn col.function).mp qy
-    refine (raw.member_l Z hw ob lx dx base col vy ux).trans ?_
+    haveₛ⟨v,qv,vy⟩ := (comp.entry_l fn col.function).mp qy
+    refine (raw.member_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col vy ux).trans ?_
     exact ((edge q p v u qv pu).trans ((raw.edge v u).trans
       ((and_iff_right (fn.bound_l qv).2).trans (and_iff_right (fn.bound_l pu).2)))).symm
   refine ⟨fun yx => ?_,fun ⟨q,_,qp,qy⟩ => (rel q qy).mpr qp⟩
-  obtain_dep ⟨q,qg,qy⟩ := full y yy
+  haveₛ⟨q,qg,qy⟩ := full y yy
   balance via []
 
 omit fn in
@@ -74,21 +74,21 @@ omit fn in
 theoremₛ Ew_onto_d.common_l (ob lx)
     (src : Eg_source_d ω d₀ X₀) (ne : ∃ x, M.mem x d₀)
     (map : Ra_delta_map_d k X₀ X π) (dd : Rd_entry_d d₀ d π)
-    (old : Ew_raw_d ω d₀ ζ X₀ F₀ G₀ R') (motion : Ew_motion_d ζ ζ d π s G₀ G L)
+    (old : Ew_raw_d ω d₀ ζ X₀ X₀ F₀ G₀ R') (motion : Ew_motion_d ζ ζ d π s G₀ G L)
     (col) (diag : Ew_diag_d d ζ J j) (emb : Ra_delta_map_d k X Y j) :
     ∃ J₀ j₀, Wc_map_d G₀ R' Y J₀ ∧ Cp0_d G₀ G Y L J J₀ ∧
       Ew_diag_d d₀ ζ J₀ j₀ ∧ Cp0_d X₀ X Y π j j₀ := by
   have dx := map.inject.1.output_mem_of_pairMember dd
-  obtain_dep ⟨J₀,low,comp⟩ := fillₛ onto.collapse_l via [motion.1]
+  haveₛ⟨J₀,low,comp⟩ := onto.collapse_l via [motion.1]
   have fp := fn0_of_function_l k map.inject.1
   have fj := fn0_of_function_l k emb.inject.1
-  obtain_dep ⟨j₀,c⟩ := cp0_exists_l k fp fj
+  haveₛ⟨j₀,c⟩ := cp0_exists_l k fp fj
   refine ⟨J₀,j₀,low,comp,?_,c⟩
   intro x y xy
-  obtain_dep ⟨u,xu,uy⟩ := (c.entry_l fp fj).mp xy
-  obtain_dep ⟨p,np,px⟩ := src.constant_l Z hw ζ (fp.bound_l xu).1
-  obtain_dep ⟨q,qg,pq⟩ := motion.1.2.1 p ((old.node p).mpr np)
-  obtain_dep ⟨r,ry,ru⟩ := diag uy
+  haveₛ⟨u,xu,uy⟩ := (c.entry_l fp fj).mp xy
+  haveₛ⟨p,np,px⟩ := src.constant_l Z hw ζ (fp.bound_l xu).1
+  haveₛ⟨q,qg,pq⟩ := motion.1.2.1 p ((old.node p).mpr np)
+  haveₛ⟨r,ry,ru⟩ := diag uy
   have qu := px.move_l Z hw src ne map dd (fun _ h => h) np (motion.2 pq) xu
   have qy := raw.replace_l Z hw ob lx dx base col qg ry (fun e fe => ⟨u,qu e fe,ru e fe⟩)
   exact ⟨p,(comp.value_l motion.1 col.function pq).mpr qy,px⟩

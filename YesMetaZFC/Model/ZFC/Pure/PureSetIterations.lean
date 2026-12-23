@@ -63,7 +63,7 @@ theoremₛ hierarchy_correct (hℳ) (sequence : Carrier ℳ) :
 theoremₛ hierarchy_functional (hℳ) :
     ∃ sequence : Carrier ℳ, hierarchyGraph.satisfies (templateEnv (.cons sequence .nil)) ∧
       ∀ other, hierarchyGraph.satisfies (templateEnv (.cons other .nil)) → other = sequence := by
-  obtain_dep ⟨sequence,hSequence,hUnique⟩ := PureOmegaIteration.functional hℳ power_rep (power_total hℳ) (zero hℳ)
+  haveₛ⟨sequence,hSequence,hUnique⟩ := PureOmegaIteration.functional hℳ power_rep (power_total hℳ) (zero hℳ)
   exact ⟨sequence,by balance [Iff.mpr, hierarchy_correct] ,
     fun other hOther => hUnique other ((hierarchy_correct hℳ other).mp hOther)⟩
 

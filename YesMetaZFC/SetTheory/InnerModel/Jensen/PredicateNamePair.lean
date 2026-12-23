@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Card.FiniteChoice
 import YesMetaZFC.SetTheory.Card.FiniteImage
 import YesMetaZFC.SetTheory.Card.SmallEnumeration
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 两份低序数支持的可逆合并
 
@@ -38,23 +39,23 @@ private theoremₛ ra_np_record_exists_l (Z : M.Models ZF) {ω A α B ρ F i x} 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa hB).1
-  obtain_dep ⟨n,nw,l,H,G,c,trace⟩ := oc_double_exists_l Z hw lim xr
-  obtain_dep ⟨l',nl',lw⟩ := hw.1.2 n nw
+  haveₛ⟨n,nw,l,H,G,c,trace⟩ := oc_double_exists_l Z hw lim xr
+  haveₛ⟨l',nl',lw⟩ := hw.1.2 n nw
   have eq := Structure.SuccessorOf.eq Z.1 nl' trace.1
   subst l'
   have cr := (trace.2.2.1.bound_l trace.2.2.2.2.1).2
   haveₛ hB' := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (trace.2.1.mono_target_l sub)]
   haveₛ gB := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (trace.2.2.1.mono_target_l sub)]
   let a : Fin 5 → {y // M.mem y B} := fun j => [⟨n,nat n nw⟩,⟨l,nat l lw⟩,⟨H,hB'⟩,⟨G,gB⟩,⟨c,sub c cr⟩].get j
-  obtain_dep ⟨v,tag⟩ := rt_tuple_exists_l k (fun j => (a j).val)
+  haveₛ⟨v,tag⟩ := rt_tuple_exists_l k (fun j => (a j).val)
   have vB := rd_tuple_mem_l k cl tag (fun j => (a j).property)
   have step : ∃ y, M.mem y ρ ∧ (if o then M.SuccessorOf y c else y = c) := by
     cases o
     · exact ⟨c,cr,rfl⟩
     · obtainₛ y, s := ⟪succₛ(c)⟫
       exact ⟨y,oc_succ_in_lim_l k lim cr s,s⟩
-  obtain_dep ⟨y,yr,last⟩ := step
-  obtain_dep ⟨w,pack⟩ := I.total y v
+  haveₛ⟨y,yr,last⟩ := step
+  haveₛ⟨w,pack⟩ := I.total y v
   exact ⟨w,cl .opair y v y (sub y yr) vB (sub y yr) w (rd_opair_value_l Z.1 pack),x,y,v,n,l,H,G,c,ix,yr,pack,tag,nw,trace,last⟩
 
 private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB : M.mem P B) (fin : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P)
@@ -66,27 +67,27 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   let cl := (ja_value_closed_l K oa hB).1
-  obtain_dep ⟨m,mw,size⟩ := fin
-  obtain_dep ⟨n,F,nw,_,fn⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw size
+  haveₛ⟨m,mw,size⟩ := fin
+  haveₛ⟨n,F,nw,_,fn⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw size
   let η : Env M 3 := ⟨fun i => [F,ρ,ω].get i,fun _ => P⟩
   let φ : BinarySchema 3 := {code := closedₛ ra_np_record_m o (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat i w : φ.denote η i w ↔ Ra_np_record_d o ω ρ F i w := readₛ ra_np_record_sat_l k ..
-  obtain_dep ⟨R,fr,rows⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
+  haveₛ⟨R,fr,rows⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
     intro i in'
     chaseₛ [fn] at i as ⟨x,xP,ix⟩
-    obtain_dep ⟨w,wB,h⟩ := ra_np_record_exists_l Z hw oa hB lim nat sub ix (small x xP) o
+    haveₛ⟨w,wB,h⟩ := ra_np_record_exists_l Z hw oa hB lim nat sub ix (small x xP) o
     balance via [])
   haveₛ rB := rd_finite_seq_mem_l via []
-  obtain_dep ⟨U,uB,tu,rU⟩ := ja_transitive_enclosure_l Z hB rB
+  haveₛ⟨U,uB,tu,rU⟩ := ja_transitive_enclosure_l Z hB rB
   have row {i w} (iw : Rd_entry_d i w R) : ∃ x y v, Rd_entry_d i x F ∧ M.mem y ρ ∧ KPair_d M w y v ∧ Oc_tag0_d o U x y := by
-    obtain_dep ⟨x,y,v,n,l,H,G,c,ix,yr,pair,tag,nw,run,fin⟩ := (sat i w).mp (rows i w iw)
+    haveₛ⟨x,y,v,n,l,H,G,c,ix,yr,pair,tag,nw,run,fin⟩ := (sat i w).mp (rows i w iw)
     have vU := (pair.mem_l M tu (rd_entry_transitive_l tu rU iw).2).2
     let a : Fin 5 → M.Domain := fun j => [n,l,H,G,c].get j
     have htag : Rt_tuple_d a v := tag
     have mem := Rt_tuple_d.members_l htag tu vU
     have hf {j x} (jx : Rd_entry_d j x H) := (rd_entry_transitive_l tu (mem 2) jx).2
     have hg {j x} (jx : Rd_entry_d j x G) := (rd_entry_transitive_l tu (mem 3) jx).2
-    obtain_dep ⟨ω',hw',nat'⟩ := KPi.exists_omega_l K
+    haveₛ⟨ω',hw',nat'⟩ := KPi.exists_omega_l K
     have nn := (nat' n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw)
     exact ⟨x,y,v,ix,yr,pair,n,mem 0,l,mem 1,H,mem 2,G,mem 3,c,mem 4,nn,
       run.retarget_l tu (fun _ _ => hf) (fun _ _ => hg),fun j _ x _ jx => lim.1.mem (run.2.1.bound_l jx).2,fin⟩
@@ -94,10 +95,10 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
   case value =>
     intro i hi
     chaseₛ [fr] at i as ⟨w,_,iw⟩
-    obtain_dep ⟨_, y, v, _, yr, pair, _⟩ := row iw
+    haveₛ⟨_, y, v, _, yr, pair, _⟩ := row iw
     refine ⟨y, yr, ⟨w,v,iw,pair⟩, ?_⟩
     intro y' hy'
-    obtain_dep ⟨w',v',iw',pair'⟩ := hy'
+    haveₛ⟨w',v',iw',pair'⟩ := hy'
     have eq := fr.1.2 i w w' iw iw'
     chaseₛ
   obtainₛ S, ran := ⟪ranₛ(J)⟫
@@ -108,15 +109,15 @@ private theoremₛ ja_np_side_l (Z) {ω A α B ρ P} (hw oa hB lim nat sub) (pB 
     (fun y hy => ((ran y).mp hy).imp fun i h => ⟨by chaseₛ,h⟩)
   have S_B := rd_finite_mem_l Z hw cl pB fin' (fun y hy => sub y (small' y hy))
   have eval {i x y} (ix : Rd_entry_d i x F) (iy : Rd_entry_d i y J) : Oc_tag0_d o U x y := by
-    obtain_dep ⟨w,v,iw,pair⟩ := ((read i y).mp iy).2
-    obtain_dep ⟨x',y',v',ix',_,pair',ok⟩ := row iw
+    haveₛ⟨w,v,iw,pair⟩ := ((read i y).mp iy).2
+    haveₛ⟨x',y',v',ix',_,pair',ok⟩ := row iw
     exact fn.1.1.1.2 i x' x ix' ix ▸ (kpair_injective_l M pair' pair).1 ▸ ok
   refine ⟨U,S,uB,tu,S_B,fin',small',?_,?_⟩
   · intro x hx
-    obtain_dep ⟨i,in',ix⟩ := fn.2 x hx
+    haveₛ⟨i,in',ix⟩ := fn.2 x hx
     chaseₛ [image.2]
   · intro y hy
-    obtain_dep ⟨i,iy⟩ := (ran y).mp hy
+    haveₛ⟨i,iy⟩ := (ran y).mp hy
     chaseₛ
 
 /-- 两份有限低序数支持合成一个有限低序数集，解码证书全在同一低层。 -/
@@ -126,10 +127,10 @@ theoremₛ ja_np_exists_l (Z) {ω A α B ρ P Q} (hw oa hB lim nat sub pB) (qB :
     ∃ U S, M.mem U B ∧ M.mem S B ∧ Finite_d (kp_pair_l (ZF.modelsKP Z)) ω S ∧ M.MemberSubset S ρ ∧ Ra_np_d U P Q S := by
   let k := ZF.modelsKP Z
   let cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa hB).1
-  obtain_dep ⟨U,E,uB,tu,eB,fe,er,pe,ep⟩ := fillₛ ja_np_side_l via [hB, fp, false]
-  obtain_dep ⟨V,O,vB,tv,oB,fo,orr,qo,oq⟩ := fillₛ ja_np_side_l via [hB, fq, true]
-  obtain_dep ⟨W,wB,ww⟩ := cl.union_l k uB vB
-  obtain_dep ⟨S,sB,ss⟩ := cl.union_l k eB oB
+  haveₛ⟨U,E,uB,tu,eB,fe,er,pe,ep⟩ := ja_np_side_l via [hB, fp, false]
+  haveₛ⟨V,O,vB,tv,oB,fo,orr,qo,oq⟩ := ja_np_side_l via [hB, fq, true]
+  haveₛ⟨W,wB,ww⟩ := cl.union_l k uB vB
+  haveₛ⟨S,sB,ss⟩ := cl.union_l k eB oB
   have uw x (h : M.mem x U) := (ww x).mpr (.inl h)
   have vw x (h : M.mem x V) := (ww x).mpr (.inr h)
   have tw : M.TransitiveSet W := fun x hx y hy => ((ww x).mp hx).elim
@@ -145,13 +146,13 @@ theoremₛ Ra_np_d.unique_l (Z) {ω U V P Q P' Q' S : M.Domain} (hw)
   let I := kp_pair_l (ZF.modelsKP Z)
   have left {U V P Q P' Q'} (h : Ra_np_d U P Q S) (g : Ra_np_d V P' Q' S) : M.MemberSubset P P' := by
     intro x hx
-    obtain_dep ⟨y,yS,xy⟩ := h.1 x hx
+    haveₛ⟨y,yS,xy⟩ := h.1 x hx
     rcases g.2.2 y yS with ⟨z,hz,zy⟩ | ⟨z,_,zy⟩
     · exact ((xy.tag_l Z hw).injective_l Z I (zy.tag_l Z hw)).2.symm ▸ hz
     · exact (Nat.zero_ne_one ((xy.tag_l Z hw).injective_l Z I (zy.tag_l Z hw)).1).elim
   have right {U V P Q P' Q'} (h : Ra_np_d U P Q S) (g : Ra_np_d V P' Q' S) : M.MemberSubset Q Q' := by
     intro x hx
-    obtain_dep ⟨y,yS,xy⟩ := h.2.1 x hx
+    haveₛ⟨y,yS,xy⟩ := h.2.1 x hx
     rcases g.2.2 y yS with ⟨z,_,zy⟩ | ⟨z,hz,zy⟩
     · exact (Nat.zero_ne_one ((zy.tag_l Z hw).injective_l Z I (xy.tag_l Z hw)).1).elim
     · exact ((xy.tag_l Z hw).injective_l Z I (zy.tag_l Z hw)).2.symm ▸ hz
@@ -163,9 +164,9 @@ theoremₛ Ra_np_d.code_unique_l (Z) {ω U V P Q S S'} (hw h) (g : Ra_np_d V P Q
   have sub {U V S S'} (h : Ra_np_d U P Q S) (g : Ra_np_d V P Q S') : M.MemberSubset S S' := by
     intro y hy
     rcases h.2.2 y hy with ⟨x,hx,tag⟩ | ⟨x,hx,tag⟩
-    · obtain_dep ⟨z,hz,tag'⟩ := g.1 x hx
+    · haveₛ⟨z,hz,tag'⟩ := g.1 x hx
       exact ((tag'.tag_l Z hw).value_unique_l Z I (tag.tag_l Z hw)) ▸ hz
-    · obtain_dep ⟨z,hz,tag'⟩ := g.2.1 x hx
+    · haveₛ⟨z,hz,tag'⟩ := g.2.1 x hx
       exact ((tag'.tag_l Z hw).value_unique_l Z I (tag.tag_l Z hw)) ▸ hz
   exact Z.1.eq_of_same_members S S' fun y => ⟨sub h g y,sub g h y⟩
 

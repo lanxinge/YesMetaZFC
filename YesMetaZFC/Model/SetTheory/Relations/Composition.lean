@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.SeparationSource
 import YesMetaZFC.Model.SetTheory.Embedding.Range
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系模型内部的函数复合
 
@@ -23,7 +24,7 @@ theoremₛ sc_compose_raw_l {ω c' Y S}
     ∃ g : (smdl_structure_l I (R := S) model.2.1).Domain, Cp0_d A B C t f g := by
   let N := smdl_structure_l I (R := S) model.2.1
   let ρ : Env N 0 := ⟨Fin.elim0, fun _ => A⟩
-  obtain_dep ⟨P, prod⟩ := (theory.algebra model.2.1 ρ).1.2.2.1 A C
+  haveₛ⟨P, prod⟩ := (theory.algebra model.2.1 ρ).1.2.2.1 A C
   change Formula.satisfies (((ρ.push A).push C).push P) (ri_image_m .prod (.bound 2) (.bound 1) .newest) at prod
   simp only [ri_image_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, ri_value_sat_l en, ri_guard_sat_l en,
@@ -37,17 +38,17 @@ theoremₛ sc_compose_raw_l {ω c' Y S}
       ∃ y, N.mem y B ∧ Rd_entry_d x y t ∧ Rd_entry_d y z f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l en, rd_entry0_sat_l en]; rfl
-  obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
-  obtain_dep ⟨g₀, hg, sep⟩ := fillₛ sc_separate_raw_l via [φ, η, P]
+  haveₛ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
+  haveₛ⟨g₀, hg, sep⟩ := sc_separate_raw_l via [φ, η, P]
   let g : N.Domain := ⟨g₀, hg⟩
   have graph x z : Rd_entry_d x z g ↔ N.mem x A ∧ N.mem z C ∧
       ∃ y, N.mem y B ∧ Rd_entry_d x y t ∧ Rd_entry_d y z f := by
     constructor
     · rintro ⟨p, pair, hp⟩
-      obtain_dep ⟨u, hu, v, hv, pv, point⟩ := (read p).mp ((sep p).mp hp).2
+      haveₛ⟨u, hu, v, hv, pv, point⟩ := (read p).mp ((sep p).mp hp).2
       chaseₛ
     · rintro ⟨hx, hz, point⟩
-      obtain_dep ⟨p, hp, pair⟩ := prod.2 x hx z hz trivial
+      haveₛ⟨p, hp, pair⟩ := prod.2 x hx z hz trivial
       exact ⟨p, pair, (sep p).mpr ⟨hp, (read p).mpr ⟨x, hx, z, hz, pair, point⟩⟩⟩
   have point x (hx : N.mem x A) : ∃ y, N.mem y B ∧ ∃ z, N.mem z C ∧
       Rd_entry_d x y t ∧ Rd_entry_d y z f ∧ Rd_entry_d x z g := by
@@ -72,8 +73,8 @@ theoremₛ rf_pull_exists_l {ω c X R c' Y S q f}
     (ext : Rf_ext_d I Y S) (A B t ft) (ff : Rf_fun_d I Y S B.val f) : ∃ g, Rf_pull_d hZF Y S A.val t.val f g := by
   have en := ext.native_l I model.2.1
   let F : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨f, ff.mem_l I⟩
-  obtain_dep ⟨C, fn⟩ := (fillₛ rf_fun_native_l .. en B F).mp ff
-  obtain_dep ⟨g, comp⟩ := fillₛ sc_compose_raw_l via [theory.map_l I hZF hω hm model hq, ft, fn]
+  haveₛ⟨C, fn⟩ := (fillₛ rf_fun_native_l .. en B F).mp ff
+  haveₛ⟨g, comp⟩ := sc_compose_raw_l via [theory.map_l I hZF hω hm model hq, ft, fn]
   refine ⟨g.val, (fillₛ rf_fun_native_l .. en A g).mpr ⟨C, comp.1⟩, fun x y z hz ht => ?_⟩
   let a : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨x, (ht.bounds_l I).1⟩
   let b : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨y, (ht.bounds_l I).2.1⟩

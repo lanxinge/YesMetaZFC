@@ -34,7 +34,7 @@ theoremₛ Dj_normal_d.break_l (wk : M.mem ω κ) (h : Dj_normal_d κ B U)
     (amen : Dj_amen_d k ω κ U) (no : ¬ Im_measurable_d Z) :
     ∃ a X V, Dj_break_d k ω κ Q U a X V := by
   obtainₛ T, read := ⟪x ∈ B | Dj_core_d(ω,x)⟫
-  obtain_dep ⟨a,X,Y,R,s,oa,lx,step,low,ry,rel,miss,stage,ks,gen⟩ := h.small_gap_l Z hw wk sq no
+  haveₛ⟨a,X,Y,R,s,oa,lx,step,low,ry,rel,miss,stage,ks,gen⟩ := h.small_gap_l Z hw wk sq no
     (T := T) (fun x hx => ((read x).mp hx).1) (fun x xl kind =>
       let cx := dj_core_of_single_l Z (ω := ω) (.inl xl)
       (read x).mpr ⟨agree x cx kind,cx⟩)
@@ -51,7 +51,7 @@ theoremₛ Dj_normal_d.break_l (wk : M.mem ω κ) (h : Dj_normal_d κ B U)
       · exact (nx (ja_value_ordinals_l (ZF.models_kpi_l Z) oa lx κ gt)).elim
     have plain := h.below_l Z oa lx nx
     balance [large, dj_jensen_small_l, h.ordinal]
-  obtain_dep ⟨V, cut⟩ := ra_cut_exists_l k U X
+  haveₛ⟨V, cut⟩ := ra_cut_exists_l k U X
   exact ⟨a, X, V, oa, lx, cut, (stage kx).restrict_l Z oa lx (fun _ h => h) kx cut,
     fun x xx kind => ((read x).mp (low x xx kind)).2, large, Y, R, s, step, ry, rel, fresh, ks, gen⟩
 

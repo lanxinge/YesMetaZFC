@@ -19,10 +19,10 @@ local_alias "k" => cr_to_high_l (ZFC.models_zf_l hZFC) h.order h.generic ω η
 theoremₛ cr_seed_l (s : Cr_stage_m Z ω η) {X} (hx : M.mem X s.set) :
     ∃ (p : (N).Domain) (r : Ft_rep_m I G), Ft_seed_d I X r ∧
       ft_class_l Z h.order h.generic r = (k) p := by
-  obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge
+  haveₛ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge
   let g := h.low_generic_l hZFC s
-  obtain_dep ⟨b,Y,gb,uy,xy⟩ := ct_generic_support_l hZFC h.omega regular.isLimitOrdinal s.rank s.carrier s.order g hx
-  obtain_dep ⟨r,_,_,seed⟩ := ft_seed_rep_l I Z (G := fun b => M.mem b s.conditions ∧ G b) gb uy xy
+  haveₛ⟨b,Y,gb,uy,xy⟩ := ct_generic_support_l hZFC h.omega regular.isLimitOrdinal s.rank s.carrier s.order g hx
+  haveₛ⟨r,_,_,seed⟩ := ft_seed_rep_l I Z (G := fun b => M.mem b s.conditions ∧ G b) gb uy xy
   exact ⟨cr_stage_map_l hZFC h s (ft_class_l Z s.order g r),ct_factor_rep_l Z r,seed,
     (cr_stage_high_l hZFC h s (ft_class_l Z s.order g r)).symm⟩
 

@@ -16,8 +16,8 @@ theoremₛ Oc_club_filter_d.agree_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
     M.mem x A ↔ M.mem y A := by
   have push {U V} (hu : M.mem U A) (hv : M.MemberSubset U θ → M.MemberSubset V θ)
       (move : ∀ i, M.mem i E → M.mem i U → M.mem i V) : M.mem V A := by
-    obtain_dep ⟨ut,D,cd,du⟩ := (filter U).mp hu
-    obtain_dep ⟨C,cc,both⟩ := oc_inter_club_l I Z hw wt reg club cd
+    haveₛ⟨ut,D,cd,du⟩ := (filter U).mp hu
+    haveₛ⟨C,cc,both⟩ := oc_inter_club_l I Z hw wt reg club cd
     exact (filter V).mpr ⟨hv ut,C,cc,fun i ic =>
       move i ((both i).mp ic).1 (du i ((both i).mp ic).2)⟩
   exact ⟨fun h => push h sub.mp (fun i hi => (same i hi).mp),
@@ -26,10 +26,10 @@ theoremₛ Oc_club_filter_d.agree_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
 theoremₛ Oc_club_filter_d.meet_l (hw wt reg filter) :
     ∀ x y, M.mem x A → M.mem y A → ∃ i, M.mem i x ∧ M.mem i y := by
   intro x y xa ya
-  obtain_dep ⟨_,B,cb,bx⟩ := (filter x).mp xa
-  obtain_dep ⟨_,D,cd,dy⟩ := (filter y).mp ya
-  obtain_dep ⟨C,cc,both⟩ := oc_inter_club_l I Z hw wt reg cb cd
-  obtain_dep ⟨i,ic,_⟩ := cc.2 ω wt
+  haveₛ⟨_,B,cb,bx⟩ := (filter x).mp xa
+  haveₛ⟨_,D,cd,dy⟩ := (filter y).mp ya
+  haveₛ⟨C,cc,both⟩ := oc_inter_club_l I Z hw wt reg cb cd
+  haveₛ⟨i,ic,_⟩ := cc.2 ω wt
   balance via []
 
 end YesMetaZFC.SetTheory.Ideal

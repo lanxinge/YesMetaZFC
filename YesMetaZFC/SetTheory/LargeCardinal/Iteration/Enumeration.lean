@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.OrdinalChoice
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从公共可数载体实际编号整列模型
 
@@ -26,7 +27,7 @@ private theoremₛ ja_pick_at_l {ω α T Q G ι p n i k c X R}
     (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
     (pick : Ja_pick_d Q ι p n) :
     ∃ x, M.mem x X ∧ Rd_entry_d x n ι ∧ ∀ y, M.mem y X → Rd_entry_d y k ι → n = k := by
-  obtain_dep ⟨i', k', c', X', R', x, hp', hc', mx', hx, hxn, min⟩ := pick
+  haveₛ⟨i', k', c', X', R', x, hp', hc', mx', hx, hxn, min⟩ := pick
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
   obtain rfl := h.model_function.2 _ c' c hc' hc
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M mx' mx
@@ -40,41 +41,41 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
   let φ : BinarySchema 2 := { code := closedₛ set! (n p Q ι) ⟪⌜ja_pick_m⌝ₚ(Q, ι, p, n)⟫ }
   let ρ := envₛ[Q, ι]
   have sat p n : φ.denote ρ p n ↔ Ja_pick_d Q ι p n := readₛ ja_pick_sat_l hZF.1 ..
-  obtain_dep ⟨u, fu, us⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) ord (by
+  haveₛ⟨u, fu, us⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) ord (by
     intro p hp
-    obtain_dep ⟨i, hi, k, _, hp⟩ := (hd p).mp hp
-    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
+    haveₛ⟨i, hi, k, _, hp⟩ := (hd p).mp hp
+    haveₛ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
     by_cases present : ∃ x, M.mem x X ∧ Rd_entry_d x k ι
-    · obtain_dep ⟨x, hx, hxk⟩ := present
+    · haveₛ⟨x, hx, hxk⟩ := present
       exact ⟨k, (sat p k).mpr ⟨i, k, c, X, R, x, hp, hc, mx.1, hx, hxk, fun _ _ _ => rfl⟩⟩
     · obtainₛ x from mx.2.1
       chaseₛ [inj, (cover i c X R hc mx.1 x hx)] at x as ⟨n, _, hxn⟩
       exact ⟨n, (sat p n).mpr ⟨i, k, c, X, R, x, hp, hc, mx.1, hx, hxn,
         fun y hy hyk => (present ⟨y, hy, hyk⟩).elim⟩⟩) (by
     intro p n _ hn
-    obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp hn
+    haveₛ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp hn
     chaseₛ)
   letₛ (point) r := ⟪p ∈ D ↦ x ∈ Z | ∃ n, Rd_entry_d(p, n, u) ∧ Rd_entry_d(x, n, ι)⟫ using I with fr, rs
   · intro p hp
     chaseₛ [fu] at p as ⟨n, _, hpn⟩
-    obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp (us p n hpn)
+    haveₛ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp (us p n hpn)
     refine ⟨x, by chaseₛ, ⟨n, hpn, hxn⟩, ?_⟩
     chaseₛ
   have coordinates p i k (hp : KPair_d M p i k) (hr : ∃ x, Rd_entry_d p x r) : M.mem i α ∧ M.mem k ν := by
     obtainₛ x from hr
-    obtain_dep ⟨i', hi, k', hk, hp'⟩ := (hd p).mp (fr.input_mem_of_pairMember hx)
-    obtain_dep ⟨ei, ek⟩ := kpair_injective_l M hp' hp
+    haveₛ⟨i', hi, k', hk, hp'⟩ := (hd p).mp (fr.input_mem_of_pairMember hx)
+    haveₛ⟨ei, ek⟩ := kpair_injective_l M hp' hp
     exact ⟨ei ▸ hi, ek ▸ hk⟩
   have typed p i k c X R x (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
       (hpx : Rd_entry_d p x r) : M.mem x X := by
-    obtain_dep ⟨n, hpn, hxn⟩ := ((rs p x).mp hpx).2
-    obtain_dep ⟨y, hy, hyn, _⟩ := fillₛ ja_pick_at_l via [(sat p n).mp (us p n hpn)]
+    haveₛ⟨n, hpn, hxn⟩ := ((rs p x).mp hpx).2
+    haveₛ⟨y, hy, hyn, _⟩ := ja_pick_at_l via [(sat p n).mp (us p n hpn)]
     exact inj.2 y x n hyn hxn ▸ hy
   have onto p i k c X R x (hp : KPair_d M p i k) (hc : Rd_entry_d i c Q) (mx : KPair_d M c X R)
       (hx : M.mem x X) (hxk : Rd_entry_d x k ι) : Rd_entry_d p x r := by
     have hpD := (hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, k, by chaseₛ, hp⟩
     chaseₛ [fu] at p as ⟨n, _, hpn⟩
-    obtain_dep ⟨_, _, _, pick⟩ := fillₛ ja_pick_at_l via [(sat p n).mp (us p n hpn)]
+    haveₛ⟨_, _, _, pick⟩ := ja_pick_at_l via [(sat p n).mp (us p n hpn)]
     exact (rs p x).mpr ⟨hpD, ⟨n, hpn, (pick x hx hxk).symm ▸ hxk⟩⟩
   have row i c X R (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X R) :
       ∃ e, Fn0_d ν X e ∧ It_project_d r i e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ν ∧ Rd_entry_d n x e := by
@@ -84,7 +85,7 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
       chaseₛ [fr, ((hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, n, hn, hp⟩)] at p as ⟨x, _, hpx⟩
       refine ⟨x, typed p i n c X R x hp hc mx.1 hpx, ⟨p, hp, hpx⟩, ?_⟩
       intro y hy
-      obtain_dep ⟨q, hq, hqy⟩ := hy
+      haveₛ⟨q, hq, hqy⟩ := hy
       exact fr.1.2 p x y hpx (kpair_unique_l M hZF.1 hq hp ▸ hqy)
     have project : It_project_d r i e := ⟨fe.1.1, fun n x => (es n x).trans
       ⟨fun h => h.2, fun ⟨p, hp, hpx⟩ => ⟨(coordinates p i n hp ⟨x, hpx⟩).2, ⟨p, hp, hpx⟩⟩⟩⟩
@@ -92,12 +93,12 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
     chaseₛ [inj, (cover i c X R hc mx.1 x hx)] at x as ⟨n, hn, hxn⟩
     obtainₛ p from (I).total i n
     exact ⟨n, hn, (project.2 n x).mpr ⟨p, hp, onto p i n c X R x hp hc mx.1 hx hxn⟩⟩
-  obtain_dep ⟨E, ef, ed, es⟩ := it_projects_l hZF (B := α) (r := r) (fun i hi => by
-    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
+  haveₛ⟨E, ef, ed, es⟩ := it_projects_l hZF (B := α) (r := r) (fun i hi => by
+    haveₛ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
     balance via [])
   refine ⟨E, ef, ed, fun i e c X R he hc hp => ?_⟩
-  obtain_dep ⟨X', R', mx⟩ := h.models i c hc
-  obtain_dep ⟨ex, er⟩ := kpair_injective_l M mx.1 hp
+  haveₛ⟨X', R', mx⟩ := h.models i c hc
+  haveₛ⟨ex, er⟩ := kpair_injective_l M mx.1 hp
   chaseₛ
 
 theoremₛ ja_enum_l {ω α T Q G Z ι} (hω : M.IsOmega ω)
@@ -121,45 +122,45 @@ theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
   letₛ D := ⟪B × ν⟫ using I with product
   have coordinates {p i n} (hp : M.mem p D) (pair : KPair_d M p i n) :
       M.mem i B ∧ M.mem n ν := by
-    obtain_dep ⟨j, hj, k, hk, pair'⟩ := (product p).mp hp
+    haveₛ⟨j, hj, k, hk, pair'⟩ := (product p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨hj, hk⟩
   have target {p y} (hp : M.mem p D) (hy : ∃ i n e g x, KPair_d M p i n ∧ Rd_entry_d i e E ∧ Rd_entry_d n x e ∧ Rd_entry_d i g P ∧ Rd_entry_d x y g) : M.mem y N := by
-    obtain_dep ⟨i, n, e, g, x, pair, _, _, hg, hxy⟩ := hy
-    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
+    haveₛ⟨i, n, e, g, x, pair, _, _, hg, hxy⟩ := hy
+    haveₛ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
     exact (fillₛ cone.elementary via []).1.1.output_mem_of_pairMember hxy
   letₛ f := ⟪p ∈ D ↦ y ∈ N |
     ∃ i n e g x, KPair_d(p, i, n) ∧ Rd_entry_d(i, e, E) ∧ Rd_entry_d(n, x, e) ∧ Rd_entry_d(i, g, P) ∧ Rd_entry_d(x, y, g)⟫ using I with fn, graph
   · intro p hp
-    obtain_dep ⟨i, hi, n, hn, pair⟩ := (product p).mp hp
+    haveₛ⟨i, hi, n, hn, pair⟩ := (product p).mp hp
     obtainₛ e from (en.domain i).mp (inside i hi)
     obtainₛ g from (cone.domain i).mp hi
-    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
+    haveₛ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
     have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
     chaseₛ [row] at n as ⟨x, hx, hnx⟩
     balance via [(cone.elementary i g c X R hg hc mx).1.1.2.2 x hx]
   · intro p hp y z hy hz
-    obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
-    obtain_dep ⟨i', n', e', g', x', pair', he', hnx', hg', hxz⟩ := hz
-    obtain_dep ⟨ei, en'⟩ := kpair_injective_l M pair' pair
+    haveₛ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
+    haveₛ⟨i', n', e', g', x', pair', he', hnx', hg', hxz⟩ := hz
+    haveₛ⟨ei, en'⟩ := kpair_injective_l M pair' pair
     subst i' n'
     have ee := en.function.2 i e' e he' he
     have eg := cone.function.2 i g' g hg' hg
     subst e' g'
-    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
+    haveₛ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i (coordinates hp pair).1)
     have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
     have ex := row.1.2 n x' x hnx' hnx
     subst x'
     balance [cone.elementary]
   refine_pack ⟨D, f, product, fn, ?_, ?_⟩
   · intro y hy
-    obtain_dep ⟨i, g, x, hg, hxy⟩ := cone.cover y hy
+    haveₛ⟨i, g, x, hg, hxy⟩ := cone.cover y hy
     have hi := (cone.domain i).mpr ⟨g, hg⟩
     obtainₛ e from (en.domain i).mp (inside i hi)
-    obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
+    haveₛ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
     have hx := (fillₛ cone.elementary via []).1.1.input_mem_of_pairMember hxy
-    obtain_dep ⟨n, hn, hnx⟩ := (en.rows i e c X R he hc mx.1).2 x hx
-    obtain_dep ⟨p, pair⟩ := (I).total i n
+    haveₛ⟨n, hn, hnx⟩ := (en.rows i e c X R he hc mx.1).2 x hx
+    haveₛ⟨p, pair⟩ := (I).total i n
     have hp := (product p).mpr ⟨i, hi, n, hn, pair⟩
     exact ⟨p, hp, (graph p y).mpr ⟨hp, ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩⟩
   · intro p y

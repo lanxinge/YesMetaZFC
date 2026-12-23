@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.HereditaryCode
 import YesMetaZFC.SetTheory.OrdinalChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 遗传小集合的实际带根编码及规范编号 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -17,24 +18,24 @@ include Z in
 /-- 原序数配对码逐位固定，解码的关系及指定根由同一个 Ω 子集唯一决定。 -/
 private theoremₛ cl_hcode_value_unique_l {κ z B x y : M.Domain}
     (hx : Cl_hcode_value_d κ z B x) (hy : Cl_hcode_value_d κ z B y) : x = y := by
-  obtain_dep ⟨L,η,F,D,R,r,V,g,sq,h,iso,rx⟩ := hx
-  obtain_dep ⟨L',η',F',D',R',r',V',g',sq',h',iso',ry⟩ := hy
+  haveₛ⟨L,η,F,D,R,r,V,g,sq,h,iso,rx⟩ := hx
+  haveₛ⟨L',η',F',D',R',r',V',g',sq',h',iso',ry⟩ := hy
   have l : L' = L := Z.1.eq_of_same_members _ _ (fun p =>
     ((oc_grid_read_l Z.1 (KP.exists_pair K)).mp sq'.2.1 p).trans
       (((oc_grid_read_l Z.1 (KP.exists_pair K)).mp sq.2.1 p).symm))
   subst L'
   have mark a b : Cl_hmark0_d L F B a b ↔ Cl_hmark0_d L F' B a b := cl_hmark_square_l Z sq sq'
-  obtain_dep ⟨d,dread,rsub,rread,rr,root,pin⟩ := h
-  obtain_dep ⟨d',dread',rsub',rread',rr',root',pin'⟩ := h'
+  haveₛ⟨d,dread,rsub,rread,rr,root,pin⟩ := h
+  haveₛ⟨d',dread',rsub',rread',rr',root',pin'⟩ := h'
   have ed : D' = D := Z.1.eq_of_same_members _ _ fun a =>
     ⟨fun ha => (dread a (d' a ha)).mpr ((mark a a).mpr ((dread' a (d' a ha)).mp ha)),
       fun ha => (dread' a (d a ha)).mpr ((mark a a).mp ((dread a (d a ha)).mp ha))⟩
   subst D'
   have er : R' = R := Z.1.eq_of_same_members _ _ fun p => by
     refine ⟨fun hp => ?_,fun hp => ?_⟩
-    · obtain_dep ⟨i,hi,j,hj,ne,tag,hit⟩ := (rread' p (rsub' p hp)).mp hp
+    · haveₛ⟨i,hi,j,hj,ne,tag,hit⟩ := (rread' p (rsub' p hp)).mp hp
       balance via []
-    · obtain_dep ⟨i,hi,j,hj,ne,tag,hit⟩ := (rread p (rsub p hp)).mp hp
+    · haveₛ⟨i,hi,j,hj,ne,tag,hit⟩ := (rread p (rsub p hp)).mp hp
       balance via []
   subst R'
   have e : r' = r := by balance [pin, Iff.mpr, mark]
@@ -53,18 +54,18 @@ theoremₛ cl_hsmall_wellorder_l {ω Ω μ P f H}
   let ρ : Env M 3 := ⟨fun i => [Ω,z,f].get i,fun _ => Ω⟩
   let φ : BinarySchema 3 := { code := closedₛ set! (i x κ z f) ⟪⌜cl_hcode_index_m⌝ₚ(κ, z, f, x, i)⟫ }
   have read x i : φ.denote ρ x i ↔ Cl_hcode_index_d Ω z f x i := readₛ cl_hcode_index_sat_l Z.1 K ((ρ.push x).push i) ..
-  obtain_dep ⟨g,fn,gcode⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := H) (fun x xH => by
-    obtain_dep ⟨V,ν,tc,νμ,a,aa⟩ := (layer x).mp xH
-    obtain_dep ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
+  haveₛ⟨g,fn,gcode⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := H) (fun x xH => by
+    haveₛ⟨V,ν,tc,νμ,a,aa⟩ := (layer x).mp xH
+    haveₛ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ
     have small : Cl_hsmall_d K Ω x := ⟨V,tc,ZF.exists_compositionInjection Z I aa bb⟩
-    obtain_dep ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,code,iso,rx,_⟩ := fillₛ cl_hsmall_encode_l via []
+    haveₛ⟨B,L,η,F,D,R,r,Y,g,bΩ,sq,code,iso,rx,_⟩ := cl_hsmall_encode_l via []
     chaseₛ [ff, ((pow B).mpr bΩ)] at B as ⟨i,_,bi⟩
     exact ⟨i,(read x i).mpr ⟨B,bi,L,η,F,D,R,r,Y,g,sq,code,iso,rx⟩⟩)
     (fun x i _ h => ((read x i).mp h).elim fun _ z => by chaseₛ)
   refine ⟨g,fn0_function_l K fn,?_⟩
   intro x y i xi yi
-  obtain_dep ⟨A,ai,xA⟩ := (read x i).mp (gcode x i xi)
-  obtain_dep ⟨B,bi,yB⟩ := (read y i).mp (gcode y i yi)
+  haveₛ⟨A,ai,xA⟩ := (read x i).mp (gcode x i xi)
+  haveₛ⟨B,bi,yB⟩ := (read y i).mp (gcode y i yi)
   exact cl_hcode_value_unique_l Z xA ((ff.2 A B i ai bi).symm ▸ yB)
 
 end YesMetaZFC.SetTheory.Pmax

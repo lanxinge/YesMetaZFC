@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.Transitive
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Certificate
 /-! # Σ₁ 算子的内部成员递归证书
@@ -106,7 +107,7 @@ variable {M : Structure.{u}}
 theoremₛ rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n)
     (hu : ∀ F y z, φ.schema.denote ρ F y → φ.schema.denote ρ F z → y = z)
     {x y z} (hy : Rc_value_d φ ρ x y) (hz : Rc_value_d φ ρ x z) : y = z := by
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema n := {
     code := closedₛ .forallE (.forallE (.imp
       (.conj (binary_pred_m (rc_value_s φ).schema (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 2) (.bound 1))
@@ -120,8 +121,8 @@ theoremₛ rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
   intro a ih
   apply (hψ a).mpr
   rintro b c ⟨T, A, F, hF, ha, hb⟩ ⟨U, B, G, hG, ha', hc⟩
-  obtain_dep ⟨R, _, hR, hr⟩ := hF.step a ha
-  obtain_dep ⟨S, _, hS, hs⟩ := hG.step a ha'
+  haveₛ⟨R, _, hR, hr⟩ := hF.step a ha
+  haveₛ⟨S, _, hS, hs⟩ := hG.step a ha'
   have hRF := res0_restriction_l hKP hF.function hR
   have hSG := res0_restriction_l hKP hG.function hS
   have he : R = S := by
@@ -142,8 +143,8 @@ theoremₛ rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : En
       have he := (hψ t).mp (ih t ht) v w (hG.value_l hv) (hF.value_l hw)
       exact he.symm ▸ hw
   subst S
-  obtain_dep ⟨w, _, hw⟩ := hr b (hF.function.bound_l hb).2 hb
-  obtain_dep ⟨v, _, hv⟩ := hs c (hG.function.bound_l hc).2 hc
+  haveₛ⟨w, _, hw⟩ := hr b (hF.function.bound_l hb).2 hb
+  haveₛ⟨v, _, hv⟩ := hs c (hG.function.bound_l hc).2 hc
   exact hu R b c ((φ.sat_l ρ R b).mpr ⟨w, hw⟩) ((φ.sat_l ρ R c).mpr ⟨v, hv⟩)
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -184,13 +185,13 @@ theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env 
   obtainₛ D from KP.collection_exists_d hKP ψ η A (by
     intro a ha
     chaseₛ [hF] at a as ⟨y, hyB, hy⟩
-    obtain_dep ⟨R, hR, hr⟩ := hs a ha y hy
+    haveₛ⟨R, hR, hr⟩ := hs a ha y hy
     obtainₛ w from (φ.sat_l ρ R y).mp hr
     letₛ p := ⟪{R, w}⟫
     exact ⟨p, (hψ a p).mpr ⟨R, (hp R).mpr (Or.inl rfl), w, (hp w).mpr (Or.inr rfl),
       y, hyB, res0_of_restriction_l hKP hF hR, hy, hw⟩⟩)
   letₛ Q := ⟪{({A, F} as P), D}⟫
-  obtain_dep ⟨T, ht, hQT⟩ := KPi.transitive_cover_l hM Q
+  haveₛ⟨T, ht, hQT⟩ := KPi.transitive_cover_l hM Q
   have hPT := ht Q hQT P ((hQ P).mpr (Or.inl rfl))
   have hDT := ht Q hQT D ((hQ D).mpr (Or.inr rfl))
   have hAT := ht P hPT A ((hP A).mpr (Or.inl rfl))
@@ -200,8 +201,8 @@ theoremₛ rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env 
     chaseₛ [hF] at a as ⟨y, _, hy⟩
     exact ⟨y, (rd_entry_transitive_l ht hFT hy).2, hy⟩⟩
   refine_pack ⟨T, ht, hAT, hFT, hA, hfT, fun a ha => ?_⟩
-  obtain_dep ⟨p, hpD, hp⟩ := hD a ha
-  obtain_dep ⟨R, hRp, w, hwp, y, _, hR, hy, hw⟩ := (hψ a p).mp hp
+  haveₛ⟨p, hpD, hp⟩ := hD a ha
+  haveₛ⟨R, hRp, w, hwp, y, _, hR, hy, hw⟩ := (hψ a p).mp hp
   have hpT := ht D hDT p hpD
   haveₛ hr := res0_restriction_l via []
   refine ⟨R, ht p hpT R hRp, res0_of_restriction_l hKP hfT hr, fun z _ hz => ?_⟩

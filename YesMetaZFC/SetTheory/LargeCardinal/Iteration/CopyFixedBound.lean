@@ -46,7 +46,7 @@ theoremₛ Ic_common_d.mem_endpoint_l {X R Y S L l U V D t c d}
       (mx.2 x L).mpr ⟨xt L h.left_rank.1 x hx,h.left_rank.1,hx⟩,
       (fixed x x).mpr ⟨hxU,rfl⟩⟩)).2.2
   · intro hx
-    obtain_dep ⟨a,_,ha,ax⟩ := (h.endpoint.2.2 x).mp
+    haveₛ⟨a,_,ha,ax⟩ := (h.endpoint.2.2 x).mp
       ((my.2 x l).mpr ⟨yt l h.right_rank.1 x hx,h.right_rank.1,hx⟩)
     balance [mx.2]
 
@@ -61,8 +61,8 @@ theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
       ∃ X R, Smem_d I a X R ∧ M.TransitiveSet X := by
   let normal a := ∃ X R, Smem_d I a X R ∧ M.TransitiveSet X
   have normalized i μ a (hi : Rd_entry_d i μ L) (ha : Rd_entry_d i a Q) : normal a := by
-    obtain_dep ⟨p,κ,F,hp,pay⟩ := (nice.levels i μ).mp hi
-    obtain_dep ⟨b,X,R,hb,model,trans,_,_⟩ := nice.exactness i p κ μ F hp pay
+    haveₛ⟨p,κ,F,hp,pay⟩ := (nice.levels i μ).mp hi
+    haveₛ⟨b,X,R,hb,model,trans,_,_⟩ := nice.exactness i p κ μ F hp pay
     exact nice.tree.diagram.model_function.2 i b a hb ha ▸ ⟨X,R,model,trans⟩
   have all : ∀ j, M.mem j ω → Ic_prefix_step_d hZF Q j := by
     apply nice.tree.omega.induction
@@ -71,14 +71,14 @@ theoremₛ It_pnice_d.active_prefix_l {ω c T Q G E L n ρ}
     · intro e empty i a hi ha
       exact hi.elim (fun eq => Or.inr (hZF.1.eq_of_same_members i e eq ▸ ha)) (fun hi => (empty i hi).elim)
     · intro j hj ih k succ
-      obtain_dep ⟨k',step,hk'⟩ := nice.tree.omega.1.2 j hj
+      haveₛ⟨k',step,hk'⟩ := nice.tree.omega.1.2 j hj
       have hk : M.mem k ω := step.eq hZF.1 succ ▸ hk'
       have keep a (ha : Rd_entry_d j a Q) : normal a ∨ Rd_entry_d k a Q := by
         classical
         by_cases act : ∃ μ, Rd_entry_d j μ L
         · obtainₛ μ from act
           balance [Or.inl, normalized]
-        · obtain_dep ⟨_,b,_,d,_,p,_,hb,_,hd,_,hp,move⟩ := nice.tree.steps j k hk succ
+        · haveₛ⟨_,b,_,d,_,p,_,hb,_,hd,_,hp,move⟩ := nice.tree.steps j k hk succ
           rcases move with ⟨_,_,eq,_⟩ | ⟨κ,μ,F,_,_,_,_,pay,_⟩
           · have eq' := nice.tree.diagram.model_function.2 j b a hb ha
             exact Or.inr (eq' ▸ eq ▸ hd)
@@ -109,13 +109,13 @@ theoremₛ Ic_history_d.fixed_bound_l
     ∃ χ, Ic_bound_d I H Q N R σ n χ ∧ Rd_entry_d χ ρ R := by
   have hw := nice.tree.omega
   have qf := nice.tree.diagram.model_function
-  obtain_dep ⟨p,κ,F,hp,pay⟩ := (nice.levels n ρ).mp active
-  obtain_dep ⟨c',N',R',qc',model,trans,strong,card⟩ := nice.exactness n p κ ρ F hp pay
+  haveₛ⟨p,κ,F,hp,pay⟩ := (nice.levels n ρ).mp active
+  haveₛ⟨c',N',R',qc',model,trans,strong,card⟩ := nice.exactness n p κ ρ F hp pay
   have eq := qf.2 n c' c qc' qc
   subst c'
-  obtain_dep ⟨eqN,eqR⟩ := smdl_unique_l I model.1 mn
+  haveₛ⟨eqN,eqR⟩ := smdl_unique_l I model.1 mn
   subst N' R'
-  obtain_dep ⟨ωN,ρN,card⟩ := card
+  haveₛ⟨ωN,ρN,card⟩ := card
   have ωρ : M.mem ω ρ := ((Formula.satisfies_conj_iff ..).mp card).1
   have ord : M.IsOrdinal ρ := strong.2.2.2.2.1
   obtain ⟨χ,bound⟩ := fillₛ hist.height_bound_l via []
@@ -126,17 +126,17 @@ theoremₛ Ic_history_d.fixed_bound_l
   rcases bound.origin with empty | ⟨i,hi,height⟩
   · exact ord.empty_mem_of_nonempty (ZF.modelsKP hZF) ⟨ω,ωρ⟩ (fun x hx =>
       empty x (trans χ χN x hx) ((model.2 x χ).mpr ⟨trans χ χN x hx,χN,hx⟩))
-  · obtain_dep ⟨_,X,A,π,z,Z,α,B',u',U',β',d,e,S,μ,φ,V,W,D,t,ai,an,qi,qn,mx,mn',common⟩ := height
+  · haveₛ⟨_,X,A,π,z,Z,α,B',u',U',β',d,e,S,μ,φ,V,W,D,t,ai,an,qi,qn,mx,mn',common⟩ := height
     have eq := qf.2 n e c qn qc
     subst e
-    obtain_dep ⟨X',S',old,xt⟩ := fillₛ nice.active_prefix_l via [Or.inr hi]
-    obtain_dep ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
+    haveₛ⟨X',S',old,xt⟩ := nice.active_prefix_l via [Or.inr hi]
+    haveₛ⟨eqX,eqS⟩ := smdl_unique_l I old.1 mx
     subst X' S'
     have endpoint : μ = χ := fillₛ common.common.mem_endpoint_l via [hZF]
-    obtain_dep ⟨d',qd',_,row⟩ := hist.row_l hZF ai
+    haveₛ⟨d',qd',_,row⟩ := hist.row_l hZF ai
     have eq := qf.2 i d' d qd' qi
     subst d'
-    obtain_dep ⟨S',SA,_,a,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
+    haveₛ⟨S',SA,_,a,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
     have eq := (smdl_unique_l I mx' mx).2
     subst S'
     rcases (fillₛ hist.past via [an]) with
@@ -157,7 +157,7 @@ theoremₛ Ic_history_d.fixed_bound_l
       subst S'
       have eq := (smdl_unique_l I mn'' mn).2
       subst R'
-      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, copy⟩ := hist.row_l hZF an
+      haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, copy⟩ := hist.row_l hZF an
       have equal := (fillₛ common.height_unique_l via [same, copy.1]).1
       have χν : χ = ν := endpoint.symm.trans equal
       exact χν.symm ▸ (fillₛ nice.increasing via [])

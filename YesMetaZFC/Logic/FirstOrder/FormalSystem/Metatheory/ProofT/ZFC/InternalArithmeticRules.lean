@@ -131,8 +131,8 @@ theoremₛ evaluation_induction (h𝒩 operation hClosed hAgree)
       intro right hr hProperty
       apply (evaluationAll_satisfies _ _ _).mpr
       intro left hl first hf hFirst second hs hSecond result ho hResult
-      obtain_dep ⟨prior, hp, hPrior, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hr hs).mp hSecond
-      obtain_dep ⟨previous, hv, hPrevious⟩ := PureSourceNumeralSyntax.total h𝒩 (hClosed left right hl hr)
+      haveₛ⟨prior, hp, hPrior, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hr hs).mp hSecond
+      haveₛ⟨previous, hv, hPrevious⟩ := PureSourceNumeralSyntax.total h𝒩 (hClosed left right hl hr)
       exact hStep left right first prior previous result hl hr hf hFirst hp hPrior hv hPrevious
         ((evaluationAll_satisfies _ _ _).mp hProperty left hl first hf hFirst prior hp hPrior previous hv hPrevious) ho hResult)
   exact (evaluationAll_satisfies _ _ _).mp (hAll right hr) left hl first hf hFirst second hs hSecond result ho hResult

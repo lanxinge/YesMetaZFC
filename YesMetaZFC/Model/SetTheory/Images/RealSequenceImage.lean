@@ -32,10 +32,10 @@ theoremₛ Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
     refine ⟨fun ⟨r,j,y,ir,jy,jyk⟩ => ⟨e r,e j,e y,(ed i r s).mp ir,(ed j y r).mp jy,
       by balance [oc_pair_image_l]⟩,?_⟩
     rintro ⟨r,j,y,ir,jy,jyk⟩
-    obtain_dep ⟨i₀,r₀,ir₀,eq,rfl⟩ := pull ir
+    haveₛ⟨i₀,r₀,ir₀,eq,rfl⟩ := pull ir
     have ei₀ := ei eq
     subst i₀
-    obtain_dep ⟨j₀,y₀,jy₀,rfl,rfl⟩ := pull jy
+    haveₛ⟨j₀,y₀,jy₀,rfl,rfl⟩ := pull jy
     have fr := (space.2 r₀).mp (seq.output_mem_of_pairMember ir₀)
     exact_pack ⟨r₀,j₀,y₀,ir₀,jy₀,(pair (fr.input_mem_of_pairMember jy₀) (fr.output_mem_of_pairMember jy₀)).mpr jyk⟩
   have active k :
@@ -52,11 +52,11 @@ theoremₛ Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
     image_successor_iff_l kp z'.1 e ei ef
   refine ⟨(bc_binary_image_l e ei ef z.1 z'.1).mp pack.1,fun k => ⟨?_,?_⟩⟩
   · rintro ⟨v,step,kv⟩
-    obtain_dep ⟨k,v,old,rfl,rfl⟩ := pull kv
+    haveₛ⟨k,v,old,rfl,rfl⟩ := pull kv
     exact (active k).mp ((pack.2 k).mp ⟨v,succ.mpr step,old⟩)
   · intro h
     obtain ⟨k,_,rfl⟩ := (ef ω k).mp h.1
-    obtain_dep ⟨v,sv,kv⟩ := (pack.2 k).mpr ((active k).mpr h)
+    haveₛ⟨v,sv,kv⟩ := (pack.2 k).mpr ((active k).mpr h)
     exact ⟨e v,succ.mp sv,(ed k v b).mp kv⟩
 
 end YesMetaZFC.SetTheory.Descriptive

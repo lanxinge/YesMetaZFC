@@ -37,7 +37,7 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
       ∀ i f, M.mem i α → (It_map_d G' i α f ↔ Rd_entry_d i f P) := by
   have h := tree.diagram
   have no : ¬ M.mem α α := fun ha => h.order.ordinal.wellOrder.linear.irrefl α ha ha
-  obtain_dep ⟨β, U, Q', G', e, hβ, diagram, us, qs, gs⟩ := fillₛ it_limit_diagram_l via [tree.omega]
+  haveₛ⟨β, U, Q', G', e, hβ, diagram, us, qs, gs⟩ := it_limit_diagram_l via [tree.omega]
   have older i (hi : M.mem i β) : M.mem i α ∨ i = α := ((hβ i).mp hi).imp id (hZF.1.eq_of_same_members i α)
   have old i j (hj : M.mem j α) : Rd_entry_d i j U ↔ Rd_entry_d i j T := (us i j).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hj)).elim), Or.inl⟩
@@ -57,7 +57,7 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
       fun ⟨j, hj, hs⟩ => ⟨j, successor_old i j hj hs, hs⟩⟩
   have steps i j (hj : M.mem j β) (hs : M.SuccessorOf j i) : It_step_d hZF ω U Q' G' E i j := by
     have hjα := successor_old i j hj hs
-    obtain_dep ⟨k, c, d, a, f, p, ⟨hkj, pred⟩, hc, hd, ha, hf, hp, valid⟩ := tree.steps i j hjα hs
+    haveₛ⟨k, c, d, a, f, p, ⟨hkj, pred⟩, hc, hd, ha, hf, hp, valid⟩ := tree.steps i j hjα hs
     have hk := h.order.ordinal.transitive j hjα k hkj
     exact_pack ⟨k, c, d, a, f, p, ⟨hkj, fun l => (old l j hjα).trans ((pred l).trans (or_congr Iff.rfl (old l k hk).symm))⟩,
       (qs i c).mpr (Or.inl hc), (qs k d).mpr (Or.inl hd), (qs j a).mpr (Or.inl ha),
@@ -65,13 +65,13 @@ theoremₛ it_tree_limit_l {ω c₀ α T Q G E B d N W P}
   have limits δ (hδ : M.mem δ β) (limit : M.IsLimitOrdinal δ) : It_limit_d U Q' G' δ := by
     intro c X R hc hp y hy
     rcases older δ hδ with hδα | rfl
-    · obtain_dep ⟨i, hi, hiδ, f, hf, x, hxy⟩ := tree.limits δ hδα limit c X R ((qold δ c hδα).mp hc) hp y hy
+    · haveₛ⟨i, hi, hiδ, f, hf, x, hxy⟩ := tree.limits δ hδα limit c X R ((qold δ c hδα).mp hc) hp y hy
       balance via []
     · have eq : c = d := ((qs _ c).mp hc).elim
         (fun hh => (no ((h.model_domain _).mpr ⟨c, hh⟩)).elim) And.right
       subst c
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp cone.model.1
-      obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
+      haveₛ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
       have hiB := (cone.domain i).mpr ⟨f, hf⟩
       exact_pack ⟨i, b.subset i hiB, (us i _).mpr (Or.inr ⟨rfl, Or.inr hiB⟩), f,
         (gtip i f (b.subset i hiB)).mpr hf, x, hxy⟩
@@ -94,9 +94,9 @@ theoremₛ it_padding_core_l {ω c X R α}
     ∃ T Q G E P, It_tree_core_d hZF ω c α T Q G E ∧ It_cone_d I ω α Q G c X R P ∧
       (∀ i p, Rd_entry_d i p E → ∀ x, ¬ M.mem x p) ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
-  obtain_dep ⟨T, order, ts, pred⟩ := it_linear_order_l (ZF.modelsKP hZF) ho
+  haveₛ⟨T, order, ts, pred⟩ := it_linear_order_l (ZF.modelsKP hZF) ho
   letₛ Q := ⟪α ↦ c ∈ ({c} as C)⟫ using I via ((hC c).mpr rfl) with qf, qs
-  obtain_dep ⟨e, he, es⟩ := smap_identity_l I hZF (c := c) (X := X) hw
+  haveₛ⟨e, he, es⟩ := smap_identity_l I hZF (c := c) (X := X) hw
   letₛ D := ⟪{e}⟫ with hd
   letₛ G := ⟪T ↦ e ∈ D⟫ using I via ((hd e).mpr rfl) with gf, gs
   letₛ P := ⟪α ↦ e ∈ D⟫ using I via ((hd e).mpr rfl) with pf, ps
@@ -158,16 +158,16 @@ theoremₛ it_padding_core_l {ω c X R α}
 theoremₛ it_wf_branch_extend_l {ω c₀ α T Q G E B}
     (tree hl) (built : It_wf_branch_d hZF ω α T Q G B) :
     ∃ β U Q' G', It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
-  obtain_dep ⟨b, L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model, wf⟩ := built
+  haveₛ⟨b, L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model, wf⟩ := built
   obtainₛ k from hl.2.1
-  obtain_dep ⟨i, hi, _⟩ := b.cofinal k hk
-  obtain_dep ⟨a, X, S, ha, mx⟩ := tree.diagram.model_l hZF (b.subset i hi)
+  haveₛ⟨i, hi, _⟩ := b.cofinal k hk
+  haveₛ⟨a, X, S, ha, mx⟩ := tree.diagram.model_l hZF (b.subset i hi)
   have source := tree.sources i a ha
-  obtain_dep ⟨d, N, W, P, e, r, cone, ready, target, nt, _, bij, he, hr, rs, _⟩ :=
-    (fillₛ it_limit_model_l via [tree.diagram, b.subset])
+  haveₛ⟨d, N, W, P, e, r, cone, ready, target, nt, _, bij, he, hr, rs, _⟩ :=
+    it_limit_model_l via [tree.diagram, b.subset]
   have next_limit := di_limit_iso_l (ZF.modelsKP hZF) limit bij hr rs target.1.2.2
     (fun _ _ _ _ hx hy => he.relation_l I hZF tree.omega model target.1 hx hy)
-  obtain_dep ⟨β, U, Q', G', hβ, next, us, qs, old, tips⟩ := fillₛ it_tree_limit_l via []
+  haveₛ⟨β, U, Q', G', hβ, next, us, qs, old, tips⟩ := it_tree_limit_l via []
   balance via []
 
 /-- 非可数共尾度入口只读取枝上各分量已有的实际良基证书。 -/
@@ -185,7 +185,7 @@ theoremₛ it_pruned_extend_l {ω c₀ α T Q G E F a Y V P}
     (realizer : It_realizer_d hZF α Q G Y V P) (wf : Wf_rel_d Y V) :
     ∃ B β U Q' G', It_wf_branch_d hZF ω α T Q G B ∧ M.mem a B ∧
       It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
-  obtain_dep ⟨B, b, haB⟩ := fillₛ it_pruned_wf_branch_l via [tree.omega, tree.diagram]
+  haveₛ⟨B, b, haB⟩ := it_pruned_wf_branch_l via [tree.omega, tree.diagram]
   balance via [it_wf_branch_extend_l hZF tree cf.isLimitOrdinal b]
 
 /-! ## 任意非空内部序数长度的 padding 树 -/
@@ -205,11 +205,11 @@ theoremₛ it_padding_l {ω c α} (ready : It_source_d hZF ω c)
     ∃ T Q G E X R P, It_tree_d hZF ω c α T Q G E ∧ Smdl_d I c X R ∧
       It_cone_d I ω α Q G c X R P ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
-  obtain_dep ⟨X,R,_,_,_,code,_⟩ := ready.objects
-  obtain_dep ⟨T,Q,G,E,P,core,cone,_,order⟩ := fillₛ it_padding_core_l via [ready.omega]
+  haveₛ⟨X,R,_,_,_,code,_⟩ := ready.objects
+  haveₛ⟨T,Q,G,E,P,core,cone,_,order⟩ := it_padding_core_l via [ready.omega]
   have sources i b (hb : Rd_entry_d i b Q) : It_source_d hZF ω b := by
-    obtain_dep ⟨Y,S,model⟩ := core.diagram.models i b hb
-    obtain_dep ⟨j,leg⟩ := (cone.domain i).mp ((core.diagram.model_domain i).mpr ⟨b,hb⟩)
+    haveₛ⟨Y,S,model⟩ := core.diagram.models i b hb
+    haveₛ⟨j,leg⟩ := (cone.domain i).mp ((core.diagram.model_domain i).mpr ⟨b,hb⟩)
     exact fillₛ ready.pull_l via [cone.elementary i j b Y S leg hb model]
   balance via []
 
@@ -217,7 +217,7 @@ theoremₛ it_padding_l {ω c α} (ready : It_source_d hZF ω c)
 theoremₛ it_padding_limit_l .. (ready) (well : It_wf_d I c) (hl) :
     ∃ T Q G E β U Q' G', It_tree_d hZF ω c α T Q G E ∧ It_wf_branch_d hZF ω α T Q G α ∧
       It_limit_extension_d hZF ω c α T Q G E α β U Q' G' := by
-  obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready hl.1 hl.2.1
+  haveₛ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready hl.1 hl.2.1
   have b : It_branch_d α T α := ⟨fun _ hx => hx, fun i j hi hj => by
     rcases hl.1.wellOrder.linear.compare i hi j hj with eq | hij | hji
     · exact Or.inl ((ts i j).mpr ⟨hi, hj, Or.inl (hZF.1.eq_of_same_members i j eq)⟩)
@@ -232,9 +232,9 @@ theoremₛ it_padding_limit_l .. (ready) (well : It_wf_d I c) (hl) :
 theoremₛ it_padding_pruned_l .. (ready well cf ha) :
     ∃ T Q G E B β U Q' G', It_tree_d hZF ω c α T Q G E ∧ M.mem a B ∧
       It_wf_branch_d hZF ω α T Q G B ∧ It_limit_extension_d hZF ω c α T Q G E B β U Q' G' := by
-  obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready cf.1.1 cf.1.2.1
+  haveₛ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready cf.1.1 cf.1.2.1
   have wf := well.read_l I code
-  obtain_dep ⟨B, β, U, Q', G', built, haB, ext⟩ := fillₛ it_pruned_extend_l via
+  haveₛ⟨B, β, U, Q', G', built, haB, ext⟩ := it_pruned_extend_l via
     [it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl, cone.toIt_embedding_d.realizer_l hZF tree.omega]
   balance via []
 
@@ -246,9 +246,8 @@ theoremₛ it_padding_choice_l .. (ready well cf) :
       It_cone_d I ω α Q G c X R P ∧
       ∃ choose : M.Domain → M.Domain,
         ∀ a, M.mem a α → It_wf_branch_d hZF ω α T Q G (choose a) ∧ M.mem a (choose a) := by
-  obtain_dep ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ :=
-    it_padding_l hZF ready cf.1.1 cf.1.2.1
-  obtain_dep ⟨choose, chosen⟩ := it_pruned_wf_branch_choice_l hZF tree.omega tree.diagram cf
+  haveₛ⟨T, Q, G, E, X, R, P, tree, code, cone, ts⟩ := it_padding_l hZF ready cf.1.1 cf.1.2.1
+  haveₛ⟨choose, chosen⟩ := it_pruned_wf_branch_choice_l hZF tree.omega tree.diagram cf
     (it_padding_pruned_rel_l hZF.1 cf.1.1 ts tree.diagram.order.refl) (cone.toIt_embedding_d.realizer_l hZF tree.omega) (well.read_l I code)
   exact_pack ⟨T, Q, G, E, X, R, P, tree, code, cone, choose, chosen⟩
 

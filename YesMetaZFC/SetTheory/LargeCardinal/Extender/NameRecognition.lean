@@ -24,10 +24,10 @@ set_predicate Eg_tuple_d / eg_tuple_m (ω d s) in M :=
 theoremₛ eg_tuple_delta_l {l} (ω d s : Term l) : (eg_tuple_m ω d s).IsDelta0 :=
   .existsMem _ (fn0_delta_l ..)
 
-private set_predicate Eg_same_d / eg_same_m (D x u) in M :=
+set_predicate Eg_same_d / eg_same_m (D x u) in M :=
   ⟪∀ s ∈ D, s ∈ x ↔ s ∈ u⟫
 
-private theoremₛ eg_same_delta_l {l} (D x u : Term l) : (eg_same_m D x u).IsDelta0 :=
+theoremₛ eg_same_delta_l {l} (D x u : Term l) : (eg_same_m D x u).IsDelta0 :=
   .forallMem _ (.iff (.mem ..) (.mem ..))
 
 variable (emb : Ra_delta_map_d k X Y j)
@@ -41,7 +41,7 @@ include hw crit
 
 theoremₛ Eg_tuple_d.fixed_l (sx : M.mem s X) (seq : Eg_tuple_d ω d s) (ux : M.mem u X) :
     Eg_test_d j s u ↔ M.mem s u := by
-  obtain_dep ⟨n,nw,fn⟩ := seq
+  haveₛ⟨n,nw,fn⟩ := seq
   haveₛ fix := crit.fixed_seq_l via [hw.subset_limitOrdinal k (crit.limit_l Z emb) n nw]
   chaseₛ [emb.inject] at u as ⟨v,_,uv⟩
   have read : M.mem s u ↔ M.mem s v := by
@@ -60,8 +60,8 @@ theoremₛ Eg_trace_d.recognize_l (src : Eg_source_d ω d X)
     exact ⟨x,(fillₛ ar.low_l via [src.closed]),hit,
       fun s sx seq => (seq.fixed_l Z emb hw crit sx xx).symm⟩
   · rintro ⟨u,uv,⟨v,im,av⟩,same⟩
-    obtain_dep ⟨D,D',dx,sp,dd,sp'⟩ := src.spaces_l Z hw emb crit.image nw
-    obtain_dep ⟨y,_,xy⟩ := emb.inject.1.2.2 x xx
+    haveₛ⟨D,D',dx,sp,dd,sp'⟩ := src.spaces_l Z hw emb crit.image nw
+    haveₛ⟨y,_,xy⟩ := emb.inject.1.2.2 x xx
     have eq : Eg_same_d D x u := by
       intro s sd
       have sx := src.transitive D dx s sd

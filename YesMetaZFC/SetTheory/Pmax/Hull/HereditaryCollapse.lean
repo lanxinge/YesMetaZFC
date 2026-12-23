@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.HereditaryPairBound
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一传递坍塌中的精确遗传大小片段 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -10,7 +11,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theoremₛ mh_tc_mem_l {θ K x T} (lim : M.IsLimitOrdinal θ) (hK : H_d I θ K)
     (xK : M.mem x K) (tc : Tc_d x T) : M.mem T K := by
-  obtain_dep ⟨U,μ,tu,μθ,uμ⟩ := (hK x).mp xK
+  haveₛ⟨U,μ,tu,μθ,uμ⟩ := (hK x).mp xK
   exact (tc_unique_l Z.1 tu tc) ▸ (hK U).mpr (ZF.hmem_of_subset_l I Z lim tu.1 (fun _ h => h) μθ uμ)
 
 /-- 最小传递容器可以在源遗传片段中检验，原来的 TC 本身就是内部比较对象。 -/
@@ -34,7 +35,7 @@ private theoremₛ mh_tc_absolute_l .. (lim hK)
     Formula.satisfies_imp_iff, ts, ss, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨trT,xT,min⟩
-    obtain_dep ⟨U,tu⟩ := ZF.tc_exists_l I Z (x.eval ρ).val
+    haveₛ⟨U,tu⟩ := ZF.tc_exists_l I Z (x.eval ρ).val
     haveₛ uK := mh_tc_mem_l via [(x.eval ρ).property]
     let v : L.Domain := ⟨U,uK⟩
     have sub := min v tu.1 tu.2.1
@@ -80,7 +81,7 @@ theoremₛ mh_h_absolute_l .. (hw lim wθ hK nK) (ρ) (χ A : Term n)
       let y : (rt_model_l K nK).Domain := ⟨x,tr (A.eval ρ).val (A.eval ρ).property x xA⟩
       exact (h y).mp xA
     · intro small
-      obtain_dep ⟨T,μ,tc,μχ,count⟩ := small
+      haveₛ⟨T,μ,tc,μχ,count⟩ := small
       have xK := (hK x).mpr ⟨T,μ,tc,lim.1.transitive (χ.eval ρ).val χθ μ μχ,count⟩
       exact (h ⟨x,xK⟩).mpr ⟨T,μ,tc,μχ,count⟩
   · intro h x
@@ -110,7 +111,7 @@ theoremₛ mh_h_regular_absolute_l .. (hw lim wθ hK nK) (χ : (rt_model_l K nK)
       Definitional.Term.eval_weaken]
     rintro ⟨o,no⟩
     refine ⟨(rt_ordinal_iff_l tr nK kp χ).mp o,fun a aχ h => ?_⟩
-    obtain_dep ⟨f,bj⟩ := h
+    haveₛ⟨f,bj⟩ := h
     have aK := tr χ.val χ.property a aχ
     exact no ⟨a,aK⟩ aχ ⟨⟨f,graph aK χ.property bj.1.1⟩,bj⟩
   have cofinal {d} (e : Env L d) (a b : Term d) :
@@ -120,7 +121,7 @@ theoremₛ mh_h_regular_absolute_l .. (hw lim wθ hK nK) (χ : (rt_model_l K nK)
       rt_cofinal_formula_l kp tr nK,Definitional.Term.eval_newest,Definitional.Term.eval_weaken]
     refine ⟨fun ⟨f,cf,_⟩ => ⟨f.val,cf⟩,?_⟩
     rintro ⟨f,cf⟩
-    obtain_dep ⟨R,r, _⟩ := cf.2.2.1.2.2
+    haveₛ⟨R,r, _⟩ := cf.2.2.1.2.2
     haveₛ rK := ZF.h_subsets_l via [(b.eval e).property, (cf.range_isCofinalSubset kp.1 r).2.1]
     exact ⟨⟨f,graph (a.eval e).property (b.eval e).property cf.isSetFunctionFromTo⟩,cf,R,rK,r⟩
   change Formula.satisfies ρ _ ↔ _
@@ -132,7 +133,7 @@ theoremₛ mh_h_regular_absolute_l .. (hw lim wθ hK nK) (χ : (rt_model_l K nK)
   · rintro ⟨h₁,h₂,h₃⟩
     have o := (card.mp h₁).1
     exact ⟨card.mp h₁,h₂,fun a ha => by
-      obtain_dep ⟨f,cf⟩ := ha
+      haveₛ⟨f,cf⟩ := ha
       have oa := cf.2.1.1.1.1
       rcases o.trichotomy kp.1 oa (KP.difference_exists_d kp) (KP.intersection_exists_d kp χ.val a) with e | lt | gt
       · exact .inl (kp.1.eq_of_same_members _ _ e)
@@ -155,7 +156,7 @@ theoremₛ mh_hereditary_image_l {ω N c R K d S j χ A χ' A'}
     (hw src) (dst : Smem_d I d K S)
     (map : Smap_d I ω c d N K j) (χj : Rd_entry_d χ χ' j) (Aj : Rd_entry_d A A' j)
     (h : Mh_hereditary_d Z src χ A) : Mh_hereditary_d Z dst χ' A' := by
-  obtain_dep ⟨hχ,hA,root⟩ := h
+  haveₛ⟨hχ,hA,root⟩ := h
   refine ⟨by chaseₛ,by chaseₛ,?_⟩
   transferₛ from root along j
 
@@ -163,8 +164,8 @@ theoremₛ mh_hereditary_image_l {ω N c R K d S j χ A χ' A'}
 theoremₛ mh_hereditary_unique_l {N c R χ A B} (model : Smem_d I c N R)
     (kp : (smdl_structure_l I (R := R) model.1.2.1).Models KP)
     (a : Mh_hereditary_d Z model χ A) (b : Mh_hereditary_d Z model χ B) : A = B := by
-  obtain_dep ⟨hχ,hA,ha⟩ := a
-  obtain_dep ⟨_,hB,hb⟩ := b
+  haveₛ⟨hχ,hA,ha⟩ := a
+  haveₛ⟨_,hB,hb⟩ := b
   let L := smdl_structure_l I (R := R) model.1.2.1
   let read (x : L.Domain) := h_sat_l (kp_pair_l kp) kp.1
     envₛ[L | χ, x] (.bound 0) (.bound 1)

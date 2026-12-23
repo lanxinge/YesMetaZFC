@@ -22,7 +22,7 @@ noncomputable defₛ Ep_limit_d (hZF : M.Models ZF) (ω κ L X R F : M.Domain) :
 theoremₛ ep_support_cover_l (hZF) {ω κ L X R F J O Z A p T S m a}
     (hω : M.IsOmega ω) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)
     (hm : M.mem m ω) (ha : Fn0_d m L a) : ∃ b q, M.mem b J ∧ Ei_map_d ω L a b q := by
-  obtain_dep ⟨n, b, q, _, hn, hb, hq, hqa, _⟩ := fillₛ ec_join_l via []
+  haveₛ⟨n, b, q, _, hn, hb, hq, hqa, _⟩ := ec_join_l via []
   exact_pack ⟨b, q, (h.indices b).mpr ⟨n, hn, by balance [fn0_of_function_l, hb.1] , hb.2⟩,
     m, n, hm, hn, hq, by balance [fn0_of_function_l, hb.1] , hqa⟩
 
@@ -36,11 +36,11 @@ theoremₛ ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have family := hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X
   have coherent := hc.source_l I X
-  obtain_dep ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, elem⟩ := fillₛ ep_ultrapower_l via []
+  haveₛ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, elem⟩ := ep_ultrapower_l via []
   have wf : Wf_rel_d X R := by
     obtain ⟨_, hM⟩ := h.code
     intro Y _ hn
-    obtain_dep ⟨x, hx, least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
+    haveₛ⟨x, hx, least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
     exact ⟨x, hx, fun y hy hyx => least y hy (((hM.2 y x).mp hyx).2.2)⟩
   haveₛ hw := ep_limit_wf_l via [h.omega, ZFC.dc_l I hZFC h.omega]
   exact_pack ⟨J, O, Z, A, p, T, S, q, c, C, V, hs, limit, model, hw, elem, by balance [ep_collapse_l]⟩

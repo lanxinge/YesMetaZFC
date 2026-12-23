@@ -30,18 +30,18 @@ theoremₛ it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V}
   have hi := (h.projection.bound_l ((stage.2.1 a).mp ha).2).2
   letₛ (point) e := ⟪a ∈ Y ↦ x ∈ X | KPair_d(a, i, x)⟫ using I with he, read
   · intro a ha
-    obtain_dep ⟨x, hp, _⟩ := h.label_l (((stage.2.1 a).mp ha).2)
+    haveₛ⟨x, hp, _⟩ := h.label_l (((stage.2.1 a).mp ha).2)
     refine ⟨x, (ep_at_read_l hq hc model.1).mp (h.at_l (((stage.2.1 a).mp ha).1) hp), hp, ?_⟩
     chaseₛ
   have bij : M.IsSetBijectionFromTo I e Y X := by
     refine ⟨⟨he, fun a b x ha hb => I.unique (((read a x).mp ha).2) (((read b x).mp hb).2)⟩, fun x hx => ?_⟩
-    obtain_dep ⟨a, hp⟩ := I.total i x
+    haveₛ⟨a, hp⟩ := I.total i x
     have ha := (h.nodes a).mpr ⟨i, x, hi, hp, c, X, S, hc, model.1, hx⟩
     have haY := (stage.2.1 a).mpr ⟨ha, (h.index a i x hp).mpr ha⟩
     exact ⟨a, haY, (read a x).mpr ⟨haY, hp⟩⟩
   have rel a b x y (ha : Rd_entry_d a x e) (hb : Rd_entry_d b y e) : Rd_entry_d a b V ↔ Rd_entry_d x y S := by
-    obtain_dep ⟨haY, hp⟩ := (read a x).mp ha
-    obtain_dep ⟨hbY, hq'⟩ := (read b y).mp hb
+    haveₛ⟨haY, hp⟩ := (read a x).mp ha
+    haveₛ⟨hbY, hq'⟩ := (read b y).mp hb
     have first : Rd_entry_d a b V ↔ Rd_entry_d a b R := by balance via [stage.2]
     have second : Rd_entry_d a b R ↔ Ep_rel_d Q i x y := (h.relation_l hp hq').trans
       ⟨And.right ∘ And.right, fun hr => ⟨((stage.2.1 a).mp haY).1, ((stage.2.1 b).mp hbY).1, hr⟩⟩
@@ -124,81 +124,81 @@ theoremₛ It_links_d.system_l (K) {α Q G B L}
   let I := kp_pair_l K
   have readMap {i j} (ij : Rd_entry_d i j L) := ((onArrows i j).mp ij).2.2
   have mapUnique {i j f g} (hf : It_map_d G i j f) (hg : It_map_d G i j g) : f = g := by
-    obtain_dep ⟨r,tag,rf⟩ := hf
-    obtain_dep ⟨s,tag',sg⟩ := hg
+    haveₛ⟨r,tag,rf⟩ := hf
+    haveₛ⟨s,tag',sg⟩ := hg
     exact h.map_function.2 r f g rf (kpair_unique_l M K.1 tag' tag ▸ sg)
   have readModel {i} (hi : M.mem i α) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R := by
-    obtain_dep ⟨c,ic⟩ := (h.model_domain i).mp hi
+    haveₛ⟨c,ic⟩ := (h.model_domain i).mp hi
     balance via [h.models i c ic]
-  obtain_dep ⟨D, hq⟩ := it_model_family_l K h.model_function h.model_domain
-  obtain_dep ⟨A,p,H,R,rows⟩ := it_rows_l K B Q G
+  haveₛ⟨D, hq⟩ := it_model_family_l K h.model_function h.model_domain
+  haveₛ⟨A,p,H,R,rows⟩ := it_rows_l K B Q G
   have tags := rows.tags
   have read := rows.arrows
   have bound := rows.bound
   have node i x (hi : M.mem i B) (hx : Ep_at_d Q i x) : ∃ u, M.mem u A ∧ KPair_d M u i x ∧ Rd_entry_d u i p := by
-    obtain_dep ⟨u, hp⟩ := I.total i x
+    haveₛ⟨u, hp⟩ := I.total i x
     have hu := (tags.nodes u).mpr ⟨i, x, hi, hp, hx⟩
     exact ⟨u, hu, hp, (tags.index u i x hp).mpr hu⟩
   have get i j f (hi : M.mem i B) (hj : M.mem j B) (hf : It_map_d G i j f) : ∃ c X S d Y V,
       Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧ Smdl_d I c X S ∧ Smdl_d I d Y V ∧ M.IsSetInjectionFromTo I f X Y ∧
         ∀ x y z t, Rd_entry_d x z f → Rd_entry_d y t f → (Rd_entry_d x y S ↔ Rd_entry_d z t V) := by
-    obtain_dep ⟨c, X, S, hc, mx⟩ := readModel (inside _ hi)
-    obtain_dep ⟨d, Y, V, hd, my⟩ := readModel (inside _ hj)
+    haveₛ⟨c, X, S, hc, mx⟩ := readModel (inside _ hi)
+    haveₛ⟨d, Y, V, hd, my⟩ := readModel (inside _ hj)
     exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, (fillₛ h.relation via [])⟩
   have arrow i j x y f (hf : It_map_d G i j f) : It_arrow_d G i j x y ↔ Rd_entry_d x y f :=
     ⟨fun ⟨g, hg, hxy⟩ => mapUnique hg hf ▸ hxy, fun hxy => ⟨f, hf, hxy⟩⟩
   have forward u v i j (hu : Rd_entry_d u i p) (hv : Rd_entry_d v j p) (huv : Rd_entry_d u v H) : Rd_entry_d i j L := by
-    obtain_dep ⟨x, hp, _⟩ := tags.label_l hu
-    obtain_dep ⟨y, hq', _⟩ := tags.label_l hv
-    obtain_dep ⟨f, hf, _⟩ := ((read u v i j x y hp hq').mp huv).2.2
+    haveₛ⟨x, hp, _⟩ := tags.label_l hu
+    haveₛ⟨y, hq', _⟩ := tags.label_l hv
+    haveₛ⟨f, hf, _⟩ := ((read u v i j x y hp hq').mp huv).2.2
     exact (onArrows i j).mpr ⟨(tags.projection.bound_l hu).2, (tags.projection.bound_l hv).2, f,hf⟩
   refine ⟨A,p,H,R,rows,⟨order,tags.projection,bound,forward,?_,?_,?_,?_,?_,?_,?_⟩⟩
   · intro u hu
-    obtain_dep ⟨i, x, hi, hp, hx⟩ := (tags.nodes u).mp hu
+    haveₛ⟨i, x, hi, hp, hx⟩ := (tags.nodes u).mp hu
     obtainₛ f from readMap (order.refl i hi)
-    obtain_dep ⟨c, X, S, d, Y, V, hc, _, mx, _, inj, _⟩ := get i i f hi hi hf
+    haveₛ⟨c, X, S, d, Y, V, hc, _, mx, _, inj, _⟩ := get i i f hi hi hf
     chaseₛ [inj, ((ep_at_read_l hq hc mx.1).mp hx)] at x as ⟨y, _, hxy⟩
     exact (read u u i i x x hp hp).mpr ⟨hu, hu, f, hf, (h.identity i f hf x y hxy).symm ▸ hxy⟩
   · intro u v w huv hvw
-    obtain_dep ⟨i, x, hi, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
-    obtain_dep ⟨j, y, hj, hv, _⟩ := (tags.nodes v).mp (bound u v huv).2
-    obtain_dep ⟨k, z, hk, hw, _⟩ := (tags.nodes w).mp (bound v w hvw).2
-    obtain_dep ⟨f, hf, hxy⟩ := ((read u v i j x y hu hv).mp huv).2.2
-    obtain_dep ⟨g, hg, hyz⟩ := ((read v w j k y z hv hw).mp hvw).2.2
+    haveₛ⟨i, x, hi, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
+    haveₛ⟨j, y, hj, hv, _⟩ := (tags.nodes v).mp (bound u v huv).2
+    haveₛ⟨k, z, hk, hw, _⟩ := (tags.nodes w).mp (bound v w hvw).2
+    haveₛ⟨f, hf, hxy⟩ := ((read u v i j x y hu hv).mp huv).2.2
+    haveₛ⟨g, hg, hyz⟩ := ((read v w j k y z hv hw).mp hvw).2.2
     obtainₛ t from readMap (order.trans i j k
       ((onArrows _ _).mpr ⟨hi,hj,f,hf⟩) ((onArrows _ _).mpr ⟨hj,hk,g,hg⟩))
     balance via [h]
   · intro u i j hui hij
-    obtain_dep ⟨x, hp, hx⟩ := tags.label_l hui
+    haveₛ⟨x, hp, hx⟩ := tags.label_l hui
     obtainₛ f from readMap hij
-    obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, inj, _⟩ := get i j f (order.bound _ _ hij).1 (order.bound _ _ hij).2 hf
+    haveₛ⟨c, X, S, d, Y, V, hc, hd, mx, my, inj, _⟩ := get i j f (order.bound _ _ hij).1 (order.bound _ _ hij).2 hf
     chaseₛ [inj, ((ep_at_read_l hq hc mx.1).mp hx)] at x as ⟨y, hy, hxy⟩
-    obtain_dep ⟨v, hvA, hv, hvj⟩ := node j y (order.bound i j hij).2 ⟨d, Y, V, hd, my.1, hy⟩
+    haveₛ⟨v, hvA, hv, hvj⟩ := node j y (order.bound i j hij).2 ⟨d, Y, V, hd, my.1, hy⟩
     balance [tags.projection.bound_l]
   · intro u v w j hvj hwj huv huw
-    obtain_dep ⟨i, x, hi, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
-    obtain_dep ⟨y, hv, _⟩ := tags.label_l hvj
-    obtain_dep ⟨z, hw, _⟩ := tags.label_l hwj
-    obtain_dep ⟨f, hf, hxy⟩ := ((read u v i j x y hu hv).mp huv).2.2
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f hi (tags.projection.bound_l hvj).2 hf
+    haveₛ⟨i, x, hi, hu, _⟩ := (tags.nodes u).mp (bound u v huv).1
+    haveₛ⟨y, hv, _⟩ := tags.label_l hvj
+    haveₛ⟨z, hw, _⟩ := tags.label_l hwj
+    haveₛ⟨f, hf, hxy⟩ := ((read u v i j x y hu hv).mp huv).2.2
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f hi (tags.projection.bound_l hvj).2 hf
     have eq := inj.1.1.2 x y z hxy ((arrow i j x z f hf).mp ((read u w i j x z hu hw).mp huw).2.2)
     exact I.unique (eq ▸ hv) hw
   · intro u v w i hui hvi huw hvw
-    obtain_dep ⟨x, hu, _⟩ := tags.label_l hui
-    obtain_dep ⟨y, hv, _⟩ := tags.label_l hvi
-    obtain_dep ⟨j, z, hj, hw, _⟩ := (tags.nodes w).mp (bound u w huw).2
-    obtain_dep ⟨f, hf, hxz⟩ := ((read u w i j x z hu hw).mp huw).2.2
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f (tags.projection.bound_l hui).2 hj hf
+    haveₛ⟨x, hu, _⟩ := tags.label_l hui
+    haveₛ⟨y, hv, _⟩ := tags.label_l hvi
+    haveₛ⟨j, z, hj, hw, _⟩ := (tags.nodes w).mp (bound u w huw).2
+    haveₛ⟨f, hf, hxz⟩ := ((read u w i j x z hu hw).mp huw).2.2
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, inj, _⟩ := get i j f (tags.projection.bound_l hui).2 hj hf
     have eq := inj.2 x y z hxz ((arrow i j y z f hf).mp ((read v w i j y z hv hw).mp hvw).2.2)
     exact I.unique (eq ▸ hu) hv
   · balance via [tags.relations, tags.index]
   · intro u v i a b j hui hvi haj hbj hua hvb
-    obtain_dep ⟨x, hu, _⟩ := tags.label_l hui
-    obtain_dep ⟨y, hv, _⟩ := tags.label_l hvi
-    obtain_dep ⟨z, ha, _⟩ := tags.label_l haj
-    obtain_dep ⟨t, hb, _⟩ := tags.label_l hbj
-    obtain_dep ⟨f, hf, hxz⟩ := ((read u a i j x z hu ha).mp hua).2.2
-    obtain_dep ⟨c, X, S, d, Y, V, hc, hd, mx, my, _, rel⟩ := get i j f (tags.projection.bound_l hui).2 (tags.projection.bound_l haj).2 hf
+    haveₛ⟨x, hu, _⟩ := tags.label_l hui
+    haveₛ⟨y, hv, _⟩ := tags.label_l hvi
+    haveₛ⟨z, ha, _⟩ := tags.label_l haj
+    haveₛ⟨t, hb, _⟩ := tags.label_l hbj
+    haveₛ⟨f, hf, hxz⟩ := ((read u a i j x z hu ha).mp hua).2.2
+    haveₛ⟨c, X, S, d, Y, V, hc, hd, mx, my, _, rel⟩ := get i j f (tags.projection.bound_l hui).2 (tags.projection.bound_l haj).2 hf
     have hyt := (arrow i j y t f hf).mp ((read v b i j y t hv hb).mp hvb).2.2
     have edge_rel {u v i x y c X S} (hu : KPair_d M u i x) (hv : KPair_d M v i y)
         (hui : Rd_entry_d u i p) (hvi : Rd_entry_d v i p)

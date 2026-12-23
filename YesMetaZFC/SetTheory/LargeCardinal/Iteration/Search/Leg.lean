@@ -43,23 +43,23 @@ theoremₛ Itb_segment_d.leg_l (iu : M.mem i U) (src : Itp_node_d O P i V D) :
       ∃ s, M.mem s X ∧ KPair_d M s i x ∧ ∃ u, Rd_entry_d s u q ∧ Rd_entry_d u a f := by
     constructor
     · rintro ⟨w,key,wg⟩
-      obtain_dep ⟨_,x',xv,a',_,s,sx,u,_,tag,ix,su,ua⟩ := (read w).mp wg
+      haveₛ⟨_,x',xv,a',_,s,sx,u,_,tag,ix,su,ua⟩ := (read w).mp wg
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M key tag
       balance via []
     · rintro ⟨xv,s,sx,ix,u,su,ua⟩
       obtain ⟨uc,ay⟩ := seg.iso.function.bound_l ua
-      obtain_dep ⟨w,key⟩ := I.total x a
+      haveₛ⟨w,key⟩ := I.total x a
       exact ⟨w,key,(read _).mpr ⟨(prod _).mpr ⟨x,xv,a,ay,key⟩,x,xv,a,ay,s,sx,u,uc,key,ix,su,ua⟩⟩
   refine ⟨g,iu,src,⟨fun w h => (prod w).mp ((read w).mp h).1,?_,?_⟩,edge⟩
   · intro x xv
-    obtain_dep ⟨s,ix⟩ := I.total i x
+    haveₛ⟨s,ix⟩ := I.total i x
     have sx := (sys.tags.nodes s).mpr ⟨i,x,iu,ix,(src.domain x).mp xv⟩
-    obtain_dep ⟨u,uc,su⟩ := lim.projection.2.1 _ sx
-    obtain_dep ⟨a,ay,ua⟩ := seg.iso.function.2.1 _ uc
+    haveₛ⟨u,uc,su⟩ := lim.projection.2.1 _ sx
+    haveₛ⟨a,ay,ua⟩ := seg.iso.function.2.1 _ uc
     exact ⟨a,ay,(edge _ _).mpr ⟨xv,s,sx,ix,u,su,ua⟩⟩
   · intro x _ a _ b _ xa xb
-    obtain_dep ⟨_,s,_,tag,u,su,ua⟩ := (edge _ _).mp xa
-    obtain_dep ⟨_,t,_,key,v,tv,vb⟩ := (edge _ _).mp xb
+    haveₛ⟨_,s,_,tag,u,su,ua⟩ := (edge _ _).mp xa
+    haveₛ⟨_,t,_,key,v,tv,vb⟩ := (edge _ _).mp xb
     obtain rfl := I.unique tag key
     obtain rfl := (fn0_function_l k lim.projection).1.2 _ _ _ su tv
     chaseₛ [seg.iso]
@@ -70,8 +70,8 @@ include leg
 theoremₛ Itp_leg_d.inject_l : M.IsSetInjectionFromTo I g V Y := by
   refine ⟨fn0_function_l k leg.graph,?_⟩
   intro x y a xa ya
-  obtain_dep ⟨_,s,sx,ix,u,su,ua⟩ := (leg.read _ _).mp xa
-  obtain_dep ⟨_,t,tx,iy,v,tv,va⟩ := (leg.read _ _).mp ya
+  haveₛ⟨_,s,sx,ix,u,su,ua⟩ := (leg.read _ _).mp xa
+  haveₛ⟨_,t,tx,iy,v,tv,va⟩ := (leg.read _ _).mp ya
   chaseₛ [seg.iso, lim.kernel] as eq : Di_eq_d F s t
   obtain rfl := (sys.system.eq_at_l ((sys.tags.index _ _ _ ix).mpr sx)
     ((sys.tags.index _ _ _ iy).mpr tx)).mp eq
@@ -80,8 +80,8 @@ theoremₛ Itp_leg_d.inject_l : M.IsSetInjectionFromTo I g V Y := by
 omit k in
 theoremₛ Itp_leg_d.member_l (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) :
     M.mem x y ↔ M.mem a b := by
-  obtain_dep ⟨xv,s,sx,ix,u,su,ua⟩ := (leg.read _ _).mp xa
-  obtain_dep ⟨yv,t,tx,iy,v,tv,vb⟩ := (leg.read _ _).mp yb
+  haveₛ⟨xv,s,sx,ix,u,su,ua⟩ := (leg.read _ _).mp xa
+  haveₛ⟨yv,t,tx,iy,v,tv,vb⟩ := (leg.read _ _).mp yb
   have raw := sys.system.rel_at_l ((sys.tags.index _ _ _ ix).mpr sx)
     ((sys.tags.index _ _ _ iy).mpr tx) (sys.system.identity _ sx) (sys.system.identity _ tx)
   obtain ⟨uc,ay⟩ := seg.iso.function.bound_l ua
@@ -92,7 +92,7 @@ theoremₛ Itp_leg_d.member_l (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) :
 
 omit k sys lim in
 theoremₛ Itp_leg_d.predicate_l (xa) : M.mem x D ↔ M.mem a Q := by
-  obtain_dep ⟨xv,s,_,ix,u,su,ua⟩ := (leg.read _ _).mp xa
+  haveₛ⟨xv,s,_,ix,u,su,ua⟩ := (leg.read _ _).mp xa
   exact (leg.source.tag xv ix).trans (seg.predicate su ua)
 
 end YesMetaZFC.SetTheory.LargeCardinal

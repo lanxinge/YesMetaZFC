@@ -33,13 +33,13 @@ private theoremₛ ja_tail_number_l (ok : M.IsOrdinal κ) (kt : M.mem κ θ) (kw
     ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f X κ := by
   have xy := (ja_step_spec_l K step).2.2
   have ow := hw.isOrdinal k
-  obtain_dep ⟨u,n,_,_,tail⟩ := oc_tail_exists_l Z hw lim kt
+  haveₛ⟨u,n,_,_,tail⟩ := oc_tail_exists_l Z hw lim kt
   obtain ⟨nw,base,sum⟩ := tail.value_l Z hw
   have lu : M.IsLimitOrdinal u := base.resolve_left fun zero =>
     kw ((ZF.ordinalAddition_empty_left Z I zero n (ow.mem nw) κ sum).symm ▸ nw)
   haveₛ uk := ZF.ordinalAddition_left_eq_or_mem via [ow.mem nw]
   have ut := uk.elim (fun e => e.symm ▸ kt) (lim.1.transitive κ kt u)
-  obtain_dep ⟨r,add,_⟩ := ZF.ordinalAddition_existsUnique Z I u ow
+  haveₛ⟨r,add,_⟩ := ZF.ordinalAddition_existsUnique Z I u ow
   have lr := (ZF.ordinalAddition_isNormalOrdinalFunction Z I lu.1).limit_value (hw.isLimitOrdinal k) add
   have kr := (ZF.ordinalAddition_mem_iff Z I ow add).mpr (.inr ⟨n,nw,sum⟩)
   have rt : M.MemberSubset r θ := by
@@ -57,11 +57,11 @@ private theoremₛ ja_tail_number_l (ok : M.IsOrdinal κ) (kt : M.mem κ θ) (kw
       exact ⟨(ja_step_spec_l K step).2.1 _ rx,ja_new_subset_number_l Z hw lr oa lx step rel' rx wy
         (fun x h => sub x (wk x h)) out⟩
     · exact (KP.mem_irrefl_d k θ (rt _ gt)).elim
-  obtain_dep ⟨ry,f,fy,inj⟩ := first
-  obtain_dep ⟨g,gy,code⟩ := fillₛ ja_tail_into_l via []
+  haveₛ⟨ry,f,fy,inj⟩ := first
+  haveₛ⟨g,gy,code⟩ := ja_tail_into_l via []
   have uy := ja_value_trans_l K ly θ ty u ut
-  obtain_dep ⟨p,py,num⟩ := fillₛ ja_comp_inj_l via []
-  obtain_dep ⟨j,jy,inc,_⟩ := ja_inclusion_l Z ob ly uy ky (uk.elim
+  haveₛ⟨p,py,num⟩ := ja_comp_inj_l via []
+  haveₛ⟨j,jy,inc,_⟩ := ja_inclusion_l Z ob ly uy ky (uk.elim
     (fun e => e ▸ fun _ h => h) (fun h => ok.transitive u h))
   balance [ja_comp_inj_l]
 
@@ -71,18 +71,18 @@ theoremₛ ja_bounded_accept_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lx : Ja
     (step : Ja_step_d A X Y) (rel : M.IsSetRelationOn I A κ) (ky : M.mem κ Y) (ok : M.IsOrdinal κ)
     (wy : M.mem W Y) (wk : M.MemberSubset W κ) (out : ¬ M.mem W X) :
     ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f X κ := by
-  obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨U,lu⟩ := ja_value_exists_l K A b
+  haveₛ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨U,lu⟩ := ja_value_exists_l K A b
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lx lu)
   have xy := (ja_step_spec_l K step).2.2
   by_cases ne : ∃ x, M.mem x X
-  · obtain_dep ⟨x,xx⟩ := ne
-    obtain_dep ⟨θ,ty,ht⟩ := ja_ordinal_part_l Z ob lu xy
+  · haveₛ⟨x,xx⟩ := ne
+    haveₛ⟨θ,ty,ht⟩ := ja_ordinal_part_l Z ob lu xy
     haveₛ lim := Ra_height_d.nonempty_limit_l via [show Ra_height_d θ X from ht]
     have easy (sub : M.MemberSubset θ κ) :
         ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f X κ := by
-      obtain_dep ⟨f,fy,code⟩ := ja_level_number_l Z hw oa lx lim ht ob lu xy
-      obtain_dep ⟨g,gy,inc,_⟩ := ja_inclusion_l Z ob lu ty ky sub
+      haveₛ⟨f,fy,code⟩ := ja_level_number_l Z hw oa lx lim ht ob lu xy
+      haveₛ⟨g,gy,inc,_⟩ := ja_inclusion_l Z ob lu ty ky sub
       exact fillₛ ja_comp_inj_l via []
     rcases KP.ordinal_trichotomy_l k ok lim.1 with eq | lt | gt
     · exact easy (eq ▸ fun _ h => h)
@@ -92,7 +92,7 @@ theoremₛ ja_bounded_accept_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lx : Ja
           (fun y h => (ja_value_trans_l K lx κ ((ht κ).mp lt).1 y (wk y h))))
       balance [ja_tail_number_l]
     · exact easy (ok.transitive θ gt)
-  · obtain_dep ⟨f,fy,inj,_⟩ := ja_inclusion_l Z ob lu xy ky (fun x hx => (ne ⟨x,hx⟩).elim)
+  · haveₛ⟨f,fy,inj,_⟩ := ja_inclusion_l Z ob lu xy ky (fun x hx => (ne ⟨x,hx⟩).elim)
     balance via []
 
 /-- 纯 Jensen 层级的每个宏后继都满足可接受性。 -/

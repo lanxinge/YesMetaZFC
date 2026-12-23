@@ -18,7 +18,7 @@ private theoremₛ nr_pair_bound_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A)
   have trP := power_tr tr hP
   refine ⟨B,power_tr trP hB,fun a ha => (hB a).mpr (trP a ((hP a).mpr (tr a ha))),?_⟩
   intro x y p hx hy h
-  obtain_dep ⟨s,t,hs,ht,hp⟩ := h
+  haveₛ⟨s,t,hs,ht,hp⟩ := h
   have sP := (hP s).mpr fun z hz => ((hs z).mp hz).symm ▸ hx
   have tP := (hP t).mpr fun z hz => ((ht z).mp hz).elim (fun eq => eq.symm ▸ hx) (fun eq => eq.symm ▸ hy)
   exact (hB p).mpr fun z hz => ((hp z).mp hz).elim (fun eq => eq.symm ▸ sP) (fun eq => eq.symm ▸ tP)
@@ -69,8 +69,8 @@ theoremₛ nr_pair_tower_exists_l (kp : M.Models KP) (power)
     intro a ha b hb
     exact (hB b).mpr (((hB a).mp ha).elim (fun h => .inl (trA a h b hb)) (fun h => .inr (trω a h b hb)))
   | succ n ih =>
-    obtain_dep ⟨C,tr,inc,tower⟩ := ih
-    obtain_dep ⟨B,tr',sub,cover⟩ := nr_pair_bound_l power tr
+    haveₛ⟨C,tr,inc,tower⟩ := ih
+    haveₛ⟨B,tr',sub,cover⟩ := nr_pair_bound_l power tr
     exact_pack ⟨B,tr',fun a ha => sub a (inc a ha),C,tower,sub,fun x hx y hy p h => cover x y p hx hy h⟩
 
 /-- 前 d 层覆盖所有实际赋值；再两层覆盖证人矩形和逐节点的键。
@@ -89,7 +89,7 @@ theoremₛ Nr_grid_d.key_bound_l {A ω} {X Y} (g : Nr_grid_d ω X Y)
       subst n
       exact g.start.symm ▸ levels
     | succ j ih =>
-      obtain_dep ⟨D,low,sub,pair⟩ := levels
+      haveₛ⟨D,low,sub,pair⟩ := levels
       have ⟨wD,xD⟩ := ih low
       refine ⟨fun x hx => sub x (wD x hx),fun n hn => ?_⟩
       by_cases h : n ≤ j
@@ -98,7 +98,7 @@ theoremₛ Nr_grid_d.key_bound_l {A ω} {X Y} (g : Nr_grid_d ω X Y)
         subst n
         intro p hp
         balance [pair, wD, xD, Nat.le_refl] via [(g.step j p).mp hp]
-  obtain_dep ⟨D,⟨C,low,cD,pairD⟩,dA,pairA⟩ := h
+  haveₛ⟨D,⟨C,low,cD,pairD⟩,dA,pairA⟩ := h
   have ⟨wC,xC⟩ := inside low
   have wD t (ht : M.mem t ω) := cD t (wC t ht)
   refine ⟨fun t ht => dA t (wD t ht),fun n hn => ?_⟩

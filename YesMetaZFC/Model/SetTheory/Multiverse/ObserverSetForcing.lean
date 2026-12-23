@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.ObserverForcingSyntax
 import YesMetaZFC.Model.SetTheory.Multiverse.Embedding
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_ObserverWorldSyntax
 /-! # 世界族与内部观察的一阶公式 -/
@@ -124,7 +125,7 @@ theoremₛ mv_obs_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : N.zfc_d B.omeg
   let Z := ZFC.models_zf_l (B.models_l z)
   constructor
   · rintro ⟨w,hw,c,hc,A,hA,R,hR,l,r⟩
-    obtain_dep ⟨h,k,t⟩ := (mv_local_obs_read_l N Z b ⟨w,hw⟩ ⟨c,hc⟩ ⟨A,hA⟩ ⟨R,hR⟩).mp l
+    haveₛ⟨h,k,t⟩ := (mv_local_obs_read_l N Z b ⟨w,hw⟩ ⟨c,hc⟩ ⟨A,hA⟩ ⟨R,hR⟩).mp l
     let K : (B.inside_l N z ⟨w,hw⟩ h).world_m := ⟨⟨c,hc⟩,⟨A,hA⟩,⟨R,hR⟩,k⟩
     refine ⟨⟨w,hw⟩,h,K,(mv_reads_read_l N M Z K).mp r,?_⟩
     cases b
@@ -244,15 +245,15 @@ theoremₛ mv_set_generic_read_l (M e D R z G) :
   constructor
   · rintro ⟨s,h,u,d,m⟩
     refine ⟨⟨fun p hp => ⟨(s p.val hp).2.1,(ne p).mp (s p.val hp).2.2⟩,?_,?_,?_,?_⟩,fun p hp => (s p hp).1⟩
-    · obtain_dep ⟨p,hp,g⟩ := h
+    · haveₛ⟨p,hp,g⟩ := h
       exact ⟨⟨p,hp⟩,g⟩
     · exact fun p q hp hq pq => u p.val p.property q.val q.property hp hq ((entry p q).mpr pq)
     · intro p q hp hq
-      obtain_dep ⟨r,hr,g,rp,rq⟩ := d p.val p.property q.val q.property hp hq
+      haveₛ⟨r,hr,g,rp,rq⟩ := d p.val p.property q.val q.property hp hq
       exact ⟨⟨r,hr⟩,g,(entry ⟨r,hr⟩ p).mp rp,(entry ⟨r,hr⟩ q).mp rq⟩
     · intro p hp A hA
-      obtain_dep ⟨q,hq,g,e⟩ := m p.val p.property hp A.val A.property (fun q hq qd qz qp => by
-        obtain_dep ⟨r,⟨rd,rz,rq⟩,rA⟩ := hA ⟨q,hq⟩ ⟨qd,(ne _).mp qz,(entry ⟨q,hq⟩ p).mp qp⟩
+      haveₛ⟨q,hq,g,e⟩ := m p.val p.property hp A.val A.property (fun q hq qd qz qp => by
+        haveₛ⟨r,⟨rd,rz,rq⟩,rA⟩ := hA ⟨q,hq⟩ ⟨qd,(ne _).mp qz,(entry ⟨q,hq⟩ p).mp qp⟩
         exact_pack ⟨r.val,r.property,rd,(ne r).mpr rz,(entry r ⟨q,hq⟩).mpr rq,rA⟩)
       exact ⟨⟨q,hq⟩,g,e⟩
   · rintro ⟨g,s⟩
@@ -261,11 +262,11 @@ theoremₛ mv_set_generic_read_l (M e D R z G) :
       balance via []
     · exact fun p hp q hq h d pq => g.upward ⟨p,hp⟩ ⟨q,hq⟩ h d ((entry ⟨p,hp⟩ ⟨q,hq⟩).mp pq)
     · intro p hp q hq a b
-      obtain_dep ⟨r,h,rp,rq⟩ := g.directed ⟨p,hp⟩ ⟨q,hq⟩ a b
+      haveₛ⟨r,h,rp,rq⟩ := g.directed ⟨p,hp⟩ ⟨q,hq⟩ a b
       exact ⟨r.val,r.property,h,(entry r ⟨p,hp⟩).mpr rp,(entry r ⟨q,hq⟩).mpr rq⟩
     · intro p hp a A hA m
-      obtain_dep ⟨q,h,e⟩ := g.meets ⟨p,hp⟩ a ⟨A,hA⟩ (fun q hq => by
-        obtain_dep ⟨r,hr,rd,rz,rq,rA⟩ := m q.val q.property hq.1 ((ne q).mpr hq.2.1)
+      haveₛ⟨q,h,e⟩ := g.meets ⟨p,hp⟩ a ⟨A,hA⟩ (fun q hq => by
+        haveₛ⟨r,hr,rd,rz,rq,rA⟩ := m q.val q.property hq.1 ((ne q).mpr hq.2.1)
           ((entry q ⟨p,hp⟩).mpr hq.2.2)
         exact ⟨⟨r,hr⟩,⟨rd,(ne _).mp rz,(entry ⟨r,hr⟩ q).mp rq⟩,rA⟩)
       exact ⟨q.val,q.property,h,e⟩
@@ -289,10 +290,10 @@ theoremₛ mv_set_ext_read_l (M N : Mv_code_m I) (e D R z G) :
     have ⟨h,s⟩ := (mv_set_generic_read_l I M e D R z G).mp g
     refine ⟨h,s,v,⟨?_,?_,?_⟩⟩
     · intro a
-      obtain_dep ⟨x,hx,f⟩ := t a.val.val a.val.property ((name a.val).mpr a.property)
+      haveₛ⟨x,hx,f⟩ := t a.val.val a.val.property ((name a.val).mpr a.property)
       exact ⟨⟨x,hx⟩,f⟩
     · intro x
-      obtain_dep ⟨s,hs,n,f⟩ := o x.val x.property
+      haveₛ⟨s,hs,n,f⟩ := o x.val x.property
       exact ⟨⟨⟨s,hs⟩,(name ⟨s,hs⟩).mp n⟩,f⟩
     · intro s t x y a b
       have ⟨e,m⟩ := r s.val.val s.val.property t.val.val t.val.property ((name _).mpr s.property)
@@ -301,7 +302,7 @@ theoremₛ mv_set_ext_read_l (M N : Mv_code_m I) (e D R z G) :
   · rintro ⟨g,h,v,q⟩
     refine ⟨(mv_set_generic_read_l I M e D R z G).mpr ⟨g,h⟩,v,?_,?_,?_⟩
     · intro s hs hn
-      obtain_dep ⟨x,p⟩ := q.total (⟨⟨s,hs⟩,(name ⟨s,hs⟩).mp hn⟩ : A)
+      haveₛ⟨x,p⟩ := q.total (⟨⟨s,hs⟩,(name ⟨s,hs⟩).mp hn⟩ : A)
       exact ⟨x.val,x.property,p⟩
     · intro x hx
       obtainₛ s from q.onto ⟨x,hx⟩

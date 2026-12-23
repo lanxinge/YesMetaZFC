@@ -27,7 +27,7 @@ theoremₛ Smem_d.rank_iff_l {c U R θ} (source : Smem_d I c U R)
       (fun A B ha sub => v_subset_mem_l I rank ha sub)
   · intro low
     haveₛ below := ZF.v_ordinal_height_l via [v_ordinal_l I low, α.property]
-    obtain_dep ⟨B,F,hB,hF,history,_⟩ := fillₛ vr_source_l via []
+    haveₛ⟨B,F,hB,hF,history,_⟩ := vr_source_l via []
     exact ⟨B,F,hB,hF,fun t _ => history t⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemTable
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstReduct
 import YesMetaZFC.SetTheory.FinitaryProof
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 规范 Skolem 壳的有限程序
 
@@ -49,12 +50,12 @@ set_predicate Ra_sp_exec_d / ra_sp_exec_m (A C L p n V R j y q) in M using k, k.
 
 theoremₛ Ra_sp_read_d.exec_l {k : M.Models KP} {ω A C L ρ p n V R j y q : M.Domain}
     (h : Ra_sp_read_d k ω A C L ρ p n V R j y q) : Ra_sp_exec_d k A C L p n V R j y q := by
-  obtain_dep ⟨t, d, tag, h⟩ := h
+  haveₛ⟨t, d, tag, h⟩ := h
   refine ⟨t, d, tag, ?_⟩
   rcases h with h | h | h
   · exact .inl ⟨h.1, h.2.2⟩
   · exact .inr (.inl h)
-  · obtain_dep ⟨ht, a, _, _, _, i, w, e, b, s, u, call, _, _, _, rest⟩ := h
+  · haveₛ⟨ht, a, _, _, _, i, w, e, b, s, u, call, _, _, _, rest⟩ := h
     exact .inr (.inr ⟨ht, a, i, w, e, b, s, u, call, rest⟩)
 
 /-- 每个壳元素都有一个低层程序及其实际值表。运算只引用较小阶段的节点。 -/
@@ -70,39 +71,39 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p B T H x}
         Ra_sp_read_d (ZF.modelsKP Z) ω A C L ρ p n V R i y q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D, G, _, Q, fn, read, _, qn, zero, step, union, _⟩ := h.chain_l Z hw oa ord
-  obtain_dep ⟨E, f, fe, eH, xE, ff, rows⟩ := ZF.fc_chain_proof_l I Z hw qn zero step union x xH
-  obtain_dep ⟨n, V, D', U, nw, bij, fu, keys⟩ := ZF.fc_rows_label_l I Z hw fe fn rows
+  haveₛ⟨D, G, _, Q, fn, read, _, qn, zero, step, union, _⟩ := h.chain_l Z hw oa ord
+  haveₛ⟨E, f, fe, eH, xE, ff, rows⟩ := ZF.fc_chain_proof_l I Z hw qn zero step union x xH
+  haveₛ⟨n, V, D', U, nw, bij, fu, keys⟩ := ZF.fc_rows_label_l I Z hw fe fn rows
   obtainₛ J, inv, back := ⟪invₛ(V)⟫
-  obtain_dep ⟨R, fr, ranks⟩ := ZF.exists_compositionFunction Z I bij.1.1 ff
+  haveₛ⟨R, fr, ranks⟩ := ZF.exists_compositionFunction Z I bij.1.1 ff
   have pR {i y l} (iy : Rd_entry_d i y V) (yl : Rd_entry_d y l f) : Rd_entry_d i l R :=
     (ranks i l).mpr ⟨by chaseₛ, y, iy, yl⟩
   have low {u v i j} (iu : Rd_entry_d i u V) (jv : Rd_entry_d j v V) {a b}
       (ua : Rd_entry_d u a f) (vb : Rd_entry_d v b f) (ab : M.mem a b) : Ra_sp_lower_d R i j :=
     ⟨a, b, pR iu ua, pR jv vb, ab⟩
-  obtain_dep ⟨z, nz⟩ := num_exists_l k 0
-  obtain_dep ⟨o, no⟩ := num_exists_l k 1
-  obtain_dep ⟨t, nt'⟩ := num_exists_l k 2
+  haveₛ⟨z, nz⟩ := num_exists_l k 0
+  haveₛ⟨o, no⟩ := num_exists_l k 1
+  haveₛ⟨t, nt'⟩ := num_exists_l k 2
   have zB := nat z (num_mem_l Z.1 hw nz)
   have oB := nat o (num_mem_l Z.1 hw no)
   have tB := nat t (num_mem_l Z.1 hw nt')
   haveₛ rB := rd_finite_seq_mem_l via [zB, fr.mono_target_l I nat]
   have pack {a b} (aB : M.mem a B) (bB : M.mem b B) :
       ∃ q, M.mem q B ∧ KPair_d M q a b := by
-    obtain_dep ⟨q, tag⟩ := I.total a b
+    haveₛ⟨q, tag⟩ := I.total a b
     exact ⟨q, cl .opair a b a aB bB aB q (rd_opair_value_l Z.1 tag), tag⟩
   have compile i y q (iy : Rd_entry_d i y V) (iq : Rd_entry_d i q U) :
       ∃ code, M.mem code B ∧ Ra_sp_read_d k ω A C L ρ p n V R i y code := by
     rcases keys i y q iy iq with yT | ⟨j, yj, row⟩
     · rcases (seed y).mp yT with yr | rfl
-      · obtain_dep ⟨c, cB, tag⟩ := pack zB (sub y yr)
+      · haveₛ⟨c, cB, tag⟩ := pack zB (sub y yr)
         exact ⟨c, cB, z, y, tag, .inl ⟨nz, yr, rfl⟩⟩
-      · obtain_dep ⟨c, cB, tag⟩ := pack oB zB
+      · haveₛ⟨c, cB, tag⟩ := pack oB zB
         exact ⟨c, cB, o, z, tag, .inr (.inl ⟨no, rfl⟩)⟩
-    · obtain_dep ⟨n₀, v, l, nw₀, fv, _, hq, qy, earlier⟩ := row
-      obtain_dep ⟨l', v', a, i', s, b, u, e, hq', lbl, args, yC, value⟩ := (read q y).mp qy
+    · haveₛ⟨n₀, v, l, nw₀, fv, _, hq, qy, earlier⟩ := row
+      haveₛ⟨l', v', a, i', s, b, u, e, hq', lbl, args, yC, value⟩ := (read q y).mp qy
       obtain ⟨rfl, rfl⟩ := I.injective hq hq'
-      obtain_dep ⟨iw, _, m, F, r, _, _, ha⟩ := lbl
+      haveₛ⟨iw, _, m, F, r, _, _, ha⟩ := lbl
       obtain ⟨bw, _, _, _, fs, sv, last⟩ := args
       have into {l y} (ly : Rd_entry_d l y s) : Rd_entry_d l y v := by
         obtain ⟨p, tag, mem⟩ := ly
@@ -114,15 +115,15 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p B T H x}
       have dU := (back u d).mp ud
       have wB := rd_finite_seq_mem_l Z hw cl zB bw (fw.mono_target_l I (fun y hy =>
         nat y (hw.transitive k n nw y hy)))
-      obtain_dep ⟨k₀, kB, kt⟩ := pack wB (nat d (hw.transitive k n nw d dn))
-      obtain_dep ⟨k₁, kB', kt'⟩ := pack (nat i' iw) kB
-      obtain_dep ⟨c₀, c₀B, c₀t⟩ := pack (rd_sformula_mem_l Z hw cl nat ha.1) kB'
-      obtain_dep ⟨c, cB, ct⟩ := pack tB c₀B
-      obtain_dep ⟨r₀, rj, ur₀⟩ := earlier b u last
+      haveₛ⟨k₀, kB, kt⟩ := pack wB (nat d (hw.transitive k n nw d dn))
+      haveₛ⟨k₁, kB', kt'⟩ := pack (nat i' iw) kB
+      haveₛ⟨c₀, c₀B, c₀t⟩ := pack (rd_sformula_mem_l Z hw cl nat ha.1) kB'
+      haveₛ⟨c, cB, ct⟩ := pack tB c₀B
+      haveₛ⟨r₀, rj, ur₀⟩ := earlier b u last
       refine ⟨c, cB, t, c₀, ct, .inr (.inr ⟨nt', a, m, F, r, i', w, d, b, s, u, ⟨k₁, k₀, c₀t, kt', kt⟩,
         ha, iw, bw, fw, fs, dU, low dU iy ur₀ yj rj, ?_, value⟩)⟩
       intro l d ld
-      obtain_dep ⟨_, z, lz, zd⟩ := (wread l d).mp ld
+      haveₛ⟨_, z, lz, zd⟩ := (wread l d).mp ld
       balance via []
   let η : Env M 9 := ⟨fun j => [R, V, n, p, ρ, L, C, A, ω].get j, fun _ => C⟩
   let φ : BinarySchema 9 := {code := closedₛ set! (q x R u n p ρ L C A ω) ⟪∃ y,
@@ -130,22 +131,22 @@ theoremₛ Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p B T H x}
   have sat i q : φ.denote η i q ↔ ∃ y, Rd_entry_d i y V ∧ Ra_sp_read_d k ω A C L ρ p n V R i y q := by
     simp only [φ, schema_read, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l k.1, ra_sp_read_sat_l k]; rfl
-  obtain_dep ⟨P, fp, prog⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
+  haveₛ⟨P, fp, prog⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
     intro i iw
     chaseₛ [bij] at i as ⟨y, _, iy⟩
     chaseₛ [fu] at i as ⟨q, _, iq⟩
     balance via [])
-  obtain_dep ⟨j, _, jx⟩ := bij.2 x xE
+  haveₛ⟨j, _, jx⟩ := bij.2 x xE
   exact ⟨n, P, R, j, V, nw, by balance [rd_finite_seq_mem_l] , rB, fp, fr,
     bij.1.1.mono_target_l I eH, jx, fun i y q iy iq => by
-      obtain_dep ⟨z, iz, ok⟩ := (sat i q).mp (prog i q iq)
+      haveₛ⟨z, iz, ok⟩ := (sat i q).mp (prog i q iq)
       balance [bij.1.1.1.2]⟩
 
 private theoremₛ Ra_sp_call_d.inj_l {q a i w d a' i' w' d' : M.Domain}
     (h : Ra_sp_call_d q a i w d) (g : Ra_sp_call_d q a' i' w' d') :
     a = a' ∧ i = i' ∧ w = w' ∧ d = d' := by
-  obtain_dep ⟨v, z, av, iz, hd⟩ := h
-  obtain_dep ⟨v', z', av', iz', hd'⟩ := g
+  haveₛ⟨v, z, av, iz, hd⟩ := h
+  haveₛ⟨v', z', av', iz', hd'⟩ := g
   chaseₛ
 
 private theoremₛ Ra_sp_exec_d.unique_l (Z) {A α C L p n V W R j x y q}
@@ -155,8 +156,8 @@ private theoremₛ Ra_sp_exec_d.unique_l (Z) {A α C L p n V W R j x y q}
     (earlier : ∀ i a b, Ra_sp_lower_d R i j → Rd_entry_d i a V → Rd_entry_d i b W → a = b) : x = y := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨t, d, tag, hx⟩ := h
-  obtain_dep ⟨t', d', tag', hy⟩ := g
+  haveₛ⟨t, d, tag, hx⟩ := h
+  haveₛ⟨t', d', tag', hy⟩ := g
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
   rcases hx with h | h | h <;> rcases hy with g | g | g
   · balance [h.2.trans]
@@ -167,8 +168,8 @@ private theoremₛ Ra_sp_exec_d.unique_l (Z) {A α C L p n V W R j x y q}
   · exact (Nat.succ_ne_succ_iff.mpr Nat.zero_ne_one (num_injective_l k h.1 g.1)).elim
   · exact (Nat.succ_ne_zero 1 (num_injective_l k h.1 g.1)).elim
   · exact (Nat.succ_ne_succ_iff.mpr Nat.zero_ne_one (num_injective_l k g.1 h.1)).elim
-  · obtain_dep ⟨_, a, i, w, e, b, s, u, c, fw, fs, eu, low, params, val⟩ := h
-    obtain_dep ⟨_, a', i', w', e', b', s', u', c', fw', fs', eu', _, params', val'⟩ := g
+  · haveₛ⟨_, a, i, w, e, b, s, u, c, fw, fs, eu, low, params, val⟩ := h
+    haveₛ⟨_, a', i', w', e', b', s', u', c', fw', fs', eu', _, params', val'⟩ := g
     obtain ⟨rfl, rfl, rfl, rfl⟩ := c.inj_l c'
     have eb := fw.2.1.eq Z.1 fw'.2.1
     subst b'
@@ -205,7 +206,7 @@ theoremₛ ra_sp_program_unique_l (Z) {ω A α C L p n P B R V W}
     chaseₛ [fp] at j as ⟨q, _, jq⟩
     apply (hv j x q jx jq).unique_l Z oa ord (hw' j y q jy jq)
     intro l a b low la lb
-    obtain_dep ⟨s, v, ls, jv, sv⟩ := low
+    haveₛ⟨s, v, ls, jv, sv⟩ := low
     have eq := fr.1.2 j v r jv jr
     exact ih r rm l (by chaseₛ) s (eq ▸ sv) ls a b la lb
   have same {i x y} (ix : Rd_entry_d i x V) (iy : Rd_entry_d i y W) : x = y := by

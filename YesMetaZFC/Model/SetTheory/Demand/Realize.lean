@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Demand.Reply
 import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.Model.SetTheory.Demand.NodeScope
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 指定待回应标签的实际后继秩界
 
@@ -29,7 +30,7 @@ theoremₛ Td_alphabet_d.pending_rank_two_l
   obtain ⟨Z₁,r₁⟩ := ZF.v_exists_l I hZF oβ
   haveₛ pow₁ := ZF.v_successor_l via [rank]
   haveₛ pow₂ := ZF.v_successor_l via [target]
-  obtain_dep ⟨a,b,ha,hb,hp⟩ := pair
+  haveₛ⟨a,b,ha,hb,hp⟩ := pair
   have ha₁ : M.mem a Z₁ := (pow₁ a).mpr (fun y hy => ((ha y).mp hy).symm ▸ hkZ)
   have hb₁ : M.mem b Z₁ := (pow₁ b).mpr (fun y hy =>
     ((hb y).mp hy).elim (fun eq => eq.symm ▸ hkZ) (fun eq => eq.symm ▸ hzZ))
@@ -51,7 +52,7 @@ theoremₛ Td_alphabet_d.pending_rank_l
 theoremₛ Td_alphabet_d.pending_pair_two_l
     {ω α β γ Z W S U₁ U₂ k z}
     (alphabet rank hS above hk hz first second target) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
-  obtain_dep ⟨p,pair⟩ := (I).total k z
+  haveₛ⟨p,pair⟩ := (I).total k z
   exact ⟨p,by balance [alphabet.pending_rank_two_l] ,pair⟩
 
 /-- 原指定字母实际生成 pending 对及其所属证明，供完整旧类型工厂直接使用。 -/
@@ -59,7 +60,7 @@ theoremₛ Td_alphabet_d.pending_pair_l
     {ω α β γ η Z W S U₁ U₂ k z}
     (alphabet rank hS above hk hz first second third)
     (target : V_d I η W) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
-  obtain_dep ⟨p,pair⟩ := (I).total k z
+  haveₛ⟨p,pair⟩ := (I).total k z
   exact ⟨p,by balance [alphabet.pending_rank_l] ,pair⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -106,7 +107,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
         apply (sat e).mpr
         intro _
         have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
-        obtain_dep ⟨q,sq,hq⟩ := hw.1.2 e he
+        haveₛ⟨q,sq,hq⟩ := hw.1.2 e he
         obtainₛ r, fr, points := ⟪q ↦ S⟫ using I
         have cut f : M.IsRestrictionOf I e f e := ⟨(tg_graph_empty_l I empty).1.1,
           fun i x => iff_of_false (fun ⟨p,_,hp⟩ => empty p hp) (fun h => empty i h.1)⟩
@@ -121,16 +122,16 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
         apply (sat j).mpr
         intro jk
         have ik : M.MemberSubset i k := fun x hx => jk x ((succ x).mpr (Or.inl hx))
-        obtain_dep ⟨d,q,r,a₀,b₀,add,sq,hq,fr,root,ra,rb,groups⟩ := (sat i).mp ih ik
+        haveₛ⟨d,q,r,a₀,b₀,add,sq,hq,fr,root,ra,rb,groups⟩ := (sat i).mp ih ik
         obtainₛ a₁, ra₁ := ⟪a ↾ j⟫ using I
         obtainₛ b₁, rb₁ := ⟪b ↾ j⟫ using I
-        obtain_dep ⟨x,_,pa,pairA,paA⟩ := fa.2.2 i (jk i succ.predecessor_mem)
-        obtain_dep ⟨y,_,pb,pairB,pbB⟩ := fb.2.2 i (jk i succ.predecessor_mem)
-        obtain_dep ⟨q₁,sq₁,hq₁⟩ := hw.1.2 q hq
-        obtain_dep ⟨q₂,sq₂,hq₂⟩ := hw.1.2 q₁ hq₁
+        haveₛ⟨x,_,pa,pairA,paA⟩ := fa.2.2 i (jk i succ.predecessor_mem)
+        haveₛ⟨y,_,pb,pairB,pbB⟩ := fb.2.2 i (jk i succ.predecessor_mem)
+        haveₛ⟨q₁,sq₁,hq₁⟩ := hw.1.2 q hq
+        haveₛ⟨q₂,sq₂,hq₂⟩ := hw.1.2 q₁ hq₁
         have oq := hw.members_areOrdinals (ZF.modelsKP hZF) q hq
-        obtain_dep ⟨r₁,fr₁,g₁⟩ := td_tuple_append_l (ZF.modelsKP hZF) oq sq₁ fr (ha pa paA)
-        obtain_dep ⟨r₂,fr₂,g₂⟩ := td_tuple_append_l (ZF.modelsKP hZF)
+        haveₛ⟨r₁,fr₁,g₁⟩ := td_tuple_append_l (ZF.modelsKP hZF) oq sq₁ fr (ha pa paA)
+        haveₛ⟨r₂,fr₂,g₂⟩ := td_tuple_append_l (ZF.modelsKP hZF)
           (hw.members_areOrdinals (ZF.modelsKP hZF) q₁ hq₁) sq₂ fr₁ (hb pb pbB)
         have hd := hw.transitive (ZF.modelsKP hZF) q hq d sq.predecessor_mem
         have odd : ¬ Gm_even_d I ω q := fun even =>
@@ -138,7 +139,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
         haveₛ groups₂ := groups.append_pair_l via [td_restrict_next_l (ZF.modelsKP hZF) fa.1 succ ra ra₁ pairA paA,
           td_restrict_next_l (ZF.modelsKP hZF) fb.1 succ rb rb₁ pairB pbB]
         have oi := hw.members_areOrdinals (ZF.modelsKP hZF) i hi
-        obtain_dep ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I j oi
+        haveₛ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I j oi
         haveₛ next := Structure.natural_add_left_successor via []
         have ep := next.eq hZF.1 sq
         have twice : M.IsOrdinalAddition I q₁ j j :=
@@ -146,7 +147,7 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
         exact_pack ⟨q₁,q₂,r₂,a₁,b₁,twice,sq₂,hq₂,fr₂,
           (g₂ e S).mpr (Or.inl ((g₁ e S).mpr (Or.inl root))),ra₁,rb₁,groups₂⟩
     exact fun i hi => (sat i).mp (induction i hi)
-  obtain_dep ⟨d,q,r,a₀,b₀,add,sq,hq,fr,root,ra,rb,groups⟩ := build k hk (fun _ h => h)
+  haveₛ⟨d,q,r,a₀,b₀,add,sq,hq,fr,root,ra,rb,groups⟩ := build k hk (fun _ h => h)
   have self f Y (ff : M.IsSetFunctionFromTo I f k Y) : M.IsRestrictionOf I f f k :=
     ⟨ff.1.1,fun i x => ⟨fun h => ⟨by chaseₛ,h⟩,fun h => h.2⟩⟩
   have ea := ra.eq hZF.1 (self a A fa)
@@ -159,8 +160,8 @@ theoremₛ td_tuple_pending_l {ω e k X S a b A B p α}
     (hw empty hk fa fb hS ha hb)
     (hp : M.mem p X) (hα : M.mem α X) :
     ∃ d q h m r, Td_record_d I ω e k X S a b p α d q h m r := by
-  obtain_dep ⟨d,q,r₀,add,sq,hq,fr₀,root,groups⟩ := td_tuple_prefix_l hZF hw empty hk fa fb hS ha hb
-  obtain_dep ⟨h,m,r,record,_⟩ := fillₛ td_record_append_l .. hw empty hq add sq fr₀ root groups hp hα
+  haveₛ⟨d,q,r₀,add,sq,hq,fr₀,root,groups⟩ := td_tuple_prefix_l hZF hw empty hk fa fb hS ha hb
+  haveₛ⟨h,m,r,record,_⟩ := td_record_append_l .. hw empty hq add sq fr₀ root groups hp hα
   balance via []
 
 /-- 同一实际记录立即产生完整类型及完整 pending 查询成员。 -/
@@ -181,13 +182,13 @@ theoremₛ tt_demand_tuple_realize_l
       Td_pending_query_d I ω A e m q U D k query ∧ M.mem query T ∧
       Td_node_query_d I ω e m q U D s k check ∧ M.mem check T := by
   have trans := v_transitive_l I rank
-  obtain_dep ⟨d,q,h,m,r,record⟩ := td_tuple_pending_l hZF hw empty hk fa fb hS
+  haveₛ⟨d,q,h,m,r,record⟩ := td_tuple_pending_l hZF hw empty hk fa fb hS
     (trans a ha) (trans b hb) hp hα
-  obtain_dep ⟨D,T,query,actual,read,member⟩ := tt_demand_pending_realize_l hZF hw record.finite
+  haveₛ⟨D,T,query,actual,read,member⟩ := tt_demand_pending_realize_l hZF hw record.finite
     (record.tuple.bound_l record.root).1 (record.tuple.bound_l record.pending).1
     rank model record.tuple point constants hwU hAU hkU record.root record.pending
     space tree pair triple alphabet chosen pending
-  obtain_dep ⟨check,checkQuery⟩ := tt_demand_node_query_l hZF hw record.finite
+  haveₛ⟨check,checkQuery⟩ := tt_demand_node_query_l hZF hw record.finite
     (record.tuple.bound_l record.pending).1 record.root_before actual.pool hsU hkU
   exact_pack ⟨d,q,h,m,r,D,T,query,check,record,actual,read,member,checkQuery,
     (checkQuery.2 c X R r δ T S model trans actual record.root).mpr
@@ -225,8 +226,8 @@ theoremₛ td_reply_realize_l
       Td_node_query_d I ω e m q U D s k qn ∧ M.mem qn w ∧
       Tg_bound_query_d I ω e h m U D qb ∧ M.mem qb w ∧
       Tg_height_query_d I ω h m U D qh ∧ M.mem qh w := by
-  obtain_dep ⟨Z,hZ,hS⟩ := bound.2.2
-  obtain_dep ⟨β₁,β₂,s₁,s₂,s₃⟩ := height
+  haveₛ⟨Z,hZ,hS⟩ := bound.2.2
+  haveₛ⟨β₁,β₂,s₁,s₂,s₃⟩ := height
   have oη := v_ordinal_l I rank
   have hβ₁ := oη.transitive β₂ s₃.predecessor_mem β₁ s₂.predecessor_mem
   have hβ := oη.transitive β₁ hβ₁ β s₁.predecessor_mem
@@ -237,20 +238,20 @@ theoremₛ td_reply_realize_l
   haveₛ labels := node.aux_labels_rank_l via []
   have ha := lower a ((next a).mpr labels.1)
   have hb := lower b ((next b).mpr labels.2)
-  obtain_dep ⟨p,hp,cp⟩ := fillₛ alphabet.pending_pair_l via []
+  haveₛ⟨p,hp,cp⟩ := alphabet.pending_pair_l via []
   have ranges := alphabet.node_l I hZF.1 node
   have fa : M.IsSetFunctionFromTo I a k U₁ := ⟨node.2.1.1,node.2.1.2,
     fun i hi => ((node.2.1.2 i).mp hi).imp fun x hx => ⟨ranges.1 i x hx,hx⟩⟩
   have fb : M.IsSetFunctionFromTo I b k U₂ := ⟨node.2.2.1.1,node.2.2.1.2,
     fun i hi => ((node.2.2.1.2 i).mp hi).imp fun x hx => ⟨ranges.2 i x hx,hx⟩⟩
   haveₛ hδ := ZF.v_ordinal_mem_l via [oη.transitive β hβ δ bound.2.1]
-  obtain_dep ⟨d,q,h,m,r,D,w,qp,qn,record,actual,pending,hqp,nodeQuery,hqn⟩ :=
+  haveₛ⟨d,q,h,m,r,D,w,qp,qn,record,actual,pending,hqp,nodeQuery,hqn⟩ :=
     tt_demand_tuple_realize_l hZF hw empty hk rank model fa fb (small S hS) ha hb hp
       (ZF.v_ordinal_mem_l I hZF rank hβ) hδ constants hwU hAU hkU hsU node
       space tree pair triple alphabet chosen cp
-  obtain_dep ⟨qb,bq⟩ := tt_bound_query_l hZF hw (record.tuple.bound_l record.root).1
+  haveₛ⟨qb,bq⟩ := tt_bound_query_l hZF hw (record.tuple.bound_l record.root).1
     record.height_end.predecessor_mem hwU actual.pool
-  obtain_dep ⟨qh,hq⟩ := tt_height_query_l hZF hw record.height_end.predecessor_mem actual.pool
+  haveₛ⟨qh,hq⟩ := tt_height_query_l hZF hw record.height_end.predecessor_mem actual.pool
   exact_pack ⟨p,d,q,h,m,r,D,w,qp,qn,qb,qh,cp,record,actual,pending,hqp,nodeQuery,hqn,bq,
     by balance [Iff.mpr, bq.2, record.root, record.height] ,hq,
     (hq.2 η Y c R r δ w β rank model actual record.height).mpr ⟨β₁,β₂,s₁,s₂,s₃⟩⟩

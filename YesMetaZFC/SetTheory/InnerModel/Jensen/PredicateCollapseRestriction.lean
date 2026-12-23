@@ -36,7 +36,7 @@ theoremₛ rw_restrict_l (tz : M.TransitiveSet Z₀) (iso : Mc_iso_d H Z₀ F)
   have out x y (xy : Rd_entry_d x y G) :=
     (iso.member x V y T (edge xy) vt).mp (uv x (fn.bound_l xy).1)
   have onto y (yt : M.mem y T) : ∃ x, Rd_entry_d x y G := by
-    obtain_dep ⟨x,xy⟩ := iso.onto y (tz _ (iso.function.bound_l vt).2 y yt)
+    haveₛ⟨x,xy⟩ := iso.onto y (tz _ (iso.function.bound_l vt).2 y yt)
     have xv := (iso.member x V y T xy vt).mpr yt
     exact ⟨x,(res.2 x y).mpr ⟨(low x xv).mp (iso.function.bound_l xy).1,xy⟩⟩
   have restricted : Mc_iso_d U T G :=

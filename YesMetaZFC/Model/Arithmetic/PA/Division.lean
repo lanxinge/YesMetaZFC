@@ -45,7 +45,7 @@ theoremₛ exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   · refine ⟨zero_l ℳ, zero_l ℳ, ?_, hd₁⟩
     balance [Eq.trans, Q.add_zero_m, zero_mul_m, PA.qf_models_m]
   · intro n hn
-    obtain_dep ⟨q, r, h, hr⟩ := hn
+    haveₛ⟨q, r, h, hr⟩ := hn
     rcases le_cases_m (PA.qf_models_m hPA) hr with hr | hr
     · refine ⟨succ_l q, zero_l ℳ, ?_, hd₁⟩
       calc
@@ -93,7 +93,7 @@ theoremₛ divisor_ne_zero_m (hPA)
 
 theoremₛ exists_unique_m (hPA n d hd) :
     ∃ q r, graph_l n d q r ∧ ∀ a b, graph_l n d a b → a = q ∧ b = r := by
-  obtain_dep ⟨q, r, h⟩ := exists_m hPA n d hd
+  haveₛ⟨q, r, h⟩ := exists_m hPA n d hd
   exact ⟨q, r, h, fun a b h₁ => unique_m hPA h₁ h⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Division

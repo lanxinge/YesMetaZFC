@@ -42,25 +42,25 @@ theoremₛ dj_local_structure_l {t} (wt : M.mem ω t.val) (reg : D.IsRegularCard
   letₛ o := ⟪ωₛ[D]⟫ via W
   have eq : o.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have ot : D.mem o t := Eq.mpr (congrArg (fun x => M.mem x t.val) eq) wt
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W reg.isCardinal
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W reg.isCardinal
   have abs := dj_region_l Z hw hh
   have enter x (h : Dj_hered_d k ω t.val x) : ∃ y : D.Domain, Hmem_d J t y ∧ y.val = x := by
     have xh := (abs x).mpr h
     let y : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
     exact ⟨y, (hh y).mp xh, rfl⟩
   rcases dj_local_seed_l (dj_core_zfc_l C hw) ho ot reg with ⟨B, low, all⟩ | ⟨P, V, it, cover⟩
-  · obtain_dep ⟨T, i, tc, it, size⟩ := low
+  · haveₛ⟨T, i, tc, it, size⟩ := low
     have trace := tc.image_l (ZF.models_kpi_l W) K e im.inj im.full
     refine .inl ⟨i.val, T.val, it, trace.1, dj_core_small_l Z hw size, B.val, trace, fun x hx => ?_⟩
-    obtain_dep ⟨y, hy, rfl⟩ := enter x hx
+    haveₛ⟨y, hy, rfl⟩ := enter x hx
     exact (im.dj_construct_l W Z (s := B) (x := y)).mp (all y hy (dj_core_internal_l Z hw ho y))
   · refine .inr ⟨P.val, V.val, P.property, V.property, ?_, fun x hx => ?_⟩
     · intro a oa
       let i : D.Domain := ⟨a, dj_core_ordinal_l Z a oa⟩
-      obtain_dep ⟨L, Q, G, N, F, rec⟩ := it i ((KP.kp_ord_image_l l k e im.inj im.full).mpr oa)
+      haveₛ⟨L, Q, G, N, F, rec⟩ := it i ((KP.kp_ord_image_l l k e im.inj im.full).mpr oa)
       exact ⟨L.val, Q.val, G.val, N.val, F.val,
         (dj_history0_iff_l k).mpr (((dj_history0_iff_l l).mp rec).image_l l k e im.inj im.full)⟩
-    · obtain_dep ⟨y, hy, rfl⟩ := enter x hx
+    · haveₛ⟨y, hy, rfl⟩ := enter x hx
       exact cover y hy (dj_core_internal_l Z hw ho y)
 
 /-- 同一个传递底集精确给出每个中间不可数基数处的遗传片段。 -/
@@ -72,21 +72,21 @@ theoremₛ Dj_local_seed_d.level_l .. {i T} (wt)
   letₛ o := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have ot : D.mem o t := Eq.mpr (congrArg (fun x => M.mem x t.val) eq) wt
-  obtain_dep ⟨B, tc, all⟩ := seed.2.2
+  haveₛ⟨B, tc, all⟩ := seed.2.2
   let a : D.Domain := ⟨B, seed.2.1.1.transitive_l Z tc.2.1⟩
   have low : Dj_hered_d k ω t.val B := ⟨T, i, it, tc.1, tc.2.1, seed.2.1⟩
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W ct
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W ct
   have abs := dj_region_l Z hw hh
   have small := (hh a).mp ((abs _).mpr low)
-  obtain_dep ⟨S, sc⟩ := ZF.tc_exists_l J W a
+  haveₛ⟨S, sc⟩ := ZF.tc_exists_l J W a
   have st : S.val = T := tc_unique_l Z.1 (sc.image_l (ZF.models_kpi_l W) K e im.inj im.full) tc
-  obtain_dep ⟨X, lx⟩ := Relative.ja_value_exists_l S (ZF.models_kpi_l W) t
+  haveₛ⟨X, lx⟩ := Relative.ja_value_exists_l S (ZF.models_kpi_l W) t
   have xh : X = H := by
     apply W.1.eq_of_same_members
     intro y
     refine (dj_seed_bound_l (dj_core_zfc_l C hw) ho ot ct small (x := y) sc lx).trans
       ⟨fun p => (hh y).mpr p.1, fun h => ⟨(hh y).mp h, ?_⟩⟩
-    obtain_dep ⟨R, r, rt, rest⟩ := (abs _).mp h
+    haveₛ⟨R, r, rt, rest⟩ := (abs _).mp h
     exact (im.dj_construct_l W Z (s := a) (x := y)).mpr (all _ ⟨R, r, sub r rt, rest⟩)
   subst X
   have raw := Relative.ja_value_image_l e im.inj im.full lx
@@ -110,17 +110,17 @@ include hw
 theoremₛ Dj_hered_d.rank_l {t} {R} (ct : D.IsCardinal J t) (rank : V_d I t.val R)
     (hx : Dj_hered_d k ω t.val x) : M.mem x R := by
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨B, rb⟩ := ZF.v_exists_l J W ct.1
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W ct
+  haveₛ⟨B, rb⟩ := ZF.v_exists_l J W ct.1
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W ct
   have xh := (dj_region_l Z hw hh x).mpr hx
   let y : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
-  obtain_dep ⟨T, i, tc, it, sm⟩ := (hh y).mp xh
+  haveₛ⟨T, i, tc, it, sm⟩ := (hh y).mp xh
   exact (rk_image_mem_l W Z e im.inj im.full rb rank y).mp
     (ZF.rk_transitive_bound_l J W tc.1 ct it sm rb y tc.2.1)
 
 theoremₛ Dj_local_stage_d.lower_l .. (ct)
     (stage : Dj_local_stage_d k ω t.val Y U) (hx) : Dj_lower_d k x := by
-  obtain_dep ⟨R, rank⟩ := ZF.v_exists_l I Z (stage.2.2.1.stage_l Z).ordinal
+  haveₛ⟨R, rank⟩ := ZF.v_exists_l I Z (stage.2.2.1.stage_l Z).ordinal
   exact .inr ⟨t.val, Y, U, R, stage.2.2.1, rank, stage.2.2.2 x hx, hx.rank_l Z hw ct rank⟩
 
 end YesMetaZFC.SetTheory.InnerModel

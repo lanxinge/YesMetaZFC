@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateWellFoundedImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSequences
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedNormal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 给定高函数表的低隶属关系
 
@@ -43,8 +44,8 @@ theoremₛ ew_link_delta_l {l} (d S T h D w : Term l) : (ew_link_m d S T h D w).
 
 theoremₛ Ew_tag_d.unique_l (l : M.Models KP) (fn : M.IsSetFunction (kp_pair_l l) h)
     (px : Ew_tag_d d S T h p x) (py : Ew_tag_d d S T h p y) : x = y := by
-  obtain_dep ⟨_,i,_,t,_,it,f,_,a,_,eq⟩ := px
-  obtain_dep ⟨yt,j,_,s,_,js,g,_,b,sy,_⟩ := py
+  haveₛ⟨_,i,_,t,_,it,f,_,a,_,eq⟩ := px
+  haveₛ⟨yt,j,_,s,_,js,g,_,b,sy,_⟩ := py
   chaseₛ
 
 def Ew_links_d (d S T h D R : M.Domain) : Prop :=
@@ -56,14 +57,14 @@ theoremₛ Ew_links_d.well_founded_l (fn : M.IsSetFunction I h)
   intro U _ ne
   obtainₛ B,read := ⟪x ∈ T | ∃ p ∈ U, Ew_tag_d(d,S,T,h,p,x)⟫
   by_cases pos : ∃ x, M.mem x B
-  · obtain_dep ⟨x,xb,min⟩ := KP.mem_minimal_exists_d k pos
-    obtain_dep ⟨_,p,pu,px⟩ := (read x).mp xb
+  · haveₛ⟨x,xb,min⟩ := KP.mem_minimal_exists_d k pos
+    haveₛ⟨_,p,pu,px⟩ := (read x).mp xb
     refine ⟨p,pu,fun q qu qp => ?_⟩
-    obtain_dep ⟨_,_,y,z,qy,pz,yz⟩ := (rel q p).mp qp
+    haveₛ⟨_,_,y,z,qy,pz,yz⟩ := (rel q p).mp qp
     exact min y ((read y).mpr ⟨qy.1,q,qu,qy⟩) (pz.unique_l k fn px ▸ yz)
-  · obtain_dep ⟨p,pu⟩ := ne
+  · haveₛ⟨p,pu⟩ := ne
     refine ⟨p,pu,fun q qu qp => ?_⟩
-    obtain_dep ⟨_,_,y,_,qy,_⟩ := (rel q p).mp qp
+    haveₛ⟨_,_,y,_,qy,_⟩ := (rel q p).mp qp
     exact pos ⟨y,(read y).mpr ⟨qy.1,q,qu,qy⟩⟩
 
 include Z in
@@ -72,22 +73,22 @@ theoremₛ ew_links_l (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d A b V)
     (sv : M.mem S V) (dv : M.mem D V) (tx : M.mem T X) (hx : M.mem h X) :
     ∃ R, M.mem R V ∧ Ew_links_d d S T h D R := by
   have cl := (ja_value_closed_l K ob lv).1
-  obtain_dep ⟨P,pv,prod⟩ := ja_prod_l k cl dv dv
+  haveₛ⟨P,pv,prod⟩ := ja_prod_l k cl dv dv
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ set! (w d S T h D) ⟪⌜ew_link_m⌝ₚ(d, S, T, h, D, w)⟫
     delta0 := deltaₛ ew_link_delta_l .. }
   let η : Env M 5 := ⟨fun i => [d,S,T,h,D].get i,fun _ => X⟩
   have sat p : φ.denote η p ↔ Ew_link_d d S T h D p := readₛ ew_link_sat_l Z.1 ..
   have vx := agree.sub
-  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z oa lx (vx _ pv) φ η (by rowₛ [vx _ agree.index, vx _ sv, tx, hx, vx _ dv])
+  haveₛ⟨R,rx,read⟩ := ja_separation_l Z oa lx (vx _ pv) φ η (by rowₛ [vx _ agree.index, vx _ sv, tx, hx, vx _ dv])
   refine ⟨R,agree.subset_l k cl (ja_value_closed_l K oa lx).1 pv rx
     (fun p h => ((read p).mp h).1),fun p q => ⟨?_,?_⟩⟩
   · rintro ⟨w,tag,wr⟩
-    obtain_dep ⟨a,ad,c,cd,ac,x,_,y,_,hit⟩ := (sat w).mp ((read w).mp wr).2
+    haveₛ⟨a,ad,c,cd,ac,x,_,y,_,hit⟩ := (sat w).mp ((read w).mp wr).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag ac
     balance via []
   · rintro ⟨pd,qd,x,y,px,qy,xy⟩
-    obtain_dep ⟨w,tag⟩ := I.total p q
+    haveₛ⟨w,tag⟩ := I.total p q
     exact ⟨w,tag,(read w).mpr ⟨(prod w).mpr ⟨p,pd,q,qd,tag⟩,
       (sat w).mpr ⟨p,pd,q,qd,tag,x,px.1,y,qy.1,px,qy,xy⟩⟩⟩
 

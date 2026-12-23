@@ -29,7 +29,7 @@ theoremₛ kh_truth_restrict_l {A A'} {P Q}
     · rintro ⟨x,px,h⟩
       exact ⟨x,sub x px,by balance [Iff.mp, ih, Fin.cases]⟩
     · intro yes
-      obtain_dep ⟨x,px,h⟩ := recover φ v pv yes
+      haveₛ⟨x,px,h⟩ := recover φ v pv yes
       exact ⟨x,px,by balance [Iff.mpr, ih, Fin.cases]⟩
 
 variable (Z : M.Models ZF)
@@ -57,18 +57,18 @@ theoremₛ kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J}
   classical
   have Breal r := (ba.2 r).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   chaseₛ as wY : M.mem ω Y
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
   have zY := trY ω wY z zw
   have ty := iterate.native_models_l Z hw src.1 dst.1 theory
-  obtain_dep ⟨kY,weak,_,_,th,_⟩ := fillₛ il_source_theory_l via [ty]
+  haveₛ⟨kY,weak,_,_,th,_⟩ := il_source_theory_l via [ty]
   haveₛ alg := th.algebra_l via [kp]
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
   chaseₛ as lY : M.mem L Y
   chaseₛ as jY : M.mem J Y
-  obtain_dep ⟨f,g,fY,gY,index⟩ := kc_index_native_l Z dst trY weak.sep hw wY lY jY prod table
+  haveₛ⟨f,g,fY,gY,index⟩ := kc_index_native_l Z dst trY weak.sep hw wY lY jY prod table
   have code x (hx : Kh_counted_in_d Y ω x) : ∃ b, M.mem b Y ∧ M.mem b B ∧ Kh_name_d ω z f g b x := by
-    obtain_dep ⟨T,tY,h,hY,cover⟩ := hx
-    obtain_dep ⟨b,bY,bf,D,F,_,_,cert⟩ := kc_encode_native_l Z dst trY weak.sep alg hw hz zw
+    haveₛ⟨T,tY,h,hY,cover⟩ := hx
+    haveₛ⟨b,bY,bf,D,F,_,_,cert⟩ := kc_encode_native_l Z dst trY weak.sep alg hw hz zw
       wY lY fY gY tY hY prod index cover
     exact_pack ⟨b,bY,(Breal b).mpr bf,D,T,F,cert⟩
   apply kh_truth_restrict_l (fun x ⟨T,_,h,_,c⟩ => ⟨T,h,c⟩)
@@ -91,12 +91,12 @@ theoremₛ kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J}
   have uY : ∀ i, M.mem (u i) Y := Fin.cases fY (Fin.cases gY fun i => (br i).1)
   have uB : ∀ i, M.mem (u i) B :=
     Fin.cases ((Breal f).mpr index.fst) (Fin.cases ((Breal g).mpr index.snd) fun i => (br i).2.1)
-  obtain_dep ⟨c,cY,cB,y⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
+  haveₛ⟨c,cY,cB,y⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
     wX lX jX cc prod fn table realsX row u uY uB full
   have valid := (kc_guard_truth_l u p q c).mp y.1
-  obtain_dep ⟨D,T,F,x,dY,tY,FY,xY,cert⟩ := kc_collapse_native_l Z dst trY kY weak.sep hw dc hz zw
+  haveₛ⟨D,T,F,x,dY,tY,FY,xY,cert⟩ := kc_collapse_native_l Z dst trY kY weak.sep hw dc hz zw
     wY lY fY gY cY prod index.fst index.snd Breal valid
-  obtain_dep ⟨h,hY,cover⟩ := fillₛ kc_iso_cover_in_l via []
+  haveₛ⟨h,hY,cover⟩ := kc_iso_cover_in_l via []
   let u' : Fin ((n+2)+1) → M.Domain := Fin.cases c u
   let w' : Fin (n+1) → M.Domain := Fin.cases x w
   have idx : Kc_index_d I ω (u' p.succ) (u' q.succ) := index

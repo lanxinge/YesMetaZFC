@@ -22,17 +22,17 @@ theoremₛ oc_shift_block_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     ∃ i W, M.mem i κ ∧ M.mem δ i ∧ M.IsLimitOrdinal i ∧ M.CardinalLessOrEqual I W ω ∧
       ∀ x, M.mem x W ↔ M.mem x i ∧ ¬ M.mem x δ := by
   have ok := reg.isCardinal.1
-  obtain_dep ⟨α,oa,sc⟩ := KP.ordinal_successor_l k ok
-  obtain_dep ⟨e,h,kk⟩ := ot_cardinal_tail_l I Z reg dk sc
+  haveₛ⟨α,oa,sc⟩ := KP.ordinal_successor_l k ok
+  haveₛ⟨e,h,kk⟩ := ot_cardinal_tail_l I Z reg dk sc
   have ka := sc.predecessor_mem
   have wa := oa.transitive κ ka ω wk
-  obtain_dep ⟨i,_,wi⟩ := h.inject.1.2.2 ω wa
+  haveₛ⟨i,_,wi⟩ := h.inject.1.2.2 ω wa
   have ik := (h.order ω κ i κ wi kk).mp wk
   obtain ⟨z,zero,zw⟩ := hw.1.1
-  obtain_dep ⟨u,_,zu⟩ := h.inject.1.2.2 z (oa.transitive ω wa z zw)
+  haveₛ⟨u,_,zu⟩ := h.inject.1.2.2 z (oa.transitive ω wa z zw)
   obtain rfl := h.root_l (oa.transitive κ ka δ dk) zero zu
   have low := oa.transitive ω wa
-  obtain_dep ⟨W,im⟩ := ev_image_l I Z h.inject.1 low
+  haveₛ⟨W,im⟩ := ev_image_l I Z h.inject.1 low
   have small := im.size_l I Z h.inject.1 low (hw.isOrdinal k) (ZF.exists_inclusionInjection Z I (fun _ t => t))
   refine ⟨i,W,ik,(h.order z ω δ i zu wi).mp zw,(h.limit_l k oa (hw.isLimitOrdinal k) wi).1,small,?_⟩
   intro x
@@ -41,7 +41,7 @@ theoremₛ oc_shift_block_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     exact ⟨(h.order j ω x i jx wi).mp jw,fun xd => zero j ((h.order j z x δ jx zu).mpr xd)⟩
   · rintro ⟨xi,xd⟩
     have xk := ok.transitive i ik x xi
-    obtain_dep ⟨j,jx⟩ := (h.range x).mpr ⟨oa.transitive κ ka x xk,
+    haveₛ⟨j,jx⟩ := (h.range x).mpr ⟨oa.transitive κ ka x xk,
       (ok.compare_eq_l Z.1 dk xk).imp_right (fun t => t.resolve_right xd)⟩
     exact ⟨j,(h.order j ω x i jx wi).mpr xi,jx⟩
 
@@ -65,20 +65,20 @@ theoremₛ oc_support_min_l (hw reg)
       ∃ q, M.mem q R ∧ Ev_image_d I f q p) :
     ∃ p, M.mem p R ∧ M.MemberSubset p i := by
   have ok := reg.isCardinal.1
-  obtain_dep ⟨p,pr,least⟩ := fillₛ op_least_l via []
+  haveₛ⟨p,pr,least⟩ := op_least_l via []
   obtain ⟨fin,pk⟩ := fam p pr
   refine ⟨p,pr,?_⟩
   intro x xp
   apply Classical.byContradiction
   intro xi
   obtainₛ S,t := ⟪b ∈ p | b ∉ i⟫
-  obtain_dep ⟨b,bs,first⟩ := ok.least_eq_l Z.1 (fun b bs => pk b ((t b).mp bs).1)
+  haveₛ⟨b,bs,first⟩ := ok.least_eq_l Z.1 (fun b bs => pk b ((t b).mp bs).1)
     ⟨x,(t x).mpr ⟨xp,xi⟩⟩
   obtain ⟨bp,bi⟩ := (t b).mp bs
   have bk := pk b bp
   have acc : Oc_acc_d i i := ⟨⟨δ,di,di⟩,fun z zi =>
     (lim.2.2 z zi).imp fun _ h => ⟨h.1,h.2,h.1⟩⟩
-  obtain_dep ⟨a,_,da,ai,bd⟩ := fillₛ oc_after_finite_l via []
+  haveₛ⟨a,_,da,ai,bd⟩ := oc_after_finite_l via []
   have ab := ((ok.compare_eq_l Z.1 ik bk).imp_right (fun h => h.resolve_right bi)).elim
     (fun eq => eq ▸ ai) (fun ib => (ok.mem bk).transitive i ib a ai)
   have av : Oc_avoid_d a b p := by
@@ -90,8 +90,8 @@ theoremₛ oc_support_min_l (hw reg)
     · exact KP.mem_irrefl_d k b (eq.symm ▸ yb)
     · exact KP.mem_irrefl_d k b ((ok.mem bk).transitive y yb b by')
   obtainₛ α,sc := ⟪succₛ(κ)⟫
-  obtain_dep ⟨f,_,_,s,_⟩ := ot_gap_reindex_l I Z reg ab bk sc
-  obtain_dep ⟨q,qr,im⟩ := pull da s pr av
+  haveₛ⟨f,_,_,s,_⟩ := ot_gap_reindex_l I Z reg ab bk sc
+  haveₛ⟨q,qr,im⟩ := pull da s pr av
   have move : ¬ M.PairMember I b b f := fun bb =>
     KP.mem_irrefl_d k b ((s.order_l I (s.move_l I) bb).mp ab)
   haveₛ lt := s.support_lt_l via [(fam q qr).2]

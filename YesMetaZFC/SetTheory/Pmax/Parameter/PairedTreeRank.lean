@@ -61,13 +61,13 @@ theoremₛ ka_branch_prefix_l {ω P Q s t n f g x}
   have add {h v a b} (sub : M.MemberSubset h v) : Rd_entry_d a b h → Rd_entry_d a b v :=
     fun ⟨r,c,hr⟩ => ⟨r,c,sub r hr⟩
   chaseₛ [xf.1] at i as ⟨a,ha,ia⟩
-  obtain_dep ⟨p',b,ip',pb⟩ := (xf.2 i a).mp ia
-  obtain_dep ⟨q',c,iq',qc⟩ := (xg.2 i a).mp ia
+  haveₛ⟨p',b,ip',pb⟩ := (xf.2 i a).mp ia
+  haveₛ⟨q',c,iq',qc⟩ := (xg.2 i a).mp ia
   have ep := ff.1.2 i p' p ip' (add sf ip)
   have eq := fg.1.2 i q' q iq' (add tg iq)
   have pb : KPair_d M p a b := ep ▸ pb
   have qc : KPair_d M q a c := eq ▸ qc
-  obtain_dep ⟨u,hu,hb⟩ := (kpair_union_l M pb b).mpr (.inr rfl)
+  haveₛ⟨u,hu,hb⟩ := (kpair_union_l M pb b).mpr (.inr rfl)
   balance via [(kpair_union_l M qc c).mpr (.inr rfl)]
 
 end YesMetaZFC.SetTheory.Pmax
@@ -88,22 +88,22 @@ private theoremₛ ka_prefix_extension_l {ω P Q F G T U p r r'}
     (node : Ka_node_d ω P Q T U p) (pre : Ka_prefix_d T U p r)
     (edge : Ka_step_d ω P Q T U r r') (last : Ka_node_d ω P Q T U r') :
     ∃ q, Ka_node_d ω P Q T U q ∧ Ka_step_d ω P Q T U p q ∧ Ka_prefix_d T U q r' := by
-  obtain_dep ⟨s,hs,t,ht,n,nω,pt,sync⟩ := node
-  obtain_dep ⟨s₀,_,t₀,_,s₁,_,t₁,_,pt₀,rt,ss,tt⟩ := pre
-  obtain_dep ⟨s₂,_,t₂,_,s₃,hs₃,t₃,ht₃,rt₀,r't,step,step'⟩ := edge
-  obtain_dep ⟨v,_,w,_,m,mω,r't₀,last⟩ := last
+  haveₛ⟨s,hs,t,ht,n,nω,pt,sync⟩ := node
+  haveₛ⟨s₀,_,t₀,_,s₁,_,t₁,_,pt₀,rt,ss,tt⟩ := pre
+  haveₛ⟨s₂,_,t₂,_,s₃,hs₃,t₃,ht₃,rt₀,r't,step,step'⟩ := edge
+  haveₛ⟨v,_,w,_,m,mω,r't₀,last⟩ := last
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pt pt₀
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M rt rt₀
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M r't r't₀
-  obtain_dep ⟨l,lω,m₀,_,fl,fm,suc,sv⟩ := step
-  obtain_dep ⟨_,_,_,_,_,_,_,tw⟩ := step'
+  haveₛ⟨l,lω,m₀,_,fl,fm,suc,sv⟩ := step
+  haveₛ⟨_,_,_,_,_,_,_,tw⟩ := step'
   have em := (fn0_function_l kp fm).2.1.eq Z.1 (fn0_function_l kp last.1).2.1
   subst m₀
   have sf := fn0_function_l kp sync.1
   have nl : M.MemberSubset n l := fun i hi => by
-    obtain_dep ⟨a,_,r,h,rS⟩ := sf.2.2 i hi
+    haveₛ⟨a,_,r,h,rS⟩ := sf.2.2 i hi
     exact (fl.bound_l ⟨r,h,ss r rS⟩).1
-  obtain_dep ⟨j,sj,jω⟩ := hw.1.2 n nω
+  haveₛ⟨j,sj,jω⟩ := hw.1.2 n nω
   have jm : M.MemberSubset j m := fun i hi => ((sj i).mp hi).elim
     (fun il => (suc i).mpr (.inl (nl i il)))
     (fun e => by
@@ -128,7 +128,7 @@ private theoremₛ ka_prefix_extension_l {ω P Q F G T U p r r'}
   have tf := fn0_function_l kp sync.2.1
   have tt' := ds_prefix_mono_l I tf ft'.1
     ((ds_restrict_iff_l I tf (fn0_function_l kp last.2.1).1).mpr (fun x hx => tw x (tt x hx))) rt ord
-  obtain_dep ⟨q,qs⟩ := (I).total s' t'
+  haveₛ⟨q,qs⟩ := (I).total s' t'
   exact ⟨q,⟨s',st,t',tu,j,jω,qs,next⟩,
     ⟨s,hs,t,ht,s',st,t',tu,pt,qs,⟨n,nω,j,jω,sync.1,next.1,sj,ss'⟩,
       ⟨n,nω,j,jω,sync.2.1,next.2.1,sj,tt'⟩⟩,
@@ -143,31 +143,31 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
     ∃ x, Tp_projection_d I ω ω P F T x ∧ Tp_projection_d I ω ω Q G U x := by
   obtainₛ B, member := ⟪p ∈ D | ∃ q ∈ A, Ka_prefix_d(T, U, p, q)⟫
   have pruned p (hp : M.mem p B) : ∃ r, M.mem r B ∧ Ka_step_d ω P Q T U p r := by
-    obtain_dep ⟨pd,q,qa,pq⟩ := (member p).mp hp
-    obtain_dep ⟨q',q'a,e⟩ := next q qa
-    obtain_dep ⟨r,rn,step,pre⟩ := fillₛ ka_prefix_extension_l via [(nodes p).mp pd, (nodes q').mp (sub q' q'a)]
+    haveₛ⟨pd,q,qa,pq⟩ := (member p).mp hp
+    haveₛ⟨q',q'a,e⟩ := next q qa
+    haveₛ⟨r,rn,step,pre⟩ := ka_prefix_extension_l via [(nodes p).mp pd, (nodes q').mp (sub q' q'a)]
     exact ⟨r,(member r).mpr ⟨(nodes r).mpr rn,q',q'a,pre⟩,step⟩
   obtainₛ E, _rel, edges := ⟪p, q ∈ B | Ka_step_d(ω, P, Q, T, U, p, q)⟫ using I
-  obtain_dep ⟨o,ho,oω⟩ := hw.1.1
-  obtain_dep ⟨r,ra⟩ := ne
-  obtain_dep ⟨s,st,t,tu,n,_,rpair,_⟩ := (nodes r).mp (sub r ra)
+  haveₛ⟨o,ho,oω⟩ := hw.1.1
+  haveₛ⟨r,ra⟩ := ne
+  haveₛ⟨s,st,t,tu,n,_,rpair,_⟩ := (nodes r).mp (sub r ra)
   have empty : M.MemberSubset o s ∧ M.MemberSubset o t := ⟨fun a ha => (ho a ha).elim,fun a ha => (ho a ha).elim⟩
   have oT := tree.2 s st o ((space o).mpr ⟨o,oω,ds_empty_fun_l I ho⟩) empty.1
   have oU := tree'.2 t tu o ((space' o).mpr ⟨o,oω,ds_empty_fun_l I ho⟩) empty.2
-  obtain_dep ⟨p,pt⟩ := (I).total o o
+  haveₛ⟨p,pt⟩ := (I).total o o
   have root : M.mem p B := (member p).mpr ⟨(nodes p).mpr ⟨o,oT,o,oU,o,oω,pt,
     fn0_of_function_l kp (ds_empty_fun_l I ho),fn0_of_function_l kp (ds_empty_fun_l I ho),fun i hi => (ho i hi).elim⟩,
     r,ra,o,oT,o,oU,s,st,t,tu,pt,rpair,empty.1,empty.2⟩
-  obtain_dep ⟨H,fh,zero,chain⟩ := dc B E p root (fun q hq => by
-    obtain_dep ⟨q',hq',e⟩ := pruned q hq
+  haveₛ⟨H,fh,zero,chain⟩ := dc B E p root (fun q hq => by
+    haveₛ⟨q',hq',e⟩ := pruned q hq
     balance via [])
   obtainₛ X, xprod := ⟪T × U⟫ using I
   have into b (hb : M.mem b B) : M.mem b X := by
     balance via [(nodes b).mp ((member b).mp hb).1, xprod]
   have hx := fn0_function_l kp ((fn0_of_function_l kp fh).retarget_l (fun i b ib => into b (by chaseₛ)))
-  obtain_dep ⟨d,ld⟩ := tp_left_l I Z xprod
-  obtain_dep ⟨J,fJ,hJ⟩ := ZF.fseq_compose_l I Z ld.1 hx
-  obtain_dep ⟨K,fK,hK⟩ := tp_right_l I Z xprod hx
+  haveₛ⟨d,ld⟩ := tp_left_l I Z xprod
+  haveₛ⟨J,fJ,hJ⟩ := ZF.fseq_compose_l I Z ld.1 hx
+  haveₛ⟨K,fK,hK⟩ := tp_right_l I Z xprod hx
   have views {b s t i} (ib : Rd_entry_d i b H) (bst : KPair_d M b s t) :
       Rd_entry_d i s J ∧ Rd_entry_d i t K :=
     ⟨(hJ.2 i s).mpr ⟨b,ib,(ld.2 b s).mpr ⟨by chaseₛ,t,bst⟩⟩,
@@ -177,14 +177,14 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
         Step_d I ω s v ∧ Step_d I ω t w := by
     chaseₛ [fh] at i as ⟨b,_,ib⟩
     chaseₛ [fh] at j as ⟨c,_,jc⟩
-    obtain_dep ⟨s,st,t,tu,v,vt,w,wu,bst,cvw,sv,tw⟩ := ((edges b c).mp (chain i j b c ij ib jc)).2.2
+    haveₛ⟨s,st,t,tu,v,vt,w,wu,bst,cvw,sv,tw⟩ := ((edges b c).mp (chain i j b c ij ib jc)).2.2
     exact_pack ⟨s,t,v,w,(views ib bst).1,(views ib bst).2,(views jc cvw).1,(views jc cvw).2,
       by balance [Iff.mp, tb_step_l, tree.1] ,
       by balance [Iff.mp, tb_step_l, tree'.1]⟩
-  obtain_dep ⟨f,ff,pf⟩ := ds_path_run_l I Z hw (fun s st => (space s).mp (tree.1 s st)) fJ ho
+  haveₛ⟨f,ff,pf⟩ := ds_path_run_l I Z hw (fun s st => (space s).mp (tree.1 s st)) fJ ho
     (fun z hz => (views (zero z hz) pt).1) (fun i j s v ij is jv => by
       chaseₛ)
-  obtain_dep ⟨g,fg,pg⟩ := ds_path_run_l I Z hw (fun s su => (space' s).mp (tree'.1 s su)) fK ho
+  haveₛ⟨g,fg,pg⟩ := ds_path_run_l I Z hw (fun s su => (space' s).mp (tree'.1 s su)) fK ho
     (fun z hz => (views (zero z hz) pt).2) (fun i j t w ij it jw => by
       chaseₛ)
   have branch {X F T H f} (fh : M.IsSetFunctionFromTo I H ω T) (ff : M.IsSetFunctionFromTo I f ω X)
@@ -193,30 +193,30 @@ private theoremₛ ka_paired_branch_l {ω P Q F G T U D A Γ}
     (tree_branch_l I Z hw space ff).mpr fun n nw => by
       chaseₛ [fh] at n as ⟨s,st,ns⟩
       exact ⟨s,st,(ds_restrict_iff_l I (pref n s ns).1 ff.1).mpr (pref n s ns).2⟩
-  obtain_dep ⟨e,left⟩ := tp_left_l I Z pair
-  obtain_dep ⟨x,_,fx⟩ := ZF.fseq_compose_l I Z left.1 ff
+  haveₛ⟨e,left⟩ := tp_left_l I Z pair
+  haveₛ⟨x,_,fx⟩ := ZF.fseq_compose_l I Z left.1 ff
   have xf := (left.projection_l I Z ff).mp fx
   have both i (hi : M.mem i ω) : ∃ p q a b c, Rd_entry_d i p f ∧ Rd_entry_d i q g ∧
       KPair_d M p a b ∧ KPair_d M q a c := by
-    obtain_dep ⟨j,sj,jω⟩ := hw.1.2 i hi
+    haveₛ⟨j,sj,jω⟩ := hw.1.2 i hi
     chaseₛ [fh] at j as ⟨b,hb,jb⟩
-    obtain_dep ⟨s,_,t,_,n,_,code,sync⟩ := (nodes b).mp ((member b).mp hb).1
-    obtain_dep ⟨js,jt⟩ := views jb code
+    haveₛ⟨s,_,t,_,n,_,code,sync⟩ := (nodes b).mp ((member b).mp hb).1
+    haveₛ⟨js,jt⟩ := views jb code
     have eq := (fn0_function_l kp sync.1).2.1.eq Z.1 (pf j s js).1.2.1
     subst n
-    obtain_dep ⟨p,_,q,_,a,_,u,_,b,_,v,_,c,_,ip,iq,pab,qac⟩ := sync.2.2 i sj.predecessor_mem
-    obtain_dep ⟨r,rp,hr⟩ := ip
-    obtain_dep ⟨w,wq,hw⟩ := iq
+    haveₛ⟨p,_,q,_,a,_,u,_,b,_,v,_,c,_,ip,iq,pab,qac⟩ := sync.2.2 i sj.predecessor_mem
+    haveₛ⟨r,rp,hr⟩ := ip
+    haveₛ⟨w,wq,hw⟩ := iq
     exact_pack ⟨p,q,a,b,c,⟨r,rp,(pf j s js).2 r hr⟩,⟨w,wq,(pg j t jt).2 w hw⟩,pab,qac⟩
   refine ⟨x,⟨f,ff,by balance [branch] ,xf⟩,⟨g,fg,by balance [branch] ,xf.1,fun i a => ?_⟩⟩
   constructor
   · intro ia
-    obtain_dep ⟨p,q,a',b,c,ip,iq,pb,qc⟩ := both i (by chaseₛ [xf.1])
-    obtain_dep ⟨p',b',ip',pb'⟩ := (xf.2 i a).mp ia
+    haveₛ⟨p,q,a',b,c,ip,iq,pb,qc⟩ := both i (by chaseₛ [xf.1])
+    haveₛ⟨p',b',ip',pb'⟩ := (xf.2 i a).mp ia
     have e := ff.1.2 i p' p ip' ip
     exact ⟨q,c,iq,(kpair_injective_l M pb (e ▸ pb')).1 ▸ qc⟩
   · rintro ⟨q,c,iq,qc⟩
-    obtain_dep ⟨p,q',a',b,c',ip,iq',pb,qc'⟩ := both i (by chaseₛ)
+    haveₛ⟨p,q',a',b,c',ip,iq',pb,qc'⟩ := both i (by chaseₛ)
     have e := fg.1.2 i q' q iq' iq
     exact (xf.2 i a).mpr ⟨p,b,ip,(kpair_injective_l M (e ▸ qc') qc).1 ▸ pb⟩
 
@@ -229,7 +229,7 @@ theoremₛ ka_paired_rank_l ..
       ∀ p q a b, Rd_entry_d p a H → Rd_entry_d q b H → Ka_step_d ω P Q T U p q → M.mem b a := by
   letₛ D := ⟪p ∈ (T × U as X) | Ka_node_d(ω, P, Q, T, U, p)⟫ using I with read
   have nodes p : M.mem p D ↔ Ka_node_d ω P Q T U p := (read p).trans ⟨fun h => h.2,fun h =>
-    ⟨(hX p).mpr (by obtain_dep ⟨s,st,t,tu,_,_,pq,_⟩ := h; exact ⟨s,st,t,tu,pq⟩),h⟩⟩
+    ⟨(hX p).mpr (by haveₛ⟨s,st,t,tu,_,_,pq,_⟩ := h; exact ⟨s,st,t,tu,pq⟩),h⟩⟩
   obtainₛ E, _rel, edges := ⟪q, p ∈ D | Ka_step_d(ω, P, Q, T, U, p, q)⟫ using I
   have good : Wf_rel_d D E := by
     intro A sub ne
@@ -240,7 +240,7 @@ theoremₛ ka_paired_rank_l ..
       intro stop
       exact bad ⟨p,pa,fun q qa qp => stop ⟨q,qa,((edges q p).mp qp).2.2⟩⟩
     balance [no] via [ka_paired_branch_l Z hw dc pair space space' tree tree' nodes sub ne next]
-  obtain_dep ⟨α,H,oα,fn,onto,rank⟩ := wr_exists_l I Z good
+  haveₛ⟨α,H,oα,fn,onto,rank⟩ := wr_exists_l I Z good
   exact_pack ⟨D,α,H,nodes,oα,fn,onto,fun p q a b pa qb e =>
     ((rank.2.2 p a pa).2 b).mpr ⟨q,b,by chaseₛ,
       (edges q p).mpr ⟨by chaseₛ,by chaseₛ,e⟩,qb,.inl rfl⟩⟩

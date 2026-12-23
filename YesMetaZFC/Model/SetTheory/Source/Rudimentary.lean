@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.FamilyBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递源模型对 Jensen 有限基封闭
 
@@ -26,7 +27,7 @@ theoremₛ Sc_theory_d.rud_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
     have sat t : φ.denote ρ t ↔ Rd_mem_d o a b u t := by
       simp only [φ,schema_read,rd_member_sat_l k]
       rfl
-    obtain_dep ⟨W,wx,test⟩ := sc_separate_source_l I Z hw tr src th φ (by
+    haveₛ⟨W,wx,test⟩ := sc_separate_source_l I Z hw tr src th φ (by
       simp only [φ,schema_read]
       exact rd_member_delta_l ..) ρ (by rowₛ) bc
     have eq : W = v := Z.1.eq_of_same_members W v fun t => (test t).trans (Iff.trans
@@ -36,49 +37,49 @@ theoremₛ Sc_theory_d.rud_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X)
       M.mem v X := rd_fun_unique_l Z.1 h hv ▸ wx
   cases o with
   | pair =>
-    obtain_dep ⟨p,px,hp⟩ := alg.pair a b ax bx
+    haveₛ⟨p,px,hp⟩ := alg.pair a b ax bx
     exact take op px hp
   | union =>
-    obtain_dep ⟨p,px,hp⟩ := alg.union a ax
+    haveₛ⟨p,px,hp⟩ := alg.union a ax
     exact take op px hp
   | prod =>
-    obtain_dep ⟨p,px,hp⟩ := alg.product a b ax bx
+    haveₛ⟨p,px,hp⟩ := alg.product a b ax bx
     exact take op px fun t => (hp t).trans
       ⟨fun ⟨x,hx,y,hy,h⟩ => ⟨x,y,hx,hy,h⟩,fun ⟨x,y,hx,hy,h⟩ => ⟨x,hx,y,hy,h⟩⟩
   | fibers =>
-    obtain_dep ⟨p,px,hp⟩ := alg.fibers a b ax bx
+    haveₛ⟨p,px,hp⟩ := alg.fibers a b ax bx
     exact take op px hp
   | opair =>
-    obtain_dep ⟨p,px,hp⟩ := alg.kpair_l ax bx
+    haveₛ⟨p,px,hp⟩ := alg.kpair_l ax bx
     balance [take, rd_opair_value_l, Z.1]
   | triple =>
-    obtain_dep ⟨p,px,hp⟩ := alg.kpair_l bx ux
-    obtain_dep ⟨q,qx,hq⟩ := alg.kpair_l ax px
+    haveₛ⟨p,px,hp⟩ := alg.kpair_l bx ux
+    haveₛ⟨q,qx,hq⟩ := alg.kpair_l ax px
     exact take op qx (rd_triple_value_l Z.1 ⟨p,hp,hq⟩)
   | adj =>
-    obtain_dep ⟨p,px,hp⟩ := alg.kpair_l bx ux
-    obtain_dep ⟨q,qx,hq⟩ := alg.pair a p ax px
+    haveₛ⟨p,px,hp⟩ := alg.kpair_l bx ux
+    haveₛ⟨q,qx,hq⟩ := alg.pair a p ax px
     balance [take, rd_adj_value_l, Z.1]
   | diff => exact cut op ax fun _ h => h.1
   | range =>
-    obtain_dep ⟨B,bc,bound⟩ := alg.envelope_l ax
+    haveₛ⟨B,bc,bound⟩ := alg.envelope_l ax
     exact cut op bc fun t ⟨x,h⟩ => (bound x t h).2
   | fiber =>
-    obtain_dep ⟨B,bc,bound⟩ := alg.envelope_l ax
+    haveₛ⟨B,bc,bound⟩ := alg.envelope_l ax
     exact cut op bc fun t h => (bound t b h).1
   | mem =>
-    obtain_dep ⟨P,px,prod⟩ := alg.product a a ax ax
+    haveₛ⟨P,px,prod⟩ := alg.product a a ax ax
     exact cut op px fun t ⟨x,y,xa,ya,_,xy⟩ => (prod t).mpr ⟨x,xa,y,ya,xy⟩
   | mid =>
-    obtain_dep ⟨B,bc,bound⟩ := alg.envelope_l bx
-    obtain_dep ⟨P,px,hp⟩ := alg.product a B ax bc
-    obtain_dep ⟨Q,qx,hq⟩ := alg.product B P bc px
+    haveₛ⟨B,bc,bound⟩ := alg.envelope_l bx
+    haveₛ⟨P,px,hp⟩ := alg.product a B ax bc
+    haveₛ⟨Q,qx,hq⟩ := alg.product B P bc px
     exact cut op qx fun t ⟨x,y,z,ya,xz,p,yz,xp⟩ =>
       (hq t).mpr ⟨x,(bound x z xz).1,p,(hp p).mpr ⟨y,ya,z,(bound x z xz).2,yz⟩,xp⟩
   | last =>
-    obtain_dep ⟨B,bc,bound⟩ := alg.envelope_l bx
-    obtain_dep ⟨P,px,hp⟩ := alg.product B a bc ax
-    obtain_dep ⟨Q,qx,hq⟩ := alg.product B P bc px
+    haveₛ⟨B,bc,bound⟩ := alg.envelope_l bx
+    haveₛ⟨P,px,hp⟩ := alg.product B a bc ax
+    haveₛ⟨Q,qx,hq⟩ := alg.product B P bc px
     exact cut op qx fun t ⟨x,y,z,za,xy,p,yz,xp⟩ =>
       (hq t).mpr ⟨x,(bound x y xy).1,p,(hp p).mpr ⟨y,(bound x y xy).2,z,za,yz⟩,xp⟩
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalFubini
 import YesMetaZFC.SetTheory.Filter.Projection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正规测度的实际有限幂超滤 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -29,20 +30,20 @@ theoremₛ nm_power_ultra_l {ω κ U n D W} (hw : M.IsOmega ω) (hκ : M.IsOrdin
   have filter : FilterZF.IsFilter_d D W := by
     refine ⟨fun A ha => ((pow A).mp ha).1,(pow D).mpr ⟨fun _ h => h,κ,measure.ultra.1.2.1,fun s hs _ => (full s).mpr hs⟩,?_,?_⟩
     · intro A B hA ab bd
-      obtain_dep ⟨_,H,hH,pos⟩ := (pow A).mp hA
+      haveₛ⟨_,H,hH,pos⟩ := (pow A).mp hA
       exact (pow B).mpr ⟨bd,H,hH,fun s hs hi => ab s (pos s hs hi)⟩
     · intro A B hA hB
-      obtain_dep ⟨ad,H,hH,p⟩ := (pow A).mp hA
-      obtain_dep ⟨_,J,hJ,q⟩ := (pow B).mp hB
-      obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
+      haveₛ⟨ad,H,hH,p⟩ := (pow A).mp hA
+      haveₛ⟨_,J,hJ,q⟩ := (pow B).mp hB
+      haveₛ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
       letₛ C := ⟪z ∈ A | z ∈ B⟫
       exact ⟨C,(pow C).mpr ⟨fun s hs => ad s ((hC s).mp hs).1,K,hK,fun s hs hi =>
         (hC s).mpr ⟨p s (hs.mono_target_l kh) hi,q s (hs.mono_target_l kj) hi⟩⟩,
         fun s hs => ((hC s).mp hs).1,fun s hs => ((hC s).mp hs).2⟩
   refine_balance [FilterZF.maximal_of_decides_d]
   · intro B hB
-    obtain_dep ⟨_,H,hH,hp⟩ := (pow B).mp hB
-    obtain_dep ⟨s,fs,si⟩ := fillₛ nm_large_tuple_l via []
+    haveₛ⟨_,H,hH,hp⟩ := (pow B).mp hB
+    haveₛ⟨s,fs,si⟩ := nm_large_tuple_l via []
     exact ⟨s,hp s fs si⟩
   · intro A B ad ab
     obtain ⟨H,hH,pos | neg⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal hn A
@@ -63,16 +64,16 @@ theoremₛ nm_power_cc_l (hZFC : M.Models ZFC) ..
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,
       mh_positive_sat_l I Z.1]
     rfl
-  obtain_dep ⟨g,fg,choice⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := U) (by
+  haveₛ⟨g,fg,choice⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := U) (by
     intro i hi
     chaseₛ [ff] at i as ⟨A,hA,ia⟩
-    obtain_dep ⟨_,H,hH,pos⟩ := (pow A).mp hA
+    haveₛ⟨_,H,hH,pos⟩ := (pow A).mp hA
     balance via [])
-  obtain_dep ⟨H,hH,meet⟩ := measure.complete ω wκ g (fn0_of_function_l kp fg)
-  obtain_dep ⟨s,fs,si⟩ := fillₛ nm_large_tuple_l via []
+  haveₛ⟨H,hH,meet⟩ := measure.complete ω wκ g (fn0_of_function_l kp fg)
+  haveₛ⟨s,fs,si⟩ := nm_large_tuple_l via []
   refine ⟨s,(full s).mpr (fs.mono_target_l (measure.ultra.1.1 H hH)),fun i A hi ia => ?_⟩
   chaseₛ [fg] at i as ⟨K,hK,ik⟩
-  obtain_dep ⟨B,hB,ib,pos⟩ := (sat i K).mp (choice i K ik)
+  haveₛ⟨B,hB,ib,pos⟩ := (sat i K).mp (choice i K ik)
   have eq := ff.2.2 i hi A (ff.bound_l ia).2 B hB ia ib
   exact eq.symm ▸ pos s (fs.mono_target_l (fun x hx => ((meet x).mp hx).2 i hi K hK ik)) si
 
@@ -87,7 +88,7 @@ theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
     ∃ t, Fn0_d E D t ∧ (∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r) ∧
       FilterZF.Push_d D E P Q V W t := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,read⟩ := cp0_projection_l kp fq he hd
+  haveₛ⟨t,ft,read⟩ := cp0_projection_l kp fq he hd
   have goes {H s r : M.Domain} (hH : M.mem H U) (hs : Fn0_d n H s)
       (si : M.IsIncreasingOrdinalSequence I s n) (sr : Rd_entry_d s r t) :
       Fn0_d m H r ∧ M.IsIncreasingOrdinalSequence I r m := by
@@ -101,8 +102,8 @@ theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
     refine ⟨fn0_of_function_l kp fr,⟨⟨⟨iq.1.1.1,fr.1,fr.2.1⟩,fun i hi a ia =>
       hκ.mem (measure.ultra.1.1 H hH a (by chaseₛ))⟩,?_⟩⟩
     intro i hi j hj ij a b ia jb
-    obtain_dep ⟨c,ic,ca⟩ := out i a ia
-    obtain_dep ⟨d,jd,db⟩ := out j b jb
+    haveₛ⟨c,ic,ca⟩ := out i a ia
+    haveₛ⟨d,jd,db⟩ := out j b jb
     balance [si.2, (hf.input_mem_of_pairMember ca), (hf.input_mem_of_pairMember db),
       (iq.2 i hi j hj ij c d ic jd)]
   refine ⟨t,ft,read,ft,?_⟩
@@ -112,21 +113,21 @@ theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
   refine ⟨B,(hq B).mpr bh,pull,?_⟩
   constructor
   · intro wb
-    obtain_dep ⟨_,H,hH,pos⟩ := (w B).mp wb
-    obtain_dep ⟨J,hJ,hom⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal hm A
+    haveₛ⟨_,H,hH,pos⟩ := (w B).mp wb
+    haveₛ⟨J,hJ,hom⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal hm A
     rcases hom with yes | no
     · exact (v A).mpr ⟨(hp A).mp hA,J,hJ,yes⟩
-    · obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
-      obtain_dep ⟨s,hs,si⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hK
-      obtain_dep ⟨_,r,ra,sr⟩ := (pull s).mp (pos s (hs.mono_target_l kh) si)
-      obtain_dep ⟨fr,ri⟩ := goes hK hs si sr
+    · haveₛ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
+      haveₛ⟨s,hs,si⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hK
+      haveₛ⟨_,r,ra,sr⟩ := (pull s).mp (pos s (hs.mono_target_l kh) si)
+      haveₛ⟨fr,ri⟩ := goes hK hs si sr
       exact (no r (fr.mono_target_l kj) ri ra).elim
   · intro va
-    obtain_dep ⟨_,H,hH,pos⟩ := (v A).mp va
+    haveₛ⟨_,H,hH,pos⟩ := (v A).mp va
     refine (w B).mpr ⟨bh,H,hH,fun s hs hi => ?_⟩
     have sE := (he s).mpr (hs.mono_target_l (measure.ultra.1.1 H hH))
     chaseₛ [ft] at s as ⟨r,_,sr⟩
-    obtain_dep ⟨fr,ri⟩ := goes hH hs hi sr
+    haveₛ⟨fr,ri⟩ := goes hH hs hi sr
     exact (pull s).mpr ⟨sE,r,pos r fr ri,sr⟩
 
 /-- 单坐标上的实际超滤由原测度沿单元组双射送出。 -/
@@ -159,13 +160,13 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
     chaseₛ
   refine ⟨t,⟨⟨ft,?_⟩,?_⟩,table,fn0_of_function_l kp ft,?_⟩
   · intro s r a sa ra
-    obtain_dep ⟨hs,so⟩ := (table s a).mp sa
-    obtain_dep ⟨hr,ro⟩ := (table r a).mp ra
+    haveₛ⟨hs,so⟩ := (table s a).mp sa
+    haveₛ⟨hr,ro⟩ := (table r a).mp ra
     have fs := fn0_function_l kp ((hd s).mp hs)
     have fr := fn0_function_l kp ((hd r).mp hr)
     chaseₛ
   · intro a ha
-    obtain_dep ⟨s,hs,_,_,sa⟩ := tuple (fun _ h => h) ha
+    haveₛ⟨s,hs,_,_,sa⟩ := tuple (fun _ h => h) ha
     balance via []
   · intro A hA
     obtainₛ B, pull := ⟪s ∈ D | ∃ y ∈ A, rd_entry0_sat_l(s, y, t)⟫
@@ -173,10 +174,10 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
     refine ⟨B,(hq B).mpr bd,pull,?_⟩
     constructor
     · intro wb
-      obtain_dep ⟨_,H,hH,pos⟩ := (pow B).mp wb
+      haveₛ⟨_,H,hH,pos⟩ := (pow B).mp wb
       refine u.1.2.2.1 H A hH (fun a ha => ?_) ((hp A).mp hA)
-      obtain_dep ⟨s,hs,fs,si,sa⟩ := tuple (u.1.1 H hH) ha
-      obtain_dep ⟨_,b,hb,sb⟩ := (pull s).mp (pos s fs si)
+      haveₛ⟨s,hs,fs,si,sa⟩ := tuple (u.1.1 H hH) ha
+      haveₛ⟨_,b,hb,sb⟩ := (pull s).mp (pos s fs si)
       balance [ft.1.2]
     · intro ua
       refine (pow B).mpr ⟨bd,A,ua,fun s fs _ => ?_⟩

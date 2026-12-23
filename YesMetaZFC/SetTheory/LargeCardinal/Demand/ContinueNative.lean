@@ -11,6 +11,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.RankStep
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.PowerRead
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.ArchiveHistory
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyPastRound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 非重置回合的两个实际原树后继
 
@@ -207,7 +208,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have nativeP := ZFC.models_zf_l ground
   -- 第一证书的共同层及数字解释确实来自该次施加。
   have used := first
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     Uc,rankUc,_,_,small,_,_,_,_,_,_,_,rest⟩ := used
   have rankU := (rr_rank_native_l I mn.2.1 (ZF.modelsKP native)
     ⟨L.val,common.left_rank.1⟩ ⟨U,common.left_rank.2.1⟩).mp common.left_rank
@@ -216,14 +217,14 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
     change Uc.val = U at equalU
     rw [← equalU]
     exact small
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,wp,_,zp,_,_,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,_,build⟩ := rest
-  obtain_dep ⟨_,_,_,extend₁⟩ := build.2 root
-  obtain_dep ⟨omegaP,heightP,_,_,growth,L₂,W₂,X₂,K₂,R₂,F₂,c₂,d₂,Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image⟩ :=
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,wp,_,zp,_,_,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,_,build⟩ := rest
+  haveₛ⟨_,_,_,extend₁⟩ := build.2 root
+  haveₛ⟨omegaP,heightP,_,_,growth,L₂,W₂,X₂,K₂,R₂,F₂,c₂,d₂,Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image⟩ :=
     td_round_native_l hP ε round
   have data := image
-  obtain_dep ⟨rank₂,source,hLδ,_,hτL,rankW,hDW,loc,card₂,strong,mx,my,ultra,critical,bound,
+  haveₛ⟨rank₂,source,hLδ,_,hτL,rankW,hDW,loc,card₂,strong,mx,my,ultra,critical,bound,
     limitκ,iU,iE,iu,_,reply⟩ := data
   have cofinal₂ := it_support_cofinal_l I hZF.1 mp.2.1 hP card₂ rank₂ heightP
   have above : Rd_entry_d l L₂.val S := by
@@ -237,16 +238,16 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have ew : ε.bound 19 = (⟨wp,numbers.member⟩ : Pn.Domain) :=
     omegaP.eq_l hP.1 omega'
   have nums : Rr_layer_d I Ω P S (ε.bound 19).val zp := (congrArg Subtype.val ew).symm ▸ numbers
-  obtain_dep ⟨high,regular,_⟩ := fillₛ sc_v_inaccessible_up_l via [card]
+  haveₛ⟨high,regular,_⟩ := sc_v_inaccessible_up_l via [card]
   have cofinal : ∃ ν : (smdl_structure_l I (R := R) mn.2.1).Domain,
       (smdl_structure_l I (R := R) mn.2.1).IsCofinality (kp_pair_l (ZF.modelsKP native)) ν
         ⟨L.val,common.left_rank.1⟩ ∧ (smdl_structure_l I (R := R) mn.2.1).mem w ν :=
     ⟨L,regular,high⟩
-  obtain_dep ⟨α,β₂,hα,_,hκ,limitα,rankβ,B,v,carrier,fv,range,pred,inverse,cut⟩ :=
+  haveₛ⟨α,β₂,hα,_,hκ,limitα,rankβ,B,v,carrier,fv,range,pred,inverse,cut⟩ :=
     common.return_cut_l hZFC tree.omega root mn mp fromRoot ground w κ omega cofinal smallU below
       source rank₂ heightP loc card₂ strong mx my ultra critical.image bound nums pointκ above
-  obtain_dep ⟨Ls₂,Js₂,Os₂,Zs₂,Ds₂,ps₂,Vs₂,Ws₂,qs₂,cH,H,RH,J,qH,pH,second⟩ := cut
-  obtain_dep ⟨ωN,_,hωN,aboveN,regularN,strongN,_⟩ := td_issued_woodin_l (ZF.modelsKP native) ι issued
+  haveₛ⟨Ls₂,Js₂,Os₂,Zs₂,Ds₂,ps₂,Vs₂,Ws₂,qs₂,cH,H,RH,J,qH,pH,second⟩ := cut
+  haveₛ⟨ωN,_,hωN,aboveN,regularN,strongN,_⟩ := td_issued_woodin_l (ZF.modelsKP native) ι issued
   have ownerLocal := it_local_short_l I mp.2.1 (kp_pair_l hP) nativeP.1
     (loc.rank_absolute_l hP source.omega rank₂ heightP source.code)
   have nextCount := second.power_l hZFC tree.omega root mn fromRoot mp.2.1 nativeP
@@ -259,12 +260,12 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have hαδ := heightP.1.transitive L₂ hLδ α
     ((loc.ordinals_l hP source.transitive source.code).2.transitive
       ⟨l,common.right_rank.1⟩ above α hα)
-  obtain_dep ⟨hU,hE,hu,hq,hm',hb,hz,hσ⟩ := td_round_native_scope_l nativeP ε round rankβ limitα hκ
-  obtain_dep ⟨mh,targetH,embed,rootH,rootGraph,payload,active,lH,VH,ΔH,gH,commonH,_,smallH,
+  haveₛ⟨hU,hE,hu,hq,hm',hb,hz,hσ⟩ := td_round_native_scope_l nativeP ε round rankβ limitα hκ
+  haveₛ⟨mh,targetH,embed,rootH,rootGraph,payload,active,lH,VH,ΔH,gH,commonH,_,smallH,
     Kκ,rankKκ,lowSquare,pool⟩ :=
     second.demand_reply_l hZF tree.omega root mp.2.1 nativeP rank₂ source heightP loc mx my ultra critical
       limitκ iU iE iu reply rankβ limitα hαδ hU hE hu rankW hDW hq hm' hb hz hσ
-  obtain_dep ⟨_,_,_,_,D,t,_,_,_,_,ft,restrict,endpoint,layer,_,_,predH,commute,
+  haveₛ⟨_,_,_,_,D,t,_,_,_,_,ft,restrict,endpoint,layer,_,_,predH,commute,
     ζ,points,truth,numsH,omegaH,hqH,hnH,hmH,capH⟩ := pool
   have iκ := (commute (ε.bound 24) κ₂ κ.val (ζ.bound 4).val hκ critical.image
     ((inverse _ _).mpr pointκ)).mp (points 4)
@@ -326,7 +327,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨a,ha,ia⟩ := (predH _ _ (points 3) x.val).mp hx
+      haveₛ⟨a,ha,ia⟩ := (predH _ _ (points 3) x.val).mp hx
       let aP : Pn.Domain := ⟨a,(mp.2.2.2 a (ε.bound 9).val ha).1⟩
       rcases (record.height_end aP).mp ha with h | eq
       · exact Or.inl ((predH _ _ (points 2) x.val).mpr ⟨a,h,ia⟩)
@@ -335,7 +336,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
           Subtype.ext (ft.1.1.2 _ _ _ (congrArg Subtype.val eq ▸ ia) (points 2))
         exact Or.inr (fun y => ex ▸ Iff.rfl)
     · rintro (hx | eq)
-      · obtain_dep ⟨a,ha,ia⟩ := (predH _ _ (points 2) x.val).mp hx
+      · haveₛ⟨a,ha,ia⟩ := (predH _ _ (points 2) x.val).mp hx
         exact (predH _ _ (points 3) x.val).mpr
           ⟨a,(record.height_end ⟨a,(mp.2.2.2 a (ε.bound 28).val ha).1⟩).mpr (Or.inl ha),ia⟩
       · have ex : x = ζ.bound 2 := (targetH.ext.native_l I mh.2.1).eq_of_same_members _ _ eq
@@ -365,7 +366,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
                                   (Fin.cases (Subtype.ext (embed.1.1.1.2 _ _ _ (iι 45).2 (ps 6)))
                                     (fun i => Fin.elim0 i)))))))))))))))))
   -- 全部旧行同时经过这两次共同层；历史沿本次原偶数父边搬运。
-  obtain_dep ⟨zh,numsTarget⟩ := numsH
+  haveₛ⟨zh,numsTarget⟩ := numsH
   have historyPoints : ∀ i : Fin 4,
       Rd_entry_d ([(ι.bound 4).val,(ι.bound 1).val,(ι.bound 2).val,(ι.bound 20).val].get i)
         ([(ι'.bound 4).val,(ι'.bound 1).val,(ι'.bound 2).val,(ι'.bound 20).val].get i) J :=
@@ -379,10 +380,10 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
     intro x hx
     chaseₛ [slice.injection] at x as ⟨y,_,xy⟩
     exact fromP.1.1.input_mem_of_pairMember (slice.root x y xy)
-  obtain_dep ⟨CH,_,contextH⟩ := rootH.1.1.2.2 C₀
+  haveₛ⟨CH,_,contextH⟩ := rootH.1.1.2.2 C₀
     (fromP.1.1.input_mem_of_pairMember slice.context)
   have hH := ZF.modelsKP (ZFC.models_zf_l (targetH.native_l I hZF tree.omega))
-  obtain_dep ⟨γH,VH₀,tH,iγ,iV,comp,sliceH,boundH,squareH⟩ :=
+  haveₛ⟨γH,VH₀,tH,iγ,iV,comp,sliceH,boundH,squareH⟩ :=
     slice.continue_step_l hZF commonH mp mh hP hH
       (ε.bound 24) Kκ rankKκ image.2.2.2.1 lower rootSquare inverse
       (fun x hx y E back => lowSquare x y E hx back)
@@ -424,7 +425,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have aLowH : Rd_entry_d (ι'.bound 6).val VH₀ RH := by balance [insideH]
   have numsIssued : Rr_layer_d I Ω H RH (ι'.bound 0).val zh :=
     (congrArg Subtype.val (links 0)).symm ▸ numsTarget
-  obtain_dep ⟨b,pair,answer,keys⟩ := commonH.demand_answer_l hZF tree.omega root mp mh fromP rootH
+  haveₛ⟨b,pair,answer,keys⟩ := commonH.demand_answer_l hZF tree.omega root mp mh fromP rootH
     rootNumbers ε round ι' issued' ζ truth links nums numsIssued hτL ft restrict predH
     (Fin.cases (points 0) (Fin.cases (points 5) (Fin.cases (points 3)
       (Fin.cases (points 8) (Fin.cases (points 10) (fun i => Fin.elim0 i))))))
@@ -437,7 +438,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at realLanguage
   have realLow := td_round_real_mem_l nativeP ε round rankKκ
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp realLanguage.2.1) omegaK (subK _ lettersLow)
-  obtain_dep ⟨sH,realImage,realPlay⟩ := realTrace.image_l I hZF tree.omega mn mh embed
+  haveₛ⟨sH,realImage,realPlay⟩ := realTrace.image_l I hZF tree.omega mn mh embed
     (Fin.cases (iι 4).2 (Fin.cases (iι 2).2 (Fin.cases (iι 20).2 (fun i => Fin.elim0 i))))
   have realH : Rd_entry_d (ε.bound 44).val sH gH :=
     (lowSquare (ε.bound 44) s₀ sH realLow ((inverse _ _).mpr realPoint)).mpr realImage
@@ -449,30 +450,28 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
   have index' : Rd_entry_d mA (ι'.bound 19).val zh := by
     change Rd_entry_d mA (vι 19) zh
     exact ea ▸ ia
-  obtain_dep ⟨h,jh,mA',Da',r,En,ending,hjh,sjh,fh,hh,clock,hmA',smA,seq,tuple,append,registered⟩ :=
+  haveₛ⟨h,jh,mA',Da',r,En,ending,hjh,sjh,fh,hh,clock,hmA',smA,seq,tuple,append,registered⟩ :=
     nextArchive.answer_l hZF (i := m) tree.omega hmA sequence mh nativeH mp hP fromP
       ε round rootLow lettersRoot treeRoot depth chosen oddCode oddCount hLδ nums hτL
       smallH cofinal₂ commonH squareH (Or.inr rfl) ι' issued' index' b (ζ.bound 5) (ζ.bound 10)
       pair answer keys ⟨sH,realH,realPlay⟩
   -- 两次插入分别使用旧父节点 k 和当前偶节点 n。
-  obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,tree₁,extension₁,node₁,edge₁,move₁,root₁,critical₁⟩ :=
-    (fillₛ extend₁ via [])
+  haveₛ⟨θ,T₁,Q₁,G₁,E₁,tree₁,extension₁,node₁,edge₁,move₁,root₁,critical₁⟩ := extend₁ via []
   have cert₂ := second
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,
     _,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := cert₂
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,build₂⟩ := rest
-  obtain_dep ⟨_,_,_,extend₂⟩ := build₂.2 root
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,build₂⟩ := rest
+  haveₛ⟨_,_,_,extend₂⟩ := build₂.2 root
   have current₁ := extension₁.2.2.1 n cN current
   have origin₁ := (extension₁.2.2.2.1 o n qN hm.predecessor_mem).mpr origin
-  obtain_dep ⟨θ₂,T₂,Q₂,G₂,Eout,tree₂,extension₂,node₂,edge₂,move₂,root₂,critical₂⟩ :=
-    (fillₛ extend₂ via [extension₁.1])
+  haveₛ⟨θ₂,T₂,Q₂,G₂,Eout,tree₂,extension₂,node₂,edge₂,move₂,root₂,critical₂⟩ := extend₂ via [extension₁.1]
   have linksTree := ((fillₛ treeLinks.extend_l via [tree]).extend_l hZF tree₁ extension₂).push_l
     tuple (extension₂.2.2.1 m cP node₁)
       ((extension₂.2.2.2.1 o m q₁ extension₁.1.predecessor_mem).mpr root₁) move₂ payload append
   have firstData := first
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,firstPayload,_⟩ := firstData
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,firstPayload,_⟩ := firstData
   have quality := it_owner_l I mp hP (ε.bound 19) (ε.bound 24) L₂ F₂
     (ε.bound 21) X₂ K₂ R₂ nums rank₂ heightP source loc card₂ strong
   have copy := ic_copy_past_l hZFC tree₁ extension₁.1 mn mp current₁ node₁ hP
@@ -492,11 +491,11 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
     (fun γ lower₁ lower₂ old => critical₂ γ lower₂ (critical₁ γ lower₁ old)),linksTree,copy,?_⟩
   -- 已选回答与两条原边不依赖对手的实数输入；之后只读取原策略。
   intro x hx
-  obtain_dep ⟨a,ha,xa⟩ := embed.1.1.2.2 x.val x.property
+  haveₛ⟨a,ha,xa⟩ := embed.1.1.2.2 x.val x.property
   let a' : Hn.Domain := ⟨a,ha⟩
   have ha' : Hn.mem a' (ι'.bound 6) :=
     (embed.relation_l I hZF tree.omega mn mh xa (iι 6).2).mp hx
-  obtain_dep ⟨y,t',ψ,hy,even,odd,digit,aux,value,head,succ,valid,increase,history⟩ :=
+  haveₛ⟨y,t',ψ,hy,even,odd,digit,aux,value,head,succ,valid,increase,history⟩ :=
     td_issued_next_l nativeH ι' issued' ending hjh fh hh clock ha'
   have state := (td_issued_sat_l (kp_pair_l hH) nativeH.1 ψ).mp valid
   have boundNext : Rd_entry_d lH (ψ.bound 24).val RH := ordinal_down_l hH
@@ -508,7 +507,7 @@ theoremₛ Er_rank_cut_at_d.demand_double_l
       (ψ.bound 4).val (ψ.bound 1).val (ψ.bound 2).val zh (ψ.bound 20).val D₀ qH :=
     (congrArg Subtype.val (head 4)).symm ▸ (congrArg Subtype.val (head 1)).symm ▸
       (congrArg Subtype.val (head 2)).symm ▸ kept
-  obtain_dep ⟨a,ha,ia⟩ := numsIssued.injection.1.2.2 mA' hmA'
+  haveₛ⟨a,ha,ia⟩ := numsIssued.injection.1.2.2 mA' hmA'
   have step : Hn.SuccessorOf ⟨a,ha⟩ (ι'.bound 19) :=
     numsIssued.successor_l I hZF.1 nativeH.1 (ι'.bound 19) ⟨a,ha⟩ index' ia smA
   have ea := congrArg Subtype.val (step.eq nativeH.1 succ)

@@ -35,7 +35,7 @@ theoremₛ power_l (no : ¬ Im_measurable_d Z) :
          ∃ ν ξ N p L D V G H f W, Dj_reduction_d Z hw hd.1 bad.ordinal μ ν ξ N p L D V G P H F Φ ∧
            Dj_transition_d k ω κ ν η ξ B j N p S G E H U f ∧ M.mem b.val ν ∧ Rd_entry_d U U p ∧
            M.mem W N ∧ Dj_down_d κ U b.val W ∧ ∀ z, M.mem z W → Dj_core_d k ω z) := by
-  obtain_dep ⟨R, T, pow, filt, cut⟩ := g.toDj_lift_d.core_filter_l Z hw g.filter agree
+  haveₛ⟨R, T, pow, filt, cut⟩ := g.toDj_lift_d.core_filter_l Z hw g.filter agree
   refine ⟨R, T, pow, filt, cut, fun Y cy ne r => dj_core_power_exists_l Z hw v.property cy ne filt.base r, ?_⟩
   by_cases wf : Dj_power_wf_d k ω κ T
   · exact .inl wf
@@ -48,8 +48,8 @@ theoremₛ power_l (no : ¬ Im_measurable_d Z) :
     intro Y u r c G q L S cy m ul
     exact Classical.byContradiction fun fail => none (ul.descent_l Z hw g.limit.1 cy m
       (fun x xt => (cut.1 x xt).2) fail)
-  obtain_dep ⟨a, oa, desc⟩ := fall
-  obtain_dep ⟨b, ob, down, first⟩ := desc.least_l Z oa
+  haveₛ⟨a, oa, desc⟩ := fall
+  haveₛ⟨b, ob, down, first⟩ := desc.least_l Z oa
   let r : M₀.Domain := ⟨b, dj_core_ordinal_l Z b ob⟩
   obtain ⟨eb, cf⟩ := g.descent_floor_l C hw hd.1 bad.ordinal agree (r := r) wk ob down first
   obtain ⟨bd, lift⟩ := g.descent_bound_l C hw inf wm hd bad no ob down first

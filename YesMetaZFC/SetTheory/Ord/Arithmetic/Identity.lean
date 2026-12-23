@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Closure
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 序数算术的单位律
 本文件证明序数加法的左单位律与序数乘法的右单位律。两者同时服务于正规性和后续
@@ -53,22 +54,22 @@ theoremₛ ordinalAddition_empty_left
         · have hSumEq := (ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hSum
           have hLeftEq : left = α := by balance [hZF.1.eq_of_empty_l]
           balance [hSumEq.trans, hLeftEq.trans]
-        · obtain_dep ⟨previous, hPreviousValue, hSumSuccessor⟩ :=
+        · haveₛ⟨previous, hPreviousValue, hSumSuccessor⟩ :=
             (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hSum
           have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
           obtain rfl := fillₛ hPrevious via [hId predecessor]
           balance [Eq.trans, Structure.SuccessorOf.eq, hZF.1]
-        · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalAddition_limit_iff hZF 𝕀 hLimit).mp hSum
+        · haveₛ⟨range, hRange, hUnion⟩ := (ordinalAddition_limit_iff hZF 𝕀 hLimit).mp hSum
           have hSumEq : sum = α := by
             apply hZF.1.eq_of_same_members
             intro value
             refine ⟨fun hValue => ?_, fun hValue => ?_⟩
-            · obtain_dep ⟨rangeValue, hRangeValue, hValueRange⟩ := (hUnion value).mp hValue
-              obtain_dep ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
+            · haveₛ⟨rangeValue, hRangeValue, hValueRange⟩ := (hUnion value).mp hValue
+              haveₛ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
               obtain rfl := fillₛ hPrevious via [hId index]
               balance [hLimit.1.transitive]
-            · obtain_dep ⟨larger, hLarger, hValueLarger⟩ := hLimit.2.2 value hValue
-              obtain_dep ⟨largerValue, hLargerValue, _⟩ :=
+            · haveₛ⟨larger, hLarger, hValueLarger⟩ := hLimit.2.2 value hValue
+              haveₛ⟨largerValue, hLargerValue, _⟩ :=
                 ordinalAddition_existsUnique hZF 𝕀 left (hLimit.1.mem hLarger)
               obtain rfl := fillₛ hPrevious via [hId larger]
               exact (hUnion value).mpr ⟨largerValue, (hRange largerValue).mpr ⟨largerValue, hLarger, hLargerValue⟩, hValueLarger⟩
@@ -83,8 +84,8 @@ theoremₛ ordinalMultiplication_one_right
     {product left one} (hLeft : ℳ.IsOrdinal left) (hOne : ℳ.IsOrdinalOne one) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left one) :
     product = left := by
-  obtain_dep ⟨zero, hZero, hSuccessor⟩ := hOne
-  obtain_dep ⟨previous, hPrevious, hProductAddition⟩ :=
+  haveₛ⟨zero, hZero, hSuccessor⟩ := hOne
+  haveₛ⟨previous, hPrevious, hProductAddition⟩ :=
     (ordinalMultiplication_successor_iff hZF 𝕀 hLeft (Structure.IsOrdinal.of_no_members hZero)
       hSuccessor).mp hProduct
   balance [ordinalAddition_empty_left, Iff.mp, ordinalMultiplication_zero_iff]

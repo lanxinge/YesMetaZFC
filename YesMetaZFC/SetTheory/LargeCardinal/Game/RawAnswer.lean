@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Game.AnswerAdvance
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawRequest
 import YesMetaZFC.SetTheory.LargeCardinal.Game.NativeRecord
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原回答、实际落子与完整下一请求
 
@@ -141,8 +142,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   have rawOrdinal : Rr_truth_d I N R (KP.ord0_m .newest) (fun _ : Fin 1 => χ.val) :=
     (rr_truth_native_l I nx (KP.ord0_m .newest) (by closedₛ) (fun _ : Fin 1 => χ)).mpr
       ((KP.ord0_sat_l hN _ .newest).mpr ordinalχ)
-  obtain_dep ⟨v,t,q,pair,next,endt,trace,advance⟩ :=
-    tg_answer_advance_l hN fs nc θ issued below request query reply
+  haveₛ⟨v,t,q,pair,next,endt,trace,advance⟩ := tg_answer_advance_l hN fs nc θ issued below request query reply
   have record (h : P.Domain)
       (event : Tg_round_event_d J (θ.bound 4) (θ.bound 1) (θ.bound 2) (θ.bound 19) h (θ.bound 23) v) :
       Tg_trace_d I N R w C (θ.bound 4).val.val (θ.bound 1).val.val (θ.bound 2).val.val
@@ -156,7 +156,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
       (keep : N₀.MemberSubset (θ.bound 20).val h.val) :
       Tg_raw_saved_view_d I s.X s.R s.w s.U s.q g N R w C (θ.bound 4).val.val
         (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z m₀ h.val.val := by
-    obtain_dep ⟨a,ia,play⟩ := short
+    haveₛ⟨a,ia,play⟩ := short
     exact_pack ⟨o,code,(θ.bound 19).val.val,(θ.bound 23).val.val,τ.val.val,u.val.val,
       index.point,label,domain,type,record h event,a,ia,
       play.native_mono_l I nx hN.1 Cn fs.transitive nc J
@@ -167,7 +167,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   refine_pack ⟨v,t,q,pair,next,endt,record t trace,by balance [archive] ,?_⟩
   dsimp only
   intro x hx
-  obtain_dep ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,
+  haveₛ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,
     growth,keep,proper,trace⟩ := advance x hx
   let η₀ : N₀.Domain := ⟨η,context.height⟩
   have rankC := (rr_rank_native_l I nx hN η₀ Cn).mp ((rr_rank_truth_l I).mpr context.rank)
@@ -179,13 +179,13 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   have nextBound : N₀.mem χ (ε.bound 24).val := ordinal_down_l hN ordinalχ ordinalε lowerχ growth
   have nextSlice : ∀ x, Rd_entry_d x γ R → Rd_entry_d x (ε.bound 24).val.val R := by
     intro x hx
-    obtain_dep ⟨a,_,_,ax⟩ := (slice.endpoint.2.2 x).mp hx
+    haveₛ⟨a,_,_,ax⟩ := (slice.endpoint.2.2 x).mp hx
     exact ordinalε.transitive (θ.bound 24).val growth
       ⟨x,by chaseₛ [slice.injection.1]⟩ (lowerγ x hx)
   -- 记录、数字后继与十一项追加都使用本次实际 ε。
-  obtain_dep ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
+  haveₛ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
     Cn fs.transitive fs.pair nc ε issued'
-  obtain_dep ⟨m',hm',successor,imageIndex,append⟩ := index.next n'.val
+  haveₛ⟨m',hm',successor,imageIndex,append⟩ := index.next n'.val
     ((rt_successor_l fs.transitive nc hN.1 n' (θ.bound 19)).mp succ)
   have imageIndex : M.PairMember I m' (ε.bound 19).val.val z := num.symm ▸ imageIndex
   have sameHead (i : Fin 19) : (ε.bound (i.castAdd 27)).val.val = (θ.bound (i.castAdd 27)).val.val :=
@@ -193,12 +193,12 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   have sameω : (ε.bound 0).val.val = w := (sameHead 0).trans hw
   have numbers : Rr_layer_d I Ω N R (ε.bound 0).val.val z :=
     Eq.mpr (congrArg (fun a => Rr_layer_d I Ω N R a z) sameω) index.numbers
-  obtain_dep ⟨m'',future⟩ := tg_round_index_l I hKP index.omega nx hN.1
+  haveₛ⟨m'',future⟩ := tg_round_index_l I hKP index.omega nx hN.1
     (ε.bound 0).val (ε.bound 19).val numbers ((numbers.image _).mpr ⟨m',hm',imageIndex⟩)
   have eq := numbers.injection.2 m'' m' (ε.bound 19).val.val future.point imageIndex
   subst m''
   obtain ⟨r₀,code₀⟩ := s.tuple_l hKP
-  obtain_dep ⟨H',seq',entries⟩ := append H seq r₀
+  haveₛ⟨H',seq',entries⟩ := append H seq r₀
   have preserve (n a κ y : N₀.Domain)
       (event : Tg_trace_d I N R w C (θ.bound 4).val.val (θ.bound 1).val.val (θ.bound 2).val.val
         n.val (θ.bound 20).val.val a.val κ.val y.val) :=
@@ -207,7 +207,7 @@ theoremₛ Tg_context_d.answer_raw_l {N R w η C}
   have raised : Tg_raw_archive_views_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p H N R χ.val w C (θ.bound 4).val.val
       (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z (ε.bound 20).val.val := by
     intro k r hr
-    obtain_dep ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,
+    haveₛ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,
       v,cv,n,t,κ,u,ix,it,iκ,iu,event,s₀,is₀,play⟩ := old k r hr
     have members := event.elim fun m _ => m
     exact_pack ⟨a,ca,ma,sa,na,namea,basea,cofinala,l,Va,Γa,ga,commona,uppera,rootsa,

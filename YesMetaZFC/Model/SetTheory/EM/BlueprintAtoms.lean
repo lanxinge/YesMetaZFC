@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.EM.Blueprint
 import YesMetaZFC.Model.SetTheory.EM.StandardTerm
 import YesMetaZFC.Model.SetTheory.EM.ParameterReading
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源公式蓝图直接给出的项原子
 
@@ -150,7 +151,7 @@ private theoremₛ bp_code_read_l (member s t b r s₀ t₀)
     (hx hy) :
     M.mem j D ↔ if member then M.PairMember I x y R else x = y := by
   have hKP := ZF.modelsKP hZF
-  obtain_dep ⟨N', q, hN', hq, _, increasing⟩ := fillₛ wt_support_sequence_l via [I]
+  haveₛ⟨N', q, hN', hq, _, increasing⟩ := wt_support_sequence_l via [I]
   have eq := num_unique_l hZF.1 hN' hN
   subst N'
   have fq := hq.function_l I hKP hN (fun i => inside (b.get i) (List.get_mem b i))
@@ -175,13 +176,13 @@ theoremₛ bp_real_member_query_l (t) (ht : Bp_supported_d I H t)
         Wt_seq_d I (fun i => ((⟨x,hx⟩ :: r).get i).val) p ∧
         Mc_task_d I j a n p ∧ M.mem j J ∧ (M.mem j D ↔ M.PairMember I x y R) := by
   let kp := ZF.modelsKP hZF
-  obtain_dep ⟨b,inc,cover⟩ := wt_ordinal_sort_l hZF.1 hκ t.ord_support
+  haveₛ⟨b,inc,cover⟩ := wt_ordinal_sort_l hZF.1 hκ t.ord_support
   let r := t.base_support
   obtain ⟨t₀,et⟩ := wt_parameters_reindex_l b r t (fun i hi => (cover i).mpr hi) (fun _ h => h)
   obtain ⟨t₁,lift⟩ := wt_parameters_cons_l b r t₀
   let s₁ : Wt_term_m (Fin (b.length + (r.length + 1))) (St_label_m I ω T) :=
     .gen (Fin.natAdd b.length (0 : Fin (r.length + 1)))
-  obtain_dep ⟨a,l,F,k,v,ha,hv,compile⟩ := fillₛ source_compile_l via [I, bp_template_closed_l I true s₁ t₁]
+  haveₛ⟨a,l,F,k,v,ha,hv,compile⟩ := source_compile_l via [I, bp_template_closed_l I true s₁ t₁]
   obtainₛ n from num_exists_l kp b.length
   obtainₛ m from num_exists_l kp (r.length + 1)
   have nω := num_mem_l hZF.1 hω hn
@@ -189,7 +190,7 @@ theoremₛ bp_real_member_query_l (t) (ht : Bp_supported_d I H t)
   let q := ⟨x,hx⟩ :: r
   obtainₛ p from wt_seq_exists_l I kp (fun i => (q.get i).val)
   have fp := hp.function_l I kp hm (fun i => (q.get i).property)
-  obtain_dep ⟨j,hj,task,_⟩ := family.index_l hZF ((family.codes a).mpr ⟨l,F,k,ha⟩)
+  haveₛ⟨j,hj,task,_⟩ := family.index_l hZF ((family.codes a).mpr ⟨l,F,k,ha⟩)
     nω ((family.params p).mpr ⟨m,num_mem_l hZF.1 hω hm,fp⟩)
   let s : Bp_term_m I ω B κ T := .gen (.inl ⟨x,hx⟩)
   have es : wt_parameters_expand_l b q s₁ = s := by
@@ -213,13 +214,13 @@ theoremₛ bp_atom_iff_l (member s t)
       hN, hp, ha, hv, compile, task, hd⟩
     balance [Iff.mp _ hd, bp_code_read_l, (inside b cover), ((blueprint j).mp hd).1]
   · intro relation
-    obtain_dep ⟨b, r, inc, cover, bases, s₀, t₀, es, et⟩ := wt_common_parameters_l hZF.1 hκ s t
+    haveₛ⟨b, r, inc, cover, bases, s₀, t₀, es, et⟩ := wt_common_parameters_l hZF.1 hκ s t
     obtainₛ N from num_exists_l (ZF.modelsKP hZF) b.length
     obtainₛ p from wt_seq_exists_l I (ZF.modelsKP hZF) (fun i => (r.get i).val)
-    obtain_dep ⟨a, l, F, k, v, ha, hv, compile⟩ := fillₛ source_compile_l via [I, bp_template_closed_l I member s₀ t₀]
+    haveₛ⟨a, l, F, k, v, ha, hv, compile⟩ := source_compile_l via [I, bp_template_closed_l I member s₀ t₀]
     obtainₛ m from num_exists_l (ZF.modelsKP hZF) r.length
     have fp := hp.function_l I (ZF.modelsKP hZF) hm (fun i => (r.get i).property)
-    obtain_dep ⟨j, hj, task, _⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, F, k, ha⟩)
+    haveₛ⟨j, hj, task, _⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, F, k, ha⟩)
       (num_mem_l hZF.1 hω hN) ((family.params p).mpr ⟨m, num_mem_l hZF.1 hω hm, fp⟩)
     have hd := (fillₛ bp_code_read_l via [inside b cover]).mpr relation
     exact_pack ⟨b, r, s₀, t₀, inc, cover, bases, es, et, N, p, a, l, F, k, v, j,
@@ -280,7 +281,7 @@ theoremₛ bl_assigned_l (member : Bool) (s t : Γ)
     have lift i k (ik : i < k) : M.mem (d i) (d k) :=
       inc _ _ ((cover _).mp (List.get_mem b i)) ((cover _).mp (List.get_mem b k))
         ((List.pairwise_iff_getElem.mp order) i.val k.val i.isLt k.isLt ik)
-    obtain_dep ⟨n',a,hn',sy,_,ai⟩ := wt_increasing_sequence_l I kp hw ord d (fun i => cap _ (hh i)) lift
+    haveₛ⟨n',a,hn',sy,_,ai⟩ := wt_increasing_sequence_l I kp hw ord d (fun i => cap _ (hh i)) lift
     have eq := num_unique_l z.1 hN hn'
     subst n'
     obtainₛ m from num_exists_l kp r.length
@@ -321,12 +322,12 @@ theoremₛ bl_assigned_l (member : Bool) (s t : Γ)
   · rintro ⟨b,r,s₀,t₀,order,cover,_,hs,ht,n,p,q,L,F,h,v,j,hN,rp,hq,hv,hc,task,hd⟩
     balance [Iff.mp _ hd, read, ((bp j).mp hd).1]
   · intro h
-    obtain_dep ⟨b,r,order,cover,rs,s₀,t₀,hs,ht⟩ := wt_common_parameters_l z.1 oa s t
+    haveₛ⟨b,r,order,cover,rs,s₀,t₀,hs,ht⟩ := wt_common_parameters_l z.1 oa s t
     obtainₛ n from num_exists_l kp b.length
     obtainₛ m from num_exists_l kp r.length
-    obtain_dep ⟨p,rp⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
-    obtain_dep ⟨q,L,F,k,v,hq,hv,hc⟩ := fillₛ source_compile_l via [I, bp_template_closed_l I member s₀ t₀]
-    obtain_dep ⟨j,jJ,task,_⟩ := family.index_l z ((family.codes q).mpr ⟨L,F,k,hq⟩)
+    haveₛ⟨p,rp⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
+    haveₛ⟨q,L,F,k,v,hq,hv,hc⟩ := source_compile_l via [I, bp_template_closed_l I member s₀ t₀]
+    haveₛ⟨j,jJ,task,_⟩ := family.index_l z ((family.codes q).mpr ⟨L,F,k,hq⟩)
       (num_mem_l z.1 hw hn) ((family.params p).mpr ⟨m,num_mem_l z.1 hw hm,rp.function_l I kp hm (fun i => (r.get i).property)⟩)
     exact_pack ⟨b,r,s₀,t₀,order,cover,rs,hs,ht,n,p,q,L,F,k,v,j,hn,rp,hq,hv,hc,task,
       by balance [Iff.mpr, read]⟩

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 无参数函数图的配对、复合与坐标
 
@@ -73,7 +74,7 @@ theoremₛ Ra_zip_d.value_l (k : M.Models KP) (h : Ra_zip_d W F G H)
     (f : Fn0_d W W F) (g : Fn0_d W W G) (xa : Rd_entry_d x a F) (xc : Rd_entry_d x c G)
     (pair : KPair_d M p a c) : Rd_entry_d x p H := by
   chaseₛ [h.1] at x as ⟨q,_,xq⟩
-  obtain_dep ⟨_,_,_,_,v,w,tag⟩ := h.2 _ _ xq
+  haveₛ⟨_,_,_,_,v,w,tag⟩ := h.2 _ _ xq
   obtain rfl := (fn0_function_l k f).1.2 _ _ _ v xa
   obtain rfl := (fn0_function_l k g).1.2 _ _ _ w xc
   exact kpair_unique_l M k.1 tag pair ▸ xq
@@ -104,11 +105,11 @@ theoremₛ id_graph_l : ∃ F, M.mem F Y ∧ Ra_id_graph_d W F := by
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => W⟩
   have sat x y : φ.denote ρ y x ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq k.1 ..
-  obtain_dep ⟨F,fy,fn,read⟩ := h.function_l k φ ρ (fun i => i.elim0)
+  haveₛ⟨F,fy,fn,read⟩ := h.function_l k φ ρ (fun i => i.elim0)
     (P := Eq) (fun i y _ _ => sat i y) (fun x xw => ⟨x,xw,rfl⟩)
     (fun _ _ _ _ _ _ a b => a.symm.trans b)
   refine ⟨F,fy,fn,fun x xw => ?_⟩
-  obtain_dep ⟨y,_,xy⟩ := fn.2.1 x xw
+  haveₛ⟨y,_,xy⟩ := fn.2.1 x xw
   balance [read]
 
 theoremₛ coord_l (left) :
@@ -124,7 +125,7 @@ theoremₛ coord_l (left) :
     (fun i y _ _ => sat i y) (by
     intro p pw
     by_cases pair : Ri_valid_d p
-    · obtain_dep ⟨x,y,tag⟩ := pair
+    · haveₛ⟨x,y,tag⟩ := pair
       obtain ⟨xw,yw⟩ := tag.mem_l M h.trans pw
       cases left
       · exact ⟨y,yw, .inl ⟨x,xw,tag⟩⟩
@@ -145,20 +146,20 @@ theoremₛ comp_l :
     rfl
   let P x y := ∃ a, M.mem a W ∧ Rd_entry_d x a F ∧ Rd_entry_d a y G
   have one x y z (_ : M.mem x W) (_ : M.mem y W) (_ : M.mem z W) (l : P x y) (r : P x z) : y = z := by
-    obtain_dep ⟨_,_,xa,ay⟩ := l
-    obtain_dep ⟨_,_,xb,bz⟩ := r
+    haveₛ⟨_,_,xa,ay⟩ := l
+    haveₛ⟨_,_,xb,bz⟩ := r
     obtain rfl := (fn0_function_l k f).1.2 _ _ _ xa xb
     exact (fn0_function_l k g).1.2 _ _ _ ay bz
-  obtain_dep ⟨H,hy,fn,read⟩ := h.function_l k φ ρ
+  haveₛ⟨H,hy,fn,read⟩ := h.function_l k φ ρ
     (Fin.cases (h.self_l k) (Fin.cases (h.graph_l k fy f) (fun _ => h.graph_l k gy g)))
     (P := P) (fun x y _ _ => sat x y) (by
     intro x xw
-    obtain_dep ⟨a,aw,xa⟩ := f.2.1 x xw
-    obtain_dep ⟨y,yw,ay⟩ := g.2.1 a aw
+    haveₛ⟨a,aw,xa⟩ := f.2.1 x xw
+    haveₛ⟨y,yw,ay⟩ := g.2.1 a aw
     exact ⟨y,yw,a,aw,xa,ay⟩) one
   refine ⟨H,hy,fn,fun x xw => ?_⟩
-  obtain_dep ⟨y,yw,xy⟩ := fn.2.1 x xw
-  obtain_dep ⟨a,aw,xa,ay⟩ := read x y xy
+  haveₛ⟨y,yw,xy⟩ := fn.2.1 x xw
+  haveₛ⟨a,aw,xa,ay⟩ := read x y xy
   balance via []
 
 theoremₛ zip_l : ∃ H, M.mem H Y ∧ Ra_zip_d W F G H := by
@@ -178,9 +179,9 @@ theoremₛ zip_l : ∃ H, M.mem H Y ∧ Ra_zip_d W F G H := by
     (P := fun x p => ∃ a, M.mem a W ∧ ∃ c, M.mem c W ∧
       Rd_entry_d x a F ∧ Rd_entry_d x c G ∧ KPair_d M p a c) (fun x y _ _ => sat x y) ?_ ?_
   · intro x xw
-    obtain_dep ⟨a,aw,xa⟩ := f.2.1 x xw
-    obtain_dep ⟨c,cw,xc⟩ := g.2.1 x xw
-    obtain_dep ⟨p,pw,tag⟩ := h.inner.pair_l k aw cw
+    haveₛ⟨a,aw,xa⟩ := f.2.1 x xw
+    haveₛ⟨c,cw,xc⟩ := g.2.1 x xw
+    haveₛ⟨p,pw,tag⟩ := h.inner.pair_l k aw cw
     balance via []
   · rintro i p q _ _ _ ⟨_,_,_,_,a,c,left⟩ ⟨_,_,_,_,b,d,right⟩
     obtain rfl := (fn0_function_l k f).1.2 _ _ _ a b

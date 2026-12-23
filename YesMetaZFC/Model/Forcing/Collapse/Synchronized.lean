@@ -28,30 +28,30 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
     (rb : ∀ p q, Entry_d M p q U ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p)
     {T} (prod : Prod_d Z P R Q S C T) (O : Cond_order_d M C T C) :
     ∃ F, Dmap_d B U B C T C F := by
-  obtain_dep ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l Z pair
-  obtain_dep ⟨K,ks⟩ := ZF.fseq_space_exists_l I Z hw L
-  obtain_dep ⟨G,zip,graph,_⟩ := fillₛ ZF.fseq_recode_l via []
+  haveₛ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l Z pair
+  haveₛ⟨K,ks⟩ := ZF.fseq_space_exists_l I Z hw L
+  haveₛ⟨G,zip,graph,_⟩ := ZF.fseq_recode_l via []
   have unwrap {p v} (hp : M.mem p B) (hv : Fs_sync_d Z f d e p v) :
       ∃ t q r n, M.mem n ω ∧ M.IsSetFunctionFromTo I t n L ∧
         M.IsSetFunctionFromTo I q n X ∧ M.IsSetFunctionFromTo I r n Y ∧
         Fseq_recode_d I f p t ∧ Fseq_recode_d I d t q ∧ Fseq_recode_d I e t r ∧ KPair_d M v q r := by
-    obtain_dep ⟨n,hn,fp⟩ := (bs p).mp hp
-    obtain_dep ⟨t,q,r,pt,tq,tr,vr⟩ := hv
+    haveₛ⟨n,hn,fp⟩ := (bs p).mp hp
+    haveₛ⟨t,q,r,pt,tq,tr,vr⟩ := hv
     have ft := pt.function_l I Z bij.1.1 fp
     exact_pack ⟨t,q,r,n,hn,ft,tq.function_l I Z fd ft,tr.function_l I Z fe ft,pt,tq,tr,vr⟩
   letₛ (point) F := ⟪p ∈ B ↦ v ∈ C | Fs_sync_d(f, d, e, p, v)⟫ using I with fn, edge
   case value =>
     intro p hp
-    obtain_dep ⟨n,_,fp⟩ := (bs p).mp hp
-    obtain_dep ⟨t,ft,pt⟩ := ZF.fseq_compose_l I Z bij.1.1 fp
-    obtain_dep ⟨q,_,tq⟩ := ZF.fseq_compose_l I Z fd ft
-    obtain_dep ⟨r,_,tr⟩ := ZF.fseq_compose_l I Z fe ft
+    haveₛ⟨n,_,fp⟩ := (bs p).mp hp
+    haveₛ⟨t,ft,pt⟩ := ZF.fseq_compose_l I Z bij.1.1 fp
+    haveₛ⟨q,_,tq⟩ := ZF.fseq_compose_l I Z fd ft
+    haveₛ⟨r,_,tr⟩ := ZF.fseq_compose_l I Z fe ft
     obtainₛ v from I.total q r
     refine ⟨v, ?_, ⟨t,q,r,pt,tq,tr,hv⟩, ?_⟩
-    · obtain_dep ⟨_,q,r,n,hn,_,fq,fr,_,_,_,vr⟩ := unwrap hp ⟨t,q,r,pt,tq,tr,hv⟩
+    · haveₛ⟨_,q,r,n,hn,_,fq,fr,_,_,_,vr⟩ := unwrap hp ⟨t,q,r,pt,tq,tr,hv⟩
       exact (prod.pair v).mpr ⟨q,(ps q).mpr ⟨n,hn,fq⟩,r,(qs r).mpr ⟨n,hn,fr⟩,vr⟩
     · intro w hw₀
-      obtain_dep ⟨t',q',r',pt',tq',tr',wr⟩ := hw₀
+      haveₛ⟨t',q',r',pt',tq',tr',wr⟩ := hw₀
       cases pt.unique_l I Z.1 pt'; cases tq.unique_l I Z.1 tq'; cases tr.unique_l I Z.1 tr'
       exact I.unique hv wr
   have reflects {n t t' q q' r r'} (ft : M.IsSetFunctionFromTo I t n L)
@@ -59,21 +59,21 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
       (tq' : Fseq_recode_d I d t' q') (tr' : Fseq_recode_d I e t' r')
       (ft' : M.IsSetFunction I t') (l : M.MemberSubset q q') (s : M.MemberSubset r r') : M.MemberSubset t t' := by
     intro z hz
-    obtain_dep ⟨i,a,ia⟩ := ft.1.1 z hz
+    haveₛ⟨i,a,ia⟩ := ft.1.1 z hz
     have ia₀ : Entry_d M i a t := ⟨z,ia,hz⟩
-    obtain_dep ⟨x,hx,y,hy,ax⟩ := (pair a).mp (ft.output_mem_of_pairMember ia₀)
+    haveₛ⟨x,hx,y,hy,ax⟩ := (pair a).mp (ft.output_mem_of_pairMember ia₀)
     have ax₀ := read a x y ((pair a).mpr ⟨x,hx,y,hy,ax⟩) ax
     have transport {k u v b} (c : Fseq_recode_d I k t u) (c' : Fseq_recode_d I k t' v)
         (h : M.MemberSubset u v) (ab : Entry_d M a b k) : ∃ a', Entry_d M i a' t' ∧ Entry_d M a' b k := by
-      obtain_dep ⟨w,iw,hw⟩ := (c.2 i b).mpr ⟨a,ia₀,ab⟩
+      haveₛ⟨w,iw,hw⟩ := (c.2 i b).mpr ⟨a,ia₀,ab⟩
       exact (c'.2 i b).mp ⟨w,iw,h w hw⟩
-    obtain_dep ⟨a',ia',ax'⟩ := transport tq tq' l ax₀.1
-    obtain_dep ⟨a'',ia'',ay''⟩ := transport tr tr' s ax₀.2
+    haveₛ⟨a',ia',ax'⟩ := transport tq tq' l ax₀.1
+    haveₛ⟨a'',ia'',ay''⟩ := transport tr tr' s ax₀.2
     cases ft'.2 i a' a'' ia' ia''
-    obtain_dep ⟨u,_,v,_,pair'⟩ := (pair a').mp (fd.input_mem_of_pairMember ax')
+    haveₛ⟨u,_,v,_,pair'⟩ := (pair a').mp (fd.input_mem_of_pairMember ax')
     haveₛ h := read .. (fd.input_mem_of_pairMember ax') pair'
     cases fd.1.2 a' u x h.1 ax'; cases fe.1.2 a' v y h.2 ay''; cases I.unique ax pair'
-    obtain_dep ⟨z',iz',hz'⟩ := ia'
+    haveₛ⟨z',iz',hz'⟩ := ia'
     exact (I.unique ia iz').symm ▸ hz'
   have ne {D p} (hp : M.mem p D) : p ≠ D := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) D (eq ▸ hp)
   refine ⟨F,dmap_of_order_l O (fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2)
@@ -81,10 +81,10 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
       fn.output_mem_of_pairMember pv, ne (fn.output_mem_of_pairMember pv)⟩)
     fn.1.2 ?_ ?_⟩
   · intro p p' v v' pv pv'
-    obtain_dep ⟨hp,h⟩ := (edge p v).mp pv
-    obtain_dep ⟨hp',h'⟩ := (edge p' v').mp pv'
-    obtain_dep ⟨t,q,r,n,hn,ft,fq,fr,pt,tq,tr,vr⟩ := unwrap hp h
-    obtain_dep ⟨t',q',r',m,hm,ft',fq',fr',pt',tq',tr',vr'⟩ := unwrap hp' h'
+    haveₛ⟨hp,h⟩ := (edge p v).mp pv
+    haveₛ⟨hp',h'⟩ := (edge p' v').mp pv'
+    haveₛ⟨t,q,r,n,hn,ft,fq,fr,pt,tq,tr,vr⟩ := unwrap hp h
+    haveₛ⟨t',q',r',m,hm,ft',fq',fr',pt',tq',tr',vr'⟩ := unwrap hp' h'
     have hq := (ps q).mpr ⟨n,hn,fq⟩
     have hr := (qs r).mpr ⟨n,hn,fr⟩
     have hq' := (ps q').mpr ⟨m,hm,fq'⟩
@@ -92,24 +92,24 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
     have iff₀ := prod.pair_order_l Z (by chaseₛ) (by chaseₛ) vr vr'
     constructor
     · intro vv
-      obtain_dep ⟨l,s⟩ := iff₀.mp vv
+      haveₛ⟨l,s⟩ := iff₀.mp vv
       haveₛ sub := reflects via [ft.1, ((rp q q').mp l).2.2, ((rq r r').mp s).2.2]
-      obtain_dep ⟨_,_,fp'⟩ := (bs p').mp hp'
+      haveₛ⟨_,_,fp'⟩ := (bs p').mp hp'
       exact (rb p p').mpr ⟨hp,hp',(pt'.subset_l I bij.1 fp' pt).mpr sub⟩
     · intro pp
       have sub := pt'.mono_l I pt ((rb p p').mp pp).2.2
       exact iff₀.mpr ⟨(rp q q').mpr ⟨hq,hq',tq'.mono_l I tq sub⟩,
         (rq r r').mpr ⟨hr,hr',tr'.mono_l I tr sub⟩⟩
   · intro v hv _
-    obtain_dep ⟨q,hq,r,hr,vr⟩ := (prod.pair v).mp hv
-    obtain_dep ⟨n,hn,fq⟩ := (ps q).mp hq
-    obtain_dep ⟨m,hm,fr⟩ := (qs r).mp hr
+    haveₛ⟨q,hq,r,hr,vr⟩ := (prod.pair v).mp hv
+    haveₛ⟨n,hn,fq⟩ := (ps q).mp hq
+    haveₛ⟨m,hm,fr⟩ := (qs r).mp hr
     have pad {X p n m} (inh : ∃ a, M.mem a X) (hn : M.mem n ω) (hm : M.mem m ω)
         (fp : M.IsSetFunctionFromTo I p n X) (nm : M.MemberSubset n m) :
         ∃ q, M.IsSetFunctionFromTo I q m X ∧ M.MemberSubset p q := by
       obtainₛ a from inh
-      obtain_dep ⟨f,ff,pf,_⟩ := ds_extend_l I Z hw hn fp ha
-      obtain_dep ⟨q,fq,qf,_⟩ := ds_prefix_l I Z hw ff hm
+      haveₛ⟨f,ff,pf,_⟩ := ds_extend_l I Z hw hn fp ha
+      haveₛ⟨q,fq,qf,_⟩ := ds_prefix_l I Z hw ff hm
       exact ⟨q,fq,ds_prefix_mono_l I fp fq.1 pf qf nm⟩
     have synchronized : ∃ k q' r', M.mem k ω ∧ M.IsSetFunctionFromTo I q' k X ∧
         M.IsSetFunctionFromTo I r' k Y ∧ M.MemberSubset q q' ∧ M.MemberSubset r r' := by
@@ -117,15 +117,15 @@ theoremₛ fseq_sync_dense_l {ω X Y A B P Q R S C U L f}
       rcases ord.wellOrder.linear.compare n hn m hm with eq | lt | gt
       · cases Z.1.eq_of_same_members n m eq
         exact_pack ⟨n,q,r,hn,fq,fr,fun _ h => h,fun _ h => h⟩
-      · obtain_dep ⟨q',fq',sub⟩ := pad ix hn hm fq ((ord.mem hm).transitive.memberSubset lt)
+      · haveₛ⟨q',fq',sub⟩ := pad ix hn hm fq ((ord.mem hm).transitive.memberSubset lt)
         exact_pack ⟨m,q',r,hm,fq',fr,sub,fun _ h => h⟩
-      · obtain_dep ⟨r',fr',sub⟩ := pad iy hm hn fr ((ord.mem hn).transitive.memberSubset gt)
+      · haveₛ⟨r',fr',sub⟩ := pad iy hm hn fr ((ord.mem hn).transitive.memberSubset gt)
         exact_pack ⟨n,q,r',hn,fq,fr',fun _ h => h,sub⟩
-    obtain_dep ⟨k,q',r',hk,fq',fr',l,s⟩ := synchronized
-    obtain_dep ⟨t,ft,tq,tr⟩ := fillₛ cl_pair_word_l via
+    haveₛ⟨k,q',r',hk,fq',fr',l,s⟩ := synchronized
+    haveₛ⟨t,ft,tq,tr⟩ := cl_pair_word_l via
       [fn0_of_function_l (ZF.modelsKP Z) fq', fn0_of_function_l (ZF.modelsKP Z) fr']
-    obtain_dep ⟨p,hp,pt⟩ := zip.2 t ((ks t).mpr ⟨k,hk,ft⟩)
-    obtain_dep ⟨w,wr⟩ := I.total q' r'
+    haveₛ⟨p,hp,pt⟩ := zip.2 t ((ks t).mpr ⟨k,hk,ft⟩)
+    haveₛ⟨w,wr⟩ := I.total q' r'
     have hq' := (ps q').mpr ⟨k,hk,fq'⟩
     have hr' := (qs r').mpr ⟨k,hk,fr'⟩
     have hw' := (prod.pair w).mpr ⟨q',hq',r',hr',wr⟩
@@ -149,11 +149,11 @@ theoremₛ fseq_product_extension_l {ω X Y P Q R S C T}
   case bound => exact fun a b ha hb => (pair b).mpr ⟨x, hx, a, ha, hb⟩
   have into : M.CardinalLessOrEqual I Y A := ⟨J, fn, fun a b v h k =>
     (I.injective ((edge a v).mp h).2 ((edge b v).mp k).2).2⟩
-  obtain_dep ⟨f,bijection⟩ := ZF.equinumerous_of_cardinalLessOrEqual Z I into small
-  obtain_dep ⟨o,_,ho⟩ := hw.1.1
-  obtain_dep ⟨i,is⟩ := inf.2
+  haveₛ⟨f,bijection⟩ := ZF.equinumerous_of_cardinalLessOrEqual Z I into small
+  haveₛ⟨o,_,ho⟩ := hw.1.1
+  haveₛ⟨i,is⟩ := inf.2
   chaseₛ [is] at o as ⟨y,hy,_⟩
-  obtain_dep ⟨F,map⟩ := fseq_sync_dense_l Z hw pair ⟨x,hx⟩ ⟨y,hy⟩ bijection ps qs qs rp rq rq prod O
+  haveₛ⟨F,map⟩ := fseq_sync_dense_l Z hw pair ⟨x,hx⟩ ⟨y,hy⟩ bijection ps qs qs rp rq rq prod O
   obtainₛ b from g.inhabited
   have reg := map.regular_l O
   have hit := reg.dense_hit_l Z O g hb (fun q hq => map.dense q hq.1 hq.2.1)

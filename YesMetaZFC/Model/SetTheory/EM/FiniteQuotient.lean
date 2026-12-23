@@ -112,7 +112,7 @@ theoremₛ wt_range_least_l {K} (ρ) {P}
   induction t generalizing x with
   | gen a => exact hx ▸ seed a
   | app l n t ih =>
-    obtain_dep ⟨a, s, p, ha, hs, hp, hx⟩ := hx
+    haveₛ⟨a, s, p, ha, hs, hp, hx⟩ := hx
     exact closed n l a s p x (fun i => ih i (ha i)) hs hp hx
 
 theoremₛ wt_quotient_range_l (K ρ x) :
@@ -138,11 +138,11 @@ theoremₛ wt_external_wf_l (hKP) {ω c X u C S T D K R}
       intro q hq
       constructor
       intro r hrq
-      obtain_dep ⟨y, hy, hry⟩ := wt_value_total_l I hKP hω h ρ hρ r
+      haveₛ⟨y, hy, hry⟩ := wt_value_total_l I hKP hω h ρ hρ r
       exact ih ⟨y, hy⟩ ((wt_member_iff_l I hKP.1 h.graph.1 ρ hne r q hry hq).mp hrq) r hry
   constructor
   intro q
-  obtain_dep ⟨x, hx, hqx⟩ := wt_value_total_l I hKP hω h ρ hρ q
+  haveₛ⟨x, hx, hqx⟩ := wt_value_total_l I hKP hω h ρ hρ q
   exact lift ⟨x, hx⟩ (hw.apply ⟨x, hx⟩) q hqx
 
 /-- 完整实例：实际成员结构、真实弱 Skolem 图及其非空有限项商一起产生。 -/
@@ -152,8 +152,8 @@ theoremₛ wt_membership_exists_l (hZF : M.Models ZF) {ω X u B}
       ∃ hn : Nonempty (Wt_term_m {x : M.Domain // M.mem x B} {l : M.Domain // M.mem l T}),
       _root_.WellFounded M.mem →
         _root_.WellFounded (wt_structure_l I K R (fun x : {x : M.Domain // M.mem x B} => x.val) hn).mem := by
-  obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l I hZF (X := X) ⟨u, hB u hu⟩
-  obtain_dep ⟨C, S, T, D, K, h⟩ := wsk_exists_l I hZF hω c (hB u hu)
+  haveₛ⟨c, R, hc, hr⟩ := smdl_membership_l I hZF (X := X) ⟨u, hB u hu⟩
+  haveₛ⟨C, S, T, D, K, h⟩ := wsk_exists_l I hZF hω c (hB u hu)
   have hn : Nonempty (Wt_term_m {x : M.Domain // M.mem x B} {l : M.Domain // M.mem l T}) :=
     ⟨.gen ⟨u, hu⟩⟩
   refine_pack ⟨c, R, C, S, T, D, K, ⟨hc, hr⟩, h, hn, fun hw => ?_⟩

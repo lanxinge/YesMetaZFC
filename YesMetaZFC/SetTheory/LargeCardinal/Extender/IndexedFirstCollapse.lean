@@ -45,8 +45,8 @@ theoremₛ Eg_hull_d.missing_l (db : M.mem d b) (bc : Ra_card_d b X) (size : Ra_
       Eg_piece_d ω χ F V R ∧ Spred_d I e W R S ∧ ¬ M.mem D W ∧ Ra_def_subset_d I ω e W κ D ∧
       (∀ ζ, M.mem ζ β → ∃ J, M.mem J T ∧ Eg_piece_d ω ζ F V J) ∧
       Ra_closed_d H X ∧ ∃ c G, Spred_d I c X H G ∧ Ra_def_subset_d I ω c X κ D := by
-  obtain_dep ⟨ht,b',V,_,W,R,e,S,db',_,bc',size',lv,_,layer,piece,hs,H',c,G,act',amen,collect,full,_,move,_⟩ :=
-    (fillₛ span.squash_l via [])
+  haveₛ⟨ht,b',V,_,W,R,e,S,db',_,bc',size',lv,_,layer,piece,hs,H',c,G,act',amen,collect,full,_,move,_⟩ :=
+    span.squash_l via []
   have eq : b = b' := by
     rcases KP.ordinal_trichotomy_l k bc.2.1 bc'.2.1 with eq | lt | gt
     · exact eq
@@ -106,16 +106,16 @@ theoremₛ Eg_hull_d.first_collapse_l
   have ux := ja_value_mem_l K nb lu s.level
   have lu' := ja_value_congr_l K ln.1 lu (B := P)
     (fun x xu => old x (ja_value_trans_l K s.level _ ux x xu))
-  obtain_dep ⟨t,ot,bt⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨Y',lt⟩ := ja_value_exists_l K P t
+  haveₛ⟨t,ot,bt⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨Y',lt⟩ := ja_value_exists_l K P t
   obtain rfl := ja_step_unique_l K step (ja_successor_l K ob bt lp lt)
   have xt := (ja_step_spec_l K step).2.1
   have sub := ja_value_trans_l K lp U ux
   have kx := sub κ ((ht κ).mp kn).1
   have kt := xt κ kx
-  obtain_dep ⟨D,dt,dk,miss⟩ := ja_collapse_fresh_l Z hw ln.1 lu' ln ht ot lt (xt _ ux) kt ft fn onto
+  haveₛ⟨D,dt,dk,miss⟩ := ja_collapse_fresh_l Z hw ln.1 lu' ln ht ot lt (xt _ ux) kt ft fn onto
   have out : ¬ M.mem D X := fun dx => miss (s.old D dx dk)
-  obtain_dep ⟨V,W,R,e,S,lv,layer,wx,piece,hs,dw,def',collect,amen,c,J,src,raw⟩ :=
+  haveₛ⟨V,W,R,e,S,lv,layer,wx,piece,hs,dw,def',collect,amen,c,J,src,raw⟩ :=
     span.missing_l Z hw oy ly s.level acc cb card small emb fin crit dc high bound trace db bc size
       act app step (ln.1.mem kn) (fun i h => nc i (ln.1.transitive _ kn _ h)) dk dt out
   have oldLayer : Ra_layer_d A ν U := ⟨ν,ln.1,lu,ht⟩
@@ -125,10 +125,10 @@ theoremₛ Eg_hull_d.first_collapse_l
   have oldW : ∀ E, M.mem E W → M.MemberSubset E κ → M.mem E U := fun E ew => s.old E (wx E ew)
   have ⟨a,oa,lw,htw⟩ := layer
   have cw : M.MemberSubset χ W := fun i ic => ((htw i).mp ic).1
-  obtain_dep ⟨m,B,ρ,first⟩ := fillₛ def'.first_l via [lu, hs]
-  obtain_dep ⟨n,G,τ,highX⟩ := raw.first_l Z hw ln lu ht kn num sub s.old ob s.level ob
+  haveₛ⟨m,B,ρ,first⟩ := def'.first_l via [lu, hs]
+  haveₛ⟨n,G,τ,highX⟩ := raw.first_l Z hw ln lu ht kn num sub s.old ob s.level ob
     (fun i ib => ((hx i).mp ib).1) s.above src out
-  obtain_dep ⟨σ,pr,info⟩ := fillₛ s.sigma_l via [s.above _ kn, highX.drop]
+  haveₛ⟨σ,pr,info⟩ := s.sigma_l via [s.above _ kn, highX.drop]
   refine .inr ⟨nc,V,W,R,e,S,D,lv,layer,uw,wx,piece,hs,dt,dk,out,dw,def',
     ⟨m,B,ρ,first,?_⟩,amen,c,J,src,raw,⟨n,G,τ,σ,highX,pr,info⟩,
     ja_first_test_l Z hw ob lp step hT ln.1 lu kx kn num sub s.old amen src out raw⟩
@@ -140,7 +140,7 @@ theoremₛ Eg_hull_d.first_collapse_l
   · exact .inl club
   refine .inr ⟨zero,δ,dn,?_⟩
   intro γ gn dg
-  obtain_dep ⟨L,lt,part⟩ := collect γ (ob.transitive _ cb _ gn)
+  haveₛ⟨L,lt,part⟩ := collect γ (ob.transitive _ cb _ gn)
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

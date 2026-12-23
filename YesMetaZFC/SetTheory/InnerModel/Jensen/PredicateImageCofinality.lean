@@ -28,8 +28,8 @@ theoremₛ Ra_image_union_d.cofinality_l (map : Ra_delta_map_d k V W j)
   have inc {i x t y} (ix : Rd_entry_d i x j) (ty : Rd_entry_d t y j) (it : M.mem i t) : M.mem x y := by
     transferₛ from it via map.delta using [ix,ty] reading Formula.satisfies_mem_iff
   have bound i (ib : M.mem i b) x (ix : Rd_entry_d i x g) : M.mem x ρ := by
-    obtain_dep ⟨t,tb,it⟩ := lb.2.2 i ib
-    obtain_dep ⟨y,_,ty⟩ := map.inject.1.2.2 t (bv _ tb)
+    haveₛ⟨t,tb,it⟩ := lb.2.2 i ib
+    haveₛ⟨y,_,ty⟩ := map.inject.1.2.2 t (bv _ tb)
     exact (sup x).mpr ⟨t,tb,y,ty,inc ((res.2 i x).mp ix).2 ty it⟩
   have values : M.IsOrdinalValuedSequence I g b :=
     ⟨⟨lb.1,fn.1,fn.2.1⟩,fun i ib x ix => lr.1.mem (bound i ib x ix)⟩
@@ -40,17 +40,17 @@ theoremₛ Ra_image_union_d.cofinality_l (map : Ra_delta_map_d k V W j)
     · intro z
       constructor
       · intro zr
-        obtain_dep ⟨i,ib,x,ix,zx⟩ := (sup z).mp zr
+        haveₛ⟨i,ib,x,ix,zx⟩ := (sup z).mp zr
         exact ⟨x,(ran x).mpr ⟨i,(res.2 i x).mpr ⟨ib,ix⟩⟩,zx⟩
       · rintro ⟨x,xd,zx⟩
-        obtain_dep ⟨i,ix⟩ := (ran x).mp xd
+        haveₛ⟨i,ix⟩ := (ran x).mp xd
         exact lr.1.transitive x (bound i (fn.input_mem_of_pairMember ix) x ix) z zx
   constructor
   · intro h
-    obtain_dep ⟨u,c⟩ := ZF.cofinality_exists_l I Z lr
+    haveₛ⟨u,c⟩ := ZF.cofinality_exists_l I Z lr
     balance [cof.cofinality_eq_lengthCofinality]
   · intro h
-    obtain_dep ⟨u,c⟩ := ZF.cofinality_exists_l I Z lb
+    haveₛ⟨u,c⟩ := ZF.cofinality_exists_l I Z lb
     balance [cof.cofinality_eq_lengthCofinality]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -51,7 +51,7 @@ theoremₛ mh_identity_mem_l {ω χ c d H R X S κ}
 
 theoremₛ Mh_eval_d.point_l {ω χ c d H R X S κ α Y}
     (hω hχ hωχ hH model sub elem hκ) (hα : M.mem α κ) (eval : Mh_eval_d κ H X α Y) : M.mem α Y := by
-  obtain_dep ⟨f, hfx, hf, id⟩ := fillₛ mh_identity_mem_l via []
+  haveₛ⟨f, hfx, hf, id⟩ := mh_identity_mem_l via []
   exact (eval α).mpr ⟨f, hfx, hf.mono_target_l ((ZF.h_transitive_l I hZF hH) κ (sub.subset κ hκ)), id α hα⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -72,7 +72,7 @@ theoremₛ Mh_eval_d.small_l {κ H X α Y μ j} (hα : M.mem α κ) (hμ : M.IsO
   obtainₛ (point) g, hg, graph := ⟪f ∈ J ↦ y ∈ Y | Rd_entry_d(α, y, f)⟫ using I
   case value =>
     intro f hf
-    obtain_dep ⟨u, fn⟩ := (members f).mp hf
+    haveₛ⟨u, fn⟩ := (members f).mp hf
     chaseₛ [fn] at α as ⟨y, _, hy₀⟩
     refine ⟨y, (eval y).mpr ⟨f, u, fn, hy₀⟩, hy₀, ?_⟩
     chaseₛ
@@ -87,7 +87,7 @@ theoremₛ mh_trace_bound_l {κ X μ j} (hκ : M.IsRegularCardinal I κ)
   obtainₛ T, cap := ⟪z ∈ X | z ∈ κ⟫
   letₛ e := ⟪T ↪ X⟫ using I via (fun ξ hξ => ((cap ξ).mp hξ).1)
   haveₛ size := ZF.exists_compositionInjection via []
-  obtain_dep ⟨β, hβ, bound⟩ := (ZF.small_subset_bounded_l I hZF hκ
+  haveₛ⟨β, hβ, bound⟩ := (ZF.small_subset_bounded_l I hZF hκ
     (fun ξ hξ => ((cap ξ).mp hξ).2) hμ size).exists_bound
   exact ⟨β, hβ, fun ξ hξX hξκ => bound ξ ((cap ξ).mpr ⟨hξX, hξκ⟩)⟩
 

@@ -36,70 +36,70 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
       Rd_entry_d κ D i ∧ Rd_entry_d U u i ∧ Nm_normal_step_d Z ω Y S Y' e k D u a ∧
       ∀ x y b b', Rd_entry_d x b h → Rd_entry_d y b' h' → (Rd_entry_d x y k ↔ Rd_entry_d b b' F) := by
   have kp := ZF.modelsKP Z
-  obtain_dep ⟨L,B,p,F,V,g,W,R,o,n,j,Aₛ,frame,elem,fa,iter,inc,_,empty,_,ho,hn,ij,atom,range,zero⟩ := chart
+  haveₛ⟨L,B,p,F,V,g,W,R,o,n,j,Aₛ,frame,elem,fa,iter,inc,_,empty,_,ho,hn,ij,atom,range,zero⟩ := chart
   have ⟨S₀,G,A₀,Q,E₀,E,q,C,T,f,g₀,space,funs,terms,edge,diag,eqv,quot,tw,bf,_,_,sys,_,limit,mem,order,row,move,cone,_⟩ := frame
   letₛ m := ⟪succₛ(n)⟫ with ms
-  obtain_dep ⟨v,hv,nv⟩ := lim.2.2 n hn
+  haveₛ⟨v,hv,nv⟩ := lim.2.2 n hn
   have hm : M.mem m ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem hn) ms) lim.1
     (fun x hx => ((ms x).mp hx).elim (fun h => (lim.1.mem hv).transitive n nv x h)
       (fun e => (Z.1.eq_of_same_members x n e).symm ▸ nv)) hv
   have tags a (ha : M.mem a ℓ) : ∃ d A R, Di_stage_d I B p V a d A R := by
-    obtain_dep ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
+    haveₛ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
     chaseₛ [quot.projection.function, ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))] at t as ⟨x,_,tx⟩
     balance [di_stage_exists_l] via [(row a x).mpr ⟨ha,t,ht,tx⟩]
-  obtain_dep ⟨d₀,A,R₀,s₀⟩ := tags n hn
-  obtain_dep ⟨d₁,A',R₁,s₁⟩ := tags m hm
-  obtain_dep ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
+  haveₛ⟨d₀,A,R₀,s₀⟩ := tags n hn
+  haveₛ⟨d₁,A',R₁,s₁⟩ := tags m hm
+  haveₛ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
     iter n m d₀ A R₀ d₁ A' R₁ ms s₀ s₁
   have tailIn : ∃ x, M.mem x W := by
     balance via []
-  obtain_dep ⟨dW,cW⟩ := (I).total W R
+  haveₛ⟨dW,cW⟩ := (I).total W R
   have mW : Smem_d I dW W R := ⟨⟨cW,tailIn,limit.graph,limit.bounded⟩,mem⟩
-  obtain_dep ⟨l,el,ls⟩ := fillₛ di_elementary_limit_l via [s₀, mW.1]
-  obtain_dep ⟨b,bb,eb,comm⟩ := nm_stage_iso_l Z hw sys limit s₀ mx.1 ij
+  haveₛ⟨l,el,ls⟩ := di_elementary_limit_l via [s₀, mW.1]
+  haveₛ⟨b,bb,eb,comm⟩ := nm_stage_iso_l Z hw sys limit s₀ mx.1 ij
     (fun x y v w xv yw => ((mx.2 x y).trans
       ((and_iff_right (ij.1.input_mem_of_pairMember xv)).trans
         (and_iff_right (ij.1.input_mem_of_pairMember yw)))).trans
       ((atom x y v w xv yw).trans ((mem v w).trans
         ((and_iff_right (ij.1.output_mem_of_pairMember xv)).trans
           (and_iff_right (ij.1.output_mem_of_pairMember yw)))).symm)) range
-  obtain_dep ⟨b₂,eb₂,bs⟩ := smap_comp_l I Z eb el
-  obtain_dep rfl := ((fn0_of_function_l kp eb₂.1.1).ext_l Z.1 (fn0_of_function_l kp ij.1)
+  haveₛ⟨b₂,eb₂,bs⟩ := smap_comp_l I Z eb el
+  obtain rfl := ((fn0_of_function_l kp eb₂.1.1).ext_l Z.1 (fn0_of_function_l kp ij.1)
     (fun x hx => by
       chaseₛ [eb₂.1] at x as ⟨v,_,xv⟩
-      obtain_dep ⟨_,z,xz,zv⟩ := (bs x v).mp xv
+      haveₛ⟨_,z,xz,zv⟩ := (bs x v).mp xv
       exact ⟨v,xv,comm x z v xz ((ls z v).mp zv).2⟩)).symm
-  obtain_dep ⟨h₂,eh₂,hs⟩ := smap_comp_l I Z eh el
+  haveₛ⟨h₂,eh₂,hs⟩ := smap_comp_l I Z eh el
   have hRange v : (∃ x, Rd_entry_d x v h₂) ↔ ∃ z, Rd_entry_d z n p ∧ Rd_entry_d z v g := by
     constructor
     · rintro ⟨x,xv⟩
-      obtain_dep ⟨_,b,xb,bv⟩ := (hs x v).mp xv
+      haveₛ⟨_,b,xb,bv⟩ := (hs x v).mp xv
       exact ⟨b,((s₀.2.1 b).mp (eh.1.1.output_mem_of_pairMember xb)).2,((ls b v).mp bv).2⟩
     · rintro ⟨b,bn,bv⟩
       have bA := (s₀.2.1 b).mpr ⟨(sys.index.bound_l bn).1,bn⟩
-      obtain_dep ⟨x,hx,xb⟩ := bh.2 b bA
+      haveₛ⟨x,hx,xb⟩ := bh.2 b bA
       exact ⟨x,(hs x v).mpr ⟨hx,b,xb,(ls b v).mpr ⟨bA,bv⟩⟩⟩
   letₛ H := ⟪ranₛ(j)⟫ with rr
-  obtain_dep ⟨rfl,rfl⟩ := nm_range_return_unique_l Z hw mx m₀ mW ty t₀ eb₂ eh₂ rr
+  haveₛ⟨rfl,rfl⟩ := nm_range_return_unique_l Z hw mx m₀ mW ty t₀ eb₂ eh₂ rr
     (fun x => (rr x).trans ((range x).trans (hRange x).symm))
-  obtain_dep ⟨rfl,rfl⟩ := (smem_unique_l I Z.1 m₀ mx).imp Eq.symm Eq.symm
-  obtain_dep ⟨P,ep,ps⟩ := smap_comp_l I Z first eb₂
-  obtain_dep ⟨P',ep',ps'⟩ := smap_comp_l I Z ej eb₂
+  haveₛ⟨rfl,rfl⟩ := (smem_unique_l I Z.1 m₀ mx).imp Eq.symm Eq.symm
+  haveₛ⟨P,ep,ps⟩ := smap_comp_l I Z first eb₂
+  haveₛ⟨P',ep',ps'⟩ := smap_comp_l I Z ej eb₂
   have p₀ v : (∃ x, Rd_entry_d x v P) ↔ ∃ x y, Rd_entry_d x y i ∧ Rd_entry_d y v j :=
     exists_congr fun x => (ps x v).trans ⟨And.right,fun h => ⟨first.1.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
   have same v : (∃ x, Rd_entry_d x v P) ↔ ∃ x, Rd_entry_d x v P' := by
     have p₁ : (∃ x, Rd_entry_d x v P') ↔ ∃ x y b, Rd_entry_d x y J ∧ Rd_entry_d y b h ∧ Rd_entry_d b v g := by
       constructor
       · rintro ⟨x,xv⟩
-        obtain_dep ⟨_,y,xy,yv⟩ := (ps' x v).mp xv
-        obtain_dep ⟨_,b,yb,bv⟩ := (hs y v).mp yv
+        haveₛ⟨_,y,xy,yv⟩ := (ps' x v).mp xv
+        haveₛ⟨_,b,yb,bv⟩ := (hs y v).mp yv
         exact_pack ⟨x,y,b,xy,yb,((ls b v).mp bv).2⟩
       · chaseₛ
     exact (p₀ v).trans ((zero v).trans ((root o v ho empty).symm.trans p₁.symm))
   letₛ Q := ⟪ranₛ(P)⟫ via ep.1.1 with qr
   have eP := (nm_range_return_unique_l Z hw src src mW tx tx ep ep' qr
     (fun x => (qr x).trans (same x))).2
-  obtain_dep rfl := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
+  obtain rfl := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
     (fun x hx => by
       chaseₛ)
   have rootRow z : (∃ x, Rd_entry_d x z P) ↔ ∃ a, Rd_entry_d a o p ∧ Rd_entry_d a z g :=
@@ -132,14 +132,13 @@ theoremₛ nm_tail_next_l {ω κ ℓ U Y d₀ R₀ c X R d Y₁ S π j k μ k₁
     (th : Sc_theory_d I ω X R) (cl : Sc_collection_d I ω X R)
     (chart : Nm_tail_chart_d Z ω κ ℓ U d₀ Y Y₁ j) :
     Nm_tail_next_d Z ω κ ℓ U d₀ Y c X R d Y₁ π k μ := by
-  obtain_dep ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,D,u,a,frame,
+  haveₛ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,D,u,a,frame,
     succ,hm,s₀,s₁,bh,bh',m₂,t₂,ej₂,kD,uU,normal,arr⟩ :=
-    (fillₛ nm_first_next_l via [])
-  obtain_dep rfl := first.1.1.1.2 κ D k₁ kD κk
-  obtain_dep rfl := first.1.1.1.2 U u μ₁ uU Uu
+    nm_first_next_l via []
+  obtain rfl := first.1.1.1.2 κ D k₁ kD κk
+  obtain rfl := first.1.1.1.2 U u μ₁ uU Uu
   haveₛ ord := first.ordinal_l via [dst, κk]
-  obtain_dep ⟨b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read,_⟩ :=
-    (fillₛ nm_tail_copy_l via [])
+  haveₛ⟨b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read,_⟩ := nm_tail_copy_l via []
   exact_pack ⟨L,B,p,F,V,g,W,K,Aₛ,dW,J,n,m,c₀,A,T₀,c₁,A',T₁,h,h',e,Y₂,T,j₂,b,X₂,R₂,i,π₂,G,c₂,q,C,Q,s,
     frame,succ,hm,s₀,s₁,bh,bh',arr,m₂,t₂,ej₂,ms,tS,ei,er,square,owned,rp,wf,wc,bj,read⟩
 

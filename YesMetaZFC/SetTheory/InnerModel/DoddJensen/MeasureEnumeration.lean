@@ -20,22 +20,22 @@ include hw p
 /-- 同一根箭头既是共尾映射，又把每个传递容器的满射一起送到新层。 -/
 theoremₛ enumerable_l (en : Ra_enumerable_d D X) :
     Ra_enumerable_d a Y ∧ ∃ f, Fn0_d X Y f ∧ Ra_cofinal_d Y f := by
-  obtain_dep ⟨α, L, Q, G, D', U', d, S, si, hist, sj⟩ := p
+  haveₛ⟨α, L, Q, G, D', U', d, S, si, hist, sj⟩ := p
   have h := (dj_history0_iff_l k).mp hist
   obtainₛ o, zero := ⟪∅[M]⟫
   have hi := si.predecessor_mem
   have ord := h.diagram.order.ordinal
   have ho := ord.empty_mem_of_nonempty k ⟨i, hi⟩ zero
-  obtain_dep ⟨c, R, so⟩ := h.root_at_l ⟨i, hi⟩ zero
-  obtain_dep ⟨f, of'⟩ := h.map_l ho hi ((ord.compare_eq_l Z.1 ho hi).imp_right
+  haveₛ⟨c, R, so⟩ := h.root_at_l ⟨i, hi⟩ zero
+  haveₛ⟨f, of'⟩ := h.map_l ho hi ((ord.compare_eq_l Z.1 ho hi).imp_right
     fun t => t.resolve_right (zero i))
   haveₛ cof := h.cofinal_l via []
   haveₛ fn := h.arrow_function_l via []
   haveₛ da := h.critical .. of' so.1 sj.1
   refine ⟨?_, f, fn0_of_function_l k fn, cof⟩
   intro y hy
-  obtain_dep ⟨x, z, xz, yz⟩ := cof y hy
-  obtain_dep ⟨T, g, tx, tr, xt, gx, fg, onto⟩ := en x (by chaseₛ)
+  haveₛ⟨x, z, xz, yz⟩ := cof y hy
+  haveₛ⟨T, g, tx, tr, xt, gx, fg, onto⟩ := en x (by chaseₛ)
   chaseₛ [fn] at T as ⟨B, by', tb⟩
   chaseₛ [fn] at g as ⟨r, ry, gr⟩
   have bt := h.trans_image_l Z so sj of' tb tr

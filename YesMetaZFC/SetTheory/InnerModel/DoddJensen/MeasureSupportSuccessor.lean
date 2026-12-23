@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureSupportEdge
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 规范历史末端的原超幂良基
 
@@ -27,7 +28,7 @@ include Z in
 private theoremₛ Ra_fs_append_d.fn_l {n m b s a t} (on : M.IsOrdinal n)
     (hm : M.SuccessorOf m n) (fs : Fn0_d n b s) (ab : M.mem a b) (app : Ra_fs_append_d n s t a) :
     Fn0_d m b t := by
-  obtain_dep ⟨u, add, fu⟩ := nm_append_full_l Z on hm fs ab
+  haveₛ⟨u, add, fu⟩ := nm_append_full_l Z on hm fs ab
   have same := (ra_fs_append_of_l k (fn0_function_l k fs).1.1 add.1.1 add.2).unique_l Z.1 app
   exact same ▸ fu
 
@@ -39,7 +40,7 @@ private theoremₛ Cp0_d.append_l {n m l r b q e s q' e' s' a} (on)
     Cp0_d m r b q' e' s' := by
   refine ⟨cs.fn_l Z on nm c.1 ab, fun i hi => ?_⟩
   rcases (nm i).mp hi with hin | same
-  · obtain_dep ⟨j, jl, x, xb, ij, jx, ix⟩ := c.2 i hin
+  · haveₛ⟨j, jl, x, xb, ij, jx, ix⟩ := c.2 i hin
     exact ⟨j, (lr j).mpr (.inl jl), x, xb, (cq.entry_l Z.1).mpr (.inl ij),
       (ce.entry_l Z.1).mpr (.inl jx), (cs.entry_l Z.1).mpr (.inl ix)⟩
   · have eq := Z.1.eq_of_same_members i n same
@@ -53,13 +54,13 @@ private theoremₛ Dj_history_d.next_label_l
     (gb : Rd_entry_d g B p) (gy : M.mem g Y) (fg : Fn0_d b Y g) :
     ∃ t, Dj_next_label_d Z ω κ X K j b f p B t := by
   have st := (h.stages o κ X U c R so).1
-  obtain_dep ⟨β, ob, lev⟩ := st.level
-  obtain_dep ⟨_, n, hn, P, px, F, fx, s, F', _, sp, ff, seeds, ff', sg⟩ := fillₛ h.supported_l via []
-  obtain_dep ⟨m, hm, mw⟩ := hw.1.2 n hn
+  haveₛ⟨β, ob, lev⟩ := st.level
+  haveₛ⟨_, n, hn, P, px, F, fx, s, F', _, sp, ff, seeds, ff', sg⟩ := h.supported_l via []
+  haveₛ⟨m, hm, mw⟩ := hw.1.2 n hn
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
   have nx := ja_value_trans_l (ZF.models_kpi_l Z) lev κ st.index n nk
-  obtain_dep ⟨D, dx, sd⟩ := ja_finite_space_l Z hw ob lev st.index mw
-  obtain_dep ⟨H, J, hx, th, fh, jx, fj, tab⟩ := fillₛ ja_app_table_l via [st.index]
+  haveₛ⟨D, dx, sd⟩ := ja_finite_space_l Z hw ob lev st.index mw
+  haveₛ⟨H, J, hx, th, fh, jx, fj, tab⟩ := ja_app_table_l via [st.index]
   have fn := h.arrow_function_l oj so sj
   chaseₛ [fn] at H as ⟨H', _, hh⟩
   chaseₛ [fn] at J as ⟨J', _, jj⟩
@@ -73,8 +74,8 @@ private theoremₛ Dj_history_d.next_label_l
   have on := hw.members_areOrdinals k n hn
   obtainₛ r, br := ⟪succₛ(b)⟫
   have fs := seeds.1.mono_target_l (fun i hi => (br i).mpr (.inl hi))
-  obtain_dep ⟨v, app, _⟩ := nm_append_full_l Z on hm fs br.predecessor_mem
-  obtain_dep ⟨t, tag⟩ := I.total J v
+  haveₛ⟨v, app, _⟩ := nm_append_full_l Z on hm fs br.predecessor_mem
+  haveₛ⟨t, tag⟩ := I.total J v
   refine ⟨t, g, n, m, D, J, J', s, v, gb, hn, mw, hm, dx, sd, fj, jj, seeds,
     ra_fs_append_of_l k (fn0_function_l k fs).1.1 app.1.1 app.2, tag, ?_⟩
   intro a ab x u ax add
@@ -97,7 +98,7 @@ theoremₛ Dj_history_d.sample_successor_wf_l
     (raw : Dj_raw_d b Y W R' c' G' p A T) : Wf_rel_d A T := by
   have st := (h.stages j b Y W d S sj).1
   have rp := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨ℓ, ol, bl⟩ := KP.ordinal_successor_l k st.ordinal
+  haveₛ⟨ℓ, ol, bl⟩ := KP.ordinal_successor_l k st.ordinal
   have sub := ol.transitive b bl.predecessor_mem
   let ρ : Env M 8 := ⟨fun i => [ω,κ,X,K,j,b,f,p].get i, fun _ => κ⟩
   let φ : BinarySchema 8 := ⟨closedₛ dj_next_label_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
@@ -105,28 +106,28 @@ theoremₛ Dj_history_d.sample_successor_wf_l
   have sat B t : φ.denote ρ B t ↔ Dj_next_label_d z ω κ X K j b f p B t := readₛ dj_next_label_sat_l z ..
   refine nm_labeled_wf_l Z (X := X) hw ol sample φ ρ ?_ ?_ ?_
   · intro B ba
-    obtain_dep ⟨g, gb⟩ := (rp.map.range B).mp ba
+    haveₛ⟨g, gb⟩ := (rp.map.range B).mp ba
     obtain ⟨gy, fg⟩ := (raw.2.2.1 g).mp (by chaseₛ [rp.map.projection])
     exact (h.next_label_l z hw zero so sj oj gb gy fg).imp (fun t => (sat B t).mpr)
   · intro B t bt
-    obtain_dep ⟨_, n, m, P, F, _, s, v, _, hn, hm, nm, _, sp, ff, _, seeds, app, tag, _⟩ := (sat B t).mp bt
+    haveₛ⟨_, n, m, P, F, _, s, v, _, hn, hm, nm, _, sp, ff, _, seeds, app, tag, _⟩ := (sat B t).mp bt
     have fv := app.fn_l z (hw.members_areOrdinals k n hn) nm (seeds.1.mono_target_l sub) bl.predecessor_mem
     exact ⟨F, v, m, tag, hm, fv, fun w fw => ff.2.1 w ((sp w).mpr (fn0_function_l k fw))⟩
   · intro B D t u bd bt du
-    obtain_dep ⟨g, n, n', P, F, F', s, s', gb, hn, hn', nn, px, sp, ff, ff', ss, addS, ts, evalS⟩ := (sat B t).mp bt
-    obtain_dep ⟨h', m, m', E, J, J', v, v', hd, hm, hm', mm, ex, se, fj, jj', vv, addV, uv, evalV⟩ := (sat D u).mp du
-    obtain_dep ⟨H, hw', edge⟩ := (rp.relation g h' B D gb hd).mp bd
-    obtain_dep ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ := ss.merge_l z hw st.ordinal hn hm vv
-    obtain_dep ⟨l', ll, hl'⟩ := hw.1.2 l hl
+    haveₛ⟨g, n, n', P, F, F', s, s', gb, hn, hn', nn, px, sp, ff, ff', ss, addS, ts, evalS⟩ := (sat B t).mp bt
+    haveₛ⟨h', m, m', E, J, J', v, v', hd, hm, hm', mm, ex, se, fj, jj', vv, addV, uv, evalV⟩ := (sat D u).mp du
+    haveₛ⟨H, hw', edge⟩ := (rp.relation g h' B D gb hd).mp bd
+    haveₛ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ := ss.merge_l z hw st.ordinal hn hm vv
+    haveₛ⟨l', ll, hl'⟩ := hw.1.2 l hl
     have on := hw.members_areOrdinals k n hn
     have om := hw.members_areOrdinals k m hm
     have oe := hw.members_areOrdinals k l hl
     have lift : M.MemberSubset l l' := fun i hi => (ll i).mpr (.inl hi)
-    obtain_dep ⟨q', aq, fq'⟩ := nm_append_full_l z on nn (fq.mono_target_l lift) ll.predecessor_mem
-    obtain_dep ⟨r', ar, fr'⟩ := nm_append_full_l z om mm (fr.mono_target_l lift) ll.predecessor_mem
+    haveₛ⟨q', aq, fq'⟩ := nm_append_full_l z on nn (fq.mono_target_l lift) ll.predecessor_mem
+    haveₛ⟨r', ar, fr'⟩ := nm_append_full_l z om mm (fr.mono_target_l lift) ll.predecessor_mem
     have addQ := ra_fs_append_of_l k (fn0_function_l k fq).1.1 aq.1.1 aq.2
     have addR := ra_fs_append_of_l k (fn0_function_l k fr).1.1 ar.1.1 ar.2
-    obtain_dep ⟨e', ae, fe', ie'⟩ := nm_append_l z oe ll (seeds.1.mono_target_l sub) seeds.2.1
+    haveₛ⟨e', ae, fe', ie'⟩ := nm_append_l z oe ll (seeds.1.mono_target_l sub) seeds.2.1
       bl.predecessor_mem st.ordinal (fun _ _ ia => (seeds.1.bound_l ia).2)
     have addE := ra_fs_append_of_l k (fn0_function_l k seeds.1).1.1 ae.1.1 ae.2
     have cs' := (cp0_mono_l sub cs).append_l z on nn ll bl.predecessor_mem addQ addE addS
@@ -141,9 +142,9 @@ theoremₛ Dj_history_d.sample_successor_wf_l
       · exact .inl ⟨n, (addS.entry_l z.1).mpr (.inr ⟨rfl, rfl⟩)⟩
     · intro a ha w add _
       have ab := st.ultra.base.bounds H hw' a ha
-      obtain_dep ⟨x, _, y, _, ax, ay, xy⟩ := edge a ha
-      obtain_dep ⟨s₁, as₁, _⟩ := nm_append_full_l z on nn ss.1 ab
-      obtain_dep ⟨v₁, av₁, _⟩ := nm_append_full_l z om mm vv.1 ab
+      haveₛ⟨x, _, y, _, ax, ay, xy⟩ := edge a ha
+      haveₛ⟨s₁, as₁, _⟩ := nm_append_full_l z on nn ss.1 ab
+      haveₛ⟨v₁, av₁, _⟩ := nm_append_full_l z om mm vv.1 ab
       have sa := ra_fs_append_of_l k (fn0_function_l k ss.1).1.1 as₁.1.1 as₁.2
       have va := ra_fs_append_of_l k (fn0_function_l k vv.1).1.1 av₁.1.1 av₁.2
       balance [cs.append_l, cv.append_l, raw.2.1]

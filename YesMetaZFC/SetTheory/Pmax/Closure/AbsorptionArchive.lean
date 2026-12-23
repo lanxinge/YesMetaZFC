@@ -108,12 +108,12 @@ private theoremₛ cl_saved_strength_from_l {ω Ω z p s D J}
     (ideals : ∀ X L, M.mem X D → Co_ns_trace0_d L X J → Co_ns_trace0_d L X Q.J.val)
     (count : Kh_counted_in_d D ω p) (saved : Cl_saved_archive_d D ω z Q.k.val Q.a.val J p) :
     Co_pmax_lt_d Z P Q := by
-  obtain_dep ⟨v,own,record,ideal⟩ := saved
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨hist,last,tip,tr,sm,edge,_,param,jJ,_⟩ := fillₛ cl_limit_record_read_l via []
+  haveₛ⟨v,own,record,ideal⟩ := saved
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨hist,last,tip,tr,sm,edge,_,param,jJ,_⟩ := cl_limit_record_read_l via []
   have low : Co_ns_trace0_d (v 15) (v 12) J := ideal ▸
     (show Co_ns_trace0_d (v 15) (v 12) (v 18) from record.1.2.2.2.2.2.2.2.2)
-  obtain_dep ⟨A,aD,h,hD,small⟩ := count
+  haveₛ⟨A,aD,h,hD,small⟩ := count
   exact_pack ⟨⟨A,inc A aD,h,inc h hD,small⟩,
     v 1,v 2,v 3,v 4,v 5,Q.k.val,v 11,v 12,v 13,v 14,v 15,last,hist.diagram,hist.linear,hist.first,
     hist.steps,hist.limits,tip,tr,sm,edge,inc _ (own 14),inc _ (own 12),param,jJ,ideals _ _ (own 12) low⟩

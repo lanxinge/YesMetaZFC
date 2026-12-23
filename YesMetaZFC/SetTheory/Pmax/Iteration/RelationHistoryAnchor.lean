@@ -22,22 +22,22 @@ include kp
 theoremₛ il_anchor_exists_l {E S A j D R B k}
     (ref : Wc_iso_d E S A j) (code : Wc_iso_d D R B k) (sub : M.MemberSubset A B) :
     ∃ F, Il_anchor0_d E S D R F ∧ Cp0_d E D B F k j := by
-  obtain_dep ⟨g,fn,inv⟩ := fn0_inverse_l kp code.function (code.bijection_l kp).1.2
+  haveₛ⟨g,fn,inv⟩ := fn0_inverse_l kp code.function (code.bijection_l kp).1.2
     (fun x xB => (code.onto x xB).imp fun _ h => h.2)
   have jB := ref.function.mono_target_l sub
-  obtain_dep ⟨F,h⟩ := cp0_exists_l kp jB fn
+  haveₛ⟨F,h⟩ := cp0_exists_l kp jB fn
   have values i x (ix : Rd_entry_d i x F) : ∃ a, M.mem a A ∧ Rd_entry_d i a j ∧ Rd_entry_d x a k := by
     chaseₛ [ref.function, (h.1.bound_l ix).1] at i as ⟨a,_,ia⟩
     exact ⟨a,(ref.function.bound_l ia).2,ia,by balance [Iff.mp, inv, h.value_l]⟩
   refine ⟨F,⟨h.1,fun i _ x _ ix y yD => ?_⟩,⟨jB,?_⟩⟩
-  · obtain_dep ⟨a,aA,ia,xa⟩ := values i x ix
+  · haveₛ⟨a,aA,ia,xa⟩ := values i x ix
     chaseₛ [code.function] at y as ⟨b,bB,yb⟩
     have edge := code.member y yD x (code.function.bound_l xa).1 b bB a (sub a aA) yb xa
     constructor
     · intro yx
       have ba := edge.mp yx
       have bA := ref.transitive a aA b ba
-      obtain_dep ⟨l,lE,lb⟩ := ref.onto b bA
+      haveₛ⟨l,lE,lb⟩ := ref.onto b bA
       exact ⟨l,lE,by balance [Iff.mpr, ref.member, (ref.function.bound_l ia).1] ,
         by balance [Iff.mpr, h.value_l, inv]⟩
     · chaseₛ [code, ref]
@@ -47,7 +47,7 @@ theoremₛ il_anchor_exists_l {E S A j D R B k}
 theoremₛ Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F}
     (h : Il_anchor0_d E S D R F) (ref code) :
     ∀ i x a b, Rd_entry_d i x F → Rd_entry_d i a j → Rd_entry_d x b k → b = a := by
-  obtain_dep ⟨g,cp⟩ := cp0_exists_l kp h.1 code.function
+  haveₛ⟨g,cp⟩ := cp0_exists_l kp h.1 code.function
   have graph : Wc_graph_d E S g := by
     refine ⟨fun p hp => (cp.1.1 p hp).elim fun i hi => hi.2.elim fun a ha => ⟨i,a,ha.2⟩,?_⟩
     intro i a ia
@@ -58,9 +58,9 @@ theoremₛ Il_anchor0_d.read_l (sep : Sep_schema_d M) {E S A j D R B k F}
     constructor
     · intro ba
       have bB := code.transitive a (code.function.bound_l xa).2 b ba
-      obtain_dep ⟨y,yD,yb⟩ := code.onto b bB
+      haveₛ⟨y,yD,yb⟩ := code.onto b bB
       have yx := (code.member y yD x xD b bB a (code.function.bound_l xa).2 yb xa).mpr ba
-      obtain_dep ⟨j,jE,ji,jy⟩ := (h.2 i iE x xD ix y yD).mp yx
+      haveₛ⟨j,jE,ji,jy⟩ := (h.2 i iE x xD ix y yD).mp yx
       exact ⟨j,jE,ji,(cp.value_l h.1 code.function jy).mpr yb⟩
     · rintro ⟨j,jE,ji,jb⟩
       chaseₛ [h.1] at j as ⟨y,yD,jy⟩
@@ -82,9 +82,8 @@ theoremₛ il_bad_root_numbered_read_l (sep)
       Wc_iso_d D R B K ∧ Rd_entry_d o p K ∧ (∀ i, Rd_entry_d (v i) (w i) K) ∧
       Rt_tuple_d w p ∧ Il_bad_cols_d kp w ∧
       ∀ i n a, Rd_entry_d n (v i) F → Rd_entry_d n a k → w i = a := by
-  obtain_dep ⟨_,_,actual⟩ := rank.read_l kp ord
-  obtain_dep ⟨B,K,p,w,iso,root,edges,record,hist⟩ :=
-    il_bad_root_ranked_read_l kp sep oD typed test ext actual
+  haveₛ⟨_,_,actual⟩ := rank.read_l kp ord
+  haveₛ⟨B,K,p,w,iso,root,edges,record,hist⟩ := il_bad_root_ranked_read_l kp sep oD typed test ext actual
   exact_pack ⟨B,K,p,w,iso,root,edges,record,hist,fun i n a nv na =>
     anchor.read_l kp sep ref iso n (v i) a (w i) nv na (edges i)⟩
 
@@ -97,11 +96,11 @@ theoremₛ Il_bad_real_d.numbered_read_l (sep)
       Wc_iso_d D R B K ∧ Rd_entry_d o p K ∧ (∀ i, Rd_entry_d (v i) (w i) K) ∧
       Rc_read_d (kp_pair_l kp) ω b p ∧ Rt_tuple_d w p ∧ Il_bad_cols_d kp w ∧
       ∀ i n a, Rd_entry_d n (v i) F → Rd_entry_d n a k → w i = a := by
-  obtain_dep ⟨binary,read,oD,zero,typed,number⟩ := test
-  obtain_dep ⟨B,K,p,w,iso,root,edges,record,hist,fixed⟩ :=
+  haveₛ⟨binary,read,oD,zero,typed,number⟩ := test
+  haveₛ⟨B,K,p,w,iso,root,edges,record,hist,fixed⟩ :=
     il_bad_root_numbered_read_l kp sep oD typed number ext ord rank ref anchor
   have ow : M.mem o ω := by
-    obtain_dep ⟨U,rel,_,diag,_,_⟩ := read
+    haveₛ⟨U,rel,_,diag,_,_⟩ := read
     exact (rel.2 o o ((diag o).mp oD)).1
   exact_pack ⟨B,K,p,w,iso,root,edges,⟨binary,o,D,R,B,K,ow,zero,read,iso,root⟩,record,hist,fixed⟩
 

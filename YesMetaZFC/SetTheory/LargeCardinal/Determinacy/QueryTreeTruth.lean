@@ -32,23 +32,23 @@ theoremₛ qs_tree_truth_l {φ} (hc : φ.FreeClosed) {sign}
     (AC : ∃ i, Rd_entry_d i A₀.val C) (σC : ∃ i, Rd_entry_d i σ.val C) (aC : ∃ i, Rd_entry_d i a₀.val C)
     (projected : Tp_projection_d I ω.val ω.val Yn Fn Aq x) :
     Relative.Lq_signed_d hZF φ sign ω.val a₀.val x := by
-  obtain_dep ⟨q',fq',branch',projection⟩ := projected
+  haveₛ⟨q',fq',branch',projection⟩ := projected
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
-  obtain_dep ⟨x',h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols,_,_,_,_,_,collapse,constants,
+  haveₛ⟨x',h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols,_,_,_,_,_,collapse,constants,
       hwB,σ',a',τ',b',p',imageσ,imagea,hb,hp,force,named⟩ := tree.sound_l hZF (dq_signed_closed_l hc sign) source trans ω P V σ a₀ hw certificate
         (product.order_l native) sh gn joint link params σC aC fq' branch'
-  obtain_dep ⟨i,iA⟩ := AC
-  obtain_dep ⟨A',imageA,_⟩ := constants i A₀.val iA
+  haveₛ⟨i,iA⟩ := AC
+  haveₛ⟨A',imageA,_⟩ := constants i A₀.val iA
   -- 原字母表的查询映射就是第一投影；组成图唯一性固定原对局实数。
   have col : Fseq_recode_d I dx q' x := by
     refine ⟨projection.1.1.1,fun i v => ?_⟩
     constructor
     · intro iv
-      obtain_dep ⟨z,t,iz,code⟩ := (projection.2 i v).mp iv
+      haveₛ⟨z,t,iz,code⟩ := (projection.2 i v).mp iv
       exact ⟨z,iz,(link.tree.letters.read z v t (by chaseₛ) code).1⟩
     · rintro ⟨z,iz,zv⟩
       chaseₛ as hz : M.mem z Yn
-      obtain_dep ⟨a,_,t,_,code⟩ := (link.tree.letters.product z).mp hz
+      haveₛ⟨a,_,t,_,code⟩ := (link.tree.letters.product z).mp hz
       have za := (link.tree.letters.read z a t hz code).1
       have eq := link.tree.letters.query.1.2 z v a zv za
       subst a

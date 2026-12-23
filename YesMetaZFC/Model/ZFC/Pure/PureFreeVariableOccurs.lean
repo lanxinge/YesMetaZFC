@@ -94,7 +94,7 @@ theoremₛ body_mono (hℳ) (first second : Carrier ℳ)
     (hSubset output) :
     PureLeastFixedPoint.Holds body .nil first output → PureLeastFixedPoint.Holds body .nil second output := by
   intro h
-  obtain_dep ⟨a0,a1,a2,hEq,h⟩ := (body_correct hℳ first output).mp h
+  haveₛ⟨a0,a1,a2,hEq,h⟩ := (body_correct hℳ first output).mp h
   exact (body_correct hℳ second output).mpr ⟨a0,a1,a2,hEq,by balance [condition_mono]⟩
 
 theoremₛ condition_bounded (hℳ state a0 a1 a2)
@@ -111,7 +111,7 @@ theoremₛ condition_bounded (hℳ state a0 a1 a2)
 
 theoremₛ body_bounded (hℳ state output)
     (h : PureLeastFixedPoint.Holds body .nil state output) : membership ℳ output (PureNaturalTuple.ambient hℳ 3) := by
-  obtain_dep ⟨a0,a1,a2,rfl,hCondition⟩ := (body_correct hℳ state output).mp h
+  haveₛ⟨a0,a1,a2,rfl,hCondition⟩ := (body_correct hℳ state output).mp h
   balance [PureNaturalTuple.bounded, condition_bounded]
 
 noncomputable def state (hℳ : Theory.Models ℳ theory) : Carrier ℳ :=

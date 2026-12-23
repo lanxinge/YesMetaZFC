@@ -25,7 +25,7 @@ theoremₛ row_cut_base_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p 
     (h : Row_stage_d M α B R b) (hp : M.mem p B) :
     Row_cut_lower_d (kpair_interpretation_l M hE hP) α B R b D N τ p α R p := by
   intro r a v c hc _ w t hw ht
-  obtain_dep ⟨_, _, _, har, _, hca, _⟩ := hc
+  haveₛ⟨_, _, _, har, _, hca, _⟩ := hc
   have he := har.eq hE ht
   have hwc := row_splice_absorb_l hE (h.rows p hp) hw
   subst t; subst w
@@ -45,11 +45,11 @@ theoremₛ row_cut_project_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b D �
     (hl : Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b E T N σ p q) :
     Row_cut_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D N τ p β T q := by
   intro r a v c hc hcp w t hw ht
-  obtain_dep ⟨hr, hrN, ha, har, hrv, hca, heq⟩ := hc
+  haveₛ⟨hr, hrN, ha, har, hrv, hca, heq⟩ := hc
   chaseₛ [hf.1] at r as ⟨x, hx, hrx⟩
   have hxr := ((hf.2 r x).mp hrx).2
   haveₛ hxN := selem_restriction_l via [hSub, hxr]
-  obtain_dep ⟨u, hxu, _, _⟩ := zf_check_l M hZF h.base x
+  haveₛ⟨u, hxu, _, _⟩ := zf_check_l M hZF h.base x
   have hσu := hApp c r x v u ⟨hcp.1, hcp.2.1, h.top c hcp.1⟩ hrx hrv hxu heq
   have hxt := hxr.eq hZF.1 ht
   exact hxt ▸ hl x a u c ⟨hx, hxN, ha, hxr.trans har hαβ, hxu, hca, hσu⟩ hcp w hw

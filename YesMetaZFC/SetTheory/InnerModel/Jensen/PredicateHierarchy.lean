@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateClosure
 import YesMetaZFC.Model.SetTheory.Sigma1Image
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部 Jensen 层级 J[A]
 
@@ -55,20 +56,20 @@ theoremₛ ja_step_exists_l (K : M.Models KPi) (A X) : ∃ Y, Ja_step_d A X Y :=
 
 theoremₛ ja_step_unique_l (K) {A X Y Z : M.Domain}
     (hy : Ja_step_d A X Y) (hz : Ja_step_d A X Z) : Y = Z := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
-  obtain_dep ⟨T, ht, hz⟩ := hz
+  haveₛ⟨S, hs, hy⟩ := hy
+  haveₛ⟨T, ht, hz⟩ := hz
   have e := Structure.SuccessorOf.eq (KPi.models_iff_l.mp K).1.1 hs ht; subst T
   balance [ra_closure_unique_l]
 
 theoremₛ ja_step_spec_l (K) .. (hy) :
     Ra_closed_d A Y ∧ M.MemberSubset X Y ∧ M.mem X Y := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
+  haveₛ⟨S, hs, hy⟩ := hy
   have hy := ra_closure_spec_l K hy
   exact ⟨hy.1, fun t ht => hy.2.1 t ((hs t).mpr (Or.inl ht)), hy.2.1 X hs.predecessor_mem⟩
 
 theoremₛ ja_step_trans_l (K) ..
     (hx : M.TransitiveSet X) (hy) : M.TransitiveSet Y := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
+  haveₛ⟨S, hs, hy⟩ := hy
   apply ra_closure_trans_l K ?_ hy
   intro a ha b hb
   apply (hs b).mpr; apply Or.inl
@@ -78,7 +79,7 @@ theoremₛ ja_step_trans_l (K) ..
 theoremₛ ja_step_le_l (K) {A X Y V}
     (hxy : M.MemberSubset X Y) (hx : M.mem X Y) (hc : Ra_closed_d A Y)
     (hv : Ja_step_d A X V) : M.MemberSubset V Y := by
-  obtain_dep ⟨S, hs, hv⟩ := hv
+  haveₛ⟨S, hs, hv⟩ := hv
   apply (ra_closure_spec_l K hv).2.2 Y hc
   intro t ht
   exact ((hs t).mp ht).elim (hxy t)
@@ -112,8 +113,8 @@ private theoremₛ ja_op_total_l (K A F) :
 private theoremₛ ja_op_det_l (K) (A F Y Z : M.Domain)
     (hy : ja_op_s.schema.denote (ja_env_l A) F Y) (hz : ja_op_s.schema.denote (ja_env_l A) F Z) : Y = Z := by
   let h := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨R, P, hr, hp, hy⟩ := (ja_op_sat_l K A F Y).mp hy
-  obtain_dep ⟨R', P', hr', hp', hz⟩ := (ja_op_sat_l K A F Z).mp hz
+  haveₛ⟨R, P, hr, hp, hy⟩ := (ja_op_sat_l K A F Y).mp hy
+  haveₛ⟨R', P', hr', hp', hz⟩ := (ja_op_sat_l K A F Z).mp hz
   have e := rd_fun_unique_l h.1 hr hr'; subst R'
   have e := h.1.eq_of_same_members P P' (fun t => (hp t).trans (hp' t).symm); subst P'
   balance [rd_fun_unique_l h.1]
@@ -141,13 +142,13 @@ theoremₛ ja_value_equation_l (K) {A a Y} (hy) (t : M.Domain) :
   let h := (KPi.models_iff_l.mp K).1
   have val b X : (rc_value_s ja_op_s).schema.denote (ja_env_l A) b X ↔ Rc_value_d ja_op_s (ja_env_l A) b X :=
     rc_value_sat_l h.1 ja_op_s (ja_env_l A) b X
-  obtain_dep ⟨F, _, hf, he⟩ := fillₛ rc_value_equation_l via [ja_op_det_l K A, (val a Y).mp hy]
-  obtain_dep ⟨R, P, hr, hp, hY⟩ := (ja_op_sat_l K A F Y).mp hf
+  haveₛ⟨F, _, hf, he⟩ := rc_value_equation_l via [ja_op_det_l K A, (val a Y).mp hy]
+  haveₛ⟨R, P, hr, hp, hY⟩ := (ja_op_sat_l K A F Y).mp hf
   rw [hY t]
   change (∃ Z, M.mem Z P ∧ M.mem t Z) ↔ _
   constructor
   · rintro ⟨Z, hz, ht⟩
-    obtain_dep ⟨X, hx, hs⟩ := (hp Z).mp hz
+    haveₛ⟨X, hx, hs⟩ := (hp Z).mp hz
     obtainₛ b from (hr X).mp hx
     obtain ⟨hba, hX⟩ := (he b X).mp hb
     exact ⟨b, hba, X, (val b X).mpr hX, Z, hs, ht⟩
@@ -157,7 +158,7 @@ theoremₛ ja_value_equation_l (K) {A a Y} (hy) (t : M.Domain) :
 theoremₛ ja_value_mono_l (K) {A a b X Y} (hab : M.MemberSubset a b)
     (hx : Ja_value_d A a X) (hy : Ja_value_d A b Y) : M.MemberSubset X Y := by
   intro t ht
-  obtain_dep ⟨c, hc, V, hv, Z, hz, ht⟩ := (ja_value_equation_l K hx t).mp ht
+  haveₛ⟨c, hc, V, hv, Z, hz, ht⟩ := (ja_value_equation_l K hx t).mp ht
   exact (ja_value_equation_l K hy t).mpr ⟨c, hab c hc, V, hv, Z, hz, ht⟩
 
 theoremₛ ja_value_mem_l (K) {A a b X Y} (hab : M.mem a b)
@@ -190,19 +191,19 @@ theoremₛ ja_value_closed_l (K) {A a Y} (oa : M.IsOrdinal a)
         ja_step_le_l K (fun t ht => s.2.1 t (hYX t ht)) (s.2.1 _ hY) s.1 hw⟩
   constructor
   · intro k x y z hx hy' hz t ht
-    obtain_dep ⟨b, hb, V, X, hX, hV, hx⟩ := (part x).mp hx
-    obtain_dep ⟨c, hc, W, Y', hY, hW, hy'⟩ := (part y).mp hy'
-    obtain_dep ⟨d, hd, P, Z, hZ, hP, hz⟩ := (part z).mp hz
-    obtain_dep ⟨i, hi, Q, L, hL, hQ, hVQ, hWQ⟩ := merge hb hc hX hY hV hW
-    obtain_dep ⟨j, hj, R, U, hU, hR, hQR, hPR⟩ := merge hi hd hL hZ hQ hP
+    haveₛ⟨b, hb, V, X, hX, hV, hx⟩ := (part x).mp hx
+    haveₛ⟨c, hc, W, Y', hY, hW, hy'⟩ := (part y).mp hy'
+    haveₛ⟨d, hd, P, Z, hZ, hP, hz⟩ := (part z).mp hz
+    haveₛ⟨i, hi, Q, L, hL, hQ, hVQ, hWQ⟩ := merge hb hc hX hY hV hW
+    haveₛ⟨j, hj, R, U, hU, hR, hQR, hPR⟩ := merge hi hd hL hZ hQ hP
     exact (part t).mpr ⟨j, hj, R, U, hU, hR, (ja_step_spec_l K hR).1.1 k x y z
       (hQR x (hVQ x hx)) (hQR y (hWQ y hy')) (hPR z hz) t ht⟩
   · intro x hx y hxy
-    obtain_dep ⟨b, hb, Z, X, hX, hZ, hx⟩ := (part x).mp hx
+    haveₛ⟨b, hb, Z, X, hX, hZ, hx⟩ := (part x).mp hx
     exact (part y).mpr ⟨b, hb, Z, X, hX, hZ, (ja_step_spec_l K hZ).1.2 x hx y hxy⟩
 
 theoremₛ ja_value_trans_l (K) {A a Y} (hy) : M.TransitiveSet Y := by
-  obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
+  haveₛ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪∀ z, ⌜ja_value_m⌝ₚ(y, x, z) → Trans(z)⟫ }
   have hφ b : φ.denote (ja_env_l A) b ↔ ∀ V, Ja_value_d A b V → M.TransitiveSet V := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -211,7 +212,7 @@ theoremₛ ja_value_trans_l (K) {A a Y} (hy) : M.TransitiveSet Y := by
   intro b ih
   apply (hφ b).mpr
   intro V hv t ht z hz
-  obtain_dep ⟨c, hc, X, hx, Z, hs, ht⟩ := (ja_value_equation_l K hv t).mp ht
+  haveₛ⟨c, hc, X, hx, Z, hs, ht⟩ := (ja_value_equation_l K hv t).mp ht
   exact (ja_value_equation_l K hv z).mpr
     ⟨c, hc, X, hx, Z, hs, ja_step_trans_l K ((hφ c).mp (ih c hc) X hx) hs t ht z hz⟩
 
@@ -229,7 +230,7 @@ theoremₛ ja_successor_l (K) {A a s X Y} (ha : M.IsOrdinal a)
     apply h.1.eq_of_same_members; intro t
     constructor
     · intro ht
-      obtain_dep ⟨b, hb, W, hw, Z, hz, ht⟩ := (ja_value_equation_l K hy t).mp ht
+      haveₛ⟨b, hb, W, hw, Z, hz, ht⟩ := (ja_value_equation_l K hy t).mp ht
       rcases (hs b).mp hb with hb | he
       · exact ja_step_le_l K (fun t ht => sv.2.1 t (ja_value_mono_l K (ha.transitive b hb) hw hx t ht))
           (sv.2.1 _ (ja_value_mem_l K hb hw hx)) sv.1 hz t ht
@@ -244,8 +245,8 @@ theoremₛ ja_limit_l (K) {A a Y} (ha : M.IsLimitOrdinal a)
     (hy t) : M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ X, Ja_value_d A b X ∧ M.mem t X := by
   constructor
   · intro ht
-    obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (ja_value_equation_l K hy t).mp ht
-    obtain_dep ⟨c, hc, hbc⟩ := ha.2.2 b hb
+    haveₛ⟨b, hb, X, hx, Z, hz, ht⟩ := (ja_value_equation_l K hy t).mp ht
+    haveₛ⟨c, hc, hbc⟩ := ha.2.2 b hb
     obtain ⟨V, hv⟩ := ja_value_exists_l K A c
     exact ⟨c, hc, V, hv, (ja_value_equation_l K hv t).mpr ⟨b, hbc, X, hx, Z, hz, ht⟩⟩
   · rintro ⟨b, hb, X, hx, ht⟩

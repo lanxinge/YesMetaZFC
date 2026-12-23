@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Ground.SmallMeasureRows
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 小强迫中测度商的地面函数代表 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -41,16 +42,16 @@ theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
   have pE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) e ei ef prod
   obtain ⟨t,trace⟩ := sm_trace_l O gen hb ei ec (D := S) (X := f) (by
     intro w hw
-    obtain_dep ⟨a,v,av⟩ := ff.1.1 w hw
+    haveₛ⟨a,v,av⟩ := ff.1.1 w hw
     have row : Rd_entry_d a v f := ⟨w,av,hw⟩
     exact (pE w).mpr ⟨a,by chaseₛ,v,by chaseₛ,av⟩)
   have hit p (hp : G p) a v (r : Sm_value_d b t p a v) : Rd_entry_d (e a) (e v) f := by
-    obtain_dep ⟨s,pair,h⟩ := r
+    haveₛ⟨s,pair,h⟩ := r
     exact ⟨e s,image_kpair_l e ef pair,(trace s).mpr ⟨p,hp,h⟩⟩
   have accept a v (av : Rd_entry_d (e a) (e v) f) :
       ∃ p, G p ∧ Sm_value_d b t p a v := by
-    obtain_dep ⟨s,pair⟩ := (I).total a v
-    obtain_dep ⟨w,pr,wf⟩ := av
+    haveₛ⟨s,pair⟩ := (I).total a v
+    haveₛ⟨w,pr,wf⟩ := av
     have e₀ := kpair_unique_l E ZE.1 pr (image_kpair_l e ef pair)
     balance via [(trace s).mp (e₀ ▸ wf)]
   have large : ∃ p, G p ∧ ∃ A, M.mem A U ∧ ∀ a, M.mem a A → Sm_defined_d b t Q p a := by
@@ -60,30 +61,30 @@ theoremₛ sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     let φ : BinarySchema 4 := {code := closedₛ set! (A p U Q t b) ⟪⌜sm_cover_row_m⌝ₚ(b, t, Q, U, p, A)⟫}
     have spec p A : φ.denote ρ p A ↔ Sm_cover_row_d b t Q U p A := readₛ sm_cover_row_sat_l Z.1 ..
     obtainₛ P, power := ⟪𝒫(D)⟫
-    obtain_dep ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := B) (Y := U) (fun p _ => by
+    haveₛ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := B) (Y := U) (fun p _ => by
       obtainₛ A, val := ⟪a ∈ D | Sm_defined_d(b, t, Q, p, a)⟫
       obtainₛ C, comp := ⟪z ∈ D | z ∉ A⟫
       rcases FilterZF.maximal_decides_d kp power ultra (fun a ha => ((val a).mp ha).1) comp with aU | cU
       · exact ⟨D,ultra.1.2.1,(spec p D).mpr (.inl ⟨A,aU,fun a ha => ((val a).mp ha).2⟩)⟩
       · exact ⟨C,cU,(spec p C).mpr (.inr (fun a ha h => ((comp a).mp ha).2
           ((val a).mpr ⟨((comp a).mp ha).1,h⟩)))⟩)
-    obtain_dep ⟨C,cU,inter⟩ := sm_inter_l Z ultra.1.2.1 complete hμ size hF
-    obtain_dep ⟨a,ac⟩ := ultra.2.1 C cU
+    haveₛ⟨C,cU,inter⟩ := sm_inter_l Z ultra.1.2.1 complete hμ size hF
+    haveₛ⟨a,ac⟩ := ultra.2.1 C cU
     chaseₛ [ff, ((image_member_l e ei ef).mpr (ultra.1.1 C cU a ac))] at (e a) as ⟨v,vq,av⟩
     obtain ⟨v₀,vQ,rfl⟩ := (ef Q v).mp vq
-    obtain_dep ⟨p,hp,row⟩ := accept a v₀ av
+    haveₛ⟨p,hp,row⟩ := accept a v₀ av
     have pb := (gen.proper p hp).1
     chaseₛ [hF] at p as ⟨A,_,pA⟩
     exact ((spec p A).mp (law p A pA)).elim (fun h => none ⟨p,hp,h⟩)
       (fun avoid => avoid a (inter p pb A pA a ac) ⟨v₀,vQ,row⟩)
-  obtain_dep ⟨p,hp,A,aU,all⟩ := large
-  obtain_dep ⟨a,aa⟩ := ultra.2.1 A aU
-  obtain_dep ⟨d,dQ,_⟩ := all a aa
+  haveₛ⟨p,hp,A,aU,all⟩ := large
+  haveₛ⟨a,aa⟩ := ultra.2.1 A aU
+  haveₛ⟨d,dQ,_⟩ := all a aa
   obtainₛ g, fg, law := ⟪a ∈ D ↦ v ∈ Q | Sm_value_fill_d(b, t, Q, p, d, a, v)⟫ using I
   case total =>
     intro a _
     by_cases h : Sm_defined_d b t Q p a
-    · obtain_dep ⟨v,vQ,av⟩ := h
+    · haveₛ⟨v,vQ,av⟩ := h
       exact ⟨v,(.inl ⟨vQ,av⟩)⟩
     · exact ⟨d,(.inr ⟨rfl,h⟩)⟩
   case unique =>

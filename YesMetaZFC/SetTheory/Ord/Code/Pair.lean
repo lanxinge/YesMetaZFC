@@ -19,7 +19,7 @@ theoremₛ Structure.IsWellOrderCollapseValue.end_l {R S X Y p c}
     (hx : M.IsRelationInitialSegment I X S Y)
     (hr : ∀ a b, M.mem a X → M.mem b X → (M.PairMember I a b R ↔ M.PairMember I a b S)) :
     M.IsWellOrderCollapseValue I S Y p c := by
-  obtain_dep ⟨P, F, hP, hF, hc⟩ := h
+  haveₛ⟨P, F, hP, hF, hc⟩ := h
   have hPX : M.MemberSubset P X := fun x hx => ((hP x).mp hx).1
   have pred : M.IsPredecessorSet I P S Y p := by
     intro x
@@ -40,7 +40,7 @@ theoremₛ oc_square_end_l {a b X Y R S} (ha : M.IsOrdinal a)
       ∀ p q, M.mem p X → M.mem q X → (M.PairMember I p q R ↔ M.PairMember I p q S) := by
   have sub : M.MemberSubset X Y := by
     intro p hp
-    obtain_dep ⟨x, hx, y, hy, hc⟩ := (h.1 p).mp hp
+    haveₛ⟨x, hx, y, hy, hc⟩ := (h.1 p).mp hp
     exact (g.1 p).mpr ⟨x, hab x hx, y, hab y hy, hc⟩
   have agree p q (hp : M.mem p X) (hq : M.mem q X) :
       M.PairMember I p q R ↔ M.PairMember I p q S :=
@@ -48,8 +48,8 @@ theoremₛ oc_square_end_l {a b X Y R S} (ha : M.IsOrdinal a)
       fun hr => (h.2.2 p q).mpr ⟨hp, hq, ((g.2.2 p q).mp hr).2.2⟩⟩
   refine ⟨⟨sub, ?_⟩, agree⟩
   intro p hp q _ hqp
-  obtain_dep ⟨x, hx, y, hy, hp⟩ := (h.1 p).mp hp
-  obtain_dep ⟨_, _, u, v, x', y', m, n, hq, hp', hm, hn, lt⟩ := (g.2.2 q p).mp hqp
+  haveₛ⟨x, hx, y, hy, hp⟩ := (h.1 p).mp hp
+  haveₛ⟨_, _, u, v, x', y', m, n, hq, hp', hm, hn, lt⟩ := (g.2.2 q p).mp hqp
   obtain ⟨rfl, rfl⟩ := I.injective hp hp'
   have hnA := hn.mem hx hy
   have hmA : M.mem m a := lt.elim (ha.transitive n hnA m) (fun h => h.1.symm ▸ hnA)
@@ -108,14 +108,14 @@ theoremₛ oc_bound_l (hZF : M.Models ZF) {a b} (ha : M.IsOrdinal a) (hb : M.IsO
   · balance via [upper ha (.inr hba)]
 
 theoremₛ oc_at_unique_l (hZF) {a b p c d} (h : Oc_at_d I a p c) (g : Oc_at_d I b p d) : c = d := by
-  obtain_dep ⟨ha, X, R, hr, hp, hc⟩ := h
-  obtain_dep ⟨hb, Y, S, hs, hq, hd⟩ := g
-  obtain_dep ⟨t, ht, hat, hbt⟩ := oc_bound_l hZF ha hb
+  haveₛ⟨ha, X, R, hr, hp, hc⟩ := h
+  haveₛ⟨hb, Y, S, hs, hq, hd⟩ := g
+  haveₛ⟨t, ht, hat, hbt⟩ := oc_bound_l hZF ha hb
   letₛ W := ⟪t × t⟫ using I
-  obtain_dep ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hW
+  haveₛ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hW
   have ex := oc_square_end_l I ha hr hT (ht.transitive a hat)
   have ey := oc_square_end_l I hb hs hT (ht.transitive b hbt)
-  obtain_dep ⟨_, _, hu⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p (ex.1.1 p hp)
+  haveₛ⟨_, _, hu⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p (ex.1.1 p hp)
   balance [hc.end_l, ex.1, ex.2, hd.end_l, ey.1, ey.2]
 
 /-- 任意方块的整张坍塌图都实现同一全局编码。 -/
@@ -129,49 +129,49 @@ theoremₛ oc_at_function_l (hZF) {a b X R F p c} (ha)
 
 theoremₛ oc_at_value_l (hZF) .. (ha hr hp hc) :
     M.IsWellOrderCollapseValue I R X p c := by
-  obtain_dep ⟨d, hd, _⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I (hr.isSetCodedWellOrder hZF ha) p hp
+  haveₛ⟨d, hd, _⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I (hr.isSetCodedWellOrder hZF ha) p hp
   exact (oc_at_unique_l I hZF hc ⟨ha, X, R, hr, hp, hd⟩).symm ▸ hd
 
 theoremₛ oc_at_ordinal_l (hZF) .. (h) : M.IsOrdinal c := by
-  obtain_dep ⟨ha, X, R, hr, hp, hc⟩ := h
+  haveₛ⟨ha, X, R, hr, hp, hc⟩ := h
   have ho := hr.isSetCodedWellOrder hZF ha
-  obtain_dep ⟨t, ⟨F, hf, hF⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
+  haveₛ⟨t, ⟨F, hf, hF⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have hh := oc_at_function_l I hZF ha hr hf hp ⟨ha, X, R, hr, hp, hc⟩
   exact (show M.IsWellOrderType I R X t from ⟨F, hf, hF⟩).isOrdinal hZF I ho |>.mem ((hF c).mpr ⟨p, hh⟩)
 
 theoremₛ oc_pair_types_l (hZF) {a b c} (h : Oc_pair_d I a b c) :
     M.IsOrdinal a ∧ M.IsOrdinal b ∧ M.IsOrdinal c := by
-  obtain_dep ⟨t, p, hp, ht⟩ := h
+  haveₛ⟨t, p, hp, ht⟩ := h
   have hc := oc_at_ordinal_l I hZF ht
-  obtain_dep ⟨hot, X, R, hr, hx, _⟩ := ht
-  obtain_dep ⟨a', ha, b', hb, hp'⟩ := (hr.1 p).mp hx
+  haveₛ⟨hot, X, R, hr, hx, _⟩ := ht
+  haveₛ⟨a', ha, b', hb, hp'⟩ := (hr.1 p).mp hx
   obtain ⟨rfl, rfl⟩ := I.injective hp hp'
   exact ⟨hot.mem ha, hot.mem hb, hc⟩
 
 theoremₛ oc_pair_exists_l (hZF) .. (ha hb) :
     ∃ c, Oc_pair_d I a b c := by
-  obtain_dep ⟨t, ht, ha, hb⟩ := oc_bound_l hZF ha hb
+  haveₛ⟨t, ht, ha, hb⟩ := oc_bound_l hZF ha hb
   letₛ X := ⟪t × t⟫ using I
-  obtain_dep ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hX
+  haveₛ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ht hX
   obtainₛ p from I.total a b
   have hx := (hX p).mpr ⟨a, ha, b, hb, hp⟩
-  obtain_dep ⟨c, hc, _⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p hx
+  haveₛ⟨c, hc, _⟩ := ZF.wellOrderCollapseValue_existsUnique hZF I ho p hx
   exact ⟨c, t, p, hp, ht, X, R, hr, hx, hc⟩
 
 theoremₛ oc_pair_unique_l (hZF) {a b c d} (h) (g : Oc_pair_d I a b d) : c = d := by
-  obtain_dep ⟨t, p, hp, hc⟩ := h
-  obtain_dep ⟨s, q, hq, hd⟩ := g
+  haveₛ⟨t, p, hp, hc⟩ := h
+  haveₛ⟨s, q, hq, hd⟩ := g
   have eq := I.unique hp hq; subst q
   balance [oc_at_unique_l]
 
 theoremₛ oc_pair_injective_l (hZF) {a b x y c}
     (h) (g : Oc_pair_d I x y c) : a = x ∧ b = y := by
-  obtain_dep ⟨t, p, hp, ht, X, R, hr, hpx, hc⟩ := h
-  obtain_dep ⟨s, q, hq, hs, Y, S, hS, hqy, hd⟩ := g
-  obtain_dep ⟨u, hu, htu, hsu⟩ := oc_bound_l hZF ht hs
+  haveₛ⟨t, p, hp, ht, X, R, hr, hpx, hc⟩ := h
+  haveₛ⟨s, q, hq, hs, Y, S, hS, hqy, hd⟩ := g
+  haveₛ⟨u, hu, htu, hsu⟩ := oc_bound_l hZF ht hs
   letₛ W := ⟪u × u⟫ using I
-  obtain_dep ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I hu hW
-  obtain_dep ⟨_, ⟨F, hf, _⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
+  haveₛ⟨T, hT, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I hu hW
+  haveₛ⟨_, ⟨F, hf, _⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have px := (oc_square_end_l I ht hr hT (hu.transitive t htu)).1.1 p hpx
   have qy := (oc_square_end_l I hs hS hT (hu.transitive s hsu)).1.1 q hqy
   have hpc := oc_at_function_l I hZF hu hT hf px ⟨ht, X, R, hr, hpx, hc⟩
@@ -183,11 +183,11 @@ theoremₛ oc_pair_injective_l (hZF) {a b x y c}
 theoremₛ oc_pair_zero_l (hZF) {e} (he : ∀ z, ¬ M.mem z e) : Oc_pair_d I e e e := by
   obtainₛ c from oc_pair_exists_l I hZF (Structure.IsOrdinal.of_no_members he) (Structure.IsOrdinal.of_no_members he)
   have empty : ∀ z, ¬ M.mem z c := by
-    obtain_dep ⟨t, p, hp, _, X, R, hr, _, P, F, hP, hf, hF⟩ := hc
+    haveₛ⟨t, p, hp, _, X, R, hr, _, P, F, hP, hf, hF⟩ := hc
     intro z hz
     obtainₛ q from (hF z).mp hz
     have hqp := ((hP q).mp ((hf.2.1 q).mpr ⟨z, hq⟩)).2
-    obtain_dep ⟨_, _, u, v, a, b, m, n, _, hp', _, hn, lt⟩ := (hr.2.2 q p).mp hqp
+    haveₛ⟨_, _, u, v, a, b, m, n, _, hp', _, hn, lt⟩ := (hr.2.2 q p).mp hqp
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     have eq : n = e := hn.elim (fun h => h.1) (fun h => h.1)
     subst n

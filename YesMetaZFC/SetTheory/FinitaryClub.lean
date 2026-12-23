@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.FinitaryHullStep
 import YesMetaZFC.SetTheory.CountableChain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在指定内部 club 中构造有限元闭集
 
@@ -27,31 +28,31 @@ theoremₛ ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       fc_step_sat_l I hZF.1, Formula.satisfies_subset_iff]
     rfl
-  obtain_dep ⟨F, hF, hf⟩ := uniformize_formula_l I hZFC φ ρ (X := C) (Y := C) (by
+  haveₛ⟨F, hF, hf⟩ := uniformize_formula_l I hZFC φ ρ (X := C) (Y := C) (by
     intro B hB
-    obtain_dep ⟨V, hv, hV⟩ := ZF.fc_step_exists_l I hZF hK (hC.members B hB).1
+    haveₛ⟨V, hv, hV⟩ := ZF.fc_step_exists_l I hZF hK (hC.members B hB).1
     have hc := ZF.fc_step_countable_l I hZF hω hS hD hK hT
       (hC.members B hB).1 (hC.members B hB).2 hv
-    obtain_dep ⟨E, hE, he⟩ := hC.unbounded V hV hc
+    haveₛ⟨E, hE, he⟩ := hC.unbounded V hV hc
     balance via [])
-  obtain_dep ⟨Z, hZ, hAZ⟩ := hC.unbounded A hA ha
-  obtain_dep ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hF hZ
+  haveₛ⟨Z, hZ, hAZ⟩ := hC.unbounded A hA ha
+  haveₛ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hF hZ
   have step {i j B E} (hj : M.SuccessorOf j i) (hi : M.PairMember I i B Q) (he : M.PairMember I j E Q) :
       ∃ V, Fc_step_d I ω T K B V ∧ M.MemberSubset V E := (hφ B E).mp (hf B E (hs i j B E hj hi he))
   have inc := ZF.cc_increasing_of_successor_l I hZF hω hQ (fun i j B E hj hi he => by
-    obtain_dep ⟨V, hv, hV⟩ := step hj hi he
+    haveₛ⟨V, hv, hV⟩ := step hj hi he
     exact fun x hx => hV x ((hv x).mpr (Or.inl hx)))
   letₛ N := ⟪⋃(ranₛ(Q) as Y)⟫
   have hu : Cc_union_d I Q N := fun x => (hN x).trans
     ⟨fun ⟨B, hB, hx⟩ => (hY B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
       fun ⟨i, B, hi, hx⟩ => ⟨B, (hY B).mpr ⟨i, hi⟩, hx⟩⟩
-  obtain_dep ⟨e, he, _⟩ := hω.1.1
+  haveₛ⟨e, he, _⟩ := hω.1.1
   refine ⟨N, hC.closed Q N hQ inc hu, fun x hx => (hu x).mpr ⟨e, Z, hz e he, hAZ x hx⟩, ?_⟩
   rintro x ⟨n, s, t, p, hn, hsN, ht, hp, hx⟩
-  obtain_dep ⟨i, B, hi, hsB⟩ := fillₛ ZF.cc_fseq_bound_l via []
-  obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i (by chaseₛ)
+  haveₛ⟨i, B, hi, hsB⟩ := ZF.cc_fseq_bound_l via []
+  haveₛ⟨j, hji, hjω⟩ := hω.1.2 i (by chaseₛ)
   chaseₛ [hQ] at j as ⟨E, _, hj⟩
-  obtain_dep ⟨V, hv, hVE⟩ := step hji hi hj
+  haveₛ⟨V, hv, hVE⟩ := step hji hi hj
   exact (hu x).mpr ⟨j, E, hj, hVE x ((hv x).mpr (Or.inr ⟨n, s, t, p, hn, hsB, ht, hp, hx⟩))⟩
 
 /-- 在任意内部 club 中截取对一个实际有限元运算族闭合的成员，所得仍是 club。 -/
@@ -61,13 +62,13 @@ theoremₛ ZFC.fc_club_refine_l (hZFC) .. (hω hS hD hK hT hC) : ∃ V, Cc_club_
   obtainₛ V, hv := ⟪N ∈ C | Fc_closed_d(ω, T, K, N)⟫ using I
   refine ⟨V, ⟨fun N hN => hC.members N ((hv N).mp hN).1, ?_, ?_⟩, hv⟩
   · intro A hA ha
-    obtain_dep ⟨N, hN, hAN, hn⟩ := fillₛ fc_club_hull_l via []
+    haveₛ⟨N, hN, hAN, hn⟩ := fc_club_hull_l via []
     balance via []
   · intro f N hf hm hu
     have hfC := hf.mono_target_l I (fun A hA => ((hv A).mp hA).1)
     refine (hv N).mpr ⟨hC.closed f N hfC hm hu, ?_⟩
     rintro x ⟨n, s, t, p, hn, hsN, ht, hp, hx⟩
-    obtain_dep ⟨j, A, hj, hsA⟩ := fillₛ ZF.cc_fseq_bound_l via [hf]
+    haveₛ⟨j, A, hj, hsA⟩ := ZF.cc_fseq_bound_l via [hf]
     have hxA := ((hv A).mp (by chaseₛ)).2 x ⟨n, s, t, p, hn, hsA, ht, hp, hx⟩
     exact (hu x).mpr ⟨j, A, hj, hxA⟩
 

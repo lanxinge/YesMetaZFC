@@ -22,7 +22,7 @@ theoremₛ cl_hc_ranks_l (K : M.Models KP) (sep : Sep_schema_d M)
     (wf : WellFounded M.mem) {ω κ} (hw : M.IsOmega ω)
     (height : M.IsHartogsNumber (kp_pair_l K) κ ω) : Cl_hc_ranks_d ω κ := by
   intro A tr h
-  obtain_dep ⟨θ,F,ord,fn,onto,dec⟩ := kp_set_membership_rank_l K sep wf A
+  haveₛ⟨θ,F,ord,fn,onto,dec⟩ := kp_set_membership_rank_l K sep wf A
   obtainₛ f from h
   have count := co_relation_image_bound_l K (R := F) (hw.isOrdinal K)
     ⟨f,(co_inj0_iff_l K).mp hf⟩ onto (fun x y z hx hy hz xy xz => fn.2.2 x hx y hy z hz xy xz)
@@ -75,7 +75,7 @@ theoremₛ cl_hc_rank_collapse_l {W T B b}
       induction x using good.induction with
       | h x ih =>
         by_cases h : ∃ y, M.mem y U ∧ Rd_entry_d y x.val T
-        · obtain_dep ⟨y,hy,yx⟩ := h
+        · haveₛ⟨y,hy,yx⟩ := h
           exact ih ⟨y,sub y hy⟩ yx hy
         · exact ⟨x.val,hx,fun y hy yx => h ⟨y,hy,yx⟩⟩
     exact pick ⟨x,sub x hx⟩ hx
@@ -112,7 +112,7 @@ theoremₛ cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B}
   let L := smdl_structure_l I (R := S) src.1.2.1
   let N := smdl_structure_l I (R := T) ne
   haveₛ kp' := cl_common_models_l via []
-  obtain_dep ⟨g,s,gg,gY,gs,gc⟩ := fillₛ cl_common_constant_class_l via [ωY, model.map]
+  haveₛ⟨g,s,gg,gY,gs,gc⟩ := cl_common_constant_class_l via [ωY, model.map]
   let w : N.Domain := ⟨s,(row s).mpr ⟨g,gg,gY,gs⟩⟩
   let ρ := envₛ[L | ω, δ]
   let η := envₛ[w, ⟨b,bW⟩]
@@ -133,7 +133,7 @@ theoremₛ cl_common_hc_l {ω δ X Y S c U R G o P C T W k b B}
   refine ⟨kp',w,⟨g,gg,gs,gc⟩,(Formula.satisfies_isOmega_iff η (.bound 0)).mp
     ((move (Formula.isOmega (.bound 0)) (Formula.isOmega_freeClosed _ rfl)).mp
       ((Formula.satisfies_isOmega_iff ρ (.bound 0)).mpr nw)),fun A trA small => ?_⟩
-  obtain_dep ⟨θ,th,F,h⟩ := after A trA small
+  haveₛ⟨θ,th,F,h⟩ := after A trA small
   exact cl_hc_rank_collapse_l Z ne below initial well kp'.1 A θ F trA th h
 
 end YesMetaZFC.SetTheory.Pmax
@@ -162,14 +162,14 @@ theoremₛ Cl_limit_row_table_d.successor_hc_l {ω Ω z δ a E F N J X U R G c P
       ∀ A : N'.Domain, N'.TransitiveSet A → (∃ f, Co_inj0_d A w f) →
         ∃ D Y e, (∀ x, M.mem x D ↔ M.mem x W ∧ Rd_entry_d x A.val T) ∧ Cl_initial_d D W T ∧ Wc_iso_d D T Y e := by
   have iω := (h.models.2 i).mpr ⟨Y,iy⟩
-  obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iω
-  obtain_dep ⟨j,s,jω⟩ := hw.1.2 i iω
-  obtain_dep ⟨V,jv⟩ := (h.models.2 j).mp jω
-  obtain_dep ⟨J',jj⟩ := (h.ideals.2 j).mp jω
+  haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iω
+  haveₛ⟨j,s,jω⟩ := hw.1.2 i iω
+  haveₛ⟨V,jv⟩ := (h.models.2 j).mp jω
+  haveₛ⟨J',jj⟩ := (h.ideals.2 j).mp jω
   have yX := (h.union Y).mpr ⟨j,jω,V,jv,(h.link s.predecessor_mem iy il jv jj).1⟩
-  obtain_dep ⟨d,R₀,Q,work,sep,ωY,nw,height⟩ := h.theory i Y L iy il
+  haveₛ⟨d,R₀,Q,work,sep,ωY,nw,height⟩ := h.theory i Y L iy il
   have dX := (h.union δ).mpr ⟨i,iω,Y,iy,work.kappa_mem⟩
-  obtain_dep ⟨kb,bW,initial,below⟩ := raw.critical i W iw
+  haveₛ⟨kb,bW,initial,below⟩ := raw.critical i W iw
   exact cl_common_hc_l Z wf hw (cl_work_cover_chain_l CM hw h) work.model work.transitive yX dX work.kp
     sep ωY work.kappa_mem nw height u rel pool model (raw.read i Y W iy iw).2 kb raw.critical_const bW initial below well
 

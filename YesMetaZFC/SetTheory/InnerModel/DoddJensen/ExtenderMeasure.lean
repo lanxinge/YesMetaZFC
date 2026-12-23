@@ -36,9 +36,9 @@ private theoremₛ section_l {H R S u} {x : Dj_term_m G δ}
 /-- 扩张只增加高处的元素。每个 δ 子集都是底层矩阵在目标坐标的一个截面。 -/
 theoremₛ subset_landing_l .. (crit : Dj_critical_d κ δ A) (cl : Rd_closed_d Y)
     (ut : M.mem u T) (ud) : M.mem u Y := by
-  obtain_dep ⟨x,xu⟩ := s.onto_l Z ut
-  obtain_dep ⟨H,hg,_,coords⟩ := fillₛ s.identity_l via []
-  obtain_dep ⟨R,S,rs,_,above,read⟩ := s.base.bounded_matrix_l Z (s.member _ _ hg x.member)
+  haveₛ⟨x,xu⟩ := s.onto_l Z ut
+  haveₛ⟨H,hg,_,coords⟩ := s.identity_l via []
+  haveₛ⟨R,S,rs,_,above,read⟩ := s.base.bounded_matrix_l Z (s.member _ _ hg x.member)
   have fn := (s.inject).1
   chaseₛ as sy : M.mem S Y
   have xy := s.base.trans δ (fn.output_mem_of_pairMember s.move) x.pt x.index
@@ -53,12 +53,12 @@ theoremₛ measure_l {L D W p u} {x}
     Dj_at_seed_d j x.pt fun i => ∀ a, Rd_entry_d i a x.fn → (M.mem a W ↔ M.mem u V) := by
   have crit := pres.critical_l Z s.limit.1
   obtain ⟨m, _, cd, _, fix, ran⟩ := pres.base_l Z
-  obtain_dep ⟨_, _, _, _, left, right, h⟩ := m.graph
+  haveₛ⟨_, _, _, _, left, right, h⟩ := m.graph
   have sub : M.MemberSubset A D := fun a ha => ((ran a).mp ha).elim fun _ e => h.inject.1.output_mem_of_pairMember e
   haveₛ test := s.subset_test_l via []
-  obtain_dep ⟨H, hg, id, coords⟩ := fillₛ s.identity_l via []
-  obtain_dep ⟨R, S, rs, below, above, read⟩ := s.base.bounded_matrix_l Z (s.member _ _ hg x.member)
-  obtain_dep ⟨M₀, M₁, mm, row, col⟩ := s.base.fiber_l Z rs
+  haveₛ⟨H, hg, id, coords⟩ := s.identity_l via []
+  haveₛ⟨R, S, rs, below, above, read⟩ := s.base.bounded_matrix_l Z (s.member _ _ hg x.member)
+  haveₛ⟨M₀, M₁, mm, row, col⟩ := s.base.fiber_l Z rs
   have fx := s.functions _ x.member
   have base {i a} (ia : Rd_entry_d i a x.fn) {z} (za : Rd_entry_d z a p) (zk : M.MemberSubset z κ) :
       Rd_fiber_d R i z := by
@@ -74,7 +74,7 @@ theoremₛ measure_l {L D W p u} {x}
     Z.1.eq_of_same_members y z fun l => (f l).trans (g l).symm
   refine (s.inter_l Z test (s.base.flag_l Z x.index mm)).mono_l ?_
   intro i hi a ia
-  obtain_dep ⟨z, za⟩ := (ran a).mp (fx.bound_l ia).2
+  haveₛ⟨z, za⟩ := (ran a).mp (fx.bound_l ia).2
   haveₛ pred := h.pred_l via []
   have small := (m.subset_l Z za).trans (hi.1 a ia)
   constructor
@@ -82,12 +82,12 @@ theoremₛ measure_l {L D W p u} {x}
     have zu := pred.mpr aw
     have zk := origin z zu
     have hit := hi.2.mp ((row i).mpr ⟨(fx.bound_l ia).1, z, zu, base ia za zk⟩)
-    obtain_dep ⟨_, y, yv, fy⟩ := (col x.pt).mp hit
+    haveₛ⟨_, y, yv, fy⟩ := (col x.pt).mp hit
     exact uniq fy (final' (small.mp zk)) ▸ yv
   · intro uv
     have ud := target u uv
     have hit := hi.2.mpr ((col x.pt).mpr ⟨x.index, u, uv, final' ud⟩)
-    obtain_dep ⟨_, y, yu, fy⟩ := (row i).mp hit
+    haveₛ⟨_, y, yu, fy⟩ := (row i).mp hit
     exact pred.mp (uniq fy (base ia za (small.mpr ud)) ▸ yu)
 
 end Dj_extension_d

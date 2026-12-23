@@ -15,7 +15,7 @@ local_alias "J" => fp_interpretation_l (ZF.models_kpi_l hZF)
 theoremₛ fp_relation_rank_l {ω ν X R} (hω : M.IsOmega ω) (hV : V_d I ν X)
     (hων : M.MemberSubset ω ν) (hR : M.IsSetRelationOn J R X) : M.MemberSubset R X := by
   intro p hp
-  obtain_dep ⟨x, y, code⟩ := hR.1 p hp
+  haveₛ⟨x, y, code⟩ := hR.1 p hp
   obtain ⟨hx, hy⟩ := hR.2 x y ⟨p, code, hp⟩
   exact ((fp_fixed_l hZF.1 hω).mp code).rank_mem_l I hZF hω hV hων hx hy
 
@@ -28,21 +28,21 @@ theoremₛ fp_trace_rank_l {ω ν X f} (hω hV hων) (hf : M.IsSetFunctionFromT
     ∃ H, Fs_trace_d J ω X f H ∧ M.MemberSubset H X := by
   have hωX : M.MemberSubset ω X := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
   obtainₛ H from fs_trace_exists_l J hZF hω hf (fun z hz => by
-    obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    haveₛ⟨e, he, heω⟩ := hω.1.1
     exact hωX z (hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x)) ▸ heω))
     (fun p x q hp hx code => ((fp_fixed_l hZF.1 hω).mp code).rank_mem_l I hZF hω hV hων hp hx)
   exact ⟨H, hH, by balance [fp_function_rank_l, hH.1]⟩
 
 theoremₛ fp_finite_rank_l {ω ν X f n} (hω hV hων hf) (hn : M.mem n ω) :
     ∃ p, M.mem p X ∧ Fs_code_d J ω X f n p := by
-  obtain_dep ⟨H, hH, _⟩ := fillₛ fp_trace_rank_l via []
+  haveₛ⟨H, hH, _⟩ := fp_trace_rank_l via []
   balance via [hH.1.2.2 n hn]
 
 /-- Vν 的隶属关系码和整个结构码均实际属于 V(ν+1)。 -/
 theoremₛ fp_model_rank_l {ω ν μ X Y} (hω hV) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων) :
     ∃ c R, M.mem c Y ∧ M.mem R Y ∧ Smem_d J c X R := by
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-  obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l J hZF ⟨z, by balance [ZF.v_ordinal_mem_l, hων]⟩
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨c, R, hc, hr⟩ := smdl_membership_l J hZF ⟨z, by balance [ZF.v_ordinal_mem_l, hων]⟩
   haveₛ pow := ZF.v_successor_l via []
   have hR := (pow R).mpr (fp_relation_rank_l I hZF hω hV hων hc.2.2)
   have hX := (pow X).mpr (fun _ h => h)

@@ -30,7 +30,7 @@ include k tr l
 theoremₛ itb_local_l (jn : M.mem J N) (on : M.mem O N) (gn : M.mem G N) :
     ∃ A p h t E R, M.mem A N ∧ M.mem p N ∧ M.mem E N ∧ M.mem R N ∧
       It_rows_d J O G A p h t ∧ Itb_table_d A h t E R := by
-  obtain_dep ⟨X,π,F,r,m⟩ := it_rows_l l ⟨J,jn⟩ ⟨O,on⟩ ⟨G,gn⟩
+  haveₛ⟨X,π,F,r,m⟩ := it_rows_l l ⟨J,jn⟩ ⟨O,on⟩ ⟨G,gn⟩
   have rows : It_rows_d J O G X.val π.val F.val r.val :=
     m.image_l l k Subtype.val (fun _ _ e => Subtype.ext e) (rt_model_full_l tr ne)
   let φ : Delta0BinarySchema 1 := {
@@ -43,8 +43,8 @@ theoremₛ itb_local_l (jn : M.mem J N) (on : M.mem O N) (gn : M.mem G N) :
     delta0 := deltaₛ itb_less_delta_l .. }
   let η : Env M 3 := ⟨fun i => [X.val,F.val,r.val].get i,fun _ => X.val⟩
   have rel x y : ψ.denote η x y ↔ Itb_less_d X.val F.val r.val x y := readₛ itb_less_sat_l (hE := k.1) ..
-  obtain_dep ⟨E,en,same⟩ := rt_delta_rel_l k tr ne l X.property X.property φ ρ (fun _ => F.property)
-  obtain_dep ⟨R,rn,less⟩ := rt_delta_rel_l k tr ne l X.property X.property ψ η
+  haveₛ⟨E,en,same⟩ := rt_delta_rel_l k tr ne l X.property X.property φ ρ (fun _ => F.property)
+  haveₛ⟨R,rn,less⟩ := rt_delta_rel_l k tr ne l X.property X.property ψ η
     (by rowₛ [X.property, F.property, r.property])
   refine ⟨X.val,π.val,F.val,r.val,E,R,X.property,π.property,en,rn,rows,?_,?_⟩
   · intro x y xx yx

@@ -48,8 +48,8 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
   have sub α (hα : M.mem α J) : M.mem α γ := by
     balance [hA'.output_mem_of_pairMember] via [(hJ α).mp hα]
   have cofinal z (hz : M.mem z γ) : ∃ α, M.mem α J ∧ M.mem z α := by
-    obtain_dep ⟨K, hK, hu⟩ := hc.isLimit.2.2
-    obtain_dep ⟨α, hα, hzα⟩ := (hu z).mp hz
+    haveₛ⟨K, hK, hu⟩ := hc.isLimit.2.2
+    haveₛ⟨α, hα, hzα⟩ := (hu z).mp hz
     obtainₛ i from (hK α).mp hα
     chaseₛ as hiω : M.mem i ω
     have pick k (hk : M.mem k ω) (hik : M.mem i k ∨ i = k) (hjk : M.mem j k ∨ j = k) :
@@ -73,8 +73,8 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     balance via [hv i x hx]
   case unique =>
     intro α _ p q hp hq
-    obtain_dep ⟨i, x, τ, _, hiα, hix, hxp⟩ := hp
-    obtain_dep ⟨k, y, σ, _, hkα, hky, hyq⟩ := hq
+    haveₛ⟨i, x, τ, _, hiα, hix, hxp⟩ := hp
+    haveₛ⟨k, y, σ, _, hkα, hky, hyq⟩ := hq
     have hpq := coh i k x y α α p τ q σ hix hky hiα hkα hxp hyq (fun _ h => h)
     have hqq := coh k k y y α α q σ q σ hky hky hkα hkα hyq hyq (fun _ h => h)
     balance [hpq.eq]
@@ -82,17 +82,17 @@ theoremₛ row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
       (M.mem j i ∨ j = i) ∧ Entry_d M i α A ∧ Entry_d M i x Q ∧ KPair_d M x p τ := by
     constructor
     · intro hp
-      obtain_dep ⟨i, x, τ, hi, hα, hx, hp⟩ := ((hw α p).mp hp).2
+      haveₛ⟨i, x, τ, hi, hα, hx, hp⟩ := ((hw α p).mp hp).2
       exact_pack ⟨i, x, τ, ((hL i).mp hi).2, hα, hx, hp⟩
     · rintro ⟨i, x, τ, hi, hα, hx, hp⟩
       have hiL := (hL i).mpr ⟨hQ.input_mem_of_pairMember hx, hi⟩
       exact (hw α p).mpr ⟨(hJ α).mpr ⟨i, (ha.2 i α).mpr ⟨hiL, hα⟩⟩, ⟨i, x, τ, hiL, hα, hx, hp⟩⟩
   refine ⟨J, W, hCount, ⟨hW.1, hW.2.1, sub, cofinal, ?_, ?_⟩, edge⟩
   · intro α p hp
-    obtain_dep ⟨i, x, τ, _, hα, hx, hxp⟩ := (edge α p).mp hp
-    obtain_dep ⟨β, B, R, hβ, hB, _, p', τ', _, hxp', hpm, _⟩ := hv i x hx
+    haveₛ⟨i, x, τ, _, hα, hx, hxp⟩ := (edge α p).mp hp
+    haveₛ⟨β, B, R, hβ, hB, _, p', τ', _, hxp', hpm, _⟩ := hv i x hx
     have he := hA.1.2 i β α hβ hα
-    obtain_dep ⟨hep, _⟩ := kpair_injective_l M hxp' hxp
+    haveₛ⟨hep, _⟩ := kpair_injective_l M hxp' hxp
     balance [hpm.1]
   · balance via []
 
@@ -126,18 +126,18 @@ theoremₛ row_pr_fuse_l {ω δ F G b γ F' G' P T D V N A E X Q}
     ∃ q, M.mem q P ∧ ∀ i x α p τ, Entry_d M i x Q → Entry_d M i α A → KPair_d M x p τ →
       M.IsRestrictionOf I p q α := by
   haveₛ part := row_system_restrict_l via [h, hc.1.1]
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
-  obtain_dep ⟨J, W, hJ, hw, edge⟩ := row_pr_tail_l hZF hω h hc hQ hoω hv hs
+  haveₛ⟨o, ho, hoω⟩ := hω.1.1
+  haveₛ⟨J, W, hJ, hw, edge⟩ := row_pr_tail_l hZF hω h hc hQ hoω hv hs
   have hw' : Row_fusion_d I γ F' J W := {
     function := hw.function
     domain := hw.domain
     subset := hw.subset
     cofinal := hw.cofinal
     conditions := fun α p hp => by
-      obtain_dep ⟨B, hB, hpB⟩ := hw.conditions α p hp
+      haveₛ⟨B, hB, hpB⟩ := hw.conditions α p hp
       exact ⟨B, (hF.2 α B).mpr ⟨hw.subset α ((hw.domain α).mpr ⟨p, hp⟩), hB⟩, hpB⟩
     coherent := hw.coherent }
-  obtain_dep ⟨q, hq, _, hpre, _⟩ := row_fusion_l hZFC part hω (fun α B hB => hS α B ((hF.2 α B).mp hB).2) hl hw' hJ
+  haveₛ⟨q, hq, _, hpre, _⟩ := row_fusion_l hZFC part hω (fun α B hB => hS α B ((hF.2 α B).mp hB).2) hl hw' hJ
   refine ⟨q, hq, fun i x α p τ hx hα hxp => ?_⟩
   have hi := hQ.input_mem_of_pairMember hx
   have he : M.mem o i ∨ o = i := by

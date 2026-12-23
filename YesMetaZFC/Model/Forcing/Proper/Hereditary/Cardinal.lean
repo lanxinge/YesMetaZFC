@@ -44,7 +44,7 @@ theoremₛ small_cardinal_l (hκ : M.IsCardinal I κ) : (E).IsCardinal J (e κ) 
   refine ⟨image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ.1, ?_⟩
   intro β hβ hEq
   obtain ⟨α, hα, rfl⟩ := (he κ β).mp hβ
-  obtain_dep ⟨ν, hνκ, hν, hμν, hαν⟩ := ZF.common_cardinal_l I hZF hκ.1 hωκ hμκ hα
+  haveₛ⟨ν, hνκ, hν, hμν, hαν⟩ := ZF.common_cardinal_l I hZF hκ.1 hωκ hμκ hα
   letₛ W := ⟪ν × ν⟫ using I
   obtainₛ F from hEq.symm hE J
   obtainₛ G from fillₛ ccc_injection_bound_l via [size_chain_bound_l hZF hB, hF.1]
@@ -59,7 +59,7 @@ theoremₛ small_cardinal_l (hκ : M.IsCardinal I κ) : (E).IsCardinal J (e κ) 
 theoremₛ small_cofinality_l {θ} (hκ : M.IsCofinality I κ θ) : (E).IsCofinality J (e κ) (e θ) := by
   have hE := preserves_zf_l O hZF hU
   haveₛ hk := small_cardinal_l via [hκ.isCardinal]
-  obtain_dep ⟨f,cf⟩ := hκ.hasCofinalSequence
+  haveₛ⟨f,cf⟩ := hκ.hasCofinalSequence
   refine ⟨hk, ⟨e f,by balance [image_cofinal_sequence_l hZF]⟩, fun δ ⟨F, hF⟩ => ?_⟩
   rcases Structure.IsOrdinal.trichotomy hE.1 hk.1 hF.isIncreasing.1.1.1
       (KP.difference_exists_d (ZF.modelsKP hE)) (KP.intersection_exists_d (ZF.modelsKP hE) (e κ) δ) with hEq | hkδ | hδk
@@ -67,26 +67,26 @@ theoremₛ small_cofinality_l {θ} (hκ : M.IsCofinality I κ θ) : (E).IsCofina
   · exact Or.inr hkδ
   · apply False.elim
     obtain ⟨α, hα, rfl⟩ := (he κ δ).mp hδk
-    obtain_dep ⟨ν, hνκ, hν, hμν, hαν⟩ := ZF.common_cardinal_l I hZF hκ.isCardinal.1 hωκ hμκ hα
+    haveₛ⟨ν, hνκ, hν, hμν, hαν⟩ := ZF.common_cardinal_l I hZF hκ.isCardinal.1 hωκ hμκ hα
     letₛ W := ⟪ν × ν⟫ using I
-    obtain_dep ⟨T, hT, hUnion⟩ := hF.isLimit.2.2
+    haveₛ⟨T, hT, hUnion⟩ := hF.isLimit.2.2
     have hf := hF.isSetInjectionFromTo hE J
     have hfT : (E).IsSetBijectionFromTo J F (e α) T := by
       refine ⟨⟨⟨hf.1.1, hf.1.2.1, fun i hi => ?_⟩, hf.2⟩, fun x hx => ?_⟩
       · chaseₛ [hf] at i as ⟨x, _, hx⟩
         exact ⟨x, (hT x).mpr ⟨i, hx⟩, hx⟩
-      · obtain_dep ⟨i, hi⟩ := (hT x).mp hx
+      · haveₛ⟨i, hi⟩ := (hT x).mp hx
         chaseₛ
     obtainₛ G, hG := ⟪invₛ(F)⟫
-    obtain_dep ⟨Y, hYθ, hY, hTY⟩ := ccc_set_cover_l O hZFC hU (size_chain_bound_l hZF hB) hb hμν hαν hW e hi he hv
+    haveₛ⟨Y, hYθ, hY, hTY⟩ := ccc_set_cover_l O hZFC hU (size_chain_bound_l hZF hB) hb hμν hαν hW e hi he hv
       (show (E).MemberSubset T (e θ) from fun x hx => (hT x).mp hx |>.elim fun i hi => by chaseₛ) ⟨G, hG.1⟩
     obtainₛ L from hY
     obtainₛ K from ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
       (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)
-    obtain_dep ⟨γ, hγθ, hYγ⟩ := (ZF.small_subset_bounded_l I hZF hκ hYθ hνκ
+    haveₛ⟨γ, hγθ, hYγ⟩ := (ZF.small_subset_bounded_l I hZF hκ hYθ hνκ
       (ZF.exists_compositionInjection hZF I hL hK)).exists_bound
-    obtain_dep ⟨β, hβ, hγβ⟩ := (hUnion (e γ)).mp ((image_member_l e hi he).mpr hγθ)
+    haveₛ⟨β, hβ, hγβ⟩ := (hUnion (e γ)).mp ((image_member_l e hi he).mpr hγθ)
     obtain ⟨a, ha, rfl⟩ := (he Y β).mp (hTY β hβ)
     have hγa := (image_member_l e hi he).mp hγβ
     rcases hYγ a ha with heq | haγ
@@ -103,15 +103,15 @@ theoremₛ small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStr
   haveₛ card := small_cardinal_l via [hκ.1]
   refine ⟨card,fun a ak P pow => ?_⟩
   obtain ⟨α,ακ,rfl⟩ := (he κ a).mp ak
-  obtain_dep ⟨ν,νκ,inf,μν,αν⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hωκ hμκ ακ
-  obtain_dep ⟨f,ff⟩ := hB
-  obtain_dep ⟨g,gg⟩ := μν
+  haveₛ⟨ν,νκ,inf,μν,αν⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hωκ hμκ ακ
+  haveₛ⟨f,ff⟩ := hB
+  haveₛ⟨g,gg⟩ := μν
   letₛ Q := ⟪𝒫((α × B as D))⟫ using I
   letₛ T := ⟪𝒫(ν)⟫
   obtainₛ F from ZF.infinite_product_l I hZF hω inf αν (ZF.exists_compositionInjection hZF I ff gg) hD
   obtainₛ F' from ZF.power_injection_l I hZF hQ hT hF
-  obtain_dep ⟨σ,σκ,qσ,hqσ⟩ := ZF.ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 ν νκ T hT)
-  obtain_dep ⟨P',pow',j,hj⟩ := sm_power_bound_l hZFC O hU hb (e := e) hi he hv hD hQ
+  haveₛ⟨σ,σκ,qσ,hqσ⟩ := ZF.ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 ν νκ T hT)
+  haveₛ⟨P',pow',j,hj⟩ := sm_power_bound_l hZFC O hU hb (e := e) hi he hv hD hQ
   have eq : P' = P := ZE.1.eq_of_same_members _ _ (fun x => (pow' x).trans (pow x).symm)
   subst P'
   obtainₛ m, hm := ⟪qσ ∘ F'⟫ via hF', hqσ

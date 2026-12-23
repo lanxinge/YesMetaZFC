@@ -37,7 +37,7 @@ attribute [chase_key] smdl_unique_l
 theoremₛ smdl_exists_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     {X} (hX) : ∃ c R, Smdl_d I c X R ∧
       ∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ φ.denote ρ x y := by
-  obtain_dep ⟨R, hR, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ X
+  haveₛ⟨R, hR, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ X
   obtainₛ c from I.total X R
   exact ⟨c, R, ⟨hc, hX, hR⟩, hr⟩
 
@@ -106,7 +106,7 @@ theoremₛ qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_m
     · rintro ⟨p,tag,pq⟩
       chaseₛ
     · rintro ⟨hx,hB⟩
-      obtain_dep ⟨p,tag⟩ := I.total x B
+      haveₛ⟨p,tag⟩ := I.total x B
       exact ⟨p,tag,(hq p).mpr ⟨x,hx,B,(sat x B).mpr hB,tag⟩⟩
   obtainₛ C from rd_fun_exists_l K .range q q q
   have fn : M.IsSetFunctionFromTo I q A C := by
@@ -126,8 +126,8 @@ theoremₛ qt_map_exists_l (hZF : M.Models ZF) (A E) : ∃ q C, Qt_map_d A E q C
 theoremₛ Qt_map_d.kernel_l (hE : Extensional M) {A E q C x y B D : M.Domain}
     (h : Qt_map_d A E q C) (he : Qt_equiv_d A E) (hx : Rd_entry_d x B q) (hy : Rd_entry_d y D q) :
     B = D ↔ Rd_entry_d x y E := by
-  obtain_dep ⟨hxA, hB⟩ := (h.classes x B).mp hx
-  obtain_dep ⟨hyA, hD⟩ := (h.classes y D).mp hy
+  haveₛ⟨hxA, hB⟩ := (h.classes x B).mp hx
+  haveₛ⟨hyA, hD⟩ := (h.classes y D).mp hy
   refine ⟨fun e => ((hB y).mp (e.symm ▸ (hD y).mpr ⟨hyA, he.refl y hyA⟩)).2, fun hxy => ?_⟩
   apply hE.eq_of_same_members B D
   intro z

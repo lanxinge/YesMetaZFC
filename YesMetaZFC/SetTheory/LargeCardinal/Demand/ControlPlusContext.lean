@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.RoundScope
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.ResetControl
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RankStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一 II 原策略与 demanding 更新核的实际初始反射层
 
@@ -27,10 +28,10 @@ theoremₛ Td_game_d.control_context_l
         [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
       Rt_tuple_d v r ∧ ∃ nc : Nonempty {x // M.mem x C}, ∃ ρ : Env (rt_model_l C nc) 19,
         (∀ i, (ρ.bound i).val = v i) ∧ Formula.satisfies ρ td_control0_m ∧ Td_kernel_d (rt_model_l C nc) := by
-  obtain_dep ⟨H,r,tuple,_,valid⟩ := fillₛ game.control_record_l via []
+  haveₛ⟨H,r,tuple,_,valid⟩ := game.control_record_l via []
   let φ : Formula 1 1 := rt_record_m td_control0_m .newest
   have hc : φ.FreeClosed := rt_record_closed_l _ _ td_control0_closed_l rfl
-  obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hr,reflect⟩ :=
+  haveₛ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hr,reflect⟩ :=
     td_context_l hZFC game.setup.omega r [⟨1,φ,hc⟩]
   have reflected := (reflect ⟨1,φ,hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
@@ -42,7 +43,7 @@ theoremₛ Td_game_d.control_context_l
       rfl (fun _ => rfl)) (ρ := ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r).push C)
       (η := envₛ[C, r]) (by rowₛ)).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω,finite.omega_mem⟩⟩
-  obtain_dep ⟨_,v,code,truth⟩ := (rt_record_in_read_l hZF.1 td_control0_m td_control0_closed_l finite.transitive nc).mp record
+  haveₛ⟨_,v,code,truth⟩ := (rt_record_in_read_l hZF.1 td_control0_m td_control0_closed_l finite.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple
   exact_pack ⟨H,r,θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,record,tuple,
     nc,⟨v,fun _ => v 0⟩,congrFun eq,truth,
@@ -149,7 +150,7 @@ theoremₛ Td_game_d.control_plus_context_l
           Formula.satisfies ρ td_control0_m ∧
           Formula.satisfies ρ td_issued_control0_m ∧
           Td_kernel_d (rt_model_l C nc) := by
-  obtain_dep ⟨H,r,tuple,control,_⟩ := fillₛ game.control_record_l via []
+  haveₛ⟨H,r,tuple,control,_⟩ := game.control_record_l via []
   let v : Fin 19 → M.Domain := fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
@@ -163,7 +164,7 @@ theoremₛ Td_game_d.control_plus_context_l
       ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) recordφ := by
     exact (rt_record_sat_l (ZFC.models_zf_l hZFC).1 _ _ _ td_control_plus_closed_l).mpr
       ⟨v,tuple,both⟩
-  obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hA,reflect⟩ :=
+  haveₛ⟨θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,hA,reflect⟩ :=
     td_context_l hZFC game.setup.omega r [⟨1,recordφ,recordφ_closed⟩]
   have reflected := (reflect ⟨1,recordφ,recordφ_closed⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r)
@@ -177,7 +178,7 @@ theoremₛ Td_game_d.control_plus_context_l
       (ρ := ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r).push C)
       (η := envₛ[C, r]) (by rowₛ)).mp reflected
   let nc : Nonempty {x // M.mem x C} := ⟨⟨p.ω,finite.omega_mem⟩⟩
-  obtain_dep ⟨_,vC,code,truth⟩ :=
+  haveₛ⟨_,vC,code,truth⟩ :=
     (rt_record_in_read_l (ZFC.models_zf_l hZFC).1 td_control_plus_m td_control_plus_closed_l
       finite.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple

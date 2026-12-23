@@ -63,8 +63,8 @@ private theoremₛ ck_weight_delta_l .. (b F L y p) : (ck_weight_m b F L y p).Is
 private theoremₛ ck_coordinates_l {F L p a b}
     (cover : ∀ q, M.mem q F → ∀ V, M.mem V q → ∀ x, M.mem x V → M.mem x L)
     (hp : M.mem p F) (ab : KPair_d M p a b) : M.mem a L ∧ M.mem b L := by
-  obtain_dep ⟨U,up,au⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
-  obtain_dep ⟨V,vp,bv⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
+  haveₛ⟨U,up,au⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
+  haveₛ⟨V,vp,bv⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
   balance via []
 
 private theoremₛ ck_double_union_l (kp : M.Models KP) (F : M.Domain) :
@@ -80,26 +80,26 @@ private theoremₛ ck_box_graph_l (kp : M.Models KP) {b F L}
     refine ⟨fun p hp => ?_,?_⟩
     · balance via [forms p hp]
     rintro x t e
-    obtain_dep ⟨p,px,pF⟩ := e
-    obtain_dep ⟨xl,tl⟩ := ck_coordinates_l cover pF px
-    obtain_dep ⟨total,forward,back⟩ := steps x xl t tl ⟨p,px,pF⟩
+    haveₛ⟨p,px,pF⟩ := e
+    haveₛ⟨xl,tl⟩ := ck_coordinates_l cover pF px
+    haveₛ⟨total,forward,back⟩ := steps x xl t tl ⟨p,px,pF⟩
     refine ⟨fun y hy => (total y hy).imp fun _ h => h.2,fun q => ⟨?_,?_⟩⟩
     · intro hq
       balance via [forward q hq]
     · rintro ⟨y,s,hy,⟨r,ry,rF⟩,qs⟩
-      obtain_dep ⟨v,vt,hv⟩ := back y hy s (ck_coordinates_l cover rF ry).2 ⟨r,ry,rF⟩
+      haveₛ⟨v,vt,hv⟩ := back y hy s (ck_coordinates_l cover rF ry).2 ⟨r,ry,rF⟩
       exact kpair_unique_l M kp.1 hv qs ▸ vt
   · intro h
     refine ⟨cover,fun p hp => ?_,fun x _ t _ e => ?_⟩
-    · obtain_dep ⟨x,t,c⟩ := h.1 p hp
+    · haveₛ⟨x,t,c⟩ := h.1 p hp
       balance via [ck_coordinates_l cover hp c]
-    · obtain_dep ⟨total,law⟩ := h.2 x t e
+    · haveₛ⟨total,law⟩ := h.2 x t e
       refine ⟨fun y hy => ?_,fun p hp => ?_,fun y hy s _ ys => ?_⟩
-      · obtain_dep ⟨s,r,rs,rF⟩ := total y hy
+      · haveₛ⟨s,r,rs,rF⟩ := total y hy
         exact ⟨s,(ck_coordinates_l cover rF rs).2,r,rs,rF⟩
-      · obtain_dep ⟨y,s,hy,⟨r,rs,rF⟩,c⟩ := (law p).mp hp
+      · haveₛ⟨y,s,hy,⟨r,rs,rF⟩,c⟩ := (law p).mp hp
         exact_pack ⟨y,hy,s,(ck_coordinates_l cover rF rs).2,⟨r,rs,rF⟩,c⟩
-      · obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
+      · haveₛ⟨p,c⟩ := (kp_pair_l kp).total s b
         exact ⟨p,(law p).mpr ⟨y,s,hy,ys,c⟩,c⟩
 
 /-- 收集带坐标界的实际部分图，图与坐标界合成一个对象见证。 -/
@@ -110,30 +110,30 @@ theoremₛ ck_ops_weak_l (kp) (sep : Sep_schema_d M) : Check_ops_d M where
     letₛ C := ⟪∀ y ∈ x, ∃ p ∈ C, ck_bundle_sat_l(b, y, p)⟫
     case total =>
       intro y hy
-      obtain_dep ⟨F, hF, t, r, rt, rF⟩ := h y hy
-      obtain_dep ⟨L, cover⟩ := ck_double_union_l kp F
+      haveₛ⟨F, hF, t, r, rt, rF⟩ := h y hy
+      haveₛ⟨L, cover⟩ := ck_double_union_l kp F
       have box := (ck_box_graph_l kp cover).mpr hF
-      obtain_dep ⟨p, c⟩ := (kp_pair_l kp).total F L
-      obtain_dep ⟨U, up, fu⟩ := (kpair_union_l M c F).mpr (.inl rfl)
-      obtain_dep ⟨V, vp, lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
+      haveₛ⟨p, c⟩ := (kp_pair_l kp).total F L
+      haveₛ⟨U, up, fu⟩ := (kpair_union_l M c F).mpr (.inl rfl)
+      haveₛ⟨V, vp, lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
       exact_pack ⟨p, U, up, F, fu, V, vp, L, lv, c, box, t, (ck_coordinates_l cover rF rt).2, r, rt, rF⟩
     obtainₛ D from ck_double_union_l kp C
     letₛ A := ⟪F ∈ D | Check_graph_d(b, F)⟫ via sep with read
     refine ⟨A, fun F hF => ((read F).mp hF).2, fun y hy => ?_⟩
-    obtain_dep ⟨p, pC, U, up, F, fu, _, _, _, _, _, box, t, _, yt⟩ := hC y hy
+    haveₛ⟨p, pC, U, up, F, fu, _, _, _, _, _, box, t, _, yt⟩ := hC y hy
     exact ⟨F, t, (read F).mpr ⟨hD p pC U up F fu, (ck_box_graph_l kp box.1).mp box⟩, yt⟩
   image b F x h unique := by
-    obtain_dep ⟨L, cover⟩ := ck_double_union_l kp F
+    haveₛ⟨L, cover⟩ := ck_double_union_l kp F
     letₛ C := ⟪∀ y ∈ x, ∃ p ∈ C, ck_weight_sat_l(b, F, L, y, p)⟫
     case total =>
       intro y hy
-      obtain_dep ⟨s, r, rs, rF⟩ := h y hy
-      obtain_dep ⟨p, c⟩ := (kp_pair_l kp).total s b
+      haveₛ⟨s, r, rs, rF⟩ := h y hy
+      haveₛ⟨p, c⟩ := (kp_pair_l kp).total s b
       exact_pack ⟨p, s, (ck_coordinates_l cover rF rs).2, ⟨r, rs, rF⟩, c⟩
     letₛ t := ⟪p ∈ C | ∃ y ∈ x, Ck_weight_d(b, F, L, y, p)⟫ via sep with read
     refine ⟨t, fun p => ⟨fun hp => by balance via [read], ?_⟩⟩
     rintro ⟨y, s, hy, e, c⟩
-    obtain_dep ⟨q, hq, r, rl, yr, qr⟩ := hC y hy
+    haveₛ⟨q, hq, r, rl, yr, qr⟩ := hC y hy
     obtain rfl := kpair_unique_l M kp.1 ((unique y hy s r e yr) ▸ c) qr
     exact (read p).mpr ⟨hq, y, hy, r, rl, yr, qr⟩
 

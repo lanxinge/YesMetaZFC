@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CompositionBounded
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.KP.Sigma1Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # KP 内的全部祖先入腿 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -18,12 +19,12 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
     (toLast : ∀ t, M.mem t α → Rd_entry_d t k T) :
     ∃ D, M.IsSetFunction I D ∧ M.IsDomainOf I α D ∧
       ∀ t f, Rd_entry_d t f D ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g e f := by
-  obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range G G G
+  haveₛ⟨R,range⟩ := rd_fun_exists_l K .range G G G
   obtainₛ U, un := ⟪⋃R⟫
   obtainₛ P, pairset := ⟪U ∪ e⟫
-  obtain_dep ⟨B,bound⟩ := it_pair_bound_l K P
+  haveₛ⟨B,bound⟩ := it_pair_bound_l K P
   have be {x y} (xy : Rd_entry_d x y e) : M.mem x B ∧ M.mem y B := by
-    obtain_dep ⟨p,tag,pe⟩ := xy
+    haveₛ⟨p,tag,pe⟩ := xy
     exact bound ((pairset p).mpr (.inr pe)) tag
   let φ : Delta0BinarySchema 5 := {
     code := closedₛ set! (f t G k e R B) ⟪⌜cl_last_leg0_m⌝ₚ(G, k, e, R, B, t, f)⟫
@@ -33,11 +34,11 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
   have parse t f : ψ.schema.denote ρ t f ↔ Cl_last_leg0_d G k e R B t f :=
     (S1_binary.of_delta0_sat_l φ ρ t f).trans (readₛ cl_last_leg0_sat_l K.1 ..)
   have rg {t g : M.Domain} (tg : It_map_d G t k g) : M.mem g R := by
-    obtain_dep ⟨p,_,pg⟩ := tg
+    haveₛ⟨p,_,pg⟩ := tg
     exact (range g).mpr ⟨p,pg⟩
   -- 复合证书只约束图中实际读到的有序对，不要求每个旧值另附关系公理。
   have cv {t g x y : M.Domain} (tg : It_map_d G t k g) (xy : Rd_entry_d x y g) : M.mem x B ∧ M.mem y B := by
-    obtain_dep ⟨p,tag,pg⟩ := xy
+    haveₛ⟨p,tag,pg⟩ := xy
     exact bound ((pairset p).mpr (.inl ((un p).mpr ⟨g,rg tg,pg⟩))) tag
   have law t f : ψ.schema.denote ρ t f ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g e f := by
     rw [parse]
@@ -48,31 +49,31 @@ theoremₛ cl_last_legs_kp_l {α T G k e}
     · rintro ⟨g,tg,c⟩
       exact ⟨g,rg tg,it_map0_iff_l.mpr tg,(it_comp0_iff_l (cv tg) be).mpr c⟩
   have total t (ht : M.mem t α) : ∃ f, ψ.schema.denote ρ t f := by
-    obtain_dep ⟨p,tag,pt⟩ := toLast t ht
-    obtain_dep ⟨g,pg⟩ := (kd p).mp pt
+    haveₛ⟨p,tag,pt⟩ := toLast t ht
+    haveₛ⟨g,pg⟩ := (kd p).mp pt
     have tg : It_map_d G t k g := ⟨p,tag,pg⟩
-    obtain_dep ⟨f,c⟩ := it_comp_exists_kp_l K (cv tg) be
+    haveₛ⟨f,c⟩ := it_comp_exists_kp_l K (cv tg) be
     exact ⟨f,(law t f).mpr ⟨g,tg,c⟩⟩
   have unique {t f h} (a : ∃ g, It_map_d G t k g ∧ It_comp_d g e f)
       (b : ∃ g, It_map_d G t k g ∧ It_comp_d g e h) : f = h := by
-    obtain_dep ⟨g,⟨p,tag,pg⟩,gf⟩ := a
-    obtain_dep ⟨g',⟨q,tag',qg⟩,gh⟩ := b
+    haveₛ⟨g,⟨p,tag,pg⟩,gf⟩ := a
+    haveₛ⟨g',⟨q,tag',qg⟩,gh⟩ := b
     have eq := kf.2 p g' g (kpair_unique_l M K.1 tag' tag ▸ qg) pg
     exact gf.unique_l K.1 (eq ▸ gh)
-  obtain_dep ⟨D,read⟩ := KP.s1_graph_l K ψ ρ α total (fun t _ f h a b => unique ((law t f).mp a) ((law t h).mp b))
+  haveₛ⟨D,read⟩ := KP.s1_graph_l K ψ ρ α total (fun t _ f h a b => unique ((law t f).mp a) ((law t h).mp b))
   have edge t f : Rd_entry_d t f D ↔ M.mem t α ∧ ψ.schema.denote ρ t f := by
     constructor
     · rintro ⟨p,tag,pD⟩
       chaseₛ
     · rintro ⟨ht,hf⟩
-      obtain_dep ⟨p,tag⟩ := (I).total t f
+      haveₛ⟨p,tag⟩ := (I).total t f
       exact ⟨p,tag,(read p).mpr ⟨t,ht,f,hf,tag⟩⟩
   refine ⟨D,⟨fun p hp => ?_,fun t f h a b => unique ((law t f).mp ((edge t f).mp a).2)
     ((law t h).mp ((edge t h).mp b).2)⟩,fun t => ?_,fun t f => (edge t f).trans ?_⟩
   · balance via [(read p).mp hp]
   · balance via []
   · refine ⟨fun h => (law t f).mp h.2,fun h => ⟨?_,(law t f).mpr h⟩⟩
-    obtain_dep ⟨g,⟨p,tag,pg⟩,_⟩ := h
+    haveₛ⟨g,⟨p,tag,pg⟩,_⟩ := h
     exact (ord.bound t k ⟨p,tag,(kd p).mpr ⟨g,pg⟩⟩).1
 
 /-- 每条复合入腿保持全部内部公式，并与旧图的每个三角形交换。 -/
@@ -81,11 +82,11 @@ theoremₛ cl_last_fan_kp_l {ω α T Q G k c Y R d A S e}
     (kc : Rd_entry_d k c Q) (src : Smdl_d I c Y R) (dst : Smdl_d I d A S) (em : Smap_d I ω c d Y A e) :
     ∃ P, It_embedding_d I ω α Q G d A S P ∧
       ∀ t f, Rd_entry_d t f P ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g e f := by
-  obtain_dep ⟨P,pf,pd,read⟩ := cl_last_legs_kp_l K diag.order diag.map_function diag.map_domain toLast
+  haveₛ⟨P,pf,pd,read⟩ := cl_last_legs_kp_l K diag.order diag.map_function diag.map_domain toLast
   refine ⟨P,⟨dst,pf,pd,?_,?_⟩,read⟩
   · intro t f b X V tf tb sm
-    obtain_dep ⟨g,tg,gf⟩ := (read t f).mp tf
-    obtain_dep ⟨f₀,lift,law⟩ := smap_comp_kp_l K (fillₛ diag.elementary via []) em
+    haveₛ⟨g,tg,gf⟩ := (read t f).mp tf
+    haveₛ⟨f₀,lift,law⟩ := smap_comp_kp_l K (fillₛ diag.elementary via []) em
     exact (It_comp_d.unique_l K.1 ⟨lift.1.1.1.1,law⟩ gf) ▸ lift
   · balance via [diag]
 

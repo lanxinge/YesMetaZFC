@@ -155,7 +155,7 @@ end
     | _ => none) = some tree
   rw [readBytes_pack _ (by
     intro byte h
-    obtain_dep ⟨token, _, hToken⟩ := List.mem_flatMap.mp h
+    haveₛ⟨token, _, hToken⟩ := List.mem_flatMap.mp h
     balance [varint_bytes])]
   dsimp
   rw [readTokens_flatMap]

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.IndexedIteration
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 交替博弈输入的确定递归及有限前缀因果性
 
@@ -40,7 +41,7 @@ theoremₛ gi_exists_l {ω A X D K r a f} (hw : M.IsOmega ω)
   classical
   have input i : ∃ x, M.mem x A ∧ Gi_input_d hZF b ω a f i x := by
     by_cases h : Gm_turn_d I b ω i ∧ ∃ x, Rd_entry_d i x f
-    · obtain_dep ⟨he,x,hx⟩ := h; exact ⟨x,range i x hx,Or.inl ⟨he,hx⟩⟩
+    · haveₛ⟨he,x,hx⟩ := h; exact ⟨x,range i x hx,Or.inl ⟨he,hx⟩⟩
     · exact ⟨a,ha,Or.inr ⟨h,rfl⟩⟩
   obtainₛ E, ep := ⟪ω × X⟫ using I
   let ρ : Env M 4 := ⟨fun i => [ω,a,f,K].get i,fun _ => ω⟩
@@ -56,21 +57,21 @@ theoremₛ gi_exists_l {ω A X D K r a f} (hw : M.IsOmega ω)
   obtainₛ (point) L, lf, ls := ⟪q ∈ E ↦ t ∈ X | sat(q, t)⟫ using I
   case value =>
     intro q hq
-    obtain_dep ⟨i,_,s,hs,pair⟩ := (ep q).mp hq
-    obtain_dep ⟨x,hx,inp⟩ := input i
-    obtain_dep ⟨p,px⟩ := (I).total s x
+    haveₛ⟨i,_,s,hs,pair⟩ := (ep q).mp hq
+    haveₛ⟨x,hx,inp⟩ := input i
+    haveₛ⟨p,px⟩ := (I).total s x
     chaseₛ [fn, ((prod p).mpr ⟨s,hs,x,hx,px⟩)] at p as ⟨t,_,ht⟩
     refine ⟨t, (fn.bound_l ht).2, ⟨i,s,x,p,pair,inp,px,ht⟩, ?_⟩
     intro u hu
-    obtain_dep ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
+    haveₛ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have xy := inp.unique_l hZF ff inp'
     have pq := (I).unique px (xy.symm ▸ py)
     balance [fk.1.2]
-  obtain_dep ⟨H,hf,hz,steps⟩ := fillₛ ZF.indexed_iteration_l via []
+  haveₛ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l via []
   refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
-  obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
-  obtain_dep ⟨i',s',x,p,pair',inp,px,pt⟩ := ((ls q t).mp qt).2
+  haveₛ⟨q,pair,qt⟩ := steps i j s t succ hs ht
+  haveₛ⟨i',s',x,p,pair',inp,px,pt⟩ := ((ls q t).mp qt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
   balance via []
 
@@ -92,8 +93,8 @@ theoremₛ Gi_d.agree_l {ω X K r a f g H G n} (hw)
         (fun eq => eq ▸ succ.predecessor_mem)
       chaseₛ [h.1] at i as ⟨u,_,hu⟩
       chaseₛ [g'.1] at i as ⟨v,_,hv⟩
-      obtain_dep ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
-      obtain_dep ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
+      haveₛ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
+      haveₛ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
       have xy := inp.unique_l hZF ff ((same i hin y).mpr inp')
       have pq := (I).unique pair ((ih (Or.inl hin) u v hu hv).symm ▸ xy.symm ▸ pair')
       balance [kf.2]

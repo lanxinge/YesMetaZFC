@@ -39,11 +39,11 @@ theoremₛ cl_hmark_square_l (Z : M.Models ZF) {κ B L F η L' F' η' : M.Domain
     Cl_hmark0_d L F B i j ↔ Cl_hmark0_d L' F' B i j := by
   have move {L F η L' F' η' : M.Domain} (a : Oc_square_d κ L η F) (b : Oc_square_d κ L' η' F')
       (hit : Cl_hmark0_d L F B i j) : Cl_hmark0_d L' F' B i j := by
-    obtain_dep ⟨p,pL,n,nB,pij,pn⟩ := hit
+    haveₛ⟨p,pL,n,nB,pij,pn⟩ := hit
     have code := ((a.codes_l Z i j n).mpr ⟨p,pL,pij,pn⟩).1
-    obtain_dep ⟨s,si,t,tj,tag⟩ := a.2.1.1 p pL
+    haveₛ⟨s,si,t,tj,tag⟩ := a.2.1.1 p pL
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag pij
-    obtain_dep ⟨q,qL,qij⟩ := b.2.1.2 s si t tj
+    haveₛ⟨q,qL,qij⟩ := b.2.1.2 s si t tj
     chaseₛ [b.2.2.2.1] at q as ⟨m,_,qm⟩
     haveₛ eq := oc_pair_unique_l .. Z ((b.codes_l Z s t m).mpr ⟨q,qL,qij,qm⟩).1 code
     exact_pack ⟨q,qL,n, nB,qij,eq ▸ qm⟩
@@ -59,7 +59,7 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
     ∃ D F, M.MemberSubset D κ ∧ ¬ M.mem z D ∧ M.IsSetBijectionFromTo I F D V := by
   have lim := co_hartogs_omega_limit_l K hw hκ
   have fits a b (aκ : M.mem a κ) (ab : M.SuccessorOf b a) : M.mem b κ := by
-    obtain_dep ⟨t,tκ,at'⟩ := lim.2.2 a aκ
+    haveₛ⟨t,tκ,at'⟩ := lim.2.2 a aκ
     have sub : M.MemberSubset b t := fun i ib => ((ab i).mp ib).elim
       ((lim.1.mem tκ).transitive a at' i) (fun h => (Z.1.eq_of_same_members i a h).symm ▸ at')
     exact ordinal_down_l K (KP.successor_isOrdinal K (lim.1.mem aκ) ab) lim.1 sub tκ
@@ -88,13 +88,13 @@ private theoremₛ cl_hindex_l {ω κ z V} (hw : M.IsOmega ω) (hκ : M.IsHartog
     balance [hg.1.output_mem_of_pairMember] via [(range n).mp hn]
   have no : ¬ M.mem z D := by
     intro h
-    obtain_dep ⟨v,vz⟩ := (range z).mp h
-    obtain_dep ⟨_,n,_,nz⟩ := (comp v z).mp vz
+    haveₛ⟨v,vz⟩ := (range z).mp h
+    haveₛ⟨_,n,_,nz⟩ := (comp v z).mp vz
     exact zero n (((read n z).mp nz).2).predecessor_mem
   have bij : M.IsSetBijectionFromTo I g V D := ⟨⟨⟨hg.1.1,hg.1.2.1,
     fun v hv => (hg.1.2.2 v hv).imp fun n hn => ⟨(range n).mpr ⟨v,hn.2⟩,hn.2⟩⟩,hg.2⟩,
     fun n hn => by
-      obtain_dep ⟨v,vn⟩ := (range n).mp hn
+      haveₛ⟨v,vn⟩ := (range n).mp hn
       balance [hg.1]⟩
   obtainₛ F, hF := ⟪invₛ(g)⟫
   balance via []
@@ -110,14 +110,14 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
     (zero : ∀ a, ¬ M.mem a z) (small : Cl_hsmall_d K κ x) :
     ∃ B L η F D R r V f, M.MemberSubset B κ ∧ Oc_square_d κ L η F ∧ Cl_hread_d κ z L F B D R r ∧
       Wc_iso_d D R V f ∧ Rd_entry_d r x f ∧ Tc_d x V := by
-  obtain_dep ⟨V,tc,size⟩ := small
-  obtain_dep ⟨D,f,sub,no,bij⟩ := fillₛ cl_hindex_l via []
-  obtain_dep ⟨r,rD,rx⟩ := bij.2 x tc.2.1
+  haveₛ⟨V,tc,size⟩ := small
+  haveₛ⟨D,f,sub,no,bij⟩ := cl_hindex_l via []
+  haveₛ⟨r,rD,rx⟩ := bij.2 x tc.2.1
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ set! (j i V f) ⟪⌜cl_hedge0_m⌝ₚ(V, f, i, j)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
   let ρ := envₛ[V, f]
-  obtain_dep ⟨R,read⟩ := rw_rel_exists_l K φ ρ D
+  haveₛ⟨R,read⟩ := rw_rel_exists_l K φ ρ D
   have val i j : φ.toBinarySchema.denote ρ i j ↔ Cl_hedge0_d V f i j := readₛ cl_hedge0_sat_l (hE := Z.1) ..
   have edge i j : Rd_entry_d i j R ↔ M.mem i D ∧ M.mem j D ∧ Cl_hedge0_d V f i j :=
     (read.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => val i j)
@@ -125,9 +125,9 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
     refine ⟨tc.1,fn0_of_function_l K bij.1.1,bij.2,fun i _ j _ a _ => bij.1.2 i j a,?_⟩
     intro i iD j jD a aV b bV ia jb
     refine ⟨fun ij => ?_,fun ab => (edge i j).mpr ⟨iD,jD,a,aV,b,bV,ia,jb,ab⟩⟩
-    obtain_dep ⟨s,_,t,_,is,jt,st⟩ := ((edge i j).mp ij).2.2
+    haveₛ⟨s,_,t,_,is,jt,st⟩ := ((edge i j).mp ij).2.2
     exact bij.1.1.1.2 i s a is ia ▸ bij.1.1.1.2 j t b jt jb ▸ st
-  obtain_dep ⟨L,η,F,sq,bound,fL⟩ := co_ad_task_square_l Z K (ZF.separates_l Z) id
+  haveₛ⟨L,η,F,sq,bound,fL⟩ := co_ad_task_square_l Z K (ZF.separates_l Z) id
     (fun _ _ h => h) (fun _ _ => ⟨fun h => ⟨_,h,rfl⟩,fun ⟨a,h,eq⟩ => eq ▸ h⟩) hw hw hκ
   have zκ := hκ.1.empty_mem_of_nonempty K (co_hartogs_omega_limit_l K hw hκ).2.1 zero
   have rκ := sub r rD
@@ -136,7 +136,7 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
       Cl_hmark0_d L F B i j ↔ M.mem p R ∨ (i = j ∧ M.mem i D) ∨ (i = z ∧ j = r) := by
     constructor
     · rintro ⟨q,_,n,nB,qij,qn⟩
-      obtain_dep ⟨t,tL,tn,hit⟩ := ((bits n).mp nB).2
+      haveₛ⟨t,tL,tn,hit⟩ := ((bits n).mp nB).2
       have eq := (I).unique qij pij
       subst q
       have eq := fL.1.2 t p n tn qn
@@ -156,15 +156,15 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
         · exact .inr (.inr pij)
       exact_pack ⟨p,pL,n,(bits n).mpr ⟨bound n nη,hn⟩,pij,pn⟩
   have rL : M.MemberSubset R L := fun p pR => by
-    obtain_dep ⟨i,iD,j,jD,tag,_⟩ := (read p).mp pR
-    obtain_dep ⟨q,qL,pair⟩ := sq.2.1.2 i (sub i iD) j (sub j jD)
+    haveₛ⟨i,iD,j,jD,tag,_⟩ := (read p).mp pR
+    haveₛ⟨q,qL,pair⟩ := sq.2.1.2 i (sub i iD) j (sub j jD)
     exact (I).unique pair tag ▸ qL
   have irrefl i (ii : Rd_entry_d i i R) : False := by
-    obtain_dep ⟨iD,_,a,aV,b,bV,ia,ib,ab⟩ := (edge i i).mp ii
+    haveₛ⟨iD,_,a,aV,b,bV,ia,ib,ab⟩ := (edge i i).mp ii
     exact KP.mem_irrefl_d K b (bij.1.1.1.2 i a b ia ib ▸ ab)
   refine_pack ⟨B,L,η,F,D,R,r,V,f,fun n hn => ((bits n).mp hn).1,sq,⟨sub,?_,rL,?_,rD,?_,?_⟩,iso,rx,tc⟩
   · intro i iκ
-    obtain_dep ⟨p,pL,tag⟩ := sq.2.1.2 i iκ i iκ
+    haveₛ⟨p,pL,tag⟩ := sq.2.1.2 i iκ i iκ
     refine ⟨fun iD => (mark pL tag).mpr (.inr (.inl ⟨rfl,iD⟩)),fun hit => ?_⟩
     rcases (mark pL tag).mp hit with pR | ⟨_,iD⟩ | ⟨iz,ir⟩
     · exact (irrefl i ⟨p,tag,pR⟩).elim
@@ -172,7 +172,7 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
     · balance [no]
   · intro p pL
     refine ⟨fun hp => ?_,fun ⟨i,iD,j,jD,ne,tag,hit⟩ => ?_⟩
-    · obtain_dep ⟨i,iD,j,jD,tag,_⟩ := (read p).mp hp
+    · haveₛ⟨i,iD,j,jD,tag,_⟩ := (read p).mp hp
       have ne : i ≠ j := by
         rintro rfl
         exact irrefl i ⟨p,tag,hp⟩
@@ -181,10 +181,10 @@ theoremₛ cl_hsmall_encode_l {ω κ z x} (hw : M.IsOmega ω) (hκ : M.IsHartogs
       · exact pR
       · exact (ne eq).elim
       · exact (no (eq ▸ iD)).elim
-  · obtain_dep ⟨p,pL,tag⟩ := sq.2.1.2 z zκ r rκ
+  · haveₛ⟨p,pL,tag⟩ := sq.2.1.2 z zκ r rκ
     balance via []
   · intro i iD hit
-    obtain_dep ⟨p,pL,tag⟩ := sq.2.1.2 z zκ i (sub i iD)
+    haveₛ⟨p,pL,tag⟩ := sq.2.1.2 z zκ i (sub i iD)
     rcases (mark pL tag).mp hit with pR | ⟨eq,_⟩ | ⟨_,eq⟩
     · exact (no ((read.bounded_l.entry_l ⟨p,tag,pR⟩).1)).elim
     · exact (no (eq.symm ▸ iD)).elim

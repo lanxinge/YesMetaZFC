@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Definition
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # OD 对象的唯一最小序数代表与规范选择
 
@@ -20,7 +21,7 @@ theoremₛ od_min_exists_l (hZF : M.Models ZF) {x} (hx : Od_d x) : ∃ q, Od_min
   let φ : UnarySchema 1 := { code := closedₛ od_eval_m (𝒞 := 𝒞) .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have sat q : φ.denote ρ q ↔ Od_eval_d I q x := readₛ od_eval_sat_l I hZF.1 _ _ _
-  obtain_dep ⟨q, _, hq, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF ha) ((sat a).mpr ha)
+  haveₛ⟨q, _, hq, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF ha) ((sat a).mpr ha)
   exact ⟨q, (sat q).mp hq, fun r hr he => hm r hr ((sat r).mpr he)⟩
 
 theoremₛ od_min_unique_l (hZF) {q r x}
@@ -39,7 +40,7 @@ set_predicate Od_pick_d / od_pick_m (A x) in M using I :=
 /-- 一个集合只要含有 OD 元素，就有规范选择值。 -/
 theoremₛ od_pick_exists_l (hZF) {A} (hn : ∃ x, M.mem x A ∧ Od_d x) :
     ∃ x, Od_pick_d I A x := by
-  obtain_dep ⟨x, hx, hOD⟩ := hn
+  haveₛ⟨x, hx, hOD⟩ := hn
   obtainₛ q from (od_code_range_l I hZF).mp hOD
   let φ : UnarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 1)
@@ -48,14 +49,14 @@ theoremₛ od_pick_exists_l (hZF) {A} (hn : ∃ x, M.mem x A ∧ Od_d x) :
   have sat r : φ.denote ρ r ↔ ∃ y, M.mem y A ∧ Od_eval_d I r y := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, od_eval_sat_l I hZF.1]
     rfl
-  obtain_dep ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF hq) ((sat q).mpr ⟨x, hx, hq⟩)
-  obtain_dep ⟨y, hy, he⟩ := (sat r).mp hr
+  haveₛ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF hq) ((sat q).mpr ⟨x, hx, hq⟩)
+  haveₛ⟨y, hy, he⟩ := (sat r).mp hr
   exact ⟨y, hy, r, he, fun s hs z hz hh => hm s hs ((sat s).mpr ⟨z, hz, hh⟩)⟩
 
 theoremₛ od_pick_unique_l (hZF) {A x y}
     (h : Od_pick_d I A x) (g : Od_pick_d I A y) : x = y := by
-  obtain_dep ⟨hx, q, hq, hmin⟩ := h
-  obtain_dep ⟨hy, r, hr, hmin'⟩ := g
+  haveₛ⟨hx, q, hq, hmin⟩ := h
+  haveₛ⟨hy, r, hr, hmin'⟩ := g
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (od_eval_ordinal_l I hZF hq) (od_eval_ordinal_l I hZF hr) with he | hqr | hrq
   · have eq := he; subst r
     balance [od_eval_unique_l]

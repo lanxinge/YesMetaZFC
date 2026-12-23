@@ -30,7 +30,7 @@ theoremₛ enum_l (ix : Rd_entry_d i x r.c) (iz : Rd_entry_d i z h.r.N) :
   · intro y yz
     constructor
     · intro ya
-      obtain_dep ⟨v,_,vy⟩ := r.onto.2 y ya
+      haveₛ⟨v,_,vy⟩ := r.onto.2 y ya
       have vx := (r.mem_l Z vy xz).mpr yz
       chaseₛ
     · rintro ⟨v,_,vy⟩
@@ -40,14 +40,14 @@ theoremₛ enum_l (ix : Rd_entry_d i x r.c) (iz : Rd_entry_d i z h.r.N) :
 
 theoremₛ prefix_l (a : Ra_mspan_d W P n h.s h.q h.r.N i A)
     (ix iz) : ∃ f, Dj_trace_enum_d z A x f := by
-  obtain_dep ⟨f,p⟩ := r.enum_l Z ix iz
+  haveₛ⟨f,p⟩ := r.enum_l Z ix iz
   exact ⟨f,p.congr_l fun _ => h.remove_l Z a iz r.limit.1 r.length (r.column.bound_l ix).1 r.span⟩
 
 theoremₛ agree_l (u : Dj_reduced_m h j) (ix) (iy : Rd_entry_d i y u.c) :
     x = y := by
-  obtain_dep ⟨_,iz,_⟩ := r.original_l Z ix
-  obtain_dep ⟨_,a⟩ := h.span_l Z i
-  obtain_dep ⟨_,p⟩ := r.prefix_l Z a ix iz
+  haveₛ⟨_,iz,_⟩ := r.original_l Z ix
+  haveₛ⟨_,a⟩ := h.span_l Z i
+  haveₛ⟨_,p⟩ := r.prefix_l Z a ix iz
   balance [p.unique_l] via [u.prefix_l Z a iy iz]
 
 omit r in
@@ -55,9 +55,9 @@ theoremₛ finite_l (u : Dj_reduced_m h ω) (big : Dj_reduced_m h θ)
     (club : Oc_club_filter_d θ L) (cut : Ra_cut_d L T V) :
     (∃ p, Ra_mgenerates_d W P n h.s p η) ∨ Fn0_d ω η u.c := by
   by_cases high : ∃ i x, Rd_entry_d i x u.c ∧ M.MemberSubset η x
-  · obtain_dep ⟨i,x,ix,ex⟩ := high
+  · haveₛ⟨i,x,ix,ex⟩ := high
     have iw := (u.column.bound_l ix).1
-    obtain_dep ⟨y,_,iy⟩ := big.column.2.1 i (u.length _ iw)
+    haveₛ⟨y,_,iy⟩ := big.column.2.1 i (u.length _ iw)
     exact .inl (big.generates_l Z club cut iw iy ((u.agree_l Z big ix iy) ▸ ex))
   refine .inr (u.column.retarget_l ?_)
   intro i x ix

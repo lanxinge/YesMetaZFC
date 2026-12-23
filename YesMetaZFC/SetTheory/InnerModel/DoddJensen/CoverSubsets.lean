@@ -38,7 +38,7 @@ theoremₛ fixed_rud_l {r} {a b c x}
   let u : N.Domain := ⟨a, m.src_l aa⟩
   let v : N.Domain := ⟨b, m.src_l bb⟩
   let w : N.Domain := ⟨c, m.src_l cc⟩
-  obtain_dep ⟨z, f⟩ := rd_fun_exists_l l r u v w
+  haveₛ⟨z, f⟩ := rd_fun_exists_l l r u v w
   let φ := rd_graph_m r (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   let ρ : Env N 4 := ⟨fun i => [u,v,w,z].get i, fun _ => u⟩
   let η (y : M.Domain) : Env M 4 := ⟨fun i => [a,b,c,y].get i, fun _ => a⟩
@@ -48,7 +48,7 @@ theoremₛ fixed_rud_l {r} {a b c x}
     (rt_model_full_l m.trans m.ne_l) (φ := φ) (rd_graph_delta_l ..) ρ
   have out : Formula.satisfies (η z.val) φ := (Formula.closed_env_l φ (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl)
     (by rowₛ)).mp (abs.mp loc)
-  obtain_dep ⟨y, zy⟩ := m.value_l z.property
+  haveₛ⟨y, zy⟩ := m.value_l z.property
   have xy := m.delta_l Z hw φ (rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl) (rd_graph_delta_l ..) (η z.val) (η y)
     (by rowₛ)
   have zx := rd_fun_unique_l Z.1 ((read z.val).mp out) val
@@ -72,7 +72,7 @@ theoremₛ subsets_l {A T S R} (at' : Rd_entry_d A T j) (sr : Rd_entry_d S R j) 
     · rintro ⟨xa, sub⟩
       let y : N.Domain := ⟨x, m.trans _ a.property _ xa⟩
       exact (sep y).mpr ⟨xa, fun i hi => sub i.val hi⟩
-  obtain_dep ⟨Q, pq⟩ := m.value_l p.property
+  haveₛ⟨Q, pq⟩ := m.value_l p.property
   let φ := dj_subsets_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   let ρ (a b c : M.Domain) : Env M 3 := ⟨fun i => [a,b,c].get i, fun _ => a⟩
   have sat a b c : Formula.satisfies (ρ a b c) φ ↔ Dj_subsets_d a b c := dj_subsets_sat_l ..

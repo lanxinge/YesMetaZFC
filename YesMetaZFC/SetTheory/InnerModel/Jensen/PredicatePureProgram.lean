@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureReading
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 纯理论逐行计算内部公式
 
@@ -33,7 +34,7 @@ variable (form : Sfm_d I ω m F) (bound : Sbound_d I F δ)
   (row : Rd_entry_d r w F) (se : M.mem s E)
 include form ev row se space in
 theoremₛ Rth_atom_d.true_l (h : Rth_atom_d k R s w) : Ssat_d I X R E F m r s := by
-  obtain_dep ⟨i,j,x,y,ix,jy,yes⟩ := h
+  haveₛ⟨i,j,x,y,ix,jy,yes⟩ := h
   rcases yes with ⟨op,xy⟩ | ⟨op,eq⟩
   · exact (ssat_rel_l I Z form ev row op space se ix jy).mpr xy
   · exact (ssat_eq_l I Z form ev row op space se ix jy).mpr eq
@@ -45,7 +46,7 @@ theoremₛ rth_true_atom_l
   have fn := (space s).mp se
   rcases atom with ⟨i,j,op⟩ | ⟨i,j,op⟩ <;>
     obtain ⟨ib,jb⟩ := bound.operands_l I row op <;>
-    obtain_dep ⟨x,_,ix⟩ := fn.2.2 i ib <;>
+    haveₛ⟨x,_,ix⟩ := fn.2.2 i ib <;>
     chaseₛ [fn] at j as ⟨y,_,jy⟩
   · exact ⟨i,j,x,y,ix,jy,.inl ⟨op,(ssat_rel_l I Z form ev row op space se ix jy).mp h⟩⟩
   · exact ⟨i,j,x,y,ix,jy,.inr ⟨op,(ssat_eq_l I Z form ev row op space se ix jy).mp h⟩⟩
@@ -58,7 +59,7 @@ include form bound space ev ot tx tr query
 theoremₛ rth_correct_zero_l (empty : ∀ i, ¬ M.mem i n) (base : Rth_base_d k ω c X θ D) :
     Rth_correct_d k X R θ E F m t n D := by
   intro r rm rn s se p px arg a at' ra Q tab
-  obtain_dep ⟨w,row⟩ := (form.2.1.2.2 r).mp rm
+  haveₛ⟨w,row⟩ := (form.2.1.2.2 r).mp rm
   rw [rth_base_read_l tr arg form.2.1.2.1 row query (ot.mem at') (fun x h =>
     tx x (ot.transitive _ at' x h)) ra base tab]
   refine ⟨fun h => h.true_l Z form space ev row se,rth_true_atom_l Z form bound space ev row se ?_⟩
@@ -80,7 +81,7 @@ theoremₛ rth_correct_next_l (on : M.IsOrdinal n) (add : M.SuccessorOf β n) (p
   have rx : M.MemberSubset ρ X := fun x xr => tx x (rt x xr)
   have om := form.2.1.1
   have rw' := (hw.isOrdinal k).transitive m form.1 r rm
-  obtain_dep ⟨w,row⟩ := (form.2.1.2.2 r).mp rm
+  haveₛ⟨w,row⟩ := (form.2.1.2.2 r).mp rm
   have node := form.2.2 r w row
   -- 上一级的断言同时允许改变赋值或缩小理论界。
   have child i (ir : M.mem i r) := by
@@ -112,17 +113,17 @@ theoremₛ rth_correct_next_l (on : M.IsOrdinal n) (add : M.SuccessorOf β n) (p
     · exact .inl (rth_true_atom_l Z form bound space ev row se (.inr ⟨i,j,op⟩) h)
     · have iw := (hw.isOrdinal k).transitive r rw' i ir
       have jw := (hw.isOrdinal k).transitive r rw' j jr
-      obtain_dep ⟨T,tx',hit⟩ := prev.2 ω wr p px
+      haveₛ⟨T,tx',hit⟩ := prev.2 ω wr p px
       have no := (fillₛ ssat_nor_l via []).mp h
       exact .inr ⟨ω,wr,p,px,T,tx',hit,i,j,jw,.inl ⟨op,rfl,iw,fun yes =>
         no (yes.imp (child i ir s se p px arg ω wt iw T hit).mp (child j jr s se p px arg ω wt jw T hit).mp)⟩⟩
     · have jw := (hw.isOrdinal k).transitive r rw' j jr
-      obtain_dep ⟨x,y,xx,up,yes⟩ := (fillₛ ssat_exists_l via []).mp h
+      haveₛ⟨x,y,xx,up,yes⟩ := (fillₛ ssat_exists_l via []).mp h
       have yf := up.function_l I fn (bound.operands_l I row op).1 xx
       haveₛ yx := rd_finite_seq_mem_l via [yf]
       obtain ⟨fx,_,kx⟩ := arg.mem_l tr px
-      obtain_dep ⟨q,qx,key⟩ := rth_arg_l k cl fx yx kx
-      obtain_dep ⟨T,tx',hit⟩ := prev.2 ω wr q qx
+      haveₛ⟨q,qx,key⟩ := rth_arg_l k cl fx yx kx
+      haveₛ⟨T,tx',hit⟩ := prev.2 ω wr q qx
       exact .inr ⟨ω,wr,q,qx,T,tx',hit,i,j,jw,.inr ⟨op,x,y,xx,yx,key,(se_write_l k fn.1.1).mpr up,
         (child j jr y ((space y).mpr yf) q qx key ω wt jw T hit).mpr yes⟩⟩
 
@@ -130,7 +131,7 @@ omit ev in
 /-- 在到达本级前，只要求每个严格较低级的 ω 理论仍能完整取得。 -/
 theoremₛ Rth_level_d.correct_l (h : Rth_level_d k ω c X θ n D ρ)
     (large : Rth_above_d k ω c X θ ω n) : Rth_correct_d k X R θ E F m t n D := by
-  obtain_dep ⟨H,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
+  haveₛ⟨H,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
   apply hw.induction (fun i => ∀ G σ, Rth_level_d k ω c X θ i G σ →
     Rth_above_d k ω c X θ ω i → Rth_correct_d k X R θ E F m t i G)
     ?_ ?_ ?_ n h.unfold_l.1 D ρ h large
@@ -140,7 +141,7 @@ theoremₛ Rth_level_d.correct_l (h : Rth_level_d k ω c X θ n D ρ)
   · intro e empty _ _ g _
     balance [rth_correct_zero_l, g.zero_l]
   · intro i iw ih j ij G σ g big
-    obtain_dep ⟨A,τ,prev,next⟩ := g.prev_l hw ij
+    haveₛ⟨A,τ,prev,next⟩ := g.prev_l hw ij
     have low := ih A τ prev (fun x xi => big x ((ij x).mpr (.inl xi)))
     exact fillₛ rth_correct_next_l via
       [hw.members_areOrdinals k _ iw, prev.unfold_l.2.1, big i ij.predecessor_mem _ _ prev]

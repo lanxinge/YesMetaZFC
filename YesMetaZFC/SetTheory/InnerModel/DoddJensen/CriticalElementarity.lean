@@ -32,8 +32,8 @@ theoremₛ rank_data_l {i T P} {r R}
     (p : Dj_iterate_d k d.val Y V i r.val T P) (rank : V_d J r R) :
     M.mem R.val T ∧ Dj_rank_inside_d r.val R.val ∧
       ∀ B, M.mem B T → Dj_rank_outside_d r.val R.val B := by
-  obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
+  haveₛ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   obtain ⟨reg, strong, eq, _⟩ := fillₛ out.stage_l via []
   have wr := (fillₛ out.stage_cut_l via []).1
   obtain ⟨inside, collect⟩ := fillₛ dj_rank_test_l via []
@@ -48,27 +48,27 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
       ∀ x, D.mem x R → Rd_entry_d x.val x.val f := by
   obtain ⟨rt, ri, ro⟩ := fillₛ out.rank_data_l via [p]
   obtain ⟨sb, si, so⟩ := fillₛ out.rank_data_l via [q]
-  obtain_dep ⟨_, _, _, _, _, _, c, L, e, F, f, h, s, t, leg⟩ := p.arrow_l Z ij q
+  haveₛ⟨_, _, _, _, _, _, c, L, e, F, f, h, s, t, leg⟩ := p.arrow_l Z ij q
   have vy : M.MemberSubset V Y := fun x xv => (cut.trace.1 x xv).1
   have src := (h.trace_model_l Z vy s).2
   have dst := (h.trace_model_l Z vy t).2
   have m := (h.elementary_l Z).arrows i j f c T P L e B N F leg s.2.2.1 t.2.2.1 src dst
-  obtain_dep ⟨_, _, lt⟩ := p.stage_l.level
-  obtain_dep ⟨_, _, lb⟩ := q.stage_l.level
+  haveₛ⟨_, _, lt⟩ := p.stage_l.level
+  haveₛ⟨_, _, lb⟩ := q.stage_l.level
   have base : Dj_base_d k r.val T P u.val B N f :=
     ⟨p.stage_l.level, ja_value_trans_l K lb, ⟨c, L, e, F, src, dst, m.s0_l I⟩, h.critical i j f _ _ leg s.1 t.1⟩
   haveₛ rs := base.rank_l via [Z, h.cofinal_l Z hw leg s t]
   refine ⟨f, base, rs, ?_⟩
   intro x xr
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨W', rank⟩ := ZF.v_exists_l I Z p.stage_l.ordinal
+  haveₛ⟨W', rank⟩ := ZF.v_exists_l I Z p.stage_l.ordinal
   have xw := (rk_image_mem_l W Z Subtype.val im.inj im.full lr rank x).mp xr
   exact (h.low_rank_l Z leg s t (.inr rfl) rank x.val xw).2 (ja_value_trans_l K lt R.val rt x.val xr)
 
 theoremₛ rank_agree_l {i j T P B N} {r u R S} (ij p q lr ls)
     {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ : Env D n) (par : ∀ i, D.mem (ρ.bound i) R) :
     Lr_env_d R ρ.free φ ρ.bound ↔ Lr_env_d S ρ.free φ ρ.bound := by
-  obtain_dep ⟨f, base, rs, fix⟩ := fillₛ out.rank_arrow_l via []
+  haveₛ⟨f, base, rs, fix⟩ := out.rank_arrow_l via []
   let e := fun i : Fin n => (Definitional.Term.bound i.succ : Term (n+1))
   let ψ := lr_rel_m φ .newest e
   have delta : ψ.IsDelta0 := lr_rel_delta_l ..

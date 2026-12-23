@@ -100,7 +100,7 @@ theoremₛ run_eq_some_iff (kind) (input output : Tree) :
 /-- 任意成功输入的装配结果都是对应原理论中可推导闭句的精确内核编码。 -/
 theoremₛ run_sound (kind input output) (h : run kind input = some output) :
     ∃ φ : SetSentence, output = SyntaxEncode.formula φ ∧ Derives (SupportConclusion.theory kind) [] φ := by
-  obtain_dep ⟨parameters, _, hOutput⟩ := (run_eq_some_iff kind input output).mp h
+  haveₛ⟨parameters, _, hOutput⟩ := (run_eq_some_iff kind input output).mp h
   exact ⟨sentence kind parameters, hOutput.symm, by balance [SupportConclusion.sentence_derives]⟩
 
 /-- 版本一自然数包承载当前参数外壳，尚未包含外层理论并的完整路径。 -/

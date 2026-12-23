@@ -21,13 +21,13 @@ theoremₛ rd_finite_mem_l (Z : M.Models ZF) {ω C x S} (hw : M.IsOmega ω)
     rfl
   apply (sat S).mp (ZF.finite_ind_l I Z hw φ ρ ?_ ?_ S hf) sub
   · intro e he
-    obtain_dep ⟨z, hz, spec⟩ := hc.exists_l k .diff hx hx hx
+    haveₛ⟨z, hz, spec⟩ := hc.exists_l k .diff hx hx hx
     have eq := Z.1.eq_of_same_members z e fun y => iff_of_false (fun hy => ((spec y).mp hy).2 ((spec y).mp hy).1) (he y)
     exact (sat e).mpr (fun _ => eq ▸ hz)
   · intro s a t _ ih hT
     apply (sat t).mpr
     intro sub
-    obtain_dep ⟨b, hb, insert⟩ := rd_insert_closed_l k hc
+    haveₛ⟨b, hb, insert⟩ := rd_insert_closed_l k hc
       ((sat s).mp ih (fun x hx => sub x ((hT x).mpr (.inl hx)))) (sub a ((hT a).mpr (.inr rfl)))
     have eq := Z.1.eq_of_same_members b t fun x => (insert x).trans (hT x).symm
     exact eq ▸ hb

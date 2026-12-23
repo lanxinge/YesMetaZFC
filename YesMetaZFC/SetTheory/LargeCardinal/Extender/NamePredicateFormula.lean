@@ -50,7 +50,7 @@ theoremₛ eg_request_formula_l :
   let ψ : BinarySchema 4 := {
     code := closedₛ[(rt_exists_closed_l (d := 6) (n := 4) test).mpr ct] rt_exists_m 4 test }
   refine ⟨ψ,fun p x y z den xv xz => ?_⟩
-  obtain_dep ⟨n,q,f,tag,name,val⟩ := den
+  haveₛ⟨n,q,f,tag,name,val⟩ := den
   apply Iff.trans _ (fillₛ name.belongs_l via []).symm
   have read (v : Fin 4 → N.Domain) :
       Formula.satisfies (rt_push_d ((ρ.push p).push x) 4 v) test ↔

@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.EM.ParameterReading
 import YesMetaZFC.Model.SetTheory.EM.StandardTerm
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalMeasureTail
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_StandardIndiscernibles
 /-! # 实际不可分辨集的标准有限坐标真值 -/
@@ -29,9 +30,9 @@ theoremₛ Mc_indiscernible_d.standard_l (z : M.Models ZF)
     Definitional.Semantics.satisfies Semantics.interpretation (pr_env_l I (R := R) src.2.1 a' b u ax' h ux) φ := by
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨a₀,l,F,r,code,read⟩ := pr_source_compile_l I z hw src φ closed bx ux
-  obtain_dep ⟨N,s,hN,ss,_,si⟩ := wt_increasing_sequence_l I k hw ord a (fun i => hk _ (ha i)) inc
-  obtain_dep ⟨N',t,hN',st,_,ti⟩ := wt_increasing_sequence_l I k hw ord a' (fun i => hk _ (ha' i)) inc'
+  haveₛ⟨a₀,l,F,r,code,read⟩ := pr_source_compile_l I z hw src φ closed bx ux
+  haveₛ⟨N,s,hN,ss,_,si⟩ := wt_increasing_sequence_l I k hw ord a (fun i => hk _ (ha i)) inc
+  haveₛ⟨N',t,hN',st,_,ti⟩ := wt_increasing_sequence_l I k hw ord a' (fun i => hk _ (ha' i)) inc'
   have eq := num_unique_l z.1 hN' hN
   subst N'
   obtainₛ P from num_exists_l k m
@@ -135,7 +136,7 @@ theoremₛ st_tuple_table_l (z : M.Models ZF) {c X R S Y}
     refine h.trans ⟨?_,?_⟩
     · rintro ⟨w,hw,wx,v⟩
       have eq : w = a := funext fun i => by
-        obtain_dep ⟨j,hj,e⟩ := (sa.entries (q i) (w i)).mp (hw i)
+        haveₛ⟨j,hj,e⟩ := (sa.entries (q i) (w i)).mp (hw i)
         have ij : j = i := Fin.ext (num_injective_l k hj (hq i))
         exact ij ▸ e.symm
       subst w
@@ -147,11 +148,11 @@ theoremₛ st_tuple_table_l (z : M.Models ZF) {c X R S Y}
   obtainₛ V, sep := ⟪d ∈ D | pairs(d)⟫
   refine ⟨V,fun a s y ha sa hs hy => ⟨?_,?_⟩⟩
   · rintro ⟨d,code,hd⟩
-    obtain_dep ⟨s',y',code',h⟩ := ((sep d).mp hd).2
+    haveₛ⟨s',y',code',h⟩ := ((sep d).mp hd).2
     obtain ⟨rfl,rfl⟩ := I.injective code' code
     balance [Iff.mp, read]
   · intro v
-    obtain_dep ⟨d,code⟩ := I.total s y
+    haveₛ⟨d,code⟩ := I.total s y
     exact ⟨d,code,(sep d).mpr ⟨(prod d).mpr ⟨s,hs,y,hy,code⟩,
       ⟨s,y,code,by balance [Iff.mpr, read]⟩⟩⟩
 
@@ -174,8 +175,8 @@ theoremₛ em_tail_exists_l {H}
   induction n generalizing x with
   | zero => exact ⟨fun _ => x,rfl,fun _ => hx,fun i j hij => (by omega : False).elim⟩
   | succ n ih =>
-    obtain_dep ⟨y,hy,xy⟩ := next x hx
-    obtain_dep ⟨a,ay,ha,inc⟩ := ih hy
+    haveₛ⟨y,hy,xy⟩ := next x hx
+    haveₛ⟨a,ay,ha,inc⟩ := ih hy
     refine ⟨Fin.cases x a,rfl,Fin.cases hx ha,?_⟩
     intro i j
     refine Fin.cases (fun j => ?_) (fun i j => ?_) i j
@@ -220,36 +221,36 @@ theoremₛ st_separated_values_l (z : M.Models ZF) {ω κ U H c X R}
   obtainₛ o from num_exists_l k 0
   obtainₛ F, func := ⟪N ⟶ H⟫ using I
   let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z ψ envₛ[N] F
+  haveₛ⟨S,sep⟩ := ZF.separation_exists_d z ψ envₛ[N] F
   have typed s : M.mem s S ↔ M.IsSetFunctionFromTo I s N H ∧ M.IsIncreasingOrdinalSequence I s N :=
     (sep s).trans (and_congr (func s) (readₛ Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
-  obtain_dep ⟨V,table⟩ := st_tuple_table_l z (S := S) src tr sub φ cl p hp
+  haveₛ⟨V,table⟩ := st_tuple_table_l z (S := S) src tr sub φ cl p hp
   have total x (hx : M.mem x H) : ∃ s y, M.mem s S ∧ Rd_entry_d o x s ∧ Rd_entry_d s y V ∧ M.mem y x := by
-    obtain_dep ⟨a,ax,ha,inc⟩ := em_tail_exists_l (fun j hj => ord.mem (HK j hj))
+    haveₛ⟨a,ax,ha,inc⟩ := em_tail_exists_l (fun j hj => ord.mem (HK j hj))
       (fun j hj => nm_large_unbounded_l z ord hU nc cp hH j (HK j hj)) n hx
-    obtain_dep ⟨N',s,hN',sa,_,si⟩ := wt_increasing_sequence_l I k hw ord a (fun i => HK _ (ha i)) inc
+    haveₛ⟨N',s,hN',sa,_,si⟩ := wt_increasing_sequence_l I k hw ord a (fun i => HK _ (ha i)) inc
     have eq := num_unique_l z.1 hN' hN
     subst N'
     have hS := (typed s).mpr ⟨sa.function_l I k hN ha,si⟩
-    obtain_dep ⟨y,yx,hy⟩ := ready a ha inc
+    haveₛ⟨y,yx,hy⟩ := ready a ha inc
     have yκ := ord.transitive x (HK x hx) y (ax ▸ yx)
     exact_pack ⟨s,y,hS,(sa.entries o x).mpr ⟨0,ho,ax⟩,
       (table a s y (fun i => sub _ (HK _ (ha i))) sa hS yκ).mpr hy,ax ▸ yx⟩
-  obtain_dep ⟨x,x',s,t,y,hx,_,hs,ht,_,ot,sy,ty,yx,before⟩ :=
+  haveₛ⟨x,x',s,t,y,hx,_,hs,ht,_,ot,sy,ty,yx,before⟩ :=
     nm_equal_separated_l z hw ord hU nc cp nm hH
       (fun s hs => ⟨N,num_mem_l z.1 hw hN,((typed s).mp hs).1.mono_target_l I HK⟩) total
   have vector s (hs : M.mem s S) : ∃ a : Fin (n+1) → M.Domain, Wt_seq_d I a s ∧
       (∀ i, M.mem (a i) H) ∧ ∀ i j, i < j → M.mem (a i) (a j) := by
-    obtain_dep ⟨a,sa,ha⟩ := wt_seq_decode_l I k hN ((typed s).mp hs).1
+    haveₛ⟨a,sa,ha⟩ := wt_seq_decode_l I k hN ((typed s).mp hs).1
     refine ⟨a,sa,ha,?_⟩
     intro i j ij
-    obtain_dep ⟨p,hp⟩ := num_exists_l k i.val
+    haveₛ⟨p,hp⟩ := num_exists_l k i.val
     obtainₛ q from num_exists_l k j.val
     exact ((typed s).mp hs).2.2 p (num_lt_l z.1 hp hN i.isLt) q (num_lt_l z.1 hq hN j.isLt)
       (num_lt_l z.1 hp hq ij) (a i) (a j)
       ((sa.entries p (a i)).mpr ⟨i,hp,rfl⟩) ((sa.entries q (a j)).mpr ⟨j,hq,rfl⟩)
-  obtain_dep ⟨a,sa,ha,ia⟩ := vector s hs
-  obtain_dep ⟨b,tb,hb,ib⟩ := vector t ht
+  haveₛ⟨a,sa,ha,ia⟩ := vector s hs
+  haveₛ⟨b,tb,hb,ib⟩ := vector t ht
   have first : b 0 = x' := ((typed t).mp ht).1.1.2 o (b 0) x'
     ((tb.entries o (b 0)).mpr ⟨0,ho,rfl⟩) ot
   have hy := ord.transitive x (HK x hx) y yx

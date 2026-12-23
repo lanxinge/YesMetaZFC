@@ -56,11 +56,11 @@ theoremₛ exists_unique (h𝒩)
       exact ⟨numeral 𝒩 ObjectNumeralSyntax.zeroCode, numeral_natural h𝒩 _, zero h𝒩,
         fun _ hOther hGraph => (zero_iff h𝒩 hOther).mp hGraph⟩) (by
       intro number hNumber hProperty
-      obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := (uniqueOutput_satisfies _ _).mp hProperty
+      haveₛ⟨output, hOutput, hGraph, hUnique⟩ := (uniqueOutput_satisfies _ _).mp hProperty
       apply (uniqueOutput_satisfies _ _).mpr
       refine ⟨next 𝒩 output, next_natural h𝒩 hOutput, by balance [successor] , ?_⟩
       intro other hOther hGraphOther
-      obtain_dep ⟨previous, hp, hPrevious, hEqual⟩ := (successor_iff h𝒩 hNumber hOther).mp hGraphOther
+      haveₛ⟨previous, hp, hPrevious, hEqual⟩ := (successor_iff h𝒩 hNumber hOther).mp hGraphOther
       balance [hEqual.trans, congrArg, next, hUnique])
   exact (uniqueOutput_satisfies _ _).mp (hAll input hInput)
 
@@ -73,7 +73,7 @@ theoremₛ functional (h𝒩)
     {input first second : 𝒩.Carrier .set}
     (hInput) (hFirst : mem 𝒩 first (w 𝒩)) (hSecond : mem 𝒩 second (w 𝒩))
     (hGraphFirst : Graph 𝒩 input first) (hGraphSecond : Graph 𝒩 input second) : first = second := by
-  obtain_dep ⟨_, _, _, hUnique⟩ := exists_unique h𝒩 hInput
+  haveₛ⟨_, _, _, hUnique⟩ := exists_unique h𝒩 hInput
   balance [hUnique]
 
 theoremₛ standard_iff (h𝒩) (number : Nat)

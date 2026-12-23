@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Functions.Surjection
 import YesMetaZFC.Model.Forcing.Functions.Generic
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # “旧集合被迫可数”的通常存在式入口
 
@@ -33,12 +34,12 @@ theoremₛ Collapses_d.name_l (hZFC : M.Models ZFC) {B R z a ω κ} (O : Cond_or
     (ha : M.mem a B) (hz : a ≠ z) (collapse : Collapses_d B R z a ω κ) : ∃ b T w f,
       M.mem b B ∧ Below_d M B R z a b ∧ Check_d M b ω T ∧ Check_d M b κ w ∧ Onto_name_d B R z a T w f := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨b,T,w,hb,ab,hT,hw,existsF⟩ := collapse
+  haveₛ⟨b,T,w,hb,ab,hT,hw,existsF⟩ := collapse
   have nT := check_name_l M (check_range_l M hZF) hb hT
   have nw := check_name_l M (check_range_l M hZF) hb hw
   let ρ : Env M 2 := ⟨Fin.cases T (fun _ => w),fun _ => w⟩
-  obtain_dep ⟨f,nf,_,maximum⟩ := maximum_l O hZFC coll_surj_s ρ (Fin.cases nT (fun _ => nw))
-  obtain_dep ⟨function,onto⟩ := (coll_surj_force_iff_l hZF.1).mp ((maximum a ha hz).mp existsF)
+  haveₛ⟨f,nf,_,maximum⟩ := maximum_l O hZFC coll_surj_s ρ (Fin.cases nT (fun _ => nw))
+  haveₛ⟨function,onto⟩ := (coll_surj_force_iff_l hZF.1).mp ((maximum a ha hz).mp existsF)
   exact_pack ⟨b,T,w,f,hb,⟨ha,hz,ab⟩,hT,hw,⟨nT,nw,nf,function⟩,onto⟩
 
 theoremₛ Onto_name_d.collapse_l (hZF : M.Models ZF) {B R z a b T w f ω κ} (O)
@@ -119,17 +120,17 @@ theoremₛ Psurj_d.value_l {B R z X Y} (h : Psurj_d hZF B R z X Y) (O : Cond_ord
     exact generic_pick_l hZF generic ⟨1,φ,ρ,sat⟩ hb (fun p hp => dense p hp.1 hp.2.1)
   have input x (hx : M.mem x X) : ∃ p, G p ∧ ∃ y, Entry_d M x y p :=
     pick false x (h.input x hx)
-  obtain_dep ⟨f,fn,graph⟩ := generic_function_l (hEN := extension_ext_l O hZF generic) (hPN := internal_pair_l O hZF generic)
+  haveₛ⟨f,fn,graph⟩ := generic_function_l (hEN := extension_ext_l O hZF generic) (hPN := internal_pair_l O hZF generic)
     O hZF generic hb (fun {p} hp => h.function p (generic.proper p hp).1) h.order input j inj full checks
   refine ⟨f,fn,fun y hy => ?_⟩
   obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
-  obtain_dep ⟨p,hp,x,xa⟩ := pick true a (h.output a ha)
+  haveₛ⟨p,hp,x,xa⟩ := pick true a (h.output a ha)
   exact ⟨j x,(image_member_l j inj full).mpr ((h.function p (generic.proper p hp).1).2 x a xa).1,
     (graph (j x) (j a)).mpr ⟨p,hp,x,a,xa,rfl,rfl⟩⟩
 
 theoremₛ Psurj_d.collapse_l {B R z X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z) : Collapses_d B R z a X Y := by
-  obtain_dep ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
-  obtain_dep ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
+  haveₛ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
+  haveₛ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   have hφ : φ.FreeClosed := coll_surj_s.code.closed
   let ρ : Env M 8 := ⟨fun i => [B,R,z,X,Y,a,T,w].get i,fun _ => w⟩
@@ -137,9 +138,9 @@ theoremₛ Psurj_d.collapse_l {B R z X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z
   have names : ∀ i, Name_d M B ((e i).eval ρ) := Fin.cases nT (fun _ => nw)
   have force := forces_of_generics_l φ hφ psurj_raw_m psurj_raw_m_freeClosed e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
-      obtain_dep ⟨h,checkT,checkW⟩ := (psurj_raw_sat_l N hN η).mp hraw
-      obtain_dep ⟨j,checks,full,inj⟩ := fillₛ check_map_l via []
-      obtain_dep ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
+      haveₛ⟨h,checkT,checkW⟩ := (psurj_raw_sat_l N hN η).mp hraw
+      haveₛ⟨j,checks,full,inj⟩ := check_map_l via []
+      haveₛ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
       have eqW := qval_unique_l (checks _ _ checkW) (values 1)
       apply (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr

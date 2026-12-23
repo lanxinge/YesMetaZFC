@@ -68,7 +68,7 @@ private theoremₛ sp_row_l (Z) {ω P a} (hP : M.IsCartesianProduct I P ω ω) (
   obtainₛ (point) f, hf, h := ⟪i ∈ ω ↦ p ∈ P | r(i, p)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨p, hy₀⟩ := (I.total a i).imp (fun p hp => hp)
+    haveₛ⟨p, hy₀⟩ := (I.total a i).imp (fun p hp => hp)
     exact ⟨p, (hP p).mpr ⟨a, ha, i, hi, hy₀⟩, hy₀, fun q hq => I.unique hy₀ hq⟩
   have hp i p (hp : M.PairMember I i p f) : I.Codes p a i := ((h i p).mp hp).2
   exact ⟨f, ⟨hf, fun i j p hi hj => (I.injective (hp i p hi) (hp j p hj)).2⟩, hp⟩

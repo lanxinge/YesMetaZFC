@@ -20,7 +20,7 @@ theoremₛ sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
   refine ⟨P, hP, ⟨fun A hA => ((hP A).mp hA).2, (hP D).mpr ⟨hD, fun _ h => h⟩, ?_, ?_⟩⟩
   · intro A hA
     let ψ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ∉ y⟫ }
-    obtain_dep ⟨B, hBX, hb⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (by
+    haveₛ⟨B, hBX, hb⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (by
       simp only [schema_read, ψ]
       exact .neg (.mem _ _))
       ⟨fun _ => A, fun _ => A⟩ (fun _ => ((hP A).mp hA).1) hD
@@ -31,7 +31,7 @@ theoremₛ sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
     exact ⟨B, (hP B).mpr ⟨hBX, fun v hv => ((spec v).mp hv).1⟩, spec⟩
   · intro A B hA hB
     let ψ : UnarySchema 1 := { code := .mem 0 1 }
-    obtain_dep ⟨C, hCX, hc⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem _ _)
+    haveₛ⟨C, hCX, hc⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem _ _)
       ⟨fun _ => B, fun _ => B⟩ (fun _ => ((hP B).mp hB).1) ((hP A).mp hA).1
     have spec v : M.mem v C ↔ M.mem v A ∧ M.mem v B :=
       (hc v).trans (and_congr_right fun _ => Iff.rfl)
@@ -40,8 +40,8 @@ theoremₛ sc_source_field_l (hZF : M.Models ZF) {ω c X R D}
 theoremₛ sc_source_ultrafilter_l (hZF) {ω c X R D U}
     (hω hX hm theory hD) (hU : Sf_ultra_d X D U) :
     ∃ P V, Source_d X D P ∧ Rel_ultra_d D P V ∧ ∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U := by
-  obtain_dep ⟨P, hP, hp⟩ := fillₛ sc_source_field_l via []
-  obtain_dep ⟨V, hV, hv⟩ := hU.restrict_l (ZF.modelsKP hZF) (fun A hA => ((hP A).mp hA).1) hp
+  haveₛ⟨P, hP, hp⟩ := sc_source_field_l via []
+  haveₛ⟨V, hV, hv⟩ := hU.restrict_l (ZF.modelsKP hZF) (fun A hA => ((hP A).mp hA).1) hp
   balance via []
 
 end YesMetaZFC.SetTheory.Internal

@@ -30,7 +30,7 @@ open Ideal
 structure Ew_upper_d (l : M.Models KP) (ω d₀ d ζ X₀ F₀ G₀ R₀ X F G R f s T : M.Domain) : Prop where
   source : Ew_source_d l ω d₀ ζ X₀ F₀
   normal : En_source_d ω d₀ ζ X₀ F₀
-  raw : Ew_raw_d ω d₀ ζ X₀ F₀ G₀ R₀
+  raw : Ew_raw_d ω d₀ ζ X₀ X₀ F₀ G₀ R₀
   support : Co_inj0_d ζ ζ s
   fixed : ∀ i, M.mem i ζ → Rd_entry_d i i s
   motion : Ew_motion_d ζ ζ d f s G₀ G T
@@ -51,7 +51,7 @@ variable (hw : M.IsOmega ω) (seq : Fseq_space_d I ω ζ S)
     (oa : M.IsOrdinal β) (ly : InnerModel.Ja_value_d A β X)
     (station : Ew_station_d k ω μ W₀ B L U j N A σ b V d W π ζ S F P i H₀ N₀ A₀ σ₀ τ b₀ V₀ d₀ g π₀ F₀)
     (ext : Ew_restored_d k ω A X V₀ d₀ d g X₀ B₀ f)
-    (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X F G R)
+    (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X X F G R)
 include hw seq lowSrc map dz trace oa ly station ext base raw
 
 theoremₛ Ew_station_d.upper_l :
@@ -63,24 +63,24 @@ theoremₛ Ew_station_d.upper_l :
     have empty : Num_d 0 d := by
       transferₛ from zero via station.map.delta using [station.index,num0_delta_l,
         num0_closed_l 0 (.bound 0 : Term 1) rfl] reading num0_sat_l
-    obtain_dep ⟨x,xd⟩ := base.nonempty
+    haveₛ⟨x,xd⟩ := base.nonempty
     exact empty x xd
   have dd := ((ext.restriction.2 _ _).mp station.index).2
   haveₛ dst := ja_generated_source_l via [ext.map.inject.1.output_mem_of_pairMember dd]
   have dx := ext.agree.sub _ ext.agree.index
-  obtain_dep ⟨β',ob,lx⟩ := ext.level
+  haveₛ⟨β',ob,lx⟩ := ext.level
   haveₛ src := ja_generated_source_l via []
   have old := station.family.direct_l Z hw station.limit.1 station.level ne
-    station.early_map station.early_index seq
+    station.early_map station.early_index seq (fun _ h => h)
   have small := station.family.supports_l Z hw station.limit.1 station.level ne
     ext.agree src.closed station.early_map station.early_index seq
   have normal := station.family.normal_l Z hw station.limit.1 station.level ext.agree
-    src.closed station.early_map station.early_index seq
-  obtain_dep ⟨s,inj,fix,low⟩ := ew_fixed_push_l Z (ζ := ζ) (F := F₀) (F' := F) (π := g) (ω := ω)
+    src.closed station.early_map station.early_index seq (fun _ h => h) (fun _ _ _ h _ => h)
+  haveₛ⟨s,inj,fix,low⟩ := ew_fixed_push_l Z (ζ := ζ) (F := F₀) (F' := F) (π := g) (ω := ω)
     (fun n nw a ha x y xy h => ⟨y,(station.tests n nw a ha x y xy).mp h,fun _ h => h⟩)
   have push := low.extend_l k old.inside ext.restriction
-  obtain_dep ⟨G₀,R₀,raw₀⟩ := ew_raw_l Z hw d₀ ζ X₀ F₀
-  obtain_dep ⟨T,motion⟩ := raw₀.motion_l Z hw ob lx ext.map dd (fun _ h => h) inj raw dst
+  haveₛ⟨G₀,R₀,raw₀⟩ := ew_raw_l Z hw d₀ ζ X₀ X₀ F₀
+  haveₛ⟨T,motion⟩ := raw₀.motion_l Z hw ob lx ext.map dd (fun _ h => h) inj raw dst
   have edge {p q u v} (pu : Rd_entry_d p u T) (qv : Rd_entry_d q v T) :=
     motion.edge_iff_l Z hw ob lx small ext.map dd (fun _ h => h) inj push raw₀ raw base pu qv
   have onto := motion.onto_l Z hw ob lx small ext.map dd dst.transitive inj fix push raw₀ raw base
@@ -90,11 +90,11 @@ theoremₛ Ew_station_d.upper_l :
   · intro Y J u col diag emb
     exact onto.common_l Z hw base raw (fun _ _ _ _ => edge) oa ly src ne ext.map dd raw₀ motion col diag emb
   intro L line desc hit
-  obtain_dep ⟨K',fk,law⟩ := motion.line_l Z hw src dst.transitive ext.map dd inj fix raw₀ raw line hit
+  haveₛ⟨K',fk,law⟩ := motion.line_l Z hw src dst.transitive ext.map dd inj fix raw₀ raw line hit
   refine ⟨K',fk,?_,law⟩
   intro i j p q step ip jq
-  obtain_dep ⟨u,_,iu⟩ := line.2.1 i (fk.bound_l ip).1
-  obtain_dep ⟨v,_,jv⟩ := line.2.1 j (fk.bound_l jq).1
+  haveₛ⟨u,_,iu⟩ := line.2.1 i (fk.bound_l ip).1
+  haveₛ⟨v,_,jv⟩ := line.2.1 j (fk.bound_l jq).1
   exact (edge (law j q v jq jv) (law i p u ip iu)).mpr (desc i j u v step iu jv)
 
 end YesMetaZFC.SetTheory.LargeCardinal

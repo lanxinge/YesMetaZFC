@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.ForcingOrder
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionAbsolute
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderAbsolute
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # L(ℝ) 的实际 Pmax 偏序 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -24,19 +25,19 @@ theoremₛ co_pmax_poset_image_l {ω Ω z} {B' R'}
     (P : Co_pmax_poset_d Z (e ω) (e Ω) (e z) B' R') :
     ∃ B R : N.Domain, e B = B' ∧ e R = R' ∧ Co_pmax_poset_d W ω Ω z B R := by
   have wfn : WellFounded N.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
-  obtain_dep ⟨B,R,carrier,rel,edges⟩ := co_pmax_relation_l W wfn hw hΩ (z := z)
+  haveₛ⟨B,R,carrier,rel,edges⟩ := co_pmax_relation_l W wfn hw hΩ (z := z)
   have qualify (p : N.Domain) := co_condition_absolute_l W e ei ef CM (p := p) wf hw hw' hΩ' cover zero
   obtainₛ f, idω := ⟪idₛ(e ω)⟫ using I
   have wΩ := (hΩ'.2 (e ω) (hw'.isOrdinal K)).mpr ⟨f,idω.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw' ⟨ZF.omega_cardinal_l I Z hw',f,idω.1⟩ hΩ'
-  obtain_dep ⟨HC,hc⟩ := ZF.h_exists_l I Z reg.isCardinal
+  haveₛ⟨HC,hc⟩ := ZF.h_exists_l I Z reg.isCardinal
   have eqB : e B = B' := Z.1.eq_of_same_members _ _ fun p => by
     rw [ef B p]
     constructor
     · rintro ⟨q,qB,rfl⟩
       balance [P.carrier]
     · intro hp
-      obtain_dep ⟨q,eq⟩ := cover p ((hc p).mp ((P.carrier p).mp hp |>.elim
+      haveₛ⟨q,eq⟩ := cover p ((hc p).mp ((P.carrier p).mp hp |>.elim
         (co_condition_hc_l Z hw' reg.isLimitOrdinal wΩ hc)))
       exact ⟨q,(carrier q).mpr ((qualify q).mpr ((P.carrier _).mp (eq.symm ▸ hp))),eq⟩
   have matchEdge p q (pB : N.mem p B) (qB : N.mem q B) :
@@ -52,16 +53,16 @@ theoremₛ co_pmax_poset_image_l {ω Ω z} {B' R'}
     constructor
     · intro hs
       obtain ⟨t,ht,rfl⟩ := (ef R s).mp hs
-      obtain_dep ⟨q,p,qp⟩ := rel.1 t ht
-      obtain_dep ⟨qB,pB⟩ := rel.2 q p ⟨t,qp,ht⟩
-      obtain_dep ⟨r,qr,hr⟩ := (matchEdge p q pB qB).mp ⟨t,qp,ht⟩
+      haveₛ⟨q,p,qp⟩ := rel.1 t ht
+      haveₛ⟨qB,pB⟩ := rel.2 q p ⟨t,qp,ht⟩
+      haveₛ⟨r,qr,hr⟩ := (matchEdge p q pB qB).mp ⟨t,qp,ht⟩
       exact (kpair_unique_l M Z.1 qr (image_kpair_l e ef qp)) ▸ hr
     · intro hs
-      obtain_dep ⟨q,p,qp⟩ := P.relation.1 s hs
-      obtain_dep ⟨qB,pB⟩ := P.relation.2 q p ⟨s,qp,hs⟩
+      haveₛ⟨q,p,qp⟩ := P.relation.1 s hs
+      haveₛ⟨qB,pB⟩ := P.relation.2 q p ⟨s,qp,hs⟩
       obtain ⟨a,aB,rfl⟩ := (ef B q).mp (eqB.symm ▸ qB)
       obtain ⟨b,bB,rfl⟩ := (ef B p).mp (eqB.symm ▸ pB)
-      obtain_dep ⟨r,ab,hr⟩ := (matchEdge b a bB aB).mpr ⟨s,qp,hs⟩
+      haveₛ⟨r,ab,hr⟩ := (matchEdge b a bB aB).mpr ⟨s,qp,hs⟩
       exact (ef R s).mpr ⟨r,hr,kpair_unique_l M Z.1 (image_kpair_l e ef ab) qp⟩
   have order' : Cond_order_d M (e B) (e R) (e B) := by
     rw [eqB,eqR]
@@ -87,14 +88,14 @@ private theoremₛ co_closed_reflect_l {ω B R}
     refine ⟨image_function_l (hEM := W.1) (hPM := KP.exists_pair L) (hEN := Z.1) (hPN := KP.exists_pair K)
       e ei ef hf.1,?_,?_⟩
     · intro i p ip eq
-      obtain_dep ⟨a,b,ab,_,eb⟩ := pull ip
+      haveₛ⟨a,b,ab,_,eb⟩ := pull ip
       exact hf.2.1 a b ab (ei (eb.trans eq))
     · intro i j p q suc ip jq
-      obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := pull ip
-      obtain_dep ⟨j₀,q₀,jq₀,rfl,rfl⟩ := pull jq
+      haveₛ⟨i₀,p₀,ip₀,rfl,rfl⟩ := pull ip
+      haveₛ⟨j₀,q₀,jq₀,rfl,rfl⟩ := pull jq
       have s : N.SuccessorOf j₀ i₀ := by transferₛ from suc via e
       exact (entry q₀ p₀ R).mp (hf.2.2 i₀ j₀ p₀ q₀ s ip₀ jq₀)
-  obtain_dep ⟨q,qB,nq,lower⟩ := h (e f) chain
+  haveₛ⟨q,qB,nq,lower⟩ := h (e f) chain
   obtain ⟨a,aB,rfl⟩ := (ef B q).mp qB
   exact ⟨a,aB,fun eq => nq (congrArg e eq),fun i p ip =>
     (entry a p R).mpr (lower (e i) (e p) ((entry i p f).mp ip))⟩
@@ -114,7 +115,7 @@ private theoremₛ co_distributive_reflect_l {ω B R}
     intro i iw q qp
     obtain ⟨j,jw,rfl⟩ := (ef ω i).mp iw
     obtain ⟨a,_,rfl⟩ := (ef B q).mp qp.1
-    obtain_dep ⟨b,ba,jb⟩ := dense j jw a ((below a p).mp qp)
+    haveₛ⟨b,ba,jb⟩ := dense j jw a ((below a p).mp qp)
     exact ⟨e b,(below b a).mpr ba,(entry j b F).mp jb⟩
   have ln : ∀ i, M.mem i (e ω) →
       Lower_d M (e B) (e R) (e B) (fun q => Rd_entry_d i q (e F)) := by
@@ -123,7 +124,7 @@ private theoremₛ co_distributive_reflect_l {ω B R}
     obtain ⟨a,aB,rfl⟩ := (ef B s).mp sB
     obtain ⟨b,_,rfl⟩ := (ef B q).mp qs.1
     exact (entry j b F).mp (lower j jw a b aB ((below b a).mp qs) ((entry j a F).mpr is))
-  obtain_dep ⟨q,qp,all⟩ := h (e F) dn ln (mem.mpr pB) (fun eq => np (ei eq))
+  haveₛ⟨q,qp,all⟩ := h (e F) dn ln (mem.mpr pB) (fun eq => np (ei eq))
   obtain ⟨a,_,rfl⟩ := (ef B q).mp qp.1
   exact ⟨a,(below a p).mp qp,fun i iw => (entry i a F).mpr (all (e i) (mem.mpr iw))⟩
 
@@ -142,22 +143,22 @@ theoremₛ co_pmax_lr_l {ω Ω z} (wf : WellFounded M.mem)
   let j : (LR).Domain → M.Domain := Subtype.val
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l Z
-  obtain_dep ⟨w,k,ew,ek,ow,ok,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨w,k,ew,ek,ow,ok,hc⟩ := lr_hc_agreement_l Z hw hΩ
   obtain ⟨z₀,zEmpty⟩ := KP.exists_empty (ZF.modelsKP LZ)
   have ez : j z₀ = z := Z.1.eq_of_same_members _ _ fun t => by
     constructor
     · intro ht
-      obtain_dep ⟨s,hs,_⟩ := (full z₀ t).mp ht
+      haveₛ⟨s,hs,_⟩ := (full z₀ t).mp ht
       exact (zEmpty s hs).elim
     · intro ht
       exact (zero t ht).elim
   change j w = ω at ew
   change j k = Ω at ek
-  obtain_dep ⟨B',R',P⟩ := fillₛ co_pmax_poset_l via []
+  haveₛ⟨B',R',P⟩ := co_pmax_poset_l via []
   have P' : Co_pmax_poset_d Z (j w) (j k) (j z₀) B' R' := by
     rw [ew,ek,ez]
     exact P
-  obtain_dep ⟨B,R,eB,eR,Q⟩ := co_pmax_poset_image_l LZ CM j ji full wf ow (ew.symm ▸ hw)
+  haveₛ⟨B,R,eB,eR,Q⟩ := co_pmax_poset_image_l LZ CM j ji full wf ow (ew.symm ▸ hw)
     ok (ew.symm ▸ ek.symm ▸ hΩ) (fun x hx => ((hc x).mp (ek ▸ hx)).imp fun _ h => h.1) zEmpty P'
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,Q,?_⟩
   change Co_pmax_poset_d Z ω Ω z (j B) (j R)
@@ -177,7 +178,7 @@ theoremₛ co_pmax_forcing_lr_l {ω Ω Λ m B₀ K₀ z}
           Check_d LR b w s → Qval_d LR B R B U s Y → Qval_d LR B R B U t x →
           (∀ y, y ∈ x → y ∈ Y) →
           ∃ a g : (LR).Domain, (LR).MemberSubset a w ∧ Check_d LR b a g ∧ Qval_d LR B R B U g x := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer⟩ := fillₛ co_pmax_lr_l via []
+  haveₛ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer⟩ := co_pmax_lr_l via []
   let j : (LR).Domain → M.Domain := Subtype.val
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have full := lr_inclusion_full_l Z

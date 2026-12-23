@@ -27,7 +27,7 @@ theoremₛ Rpr_d.dense_l {B R z p A q} (O : Cond_order_d M B R z)
   obtainₛ D, members := ⟪r ∈ B | Below_d(B, R, z, r, p)⟫
   have read r : M.mem r D ↔ Below_d M B R z r p :=
     (members r).trans ⟨And.right,fun hr => ⟨hr.1,hr⟩⟩
-  obtain_dep ⟨U,regular,values⟩ := ropen_closure_l hZF O D
+  haveₛ⟨U,regular,values⟩ := ropen_closure_l hZF O D
   have hp := h.1.1 p h.2.1
   have pu := (values p).mpr ⟨hp.1,hp.2,fun r hr => ⟨r,below_refl_l O hr.1 hr.2.1,(read r).mpr hr⟩⟩
   exact fun r hr => (((values q).mp (h.2.2 U regular pu q hq)).2.2 r hr).imp fun s hs =>

@@ -22,8 +22,8 @@ theoremₛ Ck_bound_d.value_l (hZF : M.Models ZF) {B R z b D τ : M.Domain}
     x ∈ y ↔ ∃ d s p, M.mem d D ∧ Check_d M b d s ∧ Entry_d M s p τ ∧ G p ∧ j d = x := by
   constructor
   · intro hx
-    obtain_dep ⟨s,p,⟨v,pair,hv⟩,hp,sx⟩ := (qval_mem_l O hZF g value).mp hx
-    obtain_dep ⟨s',p',d,pair',_,hd,check⟩ := bound v hv
+    haveₛ⟨s,p,⟨v,pair,hv⟩,hp,sx⟩ := (qval_mem_l O hZF g value).mp hx
+    haveₛ⟨s',p',d,pair',_,hd,check⟩ := bound v hv
     obtain ⟨es,ep⟩ := kpair_injective_l M pair' pair
     subst s' p'
     exact_pack ⟨d,s,p,hd,check,⟨v,pair,hv⟩,hp,by balance [qval_unique_l, checks]⟩
@@ -55,7 +55,7 @@ theoremₛ Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
   refine ⟨fun v hv => ?_,fun d => ⟨?_,?_⟩⟩
   · balance via [(bound.value_l hM O g j jc vx v).mp hv]
   · intro hd
-    obtain_dep ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (fillₛ bound.value_l via [j d]).mp hd
+    haveₛ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (fillₛ bound.value_l via [j d]).mp hd
     have ad := ji eq
     subst a
     exact (fillₛ target.value_l via [k (e d)]).mpr
@@ -64,10 +64,10 @@ theoremₛ Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
         by balance [Iff.mp, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hN.1] ,
         (same p).mp hp,rfl⟩
   · intro hd
-    obtain_dep ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (fillₛ target.value_l via [k (e d)]).mp hd
+    haveₛ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (fillₛ target.value_l via [k (e d)]).mp hd
     have ad := ki eq
     subst a
-    obtain_dep ⟨s₀,p₀,sp₀,es,ep⟩ := (image_entries_l e full rel s p).mp sp
+    haveₛ⟨s₀,p₀,sp₀,es,ep⟩ := (image_entries_l e full rel s p).mp sp
     subst s p
     exact (fillₛ bound.value_l via [j d]).mpr
       ⟨d,s₀,p₀,(image_member_l e inj full).mp ha,
@@ -107,7 +107,7 @@ private theoremₛ ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : 
   refine ⟨⟨?_,?_,?_⟩,fun a b => ⟨?_,?_⟩⟩
   · intro v hv
     obtain ⟨d,hd,rfl⟩ := covered v hv
-    obtain_dep ⟨a,ha,b,hb,pair⟩ := (product d).mp hd
+    haveₛ⟨a,ha,b,hb,pair⟩ := (product d).mp hd
     balance via [image_member_l j ji jf, image_kpair_l j jf pair]
   · intro a ha
     obtain ⟨a₀,ha₀,rfl⟩ := (jf ω a).mp ha
@@ -152,7 +152,7 @@ theoremₛ Ck_bound_d.real_compare_l (hM : M.Models ZF) (hN : N.Models ZF)
   obtain ⟨cover,members⟩ := fillₛ bound.value_image_l via []
   have target := (image_ck_bound_l hM hN e inj full).mp bound
   have cover' v (hv : v ∈ y) : ∃ d, M.mem d D ∧ k (e d) = v := by
-    obtain_dep ⟨a,_,_,ha,_,_,_,eq⟩ := (target.value_l hN O' h k kc vy v).mp hv
+    haveₛ⟨a,_,_,ha,_,_,_,eq⟩ := (target.value_l hN O' h k kc vy v).mp hv
     obtain ⟨d,hd,rfl⟩ := (full D a).mp ha
     exact ⟨d,hd,eq⟩
   have pull := ck_graph_pull_l (ZF.modelsKP hM) hE hF j ji jf (k ∘ e) (ki.comp inj) composed product cover members

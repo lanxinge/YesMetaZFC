@@ -18,7 +18,7 @@ include I in
 theoremₛ ZF.lr_finite_l (hZF : M.Models ZF) (Φ : List Lr_formula) (A : M.Domain) :
     ∃ α X, V_d I α X ∧ M.IsLimitOrdinal α ∧ M.mem A X ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val X := by
   letₛ ω := ⟪ωₛ[M]⟫
-  obtain_dep ⟨α, X, hV, hα, hAX, hc⟩ := lr_closed_layer_l I hZF hω
+  haveₛ⟨α, X, hV, hα, hAX, hc⟩ := lr_closed_layer_l I hZF hω
     (Φ.flatMap (fun q : Lr_formula => @lr_queries_l q.1 q.2.val q.2.property)) A
   refine_pack ⟨α, X, hV, hα, hAX, fun q hq ρ hρ => ?_⟩
   exact lr_reflect_core_l q.2.val q.2.property
@@ -28,7 +28,7 @@ theoremₛ ZF.lr_finite_l (hZF : M.Models ZF) (Φ : List Lr_formula) (A : M.Doma
 /-- 单公式调用自动处理其全部量词子公式与反例，无须调用者提供子公式闭包。 -/
 theoremₛ ZF.lr_reflect_l (hZF) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (A) :
     ∃ α X, V_d I α X ∧ M.IsLimitOrdinal α ∧ M.mem A X ∧ Lr_reflect_d φ X := by
-  obtain_dep ⟨α, X, hV, hα, hAX, h⟩ := lr_finite_l I hZF [⟨n, φ, hφ⟩] A
+  haveₛ⟨α, X, hV, hα, hAX, h⟩ := lr_finite_l I hZF [⟨n, φ, hφ⟩] A
   exact_pack ⟨α, X, hV, hα, hAX, h ⟨n, φ, hφ⟩ (List.mem_cons_self ..)⟩
 
 end YesMetaZFC.SetTheory

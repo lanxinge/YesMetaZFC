@@ -1,6 +1,6 @@
-import YesMetaZFC.SetTheory.LargeCardinal.Extender.ValueBound
-import YesMetaZFC.SetTheory.LargeCardinal.Extender.UltraSupport
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.BoundedRepresentative
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Limit
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界集合代表在固定支撑上的迹一致
 
@@ -41,22 +41,22 @@ theoremₛ ep_set_trace_l (hZFC : M.Models ZFC)
   have haJ' := (h'.indices a).mpr ((h.indices a).mp haJ)
   haveₛ hfY := agree.subset_l.set_function_l via [hZF]
   have hf' := hf.retarget_l (fun s x hx => (rd_entry_transitive_l source'.transitive hfY hx).2)
-  obtain_dep ⟨H', hHC', fh'⟩ := fillₛ ep_repr_exists_l via [h']
+  haveₛ⟨H', hHC', fh'⟩ := ep_repr_exists_l via [h']
   chaseₛ [he'.1] at H' as ⟨B', hBN', hHB'⟩
   -- 把待测有限列并入支撑；同一投影在两侧都代表该列自身。
   refine ⟨B', hBN', fun t ht => ?_⟩
-  obtain_dep ⟨l, a₁, r, s, hl, ha₁, hr, hra, hs, hst⟩ := ec_join_l hZF source.omega hn hm ha ht
+  haveₛ⟨l, a₁, r, s, hl, ha₁, hr, hra, hs, hst⟩ := ec_join_l hZF source.omega hn hm ha ht
   have ha₁f := fn0_of_function_l (ZF.modelsKP hZF) ha₁.1
   have ha₁J := (h.indices a₁).mpr ⟨l, hl, ha₁f, ha₁.2⟩
   have ha₁J' := (h'.indices a₁).mpr ⟨l, hl, ha₁f, ha₁.2⟩
-  obtain_dep ⟨D₁, _, hD₁⟩ := source.space_l hZF hl
-  obtain_dep ⟨H, fh, hHB⟩ := fv
-  obtain_dep ⟨g, hgX, hg, pull, gh⟩ := fillₛ ep_repr_reindex_l via [h]
-  obtain_dep ⟨g', hgY, hg', pull', gh'⟩ := fillₛ ep_repr_reindex_l via [h']
+  haveₛ⟨D₁, _, hD₁⟩ := source.space_l hZF hl
+  haveₛ⟨H, fh, hHB⟩ := fv
+  haveₛ⟨g, hgX, hg, pull, gh⟩ := ep_repr_reindex_l via [h]
+  haveₛ⟨g', hgY, hg', pull', gh'⟩ := ep_repr_reindex_l via [h']
   have eg := ep_pull_unique_l (ZF.modelsKP hZF) hr pull' pull
   subst g'
-  obtain_dep ⟨k, hkX, hk, ks⟩ := fillₛ source.projection_l via [hm]
-  obtain_dep ⟨k', hkY, hk', ks'⟩ := fillₛ source'.projection_l via [hm]
+  haveₛ⟨k, hkX, hk, ks⟩ := source.projection_l via [hm]
+  haveₛ⟨k', hkY, hk', ks'⟩ := source'.projection_l via [hm]
   have ek : k' = k := hk'.ext_l hZF.1 hk fun x hx => by
     chaseₛ
   subst k'
@@ -106,35 +106,25 @@ theoremₛ ep_successor_mem_l (hZFC : M.Models ZFC)
     (hB : M.mem B N) (bound : ∀ t, M.mem t B → Fn0_d m μ t) : M.mem B N' := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨H, hHB⟩ := (range B).mp hB
-  obtain_dep ⟨n, a, D, f, hn, haJ, ha, hD, hfX, hf, fh⟩ :=
-    (fillₛ ep_repr_surjective_l via [he.1.1.input_mem_of_pairMember hHB])
-  obtain_dep ⟨b, j, code, hj, constants⟩ := fillₛ ep_value_constants_l via []
-  chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨ν, _, hκν⟩
-  obtain_dep ⟨u, huX, hu, uc, uv⟩ := constants κ ν hκν
-  haveₛ cover := ep_value_support_l via []
-  obtain_dep ⟨E, _, hE⟩ := source.space_l hZF hm
-  obtain_dep ⟨g, hgX, hg, gb, gv⟩ := ep_value_bound_l hZFC source family coherent h limit model hN target he
-    haJ hn hm ha hD hE hfX hf ⟨H, fh, hHB⟩ hu
-    (fun s x hsx => by
-      have eq := (fn0_function_l (ZF.modelsKP hZF) hu).1.2 s x κ hsx (uc s (hu.bound_l hsx).1)
-      balance [eq]) uv (fun t ht => (bound t ht).mono_target_l (fun α hα => cover α (hμL α hα)))
-  obtain_dep ⟨B', hBN', trace⟩ := fillₛ ep_set_trace_l via []
+  haveₛ⟨E,_,hE⟩ := source.space_l hZF hm
+  haveₛ⟨_,n,a,D,g,hn,haJ,ha,hD,hgX,hg,gb,gv⟩ := ep_bounded_repr_l hZFC source family coherent
+    h limit model hN target he range fixed hm hE hB (fun t ht => (bound t ht).mono_target_l hμL)
+  haveₛ⟨B', hBN', trace⟩ := ep_set_trace_l via []
   -- 目标的有限 μ 列空间是实际内部集合；在其中取迹，允许 μ=L。
   have haJ' := (h'.indices a).mpr ((h.indices a).mp haJ)
-  obtain_dep ⟨b', j', code', hj', _⟩ := fillₛ ep_value_constants_l via
+  haveₛ⟨b', j', code', hj', _⟩ := ep_value_constants_l via
     [family.transfer_l agree, coherent.transfer_l hZF agree]
   have image := hj'.omega_l I hZF source.omega source'.transitive hN' code' target' source'.omega_mem
   chaseₛ as hωN' : M.mem ω N'
   have theory := source'.theory.map_l I hZF source.omega code'.1 target'.1 hj'
   have seq := (sc_sequences_iff_l I hZF source.omega code'.1 target'.1 hj' image).mp source'.sequences
   haveₛ a := theory.algebra_l via [ZF.modelsKP hZF]
-  obtain_dep ⟨Q, hQN', hQ⟩ := ((sc_sequences_mem_l I (ZF.modelsKP hZF) source.omega hN' target' hωN' a.pair a.union).mp seq).1 μ hμN'
+  haveₛ⟨Q, hQN', hQ⟩ := ((sc_sequences_mem_l I (ZF.modelsKP hZF) source.omega hN' target' hωN' a.pair a.union).mp seq).1 μ hμN'
   let ρ : Env M 3 := ⟨Fin.cases m (Fin.cases μ (fun _ => B')), fun _ => m⟩
   let φ : UnarySchema 3 := { code := closedₛ set! (F A B u) ⟪⌜fn0_m⌝ₚ(A, B, F) ∧ F ∈ u⟫ }
   have sat t : φ.denote ρ t ↔ Fn0_d m μ t ∧ M.mem t B' := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
-  obtain_dep ⟨B₀, hB₀, spec⟩ := sc_separate_source_l I hZF source.omega hN' target' theory φ
+  haveₛ⟨B₀, hB₀, spec⟩ := sc_separate_source_l I hZF source.omega hN' target' theory φ
     (by
       simp only [schema_read, φ]
       exact .conj (fn0_delta_l ..) (.mem _ _)) ρ (by rowₛ [hN' ω hωN' m hm]) hQN'
@@ -159,9 +149,9 @@ theoremₛ ep_successor_agree_l (hZFC)
   have family' := family.transfer_l agree
   have coherent' := coherent.transfer_l hZF agree
   have normal' := normal.transfer_l hZF source source' (fun n D B hn hd sub => (agree n D B hn hd sub).mpr)
-  obtain_dep ⟨_, fixed⟩ := fillₛ ep_seed_collapse_l via
+  haveₛ⟨_, fixed⟩ := ep_seed_collapse_l via
     [hκ.transitive, hL.transitive, fn0_of_function_l (ZF.modelsKP hZF) he.1.1]
-  obtain_dep ⟨_, fixed'⟩ := fillₛ ep_seed_collapse_l via
+  haveₛ⟨_, fixed'⟩ := ep_seed_collapse_l via
     [hκ.transitive, hL.transitive, fn0_of_function_l (ZF.modelsKP hZF) he'.1.1]
   haveₛ hLN := ep_support_mem_l via [h]
   haveₛ hLN' := ep_support_mem_l via [h']
@@ -207,15 +197,15 @@ theoremₛ Ex_short_d.successors_l (hZFC : M.Models ZFC) {ω κ L F K K' X R Y R
   have hωL : M.MemberSubset ω L := fun x hx => hL κ ex.above x (hκ ω ex.uncountable x hx)
   have family := ex.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X
   have coherent := ex.coherent.source_l I X
-  obtain_dep ⟨J, O, Z, A, p, T, V, q, c, C, W, h, limit, model, _, _, collapse⟩ := ex.limit_l hZFC source
-  obtain_dep ⟨J', O', Z', A', p', T', V', q', c', C', W', h', limit', model', _, _, collapse'⟩ := ex.limit_l hZFC source'
-  obtain_dep ⟨_, _, _, N, e, _, d, S, _, _, _, _, hN, wc, bij, code, he, _, _, _, _, _, next⟩ := collapse
-  obtain_dep ⟨_, _, _, N', e', _, d', S', _, _, _, _, hN', wc', bij', code', he', _, _, _, _, _, next'⟩ := collapse'
+  haveₛ⟨J, O, Z, A, p, T, V, q, c, C, W, h, limit, model, _, _, collapse⟩ := ex.limit_l hZFC source
+  haveₛ⟨J', O', Z', A', p', T', V', q', c', C', W', h', limit', model', _, _, collapse'⟩ := ex.limit_l hZFC source'
+  haveₛ⟨_, _, _, N, e, _, d, S, _, _, _, _, hN, wc, bij, code, he, _, _, _, _, _, next⟩ := collapse
+  haveₛ⟨_, _, _, N', e', _, d', S', _, _, _, _, hN', wc', bij', code', he', _, _, _, _, _, next'⟩ := collapse'
   have range : M.IsRangeOf I N e := fun x => ⟨fun hx => (bij.2 x hx).imp fun E hE => hE.2,
     fun ⟨_, hx⟩ => by chaseₛ⟩
   have range' : M.IsRangeOf I N' e' := fun x => ⟨fun hx => (bij'.2 x hx).imp fun E hE => hE.2,
     fun ⟨_, hx⟩ => by chaseₛ⟩
-  obtain_dep ⟨hLN, hLN', common⟩ := fillₛ ep_successor_agree_l via
+  haveₛ⟨hLN, hLN', common⟩ := ep_successor_agree_l via
     [ex.atoms, ex.normal.source_l X, ex.critical.1, ex.length]
   refine_pack ⟨N, S, N', S', ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e, h, limit, model, code, hN, wc, bij, he⟩,
     ⟨J', O', Z', A', p', T', V', q', c', C', W', d', e', h', limit', model', code', hN', wc', bij', he'⟩,
@@ -226,7 +216,7 @@ theoremₛ Ex_short_d.successors_l (hZFC : M.Models ZFC) {ω κ L F K K' X R Y R
   have ho := hμ.elim ex.length.mem (fun eq => eq.symm ▸ ex.length)
   have hm := hμ.elim (hN L hLN μ) (fun eq => eq.symm ▸ hLN)
   have hm' := hμ.elim (hN' L hLN' μ) (fun eq => eq.symm ▸ hLN')
-  obtain_dep ⟨K, hk⟩ := ready.rebase_l hm hωμ (fillₛ sc_ordinal_small_l via [ready.omega, ready.theory])
+  haveₛ⟨K, hk⟩ := ready.rebase_l hm hωμ (fillₛ sc_ordinal_small_l via [ready.omega, ready.theory])
   balance via [ready'.rebase_l hm' hωμ (fillₛ sc_ordinal_small_l via [ready'.omega, ready'.theory])]
 
 end YesMetaZFC.SetTheory.LargeCardinal

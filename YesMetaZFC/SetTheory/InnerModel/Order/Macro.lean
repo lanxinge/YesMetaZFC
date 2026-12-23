@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.HistoryLocal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Access
 /-! # 有序微层的局部覆盖与规范序数截口
@@ -31,8 +32,8 @@ theoremₛ js_comparable_l (hM : M.Models KPi) {a b U R V S}
 
 theoremₛ js_access_pair_l (hM) {C x y} (hx : Js_access_d C x) (hy : Js_access_d C y) :
     ∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem U C ∧ M.mem x U ∧ M.mem y U := by
-  obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
-  obtain_dep ⟨b, V, S, hb, hv, hVC, hy⟩ := hy
+  haveₛ⟨a, U, R, ha, hu, hUC, hx⟩ := hx
+  haveₛ⟨b, V, S, hb, hv, hVC, hy⟩ := hy
   rcases js_comparable_l hM ha hb hu hv with h | h
   · exact_pack ⟨b, V, S, hb, hv, hVC, h.1 x hx, hy⟩
   · exact_pack ⟨a, U, R, ha, hu, hUC, hx, h.1 y hy⟩
@@ -63,15 +64,15 @@ theoremₛ js_access_sat_l (hM) {C} (hC : Rd_closed_d C)
 theoremₛ js_rep_access_l (hM) .. (hC)
     (h : Js_rep_d C) : ∀ x, M.mem x C → Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, R, ha, h⟩ := h
+  haveₛ⟨a, R, ha, h⟩ := h
   rcases js_ordinal_cases_l hKP.1 ha with he | ⟨b, hb, hs⟩ | hl
   · exact fun x hx => ((js_zero_l hM he h).1 x hx).elim
-  · obtain_dep ⟨U, S, hu⟩ := js_value_exists_l hM b
+  · haveₛ⟨U, S, hu⟩ := js_value_exists_l hM b
     exact (KP.mem_irrefl_d hKP C (rw_successor_carrier_closed_l hKP hC
       (js_value_mem_l hM ha hb hu h) (js_coherence_l hM (ha.mem hb) hu).1
       (js_successor_l hM (ha.mem hb) hs hu h))).elim
   · intro x hx
-    obtain_dep ⟨b, hb, U, S, hu, hx⟩ := (js_limit_l hM hl h x).mp hx
+    haveₛ⟨b, hb, U, S, hu, hx⟩ := (js_limit_l hM hl h x).mp hx
     exact_pack ⟨b, U, S, ha.mem hb, hu, js_value_mem_l hM ha hb hu h, hx⟩
 
 theoremₛ js_cut_l (hM) .. (hC hc)
@@ -86,15 +87,15 @@ theoremₛ js_cut_l (hM) .. (hC hc)
     exact ⟨fun ⟨_, p, _, h⟩ => ⟨p, h⟩, fun ⟨p, h⟩ => ⟨h.2.1, p, h.2.2.1, h⟩⟩
   have it : M.TransitiveSet I := by
     intro a ha b hb
-    obtain_dep ⟨ha, U, R, hu, hUC⟩ := (ix a).mp ha
-    obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM b
+    haveₛ⟨ha, U, R, hu, hUC⟩ := (ix a).mp ha
+    haveₛ⟨V, S, hv⟩ := js_value_exists_l hM b
     exact (ix b).mpr ⟨ha.mem hb, V, S, hv, by balance [hc, js_value_mem_l]⟩
   have io := KP.ordinal_of_transitive_l hKP it (fun a ha => ((ix a).mp ha).1)
-  obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM I
+  haveₛ⟨V, S, hv⟩ := js_value_exists_l hM I
   have extend a (ha : M.mem a I) : ∃ b, M.mem b I ∧ M.mem a b := by
-    obtain_dep ⟨ha, U, R, hu, hUC⟩ := (ix a).mp ha
-    obtain_dep ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
-    obtain_dep ⟨W, T, hw⟩ := js_value_exists_l hM b
+    haveₛ⟨ha, U, R, hu, hUC⟩ := (ix a).mp ha
+    haveₛ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
+    haveₛ⟨W, T, hw⟩ := js_value_exists_l hM b
     exact ⟨b, (ix b).mpr ⟨hb, W, T, hw, by
       balance [rw_successor_carrier_closed_l, (js_coherence_l hM ha hu).1, js_successor_l]⟩, hs.predecessor_mem⟩
   have eq : C = V := by
@@ -105,17 +106,17 @@ theoremₛ js_cut_l (hM) .. (hC hc)
       rw [js_limit_l hM hl hv x]
       constructor
       · intro hx
-        obtain_dep ⟨a, U, R, ha, hu, hUC, hx⟩ := cover x hx
+        haveₛ⟨a, U, R, ha, hu, hUC, hx⟩ := cover x hx
         balance via []
       · rintro ⟨a, ha, U, R, hu, hx⟩
-        obtain_dep ⟨_, W, T, hw, hWC⟩ := (ix a).mp ha
+        haveₛ⟨_, W, T, hw, hWC⟩ := (ix a).mp ha
         have he := (js_value_unique_l hM hu hw).1
         exact hc W hWC x (he ▸ hx)
     · have empty a ha := hn ⟨a, ha⟩
       apply hKP.1.eq_of_same_members; intro x
       apply iff_of_false ?_ ((js_zero_l hM empty hv).1 x)
       intro hx
-      obtain_dep ⟨a, U, R, ha, hu, hUC, _⟩ := cover x hx
+      haveₛ⟨a, U, R, ha, hu, hUC, _⟩ := cover x hx
       exact empty a ((ix a).mpr ⟨ha, U, R, hu, hUC⟩)
   exact ⟨I, S, io, eq ▸ hv⟩
 
@@ -138,14 +139,14 @@ theoremₛ jh_value_closed_l (hM : M.Models KPi) {a C} (ha : M.IsOrdinal a)
     (h : Jh_value_d a C) : Rd_closed_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
   intro k x y z hx hy hz v hv
-  obtain_dep ⟨b, hb, U, hu, Z, hs, hxZ⟩ := (jh_value_equation_l hM h x).mp hx
+  haveₛ⟨b, hb, U, hu, Z, hs, hxZ⟩ := (jh_value_equation_l hM h x).mp hx
   have finite (L : List M.Domain) (hL : ∀ w ∈ L, M.mem w C) :
       ∃ b, M.mem b a ∧ ∃ U Z, Jh_value_d b U ∧ Jh_step_d U Z ∧ ∀ w ∈ L, M.mem w Z := by
     induction L with
     | nil => exact_pack ⟨b, hb, U, Z, hu, hs, fun _ hw => (List.not_mem_nil hw).elim⟩
     | cons w L ih =>
-      obtain_dep ⟨c, hc, V, T, hv, ht, hL'⟩ := ih (fun t ht => hL t (List.mem_cons_of_mem _ ht))
-      obtain_dep ⟨d, hd, W, hw, Q, hq, hwQ⟩ := (jh_value_equation_l hM h w).mp (hL w (by simp))
+      haveₛ⟨c, hc, V, T, hv, ht, hL'⟩ := ih (fun t ht => hL t (List.mem_cons_of_mem _ ht))
+      haveₛ⟨d, hd, W, hw, Q, hq, hwQ⟩ := (jh_value_equation_l hM h w).mp (hL w (by simp))
       have choose A (hLA : M.MemberSubset T A) (hwA : M.mem w A) : ∀ t ∈ w :: L, M.mem t A :=
         fun t ht => (List.mem_cons.mp ht).elim (fun he => he ▸ hwA) (fun ht => hLA t (hL' t ht))
       rcases ha.compare_eq_l hKP.1 hc hd with he | hcd | hdc
@@ -157,7 +158,7 @@ theoremₛ jh_value_closed_l (hM : M.Models KPi) {a C} (ha : M.IsOrdinal a)
           (jh_value_mono_l hM ((ha.mem hd).transitive c hcd) hv hw) (jh_value_mem_l hM hcd hv hw) ht hq) hwQ⟩
       · exact_pack ⟨c, hc, V, T, hv, ht, choose T (fun _ h => h) (jh_step_le_l hM
           (jh_value_mono_l hM ((ha.mem hc).transitive d hdc) hw hv) (jh_value_mem_l hM hdc hw hv) hq ht w hwQ)⟩
-  obtain_dep ⟨c, hc, V, T, hv', ht, hL⟩ := finite [x, y, z] (by
+  haveₛ⟨c, hc, V, T, hv', ht, hL⟩ := finite [x, y, z] (by
     intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with h | h | h <;> subst w <;> assumption)
   exact (jh_value_equation_l hM h v).mpr ⟨c, hc, V, hv', T, ht,
@@ -167,20 +168,20 @@ theoremₛ js_next_in_l (hM) {C a U R} (hC : Rd_closed_d C)
     (ha) (hu : Js_value_d a U R) (hUC : M.mem U C) :
     ∃ b V S, M.IsOrdinal b ∧ Js_value_d b V S ∧ M.mem V C ∧ Rw_successor_d U R V S := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
-  obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM b
+  haveₛ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
+  haveₛ⟨V, S, hv⟩ := js_value_exists_l hM b
   haveₛ step := js_successor_l via []
   exact_pack ⟨b, V, S, hb, hv, by balance [rw_successor_carrier_closed_l, (js_coherence_l hM ha hu).1] , step⟩
 
 theoremₛ js_access_rud_l (hM) {C x y z v} (hC) (k : Rd_sym)
     (hx : Js_access_d C x) (hy : Js_access_d C y) (hz : Js_access_d C z) (hv : Rd_fun_d k x y z v) : Js_access_d C v := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, U, R, ha, hu, hUC, hx, hy⟩ := js_access_pair_l hM hx hy
-  obtain_dep ⟨b, V, S, hb, hw, hVC, hz⟩ := hz
+  haveₛ⟨a, U, R, ha, hu, hUC, hx, hy⟩ := js_access_pair_l hM hx hy
+  haveₛ⟨b, V, S, hb, hw, hVC, hz⟩ := hz
   have generate a U R (ha : M.IsOrdinal a) (hu : Js_value_d a U R) (hUC : M.mem U C)
       (hx : M.mem x U) (hy : M.mem y U) (hz : M.mem z U) : Js_access_d C v := by
-    obtain_dep ⟨b, V, S, hb, hw, hVC, step⟩ := js_next_in_l hM hC ha hu hUC
-    obtain_dep ⟨A, hs, hd⟩ := (rw_successor_correct_l hKP (js_coherence_l hM ha hu).2.1 step).1
+    haveₛ⟨b, V, S, hb, hw, hVC, step⟩ := js_next_in_l hM hC ha hu hUC
+    haveₛ⟨A, hs, hd⟩ := (rw_successor_correct_l hKP (js_coherence_l hM ha hu).2.1 step).1
     exact_pack ⟨b, V, S, hb, hw, hVC, (hd v).mpr (Or.inr ⟨k, x, y, z,
       (hs x).mpr (Or.inl hx), (hs y).mpr (Or.inl hy), (hs z).mpr (Or.inl hz), hv⟩)⟩
   exact (js_comparable_l hM ha hb hu hw).elim
@@ -190,7 +191,7 @@ theoremₛ js_access_rud_l (hM) {C x y z v} (hC) (k : Rd_sym)
 theoremₛ js_hull_access_l (hM) {U C} (hu : Js_rep_d U) (h : Jh_step_d U C) :
     ∀ x, M.mem x C → Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, R, ha, hu⟩ := hu
+  haveₛ⟨a, R, ha, hu⟩ := hu
   have hC := (jh_step_spec_l hM h).1
   have hc := jh_step_transitive_l hM (js_coherence_l hM ha hu).1 h
   let ρ := js_env_l C
@@ -199,9 +200,9 @@ theoremₛ js_hull_access_l (hM) {U C} (hu : Js_rep_d U) (h : Jh_step_d U C) :
   have dc : Rd_closed_d D := fun k x y z hx hy hz v hv => (dm v).mpr
     ⟨hC k x y z ((dm x).mp hx).1 ((dm y).mp hy).1 ((dm z).mp hz).1 v hv,
       js_access_rud_l hM hC k ((dm x).mp hx).2 ((dm y).mp hy).2 ((dm z).mp hz).2 hv⟩
-  obtain_dep ⟨b, V, S, hb, hv, hVC, step⟩ := js_next_in_l hM hC ha hu (jh_step_spec_l hM h).2.2
-  obtain_dep ⟨A, hs, hdV⟩ := (rw_successor_correct_l hKP (js_coherence_l hM ha hu).2.1 step).1
-  obtain_dep ⟨B, hB, h⟩ := h
+  haveₛ⟨b, V, S, hb, hv, hVC, step⟩ := js_next_in_l hM hC ha hu (jh_step_spec_l hM h).2.2
+  haveₛ⟨A, hs, hdV⟩ := (rw_successor_correct_l hKP (js_coherence_l hM ha hu).2.1 step).1
+  haveₛ⟨B, hB, h⟩ := h
   have seed : M.MemberSubset B D := by
     intro x hx
     have hxV := (hdV x).mpr (Or.inl ((hs x).mpr ((hB x).mp hx)))
@@ -225,16 +226,16 @@ theoremₛ jh_order_rep_l (hM) {a C} (ha h) : Js_rep_d C := by
   apply (sat a).mpr
   intro ha C h
   rcases js_ordinal_cases_l hKP.1 ha with he | ⟨b, hb, hs⟩ | hl
-  · obtain_dep ⟨U, R, hu⟩ := js_value_exists_l hM a
+  · haveₛ⟨U, R, hu⟩ := js_value_exists_l hM a
     have eq := hKP.1.eq_of_same_members C U (fun x => iff_of_false (jh_zero_l hM he h x) ((js_zero_l hM he hu).1 x))
     exact ⟨a, R, ha, eq ▸ hu⟩
-  · obtain_dep ⟨U, hu⟩ := jh_value_exists_l hM b
+  · haveₛ⟨U, hu⟩ := jh_value_exists_l hM b
     exact js_cut_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
       (js_hull_access_l hM ((sat b).mp (ih b hb) (ha.mem hb) U hu) (jh_successor_l hM (ha.mem hb) hs hu h))
   · refine_balance [js_cut_l, jh_value_closed_l, jh_value_transitive_l]
     intro x hx
-    obtain_dep ⟨b, hb, U, hu, hx⟩ := (jh_limit_l hM hl h x).mp hx
-    obtain_dep ⟨c, R, hc, hr⟩ := (sat b).mp (ih b hb) (ha.mem hb) U hu
+    haveₛ⟨b, hb, U, hu, hx⟩ := (jh_limit_l hM hl h x).mp hx
+    haveₛ⟨c, R, hc, hr⟩ := (sat b).mp (ih b hb) (ha.mem hb) U hu
     exact_pack ⟨c, U, R, hc, hr, jh_value_mem_l hM hb hu h, hx⟩
 
 end YesMetaZFC.SetTheory.InnerModel

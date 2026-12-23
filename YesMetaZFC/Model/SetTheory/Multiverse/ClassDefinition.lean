@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.Observation
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从原公式构造背景中的可定义类 -/
 
@@ -21,9 +22,9 @@ private theoremₛ mv_assign_l (B : Mv_bg_m.{u}) (M : B.world_m)
     obtainₛ f, hf, read := ⟪B.omega ↦ a.val⟫ using B.pair_l via B.zf, a.property
     exact ⟨f,hf,fun i => Fin.elim0 i,fun t ht _ => (read t a.val).mpr ⟨ht,rfl⟩⟩
   | succ n ih =>
-    obtain_dep ⟨f,hf,hv,ha⟩ := ih (fun i => v i.succ) (fun i => x i.succ)
+    haveₛ⟨f,hf,hv,ha⟩ := ih (fun i => v i.succ) (fun i => x i.succ)
       (fun _ _ e => Fin.succ_inj.mp (vi e)) (fun i => vw i.succ)
-    obtain_dep ⟨g,hg,fg⟩ := senv_update_exists_l B.pair_l B.zf hf (vw 0) (x 0).property
+    haveₛ⟨g,hg,fg⟩ := senv_update_exists_l B.pair_l B.zf hf (vw 0) (x 0).property
     refine ⟨g,fg,?_,?_⟩
     · refine Fin.cases ?_ (fun i => ?_)
       · exact (hg.2 _ _).mpr (.inl ⟨rfl,rfl⟩)
@@ -39,7 +40,7 @@ theoremₛ mv_source_code_l (B M) {n}
         M.holds_d B.omega q a.val (List.ofFn fun i => (x i).val) ↔
           Formula.satisfies ⟨x,fun _ => a⟩ φ := by
   let K := ZF.modelsKP B.zf
-  obtain_dep ⟨q,m,F,r,v,hq,hv,sem⟩ := source_compile_l B.pair_l B.zf B.natural φ hφ
+  haveₛ⟨q,m,F,r,v,hq,hv,sem⟩ := source_compile_l B.pair_l B.zf B.natural φ hφ
   letₛ E := ⟪B.omega ⟶ M.carrier⟫ using B.pair_l via B.zf
   have vi : Function.Injective v := fun i j e => Fin.ext (num_injective_l K (hv i) (e.symm ▸ hv j))
   have vw i := num_mem_l B.zf.1 B.natural (hv i)
@@ -56,7 +57,7 @@ theoremₛ mv_source_code_l (B M) {n}
   · rintro ⟨f,hf,rows,_,hs⟩
     exact (read f hf (fun i => by simpa [l,cast] using rows (cast i) (v i) (hv i))).mp hs
   · intro h
-    obtain_dep ⟨f,hf,rows,deflt⟩ := mv_assign_l B M a v x vi vw
+    haveₛ⟨f,hf,rows,deflt⟩ := mv_assign_l B M a v x vi vw
     refine ⟨f,hf,?_,?_,(read f hf rows).mpr h⟩
     · intro j t hj
       let i : Fin n := ⟨j.val,by simpa only [l,List.length_ofFn] using j.isLt⟩
@@ -78,7 +79,7 @@ theoremₛ mv_define_l (B M a)
     rr_rel_closed_l _ φ hφ _ _ _ rfl rfl (by rowₛ)
   let P : UnarySchema 3 := {code := closedₛ[hψ] ψ}
   obtainₛ A from ZF.separation_exists_d B.zf P ρ M.carrier
-  obtain_dep ⟨q,hq,hs⟩ := mv_source_code_l B M φ hφ
+  haveₛ⟨q,hq,hs⟩ := mv_source_code_l B M φ hφ
   have read (x : M.native_l.Domain) :
       P.denote ρ x.val ↔ Formula.satisfies ⟨Fin.cases x (fun _ => a),fun _ => a⟩ φ :=
     (UnarySchema.read_open ψ hψ ρ x.val).trans
@@ -100,8 +101,8 @@ theoremₛ mv_define_rel_l (B M a)
   have hψ : ψ.FreeClosed :=
     rr_rel_closed_l _ φ hφ _ _ _ rfl rfl (by rowₛ)
   let P : BinarySchema 3 := {code := closedₛ[hψ] ψ}
-  obtain_dep ⟨_,R,r,hr⟩ := smdl_exists_l B.pair_l B.zf P ρ M.spec.2.1
-  obtain_dep ⟨q,hq,hs⟩ := mv_source_code_l B M φ hφ
+  haveₛ⟨_,R,r,hr⟩ := smdl_exists_l B.pair_l B.zf P ρ M.spec.2.1
+  haveₛ⟨q,hq,hs⟩ := mv_source_code_l B M φ hφ
   have read (x y : M.native_l.Domain) : P.denote ρ x.val y.val ↔
       Formula.satisfies ⟨Fin.cases x (Fin.cases y (fun _ => a)),fun _ => a⟩ φ :=
     (BinarySchema.read_open ψ hψ ρ x.val y.val).trans

@@ -28,24 +28,24 @@ theoremₛ ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega �
   obtainₛ (point) K, hK, edge := ⟪k ∈ D ↦ x ∈ X | Fc_slice_d(ω, G, i, k, x)⟫ using I
   case value =>
     intro k hk
-    obtain_dep ⟨l, hl, f, hf, hlf⟩ := (hD k).mp hk
-    obtain_dep ⟨n, hn, hf⟩ := (hS f).mp hf
-    obtain_dep ⟨m, F, hm, hF, hEnd⟩ := fillₛ ZF.fseq_end_exists_l via []
+    haveₛ⟨l, hl, f, hf, hlf⟩ := (hD k).mp hk
+    haveₛ⟨n, hn, hf⟩ := (hS f).mp hf
+    haveₛ⟨m, F, hm, hF, hEnd⟩ := ZF.fseq_end_exists_l via []
     obtainₛ k' from I.total l F
     chaseₛ [hG, ((hD k').mpr ⟨l, hl, F, (hS F).mpr ⟨m, hm, hF⟩, hk'⟩)] at k' as ⟨x, _, hx⟩
     refine ⟨x, by chaseₛ, ⟨l, f, F, k', hlf, hEnd, hk', hx⟩, ?_⟩
     intro y hy
-    obtain_dep ⟨l', f', F', k'', hk'', hF', hpair, hy⟩ := hy
+    haveₛ⟨l', f', F', k'', hk'', hF', hpair, hy⟩ := hy
     obtain ⟨rfl, rfl⟩ := I.injective hlf hk''
     have hFF := fseq_end_rebuild_l I hZF.1 hEnd hF'
     subst F'
     have hkk := I.unique hk' hpair
     chaseₛ
   refine ⟨K, hK, edge, fun N hiN hN x hx => ?_⟩
-  obtain_dep ⟨n, f, l, k, hn, hf, hl, hk, hx⟩ := hx
-  obtain_dep ⟨l', f', F, k', hk', hEnd, hpair, hx⟩ := ((edge k x).mp hx).2
+  haveₛ⟨n, f, l, k, hn, hf, hl, hk, hx⟩ := hx
+  haveₛ⟨l', f', F, k', hk', hEnd, hpair, hx⟩ := ((edge k x).mp hx).2
   obtain ⟨rfl, rfl⟩ := I.injective hk hk'
-  obtain_dep ⟨m, F', hm, hF', hEnd'⟩ := fillₛ ZF.fseq_end_exists_l via []
+  haveₛ⟨m, F', hm, hF', hEnd'⟩ := ZF.fseq_end_exists_l via []
   have hFF := fseq_end_rebuild_l I hZF.1 hEnd hEnd'
   subst F'
   exact hN x ⟨m, F, l, k', hm, hF', hl, hpair, hx⟩

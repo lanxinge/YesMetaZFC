@@ -44,7 +44,7 @@ private theoremₛ sb_check_neg_l {p}
       Sb_code_d I (F.weaken.eval ρ) p (fun j => (v j).weaken.eval ρ) (ρ.bound 0))) :
     Sb_check_d U F (fun ρ : Env M n => ∃ i, Sb_at_d I 2 (F.eval ρ) (r.eval ρ) i i ∧
       Sb_code_d I (F.eval ρ) p (fun j => (v j).eval ρ) i) := by
-  obtain_dep ⟨ψ,cψ,dψ,read⟩ := g
+  haveₛ⟨ψ,cψ,dψ,read⟩ := g
   let φ := sb_at0_m 2 U.weaken F.weaken r.weaken .newest .newest
   have closed : φ.FreeClosed := sb_at0_m_freeClosed 2 _ _ _ _ _
     (by simpa using cu) (by simpa using cf) (by simpa using cr) rfl rfl
@@ -83,8 +83,8 @@ theoremₛ sb_code_check_l (p : Sb_src d) : Sb_check_d U F (fun ρ : Env M n =>
     have u0 : U.weaken.weaken.freeSupport = [] := by simpa using cu
     have f0 : F.weaken.weaken.freeSupport = [] := by simpa using cf
     have w0 j : (w j).freeSupport = [] := by simpa [w] using cv j
-    obtain_dep ⟨φ,hφ,dφ,left⟩ := ih U.weaken.weaken F.weaken.weaken a w u0 f0 rfl w0
-    obtain_dep ⟨ψ,hψ,dψ,right⟩ := jh U.weaken.weaken F.weaken.weaken .newest w u0 f0 rfl w0
+    haveₛ⟨φ,hφ,dφ,left⟩ := ih U.weaken.weaken F.weaken.weaken a w u0 f0 rfl w0
+    haveₛ⟨ψ,hψ,dψ,right⟩ := jh U.weaken.weaken F.weaken.weaken .newest w u0 f0 rfl w0
     let test := sb_at0_m 2 U.weaken.weaken F.weaken.weaken r.weaken.weaken a .newest
     have closed : test.FreeClosed := sb_at0_m_freeClosed 2 _ _ _ _ _ u0 f0 (by simpa using cr) rfl rfl
     refine ⟨Formula.existsMem U (Formula.existsMem U.weaken (.conj test (.conj φ ψ))),
@@ -107,7 +107,7 @@ theoremₛ sb_code_check_l (p : Sb_src d) : Sb_check_d U F (fun ρ : Env M n =>
     let fresh : Fin d → Formula 1 (n+2) := fun j => .neg (Formula.extensionalEq (w j) a)
     have cfresh : (rb_conj_m fresh).FreeClosed :=
       (rb_conj_closed_l _).mpr fun j => (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨w0 j,rfl⟩
-    obtain_dep ⟨φ,hφ,dφ,read⟩ := ih U.weaken.weaken F.weaken.weaken .newest (Fin.cases a w) u0 f0 rfl (by rowₛ)
+    haveₛ⟨φ,hφ,dφ,read⟩ := ih U.weaken.weaken F.weaken.weaken .newest (Fin.cases a w) u0 f0 rfl (by rowₛ)
     let test := sb_bex0_m U.weaken.weaken F.weaken.weaken r.weaken.weaken a (w i) .newest
     have closed : test.FreeClosed := sb_bex0_m_freeClosed _ _ _ _ _ _ u0 f0 (by simpa using cr) rfl (w0 i) rfl
     refine ⟨Formula.existsMem U (Formula.existsMem U.weaken (.conj (rb_conj_m fresh) (.conj test φ))),

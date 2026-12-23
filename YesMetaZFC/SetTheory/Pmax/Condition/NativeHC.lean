@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.ConditionSet
 import YesMetaZFC.SetTheory.Pmax.Condition.NativeHCBranch
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionNative
 import YesMetaZFC.SetTheory.Pmax.Condition.IterabilityHC
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NativeHCCollection
 /-! # 用原有限真值表在 HC 中检验有界收集 -/
@@ -68,13 +69,13 @@ theoremₛ co_value_hc_iff_l {ω χ U c Q} (hw : M.IsOmega ω)
       (query R J y ((words J).mp seq) space pT' ((mem x T).mp xT) ((mem y T).mp yT)).mp yes⟩
   · rintro ⟨t,xT,pT,y,yT,b,R,E,sm,space,_,yes⟩
     have rU := ZFC.h_relation_l CM hw reg wχ layer T.property T.property (R := R) (fun q hq => by
-      obtain_dep ⟨a,d,p⟩ := sm.1.2.2.1 q hq
-      obtain_dep ⟨ha,hd,_⟩ := (sm.2 a d).mp ⟨q,p,hq⟩
+      haveₛ⟨a,d,p⟩ := sm.1.2.2.1 q hq
+      haveₛ⟨ha,hd,_⟩ := (sm.2 a d).mp ⟨q,p,hq⟩
       balance via [])
     let b₁ : N.Domain := ⟨b,by balance [ZFC.h_kpair_l, sm.1.1, T.property]⟩
     let R₁ : N.Domain := ⟨R,rU⟩
     let y₁ : N.Domain := ⟨y,tr _ T.property y yT⟩
-    obtain_dep ⟨J,jU,seq⟩ := fillₛ ZFC.h_fseq_l via [T.property]
+    haveₛ⟨J,jU,seq⟩ := ZFC.h_fseq_l via [T.property]
     let J₁ : N.Domain := ⟨J,jU⟩
     exact_pack ⟨trans.mpr t,(mem x T).mpr xT,sub.mpr pT,y₁,(mem y₁ T).mpr yT,b₁,R₁,J₁,
       (chart b₁ R₁).mpr ((co_member0_iff_l K).mpr ⟨t,sm⟩),(words J₁).mpr seq,
@@ -93,7 +94,7 @@ theoremₛ co_collect_hc_iff_l {ω χ U c Q P₀} (hw reg wχ layer src K₀)
   have room n (nw : M.mem n ω) := tr ω wU n nw
   constructor
   · intro h F n r i j f pg rn iw jw P pX A aX ff yes
-    obtain_dep ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
+    haveₛ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
     haveₛ funF := sfm_letter_function_l via [pg]
     have fn := fn0_of_function_l K funF
     let n₁ : N.Domain := ⟨n,room n pg.1⟩
@@ -109,15 +110,15 @@ theoremₛ co_collect_hc_iff_l {ω χ U c Q P₀} (hw reg wχ layer src K₀)
       we pg fn rn iw jw (fn0_function_l K ff)
     have valid := (kh_program_guard_l CM src tr K₀ w b₁ n₁ L F₁).mpr (we.symm ▸ fb_program_of_l K pg bw bound fn)
     have ff₁ := (kh_function_iff_l CM src tr K₀ w P₁ f₁).mpr (we.symm ▸ ff)
-    obtain_dep ⟨C,cX,collect⟩ := h b₁ n₁ F₁ r₁ i₁ j₁ f₁ valid ((mem r₁ n₁).mpr rn)
+    haveₛ⟨C,cX,collect⟩ := h b₁ n₁ F₁ r₁ i₁ j₁ f₁ valid ((mem r₁ n₁).mpr rn)
       ((mem i₁ w).mpr (we.symm ▸ iw)) ((mem j₁ w).mpr (we.symm ▸ jw)) P₁ ((mem P₁ X).mpr pX)
       A₁ ((mem A₁ X).mpr aX) ff₁ (fun x xa => by
-        obtain_dep ⟨T,tX,value⟩ := yes x.val ((mem x A₁).mp xa)
+        haveₛ⟨T,tX,value⟩ := yes x.val ((mem x A₁).mp xa)
         let T₁ : N.Domain := ⟨T,tr _ X.property _ tX⟩
         exact ⟨T₁,(mem T₁ X).mpr tX,(read x T₁).mpr value⟩)
     refine ⟨C.val,(mem C X).mp cX,fun x xa => ?_⟩
     let x₁ : N.Domain := ⟨x,tr _ A₁.property _ xa⟩
-    obtain_dep ⟨T,tC,value⟩ := collect x₁ ((mem x₁ A₁).mpr xa)
+    haveₛ⟨T,tC,value⟩ := collect x₁ ((mem x₁ A₁).mpr xa)
     exact ⟨T.val,(mem T C).mp tC,(read x₁ T).mp value⟩
   · intro h b n F r i j f valid rn iw jw P pX A aX ff yes
     have program : Fb_program_d K ω b.val n.val L.val F.val :=
@@ -129,14 +130,14 @@ theoremₛ co_collect_hc_iff_l {ω χ U c Q P₀} (hw reg wχ layer src K₀)
     have ff' : Fn0_d ω P.val f.val := we ▸ (kh_function_iff_l CM src tr K₀ w P f).mp ff
     have read x T := co_value_hc_iff_l CM hw reg wχ layer src K₀ w L n F r i j f P x T
       we pg program.2.2.1 rn' iw' jw' (fn0_function_l K ff')
-    obtain_dep ⟨C,cX,collect⟩ := h F.val n.val r.val i.val j.val f.val pg rn' iw' jw'
+    haveₛ⟨C,cX,collect⟩ := h F.val n.val r.val i.val j.val f.val pg rn' iw' jw'
       P.val ((mem P X).mp pX) A.val ((mem A X).mp aX) ff' (fun x xa => by
         let x₁ : N.Domain := ⟨x,tr _ A.property _ xa⟩
-        obtain_dep ⟨T,tX,value⟩ := yes x₁ ((mem x₁ A).mpr xa)
+        haveₛ⟨T,tX,value⟩ := yes x₁ ((mem x₁ A).mpr xa)
         exact ⟨T.val,(mem T X).mp tX,(read x₁ T).mp value⟩)
     let C₁ : N.Domain := ⟨C,tr _ X.property _ cX⟩
     refine ⟨C₁,(mem C₁ X).mpr cX,fun x xa => ?_⟩
-    obtain_dep ⟨T,tC,value⟩ := collect x.val ((mem x A).mp xa)
+    haveₛ⟨T,tC,value⟩ := collect x.val ((mem x A).mp xa)
     let T₁ : N.Domain := ⟨T,tr _ C₁.property _ tC⟩
     exact ⟨T₁,(mem T₁ C₁).mpr tC,(read x T₁).mpr value⟩
 
@@ -181,7 +182,7 @@ theoremₛ co_sep_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     kq_function_hmem_l Z hw reg.isLimitOrdinal wχ layer wU X.property fn
   constructor
   · intro h E₀ F n r i f D space pg hr iw f₀ dX
-    obtain_dep ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
+    haveₛ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
     have nU := room n pg.1
     have nω := (hw.isOrdinal K).transitive n pg.1 r hr
     have ff := (space f).mp f₀
@@ -196,7 +197,7 @@ theoremₛ co_sep_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     have fn := fn0_of_function_l K funF
     have valid := (kh_program_guard_l CM src tr K₀ w b₁ n₁ L F₁).mpr (we.symm ▸ fb_program_of_l K pg bw bound fn)
     have ff₁ := (kh_function_iff_l CM src tr K₀ w X f₁).mpr (we.symm ▸ fn0_of_function_l K ff)
-    obtain_dep ⟨A,aX,check⟩ := h b₁ n₁ F₁ r₁ i₁ f₁ D₁ valid
+    haveₛ⟨A,aX,check⟩ := h b₁ n₁ F₁ r₁ i₁ f₁ D₁ valid
       ((mem r₁ n₁).mpr hr) ((mem i₁ w).mpr (we.symm ▸ iw)) ff₁ ((mem D₁ X).mpr dX)
     refine ⟨A.val,(mem A X).mp aX,fun x xX => ?_⟩
     let x₁ : N.Domain := ⟨x,tr _ X.property x xX⟩
@@ -213,7 +214,7 @@ theoremₛ co_sep_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
     have fn : Fn0_d ω X.val f.val := we ▸ (kh_function_iff_l CM src tr K₀ w X f).mp ff
     obtainₛ E₀, space := ⟪ω ⟶ X.val⟫ using I
     have f₀ := (space f.val).mpr (fn0_function_l K fn)
-    obtain_dep ⟨A,aX,read⟩ := h E₀ F.val n.val r.val i.val f.val D.val space pg hr' hi' f₀ ((mem D X).mp dX)
+    haveₛ⟨A,aX,read⟩ := h E₀ F.val n.val r.val i.val f.val D.val space pg hr' hi' f₀ ((mem D X).mp dX)
     let A₁ : N.Domain := ⟨A,tr _ X.property A aX⟩
     refine ⟨A₁,(mem A₁ X).mpr aX,fun x xX => ?_⟩
     have xX' := (mem x X).mp xX
@@ -330,7 +331,7 @@ theoremₛ co_native_hc_iff_l {ω χ U d Q P} (hw : M.IsOmega ω)
     have tX := ((co_member0_iff_l K).mp ch).1
     have fU := kq_function_hmem_l Z hw reg.isLimitOrdinal wχ layer X.property wU ((co_inj0_iff_l K).mp fi).1
     let f₁ : N.Domain := ⟨f,fU⟩
-    obtain_dep ⟨D,dU,words⟩ := fillₛ ZFC.h_fseq_l via [X.property]
+    haveₛ⟨D,dU,words⟩ := ZFC.h_fseq_l via [X.property]
     let D₁ : N.Domain := ⟨D,dU⟩
     obtainₛ E, pr := ⟪X.val × X.val⟫ using I
     let E₁ : N.Domain := ⟨E,by balance [ZFC.h_product_l, X.property]⟩
@@ -361,7 +362,7 @@ theoremₛ co_base_hc_truth_l {ω Ω A p X J a c R k P L} (hw)
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,ii.1⟩ hΩ
   obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
-  obtain_dep ⟨d,Q,src⟩ := il_smem_exists_l K ⟨ω,(hH ω).mpr (own 0)⟩
+  haveₛ⟨d,Q,src⟩ := il_smem_exists_l K ⟨ω,(hH ω).mpr (own 0)⟩
   let N := smdl_structure_l I (R := Q) src.1.2.1
   let K₀ := fillₛ mh_h_kp_l via [reg.isLimitOrdinal]
   let u (i : Fin 9) : N.Domain := ⟨v i,(hH _).mpr (own i)⟩
@@ -382,18 +383,18 @@ theoremₛ co_base_iter_hc_l {ω Ω A z p X J a c R k P L C} (wf : WellFounded M
     (base : Co_condition_base_d Z ω p X J a c R k) (pair letters) (codes : Scode_d I ω C) :
     let v : Fin 7 → M.Domain := fun i => [ω,L,C,z,k,J,c].get i
     Kh_truth_d A (Hmem_d I Ω) co_iterable_hc_m v ↔ Co_iterable_d Z ω Ω z c k J := by
-  obtain_dep ⟨_,chart,⟨f,fi⟩,wX,kX,jX,aX,circle,cover,collect,fields,_⟩ := base
-  obtain_dep ⟨tr,src⟩ := (co_member0_iff_l K).mp chart
+  haveₛ⟨_,chart,⟨f,fi⟩,wX,kX,jX,aX,circle,cover,collect,fields,_⟩ := base
+  haveₛ⟨tr,src⟩ := (co_member0_iff_l K).mp chart
   let N := smdl_structure_l I (R := R) src.1.2.1
   let K₀ := fillₛ co_circle_code_kp_l via [circle]
   let v : Fin 4 → N.Domain := fun i => [⟨ω,wX⟩,⟨k,kX⟩,⟨J,jX⟩,⟨a,aX⟩].get i
   have agree : (fun i => (v i).val) = Surface.sp_cons ω
       (Surface.sp_cons k (Surface.sp_cons J (Surface.sp_cons a Fin.elim0))) := by rowₛ
   have sat := (fillₛ rr_truth_native_l .. co_native_fields_closed_l v).mp (agree.symm ▸ fields)
-  obtain_dep ⟨ow,height,_⟩ := (co_native_fields_l K₀ (v 0) (v 1) (v 2) (v 3)).mp sat
-  obtain_dep ⟨th,un⟩ := co_condition_theory_l Z wf hw src tr K₀ ow height
+  haveₛ⟨ow,height,_⟩ := (co_native_fields_l K₀ (v 0) (v 1) (v 2) (v 3)).mp sat
+  haveₛ⟨th,un⟩ := co_condition_theory_l Z wf hw src tr K₀ ow height
     ((co_circle_code_iff_l Z wf hw src tr kX (kp_pair_l K₀)).mp circle)
-  obtain_dep ⟨_,read⟩ := co_iterable_hc_truth_l CM (A := A) wf hw hΩ zero src tr
+  haveₛ⟨_,read⟩ := co_iterable_hc_truth_l CM (A := A) wf hw hΩ zero src tr
     ⟨f,(co_inj0_iff_l K).mp fi⟩ kX jX K₀ th un pair letters codes
   obtainₛ id, ii := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨id,ii.1⟩

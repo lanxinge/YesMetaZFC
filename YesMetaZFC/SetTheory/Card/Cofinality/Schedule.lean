@@ -25,11 +25,11 @@ theoremₛ ord_repeat_l (Z : M.Models ZF) {ω κ} (hw : M.IsOmega ω)
   let w := omega_cardinal_l I Z hw
   haveₛ lim := infiniteCardinal_isLimitOrdinal via []
   letₛ P := ⟪κ × κ⟫ using I with prod
-  obtain_dep ⟨g, gi⟩ := cartesianSquare_cardinalLessOrEqual_of_selfMultiplication Z I
+  haveₛ⟨g, gi⟩ := cartesianSquare_cardinalLessOrEqual_of_selfMultiplication Z I
     ⟨inf.1, Structure.Equinumerous.refl Z I κ⟩ prod (infiniteCardinal_selfMultiplication Z I hw w inf)
-  obtain_dep ⟨o, hο⟩ := lim.2.1
-  obtain_dep ⟨p, pair⟩ := I.total o o
-  obtain_dep ⟨R, Rf, retract⟩ := injection_retract_l I Z gi (fun _ h => h) ((prod p).mpr ⟨o, hο, o, hο, pair⟩)
+  haveₛ⟨o, hο⟩ := lim.2.1
+  haveₛ⟨p, pair⟩ := I.total o o
+  haveₛ⟨R, Rf, retract⟩ := injection_retract_l I Z gi (fun _ h => h) ((prod p).mpr ⟨o, hο, o, hο, pair⟩)
   letₛ (point via [prod, I.injective]) L := ⟪p ∈ P ↦ a ∈ κ | Sched_left_d(p, a)⟫ using I with Lf, left
   letₛ F := ⟪L ∘ R⟫ via Rf, Lf with Ff, comp
   refine ⟨F, Ff, fun α β hα hβ => ?_⟩
@@ -41,18 +41,18 @@ theoremₛ ord_repeat_l (Z : M.Models ZF) {ω κ} (hw : M.IsOmega ω)
     (I.injective (((Hd a p).mp ap).2) (((Hd b p).mp bp).2)).2⟩
   letₛ J := ⟪g ∘ H⟫ via Hf, gi.1 with Jf, jrow
   have injective a b i (ai : M.PairMember I a i J) (bi : M.PairMember I b i J) : a = b := by
-    obtain_dep ⟨_, p, hp, pi⟩ := (jrow a i).mp ai
-    obtain_dep ⟨_, q, hq, qi⟩ := (jrow b i).mp bi
+    haveₛ⟨_, p, hp, pi⟩ := (jrow a i).mp ai
+    haveₛ⟨_, q, hq, qi⟩ := (jrow b i).mp bi
     obtain rfl := gi.2 p q i pi qi
     balance [Hi.2]
   have found : ∃ p i, M.PairMember I p i g ∧ (∃ a, I.Codes p α a) ∧ M.mem β i := by
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨b, bκ, bβ⟩ := lim.2.2 β hβ
+    haveₛ⟨b, bκ, bβ⟩ := lim.2.2 β hβ
     have sub : M.MemberSubset b κ := lim.1.transitive b bκ
     have into : M.IsSetFunctionFromTo I J κ b := ⟨Jf.1, Jf.2.1, fun a ha => by
       chaseₛ [Jf] at a as ⟨i, hi, ai⟩
-      obtain_dep ⟨_, p, hp, pi⟩ := (jrow a i).mp ai
+      haveₛ⟨_, p, hp, pi⟩ := (jrow a i).mp ai
       have nb : ¬ M.mem β i := fun h => no ⟨p, i, pi, ⟨a, ((Hd a p).mp hp).2⟩, h⟩
       rcases lim.1.compare_eq_l Z.1 hi hβ with eq | lt | gt
       · balance [eq.symm]
@@ -60,7 +60,7 @@ theoremₛ ord_repeat_l (Z : M.Models ZF) {ω κ} (hw : M.IsOmega ω)
       · exact (nb gt).elim⟩
     exact (inf.1.2 b bκ (equinumerous_of_cardinalLessOrEqual Z I (exists_inclusionInjection Z I sub)
       ⟨J, into, injective⟩)).elim
-  obtain_dep ⟨p, i, pi, ⟨a, code⟩, bi⟩ := found
+  haveₛ⟨p, i, pi, ⟨a, code⟩, bi⟩ := found
   chaseₛ as hi : M.mem i κ
   exact ⟨i, hi, bi, (comp i α).mpr
     ⟨hi, p, retract p i pi, (left p α).mpr ⟨by chaseₛ, ⟨a, code⟩⟩⟩⟩

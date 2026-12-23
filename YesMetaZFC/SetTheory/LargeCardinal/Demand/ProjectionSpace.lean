@@ -30,16 +30,16 @@ theoremₛ td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b}
   have f₀ := fn0_function_l (ZF.modelsKP hZF) fx
   have f₁ := fn0_function_l (ZF.modelsKP hZF) fa
   have f₂ := fn0_function_l (ZF.modelsKP hZF) fb
-  obtain_dep ⟨_,Z,q,_,_,fq,join⟩ := tg_join_exists_l I hZF f₀ f₁ f₂
+  haveₛ⟨_,Z,q,_,_,fq,join⟩ := tg_join_exists_l I hZF f₀ f₁ f₂
   have sub {r f l : M.Domain} (rest : M.IsRestrictionOf I r f l) : M.MemberSubset r f := by
     intro p hp
-    obtain_dep ⟨i,z,pair⟩ := rest.1 p hp
-    obtain_dep ⟨t,pair',ht⟩ := ((rest.2 i z).mp ⟨p,pair,hp⟩).2
+    haveₛ⟨i,z,pair⟩ := rest.1 p hp
+    haveₛ⟨t,pair',ht⟩ := ((rest.2 i z).mp ⟨p,pair,hp⟩).2
     exact kpair_unique_l M hZF.1 pair' pair ▸ ht
   have cofinal : Tg_cofinal_branch_d hZF ω Z S q := by
     refine ⟨by balance [fn0_of_function_l] ,?_⟩
     intro n hn
-    obtain_dep ⟨l,s,u,v,nl,hl,rs,ru,rv,_,_,_,t,ht,joined⟩ := nodes n hn
+    haveₛ⟨l,s,u,v,nl,hl,rs,ru,rv,_,_,_,t,ht,joined⟩ := nodes n hn
     exact_pack ⟨l,t,nl,hl,ht,joined.1,
       Tg_join_d.subset_l joined join f₀.1 f₁.1 f₂.1
         (hw.transitive (ZF.modelsKP hZF) l hl) (sub rs) (sub ru) (sub rv)⟩
@@ -75,11 +75,11 @@ theoremₛ Dg_counter_d.projection_l
     (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e) (onto : M.IsSetSurjectiveOnto I e ω U₁)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F S)
     (win : Cg_win_d I true ω V H J B W τ) : Td_projection_d hZF ω U₁ U₂ Y F S x := by
-  obtain_dep ⟨h,hf,_,legal,values⟩ := game.enumerated_play_l hZF hw ef win
-  obtain_dep ⟨b,fb,_,nodes⟩ := fillₛ game.weave_run_l via []
+  haveₛ⟨h,hf,_,legal,values⟩ := game.enumerated_play_l hZF hw ef win
+  haveₛ⟨b,fb,_,nodes⟩ := game.weave_run_l via []
   refine_balance [td_projection_of_nodes_l]
   intro n hn
-  obtain_dep ⟨l,_,_,s,a,b₀,succ,hl,_,_,rs,ra,rb,node⟩ := nodes n hn
+  haveₛ⟨l,_,_,s,a,b₀,succ,hl,_,_,rs,ra,rb,node⟩ := nodes n hn
   exact_pack ⟨l,s,a,b₀,succ.predecessor_mem,hl,rs,ra,rb,node⟩
 
 variable (hZFC : M.Models ZFC)
@@ -92,7 +92,7 @@ theoremₛ Dg_counter_d.first_wins_l
     (game : Dg_counter_d hZ ω U₁ U₂ x S V H L G J B W O) (hw fx ef) (onto : M.IsSetSurjectiveOnto K e ω U₁)
     (space : Fseq_space_d K ω Y F) (tree)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : ∃ τ, Cg_win_d K false ω V H J B W τ := by
-  obtain_dep ⟨o,_,ho⟩ := hw.1.1
+  haveₛ⟨o,_,ho⟩ := hw.1.1
   chaseₛ [ef] at o as ⟨z,hz,_⟩
   rcases game.determined_l hZFC hw ((game.alphabet z).mpr (Or.inl hz)) with ⟨τ,win⟩ | won
   · exact (outside (fillₛ game.projection_l via [])).elim
@@ -116,10 +116,10 @@ theoremₛ td_negative_game_l {ω} (hw : M.IsOmega ω) (X U₁ U₂ S : M.Domain
     ∃ F J B W, Fseq_space_d I ω X F ∧ M.IsFunctionSpace I B ω X ∧
       (∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n) ∧
       ∀ f, M.mem f W ↔ M.mem f B ∧ Dg_first_win_d hZF ω U₁ U₂ S f := by
-  obtain_dep ⟨F,finite⟩ := ZF.fseq_space_exists_l I hZF hw X
+  haveₛ⟨F,finite⟩ := ZF.fseq_space_exists_l I hZF hw X
   obtainₛ B, runs := ⟪ω ⟶ X⟫ using I
   obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
-  obtain_dep ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
+  haveₛ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
   balance via []
 
 variable (hZFC : M.Models ZFC)
@@ -131,7 +131,7 @@ theoremₛ td_outside_first_win_l {ω X U₁ U₂ Y F S x e}
     (hw) (fx : Fn0_d ω X x) (ef : Fn0_d ω U₁ e)
     (onto : M.IsSetSurjectiveOnto K e ω U₁) (space : Fseq_space_d K ω Y F) (tree : Tree_d F S)
     (outside : ¬ Td_projection_d hZ ω U₁ U₂ Y F S x) : Dg_first_win_d hZ ω U₁ U₂ S x := by
-  obtain_dep ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
+  haveₛ⟨V,H,L,G,J,B,W,O,game⟩ := dg_counter_l hZ hw U₁ U₂ x S
   balance via [(fillₛ game.first_wins_l via [])]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -191,12 +191,12 @@ theoremₛ Td_projection_d.space_l {ω U V Y F Z G S x}
     (projection : Td_projection_d hZF ω U V Y F S x) (hw : M.IsOmega ω)
     (old : Fseq_space_d I ω Y F) (space : Fseq_space_d I ω Z G) (tree : Tree_d G S) :
     Td_projection_d hZF ω U V Z G S x := by
-  obtain_dep ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
+  haveₛ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
   have cofinal : Tg_cofinal_branch_d hZF ω Y S q := by
     refine ⟨fq,?_⟩
     intro n hn
-    obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
-    obtain_dep ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) hm
+    haveₛ⟨m,sm,hm⟩ := hw.1.2 n hn
+    haveₛ⟨s,fs,rest,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) hm
     have sub := (ds_restrict_iff_l I fs (fn0_function_l (ZF.modelsKP hZF) fq).1).mp rest
     exact_pack ⟨m,s,sm.predecessor_mem,hm,branch s ((old s).mpr ⟨m,hm,fs⟩) sub,⟨fs.1,fs.2.1⟩,sub⟩
   balance via [(fillₛ cofinal.branch_l via [])]

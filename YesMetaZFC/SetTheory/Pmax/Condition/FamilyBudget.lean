@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.ConditionNative
 import YesMetaZFC.SetTheory.Stationary.CountableSharpTemplateTrees
 import YesMetaZFC.SetTheory.InaccessibleEnumeration
 import YesMetaZFC.SetTheory.Card.Properties.StrongLimitCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从总 Woodin 极限选择准备片段和同池参数树族 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -101,51 +102,50 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
     (Λm : M.mem Λ m) (meas : Measurable_d I m) (acc : Acc M.mem m)
     (b₀ : Baire_d I ω B₀) (k₀ : Tc_d B₀ K₀) (la : La_d K₀ A) (sub : M.MemberSubset A B₀) :
     ∃ d : Co_family_budget_d CM ω Ω Λ A, M.mem ξ d.η := by
-  obtain_dep ⟨η,ηΛ,ξη,wdη⟩ := cof ξ ξΛ
-  obtain_dep ⟨χ,χΛ,ηχ,wdχ⟩ := cof η ηΛ
-  obtain_dep ⟨ζ,ζΛ,χζ,wdζ⟩ := cof χ χΛ
-  obtain_dep ⟨δ,δΛ,ζδ,wdδ⟩ := cof ζ ζΛ
-  obtain_dep ⟨s,o,κ,seq,empty,row,δκ,upper⟩ := wd_bounded_sequence_l I Z hw hΛ δΛ cof
-  obtain_dep ⟨wχ,reg,strong,_,_,Ωχ⟩ := Prep.woodin_inaccessible_above_omega1_l CM hw hΩ wdχ
+  haveₛ⟨η,ηΛ,ξη,wdη⟩ := cof ξ ξΛ
+  haveₛ⟨χ,χΛ,ηχ,wdχ⟩ := cof η ηΛ
+  haveₛ⟨ζ,ζΛ,χζ,wdζ⟩ := cof χ χΛ
+  haveₛ⟨δ,δΛ,ζδ,wdδ⟩ := cof ζ ζΛ
+  haveₛ⟨s,o,κ,seq,empty,row,δκ,upper⟩ := wd_bounded_sequence_l I Z hw hΛ δΛ cof
+  haveₛ⟨wχ,reg,strong,_,_,Ωχ⟩ := Prep.woodin_inaccessible_above_omega1_l CM hw hΩ wdχ
   obtainₛ β from ZF.exists_hartogsNumber Z I χ
   obtainₛ id, ii := ⟪idₛ(χ)⟫ using I
   have χβ := (hβ.2 χ reg.isCardinal.1).mpr ⟨id,ii.1⟩
   obtainₛ Pχ, powχ := ⟪𝒫(χ)⟫
   have zeta := wdζ
-  obtain_dep ⟨_,_,_,_,regζ,strongζ,_,_⟩ := zeta
-  obtain_dep ⟨ν,νζ,f,ff⟩ := ZF.ordinal_small_bound_l I Z regζ.isCardinal.1 (strongζ.2 χ χζ Pχ powχ)
+  haveₛ⟨_,_,_,_,regζ,strongζ,_,_⟩ := zeta
+  haveₛ⟨ν,νζ,f,ff⟩ := ZF.ordinal_small_bound_l I Z regζ.isCardinal.1 (strongζ.2 χ χζ Pχ powχ)
   have oν := regζ.isCardinal.1.mem νζ
   have βζ : M.mem β ζ := by
     rcases oν.trichotomy Z.1 hβ.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp ν β) with eq | lt | gt
     · exact (Z.1.eq_of_same_members _ _ eq) ▸ νζ
-    · obtain_dep ⟨g,gg⟩ := (hβ.2 ν oν).mp lt
+    · haveₛ⟨g,gg⟩ := (hβ.2 ν oν).mp lt
       exact ((ZF.cardinalLess_powerSet Z I powχ).2 (ZF.equinumerous_of_cardinalLessOrEqual Z I
         (ZF.exists_singletonInjectionToPowerSet Z I powχ) (ZF.exists_compositionInjection Z I ff gg))).elim
     · balance [regζ.isCardinal.1.transitive]
   have βΛ := hΛ.transitive ζ ζΛ β βζ
   have wβ := (hΛ.mem βΛ).transitive χ χβ ω wχ
-  obtain_dep ⟨C,rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
+  haveₛ⟨C,rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
   haveₛ layer := ZFC.inaccessible_hereditary_l via []
-  obtain_dep ⟨c,R,src⟩ := il_smem_exists_l kp ⟨ω,ZF.v_ordinal_mem_l I Z rank wχ⟩
-  obtain_dep ⟨f,bf⟩ := fillₛ ZFC.inaccessible_enumeration_l via []
+  haveₛ⟨c,R,src⟩ := il_smem_exists_l kp ⟨ω,ZF.v_ordinal_mem_l I Z rank wχ⟩
+  haveₛ⟨f,bf⟩ := ZFC.inaccessible_enumeration_l via []
   obtainₛ g, bg := ⟪invₛ(f)⟫
   obtainₛ Pη, pow := ⟪𝒫(η)⟫
   have upper' i a (e : Rd_entry_d i a s) := meas.1.1.transitive Λ Λm a (upper i a e)
-  obtain_dep ⟨B,K,_,_,_,P,Q,F,Fω,_,_,U,E,Jω,ba,tc,_,_,_,pair,words,realWords,_,_,countU,_,_,pool,cntω,np,le,eSub,no,all⟩ :=
+  haveₛ⟨B,K,_,_,_,P,Q,F,Fω,_,_,U,E,Jω,ba,tc,_,_,_,pair,words,realWords,_,_,countU,_,_,pool,cntω,np,le,eSub,no,all⟩ :=
     cr_lr_template_trees_l CM hw seq empty row upper' meas acc δκ wdδ ζδ wdζ wβ βζ
   have eB : B = B₀ := Z.1.eq_of_same_members _ _ fun x => (ba.2 x).trans (b₀.2 x).symm
   have eK : K = K₀ := tc_unique_l Z.1 (eB ▸ tc) k₀
-  obtain_dep ⟨_,_,_,_,Wₐ,Tpos,Tneg,_,_,_,_,_,_,_,_,_,countA,treesA,pos,neg,proj,comp,templates⟩ :=
+  haveₛ⟨_,_,_,_,Wₐ,Tpos,Tneg,_,_,_,_,_,_,_,_,_,countA,treesA,pos,neg,proj,comp,templates⟩ :=
     all A (eK.symm ▸ la) (eB.symm ▸ sub)
-  obtain_dep ⟨_,_,_,_,Wₑ,Te,Se,_,_,_,_,_,_,_,_,_,countE,treesE,test,testNeg,projE,compE,templatesE⟩ :=
-    all E le eSub
+  haveₛ⟨_,_,_,_,Wₑ,Te,Se,_,_,_,_,_,_,_,_,_,countE,treesE,test,testNeg,projE,compE,templatesE⟩ := all E le eSub
   obtainₛ W, join := ⟪Wₐ ∪ Wₑ⟫
   have intoA {T} (h : M.mem T Wₐ) : M.mem T W := (join T).mpr (.inl h)
   have intoE {T} (h : M.mem T Wₑ) : M.mem T W := (join T).mpr (.inr h)
   have trees T (h : M.mem T W) := ((join T).mp h).elim (treesA T) (treesE T)
   have wV := ZF.v_ordinal_mem_l I Z rank wχ
   have bV := ZF.v_function_space_mem_l I Z rank reg.isLimitOrdinal wV (fun _ h => h) ba.2
-  obtain_dep ⟨ν,νχ,i,bi⟩ := ZF.hmem_size_l I Z ((layer B).mp bV)
+  haveₛ⟨ν,νχ,i,bi⟩ := ZF.hmem_size_l I Z ((layer B).mp bV)
   obtainₛ k, bk := ⟪ν ↪ χ⟫ using I via (reg.isCardinal.1.transitive ν νχ)
   exact ⟨{
     η := η, χ := χ, β := β, C := C, c := c, R := R, power := Pη,
@@ -164,15 +164,15 @@ theoremₛ co_family_budget_above_l {ω Ω Λ m B₀ K₀ A ξ} (hw : M.IsOmega 
     pos := intoA pos, neg := intoA neg, test := intoE test, test_neg := intoE testNeg,
     pos_eq := proj, test_eq := projE, complement := comp, test_complement := compE,
     templates := fun n φ => by
-      obtain_dep ⟨_,T,S,t,s,_,_,_,_,_,read⟩ := templates n φ
+      haveₛ⟨_,T,S,t,s,_,_,_,_,_,read⟩ := templates n φ
       refine_pack ⟨T,S,intoA t,intoA s,fun x h => (read.1 x h).1,?_⟩
       intro v vB
       balance via [read.2 v vB]
     test_templates := fun n φ => by
-      obtain_dep ⟨_,T,S,t,s,_,_,_,_,_,read⟩ := templatesE n φ
+      haveₛ⟨_,T,S,t,s,_,_,_,_,_,read⟩ := templatesE n φ
       refine_pack ⟨T,S,intoE t,intoE s,fun x h => (read.1 x h).1,?_⟩
       intro v vB
-      obtain_dep ⟨a,b,seq,bB,pack,pos,_,_,_⟩ := read.2 v vB
+      haveₛ⟨a,b,seq,bB,pack,pos,_,_,_⟩ := read.2 v vB
       balance via [] },ξη⟩
 
 theoremₛ co_family_budget_l .. (hw hΩ hΛ) (wΛ : M.mem ω Λ)
@@ -203,23 +203,23 @@ theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
     ∃ (v : Fin 29 → M.Domain) (s : M.Domain) (q : Co_prepared_q_d CM ω Ω A z X p₀ s x v),
       v 8 = z ∧ v 9 = κ ∧ v 10 = J ∧ v 25 = c ∧ v 26 = r ∧ readback q.D q.k.val (v 23) q.J.val q.A₀ := by
   let v : Fin 7 → M.Domain := fun i => [d.χ,d.C,d.B,d.Q,d.P,d.W,d.U].get i
-  obtain_dep ⟨S,_,members⟩ := ZF.finite_params_l I Z hw v
-  obtain_dep ⟨a,L,reg,_,layer,sL⟩ := ZFC.h_cover_l I CM hw S
-  obtain_dep ⟨θ,aθ,strong,cf⟩ := ZFC.strong_limit_cover_l I CM reg.isCardinal.1 d.regular
-  obtain_dep ⟨_,f⟩ := cf.hasCofinalSequence
+  haveₛ⟨S,_,members⟩ := ZF.finite_params_l I Z hw v
+  haveₛ⟨a,L,reg,_,layer,sL⟩ := ZFC.h_cover_l I CM hw S
+  haveₛ⟨θ,aθ,strong,cf⟩ := ZFC.strong_limit_cover_l I CM reg.isCardinal.1 d.regular
+  haveₛ⟨_,f⟩ := cf.hasCofinalSequence
   have lim := f.isLimitOrdinal
   obtainₛ K from ZF.h_exists_l I Z strong.1
-  obtain_dep ⟨T,ν,tc,νa,bound⟩ := (layer S).mp sL
+  haveₛ⟨T,ν,tc,νa,bound⟩ := (layer S).mp sL
   have sK : M.mem S K := (hK S).mpr ⟨T,ν,tc,lim.1.transitive a aθ ν νa,bound⟩
   have inside i : M.mem (v i) K := ZF.h_transitive_l I Z hK S sK _ ((members _).mpr ⟨i,rfl⟩)
   have χθ := Prep.h_ordinal_lt_of_mem_l CM strong.1 hK d.regular.isCardinal.1 (inside 0)
   have wθ := lim.1.transitive d.χ χθ ω d.omega_lt
-  obtain_dep ⟨b,U,dst₁⟩ := il_smem_exists_l kp ⟨ω,ZF.h_ordinal_l I Z lim hK wθ⟩
-  obtain_dep ⟨Θ,H,regΘ,wΘ,hH,kH⟩ := ZFC.h_cover_l I CM hw K
-  obtain_dep ⟨cΘ,RΘ,dst⟩ := il_smem_exists_l kp ⟨K,kH⟩
+  haveₛ⟨b,U,dst₁⟩ := il_smem_exists_l kp ⟨ω,ZF.h_ordinal_l I Z lim hK wθ⟩
+  haveₛ⟨Θ,H,regΘ,wΘ,hH,kH⟩ := ZFC.h_cover_l I CM hw K
+  haveₛ⟨cΘ,RΘ,dst⟩ := il_smem_exists_l kp ⟨K,kH⟩
   have tr := ZF.h_transitive_l I Z hH
   obtainₛ k from d.enumerate
-  obtain_dep ⟨h,s,e,e₀,cert,ej,images,fixed⟩ := co_family_history_l CM (C := d.C) (K := K) (H := H) (Q := d.Q) (P := d.P) (B := d.B)
+  haveₛ⟨h,s,e,e₀,cert,ej,images,fixed⟩ := co_family_history_l CM (C := d.C) (K := K) (H := H) (Q := d.Q) (P := d.P) (B := d.B)
     (W := d.W) (F := d.F) (Uₜ := d.U) (μ := d.χ) (ν := d.χ) (σ := d.β) (η := d.η)
     certify hw hΩ d.woodin d.regular d.layer d.source d.pow d.pow_size regΘ wΘ hH dst lim χθ hK dst₁ kH
     (inside 1) (inside 3) (tr _ kH _ (inside 4)) (inside 2)
@@ -227,7 +227,7 @@ theoremₛ co_prepare_budget_l {ω Ω Λ A z X R c κ J P₀ r x p₀}
     (tr _ (tr _ kH _ (inside 6))) d.count_measures d.pair d.words d.baire d.tree d.pool d.represent
     d.infinite d.measure_lt d.measure_lt d.real_size hk d.test d.real_words d.count_words d.n_pair
     d.test_eq d.nonanalytic orig (fun nS _ px pC => seed nS px pC)
-  obtain_dep ⟨q,keep,oldTrace⟩ := fillₛ co_family_prepared_l via [h, d.woodin, d.regular, d.omega_lt, d.strong,
+  haveₛ⟨q,keep,oldTrace⟩ := co_family_prepared_l via [h, d.woodin, d.regular, d.omega_lt, d.strong,
     d.layer, d.source, d.prepare_lt, d.first_lt, d.baire, d.words, d.pos, d.neg, d.pos_eq, d.complement, d.templates]
   have eq := rt_tuple_unique_l Z.1 h.original_code code
   subst p₀
@@ -249,7 +249,7 @@ theoremₛ co_pmax_prepare_budget_l {ω Ω Λ A z p} (d hw wf hΩ zero) (P : Co_
     have h : Co_parameter_witness_d hV.kp P.w ⟨P.k.val,hV.kappa_mem⟩ P.a x := hx
     rw [eq]
     exact h
-  obtain_dep ⟨v,s,q,hz,hk,hJ,hc,ha,_⟩ := co_prepare_budget_l CM d (fun s e => s.p = e) (fun D _ j _ _ => M.mem j D)
+  haveₛ⟨v,s,q,hz,hk,hJ,hc,ha,_⟩ := co_prepare_budget_l CM d (fun s e => s.p = e) (fun D _ j _ _ => M.mem j D)
     hw wf hΩ zero hV wD P.a.property x.property param P.code
     (fun ns px pC => by
       obtain ⟨s⟩ := fillₛ co_condition_collapse_seed_l via
@@ -266,7 +266,7 @@ theoremₛ co_pmax_prepare_lr_l ..
       ∃ code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁,
         Co_pmax_lt_d Z P (q.condition_l CM code) := by
   obtain ⟨d⟩ := fillₛ co_family_budget_l via [wf.apply m]
-  obtain_dep ⟨p₁,s,x,v,q,code,hz,hk,hJ,hc,ha⟩ := fillₛ co_pmax_prepare_budget_l via [d, P]
+  haveₛ⟨p₁,s,x,v,q,code,hz,hk,hJ,hc,ha⟩ := co_pmax_prepare_budget_l via [d, P]
   exact_pack ⟨p₁,s,x,v,q,code,by balance [q.lt_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

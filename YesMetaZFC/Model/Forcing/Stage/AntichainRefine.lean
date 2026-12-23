@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Stage.AntichainDense
 import YesMetaZFC.SetTheory.DependentChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 稠密细化保留原反链的大小
 
@@ -24,24 +25,24 @@ theoremₛ antichain_refine_l (O : Cond_order_d M B R z) {p D A} (hp : M.mem p B
   have denseE : Dense_d M B R z (fun c => M.mem c E) p := by
     intro q hq
     by_cases hit : ∃ a, M.mem a A ∧ Cmp_d M B R z q a
-    · obtain_dep ⟨a,ha,t,ht,ta⟩ := hit
-      obtain_dep ⟨r,hr,rd⟩ := dense t (below_trans_l O hp ht hq)
+    · haveₛ⟨a,ha,t,ht,ta⟩ := hit
+      haveₛ⟨r,hr,rd⟩ := dense t (below_trans_l O hp ht hq)
       have ra := O.trans r t a hr.1 ht.1 (anti.1 a ha).1 hr.2.2 ta
       refine ⟨r,below_trans_l O hq.1 hr ht,(member r).mpr ⟨rd,fun b hb compat => ?_⟩⟩
-      obtain_dep ⟨s,hs,sb⟩ := compat
+      haveₛ⟨s,hs,sb⟩ := compat
       have ab := anti.2 a b ha hb ⟨s,⟨hs.1,hs.2.1,O.trans s r a hs.1 hr.1 (anti.1 a ha).1 hs.2.2 ra⟩,sb⟩
       exact ab ▸ ra
-    · obtain_dep ⟨r,hr,rd⟩ := dense q hq
+    · haveₛ⟨r,hr,rd⟩ := dense q hq
       refine ⟨r,hr,(member r).mpr ⟨rd,fun a ha compat => ?_⟩⟩
-      obtain_dep ⟨s,hs,sa⟩ := compat
+      haveₛ⟨s,hs,sa⟩ := compat
       exact (hit ⟨a,ha,s,below_trans_l O hq.1 hs hr,sa⟩).elim
-  obtain_dep ⟨C,antiC,bound,maximal⟩ := antichain_dense_l hZFC O hp denseE
+  haveₛ⟨C,antiC,bound,maximal⟩ := antichain_dense_l hZFC O hp denseE
   let η : Env M 1 := ⟨fun _ => R,fun _ => R⟩
   let ψ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
   have sat a c : ψ.denote η a c ↔ Entry_d M c a R := readₛ entry_sat_l M hZFC.1 ..
-  obtain_dep ⟨F,fn,values⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := A) (Y := C) (by
+  haveₛ⟨F,fn,values⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := A) (Y := C) (by
     intro a ha
-    obtain_dep ⟨c,hc,r,hr,rc⟩ := maximal a (below a ha)
+    haveₛ⟨c,hc,r,hr,rc⟩ := maximal a (below a ha)
     have ca := ((member c).mp (bound c hc).1).2 a ha ⟨r,⟨hr.1,hr.2.1,rc⟩,hr.2.2⟩
     balance via [])
   have values a c (ac : Entry_d M a c F) := (sat a c).mp (values a c ac)

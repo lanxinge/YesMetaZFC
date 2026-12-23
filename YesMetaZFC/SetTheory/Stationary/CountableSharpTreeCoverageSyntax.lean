@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Order.TreeCertificateSyntax
 import YesMetaZFC.Model.Forcing.Ground.LocalExtension
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.TreeProjectionTransfer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 截面秩把实际小扩张中的投影覆盖收回地面 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -79,7 +80,7 @@ theoremₛ cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
       Tree_d (ρ.bound 58) (ρ.bound 60) ∧ Tree_d (ρ.bound 58) (ρ.bound 61) := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨hw,src,tr,cert,hwX,ha,empty,hs,above,reg,hered,sub,pV,qV,O,_,sh,gn,joint,base,proj,params,pos,neg⟩ :=
+  haveₛ⟨hw,src,tr,cert,hwX,ha,empty,hs,above,reg,hered,sub,pV,qV,O,_,sh,gn,joint,base,proj,params,pos,neg⟩ :=
     (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
   let link : Nr_link_d Z joint (ρ.bound 7) (ρ.bound 44) (ρ.bound 45) (ρ.bound 46) (ρ.bound 47) (ρ.bound 48)
       (ρ.bound 49) (ρ.bound 50) (ρ.bound 51) (ρ.bound 52) (ρ.bound 53) (ρ.bound 54) (ρ.bound 55) (ρ.bound 56)
@@ -96,8 +97,8 @@ theoremₛ cr_tree_input_extension_l (CM : M.Models ZFC) (ρ : Env M 62)
   have O₀ : Cond_order_d N p q p := image_cond_order_reflect_l (ZF.modelsKP native) Z.1 Subtype.val ni nf O
   have name := name_empty_l N (KP.exists_pair (ZF.modelsKP native)) p σ
     (fun v h => empty v.val ((image_member_l Subtype.val ni nf).mpr h))
-  obtain_dep ⟨b,gb⟩ := g.inhabited
-  obtain_dep ⟨j,check,jf,ji⟩ := check_map_l O Z g gb
+  haveₛ⟨b,gb⟩ := g.inhabited
+  haveₛ⟨j,check,jf,ji⟩ := check_map_l O Z g gb
   have ground t := (gval_check_map_l O Z g gb j check t (j t)).mpr rfl
   have cover := cr_signed_extension_cover_l CM src tr w p q σ a hw cert reg above hered sub pV O₀ name sh gn
     joint link params
@@ -121,10 +122,10 @@ private theoremₛ cr_tree_cover_countable_l (CM) (e : Nat → M.Domain) (onto :
     Formula.satisfies ρ cr_tree_cover_m := by
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,⟨b,hb,ne⟩,_⟩ :=
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,⟨b,hb,ne⟩,_⟩ :=
     (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
-  obtain_dep ⟨G,g,_⟩ := internal_generic_l O e onto hb ne
-  obtain_dep ⟨_,j,_,ji,jf,cover,hw,pair,space,pos,neg⟩ := cr_tree_input_extension_l CM ρ data g
+  haveₛ⟨G,g,_⟩ := internal_generic_l O e onto hb ne
+  haveₛ⟨_,j,_,ji,jf,cover,hw,pair,space,pos,neg⟩ := cr_tree_input_extension_l CM ρ data g
   let ZW := preserves_zf_l O Z g
   have hw' := image_omega_kp_l j ji jf Z (ZF.modelsKP ZW) hw
   apply (cr_tree_cover_sat_l Z ρ).mpr
@@ -174,16 +175,15 @@ theoremₛ cr_tree_cover_forces_l (CM ρ data)
     have h : Cr_tree_input_d Z (fun i : Fin 62 => ρ'.bound (i.castLE (by decide))) :=
       old.symm ▸ (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
     exact_pack ⟨h,hb,ne,names 0,names 1,names 2,names 3,names 4⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,_⟩ := (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,O,_⟩ := (cr_tree_input_sat_l Z (cr_tree_root_closed_l true) ρ).mp data
   have force := forces_of_countable_generics_l (Γ := ZFC) cr_tree_total_m cr_tree_total_m_freeClosed
     cr_cover_force_input_m cr_cover_force_input_m_freeClosed cr_cover_name_l
     (.bound 6) (.bound 7) (.bound 6) (.bound 62) (fun _ => rfl) rfl rfl rfl rfl
     (fun N ZN CN _ η O _ _ _ input G g gb ξ values => by
-      obtain_dep ⟨d,_,_,c₀,c₁,c₂,c₃,c₄⟩ :=
-        (cr_cover_force_input_sat_l ZN (cr_tree_root_closed_l true) η).mp input
+      haveₛ⟨d,_,_,c₀,c₁,c₂,c₃,c₄⟩ := (cr_cover_force_input_sat_l ZN (cr_tree_root_closed_l true) η).mp input
       let η₀ : Env N 62 := ⟨fun i => η.bound (i.castLE (by decide)),η.free⟩
       have data₀ := (cr_tree_input_sat_l ZN (cr_tree_root_closed_l true) η₀).mpr d
-      obtain_dep ⟨_,j,ground,_,_,cover,_⟩ := cr_tree_input_extension_l CN η₀ data₀ g
+      haveₛ⟨_,j,ground,_,_,cover,_⟩ := cr_tree_input_extension_l CN η₀ data₀ g
       have checks i : Check_d N (η.bound 62) (η₀.bound (cr_cover_args_l i)) ((cr_cover_name_l i).eval η) :=
         by revert i; rowₛ
       have eq i := (ground (η₀.bound (cr_cover_args_l i))).unique_l O ZN g

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderSegment
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaComposition
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaRange
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界初等图保持局部良序及最小见证
 -/
@@ -26,8 +27,8 @@ include oa lx ob ly op ol oq or' f
 theoremₛ order_segment_l {x} (xx : M.mem x X) :
     ∃ T D U E, M.mem x T ∧ Rw_end_d T D X L ∧ Rw_end_d U E Y P ∧
       Rd_entry_d T U j ∧ Rd_entry_d D E j := by
-  obtain_dep ⟨u, T, tx, D, ou, lt, xt⟩ := ja_order_cover_l Z oa lx xx
-  obtain_dep ⟨_, p, _, _, cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨u, ou, lt⟩
+  haveₛ⟨u, T, tx, D, ou, lt, xt⟩ := ja_order_cover_l Z oa lx xx
+  haveₛ⟨_, p, _, _, cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨u, ou, lt⟩
   have dx := (cert.2.2.1.mem_l M (ja_value_trans_l K lx) p.property).2
   chaseₛ [f.inject] at T as ⟨U, uy, tu⟩
   chaseₛ [f.inject] at D as ⟨E, ey, de⟩
@@ -35,12 +36,12 @@ theoremₛ order_segment_l {x} (xx : M.mem x X) :
   let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | U, E]
   have sat := (pr_order_seg_read_l Z oa lx sx (fun _ _ => Iff.rfl) ρ).mpr ⟨u, ou, lt⟩
   have out := f.sigma1_forward_l I pr_order_seg_sigma1_l pr_order_seg_closed_l ρ η (by rowₛ) sat
-  obtain_dep ⟨v, ov, lu⟩ := (pr_order_seg_read_l Z ob ly sy (fun _ _ => Iff.rfl) η).mp out
+  haveₛ⟨v, ov, lu⟩ := (pr_order_seg_read_l Z ob ly sy (fun _ _ => Iff.rfl) η).mp out
   exact ⟨T, D, U, E, xt, ra_order_inside_l K ou op lt ol tx, ra_order_inside_l K ov oq lu or' uy, tu, de⟩
 
 theoremₛ order_l {x y x' y'} (xx : Rd_entry_d x x' j) (yy : Rd_entry_d y y' j) :
     Rd_entry_d x y L ↔ Rd_entry_d x' y' P := by
-  obtain_dep ⟨_, _, _, _, yt, i, i', tu, de⟩ :=
+  haveₛ⟨_, _, _, _, yt, i, i', tu, de⟩ :=
     f.order_segment_l Z oa lx ob ly op ol oq or' sx sy (f.inject.1.input_mem_of_pairMember yy)
   rw [i.2 x y yt, i'.2 x' y' ((f.mem_l k sx sy yy tu).mp yt)]
   exact and_congr (f.mem_l k sx sy xx tu)
@@ -56,9 +57,9 @@ theoremₛ minimum_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
   have ty := ja_value_trans_l K ly
   have abs := f.base_l I k sx sy tx ty φ.delta0 φ.code.closed (ρ.push x) (η.push y) (Fin.cases xy par)
   refine ⟨(UnarySchema.denote_iff _ _ _).mpr (abs.mp ((UnarySchema.denote_iff _ _ _).mp val)), ?_⟩
-  obtain_dep ⟨T, D, U, E, xt, i, i', tu, de⟩ := f.order_segment_l Z oa lx ob ly op ol oq or' sx sy
+  haveₛ⟨T, D, U, E, xt, i, i', tu, de⟩ := f.order_segment_l Z oa lx ob ly op ol oq or' sx sy
     (f.inject.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨H, hx, test⟩ := ja_separation_l Z oa lx (f.inject.1.input_mem_of_pairMember tu) φ ρ
+  haveₛ⟨H, hx, test⟩ := ja_separation_l Z oa lx (f.inject.1.input_mem_of_pairMember tu) φ ρ
     (fun t => by chaseₛ)
   chaseₛ [f.inject] at H as ⟨G, _, hg⟩
   have out := (delta_separates_l I (f.base_l I k sx sy tx ty) φ ρ η par hg tu).mp test

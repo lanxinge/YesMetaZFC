@@ -33,10 +33,10 @@ theoremₛ Ew_section_d.roots_l (tn : M.TransitiveSet N) (tw : M.TransitiveSet W
       M.MemberSubset T₀ V' ∧ M.MemberSubset T₀ Y' ∧ M.MemberSubset T₀ Y ∧ M.mem ζ T₀ := by
   have big := emb.bounded_l k tn tw
   have outer : Ra_fin_map_d k N H W H' σ := by
-    obtain_dep ⟨_,_,_,_,a,b,r⟩ := emb
+    haveₛ⟨_,_,_,_,a,b,r⟩ := emb
     exact r.s0_l.fin_map_l k a b tn tw
-  obtain_dep ⟨D₀,cut⟩ := ra_cut_exists_l k H Y₀
-  obtain_dep ⟨D',_,dd⟩ := big.inject.1.2.2 D₀ (cn.2 _ (big.inject.1.input_mem_of_pairMember yy) _ cut)
+  haveₛ⟨D₀,cut⟩ := ra_cut_exists_l k H Y₀
+  haveₛ⟨D',_,dd⟩ := big.inject.1.2.2 D₀ (cn.2 _ (big.inject.1.input_mem_of_pairMember yy) _ cut)
   have cut' := outer.cut yy dd cut
   have map := (emb.section_l Z tn tw vv res).1
   have dz := (res.2 d ζ).mpr ⟨dv,(sec.same d dv ζ).mp sec.move⟩
@@ -50,16 +50,16 @@ theoremₛ Ew_section_d.roots_l (tn : M.TransitiveSet N) (tw : M.TransitiveSet W
     transferₛ from tv via big.delta using [vv] reading Formula.satisfies_isTransitive_iff
   have sub : M.MemberSubset T₀ V' := by
     intro y yt
-    obtain_dep ⟨_,_,v,uv,yv⟩ := (low y).mp yt
+    haveₛ⟨_,_,v,uv,yv⟩ := (low y).mp yt
     exact tv' v (map.inject.1.output_mem_of_pairMember uv) y yv
   have left : M.MemberSubset T₀ Y' := fun y yt => vy' _ (sub y yt)
   have right : M.MemberSubset T₀ Y := by
     rcases sec.endpoint with ⟨_,_,rfl⟩ | ⟨_,_,_,_,ag⟩
     · balance via []
     · exact ag.sub
-  obtain_dep ⟨_,Q,_,lev,elem,fin,same⟩ := sec.passive
+  haveₛ⟨_,Q,_,lev,elem,fin,same⟩ := sec.passive
   have qy : M.MemberSubset Q Y := by
-    obtain_dep ⟨_,_,_,_,_,dst,_⟩ := elem
+    haveₛ⟨_,_,_,_,_,dst,_⟩ := elem
     exact dst.2.1
   balance via []
 

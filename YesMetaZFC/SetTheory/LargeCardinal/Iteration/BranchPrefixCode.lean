@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchPrefixJoin
 import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把同枝有限检验转成阶段编号与代表编号 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -29,8 +30,8 @@ structure It_prefix_codes_d (ω o Q G B A₀ S₀ x E D H : M.Domain) : Prop whe
 
 private theoremₛ it_prefix_decode_unique_l {ω V E p u v}
     (inj : M.IsSetInjectionFromTo I E V ω) (h : It_prefix_decode_d E p u) (k : It_prefix_decode_d E p v) : u = v := by
-  obtain_dep ⟨i,n,a,pin,uia,an⟩ := h
-  obtain_dep ⟨j,m,b,pjm,vjb,bm⟩ := k
+  haveₛ⟨i,n,a,pin,uia,an⟩ := h
+  haveₛ⟨j,m,b,pjm,vjb,bm⟩ := k
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pin pjm
   have eq := inj.2 a b n an bm
   exact kpair_unique_l M Z.1 uia (eq.symm ▸ vjb)
@@ -43,18 +44,18 @@ theoremₛ It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x
   -- 读编号列的实际图时，公式交换编号和代表的角色。
   let ψ : BinarySchema 2 := { code := closedₛ set! (u n E H) ⟪⌜it_prefix_decoded_row_m⌝ₚ(E, H, n, u)⟫ }
   have sat n u : ψ.denote ρ n u ↔ It_prefix_decoded_row_d E H n u := readₛ it_prefix_decoded_row_sat_l Z ..
-  obtain_dep ⟨C,L,fn,read⟩ := ZFC.collect_choice_l I CM ψ ρ ω (by
+  haveₛ⟨C,L,fn,read⟩ := ZFC.collect_choice_l I CM ψ ρ ω (by
     intro n nw
     chaseₛ [test.function] at n as ⟨p,_,np⟩
-    obtain_dep ⟨u,pu,_⟩ := test.row n p np
+    haveₛ⟨u,pu,_⟩ := test.row n p np
     exact ⟨u,(sat n u).mpr ⟨p,np,pu⟩⟩)
   refine ⟨C,L,fn,?_,?_⟩
   · intro n u nu
-    obtain_dep ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
-    obtain_dep ⟨v,pv,ok⟩ := test.row n p np
+    haveₛ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
+    haveₛ⟨v,pv,ok⟩ := test.row n p np
     exact it_prefix_decode_unique_l Z inj pv pu ▸ ok
   · intro n m u v nm nu mv
-    obtain_dep ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
+    haveₛ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
     balance [test.link] via [(sat m v).mp (read m v mv)]
 
 /-- 统一对象编号在选择实数、树和枝以前固定。有限检验与编号列双向等价。 -/
@@ -71,19 +72,19 @@ theoremₛ it_prefix_codes_iff_l (CM) {ω T o Q G B A₀ S₀ x E V}
     have sat n p : φ.denote ρ n p ↔ It_prefix_coded_row_d E L n p := readₛ it_prefix_coded_row_sat_l Z ..
     have total n (nw : M.mem n ω) : ∃ p, M.mem p D ∧ φ.denote ρ n p := by
       chaseₛ [tests.function] at n as ⟨u,_,nu⟩
-      obtain_dep ⟨i,v,_,c,X,R,_,_,_,_,_,_,uv,ib,_,_,ic,mdl,_,_,_,_,_,_,fv,_⟩ := tests.row n u nu
+      haveₛ⟨i,v,_,c,X,R,_,_,_,_,_,_,uv,ib,_,_,ic,mdl,_,_,_,_,_,_,fv,_⟩ := tests.row n u nu
       have iw := (diagram.model_domain i).mpr ⟨c,ic⟩
       chaseₛ [inj, (cover i c X R ic mdl.1 v (fv.1 2))] at v as ⟨k,kw,vk⟩
-      obtain_dep ⟨p,ip⟩ := (I).total i k
+      haveₛ⟨p,ip⟩ := (I).total i k
       exact ⟨p,(pair p).mpr ⟨i,iw,k,kw,ip⟩,(sat n p).mpr ⟨u,nu,i,k,v,ip,uv,vk⟩⟩
-    obtain_dep ⟨H,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ total
+    haveₛ⟨H,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ total
     refine_pack ⟨D,H,pair,fn,?_,?_⟩
     · intro n p np
-      obtain_dep ⟨u,nu,pu⟩ := (sat n p).mp (read n p np)
+      haveₛ⟨u,nu,pu⟩ := (sat n p).mp (read n p np)
       exact ⟨u,pu,tests.row n u nu⟩
     · intro n m p q u v nm np mq pu qv
-      obtain_dep ⟨a,na,pa⟩ := (sat n p).mp (read n p np)
-      obtain_dep ⟨b,mb,qb⟩ := (sat m q).mp (read m q mq)
+      haveₛ⟨a,na,pa⟩ := (sat n p).mp (read n p np)
+      haveₛ⟨b,mb,qb⟩ := (sat m q).mp (read m q mq)
       exact tests.link n m u v nm (it_prefix_decode_unique_l Z inj pa pu ▸ na)
         (it_prefix_decode_unique_l Z inj qb qv ▸ mb)
   · rintro ⟨D,H,test⟩

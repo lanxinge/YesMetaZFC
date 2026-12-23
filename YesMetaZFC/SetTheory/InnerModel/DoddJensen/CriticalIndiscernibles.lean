@@ -43,13 +43,13 @@ theoremₛ shifts_l :
   have mv := mr.elim (fun e => e.symm ▸ rv) (ov.transitive r.val rv μ)
   have wr := mr.elim (fun e => e ▸ wm) (fun mr => lr.1.transitive μ mr ω wm)
   have wv := ov.transitive μ mv ω wm
-  obtain_dep ⟨T, P, E, atv, ce, swap⟩ := fillₛ out.swap_l via []
-  obtain_dep ⟨E', ce', tail⟩ := oc_tail_club_l k reg.isLimitOrdinal rv
-  obtain_dep ⟨H, club, both⟩ := oc_inter_club_l I Z hw wv reg ce ce'
+  haveₛ⟨T, P, E, atv, ce, swap⟩ := out.swap_l via []
+  haveₛ⟨E', ce', tail⟩ := oc_tail_club_l k reg.isLimitOrdinal rv
+  haveₛ⟨H, club, both⟩ := oc_inter_club_l I Z hw wv reg ce ce'
   have high x xh := ((tail x).mp ((both x).mp xh).2).2
-  obtain_dep ⟨L, O, N, F, G, prod, ops, codes, oa, na, cf, cg, fr, gr, chart⟩ :=
-    (fillₛ dj_core_truth_l via [reg.isLimitOrdinal])
-  obtain_dep ⟨R', rank⟩ := ZF.v_exists_l I Z ov
+  haveₛ⟨L, O, N, F, G, prod, ops, codes, oa, na, cf, cg, fr, gr, chart⟩ :=
+    dj_core_truth_l via [reg.isLimitOrdinal]
+  haveₛ⟨R', rank⟩ := ZF.v_exists_l I Z ov
   have sub : M.MemberSubset R.val R' := fun x xr =>
     (rk_image_mem_l W Z Subtype.val im.inj im.full vr rank ⟨x, R.property.transitive_l Z xr⟩).mp xr
   have ft := out.read_l C hw wk card cut atv rank cf (fun x xf => sub x (fr x xf))
@@ -70,12 +70,12 @@ theoremₛ shifts_l :
   have mx := mr.elim (fun eq => eq.symm ▸ rx) ((ov.mem xv).transitive r.val rx _)
   let i : D.Domain := ⟨x, v.property.transitive_l Z xv⟩
   let j : D.Domain := ⟨y, v.property.transitive_l Z yv⟩
-  obtain_dep ⟨B, bi⟩ := ZF.v_exists_l J W ((v_ordinal_l J vr).mem (show D.mem i v from xv))
-  obtain_dep ⟨g, base, rr, move, fix, above⟩ := swap i j B mx xy yv
+  haveₛ⟨B, bi⟩ := ZF.v_exists_l J W ((v_ordinal_l J vr).mem (show D.mem i v from xv))
+  haveₛ⟨g, base, rr, move, fix, above⟩ := swap i j B mx xy yv
     (.inl ((both x).mp xh).1) (.inl ((both y).mp yh).1) bi
   have ab := ZF.v_mem_l J W ar bi rx
   have below z (za : M.mem z A.val) := fix ⟨z, A.property.transitive_l Z za⟩ (v_transitive_l J bi A ab _ za)
-  obtain_dep ⟨f, res, elem⟩ := base.internal_l Z rr hw tr wa below model prod ops codes oa na ft gt chart
+  haveₛ⟨f, res, elem⟩ := base.internal_l Z rr hw tr wa below model prod ops codes oa na ft gt chart
   refine ⟨f, elem, (res.2 x y).mpr ⟨small x xh, move⟩, (res.2 A.val A.val).mpr ⟨ar', fix A ab⟩,
     fun z za => (res.2 z z).mpr ⟨v_transitive_l J vr A ar' ⟨z, A.property.transitive_l Z za⟩ za, below z za⟩, ?_⟩
   intro z zh loc
@@ -89,8 +89,7 @@ theoremₛ shifts_l :
 theoremₛ club_l :
     ∃ H, Oc_club_d v.val H ∧ (∀ i, M.mem i H → M.mem r.val i) ∧
       Mc_indiscernible_d I ω c R.val A.val A.val H := by
-  obtain_dep ⟨H, club, above, shifts⟩ :=
-    (fillₛ out.shifts_l via [])
+  haveₛ⟨H, club, above, shifts⟩ := out.shifts_l via []
   have sub : M.MemberSubset H R.val := fun i ih =>
     ZF.v_ordinal_mem_l J W vr (show D.mem ⟨i, v.property.transitive_l Z (club.1.1 i ih)⟩ v from club.1.1 i ih)
   exact ⟨H, club, above, shifts.indiscernible_l Z hw model sub

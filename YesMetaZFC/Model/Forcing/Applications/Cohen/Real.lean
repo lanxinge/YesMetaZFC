@@ -100,7 +100,7 @@ theoremₛ cohen_fresh_l (U) (hU : U.Proper_l)
   rw [cohen_val_l] at e
   have he n : U.mem (cohen_bit_l n) ↔ r n := by
     rw [← nat_mem_real_l.{0} (fun k => U.mem (cohen_bit_l k)) n, e, nat_mem_real_l]
-  obtain_dep ⟨p, hp, n, hn | hn⟩ := h
+  haveₛ⟨p, hp, n, hn | hn⟩ := h
   · exact U.not_neg_l hU ((he n).mpr hn.1) (U.upward hp hn.2)
   · exact hn.1 ((he n).mp (U.upward hp hn.2))
 
@@ -166,14 +166,14 @@ theoremₛ cohen_extension_l (r)
       (∀ n, val_l U.mem cohen_real_name_l ≠ real_set_l (r n)) ∧
       ∀ G H, (cohen_names_l r).mem G → (cohen_names_l r).mem H →
         Name_generic_l cohen_algebra_l U G H := by
-  obtain_dep ⟨U, hU, hp, h, hg⟩ := name_family_generic_l cohen_algebra_l
+  haveₛ⟨U, hU, hp, h, hg⟩ := name_family_generic_l cohen_algebra_l
     (cohen_family_l r) (cohen_node_enum_l r) (cohen_node_surjective_l r)
     (fun n q => cohen_avoid_l (r n) q ∧ D n q)
     (fun n => (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre.dense_inter_l
       (cohen_avoid_dense_l (r n)) (hD n) (cohen_avoid_lower_l (r n))) p
   refine_pack ⟨U, hU, hp, fun n => ?_, fun n => ?_, cohen_names_generic_l r U hg⟩
   · balance via [h n]
-  · obtain_dep ⟨q, hq, ha, _⟩ := h n
+  · haveₛ⟨q, hq, ha, _⟩ := h n
     exact cohen_fresh_l U hU.1 (r n) ⟨q, hq, ha⟩
 
 end YesMetaZFC.Model.Forcing

@@ -50,7 +50,7 @@ theoremₛ power (x) :
 theoremₛ collection (x) (r : SG_set.{u} → SG_set.{u} → Prop)
     (h : ∀ a, a ∈ x → ∃ b, r a b) :
     ∃ y : SG_set.{u}, ∀ a, a ∈ x → ∃ b, b ∈ y ∧ r a b := by
-  obtain_dep ⟨ι, f, hf⟩ := small_presentation x
+  haveₛ⟨ι, f, hf⟩ := small_presentation x
   obtain ⟨g, hg⟩ := Classical.axiomOfChoice (fun i => h (f i) ((hf _).mpr ⟨i, rfl⟩))
   obtain ⟨y, hy⟩ := small_collect g
   refine ⟨y, fun a ha => ?_⟩
@@ -90,7 +90,7 @@ theoremₛ union (x) :
           (mem_mk (G.at_node p.1.1) _).mpr ⟨p.1.2, p.2.2, rfl⟩⟩
       · rintro ⟨a, ha, hz⟩
         obtain ⟨n, hn, rfl⟩ := (mem_mk G a).mp ha
-        obtain_dep ⟨m, hm, h⟩ := (mem_mk (G.at_node n) z).mp hz
+        haveₛ⟨m, hm, h⟩ := (mem_mk (G.at_node n) z).mp hz
         exact ⟨⟨(n, m), hn, hm⟩, h⟩
 
 end YesMetaZFC.Model.SmallGraph.SG_set
@@ -127,7 +127,7 @@ theoremₛ choice (x)
   classical
   let A := {a : SG_set.{u} // a ∈ x}
   obtain ⟨g, hg⟩ := Classical.axiomOfChoice (fun a : A => hne a.1 a.2)
-  obtain_dep ⟨ι, f, hf⟩ := small_presentation x
+  haveₛ⟨ι, f, hf⟩ := small_presentation x
   let e (i : ι) : A := ⟨f i, (hf _).mpr ⟨i, rfl⟩⟩
   obtain ⟨c, hc⟩ := small_collect (fun i => g (e i))
   refine ⟨c, fun a ha => ⟨g ⟨a, ha⟩, ?_, ?_⟩⟩

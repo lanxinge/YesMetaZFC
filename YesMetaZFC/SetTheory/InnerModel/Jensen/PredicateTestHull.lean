@@ -54,10 +54,10 @@ theoremₛ Ra_tclosed_d.prev_l (t : Ra_base_d X) (fn)
   obtain ⟨sub,cl,op⟩ := closed
   refine ⟨sub,cl,?_⟩
   intro x xu y xy
-  obtain_dep ⟨p,pu,call⟩ := cl.sop_l k 3 xu xu
-  obtain_dep ⟨v,vu,pair⟩ := cl.pair_l k pu xu
-  obtain_dep ⟨q,qu,z,zu,num,tag⟩ := cl.tag_l k 0 vu
-  obtain_dep ⟨o,_,qo⟩ := jump.1.2.2 q (sub _ qu)
+  haveₛ⟨p,pu,call⟩ := cl.sop_l k 3 xu xu
+  haveₛ⟨v,vu,pair⟩ := cl.pair_l k pu xu
+  haveₛ⟨q,qu,z,zu,num,tag⟩ := cl.tag_l k 0 vu
+  haveₛ⟨o,_,qo⟩ := jump.1.2.2 q (sub _ qu)
   chaseₛ as yx : M.mem y X
   have val := ra_tm_build_l t.trans t.closed (sub p pu) (sub x xu) yx call (G := G) xy
   have ans := jump.eval_l (sub v vu) ⟨z,sub z zu,num,tag⟩ qo
@@ -82,7 +82,7 @@ theoremₛ Ra_tclosed_d.lower_l (hw : M.IsOmega ω) (t)
   · intro e empty _ _ g ne h
     exact same g h (Z.1.eq_of_same_members n e fun x => ⟨ne x,fun he => (empty x he).elim⟩)
   intro i iw ih j ij P Q g nj h
-  obtain_dep ⟨V,W,prev,jump⟩ := g.prev_l hw ij
+  haveₛ⟨V,W,prev,jump⟩ := g.prev_l hw ij
   have lower := h.prev_l Z t prev.functions_l.1 prev.unfold_l.2.1 jump
   rcases (hw.isOrdinal k).compare_eq_l Z.1 a.unfold_l.1 iw with rfl | ni | small
   · balance [same]

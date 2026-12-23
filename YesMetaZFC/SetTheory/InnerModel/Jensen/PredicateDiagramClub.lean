@@ -31,9 +31,9 @@ theoremₛ Rth_base_d.names_club_l (base : Rth_base_d k ω c X θ D) (full : Rth
     (du : M.mem d U) (defW : Ra_def_subset_d I ω c X d W) (miss : ¬ M.mem W U)
     (px : M.mem p X) (gen : ∀ y, M.mem y X → ∃ w, M.mem w U ∧ Rnm_name_d k X B p w y) :
     ∃ C, Ra_approach_d k κ ν U C := by
-  obtain_dep ⟨E,diag,amen⟩ := fillₛ base.diagram_l via []
+  haveₛ⟨E,diag,amen⟩ := base.diagram_l via []
   have tu := ja_value_trans_l K lu
-  obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z ⟨d,du⟩ (fun w h => ((diag w).mp h).1)
+  haveₛ⟨e,S,dst⟩ := spred_exists_l I Z ⟨d,du⟩ (fun w h => ((diag w).mp h).1)
   have low := diag.subset_l Z tu dst amen.1 ux hs gen hw tr (tu d du) defW
   balance [low.separate_or_club_l]
 
@@ -44,15 +44,15 @@ theoremₛ Rth_drop_d.names_l (ot : M.IsOrdinal θ) (drop : Rth_drop_d k ω c X 
       ∀ w, M.mem w U → ¬ Rnm_name_d k X B p w y := by
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
   · exact .inl yes
-  obtain_dep ⟨e,zero,ew⟩ := hw.1.1
-  obtain_dep ⟨G,σ,g⟩ := rth_level_exists_l Z hw ot c X e ew
+  haveₛ⟨e,zero,ew⟩ := hw.1.1
+  haveₛ⟨G,σ,g⟩ := rth_level_exists_l Z hw ot c X e ew
   have en := ((hw.isOrdinal k).mem drop.1.unfold_l.1).empty_mem_of_nonempty k ⟨m,mn⟩ zero
   have full := g.unfold_l.2.1.2 κ (drop.2.2 e en G σ g)
   refine .inr fun p px => Classical.byContradiction fun no => yes ?_
   apply (g.zero_l zero).names_club_l Z hw lim lu ht kn num ux old tr cl hs full du defW miss px
   intro y yx
   by_cases yu : M.mem y U
-  · obtain_dep ⟨w,wu,t,tu,num,tag⟩ := (ja_value_closed_l K lim.1 lu).1.tag_l k 0 yu
+  · haveₛ⟨w,wu,t,tu,num,tag⟩ := (ja_value_closed_l K lim.1 lu).1.tag_l k 0 yu
     exact ⟨w,wu,Ra_tag_d.literal_l k ⟨t,ux t tu,num,tag⟩⟩
   exact Classical.byContradiction fun h => no ⟨y,yx,yu,fun w wu code => h ⟨w,wu,code⟩⟩
 

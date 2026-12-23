@@ -66,23 +66,23 @@ theoremₛ rnm_packets_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_valu
   have tr := ja_value_trans_l K lx
   obtain ⟨ψ,hψ,cψ,read⟩ := rnm_index_l Z hs tr
   let η := envₛ[N₀ | p, f]
-  obtain_dep ⟨a,n,F,r,j,b,s,ha,jw,bw,fn,test⟩ :=
+  haveₛ⟨a,n,F,r,j,b,s,ha,jw,bw,fn,test⟩ :=
     pr_s1_query_l Z hw hs tr (fun _ h => h) px hψ cψ η (fun j => (η.bound j).property)
   have sx := rd_finite_seq_mem_l Z hw cl.1 px bw fn
-  obtain_dep ⟨H,amen,law⟩ := ja_s1_projection_l Z hw oa lx hs cl ha px jw sx
+  haveₛ⟨H,amen,law⟩ := ja_s1_projection_l Z hw oa lx hs cl ha px jw sx
   refine ⟨H,amen,?_⟩
   intro i y ix yx
-  obtain_dep ⟨q,qx,tag⟩ := cl.1.pair_l k ix yx
+  haveₛ⟨q,qx,tag⟩ := cl.1.pair_l k ix yx
   let z : N₀.Domain := ⟨q,qx⟩
   have sat := (law q qx).symm.trans ((test z).trans (read (η.push z)))
   constructor
   · rintro ⟨v,_,vh,u,_,t,tx,code,pair⟩
     obtain rfl := I.unique pair tag
-    obtain_dep ⟨_,_,_,_,w,wx,other,wi,val⟩ := sat.mp ⟨t,tx,v,code,vh⟩
+    haveₛ⟨_,_,_,_,w,wx,other,wi,val⟩ := sat.mp ⟨t,tx,v,code,vh⟩
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag other
     balance via []
   · rintro ⟨w,wx,wi,val⟩
-    obtain_dep ⟨t,tx,v,code,vh⟩ := sat.mpr ⟨i,ix,y,yx,w,wx,tag,wi,val⟩
+    haveₛ⟨t,tx,v,code,vh⟩ := sat.mpr ⟨i,ix,y,yx,w,wx,tag,wi,val⟩
     exact ⟨v,cl.1 .opair q t q qx tx qx v (rd_opair_value_l Z.1 code),vh,q,qx,t,tx,code,tag⟩
 
 end YesMetaZFC.SetTheory.InnerModel

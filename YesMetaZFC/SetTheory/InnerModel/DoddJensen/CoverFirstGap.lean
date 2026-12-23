@@ -76,8 +76,8 @@ theoremₛ predecessor_l {v} (vk : D.mem v r) (cv : D.IsCardinal J v)
   have wv' : D.mem w v := Eq.mpr (congrArg (fun x => M.mem x v.val) eq) wv
   have inf : D.IsInfiniteCardinal J w v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive w wv')⟩
   obtainₛ P, pow := ⟪𝒫(v)⟫ via W
-  obtain_dep ⟨_, bij⟩ := dj_core_gch_l C hw no w v P d wo inf pow next
-  obtain_dep ⟨_, inv⟩ := ZF.exists_inverseBijection W J bij
+  haveₛ⟨_, bij⟩ := dj_core_gch_l C hw no w v P d wo inf pow next
+  haveₛ⟨_, inv⟩ := ZF.exists_inverseBijection W J bij
   haveₛ big := KP.kp_injection_image_l via [k, im.inj, im.full, inv.1]
   apply Classical.byContradiction
   intro none
@@ -87,8 +87,8 @@ theoremₛ predecessor_l {v} (vk : D.mem v r) (cv : D.IsCardinal J v)
     have xv : M.MemberSubset x v.val := fun i ix => (pow y).mp xp ⟨i, y.property.transitive_l Z ix⟩ ix
     exact h.subLevel x (Classical.byContradiction fun xa => none ⟨x, y.property, xv, xa⟩)
   obtainₛ _, inc := ⟪P.val ↪ B⟫ using I via sub
-  obtain_dep ⟨_, bm⟩ := h.size
-  obtain_dep ⟨_, pm⟩ := ZF.exists_compositionInjection Z I inc bm
+  haveₛ⟨_, bm⟩ := h.size
+  haveₛ⟨_, pm⟩ := ZF.exists_compositionInjection Z I inc bm
   exact hd.not_cardinalLessOrEqual k (ZF.exists_compositionInjection Z I big pm)
 
 end Dj_lift_d

@@ -21,25 +21,32 @@ local_alias "I" => kp_pair_l k
 
 open Model.Forcing.Internal
 
-theoremₛ Ra_delta_map_d.well_founded_l (tr : M.TransitiveSet V) (ne : Nonempty {x // M.mem x V})
+/-- 只需源模型自己断言良基。将它的坍塌图送出，就得到外部良基性。 -/
+theoremₛ Ra_delta_map_d.inner_wf_l (tr : M.TransitiveSet V) (ne : Nonempty {x // M.mem x V})
     (l : (rt_model_l V ne).Models KP) (sep : Sep_schema_d (rt_model_l V ne))
     (map : Ra_delta_map_d k V W j) (de : Rd_entry_d D E j) (rs : Rd_entry_d R S j)
-    (wf : Wf_rel_d D R) : Wf_rel_d E S := by
+    (inner : Wf_rel_d (M := rt_model_l V ne) ⟨D,map.inject.1.input_mem_of_pairMember de⟩
+      ⟨R,map.inject.1.input_mem_of_pairMember rs⟩) : Wf_rel_d E S := by
   let N := rt_model_l V ne
   let a : N.Domain := ⟨D,map.inject.1.input_mem_of_pairMember de⟩
   let r : N.Domain := ⟨R,map.inject.1.input_mem_of_pairMember rs⟩
-  have inner : Wf_rel_d a r := image_wf_reflect_l Subtype.val (rt_model_full_l tr ne) wf
-  obtain_dep ⟨B,g,fn,graph,onto,tb⟩ := wc_collapse_l l sep inner
+  haveₛ⟨B,g,fn,graph,onto,tb⟩ := wc_collapse_l l sep inner
   have col : Wc_map_d a r B g := ⟨tb,fn,fun x hx =>
     ((onto x).mp hx).imp fun q h => ⟨(fn.bound_l h).1,h⟩,
     fun p _ x _ px y _ => (graph.2 p x px).2.2 y⟩
   have old : Wc_map_d D R B.val g.val :=
     wc_image_l l.1 Z.1 Subtype.val (fun _ _ e => Subtype.ext e) (rt_model_full_l tr ne) col
-  obtain_dep ⟨U,_,bu⟩ := map.inject.1.2.2 B.val B.property
-  obtain_dep ⟨f,_,gf⟩ := map.inject.1.2.2 g.val g.property
+  haveₛ⟨U,_,bu⟩ := map.inject.1.2.2 B.val B.property
+  haveₛ⟨f,_,gf⟩ := map.inject.1.2.2 g.val g.property
   have new : Wc_map_d E S U f := by
     transferₛ from old via map.delta using [de,rs,bu,gf,wc_map_delta_l] reading wc_map_sat_l
   exact new.well_founded_l k
+
+theoremₛ Ra_delta_map_d.well_founded_l (tr : M.TransitiveSet V) (ne : Nonempty {x // M.mem x V})
+    (l : (rt_model_l V ne).Models KP) (sep : Sep_schema_d (rt_model_l V ne))
+    (map : Ra_delta_map_d k V W j) (de : Rd_entry_d D E j) (rs : Rd_entry_d R S j)
+    (wf : Wf_rel_d D R) : Wf_rel_d E S := by
+  exact map.inner_wf_l Z tr ne l sep de rs (image_wf_reflect_l Subtype.val (rt_model_full_l tr ne) wf)
 
 theoremₛ Ra_power_cut_d.well_founded_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     (lb : M.IsLimitOrdinal b) (lv : Ja_value_d A b V) (ht : Ra_height_d b V)

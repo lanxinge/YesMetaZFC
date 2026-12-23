@@ -7,7 +7,7 @@ CI 在 Linux x86-64 和 ARM64 上为指定提交和 Lean 工具链分别生成 `
 
 | 类型 | 内容 | 适用场景 |
 | --- | --- | --- |
-| `lean`（默认） | 全部模块的 `.olean`、`.ilean`、C/LLVM 文件和 Lake 记录，以及导入预编译战术所需的对象文件、插件和共享库 | 编辑器、阅读证明、继续形式化开发 |
+| `lean`（默认） | 全部模块的 `.olean`、`.ilean`、C/LLVM 文件和 Lake 记录，以及检索层所需的导出对象文件和共享库 | 编辑器、阅读证明、继续形式化开发 |
 | `full` | `lean` 的内容，加全库的原生对象文件、静态库和共享库 | 原生链接及完整开发环境 |
 
 两个类型都包含本项目的 `LICENSE` 和 `NOTICE`，以及 `share/YesMetaZFC/third-party/lean4/`
@@ -65,6 +65,9 @@ python scripts/lean_cache.py restore --kind full /path/to/YesMetaZFC-<target>.ta
 `lakefile.toml` 已配置 `releaseRepo` 和 `preferReleaseBuild`。其他项目将本库作为依赖时，
 如果对应提交的缓存标签在本地可见，Lake 可以按其原生 Release 机制获取完整包；例如依赖
 `cache-<完整提交 SHA>` 标签。仓库根项目的显式下载仍使用上面的 `get` 命令。
+
+预编译对象和共享库的路径由 Lake 查询。两类缓存都包含 `ProofSearch` 的导出对象和链接结果。
+批量前端仅在本地显式选择 `--reuse` 时构建，不随数学库缓存分发。
 
 ## CI 与长期存放
 

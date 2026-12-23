@@ -25,14 +25,14 @@ theoremₛ ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N} (hω : M.IsOmega �
   · letₛ A := ⟪n ∈ ω | ∀ s, s :[_] n ⟶ N → ∃ B ∈ D, s :[_] n ⟶ B⟫ using I
     exact ⟨A, hA⟩
   · intro z hz s hs
-    obtain_dep ⟨B, hb⟩ := hne
+    haveₛ⟨B, hb⟩ := hne
     exact ⟨B, hb, hs.1, hs.2.1, fun i hi => (hz i hi).elim⟩
   · intro n hn ih m hm s hs
     letₛ t := ⟪s ↾ n⟫ using I
-    obtain_dep ⟨B, hb, hB⟩ := ih t (ht.isSetFunctionFromTo hs (fun i hi => (hm i).mpr (.inl hi)))
+    haveₛ⟨B, hb, hB⟩ := ih t (ht.isSetFunctionFromTo hs (fun i hi => (hm i).mpr (.inl hi)))
     chaseₛ [hs, hm.predecessor_mem] at n as ⟨x, hxN, hnx⟩
-    obtain_dep ⟨C, hc, hxC⟩ := (union x).mp hxN
-    obtain_dep ⟨E, he, hBE, hCE⟩ := directed B C hb hc
+    haveₛ⟨C, hc, hxC⟩ := (union x).mp hxN
+    haveₛ⟨E, he, hBE, hCE⟩ := directed B C hb hc
     refine ⟨E, he, hs.1, hs.2.1, fun i hi => ?_⟩
     chaseₛ [hs] at i as ⟨y, _, hiy⟩
     refine ⟨y, ?_, hiy⟩
@@ -45,7 +45,7 @@ theoremₛ ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N} (hω : M.IsOmega �
 theoremₛ ZF.fc_directed_union_l (hZF) {ω T K D N} (hω hne union directed)
     (closed : ∀ B, M.mem B D → Fc_closed_d I ω T K B) : Fc_closed_d I ω T K N := by
   rintro x ⟨n, s, t, p, hn, hs, ht, hp, hpx⟩
-  obtain_dep ⟨B, hb, hsB⟩ := fillₛ fc_directed_fseq_l via []
+  haveₛ⟨B, hb, hsB⟩ := fc_directed_fseq_l via []
   exact (union x).mpr ⟨B, hb, closed B hb x ⟨n, s, t, p, hn, hsB, ht, hp, hpx⟩⟩
 
 /-- 固定 A 后，只从变化种子 B 取一条内部有限参数列来生成闭包。 -/
@@ -62,33 +62,33 @@ theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
   have build {n s} (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n B) :
       ∃ P L, M.IsRangeOf I P s ∧ Fc_seed_d I ω X T K A P L := by
     obtainₛ P, hp := ⟪ranₛ(s)⟫
-    obtain_dep ⟨L, hl⟩ := fc_seed_exists_l I hZF hω hK hAX
+    haveₛ⟨L, hl⟩ := fc_seed_exists_l I hZF hω hK hAX
       (fun x hx => ((hp x).mp hx).elim (fun i hix => hBX x (by chaseₛ)))
     exact ⟨P, L, hp, hl⟩
   letₛ D := ⟪L ∈ (𝒫(X) as P) | Fc_finite_seed_d(ω, X, T, K, A, B, L)⟫ using I with raw
   have spec L : M.mem L D ↔ Fc_finite_seed_d I ω X T K A B L := by
     refine (raw L).trans ⟨And.right, fun h => ?_⟩
-    obtain_dep ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := h
+    haveₛ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := h
     exact_pack ⟨(hP L).mpr hl.2.2.1, n, s, P₁, hn, hs, hp₁, hl⟩
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
   have empty : M.IsSetFunctionFromTo I z z B :=
     ⟨(Structure.IsSequenceOfLength.empty I hz).2.1, (Structure.IsSequenceOfLength.empty I hz).2.2,
       fun i hi => (hz i hi).elim⟩
-  obtain_dep ⟨P₀, L₀, hp₀, hl₀⟩ := build hzω empty
+  haveₛ⟨P₀, L₀, hp₀, hl₀⟩ := build hzω empty
   have hL₀ : M.mem L₀ D := (spec L₀).mpr ⟨z, z, P₀, hzω, empty, hp₀, hl₀⟩
   have directed L M₀ (hl : M.mem L D) (hm : M.mem M₀ D) :
       ∃ E, M.mem E D ∧ M.MemberSubset L E ∧ M.MemberSubset M₀ E := by
-    obtain_dep ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := (spec L).mp hl
-    obtain_dep ⟨m, t, P₂, hm, ht, hp₂, hm₀⟩ := (spec M₀).mp hm
-    obtain_dep ⟨k, u, hk, _, hu, pr, tl⟩ := ZF.fseq_join_l I hZF hω hn hm hs ht
-    obtain_dep ⟨P₃, E, hp₃, he⟩ := build hk hu
+    haveₛ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := (spec L).mp hl
+    haveₛ⟨m, t, P₂, hm, ht, hp₂, hm₀⟩ := (spec M₀).mp hm
+    haveₛ⟨k, u, hk, _, hu, pr, tl⟩ := ZF.fseq_join_l I hZF hω hn hm hs ht
+    haveₛ⟨P₃, E, hp₃, he⟩ := build hk hu
     refine ⟨E, (spec E).mpr ⟨k, u, P₃, hk, hu, hp₃, he⟩, fc_seed_mono_l I hl he ?_,
       fc_seed_mono_l I hm₀ he ?_⟩
     · intro x hx
-      obtain_dep ⟨i, hix⟩ := (hp₁ x).mp hx
+      haveₛ⟨i, hix⟩ := (hp₁ x).mp hx
       exact (hp₃ x).mpr ⟨i, ((pr.2 i x).mp hix).2⟩
     · intro x hx
-      obtain_dep ⟨i, hix⟩ := (hp₂ x).mp hx
+      haveₛ⟨i, hix⟩ := (hp₂ x).mp hx
       balance via [(tl.2 i x).mp hix, hp₃]
   obtainₛ Y, union := ⟪⋃D⟫
   have closed : Fc_closed_d I ω T K Y := by
@@ -98,13 +98,13 @@ theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
   have hAY : M.MemberSubset A Y := fun x hx => (union x).mpr ⟨L₀, hL₀, hl₀.1 x hx⟩
   have hBY : M.MemberSubset B Y := by
     intro x hx
-    obtain_dep ⟨one, succ, hone⟩ := hω.1.2 z hzω
+    haveₛ⟨one, succ, hone⟩ := hω.1.2 z hzω
     obtainₛ s, hs, read := ⟪one ↦ x⟫ using I via hx
-    obtain_dep ⟨P₁, L, hp₁, hl⟩ := build hone hs
+    haveₛ⟨P₁, L, hp₁, hl⟩ := build hone hs
     exact (union x).mpr ⟨L, (spec L).mpr ⟨one, s, P₁, hone, hs, hp₁, hl⟩,
       hl.2.1 x ((hp₁ x).mpr ⟨z, (read z x).mpr ⟨succ.predecessor_mem, rfl⟩⟩)⟩
   have below L (hl : Fc_finite_seed_d I ω X T K A B L) : M.MemberSubset L N := by
-    obtain_dep ⟨n, s, P₁, _, hs, hp₁, hl⟩ := hl
+    haveₛ⟨n, s, P₁, _, hs, hp₁, hl⟩ := hl
     exact hl.2.2.2.2 N hN.1 (fun x hx => ((hp₁ x).mp hx).elim
       (fun i hix => hN.2.1 x (by chaseₛ))) hN.2.2.2.1
   intro x

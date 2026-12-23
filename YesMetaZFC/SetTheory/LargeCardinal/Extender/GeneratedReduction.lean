@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.GeneratedHull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 去掉生成元上界以外的坐标
 
@@ -38,7 +39,7 @@ theoremₛ Eg_hull_d.generators_l (h : Eg_hull_d ω X j d χ B) (ol : M.IsOrdina
   intro x xl
   apply Classical.byContradiction
   intro bad
-  obtain_dep ⟨γ,gt,least⟩ := KP.mem_minimal_exists_d k ⟨x,(cut x).mpr ⟨xl,bad⟩⟩
+  haveₛ⟨γ,gt,least⟩ := KP.mem_minimal_exists_d k ⟨x,(cut x).mpr ⟨xl,bad⟩⟩
   obtain ⟨gl,out⟩ := (cut γ).mp gt
   have sub : M.MemberSubset γ B := fun z zg => Classical.byContradiction fun miss =>
     least z ((cut z).mpr ⟨ol.transitive γ gl z zg,miss⟩) zg
@@ -52,33 +53,32 @@ theoremₛ Eg_hull_d.generators_l (h : Eg_hull_d ω X j d χ B) (ol : M.IsOrdina
 theoremₛ Eg_span_d.reduce_l (ty : M.TransitiveSet Y) (cd : M.MemberSubset χ d')
     (ol high)
     (rep : Eg_span_d ω X j d L y) : Eg_span_d ω X j d χ y := by
-  obtain_dep ⟨B,h⟩ := fillₛ eg_hull_l via []
-  obtain_dep ⟨n,nw,q,inj,val⟩ := rep
+  haveₛ⟨B,h⟩ := eg_hull_l via []
+  haveₛ⟨n,nw,q,inj,val⟩ := rep
   exact (h.read y).mp (fillₛ h.apply_l via [inj.1.mono_target_l (fillₛ h.generators_l via [])])
 
 omit hw emb crit in
 include Z in
-/-- 只在取值越出 C 时才改值，所得代表函数仍在源内。 -/
+/-- 把部分函数补成 C 值全函数，保留原来所有落入 C 的值。 -/
 theoremₛ Eg_source_d.retarget_l (nw : M.mem n ω) (sp : Ep_space_d d n D)
-    (cx : M.mem C X) (ne : ∃ z, M.mem z C) (fx : M.mem f X) (fn₀ : Fn0_d D X f) :
+    (cx : M.mem C X) (ne : ∃ z, M.mem z C) (fx : M.mem f X) (fn : M.IsSetFunction I f) :
     ∃ g, M.mem g X ∧ Fn0_d D C g ∧
       ∀ x, M.mem x D → ∀ z, M.mem z C → Rd_entry_d x z f → Rd_entry_d x z g := by
-  have fn := fn0_function_l k fn₀
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ set! (x y f C) ⟪⌜eg_preserve_m⌝ₚ(f, C, x, y)⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
   let e := envₛ[f, C]
   have sat v x : φ.toBinarySchema.denote e v x ↔ Eg_preserve_d f C x v := readₛ eg_preserve_sat_l Z.1 ..
-  obtain_dep ⟨g,gx,hg,read⟩ := src.uniform_l Z nw sp cx φ e (by rowₛ) (by
+  haveₛ⟨g,gx,hg,read⟩ := src.uniform_l Z nw sp cx φ e (by rowₛ) (by
     intro x xd
-    obtain_dep ⟨u,_,xu⟩ := fn.2.2 x xd
-    by_cases uc : M.mem u C
-    · exact ⟨u,uc,(sat u x).mpr fun v _ xv => fn.1.2 _ _ _ xu xv⟩
-    · obtain_dep ⟨z,zc⟩ := ne
-      exact ⟨z,zc,(sat z x).mpr fun v vc xv => (uc ((fn.1.2 _ _ _ xv xu) ▸ vc)).elim⟩)
+    by_cases hit : ∃ u, M.mem u C ∧ Rd_entry_d x u f
+    · haveₛ⟨u,uc,xu⟩ := hit
+      exact ⟨u,uc,(sat u x).mpr fun v _ xv => fn.2 _ _ _ xu xv⟩
+    haveₛ⟨z,zc⟩ := ne
+    exact ⟨z,zc,(sat z x).mpr fun v vc xv => (hit ⟨v,vc,xv⟩).elim⟩)
   refine ⟨g,gx,hg,?_⟩
   intro x xd v vc xv
-  obtain_dep ⟨u,_,xu⟩ := hg.2.1 x xd
+  haveₛ⟨u,_,xu⟩ := hg.2.1 x xd
   exact ((sat u x).mp (read x u xu) v vc xv) ▸ xu
 
 omit crit in
@@ -94,10 +94,10 @@ theoremₛ Eg_at_d.restrict_l (image : Rd_entry_d d d' j) (nw) (seed : Fn0_d n d
     have bad : Num_d 0 c' := by
       transferₛ from zero via emb.delta using [cc,num0_delta_l,num0_closed_l 0 (.bound 0 : Term 1) rfl] reading num0_sat_l
     exact bad y yc
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := fillₛ src.spaces_l via []
-  obtain_dep ⟨f,fx,fun',f',ff,qy⟩ := rep
-  obtain_dep ⟨g,gx,hg,law⟩ := fillₛ src.retarget_l via [fun'.at_l Z.1 sp]
-  obtain_dep ⟨g',_,gg⟩ := emb.inject.1.2.2 g gx
+  haveₛ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l via []
+  haveₛ⟨f,fx,fun',f',ff,qy⟩ := rep
+  haveₛ⟨g,gx,hg,law⟩ := src.retarget_l Z nw sp cx ne fx (fn0_function_l k (fun'.at_l Z.1 sp)).1
+  haveₛ⟨g',_,gg⟩ := emb.inject.1.2.2 g gx
   have lift : Eg_agree_d D' c' f' g' := by
     transferₛ from law via emb.delta using [dd,cc,ff,gg,eg_agree_delta_l] reading eg_agree_sat_l
   exact ⟨g,gx,⟨D,sp,hg⟩,g',gg,lift q ((sp' q).mpr seed) y yc qy⟩
@@ -105,7 +105,7 @@ theoremₛ Eg_at_d.restrict_l (image : Rd_entry_d d d' j) (nw) (seed : Fn0_d n d
 /-- γ 在临界点像以下且已由更低坐标表示，便不是生成元。 -/
 theoremₛ Eg_span_d.not_generator_l (gd : M.mem γ d') (rep : Eg_span_d ω X j d γ γ) :
     ¬ Eg_generator_d ω X j d γ := by
-  obtain_dep ⟨n,nw,q,inj,val⟩ := rep
+  haveₛ⟨n,nw,q,inj,val⟩ := rep
   have seed := inj.1.mono_target_l (crit.ordinal_image.transitive γ gd)
   exact fun no => no ⟨n,nw,q,inj,val.restrict_l Z hw src emb crit.image nw seed crit.image gd⟩
 
@@ -114,14 +114,14 @@ theoremₛ Eg_span_d.low_function_l (ty cd ol high)
     (ob : M.IsOrdinal β) (lv : Ja_value_d A β V) (agree : Ra_agree_d d V X)
     (cv : M.mem C V) (cc yc) (rep : Eg_span_d ω X j d L y) :
     ∃ n q f, M.mem n ω ∧ Co_inj0_d n χ q ∧ M.mem f V ∧ Ep_fun_d d C n f ∧ Ee_value_d j q f y := by
-  obtain_dep ⟨n,nw,q,inj,at'⟩ := fillₛ rep.reduce_l via []
-  obtain_dep ⟨f,fx,fun',val⟩ := at'.restrict_l Z hw src emb crit.image nw (inj.1.mono_target_l cd) cc yc
-  obtain_dep ⟨D,dv,space⟩ := ja_finite_space_l Z hw ob lv agree.index nw
+  haveₛ⟨n,nw,q,inj,at'⟩ := rep.reduce_l via []
+  haveₛ⟨f,fx,fun',val⟩ := at'.restrict_l Z hw src emb crit.image nw (inj.1.mono_target_l cd) cc yc
+  haveₛ⟨D,dv,space⟩ := ja_finite_space_l Z hw ob lv agree.index nw
   have sp : Ep_space_d d n D := fun u => (space u).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
-  obtain_dep ⟨P,pv,prod⟩ := ja_prod_l k (ja_value_closed_l K ob lv).1 dv cv
+  haveₛ⟨P,pv,prod⟩ := ja_prod_l k (ja_value_closed_l K ob lv).1 dv cv
   have sub : M.MemberSubset f P := by
     intro p pf
-    obtain_dep ⟨x,xd,z,zc,tag⟩ := (fun'.at_l Z.1 sp).1 p pf
+    haveₛ⟨x,xd,z,zc,tag⟩ := (fun'.at_l Z.1 sp).1 p pf
     exact (prod p).mpr ⟨x,xd,z,zc,tag⟩
   exact ⟨n,q,f,nw,inj,agree.subset_l k (ja_value_closed_l K ob lv).1 src.closed pv fx sub,fun',val⟩
 

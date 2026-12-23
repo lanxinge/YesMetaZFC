@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 迭代历史的逐阶段唯一性
 
@@ -26,8 +27,8 @@ private theoremₛ dj_map_agree_l (k) {G G' i j f}
     (g : M.IsSetFunction (kp_pair_l k) G) (g' : M.IsSetFunction (kp_pair_l k) G')
     (ij : It_map_d G i j f) (ij' : It_map_d G' i j f) :
     ∀ u, It_map_d G i j u ↔ It_map_d G' i j u := by
-  obtain_dep ⟨p, pp, pf⟩ := ij
-  obtain_dep ⟨p', pp', pf'⟩ := ij'
+  haveₛ⟨p, pp, pf⟩ := ij
+  haveₛ⟨p', pp', pf'⟩ := ij'
   have agree := dj_value_agree_l k g g' pf (kpair_unique_l M k.1 pp' pp ▸ pf')
   intro u
   exact ⟨fun ⟨q, qp, qu⟩ => ⟨p, pp, (agree u).mp (kpair_unique_l M k.1 qp pp ▸ qu)⟩,
@@ -42,12 +43,12 @@ private theoremₛ dj_arrows_eq_l (k) {L L' G G'}
   intro p f
   constructor
   · intro pf
-    obtain_dep ⟨i, j, ij⟩ := l p ((d p).mpr ⟨f, pf⟩)
-    obtain_dep ⟨q, iq, qf⟩ := (same i j f).mp ⟨p, ij, pf⟩
+    haveₛ⟨i, j, ij⟩ := l p ((d p).mpr ⟨f, pf⟩)
+    haveₛ⟨q, iq, qf⟩ := (same i j f).mp ⟨p, ij, pf⟩
     exact kpair_unique_l M k.1 iq ij ▸ qf
   · intro pf
-    obtain_dep ⟨i, j, ij⟩ := l' p ((d' p).mpr ⟨f, pf⟩)
-    obtain_dep ⟨q, iq, qf⟩ := (same i j f).mpr ⟨p, ij, pf⟩
+    haveₛ⟨i, j, ij⟩ := l' p ((d' p).mpr ⟨f, pf⟩)
+    haveₛ⟨q, iq, qf⟩ := (same i j f).mpr ⟨p, ij, pf⟩
     exact kpair_unique_l M k.1 iq ij ▸ qf
 
 private theoremₛ dj_prefix_rows_l (k)
@@ -81,12 +82,12 @@ variable {M : Structure.{u}}
 
 theoremₛ map_bound_l {k : M.Models KP} {α L Q G i j f : M.Domain}
     (h : It_rel_diagram_d (kp_pair_l k) α L Q G) (hf : It_map_d G i j f) : Rd_entry_d i j L := by
-  obtain_dep ⟨r, tag, rf⟩ := hf
+  haveₛ⟨r, tag, rf⟩ := hf
   exact ⟨r, tag, (h.map_domain r).mpr ⟨f, rf⟩⟩
 
 theoremₛ map_l {k} {α L Q G i j}
     (h) (ij : Rd_entry_d i j L) : ∃ f, It_map_d G i j f := by
-  obtain_dep ⟨r, tag, hr⟩ := ij
+  haveₛ⟨r, tag, hr⟩ := ij
   balance via [h.map_domain]
 
 theoremₛ model_l {k} {α L Q G i}
@@ -131,10 +132,10 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
       (dj_linear_order_read_l k g.diagram.order (fun i j hi hj => g.linear i hi j hj)).symm
   have progress j (hj : M.mem j α) (ih : ∀ i, M.mem i j → Dj_row_eq_d i Q G K U Q' G' K' U') :
       Dj_row_eq_d j Q G K U Q' G' K' U' := by
-    obtain_dep ⟨b, Y, V, d, S, st⟩ := h.at_l hj
-    obtain_dep ⟨b', Y', V', d', S', st'⟩ := g.at_l hj
-    obtain_dep ⟨_, B, mod⟩ := h.stages j b Y V d S st
-    obtain_dep ⟨_, B', mod'⟩ := fillₛ g.stages .. st'
+    haveₛ⟨b, Y, V, d, S, st⟩ := h.at_l hj
+    haveₛ⟨b', Y', V', d', S', st'⟩ := g.at_l hj
+    haveₛ⟨_, B, mod⟩ := h.stages j b Y V d S st
+    haveₛ⟨_, B', mod'⟩ := g.stages .. st'
     obtain ⟨eb, eY, eV, old⟩ : b = b' ∧ Y = Y' ∧ V = V' ∧
         (∀ i f, M.mem i j → (It_map_d G i j f ↔ It_map_d G' i j f)) := by
       rcases (hα.mem hj).classify Z.1 with zero | ⟨i, oi, suc⟩ | lim
@@ -142,27 +143,27 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
         obtain ⟨gb, gY, gV⟩ := fillₛ g.root via []
         exact ⟨hb.trans gb.symm, hY.trans gY.symm, hV.trans gV.symm, fun i _ hi => (zero i hi).elim⟩
       · have hi := hα.transitive j hj i suc.predecessor_mem
-        obtain_dep ⟨a, X, W, c, R, prev⟩ := h.at_l hi
+        haveₛ⟨a, X, W, c, R, prev⟩ := h.at_l hi
         have row := ih i suc.predecessor_mem
         have prev' : Dj_at_d Q' K' U' i a X W c R :=
           ⟨(row.2.1 a).mp prev.1, (row.2.2.1 W).mp prev.2.1, (row.1 c).mp prev.2.2.1, prev.2.2.2⟩
-        obtain_dep ⟨f, ij, sf⟩ := fillₛ h.successor via []
-        obtain_dep ⟨f', ij', sf'⟩ := fillₛ g.successor via []
+        haveₛ⟨f, ij, sf⟩ := h.successor via []
+        haveₛ⟨f', ij', sf'⟩ := g.successor via []
         obtain ⟨eb, eY, eV, ef⟩ := sf.unique_l Z sf'
         subst f'
         refine ⟨eb, eY, eV, fun x v hx => ?_⟩
         have hxα := hα.transitive j hj x hx
         have xi : Rd_entry_d x i L := (dj_linear_order_read_l k h.diagram.order (fun i j hi hj => h.linear i hi j hj)).mpr
           ⟨hxα, hi, ((suc x).mp hx).elim Or.inr (fun e => Or.inl (Z.1.eq_of_same_members x i e))⟩
-        obtain_dep ⟨u, xu⟩ := h.diagram.map_l xi
+        haveₛ⟨u, xu⟩ := h.diagram.map_l xi
         have xu' := (row.2.2.2 x u).mp xu
         have xj := h.diagram.order.trans x i j xi (h.diagram.map_bound_l ij)
-        obtain_dep ⟨t, xt⟩ := h.diagram.map_l xj
-        obtain_dep ⟨t', xt'⟩ := g.diagram.map_l ((sameL x j).mp xj)
+        haveₛ⟨t, xt⟩ := h.diagram.map_l xj
+        haveₛ⟨t', xt'⟩ := g.diagram.map_l ((sameL x j).mp xj)
         have eq := (h.diagram.comp_graph_l xu ij xt).unique_l Z.1 (g.diagram.comp_graph_l xu' ij' xt')
         exact dj_map_agree_l k h.diagram.map_function g.diagram.map_function xt (eq.symm ▸ xt') v
-      · obtain_dep ⟨l, q, gr, a, u, P, pref, succ, legs⟩ := fillₛ h.limit via []
-        obtain_dep ⟨l', q', gr', a', u', P', pref', succ', legs'⟩ := fillₛ g.limit via []
+      · haveₛ⟨l, q, gr, a, u, P, pref, succ, legs⟩ := h.limit via []
+        haveₛ⟨l', q', gr', a', u', P', pref', succ', legs'⟩ := g.limit via []
         have sub : M.MemberSubset j α := fun i hi => hα.transitive j hj i hi
         have ⟨dh, _⟩ := pref.rel_diagram_l k h.diagram (fun i j hi hj => h.linear i hi j hj) lim.1 sub
         have ⟨dg, _⟩ := pref'.rel_diagram_l k g.diagram (fun i j hi hj => g.linear i hi j hj) lim.1 sub
@@ -181,8 +182,8 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
     have stage := (smdl0_iff_l k).mp st.2.2.2
     have stage' := (smdl0_iff_l k).mp st'.2.2.2
     have reflex := h.diagram.order.refl j hj
-    obtain_dep ⟨u, uu⟩ := h.diagram.map_l reflex
-    obtain_dep ⟨v, vv⟩ := g.diagram.map_l ((sameL j j).mp reflex)
+    haveₛ⟨u, uu⟩ := h.diagram.map_l reflex
+    haveₛ⟨v, vv⟩ := g.diagram.map_l ((sameL j j).mp reflex)
     have idu := dj_id_graph_l h.diagram uu st.2.2.1 stage
     have idv := dj_id_graph_l g.diagram vv st'.2.2.1 stage'
     have ur := (fillₛ h.diagram.relation via [st.2.2.1, st.2.2.1]).1.1.1.1
@@ -206,7 +207,7 @@ theoremₛ Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L'
   intro j hj
   apply Classical.byContradiction
   intro n
-  obtain_dep ⟨i, hi, least⟩ := KP.mem_minimal_exists_d k ⟨j, (bad j).mpr ⟨hj, n⟩⟩
+  haveₛ⟨i, hi, least⟩ := KP.mem_minimal_exists_d k ⟨j, (bad j).mpr ⟨hj, n⟩⟩
   have ⟨hiα, ni⟩ := (bad i).mp hi
   exact ni (progress i hiα fun l li => Classical.byContradiction fun e =>
     least l ((bad l).mpr ⟨hα.transitive i hiα l li, e⟩) li)
@@ -246,7 +247,7 @@ theoremₛ Dj_history_d.compare_prefix_l (Z)
     (h)
     (g : Dj_history_d (ZF.modelsKP Z) D₀ X₀ U₀ β l q r a u)
     (sub : M.MemberSubset β α) : Dj_prefix_d β L Q G K U l q r a u := by
-  obtain_dep ⟨l', q', r', a', u', p⟩ := dj_prefix_exists_l Z β L Q G K U
+  haveₛ⟨l', q', r', a', u', p⟩ := dj_prefix_exists_l Z β L Q G K U
   have g' := h.prefix_l g.diagram.order.ordinal sub p
   obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := g'.unique_l Z g
   exact p

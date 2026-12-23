@@ -17,8 +17,7 @@ theoremₛ ZFC.fc_hull_bound_l (Z : M.Models ZFC) {ω κ X T D K A H}
     (aκ : M.CardinalLessOrEqual I A κ) (h : Fc_hull_d I ω X T K A H) :
     M.CardinalLessOrEqual I H κ := by
   let z := ZFC.models_zf_l Z
-  obtain_dep ⟨_, Q, N, _, fQ, zero, step, un, hull⟩ :=
-    ZF.fc_hull_chain_l I z hw fn (fun x hx => h.2.1 x (h.1 x hx))
+  haveₛ⟨_, Q, N, _, fQ, zero, step, un, hull⟩ := ZF.fc_hull_chain_l I z hw fn (fun x hx => h.2.1 x (h.1 x hx))
   have eq := fc_hull_unique_l I z.1 hull h
   subst N
   have bound : ∀ i, M.mem i ω → ∀ B, M.PairMember I i B Q → M.CardinalLessOrEqual I B κ := by

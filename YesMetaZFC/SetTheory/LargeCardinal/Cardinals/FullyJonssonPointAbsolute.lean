@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonSyntax
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Source.Theory
 import YesMetaZFC.SetTheory.CumulativeFinite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完全 Jónsson 点及有限元闭性在共同幂集层中的绝对性
 
@@ -41,12 +42,12 @@ theoremₛ fj_graph_power_l {κ V P D B f} (limit : M.IsLimitOrdinal κ)
   have pair := sc_v_pair_l (ZF.modelsKP hZF) limit rank
   apply (power f).mpr
   intro p hp
-  obtain_dep ⟨a, b, code⟩ := fn.1.1 p hp
+  haveₛ⟨a, b, code⟩ := fn.1.1 p hp
   have ha := subD a (fn.input_mem_of_pairMember ⟨p, code, hp⟩)
   have hb := subB b (fn.output_mem_of_pairMember ⟨p, code, hp⟩)
-  obtain_dep ⟨s, hs, ps⟩ := pair a a ha ha
-  obtain_dep ⟨t, ht, pt⟩ := pair a b ha hb
-  obtain_dep ⟨q, hq, pq⟩ := pair s t hs ht
+  haveₛ⟨s, hs, ps⟩ := pair a a ha ha
+  haveₛ⟨t, ht, pt⟩ := pair a b ha hb
+  haveₛ⟨q, hq, pq⟩ := pair s t hs ht
   have cq : KPair_d M q a b := ⟨s, t, fun z => (ps z).trans ⟨fun h => h.elim id id, Or.inl⟩, pt, pq⟩
   exact kpair_unique_l M hZF.1 cq code ▸ hq
 
@@ -94,7 +95,7 @@ theoremₛ fj_closed_absolute_l {ω κ V P} (hω : M.IsOmega ω) (limit)
   rw [hw]
   constructor
   · intro closed n s x hn fn edge
-    obtain_dep ⟨_, _, _, hsV⟩ := fillₛ ZF.v_finite_function_l via [fn.mono_target_l I subZ]
+    haveₛ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l via [fn.mono_target_l I subZ]
     have hnP := into n (vt ω omegaV n hn)
     have hxP := (rd_entry_transitive_l trans (ft.eval ρ).property edge).2
     exact closed ⟨n, hnP⟩ ⟨s, into s hsV⟩ ⟨x, hxP⟩ hn fn edge

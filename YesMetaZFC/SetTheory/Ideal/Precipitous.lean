@@ -80,28 +80,28 @@ theoremₛ nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J}
   letₛ (point) B := ⟪n ∈ ω ↦ A ∈ U | ∃ W, Rd_entry_d(n, W, F) ∧ A ∈ W ∧ A ∈ U⟫ using I with hB, readB
   case value =>
     intro n hn
-    obtain_dep ⟨W, hWn⟩ := hSeq.2.2.1 n hn
+    haveₛ⟨W, hWn⟩ := hSeq.2.2.1 n hn
     have hW := hSeq.2.2.2.2.1 n W hn hWn
-    obtain_dep ⟨A, C, hAW, hCpos, hCA, _⟩ := hW.2.2.2 S hW.1 (fun _ h => h)
+    haveₛ⟨A, C, hAW, hCpos, hCA, _⟩ := hW.2.2.2 S hW.1 (fun _ h => h)
     have hAU := hu.1.2.2.1 C A ((hpos C).mpr hCpos) hCA (hW.2.1 A hAW).1.1
     refine_pack ⟨A, hAU, ⟨W, hWn, hAW, hAU⟩, fun D ⟨V, hVn, hDV, hDU⟩ => ?_⟩
     have eq := hSeq.2.2.2.1 n W V hWn hVn
     subst V
-    obtain_dep ⟨T, hTU, hTA, hTD⟩ := hu.1.2.2.2 A D hAU hDU
+    haveₛ⟨T, hTU, hTA, hTD⟩ := hu.1.2.2.2 A D hAU hDU
     exact hW.unique_parent_l ((hpos T).mp hTU) hAW hDV hTA hTD
   have hB0 : Fn0_d ω U B := fn0_of_function_l K hB
-  obtain_dep ⟨x, _, hxB⟩ := ed_countable_l hωκ hu.2.1 hc B hB0
+  haveₛ⟨x, _, hxB⟩ := ed_countable_l hωκ hu.2.1 hc B hB0
   refine_pack ⟨B, fun p hp => ?_, fun n hn => hB0.2.1 n hn |>.imp fun A h => h.2,
     fun n A₁ A₂ h₁ h₂ => hB0.2.2 n (hB0.bound_l h₁).1 A₁ (hB0.bound_l h₁).2 A₂ (hB0.bound_l h₂).2 h₁ h₂,
     fun n W A hn hWn hnA => ?_, fun n m An Am hn hm hnAn hmAm => ?_,
     ⟨x, fun n A hn hnA => hxB n A hn hnA⟩⟩
   · balance via [hB0.1 p hp]
-  · obtain_dep ⟨W', hW', hAW', _⟩ := ((readB n A).mp hnA).2
+  · haveₛ⟨W', hW', hAW', _⟩ := ((readB n A).mp hnA).2
     have heq : W' = W := by balance [hSeq.2.2.2.1]
     balance [heq]
-  · obtain_dep ⟨Wn, hWn, hAnWn, _⟩ := ((readB n An).mp hnAn).2
-    obtain_dep ⟨Wm, hWm, hAmWm, hAmU⟩ := ((readB m Am).mp hmAm).2
-    obtain_dep ⟨A', hA'Wn, hAmA'⟩ := hSeq.2.2.2.2.2 n m Wn Wm Am hn hm hWn hWm hAmWm
+  · haveₛ⟨Wn, hWn, hAnWn, _⟩ := ((readB n An).mp hnAn).2
+    haveₛ⟨Wm, hWm, hAmWm, hAmU⟩ := ((readB m Am).mp hmAm).2
+    haveₛ⟨A', hA'Wn, hAmA'⟩ := hSeq.2.2.2.2.2 n m Wn Wm Am hn hm hWn hWm hAmWm
     have hPart := hSeq.2.2.2.2.1 n Wn hn hWn
     chaseₛ [hu.1.2.2, hPart.2]
 
@@ -112,8 +112,8 @@ theoremₛ measurable_dual_precipitous_l {𝒞 : OrderedPairConvention} (I : �
       Id_nonprincipal_d κ J ∧ Id_complete_d κ κ J ∧ Id_normal_d κ J ∧ Id_precipitous_d ω κ J := by
   have hZF := ZFDC.models_zf_l hZFDC
   have ⟨_, ω, _, hω, hωκ, _, _, _⟩ := hm
-  obtain_dep ⟨U, hu, hn, hc, hnorm⟩ := measurable_normal_l I hZFDC hm
-  obtain_dep ⟨J, hDual⟩ := id_dual_of_filter_exists_l hZF κ U
+  haveₛ⟨U, hu, hn, hc, hnorm⟩ := measurable_normal_l I hZFDC hm
+  haveₛ⟨J, hDual⟩ := id_dual_of_filter_exists_l hZF κ U
   have hId := (id_dual_ideal_iff_filter_l hZF hDual hu.1.1).mp ⟨hu.1, hu.2.1⟩
   haveₛ hNonp := id_dual_nonprincipal_l via []
   haveₛ hComp := id_dual_complete_l via []
@@ -147,7 +147,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
   have hF : Fn0_d ω PP_D F := by
     refine ⟨fun p hp => ?_, fun n hn => hSeq.2.2.1 n hn |>.imp fun W h => ⟨(hPP_D W).mpr ?_, h⟩,
       fun n _ W₁ _ W₂ _ h₁ h₂ => hSeq.2.2.2.1 n W₁ W₂ h₁ h₂⟩
-    · obtain_dep ⟨n, W, hn, hkp⟩ := hSeq.2.1 p hp
+    · haveₛ⟨n, W, hn, hkp⟩ := hSeq.2.1 p hp
       refine_pack ⟨n, hn, W, (hPP_D W).mpr fun A hA => ?_, hkp⟩
       exact (hP_D A).mpr ((hSeq.2.2.2.2.1 n W hn ⟨p, hkp, hp⟩).2.1 A hA).1.1
     · intro A hA
@@ -172,7 +172,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
     refine (hT t).trans ?_
     constructor
     · rintro ⟨ht, x, p, n, A, hpD, hkp_t, hkp_p, hxA⟩
-      obtain_dep ⟨x', hx'D, p', _, hkp_t'⟩ := (hProd_T t).mp ht
+      haveₛ⟨x', hx'D, p', _, hkp_t'⟩ := (hProd_T t).mp ht
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_t hkp_t'
       chaseₛ
     · rintro ⟨x, p, n, A, Wn, hxD, hn, hnWn, hAWn, hxA, hkp_p, hkp_t⟩
@@ -184,7 +184,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
   have hwT : Wf_rel_d T R_T := by
     apply wf_of_no_desc_l hZF hDC
     intro d hd_fn hd_desc
-    obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+    haveₛ⟨o, ho, hoω⟩ := hω.1.1
     letₛ F_ωT := ⟪ω ⟶ T⟫ using I
     have hFωT_fn f : M.mem f F_ωT ↔ Fn0_d ω T f :=
       (hF_ωT f).trans ⟨fn0_of_function_l K, fn0_function_l K⟩
@@ -204,9 +204,9 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
         exact_pack ⟨d', (hFωT_fn d').mpr hd'0, fun i _ j _ hm x' y' hx' hy' => hdesc i j x' y' hm hx' hy',
           u, x, A, p, ho_u, hkp_p, hkp_u⟩
     chaseₛ as hSω_ne : ∃ n, M.mem n S_ω
-    obtain_dep ⟨n₀, hn₀S, hn₀_min⟩ := (hω.isOrdinal K).wellOrder.least S_ω
+    haveₛ⟨n₀, hn₀S, hn₀_min⟩ := (hω.isOrdinal K).wellOrder.least S_ω
       (fun n hn => ((specSω n).mp hn).1) hSω_ne
-    obtain_dep ⟨hn₀ω, d', hd', hdesc', u₀, x₀, A₀, p₀, ho_u₀, hkp_p₀, hkp_u₀⟩ := (specSω n₀).mp hn₀S
+    haveₛ⟨hn₀ω, d', hd', hdesc', u₀, x₀, A₀, p₀, ho_u₀, hkp_p₀, hkp_u₀⟩ := (specSω n₀).mp hn₀S
     have hu₀T : M.mem u₀ T := (hd'.bound_l ho_u₀).2
     rcases Internal.omega_cases_l K hω hn₀ω with hn₀_empty | ⟨m, hmω, hn₀m⟩
     · have hn₀o : n₀ = o := E.eq_of_same_members n₀ o fun z => iff_of_false (hn₀_empty z) (ho z)
@@ -218,10 +218,10 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
           have hzo : z = o := E.eq_of_same_members z o fun x => iff_of_false (hz x) (ho x)
           balance [hzo]
         · intro k hk ⟨u, A, p, hku, hkp_p, hkp_u⟩ k' hkk'
-          obtain_dep ⟨s, hsk, hsω⟩ := hω.1.2 k hk
+          haveₛ⟨s, hsk, hsω⟩ := hω.1.2 k hk
           have hk'ω : M.mem k' ω := E.eq_of_same_members k' s (fun z => (hkk' z).trans (hsk z).symm) ▸ hsω
           chaseₛ [hd'] at k' as ⟨u', _, hk'u'⟩
-          obtain_dep ⟨_, _, x', p₁, p₂, m, n, B, A', hkp_u', hkp_u'', hkp_p₁, hkp_p₂, hmn, _⟩ :=
+          haveₛ⟨_, _, x', p₁, p₂, m, n, B, A', hkp_u', hkp_u'', hkp_p₁, hkp_p₂, hmn, _⟩ :=
             (specRT u' u).mp (hdesc' k k' u u' hkk' hku hk'u')
           obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_u'' hkp_u
           obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p₂ hkp_p
@@ -231,9 +231,9 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
         ∃ u p, Rd_entry_d(k, u, d') ∧ KPair_d(p, k, A) ∧ KPair_d(u, x₀, p)⟫ using I with hB_seq, readB
       case value =>
         intro k hk
-        obtain_dep ⟨u, A, p, hku, hkp_p, hkp_u⟩ := hAllK_raw k hk
+        haveₛ⟨u, A, p, hku, hkp_p, hkp_u⟩ := hAllK_raw k hk
         refine_pack ⟨A, ?_, ⟨u, p, hku, hkp_p, hkp_u⟩, ?_⟩
-        · obtain_dep ⟨_, _, k', A', Wn', _, _, hn'Wn, hA'Wn, _, hkp_p', hkp_u'⟩ :=
+        · haveₛ⟨_, _, k', A', Wn', _, _, hn'Wn, hA'Wn, _, hkp_p', hkp_u'⟩ :=
             (specT u).mp (hd'.bound_l hku).2
           obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u hkp_u'
           obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p hkp_p'
@@ -245,21 +245,20 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
         fun k W A hk hkW hkA => ?_, fun k m Ak Am hk hmk hkAk hmAm => ?_, ⟨x₀, fun k A hk hkA => ?_⟩⟩)
       · balance via [hB0.1 p hp]
       · chaseₛ
-      · obtain_dep ⟨u_k, p_k, hku, hkp_pk, hkp_uk⟩ := ((readB k Ak).mp hkAk).2
-        obtain_dep ⟨u_m, p_m, hmu, hkp_pm, hkp_um⟩ := ((readB m Am).mp hmAm).2
-        obtain_dep ⟨_, _, x₁, p₁, p₂, m', k', B', A', hkp_um', hkp_uk', hkp_p₁, hkp_p₂, _, hBA'⟩ :=
+      · haveₛ⟨u_k, p_k, hku, hkp_pk, hkp_uk⟩ := ((readB k Ak).mp hkAk).2
+        haveₛ⟨u_m, p_m, hmu, hkp_pm, hkp_um⟩ := ((readB m Am).mp hmAm).2
+        haveₛ⟨_, _, x₁, p₁, p₂, m', k', B', A', hkp_um', hkp_uk', hkp_p₁, hkp_p₂, _, hBA'⟩ :=
           (specRT u_m u_k).mp (hdesc' k m u_k u_m hmk hku hmu)
         chaseₛ
       · chaseₛ
-    · obtain_dep ⟨_, p₀', n₀', A₀', Wn₀, hx₀D, _, hn₀Wn₀, hA₀Wn₀, hx₀A₀, hkp_p₀', hkp_u₀'⟩ :=
+    · haveₛ⟨_, p₀', n₀', A₀', Wn₀, hx₀D, _, hn₀Wn₀, hA₀Wn₀, hx₀A₀, hkp_p₀', hkp_u₀'⟩ :=
         (specT u₀).mp hu₀T
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_u₀ hkp_u₀'
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p₀ hkp_p₀'
-      obtain_dep ⟨Wm, hmWm⟩ := hSeq.2.2.1 m hmω
-      obtain_dep ⟨A_prev, hAprevWm, hA₀Aprev⟩ :=
-        hSeq.2.2.2.2.2 m n₀ Wm Wn₀ A₀ hmω hn₀m hmWm hn₀Wn₀ hA₀Wn₀
-      obtain_dep ⟨p_prev, hkp_pprev⟩ := I.total m A_prev
-      obtain_dep ⟨u_prev, hkp_uprev⟩ := I.total x₀ p_prev
+      haveₛ⟨Wm, hmWm⟩ := hSeq.2.2.1 m hmω
+      haveₛ⟨A_prev, hAprevWm, hA₀Aprev⟩ := hSeq.2.2.2.2.2 m n₀ Wm Wn₀ A₀ hmω hn₀m hmWm hn₀Wn₀ hA₀Wn₀
+      haveₛ⟨p_prev, hkp_pprev⟩ := I.total m A_prev
+      haveₛ⟨u_prev, hkp_uprev⟩ := I.total x₀ p_prev
       have hu_prevT : M.mem u_prev T := (specT u_prev).mpr
         ⟨x₀, p_prev, m, A_prev, Wm, hx₀D, hmω, hmWm, hAprevWm, hA₀Aprev x₀ hx₀A₀,
           hkp_pprev, hkp_uprev⟩
@@ -275,7 +274,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
           rintro u₂ (⟨_, rfl⟩ | ⟨j₂, _, hkj₂, _⟩)
           · rfl
           · exact False.elim (hk0 j₂ hkj₂.predecessor_mem)
-        · obtain_dep ⟨u, huT, hju⟩ := hd'.2.1 j hjω
+        · haveₛ⟨u, huT, hju⟩ := hd'.2.1 j hjω
           refine_pack ⟨u, huT, .inr ⟨j, hjω, hkj, hju⟩, ?_⟩
           rintro u₂ (⟨hk0, _⟩ | ⟨j₂, hj₂ω, hkj₂, hju₂⟩)
           · exact False.elim (hk0 j hkj.predecessor_mem)
@@ -307,7 +306,7 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
         exact (hω.isOrdinal K).wellOrder.linear.irrefl n₀ hn₀ω hn₀m.predecessor_mem
       · exact (hω.isOrdinal K |>.mem hn₀ω).wellOrder.linear.irrefl m hn₀m.predecessor_mem
           ((hω.isOrdinal K |>.mem hmω).transitive n₀ hn₀m_lt m hn₀m.predecessor_mem)
-  obtain_dep ⟨α, rk, hαOrd, hrk_fn, _, hrk_wr⟩ := wr_exists_l I hZF hwT
+  haveₛ⟨α, rk, hαOrd, hrk_fn, _, hrk_wr⟩ := wr_exists_l I hZF hwT
   letₛ θ := ⟪succₛ(α)⟫
   have hθOrd : M.IsOrdinal θ := KP.successor_isOrdinal K hαOrd hθ
   have hαθ : M.mem α θ := hθ.predecessor_mem
@@ -319,16 +318,16 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
     g ∈ F_Dθ ∧ ∃ n A, KPair_d(q, n, A) ∧ ∀ x y, Rd_entry_d(x, y, g) ↔ x ∈ D ∧ ((x ∈ A ∧ ∃ p t, KPair_d(p, n, A) ∧ KPair_d(t, x, p) ∧ Rd_entry_d(t, y, rk)) ∨ (x ∉ A ∧ y = α))⟫ using I with hG, readG
   case total =>
     intro q hq
-    obtain_dep ⟨n, A, Wn, hnω, hnWn, hAWn, hkp_q⟩ := (specDom q).mp hq
+    haveₛ⟨n, A, Wn, hnω, hnWn, hAWn, hkp_q⟩ := (specDom q).mp hq
     letₛ (point) g := ⟪x ∈ D ↦ y ∈ θ |
       x ∈ D ∧ ((x ∈ A ∧ ∃ p t, KPair_d(p, n, A) ∧ KPair_d(t, x, p) ∧ Rd_entry_d(t, y, rk)) ∨ (x ∉ A ∧ y = α))⟫ using I with hg, readg
     case value =>
       intro x hxD
       by_cases hxA : M.mem x A
-      · obtain_dep ⟨t, hkp_t⟩ := I.total x q
+      · haveₛ⟨t, hkp_t⟩ := I.total x q
         have htT : M.mem t T := (specT t).mpr
           ⟨x, q, n, A, Wn, hxD, hnω, hnWn, hAWn, hxA, hkp_q, hkp_t⟩
-        obtain_dep ⟨y, hyα, hty⟩ := hrk_fn.2.2 t htT
+        haveₛ⟨y, hyα, hty⟩ := hrk_fn.2.2 t htT
         have hty' : Rd_entry_d t y rk := let ⟨r, hr, hrk⟩ := hty; ⟨r, hr, hrk⟩
         refine_pack ⟨y, hsub_αθ y hyα, ⟨hxD, .inl ⟨hxA, q, t, hkp_q, hkp_t, hty'⟩⟩, ?_⟩
         rintro y₂ ⟨_, ⟨_, p₂, t₂, hkp_p₂, hkp_t₂, hty₂⟩ | ⟨hnxA, _⟩⟩
@@ -345,22 +344,22 @@ theoremₛ id_no_branch_rank_l (hZFDC) {ω D J S F}
       (readg x y).trans ⟨fun h => h.2, fun h => ⟨h.1, h⟩⟩⟩
   case unique =>
     intro q _ g₁ g₂ h₁ h₂
-    obtain_dep ⟨hg₁F, n₁, A₁, hkp₁, specg₁⟩ := h₁
-    obtain_dep ⟨hg₂F, n₂, A₂, hkp₂, specg₂⟩ := h₂
+    haveₛ⟨hg₁F, n₁, A₁, hkp₁, specg₁⟩ := h₁
+    haveₛ⟨hg₂F, n₂, A₂, hkp₂, specg₂⟩ := h₂
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp₁ hkp₂
     have hg₁0 := (specFDθ g₁).mp hg₁F
     have hg₂0 := (specFDθ g₂).mp hg₂F
     exact E.eq_of_same_members g₁ g₂ fun c => ⟨fun hc => by
-      obtain_dep ⟨x, _, y, _, hcx⟩ := hg₁0.1 c hc
-      obtain_dep ⟨p, hp, hpg₂⟩ := (specg₂ x y).mpr ((specg₁ x y).mp ⟨c, hcx, hc⟩)
+      haveₛ⟨x, _, y, _, hcx⟩ := hg₁0.1 c hc
+      haveₛ⟨p, hp, hpg₂⟩ := (specg₂ x y).mpr ((specg₁ x y).mp ⟨c, hcx, hc⟩)
       exact kpair_unique_l M E hcx hp ▸ hpg₂, fun hc => by
-      obtain_dep ⟨x, _, y, _, hcx⟩ := hg₂0.1 c hc
-      obtain_dep ⟨p, hp, hpg₁⟩ := (specg₁ x y).mpr ((specg₂ x y).mp ⟨c, hcx, hc⟩)
+      haveₛ⟨x, _, y, _, hcx⟩ := hg₂0.1 c hc
+      haveₛ⟨p, hp, hpg₁⟩ := (specg₁ x y).mpr ((specg₂ x y).mp ⟨c, hcx, hc⟩)
       exact kpair_unique_l M E hcx hp ▸ hpg₁⟩
   refine_pack ⟨θ, F_Dθ, Dom_G, G, hθOrd, specFDθ, fn0_of_function_l K hG, specDom, ?_⟩
   intro n m Wn Wm A B p q g₁ g₂ hnω hmn hnWn hmWm hAWn hBWm hBA hkp_p hkp_q hpg₁ hqg₂ x hxB y₁ y₂ hxy₁ hxy₂
-  obtain_dep ⟨_, n₁, A₁, hkp_p₁, specg₁⟩ := ((readG p g₁).mp hpg₁).2
-  obtain_dep ⟨_, n₂, A₂, hkp_p₂, specg₂⟩ := ((readG q g₂).mp hqg₂).2
+  haveₛ⟨_, n₁, A₁, hkp_p₁, specg₁⟩ := ((readG p g₁).mp hpg₁).2
+  haveₛ⟨_, n₂, A₂, hkp_p₂, specg₂⟩ := ((readG q g₂).mp hqg₂).2
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_p hkp_p₁
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hkp_q hkp_p₂
   have hxA := hBA x hxB

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 模型内可数嵌入的序数限制具有实际小界
 
@@ -40,13 +41,13 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
       ((hm.2 a κ).mpr ⟨hU κ κU a ha, κU, ha⟩))).2.2
   let P i y := ∃ p, M.mem p σ ∧ ∃ a, M.mem a κ ∧ KPair_d M p a y ∧ Rd_entry_d p i ι
   have unique i x y (hx : P i x) (hy : P i y) : x = y := by
-    obtain_dep ⟨p, _, a, _, hp, hpi⟩ := hx
-    obtain_dep ⟨q, _, b, _, hq, hqi⟩ := hy
+    haveₛ⟨p, _, a, _, hp, hpi⟩ := hx
+    haveₛ⟨q, _, b, _, hq, hqi⟩ := hy
     chaseₛ
   have value_bound i y (hy : P i y) : M.mem y φ := by
-    obtain_dep ⟨p, hp, a, ha, hpa, _⟩ := hy
+    haveₛ⟨p, hp, a, ha, hpa, _⟩ := hy
     exact into a y ha ⟨p, hpa, hp⟩
-  obtain_dep ⟨z, _, hzω⟩ := owner.omega.1.1
+  haveₛ⟨z, _, hzω⟩ := owner.omega.1.1
   have hzφ := owner.below z hzω
   let ρ : Env M 5 := ⟨Fin.cases σ (Fin.cases ι (Fin.cases κ (Fin.cases φ (fun _ => z)))), fun _ => z⟩
   let ψ : BinarySchema 5 := {
@@ -56,7 +57,7 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
     simp only [ψ, schema_eval, Formula.satisfies_disj_iff, ec_count_value_sat_l hZF.1,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  obtain_dep ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF owner.omega owner.transitive hn owner.theory ψ
+  haveₛ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF owner.omega owner.transitive hn owner.theory ψ
     (by
       simp only [schema_read, ψ]
       exact .disj (ec_count_value_delta_l ..) (.conj (.neg (.existsMem _ (ec_count_value_delta_l ..))) (.atom _ _ _)))
@@ -65,9 +66,9 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
         by_cases hi : ∃ y, M.mem y φ ∧ P i y
         · balance via []
         · balance via [])
-  obtain_dep ⟨μ, hμ, bound⟩ := regular f hfZ hf
+  haveₛ⟨μ, hμ, bound⟩ := regular f hfZ hf
   refine ⟨μ, hμ, fun a b ha hab => ?_⟩
-  obtain_dep ⟨p, hp, hpσ⟩ := hab
+  haveₛ⟨p, hp, hpσ⟩ := hab
   chaseₛ [countable] at p as ⟨i, hi, hpi⟩
   have hib : P i b := ⟨p, hpσ, a, ha, hp, hpi⟩
   chaseₛ [hf] at i as ⟨y, _, hiy⟩

@@ -19,10 +19,10 @@ theoremₛ ja_full_l (a : N.Domain) (y : M.Domain) :
   ⟨fun h => ⟨⟨y, a.property.transitive_l Z h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
 
 theoremₛ ja_model_zf_l : N.Models ZF := by
-  obtain_dep ⟨_, rc⟩ := ja_rank_class_l Z F
+  haveₛ⟨_, rc⟩ := ja_rank_class_l Z F
   apply Rc_def_d.zf_l (P := Ja_member_d F) (ord := fun _ => ja_member_ordinal_l Z F) rc
   intro g a b c ha hb hc y val
-  obtain_dep ⟨α, X, oa, lev, all⟩ := ja_member_finite_l Z (F := F) (n := 3)
+  haveₛ⟨α, X, oa, lev, all⟩ := ja_member_finite_l Z (F := F) (n := 3)
     (Fin.cases a (Fin.cases b (fun _ => c))) (by rowₛ)
   exact ⟨α, X, oa, lev, (ja_value_closed_l K oa lev).1 g a b c (all 0) (all 1) (all 2) y val⟩
 
@@ -34,21 +34,21 @@ theoremₛ ja_choice_set_l {a T A} (oa : M.IsOrdinal a) (lev : Ja_value_d F a T)
     ∃ C, M.mem C T ∧ (∀ x, M.mem x C → ∃ b, M.mem b A ∧ M.mem x b) ∧
       ∀ b, M.mem b A → ∃ x, (M.mem x C ∧ M.mem x b) ∧ ∀ y, (M.mem y C ∧ M.mem y b) → y = x := by
   have cl := (ja_value_closed_l K oa lev).1
-  obtain_dep ⟨E, et, un⟩ := cl.exists_l k .union at' at' at'
+  haveₛ⟨E, et, un⟩ := cl.exists_l k .union at' at' at'
   let φ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x ∈ y⟫, delta0 := deltaₛ .mem ..}
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => F⟩
-  obtain_dep ⟨g, gt, fn, read⟩ := ja_uniform_l Z oa lev at' et φ ρ (fun i => i.elim0) (by
+  haveₛ⟨g, gt, fn, read⟩ := ja_uniform_l Z oa lev at' et φ ρ (fun i => i.elim0) (by
     intro b hb
     obtainₛ x from hn b hb
     exact ⟨x, (un x).mpr ⟨b, hb, hx⟩, hx⟩)
-  obtain_dep ⟨C, ct, ran⟩ := cl.exists_l k .range gt gt gt
+  haveₛ⟨C, ct, ran⟩ := cl.exists_l k .range gt gt gt
   refine ⟨C, ct, ?_, fun b hb => ?_⟩
   · intro x hx
-    obtain_dep ⟨b, bx⟩ := (ran x).mp hx
+    haveₛ⟨b, bx⟩ := (ran x).mp hx
     exact (un x).mp (fn.bound_l bx).2
   · chaseₛ [fn] at b as ⟨x, _, bx⟩
     refine ⟨x, ⟨(ran x).mpr ⟨b, bx⟩, read b x bx⟩, fun y hy => ?_⟩
-    obtain_dep ⟨u, uy⟩ := (ran y).mp hy.1
+    haveₛ⟨u, uy⟩ := (ran y).mp hy.1
     have eq : u = b := Classical.byContradiction fun ne =>
       hd u (fn.bound_l uy).1 b hb ne ⟨y, read u y uy, hy.2⟩
     chaseₛ

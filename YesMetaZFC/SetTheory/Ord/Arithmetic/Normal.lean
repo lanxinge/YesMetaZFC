@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Identity
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 序数加法与乘法的正规性
 本文件证明固定左参数后的序数加法是正规函数，并证明固定非零序数左参数后的序数
@@ -37,19 +38,19 @@ private theorem increasingOnOrdinals_of_arithmetic
     rw [hRelation] at hPrevious hPredVal hαVal
     rcases hα.classify hZF.1 with hEmpty | ⟨immediate, hImmOrd, hSucc⟩ | hLimit
     · exact False.elim (hEmpty predecessor hPredOrd)
-    · obtain_dep ⟨immVal, hImmVal, hImmValMem⟩ := fillₛ hSuccStep via []
+    · haveₛ⟨immVal, hImmVal, hImmValMem⟩ := hSuccStep via []
       have hImmMem : ℳ.mem immediate α := (hSucc immediate).mpr (Or.inr fun _ => Iff.rfl)
       rcases (hSucc predecessor).mp hPredOrd with hEarlier | hSame
       · have hEarlierVal : ℳ.mem predVal immVal :=
           (fillₛ hPrevious via [])
         exact (hOrd hα hαVal).transitive immVal hImmValMem predVal hEarlierVal
       · obtain rfl := hZF.1.eq_of_same_members predecessor immediate hSame
-        obtain_dep ⟨_, _, hUniq⟩ := hUnique hImmOrd
+        haveₛ⟨_, _, hUniq⟩ := hUnique hImmOrd
         have hValEq : predVal = immVal := (hUniq predVal hPredVal).trans (hUniq immVal hImmVal).symm
         simpa [hValEq] using hImmValMem
-    · obtain_dep ⟨range, hRange, hUnion⟩ := hLimitStep hLimit hαVal
-      obtain_dep ⟨larger, hLarger, hPredLarger⟩ := hLimit.2.2 predecessor hPredOrd
-      obtain_dep ⟨largerVal, hLargerVal, _⟩ := hUnique (hLimit.1.mem hLarger)
+    · haveₛ⟨range, hRange, hUnion⟩ := hLimitStep hLimit hαVal
+      haveₛ⟨larger, hLarger, hPredLarger⟩ := hLimit.2.2 predecessor hPredOrd
+      haveₛ⟨largerVal, hLargerVal, _⟩ := hUnique (hLimit.1.mem hLarger)
       have hPredValLarger :=
         (fillₛ hPrevious via [])
       exact (hUnion predVal).mpr
@@ -83,7 +84,7 @@ theoremₛ ordinalAddition_isIncreasingOnOrdinals
     (fun hα hV => ordinalAddition_isOrdinal hZF 𝕀 hLeft hα hV)
     (fun hα => ordinalAddition_existsUnique hZF 𝕀 left hα)
     (fun _ hImmOrd hSucc hαVal => by
-      obtain_dep ⟨immVal, hImmVal, hVS⟩ := (ordinalAddition_successor_iff hZF 𝕀 hImmOrd hSucc).mp hαVal
+      haveₛ⟨immVal, hImmVal, hVS⟩ := (ordinalAddition_successor_iff hZF 𝕀 hImmOrd hSucc).mp hαVal
       exact ⟨immVal, hImmVal, (hVS immVal).mpr (Or.inr fun _ => Iff.rfl)⟩)
     (fun hL hV => (ordinalAddition_limit_iff hZF 𝕀 hL).mp hV)
 /-- 固定序数左参数的序数加法在非零极限右参数处连续。 -/
@@ -113,7 +114,7 @@ theoremₛ ordinalMultiplication_isIncreasingOnOrdinals
     (fun hα hV => ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hα hV)
     (fun hα => ordinalMultiplication_existsUnique hZF 𝕀 left hα)
     (fun _ hImmOrd hSucc hαVal => by
-      obtain_dep ⟨immVal, hImmVal, hValAdd⟩ :=
+      haveₛ⟨immVal, hImmVal, hValAdd⟩ :=
         (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hImmOrd hSucc).mp hαVal
       have hImmValOrd : ℳ.IsOrdinal immVal := by balance [ordinalMultiplication_isOrdinal]
       letₛ zero := ⟪∅[ℳ]⟫ with hZero
@@ -158,24 +159,24 @@ theoremₛ ordinalExponentiation_isNonemptyOnOrdinals
         rw [hRelation] at hPrevious hPower
         rcases hExponent.classify hZF.1 with
           hZero | ⟨predecessor, hPredOrd, hSucc⟩ | hLimit
-        · obtain_dep ⟨zero, _, hPowerSucc⟩ := (ordinalExponentiation_zero_iff hZF 𝕀 hBase hZero).mp hPower
+        · haveₛ⟨zero, _, hPowerSucc⟩ := (ordinalExponentiation_zero_iff hZF 𝕀 hBase hZero).mp hPower
           exact ⟨zero, (hPowerSucc zero).mpr (Or.inr fun _ => Iff.rfl)⟩
-        · obtain_dep ⟨previous, hPrevPower, hProduct⟩ :=
+        · haveₛ⟨previous, hPrevPower, hProduct⟩ :=
             (ordinalExponentiation_successor_iff hZF 𝕀 hBase hPredOrd hSucc).mp hPower
           have hPredMem : ℳ.mem predecessor exponent := (hSucc predecessor).mpr (Or.inr fun _ => Iff.rfl)
           haveₛ hPrevNonempty := hPrevious via []
           letₛ zero := ⟪∅[ℳ]⟫ with hZero
           have hZeroBase : ℳ.mem zero base := by balance [hBase.empty_mem_of_nonempty, ZF.modelsKP]
           haveₛ hPrevOrd := ordinalExponentiation_isOrdinal via [hPrevPower]
-          obtain_dep ⟨prevZero, hPrevZero, _⟩ :=
+          haveₛ⟨prevZero, hPrevZero, _⟩ :=
             ordinalMultiplication_existsUnique hZF 𝕀 previous (Structure.IsOrdinal.of_no_members hZero)
           exact ⟨prevZero, ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hPrevOrd hPrevNonempty
             zero base (Structure.IsOrdinal.of_no_members hZero) hBase hZeroBase prevZero power hPrevZero hProduct⟩
-        · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalExponentiation_limit_iff hZF 𝕀 hBase hLimit).mp hPower
-          obtain_dep ⟨index, hIndex⟩ := hLimit.2.1
-          obtain_dep ⟨indexValue, hIndexValue, _⟩ :=
+        · haveₛ⟨range, hRange, hUnion⟩ := (ordinalExponentiation_limit_iff hZF 𝕀 hBase hLimit).mp hPower
+          haveₛ⟨index, hIndex⟩ := hLimit.2.1
+          haveₛ⟨indexValue, hIndexValue, _⟩ :=
             ordinalExponentiation_existsUnique hZF 𝕀 hBase (hLimit.1.mem hIndex)
-          obtain_dep ⟨member, hMember⟩ := fillₛ hPrevious via []
+          haveₛ⟨member, hMember⟩ := hPrevious via []
           exact ⟨member, (hUnion member).mpr ⟨indexValue, (hRange indexValue).mpr ⟨index, hIndex, hIndexValue⟩, hMember⟩⟩)
   rw [hRelation] at hNonempty
   exact hNonempty
@@ -193,12 +194,12 @@ theoremₛ ordinalExponentiation_isIncreasingOnOrdinals
     (fun hα hV => ordinalExponentiation_isOrdinal hZF 𝕀 hBase hα hV)
     (fun hα => ordinalExponentiation_existsUnique hZF 𝕀 hBase hα)
     (fun _ hImmOrd hSucc hαVal => by
-      obtain_dep ⟨immVal, hImmVal, hProduct⟩ :=
+      haveₛ⟨immVal, hImmVal, hProduct⟩ :=
         (ordinalExponentiation_successor_iff hZF 𝕀 hBase hImmOrd hSucc).mp hαVal
       haveₛ hImmValOrd := ordinalExponentiation_isOrdinal via [hImmVal]
       have hImmValNonempty := ordinalExponentiation_isNonemptyOnOrdinals hZF 𝕀 hBase ⟨one, hOneBase⟩
         _ hImmOrd immVal hImmVal
-      obtain_dep ⟨immTimesOne, hImmTimesOne, _⟩ :=
+      haveₛ⟨immTimesOne, hImmTimesOne, _⟩ :=
         ordinalMultiplication_existsUnique hZF 𝕀 immVal (KP.ordinalOne_isOrdinal (ZF.modelsKP hZF) hOne)
       haveₛ hEq := ordinalMultiplication_one_right via []
       have hCmp := ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hImmValOrd hImmValNonempty

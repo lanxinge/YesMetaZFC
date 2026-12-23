@@ -34,14 +34,14 @@ private theoremₛ sbc_link_build_l (form : Sfm_d I ω m G) (roots : Sb_roots_d 
       ⟨(form.2.1.2.2 l).mpr ⟨w,lw⟩,lw⟩,And.right⟩⟩
     exact ⟨m,G,W,r,⟨form,self,fun _ h => h,roots.1 r rw⟩,roots,fun _ h => h,rw,.inl ⟨skip,rfl⟩⟩
   have ow := hw.isOrdinal k
-  obtain_dep ⟨j,jd,ij⟩ := ((co_inj0_iff_l k).mp slots.2.1).1.2.2 i ib
-  obtain_dep ⟨l,dl,lw⟩ := hw.1.2 d dw
+  haveₛ⟨j,jd,ij⟩ := ((co_inj0_iff_l k).mp slots.2.1).1.2.2 i ib
+  haveₛ⟨l,dl,lw⟩ := hw.1.2 d dw
   have id' := slots.1 _ ib
   let v : Fin 3 → M.Domain := fun a => [i,j,d].get a
   have vl : ∀ a, M.mem (v a) l := Fin.cases ((dl i).mpr (.inl id'))
     (Fin.cases ((dl j).mpr (.inl jd)) (Fin.cases dl.predecessor_mem (fun a => a.elim0)))
-  obtain_dep ⟨a,A,B,Y,h,good,sub,by',body⟩ := fillₛ sb_src_build_l via [φ]
-  obtain_dep ⟨n,F,s,T,g,legal,inc,st,join⟩ := sb_and_cert_l I Z hw h.program good (sub r rw) by'
+  haveₛ⟨a,A,B,Y,h,good,sub,by',body⟩ := sb_src_build_l via [φ]
+  haveₛ⟨n,F,s,T,g,legal,inc,st,join⟩ := sb_and_cert_l I Z hw h.program good (sub r rw) by'
   haveₛ fu := sbc_program_mem_l via [g.program, g.root]
   have bn := g.span _ h.root
   have bu := wu _ (ow.transitive _ g.program.1 _ bn)
@@ -64,9 +64,9 @@ theoremₛ sbc_trace_build_l (D : M.Domain) (bw : M.mem b ω) (form : Sfm_d I ω
       have ew := hw.empty_mem_l Z.1 zero
       have qn := roots.1 q qt
       have qu := wu _ (ow.transitive _ form.1 q qn)
-      obtain_dep ⟨p,tag⟩ := I.total e q
+      haveₛ⟨p,tag⟩ := I.total e q
       have pu := cl .opair e q e (wu e ew) qu (wu e ew) p (rd_opair_value_l Z.1 tag)
-      obtain_dep ⟨H,hu,one⟩ := cl.exists_l k .pair pu pu pu
+      haveₛ⟨H,hu,one⟩ := cl.exists_l k .pair pu pu pu
       have self : M.IsRestrictionOf I F F N := ⟨form.2.1.2.1.1,fun j w => ⟨fun jw =>
         ⟨(form.2.1.2.2 j).mpr ⟨w,jw⟩,jw⟩,And.right⟩⟩
       refine ⟨N,F,T,H,q,form,self,fun _ h => h,roots,fun _ h => h,qt,hu,?_,p,tag,(one p).mpr (.inl rfl)⟩
@@ -75,20 +75,19 @@ theoremₛ sbc_trace_build_l (D : M.Domain) (bw : M.mem b ω) (form : Sfm_d I ω
       exact ⟨e,ew,q,qn,tag,.inl ⟨zero,rfl⟩⟩
     · intro i iw ih j ij jb
       have ib := jb i ij.predecessor_mem
-      obtain_dep ⟨m,G,W,H,r,g,cut,span,s,sub,rw,hu,trace,edge⟩ := ih ((ow.mem bw).transitive _ ib)
-      obtain_dep ⟨a,A,Y,t,add,good,inc,ty,link⟩ :=
-        sbc_link_build_l Z (D := D) hw tr cl wu sheet dw slots g s rw ib
+      haveₛ⟨m,G,W,H,r,g,cut,span,s,sub,rw,hu,trace,edge⟩ := ih ((ow.mem bw).transitive _ ib)
+      haveₛ⟨a,A,Y,t,add,good,inc,ty,link⟩ := sbc_link_build_l Z (D := D) hw tr cl wu sheet dw slots g s rw ib
       have total := (show Sbuild_d I ω N F m G r from ⟨g,cut,span,s.1 _ rw⟩).comp I add
-      obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
+      haveₛ⟨j',ij',jw⟩ := hw.1.2 i iw
       have jw : M.mem j ω := ij'.eq Z.1 ij ▸ jw
       have tu := wu _ (ow.transitive _ total.program.1 _ total.root)
-      obtain_dep ⟨z,tag⟩ := I.total j t
+      haveₛ⟨z,tag⟩ := I.total j t
       have zu := cl .opair j t j (wu j jw) tu (wu j jw) z (rd_opair_value_l Z.1 tag)
-      obtain_dep ⟨P,pu,ins⟩ := rd_insert_closed_l k cl hu zu
+      haveₛ⟨P,pu,ins⟩ := rd_insert_closed_l k cl hu zu
       haveₛ prev := trace.extend_l via []
       exact ⟨a,A,Y,P,t,total.program,total.cut,total.span,good,fun _ h => inc _ (sub _ h),ty,pu,
         prev.push_l Z ij jw (add.span _ (s.1 _ rw)) add.root edge link tag ins,z,tag,(ins z).mpr (.inr rfl)⟩
-  obtain_dep ⟨m,G,W,H,r,g,cut,span,s,sub,rw,rest⟩ := build b bw (fun _ h => h)
+  haveₛ⟨m,G,W,H,r,g,cut,span,s,sub,rw,rest⟩ := build b bw (fun _ h => h)
   exact ⟨m,G,W,H,r,⟨g,cut,span,s.1 _ rw⟩,s,sub,rw,rest⟩
 
 end YesMetaZFC.SetTheory.InnerModel

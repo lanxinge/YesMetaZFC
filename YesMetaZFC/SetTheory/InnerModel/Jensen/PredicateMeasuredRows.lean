@@ -74,8 +74,8 @@ theoremₛ measured_rows_l {n} (φ : Delta0BinarySchema n) (ρ)
     (sat : ∀ i p, φ.denote ρ i p ↔ M.mem i d ∧ P p i) :
     ∃ B, M.mem B Y ∧ ∀ p, M.mem p B ↔ M.mem p W ∧
       ∃ A, M.mem A U ∧ ∀ i, M.mem i A ↔ M.mem i d ∧ P p i := by
-  obtain_dep ⟨S,sy,rel⟩ := h.table_l k φ ρ par
-  obtain_dep ⟨B,by',read⟩ := h.measured_l k cut sy rel
+  haveₛ⟨S,sy,rel⟩ := h.table_l k φ ρ par
+  haveₛ⟨B,by',read⟩ := h.measured_l k cut sy rel
   refine ⟨B,by',fun p => (read p).trans (and_congr_right fun pw =>
     exists_congr fun A => and_congr_right fun _ => forall_congr' fun i => iff_congr Iff.rfl ?_)⟩
   rw [rel.entry_l k,sat]
@@ -106,7 +106,7 @@ theoremₛ return_table_l :
       (.conj (kpair0_delta_l ..) (ra_section_delta_l ..)))) }
   let ρ : Env M 3 := ⟨Fin.cases d (Fin.cases W (fun _ => F)),fun _ => W⟩
   let P p i := ∃ x, M.mem x W ∧ ∃ y, M.mem y W ∧ KPair_d M p x y ∧ Ra_section_d W F x i y
-  obtain_dep ⟨B,by',read⟩ := h.measured_rows_l k cut dw φ ρ
+  haveₛ⟨B,by',read⟩ := h.measured_rows_l k cut dw φ ρ
     (by rowₛ [h.subset_l k dy dw, h.self_l k, fy]) (P := P) (fun i p => by
       simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
         Formula.satisfies_existsMem_iff,kpair0_sat_l k.1,ra_section_sat_l k.1]

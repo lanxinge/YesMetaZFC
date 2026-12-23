@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemPackets
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaTarski
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 解释谓词与构造谓词不同时的存在式见证壳
 
@@ -61,8 +62,8 @@ theoremₛ Rnm_selection_d.apply_l (th : M.mem t H) (yx : M.mem y X) (ty : Rd_en
     have qg := (sel.witness q.val).mpr ⟨_,w.property,wp,_,pack⟩
     exact sel.function.2 t z.val y ⟨_,pair,qg⟩ ty
   · intro eq
-    obtain_dep ⟨q,pair,qg⟩ := ty
-    obtain_dep ⟨w,wx,wp,v,pack⟩ := (sel.witness q).mp qg
+    haveₛ⟨q,pair,qg⟩ := ty
+    haveₛ⟨w,wx,wp,v,pack⟩ := (sel.witness q).mp qg
     obtain ⟨qx,vy⟩ := pack.mem_l M tr wx
     exact ⟨⟨v,vy⟩,⟨q,qx⟩,⟨w,wx⟩,(row ..).mpr ⟨wp,pack,eq.symm ▸ pair⟩⟩
 
@@ -73,15 +74,14 @@ theoremₛ Rnm_selection_d.witnesses_l (hs : Spred_d I c X B R) :
   haveₛ ph := hull.param_l via [sel.closed]
   have wh : M.MemberSubset ω H := fun i h => hull.seed_l cv vx _ (wv i h)
   intro d φ pr cf η inside ex
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ :=
-    (fillₛ pr_s1_query_l via [hull.sub_l])
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ := pr_s1_query_l via [hull.sub_l]
   have ah := rd_sformula_mem_l Z hw ch wh ha.1
   have sh := rd_finite_seq_mem_l Z hw ch ph mw fn
-  obtain_dep ⟨t,tag⟩ := rd_quad_exists_l k p a i s
+  haveₛ⟨t,tag⟩ := rd_quad_exists_l k p a i s
   haveₛ th := tag.closed_l via [k, wh i iw]
   have ⟨good,has⟩ := sel.values (hull.sub_l t th) tag ha iw
   obtainₛ x from ex
-  obtain_dep ⟨y,ty⟩ := has ⟨x.val,x.property,(read x).mpr hx⟩
+  haveₛ⟨y,ty⟩ := has ⟨x.val,x.property,(read x).mpr hx⟩
   have ⟨yx,test⟩ := good _ ty
   exact ⟨⟨y,yx⟩,sel.apply_l Z hw oa lx sp cv wv vx px hull th yx ty,(read _).mp test⟩
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryHeightRead
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryArchiveProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定根和长度的同一有限检查及实际序数关系 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -17,7 +18,7 @@ theoremₛ il_archive_extra_layout_l (ext : Extensional M) {ω}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) (φ : Nr_formula 23) :
     ∃ (b : Il_archive_layout M φ) (t : M.Domain),
       (b.tags_m ++ [t]).Nodup ∧ ∀ s ∈ (b.tags_m ++ [t]), M.mem s ω := by
-  obtain_dep ⟨dt,rt,r,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord φ 6
+  haveₛ⟨dt,rt,r,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord φ 6
   rcases tags with _ | ⟨ρ,_ | ⟨tx,_ | ⟨tm,_ | ⟨tg,_ | ⟨ts,_ | ⟨t,tail⟩⟩⟩⟩⟩⟩ <;>
     simp only [List.length_cons,List.length_nil] at len
   all_goals try omega
@@ -51,17 +52,17 @@ private theoremₛ il_height_value_l (K) (sep : Sep_schema_d M)
       Il_height_cols_d K w ∧ (∀ i, Rd_entry_d (e i.castSucc.castSucc).val (w i) F) ∧
       ∀ q ∈ fixed, ∀ a, Rd_entry_d q.2.val a k → w q.1 = a := by
   obtainₛ n from data.rank
-  obtain_dep ⟨_,_,g⟩ := hn.read_l K rank
-  obtain_dep ⟨B,F,iso⟩ := wc_iso_exists_l K sep (g.wf_l K) data.extensional
-  obtain_dep ⟨p,_,op⟩ := iso.function.2.1 _ (data.typed (Fin.last 22))
-  obtain_dep ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 _ (data.typed i.castSucc))
+  haveₛ⟨_,_,g⟩ := hn.read_l K rank
+  haveₛ⟨B,F,iso⟩ := wc_iso_exists_l K sep (g.wf_l K) data.extensional
+  haveₛ⟨p,_,op⟩ := iso.function.2.1 _ (data.typed (Fin.last 22))
+  haveₛ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 _ (data.typed i.castSucc))
   have edge i := (entries i).2
   have vals i x a (ix : Rd_entry_d i x H) (ia : Rd_entry_d i a k) : Rd_entry_d x a F := by
     chaseₛ [iso.function, (data.matching.1.bound_l ix).2] at x as ⟨b,_,xb⟩
     exact (data.matching.read_l K sep ref iso i x a b ix ia xb) ▸ xb
   have sub : M.MemberSubset A B := by
     intro a aA
-    obtain_dep ⟨i,iE,ia⟩ := ref.onto a aA
+    haveₛ⟨i,iE,ia⟩ := ref.onto a aA
     chaseₛ [data.matching.1] at i as ⟨x,_,ix⟩
     exact (iso.function.bound_l (vals i x a ix ia)).2
   refine_pack ⟨B,F,w,iso,⟨ref.function.mono_target_l sub,?_⟩,
@@ -113,8 +114,8 @@ theoremₛ il_height_forbidden_l {ω z one A E S k I₀ J₀ L} {X}
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
   have space u : M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u :=
     (words u).trans (exists_congr fun _ => and_congr_right fun _ => ⟨fn0_of_function_l K,fn0_function_l K⟩)
-  obtain_dep ⟨b,t,dist,tags⟩ := il_archive_extra_layout_l Z.1 hw ord il_height_query_m
-  obtain_dep ⟨B,spec,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord space
+  haveₛ⟨b,t,dist,tags⟩ := il_archive_extra_layout_l Z.1 hw ord il_height_query_m
+  haveₛ⟨B,spec,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord space
     (il_height_rules_m ω A k I₀ J₀ E S z one t X b fixed)
   exact_pack ⟨b,t,B,dist,tags,spec⟩
 
@@ -150,7 +151,7 @@ theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
   have ew' : M.mem b.edgeTag ω := tags _ (.tail _ (.head _))
   have key t' q r (ht : t' = b.edgeTag ∨ t' = t) (hq : M.mem q (X 1)) (c : KPair_d M r t' q) :=
     keys 1 d₁ t' q r (ht.elim (· ▸ ew') (· ▸ tw)) hq c
-  obtain_dep ⟨J,funJ,addr⟩ := il_height_address_l K ew ref (fun q r => key t q r (.inr rfl))
+  haveₛ⟨J,funJ,addr⟩ := il_height_address_l K ew ref (fun q r => key t q r (.inr rfl))
   have scans := il_archive_scan_l (J := J₀) ext sep pair hw ord zw ow ne words ew ref ωA iw prodA grid.square_l
     grid depth rows keys fixed b tags
   have pass {f} (ff : Fn0_d ω ω f) : Af_avoid_d B f ↔
@@ -163,7 +164,7 @@ theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
       (slot : Rd_entry_d (e 20).val O F) :
       ¬ (il_height_edge_rule_m ω A (X 23) (X 1) k b.selectTag z b.matchTag b.edgeTag t one).reject_d f ↔
         Nr_bits_read_d A k f one (X 1) t O := by
-    obtain_dep ⟨j,p,select,pP,jp,ep⟩ := branch.root
+    haveₛ⟨j,p,select,pP,jp,ep⟩ := branch.root
     balance [il_height_edge_rule_l, (I).total, rows, branch.matching, branch.edges]
   have exactBit {f O} (bits : Nr_bits_read_d A k f one (X 1) t O) (a c : M.Domain)
       (aw : M.mem a ω) (cw : M.mem c ω) :
@@ -171,25 +172,25 @@ theoremₛ il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t} {X Y}
     constructor
     · rintro ⟨p,tag,hp⟩
       have pQ := (grid.square_l p).mpr ⟨a,aw,c,cw,tag⟩
-      obtain_dep ⟨i,coord,e⟩ := (bits p pQ).mpr hp
+      haveₛ⟨i,coord,e⟩ := (bits p pQ).mpr hp
       balance via []
     · rintro ⟨i,ai,ei⟩
-      obtain_dep ⟨p,pQ,tag,coord⟩ := (addr a c i).mp ai
+      haveₛ⟨p,pQ,tag,coord⟩ := (addr a c i).mp ai
       exact ⟨p,tag,(bits p pQ).mp ⟨i,coord,ei⟩⟩
   refine ⟨J,funJ,addr,?_,?_⟩
   · intro D R H B' F O e data iso cp slot
-    obtain_dep ⟨g,gg,read⟩ := nr_bit_values_l (T := O) ext sep (I).total zw ow ne (grid.witness 1)
+    haveₛ⟨g,gg,read⟩ := nr_bit_values_l (T := O) ext sep (I).total zw ow ne (grid.witness 1)
     let col : Nr_column M := ⟨t,X 1,g⟩
-    obtain_dep ⟨f,ff,ok,branch,cols⟩ := scans.1 D R H e data [col] distinct
+    haveₛ⟨f,ff,ok,branch,cols⟩ := scans.1 D R H e data [col] distinct
       (by simpa only [List.forall_mem_singleton] using gg)
       (by intro c hc p r hp hr; obtain rfl := List.mem_singleton.mp hc; exact key t p r (.inr rfl) hp hr)
     have bits : Nr_bits_read_d A k f one (X 1) t O :=
       fun p hp => (cols col (.head _) p hp one).trans (read p hp)
     exact ⟨f,ff,(pass ff).mpr ⟨by balance [Iff.mpr, edgeCheck, data.matching] ,ok⟩,exactBit bits⟩
   · intro f ff good
-    obtain_dep ⟨check,ok⟩ := (pass ff).mp good
-    obtain_dep ⟨D,R,H,e,data,branch⟩ := scans.2 f ff ok
-    obtain_dep ⟨B',F,w,iso,cp,hist,slots,agree⟩ := il_height_value_l K (ZF.separates_l Z) rank ref data
+    haveₛ⟨check,ok⟩ := (pass ff).mp good
+    haveₛ⟨D,R,H,e,data,branch⟩ := scans.2 f ff ok
+    haveₛ⟨B',F,w,iso,cp,hist,slots,agree⟩ := il_height_value_l K (ZF.separates_l Z) rank ref data
     have bits := (fillₛ edgeCheck via [data.matching, slots 20]).mp check
     exact ⟨w,hist,agree,exactBit bits⟩
 

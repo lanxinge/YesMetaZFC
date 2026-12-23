@@ -20,7 +20,7 @@ set_predicate Ct_predense_d / ct_predense_m (ω V D) in M using I :=
 theoremₛ ct_predense_carrier_l {ω V Q} (carrier : Ct_carrier_d I ω V Q) :
     Ct_predense_d I ω V Q := by
   intro a ha
-  obtain_dep ⟨_,U,_,union,_⟩ := ha.1
+  haveₛ⟨_,U,_,union,_⟩ := ha.1
   exact_pack ⟨a,(carrier a).mpr ha,ha,a,ha,ft_le_refl_l union,ft_le_refl_l union⟩
 
 end YesMetaZFC.SetTheory.Stationary

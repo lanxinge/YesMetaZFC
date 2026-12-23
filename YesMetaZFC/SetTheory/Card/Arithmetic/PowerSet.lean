@@ -158,7 +158,7 @@ theoremₛ twoExponentiation_isCardinalOf_powerSet
       value = zero ∨ value = one) (hDistinct) (hExponentiation :
       ℳ.IsCardinalExponentiation 𝕀 result two κ) :
     ℳ.IsCardinalOf 𝕀 result power := by
-  obtain_dep ⟨baseSet, exponentSet, space, hBase, hExponent, hSpace, hResult⟩ := hExponentiation
+  haveₛ⟨baseSet, exponentSet, space, hBase, hExponent, hSpace, hResult⟩ := hExponentiation
   letₛ normalizedSpace := ⟪source ⟶ twoSet⟫ using 𝕀
   haveₛ hSpaceEquinumerous := equinumerous_functionSpace via
     [hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2, hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hTwoCardinal.2]

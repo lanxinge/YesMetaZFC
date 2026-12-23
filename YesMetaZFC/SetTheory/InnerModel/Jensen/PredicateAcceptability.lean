@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLiminf
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
 import YesMetaZFC.SetTheory.Card.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层的可接受性
 
@@ -59,12 +60,12 @@ theoremₛ ja_restrict_injection_l (Z) {P a X f D E B}
   let ρ := envₛ[B, E]
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_pair_box_d p B E := by
     simp only [φ, schema_read, ra_pair_box_sat_l Z.1]; rfl
-  obtain_dep ⟨g, hg, read⟩ := ja_separation_l Z oa h hf φ ρ (by rowₛ)
+  haveₛ⟨g, hg, read⟩ := ja_separation_l Z oa h hf φ ρ (by rowₛ)
   have entry s t : Rd_entry_d s t g ↔ M.mem s B ∧ M.mem t E ∧ Rd_entry_d s t f := by
     constructor
     · rintro ⟨p, tag, pg⟩
       have ⟨pf, box⟩ := (read p).mp pg
-      obtain_dep ⟨s', hs, t', ht, code⟩ := (sat p).mp box
+      haveₛ⟨s', hs, t', ht, code⟩ := (sat p).mp box
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag code
       balance via []
     · rintro ⟨hs, ht, p, tag, pf⟩
@@ -89,18 +90,18 @@ theoremₛ ra_acceptable_initial_subset_l (Z) {P a X κ τ T B C}
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   obtainₛ D, read := ⟪β ∈ a | Ra_birth_d(P, C, β)⟫
-  obtain_dep ⟨β₀, ba, U, hu, V, hv, cv⟩ := (ja_value_equation_l K h C).mp hx
-  obtain_dep ⟨β, bd, least⟩ := KP.mem_minimal_exists_d k ⟨β₀, (read β₀).mpr ⟨ba, U, V, hu, hv, cv⟩⟩
-  obtain_dep ⟨hβ, U, V, hu, hv, cV⟩ := (read β).mp bd
+  haveₛ⟨β₀, ba, U, hu, V, hv, cv⟩ := (ja_value_equation_l K h C).mp hx
+  haveₛ⟨β, bd, least⟩ := KP.mem_minimal_exists_d k ⟨β₀, (read β₀).mpr ⟨ba, U, V, hu, hv, cv⟩⟩
+  haveₛ⟨hβ, U, V, hu, hv, cV⟩ := (read β).mp bd
   have new : ¬ M.mem C U := by
     intro cU
-    obtain_dep ⟨γ, gb, X', hX', Y', hY', cy⟩ := (ja_value_equation_l K hu C).mp cU
+    haveₛ⟨γ, gb, X', hX', Y', hY', cy⟩ := (ja_value_equation_l K hu C).mp cU
     exact least γ ((read γ).mpr ⟨oa.transitive β hβ γ gb, X', Y', hX', hY', cy⟩) gb
   have impossible (le : M.MemberSubset τ β) : False := by
     haveₛ tu := ja_value_mono_l via []
     have κU := tu κ kt
     have κV := (ja_step_spec_l K hv).2.1 κ κU
-    obtain_dep ⟨f, hfv, inj⟩ := acc β hβ U V hu hv κ κV oκ ⟨C, cV, new, sub⟩
+    haveₛ⟨f, hfv, inj⟩ := acc β hβ U V hu hv κ κV oκ ⟨C, cV, new, sub⟩
     have hfx := (ja_value_equation_l K h f).mpr ⟨β, hβ, U, hu, V, hv, hfv⟩
     have κX := ja_value_mono_l K (oa.transitive τ ta) ht h κ kt
     balance [large] via [ja_restrict_injection_l Z oa h hfx bX κX inj fun x hx => tu x (bT x hx)]
@@ -123,7 +124,7 @@ theoremₛ ra_acceptable_power_l (Z) {P a X κ τ}
     (oa h acc ta kt large) :
     ∃ B, M.mem B X ∧ ∀ C, M.mem C B ↔ M.mem C X ∧ M.MemberSubset C κ := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨T, ht⟩ := ja_value_exists_l K P τ
+  haveₛ⟨T, ht⟩ := ja_value_exists_l K P τ
   have tx := ja_value_mem_l K ta ht h
   have κX := ja_value_ordinals_l K oa h κ (oa.transitive τ ta κ kt)
   let φ : Delta0UnarySchema 1 := {
@@ -132,7 +133,7 @@ theoremₛ ra_acceptable_power_l (Z) {P a X κ τ}
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have sat C : φ.toUnarySchema.denote ρ C ↔ M.MemberSubset C κ := by
     simp only [φ, schema_read, Formula.satisfies_subset_iff]; rfl
-  obtain_dep ⟨B, bx, read⟩ := ja_separation_l Z oa h tx φ ρ (fun _ => κX)
+  haveₛ⟨B, bx, read⟩ := ja_separation_l Z oa h tx φ ρ (fun _ => κX)
   refine ⟨B, bx, fun C => (read C).trans ((and_congr_right fun _ => sat C).trans ⟨?_, ?_⟩)⟩
   · rintro ⟨ct, sub⟩
     exact ⟨ja_value_mono_l K (oa.transitive τ ta) ht h C ct, sub⟩
@@ -148,11 +149,11 @@ theoremₛ Ra_liminf_d.acceptable_l (Z) {θ F δ Y P}
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   intro β hb X V hx hv
-  obtain_dep ⟨γ, hg, bg⟩ := lim.2.2 β hb
-  obtain_dep ⟨C, hc⟩ := ja_value_exists_l K P γ
-  obtain_dep ⟨A, ha⟩ := ra_cut_exists_l k P C
-  obtain_dep ⟨i, hi, tail⟩ := (h.2.2.1 γ C A).mpr ⟨hg, hc, ha⟩
-  obtain_dep ⟨p, v, ip, code, o, bound, _, _, cut⟩ := tail i hi (.inl rfl)
+  haveₛ⟨γ, hg, bg⟩ := lim.2.2 β hb
+  haveₛ⟨C, hc⟩ := ja_value_exists_l K P γ
+  haveₛ⟨A, ha⟩ := ra_cut_exists_l k P C
+  haveₛ⟨i, hi, tail⟩ := (h.2.2.1 γ C A).mpr ⟨hg, hc, ha⟩
+  haveₛ⟨p, v, ip, code, o, bound, _, _, cut⟩ := tail i hi (.inl rfl)
   have xc := ja_value_mono_l K ((lim.1.mem hg).transitive β bg) hx hc
   have vc t (ht : M.mem t V) := (ja_value_equation_l K hc t).mpr ⟨β, bg, X, hx, V, hv, ht⟩
   have same t (ht : M.mem t C) : M.mem t P ↔ M.mem t (v 2) :=

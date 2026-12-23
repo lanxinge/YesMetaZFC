@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.RegularAlgebra
 import YesMetaZFC.Model.Forcing.Names.ActualValuation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 平凡布尔力迫
 
@@ -27,10 +28,10 @@ theoremₛ trivial_cba_l (hZF : M.Models ZF) : ∃ B R z p,
       obtainₛ b from I.total q s
       balance via []
     zero := fun q _ h => by
-      obtain_dep ⟨b, hb, br⟩ := h
-      obtain_dep ⟨x, hx, y, hy, hxy⟩ := (hR b).mp br
+      haveₛ⟨b, hb, br⟩ := h
+      haveₛ⟨x, hx, y, hy, hxy⟩ := (hR b).mp br
       exact (nea (((hP y).mp hy).symm.trans (I.injective hxy hb).2)).elim }
-  obtain_dep ⟨B, S, z, members, hz, _, complete⟩ := ropen_completion_l hZF O
+  haveₛ⟨B, S, z, members, hz, _, complete⟩ := ropen_completion_l hZF O
   have hpos q (hq : M.mem q P) : q ≠ e := fun h => nea (((hP q).mp hq).symm.trans h)
   have top : M.mem P B := (members P).mpr
     ⟨fun q hq => ⟨hq, hpos q hq⟩, fun _ _ _ hq _ => hq.1, fun _ hq _ _ => hq⟩
@@ -54,7 +55,7 @@ theoremₛ trivial_generic_l {B R z p} (O : Cond_order_d M B R z)
   upward q r h hr hqr := only r hr (fun eq => hn (O.zero p hp (h ▸ eq ▸ hqr)))
   directed q r h k := ⟨p, rfl, h.symm ▸ O.refl p hp, k.symm ▸ O.refl p hp⟩
   meets q h D dense := by
-    obtain_dep ⟨r, hr, hd⟩ := dense p (h.symm ▸ below_refl_l O hp hn)
+    haveₛ⟨r, hr, hd⟩ := dense p (h.symm ▸ below_refl_l O hp hn)
     exact ⟨r, only r hr.1 hr.2.1, hd⟩
 
 private set_predicate Tr_eval_d / tr_eval_m (B R z p S F t) in M :=
@@ -70,9 +71,9 @@ theoremₛ trivial_check_onto_l {B R z p} (O hZF)
     Function.Surjective j := by
   have hp := (hG.proper p rfl).1
   intro y
-  obtain_dep ⟨t, ⟨S, tS, support⟩, ht⟩ := value_name_l y
+  haveₛ⟨t, ⟨S, tS, support⟩, ht⟩ := value_name_l y
   letₛ H := ⟪{p}⟫
-  obtain_dep ⟨A, V, F, edges, eval⟩ := nv_eval_exists_l hZF H S
+  haveₛ⟨A, V, F, edges, eval⟩ := nv_eval_exists_l hZF H S
   let ρ : Env M 6 := ⟨fun i => [B, R, z, p, S, F].get i, fun _ => p⟩
   let φ : UnarySchema 6 := {
     code := closedₛ set! (t B R z p S F) ⟪⌜tr_eval_m⌝ₚ(B, R, z, p, S, F, t)⟫ }
@@ -80,35 +81,35 @@ theoremₛ trivial_check_onto_l {B R z p} (O hZF)
   have step (u : M.Domain) (ih : ∀ v b, Entry_d M v b u → Tr_eval_d B R z p S F v) :
       Tr_eval_d B R z p S F u := by
     intro uS x ux
-    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF hp x
-    obtain_dep ⟨v, uv⟩ := name_value_l (R := R) (z := z) (U := (· = p)) ⟨S, uS, support⟩
+    haveₛ⟨s, hs, _, _⟩ := zf_check_l M hZF hp x
+    haveₛ⟨v, uv⟩ := name_value_l (R := R) (z := z) (U := (· = p)) ⟨S, uS, support⟩
     have graph := (eval.graph_l.2 u x ux).2.2
     have same {a w b} (au : Entry_d M a p u) (aS : M.mem a S) (ab : Rd_entry_d a b F)
         (av : Qval_d M B R z (· = p) a w) : w = j b := by
-      obtain_dep ⟨k, ck, h⟩ := ih a p au aS b ab
+      haveₛ⟨k, ck, h⟩ := ih a p au aS b ab
       exact (qval_eq_l O hZF hG av (check b k ck)).mp ⟨p, rfl, h⟩
     have eq : v = j x := (extension_ext_l O hZF hG).eq_of_same_members v (j x) (fun w => by
       rw [full x w]
       constructor
       · intro hw
-        obtain_dep ⟨a, b, au, hb, aw⟩ := (qval_mem_l O hZF hG uv).mp hw
+        haveₛ⟨a, b, au, hb, aw⟩ := (qval_mem_l O hZF hG uv).mp hw
         have eb : b = p := hb
         subst b
         have aS := (fillₛ supp_entry_l via []).1
         balance via [eval, edges.read, hH, graph]
       · rintro ⟨k, hk, rfl⟩
-        obtain_dep ⟨a, aS, edge, ak⟩ := (graph k).mp hk
-        obtain_dep ⟨_, _, b, hb, au⟩ := (edges.read a u).mp edge
+        haveₛ⟨a, aS, edge, ak⟩ := (graph k).mp hk
+        haveₛ⟨_, _, b, hb, au⟩ := (edges.read a u).mp edge
         have eb := (hH b).mp hb
         subst b
-        obtain_dep ⟨w, aw⟩ := name_value_l (R := R) (z := z) (U := (· = p)) ⟨S, aS, support⟩
+        haveₛ⟨w, aw⟩ := name_value_l (R := R) (z := z) (U := (· = p)) ⟨S, aS, support⟩
         exact (qval_mem_l O hZF hG uv).mpr ⟨a, p, au, rfl, same au aS ak aw ▸ aw⟩)
-    obtain_dep ⟨b, hb, hf⟩ := (qval_eq_l O hZF hG uv (check x s hs)).mpr eq
+    haveₛ⟨b, hb, hf⟩ := (qval_eq_l O hZF hG uv (check x s hs)).mpr eq
     exact ⟨s, hs, (show b = p from hb) ▸ hf⟩
   have all := entry_ind_l (check_ind_l M hZF) φ ρ (fun a ih =>
     (read a).mpr (step a (fun b p hb => (read b).mp (ih b p hb))))
   chaseₛ [eval.function] at t as ⟨x, _, tx⟩
-  obtain_dep ⟨s, hs, hf⟩ := (read t).mp (all t) tS x tx
+  haveₛ⟨s, hs, hf⟩ := (read t).mp (all t) tS x tx
   exact ⟨x, ((qval_eq_l O hZF hG ht (check x s hs)).mp ⟨p, rfl, hf⟩).symm⟩
 
 end YesMetaZFC.Model.Forcing.Internal

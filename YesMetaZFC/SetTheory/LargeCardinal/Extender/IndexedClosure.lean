@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.OmegaClosed
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CriticalPoint
 import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.SetTheory.FunctionRetraction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 跨源短扩展器的定长列闭性 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -19,7 +20,7 @@ theoremₛ ec_closed_rank_l {η τ W} (reg : M.IsRegularCardinal I η)
   obtainₛ i, id := ⟪idₛ(τ)⟫ using I
   haveₛ τW := ZF.v_ordinal_mem_l via []
   intro f hf
-  obtain_dep ⟨_,_,_,own⟩ := ZF.v_small_function_l Z reg τbound ⟨i,id.1⟩ τW rank
+  haveₛ⟨_,_,_,own⟩ := ZF.v_small_function_l Z reg τbound ⟨i,id.1⟩ τW rank
     (fn0_function_l (ZF.modelsKP Z) hf)
   exact own
 
@@ -36,7 +37,7 @@ theoremₛ ec_indexed_support_l {ω τ κ K Y R L V J A}
     (hV : M.mem V Y) (rank : Vr_d Y L V)
     (jY : M.mem J Y) (finite : ∀ a, M.mem a J → ∃ n, M.mem n ω ∧ Fn0_d n L a)
     (aY : M.mem A Y) (fa : Fn0_d τ J A) : M.mem A V := by
-  obtain_dep ⟨c,m⟩ := owner.code
+  haveₛ⟨c,m⟩ := owner.code
   have ht := owner.transitive
   have τY := ht L LY τ τL
   let ρ : Env M 3 := ⟨fun i => [A,J,ω].get i,fun _ => A⟩
@@ -46,35 +47,35 @@ theoremₛ ec_indexed_support_l {ω τ κ K Y R L V J A}
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,ec_tuple_bound_sat_l Z.1]
     rfl
-  obtain_dep ⟨f,fY,ff,fs⟩ := sc_uniform_source_l Z owner.omega ht m owner.theory φ
+  haveₛ⟨f,fY,ff,fs⟩ := sc_uniform_source_l Z owner.omega ht m owner.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (ec_tuple_bound_delta_l ..))) ρ
     (by rowₛ [owner.omega_mem]) τY LY (by
       intro i hi
       chaseₛ [fa] at i as ⟨a,aj,ia⟩
-      obtain_dep ⟨n,nw,ar⟩ := finite a aj
-      obtain_dep ⟨β,hβ,bound⟩ := regular n (hL.1.transitive ω wL n nw) a (ht J jY a aj) ar
+      haveₛ⟨n,nw,ar⟩ := finite a aj
+      haveₛ⟨β,hβ,bound⟩ := regular n (hL.1.transitive ω wL n nw) a (ht J jY a aj) ar
       refine ⟨β,hβ,(read i β).mpr ⟨a,aj,ia,?_⟩⟩
       intro p hp
-      obtain_dep ⟨j,hj,x,_,jp⟩ := ar.1 p hp
+      haveₛ⟨j,hj,x,_,jp⟩ := ar.1 p hp
       exact ⟨j,(owner.omega.isOrdinal (ZF.modelsKP Z)).transitive n nw j hj,x,bound j x ⟨p,jp,hp⟩,jp⟩)
-  obtain_dep ⟨γ,γL,less⟩ := regular τ τL f fY ff
-  obtain_dep ⟨D,dY,ds⟩ := sc_range_source_l Z owner.omega ht m owner.theory aY
+  haveₛ⟨γ,γL,less⟩ := regular τ τL f fY ff
+  haveₛ⟨D,dY,ds⟩ := sc_range_source_l Z owner.omega ht m owner.theory aY
   have wV := rank.ordinal_subset_l Z ht hV ω wL
   have τV := rank.ordinal_subset_l Z ht hV τ τL
   have gV := rank.ordinal_subset_l Z ht hV γ γL
   have dV := rank.relations_mem_l ht hV hL wV gV dY (by
     intro a ad p hp
-    obtain_dep ⟨i,ia⟩ := (ds a).mp ad
+    haveₛ⟨i,ia⟩ := (ds a).mp ad
     chaseₛ [ff] at i as ⟨β,_,iβ⟩
-    obtain_dep ⟨b,_,ib,bt⟩ := (read i β).mp (fs i β iβ)
+    haveₛ⟨b,_,ib,bt⟩ := (read i β).mp (fs i β iβ)
     have eq := (fn0_function_l (ZF.modelsKP Z) fa).1.2 i b a ib ia
     subst b
-    obtain_dep ⟨j,jw,x,xβ,hp⟩ := bt p hp
+    haveₛ⟨j,jw,x,xβ,hp⟩ := bt p hp
     exact ⟨j,jw,x,(hL.1.mem γL).transitive β (less i β iβ) x xβ,hp⟩)
   exact rank.relation_mem_l ht hV hL τV dV aY (fun p hp => by
-    obtain_dep ⟨i,hi,a,_,ip⟩ := fa.1 p hp
+    haveₛ⟨i,hi,a,_,ip⟩ := fa.1 p hp
     exact ⟨i,hi,a,(ds a).mpr ⟨i,p,ip,hp⟩,ip⟩)
 
 /-- 在同一个后继目标内，先搬运代表函数列，再用已经进入共同秩段的支撑列逐点求值。 -/
@@ -103,10 +104,10 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
       Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1,rf_fun_sat_l I,rf_val_sat_l I,Definitional.Term.eval_weaken]
     rfl
   -- 两次收集对同一个实际目标和代表函数作选择，定义域是整个 τ。
-  obtain_dep ⟨_,G,gG,selected⟩ := ZFC.collect_choice_l I CM φ ρ τ (by
+  haveₛ⟨_,G,gG,selected⟩ := ZFC.collect_choice_l I CM φ ρ τ (by
     chaseₛ)
   have fG := (fn0_of_function_l (ZF.modelsKP Z) gG).retarget_l (fun {i f} h => by
-    obtain_dep ⟨_,_,_,_,_,_,fn,_,_⟩ := (read i f).mp (selected i f h)
+    haveₛ⟨_,_,_,_,_,_,fn,_,_⟩ := (read i f).mp (selected i f h)
     exact fn.mem_l I)
   have gX := closed G fG
   chaseₛ [map.1] at G as ⟨G',gN,gg⟩
@@ -123,7 +124,7 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,rf_fun_sat_l I,rf_val_sat_l I,Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨A,fA,rows⟩ := ZFC.uniformize_formula_l I CM ψ (ρ.push G) (X := τ) (Y := J) (by
+  haveₛ⟨A,fA,rows⟩ := ZFC.uniformize_formula_l I CM ψ (ρ.push G) (X := τ) (Y := J) (by
     chaseₛ)
   have aN := capture A (fn0_of_function_l (ZF.modelsKP Z) fA)
   have ey : Rf_ext_d I N S := rf_ext_mem_l I Z.1 hn mn
@@ -132,7 +133,7 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
       ∃ a F D, Rd_entry_d i a A ∧ Rd_entry_d i F G' ∧ Rf_fun_d I N S D F ∧ Rf_val_d I N S a x F := by
     have hi := (fs.bound_l ix).1
     chaseₛ [fA] at i as ⟨a,_,ia⟩
-    obtain_dep ⟨y,f,D,F,iy,if',ff,fF,val⟩ := (row i a).mp (rows i a ia)
+    haveₛ⟨y,f,D,F,iy,if',ff,fF,val⟩ := (row i a).mp (rows i a ia)
     chaseₛ [map.1, (ff.elim fun h _ => h)] at D as ⟨D',_,dD⟩
     have eq := (fn0_function_l (ZF.modelsKP Z) fs).1.2 i y x iy ix
     exact_pack ⟨a,F,D',ia,(map.entry_l Z hw hx hn mx mn (fix i hi) fF gg).mp if',
@@ -154,10 +155,10 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
     rfl
   have entry (i x F : L.Domain) : Rd_entry_d i x F ↔ Rd_entry_d i.val x.val F.val :=
     (rf_val_native_l I mn.1.2.1 en i x F).symm.trans (rf_val_mem_l I Z.1 hn mn F.property)
-  obtain_dep ⟨T,B,fn,choose⟩ := uniform.formula_l I Z hw mn.1.2.1 t χ η (by
+  haveₛ⟨T,B,fn,choose⟩ := uniform.formula_l I Z hw mn.1.2.1 t χ η (by
     intro i hi
-    obtain_dep ⟨x,hx,ix⟩ := fs.2.1 i.val ((smem_member_l I mn.1 mn.2 i t).mp hi)
-    obtain_dep ⟨a,F,_,ia,iF,_,ax⟩ := value ix
+    haveₛ⟨x,hx,ix⟩ := fs.2.1 i.val ((smem_member_l I mn.1 mn.2 i t).mp hi)
+    haveₛ⟨a,F,_,ia,iF,_,ax⟩ := value ix
     let ac : L.Domain := ⟨a,(rd_entry_transitive_l hn aN ia).2⟩
     let fc : L.Domain := ⟨F,(rd_entry_transitive_l hn gN iF).2⟩
     exact ⟨⟨x,hx⟩,(sat i ⟨x,hx⟩).mpr ⟨ac,fc,
@@ -174,17 +175,17 @@ private theoremₛ ec_evaluation_l (CM : M.Models ZFC) {ω τ c X R d N S j J}
   have uniqueness {i F F' : M.Domain} (u : Rd_entry_d i F G') (v : Rd_entry_d i F' G') :
       F = F' := by
     -- 函数列的内部值域由源内替换给出；初等性保持其函数图。
-    obtain_dep ⟨D,hD,ff⟩ := fillₛ sc_range_source_l via []
+    haveₛ⟨D,hD,ff⟩ := sc_range_source_l via []
     have fg : Fn0_d τ D G := fG.retarget_l fun {i x} ix => (ff x).mpr ⟨i,ix⟩
-    obtain_dep ⟨D',_,dd⟩ := map.1.1.2.2 D hD
+    haveₛ⟨D',_,dd⟩ := map.1.1.2.2 D hD
     exact (fn0_function_l (ZF.modelsKP Z) ((map.function_l Z hw hx hn mx mn τj dd gg).mp fg)).1.2 i F F' u v
   have eq := ft.ext_l Z.1 fs (fun i hi => by
-    obtain_dep ⟨x,_,ix⟩ := fs.2.1 i hi
-    obtain_dep ⟨y,_,iy⟩ := ft.2.1 i hi
-    obtain_dep ⟨a,F,D,ia,iF,ff,ax⟩ := value ix
+    haveₛ⟨x,_,ix⟩ := fs.2.1 i hi
+    haveₛ⟨y,_,iy⟩ := ft.2.1 i hi
+    haveₛ⟨a,F,D,ia,iF,ff,ax⟩ := value ix
     let i' : L.Domain := ⟨i,hn τ τN i hi⟩
     let y' : L.Domain := ⟨y,(rd_entry_transitive_l hn T.property iy).2⟩
-    obtain_dep ⟨a',F',ia',iF',v⟩ := (sat i' y').mp (choose i' y' ((entry i' y' T).mpr iy))
+    haveₛ⟨a',F',ia',iF',v⟩ := (sat i' y').mp (choose i' y' ((entry i' y' T).mpr iy))
     have ea := fA.1.2 i a'.val a ((entry i' a' a₀).mp ia') ia
     have ef := uniqueness ((entry i' F' g₀).mp iF') iF
     have vy := (rf_val_native_l I mn.1.2.1 en a' y' F').mpr v
@@ -207,10 +208,10 @@ theoremₛ It_ultra_d.indexed_closed_l (CM)
     Ec_closed_d τ N := by
   have hN := ultra.transitive_l Z hn.1
   have u₀ : It_ultra_d I ω κ L F c d j := ultra
-  obtain_dep ⟨X₀,R₀,N₀,S₀,J,O,B,D,p,T,V,q,b,C,W,i,e,
+  haveₛ⟨X₀,R₀,N₀,S₀,J,O,B,D,p,T,V,q,b,C,W,i,e,
     mx,nx,system,limit,model,wc,bij,he,_,constants,hj,comp⟩ := ultra
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I mx.1 hm.1
-  obtain_dep ⟨en,es⟩ := smdl_unique_l I nx.1 hn.1
+  haveₛ⟨ex,er⟩ := smdl_unique_l I mx.1 hm.1
+  haveₛ⟨en,es⟩ := smdl_unique_l I nx.1 hn.1
   subst X₀ R₀ N₀ S₀
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l Z owner.omega (owner.read_source_l Z) owner.code owner.theory).transfer_l reverse
@@ -227,14 +228,14 @@ theoremₛ It_ultra_d.indexed_closed_l (CM)
     fn0_of_function_l (ZF.modelsKP Z) bij.1.1]).2
   have hLN := ep_support_mem_l CM source family coherent system limit model hN hn he fixed ord.1 hL.1
   have hw := hj.omega_l I Z source.omega source.transitive hN hm hn source.omega_mem
-  obtain_dep ⟨_,base⟩ := source.successor_l Z hm hn hN hj (by chaseₛ)
+  haveₛ⟨_,base⟩ := source.successor_l Z hm hn hN hj (by chaseₛ)
     (fun _ h => h) ((hj.small_l I Z source.omega hm.1 hn.1 hw).mp
       (source.cardinal_small.mono_mem_l I hm source.omega_mem source.below))
-  obtain_dep ⟨_,target⟩ := base.rebase_l hLN (hL.1.transitive ω wL)
+  haveₛ⟨_,target⟩ := base.rebase_l hLN (hL.1.transitive ω wL)
     (sc_ordinal_small_l Z source.omega hN hn base.theory hLN hL.1)
   have next : Ep_successor_d Z ω κ L X R F N S :=
     ⟨J,O,B,D,p,T,V,q,b,C,W,d,e,system,limit,model,hn,hN,wc,bij,he⟩
-  obtain_dep ⟨U,hU,rank,level,_,_,_⟩ := loc.rank_agree_l CM source owner target agree branches op oc
+  haveₛ⟨U,hU,rank,level,_,_,_⟩ := loc.rank_agree_l CM source owner target agree branches op oc
     ((sc_hierarchy_iff_l Z source.omega source.transitive hN hm hn hj).mp hierarchy)
     ((sc_power_iff_l Z source.omega source.transitive hN hm hn hj).mp power) sizes hL next strength
   chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨k,_,κk⟩
@@ -247,8 +248,8 @@ theoremₛ It_ultra_d.indexed_closed_l (CM)
   refine ec_evaluation_l Z CM (J := J) source.omega source.transitive hN hm hn hj source.theory
     closed τN τj (fun a ha => crit.fixed a (ord.1.transitive τ τκ a ha)) uniform ?_ ?_
   · intro x hx
-    obtain_dep ⟨E,hE,Ex⟩ := bij.2 x hx
-    obtain_dep ⟨n,a,D,f,nw,aJ,_,space,hf,ff,repr⟩ := fillₛ ep_repr_surjective_l via []
+    haveₛ⟨E,hE,Ex⟩ := bij.2 x hx
+    haveₛ⟨n,a,D,f,nw,aJ,_,space,hf,ff,repr⟩ := ep_repr_surjective_l via []
     chaseₛ [hj.1] at f as ⟨f',hf',image⟩
     have ax := ep_value_apply_l CM source family coherent system limit model hN hn he fixed constants comp
       image ⟨E,repr,Ex⟩
@@ -269,10 +270,10 @@ theoremₛ Ec_closed_d.small_set_l {ω τ c X R A}
   classical
   by_cases nonempty : ∃ a, M.mem a A
   · obtainₛ a from nonempty
-    obtain_dep ⟨e,inj⟩ := size
-    obtain_dep ⟨f,fn,read⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) ha
+    haveₛ⟨e,inj⟩ := size
+    haveₛ⟨f,fn,read⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) ha
     have fX := closed f ((fn0_of_function_l (ZF.modelsKP Z) fn).mono_target_l sub)
-    obtain_dep ⟨B,bX,bs⟩ := sc_range_source_l Z hw tr m theory fX
+    haveₛ⟨B,bX,bs⟩ := sc_range_source_l Z hw tr m theory fX
     have eq := Z.1.eq_of_same_members B A (fun x => ⟨?_,?_⟩)
     · exact eq ▸ bX
     · intro hx
@@ -280,7 +281,7 @@ theoremₛ Ec_closed_d.small_set_l {ω τ c X R A}
     · intro hx
       chaseₛ [inj] at x as ⟨i,_,xi⟩
       exact (bs x).mpr ⟨i,read x i xi⟩
-  · obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+  · haveₛ⟨o,empty,ow⟩ := hw.1.1
     have eq := Z.1.eq_of_same_members o A
       (fun x => ⟨fun h => (empty x h).elim,fun h => (nonempty ⟨x,h⟩).elim⟩)
     exact eq ▸ tr ω ωX o ow
@@ -296,28 +297,28 @@ theoremₛ Ec_closed_d.small_graph_l (CM) {ω τ c X R A B F}
   have sat a p : φ.denote ρ a p ↔ ∃ b, M.mem b B ∧ KPair_d M p a b := by
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,fg,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := F) (by
+  haveₛ⟨g,fg,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := F) (by
     intro a ha
-    obtain_dep ⟨b,hb,p,hp,pF⟩ := f.2.1 a ha
+    haveₛ⟨b,hb,p,hp,pF⟩ := f.2.1 a ha
     balance via [])
   have onto p (hp : M.mem p F) : ∃ a, M.mem a A ∧ M.PairMember I a p g := by
-    obtain_dep ⟨a,ha,b,hb,pab⟩ := f.1 p hp
+    haveₛ⟨a,ha,b,hb,pab⟩ := f.1 p hp
     chaseₛ [fg] at a as ⟨q,qF,aq⟩
-    obtain_dep ⟨c,_,qac⟩ := (sat a q).mp (read a q aq)
+    haveₛ⟨c,_,qac⟩ := (sat a q).mp (read a q aq)
     have cb := (fn0_function_l (ZF.modelsKP Z) f).1.2 a c b ⟨q,qac,qF⟩ ⟨p,pab,hp⟩
     subst c
     have eq := kpair_unique_l M Z.1 qac pab
     exact ⟨a,ha,eq ▸ aq⟩
-  obtain_dep ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fg onto
-  obtain_dep ⟨e,ei⟩ := size
+  haveₛ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fg onto
+  haveₛ⟨e,ei⟩ := size
   refine_balance [closed.small_set_l, ZF.exists_compositionInjection]
   intro p hp
-  obtain_dep ⟨a,ha,b,_,pab⟩ := f.1 p hp
+  haveₛ⟨a,ha,b,_,pab⟩ := f.1 p hp
   have aX := keys a ha
   have bX := values a b ⟨p,pab,hp⟩
-  obtain_dep ⟨s,hs,sa⟩ := pair a a aX aX
-  obtain_dep ⟨t,ht,tab⟩ := pair a b aX bX
-  obtain_dep ⟨p',hp',pst⟩ := pair s t hs ht
+  haveₛ⟨s,hs,sa⟩ := pair a a aX aX
+  haveₛ⟨t,ht,tab⟩ := pair a b aX bX
+  haveₛ⟨p',hp',pst⟩ := pair s t hs ht
   have p'pair : KPair_d M p' a b := ⟨s,t,fun x => (sa x).trans ⟨fun h => h.elim id id,Or.inl⟩,tab,pst⟩
   have eq := kpair_unique_l M Z.1 p'pair pab
   exact eq ▸ hp'

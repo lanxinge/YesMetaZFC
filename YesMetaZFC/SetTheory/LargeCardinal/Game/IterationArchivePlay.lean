@@ -30,21 +30,21 @@ theoremₛ Tg_iteration_run_d.archive_play_l {ω c o C₀ S₀ γ Bγ A X K r a 
     (played : ∀ n t q, Rd_entry_d n t H → Rt_coord_d (28 : Fin 75) t q → M.IsRestrictionOf Kp q f n) :
     Tg_archive_play_native_d Kp ω (U 5) H f := by
   intro m r row entry tuple w code i hi
-  obtain_dep ⟨p,pair,hp⟩ := entry
-  obtain_dep ⟨v,k,t,ht,pack,hp⟩ := (u.columns 5 p).mp hp
-  obtain_dep ⟨j,succ,hj⟩ := u.tree.omega.1.2 i hi
-  obtain_dep ⟨s,_,hs⟩ := h.recursion.1.2.1 j hj
-  obtain_dep ⟨v',pack',_⟩ := (h.rows j s hs).1
-  obtain_dep ⟨k',t',v'',ht',pack'',keep,keep'⟩ := (h.frames_l hZF).merge k j t s v v' ht hs pack pack'
+  haveₛ⟨p,pair,hp⟩ := entry
+  haveₛ⟨v,k,t,ht,pack,hp⟩ := (u.columns 5 p).mp hp
+  haveₛ⟨j,succ,hj⟩ := u.tree.omega.1.2 i hi
+  haveₛ⟨s,_,hs⟩ := h.recursion.1.2.1 j hj
+  haveₛ⟨v',pack',_⟩ := (h.rows j s hs).1
+  haveₛ⟨k',t',v'',ht',pack'',keep,keep'⟩ := (h.frames_l hZF).merge k j t s v v' ht hs pack pack'
   haveₛ current := h.read_l via [ht']
   have prior := h.read_l hZF v' hs pack'
   have index : v' 27 = j := (h.rows j s hs).2.read_l v' pack'
   have index' : v'' 27 = k' := (h.rows k' t' ht').2.read_l v'' pack''
-  obtain_dep ⟨q,z,zp,hz⟩ := (prior.request.sequence.2.2 i).mp (index.symm ▸ succ.predecessor_mem)
+  haveₛ⟨q,z,zp,hz⟩ := (prior.request.sequence.2.2 i).mp (index.symm ▸ succ.predecessor_mem)
   have ik : M.mem i k' := index' ▸ (current.request.sequence.2.2 i).mpr
     ⟨q,z,zp,keep'.2.2.1 5 z hz⟩
   have old : Rd_entry_d m r (v'' 13) := ⟨p,pair,keep.2.2.1 5 p hp⟩
-  obtain_dep ⟨l,φ,V,Γ,g,s',common,image,play,values⟩ := fillₛ current.archive_value_l via [old]
+  haveₛ⟨l,φ,V,Γ,g,s',common,image,play,values⟩ := current.archive_value_l via [old]
   have cut := played k' t' (v'' 28) ht' ⟨v'',pack'',rfl⟩
   exact_pack ⟨k',t',v'',l,φ,V,Γ,g,s',ht',pack'',ik,old,common,image,play,
     fun n x y point value iy => values i n x y point value ((cut.2 i y).mpr ⟨ik,iy⟩)⟩

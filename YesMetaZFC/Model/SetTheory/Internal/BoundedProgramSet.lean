@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramRange
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限赋值值集的语法核验
 
@@ -30,25 +31,25 @@ private theoremₛ Sg_ball_d.extend_l {ω n F m G s r i j p} (h : Sg_ball_d I F 
 
 theoremₛ Sg_bset_d.extend_l {ω m F m' G s D t n V j b r} (h : Sg_bset_d I D t n m F V j b r)
     (g : Sbuild_d I ω m F m' G s) : Sg_bset_d I D t n m' G V j b r := by
-  obtain_dep ⟨p, a, b, c, d, e, h, ha, hb, hc, hd, he, hr⟩ := h
+  haveₛ⟨p, a, b, c, d, e, h, ha, hb, hc, hd, he, hr⟩ := h
   exact ⟨p, a, b, c, d, e, h.extend_l I g, ha.extend_l I g, hb.extend_l I g, hc.extend_l I g,
     hd.extend_l I g, he.extend_l I g, hr.extend_l I g⟩
 
 private theoremₛ sg_iff_build_l (Z : M.Models ZF) {ω n F T p q} (hw : M.IsOmega ω) (hF : Sfm_d I ω n F)
     (hT : Sb_roots_d I F n T) (hp : M.mem p T) (hq : M.mem q T) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem r U ∧ Sg_iff_d I G r p q := by
-  obtain_dep ⟨a, A, r, U, h, hU, tu, rU, both⟩ := sb_and_cert_l I Z hw hF hT hp hq
-  obtain_dep ⟨b, B, V, k, hV, uv, aV, neither⟩ := sb_nor_build_l I Z hw h.program hU (tu _ hp) (tu _ hq)
-  obtain_dep ⟨c, C, W, l, hW, vw, bW, op⟩ := sb_nor_build_l I Z hw k.program hV (uv _ rU) aV
-  obtain_dep ⟨m, G, U', g, hU', wu, cU, yes⟩ := sb_nor_build_l I Z hw l.program hW bW bW
+  haveₛ⟨a, A, r, U, h, hU, tu, rU, both⟩ := sb_and_cert_l I Z hw hF hT hp hq
+  haveₛ⟨b, B, V, k, hV, uv, aV, neither⟩ := sb_nor_build_l I Z hw h.program hU (tu _ hp) (tu _ hq)
+  haveₛ⟨c, C, W, l, hW, vw, bW, op⟩ := sb_nor_build_l I Z hw k.program hV (uv _ rU) aV
+  haveₛ⟨m, G, U', g, hU', wu, cU, yes⟩ := sb_nor_build_l I Z hw l.program hW bW bW
   exact ⟨m, G, c, U', ((h.comp I k).comp I l).comp I g, hU', fun _ hz => wu _ (vw _ (uv _ (tu _ hz))), cU,
     r, a, both.extend_l I ((k.comp I l).comp I g), neither.extend_l I (l.comp I g), b, op.extend_l I g, yes⟩
 
 private theoremₛ sg_ball_build_l (Z) {ω n F T p i j} (hw hF hT hp) (iw : M.mem i ω) (jw : M.mem j ω) (ne : i ≠ j) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem r U ∧ Sg_ball_d I G r i j p := by
-  obtain_dep ⟨a, A, U, h, hU, tu, nU, no⟩ := fillₛ sb_nor_build_l via []
-  obtain_dep ⟨b, B, r, V, k, hV, uv, rV, ex⟩ := fillₛ sb_bex_build_l via [h.program]
-  obtain_dep ⟨m, G, W, g, hW, vw, bW, all⟩ := sb_nor_build_l I Z hw k.program hV rV rV
+  haveₛ⟨a, A, U, h, hU, tu, nU, no⟩ := sb_nor_build_l via []
+  haveₛ⟨b, B, r, V, k, hV, uv, rV, ex⟩ := sb_bex_build_l via [h.program]
+  haveₛ⟨m, G, W, g, hW, vw, bW, all⟩ := sb_nor_build_l I Z hw k.program hV rV rV
   exact ⟨m, G, b, W, (h.comp I k).comp I g, hW, fun _ hz => vw _ (uv _ (tu _ hz)), bW,
     n, r, no.extend_l I (k.comp I g), ex.extend_l I g, all⟩
 
@@ -58,14 +59,14 @@ theoremₛ sg_bset_build_l (Z) {ω D t n j g N F T} (hw)
     (hF : Sfm_d I ω N F) (hT : Sb_roots_d I F N T) :
     ∃ m G U q V, Sbuild_d I ω N F m G q ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem q U ∧
       Sg_bset_d I D t n m G V j g q := by
-  obtain_dep ⟨m₀, F₀, U₀, h, V, z, hU₀, tu, hU, trace⟩ := sg_trace_build_l I Z (D := D) hw tw nw hF hT
-  obtain_dep ⟨m₁, F₁, a, U₁, z₁, hU₁, sub₁, aU, ag⟩ := sb_guard_build_l I Z hw z.program hU₀ tw gw
-  obtain_dep ⟨m₂, F₂, b, U₂, z₂, hU₂, sub₂, bU, all₁⟩ := sg_ball_build_l I Z hw z₁.program hU₁ aU tw jw tj
-  obtain_dep ⟨m₃, F₃, c, U₃, z₃, hU₃, sub₃, cU, cj⟩ := sb_guard_build_l I Z hw z₂.program hU₂ tw jw
-  obtain_dep ⟨m₄, F₄, d, U₄, z₄, hU₄, sub₄, dU, eq⟩ := sg_iff_build_l I Z hw z₃.program hU₃ cU
+  haveₛ⟨m₀, F₀, U₀, h, V, z, hU₀, tu, hU, trace⟩ := sg_trace_build_l I Z (D := D) hw tw nw hF hT
+  haveₛ⟨m₁, F₁, a, U₁, z₁, hU₁, sub₁, aU, ag⟩ := sb_guard_build_l I Z hw z.program hU₀ tw gw
+  haveₛ⟨m₂, F₂, b, U₂, z₂, hU₂, sub₂, bU, all₁⟩ := sg_ball_build_l I Z hw z₁.program hU₁ aU tw jw tj
+  haveₛ⟨m₃, F₃, c, U₃, z₃, hU₃, sub₃, cU, cj⟩ := sb_guard_build_l I Z hw z₂.program hU₂ tw jw
+  haveₛ⟨m₄, F₄, d, U₄, z₄, hU₄, sub₄, dU, eq⟩ := sg_iff_build_l I Z hw z₃.program hU₃ cU
     (sub₃ _ (sub₂ _ (sub₁ _ hU)))
-  obtain_dep ⟨m₅, F₅, e, U₅, z₅, hU₅, sub₅, eU, all₂⟩ := sg_ball_build_l I Z hw z₄.program hU₄ dU tw gw tg
-  obtain_dep ⟨m, G, q, U, z₆, hU, sub₆, qU, both⟩ := sb_and_cert_l I Z hw z₅.program hU₅
+  haveₛ⟨m₅, F₅, e, U₅, z₅, hU₅, sub₅, eU, all₂⟩ := sg_ball_build_l I Z hw z₄.program hU₄ dU tw gw tg
+  haveₛ⟨m, G, q, U, z₆, hU, sub₆, qU, both⟩ := sb_and_cert_l I Z hw z₅.program hU₅
     (sub₅ _ (sub₄ _ (sub₃ _ bU))) eU
   let g₅ := z₅.comp I z₆
   let g₄ := z₄.comp I g₅
@@ -79,7 +80,7 @@ theoremₛ sg_bset_build_l (Z) {ω D t n j g N F T} (hw)
 private theoremₛ sg_iff_read_l (Z) {ω X R E F n H r p q f}
     (hF) (hH : Seval_d I X R E F n H) (h) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ (Ssat_d I X R E F n p f ↔ Ssat_d I X R E F n q f) := by
-  obtain_dep ⟨a, b, both, neither, either⟩ := h
+  haveₛ⟨a, b, both, neither, either⟩ := h
   rw [(fillₛ sg_or_read_l via []), sb_and_read_l I Z hF hH both hf, (fillₛ sb_at_nor_l via [])]
   exact ⟨fun h => h.elim (fun h => ⟨fun _ => h.2, fun _ => h.1⟩)
     (fun h => ⟨fun p => (h (.inl p)).elim, fun q => (h (.inr q)).elim⟩),
@@ -90,7 +91,7 @@ private theoremₛ sg_ball_read_l (Z) {ω c X A R E F n H r i j p f y}
     (hs : Spred_d I c X A R) (tr : M.TransitiveSet X) (hE : M.IsFunctionSpace I E ω X)
     (hf) (yf : M.PairMember I j y f) :
     Ssat_d I X R E F n r f ↔ ∀ x, M.mem x y → ∀ g, Senv_update_d I f i x g → Ssat_d I X R E F n p g := by
-  obtain_dep ⟨a, b, no, ex, all⟩ := h
+  haveₛ⟨a, b, no, ex, all⟩ := h
   have iw := (ex.vars_l I (ZF.modelsKP Z) hF).1
   have cut := tr y (((hE f).mp hf).output_mem_of_pairMember yf)
   rw [sb_at_nor_l I Z hF hH all hf, or_self, sb_bex_read_l I Z hF hH ex hs hE hf yf cut]
@@ -111,7 +112,7 @@ theoremₛ Sg_bset_d.read_l (Z) {ω D t n m F V j g r} (hw tw nw) (jt : M.mem j 
   have ff := (hE f).mp hf
   have pc := tr P (by chaseₛ)
   have bc := tr b (by chaseₛ)
-  obtain_dep ⟨p, a, u, d, e, v, range, ag, all₁, dj, same, all₂, both⟩ := h
+  haveₛ⟨p, a, u, d, e, v, range, ag, all₁, dj, same, all₂, both⟩ := h
   obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   have xv {x} {s} (h : Senv_update_d I f t x s) := (h.2 t x).mpr (.inl ⟨rfl, rfl⟩)
   have gs {x} {s} (h : Senv_update_d I f t x s) := (h.agree_l I (KP.mem_irrefl_d k t) g b gt).mp gf

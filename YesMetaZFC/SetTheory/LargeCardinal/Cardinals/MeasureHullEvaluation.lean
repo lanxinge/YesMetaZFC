@@ -52,7 +52,7 @@ theoremₛ mh_value_mem_l (hZF : M.Models ZF) {ω c d H R X S κ U V f a}
     (filter : FilterZF.IsFilter_d (ℳ := M) κ U) (proper : FilterZF.Proper_d (ℳ := M) U)
     (hf : Fn0_d κ V f) (value : Mf_value_d κ U f a) : M.mem a X := by
   have haH : M.mem a H := by
-    obtain_dep ⟨E, hEU, fiber⟩ := value
+    haveₛ⟨E, hEU, fiber⟩ := value
     obtainₛ x from proper E hEU
     exact (rd_entry_transitive_l hH (sub.subset f hfx) ((fiber x).mp hx).2).2
   let L := smdl_structure_l I (R := R) model.1.2.1
@@ -116,10 +116,10 @@ theoremₛ Mh_const_d.function_l {κ H a f} (h : Mh_const_d κ a f) (ha : M.mem 
   refine ⟨fun p hp => (h.1 p hp).imp fun ξ hξ => ⟨hξ.1, a, ha, hξ.2⟩,
     fun ξ hξ => ⟨a, ha, h.2 ξ hξ⟩, ?_⟩
   intro ξ _ b _ c _ hb hc
-  obtain_dep ⟨p, hp, hpf⟩ := hb
-  obtain_dep ⟨q, hq, hqf⟩ := hc
-  obtain_dep ⟨_, _, hp'⟩ := h.1 p hpf
-  obtain_dep ⟨_, _, hq'⟩ := h.1 q hqf
+  haveₛ⟨p, hp, hpf⟩ := hb
+  haveₛ⟨q, hq, hqf⟩ := hc
+  haveₛ⟨_, _, hp'⟩ := h.1 p hpf
+  haveₛ⟨_, _, hq'⟩ := h.1 q hqf
   chaseₛ
 
 variable (hZFC : M.Models ZFC)
@@ -136,7 +136,7 @@ theoremₛ mh_constant_mem_l {ω χ c d H R X S κ a}
   haveₛ hfH := ZFC.h_function_l via [sub.subset κ hκ]
   have hc : Mh_const_d κ a f := by
     refine ⟨fun p hp => ?_, fun ξ hξ => (points ξ a).mpr ⟨hξ, rfl⟩⟩
-    obtain_dep ⟨ξ, y, hxy⟩ := hf.1.1 p hp
+    haveₛ⟨ξ, y, hxy⟩ := hf.1.1 p hp
     have h := (points ξ y).mp ⟨p, hxy, hp⟩
     exact ⟨ξ, h.1, h.2 ▸ hxy⟩
   let L := smdl_structure_l I (R := R) model.1.2.1
@@ -154,7 +154,7 @@ theoremₛ mh_constant_mem_l {ω χ c d H R X S κ a}
 theoremₛ Mh_eval_d.contains_l {ω χ c d H R X S κ α Y}
     (hω hχ hωχ hH model sub elem hκ) (hα : M.mem α κ) (eval : Mh_eval_d κ H X α Y) : M.MemberSubset X Y := by
   intro a ha
-  obtain_dep ⟨f, hfx, hf⟩ := mh_constant_mem_l hZFC hω hχ hωχ hH model sub elem hκ ha
+  haveₛ⟨f, hfx, hf⟩ := mh_constant_mem_l hZFC hω hχ hωχ hH model sub elem hκ ha
   exact (eval a).mpr ⟨f, hfx, hf.function_l (sub.subset a ha), hf.2 α hα⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

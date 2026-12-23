@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Ground.SmallMeasureBase
 import YesMetaZFC.Model.Forcing.Extension.GenericSet
 import YesMetaZFC.SetTheory.Card.ChoiceCardinality
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际小扩张中旧集合的子集数界 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -25,7 +26,7 @@ theoremₛ sm_power_condition_bound_l (hZ : M.Models ZF) {D S P}
     (power : M.IsPowerSetOf P S) (ne : ∃ a, M.mem a D) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZ)) B P := by
   let K := kp_pair_l (ZF.modelsKP hZ)
-  obtain_dep ⟨a,ad⟩ := ne
+  haveₛ⟨a,ad⟩ := ne
   obtainₛ (via [K.total a, kpair_unique_l M hZ.1]) f, fn, edge := ⟪b ∈ B ↦ p ∈ S | KPair_d(p, a, b)⟫ using K
   case bound => exact fun b p hb h => (prod p).mpr ⟨a,ad,b,hb,h⟩
   have ff : M.IsSetInjectionFromTo K f B S := by
@@ -51,12 +52,12 @@ theoremₛ sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z 
   let J := kp_pair_l (ZF.modelsKP ZE)
   let kp := ZF.modelsKP Z
   have CE := preserves_zfc_l O CM gen
-  obtain_dep ⟨H,filter,_⟩ := gen.value_set_l Z O e (fun a => (gval_check_map_l O Z gen hb e ec a (e a)).mpr rfl)
+  haveₛ⟨H,filter,_⟩ := gen.value_set_l Z O e (fun a => (gval_check_map_l O Z gen hb e ec a (e a)).mpr rfl)
   obtainₛ Q, pow := ⟪𝒫(e D)⟫
   let ρ : Env XE 2 := ⟨fun i => [H,e D].get i,fun _ => e D⟩
   let φ : BinarySchema 2 := {code := closedₛ set! (X A H D) ⟪⌜sm_subset_value_m⌝ₚ(D, H, A, X)⟫}
   have val A X : φ.denote ρ A X ↔ Sm_subset_value_d (e D) H A X := readₛ sm_subset_value_sat_l ZE.1 ..
-  obtain_dep ⟨F,ff,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := e P) (target := Q)
+  haveₛ⟨F,ff,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := e P) (target := Q)
     (fun A _ => by
       obtainₛ X, read := ⟪a ∈ (e D) | ∃ p ∈ H, rd_entry0_sat_l(a, p, A)⟫
       exact ⟨X,(val A X).mpr read⟩)
@@ -65,7 +66,7 @@ theoremₛ sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z 
   have onto : XE.IsSetSurjectiveOnto J F (e P) Q := by
     intro X xQ
     have sub := (pow X).mp xQ
-    obtain_dep ⟨t,trace⟩ := sm_trace_l O gen hb ei ec sub
+    haveₛ⟨t,trace⟩ := sm_trace_l O gen hb ei ec sub
     obtainₛ A, read := ⟪r ∈ S | Sm_subset_pair_d(b, t, r)⟫
     have aP := (power A).mpr (fun r ra => ((read r).mp ra).1)
     refine ⟨e A,(image_member_l e ei ef).mpr aP,(law (e A) X).mpr
@@ -74,8 +75,8 @@ theoremₛ sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z 
     constructor
     · intro hx
       obtain ⟨a,ad,rfl⟩ := (ef D x).mp (sub x hx)
-      obtain_dep ⟨p,hp,hit⟩ := (trace a).mp hx
-      obtain_dep ⟨r,ar⟩ := (I).total a p
+      haveₛ⟨p,hp,hit⟩ := (trace a).mp hx
+      haveₛ⟨r,ar⟩ := (I).total a p
       have ra := (read r).mpr ⟨(prod r).mpr ⟨a,ad,p,(gen.proper p hp).1,ar⟩,a,p,ar,hit⟩
       exact_pack ⟨(image_member_l e ei ef).mpr ad,e p,(filter (e p)).mpr ⟨p,hp,rfl⟩,
         e r,image_kpair_l e ef ar,(image_member_l e ei ef).mpr ra⟩
@@ -83,8 +84,8 @@ theoremₛ sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z 
       obtain ⟨a,ad,rfl⟩ := (ef D x).mp xd
       obtain ⟨p₀,hp,rfl⟩ := (filter p).mp ph
       have edge := image_entry_iff_l e ei ef (KP.exists_pair kp) ZE.1
-      obtain_dep ⟨r,ar,ra⟩ := (edge a p₀ A).mpr xp
-      obtain_dep ⟨a',p',ap,hit⟩ := ((read r).mp ra).2
+      haveₛ⟨r,ar,ra⟩ := (edge a p₀ A).mpr xp
+      haveₛ⟨a',p',ap,hit⟩ := ((read r).mp ra).2
       chaseₛ
   exact ⟨Q,pow,ZFC.surjection_bound_l J CE ff onto⟩
 

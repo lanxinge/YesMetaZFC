@@ -44,7 +44,7 @@ theoremₛ Rnm_tagged_d.sigma_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
   · rintro ⟨i,w,wb,num,tag⟩
     exact (col _ (η.bound 0).property w.val w.property ⟨i.val,i.property,num,tag⟩).mp wb
   · intro h
-    obtain_dep ⟨w,wy,i,iy,num,code⟩ := cy.tag_l k j (η.bound 0).property
+    haveₛ⟨w,wy,i,iy,num,code⟩ := cy.tag_l k j (η.bound 0).property
     exact ⟨⟨i,iy⟩,⟨w,wy⟩,(col _ (η.bound 0).property _ wy ⟨i,iy,num,code⟩).mpr h,num,code⟩
 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_value_d A β Y) (cl : Ra_closed_d B Y)
@@ -73,7 +73,7 @@ theoremₛ Rth_plot_d.master_l (zero : Num_d 0 i) (plot : Rth_plot_d k ω c Y θ
   refine Iff.trans ?_ (plot _).symm
   constructor
   · rintro ⟨a,p,z,code,yes⟩
-    obtain_dep ⟨T,t⟩ := ra_mc_exists_l Z (c := c) (C := Y) (ρ := a.val) (p := p.val) hw
+    haveₛ⟨T,t⟩ := ra_mc_exists_l Z (c := c) (C := Y) (ρ := a.val) (p := p.val) hw
     exact ⟨(η.bound 0).property,a.val,p.val,z.val,code,T,.inl ⟨zero,t⟩,(t z.val).mpr yes⟩
   · rintro ⟨wy,a,p,z,tag,T,tab,zt⟩
     obtain ⟨v,pz,av⟩ := tag

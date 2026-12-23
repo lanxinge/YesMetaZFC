@@ -150,8 +150,8 @@ theoremₛ lr_reflect_core_l .. (φ hφ) {X}
     rw [lr_rel_m, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff, hT]
     constructor
     · intro hx
-      obtain_dep ⟨x, hx⟩ := hx
-      obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
+      haveₛ⟨x, hx⟩ := hx
+      haveₛ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
       exact ⟨y, hyX, by balance [Iff.mp, tr, UnarySchema.read_open]⟩
     · balance via []
   case forallE φ ih =>
@@ -167,7 +167,7 @@ theoremₛ lr_reflect_core_l .. (φ hφ) {X}
     refine ⟨fun hx x hxX => (tr x hxX).mp (hx x), fun hx x => ?_⟩
     apply Classical.byContradiction
     intro hn
-    obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (read x).mpr hn⟩
+    haveₛ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (read x).mpr hn⟩
     exact (read y).mp hy ((tr y hyX).mpr (hx y hyX))
 
 noncomputable defₛ Lr_reflect_d .. (φ X) : Prop := ∀ ρ : Env M n,

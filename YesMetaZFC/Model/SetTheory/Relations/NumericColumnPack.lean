@@ -17,7 +17,7 @@ private theoremₛ nr_column_tag_l {cs : List (Nr_column M)} (h : (cs.map Nr_col
   induction cs with
   | nil => exact (List.not_mem_nil hc).elim
   | cons b cs ih =>
-    obtain_dep ⟨hn,hs⟩ := List.nodup_cons.mp h
+    haveₛ⟨hn,hs⟩ := List.nodup_cons.mp h
     rcases List.mem_cons.mp hc with headC | tailC
     · subst c
       rcases List.mem_cons.mp hd with headD | tailD
@@ -49,7 +49,7 @@ private theoremₛ nr_columns_graph_l (ext : Extensional M) (sep : Sep0_schema_d
     exact ⟨T,fun p h => (false p h).elim,fun a x => ⟨fun ⟨p,_,h⟩ => (false p h).elim,
       fun ⟨_,_,c,hc,_⟩ => (List.not_mem_nil hc).elim⟩⟩
   | cons c cs ih =>
-    obtain_dep ⟨T,sub,entry⟩ := ih
+    haveₛ⟨T,sub,entry⟩ := ih
     obtainₛ U, hU := ⟪p ∈ P |
       p ∈ T ∨ ∃ a ∈ A, ∃ x ∈ ω, kpair0_sat_l(p, a, x) ∧
         ∃ q ∈ ⌜c.source⌝ₛ, kpair0_sat_l(a, ⌜c.tag⌝ₛ, q) ∧ rd_entry0_sat_l(q, x, ⌜c.graph⌝ₛ)⟫ via₀ sep
@@ -58,15 +58,15 @@ private theoremₛ nr_columns_graph_l (ext : Extensional M) (sep : Sep0_schema_d
     refine ⟨U,fun p hp => ((hU p).mp hp).1,fun a x => ⟨?_,?_⟩⟩
     · rintro ⟨p,code,hp⟩
       rcases (row p).mp hp with old | ⟨b,bA,y,yw,k,q,qC,cq,qy⟩
-      · obtain_dep ⟨aA,xw,d,hd,rest⟩ := (entry a x).mp ⟨p,code,old⟩
+      · haveₛ⟨aA,xw,d,hd,rest⟩ := (entry a x).mp ⟨p,code,old⟩
         exact ⟨aA,xw,d,.tail _ hd,rest⟩
       · obtain ⟨rfl,rfl⟩ := kpair_injective_l M code k
         exact_pack ⟨bA,yw,c,.head _,q,qC,cq,qy⟩
     · rintro ⟨aA,xw,d,hd,q,qC,cq,qv⟩
       rcases List.mem_cons.mp hd with rfl | hd
-      · obtain_dep ⟨p,code⟩ := pair a x
+      · haveₛ⟨p,code⟩ := pair a x
         exact ⟨p,code,(row p).mpr (.inr ⟨a,aA,x,xw,code,q,qC,cq,qv⟩)⟩
-      · obtain_dep ⟨p,code,hp⟩ := (entry a x).mpr ⟨aA,xw,d,hd,q,qC,cq,qv⟩
+      · haveₛ⟨p,code,hp⟩ := (entry a x).mpr ⟨aA,xw,d,hd,q,qC,cq,qv⟩
         exact ⟨p,code,(row p).mpr (.inl hp)⟩
 
 /-- 不同的标签使各列的键互不冲突。在旧矩形中装配后，用共同副本编号，
@@ -81,25 +81,25 @@ theoremₛ nr_columns_pack_l (ext sep pair)
     (keys : ∀ c ∈ cs, ∀ q p, M.mem q c.source → KPair_d M p c.tag q → M.mem p A) :
     ∃ f, Fn0_d ω ω f ∧ ∀ c ∈ cs, ∀ q, M.mem q c.source → ∀ x,
       (Nr_tag_value_d A k f c.tag q x ↔ Rd_entry_d q x c.graph) := by
-  obtain_dep ⟨T,_,row⟩ := nr_columns_graph_l ext sep pair prodA cs
-  obtain_dep ⟨V,v,choose⟩ := an_witness_l ext sep pair ord zw prodA (R := T)
+  haveₛ⟨T,_,row⟩ := nr_columns_graph_l ext sep pair prodA cs
+  haveₛ⟨V,v,choose⟩ := an_witness_l ext sep pair ord zw prodA (R := T)
   have value c (hc : c ∈ cs) q (qC : M.mem q c.source) p (code : KPair_d M p c.tag q) x
       (px : Rd_entry_d p x V) : Rd_entry_d q x c.graph := by
     chaseₛ [(fn c hc)] at q as ⟨y,yw,qy⟩
     have py := (row p y).mpr ⟨by balance [keys] ,yw,c,hc,q,qC,code,qy⟩
-    obtain_dep ⟨_,_,d,hd,r,_,dr,rx⟩ := (row p x).mp (choose p x px ⟨y,yw,py⟩)
-    obtain_dep ⟨eq,qeq⟩ := kpair_injective_l M code dr
+    haveₛ⟨_,_,d,hd,r,_,dr,rx⟩ := (row p x).mp (choose p x px ⟨y,yw,py⟩)
+    haveₛ⟨eq,qeq⟩ := kpair_injective_l M code dr
     haveₛ e := nr_column_tag_l via []
     subst d r
     exact rx
-  obtain_dep ⟨f,ff,read⟩ := nr_pack_l ext sep pair ord zw ew ref v prodω
+  haveₛ⟨f,ff,read⟩ := nr_pack_l ext sep pair ord zw ew ref v prodω
   refine ⟨f,ff,fun c hc q qC x => ⟨?_,?_⟩⟩
   · rintro ⟨i,⟨p,pA,code,ip⟩,ix⟩
     balance [value, ((read i p x pA ip).mpr ix)]
   · intro qx
-    obtain_dep ⟨p,code⟩ := pair c.tag q
+    haveₛ⟨p,code⟩ := pair c.tag q
     haveₛ pA := keys via []
-    obtain_dep ⟨i,_,ip⟩ := ref.onto p pA
+    haveₛ⟨i,_,ip⟩ := ref.onto p pA
     chaseₛ [v] at p as ⟨y,yw,py⟩
     haveₛ qy := value via []
     have eq := (fn c hc).2.2 q qC y yw x ((fn c hc).bound_l qx).2 qy qx
@@ -126,11 +126,11 @@ theoremₛ nr_bit_values_l (ext sep pair)
       ((M.mem a T ∧ x = one) ∨ (¬ M.mem a T ∧ x = zero)) := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨b,bC,y,_,d,h⟩ := (row p).mp hp
+      haveₛ⟨b,bC,y,_,d,h⟩ := (row p).mp hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
       exact ⟨bC,h⟩
     · rintro ⟨aC,h⟩
-      obtain_dep ⟨p,c⟩ := pair a x
+      haveₛ⟨p,c⟩ := pair a x
       have xw := h.elim (fun e => e.2.symm ▸ ow) (fun e => e.2.symm ▸ zw)
       exact ⟨p,c,(row p).mpr ⟨a,aC,x,xw,c,h⟩⟩
   refine ⟨F,⟨fun p hp => (prod p).mp ((hF p).mp hp).1,?_,?_⟩,fun a ac => ?_⟩

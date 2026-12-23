@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureCountable
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreOperations
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用一个序数同时判定有界编号的测度值
 -/
@@ -26,29 +27,29 @@ include hw wk reg club cut st pow
 /-- 不要求编号在带测度层内。按每个编号单独选取测度决定的一侧，再取公共 club。 -/
 theoremₛ dj_club_column_l {δ} (inj : M.IsSetInjectionFromTo I f P κ) (dk : M.mem δ κ) :
     ∃ v, M.mem v κ ∧ ∀ x i, Rd_entry_d x i f → M.mem i δ → (M.mem v x ↔ M.mem x U) := by
-  obtain_dep ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨a, oa, lx⟩ := st.level
   let φ : BinarySchema 3 := ⟨closedₛ dj_decide_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest⟩
   let ρ := envₛ[f, P, U]
   have sat i A : φ.denote ρ i A ↔ Dj_decide_d P U f i A := readₛ dj_decide_sat_l Z.1 ..
   have choose i (_ : M.mem i δ) : ∃ A, M.mem A U ∧ φ.denote ρ i A := by
     by_cases hit : ∃ x, Rd_entry_d x i f
-    · obtain_dep ⟨x, xi⟩ := hit
+    · haveₛ⟨x, xi⟩ := hit
       obtain ⟨xk, xx⟩ := (pow x).mp (inj.1.input_mem_of_pairMember xi)
       suffices good : ∃ A, M.mem A U ∧ ∀ v, M.mem v A → (M.mem v x ↔ M.mem x U) by
-        obtain_dep ⟨A, au, decide⟩ := good
+        haveₛ⟨A, au, decide⟩ := good
         exact ⟨A, au, (sat i A).mpr fun y _ yi => inj.2 x y i xi yi ▸ decide⟩
       by_cases xu : M.mem x U
       · balance via []
-      obtain_dep ⟨B, bx, diff⟩ := (ja_value_closed_l K oa lx).1.exists_l k .diff st.index xx st.index
+      haveₛ⟨B, bx, diff⟩ := (ja_value_closed_l K oa lx).1.exists_l k .diff st.index xx st.index
       exact ⟨B, (st.ultra.decides x B xx xk bx diff).resolve_left xu,
         fun v vb => iff_of_false ((diff v).mp vb).2 xu⟩
     · exact ⟨κ, st.ultra.base.top, (sat i κ).mpr fun x _ xi => (hit ⟨x, xi⟩).elim⟩
-  obtain_dep ⟨g, gn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ (X := δ) (Y := U) choose
+  haveₛ⟨g, gn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ (X := δ) (Y := U) choose
   have fn := (fn0_of_function_l k gn).mono_target_l (C := F) (fun x xu => (cut.1 x xu).2)
-  obtain_dep ⟨H, ch, meet⟩ := fillₛ oc_filter_small_inter_l via []
-  obtain_dep ⟨v, vh, _⟩ := ch.2 ω wk
+  haveₛ⟨H, ch, meet⟩ := oc_filter_small_inter_l via []
+  haveₛ⟨v, vh, _⟩ := ch.2 ω wk
   refine ⟨v, ch.1.1 v vh, fun x i xi hi => ?_⟩
-  obtain_dep ⟨A, _, ia⟩ := gn.2.2 i hi
+  haveₛ⟨A, _, ia⟩ := gn.2.2 i hi
   exact (sat i A).mp (sel i A ia) x (inj.1.input_mem_of_pairMember xi) xi v (meet i A ia v vh)
 
 end YesMetaZFC.SetTheory.InnerModel

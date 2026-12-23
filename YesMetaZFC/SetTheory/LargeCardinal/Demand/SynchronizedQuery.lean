@@ -76,7 +76,7 @@ private theoremₛ td_sync_node_mono_l {ω L ζ τ J N v w n u k} (sub) :
   rintro ⟨a,i,s,b,x,e,ui,as,sb,⟨m,successor,fx,read⟩,xe,bit⟩
   refine_pack ⟨a,i,s,b,x,e,ui,as,sb,⟨m,successor,fx,?_⟩,xe,bit⟩
   intro j r jr
-  obtain_dep ⟨v,l,ha⟩ := read j r jr
+  haveₛ⟨v,l,ha⟩ := read j r jr
   exact ⟨v,l,td_sync_at_mono_l sub ha⟩
 
 private theoremₛ td_sync_word_restrict_l {ω L ζ τ J N E X v w l} (hw : M.IsOmega ω)
@@ -86,13 +86,12 @@ private theoremₛ td_sync_word_restrict_l {ω L ζ τ J N E X v w l} (hw : M.Is
   refine ⟨?_,fun n m a b u v' k l' nm nu mv =>
     all.2 n m a b u v' k l' nm (td_sync_at_mono_l sub nu) (td_sync_at_mono_l sub mv)⟩
   intro n a u k ha
-  obtain_dep ⟨_,_,np,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from ha
+  haveₛ⟨_,_,np,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from ha
   have nl := fv.input_mem_of_pairMember np
-  obtain_dep ⟨row,b,i,s,c,x,e,tag,bs,sc,⟨m,su,fx,read⟩,xe,bit⟩ :=
-    all.1 n a u k (td_sync_at_mono_l sub ha)
+  haveₛ⟨row,b,i,s,c,x,e,tag,bs,sc,⟨m,su,fx,read⟩,xe,bit⟩ := all.1 n a u k (td_sync_at_mono_l sub ha)
   refine_pack ⟨row,b,i,s,c,x,e,tag,bs,sc,⟨m,su,fx,?_⟩,xe,bit⟩
   intro j r jr
-  obtain_dep ⟨u',k',found⟩ := read j r jr
+  haveₛ⟨u',k',found⟩ := read j r jr
   have jl := ((su j).mp (fx.bound_l jr).1).elim
     (fun jn => (hw.members_areOrdinals (ZF.modelsKP Z) l lw).transitive n nl j jn)
     (fun eq => (Z.1.eq_of_same_members _ _ eq).symm ▸ nl)
@@ -106,8 +105,8 @@ private theoremₛ td_sync_tree_l {ω H Y F} (hw)
   obtainₛ T, read := ⟪w ∈ F | Td_sync_word_d(ω, ⌜μ.L⌝ₛ, ⌜p.ζ⌝ₛ, ⌜p.τ⌝ₛ, ⌜p.J⌝ₛ, ⌜p.N⌝ₛ, ⌜p.E⌝ₛ, w)⟫
   refine_pack ⟨T,aux,alphabet,space,⟨fun w h => ((read w).mp h).1,?_⟩,read⟩
   intro w wt v vf sub
-  obtain_dep ⟨l,lw,fv⟩ := (space v).mp vf
-  obtain_dep ⟨_,_,fw⟩ := (space w).mp ((read w).mp wt).1
+  haveₛ⟨l,lw,fv⟩ := (space v).mp vf
+  haveₛ⟨_,_,fw⟩ := (space w).mp ((read w).mp wt).1
   exact (read v).mpr ⟨vf,td_sync_word_restrict_l Z hw fv fw.1 sub lw ((read w).mp wt).2⟩
 
 /-- 两棵同步树共用字母表、有限词、所有编号和过渡实表。各自的节点位由原树决定。 -/
@@ -116,12 +115,12 @@ theoremₛ Td_finite_tables_d.trees_l {ω o A C ν}
     ∃ p : Td_sync_tables_m M, ∃ N H Y F T₀ T₁,
       Td_sync_tables_d Z ω o A S₀ C ν p ∧ Td_sync_tables_d Z ω o A S₁ C ν { p with N := N } ∧
       Td_sync_tree_d Z ω μ p H Y F T₀ ∧ Td_sync_tree_d Z ω μ { p with N := N } H Y F T₁ := by
-  obtain_dep ⟨ζ,F₀,τ,D,J,E,states,words,digits,tuples,indices,_,edge,all⟩ := tables.tables
-  obtain_dep ⟨N₀,_,node₀⟩ := all S₀
-  obtain_dep ⟨N₁,_,node₁⟩ := all S₁
+  haveₛ⟨ζ,F₀,τ,D,J,E,states,words,digits,tuples,indices,_,edge,all⟩ := tables.tables
+  haveₛ⟨N₀,_,node₀⟩ := all S₀
+  haveₛ⟨N₁,_,node₁⟩ := all S₁
   let p : Td_sync_tables_m M := ⟨ζ,F₀,τ,D,J,N₀,E⟩
   letₛ Y := ⟪ω × (μ.Y × ω as H)⟫ using I with alphabet
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I Z hw Y
+  haveₛ⟨F,space⟩ := ZF.fseq_space_exists_l I Z hw Y
   obtain ⟨T₀,pos⟩ := fillₛ td_sync_tree_l via [p]
   obtain ⟨T₁,neg⟩ := td_sync_tree_l Z hw μ { p with N := N₁ } hH alphabet space
   exact_pack ⟨p,N₁,H,Y,F,T₀,T₁,⟨states,words,digits,tuples,indices,node₀,edge⟩,
@@ -137,22 +136,22 @@ theoremₛ Td_sync_tree_d.branch_iff_l {ω H Y F T w}
     have window {n : M.Domain} (nw : M.mem n ω) :
         ∃ m v, M.SuccessorOf m n ∧ M.IsRestrictionOf I v w m ∧
           Td_sync_word_d Z ω μ.L p.ζ p.τ p.J p.N p.E v ∧ M.MemberSubset v w := by
-      obtain_dep ⟨m,su,mw⟩ := hw.1.2 n nw
-      obtain_dep ⟨v,vt,cut⟩ := (tree_branch_l I Z hw t.words fw).mp b m mw
+      haveₛ⟨m,su,mw⟩ := hw.1.2 n nw
+      haveₛ⟨v,vt,cut⟩ := (tree_branch_l I Z hw t.words fw).mp b m mw
       have fv := cut.isSetFunctionFromTo fw (hw.transitive (ZF.modelsKP Z) m mw)
       exact_pack ⟨m,v,su,cut,((t.nodes v).mp vt).2,(ds_restrict_iff_l I fv fw.1).mp cut⟩
     refine ⟨?_,?_⟩
     · intro n a u k ha
-      obtain_dep ⟨_,_,np,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from ha
-      obtain_dep ⟨_,_,su,cut,all,sub⟩ := window (fw.input_mem_of_pairMember np)
+      haveₛ⟨_,_,np,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from ha
+      haveₛ⟨_,_,su,cut,all,sub⟩ := window (fw.input_mem_of_pairMember np)
       balance [td_sync_node_mono_l] via [all.1 n a u k (td_sync_at_pull_l Z cut su.predecessor_mem ha)]
     · intro n m a b u v k l nm nu mv
-      obtain_dep ⟨_,_,mp,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from mv
-      obtain_dep ⟨_,_,su,cut,all,_⟩ := window (fw.input_mem_of_pairMember mp)
+      haveₛ⟨_,_,mp,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from mv
+      haveₛ⟨_,_,su,cut,all,_⟩ := window (fw.input_mem_of_pairMember mp)
       balance [all.2, (td_sync_at_pull_l Z cut ((su n).mpr (.inl nm)) nu),
         (td_sync_at_pull_l Z cut su.predecessor_mem mv)]
   · intro all v vf sub
-    obtain_dep ⟨l,lw,fv⟩ := (t.words v).mp vf
+    haveₛ⟨l,lw,fv⟩ := (t.words v).mp vf
     exact (t.nodes v).mpr ⟨vf,by balance [td_sync_word_restrict_l, fw.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

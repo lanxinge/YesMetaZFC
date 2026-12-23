@@ -28,17 +28,17 @@ theoremₛ rt_binary_l (cl : Rd_closed_d U) (xu : M.mem X U)
     simp only [ψ,schema_read,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l (rt_model_ext_l k.1 tr ne),binary_pred_sat_l]
     rfl
-  obtain_dep ⟨R,ru,read⟩ := fillₛ rt_definable_l via [ψ, e]
+  haveₛ⟨R,ru,read⟩ := rt_definable_l via [ψ, e]
   refine ⟨R,ru,fun x y => ⟨?_,?_⟩⟩
   · rintro ⟨p,tag,pr⟩
-    obtain_dep ⟨px,hp⟩ := (read p).mp pr
-    obtain_dep ⟨a,b,t,ab⟩ := (sat _).mp hp
+    haveₛ⟨px,hp⟩ := (read p).mp pr
+    haveₛ⟨a,b,t,ab⟩ := (sat _).mp hp
     obtain ⟨xa,yb⟩ := kpair_injective_l M tag ((rt_pair_abs_l k tr ne _ _ _).mp t)
     obtain rfl := Subtype.ext xa
     obtain rfl := Subtype.ext yb
     exact ab
   · intro xy
-    obtain_dep ⟨p,px,tag⟩ := pack _ _ x.property y.property
+    haveₛ⟨p,px,tag⟩ := pack _ _ x.property y.property
     let z : N.Domain := ⟨p,px⟩
     exact ⟨p,tag,(read p).mpr ⟨px,(sat z).mpr ⟨x,y,(rt_pair_abs_l k tr ne z x y).mpr tag,xy⟩⟩⟩
 

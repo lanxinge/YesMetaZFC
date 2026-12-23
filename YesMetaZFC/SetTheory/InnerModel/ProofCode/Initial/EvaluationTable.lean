@@ -44,8 +44,8 @@ private theoremₛ tag_unique_l (hKP) .. (φ ρ) {X}
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z)
     (x hx) (p q : M.Domain)
     (hp : (sg_tag_s φ).schema.denote ρ x p) (hq : (sg_tag_s φ).schema.denote ρ x q) : p = q := by
-  obtain_dep ⟨y, hy, hp⟩ := (sg_tag_sat_l hKP φ ρ x p).mp hp
-  obtain_dep ⟨z, hz, hq⟩ := (sg_tag_sat_l hKP φ ρ x q).mp hq
+  haveₛ⟨y, hy, hp⟩ := (sg_tag_sat_l hKP φ ρ x p).mp hp
+  haveₛ⟨z, hz, hq⟩ := (sg_tag_sat_l hKP φ ρ x q).mp hq
   have he := hu x hx y z hy hz; subst z
   balance [kpair_unique_l, hKP.1]
 
@@ -64,7 +64,7 @@ theoremₛ Sg_table_d.entry_l (hKP) {n} {φ : S1_binary n} {ρ : Env M n} {X F x
     (hf : Sg_table_d φ ρ X F) : Rd_entry_d x y F ↔ M.mem x X ∧ φ.schema.denote ρ x y := by
   constructor
   · rintro ⟨p, hp, hpF⟩
-    obtain_dep ⟨a, ha, b, hb, h⟩ := (hf p).mp hpF
+    haveₛ⟨a, ha, b, hb, h⟩ := (hf p).mp hpF
     chaseₛ
   · rintro ⟨hx, hy⟩
     obtainₛ p from (kp_pair_l hKP).total x y

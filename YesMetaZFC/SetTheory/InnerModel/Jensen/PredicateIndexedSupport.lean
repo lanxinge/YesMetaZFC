@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.SetTheory.Card.FiniteAdmissible
 import YesMetaZFC.SetTheory.Card.FiniteChoice
 import YesMetaZFC.SetTheory.Card.FiniteImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低层中的有编号序数参数
 
@@ -25,22 +26,22 @@ theoremₛ ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a} (hw : M.IsOme
   let K := ZF.models_kpi_l Z
   let ow := hw.isOrdinal k
   let cl := (ja_value_closed_l K oa hB).1
-  obtain_dep ⟨c,n,l,F,tail⟩ := oc_tail_exists_l Z hw lim ar
-  obtain_dep ⟨nw,base,add⟩ := tail.value_l Z hw
+  haveₛ⟨c,n,l,F,tail⟩ := oc_tail_exists_l Z hw lim ar
+  haveₛ⟨nw,base,add⟩ := tail.value_l Z hw
   chaseₛ [tail.2.2.2.2.2, tail.2.2.2] as cr : M.mem c ρ
-  obtain_dep ⟨t,tw,top⟩ := kp_list_omega_bound_l k hw [i,n]
+  haveₛ⟨t,tw,top⟩ := kp_list_omega_bound_l k hw [i,n]
   have it := top i (by simp) iw
   have nt := top n (by simp) nw
   obtainₛ X, prod := ⟪t × t⟫ using I
-  obtain_dep ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem tw) prod
-  obtain_dep ⟨xB,ηB,pB⟩ := fillₛ rd_nat_square_mem_l via [ja_value_trans_l K hB]
-  obtain_dep ⟨m,pair⟩ := oc_pair_exists_l I Z (ow.mem iw) (ow.mem nw)
+  haveₛ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem tw) prod
+  haveₛ⟨xB,ηB,pB⟩ := rd_nat_square_mem_l via [ja_value_trans_l K hB]
+  haveₛ⟨m,pair⟩ := oc_pair_exists_l I Z (ow.mem iw) (ow.mem nw)
   haveₛ mw := oc_pair_natural_l via [pair]
-  obtain_dep ⟨b,ab,_⟩ := ZF.ordinalAddition_existsUnique Z I c (ow.mem mw)
+  haveₛ⟨b,ab,_⟩ := ZF.ordinalAddition_existsUnique Z I c (ow.mem mw)
   haveₛ br := ZF.oa_finite_bound_l via [ab]
-  obtain_dep ⟨s,G,last⟩ := fillₛ oc_tail_cert_l via [ab]
-  obtain_dep ⟨l',nl,lw⟩ := hw.1.2 n nw
-  obtain_dep ⟨s',ms,sw⟩ := hw.1.2 m mw
+  haveₛ⟨s,G,last⟩ := oc_tail_cert_l via [ab]
+  haveₛ⟨l',nl,lw⟩ := hw.1.2 n nw
+  haveₛ⟨s',ms,sw⟩ := hw.1.2 m mw
   have le := Structure.SuccessorOf.eq Z.1 nl tail.2.2.1
   have se := Structure.SuccessorOf.eq Z.1 ms last.2.2.1
   subst l' s'
@@ -48,11 +49,11 @@ theoremₛ ja_index0_exists_l (Z : M.Models ZF) {ω A α B ρ i a} (hw : M.IsOme
   haveₛ gB := rd_finite_seq_mem_l via [nat m mw, fn0_function_l k (last.2.2.2.1.mono_target_l sub)]
   let row : Fin 11 → {y // M.mem y B} := fun j =>
     [⟨c,sub c cr⟩,⟨n,nat n nw⟩,⟨m,nat m mw⟩,⟨l,nat l lw⟩,⟨s,nat s sw⟩,⟨F,fB⟩,⟨G,gB⟩,⟨t,nat t tw⟩,⟨X,xB⟩,⟨η,ηB⟩,⟨P,pB⟩].get j
-  obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l k (fun j => (row j).val)
+  haveₛ⟨r,tuple⟩ := rt_tuple_exists_l k (fun j => (row j).val)
   have rB := rd_tuple_mem_l k cl tuple (fun j => (row j).property)
-  obtain_dep ⟨U,uB,tu,rU⟩ := ja_transitive_enclosure_l Z hB rB
+  haveₛ⟨U,uB,tu,rU⟩ := ja_transitive_enclosure_l Z hB rB
   have mem := Rt_tuple_d.members_l tuple tu rU
-  obtain_dep ⟨ω',hw',nn⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω',hw',nn⟩ := KPi.exists_omega_l K
   exact ⟨b,U,br,uB,tu,c,mem 0,n,mem 1,m,mem 2,l,mem 3,s,mem 4,F,mem 5,G,mem 6,t,mem 7,X,mem 8,η,mem 9,P,mem 10,
     tail.retarget_l (fun _ _ h => (rd_entry_transitive_l tu (mem 5) h).2),
     last.retarget_l (fun _ _ h => (rd_entry_transitive_l tu (mem 6) h).2),
@@ -75,8 +76,8 @@ theoremₛ Ra_is_d.unique_l (Z) {ω U V n m F G P : M.Domain} (hw)
   let k := ZF.modelsKP Z
   have sub {U V n m F G} (h : Ra_is_d U n F P) (g : Ra_is_d V m G P) {i a} (ia : Rd_entry_d i a F) :
       Rd_entry_d i a G := by
-    obtain_dep ⟨y,yP,hy⟩ := h.2.2.1 i (h.2.1.bound_l ia).1 a (h.2.1.bound_l ia).2 ia
-    obtain_dep ⟨j,_,b,_,jb,hb⟩ := g.2.2.2 y yP
+    haveₛ⟨y,yP,hy⟩ := h.2.2.1 i (h.2.1.bound_l ia).1 a (h.2.1.bound_l ia).2 ia
+    haveₛ⟨j,_,b,_,jb,hb⟩ := g.2.2.2 y yP
     obtain ⟨rfl,rfl⟩ := (hy.value_l Z hw).injective_l Z hw (hb.value_l Z hw)
     exact jb
   chaseₛ [h.2, Z, g.2] as eq : F = G
@@ -95,7 +96,7 @@ theoremₛ Ra_is_d.sequence_l (Z) {ω U n F P ρ} (hw lim) (small : M.MemberSubs
     M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) F n ρ := by
   refine fn0_function_l (ZF.modelsKP Z) (h.2.1.retarget_l (fun i a ia => ?_))
   obtain ⟨hi,ha⟩ := h.2.1.bound_l ia
-  obtain_dep ⟨b,bP,code⟩ := h.2.2.1 i hi a ha ia
+  haveₛ⟨b,bP,code⟩ := h.2.2.1 i hi a ha ia
   exact (code.value_l Z hw).bound_l Z hw lim (small b bP)
 
 /-- 已进入 Σ₁ 图像的序数列支持，其唯一解码列也进入同一个图像。 -/
@@ -117,7 +118,7 @@ theoremₛ Ra_is_d.pullback_l (Z) {ω c R X A d S Y B j n n' P P' U' F'}
   let ρ := envₛ[(smdl_structure_l I (R := R) sx.1.2.1) | n, P]
   let η := envₛ[(smdl_structure_l I (R := S) sy.1.2.1) | n', P']
   have eq := f.source φ cp (.existsE (.existsE (.bounded (.pure dm)))) ρ η (by rowₛ)
-  obtain_dep ⟨U,F,h⟩ := (read sx tx ρ).mp (eq.mpr ((read sy ty η).mpr ⟨⟨U',uY⟩,⟨F',fY⟩,code⟩))
+  haveₛ⟨U,F,h⟩ := (read sx tx ρ).mp (eq.mpr ((read sy ty η).mpr ⟨⟨U',uY⟩,⟨F',fY⟩,code⟩))
   chaseₛ [f.inject, U.property] at U.val as ⟨V,_,uv⟩
   chaseₛ [f.inject, F.property] at F.val as ⟨G,_,fg⟩
   have value := (Ra_is_d.image_l k sx sy (f.s0_l I) tx ty uv nn fg pp).mp h
@@ -139,31 +140,31 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
   let η : Env M 2 := ⟨fun i => [F,ρ].get i,fun _ => ρ⟩
   let φ : BinarySchema 2 := {code := closedₛ set! (w i F ρ) ⟪⌜ra_is_row_m⌝ₚ(ρ, F, i, w)⟫}
   have sat i w : φ.denote η i w ↔ Ra_is_row_d ρ F i w := readₛ ra_is_row_sat_l k ..
-  obtain_dep ⟨R,fr,rows⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
+  haveₛ⟨R,fr,rows⟩ := ZF.finite_uniformize_l I Z hw nw φ η (Y := B) (by
     intro i hi
     chaseₛ [fn] at i as ⟨a,ar,ia⟩
-    obtain_dep ⟨b,V,br,vB,_,cert⟩ := fillₛ ja_index0_exists_l via [(hw.isOrdinal k).transitive n nw i hi]
-    obtain_dep ⟨w,pair⟩ := I.total V b
+    haveₛ⟨b,V,br,vB,_,cert⟩ := ja_index0_exists_l via [(hw.isOrdinal k).transitive n nw i hi]
+    haveₛ⟨w,pair⟩ := I.total V b
     exact ⟨w,by balance [cl, sub, rd_opair_value_l, Z.1] ,
       (sat i w).mpr ⟨a,b,V,ia,br,pair,cert⟩⟩)
   let f := fn0_of_function_l k fn
   haveₛ fB := rd_finite_seq_mem_l via [nat n nw, fn0_function_l k (f.mono_target_l sub)]
   haveₛ rB := rd_finite_seq_mem_l via [nat n nw]
-  obtain_dep ⟨G,fg⟩ := I.total F R
+  haveₛ⟨G,fg⟩ := I.total F R
   have gB := cl .opair F R F fB rB fB G (rd_opair_value_l Z.1 fg)
-  obtain_dep ⟨U,uB,tu,gU⟩ := ja_transitive_enclosure_l Z hB gB
+  haveₛ⟨U,uB,tu,gU⟩ := ja_transitive_enclosure_l Z hB gB
   obtain ⟨fU,rU⟩ := fg.mem_l M tu gU
   have aU {i a} (ia : Rd_entry_d i a F) := (rd_entry_transitive_l tu fU ia).2
   have row {i w} (iw : Rd_entry_d i w R) : ∃ a b V, Rd_entry_d i a F ∧ M.mem b ρ ∧
       KPair_d M w V b ∧ Oc_index0_d U i a b := by
-    obtain_dep ⟨a,b,V,ia,br,pair,cert⟩ := (sat i w).mp (rows i w iw)
+    haveₛ⟨a,b,V,ia,br,pair,cert⟩ := (sat i w).mp (rows i w iw)
     have vU := (pair.mem_l M tu (rd_entry_transitive_l tu rU iw).2).1
     exact ⟨a,b,V,ia,br,pair,cert.mono_l (tu V vU)⟩
-  obtain_dep ⟨D,dB,ran⟩ := cl.exists_l k .range rB rB rB
-  obtain_dep ⟨P,pB,proj⟩ := cl.exists_l k .range dB dB dB
+  haveₛ⟨D,dB,ran⟩ := cl.exists_l k .range rB rB rB
+  haveₛ⟨P,pB,proj⟩ := cl.exists_l k .range dB dB dB
   have code b : M.mem b P ↔ ∃ i w V, Rd_entry_d i w R ∧ KPair_d M w V b := by
     refine ⟨fun h => ?_,fun ⟨i,w,V,iw,pair⟩ => (proj b).mpr ⟨V,w,pair,(ran w).mpr ⟨i,iw⟩⟩⟩
-    obtain_dep ⟨V,w,pair,wD⟩ := (proj b).mp h
+    haveₛ⟨V,w,pair,wD⟩ := (proj b).mp h
     balance via [ran]
   have small b (bP : M.mem b P) : M.mem b ρ := by
     chaseₛ
@@ -177,13 +178,13 @@ theoremₛ ja_is_exists_l (Z) {ω A α B ρ n F} (hw oa hB lim nat sub) (nw : M.
     (fun i hi => by
       balance via [fr.2])
     (fun i _ b c hb hc => by
-      obtain_dep ⟨w,V,iw,pair⟩ := (read i b).mp hb
-      obtain_dep ⟨w',W,iw',pair'⟩ := (read i c).mp hc
+      haveₛ⟨w,V,iw,pair⟩ := (read i b).mp hb
+      haveₛ⟨w',W,iw',pair'⟩ := (read i c).mp hc
       have eq := fr.1.2 i w w' iw iw'
       chaseₛ)
     (fun b => (code b).trans ⟨fun ⟨i,w,V,iw,pair⟩ => ⟨i,by chaseₛ,(read i b).mpr ⟨w,V,iw,pair⟩⟩,
       fun ⟨i,_,h⟩ => ⟨i,(read i b).mp h⟩⟩)
-  obtain_dep ⟨ω',hw',nn⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω',hw',nn⟩ := KPi.exists_omega_l K
   refine ⟨U,P,uB,pB,fin,small,(nn n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw),f.retarget_l (fun _ _ => aU),?_,?_⟩
   · chaseₛ [fr.2, fn.1]
   · chaseₛ

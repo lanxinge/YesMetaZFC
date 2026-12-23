@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.ZFC.Pure.PureMappingDefinitions
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 恒等映射和函数限制的纯定义
 
@@ -77,11 +78,11 @@ theoremₛ exists_output (hℳ)
   | identity =>
     cases args with | cons source tail =>
     cases tail
-    obtain_dep ⟨product, hProduct⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    haveₛ⟨product, hProduct⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) source source
     let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 :=
       { bound := fun _ => source, free := fun _ => source }
-    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d
+    haveₛ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d
       (project_modelsZF hℳ) identitySchema env product
     refine ⟨output, (identity_correct output source).mpr ?_⟩
     intro pair
@@ -96,7 +97,7 @@ theoremₛ exists_output (hℳ)
     | .cons function (.cons source .nil) =>
       let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 :=
         { bound := fun _ => source, free := fun _ => source }
-      obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d (project_modelsZF hℳ)
+      haveₛ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d (project_modelsZF hℳ)
         (Project.UnarySchema.restrictionMember PureKuratowskiProject.convention) env function
       refine ⟨output, (restriction_correct output function source).mpr ?_⟩
       intro pair
@@ -110,7 +111,7 @@ theoremₛ functional (hℳ)
     .. (primitive args) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain_dep ⟨output, hOutput⟩ := exists_output hℳ primitive args
+  haveₛ⟨output, hOutput⟩ := exists_output hℳ primitive args
   exact ⟨output, hOutput, fun other hOther =>
     PureFunctionDefinitions.comprehension_unique hℳ (body primitive) args other output hOther hOutput⟩
 
@@ -124,7 +125,7 @@ theoremₛ identity_spec (output source product : Carrier ℳ)
   rw [identity_correct]
   have hBound (pair : Carrier ℳ) (h : ∃ input, membership ℳ input source ∧ PureKuratowski.Code ℳ pair input input) :
       membership ℳ pair product := by
-    obtain_dep ⟨input, hInput, hCode⟩ := h
+    haveₛ⟨input, hInput, hCode⟩ := h
     exact ((PureMappingDefinitions.cartesian_correct product source source).mp hProduct pair).mpr
       ⟨input, hInput, input, hInput, hCode⟩
   exact ⟨fun h pair => (h pair).trans ⟨fun h => ⟨hBound pair h, h⟩, And.right⟩,
@@ -142,7 +143,7 @@ theoremₛ restriction_project (hℳ output function source)
   · intro input value
     constructor
     · rintro ⟨pair, hCode, hPair⟩
-      obtain_dep ⟨hFunction, selectedInput, selectedValue, hInput, hSelected⟩ := (hSpec pair).mp hPair
+      haveₛ⟨hFunction, selectedInput, selectedValue, hInput, hSelected⟩ := (hSpec pair).mp hPair
       have hEq := (PureKuratowski.code_injective hCode hSelected).1
       exact ⟨hEq ▸ hInput, pair, hCode, hFunction⟩
     · rintro ⟨hInput, pair, hCode, hPair⟩

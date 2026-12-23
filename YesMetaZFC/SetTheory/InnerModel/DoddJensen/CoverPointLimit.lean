@@ -32,16 +32,16 @@ include w inf hd num right wide vd vt closed
 theoremₛ Dj_numbered_map_d.no_chain_l
     (chain : Dj_long_chain_d k ω ν s δ t.val G T)
     (rows : ∀ i f, Rd_entry_d i f G → M.mem f F.val) : False := by
-  obtain_dep ⟨big,v,u,U,rfl,rfl,iv,ru,vu,wu,hu⟩ := right.source_l C hw
-  obtain_dep ⟨L,fn⟩ := chain.2.1
+  haveₛ⟨big,v,u,U,rfl,rfl,iv,ru,vu,wu,hu⟩ := right.source_l C hw
+  haveₛ⟨L,fn⟩ := chain.2.1
   have inside := fn.retarget_l (C := F.val) rows
-  obtain_dep ⟨B,h⟩ := fillₛ w.chain_l via [vt]
-  obtain_dep ⟨p,seq,records⟩ := fillₛ h.reserve_l via []
-  obtain_dep ⟨a,av,early⟩ := right.capture_l Z num wide seq
-  obtain_dep ⟨b,bv,κ,kb,c,cb,E,r,ak,left,lower⟩ := closed a av
+  haveₛ⟨B,h⟩ := w.chain_l via [vt]
+  haveₛ⟨p,seq,records⟩ := h.reserve_l via []
+  haveₛ⟨a,av,early⟩ := right.capture_l Z num wide seq
+  haveₛ⟨b,bv,κ,kb,c,cb,E,r,ak,left,lower⟩ := closed a av
   have ov := big.limit.1
-  obtain_dep ⟨q,emb,kv,fix,rel,hit⟩ := early κ E r left ak (ov.transitive b bv κ kb)
-  obtain_dep ⟨small,_,z,X,_,rfl,_,rz,_,wz,hz⟩ := left.source_l C hw
+  haveₛ⟨q,emb,kv,fix,rel,hit⟩ := early κ E r left ak (ov.transitive b bv κ kb)
+  haveₛ⟨small,_,z,X,_,rfl,_,rz,_,wz,hz⟩ := left.source_l C hw
   have capture : Dj_window_hit_d k ω t.val P.val G B q := by
     intro n nw
     chaseₛ

@@ -18,7 +18,7 @@ theoremₛ check_cover_l (hZF : M.Models ZF) (b X : M.Domain) : ∃ T J,
     ∀ x, M.mem x T → ∃ t, Entry_d M x t J := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtainₛ T from ZF.tc_exists_l I hZF X
-  obtain_dep ⟨t, J, hJ, hTt⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b T
+  haveₛ⟨t, J, hJ, hTt⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b T
   exact ⟨T, J, hT, hJ, (hJ.2 T t hTt).1⟩
 
 /-- 名称回拉所需的规范图和全阶段 H(χ) 提升证书一次构造，均属于同一个 N。 -/
@@ -33,9 +33,9 @@ theoremₛ ng_family_ground_l (hZFC : M.Models ZFC) {ω δ F G b A} (hω : M.IsO
       ∀ i P, Entry_d M i P F → ∃ t, Entry_d M P t J := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b F
+  haveₛ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b F
   letₛ A' := ⟪A ∪ {J}⟫
-  obtain_dep ⟨χ, H, N, w, v, hN, hAN, hFN, hGN, hδN, hbN, hLift⟩ :=
+  haveₛ⟨χ, H, N, w, v, hN, hAN, hFN, hGN, hδN, hbN, hLift⟩ :=
     ng_family_forcing_l (δ := δ) (b := b) hZFC hω hF hG (ZF.countable_insert_l I hZF hω ha hA')
   exact_pack ⟨χ, H, N, w, v, J, hN, (fun a ha => hAN a ((hA' a).mpr (Or.inl ha))), hFN, hGN, hδN, hbN,
     hAN J ((hA' J).mpr (Or.inr rfl)), hLift, hJ,
@@ -68,12 +68,12 @@ theoremₛ ng_ground_trace_l (hZFC) {ω χ H c T d N S B R z b q P J t}
   have ht := he P t ⟨J, hJ, hPt⟩
   constructor
   · rintro ⟨⟨s, hsN, hs⟩, hx⟩
-    obtain_dep ⟨a, k, haN, _, hak, _, ha⟩ := fillₛ ng_member_pick_l via []
-    obtain_dep ⟨r, hr, hrt⟩ := hak
-    obtain_dep ⟨p, a', hpP, hpa, hr'⟩ := ((hJ.2 P t hPt).2 r).mp hrt
+    haveₛ⟨a, k, haN, _, hak, _, ha⟩ := ng_member_pick_l via []
+    haveₛ⟨r, hr, hrt⟩ := hak
+    haveₛ⟨p, a', hpP, hpa, hr'⟩ := ((hJ.2 P t hPt).2 r).mp hrt
     have hea := (kpair_injective_l M hr hr').1
     subst a'
-    obtain_dep ⟨p', hp'N, hp'a⟩ := selem_entry_witness_l I hRel htr hZF hω hSub hElem hJN haN ⟨p, hpa⟩
+    haveₛ⟨p', hp'N, hp'a⟩ := selem_entry_witness_l I hRel htr hZF hω hSub hElem hJN haN ⟨p, hpa⟩
     have hpp := check_injective_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF))
       b p p' a ⟨J, hJ, hpa⟩ ⟨J, hJ, hp'a⟩
     exact ⟨p', hp'N, hpp ▸ hpP, qval_unique_l (he p' a ⟨J, hJ, hp'a⟩) ha⟩

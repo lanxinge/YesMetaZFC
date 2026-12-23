@@ -37,7 +37,7 @@ theoremₛ cl_support_set_l .. (init) (wf : Wf_rel_d H R) (n : Nat) :
   induction n with
   | zero => exact ⟨H,fun _ => Iff.rfl,init,wf⟩
   | succ n ih =>
-    obtain_dep ⟨D,d,initial,well⟩ := ih
+    haveₛ⟨D,d,initial,well⟩ := ih
     obtainₛ E, e := ⟪x ∈ W | ∀ y ∈ W, rd_entry0_sat_l(y, x, R) → y ∈ D⟫ via₀ K
     have sub : M.MemberSubset D E := fun x hx => (e x).mpr
       ⟨initial.1 x hx,initial.2 x hx⟩
@@ -48,10 +48,10 @@ theoremₛ cl_support_set_l .. (init) (wf : Wf_rel_d H R) (n : Nat) :
     intro U uE ne
     obtainₛ A, cap := ⟪z ∈ U | z ∈ D⟫
     by_cases hA : ∃ y, M.mem y A
-    · obtain_dep ⟨y,ya,min⟩ := well A (fun x xa => ((cap x).mp xa).2) hA
-      obtain_dep ⟨yu,yd⟩ := (cap y).mp ya
+    · haveₛ⟨y,ya,min⟩ := well A (fun x xa => ((cap x).mp xa).2) hA
+      haveₛ⟨yu,yd⟩ := (cap y).mp ya
       exact ⟨y,yu,fun x xu xy => min x ((cap x).mpr ⟨xu,by balance [initial.2, down.1, uE]⟩) xy⟩
-    · obtain_dep ⟨y,yu⟩ := ne
+    · haveₛ⟨y,yu⟩ := ne
       exact ⟨y,yu,fun x xu xy =>
         hA ⟨x,(cap x).mpr ⟨xu,((e y).mp (uE y yu)).2 x (down.1 x (uE x xu)) xy⟩⟩⟩
 
@@ -64,7 +64,7 @@ theoremₛ cl_wf_rel_of_well_l {B R}
     induction x using well.induction with
     | h x ih =>
       by_cases h : ∃ y, M.mem y U ∧ Rd_entry_d y x.val R
-      · obtain_dep ⟨y,yu,yx⟩ := h
+      · haveₛ⟨y,yu,yx⟩ := h
         exact ih ⟨y,sub y yu⟩ yx yu
       · exact ⟨x.val,hx,fun y yu yx => h ⟨y,yu,yx⟩⟩
   exact get ⟨a,sub a au⟩ au
@@ -80,7 +80,7 @@ theoremₛ cl_support_collapse_l {W R H B} (ne : ∃ x, M.mem x W)
   have a x : M.mem x A ↔ M.mem x H ∨ M.mem x B := by
     constructor
     · rintro hx
-      obtain_dep ⟨y,yp,xy⟩ := (un x).mp hx
+      haveₛ⟨y,yp,xy⟩ := (un x).mp hx
       rcases (hP y).mp yp with rfl | rfl
       · exact .inl xy
       · exact .inr xy
@@ -94,7 +94,7 @@ theoremₛ cl_support_collapse_l {W R H B} (ne : ∃ x, M.mem x W)
     rcases (a x).mp xa with xh | xb
     · exact ⟨H,xh,⟨fun y yh => (a y).mpr (.inl yh),fun z zh y ya yz => hc.2 z zh y (asub y ya) yz⟩,wh⟩
     · exact ⟨B,xb,⟨fun y yb => (a y).mpr (.inr yb),fun z zb y ya yz => hb.2 z zb y (asub y ya) yz⟩,wb⟩
-  obtain_dep ⟨D,read,down,dw⟩ := cl_support_set_l Z adop aw n
+  haveₛ⟨D,read,down,dw⟩ := cl_support_set_l Z adop aw n
   have ex : Wc_ext_d D R := by
     intro x xd y yd eq
     let S := smdl_structure_l I (R := R) ne

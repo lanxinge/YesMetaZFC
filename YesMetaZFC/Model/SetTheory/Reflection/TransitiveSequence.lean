@@ -8,6 +8,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.SetTheory.Ord.Normal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递源的原始序数、自然数与函数解释
 
@@ -45,7 +46,7 @@ theoremₛ rt_ordinal_l (a) (h : M.IsOrdinal a.val) : (rt_model_l X hn).IsOrdina
         (fun eq z => eq z.val) id⟩
   · intro B sub ne
     obtainₛ x from ne
-    obtain_dep ⟨z, hz, least⟩ := h.wellOrder.least B.val (fun t ht => sub ⟨t, hX B.val B.property t ht⟩ ht) ⟨x.val, hx⟩
+    haveₛ⟨z, hz, least⟩ := h.wellOrder.least B.val (fun t ht => sub ⟨t, hX B.val B.property t ht⟩ ht) ⟨x.val, hx⟩
     exact ⟨⟨z, hX B.val B.property z hz⟩, hz, fun y hy => (least y.val hy).imp (fun eq t => eq t.val) id⟩
 
 theoremₛ rt_ordinal_iff_l (hKP : M.Models KP) (a) :
@@ -67,11 +68,11 @@ theoremₛ rt_inductive_l (hE A) :
   constructor
   · rintro ⟨⟨z, hz, hzA⟩, hs⟩
     exact ⟨⟨z.val, fun x hx => hz ⟨x, hX z.val z.property x hx⟩ hx, hzA⟩, fun a ha => by
-      obtain_dep ⟨s, hs, hsA⟩ := hs ⟨a, hX A.val A.property a ha⟩ ha
+      haveₛ⟨s, hs, hsA⟩ := hs ⟨a, hX A.val A.property a ha⟩ ha
       exact ⟨s.val, (rt_successor_l hX hn hE ..).mp hs, hsA⟩⟩
   · rintro ⟨⟨z, hz, hzA⟩, hs⟩
     exact ⟨⟨⟨z, hX A.val A.property z hzA⟩, fun x => hz x.val, hzA⟩, fun a ha => by
-      obtain_dep ⟨s, hs, hsA⟩ := hs a.val ha
+      haveₛ⟨s, hs, hsA⟩ := hs a.val ha
       exact ⟨⟨s, hX A.val A.property s hsA⟩, (rt_successor_l hX hn hE ..).mpr hs, hsA⟩⟩
 
 theoremₛ rt_omega_l (hE) (ω : (rt_model_l X hn).Domain) (hω : M.IsOmega ω.val) :
@@ -97,7 +98,7 @@ theoremₛ rt_omega_eq_l (hKP) {ω} (hω : M.IsOmega ω)
 noncomputable defₛ rt_pair_l (hE) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b) :
     kpair_convention_l.Interpretation (rt_model_l X hn) :=
   kpair_interpretation_l _ (rt_model_ext_l hE hX hn) (fun a b => by
-    obtain_dep ⟨p, hp, pair⟩ := hp a.val b.val a.property b.property
+    haveₛ⟨p, hp, pair⟩ := hp a.val b.val a.property b.property
     exact ⟨⟨p, hp⟩, fun x => (pair x.val).trans
       (or_congr ⟨Subtype.ext, congrArg Subtype.val⟩ ⟨Subtype.ext, congrArg Subtype.val⟩)⟩)
 
@@ -114,7 +115,7 @@ theoremₛ rt_function_l (f) :
   constructor
   · rintro ⟨relation, functional⟩
     refine ⟨fun p hp => ?_, fun a b c hab hac => ?_⟩
-    · obtain_dep ⟨a, b, hp'⟩ := relation ⟨p, hX f.val f.property p hp⟩ hp
+    · haveₛ⟨a, b, hp'⟩ := relation ⟨p, hX f.val f.property p hp⟩ hp
       exact ⟨a.val, b.val, (pair _ a b).mp hp'⟩
     · have ab := rd_entry_transitive_l hX f.property hab
       have ac := rd_entry_transitive_l hX f.property hac
@@ -122,7 +123,7 @@ theoremₛ rt_function_l (f) :
         ((entry _ _ f).mpr hab) ((entry _ _ f).mpr hac))
   · rintro ⟨relation, functional⟩
     refine ⟨fun p hp => ?_, fun a b c hab hac => ?_⟩
-    · obtain_dep ⟨a, b, hp'⟩ := relation p.val hp
+    · haveₛ⟨a, b, hp'⟩ := relation p.val hp
       have ab := hp'.mem_l M hX p.property
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, (pair p _ _).mpr hp'⟩
     · exact Subtype.ext (fillₛ functional .. ((entry a b f).mp hab) ((entry a c f).mp hac))
@@ -134,21 +135,21 @@ theoremₛ rt_function_from_l (f A B) :
   · rintro ⟨hf, domain, total⟩
     refine ⟨by balance [Iff.mp, rt_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
-      obtain_dep ⟨y, hxy⟩ := (domain ⟨x, hX A.val A.property x hx⟩).mp hx
+      haveₛ⟨y, hxy⟩ := (domain ⟨x, hX A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y f).mp hxy⟩
     · rintro ⟨y, hxy⟩
       have xy := rd_entry_transitive_l hX f.property hxy
       exact (domain ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, (entry _ _ f).mpr hxy⟩
-    · obtain_dep ⟨y, hy, hxy⟩ := total ⟨x, hX A.val A.property x hx⟩ hx
+    · haveₛ⟨y, hy, hxy⟩ := total ⟨x, hX A.val A.property x hx⟩ hx
       exact ⟨y.val, hy, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, domain, total⟩
     refine ⟨by balance [Iff.mpr, rt_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
-      obtain_dep ⟨y, hxy⟩ := (domain x.val).mp hx
+      haveₛ⟨y, hxy⟩ := (domain x.val).mp hx
       exact ⟨⟨y, (rd_entry_transitive_l hX f.property hxy).2⟩, (entry _ _ f).mpr hxy⟩
     · rintro ⟨y, hxy⟩
       exact (domain x.val).mpr ⟨y.val, (entry _ _ f).mp hxy⟩
-    · obtain_dep ⟨y, hy, hxy⟩ := total x.val hx
+    · haveₛ⟨y, hy, hxy⟩ := total x.val hx
       exact ⟨⟨y, hX B.val B.property y hy⟩, hy, (entry _ _ f).mpr hxy⟩
 
 theoremₛ rt_injection_l (f A B) :
@@ -170,11 +171,11 @@ theoremₛ rt_bijection_l (f A B) :
   constructor
   · rintro ⟨hf, onto⟩
     refine ⟨by balance [Iff.mp, rt_injection_l] , fun y hy => ?_⟩
-    obtain_dep ⟨x, hx, hxy⟩ := onto ⟨y, hX B.val B.property y hy⟩ hy
+    haveₛ⟨x, hx, hxy⟩ := onto ⟨y, hX B.val B.property y hy⟩ hy
     exact ⟨x.val, hx, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, onto⟩
     refine ⟨by balance [Iff.mpr, rt_injection_l] , fun y hy => ?_⟩
-    obtain_dep ⟨x, hx, hxy⟩ := onto y.val hy
+    haveₛ⟨x, hx, hxy⟩ := onto y.val hy
     exact ⟨⟨x, hX A.val A.property x hx⟩, hx, (entry _ _ f).mpr hxy⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -206,7 +207,7 @@ theoremₛ rt_union_l (a b : (N).Domain) : (N).IsUnionOf a b ↔ M.IsUnionOf a.v
   constructor
   · intro h x
     refine ⟨fun hx => ?_, fun ⟨y, hy, hxy⟩ => ?_⟩
-    · obtain_dep ⟨y, hy, hxy⟩ := (h ⟨x, hX a.val a.property x hx⟩).mp hx
+    · haveₛ⟨y, hy, hxy⟩ := (h ⟨x, hX a.val a.property x hx⟩).mp hx
       exact ⟨y.val, hy, hxy⟩
     · exact (h ⟨x, hX y (hX b.val b.property y hy) x hxy⟩).mpr ⟨⟨y, hX b.val b.property y hy⟩, hy, hxy⟩
   · intro h x
@@ -239,7 +240,7 @@ theoremₛ rt_range_l (R f : (N).Domain) : (N).IsRangeOf J R f ↔ M.IsRangeOf I
   constructor
   · intro h y
     refine ⟨fun hy => ?_, fun ⟨x, hxy⟩ => ?_⟩
-    · obtain_dep ⟨x, hxy⟩ := (h ⟨y, hX R.val R.property y hy⟩).mp hy
+    · haveₛ⟨x, hxy⟩ := (h ⟨y, hX R.val R.property y hy⟩).mp hy
       exact ⟨x.val, (entry ..).mp hxy⟩
     · have xy := rd_entry_transitive_l hX f.property hxy
       exact (h ⟨y, xy.2⟩).mpr ⟨⟨x, xy.1⟩, (entry ..).mpr hxy⟩
@@ -261,7 +262,7 @@ theoremₛ rt_cofinal_up_l (hKP) (f μ κ : (N).Domain)
     have by' := rd_entry_transitive_l hX f.property hy
     exact h.2.1.2 ⟨a, ax.1⟩ ha ⟨b, by'.1⟩ hb hab ⟨x, ax.2⟩ ⟨y, by'.2⟩
       ((rt_entry_l hX nx hE ..).mpr hx) ((rt_entry_l hX nx hE ..).mpr hy)
-  · obtain_dep ⟨R, range, union⟩ := h.2.2.1.2.2
+  · haveₛ⟨R, range, union⟩ := h.2.2.1.2.2
     exact ⟨R.val, by balance [Iff.mp, rt_range_l] , (rt_union_l hX nx κ R).mp union⟩
 
 /-- 给定实际值域的所有权后，同一图在传递源中保持共尾性。 -/
@@ -273,7 +274,7 @@ theoremₛ rt_cofinal_down_l (f μ κ R) (range : M.IsRangeOf I R.val f.val)
     · obtainₛ x from h.1.2.1
       exact ⟨⟨x, hX κ.val κ.property x hx⟩, hx⟩
     · intro x hx
-      obtain_dep ⟨y, hy, hxy⟩ := h.1.2.2 x.val hx
+      haveₛ⟨y, hy, hxy⟩ := h.1.2.2 x.val hx
       exact ⟨⟨y, hX κ.val κ.property y hy⟩, hy, hxy⟩
   have values : (N).IsOrdinalValuedSequence J f μ :=
     ⟨⟨rt_ordinal_l hX nx μ h.2.1.1.1.1, ff.1, ff.2.1⟩,
@@ -335,7 +336,7 @@ theoremₛ rt_function_formula_l .. (ρ f) :
       exact congrArg Subtype.val (func ⟨a, ab.1⟩ ⟨b, ab.2⟩ ⟨c, ac.2⟩ ⟨hab, hac⟩)
   · rintro ⟨rel, func⟩
     refine ⟨fun p hp => ?_, fun a b c h => ?_⟩
-    · obtain_dep ⟨a, b, pair⟩ := rel p.val hp
+    · haveₛ⟨a, b, pair⟩ := rel p.val hp
       have ab := pair.mem_l M hX p.property
       exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, pair⟩
     · exact Subtype.ext (fillₛ func .. h.1 h.2)
@@ -348,7 +349,7 @@ theoremₛ rt_domain_formula_l .. (ρ) (A f : Term d) :
   constructor
   · intro h x
     refine ⟨fun hx => ?_, fun ⟨y, hxy⟩ => ?_⟩
-    · obtain_dep ⟨y, hxy⟩ := (h ⟨x, hX _ (A.eval ρ).property x hx⟩).mp hx
+    · haveₛ⟨y, hxy⟩ := (h ⟨x, hX _ (A.eval ρ).property x hx⟩).mp hx
       exact ⟨y.val, hxy⟩
     · have xy := rd_entry_transitive_l hX (f.eval ρ).property hxy
       exact (h ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, hxy⟩
@@ -364,7 +365,7 @@ theoremₛ rt_range_formula_l .. (ρ A f) :
   constructor
   · intro h y
     refine ⟨fun hy => ?_, fun ⟨x, hxy⟩ => ?_⟩
-    · obtain_dep ⟨x, hxy⟩ := (h ⟨y, hX _ (A.eval ρ).property y hy⟩).mp hy
+    · haveₛ⟨x, hxy⟩ := (h ⟨y, hX _ (A.eval ρ).property y hy⟩).mp hy
       exact ⟨x.val, hxy⟩
     · have xy := rd_entry_transitive_l hX (f.eval ρ).property hxy
       exact (h ⟨y, xy.2⟩).mpr ⟨⟨x, xy.1⟩, hxy⟩
@@ -379,9 +380,9 @@ theoremₛ rt_function_from_formula_l .. (ρ) (f A B : Term d) :
     rt_domain_formula_l hX nx hE hP, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
     rt_entry_formula_l hX nx hE, Definitional.Term.eval_weaken, Term.eval_bound_zero_push, Term.eval_bound_one_push]
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨fun h a ha => ?_, fun h a ha => ?_⟩)
-  · obtain_dep ⟨b, hb, hab⟩ := h ⟨a, hX _ (A.eval ρ).property a ha⟩ ha
+  · haveₛ⟨b, hb, hab⟩ := h ⟨a, hX _ (A.eval ρ).property a ha⟩ ha
     exact ⟨b.val, hb, hab⟩
-  · obtain_dep ⟨b, hb, hab⟩ := h a.val ha
+  · haveₛ⟨b, hb, hab⟩ := h a.val ha
     exact ⟨⟨b, hX _ (B.eval ρ).property b hb⟩, hb, hab⟩
 
 theoremₛ rt_injection_formula_l .. (ρ f A B) :
@@ -405,9 +406,9 @@ theoremₛ rt_bijection_formula_l .. (ρ f A B) :
     rt_entry_formula_l hX nx hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
   refine and_congr Iff.rfl ⟨fun h b hb => ?_, fun h b hb => ?_⟩
-  · obtain_dep ⟨a, ha, hab⟩ := h ⟨b, hX _ (B.eval ρ).property b hb⟩ hb
+  · haveₛ⟨a, ha, hab⟩ := h ⟨b, hX _ (B.eval ρ).property b hb⟩ hb
     exact ⟨a.val, ha, hab⟩
-  · obtain_dep ⟨a, ha, hab⟩ := h b.val hb
+  · haveₛ⟨a, ha, hab⟩ := h b.val hb
     exact ⟨⟨a, hX _ (A.eval ρ).property a ha⟩, ha, hab⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -510,10 +511,10 @@ theoremₛ rt_kpair_l (p a b : (N).Domain) : (J).Codes p a b ↔ (I).Codes p.val
 theoremₛ rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation I R.val := by
   constructor
   · intro h p hp
-    obtain_dep ⟨a, b, code⟩ := h ⟨p, hZ R.val R.property p hp⟩ hp
+    haveₛ⟨a, b, code⟩ := h ⟨p, hZ R.val R.property p hp⟩ hp
     exact ⟨a.val, b.val, by balance [Iff.mp, rt_kpair_l]⟩
   · intro h p hp
-    obtain_dep ⟨a, b, code⟩ := h p.val hp
+    haveₛ⟨a, b, code⟩ := h p.val hp
     have mem := code.mem_l M hZ p.property
     exact ⟨⟨a, mem.1⟩, ⟨b, mem.2⟩, by balance [Iff.mpr, rt_kpair_l]⟩
 
@@ -560,12 +561,12 @@ theoremₛ rt_wc_graph_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
   have ent := rt_entry_l hZ nz hKP.1
   refine ⟨(rt_relation_l hKP.1 (KP.exists_pair hKP) hZ nz pair F).mp h.1, fun a x hax => ?_⟩
   have ax := rd_entry_transitive_l hZ F.property hax
-  obtain_dep ⟨ha, total, values⟩ := h.2 ⟨a, ax.1⟩ ⟨x, ax.2⟩ ((ent ..).mpr hax)
+  haveₛ⟨ha, total, values⟩ := h.2 ⟨a, ax.1⟩ ⟨x, ax.2⟩ ((ent ..).mpr hax)
   refine ⟨ha, (fun b hb hba => ?_), fun y => ⟨?_, ?_⟩⟩
-  · obtain_dep ⟨y, hby⟩ := total ⟨b, hZ X.val X.property b hb⟩ hb ((ent ..).mpr hba)
+  · haveₛ⟨y, hby⟩ := total ⟨b, hZ X.val X.property b hb⟩ hb ((ent ..).mpr hba)
     exact ⟨y.val, (ent ..).mp hby⟩
   · intro hy
-    obtain_dep ⟨b, hb, hba, hby⟩ := (values ⟨y, hZ x ax.2 y hy⟩).mp hy
+    haveₛ⟨b, hb, hba, hby⟩ := (values ⟨y, hZ x ax.2 y hy⟩).mp hy
     exact ⟨b.val, hb, (ent ..).mp hba, (ent ..).mp hby⟩
   · rintro ⟨b, hb, hba, hby⟩
     exact (values ⟨y, (rd_entry_transitive_l hZ F.property hby).2⟩).mpr
@@ -600,7 +601,7 @@ theoremₛ rt_domain_l (A F : (N).Domain) :
   · intro h x
     constructor
     · intro hx
-      obtain_dep ⟨y, hxy⟩ := (h ⟨x, hZ A.val A.property x hx⟩).mp hx
+      haveₛ⟨y, hxy⟩ := (h ⟨x, hZ A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry ..).mp hxy⟩
     · rintro ⟨y, hxy⟩
       have xy := rd_entry_transitive_l hZ F.property hxy
@@ -618,7 +619,7 @@ theoremₛ rt_restriction_l (P F A : (N).Domain) :
     refine ⟨by balance [Iff.mp, rt_relation_l] , fun x y => ⟨?_, ?_⟩⟩
     · intro hxy
       have xy := rd_entry_transitive_l hZ P.property hxy
-      obtain_dep ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry ..).mpr hxy)
+      haveₛ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry ..).mpr hxy)
       exact ⟨hx, (entry ..).mp he⟩
     · rintro ⟨hx, hxy⟩
       have xy := rd_entry_transitive_l hZ F.property hxy
@@ -634,7 +635,7 @@ theoremₛ rt_cartesian_l (P A B) :
   · intro h p
     constructor
     · intro hp
-      obtain_dep ⟨a, ha, b, hb, hp⟩ := (h ⟨p, hZ P.val P.property p hp⟩).mp hp
+      haveₛ⟨a, ha, b, hb, hp⟩ := (h ⟨p, hZ P.val P.property p hp⟩).mp hp
       exact ⟨a.val, ha, b.val, hb, (code ..).mp hp⟩
     · rintro ⟨a, ha, b, hb, hp⟩
       let a' : (N).Domain := ⟨a, hZ A.val A.property a ha⟩
@@ -645,7 +646,7 @@ theoremₛ rt_cartesian_l (P A B) :
   · intro h p
     constructor
     · intro hp
-      obtain_dep ⟨a, ha, b, hb, hp⟩ := (h p.val).mp hp
+      haveₛ⟨a, ha, b, hb, hp⟩ := (h p.val).mp hp
       exact ⟨⟨a, hZ A.val A.property a ha⟩, ha, ⟨b, hZ B.val B.property b hb⟩, hb, (code ..).mpr hp⟩
     · rintro ⟨a, ha, b, hb, hp⟩
       exact (h p.val).mpr ⟨a.val, ha, b.val, hb, (code ..).mp hp⟩
@@ -686,7 +687,7 @@ theoremₛ rt_predecessor_l (P R A p : (N).Domain) :
   · intro h x
     constructor
     · intro hx
-      obtain_dep ⟨ha, hr⟩ := (h ⟨x, hZ P.val P.property x hx⟩).mp hx
+      haveₛ⟨ha, hr⟩ := (h ⟨x, hZ P.val P.property x hx⟩).mp hx
       exact ⟨ha, (entry ..).mp hr⟩
     · rintro ⟨ha, hr⟩
       exact (h ⟨x, hZ A.val A.property x ha⟩).mpr ⟨ha, (entry ..).mpr hr⟩
@@ -716,7 +717,7 @@ theoremₛ rt_order_collapse_l (F R A P : (N).Domain) :
     have values := h ⟨x, hZ P.val P.property x hx⟩ hx ⟨y, xy.2⟩ ((entry ..).mpr hxy)
     constructor
     · intro hz
-      obtain_dep ⟨a, ha, hax, haz⟩ := (values ⟨z, hZ y xy.2 z hz⟩).mp hz
+      haveₛ⟨a, ha, hax, haz⟩ := (values ⟨z, hZ y xy.2 z hz⟩).mp hz
       exact ⟨a.val, ha, (entry ..).mp hax, (entry ..).mp haz⟩
     · rintro ⟨a, ha, hax, haz⟩
       exact (values ⟨z, (rd_entry_transitive_l hZ F.property haz).2⟩).mpr
@@ -724,7 +725,7 @@ theoremₛ rt_order_collapse_l (F R A P : (N).Domain) :
   · intro h x hx y hxy z
     constructor
     · intro hz
-      obtain_dep ⟨a, ha, hax, haz⟩ := (h x.val hx y.val ((entry ..).mp hxy) z.val).mp hz
+      haveₛ⟨a, ha, hax, haz⟩ := (h x.val hx y.val ((entry ..).mp hxy) z.val).mp hz
       exact ⟨⟨a, hZ P.val P.property a ha⟩, ha, (entry ..).mpr hax, (entry ..).mpr haz⟩
     · rintro ⟨a, ha, hax, haz⟩
       exact (h x.val hx y.val ((entry ..).mp hxy) z.val).mpr

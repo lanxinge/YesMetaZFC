@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.SingleTowerNames
 import YesMetaZFC.SetTheory.Stationary.FullExtensionCorrespondence
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_SingleTowerEvaluation
 /-! # 同一低秩种子对原始商代表的实际求值 -/
@@ -25,8 +26,8 @@ end
 /-- 固定种子和函数图后，交迹求值唯一。 -/
 theoremₛ Ct_fetch_d.unique_l (z : M.Models ZF) {s f x y}
     (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP z)) f) (hx : Ct_fetch_d s f x) (hy : Ct_fetch_d s f y) : x = y := by
-  obtain_dep ⟨a,u,t,dom,union,cap,tx⟩ := hx
-  obtain_dep ⟨b,v,w,dom',union',cap',wy⟩ := hy
+  haveₛ⟨a,u,t,dom,union,cap,tx⟩ := hx
+  haveₛ⟨b,v,w,dom',union',cap',wy⟩ := hy
   have ab := z.1.eq_of_same_members a b (fun i => (dom i).trans (dom' i).symm)
   subst b
   obtain rfl := union.eq z.1 union'
@@ -55,8 +56,8 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
   let J := kp_pair_l (ZF.modelsKP ZN)
   dsimp only
   intro f fi
-  obtain_dep ⟨a,ia⟩ := ft_image_total_l Z order generic r.condition
-  obtain_dep ⟨U,iU⟩ := ft_image_total_l Z order generic r.support
+  haveₛ⟨a,ia⟩ := ft_image_total_l Z order generic r.condition
+  haveₛ⟨U,iU⟩ := ft_image_total_l Z order generic r.support
   let σ : Env M 3 := ⟨Fin.cases r.graph (Fin.cases r.condition (fun _ => r.support)),fun _ => ω⟩
   let ρ : Env N 3 := ⟨Fin.cases f (Fin.cases a (fun _ => U)),fun _ => f⟩
   let ψ : Formula 1 3 := .conj (Formula.isFunction kpair_convention_l (.bound 0))
@@ -71,7 +72,7 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
     simp only [ψ,Formula.satisfies_conj_iff,Formula.satisfies_isFunction_iff J ZN.1,
       Formula.satisfies_isDomain_iff J,Formula.satisfies_isUnion_iff] at move
     exact move
-  obtain_dep ⟨t,rt,_,tr⟩ := ft_seed_rep_l I Z r.generic r.union (fun _ h => h)
+  haveₛ⟨t,rt,_,tr⟩ := ft_seed_rep_l I Z r.generic r.union (fun _ h => h)
   have S_K : M.MemberSubset r.support K := (v_transitive_l I rankK) r.support (ft_support_rank_l I Z rankK low r.union)
   have ne p (gp : G p) : ∃ q, M.mem q p := by
     balance via [A.valid p (generic.proper p gp).1]
@@ -81,12 +82,12 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
     have exactT := ft_seed_refine_exact_l zC hw rank order generic A tr q
     constructor
     · intro h
-      obtain_dep ⟨x,hx,ix⟩ := exactT.mp h
+      haveₛ⟨x,hx,ix⟩ := exactT.mp h
       exact ⟨exactS.mpr ⟨x,S_K x hx,ix⟩,by balance [Iff.mpr, ft_image_member_l]⟩
     · rintro ⟨hs,hU⟩
-      obtain_dep ⟨x,_,ix⟩ := exactS.mp hs
+      haveₛ⟨x,_,ix⟩ := exactS.mp hs
       exact exactT.mpr ⟨x,by balance [Iff.mp _ hU, ft_image_member_l] ,ix⟩
-  obtain_dep ⟨p,pr,constant⟩ := ft_const_on_rep_l Z r.generic r.union r.graph
+  haveₛ⟨p,pr,constant⟩ := ft_const_on_rep_l Z r.generic r.union r.graph
   have pf := (fillₛ ft_image_eq_l .. ne (show Ft_image_d Z order generic r.graph _ from ⟨p,constant,rfl⟩) fi).mpr rfl
   let φ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   let e : Env N 3 := ⟨Fin.cases (ft_class_l Z order generic t) (Fin.cases (ft_class_l Z order generic r)
@@ -96,7 +97,7 @@ theoremₛ ct_seed_fetch_l {ω δ V P R κ K} (hw : M.IsOmega ω)
   have bp : Ft_le_d r.condition p.condition := pr.symm ▸ ft_le_refl_l r.union
   have holds : Ft_holds_d Z (source_core_l φ) v ω := by
     refine ⟨r.condition,r.generic,Fin.cases bt (Fin.cases (ft_le_refl_l r.union) (fun _ => bp)),fun q hq => ?_⟩
-    obtain_dep ⟨x,qx⟩ := (r.domain q).mp hq
+    haveₛ⟨x,qx⟩ := (r.domain q).mp hq
     have trace : Sp_inter_d r.support q q := fun x => ⟨fun h => ⟨h,(r.union x).mpr ⟨q,hq,h⟩⟩,And.left⟩
     let w : Fin 3 → M.Domain := Fin.cases q (Fin.cases x (fun _ => r.graph))
     refine ⟨w,Fin.cases ((tr.eval_l I Z.1 bt hq q).mpr trace)
@@ -148,7 +149,7 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1,
       Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨g,fg,chosen⟩ := ZFC.uniformize_formula_l J CE φ ρ (X := e ω) (Y := A) (by
+  haveₛ⟨g,fg,chosen⟩ := ZFC.uniformize_formula_l J CE φ ρ (X := e ω) (Y := A) (by
     chaseₛ [quot])
   have fgW : E.IsSetFunctionFromTo J g (e ω) (e W) := fg.mono_target_l J (fun x hx => by
     obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp hx
@@ -158,10 +159,10 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     constructor
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (ef r.condition x).mp hx
-      obtain_dep ⟨y,ay⟩ := (r.domain a).mp ha
+      haveₛ⟨y,ay⟩ := (r.domain a).mp ha
       exact ⟨e y,(image_entries_l e ef r.function.1 _ _).mpr ⟨a,y,ay,rfl,rfl⟩⟩
     · rintro ⟨y,xy⟩
-      obtain_dep ⟨a,b,ab,rfl,_⟩ := (image_entries_l e ef r.function.1 _ _).mp xy
+      haveₛ⟨a,b,ab,rfl,_⟩ := (image_entries_l e ef r.function.1 _ _).mp xy
       exact (image_member_l e ei ef).mpr ((r.domain a).mpr ⟨b,ab⟩)
   let η : Env E 1 := ⟨fun _ => g,fun _ => g⟩
   let ψ : BinarySchema 1 := {
@@ -171,30 +172,30 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1,
       Formula.satisfies_isDomain_iff J]
     rfl
-  obtain_dep ⟨d,fd,domains⟩ := ZFC.uniformize_formula_l J CE ψ η (X := e ω) (Y := e P) (by
+  haveₛ⟨d,fd,domains⟩ := ZFC.uniformize_formula_l J CE ψ η (X := e ω) (Y := e P) (by
     intro i hi
     chaseₛ [fg] at i as ⟨k,hk,ik⟩
     obtain ⟨r,hr,rfl⟩ := (quot.representatives k).mp hk
     exact ⟨e r.condition,(image_member_l e ei ef).mpr (generic.proper _ r.generic).1,
       (read i _).mpr ⟨e r.graph,ik,dom r⟩⟩)
-  obtain_dep ⟨κ,K,hκ,rK,bound⟩ := ct_named_bounded_l zC hw woodin rank carrier order generic e ei ef ground
+  haveₛ⟨κ,K,hκ,rK,bound⟩ := ct_named_bounded_l zC hw woodin rank carrier order generic e ei ef ground
     (fun p hp => ((carrier p).mp hp).1.1) (fn0_of_function_l (ZF.modelsKP ZE) fd)
   have wd := woodin
-  obtain_dep ⟨w,_,hw',wδ,regular,_,_,_⟩ := wd
+  haveₛ⟨w,_,hw',wδ,regular,_,_,_⟩ := wd
   have eq := hw'.eq_l Z.1 hw
   subst w
   let N := ft_structure_l Z order generic
   let refines := Ct_carrier_d.refines_l I carrier
   let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   let Iₙ := kp_pair_l (ZF.modelsKP ZN)
-  obtain_dep ⟨s,_,seed,_,_,_,_⟩ := fillₛ ct_generic_seed_l via [regular.isLimitOrdinal, ZF.v_mem_l I Z rK rank hκ]
-  obtain_dep ⟨u,iu,ωN,old⟩ := fillₛ ct_generic_omega_l via [regular.isLimitOrdinal, ZF.v_ordinal_mem_l I Z rank wδ]
-  obtain_dep ⟨Y,iY⟩ := ft_image_total_l Z order generic W
-  obtain_dep ⟨F,cols⟩ := fillₛ ct_named_function_l via [fn0_of_function_l (ZF.modelsKP ZE) fgW]
+  haveₛ⟨s,_,seed,_,_,_,_⟩ := ct_generic_seed_l via [regular.isLimitOrdinal, ZF.v_mem_l I Z rK rank hκ]
+  haveₛ⟨u,iu,ωN,old⟩ := ct_generic_omega_l via [regular.isLimitOrdinal, ZF.v_ordinal_mem_l I Z rank wδ]
+  haveₛ⟨Y,iY⟩ := ft_image_total_l Z order generic W
+  haveₛ⟨F,cols⟩ := ct_named_function_l via [fn0_of_function_l (ZF.modelsKP ZE) fgW]
   have Fspec := cols u Y iu iY
   let S := ft_class_l Z order generic s
   have ne p (gp : G p) : ∃ x, M.mem x p := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := refines.valid p (generic.proper p gp).1
+    haveₛ⟨_,_,_,_,stat⟩ := refines.valid p (generic.proper p gp).1
     exact stat.2.2.1
   have row (n : M.Domain) (i : N.Domain) (hn : M.mem n ω) (in₀ : Ft_image_d Z order generic n i) :
       ∃ (r : Ft_rep_m I G) (b : E.Domain) (h : N.Domain), Fe_bounded_d Z W r ∧
@@ -204,17 +205,17 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     have neω := (image_member_l e ei ef).mpr hn
     chaseₛ [fg] at (e n) as ⟨k,hk,nk⟩
     obtain ⟨r,hr,rfl⟩ := (quot.representatives k).mp hk
-    obtain_dep ⟨b,nb,kb⟩ := (sat _ _).mp (chosen _ _ nk)
+    haveₛ⟨b,nb,kb⟩ := (sat _ _).mp (chosen _ _ nk)
     chaseₛ [fd] at (e n) as ⟨p,_,np⟩
-    obtain_dep ⟨k,nk',pdom⟩ := (read _ _).mp (domains _ _ np)
+    haveₛ⟨k,nk',pdom⟩ := (read _ _).mp (domains _ _ np)
     have eq := fg.1.2 (e n) k (e r.graph) nk' nk
     subst k
     have eq := ZE.1.eq_of_same_members p (e r.condition) fun x => (pdom x).trans (dom r x).symm
     subst p
     haveₛ bounded := bound .. np
-    obtain_dep ⟨h,ih⟩ := ft_image_total_l Z order generic r.graph
-    obtain_dep ⟨func,fetch⟩ := ct_seed_fetch_l zC hw rank carrier order generic s seed rK r bounded h ih
-    obtain_dep ⟨y,iy,mem⟩ := ft_representative_member_l Z order generic r (fn0_function_l (ZF.modelsKP Z) hr.2)
+    haveₛ⟨h,ih⟩ := ft_image_total_l Z order generic r.graph
+    haveₛ⟨func,fetch⟩ := ct_seed_fetch_l zC hw rank carrier order generic s seed rK r bounded h ih
+    haveₛ⟨y,iy,mem⟩ := ft_representative_member_l Z order generic r (fn0_function_l (ZF.modelsKP Z) hr.2)
     have eq := (fillₛ ft_image_eq_l .. ne iy iY).mpr rfl
     exact_pack ⟨r,b,h,hr,nb,kb,((Fspec.2 n r.graph i h hn hr.1 in₀ ih).mpr nk),func,fetch,eq ▸ mem⟩
   let χ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ h,
@@ -227,26 +228,26 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
   obtainₛ (point) g₀, fg₀, code := ⟪i ∈ u ↦ x ∈ Y | law(i, x)⟫ using Iₙ
   case value =>
     intro i hi
-    obtain_dep ⟨n,hn,in₀⟩ := (old i).mp hi
-    obtain_dep ⟨r,_,h,_,_,_,ih,func,fetch,mem⟩ := row n i hn in₀
+    haveₛ⟨n,hn,in₀⟩ := (old i).mp hi
+    haveₛ⟨r,_,h,_,_,_,ih,func,fetch,mem⟩ := row n i hn in₀
     refine ⟨_, mem, ⟨h, ih, fetch⟩, ?_⟩
     rintro y ⟨g, ig, hy⟩
     have eq := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i g h ig ih
     exact Ct_fetch_d.unique_l ZN func fetch (eq ▸ hy)
-  obtain_dep ⟨B,wf,mem⟩ := wf_membership_l ZN Y
+  haveₛ⟨B,wf,mem⟩ := wf_membership_l ZN Y
   apply wf_no_desc_l ZN ωN wf (fn0_of_function_l (ZF.modelsKP ZN) fg₀)
   intro i j x y succ ix jy
-  obtain_dep ⟨n,hn,in₀⟩ := (old i).mp (fg₀.input_mem_of_pairMember ix)
-  obtain_dep ⟨m,hm,jm⟩ := (old j).mp (fg₀.input_mem_of_pairMember jy)
+  haveₛ⟨n,hn,in₀⟩ := (old i).mp (fg₀.input_mem_of_pairMember ix)
+  haveₛ⟨m,hm,jm⟩ := (old j).mp (fg₀.input_mem_of_pairMember jy)
   have sm : M.SuccessorOf m n := by
     transferₛ from succ via (ft_project_elementary_l zC hw rank refines order generic)
   have se := image_successor_l (hEN := ZE.1) e ei ef Z.1 sm
-  obtain_dep ⟨r,b,h,hr,nb,kb,ih,func,fetch,rb⟩ := row n i hn in₀
-  obtain_dep ⟨s,b',h',hs,mb',kb',jh,func',fetch',sb'⟩ := row m j hm jm
+  haveₛ⟨r,b,h,hr,nb,kb,ih,func,fetch,rb⟩ := row n i hn in₀
+  haveₛ⟨s,b',h',hs,mb',kb',jh,func',fetch',sb'⟩ := row m j hm jm
   have ix' := (code i x).mp ix
   have jy' := (code j y).mp jy
-  obtain_dep ⟨k,ik,kx⟩ := ix'.2
-  obtain_dep ⟨k',jk',k'y⟩ := jy'.2
+  haveₛ⟨k,ik,kx⟩ := ix'.2
+  haveₛ⟨k',jk',k'y⟩ := jy'.2
   have uh := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 i k h ik ih
   have vh := (fn0_function_l (ZF.modelsKP ZN) Fspec.1).1.2 j k' h' jk' jh
   have ex := Ct_fetch_d.unique_l ZN func fetch (uh ▸ kx)

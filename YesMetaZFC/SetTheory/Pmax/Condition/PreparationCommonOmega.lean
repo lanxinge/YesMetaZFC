@@ -36,7 +36,7 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
     have edge x y := image_entry_iff_l j ji jf pair kf.1 x y D
     have rel : E.IsSetRelation J D := by
       intro p hp
-      obtain_dep ⟨i,a,ia⟩ := inj.1.1.1 (j p) ((image_member_l j ji jf).mpr hp)
+      haveₛ⟨i,a,ia⟩ := inj.1.1.1 (j p) ((image_member_l j ji jf).mpr hp)
       have z : F.PairMember K i a (j D) := ⟨j p,ia,(image_member_l j ji jf).mpr hp⟩
       obtain ⟨x,_,rfl⟩ := (jf (e κ) i).mp (by chaseₛ)
       obtain ⟨y,_,rfl⟩ := (jf (e ω) a).mp (by chaseₛ)
@@ -59,11 +59,11 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
     rintro ⟨D,dD⟩
     have bound : F.MemberSubset D (h P) := by
       intro p hp
-      obtain_dep ⟨a,b,ab⟩ := dD.1.1.1 p hp
+      haveₛ⟨a,b,ab⟩ := dD.1.1.1 p hp
       have edge : F.PairMember K a b D := ⟨p,ab,hp⟩
       obtain ⟨i,iκ,rfl⟩ := (hf κ a).mp (by chaseₛ)
       obtain ⟨j₀,jω,rfl⟩ := (hf ω b).mp (by chaseₛ)
-      obtain_dep ⟨q, s, t, si, st, tq⟩ := I.total i j₀
+      haveₛ⟨q, s, t, si, st, tq⟩ := I.total i j₀
       have sT := (pow s).mpr (fun x hx => ((si x).mp hx).symm ▸ iκ)
       have tT := (pow t).mpr (fun x hx => ((st x).mp hx).elim (fun eq => eq.symm ▸ iκ)
         (fun eq => eq.symm ▸ sub j₀ jω))
@@ -93,7 +93,7 @@ theoremₛ co_prepared_hartogs_image_l {A : Structure.{u}} {E : Structure.{v}} {
         refine ⟨fun p hp => ?_,fun x y => ⟨?_,?_⟩⟩
         · balance via [(read p).mp hp]
         · rintro ⟨p,xy,hp⟩
-          obtain_dep ⟨pD,u,v,uv,uk⟩ := (read p).mp hp
+          haveₛ⟨pD,u,v,uv,uk⟩ := (read p).mp hp
           exact ⟨(kpair_injective_l F xy uv).1.symm ▸ uk,p,xy,pD⟩
         · rintro ⟨xk,p,xy,pD⟩
           exact ⟨p,xy,(read p).mpr ⟨pD,x,y,xy,xk⟩⟩

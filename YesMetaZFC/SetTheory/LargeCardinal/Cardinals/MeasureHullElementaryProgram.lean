@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureHullElementaryCoordinate
 /-! # 任意内部程序的单坐标函数取值替换
@@ -19,21 +20,21 @@ theoremₛ mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x}
       M.TransitiveSet H → Smem_d I c H R → M.IsFunctionSpace I E ω H → M.mem f E →
       M.PairMember I v a f → M.PairMember I x ξ f → Fn0_d D H a → Rd_entry_d ξ y a →
       Senv_update_d I f v y g → (Ssat_d I H R E G m k f ↔ Ssat_d I H R E F n r g) := by
-  obtain_dep ⟨t, ht, bound, hvt, hxt⟩ := sbound_above_l I hZF hω hF hv hx
-  obtain_dep ⟨σ, hσ, hσω⟩ := hω.1.2 t ht
+  haveₛ⟨t, ht, bound, hvt, hxt⟩ := sbound_above_l I hZF hω hF hv hx
+  haveₛ⟨σ, hσ, hσω⟩ := hω.1.2 t ht
   have htv : t ≠ v := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) v (eq ▸ hvt)
   have htx : t ≠ x := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) x (eq ▸ hxt)
   have htt : ¬ M.mem t t := KP.mem_irrefl_d (ZF.modelsKP hZF) t
   let q : Fin 3 → M.Domain := Fin.cases x (Fin.cases v (fun _ => t))
   let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
-  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_delta_l I hZF hω hF φ
+  haveₛ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_delta_l I hZF hω hF φ
     (by closedₛ) (rd_entry0_delta_l ..) q hσω
     (by rowₛ [(hσ x).mpr (.inl hxt), (hσ v).mpr (.inl hvt), hσ.predecessor_mem])
-  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
-  obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_ex_l I hZF hω h₂.program hv h₂.root
-  obtain_dep ⟨n₄, F₄, h₄, a₄⟩ := sfm_eq_l I hZF hω h₃.program ht hv
-  obtain_dep ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_and_l I hZF hω h₄.program (h₄.span r₃ h₃.root) h₄.root
-  obtain_dep ⟨m, G, k, h₆, a₆⟩ := sfm_ex_l I hZF hω h₅.program ht h₅.root
+  haveₛ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
+  haveₛ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_ex_l I hZF hω h₂.program hv h₂.root
+  haveₛ⟨n₄, F₄, h₄, a₄⟩ := sfm_eq_l I hZF hω h₃.program ht hv
+  haveₛ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_and_l I hZF hω h₄.program (h₄.span r₃ h₃.root) h₄.root
+  haveₛ⟨m, G, k, h₆, a₆⟩ := sfm_ex_l I hZF hω h₅.program ht h₅.root
   refine ⟨m, G, k, ((((h₁.comp I h₂).comp I h₃).comp I h₄).comp I h₅).comp I h₆, ?_⟩
   intro H R E c f g D ξ a y hH model space hf hva hxξ fn value update
   have hyH := (fn.bound_l value).2
@@ -60,14 +61,14 @@ theoremₛ mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x}
     rw [a₃ H R E f' hf']
     constructor
     · rintro ⟨w, f'', hw, ug, truth⟩
-      obtain_dep ⟨edge, truth⟩ := (point w f'' hw ug).mp truth
+      haveₛ⟨edge, truth⟩ := (point w f'' hw ug).mp truth
       have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 ξ w y edge value
       subst w
       have hf'' := (space f'').mpr (ug.function_l I ((space f').mp hf') hv hyH)
       have agree := (uf.agree_l I htt).update_l I update ug
       balance [Iff.mpr, ssat_agree_l]
     · intro truth
-      obtain_dep ⟨f'', ug, fn'⟩ := senv_update_exists_l I hZF ((space f').mp hf') hv hyH
+      haveₛ⟨f'', ug, fn'⟩ := senv_update_exists_l I hZF ((space f').mp hf') hv hyH
       have agree := (uf.agree_l I htt).update_l I update ug
       exact ⟨y, f'', hyH, ug, (point y f'' hyH ug).mpr
         ⟨value, (ssat_agree_l I hZF hF bound space hr hg ((space f'').mpr fn') agree).mp truth⟩⟩
@@ -75,7 +76,7 @@ theoremₛ mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x}
   constructor
   · balance via []
   · intro truth
-    obtain_dep ⟨f', uf, _⟩ := senv_update_exists_l I hZF ((space f).mp hf) ht haH
+    haveₛ⟨f', uf, _⟩ := senv_update_exists_l I hZF ((space f).mp hf) ht haH
     balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -155,10 +156,10 @@ theoremₛ mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x}
         have eq : t = y := (pre v y t hv hvy hvt).elim (fun h => (hz v h.1).elim) And.right
         exact eq.symm ▸ hvy
     · intro a ha ih a' succ
-      obtain_dep ⟨m, G, k, build, semantic⟩ := ih
+      haveₛ⟨m, G, k, build, semantic⟩ := ih
       by_cases active : M.mem a b ∧ a ≠ i
       · have hax : a ≠ x := fun eq => hxb (eq ▸ active.1)
-        obtain_dep ⟨l, J, q, wrap, read⟩ := fillₛ mh_eval_coordinate_l via [build.program, build.root]
+        haveₛ⟨l, J, q, wrap, read⟩ := mh_eval_coordinate_l via [build.program, build.root]
         refine ⟨l, J, q, build.comp I wrap, fun H R E c f g D ξ trans model space hf hg input pre => ?_⟩
         have ff := (space f).mp hf
         have gf := (space g).mp hg
@@ -168,7 +169,7 @@ theoremₛ mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x}
           rcases pre a t y active.1 hat hay with h | h
           · exact h.2.2
           · exact (h.1.elim (fun h => h succ.predecessor_mem) (fun h => active.2 h)).elim
-        obtain_dep ⟨h, update, hh⟩ := senv_update_exists_l I hZF ff ha hyH
+        haveₛ⟨h, update, hh⟩ := senv_update_exists_l I hZF ff ha hyH
         have hhe := (space h).mpr hh
         have hxξ : M.PairMember I x ξ h := (update.2 x ξ).mpr (.inr ⟨fun eq => hax eq.symm, input⟩)
         have earlier : Mh_prefix_d I H D ξ b i a h g := by
@@ -195,7 +196,7 @@ theoremₛ mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x}
             exact (active ⟨eq ▸ hv, fun ai => h.2.1 (eq.trans ai)⟩).elim)
           exact .inl ⟨hva, h.2⟩
         · exact .inr ⟨h.1.imp (fun no h => no ((succ v).mpr (.inl h))) id, h.2⟩
-  obtain_dep ⟨m, G, k, build, semantic⟩ := all b hb
+  haveₛ⟨m, G, k, build, semantic⟩ := all b hb
   refine ⟨m, G, k, build, fun H R E c f g D ξ trans model space hf hg input columns => ?_⟩
   apply semantic H R E c f g D ξ trans model space hf hg input
   intro v t y hv hvt hvy

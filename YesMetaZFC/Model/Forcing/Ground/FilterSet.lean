@@ -23,14 +23,14 @@ theoremₛ image_aut_l (hM : M.Models KP) (hN : N.Models KP)
   refine aut_of_bij_l hN.1 (KP.exists_pair hN) ⟨fn,?_⟩ ?_ ?_
   · intro q hq
     obtain ⟨b,hb,rfl⟩ := (full B q).mp hq
-    obtain_dep ⟨a,ha,ab⟩ := bij.2 b hb
+    haveₛ⟨a,ha,ab⟩ := bij.2 b hb
     exact ⟨e a,(image_member_l e inj full).mpr ha,(entry a b F).mp ab⟩
   · intro p q s t ps qt
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.graph p s).mp ps
-    obtain_dep ⟨c,d,cd,rfl,rfl⟩ := (image_entries_l e full h.graph q t).mp qt
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.graph p s).mp ps
+    haveₛ⟨c,d,cd,rfl,rfl⟩ := (image_entries_l e full h.graph q t).mp qt
     balance [entry, h.order]
   · intro p q pq
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.graph p q).mp pq
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.graph p q).mp pq
     exact ⟨fun eq => congrArg e ((h.zero a b ab).mp (inj eq)),
       fun eq => congrArg e ((h.zero a b ab).mpr (inj eq))⟩
 
@@ -42,7 +42,7 @@ theoremₛ image_pull_l (e inj full)
   apply propext
   constructor
   · rintro ⟨q,pq,b,hb,eb⟩
-    obtain_dep ⟨a,c,ac,ea,ec⟩ := (image_entries_l e full h.graph p q).mp pq
+    haveₛ⟨a,c,ac,ea,ec⟩ := (image_entries_l e full h.graph p q).mp pq
     exact ⟨a,⟨c,ac,inj (eb.trans ec.symm) ▸ hb⟩,ea⟩
   · rintro ⟨a,⟨b,ab,hb⟩,rfl⟩
     exact ⟨e b,(image_entries_l e full h.graph (e a) (e b)).mpr ⟨a,b,ab,rfl,rfl⟩,b,hb,rfl⟩
@@ -76,7 +76,7 @@ theoremₛ Smem_d.filter_pull_set_l {c X R}
   apply (members p.val).trans
   constructor
   · rintro ⟨_,q,pq,hq⟩
-    obtain_dep ⟨a,b,ab,ap,bq⟩ := (fillₛ image_entries_l .. full aut.graph p.val q).mp pq
+    haveₛ⟨a,b,ab,ap,bq⟩ := (fillₛ image_entries_l .. full aut.graph p.val q).mp pq
     exact ⟨b,inj ap ▸ ab,show M.mem b.val K from bq.symm ▸ hq⟩
   · rintro ⟨q,pq,hq⟩
     exact ⟨(image_member_l Subtype.val inj full).mpr (aut.domain p q pq).1,q.val,

@@ -38,7 +38,7 @@ theoremₛ Eg_active_d.same_l : ∀ x, M.mem x X → (M.mem x A ↔ M.mem x P) :
   apply Iff.trans _ (app.old_l (ja_value_trans_l K lx) out xx).symm
   constructor
   · intro xa
-    obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 0 xx
+    haveₛ⟨p,px,tag⟩ := cl.tag_l k 0 xx
     exact ⟨p,(act.passive_l k px xx tag).mpr xa,tag⟩
   · rintro ⟨p,ph,tag⟩
     exact (act.passive_l k ((act p).mp ph).1 xx tag).mp ph
@@ -56,7 +56,7 @@ theoremₛ Eg_active_d.entry_l (tx : M.mem t X) (code : Rd_quad_d t ξ γ a x) :
   · rintro ⟨p,ph,tag⟩
     exact (act.star_l k ((act p).mp ph).1 tx tag tr code).mp ph
   · intro star
-    obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 1 tx
+    haveₛ⟨p,px,tag⟩ := cl.tag_l k 1 tx
     exact ⟨p,(fillₛ act.star_l via [k]).mpr star,tag⟩
 
 theoremₛ Eg_active_d.def_iff_l (hw : M.IsOmega ω) (hs : Spred_d I c X H R)
@@ -69,8 +69,8 @@ omit app in
 theoremₛ Eg_active_d.successor_l (hw hs) :
     ∃ P Y, Ra_append_d X H β P ∧ InnerModel.Ja_value_d P β X ∧ Ja_step_d P X Y ∧
       ∀ W, M.MemberSubset W X → (M.mem W Y ↔ Ra_def_subset_d I ω c X X W) := by
-  obtain_dep ⟨P,app⟩ := ra_append_exists_l Z X H β
-  obtain_dep ⟨Y,next⟩ := ja_step_exists_l K P X
+  haveₛ⟨P,app⟩ := ra_append_exists_l Z X H β
+  haveₛ⟨Y,next⟩ := ja_step_exists_l K P X
   exact ⟨P,Y,app,act.level_l Z ob lx ht app,next,fun _ sub =>
     act.def_iff_l Z ob lx ht app hw hs next (ja_step_spec_l K next).2.2 (fun _ h => h) sub⟩
 

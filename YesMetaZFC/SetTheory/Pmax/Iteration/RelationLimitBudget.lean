@@ -40,7 +40,7 @@ theoremₛ il_pair_limit_budget_l
         Id_ideal_d (M := smdl_structure_l I (R := S) sub.source.2.1) ⟨κ',sub.subset κ' k'⟩ ⟨J',sub.subset J' j'⟩ := by
   haveₛ fu := cp.elementary via []
   haveₛ fv := cq.elementary via []
-  obtain_dep ⟨l,fl,ls⟩ := smap_comp_l I Z fu iso
+  haveₛ⟨l,fl,ls⟩ := smap_comp_l I Z fu iso
   chaseₛ [fu.1] at κ₀ as ⟨a₀,_,ka⟩
   chaseₛ [fv.1] at κ as ⟨κ',_,kk⟩
   chaseₛ [fv.1] at H as ⟨H',_,hh⟩

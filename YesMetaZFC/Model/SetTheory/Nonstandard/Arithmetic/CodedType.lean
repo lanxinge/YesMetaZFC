@@ -22,7 +22,7 @@ theoremₛ ct_prefix_spill_l (K : M.Models KP) (sep : Sep_schema_d M)
   obtainₛ s, hd := ⟪d ∈ ω | Ct_prefix_d(ω, c, E, G, d)⟫ via sep using I
   refine (std_spill_of_sep_l K hw hn ⟨s, hd⟩).mp ?_ b nb
   intro d ⟨k, hk⟩
-  obtain_dep ⟨e, hs, he⟩ := hw.1.2 d.val d.property
+  haveₛ⟨e, hs, he⟩ := hw.1.2 d.val d.property
   have st : Std_d e := ⟨k + 1, d.val, hk, hs⟩
   exact ⟨⟨e, he⟩, st, hs.predecessor_mem, h e st⟩
 
@@ -32,7 +32,7 @@ theoremₛ ct_realize_std_l (K sep)
     (hn : ¬ Omega_std_d ω) (h) :
     ∃ f, M.mem f E ∧ ∀ i, Std_d i → ∀ a, M.PairMember I i a G → Sc_sat_d I ω c a f := by
   obtain ⟨b, nb⟩ := omega_nonstd_l hn
-  obtain_dep ⟨d, nd, _, f, hf, hs⟩ := ct_prefix_spill_l I K sep hw h b nb
+  haveₛ⟨d, nd, _, f, hf, hs⟩ := ct_prefix_spill_l I K sep hw h b nb
   exact ⟨f, hf, fun i hi => hs i (ns_above_l K hw d.property nd hi)⟩
 
 end YesMetaZFC.SetTheory.Internal

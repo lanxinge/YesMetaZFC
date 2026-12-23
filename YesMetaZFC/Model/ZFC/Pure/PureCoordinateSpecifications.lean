@@ -33,7 +33,7 @@ theoremₛ member_iff_projection (coordinate : RelationCoordinate) (relation ele
     · rintro ⟨other, pair, hCode, hPair⟩
       exact ⟨pair, hPair, (PureRelationFunctions.left_value hCode element).mpr rfl⟩
     · rintro ⟨pair, hPair, hProjection⟩
-      obtain_dep ⟨left, right, hCode⟩ := hRelation pair hPair
+      haveₛ⟨left, right, hCode⟩ := hRelation pair hPair
       have hElement := (PureRelationFunctions.left_value hCode element).mp hProjection
       subst element
       exact ⟨right, pair, hCode, hPair⟩
@@ -42,7 +42,7 @@ theoremₛ member_iff_projection (coordinate : RelationCoordinate) (relation ele
     · rintro ⟨other, pair, hCode, hPair⟩
       exact ⟨pair, hPair, (PureRelationFunctions.right_value hCode element).mpr rfl⟩
     · rintro ⟨pair, hPair, hProjection⟩
-      obtain_dep ⟨left, right, hCode⟩ := hRelation pair hPair
+      haveₛ⟨left, right, hCode⟩ := hRelation pair hPair
       have hElement := (PureRelationFunctions.right_value hCode element).mp hProjection
       subst element
       exact ⟨left, pair, hCode, hPair⟩

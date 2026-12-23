@@ -24,7 +24,7 @@ theoremₛ ja_ordinal_subset_l (hM : M.Models KPi) {S a X}
   have ob := oa.mem hba
   obtainₛ B from ja_value_exists_l S hM b
   obtainₛ C from jh_step_exists_l hM B
-  obtain_dep ⟨closed,BC,bC⟩ := jh_step_spec_l hM hC
+  haveₛ⟨closed,BC,bC⟩ := jh_step_spec_l hM hC
   have sub : M.MemberSubset b B := (sat b).mp (ih b hba) ob B hB
   apply (ja_equation_l S hM ha b).mpr
   refine Or.inr ⟨b,hba,B,hB,C,hC,?_⟩
@@ -34,7 +34,7 @@ theoremₛ ja_ordinal_subset_l (hM : M.Models KPi) {S a X}
     have tr := ja_transitive_l S hM hS hB
     let ψ : UnarySchema 0 := { code := closedₛ KP.ord0_m .newest }
     let z : Env (rt_model_l B nb) 0 := ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩
-    obtain_dep ⟨D,hD,read⟩ := fillₛ rt_definable_l via [ψ, z]
+    haveₛ⟨D,hD,read⟩ := rt_definable_l via [ψ, z]
     have members v : M.mem v D ↔ M.mem v B ∧ M.IsOrdinal v := by
       refine (read v).trans ?_
       have holds (hv : M.mem v B) : ψ.denote z ⟨v,hv⟩ ↔ M.IsOrdinal v := by

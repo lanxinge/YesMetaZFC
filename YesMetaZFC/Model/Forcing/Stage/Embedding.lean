@@ -68,17 +68,17 @@ theoremₛ reg_embed_max_l (hZF : M.Models ZF) (L : Cond_order_d M Q S w)
   refine ⟨E, image, ⟨?_, ?_⟩, ?_⟩
   · balance via [h.domain]
   · intro x y hx hy hxy
-    obtain_dep ⟨p, hpD, hpx⟩ := (image x).mp hx
-    obtain_dep ⟨q, hqD, hqy⟩ := (image y).mp hy
+    haveₛ⟨p, hpD, hpx⟩ := (image x).mp hx
+    haveₛ⟨q, hqD, hqy⟩ := (image y).mp hy
     have he := hD.1.2 p q hpD hqD ((h.compat p q x y hpx hqy).mp hxy)
     subst q
     balance [h.functional]
   · intro x hx hxw
-    obtain_dep ⟨p, hp, hpz, hr⟩ := h.reduction x hx hxw
-    obtain_dep ⟨q, hqD, r, hrp, hrq⟩ := hD.2 p hp hpz
+    haveₛ⟨p, hp, hpz, hr⟩ := h.reduction x hx hxw
+    haveₛ⟨q, hqD, r, hrp, hrq⟩ := hD.2 p hp hpz
     obtain ⟨v, hrv⟩ := h.total r hrp.1 hrp.2.1
     obtain ⟨y, hqy⟩ := h.total q (hD.1.1 q hqD).1 (hD.1.1 q hqD).2
-    obtain_dep ⟨s, hsx, hsv⟩ := hr r v hrv hrp.2.2
+    haveₛ⟨s, hsx, hsv⟩ := hr r v hrv hrp.2.2
     have hvy := (h.order r q v y hrv hqy).mpr hrq
     exact ⟨y, (image y).mpr ⟨q, hqD, hqy⟩, s, hsx,
       L.trans s v y hsx.1 (h.domain r v hrv).2.2.1 (h.domain q y hqy).2.2.1 hsv hvy⟩

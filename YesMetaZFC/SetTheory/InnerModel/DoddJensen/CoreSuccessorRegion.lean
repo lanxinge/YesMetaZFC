@@ -38,13 +38,13 @@ theoremₛ dj_successor_region_l :
     let a : D.Domain := ⟨η,dj_core_ordinal_l Z η oa⟩
     have cv : D.IsCardinal J v := by
       refine ⟨ord.mpr ok,fun i iv eq => ?_⟩
-      obtain_dep ⟨f,bij⟩ := eq.symm W J
+      haveₛ⟨f,bij⟩ := eq.symm W J
       exact card i.val iv (dj_core_small_l Z hw (a := v) (d := i) ⟨f,bij.1⟩)
     have ha : D.IsHartogsNumber J a v := by
       refine ⟨ord.mpr oa,fun i oi => ?_⟩
       exact (read i.val (ord.mp oi)).trans ⟨dj_small_core_l Z hw (a := i) (d := v),
         dj_core_small_l Z hw (a := i) (d := v)⟩
-    obtain_dep ⟨U,hh⟩ := ZF.h_exists_l J W (ha.isCardinal W J)
+    haveₛ⟨U,hh⟩ := ZF.h_exists_l J W (ha.isCardinal W J)
     exact ⟨v,a,U,rfl,rfl,Z.1.eq_of_same_members _ _ (fun x =>
       (dj_region_l Z hw hh x).trans (h x).symm),cv,ha,hh⟩
   · rintro ⟨v,a,U,rfl,rfl,rfl,cv,ha,hh⟩

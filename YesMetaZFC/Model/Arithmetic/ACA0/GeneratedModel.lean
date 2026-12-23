@@ -70,12 +70,12 @@ theoremₛ definable_in_m (host) {P}
     (hp : Def_d M P) : C P := by
   let L := Z2.set_structure_l M C hC
   let e : Str_iso M (Z2.reduct_m L) := Z2.set_reduct_iso_l M
-  obtain_dep ⟨Δ, φ, η, ep⟩ := hp
+  haveₛ⟨Δ, φ, η, ep⟩ := hp
   have hd : Def_d (Z2.reduct_m L) P := by
     refine ⟨Δ, φ, η.map e.map, fun n => (ep n).trans ?_⟩
     apply (e.toStr_emb.formula_iff e.surjective φ (η.pushFree n)).trans
     exact Iff.of_eq (congrArg (fun ρ => φ.satisfies ρ) (Env.map_pushFree e.map η n))
-  obtain_dep ⟨Y, hy, _⟩ := ACA0.least_m host (show Z2.set_l (expansion_l (Z2.reduct_m L)) from ⟨P, hd⟩)
+  haveₛ⟨Y, hy, _⟩ := ACA0.least_m host (show Z2.set_l (expansion_l (Z2.reduct_m L)) from ⟨P, hd⟩)
   have same : Y.val = P := funext (fun n => propext (hy n))
   exact same ▸ Y.property
 

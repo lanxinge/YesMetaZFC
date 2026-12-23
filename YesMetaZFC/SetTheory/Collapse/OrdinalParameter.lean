@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Collapse.Uniqueness
 import YesMetaZFC.SetTheory.Ord.FiniteParameterOrder
 import YesMetaZFC.SetTheory.KP.Ordinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 序数和有限序数参数的坍塌
 
@@ -28,13 +29,13 @@ theoremₛ mc_value_ordinal_bound_l (K : M.Models KPi) {X a v}
   apply (sat b).mpr
   intro ob y hy
   have sub {z : M.Domain} (hz : M.mem z y) : M.IsOrdinal z ∧ M.mem z b := by
-    obtain_dep ⟨c, cb, _, cz⟩ := (mc_value_equation_l K hy z).mp hz
+    haveₛ⟨c, cb, _, cz⟩ := (mc_value_equation_l K hy z).mp hz
     obtain ⟨oz, zc⟩ := (sat c).mp (ih c cb) (ob.mem cb) z cz
     exact ⟨oz, by balance [ordinal_down_l]⟩
   refine ⟨KP.ordinal_of_transitive_l k ?_ (fun z hz => (sub hz).1), fun z hz => (sub hz).2⟩
   intro z hz t ht
-  obtain_dep ⟨c, cb, _, cz⟩ := (mc_value_equation_l K hy z).mp hz
-  obtain_dep ⟨d, dc, dx, dt⟩ := (mc_value_equation_l K cz t).mp ht
+  haveₛ⟨c, cb, _, cz⟩ := (mc_value_equation_l K hy z).mp hz
+  haveₛ⟨d, dc, dx, dt⟩ := (mc_value_equation_l K cz t).mp ht
   exact (mc_value_equation_l K hy t).mpr ⟨d, ob.transitive c cb d dc, dx, dt⟩
 
 /-- 坍塌有限序数参数保留有限序数性，且降序字典序只会变小或保持原值。 -/
@@ -72,14 +73,14 @@ theoremₛ Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u}
     obtainₛ D, moved := ⟪a ∈ p | ∃ x, rd_entry0_sat_l(a, x, F) ∧ a ≠ x⟫
     by_cases ne : ∃ a, M.mem a D
     · have sub : M.MemberSubset D p := fun a ha => ((moved a).mp ha).1
-      obtain_dep ⟨T, tt, pT⟩ := KPi.transitive_cover_l K p
-      obtain_dep ⟨δ, od, hδ⟩ := KP.ordinal_part_l k tt
-      obtain_dep ⟨b, bd, max⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z ⟨n, nw, l, nl⟩ sub)
+      haveₛ⟨T, tt, pT⟩ := KPi.transitive_cover_l K p
+      haveₛ⟨δ, od, hδ⟩ := KP.ordinal_part_l k tt
+      haveₛ⟨b, bd, max⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z ⟨n, nw, l, nl⟩ sub)
         (fun a ha => (hδ a).mpr ⟨tt p pT a (sub a ha), ord a (sub a ha)⟩) ne
-      obtain_dep ⟨bp, w, bw, diff⟩ := (moved b).mp bd
+      haveₛ⟨bp, w, bw, diff⟩ := (moved b).mp bd
       have bu : ¬ M.mem b u := by
         intro hu
-        obtain_dep ⟨a, ap, ab⟩ := (origin b).mp hu
+        haveₛ⟨a, ap, ab⟩ := (origin b).mp hu
         rcases down ap ab with eq | lt
         · have bb : Rd_entry_d b b F := eq.symm ▸ ab
           exact diff (h.function.2.2 b (h.function.bound_l bw).1 b (h.function.bound_l bb).2 w (h.function.bound_l bw).2 bb bw)
@@ -88,14 +89,14 @@ theoremₛ Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u}
           · exact KP.mem_irrefl_d k b ((ord b bp).transitive a ab' b lt)
           · exact KP.mem_irrefl_d k b (eq ▸ lt)
       refine .inr ⟨b, bp, bu, fun x xu xp => ?_⟩
-      obtain_dep ⟨a, ap, ax⟩ := (origin x).mp xu
+      haveₛ⟨a, ap, ax⟩ := (origin x).mp xu
       have ne' : x ≠ a := fun e => xp (e.symm ▸ ap)
       have ad := (moved a).mpr ⟨ap, x, ax, Ne.symm ne'⟩
       have xa := (down ap ax).resolve_left ne'
       exact (max a ad).elim (fun ab => (ord b bp).transitive a ab x xa) (fun eq => eq ▸ xa)
     · have sub : M.MemberSubset u p := by
         intro x hx
-        obtain_dep ⟨a, ap, ax⟩ := (origin x).mp hx
+        haveₛ⟨a, ap, ax⟩ := (origin x).mp hx
         have eq : a = x := Classical.byContradiction fun d => ne ⟨a, (moved a).mpr ⟨ap, x, ax, d⟩⟩
         exact eq ▸ ap
       by_cases eq : u = p

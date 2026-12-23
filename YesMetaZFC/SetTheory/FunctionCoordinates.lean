@@ -32,22 +32,22 @@ theoremₛ function_coords_l (hZF : M.Models ZF) {X C Y Z F}
       chaseₛ
     case unique =>
       intro i _ a b ha hb
-      obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := ha
-      obtain_dep ⟨c', y', z', hic', hc', rfl⟩ := hb
+      haveₛ⟨c, y, z, hic, hc, rfl⟩ := ha
+      haveₛ⟨c', y', z', hic', hc', rfl⟩ := hb
       have he := hF.1.2 i c c' hic hic'
       subst c'
       obtain ⟨rfl, rfl⟩ := I.injective hc hc'
       rfl
     case bound =>
       intro i v _ hv
-      obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := hv
-      obtain_dep ⟨y', z', hy, hz, hc'⟩ := hC c (by chaseₛ)
+      haveₛ⟨c, y, z, hic, hc, rfl⟩ := hv
+      haveₛ⟨y', z', hy, hz, hc'⟩ := hC c (by chaseₛ)
       obtain ⟨rfl, rfl⟩ := I.injective hc hc'
       cases k <;> assumption
     exact ⟨G, hG, fun i c y z hic hc => (hg i _).mpr
       ⟨by chaseₛ, ⟨c, y, z, hic, hc, rfl⟩⟩⟩
-  obtain_dep ⟨G, hG, hg⟩ := project false
-  obtain_dep ⟨H, hH, hh⟩ := project true
+  haveₛ⟨G, hG, hg⟩ := project false
+  haveₛ⟨H, hH, hh⟩ := project true
   exact ⟨G, H, hG, hH, fun i c y z hic hc => ⟨hg i c y z hic hc, hh i c y z hic hc⟩⟩
 
 end YesMetaZFC.SetTheory.ZF

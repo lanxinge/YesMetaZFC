@@ -81,12 +81,12 @@ theoremₛ cr_tree_local_extension_l {c X R} (src : Smem_d I c X R) (tr : M.Tran
     let m {a b : N.Domain} := image_member_l (M := N) (N := M) Subtype.val ni nf (a := a) (b := b)
     exact ⟨fun a ha => m.mp (t.1 _ (m.mpr ha)),fun a ha b hb below =>
       m.mp (t.2 _ (m.mpr ha) _ (m.mpr hb) ((image_subset_iff_l (M := N) (N := M) Subtype.val ni nf (a := b) (b := a)).mpr below))⟩
-  obtain_dep ⟨_,_,j,_,ji,_,jf,values,_⟩ := local_ground_extension_l Z src tr ZN O₀ g e ei ef eg
+  haveₛ⟨_,_,j,_,ji,_,jf,values,_⟩ := local_ground_extension_l Z src tr ZN O₀ g e ei ef eg
   obtainₛ b from h.inhabited
-  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O₀ ZN h hb
+  haveₛ⟨k,kc,kf,ki⟩ := check_map_l O₀ ZN h hb
   have kg t := (gval_check_map_l O₀ ZN h hb k kc t (k t)).mpr rfl
   have same t : j (k t) = e t.val := by
-    obtain_dep ⟨p,v,hp,cv,vt⟩ := kg t
+    haveₛ⟨p,v,hp,cv,vt⟩ := kg t
     exact ((eg t.val).unique_l O Z g ⟨p.val,v.val,hp,
       (fillₛ image_check_l via [ZF.modelsKP ZN, Z.1]),values v _ vt⟩).symm
   have wL := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZL) wN
@@ -109,12 +109,12 @@ theoremₛ Cr_force_cover_d.truth_l {P Q w Y F T S}
     (ground : ∀ a, Gval_d M P Q P G a (j a)) :
     Cr_tree_total_d (preserves_zf_l O Z g) (fun i => [j w,j Y,j F,j T,j S].get i) := by
   obtainₛ b from g.inhabited
-  obtain_dep ⟨τ,check,force⟩ := h b (g.proper b hb).1 (g.proper b hb).2
+  haveₛ⟨τ,check,force⟩ := h b (g.proper b hb).1 (g.proper b hb).2
   let E := extension_l M Z P Q P G
   let ξ : Env M 5 := ⟨τ,fun _ => b⟩
   let η : Env E 5 := ⟨fun i => j ([w,Y,F,T,S].get i),fun _ => j b⟩
   have value i : Qval_d M P Q P G (τ i) (η.bound i) := by
-    obtain_dep ⟨y,vy⟩ := name_value_l (R := Q) (z := P) (U := G)
+    haveₛ⟨y,vy⟩ := name_value_l (R := Q) (z := P) (U := G)
       (check_name_l M (check_range_l M Z) (g.proper b hb).1 (check i))
     change Qval_d M P Q P G (τ i) (j ([w,Y,F,T,S].get i))
     exact ((ground _).unique_l O Z g ⟨b,τ i,hb,check i,vy⟩).symm ▸ vy
@@ -140,19 +140,19 @@ theoremₛ cr_force_cover_countable_pull_l {c X R}
   let ξ : Env N 5 := ⟨τ,fun _ => b⟩
   refine ⟨τ,check,Classical.byContradiction fun no => ?_⟩
   have names i : Name_d N P (τ i) := check_name_l N (check_range_l N ZN) hb (check i)
-  obtain_dep ⟨q,hq,qn⟩ := regular_neg_witness_l
+  haveₛ⟨q,hq,qn⟩ := regular_neg_witness_l
     (forces_closed_regular_l O₀ ZN cr_tree_total_m cr_tree_total_m_freeClosed ξ names) hb ne no
   have qP := (image_member_l Subtype.val ni nf).mpr hq.1
-  obtain_dep ⟨G,g,gq⟩ := internal_generic_l O e onto qP (fun eq => hq.2.1 (ni eq))
+  haveₛ⟨G,g,gq⟩ := internal_generic_l O e onto qP (fun eq => hq.2.1 (ni eq))
   let h := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf
-  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O Z g gq
+  haveₛ⟨j,jc,jf,ji⟩ := check_map_l O Z g gq
   have ground t := (gval_check_map_l O Z g gq j jc t (j t)).mpr rfl
-  obtain_dep ⟨k,kg,covered⟩ := fillₛ cr_tree_local_extension_l via [cover.truth_l CM O g j ground]
+  haveₛ⟨k,kg,covered⟩ := cr_tree_local_extension_l via [cover.truth_l CM O g j ground]
   have gb : (G ∘ Subtype.val) b := h.upward q b gq hb hq.2.2
   let L := extension_l N ZN P Q P (G ∘ Subtype.val)
   let η : Env L 5 := ⟨fun i => k ([w,Y,F,T,S].get i),fun _ => k b⟩
   have value i : Qval_d N P Q P (G ∘ Subtype.val) (τ i) (η.bound i) := by
-    obtain_dep ⟨y,vy⟩ := name_value_l (R := Q) (z := P) (U := G ∘ Subtype.val) (names i)
+    haveₛ⟨y,vy⟩ := name_value_l (R := Q) (z := P) (U := G ∘ Subtype.val) (names i)
     change Qval_d N P Q P (G ∘ Subtype.val) (τ i) (k ([w,Y,F,T,S].get i))
     exact ((kg _).unique_l O₀ ZN h ⟨b,τ i,gb,check i,vy⟩).symm ▸ vy
   have eq : η.bound = (fun i => [k w,k Y,k F,k T,k S].get i) := by rowₛ

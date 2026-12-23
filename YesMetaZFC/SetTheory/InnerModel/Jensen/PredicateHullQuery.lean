@@ -49,7 +49,7 @@ private theoremₛ ra_hprogram_l {a} :
     have mw := form.2.1.1
     haveₛ ac := rd_sformula_mem_l via []
     have fc := (form.1.mem_l M tr ac).1
-    obtain_dep ⟨b, bw, bound⟩ := sbound_exists_l I Z hw form.2.1
+    haveₛ⟨b, bw, bound⟩ := sbound_exists_l I Z hw form.2.1
     have fn : M.IsSetFunctionFromTo I F m C := ⟨form.2.1.2.1.2.1, form.2.1.2.1.2.2,
       fun i hi => ((form.2.1.2.1.2.2 i).mp hi).imp fun v iv =>
         ⟨(rd_entry_transitive_l tr fc iv).2, iv⟩⟩
@@ -64,7 +64,7 @@ theoremₛ ra_hquery_l (ec : M.MemberSubset E C) :
     Ra_hquery_d k ω A C L E x ↔ Ra_sw_value_d k ω A C L E x := by
   constructor
   · rintro ⟨xc, u, ue, a, ac, i, iw, n, nw, s, _, pg, fn, val⟩
-    obtain_dep ⟨m, F, r, sf⟩ := (ra_hprogram_l Z hw tr cl nt).mp ⟨ac, pg⟩
+    haveₛ⟨m, F, r, sf⟩ := (ra_hprogram_l Z hw tr cl nt).mp ⟨ac, pg⟩
     exact ⟨u, ue, a, m, F, r, sf, i, iw, n, nw, s, fn0_function_l k fn, xc, (ra_sw_val0_iff_l k).mp val⟩
   · rintro ⟨u, ue, a, m, F, r, sf, i, iw, n, nw, s, fn, xc, val⟩
     obtain ⟨ac, pg⟩ := (ra_hprogram_l Z hw tr cl nt (a := a)).mpr ⟨m, F, r, sf⟩

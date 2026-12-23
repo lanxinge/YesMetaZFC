@@ -32,9 +32,9 @@ theoremₛ matrix_negative (tag kind) (packet output : Nat)
       (numₘ(packet)) (numₘ(output) : Code)) := by
   classical
   by_cases hRaw : (NatPacket.decode packet).map treeValue = some (values 0)
-  · obtain_dep ⟨input, hPacket, hCode⟩ := Option.map_eq_some_iff.mp hRaw
+  · haveₛ⟨input, hPacket, hCode⟩ := Option.map_eq_some_iff.mp hRaw
     by_cases hEnvelope : treeValue input = (SchemaEnvelope.pattern tag).eval (values 1) (values 2)
-    · obtain_dep ⟨body, hShape, hBody⟩ := (SchemaEnvelope.value_iff tag input (values 1) (values 2)).mp hEnvelope
+    · haveₛ⟨body, hShape, hBody⟩ := (SchemaEnvelope.value_iff tag input (values 1) (values 2)).mp hEnvelope
       apply allOf_negative_of_member (formulas := checks tag kind (fun i => numₘ(values i)) (numₘ(packet)) (numₘ(output) : Code))
         (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
       change Derives intrinsic_zfc_theory [] (¬ₘ SchemaKernelJoin.condition kind
@@ -114,7 +114,7 @@ theoremₛ bounded_transport_negative (tag kind packet output) ..
 theoremₛ branch_positive (tag kind packet output)
     (h : runBranch tag kind packet = some output) :
     ⊢ₘ[intrinsic_zfc_theory] (branch tag kind (numₘ(packet)) (numₘ(treeValue output) : Code)) := by
-  obtain_dep ⟨count, body, hPacket, hOutput⟩ := (branch_spec tag kind packet output).mp h
+  haveₛ⟨count, body, hPacket, hOutput⟩ := (branch_spec tag kind packet output).mp h
   have hCode := NatPacket.encode_of_decode hPacket
   rw [← hCode]
   balance [bounded_transport, Metatheory.Derives.equality_symm, limit_evaluate, bounded_positive]
@@ -126,7 +126,7 @@ theoremₛ branch_negative (tag kind packet output h) :
 
 theoremₛ positive (packet output) (h : run packet = some output) :
     ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(packet)) (numₘ(treeValue output) : Code)) := by
-  obtain_dep ⟨entry, hEntry, hBranch⟩ := (run_spec packet output).mp h
+  haveₛ⟨entry, hEntry, hBranch⟩ := (run_spec packet output).mp h
   exact anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
     (fillₛ branch_positive via [])
 
@@ -157,7 +157,7 @@ theoremₛ negative_at_tree (packet output) (h : run packet ≠ some output) :
     ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
   have hNeg := negative packet (treeValue output) (by
     intro hMap
-    obtain_dep ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
+    haveₛ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
     exact h (treeValue_injective hCode ▸ hResult))
   -- 先将实例化推过否定，随后直接使用二元条件的代入定理。
   have h := FirstOrder.Derives.eq_subst

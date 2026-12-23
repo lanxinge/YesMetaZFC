@@ -48,10 +48,10 @@ theoremₛ od_graph_exists_l (hZF : M.Models ZF) (I)
     {A x} (hx : ∀ y, φ.denote ρ A y ↔ y = x) :
     ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
   letₛ P := ⟪{A, x}⟫
-  obtain_dep ⟨a, V, hv, hp⟩ := ZF.v_cover_l I hZF P
+  haveₛ⟨a, V, hv, hp⟩ := ZF.v_cover_l I hZF P
   have ht := v_transitive_l I hv
   let ψ := od_unique_s φ
-  obtain_dep ⟨F, hf, hF⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ V
+  haveₛ⟨F, hf, hF⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ V
   have graph : Od_graph_d I ψ ρ V F := ⟨hf.1, hF⟩
   have hOD : Od_d F := by
     apply od_of_unique_l hZF (od_graph_s ψ) (ρ.push a) (Fin.cases (v_ordinal_l I hv) hρ)

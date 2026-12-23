@@ -30,13 +30,13 @@ theoremₛ Wc_map_d.member_l (Z : M.Models ZF) (h : Wc_map_d A R B F)
     intro p q pv qv r ra rp
     chaseₛ [h.function] at r as ⟨u, ub, ru⟩
     have uv := ((h.graph_l.2 p v pv).2.2 u).mpr ⟨r, ra, rp, ru⟩
-    obtain_dep ⟨s, sa, sq, su⟩ := ((h.graph_l.2 q v qv).2.2 u).mp uv
+    haveₛ⟨s, sa, sq, su⟩ := ((h.graph_l.2 q v qv).2.2 u).mp uv
     have old := (read u).mp (ih u uv)
     exact congr s r sa ra (fun t ta => ⟨old s r su ru t ta, old r s ru su t ta⟩)
       q (h.function.bound_l qv).1 sq
   refine ⟨fun ab => ((h.graph_l.2 b y by').2.2 x).mpr ⟨a, (h.function.bound_l ax).1, ab, ax⟩, ?_⟩
   intro xy
-  obtain_dep ⟨p, pa, pb, px⟩ := ((h.graph_l.2 b y by').2.2 x).mp xy
+  haveₛ⟨p, pa, pb, px⟩ := ((h.graph_l.2 b y by').2.2 x).mp xy
   have old := (read x).mp (ZF.mem_ind_l M Z (kp_pair_l k) φ ρ step x)
   exact congr p a pa (h.function.bound_l ax).1
     (fun t ta => ⟨old p a px ax t ta, old a p ax px t ta⟩) b (h.function.bound_l by').1 pb

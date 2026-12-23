@@ -22,8 +22,8 @@ theoremₛ detect_l (u : Ra_measured_m k ω r.β U₀ r.R Y₀ P₀) (eq : u.V =
   let t := h.mark
   have base := r.span.2.1
   obtain ⟨da,pa⟩ := base.unpair_l Z h.t h.degree r.span.1.2.1 t.pair
-  obtain_dep ⟨D,dr,dd⟩ := r.onto.2 t.D da
-  obtain_dep ⟨p,pr,pp⟩ := r.onto.2 t.p pa
+  haveₛ⟨D,dr,dd⟩ := r.onto.2 t.D da
+  haveₛ⟨p,pr,pp⟩ := r.onto.2 t.p pa
   have f := (r.map_l Z eq u.model).s0_l I
   have b := u.base_l Z
   have c := h.t.base_l Z
@@ -36,9 +36,9 @@ theoremₛ detect_l (u : Ra_measured_m k ω r.β U₀ r.R Y₀ P₀) (eq : u.V =
     have sub : M.MemberSubset t.D Q := fun x xd => (sq x).mpr (rel x xd)
     refine ⟨f.low_relation_l Z u.model h.t.model b.trans c.trans low b.closed sq dd sub,?_⟩
     intro x xd
-    obtain_dep ⟨_,av,_,bv,tag⟩ := rel x xd
+    haveₛ⟨_,av,_,bv,tag⟩ := rel x xd
     exact f.low_pair_l Z u.model h.t.model b.trans c.trans low b.closed av bv tag
-  obtain_dep ⟨G,ng,comm⟩ := r.pull_l Z u eq read t.program (.inr rfl)
+  haveₛ⟨G,ng,comm⟩ := r.pull_l Z u eq read t.program (.inr rfl)
   refine u.subset_l Z ng (all.1 ▸ dr : M.mem t.D r.R) ⟨p,pr,?_⟩
   intro x
   exact (t.read x).trans (and_congr_right fun xd =>
@@ -48,16 +48,16 @@ theoremₛ successor_l (lev : Ja_value_d F r.b r.R) (cut : Ra_cut_d F r.R r.D)
     (meet : ∀ A B, M.mem A F → M.mem B F → ∃ i, M.mem i A ∧ M.mem i B)
     (step : Ja_step_d F r.R Y₀) (read : Dj_tail_read_d l r.c r.β F Y₀) :
     M.mem h.mark.x Y₀ := by
-  obtain_dep ⟨_,⟨u⟩⟩ := ra_measured_l Z h.t.omega (r.tall _ (r.omega_l Z)) r.ordinal r.tall meet r.index lev step
+  haveₛ⟨_,⟨u⟩⟩ := ra_measured_l Z h.t.omega (r.tall _ (r.omega_l Z)) r.ordinal r.tall meet r.index lev step
   exact r.detect_l Z u (ra_cut_unique_l Z.1 u.cut cut) read
 
 theoremₛ tail_step_l (f : ∀ x, M.mem x F ↔ Dj_eventual_d l r.c r.β x)
     (step) : M.mem h.mark.x Y₀ := by
   obtain ⟨lev,cut⟩ := (r.level_l Z).trace_l Z f
   have meet A B (af : M.mem A F) (bf : M.mem B F) : ∃ i, M.mem i A ∧ M.mem i B := by
-    obtain_dep ⟨_,i,il,tail⟩ := (f A).mp af
-    obtain_dep ⟨j,z,jl,ji,jz,zb⟩ := ((f B).mp bf).meet_l Z r.limit.1 il
-    obtain_dep ⟨w,wa,jw⟩ := tail j jl ji
+    haveₛ⟨_,i,il,tail⟩ := (f A).mp af
+    haveₛ⟨j,z,jl,ji,jz,zb⟩ := ((f B).mp bf).meet_l Z r.limit.1 il
+    haveₛ⟨w,wa,jw⟩ := tail j jl ji
     exact ⟨z,(fn0_function_l k r.column).1.2 j w z jw jz ▸ wa,zb⟩
   exact r.successor_l Z lev cut meet step
     ⟨fun _ _ xf => ((f _).mp xf).meet_l Z r.limit.1,fun x _ => (f x).mpr⟩

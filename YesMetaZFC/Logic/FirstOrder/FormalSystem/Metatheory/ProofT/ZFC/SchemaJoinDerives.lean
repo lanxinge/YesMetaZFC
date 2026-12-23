@@ -90,9 +90,9 @@ theoremₛ matrix_negative (kind n input) (output : Nat)
   · by_cases hRenames : ∀ i, (rename kind n input i).map treeValue = some (values (bodySlot i))
     · have hExists : ∀ i, ∃ body, rename kind n input i = some body ∧ treeValue body = values (bodySlot i) :=
         fun i => Option.map_eq_some_iff.mp (hRenames i)
-      obtain_dep ⟨body0, hBody0, hValue0⟩ := hExists 0
-      obtain_dep ⟨body1, hBody1, hValue1⟩ := hExists 1
-      obtain_dep ⟨body2, hBody2, hValue2⟩ := hExists 2
+      haveₛ⟨body0, hBody0, hValue0⟩ := hExists 0
+      haveₛ⟨body1, hBody1, hValue1⟩ := hExists 1
+      haveₛ⟨body2, hBody2, hValue2⟩ := hExists 2
       let bodies : Fin 3 → Tree := SchemaTemplate.three body0 body1 body2
       have hBodies : CorrectInputs kind n input bodies := by
         intro i

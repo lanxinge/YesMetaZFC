@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseGap
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredTable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 活动缺口的首个测试等级
 
@@ -38,14 +39,14 @@ include t
 
 /-- 有限等级测试在任一给定底层定义域上的截面属于实际后继。 -/
 theoremₛ Ra_measured_m.subset_l (nf : Rd_entry_d n F P) (dw test) : M.mem x Y := by
-  obtain_dep ⟨p,pw,read⟩ := test
+  haveₛ⟨p,pw,read⟩ := test
   have sub := (ja_step_spec_l K t.step).2.1
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => p)),fun _ => W⟩
   have sat i : φ.denote ρ i ↔ Ra_pos_d W F p i := readₛ ra_pos_sat_l Z.1 ..
-  obtain_dep ⟨A,ay,cut⟩ := ja_separation_l Z t.next t.outer (sub D dw) φ ρ
+  haveₛ⟨A,ay,cut⟩ := ja_separation_l Z t.next t.outer (sub D dw) φ ρ
     (Fin.cases (t.inside_l Z) (Fin.cases (t.mem_l Z nf) (fun _ => sub p pw)))
   exact Z.1.eq_of_same_members A x (fun i =>
     (cut i).trans ((and_congr Iff.rfl (sat i)).trans (read i).symm)) ▸ ay
@@ -55,21 +56,21 @@ theoremₛ Dj_active_degree_d.witness_l (old : Dj_readable_d η W B)
     ∃ v D F p x, M.mem v η ∧ M.mem D W ∧ Ra_bounded_d v D ∧ Rd_entry_d n F P ∧ M.mem p W ∧
       M.mem x Y ∧ ¬ M.mem x W ∧ ¬ M.mem x B ∧
       ∀ i, M.mem i x ↔ M.mem i D ∧ Ra_pos_d W F p i := by
-  obtain_dep ⟨v,ve,D,dw,bd,F,x,nf,out,test⟩ := deg.2.1
+  haveₛ⟨v,ve,D,dw,bd,F,x,nf,out,test⟩ := deg.2.1
   have small : Ra_bounded_d v x := bd.imp (fun sub i ix => sub i (test.sub_l i ix))
     (fun rel i ix => rel i (test.sub_l i ix))
   haveₛ xy := t.subset_l via []
-  obtain_dep ⟨p,pw,read⟩ := test
+  haveₛ⟨p,pw,read⟩ := test
   exact ⟨v,D,F,p,x,ve,dw,bd,nf,pw,xy,fun xw => out (old v ve x xw small),out,read⟩
 
 theoremₛ Dj_active_gap_d.degree_l (gap : Dj_active_gap_d η B d X U a W Y)
     (low : M.MemberSubset η d) (bd : ∀ A, M.mem A U → M.MemberSubset A d) :
     ∃ n, Dj_active_degree_d ω η B W P n := by
-  obtain_dep ⟨v,ve,x,xy,small,out⟩ := gap.new
-  obtain_dep ⟨n,F,nf,p,pw,read⟩ := t.eliminate_l Z bd xy
+  haveₛ⟨v,ve,x,xy,small,out⟩ := gap.new
+  haveₛ⟨n,F,nf,p,pw,read⟩ := t.eliminate_l Z bd xy
   have vw := gap.tall v (low v ve)
   have base := t.base_l Z
-  obtain_dep ⟨Q,qw,sq⟩ := ja_prod_l k base.closed vw vw
+  haveₛ⟨Q,qw,sq⟩ := ja_prod_l k base.closed vw vw
   have hit (D : M.Domain) (dw : M.mem D W) (b : Ra_bounded_d v D) (sub : M.MemberSubset x D) :
       Dj_active_detect_d η B W P n := by
     refine ⟨v,ve,D,dw,b,F,x,nf,out,p,pw,?_⟩
@@ -79,7 +80,7 @@ theoremₛ Dj_active_gap_d.degree_l (gap : Dj_active_gap_d η B d X U a W Y)
   have yes := ((ra_bounded_iff_l sq).mp small).elim (hit v vw (.inl fun _ h => h))
     (hit Q qw (.inr fun z zq => (sq z).mp zq))
   obtainₛ A,cut := ⟪m ∈ ω | Dj_active_detect_d(η,B,W,P,m)⟫
-  obtain_dep ⟨m,ma,least⟩ := KP.mem_minimal_exists_d k ⟨n,(cut n).mpr ⟨(t.ops.bound_l nf).1,yes⟩⟩
+  haveₛ⟨m,ma,least⟩ := KP.mem_minimal_exists_d k ⟨n,(cut n).mpr ⟨(t.ops.bound_l nf).1,yes⟩⟩
   obtain ⟨mw,detect⟩ := (cut m).mp ma
   exact ⟨m,mw,detect,fun i im h => least i
     ((cut i).mpr ⟨(t.omega.isOrdinal k).transitive m mw i im,h⟩) im⟩
@@ -90,12 +91,12 @@ theoremₛ Dj_active_gap_d.measured_l (hw : M.IsOmega ω) (we : M.mem ω η) (lo
     (st : Dj_stage_d d X U) (gap) :
     ∃ P n, Nonempty (Ra_measured_m k ω d U W Y P) ∧ Dj_active_degree_d ω η B W P n := by
   have meet A B (au : M.mem A U) (bu : M.mem B U) : ∃ i, M.mem i A ∧ M.mem i B := by
-    obtain_dep ⟨C,cu,ca,cb⟩ := st.ultra.base.meet A B au bu
-    obtain_dep ⟨i,ic⟩ := st.ultra.proper C cu
+    haveₛ⟨C,cu,ca,cb⟩ := st.ultra.base.meet A B au bu
+    haveₛ⟨i,ic⟩ := st.ultra.proper C cu
     exact ⟨i,ca i ic,cb i ic⟩
-  obtain_dep ⟨P,⟨t⟩⟩ := ra_measured_l Z hw (gap.tall ω (low ω we)) st.ordinal gap.tall meet
+  haveₛ⟨P,⟨t⟩⟩ := ra_measured_l Z hw (gap.tall ω (low ω we)) st.ordinal gap.tall meet
     gap.ordinal gap.level gap.step
-  obtain_dep ⟨n,deg⟩ := gap.degree_l Z t low st.ultra.base.bounds
+  haveₛ⟨n,deg⟩ := gap.degree_l Z t low st.ultra.base.bounds
   exact ⟨P,n,⟨t⟩,deg⟩
 
 end YesMetaZFC.SetTheory.InnerModel

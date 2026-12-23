@@ -27,25 +27,25 @@ theoremₛ rp_map_kp_l (K : M.Models KP) {D Q U G}
   have total f : ∃ B, Rp_class_d Q U G f B := by
     obtainₛ B, cut := ⟪g ∈ G | Rp_eq_d(Q, U, f, g)⟫ via₀ K
     exact ⟨B,cut⟩
-  obtain_dep ⟨p,graph⟩ := KP.s1_graph_l K ψ ρ G
+  haveₛ⟨p,graph⟩ := KP.s1_graph_l K ψ ρ G
     (fun f _ => (total f).imp fun B h => (read f B).mpr h)
     (fun f _ B C hb hc => K.1.eq_of_same_members B C (fun g => ((read f B).mp hb g).trans ((read f C).mp hc g).symm))
-  obtain_dep ⟨C,range⟩ := rd_fun_exists_l K .range p p p
+  haveₛ⟨C,range⟩ := rd_fun_exists_l K .range p p p
   have cls f B : Rd_entry_d f B p ↔ M.mem f G ∧ Rp_class_d Q U G f B := by
     constructor
     · rintro ⟨q,tag,qp⟩
       chaseₛ
     · rintro ⟨fG,c⟩
-      obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total f B
+      haveₛ⟨q,tag⟩ := (kp_pair_l K).total f B
       exact ⟨q,tag,(graph q).mpr ⟨f,fG,B,(read f B).mpr c,tag⟩⟩
   have fn : Fn0_d G C p := by
     refine ⟨?_,?_,fun f _ B _ A _ fb fa => K.1.eq_of_same_members B A (fun g =>
       (((cls f B).mp fb).2 g).trans (((cls f A).mp fa).2 g).symm)⟩
     · intro q qp
-      obtain_dep ⟨f,fG,B,_,tag⟩ := (graph q).mp qp
+      haveₛ⟨f,fG,B,_,tag⟩ := (graph q).mp qp
       exact ⟨f,fG,B,(range B).mpr ⟨f,q,tag,qp⟩,tag⟩
     · intro f fG
-      obtain_dep ⟨B,b⟩ := total f
+      haveₛ⟨B,b⟩ := total f
       have fb := (cls f B).mpr ⟨fG,b⟩
       exact ⟨B,(range B).mpr ⟨f,fb⟩,fb⟩
   exact_pack ⟨p,C,hG,fn0_function_l K fn,range,cls⟩
@@ -59,8 +59,8 @@ theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
     (fs : ∀ f, M.mem f G → Fn0_d D Q f) (ne : ∃ f, M.mem f G) :
     ∃ c p C T, Rp_model_d (kp_pair_l K) D Q U R c G p C T := by
   let I := kp_pair_l K
-  obtain_dep ⟨p,C,hp⟩ := rp_map_kp_l K (U := U) fs
-  obtain_dep ⟨f,fG⟩ := ne
+  haveₛ⟨p,C,hp⟩ := rp_map_kp_l K (U := U) fs
+  haveₛ⟨f,fG⟩ := ne
   chaseₛ [hp.projection] at f as ⟨B,bC,_⟩
   obtainₛ A, prod := ⟪C ×ₖ C⟫
   obtainₛ T, cut := ⟪t ∈ A |
@@ -68,19 +68,19 @@ theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
       ∃ f ∈ G, ∃ g ∈ G, rd_entry0_sat_l(f, B, p) ∧ rd_entry0_sat_l(g, E, p) ∧ Rp_rel0_d(Q, U, R, f, g)⟫ via₀ K
   have sat t : M.mem t T ↔ Rp_edge0_d Q U R G p C t :=
     (cut t).trans ⟨And.right,fun h => by
-        obtain_dep ⟨X,xC,Y,yC,tag,read⟩ := h
+        haveₛ⟨X,xC,Y,yC,tag,read⟩ := h
         balance via []⟩
-  obtain_dep ⟨c,tag⟩ := I.total C T
+  haveₛ⟨c,tag⟩ := I.total C T
   have mdl : Smdl0_d c C T := ⟨tag,⟨B,bC,trivial⟩,fun t tt => by
     balance via []⟩
   refine_pack ⟨c,p,C,T,hp,(smdl0_iff_l K).mp mdl,fun f g X Y fx gy => ⟨?_,?_⟩⟩
   · rintro ⟨t,xy,tt⟩
-    obtain_dep ⟨X',_,Y',_,tag,f',fG,g',gG,fx',gy',hit⟩ := (sat t).mp tt
+    haveₛ⟨X',_,Y',_,tag,f',fG,g',gG,fx',gy',hit⟩ := (sat t).mp tt
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M xy tag
     exact rp_rel_transport_l I base (fs f' fG) (fs g' gG)
       ((rp_kernel_l I K.1 base hp fx' fx).mp rfl) ((rp_kernel_l I K.1 base hp gy' gy).mp rfl) hit
   · intro hit
-    obtain_dep ⟨t,xy⟩ := I.total X Y
+    haveₛ⟨t,xy⟩ := I.total X Y
     exact ⟨t,xy,(sat t).mpr ⟨X,by chaseₛ [hp.projection] ,
       Y,by chaseₛ [hp.projection] ,xy,f,by chaseₛ [hp.projection] ,
       g,by chaseₛ [hp.projection] ,fx,gy,hit⟩⟩

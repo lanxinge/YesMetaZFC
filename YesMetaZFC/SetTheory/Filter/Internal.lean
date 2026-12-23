@@ -59,7 +59,7 @@ theoremₛ principal_proper_d {A B F}
 theoremₛ inter_mem_d {A F s t r} (hF : IsFilter_d (ℳ := ℳ) A F)
     (hs : ℳ.mem s F) (ht : ℳ.mem t F)
     (hr : ∀ x, ℳ.mem x r ↔ ℳ.mem x s ∧ ℳ.mem x t) : ℳ.mem r F := by
-  obtain_dep ⟨q, hq, hqs, hqt⟩ := hF.2.2.2 s t hs ht
+  haveₛ⟨q, hq, hqs, hqt⟩ := hF.2.2.2 s t hs ht
   exact hF.2.2.1 q r hq (fun x hx => (hr x).mpr ⟨hqs x hx, hqt x hx⟩)
     (fun x hx => hF.1 s hs x ((hr x).mp hx).1)
 

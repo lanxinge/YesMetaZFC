@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Minimum.Formula
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Order
 /-! # 由最小 J 构造码得到 L 对象的全局良序
@@ -16,7 +17,7 @@ variable {M : Structure.{u}}
 noncomputable defₛ Lo_lt_d (x y : M.Domain) : Prop := ∃ v w, Pm_min_d v x ∧ Pm_min_d w y ∧ Pn_lt_d v w
 
 theoremₛ lo_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Lo_lt_d x y) : L_d x ∧ L_d y := by
-  obtain_dep ⟨v, w, hv, hw, _⟩ := h
+  haveₛ⟨v, w, hv, hw, _⟩ := h
   exact ⟨(pm_min_iff_l hM x).mpr ⟨v, hv⟩, (pm_min_iff_l hM y).mpr ⟨w, hw⟩⟩
 
 theoremₛ lo_irrefl_l (hM x) : ¬ Lo_lt_d x x := by
@@ -25,8 +26,8 @@ theoremₛ lo_irrefl_l (hM x) : ¬ Lo_lt_d x x := by
   exact pn_irrefl_l hM hv.valid_l h
 
 theoremₛ lo_trans_l (hM) {x y z : M.Domain} (hxy : Lo_lt_d x y) (hyz : Lo_lt_d y z) : Lo_lt_d x z := by
-  obtain_dep ⟨v, w, hv, hw, h⟩ := hxy
-  obtain_dep ⟨w', t, hw', ht, g⟩ := hyz
+  haveₛ⟨v, w, hv, hw, h⟩ := hxy
+  haveₛ⟨w', t, hw', ht, g⟩ := hyz
   have he := pm_min_unique_l hM hw hw'; subst w'
   exact ⟨v, t, hv, ht, pn_trans_l hM hv.valid_l hw.valid_l ht.valid_l h g⟩
 
@@ -42,19 +43,19 @@ theoremₛ lo_min_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) (hn : ∃ x, M.me
     Po_min_d Lo_lt_d X := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := jh_env_l X
-  obtain_dep ⟨V, hv⟩ := KP.s1_image_l hKP pm_min_s ρ X
+  haveₛ⟨V, hv⟩ := KP.s1_image_l hKP pm_min_s ρ X
     (fun x hxX => (pm_min_exists_l hM (hx x hxX)).imp (fun v hv => (pm_min_sat_l hM ρ x v).mpr hv))
     (fun x _ v w hv hw => pm_min_unique_l hM ((pm_min_sat_l hM ρ x v).mp hv) ((pm_min_sat_l hM ρ x w).mp hw))
   have hV v : M.mem v V ↔ ∃ x, M.mem x X ∧ Pm_min_d v x :=
     (hv v).trans (exists_congr fun x => and_congr_right fun _ => pm_min_sat_l hM ρ x v)
   have nonempty : ∃ v, M.mem v V := by
-    obtain_dep ⟨x, hxX⟩ := hn
-    obtain_dep ⟨v, hv⟩ := pm_min_exists_l hM (hx x hxX)
+    haveₛ⟨x, hxX⟩ := hn
+    haveₛ⟨v, hv⟩ := pm_min_exists_l hM (hx x hxX)
     exact ⟨v, (hV v).mpr ⟨x, hxX, hv⟩⟩
-  obtain_dep ⟨v, hvV, hmin⟩ := pn_min_l hM (fun v hvV => ((hV v).mp hvV).elim (fun _ h => h.2.valid_l)) nonempty
-  obtain_dep ⟨x, hxX, hvx⟩ := (hV v).mp hvV
+  haveₛ⟨v, hvV, hmin⟩ := pn_min_l hM (fun v hvV => ((hV v).mp hvV).elim (fun _ h => h.2.valid_l)) nonempty
+  haveₛ⟨x, hxX, hvx⟩ := (hV v).mp hvV
   refine ⟨x, hxX, fun y hyX => ?_⟩
-  obtain_dep ⟨w, hwy⟩ := pm_min_exists_l hM (hx y hyX)
+  haveₛ⟨w, hwy⟩ := pm_min_exists_l hM (hx y hyX)
   rcases hmin w ((hV w).mpr ⟨y, hyX, hwy⟩) with he | he
   · subst w; exact Or.inl (pn_eval_unique_l hM hvx.1 hwy.1)
   · exact Or.inr ⟨v, w, hvx, hwy, he⟩
@@ -83,10 +84,10 @@ theoremₛ lo_lt_sat_l (hM) (ρ : Env M 0) (x y) : lo_lt_s.schema.denote ρ x y 
       (pm_min_sat_l hM ρ y w).mp ((pm_min_s.sat_l ρ y w).mpr ⟨W, hw⟩),
         (pn_lt_sat_l hKP ρ v w).mp ((pn_lt_s.sat_l ρ v w).mpr ⟨Q, h⟩)⟩
   · rintro ⟨v, w, hv, hw, h⟩
-    obtain_dep ⟨V, hv⟩ := (pm_min_s.sat_l ρ x v).mp ((pm_min_sat_l hM ρ x v).mpr hv)
-    obtain_dep ⟨W, hw⟩ := (pm_min_s.sat_l ρ y w).mp ((pm_min_sat_l hM ρ y w).mpr hw)
-    obtain_dep ⟨Q, h⟩ := (pn_lt_s.sat_l ρ v w).mp ((pn_lt_sat_l hKP ρ v w).mpr h)
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [v, w, V, W, Q]
+    haveₛ⟨V, hv⟩ := (pm_min_s.sat_l ρ x v).mp ((pm_min_sat_l hM ρ x v).mpr hv)
+    haveₛ⟨W, hw⟩ := (pm_min_s.sat_l ρ y w).mp ((pm_min_sat_l hM ρ y w).mpr hw)
+    haveₛ⟨Q, h⟩ := (pn_lt_s.sat_l ρ v w).mp ((pn_lt_sat_l hKP ρ v w).mpr h)
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [v, w, V, W, Q]
     exact_pack ⟨T, v, (ht v (by simp)).2, w, (ht w (by simp)).2, V, (ht V (by simp)).2,
       W, (ht W (by simp)).2, Q, (ht Q (by simp)).2, hv, hw, h⟩
 
@@ -125,7 +126,7 @@ theoremₛ lo_predecessor_iff_l (hM) {v x I} (hv) (hi : Pi_initial_d v I) (y : M
     balance [hi.2, hu.valid_l, hu.1]
   · rintro ⟨u, huI, huy⟩
     obtainₛ w from pm_min_exists_l hM ((pn_cover_l hM y).mpr ⟨u, huy⟩)
-    obtain_dep ⟨hu, huv⟩ := (hi.2 u).mp huI
+    haveₛ⟨hu, huv⟩ := (hi.2 u).mp huI
     refine ⟨w, v, hw, hv, ?_⟩
     exact (pm_min_le_l hM hw huy).elim (fun he => he.symm ▸ huv)
       (fun hwu => pn_trans_l hM hw.valid_l hu hv.valid_l hwu huv)
@@ -145,8 +146,8 @@ theoremₛ lo_initial_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ Y, Lo_init
   let hKP := (KPi.models_iff_l.mp hM).1
   let ρ := jh_env_l x
   obtainₛ v from pm_min_exists_l hM hx
-  obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
-  obtain_dep ⟨Y, hy⟩ := KP.s1_image_l hKP pn_eval_s ρ I
+  haveₛ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
+  haveₛ⟨Y, hy⟩ := KP.s1_image_l hKP pn_eval_s ρ I
     (fun u hu => (pn_eval_total_l hM ((hi.2 u).mp hu).1).imp (fun y hy => (pn_eval_sat_l hKP ρ u y).mpr hy))
     (fun u _ y z hy hz => pn_eval_unique_l hM ((pn_eval_sat_l hKP ρ u y).mp hy) ((pn_eval_sat_l hKP ρ u z).mp hz))
   refine ⟨Y, hx, fun y => (hy y).trans ?_⟩
@@ -166,7 +167,7 @@ theoremₛ lo_initial_sat_l (hM ρ x Y) :
     exact ⟨(pm_min_iff_l hM x).mpr ⟨v, hv⟩, fun y => (hy y).trans (lo_predecessor_iff_l hM hv hi y).symm⟩
   · intro hY
     obtainₛ v from pm_min_exists_l hM hY.1
-    obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
+    haveₛ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
     exact ⟨v, hv, I, hi, (pn_eval_image_sat_l hM (fun u hu => ((hi.2 u).mp hu).1) ρ).mpr
       (fun y => (hY.2 y).trans (lo_predecessor_iff_l hM hv hi y))⟩
 

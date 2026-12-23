@@ -33,28 +33,28 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
     (shape : ∀ i U, Rd_entry_d i U H → ∃ k, M.SuccessorOf i k) :
     ∀ i, M.mem i l → Co_history_stage_same_d i N N' G G' H H' ∧
       ∀ b D V, Rd_entry_d i b N → Smdl_d I b D V → ∀ x, M.mem x D → Rd_entry_d x x e := by
-  obtain_dep ⟨⟨_,nB,_,_,_,_⟩,chart,_,uf,succ,_⟩ := cert
+  haveₛ⟨⟨_,nB,_,_,_,_⟩,chart,_,uf,succ,_⟩ := cert
   have active {i} (il : M.mem i l) := a.order.ordinal.transitive l lα i il
   have fixed {i b D V} (il : M.mem i l) (ib : Rd_entry_d i b N) (sm : Smdl_d I b D V) :
       M.mem D X ∧ Rd_entry_d D D e ∧ (∀ x, M.mem x D → Rd_entry_d x x e) ∧ Rd_entry_d b b e := by
     have bX := (rd_entry_transitive_l xt (by chaseₛ) ib).2
     have coords := sm.1.mem_l M xt bX
-    obtain_dep ⟨A,_,W,_,c',_⟩ := chart i (active il) b (nB.bound_l ib).2 ib
-    obtain_dep ⟨tr,sm'⟩ := (co_member0_iff_l K).mp c'
+    haveₛ⟨A,_,W,_,c',_⟩ := chart i (active il) b (nB.bound_l ib).2 ib
+    haveₛ⟨tr,sm'⟩ := (co_member0_iff_l K).mp c'
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I sm sm'.1
-    obtain_dep ⟨f,fX,fi⟩ := count i b D V il ib sm
-    obtain_dep ⟨aa,point,_⟩ := fillₛ map.countable_fixed_l via [coords.1]
+    haveₛ⟨f,fX,fi⟩ := count i b D V il ib sm
+    haveₛ⟨aa,point,_⟩ := map.countable_fixed_l via [coords.1]
     have rel : M.IsSetRelationOn I V D := ⟨sm.2.2.1,fun x y xy =>
       let h := (sm'.2 x y).mp xy; ⟨h.1,h.2.1⟩⟩
     haveₛ ww := map.fixed_relation_l via [coords.2]
     exact ⟨coords.1,aa,point,map.fixed_pair_l Z hw xt yt mx my bX sm.1 aa ww⟩
   have filterFix {i U} (il : M.mem i l) (iu : Rd_entry_d i U H) : Rd_entry_d U U e := by
-    obtain_dep ⟨k,sk⟩ := shape i U iu
+    haveₛ⟨k,sk⟩ := shape i U iu
     have ki := sk.predecessor_mem
-    obtain_dep ⟨b,_,D,_,V,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,u,_,kb,co,_,_,_,_,_,_,iu',raw,_⟩ := succ i (active il) k ki sk
-    obtain_dep ⟨_,sm⟩ := (co_member0_iff_l K).mp co
-    obtain_dep ⟨_,aa,point,_⟩ := fixed ((a.order.ordinal.mem lα).transitive i il k ki) kb sm.1
-    obtain_dep ⟨q,_,gen⟩ := raw
+    haveₛ⟨b,_,D,_,V,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,u,_,kb,co,_,_,_,_,_,_,iu',raw,_⟩ := succ i (active il) k ki sk
+    haveₛ⟨_,sm⟩ := (co_member0_iff_l K).mp co
+    haveₛ⟨_,aa,point,_⟩ := fixed ((a.order.ordinal.mem lα).transitive i il k ki) kb sm.1
+    haveₛ⟨q,_,gen⟩ := raw
     have eq := (uf.function_l K).2 i u U iu' iu
     subst U
     exact map.fixed_subset_l Z hw xt yt mx my aa point
@@ -62,27 +62,27 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
   intro i il
   refine ⟨?_,fun b D V ib sm => (fixed il ib sm).2.2.1⟩
   refine ⟨?_,?_,?_⟩
-  · obtain_dep ⟨b,D,V,ib,sm⟩ := a.model_l Z (active il)
+  · haveₛ⟨b,D,V,ib,sm⟩ := a.model_l Z (active il)
     have ib' := (map.entry_l Z hw xt yt mx my (index i il) (fixed il ib sm).2.2.2 nn).mp ib
     chaseₛ
   · intro k ki f
     have kl := ki.elim (fun eq => eq.symm ▸ il) ((a.order.ordinal.mem lα).transitive i il k)
     have order : Rd_entry_d k i T := ki.elim (fun eq => eq.symm ▸ a.order.refl i (active il)) (lin k i (active il))
-    obtain_dep ⟨g,kg⟩ := a.map_l Z order
-    obtain_dep ⟨b,D,V,kb,sm⟩ := a.model_l Z (active kl)
-    obtain_dep ⟨b',D',V',ib,sm'⟩ := a.model_l Z (active il)
-    obtain_dep ⟨_,t,point,_⟩ := fixed kl kb sm
-    obtain_dep ⟨dx,_,point',_⟩ := fixed il ib sm'
+    haveₛ⟨g,kg⟩ := a.map_l Z order
+    haveₛ⟨b,D,V,kb,sm⟩ := a.model_l Z (active kl)
+    haveₛ⟨b',D',V',ib,sm'⟩ := a.model_l Z (active il)
+    haveₛ⟨_,t,point,_⟩ := fixed kl kb sm
+    haveₛ⟨dx,_,point',_⟩ := fixed il ib sm'
     have fn := (fillₛ a.elementary via []).1.1
     have gX : M.mem g X := by
-      obtain_dep ⟨p,_,pg⟩ := kg
+      haveₛ⟨p,_,pg⟩ := kg
       exact (rd_entry_transitive_l xt (by chaseₛ) pg).2
     have fix := map.fixed_function_l Z hw xt yt mx my t point dx gX (fn0_of_function_l K fn)
       (fun x y xy => point' y (by chaseₛ))
     have kg' := (co_map_move_l Z hw xt yt mx my map gg (index k kl) (index i il) fix).mp kg
     exact ⟨fun h => a.map_unique_l Z kg h ▸ kg',fun h => by
-      obtain_dep ⟨p,tag,pg⟩ := kg'
-      obtain_dep ⟨q,tag',qh⟩ := h
+      haveₛ⟨p,tag,pg⟩ := kg'
+      haveₛ⟨q,tag',qh⟩ := h
       exact (arrows.2 p g f pg (kpair_unique_l M Z.1 tag' tag ▸ qh)) ▸ kg⟩
   · intro U
     constructor
@@ -93,7 +93,7 @@ theoremₛ co_transport_counted_prefix_l {ω c d X Y R S e α T N G H B z κ J l
       have back := map.exists_delta_l Z hw xt yt mx my φ (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
         (rd_entry0_delta_l ..) envₛ[H, i] envₛ[H', i] (by rowₛ)
       have uY := (rd_entry_transitive_l yt (by chaseₛ) iu).2
-      obtain_dep ⟨v,_,iv⟩ := back.mpr ⟨U,uY,(rd_entry0_sat_l Z.1 ..).mpr iu⟩
+      haveₛ⟨v,_,iv⟩ := back.mpr ⟨U,uY,(rd_entry0_sat_l Z.1 ..).mpr iu⟩
       have iv₀ : Rd_entry_d i v H := (rd_entry0_sat_l Z.1 ..).mp iv
       have iv' := (map.entry_l Z hw xt yt mx my (index i il) (filterFix il iv₀) hh).mp iv₀
       balance [filters.2]
@@ -137,13 +137,13 @@ theoremₛ co_strength_root_fixed_l {ω Ω z p d Y S b W V e}
     (trW : M.TransitiveSet W) (sw : Smem_d I b W V) (em : Smap_d I ω d b Y W e) :
     Rd_entry_d z z e ∧ Rd_entry_d P.k.val P.k.val e ∧ Rd_entry_d P.J.val P.J.val e ∧
       Rd_entry_d P.c P.c e ∧ Rd_entry_d P.a.val P.a.val e ∧ Kh_counted_in_d W ω p := by
-  obtain_dep ⟨o,eo,oω⟩ := hw.1.1
+  haveₛ⟨o,eo,oω⟩ := hw.1.1
   have zω : M.mem z ω := (Z.1.eq_of_same_members o z (fun x => iff_of_false (eo x) (empty x))) ▸ oω
   have zz := em.natural_l Z hw ty trW sy sw wY z zω
-  obtain_dep ⟨C,cQ,h,hQ,cover⟩ := count
+  haveₛ⟨C,cQ,h,hQ,cover⟩ := count
   have fn := fn0_function_l kp cover.2.2.1
   chaseₛ [cover.2.2, fn] as inj : M.IsSetInjectionFromTo I h C ω
-  obtain_dep ⟨cc,fix,h',h'W,hi⟩ := em.countable_fixed_l Z hw ty trW sy sw wY cQ cover.1 hQ inj
+  haveₛ⟨cc,fix,h',h'W,hi⟩ := em.countable_fixed_l Z hw ty trW sy sw wY cQ cover.1 hQ inj
   have insideRoot := Rt_tuple_d.members_l P.code cover.1 cover.2.1
   have dC : M.mem P.D C := insideRoot 0
   have iC : M.mem P.J.val C := insideRoot 1
@@ -184,13 +184,13 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
           (∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T) ∧ Rd_entry_d z Q.c N ∧
           Il_input_successors_d Z ω α N G z Q.k.val Q.J.val H ∧ Il_input_limits_d Z α N G ∧
           Rd_entry_d l b N ∧ It_map_d G z l e) := by
-  obtain_dep ⟨α,T,N,G,H,i,d,Y,S,j,J',_,_,B,hα,diag,lin,zc,steps,limits,id,trY,sy,zj,jQ,yQ,ab,jJ,low,aQ,_,_,rows,_,_,
-    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,checked⟩ := fillₛ co_strength_normalized_inside_l via []
-  obtain_dep ⟨β,T₁,Q₁,G₁,H₁,l,b,W,V,e,K,βl,upper,line,zb,stp,lim,lb,trW,sw,ze,_,wR,par,ideal,high⟩ := qr.2
+  haveₛ⟨α,T,N,G,H,i,d,Y,S,j,J',_,_,B,hα,diag,lin,zc,steps,limits,id,trY,sy,zj,jQ,yQ,ab,jJ,low,aQ,_,_,rows,_,_,
+    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,checked⟩ := co_strength_normalized_inside_l via []
+  haveₛ⟨β,T₁,Q₁,G₁,H₁,l,b,W,V,e,K,βl,upper,line,zb,stp,lim,lb,trW,sw,ze,_,wR,par,ideal,high⟩ := qr.2
   haveₛ em := upper.elementary via [Q.src.1, sw.1]
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
   have ⟨zQ,cQ⟩ := rd_entry_transitive_l Q.transitive nQ zc
-  obtain_dep ⟨zz,kfix,jfix,cfix,afix,countW⟩ := fillₛ co_strength_root_fixed_l via [Q.transitive, Q.src, pq.1]
+  haveₛ⟨zz,kfix,jfix,cfix,afix,countW⟩ := co_strength_root_fixed_l via [Q.transitive, Q.src, pq.1]
   have dQ := (rd_entry_transitive_l Q.transitive nQ id).2
   have sQ := (sy.1.1.mem_l M Q.transitive dQ).2
   haveₛ jm := diag.elementary via [P.src.1, sy.1]
@@ -204,7 +204,7 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
   have cert : Co_strength_check0_d v :=
     ⟨checked,hα,zc,id,(co_member0_iff_l kp).mpr ⟨trY,sy⟩,it_map0_iff_l.mpr zj,jJ,ab,low⟩
   obtain ⟨w,img⟩ := Classical.axiomOfChoice (fun b => by
-    obtain_dep ⟨x,_,hx⟩ := em.1.1.2.2 (v b) (u b).property
+    haveₛ⟨x,_,hx⟩ := em.1.1.2.2 (v b) (u b).property
     exact (show ∃ x, Rd_entry_d (v b) x e from ⟨x,hx⟩))
   let ρ : Env M 19 := ⟨v,fun _ => B⟩
   let η : Env M 19 := ⟨w,fun _ => B⟩
@@ -218,7 +218,7 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
     ⟨fun a ha => let h := low'.1 a ha; ⟨h.1,(high.1 a h.2).2⟩,
       fun a ay h => low'.2 a ay (high.2 a (trW _ yW _ ay) h)⟩
   have wsub := R.transitive W wR
-  obtain_dep ⟨C,cW,h',h'W,cover⟩ := countW
+  haveₛ⟨C,cW,h',h'W,cover⟩ := countW
   have counted : Kh_counted_in_d R.D ω p :=
     ⟨C,wsub _ cW,h',wsub _ h'W,cover⟩
   refine_pack ⟨w,fun n => wsub _ (by chaseₛ),counted,checked',
@@ -228,9 +228,9 @@ theoremₛ co_strength_check_move_l {ω Ω z p q r P₀}
   intro wf
   haveₛ kq := co_strength_last_height_l via [jJ]
   haveₛ kr := co_strength_last_height_l via [high]
-  obtain_dep ⟨ei,counts,small⟩ := fillₛ co_strength_end_index_l via [pq.1]
+  haveₛ⟨ei,counts,small⟩ := co_strength_end_index_l via [pq.1]
   have fixed k (ki : M.mem k i) : Rd_entry_d k k e := by
-    obtain_dep ⟨s,sQ,si⟩ := small k ki
+    haveₛ⟨s,sQ,si⟩ := small k ki
     exact (em.countable_fixed_l Z hw Q.transitive trW Q.src sw wQ
       (Q.transitive α aQ k (diag.order.ordinal.transitive i hα.predecessor_mem k ki))
       (diag.order.ordinal.mem (diag.order.ordinal.transitive i hα.predecessor_mem k ki)).transitive sQ si).1

@@ -17,7 +17,7 @@ noncomputable def Il_window_wf_d (b : M.Domain) : Prop :=
 private theoremₛ il_rank_acc_l {x A β F b}
     (rank : Il_rank_window_d x A β F) (inside : M.MemberSubset β b)
     (wf : Il_window_wf_d b) : Acc M.mem x := by
-  obtain_dep ⟨xa,tr,_,fn,down⟩ := rank
+  haveₛ⟨xa,tr,_,fn,down⟩ := rank
   have aux (q : {y // M.mem y b})
       (acc : Acc (fun a d : {y // M.mem y b} => M.mem a.val d.val) q) :
       ∀ y, M.mem y A → Rd_entry_d y q.val F → Acc M.mem y := by
@@ -63,10 +63,10 @@ theoremₛ il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S}
   intro no
   apply bad
   refine ⟨fun x => ?_⟩
-  obtain_dep ⟨A,β,F,ρ⟩ := rk x
+  haveₛ⟨A,β,F,ρ⟩ := rk x
   have oβ := ρ.2.2.1
   have βr := (il_ord_native_l Z dst kpC β.property).mpr oβ
-  obtain_dep ⟨a,an,ar,b',ab,βb⟩ := cf hi f b C S zi ib dst β.val β.property βr
+  haveₛ⟨a,an,ar,b',ab,βb⟩ := cf hi f b C S zi ib dst β.val β.property βr
   let a₀ : (smdl_structure_l I (R := R) src.2.1).Domain := ⟨a,an⟩
   have oa := (il_ord_native_l Z src kp an).mp ar
   let b₀ : K.Domain := ⟨b',by chaseₛ⟩
@@ -126,12 +126,12 @@ theoremₛ il_lifted_limit_bad_shrink_l {ω z κ J V c m D N R i f b C T η β :
   let K := smdl_structure_l I (R := T) dst.2.1
   let β₀ : K.Domain := ⟨β,by chaseₛ⟩
   have oβ : K.IsOrdinal β₀ := by balance [Iff.mp, il_ord_arrow_l]
-  obtain_dep ⟨y,yβ,bad'⟩ := il_bad_shrink_l oβ bad
+  haveₛ⟨y,yβ,bad'⟩ := il_bad_shrink_l oβ bad
   have hi := (d.order.bound z i (d.map_bound_l Z zi)).2
-  obtain_dep ⟨k,ki,g,ζ,kg,zy⟩ := h.2.2.2.2 i b C T hi lim ib dst y.val y.property
+  haveₛ⟨k,ki,g,ζ,kg,zy⟩ := h.2.2.2.2 i b C T hi lim ib dst y.val y.property
   have kγ := d.order.ordinal.transitive i hi k ki
-  obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z kγ
-  obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz ((d.model_domain z).mpr ⟨c,zc⟩) kγ
+  haveₛ⟨n,X,S,kn,pre⟩ := d.model_l Z kγ
+  haveₛ⟨q,zq⟩ := il_root_map_l Z d linear hz ((d.model_domain z).mpr ⟨c,zc⟩) kγ
   haveₛ mq := d.elementary via [zc]
   haveₛ pg := d.elementary via [ib]
   chaseₛ [mq.1] at η as ⟨a,aX,ea⟩
@@ -185,27 +185,27 @@ theoremₛ il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η 
     (diag.order.ordinal.transitive i hi j) (fun eq => (Z.1.eq_of_same_members j i eq).symm ▸ hi)
   have hzβ : M.mem z β := (diag.order.forward z i (diag.map_bound_l Z zp)).elim
     (fun eq => eq.symm ▸ endβ.predecessor_mem) (fun h => (endβ z).mpr (.inl h))
-  obtain_dep ⟨U,uo,us,ur⟩ := il_order_prefix_l Z diag.order βord inside
-  obtain_dep ⟨Q₀,G₀,pre,_,_,qs,gs⟩ := il_diagram_prefix_l Z diag inside uo us ur
+  haveₛ⟨U,uo,us,ur⟩ := il_order_prefix_l Z diag.order βord inside
+  haveₛ⟨Q₀,G₀,pre,_,_,qs,gs⟩ := il_diagram_prefix_l Z diag inside uo us ur
   have lin k j hj hk := (ur k j).mpr ⟨linear k j (inside j hj) hk,hj⟩
   have zc' := (qs z c).mpr ⟨hzβ,zc⟩
   have ib' := (qs i b).mpr ⟨endβ.predecessor_mem,ib⟩
   have zp' := (gs z i p).mpr ⟨endβ.predecessor_mem,zp⟩
   have steps : Il_input_successors_d Z ω β Q₀ G₀ z κ J H := by
     refine ⟨filters.1,fun j k hj jk => ?_⟩
-    obtain_dep ⟨u,ju,h⟩ := filters.2 j k (inside j hj) jk
+    haveₛ⟨u,ju,h⟩ := filters.2 j k (inside j hj) jk
     exact ⟨u,ju,fun q ζ J' n X T e Y V f zq kζ jJ kn mx je my kf => h q ζ J' n X T e Y V f
       ((gs z k q).mp zq).2 kζ jJ ((qs k n).mp kn).2 mx ((qs j e).mp je).2 my ((gs k j f).mp kf).2⟩
   have limits : Il_input_limits_d Z β Q₀ G₀ := by
     intro j e Y V hj lj je my y hy
-    obtain_dep ⟨k,kj,f,x,kf,xy⟩ := cover j e Y V (inside j hj) lj ((qs j e).mp je).2 my y hy
+    haveₛ⟨k,kj,f,x,kf,xy⟩ := cover j e Y V (inside j hj) lj ((qs j e).mp je).2 my y hy
     exact_pack ⟨k,kj,f,x,(gs k j f).mpr ⟨hj,kf⟩,xy⟩
-  obtain_dep ⟨A,K,rows,small,first,ss,sc,graph⟩ := fillₛ il_cut_history_l via [budget, steps]
-  obtain_dep ⟨e,ie⟩ := (rows.domain i).mp endβ.predecessor_mem
-  obtain_dep ⟨l,zl⟩ := small.map_l Z (pre.map_bound_l Z zp')
+  haveₛ⟨A,K,rows,small,first,ss,sc,graph⟩ := il_cut_history_l via [budget, steps]
+  haveₛ⟨e,ie⟩ := (rows.domain i).mp endβ.predecessor_mem
+  haveₛ⟨l,zl⟩ := small.map_l Z (pre.map_bound_l Z zp')
   haveₛ mp := pre.elementary via [base.source]
   chaseₛ [mp.1] at m as ⟨m',m'C,mm⟩
-  obtain_dep ⟨E,V,sub,subcut⟩ := fillₛ rows.read .. ib' dst zp' mm ie
+  haveₛ⟨E,V,sub,subcut⟩ := rows.read .. ib' dst zp' mm ie
   have ηl := (graph z i p l d D S zp' zl first base.target η a).mpr ⟨ηD,ηa⟩
   have al : M.mem a E := (fillₛ small.elementary .. zl first ie base.target sub.target).1.1.output_mem_of_pairMember ηl
   have ex : Rf_ext_d I B R := fun x hx y hy h => congrArg Subtype.val
@@ -224,7 +224,7 @@ theoremₛ il_diagram_cut_bad_window_l {ω α T Q G z κ J H c B R d D S m P η 
     apply bad
     exact Subrelation.wf (fun {x y} xy => (sub.relation x.val y.val).mpr
       ⟨(f x).property.1,(f y).property.1,xy⟩) (InvImage.wf f good)
-  obtain_dep ⟨s,ds⟩ := il_external_window_descent_l Z hw dc wf bad'
+  haveₛ⟨s,ds⟩ := il_external_window_descent_l Z hw dc wf bad'
   exact_pack ⟨U,A,K,H,e,E,V,l,a,s,small,lin,hzβ,hz,first,ss,sc,endβ,zl,ie,sub.target,ηl,ds⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -22,14 +22,14 @@ theoremₛ Dj_base_d.flag_l {ξ P Q} (s : Dj_base_d k κ X U δ Y V j) (xd : M.m
   have read a i : φ.denote (ρ a) i ↔ ¬ M.mem i a := by
     simp only [φ, schema_read, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨R, S, rs, sep, out⟩ := (s.frame_l Z).separate_l Z s.move φ (ρ P) (ρ Q) (fun _ => pq)
+  haveₛ⟨R, S, rs, sep, out⟩ := (s.frame_l Z).separate_l Z s.move φ (ρ P) (ρ Q) (fun _ => pq)
   exact ⟨R, S, rs, (out ξ).mpr ⟨xd, (read Q ξ).mpr hit⟩,
     fun i ir => iff_of_false ((read P i).mp ((sep i).mp ir).2) hit⟩
 
 theoremₛ Dj_base_d.subset_l {x y} (s)
     (xy : Rd_entry_d x y j) : M.MemberSubset x κ ↔ M.MemberSubset y δ := by
-  obtain_dep ⟨_, _, _, _, src, dst, m⟩ := s.graph
-  obtain_dep ⟨_, _, lx⟩ := s.level
+  haveₛ⟨_, _, _, _, src, dst, m⟩ := s.graph
+  haveₛ⟨_, _, lx⟩ := s.level
   exact m.subset_l I k src dst (ja_value_trans_l K lx) s.trans xy s.move
 
 namespace Dj_extension_d
@@ -42,9 +42,9 @@ theoremₛ subset_test_l {H u : M.Domain} {x : Dj_term_m G δ} (choice : Dj_choi
     (crit : Dj_critical_d κ δ A) (ch : M.mem H Λ) (ah : M.MemberSubset A H) (xu : x.value F u) :
     Dj_at_seed_d j x.pt fun i =>
       ∀ a, Rd_entry_d i a x.fn → (M.MemberSubset a δ ↔ M.MemberSubset u δ) := by
-  obtain_dep ⟨g, gg, con⟩ := (pool.stock_l Z).constant_l Z ch ah (pool.1.trans_l Z _ ch _ (ah _ crit.hit)) crit.hit
+  haveₛ⟨g, gg, con⟩ := (pool.stock_l Z).constant_l Z ch ah (pool.1.trans_l Z _ ch _ (ah _ crit.hit)) crit.hit
   let y : Dj_term_m G δ := ⟨g, x.pt, gg, x.index⟩
-  obtain_dep ⟨v, _, gv⟩ := s.value_l Z y
+  haveₛ⟨v, _, gv⟩ := s.value_l Z y
   have eq := s.constant_subset_l Z pool sq full crit (d := δ) s.move (fun _ h => h)
     (fun _ h => h) (fun i ik => iff_of_true ik (crit.above i ik)) ⟨g, gg, con, x.pt, x.index, gv⟩
   subst v

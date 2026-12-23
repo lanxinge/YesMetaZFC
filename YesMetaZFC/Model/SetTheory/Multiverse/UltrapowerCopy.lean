@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapowerCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 观察者内的超幂呈现
 
@@ -23,7 +24,7 @@ theoremₛ gh_rep_bound_l {M : Structure.{u}} (Z : M.Models ZF) (D F : M.Domain)
   rintro ⟨f,df⟩
   letₛ C := ⟪ranₛ(F)⟫
   have fC : M.IsSetFunctionFromTo I F D C := ⟨f,df,fun x hx => by
-    obtain_dep ⟨y,xy⟩ := (df x).mp hx
+    haveₛ⟨y,xy⟩ := (df x).mp hx
     exact ⟨y,(hC y).mpr ⟨x,xy⟩,xy⟩⟩
   exact ⟨C,by balance [fn0_of_function_l]⟩
 
@@ -52,7 +53,7 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
     · intro a b ha hb
       obtain ⟨A,hA,rfl⟩ := (full U a).mp ha
       obtain ⟨B,hB,rfl⟩ := (full U b).mp hb
-      obtain_dep ⟨c,hc,hca,hcb⟩ := hU.2.2.2 A B hA hB
+      haveₛ⟨c,hc,hca,hcb⟩ := hU.2.2.2 A B hA hB
       exact ⟨c.val,mem.mpr hc,fun x hx => (full c x).mp hx |>.elim fun y ⟨hy,eq⟩ =>
         eq ▸ mem.mpr (hca y hy),fun x hx => (full c x).mp hx |>.elim fun y ⟨hy,eq⟩ =>
           eq ▸ mem.mpr (hcb y hy)⟩
@@ -71,8 +72,8 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
     · rintro ⟨f,rfl⟩
       obtainₛ C from (gh_rep_bound_l Z D f.graph).mpr ⟨f.function,f.domain⟩
       exact ⟨f.graph.property,C.val,C.property,(fn C f.graph).mp hC⟩
-  obtain_dep ⟨f,_⟩ := nu_const_exists_l I Z (κ := D) D
-  obtain_dep ⟨c,p,X,R,h⟩ := rp_model_exists_l J V.zf base
+  haveₛ⟨f,_⟩ := nu_const_exists_l I Z (κ := D) D
+  haveₛ⟨c,p,X,R,h⟩ := rp_model_exists_l J V.zf base
     (fun t ht => ((rows t).mp ht).function_l tr) ⟨f.graph.val,(reps _).mpr ⟨f,rfl⟩⟩ K.rel
   let Q : V.world_m := ⟨c,X,R,h.code⟩
   have keys t x (hx : V.model.PairMember V.pair_l t x p) : ∃ f : Nu_rep_m I D, f.graph.val = t :=
@@ -93,26 +94,26 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
     · rintro ⟨C,hC,good⟩
       obtain ⟨D,hD,rfl⟩ := (full U C).mp hC
       refine ⟨D,hD,fun i hi => ?_⟩
-      obtain_dep ⟨x,hx,fx,gx⟩ := good i.val (mem.mpr hi)
+      haveₛ⟨x,hx,fx,gx⟩ := good i.val (mem.mpr hi)
       let y : K.native_l.Domain := ⟨x,hx⟩
       exact ⟨y,y,(pair i y f.graph).mpr fx,(pair i y g.graph).mpr gx,rfl⟩
     · rintro ⟨C,hC,good⟩
       refine ⟨C.val,mem.mpr hC,fun i hi => ?_⟩
       obtain ⟨t,ht,rfl⟩ := (full C i).mp hi
-      obtain_dep ⟨x,y,fx,gy,rfl⟩ := good t ht
+      haveₛ⟨x,y,fx,gy,rfl⟩ := good t ht
       exact ⟨x.val,x.property,(pair t x f.graph).mp fx,(pair t x g.graph).mp gy⟩
   · constructor
     · rintro ⟨C,hC,good⟩
       obtain ⟨D,hD,rfl⟩ := (full U C).mp hC
       refine ⟨D,hD,fun i hi => ?_⟩
-      obtain_dep ⟨x,hx,y,hy,fx,gy,xy⟩ := good i.val (mem.mpr hi)
+      haveₛ⟨x,hx,y,hy,fx,gy,xy⟩ := good i.val (mem.mpr hi)
       let a : K.native_l.Domain := ⟨x,hx⟩
       let b : K.native_l.Domain := ⟨y,hy⟩
       exact ⟨a,b,(pair i a f.graph).mpr fx,(pair i b g.graph).mpr gy,xy⟩
     · rintro ⟨C,hC,good⟩
       refine ⟨C.val,mem.mpr hC,fun i hi => ?_⟩
       obtain ⟨t,ht,rfl⟩ := (full C i).mp hi
-      obtain_dep ⟨x,y,fx,gy,xy⟩ := good t ht
+      haveₛ⟨x,y,fx,gy,xy⟩ := good t ht
       exact_pack ⟨x.val,x.property,y.val,y.property,(pair t x f.graph).mp fx,(pair t y g.graph).mp gy,xy⟩
 
 /-- 任意实际超幂图读出的结构与原类超幂同构。 -/
@@ -134,7 +135,7 @@ theoremₛ gh_nu_iso_l {V : Mv_bg_m.{u}} (Q : V.world_m) {M : Structure.{u}} (Z)
     refine Quotient.inductionOn₂ a b (fun f g eq => ?_)
     exact (nu_class_eq_l I s f g).mpr ((fillₛ h.atoms .. (hv f) (hv g)).1.mp eq)
   · intro a
-    obtain_dep ⟨f,fa⟩ := h.onto a
+    haveₛ⟨f,fa⟩ := h.onto a
     exact ⟨nu_class_l I s f,(h.atoms f f (v f) a (hv f) fa).1.mpr (nu_eq_refl_l I s f)⟩
   · intro a b
     refine Quotient.inductionOn₂ a b (fun f g => ?_)

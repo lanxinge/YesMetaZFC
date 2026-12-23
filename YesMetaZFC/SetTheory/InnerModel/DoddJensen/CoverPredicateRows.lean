@@ -52,20 +52,20 @@ theoremₛ dj_gap_rows_delta_l {n} (ω η L X N r D w : Term n) :
 theoremₛ Dj_gap_bad_d.rows_l (l : M.Models KP) (tn : M.TransitiveSet N)
     (map : M.IsSetFunctionFromTo (kp_pair_l l) r L N)
     (bad : Dj_gap_bad_d ω η X r w O) : ∃ D, Dj_gap_rows_d ω η L X N r D w := by
-  obtain_dep ⟨D,E,raw,fn,desc,_⟩ := dj_gap_bad_iff_l.mp bad
+  haveₛ⟨D,E,raw,fn,desc,_⟩ := dj_gap_bad_iff_l.mp bad
   refine ⟨D,fn0_of_function_l l map,fn,?_,?_⟩
   · intro p pd
-    obtain_dep ⟨x,px⟩ := (raw.domain p).mp pd
+    haveₛ⟨x,px⟩ := (raw.domain p).mp pd
     exact ⟨x.fn,x.member,x.dom,x.low,x.image,map.output_mem_of_pairMember x.move,x.pt,x.index,px,x.move,x.graph⟩
   · intro i _ j _ p pd q qd ij ip jq
-    obtain_dep ⟨x,px⟩ := (raw.domain p).mp pd
-    obtain_dep ⟨y,qy⟩ := (raw.domain q).mp qd
-    obtain_dep ⟨H,K,hk,hit,yes⟩ := (raw.test_l qy px).mp (desc i j p q ij ip jq)
+    haveₛ⟨x,px⟩ := (raw.domain p).mp pd
+    haveₛ⟨y,qy⟩ := (raw.domain q).mp qd
+    haveₛ⟨H,K,hk,hit,yes⟩ := (raw.test_l qy px).mp (desc i j p q ij ip jq)
     have inside (z : Dj_gap_term_m η X X r) := tn z.image (map.output_mem_of_pairMember z.move) z.pt z.index
     refine ⟨y.fn,y.member,x.fn,x.member,y.pt,inside y,x.pt,inside x,H,map.input_mem_of_pairMember hk,
       K,map.output_mem_of_pairMember hk,qy,px,hk,hit,?_⟩
     intro a _ b _ ab
-    obtain_dep ⟨v,u,av,bu,vu⟩ := yes ab
+    haveₛ⟨v,u,av,bu,vu⟩ := yes ab
     balance [y.graph.bound_l, x.graph.bound_l]
 
 /-- 只改坐标，函数保持为压回后的函数。同一张 σ 同时搬运比较表和坐标。 -/
@@ -78,12 +78,12 @@ include src next
 
 private theoremₛ dj_test0_swap_l {p q b d} (tl : M.TransitiveSet L) (test : Dj_test0_d X L N r p q)
     (pb : Dj_swap_point_d σ p b) (qd : Dj_swap_point_d σ q d) : Dj_gap_edge_d j b d := by
-  obtain_dep ⟨f,_,g,_,s,_,t,_,H,hl,K,_,ps,qt,hk,st,check⟩ := test
-  obtain_dep ⟨_,_,u,tag,su,bu⟩ := pb
-  obtain_dep ⟨_,_,v,tag',tv,dv⟩ := qd
+  haveₛ⟨f,_,g,_,s,_,t,_,H,hl,K,_,ps,qt,hk,st,check⟩ := test
+  haveₛ⟨_,_,u,tag,su,bu⟩ := pb
+  haveₛ⟨_,_,v,tag',tv,dv⟩ := qd
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M ps tag
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M qt tag'
-  obtain_dep ⟨W,kw,hw⟩ := next hk
+  haveₛ⟨W,kw,hw⟩ := next hk
   have uv : Rd_entry_d u v W := by transferₛ from st via src.delta using [su,tv,kw] reading rd_entry0_sat_l
   refine ⟨f,u,g,v,H,W,bu,dv,hw,uv,?_⟩
   intro i l il
@@ -99,21 +99,21 @@ theoremₛ Dj_gap_rows_d.descend_l (hw : M.IsOmega ω) (ta : M.TransitiveSet A)
   obtainₛ S,cut := ⟪b ∈ U | ∃ i ∈ ω, ∃ p ∈ D, rd_entry0_sat_l(i,p,w) ∧ Dj_swap_point_d(σ,p,b)⟫
   have line i (iw : M.mem i ω) :
       ∃ p b, M.mem p D ∧ Rd_entry_d i p w ∧ Dj_swap_point_d σ p b ∧ M.mem b S := by
-    obtain_dep ⟨p,pd,ip⟩ := rows.2.1.2.1 i iw
-    obtain_dep ⟨f,fx,v,ve,δ,_,s,sd,tag,mv,fn⟩ := rows.2.2.1 p pd
-    obtain_dep ⟨γ,dg,vg⟩ := next mv
-    obtain_dep ⟨t,_,st⟩ := src.inject.1.2.2 s (ta δ (src.inject.1.input_mem_of_pairMember dg) s sd)
+    haveₛ⟨p,pd,ip⟩ := rows.2.1.2.1 i iw
+    haveₛ⟨f,fx,v,ve,δ,_,s,sd,tag,mv,fn⟩ := rows.2.2.1 p pd
+    haveₛ⟨γ,dg,vg⟩ := next mv
+    haveₛ⟨t,_,st⟩ := src.inject.1.2.2 s (ta δ (src.inject.1.input_mem_of_pairMember dg) s sd)
     have tg : M.mem t γ := by transferₛ from sd via src.delta using [st,dg] reading Formula.satisfies_mem_iff
-    obtain_dep ⟨b,bt⟩ := I.total f t
+    haveₛ⟨b,bt⟩ := I.total f t
     have bu := (raw.domain b).mpr ⟨⟨v,γ,f,t,ve,vg,tg,fx,fn⟩,bt⟩
     have pb : Dj_swap_point_d σ p b := ⟨f,s,t,tag,st,bt⟩
     exact ⟨p,b,pd,ip,pb,(cut b).mpr ⟨bu,i,iw,p,pd,ip,pb⟩⟩
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨_,b,_,_,_,bs⟩ := line o ow
-  obtain_dep ⟨x,xs,min⟩ := wf S (fun y h => ((cut y).mp h).1) ⟨b,bs⟩
-  obtain_dep ⟨xu,i,iw,p,pd,ip,px⟩ := (cut x).mp xs
-  obtain_dep ⟨l,il,lw⟩ := hw.1.2 i iw
-  obtain_dep ⟨q,y,qd,lq,qy,ys⟩ := line l lw
+  haveₛ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨_,b,_,_,_,bs⟩ := line o ow
+  haveₛ⟨x,xs,min⟩ := wf S (fun y h => ((cut y).mp h).1) ⟨b,bs⟩
+  haveₛ⟨xu,i,iw,p,pd,ip,px⟩ := (cut x).mp xs
+  haveₛ⟨l,il,lw⟩ := hw.1.2 i iw
+  haveₛ⟨q,y,qd,lq,qy,ys⟩ := line l lw
   have cmp := rows.2.2.2 i iw l lw p pd q qd il ip lq
   exact min y ys ((raw.edge (p := y) (q := x)).mpr
     ⟨((cut y).mp ys).1,xu,(fillₛ dj_test0_swap_l via [])⟩)
@@ -131,16 +131,16 @@ theoremₛ Dj_gap_rows_d.pull_l {B' B₀ B₁ T σ p j₀ θ L₀ X₀ N₀ r₀
     (xx : Rd_entry_d X₀ X σ) (nn : Rd_entry_d N₀ N σ) (rr : Rd_entry_d r₀ r σ)
     (dd : Rd_entry_d D₀ D σ) (ww : Rd_entry_d w₀ w σ)
     (rows) (raw : Dj_gap_raw_d θ X₀ X₀ j U V) : ¬ Wf_rel_d U V := by
-  obtain_dep ⟨_,_,_,Z',_,_,_,_,map,_⟩ := m.graph
+  haveₛ⟨_,_,_,Z',_,_,_,_,map,_⟩ := m.graph
   have lift : Ra_delta_map_d k A Z' σ := ⟨map.1,fun {_ φ} d c => m.delta_l Z hw φ c d⟩
   have pull : Dj_gap_rows_d ω θ L₀ X₀ N₀ r₀ D₀ w₀ := by
     transferₛ from rows via lift.delta using [m.omega_l Z hw,et,ll,xx,nn,rr,dd,ww,dj_gap_rows_delta_l]
   refine pull.descend_l Z lift ?_ hw m.trans tl raw
   intro H K hk
   have ⟨hl,kn⟩ := pull.1.bound_l hk
-  obtain_dep ⟨W,_,hw'⟩ := early.2.2 H (lb _ hl)
-  obtain_dep ⟨Q,hq,qw⟩ := commute hw'
-  obtain_dep ⟨S,ks⟩ := m.value_l (m.trans N₀ (m.src_l nn) _ kn)
+  haveₛ⟨W,_,hw'⟩ := early.2.2 H (lb _ hl)
+  haveₛ⟨Q,hq,qw⟩ := commute hw'
+  haveₛ⟨S,ks⟩ := m.value_l (m.trans N₀ (m.src_l nn) _ kn)
   have qs := (res.2 Q S).mp ((m.entry_l Z hw hq ks rr).mp hk)
   chaseₛ
 

@@ -30,24 +30,24 @@ theoremₛ internal_generic_l (O : Cond_order_d M B R z) (e he)
   have hd n : Q.Dense_l (D n) := by
     intro q
     by_cases h : ∃ r, Below_d M B R z r q.1 ∧ M.mem r (e n)
-    · obtain_dep ⟨r, hr, hD⟩ := h
+    · haveₛ⟨r, hr, hD⟩ := h
       exact ⟨⟨r, hr.1, hr.2.1⟩, hr.2.2, Or.inl hD⟩
     · exact ⟨q, Q.le_refl q, Or.inr (fun r hr hD => h ⟨r, hr, hD⟩)⟩
-  obtain_dep ⟨G, hGp, hG⟩ := generic_countable_l Q D hd (⟨p, hp, hn⟩ : P)
+  haveₛ⟨G, hGp, hG⟩ := generic_countable_l Q D hd (⟨p, hp, hn⟩ : P)
   let U q := ∃ r : P, G.mem r ∧ r.1 = q
   refine_pack ⟨U, ⟨fun _ ⟨r, _, h⟩ => h ▸ r.2,
     G.inhabited.elim fun q hq => ⟨q.1, q, hq, rfl⟩,
     fun _ r ⟨s, hs, h⟩ hr hsr => ⟨⟨r, hr, fun heq => s.2.2 (O.zero s.1 s.2.1 (h ▸ heq ▸ hsr))⟩,
       G.upward hs (h ▸ hsr), rfl⟩, ?_, ?_⟩, ⟨p, hp, hn⟩, hGp, rfl⟩
   · rintro q r ⟨s, hs, rfl⟩ ⟨t, ht, rfl⟩
-    obtain_dep ⟨v, hv, hvs, hvt⟩ := G.directed hs ht
+    haveₛ⟨v, hv, hvs, hvt⟩ := G.directed hs ht
     exact ⟨v.1, ⟨v, hv, rfl⟩, hvs, hvt⟩
   · rintro q ⟨s, hs, rfl⟩ A hA
     obtain ⟨n, rfl⟩ := he A
-    obtain_dep ⟨t, ht, hD⟩ := hG n
+    haveₛ⟨t, ht, hD⟩ := hG n
     refine hD.elim (fun hD => ⟨t.1, ⟨t, ht, rfl⟩, hD⟩) (fun hD => False.elim ?_)
-    obtain_dep ⟨r, _, hrs, hrt⟩ := G.directed hs ht
-    obtain_dep ⟨v, hv, hve⟩ := hA r.1 ⟨r.2.1, r.2.2, hrs⟩
+    haveₛ⟨r, _, hrs, hrt⟩ := G.directed hs ht
+    haveₛ⟨v, hv, hve⟩ := hA r.1 ⟨r.2.1, r.2.2, hrs⟩
     exact hD v ⟨hv.1, hv.2.1, fillₛ O.trans .. hv.1 r.2.1 t.2.1 hv.2.2 hrt⟩ hve
 
 end YesMetaZFC.Model.Forcing.Internal

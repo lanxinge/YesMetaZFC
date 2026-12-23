@@ -36,7 +36,7 @@ theoremₛ Eg_source_d.identity_l (src : Eg_source_d ω d V) (nw : M.mem n ω)
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => V⟩
   have read x y : φ.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨f,fv,fn,hit⟩ := src.uniform_l Z nw sp dv φ ρ (fun i => i.elim0)
+  haveₛ⟨f,fv,fn,hit⟩ := src.uniform_l Z nw sp dv φ ρ (fun i => i.elim0)
     fun t td => ⟨t,td,(read t t).mpr rfl⟩
   have id : Ew_identity_d D f := by
     intro t td
@@ -47,28 +47,25 @@ def Ew_seeds_d (ω d ζ J : M.Domain) : Prop :=
   ∀ {n a}, M.mem n ω → Co_inj0_d n ζ a →
     ∃ p, Rd_entry_d p a J ∧ ∀ e, Fn0_d ζ d e → ∀ t, Ew_value_d d ζ p e t ↔ Cp0_d n ζ d a e t
 
-variable (hw : M.IsOmega ω) (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d P b V)
-    (agree : Ra_agree_d d V X) (oa : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
-    (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
-include hw ob lv agree oa lx base raw col
-variable (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
-    (old : Ew_source_d k ω d ζ V F) (trace : Eg_trace_d ω d ζ V π F)
-include map dz old trace
-
-theoremₛ Ew_raw_d.seeds_l : Ew_seeds_d ω d ζ J := by
+include Z in
+/-- 任一按低层名字给值的坍塌都把恒等函数的名字解释成支撑本身。
+此处只使用读值的正向包含，允许低层图的像大于支撑界。 -/
+theoremₛ ew_seeds_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
+    (lv : InnerModel.Ja_value_d P b V) (map : Ra_delta_map_d k V W π)
+    (dd : Rd_entry_d d δ π) (sub : M.MemberSubset ζ δ)
+    (read : ∀ p x, Eg_denote_d ω V π d ζ V p x → Rd_entry_d p x J) :
+    Ew_seeds_d ω d ζ J := by
   intro n a nw inj
-  haveₛ src := ja_generated_source_l via [agree.index]
-  obtain_dep ⟨D,E,dv,sp,de,sq⟩ := src.spaces_l Z hw map dz nw
-  obtain_dep ⟨f,fv,fn,id⟩ := src.identity_l Z nw dv sp
-  obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fv
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dd]
+  haveₛ⟨D,E,dv,sp,de,sq⟩ := src.spaces_l Z hw map dd nw
+  haveₛ⟨f,fv,fn,id⟩ := src.identity_l Z nw dv sp
+  haveₛ⟨g,_,fg⟩ := map.inject.1.2.2 f fv
   have lift : Ew_identity_d E g := by
     transferₛ from id via map.delta using [de,fg,ew_identity_delta_l] reading ew_identity_sat_l
-  obtain_dep ⟨p,pt⟩ := pc_triple_exists_l k n a f
+  haveₛ⟨p,pt⟩ := pc_triple_exists_l k n a f
   have name : Eg_name_d ω V d ζ V n a f :=
     ⟨nw,inj,fv,D,sp,fn.mono_target_l (src.transitive _ dv)⟩
-  have np : Ew_node_d ω d ζ V p := ⟨n,a,f,pt,name⟩
-  have pa := (raw.low_l Z hw ob lv agree oa lx base col map dz old trace (x := a) np).mpr
-    ⟨n,a,f,pt,name,g,fg,lift a ((sq a).mpr inj.1)⟩
+  have pa := read p a ⟨n,a,f,pt,name,g,fg,lift a ((sq a).mpr (inj.1.mono_target_l sub))⟩
   refine ⟨p,pa,fun e _ t => (Ew_value_d.read_l pt).trans ⟨?_,fun ct =>
     ⟨t,ct,id t ((sp t).mpr ct.1)⟩⟩⟩
   rintro ⟨u,cu,ut⟩

@@ -31,12 +31,12 @@ theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function
     ∀ v : Fin n → E.Domain, (∀ j, E.mem (v j) C) →
       (Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) v ↔ E.mem (v i) A') := by
   let KE := ZF.modelsKP ZE
-  obtain_dep ⟨T',ht,_,vt⟩ := kq_normalized_tree_l CM d hw tW n
-  obtain_dep ⟨S',hs,_,vs⟩ := kq_normalized_tree_l CM d hw sW n
-  obtain_dep ⟨f,ff,slot⟩ := kq_slot_l Z d.n_pair i
-  obtain_dep ⟨g,map,eval⟩ := kq_letter_prefix_l Z d.real_words ff
-  obtain_dep ⟨P,hp,pp⟩ := tp_prefix_pull_l Z (P := d.P) map d.real_words d.words (d.tree d.Tpos d.pos)
-  obtain_dep ⟨N,hn,pn⟩ := tp_prefix_pull_l Z (P := d.P) map d.real_words d.words (d.tree d.Tneg d.neg)
+  haveₛ⟨T',ht,_,vt⟩ := kq_normalized_tree_l CM d hw tW n
+  haveₛ⟨S',hs,_,vs⟩ := kq_normalized_tree_l CM d hw sW n
+  haveₛ⟨f,ff,slot⟩ := kq_slot_l Z d.n_pair i
+  haveₛ⟨g,map,eval⟩ := kq_letter_prefix_l Z d.real_words ff
+  haveₛ⟨P,hp,pp⟩ := tp_prefix_pull_l Z (P := d.P) map d.real_words d.words (d.tree d.Tpos d.pos)
+  haveₛ⟨N,hn,pn⟩ := tp_prefix_pull_l Z (P := d.P) map d.real_words d.words (d.tree d.Tneg d.neg)
   have full : ∀ a y, M.mem y (id a) ↔ ∃ b, M.mem b a ∧ id b = y :=
     fun a y => ⟨fun h => ⟨y,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   have idi : Function.Injective (id : M.Domain → M.Domain) := fun _ _ h => h
@@ -50,7 +50,7 @@ theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function
       (pp.projection_l Z map hw d.real_words d.words d.pair raw.real_l.1 (raw.real_l.2 i) (arith raw)).symm))
   have compT {v : Fin n → M.Domain} {r : M.Domain} (raw : Kq_raw_d I ω d.Jω v r) :
       Tp_projection_d I ω ω d.Q d.F S' r ↔ ¬ Tp_projection_d I ω ω d.Q d.F T' r := by
-    obtain_dep ⟨_,b,ws,_,pack,_⟩ := repr v (fun j => (d.baire.2 _).mpr (fn0_function_l K (raw.real_l.2 j)))
+    haveₛ⟨_,b,ws,_,pack,_⟩ := repr v (fun j => (d.baire.2 _).mpr (fn0_function_l K (raw.real_l.2 j)))
     have read₁ := (vt M Z id idi full d.baire v r raw).trans (kq_value_iff_l Z ws pack).symm
     have read₂ := (vs M Z id idi full d.baire v r raw).trans (kq_value_iff_l Z ws pack).symm
     exact read₂.trans ((swap (p b pack.1.1)).trans (not_congr read₁.symm))
@@ -76,10 +76,10 @@ theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function
   have coverT r (fr : Fn0_d (e ω) (e ω) r) :
       Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e T') r ∨
         Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e S') r := by
-    obtain_dep ⟨v,raw⟩ := kq_raw_decode_l ZE k' fr n
-    obtain_dep ⟨a,na⟩ := num_exists_l KE n
-    obtain_dep ⟨s,ws⟩ := wt_seq_exists_l J KE v
-    obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 na)
+    haveₛ⟨v,raw⟩ := kq_raw_decode_l ZE k' fr n
+    haveₛ⟨a,na⟩ := num_exists_l KE n
+    haveₛ⟨s,ws⟩ := wt_seq_exists_l J KE v
+    haveₛ⟨b,_,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 na)
       (ws.function_l J KE na (fun j => (ba.2 _).mpr (fn0_function_l KE (raw.real_l.2 j))))
     rcases Classical.em (Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e T) b) with h | h
     · exact .inl ((fillₛ vt via []).mpr ((kq_value_iff_l ZE ws pack).mp h))
@@ -88,19 +88,19 @@ theoremₛ co_family_template_holds_l (e : M.Domain → E.Domain) (ei : Function
   have coverA r (fr : Fn0_d (e ω) (e ω) r) :
       Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e P) r ∨
         Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e N) r := by
-    obtain_dep ⟨v,raw⟩ := kq_raw_decode_l ZE k' fr n
+    haveₛ⟨v,raw⟩ := kq_raw_decode_l ZE k' fr n
     rcases Classical.em (E.mem (v i) A') with h | h
     · exact .inl ((read pp raw).mpr ((Apos (v i)).mp h))
     · exact .inr ((read pn raw).mpr (Classical.byContradiction fun h' => h ((Aneg (v i) (raw.real_l.2 i)).mpr h')))
   have agree := rq_projection_equal_image_l Z ZE e ei ef hw ba.1 (ZFC.dc_l I CM hw)
     d.pair d.pair d.pair d.pair d.words d.words d.words d.words ht hs hp hn
     (fun x fx => by
-      obtain_dep ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n
+      haveₛ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n
       exact ground (fun j => (d.baire.2 _).mpr (fn0_function_l K (raw.real_l.2 j))) raw)
-    (fun x fx => by obtain_dep ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n; exact compT raw)
-    (fun x fx => by obtain_dep ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n; exact compA raw) coverT coverA
+    (fun x fx => by haveₛ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n; exact compT raw)
+    (fun x fx => by haveₛ⟨v,raw⟩ := kq_raw_decode_l Z d.n_pair fx n; exact compA raw) coverT coverA
   intro v vC
-  obtain_dep ⟨r,raw⟩ := kq_raw_encode_l ZE k' v (fun j => fn0_of_function_l KE ((ba.2 _).mp (vC j)))
+  haveₛ⟨r,raw⟩ := kq_raw_encode_l ZE k' v (fun j => fn0_of_function_l KE ((ba.2 _).mp (vC j)))
   exact (fillₛ vt via []).symm.trans
     ((agree r).trans ((read pp raw).trans (Apos (v i)).symm))
 
@@ -148,8 +148,7 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
   let ZE := preserves_zf_l O Z gen
   let KE := ZF.modelsKP ZE
   let J := kp_pair_l KE
-  obtain_dep ⟨C,A',E',U',ba,aC,eC,pool,count,trees,base,aneg,old,oldE,lift⟩ :=
-    (fillₛ co_family_projection_image_l via [])
+  haveₛ⟨C,A',E',U',ba,aC,eC,pool,count,trees,base,aneg,old,oldE,lift⟩ := co_family_projection_image_l via []
   let grd {n : Nat} (φ : Rt_form_m n) (T : M.Domain) := Kq_template_d I ω A d.B d.Q d.F T φ
   let opp (T S : M.Domain) := ∀ x, Fn0_d ω ω x →
     (Tp_projection_d I ω ω d.Q d.F T x ↔ ¬ Tp_projection_d I ω ω d.Q d.F S x)
@@ -189,14 +188,14 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
         (fun _ => Iff.rfl) A' v hv
     | @neg n φ ih =>
       intro T S t s r c v hv
-      obtain_dep ⟨U,V,u,w,h,r'⟩ := d.templates n φ
+      haveₛ⟨U,V,u,w,h,r'⟩ := d.templates n φ
       refine (co_family_template_neg_l CM ZE e ei ef d hw ba t s u w (gc c) (gc h) (xc t s c) (xc u w h)
         (fun v h => (r.value_l CM v h).trans (not_congr (r'.value_l CM v h).symm)) v hv).trans ?_
       exact not_congr (ih U V u w r' h v hv)
     | @conj n φ ψ ih jh =>
       intro T S t s r c v hv
-      obtain_dep ⟨T₁,S₁,t₁,s₁,c₁,r₁⟩ := d.templates n φ
-      obtain_dep ⟨T₂,S₂,t₂,s₂,c₂,r₂⟩ := d.templates n ψ
+      haveₛ⟨T₁,S₁,t₁,s₁,c₁,r₁⟩ := d.templates n φ
+      haveₛ⟨T₂,S₂,t₂,s₂,c₂,r₂⟩ := d.templates n ψ
       let ts : Fin 3 → M.Domain := fun i => [T,T₁,T₂].get i
       let ss : Fin 3 → M.Domain := fun i => [S,S₁,S₂].get i
       have th : ∀ i, M.mem (ts i) d.W := by rowₛ
@@ -208,7 +207,7 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
       exact (law v hv).trans (and_congr (ih T₁ S₁ t₁ s₁ r₁ c₁ v hv) (jh T₂ S₂ t₂ s₂ r₂ c₂ v hv))
     | @existsR n φ ih =>
       intro T S t s r c v hv
-      obtain_dep ⟨U,V,u,w,h,r'⟩ := d.templates (n+1) φ
+      haveₛ⟨U,V,u,w,h,r'⟩ := d.templates (n+1) φ
       refine (co_family_template_exists_l CM d hw oβ t u r r' pow size τβ O gen e gb ei ef ec μβ vp wp wsize
         ba v hv).trans (exists_congr fun y => and_congr_right fun yC => ?_)
       let v' : Fin (n+1) → E.Domain := Fin.cases y v
@@ -216,19 +215,19 @@ theoremₛ co_family_template_image_l {ω Ω Λ A W τ}
       exact ih U V u w r' h v' hv'
     | @forallR n φ ih =>
       intro T S t s r c v hv
-      obtain_dep ⟨U,V,u,w,h,r'⟩ := d.templates (n+1) φ
+      haveₛ⟨U,V,u,w,h,r'⟩ := d.templates (n+1) φ
       refine (co_family_template_forall_l CM d hw oβ t s u w r r' c h pow size τβ O gen e gb ei ef ec μβ vp wp wsize
         ba v hv).trans (forall_congr' fun y => imp_congr_right fun yC => ?_)
       let v' : Fin (n+1) → E.Domain := Fin.cases y v
       have hv' : ∀ i, E.mem (v' i) C := Fin.cases yC hv
       exact ih U V u w r' h v' hv'
   exact_pack ⟨C,A',E',U',ba,aC,eC,pool,count,trees,base,aneg,old,oldE,fun n φ => by
-    obtain_dep ⟨T,S,tW,sW,com,r⟩ := d.templates n φ
+    haveₛ⟨T,S,tW,sW,com,r⟩ := d.templates n φ
     refine_pack ⟨T,S,tW,sW,r,?_,lift T S tW sW com⟩
     intro v hv
-    obtain_dep ⟨a,na⟩ := num_exists_l KE n
-    obtain_dep ⟨s,ws⟩ := wt_seq_exists_l J KE v
-    obtain_dep ⟨b,bC,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 na) (ws.function_l J KE na hv)
+    haveₛ⟨a,na⟩ := num_exists_l KE n
+    haveₛ⟨s,ws⟩ := wt_seq_exists_l J KE v
+    haveₛ⟨b,bC,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 na) (ws.function_l J KE na hv)
     exact ⟨s,b,ws,bC,pack,(kq_value_iff_l ZE ws pack).trans (correct φ T S tW sW r com v hv)⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax

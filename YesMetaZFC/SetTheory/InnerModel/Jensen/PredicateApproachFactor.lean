@@ -32,19 +32,19 @@ theoremₛ Lr_stage_d.factor_l :
     rd_entry0_sat_l(x,z,σ) ∧ rd_entry0_sat_l(y,z,π)⟫ using I
   case value =>
     intro x xn
-    obtain_dep ⟨z,zh,xz⟩ := a.2.1.1.2.2 x xn
-    obtain_dep ⟨y,yn,yz⟩ := b.2.2.1 z (sub _ zh)
+    haveₛ⟨z,zh,xz⟩ := a.2.1.1.2.2 x xn
+    haveₛ⟨y,yn,yz⟩ := b.2.2.1 z (sub _ zh)
     refine ⟨y,yn,⟨z,xz,yz⟩,?_⟩
     rintro t ⟨u,xu,tu⟩
     balance [b.2.1.2, a.2.1.1.1.2]
   have law x y : Rd_entry_d x y τ ↔ ∃ z, Rd_entry_d x z σ ∧ Rd_entry_d y z π :=
     (read x y).trans (and_iff_right_of_imp fun ⟨_,xz,_⟩ => a.2.1.1.input_mem_of_pairMember xz)
-  obtain_dep ⟨c,E,d,F,sn,sw,m⟩ := e
-  obtain_dep ⟨c',E',d',F',sn',sw',m'⟩ := g
+  haveₛ⟨c,E,d,F,sn,sw,m⟩ := e
+  haveₛ⟨c',E',d',F',sn',sw',m'⟩ := g
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 sw sw'
   have elem := smap_factor_l I Z m m' fn (by
     intro x y z xy yz
-    obtain_dep ⟨u,xu,yu⟩ := (law x y).mp xy
+    haveₛ⟨u,xu,yu⟩ := (law x y).mp xy
     balance [b.2.1.1.1.2])
   refine ⟨τ,⟨c,E,c',E',sn,sn',elem⟩,⟨ci.ordinal,ci.source,cj.ordinal,
     (law i j).mpr ⟨μ,ci.image,cj.image⟩,fun e => KP.mem_irrefl_d k j (e ▸ ij),?_⟩,law⟩
@@ -55,7 +55,7 @@ omit ij in
 theoremₛ Lr_stage_d.gap_l (gap : ∃ a, M.mem a j ∧ Lr_above_d k μ i H a)
     (xy : Rd_entry_d x y σ) (zy : Rd_entry_d z y π) (ox : M.IsOrdinal x)
     (oz : M.IsOrdinal z) (high : ¬ M.mem y μ) : M.mem x z := by
-  obtain_dep ⟨a,aj,_,_,_,_,bound⟩ := gap
+  haveₛ⟨a,aj,_,_,_,_,bound⟩ := gap
   have xj := right.2.2.2.ordinal.transitive a aj x
     (bound N σ left.2.1 x (left.2.1.2.1.1.input_mem_of_pairMember xy) ox)
   have low : ¬ M.mem z j := fun zj => high

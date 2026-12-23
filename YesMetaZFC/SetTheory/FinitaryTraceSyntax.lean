@@ -28,7 +28,7 @@ theoremₛ ZF.fc_seed_exists_l (hZF : M.Models ZF) {ω H T D K A Y} (hω : M.IsO
     (hK : M.IsSetFunctionFromTo I K D H) (hA : M.MemberSubset A H) (hY : M.MemberSubset Y H) :
     ∃ N, Fc_seed_d I ω H T K A Y N := by
   letₛ B := ⟪A ∪ Y⟫
-  obtain_dep ⟨_, _, N, _, _, _, _, _, hn⟩ := fc_hull_chain_l I hZF hω hK
+  haveₛ⟨_, _, N, _, _, _, _, _, hn⟩ := fc_hull_chain_l I hZF hω hK
     (fun x hx => ((hB x).mp hx).elim (hA x) (hY x))
   exact_pack ⟨N, (fun x hx => hn.1 x ((hB x).mpr (Or.inl hx))),
     (fun x hx => hn.1 x ((hB x).mpr (Or.inr hx))), hn.2.1, hn.2.2.1,

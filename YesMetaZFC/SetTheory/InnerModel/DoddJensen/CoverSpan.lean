@@ -24,8 +24,8 @@ theoremₛ Dj_lift_d.low_code_l {α x y} (ae : M.mem α η)
     (sq : M.IsCartesianProduct I Q α α) (loc : M.MemberSubset x α ∨ M.MemberSubset x Q)
     (xy : Rd_entry_d x y j) (cy : Dj_core_d k ω y) : M.mem x A := by
   have m := h.toLr_map_d
-  obtain_dep ⟨β, ab⟩ := m.value_l (m.trans η (m.src_l h.image) α ae)
-  obtain_dep ⟨G, V, ag, rank, lim, _, read⟩ := h.slice
+  haveₛ⟨β, ab⟩ := m.value_l (m.trans η (m.src_l h.image) α ae)
+  haveₛ⟨G, V, ag, rank, lim, _, read⟩ := h.slice
   obtainₛ P, prod := ⟪β ×ₖ β⟫
   let φ := ra_bounded_m (.newest : Term 2) (.bound 1)
   let ρ (i x : M.Domain) := envₛ[i, x]
@@ -56,11 +56,11 @@ include hw
 theoremₛ Dj_front_d.first_l {d} (f : Dj_front_d k ω η S) (od : M.IsOrdinal d)
     (de : M.MemberSubset d η) (miss : ∃ s, Dj_short_d k ω d s ∧ ¬ M.mem s S) :
     ∃ t, Dj_first_d k ω d S t := by
-  obtain_dep ⟨U, basis⟩ := dj_basis_exists_l C hw od
+  haveₛ⟨U, basis⟩ := dj_basis_exists_l C hw od
   obtainₛ E, diff := ⟪z ∈ U | z ∉ S⟫
-  obtain_dep ⟨u, hu, nu⟩ := miss
-  obtain_dep ⟨R, wo, rel⟩ := dj_mouse_wellorder_l C hw (fun s hs => ((basis s).mp hs).mouse_l)
-  obtain_dep ⟨t, te, min⟩ := wo.least E (fun s hs => ((diff s).mp hs).1)
+  haveₛ⟨u, hu, nu⟩ := miss
+  haveₛ⟨R, wo, rel⟩ := dj_mouse_wellorder_l C hw (fun s hs => ((basis s).mp hs).mouse_l)
+  haveₛ⟨t, te, min⟩ := wo.least E (fun s hs => ((diff s).mp hs).1)
     ⟨u, (diff u).mpr ⟨(basis u).mpr hu, nu⟩⟩
   obtain ⟨tu, nt⟩ := (diff t).mp te
   have ht := (basis t).mp tu
@@ -87,17 +87,17 @@ theoremₛ Dj_lift_d.first_l {v d} (span : Dj_span_d k ω η S j)
   have od : M.IsOrdinal d.val := (KP.kp_ord_image_l l k Subtype.val
     (dj_core_inner_l Z ω).inj (dj_core_full_l Z)).mp next.1
   apply span.front.first_l C hw od de
-  obtain_dep ⟨x, cx, loc, out⟩ := miss
+  haveₛ⟨x, cx, loc, out⟩ := miss
   have vd := (next.2 v cv.1).mpr (ZF.exists_inclusionInjection W J (fun _ g => g))
   haveₛ hx := dj_bounded_hered_l via [od.transitive _ vd _ wv, next.isCardinal W J]
-  obtain_dep ⟨r, E, T, a, Y, rd, _, _, f, tc, ad, ly, xy, _⟩ := fillₛ hx.condense_l via []
+  haveₛ⟨r, E, T, a, Y, rd, _, _, f, tc, ad, ly, xy, _⟩ := hx.condense_l via []
   apply Classical.byContradiction
   intro none
   have sub : M.MemberSubset E S := fun s hs => Classical.byContradiction fun ns =>
     none ⟨s, (f s hs).1.mono_l (od.transitive r rd), ns⟩
-  obtain_dep ⟨P, yp, cp⟩ := span.layers (de r rd) (de a ad) f sub tc ly
+  haveₛ⟨P, yp, cp⟩ := span.layers (de r rd) (de a ad) f sub tc ly
   have m := h.toLr_map_d
-  obtain_dep ⟨y, mv⟩ := m.value_l (m.trans Y (m.src_l yp) x xy)
+  haveₛ⟨y, mv⟩ := m.value_l (m.trans Y (m.src_l yp) x xy)
   exact out (h.low_code_l Z hw (de v.val vd) sq loc mv (cp.transitive_l Z ((m.mem_l Z hw mv yp).mp xy)))
 
 end YesMetaZFC.SetTheory.InnerModel

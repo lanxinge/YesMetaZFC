@@ -24,14 +24,14 @@ theoremₛ Ra_delta_map_d.tuple_agree_l (hw : M.IsOmega ω) (tx : M.TransitiveSe
     (agree : ∀ ⦃i x y⦄, Rd_entry_d i x f → Rd_entry_d x y j → Rd_entry_d x y j') :
     Rd_entry_d f g j' := by
   have fx := left.inject.1.input_mem_of_pairMember fg
-  obtain_dep ⟨h,_,fh⟩ := right.inject.1.2.2 _ fx
-  obtain_dep ⟨_,gg⟩ := fillₛ left.finite_image_l via []
-  obtain_dep ⟨_,hh⟩ := right.finite_image_l Z hw tx cl nw fn fh
+  haveₛ⟨h,_,fh⟩ := right.inject.1.2.2 _ fx
+  haveₛ⟨_,gg⟩ := left.finite_image_l via []
+  haveₛ⟨_,hh⟩ := right.finite_image_l Z hw tx cl nw fn fh
   have eq : h = g := by
     apply hh.ext_l Z.1 gg
     intro i hi
-    obtain_dep ⟨x,_,ix⟩ := fn.2.1 _ hi
-    obtain_dep ⟨y,_,xy⟩ := left.inject.1.2.2 _ (rd_entry_transitive_l tx fx ix).2
+    haveₛ⟨x,_,ix⟩ := fn.2.1 _ hi
+    haveₛ⟨y,_,xy⟩ := left.inject.1.2.2 _ (rd_entry_transitive_l tx fx ix).2
     have iw := hw.transitive k n nw i hi
     have ix' := cl.naturals_l Z hw fx i iw
     refine ⟨y,?_,?_⟩

@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ ft_power_condition_l (hZF : M.Models ZF) {ω δ V X}
     (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ) (hV : V_d I δ V) (hX : M.mem X V) :
     ∃ A, M.IsPowerSetOf A X ∧ Ft_cond_d I ω V A := by
-  obtain_dep ⟨S, A, power, stationary⟩ := fs_all_exists_l I hZF hω X
+  haveₛ⟨S, A, power, stationary⟩ := fs_all_exists_l I hZF hω X
   exact_pack ⟨A, power, by balance [v_power_mem_l] ,
     X, S, stationary.union_l I hZF hω, stationary⟩
 
@@ -41,10 +41,10 @@ theoremₛ ft_rank_exists_l (hZF) {ω δ V}
       M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     YesMetaZFC.Model.Forcing.Internal.Cond_order_d M P R P ∧
     (∃ a, M.mem a P) := by
-  obtain_dep ⟨P, R, carrier, order, valid, _⟩ := ft_exists_l hZF ω V
+  haveₛ⟨P, R, carrier, order, valid, _⟩ := ft_exists_l hZF ω V
   obtainₛ α from hδ.2.1
   haveₛ ha := ZF.v_ordinal_mem_l via []
-  obtain_dep ⟨A, _, condition⟩ := fillₛ ft_power_condition_l via []
+  haveₛ⟨A, _, condition⟩ := ft_power_condition_l via []
   exact_pack ⟨P, R, carrier, order, valid, A, (carrier A).mpr condition⟩
 
 end YesMetaZFC.SetTheory.Stationary

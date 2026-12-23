@@ -6,6 +6,7 @@ import YesMetaZFC.Model.Forcing.Names.SequenceForcing
 import YesMetaZFC.Model.Forcing.Proper.Generic.Operations
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Embedding.Elementary
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Sequence
 /-! # N[G] 参数列的内部有限名称提升
@@ -37,34 +38,34 @@ theoremₛ ng_fseq_l {b N ω} {Y n f : (E).Domain} (hb : U b) (hω : M.IsOmega �
   have hE := preserves_zf_l O hZF hU
   have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   obtainₛ S from ng_source_exists_l M hZF B N
-  obtain_dep ⟨F, _, hF⟩ := ng_graph_l O hZF hU (hU.proper b hb).1
+  haveₛ⟨F, _, hF⟩ := ng_graph_l O hZF hU (hU.proper b hb).1
     (fun s hs => ((hS s).mp hs).2) e hv
   have hs : (E).IsSetSurjectiveOnto J F (e S) Y := by
     intro y hy
-    obtain_dep ⟨s, hs, hv⟩ := (hY y).mp hy
+    haveₛ⟨s, hs, hv⟩ := (hY y).mp hy
     have hsS := (hS s).mpr ⟨hs, qval_name_l hv⟩
     exact ⟨e s, (he S (e s)).mpr ⟨s, hsS, rfl⟩, (hF (e s) y).mpr ⟨s, hsS, rfl, hv⟩⟩
-  obtain_dep ⟨r, hr, hc⟩ := ZF.fseq_lift_l J hE hw hs hn hf
+  haveₛ⟨r, hr, hc⟩ := ZF.fseq_lift_l J hE hw hs hn hf
   obtainₛ T from ZF.fseq_space_exists_l I hZF hω S
   haveₛ hT' := image_fseq_l via [hT]
-  obtain_dep ⟨t, htT, htr⟩ := (he T r).mp ((hT' r).mpr ⟨n, hn, hr⟩)
-  obtain_dep ⟨m, hm, ht⟩ := (hT t).mp htT
+  haveₛ⟨t, htT, htr⟩ := (he T r).mp ((hT' r).mpr ⟨n, hn, hr⟩)
+  haveₛ⟨m, hm, ht⟩ := (hT t).mp htT
   have ht' := image_function_l (hEN := extension_ext_l O hZF hU) (hPN := internal_pair_l O hZF hU) e hi he ht
   have hmn : e m = n := ht'.2.1.eq hE.1 (htr.symm ▸ hr.2.1)
   refine_pack ⟨m, t, hm, hmn, ht.mono_target_l I (fun s hs => ((hS s).mp hs).1), fun i s his => ?_⟩
   refine ⟨((hS s).mp (ht.output_mem_of_pairMember his)).2, fun x hix => ?_⟩
   have hir := htr ▸ (image_entries_l e he ht.1.1 (e i) (e s)).mpr ⟨i, s, his, rfl, rfl⟩
-  obtain_dep ⟨a, _, has, hax⟩ := (hF (e s) x).mp (fillₛ hc .. hir hix)
+  haveₛ⟨a, _, has, hax⟩ := (hF (e s) x).mp (fillₛ hc .. hir hix)
   exact hi has ▸ hax
 
 /-- 回拉后整列装配为一个名称，其泛型值就是原内部有限参数图。 -/
 theoremₛ ng_fseq_name_l .. (hb hω hY e hi he hv hn hf) :
     ∃ m s t, M.mem m ω ∧ e m = n ∧ M.IsSetFunctionFromTo I s m N ∧
       Nseq_d M B b s t ∧ Qval_d M B R z U t f := by
-  obtain_dep ⟨m, s, hm, hmn, hs, hc⟩ := fillₛ ng_fseq_l via []
+  haveₛ⟨m, s, hm, hmn, hs, hc⟩ := ng_fseq_l via []
   obtainₛ t from nseq_exists_l M hZF (hU.proper b hb).1 hs (fun i a ha => (hc i a ha).1)
-  obtain_dep ⟨v, htv⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
-  obtain_dep ⟨hr, hgraph⟩ := fillₛ nseq_value_l via [(hU.proper b hb).1]
+  haveₛ⟨v, htv⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
+  haveₛ⟨hr, hgraph⟩ := nseq_value_l via [(hU.proper b hb).1]
   have hEq : v = f := by
     apply entry_ext_l E (extension_ext_l O hZF hU) hr hf.1.1
     intro x y
@@ -113,40 +114,40 @@ theoremₛ ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     (hη : Env_val_d hZF (((ρ.push c).push d).push s) η)
     (hex : ∃ x, Ng_mem_d M B R z U X x ∧ φ.denote η x) :
     ∃ y, Ng_mem_d M B R z U N y ∧ φ.denote η y := by
-  obtain_dep ⟨k, hlf⟩ := (I).total l f
+  haveₛ⟨k, hlf⟩ := (I).total l f
   have hfS := (hS f).mpr ⟨m, hmm, hf.mono_target_l I hNX⟩
   chaseₛ [hK, ((hD k).mpr ⟨l, hlt, f, hfS, hlf⟩)] at k as ⟨A, _, hkA⟩
   have hAN := hKN A ⟨m, f, l, k, hmm, hf, hlt, hlf, hkA⟩
-  obtain_dep ⟨l', f', hk', hA⟩ := hk k A hkA
-  obtain_dep ⟨hll, hff⟩ := kpair_injective_l M hk' hlf
+  haveₛ⟨l', f', hk', hA⟩ := hk k A hkA
+  haveₛ⟨hll, hff⟩ := kpair_injective_l M hk' hlf
   subst l' f'
-  obtain_dep ⟨p, hpN, hpA, hpU⟩ := fillₛ mstr_generic_l via [hA.dense_l O]
+  haveₛ⟨p, hpN, hpA, hpU⟩ := mstr_generic_l via [hA.dense_l O]
   have active : Ng_rule_has_d φ ρ B R z b X l f p := by
     rcases ((hA p).mp hpA).2.2 with h | h
     · exact h
-    · obtain_dep ⟨x, ⟨t, htX, htx⟩, hφ⟩ := hex
+    · haveₛ⟨x, ⟨t, htX, htx⟩, hφ⟩ := hex
       haveₛ hEnv := env_val_push_l via []
-      obtain_dep ⟨r, hr, htφ⟩ := (forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _ hEnv).mpr ((UnarySchema.denote_iff φ η x).mp hφ)
-      obtain_dep ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
+      haveₛ⟨r, hr, htφ⟩ := (forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _ hEnv).mpr ((UnarySchema.denote_iff φ η x).mp hφ)
+      haveₛ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
       have hv' := hU.proper v hv
       have htφv := (forces_regular_l O hZF φ.code.erase _ (fun a => qval_name_l (hEnv a))).1
         r v (hU.proper r hr).1 ⟨hv'.1, hv'.2, hvr⟩ htφ
       exact (h v ⟨hv'.1, hv'.2, hvp⟩ ⟨t, htX,
         (ng_rule_decode_l hZF φ ρ hla hc hd hs).mpr ⟨qval_name_l htx, htφv⟩⟩).elim
-  obtain_dep ⟨j, F, hj, hF, hEnd⟩ := ZF.fseq_end_exists_l I hZF hω hmm hf hpN
-  obtain_dep ⟨k', hk'⟩ := (I).total l F
+  haveₛ⟨j, F, hj, hF, hEnd⟩ := ZF.fseq_end_exists_l I hZF hω hmm hf hpN
+  haveₛ⟨k', hk'⟩ := (I).total l F
   have hFS := (hS F).mpr ⟨j, hj, hF.mono_target_l I hNX⟩
   chaseₛ [hL, ((hD k').mpr ⟨l, hlt, F, hFS, hk'⟩)] at k' as ⟨t, _, hkt⟩
   have htN := hLN t ⟨j, F, l, k', hj, hF, hlt, hk', hkt⟩
-  obtain_dep ⟨l', F', hk'', ht⟩ := hl k' t hkt
-  obtain_dep ⟨hll, hFF⟩ := kpair_injective_l M hk'' hk'
+  haveₛ⟨l', F', hk'', ht⟩ := hl k' t hkt
+  haveₛ⟨hll, hFF⟩ := kpair_injective_l M hk'' hk'
   subst l' F'
   have ht : Ng_rule_d φ ρ B R z b l f p t := by
     rcases ht with ⟨g, r, hEnd', ht⟩ | ⟨hn, _⟩
-    · obtain_dep ⟨hgf, hrp⟩ := fseq_end_unique_l I hZF.1 hEnd' hEnd
+    · haveₛ⟨hgf, hrp⟩ := fseq_end_unique_l I hZF.1 hEnd' hEnd
       subst g r
       exact ht
-    · obtain_dep ⟨v, hv, hv'⟩ := active
+    · haveₛ⟨v, hv, hv'⟩ := active
       exact (hn ⟨v, hv, f, p, hEnd, hv'⟩).elim
   obtain ⟨htName, htφ⟩ := (ng_rule_decode_l hZF φ ρ hla hc hd hs).mp ht
   obtainₛ y from name_value_l (R := R) (z := z) (U := U) htName
@@ -193,18 +194,18 @@ theoremₛ ng_elementary_l {b ω X u w μ C T S D K L N q}
       (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U X x) ∧ (∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x) ∧
       (E).IsOmega v ∧ Smem_d J c Y A ∧ Ssub_d J c d Y A Z H ∧ Selem_d J v c d := by
   have hE := preserves_zf_l O hZF hU
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have hωE : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   haveₛ hCE := image_scode_l via []
   obtain ⟨Y, hμY⟩ := name_value_l (R := R) (z := z) (U := U) hμ.1
   have hY := ng_value_l O hZF hU hμ hμY
   obtainₛ Z from ng_set_l O hZF hU N
-  obtain_dep ⟨v, huv⟩ := name_value_l (R := R) (z := z) (U := U) hu
+  haveₛ⟨v, huv⟩ := name_value_l (R := R) (z := z) (U := U) hu
   have hvZ := (hZ v).mpr ⟨u, huN, huv⟩
   have hZY : (E).MemberSubset Z Y := fun x hx => by
-    obtain_dep ⟨t, ht, hx⟩ := (hZ x).mp hx
+    haveₛ⟨t, ht, hx⟩ := (hZ x).mp hx
     exact (hY x).mpr ⟨t, hNX t ht, hx⟩
-  obtain_dep ⟨c, A, hModel, hRel⟩ := smdl_membership_l J hE ⟨v, hZY v hvZ⟩
+  haveₛ⟨c, A, hModel, hRel⟩ := smdl_membership_l J hE ⟨v, hZY v hvZ⟩
   have hMem : Smem_d J c Y A := ⟨hModel, hRel⟩
   let ρ := ng_elementary_env_l w μ u
   let η := ng_elementary_env_l (M := E) (e ω) Y v
@@ -217,10 +218,10 @@ theoremₛ ng_elementary_l {b ω X u w μ C T S D K L N q}
     intro a i n f ha hiω hn hf hex
     obtain ⟨a', ha', rfl⟩ := (he C a).mp ha
     obtain ⟨i', hi', rfl⟩ := (he ω i).mp hiω
-    obtain_dep ⟨m, s, t, hmω, _, hs, ht, htf⟩ := ng_fseq_name_l O hZF hU hb hω hZ e hi he hv hn hf
-    obtain_dep ⟨ca, hca, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a'
-    obtain_dep ⟨ci, hci, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 i'
-    obtain_dep ⟨l, hlai⟩ := (I).total a' i'
+    haveₛ⟨m, s, t, hmω, _, hs, ht, htf⟩ := ng_fseq_name_l O hZF hU hb hω hZ e hi he hv hn hf
+    haveₛ⟨ca, hca, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a'
+    haveₛ⟨ci, hci, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 i'
+    haveₛ⟨l, hlai⟩ := (I).total a' i'
     have hlT := (hT l).mpr ⟨a', ha', i', hi', hlai⟩
     let ξ := ((η.push (e a')).push (e i')).push f
     have hξ := env_val_push_l hZF (env_val_push_l hZF (env_val_push_l hZF hEnv (hv a' ca hca)) (hv i' ci hci)) htf
@@ -229,12 +230,12 @@ theoremₛ ng_elementary_l {b ω X u w μ C T S D K L N q}
       (ssk_mem_sat_l J hE.1 (ξ.push x) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).trans
         (ssk_mem_decode_l J hE.1 hMem)
     have hex' : ∃ x, Ng_mem_d M B R z U X x ∧ (ssk_mem_s kpair_convention_l).denote ξ x := by
-      obtain_dep ⟨x, hx, hφ⟩ := hex
+      haveₛ⟨x, hx, hφ⟩ := hex
       exact ⟨x, (hY x).mp hx, (decode x).mpr ⟨hx, hφ⟩⟩
-    obtain_dep ⟨y, hy, hφ⟩ := ng_operation_lift_l O hZF hU (ssk_mem_s kpair_convention_l) ρ
+    haveₛ⟨y, hy, hφ⟩ := ng_operation_lift_l O hZF hU (ssk_mem_s kpair_convention_l) ρ
       hω hS hD hK hL hk hl hNX hKN hLN hm hq hmω hs hlT hlai hca hci ht ξ hξ hex'
     exact ⟨y, (hZ y).mpr hy, ((decode y).mp hφ).2⟩
-  obtain_dep ⟨d, H, hSub, hElem⟩ := selem_of_skolem_l J hE hωE hModel hCE hZY hvZ hClosed
+  haveₛ⟨d, H, hSub, hElem⟩ := selem_of_skolem_l J hE hωE hModel hCE hZY hvZ hClosed
   exact_pack ⟨Y, Z, e ω, c, A, d, H, hY, hZ, hωE, hMem, hSub, hElem⟩
 
 end YesMetaZFC.Model.Forcing.Internal

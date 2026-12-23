@@ -24,7 +24,7 @@ theoremₛ v_finite_function_of_mem_l {ω η Y n F} (hω : M.IsOmega ω)
     refine ⟨α, ?_, ⟨x, hx, hix, hα⟩, ?_⟩
     · balance [Iff.mp, rk_mem_l]
     · intro β hb
-      obtain_dep ⟨y, _, hiy, hb⟩ := hb
+      haveₛ⟨y, _, hiy, hb⟩ := hb
       exact rk_unique_l Q hZF.1 hα (hf.1.2 i y x hiy hix ▸ hb)
   obtainₛ S, range := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo Q G n S := ⟨hg.1, hg.2.1,
@@ -34,17 +34,17 @@ theoremₛ v_finite_function_of_mem_l {ω η Y n F} (hω : M.IsOmega ω)
     (fun α hα => ((range α).mp hα).imp fun i hi => ⟨by chaseₛ, hi⟩)⟩
   have union : M.IsUnionOf η η := fun i => ⟨fun hi => (hη.2.2 i hi).imp fun j hj => ⟨hj.1, hj.2⟩,
     fun ⟨j, hj, hij⟩ => hη.1.transitive j hj i hij⟩
-  obtain_dep ⟨ξ, hξ, bound⟩ := finite_union_bound_l Q hZF hω hη.1 union hη.2.1 finite
+  haveₛ⟨ξ, hξ, bound⟩ := finite_union_bound_l Q hZF hω hη.1 union hη.2.1 finite
     (fun α hα => ((range α).mp hα).elim fun _ hi => by chaseₛ)
-  obtain_dep ⟨C, hc⟩ := v_exists_l Q hZF (hη.1.mem hξ)
+  haveₛ⟨C, hc⟩ := v_exists_l Q hZF (hη.1.mem hξ)
   haveₛ hCY := v_mem_l via []
   have values i x (hx : M.PairMember Q i x F) : M.mem x C := by
     chaseₛ [hg] at i as ⟨α, _, hα⟩
-    obtain_dep ⟨y, _, hy, rank⟩ := ((graph i α).mp hα).2
+    haveₛ⟨y, _, hy, rank⟩ := ((graph i α).mp hα).2
     exact (rk_mem_l Q hZF (hf.1.2 i y x hy hx ▸ rank) hc).mpr (bound α ((range α).mpr ⟨i, hα⟩))
   have fc : M.IsSetFunctionFromTo Q F n C := ⟨hf.1, hf.2.1,
     fun i hi => (hf.2.2 i hi).imp fun x hx => ⟨values i x hx.2, hx.2⟩⟩
-  obtain_dep ⟨B, hB, hnB, hcB⟩ := v_joint_bound_l Q hY hnY hCY
+  haveₛ⟨B, hB, hnB, hcB⟩ := v_joint_bound_l Q hY hnY hCY
   exact ⟨C, hCY, fc, v_relation_mem_l Q hY hη hB fun p hp =>
     (fn0_of_function_l (modelsKP hZF) fc).1 p hp |>.elim fun i hi => hi.2.elim fun x hx =>
       ⟨i, hnB i hi.1, x, hcB x hx.1, hx.2⟩⟩

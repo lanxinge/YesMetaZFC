@@ -15,7 +15,7 @@ local_alias "I" => kp_pair_l hKP
 
 theoremₛ KP.v_ordinal_height_l {δ U κ}
     (rank : V_d I δ U) (ordinal : M.IsOrdinal κ) (member : M.mem κ U) : M.mem κ δ := by
-  obtain_dep ⟨B,F,cert⟩ := vc_complete_l hKP rank
+  haveₛ⟨B,F,cert⟩ := vc_complete_l hKP rank
   have height := v_ordinal_l I rank
   have trans := v_transitive_l I rank
   let ρ := envₛ[B, U, F]
@@ -33,11 +33,11 @@ theoremₛ KP.v_ordinal_height_l {δ U κ}
     intro β hβ ih
     apply (read β).mpr
     intro W hW γ hγ edge ord mem
-    obtain_dep ⟨η,hη,Z,hZ,value,sub⟩ := ((cert γ).2.2.1 β hβ W hW edge).mp mem
+    haveₛ⟨η,hη,Z,hZ,value,sub⟩ := ((cert γ).2.2.1 β hβ W hW edge).mp mem
     have bound : M.MemberSubset γ η := fun x hx =>
       (read η).mp (ih η hη) Z hZ x (trans γ hγ x hx) value (ord.mem hx) (sub x hx)
     balance [ordinal_down_l, height.mem])
-  obtain_dep ⟨β,hβ,W,hW,edge,sub⟩ := (cert κ).2.2.2.mp member
+  haveₛ⟨β,hβ,W,hW,edge,sub⟩ := (cert κ).2.2.2.mp member
   have bound : M.MemberSubset κ β := fun x hx =>
     (read β).mp (all β hβ) W hW x (trans κ member x hx) edge (ordinal.mem hx) (sub x hx)
   balance [ordinal_down_l]

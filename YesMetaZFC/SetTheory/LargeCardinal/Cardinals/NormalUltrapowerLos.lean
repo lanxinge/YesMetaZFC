@@ -91,10 +91,10 @@ theoremₛ nu_extensional_l : Extensional (N) := by
         (source_core_sat_l (Formula.extensionalEq (.bound 0) (.bound 1)) ρ).mpr same
       have holds := (nu_los_l hZFC hU φ (st_eq_closed_l _ _ rfl rfl) r ρ
         (fun _ => rfl) o).mp raw
-      obtain_dep ⟨a, ha, truth⟩ := holds
+      haveₛ⟨a, ha, truth⟩ := holds
       refine_balance [Quotient.sound]
       refine ⟨a, ha, fun z hz => ?_⟩
-      obtain_dep ⟨w, hw, h⟩ := truth z hz
+      haveₛ⟨w, hw, h⟩ := truth z hz
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 普通超幂原始商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
@@ -130,7 +130,7 @@ theoremₛ nu_elementary_l .. (φ hφ)
   constructor
   · rintro ⟨a, ha, truth⟩
     obtainₛ z from hU.2.1 a ha
-    obtain_dep ⟨w, hw, ht⟩ := truth z hz
+    haveₛ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).function.2 z (w i) (ρ.bound i) (hw i) ((hr i).1 z (hU.1.1 a ha z hz))
     balance [Iff.mp, pure_closed_env_l]

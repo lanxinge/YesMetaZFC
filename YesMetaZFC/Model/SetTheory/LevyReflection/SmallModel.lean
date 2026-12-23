@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.LevyReflection.Hereditary
 import YesMetaZFC.Model.SetTheory.LevyReflection.High
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带指定公式反射的小传递模型
 
@@ -22,7 +23,7 @@ theoremₛ rt_model_kpi_l (Z : M.Models ZF) .. (tr ne) (kp : (rt_model_l B ne).M
     (rt_model_l B ne).Models KPi := by
   let I := kp_pair_l (ZF.modelsKP Z)
   let N := rt_model_l B ne
-  obtain_dep ⟨c, R, hm, hr⟩ := smdl_membership_l I Z (X := B)
+  haveₛ⟨c, R, hm, hr⟩ := smdl_membership_l I Z (X := B)
     (ne.elim fun x => ⟨x.val, x.property⟩)
   have h : Smem_d I c B R := ⟨hm, hr⟩
   refine KPi.models_iff_l.mpr ⟨kp, ?_⟩
@@ -38,11 +39,11 @@ theoremₛ rt_model_kpi_l (Z : M.Models ZF) .. (tr ne) (kp : (rt_model_l B ne).M
     exact (lr_rel_decode_l I hm hr tr φ.code.erase φ.code.closed
       ⟨(ρ.push a).bound, ρ.free⟩ (η.push a.val) (.bound 1) e rfl
         (by rowₛ)).trans (smem_formula_l I h ne _ (ρ.push a)).symm
-  obtain_dep ⟨D, sep⟩ := ZF.separation_exists_d Z ψ η B
+  haveₛ⟨D, sep⟩ := ZF.separation_exists_d Z ψ η B
   apply Classical.byContradiction
   intro no
   obtainₛ E, diff := ⟪z ∈ B | z ∉ D⟫
-  obtain_dep ⟨a, ha, min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP Z)
+  haveₛ⟨a, ha, min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP Z)
     (set := E) ⟨x.val, (diff x.val).mpr ⟨x.property, fun d => no ((sat x).mp ((sep x.val).mp d).2)⟩⟩
   obtain ⟨ab, nd⟩ := (diff a).mp ha
   apply nd
@@ -78,12 +79,12 @@ theoremₛ ZFC.lr_map_of_hull_l {ω δ V d S b Y Q} {Φ}
     (sub : M.MemberSubset ω Y) (wa : M.mem ω Y) :
     ∃ B j, Lr_map_d k ω B j Φ ∧ M.IsSetBijectionFromTo I j B Y ∧
       ∀ x y u v, Rd_entry_d x u j → Rd_entry_d y v j → (M.mem x y ↔ M.mem u v) := by
-  obtain_dep ⟨B, F, j, c, R, tr, iso, bij, inv, src, graph⟩ := selem_collapse_l Z hw tv dst sy elem
+  haveₛ⟨B, F, j, c, R, tr, iso, bij, inv, src, graph⟩ := selem_collapse_l Z hw tv dst sy elem
   have rel x y u v (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j) : M.mem x y ↔ M.mem u v :=
     (iso.member u v x y ((inv u x).mp xu) ((inv v y).mp yv)).symm
-  obtain_dep ⟨_, fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel (hw.isOrdinal k).transitive
+  haveₛ⟨_, fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel (hw.isOrdinal k).transitive
     (fun x hx => (bij.2 x (sub x hx)).imp fun _ h => h.2)
-  obtain_dep ⟨w, wb, wj⟩ := bij.2 ω wa
+  haveₛ⟨w, wb, wj⟩ := bij.2 ω wa
   have eq : w = ω := by
     apply Z.1.eq_of_same_members
     intro y
@@ -115,14 +116,14 @@ theoremₛ ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A} (hw : M.IsOmega ω)
   let Z := ZFC.models_zf_l C
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨δ, V, rank, lim, wd, hh, av, refl⟩ := ZFC.lr_hereditary_l C hw Φ A
+  haveₛ⟨δ, V, rank, lim, wd, hh, av, refl⟩ := ZFC.lr_hereditary_l C hw Φ A
   have tv := v_transitive_l I rank
-  obtain_dep ⟨d, S, hs⟩ := smdl_membership_l I Z ⟨A, av⟩
+  haveₛ⟨d, S, hs⟩ := smdl_membership_l I Z ⟨A, av⟩
   have dst : Smem_d I d V S := hs
-  obtain_dep ⟨Y, b, Q, sy, cover, low, elem, trace⟩ := selem_high_hull_l I C hw inf tv dst.1 (tv A av) size
-  obtain_dep ⟨B,j,m,bij,rel⟩ := ZFC.lr_map_of_hull_l C hw lim wd hh tv dst sy elem refl
+  haveₛ⟨Y, b, Q, sy, cover, low, elem, trace⟩ := selem_high_hull_l I C hw inf tv dst.1 (tv A av) size
+  haveₛ⟨B,j,m,bij,rel⟩ := ZFC.lr_map_of_hull_l C hw lim wd hh tv dst sy elem refl
     (fun x hx => cover x (sub x hx)) (cover ω wa)
-  obtain_dep ⟨g, gi⟩ := low
+  haveₛ⟨g, gi⟩ := low
   exact ⟨B,j,m,ZF.exists_compositionInjection Z I bij.1 gi,(fillₛ ZF.lr_trace_l via [m.trans]),
     fun y hy => bij.2 y (cover y hy)⟩
 

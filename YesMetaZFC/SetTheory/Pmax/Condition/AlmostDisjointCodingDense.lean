@@ -11,12 +11,12 @@ theoremₛ Co_code_poset_d.stem_compatible_l {ω κ B Y Z P R}
     (O : Co_code_poset_d K ω κ B Y Z P R) (wf : WellFounded M.mem) (hw : M.IsOmega ω)
     {p q s F H} (hp : M.mem p P) (hq : M.mem q P)
     (tag : KPair_d M p s F) (tag' : KPair_d M q s H) : Cmp_d M P R P p q := by
-  obtain_dep ⟨s₀,F₀,a,c⟩ := (O.point p).mp hp
-  obtain_dep ⟨s₁,H₀,b,d⟩ := (O.point q).mp hq
+  haveₛ⟨s₀,F₀,a,c⟩ := (O.point p).mp hp
+  haveₛ⟨s₁,H₀,b,d⟩ := (O.point q).mp hq
   obtain ⟨rfl,rfl⟩ := (kp_pair_l K).injective tag a
   obtain ⟨rfl,rfl⟩ := (kp_pair_l K).injective tag' b
   letₛ J := ⟪F ∪ H⟫
-  obtain_dep ⟨r,rp⟩ := (kp_pair_l K).total s J
+  haveₛ⟨r,rp⟩ := (kp_pair_l K).total s J
   have hr := (O.point r).mpr ⟨s,J,rp,c.1,c.2.1,
     fun i iJ => ((hJ i).mp iJ).elim (c.2.2.1 i) (d.2.2.1 i),
     kp_finite_union_l K wf hw c.2.2.2 d.2.2.2 hJ⟩
@@ -38,11 +38,11 @@ theoremₛ co_code_gap_l {ω κ Y Z F i z n} (wf hw)
     induction Q with
     | nil => exact ⟨n,nw,fun _ h => h,fun j hj => (List.not_mem_nil hj).elim⟩
     | cons j Q ih =>
-      obtain_dep ⟨b,bw,nb,old⟩ := ih (fun r hr => incl r (List.mem_cons_of_mem _ hr))
+      haveₛ⟨b,bw,nb,old⟩ := ih (fun r hr => incl r (List.mem_cons_of_mem _ hr))
       have jF := incl j (List.mem_cons_self ..)
       chaseₛ [fn] at j as ⟨t,tY,jt⟩
-      obtain_dep ⟨c,cw,new⟩ := rows.2 i j z t iz jt (fun eq => ni (eq.symm ▸ jF))
-      obtain_dep ⟨d,dw,bd,cd⟩ : ∃ d, M.mem d ω ∧ M.MemberSubset b d ∧ M.MemberSubset c d := by
+      haveₛ⟨c,cw,new⟩ := rows.2 i j z t iz jt (fun eq => ni (eq.symm ▸ jF))
+      obtain ⟨d,dw,bd,cd⟩ : ∃ d, M.mem d ω ∧ M.MemberSubset b d ∧ M.MemberSubset c d := by
         rcases ow.wellOrder.linear.compare b bw c cw with eq | bc | cb
         · exact ⟨c,cw,fun v h => (eq v).mp h,fun _ h => h⟩
         · exact ⟨c,cw,(ow.mem cw).transitive b bc,fun _ h => h⟩
@@ -52,9 +52,9 @@ theoremₛ co_code_gap_l {ω κ Y Z F i z n} (wf hw)
       rcases List.mem_cons.mp aQ with rfl | aQ
       · chaseₛ
       · balance [bd, old]
-  obtain_dep ⟨b,bw,nb,h⟩ := bound L (fun j hj => (hL j).mpr hj)
+  haveₛ⟨b,bw,nb,h⟩ := bound L (fun j hj => (hL j).mpr hj)
   have inf := rows.1 i z iz
-  obtain_dep ⟨m,mz,bm⟩ := inf.2 b bw
+  haveₛ⟨m,mz,bm⟩ := inf.2 b bw
   have mw := inf.1 m mz
   refine ⟨m,mw,mz,by balance [ordinal_down_l, ow.mem] ,?_⟩
   intro j jF t _ jt mt
@@ -89,10 +89,10 @@ theoremₛ co_code_task_l {ω κ B V Y Z P R i n} (O wf hw) (wκ : M.MemberSubse
   refine ⟨D,⟨subset,fun p pP => (mem p).trans (and_iff_right pP)⟩,⟨?_,?_⟩⟩
   · exact fun p pD => ⟨subset p pD,fun eq => KP.mem_irrefl_d K P (eq ▸ subset p pD)⟩
   · intro p hp _
-    obtain_dep ⟨s,F,tag,cond⟩ := (O.point p).mp hp
+    haveₛ⟨s,F,tag,cond⟩ := (O.point p).mp hp
     have ins {t H : M.Domain} (c : Co_code_cond_d K ω κ B t H) (ext : Co_code_extend_d Y Z s F t H)
         (hit : Co_code_hit0_d B Y Z i n t H) : ∃ q, Below_d M P R P q p ∧ M.mem q D := by
-      obtain_dep ⟨q,qtag⟩ := (kp_pair_l K).total t H
+      haveₛ⟨q,qtag⟩ := (kp_pair_l K).total t H
       have hq := (O.point q).mpr ⟨t,H,qtag,c⟩
       have dt := (pow t).mpr (fun v vt => wκ v (c.1 v vt))
       have dH := (pow H).mpr (fun a ha => (c.2.2.1 a ha).1)
@@ -102,7 +102,7 @@ theoremₛ co_code_task_l {ω κ B V Y Z P R i n} (O wf hw) (wκ : M.MemberSubse
     by_cases iB : M.mem i B
     · chaseₛ [fn] at i as ⟨z,zY,iz⟩
       have no : ¬ M.mem i F := fun hi => (cond.2.2.1 i hi).2 iB
-      obtain_dep ⟨m,mw,mz,nm,avoid⟩ := co_code_gap_l K wf hw fn rows cond.2.2.2
+      haveₛ⟨m,mw,mz,nm,avoid⟩ := co_code_gap_l K wf hw fn rows cond.2.2.2
         (fun j jF => (cond.2.2.1 j jF).1) iz no nw
       letₛ t := ⟪s ∪ {m}⟫
       apply ins (t := t) (H := F)

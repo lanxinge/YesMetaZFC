@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.OmegaLogic.Generic
 import YesMetaZFC.Model.Forcing.TwoStep.ComposeExtension
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Ω 有效性的力迫保持
 
@@ -29,12 +30,12 @@ private theoremₛ ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat →
   obtain ⟨dE, ontoE⟩ := extension_countable_l Z (B := B) (R := R) (z := z) (G := G) d onto
   refine_balance [ol_generic_valid_l]
   intro P D w L H h c hc N J k kc β ord rank
-  obtain_dep ⟨α, oa, eq⟩ := fillₛ no_new_ordinals_l via [(g.proper b gb).1]
+  haveₛ⟨α, oa, eq⟩ := no_new_ordinals_l via [(g.proper b gb).1]
   subst β
-  obtain_dep ⟨C, S, V, order, gen, iso⟩ := fillₛ two_step_extension_over_l via []
+  haveₛ⟨C, S, V, order, gen, iso⟩ := two_step_extension_over_l via []
   let I := kp_pair_l (ZF.modelsKP (preserves_zf_l order Z gen))
   obtainₛ p from gen.inhabited
-  obtain_dep ⟨i, ic, _, _⟩ := check_map_l order Z gen hp
+  haveₛ⟨i, ic, _, _⟩ := check_map_l order Z gen hp
   have transfer (φ : Formula 1 3) (x : M.Domain) :
       Formula.satisfies ⟨fun n => i ([x, α, ω].get n), fun _ => i x⟩ φ ↔
       Formula.satisfies ⟨fun n => k (j ([x, α, ω].get n)), fun _ => k (j x)⟩ φ :=
@@ -54,12 +55,12 @@ private theoremₛ ol_valid_forces_countable_l (Z d onto)
     .. (valid)
     {B R z} (O) {p} (hp : M.mem p B) (nz : p ≠ z) :
     Ol_force_d ol_valid_body_m B R z p ω T a := by
-  obtain_dep ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, T, ω].get i)
+  haveₛ⟨ρ, hρ, names⟩ := check_env_l Z hp (fun i : Fin 3 => [a, T, ω].get i)
   apply (ol_force_env_l Z ol_valid_body_m ol_valid_body_closed_l ρ hρ).mpr
   refine forces_countable_l O Z d onto ol_valid_body_m ol_valid_body_closed_l ρ
     (fun i => names (.bound i)) hp nz (fun G g gp η vals => ?_)
   let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
-  obtain_dep ⟨j, checks, full, inj⟩ := check_map_l O Z g gp
+  haveₛ⟨j, checks, full, inj⟩ := check_map_l O Z g gp
   haveₛ validE := ol_valid_extension_countable_l via []
   have eq (i : Fin 3) : η.bound i = j ([a, T, ω].get i) := qval_unique_l (vals i) (checks _ _ (hρ i))
   apply (ol_valid_sat_l J (extension_ext_l O Z g) η (.bound 2) (.bound 1) .newest).mpr
@@ -73,7 +74,7 @@ theoremₛ ol_valid_forces_l (Z) ..
     {B R z} (O) {p} (hp nz) :
     Ol_force_d ol_valid_body_m B R z p ω T a := by
   let ρ : Env M 7 := ⟨fun i => [a, T, ω, p, z, R, B].get i, fun _ => p⟩
-  obtain_dep ⟨N, ext, theory, η, transfer, d, onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
+  haveₛ⟨N, ext, theory, η, transfer, d, onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
   have ZN := (theory ZF).mpr Z
   let I := kp_pair_l (ZF.modelsKP Z)
   let J := kp_pair_l (ZF.modelsKP ZN)

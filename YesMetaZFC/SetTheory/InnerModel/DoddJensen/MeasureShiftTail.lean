@@ -29,21 +29,21 @@ theoremₛ inject_l : M.IsSetInjectionFromTo I r.N θ θ := by
 theoremₛ tail_club_l (dt : M.mem δ θ) :
     ∃ D, Oc_club_d θ D ∧ ∀ y, M.mem y D ↔ ∃ i, ¬ M.mem i δ ∧ Rd_entry_d i y r.N := by
   have lim := (r.stage_l Z).limit_l
-  obtain_dep ⟨_,C,cof,norm,ran,read⟩ := r.history.critical_sequence_l Z lim r.tip.1
+  haveₛ⟨_,C,cof,norm,ran,read⟩ := r.history.critical_sequence_l Z lim r.tip.1
   haveₛ c := oc_normal_range_club_l via []
-  obtain_dep ⟨a,at',da⟩ := r.column.2.1 δ dt
+  haveₛ⟨a,at',da⟩ := r.column.2.1 δ dt
   obtainₛ D,q := ⟪y ∈ C | y ∉ a⟫
   have sub : M.MemberSubset D C := fun y h => ((q y).mp h).1
   refine ⟨D,⟨⟨fun y h => c.1.1 y (sub y h),?_⟩,?_⟩,?_⟩
   · intro y yt acc
-    obtain_dep ⟨x,xy,xd⟩ := acc.1
+    haveₛ⟨x,xy,xd⟩ := acc.1
     have u : Oc_acc_d C y := ⟨⟨x,xy,sub x xd⟩,fun z zy =>
       (acc.2 z zy).imp fun v h => ⟨h.1,h.2.1,sub v h.2.2⟩⟩
     exact (q y).mpr ⟨c.1.2 y yt u,fun ya => ((q x).mp xd).2 ((lim.1.mem at').transitive y ya x xy)⟩
   · intro y yt
     have get z (zt : M.mem z θ) (yz : y = z ∨ M.mem y z) (az : a = z ∨ M.mem a z) :
         ∃ x, M.mem x D ∧ M.mem y x := by
-      obtain_dep ⟨x,xc,zx⟩ := c.2 z zt
+      haveₛ⟨x,xc,zx⟩ := c.2 z zt
       have up w (h : w = z ∨ M.mem w z) :=
         h.elim (fun e => e.symm ▸ zx) ((lim.1.mem (c.1.1 x xc)).transitive z zx w)
       exact ⟨x,(q x).mpr ⟨xc,fun xa => KP.mem_irrefl_d k a ((lim.1.mem at').transitive x xa a (up a az))⟩,up y yz⟩
@@ -54,7 +54,7 @@ theoremₛ tail_club_l (dt : M.mem δ θ) :
   · intro y
     refine (q y).trans ⟨?_,?_⟩
     · rintro ⟨yc,ya⟩
-      obtain_dep ⟨i,it,iy⟩ := (read y).mp yc
+      haveₛ⟨i,it,iy⟩ := (read y).mp yc
       have tag := (r.res.2 i y).mpr ⟨it,iy⟩
       exact ⟨i,fun id' => ya (r.inc_l Z id' tag da),tag⟩
     · rintro ⟨i,id',iy⟩
@@ -72,16 +72,16 @@ theoremₛ threshold_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (ran : M.Is
   have root := (r.history.stages _ _ _ _ _ _ r.root).1
   have wb : M.MemberSubset ω B := fun n nw => (ran n).mpr
     ⟨n,r.history.fixed_l Z r.leg r.root.1 (hw.subset_limitOrdinal k root.limit_l n nw)⟩
-  obtain_dep ⟨S,code⟩ := fs_support_graph_l Z hw θ T r.N B
-  obtain_dep ⟨p,term⟩ := r.history.term_l Z hw r.empty r.root r.tip r.leg r.res ran xt
+  haveₛ⟨S,code⟩ := fs_support_graph_l Z hw θ T r.N B
+  haveₛ⟨p,term⟩ := r.history.term_l Z hw r.empty r.root r.tip r.leg r.res ran xt
   obtain ⟨_,fin,pt⟩ := term.bounds_l Z hw
   have bound : ∃ δ, M.mem δ θ ∧ ∀ t, M.mem t p → M.mem t δ ∨ t = δ := by
     by_cases ne : ∃ z, M.mem z p
-    · obtain_dep ⟨δ,dp,top⟩ := fillₛ ZF.finite_max_l via [st.ordinal]
+    · haveₛ⟨δ,dp,top⟩ := ZF.finite_max_l via [st.ordinal]
       balance via []
-    obtain_dep ⟨δ,dt⟩ := st.limit_l.2.1
+    haveₛ⟨δ,dt⟩ := st.limit_l.2.1
     exact ⟨δ,dt,fun t tp => (ne ⟨t,tp⟩).elim⟩
-  obtain_dep ⟨δ,dt,top⟩ := bound
+  haveₛ⟨δ,dt,top⟩ := bound
   refine ⟨δ,dt,?_⟩
   intro i j f g di s move
   haveₛ act := move.action_l via [((r.leg_l Z).base_l Z ux).2.1, r.column]

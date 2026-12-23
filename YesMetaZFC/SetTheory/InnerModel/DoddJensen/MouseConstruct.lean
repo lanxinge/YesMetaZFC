@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreGenerators
 import YesMetaZFC.SetTheory.InnerModel.Relative.SkolemRecovery
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由比较迭代的目标层恢复原鼠模型
 
@@ -21,10 +22,10 @@ theoremₛ Dj_history_d.recover_mouse_l (Z : M.Models ZF)
     Relative.La_d B Y ∧ Relative.La_d B W := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
-  obtain_dep ⟨q, A, β, J, T, H, F, _, pq, _, _, cut, ob, ord, seed, hull, _, iso, inv⟩ :=
+  haveₛ⟨q, A, β, J, T, H, F, _, pq, _, _, cut, ob, ord, seed, hull, _, iso, inv⟩ :=
     h.generator_range_l Z hw ij si sj gen
   have src := (h.stages i a Y W c R si).1
-  obtain_dep ⟨_, _, level⟩ := src.level
+  haveₛ⟨_, _, level⟩ := src.level
   haveₛ hρ := Relative.la_ordinal_l via [src.ordinal.mem gen.1]
   haveₛ hq := Relative.la_transitive_l via [(h.arrow_function_l ij si sj).output_mem_of_pairMember pq]
   haveₛ hA := Relative.la_cut_l via []
@@ -38,7 +39,7 @@ theoremₛ Dj_history_d.recover_mouse_l (Z : M.Models ZF)
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ y, M.mem y A ∧ Rd_entry_d y x F := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨W', hW', read⟩ := Relative.la_separation_l B K₀ tr φ η (by rowₛ) hY
+  haveₛ⟨W', hW', read⟩ := Relative.la_separation_l B K₀ tr φ η (by rowₛ) hY
   have eq : W' = W := by
     apply Z.1.eq_of_same_members
     intro x
@@ -47,7 +48,7 @@ theoremₛ Dj_history_d.recover_mouse_l (Z : M.Models ZF)
     · rintro ⟨_, y, hy, yx⟩
       balance [h.measure_iff_l, cut.1]
     · intro hx
-      obtain_dep ⟨y, yx⟩ := iso.onto x (sub x hx)
+      haveₛ⟨y, yx⟩ := iso.onto x (sub x hx)
       have xy := (inv x y).mp yx
       balance [cut.2, h.arrow_function_l, h.measure_iff_l]
   balance via []
@@ -61,7 +62,7 @@ theoremₛ Dj_key_d.recover_l (Z) {ω κ F D X U a ρ q s B b C S}
     (cL : Relative.La_d B C) (sL : Relative.La_d B S) : Relative.La_d B s := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
-  obtain_dep ⟨oa, _, _, _, α, L, Q, G, K, V, z, f, A, P, c, R, gen, suc, rec, zero, ij, atₛ, _, cutₛ, hA⟩ := key
+  haveₛ⟨oa, _, _, _, α, L, Q, G, K, V, z, f, A, P, c, R, gen, suc, rec, zero, ij, atₛ, _, cutₛ, hA⟩ := key
   have aL : Relative.La_d B A := by
     rcases KP.ordinal_trichotomy_l k oa ob with eq | lt | gt
     · exact (ja_value_unique_l K₀ (eq ▸ hA) hC).symm ▸ cL
@@ -72,7 +73,7 @@ theoremₛ Dj_key_d.recover_l (Z) {ω κ F D X U a ρ q s B b C S}
       ⟨by balance [cut.2, ja_value_mono_l] , fun h => (cut.1 x h).2⟩)
   haveₛ pL := Relative.la_cut_l via []
   have it := (dj_history0_iff_l k).mp rec
-  obtain_dep ⟨_, _, at₀⟩ := it.root_at_l ⟨κ, suc.predecessor_mem⟩ zero
+  haveₛ⟨_, _, at₀⟩ := it.root_at_l ⟨κ, suc.predecessor_mem⟩ zero
   obtain ⟨xL, uL⟩ := fillₛ it.recover_mouse_l via [gen.1]
   have dL := Relative.la_ordinal_l B K₀ tr (it.stages z D X U _ _ at₀).1.ordinal
   balance [Relative.la_closed_l, rd_triple_value_l, Z.1]
@@ -85,12 +86,12 @@ theoremₛ Dj_mouse_lt_d.construct_from_iterate_l (Z) {ω s t} (hw)
       Rd_triple_d v κ C W ∧ Dj_mouse_construct_d v s := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
-  obtain_dep ⟨κ, F, l, r, _, ⟨D, X, U, sx, m, _, a, ρ, u, sxk, kx⟩, mt, lt⟩ := h
-  obtain_dep ⟨E, Y, W, ty, _, _, b, σ, v, tyk, ky⟩ := mt
+  haveₛ⟨κ, F, l, r, _, ⟨D, X, U, sx, m, _, a, ρ, u, sxk, kx⟩, mt, lt⟩ := h
+  haveₛ⟨E, Y, W, ty, _, _, b, σ, v, tyk, ky⟩ := mt
   have le : a = b ∨ M.mem a b := ((dj_tuple_lt_read_l sxk tyk).mp lt).elim Or.inr (fun h => .inl h.1)
   have ab : M.MemberSubset a b := le.elim (fun eq => eq ▸ fun _ h => h) (ky.1.transitive a)
-  obtain_dep ⟨ob, _, _, _, β, L', Q', G', K', V', _, _, C, S, d, T, _, suc', rec', _, _, atₜ, _, cutₜ, hC⟩ := ky
-  obtain_dep ⟨w, wC⟩ := pc_triple_exists_l k κ C S
+  haveₛ⟨ob, _, _, _, β, L', Q', G', K', V', _, _, C, S, d, T, _, suc', rec', _, _, atₜ, _, cutₜ, hC⟩ := ky
+  haveₛ⟨w, wC⟩ := pc_triple_exists_l k κ C S
   obtainₛ B from ZF.tc_exists_l (kp_pair_l k) Z w
   obtain ⟨_, cB, sB⟩ := rd_triple_mem_l wC hB.1 hB.2.1
   have known {x : M.Domain} (hx : M.mem x B) := Relative.la_transitive_l B K₀ hB.1 (Relative.la_seed_l B K₀) hx

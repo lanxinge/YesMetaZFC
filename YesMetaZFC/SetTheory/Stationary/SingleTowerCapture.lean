@@ -22,20 +22,20 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       M.IsUnionOf U c ∧ M.MemberSubset K U ∧ M.IsSetFunctionFromTo I E ω U ∧
       ∀ n D e, Rd_entry_d n D A → Rd_entry_d n e E →
         Sp_inter_d D K e ∧ ∀ x, M.mem x c → Ch_capture_d e x := by
-  obtain_dep ⟨κ,K,U,T,C,Q,B,hκ,mκ,rankK,aK,pow,space,prod,fb,table⟩ :=
+  haveₛ⟨κ,K,U,T,C,Q,B,hκ,mκ,rankK,aK,pow,space,prod,fb,table⟩ :=
     bh_woodin_club_table_l zC hw woodin rank a₀.1.1 fn predense
-  obtain_dep ⟨_,_,_,_,regδ,_,_,_⟩ := woodin
+  haveₛ⟨_,_,_,_,regδ,_,_,_⟩ := woodin
   have limδ := regδ.isLimitOrdinal
   have limκ := (mκ.regular_l I Z).isLimitOrdinal
-  obtain_dep ⟨d,f,fd,ff,pairRead⟩ := cl_pair_maps_l Z prod
-  obtain_dep ⟨E,ef,er⟩ := ZF.fseq_compose_l I Z fd fb
-  obtain_dep ⟨F,ff',fr⟩ := ZF.fseq_compose_l I Z ff fb
+  haveₛ⟨d,f,fd,ff,pairRead⟩ := cl_pair_maps_l Z prod
+  haveₛ⟨E,ef,er⟩ := ZF.fseq_compose_l I Z fd fb
+  haveₛ⟨F,ff',fr⟩ := ZF.fseq_compose_l I Z ff fb
   have read n D e h (nD : Rd_entry_d n D A) (ne : Rd_entry_d n e E) (nh : Rd_entry_d n h F) :
       Sp_inter_d D K e ∧ M.IsSetFunctionFromTo I h T U ∧
       ∀ X, Bh_elem_d I ω U X → M.CardinalLessOrEqual I X ω → M.mem κ X → M.mem e X →
         Fs_closed_d I ω h X → Bh_extension_d I ω κ K U e X := by
     chaseₛ [fb] at n as ⟨p,_,np⟩
-    obtain_dep ⟨e',h',pair,cut,fn',good⟩ := table n D p nD np
+    haveₛ⟨e',h',pair,cut,fn',good⟩ := table n D p nD np
     have ⟨de,fh⟩ := pairRead p e' h' (by chaseₛ) pair
     have eEq := ef.1.2 n e' e ((er.2 n e').mpr ⟨p,np,de⟩) ne
     have fEq := ff'.1.2 n h' h ((fr.2 n h').mpr ⟨p,np,fh⟩) nh
@@ -45,15 +45,15 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       ∀ X, Bh_elem_d I ω U X → M.CardinalLessOrEqual I X ω → M.mem κ X → M.mem e X →
         Fs_closed_d I ω f X → Bh_extension_d I ω κ K U e X := by
     chaseₛ [fn] at n as ⟨D,_,nD⟩
-    obtain_dep ⟨cut,fn',good⟩ := read n D e f nD ne nf
+    haveₛ⟨cut,fn',good⟩ := read n D e f nD ne nf
     exact ⟨fn', (fun x hx => ((cut x).mp hx).1 : M.MemberSubset e K),good⟩
   have cut n D e (nD : Rd_entry_d n D A) (ne : Rd_entry_d n e E) : Sp_inter_d D K e := by
     chaseₛ
-  obtain_dep ⟨l,R,model,rel⟩ := smdl_membership_l I Z ⟨K,(pow K).mpr (fun _ h => h)⟩
-  obtain_dep ⟨u,C',Q',L,S,G,skolem⟩ := ssk_exists_l I zC hw l model.2.1
+  haveₛ⟨l,R,model,rel⟩ := smdl_membership_l I Z ⟨K,(pow K).mpr (fun _ h => h)⟩
+  haveₛ⟨u,C',Q',L,S,G,skolem⟩ := ssk_exists_l I zC hw l model.2.1
   have trK := v_transitive_l I rankK
   have low : M.MemberSubset K U := fun x hx => (pow x).mpr (trK x hx)
-  obtain_dep ⟨_,Xa,Sa,ua,statA⟩ := a₀.1
+  haveₛ⟨_,Xa,Sa,ua,statA⟩ := a₀.1
   haveₛ xaK := ft_support_rank_l via [Z]
   obtainₛ P, power := ⟪𝒫(U)⟫
   obtainₛ c, sep := ⟪x ∈ P |
@@ -64,19 +64,19 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
     (sep x).trans (and_congr (power x) Iff.rfl)
   have meets f₀ (test₀ : M.IsSetFunctionFromTo I f₀ T U) : ∃ x, M.mem x c ∧ Fs_closed_d I ω f₀ x := by
     let p : Fin 9 → M.Domain := fun i => [ω,κ,K,E,F,L,G,Xa,f₀].get i
-    obtain_dep ⟨B,finite,params⟩ := ZF.finite_params_l I Z hw p
-    obtain_dep ⟨χ,H,reg,above,hered,bH⟩ := ZFC.h_cover_l I zC hw B
+    haveₛ⟨B,finite,params⟩ := ZF.finite_params_l I Z hw p
+    haveₛ⟨χ,H,reg,above,hered,bH⟩ := ZFC.h_cover_l I zC hw B
     have trans := ZF.h_transitive_l I Z hered
     have inB i : M.mem (p i) B := (params (p i)).mpr ⟨i,rfl⟩
-    obtain_dep ⟨m,R,base,relH⟩ := smdl_membership_l I Z ⟨ω,trans B bH ω (inB 0)⟩
-    obtain_dep ⟨X,d,Q',sx,ex,bX,countX,t,ta,traceA⟩ := ch_stationary_initial_l I zC hw base
+    haveₛ⟨m,R,base,relH⟩ := smdl_membership_l I Z ⟨ω,trans B bH ω (inB 0)⟩
+    haveₛ⟨X,d,Q',sx,ex,bX,countX,t,ta,traceA⟩ := ch_stationary_initial_l I zC hw base
       (trans B bH) (ZF.finite_countable_l I Z hw finite)
       (trans Xa (trans B bH Xa (inB 7))) ⟨statA,a₀.2⟩
-    obtain_dep ⟨Y,elem,countY,keep,capture⟩ := ct_fixed_capture_l zC hw limκ rankK pow ⟨model,rel⟩ skolem
+    haveₛ⟨Y,elem,countY,keep,capture⟩ := ct_fixed_capture_l zC hw limκ rankK pow ⟨model,rel⟩ skolem
       ef ff' ready reg above hered ⟨m,R,d,Q',⟨base,relH⟩,sx,ex⟩ countX
       (by rowₛ [bX _ (inB 0), bX _ (inB 1), bX _ (inB 2), bX _ (inB 3), bX _ (inB 4), bX _ (inB 5), bX _ (inB 6)])
-    obtain_dep ⟨n,R',e,T',modelY,subY,elemY⟩ := elem
-    obtain_dep ⟨x,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z) U Y
+    haveₛ⟨n,R',e,T',modelY,subY,elemY⟩ := elem
+    haveₛ⟨x,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z) U Y
     have xy : M.MemberSubset x Y := fun v h => ((trace v).mp h).1
     have xu : M.MemberSubset x U := fun v h => ((trace v).mp h).2
     obtainₛ j from countY
@@ -88,7 +88,7 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       hit.2.2 z hz v hv ((keep.2 Xa xaK (bX Xa (inB 7)) v ((ua v).mpr ⟨z,hz,hv⟩)).mp (xy v hx))⟩
     have reads i e (ie : Rd_entry_d i e E) : Ch_capture_d e x := by
       chaseₛ [ff'] at i as ⟨f,_,if₀⟩
-      obtain_dep ⟨b,be,bY,t,bt,h⟩ := capture i e ie
+      haveₛ⟨b,be,bY,t,bt,h⟩ := capture i e ie
       have bK := (ready i e f ie if₀).2.1 b be
       exact_pack ⟨b,be,(trace b).mpr ⟨bY,low b bK⟩,t,bt,fun v hv => (trace v).mpr ⟨h.1 v hv,
         by balance [low, trK]⟩,h.2.1,fun z hz v hv hx => h.2.2 z hz v hv (xy v hx)⟩
@@ -96,16 +96,16 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
       mh_trace_closed_l zC hw reg above hered modelY subY elemY (keep.1 _ (bX _ (inB 8)))
         (fn0_of_function_l (ZF.modelsKP Z) test₀) trace⟩
   obtainₛ v, constant, _ := ⟪T ↦ K⟫ using I via ((pow K).mpr (fun _ h => h))
-  obtain_dep ⟨x,hx,_⟩ := meets v constant
+  haveₛ⟨x,hx,_⟩ := meets v constant
   have stat : Fs_stationary_d I ω U T c := ⟨space,fun x hx => ((law x).mp hx).1,⟨x,hx⟩,meets⟩
   have uc := stat.union_l I Z hw
   haveₛ hvU := v_power_mem_l via [ZF.v_mem_l I Z rankK rank hκ]
   have cv := v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun x hx => (power x).mpr ((law x).mp hx).1)
   have below : Ft_le_d c a := ⟨U,Xa,uc,ua,fun v hv => low v (trK Xa xaK v hv),fun x hx => by
-    obtain_dep ⟨t,ta,hit⟩ := ((law x).mp hx).2.2.1
+    haveₛ⟨t,ta,hit⟩ := ((law x).mp hx).2.2.1
     exact ⟨t,ta,fun v => ⟨fun hv => ⟨hit.1 v hv,(ua v).mpr (hit.2.1 v hv)⟩,fun ⟨vx,vu⟩ => by
-      obtain_dep ⟨z,za,vz⟩ := (ua v).mp vu
+      haveₛ⟨z,za,vz⟩ := (ua v).mp vu
       balance [hit.2.2]⟩⟩⟩
   exact_pack ⟨κ,K,c,E,U,hκ,rankK,⟨⟨cv,U,T,uc,stat⟩,fun x hx => ((law x).mp hx).2.1⟩,below,uc,low,ef,
     fun n D e nd ne => ⟨cut n D e nd ne,fun x hx => ((law x).mp hx).2.2.2 n e ne⟩⟩
@@ -116,8 +116,8 @@ private theoremₛ ct_capture_compatible_l {ω δ κ V K U c e b} (hw rank) (ran
     (points : ∀ x, M.mem x c → Ch_capture_d e x) (compat : Ct_compatible_d I ω V c b)
     (legal : ∀ s, M.mem s e → Ct_cond_d I ω V s) :
     ∃ s, M.mem s e ∧ Ct_compatible_d I ω V b s := by
-  obtain_dep ⟨r,hr,rc,rb⟩ := compat
-  obtain_dep ⟨s,B,se,hB,sub,Br,Bs⟩ := ft_capture_lower_l zC hw rank rankK inside uc cover hr.1 rc
+  haveₛ⟨r,hr,rc,rb⟩ := compat
+  haveₛ⟨s,B,se,hB,sub,Br,Bs⟩ := ft_capture_lower_l zC hw rank rankK inside uc cover hr.1 rc
     (fun _ _ q hq _ => points q hq) (fun s hs => (legal s hs).1)
   exact_pack ⟨s,se,B,⟨hB,fun z hz => hr.2 z (sub z hz)⟩,ft_le_trans_l Z.1 Br rb,Bs⟩
 
@@ -132,20 +132,19 @@ theoremₛ ct_woodin_antichains_l {ω δ V P R F A a} (hw woodin rank) (carrier 
   have predense n D (nD : Rd_entry_d n D F) : Ct_predense_d I ω V D := by
     intro b hb
     have bP := (carrier b).mpr hb
-    obtain_dep ⟨s,hs,r,hr,rs⟩ := (maximal n D nD).2 b bP (nz b bP)
+    haveₛ⟨s,hs,r,hr,rs⟩ := (maximal n D nD).2 b bP (nz b bP)
     exact_pack ⟨s,hs,(carrier s).mp ((maximal n D nD).1.1 s hs).1,r,(carrier r).mp hr.1,
       ((order r b).mp hr.2.2).2.2,((order r s).mp rs).2.2⟩
-  obtain_dep ⟨κ,K,c,E,U,hκ,rK,hc,ca,uc,cover,ef,points⟩ :=
-    (fillₛ ct_woodin_capture_l via [(carrier a).mp ha])
+  haveₛ⟨κ,K,c,E,U,hκ,rK,hc,ca,uc,cover,ef,points⟩ := ct_woodin_capture_l via [(carrier a).mp ha]
   have cP := (carrier c).mpr hc
   refine_pack ⟨κ,K,c,hκ,rK,cP,(order c a).mpr ⟨cP,ha,ca⟩,fun n D b nD hb compat => ?_⟩
   chaseₛ [ef] at n as ⟨e,_,ne⟩
-  obtain_dep ⟨cut,captures⟩ := points n D e nD ne
-  obtain_dep ⟨r,hr,rb⟩ := compat
+  haveₛ⟨cut,captures⟩ := points n D e nD ne
+  haveₛ⟨r,hr,rb⟩ := compat
   have common : Ct_compatible_d I ω V c b := ⟨r,(carrier r).mp hr.1,
     ((order r c).mp hr.2.2).2.2,((order r b).mp rb).2.2⟩
   have legal s (hs : M.mem s e) := (carrier s).mp ((maximal n D nD).1.1 s ((cut s).mp hs).2).1
-  obtain_dep ⟨s,hs,t,tcond,tb,ts⟩ := ct_capture_compatible_l zC hw rank rK (fun s hs => ((cut s).mp hs).1)
+  haveₛ⟨s,hs,t,tcond,tb,ts⟩ := ct_capture_compatible_l zC hw rank rK (fun s hs => ((cut s).mp hs).1)
     uc cover captures common legal
   have ht := (carrier t).mpr tcond
   have bP := ((maximal n D nD).1.1 b hb).1
@@ -166,15 +165,14 @@ theoremₛ ct_generic_capture_l {ω δ V P R F A a} (hw woodin rank carrier orde
   obtainₛ B, sep := ⟪c ∈ P |
     Ft_le_d(c, a) ∧ ∃ κ K E U, κ ∈ δ ∧ v_sat_l(κ, K) ∧ Formula.satisfies_isUnion_iff(U, c) ∧ K ⊆ U ∧ E :[_] ω ⟶ U ∧ ∀ n D e,
       rd_entry0_sat_l(n, D, F) → rd_entry0_sat_l(n, e, E) → Sp_inter_d(D, K, e) ∧ ∀ x ∈ c, Ch_capture_d(e, x)⟫ using I
-  obtain_dep ⟨c,gc,cb⟩ := generic.meets a ga B (by
+  haveₛ⟨c,gc,cb⟩ := generic.meets a ga B (by
     intro b hb
-    obtain_dep ⟨κ,K,c,E,U,hκ,rK,hc,cb,uc,cover,ef,points⟩ :=
-      (fillₛ ct_woodin_capture_l via [(carrier b).mp hb.1])
+    haveₛ⟨κ,K,c,E,U,hκ,rK,hc,cb,uc,cover,ef,points⟩ := ct_woodin_capture_l via [(carrier b).mp hb.1]
     have cp := (carrier c).mpr hc
     exact ⟨c,⟨cp,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ cp),(order c b).mpr ⟨cp,hb.1,cb⟩⟩,
       (sep c).mpr ⟨cp,⟨ft_le_trans_l Z.1 cb ((order b a).mp hb.2.2).2.2,
         κ,K,E,U,hκ,rK,uc,cover,ef,points⟩⟩⟩)
-  obtain_dep ⟨ca,κ,K,E,U,hκ,rK,uc,cover,ef,points⟩ := ((sep c).mp cb).2
+  haveₛ⟨ca,κ,K,E,U,hκ,rK,uc,cover,ef,points⟩ := ((sep c).mp cb).2
   balance via []
 
 end YesMetaZFC.SetTheory.Stationary

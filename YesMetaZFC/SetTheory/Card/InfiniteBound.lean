@@ -33,8 +33,8 @@ theoremₛ infinite_union_two_l (hZF) {ω κ X Y U} (hω hκ hX hY)
   obtainₛ G from hY
   have hwκ := hω.subset_limitOrdinal (ZF.modelsKP hZF)
     (infiniteCardinal_isLimitOrdinal hZF I hω (omega_cardinal_l I hZF hω) hκ)
-  obtain_dep ⟨e, he, heω⟩ := hω.1.1
-  obtain_dep ⟨l, hl, hlω⟩ := hω.1.2 e heω
+  haveₛ⟨e, he, heω⟩ := hω.1.1
+  haveₛ⟨l, hl, hlω⟩ := hω.1.2 e heω
   have hne : e ≠ l := by intro hh; subst l; exact he e hl.predecessor_mem
   letₛ W := ⟪κ × κ⟫ using I
   let ρ : Env M 5 := ((((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push X).push e).push l

@@ -16,7 +16,7 @@ variable (hw : M.IsOmega ω) (sq : M.IsCartesianProduct I Q κ κ)
 include d
 
 theoremₛ stages_l : Dj_stage_d κ X U ∧ Dj_stage_d δ Y V := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,rec,_,src,dst,_⟩ := d.leg
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,rec,_,src,dst,_⟩ := d.leg
   have h := (dj_history0_iff_l k).mp rec
   exact ⟨(h.stages _ _ _ _ _ _ src).1,(h.stages _ _ _ _ _ _ dst).1⟩
 
@@ -60,9 +60,9 @@ include d hw sq agree
 
 theoremₛ extend_l {L D W p A} (cc : Dj_cc_d ω κ U) (present : Dj_present_d k Λ κ L U δ D W p A) :
     ∃ G T F, Dj_pool_d Λ κ A G ∧ Dj_extension_d k ω κ X U δ Y V j A G T F := by
-  obtain_dep ⟨G, pool⟩ := dj_pool_exists_l Z d.host A
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,hist,zero,first,last,map⟩ := d.leg
-  obtain_dep ⟨T,F,raw⟩ := ((dj_history0_iff_l k).mp hist).external_map_l C hw zero first last map
+  haveₛ⟨G, pool⟩ := dj_pool_exists_l Z d.host A
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,hist,zero,first,last,map⟩ := d.leg
+  haveₛ⟨T,F,raw⟩ := ((dj_history0_iff_l k).mp hist).external_map_l C hw zero first last map
     cc (fun g hg => ((pool.2 g).mp hg).1)
   exact ⟨G,T,F,pool,d.extension_l Z hw sq agree present pool raw⟩
 

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CaptureStep
 import YesMetaZFC.SetTheory.Stationary.CaptureUnion
 import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一秩界上的实际可数捕获链 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -29,7 +30,7 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     ∃ Y, Bh_elem_d I ω H Y ∧ M.CardinalLessOrEqual I Y ω ∧ Ch_keep_d K X Y ∧
       ∀ n e, Rd_entry_d n e D → Ch_capture_d e Y := by
   let p : Fin 7 → M.Domain := fun i => [ω,κ,K,D,F,L,G].get i
-  obtain_dep ⟨B,_,memB⟩ := ZF.finite_params_l I Z hw p
+  haveₛ⟨B,_,memB⟩ := ZF.finite_params_l I Z hw p
   have bX : M.MemberSubset B X := fun x hx => by
     obtain ⟨i,rfl⟩ := (memB x).mp hx
     exact inside i
@@ -39,7 +40,7 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     (sep y).trans (⟨And.right,fun h => ⟨(hP y).mpr (h.1.subset_l I),h⟩⟩)
   have advance n x (hn : M.mem n ω) (hx : M.mem x A) : ∃ y e, M.mem y A ∧ Rd_entry_d n e D ∧
       Ch_keep_d K x y ∧ Ch_capture_d e y := by
-    obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,small,params⟩ := (state x).mp hx
+    haveₛ⟨⟨c,R,d,S',model,sub,elem⟩,small,params⟩ := (state x).mp hx
     have inX i := params (p i) ((memB (p i)).mpr ⟨i,rfl⟩)
     haveₛ hnX := mh_natural_mem_l via []
     chaseₛ [ed] at n as ⟨e,_,en⟩
@@ -47,8 +48,8 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     have ht := ZF.h_transitive_l I Z hH
     have eX := mh_function_value_mem_l Z hw ht model sub elem (inX 3) hnX (fn0_of_function_l (ZF.modelsKP Z) ed) en
     have fX := mh_function_value_mem_l Z hw ht model sub elem (inX 4) hnX (fn0_of_function_l (ZF.modelsKP Z) ff) fn
-    obtain_dep ⟨f₀,subE,good⟩ := table n e f en fn
-    obtain_dep ⟨y,c',T',sy,ey,xy,small',capture,keep⟩ := cp_club_step_l zC hw regular above hH model sub elem
+    haveₛ⟨f₀,subE,good⟩ := table n e f en fn
+    haveₛ⟨y,c',T',sy,ey,xy,small',capture,keep⟩ := cp_club_step_l zC hw regular above hH model sub elem
       limit rank pow low skolem f₀ subE good (inX 0) (inX 1) (inX 2) eX fX (inX 5) (inX 6) small
     exact_pack ⟨y,e,(state y).mpr ⟨⟨c,R,c',T',model,sy,ey⟩,small',fun a ha => xy a (params a ha)⟩,en,⟨xy,keep⟩,capture⟩
   obtainₛ J, prod := ⟪ω × A⟫ using I
@@ -63,16 +64,16 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
       kpair0_sat_l Z.1,KP.succ0_sat_l Z.1,ch_keep_sat_l,rd_entry0_sat_l Z.1,ch_capture_sat_l,
       Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨N,hN,move⟩ := ZFC.uniformize_formula_l I zC step τ (X := J) (Y := J) (by
+  haveₛ⟨N,hN,move⟩ := ZFC.uniformize_formula_l I zC step τ (X := J) (Y := J) (by
     intro r hr
-    obtain_dep ⟨n,hn,x,hx,pair⟩ := (prod r).mp hr
-    obtain_dep ⟨j,nj,hj⟩ := hw.1.2 n hn
-    obtain_dep ⟨y,e,hy,ne,keep,cap⟩ := advance n x hn hx
-    obtain_dep ⟨s,ps⟩ := (I).total j y
+    haveₛ⟨n,hn,x,hx,pair⟩ := (prod r).mp hr
+    haveₛ⟨j,nj,hj⟩ := hw.1.2 n hn
+    haveₛ⟨y,e,hy,ne,keep,cap⟩ := advance n x hn hx
+    haveₛ⟨s,ps⟩ := (I).total j y
     exact ⟨s,(prod s).mpr ⟨j,hj,y,hy,ps⟩,(read r s).mpr ⟨n,j,x,y,e,pair,ps,nj,keep,ne,cap⟩⟩)
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨r₀,root⟩ := (I).total o X
-  obtain_dep ⟨g,hg,zero,next⟩ := ZFC.iterate_l I Z hw hN ((prod r₀).mpr ⟨o,ho,X,(state X).mpr ⟨elementary,count,bX⟩,root⟩)
+  haveₛ⟨g,hg,zero,next⟩ := ZFC.iterate_l I Z hw hN ((prod r₀).mpr ⟨o,ho,X,(state X).mpr ⟨elementary,count,bX⟩,root⟩)
   have index : ∀ i, M.mem i ω → ∃ r x, Rd_entry_d i r g ∧ KPair_d M r i x := by
     apply hw.induction
     · obtainₛ B, sep := ⟪j ∈ ω | ∃ r x, rd_entry0_sat_l(j, r, g) ∧ KPair_d(r, j, x)⟫
@@ -82,27 +83,27 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
       subst e
       exact ⟨r₀,X,zero o empty,root⟩
     · intro i hi ih j succ
-      obtain_dep ⟨r,x,ir,pr⟩ := ih
-      obtain_dep ⟨s,_,js⟩ := hg.2.2 j (by
-        obtain_dep ⟨k,hk,hwk⟩ := hw.1.2 i hi
+      haveₛ⟨r,x,ir,pr⟩ := ih
+      haveₛ⟨s,_,js⟩ := hg.2.2 j (by
+        haveₛ⟨k,hk,hwk⟩ := hw.1.2 i hi
         balance [hk.eq])
-      obtain_dep ⟨n,k,x',y,e,rp,sp,nk,_,_,_⟩ := (read r s).mp (move r s (next i j r s succ ir js))
+      haveₛ⟨n,k,x',y,e,rp,sp,nk,_,_,_⟩ := (read r s).mp (move r s (next i j r s succ ir js))
       obtain ⟨rfl,_⟩ := kpair_injective_l M rp pr
       exact ⟨s,y,js,(nk.eq Z.1 succ) ▸ sp⟩
-  obtain_dep ⟨l,r,fl,fr,pairRead⟩ := cl_pair_maps_l Z prod
-  obtain_dep ⟨f,hf,rec⟩ := ZF.fseq_compose_l I Z fr hg
+  haveₛ⟨l,r,fl,fr,pairRead⟩ := cl_pair_maps_l Z prod
+  haveₛ⟨f,hf,rec⟩ := ZF.fseq_compose_l I Z fr hg
   have row i x (edge : Rd_entry_d i x f) : ∃ r, Rd_entry_d i r g ∧ KPair_d M r i x := by
-    obtain_dep ⟨r,y,ir,pr⟩ := index i (by chaseₛ)
+    haveₛ⟨r,y,ir,pr⟩ := index i (by chaseₛ)
     have rx := (pairRead r i y (by chaseₛ) pr).2
     have eq := hf.1.2 i y x ((rec.2 i y).mpr ⟨r,ir,rx⟩) edge
     exact ⟨r,ir,eq ▸ pr⟩
   have adj i j x y (succ : M.SuccessorOf j i) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) :
       Ch_keep_d K x y ∧ ∀ e, Rd_entry_d i e D → Ch_capture_d e y := by
-    obtain_dep ⟨r,ir,pr⟩ := row i x ix
-    obtain_dep ⟨s,js,ps⟩ := row j y jy
-    obtain_dep ⟨n,k,x',y',e,rp,sp,_,keep,de,cap⟩ := (read r s).mp (move r s (next i j r s succ ir js))
-    obtain_dep ⟨en,ex⟩ := kpair_injective_l M rp pr
-    obtain_dep ⟨ek,ey⟩ := kpair_injective_l M sp ps
+    haveₛ⟨r,ir,pr⟩ := row i x ix
+    haveₛ⟨s,js,ps⟩ := row j y jy
+    haveₛ⟨n,k,x',y',e,rp,sp,_,keep,de,cap⟩ := (read r s).mp (move r s (next i j r s succ ir js))
+    haveₛ⟨en,ex⟩ := kpair_injective_l M rp pr
+    haveₛ⟨ek,ey⟩ := kpair_injective_l M sp ps
     subst n x' k y'
     exact ⟨keep,fun e' de' => ed.1.2 i e e' de de' ▸ cap⟩
   let φ : BinarySchema 1 := { code := closedₛ set! (Y X K) ⟪⌜ch_keep_m⌝ₚ(K, X, Y)⟫ }
@@ -110,19 +111,19 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
   have keepSat x y : φ.denote ξ x y ↔ Ch_keep_d K x y := readₛ ch_keep_sat_l _ ..
   have keep i j x y (ij : M.mem i j) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) : Ch_keep_d K x y :=
     (keepSat x y).mp (ZF.rel_chain_l I Z φ ξ hw hf (fun x y u _ _ _ xy yu => by
-      obtain_dep ⟨a,b⟩ := (keepSat x y).mp xy
-      obtain_dep ⟨c,d⟩ := (keepSat y u).mp yu
+      haveₛ⟨a,b⟩ := (keepSat x y).mp xy
+      haveₛ⟨c,d⟩ := (keepSat y u).mp yu
       exact (keepSat x u).mpr ⟨fun i hi => c i (a i hi),fun p hp hx i hi =>
         (d p hp (a p hx) i hi).trans (b p hp hx i hi)⟩)
       (fun i j x y succ ix jy => (keepSat x y).mpr (adj i j x y succ ix jy).1) i j x y ij ix jy)
-  obtain_dep ⟨W,Y,range,union,elem,countY⟩ := bh_chain_union_l I zC hw hf
+  haveₛ⟨W,Y,range,union,elem,countY⟩ := bh_chain_union_l I zC hw hf
     (fun _ x hx => let h := (state x).mp (by chaseₛ); ⟨h.1,h.2.1⟩)
     (fun i j x y ij ix jy => (keep i j x y ij ix jy).1)
   have preserve i x (ix : Rd_entry_d i x f) : Ch_keep_d K x Y := by
     have into : M.MemberSubset x Y := fun p hp => (union p).mpr ⟨x,(range x).mpr ⟨i,ix⟩,hp⟩
     refine ⟨into,fun a ha haX p hp => ⟨fun h => ?_,into p⟩⟩
-    obtain_dep ⟨y,hy,py⟩ := (union p).mp h
-    obtain_dep ⟨j,jy⟩ := (range y).mp hy
+    haveₛ⟨y,hy,py⟩ := (union p).mp h
+    haveₛ⟨j,jy⟩ := (range y).mp hy
     rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare i (by chaseₛ)
       j (by chaseₛ) with eq | ij | ji
     · have eq := Z.1.eq_of_same_members i j eq
@@ -131,14 +132,14 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     · exact (keep j i y x ji jy ix).1 p py
   have first := (rec.2 o X).mpr ⟨r₀,zero o empty,(pairRead r₀ o X (by chaseₛ) root).2⟩
   refine ⟨Y,elem,countY,preserve o X first,fun i e ie => ?_⟩
-  obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i (by chaseₛ)
+  haveₛ⟨j,succ,hj⟩ := hw.1.2 i (by chaseₛ)
   chaseₛ [hf] at i as ⟨x,_,ix⟩
   chaseₛ [hf] at j as ⟨y,_,jy⟩
-  obtain_dep ⟨b,hb,by',t,ht,hit⟩ := (adj i j x y succ ix jy).2 e ie
+  haveₛ⟨b,hb,by',t,ht,hit⟩ := (adj i j x y succ ix jy).2 e ie
   have py := preserve j y jy
   chaseₛ as bK : M.mem b K
-  obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,_,_⟩ := (state y).mp (by chaseₛ)
-  obtain_dep ⟨A,hAy,unionB⟩ := mh_union_l zC hw regular above hH model sub elem by'
+  haveₛ⟨⟨c,R,d,S',model,sub,elem⟩,_,_⟩ := (state y).mp (by chaseₛ)
+  haveₛ⟨A,hAy,unionB⟩ := mh_union_l zC hw regular above hH model sub elem by'
   haveₛ aK := ft_support_rank_l via [Z]
   exact_pack ⟨b,hb,py.1 b by',t,ht,fun v hv => py.1 v (hit.1 v hv),hit.2.1,
     fun z hz v hv hY => hit.2.2 z hz v hv ((py.2 A aK hAy v ((unionB v).mpr ⟨z,hz,hv⟩)).mp hY)⟩

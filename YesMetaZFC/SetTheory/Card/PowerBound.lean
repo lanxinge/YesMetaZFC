@@ -16,7 +16,7 @@ theoremₛ ordinal_small_bound_l (hZF : M.Models ZF) {X κ} (hκ : M.IsOrdinal �
   have bij : M.IsSetBijectionFromTo I F X S := ⟨⟨⟨hf.1.1, hf.1.2.1, fun x hx =>
     (hf.1.2.2 x hx).imp fun y hy => ⟨(hs y).mpr ⟨x, hy.2⟩, hy.2⟩⟩, hf.2⟩,
       fun y hy => ((hs y).mp hy).imp fun x hx => ⟨by chaseₛ, hx⟩⟩
-  obtain_dep ⟨R, μ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ sub
+  haveₛ⟨R, μ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I hκ sub
   have hm := ht.isOrdinal hZF I ho
   have eq := (show M.Equinumerous I X S from ⟨F, bij⟩).trans hZF I (ht.equinumerous hZF I ho)
   rcases KP.ordinal_trichotomy_l (modelsKP hZF) hm hκ with same | hμκ | hκμ
@@ -55,7 +55,7 @@ theoremₛ strong_power_bound_l (hZF) {κ X μ P}
     (hκ : M.IsStrongLimitCardinal I κ) (hμ : M.mem μ κ) (hX : M.CardinalLessOrEqual I X μ)
     (hP) : ∃ ν, M.mem ν κ ∧ M.CardinalLessOrEqual I P ν := by
   letₛ Q := ⟪𝒫(μ)⟫
-  obtain_dep ⟨ν, hν, g, hg⟩ := ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 μ hμ Q hQ)
+  haveₛ⟨ν, hν, g, hg⟩ := ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 μ hμ Q hQ)
   obtainₛ f from hX
   obtainₛ k from power_injection_l I hZF hP hQ hf
   exact ⟨ν, hν, exists_compositionInjection hZF I hk hg⟩

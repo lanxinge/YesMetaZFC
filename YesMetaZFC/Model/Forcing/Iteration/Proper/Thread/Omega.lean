@@ -42,10 +42,10 @@ theoremₛ row_pr_omega_thread_l {ω δ F G b U χ H N w v α B R D V p τ K}
         Entry_d M γ C F → Entry_d M γ T G → KPair_d M y q σ → Row_cut_lower_d I α B R b D N τ p γ T q := by
   have hStep := row_pr_family_pil_l hZFC h hU hN hLift hFN hGN hUN
   have hN' := hN
-  obtain_dep ⟨hω, hχ, _, hH, _, c, J, d, S, hM, hSub, hElem⟩ := hN'
+  haveₛ⟨hω, hχ, _, hH, _, c, J, d, S, hM, hSub, hElem⟩ := hN'
   have hNat := row_pil_nat_l hZF hω hχ.isLimitOrdinal hH hM.2 hSub hElem hωN h hStep
   haveₛ hωsub := selem_omega_subset_l via [hM.2, ZF.h_transitive_l I hZF hH, hZF]
-  obtain_dep ⟨γ, A, E, X, Q, x, p₀, α₀, B₀, R₀, hγω, hNγ, hA, hc, ha, hE, hd, he, hQ,
+  haveₛ⟨γ, A, E, X, Q, x, p₀, α₀, B₀, R₀, hγω, hNγ, hA, hc, ha, hE, hd, he, hQ,
     hx, hα₀, hB₀, hR₀, hxp₀, hpp₀, hLow, hv, hs, hcoh, hbs, hOrig, _⟩ :=
       row_pr_limit_thread_l hZFC h hN hFN hGN hωN (hω.isLimitOrdinal (ZF.modelsKP hZF)) hωN
         (fun ξ _ hξ => hNat ξ hξ) hD hV hαω (hωsub α hαω) hB hR hK hτ hτK hp

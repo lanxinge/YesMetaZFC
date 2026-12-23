@@ -36,14 +36,14 @@ theoremₛ Ra_power_cut_d.witness_hull_l (du : M.mem D U) (px : M.mem p X) :
   have oa := cut.ordinal
   have lx := cut.level
   have ux := ja_value_mono_l K cut.above lu lx
-  obtain_dep ⟨δ,dn,V,lv,dv⟩ := (ja_limit_l K lim lu D).mp du
+  haveₛ⟨δ,dn,V,lv,dv⟩ := (ja_limit_l K lim lu D).mp du
   have vu := ja_value_mem_l K dn lv lu
   have vx : M.MemberSubset V X := fun y h => ux _ (ja_value_trans_l K lu _ vu y h)
   have cv := (ja_value_closed_l K (lim.1.mem dn) lv).1
   have wv := ja_nat_subset_l Z hw lv dv
-  obtain_dep ⟨P,G,sel⟩ := fillₛ rnm_selection_l via []
-  obtain_dep ⟨e,S,sp⟩ := spred_exists_l I Z ⟨p,px⟩ sel.subset
-  obtain_dep ⟨H,hull⟩ := rnm_hull_l Z X P p V
+  haveₛ⟨P,G,sel⟩ := rnm_selection_l via []
+  haveₛ⟨e,S,sp⟩ := spred_exists_l I Z ⟨p,px⟩ sel.subset
+  haveₛ⟨H,hull⟩ := rnm_hull_l Z X P p V
   rcases cut.names_bound_l Z hw lim lu ht kn num sp sel.closed px vu with club | ⟨b,bn,bound⟩
   · exact .inl club
   have vh := hull.seed_l cv vx
@@ -51,7 +51,7 @@ theoremₛ Ra_power_cut_d.witness_hull_l (du : M.mem D U) (px : M.mem p X) :
     (fillₛ hull.param_l via [sel.closed]),fun i iw => vh _ (wv i iw),
     (fillₛ hull.rud_l via [sel.closed]),sel.witnesses_l Z hw oa lx sp cv wv vx px hull hs,?_⟩
   intro y yn yh
-  obtain_dep ⟨w,wv',name⟩ := ((hull y).mp yh).2
+  haveₛ⟨w,wv',name⟩ := ((hull y).mp yh).2
   balance [bound]
 
 theoremₛ Ra_power_cut_d.elementary_hull_l (du px) :
@@ -62,7 +62,7 @@ theoremₛ Ra_power_cut_d.elementary_hull_l (du px) :
   rcases (fillₛ cut.witness_hull_l via []) with club |
       ⟨H,b,bn,hx,dh,dh',ph,wh,ch,witness,bound⟩
   · exact .inl club
-  obtain_dep ⟨e,S,incl⟩ := smdl_substructure_l I Z hs.1 hx ⟨p,ph⟩
+  haveₛ⟨e,S,incl⟩ := smdl_substructure_l I Z hs.1 hx ⟨p,ph⟩
   exact .inr ⟨H,b,e,S,bn,dh,dh',ph,wh,ch,bound,incl,spred_s1sub_of_witness_l k hs incl witness⟩
 
 end YesMetaZFC.SetTheory.InnerModel

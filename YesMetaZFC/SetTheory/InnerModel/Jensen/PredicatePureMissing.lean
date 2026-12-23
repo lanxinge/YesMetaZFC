@@ -28,7 +28,7 @@ include hw
 
 theoremₛ rth_positive_exists_l (c X D ρ a p : M.Domain) :
     ∃ t, Rth_positive_d k ω c X D ρ a p t := by
-  obtain_dep ⟨S,hs⟩ := ZF.fseq_space_exists_l I Z hw a
+  haveₛ⟨S,hs⟩ := ZF.fseq_space_exists_l I Z hw a
   obtainₛ P,hp := ⟪ω ×ₖ S⟫
   obtainₛ U,hu := ⟪a ×ₖ P⟫
   obtainₛ t,read := ⟪z ∈ U | ∃ b ∈ ρ, ∃ q ∈ X, ∃ T ∈ X, Rth_at_d(D,b,q,T) ∧
@@ -41,9 +41,9 @@ theoremₛ rth_positive_exists_l (c X D ρ a p : M.Domain) :
 theoremₛ Rth_level_d.table_l (h : Rth_level_d k ω c X θ n D ρ) (a p : M.Domain) :
     ∃ t, Rth_table_d k ω c X θ n a p t := by
   rcases h.unfold_l.2.2 with ⟨zero,_⟩ | ⟨m,mn,A,σ,succ,prev,_⟩
-  · obtain_dep ⟨t,g⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := p) hw
+  · haveₛ⟨t,g⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := p) hw
     exact ⟨t,.inl ⟨zero,g⟩⟩
-  · obtain_dep ⟨t,g⟩ := rth_positive_exists_l Z hw c X A σ a p
+  · haveₛ⟨t,g⟩ := rth_positive_exists_l Z hw c X A σ a p
     exact ⟨t,.inr ⟨m,mn,A,σ,succ,prev,g⟩⟩
 
 include ot
@@ -69,22 +69,26 @@ theoremₛ Rth_level_d.entry_l (h : Rth_level_d k ω c X θ n D ρ) :
       exact ⟨at',px,tx,.inr ⟨i,im,A,τ,su,u,read⟩⟩
   · rintro ⟨at',px,tx,⟨empty,read⟩ | ⟨i,_,A,τ,su,u,f⟩⟩
     · exact (h.zero_l empty).read_l.mpr ⟨at',px,tx,read⟩
-    · obtain_dep ⟨B,σ,v,next⟩ := h.prev_l hw su
+    · haveₛ⟨B,σ,v,next⟩ := h.prev_l hw su
       obtain ⟨rfl,rfl⟩ := u.unique_l Z hw ot v
       balance [next.read_l.mpr]
+
+theoremₛ Rth_level_d.missing_l (rt : M.mem ρ θ) (lev : Rth_level_d k ω c X θ n D ρ) :
+    ∃ p, M.mem p X ∧ ∃ t, Rth_table_d k ω c X θ n ρ p t ∧ ¬ M.mem t X := by
+  apply Classical.byContradiction
+  intro no
+  rcases lev.unfold_l.2.1.1 with eq | ⟨_,bad⟩
+  · exact KP.mem_irrefl_d k θ (eq ▸ rt)
+  apply bad
+  intro p px
+  haveₛ⟨t,tab⟩ := lev.table_l Z hw ρ p
+  have tx := Classical.byContradiction fun out => no ⟨p,px,t,tab,out⟩
+  exact ⟨t,tx,(lev.entry_l Z hw ot).mpr ⟨rt,px,tx,tab⟩⟩
 
 theoremₛ Rth_drop_d.missing_l (kt : M.mem κ θ) (h : Rth_drop_d k ω c X θ κ n D ρ) :
     M.mem ρ θ ∧ ∃ p, M.mem p X ∧ ∃ t, Rth_table_d k ω c X θ n ρ p t ∧ ¬ M.mem t X := by
   have pr := h.1.unfold_l.2.1
   have rt := KP.ordinal_mem_transitive_of_subset_l k (pr.ordinal_l ot) (ot.mem kt) h.2.1 ot.transitive kt
-  refine ⟨rt,Classical.byContradiction ?_⟩
-  intro no
-  rcases pr.1 with eq | ⟨_,bad⟩
-  · exact KP.mem_irrefl_d k θ (eq ▸ rt)
-  apply bad
-  intro p px
-  obtain_dep ⟨t,tab⟩ := h.1.table_l Z hw ρ p
-  have tx := Classical.byContradiction fun out => no ⟨p,px,t,tab,out⟩
-  exact ⟨t,tx,(h.1.entry_l Z hw ot).mpr ⟨rt,px,tx,tab⟩⟩
+  exact ⟨rt,h.1.missing_l Z hw ot rt⟩
 
 end YesMetaZFC.SetTheory.InnerModel

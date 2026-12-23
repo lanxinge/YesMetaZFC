@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.DefinableColors
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Card.FiniteSequenceNumbering
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_InternalTailColors
 /-! # 内部项的回归与同值着色
@@ -46,8 +47,8 @@ theoremₛ ep_task_sat_l (hE : Extensional M) {d} (σ : Env M d) (j b h n k l w 
 theoremₛ Ep_task_d.unique_l {j d h n k l w d' h' n' k' l' w' : M.Domain}
     (a : Ep_task_d j d h n k l w) (b : Ep_task_d j d' h' n' k' l' w') :
     d = d' ∧ h = h' ∧ n = n' ∧ k = k' ∧ l = l' ∧ w = w' := by
-  obtain_dep ⟨q,r,s,t,jq,qr,rs,st,tv⟩ := a.code
-  obtain_dep ⟨q',r',s',t',jq',qr',rs',st',tv'⟩ := b.code
+  haveₛ⟨q,r,s,t,jq,qr,rs,st,tv⟩ := a.code
+  haveₛ⟨q',r',s',t',jq',qr',rs',st',tv'⟩ := b.code
   chaseₛ
 
 variable (I : kpair_convention_l.Interpretation M) in
@@ -96,18 +97,18 @@ private theoremₛ ep_task_pool_l (z : M.Models ZF) {ω T W μ}
     ZF.infinite_product_l I z hw hm hm.2 h prod
   refine ⟨J,by balance [small, ZF.infinite_product_l] ,?_,?_⟩
   · intro j hj
-    obtain_dep ⟨d,hd,a,ha,ja⟩ := (p₃ j).mp hj
-    obtain_dep ⟨h,hh,b,hb,ab⟩ := (hD₂ a).mp ha
-    obtain_dep ⟨n,hn,c,hc,bc⟩ := (hD₁ b).mp hb
-    obtain_dep ⟨k,hk,e,he,ce⟩ := (hD₀ c).mp hc
-    obtain_dep ⟨l,hl,w,hw,ew⟩ := (hV e).mp he
+    haveₛ⟨d,hd,a,ha,ja⟩ := (p₃ j).mp hj
+    haveₛ⟨h,hh,b,hb,ab⟩ := (hD₂ a).mp ha
+    haveₛ⟨n,hn,c,hc,bc⟩ := (hD₁ b).mp hb
+    haveₛ⟨k,hk,e,he,ce⟩ := (hD₀ c).mp hc
+    haveₛ⟨l,hl,w,hw,ew⟩ := (hV e).mp he
     exact_pack ⟨d,h,n,k,l,w,hd,hh,hn,hk,hl,hw,a,b,c,e,ja,ab,bc,ce,ew⟩
   · intro d h n k l w hd hh hn hk hl hw
-    obtain_dep ⟨e,ew⟩ := I.total l w
-    obtain_dep ⟨c,ce⟩ := I.total k e
-    obtain_dep ⟨b,bc⟩ := I.total n c
-    obtain_dep ⟨a,ab⟩ := I.total h b
-    obtain_dep ⟨j,ja⟩ := I.total d a
+    haveₛ⟨e,ew⟩ := I.total l w
+    haveₛ⟨c,ce⟩ := I.total k e
+    haveₛ⟨b,bc⟩ := I.total n c
+    haveₛ⟨a,ab⟩ := I.total h b
+    haveₛ⟨j,ja⟩ := I.total d a
     exact ⟨j,(p₃ j).mpr ⟨d,hd,a,(hD₂ a).mpr ⟨h,hh,b,(hD₁ b).mpr ⟨n,hn,c,
       (hD₀ c).mpr ⟨k,hk,e,(hV e).mpr ⟨l,hl,w,hw,ew⟩,ce⟩,bc⟩,ab⟩,ja⟩,⟨a,b,c,e,ja,ab,bc,ce,ew⟩⟩
 
@@ -122,15 +123,15 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
       M.mem H U ∧ M.MemberSubset H H₀ ∧ Ep_homogeneous_d (kp_pair_l (ZF.modelsKP z)) ω κ c X u o p T W H := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtain_dep ⟨A,o,p,alphabet,ho,hp⟩ := ep_alphabet_l z (B := B) hw
-  obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I z hw A
+  haveₛ⟨A,o,p,alphabet,ho,hp⟩ := ep_alphabet_l z (B := B) hw
+  haveₛ⟨W,words⟩ := ZF.fseq_space_exists_l I z hw A
   obtainₛ f from scode_countable_l I z hw codes
   obtainₛ g from hμ.2
   have csmall := ZF.exists_compositionInjection z I hf hg
   have tsmall := ZF.infinite_product_l I z hw hμ csmall hμ.2 labels
   have wsmall := ZF.fseq_bound_l I z hw hμ (fillₛ alphabet.bound_l via []) words
-  obtain_dep ⟨J,⟨e,ie⟩,decode,encode⟩ := ep_task_pool_l z hw hμ tsmall wsmall
-  obtain_dep ⟨S,tuples⟩ := ZF.fseq_space_exists_l I z hw κ
+  haveₛ⟨J,⟨e,ie⟩,decode,encode⟩ := ep_task_pool_l z hw hμ tsmall wsmall
+  haveₛ⟨S,tuples⟩ := ZF.fseq_space_exists_l I z hw κ
   obtainₛ P, power := ⟪𝒫(S)⟫
   let θ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   let ψ : BinarySchema 0 := {
@@ -141,16 +142,16 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
   obtainₛ (point) K, fn, read := ⟪j ∈ J ↦ k ∈ ω | ar(j, k)⟫ using I
   case value =>
     intro j hj
-    obtain_dep ⟨b, h, n, k, l, w, _, _, _, hk, _, _, task⟩ := decode j hj
+    haveₛ⟨b, h, n, k, l, w, _, _, _, hk, _, _, task⟩ := decode j hj
     refine ⟨k, hk, ⟨b,h,n,l,w,task⟩, ?_⟩
     intro b' hb
-    obtain_dep ⟨d',h',n',l',w',tb⟩ := hb
+    haveₛ⟨d',h',n',l',w',tb⟩ := hb
     exact (task.unique_l tb).2.2.2.1
   let σ : Env M 7 := ⟨fun i => [ω,κ,c,X,u,o,p].get i,fun _ => ω⟩
   let φ : BinarySchema 7 := {
     code := closedₛ set! (s j ω κ c X u o p) ⟪⌜ep_test_m⌝ₚ(ω, κ, c, X, u, o, p, j, s)⟫ }
-  obtain_dep ⟨F,col,readCol⟩ := mh_defined_colors_l z (J := J) power φ σ
-  obtain_dep ⟨H₁,hH₁,all⟩ := fillₛ mh_simultaneous_l via
+  haveₛ⟨F,col,readCol⟩ := mh_defined_colors_l z (J := J) power φ σ
+  haveₛ⟨H₁,hH₁,all⟩ := mh_simultaneous_l via
     [measure.ultra, measure.normal, measure.complete, fn0_of_function_l kp fn]
   obtainₛ H, inter := ⟪z ∈ H₁ | z ∈ H₀⟫
   haveₛ hHU := FilterZF.inter_mem_d via [measure.ultra.1]
@@ -162,8 +163,8 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
     apply (BinarySchema.read_open _ _ σ j s).trans
     refine (ep_test_sat_l I z.1 ((σ.push j).push s) ..).trans ⟨?_,?_⟩
     · rintro ⟨d',h',n',k',l',w',m',task',add',result⟩
-      obtain_dep ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩ := task.unique_l task'
-      obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I h (hw.members_areOrdinals kp n hn)
+      haveₛ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩ := task.unique_l task'
+      haveₛ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I h (hw.members_areOrdinals kp n hn)
       exact ((unique m' add').trans (unique m add).symm) ▸ result
     · intro result
       exact_pack ⟨d,h,n,k,l,w,m,task,add,result⟩
@@ -171,7 +172,7 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
       (hk : M.mem k ω) (hl : M.mem l T) (hw₀ : M.mem w W) (s t : M.Domain)
       (hs : Ep_tuple_d I k H s) (ht : Ep_tuple_d I k H t) :
       ∃ j, Ep_task_d j d h n k l w ∧ (φ.denote σ j s ↔ φ.denote σ j t) := by
-    obtain_dep ⟨j,hj,task⟩ := encode d h n k l w hd hh hn hk hl hw₀
+    haveₛ⟨j,hj,task⟩ := encode d h n k l w hd hh hn hk hl hw₀
     have arity := (read j k).mpr ⟨hj,⟨d,h,n,l,w,task⟩⟩
     chaseₛ [col] at j as ⟨D,_,color⟩
     have together := (all j k D arity color).mono_l I mono
@@ -187,14 +188,14 @@ theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}
   refine_pack ⟨A,o,p,W,H,alphabet,words,hHU,fun x hx => ((inter x).mp hx).2,?_,?_⟩
   · intro h n k l w hh hn hl hw₀ add s t hs ht
     have hk := ZF.ordinalAddition_mem_omega z I hw hh hn add
-    obtain_dep ⟨j,task,eq⟩ := same ho hh hn hk hl hw₀ s t hs ht
+    haveₛ⟨j,task,eq⟩ := same ho hh hn hk hl hw₀ s t hs ht
     have reg s : φ.denote σ j s ↔ Ep_reg_d I ω c X u o p l w h s :=
       (test (s := s) task hn add).trans ⟨fun h => h.elim And.right (fun h => (h.1 rfl).elim),fun h => Or.inl ⟨rfl,h⟩⟩
     exact (reg s).symm.trans (eq.trans (reg t))
   · intro h n k m l w hh hn hl hw₀ add sum s t hs ht
     have hk := ZF.ordinalAddition_mem_omega z I hw hh hn add
     have hm := ZF.ordinalAddition_mem_omega z I hw hk hn sum
-    obtain_dep ⟨j,task,eq⟩ := same hp hh hn hm hl hw₀ s t hs ht
+    haveₛ⟨j,task,eq⟩ := same hp hh hn hm hl hw₀ s t hs ht
     have eql s : φ.denote σ j s ↔ Ep_eq_d I ω κ c X u o p l w h n k s :=
       (test (s := s) task hn add).trans ⟨fun h => h.elim (fun h => (alphabet.distinct h.1.symm).elim) And.right,
         fun h => Or.inr ⟨Ne.symm alphabet.distinct,h⟩⟩

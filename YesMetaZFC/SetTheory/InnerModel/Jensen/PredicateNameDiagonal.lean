@@ -40,13 +40,13 @@ theoremₛ Rnm_hull_d.diagonal_l (sy : M.mem s Y) (vy : M.mem V Y)
   obtain ⟨ψ,hψ,cψ,check⟩ := pr_s1_guard_l dt ct (hφ.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr cφ)
   let η : Env N₀ 1 := ⟨fun _ => ⟨s,sy⟩,fun _ => ⟨s,sy⟩⟩
-  obtain_dep ⟨u,n,F,r,i,m,t,ha,iw,mw,fn,query⟩ := pr_s1_query_l Z hw hs ty (fun _ h => h)
+  haveₛ⟨u,n,F,r,i,m,t,ha,iw,mw,fn,query⟩ := pr_s1_query_l Z hw hs ty (fun _ h => h)
     sy (p := .existsE ψ) (.existsE hψ) cψ η (fun _ => sy)
   obtainₛ D,read := ⟪w ∈ V | Ssk_wit_d(ω,c,Y,s,u,i,t,w)⟫ using I
   have defD : Ra_s1_subset_d I ω c Y V D := ⟨u,n,F,r,m,t,s,i,ha,mw,fn,sy,iw,read⟩
-  obtain_dep ⟨E,ey,_,dec⟩ := fillₛ proj.image_separation_l via []
+  haveₛ⟨E,ey,_,dec⟩ := proj.image_separation_l via []
   haveₛ dy := ja_preimage_mem_l via []
-  obtain_dep ⟨_,w,wv,name⟩ := (gen D).mp dy
+  haveₛ⟨_,w,wv,name⟩ := (gen D).mp dy
   let a : N₀.Domain := ⟨w,ty V vy w wv⟩
   have row (x : N₀.Domain) : Formula.satisfies ((η.push a).push x) ψ ↔
       ¬ M.mem w x.val ∧ Rnm_value_d k Y B s w x.val := by
@@ -69,15 +69,15 @@ theoremₛ Rw_cond_d.least_generator_l (og : M.IsOrdinal γ) (ord : Ra_order_val
     (old : ∀ W, M.mem W X → M.MemberSubset W σ → M.mem W Y) :
     ∃ s, M.mem s Y ∧ Rnm_hull_d k Y B s V Y ∧
       ∀ t, M.mem t Y → Rnm_hull_d k Y B t V Y → s = t ∨ Rd_entry_d s t L := by
-  obtain_dep ⟨W,out,defW⟩ := proj.2.1
+  haveₛ⟨W,out,defW⟩ := proj.2.1
   have wd : M.MemberSubset W σ := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,read⟩ := defW
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,read⟩ := defW
     exact fun x wx => ((read x).mp wx).1
-  obtain_dep ⟨s,sy,gen⟩ := cond.generate_l Z hw oa lx ob ly hs cl py tv cv wv vy nv av sx sv defW
+  haveₛ⟨s,sy,gen⟩ := cond.generate_l Z hw oa lx ob ly hs cl py tv cv wv vy nv av sx sv defW
     (fun wx => out (old W wx wd))
   obtainₛ P,read := ⟪z ∈ Y | Rnm_hull_d(Y,B,z,V,Y)⟫
   have wo := (ra_order_coherence_l K og ord).2.1
-  obtain_dep ⟨u,up,first⟩ := wo.least P (fun z h => ((read z).mp h).1) ⟨s,(read s).mpr ⟨sy,gen⟩⟩
+  haveₛ⟨u,up,first⟩ := wo.least P (fun z h => ((read z).mp h).1) ⟨s,(read s).mpr ⟨sy,gen⟩⟩
   have ⟨uy,h⟩ := (read u).mp up
   exact ⟨u,uy,h,fun t ty gt => (first t ((read t).mpr ⟨ty,gt⟩)).imp_left (Z.1.eq_of_same_members u t)⟩
 

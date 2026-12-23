@@ -160,7 +160,8 @@ theoremₛ syntax_transform_nil_shape
     Γ ⊢ₘ[T] syntax_transform_shape_condition
       (syntax_code_kind_term .termList) operation depth variableIndex replacement
       code_nilₘ code_nilₘ := by
-  derive_prop
+  exact .disj_intro_right <| .disj_intro_left <| .conj_intro (.eq_refl _)
+    (.disj_intro_left (.conj_intro (.eq_refl _) (.eq_refl _)))
 
 /-- 参数列 cons 共用一次见证装配，头项与尾列只提供各自的变换。 -/
 theoremₛ syntax_transform_cons_shape

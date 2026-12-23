@@ -25,18 +25,18 @@ theoremₛ rs_cons_map_l (z : M.Models ZF) {ω B o n t}
   obtainₛ (point) f, fn, read := ⟪x ∈ B ↦ b ∈ B | ∃ q, Cons_d(o, x, t, q) ∧ Rs_pack_d(ω, q, b)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
-    obtain_dep ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
+    haveₛ⟨k,q,kw,_,fq,cons⟩ := cons_exists_l I z space.1 empty hx nw tail
+    haveₛ⟨b,_,pack,_⟩ := rs_pack_exists_l z space kw fq
     refine ⟨b, (space.2 b).mpr (fn0_function_l kp pack.1.1), ⟨q,cons,pack⟩, ?_⟩
     intro c hc
-    obtain_dep ⟨s,cs,pc⟩ := hc
+    haveₛ⟨s,cs,pc⟩ := hc
     exact rs_pack_unique_l z (cons_unique_l I z.1 cons cs ▸ pack) pc
   refine ⟨f,fn,read,?_⟩
   intro x y b c fb fc d dw xy
-  obtain_dep ⟨hx,q,cq,pq⟩ := (read x b).mp fb
-  obtain_dep ⟨hy,s,cs,ps⟩ := (read y c).mp fc
-  obtain_dep ⟨k,q₀,_,ks,fq,cq₀⟩ := cons_exists_l I z space.1 empty hx nw tail
-  obtain_dep ⟨l,s₀,_,ls,fs,cs₀⟩ := cons_exists_l I z space.1 empty hy nw tail
+  haveₛ⟨hx,q,cq,pq⟩ := (read x b).mp fb
+  haveₛ⟨hy,s,cs,ps⟩ := (read y c).mp fc
+  haveₛ⟨k,q₀,_,ks,fq,cq₀⟩ := cons_exists_l I z space.1 empty hx nw tail
+  haveₛ⟨l,s₀,_,ls,fs,cs₀⟩ := cons_exists_l I z space.1 empty hy nw tail
   have eq := ks.eq z.1 ls
   subst l
   have qe := cons_unique_l I z.1 cq₀ cq

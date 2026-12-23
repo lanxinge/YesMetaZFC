@@ -37,7 +37,7 @@ theoremₛ Dj_elementary_d.region_l {t H}
     (elem : Dj_elementary_d k ω H.val Y j) (ty : M.TransitiveSet Y)
     (kx : M.mem κ H.val) (lk : M.IsLimitOrdinal κ) (mv : Rd_entry_d κ θ j) :
     ∃ r, M.IsRestrictionOf I r j H.val ∧ Dj_region_map_d k ω κ H.val θ Y r := by
-  obtain_dep ⟨c,T,d,S,r,src,dst,res,map⟩ := elem
+  haveₛ⟨c,T,d,S,r,src,dst,res,map⟩ := elem
   have im := dj_core_inner_l Z ω
   have tr := image_transitive_l e im.full (ZF.h_transitive_l J W hh)
   letₛ o := ⟪ωₛ[D]⟫ via W
@@ -51,13 +51,13 @@ theoremₛ Dj_elementary_d.region_l {t H}
   · intro n φ dp cp
     exact smap_delta_l I Z hw tr ty src dst map φ cp dp
   · intro B bx n φ ρ par
-    obtain_dep ⟨R,cr,read⟩ := (H.property.transitive_l Z bx).sep_l Z hw φ ρ
+    haveₛ⟨R,cr,read⟩ := (H.property.transitive_l Z bx).sep_l Z hw φ ρ
       (fun i => H.property.transitive_l Z (par i))
     exact ⟨R,keep bx cr (fun i ir => ((read i).mp ir).1),read⟩
   · intro n φ ρ par total
     have ck := H.property.transitive_l Z kx
-    obtain_dep ⟨Q,qx,sq⟩ := ja_prod_l k cl kx kx
-    obtain_dep ⟨f,cf,fn,hit⟩ := ck.uniform_l C hw ck φ ρ
+    haveₛ⟨Q,qx,sq⟩ := ja_prod_l k cl kx kx
+    haveₛ⟨f,cf,fn,hit⟩ := ck.uniform_l C hw ck φ ρ
       (fun i => H.property.transitive_l Z (par i)) total
     exact ⟨f,keep qx cf (fun z hz => (sq z).mpr (fn.1 z hz)),fn,hit⟩
 
@@ -68,15 +68,15 @@ include r
 omit hw in
 theoremₛ agree_l {Q} (sq : M.IsCartesianProduct I Q κ κ) : Dj_agree_d k ω κ Q X := by
   have kx := r.inject.1.input_mem_of_pairMember r.move
-  obtain_dep ⟨P,px,prod⟩ := ja_prod_l k r.closed kx kx
+  haveₛ⟨P,px,prod⟩ := ja_prod_l k r.closed kx kx
   have eq := Z.1.eq_of_same_members P Q fun i => (prod i).trans (sq i).symm
   exact fun _ cr kind => kind.elim (r.subsets kx cr) (r.subsets (eq ▸ px) cr)
 
 theoremₛ directed_l : Dj_directed_d κ θ j := by
-  obtain_dep ⟨a,L,oa,lev,kl⟩ := ja_member_ordinal_l Z κ r.limit.1
+  haveₛ⟨a,L,oa,lev,kl⟩ := ja_member_ordinal_l Z κ r.limit.1
   have ck := r.core.transitive_l Z (r.inject.1.input_mem_of_pairMember r.move)
   haveₛ cl := ck.jensen_l via [Z]
-  obtain_dep ⟨p,q,pl,ql,fp,fq,all⟩ := ja_coordinates_l Z hw oa lev r.limit kl
+  haveₛ⟨p,q,pl,ql,fp,fq,all⟩ := ja_coordinates_l Z hw oa lev r.limit kl
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
   have known g (gl : M.mem g L) (fn : Fn0_d κ κ g) :=
     r.agree_l C sq g (cl.transitive_l Z gl) (.inr (fun z hz => (sq z).mpr (fn.1 z hz)))

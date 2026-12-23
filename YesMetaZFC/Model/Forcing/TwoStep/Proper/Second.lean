@@ -38,32 +38,32 @@ theoremₛ two_step_master_second_value_l {ω χ H c J d N K v q t} (hω : M.IsO
   have ne {x : (E).Domain} (hx : x ∈ Q) : x ≠ Q := fun he =>
     KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ hx)
   refine ⟨ha, ne ha, fun Y hYN hY r hr => ?_⟩
-  obtain_dep ⟨F, hFN, hF⟩ := (hZ Y).mp hYN
-  obtain_dep ⟨D, hDN, hD⟩ := fillₛ selem_step_dec_l via [qval_name_l hF]
-  obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [r]).mp hr.1
+  haveₛ⟨F, hFN, hF⟩ := (hZ Y).mp hYN
+  haveₛ⟨D, hDN, hD⟩ := selem_step_dec_l via [qval_name_l hF]
+  haveₛ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [r]).mp hr.1
   have hrr := (rel_force_truth_l O hZF hU hs hs hT).mp
     ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl x hx)).2⟩
-  obtain_dep ⟨j, f, u, hjf, hf, hu, _, hjv⟩ := two_step_common_l O hZF hU h L hA hT
+  haveₛ⟨j, f, u, hjf, hf, hu, _, hjv⟩ := two_step_common_l O hZF hU h L hA hT
     hx hm.1 hxp hvq hp hq hs ht hr.1 hrr hr.2.2
-  obtain_dep ⟨y, k, e, w, hyD, hyN, hke, he, hkj, hky⟩ := fillₛ two_step_master_meet_l via
+  haveₛ⟨y, k, e, w, hyD, hyN, hke, he, hkj, hky⟩ := two_step_master_meet_l via
     [hZF, qval_name_l hT, step_dec_dense_l L (KP.mem_irrefl_d (ZF.modelsKP hZF) C) hD]
   have hyC := hD.1 y hyD
-  obtain_dep ⟨l, s', hyl, hsW, hlb, _⟩ := (h.conditions y).mp hyC
+  haveₛ⟨l, s', hyl, hsW, hlb, _⟩ := (h.conditions y).mp hyC
   have hkl := (two_step_le_l h hkj.1 hyC hke hyl).mp hky
   have hl := hU.upward e l he hlb.1 hkl.1.2.2
   have hit : Step_hits_d M B R z F y := by
     rcases (hD.2 y hyC).mp hyD with hh | hn
     · exact hh
-    · obtain_dep ⟨y', hy', hh⟩ := fillₛ two_step_hits_possible_l via [h, hyl, hY]
+    · haveₛ⟨y', hy', hh⟩ := two_step_hits_possible_l via [h, hyl, hY]
       exact (hn y' hy' hh).elim
-  obtain_dep ⟨l', s'', hyl', hmem⟩ := hit
+  haveₛ⟨l', s'', hyl', hmem⟩ := hit
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hyl hyl'
-  obtain_dep ⟨a', hs'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B s' from ⟨W, hsW, h.closed⟩)
+  haveₛ⟨a', hs'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B s' from ⟨W, hsW, h.closed⟩)
   have ha'Y := (qval_mem_forcing_l O hZF hU hs' hF).mp ⟨l, hl, hmem⟩
   have hsN := (fillₛ selem_kpair_coords_l via [hZF, ZF.h_transitive_l I hZF hH]).2
   have ha'Z := (hZ a').mpr ⟨s', hsN, hs'⟩
   have hk := (two_step_mem_l h hke).mp hkj.1
-  obtain_dep ⟨v', hw⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B w from ⟨W, hk.1, h.closed⟩)
+  haveₛ⟨v', hw⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B w from ⟨W, hk.1, h.closed⟩)
   have hv' := (qval_mem_forcing_l O hZF hU hw hA).mp ⟨e, he, hk.2.2⟩
   have hvr := (rel_force_truth_l O hZF hU hw hu hT).mp
     ⟨e, he, ((two_step_le_l h hkj.1 hjv.1 hke hjf).mp hkj.2.2).2⟩
@@ -162,7 +162,7 @@ theoremₛ two_step_master_second_l .. (hω hχ hωχ hH hJ hSub hElem hB hR hz 
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) α β hα hβ
     (fun X hX e he η hp => ?_) hZFC ρ ((raw M hZFC ρ).mpr
       ⟨O, ⟨hω, hχ, hωχ, hH, ⟨hSub.source, hJ⟩, hSub, hElem, hB, hR, hz, hC, hS⟩, h, L, hT, hvq, hm, hμ⟩)
-  obtain_dep ⟨O', ⟨hω', hχ', hωχ', hH', hM', hSub', hElem', hB', hR', hz', hC', hS'⟩,
+  haveₛ⟨O', ⟨hω', hχ', hωχ', hH', hM', hSub', hElem', hB', hR', hz', hC', hS'⟩,
     h', L', hT', hvq', hm', hμ'⟩ := (raw X hX η).mp hp
   balance [Iff.mpr, result, hX.1, countable_second_l, hM'.2]
 

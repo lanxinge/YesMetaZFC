@@ -18,11 +18,11 @@ include Z ZE ei ef in
 /-- 原自然数配对双射的实际像仍是全双射。 -/
 theoremₛ kq_digits_image_l {ω N} (digits : Npair_d I ω N) :
     Npair_d I' (e ω) (e N) := by
-  obtain_dep ⟨L,prod,bij⟩ := digits
+  haveₛ⟨L,prod,bij⟩ := digits
   refine ⟨e L,image_product_l (hEN := ZE.1) (hPN := KP.exists_pair H) e ei ef prod,
     image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair H) e ei ef bij.1,fun b bw => ?_⟩
   obtain ⟨a,aw,rfl⟩ := (ef ω b).mp bw
-  obtain_dep ⟨p,pL,pa⟩ := bij.2 a aw
+  haveₛ⟨p,pL,pa⟩ := bij.2 a aw
   exact ⟨e p,(image_member_l e ei ef).mpr pL,(image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1 p a N).mp pa⟩
 
 include Z ZE ei ef in
@@ -38,7 +38,7 @@ theoremₛ kq_pair_table_image_l {ω L J} (hw : M.IsOmega ω)
   constructor
   · rintro ⟨p,pL,ab,pk⟩
     obtain ⟨p₀,pL₀,rfl⟩ := (ef L p).mp pL
-    obtain_dep ⟨a₀,aw,b₀,bw,pab⟩ := (prod p₀).mp pL₀
+    haveₛ⟨a₀,aw,b₀,bw,pab⟩ := (prod p₀).mp pL₀
     obtain ⟨k₀,_,rfl⟩ := (ef ω k).mp (by chaseₛ)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E ab (image_kpair_l e ef pab)
     exact ⟨em.mpr aw,em.mpr bw,oc_pair_image_l Z ZE e ei ef
@@ -49,7 +49,7 @@ theoremₛ kq_pair_table_image_l {ω L J} (hw : M.IsOmega ω)
     have ow := hw.isOrdinal K
     obtain ⟨k₀,hk⟩ := oc_pair_exists_l I Z (ow.mem aw₀) (ow.mem bw₀)
     obtain rfl := oc_pair_unique_l I' ZE ab (oc_pair_image_l Z ZE e ei ef hk)
-    obtain_dep ⟨p,pL,pab,pk⟩ := (tab a₀ b₀ k₀).mpr ⟨aw₀,bw₀,hk⟩
+    haveₛ⟨p,pL,pab,pk⟩ := (tab a₀ b₀ k₀).mpr ⟨aw₀,bw₀,hk⟩
     exact ⟨e p,em.mpr pL,image_kpair_l e ef pab,(entry p k₀ J).mp pk⟩
 
 include Z ZE ei ef in
@@ -59,7 +59,7 @@ theoremₛ kq_join_graph_image_l {ω L J N o F g} (map : Pf_map_d I ω F g)
     Pf_map_d I' (e ω) (e F) (e g) ∧ ∀ u v n, Rd_entry_d u v (e g) → E.mem n (e ω) → Fn0_d n (e ω) u →
       Kq_join_prefix_d (e ω) (e L) (e J) (e N) (e o) n u v := by
   refine ⟨by balance [pf_map_image_l] ,fun u v n uv nw fu => ?_⟩
-  obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
+  haveₛ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   haveₛ h := read .. uv₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω u₀).mpr fu)
   transferₛ from h via e

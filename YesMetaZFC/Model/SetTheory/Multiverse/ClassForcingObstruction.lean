@@ -20,17 +20,17 @@ theoremₛ mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.nati
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
   letₛ w := ⟪ωₛ[M.native_l]⟫
-  obtain_dep ⟨P,cond,ord⟩ := mv_collapse_poset_l B M Z hw
+  haveₛ⟨P,cond,ord⟩ := mv_collapse_poset_l B M Z hw
   refine ⟨P,fun G N g ext sep => ?_⟩
-  obtain_dep ⟨j,v,h⟩ := ext
-  obtain_dep ⟨empty,hit,agree⟩ := mv_collapse_generic_l (Z := Z) hw P cond ord g
+  haveₛ⟨j,v,h⟩ := ext
+  haveₛ⟨empty,hit,agree⟩ := mv_collapse_generic_l (Z := Z) hw P cond ord g
   letₛ b := ⟪∅[M.native_l]⟫
   have bG := empty b hb
   have value (a : M.native_l.Domain) : ∃ y : N.native_l.Domain,
       B.model.PairMember B.pair_l a.val y.val j := by
     chaseₛ [h.ground, a.property] at a.val as ⟨y,hy,p⟩
     exact ⟨⟨y,hy⟩,p⟩
-  obtain_dep ⟨e,ej⟩ := Classical.axiomOfChoice value
+  haveₛ⟨e,ej⟩ := Classical.axiomOfChoice value
   have row (a : M.native_l.Domain) (y : N.native_l.Domain) :
       B.model.PairMember B.pair_l a.val y.val j ↔ e a = y :=
     ⟨fun p => Subtype.ext (h.ground.1.1.2 _ _ _ (ej a) p),fun eq => eq ▸ ej a⟩
@@ -46,72 +46,72 @@ theoremₛ mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.nati
   have collapse (A : M.native_l.Domain) : ∃ r : N.native_l.Domain,
       (∀ i x y, Entry_d N.native_l i x r → Entry_d N.native_l i y r → x = y) ∧
       ∀ x, N.native_l.mem x (e A) → ∃ i, N.native_l.mem i (e w) ∧ Entry_d N.native_l i x r := by
-    obtain_dep ⟨D,τ,bD,nt,dc,tr⟩ := mv_collapse_name_l Z hw hb A
+    haveₛ⟨D,τ,bD,nt,dc,tr⟩ := mv_collapse_name_l Z hw hb A
     have nt' : P.name_d τ := by
-      obtain_dep ⟨S,tS,supp⟩ := nt
+      haveₛ⟨S,tS,supp⟩ := nt
       refine ⟨S,tS,fun t ht q hq => ?_⟩
-      obtain_dep ⟨s,p,sp,sS,pD⟩ := supp t ht q hq
+      haveₛ⟨s,p,sp,sS,pD⟩ := supp t ht q hq
       exact ⟨s,p,sp,sS,(cond p).mpr (dc p pD)⟩
-    obtain_dep ⟨r,vr⟩ := h.total τ nt'
+    haveₛ⟨r,vr⟩ := h.total τ nt'
     have read (y : N.native_l.Domain) : N.native_l.mem y r ↔
         ∃ i a t p : M.native_l.Domain, M.native_l.mem i w ∧ M.native_l.mem a A ∧ I.Codes t i a ∧
           M.native_l.IsSingletonOf p t ∧ B.model.mem p.val G ∧ y = e t := by
       refine (h.value τ r y nt' vr).trans ⟨?_,?_⟩
       · rintro ⟨s,p,sp,pG,sy⟩
-        obtain_dep ⟨i,a,t,iw,aA,it,cs,pt⟩ := (tr s p).mp sp
+        haveₛ⟨i,a,t,iw,aA,it,cs,pt⟩ := (tr s p).mp sp
         haveₛ se := h.check via [ej t]
         exact_pack ⟨i,a,t,p,iw,aA,it,pt,pG,by balance [h.unique]⟩
       · rintro ⟨i,a,t,p,iw,aA,it,pt,pG,rfl⟩
-        obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M.native_l Z bD t
+        haveₛ⟨s,cs,_,_⟩ := zf_check_l M.native_l Z bD t
         exact ⟨s,p,(tr s p).mpr ⟨i,a,t,iw,aA,it,cs,pt⟩,pG,by balance [h.check, e, ej]⟩
     have pull {i y : N.native_l.Domain} (iy : Entry_d N.native_l i y r) :
         ∃ n a p : M.native_l.Domain, B.model.mem p.val G ∧
           M.native_l.PairMember I n a p ∧ e n = i ∧ e a = y := by
-      obtain_dep ⟨s,sp,sr⟩ := iy
-      obtain_dep ⟨n,a,t,p,_,_,it,pt,pG,rfl⟩ := (read s).mp sr
-      obtain_dep ⟨ni,ay⟩ := kpair_injective_l N.native_l (image_kpair_l e full it) sp
+      haveₛ⟨s,sp,sr⟩ := iy
+      haveₛ⟨n,a,t,p,_,_,it,pt,pG,rfl⟩ := (read s).mp sr
+      haveₛ⟨ni,ay⟩ := kpair_injective_l N.native_l (image_kpair_l e full it) sp
       exact_pack ⟨n,a,p,pG,⟨t,it,(pt t).mpr rfl⟩,ni,ay⟩
     refine ⟨r,?_,?_⟩
     · intro i y z iy iz
-      obtain_dep ⟨n,a,p,pG,np,ni,ay⟩ := pull iy
-      obtain_dep ⟨m,c,q,qG,mq,mi,cz⟩ := pull iz
+      haveₛ⟨n,a,p,pG,np,ni,ay⟩ := pull iy
+      haveₛ⟨m,c,q,qG,mq,mi,cz⟩ := pull iz
       have e₀ : m = n := ei (mi.trans ni.symm)
       have ac := agree n a c p q pG qG np (e₀ ▸ mq)
       balance [ay.symm.trans, Eq.trans, congrArg]
     · intro x hx
       obtain ⟨a,aA,rfl⟩ := (full A x).mp hx
-      obtain_dep ⟨i,t,p,iw,it,pt,pG⟩ := hit a
+      haveₛ⟨i,t,p,iw,it,pt,pG⟩ := hit a
       exact ⟨e i,em.mpr iw, e t,image_kpair_l e full it,(read (e t)).mpr ⟨i,a,t,p,iw,aA,it,pt,pG,rfl⟩⟩
   refine ⟨e w,?_⟩
   rintro ⟨L,hL⟩
-  obtain_dep ⟨τ,nt,τL⟩ := h.onto L
+  haveₛ⟨τ,nt,τL⟩ := h.onto L
   have nt₀ := nt
-  obtain_dep ⟨S,tS,hs⟩ := nt
-  obtain_dep ⟨F,hF,_⟩ := h.local_graph S hs
-  obtain_dep ⟨r,ru,ro⟩ := collapse S
+  haveₛ⟨S,tS,hs⟩ := nt
+  haveₛ⟨F,hF,_⟩ := h.local_graph S hs
+  haveₛ⟨r,ru,ro⟩ := collapse S
   have Fr (a y : N.native_l.Domain) :
       Entry_d N.native_l a y F ↔ ∃ t : M.native_l.Domain, M.native_l.mem t S ∧ e t = a ∧
         B.model.PairMember B.pair_l t.val y.val v :=
     (hF a y).trans (exists_congr fun t => and_congr_right fun _ => and_congr_left fun _ => row t a)
   have Fu {a x y : N.native_l.Domain} (ax : Entry_d N.native_l a x F) (ay : Entry_d N.native_l a y F) : x = y := by
-    obtain_dep ⟨t,_,ta,tx⟩ := (Fr a x).mp ax
-    obtain_dep ⟨s,_,sa,sy⟩ := (Fr a y).mp ay
+    haveₛ⟨t,_,ta,tx⟩ := (Fr a x).mp ax
+    haveₛ⟨s,_,sa,sy⟩ := (Fr a y).mp ay
     exact h.unique t x y tx (ei (sa.trans ta.symm) ▸ sy)
   have onto (y : N.native_l.Domain) (yL : N.native_l.mem y L) :
       ∃ i, N.native_l.mem i (e w) ∧ ∃ a, N.native_l.mem a (e S) ∧
         Entry_d N.native_l i a r ∧ Entry_d N.native_l a y F := by
-    obtain_dep ⟨t, p, ⟨k,kt,kτ⟩, _, ty⟩ := (h.value τ L y nt₀ τL).mp yL
-    obtain_dep ⟨s,p',ks,sS,_⟩ := hs τ tS k kτ
+    haveₛ⟨t, p, ⟨k,kt,kτ⟩, _, ty⟩ := (h.value τ L y nt₀ τL).mp yL
+    haveₛ⟨s,p',ks,sS,_⟩ := hs τ tS k kτ
     have tS' := (kpair_injective_l M.native_l kt ks).1.symm ▸ sS
     have teS := em.mpr tS'
-    obtain_dep ⟨i,iw,ie⟩ := ro (e t) teS
+    haveₛ⟨i,iw,ie⟩ := ro (e t) teS
     exact_pack ⟨i,iw,e t,teS,ie,(Fr (e t) y).mpr ⟨t,tS',rfl,ty⟩⟩
   -- 中间值限于地支撑 e(S)，输出限于候选幂集 L，因而对角分离是有界的。
   have ext := h.ext
   obtainₛ D, diag := ⟪i ∈ (e w) |
     ¬ ∃ a ∈ ⌜e S⌝ₛ, ∃ y ∈ L, rd_entry0_sat_l(i, a, r) ∧ rd_entry0_sat_l(a, y, F) ∧ i ∈ y⟫ via₀ sep
   have DL := (hL D).mpr fun x hx => ((diag x).mp hx).1
-  obtain_dep ⟨i,iw,a,aS,ia,aD⟩ := onto D DL
+  haveₛ⟨i,iw,a,aS,ia,aD⟩ := onto D DL
   by_cases hx : N.native_l.mem i D
   · exact ((diag i).mp hx).2 ⟨a,aS,D,DL,ia,aD,hx⟩
   · apply hx

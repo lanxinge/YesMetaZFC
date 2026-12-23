@@ -100,20 +100,20 @@ theoremₛ pr_nv_body_read_l (Z : M.Models ZF) {ω A α c C R L γ P Q S U}
   simp only [rt_exists_sat_l,pr_nv_body_m,Formula.satisfies_conj_iff]
   constructor
   · rintro ⟨v,w,ck,cert⟩
-    obtain_dep ⟨pair',f,g⟩ := (check v w).mp ck
+    haveₛ⟨pair',f,g⟩ := (check v w).mp ck
     obtain ⟨ep,eq⟩ := pair'.unique_l Z hw pair
-    obtain_dep ⟨x,y,_,_,hx,hy,rel⟩ := (eval v).mp ⟨w,(read v w).mp cert⟩
+    haveₛ⟨x,y,_,_,hx,hy,rel⟩ := (eval v).mp ⟨w,(read v w).mp cert⟩
     exact ⟨x,y,⟨_,(v 6).property,_,_,_,ep ▸ f,hx⟩,⟨_,(v 7).property,_,_,_,eq ▸ g,hy⟩,rel⟩
   · rintro ⟨x,y,h,g,rel⟩
     have xC := h.mem_l tr
     have yC := g.mem_l tr
-    obtain_dep ⟨W,wC,a,i,s,f,hx⟩ := h
-    obtain_dep ⟨V,vC,b,j,t,g,hy⟩ := g
+    haveₛ⟨W,wC,a,i,s,f,hx⟩ := h
+    haveₛ⟨V,vC,b,j,t,g,hy⟩ := g
     let v : Fin 11 → {t // M.mem t C} := fun l =>
       [⟨s,tr W wC s f.2.2.1⟩,⟨i,tr W wC i f.2.1⟩,⟨a,tr W wC a f.1⟩,
         ⟨t,tr V vC t g.2.2.1⟩,⟨j,tr V vC j g.2.1⟩,⟨b,tr V vC b g.1⟩,
         ⟨W,wC⟩,⟨V,vC⟩,⟨U,uC⟩,⟨P,pC⟩,⟨Q,qC⟩].get l
-    obtain_dep ⟨w,cert⟩ := (eval v).mpr ⟨x,y,xC,yC,hx,hy,rel⟩
+    haveₛ⟨w,cert⟩ := (eval v).mpr ⟨x,y,xC,yC,hx,hy,rel⟩
     exact ⟨v,w,(check v w).mpr ⟨pair,f,g⟩,(read v w).mpr cert⟩
 
 end YesMetaZFC.SetTheory.InnerModel

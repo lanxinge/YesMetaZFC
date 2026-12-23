@@ -34,8 +34,8 @@ theoremₛ terms_encode_of_decode (free sorts : SetContext) (input : Tree)
   fun_cases terms free sorts input
   case case1 => cases h; rfl
   case case2 sorts head tail =>
-    obtain_dep ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨tailTerms, hTail, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨tailTerms, hTail, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [encodeTerms]
     rw [(fillₛ SyntaxDecode.term_encode_of_decode via []),
@@ -67,8 +67,8 @@ theoremₛ encode_of_decode {count} {input} {parameters}
     (h : decode count input = some parameters) : encode parameters = input := by
   fun_cases decode count input
   case case1 contextTree termsTree =>
-    obtain_dep ⟨free, hFree, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨free, hFree, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [encode]
     rw [SyntaxDecode.context_encode_of_decode hFree, (fillₛ terms_encode_of_decode via [])]

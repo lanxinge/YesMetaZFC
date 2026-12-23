@@ -73,7 +73,7 @@ theoremₛ fi_finite_base_l (h) {ω D μ S} (hw)
   obtainₛ (point) g, hg, read := ⟪H ∈ W ↦ U ∈ B | Fi_meet_d(D, H, U)⟫ using I
   case value =>
     intro H hh
-    obtain_dep ⟨U, hu⟩ := fi_meet_l h D H
+    haveₛ⟨U, hu⟩ := fi_meet_l h D H
     refine ⟨U, (base U).mpr ⟨H, (hW H).mp hh |>.1, (hW H).mp hh |>.2, hu⟩, hu, ?_⟩
     intro V hv
     exact h.1.eq_of_same_members U V (fun x => (hu x).trans (hv x).symm)

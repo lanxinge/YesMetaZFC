@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
 import YesMetaZFC.SetTheory.FunctionConstruction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限常值前缀后仍满射的内部枚举
 
@@ -40,7 +41,7 @@ theoremₛ ce_prefix_l {ω B e m x} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : 
     by_cases hi : M.mem i m
     · exact ⟨x,(read i x).mpr ⟨fun _ => rfl,fun _ _ _ _ no _ => (no hi).elim⟩⟩
     · by_cases code : codes i
-      · obtain_dep ⟨a,ha,b,hb,pair⟩ := code
+      · haveₛ⟨a,ha,b,hb,pair⟩ := code
         chaseₛ [fn] at b as ⟨y,_,edge⟩
         refine ⟨y,(read i y).mpr ⟨fun h => h.elim (fun h => (hi h).elim)
           (fun h => (h ⟨a,ha,b,hb,pair⟩).elim),?_⟩⟩
@@ -53,24 +54,24 @@ theoremₛ ce_prefix_l {ω B e m x} (hw : M.IsOmega ω) (hm : M.mem m ω) (hx : 
     · exact ((read i y).mp hy).1 fallback |>.trans (((read i z).mp hz).1 fallback).symm
     · have hi : ¬ M.mem i m := fun h => fallback (Or.inl h)
       have code : codes i := Classical.byContradiction (fun h => fallback (Or.inr h))
-      obtain_dep ⟨a,ha,b,hb,pair⟩ := code
+      haveₛ⟨a,ha,b,hb,pair⟩ := code
       balance [fn.1.2]
   have bounded i y (hy : φ.denote ρ i y) : M.mem y B := by
     classical
     by_cases fallback : M.mem i m ∨ ¬ codes i
     · exact (((read i y).mp hy).1 fallback).symm ▸ hx
     · have hi : ¬ M.mem i m := fun h => fallback (Or.inl h)
-      obtain_dep ⟨a,ha,b,hb,pair⟩ := Classical.byContradiction (fun h : ¬ codes i => fallback (Or.inr h))
+      haveₛ⟨a,ha,b,hb,pair⟩ := Classical.byContradiction (fun h : ¬ codes i => fallback (Or.inr h))
       chaseₛ
-  obtain_dep ⟨f,ff,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (fun i _ => total i)
+  haveₛ⟨f,ff,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (fun i _ => total i)
     (fun i _ => unique i) (fun i y _ hy => bounded i y hy)
   refine ⟨f,ff,?_,?_⟩
   · intro i hi
     exact (edges i x).mpr ⟨by balance [hw.transitive, ZF.modelsKP] ,
       (read i x).mpr ⟨fun _ => rfl,fun _ _ _ _ no _ => (no hi).elim⟩⟩
   · intro y hy
-    obtain_dep ⟨b,hb,be⟩ := onto y hy
-    obtain_dep ⟨i,pair⟩ := oc_pair_exists_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
+    haveₛ⟨b,hb,be⟩ := onto y hy
+    haveₛ⟨i,pair⟩ := oc_pair_exists_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) m hm)
       (hw.members_areOrdinals (ZF.modelsKP hZF) b hb)
     haveₛ hi := oc_pair_natural_l via []
     have outside : ¬ M.mem i m := fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) i

@@ -38,8 +38,7 @@ private theoremₛ exists_diagonalFunction
     intro index hIndex
     chaseₛ [hCofinal.isSetFunctionFromTo] at index as ⟨stage, hStageκ, hIndexStage⟩
     have hStageSubset : ℳ.MemberSubset stage κ := hκ.1.transitive stage hStageκ
-    obtain_dep ⟨evaluation, hEvaluation, hEvaluationPairs⟩ :=
-      (fillₛ ZF.exists_functionFamilyEvaluation via [])
+    haveₛ⟨evaluation, hEvaluation, hEvaluationPairs⟩ := ZF.exists_functionFamilyEvaluation via []
     obtain ⟨evaluationRange, hEvaluationRange⟩ :=
       ZF.exists_range_of_setFunction hZF 𝕀 hEvaluation.1 hEvaluation.2.1
     have hNotSurjective : ¬ ℳ.IsSetSurjectiveOnto 𝕀 evaluation stage κ := by
@@ -123,8 +122,7 @@ theoremₛ cardinalLess_exponentiation
       ℳ.IsCardinalExponentiation 𝕀 power κ cf) :
     ℳ.CardinalLess 𝕀 κ power := by
   obtain ⟨cofinalSequence, hCofinalSequence⟩ := hCofinality.hasCofinalSequence
-  obtain_dep ⟨baseSet, exponentSet, representedSpace, hBase, hExponent, hRepresentedSpace, hPowerCardinal⟩ :=
-    hPower
+  haveₛ⟨baseSet, exponentSet, representedSpace, hBase, hExponent, hRepresentedSpace, hPowerCardinal⟩ := hPower
   letₛ space := ⟪cf ⟶ κ⟫ using 𝕀
   have hPowerToSpace : ℳ.Equinumerous 𝕀 power space :=
     hPowerCardinal.2.trans hZF 𝕀 <| fillₛ ZF.equinumerous_functionSpace via [hExponent.2.symm hZF 𝕀, hBase.2.symm hZF 𝕀]

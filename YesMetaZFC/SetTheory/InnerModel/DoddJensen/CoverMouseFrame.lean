@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderBase
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTransitiveKP
 import YesMetaZFC.Model.SetTheory.LevyReflection.SmallImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以反例壳本身为低表的载体
 
@@ -20,7 +21,7 @@ include h
 
 private theoremₛ lr_box_l {x} (xb : M.mem x B) :
     ∃ T, M.mem T B ∧ M.TransitiveSet T ∧ M.mem x T := by
-  obtain_dep ⟨T,tr,xt⟩ := KPi.transitive_cover_l h.native ⟨x,xb⟩
+  haveₛ⟨T,tr,xt⟩ := KPi.transitive_cover_l h.native ⟨x,xb⟩
   exact ⟨T.val,T.property,fun y hy z hz =>
     tr ⟨y,h.trans _ T.property _ hy⟩ hy ⟨z,h.trans y (h.trans _ T.property _ hy) z hz⟩ hz,xt⟩
 
@@ -29,8 +30,8 @@ theoremₛ lr_frame_l (hw : M.IsOmega ω) (inj : M.IsSetInjectionFromTo I j B N)
   have cl := rt_rd_closed_l h.trans h.ne_l (KPi.models_iff_l.mp h.native).1 k
   refine ⟨vd,inj,cl,fun {_ φ} d c => h.delta_l Z hw φ c d,?_,?_⟩
   · intro U ub n φ ρ par
-    obtain_dep ⟨T,tb,tr,ut⟩ := lr_box_l Z h ub
-    obtain_dep ⟨H,hb,th,sub,all⟩ := rd_finite_enclosed_l k cl tb tr (List.ofFn ρ.bound) (by
+    haveₛ⟨T,tb,tr,ut⟩ := lr_box_l Z h ub
+    haveₛ⟨H,hb,th,sub,all⟩ := rd_finite_enclosed_l k cl tb tr (List.ofFn ρ.bound) (by
       intro x hx
       obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
       exact lr_box_l Z h (par i))
@@ -47,8 +48,8 @@ theoremₛ lr_frame_l (hw : M.IsOmega ω) (inj : M.IsSetInjectionFromTo I j B N)
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff,binary_pred_sat_l]
     rfl
-  obtain_dep ⟨f,rel⟩ := rw_rel_exists_l k ψ ρ v
-  obtain_dep ⟨T,tb,_,ft⟩ := rw_rel_enclosed_l k cl h.trans ψ ρ
+  haveₛ⟨f,rel⟩ := rw_rel_exists_l k ψ ρ v
+  haveₛ⟨T,tb,_,ft⟩ := rw_rel_enclosed_l k cl h.trans ψ ρ
     (fun i => lr_box_l Z h (par i)) (lr_box_l Z h (h.src_l vd)) rel
   have edge i x := (rel.entry_l k (x := i) (y := x)).trans
     (and_congr_right fun _ => and_congr_right fun _ => test i x)
@@ -56,16 +57,16 @@ theoremₛ lr_frame_l (hw : M.IsOmega ω) (inj : M.IsSetInjectionFromTo I j B N)
   · intro p pf
     balance via [(rel p).mp pf]
   · intro i iv
-    obtain_dep ⟨x,xv,ok⟩ := total i iv
+    haveₛ⟨x,xv,ok⟩ := total i iv
     let χ : Delta0UnarySchema (n+1) := {
       code := closedₛ binary_pred_m φ.toBinarySchema (fun i => .bound i.succ.succ) .newest (.bound 1)
       delta0 := deltaₛ φ.delta0.bind_l _ }
-    obtain_dep ⟨A,sep⟩ := KP.separation_exists_d k χ (ρ.push i) v
+    haveₛ⟨A,sep⟩ := KP.separation_exists_d k χ (ρ.push i) v
     have read y : M.mem y A ↔ M.mem y v ∧ φ.denote ρ y i := by
       rw [sep y]
       simp only [χ,schema_eval,binary_pred_sat_l]
       rfl
-    obtain_dep ⟨a,ha,min⟩ := KP.mem_minimal_exists_d k ⟨x,(read x).mpr ⟨xv,ok⟩⟩
+    haveₛ⟨a,ha,min⟩ := KP.mem_minimal_exists_d k ⟨x,(read x).mpr ⟨xv,ok⟩⟩
     have hit := (read a).mp ha
     exact ⟨a,hit.1,(edge i a).mpr ⟨iv,hit.1,hit.2,fun y ya hy =>
       min y ((read y).mpr ⟨ov.transitive a hit.1 y ya,hy⟩) ya⟩⟩

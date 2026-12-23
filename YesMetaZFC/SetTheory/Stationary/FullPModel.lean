@@ -28,7 +28,7 @@ include quot iso
 
 omit quot in
 theoremₛ Fe_collapse_d.target_l {p x} (h : Fe_collapse_d hZF order generic e V q f p x) : E.mem x U := by
-  obtain_dep ⟨_,_,hx⟩ := h
+  haveₛ⟨_,_,hx⟩ := h
   chaseₛ [iso]
 
 omit quot iso in
@@ -36,14 +36,14 @@ theoremₛ Fe_collapse_d.source_l {ω}
     (carrier : Ft_carrier_d (kp_pair_l (ZF.modelsKP hZF)) ω V P)
     {jV p x} (image : Ft_image_d hZF order generic V jV)
     (h) : (N).mem p jV := by
-  obtain_dep ⟨_,hp,_⟩ := h
+  haveₛ⟨_,hp,_⟩ := h
   balance [hp.source_l]
 
 theoremₛ Fe_collapse_d.equality_l {p r x y}
     (h)
     (k : Fe_collapse_d hZF order generic e V q f r y) : p = r ↔ x = y := by
-  obtain_dep ⟨B,pB,Bx⟩ := h
-  obtain_dep ⟨D,rD,Dy⟩ := k
+  haveₛ⟨B,pB,Bx⟩ := h
+  haveₛ⟨D,rD,Dy⟩ := k
   constructor
   · intro eq
     have bd := (fillₛ pB.equality_l via [rD]).mp eq
@@ -55,8 +55,8 @@ theoremₛ Fe_collapse_d.equality_l {p r x y}
 
 theoremₛ Fe_collapse_d.member_l {p r x y}
     (h k) : (N).mem p r ↔ E.mem x y := by
-  obtain_dep ⟨B,pB,Bx⟩ := h
-  obtain_dep ⟨D,rD,Dy⟩ := k
+  haveₛ⟨B,pB,Bx⟩ := h
+  haveₛ⟨D,rD,Dy⟩ := k
   exact (fillₛ pB.member_l via [rD]).trans
     (iso.member B (iso.function.bound_l Bx).1 D (iso.function.bound_l Dy).1
       x (iso.function.bound_l Bx).2 y (iso.function.bound_l Dy).2 Bx Dy)
@@ -65,7 +65,7 @@ theoremₛ fe_collapse_backward_l ..
     (carrier)
     {jV} (image) {x} (hx : E.mem x U) :
     ∃ p, (N).mem p jV ∧ Fe_collapse_d hZF order generic e V q f p x := by
-  obtain_dep ⟨B,hB,Bx⟩ := iso.onto x hx
+  haveₛ⟨B,hB,Bx⟩ := iso.onto x hx
   balance via [(fillₛ fe_corresponds_backward_l via [])]
 
 /-- 坍塌后仍精确穷尽每个对象的全部前驱；这里只需要地面的 ZF。 -/
@@ -75,7 +75,7 @@ theoremₛ Fe_collapse_d.predecessors_l ..
     E.mem y x ↔ ∃ r, (N).mem r p ∧ Fe_collapse_d hZF order generic e V q f r y := by
   constructor
   · intro yx
-    obtain_dep ⟨r,_,ry⟩ := fillₛ fe_collapse_backward_l via [iso.transitive x (fillₛ h.target_l via []) y yx]
+    haveₛ⟨r,_,ry⟩ := fe_collapse_backward_l via [iso.transitive x (fillₛ h.target_l via []) y yx]
     exact ⟨r,by balance [Iff.mpr, ry.member_l] ,ry⟩
   · rintro ⟨r,rp,ry⟩
     balance [Iff.mp, ry.member_l]
@@ -104,7 +104,7 @@ include hω above regular strong rank carrier order generic quot iso
 
 theoremₛ fe_collapse_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
     (hp : (N).mem p jV) : ∃ x, E.mem x U ∧ Fe_collapse_d Z order generic e V q f p x := by
-  obtain_dep ⟨B,hB,pB⟩ := fillₛ fe_corresponds_forward_l via []
+  haveₛ⟨B,hB,pB⟩ := fe_corresponds_forward_l via []
   balance via [iso.function.2.1 B hB]
 
 /-- 任意原公式在两个实际秩模型之间双向保持；量词没有省略任何元素。 -/
@@ -118,10 +118,10 @@ theoremₛ fe_collapse_truth_l .. (image)
     fun p x => Fe_collapse_d Z order generic e V q f p.val x.val
   apply pc_formula_l H ?_ ?_ ?_ φ closed ρ η images
   · intro p
-    obtain_dep ⟨x,hx,px⟩ := fillₛ fe_collapse_forward_l via [p.property]
+    haveₛ⟨x,hx,px⟩ := fe_collapse_forward_l via [p.property]
     exact ⟨⟨x,hx⟩,px⟩
   · intro x
-    obtain_dep ⟨p,hp,px⟩ := fillₛ fe_collapse_backward_l via [quot, x.property]
+    haveₛ⟨p,hp,px⟩ := fe_collapse_backward_l via [quot, x.property]
     exact ⟨⟨p,hp⟩,px⟩
   · intro p r x y px ry
     exact fillₛ px.member_l via [ry]
@@ -130,16 +130,16 @@ theoremₛ fe_collapse_truth_l .. (image)
 theoremₛ fe_collapse_models_l .. (image nV) {T} (model : (rt_model_l (M := N) jV nV).Models T) :
     ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l (M := E) U nU).Models T := by
   obtainₛ p from nV.elim (fun p => show ∃ p, (N).mem p jV from ⟨p.val,p.property⟩)
-  obtain_dep ⟨x,hx,_⟩ := fillₛ fe_collapse_forward_l via []
+  haveₛ⟨x,hx,_⟩ := fe_collapse_forward_l via []
   let nU : Nonempty {x // E.mem x U} := ⟨⟨x,hx⟩⟩
   let H : (rt_model_l (M := N) jV nV).Domain → (rt_model_l (M := E) U nU).Domain → Prop :=
     fun p x => Fe_collapse_d Z order generic e V q f p.val x.val
   refine ⟨nU,pc_models_l H ?_ ?_ ?_ ?_ model⟩
   · intro p
-    obtain_dep ⟨y,hy,py⟩ := fillₛ fe_collapse_forward_l via [p.property]
+    haveₛ⟨y,hy,py⟩ := fe_collapse_forward_l via [p.property]
     exact ⟨⟨y,hy⟩,py⟩
   · intro y
-    obtain_dep ⟨r,hr,ry⟩ := fillₛ fe_collapse_backward_l via [quot, y.property]
+    haveₛ⟨r,hr,ry⟩ := fe_collapse_backward_l via [quot, y.property]
     exact ⟨⟨r,hr⟩,ry⟩
   · intro a b x y ax by'
     exact ax.member_l Z order generic quot iso by'
@@ -156,11 +156,10 @@ theoremₛ fe_extension_model_l (above : M.mem ω m) (regular : M.IsRegularCardi
       (∀ a, Gval_d M P R P G a (e a)) ∧
       ∃ A q C L U f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f ∧
         ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l (M := E) U nU).Models ZFC := by
-  obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,_wf,fn,graph,range,trans⟩ :=
-    (fillₛ fe_extension_collapse_l via [])
+  haveₛ⟨e,inj,full,ground,A,q,C,L,U,f,quot,_wf,fn,graph,range,trans⟩ := fe_extension_collapse_l via []
   obtainₛ k from ft_image_total_l Z order generic m
   obtainₛ B from ft_image_total_l Z order generic V
-  obtain_dep ⟨_,transB,nB,modelB⟩ := fillₛ ft_inacc_rank_model_l via []
+  haveₛ⟨_,transB,nB,modelB⟩ := ft_inacc_rank_model_l via []
   haveₛ ext := fe_quotient_extensional_l via []
   have hE := ZFC.models_zf_l (preserves_zfc_l O hZFC generic)
   have map : Wc_map_d C L U f := ⟨trans,fn,fun x hx => ((range x).mp hx).imp fun a ha =>

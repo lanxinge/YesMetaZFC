@@ -46,11 +46,11 @@ theoremₛ dj_rank_descent_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A)
     (edge : ∀ p q, Rd_entry_d p q R ↔ M.mem p B ∧ M.mem q B ∧ Dj_ext_edge_d κ j p q)
     (seq : Fn0_d ω B S) (drop : Wf_desc_d R S) :
     ∃ α, M.IsOrdinal α ∧ Dj_long_desc_d k ω κ j δ α := by
-  obtain_dep ⟨α,r,oa,cr,fr,mono⟩ := ca.rank_map_l Z hw
+  haveₛ⟨α,r,oa,cr,fr,mono⟩ := ca.rank_map_l Z hw
   have co := dj_core_ordinal_l Z (ω := ω) α oa
-  obtain_dep ⟨H,_,space⟩ := dj_function_space_l Z hw ck co
+  haveₛ⟨H,_,space⟩ := dj_function_space_l Z hw ck co
   have row i (iw : M.mem i ω) : ∃ t f x, Rd_entry_d i t S ∧ M.mem f G ∧ M.mem x δ ∧ KPair_d M t f x := by
-    obtain_dep ⟨t,tb,it⟩ := seq.2.1 i iw
+    haveₛ⟨t,tb,it⟩ := seq.2.1 i iw
     balance via [(prod t).mp tb]
   have unique {i t u f g x y} (it : Rd_entry_d i t S) (iu : Rd_entry_d i u S)
       (left : KPair_d M t f x) (right : KPair_d M u g y) : f = g ∧ x = y :=
@@ -64,9 +64,9 @@ theoremₛ dj_rank_descent_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A)
     ∃ f ∈ G, (∃ x ∈ δ, kpair0_sat_l(t,f,x)) ∧ Cp0_d(κ,A,α,f,r,h)⟫ using I
   case total =>
     intro i iw
-    obtain_dep ⟨t,f,x,it,fg,xd,tag⟩ := row i iw
+    haveₛ⟨t,f,x,it,fg,xd,tag⟩ := row i iw
     obtain ⟨ff,cf⟩ := (sp f).mp fg
-    obtain_dep ⟨h,ch,cmp⟩ := ck.comp_l Z hw ca co cf cr ff fr
+    haveₛ⟨h,ch,cmp⟩ := ck.comp_l Z hw ca co cf cr ff fr
     balance [cmp.1]
   case unique =>
     rintro i _ h l ⟨_,t,it,f,fg,⟨x,_,tag⟩,p⟩ ⟨_,u,iu,g,_,⟨y,_,tag'⟩,q⟩
@@ -74,24 +74,24 @@ theoremₛ dj_rank_descent_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A)
     exact cp0_unique_l Z.1 ((sp f).mp fg).1 fr p q
   have term i f ξ (if' : Rd_entry_d i f F) (ix : Rd_entry_d i ξ T) :
       ∃ t g, Rd_entry_d i t S ∧ M.mem g G ∧ KPair_d M t g ξ ∧ Cp0_d κ A α g r f := by
-    obtain_dep ⟨_,_,t,it,g,gg,⟨x,_,tag⟩,cmp⟩ := (read i f).mp if'
-    obtain_dep ⟨_,_,u,iu,_,_,tag'⟩ := (coords i ξ).mp ix
+    haveₛ⟨_,_,t,it,g,gg,⟨x,_,tag⟩,cmp⟩ := (read i f).mp if'
+    haveₛ⟨_,_,u,iu,_,_,tag'⟩ := (coords i ξ).mp ix
     exact ⟨t,g,it,gg,(unique it iu tag tag').2 ▸ tag,cmp⟩
   refine ⟨α,oa,F,T,fn0_of_function_l k tn,⟨H,fn0_of_function_l k fn⟩,
     fun i f h => (space f).mp (fn.output_mem_of_pairMember h),?_⟩
   intro n m f g ξ η mn nf mg nx my
-  obtain_dep ⟨a,u,na,ug,tag,p⟩ := term n f ξ nf nx
-  obtain_dep ⟨b,v,mb,vg,tag',q⟩ := term m g η mg my
+  haveₛ⟨a,u,na,ug,tag,p⟩ := term n f ξ nf nx
+  haveₛ⟨b,v,mb,vg,tag',q⟩ := term m g η mg my
   let src : Dj_term_m G δ := ⟨u,ξ,ug,tn.output_mem_of_pairMember nx⟩
   let l : Dj_term_m G δ := ⟨v,η,vg,tn.output_mem_of_pairMember my⟩
-  obtain_dep ⟨E,P,ep,yx,low⟩ := (Dj_term_m.test_iff_l (x := l) (y := src) tag' tag).mp
+  haveₛ⟨E,P,ep,yx,low⟩ := (Dj_term_m.test_iff_l (x := l) (y := src) tag' tag).mp
     ((edge b a).mp (drop n m a b mn na mb)).2.2
   refine ⟨E,P,ep,yx,fun i ik d dk id => ?_⟩
-  obtain_dep ⟨x,y,ix,dy,xy⟩ := low i ik d dk id
+  haveₛ⟨x,y,ix,dy,xy⟩ := low i ik d dk id
   have fu := ((sp u).mp ug).1
   have fv := ((sp v).mp vg).1
-  obtain_dep ⟨x',_,xx⟩ := fr.2.1 x (fv.bound_l ix).2
-  obtain_dep ⟨y',_,yy⟩ := fr.2.1 y (fu.bound_l dy).2
+  haveₛ⟨x',_,xx⟩ := fr.2.1 x (fv.bound_l ix).2
+  haveₛ⟨y',_,yy⟩ := fr.2.1 y (fu.bound_l dy).2
   exact ⟨x',y',(q.value_l fv fr ix).mpr xx,(p.value_l fu fr dy).mpr yy,mono _ _ _ _ xx yy xy⟩
 
 theoremₛ Dj_region_map_d.descent_l {μ} (r : Dj_region_map_d k ω κ X θ Y j)

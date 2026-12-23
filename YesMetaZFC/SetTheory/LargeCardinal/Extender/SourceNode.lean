@@ -25,29 +25,29 @@ theoremₛ ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W'
     (fn : Fn0_d ω C g) (desc : Wf_desc_d W' g) : ∃ B, M.mem B X ∧
       ∀ i E, Rd_entry_d i E g → ∃ n a D f, M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧
         Ep_space_d κ n D ∧ M.mem f X ∧ Fn0_d D B f ∧ Ep_repr_d q a f E := by
-  obtain_dep ⟨z, hz, hzω⟩ := source.omega.1.1
+  haveₛ⟨z, hz, hzω⟩ := source.omega.1.1
   chaseₛ [fn] at z as ⟨E₀, he₀, hzE⟩
-  obtain_dep ⟨n, a, D, f, hn, haJ, ha, hD, hfX, hf, fv⟩ := fillₛ ep_repr_surjective_l via []
-  obtain_dep ⟨P, hP, coords⟩ := (source.algebra_l (ZF.modelsKP hZF)).envelope_l hfX
-  obtain_dep ⟨T₀, B, hT₀, hB, sub, hull⟩ := sc_sb_hull_l (ZF.modelsKP hZF) (source.algebra_l (ZF.modelsKP hZF)) cover hP
-  obtain_dep ⟨_, models⟩ := system.codes
+  haveₛ⟨n, a, D, f, hn, haJ, ha, hD, hfX, hf, fv⟩ := ep_repr_surjective_l via []
+  haveₛ⟨P, hP, coords⟩ := (source.algebra_l (ZF.modelsKP hZF)).envelope_l hfX
+  haveₛ⟨T₀, B, hT₀, hB, sub, hull⟩ := sc_sb_hull_l (ZF.modelsKP hZF) (source.algebra_l (ZF.modelsKP hZF)) cover hP
+  haveₛ⟨_, models⟩ := system.codes
   chaseₛ [models] at a as ⟨o, _, hao⟩
-  obtain_dep ⟨b, k, m, D', U, G, r, C₀, V₀, code, hk, _, ha', hd', haU, functions, component, constants⟩ :=
-    (fillₛ ep_constant_limit_l via [])
+  haveₛ⟨b, k, m, D', U, G, r, C₀, V₀, code, hk, _, ha', hd', haU, functions, component, constants⟩ :=
+    ep_constant_limit_l via []
   have en := ha'.domain_eq_l hZF.1 ha
   subst m
   have ed := hZF.1.eq_of_same_members D' D (fun s => (hd' s).trans (hD s).symm)
   subst D'
   haveₛ ultra := family.at_l via [hZF.1]
   chaseₛ [hk.1] at B as ⟨H, hH, hBH⟩
-  obtain_dep ⟨_, t, Q, u, htG, tc, htQ, hu, huH⟩ := (constants B H).mp hBH
+  haveₛ⟨_, t, Q, u, htG, tc, htQ, hu, huH⟩ := (constants B H).mp hBH
   have tv : Ep_repr_d q a t H := ⟨u, Q, hu, component.map.representative_l I ultra.base htQ, huH⟩
   have ht := ((functions t).mp htG).2
   have initial : Rd_entry_d E₀ H W := (ep_repr_atoms_l hZF family system limit haU fv tv).2.mpr
     ⟨D, ultra.base.top, fun s hs => by
       chaseₛ [hf] at s as ⟨x, hx, hsx⟩
       exact ⟨x, hx, B, hB, hsx, tc s hs, (code.2 x B).mpr ⟨hx, hB, sub x (coords s x hsx).2⟩⟩⟩
-  obtain_dep ⟨σ, hσ, compose⟩ := smap_comp_l I hZF hk hj
+  haveₛ⟨σ, hσ, compose⟩ := smap_comp_l I hZF hk hj
   chaseₛ [hσ.1] at T₀ as ⟨T₁, hT₁, hTT⟩
   chaseₛ [hj.1] at H as ⟨H', hH', hHH⟩
   have hBH' := (compose B H').mpr ⟨hB, H, hBH, hHH⟩
@@ -61,7 +61,7 @@ theoremₛ ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W'
     chaseₛ [hj.1] at x as ⟨x', hx', hxx⟩
     chaseₛ [hj.1] at y as ⟨y', hy', hyy⟩
     have hyH' := ((target.2 y' H').mp ((hj.relation_l I hZF source.omega model target.1 hyy hHH).mp hyH)).2.2
-    obtain_dep ⟨A₀, R₀, _, _, edge, _⟩ := (relation x y x' y' hxx hyy).mp hxy
+    haveₛ⟨A₀, R₀, _, _, edge, _⟩ := (relation x y x' y' hxx hyy).mp hxy
     balance [Iff.mpr, hj.relation_l, source.omega, target.1,
       ((target.2 x' H').mpr ⟨hx', hH', hull'.closed_l hZF.1 hyH' edge⟩)]
   have all := wf_desc_invariant_l hZF source.omega fn desc hz hzE initial closed
@@ -83,7 +83,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F J O Z A p T S q c C W d N V j}
     (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y R')
     (hDC : Dc_d I ω) (branches : Sc_branch_d ω X) (cover : Sc_cover_d X) (power : Sc_power_d X)
-    (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
+    (hFX : M.mem F X) (agree : Ea_agree_d ω κ X Y)
     (owner_branches : Sc_branch_d ω Y)
     (loc : It_local_d I ω Y R' κ L F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
@@ -93,11 +93,10 @@ theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F J O Z A p T S q c C W d 
     (onto : ∀ y, M.mem y N → ∃ x, Rd_entry_d x y j) : Sc_branch_d ω N := by
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
-  have local_copy := loc
-  obtain_dep ⟨_, _, hL, hF, _⟩ := local_copy
-  obtain_dep ⟨b, code⟩ := source.code
-  obtain_dep ⟨Q, U, Z', S', e, W', _, _, qs, us, observed, observed_limit, _, rel⟩ :=
-    (fillₛ ep_formula_system_l via [target.1, sb_bad_closed_l])
+  have hLX := family.length_l hZF source hFX
+  haveₛ⟨b, code⟩ := source.code
+  haveₛ⟨Q, U, Z', S', e, W', _, _, qs, us, observed, observed_limit, _, rel⟩ :=
+    ep_formula_system_l via [target.1, sb_bad_closed_l]
   have sourceRel u v (hu : M.mem u X) (hv : M.mem v X) : Rd_entry_d u v Q ↔ Sb_bad_d ω X u v :=
     (qs ⟨u, hu⟩ ⟨v, hv⟩).trans (sb_bad_sat_l hZF source.omega source.transitive source.omega_mem code _)
   have targetRel u v (hu : M.mem u N) (hv : M.mem v N) : Rd_entry_d u v U ↔ Sb_bad_d ω N u v :=
@@ -106,20 +105,21 @@ theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F J O Z A p T S q c C W d 
   have wf : Wf_rel_d C W' := by
     apply wf_of_no_desc_l hZF hDC
     intro g fg dg
-    obtain_dep ⟨B, hB, bounded⟩ := ep_bad_desc_bound_l hZF source cover family system limit model elementary hN target hj
+    haveₛ⟨B, hB, bounded⟩ := ep_bad_desc_bound_l hZF source cover family system limit model elementary hN target hj
       (fun E H x y hx hy => (rel E H x y hx hy).trans
         (targetRel x y (by chaseₛ) (by chaseₛ))) fg dg
-    obtain_dep ⟨R₀, hR₀, _, read⟩ := sc_sb_relation_l hZF source.omega source.transitive source.omega_mem code source.theory hB
+    haveₛ⟨R₀, hR₀, _, read⟩ := sc_sb_relation_l hZF source.omega source.transitive source.omega_mem code source.theory hB
     have restriction x y (hx : M.mem x B) (hy : M.mem y B) : Rd_entry_d x y R₀ ↔ Rd_entry_d x y Q :=
       ((read x y).trans ⟨fun h => h.2.2, fun h => ⟨hx, hy, h⟩⟩).trans
         (sourceRel x y (source.transitive B hB x hx) (source.transitive B hB y hy)).symm
-    obtain_dep ⟨P₀, G, D, V₀, Q₀, s, pool, hV₀, _, _, edges, hs, fs, ds⟩ := fillₛ ep_bounded_desc_l via
-      [inside L hL, inside F hF]
-    obtain_dep ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner inside agree owner_branches hB hR₀ observed.indices pool hV₀ hs fs
+    haveₛ⟨P₀, G, D, V₀, Q₀, s, pool, hV₀, _, _, edges, hs, fs, ds⟩ := ep_bounded_desc_l via
+      []
+    haveₛ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner hFX agree owner_branches hB hR₀ observed.indices
+      pool.indices pool.functions pool.carrier (fun u => (pool.nodes u).mp) hV₀ hs fs
       (fun i j u v hij hiu hjv => ((edges v u).mp (ds i j u v hij hiu hjv)).2.2)
     have wfB : Wf_rel_d B R₀ := by
       intro H sub ne
-      obtain_dep ⟨x, hx, minimal⟩ := wfX H (fun x hx => source.transitive B hB x (sub x hx)) ne
+      haveₛ⟨x, hx, minimal⟩ := wfX H (fun x hx => source.transitive B hB x (sub x hx)) ne
       exact ⟨x, hx, fun y hy hyx => minimal y hy ((restriction y x (sub y hy) (sub x hx)).mp hyx)⟩
     balance [wf_no_desc_l, source.omega]
   have wfN := (wf_quotient_l hZF (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) onto
@@ -143,22 +143,21 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ It_local_d.node_l {ω κ K X R K' Y R' L F}
     (source : Ep_source_d I ω κ K X R) (owner : Ep_source_d I ω κ K' Y R')
     (branches : Sc_branch_d ω X) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (cover : Sc_cover_d X)
-    (small : Sh_source_d (ZF.modelsKP hZF) ω X) (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
+    (small : Sh_source_d (ZF.modelsKP hZF) ω X) (hFX : M.mem F X) (agree : Ea_agree_d ω κ X Y)
     (owner_branches : Sc_branch_d ω Y)
     (loc : It_local_d I ω Y R' κ L F) : ∃ N S b d j K₀,
       Ep_successor_d hZF ω κ L X R F N S ∧ It_ultra_d I ω κ L F b d j ∧
       Smem_d I b X R ∧ Smem_d I d N S ∧ Smap_d I ω b d X N j ∧ Ep_source_d I ω ω K₀ N S ∧
       Sc_branch_d ω N ∧ Sc_hierarchy_d N ∧ Sc_power_d N ∧ Sc_cover_d N ∧ Sh_source_d (ZF.modelsKP hZF) ω N := by
-  obtain_dep ⟨J, O, Z, A, p, T, V, q, c, C, W, system, limit, model, _, elementary, collapse⟩ :=
-    (fillₛ loc.limit_l via [])
-  obtain_dep ⟨_, b, i, N, e, _, d, S, j, hm, hi, constants, ht, wc, bij, hn, he, _, _, _, hj, js, K₀, target⟩ := collapse
+  haveₛ⟨J, O, Z, A, p, T, V, q, c, C, W, system, limit, model, _, elementary, collapse⟩ := loc.limit_l via []
+  haveₛ⟨_, b, i, N, e, _, d, S, j, hm, hi, constants, ht, wc, bij, hn, he, _, _, _, hj, js, K₀, target⟩ := collapse
   have next : Ep_successor_d hZF ω κ L X R F N S := ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e,
     system, limit, model, hn, ht, wc, bij, he⟩
   have ultra : It_ultra_d I ω κ L F b d j := ⟨X, R, N, S, J, O, Z, A, p, T, V, q, c, C, W, i, e,
     hm, hn, system, limit, model, wc, bij, he, hi, constants, hj, hj.1.1.1.1,
     fun x y => (js x y).trans ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨by chaseₛ, z, hxz, hzy⟩⟩⟩
   exact_pack ⟨N, S, b, d, j, K₀, next, ultra, hm, hn, hj, target,
-    loc.branch_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power inside agree owner_branches
+    loc.branch_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power hFX agree owner_branches
       system limit model elementary ht target.omega_mem (target.algebra_l (ZF.modelsKP hZF)) hn he (fun y hy => (bij.2 y hy).imp fun _ h => h.2),
     (sc_hierarchy_iff_l hZF source.omega source.transitive ht hm hn hj).mp hierarchy,
     (sc_power_iff_l hZF source.omega source.transitive ht hm hn hj).mp power,

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Projection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 载体与良序的配对状态算子
 
@@ -49,21 +50,21 @@ theoremₛ rw_state_sat_l (hKP ρ p q) :
   · rintro ⟨_, U, _, R, _, V, _, S, _, W, _, hu, hr, hw, hq⟩
     exact_pack ⟨U, R, V, S, hu, hr, rw_successor_cert_sound_l hw, hq⟩
   · rintro ⟨U, R, V, S, hu, hr, h, hq⟩
-    obtain_dep ⟨W, hw⟩ := rw_successor_cert_exists_l hKP h
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [U, R, V, S, W]
+    haveₛ⟨W, hw⟩ := rw_successor_cert_exists_l hKP h
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [U, R, V, S, W]
     exact_pack ⟨T, U, (ht U (by simp)).2, R, (ht R (by simp)).2, V, (ht V (by simp)).2,
       S, (ht S (by simp)).2, W, (ht W (by simp)).2, hu, hr, hw, hq⟩
 
 theoremₛ rw_state_total_l (hKP p) : ∃ q, Rw_state_d p q := by
-  obtain_dep ⟨U, hu⟩ := rp_proj_total_l hKP false p
-  obtain_dep ⟨R, hr⟩ := rp_proj_total_l hKP true p
-  obtain_dep ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
+  haveₛ⟨U, hu⟩ := rp_proj_total_l hKP false p
+  haveₛ⟨R, hr⟩ := rp_proj_total_l hKP true p
+  haveₛ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
   obtainₛ q from (kp_pair_l hKP).total V S
   balance via []
 
 theoremₛ rw_state_unique_l (hE : Extensional M) {p q r : M.Domain} (h : Rw_state_d p q) (g : Rw_state_d p r) : q = r := by
-  obtain_dep ⟨U, R, V, S, hu, hr, h, hq⟩ := h
-  obtain_dep ⟨U', R', V', S', hu', hr', g, hrq⟩ := g
+  haveₛ⟨U, R, V, S, hu, hr, h, hq⟩ := h
+  haveₛ⟨U', R', V', S', hu', hr', g, hrq⟩ := g
   have he := rp_proj_unique_l hE hu hu'; subst U'
   have he := rp_proj_unique_l hE hr hr'; subst R'
   obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hE h g

@@ -22,15 +22,15 @@ include h u eq mn mf mf' same
 theoremₛ positive_l : Dj_positive_d h.target F F' := by
   intro s p x
   have law := h.truth_l Z mn eq u.model
-  obtain_dep ⟨q,tag,pack⟩ := p.pack_l Z law x
-  obtain_dep ⟨y,qy,run⟩ := (same.2 mn).apply_l Z (h.call_l Z mn mf) q
+  haveₛ⟨q,tag,pack⟩ := p.pack_l Z law x
+  haveₛ⟨y,qy,run⟩ := (same.2 mn).apply_l Z (h.call_l Z mn mf) q
   have source :=  h.target.base_l Z
   have target := u.base_l Z
   have hit := s.win.inter_l Z (s.win.principal_l Z s.coord) (s.win.inter_l Z pack (y.nonempty_l Z))
   refine hit.mono_l ?_
   rintro i ⟨iv,pair,nonempty⟩ a b ia ib
-  obtain_dep ⟨c,_,ic⟩ := q.row_l iv
-  obtain_dep ⟨v,_,iv'⟩ := y.row_l iv
+  haveₛ⟨c,_,ic⟩ := q.row_l iv
+  haveₛ⟨v,_,iv'⟩ := y.row_l iv
   have read := Ra_pos_d.read_l source.trans (fn0_function_l k (h.toRa_measured_m.bound_l Z mf))
     (pair c a b ic ia ib) (run i iv c v ic iv')
   exact read.trans ((nonempty v iv').trans

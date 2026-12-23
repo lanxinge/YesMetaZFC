@@ -40,7 +40,7 @@ theoremₛ Ra_measured_m.span_l (seed : Ra_mseeds_d s q N i W) :
     ∃ A, Ra_mspan_d W P n s q N i A := by
   obtainₛ S,read := ⟪x ∈ W | x ∈ s ∨ x = q ∨ ∃ j ∈ i, rd_entry0_sat_l(j,x,N)⟫
   have sub : M.MemberSubset S W := fun x xs => ((read x).mp xs).1
-  obtain_dep ⟨A,h⟩ := t.hull_l Z (n := n) sub
+  haveₛ⟨A,h⟩ := t.hull_l Z (n := n) sub
   refine ⟨A,⟨fun x xs => h.1 _ ((read x).mpr ⟨seed.1 x xs,.inl xs⟩),
     h.1 _ ((read q).mpr ⟨seed.2.1,.inr (.inl rfl)⟩),fun j ji z jz =>
       h.1 _ ((read z).mpr ⟨seed.2.2 j ji z jz,.inr (.inr ⟨j,ji,jz⟩)⟩)⟩,h.2.1,?_⟩
@@ -56,7 +56,7 @@ theoremₛ Ra_mspan_d.successor_l (nw : M.mem n ω) (ws : M.MemberSubset ω s)
     (fn : Fn0_d l d N) (a c) (ij : M.SuccessorOf j i)
     (iz : Rd_entry_d i z N) (xc : M.mem x C) :
     ∃ p, M.mem p A ∧ ∃ F, Rd_entry_d n F P ∧ Ra_section_d W F p z x := by
-  obtain_dep ⟨D,ad,zd,cl,read⟩ := a.2.1.adjoin_l Z t nw
+  haveₛ⟨D,ad,zd,cl,read⟩ := a.2.1.adjoin_l Z t nw
     (fun y yw => a.1.1 y (ws _ yw)) (t.tall _ (fn.bound_l iz).2)
   have cd : M.MemberSubset C D := by
     refine c.2.2 _ ⟨fun u us => ad _ (a.1.1 u us),ad _ a.1.2.1,?_⟩ cl

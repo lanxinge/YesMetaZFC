@@ -27,26 +27,26 @@ theoremₛ tg_image_absolute_l {ω η C}
         (fun i => ((σ i).eval ρ).val) (z.eval ρ).val ⟨(r.eval ρ).val, (q.eval ρ).val, (h.eval ρ).val⟩
         L W X K R F c d Y T j κ' U' D' u' := by
   simp only [tg_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain_dep ⟨X, K', R₀, L, F, c, d, Y, T, j, κ', U', D', u', core, queryRank, pool, reply⟩ := valid
+  haveₛ⟨X, K', R₀, L, F, c, d, Y, T, j, κ', U', D', u', core, queryRank, pool, reply⟩ := valid
   let ε := ρ.push X |>.push K' |>.push R₀ |>.push L |>.push F |>.push c |>.push d |>.push Y
     |>.push T |>.push j |>.push κ' |>.push U' |>.push D' |>.push u'
   let a (t : Term s) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
   let t (i : Fin 14) : Term (s + 14) := .bound ⟨i.val, by omega⟩
-  obtain_dep ⟨rank, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩ :=
+  haveₛ⟨rank, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩ :=
     ti_image_absolute_l hZFC hω rankC fs nc ε (a o) (a κ) (a δ) (a τ) (a U) (a D) (a u)
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using regular) core
   simp only [ε, a, Definitional.Term.eval_weaken] at rank source hLδ hκL hτL loc card strong mx my ultra crit bound limit hU hD hu
-  obtain_dep ⟨W, rankW, hQW⟩ := queryRank
+  haveₛ⟨W, rankW, hQW⟩ := queryRank
   have rankW := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp rankW
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at rankW hQW
   have lo := (fillₛ loc.ordinals_l .. source.transitive source.code).2
-  obtain_dep ⟨V, rv⟩ := ZF.v_exists_l I hZF lo
+  haveₛ⟨V, rv⟩ := ZF.v_exists_l I hZF lo
   haveₛ hVC := ZF.v_mem_l via [hZF, ZF.v_ordinal_height_l hZF rankC lo L.property]
   have eq := vr_agree_l hZF fs.transitive W.property rv (fs.transitive V hVC) rankW
   have fullW : V_d I L.val W.val := by rw [eq]; exact rv
-  obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
+  haveₛ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ε (a o) (a l) (t 2) (t 1)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)).mp pool
   simp only [ε, a, Definitional.Term.eval_weaken] at names seq product

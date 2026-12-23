@@ -27,7 +27,7 @@ theoremₛ Ra_local_size_d.cardinal_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) 
     (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U) :
     ∃ μ, M.mem μ ν ∧ M.MemberSubset μ κ ∧ Ra_card_d μ U ∧ M.IsLimitOrdinal μ ∧ Ra_local_size_d μ ν U := by
   obtainₛ D,read := ⟪i ∈ ν | Ra_local_size_d(i,ν,U)⟫
-  obtain_dep ⟨μ,md,min⟩ := KP.mem_minimal_exists_d k ⟨κ,(read κ).mpr ⟨kn,num⟩⟩
+  haveₛ⟨μ,md,min⟩ := KP.mem_minimal_exists_d k ⟨κ,(read κ).mpr ⟨kn,num⟩⟩
   obtain ⟨mn,low⟩ := (read μ).mp md
   have om := lim.1.mem mn
   have mk : M.MemberSubset μ κ := by
@@ -42,21 +42,21 @@ theoremₛ Ra_local_size_d.cardinal_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) 
     apply min i _ im
     refine (read i).mpr ⟨inn,?_⟩
     intro j jn
-    obtain_dep ⟨f,fu,fm⟩ := low j jn
-    obtain_dep ⟨h,hu,fn⟩ := fillₛ ja_comp_inj_l via
+    haveₛ⟨f,fu,fm⟩ := low j jn
+    haveₛ⟨h,hu,fn⟩ := ja_comp_inj_l via
       [sub _ jn, sub _ mn, sub _ inn, (co_inj0_iff_l k).mp fm, (co_inj0_iff_l k).mp gi]
     exact ⟨h,hu,(co_inj0_iff_l k).mpr fn⟩
   refine ⟨μ,mn,mk,card,?_,low⟩
   rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) om with eq | lt | gt
   · exact eq ▸ hw.isLimitOrdinal k
   · balance [card.limit_l]
-  · obtain_dep ⟨b,step,bw⟩ := hw.1.2 μ gt
-    obtain_dep ⟨f,_,inj⟩ := low b (ra_limit_omega_l Z hw lim b bw)
+  · haveₛ⟨b,step,bw⟩ := hw.1.2 μ gt
+    haveₛ⟨f,_,inj⟩ := low b (ra_limit_omega_l Z hw lim b bw)
     exact (ZF.finite_ordinal_not_le_l I Z hw b bw μ step.predecessor_mem ⟨f,(co_inj0_iff_l k).mp inj⟩).elim
 
 theoremₛ Ra_approach_d.mono_l {l} (h : Ra_approach_d l δ ν U C)
     (sub : M.MemberSubset δ κ) : Ra_approach_d l κ ν U C := by
-  obtain_dep ⟨club,⟨τ,f,rank,short⟩,cuts⟩ := h
+  haveₛ⟨club,⟨τ,f,rank,short⟩,cuts⟩ := h
   exact ⟨club,⟨τ,f,rank,fun i it => sub _ (short i it)⟩,cuts⟩
 
 theoremₛ Ra_power_cut_d.shrink_l (cut : Ra_power_cut_d A ν U κ α X)

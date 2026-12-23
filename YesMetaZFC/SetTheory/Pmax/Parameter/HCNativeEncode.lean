@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCNativeCollapse
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCRealObject
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际可数覆盖在准备后模型内的有根编码 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -21,8 +22,8 @@ private theoremₛ kc_number_native_l {X c R ω o T h x}
     (cover : Kc_cover_d ω T h x) :
     ∃ D F, M.mem D X ∧ M.mem F X ∧ M.MemberSubset D ω ∧ M.IsSetBijectionFromTo I F D T ∧
       Rd_entry_d o x F := by
-  obtain_dep ⟨t,D,F,tw,sub,bij,root,graph⟩ := kc_root_index_l Z ow cover
-  obtain_dep ⟨W,wW,prod⟩ := alg.product ω T wX tX
+  haveₛ⟨t,D,F,tw,sub,bij,root,graph⟩ := kc_root_index_l Z ow cover
+  haveₛ⟨W,wW,prod⟩ := alg.product ω T wX tX
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 5 := ⟨fun i => [⟨ω,wX⟩,⟨o,tr ω wX o ow⟩,⟨t,tr ω wX t tw⟩,⟨T,tX⟩,⟨h,hX⟩].get i,
     fun _ => ⟨T,tX⟩⟩
@@ -32,27 +33,27 @@ private theoremₛ kc_number_native_l {X c R ω o T h x}
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (kc_swap_delta_l ..)))))
-  obtain_dep ⟨G,gX,hG⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨W,wW⟩
+  haveₛ⟨G,gX,hG⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨W,wW⟩
   let η : Env M 5 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have read p : φ.denote η p ↔ Kc_number_pair_d ω o t T h p :=
     readₛ kc_number_pair_sat_l Z.1 (η.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
   have eq : G = F := Z.1.eq_of_same_members _ _ fun p => by
     constructor
     · intro hp
-      obtain_dep ⟨i,_,a,aT,code,j,jw,aj,sw⟩ := (read p).mp ((hG p).mp hp).2
-      obtain_dep ⟨q,hq,qF⟩ := (graph i a).mpr ⟨aT,j,jw,aj,sw⟩
+      haveₛ⟨i,_,a,aT,code,j,jw,aj,sw⟩ := (read p).mp ((hG p).mp hp).2
+      haveₛ⟨q,hq,qF⟩ := (graph i a).mpr ⟨aT,j,jw,aj,sw⟩
       exact ((I).unique hq code) ▸ qF
     · intro hp
-      obtain_dep ⟨i,a,code⟩ := bij.1.1.1.1 p hp
+      haveₛ⟨i,a,code⟩ := bij.1.1.1.1 p hp
       have ia : Rd_entry_d i a F := ⟨p,code,hp⟩
-      obtain_dep ⟨aT,j,jw,aj,sw⟩ := (graph i a).mp ia
+      haveₛ⟨aT,j,jw,aj,sw⟩ := (graph i a).mp ia
       have iw := sub i (by chaseₛ)
       exact (hG p).mpr ⟨(prod p).mpr ⟨i,iw,a,aT,code⟩,
         (read p).mpr ⟨i,iw,a,aT,code,j,jw,aj,sw⟩⟩
   have fX : M.mem F X := eq ▸ gX
   let ψ : UnarySchema 2 := {code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
   let σ := envₛ[N | T, F]
-  obtain_dep ⟨E,eX,hE⟩ := kq_separate_delta_l Z src tr sep ψ (by
+  haveₛ⟨E,eX,hE⟩ := kq_separate_delta_l Z src tr sep ψ (by
     simp only [schema_read, ψ]
     exact .existsMem _ (rd_entry0_delta_l ..)) σ ⟨ω,wX⟩
   let ξ : Env M 2 := image_env_l (Subtype.val : N.Domain → M.Domain) σ
@@ -93,7 +94,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
     (index : Kc_index_d I ω f g) (cover) :
     ∃ b, M.mem b X ∧ Fn0_d ω ω b ∧ ∃ D F, M.mem D X ∧ M.mem F X ∧ Kc_iso_d ω o f g b D T F x := by
   classical
-  obtain_dep ⟨D,F,dX,hF,sub,bij,root⟩ := kc_number_native_l Z src tr sep alg wX tX hX ow cover
+  haveₛ⟨D,F,dX,hF,sub,bij,root⟩ := kc_number_native_l Z src tr sep alg wX tX hX ow cover
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 7 := ⟨fun i => [⟨ω,wX⟩,⟨o,tr ω wX o ow⟩,⟨D,dX⟩,⟨T,tX⟩,⟨F,hF⟩,⟨f,fX⟩,⟨g,gX⟩].get i,
     fun _ => ⟨ω,wX⟩⟩
@@ -104,7 +105,7 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
     exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.disj (.conj (KP.succ0_delta_l ..) (kc_body_active_delta_l ..))
         (.conj (.atom ..) (.neg (kc_body_active_delta_l ..))))))
-  obtain_dep ⟨b,bX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
+  haveₛ⟨b,bX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
   let η : Env M 7 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have read p : φ.denote η p ↔ Kc_body_pair_d ω o D T F f g p :=
     readₛ kc_body_pair_sat_l Z.1 (η.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
@@ -114,17 +115,17 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
   have edges k e : Rd_entry_d k e b ↔ M.mem k ω ∧ M.mem e ω ∧ Value k e := by
     constructor
     · rintro ⟨p,pke,pb⟩
-      obtain_dep ⟨k',kw,e',ew,code,test⟩ := (read p).mp ((spec p).mp pb).2
+      haveₛ⟨k',kw,e',ew,code,test⟩ := (read p).mp ((spec p).mp pb).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pke code
       exact ⟨kw,ew,test⟩
     · rintro ⟨kw,ew,test⟩
-      obtain_dep ⟨p,pke⟩ := (I).total k e
+      haveₛ⟨p,pke⟩ := (I).total k e
       exact ⟨p,pke,(spec p).mpr ⟨(prod p).mpr ⟨k,kw,e,ew,pke⟩,(read p).mpr ⟨k,kw,e,ew,pke,test⟩⟩⟩
   have bfun : Fn0_d ω ω b := by
     refine ⟨fun p pb => ?_,fun k kw => ?_,fun k _ e _ u _ he hu => ?_⟩
     · balance via [(read p).mp ((spec p).mp pb).2]
     · by_cases test : Active k
-      · obtain_dep ⟨e,se,ew⟩ := hw.1.2 k kw
+      · haveₛ⟨e,se,ew⟩ := hw.1.2 k kw
         exact ⟨e,ew,(edges k e).mpr ⟨kw,ew,.inl ⟨se,test⟩⟩⟩
       · exact ⟨o,ow,(edges k o).mpr ⟨kw,ow,.inr ⟨rfl,test⟩⟩⟩
     · rcases ((edges k e).mp he).2.2 with ⟨se,yes⟩ | ⟨rfl,no⟩ <;>
@@ -142,14 +143,14 @@ theoremₛ kc_encode_native_l {X c R ω o L f g T h x}
         rcases ((edges k e).mp ke).2.2 with ⟨_,yes⟩ | ⟨eq,_⟩
         · exact yes
         · exact (hz k (eq ▸ step.predecessor_mem)).elim
-      obtain_dep ⟨a,_,c,_,ka,kc,data⟩ := active
+      haveₛ⟨a,_,c,_,ka,kc,data⟩ := active
       chaseₛ [index.fst.2, index.snd.2]
     · intro yes
       have ord := hw.isOrdinal kp
-      obtain_dep ⟨k,pair⟩ := oc_pair_exists_l I Z (ord.mem iw) (ord.mem jw)
-      obtain_dep ⟨ki,kj⟩ := (index.read k i j).mpr ⟨iw,jw,pair⟩
+      haveₛ⟨k,pair⟩ := oc_pair_exists_l I Z (ord.mem iw) (ord.mem jw)
+      haveₛ⟨ki,kj⟩ := (index.read k i j).mpr ⟨iw,jw,pair⟩
       have kw := (index.fst.bound_l ki).1
-      obtain_dep ⟨e,step,ew⟩ := hw.1.2 k kw
+      haveₛ⟨e,step,ew⟩ := hw.1.2 k kw
       exact_pack ⟨k,ki,kj,e,step,(edges k e).mpr ⟨kw,ew,.inl ⟨step,i,iw,j,jw,ki,kj,yes⟩⟩⟩
   have diag i (iw : M.mem i ω) : M.mem i D ↔ Kc_bit_d f g b i i := by
     refine (Iff.intro (fun hi => .inl ⟨hi,rfl⟩) ?_).trans (bits i iw i iw).symm

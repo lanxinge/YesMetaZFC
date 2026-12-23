@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.Arithmetic.RootCoding
 import YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.Numeral
 import YesMetaZFC.Model.Arithmetic.PA.StdTrace
 import YesMetaZFC.Model.Arithmetic.PA.Tennenbaum
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_StdRoot
 /-! # 模型数的标准幂根编码
@@ -92,7 +93,7 @@ private theoremₛ numeral_root_m (a i : Nat) (ha : 0 < a) : root_d (N a) i ↔ 
     have p := Nat.lt_trans Nat.zero_lt_one (degree_gt_l i)
     have nz : power_l x (degree_l i) ≠ zero_l A := fun e =>
       Nat.ne_of_gt ha (Numeral.injective_m (PA.q_models_m h) (n := 0) (hx.symm.trans e))
-    obtain_dep ⟨j,e⟩ := (Numeral.le_value_m h a).mp (hx ▸ le_power_m h x p nz)
+    haveₛ⟨j,e⟩ := (Numeral.le_value_m h a).mp (hx ▸ le_power_m h x p nz)
     exact ⟨j.val, Numeral.injective_m (PA.q_models_m h) ((power_num_m h j.val _).symm.trans (e ▸ hx))⟩
   · rintro ⟨x,e⟩
     exact ⟨N x,(power_num_m h x _).trans (congrArg N e)⟩
@@ -101,14 +102,14 @@ private theoremₛ numeral_root_m (a i : Nat) (ha : 0 < a) : root_d (N a) i ↔ 
 theoremₛ std_trace_m (non : ∃ b : num_l A, ¬ Numeral.Std_d b)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: Δ)) (ρ : Env A [] Δ) :
     ∃ a : num_l A, ∀ i : Nat, root_d a i ↔ φ.satisfies (ρ.pushFree (N i)) := by
-  obtain_dep ⟨c,hc⟩ := complete_m (degree_prim_m primitive_l.id_m)
+  haveₛ⟨c,hc⟩ := complete_m (degree_prim_m primitive_l.id_m)
   let β : OpenFormula signature_m [.num,.num] := root_m c vₘ[.here] vₘ[.there .here]
   have read (a : num_l A) (i : Nat) : StdTrace.read_d β (N i) a ↔ root_d a i :=
     root_sat_m h c (congrFun hc) _ _ _ i rfl
   have finite (P : Nat → Prop) (n : Nat) : ∃ a, ∀ i < n, StdTrace.read_d β (N i) a ↔ P i := by
-    obtain_dep ⟨a,pa,ha⟩ := finite_roots_m P n
+    haveₛ⟨a,pa,ha⟩ := finite_roots_m P n
     exact ⟨N a, fun i hi => (read _ i).trans ((numeral_root_m h a i pa).trans (ha i hi))⟩
-  obtain_dep ⟨a,ha⟩ := StdTrace.code_m h non β finite φ ρ
+  haveₛ⟨a,ha⟩ := StdTrace.code_m h non β finite φ ρ
   exact ⟨a, fun i => (read a i).symm.trans (ha i)⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.StdRoot
@@ -181,8 +182,8 @@ theoremₛ tennenbaum_mul_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   have q : Ce_d Q := presentation_m.root_ce_m e m .right
   -- 公式表示第二个编码先有根证书。把公式与其否定分别编码，再取这两个编码的配对编号。
   obtain ⟨φ,hφ⟩ := StdRecursive.std_compare_m h q p
-  obtain_dep ⟨a,ha⟩ := StdRoot.std_trace_m h non φ Env.empty
-  obtain_dep ⟨b,hb⟩ := StdRoot.std_trace_m h non (.neg φ) Env.empty
+  haveₛ⟨a,ha⟩ := StdRoot.std_trace_m h non φ Env.empty
+  haveₛ⟨b,hb⟩ := StdRoot.std_trace_m h non (.neg φ) Env.empty
   let k := pair_l (e.idx_l a) (e.idx_l b)
   let T := φ.satisfies (Env.empty.pushFree (N k))
   have l : P k ↔ T := by simpa only [P, k, T, fst_pair_l, e.val_idx_l] using ha k

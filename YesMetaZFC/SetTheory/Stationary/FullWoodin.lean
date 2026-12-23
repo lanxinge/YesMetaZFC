@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullBoundedGeneric
 import YesMetaZFC.SetTheory.Stationary.FullDecisions
 import YesMetaZFC.Model.SetTheory.Reflection.RankClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Woodin 高度的全塔传递坍塌
 
@@ -41,8 +42,7 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
   subst w
   let O := ft_order_l Z carrier order
   let E := extension_l M Z P R P G
-  obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
-    (fillₛ fe_extension_model_l via [])
+  haveₛ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ := fe_extension_model_l via []
   have hE := preserves_zf_l O Z g
   have height := fe_p_height_cofinal_l ZC hw rank carrier order g hE e inj full quot iso above regular strong cofinal
   have cover : E.MemberSubset (e V) U := by
@@ -52,8 +52,8 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
   have traces D (hD : M.mem D V) : ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y :=
     fe_inacc_bounded_generic_l ZC hw rank carrier order g hE e inj full quot iso above regular strong hD
   have subsets μ (μδ : M.mem μ δ) y (hy : E.MemberSubset y (e μ)) : E.mem y U := by
-    obtain_dep ⟨D,K,dV,kV,read⟩ := fillₛ ft_bounded_decisions_l via [μδ, y]
-    obtain_dep ⟨H,hU,hH⟩ := traces K kV
+    haveₛ⟨D,K,dV,kV,read⟩ := ft_bounded_decisions_l via [μδ, y]
+    haveₛ⟨H,hU,hH⟩ := traces K kV
     let N := rt_model_l U nU
     let ZN := ZFC.models_zf_l model
     let m : N.Domain := ⟨e μ,cover _ ((full V _).mpr ⟨μ,ZF.v_ordinal_mem_l I Z rank μδ,rfl⟩)⟩
@@ -64,7 +64,7 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
     have sat x : φ.denote ρ x ↔ ∃ p, N.mem p h ∧ Rd_entry_d x p l := by
       simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ZN.1]
       rfl
-    obtain_dep ⟨s,sep⟩ := ZF.separation_exists_d ZN φ ρ m
+    haveₛ⟨s,sep⟩ := ZF.separation_exists_d ZN φ ρ m
     have inside x (hx : E.mem x (e μ)) : E.mem x U := iso.transitive (e μ) m.property x hx
     have entry := YesMetaZFC.SetTheory.Internal.rt_entry_l iso.transitive nU hE.1
     have old := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
@@ -74,7 +74,7 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
       have mat : (∃ p : N.Domain, N.mem p h ∧ Rd_entry_d t p l) ↔ ∃ a, M.mem a K ∧ G a ∧ Rd_entry_d n a D := by
         constructor
         · rintro ⟨p,hp,np⟩
-          obtain_dep ⟨a,ak,ga,eq⟩ := (hH p.val).mp hp
+          haveₛ⟨a,ak,ga,eq⟩ := (hH p.val).mp hp
           exact ⟨a,ak,ga,(old n a D).mpr (eq.symm ▸ (entry _ _ _).mp np)⟩
         · rintro ⟨a,ak,ga,na⟩
           have ah := (hH (e a)).mpr ⟨a,ak,ga,rfl⟩
@@ -83,7 +83,7 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
       exact (sat t).trans (mat.trans (read n hn).symm)
     have eq := hE.1.eq_of_same_members s.val y (fun x => ⟨fun hx => by
       let t : N.Domain := ⟨x,iso.transitive s.val s.property x hx⟩
-      obtain_dep ⟨hm,hs⟩ := (sep t).mp hx
+      haveₛ⟨hm,hs⟩ := (sep t).mp hx
       exact (equation x hm).mp hs,fun hx => by
         have hm := hy x hx
         exact (sep ⟨x,inside x hm⟩).mpr ⟨hm,(equation x hm).mpr hx⟩⟩)

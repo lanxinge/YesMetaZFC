@@ -21,14 +21,14 @@ def Oc_fixed_d (p : M.Models KP) (κ t : M.Domain) : Prop :=
 theoremₛ oc_fixed_club_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ) :
     ∃ L, Oc_club_d κ L ∧ ∀ t, M.mem t L → Oc_fixed_d k κ t := by
   obtainₛ α, step := ⟪succₛ(κ)⟫
-  obtain_dep ⟨L, club, tails⟩ := fillₛ oc_reindex_club_l via []
+  haveₛ⟨L, club, tails⟩ := oc_reindex_club_l via []
   refine ⟨L,club,?_⟩
   intro t tl a b f s bt
   have ok := reg.isCardinal.1
   have at' := (ok.mem (club.1.1 t tl)).transitive b bt a s.1
-  obtain_dep ⟨u,tail,ku,low⟩ := tails a (ok.transitive b s.2.1 a s.1)
-  obtain_dep ⟨v,tail',kv,high⟩ := tails b s.2.1
-  obtain_dep ⟨g, shift, edge⟩ := fillₛ ot_gap_pair_l via [Z, s.1, s.2.1]
+  haveₛ⟨u,tail,ku,low⟩ := tails a (ok.transitive b s.2.1 a s.1)
+  haveₛ⟨v,tail',kv,high⟩ := tails b s.2.1
+  haveₛ⟨g, shift, edge⟩ := ot_gap_pair_l via [Z, s.1, s.2.1]
   have eq := shift.unique_l I Z ok s
   subst g
   exact fun x => s.fixed_tail_l I Z (x := x) reg bt (edge t t t (club.1.1 t tl) (low t at' tl) (high t bt tl))

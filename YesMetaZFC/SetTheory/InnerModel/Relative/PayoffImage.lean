@@ -20,7 +20,7 @@ include ei ef
 
 theoremₛ Jp_d.image_l {φ} (hc : φ.FreeClosed) {S B a c A}
     (present : Jp_d I φ S B a c A) : Jp_d J φ (e S) (e B) (e a) (e c) (e A) := by
-  obtain_dep ⟨γ,q,U,code,layer,hB,ha,hq,values⟩ := present
+  haveₛ⟨γ,q,U,code,layer,hB,ha,hq,values⟩ := present
   have mem {x y : M.Domain} := @image_member_l M N e ei ef x y
   have params x : (fun i => e (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases x Fin.elim0))) i)) =
       Fin.cases (e B) (Fin.cases (e a) (Fin.cases (e q) (Fin.cases (e x) Fin.elim0))) := by rowₛ
@@ -29,7 +29,7 @@ theoremₛ Jp_d.image_l {φ} (hc : φ.FreeClosed) {S B a c A}
     mem.mpr hB,mem.mpr ha,mem.mpr hq,fun y => ⟨?_,?_⟩⟩
   · intro hy
     obtain ⟨x,hx,rfl⟩ := (ef A y).mp hy
-    obtain_dep ⟨hb,truth⟩ := (values x).mp hx
+    haveₛ⟨hb,truth⟩ := (values x).mp hx
     exact ⟨mem.mpr hb,params x ▸ (st_image_l e ei ef U φ hc _).mp truth⟩
   · rintro ⟨hy,truth⟩
     obtain ⟨x,hx,rfl⟩ := (ef B y).mp hy
@@ -45,8 +45,8 @@ theoremₛ jp_pull_l .. (hc) {S B a γ q} {c A U}
   obtainₛ V from ja_value_exists_l S (ZF.models_kpi_l hM) γ
   have eqV : e V = U := by balance [ja_value_unique_l, ZF.models_kpi_l, ja_value_image_l, layer.2]
   have mem {x y : M.Domain} := @image_member_l M N e ei ef x y
-  obtain_dep ⟨c',code'⟩ := oc_pair_exists_l I hM oγ oq
-  obtain_dep ⟨A',define⟩ := jp_value_exists_l (ZF.modelsKP hM) φ hc B a q V
+  haveₛ⟨c',code'⟩ := oc_pair_exists_l I hM oγ oq
+  haveₛ⟨A',define⟩ := jp_value_exists_l (ZF.modelsKP hM) φ hc B a q V
   have present : Jp_d I φ S B a c' A' :=
     ⟨γ,q,V,code',⟨oγ,hV⟩,mem.mp (eqV.symm ▸ hB),mem.mp (eqV.symm ▸ ha),mem.mp (eqV.symm ▸ hq),
       fun x => ⟨fun hx => ⟨define.1 x hx,(define.2 x (define.1 x hx)).mp hx⟩,

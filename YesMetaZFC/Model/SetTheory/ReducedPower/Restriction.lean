@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Source.Field
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceProjection
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 限制测度保持同一个源超幂
 
@@ -19,12 +20,12 @@ theoremₛ sc_member_trace_l (hZF : M.Models ZF) {ω c X R D f g}
     (hD : M.mem D X) (hf : Sfun_d X D f) (hg : Sfun_d X D g) : ∃ A, M.mem A X ∧
       ∀ v, M.mem v A ↔ M.mem v D ∧ Rp_atom_d (kp_pair_l (ZF.modelsKP hZF)) false X R f g v := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨hfX, B, hBX, hFB⟩ := hf
-  obtain_dep ⟨hgX, C, hCX, hGC⟩ := hg
+  haveₛ⟨hfX, B, hBX, hFB⟩ := hf
+  haveₛ⟨hgX, C, hCX, hGC⟩ := hg
   let ρ := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push C).push f).push g
   let φ : UnarySchema 4 := { code := closedₛ set! (x y z u v) ⟪∃ w ∈ v, ∃ r ∈ u,
     ⌜rd_entry0_m⌝ₚ(x, w, z) ∧ ⌜rd_entry0_m⌝ₚ(x, r, y) ∧ w ∈ r⟫ }
-  obtain_dep ⟨A, hAX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+  haveₛ⟨A, hAX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _)))))
@@ -57,7 +58,7 @@ theoremₛ rs_restrict_model_l (hZF) {ω c X R D U o G p C T}
     ∃ P V, Source_d X D P ∧ Rel_ultra_d D P V ∧ (∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U) ∧
       Rp_model_d (kp_pair_l (ZF.modelsKP hZF)) D X V R o G p C T := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨P, V, hP, hV, hv⟩ := sc_source_ultrafilter_l I hZF hω hX hm theory hD hU
+  haveₛ⟨P, V, hP, hV, hv⟩ := sc_source_ultrafilter_l I hZF hω hX hm theory hD hU
   have sf f (hf : M.mem f G) := sc_function_domain_l (theory.algebra_l _ (ZF.modelsKP hZF) hX hm) ((hG f).mp hf).1 ((hG f).mp hf).2
   have transfer (ψ : M.Domain → Prop) A (hAX : M.mem A X) (ha : ∀ v, M.mem v A ↔ M.mem v D ∧ ψ v) :
       (∃ B, M.mem B U ∧ ∀ v, M.mem v B → ψ v) ↔ ∃ B, M.mem B V ∧ ∀ v, M.mem v B → ψ v := by
@@ -67,10 +68,10 @@ theoremₛ rs_restrict_model_l (hZF) {ω c X R D U o G p C T}
     exact ⟨A, (hv A).mpr ⟨(hP A).mpr ⟨hAX, fun v hv => ((ha v).mp hv).1⟩, haU⟩, fun v hv => ((ha v).mp hv).2⟩
   refine_pack ⟨P, V, hP, hV, hv, rp_change_filter_l I model ?_ ?_⟩
   · intro f g hf hg
-    obtain_dep ⟨A, hAX, ha⟩ := sc_equalizer_l I hZF hω hX hm theory hD (sf f hf) ((hG g).mp hg).1
+    haveₛ⟨A, hAX, ha⟩ := sc_equalizer_l I hZF hω hX hm theory hD (sf f hf) ((hG g).mp hg).1
     balance [transfer]
   · intro f g hf hg
-    obtain_dep ⟨A, hAX, ha⟩ := sc_member_trace_l hZF hω hX hm theory hD (sf f hf) (sf g hg)
+    haveₛ⟨A, hAX, ha⟩ := sc_member_trace_l hZF hω hX hm theory hD (sf f hf) (sf g hg)
     balance [transfer]
 
 end YesMetaZFC.SetTheory.Internal

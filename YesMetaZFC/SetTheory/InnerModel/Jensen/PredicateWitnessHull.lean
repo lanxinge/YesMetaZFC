@@ -25,11 +25,11 @@ include k h
 theoremₛ ext_l : Mc_ext_d H := by
   have sub {A B} (ah : M.mem A H) (bh : M.mem B H)
       (imp : ∀ x, M.mem x H → M.mem x A → M.mem x B) : M.MemberSubset A B := by
-    obtain_dep ⟨D,dh,d⟩ := h.closed.exists_l k .diff ah bh ah
+    haveₛ⟨D,dh,d⟩ := h.closed.exists_l k .diff ah bh ah
     intro x xa
     apply Classical.byContradiction
     intro xb
-    obtain_dep ⟨y,yh,yd⟩ := h.hit D dh ⟨x,(d x).mpr ⟨xa,xb⟩⟩
+    haveₛ⟨y,yh,yd⟩ := h.hit D dh ⟨x,(d x).mpr ⟨xa,xb⟩⟩
     exact ((d y).mp yd).2 (imp y yh ((d y).mp yd).1)
   exact fun A ah B bh same => k.1.eq_of_same_members A B fun x =>
     ⟨sub ah bh (fun y hy => (same y hy).mp) x,sub bh ah (fun y hy => (same y hy).mpr) x⟩
@@ -48,16 +48,16 @@ theoremₛ local_l {U V} (tr : M.TransitiveSet B) (iso : Mc_iso_d H B F)
   have eh := (iso.function.bound_l ((inv _ _).mp de)).1
   apply pc_tarski_l E ?_ ?_ ?_ φ cp ρ σ par
   · intro x
-    obtain_dep ⟨y,yx⟩ := iso.onto x.val (tr U ub x.val x.property)
+    haveₛ⟨y,yx⟩ := iso.onto x.val (tr U ub x.val x.property)
     exact ⟨⟨y,(iso.member _ _ _ _ yx vu).mpr x.property⟩,(inv _ _).mpr yx⟩
   · exact fun {_ _ _ _} xa yb => (iso.member _ _ _ _ ((inv _ _).mp xa) ((inv _ _).mp yb)).symm
   · intro m p η ξ pairs ex
-    obtain_dep ⟨T,th,t⟩ := rt_definable_params_l k h.closed vh tv e eh p ξ
+    haveₛ⟨T,th,t⟩ := rt_definable_params_l k h.closed vh tv e eh p ξ
       (fun i => (iso.function.bound_l ((inv _ _).mp (pairs i))).1)
     obtainₛ b from ex
-    obtain_dep ⟨y,yh,yt⟩ := h.hit T th ⟨b.val,(t b.val).mpr ⟨b.property,hb⟩⟩
-    obtain_dep ⟨v,ok⟩ := (t y).mp yt
-    obtain_dep ⟨x,_,yx⟩ := iso.function.2.1 y yh
+    haveₛ⟨y,yh,yt⟩ := h.hit T th ⟨b.val,(t b.val).mpr ⟨b.property,hb⟩⟩
+    haveₛ⟨v,ok⟩ := (t y).mp yt
+    haveₛ⟨x,_,yx⟩ := iso.function.2.1 y yh
     exact ⟨⟨x,(iso.member _ _ _ _ yx vu).mp v⟩,⟨y,v⟩,(inv _ _).mpr yx,ok⟩
 
 /-- 把全体参数装进一个传递界，局部初等性即给出外部 Δ₀ 真值的保持。 -/
@@ -66,20 +66,20 @@ theoremₛ delta_l (ne : ∃ x, M.mem x H) (tr iso)
     (inv) : Ra_delta_map_d k B H j := by
   refine ⟨bij.1,?_⟩
   intro n φ dp cp ρ σ par
-  obtain_dep ⟨x,xh⟩ := ne
-  obtain_dep ⟨T,th,tt,xt⟩ := h.enclose x xh
-  obtain_dep ⟨V,vh,tv,tv',all⟩ := rd_finite_enclosed_l k h.closed th tt (List.ofFn σ.bound) (by
+  haveₛ⟨x,xh⟩ := ne
+  haveₛ⟨T,th,tt,xt⟩ := h.enclose x xh
+  haveₛ⟨V,vh,tv,tv',all⟩ := rd_finite_enclosed_l k h.closed th tt (List.ofFn σ.bound) (by
     intro y hy
-    obtain_dep ⟨i,rfl⟩ := List.mem_ofFn.mp hy
+    haveₛ⟨i,rfl⟩ := List.mem_ofFn.mp hy
     balance [h.enclose])
-  obtain_dep ⟨U,ub,vu⟩ := iso.function.2.1 V vh
-  obtain_dep ⟨a,_,xa⟩ := iso.function.2.1 x xh
+  haveₛ⟨U,ub,vu⟩ := iso.function.2.1 V vh
+  haveₛ⟨a,_,xa⟩ := iso.function.2.1 x xh
   have xv := tv' x xt
   have tu : M.TransitiveSet U := by
     intro b bu c cb
     have bb := tr U ub b bu
-    obtain_dep ⟨y,yb⟩ := iso.onto _ bb
-    obtain_dep ⟨z,zc⟩ := iso.onto _ (tr b bb c cb)
+    haveₛ⟨y,yb⟩ := iso.onto _ bb
+    haveₛ⟨z,zc⟩ := iso.onto _ (tr b bb c cb)
     exact (iso.member _ _ _ _ zc vu).mp (tv y ((iso.member _ _ _ _ yb vu).mpr bu)
       z ((iso.member _ _ _ _ zc yb).mpr cb))
   let d : {z // M.mem z U} := ⟨a,(iso.member _ _ _ _ xa vu).mp xv⟩

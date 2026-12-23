@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.SetTheory.Embedding.Relative
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定元数记录的原一阶公式
 
@@ -98,7 +99,7 @@ theoremₛ Rt_tuple_d.members_l {C p : M.Domain} {k : Nat} {v : Fin (k+1) → M.
   induction k generalizing p with
   | zero => rowₛ [tuple ▸ hp]
   | succ k ih =>
-    obtain_dep ⟨q, pair, tail⟩ := tuple
+    haveₛ⟨q, pair, tail⟩ := tuple
     haveₛ mem := pair.mem_l via []
     exact Fin.cases mem.1 (ih tail mem.2)
 
@@ -274,18 +275,18 @@ theoremₛ rt_coordinate_l (hZF : M.Models ZF) {A D F N} {k} (a : Fin (k+1))
   case total =>
     intro i hi
     chaseₛ [fn] at i as ⟨r, _, hr⟩
-    obtain_dep ⟨v, code⟩ := rows i r hr
+    haveₛ⟨v, code⟩ := rows i r hr
     exact ⟨v a, ⟨r, hr, v, code, rfl⟩⟩
   case unique =>
     intro i _ x y hx hy
-    obtain_dep ⟨r, hr, v, code, eq⟩ := hx
-    obtain_dep ⟨s, hs, w, pack, eq'⟩ := hy
+    haveₛ⟨r, hr, v, code, eq⟩ := hx
+    haveₛ⟨s, hs, w, pack, eq'⟩ := hy
     have rs := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i s r hs hr
     subst s
     balance [eq.symm.trans, Eq.trans, congrFun, rt_tuple_inj_l]
   case bound =>
     intro i x _ hx
-    obtain_dep ⟨r, hr, v, code, eq⟩ := hx
+    haveₛ⟨r, hr, v, code, eq⟩ := hx
     balance [eq]
   refine ⟨G, by balance [fn0_of_function_l] , fun i x => (gs i x).trans ?_⟩
   chaseₛ
@@ -303,12 +304,12 @@ variable {M : Structure.{u}}
 
 theoremₛ Rt_coord_d.read_l {n} {a} {r x}
     (h : Rt_coord_d a r x) (v : Fin (n+1) → M.Domain) (code : Rt_tuple_d v r) : v a = x := by
-  obtain_dep ⟨w,pack,eq⟩ := h
+  haveₛ⟨w,pack,eq⟩ := h
   balance [Eq.trans, congrFun, rt_tuple_inj_l]
 
 theoremₛ Rt_coord_d.unique_l .. {a} {r x y}
     (h) (g : Rt_coord_d a r y) : x = y := by
-  obtain_dep ⟨v,code,eq⟩ := h
+  haveₛ⟨v,code,eq⟩ := h
   balance [eq.symm.trans, g.read_l]
 
 end YesMetaZFC.SetTheory.Internal
@@ -378,7 +379,7 @@ theoremₛ rt_record_in_read_l .. (φ closed) {C r}
     have valid := (sc_relative_sat_l trans nc (rt_record_m φ .newest)
       (rt_record_closed_l _ _ closed rfl) ρ _ (.bound 0) (fun i => .bound i.succ) rfl (fun _ => rfl)).mp
       ((Formula.satisfies_conj_iff ..).mp h).2
-    obtain_dep ⟨v, tuple, valid⟩ := (rt_record_sat_l (rt_model_ext_l hE trans nc) ρ φ .newest closed).mp valid
+    haveₛ⟨v, tuple, valid⟩ := (rt_record_sat_l (rt_model_ext_l hE trans nc) ρ φ .newest closed).mp valid
     exact ⟨hr, v, (rt_tuple_source_l hE trans nc v a).mp tuple,
       (Formula.closed_env_l φ closed (ρ := ⟨v, ρ.free⟩) (η := ⟨v, fun _ => v 0⟩) rfl).mp valid⟩
   · rintro ⟨hr, v, tuple, valid⟩
@@ -401,12 +402,12 @@ theoremₛ rt_record_in_save_l .. (φ closed trans)
     induction k with
     | zero => exact ⟨(v 0).val, (v 0).property, rfl⟩
     | succ k ih =>
-      obtain_dep ⟨r, hr, tail⟩ := ih (fun i => v i.succ)
+      haveₛ⟨r, hr, tail⟩ := ih (fun i => v i.succ)
       let r₀ : (rt_model_l C nc).Domain := ⟨r, hr⟩
-      obtain_dep ⟨q, code⟩ := (rt_pair_l trans nc hE pair).total (v 0) r₀
+      haveₛ⟨q, code⟩ := (rt_pair_l trans nc hE pair).total (v 0) r₀
       exact ⟨q.val, q.property, (rt_tuple_source_l hE trans nc v q).mp ⟨r₀, code,
         (rt_tuple_source_l hE trans nc (fun i => v i.succ) r₀).mpr tail⟩⟩
-  obtain_dep ⟨r, hr, code⟩ := tuple ρ.bound
+  haveₛ⟨r, hr, code⟩ := tuple ρ.bound
   exact ⟨r, (rt_record_in_read_l hE φ closed trans nc).mpr
     ⟨hr, ρ.bound, code, (Formula.closed_env_l φ closed
       (ρ := ρ) (η := ⟨ρ.bound, fun _ => ρ.bound 0⟩) rfl).mp valid⟩, code⟩

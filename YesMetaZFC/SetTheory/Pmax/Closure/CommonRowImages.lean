@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CommonConstantMap
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一次共同坍塌中的实际载体表、理想表与精确并集 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -14,10 +15,10 @@ theoremₛ cl_common_member_l {δ X U R G c P C T V e j x y a b}
     (iso : Wc_iso_d C T V e)
     (read : ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e)
     (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) : M.mem x y ↔ M.mem a b := by
-  obtain_dep ⟨_,q,xq,qa⟩ := (read x a).mp xa
-  obtain_dep ⟨_,r,yr,rb⟩ := (read y b).mp yb
-  obtain_dep ⟨qc,av⟩ := iso.function.bound_l qa
-  obtain_dep ⟨rc,bv⟩ := iso.function.bound_l rb
+  haveₛ⟨_,q,xq,qa⟩ := (read x a).mp xa
+  haveₛ⟨_,r,yr,rb⟩ := (read y b).mp yb
+  haveₛ⟨qc,av⟩ := iso.function.bound_l qa
+  haveₛ⟨rc,bv⟩ := iso.function.bound_l rb
   exact (cl_const_mem_l Z u rel model xq yr).symm.trans (iso.member q qc r rc a av b bv qa rb)
 
 variable (CM : M.Models ZFC)
@@ -34,7 +35,7 @@ theoremₛ Cl_limit_row_table_d.row_image_l
     (read)
     (iy : Rd_entry_d i Y N) (iy' : Rd_entry_d i Y' D) (ya : Rd_entry_d Y A j) :
     ∃ σ, Wc_iso_d Y' T A σ ∧ ∀ x y, Rd_entry_d x y σ ↔ M.mem x Y' ∧ Rd_entry_d x y e := by
-  obtain_dep ⟨f,p,A',σ,fp,fc,pa,localIso,keep⟩ := fillₛ raw.collapsed_row_l via []
+  haveₛ⟨f,p,A',σ,fp,fc,pa,localIso,keep⟩ := raw.collapsed_row_l via []
   have aX := fn.input_mem_of_pairMember ya
   have ya' := (read Y A').mpr
     ⟨aX,p,⟨f,map.projection.input_mem_of_pairMember fp,fp,fun i hi => (fc i Y).mpr ⟨hi,rfl⟩⟩,pa⟩
@@ -59,17 +60,17 @@ theoremₛ Cl_limit_row_table_d.row_images_l
         ∃ f, M.mem f W ∧ M.IsSetInjectionFromTo I₀ f A β := by
   have source : M.IsSetFunctionFromTo I₀ N ω X := by
     refine ⟨h.models.1,h.models.2,fun i iw => ?_⟩
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-    obtain_dep ⟨l,s,lw⟩ := hw.1.2 i iw
-    obtain_dep ⟨W,lY⟩ := (h.models.2 l).mp lw
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iw
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iw
+    haveₛ⟨l,s,lw⟩ := hw.1.2 i iw
+    haveₛ⟨W,lY⟩ := (h.models.2 l).mp lw
     obtain ⟨J₀,lj⟩ := (h.ideals.2 l).mp lw
     exact ⟨Y,(h.union Y).mpr ⟨l,lw,W,lY,(h.link s.predecessor_mem iy il lY lj).1⟩,iy⟩
   have ideals : M.IsSetFunctionFromTo I₀ J ω X := by
     refine ⟨h.ideals.1,h.ideals.2,fun i iw => ?_⟩
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-    obtain_dep ⟨_,_,_,src,_⟩ := h.theory i Y L iy il
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iw
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iw
+    haveₛ⟨_,_,_,src,_⟩ := h.theory i Y L iy il
     exact ⟨L,(h.union L).mpr ⟨i,iw,Y,iy,src.ideal_mem⟩,il⟩
   obtainₛ N', n', nn := ⟪j ∘ N⟫
   obtainₛ J', j', jj := ⟪j ∘ J⟫
@@ -80,32 +81,32 @@ theoremₛ Cl_limit_row_table_d.row_images_l
   have row {i A} (ia : Rd_entry_d i A N') :
       ∃ Y Y' σ, Rd_entry_d i Y N ∧ Rd_entry_d i Y' D ∧ Wc_iso_d Y' T A σ ∧
         ∀ x y, Rd_entry_d x y σ ↔ M.mem x Y' ∧ Rd_entry_d x y e := by
-    obtain_dep ⟨Y,iy,ya⟩ := (carrier i A).mp ia
-    obtain_dep ⟨Y',iy'⟩ := (raw.function.2 i).mp (source.input_mem_of_pairMember iy)
-    obtain_dep ⟨σ,localIso,compare⟩ := h.row_image_l CM hw model.map raw iso fn read iy iy' ya
+    haveₛ⟨Y,iy,ya⟩ := (carrier i A).mp ia
+    haveₛ⟨Y',iy'⟩ := (raw.function.2 i).mp (source.input_mem_of_pairMember iy)
+    haveₛ⟨σ,localIso,compare⟩ := h.row_image_l CM hw model.map raw iso fn read iy iy' ya
     exact_pack ⟨Y,Y',σ,iy,iy',localIso,compare⟩
   have union x : M.mem x V ↔ ∃ i, M.mem i ω ∧ ∃ A, Rd_entry_d i A N' ∧ M.mem x A := by
     constructor
     · intro xv
-      obtain_dep ⟨q,qc,qx⟩ := iso.onto x xv
-      obtain_dep ⟨i,Y,Y',iy,iy',one⟩ := raw.finite_cover_l CM hw h pool model.map [q] (by simpa using qc)
+      haveₛ⟨q,qc,qx⟩ := iso.onto x xv
+      haveₛ⟨i,Y,Y',iy,iy',one⟩ := raw.finite_cover_l CM hw h pool model.map [q] (by simpa using qc)
       chaseₛ as iw : M.mem i ω
       chaseₛ [n'] at i as ⟨A,_,ia⟩
-      obtain_dep ⟨W,W',σ,_,iw',localIso,compare⟩ := row ia
+      haveₛ⟨W,W',σ,_,iw',localIso,compare⟩ := row ia
       have eq := raw.function.1.2 i Y' W' iy' iw'
       exact ⟨i,iw,A,ia,(localIso.function.bound_l ((compare q x).mpr ⟨eq ▸ one q (by simp),qx⟩)).2⟩
     · rintro ⟨i,_,A,ia,xa⟩
-      obtain_dep ⟨_,_,_,_,_,localIso,compare⟩ := row ia
-      obtain_dep ⟨q,_,qx⟩ := localIso.onto x xa
+      haveₛ⟨_,_,_,_,_,localIso,compare⟩ := row ia
+      haveₛ⟨q,_,qx⟩ := localIso.onto x xa
       chaseₛ [iso]
   have links i l A W S T (il : M.mem i l) (ia : Rd_entry_d i A N') (is : Rd_entry_d i S J')
       (lw : Rd_entry_d l W N') (lt : Rd_entry_d l T J') :
       M.mem A W ∧ Co_ns_trace0_d S A T ∧ ∃ f, M.mem f W ∧ M.IsSetInjectionFromTo I₀ f A β := by
-    obtain_dep ⟨Y,iy,ya⟩ := (carrier i A).mp ia
-    obtain_dep ⟨Y₀,lY,yw⟩ := (carrier l W).mp lw
-    obtain_dep ⟨L,iL,ls⟩ := (ideal i S).mp is
-    obtain_dep ⟨L₀,lL,lj⟩ := (ideal l T).mp lt
-    obtain_dep ⟨yY₀,trace,⟨m,mY₀,inj⟩,_⟩ := h.link il iy iL lY lL
+    haveₛ⟨Y,iy,ya⟩ := (carrier i A).mp ia
+    haveₛ⟨Y₀,lY,yw⟩ := (carrier l W).mp lw
+    haveₛ⟨L,iL,ls⟩ := (ideal i S).mp is
+    haveₛ⟨L₀,lL,lj⟩ := (ideal l T).mp lt
+    haveₛ⟨yY₀,trace,⟨m,mY₀,inj⟩,_⟩ := h.link il iy iL lY lL
     have lm {x y a b} (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) :=
       cl_common_member_l Z₀ u rel model iso read xa yb
     have aW := (lm ya yw).mp yY₀
@@ -126,14 +127,14 @@ theoremₛ Cl_limit_row_table_d.row_images_l
     exact ⟨aW,moved,f,(lm mf yw).mp mY₀,nf⟩
   have size i A (ia : Rd_entry_d i A N') : M.CardinalLessOrEqual I₀ A ω := by
     have iw := n'.input_mem_of_pairMember ia
-    obtain_dep ⟨l,s,lw⟩ := hw.1.2 i iw
+    haveₛ⟨l,s,lw⟩ := hw.1.2 i iw
     chaseₛ [n'] at l as ⟨W,_,lY⟩
     chaseₛ [j'] at i as ⟨L,_,iL⟩
     chaseₛ [j'] at l as ⟨L₀,_,lL⟩
-    obtain_dep ⟨_,_,f,_,ff⟩ := links i l A W L L₀ s.predecessor_mem ia iL lY lL
-    obtain_dep ⟨q,iq⟩ := count
+    haveₛ⟨_,_,f,_,ff⟩ := links i l A W L L₀ s.predecessor_mem ia iL lY lL
+    haveₛ⟨q,iq⟩ := count
     balance [ZF.exists_compositionInjection Z₀]
-  obtain_dep ⟨Q,range⟩ := rd_fun_exists_l K₀ .range N' N' N'
+  haveₛ⟨Q,range⟩ := rd_fun_exists_l K₀ .range N' N' N'
   have nQ : M.IsSetFunctionFromTo I₀ N' ω Q := ⟨n'.1,n'.2.1,fun i iw => by
     chaseₛ [n'] at i as ⟨A,_,ia⟩
     exact ⟨A,(range A).mpr ⟨i,ia⟩,ia⟩⟩
@@ -142,7 +143,7 @@ theoremₛ Cl_limit_row_table_d.row_images_l
       fun ⟨i,A,ia,xa⟩ => ⟨i,by chaseₛ,A,ia,xa⟩⟩
   exact_pack ⟨N',J',n',j',carrier,ideal,union,
     ZFC.cc_union_countable_l I₀ CM hw nQ union' (fun A aq => by
-      obtain_dep ⟨i,ia⟩ := (range A).mp aq
+      haveₛ⟨i,ia⟩ := (range A).mp aq
       balance [size]),links⟩
 
 end YesMetaZFC.SetTheory.Pmax

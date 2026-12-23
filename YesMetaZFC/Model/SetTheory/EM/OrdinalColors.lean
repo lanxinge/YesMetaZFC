@@ -42,17 +42,17 @@ theoremₛ Mc_family_d.table_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (reg : M.IsRegularCardinal I κ) (strong : M.IsStrongLimitCardinal I κ)
     (rank : V_d I κ X) (bx : M.mem B X) (fam : Mc_family_d k ω κ c X B u C Q L P T J A F) :
     ∃ α S N E, Mc_table_d k ω κ c X B u α S N E := by
-  obtain_dep ⟨δ, dk, _, bd⟩ := fillₛ ZFC.inaccessible_member_small_l via []
-  obtain_dep ⟨μ, mk, inf, ⟨_, dm⟩, _⟩ := ZF.common_cardinal_l I Z reg.isCardinal.1 wk dk wk
-  obtain_dep ⟨_, jm⟩ := fam.bound_l Z hw inf (ZF.exists_compositionInjection Z I bd dm)
-  obtain_dep ⟨α, ca, g, bij⟩ := ZFC.cardinal_rep_l I Z₀ J
+  haveₛ⟨δ, dk, _, bd⟩ := ZFC.inaccessible_member_small_l via []
+  haveₛ⟨μ, mk, inf, ⟨_, dm⟩, _⟩ := ZF.common_cardinal_l I Z reg.isCardinal.1 wk dk wk
+  haveₛ⟨_, jm⟩ := fam.bound_l Z hw inf (ZF.exists_compositionInjection Z I bd dm)
+  haveₛ⟨α, ca, g, bij⟩ := ZFC.cardinal_rep_l I Z₀ J
   have ak := (ca.eq_or_mem_of_cardinalLessOrEqual Z I inf.1 (ZF.exists_compositionInjection Z I bij.1 jm)).elim
     (fun eq => eq.symm ▸ mk) (reg.isCardinal.1.transitive μ mk α)
   obtainₛ N, fn, comp := ⟪A ∘ g⟫ via bij.1.1, (fn0_function_l k fam.arity)
   obtainₛ S, sep := ⟪s ∈ L | Mc_inc_d(ω, κ, s)⟫
   have tuples s : M.mem s S ↔ Mc_inc_d k ω κ s := by
     refine (sep s).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
-    obtain_dep ⟨n, nw, fs, _⟩ := h
+    haveₛ⟨n, nw, fs, _⟩ := h
     exact (fam.tuples s).mpr ⟨n, nw, fn0_function_l k fs⟩
   obtainₛ E, rel, read := ⟪i, s ∈ X | Mc_row_d(g, F, i, s)⟫ using I
   have ox {x} (xk : M.mem x κ) := ZF.v_ordinal_mem_l I Z rank xk
@@ -63,19 +63,19 @@ theoremₛ Mc_family_d.table_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   · intro s ss
     balance [low] via [(tuples s).mp ss]
   · intro p pn
-    obtain_dep ⟨i, n, pair⟩ := fn.1.1 p pn
+    haveₛ⟨i, n, pair⟩ := fn.1.1 p pn
     obtain ⟨ia, nw⟩ := (fn0_of_function_l k fn).bound_l (a := i) (b := n) ⟨p, pair, pn⟩
     exact ZF.v_kpair_mem_l Z reg.isLimitOrdinal rank (ox (reg.isCardinal.1.transitive α ak _ ia))
       (ox (reg.isCardinal.1.transitive ω wk _ nw)) pair
   · intro p pe
-    obtain_dep ⟨i, s, pair⟩ := rel.1 p pe
+    haveₛ⟨i, s, pair⟩ := rel.1 p pe
     have h := (read i s).mp ⟨p, pair, pe⟩
     exact ZF.v_kpair_mem_l Z reg.isLimitOrdinal rank h.1 h.2.1 pair
   · intro a l G r n m p code nw mw fp
-    obtain_dep ⟨j, jj, task, ar⟩ := fam.index_l Z ((fam.codes a).mpr ⟨l, G, r, code⟩) nw
+    haveₛ⟨j, jj, task, ar⟩ := fam.index_l Z ((fam.codes a).mpr ⟨l, G, r, code⟩) nw
       ((fam.params p).mpr ⟨m, mw, fn0_function_l k fp⟩)
-    obtain_dep ⟨i, ia, ij⟩ := bij.2 j jj
-    obtain_dep ⟨D, _, jd⟩ := fam.colors.2.1 j jj
+    haveₛ⟨i, ia, ij⟩ := bij.2 j jj
+    haveₛ⟨D, _, jd⟩ := fam.colors.2.1 j jj
     refine ⟨i, (comp i n).mpr ⟨ia, j, ij, ar⟩, fun s fs => (read i s).trans ?_⟩
     apply Iff.trans _ (fam.read_l Z task jd (fn0_function_l k fs))
     constructor

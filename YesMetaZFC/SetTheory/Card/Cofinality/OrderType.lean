@@ -37,7 +37,7 @@ theoremₛ exists_membershipWellOrderType_of_subsetOrdinal
       · exact Or.inr <| Or.inl <| (hRelation left right).mpr ⟨hLeft, hRight, hLR⟩
       · exact Or.inr <| Or.inr <| (hRelation right left).mpr ⟨hRight, hLeft, hRL⟩
     · intro subset hSubset hNonempty
-      obtain_dep ⟨least, hLeastSub, hLeast⟩ :=
+      haveₛ⟨least, hLeastSub, hLeast⟩ :=
         hα.wellOrder.least subset (fun v hv => hCarrierSubset v (hSubset v hv)) hNonempty
       refine ⟨least, hLeastSub, fun value hValue => ?_⟩
       rcases hLeast value hValue with hSame | hLV
@@ -61,7 +61,7 @@ theoremₛ orderType_hasCofinalSequence
       ℳ.IsWellOrderType 𝕀 relation set orderType) :
     ℳ.HasCofinalOrdinalSequence 𝕀 orderType α := by
   haveₛ hOrderTypeOrdinal := hOrderType.isOrdinal via []
-  obtain_dep ⟨collapse, hCollapse, hCollapseRange⟩ := hOrderType
+  haveₛ⟨collapse, hCollapse, hCollapseRange⟩ := hOrderType
   have hCollapseFun : ℳ.IsSetFunctionFromTo 𝕀 collapse set orderType := by
     refine ⟨hCollapse.1, hCollapse.2.1, fun x hx => ?_⟩
     obtainₛ y from (hCollapse.2.1 x).mp hx
@@ -70,8 +70,7 @@ theoremₛ orderType_hasCofinalSequence
     ⟨⟨hCollapseFun, hCollapse.isSetInjective hZF 𝕀 hOrder⟩, fun y hy => by
       obtainₛ x from (hCollapseRange y).mp hy
       chaseₛ⟩
-  obtain_dep ⟨sequence, hSequenceBij, hSequencePairs⟩ :=
-    (fillₛ ZF.exists_inverseBijectionWithPairs via [])
+  haveₛ⟨sequence, hSequenceBij, hSequencePairs⟩ := ZF.exists_inverseBijectionWithPairs via []
   have hSeqFun := hSequenceBij.1.1
   have hSeqOrd : ℳ.IsOrdinalValuedSequence 𝕀 sequence orderType :=
     ⟨⟨hOrderTypeOrdinal, hSeqFun.1, hSeqFun.2.1⟩,

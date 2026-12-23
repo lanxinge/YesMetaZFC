@@ -23,10 +23,10 @@ theoremₛ Ra_image_union_d.common_l (cl : Ra_closed_d D V)
     (union : Ra_image_union_d σ V T) :
     ∀ x, M.mem x T → (M.mem x B ↔ M.mem x E) := by
   intro x xt
-  obtain_dep ⟨a,av,b,ab,xb⟩ := (union x).mp xt
-  obtain_dep ⟨p,cut⟩ := ra_cut_exists_l k D a
+  haveₛ⟨a,av,b,ab,xb⟩ := (union x).mp xt
+  haveₛ⟨p,cut⟩ := ra_cut_exists_l k D a
   have pv := cl.2 a av p cut
-  obtain_dep ⟨q,_,pq⟩ := left.inject.1.2.2 p pv
+  haveₛ⟨q,_,pq⟩ := left.inject.1.2.2 p pv
   have old := left.cut ab pq cut
   have new := right.cut (agree _ av _ ab) (agree _ pv _ pq) cut
   balance [new.1, old.2, old.1, new.2]
@@ -36,8 +36,8 @@ theoremₛ Ra_delta_map_d.passive_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
     (map : Ra_delta_map_d k X Y j) (ne : ∃ x, M.mem x X) :
     ∃ A B, Ra_cut_d D X A ∧ M.MemberSubset B Y ∧ Ra_level_d B Y ∧
       Spred_s1_emb_d I X A Y B j ∧ Ra_fin_map_d k X D Y B j := by
-  obtain_dep ⟨A,cut⟩ := ra_cut_exists_l k D X
-  obtain_dep ⟨B,by',lev,emb,fin⟩ := map.active_l Z oa (ja_value_trace_l K oa lx cut) ty co hw ne
+  haveₛ⟨A,cut⟩ := ra_cut_exists_l k D X
+  haveₛ⟨B,by',lev,emb,fin⟩ := map.active_l Z oa (ja_value_trace_l K oa lx cut) ty co hw ne
     (fun x h => (cut.1 x h).1)
   exact ⟨A,B,cut,by',lev,emb,fin.congr_l Z (ja_value_trans_l K lx) ty
     (fun x h => ⟨fun q => (cut.1 x q).2,cut.2 x h⟩) (fun _ _ => Iff.rfl)⟩

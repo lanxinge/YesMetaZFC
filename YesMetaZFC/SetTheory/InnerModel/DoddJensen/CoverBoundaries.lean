@@ -26,7 +26,7 @@ include hd h
 
 theoremₛ below_l : M.mem η δ := by
   obtainₛ _, inc := ⟪η ↪ B⟫ using I via (h.trans η (h.subLevel _ h.index))
-  obtain_dep ⟨_, inj⟩ := h.size
+  haveₛ⟨_, inj⟩ := h.size
   exact (hd.2 η h.height).mpr (ZF.exists_compositionInjection Z I inc inj)
 
 variable {u : D.Domain} (ut : u.val = τ) (card : D.IsCardinal J u)
@@ -34,7 +34,7 @@ include ut card hw
 
 theoremₛ fixed_low_l {v} (vk : M.MemberSubset v.val κ) (prior : Dj_prior_d k ω v.val A)
     (cv : D.IsCardinal J v) : Dj_fixed_d k ω v.val j A := by
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W cv
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W cv
   intro x hx
   have xh := (dj_region_l Z hw hh x).mpr hx
   exact h.hereditary_l Z hw ut card hd vk prior ((hh ⟨x, H.property.transitive_l Z xh⟩).mp xh)
@@ -59,21 +59,21 @@ include hw h in
 theoremₛ Dj_lift_d.wide_l {X} (cof : M.IsCofinalSubset X τ)
     (cover : ∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) (wide : Lr_wide_d ω τ) : Lr_wide_d ω η := by
   have m := h.toLr_map_d
-  obtain_dep ⟨_, _, _, _, _, _, _, _, g, _⟩ := m.graph
+  haveₛ⟨_, _, _, _, _, _, _, _, g, _⟩ := m.graph
   intro f fn
   have ef := fn.mono_target_l (m.trans η (m.src_l h.image))
   obtainₛ F, ff, comp := ⟪j ∘ f⟫ via (fn0_function_l k ef), g.1.1
   have out := (fn0_of_function_l k ff).retarget_l (C := τ) (by
     intro i y iy
-    obtain_dep ⟨_, x, ix, xy⟩ := (comp i y).mp iy
+    haveₛ⟨_, x, ix, xy⟩ := (comp i y).mp iy
     exact (m.mem_l Z hw xy h.image).mp (fn.bound_l ix).2)
-  obtain_dep ⟨β, bt, bound⟩ := wide F out
-  obtain_dep ⟨y, yx, by'⟩ := (cof.2.2 β).mp bt
-  obtain_dep ⟨a, ay⟩ := cover y yx
+  haveₛ⟨β, bt, bound⟩ := wide F out
+  haveₛ⟨y, yx, by'⟩ := (cof.2.2 β).mp bt
+  haveₛ⟨a, ay⟩ := cover y yx
   refine ⟨a, (m.mem_l Z hw ay h.image).mpr (cof.2.1 y yx), ?_⟩
   intro i x ix
   obtain ⟨iw, xe⟩ := fn.bound_l ix
-  obtain_dep ⟨z, xz⟩ := m.value_l (m.trans η (m.src_l h.image) x xe)
+  haveₛ⟨z, xz⟩ := m.value_l (m.trans η (m.src_l h.image) x xe)
   have zb := bound i z ((comp i z).mpr ⟨iw, x, ix, xz⟩)
   exact (m.mem_l Z hw xz ay).mpr ((cof.1.1.mem (cof.2.1 y yx)).transitive β by' z zb)
 

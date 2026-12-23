@@ -171,9 +171,9 @@ theoremₛ sg_bset0_read_l {k} {U D t n l m F V j g r} (tr fU nl) : Sg_bset0_d k
   rintro ⟨h,a,b,c,d,e,trace,⟨v,w,z,hv,hw,hz,ha⟩,⟨p,q,hn,hq,hb⟩,⟨v',w',z',hv',hw',hz',hc⟩,
     ⟨a',b',hd,hn',hor⟩,⟨p',q',he,he',hf⟩,both⟩
   have hr : M.mem h m := by
-    obtain_dep ⟨_, _, fn, nh, _⟩ := trace
+    haveₛ⟨_, _, fn, nh, _⟩ := trace
     chaseₛ
-  obtain_dep ⟨o, ho, hh⟩ := hor
+  haveₛ⟨o, ho, hh⟩ := hor
   exact ⟨h,hr,a,ha.row_mem_l tr fU,b,hb.row_mem_l tr fU,c,hc.row_mem_l tr fU,d,hh.row_mem_l tr fU,e,hf.row_mem_l tr fU,
     trace,⟨v,w,z,hv,hw,hz,ha⟩,⟨p,q,hn,hq,hb⟩,⟨v',w',z',hv',hw',hz',hc⟩,⟨a',b',hd,hn',o,ho,hh⟩,⟨p',q',he,he',hf⟩,both⟩
 

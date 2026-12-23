@@ -17,10 +17,10 @@ theoremₛ antichain_dense_l (O : Cond_order_d M B R z) {p D} (hp : M.mem p B)
       Antichain_d M B R z A ∧ (∀ a, M.mem a A → M.mem a D ∧ Below_d M B R z a p) ∧
       ∀ q, Below_d M B R z q p → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
   obtainₛ E, member := ⟪a ∈ D | Below_d(B, R, z, a, p)⟫
-  obtain_dep ⟨A,sub,antichain,maximal⟩ := antichain_subset_l hZFC O E
+  haveₛ⟨A,sub,antichain,maximal⟩ := antichain_subset_l hZFC O E
   refine ⟨A,antichain,fun a ha => (member a).mp (sub a ha),fun q hq => ?_⟩
-  obtain_dep ⟨r,hr,rd⟩ := dense q hq
-  obtain_dep ⟨a,ha,s,hs,sa⟩ := maximal r ((member r).mpr ⟨rd,below_trans_l O hp hr hq⟩) hr.1 hr.2.1
+  haveₛ⟨r,hr,rd⟩ := dense q hq
+  haveₛ⟨a,ha,s,hs,sa⟩ := maximal r ((member r).mpr ⟨rd,below_trans_l O hp hr hq⟩) hr.1 hr.2.1
   exact ⟨a,ha,s,below_trans_l O hq.1 hs hr,sa⟩
 
 end YesMetaZFC.Model.Forcing.Internal

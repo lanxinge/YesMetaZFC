@@ -43,13 +43,13 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
         ∀ n, M.mem n ω → ∃ t, M.mem t Y ∧ M.mem t T ∧ M.IsRestrictionOf I t q n := by
   let kp := ZF.modelsKP Z
   let tr := ZF.h_transitive_l I Z hH
-  obtain_dep ⟨L,ls⟩ := ZF.fseq_space_exists_l I Z hw ω
+  haveₛ⟨L,ls⟩ := ZF.fseq_space_exists_l I Z hw ω
   obtainₛ i, ii := ⟪idₛ(ω)⟫ using I
   have lH : M.MemberSubset L H := by
     intro f fl
-    obtain_dep ⟨n,nw,ff⟩ := (ls f).mp fl
+    haveₛ⟨n,nw,ff⟩ := (ls f).mp fl
     balance [ZFC.h_function_l, (tr ω wH n nw), (ff.mono_target_l I (tr ω wH))]
-  obtain_dep ⟨D,df,read⟩ := ZF.finite_params_l I Z hw (fun i : Fin 4 => [ω,P,Q,C].get i)
+  haveₛ⟨D,df,read⟩ := ZF.finite_params_l I Z hw (fun i : Fin 4 => [ω,P,Q,C].get i)
   have dH : M.MemberSubset D H := by
     intro x dx
     obtain ⟨i,rfl⟩ := (read x).mp dx
@@ -62,61 +62,61 @@ theoremₛ mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k}
   have eH : M.MemberSubset E H := fun x hx => ((es x).mp hx).elim
     (fun h => ((hS₂ x).mp h).elim (fun h => ((hS₀ x).mp h).elim (seed x) (family x))
       (fun h => ((hS₁ x).mp h).elim (lH x) (uH x))) (dH x)
-  obtain_dep ⟨B,d,R₀,bs,old,bc,be⟩ := selem_hull_l I CM hw model.1 eH small
+  haveₛ⟨B,d,R₀,bs,old,bc,be⟩ := selem_hull_l I CM hw model.1 eH small
   have e₂ x (hx : M.mem x S₂) := old x ((es x).mpr (.inl hx))
   have dB i := old _ ((es _).mpr (.inr ((read _).mpr ⟨i,rfl⟩)))
   have sB : M.MemberSubset S B := fun x hx => e₂ x ((hS₂ x).mpr (.inl ((hS₀ x).mpr (.inl hx))))
   have WB : M.MemberSubset W B := fun x hx => e₂ x ((hS₂ x).mpr (.inl ((hS₀ x).mpr (.inr hx))))
   have lB : M.MemberSubset L B := fun x hx => e₂ x ((hS₂ x).mpr (.inr ((hS₁ x).mpr (.inl hx))))
   have uB : M.MemberSubset U_t B := fun x hx => e₂ x ((hS₂ x).mpr (.inr ((hS₁ x).mpr (.inr hx))))
-  obtain_dep ⟨j,jf⟩ := inf.2
-  obtain_dep ⟨g,gf⟩ := bc
+  haveₛ⟨j,jf⟩ := inf.2
+  haveₛ⟨g,gf⟩ := bc
   have base : Mh_hull_d Z ω μ c H R C B B :=
     ⟨fun _ h => h,d,R₀,bs,be,ZF.exists_compositionInjection Z I gf jf,fun _ _ => Iff.rfl⟩
   letₛ J := ⟪t ∈ (W × A as P₀) | Mh_family_task_d(ω, Q, F, W, A, t)⟫ using I with sep
-  obtain_dep ⟨a,af⟩ := smallW
+  haveₛ⟨a,af⟩ := smallW
   have pμ := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I af jf) smallA hP₀
   obtainₛ f, ff := ⟪J ↪ P₀⟫ using I via (fun x hx => ((sep x).mp hx).1)
-  obtain_dep ⟨τ,G,card,bj⟩ := ZF.bounded_cardinal_l I Z inf.1.1 (by
-    obtain_dep ⟨e,ee⟩ := pμ
+  haveₛ⟨τ,G,card,bj⟩ := ZF.bounded_cardinal_l I Z inf.1.1 (by
+    haveₛ⟨e,ee⟩ := pμ
     exact ZF.exists_compositionInjection Z I ff ee)
   have τμ : M.MemberSubset τ μ := by
     rcases card.1.trichotomy Z.1 inf.1.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp τ μ) with eq | lt | gt
     · exact fun x hx => (eq x).mp hx
     · exact inf.1.1.transitive.memberSubset lt
-    · obtain_dep ⟨o,ofn⟩ := pμ
+    · haveₛ⟨o,ofn⟩ := pμ
       obtainₛ a, af := ⟪f ∘ G⟫
       exact (ZF.cardinal_not_le_member_l I Z card gt (ZF.exists_compositionInjection Z I af ofn)).elim
   have task i p (ip : Rd_entry_d i p G) :
       ∃ T x, KPair_d M p T x ∧ Fn0_d ω ω x ∧ Td_measured_projection_d ω P Q T U_t x := by
-    obtain_dep ⟨T,tW,x,xA,px,h⟩ := ((sep p).mp (by chaseₛ)).2
+    haveₛ⟨T,tW,x,xA,px,h⟩ := ((sep p).mp (by chaseₛ)).2
     exact ⟨T,x,px,fn0_of_function_l kp ((reals.2 x).mp xA),repr T tW x h⟩
-  obtain_dep ⟨_,_,Y,_,_,_,good,capture⟩ := mh_task_hull_l CM hw reg wχ hH model base (dB 0) (dB 1) (dB 2) (dB 3)
+  haveₛ⟨_,_,Y,_,_,_,good,capture⟩ := mh_task_hull_l CM hw reg wχ hH model base (dB 0) (dB 1) (dB 2) (dB 3)
     ls lB uB pair words pool inf μσ νσ smallC card.1 τμ bj.1.1 task
-  obtain_dep ⟨by₀,e,R₁,ys,ye,yμ,trace⟩ := good
+  haveₛ⟨by₀,e,R₁,ys,ye,yμ,trace⟩ := good
   refine_pack ⟨B,d,R₀,Y,e,R₁,bs,be,⟨g,gf⟩,ys,ye,yμ,dB 0,dB 3,dB 2,sB,WB,by₀,trace,fun T tW x hx => ?_⟩
   have hx' := hx
-  obtain_dep ⟨q,_,_,fx⟩ := hx'
+  haveₛ⟨q,_,_,fx⟩ := hx'
   have xA := (reals.2 x).mpr fx.1
-  obtain_dep ⟨p,px⟩ := (I).total T x
+  haveₛ⟨p,px⟩ := (I).total T x
   have pJ := (sep p).mpr ⟨(hP₀ p).mpr ⟨T,tW,x,xA,px⟩,⟨T,tW,x,xA,px,hx⟩⟩
-  obtain_dep ⟨i,it,ip⟩ := bj.2 p pJ
-  obtain_dep ⟨p',T',x',ip',px',b,v,fb,fv,zip,cap⟩ := capture i it
+  haveₛ⟨i,it,ip⟩ := bj.2 p pJ
+  haveₛ⟨p',T',x',ip',px',b,v,fb,fv,zip,cap⟩ := capture i it
   have eq := bj.1.1.1.2 i p' p ip' ip
   subst p'
-  obtain_dep ⟨te,xe⟩ := kpair_injective_l M px' px
+  haveₛ⟨te,xe⟩ := kpair_injective_l M px' px
   subst T' x'
   have f := fn0_function_l kp fv
   have cap' n (nw : M.mem n ω) : ∃ t, M.mem t Y ∧ M.mem t T ∧ M.IsRestrictionOf I t v n := by
-    obtain_dep ⟨t,tY,tT,ft,tv⟩ := cap n nw
+    haveₛ⟨t,tY,tT,ft,tv⟩ := cap n nw
     exact ⟨t,tY,tT,(ds_restrict_iff_l I (fn0_function_l kp ft) f.1).mpr tv⟩
   refine ⟨v,f,⟨fx.1,fun i a => ⟨?_,?_⟩⟩,cap'⟩
   · intro ia
     chaseₛ [fb] at i as ⟨u,_,iu⟩
-    obtain_dep ⟨z,az⟩ := (I).total a u
+    haveₛ⟨z,az⟩ := (I).total a u
     exact ⟨z,u,(zip i z).mpr ⟨a,u,ia,iu,az⟩,az⟩
   · rintro ⟨z,u,iz,az⟩
-    obtain_dep ⟨a',_,ia,_,az'⟩ := (zip i z).mp iz
+    haveₛ⟨a',_,ia,_,az'⟩ := (zip i z).mp iz
     exact (kpair_injective_l M az' az).1 ▸ ia
 
 end YesMetaZFC.SetTheory.Pmax

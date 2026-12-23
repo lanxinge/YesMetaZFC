@@ -31,12 +31,12 @@ theoremₛ ng_elementary_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I �
           Ssub_d J c' d' Y T' Z S' ∧ Selem_d J v c' d' := by
   obtainₛ P, hPow := ⟪𝒫(B)⟫
   letₛ Q := ⟪{P, A}⟫
-  obtain_dep ⟨α, X, hV, hQX⟩ := ZF.v_cover_l I hZF Q
+  haveₛ⟨α, X, hV, hQX⟩ := ZF.v_cover_l I hZF Q
   have hX := v_transitive_l I hV
   have hPX := hX Q hQX P ((hQ P).mpr (Or.inl rfl))
   have hAX := hX Q hQX A ((hQ A).mpr (Or.inr rfl))
   have hBound D (hD : M.MemberSubset D B) : M.mem D X := hX P hPX D ((hPow D).mpr hD)
-  obtain_dep ⟨c, T, N, d, S, q, h⟩ := ng_elementary_on_l O hZFC hω hP hA hp hpz hX hBound (hX A hAX)
+  haveₛ⟨c, T, N, d, S, q, h⟩ := ng_elementary_on_l O hZFC hω hP hA hp hpz hX hBound (hX A hAX)
   exact_pack ⟨X, c, T, N, d, S, q, hX, h⟩
 
 end YesMetaZFC.Model.Forcing.Internal

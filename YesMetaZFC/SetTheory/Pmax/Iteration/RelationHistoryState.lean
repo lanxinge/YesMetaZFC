@@ -43,11 +43,11 @@ theoremₛ il_given_successor_l
             Il_budget_d (M := smdl_structure_l I (R := T') sub'.source.2.1)
               ⟨ζ',sub'.subset ζ' kD⟩ ⟨m',mC⟩ ⟨P',sub'.subset P' pD⟩ ∧
             Id_ideal_d (M := smdl_structure_l I (R := T') sub'.source.2.1) ⟨ζ',sub'.subset ζ' kD⟩ ⟨J'',sub'.subset J'' jD⟩ := by
-  obtain_dep ⟨q₀,E,t,A₀,U,a,F,p,B,T,j,ν,g₀,cert,pres,νbij,νe,arrow⟩ := archive
+  haveₛ⟨q₀,E,t,A₀,U,a,F,p,B,T,j,ν,g₀,cert,pres,νbij,νe,arrow⟩ := archive
   chaseₛ as kX : M.mem κ X
   chaseₛ as jX : M.mem J X
-  obtain_dep ⟨q,s,_,hX,pos,order,gen⟩ := fillₛ il_pos_generic_read_l via []
-  obtain_dep ⟨ft,bt,ot,u₀,us,given⟩ := fillₛ il_rel_ultra_read_l via []
+  haveₛ⟨q,s,_,hX,pos,order,gen⟩ := il_pos_generic_read_l via []
+  haveₛ⟨ft,bt,ot,u₀,us,given⟩ := il_rel_ultra_read_l via []
   have base := u₀.base
   have ext : Rf_ext_d I X R := fun a ha b hb eq => congrArg Subtype.val
     (kpX.1.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun x => eq x.val x.property))
@@ -57,11 +57,11 @@ theoremₛ il_given_successor_l
   haveₛ kpD := map.native_models_l via [sub.target]
   haveₛ thD := thX.map_l via [sub.target]
   haveₛ uD := il_uniform_image_l via [sub.target]
-  obtain_dep ⟨H',hD,Hs,paired,transfer⟩ := il_ideal_generic_iso_l Z hw mx sub.target map bij k jj exD hX q s pos order gen
-  obtain_dep ⟨E',t',A,Q,RQ,LQ,aQ,q₀,s₀,qN,sN,coords,fn,rows,_,source,pos₀,order₀,posN,orderN,_,_,_,_,_,_,gset,_,successor⟩ :=
-    (fillₛ il_relation_successor_l via [budget, ideal])
+  haveₛ⟨H',hD,Hs,paired,transfer⟩ := il_ideal_generic_iso_l Z hw mx sub.target map bij k jj exD hX q s pos order gen
+  haveₛ⟨E',t',A,Q,RQ,LQ,aQ,q₀,s₀,qN,sN,coords,fn,rows,_,source,pos₀,order₀,posN,orderN,_,_,_,_,_,_,gset,_,successor⟩ :=
+    il_relation_successor_l via [budget, ideal]
   have g := (gset H').mpr ⟨hD,by balance [transfer]⟩
-  obtain_dep ⟨genN,V,ultra,vs,F',G,a',b,p₀,p',B',C,S₀,T',r,j',l,m',ult,big,_,mm,comm,D',d',S',point,sub',
+  haveₛ⟨genN,V,ultra,vs,F',G,a',b,p₀,p',B',C,S₀,T',r,j',l,m',ult,big,_,mm,comm,D',d',S',point,sub',
     rb,re,_,ζ',P',J'',_,_,_,kk,pp,jj',thD',thN',uD',uN',kpD',kpN',kD',pD',jD',mC,bd',id'⟩ := successor H' g
   have bounds s x (sx : Rd_entry_d s x t') : Rd_entry_d x ζ W := by
     obtain ⟨hs,rfl⟩ := (rows s x).mp sx
@@ -71,21 +71,21 @@ theoremₛ il_given_successor_l
   have gN := (il_pos_generic_iff_l Z (H := H') sub.source ⟨ζ,sub.subset ζ kD⟩
     ⟨J',sub.subset J' jD⟩ qN sN orderN).mpr ⟨fun x hx => sub.subset x (hD x hx),posN,genN⟩
   haveₛ power := big.archive_l via []
-  obtain_dep ⟨ι,id,idi⟩ := smap_identity_l I Z (X := C) (c := b) hw
+  haveₛ⟨ι,id,idi⟩ := smap_identity_l I Z (X := C) (c := b) hw
   have ib : M.IsSetBijectionFromTo I ι C C := ⟨id.1,fun x hx => ⟨x,hx,(idi x x).mpr ⟨hx,rfl⟩⟩⟩
   have comp : It_comp_d l ι l := ⟨big.elementary.1.1.1.1,fun x y => ⟨fun xy =>
     ⟨y,xy,(idi y y).mpr ⟨by chaseₛ [big.elementary.1.1] ,rfl⟩⟩,
     fun ⟨z,xz,zy⟩ => (idi z y).mp zy |>.2 ▸ xz⟩⟩
   have next : Il_succ_d I ω n N W ζ J' H' b C T' l :=
     ⟨qN.val,E',t',A,V,b,G,p',C,T',l,ι,gN,power,big.model.code,ib,id,comp⟩
-  obtain_dep ⟨fu,scope⟩ := fillₛ il_cut_coordinates_l via [budget.1]
+  haveₛ⟨fu,scope⟩ := il_cut_coordinates_l via [budget.1]
   have dom y : M.mem y E' ↔ Rd_entry_d y ζ S :=
     ⟨scope y,fun yk => (coords y).mpr ((sub.relation y ζ).mp yk).2.2⟩
   have bu s x (sx : Rd_entry_d s x t') : Rd_entry_d x ζ S := by
     obtain ⟨hs,rfl⟩ := (rows s x).mp sx
     exact (dom s).mp hs
   have ou x (xk : Rd_entry_d x ζ S) : ∃ s, Rd_entry_d s x t' := ⟨x,(rows x x).mpr ⟨(dom x).mpr xk,rfl⟩⟩
-  obtain_dep ⟨cB,cf,co,cl⟩ := fillₛ il_coordinate_map_l via [sub.target, fn0_function_l (ZF.modelsKP Z) ft]
+  haveₛ⟨cB,cf,co,cl⟩ := il_coordinate_map_l via [sub.target, fn0_function_l (ZF.modelsKP Z) ft]
   have chart s s' x x' (ss : Rd_entry_d s s' cB) (sx : Rd_entry_d s x t) (sx' : Rd_entry_d s' x' t') : Rd_entry_d x x' π :=
     ((rows s' x').mp sx').2 ▸ cl s x s' sx ss
   have vs₀ A : M.mem A V ↔ ∃ x, M.mem x H' ∧ Rt_trace_d I E' t' S x A := by
@@ -97,12 +97,12 @@ theoremₛ il_given_successor_l
       ((and_iff_right (fu.bound_l sy).2).trans (and_iff_right (hD x hx)))).symm
   haveₛ measures := il_trace_filter_iso_l via
     [sub.target, fn0_function_l (ZF.modelsKP Z) ft, fn0_function_l (ZF.modelsKP Z) fu]
-  obtain_dep ⟨_,e,_,eb,ee,_,_,ex⟩ := fillₛ il_rel_ult_iso_l via [ultra.base, given, ult]
+  haveₛ⟨_,e,_,eb,ee,_,_,ex⟩ := il_rel_ult_iso_l via [ultra.base, given, ult]
   obtainₛ u, ub, uv := ⟪invₛ(ν)⟫
   have ui := smap_of_iso_l I Z hw pres given.model.code ub (fun a b x y ax by₀ =>
     (νe.relation_l I Z hw given.model.code pres ((uv a x).mp ax) ((uv b y).mp by₀)).symm)
-  obtain_dep ⟨v,vi,vg⟩ := smap_comp_l I Z ui ee
-  obtain_dep ⟨f,fe,fg⟩ := smap_comp_l I Z vi re
+  haveₛ⟨v,vi,vg⟩ := smap_comp_l I Z ui ee
+  haveₛ⟨f,fe,fg⟩ := smap_comp_l I Z vi re
   have fb : M.IsSetBijectionFromTo I f B₀ D' := ⟨fe.1,fun y hy => by
     chaseₛ⟩
   refine_pack ⟨H',b,C,T',l,m',D',d',S',f,ζ',P',J'',Hs,next,mm,point,sub',fb,fe,?_,kk,pp,jj',
@@ -155,10 +155,10 @@ theoremₛ il_history_state_l
             ⟨ζ,sub.subset ζ kD⟩ ⟨J',sub.subset J' jD⟩ := by
   have zi := small.map_bound_l Z zp
   have hi := (small.order.bound z i zi).2
-  obtain_dep ⟨q,zq⟩ := large.map_l Z zi
-  obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp hi
+  haveₛ⟨q,zq⟩ := large.map_l Z zi
+  haveₛ⟨m,im⟩ := (pair.marker_domain i).mp hi
   obtain ⟨f,if₀⟩ := (pair.factor_domain i).mp hi
-  obtain_dep ⟨D,d,S,mN,cut,sub,fb,fe⟩ := pair.cut_l Z hw im if₀ ic in₀ mx mn
+  haveₛ⟨D,d,S,mN,cut,sub,fb,fe⟩ := pair.cut_l Z hw im if₀ ic in₀ mx mn
   haveₛ fp := small.elementary via []
   haveₛ fq := large.elementary via []
   chaseₛ [fq.1] at ζ₀ as ⟨ζ,_,kq⟩

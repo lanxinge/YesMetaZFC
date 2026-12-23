@@ -56,10 +56,10 @@ theoremₛ Spred_s0map_d.kpair_preimage_l (k) {c X A R d Y B S j p p' a b}
     rfl
   have dφ : φ.IsDelta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
   have cφ : φ.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
-  obtain_dep ⟨s,sp,as⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
-  obtain_dep ⟨t,tp,bt⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
+  haveₛ⟨s,sp,as⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
+  haveₛ⟨t,tp,bt⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
   have law := f.base_l _ k sx sy tx ty dφ cφ (ρ p) (ρ p') (fun _ => pp)
-  obtain_dep ⟨s₀,s₀p,x,xs,t₀,t₀p,y,yt,pair⟩ := (read p).mp (law.mpr ((read p').mpr ⟨s,sp,a,as,t,tp,b,bt,ab⟩))
+  haveₛ⟨s₀,s₀p,x,xs,t₀,t₀p,y,yt,pair⟩ := (read p).mp (law.mpr ((read p').mpr ⟨s,sp,a,as,t,tp,b,bt,ab⟩))
   have mem := pair.mem_l M tx (by chaseₛ)
   chaseₛ [f.inject] at x as ⟨x',_,xx⟩
   chaseₛ [f.inject] at y as ⟨y',_,yy⟩

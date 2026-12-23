@@ -28,7 +28,7 @@ theoremₛ Sbc_path_d.read_l (tr : M.TransitiveSet U) (fu : M.mem F U)
     Ssat_d I X R E F m r f ↔
       ∃ g, M.mem g E ∧ Sbc_keep_d b D f g ∧ Ssat_d I X R E F m q g := by
   have rm := (path.step_l tr fu row).1
-  obtain_dep ⟨V,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
+  haveₛ⟨V,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
   apply (form.2.1.1.mem rm).inductionWithin (fun s => ∀ D, Rd_entry_d s D H → ∀ f, M.mem f E →
     (Ssat_d I X R E F m s f ↔ ∃ g, M.mem g E ∧ Sbc_keep_d b D f g ∧ Ssat_d I X R E F m q g))
     ?_ ?_ D row f fe
@@ -46,7 +46,7 @@ theoremₛ Sbc_path_d.read_l (tr : M.TransitiveSet U) (fu : M.mem F U)
     rw [ssat_exists_l I Z form ev sw op fe]
     constructor
     · rintro ⟨x,h,xx,up,yes⟩
-      obtain_dep ⟨g,ge,keep,hit⟩ := (low h ((space h).mpr (up.function_l I ((space f).mp fe) iw xx))).mp yes
+      haveₛ⟨g,ge,keep,hit⟩ := (low h ((space h).mpr (up.function_l I ((space f).mp fe) iw xx))).mp yes
       refine ⟨g,ge,fun a ab ad y => ?_,hit⟩
       have ne : a ≠ i := fun eq => ad (eq.symm ▸ add.1)
       have ap : ¬ M.mem a P := fun h => ad (add.2.1 a h)
@@ -54,8 +54,8 @@ theoremₛ Sbc_path_d.read_l (tr : M.TransitiveSet U) (fu : M.mem F U)
         ⟨fun h => h.elim (fun e => (ne e.1).elim) And.right,fun h => .inr ⟨ne,h⟩⟩).symm.trans (keep a ab ap y)
     · rintro ⟨g,ge,keep,hit⟩
       have gn := (space g).mp ge
-      obtain_dep ⟨x,xx,ix⟩ := gn.2.2 i iw
-      obtain_dep ⟨h,up,hf⟩ := senv_update_exists_l I Z ((space f).mp fe) iw xx
+      haveₛ⟨x,xx,ix⟩ := gn.2.2 i iw
+      haveₛ⟨h,up,hf⟩ := senv_update_exists_l I Z ((space f).mp fe) iw xx
       refine ⟨x,h,xx,up,(low h ((space h).mpr hf)).mpr ⟨g,ge,fun a ab ap y => ?_,hit⟩⟩
       by_cases eq : a = i
       · subst a

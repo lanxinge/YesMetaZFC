@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Initial.EvaluationTable
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Representative
 /-! # 每个 J 内对象的唯一最小码名
@@ -25,23 +26,23 @@ theoremₛ pm_min_exists_l (hM) {x : M.Domain} (hx : L_d x) : ∃ v, Pm_min_d v 
   let hKP := (KPi.models_iff_l.mp hM).1
   obtainₛ w from (pn_cover_l hM x).mp hx
   have hwv := pn_eval_domain_l hw
-  obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hwv
+  haveₛ⟨I, hi⟩ := pi_initial_exists_l hM hwv
   obtainₛ S, hs := ⟪I ∪ {w}⟫
   have valid v (hv : M.mem v S) : Pn_valid_d v :=
     ((hs v).mp hv).elim (fun hv => ((hi.2 v).mp hv).1) (fun he => he.symm ▸ hwv)
   let ρ := jh_env_l x
-  obtain_dep ⟨F, hf⟩ := pn_eval_table_exists_l hM valid ρ
+  haveₛ⟨F, hf⟩ := pn_eval_table_exists_l hM valid ρ
   let η := (ρ.push F).push x
   let φ : Delta0UnarySchema 2 := { code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫, delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨U, hu⟩ := KP.separation_exists_d hKP φ η S
+  haveₛ⟨U, hu⟩ := KP.separation_exists_d hKP φ η S
   have hU v : M.mem v U ↔ M.mem v S ∧ Pn_eval_d v x := by
     have sat : φ.denote η v ↔ Rd_entry_d v x F := readₛ rd_entry0_sat_l hKP.1 _ _ _ _
     rw [hu v, sat, hf.entry_l hKP, pn_eval_sat_l hKP]
     exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨h.1, h⟩⟩
   have hwU := (hU w).mpr ⟨(hs w).mpr (Or.inr rfl), hw⟩
   -- U 是初段加端点中所有解释为 x 的码名；取其最小元，再证明没有界外的更小同值码。
-  obtain_dep ⟨v, hvU, hmin⟩ := pn_min_l hM (fun v hv => valid v ((hU v).mp hv).1) ⟨w, hwU⟩
-  obtain_dep ⟨hvS, hvx⟩ := (hU v).mp hvU
+  haveₛ⟨v, hvU, hmin⟩ := pn_min_l hM (fun v hv => valid v ((hU v).mp hv).1) ⟨w, hwU⟩
+  haveₛ⟨hvS, hvx⟩ := (hU v).mp hvU
   refine ⟨v, hvx, fun u hux huv => ?_⟩
   have hvv := valid v hvS
   have huv' := pn_eval_domain_l hux
@@ -101,10 +102,10 @@ theoremₛ pm_min_build_l (hKP : M.Models KP) (ρ x v) :
     exact_pack ⟨I, F, (pi_initial_s.sat_l ρ v I).mpr ⟨Wi, hi⟩, ((sg_table_s pn_eval_s).sat_l ρ I F).mpr ⟨Wf, hf⟩,
       (pn_eval_s.sat_l ρ v x).mpr ⟨Wv, hv⟩, hn⟩
   · rintro ⟨I, F, hi, hf, hv, hn⟩
-    obtain_dep ⟨Wi, hi⟩ := (pi_initial_s.sat_l ρ v I).mp hi
-    obtain_dep ⟨Wf, hf⟩ := ((sg_table_s pn_eval_s).sat_l ρ I F).mp hf
-    obtain_dep ⟨Wv, hv⟩ := (pn_eval_s.sat_l ρ v x).mp hv
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [I, F, Wi, Wf, Wv]
+    haveₛ⟨Wi, hi⟩ := (pi_initial_s.sat_l ρ v I).mp hi
+    haveₛ⟨Wf, hf⟩ := ((sg_table_s pn_eval_s).sat_l ρ I F).mp hf
+    haveₛ⟨Wv, hv⟩ := (pn_eval_s.sat_l ρ v x).mp hv
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [I, F, Wi, Wf, Wv]
     exact_pack ⟨T, I, (ht I (by simp)).2, F, (ht F (by simp)).2, Wi, (ht Wi (by simp)).2,
       Wf, (ht Wf (by simp)).2, Wv, (ht Wv (by simp)).2, hi, hf, hv, hn⟩
 
@@ -120,9 +121,9 @@ theoremₛ pm_min_sat_l (hM : M.Models KPi) (ρ x v) :
     have hui := (hI.2 u).mpr ⟨pn_eval_domain_l hu, hlt⟩
     exact hn u hui ((hF.entry_l hKP).mpr ⟨hui, (pn_eval_sat_l hKP ρ u x).mpr hu⟩)
   · intro hv
-    obtain_dep ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
+    haveₛ⟨I, hi⟩ := pi_initial_exists_l hM hv.valid_l
     have valid u hu := ((hi.2 u).mp hu).1
-    obtain_dep ⟨F, hf⟩ := pn_eval_table_exists_l hM valid ρ
+    haveₛ⟨F, hf⟩ := pn_eval_table_exists_l hM valid ρ
     refine_pack ⟨I, F, (pi_initial_sat_l hM ρ v I).mpr hi, (pn_eval_table_sat_l hM valid ρ).mpr hf,
       (pn_eval_sat_l hKP ρ v x).mpr hv.1, fun u hui hue => ?_⟩
     exact hv.2 u ((pn_eval_sat_l hKP ρ u x).mp ((hf.entry_l hKP).mp hue).2) ((hi.2 u).mp hui).2

@@ -86,13 +86,13 @@ theoremₛ range_isCofinalSubset {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence length α range : ℳ.Domain} (hCofinal) (hRange : ℳ.IsRangeOf 𝕀 range sequence) :
     ℳ.IsCofinalSubset range α := by
-  obtain_dep ⟨canonicalRange, hCanonicalRange, hUnion⟩ := hCofinal.isLimit.2.2
+  haveₛ⟨canonicalRange, hCanonicalRange, hUnion⟩ := hCofinal.isLimit.2.2
   have hRangeEq : range = canonicalRange :=
     hExt.eq_of_same_members range canonicalRange
       (fun x => (hRange x).trans (hCanonicalRange x).symm)
   subst canonicalRange
   refine ⟨hCofinal.isLimitOrdinal, fun value hValue => ?_, hUnion⟩
-  obtain_dep ⟨index, hPair⟩ := (hRange value).mp hValue
+  haveₛ⟨index, hPair⟩ := (hRange value).mp hValue
   have hIndex : ℳ.mem index length := (hCofinal.isIncreasing.1.1.2.2 index).mpr ⟨value, hPair⟩
   balance [hCofinal.value_mem]
 end IsCofinalOrdinalSequence
@@ -135,7 +135,7 @@ theoremₛ isSetFunctionFromTo
     ℳ.IsSetFunctionFromTo 𝕀 sequence length α := by
   have hSequence := hCofinal.isNondecreasing.1.1
   refine ⟨hSequence.2.1, hSequence.2.2, fun index hIndex => ?_⟩
-  obtain_dep ⟨value, hValue⟩ := (hSequence.2.2 index).mp hIndex
+  haveₛ⟨value, hValue⟩ := (hSequence.2.2 index).mp hIndex
   exact ⟨value, hCofinal.value_mem hIndex hValue, hValue⟩
 /-- 非递减共尾序列的任意精确值域都是目标序数的共尾子集。 -/
 theoremₛ range_isCofinalSubset
@@ -144,7 +144,7 @@ theoremₛ range_isCofinalSubset
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence length α range : ℳ.Domain} (hCofinal) (hRange : ℳ.IsRangeOf 𝕀 range sequence) :
     ℳ.IsCofinalSubset range α := by
-  obtain_dep ⟨canonicalRange, hCanonicalRange, hUnion⟩ := hCofinal.isLimit.2.2
+  haveₛ⟨canonicalRange, hCanonicalRange, hUnion⟩ := hCofinal.isLimit.2.2
   have hRangeEq : range = canonicalRange :=
     hExt.eq_of_same_members range canonicalRange
       (fun x => (hRange x).trans (hCanonicalRange x).symm)

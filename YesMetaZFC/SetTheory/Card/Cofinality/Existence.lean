@@ -36,10 +36,10 @@ private theoremₛ cf_record_seq_l (Z : M.Models ZF) {α κ f}
   letₛ D := ⟪i ∈ κ | Cf_record_d(f, i)⟫ using I with record
   have cofinal a (aα : M.mem a α) : ∃ i y, M.mem i D ∧ M.PairMember I i y f ∧ M.mem a y := by
     letₛ K := ⟪i ∈ κ | Cf_rises_d(f, a, i)⟫ using I with rises
-    obtain_dep ⟨j, y, jy, ay⟩ := un a aα
-    obtain_dep ⟨i, ik, least⟩ := ko.least_eq_l Z.1 (fun i hi => ((rises i).mp hi).1)
+    haveₛ⟨j, y, jy, ay⟩ := un a aα
+    haveₛ⟨i, ik, least⟩ := ko.least_eq_l Z.1 (fun i hi => ((rises i).mp hi).1)
       ⟨j, (rises j).mpr ⟨by chaseₛ, y, jy, ay⟩⟩
-    obtain_dep ⟨iκ, x, ix, ax⟩ := (rises i).mp ik
+    haveₛ⟨iκ, x, ix, ax⟩ := (rises i).mp ik
     refine ⟨i, x, (record i).mpr ⟨iκ, x, ix, ?_⟩, ix, ax⟩
     intro b bi w bw
     rcases ao.compare_eq_l Z.1 (ff.output_mem_of_pairMember bw) aα with rfl | wa | aw
@@ -48,8 +48,8 @@ private theoremₛ cf_record_seq_l (Z : M.Models ZF) {α κ f}
     · exact (mem_le_absurd (ko.mem iκ)
         (least b ((rises b).mpr ⟨by chaseₛ, w, bw, aw⟩)) bi).elim
   have sub : M.MemberSubset D κ := fun x hx => ((record x).mp hx).1
-  obtain_dep ⟨τ, r, rank⟩ := or_subset_rank_l I Z ko sub
-  obtain_dep ⟨e, eb, swap⟩ := exists_inverseBijectionWithPairs Z I rank.2.1
+  haveₛ⟨τ, r, rank⟩ := or_subset_rank_l I Z ko sub
+  haveₛ⟨e, eb, swap⟩ := exists_inverseBijectionWithPairs Z I rank.2.1
   letₛ h := ⟪f ↾ D⟫ using I
   have hf := hh.isSetFunctionFromTo ff sub
   letₛ g := ⟪h ∘ e⟫ via eb.1.1, hf with gf, gr
@@ -59,17 +59,17 @@ private theoremₛ cf_record_seq_l (Z : M.Models ZF) {α κ f}
   refine ⟨τ, g, (fillₛ or_subset_rank_below_l via []).2, ⟨lim, ⟨ord, ?_⟩,
     ⟨ao, ord, R, rr, ?_⟩, fun _ _ _ e => by chaseₛ⟩⟩
   · intro i _ j _ ij x y ix jy
-    obtain_dep ⟨_, a, ia, ax⟩ := (gr i x).mp ix
-    obtain_dep ⟨_, b, jb, by'⟩ := (gr j y).mp jy
-    obtain_dep ⟨c, _, cb, ci⟩ := (rank.2.2 b j ((swap j b).mp jb) i).mp ij
+    haveₛ⟨_, a, ia, ax⟩ := (gr i x).mp ix
+    haveₛ⟨_, b, jb, by'⟩ := (gr j y).mp jy
+    haveₛ⟨c, _, cb, ci⟩ := (rank.2.2 b j ((swap j b).mp jb) i).mp ij
     obtain rfl := rank.2.1.1.2 a c i ((swap i a).mp ia) ci
-    obtain_dep ⟨_, y', by'', gt⟩ := (record b).mp (by chaseₛ)
+    haveₛ⟨_, y', by'', gt⟩ := (record b).mp (by chaseₛ)
     chaseₛ
   · intro x
     refine ⟨fun xa => ?_, fun ⟨y, yr, xy⟩ => ao.transitive y
       (((rr y).mp yr).elim fun _ p => by chaseₛ) x xy⟩
-    obtain_dep ⟨i, y, id, iy, xy⟩ := cofinal x xa
-    obtain_dep ⟨j, jt, ji⟩ := eb.2 i id
+    haveₛ⟨i, y, id, iy, xy⟩ := cofinal x xa
+    haveₛ⟨j, jt, ji⟩ := eb.2 i id
     exact ⟨y, (rr y).mpr ⟨j, (gr j y).mpr ⟨jt, i, ji, (hh.2 i y).mpr ⟨id, iy⟩⟩⟩, xy⟩
 
 /-- 每个极限序数的共尾度由模型内最短的共尾函数给出。 -/
@@ -81,13 +81,13 @@ theoremₛ cofinality_exists_l (Z) .. (lim) :
   let bo := KP.successor_isOrdinal kp ao bs
   letₛ D := ⟪κ ∈ b | Cf_cofinal_map_d(α, κ)⟫ using I with good
   have map τ f (cf : M.IsCofinalOrdinalSequence I f τ α) : Cf_cofinal_map_d I α τ := by
-    obtain_dep ⟨R, rr, ru⟩ := cf.isLimit.2.2
+    haveₛ⟨R, rr, ru⟩ := cf.isLimit.2.2
     exact ⟨f, cf.isSetFunctionFromTo, fun a ha => ((ru a).mp ha).elim fun y ⟨yr, ay⟩ =>
       ((rr y).mp yr).imp fun i iy => ⟨y, iy, ay⟩⟩
-  obtain_dep ⟨F, cf⟩ := lim.hasCofinalOrdinalSequence_self Z I
-  obtain_dep ⟨κ, kD, least⟩ := bo.least_eq_l Z.1 (fun κ hk => ((good κ).mp hk).1)
+  haveₛ⟨F, cf⟩ := lim.hasCofinalOrdinalSequence_self Z I
+  haveₛ⟨κ, kD, least⟩ := bo.least_eq_l Z.1 (fun κ hk => ((good κ).mp hk).1)
     ⟨α, (good α).mpr ⟨bs.predecessor_mem, map α F cf⟩⟩
-  obtain_dep ⟨kb, f, fi, co⟩ := (good κ).mp kD
+  haveₛ⟨kb, f, fi, co⟩ := (good κ).mp kD
   have ko := bo.mem kb
   have smaller {μ} (mk : M.mem μ κ) (gc : Cf_cofinal_map_d I α μ) : False :=
     mem_le_absurd ko (least μ ((good μ).mpr ⟨bo.transitive κ kb μ mk, gc⟩)) mk
@@ -96,7 +96,7 @@ theoremₛ cofinality_exists_l (Z) .. (lim) :
     apply smaller mk
     refine ⟨g, gf, fun a ha => ?_⟩
     chaseₛ⟩
-  obtain_dep ⟨τ, g, tk, cg⟩ := fillₛ cf_record_seq_l via []
+  haveₛ⟨τ, g, tk, cg⟩ := cf_record_seq_l via []
   have eq : τ = κ := by
     rcases KP.ordinal_trichotomy_l kp cg.isIncreasing.1.1.1 ko with e | lt | gt
     · exact e

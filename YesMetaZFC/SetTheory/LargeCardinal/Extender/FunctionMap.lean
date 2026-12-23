@@ -26,7 +26,7 @@ theoremₛ Ea_maps_d.function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b
     exact hσ.1.1.input_mem_of_pairMember (maps n D A A' hn hd hA bound hAA)
   haveₛ hfN := sub.function_l via []
   chaseₛ [hσ.1] at f as ⟨f'', _, hff''⟩
-  obtain_dep ⟨m, E, A, hmω, _, hE, hAX, bound, read⟩ := fillₛ ep_function_code_l via [source]
+  haveₛ⟨m, E, A, hmω, _, hE, hAX, bound, read⟩ := ep_function_code_l via [source]
   chaseₛ [hπ.1] at A as ⟨A', _, hAA⟩
   have hAσ := maps m E A A' hmω hE hAX bound hAA
   haveₛ hDX := source.space_mem_l via [hnω]
@@ -68,8 +68,7 @@ theoremₛ Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d
     exact hσ.1.1.input_mem_of_pairMember (maps n D A A' hn hd hA bound hAA)
   haveₛ hfN := sub.set_function_l via []
   chaseₛ [hσ.1] at f as ⟨f'', _, hff''⟩
-  obtain_dep ⟨l, q, r, H, A, hl, hq, hr, hH, hAX, hs, read⟩ :=
-    (fillₛ ep_set_function_code_l via [])
+  haveₛ⟨l, q, r, H, A, hl, hq, hr, hH, hAX, hs, read⟩ := ep_set_function_code_l via []
   chaseₛ [hπ.1] at A as ⟨A', _, hAA⟩
   have hAσ := maps l H A A' hl hH hAX hs hAA
   have hDX := source.space_mem_l hZF hnω hd
@@ -114,8 +113,8 @@ theoremₛ Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d
   have eq : f' = f'' := fn'.ext_l hZF.1 fn'' (fun t ht => by
     chaseₛ [fn'] at t as ⟨B, hB, htB⟩
     chaseₛ [fn''] at t as ⟨C, hC, htC⟩
-    obtain_dep ⟨bB, dB⟩ := decode B hB t ht htB
-    obtain_dep ⟨bC, dC⟩ := decode' C hC t ht htC
+    haveₛ⟨bB, dB⟩ := decode B hB t ht htB
+    haveₛ⟨bC, dC⟩ := decode' C hC t ht htC
     have eq := hZF.1.eq_of_same_members B C fun x =>
       ⟨fun hx => (dC x (bB x hx)).mpr ((dB x (bB x hx)).mp hx),
         fun hx => (dB x (bC x hx)).mpr ((dC x (bC x hx)).mp hx)⟩

@@ -29,19 +29,19 @@ theoremₛ sc_code_exists_l (hZF : M.Models ZF) {ω X c₀ c₁ i n s}
     (h₀ : M.mem c₀ X) (h₁ : M.mem c₁ X) (hs : M.IsSetFunctionFromTo I s n X) :
     ∃ t, Sc_code_d I ω X c₀ c₁ i s t := by
   obtainₛ p, hp, constant := ⟪i ↦ c₀⟫ using I
-  obtain_dep ⟨j, q, hj, hq, j', i', ending⟩ := ZF.fseq_end_exists_l I hZF hω hi hp h₁
+  haveₛ⟨j, q, hj, hq, j', i', ending⟩ := ZF.fseq_end_exists_l I hZF hω hi hp h₁
   have eq := ending.source.2.2.2.eq hZF.1 hq.2.1
   subst j'
   have eq := ending.prefix_sequence.2.2.2.eq hZF.1 hp.2.1
   subst i'
-  obtain_dep ⟨k, t, hk, add, ht, cut, tail⟩ := ZF.fseq_join_l I hZF hω hj hn hq hs
+  haveₛ⟨k, t, hk, add, ht, cut, tail⟩ := ZF.fseq_join_l I hZF hω hj hn hq hs
   refine_pack ⟨t, hi, n, j, k, hn, hj, hk, ending.length_successor, add, hs, ht, ?_, ?_, tail⟩
   · chaseₛ [cut, ending.prefix_restriction, constant]
   · exact ((cut.2 i c₁).mp ending.last_value).2
 
 theoremₛ Sc_code_d.mono_l {ω X Y c₀ c₁ i s t} (sub : M.MemberSubset X Y)
     (h : Sc_code_d I ω X c₀ c₁ i s t) : Sc_code_d I ω Y c₀ c₁ i s t := by
-  obtain_dep ⟨hi, n, j, k, hn, hj, hk, succ, add, hs, ht, pre, last, tail⟩ := h
+  haveₛ⟨hi, n, j, k, hn, hj, hk, succ, add, hs, ht, pre, last, tail⟩ := h
   have up {F n} (hF : M.IsSetFunctionFromTo I F n X) : M.IsSetFunctionFromTo I F n Y :=
     ⟨hF.1, hF.2.1, fun a ha => (hF.2.2 a ha).imp (fun x hx => ⟨sub x hx.1, hx.2⟩)⟩
   exact_pack ⟨hi, n, j, k, hn, hj, hk, succ, add, up hs, up ht, pre, last, tail⟩
@@ -50,8 +50,8 @@ theoremₛ Sc_code_d.mono_l {ω X Y c₀ c₁ i s t} (sub : M.MemberSubset X Y)
 theoremₛ sc_code_unique_l (hZF) {ω X c₀ c₁ i i' s s' t}
     (hω) (ne : c₀ ≠ c₁) (h)
     (h' : Sc_code_d I ω X c₀ c₁ i' s' t) : i = i' ∧ s = s' := by
-  obtain_dep ⟨hi, n, j, k, hn, hj, hk, succ, add, hs, ht, pre, last, tail⟩ := h
-  obtain_dep ⟨hi', n', j', k', hn', hj', hk', succ', add', hs', ht', pre', last', tail'⟩ := h'
+  haveₛ⟨hi, n, j, k, hn, hj, hk, succ, add, hs, ht, pre, last, tail⟩ := h
+  haveₛ⟨hi', n', j', k', hn', hj', hk', succ', add', hs', ht', pre', last', tail'⟩ := h'
   have eqi : i = i' := by
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi i' hi' with eq | lt | gt
     · exact hZF.1.eq_of_same_members i i' eq
@@ -71,19 +71,19 @@ theoremₛ sc_code_unique_l (hZF) {ω X c₀ c₁ i i' s s' t}
 
 theoremₛ Sc_code_d.nonempty_l ..
     (h) : ∃ z, M.mem z t := by
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, last, _⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, last, _⟩ := h
   exact last.elim (fun z hz => ⟨z, hz.2⟩)
 
 theoremₛ Sc_code_d.source_l {ω X S c₀ c₁ i s t} (hS : Fseq_space_d I ω X S)
     (h) : M.mem i ω ∧ M.mem s S := by
-  obtain_dep ⟨hi, n, j, k, hn, _, _, _, _, hs, _⟩ := h
+  haveₛ⟨hi, n, j, k, hn, _, _, _, _, hs, _⟩ := h
   exact ⟨hi, (hS s).mpr ⟨n, hn, hs⟩⟩
 
 theoremₛ sc_code_not_one_l (hE : Extensional M) {ω X z c₀ c₁ i s t}
     (hz : ∀ p, ¬ M.mem p z) (ne h) :
     ¬ Fseq_end_d I ω t z c₀ := by
   intro one
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, last, _⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, last, _⟩ := h
   have domain := (Structure.IsSequenceOfLength.empty I hz).2.2
   rcases (Fseq_end_d.entries_l I hE one domain i c₁).mp last with edge | ⟨_, eq⟩
   · exact edge.elim (fun p hp => hz p hp.2)
@@ -125,7 +125,7 @@ theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
     by_cases one : Fseq_end_d I ω t z c₀
     · exact ⟨c₁, (Or.inl ⟨one, rfl⟩)⟩
     · by_cases code : ∃ i s, Sc_code_d I ω X c₀ c₁ i s t
-      · obtain_dep ⟨i, s, code⟩ := code
+      · haveₛ⟨i, s, code⟩ := code
         obtainₛ p from I.total i s
         have source := code.source_l I hS
         chaseₛ [hK, ((hD p).mpr ⟨i, source.1, s, source.2, hp⟩)] at p as ⟨x, _, edge⟩
@@ -140,7 +140,7 @@ theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
       · exact (none one).elim
     · rcases hy with ⟨one, _⟩ | ⟨i', s', p', code', hp', edge'⟩ | ⟨_, nocode, _⟩
       · exact (sc_code_not_one_l I hZF.1 hz ne code one).elim
-      · obtain_dep ⟨ei, es⟩ := sc_code_unique_l I hZF hω ne code code'
+      · haveₛ⟨ei, es⟩ := sc_code_unique_l I hZF hω ne code code'
         subst i' s'
         have eq := I.unique hp hp'
         chaseₛ
@@ -161,7 +161,7 @@ theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
 theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I G S X ∧
       ∀ a, M.MemberSubset a X → Fs_closed_d I ω G a → Fc_closed_d I ω ω K a := by
   classical
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
   have empty (Y : M.Domain) : M.IsSetFunctionFromTo I z z Y :=
     ⟨(Structure.IsSequenceOfLength.empty I hz).2.1,
       (Structure.IsSequenceOfLength.empty I hz).2.2, fun i hi => (hz i hi).elim⟩
@@ -169,8 +169,8 @@ theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I 
   obtainₛ p from I.total z z
   chaseₛ [hK, ((hD p).mpr ⟨z, hzω, z, hzS, hp⟩)] at p as ⟨c₀, h₀, _⟩
   by_cases two : ∃ c₁, M.mem c₁ X ∧ c₁ ≠ c₀
-  · obtain_dep ⟨c₁, h₁, ne⟩ := two
-    obtain_dep ⟨G, hG, graph⟩ := fillₛ sc_function_exists_l via [ne.symm]
+  · haveₛ⟨c₁, h₁, ne⟩ := two
+    haveₛ⟨G, hG, graph⟩ := sc_function_exists_l via [ne.symm]
     refine ⟨G, hG, fun a sub closed => ?_⟩
     have noone : ¬ Fseq_end_d I ω z z c₀ := by
       rintro ⟨n, m, end'⟩
@@ -180,15 +180,15 @@ theoremₛ fc_scalar_l (hZF) .. (hω hS hD hK) : ∃ G, M.IsSetFunctionFromTo I 
       exact (code.nonempty_l I).elim (fun p hp => hz p hp)
     have h₀a : M.mem c₀ a := closed z z c₀ hzω (empty a)
       ((graph z c₀).mpr ⟨hzS, Or.inr (Or.inr ⟨noone, nocode, rfl⟩)⟩)
-    obtain_dep ⟨m, t, hm, ht, one⟩ := fillₛ ZF.fseq_end_exists_l via [empty a]
+    haveₛ⟨m, t, hm, ht, one⟩ := ZF.fseq_end_exists_l via [empty a]
     have up {F n} (fn : M.IsSetFunctionFromTo I F n a) : M.IsSetFunctionFromTo I F n X :=
       ⟨fn.1, fn.2.1, fun i hi => (fn.2.2 i hi).imp (fun x hx => ⟨sub x hx.1, hx.2⟩)⟩
     have h₁a : M.mem c₁ a := closed m t c₁ hm ht
       ((graph t c₁).mpr ⟨(hS t).mpr ⟨m, hm, up ht⟩, Or.inl ⟨one, rfl⟩⟩)
     rintro x ⟨n, s, i, q, hn, hs, hi, hq, edge⟩
-    obtain_dep ⟨t, code⟩ := sc_code_exists_l I hZF hω hi hn h₀a h₁a hs
+    haveₛ⟨t, code⟩ := sc_code_exists_l I hZF hω hi hn h₀a h₁a hs
     have codeX := code.mono_l I sub
-    obtain_dep ⟨_, n', j, k, _, _, hk, _, _, _, ft, _⟩ := code
+    haveₛ⟨_, n', j, k, _, _, hk, _, _, _, ft, _⟩ := code
     exact closed k t x hk ft ((graph t x).mpr
       ⟨(hS t).mpr ⟨k, hk, up ft⟩, Or.inr (Or.inl ⟨i, s, q, codeX, hq, edge⟩)⟩)
   · have one x (hx : M.mem x X) : x = c₀ := Classical.byContradiction (fun ne => two ⟨x, hx, ne⟩)

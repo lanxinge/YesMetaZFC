@@ -26,7 +26,7 @@ theoremₛ js_ordinal_cases_l (hE : Extensional M) {a} (ha : M.IsOrdinal a) :
         apply Classical.byContradiction
         intro hno
         exact hn ⟨b, hb, fun c hc hbc => hno ⟨c, hc, hbc⟩⟩
-      obtain_dep ⟨b, hb, ht⟩ := top
+      haveₛ⟨b, hb, ht⟩ := top
       refine Or.inr (Or.inl ⟨b, hb, fun x => ⟨fun hx => ?_, fun hx => ?_⟩⟩)
       · rcases ha.wellOrder.linear.compare x hx b hb with h | h | h
         · exact Or.inr h
@@ -39,7 +39,7 @@ theoremₛ js_empty_in_l (hKP : M.Models KP) {C E p} (hC : Rd_closed_d C) (hc : 
     (ρ : Env M 0) (hEC : M.mem E C) (he : ∀ x, ¬ M.mem x E) (hp : KPair_d M p E E) :
     Si_cert_d C (rc_value_s rw_op_s) ρ E p := by
   have et : M.TransitiveSet E := fun x hx => (he x hx).elim
-  obtain_dep ⟨T, hTC, ht, hET⟩ := rd_transitive_enclosed_l hKP hC hEC et
+  haveₛ⟨T, hTC, ht, hET⟩ := rd_transitive_enclosed_l hKP hC hEC et
   have range : Rd_fun_d .range E E E E := fun x => iff_of_false (he x) (fun ⟨_, r, _, hr⟩ => he r hr)
   have image i : Rp_image_d i E E := fun x => iff_of_false (he x) (fun ⟨q, hq, _⟩ => he q hq)
   have un : Rd_fun_d .union E E E E := fun x => iff_of_false (he x) (fun ⟨a, ha, _⟩ => he a ha)
@@ -84,7 +84,7 @@ theoremₛ js_state_in_l (hM : M.Models KPi) {C a U R p} (hC hc ρ ha) (hp : Js_
     have hR := hKP.1.eq_of_same_members R a (fun x => iff_of_false (hz.2 x) (he x)); subst R
     balance [js_empty_in_l]
   · obtainₛ q from js_state_exists_l hM b
-    obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
+    haveₛ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
     have hv : Js_value_d b V S := ⟨q, hq, hqVS⟩
     have hVC := hc U hUC V (fillₛ js_value_mem_l via [])
     have prev := (js_history_sat_l hKP ρ b).mp (ih b hb) (ha.mem hb) C V S q hq hqVS hVC hc hC
@@ -92,7 +92,7 @@ theoremₛ js_state_in_l (hM : M.Models KPi) {C a U R p} (hC hc ρ ha) (hp : Js_
   · refine_balance [js_limit_in_l]
     intro b hb
     obtainₛ q from js_state_exists_l hM b
-    obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
+    haveₛ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
     exact ⟨q, (js_history_sat_l hKP ρ b).mp (ih b hb) (ha.mem hb) U V S q hq hqVS
       (js_value_mem_l hM ha hb ⟨q, hq, hqVS⟩ level) (js_coherence_l hM ha level).1 (js_limit_closed_l hM hl level)⟩
 
@@ -101,7 +101,7 @@ theoremₛ js_seen_carrier_l (hM) {C} (hC hc ρ a) :
   let hKP := (KPi.models_iff_l.mp hM).1
   constructor
   · rintro ⟨p, h⟩
-    obtain_dep ⟨U, R, hp⟩ := js_state_pair_l hM h.state_l
+    haveₛ⟨U, R, hp⟩ := js_state_pair_l hM h.state_l
     exact ⟨h.1, U, R, ⟨p, h.state_l, hp⟩, (po_pair_bound_l hc h.2.2.1 hp).1⟩
   · rintro ⟨ha, U, R, ⟨p, hp, hpUR⟩, hUC⟩
     exact ⟨p, by balance [js_seen_of_in_l, js_state_in_l]⟩

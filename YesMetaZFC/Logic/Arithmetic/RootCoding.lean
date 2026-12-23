@@ -55,7 +55,7 @@ private theoremₛ exponent_m (P : Nat → Prop) (n) :
   induction n with
   | zero => exact ⟨1, Nat.one_dvd _, fun i hi => (Nat.not_lt_zero i hi).elim⟩
   | succ n ih =>
-    obtain_dep ⟨a, ha, hs⟩ := ih
+    haveₛ⟨a, ha, hs⟩ := ih
     by_cases hn : P n
     · refine ⟨a * degree_l n, Nat.mul_dvd_mul ha (Nat.dvd_refl _), fun i hi => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hi | rfl
@@ -101,7 +101,7 @@ private theoremₛ root_two_pow_m {d n} (h : 0 < d) : (∃ x, x^d = 2^n) ↔ d �
 /-- 每个有限真值模式有一个标准正整数作编码。 -/
 theoremₛ finite_roots_m (P n) :
     ∃ a : Nat, 0 < a ∧ ∀ i < n, (∃ x : Nat, x^(degree_l i) = a) ↔ P i := by
-  obtain_dep ⟨v, _, hv⟩ := exponent_m P n
+  haveₛ⟨v, _, hv⟩ := exponent_m P n
   refine ⟨2^v, Nat.two_pow_pos _, fun i hi => (root_two_pow_m (Nat.lt_trans Nat.zero_lt_one (degree_gt_l i))).trans ?_⟩
   exact ⟨fun e => Classical.byContradiction (fun np =>
     (Nat.ne_of_gt (degree_gt_l i)) (((hv i hi).2 np).eq_one_of_dvd e)), (hv i hi).1⟩

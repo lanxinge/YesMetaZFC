@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSpaceCertificate
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.SetImage
 import YesMetaZFC.Model.SetTheory.Source.Rudimentary
 import YesMetaZFC.Model.SetTheory.Source.UniformSchema
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限支撑求值需要的源模型闭性
 
@@ -39,23 +40,23 @@ theoremₛ ja_generated_source_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α)
   have cl := (ja_value_closed_l K oa lx).1
   refine ⟨ja_value_trans_l K lx,cl,?_,?_⟩
   · intro n nw
-    obtain_dep ⟨D,Dx,sp⟩ := fillₛ ja_finite_space_l via []
+    haveₛ⟨D,Dx,sp⟩ := ja_finite_space_l via []
     exact ⟨D,Dx,fun s => (sp s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩⟩
   · intro n D T V nw sp tx step p φ ρ par total
-    obtain_dep ⟨E,ex,pow⟩ := ja_finite_space_l Z hw oa lx dx nw
+    haveₛ⟨E,ex,pow⟩ := ja_finite_space_l Z hw oa lx dx nw
     have Dx : M.mem D X := Z.1.eq_of_same_members E D (fun s =>
       (pow s).trans (Iff.trans ⟨fn0_of_function_l k,fn0_function_l k⟩ (sp s).symm)) ▸ ex
-    obtain_dep ⟨U,ux,tr,tu⟩ := ja_transitive_enclosure_l Z lx tx
-    obtain_dep ⟨W,sw⟩ := rd_step_exists_l k U
+    haveₛ⟨U,ux,tr,tu⟩ := ja_transitive_enclosure_l Z lx tx
+    haveₛ⟨W,sw⟩ := rd_step_exists_l k U
     haveₛ wx := rd_step_closed_l via [k]
     have sub := rd_step_mono_l (tr T tu) step sw
-    obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx Dx wx φ ρ par
+    haveₛ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx Dx wx φ ρ par
       (fun x h => (total x h).imp fun y hy => ⟨sub y hy.1,hy.2⟩)
     balance via []
 
 theoremₛ Ep_source_d.generated_source_l {K₀} (src : Ep_source_d I ω d K₀ X R) :
     Eg_source_d ω d X := by
-  obtain_dep ⟨c,mx⟩ := src.code
+  haveₛ⟨c,mx⟩ := src.code
   have tr := src.transitive
   have cl := src.theory.rud_l Z src.omega tr mx
   refine ⟨tr,cl,fun _ nw => src.space_l Z nw,?_⟩
@@ -72,7 +73,7 @@ theoremₛ Ep_source_d.generated_source_l {K₀} (src : Ep_source_d I ω d K₀ 
     simp only [ψ,schema_read,binary_pred_sat_l]
     rfl
   have Dx := src.space_mem_l Z nw sp
-  obtain_dep ⟨f,B,fx,bx,fn,read⟩ := (src.uniform_l Z nw sp).delta_l Z src.omega mx tr Dx Dx
+  haveₛ⟨f,B,fx,bx,fn,read⟩ := (src.uniform_l Z nw sp).delta_l Z src.omega mx tr Dx Dx
     (fun _ h => h) ψ ρ par (fun x h =>
       (total x h).imp fun y hy => ⟨sub y hy.1,(sat x y).mpr hy.2⟩)
   exact ⟨f,B,fx,bx,fn,fun x y e => (sat x y).mp (read x y e)⟩
@@ -91,8 +92,8 @@ theoremₛ Eg_source_d.uniform_l (src : Eg_source_d ω d X) (nw : M.mem n ω)
   have sat y x : ψ.toBinarySchema.denote (ρ.push E) y x ↔ M.mem y E ∧ φ.toBinarySchema.denote ρ y x := by
     simp only [ψ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,binary_pred_sat_l]
     rfl
-  obtain_dep ⟨V,step⟩ := rd_step_exists_l k E
-  obtain_dep ⟨f,_,fx,_,fn,read⟩ := src.collect nw sp ex step ψ (ρ.push E) (Fin.cases ex par)
+  haveₛ⟨V,step⟩ := rd_step_exists_l k E
+  haveₛ⟨f,_,fx,_,fn,read⟩ := src.collect nw sp ex step ψ (ρ.push E) (Fin.cases ex par)
     (fun x h => (total x h).imp fun y hy => ⟨(step y).mpr (.inl hy.1),(sat y x).mpr hy⟩)
   have law x y e := (sat y x).mp (read x y e)
   exact ⟨f,fx,fn.retarget_l (fun x y e => (law x y e).1),fun x y e => (law x y e).2⟩

@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.DefinableRelation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可定义的截面族仍有可定义的隶属表
 
@@ -59,9 +60,9 @@ include tr fn onto edge
 private theoremₛ idf_equal_l {s t u v} (su : M.PairMember I s u f) (tv : M.PairMember I t v f) :
     Idf_equal_d b.X D s t ↔ u = v := by
   refine ⟨fun eq => Z.1.eq_of_same_members u v fun x => ⟨fun xu => ?_,fun xv => ?_⟩,?_⟩
-  · obtain_dep ⟨r,rx,ru⟩ := onto x (tr u (by chaseₛ) x xu)
+  · haveₛ⟨r,rx,ru⟩ := onto x (tr u (by chaseₛ) x xu)
     exact (edge ru tv).mp ((eq r rx).mp ((edge ru su).mpr xu))
-  · obtain_dep ⟨r,rx,rv⟩ := onto x (tr v (by chaseₛ) x xv)
+  · haveₛ⟨r,rx,rv⟩ := onto x (tr v (by chaseₛ) x xv)
     exact (edge rv su).mp ((eq r rx).mpr ((edge rv tv).mpr xv))
   · rintro rfl r rx
     chaseₛ
@@ -89,10 +90,10 @@ private theoremₛ idf_edge_l {p q u v} (pu : Idf_cut_d I b.X f H p u) (qv : Idf
         ((edge rx sy).symm.trans (same r (by chaseₛ))).trans (value r x rx)
       constructor
       · intro xy
-        obtain_dep ⟨r,_,rx⟩ := onto x (tr y yb x xy)
+        haveₛ⟨r,_,rx⟩ := onto x (tr y yb x xy)
         balance [read]
       · intro xu
-        obtain_dep ⟨r,_,rx,_⟩ := (pu x).mp xu
+        haveₛ⟨r,_,rx,_⟩ := (pu x).mp xu
         balance [read]
     balance via []
   · rintro ⟨s,sx,su,qs⟩
@@ -103,8 +104,8 @@ private theoremₛ idf_edge_l {p q u v} (pu : Idf_cut_d I b.X f H p u) (qv : Idf
 theoremₛ idf_range_l (d h) :
     ∃ C g Q, Idf_pres_d I b.ω b.X b.R b.E C g Q ∧
       ∀ p y, M.PairMember I p y g → Idf_cut_d I b.X f H p y := by
-  obtain_dep ⟨L,_,_,hl⟩ := Idf_base_m.defines.relation_l Z (P := H) h
-  obtain_dep ⟨Q,defQ,_,hq⟩ := Idf_base_m.defines.relation_l Z
+  haveₛ⟨L,_,_,hl⟩ := Idf_base_m.defines.relation_l Z (P := H) h
+  haveₛ⟨Q,defQ,_,hq⟩ := Idf_base_m.defines.relation_l Z
     (P := Idf_edge_d b.X D H) (idf_edge_test_l Z d h)
   let X := b.X
   letₛ (point) g := ⟪p ∈ X ↦ y ∈ (𝒫(B) as P) |
@@ -126,7 +127,7 @@ theoremₛ idf_range_l (d h) :
     chaseₛ [gn] at p as ⟨y,_,py⟩
     exact ⟨y,(ran y).mpr ⟨p,py⟩,py⟩
   · intro y yc
-    obtain_dep ⟨p,py⟩ := (ran y).mp yc
+    haveₛ⟨p,py⟩ := (ran y).mp yc
     balance via []
   · intro p q u v pu qv
     exact (hq p q (gn.input_mem_of_pairMember pu) (gn.input_mem_of_pairMember qv)).trans

@@ -28,14 +28,14 @@ private theoremₛ kq_truth_restrict_l {A A' B C}
     · rintro ⟨y,yC,truth⟩
       exact ⟨y,sub y yC,by balance [Iff.mp, ih, Fin.cases]⟩
     · intro yes
-      obtain_dep ⟨y,yC,truth⟩ := witness φ v vC yes
+      haveₛ⟨y,yC,truth⟩ := witness φ v vC yes
       exact ⟨y,yC,by balance [Iff.mpr, ih, Fin.cases]⟩
   | forallR φ ih =>
     constructor
     · intro yes y yB
       apply Classical.byContradiction
       intro no
-      obtain_dep ⟨z,zC,bad⟩ := witness (.neg φ) v vC ⟨y,yB,no⟩
+      haveₛ⟨z,zC,bad⟩ := witness (.neg φ) v vC ⟨y,yB,no⟩
       exact bad ((ih (Fin.cases z v) (Fin.cases zC vC)).mp (yes z zC))
     · intro yes y yC
       balance [Iff.mpr, ih, Fin.cases, (yes y (sub y yC))]
@@ -70,7 +70,7 @@ theoremₛ kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J}
   have recover {m : Nat} (ψ : Rt_form_m (m+1)) (w : Fin m → M.Domain) (wC : ∀ i, M.mem (w i) C')
       (yes : Rt_truth_d A B (.existsR ψ) w) : ∃ y, M.mem y C' ∧ Rt_truth_d A B ψ (Fin.cases y w) := by
     obtain ⟨child⟩ := charts (m+1) ψ
-    obtain_dep ⟨y,yY,yB,truth⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
+    haveₛ⟨y,yY,yB,truth⟩ := kq_stage_witness_prepared_l Z hw wf ba trX trY src dst iterate theory rank
       wX lX jX cc prod fn table realsX child w (fun i => into (w i) (wC i)) (fun i => sub (w i) (wC i)) yes
     exact ⟨y,(realsY y yY).mpr (fn0_of_function_l kp ((ba.2 y).mp yB)),truth⟩
   let e₀ : N.Domain → M.Domain := Subtype.val

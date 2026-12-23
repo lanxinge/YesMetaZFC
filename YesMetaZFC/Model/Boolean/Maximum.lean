@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Boolean.Algebra
 import YesMetaZFC.Model.Boolean.ChainFixedPoint
 import YesMetaZFC.Model.Boolean.Equality
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Refinement
 /-! # 完备布尔代数中的不交细化
@@ -33,7 +34,7 @@ theoremₛ disjoint_refinement (p : B → Prop) :
         intro d hd
         apply Classical.byContradiction
         exact fun hn => k ⟨d, hd, hn⟩
-      obtain_dep ⟨d, hd, hn⟩ := hex
+      haveₛ⟨d, hd, hn⟩ := hex
       refine ⟨𝔹.meet d (𝔹.neg b), 𝔹.meet_le_right _ _,
         Or.inr ⟨d, hd, 𝔹.meet_le_left _ _⟩, fun hz => ?_⟩
       apply False.elim
@@ -47,14 +48,14 @@ theoremₛ disjoint_refinement (p : B → Prop) :
   have hf (b : B) : R.le b (f b) := 𝔹.le_join_left _ _
   let q (c : B) := c ≠ 𝔹.bot ∧ ∃ b, FP_stage R f b ∧ c = g b
   have hq (c : B) (hc : q c) : c ≠ 𝔹.bot ∧ ∃ d, p d ∧ 𝔹.le c d := by
-    obtain_dep ⟨hne, b, _, rfl⟩ := hc
+    haveₛ⟨hne, b, _, rfl⟩ := hc
     rcases (hg b).2.1 with h | h
     · exact False.elim (hne h)
     · exact ⟨hne, h⟩
   refine ⟨q, hq, ?_, ?_⟩
   · intro c d hc hd hne
-    obtain_dep ⟨_, b, hb, rfl⟩ := hc
-    obtain_dep ⟨_, a, ha, rfl⟩ := hd
+    haveₛ⟨_, b, hb, rfl⟩ := hc
+    haveₛ⟨_, a, ha, rfl⟩ := hd
     have hba : b ≠ a := fun h => hne (congrArg g h)
     rcases R.stage_chain f hf b a hb ha with h | h
     · exact 𝔹.meet_eq_bot_of_bounds
@@ -75,7 +76,7 @@ theoremₛ disjoint_refinement (p : B → Prop) :
         | bot => exact 𝔹.bot_le _
         | @step b hb ih => exact (𝔹.join_le_iff _ _ _).mpr ⟨ih, hgq b hb⟩
         | sup p hp hc ih => balance [R.sup_le]
-      obtain_dep ⟨b, hb, hfb, _⟩ := R.stage_max f hf
+      haveₛ⟨b, hb, hfb, _⟩ := R.stage_max f hf
       have hgb : 𝔹.le (g b) b := by
         have h : 𝔹.le (g b) (f b) := 𝔹.le_join_right _ _
         rwa [hfb] at h
@@ -124,7 +125,7 @@ theoremₛ sum_at_eq (F w i a) :
   · intro b c h; exact SmallGraph.SG_graph.Sum_edge.step i h
   · intro b c _; exact sum_val_step 𝔹.toSup_order F w i b c
   · intro b c h
-    obtain_dep ⟨a, ha, hc⟩ := SmallGraph.SG_graph.sum_step (fun i => (F i).toSG_graph) h
+    haveₛ⟨a, ha, hc⟩ := SmallGraph.SG_graph.sum_step (fun i => (F i).toSG_graph) h
     exact ⟨a, ha, hc.symm⟩
 
 /-- 并合根的隶属值恰好是各分量名称的带权上确界。 -/
@@ -215,10 +216,10 @@ variable {B : Type u} (𝔹 : CB_alg B)
 theoremₛ maximum (p : BV_graph.{u, u} B → B)
     (h : ∀ G H, 𝔹.le (𝔹.meet (bv_eq 𝔹 G H) (p G)) (p H)) :
     ∃ G, p G = 𝔹.iSup p := by
-  obtain_dep ⟨q, hq, hd, hs⟩ := 𝔹.disjoint_refinement (fun b => ∃ G, p G = b)
+  haveₛ⟨q, hq, hd, hs⟩ := 𝔹.disjoint_refinement (fun b => ∃ G, p G = b)
   let I := {b : B // q b}
   have hw (i : I) : ∃ G, 𝔹.le i.1 (p G) := by
-    obtain_dep ⟨b, ⟨G, rfl⟩, hb⟩ := (hq i.1 i.2).2
+    haveₛ⟨b, ⟨G, rfl⟩, hb⟩ := (hq i.1 i.2).2
     exact ⟨G, hb⟩
   obtain ⟨F, hF⟩ := Classical.axiomOfChoice hw
   let w (i : I) := i.1

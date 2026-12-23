@@ -28,9 +28,9 @@ noncomputable defₛ Ee_inacc_program_d (ω z) : Prop := M.mem z ω ∧
 theoremₛ ee_largest_program_l {ω} (hω : M.IsOmega ω) :
     ∃ z, Ee_largest_program_d hZF ω z := by
   let φ := set! ⟪∃ x, ⌜sv_max_m⌝ₚ(x)⟫
-  obtain_dep ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sv_max_m_freeClosed .newest rfl)
+  haveₛ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sv_max_m_freeClosed .newest rfl)
   refine ⟨z, program.natural, fun n U D p pool code => ?_⟩
-  obtain_dep ⟨hp, read⟩ := fillₛ program.query_l via []
+  haveₛ⟨hp, read⟩ := program.query_l via []
   refine ⟨hp, fun μ Y c R s δ t hY model type => ?_⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨δ, type.point⟩⟩
   let ρ : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨δ, type.point⟩⟩
@@ -48,9 +48,9 @@ theoremₛ ee_largest_program_l {ω} (hω : M.IsOmega ω) :
 theoremₛ ee_inacc_program_l .. (hω) :
     ∃ z, Ee_inacc_program_d hZF ω z := by
   let φ := set! (κ ω) ⟪⌜sc_inaccessible_m⌝ₚ(ω, κ)⟫
-  obtain_dep ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
+  haveₛ⟨z, _, _, program⟩ := tt_program_l hZF hω φ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
   refine ⟨z, program.natural, fun n U D kw p pool hw pair code => ?_⟩
-  obtain_dep ⟨hp, read⟩ := program.query_l hZF hω pool code
+  haveₛ⟨hp, read⟩ := program.query_l hZF hω pool code
   refine ⟨hp, fun c Y R s δ t model type => ?_⟩
   have hwY := type.constants ω hw
   let nt : Nonempty {x // M.mem x Y} := ⟨⟨ω, hwY⟩⟩
@@ -64,8 +64,8 @@ theoremₛ ee_largest_query_l {ω n U D} (hω) (pool : Tt_pool_d I ω n U D) :
     ∃ p z, Ee_largest_program_d hZF ω z ∧ Tt_code_d n U z p (Fin.elim0 : Fin 0 → M.Domain) ∧
       M.mem p D ∧ ∀ μ Y c R s δ t, V_d I μ Y → Smem_d I c Y R →
         Tt_realized_d I ω c Y R n s δ U D t → (M.mem p t ↔ ∃ ν, M.SuccessorOf μ ν) := by
-  obtain_dep ⟨z, program⟩ := ee_largest_program_l hZF hω
-  obtain_dep ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.1 (Fin.elim0 : Fin 0 → M.Domain) Fin.elim0
+  haveₛ⟨z, program⟩ := ee_largest_program_l hZF hω
+  haveₛ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.1 (Fin.elim0 : Fin 0 → M.Domain) Fin.elim0
     (fun i => Fin.elim0 i) (fun i => Fin.elim0 i)
   exact_pack ⟨p, z, program, code, hp, (program.2 n U D p pool code).2⟩
 
@@ -74,11 +74,11 @@ theoremₛ ee_inaccessible_query_l .. (hω pool)
       Tt_code_d n U z p (Fin.cases n (fun _ => kw) : Fin 2 → M.Domain) ∧
       M.mem p D ∧ ∀ c Y R s δ t, Smem_d I c Y R →
         Tt_realized_d I ω c Y R n s δ U D t → (M.mem p t ↔ Sc_inaccessible_d ω Y δ) := by
-  obtain_dep ⟨z, program⟩ := ee_inacc_program_l hZF hω
-  obtain_dep ⟨kw, pair⟩ := (I).total ω ω
+  haveₛ⟨z, program⟩ := ee_inacc_program_l hZF hω
+  haveₛ⟨kw, pair⟩ := (I).total ω ω
   obtainₛ e from num_exists_l (ZF.modelsKP hZF) 0
   obtainₛ i from num_exists_l (ZF.modelsKP hZF) 1
-  obtain_dep ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.1 (Fin.cases e (fun _ => i) : Fin 2 → M.Domain)
+  haveₛ⟨p, hp, code⟩ := tt_code_l hZF hω pool program.1 (Fin.cases e (fun _ => i) : Fin 2 → M.Domain)
     (Fin.cases n (fun _ => kw)) (by rowₛ)
     (Fin.cases (Or.inr (Or.inl rfl)) (fun _ => Or.inr (Or.inr ⟨ω, hw, pair⟩)))
   exact_pack ⟨p, z, kw, program, pair, code, hp, (program.2 n U D kw p pool hw pair code).2⟩

@@ -38,7 +38,7 @@ theoremₛ pull_chain_l {R R'}
     (chain : Dj_long_chain_d k ω κ r δ α W₁ T) :
     Dj_long_chain_d k ω κ r δ β W₀ T₀ ∧ Dj_long_chain_d k ω κ s ν β W₀ T₀ := by
   have m := h.toLr_map_d
-  obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
+  haveₛ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have kk := q.point κ (g.toLr_map_d.src_l g.move)
   have wn : M.MemberSubset ω ν := hw.subset_limitOrdinal k h.limit
   have ww' := (map.function_l Z hw m.trans tr src dst (m.omega_l Z hw) rr ww).mpr fn
@@ -46,24 +46,23 @@ theoremₛ pull_chain_l {R R'}
   have seed i x (ix : Rd_entry_d i x T₀) : Rd_entry_d i x T :=
     (m.entry_l Z hw (h.fixed i (wn i (tn.bound_l ix).1)) (h.fixed x (tn.bound_l ix).2) tt).mp ix
   have row i a (ia : Rd_entry_d i a W₀) : ∃ b, Rd_entry_d a b p ∧ Rd_entry_d i b W₁ := by
-    obtain_dep ⟨b,ab⟩ := m.value_l (m.trans R' (m.src_l rr) a (ww'.bound_l ia).2)
+    haveₛ⟨b,ab⟩ := m.value_l (m.trans R' (m.src_l rr) a (ww'.bound_l ia).2)
     exact ⟨b,ab,(m.entry_l Z hw (h.fixed i (wn i (ww'.bound_l ia).1)) ab ww).mp ia⟩
   have read i a (ia : Rd_entry_d i a W₀) : Dj_core_d k ω a ∧ Fn0_d κ β a := by
-    obtain_dep ⟨b,ab,ib⟩ := row i a ia
+    haveₛ⟨b,ab,ib⟩ := row i a ia
     obtain ⟨cb,bf⟩ := chain.2.2.1 i b ib
     exact ⟨h.pull _ _ ab cb,(map.function_l Z hw m.trans tr src dst kk ba ab).mpr bf⟩
   have compare i l a b x y (il : M.SuccessorOf l i)
       (ia : Rd_entry_d i a W₀) (lb : Rd_entry_d l b W₀)
       (ix : Rd_entry_d i x T₀) (ly : Rd_entry_d l y T₀) :
       Dj_term_lt_d κ r b y a x ∧ Dj_term_lt_d κ s b y a x := by
-    obtain_dep ⟨a',aa,ia'⟩ := row i a ia
-    obtain_dep ⟨b',bb,lb'⟩ := row l b lb
-    obtain_dep ⟨M₀,M₁,edge,hit,less⟩ :=
-      chain.2.2.2 i l a' b' x y il ia' lb' (seed i x ix) (seed l y ly)
+    haveₛ⟨a',aa,ia'⟩ := row i a ia
+    haveₛ⟨b',bb,lb'⟩ := row l b lb
+    haveₛ⟨M₀,M₁,edge,hit,less⟩ := chain.2.2.2 i l a' b' x y il ia' lb' (seed i x ix) (seed l y ly)
     obtain ⟨me,mj⟩ := (jr.2 M₀ M₁).mp edge
     have mn := g.subLevel M₀ (g.subPart M₀ me)
-    obtain_dep ⟨M₂,nn,nf⟩ := q.map.1.2.2 M₀ mn
-    obtain_dep ⟨z,mz⟩ := m.value_l nn
+    haveₛ⟨M₂,nn,nf⟩ := q.map.1.2.2 M₀ mn
+    haveₛ⟨z,mz⟩ := m.value_l nn
     have eq := g.toLr_map_d.unique_l (q.commute nf mz) mj
     subst z
     have hit' := (m.entry_l Z hw (h.fixed y (tn.bound_l ly).2) (h.fixed x (tn.bound_l ix).2) mz).mpr hit

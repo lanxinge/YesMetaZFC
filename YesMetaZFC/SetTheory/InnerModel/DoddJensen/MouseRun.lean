@@ -35,7 +35,7 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_short_d.run_l {ω θ s} (hw : M.IsOmega ω) (h : Dj_short_d k ω θ s) :
     Dj_short_run_d k ω θ s := by
-  obtain_dep ⟨D, X, U, γ, ρ, p, code, m, rt, step, rd, fin, op, A, β, L, T, cut, ob, ord, seed, hull⟩ := h
+  haveₛ⟨D, X, U, γ, ρ, p, code, m, rt, step, rd, fin, op, A, β, L, T, cut, ob, ord, seed, hull⟩ := h
   have eq : A = U := Z.1.eq_of_same_members _ _ fun x =>
     (ra_cut_iff_l.mp cut x).trans ⟨And.right, fun hx => ⟨m.2.2.1 x hx, hx⟩⟩
   subst A
@@ -47,15 +47,15 @@ theoremₛ Dj_basis_d.recover_l {ω θ A b Y V γ ρ q} (hw)
     (gb : M.mem γ b) (step : M.SuccessorOf ρ γ) (rt : M.mem ρ θ) (qy : M.mem q Y)
     (fin : Finite_d I ω q) (ord : ∀ x, M.mem x q → M.IsOrdinal x) :
     Dj_recover_d k ω A b Y V ρ q := by
-  obtain_dep ⟨s, ⟨D, X, U, code, m⟩, orig⟩ := fillₛ Dj_origin_d.exists_l via []
+  haveₛ⟨s, ⟨D, X, U, code, m⟩, orig⟩ := Dj_origin_d.exists_l via []
   have st := it.stage_l Z
-  obtain_dep ⟨a, oa, ly⟩ := st.level
+  haveₛ⟨a, oa, ly⟩ := st.level
   have sa : M.mem s A ∧ M.MemberSubset ρ Y := by
-    obtain_dep ⟨_, _, _, p, _, c, _, _, g, ⟨_, _, _, _, _, _, f⟩, _, _, fix⟩ := orig
+    haveₛ⟨_, _, _, p, _, c, _, _, g, ⟨_, _, _, _, _, _, f⟩, _, _, fix⟩ := orig
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code c
     exact ⟨(h s).mpr ⟨D, X, U, γ, ρ, p, code, m, rt, step, g⟩,
       fun i hi => by chaseₛ⟩
-  obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly sa.2 qy
+  haveₛ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly sa.2 qy
   exact ⟨s, sa.1, H, ⟨β, L, T, ob, order, seed, hull.1, hull.2.1, by balance [hull.run_l]⟩,
     by balance [orig.collapse_l]⟩
 
@@ -91,7 +91,7 @@ theoremₛ Dj_hull_d.read_l {w Y V ρ q H} (hw)
       (∀ x, M.mem x T ↔ M.mem x ρ.val ∨ x = q.val) ∧ Ra_sw_hull_d k w.val V.val Y.val L T H.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
-  obtain_dep ⟨β, L, T, ob, ord, seed, th, cl, run⟩ := h
+  haveₛ⟨β, L, T, ob, ord, seed, th, cl, run⟩ := h
   haveₛ order := ord.image_l via []
   have ins := rt_insert_l tr ne (T := T) (ρ := ρ) (q := q) seed
   have hull := rt_sw_hull_l Z tr ne l (w := w) hw th cl run
@@ -101,7 +101,7 @@ theoremₛ rt_dj_result_l {b V H s : N.Domain} (h : Dj_result_d b V H s) :
     Dj_result_d b.val V.val H.val s.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
-  obtain_dep ⟨a, X, U, F, ⟨t, xu, at'⟩, tx, fn, onto, rel, ba, read⟩ := h
+  haveₛ⟨a, X, U, F, ⟨t, xu, at'⟩, tx, fn, onto, rel, ba, read⟩ := h
   have f : Mc_map_d H X F := ⟨fn, onto, rel⟩
   have g := f.image_l l k e ei full
   have xt : M.TransitiveSet X.val := fun i hi j hj =>
@@ -109,7 +109,7 @@ theoremₛ rt_dj_result_l {b V H s : N.Domain} (h : Dj_result_d b V H s) :
   refine ⟨a.val, X.val, U.val, F.val, ⟨t.val, image_kpair_l e full xu, image_kpair_l e full at'⟩,
     xt, g.function, g.onto, g.member, KP.kp_edge_image_l l k e ei full ba, fun x => ⟨?_, ?_⟩⟩
   · intro hx
-    obtain_dep ⟨y, hy, yx⟩ := (read ⟨x, tr U.val U.property x hx⟩).mp hx
+    haveₛ⟨y, hy, yx⟩ := (read ⟨x, tr U.val U.property x hx⟩).mp hx
     exact ⟨y.val, hy, KP.kp_edge_image_l l k e ei full yx⟩
   · rintro ⟨y, hy, yx⟩
     let v : N.Domain := ⟨x, tr X.val X.property x (g.function.bound_l yx).2⟩
@@ -119,8 +119,8 @@ theoremₛ rt_dj_result_l {b V H s : N.Domain} (h : Dj_result_d b V H s) :
 theoremₛ Dj_recover_d.read_l {w A b Y V ρ q} {s} (hw)
     (h : Dj_recover_d l w A b Y V ρ q) (st : Dj_stage_d b.val Y.val V.val)
     (orig : Dj_origin_d k w.val b.val Y.val V.val ρ.val q.val s) : M.mem s A.val := by
-  obtain_dep ⟨t, ta, H, gen, res⟩ := h
-  obtain_dep ⟨β, L, T, ob, ord, seed, hull⟩ := gen.read_l Z tr ne l hw
+  haveₛ⟨t, ta, H, gen, res⟩ := h
+  haveₛ⟨β, L, T, ob, ord, seed, hull⟩ := gen.read_l Z tr ne l hw
   have eq := (rt_dj_result_l Z tr ne l res).unique_l (ZF.models_kpi_l Z)
     (fillₛ orig.collapse_l via [])
   exact eq ▸ (show M.mem t.val A.val from ta)

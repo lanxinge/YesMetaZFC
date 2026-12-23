@@ -45,42 +45,41 @@ theoremₛ il_history_records_collect_l {ω L C P α T Q G z c X R κ J H}
   obtainₛ L₀, collect := ⟪∀ i ∈ D, ∃ p ∈ L₀, ∃ S, Il_history_record_d(S, ω, L, C, Q, G, z, κ, J, H, i, p)⟫
   case total =>
     intro i iD
-    obtain_dep ⟨iα,k,sk⟩ := (read i).mp iD
+    haveₛ⟨iα,k,sk⟩ := (read i).mp iD
     have ki := sk.predecessor_mem
     have kα := diag.order.ordinal.transitive i iα k ki
-    obtain_dep ⟨a,A,R',ka,ma⟩ := diag.model_l Z kα
-    obtain_dep ⟨b,B,T',ib,mb⟩ := diag.model_l Z iα
-    obtain_dep ⟨j,zj⟩ := diag.map_l Z (il_root_edge_l ZC diag.order linear hz empty kα)
-    obtain_dep ⟨f,kf⟩ := diag.map_l Z (linear k i iα ki)
+    haveₛ⟨a,A,R',ka,ma⟩ := diag.model_l Z kα
+    haveₛ⟨b,B,T',ib,mb⟩ := diag.model_l Z iα
+    haveₛ⟨j,zj⟩ := diag.map_l Z (il_root_edge_l ZC diag.order linear hz empty kα)
+    haveₛ⟨f,kf⟩ := diag.map_l Z (linear k i iα ki)
     haveₛ mp := diag.elementary via [zj]
     chaseₛ [mp.1] at κ as ⟨d,dA,κd⟩
     chaseₛ [mp.1] at J as ⟨J',_,JJ⟩
-    obtain_dep ⟨g,ig,readStep⟩ := steps.2 i k iα sk
+    haveₛ⟨g,ig,readStep⟩ := steps.2 i k iα sk
     haveₛ step := readStep .. zj κd JJ ka ma ib mb kf
     have kA := mp.native_models_l Z hw src ma kX
     haveₛ th := theory.map_l via [Z]
     have un := il_uniform_image_l Z hw src ma ext (mp.extensional_l Z hw src ma ext) mp κd uniform
-    obtain_dep ⟨p,pack⟩ := il_succ_record0_exists_l Z hw ma dA kA th un prod ops codes
+    haveₛ⟨p,pack⟩ := il_succ_record0_exists_l Z hw ma dA kA th un prod ops codes
       (fillₛ count via []) step
     obtainₛ s, sing := ⟪{p}⟫
-    obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z s
+    haveₛ⟨S,tc⟩ := ZF.tc_exists_l I Z s
     have sp := tc.1 s tc.2.1 p ((sing p).mpr rfl)
     exact ⟨p,⟨S,k,g,j,d,J',a,A,R',b,B,T',f,sk,ig,zj,κd,JJ,ka,
       (smdl0_iff_l kp).mpr ma,ib,kf,pack S tc.1 sp⟩⟩
   obtainₛ V₀, uv₀ := ⟪D ∪ L₀⟫
   obtainₛ R₀, _rel, pair₀ := ⟪i, p ∈ V₀ | ∃ S, Il_history_record_d(S, ω, L, C, Q, G, z, κ, J, H, i, p)⟫ using I
-  obtain_dep ⟨A, fn, sel₀⟩ := ZFC.uniformize_l I ZC (R := R₀) (Y := L₀) (X := D) (fun i hi =>
+  haveₛ⟨A, fn, sel₀⟩ := ZFC.uniformize_l I ZC (R := R₀) (Y := L₀) (X := D) (fun i hi =>
     (collect i hi).imp fun d h => ⟨h.1, (pair₀ i d).mpr ⟨(uv₀ i).mpr (.inl hi), (uv₀ d).mpr (.inr h.1), h.2⟩⟩)
   have selected i d h := ((pair₀ i d).mp (sel₀ i d h)).2.2
   obtainₛ W, ran := ⟪ranₛ(A)⟫
   have fs : M.IsSetFunctionFromTo I A D W := ⟨fn.1,fn.2.1,fun i iD => by
     chaseₛ [fn] at i as ⟨p,_,ip⟩
     exact ⟨p,(ran p).mpr ⟨i,ip⟩,ip⟩⟩
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z W
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l I Z W
   have inc : M.MemberSubset W S := fun p hp => tc.1 W tc.2.1 p hp
   refine_pack ⟨D,W,A,S,read,fs,ran,tc.1,inc,fun i p ip => ?_⟩
-  obtain_dep ⟨U,k,g,j,d,J',a,A',R',b,B,T',f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,w,_,proof⟩ :=
-    (selected i p ip)
+  haveₛ⟨U,k,g,j,d,J',a,A',R',b,B,T',f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,w,_,proof⟩ := (selected i p ip)
   have tuple : Rt_tuple_d w p := proof.1
   exact_pack ⟨k,g,j,d,J',a,A',R',b,B,T',f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,
     w,Rt_tuple_d.members_l (k := 19) (v := w) tuple tc.1 (inc p ((ran p).mpr ⟨i,ip⟩)),proof⟩
@@ -95,11 +94,11 @@ theoremₛ il_history_records_l ..
       M.TransitiveSet S ∧ M.MemberSubset W S ∧
       ∀ i p, Rd_entry_d i p A → Il_history_record_d kp S ω L C Q G z κ J H i p := by
   have count := il_input_rows_countable_l ZC hw diag linear hz empty root src κX JX kX steps limits sizeα sizeX
-  obtain_dep ⟨D,W,A,S,dom,fs,ran,tr,inside,check⟩ := il_history_records_collect_l ZC hw diag linear hz empty root src
+  haveₛ⟨D,W,A,S,dom,fs,ran,tr,inside,check⟩ := il_history_records_collect_l ZC hw diag linear hz empty root src
     κX JX kX theory uniform steps (fun i k a Y R iα sk => count k a Y R
       (diag.order.ordinal.transitive i iα k sk.predecessor_mem)) prod ops codes
   obtainₛ a, da := ⟪D ↪ α⟫ using I via (fun i id => ((dom i).mp id).1)
-  obtain_dep ⟨b,ab⟩ := sizeα
+  haveₛ⟨b,ab⟩ := sizeα
   have countW := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
     (ZF.exists_compositionInjection Z I da ab) fs
     (fun p pW => ((ran p).mp pW).imp fun _ e => ⟨by chaseₛ,e⟩)
@@ -148,21 +147,21 @@ theoremₛ Il_history_record_d.bounded_l (kp : M.Models KP) {S U ω L C Q G z κ
     (tr : M.TransitiveSet S) (QS : M.mem Q S) (GS : M.mem G S) (HS : M.mem H S) (pS : M.mem p S)
     (h : Il_history_record_d kp U ω L C Q G z κ J H i p) :
     Il_history_record0_d kp S ω L C Q G z κ J H i p := by
-  obtain_dep ⟨k,g,j,d,J',a,X,R,b,Y,T,f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,record⟩ := h
+  haveₛ⟨k,g,j,d,J',a,X,R,b,Y,T,f,sk,ig,zj,κd,JJ,ka,ma,ib,kf,record⟩ := h
   have arr {k i f : M.Domain} (h : It_map_d G k i f) : M.mem f S := by
-    obtain_dep ⟨r,_,rf⟩ := h
+    haveₛ⟨r,_,rf⟩ := h
     exact (rd_entry_transitive_l tr GS rf).2
   have jS := arr zj
   have bS := (rd_entry_transitive_l tr QS ib).2
   have aS := (rd_entry_transitive_l tr QS ka).2
   have fields {p a b : M.Domain} (hp : M.mem p S) (h : KPair_d M p a b) : M.mem a S ∧ M.mem b S := by
     have pull x (hx : x = a ∨ x = b) := (kpair_union_l M h x).mpr hx
-    obtain_dep ⟨u,up,au⟩ := pull a (.inl rfl)
-    obtain_dep ⟨v,vp,bv⟩ := pull b (.inr rfl)
+    haveₛ⟨u,up,au⟩ := pull a (.inl rfl)
+    haveₛ⟨v,vp,bv⟩ := pull b (.inr rfl)
     exact ⟨by balance [tr] ,by balance [tr]⟩
-  obtain_dep ⟨xS,rS⟩ := fields aS ma.1
-  obtain_dep ⟨yS,tS⟩ := fields bS record.target_l.1
-  obtain_dep ⟨w,_,row⟩ := record
+  haveₛ⟨xS,rS⟩ := fields aS ma.1
+  haveₛ⟨yS,tS⟩ := fields bS record.target_l.1
+  haveₛ⟨w,_,row⟩ := record
   exact_pack ⟨k,sk.predecessor_mem,g,(rd_entry_transitive_l tr HS ig).2,j,jS,
     d,(rd_entry_transitive_l tr jS κd).2,J',(rd_entry_transitive_l tr jS JJ).2,
     a,aS,X,xS,R,rS,b,bS,Y,yS,T,tS,f,arr kf,sk,ig,it_map0_iff_l.mpr zj,κd,JJ,ka,ma,ib,
@@ -187,7 +186,7 @@ theoremₛ il_history_successors0_l {ω L C P α T Q G z c X R κ J H}
     ∃ D W A, M.IsRangeOf I W A ∧ M.CardinalLessOrEqual I W ω ∧
       ∀ S, M.TransitiveSet S → M.mem Q S → M.mem G S → M.mem H S → M.MemberSubset W S →
         Il_history_successors0_d kp S ω L C α Q G z κ J H D W A := by
-  obtain_dep ⟨D,W,A,U,dom,fn,ran,size,_,_,row⟩ := fillₛ il_history_records_l via []
+  haveₛ⟨D,W,A,U,dom,fn,ran,size,_,_,row⟩ := il_history_records_l via []
   refine_pack ⟨D,W,A,ran,size,fun S tr qS gS hS wS => ?_⟩
   exact ⟨fun i hi => ((dom i).mp hi).1,
     fun i hi => ⟨fun h => ((dom i).mp h).2.imp fun _ s => ⟨s.predecessor_mem,s⟩,
@@ -209,11 +208,11 @@ theoremₛ Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c
     (ops : M.IsCartesianProduct I₀ L ω P) (codes : Scode_d I₀ ω C)
     (h : Il_history_successors0_d K₀ S ω L C α Q G z κ J H D W A) :
     Il_input_successors_d Z₀ ω α Q G z κ J H := by
-  obtain_dep ⟨_,dom,sel,_,rows⟩ := h
+  haveₛ⟨_,dom,sel,_,rows⟩ := h
   refine ⟨fn,fun i k iα s => ?_⟩
   have iD := (dom i iα).mpr ⟨k,s.predecessor_mem,s⟩
   chaseₛ [sel] at i as ⟨p,pW,ip⟩
-  obtain_dep ⟨k',_,g,_,j,_,d,_,J',_,a,_,A',_,R',_,b,_,B',_,T',_,f,_,s',ig,zj,κd,JJ,ka,ma,ib,kf,row⟩ :=
+  haveₛ⟨k',_,g,_,j,_,d,_,J',_,a,_,A',_,R',_,b,_,B',_,T',_,f,_,s',ig,zj,κd,JJ,ka,ma,ib,kf,row⟩ :=
     rows i iD p pW ip
   have eq := Structure.SuccessorOf.predecessor_eq Z₀.1 ((diag.order.ordinal.mem iα).mem s.predecessor_mem) s s'
   subst k'

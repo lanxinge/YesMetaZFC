@@ -46,11 +46,11 @@ theoremₛ Rw_cond_d.separation_l (du : M.mem D U) (defW : Ra_s1_subset_d I ω c
   have uy := ja_value_mono_l K cut.above lu cut.level
   have ux := ja_value_mono_l K big.above lu big.level
   have ty := ja_value_trans_l K cut.level
-  obtain_dep ⟨a,n,Q,r,b,s,u,i,ha,bw,fn,uy',iw,read⟩ := defW
+  haveₛ⟨a,n,Q,r,b,s,u,i,ha,bw,fn,uy',iw,read⟩ := defW
   haveₛ sy := rd_finite_seq_mem_l via [cl.1]
-  obtain_dep ⟨w,wy,ps⟩ := cl.1.pair_l k py sy
-  obtain_dep ⟨z,zy,wu⟩ := cl.1.pair_l k wy uy'
-  obtain_dep ⟨_,T,_,tu,⟨_,_,lt,_⟩,nt,dt⟩ := ja_layer_pair_l Z lim lu ht nu du
+  haveₛ⟨w,wy,ps⟩ := cl.1.pair_l k py sy
+  haveₛ⟨z,zy,wu⟩ := cl.1.pair_l k wy uy'
+  haveₛ⟨_,T,_,tu,⟨_,_,lt,_⟩,nt,dt⟩ := ja_layer_pair_l Z lim lu ht nu du
   have tr := ja_value_trans_l K lt
   rcases cut.witness_hull_l Z hw lim lu ht kn num hs cl tu zy with club |
       ⟨H,l,ln,hy,th,_,zh,wh,ch,wit,bound⟩
@@ -58,7 +58,7 @@ theoremₛ Rw_cond_d.separation_l (du : M.mem D U) (defW : Ra_s1_subset_d I ω c
   have h := Rnm_witnesses_d.internal_l Z hw hs cut.ordinal cut.level cl hy wh ch wit
   obtain ⟨wh',uh⟩ := fillₛ h.pair_l via []
   obtain ⟨ph,sh⟩ := h.pair_l Z hw hs ty wh' ps
-  obtain_dep ⟨V,C,F,j,e,S,tv,iso,bij,inv,_,alt,src,emb⟩ :=
+  haveₛ⟨V,C,F,j,e,S,tv,iso,bij,inv,_,alt,src,emb⟩ :=
     cond.collapse_l Z hw ty hs h (fun x h => th _ (tr _ nt x h)) ph
   have fix := rw_fixed_l K tr th tv iso inv
   rcases alt with ⟨vx,cx⟩ | ⟨rfl,rfl⟩
@@ -66,12 +66,12 @@ theoremₛ Rw_cond_d.separation_l (du : M.mem D U) (defW : Ra_s1_subset_d I ω c
     have dv : M.MemberSubset D V := fun x xd => emb.inject.1.input_mem_of_pairMember (pin x xd)
     have wx := emb.collect_native_l Z hw big.ordinal big.level tv src vx cx (ux D du) dv hs bij
       cut.ordinal cut.level cl h pin ha iw uh sh read
-    obtain_dep ⟨E,f,_,te,de,fu,inj⟩ := ja_container_l Z hw lim lu ht kn num du
+    haveₛ⟨E,f,_,te,de,fu,inj⟩ := ja_container_l Z hw lim lu ht kn num du
     exact .inr (big.subset_l Z lim.1 lu ((ht κ).mp kn).1 fu inj wx
       (fun x xw => te D de _ ((read x).mp xw).1))
   · have small : Ra_local_size_d κ ν V := by
       intro a h
-      obtain_dep ⟨g,gu,inj⟩ := num a h
+      haveₛ⟨g,gu,inj⟩ := num a h
       exact ⟨g,uy _ gu,inj⟩
     have kt := tr _ nt _ kn'
     have ll := (emb.s0_l I).fixed_segment_l k src hs tv ty (fix κ kt)
@@ -83,7 +83,7 @@ theoremₛ Rw_cond_d.lower_l (proj : Ra_pr1_d k ω c Y σ) :
   rcases KP.ordinal_trichotomy_l k lim.1 proj.1 with eq | lt | gt
   · exact .inr (eq ▸ fun _ h => h)
   · exact .inr (proj.1.transitive ν lt)
-  obtain_dep ⟨W,out,defW⟩ := proj.2.1
+  haveₛ⟨W,out,defW⟩ := proj.2.1
   rcases (fillₛ cond.separation_l via [((ht σ).mp gt).1]) with c | wu
   · exact .inl c
   · exact (out (ja_value_mono_l K cut.above lu cut.level _ wu)).elim

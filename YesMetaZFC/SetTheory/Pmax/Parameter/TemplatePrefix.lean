@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Parameter.TemplatePacking
 import YesMetaZFC.SetTheory.Descriptive.Coding.RealSequenceMap
 import YesMetaZFC.SetTheory.Descriptive.Coding.PrefixMap
 import YesMetaZFC.Model.SetTheory.Source.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定实际尾列时的二值载荷前缀图 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -53,7 +54,7 @@ theoremₛ kq_separate_delta_l {X c R} (src : Smem_d I c X R) (tr : M.Transitive
   refine ⟨D.val,D.property,fun p => ⟨?_,?_⟩⟩
   · intro h
     let x : N.Domain := ⟨p,tr D.val D.property p h⟩
-    obtain_dep ⟨a,b⟩ := (hD x).mp ((smem_member_l I src.1 src.2 x D).mpr h)
+    haveₛ⟨a,b⟩ := (hD x).mp ((smem_member_l I src.1 src.2 x D).mpr h)
     exact ⟨(smem_member_l I src.1 src.2 x A).mp a,(read x).mp b⟩
   · rintro ⟨h,b⟩
     let x : N.Domain := ⟨p,tr A.val A.property p h⟩
@@ -80,14 +81,14 @@ theoremₛ kq_prefix_read_l {ω B L J o a s n u v x t z}
     · rintro ⟨kw,i,iw,l,lw,il,r,j,y,ir,jy,jyl⟩
       rcases (cons.2 i r).mp ir with ⟨io,rx⟩ | ⟨h,hr,step⟩
       · subst i r
-        obtain_dep ⟨jw,yw⟩ := fx.bound_l jy
+        haveₛ⟨jw,yw⟩ := fx.bound_l jy
         have jk : M.MemberSubset j k := fun a ha =>
           oc_pair_right_bound_l I Z hw ow lw il a (oc_pair_left_bound_l I Z hw jw yw jyl a ha)
         have jn := ordinal_down_l kp (w.mem jw) (w.mem nw) jk kn
         exact_pack ⟨l,lw,j,jw,y,yw,(table j y l).mpr ⟨jw,yw,jyl⟩,
           .inl ⟨(table o l k).mpr ⟨ow,lw,il⟩,(xu.2 j y).mpr ⟨jn,jy⟩⟩⟩
       · have rb := (fs.bound_l hr).2
-        obtain_dep ⟨jw,yw⟩ := (reals r rb).bound_l jy
+        haveₛ⟨jw,yw⟩ := (reals r rb).bound_l jy
         exact_pack ⟨l,lw,j,jw,y,yw,(table j y l).mpr ⟨jw,yw,jyl⟩,
           .inr ⟨h,(fs.bound_l hr).1,i,iw,r,rb,step,(table i l k).mpr ⟨iw,lw,il⟩,hr,jy⟩⟩
     · rintro ⟨l,lw,j,jw,y,yw,jyl,h⟩
@@ -104,11 +105,11 @@ theoremₛ kq_prefix_read_l {ω B L J o a s n u v x t z}
     rcases pack.1.2 k d kd with e | suc
     · have eq := Z.1.eq_of_same_members d o fun y => iff_of_false (e y) (hz y)
       refine .inr ⟨eq,fun set => ?_⟩
-      obtain_dep ⟨j,step,kj⟩ := (bit k kn).mpr set
+      haveₛ⟨j,step,kj⟩ := (bit k kn).mpr set
       exact e k ((zv.1.2 k j d kj kd) ▸ step.predecessor_mem)
     · exact .inl ⟨suc,(bit k kn).mp ⟨d,suc,kd⟩⟩
   · rintro (⟨sd,h⟩ | ⟨eq,no⟩)
-    · obtain_dep ⟨e,se,ke⟩ := (bit k kn).mpr h
+    · haveₛ⟨e,se,ke⟩ := (bit k kn).mpr h
       balance [se.eq]
     · subst d
       chaseₛ [pack.1.1] at k as ⟨e,_,ke⟩
@@ -132,19 +133,19 @@ theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
     ∃ g, M.mem g X ∧ Pf_map_d I ω F g ∧
       ∀ x t z, M.mem x B₀ → Cons_d I o x s t → Rs_pack_d I ω t z → Pf_eval_d g x z := by
   have tail := (fn0_function_l kp fs).mono_target_l I (fun r rb => (ba.2 r).mpr (fn0_function_l kp (reals r rb)))
-  obtain_dep ⟨f,map⟩ := fillₛ rs_cons_map_l via []
-  obtain_dep ⟨g₀,g,eval⟩ := pf_map_exists_l Z ba space map.function
+  haveₛ⟨f,map⟩ := rs_cons_map_l via []
+  haveₛ⟨g₀,g,eval⟩ := pf_map_exists_l Z ba space map.function
     (fun x y b c n xb yc nw => map.same_length x y b c xb yc n nw)
   have read {u v n : M.Domain} (uv : Rd_entry_d u v g₀) (nw : M.mem n ω) (fu : Fn0_d n ω u) :
       Kq_prefix_d ω B L J o a s n u v := by
-    obtain_dep ⟨x,fx,ux,_⟩ := ds_extend_l I Z hw nw (fn0_function_l kp fu) ow
+    haveₛ⟨x,fx,ux,_⟩ := ds_extend_l I Z hw nw (fn0_function_l kp fu) ow
     have xB := (ba.2 x).mpr fx
     chaseₛ [map.function] at x as ⟨z,zB,xz⟩
-    obtain_dep ⟨_,t,cons,pack⟩ := (map.read x z).mp xz
+    haveₛ⟨_,t,cons,pack⟩ := (map.read x z).mp xz
     exact fillₛ kq_prefix_read_l via [g.length u v n uv nw fu, fn0_of_function_l kp fx,
       (ds_restrict_iff_l I (fn0_function_l kp fu) fx.1).mp ux,
       eval x z xz u v uv ((ds_restrict_iff_l I (fn0_function_l kp fu) fx.1).mp ux)]
-  obtain_dep ⟨A,aX,prod⟩ := alg.product F F fX fX
+  haveₛ⟨A,aX,prod⟩ := alg.product F F fX fX
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 8 := ⟨fun i => [⟨ω,wX⟩,⟨B,bX⟩,⟨L,lX⟩,⟨J,jX⟩,⟨o,tr ω wX o ow⟩,
     ⟨a,tr ω wX a aw⟩,⟨s,sX⟩,⟨F,fX⟩].get i,fun _ => ⟨F,fX⟩⟩
@@ -154,13 +155,13 @@ theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.existsMem _ (kq_prefix_delta_l ..))))
-  obtain_dep ⟨g₁,hg₁,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨A,aX⟩
+  haveₛ⟨g₁,hg₁,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨A,aX⟩
   have read₁ p : φ.denote (image_env_l Subtype.val ρ) p ↔ Kq_prefix_entry_d ω B L J o a s F p :=
     readₛ kq_prefix_entry_sat_l Z.1 _ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
   have eq : g₁ = g₀ := Z.1.eq_of_same_members _ _ fun p => by
     constructor
     · intro h
-      obtain_dep ⟨u,uF,v,vF,puv,n,nw,cert⟩ := (read₁ p).mp ((spec p).mp h).2
+      haveₛ⟨u,uF,v,vF,puv,n,nw,cert⟩ := (read₁ p).mp ((spec p).mp h).2
       chaseₛ [g.function] at u as ⟨t,_,ut⟩
       have known := read ut nw cert.1
       have z : v = t := (fn0_function_l kp cert.2.1).1.1.eq_of_pairMember_iff Z.1
@@ -170,14 +171,14 @@ theoremₛ kq_prefix_graph_l {X c R ω B B₀ L J o a s F}
         fun ke => (cert.2.2 k (known.2.1.bound_l ke).1 e (known.2.1.bound_l ke).2).mpr
           ((known.2.2 k (known.2.1.bound_l ke).1 e (known.2.1.bound_l ke).2).mp ke)⟩
       subst v
-      obtain_dep ⟨q,hq,qg⟩ := ut
+      haveₛ⟨q,hq,qg⟩ := ut
       exact ((I).unique hq puv) ▸ qg
     · intro h
-      obtain_dep ⟨u,v,puv⟩ := g.function.1.1 p h
+      haveₛ⟨u,v,puv⟩ := g.function.1.1 p h
       have e : Rd_entry_d u v g₀ := ⟨p,puv,h⟩
       chaseₛ [g.function] as uF : M.mem u F
       chaseₛ [g.function] as vF : M.mem v F
-      obtain_dep ⟨n,nw,fu⟩ := (space u).mp uF
+      haveₛ⟨n,nw,fu⟩ := (space u).mp uF
       exact (spec p).mpr ⟨(prod p).mpr ⟨u,uF,v,vF,puv⟩,
         (read₁ p).mpr ⟨u,uF,v,vF,puv,n,nw,read e nw (fn0_of_function_l kp fu)⟩⟩
   refine ⟨g₀,eq ▸ hg₁,g,fun x t z xB cons pack => eval x z ?_⟩

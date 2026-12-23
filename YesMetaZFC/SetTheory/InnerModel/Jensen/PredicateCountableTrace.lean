@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaReflection
 import YesMetaZFC.SetTheory.Card.Cofinality.Countable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数共尾度处的壳迹
 
@@ -27,13 +28,13 @@ theoremₛ Spred_s1_emb_d.countable_trace_l (hw : M.IsOmega ω)
     ∀ x, M.mem x b → ∃ z y, Rd_entry_d z y σ ∧ M.mem y b ∧ M.mem x y := by
   have map := emb.bounded_l k tn tw
   have fixed := map.omega_l k Z hw wn
-  obtain_dep ⟨f,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨f,cof⟩ := cf.hasCofinalSequence
   have ff := fn0_of_function_l k cof.isSetFunctionFromTo
   have up : Ra_unbounded_d ω b f := by
     obtainₛ U,ran := ⟪ranₛ(f)⟫ via cof.isSetFunctionFromTo
     intro x xb
-    obtain_dep ⟨y,yu,xy⟩ := ((cof.range_isCofinalSubset Z.1 ran).2.2 x).mp xb
-    obtain_dep ⟨i,iy⟩ := (ran y).mp yu
+    haveₛ⟨y,yu,xy⟩ := ((cof.range_isCofinalSubset Z.1 ran).2.2 x).mp xb
+    haveₛ⟨i,iy⟩ := (ran y).mp yu
     exact ⟨i,(ff.bound_l iy).1,y,(ff.bound_l iy).2,iy,xy⟩
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x y z) ⟪⌜fn0_m⌝ₚ(y, z, x) ∧ ⌜ra_unbounded_m⌝ₚ(y, z, x)⟫
@@ -42,18 +43,18 @@ theoremₛ Spred_s1_emb_d.countable_trace_l (hw : M.IsOmega ω)
   have sat p g : φ.denote (η p) g ↔ Fn0_d ω p g ∧ Ra_unbounded_d ω p g := by
     simp only [schema_read,φ,Formula.satisfies_conj_iff,fn0_sat_l Z.1,ra_unbounded_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,gn,hit⟩ := (emb.exists_l k tn tw φ (η a) (η b) (by rowₛ)).mpr
+  haveₛ⟨g,gn,hit⟩ := (emb.exists_l k tn tw φ (η a) (η b) (by rowₛ)).mpr
     ⟨f,lines f ff,(sat b f).mpr ⟨ff,up⟩⟩
   obtain ⟨fg,un⟩ := (sat a g).mp hit
-  obtain_dep ⟨h,_,gh⟩ := map.inject.1.2.2 g gn
+  haveₛ⟨h,_,gh⟩ := map.inject.1.2.2 g gn
   have fh : Fn0_d ω b h := by
     transferₛ from fg via map.delta using [fixed,ab,gh,fn0_delta_l] reading fn0_sat_l
   have high : Ra_unbounded_d ω b h := by
     transferₛ from un via map.delta using [fixed,ab,gh,ra_unbounded_delta_l] reading ra_unbounded_sat_l
   intro x xb
-  obtain_dep ⟨i,iw,y,yb,iy,xy⟩ := high x xb
-  obtain_dep ⟨z,za,iz⟩ := fg.2.1 i iw
-  obtain_dep ⟨v,_,zv⟩ := map.inject.1.2.2 z (tn _ (map.inject.1.input_mem_of_pairMember ab) _ za)
+  haveₛ⟨i,iw,y,yb,iy,xy⟩ := high x xb
+  haveₛ⟨z,za,iz⟩ := fg.2.1 i iw
+  haveₛ⟨v,_,zv⟩ := map.inject.1.2.2 z (tn _ (map.inject.1.input_mem_of_pairMember ab) _ za)
   haveₛ ii := map.natural_l via [tn _ wn _ iw]
   have iv : Rd_entry_d i v h := by
     transferₛ from iz via map.delta using [ii,zv,gh,rd_entry0_delta_l] reading rd_entry0_sat_l
@@ -65,7 +66,7 @@ theoremₛ Ra_delta_map_d.continuous_l (map : Ra_delta_map_d k V U j) (ab : Rd_e
   intro x
   constructor
   · intro xb
-    obtain_dep ⟨z,y,zy,yb,xy⟩ := reach x xb
+    haveₛ⟨z,y,zy,yb,xy⟩ := reach x xb
     refine ⟨z,?_,y,zy,xy⟩
     transferₛ from yb via map.delta using [zy,ab] reading Formula.satisfies_mem_iff
   · rintro ⟨z,za,y,zy,xy⟩

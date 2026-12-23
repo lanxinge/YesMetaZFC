@@ -4,3 +4,4 @@
 /knowledge/metamath-foundations/renders/**/*.png
 **/__pycache__/
 /temp/.lake
+/tools/LeanBatch/.lake

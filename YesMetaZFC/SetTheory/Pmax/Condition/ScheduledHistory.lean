@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.ScheduledUnion
 import YesMetaZFC.SetTheory.Pmax.Condition.TerminalNS
 import YesMetaZFC.Model.SetTheory.TransfiniteChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 普通可迭代条件的全长 Ulam 调度迭代 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -23,7 +24,7 @@ theoremₛ co_next_read_l {ω Ω z c κ J S F α i r}
       ∀ j s, Rd_entry_d j s H → ∀ w : Fin 6 → M.Domain, Rt_tuple_d w s →
         Co_keeps_d (w 0) (w 2) (w 3) (w 4) (w 5) (v 2) (v 3) (v 4) (v 5) := by
   have iα := (run.1.2.2 i).mpr ⟨r,ir⟩
-  obtain_dep ⟨H,cut,k,dom,v,code,hs,hist,old⟩ := run.2 i iα r ir
+  haveₛ⟨H,cut,k,dom,v,code,hs,hist,old⟩ := run.2 i iα r ir
   have eq := Z.1.eq_of_same_members k i fun j => (dom j).trans ((run.1.restriction iα cut).2.2 j).symm
   subst k
   exact_pack ⟨H,cut,v,code,hs,hist,old⟩
@@ -35,7 +36,7 @@ theoremₛ co_sequence_of_next_l ..
   · intro i r ir
     balance via [co_next_read_l Z run ir]
   · intro i j r s v w ij ir js cv cw
-    obtain_dep ⟨H,cut,u,cu,_,_,old⟩ := co_next_read_l Z run js
+    haveₛ⟨H,cut,u,cu,_,_,old⟩ := co_next_read_l Z run js
     exact rt_tuple_inj_l cu cw ▸ old i r ((cut.2 i r).mpr ⟨ij,ir⟩) v cv
 
 end YesMetaZFC.SetTheory.Pmax
@@ -62,19 +63,19 @@ theoremₛ co_scheduled_history_schema_l {ω Ω z c X R κ J P S} {n}
     ∃ γ F T Q G H E, M.SuccessorOf γ Ω ∧ M.IsRecursiveSequence I (φ.denote ρ) F γ ∧
       Co_history_d Z ω Ω z c κ J S γ T Q G H E ∧
       ∃ r, Rd_entry_d Ω r F ∧ Rt_tuple_d (fun i : Fin 6 => [γ,T,Q,G,H,E].get i) r := by
-  obtain_dep ⟨γ,oγ,hγ⟩ := KP.ordinal_successor_l kp limΩ.1
+  haveₛ⟨γ,oγ,hγ⟩ := KP.ordinal_successor_l kp limΩ.1
   let op := φ.denote ρ
   have plain {F i : M.Domain} (run : M.IsRecursiveSequence I op F i) :
       M.IsRecursiveSequence I (Co_next_d Z ω Ω z c κ J S) F i := by
     refine ⟨run.1,fun j hj r jr => ?_⟩
-    obtain_dep ⟨A,cut,hr⟩ := run.2 j hj r jr
+    haveₛ⟨A,cut,hr⟩ := run.2 j hj r jr
     exact ⟨A,cut,((read A r).mp hr).1⟩
   have write {i F β T Q G H E : M.Domain} (dom : M.IsDomainOf I i F) (hβ : M.SuccessorOf β i)
       (hist : Co_history_d Z ω Ω z c κ J S β T Q G H E)
       (old : ∀ j s, Rd_entry_d j s F → ∀ v : Fin 6 → M.Domain, Rt_tuple_d v s →
         Co_keeps_d (v 0) (v 2) (v 3) (v 4) (v 5) Q G H E) (tip : extra i G H) : ∃ r, op F r := by
     let v : Fin 6 → M.Domain := fun i => [β,T,Q,G,H,E].get i
-    obtain_dep ⟨r,code⟩ := rt_tuple_exists_l kp v
+    haveₛ⟨r,code⟩ := rt_tuple_exists_l kp v
     refine ⟨r,(read F r).mpr ⟨⟨i,dom,v,code,hβ,hist,old⟩,?_⟩⟩
     intro j dj w cw
     have e := Z.1.eq_of_same_members i j (fun a => (dom a).trans (dj a).symm)
@@ -87,12 +88,12 @@ theoremₛ co_scheduled_history_schema_l {ω Ω z c X R κ J P S} {n}
     · have iz := Z.1.eq_of_same_members i z fun x => iff_of_false (empty x) (zero x)
       subst i
       have zΩ := limΩ.1.empty_mem_of_nonempty kp limΩ.2.1 zero
-      obtain_dep ⟨β,T,Q,G,H,E,hβ,hist⟩ := co_scheduled_root_l Z hw zero zΩ root count
+      haveₛ⟨β,T,Q,G,H,E,hβ,hist⟩ := co_scheduled_root_l Z hw zero zΩ root count
       exact write run.1.2.2 hβ hist (fun j s js _ _ => (zero j ((run.1.2.2 j).mpr ⟨s,js⟩)).elim) (emptyExtra G H)
     · obtain ⟨r,ξr⟩ := (run.1.2.2 ξ).mp hs.predecessor_mem
-      obtain_dep ⟨v,cv,len,hist⟩ := seq.row ξ r ξr
+      haveₛ⟨v,cv,len,hist⟩ := seq.row ξ r ξr
       have vi := Z.1.eq_of_same_members (v 0) i fun x => (len x).trans (hs x).symm
-      obtain_dep ⟨β,T,Q,G,H,E,hβ,new,keep,tip⟩ := advance i _ _ _ _ _ iΩ
+      haveₛ⟨β,T,Q,G,H,E,hβ,new,keep,tip⟩ := advance i _ _ _ _ _ iΩ
         (show Co_history_d Z ω Ω z c κ J S i (v 1) (v 2) (v 3) (v 4) (v 5) from vi ▸ hist)
       refine_balance [write, run.1.2.2]
       intro j s js w cw
@@ -107,13 +108,13 @@ theoremₛ co_scheduled_history_schema_l {ω Ω z c X R κ J P S} {n}
         have eq := rt_tuple_inj_l cw cv
         subst w
         balance [vi.symm]
-    · obtain_dep ⟨T,Q,G,H,E,hist,old⟩ := co_sequence_union_l Z lim seq
-      obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep,tip⟩ := fillₛ advance via []
+    · haveₛ⟨T,Q,G,H,E,hist,old⟩ := co_sequence_union_l Z lim seq
+      haveₛ⟨β,T',Q',G',H',E',hβ,new,keep,tip⟩ := advance via []
       exact write run.1.2.2 hβ new (fun j s js v cv => (old j s v js cv).trans_l
         (co_successor_prefix_l Z.1 oi ((run.1.2.2 j).mpr ⟨s,js⟩) (seq.read_l Z js cv).1) keep) tip
-  obtain_dep ⟨F,run⟩ := fillₛ ZFC.transfinite_dependent_choice_l via []
+  haveₛ⟨F,run⟩ := ZFC.transfinite_dependent_choice_l via []
   obtain ⟨r,Ωr⟩ := (run.1.2.2 Ω).mp hγ.predecessor_mem
-  obtain_dep ⟨_,_,v,code,len,cert,_⟩ := co_next_read_l Z (plain run) Ωr
+  haveₛ⟨_,_,v,code,len,cert,_⟩ := co_next_read_l Z (plain run) Ωr
   have vg := Z.1.eq_of_same_members (v 0) γ fun x => (len x).trans (hγ x).symm
   have eq : v = (fun i : Fin 6 => [γ,v 1,v 2,v 3,v 4,v 5].get i) :=
     (by rowₛ [vg])
@@ -131,11 +132,11 @@ theoremₛ co_scheduled_history_l {ω Ω z c X R κ J P S}
   let φ : BinarySchema 7 := {
     code := closedₛ set! (r F ω Ω z c κ J S) ⟪⌜co_next_m⌝ₚ(ω, Ω, z, c, κ, J, S, F, r)⟫ }
   have read F r : φ.denote ρ F r ↔ Co_next_d Z ω Ω z c κ J S F r := readₛ co_next_sat_l Z kp ((ρ.push F).push r) ..
-  obtain_dep ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := co_scheduled_history_schema_l CM hw limΩ zero root count φ ρ
+  haveₛ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := co_scheduled_history_schema_l CM hw limΩ zero root count φ ρ
     (fun _ _ _ => True) (fun F r => (read F r).trans ⟨fun h => ⟨h,fun _ _ _ _ => True.intro⟩,And.left⟩)
     (fun _ _ => True.intro) (by
       intro i T Q G H E iΩ hist
-      obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep⟩ := fillₛ co_scheduled_advance_l via [ZFC.dc_l I CM hw]
+      haveₛ⟨β,T',Q',G',H',E',hβ,new,keep⟩ := co_scheduled_advance_l via [ZFC.dc_l I CM hw]
       exact_pack ⟨β,T',Q',G',H',E',hβ,new,keep,True.intro⟩)
   have eq : φ.denote ρ = Co_next_d Z ω Ω z c κ J S := funext fun F => funext fun r => propext (read F r)
   exact_pack ⟨γ,F,T,Q,G,H,E,hγ,eq ▸ run,hist,last⟩
@@ -153,15 +154,15 @@ theoremₛ co_condition_align_ns_l {ω Ω z c X R κ J P NS}
   obtainₛ e, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨e,id.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,id.1⟩ hΩ
-  obtain_dep ⟨L,B,S,prod,power,sf,stationary,disjoint⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
-  obtain_dep ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := fillₛ co_scheduled_history_l via [reg.isLimitOrdinal]
+  haveₛ⟨L,B,S,prod,power,sf,stationary,disjoint⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
+  haveₛ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := co_scheduled_history_l via [reg.isLimitOrdinal]
   have data := hist
-  obtain_dep ⟨diag,linear,zc,stages,_,_,_,steps,limits,schedule⟩ := data
+  haveₛ⟨diag,linear,zc,stages,_,_,_,steps,limits,schedule⟩ := data
   have read i c X R (iΩ : M.mem i Ω) (ic : Rd_entry_d i c Q) (src : Smem_d I c X R) :=
     co_enum_read_l Z ((co_stage_read_l Z diag stages ((diag.model_domain i).mpr ⟨c,ic⟩) ic src).2 iΩ)
   have stage i (iγ : M.mem i γ) : ∃ c X R, Rd_entry_d i c Q ∧ M.TransitiveSet X ∧ Smem_d I c X R := by
     balance via [stages i iγ]
-  obtain_dep ⟨d,Y,W,r,J',C,Ωd,tr,endRow,zr,kΩ,jJ,club,trace⟩ :=
+  haveₛ⟨d,Y,W,r,J',C,Ωd,tr,endRow,zr,kΩ,jJ,club,trace⟩ :=
     co_history_terminal_ns_l Z hw wΩ hΩ reg hγ.predecessor_mem ns diag linear zero zc root.model root.transitive
       root.kappa_mem root.limit.1 root.ideal_mem root.ideal stage (fun i c X R hi ic src => (read i c X R hi ic src).1)
       (fun i c X R hi ic src => (read i c X R hi ic src).2) steps limits schedule prod (fn0_function_l kp sf).2.1 stationary

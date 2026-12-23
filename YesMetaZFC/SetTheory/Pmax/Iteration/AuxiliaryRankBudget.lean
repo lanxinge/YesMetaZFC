@@ -20,9 +20,9 @@ set_predicate Il_archive_budget_d / il_archive_budget_m (A ν μ θ) in M using 
 theoremₛ il_archive_budget_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (local_rank : Il_local_rank_d (M := M)) {ω} (hw : M.IsOmega ω) (A : M.Domain) :
     ∃ ν μ θ, Il_archive_budget_d A ν μ θ := by
-  obtain_dep ⟨T,β,F,r⟩ := local_rank A
-  obtain_dep ⟨ν,oν,βν⟩ := kp_ordinal_limit_above_l kp sep hw r.2.2.1
-  obtain_dep ⟨μ,oμ,νμ⟩ := kp_ordinal_limit_above_l kp sep hw oν.1
+  haveₛ⟨T,β,F,r⟩ := local_rank A
+  haveₛ⟨ν,oν,βν⟩ := kp_ordinal_limit_above_l kp sep hw r.2.2.1
+  haveₛ⟨μ,oμ,νμ⟩ := kp_ordinal_limit_above_l kp sep hw oν.1
   balance via [kp_ordinal_limit_above_l kp sep hw oμ.1]
 
 /-- 检查像的成员没有新增值。用原实际下降图沿地面成员归纳，逐个把
@@ -38,7 +38,7 @@ theoremₛ il_archive_budget_image_l (kp) (Z : N.Models ZF) (wf : WellFounded M.
       N.MemberSubset (e A) W := by
   let kn := ZF.modelsKP Z
   let I := kp_pair_l kn
-  obtain_dep ⟨⟨T,β,F,⟨aT,tr,oβ,fn,lower⟩,βν⟩,oν,νμ,oμ,μθ,oθ⟩ := hw
+  haveₛ⟨⟨T,β,F,⟨aT,tr,oβ,fn,lower⟩,βν⟩,oν,νμ,oμ,μθ,oθ⟩ := hw
   have mem {x y} : N.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei full
   have ord {x} (ox : M.IsOrdinal x) : N.IsOrdinal (e x) :=
     image_ordinal_l e ei full kp.1 (fun _ h => KP.mem_minimal_exists_d kn h) ox

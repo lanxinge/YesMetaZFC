@@ -31,19 +31,19 @@ include Z hw ld lb lv ht db num cut
 theoremₛ Ra_generated_d.countable_bound_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
     (cf : ¬ M.IsCofinality I ω b) (sub : M.MemberSubset E X) (size : M.CardinalLessOrEqual I E ω) :
     ∃ h, M.mem h X ∧ Fn0_d d X h ∧ ∀ x, M.mem x E → ∃ i, Rd_entry_d i x h := by
-  obtain_dep ⟨B,chain,all⟩ := fillₛ gen.enumeration_l via []
+  haveₛ⟨B,chain,all⟩ := gen.enumeration_l via []
   have total x (xe : M.mem x E) : ∃ v, M.mem v b ∧ Rdg_bound_d d b B x v := by
-    obtain_dep ⟨h,hb,i,id',ix⟩ := all x (sub x xe)
+    haveₛ⟨h,hb,i,id',ix⟩ := all x (sub x xe)
     obtain ⟨hx,fn⟩ := chain.graph h hb
-    obtain_dep ⟨v,vb,bd⟩ := fillₛ cut.bounded_l via [lb.1]
+    haveₛ⟨v,vb,bd⟩ := cut.bounded_l via [lb.1]
     exact ⟨v,vb,h,hb,⟨i,id',ix⟩,fun t td y yb => bd t y td yb⟩
   obtainₛ F,fn,read := ⟪x ∈ E ↦ v ∈ b | v ∈ b ∧ Rdg_bound_d(d,b,B,x,v) ∧
     ∀ z ∈ v, ¬ Rdg_bound_d(d,b,B,x,z)⟫ using I
   case total =>
     intro x xe
     obtainₛ P,pick := ⟪v ∈ b | Rdg_bound_d(d,b,B,x,v)⟫
-    obtain_dep ⟨u,ok⟩ := total x xe
-    obtain_dep ⟨v,vp,min⟩ := KP.mem_minimal_exists_d k ⟨u,(pick u).mpr ok⟩
+    haveₛ⟨u,ok⟩ := total x xe
+    haveₛ⟨v,vp,min⟩ := KP.mem_minimal_exists_d k ⟨u,(pick u).mpr ok⟩
     obtain ⟨vb,good⟩ := (pick v).mp vp
     have least z (zv : M.mem z v) (bad : Rdg_bound_d d b B x z) :=
       min z ((pick z).mpr ⟨lb.1.transitive v vb z zv,bad⟩) zv
@@ -63,14 +63,14 @@ theoremₛ Ra_generated_d.countable_bound_l (rv : M.mem r V) (gen : Ra_generated
       ⟨T,⟨lb,tb,fun v => ⟨fun vb => ?_,fun ⟨t,ht,vt⟩ => lb.1.transitive t (tb t ht) _ vt⟩⟩,
         (fillₛ ZF.range_size_l via [hw.isOrdinal k])⟩)
     exact Classical.byContradiction fun bad => no ⟨v,vb,fun t ht vt => bad ⟨t,ht,vt⟩⟩
-  obtain_dep ⟨v,vb,bound⟩ := bd
-  obtain_dep ⟨g,gb,t,td,z,zb,tz,vz⟩ := chain.cofinal v vb
+  haveₛ⟨v,vb,bound⟩ := bd
+  haveₛ⟨g,gb,t,td,z,zb,tz,vz⟩ := chain.cofinal v vb
   obtain ⟨gx,part⟩ := chain.graph g gb
   have dx := (fillₛ cut.agree_l via []).sub _ ((ht _).mp db).1
-  obtain_dep ⟨h,hx,fh,complete⟩ := ja_complete_l Z cut.ordinal cut.level dx gx part
+  haveₛ⟨h,hx,fh,complete⟩ := ja_complete_l Z cut.ordinal cut.level dx gx part
   refine ⟨h,hx,fh,fun x xe => ?_⟩
-  obtain_dep ⟨u,ub,xu⟩ := fn.2.2 x xe
-  obtain_dep ⟨_,_,⟨j,jb,⟨i,id',ix⟩,low⟩,_⟩ := (read x u).mp xu
+  haveₛ⟨u,ub,xu⟩ := fn.2.2 x xe
+  haveₛ⟨_,_,⟨j,jb,⟨i,id',ix⟩,low⟩,_⟩ := (read x u).mp xu
   have jg := (chain.compare j g jb gb).resolve_right fun gj =>
     bound u ((ran u).mpr ⟨x,xu⟩) ((lb.1.mem ub).transitive z
       (low t td z zb (tz.imp fun _ h => ⟨h.1,gj _ h.2⟩)) _ vz)

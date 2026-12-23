@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationEvaluationExistence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用幂集截面枚举界住集合良基关系的秩
 
@@ -60,12 +61,12 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
   have total F i : ∃ x, M.mem x A ∧ φ.denote (ρ.push F) i x := by
     by_cases h : ∃ x, Wre_live_d C F i x
     · obtainₛ Y from live F i
-      obtain_dep ⟨x,hx,m⟩ := well Y (fun x hx => ((hY x).mp hx).1)
+      haveₛ⟨x,hx,m⟩ := well Y (fun x hx => ((hY x).mp hx).1)
         (h.imp fun x hx => (hY x).mpr hx)
       have mn : Wre_min_d C R F i x := ⟨(hY x).mp hx,fun y _ hy yl => m y ((hY y).mpr yl) hy⟩
       let good k := M.mem k μ ∧ ∃ y, Rd_entry_d k y L ∧ Wre_min_d C R F i y
-      obtain_dep ⟨k,hk,kx⟩ := onto x mn.1.1
-      obtain_dep ⟨k,⟨hk,y,ky,hm⟩,min⟩ := least good k ⟨hk,x,kx,mn⟩
+      haveₛ⟨k,hk,kx⟩ := onto x mn.1.1
+      haveₛ⟨k,⟨hk,y,ky,hm⟩,min⟩ := least good k ⟨hk,x,kx,mn⟩
       exact ⟨y,(dom y).mpr (.inl hm.1.1),(sat F i y).mpr (.inl ⟨k,hk,ky,hm,
         fun j jk z jz h => min j jk ⟨mu.transitive k hk j jk,z,jz,h⟩⟩)⟩
     · exact ⟨d,(dom d).mpr (.inr rfl),(sat F i d).mpr (.inr ⟨rfl,fun x _ hx => h ⟨x,hx⟩⟩)⟩
@@ -89,9 +90,9 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
       · rfl
   have wfD : Wf_rel_d ν D := by
     rintro X _ ⟨i,hi⟩
-    obtain_dep ⟨j,hj,hm⟩ := least (fun j => M.mem j X) i hi
+    haveₛ⟨j,hj,hm⟩ := least (fun j => M.mem j X) i hi
     exact ⟨j,hj,fun k hk h => hm k ((rel k j).mp h).2.2 hk⟩
-  obtain_dep ⟨F,fn,law⟩ := wf_bounded_recursion_ops_l I
+  haveₛ⟨F,fn,law⟩ := wf_bounded_recursion_ops_l I
     (fun i G _ _ _ => total G i) (fun i F G x y h _ _ => unique i F G x y h)
     ext sep union insert prod power wfD
   have step {i x} (e : Rd_entry_d i x F) := (sat F i x).mp (law i x e)
@@ -112,16 +113,16 @@ theoremₛ wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.me
       · exact m.1.1
       · exact (bad x hx ⟨hx,fun j ji je => no ⟨j,nu.transitive i (by chaseₛ) j ji,je⟩⟩).elim
     obtainₛ Y, hY := ⟪y ∈ C | ∃ i ∈ ν, rd_entry0_sat_l(i, y, F) ∧ ¬ rd_entry0_sat_l(i, y, K)⟫ via sep
-    obtain_dep ⟨i,hi,read⟩ := sl Y (fun y hy => ((hY y).mp hy).1)
+    haveₛ⟨i,hi,read⟩ := sl Y (fun y hy => ((hY y).mp hy).1)
     chaseₛ [fn] at i as ⟨y,_,e⟩
     have eq := read y (inC e)
     by_cases k : Rd_entry_d i y K
-    · obtain_dep ⟨j,_,ej,nj⟩ := ((hY y).mp (eq.mp k)).2
+    · haveₛ⟨j,_,ej,nj⟩ := ((hY y).mp (eq.mp k)).2
       exact nj (same (inC e) e ej ▸ k)
     · exact k (eq.mpr ((hY y).mpr ⟨inC e,⟨i,hi,e,k⟩⟩))
   refine ⟨F,⟨?_,fn.2.2,fun i _ x _ y _ ex ey => fn.1.2 i x y ex ey⟩,all,fun _ _ _ => same,?_⟩
   · intro p hp
-    obtain_dep ⟨i,x,c⟩ := fn.1.1 p hp
+    haveₛ⟨i,x,c⟩ := fn.1.1 p hp
     have e : M.PairMember I i x F := ⟨p,c,hp⟩
     exact ⟨i,by chaseₛ,x,by chaseₛ,c⟩
   · intro i j x y hx hy ex ey xy

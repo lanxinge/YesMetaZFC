@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.PreparedResult
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawRootContinueStep
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawCritical
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定继续工厂的第一次原树延伸
 
@@ -76,14 +77,14 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
   haveₛ parent := tree.diagram.elementary via [hc, root.model]
   have native := ZFC.models_zf_l ((root.map_l hZF tree.omega mn fromRoot).native_l I hZF tree.omega)
   have rawData := data
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,embed,rootMap,_,agreement,payload,_,certificate,rootGraph,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,mp,_,_,_,embed,rootMap,_,agreement,payload,_,certificate,rootGraph,
     U₁,rankU,readU,_,small,l,V₁,Γ₁,g₁,common,_,_,tail⟩ := rawData
-  obtain_dep ⟨Pκ,rankP,lowSquare,_,bκ,κ',_,hbκ,hκ',_,boundκ,_,_,_,_,ordκ',_,_,_,rest⟩ := tail
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨w₀,w₁,_,z₁,hww₀,hww₁,omegaEdge,_,newNumbers,_,_,_,_,_,_,_,_,_,_,_,pool,build⟩ := rest
-  obtain_dep ⟨A₀,_,_,e₀,Dp,Bp,_,_,t₀,pool,dc,_,_,_,_,_,ft,restrict,endpoint,layer,present,_,_⟩ := pool
+  haveₛ⟨Pκ,rankP,lowSquare,_,bκ,κ',_,hbκ,hκ',_,boundκ,_,_,_,_,ordκ',_,_,_,rest⟩ := tail
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨w₀,w₁,_,z₁,hww₀,hww₁,omegaEdge,_,newNumbers,_,_,_,_,_,_,_,_,_,_,_,pool,build⟩ := rest
+  haveₛ⟨A₀,_,_,e₀,Dp,Bp,_,_,t₀,pool,dc,_,_,_,_,_,ft,restrict,endpoint,layer,present,_,_⟩ := pool
   -- 两个已给定池来自同一次内部塌缩；表示方程识别完整池图，保留 subtype 的原图。
-  obtain_dep ⟨eqA,_,_,eqE⟩ := pool.unique_l native poolₛ
+  haveₛ⟨eqA,_,_,eqE⟩ := pool.unique_l native poolₛ
   have eqD : Dp = Dₛ := hZF.1.eq_of_same_members Dp Dₛ (fun x => by rw [dc x,domainₛ x,eqA])
   have fixed : Er_present_d I ω Ls N Rₕ zs Γ X ks qs e₀.val Dp tₛ := by
     rw [eqE,eqD]
@@ -96,10 +97,9 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
   chaseₛ as rootComp : It_comp_d q j q'
   have targetContext : Rd_entry_d Cᵣ Cₛ q' := (rootComp.2 Cᵣ Cₛ).mpr ⟨Cₚ,oldContext,iCₛ⟩
   -- 已选证书的延伸闭包只改原树；同一 payload 的支撑随即进入原列。
-  obtain_dep ⟨_,_,_,extend⟩ := build.2 root
-  obtain_dep ⟨θ,T₁,Q₁,G₁,E₁,next,extension,node,edge,move,rootEdge,_⟩ :=
-    (fillₛ extend via [])
-  obtain_dep ⟨Λ₁,lf₁,levels₁,entries⟩ := fillₛ tree.levels_extend_l via []
+  haveₛ⟨_,_,_,extend⟩ := build.2 root
+  haveₛ⟨θ,T₁,Q₁,G₁,E₁,next,extension,node,edge,move,rootEdge,_⟩ := extend via []
+  haveₛ⟨Λ₁,lf₁,levels₁,entries⟩ := tree.levels_extend_l via []
   have critical (old : Tg_raw_critical_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ o Q G E) :
       Tg_raw_critical_d I Xᵣ Rᵣ γ₀ D₀ Cᵣ o Q₁ G₁ E₁ :=
     extension.raw_critical_apply_l I (ZF.modelsKP hZF)
@@ -110,7 +110,7 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
   have numbers : Rr_layer_d I ω P Rₚ wₛ z₁ := eq₁ ▸ newNumbers
   have iw : Rd_entry_d w.val wₛ g₁ := eq₁ ▸ hww₁
   -- 当前根图只经旧方块及逆图进入旧前驱；不假定它与原活动边直接复合。
-  obtain_dep ⟨γ',Vγ',tγ',iγ,iV,comp,newSlice,bound,roots⟩ :=
+  haveₛ⟨γ',Vγ',tγ',iγ,iV,comp,newSlice,bound,roots⟩ :=
     slice.continue_step_l hZF common mn mp hN hP ξ Pκ rankP high below oldSquare inverse
       (fun x hx y Z hxy => lowSquare x y Z hx hxy) fromRoot.1.1.1 parent.1.1 rootDomain rootComp targetContext
   have omega : Rd_entry_d wₛ Vγ' Rₚ := (common.pred Vγ Vγ' iV wₛ).mpr ⟨w.val,omegaSlice,iw⟩

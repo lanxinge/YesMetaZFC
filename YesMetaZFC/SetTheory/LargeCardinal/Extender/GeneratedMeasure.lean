@@ -36,7 +36,7 @@ theoremₛ It_ultra_d.trace_l (family : Em_source_d ω d L X F)
     (coh : Ec_source_d I ω d L X F) (atoms : Ea_atoms_d ω d L F) (normal : En_source_d ω d L X F)
     (od : M.IsOrdinal d) (ol : M.IsOrdinal L) : Eg_trace_d ω d L X j F := by
   have ty := ultra.transitive_l Z my.1
-  obtain_dep ⟨X₀,R₀,Y₀,S₀,J,O,W,B,p,T,V,q,b,D,H,i,h,
+  haveₛ⟨X₀,R₀,Y₀,S₀,J,O,W,B,p,T,V,q,b,D,H,i,h,
     x,y',sys,lim,model,wc,bij,he,_,const,map,comp⟩ := ultra
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I mx.1 x.1
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I my.1 y'.1
@@ -44,12 +44,12 @@ theoremₛ It_ultra_d.trace_l (family : Em_source_d ω d L X F)
     sys lim wc (fn0_of_function_l k bij.1.1)).2
   intro n nw a inj u ux
   have aj := (sys.indices a).mpr ⟨n,nw,inj.1,((co_inj0_iff_l k).mp inj).2⟩
-  obtain_dep ⟨P,_,sp⟩ := src.space_l Z nw
-  obtain_dep ⟨U,au⟩ := family.total n a nw inj.1
+  haveₛ⟨P,_,sp⟩ := src.space_l Z nw
+  haveₛ⟨U,au⟩ := family.total n a nw inj.1
   have measure := family.at_l Z.1 au inj.1 sp
-  obtain_dep ⟨v,_,uv⟩ := map.1.1.2.2 u ux
-  obtain_dep ⟨g,gs,seed⟩ := fillₛ ep_value_identity_l via [inj.1]
-  obtain_dep ⟨f,_,fn,all',val⟩ := ep_value_constant_l Z src family sys lim const comp nw aj inj.1 sp ux uv
+  haveₛ⟨v,_,uv⟩ := map.1.1.2.2 u ux
+  haveₛ⟨g,gs,seed⟩ := ep_value_identity_l via [inj.1]
+  haveₛ⟨f,_,fn,all',val⟩ := ep_value_constant_l Z src family sys lim const comp nw aj inj.1 sp ux uv
   have los := ep_delta_value_l C src family coh sys lim model ty my he aj inj.1 sp au (k := 2)
     (.mem (.bound 0) (.bound 1)) (by closedₛ)
     (.mem ..) (Fin.cases g (fun _ => f)) ⟨Fin.cases a (fun _ => v),fun _ => v⟩ (by rowₛ)
@@ -65,7 +65,7 @@ theoremₛ It_ultra_d.trace_l (family : Em_source_d ω d L X F)
     balance [eu.symm]
   · rintro ⟨arity,v',uv',av⟩
     obtain rfl := map.1.1.1.2 u v v' uv uv'
-    obtain_dep ⟨A,_,large,sub,holds⟩ := los.mp av
+    haveₛ⟨A,_,large,sub,holds⟩ := los.mp av
     refine ⟨U,au,measure.upward A u large ux (fun s h => (sp s).mpr (arity s h)) ?_⟩
     intro s sa
     have sd := sub s sa

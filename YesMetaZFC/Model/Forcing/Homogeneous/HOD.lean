@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.InnerModel.OD.Separation
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.InnerModel.HOD.Presentation
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱齐性与地参数判定的一致性
 
@@ -46,17 +47,17 @@ theoremₛ gforce_change_base_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (v : Fin n → M.Domain) (ρ) {b p} (hb : M.mem b B)
     (hρ : ∀ i, Check_d M b (v i) (ρ.bound i)) (hp : Below_d M B R z p b)
     (hf : Forces_d M B R z φ ρ p) : Gforce_d M B R z φ v := by
-  obtain_dep ⟨η, hη, _⟩ := check_env_l hZF hp.1 v
+  haveₛ⟨η, hη, _⟩ := check_env_l hZF hp.1 v
   exact_pack ⟨p, η, hp.1, hp.2.1, hη,
     by balance [Iff.mp, check_forces_bases_l, hp.1, O.refl]⟩
 
 /-- 弱齐性排除同一地参数正文的相反判定，包括没有最大条件的偏序。 -/
 theoremₛ whom_consistent_l (hH : Whom_d M B R z) .. (φ hφ v) (h : Gforce_d M B R z φ v) : ¬ Gforce_d M B R z (.neg φ) v := by
   rintro ⟨q, η, hq, hqz, hη, hn⟩
-  obtain_dep ⟨p, ρ, hp, hpz, hρ, hf⟩ := h
-  obtain_dep ⟨F, s, hF, hps, r, hrs, hrq⟩ := hH p q hp hpz hq hqz
+  haveₛ⟨p, ρ, hp, hpz, hρ, hf⟩ := h
+  haveₛ⟨F, s, hF, hps, r, hrs, hrq⟩ := hH p q hp hpz hq hqz
   have hs := (hF.domain p s hps).2
-  obtain_dep ⟨ξ, hξ, hξn⟩ := check_env_l hZF hs v
+  haveₛ⟨ξ, hξ, hξn⟩ := check_env_l hZF hs v
   have hfn := (aut_forces_closed_l hZF hF φ hφ ρ ξ
     (fun i => check_name_l M (check_range_l M hZF) hp (hρ i))
     (fun i => aut_check_l hZF hF hps (hρ i) (hξ i)) hps).mp hf
@@ -124,13 +125,13 @@ theoremₛ gforce_of_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (v : Fin n → M.Domain) (η : Env E n) (hη : ∀ i, e (v i) = η.bound i)
     (ht : Formula.satisfies η φ) : Gforce_d M B R z φ v := by
   have hbB := (hU.proper b hb).1
-  obtain_dep ⟨ρ, hρ, hn⟩ := check_env_l hZF hbB v
+  haveₛ⟨ρ, hρ, hn⟩ := check_env_l hZF hbB v
   have hval := qenv_val_l (R := R) (z := z) (U := U) hZF ρ hn
   have heq i : (qenv_l hZF ρ hn).bound i = η.bound i :=
     (qval_unique_l (hv (v i) (ρ.bound i) (hρ i)) (hval (.bound i))).symm.trans (hη i)
   have hsat := (fillₛ lr_env_congr_l via []).mpr ht
-  obtain_dep ⟨p, hp, hf⟩ := (fillₛ forcing_truth_l via []).mpr hsat
-  obtain_dep ⟨q, hq, hqp, hqb⟩ := hU.directed p b hp hb
+  haveₛ⟨p, hp, hf⟩ := (fillₛ forcing_truth_l via []).mpr hsat
+  haveₛ⟨q, hq, hqp, hqb⟩ := hU.directed p b hp hb
   have hq' := hU.proper q hq
   exact gforce_change_base_l O hZF φ hφ v ρ hbB hρ ⟨hq'.1, hq'.2, hqb⟩
     ((forces_regular_l O hZF φ ρ hn).1 p q (hU.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ hf)
@@ -181,7 +182,7 @@ theoremₛ whom_definable_subset_l (hH : Whom_d M B R z) {A D}
     apply (UnarySchema.read_open _ _ δ a).trans
     exact (gforce_sat_l hZF.1 φ.code.erase φ.code.closed (δ.push a) (.bound 3) (.bound 2) (.bound 1) f).trans
       (by change Gforce_d M B R z φ.code.erase _ ↔ _; rw [hf])
-  obtain_dep ⟨Y, hy⟩ := ZF.separation_exists_d hZF ψ δ D
+  haveₛ⟨Y, hy⟩ := ZF.separation_exists_d hZF ψ δ D
   have defn T : (oa_sep_s ψ).denote (δ.push D) T ↔ T = Y :=
     (oa_sep_schema_l ψ δ D T).trans
       ⟨fun ht => hZF.1.eq_of_same_members T Y (fun a => (ht a).trans (hy a).symm), fun ht => ht.symm ▸ hy⟩
@@ -240,7 +241,7 @@ theoremₛ ordinal_set_ground_bound_l (X : (E).Domain) (hX : ∀ x, x ∈ X → 
   have hTo := Structure.IsOrdinal.of_union (ZF.modelsKP hE) hT hX
   letₛ D := ⟪succₛ(T)⟫
   have hDo := KP.successor_isOrdinal (ZF.modelsKP hE) hTo hD
-  obtain_dep ⟨α, hα, hαD⟩ := no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi hDo
+  haveₛ⟨α, hα, hαD⟩ := no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi hDo
   refine ⟨α, hα, fun x hx => ?_⟩
   rw [hαD]
   have hsub : (E).MemberSubset x T := fun y hy => (hT y).mpr ⟨x, hx, hy⟩
@@ -254,8 +255,8 @@ theoremₛ whom_ob_old_subset_l (hH : Whom_d M B R z) {A D}
     {X} (hX : Ob_d (e A) X) (hsub : (E).MemberSubset X (e D)) :
     ∃ Y, Ob_d A Y ∧ e Y = X := by
   let hE := preserves_zf_l O hZF hU
-  obtain_dep ⟨n, φ, η, hη, hdef⟩ := (ob_iff_external_l hE).mp hX
-  obtain_dep ⟨v, hv'⟩ := Classical.axiomOfChoice (fun i =>
+  haveₛ⟨n, φ, η, hη, hdef⟩ := (ob_iff_external_l hE).mp hX
+  haveₛ⟨v, hv'⟩ := Classical.axiomOfChoice (fun i =>
     no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi (hη i))
   let ρ : Env M n := ⟨v, fun _ => A⟩
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
@@ -279,7 +280,7 @@ theoremₛ whom_od_ordinal_subset_l (hH)
     ∃ Y, Od_d Y ∧ e Y = X := by
   let hE := preserves_zf_l O hZF hU
   letₛ A := ⟪∅[M]⟫
-  obtain_dep ⟨Y, hY, hYX⟩ := whom_ob_ordinal_subset_l O hZF hU hb e hv he hi hH
+  haveₛ⟨Y, hY, hYX⟩ := whom_ob_ordinal_subset_l O hZF hU hb e hv he hi hH
     (ob_of_od_l hZF A hB) (ob_of_od_l hZF A hR) (ob_of_od_l hZF A hz) (ob_of_od_l hE (e A) hX) hOrd
   exact ⟨Y, (ob_ordinal_parameter_l hZF (Structure.IsOrdinal.of_no_members hA)).mp hY, hYX⟩
 
@@ -309,19 +310,19 @@ theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
     {x} (hx : Hb_d (e A) x) : ∃ y, Hb_d A y ∧ e y = x := by
   let hE := preserves_zf_l O hZF hU
   -- 先把整个遗传容器的隶属关系呈现在有界序数码上。
-  obtain_dep ⟨κ, C, S, T, F, hκ, hCκ, hS, hoC, hoS, fn, hg, hx⟩ := hb_presentation_l hE hx
-  obtain_dep ⟨α, hα, hακ⟩ := fillₛ no_new_ordinals_l via [(hU.proper b hb).1]
+  haveₛ⟨κ, C, S, T, F, hκ, hCκ, hS, hoC, hoS, fn, hg, hx⟩ := hb_presentation_l hE hx
+  haveₛ⟨α, hα, hακ⟩ := no_new_ordinals_l via [(hU.proper b hb).1]
   subst κ
   -- 载体是旧序数的可定义子集；关系是旧笛卡尔积的可定义子集。
-  obtain_dep ⟨C₀, hoC₀, eqC⟩ := fillₛ whom_ob_old_subset_l via [ob_ordinal_l hZF A hα]
+  haveₛ⟨C₀, hoC₀, eqC⟩ := whom_ob_old_subset_l via [ob_ordinal_l hZF A hα]
   subst C
   letₛ P := ⟪α × α⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have hp := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hP
   have hs : (E).MemberSubset S (e P) := by
     intro p hpS
-    obtain_dep ⟨a, b, ha, hb, hab⟩ := hS p hpS
+    haveₛ⟨a, b, ha, hb, hab⟩ := hS p hpS
     exact (hp p).mpr ⟨a, hCκ a ha, b, hCκ b hb, hab⟩
-  obtain_dep ⟨S₀, hoS₀, eqS⟩ := fillₛ whom_ob_old_subset_l via
+  haveₛ⟨S₀, hoS₀, eqS⟩ := whom_ob_old_subset_l via
     [ob_product_l hZF A (ob_ordinal_l hZF A hα) (ob_ordinal_l hZF A hα) hP]
   subst S
   -- 对同一旧关系在两模型内坍塌，以目标模型中的唯一性识别原对象。
@@ -332,7 +333,7 @@ theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
 theoremₛ whom_hod_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z)
     {x} (hx : Hod_d x) : ∃ y, Hod_d y ∧ e y = x := by
   letₛ A := ⟪∅[M]⟫
-  obtain_dep ⟨y, hy, hyx⟩ := fillₛ whom_hb_l via
+  haveₛ⟨y, hy, hyx⟩ := whom_hb_l via
     [ob_of_od_l hZF A hB, ob_of_od_l hZF A hR, ob_of_od_l hZF A hz, hb_of_hod_l (preserves_zf_l O hZF hU) (e A) hx]
   exact ⟨y, (hb_ordinal_parameter_l hZF (Structure.IsOrdinal.of_no_members hA)).mp hy, hyx⟩
 
@@ -345,7 +346,7 @@ theoremₛ whom_hb_comparison_l (hH) {A}
       (∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
       ∀ x : (E).Domain, Hb_d (e A) x → ∃ y, Hb_d A y ∧ e y = x := by
   obtainₛ b from hU.inhabited
-  obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
   exact ⟨e, hi, he, ho, fun _ hx => whom_hb_l O hZF hU hb e hv he hi hH hB hR hz hx⟩
 
 omit hb e hv he hi in
@@ -356,7 +357,7 @@ theoremₛ whom_hod_comparison_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z) 
       (∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x) ∧
       ∀ x : (E).Domain, Hod_d x → ∃ y, Hod_d y ∧ e y = x := by
   obtainₛ b from hU.inhabited
-  obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
   exact ⟨e, hi, he, ho, fun _ hx => whom_hod_l O hZF hU hb e hv he hi hH hB hR hz hx⟩
 
 end YesMetaZFC.Model.Forcing.Internal

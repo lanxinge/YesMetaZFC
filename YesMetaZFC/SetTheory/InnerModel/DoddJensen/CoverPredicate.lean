@@ -24,11 +24,11 @@ theoremₛ Dj_lift_d.no_high_test_l (lift : Dj_lift_d k ω μ δ κ τ η B j A 
     (gap : Dj_predicate_gap_d i R κ η j L N a X Y)
     (cr : Dj_core_d k ω R) (rel : M.IsSetRelationOn I R i) (prep : Dj_prepared_d k ω μ B j)
     (high : Dj_high_test_d k ω i R η L X) : False := by
-  obtain_dep ⟨r,res,h,⟨target⟩,u,s,p,ue,us,gen⟩ := fillₛ lift.high_target_l via []
-  obtain_dep ⟨b,ob,ly⟩ := (target.los_l Z).level_l Z hw
-  obtain_dep ⟨β,P,oβ,ord⟩ := ja_order_rep_l Z ob ly
+  haveₛ⟨r,res,h,⟨target⟩,u,s,p,ue,us,gen⟩ := lift.high_target_l via []
+  haveₛ⟨b,ob,ly⟩ := (target.los_l Z).level_l Z hw
+  haveₛ⟨β,P,oβ,ord⟩ := ja_order_rep_l Z ob ly
   obtainₛ E,space := ⟪ω ⟶ target.U⟫ using I
-  obtain_dep ⟨F,D,grade,_⟩ := ra_grade_exists_l Z hw ob ly oβ ord target.model space h.n h.degree.1.unfold_l.1
+  haveₛ⟨F,D,grade,_⟩ := ra_grade_exists_l Z hw ob ly oβ ord target.model space h.n h.degree.1.unfold_l.1
   have comm := target.preserve_l Z ob ly oβ ord grade
   have agree x (xe : M.mem x η) y : Rd_entry_d x y j ↔ Rd_entry_d x y target.g := by
     have xl := ((h.height x).mp xe).1
@@ -52,15 +52,15 @@ theoremₛ Dj_lift_d.predicate_complete_l {v} (ct : D.IsCardinal J v)
     M.mem L B ∧ M.MemberSubset L A ∧ Ra_height_d η L ∧
       ∀ ⦃u x⦄, M.mem u η → Ra_bounded_d u x → Ja_member_d R x → M.mem x L := by
   have m := g.toLr_map_d
-  obtain_dep ⟨N,ln,lev⟩ := lr_predicate_map_l Z hw rr m g.image ll
-  obtain_dep ⟨G,V,ag,rank,lim,_,read⟩ := g.slice
+  haveₛ⟨N,ln,lev⟩ := lr_predicate_map_l Z hw rr m g.image ll
+  haveₛ⟨G,V,ag,rank,lim,_,read⟩ := g.slice
   have wt := (m.mem_l Z hw (m.omega_l Z hw) g.image).mp (g.height.transitive κ g.above ω
     (g.limit.1.transitive μ g.lower ω wm))
   have it := (m.mem_l Z hw (g.fixed i ik) g.image).mp (g.height.transitive κ g.above i ik)
   haveₛ ht := g.predicate_height_l via []
   refine ⟨m.src_l ln,?_,ht,?_⟩
   · intro x xl
-    obtain_dep ⟨y,xy⟩ := m.value_l (m.trans L (m.src_l ln) x xl)
+    haveₛ⟨y,xy⟩ := m.value_l (m.trans L (m.src_l ln) x xl)
     have yn := (m.mem_l Z hw xy ln).mp xl
     have hy := ((fillₛ cr.predicate_part_l via [y]).mp yn).1
     exact (m.mem_l Z hw xy ag).mpr ((read y (hy.rank_l Z hw ct rank)).mpr
@@ -68,7 +68,7 @@ theoremₛ Dj_lift_d.predicate_complete_l {v} (ct : D.IsCardinal J v)
   intro u x ue low hx
   apply Classical.byContradiction
   intro out
-  obtain_dep ⟨a,X,Y,first⟩ := fillₛ hx.bounded_gap_l via [Z, g.height]
+  haveₛ⟨a,X,Y,first⟩ := hx.bounded_gap_l via [Z, g.height]
   have gap : Dj_predicate_gap_d i R κ η j L N a X Y := ⟨ik,rr,ll,ln,ht,first⟩
   have inf : M.IsInfiniteCardinal I ω μ :=
     ⟨reg.isCardinal,ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wm)⟩
@@ -86,15 +86,15 @@ theoremₛ Dj_failure_d.no_seed_l (bad : Dj_failure_d k ω μ τ H)
     ⟨reg.isCardinal,ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wm)⟩
   let d : D.Domain := ⟨δ,dj_core_ordinal_l Z δ hd.1⟩
   have cd := (dj_core_regular_l C hw (v := d) (ZFC.hartogs_regular_l I C hw inf hd)).isCardinal
-  obtain_dep ⟨i,R,id',rel,cr,total⟩ := seed.predicate_l C hw cd td
+  haveₛ⟨i,R,id',rel,cr,total⟩ := seed.predicate_l C hw cd td
   obtainₛ V,add := ⟪μ ∪ {i}⟫
   obtainₛ W,put := ⟪V ∪ {R}⟫
   have sm := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.exists_inclusionInjection Z I (fun _ h => h)) add) put
-  obtain_dep ⟨κ,η,B,j,A,Q,_,_,_,_,_,g,prep,_,hit,miss⟩ := fillₛ bad.missing_hull_l via [[]]
+  haveₛ⟨κ,η,B,j,A,Q,_,_,_,_,_,g,prep,_,hit,miss⟩ := bad.missing_hull_l via [[]]
   obtain ⟨ik,rr⟩ := g.toDj_hull_map_d.fix_relation_l Z hw id' rel
     (hit i ((put i).mpr (.inl ((add i).mpr (.inr rfl))))) (hit R ((put R).mpr (.inr rfl)))
-  obtain_dep ⟨L,ll⟩ := ja_value_exists_l K R η
+  haveₛ⟨L,ll⟩ := ja_value_exists_l K R η
   have ct := bad.cardinal_l Z hw inf.1.1
   obtain ⟨_,sub,_,full⟩ := g.toDj_lift_d.predicate_complete_l C hw wm reg ct (prep reg) ik rr cr rel ll
   apply miss
@@ -110,7 +110,7 @@ theoremₛ dj_seed_cover_l (td seed)
     Dj_cover_d k ω μ X := by
   apply Classical.byContradiction
   intro fail
-  obtain_dep ⟨_,_,bad⟩ := dj_first_failure_l Z oa (show Dj_uncovered_d k ω μ a from ⟨X,sub,small,fail⟩)
+  haveₛ⟨_,_,bad⟩ := dj_first_failure_l Z oa (show Dj_uncovered_d k ω μ a from ⟨X,sub,small,fail⟩)
   balance [bad.no_seed_l]
 
 /-- 因而剩余的覆盖反例在 δ 处必有同一可迭代层容纳全部遗传片段。 -/

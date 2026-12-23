@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.EM.BlueprintLongStandard
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_BlueprintLongRank
 /-! # 原蓝图成员原子沿实际全长秩图下降 -/
@@ -24,7 +25,7 @@ theoremₛ bl_code_edge_l {ω α B H κ c X R C S T D K J Δ o p a b l w k v Cf 
   classical
   refine_pack ⟨l,w,k,v,as,bt,?_⟩
   intro f place sw tv x y ex ey
-  obtain_dep ⟨⟨Q,ff⟩,inc⟩ := place
+  haveₛ⟨⟨Q,ff⟩,inc⟩ := place
   let d (a : {x // M.mem x α}) : M.Domain :=
     if h : ∃ x, Rd_entry_d a.val x f then Classical.choose h else B
   have graph a (h : ∃ x, Rd_entry_d a.val x f) : Rd_entry_d a.val (d a) f := by
@@ -66,8 +67,8 @@ theoremₛ bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P 
   have b₀ := (hB₀ B).mpr (Or.inr rfl)
   have bb : M.MemberSubset B B₀ := fun x hx => (hB₀ x).mpr (Or.inl hx)
   have bx : M.MemberSubset B₀ X := fun x hx => ((hB₀ x).mp hx).elim (subB x) (fun h => h.symm ▸ weak.point)
-  obtain_dep ⟨_,o,p,abc,_,_⟩ := ep_alphabet_l Z (B := B) hw
-  obtain_dep ⟨A,W,F,V,β,f,alpha,words,terms,edges,ob,fn,down⟩ :=
+  haveₛ⟨_,o,p,abc,_,_⟩ := ep_alphabet_l Z (B := B) hw
+  haveₛ⟨A,W,F,V,β,f,alpha,words,terms,edges,ob,fn,down⟩ :=
     bl_rank_l zC hw card above oa en inc bx subH weak abc.distinct
   let JP := kp_pair_l kp
   have repr (s : Bp_term_m JP ω B α T) :
@@ -79,8 +80,8 @@ theoremₛ bl_blueprint_rank_l {ω α B H κ e c X R C S T D K J Δ Cf Q S₀ P 
     (Classical.choose_spec (fn.2.1 (a s) (inside s))).1⟩
   have value s : Rd_entry_d (a s) (r s).val f := (Classical.choose_spec (fn.2.1 (a s) (inside s))).2
   refine ⟨β,ob,r,fun s t h => ?_⟩
-  obtain_dep ⟨l,w,hs,as,cs⟩ := Classical.choose_spec (repr s)
-  obtain_dep ⟨k,v,ht,bt,ct⟩ := Classical.choose_spec (repr t)
+  haveₛ⟨l,w,hs,as,cs⟩ := Classical.choose_spec (repr s)
+  haveₛ⟨k,v,ht,bt,ct⟩ := Classical.choose_spec (repr t)
   have edge := (edges (a s) (a t)).mpr ⟨hs,ht,
     bl_code_edge_l Z hw card.1 oa source tr weak subB subH cap family bp ind abc.distinct as bt cs ct h⟩
   balance [down, value]
@@ -110,7 +111,7 @@ noncomputable defₛ Bl_wf_d (ω B α T P) : Prop :=
 
 theoremₛ Bl_types_d.congr_l {ω B α T} {P Q}
     (h : Bl_types_d z ω B α T P) (eq : ∀ j, P j ↔ Q j) : Bl_types_d z ω B α T Q := by
-  obtain_dep ⟨R,a,mem,b⟩ := h
+  haveₛ⟨R,a,mem,b⟩ := h
   exact ⟨R,fun s t => (a s t).trans (bp_atom_on_congr_l I eq),mem,
     fun s t => (b s t).trans (bp_atom_on_congr_l I eq)⟩
 
@@ -118,10 +119,10 @@ theoremₛ Bl_types_d.wf_l ..
     (h)
     (wf : _root_.WellFounded (Bp_atom_on_d I ω B α T P true)) :
     Bl_wf_d z ω B α T P := by
-  obtain_dep ⟨R,a,mem,b⟩ := h
+  haveₛ⟨R,a,mem,b⟩ := h
   have onto : Function.Surjective (Quotient.mk R) := fun q =>
     Quotient.inductionOn q (fun s => ⟨s,rfl⟩)
-  obtain_dep ⟨r,code⟩ := Classical.axiomOfChoice onto
+  haveₛ⟨r,code⟩ := Classical.axiomOfChoice onto
   refine ⟨R,a,mem,Subrelation.wf ?_ (InvImage.wf r wf),b⟩
   intro s t h
   exact (b (r s) (r t)).mp (by rw [code,code]; exact h)
@@ -146,10 +147,10 @@ private theoremₛ bl_finite_l {e} (above : M.mem ω κ)
   classical
   let kp := ZF.modelsKP z
   let l := (L.map Wt_term_m.ord_support).flatten
-  obtain_dep ⟨b,order,cover⟩ := wt_ordinal_sort_l z.1 oa l
-  obtain_dep ⟨n,num⟩ := wt_collect_l (fun i : Fin b.length => num_exists_l kp i.val)
+  haveₛ⟨b,order,cover⟩ := wt_ordinal_sort_l z.1 oa l
+  haveₛ⟨n,num⟩ := wt_collect_l (fun i : Fin b.length => num_exists_l kp i.val)
   have nk i := ord.transitive ω above (n i) (num_mem_l z.1 hw (num i))
-  obtain_dep ⟨v,vv⟩ := wt_collect_l (fun i => en.2.2 (n i) (nk i))
+  haveₛ⟨v,vv⟩ := wt_collect_l (fun i => en.2.2 (n i) (nk i))
   have lift i j (ij : i < j) : M.mem (v i) (v j) :=
     inc.2 _ (nk i) _ (nk j) (num_lt_l z.1 (num i) (num j) ij) _ _ (vv i).2 (vv j).2
   have unique {i j : Fin b.length} (eq : b.get i = b.get j) : i = j := by
@@ -204,7 +205,7 @@ theoremₛ bl_types_l .. (above en inc) :
   let cmp := bl_finite_l z hw ord oa src tr weak BX HX cap family bp ind above en inc
   have sim {a b c d : Γ} (ab : Bp_eq_d I ω B α T Δ a b) (cd : Bp_eq_d I ω B α T Δ c d) :
       Bp_mem_d I ω B α T Δ a c ↔ Bp_mem_d I ω B α T Δ b d := by
-    obtain_dep ⟨f,h⟩ := cmp [a,b,c,d]
+    haveₛ⟨f,h⟩ := cmp [a,b,c,d]
     have eq₁ : f a = f b := (h a b (by simp) (by simp) false).mp ab
     have eq₂ : f c = f d := (h c d (by simp) (by simp) false).mp cd
     have he : M.PairMember I (f a) (f c) R ↔ M.PairMember I (f b) (f d) R := by rw [eq₁,eq₂]
@@ -213,13 +214,13 @@ theoremₛ bl_types_l .. (above en inc) :
   let Q : Setoid Γ := ⟨Bp_eq_d I ω B α T Δ,by
     refine ⟨?_,?_,?_⟩
     · intro a
-      obtain_dep ⟨_,h⟩ := cmp [a]
+      haveₛ⟨_,h⟩ := cmp [a]
       exact (h a a (by simp) (by simp) false).mpr rfl
     · intro a b ab
-      obtain_dep ⟨_,h⟩ := cmp [a,b]
+      haveₛ⟨_,h⟩ := cmp [a,b]
       exact (h b a (by simp) (by simp) false).mpr ((h a b (by simp) (by simp) false).mp ab).symm
     · intro a b c ab bc
-      obtain_dep ⟨_,h⟩ := cmp [a,b,c]
+      haveₛ⟨_,h⟩ := cmp [a,b,c]
       exact (h a c (by simp) (by simp) false).mpr
         (((h a b (by simp) (by simp) false).mp ab).trans ((h b c (by simp) (by simp) false).mp bc))⟩
   let mem : Quotient Q → Quotient Q → Prop := Quotient.lift₂ (Bp_mem_d I ω B α T Δ)

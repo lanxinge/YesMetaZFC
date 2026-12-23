@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalPowerSections
 import YesMetaZFC.Model.SetTheory.ReducedPower.FullEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限幂末坐标比较在真实旧模型中的读取 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -19,7 +20,7 @@ theoremₛ nm_power_formula_l (hZFC : M.Models ZFC)
     Formula.satisfies η φ ↔ ∃ A, M.mem A W ∧ ∀ t, M.mem t A →
       ∃ ζ : Env (smdl_structure_l I (R := R) source.2.1) n,
         (∀ i, Rd_entry_d t (ζ.bound i).val (f i)) ∧ Formula.satisfies ζ φ := by
-  obtain_dep ⟨b,read⟩ := Classical.axiomOfChoice maps
+  haveₛ⟨b,read⟩ := Classical.axiomOfChoice maps
   obtainₛ a from old.code.2.1
   let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) n :=
     ⟨fun i => ⟨b i,by chaseₛ⟩,fun _ => ⟨a,ha⟩⟩
@@ -57,14 +58,14 @@ private theoremₛ nm_measure_atom_read_l {X c R} (b) (tx : M.TransitiveSet X) (
   refine read.trans ⟨?_,?_⟩
   · rintro ⟨A,hA,read⟩
     refine ⟨A.val,hA,fun a ha => ?_⟩
-    obtain_dep ⟨x,y,ax,ay,xy⟩ := read ⟨a,tx A.val A.property a ha⟩ ha
+    haveₛ⟨x,y,ax,ay,xy⟩ := read ⟨a,tx A.val A.property a ha⟩ ha
     refine_pack ⟨x.val,x.property,y.val,y.property,ax,ay,?_⟩
     cases b
     · exact (mx.2 x.val y.val).mpr ⟨x.property,y.property,xy⟩
     · exact xy
   · rintro ⟨A,hA,read⟩
     refine ⟨⟨A,tx (ρ.bound 2).val (ρ.bound 2).property A hA⟩,hA,fun a ha => ?_⟩
-    obtain_dep ⟨x,hx,y,hy,ax,ay,xy⟩ := read a.val ha
+    haveₛ⟨x,hx,y,hy,ax,ay,xy⟩ := read a.val ha
     refine ⟨⟨x,hx⟩,⟨y,hy⟩,ax,ay,?_⟩
     cases b
     · exact ((mx.2 x y).mp xy).2.2
@@ -133,7 +134,7 @@ private theoremₛ nm_domain_read_l .. (tx mx)
   refine atom.trans ⟨fun ⟨h,d⟩ => fn0_of_function_l kp ⟨h,d,?_⟩,
     fun s => ⟨(fn0_function_l kp s).1,(fn0_function_l kp s).2.1⟩⟩
   intro a ha
-  obtain_dep ⟨b,ab⟩ := (d a).mp ha
+  haveₛ⟨b,ab⟩ := (d a).mp ha
   exact ⟨b,(rd_entry_transitive_l tx (ρ.bound 0).property ab).2,ab⟩
 
 /-- 在实际旧商里，定义域恰为常值临界点的像，当且仅当代表在旧测度
@@ -180,10 +181,10 @@ theoremₛ nm_power_subset_l (hZFC)
   have delta : φ.IsDelta0 := .atom _ _ _
   let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | x₁, κ₁]
   have sat : Formula.satisfies η φ := by transferₛ from sub via dst
-  obtain_dep ⟨H,hH,read⟩ := (nm_power_formula_l Z hZFC hw ultra src.1 dst.1 functions old target φ closed
+  haveₛ⟨H,hH,read⟩ := (nm_power_formula_l Z hZFC hw ultra src.1 dst.1 functions old target φ closed
     (Fin.cases f (fun _ => u)) η (Fin.cases ⟨B,fp,fj⟩ (fun _ => ⟨A,up,uj⟩))).mp sat
   refine ⟨H,hH,fun s hs => ?_⟩
-  obtain_dep ⟨ζ,rows,truth⟩ := read s hs
+  haveₛ⟨ζ,rows,truth⟩ := read s hs
   have b : Rd_entry_d s (ζ.bound 1).val u := rows 1
   have eq := (fn0_function_l kp (old.map.functions u (by chaseₛ [old.map.projection]))).1.2
     s (ζ.bound 1).val κ b (const s (ultra.1.1 H hH s hs))
@@ -211,9 +212,9 @@ theoremₛ nm_power_constant_l (hZFC)
     ((smem_delta_image_l I dst ty delta η).trans (rs_const_sat_l Z.1 ..))
   apply transfer.mp
   apply (rp_full_source_l hZFC hw ultra src.1 old functions φ closed row ρ reps).mpr
-  obtain_dep ⟨W,hW,values⟩ := holds
+  haveₛ⟨W,hW,values⟩ := holds
   refine ⟨W,hW,fun s hs => ?_⟩
-  obtain_dep ⟨x,h,sx,sh,c⟩ := values s hs
+  haveₛ⟨x,h,sx,sh,c⟩ := values s hs
   have xX := (old.map.functions f (by chaseₛ [old.map.projection]) |>.bound_l sx).2
   have hX := (old.map.functions g (by chaseₛ [old.map.projection]) |>.bound_l sh).2
   exact ⟨envₛ[(smdl_structure_l I (R := R) src.1.2.1) | h, x, κ], by rowₛ [const s (ultra.1.1 W hW s hs)],
@@ -246,7 +247,7 @@ theoremₛ nm_power_eval_l (hZFC)
   apply read.mp
   apply (rp_full_source_l hZFC hw ultra src.1 model functions φ closed row ρ (by rowₛ)).mpr
   refine ⟨D,ultra.1.2.1,fun s hs => ?_⟩
-  obtain_dep ⟨u,v,w,su,sv,sw,ev⟩ := point s hs
+  haveₛ⟨u,v,w,su,sv,sw,ev⟩ := point s hs
   have mem {i t e} (ie : Rd_entry_d i e p) (st : Rd_entry_d s t i) : M.mem t X :=
     ((model.map.functions i (by chaseₛ [model.map.projection])).bound_l st).2
   let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
@@ -264,9 +265,9 @@ theoremₛ nm_curry_represent_l (hZFC)
     ∃ f g B, Fn0_d E X f ∧ M.IsSetFunctionFromTo I g D H ∧ Rd_entry_d g B p ∧ Rd_entry_d B F₁ j ∧
       ∀ s h, Rd_entry_d s h g ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s h := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨B,hB,BF⟩ := bij.2 F₁ FY
-  obtain_dep ⟨q,qp⟩ := (old.map.range B).mp hB
-  obtain_dep ⟨W,hW,good⟩ := (nm_power_domain_l Z hZFC hw ultra tx src ty dst functions old collapse κX const up qp uj BF).mp hf
+  haveₛ⟨B,hB,BF⟩ := bij.2 F₁ FY
+  haveₛ⟨q,qp⟩ := (old.map.range B).mp hB
+  haveₛ⟨W,hW,good⟩ := (nm_power_domain_l Z hZFC hw ultra tx src ty dst functions old collapse κX const up qp uj BF).mp hf
   have fq := fn0_function_l kp (old.map.functions q (by chaseₛ [old.map.projection]))
   obtainₛ b, hb, _ := ⟪κ ↦ κ⟫ using I via κX
   have bH := (hs b).mpr hb
@@ -292,10 +293,10 @@ theoremₛ nm_curry_represent_l (hZFC)
   have gG := (functions g).mpr (fg.mono_target_l I owned)
   chaseₛ [old.map.projection] at g as ⟨B',_,gB⟩
   have same : B' = B := (rp_kernel_l I Z.1 ultra.1.base_l old.map gB qp).mpr ⟨W,hW,fun s sh => by
-    obtain_dep ⟨h,qh,fh⟩ := good s sh
+    haveₛ⟨h,qh,fh⟩ := good s sh
     have hH := (hs h).mpr (fn0_function_l kp fh)
     chaseₛ⟩
-  obtain_dep ⟨f,ff,split⟩ := fillₛ nm_uncurry_l via []
+  haveₛ⟨f,ff,split⟩ := nm_uncurry_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

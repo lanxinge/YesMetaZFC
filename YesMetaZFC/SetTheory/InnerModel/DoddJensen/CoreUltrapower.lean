@@ -44,29 +44,29 @@ theoremₛ cover_l (cx : Dj_core_d k ω x) :
   obtainₛ o, wo := ⟪ωₛ[D]⟫ via W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   obtainₛ B, pair := ⟪{v, y}⟫ via l
-  obtain_dep ⟨t, H, reg, ot, hh, bh⟩ := ZFC.h_cover_l J (dj_core_zfc_l C hw) wo B
+  haveₛ⟨t, H, reg, ot, hh, bh⟩ := ZFC.h_cover_l J (dj_core_zfc_l C hw) wo B
   have tr := ZF.h_transitive_l J W hh
   have vh := tr B bh v ((pair v).mpr (.inl rfl))
   have yh := tr B bh y ((pair y).mpr (.inr rfl))
   have wt : M.mem ω t.val := Eq.mp (congrArg (fun z => M.mem z t.val) eq) ot
-  obtain_dep ⟨P, pow, ultra⟩ := u.measure
-  obtain_dep ⟨A, j, up⟩ := dj_power_collapse_l C hw reg wt hh vh pow ultra
+  haveₛ⟨P, pow, ultra⟩ := u.measure
+  haveₛ⟨A, j, up⟩ := dj_power_collapse_l C hw reg wt hh vh pow ultra
     (fun {_ _ _ _ _ _ _} src ul => u.wf H.property src ul)
   exact ⟨H.val, A, j, ⟨H.property, image_transitive_l e im.full tr, up⟩, vh, yh⟩
 
 theoremₛ extend_l (low : Dj_piece_d k ω κ V X Y j) (high : Dj_piece_d k ω κ V T W' q)
     (sub : M.MemberSubset X T) : M.MemberSubset Y W' ∧ ∀ x y, Rd_entry_d x y j → Rd_entry_d x y q := by
-  obtain_dep ⟨_, _, filt⟩ := u.measure
+  haveₛ⟨_, _, filt⟩ := u.measure
   exact low.2.2.coherent_l Z hw filt.base filt.proper u.index low.1 low.2.1 high.2.2 sub
 
 /-- 小片段的目标正是大图在小片段载体上的值。 -/
 theoremₛ value_l (low high)
     (xt : M.mem X T) : Rd_entry_d X Y q := by
-  obtain_dep ⟨_, _, filt⟩ := u.measure
-  obtain_dep ⟨_, _, r⟩ := low.2.2.rows_l Z filt.base
-  obtain_dep ⟨_, _, s⟩ := high.2.2.rows_l Z filt.base
-  obtain_dep ⟨_, _, _, _, _, _, elem⟩ := high.2.2.elementary
-  obtain_dep ⟨L, _, xl⟩ := elem.1.1.2.2 X xt
+  haveₛ⟨_, _, filt⟩ := u.measure
+  haveₛ⟨_, _, r⟩ := low.2.2.rows_l Z filt.base
+  haveₛ⟨_, _, s⟩ := high.2.2.rows_l Z filt.base
+  haveₛ⟨_, _, _, _, _, _, elem⟩ := high.2.2.elementary
+  haveₛ⟨L, _, xl⟩ := elem.1.1.2.2 X xt
   have sub := high.2.1 X xt
   have agree := r.coherent_l Z hw s u.index low.1 low.2.1 low.2.2.trans high.2.2.trans sub filt.proper
   have eq : L = Y := by
@@ -74,14 +74,14 @@ theoremₛ value_l (low high)
     intro z
     constructor
     · intro zl
-      obtain_dep ⟨f, cf, fn, fz⟩ := s.below_l Z hw u.index high.1 high.2.1 high.2.2.trans filt.proper xl zl
-      obtain_dep ⟨y, yy, fy⟩ := r.values.2.1 f ((r.space f).mpr ⟨cf, fn⟩)
+      haveₛ⟨f, cf, fn, fz⟩ := s.below_l Z hw u.index high.1 high.2.1 high.2.2.trans filt.proper xl zl
+      haveₛ⟨y, yy, fy⟩ := r.values.2.1 f ((r.space f).mpr ⟨cf, fn⟩)
       exact (fn0_function_l k s.values).1.2 f y z (agree f y fy) fz ▸ yy
     · intro zy
-      obtain_dep ⟨f, fz⟩ := r.onto z zy
-      obtain_dep ⟨_, g, val, gl⟩ := (s.constant X L).mp xl
+      haveₛ⟨f, fz⟩ := r.onto z zy
+      haveₛ⟨_, g, val, gl⟩ := (s.constant X L).mp xl
       exact (s.member (agree f z fz) gl).mpr ⟨κ, filt.base.top, fun i ik => by
-        obtain_dep ⟨v, vx, iv⟩ := (r.function_l Z fz).2.2.1 i ik
+        haveₛ⟨v, vx, iv⟩ := (r.function_l Z fz).2.2.1 i ik
         exact ⟨v, sub v vx, X, xt, iv, val i ik, vx⟩⟩
   exact eq ▸ xl
 

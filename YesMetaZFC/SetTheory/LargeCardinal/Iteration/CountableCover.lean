@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.ExternalBookkeeping
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系 ω 树的公共可数载体
 
@@ -22,7 +23,7 @@ theoremₛ it_countable_cover_l {ω c₀ T Q G E X₀ R₀}
     ∃ Z ι, M.IsSetInjectionFromTo I ι Z ω ∧
       ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z := by
   have count := it_countable_l hZF tree (fun _ h => h) mx cx
-  obtain_dep ⟨D, fq⟩ := tree.diagram.family_l hZF
+  haveₛ⟨D, fq⟩ := tree.diagram.family_l hZF
   let ρ : Env M 1 := ⟨fun _ => Q, fun _ => Q⟩
   letₛ (via [tree.diagram.model_l hZF]) U := ⟪i ∈ ω ↦ X | ∃ c R, Rd_entry_d(i, c, Q) ∧ KPair_d(c, X, R)⟫ with us
   case unique =>
@@ -37,14 +38,14 @@ theoremₛ it_countable_cover_l {ω c₀ T Q G E X₀ R₀}
   letₛ id := ⟪idₛ(ω)⟫ using I
   obtainₛ ι from ZFC.countable_cover_l I hZFC tree.omega ψ ρ ⟨id, hid.1⟩ (X := Z) (by
     intro i hi B bs
-    obtain_dep ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
+    haveₛ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
     have eq : B = X := hZF.1.eq_of_same_members B X (fun x => (bs x).trans
       ⟨fun h => (ep_at_read_l fq hc mx.1).mp ((psat i x).mp h.2),
         fun hx => ⟨sub i c X R hc mx.1 x hx, (psat i x).mpr ((ep_at_read_l fq hc mx.1).mpr hx)⟩⟩)
     exact eq.symm ▸ count i c X R hc mx.1) (by
     intro x hx
-    obtain_dep ⟨X, hX, hxX⟩ := (hz x).mp hx
-    obtain_dep ⟨i, hi, c, R, hc, hp⟩ := (us X).mp hX
+    haveₛ⟨X, hX, hxX⟩ := (hz x).mp hx
+    haveₛ⟨i, hi, c, R, hc, hp⟩ := (us X).mp hX
     exact ⟨i, hi, (psat i x).mpr ⟨c, X, R, hc, hp, hxX⟩⟩)
   balance via []
 
@@ -57,7 +58,7 @@ bookkeeping 只需消费一个 `Ja_enum_d`，不会重新引入额外的外部�
 theoremₛ It_tree_d.ja_enum_l {ω c₀ T Q G E X₀ R₀}
     (hZFC : M.Models ZFC) (tree mx cx) :
     ∃ E', Ja_enum_d (kp_pair_l (ZF.modelsKP hZF)) ω ω Q E' := by
-  obtain_dep ⟨Z, ι, count, cover⟩ := fillₛ it_countable_cover_l via []
+  haveₛ⟨Z, ι, count, cover⟩ := it_countable_cover_l via []
   exact YesMetaZFC.SetTheory.LargeCardinal.ja_enum_l hZF tree.omega tree.diagram count cover
 
 /-! owner 与逐行枚举的第一次真正接合。
@@ -77,11 +78,11 @@ theoremₛ It_cone_d.owner_row_countable_l
       Rd_entry_d i c Q ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF0)) c X R ∧
       Fn0_d ω X e ∧ ∀ z, M.mem z X → ∃ n, M.mem n ω ∧ Rd_entry_d n z e := by
   intro y hy
-  obtain_dep ⟨i, f, x, hf, hxy⟩ := fillₛ cone.owner_mem_l via []
+  haveₛ⟨i, f, x, hf, hxy⟩ := cone.owner_mem_l via []
   have hiα : M.mem i α := by balance via [cone.domain]
   obtainₛ e from (en.domain i).mp hiα
-  obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hiα
-  obtain_dep ⟨fn, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
+  haveₛ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hiα
+  haveₛ⟨fn, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
   balance via []
 
 /-! owner 代表的三坐标关系：阶段码、阶段行码和行内 ω 坐标。
@@ -95,12 +96,11 @@ theoremₛ It_cone_d.owner_code_l
     (diagram inside en cone transitive hA) :
     ∀ y, M.mem y A → ∃ i e n, M.mem i α ∧ M.mem n ω ∧ It_owner_code_d P Ec Q y i e n := by
   intro y hy
-  obtain_dep ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ :=
-    (fillₛ cone.owner_row_countable_l via [])
+  haveₛ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ := cone.owner_row_countable_l via []
   have hiα : M.mem i α := inside i ((cone.domain i).mpr ⟨f, hf⟩)
   haveₛ stage := cone.elementary via []
   chaseₛ as hxX : M.mem x X
-  obtain_dep ⟨n, hn, hnx⟩ := row x hxX
+  haveₛ⟨n, hn, hnx⟩ := row x hxX
   exact_pack ⟨i, e, n, hiα, hn, f, x, c, X, R, hf, hxy, he, hc, mx.1, hnx⟩
 
 theoremₛ It_cone_d.owner_code_cover_l
@@ -109,7 +109,7 @@ theoremₛ It_cone_d.owner_code_cover_l
     ∀ y, M.mem y A → ∃ c : Bk_owner_code M.Domain,
       It_owner_code_d P Ec Q y c.1.1 c.1.2 c.2 := by
   intro y hy
-  obtain_dep ⟨i, e, n, _, _, code⟩ := fillₛ cone.owner_code_l via []
+  haveₛ⟨i, e, n, _, _, code⟩ := cone.owner_code_l via []
   exact ⟨((i, e), n), code⟩
 
 /-! 若所选嵌入的源端已经给出一个可数的传递对象，则其像对象的代表图
@@ -142,19 +142,19 @@ theoremₛ It_cone_d.owner_code_transport_l
   have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
   have hij : Rd_entry_d i j T :=
     branch.forward_l diagram.order hiB hfront.2.1 hfront.2.2
-  obtain_dep ⟨g, hmap⟩ := diagram.map_l hZF0 hij
+  haveₛ⟨g, hmap⟩ := diagram.map_l hZF0 hij
   obtainₛ v from (cone.domain j).mp hfront.2.1
   have comp := It_embedding_d.comp_l hZF0 diagram branch.subset
     cone.toIt_embedding_d hmap hf hv
-  obtain_dep ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
+  haveₛ⟨z, hxz, hzy⟩ := (comp.2 x y).mp hxy
   have hjα : M.mem j α := branch.subset j hfront.2.1
-  obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hjα
+  haveₛ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hjα
   obtainₛ e from (en.domain j).mp hjα
-  obtain_dep ⟨_, row⟩ := en.row_countable_l
+  haveₛ⟨_, row⟩ := en.row_countable_l
     (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
   haveₛ stage := cone.elementary .. hv hc mx
   chaseₛ as hzX : M.mem z X
-  obtain_dep ⟨n, hn, hzn⟩ := row z hzX
+  haveₛ⟨n, hn, hzn⟩ := row z hzX
   exact ⟨e, n, hn, v, z, c, X, R, hv, hzy, he, hc, mx.1, hzn⟩
 
 /-! 把 owner 沿分支前端实际运输到更高节点。
@@ -173,12 +173,10 @@ theoremₛ It_cone_d.owner_code_front_l
       k < m ∧ It_front_d α B i (enum m) ∧ M.mem i B ∧ M.mem n ω ∧
         It_owner_code_d P Ec Q y (enum m) e n := by
   intro y hy k
-  obtain_dep ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ :=
-    (fillₛ cone.owner_row_countable_l via [])
+  haveₛ⟨i, f, x, e, c, X, R, hf, hxy, he, hc, mx, fe, row⟩ := cone.owner_row_countable_l via []
   have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
   have hiα : M.mem i α := inside i hiB
-  obtain_dep ⟨m, hm, hfront⟩ :=
-    (fillₛ branch.external_front_code_l via [k])
+  haveₛ⟨m, hm, hfront⟩ := branch.external_front_code_l via [k]
   have _ := enum_sub m
   balance via [(fillₛ cone.owner_code_transport_l via [])]
 
@@ -279,8 +277,8 @@ theoremₛ Ja_enum_d.row_transport_l
   have fn : Fn0_d ω A g := fn0_of_function_l (ZF.modelsKP hZF0) hg
   have cover : ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
     intro y hy
-    obtain_dep ⟨x, hx, hxy⟩ := onto y hy
-    obtain_dep ⟨n, hn, hnx⟩ := row_cover x hx
+    haveₛ⟨x, hx, hxy⟩ := onto y hy
+    haveₛ⟨n, hn, hnx⟩ := row_cover x hx
     exact ⟨n, hn, (graph n y).mpr ⟨hn, x, hnx, hxy⟩⟩
   balance via []
 

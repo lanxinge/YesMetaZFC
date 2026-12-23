@@ -51,25 +51,25 @@ theoremₛ rc_family0_iff_l {X R D d t G} (nx : ∃ x, M.mem x X)
   constructor
   · intro h g
     refine ⟨fun hg => ?_,?_⟩
-    · obtain_dep ⟨fg,f,_,ff,v⟩ := h.1 g hg
+    · haveₛ⟨fg,f,_,ff,v⟩ := h.1 g hg
       exact ⟨fg,f,(rf_fun0_iff_l K).mp ff,(rc_graph0_iff_l K ft fg).mp v⟩
     · rintro ⟨fg,f,ff,v⟩
-      obtain_dep ⟨p,hp,w⟩ := h.2 f (ff.mem_l J) ((rf_fun0_iff_l K).mpr ff)
+      haveₛ⟨p,hp,w⟩ := h.2 f (ff.mem_l J) ((rf_fun0_iff_l K).mpr ff)
       have fp := (h.1 p hp).1
       haveₛ eq := v.unique_l via [Z.1, (rc_graph0_iff_l K ft fp).mp w]
       exact eq.symm ▸ hp
   · intro h
     refine ⟨fun g hg => ?_,fun f hf ff => ?_⟩
-    · obtain_dep ⟨fg,f,ff,v⟩ := (h g).mp hg
+    · haveₛ⟨fg,f,ff,v⟩ := (h g).mp hg
       exact ⟨fg,f,ff.mem_l J,(rf_fun0_iff_l K).mpr ff,(rc_graph0_iff_l K ft fg).mpr v⟩
     · have own := (rf_fun0_iff_l K).mp ff
       have hd : M.mem d X := by
-        obtain_dep ⟨h,_,_⟩ := own
+        haveₛ⟨h,_,_⟩ := own
         exact h
       let a : (smdl_structure_l J (R := R) nx).Domain := ⟨d,hd⟩
       let b : (smdl_structure_l J (R := R) nx).Domain := ⟨f,hf⟩
-      obtain_dep ⟨B,fn⟩ := (rf_fun_native_l J nx en a b).mp own
-      obtain_dep ⟨g,fg,decode⟩ := fillₛ smdl_function_l via [fn]
+      haveₛ⟨B,fn⟩ := (rf_fun_native_l J nx en a b).mp own
+      haveₛ⟨g,fg,decode⟩ := smdl_function_l via [fn]
       have v := (rc_graph_native_l J nx en ft fg b).mpr decode
       exact ⟨g,(h g).mpr ⟨fg,f,own,v⟩,(rc_graph0_iff_l K ft fg).mpr v⟩
 
@@ -81,16 +81,16 @@ theoremₛ rc_family0_countable_l {ω X R D d t G} (hw : M.IsOmega ω)
   obtainₛ (via [dom, h.2]) p, fn, entries := ⟪f ∈ C ↦ g ∈ G | g ∈ G ∧ Rc_graph0_d(X, R, D, t, f, g)⟫ using J
   case unique =>
     intro f _ g q vg vq
-    obtain_dep ⟨hg,vg⟩ := vg
-    obtain_dep ⟨hq,vq⟩ := vq
+    haveₛ⟨hg,vg⟩ := vg
+    haveₛ⟨hq,vq⟩ := vq
     exact ((rc_graph0_iff_l K ft (h.1 g hg).1).mp vg).unique_l J Z.1 ft (h.1 g hg).1 (h.1 q hq).1
       ((rc_graph0_iff_l K ft (h.1 q hq).1).mp vq)
-  obtain_dep ⟨i,inj⟩ := xs
+  haveₛ⟨i,inj⟩ := xs
   obtainₛ j, cut := ⟪i ↾ C⟫ using J
   have ci : M.IsSetInjectionFromTo J j C ω := ⟨cut.isSetFunctionFromTo inj.1
     (fun f h => ((dom f).mp h).1),fun x y z xz yz => inj.2 x y z ((cut.2 x z).mp xz).2 ((cut.2 y z).mp yz).2⟩
   exact ZF.ordinal_image_bound_l J Z (hw.isOrdinal K) ⟨j,ci⟩ fn (fun g hg => by
-    obtain_dep ⟨_,f,hf,ff,v⟩ := h.1 g hg
+    haveₛ⟨_,f,hf,ff,v⟩ := h.1 g hg
     have fc := (dom f).mpr ⟨hf,ff⟩
     balance via [])
 

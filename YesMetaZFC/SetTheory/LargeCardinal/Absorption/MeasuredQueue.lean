@@ -36,12 +36,11 @@ theoremₛ nm_measured_round_l
   have bo := (cone.domain o).mpr ⟨j,oj⟩
   have oc := tree.root o ho
   haveₛ leg := cone.elementary via [mx.1]
-  obtain_dep ⟨π',eπ,old⟩ := it_comp_elementary_l Z leg ret
+  haveₛ⟨π',eπ,old⟩ := it_comp_elementary_l Z leg ret
   have eq := old.unique_l Z.1 square
   subst π'
-  obtain_dep ⟨C,cfn,cd,table⟩ := fillₛ copy.collapse_table_l via [mx.1, regκ.isLimitOrdinal]
-  obtain_dep ⟨F,H,ff,fd,_,lowRows,hH,rootH,outside,highRows⟩ :=
-    fillₛ nm_branch_ranges_l via [(v_transitive_l I rankV)]
+  haveₛ⟨C,cfn,cd,table⟩ := copy.collapse_table_l via [mx.1, regκ.isLimitOrdinal]
+  haveₛ⟨F,H,ff,fd,_,lowRows,hH,rootH,outside,highRows⟩ := nm_branch_ranges_l via [(v_transitive_l I rankV)]
   have ut := v_transitive_l I rankU
   have present i A (ia : Rd_entry_d i A H) : ∃ c t, Nm_range_model_d Z ω e U A c t := by
     classical
@@ -49,7 +48,7 @@ theoremₛ nm_measured_round_l
     · balance via [(highRows i bi A ia).1]
     · have eq := outside i A ia bi
       subst A
-      obtain_dep ⟨id,ei,is⟩ := smap_identity_l I Z (c := e) (X := U) hw
+      haveₛ⟨id,ei,is⟩ := smap_identity_l I Z (c := e) (X := U) hw
       exact_pack ⟨e,id,U,S₀,mt,ut,ei,fun y => ⟨fun hy => ⟨y,(is y y).mpr ⟨hy,rfl⟩⟩,
         fun ⟨x,xy⟩ => ((is x y).mp xy).2 ▸ ((is x y).mp xy).1⟩⟩
   have incl i j A D (ij : Rd_entry_d i j T) (ia : Rd_entry_d i A H) (jd : Rd_entry_d j D H) :
@@ -59,52 +58,51 @@ theoremₛ nm_measured_round_l
     · exact (highRows j bj D jd).2 i A ij ia
     · have eD := outside j D jd bj
       subst D
-      obtain_dep ⟨_,_,_,_,_,_,ma,ra⟩ := present i A ia
+      haveₛ⟨_,_,_,_,_,_,ma,ra⟩ := present i A ia
       exact fun y hy => ((ra y).mp hy).elim fun _ xy => ma.1.1.output_mem_of_pairMember xy
-  obtain_dep ⟨Q₁,G₁,P₁,diagram,back,read⟩ :=
-    nm_range_diagram_l Z hw tree.diagram.order branch mt hH present incl
-  obtain_dep ⟨A,oa⟩ := (hH.2.2 o).mp (branch.subset o bo)
-  obtain_dep ⟨a₁,X₁,R₁,oq,model⟩ := diagram.model_l Z (branch.subset o bo)
+  haveₛ⟨Q₁,G₁,P₁,diagram,back,read⟩ := nm_range_diagram_l Z hw tree.diagram.order branch mt hH present incl
+  haveₛ⟨A,oa⟩ := (hH.2.2 o).mp (branch.subset o bo)
+  haveₛ⟨a₁,X₁,R₁,oq,model⟩ := diagram.model_l Z (branch.subset o bo)
   obtain ⟨r,or₀⟩ := (back.domain o).mp bo
-  obtain_dep ⟨Y,S,my,yt,er,ra⟩ := read o A a₁ r oa oq or₀
-  obtain_dep ⟨ex,ef⟩ := nm_range_return_unique_l Z hw my mp mt yt pt er top ra (rootH A oa)
+  haveₛ⟨Y,S,my,yt,er,ra⟩ := read o A a₁ r oa oq or₀
+  haveₛ⟨ex,ef⟩ := nm_range_return_unique_l Z hw my mp mt yt pt er top ra (rootH A oa)
   subst Y r
-  obtain_dep ⟨ea,eR⟩ := smem_unique_l I Z.1 my mp
+  haveₛ⟨ea,eR⟩ := smem_unique_l I Z.1 my mp
   subst a₁ S
-  obtain_dep ⟨_,eid,_⟩ := smap_identity_l I Z (c := a) (X := X) hw
-  obtain_dep ⟨_,source⟩ := (tree.sources o a oc).image_mem_l Z mx.1 mx xt eid
+  haveₛ⟨_,eid,_⟩ := smap_identity_l I Z (c := a) (X := X) hw
+  haveₛ⟨_,source⟩ := (tree.sources o a oc).image_mem_l Z mx.1 mx xt eid
   have wP := pt X (by chaseₛ) ω source.omega_mem
   haveₛ ww := top.omega_l via [Z]
-  obtain_dep ⟨_,S,full⟩ := fillₛ ic_regular_model_l via
+  haveₛ⟨_,S,full⟩ := ic_regular_model_l via
     [ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) (top.1.1.output_mem_of_pairMember ww)]
-  obtain_dep ⟨_,mt'⟩ := full.source.code
-  obtain_dep ⟨_,es⟩ := smem_unique_l I Z.1 mt' mt
+  haveₛ⟨_,mt'⟩ := full.source.code
+  haveₛ⟨_,es⟩ := smem_unique_l I Z.1 mt' mt
   subst S
-  obtain_dep ⟨_,up⟩ := full.source.pull_l Z pt wP mp mt top wP (hw.isOrdinal kp) (fun _ h => h)
+  haveₛ⟨_,up⟩ := full.source.pull_l Z pt wP mp mt top wP (hw.isOrdinal kp) (fun _ h => h)
   have row i (hi : M.mem i B) :
       ∃ A A' d U S l f g s, Rd_entry_d i d Q₁ ∧ Smem_d I d U S ∧
         Rd_entry_d i l P ∧ Rd_entry_d i g P₁ ∧ Rd_entry_d A' V g ∧
         M.IsSetBijectionFromTo I s A A' ∧ It_comp_d l η f ∧ It_comp_d s g f := by
-    obtain_dep ⟨A,ia⟩ := (hH.2.2 i).mp (branch.subset i hi)
-    obtain_dep ⟨⟨h,Y,c,P₂,R₂,τ₂,_,_,ih,dy,mp₂,pt₂,em,rb,_,_,yv,restrict⟩,_⟩ := highRows i hi A ia
-    obtain_dep ⟨c₁,_,_,ic₁,_⟩ := diagram.model_l Z (branch.subset i hi)
-    obtain_dep ⟨g,ig⟩ := (back.domain i).mp hi
-    obtain_dep ⟨P₃,R₃,mp₃,pt₃,em₃,rc⟩ := read i A c₁ g ia ic₁ ig
-    obtain_dep ⟨eq,eg⟩ := nm_range_return_unique_l Z hw mp₃ mp₂ mt pt₃ pt₂ em₃ em rc rb
+    haveₛ⟨A,ia⟩ := (hH.2.2 i).mp (branch.subset i hi)
+    haveₛ⟨⟨h,Y,c,P₂,R₂,τ₂,_,_,ih,dy,mp₂,pt₂,em,rb,_,_,yv,restrict⟩,_⟩ := highRows i hi A ia
+    haveₛ⟨c₁,_,_,ic₁,_⟩ := diagram.model_l Z (branch.subset i hi)
+    haveₛ⟨g,ig⟩ := (back.domain i).mp hi
+    haveₛ⟨P₃,R₃,mp₃,pt₃,em₃,rc⟩ := read i A c₁ g ia ic₁ ig
+    haveₛ⟨eq,eg⟩ := nm_range_return_unique_l Z hw mp₃ mp₂ mt pt₃ pt₂ em₃ em rc rb
     subst P₃ g
     have eqc := (smem_unique_l I Z.1 mp₃ mp₂).1
     subst c₁
     obtain ⟨n,in₀⟩ := (cone.domain i).mp hi
-    obtain_dep ⟨s,is⟩ := (cd i).mp (branch.subset i hi)
-    obtain_dep ⟨a,A₀,R₄,ia₀,m₀⟩ := tree.diagram.model_l Z (branch.subset i hi)
-    obtain_dep ⟨Y',b,W,cy,_,_,eh,f,_,nf,sf⟩ := fillₛ lowRows .. ih is in₀ ia₀ m₀
+    haveₛ⟨s,is⟩ := (cd i).mp (branch.subset i hi)
+    haveₛ⟨a,A₀,R₄,ia₀,m₀⟩ := tree.diagram.model_l Z (branch.subset i hi)
+    haveₛ⟨Y',b,W,cy,_,_,eh,f,_,nf,sf⟩ := lowRows .. ih is in₀ ia₀ m₀
     have eq := dy.eq Z.1 eh.1.1.2.1
     subst Y'
     have exactLeg : It_comp_d s τ₂ f := ⟨sf.1,fun x y => (sf.2 x y).trans
       (exists_congr fun z => and_congr_right fun xz =>
         (restrict.2 z y).trans (and_iff_right (cy.function.bound_l xz).2))⟩
     exact_pack ⟨A₀,Y,c,P₂,R₂,n,f,τ₂,s,ic₁,mp₂,in₀,ig,yv,cy.bijection_l kp,nf,exactLeg⟩
-  obtain_dep ⟨c,Y,S,r,m,yt,nY,er,tcut,NV,i,ei,tri,k₁,u₁,kr,ur,vr,nm⟩ :=
+  haveₛ⟨c,Y,S,r,m,yt,nY,er,tcut,NV,i,ei,tri,k₁,u₁,kr,ur,vr,nm⟩ :=
     ab_paired_limit_l Z hw diagram branch bo oq (it_source_mem_l Z mp up) mt mv mn nt cone ret
       back row mp pt k u rank measure or₀ xV kκ uμ
   have move x y (xy : Rd_entry_d x y j) : Rd_entry_d x y i := by
@@ -148,8 +146,8 @@ theoremₛ Ab_queue_d.measured_step_l
     ∃ i, Smap_d I Ω cP c' P P' i ∧ It_comp_d i τ' τ ∧ M.IsRestrictionOf I j i (v 1) ∧
     ∃ k₁ u₁ : (smdl_structure_l I (R := R') mp'.1.2.1).Domain,
       Rd_entry_d k₁.val κ τ' ∧ Rd_entry_d u₁.val μ τ' ∧ Vr_d P' k₁.val (v' 1) ∧ Nm_measure_d k₁ u₁ := by
-  obtain_dep ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,round⟩ := fillₛ h.step_l via []
-  obtain_dep ⟨o,T,Q,G,E₀,B₀,F,empty,tree,copy,branch,cone,leg⟩ := round
+  haveₛ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,round⟩ := h.step_l via []
+  haveₛ⟨o,T,Q,G,E₀,B₀,F,empty,tree,copy,branch,cone,leg⟩ := round
   exact_pack ⟨r,v',E',e',B',k',D',m',d',j,K,next,step,tuple,
     fillₛ nm_measured_round_l via [h.frame.theory, h.frame.model, h.frame.transitive,
       next.frame.model, next.frame.transitive, next.frame.returns, step.square]⟩

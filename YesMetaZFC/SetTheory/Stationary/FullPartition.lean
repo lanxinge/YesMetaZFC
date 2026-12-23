@@ -17,15 +17,15 @@ theoremₛ fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G} (hω : M.IsOmega
     (hG : M.IsSetFunctionFromTo I G S X) :
     ∃ a, M.mem a A ∧ Fs_closed_d I ω F a ∧ Fs_closed_d I ω G a := by
   classical
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+  haveₛ⟨o, ho, hoω⟩ := hω.1.1
   have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
     ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
       (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩
   have hoS := (hA.1 o).mpr ⟨o, hoω, empty X⟩
   chaseₛ [hF] at o as ⟨c₀, hc₀, _⟩
   by_cases two : ∃ c₁, M.mem c₁ X ∧ c₁ ≠ c₀
-  · obtain_dep ⟨c₁, hc₁, ne⟩ := two
-    obtain_dep ⟨V, hV, fine⟩ := fs_fine_l I hZF hω hA hc₁
+  · haveₛ⟨c₁, hc₁, ne⟩ := two
+    haveₛ⟨V, hV, fine⟩ := fs_fine_l I hZF hω hA hc₁
     letₛ L := ⟪x ∈ X ↦ H ∈ (S ⟶ X as E) | (x = c₀ ∧ H = F) ∨ (x ≠ c₀ ∧ H = G)⟫ using I with hL, graph
     case total =>
       intro x _
@@ -43,8 +43,8 @@ theoremₛ fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G} (hω : M.IsOmega
     case bound =>
       exact fun x H _ hH => hH.elim
         (fun h => h.2.symm ▸ (hE F).mpr hF) (fun h => h.2.symm ▸ (hE G).mpr hG)
-    obtain_dep ⟨W, hW, read⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hc₀
-    obtain_dep ⟨a, ha, closed⟩ := hV.2.2.2 W hW
+    haveₛ⟨W, hW, read⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hc₀
+    haveₛ⟨a, ha, closed⟩ := hV.2.2.2 W hW
     have hc₀a : M.mem c₀ a := closed o o c₀ hoω (empty a)
       ((read o c₀).mpr ⟨hoS, Or.inl ⟨ho, rfl⟩⟩)
     have hc₁a := ((fine a).mp ha).2
@@ -54,7 +54,7 @@ theoremₛ fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G} (hω : M.IsOmega
       fs_mux_closed_l I hZF hω hA.1 read (hV.2.1 a ha) hc₀a left closed,
       fs_mux_closed_l I hZF hω hA.1 read (hV.2.1 a ha) hc₁a right closed⟩
   · have one x (hx : M.mem x X) : x = c₀ := Classical.byContradiction (fun ne => two ⟨x, hx, ne⟩)
-    obtain_dep ⟨a, ha, hca⟩ := (Fs_stationary_d.union_l I hZF hω hA c₀).mp hc₀
+    haveₛ⟨a, ha, hca⟩ := (Fs_stationary_d.union_l I hZF hω hA c₀).mp hc₀
     exact ⟨a, ha,
       fun _ _ x _ _ edge => (one x (by chaseₛ)).symm ▸ hca,
       fun _ _ x _ _ edge => (one x (by chaseₛ)).symm ▸ hca⟩
@@ -69,7 +69,7 @@ private theoremₛ fs_avoider_l (hZF) {ω X S B u}
   have meets F (hF : M.IsSetFunctionFromTo I F S X) : ∃ a, M.mem a B ∧ Fs_closed_d I ω F a :=
     Classical.byContradiction (fun bad => none ⟨F, hF, fun a ha closed => bad ⟨a, ha, closed⟩⟩)
   obtainₛ F, hF, _ := ⟪S ↦ u⟫ using I via hu
-  obtain_dep ⟨a, ha, _⟩ := meets F hF
+  haveₛ⟨a, ha, _⟩ := meets F hF
   exact no ⟨space, members, ⟨a, ha⟩, meets⟩
 
 /-- 实际二分中至少一半全平稳；没有把二择性列为额外假设。 -/
@@ -86,9 +86,9 @@ theoremₛ fs_partition_l (hZF) {ω X S A B C} (hω hA) (sub : M.MemberSubset B 
     · apply Or.inr
       apply Classical.byContradiction
       intro hC
-      obtain_dep ⟨F, hF, avoidB⟩ := fs_avoider_l I hZF hA.1 bmem hu hB
-      obtain_dep ⟨G, hG, avoidC⟩ := fs_avoider_l I hZF hA.1 cmem hu hC
-      obtain_dep ⟨a, ha, closedF, closedG⟩ := fs_joint_closed_l I hZF hω hA hF hG
+      haveₛ⟨F, hF, avoidB⟩ := fs_avoider_l I hZF hA.1 bmem hu hB
+      haveₛ⟨G, hG, avoidC⟩ := fs_avoider_l I hZF hA.1 cmem hu hC
+      haveₛ⟨a, ha, closedF, closedG⟩ := fs_joint_closed_l I hZF hω hA hF hG
       by_cases haB : M.mem a B
       · balance [avoidB]
       · exact avoidC a ((diff a).mpr ⟨ha, haB⟩) closedG

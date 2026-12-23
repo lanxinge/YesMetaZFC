@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.SetTheory.Collapse.RelationSequence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数交非空的滤基保持原关系的良基性
 
@@ -27,41 +28,41 @@ theoremₛ rp_wf_of_countable_inter_l (Z : M.Models ZFC) {ω D X R U c G p C T}
   let I := kp_pair_l k
   apply wf_of_no_desc_l z (ZFC.dc_l I Z hw)
   intro e fe desc
-  obtain_dep ⟨a, ha, reps⟩ := rp_representatives_l I Z h.map (fn0_function_l k fe)
+  haveₛ⟨a, ha, reps⟩ := rp_representatives_l I Z h.map (fn0_function_l k fe)
   let ρ := envₛ[a, X, R]
   let φ : BinarySchema 3 := ⟨closedₛ rp_descent_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest⟩
   have sat i B : φ.denote ρ i B ↔ Rp_descent_row_d a X R i B := readₛ rp_descent_row_sat_l k ..
-  obtain_dep ⟨F, fF, rows⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := ω) (Y := U) (by
+  haveₛ⟨F, fF, rows⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := ω) (Y := U) (by
     intro i hi
-    obtain_dep ⟨j, ij, hj⟩ := hw.1.2 i hi
+    haveₛ⟨j, ij, hj⟩ := hw.1.2 i hi
     chaseₛ [ha] at j as ⟨f, fg, jf⟩
     chaseₛ [ha] at i as ⟨g, gg, ig⟩
     chaseₛ [h.map.projection] at f as ⟨y', _, fy⟩
     chaseₛ [h.map.projection] at g as ⟨x', _, gx⟩
     have jy' := reps j hj f y' jf fy
     have ix' := reps i hi g x' ig gx
-    obtain_dep ⟨B, bu, edge⟩ := (h.relation f g y' x' fy gx).mp (desc i j x' y' ij ix' jy')
+    haveₛ⟨B, bu, edge⟩ := (h.relation f g y' x' fy gx).mp (desc i j x' y' ij ix' jy')
     exact ⟨B, bu, (sat i B).mpr ⟨j, f, g, ij, jf, ig, edge⟩⟩)
-  obtain_dep ⟨v, vd, hits⟩ := common F (fn0_of_function_l k fF)
+  haveₛ⟨v, vd, hits⟩ := common F (fn0_of_function_l k fF)
   let η := envₛ[a, v]
   let ψ : BinarySchema 2 := ⟨closedₛ .existsE (.conj
     (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 4) (.bound 1) .newest))⟩
   have val i x : ψ.denote η i x ↔ ∃ g, Rd_entry_d i g a ∧ Rd_entry_d v x g := by
     simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨t, ft, values⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := X) (by
+  haveₛ⟨t, ft, values⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := X) (by
     intro i hi
     chaseₛ [ha] at i as ⟨g, gg, ig⟩
     chaseₛ [h.map])
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j x y ij ix jy
   chaseₛ [fF] at i as ⟨B, _, ib⟩
-  obtain_dep ⟨j', f, g, ij', jf, ig, hB⟩ := (sat i B).mp (rows i B ib)
-  obtain_dep ⟨y', hy', x', hx', vy', vx', less⟩ := hB v (hits i B ib)
+  haveₛ⟨j', f, g, ij', jf, ig, hB⟩ := (sat i B).mp (rows i B ib)
+  haveₛ⟨y', hy', x', hx', vy', vx', less⟩ := hB v (hits i B ib)
   have ej := ij'.eq k.1 ij
   subst j'
-  obtain_dep ⟨g', ig', vx⟩ := (val i x).mp (values i x ix)
-  obtain_dep ⟨f', jf', vy⟩ := (val j y).mp (values j y jy)
+  haveₛ⟨g', ig', vx⟩ := (val i x).mp (values i x ix)
+  haveₛ⟨f', jf', vy⟩ := (val j y).mp (values j y jy)
   have g'g := ha.1.2 i g' g ig' ig
   have f'f := ha.1.2 j f' f jf' jf
   subst g' f'

@@ -32,12 +32,11 @@ theoremₛ row_iteration_cl_next_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} 
     (h : Row_iteration_d I true ω b φ ρ δ F G) (hβ : M.SuccessorOf β α)
     (hB : Entry_d M α B F) (hR : Entry_d M α R G) (hD : Entry_d M β D F) (hV : Entry_d M β V G) :
     Row_cl_d I ω α B R D V := by
-  obtain_dep ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
+  haveₛ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hSucc, ha⟩ | hl
   · rw [row_rule_env_cons_l ρ β F' G' b] at ha
-    obtain_dep ⟨α', B', R', hβ', hB', hR', A, T, t, w, hNext, hT, hw, hc⟩ :=
-      hCl β F' G' b D V hi.1 hSucc ha
+    haveₛ⟨α', B', R', hβ', hB', hR', A, T, t, w, hNext, hT, hw, hc⟩ := hCl β F' G' b D V hi.1 hSucc ha
     have he := Structure.SuccessorOf.predecessor_eq hZFC.1 hα hβ hβ'
     subst α'
     have heB := h.1.conditions.2.1.2 α B' B ((hF.2 α B').mp hB').2 hB

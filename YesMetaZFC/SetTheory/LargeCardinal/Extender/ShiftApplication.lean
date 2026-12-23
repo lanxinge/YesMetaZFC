@@ -25,7 +25,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (base : Ew_source_d k ω d ζ X F) (map : Ra_delta_map_d k X Y π)
     (dd : Rd_entry_d d d' π) (sub : M.MemberSubset δ d') (inj : Co_inj0_d ζ ζ' s)
     (push : Ew_push_d ω ζ ζ' F F' π s)
-    (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω δ ζ' Y F' G' R')
+    (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
     (target : Ew_source_d k ω δ ζ' Y F') (motion : Ew_motion_d ζ ζ' δ π s G G' L)
 include hw ob lx base map dd sub inj push raw out target motion
 
@@ -39,8 +39,8 @@ theoremₛ Ew_motion_d.apply_l (pp : Rd_entry_d p p' L) (qq : Rd_entry_d q q' L)
   let qs : Fin 2 → M.Domain := Fin.cases p' (fun _ => q')
   have old {u v} (uv : Rd_entry_d u v L) := (raw.node u).mp (motion.1.bound_l uv).1
   have new {u v} (uv : Rd_entry_d u v L) := (out.node v).mp (motion.1.bound_l uv).2
-  have src : ∀ i, Ew_node_d ω d ζ X (ps i) := Fin.cases (old pp) (fun _ => old qq)
-  have dst : ∀ i, Ew_node_d ω δ ζ' Y (qs i) := Fin.cases (new pp) (fun _ => new qq)
+  have src : ∀ i, Eg_word_d ω X d ζ X (ps i) := Fin.cases (old pp) (fun _ => old qq)
+  have dst : ∀ i, Eg_word_d ω Y δ ζ' Y (qs i) := Fin.cases (new pp) (fun _ => new qq)
   have move : ∀ i, Ew_move_d ζ ζ' δ π s (ps i) (qs i) := Fin.cases (motion.2 pp) (fun _ => motion.2 qq)
   let φ := wc_row_m (.newest : Term 2) (.bound 1)
   have sat (ρ : Env M 2) : Formula.satisfies ρ φ ↔ ∃ y, Rd_entry_d (ρ.bound 0) y (ρ.bound 1) :=
@@ -56,12 +56,12 @@ theoremₛ Ew_motion_d.apply_l (pp : Rd_entry_d p p' L) (qq : Rd_entry_d q q' L)
   have hc : ψ.FreeClosed := by closedₛ
   rcases ew_witness_l Z hw ob lx (map.inject.1.input_mem_of_pairMember dd) base src hd hc with
     ⟨T,tr,_,no⟩ | ⟨r,nr,found⟩
-  · obtain_dep ⟨e,fe,ok,miss⟩ := Ew_big_d.compatible_l Z base hw low no
+  · haveₛ⟨e,fe,ok,miss⟩ := Ew_big_d.compatible_l Z base hw low no
     obtain ⟨ρ,env⟩ := ew_env_l k src fe
-    obtain_dep ⟨y,xy⟩ := (sat ρ).mp (ok ρ env)
+    haveₛ⟨y,xy⟩ := (sat ρ).mp (ok ρ env)
     obtain ⟨bounds,bad⟩ := miss ρ env
     exact (bad y (rd_entry_transitive_l tr (bounds 1) xy).2 ((truth (ρ.push y)).mpr xy)).elim
-  · obtain_dep ⟨r',_,rr⟩ := motion.1.2.1 r ((raw.node r).mpr nr)
+  · haveₛ⟨r',_,rr⟩ := motion.1.2.1 r ((raw.node r).mpr nr)
     have high := found.shift_l Z hw ob lx base map dd sub inj push
       (qs := Fin.cases r' qs) (Fin.cases nr src) (Fin.cases (new rr) dst) (Fin.cases (motion.2 rr) move) hd hc
     refine ⟨r,r',rr,Ew_big_d.mono_l high fun _ _ row x f y px qf ry => ?_⟩

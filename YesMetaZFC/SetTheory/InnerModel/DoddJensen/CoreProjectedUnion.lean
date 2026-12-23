@@ -31,15 +31,15 @@ include reg wa hh h chain hit tv model
 
 private theoremₛ dj_projected_elementary_l (ix : Rd_entry_d i X T) (p : Dj_projected_d q X Y) :
     ∃ b R, Ssub_d I d b V S Y R ∧ Selem_d I ω d b := by
-  obtain_dep ⟨U,f,j,code⟩ := (chain.stage ix).code_l Z hw tv model
-  obtain_dep ⟨⟨B,A,xb,ab⟩,⟨tx,u,y,tu,yu⟩,_⟩ := hit.read_l Z hw h chain ix
+  haveₛ⟨U,f,j,code⟩ := (chain.stage ix).code_l Z hw tv model
+  haveₛ⟨⟨B,A,xb,ab⟩,⟨tx,u,y,tu,yu⟩,_⟩ := hit.read_l Z hw h chain ix
   obtain rfl := mc_value_unique_l (ZF.models_kpi_l Z) (code.carrier_l Z) xb
   have bu := (code.entry_l Z).mpr ⟨tx,tu⟩
   have keep := h
-  obtain_dep ⟨_,_,_,_,_,_,src,dst,map⟩ := keep
+  haveₛ⟨_,_,_,_,_,_,src,dst,map⟩ := keep
   have ya := (map.member_l I Z hw src dst yu ab).mpr (code.inverse.1.1.input_mem_of_pairMember bu)
   have ne : ∃ z, M.mem z A := ⟨y,ya⟩
-  obtain_dep ⟨c,r,m⟩ := smdl_membership_l I Z ne
+  haveₛ⟨c,r,m⟩ := smdl_membership_l I Z ne
   exact p.elementary_l Z hw h model code m
     (fillₛ dj_h_truth_l via [map.1.1.input_mem_of_pairMember ab]) ab
 
@@ -53,56 +53,56 @@ theoremₛ Dj_window_hit_d.union_l {F} (fn : Fn0_d ω F G)
       M.mem ν A ∧ M.mem τ A ∧ M.mem P A ∧ (∀ x, M.mem x κ ↔ M.mem x A ∧ M.mem x ν) ∧
       (∀ i f, Rd_entry_d i f G → M.mem f A) ∧
       ∀ z, M.mem z A → M.IsSetRelationOn I z ν → ∃ x, Rd_entry_d x z q := by
-  obtain_dep ⟨L,D,gn,inc,row⟩ := hit.project_l Z hw h chain tv model
-  obtain_dep ⟨A,R,ran,un,read,b,S₀,sub,elem⟩ :=
+  haveₛ⟨L,D,gn,inc,row⟩ := hit.project_l Z hw h chain tv model
+  haveₛ⟨A,R,ran,un,read,b,S₀,sub,elem⟩ :=
     dj_elementary_chain_l C hw model.1 gn inc (by
       intro i U iu
-      obtain_dep ⟨X,ix,p⟩ := row i U iu
+      haveₛ⟨X,ix,p⟩ := row i U iu
       balance [dj_projected_elementary_l])
   have size : M.CardinalLessOrEqual I A μ := by
     have low := ZF.range_size_l I Z inf.1.1 inf.2 gn ran
     apply ZFC.infinite_union_l I C hw inf low un
     intro U ur
-    obtain_dep ⟨n,nu⟩ := (ran U).mp ur
-    obtain_dep ⟨X,nx,p⟩ := row n U nu
-    obtain_dep ⟨_,f,_,fi⟩ := (chain.stage nx).1
+    haveₛ⟨n,nu⟩ := (ran U).mp ur
+    haveₛ⟨X,nx,p⟩ := row n U nu
+    haveₛ⟨_,f,_,fi⟩ := (chain.stage nx).1
     obtainₛ _,inj := ⟪U ↪ X⟫ using I via (fun x xu => ((p x).mp xu).1)
-    obtain_dep ⟨_,nm⟩ := small
-    obtain_dep ⟨_,uv⟩ := ZF.exists_compositionInjection Z I inj fi
+    haveₛ⟨_,nm⟩ := small
+    haveₛ⟨_,uv⟩ := ZF.exists_compositionInjection Z I inj fi
     exact ZF.exists_compositionInjection Z I uv nm
-  obtain_dep ⟨n,_,nw⟩ := hw.1.1
-  obtain_dep ⟨U,_,nu⟩ := gn.2.2 n nw
-  obtain_dep ⟨X,nx,p⟩ := row n U nu
+  haveₛ⟨n,_,nw⟩ := hw.1.1
+  haveₛ⟨U,_,nu⟩ := gn.2.2 n nw
+  haveₛ⟨X,nx,p⟩ := row n U nu
   obtain ⟨vx,vX,_,_⟩ := chain.base nx
   obtain ⟨vu,ku,_⟩ := p.base_l Z hw h tr vx vX kn fix
-  obtain_dep ⟨_,ta,pa,_⟩ := hit.read_l Z hw h chain nx
+  haveₛ⟨_,ta,pa,_⟩ := hit.read_l Z hw h chain nx
   have ua : M.MemberSubset U A := fun x xu => (read x).mpr ⟨n,U,nu,xu⟩
   refine ⟨A,b,S₀,sub,elem,size,ua ν vu,ua τ ((p τ).mpr ta),ua P ((p P).mpr pa),?_,?_,?_⟩
   · intro x
     constructor
     · intro xk
       have m := h
-      obtain_dep ⟨_,_,_,_,_,_,a,b,g⟩ := m
+      haveₛ⟨_,_,_,_,_,_,a,b,g⟩ := m
       balance [g.member_l]
     · rintro ⟨xa,xv⟩
-      obtain_dep ⟨i,Y,iy,xy⟩ := (read x).mp xa
-      obtain_dep ⟨W,iw,w⟩ := row i Y iy
+      haveₛ⟨i,Y,iy,xy⟩ := (read x).mp xa
+      haveₛ⟨W,iw,w⟩ := row i Y iy
       obtain ⟨vw,vW,_⟩ := chain.base iw
       exact (w.base_l Z hw h tr vw vW kn fix).2.2 x xy xv
   · intro i f edge
     have iw := (fn.bound_l edge).1
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨Y,_,iy⟩ := gn.2.2 i iw
-    obtain_dep ⟨B,_,jb⟩ := gn.2.2 j jw
-    obtain_dep ⟨U,iu,_⟩ := row i Y iy
-    obtain_dep ⟨D,jd,p⟩ := row j B jb
-    obtain_dep ⟨_,g,ig,sel⟩ := (hit.read_l Z hw h chain iu).2.2.2 j D s jd
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨Y,_,iy⟩ := gn.2.2 i iw
+    haveₛ⟨B,_,jb⟩ := gn.2.2 j jw
+    haveₛ⟨U,iu,_⟩ := row i Y iy
+    haveₛ⟨D,jd,p⟩ := row j B jb
+    haveₛ⟨_,g,ig,sel⟩ := (hit.read_l Z hw h chain iu).2.2.2 j D s jd
     obtain rfl := (fn0_function_l k fn).1.2 i f g edge ig
     exact (read f).mpr ⟨j,B,jb,(p f).mpr sel⟩
   intro z za rel
-  obtain_dep ⟨i,Y,iy,zy⟩ := (read z).mp za
-  obtain_dep ⟨W,iw,p⟩ := row i Y iy
-  obtain_dep ⟨_,_,_,code⟩ := (chain.stage iw).code_l Z hw tv model
+  haveₛ⟨i,Y,iy,zy⟩ := (read z).mp za
+  haveₛ⟨W,iw,p⟩ := row i Y iy
+  haveₛ⟨_,_,_,code⟩ := (chain.stage iw).code_l Z hw tv model
   obtain ⟨vw,vW,_⟩ := chain.base iw
   exact p.relation_l Z hw tv model code tr vw vW zy rel
 

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonTestAbsolute
 import YesMetaZFC.Model.SetTheory.Reflection.ElementaryRecovery
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 坏壳与 club 检验的共同秩窗口
 
@@ -23,9 +24,9 @@ include limit rank
 /-- 两个低秩坐标集上的每一张函数图都属于同一窗口。 -/
 theoremₛ cw_function_rank_l {A B f} (hA : M.mem A V) (hB : M.mem B V)
     (fn : M.IsSetFunctionFromTo I f A B) : M.mem f V := by
-  obtain_dep ⟨C,hC,ac,bc⟩ := v_joint_bound_l I rank hA hB
+  haveₛ⟨C,hC,ac,bc⟩ := v_joint_bound_l I rank hA hB
   exact v_relation_mem_l I rank limit hC (fun p hp => by
-    obtain_dep ⟨a,b,pair⟩ := fn.1.1 p hp
+    haveₛ⟨a,b,pair⟩ := fn.1.1 p hp
     exact ⟨a,ac a (fn.input_mem_of_pairMember ⟨p,pair,hp⟩),
       b,bc b (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
 
@@ -109,13 +110,13 @@ theoremₛ cw_stationary_absolute_l .. (hω : M.IsOmega ω) (hwV) (ρ w x s a) (
       fun z hz => points ⟨z,trans _ (a.eval ρ).property z hz⟩ hz
     refine ⟨space,points',ne.elim (fun z hz => ⟨z.val,hz⟩),fun F fn => ?_⟩
     haveₛ hs := ZF.v_fseq_mem_l via [rank, space]
-    obtain_dep ⟨z,hz,closed⟩ := test ⟨F,by balance [cover, cw_function_rank_l]⟩ fn
+    haveₛ⟨z,hz,closed⟩ := test ⟨F,by balance [cover, cw_function_rank_l]⟩ fn
     exact ⟨z.val,hz,(close _ z (points' z.val hz)).mp closed⟩
   · intro h
     refine ⟨h.1,fun z hz => h.2.1 z.val hz,?_,fun F fn => ?_⟩
-    · obtain_dep ⟨z,hz⟩ := h.2.2.1
+    · haveₛ⟨z,hz⟩ := h.2.2.1
       exact ⟨⟨z,trans _ (a.eval ρ).property z hz⟩,hz⟩
-    · obtain_dep ⟨z,hz,closed⟩ := h.2.2.2 F.val fn
+    · haveₛ⟨z,hz,closed⟩ := h.2.2.2 F.val fn
       let t : (𝒩).Domain := ⟨z, trans _ (a.eval ρ).property z hz⟩
       exact ⟨t, hz, (close F t (h.2.1 z hz)).mpr closed⟩
 
@@ -155,7 +156,7 @@ theoremₛ cw_rank_absolute_l .. (ρ) (a b : Term d)
       (fun x hx => cover x (v_transitive_l I rank P hPV x hx)) relative
     exact eq.symm ▸ hP
   · intro actual
-    obtain_dep ⟨B,F,hB,hF,history,_⟩ := fillₛ vr_source_l via []
+    haveₛ⟨B,F,hB,hF,history,_⟩ := vr_source_l via []
     exact ⟨B,F,cover B hB,cover F hF,fun t _ => history t⟩
 
 end YesMetaZFC.SetTheory.Stationary

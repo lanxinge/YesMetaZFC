@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinBudget
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinLowImage
 import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperNice
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationBadHullBudget
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationWoodinRow
 /-! # 由原阵列谓词在同一强目标恢复截断行 -/
@@ -65,7 +66,7 @@ theoremₛ co_woodin_row_image_l {ω δ L X R A V N S B i δ' η n W U}
   have rδ := (fillₛ strong.measurable_l via []).regular_l I Z
   have tVδ := wd_pair_mem_l Z vδ rδ.isLimitOrdinal ωVδ nVδ ht
   have tf := strong.low_fixed_l Z hw rank lim vL rL.isLimitOrdinal δL vδ t tVδ
-  obtain_dep ⟨c,R₀,d,S₀,mx,mn,map⟩ := strong.embedding
+  haveₛ⟨c,R₀,d,S₀,mx,mn,map⟩ := strong.embedding
   chaseₛ [map.1] at U as ⟨U',_,ui⟩
   let ρ : Env (smdl_structure_l I (R := R₀) mx.1.2.1) 3 :=
     ⟨Fin.cases ⟨t,by chaseₛ⟩
@@ -95,14 +96,14 @@ theoremₛ co_woodin_row_name_l {ω δ L X R A V N S B i δ' η b U U' α}
       ∀ β τ, M.mem β L → M.mem τ V → Rd_entry_d β τ U' → Rd_entry_d τ b α' := by
   have tr := v_transitive_l I rank
   have ωδ := ed_critical_omega_l I Z hw strong.embedding tr strong.transitive strong.critical
-  obtain_dep ⟨o,eo,oω⟩ := hw.1.1
+  haveₛ⟨o,eo,oω⟩ := hw.1.1
   have e₀ : o = b := Z.1.eq_of_same_members _ _ fun x =>
     ⟨fun h => (eo x h).elim,fun h => (empty x h).elim⟩
   obtain ⟨Vδ,vδ⟩ := ZF.v_exists_l I Z strong.critical.ordinal
   have bVδ := ZF.v_ordinal_mem_l I Z vδ
     (e₀ ▸ strong.critical.ordinal.transitive ω ωδ o oω : M.mem b δ)
   haveₛ bf := strong.low_fixed_l via [rL.isLimitOrdinal]
-  obtain_dep ⟨_,_,_,_,map,_,_⟩ := strong.models
+  haveₛ⟨_,_,_,_,map,_,_⟩ := strong.models
   have fi := map.1.1
   chaseₛ [fi] at α as ⟨α',_,ai⟩
   let hX : Nonempty {x : M.Domain // M.mem x X} := ⟨⟨δ,strong.critical.source⟩⟩
@@ -178,15 +179,15 @@ private theoremₛ co_joint_budget_l {ω η F₀ F₂ F₃ ν}
     code := closedₛ set! (ζ ξ z u v ν) ⟪⌜co_joint_budget_m⌝ₚ(z, u, v, ν, ξ, ζ)⟫ }
   have sat ξ ζ : φ.denote ρ ξ ζ ↔ Co_joint_budget_d I F₀ F₂ F₃ ν ξ ζ :=
     readₛ co_joint_budget_sat_l I Z.1 ((ρ.push ξ).push ζ) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-  obtain_dep ⟨F,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun ξ ξη => by
+  haveₛ⟨F,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun ξ ξη => by
     chaseₛ [f₀] at ξ as ⟨a,aη,ea⟩
     chaseₛ [f₂] at ξ as ⟨b,bη,eb⟩
     chaseₛ [f₃] at ξ as ⟨c,cη,ec⟩
-    obtain_dep ⟨u,uη,νu,ξu⟩ := upper νη ξη
-    obtain_dep ⟨v,vη,av,bv⟩ := upper aη bη
-    obtain_dep ⟨t,tη,ut,vt⟩ := upper uη vη
-    obtain_dep ⟨s,sη,ts,cs⟩ := upper tη cη
-    obtain_dep ⟨ζ,sζ,ζη,_,reg,strong⟩ := woodin_inaccessible_above_l I CM hw wd sη
+    haveₛ⟨u,uη,νu,ξu⟩ := upper νη ξη
+    haveₛ⟨v,vη,av,bv⟩ := upper aη bη
+    haveₛ⟨t,tη,ut,vt⟩ := upper uη vη
+    haveₛ⟨s,sη,ts,cs⟩ := upper tη cη
+    haveₛ⟨ζ,sζ,ζη,_,reg,strong⟩ := woodin_inaccessible_above_l I CM hw wd sη
     have oζ := reg.isCardinal.1
     have down {a b} (hb : M.mem b ζ) (h : a = b ∨ M.mem a b) : M.mem a ζ :=
       h.elim (fun e => e.symm ▸ hb) (oζ.transitive b hb a)
@@ -215,22 +216,22 @@ theoremₛ co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν}
         Wd_closed_strength_d Z ω δ L X R P V N S B i δ' ∧
         ∀ n U β τ z, M.mem n ω → M.PairMember I n U A → M.mem β V → M.mem τ V → KPair_d M z ω n →
           (Wd_budget_d B z β τ ↔ M.PairMember I β τ U) := by
-  obtain_dep ⟨F,fn,read⟩ := co_joint_budget_l CM hw wd νη f₀ f₂ f₃
-  obtain_dep ⟨D,code⟩ := ns_array_pred_exists_l Z ω X ω A
-  obtain_dep ⟨ω',X',z,P,δ,ζ,hw',rank',empty,_,_,other,δη,eζ,close,windows⟩ := woodin_budget_l CM wd fn D
+  haveₛ⟨F,fn,read⟩ := co_joint_budget_l CM hw wd νη f₀ f₂ f₃
+  haveₛ⟨D,code⟩ := ns_array_pred_exists_l Z ω X ω A
+  haveₛ⟨ω',X',z,P,δ,ζ,hw',rank',empty,_,_,other,δη,eζ,close,windows⟩ := woodin_budget_l CM wd fn D
   have Xeq := ZF.v_unique_l I Z rank' rank
   have weq := hw'.eq_l Z.1 hw
   subst X'
   subst ω'
   have limit : M.IsLimitOrdinal η := by
-    obtain_dep ⟨_,_,_,_,r,_,_,_⟩ := wd
+    haveₛ⟨_,_,_,_,r,_,_,_⟩ := wd
     exact r.isLimitOrdinal
   chaseₛ as ζη : M.mem ζ η
-  obtain_dep ⟨rζ,sζ,_,_,bound⟩ := read δ ζ eζ
-  obtain_dep ⟨L,R,V,N,S,B,i,δ',Lη,δL,_,_,_,_,vL,strong,_⟩ := windows ν νη
+  haveₛ⟨rζ,sζ,_,_,bound⟩ := read δ ζ eζ
+  haveₛ⟨L,R,V,N,S,B,i,δ',Lη,δL,_,_,_,_,vL,strong,_⟩ := windows ν νη
   haveₛ measure := strong.measurable_l via []
   have ωδ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-  obtain_dep ⟨o, oδ⟩ : ∃ o, M.mem o δ := by balance via []
+  obtain ⟨o, oδ⟩ : ∃ o, M.mem o δ := by balance via []
   have oη := limit.1.transitive δ δη o oδ
   chaseₛ [fn] at o as ⟨a,aη,oa⟩
   have νa := (read o a oa).2.2.1
@@ -248,20 +249,20 @@ theoremₛ co_woodin_array_budget_l {ω η X A F₀ F₂ F₃ ν}
     have label : ¬ ∃ u, KPair_d M p z u := by
       rintro ⟨u,hu⟩
       have e := (kpair_injective_l M hp hu).1
-      obtain_dep ⟨s,_,_,_,hs⟩ := ht
+      haveₛ⟨s,_,_,_,hs⟩ := ht
       exact empty s (e ▸ (hs s).mpr (.inl rfl))
     have e : M.mem p P ↔ M.mem p D := (other p label).trans ⟨And.right,fun h => ⟨pX,h⟩⟩
     exact (wd_budget_code_l Z.1 hp hq P).trans (e.trans
       ((wd_budget_code_l Z.1 hp hq D).symm.trans (code.read_l Z rows limit rank nω nU ht tX βX τX)))
   · intro b bη
-    obtain_dep ⟨L,R,V,N,S,B,i,δ',Lη,δL,bL,ζL,reg,str,vL,strong,_⟩ := windows b bη
+    haveₛ⟨L,R,V,N,S,B,i,δ',Lη,δL,bL,ζL,reg,str,vL,strong,_⟩ := windows b bη
     refine_pack ⟨L,R,V,N,S,B,i,δ',Lη,δL,bL,ζL,reg,str,vL,strong,?_⟩
     intro n U β τ t nω nU βV τV ht
     have ωV := ZF.v_ordinal_mem_l I Z vL (reg.isCardinal.1.transitive δ δL ω ωδ)
     have tV := wd_pair_mem_l Z vL reg.isLimitOrdinal ωV ((v_transitive_l I vL) ω ωV n nω) ht
     have tz : t ≠ z := by
       intro eq
-      obtain_dep ⟨s,_,_,_,hs⟩ := ht
+      haveₛ⟨s,_,_,_,hs⟩ := ht
       exact empty s (eq ▸ (hs s).mpr (.inl rfl))
     have tr := wd_budget_other_entry_l Z rank Lη vL reg.isLimitOrdinal strong other tz tV βV τV
     have sub := ZF.v_mono_l I Z vL rank (limit.1.transitive L Lη)
@@ -286,15 +287,14 @@ theoremₛ co_lcoll_woodin_budget_l {ω κ η X A P Q b c ν}
             ∀ β τ, M.mem β L → M.mem τ V →
               (M.PairMember I β τ U' ↔ M.PairMember I β τ U) ∧
               (M.PairMember I β τ U → Rd_entry_d τ b α') := by
-  obtain_dep ⟨_,rη,_,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
-  obtain_dep ⟨σ,ση,kσ,νσ⟩ : ∃ σ, M.mem σ η ∧ (κ = σ ∨ M.mem κ σ) ∧ (ν = σ ∨ M.mem ν σ) := by
+  haveₛ⟨_,rη,_,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  obtain ⟨σ,ση,kσ,νσ⟩ : ∃ σ, M.mem σ η ∧ (κ = σ ∨ M.mem κ σ) ∧ (ν = σ ∨ M.mem ν σ) := by
     rcases rη.isCardinal.1.wellOrder.linear.compare κ κη ν νη with eq | lt | gt
     · exact ⟨ν,νη,.inl (Z.1.eq_of_same_members κ ν eq),.inl rfl⟩
     · exact ⟨ν,νη,.inr lt,.inl rfl⟩
     · exact ⟨κ,κη,.inl rfl,.inr gt⟩
-  obtain_dep ⟨F₀,F₂,F₃,f₀,f₂,f₃,pred,bad⟩ :=
-    (fillₛ co_lcoll_bad_budget_l via [])
-  obtain_dep ⟨δ,ζ,W,δη,σδ,rδ,sδ,ζη,_,_,close,bound,read,windows⟩ :=
+  haveₛ⟨F₀,F₂,F₃,f₀,f₂,f₃,pred,bad⟩ := co_lcoll_bad_budget_l via []
+  haveₛ⟨δ,ζ,W,δη,σδ,rδ,sδ,ζη,_,_,close,bound,read,windows⟩ :=
     co_woodin_array_budget_l CM (A := A) hw wd rank ση f₀ f₂ f₃ array.1
   have down {a} (ha : a = σ ∨ M.mem a σ) : M.mem a δ :=
     ha.elim (fun eq => eq.symm ▸ σδ) (rδ.isCardinal.1.transitive σ σδ a)
@@ -304,12 +304,12 @@ theoremₛ co_lcoll_woodin_budget_l {ω κ η X A P Q b c ν}
   · exact pred δ κδ δη rδ sδ (fun x y hx h =>
       close x y hx (h.elim Or.inl (fun e => .inr (.inl e))))
   · intro a aη
-    obtain_dep ⟨L,R,V,N,S,B,i,δ',Lη,δL,aL,ζL,rL,sL,vL,strong,agree⟩ := windows a aη
+    haveₛ⟨L,R,V,N,S,B,i,δ',Lη,δL,aL,ζL,rL,sL,vL,strong,agree⟩ := windows a aη
     refine_pack ⟨L,R,V,N,S,B,i,δ',Lη,δL,aL,ζL,rL,sL,vL,strong,?_⟩
     intro n U U₀ α nω edge U₀X restriction αX name
-    obtain_dep ⟨U',ui,exactRow⟩ := fillₛ co_woodin_row_image_l via
+    haveₛ⟨U',ui,exactRow⟩ := co_woodin_row_image_l via
       [rη.isLimitOrdinal, strong, (read n U · · · nω edge), (agree n U · · · nω edge)]
-    obtain_dep ⟨α',ai,hit⟩ := fillₛ co_woodin_row_name_l via [rη.isLimitOrdinal, strong]
+    haveₛ⟨α',ai,hit⟩ := co_woodin_row_name_l via [rη.isLimitOrdinal, strong]
     exact ⟨U',α',ui,ai,fun β τ βL τV =>
       let e := exactRow β τ βL τV
       ⟨e,fun h => hit β τ βL τV (e.mpr h)⟩⟩

@@ -27,7 +27,7 @@ theoremₛ td_arity_source_l {ω C} (hw : M.IsOmega ω)
   have sm := (rt_successor_l fs.transitive nc hZF.1 m n).mp arity.2.2.2
   haveₛ hd := ZF.ordinalAddition_mem_omega via []
   have successor {a b : M.Domain} (ha : M.mem a ω) (step : M.SuccessorOf b a) : M.mem b ω := by
-    obtain_dep ⟨b',sb,hb⟩ := hw.1.2 a ha
+    haveₛ⟨b',sb,hb⟩ := hw.1.2 a ha
     exact sb.eq hZF.1 step ▸ hb
   have hq := successor hd sq
   have hn := successor hq sn
@@ -99,7 +99,7 @@ theoremₛ td_control_query_read_l {ω η C} (hω : M.IsOmega ω)
   simp only [Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,td_query_packet_m,
     td_arity_sat_l J ext,rd_quad_sat_l ext,rd_entry0_sat_l ext,rd_triple0_sat_l ext,
     Definitional.Term.eval_weaken] at packet
-  obtain_dep ⟨x,c,keyCode,entry,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,v,
+  haveₛ⟨x,c,keyCode,entry,d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,t,v,
     arity,row,codes,tail,base,constants,poolu,poolw,node,largest,pending,bound,height,_⟩ := packet
   let ρ : Env N 39 := control.push (key.bound 1) |>.push (key.bound 2) |>.push (key.bound 3)
     |>.push x |>.push c |>.push d |>.push q |>.push n |>.push m |>.push B |>.push U
@@ -109,16 +109,16 @@ theoremₛ td_control_query_read_l {ω η C} (hω : M.IsOmega ω)
   have hk : M.mem (key.bound 2).val ω := hw ▸ congrArg Subtype.val sameω ▸ req.2.1
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (key.bound 1)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp req.1)
-  obtain_dep ⟨actualArity,hd,hq,hn,hm⟩ := td_arity_source_l hZF hω fs nc (key.bound 2) d q n m hk arity
+  haveₛ⟨actualArity,hd,hq,hn,hm⟩ := td_arity_source_l hZF hω fs nc (key.bound 2) d q n m hk arity
   have relative : Vr_d C (key.bound 1).val B.val := by
     balance [Iff.mp, vr_sat_l, ZF.modelsKP, fs.transitive]
   have actualRank := relative.absolute_l (ZF.modelsKP hZF) fs.transitive B.property
     (fun A D hA sub => v_subset_mem_l I rank hA sub)
   have actualConstants := (tt_constants0_sat_l hZF.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (tt_constants0_delta_l _ _ _) _).mp constants)
-  obtain_dep ⟨Au,Eu,_,_,nu,su,pu⟩ :=
+  haveₛ⟨Au,Eu,_,_,nu,su,pu⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 20) (.bound 12) (.bound 9) (.bound 8) hw).mp poolu
-  obtain_dep ⟨Aw,Ew,_,_,nw,sw,pw⟩ :=
+  haveₛ⟨Aw,Ew,_,_,nw,sw,pw⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ρ (.bound 20) (.bound 11) (.bound 9) (.bound 7) hw).mp poolw
   have read {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
       (η : Env N n) (u : Fin n → N.Domain)

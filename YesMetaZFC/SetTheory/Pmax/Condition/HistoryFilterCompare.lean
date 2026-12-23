@@ -19,7 +19,7 @@ theoremₛ co_code_real_image_l (k : L.Models KP) (l : M.Models KP)
   · intro m my
     balance [Iff.mpr, image_member_l, h.1] via [(ef y m).mp my]
   · intro i z iz
-    obtain_dep ⟨i₀,z₀,edge,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iz
+    haveₛ⟨i₀,z₀,edge,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iz
     let ρ : Env L 3 := ⟨fun j => [ω,y,z₀].get j,fun _ => y⟩
     have read :
         Co_code_cofinal0_d ω y z₀ ↔ Co_code_cofinal0_d (e ω) (e y) (e z₀) :=
@@ -125,24 +125,24 @@ theoremₛ co_history_filter_agree_l
       balance [Iff.mp, mem, sub]
   have m₀ := (suc₀.arrow_l Z).2
   have m₁ := (suc₁.arrow_l Z).2
-  obtain_dep ⟨e₀,map₀,c₀'⟩ := it_comp_elementary_l Z m₀ tail₀
-  obtain_dep ⟨e₁,map₁,c₁'⟩ := it_comp_elementary_l Z m₁ tail₁
+  haveₛ⟨e₀,map₀,c₀'⟩ := it_comp_elementary_l Z m₀ tail₀
+  haveₛ⟨e₁,map₁,c₁'⟩ := it_comp_elementary_l Z m₁ tail₁
   have lmap₀ : Smap_d I ω c d₀ X Y₀ l₀ := It_comp_d.unique_l Z.1 c₀' comp₀ ▸ map₀
   have lmap₁ : Smap_d I ω c d₁ X Y₁ l₁ := It_comp_d.unique_l Z.1 c₁' comp₁ ▸ map₁
-  obtain_dep ⟨_,_,shift₀,domain₀,read₀⟩ := il_succ_critical_read_l Z hw src.model s₀ src.transitive tr₀
+  haveₛ⟨_,_,shift₀,domain₀,read₀⟩ := il_succ_critical_read_l Z hw src.model s₀ src.transitive tr₀
     src.kappa_mem src.ideal_mem src.kp src.theory src.uniform wf src.limit src.bounded src.normal suc₀
-  obtain_dep ⟨_,_,_,domain₁,read₁⟩ := il_succ_critical_read_l Z hw src.model s₁ src.transitive tr₁
+  haveₛ⟨_,_,_,domain₁,read₁⟩ := il_succ_critical_read_l Z hw src.model s₁ src.transitive tr₁
     src.kappa_mem src.ideal_mem src.kp src.theory src.uniform wf src.limit src.bounded src.normal suc₁
   chaseₛ [lmap₀.1, src.kappa_mem] at κ as ⟨η,_,kη⟩
-  obtain_dep ⟨μ,kμ,μη⟩ := (comp₀.2 κ η).mp kη
+  haveₛ⟨μ,kμ,μη⟩ := (comp₀.2 κ η).mp kη
   have κη := (Smap_d.member_l I Z hw s₀ end₀ tail₀ fix₀ μη).mp (shift₀ μ kμ)
   have entry : ∃ z, Rd_entry_d κ z F := by
-    obtain_dep ⟨_,_,_,_,Y,_,_,_,_,fn,_⟩ := norm
+    haveₛ⟨_,_,_,_,Y,_,_,_,_,fn,_⟩ := norm
     chaseₛ [lmap₀.1, Y.property] at Y.val as ⟨Y',_,yy⟩
     have f := (smem_fn0_l I Z.1 src.model src.transitive d Y G).mp fn
     have f' := (Smap_d.function_l Z hw src.transitive te₀ src.model end₀ lmap₀ kη yy g₀).mp f
     exact (f'.2.1 κ κη).imp fun _ h => h.2
-  obtain_dep ⟨z,kz⟩ := entry
+  haveₛ⟨z,kz⟩ := entry
   have agree B (bX : M.mem B X) (sub : M.MemberSubset B κ) : M.mem B H₀ ↔ M.mem B H₁ := by
     chaseₛ [m₀.1] at B as ⟨B₀,h₀,bb₀⟩
     chaseₛ [m₁.1] at B as ⟨B₁,h₁,bb₁⟩
@@ -150,7 +150,7 @@ theoremₛ co_history_filter_agree_l
     chaseₛ [tail₁.1] at B₁ as ⟨C₁,_,bC₁⟩
     have bc₀ := (comp₀.2 B C₀).mpr ⟨B₀,bb₀,bC₀⟩
     have bc₁ := (comp₁.2 B C₁).mpr ⟨B₁,bb₁,bC₁⟩
-    obtain_dep ⟨y,read⟩ := co_ad_native_code_l Z src.kp wf e ei full sep nw hw height pow ma aκ xw norm
+    haveₛ⟨y,read⟩ := co_ad_native_code_l Z src.kp wf e ei full sep nw hw height pow ma aκ xw norm
       (B := (⟨B,bX⟩ : L.Domain))
     have r₀ := co_code_real_end_l Z hw src.model end₀ src.transitive te₀ lmap₀ src.kp wX bc₀ g₀ y read
     have r₁ := co_code_real_end_l Z hw src.model end₁ src.transitive te₁ lmap₁ src.kp wX bc₁ g₁ y read
@@ -158,10 +158,10 @@ theoremₛ co_history_filter_agree_l
       ((co_code_real_compare_l r₀ r₁ kz).trans ((Smap_d.member_l I Z hw s₁ end₁ tail₁ fix₁ bC₁).symm.trans
         (read₁ B B₁ bX sub bb₁).symm)))
   exact Z.1.eq_of_same_members H₀ H₁ fun B => ⟨fun bH => by
-    obtain_dep ⟨x,s⟩ := domain₀ B bH
+    haveₛ⟨x,s⟩ := domain₀ B bH
     balance [Iff.mp, agree] ,
     fun bH => by
-      obtain_dep ⟨x,s⟩ := domain₁ B bH
+      haveₛ⟨x,s⟩ := domain₁ B bH
       balance [Iff.mpr, agree]⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -30,9 +30,9 @@ include f
 theoremₛ rud_preimage_l (cx : Rd_closed_d X) (cl : Rd_closed_d J)
     (pre : ∀ x, M.mem x U ↔ ∃ y, M.mem y J ∧ Rd_entry_d x y j) : Rd_closed_d U := by
   intro o a b c au bu cu z val
-  obtain_dep ⟨x,xj,ax⟩ := (pre a).mp au
-  obtain_dep ⟨y,yj,by'⟩ := (pre b).mp bu
-  obtain_dep ⟨v,vj,cv⟩ := (pre c).mp cu
+  haveₛ⟨x,xj,ax⟩ := (pre a).mp au
+  haveₛ⟨y,yj,by'⟩ := (pre b).mp bu
+  haveₛ⟨v,vj,cv⟩ := (pre c).mp cu
   have src {x y} (xy : Rd_entry_d x y j) := f.inject.1.input_mem_of_pairMember xy
   chaseₛ [f.inject, (cx o a b c (src ax) (src by') (src cv) z val)] at z as ⟨w,_,zw⟩
   exact (pre z).mpr ⟨w,cl o x y v xj yj vj w (f.rud o ax by' cv zw val),zw⟩
@@ -44,9 +44,9 @@ theoremₛ mclosed_preimage_l (cx) (cl : Ra_mclosed_d Y Q m J)
   refine ⟨fun x xu => ((pre x).mp xu).elim fun _ h => f.inject.1.input_mem_of_pairMember h.2,
     f.rud_preimage_l Z cx cl.2.1 pre,?_⟩
   intro F mf x xu a xa
-  obtain_dep ⟨y,yj,xy⟩ := (pre x).mp xu
-  obtain_dep ⟨G,mg,gn,v⟩ := push F mf
-  obtain_dep ⟨b,_,yb⟩ := gn.2.1 y (cl.1 y yj)
+  haveₛ⟨y,yj,xy⟩ := (pre x).mp xu
+  haveₛ⟨G,mg,gn,v⟩ := push F mf
+  haveₛ⟨b,_,yb⟩ := gn.2.1 y (cl.1 y yj)
   exact (pre a).mpr ⟨b,cl.2.2 G mg y yj b yb,v _ _ _ _ xy (jc y yj) xa yb⟩
 
 end Ra_fin_map_d

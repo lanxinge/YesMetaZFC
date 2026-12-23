@@ -84,7 +84,7 @@ private theoremₛ unpack_pair (a b) : unpack (bp a b) = sp a b := by
   let n := bp a b
   let d := sp a b
   have unique {i} (h : bp (fst_l i) (snd_l i) = n) : i = d := by
-    obtain_dep ⟨l, r⟩ := FirstOrder.NatPairing.pair_eq_pair_iff.mp h
+    haveₛ⟨l, r⟩ := FirstOrder.NatPairing.pair_eq_pair_iff.mp h
     have eq : sp (fst_l i) (snd_l i) = sp a b := by rw [l, r]
     exact (Arithmetic.NatPairing.pair_unpair_l i).symm.trans eq
   have seek (k) (hk : d < k) : run_l (fun _ => 0) search_step n k = d := by

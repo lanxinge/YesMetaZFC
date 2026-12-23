@@ -263,7 +263,7 @@ theoremₛ Qs_cover_data_d.countable_forces_l (hZFC) .. (hc ρ data s onto) :
   apply forces_countable_l O hZF s onto td_cover0_m td_cover0_closed_l _
     (fun i => check_name_l M (check_range_l M hZF) data.positive (data.checks i)) data.positive data.nonzero
   intro H small hp η values
-  obtain_dep ⟨k,ground,cover⟩ := fillₛ data.countable_cover_l via []
+  haveₛ⟨k,ground,cover⟩ := data.countable_cover_l via []
   let E := extension_l M hZF (ρ.bound 17) (ρ.bound 18) (ρ.bound 17) H
   let ξ : Env E 8 := ⟨fun i => k ((qs_cover_parameters_m i).eval ρ),fun _ => k (ρ.bound 0)⟩
   haveₛ hE := preserves_zf_l via []
@@ -346,11 +346,11 @@ theoremₛ qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ 
     Zg,Yg,dg,hg,lg,rg,Fg,Ag,C, -- 泛型树及登记列
     Z,W,Y,a,b,c',d',l,r,F,A, -- 联合树
     de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,positive,negative].get i) η) := by
-  obtain_dep ⟨w,cw,_,_⟩ := zf_check_l M hZF hp ω.val
-  obtain_dep ⟨y,cy,_,_⟩ := zf_check_l M hZF hp Yn
-  obtain_dep ⟨f,cf,_,_⟩ := zf_check_l M hZF hp Fn
-  obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF hp positive
-  obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M hZF hp negative
+  haveₛ⟨w,cw,_,_⟩ := zf_check_l M hZF hp ω.val
+  haveₛ⟨y,cy,_,_⟩ := zf_check_l M hZF hp Yn
+  haveₛ⟨f,cf,_,_⟩ := zf_check_l M hZF hp Fn
+  haveₛ⟨t,ct,_,_⟩ := zf_check_l M hZF hp positive
+  haveₛ⟨s,cs,_,_⟩ := zf_check_l M hZF hp negative
   let η : Env M 8 := ⟨fun i => [w,w,y,f,t,y,f,s].get i,fun _ => p⟩
   have checks : ∀ i, Check_d M p ([ω.val,ω.val,Yn,Fn,positive,Yn,Fn,negative].get i) (η.bound i) :=
     Fin.cases cw (Fin.cases cw (Fin.cases cy (Fin.cases cf
@@ -488,9 +488,9 @@ private theoremₛ td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ 
     (generic : Generic_d N (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) U) (hp : U (ρ.bound 15)) :
     Formula.satisfies ρ td_output_m := by
   let hN := ZFC.models_zf_l hZFC
-  obtain_dep ⟨⟨hw, hd, rank, hA, ha, pair, space, tree, pair', space', tree', collapse, order⟩, checks, force⟩ :=
+  haveₛ⟨⟨hw, hd, rank, hA, ha, pair, space, tree, pair', space', tree', collapse, order⟩, checks, force⟩ :=
     (td_input_sat_l hN ρ).mp input
-  obtain_dep ⟨e, hv, he, hi⟩ := fillₛ check_map_l via []
+  haveₛ⟨e, hv, he, hi⟩ := check_map_l via []
   let E := extension_l N hN (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) U
   have hE : E.Models ZF := preserves_zf_l O hN generic
   let η : Env N 8 := ⟨fun i => (td_names_m i).eval ρ, fun _ => (td_names_m 0).eval ρ⟩
@@ -573,7 +573,7 @@ theoremₛ Qs_cover_data_d.ground_l {φ} (hc : φ.FreeClosed)
   let η : Env M 8 := ⟨fun i => (qs_cover_names_m i).eval ρ,ρ.free⟩
   have parameters : ∀ i, (qs_cover_parameters_m i).eval ρ =
       ([ρ.bound 0,ρ.bound 0,ρ.bound 65,ρ.bound 68,ρ.bound 70,ρ.bound 65,ρ.bound 68,ρ.bound 71].get i) := by rowₛ
-  obtain_dep ⟨a,_,ha⟩ := data.omega.1.1
+  haveₛ⟨a,_,ha⟩ := data.omega.1.1
   exact td_ground_l hZFC data.omega hd rank inside ha data.link.tree.letters.product data.link.tree.sequences data.pos.tree
     data.link.tree.letters.product data.link.tree.sequences data.neg.tree data.collapse data.order data.positive data.nonzero η
     (fun i => parameters i ▸ data.checks i) (data.forces_l hZFC hc ρ)
@@ -624,7 +624,7 @@ theoremₛ td_winner_l {ω A Γ Y F T Λ Z G S} (hw : M.IsOmega ω) (dc : Dc_d I
       have enters : Tp_projection_d I ω A Z G S x := Classical.byContradiction
         (fun no => win.2 x ((runs x).mpr fx) follow ((payoff x).mpr ⟨(runs x).mpr fx, no⟩))
       balance [disjoint]
-    obtain_dep ⟨W, payoff'⟩ := tp_payoff_l hZF ω A Y F T B
+    haveₛ⟨W, payoff'⟩ := tp_payoff_l hZF ω A Y F T B
     exact_pack ⟨false, H, J, B, W, σ, hist, runs, turns, payoff',
       ⟨win.1, fun x hx follow yes => avoid x ((runs x).mp hx) follow ((payoff' x).mp yes).2⟩,
       tp_certificate_l hZF hw dc pair space tree hist win.1 avoid⟩
@@ -642,7 +642,7 @@ theoremₛ td_collapse_order_l {ω δ} (hw) :
     ∃ C Q, Fseq_space_d K ω δ C ∧
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
       Cond_order_d M C Q C := by
-  obtain_dep ⟨C, Q, space, order, base⟩ := fseq_collapse_order_l hM hw δ
+  haveₛ⟨C, Q, space, order, base⟩ := fseq_collapse_order_l hM hw δ
   balance via []
 
 /-! 给定一个正条件，有限的八个双树参数可以统一取其 check 名称。 -/
@@ -652,7 +652,7 @@ theoremₛ td_check_env_l {ω A Y F T Z G S C p} (hZFC : M.Models ZFC)
       ∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i) := by
   let v : Fin 8 → M.Domain := [ω, A, Y, F, T, Z, G, S].get
   have hZF : M.Models ZF := hM
-  obtain_dep ⟨η, checks, _⟩ := YesMetaZFC.Model.Forcing.Internal.check_env_l
+  haveₛ⟨η, checks, _⟩ := YesMetaZFC.Model.Forcing.Internal.check_env_l
     (M := M) (B := C) (n := 8) (b := p) hZF hp v
   exact ⟨η, checks⟩
 
@@ -699,7 +699,7 @@ theoremₛ td_basic_input_l {ω δ A Y F T Z G S}
       (∀ r s, Entry_d M r s Q ↔ M.mem r C ∧ M.mem s C ∧ M.MemberSubset s r) ∧
       M.mem p C ∧ p ≠ C ∧
       (∀ i, Check_d M p ([ω, A, Y, F, T, Z, G, S].get i) (η.bound i)) := by
-  obtain_dep ⟨C, Q, collapse, order, _⟩ := td_collapse_order_l hZFC (δ := δ) hw
+  haveₛ⟨C, Q, collapse, order, _⟩ := td_collapse_order_l hZFC (δ := δ) hw
   let e : M.Domain := Classical.choose (KP.exists_empty (ZF.modelsKP hM))
   have empty : ∀ x, ¬M.mem x e := Classical.choose_spec (KP.exists_empty (ZF.modelsKP hM))
   have he : Num_d 0 e := empty
@@ -723,7 +723,7 @@ theoremₛ td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p}
     (∀ x, M.IsSetFunctionFromTo K x ω A →
       (Tp_projection_d K ω A Y F T x ↔ ¬ Tp_projection_d K ω A Z G S x)) ∧
     ∃ b H J B W σ, Td_winner_d hM b ω A Y F T Z G S H J B W σ := by
-  obtain_dep ⟨cover, winning⟩ := fillₛ td_ground_l via []
+  haveₛ⟨cover, winning⟩ := td_ground_l via []
   exact ⟨fun x fx => ⟨disjoint x, fun no => (cover x fx).elim id (fun yes => (no yes).elim)⟩,
     by balance [td_winner_l, ZFC.dc_l]⟩
 
@@ -777,7 +777,7 @@ theoremₛ Qs_cover_data_d.determinacy_l {φ} (hc : φ.FreeClosed)
   have disjoint x (yes : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) x)
       (no : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 71) x) : False :=
     (sound true _ data.pos x yes).disjoint_l hZF hc (sound false _ data.neg x no)
-  obtain_dep ⟨cover,winning⟩ := data.ground_l hZFC hc ρ hd rank inside
+  haveₛ⟨cover,winning⟩ := data.ground_l hZFC hc ρ hd rank inside
   refine ⟨cover,fun x fx => ⟨⟨sound true _ data.pos x,?_⟩,⟨sound false _ data.neg x,?_⟩⟩,?_⟩
   · intro yes
     exact (cover x fx).elim id (fun no => ((yes.disjoint_l hZF hc) (sound false _ data.neg x no)).elim)
@@ -813,15 +813,15 @@ theoremₛ Qs_cover_data_d.no_minimum_l {φ} (hc : φ.FreeClosed)
     (aC : ∃ i, Rd_entry_d i (ρ.bound 10) (ρ.bound 42))
     {V} (hd : Woodin_d I (ρ.bound 16)) (rank : V_d I (ρ.bound 16) V)
     (inside : M.mem (ρ.bound 0) V) : False := by
-  obtain_dep ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence AC σC aC hd rank inside
-  obtain_dep ⟨_,r,_,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) data.omega
+  haveₛ⟨cover,truth,p,H,J,B,W,σ,winner⟩ := data.determinacy_l hZFC hc ρ sequence AC σC aC hd rank inside
+  haveₛ⟨_,r,_,basis⟩ := mc_nat_exists_l (ZF.modelsKP hZF) data.omega
   have fr := fn0_function_l (ZF.modelsKP hZF) basis.constant
   have query : ∃ sign, Lq_signed_d hZF φ sign (ρ.bound 0) (ρ.bound 10) r := by
     rcases cover r fr with yes | no
     · exact ⟨true,((truth r fr).1).mp yes⟩
     · exact ⟨false,((truth r fr).2).mp no⟩
-  obtain_dep ⟨sign,query⟩ := query
-  obtain_dep ⟨w,b,a,x₀,S,T,c,A,ew,ea,_,space,seed,finite,present,least,bad,_⟩ := query.native_l hZF hc
+  haveₛ⟨sign,query⟩ := query
+  haveₛ⟨w,b,a,x₀,S,T,c,A,ew,ea,_,space,seed,finite,present,least,bad,_⟩ := query.native_l hZF hc
   let L := Relative.lr_model_l hZF
   have hL : L.Models ZF := Relative.lr_model_zf_l hZF
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -895,18 +895,18 @@ theoremₛ qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
     (sequence : Wd_sequence_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) ω A₀)
     {α Vα : M.Domain} (hα : Woodin_d I α) (rankα : V_d I α Vα)
     (inside : M.mem ω.val Vα) (bound : M.MemberSubset α κ.val) : False := by
-  obtain_dep ⟨e,he,_⟩ := hw.1.1
-  obtain_dep ⟨u,S,L,T,E,K,Wₛ,D,J,Ys,ds,hs,Fs,As,sh,_⟩ := sh_tree_exists_l hZFC hw source.1
+  haveₛ⟨e,he,_⟩ := hw.1.1
+  haveₛ⟨u,S,L,T,E,K,Wₛ,D,J,Ys,ds,hs,Fs,As,sh,_⟩ := sh_tree_exists_l hZFC hw source.1
     (B := e) (fun x hx => (he x hx).elim)
     (ZF.finite_countable_l I hZF hw (ZF.finite_empty_l I hZF hw he))
-  obtain_dep ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l hZF hw X P.val V.val
+  haveₛ⟨Zg,Yg,dg,hg,lg,rg,Fg,Ag,gn⟩ := gn_tree_exists_l hZF hw X P.val V.val
   obtainₛ base, fb, _ := ⟪ω.val ↦ ω.val⟫ using I via ω.property
-  obtain_dep ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
+  haveₛ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
       de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩ :=
     qs_context_l hZF (dq_signed_closed_l hc) hw sh gn P.property V.property A₀.property σ.property a₀.property
       (fn0_of_function_l (ZF.modelsKP hZF) fb)
-  obtain_dep ⟨Q,U,collapse,order,_⟩ := td_collapse_order_l hZFC (δ := α) hw
-  obtain_dep ⟨p,emptyP,hpω⟩ := hw.1.1
+  haveₛ⟨Q,U,collapse,order,_⟩ := td_collapse_order_l hZFC (δ := α) hw
+  haveₛ⟨p,emptyP,hpω⟩ := hw.1.1
   have hp : M.mem p Q := (collapse p).mpr ⟨p,hpω,ds_empty_fun_l I emptyP⟩
   have nz : p ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hp)
   obtain ⟨η,data⟩ := qs_cover_context_l hZFC hc source trans rank ω hw certificate
@@ -958,7 +958,7 @@ theoremₛ qs_no_derived_minimum_l {φ} (hc : φ.FreeClosed) {c X R θ}
   dsimp only
   intro G generic j ground Z q value minimum
   have target := ZFC.models_zf_l (certificate.native_l I hZF hw)
-  obtain_dep ⟨q₀,o',sa,sq,_,empty',ca,cq,_,forced,_⟩ :=
+  haveₛ⟨q₀,o',sa,sq,_,empty',ca,cq,_,forced,_⟩ :=
     name.minimum_top_l native hc hwN fa.1 product generic j ground value minimum
   have eq : o' = o := native.1.eq_of_same_members _ _ (fun x => iff_of_false (empty' x) (empty x))
   subst o'
@@ -1028,7 +1028,7 @@ theoremₛ qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S
     ((smem_formula_l I source nx (Formula.isOmega .newest) ρ).mp
       ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nx hZF.1 ω hw)))
   -- 返回图实际生产初等映射及目标 ZFC；不可数性只用于真实返回像 K。
-  obtain_dep ⟨e,elem,values⟩ := returned.project_l I hZF hw source.1 target.1
+  haveₛ⟨e,elem,values⟩ := returned.project_l I hZF hw source.1 target.1
   have eqω : (e ω).val = ω.val := returned.1.1.1.2 _ _ _ (values ω)
     (returned.omega_l I hZF hw trans (v_transitive_l I rank) source target ω.property)
   have eqκ : (e κ).val = K := by balance [returned.1.1.1.2, values]
@@ -1040,11 +1040,11 @@ theoremₛ qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S
   let D := Relative.la_model_l (M := E) S (ZF.models_kpi_l hE)
   have hD : D.Models ZF := Relative.la_model_zf_l (M := E) S hE tc.1
   let J := kp_pair_l (ZF.modelsKP hD)
-  obtain_dep ⟨j',ground',_,models⟩ := name.derived_model_l native (G := G) (Z := Z) hwN fa product generic value
+  haveₛ⟨j',ground',_,models⟩ := name.derived_model_l native (G := G) (Z := Z) hwN fa product generic value
   have eqj : j' = j := funext fun a => (ground' a).unique_l (product.order_l native) native generic (ground a)
   subst j'
-  obtain_dep ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
-  obtain_dep ⟨T,finite⟩ := ZF.fseq_space_exists_l J hD seed.1.1 w
+  haveₛ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
+  haveₛ⟨T,finite⟩ := ZF.fseq_space_exists_l J hD seed.1.1 w
   have ha := name.ground_real_l native hwN fa product generic j ground value binary.1
   let a : D.Domain := ⟨j a₀,Relative.la_transitive_l (M := E) S (ZF.models_kpi_l hE) tc.1 b.property (eb.symm ▸ ha)⟩
   have real : D.mem a b := by
@@ -1054,7 +1054,7 @@ theoremₛ qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S
   apply Classical.byContradiction
   intro bad
   have failed : Jp_bad_d J φ w s b T a q := ⟨A,present,bad⟩
-  obtain_dep ⟨d,least⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q) hc failed
+  haveₛ⟨d,least⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q) hc failed
   have minimum : Dm_min_d hE φ Z (j a₀) d.val := ⟨S,tc,b,a,d,eb,rfl,rfl,real,w,s,T,seed.1,seed.2,finite,least⟩
   exact qs_no_derived_minimum_l hZFC hc target (v_transitive_l I rank) rank native e elem ω hwN hw' cert'
     fa product name binary empty alphabet card sequence hα rankα (eqω.symm ▸ inside) (eqκ.symm ▸ bound)
@@ -1098,14 +1098,14 @@ theoremₛ Td_winner_d.outward_l {b} {ω A Y F T Z G S H J B W σ}
     constructor
     · intro hn
       obtain ⟨k, hk, rfl⟩ := (he J n).mp hn
-      obtain_dep ⟨hkw, even⟩ := (winner.turns k).mp hk
+      haveₛ⟨hkw, even⟩ := (winner.turns k).mp hk
       exact ⟨(image_member_l e hi he).mpr hkw, by balance [Iff.mp, image_even_l]⟩
     · rintro ⟨hn, even⟩
       obtain ⟨k, hk, rfl⟩ := (he ω n).mp hn
       exact (image_member_l e hi he).mpr ((winner.turns k).mpr
         ⟨hk, (image_even_l hM hN e hi he hw).mpr even⟩)
   obtainₛ B', runs := ⟪(e ω) ⟶ (e A)⟫ using K
-  obtain_dep ⟨W', payoff⟩ := tp_payoff_l hN (e ω) (e A) (e Y) (e F) (e T) B'
+  haveₛ⟨W', payoff⟩ := tp_payoff_l hN (e ω) (e A) (e Y) (e F) (e T) B'
   refine_pack ⟨B', W', hist, runs, turns, payoff, ⟨cert'.1, ?_⟩, cert'⟩
   intro x hx follows
   have fx := (runs x).mp hx

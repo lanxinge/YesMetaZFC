@@ -67,10 +67,10 @@ theoremₛ ts_at_insert_l {ω ν A c R l n m r s δ U D w β x}
     rcases (hn i).mp hi with hi | eq
     · exact (type.tuple.bound_l ((kept i y hi).mp hy)).2
     · exact (old.1.2 l y β (hZF.1.eq_of_same_members i l eq ▸ hy) last).symm ▸ (type.tuple.bound_l moved).2⟩
-  obtain_dep ⟨t, ft, tk, tx⟩ := tt_column_append_l hZF on hm fr (type.tuple.bound_l inserted).2
-  obtain_dep ⟨a, fill, fa⟩ := senv_fill_exists_l I hZF ft type.point
-  obtain_dep ⟨g, fg, recode⟩ := fn_recode_l I K hZF fa
-  obtain_dep ⟨h, fh, graph⟩ := fn_recode_l I K hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple)
+  haveₛ⟨t, ft, tk, tx⟩ := tt_column_append_l hZF on hm fr (type.tuple.bound_l inserted).2
+  haveₛ⟨a, fill, fa⟩ := senv_fill_exists_l I hZF ft type.point
+  haveₛ⟨g, fg, recode⟩ := fn_recode_l I K hZF fa
+  haveₛ⟨h, fh, graph⟩ := fn_recode_l I K hZF (fn0_function_l (ZF.modelsKP hZF) type.tuple)
   have atT i y (hi : M.mem i m) : Rd_entry_d i y t ↔ M.PairMember K i y g := by
     rw [recode i y]
     exact ⟨fun hx => (fill.2 i y).mpr ⟨hω.transitive (ZF.modelsKP hZF) m type.finite i hi, Or.inl ⟨hi, hx⟩⟩,

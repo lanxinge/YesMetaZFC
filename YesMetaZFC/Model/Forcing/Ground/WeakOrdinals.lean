@@ -27,16 +27,16 @@ theoremₛ weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
     · exact .inl (H.1.eq_of_same_members a b e)
     · exact .inr ab
     · exact (KP.mem_irrefl_d H b (s b ba)).elim
-  obtain_dep ⟨T,θ,F,tr,tT,oθ,fn,dec⟩ := kp_membership_rank_l K sep wf t
+  haveₛ⟨T,θ,F,tr,tT,oθ,fn,dec⟩ := kp_membership_rank_l K sep wf t
   have bound (s : M.Domain) (sT : M.mem s T) (β : M.Domain) (sβ : Rd_entry_d s β F)
       (y : V.Domain) (sy : Val_d M Q G s y) (oy : V.IsOrdinal y) : V.MemberSubset y (i β) := by
     induction s using wf.transGen.induction generalizing β y with
     | h s ih =>
       intro z zy
-      obtain_dep ⟨r,p,rp,_,rz⟩ := (val_mem_l M sy).mp zy
+      haveₛ⟨r,p,rp,_,rz⟩ := (val_mem_l M sy).mp zy
       have rs := entry_descent_l M rp
-      obtain_dep ⟨h,tag,hs⟩ := rp
-      obtain_dep ⟨v,hv,rv⟩ := (kpair_union_l M tag r).mpr (Or.inl rfl)
+      haveₛ⟨h,tag,hs⟩ := rp
+      haveₛ⟨v,hv,rv⟩ := (kpair_union_l M tag r).mpr (Or.inl rfl)
       have rT := tr v (tr h (tr s sT h hs) v hv) r rv
       chaseₛ [fn] at r as ⟨γ,γθ,rγ⟩
       have γβ : V.mem (i γ) (i β) := by balance [Iff.mpr, image_member_l, dec]
@@ -46,7 +46,7 @@ theoremₛ weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
   chaseₛ [fn] at t as ⟨β,βθ,tβ⟩
   rcases subset ord (old (oθ.mem βθ)) (bound t tT β tβ x val ord) with eq | lt
   · exact ⟨β,oθ.mem βθ,eq.symm⟩
-  · obtain_dep ⟨α,αβ,eq⟩ := (full β x).mp lt
+  · haveₛ⟨α,αβ,eq⟩ := (full β x).mp lt
     exact ⟨α,(oθ.mem βθ).mem αβ,eq⟩
 
 /-- 在同一实际解释中，每个内部序数均为唯一旧序数的真值。 -/

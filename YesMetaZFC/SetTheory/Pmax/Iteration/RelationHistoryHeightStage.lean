@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryHeightCollapse
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryHeightImage
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeTruthImage
 import YesMetaZFC.SetTheory.Pmax.Condition.HistoryTransitive
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryHeightFrame
 /-! # 对固定语法和原参数选择实际小坍缩框架 -/
@@ -13,10 +14,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-noncomputable def il_height_depth_m : Nat := 23 + il_height_query_m.height_l
+noncomputable def il_height_depth_m : Nat := il_depth_m il_height_query_m.height_l
 
 theoremₛ il_height_depth_l : 23 + il_height_query_m.height_l ≤ il_height_depth_m :=
-  Nat.le_refl il_height_depth_m
+  il_depth_l il_height_query_m
 
 attribute [irreducible] il_height_depth_m
 
@@ -35,15 +36,15 @@ theoremₛ il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω} (hw : M.IsOmega ω
     {n} (v : Fin n → M.Domain) : ∃ A ν μ θ X, Il_height_frame_d d ω v A ν μ θ X := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtain_dep ⟨F,_,hf⟩ := ZF.finite_params_l I Z hw (Fin.cases ω v)
+  haveₛ⟨F,_,hf⟩ := ZF.finite_params_l I Z hw (Fin.cases ω v)
   obtainₛ B from ZF.tc_exists_l I Z F
-  obtain_dep ⟨A,tr,inc,tower⟩ := nr_pair_tower_exists_l K (ZF.exists_powerSet Z) hB.1
+  haveₛ⟨A,tr,inc,tower⟩ := nr_pair_tower_exists_l K (ZF.exists_powerSet Z) hB.1
     (hw.isOrdinal K).transitive (d + 2)
   have wp := inc ω (hB.1 F hB.2.1 ω ((hf ω).mpr ⟨0,rfl⟩))
   have vp i := inc (v i) (hB.1 F hB.2.1 (v i) ((hf (v i)).mpr ⟨i.succ,rfl⟩))
-  obtain_dep ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l K (ZF.separates_l Z) (fun a => by
+  haveₛ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l K (ZF.separates_l Z) (fun a => by
     obtainₛ S from ZF.tc_exists_l I Z a
-    obtain_dep ⟨β,f,oβ,fn,_,read⟩ := ZF.rk_image_l I Z hS.1
+    haveₛ⟨β,f,oβ,fn,_,read⟩ := ZF.rk_image_l I Z hS.1
     refine_pack ⟨S,β,f,hS.2.1,hS.1,oβ,fn0_of_function_l K fn,?_⟩
     intro x _ y _ i _ j _ xy xi yj
     balance [ZF.rk_member_l, ((read x i).mp xi).2, ((read y j).mp yj).2]) hw A
@@ -108,9 +109,9 @@ theoremₛ il_height_basis_l (d : Nat) {ω D c R}
   obtainₛ w, nw := ⟪ωₛ[N]⟫
   have wo : M.IsOmega w.val := image_omega_kp_l a ai af W K nw
   have ew := wo.eq_l Z.1 hw
-  obtain_dep ⟨A,ν,μ,θ,C,frame⟩ := il_height_frame_l W d nw v
+  haveₛ⟨A,ν,μ,θ,C,frame⟩ := il_height_frame_l W d nw v
   have inh : ∃ x, N.mem x C := ⟨w,(frame.target w).mpr (.inr frame.omega_mem)⟩
-  obtain_dep ⟨B,T,G,N',ord,_,V,e,j,f,trN,ei,ran,ef,fix,ji,jf,jw,ff,sur,height⟩ :=
+  haveₛ⟨B,T,G,N',ord,_,V,e,j,f,trN,ei,ran,ef,fix,ji,jf,jw,ff,sur,height⟩ :=
     il_height_collapse_l Z hw dc tr src native small w C nw inh
   let E := extension_l N W B T B (fun p => M.mem p.val G)
   let Z' := ZFC.models_zf_l V
@@ -121,26 +122,26 @@ theoremₛ il_height_basis_l (d : Nat) {ω D c R}
     intro t ht
     obtain ⟨b,hb,rfl⟩ := (jf x t).mp ht
     balance [jm.mpr, sub]
-  obtain_dep ⟨V₀,V₁,V₂,ranks⟩ := il_archive_budget_image_l M₀ Z aw a ai af frame.budget
+  haveₛ⟨V₀,V₁,V₂,ranks⟩ := il_archive_budget_image_l M₀ Z aw a ai af frame.budget
   have oθ := image_ordinal_l j ji jf W.1 (fun _ => KP.mem_minimal_exists_d K') frame.budget.2.2.2.2.2.1
   have trA := image_transitive_l j jf frame.transitive
   have tC : N.MemberSubset θ C := fun x hx => (frame.target x).mpr (.inl hx)
   have aC : N.MemberSubset A C := fun x hx => (frame.target x).mpr (.inr hx)
   obtainₛ Q, square := ⟪(j w) ×ₖ (j w)⟫
-  obtain_dep ⟨I₀,J₀,h,iw,rank,_,_⟩ := wc_numeric_from_surj_l Z'.1 (ZF.separates_l Z') (J).total
+  haveₛ⟨I₀,J₀,h,iw,rank,_,_⟩ := wc_numeric_from_surj_l Z'.1 (ZF.separates_l Z') (J).total
     (jw.isOrdinal K') oθ.transitive (jsub tC) square (fn0_of_function_l K' ff) sur
-  obtain_dep ⟨D',S,k,dw,ref,_,_⟩ := wc_numeric_from_surj_l Z'.1 (ZF.separates_l Z') (J).total
+  haveₛ⟨D',S,k,dw,ref,_,_⟩ := wc_numeric_from_surj_l Z'.1 (ZF.separates_l Z') (J).total
     (jw.isOrdinal K') trA (jsub aC) square (fn0_of_function_l K' ff) sur
   obtainₛ P, prod := ⟪(j A) ×ₖ (j w)⟫
-  obtain_dep ⟨L,words⟩ := ZF.fseq_space_exists_l J Z' jw (j w)
-  obtain_dep ⟨X,Y,grid⟩ := nr_grid_exists_l M₀ w
-  obtain_dep ⟨_,bounds⟩ := grid.key_bound_l frame.tower
+  haveₛ⟨L,words⟩ := ZF.fseq_space_exists_l J Z' jw (j w)
+  haveₛ⟨X,Y,grid⟩ := nr_grid_exists_l M₀ w
+  haveₛ⟨_,bounds⟩ := grid.key_bound_l frame.tower
   have grid' := grid.image_l W.1 Z'.1 (KP.exists_pair M₀) (KP.exists_pair K') j ji jf
   have keys n (nd : n ≤ d) t p r (tw : E.mem t (j w)) (hp : E.mem p (j (X n))) (tag : KPair_d E r t p) :
       E.mem r (j A) := by
     obtain ⟨a,ha,rfl⟩ := (jf w t).mp tw
     obtain ⟨b,hb,rfl⟩ := (jf (X n) p).mp hp
-    obtain_dep ⟨q,c⟩ := (kp_pair_l M₀).total a b
+    haveₛ⟨q,c⟩ := (kp_pair_l M₀).total a b
     exact (kpair_unique_l E Z'.1 (image_kpair_l j jf c) tag) ▸ jm.mpr ((bounds n nd).2.2 a b q ha (.inl hb) c)
   have base : Il_height_basis_d V d (j w) (j A) (j θ) D' S k I₀ J₀ h P L (j ∘ X) (j ∘ Y) :=
     ⟨jw,jm.mpr frame.omega_mem,dw,ref,iw,rank,prod,words,grid',fun n nd => jsub (bounds n nd).1,keys⟩
@@ -188,7 +189,7 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
   letₛ w₀ := ⟪ωₛ[N]⟫
   have wo : M.IsOmega w₀.val := image_omega_kp_l ι ii fi W K hw₀
   have ew₀ := wo.eq_l Z.1 hw
-  obtain_dep ⟨z₀,empty,zω₀⟩ := hw₀.1.1
+  haveₛ⟨z₀,empty,zω₀⟩ := hw₀.1.1
   have e0 : z₀.val = z := Z.1.eq_of_same_members _ _ fun x =>
     iff_of_false (fun h => ((fi z₀ x).mp h).elim fun t ht => empty t ht.1) (zero x)
   have zw : M.mem z ω := ew₀ ▸ e0 ▸ (image_member_l ι ii fi).mpr zω₀
@@ -205,7 +206,7 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
   have l₁ : M.IsCartesianProduct I L₀.val ω P₀.val := by simpa only [ew₀] using outer w₀ P₀ L₀ l₀
   have codes₁ : Scode_d I ω C₀.val := ew₀ ▸ cl_scode_image_l K₀ K ι ii fi wm hw₀ wo codes₀
   let v : Fin 8 → N.Domain := fun j => [L₀,C₀,⟨α,αD⟩,z₀,⟨κ,κD⟩,⟨J,jD⟩,⟨i,iD⟩,⟨c,cD⟩].get j
-  obtain_dep ⟨E,V,e,w,A,θ,F,S,k,I₀,J₁,h,B,L,U,Y,s,D',ν,μ,V₀,V₁,V₂,ei,ef,_,range,height,ew,es,inside,base,
+  haveₛ⟨E,V,e,w,A,θ,F,S,k,I₀,J₁,h,B,L,U,Y,s,D',ν,μ,V₀,V₁,V₂,ei,ef,_,range,height,ew,es,inside,base,
     lν,rν,aV,lνμ,lμ,rμ,lμθ,lθ,rθ,aW⟩ :=
     il_height_basis_l Z il_height_depth_m hw (ZFC.dc_l I CM hw) wf tr src native small v
   let Z' := ZFC.models_zf_l V
@@ -222,7 +223,7 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
   have ec : e (s 7) = c := es 7
   have ow : M.IsOmega (e w) := ew.symm ▸ hw
   have zw' : E.mem (s 3) w := em.mp (ew.symm ▸ ez.symm ▸ zw)
-  obtain_dep ⟨one,sone,onew⟩ := base.omega.1.2 (s 3) zw'
+  haveₛ⟨one,sone,onew⟩ := base.omega.1.2 (s 3) zw'
   have ne : s 3 ≠ one := fun eq => zero z (ez ▸ em.mpr (eq.symm ▸ sone.predecessor_mem))
   have ωA := base.anchor.transitive w base.omega_mem
   have prodE : E.IsCartesianProduct I' (U 1) w w := base.grid.square_l
@@ -236,11 +237,11 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
   have inA : ∀ q ∈ want, E.mem q.2 A := by
     simp only [want,il_height_slots_m,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
     exact_pack ⟨base.omega_mem,inside 0,inside 1,inside 2,inside 3,inside 4,inside 5,inside 6,inside 7⟩
-  obtain_dep ⟨fixed,hit,fix⟩ := il_height_fixed_l base.anchor want inA
-  obtain_dep ⟨b,t,W',distinct,tags,spec⟩ := il_height_forbidden_l Z' (A := A) (k := k) (I₀ := I₀) (J₀ := J₁)
+  haveₛ⟨fixed,hit,fix⟩ := il_height_fixed_l base.anchor want inA
+  haveₛ⟨b,t,W',distinct,tags,spec⟩ := il_height_forbidden_l Z' (A := A) (k := k) (I₀ := I₀) (J₀ := J₁)
     (S := S) (X := U) (z := s 3) (one := one) base.omega base.words fixed
   have root' : Smdl_d I (e (s 7)) X R := ec.symm ▸ root.model.1
-  obtain_dep ⟨l,T,δ,q,code,address,ab,_⟩ := il_height_rank_l Z' Z e ei ef base.omega ow zw' onew ne
+  haveₛ⟨l,T,δ,q,code,address,ab,_⟩ := il_height_rank_l Z' Z e ei ef base.omega ow zw' onew ne
     (ZFC.dc_l I' V base.omega) base.words base.anchor_numbers base.anchor ωA base.rank_numbers base.rank
     base.product base.grid il_height_depth_l base.rows base.keys fixed b distinct tags spec hit root' root.kp prod ops codes
     (by simpa only [ea] using bound) (by simpa only [ew,ez,ec,ek,eJ] using iterable)
@@ -255,10 +256,10 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
         (e (s 3)) (e (s 4)) (e (s 5)) (e (s 6)) (e (s 7)) ∧ Rd_entry_d q.2.val a (e k) := by
       intro q hq
       obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
-      obtain_dep ⟨a,ha,pa⟩ := fix p hp
+      haveₛ⟨a,ha,pa⟩ := fix p hp
       have img : (p.1,e a) ∈ want.map (fun q => (q.1,e q.2)) := List.mem_map.mpr ⟨_,ha,rfl⟩
       exact ⟨e a,img,(image_entry_iff_l e ei ef (KP.exists_pair K') Z.1 ..).mp pa⟩
-    obtain_dep ⟨n,nj⟩ := small
+    haveₛ⟨n,nj⟩ := small
     have count {F : M.Domain} (sub : M.MemberSubset F D) : M.CardinalLessOrEqual I F (e w) := by
       obtainₛ m, inc := ⟪F ↪ D⟫ using I via sub
       exact ew.symm ▸ ZF.exists_compositionInjection Z I inc nj
@@ -267,7 +268,7 @@ theoremₛ il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀}
     have param j := v_transitive_l I rν (e A) aV (e (s j)) (em.mpr (inside j))
     have diag : It_diagram_d I (e w) (e (s 2)) T Q G := by simpa only [ew,ea] using hist.diagram
     have initial : Rd_entry_d (e (s 3)) (e (s 7)) Q := by simpa only [ez,ec] using hist.first
-    obtain_dep ⟨A',D₁,R₁,F₁,H₁,O,f,η,data,iso,cp,slot,num,values⟩ := il_height_archived_l CM ow diag
+    haveₛ⟨A',D₁,R₁,F₁,H₁,O,f,η,data,iso,cp,slot,num,values⟩ := il_height_archived_l CM ow diag
       (by simpa only [ea] using hist.linear) ((diag.model_domain _).mpr ⟨_,initial⟩)
       (by simpa only [ez] using zero) initial root' (by simpa only [ek] using root.kappa_mem)
       (by simpa only [eJ] using root.ideal_mem) root.kp (by simpa only [ew] using root.theory)

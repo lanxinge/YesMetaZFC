@@ -1,3 +1,5 @@
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaRelativize
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaCut
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSuccessorGeneration
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInternalCardinal
 
@@ -30,23 +32,24 @@ theoremₛ Ra_pr1_d.card_l (hs : Spred_d I c X B R) (cl : Ra_closed_d B X)
   rintro i h ⟨f,fx,inj⟩
   exact proj.no_small_injection_l Z hw oa lx hs cl h fx ((co_inj0_iff_l k).mp inj)
 
+section
 variable (hs : Spred_d I c X A R) (proj : Ra_pr1_d k ω c X σ) (ws : M.mem ω σ)
 include hw oa lx hs proj ws
 
 theoremₛ Ra_pr1_d.top_limit_l (ht : Ra_height_d σ X) : M.IsLimitOrdinal α := by
   rcases oa.classify Z.1 with empty | ⟨β,ob,next⟩ | lim
   · exact (ja_zero_l K empty lx ω ((ht ω).mp ws).1).elim
-  · obtain_dep ⟨d,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
+  · haveₛ⟨d,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
     have eq := Z.1.eq_of_same_members d σ (fun z => (ja_height_l Z hw oa mul lx z).trans (ht z).symm)
     subst d
-    obtain_dep ⟨r,prod,add⟩ := (ZF.ordinalMultiplication_successor_iff Z I (hw.isOrdinal k) ob next).mp mul
+    haveₛ⟨r,prod,add⟩ := (ZF.ordinalMultiplication_successor_iff Z I (hw.isOrdinal k) ob next).mp mul
     by_cases ne : ∃ i, M.mem i β
-    · obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K A β
-      obtain_dep ⟨i,ib⟩ := ne
+    · haveₛ⟨Y,ly⟩ := ja_value_exists_l K A β
+      haveₛ⟨i,ib⟩ := ne
       haveₛ height := ja_height_l via [ob]
       haveₛ lr := height.nonempty_limit_l via [ja_value_ordinals_l K ob ly i ib]
       haveₛ sr := proj.step_l via [ja_successor_l K ob next ly lx]
-      obtain_dep ⟨e,zero,ew⟩ := hw.1.1
+      haveₛ⟨e,zero,ew⟩ := hw.1.1
       have rs : M.mem r σ := (ZF.ordinalAddition_mem_iff Z I (hw.isOrdinal k) add).mpr
         (.inr ⟨e,ew,(ZF.ordinalAddition_zero_iff Z I zero).mpr rfl⟩)
       exact (KP.mem_irrefl_d k r (sr r rs)).elim
@@ -56,16 +59,40 @@ theoremₛ Ra_pr1_d.top_limit_l (ht : Ra_height_d σ X) : M.IsLimitOrdinal α :=
       exact (KP.mem_irrefl_d k ω (eq ▸ ws)).elim
   · exact lim
 
+end
+
+variable (hs : Spred_d I c X B R) (amen : Ra_closed_d B X)
+    (old : Rs_def_d hs (n := 2) (fun v => Ra_cut_d A (v 0) (v 1)))
+    (proj : Ra_pr1_d k ω c X σ) (ws : M.mem ω σ)
+include hw oa lx hs amen old proj ws
+
+/-- 构造谓词与计算投射的谓词可以不同。在投射达到整个高度时，
+原语言的投射也达到同一高度，故仍可用后继层的生成定理。 -/
 theoremₛ Ra_pr1_d.limit_index_l (ob : M.IsOrdinal β) (ly : Ja_value_d A β Y)
     (height : Ra_height_d σ Y) (ba : M.MemberSubset β α) : M.IsLimitOrdinal β := by
   rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
   · subst β
-    obtain rfl := ja_value_unique_l K ly lx
-    balance [proj.top_limit_l]
-  · obtain_dep ⟨r,rx,part⟩ := ja_ordinal_part_l Z oa lx (ja_value_mem_l K lt ly lx)
+    obtain rfl := ja_value_unique_l K lx ly
+    have tr := ja_value_trans_l K lx
+    haveₛ⟨P,cut⟩ := ra_cut_exists_l k A X
+    have lp := ja_value_trace_l K oa lx cut
+    haveₛ⟨e,S,src⟩ := spred_exists_l I Z hs.1.2.1 (fun _ h => (cut.1 _ h).1)
+    haveₛ⟨τ,p,sub⟩ := ra_pr1_exists_l Z hw src tr
+    have cap : Rs_def_d hs (n := 2) (fun v => Ra_cut_d P (v 0) (v 1)) := by
+      apply old.congr_l
+      intro v inside
+      rw [ra_cut_iff_l,ra_cut_iff_l]
+      exact forall_congr' fun x => iff_congr Iff.rfl (and_congr_right fun xv =>
+        ((ra_cut_iff_l.mp cut x).trans (and_iff_right (tr _ (inside 0) _ xv))).symm)
+    have st := p.translate_l Z hw oa lx src (ja_value_closed_l K oa lp) hs cap proj
+    have eq : τ = σ := Z.1.eq_of_same_members _ _ fun i =>
+      ⟨fun h => (height i).mpr ⟨sub _ h,p.1.mem h⟩,st i⟩
+    subst τ
+    exact p.top_limit_l Z hw oa lp src ws height
+  · haveₛ⟨r,rx,part⟩ := ja_ordinal_part_l Z oa lx (ja_value_mem_l K lt ly lx)
     have sx : M.mem σ X := Z.1.eq_of_same_members r σ (fun i => (part i).trans (height i).symm) ▸ rx
-    haveₛ card := proj.card_l via [ja_value_closed_l K oa lx]
-    obtain_dep ⟨δ,V,_,lim,lv,ht⟩ := card.level_l Z hw oa lx ws
+    have card := proj.card_l Z hw oa lx hs amen sx
+    haveₛ⟨δ,V,_,lim,lv,ht⟩ := card.level_l Z hw oa lx ws
     have a := ja_index_le_of_ordinals_l Z hw ob lim.1 ly lv
       (fun i iy oi => ((ht i).mp ((height i).mpr ⟨iy,oi⟩)).1)
     have b := ja_index_le_of_ordinals_l Z hw lim.1 ob lv ly

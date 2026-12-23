@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Condition.Projection
 import YesMetaZFC.Model.Forcing.TwoStep.Embedding
 import YesMetaZFC.Model.Forcing.Stage.Composition
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 具有共同顶条件的内部坐标阶段
 
@@ -40,7 +41,7 @@ theoremₛ row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e 
   letₛ B := ⟪{(∅[M] as e), e}⟫
   have eq {p} (hp : M.mem p B) : p = e := ((hB p).mp hp).elim id id
   have hb := (hB e).mpr (Or.inl rfl)
-  obtain_dep ⟨R, hR, O, _⟩ := subset_order_l M hZF B
+  haveₛ⟨R, hR, O, _⟩ := subset_order_l M hZF B
   refine_pack ⟨e, B, R, he, ⟨O, hb, ?_, ?_⟩, ?_⟩
   · intro p hp
     exact (hR p e).mpr ⟨hp, hb, fun x hx => False.elim (he x hx)⟩
@@ -68,9 +69,8 @@ theoremₛ row_successor_l {M} (hZF)
   have below {p} (hp : M.mem p B) : Below_d M B R B p e := ⟨hp, nz hp, h.top p hp⟩
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   have hα := KP.mem_irrefl_d (ZF.modelsKP hZF) α
-  obtain_dep ⟨W, C, S, hStep, L, hHull, c₀, hc₀e, hc₀, hc₀top⟩ :=
-    (fillₛ two_step_pointed_l via [h.order, h.base, nz h.base])
-  obtain_dep ⟨D, V, F, hD, hF, _, hGraph, hV, K, hReg, hRow, hPre, hSupp⟩ :=
+  haveₛ⟨W, C, S, hStep, L, hHull, c₀, hc₀e, hc₀, hc₀top⟩ := two_step_pointed_l via [h.order, h.base, nz h.base]
+  haveₛ⟨D, V, F, hD, hF, _, hGraph, hV, K, hReg, hRow, hPre, hSupp⟩ :=
     two_step_rows_l (t := t) hZF hStep L hβ h.rows
   have repr : Row_repr_d M α t C S D V := ⟨hD, hGraph, fun p q => (hV p q).trans (by
     constructor
@@ -81,29 +81,29 @@ theoremₛ row_successor_l {M} (hZF)
   have hc₀F : Entry_d M c₀ e F := (hF c₀ e).mpr ⟨hc₀, e, t, hc₀e, Or.inl ⟨rfl, rfl⟩⟩
   have heD := (hReg.domain c₀ e hc₀F).2.2.1
   have top q (hq : M.mem q D) : Entry_d M q e V := by
-    obtain_dep ⟨c, hc, hcode⟩ := (hD q).mp hq
+    haveₛ⟨c, hc, hcode⟩ := (hD q).mp hq
     exact (hV q e).mpr ⟨c, c₀, (hF c q).mpr ⟨hc, hcode⟩, hc₀F, hc₀top c hc⟩
-  obtain_dep ⟨P, H, hP', hH, hEmbed⟩ := fillₛ two_step_embed_l via [h.order, hHull.right]
+  haveₛ⟨P, H, hP', hH, hEmbed⟩ := two_step_embed_l via [h.order, hHull.right]
   have hPB : P = B := hZF.1.eq_of_same_members P B (fun p => (hP' p).trans ⟨And.left, below⟩)
   subst P
-  obtain_dep ⟨G, hG, hGReg⟩ := fillₛ reg_embed_comp_l via []
+  haveₛ⟨G, hG, hGReg⟩ := reg_embed_comp_l via []
   have id p q : Entry_d M p q G ↔ M.mem p B ∧ q = p := by
     constructor
     · intro hpq
-      obtain_dep ⟨c, hpc, hcq⟩ := (hG p q).mp hpq
-      obtain_dep ⟨hp, hcp⟩ := (hH p c).mp hpc
-      obtain_dep ⟨_, p', s, hcp', happ⟩ := (hF c q).mp hcq
+      haveₛ⟨c, hpc, hcq⟩ := (hG p q).mp hpq
+      haveₛ⟨hp, hcp⟩ := (hH p c).mp hpc
+      haveₛ⟨_, p', s, hcp', happ⟩ := (hF c q).mp hcq
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hcp'
       exact ⟨hp.1, row_append_unique_l M hZF.1 happ (Or.inl ⟨rfl, rfl⟩)⟩
     · rintro ⟨hp, hqp⟩
       subst q
-      obtain_dep ⟨c, hcp⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total p t
+      haveₛ⟨c, hcp⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total p t
       have hpc := (hH p c).mpr ⟨below hp, hcp⟩
       exact (hG p p).mpr ⟨c, hpc, (hF c p).mpr
         ⟨(hEmbed.domain p c hpc).2.2.1, p, t, hcp, Or.inl ⟨rfl, rfl⟩⟩⟩
   have decode p a (hp : M.mem p D) (ha : M.IsRestrictionOf I a p α) :
       ∃ c s, M.mem c C ∧ KPair_d M c a s ∧ Row_append_d M α t a s p ∧ Entry_d M c p F := by
-    obtain_dep ⟨c, hc, a', s, hca, happ⟩ := (hD p).mp hp
+    haveₛ⟨c, hc, a', s, hca, happ⟩ := (hD p).mp hp
     have haB := ((two_step_mem_l hStep hca).mp hc).2.1.1
     have he := ha.eq hZF.1 ⟨(h.rows a' haB).graph, by balance [row_append_prefix_l, h.rows]⟩
     subst a'
@@ -114,9 +114,9 @@ theoremₛ row_successor_l {M} (hZF)
     | free _ => exact hT
     | bound i => revert i; rowₛ
   have under p a (hp : M.mem p D) (ha : M.IsRestrictionOf I a p α) : Entry_d M p a V := by
-    obtain_dep ⟨c, s, hc, hca, _, hcp⟩ := decode p a hp ha
-    obtain_dep ⟨hs, ha', hsm⟩ := (two_step_mem_l hStep hca).mp hc
-    obtain_dep ⟨d, hda⟩ := I.total a t
+    haveₛ⟨c, s, hc, hca, _, hcp⟩ := decode p a hp ha
+    haveₛ⟨hs, ha', hsm⟩ := (two_step_mem_l hStep hca).mp hc
+    haveₛ⟨d, hda⟩ := I.total a t
     have had := (hH a d).mpr ⟨ha', hda⟩
     have hd := (hEmbed.domain a d had).2.2.1
     have hdF := (hF d a).mpr ⟨hd, a, t, hda, Or.inl ⟨rfl, rfl⟩⟩
@@ -127,8 +127,8 @@ theoremₛ row_successor_l {M} (hZF)
   have mono p q a b (hp : M.mem p D) (hq : M.mem q D)
       (ha : M.IsRestrictionOf I a p α) (hb : M.IsRestrictionOf I b q α) (hpq : Entry_d M p q V) :
       Entry_d M a b R := by
-    obtain_dep ⟨c, s, hc, hca, _, hcp⟩ := decode p a hp ha
-    obtain_dep ⟨d, v, hd, hdb, _, hdq⟩ := decode q b hq hb
+    haveₛ⟨c, s, hc, hca, _, hcp⟩ := decode p a hp ha
+    haveₛ⟨d, v, hd, hdb, _, hdq⟩ := decode q b hq hb
     exact ((two_step_le_l hStep hc hd hca hdb).mp ((hReg.order c d p q hcp hdq).mp hpq)).1.2.2
   have link : Row_link_d I α B R D V := {
     rows := h.rows
@@ -139,8 +139,8 @@ theoremₛ row_successor_l {M} (hZF)
     mono := mono
     splice := by
       intro p a q r hp ha hq hqa hr
-      obtain_dep ⟨c, s, hc, hca, happ, hcp⟩ := decode p a hp ha
-      obtain_dep ⟨d, hdq, hd⟩ := two_step_lift_l h.order hZF hStep L hT hc hca ⟨hq, nz hq, hqa⟩
+      haveₛ⟨c, s, hc, hca, happ, hcp⟩ := decode p a hp ha
+      haveₛ⟨d, hdq, hd⟩ := two_step_lift_l h.order hZF hStep L hT hc hca ⟨hq, nz hq, hqa⟩
       obtainₛ r' from row_append_exists_l M (ZF.modelsKP hZF) α t q s
       have haB := ((two_step_mem_l hStep hca).mp hc).2.1.1
       have he := row_splice_unique_l M hZF.1 hr (row_append_splice_l hZF.1 hα (h.rows a haB) happ hr')
@@ -151,15 +151,15 @@ theoremₛ row_successor_l {M} (hZF)
         under r q hrD ⟨(h.rows q hq).graph, row_append_prefix_l hα (h.rows q hq) hr'⟩⟩
     splice_glb := by
       intro p a q r u hp ha hq hqa hr hu hup huq
-      obtain_dep ⟨c, s, hc, hca, happ, hcp⟩ := decode p a hp ha
-      obtain_dep ⟨d, hdq, hd⟩ := two_step_lift_l h.order hZF hStep L hT hc hca ⟨hq, nz hq, hqa⟩
+      haveₛ⟨c, s, hc, hca, happ, hcp⟩ := decode p a hp ha
+      haveₛ⟨d, hdq, hd⟩ := two_step_lift_l h.order hZF hStep L hT hc hca ⟨hq, nz hq, hqa⟩
       obtainₛ r' from row_append_exists_l M (ZF.modelsKP hZF) α t q s
       have haB := ((two_step_mem_l hStep hca).mp hc).2.1.1
       have he := row_splice_unique_l M hZF.1 hr (row_append_splice_l hZF.1 hα (h.rows a haB) happ hr')
       subst r'
       have hdr := (hF d r).mpr ⟨hd.1, q, s, hdq, hr'⟩
-      obtain_dep ⟨b, hb, hbu⟩ := hPre u hu
-      obtain_dep ⟨v, w, hv, hvb, _, hvu⟩ := decode u b hu hbu
+      haveₛ⟨b, hb, hbu⟩ := hPre u hu
+      haveₛ⟨v, w, hv, hvb, _, hvu⟩ := decode u b hu hbu
       have hw := ((two_step_le_l hStep hv hc hvb hca).mp ((hReg.order v c u p hvu hcp).mp hup)).2
       have hqD := (hGReg.domain q q ((id q q).mpr ⟨hq, rfl⟩)).2.2.1
       have hqq : M.IsRestrictionOf I q q α := ⟨(h.rows q hq).graph,
@@ -168,16 +168,16 @@ theoremₛ row_successor_l {M} (hZF)
       exact (hV u r).mpr ⟨v, d, hvu, hdr, (two_step_le_l hStep hv hd.1 hvb hdq).mpr ⟨⟨hb, nz hb, hbq⟩, hw⟩⟩
     tail := by
       intro p q a b hp hq ha hb hab hd
-      obtain_dep ⟨c, s, hc, hca, happ, hcp⟩ := decode p a hp ha
-      obtain_dep ⟨d, u, hdC, hdb, _, hdq⟩ := decode q b hq hb
-      obtain_dep ⟨hsW, ha', _⟩ := (two_step_mem_l hStep hca).mp hc
+      haveₛ⟨c, s, hc, hca, happ, hcp⟩ := decode p a hp ha
+      haveₛ⟨d, u, hdC, hdb, _, hdq⟩ := decode q b hq hb
+      haveₛ⟨hsW, ha', _⟩ := (two_step_mem_l hStep hca).mp hc
       have huW := ((two_step_mem_l hStep hdb).mp hdC).1
       refine (hV p q).mpr ⟨c, d, hcp, hdq, (two_step_le_l hStep hc hdC hca hdb).mpr ⟨⟨ha'.1, ha'.2.1, hab⟩, ?_⟩⟩
       apply (rel_force_regular_l h.order hZF hT ⟨W, hsW, hStep.closed⟩ ⟨W, huW, hStep.closed⟩).2 a ha'.1 ha'.2.1
       intro x hx
-      obtain_dep ⟨y, hyx, hy⟩ := hd x hx
+      haveₛ⟨y, hyx, hy⟩ := hd x hx
       have hya := below_trans_l h.order ha'.1 hyx hx
-      obtain_dep ⟨v, hvy, hv⟩ := two_step_lift_l h.order hZF hStep L hT hc hca hya
+      haveₛ⟨v, hvy, hv⟩ := two_step_lift_l h.order hZF hStep L hT hc hca hya
       obtainₛ r from row_append_exists_l M (ZF.modelsKP hZF) α t y s
       have hvr := (hF v r).mpr ⟨hv.1, y, s, hvy, hr⟩
       have hrq := hy r (row_append_splice_l hZF.1 hα (h.rows a ha'.1) happ hr)

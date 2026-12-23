@@ -28,7 +28,7 @@ theoremₛ indices_l :
   have dom := res.isDomainOf h.index_domain sub
   have fn : M.IsSetFunctionFromTo I N δ δ := by
     refine ⟨res.isSetFunction h.index_function,dom,fun i id' => ?_⟩
-    obtain_dep ⟨x,ix⟩ := (dom i).mp id'
+    haveₛ⟨x,ix⟩ := (dom i).mp id'
     exact ⟨x,h.index_lt_l Z id' ((res.2 i x).mp ix).2 top.1,ix⟩
   exact ⟨N,fn0_of_function_l k fn,res⟩
 
@@ -42,8 +42,8 @@ theoremₛ seed_indices_l {n t} (seq : Dj_seeds_d Z K δ δ n t) :
     rd_entry0_sat_l(a,x,t) ∧ rd_entry0_sat_l(i,x,N)⟫ using I
   case value =>
     intro a an
-    obtain_dep ⟨x, xd, ax⟩ := seq.1.2.1 a an
-    obtain_dep ⟨i, hi, ix⟩ := seq.2.2 a x ax
+    haveₛ⟨x, xd, ax⟩ := seq.1.2.1 a an
+    haveₛ⟨i, hi, ix⟩ := seq.2.2 a x ax
     refine ⟨i, hi, ⟨x, xd, ax, (rn.2 i x).mpr ⟨hi, ix⟩⟩, ?_⟩
     rintro j ⟨y, _, ay, jy⟩
     obtain rfl := (fn0_function_l k seq.1).1.2 a x y ax ay
@@ -53,26 +53,25 @@ theoremₛ seed_indices_l {n t} (seq : Dj_seeds_d Z K δ δ n t) :
     · exact (KP.mem_irrefl_d k x (h.index_lt_l Z lt ix jk)).elim
     · exact (KP.mem_irrefl_d k x (h.index_lt_l Z gt jk ix)).elim
   refine ⟨r,fn0_of_function_l k fr,seq.1,fun a an => ?_⟩
-  obtain_dep ⟨i,id',ai⟩ := fr.2.2 a an
+  haveₛ⟨i,id',ai⟩ := fr.2.2 a an
   balance via [(read a i).mp ai]
 
 include hw zero so oj
 
 theoremₛ term_l (ran : M.IsRangeOf I B j) {x} (xy : M.mem x Y) :
     ∃ p, Fs_term_d Z ω δ Y N B x p := by
-  obtain_dep ⟨_, n, nw, P, px, F, fx, s, F', _, sp, fn, seeds, ff, sx⟩ :=
-    (fillₛ h.supported_l via [])
-  obtain_dep ⟨r,fr,comp⟩ := h.seed_indices_l Z top rn seeds
+  haveₛ⟨_, n, nw, P, px, F, fx, s, F', _, sp, fn, seeds, ff, sx⟩ := h.supported_l via []
+  haveₛ⟨r,fr,comp⟩ := h.seed_indices_l Z top rn seeds
   obtainₛ p, rp := ⟪ranₛ(r)⟫ via (fn0_function_l k fr)
   have src := (h.stages _ _ _ _ _ _ so).1
-  obtain_dep ⟨_, oa, lx⟩ := src.level
-  obtain_dep ⟨A,ax,range⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lx).1.exists_l k .range fx fx fx
+  haveₛ⟨_, oa, lx⟩ := src.level
+  haveₛ⟨A,ax,range⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) oa lx).1.exists_l k .range fx fx fx
   have fa := fn.retarget_l (C := A) fun a y ay => (range y).mpr ⟨a,ay⟩
   haveₛ m := h.arrow_function_l via []
   chaseₛ [m] at A as ⟨D,dy,ad⟩
   chaseₛ [m] at P as ⟨P',_,pp⟩
   have fd := (h.fn_image_l Z oj so top pp ad ff).mp fa
-  obtain_dep ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ top).1.level
+  haveₛ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ top).1.level
   exact ⟨p,n,nw,r,s,P',F',(ran _).mpr ⟨F,ff⟩,fr,rp,comp,(by balance [h.tuple_space_l]),
     fd.mono_target_l (ja_value_trans_l (ZF.models_kpi_l Z) ly D dy),sx⟩
 

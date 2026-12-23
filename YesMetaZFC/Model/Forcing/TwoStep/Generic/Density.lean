@@ -50,7 +50,7 @@ theoremₛ two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order
     | free _ => exact ⟨W, h.root, h.closed⟩
     | bound i => exact Fin.cases ⟨W, hs, h.closed⟩ (Fin.cases hF (Fin.cases hT (fun _ => ⟨W, h.root, h.closed⟩))) i
   intro v hv
-  obtain_dep ⟨r, w, hvr, hw, hrb, hwm⟩ := (h.conditions v).mp hv.1
+  haveₛ⟨r, w, hvr, hw, hrb, hwm⟩ := (h.conditions v).mp hv.1
   have hrq := ((two_step_le_l h hv.1 hy hvr hyq).mp hv.2.2).1
   have hws := ((two_step_le_l h hv.1 hx hvr hxp).mp (L.trans v y x hv.1 hy hx hv.2.2 hyx)).2
   have hrD := (forces_regular_l O hZF _ ρ hρ).1 q r hq.1 hrq hD
@@ -66,7 +66,7 @@ theoremₛ two_step_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order
       balance via [])
   let φ := set! (x y _ u v _) ⟪⌜rel_at_m⌝ₚ(x, y, v) ∧ x ∈ u⟫
   have he : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound 4).weaken) φ)) (ρ.push w) r := he
-  obtain_dep ⟨d, hd, a, haW, ham, hφ⟩ := bounded_exists_l O hZF φ (ρ.push w) (.bound 4) hδ h.closed h.root he
+  haveₛ⟨d, hd, a, haW, ham, hφ⟩ := bounded_exists_l O hZF φ (ρ.push w) (.bound 4) hδ h.closed h.root he
     r (below_refl_l O hrb.1 hrb.2.1)
   have ha : Rel_force_d M B R z T d a w ∧ Mem_force_d M B R z d a F := by
     simpa only [φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1] using! hφ

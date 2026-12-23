@@ -36,7 +36,7 @@ theoremₛ il_window_covers_large_l (CM : M.Models ZFC) {ω θ H c S}
   have o' := (Formula.satisfies_isOrdinal_iff ρ .newest).mp
     ((smem_formula_l I src nH _ ρ).mpr ((Formula.satisfies_isOrdinal_iff σ .newest).mpr (ow.isOrdinal kp)))
   have eq : w = (⟨ω,wH⟩ : L.Domain) := Subtype.ext (rt_omega_eq_l tr nH (ZF.modelsKP Z) hw w o' ow')
-  obtain_dep ⟨χ,D,P,cov⟩ := il_window_cover_large_l CM hw lim wθ strong layer src κ.property η.property J.property
+  haveₛ⟨χ,D,P,cov⟩ := il_window_cover_large_l CM hw lim wθ strong layer src κ.property η.property J.property
     (ord κ oκ) (ord η oη) kp
   exact ⟨χ,D,P,eq.symm ▸ cov⟩
 
@@ -44,7 +44,7 @@ private theoremₛ co_iteration_local_valid_l : Co_large_sentence_d.{u} il_local
   intro F CF ω θ H hw wθ lim strong layer nH
   let Z := ZFC.models_zf_l CF
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨c,S,model,rel⟩ := smdl_membership_l I Z (nH.elim fun a => ⟨a.val,a.property⟩)
+  haveₛ⟨c,S,model,rel⟩ := smdl_membership_l I Z (nH.elim fun a => ⟨a.val,a.property⟩)
   let src : Smem_d I c H S := ⟨model,rel⟩
   let kp := mh_h_kp_l CF hw lim wθ layer src
   have rank := il_h_local_rank_l Z hw lim strong.1 wθ layer src kp

@@ -33,9 +33,9 @@ theoremₛ It_order_d.above_l (k : M.Models KP) (tree : It_order_d α T) (ia : M
   exact ⟨J,(all i).mpr (tree.refl i ia),fun _ h => ((read _).mp h).1,
     fun {_ _} _ iu _ => (all _).mpr iu,all⟩
 
-defₛ Itp_growth_d (k) (ω T J O G P i j : M.Domain) : Prop :=
+defₛ Itp_growth_d (k) (ω T J O G R P i j : M.Domain) : Prop :=
   Itp_covered_d T J O G j ∨ ∃ u V D W E h d L F, M.mem u J ∧ Rd_entry_d i u T ∧
-    Itp_edge_d k ω T O G P u j V D W E h d L F
+    Itp_edge_d k ω T O G R P u j V D W E h d L F
 
 section
 variable (Z : M.Models ZF)
@@ -48,18 +48,18 @@ include graph start between jj ij lt
 
 theoremₛ It_limit_d.covered_l (limit : It_limit_d T O G j) : Itp_covered_d T J O G j := by
   rintro y ⟨b,W,Q,jb,key,yw⟩
-  obtain_dep ⟨u,uj,edge,h,uh,x,xy⟩ := limit b W Q jb key y yw
+  haveₛ⟨u,uj,edge,h,uh,x,xy⟩ := limit b W Q jb key y yw
   obtain ⟨ua,ja⟩ := graph.order.bound u j edge
-  obtain_dep ⟨c,V,R,uc,mv⟩ := graph.model_l Z ua
-  obtain_dep ⟨b',W',Q',jb',mw⟩ := graph.model_l Z ja
+  haveₛ⟨c,V,R,uc,mv⟩ := graph.model_l Z ua
+  haveₛ⟨b',W',Q',jb',mw⟩ := graph.model_l Z ja
   have xv := (fillₛ graph.elementary via []).1.1.input_mem_of_pairMember xy
   rcases graph.order.chain i u j ij edge with iu | ui
   · exact ⟨u,x,between jj iu edge,uj,edge,⟨c,V,R,uc,mv.1,xv⟩,h,uh,xy⟩
-  obtain_dep ⟨d,X,S,id',mx⟩ := graph.model_l Z (graph.order.bound _ _ ij).1
-  obtain_dep ⟨f,uf⟩ := graph.map_l Z ui
-  obtain_dep ⟨g,ig⟩ := graph.map_l Z ij
-  obtain_dep ⟨z,zx,xz⟩ := (fillₛ graph.elementary via [uf]).1.1.2.2 _ xv
-  obtain_dep ⟨v,_,zv⟩ := (fillₛ graph.elementary via [ig]).1.1.2.2 _ zx
+  haveₛ⟨d,X,S,id',mx⟩ := graph.model_l Z (graph.order.bound _ _ ij).1
+  haveₛ⟨f,uf⟩ := graph.map_l Z ui
+  haveₛ⟨g,ig⟩ := graph.map_l Z ij
+  haveₛ⟨z,zx,xz⟩ := (fillₛ graph.elementary via [uf]).1.1.2.2 _ xv
+  haveₛ⟨v,_,zv⟩ := (fillₛ graph.elementary via [ig]).1.1.2.2 _ zx
   have eq := (fillₛ graph.elementary via [uh]).1.1.1.2 _ _ _ xy
     (graph.comp _ _ _ _ _ _ uf ig uh _ _ _ xz zv)
   exact ⟨i,z,start,lt,ij,⟨d,X,S,id',mx.1,zx⟩,g,ig,eq.symm ▸ zv⟩
@@ -76,7 +76,7 @@ include tree models
 
 theoremₛ It_tree_d.growth_l (P : M.Domain) (start : M.mem i J) (between : Itp_between_d T J i)
     (jj : M.mem j J) (ij : Rd_entry_d i j T) (lt : M.mem i j) :
-    Itp_growth_d k ω T J O G P i j := by
+    Itp_growth_d k ω T J O G R P i j := by
   have order := tree.diagram.order
   have ja := (order.bound i j ij).2
   have pred u (prev : It_pred_d T u j) : M.mem u J ∧ Rd_entry_d i u T ∧ Rd_entry_d u j T := by
@@ -85,9 +85,9 @@ theoremₛ It_tree_d.growth_l (P : M.Domain) (start : M.mem i J) (between : Itp_
     exact ⟨between jj iu uj,iu,uj⟩
   rcases (order.ordinal.mem ja).classify Z.1 with empty | ⟨ξ,_,succ⟩ | limit
   · exact (empty _ lt).elim
-  · rcases (fillₛ tree.incoming_l via [P]) with ⟨u,up,pad⟩ | ⟨u,V,D,W,E,h,d,L,F,_,_,_,step⟩
+  · rcases (fillₛ tree.incoming_l via [P]) with ⟨_,_,_,up,pad⟩ | ⟨u,V,D,W,E,h,d,L,F,step⟩
     · obtain ⟨uj,_,edge⟩ := pred _ up
-      exact .inl (fun y hy => ⟨u,y,uj,up.1,edge,pad y hy⟩)
+      exact .inl (fun y hy => ⟨ξ,y,uj,up.1,edge,pad y hy⟩)
     · obtain ⟨uj,iu,_⟩ := pred _ step.pred
       exact .inr ⟨u,V,D,W,E,h,d,L,F,uj,iu,step⟩
   · exact .inl ((tree.limits j ja limit).covered_l Z tree.diagram start between jj ij lt)

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationOrdinalHistory
 import YesMetaZFC.Model.SetTheory.Embedding.RelationRestriction
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationCutRows
 /-! # 沿整条原迭代收集根标记的成员截面 -/
@@ -35,23 +36,23 @@ theoremₛ il_cut_rows_l {ω α T Q G z c N R H} (hw : M.IsOmega ω)
   have sat i d : φ.denote ρ i d ↔ Il_cut_row_d kp Q G z H i d := readₛ il_cut_row_sat_l kp ..
   have zα := (diag.model_domain z).mpr ⟨c,root⟩
   have total i (hi : M.mem i α) : ∃ d, φ.denote ρ i d := by
-    obtain_dep ⟨b,B,W,ib,dst⟩ := diag.model_l Z hi
-    obtain_dep ⟨f,zf⟩ := il_root_map_l Z diag linear hz zα hi
+    haveₛ⟨b,B,W,ib,dst⟩ := diag.model_l Z hi
+    haveₛ⟨f,zf⟩ := il_root_map_l Z diag linear hz zα hi
     haveₛ ef := diag.elementary via []
-    obtain_dep ⟨x,xH⟩ := nonempty
+    haveₛ⟨x,xH⟩ := nonempty
     have factors := src.2.2.2 x H xH
     chaseₛ [ef.1] at H as ⟨m,_,hm⟩
     chaseₛ [ef.1] at x as ⟨y,_,xy⟩
     have ym := (ef.relation_l I Z hw src dst xy hm).mp xH
-    obtain_dep ⟨D,d,S,sub,cut⟩ := il_cut_exists_l Z dst ⟨y,ym⟩
+    haveₛ⟨D,d,S,sub,cut⟩ := il_cut_exists_l Z dst ⟨y,ym⟩
     exact ⟨d,(sat i d).mpr ⟨b,B,W,f,m,D,S,ib,zf,hm,sub,cut⟩⟩
-  obtain_dep ⟨W,bound⟩ := ZF.collection_exists_d Z φ ρ α total
-  obtain_dep ⟨C,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := α) (Y := W) bound
+  haveₛ⟨W,bound⟩ := ZF.collection_exists_d Z φ ρ α total
+  haveₛ⟨C,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := α) (Y := W) bound
   refine ⟨C,fn.1,fn.2.1,fun i b B V f m d ib dst zf hm id => ?_⟩
-  obtain_dep ⟨b',B',V',p,m',D,S,ib',zp,hm',sub,cut⟩ := (sat i d).mp (read i d id)
+  haveₛ⟨b',B',V',p,m',D,S,ib',zp,hm',sub,cut⟩ := (sat i d).mp (read i d id)
   have eb := diag.model_function.2 i b' b ib' ib
   subst b'
-  obtain_dep ⟨eB,eV⟩ := smdl_unique_l I sub.source dst
+  haveₛ⟨eB,eV⟩ := smdl_unique_l I sub.source dst
   subst B' V'
   rw [diag.map_unique_l Z zp zf] at hm'
   have em := (fillₛ diag.elementary via [zf]).1.1.1.2 H m' m hm' hm
@@ -62,8 +63,8 @@ theoremₛ il_cut_marker_comm_l (Z₀ : M.Models ZF) {ω α T Q G z H i j f g h 
     (diag : It_diagram_d (kp_pair_l (ZF.modelsKP Z₀)) ω α T Q G)
     (zi : It_map_d G z i f) (zj : It_map_d G z j g) (ij : It_map_d G i j h)
     (hx : Rd_entry_d H x f) (hy : Rd_entry_d H y g) (xw : Rd_entry_d x w h) : w = y := by
-  obtain_dep ⟨c,N,R,zc,src⟩ := diag.model_l Z₀ (diag.order.bound z j (diag.map_bound_l Z₀ zj)).1
-  obtain_dep ⟨d,D,S,jd,dst⟩ := diag.model_l Z₀ (diag.order.bound z j (diag.map_bound_l Z₀ zj)).2
+  haveₛ⟨c,N,R,zc,src⟩ := diag.model_l Z₀ (diag.order.bound z j (diag.map_bound_l Z₀ zj)).1
+  haveₛ⟨d,D,S,jd,dst⟩ := diag.model_l Z₀ (diag.order.bound z j (diag.map_bound_l Z₀ zj)).2
   balance via [diag]
 
 end YesMetaZFC.SetTheory.Pmax
@@ -97,7 +98,7 @@ theoremₛ il_cut_diagram_l {ω α T Q G z c N R H}
     ∃ C K, Il_cut_rows_d I α Q G z H C ∧ It_diagram_d I ω α T C K ∧ Il_input_limits_d Z α C K ∧
       ∀ i j f l d D S, It_map_d G i j f → It_map_d K i j l → Rd_entry_d i d C → Smdl_d I d D S →
         ∀ x y, Rd_entry_d x y l ↔ M.mem x D ∧ Rd_entry_d x y f := by
-  obtain_dep ⟨C,rows⟩ := fillₛ il_cut_rows_l via []
+  haveₛ⟨C,rows⟩ := il_cut_rows_l via []
   have zα := (diag.model_domain z).mpr ⟨c,root⟩
   have atrow {i b B W f m : M.Domain} (ib : Rd_entry_d i b Q) (dst : Smdl_d I b B W)
       (zf : It_map_d G z i f) (hm : Rd_entry_d H m f) :
@@ -117,86 +118,86 @@ theoremₛ il_cut_diagram_l {ω α T Q G z c N R H}
   let φ : BinarySchema 4 := {code := closedₛ set! (l r ω C G _) ⟪⌜il_cut_edge_m⌝ₚ(ω, C, G, r, l)⟫}
   have sat r l : φ.denote ρ r l ↔ Il_cut_edge_d kp ω C G r l := readₛ il_cut_edge_sat_l kp ..
   have total r (rt : M.mem r T) : ∃ l, φ.denote ρ r l := by
-    obtain_dep ⟨i,j,ij⟩ := diag.order.relation r rt
-    obtain_dep ⟨hi,hj⟩ := diag.order.bound i j ⟨r,ij,rt⟩
-    obtain_dep ⟨f,rf⟩ := (diag.map_domain r).mp rt
-    obtain_dep ⟨b,B,W,ib,old⟩ := diag.model_l Z hi
-    obtain_dep ⟨e,E,V,je,new⟩ := diag.model_l Z hj
-    obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz zα hi
-    obtain_dep ⟨q,zq⟩ := il_root_map_l Z diag linear hz zα hj
+    haveₛ⟨i,j,ij⟩ := diag.order.relation r rt
+    haveₛ⟨hi,hj⟩ := diag.order.bound i j ⟨r,ij,rt⟩
+    haveₛ⟨f,rf⟩ := (diag.map_domain r).mp rt
+    haveₛ⟨b,B,W,ib,old⟩ := diag.model_l Z hi
+    haveₛ⟨e,E,V,je,new⟩ := diag.model_l Z hj
+    haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear hz zα hi
+    haveₛ⟨q,zq⟩ := il_root_map_l Z diag linear hz zα hj
     chaseₛ [(diag.elementary z i p c N R b B W zp root ib src old).1] at H as ⟨m,_,hm⟩
     chaseₛ [(diag.elementary z j q c N R e E V zq root je src new).1] at H as ⟨n,_,hn₀⟩
-    obtain_dep ⟨b',ib'⟩ := (rows.domain i).mp hi
-    obtain_dep ⟨e',je'⟩ := (rows.domain j).mp hj
-    obtain_dep ⟨D,S,left,cx⟩ := fillₛ rows.read .. ib old zp hm ib'
-    obtain_dep ⟨F,U,right,cy⟩ := fillₛ rows.read .. je new zq hn₀ je'
+    haveₛ⟨b',ib'⟩ := (rows.domain i).mp hi
+    haveₛ⟨e',je'⟩ := (rows.domain j).mp hj
+    haveₛ⟨D,S,left,cx⟩ := rows.read .. ib old zp hm ib'
+    haveₛ⟨F,U,right,cy⟩ := rows.read .. je new zq hn₀ je'
     haveₛ map := diag.elementary .. ⟨r,ij,rf⟩ ib je old new
-    obtain_dep ⟨w,_,mw⟩ := map.1.1.2.2 m
+    haveₛ⟨w,_,mw⟩ := map.1.1.2.2 m
       ((fillₛ diag.elementary via [ib]).1.1.output_mem_of_pairMember hm)
     have eq := il_cut_marker_comm_l Z diag zp zq ⟨r,ij,rf⟩ hm hn₀ mw
     have mark : Rd_entry_d m n f := eq ▸ mw
-    obtain_dep ⟨tx,ext⟩ := atrow ib old zp hm
-    obtain_dep ⟨ty,ext'⟩ := atrow je new zq hn₀
-    obtain_dep ⟨l,le,lg⟩ := map.cut_restrict_l Z wf hw left right mark cx cy tx ty ext ext'
+    haveₛ⟨tx,ext⟩ := atrow ib old zp hm
+    haveₛ⟨ty,ext'⟩ := atrow je new zq hn₀
+    haveₛ⟨l,le,lg⟩ := map.cut_restrict_l Z wf hw left right mark cx cy tx ty ext ext'
     exact ⟨l,(sat r l).mpr ⟨i,j,f,b',e',D,S,F,U,ij,rf,ib',je',left.target,right.target,le,lg⟩⟩
-  obtain_dep ⟨U,collect⟩ := ZF.collection_exists_d Z φ ρ T total
-  obtain_dep ⟨K,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := T) (Y := U) collect
+  haveₛ⟨U,collect⟩ := ZF.collection_exists_d Z φ ρ T total
+  haveₛ⟨K,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := T) (Y := U) collect
   have models i d (id : Rd_entry_d i d C) : ∃ D S, Smdl_d I d D S := by
     have hi := (rows.domain i).mpr ⟨d,id⟩
-    obtain_dep ⟨b,B,W,ib,old⟩ := diag.model_l Z hi
-    obtain_dep ⟨f,zf⟩ := il_root_map_l Z diag linear hz zα hi
+    haveₛ⟨b,B,W,ib,old⟩ := diag.model_l Z hi
+    haveₛ⟨f,zf⟩ := il_root_map_l Z diag linear hz zα hi
     chaseₛ [(diag.elementary z i f c N R b B W zf root ib src old).1] at H as ⟨m,_,hm⟩
-    obtain_dep ⟨D,S,sub,_⟩ := rows.read i b B W f m d ib old zf hm id
+    haveₛ⟨D,S,sub,_⟩ := rows.read i b B W f m d ib old zf hm id
     exact ⟨D,S,sub.target⟩
   have decoded {i j l : M.Domain} (edge : It_map_d K i j l) :
       ∃ f a b X R' Y S, It_map_d G i j f ∧ Rd_entry_d i a C ∧ Rd_entry_d j b C ∧
         Smdl_d I a X R' ∧ Smdl_d I b Y S ∧ Smap_d I ω a b X Y l ∧
         ∀ x y, Rd_entry_d x y l ↔ M.mem x X ∧ Rd_entry_d x y f := by
-    obtain_dep ⟨r,ij,rl⟩ := edge
-    obtain_dep ⟨i',j',f,a,b,X,R',Y,S,p,rf,ia,jb,left,right,h,g⟩ := (sat r l).mp (read r l rl)
-    obtain_dep ⟨ei,ej⟩ := kpair_injective_l M p ij
+    haveₛ⟨r,ij,rl⟩ := edge
+    haveₛ⟨i',j',f,a,b,X,R',Y,S,p,rf,ia,jb,left,right,h,g⟩ := (sat r l).mp (read r l rl)
+    haveₛ⟨ei,ej⟩ := kpair_injective_l M p ij
     subst i' j'
     balance via []
   have graph i j f l d D S (edge : It_map_d G i j f) (leg : It_map_d K i j l)
       (id : Rd_entry_d i d C) (m : Smdl_d I d D S) :
       ∀ x y, Rd_entry_d x y l ↔ M.mem x D ∧ Rd_entry_d x y f := by
-    obtain_dep ⟨f',a,b,X,R',Y,V,edge',ia,jb,left,right,em,g⟩ := decoded leg
+    haveₛ⟨f',a,b,X,R',Y,V,edge',ia,jb,left,right,em,g⟩ := decoded leg
     rw [rows.models.2 i a d ia id] at left
-    obtain_dep ⟨eX,_⟩ := smdl_unique_l I left m
+    haveₛ⟨eX,_⟩ := smdl_unique_l I left m
     rw [eX,diag.map_unique_l Z edge' edge] at g
     exact g
   have small : It_diagram_d I ω α T C K := by
     refine_pack ⟨diag.order,rows.models,rows.domain,models,fn.1,fn.2.1,?_,?_,?_⟩
     · chaseₛ [rows]
     · intro i l il x y xy
-      obtain_dep ⟨f,_,_,_,_,_,_,ii,_,_,_,_,_,g⟩ := decoded il
+      haveₛ⟨f,_,_,_,_,_,_,ii,_,_,_,_,_,g⟩ := decoded il
       balance [diag.identity, ((g x y).mp xy).2]
     · intro i j k f g h ij jk ik x y z₀ xy yz
-      obtain_dep ⟨f',a,b,X,R',Y,S,ij',ia,jb,mx,my,_,fread⟩ := decoded ij
-      obtain_dep ⟨g',_,_,_,_,_,_,jk',_,_,_,_,_,gread⟩ := decoded jk
-      obtain_dep ⟨h',_,_,_,_,_,_,ik',_,_,_,_,_,_⟩ := decoded ik
-      obtain_dep ⟨hx,xy'⟩ := (fread x y).mp xy
+      haveₛ⟨f',a,b,X,R',Y,S,ij',ia,jb,mx,my,_,fread⟩ := decoded ij
+      haveₛ⟨g',_,_,_,_,_,_,jk',_,_,_,_,_,gread⟩ := decoded jk
+      haveₛ⟨h',_,_,_,_,_,_,ik',_,_,_,_,_,_⟩ := decoded ik
+      haveₛ⟨hx,xy'⟩ := (fread x y).mp xy
       exact (fillₛ graph .. ik' ik ia mx x z₀).mpr
         ⟨hx,by balance [diag.comp, ((gread y z₀).mp yz).2]⟩
   refine_pack ⟨C,K,rows,small,?_,graph⟩
   intro i a X S hi li ia mx y hy
-  obtain_dep ⟨b,B,W,ib,dst⟩ := diag.model_l Z hi
-  obtain_dep ⟨q,zq⟩ := il_root_map_l Z diag linear hz zα hi
+  haveₛ⟨b,B,W,ib,dst⟩ := diag.model_l Z hi
+  haveₛ⟨q,zq⟩ := il_root_map_l Z diag linear hz zα hi
   chaseₛ [(diag.elementary z i q c N R b B W zq root ib src dst).1] at H as ⟨n,_,hn₀⟩
-  obtain_dep ⟨D,V,sub,cut⟩ := rows.read i b B W q n a ib dst zq hn₀ ia
+  haveₛ⟨D,V,sub,cut⟩ := rows.read i b B W q n a ib dst zq hn₀ ia
   have eqD := (smdl_unique_l I mx sub.target).1
   have yD : M.mem y D := eqD ▸ hy
-  obtain_dep ⟨j,ji,f,x,jf,xy⟩ := limits i b B W hi li ib dst y (sub.subset y yD)
+  haveₛ⟨j,ji,f,x,jf,xy⟩ := limits i b B W hi li ib dst y (sub.subset y yD)
   have hj := diag.order.ordinal.transitive i hi j ji
-  obtain_dep ⟨e,E,L,je,pre⟩ := diag.model_l Z hj
-  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz zα hj
+  haveₛ⟨e,E,L,je,pre⟩ := diag.model_l Z hj
+  haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear hz zα hj
   chaseₛ [(diag.elementary z j p c N R e E L zp root je src pre).1] at H as ⟨m,_,hm⟩
   haveₛ leg := diag.elementary via [jf]
   chaseₛ [diag] as mark : Rd_entry_d m n f
-  obtain_dep ⟨d,jd⟩ := (rows.domain j).mp hj
-  obtain_dep ⟨F,T',low,read'⟩ := rows.read j e E L p m d je pre zp hm jd
+  haveₛ⟨d,jd⟩ := (rows.domain j).mp hj
+  haveₛ⟨F,T',low,read'⟩ := rows.read j e E L p m d je pre zp hm jd
   have xF := (read' x).mpr ((leg.relation_l I Z hw pre dst xy mark).mpr ((cut y).mp yD))
-  obtain_dep ⟨l,jl⟩ := small.map_l Z (diag.map_bound_l Z jf)
+  haveₛ⟨l,jl⟩ := small.map_l Z (diag.map_bound_l Z jf)
   exact_pack ⟨j,ji,l,x,jl,(fillₛ graph .. jf jl jd low.target x y).mpr ⟨xF,xy⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax

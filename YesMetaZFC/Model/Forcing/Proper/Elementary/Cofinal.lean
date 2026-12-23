@@ -33,14 +33,14 @@ theoremₛ selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
     have hφ (y : L.Domain) : φ.denote ρ y ↔ M.mem y.val β ∧ M.mem x y.val := by
       simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
       exact and_congr (smem_member_l I hSub.source hT y _) (smem_member_l I hSub.source hT _ y)
-    obtain_dep ⟨y, hy, hxy⟩ := hβ.2.2 x hxβ
+    haveₛ⟨y, hy, hxy⟩ := hβ.2.2 x hxβ
     obtainₛ z from selem_witness_l I hZF hω hSub hElem φ ρ η (by rowₛ)
       ⟨⟨y, by balance [hH, hSub.subset]⟩, (hφ _).mpr ⟨hy, hxy⟩⟩
     exact ⟨z.val, z.property, (hφ _).mp hz⟩
   letₛ A := ⟪z ∈ N | z ∈ β⟫
   letₛ f := ⟪A ↪ N⟫ using I via (fun x hx => ((hA x).mp hx).1)
   obtainₛ g from hN
-  obtain_dep ⟨γ, F, hγ, hγβ, hF, hc, hα⟩ := ZF.cc_cofinal_sequence_l I hZF hω hβ.1
+  haveₛ⟨γ, F, hγ, hγβ, hF, hc, hα⟩ := ZF.cc_cofinal_sequence_l I hZF hω hβ.1
     (fun x hx => ((hA x).mp hx).2) (ZF.exists_compositionInjection hZF I hf hg)
     ((hA α).mpr ⟨hαN, hαβ⟩) (fun x hx => by
       balance via [])

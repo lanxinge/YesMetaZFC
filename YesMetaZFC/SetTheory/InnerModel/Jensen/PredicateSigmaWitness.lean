@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedPrefix
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用于弱凝聚的逐元素 Σ₁ 查询
 
@@ -70,15 +71,15 @@ theoremₛ ra_generation_sound_l (Z : M.Models ZF) {ω A D t a X H n F T C}
     Ra_covered_d A C t := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨ht, hXT, hH, hF, i, _, U, _, hi, hit⟩ := hr
+  haveₛ⟨ht, hXT, hH, hF, i, _, U, _, hi, hit⟩ := hr
   have agree t (hm : M.mem t T) : M.mem t D ↔ M.mem t A :=
     ((ra_cut_iff_l.mp cut) t).trans (and_iff_right hm)
   have hH' := ra_history_congr_l Z hH (fun t ht' => agree t (ht X hXT t ht'))
   have hx := (ra_history_sound_l Z hH').1
   have hf := (ra_prefix_congr_l h ht agree).mp hF
   obtain ⟨Y, hy⟩ := ja_step_exists_l K A X
-  obtain_dep ⟨P, G, hg, zero, succ, _, _, union⟩ := ja_step_finite_l Z hw (ja_value_trans_l K hx) hy
-  obtain_dep ⟨e, _, he, hX⟩ := hf.2.2.1
+  haveₛ⟨P, G, hg, zero, succ, _, _, union⟩ := ja_step_finite_l Z hw (ja_value_trans_l K hx) hy
+  haveₛ⟨e, _, he, hX⟩ := hf.2.2.1
   refine ⟨a, X, Y, hH'.1, hXC, hx, hy, (union t).mpr ⟨i, U,
     ra_finite_agree_l Z hw hf.1 hf.2.1 ⟨e, he, hX⟩ ?_ hg zero succ i U hi, hit⟩⟩
   intro i hi j hj hs U hu V hv ei ej
@@ -117,7 +118,7 @@ private theoremₛ pr_generation_pool_read_l (h) ..
 
 theoremₛ pr_generation_sound_l (Z) .. (hw hs hc) (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 1)
     (ht : Formula.satisfies ρ pr_generation_m) : Ra_covered_d A C (ρ.bound 0).val := by
-  obtain_dep ⟨a, X, H, n, F, T, D, cut, hr⟩ := (pr_generation_read_l I (ZF.modelsKP Z) hs hc ρ).mp ht
+  haveₛ⟨a, X, H, n, F, T, D, cut, hr⟩ := (pr_generation_read_l I (ZF.modelsKP Z) hs hc ρ).mp ht
   balance [ra_generation_sound_l, X.property]
 
 theoremₛ ra_generation_uniform_l (Z) {ω C A a B} (hw)
@@ -126,7 +127,7 @@ theoremₛ ra_generation_uniform_l (Z) {ω C A a B} (hw)
       ∀ t, t = B ∨ M.mem t B → Ra_generation_d D.val t a.val X.val H.val n.val F.val T.val := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨b, hb, X, hx, Y, hy, hBY⟩ := (ja_value_equation_l K ha B).mp hB
+  haveₛ⟨b, hb, X, hx, Y, hy, hBY⟩ := (ja_value_equation_l K ha B).mp hB
   have inC : M.MemberSubset Y C := fun v hv => (ja_value_equation_l K ha v).mpr ⟨b, hb, X, hx, Y, hy, hv⟩
   have tx := ja_value_trans_l K hx
   have ty := ja_step_trans_l K tx hy
@@ -134,8 +135,8 @@ theoremₛ ra_generation_uniform_l (Z) {ω C A a B} (hw)
   have hXY := (ja_step_spec_l K hy).2.2
   have ob := oa.mem hb
   haveₛ hbY := ra_index_mem_l via [closed.1]
-  obtain_dep ⟨H, hHY, hH⟩ := fillₛ ra_history_local_l via []
-  obtain_dep ⟨n, F, T, hnY, hFY, hTY, ht, hxT, hF, i, hi, U, hU, ei, tu, hBU⟩ := ra_prefix_enclosed_l Z hw tx hy hBY
+  haveₛ⟨H, hHY, hH⟩ := ra_history_local_l via []
+  haveₛ⟨n, F, T, hnY, hFY, hTY, ht, hxT, hF, i, hi, U, hU, ei, tu, hBU⟩ := ra_prefix_enclosed_l Z hw tx hy hBY
   obtain ⟨D, cut⟩ := ra_cut_exists_l h A T
   have same v (hv : M.mem v T) : M.mem v A ↔ M.mem v D :=
     (((ra_cut_iff_l.mp cut) v).trans (and_iff_right hv)).symm
@@ -145,14 +146,14 @@ theoremₛ ra_generation_uniform_l (Z) {ω C A a B} (hw)
       (ra_prefix_congr_l h ht same).mp hF, i, hi, U, hU, ei, tm.elim (fun e => e.symm ▸ hBU) (tu B hBU t)⟩⟩
 
 theoremₛ pr_generation_total_l (Z) .. (hw hs oa ha ρ) : Formula.satisfies ρ pr_generation_m := by
-  obtain_dep ⟨a, X, H, n, F, T, D, cut, spec⟩ := ra_generation_uniform_l Z hw oa ha (ρ.bound 0).property
+  haveₛ⟨a, X, H, n, F, T, D, cut, spec⟩ := ra_generation_uniform_l Z hw oa ha (ρ.bound 0).property
   exact (pr_generation_read_l I (ZF.modelsKP Z) hs (ja_value_trans_l (ZF.models_kpi_l Z) ha) ρ).mpr
     ⟨a, X, H, n, F, T, D, cut, spec (ρ.bound 0).val (Or.inl rfl)⟩
 
 theoremₛ pr_generation_pool_total_l (Z) .. (hw hs oa ha hB) :
     ∃ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 8,
       (ρ.bound 7).val = B ∧ Formula.satisfies ρ pr_generation_pool_m := by
-  obtain_dep ⟨b, X, H, n, F, T, D, cut, spec⟩ := ra_generation_uniform_l Z hw oa ha hB
+  haveₛ⟨b, X, H, n, F, T, D, cut, spec⟩ := ra_generation_uniform_l Z hw oa ha hB
   let η : Env (smdl_structure_l I (R := R) hs.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
   let ρ := ((((((η.push b).push X).push H).push n).push F).push T).push D
   exact ⟨ρ, rfl, (pr_generation_pool_read_l I (ZF.modelsKP Z) hs (ja_value_trans_l (ZF.models_kpi_l Z) ha) ρ).mpr

@@ -26,70 +26,70 @@ theoremₛ il_limit_transitive_unique_l
     X = Y ∧ c = d ∧ R = S ∧
       ∀ i, M.mem i β → ∀ f g, It_map_d G i β f → It_map_d G' i β g → f = g := by
   have row i (hi : M.mem i β) : ∃ c X R, Rd_entry_d i c Q ∧ Rd_entry_d i c Q' ∧ Smem_d I c X R := by
-    obtain_dep ⟨c,ic⟩ := (a.model_domain i).mp (a.order.ordinal.transitive β h i hi)
-    obtain_dep ⟨X,R,m⟩ := trRows i c ic
+    haveₛ⟨c,ic⟩ := (a.model_domain i).mp (a.order.ordinal.transitive β h i hi)
+    haveₛ⟨X,R,m⟩ := trRows i c ic
     exact_pack ⟨c,X,R,ic,old i hi c ic,m⟩
   have legs i (hi : M.mem i β) : ∃ f g, It_map_d G i β f ∧ It_map_d G' i β g := by
-    obtain_dep ⟨f,fi⟩ := a.map_l Z (lin i β h hi)
+    haveₛ⟨f,fi⟩ := a.map_l Z (lin i β h hi)
     balance via [b.map_l Z (lin' i β h' hi)]
   let Pair (x y : M.Domain) := ∃ i f g s, M.mem i β ∧ It_map_d G i β f ∧ It_map_d G' i β g ∧
     Rd_entry_d s x f ∧ Rd_entry_d s y g
   have lr x (hx : M.mem x X) : ∃ y, M.mem y Y ∧ Pair x y := by
-    obtain_dep ⟨i,hi,f,s,fi,sx⟩ := lim β c X R h l mc m.1 x hx
-    obtain_dep ⟨_,g,_,gi⟩ := legs i hi
-    obtain_dep ⟨e,A,T,ie,ie',tm⟩ := row i hi
+    haveₛ⟨i,hi,f,s,fi,sx⟩ := lim β c X R h l mc m.1 x hx
+    haveₛ⟨_,g,_,gi⟩ := legs i hi
+    haveₛ⟨e,A,T,ie,ie',tm⟩ := row i hi
     haveₛ f' := a.elementary via [tm.1, m.1]
     haveₛ g' := b.elementary via [tm.1, m'.1]
     chaseₛ [g'.1] at s as ⟨y,hy,sy⟩
     exact_pack ⟨y,hy,i,f,g,s,hi,fi,gi,sx,sy⟩
   have rl y (hy : M.mem y Y) : ∃ x, M.mem x X ∧ Pair x y := by
-    obtain_dep ⟨i,hi,g,s,gi,sy⟩ := lim' β d Y S h' l md m'.1 y hy
-    obtain_dep ⟨f,_,fi,_⟩ := legs i hi
-    obtain_dep ⟨e,A,T,ie,ie',tm⟩ := row i hi
+    haveₛ⟨i,hi,g,s,gi,sy⟩ := lim' β d Y S h' l md m'.1 y hy
+    haveₛ⟨f,_,fi,_⟩ := legs i hi
+    haveₛ⟨e,A,T,ie,ie',tm⟩ := row i hi
     haveₛ f' := a.elementary via [tm.1, m.1]
     haveₛ g' := b.elementary via [tm.1, m'.1]
     chaseₛ [f'.1] at s as ⟨x,hx,sx⟩
     exact_pack ⟨x,hx,i,f,g,s,hi,fi,gi,sx,sy⟩
   have edge {x y u v} (p : Pair x y) (q : Pair u v) : M.mem x u ↔ M.mem y v := by
-    obtain_dep ⟨i,f,g,s,hi,fi,gi,sx,sy⟩ := p
-    obtain_dep ⟨j,f',g',t,hj,fj,gj,tu,tv⟩ := q
-    obtain_dep ⟨n,hn,in',jn⟩ : ∃ n, M.mem n β ∧ (i = n ∨ M.mem i n) ∧ (j = n ∨ M.mem j n) := by
+    haveₛ⟨i,f,g,s,hi,fi,gi,sx,sy⟩ := p
+    haveₛ⟨j,f',g',t,hj,fj,gj,tu,tv⟩ := q
+    obtain ⟨n,hn,in',jn⟩ : ∃ n, M.mem n β ∧ (i = n ∨ M.mem i n) ∧ (j = n ∨ M.mem j n) := by
       rcases l.1.wellOrder.linear.compare i hi j hj with eq | ij | ji
       · exact ⟨j,hj,.inl (Z.1.eq_of_same_members i j eq),.inl rfl⟩
       · exact ⟨j,hj,.inr ij,.inl rfl⟩
       · exact ⟨i,hi,.inl rfl,.inr ji⟩
-    obtain_dep ⟨F,H,fn,hn'⟩ := legs n hn
-    obtain_dep ⟨e,A,N,en,en',tm⟩ := row n hn
+    haveₛ⟨F,H,fn,hn'⟩ := legs n hn
+    haveₛ⟨e,A,N,en,en',tm⟩ := row n hn
     haveₛ fm := a.elementary via [tm.1, m.1]
     haveₛ hm := b.elementary via [tm.1, m'.1]
     have lift {i f g s x y} (hi : M.mem i β) (in' : i = n ∨ M.mem i n)
         (fi : It_map_d G i β f) (gi : It_map_d G' i β g) (sx : Rd_entry_d s x f) (sy : Rd_entry_d s y g) :
         ∃ z, Rd_entry_d z x F ∧ Rd_entry_d z y H := by
-      obtain_dep ⟨b',B,U,bi,bi',bm⟩ := row i hi
+      haveₛ⟨b',B,U,bi,bi',bm⟩ := row i hi
       haveₛ ff := a.elementary via [bm.1, m.1]
       have ha := a.order.ordinal.transitive β h n hn
       have ord : Rd_entry_d i n T :=
         in'.elim (fun e => e.symm ▸ a.order.refl n ha) (fun h => lin i n ha h)
-      obtain_dep ⟨r,ir⟩ := a.map_l Z ord
+      haveₛ⟨r,ir⟩ := a.map_l Z ord
       haveₛ ir' := oldMap via []
       chaseₛ [a, b]
-    obtain_dep ⟨z,zx,zy⟩ := fillₛ lift via [hi]
-    obtain_dep ⟨w,wu,wv⟩ := lift hj jn fj gj tu tv
+    haveₛ⟨z,zx,zy⟩ := lift via [hi]
+    haveₛ⟨w,wu,wv⟩ := lift hj jn fj gj tu tv
     exact (Smap_d.member_l I Z hw tm m fm zx wu).symm.trans (Smap_d.member_l I Z hw tm m' hm zy wv)
   have same x : ∀ y, Pair x y → x = y := by
     induction x using wf.induction with
     | h x ih =>
       intro y p
       have p' := p
-      obtain_dep ⟨i,f,g,s,hi,fi,gi,sx,sy⟩ := p'
-      obtain_dep ⟨e,A,T,eQ,eQ',t⟩ := row i hi
+      haveₛ⟨i,f,g,s,hi,fi,gi,sx,sy⟩ := p'
+      haveₛ⟨e,A,T,eQ,eQ',t⟩ := row i hi
       have hx := (fillₛ a.elementary via [t.1, m.1]).1.1.output_mem_of_pairMember sx
       have hy := (fillₛ b.elementary via [t.1, m'.1]).1.1.output_mem_of_pairMember sy
       apply Z.1.eq_of_same_members
       intro v
       constructor
       · intro vx
-        obtain_dep ⟨w,_,vw⟩ := lr v (tx x hx v vx)
+        haveₛ⟨w,_,vw⟩ := lr v (tx x hx v vx)
         balance [ih]
       · intro vy
         balance via [rl v (ty y hy v vy)]
@@ -98,10 +98,10 @@ theoremₛ il_limit_transitive_unique_l
     fun h => by
       balance via []⟩
   subst Y
-  obtain_dep ⟨cd,rs⟩ := smem_unique_l I Z.1 m m'
+  haveₛ⟨cd,rs⟩ := smem_unique_l I Z.1 m m'
   refine ⟨rfl,cd,rs,?_⟩
   intro i hi f g fi gi
-  obtain_dep ⟨e,A,T,eQ,eQ',tm⟩ := row i hi
+  haveₛ⟨e,A,T,eQ,eQ',tm⟩ := row i hi
   have ff := (fillₛ a.elementary via [tm.1, m.1]).1.1
   have gg := (fillₛ b.elementary via [tm.1, m'.1]).1.1
   apply (fn0_of_function_l k ff).ext_l Z.1 (fn0_of_function_l k gg)

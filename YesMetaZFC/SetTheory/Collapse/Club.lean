@@ -27,14 +27,14 @@ theoremₛ fixed_l (sub : M.MemberSubset ξ H) (tx : M.TransitiveSet ξ) :
 /-- 若 H 与 β 的交本身是初段，β 的坍塌值就是这段。 -/
 theoremₛ segment_l (tx) (bh : M.mem β H)
     (cut : ∀ y, M.mem y ξ ↔ M.mem y β ∧ M.mem y H) : Rd_entry_d β ξ F := by
-  obtain_dep ⟨v,vn,bv⟩ := h.function.2.1 β bh
+  haveₛ⟨v,vn,bv⟩ := h.function.2.1 β bh
   have fixed := h.fixed_l Z tr (fun y hy => ((cut y).mp hy).2) tx
   have eq : v = ξ := by
     apply Z.1.eq_of_same_members
     intro y
     constructor
     · intro yv
-      obtain_dep ⟨x,xy⟩ := h.onto y (tr v vn y yv)
+      haveₛ⟨x,xy⟩ := h.onto y (tr v vn y yv)
       have hx := (cut x).mpr ⟨(h.member _ _ _ _ xy bv).mpr yv,(h.function.bound_l xy).1⟩
       exact (fn0_function_l k h.function).1.2 _ _ _ (fixed x hx) xy ▸ hx
     · exact fun hy => (h.member _ _ _ _ (fixed y hy) bv).mp ((cut y).mp hy).1
@@ -44,7 +44,7 @@ theoremₛ club_l (hw : M.IsOmega ω) (wt : M.mem ω θ) (reg : M.IsRegularCardi
     (th : M.mem θ H) (club : Oc_club_d θ D) (dh : M.MemberSubset D H) :
     Rd_entry_d θ θ F ∧ ∃ E, Oc_club_d θ E ∧ M.MemberSubset E D ∧ ∀ i, M.mem i E → Rd_entry_d i i F := by
   have ot := reg.isCardinal.1
-  obtain_dep ⟨b,_,tb⟩ := h.function.2.1 θ th
+  haveₛ⟨b,_,tb⟩ := h.function.2.1 θ th
   obtain ⟨ob,sub⟩ := mc_value_ordinal_bound_l K ot (h.toMc_map_d.canonical_l K tr tb)
   have tt : Rd_entry_d θ θ F := by
     rcases KP.ordinal_trichotomy_l k ob ot with eq | bt | gt
@@ -55,10 +55,10 @@ theoremₛ club_l (hw : M.IsOmega ω) (wt : M.mem ω θ) (reg : M.IsRegularCardi
         refine ⟨⟨fn.1,fn.2.1,?_⟩,fun x y z xz yz =>
           h.injective x y z ((r.2 x z).mp xz).2 ((r.2 y z).mp yz).2⟩
         intro x xd
-        obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xd
+        haveₛ⟨y,_,xy⟩ := fn.2.2 x xd
         exact ⟨y,(h.member _ _ _ _ ((r.2 x y).mp xy).2 tb).mp (club.1.1 x xd),xy⟩
-      obtain_dep ⟨t,ht,bd⟩ := (ZF.small_subset_bounded_l I Z reg club.1.1 bt ⟨g,inj⟩).exists_bound
-      obtain_dep ⟨x,xd,tx⟩ := club.2 t ht
+      haveₛ⟨t,ht,bd⟩ := (ZF.small_subset_bounded_l I Z reg club.1.1 bt ⟨g,inj⟩).exists_bound
+      haveₛ⟨x,xd,tx⟩ := club.2 t ht
       rcases bd x xd with e | xt
       · exact (KP.mem_irrefl_d k t (e ▸ tx)).elim
       · exact (KP.mem_irrefl_d k t ((ot.mem ht).transitive x xt t tx)).elim
@@ -68,13 +68,13 @@ theoremₛ club_l (hw : M.IsOmega ω) (wt : M.mem ω θ) (reg : M.IsRegularCardi
   have fn := res.isSetFunctionFromTo bj.1.1 (tr θ (h.function.bound_l tt).2)
   have seq := (fn0_of_function_l k fn).retarget_l (C := θ) fun x y xy =>
     (h.member _ _ _ _ ((inv x y).mp ((res.2 x y).mp xy).2) tt).mpr ((res.2 x y).mp xy).1
-  obtain_dep ⟨B,cb,closed⟩ := fillₛ oc_fn_club_l via []
-  obtain_dep ⟨E,ce,both⟩ := oc_inter_club_l I Z hw wt reg club cb
+  haveₛ⟨B,cb,closed⟩ := oc_fn_club_l via []
+  haveₛ⟨E,ce,both⟩ := oc_inter_club_l I Z hw wt reg club cb
   refine ⟨tt,E,ce,fun i ie => ((both i).mp ie).1,?_⟩
   intro i ie
   obtain ⟨id',ib⟩ := (both i).mp ie
   obtain ⟨it,lim,cl⟩ := (closed i).mp ib
-  obtain_dep ⟨z,_,iz⟩ := h.function.2.1 i (dh i id')
+  haveₛ⟨z,_,iz⟩ := h.function.2.1 i (dh i id')
   obtain ⟨oz,zi⟩ := mc_value_ordinal_bound_l K lim.1 (h.toMc_map_d.canonical_l K tr iz)
   rcases KP.ordinal_trichotomy_l k oz lim.1 with eq | lt | gt
   · exact eq ▸ iz

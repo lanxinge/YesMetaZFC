@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestBoolean
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以有限项更新赋值
 
@@ -28,8 +29,8 @@ local_alias "I" => kp_pair_l k
 include Z in
 private theoremₛ ra_up_one_l {w} (a : ∃ T, M.mem T X ∧ Ra_up_wit_d T q y)
     (b : ∃ T, M.mem T X ∧ Ra_up_wit_d T q w) : y = w := by
-  obtain_dep ⟨_,_,_,_,_,zt,_,_,_,_,t,ib,fs,sy⟩ := a
-  obtain_dep ⟨_,_,_,_,_,zt',_,_,_,_,t',ib',fs',sw⟩ := b
+  haveₛ⟨_,_,_,_,_,zt,_,_,_,_,t,ib,fs,sy⟩ := a
+  haveₛ⟨_,_,_,_,_,zt',_,_,_,_,t',ib',fs',sw⟩ := b
   obtain ⟨rfl,rfl,rfl⟩ := t.unique_l t'
   exact senv_update_unique_l I Z.1 ((se_update0_l k fs ib zt).mp sy) ((se_update0_l k fs' ib' zt').mp sw)
 
@@ -55,7 +56,7 @@ theoremₛ Ra_grade_d.update_l :
       (pr_base_sat_l I k hs t.trans _ φ hd).trans (ra_up_wit_sat_l Z.1 _ .newest (.bound 2) (.bound 1))
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨u,h⟩ => ⟨u.val,u.property,(val u).mp h⟩,fun ⟨u,ux,h⟩ => ⟨⟨u,ux⟩,(val ⟨u,ux⟩).mpr h⟩⟩
-  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev closed well hs (D := D)
+  haveₛ⟨p,px,run⟩ := g.partial_l Z hw oa lev closed well hs (D := D)
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (fun _ _ _ _ _ _ => ra_up_one_l Z)
   refine ⟨p,px,?_⟩
   intro i z s b q y bw ib zx fn code upd
@@ -64,15 +65,15 @@ theoremₛ Ra_grade_d.update_l :
   have ix := t.trans b bx i ib
   have qx := t.closed .triple i z s ix zx sx q (rd_triple_value_l Z.1 code)
   have yx := rd_finite_seq_mem_l Z hw t.closed zx bw (upd.function_l I fn ib zx)
-  obtain_dep ⟨v,vx,tag⟩ := t.closed.pair_l k qx bx
-  obtain_dep ⟨T,tx,tr,vt⟩ := ja_transitive_enclosure_l Z lev vx
+  haveₛ⟨v,vx,tag⟩ := t.closed.pair_l k qx bx
+  haveₛ⟨T,tx,tr,vt⟩ := ja_transitive_enclosure_l Z lev vx
   have ⟨qt,bt⟩ := tag.mem_l M tr vt
-  obtain_dep ⟨r,zs,ir⟩ := code
+  haveₛ⟨r,zs,ir⟩ := code
   have ⟨it,rt⟩ := ir.mem_l M tr qt
   have ⟨zt,st⟩ := zs.mem_l M tr rt
   have ft : M.IsSetFunctionFromTo I s b T := by
     refine ⟨fn.1,fn.2.1,fun j jb => ?_⟩
-    obtain_dep ⟨u,_,ju⟩ := fn.2.2 j jb
+    haveₛ⟨u,_,ju⟩ := fn.2.2 j jb
     exact ⟨u,(rd_entry_transitive_l tr st ju).2,ju⟩
   have fs := fn0_of_function_l k ft
   exact run qx yx ⟨T,tx,i,it,z,zt,s,st,b,bt,⟨r,zs,ir⟩,ib,fs,(se_update0_l k fs ib zt).mpr upd⟩

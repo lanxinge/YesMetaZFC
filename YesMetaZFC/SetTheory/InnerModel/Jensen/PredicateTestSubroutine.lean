@@ -16,27 +16,27 @@ set_predicate Ra_program_d / ra_program_m (X S F) in M using l,l.1 :=
 
 theoremₛ Ra_extend_tm_d.program_l {l} (sub : Ra_extend_tm_d l X G S)
     (term : Ra_program_d l X G F) : Ra_program_d l X S F := by
-  obtain_dep ⟨p,px,read⟩ := term
-  obtain_dep ⟨q,qx,copy⟩ := sub p px
+  haveₛ⟨p,px,read⟩ := term
+  haveₛ⟨q,qx,copy⟩ := sub p px
   exact ⟨q,qx,fun x y xy => copy x y (read x y xy)⟩
 
 theoremₛ ra_call_program_l (k : M.Models KP) (t : Ra_base_d X)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) G X X) : Ra_program_d k X G G := by
-  obtain_dep ⟨p,px,var⟩ := t.var_l k
-  obtain_dep ⟨q,qx,call⟩ := t.call_l k px
+  haveₛ⟨p,px,var⟩ := t.var_l k
+  haveₛ⟨q,qx,call⟩ := t.call_l k px
   exact ⟨q,qx,fun _ _ xy => call (var (by chaseₛ)) (by chaseₛ) xy⟩
 
 theoremₛ Ra_jump_d.evaluator_l {k} (t)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) H X X) (jump : Ra_jump_d k X L H S) :
     Ra_program_d k X S H := by
-  obtain_dep ⟨id,ix,var⟩ := t.var_l k
-  obtain_dep ⟨p,px,call⟩ := t.dispatch_l k 0 ix
-  obtain_dep ⟨q,qx,un⟩ := t.union_l k px
+  haveₛ⟨id,ix,var⟩ := t.var_l k
+  haveₛ⟨p,px,call⟩ := t.dispatch_l k 0 ix
+  haveₛ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨q,qx,?_⟩
   intro x y xy
   chaseₛ as xx : M.mem x X
-  obtain_dep ⟨z,zx,tag⟩ := t.closed.tag_l k 0 xx
-  obtain_dep ⟨o,ox,zo⟩ := jump.1.2.2 z zx
+  haveₛ⟨z,zx,tag⟩ := t.closed.tag_l k 0 xx
+  haveₛ⟨o,ox,zo⟩ := jump.1.2.2 z zx
   have single := (jump.eval_l xx tag zo).success_l (fun _ _ _ _ => fn.1.2 _ _ _)
     (fn.output_mem_of_pairMember xy) xy
   balance [un, call, var, ra_unwrap_l]
@@ -58,7 +58,7 @@ theoremₛ Ra_grade_d.evaluator_l (nm : M.mem n m) : Ra_program_d k X S H := by
     exact ⟨D,read⟩
   · exact fun e empty _ _ _ ne => (empty n ne).elim
   intro i _ ih j ij P Q a nj
-  obtain_dep ⟨U,V,prev,jump⟩ := a.prev_l hw ij
+  haveₛ⟨U,V,prev,jump⟩ := a.prev_l hw ij
   rcases (ij n).mp nj with ni | eq
   · exact (jump.extend_l Z t prev.functions_l.1 prev.unfold_l.2.1).program_l (ih U V prev ni)
   · obtain rfl := Z.1.eq_of_same_members n i eq

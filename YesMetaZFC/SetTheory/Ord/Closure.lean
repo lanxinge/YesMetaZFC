@@ -237,17 +237,17 @@ theoremₛ normalValuesDominateInputs
       (fun hVE => Or.inr (hCVO.empty_mem_of_nonempty (ZF.modelsKP hZF)
         (Classical.byContradiction fun hNo => hVE fun m hm => hNo ⟨m, hm⟩) hEmpty))
   · have hp : ℳ.mem p current := hSucc.predecessor_mem
-    obtain_dep ⟨pv, hpv, _⟩ := hNormal.1.1 p hpO
+    haveₛ⟨pv, hpv, _⟩ := hNormal.1.1 p hpO
     haveₛ hpCV := le_lt via
       [hPrevious p hp pv hpv, hNormal.2.1 p current hpO hCurrent hp pv currentValue hpv hCurrentValue]
     exact of_subset fun m hm => ((hSucc m).mp hm).elim
       (fun hmp => hCVO.transitive p hpCV m hmp)
       fun hs => hZF.1.eq_of_same_members m p hs ▸ hpCV
-  · obtain_dep ⟨range, hRange, hUnion⟩ := hNormal.2.2 current currentValue ⟨hLimit, hCurrentValue⟩
+  · haveₛ⟨range, hRange, hUnion⟩ := hNormal.2.2 current currentValue ⟨hLimit, hCurrentValue⟩
     refine of_subset fun m hm => ?_
-    obtain_dep ⟨l, hl, hml⟩ := hLimit.2.2 m hm
-    obtain_dep ⟨mv, hmv, _⟩ := hNormal.1.1 m (hLimit.1.mem hm)
-    obtain_dep ⟨lv, hlv, _⟩ := hNormal.1.1 l (hLimit.1.mem hl)
+    haveₛ⟨l, hl, hml⟩ := hLimit.2.2 m hm
+    haveₛ⟨mv, hmv, _⟩ := hNormal.1.1 m (hLimit.1.mem hm)
+    haveₛ⟨lv, hlv, _⟩ := hNormal.1.1 l (hLimit.1.mem hl)
     have hlvO := hNormal.1.2 l lv (hLimit.1.mem hl) hlv
     balance [hUnion, le_lt, hPrevious, hNormal.2.1, hLimit.1.mem]
 /--

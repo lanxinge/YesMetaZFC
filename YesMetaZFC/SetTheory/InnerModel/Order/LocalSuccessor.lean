@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Sigma1
 import YesMetaZFC.SetTheory.InnerModel.Separation.Bounded
 import YesMetaZFC.SetTheory.InnerModel.Separation.Enclosure
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Local
 /-! # 参数与关系表的局部封闭性
@@ -20,19 +21,19 @@ theoremₛ rw_rel_enclosed_l (hKP : M.Models KP) {C} (hC : Rd_closed_d C) (hc : 
     {X S} (hX : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem X T)
     (hs : Rw_rel_d (φ.toBinarySchema.denote ρ) X S) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem S T := by
-  obtain_dep ⟨A, hAC, ha, hXA⟩ := hX
+  haveₛ⟨A, hAC, ha, hXA⟩ := hX
   have hXC := hc A hAC X hXA
-  obtain_dep ⟨P, hPC, hp⟩ := hC.exists_l hKP .prod hXC hXC hXC
-  obtain_dep ⟨B, hBC, hb, hPB⟩ := rd_relation_enclosed_l hKP hC hAC ha hPC (by
+  haveₛ⟨P, hPC, hp⟩ := hC.exists_l hKP .prod hXC hXC hXC
+  haveₛ⟨B, hBC, hb, hPB⟩ := rd_relation_enclosed_l hKP hC hAC ha hPC (by
     intro p hpP
-    obtain_dep ⟨x, y, hx, hy, he⟩ := (hp p).mp hpP
+    haveₛ⟨x, y, hx, hy, he⟩ := (hp p).mp hpP
     exact ⟨x, y, ha X hXA x hx, ha X hXA y hy, he⟩)
   let η := ρ.push X
-  obtain_dep ⟨T, hTC, ht, bt, hη⟩ := rd_finite_enclosed_l hKP hC hBC hb (List.ofFn η.bound) (by
+  haveₛ⟨T, hTC, ht, bt, hη⟩ := rd_finite_enclosed_l hKP hC hBC hb (List.ofFn η.bound) (by
     intro a hmem
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hmem
     exact Fin.cases ⟨A, hAC, ha, hXA⟩ hρ i)
-  obtain_dep ⟨Y, hYC, hy⟩ := rd_separation_l hKP hC hc hTC ht (rw_slice_s φ) η
+  haveₛ⟨Y, hYC, hy⟩ := rd_separation_l hKP hC hc hTC ht (rw_slice_s φ) η
     (fun i => hη _ (List.mem_ofFn.mpr ⟨i, rfl⟩)) (bt P hPB)
   have hy' : Rw_rel_d (φ.toBinarySchema.denote ρ) X Y := by
     intro p
@@ -43,20 +44,20 @@ theoremₛ rw_rel_enclosed_l (hKP : M.Models KP) {C} (hC : Rd_closed_d C) (hc : 
       (fun y hy => (hp p).mpr ⟨x, y, hx.1, hy.1, hy.2.1⟩)), h⟩⟩
   have he := hy'.unique_l hKP.1 hs
   subst Y
-  obtain_dep ⟨V, hVC, hv, _, hSV⟩ := rd_bounded_enclosed_l hKP hC hTC ht hYC
+  haveₛ⟨V, hVC, hv, _, hSV⟩ := rd_bounded_enclosed_l hKP hC hTC ht hYC
     (fun p hpS => ht P (bt P hPB) p ((hy p).mp hpS).1)
   balance via []
 
 theoremₛ rw_domain_closed_l (hKP) {C U P} (hC)
     (hU : M.mem U C) (hp : Rw_domain_d U P) : M.mem P C := by
-  obtain_dep ⟨A, hAC, ha⟩ := hC.exists_l hKP .prod hU hU hU
-  obtain_dep ⟨B, hBC, hb⟩ := hC.exists_l hKP .prod hU hAC hU
+  haveₛ⟨A, hAC, ha⟩ := hC.exists_l hKP .prod hU hU hU
+  haveₛ⟨B, hBC, hb⟩ := hC.exists_l hKP .prod hU hAC hU
   have he : B = P := by
     apply hKP.1.eq_of_same_members; intro p
     rw [hb p, hp p]
     constructor
     · rintro ⟨a, q, haU, hqA, hpq⟩
-      obtain_dep ⟨b, c, hbU, hcU, hq⟩ := (ha q).mp hqA
+      haveₛ⟨b, c, hbU, hcU, hq⟩ := (ha q).mp hqA
       balance via []
     · rintro ⟨a, haU, b, hbU, c, hcU, q, hq, hpq⟩
       exact ⟨a, q, haU, (ha q).mpr ⟨b, c, hbU, hcU, hq⟩, hpq⟩
@@ -64,22 +65,22 @@ theoremₛ rw_domain_closed_l (hKP) {C U P} (hC)
 
 theoremₛ rw_image_enclosed_l (hKP) {C U P Y} (hC hU) (hu : M.TransitiveSet U) (k : Rd_sym) (hp) (hy : Rw_image_d k U P Y) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Y T := by
-  obtain_dep ⟨A, hAC, ha⟩ := rd_family_image_l hKP hC hU hu k
+  haveₛ⟨A, hAC, ha⟩ := rd_family_image_l hKP hC hU hu k
   have values x : (∃ p, M.mem p P ∧ Rw_fun_d k U p x) ↔
       ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c x := by
     constructor
     · rintro ⟨_, _, a, ha, b, hb, c, hc, _, h⟩; exact_pack ⟨a, b, c, ha, hb, hc, h⟩
     · rintro ⟨a, b, c, ha, hb, hc, h⟩
       obtainₛ q from (kp_pair_l hKP).total b c
-      obtain_dep ⟨p, hpq⟩ := (kp_pair_l hKP).total a q
+      haveₛ⟨p, hpq⟩ := (kp_pair_l hKP).total a q
       exact_pack ⟨p, (hp p).mpr ⟨a, ha, b, hb, c, hc, q, hq, hpq⟩, a, ha, b, hb, c, hc, ⟨q, hq, hpq⟩, h⟩
   have he : A = Y := hKP.1.eq_of_same_members _ _ fun x => (ha x).trans ((hy x).trans (values x)).symm
   subst A
-  obtain_dep ⟨V, hv⟩ := rd_step_exists_l hKP U
-  obtain_dep ⟨T, hTC, ht, _, hYT⟩ := rd_bounded_enclosed_l hKP hC (fillₛ rd_step_closed_l via [])
+  haveₛ⟨V, hv⟩ := rd_step_exists_l hKP U
+  haveₛ⟨T, hTC, ht, _, hYT⟩ := rd_bounded_enclosed_l hKP hC (fillₛ rd_step_closed_l via [])
     (rd_step_transitive_l hKP.1 hu hv) hAC (by
       intro x hx
-      obtain_dep ⟨a, b, c, ha, hb, hc, h⟩ := (values x).mp ((hy x).mp hx)
+      haveₛ⟨a, b, c, ha, hb, hc, h⟩ := (values x).mp ((hy x).mp hx)
       exact (hv x).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, h⟩))
   balance via []
 
@@ -106,11 +107,11 @@ theoremₛ rw_add_local_l (hKP : M.Models KP) {C U R P V S W T} (hC : Rd_closed_
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ Rw_add_cert_d k B U R P V S W T ∧
       (∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem W A) ∧
       (∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem T A) := by
-  obtain_dep ⟨Y, Q, hy, hq, hw, ht⟩ := h
-  obtain_dep ⟨A, hAC, ha, _, hUA⟩ := rd_bounded_enclosed_l hKP hC hU hu hU (fun _ h => h)
+  haveₛ⟨Y, Q, hy, hq, hw, ht⟩ := h
+  haveₛ⟨A, hAC, ha, _, hUA⟩ := rd_bounded_enclosed_l hKP hC hU hu hU (fun _ h => h)
   have hUe : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem U A := ⟨A, hAC, ha, hUA⟩
   have hP := rd_triples_enclosed_l hKP hC hU hu (rw_domain_closed_l hKP hC hU hp) (by
-    intro p hpP; obtain_dep ⟨a, ha, b, hb, c, hc, ht⟩ := (hp p).mp hpP; exact_pack ⟨a, b, c, ha, hb, hc, ht⟩)
+    intro p hpP; haveₛ⟨a, ha, b, hb, c, hc, ht⟩ := (hp p).mp hpP; exact_pack ⟨a, b, c, ha, hb, hc, ht⟩)
   haveₛ hY := rw_image_enclosed_l via []
   let ρ := envₛ[U, R, P]
   have hQ := rw_rel_enclosed_l hKP hC hc (rw_cmp_s k) ρ (by rowₛ) hY
@@ -119,7 +120,7 @@ theoremₛ rw_add_local_l (hKP : M.Models KP) {C U R P V S W T} (hC : Rd_closed_
   let η := envₛ[V, S, Q]
   have hT := rw_rel_enclosed_l hKP hC hc rw_append_s η (by rowₛ) hW
     (ht.congr_l fun x y => (rw_append_sat_l hKP.1 η x y).symm)
-  obtain_dep ⟨B, hBC, hbT, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [Y, Q] (by
+  haveₛ⟨B, hBC, hbT, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [Y, Q] (by
     intro x hx; rcases List.mem_cons.mp hx with rfl | hx
     · exact hY
     · have he : x = Q := List.mem_singleton.mp hx; exact he ▸ hQ)
@@ -132,16 +133,16 @@ theoremₛ rw_fold_local_l (hKP) {C U R P V S W T} (hC hc hU hu) (L : List Rd_sy
   induction L generalizing V S with
   | nil => exact_pack ⟨U, hU, hu, h, h.1.symm ▸ hV, h.2.symm ▸ hS⟩
   | cons k L ih =>
-    obtain_dep ⟨A, Q, h, hf⟩ := h
-    obtain_dep ⟨D, hDC, hdT, hd, hA, hQ⟩ := fillₛ rw_add_local_l via []
-    obtain_dep ⟨E, hEC, heT, he, hW, hT⟩ := ih hA hQ hf
+    haveₛ⟨A, Q, h, hf⟩ := h
+    haveₛ⟨D, hDC, hdT, hd, hA, hQ⟩ := rw_add_local_l via []
+    haveₛ⟨E, hEC, heT, he, hW, hT⟩ := ih hA hQ hf
     haveₛ hD := rd_transitive_enclosed_l via [hDC]
     haveₛ hE := rd_transitive_enclosed_l via [hEC]
-    obtain_dep ⟨B, hBC, hbT, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [A, Q, D, E] (by
+    haveₛ⟨B, hBC, hbT, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [A, Q, D, E] (by
       intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       exact hx.elim (fun h => h ▸ hA) (fun h => h.elim (fun h => h ▸ hQ)
         (fun h => h.elim (fun h => h ▸ hD) (fun h => h ▸ hE))))
-    obtain_dep ⟨Y, hyD, Z, hzD, hd⟩ := hd
+    haveₛ⟨Y, hyD, Z, hzD, hd⟩ := hd
     exact_pack ⟨B, hBC, hbT, ⟨A, hb A (by simp), Q, hb Q (by simp),
       ⟨Y, hbT D (hb D (by simp)) Y hyD, Z, hbT D (hb D (by simp)) Z hzD, hd⟩,
       rw_fold_cert_mono_l he (hbT E (hb E (by simp)))⟩, hW, hT⟩
@@ -165,17 +166,17 @@ theoremₛ rw_adjoin_local_l (hKP : M.Models KP) {C U R A Q} (hC : Rd_closed_d C
     (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U)
     (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T) (h : Rw_adjoin_d U R A Q) :
     M.mem A C ∧ M.TransitiveSet A ∧ (∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Q T) := by
-  obtain_dep ⟨Y, E, hy, he, ha, hq⟩ := h
+  haveₛ⟨Y, E, hy, he, ha, hq⟩ := h
   have hYC := hC .pair U U U hU hU hU Y hy
   have hEC := hC .diff U U U hU hU hU E (fun x => iff_of_false (he x) (fun h => h.2 h.1))
-  obtain_dep ⟨A', hAC, ha'⟩ := hC.union_l hKP hU hYC
+  haveₛ⟨A', hAC, ha'⟩ := hC.union_l hKP hU hYC
   have eq := hKP.1.eq_of_same_members A' A (fun x => (ha' x).trans (ha x).symm)
   subst A'
   have haT : M.TransitiveSet A := fun x hx y hyx => (ha y).mpr (Or.inl (((ha x).mp hx).elim
     (fun hx => hu x hx y hyx) (fun hx => (((hy x).mp hx).elim id id) ▸ hyx)))
-  obtain_dep ⟨X, hXC, hx, _, hAX⟩ := rd_bounded_enclosed_l hKP hC hAC haT hAC (fun _ h => h)
-  obtain_dep ⟨Z, hZC, hz, _, hUZ⟩ := rd_bounded_enclosed_l hKP hC hU hu hU (fun _ h => h)
-  obtain_dep ⟨F, hFC, hf, _, hEF⟩ := rd_bounded_enclosed_l hKP hC hU hu hEC (fun x hx => (he x hx).elim)
+  haveₛ⟨X, hXC, hx, _, hAX⟩ := rd_bounded_enclosed_l hKP hC hAC haT hAC (fun _ h => h)
+  haveₛ⟨Z, hZC, hz, _, hUZ⟩ := rd_bounded_enclosed_l hKP hC hU hu hU (fun _ h => h)
+  haveₛ⟨F, hFC, hf, _, hEF⟩ := rd_bounded_enclosed_l hKP hC hU hu hEC (fun x hx => (he x hx).elim)
   let ρ : Env M 3 := ⟨Fin.cases U (Fin.cases R (fun _ => E)), fun _ => U⟩
   exact ⟨hAC, haT, rw_rel_enclosed_l hKP hC hc rw_append_s ρ
     (Fin.cases ⟨Z, hZC, hz, hUZ⟩ (Fin.cases hR (fun _ => ⟨F, hFC, hf, hEF⟩))) ⟨X, hXC, hx, hAX⟩
@@ -185,21 +186,21 @@ theoremₛ rw_successor_local_l (hKP) {C U R V S} (hC hc hU hu hR) (h : Rw_succe
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ Rw_successor_cert_d B U R V S ∧
       (∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem V T) ∧
       (∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem S T) := by
-  obtain_dep ⟨A, Q, ha, P, hp, hf⟩ := h
-  obtain_dep ⟨hAC, haT, hQ⟩ := fillₛ rw_adjoin_local_l via []
-  obtain_dep ⟨X, hXC, hx, _, hAX⟩ := rd_bounded_enclosed_l hKP hC hAC haT hAC (fun _ h => h)
-  obtain_dep ⟨D, hDC, hdT, hd, hV, hS⟩ := rw_fold_local_l hKP hC hc hAC haT rd_menu_l hp hQ ⟨X, hXC, hx, hAX⟩ hQ hf
-  obtain_dep ⟨Y, E, hy, he, ha, hq⟩ := ha
+  haveₛ⟨A, Q, ha, P, hp, hf⟩ := h
+  haveₛ⟨hAC, haT, hQ⟩ := rw_adjoin_local_l via []
+  haveₛ⟨X, hXC, hx, _, hAX⟩ := rd_bounded_enclosed_l hKP hC hAC haT hAC (fun _ h => h)
+  haveₛ⟨D, hDC, hdT, hd, hV, hS⟩ := rw_fold_local_l hKP hC hc hAC haT rd_menu_l hp hQ ⟨X, hXC, hx, hAX⟩ hQ hf
+  haveₛ⟨Y, E, hy, he, ha, hq⟩ := ha
   have hYC := hC .pair U U U hU hU hU Y hy
   have hEC := hC .diff U U U hU hU hU E (fun x => iff_of_false (he x) (fun h => h.2 h.1))
   haveₛ hPC := rw_domain_closed_l via []
   haveₛ hA := rd_transitive_enclosed_l via [hAC]
   have hP := rd_triples_enclosed_l hKP hC hAC haT hPC (by
-    intro p hpP; obtain_dep ⟨a, ha, b, hb, c, hc, h⟩ := (hp p).mp hpP; exact_pack ⟨a, b, c, ha, hb, hc, h⟩)
-  obtain_dep ⟨Y', hyC, hyT, _, hYY'⟩ := rd_bounded_enclosed_l hKP hC hAC haT hYC (fun x hx => (ha x).mpr (Or.inr hx))
-  obtain_dep ⟨E', heC, heT, _, hEE'⟩ := rd_bounded_enclosed_l hKP hC hAC haT hEC (fun x hx => (he x hx).elim)
+    intro p hpP; haveₛ⟨a, ha, b, hb, c, hc, h⟩ := (hp p).mp hpP; exact_pack ⟨a, b, c, ha, hb, hc, h⟩)
+  haveₛ⟨Y', hyC, hyT, _, hYY'⟩ := rd_bounded_enclosed_l hKP hC hAC haT hYC (fun x hx => (ha x).mpr (Or.inr hx))
+  haveₛ⟨E', heC, heT, _, hEE'⟩ := rd_bounded_enclosed_l hKP hC hAC haT hEC (fun x hx => (he x hx).elim)
   haveₛ hD := rd_transitive_enclosed_l via [hDC]
-  obtain_dep ⟨B, hBC, hbT, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [A, Q, P, Y, E, D] (by
+  haveₛ⟨B, hBC, hbT, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [A, Q, P, Y, E, D] (by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with h | h | h | h | h | h
     · exact h ▸ hA
@@ -232,7 +233,7 @@ theoremₛ rw_successor_absolute_l (hKP) .. (hC hc) (hn : Nonempty {x : M.Domain
   constructor
   · rintro ⟨B, h⟩; exact rw_successor_cert_sound_l h
   · intro h
-    obtain_dep ⟨B, hBC, _, hb, _⟩ := fillₛ rw_successor_local_l via [U.property]
+    haveₛ⟨B, hBC, _, hb, _⟩ := rw_successor_local_l via [U.property]
     exact ⟨⟨B, hBC⟩, hb⟩
 
 end YesMetaZFC.SetTheory.InnerModel

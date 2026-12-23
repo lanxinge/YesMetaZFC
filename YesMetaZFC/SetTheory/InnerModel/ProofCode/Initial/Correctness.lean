@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Parser.Names
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Bounding
 /-! # 初段计算的统一候选集合与有界切片 -/
@@ -13,17 +14,17 @@ noncomputable defₛ Pi_box_d (a ω C B : M.Domain) : Prop := ∃ S P, M.Success
 
 theoremₛ pi_box_exists_l (hKP : M.Models KP) (a ω C) : ∃ B, Pi_box_d a ω C B := by
   obtainₛ S, hs := ⟪succₛ(a)⟫
-  obtain_dep ⟨P, hp⟩ := rd_fun_exists_l hKP .prod ω C ω
-  obtain_dep ⟨B, hb⟩ := rd_fun_exists_l hKP .prod S P S
+  haveₛ⟨P, hp⟩ := rd_fun_exists_l hKP .prod ω C ω
+  haveₛ⟨B, hb⟩ := rd_fun_exists_l hKP .prod S P S
   balance via []
 
 theoremₛ pi_box_mem_l (hE : Extensional M) {a ω C B} (hb : Pi_box_d a ω C B) (v : M.Domain) :
     M.mem v B ↔ ∃ b, (M.mem b a ∨ b = a) ∧ ∃ n, M.mem n ω ∧ ∃ c, M.mem c C ∧ Rd_triple_d v b n c := by
-  obtain_dep ⟨S, P, hs, hp, hb⟩ := hb
+  haveₛ⟨S, P, hs, hp, hb⟩ := hb
   constructor
   · intro hv
-    obtain_dep ⟨b, p, hbS, hpP, hv⟩ := (hb v).mp hv
-    obtain_dep ⟨n, c, hn, hc, hp⟩ := (hp p).mp hpP
+    haveₛ⟨b, p, hbS, hpP, hv⟩ := (hb v).mp hv
+    haveₛ⟨n, c, hn, hc, hp⟩ := (hp p).mp hpP
     exact_pack ⟨b, ((hs b).mp hbS).imp_right (hE.eq_of_same_members _ _), n, hn, c, hc, p, hp, hv⟩
   · rintro ⟨b, hbS, n, hn, c, hc, p, hp', hv⟩
     exact (hb v).mpr ⟨b, p, (hs b).mpr (hbS.imp_right (fun (he : b = a) => he ▸ (fun _ => Iff.rfl))),
@@ -33,12 +34,12 @@ theoremₛ pi_box_family_l (hE) ..
     (ha : M.IsOrdinal a) (hω : Omega0_d ω) (hb) :
     ∀ v, M.mem v B → ∃ b n c, Rd_triple_d v b n c ∧ M.IsOrdinal b ∧ KP.N0_d n ∧ M.mem c C := by
   intro v hv
-  obtain_dep ⟨b, hb, n, hn, c, hc, hv⟩ := (pi_box_mem_l hE hb v).mp hv
+  haveₛ⟨b, hb, n, hn, c, hc, hv⟩ := (pi_box_mem_l hE hb v).mp hv
   exact_pack ⟨b, n, c, hv, hb.elim ha.mem (fun he => he.symm ▸ ha), hω.2 n hn, hc⟩
 
 theoremₛ pi_box_contains_l (hM : M.Models KPi) {w a h c ω C B}
     (hw : Pn_name_d w a h c) (hω) (hc : Rd_closure_d a C) (hb) : M.mem w B := by
-  obtain_dep ⟨R, hr, hcR⟩ := hw.2.2.2.2
+  haveₛ⟨R, hr, hcR⟩ := hw.2.2.2.2
   have he := rd_closure_unique_l hM hr hc; subst R
   exact (pi_box_mem_l (KPi.models_iff_l.mp hM).1.1 hb w).mpr
     ⟨a, Or.inr rfl, h, KPi.n0_in_inductive_l hM hω.1 hw.2.2.1, c, hcR, hw.1⟩
@@ -46,7 +47,7 @@ theoremₛ pi_box_contains_l (hM : M.Models KPi) {w a h c ω C B}
 theoremₛ pi_box_predecessor_l (hM) {w a h c ω C B v}
     (hw hω hc hb)
     (hv : Pn_valid_d v) (hlt : Pn_lt_d v w) : M.mem v B := by
-  obtain_dep ⟨b, n, d, hp, _, hn, _, R, hr, hd⟩ := hv
+  haveₛ⟨b, n, d, hp, _, hn, _, R, hr, hd⟩ := hv
   have hba : M.mem b a ∨ b = a := ((pn_lt_iff_l hp hw.1).mp hlt).elim Or.inl (fun h => Or.inr h.1)
   have sub : M.MemberSubset b a := fun x hx => hba.elim (fun hb => hw.2.1.transitive b hb x hx) (fun he => he ▸ hx)
   exact (pi_box_mem_l (KPi.models_iff_l.mp hM).1.1 hb v).mpr
@@ -68,7 +69,7 @@ theoremₛ pi_slice_sat_l (hM) {w X I} (hw : Pn_valid_d w) (hx : ∀ v, M.mem v 
   simp only [pi_test_sat_l, pn_lt_sat_l (KPi.models_iff_l.mp hM).1]; rfl
 theoremₛ pi_slice_exists_l (hM) {w X} (hw hx) :
     ∃ I, pi_slice_s.schema.denote (rd_seed_env_l w) X I := by
-  obtain_dep ⟨I, hi⟩ := pn_initial_in_l hM hx hw
+  haveₛ⟨I, hi⟩ := pn_initial_in_l hM hx hw
   exact ⟨I, (pi_slice_sat_l hM hw hx).mpr hi⟩
 
 noncomputable defₛ Pi_wit_d (φ : S1_binary 1) (a x y W : M.Domain) : Prop := φ.matrix_binary.toBinarySchema.denote ((rd_seed_env_l a).push x) y W
@@ -141,10 +142,10 @@ theoremₛ pi_initial_build_l (hKP : M.Models KP) (ρ : Env M 0) (w I) :
       ⟨S, P, hs, hp, hb⟩, (pi_wit_value_l pg_filter_s C B D).mp ⟨Wd, hd⟩, hwD,
       (pi_wit_value_l pi_slice_s w D I).mp ⟨Wi, hi⟩⟩
   · rintro ⟨a, h, c, ω, C, B, D, hw, ha, hω, hr, ⟨S, P, hs, hp, hb⟩, hd, hwD, hi⟩
-    obtain_dep ⟨Wr, hr⟩ := (rd_closure_s.sat_l ρ a C).mp ((rd_closure_sat_l hKP.1 ρ a C).mpr hr)
-    obtain_dep ⟨Wd, hd⟩ := (pi_wit_value_l pg_filter_s C B D).mpr hd
-    obtain_dep ⟨Wi, hi⟩ := (pi_wit_value_l pi_slice_s w D I).mpr hi
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [a, h, c, ω, C, S, P, B, D, Wr, Wd, Wi]
+    haveₛ⟨Wr, hr⟩ := (rd_closure_s.sat_l ρ a C).mp ((rd_closure_sat_l hKP.1 ρ a C).mpr hr)
+    haveₛ⟨Wd, hd⟩ := (pi_wit_value_l pg_filter_s C B D).mpr hd
+    haveₛ⟨Wi, hi⟩ := (pi_wit_value_l pi_slice_s w D I).mpr hi
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [a, h, c, ω, C, S, P, B, D, Wr, Wd, Wi]
     exact_pack ⟨T, a, (ht a (by simp)).2, h, (ht h (by simp)).2, c, (ht c (by simp)).2, ω, (ht ω (by simp)).2,
       C, (ht C (by simp)).2, S, (ht S (by simp)).2, P, (ht P (by simp)).2, B, (ht B (by simp)).2,
       D, (ht D (by simp)).2, Wr, (ht Wr (by simp)).2, Wd, (ht Wd (by simp)).2, Wi, (ht Wi (by simp)).2,
@@ -164,14 +165,14 @@ variable {M : Structure.{u}}
 noncomputable defₛ Pi_initial_d (w I : M.Domain) : Prop := Pn_valid_d w ∧ ∀ v, M.mem v I ↔ Pn_valid_d v ∧ Pn_lt_d v w
 
 theoremₛ pi_build_correct_l (hM : M.Models KPi) {w I : M.Domain} (hi : Pi_build_d w I) : Pi_initial_d w I := by
-  obtain_dep ⟨a, h, c, ω, C, B, D, hw, ha, hω, hc, hb, hd, hwD, hi⟩ := hi
+  haveₛ⟨a, h, c, ω, C, B, D, hw, ha, hω, hc, hb, hd, hwD, hi⟩ := hi
   have ht := rd_closure_transitive_l hM ha.transitive hc
   have family := pi_box_family_l (KPi.models_iff_l.mp hM).1.1 ha hω hb
   have hD := (pg_filter_sat_l hM ht family).mp hd
   have valid v hv := ((hD v).mp hv).2
   have hvw := valid w hwD
   have name : Pn_name_d w a h c := by
-    obtain_dep ⟨b, n, d, hp⟩ := hvw
+    haveₛ⟨b, n, d, hp⟩ := hvw
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hw hp.1
     exact hp
   have hI := (pi_slice_sat_l hM hvw valid).mp hi
@@ -180,16 +181,16 @@ theoremₛ pi_build_correct_l (hM : M.Models KPi) {w I : M.Domain} (hi : Pi_buil
     ⟨by balance [pi_box_predecessor_l, h.1, h.2] , h.1⟩, h.2⟩⟩
 
 theoremₛ pi_build_exists_l (hM) {w : M.Domain} (hw : Pn_valid_d w) : ∃ I, Pi_build_d w I := by
-  obtain_dep ⟨a, h, c, hn⟩ := hw
-  obtain_dep ⟨C, hc, _⟩ := hn.2.2.2.2
+  haveₛ⟨a, h, c, hn⟩ := hw
+  haveₛ⟨C, hc, _⟩ := hn.2.2.2.2
   obtainₛ ω from omega0_exists_l hM
-  obtain_dep ⟨B, hb⟩ := pi_box_exists_l (KPi.models_iff_l.mp hM).1 a ω C
+  haveₛ⟨B, hb⟩ := pi_box_exists_l (KPi.models_iff_l.mp hM).1 a ω C
   have ht := rd_closure_transitive_l hM hn.2.1.transitive hc
   have family := pi_box_family_l (KPi.models_iff_l.mp hM).1.1 hn.2.1 hω hb
-  obtain_dep ⟨D, hd⟩ := pg_filter_exists_l hM ht family
+  haveₛ⟨D, hd⟩ := pg_filter_exists_l hM ht family
   have hD := (pg_filter_sat_l hM ht family).mp hd
   have hwD := (hD w).mpr ⟨by balance [pi_box_contains_l] , a, h, c, hn⟩
-  obtain_dep ⟨I, hi⟩ := pi_slice_exists_l hM (show Pn_valid_d w from ⟨a, h, c, hn⟩) (fun v hv => ((hD v).mp hv).2)
+  haveₛ⟨I, hi⟩ := pi_slice_exists_l hM (show Pn_valid_d w from ⟨a, h, c, hn⟩) (fun v hv => ((hD v).mp hv).2)
   exact_pack ⟨I, a, h, c, ω, C, B, D, hn.1, hn.2.1, hω, hc, hb, hd, hwD, hi⟩
 
 theoremₛ pi_initial_unique_l (hE : Extensional M) {w I J : M.Domain} (hi : Pi_initial_d w I) (hj : Pi_initial_d w J) : I = J :=
@@ -202,7 +203,7 @@ theoremₛ pi_initial_sat_l (hM) (ρ : Env M 0) (w I) :
     pi_initial_s.schema.denote ρ w I ↔ Pi_initial_d w I := by
   rw [pi_initial_build_l (KPi.models_iff_l.mp hM).1]
   refine ⟨pi_build_correct_l hM, fun hi => ?_⟩
-  obtain_dep ⟨J, hj⟩ := pi_build_exists_l hM hi.1
+  haveₛ⟨J, hj⟩ := pi_build_exists_l hM hi.1
   exact pi_initial_unique_l (KPi.models_iff_l.mp hM).1.1 (pi_build_correct_l hM hj) hi ▸ hj
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedTags
 import YesMetaZFC.SetTheory.Card.CountablePair
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 对全部有限标签的一次性实际测度推前 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -33,9 +34,9 @@ theoremₛ Td_measure_pool_d.source_l {ω χ o L A J B γ S F U₀ Uₚ n s U}
     (fs : Fn0_d n A s) (src : Td_tag_source_d o F U₀ n s U) :
     ∃ X, M.IsFunctionSpace I X n B ∧ FilterZF.Maximal_d (ℳ := M) X U ∧ Ed_complete_d χ X U := by
   rcases src with ⟨rfl,rfl⟩ | entry
-  · obtain_dep ⟨X,hX,ultra,complete⟩ := pool.zero
+  · haveₛ⟨X,hX,ultra,complete⟩ := pool.zero
     exact ⟨X,hX,ultra,complete χ⟩
-  · obtain_dep ⟨l,X,_,_,_,fl,hX,ultra,complete,_,_⟩ := pool.measures s U entry
+  · haveₛ⟨l,X,_,_,_,fl,hX,ultra,complete,_,_⟩ := pool.measures s U entry
     have eq := (fn0_function_l (ZF.modelsKP Z) fl).2.1.eq Z.1 (fn0_function_l (ZF.modelsKP Z) fs).2.1
     balance via []
 
@@ -49,15 +50,15 @@ theoremₛ Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k 
       FilterZF.Maximal_d (ℳ := M) X U ∧ FilterZF.Maximal_d (ℳ := M) Y V ∧
       Ed_complete_d χ X U ∧ Ed_complete_d χ Y V := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨n,s,t,X,Y,U,f,index,hX,hY,src,map,push⟩ := r
+  haveₛ⟨n,s,t,X,Y,U,f,index,hX,hY,src,map,push⟩ := r
   have word₀ : M.IsFunctionSpace I X n B := fun x => (hX x).trans
     ⟨fn0_function_l kp,fn0_of_function_l kp⟩
   have word₁ : M.IsFunctionSpace I Y n P := fun x => (hY x).trans
     ⟨fn0_function_l kp,fn0_of_function_l kp⟩
-  obtain_dep ⟨X₀,word,ultra,complete⟩ := pool.source_l Z index.2.1 src
+  haveₛ⟨X₀,word,ultra,complete⟩ := pool.source_l Z index.2.1 src
   have e := Z.1.eq_of_same_members X₀ X fun x => (word x).trans (word₀ x).symm
   subst X₀
-  obtain_dep ⟨V',push',ultra'⟩ := ed_push_measure_l Z ultra map.2
+  haveₛ⟨V',push',ultra'⟩ := ed_push_measure_l Z ultra map.2
   have eq := Z.1.eq_of_same_members V' V fun x => (push' x).trans (push x).symm
   exact_pack ⟨n,s,t,X,Y,U,f,index,word₀,word₁,src,map,push,ultra,eq ▸ ultra',
     complete,by balance [ed_push_complete_l, ultra.1, map.2]⟩
@@ -72,7 +73,7 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
     (pool : Td_measure_pool_d Z ω χ o L' L J B γ S F U₀ Uₚ) :
     ∃ K G U_t, Td_tag_measure_pool_d Z ω o L A B P T F U₀ K G U_t := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨U,words⟩ := ZF.fseq_space_exists_l I Z hw A
+  haveₛ⟨U,words⟩ := ZF.fseq_space_exists_l I Z hw A
   obtainₛ Q, prod := ⟪T × U⟫ using I
   haveₛ qsmall := ZF.countable_product_l via [ZF.countable_fseq_l I Z hw tag words]
   obtainₛ K, sep := ⟪k ∈ Q | ∃ n s t, n ∈ ω ∧ s ∈ T ∧ Td_tag_index_d(n, L, A, k, s, t)⟫
@@ -82,31 +83,31 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
     exact ⟨(prod k).mpr ⟨s,sT,t,(words t).mpr ⟨n,nw,fn0_function_l kp h.2.2⟩,h.1⟩,
       ⟨n,s,t,nw,sT,h⟩⟩
   obtainₛ e, ei := ⟪K ↪ Q⟫ using I via (fun k hk => ((sep k).mp hk).1)
-  obtain_dep ⟨j,ji⟩ := qsmall
+  haveₛ⟨j,ji⟩ := qsmall
   obtainₛ l, ksmall := ⟪j ∘ e⟫
   let η : Env M 7 := ⟨fun i => [U₀,F,P,B,A,L,o].get i,fun _ => o⟩
   let φ : BinarySchema 7 := {code := closedₛ set! (V k z F P B A L o) ⟪
     ⌜td_tag_push_row_m⌝ₚ(o, L, A, B, P, F, z, k, V)⟫}
   have read k V : φ.denote η k V ↔ Td_tag_push_row_d o L A B P F U₀ k V := readₛ td_tag_push_row_sat_l Z.1 ..
-  obtain_dep ⟨C',G,fn,graph⟩ := ZFC.collect_choice_l I CM φ η K (by
+  haveₛ⟨C',G,fn,graph⟩ := ZFC.collect_choice_l I CM φ η K (by
     intro k hk
-    obtain_dep ⟨n,s,t,nw,sT,index⟩ := (domain k).mp hk
+    haveₛ⟨n,s,t,nw,sT,index⟩ := (domain k).mp hk
     have source : ∃ U, Td_tag_source_d o F U₀ n s U := by
       classical
       by_cases eq : n = o
       · exact ⟨U₀,.inl ⟨eq,rfl⟩⟩
       · chaseₛ [fib.function] at s as ⟨R,_,sR⟩
-        obtain_dep ⟨l,_,_,fl,_,hit⟩ := fib.section_at s R sR
+        haveₛ⟨l,_,_,fl,_,hit⟩ := fib.section_at s R sR
         have e := (fn0_function_l kp fl).2.1.eq Z.1 (fn0_function_l kp index.2.1).2.1
         subst l
         rcases hit with ⟨e,_⟩ | ⟨U,sU,_⟩
         · exact (eq e).elim
         · exact ⟨U,.inr sU⟩
-    obtain_dep ⟨U,src⟩ := source
-    obtain_dep ⟨X,hX,ultra,_⟩ := pool.source_l Z index.2.1 src
+    haveₛ⟨U,src⟩ := source
+    haveₛ⟨X,hX,ultra,_⟩ := pool.source_l Z index.2.1 src
     letₛ Y := ⟪n ⟶ P⟫ using I
-    obtain_dep ⟨f,map⟩ := td_tag_map_l Z pair index.2.2 hX hY
-    obtain_dep ⟨V,push,_⟩ := ed_push_measure_l Z ultra map.2
+    haveₛ⟨f,map⟩ := td_tag_map_l Z pair index.2.2 hX hY
+    haveₛ⟨V,push,_⟩ := ed_push_measure_l Z ultra map.2
     exact ⟨V,(read k V).mpr ⟨n,s,t,X,Y,U,f,index,
       fun x => (hX x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun x => (hY x).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,src,map,push⟩⟩)
@@ -115,7 +116,7 @@ theoremₛ td_tag_measure_pool_l (CM : M.Models ZFC)
     ⟨fn.1,fn.2.1,fun k hk => (fn.2.2 k hk).imp fun V h => ⟨(range V).mpr ⟨k,h.2⟩,h.2⟩⟩
   have sur : M.IsSetSurjectiveOnto I G K U_t := fun V hV =>
     ((range V).mp hV).imp fun k h => ⟨by chaseₛ,h⟩
-  obtain_dep ⟨j',ji'⟩ := ZFC.surjection_bound_l I CM f sur
+  haveₛ⟨j',ji'⟩ := ZFC.surjection_bound_l I CM f sur
   exact_pack ⟨K,G,U_t,domain,f,range,by balance [ZF.exists_compositionInjection] ,
     fun k V h => (read k V).mp (graph k V h)⟩
 
@@ -127,9 +128,9 @@ theoremₛ Td_tag_measure_pool_d.members_l
     ∃ n Y, M.mem n ω ∧ M.IsFunctionSpace I Y n P ∧
       FilterZF.Maximal_d (ℳ := M) Y V ∧ Ed_complete_d χ Y V := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨k,kV⟩ := (tab.range V).mp hV
-  obtain_dep ⟨m,r,v,mw,_,j⟩ := (tab.domain k).mp (by chaseₛ [tab.function])
-  obtain_dep ⟨n,s,t,X,Y,U,f,i,_,y,_,_,_,_,ultra,_,complete⟩ := (tab.row k V kV).measure_l Z old
+  haveₛ⟨k,kV⟩ := (tab.range V).mp hV
+  haveₛ⟨m,r,v,mw,_,j⟩ := (tab.domain k).mp (by chaseₛ [tab.function])
+  haveₛ⟨n,s,t,X,Y,U,f,i,_,y,_,_,_,_,ultra,_,complete⟩ := (tab.row k V kV).measure_l Z old
   have eq := (kpair_injective_l M i.1 j.1).1
   subst r
   have e := (fn0_function_l kp i.2.1).2.1.eq Z.1 (fn0_function_l kp j.2.1).2.1
@@ -153,20 +154,20 @@ private theoremₛ td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s 
       intro p
       refine iff_of_false ?_ (empty p)
       intro hp
-      obtain_dep ⟨i,b,pr⟩ := ((words x).mp hx).1.1 p hp
+      haveₛ⟨i,b,pr⟩ := ((words x).mp hx).1.1 p hp
       exact empty i (((words x).mp hx).input_mem_of_pairMember ⟨p,pr,hp⟩)
     intro D dx
     obtainₛ E, law := ⟪a ∈ Y | ∃ b ∈ D, b ⊆ a⟫
     refine ⟨E,law,⟨?_,?_⟩⟩
     · intro dU
-      obtain_dep ⟨b,bD⟩ := u.2.1 D dU
+      haveₛ⟨b,bD⟩ := u.2.1 D dU
       have oD := only b (dx b bD) ▸ bD
       have whole := Z.1.eq_of_same_members E Y fun a =>
         (law a).trans ⟨And.left, fun ay => ⟨ay,o,oD,fun x hx => (empty x hx).elim⟩⟩
       exact whole.symm ▸ v.1.2.1
     · intro eV
-      obtain_dep ⟨a,aE⟩ := v.2.1 E eV
-      obtain_dep ⟨_,b,bD,_⟩ := (law a).mp aE
+      haveₛ⟨a,aE⟩ := v.2.1 E eV
+      haveₛ⟨_,b,bD,_⟩ := (law a).mp aE
       have whole := Z.1.eq_of_same_members D X fun x =>
         ⟨dx x,fun xX => (only b (dx b bD)).trans (only x xX).symm ▸ bD⟩
       exact whole.symm ▸ u.1.2.1
@@ -193,10 +194,10 @@ theoremₛ Td_tag_measure_pool_d.project_l
         (∀ y, M.mem y E ↔ M.mem y Y ∧ ∃ r, M.mem r D ∧ M.MemberSubset r y) ∧
         (M.mem D V ↔ M.mem E W) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨n',s',a',D,X,U,f,i',d,x,src,tag,push,u,_,_,_⟩ := (tab.row k V kV).measure_l Z pool
-  obtain_dep ⟨m',t',b',E,Y,U',g,j',e,y,dst,tag',push',v,_,_,_⟩ := (tab.row l W lW).measure_l Z pool
-  obtain_dep ⟨es,ea⟩ := kpair_injective_l M i'.1 i.1
-  obtain_dep ⟨et,eb⟩ := kpair_injective_l M j'.1 j.1
+  haveₛ⟨n',s',a',D,X,U,f,i',d,x,src,tag,push,u,_,_,_⟩ := (tab.row k V kV).measure_l Z pool
+  haveₛ⟨m',t',b',E,Y,U',g,j',e,y,dst,tag',push',v,_,_,_⟩ := (tab.row l W lW).measure_l Z pool
+  haveₛ⟨es,ea⟩ := kpair_injective_l M i'.1 i.1
+  haveₛ⟨et,eb⟩ := kpair_injective_l M j'.1 j.1
   subst s' a' t' b'
   have en := (fn0_function_l kp i'.2.1).2.1.eq Z.1 (fn0_function_l kp i.2.1).2.1
   have em := (fn0_function_l kp j'.2.1).2.1.eq Z.1 (fn0_function_l kp j.2.1).2.1

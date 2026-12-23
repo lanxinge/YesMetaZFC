@@ -59,7 +59,7 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
     (ma : Smem_d I a A S) (embed : Smap_d I ω c a X A π) :
     ∃ o α T Q G P, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf α o ∧
       Wi_state_d I ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
-  obtain_dep ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
+  haveₛ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
   have one i (hi : M.mem i α) : i = o := ((hα i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
   letₛ P := ⟪α ↦ π ∈ ({π} as D)⟫ using I via (hD π).mpr rfl with pf, ps
   have code {i d} (hd : Rd_entry_d i d Q) : d = c := by
@@ -70,7 +70,7 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
   · intro i j hj hij
     exact (ho i (one j hj ▸ hij)).elim
   · intro i d Y W hd pair
-    obtain_dep ⟨eq, _⟩ := kpair_injective_l M (code hd ▸ pair) mx.1.1
+    haveₛ⟨eq, _⟩ := kpair_injective_l M (code hd ▸ pair) mx.1.1
     balance [eq.symm]
   · chaseₛ
   · balance via [tree.diagram]
@@ -99,8 +99,8 @@ theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List L
   have recover {i b : M.Domain} (ib : Rd_entry_d i b Q) :
       ∃ X W K, Smem_d I b X W ∧ Ep_source_d I ω ω K X W ∧
         Rd_entry_d b b π ∧ Rd_entry_d X X π ∧ ∀ x, M.mem x X → Rd_entry_d x x π := by
-    obtain_dep ⟨X,W,K,model,source⟩ := state.sources i b ib
-    obtain_dep ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
+    haveₛ⟨X,W,K,model,source⟩ := state.sources i b ib
+    haveₛ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) qq state.diagram.model_function ib
     exact_pack ⟨X,W,K,model,source,(fillₛ h.model_fixed_l via [source.transitive, state.count i b X W ib model.1.1])⟩
   have eq := h.function_fixed_l hZF hw qq state.diagram.model_function
@@ -109,17 +109,17 @@ theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List L
   have eg := h.function_fixed_l hZF hw gg state.diagram.map_function (by
     intro p f pf
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
-    obtain_dep ⟨i,j,pair⟩ := state.diagram.order.relation p hp
+    haveₛ⟨i,j,pair⟩ := state.diagram.order.relation p hp
     have bounds := state.diagram.order.bound i j ⟨p,pair,hp⟩
     balance [h.pair_fixed_l]) (by
     intro p f f₀ pf ff
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
-    obtain_dep ⟨i,j,pair⟩ := state.diagram.order.relation p hp
+    haveₛ⟨i,j,pair⟩ := state.diagram.order.relation p hp
     have bounds := state.diagram.order.bound i j ⟨p,pair,hp⟩
-    obtain_dep ⟨b,ib⟩ := (state.diagram.model_domain i).mp bounds.1
-    obtain_dep ⟨e,je⟩ := (state.diagram.model_domain j).mp bounds.2
-    obtain_dep ⟨X,W,_,model,_,_,_,points⟩ := recover ib
-    obtain_dep ⟨Y,Z,_,target,_,_,_,points'⟩ := recover je
+    haveₛ⟨b,ib⟩ := (state.diagram.model_domain i).mp bounds.1
+    haveₛ⟨e,je⟩ := (state.diagram.model_domain j).mp bounds.2
+    haveₛ⟨X,W,_,model,_,_,_,points⟩ := recover ib
+    haveₛ⟨Y,Z,_,target,_,_,_,points'⟩ := recover je
     haveₛ map := state.diagram.elementary .. ⟨p,pair,pf⟩ ib je model.1 target.1
     have ef := h.function_fixed_l hZF hw ff map.1.1.1
       (fun x y xy => points x (by chaseₛ))
@@ -139,26 +139,26 @@ theoremₛ wi_reflected_returns_l .. {Φ}
   have nat := h.map.natural_l hZF hw h.transitive vt h.model h.target hω
   have inside i (hi : M.mem i n) := hw.transitive (ZF.modelsKP hZF) n hn i hi
   haveₛ model := h.map.smdl_preimage_l via [hw, h.transitive, vt, h.model, h.target, state.returns.model]
-  obtain_dep ⟨j,embed,cut⟩ := fillₛ h.restrict_l via [state.returns.model]
-  obtain_dep ⟨fn,dom⟩ := h.map.function_preimage_l hZF hw h.transitive vt h.model h.target
+  haveₛ⟨j,embed,cut⟩ := h.restrict_l via [state.returns.model]
+  haveₛ⟨fn,dom⟩ := h.map.function_preimage_l hZF hw h.transitive vt h.model h.target
     (nat n hn) hh state.returns.function state.returns.domain
   have fixed {i b X W : M.Domain} (ib : Rd_entry_d i b Q) (mx : Smdl_d I b X W) :
       Rd_entry_d X X π ∧ ∀ x, M.mem x X → Rd_entry_d x x π := by
-    obtain_dep ⟨Y,Z,K,my,src⟩ := state.sources i b ib
+    haveₛ⟨Y,Z,K,my,src⟩ := state.sources i b ib
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I my.1 mx
-    obtain_dep ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
+    haveₛ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) qq state.diagram.model_function ib
     exact (fillₛ h.model_fixed_l via [src.transitive, state.count i b Y Z ib my.1.1]).2
   have image {i f : M.Domain} (edge : Rd_entry_d i f H) :
       ∃ f', Rd_entry_d f f' π ∧ Rd_entry_d i f' H' := by
-    obtain_dep ⟨p,pair,hp⟩ := edge
+    haveₛ⟨p,pair,hp⟩ := edge
     have hf := (pair.mem_l M h.transitive (h.transitive H (by chaseₛ [h.map.1.1]) p hp)).2
     chaseₛ [h.map.1] at f as ⟨f',_,ff⟩
     exact ⟨f',ff,(h.map.entry_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((dom i).mpr ⟨f,⟨p,pair,hp⟩⟩))) ff hh).mp ⟨p,pair,hp⟩⟩
   have returns {i f b X W : M.Domain} (ir : Rd_entry_d i f H) (ib : Rd_entry_d i b Q)
       (mx : Smdl_d I b X W) : Smap_d I ω b a X A f := by
-    obtain_dep ⟨f',ff,ir'⟩ := image ir
+    haveₛ⟨f',ff,ir'⟩ := image ir
     haveₛ next := state.returns.elementary via []
     have fix := fixed ib mx
     have actual := fn0_function_l (ZF.modelsKP hZF)
@@ -170,11 +170,11 @@ theoremₛ wi_reflected_returns_l .. {Φ}
   refine ⟨model,fn,dom,fun _ _ _ _ _ ir ib mx => returns ir ib mx,?_⟩
   intro i l g p q edge ip lq x y z xy yz
   have bounds := state.diagram.order.bound i l (state.diagram.map_bound_l hZF edge)
-  obtain_dep ⟨b,X,W,ib,mx⟩ := state.diagram.model_l hZF bounds.1
-  obtain_dep ⟨e,Y,Z,le,my⟩ := state.diagram.model_l hZF bounds.2
+  haveₛ⟨b,X,W,ib,mx⟩ := state.diagram.model_l hZF bounds.1
+  haveₛ⟨e,Y,Z,le,my⟩ := state.diagram.model_l hZF bounds.2
   haveₛ arrow := state.diagram.elementary via []
-  obtain_dep ⟨p',pp,ip'⟩ := image ip
-  obtain_dep ⟨q',qq',lq'⟩ := image lq
+  haveₛ⟨p',pp,ip'⟩ := image ip
+  haveₛ⟨q',qq',lq'⟩ := image lq
   have hz := (returns lq le my).1.1.output_mem_of_pairMember yz
   chaseₛ [h.map.1] at z as ⟨z',_,zz⟩
   have target := (h.map.entry_l hZF hw h.transitive vt h.model h.target
@@ -209,7 +209,7 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
     ∃ P', Wi_state_d I ω β U Q' G' a A S P' ∧
       ∀ i f, Rd_entry_d i f P' ↔ Rd_entry_d i f P ∨ i = α ∧ f = σ := by
   have no := KP.mem_irrefl_d (ZF.modelsKP hZF) α
-  obtain_dep ⟨P', pf, ps⟩ := Structure.IsSequenceOfLength.exists_append (value := σ) (ZF.modelsKP hZF) I
+  haveₛ⟨P', pf, ps⟩ := Structure.IsSequenceOfLength.exists_append (value := σ) (ZF.modelsKP hZF) I
     ⟨h.diagram.order.ordinal, h.returns.function, h.returns.domain⟩ diagram.order.ordinal hβ
   have old i f (hi : M.mem i α) : Rd_entry_d i f P' ↔ Rd_entry_d i f P := (ps i f).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hi)).elim), Or.inl⟩
@@ -227,7 +227,7 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
   · intro i d X R hd pair
     rcases (qs i d).mp hd with hd | ⟨_, rfl⟩
     · balance [h.count]
-    · obtain_dep ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
+    · haveₛ⟨eq, _⟩ := kpair_injective_l M pair mn.1.1
       balance [eq.symm]
   · intro i f d X R hf hd mx
     rcases (ps i f).mp hf with hf | ⟨ei, ef⟩
@@ -282,9 +282,9 @@ theoremₛ Wi_extension_d.keep_l {ω α T Q G a A S P β Q' G' P'}
 theoremₛ Wi_history_d.at_l {ω a A S α D H i T Q G P}
     (h : Wi_history_d hZF ω a A S α D H) (hi : Wi_at_d H i T Q G P) :
     ∃ β, M.SuccessorOf β i ∧ Wi_state_d I ω β T Q G a A S P := by
-  obtain_dep ⟨s, hs, pack⟩ := hi
-  obtain_dep ⟨β, T₀, Q₀, G₀, P₀, hβ, pack₀, state⟩ := h.rows i s hs
-  obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pack₀.unique_l pack
+  haveₛ⟨s, hs, pack⟩ := hi
+  haveₛ⟨β, T₀, Q₀, G₀, P₀, hβ, pack₀, state⟩ := h.rows i s hs
+  haveₛ⟨rfl, rfl, rfl, rfl⟩ := pack₀.unique_l pack
   balance via []
 
 theoremₛ Wi_history_d.restrict_l {ω a A S α D H β J}
@@ -318,7 +318,7 @@ theoremₛ wi_keep_outer_l
     let ρ : Env N 3 := ⟨fun k => [a,b,f].get k,fun _ => a⟩
     transferₛ via model
   have bounds {a b : M.Domain} {f : N.Domain} (edge : Rd_entry_d a b f.val) : M.mem a P ∧ M.mem b P := by
-    obtain_dep ⟨p,pair,hp⟩ := edge
+    haveₛ⟨p,pair,hp⟩ := edge
     exact pair.mem_l M trans (trans _ f.property p hp)
   have move {f g : N.Domain} (preserve : ∀ a b : N.Domain, Rd_entry_d a b f → Rd_entry_d a b g)
       {a b : M.Domain} (edge : Rd_entry_d a b f.val) : Rd_entry_d a b g.val := by
@@ -334,7 +334,7 @@ theoremₛ wi_keep_outer_l
   let p₀ : N.Domain := ⟨p,bound.1⟩
   let f₀ : N.Domain := ⟨f,bound.2⟩
   have pp : KPair_d N p₀ i₀ j₀ := by transferₛ from pair via model
-  obtain_dep ⟨q,qp,qf⟩ := keep.2.1 i₀ j₀ f₀ ⟨p₀,pp,(entry p₀ f₀ G).mpr pf⟩
+  haveₛ⟨q,qp,qf⟩ := keep.2.1 i₀ j₀ f₀ ⟨p₀,pp,(entry p₀ f₀ G).mpr pf⟩
   exact ⟨q.val, by transferₛ from qp via model, (entry q f₀ G').mp qf⟩
 
 end

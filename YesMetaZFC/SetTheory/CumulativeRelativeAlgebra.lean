@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.CumulativeRelative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对秩层的传递性与唯一性
 
@@ -14,7 +15,7 @@ include hZF
 
 omit hZF in
 theoremₛ Vr_d.ordinal_l {Z α V} (h : Vr_d Z α V) (hV : M.mem V Z) : M.IsOrdinal α := by
-  obtain_dep ⟨_, _, _, _, cert⟩ := h
+  haveₛ⟨_, _, _, _, cert⟩ := h
   exact (cert V hV).1
 
 omit hZF in
@@ -27,9 +28,8 @@ theoremₛ vc_transitive_l {Z α V B F} (hZ : M.TransitiveSet Z) (hV)
       (eqn : ∀ t, M.mem t Z → Vc_step_d β B F W t) : M.TransitiveSet W := by
     intro x hx y hy
     have hyZ := hZ x (hZ W hW x hx) y hy
-    obtain_dep ⟨γ, hγ, U, hU, hγU, xu⟩ := (eqn x (hZ W hW x hx)).mp hx
-    obtain_dep ⟨δ, hδ, T, hT, hδT, yt⟩ :=
-      ((cert y hyZ).2.2.1 γ (sub γ hγ) U hU hγU).mp (xu y hy)
+    haveₛ⟨γ, hγ, U, hU, hγU, xu⟩ := (eqn x (hZ W hW x hx)).mp hx
+    haveₛ⟨δ, hδ, T, hT, hδT, yt⟩ := ((cert y hyZ).2.2.1 γ (sub γ hγ) U hU hγU).mp (xu y hy)
     exact (eqn y hyZ).mpr ⟨δ, hβ.transitive γ hγ δ hδ, T, hT, hδT, yt⟩
   exact ⟨step α V ho (fun _ h => h) hV (fun t ht => (cert t ht).2.2.2),
     fun β hβ W hw => step β W (ho.mem hβ) (ho.transitive β hβ)
@@ -37,16 +37,16 @@ theoremₛ vc_transitive_l {Z α V B F} (hZ : M.TransitiveSet Z) (hV)
 
 omit hZF in
 theoremₛ Vr_d.transitive_l .. (hZ hV h) : M.TransitiveSet V := by
-  obtain_dep ⟨_, _, hB, _, cert⟩ := h
+  haveₛ⟨_, _, hB, _, cert⟩ := h
   exact (vc_transitive_l hZ hV hB cert).1
 
 /-- 相对 Vα 仍包含 α 的全部序数；这里只用给定历史，不要求载体满足 ZF。 -/
 theoremₛ Vr_d.ordinal_subset_l .. (hZ hV h) : M.MemberSubset α V := by
-  obtain_dep ⟨B, F, _, hF, cert⟩ := h
+  haveₛ⟨B, F, _, hF, cert⟩ := h
   have ho := (cert V hV).1
   have hf := (cert V hV).2.1
   have domain β (hβ : M.mem β α) : M.mem β Z := by
-    obtain_dep ⟨W, _, p, hp, hpf⟩ := hf.2.1 β hβ
+    haveₛ⟨W, _, p, hp, hpf⟩ := hf.2.1 β hβ
     exact (hp.mem_l M hZ (hZ F hF p hpf)).1
   let ρ := envₛ[α, F]
   let φ : UnarySchema 2 := { code := closedₛ set! (x z R) ⟪x ∈ z → ∀ y, ⌜rd_entry0_m⌝ₚ(x, y, R) → x ⊆ y⟫ }
@@ -70,7 +70,7 @@ theoremₛ Vr_d.ordinal_subset_l .. (hZ hV h) : M.MemberSubset α V := by
     内部幂集可能只读到部分子集，向上的包含仍逐层成立。 -/
 theoremₛ Vr_d.subset_l {Z α U V} (tr : M.TransitiveSet Z) (uZ : M.mem U Z)
     (rel : Vr_d Z α U) (rank : V_d I α V) : M.MemberSubset U V := by
-  obtain_dep ⟨B,F,bZ,_,cert⟩ := rel
+  haveₛ⟨B,F,bZ,_,cert⟩ := rel
   have fn := (cert U uZ).2.1
   have ord := v_ordinal_l I rank
   let ρ := envₛ[α, F]
@@ -86,8 +86,8 @@ theoremₛ Vr_d.subset_l {Z α U V} (tr : M.TransitiveSet Z) (uZ : M.mem U Z)
       (ih : ∀ γ, M.mem γ β → ∀ H L, Rd_entry_d γ H F → V_d I γ L → M.MemberSubset H L) :
       M.MemberSubset A W := by
     intro t ht
-    obtain_dep ⟨γ,hγ,H,_,edge,inH⟩ := (eqn t (tr A aZ t ht)).mp ht
-    obtain_dep ⟨L,low⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I br).mem hγ)
+    haveₛ⟨γ,hγ,H,_,edge,inH⟩ := (eqn t (tr A aZ t ht)).mp ht
+    haveₛ⟨L,low⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I br).mem hγ)
     exact (ZF.v_unfold_l I hZF br t).mpr ⟨γ,L,hγ,low,fun a ha => ih γ hγ H L edge low a (inH a ha)⟩
   have all β : φ.denote ρ β := ZF.mem_ind_l M hZF I φ ρ (fun β ih => (sat β).mpr fun hβ A W edge low =>
     have aB := (fn.bound_l edge).2
@@ -106,11 +106,11 @@ theoremₛ vc_step_eq_l {Z α β δ B C F G U U'} (hZ)
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨γ, hγ, A, _, hγA, hxA⟩ := (hu x (hZ U hU x hx)).mp hx
+    haveₛ⟨γ, hγ, A, _, hγA, hxA⟩ := (hu x (hZ U hU x hx)).mp hx
     chaseₛ [hg] at γ as ⟨A', hA', hγA'⟩
     exact (hv x (hZ U hU x hx)).mpr ⟨γ, hγ, A', hA', hγA', (fillₛ prev via []) ▸ hxA⟩
   · intro hx
-    obtain_dep ⟨γ, hγ, A', _, hγA', hxA'⟩ := (hv x (hZ U' hU' x hx)).mp hx
+    haveₛ⟨γ, hγ, A', _, hγA', hxA'⟩ := (hv x (hZ U' hU' x hx)).mp hx
     chaseₛ [hf] at γ as ⟨A, hA, hγA⟩
     exact (hu x (hZ U' hU' x hx)).mpr ⟨γ, hγ, A, hA, hγA, (fillₛ prev via []).symm ▸ hxA'⟩
 
@@ -139,8 +139,8 @@ theoremₛ vc_history_eq_l .. (hZ hf hg) (ho : M.IsOrdinal β) (sub : M.MemberSu
 
 theoremₛ Vr_d.compare_l {Z α β V W} (hZ hV) (hW : M.mem W Z) (h) (k : Vr_d Z β W)
     (sub) : M.MemberSubset W V ∧ (M.mem β α → M.mem W V) := by
-  obtain_dep ⟨B, F, hB, _, hc⟩ := h
-  obtain_dep ⟨C, G, hC, _, kc⟩ := k
+  haveₛ⟨B, F, hB, _, hc⟩ := h
+  haveₛ⟨C, G, hC, _, kc⟩ := k
   have hf := (hc V hV).2.1
   have hg := (kc W hW).2.1
   have all := vc_history_eq_l hZF hZ hf hg (kc W hW).1 sub
@@ -150,7 +150,7 @@ theoremₛ Vr_d.compare_l {Z α β V W} (hZ hV) (hW : M.mem W Z) (h) (k : Vr_d Z
       fun t ht => (kc t ht).2.2.1 δ hδ U (hg.bound_l hu).2 hu⟩)
   have member x (hx : M.mem x W) : M.mem x V := by
     have hxZ := hZ W hW x hx
-    obtain_dep ⟨δ, hδ, Q, _, hδQ, hxQ⟩ := ((kc x hxZ).2.2.2).mp hx
+    haveₛ⟨δ, hδ, Q, _, hδQ, hxQ⟩ := ((kc x hxZ).2.2.2).mp hx
     chaseₛ [hf] at δ as ⟨P, hP, hδP⟩
     exact ((hc x hxZ).2.2.2).mpr ⟨δ, sub δ hδ, P, hP, hδP, (all δ hδ P Q hδP hδQ).symm ▸ hxQ⟩
   refine ⟨member, fun hβ => ?_⟩
@@ -166,21 +166,21 @@ theoremₛ Vr_d.unique_l .. (hZ hV hW h) (k : Vr_d Z α W) : V = W :=
 /-- 极限相对秩层包含源中已有的配对；只提高有限个层号。 -/
 theoremₛ Vr_d.pair_mem_l {Z α V x y p} (hZ hV) (hv : Vr_d Z α V) (hα : M.IsLimitOrdinal α)
     (hx : M.mem x V) (hy : M.mem y V) (hpZ : M.mem p Z) (hp : Pair_d M p x y) : M.mem p V := by
-  obtain_dep ⟨B, F, _, _, cert⟩ := hv
+  haveₛ⟨B, F, _, _, cert⟩ := hv
   have fn := (cert V hV).2.1
   have hxZ := hZ V hV x hx
   have hyZ := hZ V hV y hy
-  obtain_dep ⟨β, hβ, P, hP, hβP, hxP⟩ := ((cert x hxZ).2.2.2).mp hx
-  obtain_dep ⟨γ, hγ, Q, hQ, hγQ, hyQ⟩ := ((cert y hyZ).2.2.2).mp hy
+  haveₛ⟨β, hβ, P, hP, hβP, hxP⟩ := ((cert x hxZ).2.2.2).mp hx
+  haveₛ⟨γ, hγ, Q, hQ, hγQ, hyQ⟩ := ((cert y hyZ).2.2.2).mp hy
   have joint : ∃ δ, M.mem δ α ∧ M.mem β δ ∧ M.mem γ δ := by
     rcases hα.1.wellOrder.linear.compare β hβ γ hγ with eq | lt | gt
-    · obtain_dep ⟨δ, hδ, hγδ⟩ := hα.2.2 γ hγ
+    · haveₛ⟨δ, hδ, hγδ⟩ := hα.2.2 γ hγ
       exact ⟨δ, hδ, hZF.1.eq_of_same_members β γ eq ▸ hγδ, hγδ⟩
-    · obtain_dep ⟨δ, hδ, hγδ⟩ := hα.2.2 γ hγ
+    · haveₛ⟨δ, hδ, hγδ⟩ := hα.2.2 γ hγ
       exact ⟨δ, hδ, (hα.1.mem hδ).transitive γ hγδ β lt, hγδ⟩
-    · obtain_dep ⟨δ, hδ, hβδ⟩ := hα.2.2 β hβ
+    · haveₛ⟨δ, hδ, hβδ⟩ := hα.2.2 β hβ
       exact ⟨δ, hδ, hβδ, (hα.1.mem hδ).transitive β hβδ γ gt⟩
-  obtain_dep ⟨δ, hδ, hβδ, hγδ⟩ := joint
+  haveₛ⟨δ, hδ, hβδ, hγδ⟩ := joint
   chaseₛ [fn] at δ as ⟨U, hU, hδU⟩
   have hxU := ((cert x hxZ).2.2.1 δ hδ U hU hδU).mpr ⟨β, hβδ, P, hP, hβP, hxP⟩
   have hyU := ((cert y hyZ).2.2.1 δ hδ U hU hδU).mpr ⟨γ, hγδ, Q, hQ, hγQ, hyQ⟩
@@ -188,7 +188,7 @@ theoremₛ Vr_d.pair_mem_l {Z α V x y p} (hZ hV) (hv : Vr_d Z α V) (hα : M.Is
     fun t ht => ((hp t).mp ht).elim (fun eq => eq ▸ hxU) (fun eq => eq ▸ hyU)⟩
 
 theoremₛ Vr_d.kpair_mem_l {Z α V x y p} (hZ hV hv hα hx hy hpZ) (hp : KPair_d M p x y) : M.mem p V := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := hp
+  haveₛ⟨s, t, hs, ht, hp⟩ := hp
   have hsZ := hZ p hpZ s ((hp s).mpr (Or.inl rfl))
   have htZ := hZ p hpZ t ((hp t).mpr (Or.inr rfl))
   have hsV := hv.pair_mem_l hZF hZ hV hα hx hx hsZ

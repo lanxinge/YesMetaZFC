@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreOperations
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由二元关系恢复派生测度的迹
 
@@ -45,17 +46,17 @@ theoremₛ dj_matrix_l {T f} (ok : M.IsOrdinal κ) (sq : M.IsCartesianProduct I 
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))) }
   have sat p : φ.toUnarySchema.denote ρ p ↔ Dj_matrix_d κ T f p := readₛ dj_matrix_sat_l Z.1 ..
-  obtain_dep ⟨R, rk, sep⟩ := qk.sep_l Z hw φ ρ (by rowₛ)
+  haveₛ⟨R, rk, sep⟩ := qk.sep_l Z hw φ ρ (by rowₛ)
   refine ⟨R, rk, fun p hp => ((sep p).mp hp).1, ?_⟩
   intro x i xi a ak
   constructor
   · intro ax
-    obtain_dep ⟨p, pair⟩ := I.total i a
+    haveₛ⟨p, pair⟩ := I.total i a
     chaseₛ as ik : M.mem i κ
     exact ⟨p, pair, (sep p).mpr ⟨(sq p).mpr ⟨i, ik, a, ak, pair⟩, (sat p).mpr
       ⟨i, ik, a, ak, pair, x, fi.1.input_mem_of_pairMember xi, xi, ax⟩⟩⟩
   · rintro ⟨p, pair, pr⟩
-    obtain_dep ⟨t, _, b, _, code, y, _, yt, by'⟩ := (sat p).mp ((sep p).mp pr).2
+    haveₛ⟨t, _, b, _, code, y, _, yt, by'⟩ := (sat p).mp ((sep p).mp pr).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair code
     chaseₛ
 
@@ -69,13 +70,13 @@ theoremₛ dj_column_cut_l {T f S} (ok tk fk) (sk : Dj_core_d k ω S)
     code := closedₛ set! (x κ f R) ⟪⌜dj_seed_column_m⌝ₚ(κ, f, R, x)⟫
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) }
   have read x : φ.toUnarySchema.denote ρ x ↔ Dj_seed_column_d κ f S x := readₛ dj_seed_column_sat_l Z.1 ..
-  obtain_dep ⟨V, vk, cut⟩ := tk.sep_l Z hw φ ρ
+  haveₛ⟨V, vk, cut⟩ := tk.sep_l Z hw φ ρ
     (Fin.cases (dj_core_ordinal_l Z κ ok) (Fin.cases fk (fun _ => sk)))
   refine ⟨V, vk, ra_cut_iff_l.mpr (fun x => (cut x).trans (and_congr_right fun xt => (read x).trans ?_))⟩
   constructor
   · balance via [test]
   · intro xu
-    obtain_dep ⟨i, ik, xi⟩ := fn.2.1 x xt
+    haveₛ⟨i, ik, xi⟩ := fn.2.1 x xt
     have xk := bound x xu
     exact ⟨xk, i, ik, xi, (test x i xi xk).mp xu⟩
 
@@ -87,7 +88,7 @@ theoremₛ Dj_lift_d.column_l {R S x i} (u : Ed_filter_d I j κ κ U)
     (row : ∀ a, M.mem a κ → (M.mem a x ↔ Rd_entry_d i a R)) :
     M.mem x U ↔ Rd_entry_d i κ S := by
   have m := h.toLr_map_d
-  obtain_dep ⟨y, xy⟩ := m.value_l xb
+  haveₛ⟨y, xy⟩ := m.value_l xb
   let ρ (L a t : M.Domain) : Env M 4 := ⟨Fin.cases L (Fin.cases a (Fin.cases i (fun _ => t))), fun _ => i⟩
   let p := set! (z u x R) ⟪∀ y ∈ z, y ∈ u ↔ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   have read L a t : Formula.satisfies (ρ L a t) p ↔
@@ -104,9 +105,9 @@ theoremₛ Dj_lift_d.column_l {R S x i} (u : Ed_filter_d I j κ κ U)
 theoremₛ Dj_lift_d.amen_l (u sq)
     (agree : Dj_agree_d k ω κ Q A) : Dj_amen_d k ω κ U := by
   rintro T ⟨tk, f, fk, fi⟩
-  obtain_dep ⟨R, rk, rq, row⟩ := fillₛ dj_matrix_l via [h.limit.1]
+  haveₛ⟨R, rk, rq, row⟩ := dj_matrix_l via [h.limit.1]
   have ra := agree R rk (.inr rq)
-  obtain_dep ⟨S, rs⟩ := h.toLr_map_d.value_l (h.subLevel R ra)
+  haveₛ⟨S, rs⟩ := h.toLr_map_d.value_l (h.subLevel R ra)
   refine dj_column_cut_l Z hw h.limit.1 tk fk (h.target R S ra rs) (fn0_of_function_l k fi.1)
     (fun x xu => ((u x).mp xu).1) (fun x i xi xk => ?_)
   chaseₛ as xt : M.mem x T

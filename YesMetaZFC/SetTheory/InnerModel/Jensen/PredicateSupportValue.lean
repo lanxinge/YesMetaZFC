@@ -18,13 +18,13 @@ set_predicate Ra_nv_val_d / ra_nv_val_m (A C L p P x) in M using k :=
 theoremₛ Ra_nv_val_d.unique_l (Z : M.Models ZF) {ω A C L p P x y} (hw : M.IsOmega ω)
     (wo : M.IsSetCodedWellOrder (kp_pair_l (ZF.modelsKP Z)) L C) (h : Ra_nv_val_d (ZF.modelsKP Z) A C L p P x)
     (g : Ra_nv_val_d (ZF.modelsKP Z) A C L p P y) : x = y := by
-  obtain_dep ⟨W,_,a,i,s,src,hx⟩ := h
-  obtain_dep ⟨V,_,b,j,t,dst,hy⟩ := g
+  haveₛ⟨W,_,a,i,s,src,hx⟩ := h
+  haveₛ⟨V,_,b,j,t,dst,hy⟩ := g
   balance [hx.unique_l] via [src.unique_l Z hw dst]
 
 theoremₛ Ra_nv_val_d.mem_l {k} {A C L p P x}
     (tr : M.TransitiveSet C) (h : Ra_nv_val_d k A C L p P x) : M.mem x C := by
-  obtain_dep ⟨_,_,_,_,_,_,w,wC,_,_,_,_,_,tag⟩ := h
+  haveₛ⟨_,_,_,_,_,_,w,wC,_,_,_,_,_,tag⟩ := h
   balance [tag.2.mem_l]
 
 /-- 所有内部有限的原生序数名字都能在同一投影下取值。 -/
@@ -43,11 +43,11 @@ theoremₛ Ra_r1_d.hull_support_l (Z) {ω A α c C S ρ p β B Q d R T γ L H}
   have native := h.hull_native_l Z hw oa hC hs (fun _ _ => Iff.rfl) hρ og hL seed hull (x := x)
   constructor
   · intro xH
-    obtain_dep ⟨a,m,D,r,i,n,s,ha,iw,nw,fn,cert⟩ := native.mp xH
-    obtain_dep ⟨W,P,wB,pB,fin,small,code⟩ := ja_ns_exists_l Z hw h.index.1 h.level lim ωρ low iw nw ha fn
+    haveₛ⟨a,m,D,r,i,n,s,ha,iw,nw,fn,cert⟩ := native.mp xH
+    haveₛ⟨W,P,wB,pB,fin,small,code⟩ := ja_ns_exists_l Z hw h.index.1 h.level lim ωρ low iw nw ha fn
     exact ⟨P,pB,fin,small,W,h.initial W wB,a,i,s,code,cert⟩
   · rintro ⟨P,_,_,small,W,_,a,i,s,code,cert⟩
-    obtain_dep ⟨n,m,D,r,ha,iw,nw,fn⟩ := code.read_l Z hw lim small
+    haveₛ⟨n,m,D,r,ha,iw,nw,fn⟩ := code.read_l Z hw lim small
     balance [native.mpr]
 
 end YesMetaZFC.SetTheory.InnerModel

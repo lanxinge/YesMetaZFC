@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Hull.MeasuredExtension
 import YesMetaZFC.SetTheory.Ord.Recursion
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_TaskChoice
 /-! # 任意实际测度任务的统一后继选择 -/
@@ -57,16 +58,16 @@ theoremₛ mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U}
     ⌜mh_next_m⌝ₚ(f, e, d, c, b, a, w, v, u, z, x, y)⟫}
   have sat u Y : φ.denote ρ u Y ↔ Mh_next_d Z ω μ P Q c H R C X₀ G u Y := readₛ mh_next_sat_l Z ..
   have inside {X} (h : Mh_hull_d Z ω μ c H R C X₀ X) : M.mem X U := by
-    obtain_dep ⟨_,d,S,sub,_,_,_⟩ := h
+    haveₛ⟨_,d,S,sub,_,_,_⟩ := h
     exact (power X).mpr sub.subset
-  obtain_dep ⟨D,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := U) (by
+  haveₛ⟨D,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := U) (by
     intro u hu
-    obtain_dep ⟨i,it,X,_,iu⟩ := (prod u).mp hu
+    haveₛ⟨i,it,X,_,iu⟩ := (prod u).mp hu
     by_cases h : Mh_hull_d Z ω μ c H R C X₀ X
-    · obtain_dep ⟨old,d,S,sub,elem,⟨j,size⟩,trace⟩ := h
+    · haveₛ⟨old,d,S,sub,elem,⟨j,size⟩,trace⟩ := h
       chaseₛ [fG] at i as ⟨p,_,ip⟩
-      obtain_dep ⟨T,x,px,fx,measured⟩ := tasks i p ip
-      obtain_dep ⟨Y,e,V,b,q,sy,ey,xy,small,same,fb,fq,zip,_,nodes⟩ :=
+      haveₛ⟨T,x,px,fx,measured⟩ := tasks i p ip
+      haveₛ⟨Y,e,V,b,q,sy,ey,xy,small,same,fb,fq,zip,_,nodes⟩ :=
         mh_measured_extension_l CM hw reg wχ hH model sub elem (old ω wX) (old P pX) (old Q qX) (old C cX)
           realWords (fun s hs => old s (oldWords s hs)) (fun U hU => old U (oldPool U hU))
           pair words fx measured pool inf μσ νσ size smallC
@@ -75,7 +76,7 @@ theoremₛ mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U}
           ⟨fun h => (trace y hy).mp ((same y).mp ⟨h,hy⟩).1,
             fun h => ((same y).mpr ⟨(trace y hy).mpr h,hy⟩).1⟩⟩
       have capture : Mh_capture_d ω P Q T x Y := ⟨b,q,fb,fq,zip,fun n nw => by
-        obtain_dep ⟨t,tY,tT,tr⟩ := nodes n nw
+        haveₛ⟨t,tY,tT,tr⟩ := nodes n nw
         have ft := tr.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP Z) fq) ((hw.isOrdinal (ZF.modelsKP Z)).transitive.memberSubset nw)
         exact ⟨t,tY,tT,by balance [fn0_of_function_l] ,(ds_restrict_iff_l I ft (fn0_function_l (ZF.modelsKP Z) fq).1).mp tr⟩⟩
       exact ⟨Y,inside good,(sat u Y).mpr ⟨i,X,iu,.inl
@@ -123,27 +124,27 @@ theoremₛ mh_task_run_l {τ H U B A D} (oτ : M.IsOrdinal τ)
     balance [choice.output_mem_of_pairMember] via [(sat g Y).mp h]
   have functional : M.IsClassFunctionOnSequencesInBelow I (φ.denote ρ) τ U := by
     rintro g ⟨_,i,it,_,fn⟩
-    obtain_dep ⟨X,past⟩ := mh_past_exists_l Z (a := i) fn
+    haveₛ⟨X,past⟩ := mh_past_exists_l Z (a := i) fn
     have xU := (power X).mpr (fun x hx => ((past x).mp hx).elim ((power B).mp bU x)
       (fun ⟨j,V,jv,h⟩ => (power V).mp (by chaseₛ) x h))
-    obtain_dep ⟨u,iu⟩ := (I).total i X
+    haveₛ⟨u,iu⟩ := (I).total i X
     chaseₛ [choice, ((prod u).mpr ⟨i,it,X,xU,iu⟩)] at u as ⟨Y,_,uy⟩
     refine ⟨Y,(sat g Y).mpr ⟨i,X,u,fn.2.1,past,iu,uy⟩,?_⟩
     intro V hv
-    obtain_dep ⟨j,X',u',domain,past',ju',uv⟩ := (sat g V).mp hv
+    haveₛ⟨j,X',u',domain,past',ju',uv⟩ := (sat g V).mp hv
     have je := Z.1.eq_of_same_members j i (fun a => (domain a).trans (fn.2.1 a).symm)
     subst j
     have eq := Z.1.eq_of_same_members X' X fun x => (past' x).trans (past x).symm
     subst X'
     have eq := kpair_unique_l M Z.1 ju' iu
     exact choice.1.2 u V Y (eq ▸ uv) uy
-  obtain_dep ⟨G,run⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ oτ oτ (.inl rfl) functional into
+  haveₛ⟨G,run⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ oτ oτ (.inl rfl) functional into
   have fn := run.1.2
   refine ⟨G,fn,fun i Y iY => ?_⟩
   chaseₛ as it : M.mem i τ
-  obtain_dep ⟨g,rest,step⟩ := run.2 i it Y iY
+  haveₛ⟨g,rest,step⟩ := run.2 i it Y iY
   have fg := rest.isSetFunctionFromTo fn (oτ.transitive.memberSubset it)
-  obtain_dep ⟨j,X,u,d,past,ju,uy⟩ := (sat g Y).mp step
+  haveₛ⟨j,X,u,d,past,ju,uy⟩ := (sat g Y).mp step
   have eq := Z.1.eq_of_same_members j i (fun a => (d a).trans (fg.2.1 a).symm)
   balance via []
 
@@ -191,8 +192,8 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
       ∃ W, M.mem W E ∧ M.MemberSubset X W ∧ M.MemberSubset Y W := by
     rcases (ins X).mp xE with hx | eq
     · rcases (ins Y).mp yE with hy | eq
-      · obtain_dep ⟨i,ix⟩ := (range X).mp hx
-        obtain_dep ⟨j,jy⟩ := (range Y).mp hy
+      · haveₛ⟨i,ix⟩ := (range X).mp hx
+        haveₛ⟨j,jy⟩ := (range Y).mp hy
         rcases oa.wellOrder.linear.compare i (by chaseₛ) j (by chaseₛ) with he | lt | gt
         · have e := fn.1.2 j X Y ((Z.1.eq_of_same_members i j he) ▸ ix) jy
           exact ⟨Y,yE,fun _ hx => e ▸ hx,fun _ h => h⟩
@@ -200,11 +201,11 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
         · exact ⟨X,xE,fun _ h => h,by balance [mono j]⟩
       · exact ⟨X,xE,fun _ h => h,eq.symm ▸ (atlas X xE).1⟩
     · exact ⟨Y,yE,eq.symm ▸ (atlas Y yE).1,fun _ h => h⟩
-  obtain_dep ⟨d,S,sub,elem⟩ := mh_elementary_union_l I Z hw model ⟨B,bE⟩ union directed (fun X h => by
+  haveₛ⟨d,S,sub,elem⟩ := mh_elementary_union_l I Z hw model ⟨B,bE⟩ union directed (fun X h => by
     balance via [atlas])
   have fV : M.IsSetFunctionFromTo I g a V := ⟨fn.1,fn.2.1,fun i hi =>
     (fn.2.2 i hi).imp fun X h => ⟨(range X).mpr ⟨i,h.2⟩,h.2⟩⟩
-  obtain_dep ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fV (fun X h => ((range X).mp h).imp fun i ix =>
+  haveₛ⟨h,hi⟩ := ZFC.surjection_bound_l I CM fV (fun X h => ((range X).mp h).imp fun i ix =>
     ⟨by chaseₛ,ix⟩)
   obtainₛ j, ji := ⟪a ↪ μ⟫ using I
   have eμ := ZF.infinite_insert_l I Z hw inf (ZF.exists_compositionInjection Z I hi ji) ins
@@ -214,7 +215,7 @@ private theoremₛ mh_past_hull_l {ω μ c H R C B a g U Y}
   intro hx
   rcases (past x).mp hx with h | ⟨i,X,ix,h⟩
   · exact h
-  · obtain_dep ⟨_,_,_,_,_,_,trace⟩ := rows i X ix
+  · haveₛ⟨_,_,_,_,_,_,trace⟩ := rows i X ix
     balance [trace]
 
 /-- 给定不超过原大小界的实际任务表，在同一好壳中同时捕获每项任务的一条分支。
@@ -234,10 +235,10 @@ theoremₛ mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G}
       Mh_hull_d Z ω μ c H R C B Y ∧ ∀ i, M.mem i τ → Mh_task_capture_d ω P Q G i Y := by
   obtainₛ U, power := ⟪𝒫(H)⟫
   have bU : M.mem B U := by
-    obtain_dep ⟨_,_,_,sub,_,_,_⟩ := base
+    haveₛ⟨_,_,_,sub,_,_,_⟩ := base
     exact (power B).mpr sub.subset
-  obtain_dep ⟨A,D,prod,choice,read⟩ := fillₛ mh_task_choice_l via []
-  obtain_dep ⟨K,fn,run⟩ := mh_task_run_l Z oτ power bU prod choice
+  haveₛ⟨A,D,prod,choice,read⟩ := mh_task_choice_l via []
+  haveₛ⟨K,fn,run⟩ := mh_task_run_l Z oτ power bU prod choice
   let ρ : Env M 11 := ⟨fun i => [K,G,Q,P,B,C,R,H,c,μ,ω].get i,fun _ => B⟩
   let ψ : UnarySchema 11 := {code := closedₛ set! (i L G Q P B C R H c μ ω) ⟪
     ⌜mh_stage_m⌝ₚ(ω, μ, c, H, R, C, B, P, Q, G, L, i)⟫}
@@ -249,26 +250,26 @@ theoremₛ mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G}
     intro Y iy
     chaseₛ as it : M.mem i τ
     have oi := oτ.mem it
-    obtain_dep ⟨g,X,u,rest,past,iu,uy⟩ := run i Y iy
+    haveₛ⟨g,X,u,rest,past,iu,uy⟩ := run i Y iy
     have fg := rest.isSetFunctionFromTo fn (oτ.transitive.memberSubset it)
     have ij {j V} (jv : Rd_entry_d j V g) := (rest.2 j V).mp jv
     have good := mh_past_hull_l CM hw inf model.1 base oi (fun j hj => τμ j (oτ.transitive i it j hj)) fg past
       (fun j V jv => ((sat j).mp (ih j (ij jv).1) V (ij jv).2).1)
       (fun j k V W jk jv kw => ((sat k).mp (ih k (ij kw).1) W (ij kw).2).2.2 j jk V (ij jv).2)
-    obtain_dep ⟨j,X',pair,next⟩ := read u Y uy
+    haveₛ⟨j,X',pair,next⟩ := read u Y uy
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair iu
     rcases next with ⟨_,hY,xy,cap⟩ | ⟨bad,_⟩
     · refine ⟨hY,cap,fun j ji V jv v hv => xy v ((past v).mpr (.inr ⟨j,V,?_,hv⟩))⟩
       chaseₛ
     · exact (bad good).elim
-  obtain_dep ⟨Y,past⟩ := mh_past_exists_l Z fn
+  haveₛ⟨Y,past⟩ := mh_past_exists_l Z fn
   have hY := mh_past_hull_l CM hw inf model.1 base oτ τμ fn past
     (fun i X ix => (all i X ix).1) (fun i j X Y h ix jy => (all j Y jy).2.2 i h X ix)
   refine_pack ⟨U,K,Y,power,fn,past,hY,fun i it => ?_⟩
   chaseₛ [fn] at i as ⟨V,_,iv⟩
-  obtain_dep ⟨p,T,x,ip,px,b,q,fb,fq,zip,cap⟩ := (all i V iv).2.1
+  haveₛ⟨p,T,x,ip,px,b,q,fb,fq,zip,cap⟩ := (all i V iv).2.1
   refine_pack ⟨p,T,x,ip,px,b,q,fb,fq,zip,fun n nw => ?_⟩
-  obtain_dep ⟨t,tV,tT,ft,tq⟩ := cap n nw
+  haveₛ⟨t,tV,tT,ft,tq⟩ := cap n nw
   exact ⟨t,(past t).mpr (.inr ⟨i,V,iv,tV⟩),tT,ft,tq⟩
 
 end YesMetaZFC.SetTheory.Pmax

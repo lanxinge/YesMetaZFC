@@ -17,7 +17,7 @@ noncomputable def Gh_fixed_d (B : Mv_bg_m.{u}) (A : B.world_m) (c : B.model.Doma
 
 theoremₛ gh_fixed_code_l {B : Mv_bg_m.{u}} (A M : B.world_m) (h : Gh_fixed_d B A M.code) :
     ∀ P, Mv_ssy_d M.native_l P ↔ Mv_ssy_d A.native_l P := by
-  obtain_dep ⟨_,N,e,s⟩ := h
+  haveₛ⟨_,N,e,s⟩ := h
   cases M with
   | mk c X R k =>
     cases N with
@@ -50,26 +50,26 @@ theoremₛ gh_sg_fixed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   · balance via [h.1]
   · obtain ⟨k,s⟩ := gh_sg_realizes_closed_l hw z hM.1 hN.1 hN.2.1 hN.2.2.1
     exact ⟨N,closed M N hM k s,B.iso_refl_l N⟩
-  · obtain_dep ⟨z,s,c⟩ := gh_family_code_l M hM.1
+  · haveₛ⟨z,s,c⟩ := gh_family_code_l M hM.1
     exact ⟨M,z,hM,gh_sg_countability_l hw M z s c⟩
   · balance via [gh_sg_embedding_target_l hw M hM.1 N q a j h]
-  · obtain_dep ⟨G,N,k,e,s⟩ := gh_sg_forcing_l hw M hM.1 D R z O p
+  · haveₛ⟨G,N,k,e,s⟩ := gh_sg_forcing_l hw M hM.1 D R z O p
     balance via []
-  · obtain_dep ⟨G,N,k,g,e,s⟩ := gh_sg_class_forcing_l hw M hM.1 P hP
+  · haveₛ⟨G,N,k,g,e,s⟩ := gh_sg_class_forcing_l hw M hM.1 P hP
     exact ⟨G,N,closed M N hM k s,g,e⟩
   · have z := (gh_family_code_l M hM.1).1
     exact ⟨M,z,hM,gh_sg_mirage_l hw M z hM.1⟩
   · have z := (gh_family_code_l M hM.1).1
     have Z := B.models_l z
     letₛ ω := ⟪ωₛ[M.native_l]⟫
-    obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hω
+    haveₛ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hω
     balance via [gh_sg_strong_reverse_ultrapower_l hw M hM.1 ω U hU]
   · balance via [gh_sg_strong_reverse_ultrapower_l hw M hM.1 D U hU]
 
 theoremₛ mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
     ∃ e : M.native_l.Domain → N.native_l.Domain, Function.Injective e ∧ Function.Surjective e ∧
       ∀ x y, M.native_l.mem x y ↔ N.native_l.mem (e x) (e y) := by
-  obtain_dep ⟨j,b,r⟩ := h
+  haveₛ⟨j,b,r⟩ := h
   have val (x : M.native_l.Domain) : ∃ y : N.native_l.Domain, B.model.PairMember B.pair_l x.val y.val j := by
     chaseₛ [b, x.property] at x.val as ⟨y,hy,e⟩
     exact ⟨⟨y,hy⟩,e⟩
@@ -77,14 +77,14 @@ theoremₛ mv_iso_fun_l {B : Mv_bg_m.{u}} {M N : B.world_m} (h : M.iso_d N) :
   refine ⟨e,fun x y eq => Subtype.ext (b.1.2 _ _ _ (eq ▸ he x) (he y)),?_,
     fun x y => r _ _ _ _ (he x) (he y)⟩
   intro y
-  obtain_dep ⟨x,hx,xy⟩ := b.2 y.val y.property
+  haveₛ⟨x,hx,xy⟩ := b.2 y.val y.property
   exact ⟨⟨x,hx⟩,Subtype.ext (b.1.1.1.2 _ _ _ (he ⟨x,hx⟩) xy)⟩
 
 theoremₛ gh_sg_iso_code_l .. (hw)
     (M N : (gh_sg_m hw).world_m) (e : M.native_l.Domain → N.native_l.Domain)
     (i : Function.Injective e) (o : Function.Surjective e)
     (m : ∀ x y, M.native_l.mem x y ↔ N.native_l.mem (e x) (e y)) : M.iso_d N := by
-  obtain_dep ⟨j,b,r⟩ := gh_sg_bij_l hw (X := M.carrier) (Y := N.carrier) e i o
+  haveₛ⟨j,b,r⟩ := gh_sg_bij_l hw (X := M.carrier) (Y := N.carrier) e i o
   refine ⟨j,b,fun x y a b ha hb => ?_⟩
   obtain ⟨x,rfl,rfl⟩ := (r x a).mp ha
   obtain ⟨y,rfl,rfl⟩ := (r y b).mp hb
@@ -94,7 +94,7 @@ theoremₛ gh_sg_family_image_l .. (hw)
     {M N} (hM : Gh_family_d (gh_sg_m hw) M.code)
     (e i o m) :
     Gh_family_d (gh_sg_m hw) N.code := by
-  obtain_dep ⟨z,s,f,hf⟩ := gh_family_code_l M hM
+  haveₛ⟨z,s,f,hf⟩ := gh_family_code_l M hM
   exact_pack ⟨N,rfl,gh_zfc_wf_l SG_set.mem_wf N (gh_mem_models_l e o m ((gh_sg_m hw).models_l z)),
     gh_mem_sat_l e i o m s,e ∘ f,o.comp hf⟩
 
@@ -102,8 +102,8 @@ theoremₛ gh_sg_fixed_member_l {w} (hw A M) :
     (gh_sg_m hw).member_d (Gh_fixed_d (gh_sg_m hw) A) M ↔ Gh_fixed_d (gh_sg_m hw) A M.code := by
   constructor
   · rintro ⟨N,hN,h⟩
-    obtain_dep ⟨e,i,o,m⟩ := mv_iso_fun_l h
-    obtain_dep ⟨r,ri,ro,rm⟩ := gh_mem_inv_l e i o m
+    haveₛ⟨e,i,o,m⟩ := mv_iso_fun_l h
+    haveₛ⟨r,ri,ro,rm⟩ := gh_mem_inv_l e i o m
     exact ⟨gh_sg_family_image_l hw hN.1 r ri ro rm,M,rfl,fun P =>
       (gh_mem_ssy_l e o m P).trans (gh_fixed_code_l A N hN P)⟩
   · intro h
@@ -122,15 +122,15 @@ theoremₛ gh_sg_family_parameter_l .. (hw) :
   · rintro ⟨A,S,k,d,hd,Y,T,j,l,g⟩
     let M : B.world_m := ⟨c,A,S,k⟩
     let N : B.world_m := ⟨d,Y,T,l⟩
-    obtain_dep ⟨e,i,o,m⟩ := mv_iso_fun_l (B := B) (M := M) (N := N) ⟨j,g⟩
-    obtain_dep ⟨r,ri,ro,rm⟩ := gh_mem_inv_l e i o m
+    haveₛ⟨e,i,o,m⟩ := mv_iso_fun_l (B := B) (M := M) (N := N) ⟨j,g⟩
+    haveₛ⟨r,ri,ro,rm⟩ := gh_mem_inv_l e i o m
     balance [gh_sg_family_image_l, ((hp d).mp hd).2]
   · rintro ⟨M,rfl,z,s,c⟩
-    obtain_dep ⟨N,e,i,o,m,b⟩ := fillₛ gh_sg_encode_l via []
+    haveₛ⟨N,e,i,o,m,b⟩ := gh_sg_encode_l via []
     have hN := gh_sg_family_image_l hw ⟨M,rfl,z,s,c⟩ e i o m
     have bound : B.model.MemberSubset N.rel W := by
       intro a ha
-      obtain_dep ⟨x,y,k⟩ := N.spec.2.2.1 a ha
+      haveₛ⟨x,y,k⟩ := N.spec.2.2.1 a ha
       obtain ⟨hx,hy⟩ := N.spec.2.2.2 x y ⟨a,k,ha⟩
       exact (hW a).mpr ⟨x,b x hx,y,b y hy,k⟩
     have hn := (hp N.code).mpr ⟨(hL _).mpr

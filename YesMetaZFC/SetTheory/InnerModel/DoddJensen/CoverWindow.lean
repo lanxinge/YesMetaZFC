@@ -56,20 +56,20 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
       ((c.val = τ ∧ σ = η) ∨ (M.mem c.val τ ∧ M.mem σ η ∧ Lr_wide_d ω σ ∧ Fc_high_d I μ c.val)) ∧
       (Dj_agree_d k ω κ Q A → ∃ t r : D.Domain, t.val = σ ∧ r.val = κ ∧ D.IsHartogsNumber J t r) := by
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨c, next⟩ := ZF.exists_hartogsNumber W J d
+  haveₛ⟨c, next⟩ := ZF.exists_hartogsNumber W J d
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ p => p))
   have wd : D.mem w d := Eq.mpr (congrArg (fun z => M.mem z δ) eq) (hd.1.transitive μ md ω wm)
   have cd := KP.kp_cardinal_reflect_l l k e im.inj im.full (a := d) (hd.isCardinal Z I)
   have id' : D.IsInfiniteCardinal J w d := ⟨cd, ZF.exists_inclusionInjection W J (cd.1.transitive w wd)⟩
-  obtain_dep ⟨P, hp, pow⟩ := dj_core_power_l Z hw d.property
+  haveₛ⟨P, hp, pow⟩ := dj_core_power_l Z hw d.property
   -- 若 δ 在 K 中有前驱基数，把它一同放进壳；同时保留全部指定参数。
-  obtain_dep ⟨u, ud, mark⟩ : ∃ u, M.mem u δ ∧
+  obtain ⟨u, ud, mark⟩ : ∃ u, M.mem u δ ∧
       ((∃ v : D.Domain, v.val = u ∧ D.IsCardinal J v ∧ D.IsHartogsNumber J d v) ∨
         (∀ v, D.IsCardinal J v → ¬ D.IsHartogsNumber J d v)) := by
     by_cases has : ∃ v, D.IsCardinal J v ∧ D.IsHartogsNumber J d v
-    · obtain_dep ⟨v, cv, next⟩ := has
+    · haveₛ⟨v, cv, next⟩ := has
       exact ⟨v.val, (next.2 v cv.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h)),
         .inl ⟨v, rfl, cv, next⟩⟩
     exact ⟨μ, md, .inr fun v cv n => has ⟨v, cv, n⟩⟩
@@ -77,14 +77,14 @@ theoremₛ Dj_failure_d.window_l {R} (no : ¬ Im_measurable_d Z)
   have small := ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf
       (ZF.infinite_insert_l I Z hw inf extra hG) hE) add'
-  obtain_dep ⟨κ, η, B, j, A, g, prepared, cover, hit⟩ := h.hull_l C hw inf hd small Φ
-  obtain_dep ⟨S, sp⟩ := hit P ((add' P).mpr (.inl ((hE P).mpr (.inr rfl))))
-  obtain_dep ⟨σ, sc⟩ := hit c.val ((add' c.val).mpr (.inr rfl))
-  obtain_dep ⟨z, zu⟩ := hit u ((add' u).mpr (.inl ((hE u).mpr (.inl ((hG u).mpr (.inr rfl))))))
+  haveₛ⟨κ, η, B, j, A, g, prepared, cover, hit⟩ := h.hull_l C hw inf hd small Φ
+  haveₛ⟨S, sp⟩ := hit P ((add' P).mpr (.inl ((hE P).mpr (.inr rfl))))
+  haveₛ⟨σ, sc⟩ := hit c.val ((add' c.val).mpr (.inr rfl))
+  haveₛ⟨z, zu⟩ := hit u ((add' u).mpr (.inl ((hE u).mpr (.inl ((hG u).mpr (.inr rfl))))))
   have zk := (g.toLr_map_d.mem_l Z hw zu g.move).mpr ud
   have uk : M.mem u κ := g.toLr_map_d.unique_l (g.fixed z zk) zu ▸ zk
   obtainₛ Q, sq := ⟪κ ×ₖ κ⟫
-  obtain_dep ⟨U, u, _⟩ := g.toDj_hull_map_d.measure_l Z hw
+  haveₛ⟨U, u, _⟩ := g.toDj_hull_map_d.measure_l Z hw
   haveₛ reg := ZFC.hartogs_regular_l via []
   have high := Fc_high_d.of_bound_l I reg.isLimitOrdinal (fun _ sub => ZF.small_subset_bounded_l I Z reg sub md)
   have wide := g.trace wm κ δ g.move high

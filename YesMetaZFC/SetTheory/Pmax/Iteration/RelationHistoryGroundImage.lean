@@ -23,18 +23,18 @@ theoremₛ il_succ_image_l {ω c X R κ J H b Y S s}
     (src : Smdl_d I c X R) (ext : Extensional (smdl_structure_l I (R := R) src.2.1))
     (succ : Il_succ_d I ω c X R κ J H b Y S s) :
     Il_succ_d I' (e ω) (e c) (e X) (e R) (e κ) (e J) (e H) (e b) (e Y) (e S) (e s) := by
-  obtain_dep ⟨q,D,t,A,U,a,F,p,B,T,j,ν,gen,power,dst,bj,next,comp⟩ := succ
+  haveₛ⟨q,D,t,A,U,a,F,p,B,T,j,ν,gen,power,dst,bj,next,comp⟩ := succ
   have source' := image_smdl_l e ei ef K L src
   have target' := image_smdl_l e ei ef K L dst
   have mdl : Smdl_d I a B T := power.2.2.2.2.2.2.2.1.code
   have mdl' := image_smdl_l e ei ef K L mdl
-  obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e ei ef K L src
+  haveₛ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e ei ef K L src
   have ext' : Extensional (smdl_structure_l I' (R := e R) source'.2.1) := by
     refine ⟨fun x y eq => ?_⟩
     obtain ⟨a,rfl⟩ := onto x
     obtain ⟨b,rfl⟩ := onto y
     exact congrArg f (ext.eq_of_same_members a b (fun z => (rel z a).trans ((eq (f z)).trans (rel z b).symm)))
-  obtain_dep ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
+  haveₛ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
   haveₛ map' := image_smap_l via [map]
   haveₛ next' := image_smap_l via [next]
   let ρ : Env M 6 := ⟨fun i => [X,R,κ,J,q,H].get i,fun _ => X⟩
@@ -52,7 +52,7 @@ theoremₛ il_succ_image_l {ω c X R κ J H b Y S s}
   have bj' : N.IsSetBijectionFromTo I' (e ν) (e B) (e Y) := by
     refine ⟨next'.1,fun y hy => ?_⟩
     obtain ⟨y,hy₀,rfl⟩ := (ef Y y).mp hy
-    obtain_dep ⟨x,hx,xy⟩ := bj.2 y hy₀
+    haveₛ⟨x,hx,xy⟩ := bj.2 y hy₀
     exact ⟨e x,(image_member_l e ei ef).mpr hx,(image_entry_iff_l e ei ef (KP.exists_pair K) W.1 ..).mp xy⟩
   let τ : Env M 6 := ⟨fun i => [X,B,Y,j,ν,s].get i,fun _ => s⟩
   have fj := fn0_of_function_l K map.1.1
@@ -97,27 +97,27 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
   have row {i a B V : N.Domain} (ia : Rd_entry_d i a (e Q)) (model : Smdl_d I' a B V) :
       ∃ j b A S, Rd_entry_d j b Q ∧ Smdl_d I b A S ∧ e j = i ∧ e b = a ∧ e A = B ∧ e S = V := by
-    obtain_dep ⟨j,b,jb,hj,rfl⟩ := (image_entries_l e ef diag.model_function.1 i a).mp ia
-    obtain_dep ⟨A,S,old⟩ := diag.models j b jb
+    haveₛ⟨j,b,jb,hj,rfl⟩ := (image_entries_l e ef diag.model_function.1 i a).mp ia
+    haveₛ⟨A,S,old⟩ := diag.models j b jb
     balance via [smdl_unique_l I' (image_smdl_l e ei ef K L old) model]
   have leg {i j f : N.Domain} (h : It_map_d (e G) i j f) :
       ∃ a b g, It_map_d G a b g ∧ e a = i ∧ e b = j ∧ e g = f := by
-    obtain_dep ⟨p,ip,pf⟩ := h
-    obtain_dep ⟨r,g,rg,rfl,eg⟩ := (image_entries_l e ef diag.map_function.1 p f).mp pf
-    obtain_dep ⟨a,b,rp⟩ := diag.order.relation r ((diag.map_domain r).mpr ⟨g,rg⟩)
+    haveₛ⟨p,ip,pf⟩ := h
+    haveₛ⟨r,g,rg,rfl,eg⟩ := (image_entries_l e ef diag.map_function.1 p f).mp pf
+    haveₛ⟨a,b,rp⟩ := diag.order.relation r ((diag.map_domain r).mpr ⟨g,rg⟩)
     balance via [kpair_injective_l N (image_kpair_l e ef rp) ip]
   have oldLeg {i j : M.Domain} {f : N.Domain} (h : It_map_d (e G) (e i) (e j) f) :
       ∃ g, It_map_d G i j g ∧ e g = f := by
-    obtain_dep ⟨a,b,g,ab,hi,hj,hf⟩ := leg h
+    haveₛ⟨a,b,g,ab,hi,hj,hf⟩ := leg h
     obtain rfl := ei hi
     obtain rfl := ei hj
     exact ⟨g,ab,hf⟩
   have value {F a : M.Domain} {b : N.Domain} (fn : M.IsSetFunction I F) (ab : Rd_entry_d (e a) b (e F)) :
       ∃ x, Rd_entry_d a x F ∧ e x = b := by
-    obtain_dep ⟨a',x,ax,ea,ex⟩ := (image_entries_l e ef fn.1 (e a) b).mp ab
+    haveₛ⟨a',x,ax,ea,ex⟩ := (image_entries_l e ef fn.1 (e a) b).mp ab
     exact ⟨x,ei ea ▸ ax,ex⟩
   obtainₛ D, pair := ⟪{Q, G}⟫
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z D
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l I Z D
   have qS := tc.1 D tc.2.1 Q ((pair Q).mpr (.inl rfl))
   have gS := tc.1 D tc.2.1 G ((pair G).mpr (.inr rfl))
   haveₛ core := il_history_core0_archive_l via [tc.1]
@@ -126,8 +126,8 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
     transferₛ from core via e
   obtain ⟨diag',lin'⟩ := Il_history_core0_d.read_l W (image_transitive_l e ef tc.1) (mem.mpr gS) core' (by
     intro i j f a A U b B V ij ia jb src' dst'
-    obtain_dep ⟨i₀,a₀,A₀,U₀,ia₀,ma,rfl,rfl,rfl,rfl⟩ := row ia src'
-    obtain_dep ⟨j₀,b₀,B₀,V₀,jb₀,mb,rfl,rfl,rfl,rfl⟩ := row jb dst'
+    haveₛ⟨i₀,a₀,A₀,U₀,ia₀,ma,rfl,rfl,rfl,rfl⟩ := row ia src'
+    haveₛ⟨j₀,b₀,B₀,V₀,jb₀,mb,rfl,rfl,rfl,rfl⟩ := row jb dst'
     obtain ⟨g,ig,rfl⟩ := oldLeg ij
     balance [image_smap_l, diag.elementary])
   let σ : Env M 3 := ⟨fun k => [α,Q,G].get k,fun _ => α⟩
@@ -138,23 +138,23 @@ theoremₛ il_iteration_image_l {ω α T Q G z κ J H c X R}
   refine ⟨diag',lin',⟨⟨?_,?_⟩,?_⟩,limit'⟩
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := (ef H p).mp hp
-    obtain_dep ⟨a,b,ab⟩ := steps.1.1 q hq
+    haveₛ⟨a,b,ab⟩ := steps.1.1 q hq
     exact ⟨e a,e b,image_kpair_l e ef ab⟩
   · intro x y z xy xz
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e ef steps.1.1 x y).mp xy
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e ef steps.1.1 x y).mp xy
     obtain ⟨d,ad,rfl⟩ := value steps.1 xz
     exact congrArg e (steps.1.2 a b d ab ad)
   · intro i k hi ik
     obtain ⟨i,iα,rfl⟩ := (ef α i).mp hi
     obtain ⟨k,_,rfl⟩ := (ef i k).mp ik.predecessor_mem
     have succ : M.SuccessorOf i k := by transferₛ from ik via e
-    obtain_dep ⟨u,iu,verify⟩ := steps.2 i k iα succ
+    haveₛ⟨u,iu,verify⟩ := steps.2 i k iα succ
     refine ⟨e u,(entry i u H).mp iu,fun g μ K' a A S b B V f zg κg Jg ka ma ib mb kf => ?_⟩
-    obtain_dep ⟨a₀,A₀,S₀,ka₀,ma₀,ea,eA,eS⟩ :
+    obtain ⟨a₀,A₀,S₀,ka₀,ma₀,ea,eA,eS⟩ :
         ∃ a₀ A₀ S₀, Rd_entry_d k a₀ Q ∧ Smdl_d I a₀ A₀ S₀ ∧ e a₀ = a ∧ e A₀ = A ∧ e S₀ = S := by
-      obtain_dep ⟨k₀,a₀,A₀,S₀,ka₀,ma₀,ek,ea,eA,eS⟩ := row ka ma
+      haveₛ⟨k₀,a₀,A₀,S₀,ka₀,ma₀,ek,ea,eA,eS⟩ := row ka ma
       exact_pack ⟨a₀,A₀,S₀,ei ek ▸ ka₀,ma₀,ea,eA,eS⟩
-    obtain_dep ⟨i₀,b₀,B₀,V₀,ib₀,mb₀,ei₀,rfl,rfl,rfl⟩ := row ib mb
+    haveₛ⟨i₀,b₀,B₀,V₀,ib₀,mb₀,ei₀,rfl,rfl,rfl⟩ := row ib mb
     have ib₀' := ei ei₀ ▸ ib₀
     subst a A S
     obtain ⟨p,zp,rfl⟩ := oldLeg zg
@@ -172,10 +172,10 @@ theoremₛ il_bad_window_image_l {ω α z κ J i η c X R}
     (hw hw' src ext)
     (bad : Il_bad_window_d Z ω α z κ J i η c) :
     Il_bad_window_d W (e ω) (e α) (e z) (e κ) (e J) (e i) (e η) (e c) := by
-  obtain_dep ⟨T,Q,G,H,b,B,S,j,y,f,diag,linear,zα,empty,root,steps,limits,end',leg,last,model,ηy,down⟩ := bad
-  obtain_dep ⟨d,lin,succ,lim⟩ := fillₛ il_iteration_image_l via []
+  haveₛ⟨T,Q,G,H,b,B,S,j,y,f,diag,linear,zα,empty,root,steps,limits,end',leg,last,model,ηy,down⟩ := bad
+  haveₛ⟨d,lin,succ,lim⟩ := il_iteration_image_l via []
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
-  obtain_dep ⟨p,pr,pj⟩ := leg
+  haveₛ⟨p,pr,pj⟩ := leg
   let ρ : Env M 5 := ⟨fun k => [ω,B,S,y,f].get k,fun _ => y⟩
   have down' : Il_descent0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) (e (ρ.bound 4)) := by
     transferₛ from down via e

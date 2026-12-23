@@ -50,7 +50,7 @@ variable {φ : Sb_src 3} (hw : M.IsOmega ω) (tr : M.TransitiveSet U)
 
 include hw tr cl wu in
 theoremₛ sbc_program_mem_l (form : Sfm_d I ω m F) (rm : M.mem r m) : M.mem F U := by
-  obtain_dep ⟨a,tag⟩ := I.total F r
+  haveₛ⟨a,tag⟩ := I.total F r
   have ha : Sformula_d I ω a m F r := ⟨tag,form,rm⟩
   exact (tag.mem_l M tr (rd_sformula_mem_l Z hw cl wu ha)).1
 
@@ -64,7 +64,7 @@ theoremₛ Sbc_trace_d.extend_l (form)
   have ow := hw.isOrdinal k
   have mu := ow.transitive m form.1
   intro z zh
-  obtain_dep ⟨i,iw,a,am,tag,body⟩ := trace z zh
+  haveₛ⟨i,iw,a,am,tag,body⟩ := trace z zh
   refine ⟨i,iw,a,g.span a am,tag,body.imp_right ?_⟩
   rintro ⟨j,ji,s,sm,succ,h,link⟩
   refine ⟨j,ji,s,g.span s sm,succ,h,link.imp_right ?_⟩
@@ -85,11 +85,11 @@ theoremₛ Sbc_trace_d.push_l (trace)
     Sbc_trace_d k U ω C D V d m F q G := by
   intro x xg
   rcases (ins x).mp xg with xh | rfl
-  · obtain_dep ⟨v,vw,t,tm,code,body⟩ := trace x xh
+  · haveₛ⟨v,vw,t,tm,code,body⟩ := trace x xh
     refine ⟨v,vw,t,tm,code,body.imp_right ?_⟩
     rintro ⟨n,nv,y,ym,add,⟨p,ny,ph⟩,test⟩
     exact ⟨n,nv,y,ym,add,⟨p,ny,(ins p).mpr (.inl ph)⟩,test⟩
-  · obtain_dep ⟨p,ia,ph⟩ := edge
+  · haveₛ⟨p,ia,ph⟩ := edge
     exact ⟨j,jw,r,rm,tag,.inr ⟨i,is'.predecessor_mem,a,am,is',⟨p,ia,(ins p).mpr (.inl ph)⟩,link⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

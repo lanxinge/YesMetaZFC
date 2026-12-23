@@ -24,12 +24,12 @@ theoremₛ rd_separation_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     apply (rt_model_delta_l hu hn φ.delta0 (η.push x)).trans
     exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
-  obtain_dep ⟨S, hSC, hs⟩ := rt_definable_l hKP hC hU (fun x hx => ht U hU x hx) hu hn φ.toUnarySchema η
+  haveₛ⟨S, hSC, hs⟩ := rt_definable_l hKP hC hU (fun x hx => ht U hU x hx) hu hn φ.toUnarySchema η
   have hs x : M.mem x S ↔ M.mem x U ∧ φ.toUnarySchema.denote ρ x := (hs x).trans
     ⟨fun ⟨hx, h⟩ => ⟨hx, (hφ ⟨x, hx⟩).mp h⟩, fun ⟨hx, h⟩ => ⟨hx, (hφ ⟨x, hx⟩).mpr h⟩⟩
   have hXC := ht U hU X hX
-  obtain_dep ⟨D, hDC, hD⟩ := hC.exists_l hKP .diff hXC hSC hXC
-  obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hXC hDC hXC
+  haveₛ⟨D, hDC, hD⟩ := hC.exists_l hKP .diff hXC hSC hXC
+  haveₛ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hXC hDC hXC
   refine ⟨Y, hYC, fun x => ?_⟩
   rw [hY x]; change (M.mem x X ∧ ¬ M.mem x D) ↔ _
   rw [hD x]; change (M.mem x X ∧ ¬ (M.mem x X ∧ ¬ M.mem x S)) ↔ _
@@ -41,11 +41,11 @@ theoremₛ rd_bounded_filter_l (hKP) {C B} (hC)
     (hc : M.TransitiveSet C) (hBC : M.mem B C) (hb : M.TransitiveSet B) {n}
     (φ ρ) (hρ : ∀ i, M.mem (ρ.bound i) C ∧ M.MemberSubset (ρ.bound i) B) :
     ∃ Y, M.mem Y C ∧ ∀ x, M.mem x Y ↔ M.mem x B ∧ φ.toUnarySchema.denote ρ x := by
-  obtain_dep ⟨T, hTC, ht, _, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb (B :: List.ofFn ρ.bound) (by
+  haveₛ⟨T, hTC, ht, _, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb (B :: List.ofFn ρ.bound) (by
     intro A ha; rcases List.mem_cons.mp ha with he | ha
     · exact he ▸ rd_transitive_enclosed_l hKP hC hBC hb
     · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
-      obtain_dep ⟨T, hTC, ht, _, hAT⟩ := rd_bounded_enclosed_l hKP hC hBC hb (hρ i).1 (hρ i).2
+      haveₛ⟨T, hTC, ht, _, hAT⟩ := rd_bounded_enclosed_l hKP hC hBC hb (hρ i).1 (hρ i).2
       balance via [])
   exact rd_separation_l hKP hC hc hTC ht φ ρ
     (fun i => hL _ (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩))) (hL B (List.mem_cons_self ..))

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.ObserverTheory
 import YesMetaZFC.Model.SetTheory.Multiverse.ClassDefinition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Gitman–Hamkins 复复宇宙模型存在定理
 
@@ -17,7 +18,7 @@ private theoremₛ mv_read_fun_l {B : Mv_bg_m.{u}} (N M : B.world_m)
     (h : N.reads_d J K M) :
     ∃ e : K.native_l.Domain → M.native_l.Domain, Function.Injective e ∧ Function.Surjective e ∧
       ∀ a b, K.native_l.mem a b ↔ M.native_l.mem (e a) (e b) := by
-  obtain_dep ⟨X,f,hX,b,r⟩ := h
+  haveₛ⟨X,f,hX,b,r⟩ := h
   have row (a : K.native_l.Domain) : ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l a.val.val x.val f := by
     chaseₛ [b, ((hX _).mpr ⟨a.val,rfl,a.property⟩)] at a.val.val as ⟨x,hx,k⟩
     exact ⟨⟨x,hx⟩,k⟩
@@ -25,7 +26,7 @@ private theoremₛ mv_read_fun_l {B : Mv_bg_m.{u}} (N M : B.world_m)
   refine ⟨e,fun a b' eq => Subtype.ext (Subtype.ext (b.1.2 _ _ _ (eq ▸ he a) (he b'))),?_,
     fun a b => r a.val b.val (e a).val (e b).val (he a) (he b)⟩
   intro x
-  obtain_dep ⟨a,ha,k⟩ := b.2 x.val x.property
+  haveₛ⟨a,ha,k⟩ := b.2 x.val x.property
   obtain ⟨t,rfl,ht⟩ := (hX a).mp ha
   exact ⟨⟨t,ht⟩,Subtype.ext (b.1.1.1.2 _ _ _ (he ⟨t,ht⟩) k)⟩
 
@@ -35,9 +36,9 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
   let B := gh_sg_m hw
   obtainₛ p from gh_sg_family_parameter_l hw
   let v : Fin 2 → B.model.Domain := sp_cons p (sp_cons w Fin.elim0)
-  obtain_dep ⟨N,hN,b,point⟩ := gh_sg_pointed_observer_l hw v
+  haveₛ⟨N,hN,b,point⟩ := gh_sg_pointed_observer_l hw v
   haveₛ c := gh_sg_observer_certificate_l via []
-  obtain_dep ⟨z,sat,count⟩ := gh_family_code_l N hN
+  haveₛ⟨z,sat,count⟩ := gh_family_code_l N hN
   have NZ := B.models_l z
   let q := b 0
   let w' := b 1
@@ -57,12 +58,12 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
       ((point (mv_observer_m (.bound 1) .newest) (mv_observer_m_freeClosed _ _ rfl rfl) ρ.free τ.free).mp
         ((mv_observer_sat_l B.pair_l B.zf.1 ρ (.bound 1) .newest).mpr c))
   obtain ⟨mv,each⟩ := mv_observer_read_l V q cp
-  obtain_dep ⟨D,hD,rD⟩ := mv_define_l B N q (mv_family_m (.bound 1) .newest) (mv_family_m_freeClosed _ _ rfl rfl)
+  haveₛ⟨D,hD,rD⟩ := mv_define_l B N q (mv_family_m (.bound 1) .newest) (mv_family_m_freeClosed _ _ rfl rfl)
   have de : (fun x : V.model.Domain => B.model.mem x.val D) = Mv_family_formula_d V.pair_l q :=
     funext fun x => propext ((rD x).trans (mv_family_sat_l V.pair_l V.zf.1
       ⟨Fin.cases x (fun _ => q),fun _ => q⟩ (.bound 1) .newest))
   have cert (K : V.world_m) (hK : Mv_family_formula_d V.pair_l q K.code) : K.zfc_d V.omega := by
-    obtain_dep ⟨X,R,k,_⟩ := cp.2 K.code hK
+    haveₛ⟨X,R,k,_⟩ := cp.2 K.code hK
     obtain ⟨rfl,rfl⟩ := smdl_unique_l V.pair_l K.spec k.model
     exact k
   let C := Gh_fixed_d B N
@@ -81,24 +82,24 @@ theoremₛ mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
     constructor
     -- 对外部成员的完整理论作溢出，再用同理论、同标准系统的前后法。
     · intro hM
-      obtain_dep ⟨c,s,n⟩ := gh_family_code_l M hM.1
+      haveₛ⟨c,s,n⟩ := gh_family_code_l M hM.1
       let P := ZF.modelsKP (ZFC.models_zf_l (B.models_l c))
       letₛ u := ⟪ωₛ[M.native_l]⟫ via (B.models_l c)
       have t := gh_type_ssy_l P hu s (FirstOrder.Env.empty (M := native_l M))
       obtainₛ a from (gh_fixed_code_l N M hM _).mp t
       have finite := gh_sg_observer_finite_l hw V p q pnt hp M hM.1
-      obtain_dep ⟨K,hK,hT⟩ := gh_observer_theory_l V NZ ns q a M.native_l ha finite
+      haveₛ⟨K,hK,hT⟩ := gh_observer_theory_l V NZ ns q a M.native_l ha finite
       have KZ := V.models_l (cert K hK)
       have W := ZF.modelsKP (ZFC.models_zf_l KZ)
       letₛ v := ⟪ωₛ[K.native_l]⟫
-      obtain_dep ⟨e,⟨i,o⟩,m⟩ := gh_iso_l W P hv hu (satK K) s
+      haveₛ⟨e,⟨i,o⟩,m⟩ := gh_iso_l W P hv hu (satK K) s
         (fun Q => (gh_coded_ssy_l V ns K W Q).trans (gh_fixed_code_l N M hM Q).symm)
         (countK K) n hT
       exact ⟨K,hK,by balance [gh_sg_reads_l]⟩
     -- 内部世界的饱和性及标准系统同时由观察者的实际集合码给出。
     · rintro ⟨K,hK,h⟩
       have Z := V.models_l (cert K hK)
-      obtain_dep ⟨e,i,o,m⟩ := mv_read_fun_l N M K h
+      haveₛ⟨e,i,o,m⟩ := mv_read_fun_l N M K h
       obtainₛ f from countK K
       have c : Gh_family_d B M.code := ⟨M,rfl,
         gh_zfc_wf_l SG_set.mem_wf M (gh_mem_models_l e o m Z),gh_mem_sat_l e i o m (satK K),e ∘ f,o.comp hf⟩
@@ -110,7 +111,7 @@ theoremₛ mm_model_exists_l :
     ∃ (w : SG_set.{u}) (hw : sg_structure.IsOmega w)
       (F : (SG_set.{u} → Prop) → Prop), Mm_axioms_d (gh_sg_m hw) F := by
   letₛ w := ⟪ωₛ[sg_structure.{u}]⟫ via sg_project_zfc.{u}
-  obtain_dep ⟨N,z,hN,h⟩ := mm_sg_observed_l hw
+  haveₛ⟨N,z,hN,h⟩ := mm_sg_observed_l hw
   let B := gh_sg_m hw
   let C := Gh_fixed_d B N
   -- 观察者属于 C，因此这个单成员家族的整族观察仍由其成员提供。

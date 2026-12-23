@@ -16,10 +16,10 @@ theoremₛ rc_full_trace_l {ω c' Y S D d t P E z n F r a}
     (code : Sformula_d I ω z n F r) (ha : M.mem a E) (repr : Pe_repr_d I ω d Y S a) :
     ∃ A, M.mem A P ∧ ∀ s x, Rd_entry_d s x t →
       (M.mem s A ↔ ∃ f, M.mem f E ∧ Pe_assign_d I ω d Y S a f x ∧ Satisfies_d I ω c' z f) := by
-  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
+  haveₛ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
   have bw := hω.transitive (ZF.modelsKP hZF) b hb
   haveₛ context := sc_pe_context_l via [theory.algebra model.2.1]
-  obtain_dep ⟨B, hB, truth⟩ := sc_pe_trace_raw_l hZF hω context theory code.2.1 code.2.2 hb bound ha
+  haveₛ⟨B, hB, truth⟩ := sc_pe_trace_raw_l hZF hω context theory code.2.1 code.2.2 hb bound ha
     (fun i f hi hf => repr i f (bw i hi) hf)
   obtain ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
   obtain ⟨hA, read⟩ := fillₛ hP.pointwise_l via [fn0_function_l (ZF.modelsKP hZF) ft]

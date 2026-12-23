@@ -72,10 +72,10 @@ theoremₛ Tg_game_d.raw_shifted_strategy_l
       (by closedₛ) ρ.bound).mpr ((tree_sat_l ρ (.bound 1) .newest).mpr closed)
     have values : (fun i => (ρ.bound i).val) = Fin.cases p.S.val (fun _ : Fin 1 => T.val) := by rowₛ
     exact values ▸ moved
-  obtain_dep ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀,empty,cut,_,finites,_,_,_,_,_,strategy,runs⟩ :=
-    (fillₛ game.raw_strategy_l via [])
+  haveₛ⟨o,γ,V,Dₛ,C,A₀,F₀,J₀,D₀,t₀,r,Xs,Ds,K,σ₀,empty,cut,_,finites,_,_,_,_,_,strategy,runs⟩ :=
+    game.raw_strategy_l via []
   refine_pack ⟨o,γ,V,Dₛ,C,A₀,J₀,σ₀,empty,cut,finites,strategy,fun f input follows => ?_⟩
-  obtain_dep ⟨a,H,U,_,run,tree,played⟩ := fillₛ runs via []
+  haveₛ⟨a,H,U,_,run,tree,played⟩ := runs via []
   balance [run.shifted_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

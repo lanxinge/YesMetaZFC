@@ -22,22 +22,22 @@ theoremₛ td_first_alphabet_l {ω A B C P Y F e one T U x₀ a₀ b₀}
     (hx : M.mem x₀ A) (ha : M.mem a₀ B) (hb : M.mem b₀ C) (fill : Tr_first_d hZF F one T U) :
     Td_alphabet_d U B C := by
   have bound {side z} (letter : Td_letter_d side U z) : M.mem z (if side then C else B) := by
-    obtain_dep ⟨q,i,p,x,a,b,t,hq,ip,px,tab,eq⟩ := letter
-    obtain_dep ⟨_,_,fq⟩ := (space q).mp ((fill q).mp hq).1
-    obtain_dep ⟨x',_,t',ht,px'⟩ := (triple p).mp (by chaseₛ)
-    obtain_dep ⟨_,et⟩ := (I).injective px px'
-    obtain_dep ⟨a',ha,b',hb,ab⟩ := (pair t').mp ht
-    obtain_dep ⟨ea,eb⟩ := (I).injective (et ▸ tab) ab
+    haveₛ⟨q,i,p,x,a,b,t,hq,ip,px,tab,eq⟩ := letter
+    haveₛ⟨_,_,fq⟩ := (space q).mp ((fill q).mp hq).1
+    haveₛ⟨x',_,t',ht,px'⟩ := (triple p).mp (by chaseₛ)
+    haveₛ⟨_,et⟩ := (I).injective px px'
+    haveₛ⟨a',ha,b',hb,ab⟩ := (pair t').mp ht
+    haveₛ⟨ea,eb⟩ := (I).injective (et ▸ tab) ab
     cases side with
     | false => exact eq.symm ▸ ea.symm ▸ ha
     | true => exact eq.symm ▸ eb.symm ▸ hb
   have appears a b (ha : M.mem a B) (hb : M.mem b C) : Td_letter_d false U a ∧ Td_letter_d true U b := by
-    obtain_dep ⟨t,tab⟩ := (I).total a b
-    obtain_dep ⟨p,px⟩ := (I).total x₀ t
+    haveₛ⟨t,tab⟩ := (I).total a b
+    haveₛ⟨p,px⟩ := (I).total x₀ t
     have hp := (triple p).mpr ⟨x₀,hx,t,(pair t).mpr ⟨a,ha,b,hb,tab⟩,px⟩
     obtainₛ q, fq, constant := ⟪one ↦ p⟫ using I via hp
     have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
-    obtain_dep ⟨one',succ',homega⟩ := hw.1.2 e heω
+    haveₛ⟨one',succ',homega⟩ := hw.1.2 e heω
     have ho : M.mem one ω := succ'.eq hZF.1 succ ▸ homega
     have hq : M.mem q U := (fill q).mpr ⟨(space q).mpr ⟨one,ho,fq⟩,Or.inr ⟨one,fq.2.1,fun _ h => h⟩⟩
     have ep := (constant e p).mpr ⟨succ.predecessor_mem,rfl⟩
@@ -63,8 +63,8 @@ theoremₛ Td_pull_d.tree_l {ω A F₀ R π Y F S T}
     (inputs : Fseq_space_d I ω A F₀) (space : Fseq_space_d I ω Y F) (tree : Tree_d F S) : Tree_d F T := by
   refine ⟨fun q hq => ((pull q).mp hq).1,?_⟩
   intro q hq q' hq' sub
-  obtain_dep ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hq
-  obtain_dep ⟨m,hm,fq'⟩ := (space q').mp hq'
+  haveₛ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hq
+  haveₛ⟨m,hm,fq'⟩ := (space q').mp hq'
   have mn : M.MemberSubset m n := by
     intro i hi
     chaseₛ [fq'] at i as ⟨p,_,ip⟩
@@ -83,7 +83,7 @@ theoremₛ Td_pull_d.tree_l {ω A F₀ R π Y F S T}
   refine (pull q').mpr ⟨hq',m,s',t',a',b',hm,by balance [fn0_of_function_l] ,st',node',
     ⟨fq'.1,fq'.2.1⟩,?_⟩
   intro i hi
-  obtain_dep ⟨x,y,z,v,p,ix,iy,iz,pair,triple,ip⟩ := join.2 i (mn i hi)
+  haveₛ⟨x,y,z,v,p,ix,iy,iz,pair,triple,ip⟩ := join.2 i (mn i hi)
   chaseₛ [fq'] at i as ⟨p',_,ip'⟩
   have eq := join.1.1.2 i p' p (ip'.elim fun a ha => ⟨a,ha.1,sub a ha.2⟩) ip
   balance [rs.2, ra.2]
@@ -108,7 +108,7 @@ theoremₛ Td_pull_d.projection_l {ω A π Y F S T U V P x y}
     (pair : M.IsCartesianProduct I P U V) (triple : M.IsCartesianProduct I Y A P)
     (fx : Fn0_d ω A x) (fy : Fn0_d ω A y) (path : Tr_path_d hZF ω π x y)
     (projection : Td_projection_d hZF ω U V Y F T x) : Td_projection_d hZF ω U V Y F S y := by
-  obtain_dep ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
+  haveₛ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
   have xfn := fn0_function_l (ZF.modelsKP hZF) fx
   have yfn := fn0_function_l (ZF.modelsKP hZF) fy
   have afn := fn0_function_l (ZF.modelsKP hZF) fa
@@ -116,20 +116,20 @@ theoremₛ Td_pull_d.projection_l {ω A π Y F S T U V P x y}
   have qfn := fn0_function_l (ZF.modelsKP hZF) fq
   refine_balance [td_projection_of_nodes_l]
   intro n hn
-  obtain_dep ⟨m,succ,hm⟩ := hw.1.2 n hn
-  obtain_dep ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw xfn hm
-  obtain_dep ⟨t,ft,rt,_⟩ := ds_prefix_l I hZF hw yfn hm
-  obtain_dep ⟨u,fu,ru,_⟩ := ds_prefix_l I hZF hw afn hm
-  obtain_dep ⟨v,fv,rv,_⟩ := ds_prefix_l I hZF hw bfn hm
-  obtain_dep ⟨_,_,q',_,_,_,joined⟩ := tg_join_exists_l I hZF fs fu fv
+  haveₛ⟨m,succ,hm⟩ := hw.1.2 n hn
+  haveₛ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw xfn hm
+  haveₛ⟨t,ft,rt,_⟩ := ds_prefix_l I hZF hw yfn hm
+  haveₛ⟨u,fu,ru,_⟩ := ds_prefix_l I hZF hw afn hm
+  haveₛ⟨v,fv,rv,_⟩ := ds_prefix_l I hZF hw bfn hm
+  haveₛ⟨_,_,q',_,_,_,joined⟩ := tg_join_exists_l I hZF fs fu fv
   have sub := Tg_join_d.subset_l joined join xfn.1 afn.1 bfn.1 (hw.transitive (ZF.modelsKP hZF) m hm)
     ((ds_restrict_iff_l I fs xfn.1).mp rs) ((ds_restrict_iff_l I fu afn.1).mp ru) ((ds_restrict_iff_l I fv bfn.1).mp rv)
   have qtyped : M.IsSetFunctionFromTo I q' m Y := ⟨joined.1.1,joined.1.2,fun i hi => by
-    obtain_dep ⟨p,ip⟩ := (joined.1.2 i).mp hi
+    haveₛ⟨p,ip⟩ := (joined.1.2 i).mp hi
     exact ⟨p,qfn.output_mem_of_pairMember (ip.elim fun r hr => ⟨r,hr.1,sub r hr.2⟩),ip⟩⟩
   have node : Tg_node_d I m T s u v := ⟨⟨fs.1,fs.2.1⟩,⟨fu.1,fu.2.1⟩,⟨fv.1,fv.2.1⟩,
     q',branch q' ((space q').mpr ⟨m,hm,qtyped⟩) sub,joined⟩
-  obtain_dep ⟨_,t',st',node⟩ := (pull.node_l hZF space alphabet pair triple hm).mp node
+  haveₛ⟨_,t',st',node⟩ := (pull.node_l hZF space alphabet pair triple hm).mp node
   have st := path m hm s t rs rt
   -- 两个目标实数前缀使用同一收缩图，须由它的函数性识别。
   have same : t' = t := by balance [function.2]
@@ -155,18 +155,18 @@ theoremₛ td_retraction_tree_l {ω A F₀ R π S U V e one a₀}
     ∃ P Y F T W, M.IsCartesianProduct I P U V ∧ M.IsCartesianProduct I Y A P ∧
       Fseq_space_d I ω Y F ∧ Tree_d F S ∧ Td_pull_d hZF ω A F π S T ∧ Tree_d F T ∧
       Tr_first_d hZF F one T W ∧ Tree_d F W ∧ Td_tree_d I ω A W ∧ Td_alphabet_d W U V ∧ Td_separated_d W := by
-  obtain_dep ⟨U',V',P,Y,F,alph,pair,triple,space,tree⟩ := source.space_l hZF hw
+  haveₛ⟨U',V',P,Y,F,alph,pair,triple,space,tree⟩ := source.space_l hZF hw
   obtain ⟨rfl,rfl⟩ := alph.ext_l hZF.1 alphabet
-  obtain_dep ⟨T,pull⟩ := td_pull_exists_l hZF ω A F π S
+  haveₛ⟨T,pull⟩ := td_pull_exists_l hZF ω A F π S
   haveₛ treeT := pull.tree_l via []
-  obtain_dep ⟨W,fill⟩ := tr_first_exists_l hZF F one T
+  haveₛ⟨W,fill⟩ := tr_first_exists_l hZF F one T
   haveₛ treeW := fill.tree_l via []
-  obtain_dep ⟨q,i,p,x,a,b,t,hq,ip,px,tab,eq⟩ := (alphabet.1 a₀).mp chosen
-  obtain_dep ⟨n,hn,fq⟩ := (space q).mp (tree.1 q hq)
-  obtain_dep ⟨x',hx,t',ht,px'⟩ := (triple p).mp (by chaseₛ)
-  obtain_dep ⟨ex,et⟩ := (I).injective px px'
-  obtain_dep ⟨a',ha,b',hb,ab⟩ := (pair t').mp ht
-  obtain_dep ⟨_,eb⟩ := (I).injective (et ▸ tab) ab
+  haveₛ⟨q,i,p,x,a,b,t,hq,ip,px,tab,eq⟩ := (alphabet.1 a₀).mp chosen
+  haveₛ⟨n,hn,fq⟩ := (space q).mp (tree.1 q hq)
+  haveₛ⟨x',hx,t',ht,px'⟩ := (triple p).mp (by chaseₛ)
+  haveₛ⟨ex,et⟩ := (I).injective px px'
+  haveₛ⟨a',ha,b',hb,ab⟩ := (pair t').mp ht
+  haveₛ⟨_,eb⟩ := (I).injective (et ▸ tab) ab
   have letters := td_first_alphabet_l hZF hw space pair triple empty succ (ex.symm ▸ hx) chosen (eb.symm ▸ hb) fill
   exact_pack ⟨P,Y,F,T,W,pair,triple,space,tree,pull,treeT,fill,treeW,
     by balance [td_tree_of_l] ,letters,
@@ -179,7 +179,7 @@ theoremₛ Td_pull_d.filled_projection_l {ω A π S T W U V P Y F e one x y}
     (empty succ) (function : M.IsSetFunction I π)
     (fx : Fn0_d ω A x) (fy : Fn0_d ω A y) (path : Tr_path_d hZF ω π x y)
     (projection : Td_projection_d hZF ω U V Y F W x) : Td_projection_d hZF ω U V Y F S y := by
-  obtain_dep ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
+  haveₛ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
   exact pull.projection_l hZF hw function space tree alphabet pair triple fx fy path
     ⟨q,a,b,fa,onto,fb,fq,by balance [Iff.mp, fill.branch_l] ,join⟩
 
@@ -188,10 +188,10 @@ theoremₛ Td_pull_d.filled_counter_l ..
     (win : Dg_first_win_d hZF ω U V W x) : Dg_first_win_d hZF ω U V S y := by
   apply win.mono_nodes_l hZF hw
   intro n t a b hn rt node
-  obtain_dep ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fx) hn
+  haveₛ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fx) hn
   have joined := (pull.node_l hZF space alphabet pair triple hn).mpr
     ⟨by balance [fn0_of_function_l] ,t,by balance [path] ,node⟩
-  obtain_dep ⟨gs,ga,gb,q,hq,join⟩ := joined
+  haveₛ⟨gs,ga,gb,q,hq,join⟩ := joined
   exact_pack ⟨s,rs,gs,ga,gb,q,(fill q).mpr ⟨((pull q).mp hq).1,Or.inl hq⟩,join⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

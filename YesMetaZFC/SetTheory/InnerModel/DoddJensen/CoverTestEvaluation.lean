@@ -21,7 +21,7 @@ defₛ Dj_positive_d {l} (t : Dj_collapse_m l R η L a X N r Ξ) (H T : M.Domain
     p.two_d x (fun b v => Ra_pos_d X H b v ↔ Ra_pos_d t.U T p.val x.val)
 
 theoremₛ Dj_collapse_m.base_l (t : Dj_collapse_m k R η L a X N r Ξ) : Ra_base_d X := by
-  obtain_dep ⟨v,ve⟩ := t.family.limit.2.1
+  haveₛ⟨v,ve⟩ := t.family.limit.2.1
   exact ja_base_l K t.family.ordinal t.family.level ⟨v,t.family.inside _ ve⟩
 
 include law in
@@ -38,11 +38,11 @@ include law tr call fn sn fromGraph toGraph
 /-- 对代表参数同时保持测试的两个方向，项码和输入都可随坐标变化。 -/
 theoremₛ pos_l : Dj_positive_d t H T := by
   intro s p x
-  obtain_dep ⟨y,eval,rows⟩ := tr.run_l Z law call p x
+  haveₛ⟨y,eval,rows⟩ := tr.run_l Z law call p x
   have ok := s.win.inter_l Z (s.win.principal_l Z s.coord) (s.win.inter_l Z rows (y.nonempty_l Z))
   refine ok.mono_l ?_
   rintro i ⟨iv,run,hit⟩ b v ib iv'
-  obtain_dep ⟨w,_,iw⟩ := y.row_l iv
+  haveₛ⟨w,_,iw⟩ := y.row_l iv
   exact (fromGraph.pos_l Z (t.base_l Z) fn (run b v w ib iv' iw)).trans
     ((hit w iw).trans (toGraph.pos_l Z (law.target_l Z) sn eval).symm)
 
@@ -52,29 +52,29 @@ theoremₛ evaluator_l : Dj_tracks_d η X Ξ r t.F t.B H T := by
   intro s q y hit
   have whole := s.win.inter_l Z (s.win.principal_l Z s.coord) hit
   by_cases good : ∃ a b, KPair_d M q.val a b
-  · obtain_dep ⟨a,b,ab⟩ := good
-    obtain_dep ⟨p,x,pa,xb⟩ := q.unpack_l Z law ab
+  · haveₛ⟨a,b,ab⟩ := good
+    haveₛ⟨p,x,pa,xb⟩ := q.unpack_l Z law ab
     subst a b
-    obtain_dep ⟨z,eval,rows⟩ := tr.run_l Z law call p x
+    haveₛ⟨z,eval,rows⟩ := tr.run_l Z law call p x
     have compare := s.win.inter_l Z (q.pair_l Z p x) (z.eq_l Z y)
-    obtain_dep ⟨i,⟨iv,call⟩,run,pair,eq⟩ := s.win.realize_l Z whole (s.win.inter_l Z rows compare)
-    obtain_dep ⟨c,_,ic⟩ := q.row_l iv
-    obtain_dep ⟨d,_,id'⟩ := p.row_l iv
-    obtain_dep ⟨u,_,iu⟩ := x.row_l iv
-    obtain_dep ⟨v,_,iv'⟩ := z.row_l iv
-    obtain_dep ⟨w,_,iw⟩ := y.row_l iv
+    haveₛ⟨i,⟨iv,call⟩,run,pair,eq⟩ := s.win.realize_l Z whole (s.win.inter_l Z rows compare)
+    haveₛ⟨c,_,ic⟩ := q.row_l iv
+    haveₛ⟨d,_,id'⟩ := p.row_l iv
+    haveₛ⟨u,_,iu⟩ := x.row_l iv
+    haveₛ⟨v,_,iv'⟩ := z.row_l iv
+    haveₛ⟨w,_,iw⟩ := y.row_l iv
     have cv := fromGraph.entry_l Z (t.base_l Z) fn ((pair _ _ _ ic id' iu).mpr ab) (fillₛ run via [])
     have same := (eq _ _ iv' iw).mp (fromGraph.1.1.2 c v w cv (call c w ic iw))
     exact same ▸ toGraph.entry_l Z (law.target_l Z) sn ab eval
-  · obtain_dep ⟨i,⟨iv,call⟩,pair,eq⟩ := s.win.realize_l Z whole (s.win.inter_l Z (q.is_pair_l Z) (q.eq_l Z y))
-    obtain_dep ⟨c,_,ic⟩ := q.row_l iv
-    obtain_dep ⟨w,_,iw⟩ := y.row_l iv
+  · haveₛ⟨i,⟨iv,call⟩,pair,eq⟩ := s.win.realize_l Z whole (s.win.inter_l Z (q.is_pair_l Z) (q.eq_l Z y))
+    haveₛ⟨c,_,ic⟩ := q.row_l iv
+    haveₛ⟨w,_,iw⟩ := y.row_l iv
     have same : q.val = y.val := by
       apply (eq c w ic iw).mp
       rcases fromGraph.2 c w (call c w ic iw) with ⟨a,_,b,_,a',_⟩ | no
       · exact (good ((pair c ic).mp ⟨a,b,a'⟩)).elim
       · exact no.2
-    obtain_dep ⟨v,_,qv⟩ := toGraph.1.2.2 q.val q.inside_l
+    haveₛ⟨v,_,qv⟩ := toGraph.1.2.2 q.val q.inside_l
     rcases toGraph.2 _ _ qv with ⟨a,_,b,_,ab,_⟩ | no
     · exact (good ⟨a,b,ab⟩).elim
     · balance [no.2.symm.trans]

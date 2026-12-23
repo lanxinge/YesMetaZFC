@@ -42,7 +42,7 @@ theoremₛ Ic_history_d.original_prefix_l
   · intro i j
     balance [hist.order]
   · intro i r hr
-    obtain_dep ⟨a,X,A,π,z,Z,α,cell,ha,hz,row⟩ := hist.rows i r hr
+    haveₛ⟨a,X,A,π,z,Z,α,cell,ha,hz,row⟩ := hist.rows i r hr
     exact_pack ⟨a,X,A,π,z,Z,α,cell,codes i a ((hist.domain i).mpr ⟨r,hr⟩) ha,hz,row⟩
   · intro i j X A π z Z α Y B σ u U β ai aj hij
     have hin := prior (index aj) hij
@@ -82,7 +82,7 @@ theoremₛ Ic_history_d.original_extend_l
       (∀ i ρ, Rd_entry_d i ρ L₁ ↔ Rd_entry_d i ρ L ∨ i = n ∧ ρ = μ) ∧
       Ic_history_d hZF ω T₁ Q₁ G₁ E₁ L₁ m H S Qw Gw := by
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  obtain_dep ⟨L₁,fn,lv,entries⟩ := fillₛ tree.levels_extend_l via []
+  haveₛ⟨L₁,fn,lv,entries⟩ := tree.levels_extend_l via []
   have oldMoves := extension.2.2.2.2.2
   have oldLevel i ρ (hi : M.mem i n) : Rd_entry_d i ρ L₁ ↔ Rd_entry_d i ρ L :=
     (entries i ρ).trans ⟨fun h => h.elim id (fun e => (ir n (e.1 ▸ hi)).elim), Or.inl⟩

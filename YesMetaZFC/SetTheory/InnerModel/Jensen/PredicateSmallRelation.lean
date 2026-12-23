@@ -31,9 +31,9 @@ theoremₛ ja_uncountable_height_l : Ra_height_d θ Y := by
   intro x
   refine ⟨fun xt => ⟨ja_value_ordinals_l K ct.1 ly x xt,ct.1.mem xt⟩,?_⟩
   rintro ⟨xy,ox⟩
-  obtain_dep ⟨b,bt,V,lv,xv⟩ := (ja_limit_l K lim ly x).mp xy
-  obtain_dep ⟨μ,mt,small,bm,_⟩ := ZF.common_cardinal_l I Z ct.1 wt bt bt
-  obtain_dep ⟨_,num⟩ := fillₛ ja_cardinal_bound_l via [ct.1.mem bt]
+  haveₛ⟨b,bt,V,lv,xv⟩ := (ja_limit_l K lim ly x).mp xy
+  haveₛ⟨μ,mt,small,bm,_⟩ := ZF.common_cardinal_l I Z ct.1 wt bt bt
+  haveₛ⟨_,num⟩ := ja_cardinal_bound_l via [ct.1.mem bt]
   have no (sub : M.MemberSubset θ x) : False := by
     obtainₛ _,inc := ⟪θ ↪ V⟫ using I via fun y h => ja_value_trans_l K lv x xv y (sub y h)
     exact ZF.cardinal_not_le_member_l I Z ct mt (ZF.exists_compositionInjection Z I inc num)
@@ -47,14 +47,14 @@ include it rel
 
 theoremₛ Ja_member_d.bounded_subset_l (dy : M.mem D Y) (h : Ja_member_d A E)
     (ed : M.MemberSubset E D) : M.mem E Y := by
-  obtain_dep ⟨β,V,ob,lv,ev⟩ := h
+  haveₛ⟨β,V,ob,lv,ev⟩ := h
   rcases KP.ordinal_trichotomy_l k ob ct.1 with eq | lt | gt
   · exact ja_value_unique_l K (eq ▸ lv) ly ▸ ev
   · exact ja_value_trans_l K ly _ (ja_value_mem_l K lt lv ly) _ ev
   haveₛ ht := ja_uncountable_height_l via []
   have lim := ht.nonempty_limit_l Z ct.1 ly ((ht ω).mp wt).1
   have card := ra_card_l Z ct (ja_value_ordinals_l K ob lv θ gt)
-  obtain_dep ⟨T,r,g,_,tr,dt,rt,gy,inj⟩ := fillₛ ja_earlier_number_l via []
+  haveₛ⟨T,r,g,_,tr,dt,rt,gy,inj⟩ := ja_earlier_number_l via []
   have cut : Ra_power_cut_d A θ Y r β V :=
     ⟨ob,ob.transitive θ gt,lv,fun _ => card.relation_power_l Z hw ob lv ct.1 ly ht it rel rt⟩
   exact cut.subset_l Z ct.1 ly ((ht r).mp rt).1 gy inj ev (fun z h => tr D dt _ (ed _ h))
@@ -67,15 +67,15 @@ theoremₛ ja_relation_number_l (kt : M.mem κ θ) (gt : M.mem γ θ) (ne : ∃ 
   have gy := ja_value_ordinals_l K ct.1 ly γ gt
   constructor
   · rintro ⟨g,gy',code⟩
-    obtain_dep ⟨f,fy,fn,onto,_⟩ := fillₛ ja_retract_l via [ct.1, (co_inj0_iff_l k).mp code]
+    haveₛ⟨f,fy,fn,onto,_⟩ := ja_retract_l via [ct.1, (co_inj0_iff_l k).mp code]
     exact ⟨f,⟨θ,Y,ct.1,ly,fy⟩,fn,onto⟩
   · rintro ⟨f,h,fn,onto⟩
-    obtain_dep ⟨P,py,prod⟩ := ja_prod_l k (ja_value_closed_l K ct.1 ly).1 ky gy
+    haveₛ⟨P,py,prod⟩ := ja_prod_l k (ja_value_closed_l K ct.1 ly).1 ky gy
     have fy := h.bounded_subset_l Z hw wt ct ly it rel py (by
       intro w wf
-      obtain_dep ⟨a,ak,b,bg,tag⟩ := (fn0_of_function_l k fn).1 w wf
+      haveₛ⟨a,ak,b,bg,tag⟩ := (fn0_of_function_l k fn).1 w wf
       exact (prod w).mpr ⟨a,ak,b,bg,tag⟩)
-    obtain_dep ⟨g,gy',inj,_⟩ := fillₛ ja_section_l via [ct.1]
+    haveₛ⟨g,gy',inj,_⟩ := ja_section_l via [ct.1]
     exact ⟨g,gy',(co_inj0_iff_l k).mpr inj⟩
 
 end YesMetaZFC.SetTheory.InnerModel

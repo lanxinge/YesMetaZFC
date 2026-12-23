@@ -35,14 +35,39 @@ theoremₛ Eg_active_d.amenable_l (hw : M.IsOmega ω)
   have cl := ob.transitive χ cb
   refine ⟨(ja_value_closed_l K ob lx).1,?_⟩
   intro D dx Q cut
-  obtain_dep ⟨δ,W,db,wX,⟨s,os,lw,hW⟩,dw,_⟩ := ja_layer_pair_l Z lim lx ht dx same.index
+  haveₛ⟨δ,W,db,wX,⟨s,os,lw,hW⟩,dw,_⟩ := ja_layer_pair_l Z lim lx ht dx same.index
   have sb := ra_level_lt_l K ob os lx lw wX
-  obtain_dep ⟨i,U,ib,lu,out⟩ := span.occurrence_l Z hw lim lx lb lv (ja_value_mem_l K bb lv lx)
+  haveₛ⟨i,U,ib,lu,out⟩ := span.occurrence_l Z hw lim lx lb lv (ja_value_mem_l K bb lv lx)
     agree cv dc ce xe wx same.index same.small emb crit (ja_value_trans_l K ly) cd cl ob bound trace wX
   have uv := ja_value_mem_l K ib lu lv
-  obtain_dep ⟨R,rx,left⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index cl agree.sub agree.small uv
-  obtain_dep ⟨S,sx,right⟩ := trace.piece_l Z emb crit hw lim lx oy ly same ((ht δ).mp db).1
+  haveₛ⟨R,rx,left⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index cl agree.sub agree.small uv
+  haveₛ⟨S,sx,right⟩ := trace.piece_l Z emb crit hw lim lx oy ly same ((ht δ).mp db).1
     (ob.transitive δ db) agree.sub agree.small uv
-  exact fillₛ act.window_l via [crit.source, lb.1.mem ib, agree.sub _ uv]
+  exact act.window_l Z ob lx wx crit.source (.inl bb) db sb lw hW (lb.1.mem ib) lu
+    (agree.sub _ uv) (.inr out) rx left sx right dw cut
+
+/-- 测试层达到整层高度时，窗口本身就是允许的测试池。
+在窗口内只需比较它的真实序数高度，不用把整层高度作为层内参数。 -/
+theoremₛ Eg_active_d.full_amenable_l (hw : M.IsOmega ω)
+    (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_value_d A β X) (ht : Ra_height_d β X)
+    (oy : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (same : Ra_agree_d χ X Y)
+    (small : Ra_enumerable_d d X)
+    (emb : Ra_delta_map_d k X Y j) (crit : Wd_crit_d I X j d d')
+    (cb : M.mem χ β) (trace : Eg_trace_d ω d β X j F)
+    (act : Eg_active_d ω A X d β χ β F H) : Ra_closed_d H X := by
+  have ob := lim.1
+  have wx := ((ht ω).mp (KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
+    (hw.subset_limitOrdinal k (crit.limit_l Z emb)) ob.transitive ((ht d).mpr ⟨crit.source,crit.ordinal⟩))).1
+  have sub : M.MemberSubset X X := fun _ h => h
+  refine ⟨(ja_value_closed_l K ob lx).1,?_⟩
+  intro D dx Q cut
+  haveₛ⟨δ,W,db,wX,⟨s,os,lw,hW⟩,dw,_⟩ := ja_layer_pair_l Z lim lx ht dx same.index
+  have sb := ra_level_lt_l K ob os lx lw wX
+  haveₛ⟨R,rx,left⟩ := trace.piece_l Z emb crit hw lim lx oy ly same same.index
+    (ob.transitive _ cb) sub small wX
+  haveₛ⟨S,sx,right⟩ := trace.piece_l Z emb crit hw lim lx oy ly same ((ht δ).mp db).1
+    (ob.transitive _ db) sub small wX
+  exact act.window_l Z ob lx wx crit.source (.inr rfl) db sb lw hW os lw wX
+    (.inl rfl) rx left sx right dw cut
 
 end YesMetaZFC.SetTheory.LargeCardinal

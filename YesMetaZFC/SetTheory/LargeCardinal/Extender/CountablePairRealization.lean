@@ -44,24 +44,24 @@ theoremₛ Ew_low_rows_d.realize_l (ne : ∃ x, M.mem x d) (dc : Dc_d I ω)
       ∀ x, M.mem x T → ∃ p y z, M.mem p E ∧ Eg_denote_d ω V π d ζ V p y ∧
         Rd_entry_d x y j ∧ Ew_value_d d ζ p e z ∧ Rd_entry_d x z j' := by
   have part {x y} (xy : Rd_entry_d x y π) : Rd_entry_d x y σ := by
-    obtain_dep ⟨p,tag,h⟩ := xy
+    haveₛ⟨p,tag,h⟩ := xy
     exact ⟨p,tag,sub p h⟩
-  obtain_dep ⟨A',B',fa',fb',hit,meet⟩ := ew_test_columns_l Z hw dc seq fam
+  haveₛ⟨A',B',fa',fb',hit,meet⟩ := ew_test_columns_l Z hw dc seq fam
     (fun _ h => h) map.inject.1 small has yes
-  obtain_dep ⟨j',e,low,fe,all,eq⟩ := ew_pair_assignment_l C hw reg wc hh tn cl wn closed emb
+  haveₛ⟨j',e,low,fe,all,eq⟩ := ew_pair_assignment_l C hw reg wc hh tn cl wn closed emb
     (part dz) tv vv tu size yy pp up ne seq fa' fa fb' fb fl (by
       intro i a E ia ie
-      obtain_dep ⟨u,eu,au⟩ := hit i a E ia ie
+      haveₛ⟨u,eu,au⟩ := hit i a E ia ie
       exact ⟨u,part eu,au⟩) (by
       intro i a f x ia ifi ix
-      obtain_dep ⟨_,_,y,_,_,_,⟨v,fv,ay⟩,xy⟩ := fillₛ rows.row via []
+      haveₛ⟨_,_,y,_,_,_,⟨v,fv,ay⟩,xy⟩ := rows.row via []
       exact ⟨y,⟨v,part fv,ay⟩,xy⟩)
   refine ⟨j',e,low,fe,meet e fe all,fun x xt => ?_⟩
-  obtain_dep ⟨i,iw,ix⟩ := rows.cover _ xt
-  obtain_dep ⟨a,_,ia⟩ := fa.2.1 i iw
-  obtain_dep ⟨f,_,ifi⟩ := fb.2.1 i iw
-  obtain_dep ⟨p,n,y,pe,tag,name,val,xy⟩ := fillₛ rows.row via []
-  obtain_dep ⟨t,z,at',tz,xz⟩ := fillₛ eq via [name.2.1.1]
+  haveₛ⟨i,iw,ix⟩ := rows.cover _ xt
+  haveₛ⟨a,_,ia⟩ := fa.2.1 i iw
+  haveₛ⟨f,_,ifi⟩ := fb.2.1 i iw
+  haveₛ⟨p,n,y,pe,tag,name,val,xy⟩ := rows.row via []
+  haveₛ⟨t,z,at',tz,xz⟩ := eq via [name.2.1.1]
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

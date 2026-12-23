@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Ideal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带一个 oracle 的有界判定与可枚举证书
 
@@ -11,19 +12,19 @@ set_option autoImplicit false
 
 theoremₛ Ce_d.congr_m {X} {P Q} (h : Ce_d X P)
     (e : ∀ i, P i ↔ Q i) : Ce_d X Q := by
-  obtain_dep ⟨v, hv, s⟩ := h
+  haveₛ⟨v, hv, s⟩ := h
   exact ⟨v, hv, fun i => (e i).symm.trans (s i)⟩
 
 theoremₛ Ce_d.pre_m .. {P} {f} (h) (hf : Prim X f) :
     Ce_d X (fun i => P (f i)) := by
-  obtain_dep ⟨v, hv, e⟩ := h
+  haveₛ⟨v, hv, e⟩ := h
   refine ⟨fun z => v (pair_l (f (fst_l z)) (snd_l z)), hv.comp (.pair (hf.comp (.pure .left)) (.pure .right)), ?_⟩
   intro i; simpa only [fst_pair_l, snd_pair_l] using e (f i)
 
 theoremₛ Ce_d.and_m .. {P Q} (h) (k : Ce_d X Q) :
     Ce_d X (fun i => P i ∧ Q i) := by
-  obtain_dep ⟨v, hv, e⟩ := h
-  obtain_dep ⟨w, hw, d⟩ := k
+  haveₛ⟨v, hv, e⟩ := h
+  haveₛ⟨w, hw, d⟩ := k
   refine ⟨fun z => v (pair_l (fst_l z) (fst_l (snd_l z))) * w (pair_l (fst_l z) (snd_l (snd_l z))),
     (hv.comp (.pure (.pair .left (primitive_l.fst_m .right)))).mul_m (hw.comp (.pure (.pair .left (primitive_l.snd_m .right)))), ?_⟩
   intro i
@@ -34,7 +35,7 @@ theoremₛ Ce_d.and_m .. {P Q} (h) (k : Ce_d X Q) :
 /-- 有界多个相对计算的证书共用一张见证表。 -/
 theoremₛ Ce_d.all_m .. {P} (h) {b} (hb : primitive_l b) :
     Ce_d X (fun i => ∀ j < b i, P (pair_l i j)) := by
-  obtain_dep ⟨v, hv, e⟩ := h
+  haveₛ⟨v, hv, e⟩ := h
   let check (z : Nat) := v (pair_l (pair_l (fst_l (fst_l z)) (snd_l z)) (entry_l (snd_l (fst_l z)) (snd_l z)))
   have hc : Prim X check := hv.comp (.pure (.pair (.pair (primitive_l.fst_m .left) .right)
     (primitive_l.entry_m (primitive_l.snd_m .left) .right)))
@@ -46,7 +47,7 @@ theoremₛ Ce_d.all_m .. {P} (h) {b} (hb : primitive_l b) :
 /-- 从函数图的计算证书读出给定输出值的原像。 -/
 theoremₛ Rec_d.fiber_m {X} {f} (h : Rec_d X f) (b : Nat) :
     Ce_d X (fun n => f n = b) := by
-  obtain_dep ⟨v, hv, e⟩ := h
+  haveₛ⟨v, hv, e⟩ := h
   refine ⟨fun z => v (pair_l (pair_l (fst_l z) b) (snd_l z)),
     hv.comp (.pure (.pair (.pair .left (primitive_l.const_m b)) .right)), fun n => ?_⟩
   simpa only [fst_pair_l, snd_pair_l] using e (pair_l n b)
@@ -58,15 +59,15 @@ namespace Test_d
 variable {X : Nat → Bool} {P Q : Nat → Prop}
 
 theoremₛ congr_m (h : Test_d X P) (e) : Test_d X Q := by
-  obtain_dep ⟨f, hf, ef⟩ := h
+  haveₛ⟨f, hf, ef⟩ := h
   exact ⟨f, hf, fun i => (e i).symm.trans (ef i)⟩
 
 theoremₛ ce_m (h) : Ce_d X P := by
-  obtain_dep ⟨f, hf, ef⟩ := h
+  haveₛ⟨f, hf, ef⟩ := h
   exact ⟨_, hf.comp (.pure .left), fun i => (ef i).trans (by simp)⟩
 
 theoremₛ pre_m (h) .. (hf) : Test_d X (fun n => P (f n)) := by
-  obtain_dep ⟨p, hp, e⟩ := h
+  haveₛ⟨p, hp, e⟩ := h
   exact ⟨_, hp.comp hf, fun n => e (f n)⟩
 
 theoremₛ const_m (p : Prop) : Test_d X (fun _ => p) := by
@@ -83,14 +84,14 @@ theoremₛ lt_m .. (hf hg) :
   ⟨_, .pure (primitive_l.lt_test_m hf hg), fun i => by by_cases h : f i < g i <;> simp [h]⟩
 
 theoremₛ not_m (h) : Test_d X (fun i => ¬ P i) := by
-  obtain_dep ⟨f, hf, ef⟩ := h
+  haveₛ⟨f, hf, ef⟩ := h
   refine ⟨_, hf.if_eq_m (.pure (primitive_l.const_m 1)) (.pure .zero) (.pure (primitive_l.const_m 1)), ?_⟩
   intro i
   by_cases e : f i = 1 <;> simp [ef, e]
 
 theoremₛ and_m (hp : Test_d X P) (hq : Test_d X Q) : Test_d X (fun i => P i ∧ Q i) := by
-  obtain_dep ⟨p, hp, ep⟩ := hp
-  obtain_dep ⟨q, hq, eq⟩ := hq
+  haveₛ⟨p, hp, ep⟩ := hp
+  haveₛ⟨q, hq, eq⟩ := hq
   exact ⟨_, hp.mul_m hq, fun i => by simp only [mul_eq_one_l, ep, eq]⟩
 
 theoremₛ or_m (hp hq) : Test_d X (fun i => P i ∨ Q i) :=
@@ -104,7 +105,7 @@ theoremₛ iff_m (hp hq) : Test_d X (fun i => P i ↔ Q i) :=
 
 theoremₛ all_m (h) .. (hb) :
     Test_d X (fun i => ∀ j < b i, P (pair_l i j)) := by
-  obtain_dep ⟨p, hp, ep⟩ := h
+  haveₛ⟨p, hp, ep⟩ := h
   exact ⟨_, hp.all_m (.pure primitive_l.id_m) (.pure hb), fun i => by simp only [ep, all_iff_l]⟩
 
 theoremₛ ex_m (h) .. (hb) :
@@ -112,7 +113,7 @@ theoremₛ ex_m (h) .. (hb) :
   ((h.not_m.all_m hb).not_m).congr_m (fun _ => by simp only [Classical.not_forall, exists_prop, Classical.not_not])
 
 theoremₛ real_m {F} (h) (hI : Ideal_d F) (hx : F X) : Family_d F P := by
-  obtain_dep ⟨Y, hy, e⟩ := characteristic_m h.ce_m h.not_m.ce_m
+  haveₛ⟨Y, hy, e⟩ := characteristic_m h.ce_m h.not_m.ce_m
   exact ⟨Y, hI.down_m X Y hx hy, e⟩
 
 end Test_d
@@ -120,7 +121,7 @@ end Test_d
 /-- 预言机本身可计算时，相对可枚举证书就是普通可枚举证书。 -/
 theoremₛ computable_ce_m {X} {P} (hx : Recursive.Rec_d (bit_l X))
     (h) : Recursive.Ce_d P := by
-  obtain_dep ⟨v, hv, ev⟩ := h
+  haveₛ⟨v, hv, ev⟩ := h
   have plain {f : Nat → Nat} (hf : Prim X f) : Recursive.Rec_d f := by
     induction hf with
     | pure h => exact .prim_m h
@@ -147,7 +148,7 @@ theoremₛ recursive_family_m (P) :
     funext n; cases hb : f n <;> simp [bit_l, hb]
   constructor
   · intro h
-    obtain_dep ⟨f, hf, e⟩ := h.characteristic_m
+    haveₛ⟨f, hf, e⟩ := h.characteristic_m
     exact ⟨f, (congrArg Recursive.Rec_d (eq f)).mpr hf, e⟩
   · rintro ⟨f, hf, e⟩
     exact (Recursive.RecSet_d.char_iff_m e).mpr ((congrArg Recursive.Rec_d (eq f)).mp hf)

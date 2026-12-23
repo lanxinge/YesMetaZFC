@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Card.Cofinality.Basic
 import YesMetaZFC.SetTheory.CountableChain
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数序数集合的内部共尾序列
 
@@ -22,14 +23,14 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
       M.IsCofinalNondecreasingOrdinalSequence I F ω γ ∧
       ∀ i x, M.PairMember I i x F → M.mem a x := by
   obtainₛ G from hA
-  obtain_dep ⟨g, hg, hgr⟩ := injection_retract_l I hZF hG (fun _ h => h) ha
+  haveₛ⟨g, hg, hgr⟩ := injection_retract_l I hZF hG (fun _ h => h) ha
   have upper x y (hx : M.mem x A) (hy : M.mem y A) : ∃ z, M.mem z A ∧ M.mem x z ∧ M.mem y z := by
     rcases hβ.wellOrder.linear.compare x (hAβ x hx) y (hAβ y hy) with he | hxy | hyx
-    · obtain_dep ⟨z, hz, hyz⟩ := hn y hy
+    · haveₛ⟨z, hz, hyz⟩ := hn y hy
       exact ⟨z, hz, (hZF.1.eq_of_same_members x y he).symm ▸ hyz, hyz⟩
-    · obtain_dep ⟨z, hz, hyz⟩ := hn y hy
+    · haveₛ⟨z, hz, hyz⟩ := hn y hy
       exact ⟨z, hz, (hβ.mem (hAβ z hz)).transitive y hyz x hxy, hyz⟩
-    · obtain_dep ⟨z, hz, hxz⟩ := hn x hx
+    · haveₛ⟨z, hz, hxz⟩ := hn x hx
       exact ⟨z, hz, hxz, (hβ.mem (hAβ z hz)).transitive x hxz y hyx⟩
   let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push a).push g
   let θ : UnarySchema 4 := {
@@ -45,13 +46,13 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
     · let φ : UnarySchema 3 := { code := .existsE θ.code }
       balance [separation_exists_d]
     · intro e he
-      obtain_dep ⟨y, hy, hay⟩ := hn a ha
+      haveₛ⟨y, hy, hay⟩ := hn a ha
       exact ⟨y, (hθ e y).mpr ⟨hy, hay, fun j hj => (he j hj).elim⟩⟩
     · intro i hi ih j hij
       obtainₛ y from ih
-      obtain_dep ⟨hyA, hay, hy⟩ := (hθ i y).mp hy
+      haveₛ⟨hyA, hay, hy⟩ := (hθ i y).mp hy
       chaseₛ [hg] at i as ⟨x, hx, hix⟩
-      obtain_dep ⟨z, hz, hyz, hxz⟩ := upper y x hyA hx
+      haveₛ⟨z, hz, hyz, hxz⟩ := upper y x hyA hx
       refine ⟨z, (hθ j z).mpr ⟨hz, (hβ.mem (hAβ z hz)).transitive y hyz a hay, fun k hk u hku => ?_⟩⟩
       rcases (hij k).mp hk with hk | hk
       · exact (hβ.mem (hAβ z hz)).transitive y hyz u (hy k hk u hku)
@@ -73,7 +74,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
     intro i hi
     obtainₛ C from separation_exists_d hZF θ (ρ.push i) A
     obtainₛ y from total i hi
-    obtain_dep ⟨z, hz, hmin⟩ := hβ.wellOrder.least C (fun x hx => hAβ x ((hC x).mp hx).1)
+    haveₛ⟨z, hz, hmin⟩ := hβ.wellOrder.least C (fun x hx => hAβ x ((hC x).mp hx).1)
       ⟨y, (hC y).mpr ⟨((hθ i y).mp hy).1, hy⟩⟩
     refine ⟨z, ⟨((hC z).mp hz).2, fun x hx => ?_⟩⟩
     rcases hmin x ((hC x).mpr ⟨((hθ i x).mp hx).1, hx⟩) with he | hzx
@@ -98,9 +99,9 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
   have hγlim : M.IsLimitOrdinal γ := ⟨hγo, ⟨a, hAγ a ha⟩, fun x hx => by
     balance via []⟩
   have cof x (hx : M.mem x γ) : ∃ i y, M.PairMember I i y F ∧ M.mem x y := by
-    obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
+    haveₛ⟨y, hy, hxy⟩ := (hγ x).mp hx
     chaseₛ [hG] at y as ⟨i, hi, hyi⟩
-    obtain_dep ⟨j, hij, hj⟩ := hω.1.2 i hi
+    haveₛ⟨j, hij, hj⟩ := hω.1.2 i hi
     chaseₛ [hF] at j as ⟨z, _, hjz⟩
     exact ⟨j, z, hjz, (hβ.mem (hAβ z (bound hjz).1)).transitive y
       ((bound hjz).2.2 i hij.predecessor_mem y (hgr y i hyi)) x hxy⟩
@@ -111,7 +112,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨i, y, hi, hxy⟩ := cof x hx
+      haveₛ⟨i, y, hi, hxy⟩ := cof x hx
       exact ⟨y, (hJ y).mpr ⟨i, hi⟩, hxy⟩
     · rintro ⟨y, hy, hxy⟩
       obtainₛ i from (hJ y).mp hy

@@ -29,17 +29,17 @@ theoremₛ ja_image_edge_l {D T g Q} (oa : M.IsOrdinal a) (lx : Ja_value_d U a X
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases T (fun _ => g)), fun _ => g⟩
   have read p : φ.denote ρ p ↔ Ra_image_edge_d D T g p := readₛ ra_image_edge_sat_l Z.1 ..
-  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z oa lx qx φ ρ (by rowₛ)
+  haveₛ⟨R, rx, sep⟩ := ja_separation_l Z oa lx qx φ ρ (by rowₛ)
   have f := fn0_function_l k fn
   have edge {i j x y} (ix : Rd_entry_d i x g) (jy : Rd_entry_d j y g) :
       Rd_entry_d i j R ↔ M.mem x y := by
     constructor
     · rintro ⟨p, pair, pr⟩
-      obtain_dep ⟨a, _, b, _, pair', u, _, v, _, au, bv, uv⟩ := (read p).mp ((sep p).mp pr).2
+      haveₛ⟨a, _, b, _, pair', u, _, v, _, au, bv, uv⟩ := (read p).mp ((sep p).mp pr).2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
       balance [f.1.2]
     · intro xy
-      obtain_dep ⟨p, pair⟩ := I.total i j
+      haveₛ⟨p, pair⟩ := I.total i j
       obtain ⟨id', xt⟩ := fn.bound_l ix
       obtain ⟨jd, yt⟩ := fn.bound_l jy
       exact ⟨p, pair, (sep p).mpr ⟨(sq p).mpr ⟨i, id', j, jd, pair⟩,
@@ -55,8 +55,8 @@ include Z ob ly oa lx h
 theoremₛ image_l .. (coll : Ra_collect_d Y D) (dy : M.mem D Y)
     (gx fn ran)
     (tr : M.TransitiveSet T) : M.mem T Y ∧ M.mem g Y := by
-  obtain_dep ⟨Q, qy, sq⟩ := ja_prod_l k (ja_value_closed_l K ob ly).1 dy dy
-  obtain_dep ⟨R,rx,rq,edge⟩ := fillₛ ja_image_edge_l via [h.sub D dy, h.sub Q qy]
+  haveₛ⟨Q, qy, sq⟩ := ja_prod_l k (ja_value_closed_l K ob ly).1 dy dy
+  haveₛ⟨R,rx,rq,edge⟩ := ja_image_edge_l via [h.sub D dy, h.sub Q qy]
   have ry := h.subset_l k (ja_value_closed_l K ob ly).1 (ja_value_closed_l K oa lx).1 qy rx rq
   have f := fn0_function_l k fn
   have graph : Wc_graph_d D R g := by
@@ -64,7 +64,7 @@ theoremₛ image_l .. (coll : Ra_collect_d Y D) (dy : M.mem D Y)
     · chaseₛ
     · constructor
       · intro yx
-        obtain_dep ⟨j, jy⟩ := (ran y).mp (tr x (fn.bound_l ix).2 y yx)
+        haveₛ⟨j, jy⟩ := (ran y).mp (tr x (fn.bound_l ix).2 y yx)
         chaseₛ
       · balance via [edge]
   exact coll.collapse_l Z ob ly dy ry (wf_of_collapse_l Z fn graph) fn graph (fun y => (ran y).mp)

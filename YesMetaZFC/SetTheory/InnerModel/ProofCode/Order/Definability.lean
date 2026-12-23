@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Names
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Global
 /-! # 所有规范码名的模型内部良序 -/
@@ -10,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 theoremₛ pn_irrefl_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : ¬ Pn_lt_d v v := by
-  obtain_dep ⟨a, h, c, hv⟩ := hv
+  haveₛ⟨a, h, c, hv⟩ := hv
   intro he
   rcases (pn_lt_iff_l hv.1 hv.1).mp he with he | ⟨_, he | ⟨_, he⟩⟩
   · exact KP.mem_irrefl_d (KPi.models_iff_l.mp hM).1 a he
@@ -20,8 +21,8 @@ theoremₛ pn_irrefl_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : 
 theoremₛ pn_compare_l (hM) {v w} (hv) (hw : Pn_valid_d w) :
     v = w ∨ Pn_lt_d v w ∨ Pn_lt_d w v := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, h, c, hv⟩ := hv
-  obtain_dep ⟨b, m, d, hw⟩ := hw
+  haveₛ⟨a, h, c, hv⟩ := hv
+  haveₛ⟨b, m, d, hw⟩ := hw
   have cmp x y (hx : M.IsOrdinal x) (hy : M.IsOrdinal y) :=
     KP.ordinal_trichotomy_l hKP hx hy
   rcases cmp a b hv.2.1 hw.2.1 with he | he | he
@@ -39,9 +40,9 @@ theoremₛ pn_compare_l (hM) {v w} (hv) (hw : Pn_valid_d w) :
 
 theoremₛ pn_trans_l (hM) {u v w} (hu : Pn_valid_d u) (hv hw)
     (h : Pn_lt_d u v) (g : Pn_lt_d v w) : Pn_lt_d u w := by
-  obtain_dep ⟨a, i, c, hu⟩ := hu
-  obtain_dep ⟨b, j, d, hv⟩ := hv
-  obtain_dep ⟨e, k, f, hw⟩ := hw
+  haveₛ⟨a, i, c, hu⟩ := hu
+  haveₛ⟨b, j, d, hv⟩ := hv
+  haveₛ⟨e, k, f, hw⟩ := hw
   apply (pn_lt_iff_l hu.1 hw.1).mpr
   rcases (pn_lt_iff_l hu.1 hv.1).mp h with h | ⟨h, h' | ⟨h', h''⟩⟩ <;>
     rcases (pn_lt_iff_l hv.1 hw.1).mp g with g | ⟨g, g' | ⟨g', g''⟩⟩
@@ -60,25 +61,25 @@ theoremₛ pn_trans_l (hM) {u v w} (hu : Pn_valid_d u) (hv hw)
 theoremₛ pn_min_l (hM) {X} (hv : ∀ v, M.mem v X → Pn_valid_d v)
     (hn : ∃ v, M.mem v X) : Po_min_d Pn_lt_d X := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨T, ht, hXT⟩ := KPi.transitive_cover_l hM X
+  haveₛ⟨T, ht, hXT⟩ := KPi.transitive_cover_l hM X
   have xt := ht X hXT
   let ρ := (jh_env_l T).push T
   have total (i : Fin 3) v (hvX : M.mem v X) : ∃ a, Pn_proj_d i T v a := by
-    obtain_dep ⟨a, h, c, hv⟩ := hv v hvX
+    haveₛ⟨a, h, c, hv⟩ := hv v hvX
     exact ⟨_, pn_fields_l ht (xt v hvX) hv.1 i⟩
   have select (i : Fin 3) (V : M.Domain) (vx : M.MemberSubset V X) {R : M.Domain → M.Domain → Prop}
       (hl : ∀ Y, (∀ a, M.mem a Y ↔ ∃ v, M.mem v V ∧ Pn_proj_d i T v a) → Po_min_d R Y) :
       ∃ a U, (∀ v, M.mem v U ↔ M.mem v V ∧ Pn_proj_d i T v a) ∧ (∃ v, M.mem v U) ∧
         ∀ v, M.mem v V → ∀ b, Pn_proj_d i T v b → a = b ∨ R a b := by
     have sat v a := pn_proj_sat_l hKP.1 i ρ v a
-    obtain_dep ⟨a, U, hU, hn, hm⟩ := po_minfiber_l hKP (pn_proj_s i) ρ V
+    haveₛ⟨a, U, hU, hn, hm⟩ := po_minfiber_l hKP (pn_proj_s i) ρ V
       (fun v hv => (total i v (vx v hv)).imp (fun a ha => (sat v a).mpr ha))
       (fun v _ a b ha hb => pn_proj_unique_l i ((sat v a).mp ha) ((sat v b).mp hb))
       (fun Y hY => hl Y (fun a => (hY a).trans (exists_congr fun v => and_congr_right fun _ => sat v a)))
     exact ⟨a, U, fun v => (hU v).trans (and_congr_right fun _ => sat v a), hn,
       fun v hv b hb => hm v hv b ((sat v b).mpr hb)⟩
   have ordinal (i : Fin 3) (hi : i = 0 ∨ i = 1) v (hvX : M.mem v X) a (ha : Pn_proj_d i T v a) : M.IsOrdinal a := by
-    obtain_dep ⟨b, m, c, hv⟩ := hv v hvX
+    haveₛ⟨b, m, c, hv⟩ := hv v hvX
     rw [pn_proj_value_l i hv.1 ha]
     rcases hi with rfl | rfl
     · exact hv.2.1
@@ -86,35 +87,35 @@ theoremₛ pn_min_l (hM) {X} (hv : ∀ v, M.mem v X → Pn_valid_d v)
   have ord_min (i : Fin 3) (hi : i = 0 ∨ i = 1) V (vx : M.MemberSubset V X) (hn : ∃ v, M.mem v V) Y
       (hY : ∀ a, M.mem a Y ↔ ∃ v, M.mem v V ∧ Pn_proj_d i T v a) : Po_min_d M.mem Y := by
     apply po_ordinal_min_l hKP
-    · intro a ha; obtain_dep ⟨v, hv, ha⟩ := (hY a).mp ha; exact ordinal i hi v (vx v hv) a ha
-    · obtain_dep ⟨v, hv⟩ := hn; obtain_dep ⟨a, ha⟩ := total i v (vx v hv); exact ⟨a, (hY a).mpr ⟨v, hv, ha⟩⟩
+    · intro a ha; haveₛ⟨v, hv, ha⟩ := (hY a).mp ha; exact ordinal i hi v (vx v hv) a ha
+    · haveₛ⟨v, hv⟩ := hn; haveₛ⟨a, ha⟩ := total i v (vx v hv); exact ⟨a, (hY a).mpr ⟨v, hv, ha⟩⟩
   -- 先固定最小序数界，再固定最小内部高度，最后应用该高度的树良序。
-  obtain_dep ⟨a, A, hA, hAn, ha⟩ := select 0 X (fun _ h => h) (ord_min 0 (Or.inl rfl) X (fun _ h => h) hn)
+  haveₛ⟨a, A, hA, hAn, ha⟩ := select 0 X (fun _ h => h) (ord_min 0 (Or.inl rfl) X (fun _ h => h) hn)
   have ax v hv := ((hA v).mp hv).1
-  obtain_dep ⟨h, B, hB, hBn, hh⟩ := select 1 A ax (ord_min 1 (Or.inr rfl) A ax hAn)
+  haveₛ⟨h, B, hB, hBn, hh⟩ := select 1 A ax (ord_min 1 (Or.inr rfl) A ax hAn)
   have ba v hv := ((hB v).mp hv).1
   have bx v hv := ax v (ba v hv)
   have name v (hvB : M.mem v B) : ∃ c, Pn_name_d v a h c := by
-    obtain_dep ⟨b, m, c, hn⟩ := hv v (bx v hvB)
+    haveₛ⟨b, m, c, hn⟩ := hv v (bx v hvB)
     have he : a = b := pn_proj_value_l 0 hn.1 ((hA v).mp (ba v hvB)).2; subst b
     have he : h = m := pn_proj_value_l 1 hn.1 ((hB v).mp hvB).2; subst m
     exact ⟨c, hn⟩
-  obtain_dep ⟨c, C, hC, ⟨v, hvC⟩, hc⟩ := select 2 B bx (by
+  haveₛ⟨c, C, hC, ⟨v, hvC⟩, hc⟩ := select 2 B bx (by
     intro Y hY
-    obtain_dep ⟨v, hvB⟩ := hBn
-    obtain_dep ⟨c, hn⟩ := name v hvB
+    haveₛ⟨v, hvB⟩ := hBn
+    haveₛ⟨c, hn⟩ := name v hvB
     apply po_height_min_l hM hn.2.2.1
     · intro d hd
-      obtain_dep ⟨w, hwB, hd⟩ := (hY d).mp hd
+      haveₛ⟨w, hwB, hd⟩ := (hY d).mp hd
       obtainₛ e from name w hwB
       have heq : d = e := pn_proj_value_l 2 he.1 hd
       exact heq.symm ▸ he.2.2.2.1
     · exact ⟨c, (hY c).mpr ⟨v, hvB, pn_fields_l ht (xt v (bx v hvB)) hn.1 2⟩⟩)
   have hvB := ((hC v).mp hvC).1
-  obtain_dep ⟨c', hnv⟩ := name v hvB
+  haveₛ⟨c', hnv⟩ := name v hvB
   have he : c = c' := pn_proj_value_l 2 hnv.1 ((hC v).mp hvC).2; subst c'
   refine ⟨v, bx v hvB, fun w hwX => ?_⟩
-  obtain_dep ⟨b, m, d, hnw⟩ := hv w hwX
+  haveₛ⟨b, m, d, hnw⟩ := hv w hwX
   have fields := pn_fields_l ht (xt w hwX) hnw.1
   have less (h : Pn_key_d a h c b m d) : Pn_lt_d v w := (pn_lt_iff_l hnv.1 hnw.1).mpr h
   rcases ha w hwX b (fields 0) with he | he
@@ -183,9 +184,9 @@ theoremₛ pn_lt_sat_l (hKP : M.Models KP) (ρ) (v w : M.Domain) :
       rcases he with he | ⟨he, hf | ⟨hf, hg⟩⟩
       · exact ⟨a, Or.inl he⟩
       · exact ⟨a, Or.inr ⟨he, Or.inl hf⟩⟩
-      · obtain_dep ⟨W, hg⟩ := (po_lt_s.sat_l ρ c d).mp ((po_lt_sat_l hKP ρ c d).mpr hg)
+      · haveₛ⟨W, hg⟩ := (po_lt_s.sat_l ρ c d).mp ((po_lt_sat_l hKP ρ c d).mpr hg)
         exact ⟨W, Or.inr ⟨he, Or.inr ⟨hf, hg⟩⟩⟩
-    obtain_dep ⟨W, he⟩ := witness
+    haveₛ⟨W, he⟩ := witness
     obtainₛ T from kp_finite_cover_l hKP [a, h, c, b, m, d, W]
     exact_pack ⟨T, a, (hT a (by simp)).2, h, (hT h (by simp)).2, c, (hT c (by simp)).2,
       b, (hT b (by simp)).2, m, (hT m (by simp)).2, d, (hT d (by simp)).2, W, (hT W (by simp)).2, hv, hw, he⟩

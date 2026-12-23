@@ -27,21 +27,21 @@ theoremₛ Dj_mouse_hull_d.generated_l (wm : M.mem ω μ) (reg : M.IsRegularCard
     ∃ v p, M.mem ω v ∧ M.mem v η ∧ Ra_mgenerates_d W P n v p η := by
   have hw := t.omega
   have top := g.toLr_map_d
-  obtain_dep ⟨_,_,_,_,lt,_,_⟩ := g.slice
+  haveₛ⟨_,_,_,_,lt,_,_⟩ := g.slice
   have lim := (top.limit_l Z hw g.image).mpr lt
   have we := lim.1.transitive κ g.above ω (g.limit.1.transitive μ g.lower _ wm)
   have low := rt.isCardinal.1.transitive η et
   have sub := (move.station.stage_l Z g.first.1.mouse_l).2
-  obtain_dep ⟨_,_,_,src⟩ := fillₛ g.active_gap_l via []
-  obtain_dep ⟨h,_⟩ := deg.marked_l Z run t rt sub lim move.above low we src gap
+  haveₛ⟨_,_,_,src⟩ := g.active_gap_l via []
+  haveₛ⟨h,_⟩ := deg.marked_l Z run t rt sub lim move.above low we src gap
   obtain ⟨small⟩ := h.reduce_l Z (hw.isLimitOrdinal k) (rt.isCardinal.1.transitive _ (low _ we))
   obtain ⟨big⟩ := h.reduce_l Z rt.isLimitOrdinal (fun _ h => h)
   rcases Dj_reduced_m.finite_l Z small big club cut with ⟨p,gen⟩ | fn
   · exact ⟨h.s,p,h.mark.naturals,h.mark.small,gen⟩
-  obtain_dep ⟨b,H,J,N,p,D,col,ph,cat,seq⟩ := small.catalog_l Z src
+  haveₛ⟨b,H,J,N,p,D,col,ph,cat,seq⟩ := small.catalog_l Z src
   have projected : Dj_projected_seq_d k ω s m small.c :=
     ⟨d,X,U,b,H,J,N,move.station,col,p,ph,D,cat.code_l Z hw,seq⟩
-  obtain_dep ⟨_,st⟩ := top.value_l g.base
+  haveₛ⟨_,st⟩ := top.value_l g.base
   haveₛ cb := g.prepared.projected_sequence_l via [top, g.span.front, g.first, g.image, move.finite]
   exact (small.omitted_l Z top no read top.omega cb).elim
 

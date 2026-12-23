@@ -41,7 +41,7 @@ theoremₛ relation_edge_l {A E E' m n P D F J F' J' s v ξ η g h' B T t u}
   have st := (h.stages o κ X U c R so).1
   have dst := (h.stages j b Y W d S sj).1
   have fn := h.arrow_function_l oj so sj
-  obtain_dep ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ := ss.merge_l Z hw dst.ordinal hn hm vv
+  haveₛ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ := ss.merge_l Z hw dst.ordinal hn hm vv
   chaseₛ [fn] at P as ⟨P', _, pp⟩
   chaseₛ [fn] at D as ⟨D', _, dd⟩
   have fixed a (ha : M.mem a ω) := h.fixed_l Z oj so.1 (hw.subset_limitOrdinal k st.limit_l a ha)
@@ -62,14 +62,13 @@ theoremₛ relation_edge_l {A E E' m n P D F J F' J' s v ξ η g h' B T t u}
   have dv := (h.tuple_space_l Z oj so sj hw hm sd dd v).mpr (fn0_function_l k vv.1)
   have xb := ((h.fn_image_l Z oj so sj pp kb ff').mp ff).bound_l sx
   have yb := ((h.fn_image_l Z oj so sj dd kb jj').mp fj).bound_l vy
-  obtain_dep ⟨H, hu, pos⟩ := h.measure_test_l C hw sample zero so sj oj hl φ _ _ params
+  haveₛ⟨H, hu, pos⟩ := h.measure_test_l C hw sample zero so sj oj hl φ _ _ params
     (.inl ⟨e, seeds, fun _ => (read b P' D' F' J' E' e).mpr
       ⟨s, ps, v, dv, ξ, xb.2, η, yb.2, cs, cv, sx, vy, xy⟩⟩)
   refine ⟨H, hu, dj_merge_eval_l Z st.ordinal (st.ultra.base.bounds H hu) sp sd comp.1 comp'.1 ts uv
     seeds.1 seeds.2.1 fq fr cs cv cover ?_⟩
   intro w fw iw
-  obtain_dep ⟨w₁, _, w₂, _, i, ik, a, ak, cq, cr, wi, wa, ia⟩ :=
-    (read κ P D F J E w).mp (pos w fw iw)
+  haveₛ⟨w₁, _, w₂, _, i, ik, a, ak, cq, cr, wi, wa, ia⟩ := (read κ P D F J E w).mp (pos w fw iw)
   chaseₛ [fg] at i as ⟨x, _, ix⟩
   chaseₛ [fh] at a as ⟨y, _, ay⟩
   balance [comp.value_l, comp'.value_l]

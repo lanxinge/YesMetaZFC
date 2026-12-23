@@ -29,8 +29,8 @@ local_alias "N" => extension_l E (preserves_zf_l O hZF hU) Q D Q H
 theoremₛ curry_value_unique_l {x} {v w}
     (hv : Curry_val_d M hZF B R z C U Q D H x v)
     (hw : Curry_val_d M hZF B R z C U Q D H x w) : v = w := by
-  obtain_dep ⟨t, a, ht, ha, hv⟩ := hv
-  obtain_dep ⟨s, d, hs, hd, hw⟩ := hw
+  haveₛ⟨t, a, ht, ha, hv⟩ := hv
+  haveₛ⟨s, d, hs, hd, hw⟩ := hw
   have he := curry_unique_l M hZF.1 (check_ind_l M hZF) B C x t s ht hs
   subst s
   have he := qval_unique_l ha hd
@@ -43,7 +43,7 @@ theoremₛ curry_value_l (h : Two_step_d M B R z b A T W C S) (hA : Qval_d M B R
     {x} (hx : Name_d M C x) : ∃ v : (N).Domain,
       Curry_val_d M hZF B R z C U Q D H x v ∧
       ∀ w, Curry_val_d M hZF B R z C U Q D H x w → w = v := by
-  obtain_dep ⟨t, ht, htN, _⟩ := two_step_curry_l M hZF h x
+  haveₛ⟨t, ht, htN, _⟩ := two_step_curry_l M hZF h x
   obtainₛ a from name_value_l (R := R) (z := z) (U := U) htN
   obtainₛ v from name_value_l (R := D) (z := Q) (U := H)
     (fillₛ curry_second_name_l via [])
@@ -59,10 +59,10 @@ theoremₛ curry_value_mem_l (h)
     {x} {v w : (N).Domain} (hv) :
     w ∈ v ↔ ∃ a c, Entry_d M a c x ∧ Compose_generic_d M B R z C U H c ∧
       Curry_val_d M hZF B R z C U Q D H a w := by
-  obtain_dep ⟨t, y, ht, hy, hv⟩ := hv
+  haveₛ⟨t, y, ht, hy, hv⟩ := hv
   constructor
   · intro hw
-    obtain_dep ⟨a, q, haq, hq, haw⟩ := (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mp hw
+    haveₛ⟨a, q, haq, hq, haw⟩ := (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mp hw
     balance via [(curry_val_entry_l O hZF hU h ht hy).mp haq]
   · rintro ⟨s, c, hsc, ⟨hc, p, d, q, hcp, hp, hdq, hq⟩, u, a, hsu, hua, haw⟩
     exact (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mpr ⟨a, q,

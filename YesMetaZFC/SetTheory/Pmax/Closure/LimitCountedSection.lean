@@ -62,7 +62,7 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
     exact ⟨n₀,(smem_member_l I src.1 src.2 n₀ w₀).mpr nω,eq ▸ ny⟩
   have full (u : N.Domain) (ua : N.mem u a₁) : ∃ x, M.mem x A ∧ Rd_entry_d x u.val j := by
     chaseₛ [inj₁.1] at u as ⟨n',nω',un⟩
-    obtain_dep ⟨n,_,nn⟩ := nat n' nω'
+    haveₛ⟨n,_,nn⟩ := nat n' nω'
     let ξ := envₛ[a₀, f₀, n]
     let ν := envₛ[a₁, f₁, n']
     let φ := set! (z R y) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
@@ -73,7 +73,7 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
         Formula.satisfies env φ ↔ ∃ x, M'.mem x (env.bound 0) ∧ Rd_entry_d x (env.bound 2) (env.bound 1) := by
       simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ext]
       rfl
-    obtain_dep ⟨x,xa,xn⟩ := (sat L kp.1 ξ).mp (pull.mpr ((sat N kp'.1 ν).mpr ⟨u,ua,un⟩))
+    haveₛ⟨x,xa,xn⟩ := (sat L kp.1 ξ).mp (pull.mpr ((sat N kp'.1 ν).mpr ⟨u,ua,un⟩))
     chaseₛ [fn, x.property] at x.val as ⟨y,yX,xy⟩
     let v : N.Domain := ⟨y,yX⟩
     have va : N.mem v a₁ := (atomic xy a).mp ((smem_member_l I src.1 src.2 x a₀).mp xa)
@@ -86,7 +86,7 @@ theoremₛ cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e}
   obtainₛ g, gf, tab := ⟪x ∈ D ↦ y ∈ A | Rd_entry_d(y, x, j)⟫ using I
   case total =>
     intro x hx
-    obtain_dep ⟨y,_,yx⟩ := full ⟨x,down.1 x hx⟩ ((read x).mp hx).2
+    haveₛ⟨y,_,yx⟩ := full ⟨x,down.1 x hx⟩ ((read x).mp hx).2
     exact ⟨y,yx⟩
   case unique => chaseₛ
   case bound => balance via []

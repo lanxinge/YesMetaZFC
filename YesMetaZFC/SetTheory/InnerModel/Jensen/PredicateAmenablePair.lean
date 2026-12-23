@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAppendReading
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTaggedRelations
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一载体上的两个可截取谓词
 
@@ -45,8 +46,8 @@ theoremₛ Ra_pair_pred_d.tags_l : ∀ p, M.mem p H → ∃ t, M.mem t X ∧ (Ra
 include Z in
 theoremₛ Ra_pair_pred_d.closed_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (amen : Ra_closed_d B X) : Ra_closed_d H X := by
-  obtain_dep ⟨D,dc,dx,left,dl⟩ := (ja_value_closed_l K oa lx).tag_l Z oa lx 0
-  obtain_dep ⟨E,ec,ex,right,el⟩ := amen.tag_l Z oa lx 1
+  haveₛ⟨D,dc,dx,left,dl⟩ := (ja_value_closed_l K oa lx).tag_l Z oa lx 0
+  haveₛ⟨E,ec,ex,right,el⟩ := amen.tag_l Z oa lx 1
   apply dc.join_l k ec
   have tr := ja_value_trans_l K lx
   intro w
@@ -75,7 +76,7 @@ theoremₛ Ra_pair_pred_d.level_l (oa lx)
   rw [app.old_l (ja_value_trans_l K lx) out xx]
   constructor
   · intro xa
-    obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 0 xx
+    haveₛ⟨p,px,tag⟩ := cl.tag_l k 0 xx
     exact ⟨p,(pair p).mpr ⟨px,.inl ⟨x,xx,tag,xa⟩⟩,tag⟩
   · rintro ⟨p,ph,tag⟩
     rcases ((pair p).mp ph).2 with ⟨_,_,code,h⟩ | ⟨_,_,code,_⟩
@@ -92,15 +93,15 @@ theoremₛ Ra_pair_pred_d.right_l (oa : M.IsOrdinal α) (ly : Ja_value_d P α Y)
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ p, M.mem p H ∧ Ra_tag_d 1 X p x := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,ra_tag_sat_l Z.1]
     rfl
-  obtain_dep ⟨T,ty,read⟩ := ja_separation_l Z oa ly xy φ η (by rowₛ)
+  haveₛ⟨T,ty,read⟩ := ja_separation_l Z oa ly xy φ η (by rowₛ)
   have eq : B = T := by
     refine Z.1.eq_of_same_members B T fun x => Iff.trans ?_ (read x).symm
     constructor
     · intro xb
-      obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 1 (bx x xb)
+      haveₛ⟨p,px,tag⟩ := cl.tag_l k 1 (bx x xb)
       exact ⟨bx x xb,(sat x).mpr ⟨p,(pair p).mpr ⟨px,.inr ⟨x,bx _ xb,tag,xb⟩⟩,tag⟩⟩
     · rintro ⟨_,yes⟩
-      obtain_dep ⟨p,ph,tag⟩ := (sat x).mp yes
+      haveₛ⟨p,ph,tag⟩ := (sat x).mp yes
       rcases ((pair p).mp ph).2 with ⟨_,_,code,_⟩ | ⟨_,_,code,h⟩
       · cases (code.unique_l k tag).1
       · exact (code.unique_l k tag).2 ▸ h

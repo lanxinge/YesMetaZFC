@@ -20,8 +20,8 @@ theoremₛ dj_lower_enum_mouse_l {ω γ T f D X U} (hw : M.IsOmega ω)
     (it : Dj_iterable_d k D X U) (hf : Dj_lower_d k f) (og : M.IsOrdinal γ)
     (tr : M.TransitiveSet T) (bij : M.IsSetBijectionFromTo I f γ T) :
     ∃ d Y W, Dj_mouse1_d k ω d Y W ∧ M.mem γ d ∧ M.MemberSubset T Y := by
-  obtain_dep ⟨a, A, L, V, ia, rank, fa, fv⟩ := (dj_lower_iff_l Z it).mp hf
-  obtain_dep ⟨δ, B, P, _, _, gd, _, t, _, _⟩ := dj_compare_l Z og ia ia
+  haveₛ⟨a, A, L, V, ia, rank, fa, fv⟩ := (dj_lower_iff_l Z it).mp hf
+  haveₛ⟨δ, B, P, _, _, gd, _, t, _, _⟩ := dj_compare_l Z og ia ia
   have fb := (t.low_rank_l Z (.inr rfl) rank f fv).mp fa
   have fn := fn0_of_function_l k bij.1.1
   apply (t.iterable_l Z ia).enumerated_mouse_l Z hw gd fb tr fn
@@ -42,13 +42,13 @@ theoremₛ dj_lower_generated_l {ω x} (hw)
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
   have full := dj_lower_full_l Z
-  obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l (kp_pair_l l) z a
-  obtain_dep ⟨γ, cg, f, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) base T
+  haveₛ⟨T, tc⟩ := ZF.tc_exists_l (kp_pair_l l) z a
+  haveₛ⟨γ, cg, f, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) base T
   have og := (KP.kp_ord_image_l l k e ei full).mp cg.1
   haveₛ out := KP.kp_bijection_image_l via [k, ei]
   have tr := (tc.image_l (ZF.models_kpi_l z) (ZF.models_kpi_l Z) e ei full).1
-  obtain_dep ⟨d, Y, W, m, _, sub⟩ := dj_lower_enum_mouse_l Z hw it f.property og tr out
-  obtain_dep ⟨s, code⟩ := pc_triple_exists_l k d Y W
+  haveₛ⟨d, Y, W, m, _, sub⟩ := dj_lower_enum_mouse_l Z hw it f.property og tr out
+  haveₛ⟨s, code⟩ := pc_triple_exists_l k d Y W
   exact .inr ⟨s, ⟨d, Y, W, code, m⟩,
     (Dj_mouse_construct_d.coordinates_l Z code).2.1.transitive_l Z (sub x tc.2.1)⟩
 

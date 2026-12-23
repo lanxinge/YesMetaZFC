@@ -51,7 +51,7 @@ theoremₛ co_bad_rank_force_l {ω χ W} (hw : M.IsOmega ω)
   intro fail
   have fail' : ¬ Forces_d L B R z φ σ b :=
     fun h => fail ((forces_env_l ZW.1 φ fc σ ρ (fun _ => rfl) b).mp h)
-  obtain_dep ⟨r,rb,no⟩ := regular_neg_witness_l (forces_regular_l OL ZW φ σ σn) bB
+  haveₛ⟨r,rb,no⟩ := regular_neg_witness_l (forces_regular_l OL ZW φ σ σn) bB
     (fun e => bn (congrArg Subtype.val e)) fail'
   have no' := (forces_neg_l ZW.1 φ σ r).mpr no
   have below : Below_d M B.val R.val z.val r.val b.val :=
@@ -63,7 +63,7 @@ theoremₛ co_bad_rank_force_l {ω χ W} (hw : M.IsOmega ω)
   let t (i : Fin 5) : Term 13 := .bound (i.castAdd 8)
   have head i : (t i).eval τ = (ρ.bound i).val :=
     Fin.addCases_left (motive := fun _ => M.Domain) (left := row) (right := tail) i
-  obtain_dep ⟨N,ne,theory,η,move,enum,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 τ
+  haveₛ⟨N,ne,theory,η,move,enum,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 τ
   have CN := (theory ZFC).mpr CM
   let ZN := ZFC.models_zf_l CN
   let J := kp_pair_l (ZF.modelsKP ZN)
@@ -137,11 +137,11 @@ theoremₛ co_bad_rank_force_l {ω χ W} (hw : M.IsOmega ω)
     lift (sc_relative_sat_l trW nn ψ ψc τW τ (.bound 10) u rfl decodeW)
       (sc_relative_sat_l trX nx ψ ψc ηX η (.bound 10) u rfl decodeX)
       (lr_rel_closed_l ψ ψc (.bound 10) u rfl uc) no'
-  obtain_dep ⟨c,S,sm,cert⟩ := zc_inaccessible_l CN hw' wC reg sl rk
+  haveₛ⟨c,S,sm,cert⟩ := zc_inaccessible_l CN hw' wC reg sl rk
   let Z₀ := ZFC.models_zf_l (cert.membership_l J ZN hw' sm nx)
-  obtain_dep ⟨G,g,qg⟩ := internal_generic_l ON enum onto qd.1 qd.2.1
+  haveₛ⟨G,g,qg⟩ := internal_generic_l ON enum onto qd.1 qd.2.1
   have dg := g.upward q d qg dQ qd.2.2
-  obtain_dep ⟨O₀,g₀,j,w₀,_,checkVal,_,nameVal,compare⟩ :=
+  haveₛ⟨O₀,g₀,j,w₀,_,checkVal,_,nameVal,compare⟩ :=
     co_bad_rank_generic_l CN hw' wC reg (ZFC.inaccessible_hereditary_l J CN hw' wC reg sl rk)
       trX nx Z₀ QX TX vX ON g dg
   have names₀ (s : Term 5) : Name_d L₀ Q₀ (s.eval ρ₀) := by
@@ -154,9 +154,9 @@ theoremₛ co_bad_rank_force_l {ω χ W} (hw : M.IsOmega ω)
   have same : j (ξ₀.bound 1) = w₀ := qval_unique_l (vals 1) (checkVal _ checkN)
   have outer := (co_catalog_truth_l ZN ON g ⟨fun i => (t i).eval η,η.free⟩ ξ vals).mp ⟨d,dg,extForce⟩
   have inner := (compare _ _ _ _ _ same).mpr outer
-  obtain_dep ⟨p,pg,pf⟩ := (co_catalog_truth_l Z₀ O₀ g₀ ρ₀ ξ₀ (fun i => val₀ (.bound i))).mpr inner
+  haveₛ⟨p,pg,pf⟩ := (co_catalog_truth_l Z₀ O₀ g₀ ρ₀ ξ₀ (fun i => val₀ (.bound i))).mpr inner
   have reject := (forces_neg_l Z₀.1 φ ρ₀ q₀).mp intForce
-  obtain_dep ⟨h,hg,hq,hp⟩ := g₀.directed q₀ p qg pg
+  haveₛ⟨h,hg,hq,hp⟩ := g₀.directed q₀ p qg pg
   have hh := g₀.proper h hg
   exact reject h ⟨hh.1,hh.2,hq⟩
     ((forces_regular_l O₀ Z₀ φ ρ₀ names₀).1 p h (g₀.proper p pg).1 ⟨hh.1,hh.2,hp⟩ pf)

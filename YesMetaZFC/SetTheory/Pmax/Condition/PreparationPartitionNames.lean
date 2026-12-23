@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperPull
 import YesMetaZFC.SetTheory.Ideal.Precipitous
 import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperArray
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationPartitionRows
 /-! # 将任意分割列交给坍缩的实际名字数组 -/
@@ -41,7 +42,7 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
   have Cκ : M.MemberSubset C κ := fun x hx => ((hC x).mp hx).1
   have fields {n A} (hn : M.mem n ω) (ha : Co_part_row_d n F C A) :
       M.mem C A ∧ (∀ B, M.mem B A → M.MemberSubset B κ) ∧ Ns_predense_fam_d κ A := by
-    obtain_dep ⟨W,nW,spec⟩ := ha
+    haveₛ⟨W,nW,spec⟩ := ha
     have part := seq.2.2.2.2.1 n W hn nW
     have sub B (hB : M.mem B A) : M.MemberSubset B κ :=
       ((spec B).mp hB).elim (fun h => (part.2.1 B h).1.1) (fun e => e.symm ▸ Cκ)
@@ -52,7 +53,7 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
     by_cases dn : M.mem D J
     · letₛ V := ⟪z ∈ T | z ∈ C⟫
       have vp : Id_pos_d κ J V := ⟨fun x hx => Tκ x ((hV x).mp hx).1,fun vj => by
-        obtain_dep ⟨U,uj,hu⟩ := ideal.1.2.2.2 D V dn vj
+        haveₛ⟨U,uj,hu⟩ := ideal.1.2.2.2 D V dn vj
         apply ((ns_pos_iff_stationary_l ns T).mpr t).2 (ideal.1.2.2.1 U T uj ?_)
         intro x hx
         apply (hu x).mpr
@@ -61,16 +62,16 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
         · exact .inr ((hV x).mpr ⟨hx,(hC x).mpr ⟨Tκ x hx,xs⟩⟩)⟩
       exact_pack ⟨C,V,(spec C).mpr (.inr rfl),(ns_pos_iff_stationary_l ns V).mp vp,
         fun x hx => ((hV x).mp hx).1,fun x hx => ((hV x).mp hx).2⟩
-    · obtain_dep ⟨B,V,bW,vp,vb,vd⟩ := part.2.2.2 D ⟨dκ,dn⟩ (fun x hx => ((hD x).mp hx).2)
+    · haveₛ⟨B,V,bW,vp,vb,vd⟩ := part.2.2.2 D ⟨dκ,dn⟩ (fun x hx => ((hD x).mp hx).2)
       exact_pack ⟨B,V,(spec B).mpr (.inl bW),(ns_pos_iff_stationary_l ns V).mp vp,fun x hx => ((hD x).mp (vd x hx)).1,vb⟩
   letₛ (point) A := ⟪n ∈ ω ↦ A ∈ (𝒫(P) as U) | Co_part_row_d(n, F, C, A)⟫ using I with af, ac
   case value =>
     intro n hn
-    obtain_dep ⟨W,nW⟩ := seq.2.2.1 n hn
+    haveₛ⟨W,nW⟩ := seq.2.2.1 n hn
     letₛ A := ⟪W ∪ {C}⟫
     refine ⟨A, (hU A).mpr fun B hB => (power B).mpr ((fields hn ⟨W,nW,hA⟩).2.1 B hB), ⟨W,nW,hA⟩, ?_⟩
     intro B b
-    obtain_dep ⟨V,nV,bV⟩ := b
+    haveₛ⟨V,nV,bV⟩ := b
     obtain rfl := seq.2.2.2.1 n W V nW nV
     exact Z.1.eq_of_same_members A B (fun x => (hA x).trans (bV x).symm)
   have arow {n U} (e : Rd_entry_d n U A) := ((ac n U).mp e).2
@@ -79,27 +80,27 @@ theoremₛ co_partition_predense_rows_l {ω κ η S J F P}
   let σ : Env M 2 := (⟨fun _ => η,fun _ => η⟩ : Env M 1).push A
   let ψ : BinarySchema 2 := {code := closedₛ set! (f n A η) ⟪⌜co_part_enum_m⌝ₚ(n, A, η, f)⟫}
   have re n f : ψ.denote σ n f ↔ Co_part_enum_d I n A η f := readₛ co_part_enum_sat_l I Z.1 ((σ.push n).push f) ..
-  obtain_dep ⟨L,lf,lc⟩ := ZFC.uniformize_formula_l I CM ψ σ (X := ω) (Y := Q) (fun n hn => by
+  haveₛ⟨L,lf,lc⟩ := ZFC.uniformize_formula_l I CM ψ σ (X := ω) (Y := Q) (fun n hn => by
     chaseₛ [af] at n as ⟨U,_,nu⟩
-    obtain_dep ⟨cU,uκ,_⟩ := fields hn (arow nu)
+    haveₛ⟨cU,uκ,_⟩ := fields hn (arow nu)
     obtainₛ g, gi := ⟪U ↪ P⟫ using I via (fun B hB => (power B).mpr (uκ B hB))
-    obtain_dep ⟨h,hi⟩ := size
+    haveₛ⟨h,hi⟩ := size
     obtainₛ j, ji := ⟪h ∘ g⟫
-    obtain_dep ⟨f,ff,fe⟩ := ZF.injection_retract_l I Z ji (fun _ h => h) cU
+    haveₛ⟨f,ff,fe⟩ := ZF.injection_retract_l I Z ji (fun _ h => h) cU
     have onto : M.IsSetSurjectiveOnto I f η U := fun B hB => by
       chaseₛ
     have fQ := (pQ f).mpr (fun p hp => by
-      obtain_dep ⟨i,hi,B,hB,c⟩ := (fn0_of_function_l K ff).1 p hp
+      haveₛ⟨i,hi,B,hB,c⟩ := (fn0_of_function_l K ff).1 p hp
       exact (prod p).mpr ⟨i,hi,B,(power B).mpr (uκ B hB),c⟩)
     exact ⟨f,fQ,(re n f).mpr ⟨U,nu,ff,onto⟩⟩)
   refine ⟨A,L,?_,?_⟩
   · apply (arr_ext_spec_sat_l Z.1 I _ _ _ _ _ _).mpr
     refine ⟨af.1,af.2.1,lf.1,lf.2.1,fun n U f nu nf => ?_⟩
-    obtain_dep ⟨V,nv,ff,onto⟩ := (re n f).mp (lc n f nf)
+    haveₛ⟨V,nv,ff,onto⟩ := (re n f).mp (lc n f nf)
     have eq := af.1.2 n V U nv nu
     exact ⟨(fields (af.input_mem_of_pairMember nu) (arow nu)).2.2,eq ▸ ff,eq ▸ onto⟩
   · intro n U B nu bu
-    obtain_dep ⟨W,nW,spec⟩ := arow nu
+    haveₛ⟨W,nW,spec⟩ := arow nu
     exact ((spec B).mp bu).elim (fun bW => .inl ⟨W,nW,bW⟩) (fun eq => .inr (fun x hx => ((hC x).mp (eq ▸ hx)).2))
 
 end YesMetaZFC.SetTheory.Pmax
@@ -135,7 +136,7 @@ theoremₛ co_lcoll_partition_names_l {ω κ η V B R b} (hw : M.IsOmega ω)
       ∀ n N ξ t x, M.mem n ω → Rd_entry_d n N A → M.mem ξ η → Entry_d M ξ t N → Qval_d M B R B G t x →
         (∃ W, Rd_entry_d (e n) W F ∧ E.mem x W) ∨ (∀ a, E.mem a x → ¬ E.mem a S) := by
   let E := extension_l M Z B R B G
-  obtain_dep ⟨CE,wE,kE,_,_,power,_⟩ := lcoll_cardinals_l CM hw wη hκ κη reg strong rank col O
+  haveₛ⟨CE,wE,kE,_,_,power,_⟩ := lcoll_cardinals_l CM hw wη hκ κη reg strong rank col O
     (lcoll_on_closed_l CM hw col).1 g bg e ei ef ev
   let ZE := ZFC.models_zf_l CE
   let IE := kp_pair_l (ZF.modelsKP ZE)
@@ -146,16 +147,16 @@ theoremₛ co_lcoll_partition_names_l {ω κ η V B R b} (hw : M.IsOmega ω)
   have kr := ZFC.hartogs_regular_l IE CE wE ⟨ZF.omega_cardinal_l IE ZE wE,j,jj.1⟩ kE
   haveₛ id := ns_is_ideal_l via [kr]
   obtainₛ P, pow := ⟪𝒫(e κ)⟫
-  obtain_dep ⟨i,ii⟩ := power P pow
-  obtain_dep ⟨T,U,sat,exactRow⟩ := co_partition_predense_rows_l CE id ns seq pow ⟨i,ii.1⟩
-  obtain_dep ⟨t,nt,vt⟩ := value_name_l T
-  obtain_dep ⟨u,nu,vu⟩ := value_name_l U
-  obtain_dep ⟨w,cw,_,_⟩ := zf_check_l M Z bB ω
-  obtain_dep ⟨k,ck,_,_⟩ := zf_check_l M Z bB κ
-  obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M Z bB η
-  obtain_dep ⟨s,nS,sV,sS⟩ := lcoll_nice_sub_from_ext_l CM hw wη hκ κη reg strong rank col O
+  haveₛ⟨i,ii⟩ := power P pow
+  haveₛ⟨T,U,sat,exactRow⟩ := co_partition_predense_rows_l CE id ns seq pow ⟨i,ii.1⟩
+  haveₛ⟨t,nt,vt⟩ := value_name_l T
+  haveₛ⟨u,nu,vu⟩ := value_name_l U
+  haveₛ⟨w,cw,_,_⟩ := zf_check_l M Z bB ω
+  haveₛ⟨k,ck,_,_⟩ := zf_check_l M Z bB κ
+  haveₛ⟨a,ca,_,_⟩ := zf_check_l M Z bB η
+  haveₛ⟨s,nS,sV,sS⟩ := lcoll_nice_sub_from_ext_l CM hw wη hκ κη reg strong rank col O
     empty bB g bg bg e ei ef ev seq.1.1
-  obtain_dep ⟨z,ez,zω⟩ := hw.1.1
+  haveₛ⟨z,ez,zω⟩ := hw.1.1
   have bz := Z.1.eq_of_same_members b z (fun x => iff_of_false (empty x) (ez x))
   have bη : M.mem b η := bz.symm ▸ reg.isCardinal.1.transitive ω wη z zω
   let φ := set! (x y z u v) ⟪⌜arr_ext_spec_m⌝ₚ(x, y, z, u, v)⟫
@@ -165,14 +166,14 @@ theoremₛ co_lcoll_partition_names_l {ω κ η V B R b} (hw : M.IsOmega ω)
   have sat' : Formula.satisfies σ φ :=
     (Formula.closed_env_l φ closed (funext (by rowₛ))).mp sat
   have read : ∀ i, Qval_d M B R B G (ρ.bound i) (σ.bound i) := by rowₛ [ev ω w cw, ev κ k ck, ev η a ca]
-  obtain_dep ⟨p,pg,force⟩ := (forcing_closed_truth_l Z O g φ closed ρ σ read).mpr sat'
+  haveₛ⟨p,pg,force⟩ := (forcing_closed_truth_l Z O g φ closed ρ σ read).mpr sat'
   have pp := g.proper p pg
-  obtain_dep ⟨A,array,actual⟩ := ns_nice_array_from_ext_l CM hw wκ wη hκ κη reg strong rank col O
+  haveₛ⟨A,array,actual⟩ := ns_nice_array_from_ext_l CM hw wκ wη hκ κη reg strong rank col O
     empty bB (fun h => KP.mem_irrefl_d K B (h ▸ bB)) top bη pp.1 pp.2 cw ck ca nt nu force
   refine_pack ⟨s,A,nS,sV,sS,array,?_⟩
   intro n N ξ v x hn nN hξ ξv vx
-  obtain_dep ⟨_,_,nice,_,Vn,_,vn,_⟩ := array.2.2.2.2 n N nN
-  obtain_dep ⟨Y,vy⟩ := name_value_l (R := R) (z := B) (U := G) (ns_nice_fam_name_name_l Z bB
+  haveₛ⟨_,_,nice,_,Vn,_,vn,_⟩ := array.2.2.2.2 n N nN
+  haveₛ⟨Y,vy⟩ := name_value_l (R := R) (z := B) (U := G) (ns_nice_fam_name_name_l Z bB
     (fun j t _ h => (nice j t h).1) vn)
   exact exactRow (e n) Y x (actual g bg pg ei ef ev vt vu hn nN vn vy)
     ((ns_nice_fam_name_val_l O Z g bg vn vy x).mpr ⟨ξ,v,hξ,ξv,vx⟩)

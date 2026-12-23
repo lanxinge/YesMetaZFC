@@ -18,21 +18,21 @@ theoremₛ fj_environment_l {ω} (hω : M.IsOmega ω) (κ U W F L : M.Domain) :
     ∃ χ H B, M.IsRegularCardinal I χ ∧ M.mem ω χ ∧ H_d I χ H ∧
       M.MemberSubset B H ∧ M.CardinalLessOrEqual I B ω ∧
       M.mem κ B ∧ M.mem U B ∧ M.mem W B ∧ M.mem F B ∧ M.mem L H := by
-  obtain_dep ⟨o, _, ho⟩ := hω.1.1
+  haveₛ⟨o, _, ho⟩ := hω.1.1
   have singleton (a : M.Domain) : ∃ S, M.IsSingletonOf S a ∧ M.CardinalLessOrEqual I S ω := by
     obtainₛ S, hs := ⟪{a}⟫
     obtainₛ f, hf, _ := ⟪S ↦ o⟫ using I via ho
     exact ⟨S, hs, f, hf, fun x y _ hx hy =>
       ((hs x).mp (by chaseₛ)).trans ((hs y).mp (by chaseₛ)).symm⟩
   have pair_count (a b S : M.Domain) (pair : Pair_d M S a b) : M.CardinalLessOrEqual I S ω := by
-    obtain_dep ⟨A, ha, sizeA⟩ := singleton a
-    obtain_dep ⟨B, hb, sizeB⟩ := singleton b
+    haveₛ⟨A, ha, sizeA⟩ := singleton a
+    haveₛ⟨B, hb, sizeB⟩ := singleton b
     exact ZF.countable_union_two_l I Z hω sizeA sizeB
       (fun x => (pair x).trans (or_congr (ha x).symm (hb x).symm))
   letₛ B := ⟪({κ, U} as A) ∪ ({W, F} as D)⟫
   have size := ZF.countable_union_two_l I Z hω (pair_count κ U A hA) (pair_count W F D hD) hB
   letₛ P := ⟪{B, L}⟫
-  obtain_dep ⟨χ, H, regular, above, rank, hPH⟩ := ZFC.h_cover_l I hZFC hω P
+  haveₛ⟨χ, H, regular, above, rank, hPH⟩ := ZFC.h_cover_l I hZFC hω P
   have trans := ZF.h_transitive_l I Z rank
   have hBH := trans P hPH B ((hP B).mpr (.inl rfl))
   exact_pack ⟨χ, H, B, regular, above, rank, trans B hBH, size,

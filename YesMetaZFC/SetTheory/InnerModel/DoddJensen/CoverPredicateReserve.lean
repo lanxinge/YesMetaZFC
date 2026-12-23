@@ -47,12 +47,12 @@ theoremₛ dj_first0_iff_l :
 theoremₛ dj_gap_reserve_l (hw : M.IsOmega ω) (μ τ R N j : M.Domain) :
     ∃ O, Dj_gap_reserve_d k ω μ τ R N j O ∧ M.CardinalLessOrEqual I O ω := by
   by_cases h : ∃ O, Dj_gap_scan_d k ω μ τ R N j O
-  · obtain_dep ⟨O,scan⟩ := h
+  · haveₛ⟨O,scan⟩ := h
     refine ⟨O,.inl scan,?_⟩
     have witness : ∃ η X r w, Dj_gap_bad_d ω η X r w O := by balance via [scan]
-    obtain_dep ⟨_,_,_,_,bad⟩ := witness
-    obtain_dep ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
-    obtain_dep ⟨C,hc,small⟩ := raw.points_l Z hw fn
+    haveₛ⟨_,_,_,_,bad⟩ := witness
+    haveₛ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
+    haveₛ⟨C,hc,small⟩ := raw.points_l Z hw fn
     have eq := Z.1.eq_of_same_members C O fun t => (hc t).trans (pts t).symm
     balance [eq]
   · obtainₛ O,empty := ⟪∅[M]⟫
@@ -69,8 +69,7 @@ include res inj et pr ln lev am gap cut
 theoremₛ replay_l {w C} (bad : Dj_gap_bad_d ω η Y r w C) : ∃ w', Dj_gap_bad_d ω η Y r w' O := by
   have scan : Dj_gap_scan_d k ω μ τ R N j C :=
     ⟨η,P,L,et,pr,ln,lev,a,am,X,Y,dj_first0_iff_l.mpr gap,r,w,cut,bad⟩
-  obtain_dep ⟨b,Q,H,bt,qr,hn,_,d,_,U,W,first,s,z,part,test⟩ :=
-    res.resolve_right fun skip => skip.1 ⟨C,scan⟩
+  haveₛ⟨b,Q,H,bt,qr,hn,_,d,_,U,W,first,s,z,part,test⟩ := res.resolve_right fun skip => skip.1 ⟨C,scan⟩
   obtain rfl := inj.2 b η τ bt et
   obtain rfl := inj.2 Q P R qr pr
   obtain rfl := inj.2 H L N hn ln
@@ -87,11 +86,11 @@ theoremₛ well_founded_l {A B' σ p U} {Φ Ψ}
     (hit : ∀ s, M.mem s O → ∃ u, Rd_entry_d u s p) (raw : Dj_gap_raw_d η Y Y r D E) : Wf_rel_d D E := by
   apply wf_of_no_desc_l Z dc
   intro w fn desc
-  obtain_dep ⟨C,pts,_⟩ := raw.points_l Z hw fn
-  obtain_dep ⟨z,bad⟩ := fillₛ res.replay_l via [dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,pts⟩]
-  obtain_dep ⟨_,_,h,f,down,points⟩ := dj_gap_bad_iff_l.mp bad
-  obtain_dep ⟨_,_,_,S,_,_,_,_,s,_⟩ := src.graph
-  obtain_dep ⟨_,_,_,T,_,_,_,_,t,_⟩ := dst.graph
+  haveₛ⟨C,pts,_⟩ := raw.points_l Z hw fn
+  haveₛ⟨z,bad⟩ := res.replay_l via [dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,pts⟩]
+  haveₛ⟨_,_,h,f,down,points⟩ := dj_gap_bad_iff_l.mp bad
+  haveₛ⟨_,_,_,S,_,_,_,_,s,_⟩ := src.graph
+  haveₛ⟨_,_,_,T,_,_,_,_,t,_⟩ := dst.graph
   have left : Ra_delta_map_d k A S σ := ⟨s.1,fun {_ φ} d c => src.delta_l Z hw φ c d⟩
   have right : Ra_delta_map_d k B' T p := ⟨t.1,fun {_ φ} d c => dst.delta_l Z hw φ c d⟩
   refine h.escape_l Z hw f down left right (fun x z => ⟨Y,src.src_l yu,x.graph,z.graph⟩)

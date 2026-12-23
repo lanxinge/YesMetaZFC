@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchOrdinalLimit
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原序数商的良基初段与最小坏序数 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -25,9 +26,9 @@ private theoremₛ it_cut_min_l {O V A x} (lin : M.IsSetCodedLinearOrder I V O)
     ∃ y, M.mem y A ∧ ∀ a, M.mem a A → ¬ Rd_entry_d a y V := by
   letₛ B := ⟪a ∈ A | rd_entry0_sat_l(a, x, V)⟫ with read
   by_cases nonempty : ∃ a, M.mem a B
-  · obtain_dep ⟨y,hy,least⟩ := good B nonempty (fun a ha =>
+  · haveₛ⟨y,hy,least⟩ := good B nonempty (fun a ha =>
       ⟨sub a ((read a).mp ha).1,((read a).mp ha).2⟩)
-    obtain_dep ⟨yA,yx⟩ := (read y).mp hy
+    haveₛ⟨yA,yx⟩ := (read y).mp hy
     refine ⟨y,yA,fun a aA ay => least a ((read a).mpr ⟨aA,?_⟩) ay⟩
     balance [lin.2.1.2]
   · exact ⟨x,hx,fun a aA ax => nonempty ⟨a,(read a).mpr ⟨aA,ax⟩⟩⟩
@@ -38,19 +39,19 @@ theoremₛ It_ordinal_trace_d.cut_l {ω B Q G f q O V} (hw : M.IsOmega ω)
     ∃ W D, It_ordinal_cut_d O V W D := by
   letₛ W := ⟪x ∈ O | It_wp_d(O, V, x)⟫ with ws
   letₛ D := ⟪x ∈ O | ¬ It_wp_d(O, V, x)⟫ with read
-  obtain_dep ⟨A,sub,⟨a,ha⟩,descending⟩ := trace.bad_range_l Z hw lim
+  haveₛ⟨A,sub,⟨a,ha⟩,descending⟩ := trace.bad_range_l Z hw lim
   have no : ¬ It_wp_d O V a := fun p => by
-    obtain_dep ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
+    haveₛ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
     balance [least] via [descending]
   refine_pack ⟨W,D,ws,read,
     ⟨a,(read a).mpr ⟨sub a ha,no⟩⟩,?_,?_⟩
   · intro a b aD bO ab
-    obtain_dep ⟨aO,notA⟩ := (read a).mp aD
+    haveₛ⟨aO,notA⟩ := (read a).mp aD
     apply (read b).mpr
     refine ⟨bO,fun wb => notA fun S ne subS => wb S ne (fun x hx => ?_)⟩
     balance via [lim.linear.2.1]
   · intro a aD
-    obtain_dep ⟨_,notA⟩ := (read a).mp aD
+    haveₛ⟨_,notA⟩ := (read a).mp aD
     apply Classical.byContradiction
     intro none
     apply notA
@@ -86,11 +87,11 @@ theoremₛ It_ordinal_cut_d.minima_l {B Q G q O V W D}
   have ordinal {i x} (bad : It_ob_d B Q q D i x) : M.IsOrdinal x := bad.elim fun _ h => h.2.2.1
   have total i (hi : M.mem i B) : ∃ x, It_omin_d B Q q D i x := by
     obtainₛ a from cut.nonempty
-    obtain_dep ⟨x,b,xb,ab⟩ := lim.cofinal i hi a ((cut.bad a).mp ha).1
+    haveₛ⟨x,b,xb,ab⟩ := lim.cofinal i hi a ((cut.bad a).mp ha).1
     have hit : It_ob_d B Q q D i x := ⟨b,cut.up a b ha ((lim.carrier b).mpr ⟨i,x,xb⟩) ab,xb⟩
     let ψ : UnarySchema 5 := {code := closedₛ set! (x i D q Q B) ⟪⌜it_ob_m⌝ₚ(B, Q, q, D, i, x)⟫}
     have read y : ψ.denote (ρ.push i) y ↔ It_ob_d B Q q D i y := readₛ it_ob_sat_l Z ((ρ.push i).push y) ..
-    obtain_dep ⟨y,_,hy,my⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (ordinal hit) ((read x).mpr hit)
+    haveₛ⟨y,_,hy,my⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (ordinal hit) ((read x).mpr hit)
     exact ⟨y,⟨(read y).mp hy,fun z hz zr => my z hz ((read z).mpr zr)⟩⟩
   have unique i (_ : M.mem i B) a b (ha : It_omin_d B Q q D i a) (hb : It_omin_d B Q q D i b) : a = b :=
     it_ord_min_unique_l (ZF.modelsKP Z) (fun _ h => ordinal h) ha hb
@@ -127,11 +128,11 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     (models : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d I c X R ∧ M.TransitiveSet X)
     (lim cut) :
     ∃ F N, It_bad_progress_d Z B Q G q D F N := by
-  obtain_dep ⟨A,F,ff,first⟩ := cut.minima_l Z lim
-  obtain_dep ⟨L,ord,ls⟩ := br.order_l (ZF.modelsKP Z) d.order
+  haveₛ⟨A,F,ff,first⟩ := cut.minima_l Z lim
+  haveₛ⟨L,ord,ls⟩ := br.order_l (ZF.modelsKP Z) d.order
   have minimum {i y t} (hy : Rd_entry_d i y F) (ht : It_ob_d B Q q D i t) : y = t ∨ M.mem y t := by
-    obtain_dep ⟨_,⟨a,aD,ya⟩,least⟩ := (first i y).mp hy
-    obtain_dep ⟨b,bD,tb⟩ := ht
+    haveₛ⟨_,⟨a,aD,ya⟩,least⟩ := (first i y).mp hy
+    haveₛ⟨b,bD,tb⟩ := ht
     rcases ya.2.1.trichotomy Z.1 tb.2.1 (KP.difference_exists_d (ZF.modelsKP Z))
       (KP.intersection_exists_d (ZF.modelsKP Z) y t) with eq | lt | gt
     · exact .inl (Z.1.eq_of_same_members y t eq)
@@ -139,11 +140,11 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     · exact (least t gt ⟨b,bD,tb⟩).elim
   have move {i k x a} (hx : It_ov_d B Q q i x a) (ik : Rd_entry_d i k L) :
       ∃ g y, It_map_d G i k g ∧ Rd_entry_d x y g ∧ It_ov_d B Q q k y a := by
-    obtain_dep ⟨hi,hk,it⟩ := (ls i k).mp ik
+    haveₛ⟨hi,hk,it⟩ := (ls i k).mp ik
     obtainₛ g from d.map_l Z it
-    obtain_dep ⟨c,X,R,hc,m⟩ := d.model_l Z (br.subset i hi)
-    obtain_dep ⟨e,Y,S,he,n⟩ := d.model_l Z (br.subset k hk)
-    obtain_dep ⟨c',X',R',hc',cp,hx'⟩ := hx.2.2.1
+    haveₛ⟨c,X,R,hc,m⟩ := d.model_l Z (br.subset i hi)
+    haveₛ⟨e,Y,S,he,n⟩ := d.model_l Z (br.subset k hk)
+    haveₛ⟨c',X',R',hc',cp,hx'⟩ := hx.2.2.1
     have ec := d.model_function.2 i c' c hc' hc
     subst c'
     have xX := (kpair_injective_l M cp m.1).1 ▸ hx'
@@ -151,20 +152,20 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     exact ⟨g,y,hg,xy,lim.move i k g x y a hk hg xy hx⟩
   have mono i j g x y t (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) (hg : It_map_d G i j g)
       (xt : Rd_entry_d x t g) : y = t ∨ M.mem y t := by
-    obtain_dep ⟨_,⟨a,aD,xa⟩,_⟩ := (first i x).mp hx
+    haveₛ⟨_,⟨a,aD,xa⟩,_⟩ := (first i x).mp hx
     exact minimum hy ⟨a,aD,lim.move i j g x t a ((first j y).mp hy).1 hg xt xa⟩
   have limits i x (ix : Rd_entry_d i x F) : M.IsLimitOrdinal x := by
-    obtain_dep ⟨hi,⟨a,aD,xa⟩,least⟩ := (first i x).mp ix
-    obtain_dep ⟨b,bD,ba⟩ := cut.down a aD
-    obtain_dep ⟨k,z,zb⟩ := (lim.carrier b).mp ((cut.bad b).mp bD).1
-    obtain_dep ⟨j,hj,ij,kj⟩ := ord.directed i k hi zb.1
-    obtain_dep ⟨g,t,hg,xt,ta⟩ := move xa ij
-    obtain_dep ⟨_,u,_,_,ub⟩ := move zb kj
+    haveₛ⟨hi,⟨a,aD,xa⟩,least⟩ := (first i x).mp ix
+    haveₛ⟨b,bD,ba⟩ := cut.down a aD
+    haveₛ⟨k,z,zb⟩ := (lim.carrier b).mp ((cut.bad b).mp bD).1
+    haveₛ⟨j,hj,ij,kj⟩ := ord.directed i k hi zb.1
+    haveₛ⟨g,t,hg,xt,ta⟩ := move xa ij
+    haveₛ⟨_,u,_,_,ub⟩ := move zb kj
     have ut := (lim.same j u t b a ub ta).2.mp ba
     obtainₛ c from (d.model_domain i).mp (br.subset i hi)
     obtainₛ e from (d.model_domain j).mp (br.subset j hj)
-    obtain_dep ⟨X,R,mc,tr⟩ := models i c hc
-    obtain_dep ⟨Y,S,me,tr'⟩ := models j e he
+    haveₛ⟨X,R,mc,tr⟩ := models i c hc
+    haveₛ⟨Y,S,me,tr'⟩ := models j e he
     haveₛ map := d.elementary .. hg hc he mc.1 me.1
     rcases xa.2.1.classify Z.1 with empty | ⟨p,op,su⟩ | ol
     · have tr := smap_delta_l I Z hw tr tr' mc me map (n := 1) (Formula.forallMem .newest .falsum)
@@ -176,7 +177,7 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     · have pX := tr x (by chaseₛ) p su.predecessor_mem
       chaseₛ [map.1] at p as ⟨p',_,pp'⟩
       have su' : M.SuccessorOf t p' := by transferₛ from su via map
-      obtain_dep ⟨v,pv⟩ := lim.value i p hi op ⟨c,X,R,hc,mc.1.1,pX⟩
+      haveₛ⟨v,pv⟩ := lim.value i p hi op ⟨c,X,R,hc,mc.1.1,pX⟩
       haveₛ pv' := lim.move .. hj hg pp' pv
       have vD : M.mem v D := by
         rcases (su' u).mp ut with lt | eq
@@ -186,12 +187,12 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     · exact ol
   have future i (hi : M.mem i B) : ∃ j, It_od_drop_d B G F i j := by
     chaseₛ [ff] at i as ⟨x,_,ix⟩
-    obtain_dep ⟨_,⟨a,aD,xa⟩,_⟩ := (first i x).mp ix
-    obtain_dep ⟨b,bD,ba⟩ := cut.down a aD
-    obtain_dep ⟨k,z,zb⟩ := (lim.carrier b).mp ((cut.bad b).mp bD).1
-    obtain_dep ⟨j,hj,ij,kj⟩ := ord.directed i k hi zb.1
-    obtain_dep ⟨g,t,hg,xt,ta⟩ := move xa ij
-    obtain_dep ⟨_,u,_,_,ub⟩ := move zb kj
+    haveₛ⟨_,⟨a,aD,xa⟩,_⟩ := (first i x).mp ix
+    haveₛ⟨b,bD,ba⟩ := cut.down a aD
+    haveₛ⟨k,z,zb⟩ := (lim.carrier b).mp ((cut.bad b).mp bD).1
+    haveₛ⟨j,hj,ij,kj⟩ := ord.directed i k hi zb.1
+    haveₛ⟨g,t,hg,xt,ta⟩ := move xa ij
+    haveₛ⟨_,u,_,_,ub⟩ := move zb kj
     chaseₛ [ff] at j as ⟨y,_,jy⟩
     have ut := (lim.same j u t b a ub ta).2.mp ba
     have yt : M.mem y t := (minimum jy ⟨b,bD,ub⟩).elim (fun e => e.symm ▸ ut) (ta.2.1.transitive u ut y)
@@ -209,7 +210,7 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
     obtainₛ j from future i hi
     let ψ : UnarySchema 4 := {code := closedₛ set! (j i F G B) ⟪⌜it_od_drop_m⌝ₚ(B, G, F, i, j)⟫}
     have read j : ψ.denote (ρ.push i) j ↔ It_od_drop_d B G F i j := readₛ it_od_drop_sat_l Z ((ρ.push i).push j) ..
-    obtain_dep ⟨k,_,hk,least⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (d.order.ordinal.mem (br.subset j hj.2.1)) ((read j).mpr hj)
+    haveₛ⟨k,_,hk,least⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (d.order.ordinal.mem (br.subset j hj.2.1)) ((read j).mpr hj)
     exact ⟨k,⟨(read k).mp hk,fun l lk ld => least l lk ((read l).mpr ld)⟩⟩
   · intro i _ j k hj hk
     exact it_ord_min_unique_l (ZF.modelsKP Z) (P := It_od_drop_d B G F i)
@@ -226,25 +227,25 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
       balance [lim.same, lim.move]
     · intro ba
       have ij' := br.forward_l d.order xa.1 yb.1 (.inr ij)
-      obtain_dep ⟨g,t,hg,xt,ta⟩ := move xa ((ls i j).mpr ⟨xa.1,yb.1,ij'⟩)
+      haveₛ⟨g,t,hg,xt,ta⟩ := move xa ((ls i j).mpr ⟨xa.1,yb.1,ij'⟩)
       exact_pack ⟨ij,yb.1,x,y,g,t,ix,jy,hg,xt,(lim.same j y t b a yb ta).2.mp ba⟩
   refine_pack ⟨F,N,⟨A,ff⟩,first,limits,mono,nf,next,?_⟩
   intro i j x y g k l ij ix jy hg xy ik jl
-  obtain_dep ⟨_,⟨a,_,xa⟩,_⟩ := (first i x).mp ix
-  obtain_dep ⟨_,⟨b,_,yb⟩,_⟩ := (first j y).mp jy
+  haveₛ⟨_,⟨a,_,xa⟩,_⟩ := (first i x).mp ix
+  haveₛ⟨_,⟨b,_,yb⟩,_⟩ := (first j y).mp jy
   have ab := (lim.same j y y a b (fillₛ lim.move via [yb.1]) yb).1.mpr rfl
-  obtain_dep ⟨_,kdrop,kmin⟩ := (next i k).mp ik
-  obtain_dep ⟨_,ldrop,lmin⟩ := (next j l).mp jl
+  haveₛ⟨_,kdrop,kmin⟩ := (next i k).mp ik
+  haveₛ⟨_,ldrop,lmin⟩ := (next j l).mp jl
   chaseₛ [ff] at k as ⟨u,_,ku⟩
   chaseₛ [ff] at l as ⟨v,_,lv⟩
-  obtain_dep ⟨_,⟨aₖ,_,ua⟩,_⟩ := (first k u).mp ku
-  obtain_dep ⟨_,⟨aₗ,_,va⟩,_⟩ := (first l v).mp lv
+  haveₛ⟨_,⟨aₖ,_,ua⟩,_⟩ := (first k u).mp ku
+  haveₛ⟨_,⟨aₗ,_,va⟩,_⟩ := (first l v).mp lv
   have ka := (drop ix ku kdrop.1 xa ua).mp kdrop
   have ka' : Rd_entry_d aₖ b V := ab ▸ ka
   have jk : M.mem j k := by
     have no (kj : k = j ∨ M.mem k j) : False := by
       have edge := br.forward_l d.order ua.1 yb.1 kj
-      obtain_dep ⟨f,t,hf,ut,ta⟩ := move ua ((ls k j).mpr ⟨ua.1,yb.1,edge⟩)
+      haveₛ⟨f,t,hf,ut,ta⟩ := move ua ((ls k j).mpr ⟨ua.1,yb.1,edge⟩)
       have ty := (lim.same j t y aₖ b ta yb).2.mp ka'
       exact (mono k j f u y t ku jy hf ut).elim (fun e => KP.mem_irrefl_d (ZF.modelsKP Z) t (e ▸ ty))
         (fun yt => KP.mem_irrefl_d (ZF.modelsKP Z) t (ta.2.1.transitive y yt t ty))

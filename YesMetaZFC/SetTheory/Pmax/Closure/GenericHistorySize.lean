@@ -21,13 +21,13 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
       Rd_entry_d (j Ω) d Q' ∧ E.TransitiveSet Y ∧ Smem_d I d Y R ∧ It_cone_d I (j ω) (j Ω) Q F d Y R L ∧
       It_map_d F' (j z) (j Ω) u ∧ Rd_entry_d (j P.k.val) (j Ω) u ∧
       (∀ i : Fin 10, E.mem ([β,T',Q',F',H,d,Y,R,L,u].get i) C) := by
-  obtain_dep ⟨_,_,_,hC,yC,uC,D,dC,trD,old⟩ := root.early_tables_small_l W Z ji jf hw hΩ lim Ωμ layer num P
-  obtain_dep ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,_,ku,into,agree,_⟩ := root.terminal
+  haveₛ⟨_,_,_,hC,yC,uC,D,dC,trD,old⟩ := root.early_tables_small_l W Z ji jf hw hΩ lim Ωμ layer num P
+  haveₛ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,_,ku,into,agree,_⟩ := root.terminal
   obtainₛ b, idω := ⟪idₛ(j ω)⟫ using I
   have wΩ := (hΩ.2 (j ω) (hw.isOrdinal K)).mpr ⟨b,idω.1⟩
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   have ΩC := ZF.h_ordinal_l I Z lim layer Ωμ
-  obtain_dep ⟨ξ,ξμ,Ωξ⟩ := lim.2.2 (j Ω) Ωμ
+  haveₛ⟨ξ,ξμ,Ωξ⟩ := lim.2.2 (j Ω) Ωμ
   have split i (hi : E.mem i β) : E.mem i (j Ω) ∨ i = j Ω :=
     ((succ i).mp hi).imp id (Z.1.eq_of_same_members i (j Ω))
   have βμ := ordinal_down_l K (b := ξ) hist.diagram.order.ordinal lim.1
@@ -37,22 +37,22 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
       E.MemberSubset X D := trD X (m.1.mem_l E trD ((old i iΩ).1 c ic)).1
   have legs {i f} (edge : Rd_entry_d i f L) {s} (sf : E.mem s f) : ∃ x, E.mem x D ∧ ∃ y, E.mem y Y ∧ KPair_d E s x y := by
     have iΩ := (cone.domain i).mpr ⟨f,edge⟩
-    obtain_dep ⟨c,X,S,ic,_,src⟩ := root.history.rows i iΩ
+    haveₛ⟨c,X,S,ic,_,src⟩ := root.history.rows i iΩ
     haveₛ map := cone.elementary via [src.1]
-    obtain_dep ⟨x,hx,y,hy,tag⟩ := (fn0_of_function_l K map.1.1).1 s sf
+    haveₛ⟨x,hx,y,hy,tag⟩ := (fn0_of_function_l K map.1.1).1 s sf
     exact ⟨x,chart iΩ ic src.1 x hx,y,hy,tag⟩
   obtainₛ U, pU := ⟪D × Y⟫ using I
   have uC' := ZF.h_product_limit_l Z hw lim wμ layer dC yC pU
   obtainₛ Lr, ran := ⟪ranₛ(L)⟫ via cone.function, cone.domain
   have lf : E.IsSetFunctionFromTo I L (j Ω) Lr := ⟨cone.function,cone.domain,fun i hi => by
-    obtain_dep ⟨f,edge⟩ := (cone.domain i).mp hi
+    haveₛ⟨f,edge⟩ := (cone.domain i).mp hi
     exact ⟨f,(ran f).mpr ⟨i,edge⟩,edge⟩⟩
   obtainₛ f₀, idΩ := ⟪idₛ(j Ω)⟫ using I
   have rl := ZF.ordinal_image_bound_l I Z hΩ.1 ⟨f₀,idΩ.1⟩ lf (fun f fr => by
-    obtain_dep ⟨i,edge⟩ := (ran f).mp fr
+    haveₛ⟨i,edge⟩ := (ran f).mp fr
     chaseₛ)
   have rC := ZF.h_subsets_family_limit_l Z hw lim wμ layer uC' Ωμ rl (fun f fr => by
-    obtain_dep ⟨i,edge⟩ := (ran f).mp fr
+    haveₛ⟨i,edge⟩ := (ran f).mp fr
     exact fun s hs => (pU s).mpr (legs edge hs))
   obtainₛ V, pV := ⟪(j Ω) × Lr⟫ using I
   have lC := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wμ layer ΩC rC pV) L
@@ -60,13 +60,13 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
   obtainₛ VY, pYY := ⟪Y × Y⟫ using I
   have yyC := ZF.h_product_limit_l Z hw lim wμ layer yC yC pYY
   have rc := ZF.h_subsets_l I Z lim layer yyC R (fun p hp => by
-    obtain_dep ⟨x,y,tag⟩ := sm.1.2.2.1 p hp
-    obtain_dep ⟨hx,hy,_⟩ := (sm.2 x y).mp ⟨p,tag,hp⟩
+    haveₛ⟨x,y,tag⟩ := sm.1.2.2.1 p hp
+    haveₛ⟨hx,hy,_⟩ := (sm.2 x y).mp ⟨p,tag,hp⟩
     exact (pYY p).mpr ⟨x,hx,y,hy,tag⟩)
   have dc := ZF.h_kpair_limit_l Z hw lim wμ layer yC rc sm.1.1
   have Ωβ := succ.predecessor_mem
   let a := hist.diagram
-  obtain_dep ⟨e,oe⟩ := a.map_l Z (a.order.refl (j Ω) Ωβ)
+  haveₛ⟨e,oe⟩ := a.map_l Z (a.order.refl (j Ω) Ωβ)
   haveₛ em := a.elementary via [sm.1, sm.1]
   have ec := ZF.h_subsets_l I Z lim layer yyC e (fun p hp => (pYY p).mpr ((fn0_of_function_l K em.1.1).1 p hp))
   have insert {B x} (bC : E.mem B C) (xC : E.mem x C) :
@@ -74,18 +74,18 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
     letₛ A := ⟪B ∪ ({x, x} as S)⟫ with aa
     exact ⟨A,ZF.h_union_two_limit_l Z hw lim wμ layer bC (ZF.h_pair_limit_l Z hw lim wμ layer xC xC hS) aa,
       fun y => (aa y).trans (or_congr Iff.rfl ((hS y).trans ⟨fun h => h.elim id id,Or.inl⟩))⟩
-  obtain_dep ⟨D',d'C,rd⟩ := insert dC dc
+  haveₛ⟨D',d'C,rd⟩ := insert dC dc
   obtainₛ J, jn := ⟪D ∪ Lr⟫
-  obtain_dep ⟨J',j'C,rj⟩ := insert (ZF.h_union_two_limit_l Z hw lim wμ layer dC rC jn) ec
+  haveₛ⟨J',j'C,rj⟩ := insert (ZF.h_union_two_limit_l Z hw lim wμ layer dC rC jn) ec
   obtainₛ B, prod := ⟪β × β⟫ using I
   have bc := ZF.h_product_limit_l Z hw lim wμ layer βC βC prod
   have tc := ZF.h_subsets_l I Z lim layer bc T' (fun p hp => by
-    obtain_dep ⟨i,k,tag⟩ := a.order.relation p hp
-    obtain_dep ⟨hi,hk⟩ := a.order.bound i k ⟨p,tag,hp⟩
+    haveₛ⟨i,k,tag⟩ := a.order.relation p hp
+    haveₛ⟨hi,hk⟩ := a.order.bound i k ⟨p,tag,hp⟩
     exact (prod p).mpr ⟨i,hi,k,hk,tag⟩)
   obtainₛ B₀, pB₀ := ⟪β × D'⟫ using I
   have qc := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wμ layer βC d'C pB₀) Q' (fun p hp => by
-    obtain_dep ⟨i,c,tag⟩ := a.model_function.1 p hp
+    haveₛ⟨i,c,tag⟩ := a.model_function.1 p hp
     have ic : Rd_entry_d i c Q' := ⟨p,tag,hp⟩
     have ii := (a.model_domain i).mpr ⟨c,ic⟩
     refine (pB₀ p).mpr ⟨i,ii,c,(rd c).mpr ?_,tag⟩
@@ -94,11 +94,11 @@ theoremₛ Co_generic_root_d.terminal_tables_small_l {ω Ω z p} {j} {G}
     · exact .inr (a.model_function.2 _ _ _ ic tip))
   obtainₛ B₁, pB₁ := ⟪B × J'⟫ using I
   have gc := ZF.h_subsets_l I Z lim layer (ZF.h_product_limit_l Z hw lim wμ layer bc j'C pB₁) F' (fun p hp => by
-    obtain_dep ⟨s,f,tag⟩ := a.map_function.1 p hp
+    haveₛ⟨s,f,tag⟩ := a.map_function.1 p hp
     have sf : Rd_entry_d s f F' := ⟨p,tag,hp⟩
     have st := (a.map_domain s).mpr ⟨f,sf⟩
-    obtain_dep ⟨i,k,ik⟩ := a.order.relation s st
-    obtain_dep ⟨hi,hk⟩ := a.order.bound i k ⟨s,ik,st⟩
+    haveₛ⟨i,k,ik⟩ := a.order.relation s st
+    haveₛ⟨hi,hk⟩ := a.order.bound i k ⟨s,ik,st⟩
     have fi : It_map_d F' i k f := ⟨s,ik,sf⟩
     have le := a.order.forward i k ⟨s,ik,st⟩
     refine (pB₁ p).mpr ⟨s,(prod s).mpr ⟨i,hi,k,hk,ik⟩,f,(rj f).mpr ?_,tag⟩
@@ -116,7 +116,7 @@ theoremₛ cl_h_tuple_limit_l {ω μ C : E.Domain} (hw : E.IsOmega ω) (lim)
   induction n generalizing r with
   | zero => exact code.symm ▸ mem 0
   | succ n ih =>
-    obtain_dep ⟨q,pair,tail⟩ := code
+    haveₛ⟨q,pair,tail⟩ := code
     balance [ZF.h_kpair_limit_l, mem, ih]
 
 /-- (E6) 的实际有界档案。真实 NS 作为外部比较参数，档案只携带它在末行上的迹。 -/
@@ -129,7 +129,7 @@ theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
       Rt_tuple_d v r ∧ Co_strength_check0_d (Fin.lastCases NS v) ∧
       v 6 = j z ∧ v 7 = j P.k.val ∧ v 8 = j P.J.val ∧ v 9 = j P.c ∧ v 10 = j Ω ∧
       v 12 = Y ∧ v 14 = u ∧ v 15 = J ∧ v 16 = j P.a.val ∧ v 17 = A ∧ Rd_entry_d (v 7) (v 10) (v 14) := by
-  obtain_dep ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,ku,cols⟩ :=
+  haveₛ⟨β,T',Q',F',d,R,L,succ,hist,tip,trY,sm,cone,zu,ku,cols⟩ :=
     root.terminal_tables_small_l W Z ji jf ow hΩ lim Ωμ layer num P
   obtain ⟨B₀,row₀⟩ := P.row_l W wf hw
   haveₛ row := cl_root_row_image_l via []
@@ -140,9 +140,9 @@ theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
   have wμ := lim.1.transitive (j Ω) Ωμ (j ω) wΩ
   have zero x (xz : E.mem x (j z)) : False := ((jf z x).mp xz).elim fun a h => empty a h.1
   let s : Fin 3 → E.Domain := fun i => [Q',F',H].get i
-  obtain_dep ⟨b,tag⟩ := rt_tuple_exists_l K s
+  haveₛ⟨b,tag⟩ := rt_tuple_exists_l K s
   have bc := cl_h_tuple_limit_l Z ow lim wμ layer tag (by rowₛ [cols 2, cols 3, cols 4])
-  obtain_dep ⟨B,ν,tc,νμ,small⟩ := (layer b).mp bc
+  haveₛ⟨B,ν,tc,νμ,small⟩ := (layer b).mp bc
   have Bc := (layer B).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) νμ small)
   have charts := Rt_tuple_d.members_l tag tc.1 tc.2.1
   have qB : E.mem Q' B := charts 0
@@ -150,14 +150,14 @@ theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
   have hB : E.mem H B := charts 2
   have inQ {i c} (ic : Rd_entry_d i c Q') : E.mem c B := (rd_entry_transitive_l tc.1 qB ic).2
   have inF {i l f} (edge : It_map_d F' i l f) : E.mem f B := by
-    obtain_dep ⟨p,_,pf⟩ := edge
+    haveₛ⟨p,_,pf⟩ := edge
     exact (rd_entry_transitive_l tc.1 fB pf).2
   have check := co_history_eval_bound_l Z ow hist.diagram hist.linear zero hist.first row hist.rows hist.steps hist.limits
     hist.filter_index inQ (fun ic m => by
-      obtain_dep ⟨xB,rB⟩ := m.1.mem_l E tc.1 (inQ ic)
+      haveₛ⟨xB,rB⟩ := m.1.mem_l E tc.1 (inQ ic)
       exact ⟨xB,rB,tc.1 _ xB⟩)
     inF (fun iu => (rd_entry_transitive_l tc.1 hB iu).2)
-  obtain_dep ⟨zB,cB⟩ := rd_entry_transitive_l tc.1 qB hist.first
+  haveₛ⟨zB,cB⟩ := rd_entry_transitive_l tc.1 qB hist.first
   have xB := (row.model.1.1.mem_l E tc.1 cB).1
   have aX := (image_member_l j ji jf).mpr P.a.property
   let v : Fin 18 → E.Domain := fun i =>
@@ -165,7 +165,7 @@ theoremₛ Co_generic_root_d.history_certificate_l .. {j} {G}
   have cert : Co_strength_check0_d (Fin.lastCases NS v) := ⟨check,succ,hist.first,tip,
     (co_member0_iff_l K).mpr ⟨trY,sm⟩,it_map0_iff_l.mpr zu,jJ,root.parameter,trace⟩
   have lift x (hx : E.mem x B) := trC B Bc x hx
-  obtain_dep ⟨r,pack⟩ := rt_tuple_exists_l K v
+  haveₛ⟨r,pack⟩ := rt_tuple_exists_l K v
   have slots : ∀ i, E.mem (v i) C := by
     refine Fin.cases Bc (Fin.cases (cols 0) (Fin.cases (cols 1) (Fin.cases (cols 2) (Fin.cases (cols 3) (Fin.cases (cols 4) ?_)))))
     refine Fin.cases (lift _ zB) (Fin.cases (lift _ (tc.1 _ xB _ row.kappa_mem))

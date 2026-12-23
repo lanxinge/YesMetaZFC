@@ -39,7 +39,7 @@ theoremₛ Ra_section_graph_d.unique_l (fn : Fn0_d W W F) (ff : Fn0_d v W f) (gg
   intro i iv
   chaseₛ [ff] at i as ⟨y,yw,iy⟩
   chaseₛ [gg] at i as ⟨z,zw,iz⟩
-  obtain_dep ⟨_,_,pair,edge⟩ := l i iv y yw iy
+  haveₛ⟨_,_,pair,edge⟩ := l i iv y yw iy
   exact ⟨y,iy,(Ra_section_d.read_l k fn pair edge).mp (r i iv z zw iz) ▸ iz⟩
 
 namespace Dj_active_lift_m
@@ -50,7 +50,7 @@ theoremₛ param_l (fa : M.mem f h.Ξ) (fn : Fn0_d v W f) :
     ∃ F x, Dj_rep_param_d W P h.n v f F x := by
   rcases h.reps with ⟨zero,eq⟩ | ⟨m,mn,s,_⟩
   · exact ⟨W,f,eq ▸ fa,fn,.inl ⟨zero,rfl⟩⟩
-  · obtain_dep ⟨_,F,mf,x,xw,val⟩ := (s f).mp fa
+  · haveₛ⟨_,F,mf,x,xw,val⟩ := (s f).mp fa
     exact ⟨F,x,xw,fn,.inr ⟨m,mn.predecessor_mem,mn,mf,fun i _ y _ => val i y⟩⟩
 
 theoremₛ unique_l (left : Dj_rep_param_d W P h.n v f F x)
@@ -71,10 +71,10 @@ theoremₛ section_l (ve : M.mem v η) (xw : M.mem x W)
   have mw := (h.ops.bound_l mf).1
   have eq := mn.predecessor_eq Z.1 (h.omega.members_areOrdinals k m mw) step
   subst i
-  obtain_dep ⟨q,cq,pair⟩ := (t.constant_l Z mw xw).pair_l Z t (t.var_l Z mw)
-  obtain_dep ⟨u,cu,run⟩ := cq.map_l Z t mf
+  haveₛ⟨q,cq,pair⟩ := (t.constant_l Z mw xw).pair_l Z t (t.var_l Z mw)
+  haveₛ⟨u,cu,run⟩ := cq.map_l Z t mf
   have vw := h.target.family.inside _ ve
-  obtain_dep ⟨f,fa,fn,read⟩ := s.realize_l Z t vw cu
+  haveₛ⟨f,fa,fn,read⟩ := s.realize_l Z t vw cu
   refine ⟨f,fa,xw,fn,.inr ⟨m,mn.predecessor_mem,mn,mf,?_⟩⟩
   intro j jv y _ jy
   have jw := (t.base_l Z).trans _ vw j jv
@@ -84,7 +84,7 @@ theoremₛ admit_l (ve : M.mem v η) (key : Dj_rep_param_d W P h.n v f F x) : M.
   rcases key.2.2 with ⟨zero,xf⟩ | ⟨_,_,mn,mf,_⟩
   · have fw : M.mem f W := xf ▸ key.1
     exact h.target.family.admit ve fw key.2.1
-  · obtain_dep ⟨g,ga,r⟩ := h.section_l Z ve key.1 mn mf
+  · haveₛ⟨g,ga,r⟩ := h.section_l Z ve key.1 mn mf
     exact h.unique_l Z r key ▸ ga
 
 end Dj_active_lift_m

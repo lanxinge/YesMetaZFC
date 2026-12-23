@@ -33,7 +33,7 @@ theoremₛ cohen_names_ccc_l {B R z κ A T t} (O : Cond_order_d M B R z) (hZFC :
     apply (Formula.satisfies_imp_iff _ _ _).mpr
     intro hcohen
     let J := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hN)))
-    obtain_dep ⟨ν, hν, _, _, hc, _⟩ := cohen_spec_forcing_l N hN ((cohen_sat_l J hN.1 η _ _ _).mp hcohen)
+    haveₛ⟨ν, hν, _, _, hc, _⟩ := cohen_spec_forcing_l N hN ((cohen_sat_l J hN.1 η _ _ _).mp hcohen)
     apply (Formula.satisfies_bind _ _ _).mpr
     exact (ccc_exists_sat_l J hN.1 _ _ _).mpr ⟨ν, hν, hc⟩
   let ρ := cohen_env_l κ A T
@@ -54,9 +54,9 @@ theoremₛ cohen_rule_ccc_l (hZFC) (ρ : Env M 1) :
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro δ F H e D V hs _ hc
-  obtain_dep ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D V).mp hc
+  haveₛ⟨α, B, R, k, hδ, hB, hR, hk, A, T, t, hn, hNext⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D V).mp hc
   haveₛ hStage := hs.stages via []
-  obtain_dep ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hStage.base (ρ.bound 0)
+  haveₛ⟨k', _, hkn, hu⟩ := zf_check_l M hZF hStage.base (ρ.bound 0)
   have he := hu k hk
   have hkn : Name_d M B k := he.symm ▸ hkn
   have hne : e ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hStage.base)
@@ -74,7 +74,7 @@ theoremₛ cohen_iteration_ccc_l (hZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal 
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   letₛ ω := ⟪ωₛ[M]⟫
   letₛ e := ⟪∅[M]⟫
-  obtain_dep ⟨F, H, h, hc⟩ := fillₛ row_iteration_ccc_exists_l via [cohen_rule_l hZF hω false ρ, cohen_rule_ccc_l hZFC ρ]
+  haveₛ⟨F, H, h, hc⟩ := row_iteration_ccc_exists_l via [cohen_rule_l hZF hω false ρ, cohen_rule_ccc_l hZFC ρ]
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

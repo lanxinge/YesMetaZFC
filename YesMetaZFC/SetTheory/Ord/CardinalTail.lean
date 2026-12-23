@@ -24,7 +24,7 @@ theoremₛ Ot_reindex_d.fixed_regular_l {β e} (h : Ot_reindex_d I α δ β e)
     M.PairMember I κ κ e := by
   let k := ZF.modelsKP Z
   have ok := reg.isCardinal.1
-  obtain_dep ⟨i, ik⟩ := (h.range κ).mpr ⟨ka, .inr dk⟩
+  haveₛ⟨i, ik⟩ := (h.range κ).mpr ⟨ka, .inr dk⟩
   chaseₛ [h.inject.1] as ib : M.mem i β
   have oi := h.ordinal.mem ib
   have part {a x} (ax : M.PairMember I a x e) :
@@ -38,14 +38,14 @@ theoremₛ Ot_reindex_d.fixed_regular_l {β e} (h : Ot_reindex_d I α δ β e)
   have eq : i = κ := by
     rcases KP.ordinal_trichotomy_l k oi ok with eq | lt | gt
     · exact eq
-    · obtain_dep ⟨f, fi, read⟩ := part ik
-      obtain_dep ⟨b, bk, low⟩ := ZF.ord_range_bound_l I Z reg lt (ZF.exists_inclusionInjection Z I fun _ p => p) fi.1
+    · haveₛ⟨f, fi, read⟩ := part ik
+      haveₛ⟨b, bk, low⟩ := ZF.ord_range_bound_l I Z reg lt (ZF.exists_inclusionInjection Z I fun _ p => p) fi.1
       have large x (xk : M.mem x κ) (dx : δ = x ∨ M.mem δ x) : M.mem x b := by
-        obtain_dep ⟨j, jx⟩ := (h.range x).mpr ⟨oa.transitive κ ka x xk, dx⟩
+        haveₛ⟨j, jx⟩ := (h.range x).mpr ⟨oa.transitive κ ka x xk, dx⟩
         exact low.output_mem_of_pairMember ((read j x).mpr ⟨(h.order j i x κ jx ik).mpr xk, jx⟩)
       exact (KP.mem_irrefl_d k b (large b bk (.inr (large δ dk (.inl rfl))))).elim
     · chaseₛ [h.inject] at κ as ⟨x, _, kx⟩
-      obtain_dep ⟨f, fi, _⟩ := part kx
+      haveₛ⟨f, fi, _⟩ := part kx
       exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal ((h.order κ i x κ kx ik).mp gt) ⟨f, fi⟩).elim
   subst i
   exact ik
@@ -55,12 +55,12 @@ omit Z in
 theoremₛ Ot_reindex_d.fixed_cardinal_l (C : M.Models ZFC) {ω β e} (h oa ka) (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (ck : M.IsCardinal I κ) (dk) : M.PairMember I κ κ e := by
   let Z := ZFC.models_zf_l C
-  obtain_dep ⟨i, ik⟩ := (h.range κ).mpr ⟨ka, .inr dk⟩
+  haveₛ⟨i, ik⟩ := (h.range κ).mpr ⟨ka, .inr dk⟩
   have ib := h.inject.1.input_mem_of_pairMember ik
   have point (x : M.Domain) (xk : M.mem x κ) :
       ∃ r, M.mem x r ∧ ¬ M.mem κ r ∧ M.PairMember I r r e := by
-    obtain_dep ⟨ν, vk, inf, xv, dv⟩ := ZF.common_cardinal_l I Z ck.1 wk xk dk
-    obtain_dep ⟨r, next⟩ := ZF.exists_hartogsNumber Z I ν
+    haveₛ⟨ν, vk, inf, xv, dv⟩ := ZF.common_cardinal_l I Z ck.1 wk xk dk
+    haveₛ⟨r, next⟩ := ZF.exists_hartogsNumber Z I ν
     have rk : r = κ ∨ M.mem r κ := (KP.ordinal_trichotomy_l (ZF.modelsKP Z) next.1 ck.1).elim Or.inl
       fun h => h.elim Or.inr fun gt => (ZF.cardinal_not_le_member_l I Z ck vk ((next.2 κ ck.1).mp gt)).elim
     exact ⟨r, (next.2 x (ck.1.mem xk)).mpr xv,
@@ -69,10 +69,10 @@ theoremₛ Ot_reindex_d.fixed_cardinal_l (C : M.Models ZFC) {ω β e} (h oa ka) 
         (fillₛ ZFC.hartogs_regular_l via []) ((next.2 δ (ck.1.mem dk)).mpr dv)⟩
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP Z) (h.ordinal.mem ib) ck.1 with eq | lt | gt
   · exact eq ▸ ik
-  · obtain_dep ⟨r, ir, rk, rr⟩ := point i lt
+  · haveₛ⟨r, ir, rk, rr⟩ := point i lt
     exact (rk ((h.order i r κ r ik rr).mp ir)).elim
-  · obtain_dep ⟨x, _, kx⟩ := h.inject.1.2.2 κ (h.ordinal.transitive i ib κ gt)
-    obtain_dep ⟨r, xr, rk, rr⟩ := point x ((h.order κ i x κ kx ik).mp gt)
+  · haveₛ⟨x, _, kx⟩ := h.inject.1.2.2 κ (h.ordinal.transitive i ib κ gt)
+    haveₛ⟨r, xr, rk, rr⟩ := point x ((h.order κ i x κ kx ik).mp gt)
     exact (rk ((h.order κ r x r kx rr).mpr xr)).elim
 
 theoremₛ ot_cardinal_tail_l (reg dk)
@@ -80,7 +80,7 @@ theoremₛ ot_cardinal_tail_l (reg dk)
   let k := ZF.modelsKP Z
   have ok := reg.isCardinal.1
   have oa := KP.successor_isOrdinal k ok sa
-  obtain_dep ⟨β, e, h⟩ := ot_reindex_exists_l Z I (δ := δ) oa
+  haveₛ⟨β, e, h⟩ := ot_reindex_exists_l Z I (δ := δ) oa
   haveₛ ik := h.fixed_regular_l via [sa.predecessor_mem]
   chaseₛ [h.inject.1] as ib : M.mem κ β
   have eq : β = α := by

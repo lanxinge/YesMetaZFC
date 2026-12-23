@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 每个内部有限程序都有内部有限坐标界
 
@@ -13,8 +14,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theoremₛ scoord_unique_l {F r i j k l} (hF : M.IsSetFunction I F)
     (h : Scoord_d I F r i j) (g : Scoord_d I F r k l) : i = k ∧ j = l := by
-  obtain_dep ⟨c, o, a, hc, ho, ha⟩ := h
-  obtain_dep ⟨d, p, b, hd, hp, hb⟩ := g
+  haveₛ⟨c, o, a, hc, ho, ha⟩ := h
+  haveₛ⟨d, p, b, hd, hp, hb⟩ := g
   have he := hF.2 r c d hc hd
   subst d
   balance [I.injective] via [I.injective ho hp]
@@ -26,16 +27,16 @@ theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare a ha b hb with he | hab | hba
     · have he := hZF.1.eq_of_same_members a b he
       subst a
-      obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 b hb
+      haveₛ⟨d, hd, hdω⟩ := hω.1.2 b hb
       exact ⟨d, hdω, hd.predecessor_mem, hd.predecessor_mem⟩
-    · obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 b hb
+    · haveₛ⟨d, hd, hdω⟩ := hω.1.2 b hb
       exact ⟨d, hdω, (hd a).mpr (Or.inl hab), hd.predecessor_mem⟩
-    · obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 a ha
+    · haveₛ⟨d, hd, hdω⟩ := hω.1.2 a ha
       exact ⟨d, hdω, hd.predecessor_mem, (hd b).mpr (Or.inl hba)⟩
   have enlarge {b i j} (hb : M.mem b ω) (hi : M.mem i ω) (hj : M.mem j ω) :
       ∃ d, M.mem d ω ∧ M.MemberSubset b d ∧ M.mem i d ∧ M.mem j d := by
-    obtain_dep ⟨e, he, hbe, hie⟩ := upper hb hi
-    obtain_dep ⟨d, hd, hed, hjd⟩ := upper he hj
+    haveₛ⟨e, he, hbe, hie⟩ := upper hb hi
+    haveₛ⟨d, hd, hed, hjd⟩ := upper he hj
     have heD := (hω.members_areOrdinals (ZF.modelsKP hZF) d hd).transitive e hed
     exact ⟨d, hd, fun x hx => heD x ((hω.members_areOrdinals (ZF.modelsKP hZF) e he).transitive b hbe x hx), heD i hie, hjd⟩
   have row {r c} (hr : M.mem r ω) (hc : M.PairMember I r c F) :
@@ -55,13 +56,13 @@ theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF
     · letₛ D := ⟪m ∈ ω | ∃ b ∈ ω, ∀ r i j, r ∈ m → Scoord_d(F, r, i, j) → i ∈ b ∧ j ∈ b⟫ using I
       exact ⟨D, hD⟩
     · intro e he
-      obtain_dep ⟨b, _, hb⟩ := hω.1.1
+      haveₛ⟨b, _, hb⟩ := hω.1.1
       exact ⟨b, hb, fun r _ _ hr _ => (he r hr).elim⟩
     · rintro m hm ⟨b, hb, hbound⟩ s hs
       by_cases hx : ∃ c, M.PairMember I m c F
       · obtainₛ c from hx
-        obtain_dep ⟨i, j, hij, hi, hj⟩ := row hm hc
-        obtain_dep ⟨d, hd, hbd, hid, hjd⟩ := enlarge hb hi hj
+        haveₛ⟨i, j, hij, hi, hj⟩ := row hm hc
+        haveₛ⟨d, hd, hbd, hid, hjd⟩ := enlarge hb hi hj
         refine ⟨d, hd, fun r a b hr hab => ?_⟩
         rcases (hs r).mp hr with hr | hr
         · balance via []
@@ -74,9 +75,9 @@ theoremₛ sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF
         · balance [hbound]
         · have he := hZF.1.eq_of_same_members r m hr
           subst r
-          obtain_dep ⟨c, _, _, hc, _⟩ := hc
+          haveₛ⟨c, _, _, hc, _⟩ := hc
           exact (hx ⟨c, hc⟩).elim
-  obtain_dep ⟨b, hb, hh⟩ := bound n hF.1
+  haveₛ⟨b, hb, hh⟩ := bound n hF.1
   refine ⟨b, hb, fun r i j hr => hh r i j ?_ hr⟩
   balance via [hr, hF.2.1.2.2]
 
@@ -116,12 +117,12 @@ theoremₛ ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
   intro f hf g hg ha
   obtainₛ c from (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-  · obtain_dep ⟨hib, hjb⟩ := hb.operands_l I hc hs
+  · haveₛ⟨hib, hjb⟩ := hb.operands_l I hc hs
     chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
     chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
     exact (fillₛ ssat_rel_l via []).trans
       (fillₛ ssat_rel_l via [(ha i x hib).mp hx, (ha j y hjb).mp hy]).symm
-  · obtain_dep ⟨hib, hjb⟩ := hb.operands_l I hc hs
+  · haveₛ⟨hib, hjb⟩ := hb.operands_l I hc hs
     chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
     chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
     exact (fillₛ ssat_eq_l via []).trans
@@ -132,7 +133,7 @@ theoremₛ ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
         (∃ x h, M.mem x X ∧ Senv_update_d I f i x h ∧ Ssat_d I X R E F n j h) →
           ∃ x k, M.mem x X ∧ Senv_update_d I g i x k ∧ Ssat_d I X R E F n j k := by
       rintro ⟨x, h, hx, hh, ht⟩
-      obtain_dep ⟨k, hk, hK⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
+      haveₛ⟨k, hk, hK⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
       have hhE := (hE h).mpr (hh.function_l I ((hE f).mp hf) hi hx)
       exact ⟨x, k, hx, hk, ((hφ j).mp (ih j hj) h hhE k ((hE k).mpr hK) (ha.update_l I hh hk)).mp ht⟩
     rw [ssat_exists_l I hZF hF hH hc hs hf, ssat_exists_l I hZF hF hH hc hs hg]

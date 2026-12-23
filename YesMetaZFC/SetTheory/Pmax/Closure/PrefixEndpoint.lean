@@ -23,41 +23,41 @@ theoremₛ cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H}
       It_cone_d I ω δ Q G d Y S E ∧ It_map_d G' z δ j ∧ Rd_entry_d κ δ j ∧
       (∀ i f, M.mem i δ → (It_map_d G' i δ f ↔ Rd_entry_d i f E)) ∧
       ∀ i, M.mem i δ → Co_history_stage_same_d i Q Q' G G' H H := by
-  obtain_dep ⟨α,T',Q',G',d,Y,S,E,ha,diag,linear,steps,limits,model,arrows,tip,ld,tr,target,cone,_⟩ :=
+  haveₛ⟨α,T',Q',G',d,Y,S,E,ha,diag,linear,steps,limits,model,arrows,tip,ld,tr,target,cone,_⟩ :=
     (fillₛ co_history_limit_l via
       [hist.diagram, hist.linear, hist.steps, hist.limits, hist.first, root.transitive, root.model])
   have zδ := (hist.diagram.model_domain z).mpr ⟨c,hist.first⟩
-  obtain_dep ⟨j,zj⟩ := (cone.domain z).mp zδ
+  haveₛ⟨j,zj⟩ := (cone.domain z).mp zδ
   haveₛ leg := cone.elementary .. zj hist.first root.model.1
   chaseₛ [leg.1, root.kappa_mem] at κ as ⟨θ,_,kθ⟩
-  obtain_dep ⟨F,inc,read,keep⟩ := co_history_regular_l Z hw hist.diagram hist.linear zero
+  haveₛ⟨F,inc,read,keep⟩ := co_history_regular_l Z hw hist.diagram hist.linear zero
     hist.first root hist.rows hist.steps hist.limits
-  obtain_dep ⟨_,C,range,un⟩ := co_critical_limit_l Z hw hist.diagram hist.linear hist.first root.model.1
+  haveₛ⟨_,C,range,un⟩ := co_critical_limit_l Z hw hist.diagram hist.linear hist.first root.model.1
     inc.1 read hist.rows keep cone target tr zj kθ
   have eq : θ = δ := by
     refine Z.1.eq_of_same_members θ δ fun x => ⟨?_,?_⟩
     · intro xθ
-      obtain_dep ⟨a,aC,xa⟩ := (un x).mp xθ
-      obtain_dep ⟨i,ia⟩ := (range a).mp aC
+      haveₛ⟨a,aC,xa⟩ := (un x).mp xθ
+      haveₛ⟨i,ia⟩ := (range a).mp aC
       have iδ := ((read i a).mp ia).1
-      obtain_dep ⟨k,kδ,ik,q,zq,kq⟩ := fixed i iδ
+      haveₛ⟨k,kδ,ik,q,zq,kq⟩ := fixed i iδ
       have kk := (read k k).mpr ⟨kδ,q,zq,kq⟩
       have ak := inc.2 i iδ k kδ ik a k ia kk
       balance [lim.1.transitive]
     · intro xδ
-      obtain_dep ⟨k,kδ,xk,q,zq,kq⟩ := fixed x xδ
+      haveₛ⟨k,kδ,xk,q,zq,kq⟩ := fixed x xδ
       have kk := (read k k).mpr ⟨kδ,q,zq,kq⟩
       exact (un x).mpr ⟨k,(range k).mpr ⟨k,kk⟩,xk⟩
   have h : Co_trans_history_d Z ω z c κ J α T' Q' G' H := by
     refine_pack ⟨diag,linear,(model z c).mpr (.inl hist.first),?_,steps,limits,?_⟩
     · intro i iα
       rcases (ha i).mp iα with iδ | same
-      · obtain_dep ⟨a,D,V,ia,trD,src⟩ := hist.rows i iδ
+      · haveₛ⟨a,D,V,ia,trD,src⟩ := hist.rows i iδ
         balance via []
       · have e := Z.1.eq_of_same_members i δ same
         balance [e.symm]
     · intro i u iu
-      obtain_dep ⟨iδ,p,sp⟩ := hist.filter_index i u iu
+      haveₛ⟨iδ,p,sp⟩ := hist.filter_index i u iu
       exact ⟨(ha i).mpr (.inl iδ),p,sp⟩
   refine_pack ⟨α,T',Q',G',d,Y,S,E,j,ha,h,ld,tr,target,cone,(tip z j zδ).mpr zj,eq ▸ kθ,tip,?_⟩
   intro i iδ
@@ -83,18 +83,17 @@ theoremₛ cl_history_cofinal_end_l {ω Ω z c X R κ J P δ A Q₀ G₀ H₀}
       ∀ {n β T' Q' G' H'}, Cl_prefix_row_d Z ω z c κ J δ Q₀ G₀ H₀ n β T' Q' G' H' →
         ∀ i, M.mem i β → Co_history_stage_same_d i Q' Q G' G H' H := by
   have zd := lim.1.empty_mem_of_nonempty K lim.2.1 zero
-  obtain_dep ⟨T,Q,G,H,hist,read,_⟩ := cl_history_prefix_union_l Z lim.1 zd qf gf hf qd gd hd rows
+  haveₛ⟨T,Q,G,H,hist,read,_⟩ := cl_history_prefix_union_l Z lim.1 zd qf gf hf qd gd hd rows
     (fun i id => by
-      obtain_dep ⟨k,n,α,T,Q,G,H,j,s,sk,ik,_,_⟩ := cofinal i id
+      haveₛ⟨k,n,α,T,Q,G,H,j,s,sk,ik,_,_⟩ := cofinal i id
       exact_pack ⟨n,α,T,Q,G,H,s,(sk i).mpr (.inl ik)⟩) agree
   have fixed i (id : M.mem i δ) : ∃ k, M.mem k δ ∧ M.mem i k ∧
       ∃ j, It_map_d G z k j ∧ Rd_entry_d κ k j := by
-    obtain_dep ⟨k,n,α,T',Q',G',H',j,s,sk,ik,zj,kj⟩ := cofinal i id
+    haveₛ⟨k,n,α,T',Q',G',H',j,s,sk,ik,zj,kj⟩ := cofinal i id
     have ka := sk.predecessor_mem
     have zk := s.history.diagram.order.forward z k (s.history.diagram.map_bound_l Z zj)
     exact_pack ⟨k,s.bounded k ka,ik,j,((read s k ka).arrows z zk j).mp zj,kj⟩
-  obtain_dep ⟨α,T',Q',G',d,Y,S,_,j,ha,next,ld,tr,src,_,zj,kj,_,keep⟩ :=
-    (fillₛ cl_history_prefix_endpoint_l via [])
+  haveₛ⟨α,T',Q',G',d,Y,S,_,j,ha,next,ld,tr,src,_,zj,kj,_,keep⟩ := cl_history_prefix_endpoint_l via []
   refine_pack ⟨α,T',Q',G',H,d,Y,S,j,ha,next,ld,tr,src,zj,kj,fun s i ib => ?_⟩
   have h₀ := read s i ib
   have h₁ := keep i (s.bounded i ib)

@@ -42,7 +42,7 @@ theoremₛ right_total_m (s) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [Formula.satisfies, Unpairing.right_sat_m, Term.eval_weakenBound, Term.eval]
-  obtain_dep ⟨m, n, h⟩ := Pairing.surjective_m hℳ (s.eval η)
+  haveₛ⟨m, n, h⟩ := Pairing.surjective_m hℳ (s.eval η)
   exact ⟨n, m, h⟩
 
 theoremₛ left_functional_m (s t u : Term signature_m [] Δ .num) :

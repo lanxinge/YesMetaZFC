@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.CollapseSeed
 import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一壳坍塌读回原条件的实际历史 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -15,7 +16,7 @@ theoremₛ co_c1_cert0_pull_l {ω K X d c S R f p q : M.Domain} {v : Fin 29 → 
     (src : Smem_d I c X R) (dst : Smem_d I d K S) (map : Smap_d I ω c d X K f)
     (qp : Rd_entry_d q p f) (code : Rt_tuple_d v p) (cert : Co_c1_cert0_d kp v) :
     ∃ w : Fin 29 → M.Domain, Rt_tuple_d w q ∧ (∀ i, Rd_entry_d (w i) (v i) f) ∧ Co_c1_cert0_d kp w := by
-  obtain_dep ⟨w,decoded,images⟩ := fillₛ map.tuple_preimage_l via []
+  haveₛ⟨w,decoded,images⟩ := map.tuple_preimage_l via []
   let ρ : Env M 29 := ⟨w,fun _ => w 0⟩
   let η : Env M 29 := ⟨v,fun _ => v 0⟩
   let e : Fin 29 → Term 29 := fun i => .bound i
@@ -52,8 +53,8 @@ theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R
         Ns_ideal_d (M := rt_model_l X ⟨⟨w 18,aX⟩⟩) ⟨w 18,aX⟩ ⟨w 19,nX⟩) ∧
       (∀ x, M.mem x (v 28) → Rd_entry_d x x f) := by
   haveₛ trK := ZF.h_transitive_l via []
-  obtain_dep ⟨w,decoded,images,pulled⟩ := fillₛ co_c1_cert0_pull_l via []
-  obtain_dep ⟨sup,agrees,smallCount⟩ := fillₛ co_countable_transitive_preimage_l via [images 28]
+  haveₛ⟨w,decoded,images,pulled⟩ := co_c1_cert0_pull_l via []
+  haveₛ⟨sup,agrees,smallCount⟩ := co_countable_transitive_preimage_l via [images 28]
   have pins : ∀ i : Fin 9, co_fixed_slots_l w i = co_fixed_slots_l v i := by
     let k : Fin 9 → Fin 29 := fun i => ([1,17,2,3,8,25,9,10,26] : List (Fin 29)).get i
     intro i
@@ -76,15 +77,15 @@ theoremₛ co_condition_history_collapse_l {ω χ K X d c S R f p q Pow c₀ A R
   have prod' : M.IsCartesianProduct I (w 17) (w 1) (w 1) := by simpa only [wP,wω] using prod
   have ops' : M.IsCartesianProduct I (w 2) (w 1) (w 17) := by simpa only [wL,wP,wω] using ops
   have codes' : Scode_d I (w 1) (w 3) := by simpa only [wC,wω] using codes
-  obtain_dep ⟨_,zc,lastRow,target,j,ka,jI,ab,_⟩ := pulled.2
+  haveₛ⟨_,zc,lastRow,target,j,ka,jI,ab,_⟩ := pulled.2
   have zc₀ : Rd_entry_d (w 8) c₀ (w 6) := wc ▸ zc
-  obtain_dep ⟨diag,linear,steps,limits⟩ := hist.read_l Z hw' zc₀ root kpRoot prod' ops' codes'
+  haveₛ⟨diag,linear,steps,limits⟩ := hist.read_l Z hw' zc₀ root kpRoot prod' ops' codes'
   have itrace := co_ns_trace0_iff_l.mp cert.2.2.2.2.2.2.2.2.2
-  obtain_dep ⟨localNS,trace⟩ := fillₛ co_hchi_ns_collapse_l via [images 18, images 19, images 21, images 24]
+  haveₛ⟨localNS,trace⟩ := co_hchi_ns_collapse_l via [images 18, images 19, images 21, images 24]
   change Il_input_successors_d Z (w 1) (w 4) (w 6) (w 7) (w 8) (w 9) (w 10) (w 11) at steps
   refine_pack ⟨w,decoded,images,pulled,pins,sup,smallCount,wω ▸ diag,linear,?_,limits,?_⟩
   · balance [wJ]
-  obtain_dep ⟨trY,endModel⟩ := (co_member0_iff_l kp).mp target
+  haveₛ⟨trY,endModel⟩ := (co_member0_iff_l kp).mp target
   have endMap := diag.elementary (w 8) (w 18) (w 23) c₀ A R₀ (w 20) (w 21) (w 22)
     (it_map0_iff_l.mp j) zc₀ lastRow root endModel.1
   exact_pack ⟨trY,endModel,wz ▸ it_map0_iff_l.mp j,wk ▸ ka,wJ ▸ jI,wa ▸ ab,wω ▸ endMap,trace,

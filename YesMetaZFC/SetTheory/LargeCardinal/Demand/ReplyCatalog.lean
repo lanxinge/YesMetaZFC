@@ -39,12 +39,12 @@ theoremₛ Td_query_catalog_d.reply_l
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have request : Tg_query_request_d hZF ω τ k e A :=
     ⟨limit,hk,C,V,base,constants,(tt_constants_finite_l hZF hw he limit base constants).2,hAV⟩
-  obtain_dep ⟨key,row,keyCode,entry,packet⟩ := fillₛ table.get_l via []
-  obtain_dep ⟨d',q',n',m',C',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,rowCode,codes,tail,
+  haveₛ⟨key,row,keyCode,entry,packet⟩ := table.get_l via []
+  haveₛ⟨d',q',n',m',C',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,rowCode,codes,tail,
     base',constants',_,pool,_,_,pq,bq,hq',_⟩ := packet
   have actual : Td_arity_d I k d q n m :=
     ⟨record.twice,record.labels_end,record.pending_end,record.height_end⟩
-  obtain_dep ⟨ed,eq,en,em⟩ := actual.unique_l hZF arity
+  haveₛ⟨ed,eq,en,em⟩ := actual.unique_l hZF arity
   subst d' q' n' m'
   have ec := ZF.v_unique_l I hZF base base'
   subst C'

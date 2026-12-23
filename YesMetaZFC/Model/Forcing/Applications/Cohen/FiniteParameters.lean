@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.Truth.ClosedTruth
 import YesMetaZFC.SetTheory.InnerModel.OD.Graph
 import YesMetaZFC.SetTheory.InnerModel.HOD.Parameters
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RowDefinition
 /-! # 有限行参数下的唯一可定义性
@@ -35,18 +36,18 @@ theoremₛ cr_unique_row_l (O : Cond_order_d M B R B)
   classical
   apply Classical.byContradiction
   intro ni
-  obtain_dep ⟨j, hj, nj, fresh⟩ := cs_fresh_l Z hω ((hB p).mp hp).2 (i :: L)
+  haveₛ⟨j, hj, nj, fresh⟩ := cs_fresh_l Z hω ((hB p).mp hp).2 (i :: L)
   have ij : i ≠ j := fun eq => nj (eq ▸ List.mem_cons_self)
-  obtain_dep ⟨F, hF, hf⟩ := cohen_row_swap_l ZZ hX hB hR hi hj
+  haveₛ⟨F, hF, hf⟩ := cohen_row_swap_l ZZ hX hB hR hi hj
   have hoB := (hB o).mpr (ZF.fn_empty_l I ZZ hω ho)
   have oo := (hf o o).mpr ⟨hoB, cs_empty_l ho⟩
   have move p q h := ((hf p q).mp h).2
-  obtain_dep ⟨q, pq⟩ := hF.total p hp
+  haveₛ⟨q, pq⟩ := hF.total p hp
   have hq := (hF.domain p q pq).2
-  obtain_dep ⟨r, hr, rp, rq⟩ := cs_common_l ZZ hω hB hR hp hq (move p q pq) fresh
+  haveₛ⟨r, hr, rp, rq⟩ := cs_common_l ZZ hω hB hR hp hq (move p q pq) fresh
   have nz {p} (hp : M.mem p B) : p ≠ B :=
     fun eq => KP.mem_irrefl_d (ZF.modelsKP ZZ) B (eq ▸ hp)
-  obtain_dep ⟨V, hV, vr⟩ := fillₛ internal_generic_l via [nz hr]
+  haveₛ⟨V, hV, vr⟩ := internal_generic_l via [nz hr]
   have vo := hV.upward r o vr hoB ((hR r o).mpr ⟨hr, hoB, fun x hx => (ho x hx).elim⟩)
   obtainₛ t from cr_name_exists_l (ω := ω) (l := l) ZZ hoB j
   have name k : Name_d M B (ρ.bound k) := by
@@ -178,13 +179,13 @@ theoremₛ cr_op_read_l (Z) {ω A f}
     ∃ k, ∃ v : Fin k → M.Domain, ∃ q, M.IsOrdinal q ∧ (∀ i, M.mem (v i) A) ∧
       ∀ ξ x, Entry_d M ξ x f → ∀ y, (cr_read_s k).denote ((⟨v, fun _ => A⟩ : Env M k).push q |>.push ξ) A y ↔ y = x := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨a, s, p, aω, fs, ps, ob⟩ := (op_statement_l Z hω).mp hf
-  obtain_dep ⟨k, ka⟩ := standard a aω
+  haveₛ⟨a, s, p, aω, fs, ps, ob⟩ := (op_statement_l Z hω).mp hf
+  haveₛ⟨k, ka⟩ := standard a aω
   obtainₛ q from (ob_code_l I Z).mp ob
   have oq : M.IsOrdinal q := hq.elim fun _ h => od_eval_ordinal_l I Z h.1
   obtainₛ v from Classical.axiomOfChoice (fun i : Fin k => show ∃ x, M.mem x A ∧ ∃ b,
       Num_d i.val b ∧ Entry_d M b x s from by
-    obtain_dep ⟨b, nb⟩ := num_exists_l (ZF.modelsKP Z) i.val
+    haveₛ⟨b, nb⟩ := num_exists_l (ZF.modelsKP Z) i.val
     chaseₛ [fs, (num_lt_l Z.1 nb ka i.isLt)] at b as ⟨x, xA, bx⟩
     balance via [])
   refine_pack ⟨k, v, q, oq, fun i => (hv i).1, fun ξ x fx y => (cr_read_sat_l Z v q ξ A y).trans ⟨?_, ?_⟩⟩
@@ -197,10 +198,10 @@ theoremₛ cr_op_read_l (Z) {ω A f}
       constructor
       · intro by'
         obtain ⟨i, bi⟩ := (num_members_l Z.1 ka).mp (hT.input_mem_of_pairMember by')
-        obtain_dep ⟨c, ci, cv⟩ := hrows i
+        haveₛ⟨c, ci, cv⟩ := hrows i
         exact ⟨i, bi, hT.1.2 b (v i) y ((num_unique_l Z.1 ci bi) ▸ cv) by'⟩
       · rintro ⟨i, bi, rfl⟩
-        obtain_dep ⟨c, ci, cv⟩ := hrows i
+        haveₛ⟨c, ci, cv⟩ := hrows i
         exact (num_unique_l Z.1 ci bi) ▸ cv
     have ts := entry_ext_l M Z.1 ft.1.1 fs.1.1
       (fun b y => (graph ft rows b y).trans (graph fs (fun i => (hv i).2) b y).symm)

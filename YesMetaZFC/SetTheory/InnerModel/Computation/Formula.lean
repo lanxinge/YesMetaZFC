@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
 import YesMetaZFC.SetTheory.KP.Sigma1
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Program
 /-! # 集合程序及独立求值语义
@@ -36,20 +37,20 @@ theoremₛ cp_eval_unique_l (hE : Extensional M) {n} (p : Cp_code n) (ρ : Env M
   | var i => exact hy.trans hz.symm
   | zero => exact hE.eq_of_same_members y z (fun t => iff_of_false (hy t) (hz t))
   | op k p q r ih jh kh =>
-    obtain_dep ⟨a, b, c, ha, hb, hc, hy⟩ := hy
-    obtain_dep ⟨a', b', c', ha', hb', hc', hz⟩ := hz
+    haveₛ⟨a, b, c, ha, hb, hc, hy⟩ := hy
+    haveₛ⟨a', b', c', ha', hb', hc', hz⟩ := hz
     have he := ih ρ ha ha'; subst a'
     have he := jh ρ hb hb'; subst b'
     have he := kh ρ hc hc'; subst c'
     balance [rd_fun_unique_l]
   | let1 p q ih jh =>
-    obtain_dep ⟨a, ha, hy⟩ := hy
-    obtain_dep ⟨b, hb, hz⟩ := hz
+    haveₛ⟨a, ha, hy⟩ := hy
+    haveₛ⟨b, hb, hz⟩ := hz
     have he := ih ρ ha hb; subst b
     balance [jh]
   | bunion p q ih _ =>
-    obtain_dep ⟨X, R, hx, _, hr, hy⟩ := hy
-    obtain_dep ⟨X', R', hx', _, hr', hz⟩ := hz
+    haveₛ⟨X, R, hx, _, hr, hy⟩ := hy
+    haveₛ⟨X', R', hx', _, hr', hz⟩ := hz
     have he := ih ρ hx hx'; subst X'
     have he := hE.eq_of_same_members R R' (fun t => (hr t).trans (hr' t).symm); subst R'
     exact hE.eq_of_same_members y z (fun t => (hy t).trans (hz t).symm)
@@ -71,16 +72,16 @@ theoremₛ cp_cert_sound_l (hE) .. (p ρ)
   | var i => exact h
   | zero => exact h
   | op k p q r ih jh kh =>
-    obtain_dep ⟨a, _, b, _, c, _, ha, hb, hc, hy⟩ := h
+    haveₛ⟨a, _, b, _, c, _, ha, hb, hc, hy⟩ := h
     exact_pack ⟨a, b, c, ih ρ ha, jh ρ hb, kh ρ hc, hy⟩
   | let1 p q ih jh =>
-    obtain_dep ⟨a, _, ha, hy⟩ := h
+    haveₛ⟨a, _, ha, hy⟩ := h
     exact ⟨a, ih ρ ha, jh (ρ.push a) hy⟩
   | bunion p q ih jh =>
-    obtain_dep ⟨X, _, R, _, hx, ht, hr, hy⟩ := h
+    haveₛ⟨X, _, R, _, hx, ht, hr, hy⟩ := h
     refine_pack ⟨X, R, ih ρ hx, fun z hz => (ht z hz).imp (fun v hv => jh (ρ.push z) hv.2), fun v => ?_, hy⟩
     refine ⟨fun hv => (hr v hv).imp (fun z hz => ⟨hz.1, jh (ρ.push z) hz.2⟩), fun ⟨z, hz, hv⟩ => ?_⟩
-    obtain_dep ⟨w, hwR, hw⟩ := ht z hz
+    haveₛ⟨w, hwR, hw⟩ := ht z hz
     exact cp_eval_unique_l hE q (ρ.push z) (jh (ρ.push z) hw) hv ▸ hwR
 
 theoremₛ cp_cert_mono_l .. (p ρ) {y T U}
@@ -89,13 +90,13 @@ theoremₛ cp_cert_mono_l .. (p ρ) {y T U}
   | var i => exact h
   | zero => exact h
   | op k p q r ih jh kh =>
-    obtain_dep ⟨a, haT, b, hbT, c, hcT, ha, hb, hc, hy⟩ := h
+    haveₛ⟨a, haT, b, hbT, c, hcT, ha, hb, hc, hy⟩ := h
     exact_pack ⟨a, htu a haT, b, htu b hbT, c, htu c hcT, ih ρ ha, jh ρ hb, kh ρ hc, hy⟩
   | let1 p q ih jh =>
-    obtain_dep ⟨a, haT, ha, hy⟩ := h
+    haveₛ⟨a, haT, ha, hy⟩ := h
     exact ⟨a, htu a haT, ih ρ ha, jh (ρ.push a) hy⟩
   | bunion p q ih jh =>
-    obtain_dep ⟨X, hXT, R, hRT, hx, ht, hr, hy⟩ := h
+    haveₛ⟨X, hXT, R, hRT, hx, ht, hr, hy⟩ := h
     exact_pack ⟨X, htu X hXT, R, htu R hRT, ih ρ hx,
       fun z hz => (ht z hz).imp (fun v hv => ⟨hv.1, jh (ρ.push z) hv.2⟩),
       fun v hv => (hr v hv).imp (fun z hz => ⟨hz.1, jh (ρ.push z) hz.2⟩), hy⟩

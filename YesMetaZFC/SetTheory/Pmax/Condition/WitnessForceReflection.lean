@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.ProjectReflection
 import YesMetaZFC.Model.Forcing.Truth.ClosedReading
 import YesMetaZFC.Model.Forcing.Extension.Generic
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_WitnessForceTruth
 /-! # 原小偏序力迫句与同一实际扩张中的 W2 -/
@@ -161,8 +162,8 @@ theoremₛ co_witness_root_pull_l (e elem)
   obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   have dH := (hH S.D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal S.transitive (fun _ h => h) wΩ S.count)
   have rH := ZFC.h_relation_l CM hw reg wΩ hH dH dH (R := S.R) (fun t ht => by
-    obtain_dep ⟨b,d,bd⟩ := S.src.1.2.2.1 t ht
-    obtain_dep ⟨hb,hd,_⟩ := (S.src.2 b d).mp ⟨t,bd,ht⟩
+    haveₛ⟨b,d,bd⟩ := S.src.1.2.2.1 t ht
+    haveₛ⟨hb,hd,_⟩ := (S.src.2 b d).mp ⟨t,bd,ht⟩
     balance via [])
   have own := co_rw_source_hc_l CM hw hΩ zero S xS pr ops codes
   have size : ∀ i, Hmem_d I (e Ω) (s i) := Fin.cases (own 0) (Fin.cases (own 2)
@@ -232,7 +233,7 @@ theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W'
   let a : Fin 25 → M.Domain := fun i => [ω,Ω,Λ,A,z,p,x,P.D,P.c,P.R,P.k.val,P.J.val,P.a.val,S,L,C,B,R,b,V,W,τ,Y,W',ρ].get i
   let args : Fin 49 → M.Domain := Fin.addCases (motive := fun _ => M.Domain)
     (Fin.addCases (motive := fun _ => M.Domain) a (d.fields_l CM)) t
-  obtain_dep ⟨D,hD,own,ext,f,onto⟩ := countable_parameters_l M CM.1 args
+  haveₛ⟨D,hD,own,ext,f,onto⟩ := countable_parameters_l M CM.1 args
   let N := reduct D.structure_m
   let e : N.Domain → M.Domain := Subtype.val
   let CN : N.Models ZFC := (submodel_models_l D hD Z.1 ZFC).mpr CM
@@ -248,7 +249,7 @@ theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W'
   let v (i : Fin 20) : N.Domain := ⟨d.fields_l CM i,by
     simpa only [args,Fin.addCases_left,Fin.addCases_right] using own ((i.natAdd 25).castAdd 4)⟩
   let t' (i : Fin 4) : N.Domain := ⟨t i,by simpa only [args,Fin.addCases_right] using own (i.natAdd 45)⟩
-  obtain_dep ⟨d',fields⟩ := co_family_budget_pull_l CM CN e (@elem) (ω := a' 0) (Ω := a' 1)
+  haveₛ⟨d',fields⟩ := co_family_budget_pull_l CM CN e (@elem) (ω := a' 0) (Ω := a' 1)
     (Λ := a' 2) (A := a' 3) d v (fun _ => rfl)
   have ηeq : d'.η = v 0 := congrFun fields 0
   have βeq : d'.β = v 2 := congrFun fields 2
@@ -270,10 +271,10 @@ theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W'
   have inN : Co_w_forcing_input_d KN a' d'.η d'.β := by
     have h : Co_w_forcing_input_d KN (fun i => (k i).eval ζ) d'.η d'.β := by transferₛ from sat via elem
     rwa [funext evalN] at h
-  obtain_dep ⟨hwN,hΩN,zeroN,xDN,pairN,lettersN,codesN,ON,hbN,rankN,bVN,rVN,oβN,powN,sizeN,τβN,
+  haveₛ⟨hwN,hΩN,zeroN,xDN,pairN,lettersN,codesN,ON,hbN,rankN,bVN,rVN,oβN,powN,sizeN,τβN,
     prodN,powN',sizeN',ρβN⟩ := inN
-  obtain_dep ⟨G,gen,gb⟩ := internal_generic_l ON f onto hbN (fun eq => KP.mem_irrefl_d KN (a' 16) (eq ▸ hbN))
-  obtain_dep ⟨P',de,ce,re,ke,je,ae⟩ := co_witness_root_pull_l CM CN e (@elem) (p := a' 5) (x := a' 6) (D := a' 7)
+  haveₛ⟨G,gen,gb⟩ := internal_generic_l ON f onto hbN (fun eq => KP.mem_irrefl_d KN (a' 16) (eq ▸ hbN))
+  haveₛ⟨P',de,ce,re,ke,je,ae⟩ := co_witness_root_pull_l CM CN e (@elem) (p := a' 5) (x := a' 6) (D := a' 7)
     (c := a' 8) (R := a' 9) (κ := a' 10) (J₀ := a' 11) (a := a' 12)
     (P := a' 13) (L := a' 14) (C := a' 15) wf wfN hw hwN hΩ hΩN
     zero zeroN (A := a' 3) P xP rfl rfl rfl rfl rfl rfl pair letters codes pairN lettersN codesN
@@ -291,7 +292,7 @@ theoremₛ co_witness_forced_reflect_l {ω Ω Λ A z p x S L C B R b V W τ Y W'
   let β : Formula 1 4 := co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
   have cl : β.FreeClosed := by balance [co_w2_m_freeClosed, Eq.refl]
   have forceN := (co_force_elem_l e Z.1 ZN.1 (@elem) β cl (a' 16) (a' 17) (a' 18) t').mpr forces
-  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l ON ZN gen gb
+  haveₛ⟨j,jc,jf,ji⟩ := check_map_l ON ZN gen gb
   have w2 := co_w2_forces_l ZN ON gen gb j jc ψ t' namesN forceN
   have put := co_witness_outer_reflect_l CN d' wfN hwN hΩN zeroN P' (de.symm ▸ xDN) ψ
     pairN lettersN codesN (wfN.apply d'.η) rankN bVN rVN oβN powN sizeN τβN prodN powN' sizeN' ρβN

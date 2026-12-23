@@ -54,7 +54,7 @@ variable (log : Dj_log_d k Λ ω κ L U δ V j H)
 include log
 
 theoremₛ node_l {i} (iw : M.mem i ω) : ∃ a : Dj_node_m ω H, a.i = i := by
-  obtain_dep ⟨r, a, b, ir, c, D, W, p, A, _, _, _, _, G, F, m, code, src, _, act, _⟩ := log.row i iw
+  haveₛ⟨r, a, b, ir, c, D, W, p, A, _, _, _, _, G, F, m, code, src, _, act, _⟩ := log.row i iw
   exact ⟨⟨i, iw, D, W, p, A, G, F, m, r, a, b, c, ir, code, src, act⟩, rfl⟩
 
 theoremₛ unique_l (a b : Dj_node_m ω H) (e : a.i = b.i) : a = b := by
@@ -63,8 +63,8 @@ theoremₛ unique_l (a b : Dj_node_m ω H) (e : a.i = b.i) : a = b := by
     cases b with
     | mk l lw T B q E R S n row' =>
       cases e
-      obtain_dep ⟨r, x, y, z, ir, cr, src, act⟩ := row
-      obtain_dep ⟨s, u, v, w, is', cs, dst, act'⟩ := row'
+      haveₛ⟨r, x, y, z, ir, cr, src, act⟩ := row
+      haveₛ⟨s, u, v, w, is', cs, dst, act'⟩ := row'
       obtain rfl := log.single ir is'
       obtain ⟨rfl, _, rfl⟩ := cr.unique_l cs
       obtain ⟨rfl, rfl, rfl, rfl⟩ := src.unique_l dst
@@ -73,8 +73,8 @@ theoremₛ unique_l (a b : Dj_node_m ω H) (e : a.i = b.i) : a = b := by
 
 theoremₛ left_l (a) :
     Dj_present_d k Λ κ L U δ a.D a.W a.p a.A ∧ Dj_pool_d Λ κ a.A a.G := by
-  obtain_dep ⟨r, x, _, z, ir, cr, src, act⟩ := a.code
-  obtain_dep ⟨s, _, _, is', _, _, _, _, _, _, _, _, _, _, _, _, cs, dst, _, act', pres, _, pool, _⟩ :=
+  haveₛ⟨r, x, _, z, ir, cr, src, act⟩ := a.code
+  haveₛ⟨s, _, _, is', _, _, _, _, _, _, _, _, _, _, _, _, cs, dst, _, act', pres, _, pool, _⟩ :=
     log.row a.i a.iw
   obtain rfl := log.single ir is'
   obtain ⟨rfl, _, rfl⟩ := cr.unique_l cs
@@ -85,9 +85,9 @@ theoremₛ left_l (a) :
 theoremₛ right_l (a b) (ab : M.SuccessorOf b.i a.i) :
     Dj_ext_raw_d k κ δ j a.G b.D a.F ∧ Dj_principal_d κ δ a.A a.G b.D a.F a.m ∧ Ra_cut_d V b.D b.W ∧
       ∀ x y z, Rd_entry_d x y a.p → Rd_entry_d y z a.m → Rd_entry_d x z b.p := by
-  obtain_dep ⟨r, _, _, _, ir, cr, src, act⟩ := a.code
-  obtain_dep ⟨t, _, _, _, lt, ct, end', _⟩ := b.code
-  obtain_dep ⟨s, _, _, is', _, _, _, _, _, _, _, _, _, _, _, _, cs, dst, end'', act', _, _, _, rest⟩ :=
+  haveₛ⟨r, _, _, _, ir, cr, src, act⟩ := a.code
+  haveₛ⟨t, _, _, _, lt, ct, end', _⟩ := b.code
+  haveₛ⟨s, _, _, is', _, _, _, _, _, _, _, _, _, _, _, _, cs, dst, end'', act', _, _, _, rest⟩ :=
     log.row a.i a.iw
   obtain rfl := log.single ir is'
   obtain ⟨rfl, _, rfl⟩ := cr.unique_l cs

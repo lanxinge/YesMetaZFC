@@ -27,17 +27,17 @@ theoremₛ Et_flat_d.seed_eval_l {ω c X u V C T S D f x}
     Et_seed_eval_d J ω c X u V x ↔ ∃ t, Rd_entry_d t x f := by
   constructor
   · rintro ⟨a,i,n,s,l,F,r,ha,hi,hn,hs,hx⟩
-    obtain_dep ⟨k,ak⟩ := (kp_pair_l K).total a i
-    obtain_dep ⟨t,kt⟩ := (kp_pair_l K).total k s
+    haveₛ⟨k,ak⟩ := (kp_pair_l K).total a i
+    haveₛ⟨t,kt⟩ := (kp_pair_l K).total k s
     have hk := (flat.labels k).mpr ⟨a,(flat.codes a).mpr ⟨l,F,r,ha⟩,i,hi,ak⟩
     have ht := (flat.domain t).mpr ⟨k,hk,s,(flat.params s).mpr ⟨n,hn,fn0_function_l K hs⟩,kt⟩
     exact ⟨t,(flat.values t x).mpr ⟨ht,a,i,k,s,ak,kt,hx⟩⟩
   · rintro ⟨t,tx⟩
-    obtain_dep ⟨ht,w⟩ := (flat.values t x).mp tx
-    obtain_dep ⟨k,hk,s,hs,kt⟩ := (flat.domain t).mp ht
-    obtain_dep ⟨a,ha,i,hi,ak⟩ := (flat.labels k).mp hk
-    obtain_dep ⟨l,F,r,hf⟩ := (flat.codes a).mp ha
-    obtain_dep ⟨n,hn,sf⟩ := (flat.params s).mp hs
+    haveₛ⟨ht,w⟩ := (flat.values t x).mp tx
+    haveₛ⟨k,hk,s,hs,kt⟩ := (flat.domain t).mp ht
+    haveₛ⟨a,ha,i,hi,ak⟩ := (flat.labels k).mp hk
+    haveₛ⟨l,F,r,hf⟩ := (flat.codes a).mp ha
+    haveₛ⟨n,hn,sf⟩ := (flat.params s).mp hs
     exact_pack ⟨a,i,n,s,l,F,r,hf,hi,hn,fn0_of_function_l K sf,(wsk_choice_decode_l J ak kt).mp w⟩
 
 /-- 在每个非零极限初段内，较早生成元下方的全部序数项值沿同一序数图满射到
@@ -63,12 +63,12 @@ theoremₛ ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L}
       ∀ x, (M.IsOrdinal x ∧ ∃ t, Rd_entry_d t x f') ↔ M.mem x O ∧ M.mem x b) :
     Ep_ordinal_windows_d z ω c X B u δ e j := by
   intro β βδ bl
-  obtain_dep ⟨a,_,βa⟩ := jb.1.1.2.2 β βδ
-  obtain_dep ⟨d,βd,da⟩ := (js β a).mp βa
-  obtain_dep ⟨L',V,P',D',f',E',init,ev,seeds,flat,cut⟩ := short β d bl βd
+  haveₛ⟨a,_,βa⟩ := jb.1.1.2.2 β βδ
+  haveₛ⟨d,βd,da⟩ := (js β a).mp βa
+  haveₛ⟨L',V,P',D',f',E',init,ev,seeds,flat,cut⟩ := short β d bl βd
   refine ⟨V,fun y => (seeds y).trans (or_congr Iff.rfl (init y)),?_⟩
   intro i iβ a ia
-  obtain_dep ⟨b,ib,ba⟩ := (js i a).mp ia
+  haveₛ⟨b,ib,ba⟩ := (js i a).mp ia
   have ie := ((res.2 i b).mp ib).2
   have βe := ((res.2 β d).mp βd).2
   have bd := inc.2 i (sub i (od.transitive β βδ i iβ)) β (sub β βδ) iβ b d ie βe
@@ -81,7 +81,7 @@ theoremₛ ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L}
     ⟨(gm y b ξ a ((hs.2 y ξ).mp hξ.2).2 ba).mp ((ps y).mp hy).2,hξ.2⟩⟩
   have hb : M.IsSetBijectionFromTo J h P a := ⟨⟨hr,fun y v ξ hy hv =>
     gb.1.2 y v ξ ((hs.2 y ξ).mp hy).2 ((hs.2 v ξ).mp hv).2⟩,fun ξ hξ => by
-      obtain_dep ⟨y,hy,yξ⟩ := gb.2 ξ (od.transitive a (gb.1.1.output_mem_of_pairMember ba) ξ hξ)
+      haveₛ⟨y,hy,yξ⟩ := gb.2 ξ (od.transitive a (gb.1.1.output_mem_of_pairMember ba) ξ hξ)
       chaseₛ⟩
   refine_pack ⟨b,P,h,ie,fun x => ?_,hb,fun x y ξ ζ hx hy => gm x y ξ ζ ((hs.2 x ξ).mp hx).2 ((hs.2 y ζ).mp hy).2⟩
   have seed := Et_flat_d.seed_eval_l z flat (x := x)

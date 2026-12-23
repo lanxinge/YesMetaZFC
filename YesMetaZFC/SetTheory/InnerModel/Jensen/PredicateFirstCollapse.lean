@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptableHeight
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 首次坍缩之前的首个新子集
 
@@ -29,12 +30,12 @@ theoremₛ ja_diagonal_l (ob : M.IsOrdinal b) (ly : Ja_value_d A b Y)
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.neg (.mem ..))) }
   let ρ := envₛ[X, f]
   have sat i : φ.denote ρ i ↔ Ra_diagonal_d X f i := readₛ ra_diagonal_sat_l Z.1 ..
-  obtain_dep ⟨C,cy,read⟩ := ja_separation_l Z ob ly ky φ ρ (by rowₛ)
+  haveₛ⟨C,cy,read⟩ := ja_separation_l Z ob ly ky φ ρ (by rowₛ)
   refine ⟨C,cy,fun i h => ((read i).mp h).1,?_⟩
   intro cx
-  obtain_dep ⟨i,ik,ci⟩ := inj.1.2.2 C cx
+  haveₛ⟨i,ik,ci⟩ := inj.1.2.2 C cx
   have no (ic : M.mem i C) : False := by
-    obtain_dep ⟨x,_,xi,nx⟩ := (sat i).mp ((read i).mp ic).2
+    haveₛ⟨x,_,xi,nx⟩ := (sat i).mp ((read i).mp ic).2
     exact nx (inj.2 C x i ci xi ▸ ic)
   exact no ((read i).mpr ⟨ik,(sat i).mpr ⟨C,cx,ci,no⟩⟩)
 
@@ -66,10 +67,10 @@ theoremₛ ra_first_power_l (oa lx ob ly)
     (cy : M.mem C Y) (sub : M.MemberSubset C κ) (out : ¬ M.mem C X) :
     ∃ c U W, M.mem c b ∧ Ra_first_power_d A a X κ c U W := by
   obtainₛ S,read := ⟪c ∈ b | Ra_power_change_d(A,X,κ,c)⟫
-  obtain_dep ⟨d,db,T,lt,V,step,cv⟩ := (ja_value_equation_l K ly C).mp cy
-  obtain_dep ⟨c,cs,least⟩ := KP.mem_minimal_exists_d k
+  haveₛ⟨d,db,T,lt,V,step,cv⟩ := (ja_value_equation_l K ly C).mp cy
+  haveₛ⟨c,cs,least⟩ := KP.mem_minimal_exists_d k
     ⟨d,(read d).mpr ⟨db,T,V,lt,step,C,cv,sub,out⟩⟩
-  obtain_dep ⟨cb,U,W,lc,sw,D,dw,dk,miss⟩ := (read c).mp cs
+  haveₛ⟨cb,U,W,lc,sw,D,dw,dk,miss⟩ := (read c).mp cs
   have oc := ob.mem cb
   have ac : M.MemberSubset a c := by
     rcases KP.ordinal_trichotomy_l k oa oc with eq | h | h
@@ -79,7 +80,7 @@ theoremₛ ra_first_power_l (oa lx ob ly)
   have old E (eu : M.mem E U) (ek : M.MemberSubset E κ) : M.mem E X := by
     apply Classical.byContradiction
     intro bad
-    obtain_dep ⟨r,rc,P,lp,Q,sq,eq⟩ := (ja_value_equation_l K lc E).mp eu
+    haveₛ⟨r,rc,P,lp,Q,sq,eq⟩ := (ja_value_equation_l K lc E).mp eu
     exact least r ((read r).mpr ⟨ob.transitive c cb r rc,P,Q,lp,sq,E,eq,ek,bad⟩) rc
   exact ⟨c,U,W,cb,⟨oc,ac,lc,old⟩,sw,D,dw,dk,fun du => miss (old D du dk)⟩
 
@@ -88,7 +89,7 @@ theoremₛ Ra_first_power_d.unique_l (lx) (p : Ra_first_power_d A a X κ c U W)
     (q : Ra_first_power_d A a X κ b V Y) : c = b ∧ U = V ∧ W = Y := by
   have no {i j B C D E} (s : Ra_first_power_d A a X κ i B C)
       (t : Ra_first_power_d A a X κ j D E) (ij : M.mem i j) : False := by
-    obtain_dep ⟨u,uc,uk,miss⟩ := s.fresh
+    haveₛ⟨u,uc,uk,miss⟩ := s.fresh
     have ud := (ja_value_equation_l K t.level u).mpr ⟨i,ij,B,s.level,C,s.step,uc⟩
     exact miss (ja_value_mono_l K s.above lx s.level u (t.old u ud uk))
   rcases KP.ordinal_trichotomy_l k p.ordinal q.ordinal with eq | lt | gt
@@ -116,12 +117,12 @@ theoremₛ Ra_power_cut_d.no_collapse_l (s : Ra_power_cut_d A a X κ c U)
     False := by
   have ku := ja_value_mono_l K s.above lx s.level κ ((ht κ).mp kt).1
   have no (xu : M.mem X U) : False := by
-    obtain_dep ⟨D,du,dk,miss⟩ := fillₛ ja_collapse_fresh_l via [s.ordinal, s.level]
+    haveₛ⟨D,du,dk,miss⟩ := ja_collapse_fresh_l via [s.ordinal, s.level]
     exact miss (s.old D du dk)
   rcases KP.ordinal_trichotomy_l k oa s.ordinal with eq | ac | ca
   · subst c
     obtain rfl := ja_value_unique_l K lx s.level
-    obtain_dep ⟨D,dx,ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range fu fu fu
+    haveₛ⟨D,dx,ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range fu fu fu
     have same : D = θ := Z.1.eq_of_same_members D θ fun y =>
       (ran y).trans ⟨fun ⟨_,iy⟩ => fn.output_mem_of_pairMember iy,
         fun yt => (onto y yt).imp fun _ h => h.2⟩

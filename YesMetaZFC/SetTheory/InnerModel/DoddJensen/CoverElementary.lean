@@ -29,9 +29,9 @@ defₛ Dj_chart_d (p : M.Models KP) (ω μ Y R : M.Domain) : Prop :=
 theoremₛ dj_chart_reserve_l (inf : M.IsInfiniteCardinal I ω μ) (hd : M.IsHartogsNumber I δ μ)
     (ne : ∃ y, M.mem y Y) (extra : M.CardinalLessOrEqual I R μ) :
     ∃ E, M.CardinalLessOrEqual I E μ ∧ M.MemberSubset R E ∧ Dj_chart_d k ω μ Y E := by
-  obtain_dep ⟨P, L, G, A, prod, ops, codes, tr, size, wa, la, ga⟩ := scode_container_l C hw inf hd
-  obtain_dep ⟨d, S, m⟩ := smdl_membership_l I Z ne
-  obtain_dep ⟨K, U, truth⟩ := sft_truth_exists_l Z hw Y S L codes
+  haveₛ⟨P, L, G, A, prod, ops, codes, tr, size, wa, la, ga⟩ := scode_container_l C hw inf hd
+  haveₛ⟨d, S, m⟩ := smdl_membership_l I Z ne
+  haveₛ⟨K, U, truth⟩ := sft_truth_exists_l Z hw Y S L codes
   obtainₛ E₁, add := ⟪R ∪ {A}⟫
   obtainₛ E₂, put := ⟪E₁ ∪ {K}⟫
   obtainₛ E, ins := ⟪E₂ ∪ {U}⟫
@@ -49,7 +49,7 @@ private theoremₛ dj_edge_table_l (xy : Rd_entry_d X Y j) (src : Smem_d I c X T
   have m := g.toLr_map_d
   have xb := m.src_l xy
   have cl := rt_rd_closed_l m.trans m.ne_l (KPi.models_iff_l.mp m.native).1 k
-  obtain_dep ⟨U, tu⟩ := m.value_l (cl .mem X X X xb xb xb T (dj_membership_l Z src))
+  haveₛ⟨U, tu⟩ := m.value_l (cl .mem X X X xb xb xb T (dj_membership_l Z src))
   let ρ (x r : M.Domain) := envₛ[x, r]
   let φ := rd_graph_m .mem (.newest : Term 2) .newest .newest (.bound 1)
   have sat x r : Formula.satisfies (ρ x r) φ ↔ Rd_fun_d .mem x x x r := rd_graph_sat_l k ..
@@ -62,16 +62,16 @@ private theoremₛ dj_edge_table_l (xy : Rd_entry_d X Y j) (src : Smem_d I c X T
 theoremₛ Dj_chart_d.restrict_l (chart : Dj_chart_d k ω μ Y R) (hit : ∀ x, M.mem x R → ∃ a, Rd_entry_d a x j)
     (xy src dst) :
     ∃ f, M.IsRestrictionOf I f j X ∧ Smap_d I ω c d X Y f := by
-  obtain_dep ⟨P, L, G, A, K, U, _, _, prod, ops, codes, tr, sm, wa, la, ca, m, truth, ar, kr, ur⟩ := chart
+  haveₛ⟨P, L, G, A, K, U, _, _, prod, ops, codes, tr, sm, wa, la, ca, m, truth, ar, kr, ur⟩ := chart
   obtain ⟨rfl, rfl⟩ := smem_unique_l I Z.1 dst m
   have fix := (g.fix_small_l C hw tr sm (hit A ar)).2
-  obtain_dep ⟨J, jk⟩ := hit K kr
-  obtain_dep ⟨V, vu⟩ := hit U ur
+  haveₛ⟨J, jk⟩ := hit K kr
+  haveₛ⟨V, vu⟩ := hit U ur
   haveₛ ts := dj_edge_table_l via []
   have delta {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeClosed) :=
     g.toLr_map_d.delta_l Z hw φ cp dp
   have left := (sft_truth_transfer_l Z delta (fix ω wa) (fix L la) (fix G ca) xy ts jk vu).mpr truth
-  obtain_dep ⟨_, _, _, _, _, _, _, _, map, _⟩ := g.graph
+  haveₛ⟨_, _, _, _, _, _, _, _, map, _⟩ := g.graph
   exact sft_restriction_l Z delta hw map.1 g.trans tr wa fix src.1 dst.1 prod ops codes la ca xy ts jk vu left
 
 defₛ Dj_elementary_d (p) (ω X Y j : M.Domain) : Prop :=
@@ -79,10 +79,10 @@ defₛ Dj_elementary_d (p) (ω X Y j : M.Domain) : Prop :=
     M.IsRestrictionOf (kp_pair_l p) f j X ∧ Smap_d (kp_pair_l p) ω c d X Y f
 
 theoremₛ Dj_chart_d.elementary_l (chart hit xy) (ne : ∃ x, M.mem x X) : Dj_elementary_d k ω X Y j := by
-  obtain_dep ⟨c, T, src⟩ := smdl_membership_l I Z ne
+  haveₛ⟨c, T, src⟩ := smdl_membership_l I Z ne
   have keep := chart
-  obtain_dep ⟨_, _, _, _, _, _, d, S, _, _, _, _, _, _, _, _, dst, _⟩ := keep
-  obtain_dep ⟨f, res, elem⟩ := chart.restrict_l C hw g hit xy src dst
+  haveₛ⟨_, _, _, _, _, _, d, S, _, _, _, _, _, _, _, _, dst, _⟩ := keep
+  haveₛ⟨f, res, elem⟩ := chart.restrict_l C hw g hit xy src dst
   exact ⟨c, T, d, S, f, src, dst, res, elem⟩
 
 theoremₛ Dj_factor_d.elementary_l {N p f E} {Ψ}
@@ -90,8 +90,8 @@ theoremₛ Dj_factor_d.elementary_l {N p f E} {Ψ}
     (left : Dj_elementary_d k ω X Y j) (right : Dj_elementary_d k ω E Y p)
     (xy) (ey : Rd_entry_d E Y p) :
     Dj_elementary_d k ω X E f := by
-  obtain_dep ⟨c, U, d, S, u, src, dst, uj, gu⟩ := left
-  obtain_dep ⟨e, V, _, _, v, mid, dst', vp, gv⟩ := right
+  haveₛ⟨c, U, d, S, u, src, dst, uj, gu⟩ := left
+  haveₛ⟨e, V, _, _, v, mid, dst', vp, gv⟩ := right
   obtain ⟨rfl, rfl⟩ := smem_unique_l I Z.1 dst dst'
   have xb := g.toLr_map_d.src_l xy
   obtainₛ r, res := ⟪f ↾ X⟫ using I

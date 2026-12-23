@@ -21,7 +21,7 @@ theoremₛ natural_basis_read_l (hN : N.Models KP) (hM : Extensional M) (hE : Ex
     {z c s} {c₀ s₀} (basis : Mc_nat_d (j ω) z c s)
     (fc : Fn0_d (k ω) (k ω) c₀) (fs : Fn0_d (k ω) (k ω) s₀)
     (rc : Fn_read_d k j c c₀) (rs : Fn_read_d k j s s₀) : ∃ z₀, Mc_nat_d (k ω) z₀ c₀ s₀ := by
-  obtain_dep ⟨z₁,empty,_⟩ := hw.1.1
+  haveₛ⟨z₁,empty,_⟩ := hw.1.1
   have emptyM y (hy : M.mem y (k z₁)) : False := ((kf z₁ y).mp hy).elim fun a ha => empty a ha.1
   have emptyE y (hy : E.mem y (j z₁)) : False := ((jf z₁ y).mp hy).elim fun a ha => empty a ha.1
   have ez : j z₁ = z := hE.eq_of_same_members _ _ (fun y => iff_of_false (emptyE y) (basis.empty y))

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 捕获调度的实际祖先任务表 -/
 
@@ -48,7 +49,7 @@ set_predicate Cq_pick_d / cq_pick_m (ω d F z) in M using I :=
 
 theoremₛ cq_zero_l {ω X} (hω : M.IsOmega ω) :
     ∃ o, (∀ x, ¬ M.mem x o) ∧ Cq_table_d I ω o X o := by
-  obtain_dep ⟨o,empty,ho⟩ := hω.1.1
+  haveₛ⟨o,empty,ho⟩ := hω.1.1
   have product : M.IsCartesianProduct I o o ω := fun p =>
     ⟨fun hp => (empty p hp).elim,fun ⟨i,hi,_⟩ => (empty i hi).elim⟩
   have noPair {x y : M.Domain} : ¬ M.PairMember I x y o := fun ⟨p,_,hp⟩ => empty p hp
@@ -61,8 +62,8 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
     (hω) (old : Cq_table_d I ω d X F)
     (sub : M.MemberSubset X Y) (enum : M.IsSetFunctionFromTo I E ω Y) :
     ∃ d' F', M.SuccessorOf d' d ∧ Cq_table_d I ω d' Y F' ∧ Cq_append_d I ω d F E F' := by
-  obtain_dep ⟨hd,P,prod,fn⟩ := old
-  obtain_dep ⟨d',succ,hd'⟩ := hω.1.2 d hd
+  haveₛ⟨hd,P,prod,fn⟩ := old
+  haveₛ⟨d',succ,hd'⟩ := hω.1.2 d hd
   obtainₛ P', prod' := ⟪d' × ω⟫ using I
   let φ : BinarySchema 4 := { code := closedₛ cq_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   have read p y : φ.denote envₛ[ω, d, F, E] p y ↔ ∃ i j, I.Codes p i j ∧ M.mem j ω ∧
@@ -71,7 +72,7 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
   obtainₛ F', fn', graph := ⟪p ∈ P' ↦ y ∈ Y | read(p, y)⟫ using I
   case total =>
     intro p hp
-    obtain_dep ⟨i,hi,j,hj,pair⟩ := (prod' p).mp hp
+    haveₛ⟨i,hi,j,hj,pair⟩ := (prod' p).mp hp
     rcases (succ i).mp hi with hi | eq
     · chaseₛ [fn, ((prod p).mpr ⟨i,hi,j,hj,pair⟩)] at p as ⟨y,_,edge⟩
       balance via []
@@ -79,8 +80,8 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
       exact ⟨y,⟨i,j,pair,hj,Or.inr ⟨hZF.1.eq_of_same_members i d eq,edge⟩⟩⟩
   case unique =>
     intro p _ y z hy hz
-    obtain_dep ⟨i,j,pair,_,hy⟩ := hy
-    obtain_dep ⟨i',j',pair',_,hz⟩ := hz
+    haveₛ⟨i,j,pair,_,hy⟩ := hy
+    haveₛ⟨i',j',pair',_,hz⟩ := hz
     obtain ⟨rfl,rfl⟩ := I.injective pair' pair
     rcases hy with ⟨hi,py⟩ | ⟨rfl,jy⟩ <;> rcases hz with ⟨hi',pz⟩ | ⟨eq,jz⟩
     · balance [fn.1.2]
@@ -89,13 +90,13 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
     · balance [enum.1.2]
   case bound =>
     intro p y _ h
-    obtain_dep ⟨i,j,_,_,hy|hy⟩ := h
+    haveₛ⟨i,j,_,_,hy|hy⟩ := h
     · balance [sub]
     · chaseₛ
   refine ⟨d',F',succ,⟨hd',P',prod',fn'⟩,fun p y => ?_⟩
   rw [graph]
   refine ⟨And.right,fun h => ⟨?_,h⟩⟩
-  obtain_dep ⟨i,j,pair,hj,hy⟩ := h
+  haveₛ⟨i,j,pair,hj,hy⟩ := h
   have hi := (succ i).mpr (hy.elim (fun h => Or.inl h.1) (fun h => Or.inr (h.1 ▸ fun _ => Iff.rfl)))
   exact (prod' p).mpr ⟨i,hi,j,hj,pair⟩
 
@@ -103,8 +104,8 @@ theoremₛ cq_one_l (hZF) {ω X E} (hω)
     (enum : M.IsSetFunctionFromTo I E ω X) :
     ∃ o d F, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf d o ∧ Cq_table_d I ω d X F ∧
       Cq_append_d I ω o o E F := by
-  obtain_dep ⟨o,empty,zero⟩ := cq_zero_l I (X := X) hω
-  obtain_dep ⟨d,F,succ,table,law⟩ := cq_append_l I hZF hω zero (fun _ h => h) enum
+  haveₛ⟨o,empty,zero⟩ := cq_zero_l I (X := X) hω
+  haveₛ⟨d,F,succ,table,law⟩ := cq_append_l I hZF hω zero (fun _ h => h) enum
   balance via []
 
 /-- 任意旧行的每个图项在追加后逐字保持。 -/
@@ -113,7 +114,7 @@ theoremₛ Cq_append_d.old_l (hKP : M.Models KP) {ω d F E F' p i j y}
     (pair : I.Codes p i j) :
     M.PairMember I p y F' ↔ M.PairMember I p y F := by
   refine ⟨fun h => ?_,fun h => (append p y).mpr ⟨i,j,pair,hj,Or.inl ⟨hi,h⟩⟩⟩
-  obtain_dep ⟨i',j',pair',_,old|new⟩ := (append p y).mp h
+  haveₛ⟨i',j',pair',_,old|new⟩ := (append p y).mp h
   · exact old.2
   · have eq := (I.injective pair pair').1.trans new.1
     exact (KP.mem_irrefl_d hKP d (eq ▸ hi)).elim
@@ -123,7 +124,7 @@ theoremₛ Cq_append_d.new_l (hKP) {ω d F E F' p j y}
     (append hj) (pair : I.Codes p d j) :
     M.PairMember I p y F' ↔ M.PairMember I j y E := by
   refine ⟨fun h => ?_,fun h => (append p y).mpr ⟨d,j,pair,hj,Or.inr ⟨rfl,h⟩⟩⟩
-  obtain_dep ⟨i',j',pair',_,old|new⟩ := (append p y).mp h
+  haveₛ⟨i',j',pair',_,old|new⟩ := (append p y).mp h
   · exact (KP.mem_irrefl_d hKP d ((I.injective pair' pair).1 ▸ old.1)).elim
   · balance [I.injective]
 
@@ -133,12 +134,12 @@ theoremₛ cq_pick_l (hZF) {ω d X F z₀}
     ∃ z, M.mem z X ∧ Cq_pick_d I ω d F z := by
   classical
   by_cases task : ∃ n i j, M.SuccessorOf d n ∧ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j n
-  · obtain_dep ⟨n,i,j,succ,hi,hj,code⟩ := task
+  · haveₛ⟨n,i,j,succ,hi,hj,code⟩ := task
     have oi := hω.members_areOrdinals (ZF.modelsKP hZF) i hi
     have od := hω.members_areOrdinals (ZF.modelsKP hZF) d table.1
     haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, (fillₛ oc_pair_left_bound_l via []), succ.predecessor_mem]
-    obtain_dep ⟨P,prod,fn⟩ := table.2
-    obtain_dep ⟨p,pair⟩ := I.total i j
+    haveₛ⟨P,prod,fn⟩ := table.2
+    haveₛ⟨p,pair⟩ := I.total i j
     chaseₛ [fn, ((prod p).mpr ⟨i,hid,j,hj,pair⟩)] at p as ⟨z,hz,pz⟩
     refine ⟨z,hz,fun n' i' j' p' succ' _ _ code' pair' => ?_⟩
     have hn' := hω.transitive (ZF.modelsKP hZF) d table.1 n' succ'.predecessor_mem
@@ -153,8 +154,8 @@ theoremₛ cq_service_l (hZF) {ω i j} (hω)
     ∃ n d, Oc_pair_d I i j n ∧ M.SuccessorOf d n ∧ M.mem d ω ∧ M.mem i d := by
   have hKP := ZF.modelsKP hZF
   have oi := hω.members_areOrdinals hKP i hi
-  obtain_dep ⟨n,code⟩ := oc_pair_exists_l I hZF oi (hω.members_areOrdinals hKP j hj)
-  obtain_dep ⟨d,succ,hd⟩ := hω.1.2 n (fillₛ oc_pair_natural_l via [])
+  haveₛ⟨n,code⟩ := oc_pair_exists_l I hZF oi (hω.members_areOrdinals hKP j hj)
+  haveₛ⟨d,succ,hd⟩ := hω.1.2 n (fillₛ oc_pair_natural_l via [])
   exact_pack ⟨n, d, code, succ, hd,
     by balance [ordinal_down_l, hω.members_areOrdinals, oc_pair_left_bound_l, succ.predecessor_mem]⟩
 

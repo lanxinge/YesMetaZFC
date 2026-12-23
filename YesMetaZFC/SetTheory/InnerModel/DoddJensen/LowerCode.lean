@@ -18,12 +18,12 @@ theoremₛ Dj_history_d.lower_code_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let Kp := ZF.models_kpi_l Z
   let I := kp_pair_l k
-  obtain_dep ⟨st, B, src⟩ := h.stages i a Y W c R si
-  obtain_dep ⟨en, C, dst⟩ := h.stages j b N S d T sj
+  haveₛ⟨st, B, src⟩ := h.stages i a Y W c R si
+  haveₛ⟨en, C, dst⟩ := h.stages j b N S d T sj
   have eq := ra_cut_unique_l Z.1 dst.1 cut
   subst C
-  obtain_dep ⟨s, os, hs⟩ := st.level
-  obtain_dep ⟨t, ot, ht⟩ := en.level
+  haveₛ⟨s, os, hs⟩ := st.level
+  haveₛ⟨t, ot, ht⟩ := en.level
   have e := (h.elementary_l Z).arrows i j f c Y B R d N A T ij si.2.2.1 sj.2.2.1 src.2 dst.2
   exact ra_pc_param_range_l I Z os ot (ja_value_trace_l Kp os hs src.1) (ja_value_trace_l Kp ot ht cut)
     ⟨c, R, d, T, src.2, dst.2, e⟩ p (fun q hq => ⟨q, h.fixed_l Z ij si.1 (low q hq)⟩)
@@ -36,12 +36,12 @@ theoremₛ Dj_history_d.lower_ordinal_name_l (Z)
   let k := ZF.modelsKP Z
   let Kp := ZF.models_kpi_l Z
   let I := kp_pair_l k
-  obtain_dep ⟨st, B, src⟩ := h.stages i a Y W c R si
-  obtain_dep ⟨en, C, dst⟩ := h.stages j b N S d T sj
+  haveₛ⟨st, B, src⟩ := h.stages i a Y W c R si
+  haveₛ⟨en, C, dst⟩ := h.stages j b N S d T sj
   have eq := ra_cut_unique_l Z.1 dst.1 cut
   subst C
-  obtain_dep ⟨s, os, hs⟩ := st.level
-  obtain_dep ⟨t, ot, ht⟩ := en.level
+  haveₛ⟨s, os, hs⟩ := st.level
+  haveₛ⟨t, ot, ht⟩ := en.level
   have e := (h.elementary_l Z).arrows i j f c Y B R d N A T ij si.2.2.1 sj.2.2.1 src.2 dst.2
   exact ra_si_name_range_l I Z hw os ot (ja_value_trace_l Kp os hs src.1) (ja_value_trace_l Kp ot ht cut)
     ⟨c, R, d, T, src.2, dst.2, e⟩ eN hN name fin (fun q hq => ⟨q, h.fixed_l Z ij si.1 (low q hq)⟩)

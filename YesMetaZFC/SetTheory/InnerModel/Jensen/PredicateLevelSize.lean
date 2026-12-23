@@ -27,7 +27,7 @@ theoremₛ Ra_height_d.nonempty_limit_l (oa : M.IsOrdinal a) (lx : Ja_value_d A 
   obtainₛ e,zero := ⟪∅[M]⟫
   haveₛ ex := ja_natural_mem_l via [KP.n0_empty_l zero]
   refine ⟨o,⟨e,(ht e).mpr ⟨ex,Structure.IsOrdinal.of_no_members zero⟩⟩,fun i it => ?_⟩
-  obtain_dep ⟨j,oj,ij⟩ := KP.ordinal_successor_l k (o.mem it)
+  haveₛ⟨j,oj,ij⟩ := KP.ordinal_successor_l k (o.mem it)
   exact ⟨j,(ht j).mpr ⟨rd_succ_closed_l k (ja_value_closed_l K oa lx).1
     ((ht i).mp it).1 ij,oj⟩,ij.predecessor_mem⟩
 
@@ -36,18 +36,18 @@ theoremₛ ja_cardinal_bound_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I
     (oa lx) (size : M.CardinalLessOrEqual I a κ) :
     M.CardinalLessOrEqual I X κ := by
   by_cases ne : ∃ x, M.mem x X
-  · obtain_dep ⟨x,xx⟩ := ne
-    obtain_dep ⟨θ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
+  · haveₛ⟨x,xx⟩ := ne
+    haveₛ⟨θ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
     haveₛ ht := ja_height_l via []
     haveₛ lim := ht.nonempty_limit_l via []
-    obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
-    obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K A b
-    obtain_dep ⟨f,_,num⟩ := fillₛ ja_level_number_l via [ja_value_mem_l K ab.predecessor_mem lx ly]
+    haveₛ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
+    haveₛ⟨Y,ly⟩ := ja_value_exists_l K A b
+    haveₛ⟨f,_,num⟩ := ja_level_number_l via [ja_value_mem_l K ab.predecessor_mem lx ly]
     obtainₛ P,prod := ⟪ω × a⟫ using I
     haveₛ eq := ZF.equinumerous_cartesianProduct_ordinalMultiplication via [hw.isOrdinal k]
-    obtain_dep ⟨_,inv⟩ := eq.symm Z I
-    obtain_dep ⟨_,code⟩ := fillₛ ZF.infinite_product_l via [inf.2]
-    obtain_dep ⟨_,h⟩ := ZF.exists_compositionInjection Z I num inv.1
+    haveₛ⟨_,inv⟩ := eq.symm Z I
+    haveₛ⟨_,code⟩ := ZF.infinite_product_l via [inf.2]
+    haveₛ⟨_,h⟩ := ZF.exists_compositionInjection Z I num inv.1
     balance [ZF.exists_compositionInjection]
   · exact ZF.exists_inclusionInjection Z I (fun x hx => (ne ⟨x,hx⟩).elim)
 

@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Embedding.ElementaryTrace
 import YesMetaZFC.Model.SetTheory.ProjectLevy
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 极限遗传片段的收集由同一小壳坍塌取得 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -29,13 +30,13 @@ theoremₛ mh_param_bound_l (Z : M.Models ZF) {ω θ K}
       ⟨ZF.omega_cardinal_l I Z hw,f,fi.1⟩,ZF.exists_inclusionInjection Z I (fun a h => (empty a h).elim),
       fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨T,μ,trT,tK,μθ,_,tμ,params⟩ := ih (fun i => p i.succ) (fun i => inK i.succ)
-    obtain_dep ⟨U,ν,tc,νθ,uν⟩ := (hK (p 0)).mp (inK 0)
-    obtain_dep ⟨κ,κθ,inf,μκ,νκ⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ νθ
-    obtain_dep ⟨f,ff⟩ := tμ
-    obtain_dep ⟨g,gg⟩ := uν
-    obtain_dep ⟨j,jf⟩ := μκ
-    obtain_dep ⟨k,kf⟩ := νκ
+    haveₛ⟨T,μ,trT,tK,μθ,_,tμ,params⟩ := ih (fun i => p i.succ) (fun i => inK i.succ)
+    haveₛ⟨U,ν,tc,νθ,uν⟩ := (hK (p 0)).mp (inK 0)
+    haveₛ⟨κ,κθ,inf,μκ,νκ⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ νθ
+    haveₛ⟨f,ff⟩ := tμ
+    haveₛ⟨g,gg⟩ := uν
+    haveₛ⟨j,jf⟩ := μκ
+    haveₛ⟨k,kf⟩ := νκ
     obtainₛ V, un := ⟪T ∪ U⟫
     have trV : M.TransitiveSet V := fun a ha b hb => (un b).mpr (((un a).mp ha).elim
       (fun h => .inl (trT a h b hb)) (fun h => .inr (tc.1 a h b hb)))
@@ -61,15 +62,15 @@ theoremₛ mh_h_sigma1_collection_l {ω θ K c R} (hw lim wθ) (hK : H_d I θ K)
   let L := smdl_structure_l I (R := R) src.1.2.1
   let tr := ZF.h_transitive_l I Z hK
   let p (i : Fin (n+1)) := ((ρ.push a).bound i).val
-  obtain_dep ⟨T,μ,trT,tK,μθ,inf,size,seed⟩ := mh_param_bound_l Z hw lim wθ hK p (fun i => ((ρ.push a).bound i).property)
-  obtain_dep ⟨Y,d,S,sub,contains,yμ,elem⟩ := fillₛ selem_hull_bound_l via [src.1]
-  obtain_dep ⟨B,f,j,b,U,trB,iso,bj,inv,dst,map⟩ := selem_collapse_l Z hw tr src sub elem
-  obtain_dep ⟨g,gi⟩ := yμ
+  haveₛ⟨T,μ,trT,tK,μθ,inf,size,seed⟩ := mh_param_bound_l Z hw lim wθ hK p (fun i => ((ρ.push a).bound i).property)
+  haveₛ⟨Y,d,S,sub,contains,yμ,elem⟩ := selem_hull_bound_l via [src.1]
+  haveₛ⟨B,f,j,b,U,trB,iso,bj,inv,dst,map⟩ := selem_collapse_l Z hw tr src sub elem
+  haveₛ⟨g,gi⟩ := yμ
   have bμ := ZF.exists_compositionInjection Z I bj.1 gi
   have bK := (hK B).mpr (ZF.hmem_of_subset_l I Z lim trB (fun _ h => h) μθ bμ)
   have rel x y u v (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j) : M.mem x y ↔ M.mem u v :=
     (iso.member u v x y ((inv u x).mp xu) ((inv v y).mp yv)).symm
-  obtain_dep ⟨tB,fix⟩ := mem_embedding_fixed_l Z trB bj.1 rel trT
+  haveₛ⟨tB,fix⟩ := mem_embedding_fixed_l Z trB bj.1 rel trT
     (fun x h => (bj.2 x (contains x h)).imp fun _ h => h.2)
   have pa : M.mem a.val T := seed 0
   have ps i : M.mem (ρ.bound i).val T := seed i.succ
@@ -119,7 +120,7 @@ theoremₛ mh_h_separation_l .. (lim hK src) (φ : UnarySchema n) (ρ a) :
     simp only [schema_read, ψ]
     exact lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e rfl
       (by rowₛ)
-  obtain_dep ⟨D,sep⟩ := ZF.separation_exists_d Z ψ η a.val
+  haveₛ⟨D,sep⟩ := ZF.separation_exists_d Z ψ η a.val
   have dK := ZF.h_subsets_l I Z lim hK a.property D (fun x dx => ((sep x).mp dx).1)
   let v : L.Domain := ⟨D,dK⟩
   exact ⟨v,fun x => (smem_member_l I src.1 src.2 x v).trans
@@ -146,13 +147,13 @@ theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
       Formula.satisfies_extensionalEq_iff_eq ext]
     exact ext.eq_of_same_members
   | emptySet =>
-    obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+    haveₛ⟨o,empty,ow⟩ := hw.1.1
     haveₛ oK := ZF.h_ordinal_l via [Z, lim.1.transitive ω wθ o ow]
     exact (Axioms.satisfies_emptySet_iff ρ).mpr ⟨⟨o,oK⟩,fun a h => empty a.val ((mem a _).mp h)⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff ρ).mpr
     intro a b
-    obtain_dep ⟨T,μ,trT,_,μθ,_,size,at₀⟩ := mh_param_bound_l Z hw lim wθ hK
+    haveₛ⟨T,μ,trT,_,μθ,_,size,at₀⟩ := mh_param_bound_l Z hw lim wθ hK
       (Fin.cases a.val (fun _ : Fin 1 => b.val)) (by rowₛ [a.property, b.property])
     obtainₛ p, pair := ⟪{a.val, b.val}⟫
     have pT : M.MemberSubset p T := fun x h => ((pair x).mp h).elim
@@ -162,10 +163,10 @@ theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
   | union =>
     apply (Axioms.satisfies_union_iff ρ).mpr
     intro a
-    obtain_dep ⟨T,μ,tc,μθ,size⟩ := (hK a.val).mp a.property
+    haveₛ⟨T,μ,tc,μθ,size⟩ := (hK a.val).mp a.property
     obtainₛ U, un := ⟪⋃a.val⟫
     have sub : M.MemberSubset U T := fun x hx => by
-      obtain_dep ⟨y,ya,xy⟩ := (un x).mp hx
+      haveₛ⟨y,ya,xy⟩ := (un x).mp hx
       balance [tc.1 y, tc.1, a.val, tc.2.1]
     let v : L.Domain := ⟨U,(hK U).mpr (fillₛ ZF.hmem_of_subset_l via [Z, tc.1])⟩
     refine ⟨v,fun x => (mem x v).trans ((un x.val).trans ⟨?_,?_⟩)⟩
@@ -177,19 +178,19 @@ theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
   | foundation =>
     apply (Axioms.foundation_sat_iff_d ρ).mpr
     intro a nonempty
-    obtain_dep ⟨x,xa⟩ := nonempty
-    obtain_dep ⟨y,ya,min⟩ := KP.mem_minimal_exists_d kp ⟨x.val,(mem x a).mp xa⟩
+    haveₛ⟨x,xa⟩ := nonempty
+    haveₛ⟨y,ya,min⟩ := KP.mem_minimal_exists_d kp ⟨x.val,(mem x a).mp xa⟩
     let v : L.Domain := ⟨y,tr a.val a.property y ya⟩
     exact ⟨v,(mem v a).mpr ya,fun z za zv => min z.val ((mem z a).mp za) ((mem z v).mp zv)⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff ρ).mpr
     let w : L.Domain := ⟨ω,ZF.h_ordinal_l I Z lim hK wθ⟩
     refine ⟨w,?_,?_⟩
-    · obtain_dep ⟨e,empty,ew⟩ := hw.1.1
+    · haveₛ⟨e,empty,ew⟩ := hw.1.1
       let v : L.Domain := ⟨e,tr ω w.property e ew⟩
       exact ⟨v,fun a h => empty a.val ((mem a v).mp h),(mem v w).mpr ew⟩
     · intro a aw
-      obtain_dep ⟨b,succ,bw⟩ := hw.1.2 a.val ((mem a w).mp aw)
+      haveₛ⟨b,succ,bw⟩ := hw.1.2 a.val ((mem a w).mp aw)
       let v : L.Domain := ⟨b,tr ω w.property b bw⟩
       have em (x : L.Domain) : M.SameMembers x.val a.val ↔ L.SameMembers x a :=
         ⟨fun h => (same x a).mpr (Z.1.eq_of_same_members x.val a.val h),fun h =>
@@ -212,7 +213,7 @@ theoremₛ mh_collapse_sentence_l {ω K c R N d S j} (hw)
     (smdl_structure_l I (R := S) src.1.2.1).SatisfiesSentence φ := by
   rw [Structure.satisfiesSentence_iff]
   intro f
-  obtain_dep ⟨x,xK⟩ := dst.1.2.1
+  haveₛ⟨x,xK⟩ := dst.1.2.1
   let g : FreeVarId → (smdl_structure_l I (R := R) dst.1.2.1).Domain := fun _ => ⟨x,xK⟩
   exact (smap_source_l I Z hw src.1 dst.1 map φ.formula φ.freeClosed
     ⟨Fin.elim0,f⟩ ⟨Fin.elim0,g⟩ (fun i => Fin.elim0 i)).mpr

@@ -1,5 +1,6 @@
 import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaBodyDerives
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限表重命名的规则证书 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaObjectGraph.Rename
@@ -178,27 +179,27 @@ theoremₛ formula_accept (current : List Nat) (input) :
     balance [constant_accept, (Or.inr rfl)]
   | 2 | 3 | 11 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     exact fillₛ binary_accept ..
       (by table_mem) (term_accept table cutoff l x (hTable ▸ hx)) (term_accept table cutoff r y (hTable ▸ hy))
   | 4 =>
     rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     exact unary_accept 4 false table cutoff p x (by table_mem)
       (formula_accept current p table cutoff hTable x hx)
   | 9 | 10 =>
     rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     exact unary_accept _ true table cutoff p x (by table_mem)
       (formula_accept _ p table (cutoff + 1) (congrArg SchemaRename.lift hTable) x hx)
   | 5 | 6 | 7 | 8 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     exact fillₛ binary_accept .. (by table_mem) (formula_accept current l table cutoff hTable x hx)
       (formula_accept current r table cutoff hTable y hy)

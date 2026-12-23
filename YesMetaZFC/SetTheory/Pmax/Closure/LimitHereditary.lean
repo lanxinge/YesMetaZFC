@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.LimitCriticalCut
 import YesMetaZFC.SetTheory.Pmax.Closure.HereditaryCore
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从极限临界初段解码原始极限行的内部 HC -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -15,7 +16,7 @@ theoremₛ cl_omega_below_hartogs_l (kp : M.Models KP) {ω k}
   let φ : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪y = x⟫,delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq kp.1 ..
-  obtain_dep ⟨f,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := ω) (B := ω)
+  haveₛ⟨f,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := ω) (B := ω)
     (fun x hx => ⟨x,hx,(sat x x).mpr rfl⟩)
     (fun x _ y t xy xt => ((sat x y).mp xy).trans ((sat x t).mp xt).symm)
   exact (height.2 ω (hw.isOrdinal kp)).mpr ⟨f,fn0_function_l kp fn,fun x y t xt yt =>
@@ -49,20 +50,20 @@ theoremₛ cl_simultaneous_limit_hc_l {ω α T Q G H}
       N.Models KP ∧ ∃ w : N.Domain, N.IsOmega w ∧ Rd_entry_d w.val ω e ∧
         ∃ D Y ε, Cl_hc_core_d Z cone.model.2.1 w D Y ε := by
   have src i c (ic : Rd_entry_d i c Q) : ∃ W S, M.TransitiveSet W ∧ Smem_d I c W S := by
-    obtain_dep ⟨k,ik⟩ := (dom i).mp ((diag.model_domain i).mpr ⟨c,ic⟩)
-    obtain_dep ⟨W,S,sm,tr,_⟩ := theory i c k ic ik
+    haveₛ⟨k,ik⟩ := (dom i).mp ((diag.model_domain i).mpr ⟨c,ic⟩)
+    haveₛ⟨W,S,sm,tr,_⟩ := theory i c k ic ik
     exact ⟨W,S,tr,sm⟩
   have height i k c W S (ik : Rd_entry_d i k H) (ic : Rd_entry_d i c Q) (sm : Smem_d I c W S) :
       M.IsOrdinal k ∧ M.mem k W := by
-    obtain_dep ⟨Y,V,old,tr,kp,_,_,ky,_,nk⟩ := theory i c k ic ik
+    haveₛ⟨Y,V,old,tr,kp,_,_,ky,_,nk⟩ := theory i c k ic ik
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old.1 sm.1
     exact ⟨(cl_inside_ordinal_l Z old tr kp ⟨k,ky⟩).mp nk.1,ky⟩
-  obtain_dep ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,read,mx,mark,below,initial,bound,ord,iso,cut⟩ :=
-    (fillₛ cl_simultaneous_limit_cut_l via [])
+  haveₛ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,sys,raw,cone,read,mx,mark,below,initial,bound,ord,iso,cut⟩ :=
+    cl_simultaneous_limit_cut_l via []
   obtainₛ i from lim.2.1
-  obtain_dep ⟨k,ik⟩ := (dom i).mp hi
-  obtain_dep ⟨d,id⟩ := (diag.model_domain i).mp hi
-  obtain_dep ⟨W,V,src,tr,kp,sep,wW,kW,nw,nk⟩ := theory i d k id ik
+  haveₛ⟨k,ik⟩ := (dom i).mp hi
+  haveₛ⟨d,id⟩ := (diag.model_domain i).mp hi
+  haveₛ⟨W,V,src,tr,kp,sep,wW,kW,nw,nk⟩ := theory i d k id ik
   obtain ⟨f,if₀⟩ := (cone.domain i).mp hi
   haveₛ em := cone.elementary .. if₀ id src.1
   let W₀ := smdl_structure_l I (R := V) src.1.2.1
@@ -87,8 +88,8 @@ theoremₛ cl_simultaneous_limit_hc_l {ω α T Q G H}
   have wκ := (smem_member_l I src.1 src.2 ⟨ω,wW⟩ ⟨k,kW⟩).mp (cl_omega_below_hartogs_l kp nw nk)
   have wE := (cut w ω).mpr ⟨i,f,k,if₀,ik,wκ,ww⟩
   have well := il_relation_external_wf_l Z wf (iso.well_founded_l K)
-  obtain_dep ⟨D,Y,ε,core⟩ := cl_hc_core_l Z cone.model.2.1 kp'.1 w' (fun A trA hc => by
-    obtain_dep ⟨θ,th,F,h⟩ := after A trA hc
+  haveₛ⟨D,Y,ε,core⟩ := cl_hc_core_l Z cone.model.2.1 kp'.1 w' (fun A trA hc => by
+    haveₛ⟨θ,th,F,h⟩ := after A trA hc
     exact cl_hc_rank_collapse_l Z cone.model.2.1 below initial well kp'.1 A θ F trA th h)
   exact_pack ⟨L,A,p,S,U,q,c,X,R,P,m,B,Θ,e,cone,sys,raw,read,mx,mark,below,initial,bound,ord,iso,
     cut,kp',w',nw',wE,D,Y,ε,core⟩

@@ -53,7 +53,7 @@ theoremₛ It_ultra_d.edge_l (source : Ep_source_d I ω d K X R) (owner : Ep_sou
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   have dl : M.mem d L := pre.1.2.2.2.2.1
   have map := ultra.delta_l Z mx my source.omega source.transitive
-  obtain_dep ⟨b,_,db⟩ := map.inject.1.2.2 _ source.cardinal_mem
+  haveₛ⟨b,_,db⟩ := map.inject.1.2.2 _ source.cardinal_mem
   have crit := ultra.critical_l Z source family owner agree loc dl mx my db
   have bound := ultra.support_l Z source family coherent atoms normal ord.1 ord.2 mx my db
   exact ⟨source.generated_source_l Z,ultra.transitive_l Z my.1,map,ord.2,dl,⟨b,crit,bound⟩,
@@ -68,7 +68,7 @@ theoremₛ Eg_edge_d.reduce_l (hw : M.IsOmega ω) (edge : Eg_edge_d k₀ ω X Y 
     (low : M.MemberSubset χ L)
     (bound : ∀ x, M.mem x L → Eg_generator_d ω X j d x → M.mem x χ) :
     Eg_hull_d ω X j d χ Y := by
-  obtain_dep ⟨b,crit,lb⟩ := edge.critical
+  haveₛ⟨b,crit,lb⟩ := edge.critical
   have cb : M.MemberSubset χ b := fun _ h => lb _ (low _ h)
   refine ⟨fun y => ⟨?_,fun p => p.mem_l Z₀ hw edge.src edge.map crit.image edge.target⟩,
     edge.hull.closed,edge.hull.image,fun _ h => edge.hull.low _ (low _ h)⟩

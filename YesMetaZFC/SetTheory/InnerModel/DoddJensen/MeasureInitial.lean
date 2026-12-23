@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureIterableCopy
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureIterateTail
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteMapElementarity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 含临界点的可迭代测度初段
 
@@ -42,8 +43,8 @@ theoremₛ Dj_stage_d.restrict_l (Z) {D X U Y W a}
       ∃ C, M.mem C W ∧ M.MemberSubset C A ∧ M.MemberSubset C B := by
     obtain ⟨aX, aU⟩ := (spec A).mp aW
     obtain ⟨bX, bU⟩ := (spec B).mp bW
-    obtain_dep ⟨P, pX, p⟩ := cl.exists_l k .diff aX bX aX
-    obtain_dep ⟨C, cX, c⟩ := cl.exists_l k .diff aX pX aX
+    haveₛ⟨P, pX, p⟩ := cl.exists_l k .diff aX bX aX
+    haveₛ⟨C, cX, c⟩ := cl.exists_l k .diff aX pX aX
     have inter x : M.mem x C ↔ M.mem x A ∧ M.mem x B := by
       have notB : M.mem x P ↔ M.mem x A ∧ ¬ M.mem x B := p x
       rw [c x]
@@ -51,7 +52,7 @@ theoremₛ Dj_stage_d.restrict_l (Z) {D X U Y W a}
       rw [notB]
       exact ⟨fun ⟨ha, hn⟩ => ⟨ha, Classical.byContradiction fun hb => hn ⟨ha, hb⟩⟩,
         fun ⟨ha, hb⟩ => ⟨ha, fun h => h.2 hb⟩⟩
-    obtain_dep ⟨E, eU, ea, eb⟩ := s.ultra.base.meet A B aU bU
+    haveₛ⟨E, eU, ea, eb⟩ := s.ultra.base.meet A B aU bU
     exact ⟨C, positive eU cX (fun x hx => s.ultra.base.bounds A aU x ((inter x).mp hx).1)
         (fun x hx => (inter x).mpr ⟨ea x hx, eb x hx⟩),
       fun x hx => ((inter x).mp hx).1, fun x hx => ((inter x).mp hx).2⟩
@@ -65,15 +66,15 @@ theoremₛ Dj_stage_d.restrict_l (Z) {D X U Y W a}
       (fun ha => (spec A).mpr ⟨aX, ha⟩) (fun hb => (spec B).mpr ⟨bX, hb⟩)
   refine ⟨⟨a, oa, ja_value_trace_l K oa lev cut⟩, s.ordinal, dX, ultra, ?_, ?_⟩
   · intro A f aW fX fn reg
-    obtain_dep ⟨y, E, yd, eU, ey⟩ := s.normal A f ((spec A).mp aW).2 (sub f fX) (fn.mono_target_l sub) reg
-    obtain_dep ⟨B, bX, bf⟩ := cl.exists_l k .fiber fX (tx D dX y yd) fX
+    haveₛ⟨y, E, yd, eU, ey⟩ := s.normal A f ((spec A).mp aW).2 (sub f fX) (fn.mono_target_l sub) reg
+    haveₛ⟨B, bX, bf⟩ := cl.exists_l k .fiber fX (tx D dX y yd) fX
     exact ⟨y, B, yd, positive eU bX (fun i hi => (fn.bound_l ((bf i).mp hi)).1)
       (fun i hi => (bf i).mpr (ey i hi)), fun i => (bf i).mp⟩
   · intro x hx
-    obtain_dep ⟨E, eU, tail⟩ := s.tails x hx
+    haveₛ⟨E, eU, tail⟩ := s.tails x hx
     have xX := tx D dX x hx
-    obtain_dep ⟨a, aX, ha⟩ := rd_insert_closed_l k cl xX xX
-    obtain_dep ⟨B, bX, hb⟩ := cl.exists_l k .diff dX aX dX
+    haveₛ⟨a, aX, ha⟩ := rd_insert_closed_l k cl xX xX
+    haveₛ⟨B, bX, hb⟩ := cl.exists_l k .diff dX aX dX
     have eb i (hi : M.mem i E) : M.mem i B := by
       refine (hb i).mpr ⟨s.ultra.base.bounds E eU i hi, ?_⟩
       intro ia
@@ -98,11 +99,11 @@ theoremₛ dj_initial_embedding_l (Z) {D X W Y U c A R d B S}
       (∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ x = y) ∧ Rd_entry_d D D j := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a, b, oa, _, le, hx, hy, cut⟩ := init
+  haveₛ⟨a, b, oa, _, le, hx, hy, cut⟩ := init
   have sub := ja_value_mono_l K le hx hy
   have tx := ja_value_trans_l K hx
   have ty := ja_value_trans_l K hy
-  obtain_dep ⟨j, fn, entries⟩ := fn0_identity_l k X
+  haveₛ⟨j, fn, entries⟩ := fn0_identity_l k X
   have agree x (xx : M.mem x X) : M.mem x A ↔ M.mem x B :=
     ⟨fun h => sy.1.2 x (sub x xx) (cut.1 x (sx.1.1 x h).2).2,
       fun h => sx.1.2 x xx (cut.2 x xx (sy.1.1 x h).2)⟩
@@ -124,12 +125,12 @@ theoremₛ dj_initial_embedding_l (Z) {D X W Y U c A R d B S}
 theoremₛ Dj_iterable_d.initial_l (Z) ..
     (it : Dj_iterable_d (ZF.modelsKP Z) D Y U) (init dX) : Dj_iterable_d (ZF.modelsKP Z) D X W := by
   have sy := it.stage_l Z
-  obtain_dep ⟨a, b, oa, ob, le, hx, hy, cut⟩ := init
+  haveₛ⟨a, b, oa, ob, le, hx, hy, cut⟩ := init
   have sub := ja_value_mono_l (ZF.models_kpi_l Z) le hx hy
   haveₛ sx := sy.restrict_l via []
-  obtain_dep ⟨c, A, R, src⟩ := dj_stage_model_exists_l Z sx
-  obtain_dep ⟨d, B, S, dst⟩ := dj_stage_model_exists_l Z sy
-  obtain_dep ⟨j, f, _, dd⟩ := dj_initial_embedding_l Z ⟨a, b, oa, ob, le, hx, hy, cut⟩ dX src dst
+  haveₛ⟨c, A, R, src⟩ := dj_stage_model_exists_l Z sx
+  haveₛ⟨d, B, S, dst⟩ := dj_stage_model_exists_l Z sy
+  haveₛ⟨j, f, _, dd⟩ := dj_initial_embedding_l Z ⟨a, b, oa, ob, le, hx, hy, cut⟩ dX src dst
   balance [it.pullback_l]
 
 end YesMetaZFC.SetTheory.InnerModel

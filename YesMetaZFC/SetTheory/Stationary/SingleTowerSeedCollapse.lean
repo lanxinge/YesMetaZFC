@@ -39,24 +39,24 @@ theoremₛ ct_seed_collapse_l
   let refines := Ct_carrier_d.refines_l I carrier
   let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [])
   have d₀ := woodin
-  obtain_dep ⟨_,_,_,_,regδ,_,_,_⟩ := d₀
-  obtain_dep ⟨v,u,seed,iu,⟨j,inj⟩,members,select⟩ := fillₛ ct_generic_seed_l via [regδ.isLimitOrdinal]
+  haveₛ⟨_,_,_,_,regδ,_,_,_⟩ := d₀
+  haveₛ⟨v,u,seed,iu,⟨j,inj⟩,members,select⟩ := ct_generic_seed_l via [regδ.isLimitOrdinal]
   let s := ft_class_l Z order generic v
-  obtain_dep ⟨B,F,trB,iso,total,onto,read⟩ := fillₛ ft_seed_copy_l via []
-  obtain_dep ⟨t,it⟩ := ft_image_total_l Z order generic T
-  obtain_dep ⟨θ,W,jW,dθ,reg,rW,image,ht,_⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic t t
-  obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
+  haveₛ⟨B,F,trB,iso,total,onto,read⟩ := ft_seed_copy_l via []
+  haveₛ⟨t,it⟩ := ft_image_total_l Z order generic T
+  haveₛ⟨θ,W,jW,dθ,reg,rW,image,ht,_⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic t t
+  haveₛ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := ct_rank_collapse_l via []
   haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
   have points (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := refines.valid a (generic.proper a ha).1
+    haveₛ⟨_,_,_,_,stat⟩ := refines.valid a (generic.proper a ha).1
     exact stat.2.2.1
   have tW := (fillₛ ft_image_member_l .. points it image).mp ht
-  obtain_dep ⟨d,gd⟩ := generic.inhabited
-  obtain_dep ⟨dV,D,S,unD,_⟩ := (refines.valid d (generic.proper d gd).1)
+  haveₛ⟨d,gd⟩ := generic.inhabited
+  haveₛ⟨dV,D,S,unD,_⟩ := (refines.valid d (generic.proper d gd).1)
   have dW := ZF.v_mono_l I Z rank rW (reg.isCardinal.1.transitive.memberSubset dθ) d dV
-  obtain_dep ⟨H,h,reads⟩ := ct_constant_table_l zC order generic e ZE ei ef reg.isLimitOrdinal rW tW dW gd unD qu is
+  haveₛ⟨H,h,reads⟩ := ct_constant_table_l zC order generic e ZE ei ef reg.isLimitOrdinal rW tW dW gd unD qu is
   have trace x y (xy : Rd_entry_d (e x) y H) : ∃ p, Ft_image_d Z order generic x p ∧ π p = y := by
-    obtain_dep ⟨p,ip,py⟩ := reads x y xy
+    haveₛ⟨p,ip,py⟩ := reads x y xy
     exact ⟨p,ip,(copies p).unique_l zC order generic e ZE
       ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fun p hp => (fw p hp).imp fun _ hx => hx.2,bk,py⟩⟩
   have h' : Fn0_d (e T) (π s) H := h.retarget_l (fun {x y} xy => by
@@ -64,7 +64,7 @@ theoremₛ ct_seed_collapse_l
     obtain ⟨p,ip,rfl⟩ := trace n y xy
     exact (pf s _).mpr ⟨p,(members p).mpr ⟨n,hn,ip⟩,rfl⟩)
   have fE := (fe_fn_image_l ZN.1 ZE.1 π pi pf s B F).mp iso.function
-  obtain_dep ⟨K,k⟩ := cp0_exists_l (ZF.modelsKP ZE) h' fE
+  haveₛ⟨K,k⟩ := cp0_exists_l (ZF.modelsKP ZE) h' fE
   have entries p r : Rd_entry_d p r F ↔ Rd_entry_d (π p) (π r) (π F) := by
     transferₛ via π
   have row x (hx : M.mem x T) y :
@@ -86,7 +86,7 @@ theoremₛ ct_seed_collapse_l
     constructor
     · intro xy
       obtain ⟨q,qp,rfl⟩ := (pf p x).mp xy
-      obtain_dep ⟨m,mn,mq⟩ := (read n p ip q).mp qp
+      haveₛ⟨m,mn,mq⟩ := (read n p ip q).mp qp
       exact ⟨e m,(image_member_l e ei ef).mpr mn,(row m (trans n hn m mn) _).mpr ⟨q,mq,rfl⟩⟩
     · rintro ⟨b,bn,bx⟩
       obtain ⟨m,mn,rfl⟩ := (ef n b).mp bn
@@ -107,11 +107,11 @@ theoremₛ ct_seed_collapse_l
     constructor
     · intro hy
       obtain ⟨r,rB,rfl⟩ := (pf B y).mp hy
-      obtain_dep ⟨x,hx,xr⟩ := onto r rB
+      haveₛ⟨x,hx,xr⟩ := onto r rB
       balance [fixed]
     · intro hy
       obtain ⟨x,hx,rfl⟩ := (ef T y).mp hy
-      obtain_dep ⟨r,rB,xr⟩ := total x hx
+      haveₛ⟨r,rB,xr⟩ := total x hx
       balance via []
   · balance via []
 

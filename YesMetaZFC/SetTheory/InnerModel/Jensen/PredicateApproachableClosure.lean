@@ -30,7 +30,7 @@ theoremₛ Ra_def_subset_d.club_l (hs : Spred_d I c U B R) (cl : Ra_closed_d B U
     (h : Ra_def_subset_d I ω c U κ W) (out : ¬ M.mem W U) :
     ∃ C, Ra_approach_d k κ ν U C := by
   have sub : M.MemberSubset ν U := fun x h => ((ht _).mp h).1
-  obtain_dep ⟨n,D,ρ,drop⟩ := fillₛ h.project_l via [lim.1, ja_value_trans_l K lu, cl.1]
+  haveₛ⟨n,D,ρ,drop⟩ := h.project_l via [lim.1, ja_value_trans_l K lu, cl.1]
   rcases (fillₛ drop.club_or_cut_l via []) with club | ⟨_,Y,yu,P,cut,miss⟩
   · exact club
   · exact (miss (cl.2 Y yu P cut)).elim
@@ -41,19 +41,19 @@ theoremₛ Ra_closed_d.expand_l (bx : M.MemberSubset B U) (cl) :
       M.mem B Y ∧ ((∃ C, Ra_approach_d k κ ν U C) ∨ Ra_power_cut_d P ν U κ b Y) := by
   have ku := ((ht κ).mp kn).1
   have out : ¬ M.mem ν U := fun h => KP.mem_irrefl_d k ν ((ht _).mpr ⟨h,lim.1⟩)
-  obtain_dep ⟨H,pair⟩ := ra_pair_pred_l Z U A B
+  haveₛ⟨H,pair⟩ := ra_pair_pred_l Z U A B
   have hu : M.MemberSubset H U := fun z h => ((pair z).mp h).1
-  obtain_dep ⟨P,app⟩ := ra_append_exists_l Z U H ν
+  haveₛ⟨P,app⟩ := ra_append_exists_l Z U H ν
   haveₛ lp := pair.level_l via [lim.1]
-  obtain_dep ⟨b,ob,nb⟩ := KP.ordinal_successor_l k lim.1
-  obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K P b
+  haveₛ⟨b,ob,nb⟩ := KP.ordinal_successor_l k lim.1
+  haveₛ⟨Y,ly⟩ := ja_value_exists_l K P b
   have step := ja_successor_l K lim.1 nb lp ly
   have ⟨_,sub,uy⟩ := ja_step_spec_l K step
   haveₛ hy := app.mem_l via [pair.tags_l, lim.1]
   refine ⟨P,b,Y,lp,nb,step,ly,pair.right_l Z ob ly uy hy cl.1 bx,?_⟩
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
   · exact .inl yes
-  obtain_dep ⟨e,S,hs⟩ := spred_exists_l I Z ⟨κ,ku⟩ hu
+  haveₛ⟨e,S,hs⟩ := spred_exists_l I Z ⟨κ,ku⟩ hu
   have amen := pair.closed_l Z lim.1 lu cl
   refine .inr ⟨ob,fun x h => (nb x).mpr (.inl h),ly,?_⟩
   intro W wy wk
@@ -65,14 +65,14 @@ theoremₛ Ra_closed_d.expand_l (bx : M.MemberSubset B U) (cl) :
 theoremₛ Ra_def_subset_d.separate_or_club_l (hs cl)
     (du : M.mem D U) (h : Ra_def_subset_d I ω c U D W) (miss : ¬ M.mem W U) :
     ∃ C, Ra_approach_d k κ ν U C := by
-  obtain_dep ⟨P,b,Y,lp,_,step,ly,by',alt⟩ := cl.expand_l Z hw lim lu ht kn num hs.2.1
+  haveₛ⟨P,b,Y,lp,_,step,ly,by',alt⟩ := cl.expand_l Z hw lim lu ht kn num hs.2.1
   rcases alt with club | cut
   · exact club
   have ⟨_,sub,uy⟩ := ja_step_spec_l K step
   have ry := ja_rel_mem_l Z cut.ordinal ly uy by' hs
   have wy := h.mem_l Z hw cut.ordinal ly uy ry (sub D du) (ja_value_trans_l K lu D du) hs.1
-  obtain_dep ⟨T,f,_,tr,dt,fu,inj⟩ := fillₛ ja_container_l via [lu]
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,read⟩ := h
+  haveₛ⟨T,f,_,tr,dt,fu,inj⟩ := ja_container_l via [lu]
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,read⟩ := h
   exact (miss (cut.subset_l Z lim.1 lp ((ht κ).mp kn).1 fu inj wy
     (fun z wz => tr D dt z ((read z).mp wz).1))).elim
 
@@ -83,8 +83,8 @@ theoremₛ Rth_level_d.closed_master_l (ot : M.IsOrdinal θ) (oa : M.IsOrdinal �
     ∃ T e S, Rth_table_d k ω c X θ n ν p T ∧ Ra_closed_d T U ∧ Spred_d I e U T S ∧
       ((∃ C, Ra_approach_d k κ ν U C) ∨
         ∀ E, M.mem E U → ∀ W, Ra_def_subset_d I ω e U E W → M.mem W U) := by
-  obtain_dep ⟨T,tab,sub,cl⟩ := fillₛ lev.master_l via []
-  obtain_dep ⟨e,S,hs⟩ := spred_exists_l I Z ⟨κ,((ht κ).mp kn).1⟩ sub
+  haveₛ⟨T,tab,sub,cl⟩ := lev.master_l via []
+  haveₛ⟨e,S,hs⟩ := spred_exists_l I Z ⟨κ,((ht κ).mp kn).1⟩ sub
   refine ⟨T,e,S,tab,cl,hs,?_⟩
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
   · exact .inl yes

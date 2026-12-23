@@ -33,32 +33,32 @@ theoremₛ dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U}
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let K := ZF.models_kpi_l z
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l (kp_pair_l k) z reg.isCardinal
-  obtain_dep ⟨a₀, X₀, U₀, oa₀, lev₀, cut₀, it₀, _⟩ := fillₛ dj_lower_h_stage_l via []
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l (kp_pair_l k) z reg.isCardinal
+  haveₛ⟨a₀, X₀, U₀, oa₀, lev₀, cut₀, it₀, _⟩ := dj_lower_h_stage_l via []
   have first : Dj_club_wit_d k κ F κ a₀ := ⟨oa₀, X₀, U₀, it₀, cut₀, lev₀, (it₀.stage_l z).index⟩
   by_cases bound : ∃ δ, ∀ a, Dj_club_wit_d k κ F κ a → M.mem a δ
   · left
-    obtain_dep ⟨δ, all⟩ := bound
+    haveₛ⟨δ, all⟩ := bound
     obtainₛ J, sep := ⟪a ∈ δ | Dj_club_wit_d(κ, F, κ, a)⟫
     have row a : M.mem a J ↔ Dj_club_wit_d k κ F κ a :=
       (sep a).trans ⟨And.right, fun h => ⟨all a h, h⟩⟩
     obtainₛ b, un := ⟪⋃J⟫
     have ob := Structure.IsOrdinal.of_union k un (fun a ha => ((row a).mp ha).1)
-    obtain_dep ⟨B, lev⟩ := ja_value_exists_l K F b
-    obtain_dep ⟨W, cut, st, _⟩ := dj_stage_sup_l z (D := κ) ⟨a₀, (row a₀).mpr first⟩ un lev (by
+    haveₛ⟨B, lev⟩ := ja_value_exists_l K F b
+    haveₛ⟨W, cut, st, _⟩ := dj_stage_sup_l z (D := κ) ⟨a₀, (row a₀).mpr first⟩ un lev (by
       intro a ha
-      obtain_dep ⟨oa, Y, V, iy, cy, ly, _⟩ := (row a).mp ha
+      haveₛ⟨oa, Y, V, iy, cy, ly, _⟩ := (row a).mp ha
       balance via [])
     exact ⟨b, B, W, ob, lev, cut, by balance [dj_club_iterable_l] ,
       fun a ha i hi => (un i).mpr ⟨a, (row a).mpr ha, hi⟩⟩
   · right
-    obtain_dep ⟨W, wf, read, same⟩ := ja_union_trace_l z F
+    haveₛ⟨W, wf, read, same⟩ := ja_union_trace_l z F
     refine ⟨W, ⟨a₀, X₀, oa₀, lev₀, (it₀.stage_l z).index⟩, wf, read, fun a Y oa => ⟨same a Y oa, ?_⟩⟩
     intro lev ky wy
     have cut : Ra_cut_d F Y W := ⟨fun x xw =>
       ⟨by balance [ja_value_trans_l] , ((read x).mp xw).1⟩,
       fun x xy xf => (read x).mpr ⟨xf, a, Y, oa, lev, xy⟩⟩
-    obtain_dep ⟨b, wit, ab⟩ : ∃ b, Dj_club_wit_d k κ F κ b ∧ M.mem a b := by
+    obtain ⟨b, wit, ab⟩ : ∃ b, Dj_club_wit_d k κ F κ b ∧ M.mem a b := by
       apply Classical.byContradiction
       intro no
       obtainₛ s, succ := ⟪succₛ(a)⟫
@@ -68,7 +68,7 @@ theoremₛ dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U}
       · exact .inr (fun _ => Iff.rfl)
       · exact .inl ba
       · exact (no ⟨b, hb, ab⟩).elim
-    obtain_dep ⟨ob, B, V, ib, cb, lb, _⟩ := wit
+    haveₛ⟨ob, B, V, ib, cb, lb, _⟩ := wit
     exact ib.initial_l z (dj_initial_of_cut_l z oa ob (ob.transitive a ab) lev lb cut cb) ky
 
 /-- 每个可迭代的同谓词层都是最大层的初段。 -/
@@ -76,14 +76,14 @@ theoremₛ Dj_club_top_d.initial_l (Z : M.Models ZF) {κ F b B W a A U}
     (top : Dj_club_top_d (ZF.modelsKP Z) κ F b B W) (oa : M.IsOrdinal a)
     (lev : Ja_value_d F a A) (cut : Ra_cut_d F A U) (it : Dj_iterable_d (ZF.modelsKP Z) κ A U) :
     Dj_initial_d A U B W := by
-  obtain_dep ⟨ob, lb, cb, _, all⟩ := top
+  haveₛ⟨ob, lb, cb, _, all⟩ := top
   exact dj_initial_of_cut_l Z oa ob (all a ⟨oa, A, U, it, cut, lev, (it.stage_l Z).index⟩) lev lb cut cb
 
 theoremₛ Dj_club_top_d.unique_l (Z) {κ F b B W a A U}
     (p : Dj_club_top_d (ZF.modelsKP Z) κ F b B W) (q : Dj_club_top_d (ZF.modelsKP Z) κ F a A U) :
     b = a ∧ B = A ∧ W = U := by
-  obtain_dep ⟨ob, lb, cb, ib, top⟩ := p
-  obtain_dep ⟨oa, la, ca, ia, top'⟩ := q
+  haveₛ⟨ob, lb, cb, ib, top⟩ := p
+  haveₛ⟨oa, la, ca, ia, top'⟩ := q
   have ab := top a ⟨oa, A, U, ia, ca, la, (ia.stage_l Z).index⟩
   have ba := top' b ⟨ob, B, W, ib, cb, lb, (ib.stage_l Z).index⟩
   have eq := Z.1.eq_of_same_members b a fun x => ⟨ba x, ab x⟩
@@ -97,7 +97,7 @@ theoremₛ Dj_club_top_d.hereditary_l (Z) {ω κ F b B W x}
     (hx : Hmem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ x) :
     M.mem x B ↔ Dj_lower_d (ZF.modelsKP (ZFC.models_zf_l Z)) x := by
   let z := ZFC.models_zf_l Z
-  obtain_dep ⟨ob, lb, cb, ib, all⟩ := top
+  haveₛ⟨ob, lb, cb, ib, all⟩ := top
   refine Iff.trans ?_ (fillₛ dj_lower_club_l via []).symm
   refine ⟨fun xb => ⟨b, ob, B, W, ib, cb, lb, xb⟩, ?_⟩
   rintro ⟨a, oa, A, U, ia, ca, la, xa⟩

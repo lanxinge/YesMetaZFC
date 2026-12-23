@@ -69,7 +69,7 @@ theoremₛ dj_decode_delta_l {n} (ω θ r F E a ρ q s : Term n) :
 
 theoremₛ Dj_decode_map_d.result_l (p : Dj_decode_map_d θ E V ρ H s) :
     Dj_result_d θ V H s ∧ ∃ d X U, Rd_triple_d s d X U ∧ M.mem ρ d := by
-  obtain_dep ⟨d, _, X, _, U, _, g, _, code, lt, tx, fn, onto, rel, td, ux, test⟩ := p
+  haveₛ⟨d, _, X, _, U, _, g, _, code, lt, tx, fn, onto, rel, td, ux, test⟩ := p
   refine ⟨⟨d, X, U, g, code, tx, fn, fun x hx => (onto x hx).imp fun _ h => h.2,
     fun u v x y a b => rel u (fn.bound_l a).1 v (fn.bound_l b).1 x (fn.bound_l a).2 y (fn.bound_l b).2 a b,
     td, ?_⟩, d, X, U, code, lt⟩
@@ -85,15 +85,15 @@ theoremₛ Dj_decode_hull_d.read_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (ly 
     (h : Dj_decode_hull_d k ω E Y V ρ q H) :
     ∃ α L T, M.IsOrdinal α ∧ Ra_order_value_d V α Y L ∧
       (∀ i, M.mem i T ↔ M.mem i ρ ∨ i = q) ∧ Ra_sw_hull_d k ω V Y L T H := by
-  obtain_dep ⟨α, _, L, _, p, _, W, _, T, _, ord, wit, pair, seed, hy, read⟩ := h
+  haveₛ⟨α, _, L, _, p, _, W, _, T, _, ord, wit, pair, seed, hy, read⟩ := h
   let η := ra_order_env_l V
-  obtain_dep ⟨D, f, c, ha, hp⟩ := (rc_matrix_sat_l Z.1 ra_order_op_s η α p W).mp
+  haveₛ⟨D, f, c, ha, hp⟩ := (rc_matrix_sat_l Z.1 ra_order_op_s η α p W).mp
     ((ra_order_wit_read_l η α p W).mp wit)
   have order : Ra_order_value_d V α Y L := ⟨p, (ra_order_rec_read_l k η α p).mp ⟨W, D, f, c, ha, hp⟩, pair⟩
   have ins i : M.mem i T ↔ M.mem i ρ ∨ i = q :=
     ⟨seed.2.2 i, fun h => h.elim (seed.1 i) (fun e => e.symm ▸ seed.2.1)⟩
   have ty := ja_value_trans_l K ly
-  obtain_dep ⟨D', hull⟩ := ra_sw_hull_order_l Z hw ord order
+  haveₛ⟨D', hull⟩ := ra_sw_hull_order_l Z hw ord order
     (fun i hi => ((ins i).mp hi).elim (ry i) (fun eq => eq.symm ▸ qy))
   have eq := Z.1.eq_of_same_members H D' fun x => by
     haveₛ iff' := hull.proof_l via [(ja_value_closed_l K oa ly).1, x]

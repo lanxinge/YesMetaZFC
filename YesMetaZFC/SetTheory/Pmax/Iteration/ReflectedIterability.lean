@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.LimitExternalWellFounded
 import YesMetaZFC.SetTheory.Pmax.Iteration.LocalTheory
 import YesMetaZFC.Model.SetTheory.ProjectReflection
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_ExternalIterationSyntax
 /-! # 原迭代反证的有限参数公式 -/
@@ -120,19 +121,19 @@ theoremₛ il_history_wf_l {ω N c R α T Q G H z i b B S}
     WellFounded (smdl_structure_l I (R := S) dst.2.1).mem := by
   apply Classical.byContradiction
   intro bad
-  obtain_dep ⟨kp,_,rank,_,_,_⟩ := il_source_theory_l Z wf hw src trN theory
+  haveₛ⟨kp,_,rank,_,_,_⟩ := il_source_theory_l Z wf hw src trN theory
   have hi := (diag.model_domain i).mpr ⟨b,ib⟩
-  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
-  obtain_dep ⟨η,a,ηa,_,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
+  haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
+  haveₛ⟨η,a,ηa,_,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
     κ.property J.property src.1 kp rank zp ib dst bad
   have raw : ¬ WellFounded (fun x y : {x // M.mem x B ∧ Rd_entry_d x a S} => Rd_entry_d x.val y.val S) := by
     intro good
     let f (x : {x : (smdl_structure_l I (R := S) dst.2.1).Domain // Rd_entry_d x.val a S}) :
         {x // M.mem x B ∧ Rd_entry_d x a S} := ⟨x.val.val,x.val.property,x.property⟩
     exact window (InvImage.wf f good)
-  obtain_dep ⟨f,down⟩ := il_external_window_descent_l Z hw (ZFC.dc_l I CM hw) wf raw
+  haveₛ⟨f,down⟩ := il_external_window_descent_l Z hw (ZFC.dc_l I CM hw) wf raw
   let v : Fin 18 → M.Domain := fun k => [ω,N,c,R,κ.val,J.val,α,T,Q,G,H,z,i,b,B,S,a,f].get k
-  obtain_dep ⟨C,elem,params,ext,en,onto⟩ := countable_parameters_l M CM.1 v
+  haveₛ⟨C,elem,params,ext,en,onto⟩ := countable_parameters_l M CM.1 v
   let F := reduct C.structure_m
   have CF : F.Models ZFC := (submodel_models_l C elem CM.1 ZFC).mpr CM
   let W := ZFC.models_zf_l CF
@@ -166,12 +167,12 @@ theoremₛ il_history_wf_l {ω N c R α T Q G H z i b B S}
       (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)).mp
       (pull (φ := ψ) (il_iter_descent_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
         rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl) old)
-  obtain_dep ⟨hw',src',tr',native,uni⟩ := root'
-  obtain_dep ⟨diag',shape,hz',zc',steps',limits',iN',ib',dst',down'⟩ := hist'
+  haveₛ⟨hw',src',tr',native,uni⟩ := root'
+  haveₛ⟨diag',shape,hz',zc',steps',limits',iN',ib',dst',down'⟩ := hist'
   have wN' := native.1 0
   have kN' := native.1 1
   have jN' := native.1 2
-  obtain_dep ⟨wω',oκ',id',points',prec'⟩ := (il_ideal_native_read_l W src' tr' wN' kN' jN').mp native
+  haveₛ⟨wω',oκ',id',points',prec'⟩ := (il_ideal_native_read_l W src' tr' wN' kN' jN').mp native
   let nM : Nonempty {x // M.mem x N} := ⟨⟨ω,wN⟩⟩
   let nF : Nonempty {x // F.mem x (ρ.bound 1)} := ⟨⟨ρ.bound 0,wN'⟩⟩
   have theory' : (smdl_structure_l I' (R := ρ.bound 3) src'.1.2.1).Models Il_source_axiom_d := by
@@ -187,7 +188,7 @@ theoremₛ il_history_wf_l {ω N c R α T Q G H z i b B S}
     let η : Env (rt_model_l (ρ.bound 1) nF) 0 := ⟨Fin.elim0,g⟩
     exact (smem_formula_l I' src' nF s.formula η).mp
       ((sc_relative_sat_l tr' nF s.formula s.freeClosed η ρ (.bound 1) Fin.elim0 rfl (fun k => Fin.elim0 k)).mp after)
-  obtain_dep ⟨kp',weak',rank',covers',th',cuts'⟩ := il_source_theory_l W wfF hw' src' tr' theory'
+  haveₛ⟨kp',weak',rank',covers',th',cuts'⟩ := il_source_theory_l W wfF hw' src' tr' theory'
   have u' := (il_uniform_mem_iff_l W src' tr' kN').mp uni
   have good := il_external_history_wf_l CF wfF en onto hw' src' tr'
     kp' weak' rank' covers' cuts' th' wω' ⟨ρ.bound 4,kN'⟩ ⟨ρ.bound 5,jN'⟩ oκ' id' points' prec' u'

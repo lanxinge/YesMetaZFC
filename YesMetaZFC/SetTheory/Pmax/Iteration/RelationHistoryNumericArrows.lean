@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationCoordinateTrace
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationGenericRecode
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationUltrapowerSyntax
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryNumericRows
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationSuccessorCopy
 /-! # 原后继在任意源与末行换码下保持 -/
@@ -27,7 +28,7 @@ theoremₛ il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H}
   haveₛ kY := map.native_models_l via []
   have ext : Rf_ext_d I Y S := fun x hx y hy h => congrArg Subtype.val
     (kY.1.eq_of_same_members (⟨x,hx⟩ : P.Domain) ⟨y,hy⟩ (fun z => h z.val z.property))
-  obtain_dep ⟨p,r,rq,hX,pos,order,g⟩ := il_pos_generic_read_l Z src kx
+  haveₛ⟨p,r,rq,hX,pos,order,g⟩ := il_pos_generic_read_l Z src kx
     (by chaseₛ) (by chaseₛ) h
   chaseₛ [bij, p.property] at p.val as ⟨v,vY,pv⟩
   let a : P.Domain := ⟨v,vY⟩
@@ -39,8 +40,8 @@ theoremₛ il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H}
   have mapped : Formula.satisfies ξ φ ↔ Formula.satisfies η φ := by transferₛ along π
   have pc := (id_pos_carrier_sat_l η (.bound 2) (.bound 1) .newest).mp
     (mapped.mp ((id_pos_carrier_sat_l ξ (.bound 2) (.bound 1) .newest).mpr pos))
-  obtain_dep ⟨r',order',_,_⟩ := id_quotient_order_l kY a
-  obtain_dep ⟨H',hY,read,paired,lift⟩ := il_ideal_generic_iso_l Z hw src dst map bij kk jj ext hX p r pos order g
+  haveₛ⟨r',order',_,_⟩ := id_quotient_order_l kY a
+  haveₛ⟨H',hY,read,paired,lift⟩ := il_ideal_generic_iso_l Z hw src dst map bij kk jj ext hX p r pos order g
   have gen := (il_pos_generic_iff_l Z dst ⟨τ,by chaseₛ⟩
     ⟨K,by chaseₛ⟩ a r' order').mpr ⟨hY,pc,by balance [lift]⟩
   exact ⟨a.val,H',gen,read,paired⟩
@@ -58,8 +59,8 @@ theoremₛ il_succ_recode_l
       (∀ y, M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y π) ∧
       ∀ x' y', Rd_entry_d x' y' j₁ ↔
         ∃ x y, Rd_entry_d x x' π ∧ Rd_entry_d x y j₀ ∧ Rd_entry_d y y' σ := by
-  obtain_dep ⟨_,oldArrow⟩ := h.arrow_l Z
-  obtain_dep ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,_,νbij,νelem,oldComp⟩ := h
+  haveₛ⟨_,oldArrow⟩ := h.arrow_l Z
+  haveₛ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,_,νbij,νelem,oldComp⟩ := h
   chaseₛ as κX : M.mem κ X
   chaseₛ as τY : M.mem τ Y
   haveₛ kY := map.native_models_l via []
@@ -68,45 +69,45 @@ theoremₛ il_succ_recode_l
   have extY := map.extensional_l Z hw src dst ext
   haveₛ thY := th.map_l via []
   have unY := il_uniform_image_l Z hw src dst ext extY map kk un
-  obtain_dep ⟨ft,bd,ot,old,read,oldUlt⟩ := fillₛ il_rel_ultra_read_l via []
-  obtain_dep ⟨q',H',gen',filterImg,paired⟩ := fillₛ il_pos_generic_recode_l via []
-  obtain_dep ⟨D,u,cut,fu,idu⟩ := il_domain_coordinates_l Z (κ := τ) dst
-  obtain_dep ⟨b,fb,onto,bpi⟩ := fillₛ il_coordinate_map_l via [fn0_function_l kp ft]
+  haveₛ⟨ft,bd,ot,old,read,oldUlt⟩ := il_rel_ultra_read_l via []
+  haveₛ⟨q',H',gen',filterImg,paired⟩ := il_pos_generic_recode_l via []
+  haveₛ⟨D,u,cut,fu,idu⟩ := il_domain_coordinates_l Z (κ := τ) dst
+  haveₛ⟨b,fb,onto,bpi⟩ := il_coordinate_map_l via [fn0_function_l kp ft]
   have chart s x y z (sx : Rd_entry_d s x t) (sy : Rd_entry_d s y b) (yz : Rd_entry_d y z u) : Rd_entry_d x z π :=
     ((idu y z).mp yz).2 ▸ bpi s x y sx sy
   have ud s y (sy : Rd_entry_d s y u) : Rd_entry_d y τ S := by
     obtain ⟨hs,rfl⟩ := (idu s y).mp sy
     exact (cut s).mp hs
   have uonto y (hy : Rd_entry_d y τ S) : ∃ s, Rd_entry_d s y u := ⟨y,(idu y y).mpr ⟨(cut y).mpr hy,rfl⟩⟩
-  obtain_dep ⟨A',U',sets,ultra,traces,meas⟩ := il_trace_recode_l Z bij
+  haveₛ⟨A',U',sets,ultra,traces,meas⟩ := il_trace_recode_l Z bij
     (fun _ _ _ _ xx aa => map.relation_l I Z hw src dst xx aa) ft fu (fn0_of_function_l kp fb)
     (fun x hx => (onto x hx).imp fun _ h => h.2)
     chart gen.2.1 gen'.2.1 paired power.2.2.2.1 read old
   let N := smdl_structure_l I (R := S) dst.2.1
   let l : N.Domain := ⟨τ,τY⟩
-  obtain_dep ⟨G,family,all⟩ := smdl_function_family_l Z dst extY l fu ud
+  haveₛ⟨G,family,all⟩ := smdl_function_family_l Z dst extY l fu ud
   let ξ : Env N 0 := ⟨Fin.elim0,fun _ => l⟩
-  obtain_dep ⟨Y₀,g,gg,_⟩ := sc_constant_raw_l kY.1 ξ (thY.algebra dst.2.1 ξ) l l
+  haveₛ⟨Y₀,g,gg,_⟩ := sc_constant_raw_l kY.1 ξ (thY.algebra dst.2.1 ξ) l l
   have ne : ∃ g, M.mem g G := (all Y₀ g gg).imp fun _ h => h.1
-  obtain_dep ⟨a',p',B',T',model⟩ := rp_model_exists_l I Z ultra.base (fun g hg => ((family g).mp hg).1) ne S
-  obtain_dep ⟨j',elem,rows⟩ := rc_constant_embedding_l Z hw dst extY thY l unY fu ud sets ultra family model
+  haveₛ⟨a',p',B',T',model⟩ := rp_model_exists_l I Z ultra.base (fun g hg => ((family g).mp hg).1) ne S
+  haveₛ⟨j',elem,rows⟩ := rc_constant_embedding_l Z hw dst extY thY l unY fu ud sets ultra family model
   have repr := (rc_family_native_l I dst.2.1 kY.1 l fu).mpr family
   have power' : Il_rel_ultra_d I ω d Y S τ H' D u A' U' a' G p' B' T' j' :=
     ⟨fu,ud,uonto,sets,ultra,traces,repr,model,elem,rows⟩
-  obtain_dep ⟨_,_,_,_,_,newUlt⟩ := fillₛ il_rel_ultra_read_l via [τY]
-  obtain_dep ⟨_,e,_,eb,ee,_,_,comm⟩ := il_rel_ult_iso_l Z hw src dst map bij kk ext ft fu bd ud ot uonto fb onto
+  haveₛ⟨_,_,_,_,_,newUlt⟩ := il_rel_ultra_read_l via [τY]
+  haveₛ⟨_,e,_,eb,ee,_,_,comm⟩ := il_rel_ult_iso_l Z hw src dst map bij kk ext ft fu bd ud ot uonto fb onto
     (fun s s' x x' ss sx s'x' => chart s x s' x' sx ss s'x') old.base ultra.base meas oldUlt newUlt
   obtainₛ e₀, e₀b, e₀' := ⟪invₛ(e)⟫
   have e₀e := smap_of_iso_l I Z hw model.code oldUlt.model.code e₀b (fun x y s t xs yt =>
     (ee.relation_l I Z hw oldUlt.model.code model.code ((e₀' x s).mp xs) ((e₀' y t).mp yt)).symm)
-  obtain_dep ⟨f,fe,fs⟩ := smap_comp_l I Z e₀e νelem
-  obtain_dep ⟨ν',ν'e,ν's⟩ := smap_comp_l I Z fe out
+  haveₛ⟨f,fe,fs⟩ := smap_comp_l I Z e₀e νelem
+  haveₛ⟨ν',ν'e,ν's⟩ := smap_comp_l I Z fe out
   have surj y (hy : M.mem y B₁) : ∃ x, M.mem x B' ∧ Rd_entry_d x y ν' := by
-    obtain_dep ⟨z,hz,zy⟩ := outBij.2 y hy
-    obtain_dep ⟨u,hu,uz⟩ := νbij.2 z hz
-    obtain_dep ⟨x,hx,xu⟩ := e₀b.2 u hu
+    haveₛ⟨z,hz,zy⟩ := outBij.2 y hy
+    haveₛ⟨u,hu,uz⟩ := νbij.2 z hz
+    haveₛ⟨x,hx,xu⟩ := e₀b.2 u hu
     exact ⟨x,hx,(ν's x y).mpr ⟨hx,z,(fs x z).mpr ⟨hx,u,xu,uz⟩,zy⟩⟩
-  obtain_dep ⟨j₁,je,jc⟩ := it_comp_elementary_l Z elem ν'e
+  haveₛ⟨j₁,je,jc⟩ := it_comp_elementary_l Z elem ν'e
   have square x x' y y' (xx : Rd_entry_d x x' π) (xy : Rd_entry_d x y j₀) (yy : Rd_entry_d y y' σ) :
       Rd_entry_d x' y' j₁ := by
     chaseₛ
@@ -150,9 +151,9 @@ theoremₛ il_arrow_copy_l {ω c X R a Y d P S b Q π f σ}
     (pi : M.IsSetBijectionFromTo I π X P) (em : Smap_d I ω c d X P π)
     (map : Smap_d I ω c a X Y f) (out : Smap_d I ω a b Y Q σ) :
     ∃ l, Smap_d I ω d b P Q l ∧ Il_arrow_copy_d π f σ l := by
-  obtain_dep ⟨u,ue,us⟩ := fillₛ il_recode_inverse_l via []
-  obtain_dep ⟨g,eg,gs⟩ := smap_comp_l I Z ue map
-  obtain_dep ⟨l,el,ls⟩ := smap_comp_l I Z eg out
+  haveₛ⟨u,ue,us⟩ := il_recode_inverse_l via []
+  haveₛ⟨g,eg,gs⟩ := smap_comp_l I Z ue map
+  haveₛ⟨l,el,ls⟩ := smap_comp_l I Z eg out
   refine ⟨l,el,el.1.1.1.1,fun x y => (ls x y).trans ⟨?_,?_⟩⟩
   · chaseₛ
   · chaseₛ
@@ -184,26 +185,26 @@ theoremₛ il_history_recode_arrows_l {ω α T Q G E N}
   let φ : BinarySchema 2 := {code := closedₛ set! (l r E G) ⟪⌜il_recode_edge_m⌝ₚ(E, G, r, l)⟫}
   have spec r l : φ.denote ρ r l ↔ Il_recode_edge_d E G r l := readₛ il_recode_edge_sat_l Z.1 ..
   have total r (rT : M.mem r T) : ∃ l, φ.denote ρ r l := by
-    obtain_dep ⟨i,j,ij⟩ := diag.order.relation r rT
+    haveₛ⟨i,j,ij⟩ := diag.order.relation r rT
     obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,ij,rT⟩
-    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
-    obtain_dep ⟨a,Y,V,ja,tgt⟩ := diag.model_l Z jα
-    obtain_dep ⟨p,ip⟩ := (rows.archive_domain i).mp iα
-    obtain_dep ⟨q,jq⟩ := (rows.archive_domain j).mp jα
-    obtain_dep ⟨d,P,S,π,pc,src',pi,em⟩ := rows.read i p c X R ip ic src
-    obtain_dep ⟨b,Q',T',σ,qb,_,_,out⟩ := rows.read j q a Y V jq ja tgt
-    obtain_dep ⟨f,rf⟩ := (diag.map_domain r).mp rT
+    haveₛ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
+    haveₛ⟨a,Y,V,ja,tgt⟩ := diag.model_l Z jα
+    haveₛ⟨p,ip⟩ := (rows.archive_domain i).mp iα
+    haveₛ⟨q,jq⟩ := (rows.archive_domain j).mp jα
+    haveₛ⟨d,P,S,π,pc,src',pi,em⟩ := rows.read i p c X R ip ic src
+    haveₛ⟨b,Q',T',σ,qb,_,_,out⟩ := rows.read j q a Y V jq ja tgt
+    haveₛ⟨f,rf⟩ := (diag.map_domain r).mp rT
     haveₛ map := diag.elementary .. ⟨r,ij,rf⟩ ic ja src tgt
-    obtain_dep ⟨l,_,copy⟩ := il_arrow_copy_l Z hw src src' pi em map out
+    haveₛ⟨l,_,copy⟩ := il_arrow_copy_l Z hw src src' pi em map out
     exact ⟨l,(spec r l).mpr ⟨i,j,f,p,q,d,b,π,σ,ij,rf,ip,jq,pc,qb,copy⟩⟩
-  obtain_dep ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ T total
-  obtain_dep ⟨K,fn,read⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := T) (Y := W) collect
+  haveₛ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ T total
+  haveₛ⟨K,fn,read⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := T) (Y := W) collect
   refine ⟨K,fn.1,fn.2.1,fun i j f p q c d π σ l old ip jq pc qd new => ?_⟩
-  obtain_dep ⟨r,pair,rf⟩ := old
-  obtain_dep ⟨s,code,sl⟩ := new
+  haveₛ⟨r,pair,rf⟩ := old
+  haveₛ⟨s,code,sl⟩ := new
   have sr := kpair_unique_l M Z.1 code pair
   subst s
-  obtain_dep ⟨i',j',f',p',q',c',d',π',σ',pair',rf',ip',jq',pc',qd',test⟩ := (spec r l).mp (read r l sl)
+  haveₛ⟨i',j',f',p',q',c',d',π',σ',pair',rf',ip',jq',pc',qd',test⟩ := (spec r l).mp (read r l sl)
   chaseₛ [rows.archives, diag.map_function]
 
 end YesMetaZFC.SetTheory.Pmax

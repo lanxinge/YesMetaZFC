@@ -124,7 +124,7 @@ private theoremₛ ka_projection_trace_move_l {ω X c R Y d S j P Q F T U B P' Q
   refine ⟨⟨?_,?_⟩,branch⟩
   · intro xb
     have xy := trY B' (by chaseₛ) x xb
-    obtain_dep ⟨q,_,p⟩ := (sat x xy).2.mp xb
+    haveₛ⟨q,_,p⟩ := (sat x xy).2.mp xb
     exact ⟨xy,(same x).mp ⟨q,(mh_branch_iff_l Z hw fp').mp p⟩⟩
   · rintro ⟨xy,p⟩
     exact (sat x xy).2.mpr (branch xy ((same x).mpr p))
@@ -144,7 +144,7 @@ theoremₛ ka_parameter_move_l {ω X c R Y d S j P Q F G T U B P' Q' F' G' T' U'
       (Tp_projection_d I ω ω Q' G' U' x ↔ Tp_projection_d I ω ω Q G U x) ∧
       (M.mem x B' ↔ M.mem x Y ∧ Tp_projection_d I ω ω P F T x) ∧
       (M.mem x Y → Tp_projection_d I ω ω P' F' T' x → ∃ q, M.mem q Y ∧ Mh_branch_d ω P' T' x q) := by
-  obtain_dep ⟨D,α,H,dX,aX,hX,rank⟩ := rank
+  haveₛ⟨D,α,H,dX,aX,hX,rank⟩ := rank
   have same := ka_paired_projection_move_l Z hw trX trY src dst map ww pp qq tt uu fp fq fp' fq' dX aX hX rank cover
   have exactTrace := ka_projection_trace_move_l Z hw trX trY src dst map ww pp qq tt uu bb fp' fq'
     (fun x hx real => (cover x (fn0_function_l kp real)).elim (fun p => .inl (capturePos x hx p)) (fun n => .inr (captureNeg x hx n)))

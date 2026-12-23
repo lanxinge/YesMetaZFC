@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Truth.ClosedReading
 import YesMetaZFC.Model.Forcing.Truth.CountableGeneric
 import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在弱地面中用实际规范名字表达某泛型扩张的真值 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -109,7 +110,7 @@ theoremₛ some_check_forces_sat_l (ext) .. (ρ φ fc a B R z) :
     simp only [Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq ext,
       entry_sat_l M ext,ck_force_at_sat_l ext _ φ fc,rt_lift_eval_l]
     rfl
-  exact ⟨fun ⟨v,hv,h⟩ => by obtain_dep ⟨qn,qb,qp,h⟩ := (body v).mp h; exact_pack ⟨v 0,hv 0,qn,v 1,v 2,hv 1,hv 2,qb,qp,h⟩,
+  exact ⟨fun ⟨v,hv,h⟩ => by haveₛ⟨qn,qb,qp,h⟩ := (body v).mp h; exact_pack ⟨v 0,hv 0,qn,v 1,v 2,hv 1,hv 2,qb,qp,h⟩,
     fun ⟨q,hq,qn,b,p,hb,hp,qb,qp,h⟩ => let v (i : Fin 3) : M.Domain := [q,b,p].get i
       ⟨v, by rowₛ, (body v).mpr ⟨qn,qb,qp,h⟩⟩⟩
 
@@ -127,7 +128,7 @@ theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
       (checks : ∀ i, Check_d M b (v i) (t i)) :
       (∃ p, U p ∧ Forces_d M B R z φ ⟨t,fun _ => B⟩ p) ↔
         Formula.satisfies ⟨e ∘ v,fun _ => e B⟩ φ := by
-    obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hb B
+    haveₛ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hb B
     let σ : Env M n := ⟨t,fun _ => s⟩
     let η : Env (ext_structure_l N U) n := ⟨e ∘ v,fun _ => e B⟩
     have values : Val_env_d (E := ext_structure_l N U) (fun t x => Val_d M B U t x.val) σ η := by
@@ -144,12 +145,12 @@ theoremₛ check_forces_generic_l {B R z} (O : Cond_order_d M B R z)
     have pU := g.upward q p qU hp qp
     balance via []
   · intro truth
-    obtain_dep ⟨b,bU⟩ := g.inhabited
+    haveₛ⟨b,bU⟩ := g.inhabited
     have hb := (g.proper b bU).1
-    obtain_dep ⟨t,checks⟩ := Classical.axiomOfChoice (fun i : Fin n =>
+    haveₛ⟨t,checks⟩ := Classical.axiomOfChoice (fun i : Fin n =>
       (check_weak_l M kp sep (mem_ind_of_wf_l wf) hb (v i)).imp fun _ h => h.1)
-    obtain_dep ⟨p,pU,forced⟩ := (read hb bU t checks).mpr truth
-    obtain_dep ⟨q,qU,qb,qp⟩ := g.directed b p bU pU
+    haveₛ⟨p,pU,forced⟩ := (read hb bU t checks).mpr truth
+    haveₛ⟨q,qU,qb,qp⟩ := g.directed b p bU pU
     have hq := g.proper q qU
     exact_pack ⟨q,qU,hq.1,hq.2,b,p,hb,(g.proper p pU).1,qb,qp,t,checks,forced⟩
 
@@ -167,9 +168,9 @@ theoremₛ some_check_forces_l .. (O)
   let N := name_domain_l M wf (ground_setlike_l M) B empty
   constructor
   · rintro ⟨q,hq⟩
-    obtain_dep ⟨U,g,qU⟩ := fillₛ internal_generic_l via [hq.1, hq.2.1]
+    haveₛ⟨U,g,qU⟩ := internal_generic_l via [hq.1, hq.2.1]
     have old a : Ext_l N U (ground_map_l M wf a) := by
-      obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hq.1 a
+      haveₛ⟨s,hs,_,_⟩ := check_weak_l M kp sep (mem_ind_of_wf_l wf) hq.1 a
       exact (ext_iff_l M wf (ground_setlike_l M) B empty U _).mpr
         ⟨s,by balance [check_ground_val_l, hq.1]⟩
     let e (a : M.Domain) : (ext_structure_l N U).Domain := ⟨ground_map_l M wf a,old a⟩

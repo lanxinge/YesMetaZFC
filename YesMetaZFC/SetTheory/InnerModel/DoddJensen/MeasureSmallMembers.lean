@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureEnumeration
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverCutoff
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHullBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 层内临界点枚举给出 K 中的遗传大小界
 -/
@@ -19,10 +20,9 @@ local_alias "I" => kp_pair_l k
 theoremₛ Dj_iterable_d.small_member_l {x} (hw : M.IsOmega ω) (wk : M.mem ω κ)
     (it : Dj_iterable_d k κ X U) (en : Ra_enumerable_d κ X) (xx : M.mem x X) :
     Dj_small_d k ω κ x := by
-  obtain_dep ⟨T, g, _, tr, xt, gx, fn, onto⟩ := en x xx
-  obtain_dep ⟨a, oa, lx⟩ := (it.stage_l Z).level
-  obtain_dep ⟨A, H, Y, W, j, b, u, cut, core, _, ug, ly, _, sub, gen⟩ :=
-    it.critical_core_l Z hw oa lx gx
+  haveₛ⟨T, g, _, tr, xt, gx, fn, onto⟩ := en x xx
+  haveₛ⟨a, oa, lx⟩ := (it.stage_l Z).level
+  haveₛ⟨A, H, Y, W, j, b, u, cut, core, _, ug, ly, _, sub, gen⟩ := it.critical_core_l Z hw oa lx gx
   haveₛ small := sub.critical_small_l via []
   haveₛ lev := ja_value_trace_l via [K]
   have gh := core.range.1.1.output_mem_of_pairMember ug
@@ -31,16 +31,16 @@ theoremₛ Dj_iterable_d.small_member_l {x} (hw : M.IsOmega ω) (wk : M.mem ω �
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have inside : M.MemberSubset T H := by
     intro v vt
-    obtain_dep ⟨i, iv⟩ := onto v vt
+    haveₛ⟨i, iv⟩ := onto v vt
     let ρ := envₛ[i, g]
     have read y : φ.denote ρ y ↔ Rd_entry_d i y g := readₛ rd_entry0_sat_l Z.1 ..
     have ih := core.range.1.1.output_mem_of_pairMember (core.fixed i (fn.bound_l iv).1)
     have vx := (rd_entry_transitive_l (ja_value_trans_l K lx) gx iv).2
-    obtain_dep ⟨y, yh, _, iy⟩ := core.witness_l Z hw oa lev φ ρ (by rowₛ)
+    haveₛ⟨y, yh, _, iy⟩ := core.witness_l Z hw oa lev φ ρ (by rowₛ)
       vx ((read v).mpr iv)
     exact (fn0_function_l k fn).1.2 i y v ((read y).mp iy) iv ▸ yh
-  obtain_dep ⟨F, iso, _, _⟩ := core.collapse
-  obtain_dep ⟨y, yy, xy⟩ := iso.function.2.1 x (inside x xt)
+  haveₛ⟨F, iso, _, _⟩ := core.collapse
+  haveₛ⟨y, yy, xy⟩ := iso.function.2.1 x (inside x xt)
   have ty := ja_value_trans_l K ly
   haveₛ eq := mc_fixed_transitive_l via [K, iso.toMc_map_d.canonical_l K ty xy]
   have xY : M.mem x Y := eq.symm ▸ yy

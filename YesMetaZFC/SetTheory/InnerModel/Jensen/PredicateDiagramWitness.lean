@@ -33,12 +33,12 @@ theoremₛ rdg_code_exists_l (k : M.Models KP) (cl : Rd_closed_d N₀)
     (xn : M.mem X N₀) (an : M.mem A N₀) (un : M.mem U N₀) (qn : M.mem Q N₀)
     (tn : M.mem T N₀) (dn : M.mem δ N₀) (pn : M.mem p N₀) :
     ∃ e, M.mem e N₀ ∧ Rdg_code_d N₀ e X A U Q T δ p := by
-  obtain_dep ⟨u,ux,xa⟩ := cl.pair_l k xn an
-  obtain_dep ⟨v,vx,uq⟩ := cl.pair_l k un qn
-  obtain_dep ⟨d,dx,dp⟩ := cl.pair_l k dn pn
-  obtain_dep ⟨w,wx,tw⟩ := cl.pair_l k tn dx
-  obtain_dep ⟨s,sx,vw⟩ := cl.pair_l k vx wx
-  obtain_dep ⟨e,ex,us⟩ := cl.pair_l k ux sx
+  haveₛ⟨u,ux,xa⟩ := cl.pair_l k xn an
+  haveₛ⟨v,vx,uq⟩ := cl.pair_l k un qn
+  haveₛ⟨d,dx,dp⟩ := cl.pair_l k dn pn
+  haveₛ⟨w,wx,tw⟩ := cl.pair_l k tn dx
+  haveₛ⟨s,sx,vw⟩ := cl.pair_l k vx wx
+  haveₛ⟨e,ex,us⟩ := cl.pair_l k ux sx
   balance via []
 
 variable (l : M.Models KP) in

@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryNumericRank
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRankBound
 import YesMetaZFC.SetTheory.Pmax.Condition.HistoryIterability
 import YesMetaZFC.Model.SetTheory.Relations.NumericFormula
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryHeight
 /-! # 原迭代末行的实际序数关系 -/
@@ -56,7 +57,7 @@ theoremₛ il_height_edges_exists_l {ω X R g} (inj : M.IsSetInjectionFromTo I g
     code := closedₛ[il_height_edge0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] set! (b a X R g) ⟪⌜il_height_edge0_m⌝ₚ(X, R, g, a, b)⟫
     delta0 := deltaₛ il_height_edge0_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [X,R,g].get i,fun _ => X⟩
-  obtain_dep ⟨O,read⟩ := rw_rel_exists_l K φ ρ ω
+  haveₛ⟨O,read⟩ := rw_rel_exists_l K φ ρ ω
   refine ⟨O,(co_inj0_iff_l K).mpr inj,read.bounded_l,fun a aω b bω => ?_⟩
   have sat : φ.toBinarySchema.denote ρ a b ↔ Il_height_edge0_d K X R g a b :=
     readₛ il_height_edge0_sat_l K _ (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
@@ -69,7 +70,7 @@ theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
   classical
   have inj := (co_inj0_iff_l K).mp h.1
   intro A sub ne
-  obtain_dep ⟨a,aA⟩ := ne
+  haveₛ⟨a,aA⟩ := ne
   let N := smdl_structure_l I (R := R) m.2.1
   have minimum (x : N.Domain) : ∀ a, M.mem a A → Rd_entry_d x.val a g →
       ∃ b, M.mem b A ∧ ∀ t, M.mem t A → ¬ Rd_entry_d t b O := by
@@ -77,16 +78,16 @@ theoremₛ Il_height_edges0_d.wf_l {ω c X R g O}
     | h x ih =>
       intro a aA xa
       by_cases e : ∃ t, M.mem t A ∧ Rd_entry_d t a O
-      · obtain_dep ⟨t,tA,ta⟩ := e
-        obtain_dep ⟨u,uX,v,vX,ut,va,uv,_,_⟩ := (h.2.2 t (sub t tA) a (sub a aA)).mp ta
+      · haveₛ⟨t,tA,ta⟩ := e
+        haveₛ⟨u,uX,v,vX,ut,va,uv,_,_⟩ := (h.2.2 t (sub t tA) a (sub a aA)).mp ta
         chaseₛ as ux : Rd_entry_d u x.val R
         exact ih ⟨u,uX⟩ ux t tA ut
       · exact ⟨a,aA,fun t tA ta => e ⟨t,tA,ta⟩⟩
   by_cases e : ∃ x, M.mem x X ∧ Rd_entry_d x a g
-  · obtain_dep ⟨x,xX,xa⟩ := e
+  · haveₛ⟨x,xX,xa⟩ := e
     exact minimum ⟨x,xX⟩ a aA xa
   · refine ⟨a,aA,fun t tA ta => ?_⟩
-    obtain_dep ⟨_,_,x,xX,_,xa,_,_,_⟩ := (h.2.2 t (sub t tA) a (sub a aA)).mp ta
+    haveₛ⟨_,_,x,xX,_,xa,_,_,_⟩ := (h.2.2 t (sub t tA) a (sub a aA)).mp ta
     exact e ⟨x,xX,xa⟩
 
 /-- 在真实载体点上，有界序数读法与原行的内部序数公式一致。 -/
@@ -121,8 +122,8 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
   have rel {a u} (au : Rd_entry_d a u h) : ∃ x, Rd_entry_d a x π ∧ Rd_entry_d x u g := by
     exact ((read a u).mp ((hR.2 a u).mp au).2).2
   refine ⟨h,fn0_of_function_l K hFn,fun a b u v au bv => ?_⟩
-  obtain_dep ⟨x,ax,xu⟩ := rel au
-  obtain_dep ⟨y,by',yv⟩ := rel bv
+  haveₛ⟨x,ax,xu⟩ := rel au
+  haveₛ⟨y,by',yv⟩ := rel bv
   chaseₛ as xY : M.mem x Y
   chaseₛ as yY : M.mem y Y
   have read' := edges.2.2 u (by chaseₛ) v (by chaseₛ)
@@ -130,7 +131,7 @@ theoremₛ Il_height_edges0_d.transport_l (Z : M.Models ZF) {ω c d X R Y S π g
   chaseₛ as mem : Structure.PairMember (kp_pair_l K) a b R ↔ M.mem a b
   constructor
   · intro uv
-    obtain_dep ⟨x',_,y',_,xu',yv',xy',_,_⟩ := read'.mp uv
+    haveₛ⟨x',_,y',_,xu',yv',xy',_,_⟩ := read'.mp uv
     have inj := (co_inj0_iff_l K).mp edges.1
     chaseₛ
   · intro ab
@@ -199,7 +200,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theoremₛ Il_height_cols_d.edge_bound_l (kp : M.Models KP) {v : Fin 22 → M.Domain}
     (h : Il_height_cols_d kp v) : Rw_bound_d (v 1) (v 20) := by
-  obtain_dep ⟨_,_,_,_,_,_,Y,_,R,_,_,edges⟩ := h
+  haveₛ⟨_,_,_,_,_,_,Y,_,R,_,_,edges⟩ := h
   exact edges.2.1
 
 /-- 接受的档案逐一回读原后继滤子、极限覆盖和末行。普通可迭代性排除其数字边下降。 -/
@@ -210,8 +211,8 @@ theoremₛ Il_height_cols_d.wf_l {P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
     (codes : Scode_d I (v 1) (v 3)) (h : Il_height_cols_d K v)
     (bound : ∀ j, M.mem j (v 4) → j = Ω ∨ M.mem j Ω)
     (iterable : Co_iterable_d Z (v 1) Ω (v 8) (v 21) (v 9) (v 10)) : Wf_rel_d (v 1) (v 20) := by
-  obtain_dep ⟨_,_,zc,_,hist,last,Y,_,S,_,m,edges⟩ := h
-  obtain_dep ⟨diag,lin,steps,limits⟩ := hist.read_l Z hw zc root kx prod ops codes
+  haveₛ⟨_,_,zc,_,hist,last,Y,_,S,_,m,edges⟩ := h
+  haveₛ⟨diag,lin,steps,limits⟩ := hist.read_l Z hw zc root kx prod ops codes
   balance [edges.wf_l, iterable, Iff.mp, smdl0_iff_l]
 
 /-- 固定的地面根、语法表及阶段长足以把任何接受档案送进同一个普通可迭代性定理。 -/
@@ -223,7 +224,7 @@ theoremₛ Il_height_cols_d.fixed_wf_l {ω L C α z κ J i c P Ω X R} {v}
     Wf_rel_d ω (v 20) := by
   have eq : v 1 = ω ∧ v 2 = L ∧ v 3 = C ∧ v 4 = α ∧ v 8 = z ∧ v 9 = κ ∧ v 10 = J ∧ v 17 = i ∧ v 21 = c := by
     simpa only [il_height_slots_m,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true] using agree
-  obtain_dep ⟨h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,_,h₂₁⟩ := eq
+  haveₛ⟨h₁,h₂,h₃,h₄,h₈,h₉,h₁₀,_,h₂₁⟩ := eq
   have root' : Smdl_d I (v 21) X R := h₂₁.symm ▸ root
   have kx' : (smdl_structure_l I (R := R) root'.2.1).Models KP := kx
   have prod' : M.IsCartesianProduct I P (v 1) (v 1) := by simpa only [h₁] using prod
@@ -257,34 +258,33 @@ theoremₛ il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ
       Il_recode_node_d I' ω Q E N i d Y S p d' Y' S' π ∧ Il_height_cols_d K' v ∧
       (∀ j, M.mem (v j) V₁) ∧ (∀ q ∈ il_height_slots_m ω L C α z κ J i c, v q.1 = q.2) ∧
       v 18 = d' ∧ Il_height_edges0_d K' ω Y' S' (v 19) (v 20) := by
-  obtain_dep ⟨E,N,G',H',C',rows,_,new,root',steps',limits',TV,NV,GV,HV,CV,cap⟩ :=
-    (fillₛ il_history_numeric_rank_l via [])
-  obtain_dep ⟨b,Y₀,S₀,p,d',Y',S',π,row⟩ := rows.toIl_recode_rows_d.node_l Z' diag end'.predecessor_mem
+  haveₛ⟨E,N,G',H',C',rows,_,new,root',steps',limits',TV,NV,GV,HV,CV,cap⟩ := il_history_numeric_rank_l via []
+  haveₛ⟨b,Y₀,S₀,p,d',Y',S',π,row⟩ := rows.toIl_recode_rows_d.node_l Z' diag end'.predecessor_mem
   have eq := diag.model_function.2 i b d row.old_entry last
   subst b
-  obtain_dep ⟨ey,es⟩ := smdl_unique_l I' row.old_model dst
+  haveₛ⟨ey,es⟩ := smdl_unique_l I' row.old_model dst
   subst Y₀ S₀
   obtain ⟨g,inj⟩ : M.CardinalLessOrEqual I' Y' ω := by
-    obtain_dep ⟨atRoot,small⟩ := fillₛ rows.bounds via [row.archive, row.code, row.new_model]
+    haveₛ⟨atRoot,small⟩ := rows.bounds via [row.archive, row.code, row.new_model]
     by_cases e : i = z
     · have cd : c = d := diag.model_function.2 z c d root (e ▸ last)
       have xd : c = d' := cd.trans (atRoot e).1
-      obtain_dep ⟨ex,_⟩ := smdl_unique_l I' src (xd ▸ row.new_model)
+      haveₛ⟨ex,_⟩ := smdl_unique_l I' src (xd ▸ row.new_model)
       balance [ex]
     · exact ZF.exists_inclusionInjection Z' I' (small e)
-  obtain_dep ⟨O,edges⟩ := il_height_edges_exists_l K' (R := S') inj
+  haveₛ⟨O,edges⟩ := il_height_edges_exists_l K' (R := S') inj
   have tr := v_transitive_l I' rank
   have dV := (rd_entry_transitive_l tr NV row.new_entry).2
-  obtain_dep ⟨C₀,C₀V,cc,ww⟩ := v_joint_bound_l I' rank CV wV
+  haveₛ⟨C₀,C₀V,cc,ww⟩ := v_joint_bound_l I' rank CV wV
   have gV := v_relation_mem_l I' rank lim C₀V (fun q hq => by
-    obtain_dep ⟨a,b,tag⟩ := inj.1.1.1 q hq
+    haveₛ⟨a,b,tag⟩ := inj.1.1.1 q hq
     have ab : Rd_entry_d a b g := ⟨q,tag,hq⟩
     exact ⟨a,by balance [cc, cap, row.new_entry, row.new_model, inj.1.input_mem_of_pairMember] ,
       b,ww b (by chaseₛ),tag⟩)
   haveₛ OV := v_relation_mem_l via [edges.2.1]
-  obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := fillₛ il_history0_rank_l via []
+  haveₛ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := il_history0_rank_l via []
   haveₛ low := ZF.v_mono_l via [Z', lim₀.1.transitive.memberSubset νμ]
-  obtain_dep ⟨yU,sU⟩ := row.new_model.1.mem_l M (v_transitive_l I' rank₀) (low d' dV)
+  haveₛ⟨yU,sU⟩ := row.new_model.1.mem_l M (v_transitive_l I' rank₀) (low d' dV)
   let v : Fin 22 → M.Domain := fun j => [U₀,ω,L,C,α,T,N,G',z,κ,J,H',D,W,A,U,B,i,d',g,O,c].get j
   have cols : Il_height_cols_d K' v :=
     ⟨zα,empty,root',end',hist,row.new_entry,Y',yU,S',sU,(smdl0_iff_l K').mpr row.new_model,edges⟩

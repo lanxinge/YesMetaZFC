@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}} {B R z F : M.Domain}
 theoremₛ nmap_identity_l (hZF : M.Models ZF)
     (hF : ∀ b c, Entry_d M b c F ↔ M.mem b B ∧ c = b) {x} (hx : Name_d M B x) : Nmap_d M F x x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨S, hx, hS⟩ := hx
+  haveₛ⟨S, hx, hS⟩ := hx
   obtainₛ H, hH, edge := ⟪s, t ∈ S | t = s⟫ using I
   have he s t : Entry_d M s t H ↔ M.mem s S ∧ t = s :=
     (edge s t).trans ⟨fun h => ⟨h.1, h.2.2⟩, fun ⟨hs, ht⟩ => ⟨hs, ht.symm ▸ hs, ht⟩⟩
@@ -25,13 +25,13 @@ theoremₛ nmap_identity_l (hZF : M.Models ZF)
   refine ⟨fun a b hab => ⟨a, (he a a).mpr ⟨(supp_entry_l M hS hs hab).1, rfl⟩⟩, fun v => ?_⟩
   constructor
   · intro hv
-    obtain_dep ⟨a, b, hvab, ha, hb⟩ := hS s hs v hv
+    haveₛ⟨a, b, hvab, ha, hb⟩ := hS s hs v hv
     exact_pack ⟨a, b, a, b, ⟨v, hvab, hv⟩, (he a a).mpr ⟨ha, rfl⟩, (hF b b).mpr ⟨hb, rfl⟩, hvab⟩
   · rintro ⟨a, b, c, d, hab, hac, hbd, hv⟩
     have hc := ((he a c).mp hac).2
     have hd := ((hF b d).mp hbd).2
     subst c d
-    obtain_dep ⟨w, hw, hws⟩ := hab
+    haveₛ⟨w, hw, hws⟩ := hab
     exact kpair_unique_l M hZF.1 hw hv ▸ hws
 
 /-- 将每个标签替换为其下方的内部预稠密族，保持全部名称的力迫值。 -/
@@ -44,7 +44,7 @@ theoremₛ nmap_refine_below_l (O : Cond_order_d M B R z) (hZF) {b₀} (hb₀ : 
   let hI : Mem_ind_d M := check_ind_l M hZF
   let hP := KP.exists_pair (ZF.modelsKP hZF)
   have htN := nmap_name_l M hZF (fun b c hc => (bound b c hc).2.1) ht
-  obtain_dep ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
+  haveₛ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
   let φ : BinarySchema 4 := {
     code := closedₛ set! (y x z K F w) ⟪⌜entry_m⌝ₚ(z, w, F) ∧ ⌜nmap_m⌝ₚ(K, x, y)⟫ }
   obtainₛ K from rel_separation_l hZF φ envₛ[F, R, b₀] B S
@@ -52,20 +52,20 @@ theoremₛ nmap_refine_below_l (O : Cond_order_d M B R z) (hZF) {b₀} (hb₀ : 
     simpa only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,nmap_sat_l M hZF.1] using! hK q s u
   refine ⟨hp, K, ?_, (hk p x t).mpr ⟨hp, hxS, htS, pb, ht⟩⟩
   intro q s u h
-  obtain_dep ⟨hq, hs, hu, qb, hm⟩ := (hk q s u).mp h
+  haveₛ⟨hq, hs, hu, qb, hm⟩ := (hk q s u).mp h
   constructor
   · intro a b hab r hr hrb
     have hb := (supp_entry_l M hS hs hab).2
     have hbz : b ≠ z := fun he => hr.2.1 (O.zero r hr.1 (he ▸ hrb))
     haveₛ rb := O.trans via [hr.1, hr.2.2]
-    obtain_dep ⟨c,v,bc,hv,vc⟩ := dense b hb hbz r ⟨hr.1,hr.2.1,hrb⟩ ⟨hr.1,hr.2.1,rb⟩
+    haveₛ⟨c,v,bc,hv,vc⟩ := dense b hb hbz r ⟨hr.1,hr.2.1,hrb⟩ ⟨hr.1,hr.2.1,rb⟩
     obtain ⟨a', ha⟩ := nmap_exists_l M hZF F a
     have ha'u := (nmap_entry_l M hZF.1 hI hP hm a' c).mpr ⟨a, b, hab, ha, bc⟩
     exact_pack ⟨v, a', c, hv, ha'u, vc,
       (hk v a a').mpr ⟨hv.1, (supp_entry_l M hS hs hab).1, (supp_entry_l M hS hu ha'u).1,
         O.trans v r b₀ hv.1 hr.1 hb₀ hv.2.2 rb,ha⟩⟩
   · intro a b hab r hr hrb
-    obtain_dep ⟨c, d, hcd, hca, hdb⟩ := (nmap_entry_l M hZF.1 hI hP hm a b).mp hab
+    haveₛ⟨c, d, hcd, hca, hdb⟩ := (nmap_entry_l M hZF.1 hI hP hm a b).mp hab
     have hd := bound d b hdb
     exact_pack ⟨r, c, d, below_refl_l O hr.1 hr.2.1, hcd, O.trans r b d hr.1 hd.2.1 hd.1 hrb hd.2.2.2,
       (hk r c a).mpr ⟨hr.1, (supp_entry_l M hS hs hcd).1, (supp_entry_l M hS hu hab).1,

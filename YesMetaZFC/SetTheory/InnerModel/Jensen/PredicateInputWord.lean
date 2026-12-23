@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInputTranslation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把一次原生查询编成低序数实参串
 
@@ -65,11 +66,11 @@ theoremₛ sbc_word_l (ab : M.SuccessorOf β α) (fn : M.IsSetFunctionFromTo I f
   chaseₛ as ek : M.mem e κ
   have one j : ∃ y, M.mem y κ ∧ Sbc_symbol_d α f e l s i x j y := by
     by_cases eq : j = i
-    · obtain_dep ⟨y,yk,xy⟩ := fn.2.2 x ((ab x).mpr (.inl xa))
+    · haveₛ⟨y,yk,xy⟩ := fn.2.2 x ((ab x).mpr (.inl xa))
       exact ⟨y,yk,.inl ⟨eq,xy⟩⟩
     by_cases jl : M.mem j l
-    · obtain_dep ⟨z,za,jz⟩ := sn.2.2 j jl
-      obtain_dep ⟨y,yk,zy⟩ := fn.2.2 z ((ab z).mpr (.inl za))
+    · haveₛ⟨z,za,jz⟩ := sn.2.2 j jl
+      haveₛ⟨y,yk,zy⟩ := fn.2.2 z ((ab z).mpr (.inl za))
       exact ⟨y,yk,.inr ⟨eq,.inl ⟨z,za,jz,zy⟩⟩⟩
     · exact ⟨e,ek,.inr ⟨eq,.inr ⟨jl,rfl⟩⟩⟩
   obtainₛ (point) t,tf,read := ⟪h ∈ d ↦ y ∈ κ |
@@ -78,8 +79,8 @@ theoremₛ sbc_word_l (ab : M.SuccessorOf β α) (fn : M.IsSetFunctionFromTo I f
   case value =>
     intro h _
     by_cases hit : ∃ j, M.mem j b ∧ Rd_entry_d j h V
-    · obtain_dep ⟨j,jb,jh⟩ := hit
-      obtain_dep ⟨y,yk,yes⟩ := one j
+    · haveₛ⟨j,jb,jh⟩ := hit
+      haveₛ⟨y,yk,yes⟩ := one j
       refine ⟨y,yk,.inl ⟨j,jb,jh,yes⟩,?_⟩
       rintro z (⟨a,_,ah,g⟩ | no)
       · obtain rfl := vin.2 j a h jh ah
@@ -123,7 +124,7 @@ theoremₛ Sbc_word_d.match_l (hw : M.IsOmega ω) (dw : M.mem d ω)
     (fill : Senv_fill_d I ω u l s F) (up : Senv_update_d I F i x G)
     (all : M.IsSetFunctionFromTo I G ω X)
     (fill' : Senv_fill_d I ω v d t P) (up' : Senv_update_d I P i e Q) :
-    Sbc_match_d o b V d G Q := by
+    Sbc_match_d (Sbc_decode_d o) b V d G Q := by
   intro j h y w jb jh hy dw'
   have ⟨_,hd,hb⟩ := slots.fresh_l jh
   have hi : h ≠ i := fun eq => hb (eq.symm ▸ ib)
@@ -138,7 +139,7 @@ theoremₛ Sbc_word_d.match_l (hw : M.IsOmega ω) (dw : M.mem d ω)
   intro z
   rw [param.read_l Z.1]
   refine ⟨sym.value_l fn mark sn xa fill up,?_⟩
-  obtain_dep ⟨a,_,ja⟩ := all.2.2 j jw
+  haveₛ⟨a,_,ja⟩ := all.2.2 j jw
   have val := sym.value_l fn mark sn xa fill up ja
   rintro (⟨eq,zu⟩ | ⟨ne,zy⟩)
   · have au := (val.resolve_right (fun h => h.1 eq)).2
@@ -150,7 +151,7 @@ theoremₛ Sbc_word_d.match_l (hw : M.IsOmega ω) (dw : M.mem d ω)
 theoremₛ Sbc_translation_d.witness_l {φ}
     (hw) (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
     (tu : M.TransitiveSet U) (wu : M.MemberSubset ω U)
-    (sheet : Sbc_sheet_d k U C φ) (spec : Sbc_reader_d φ X A o)
+    (sheet : Sbc_sheet_d k U C φ) (spec : Sbc_reader_d φ X A (Sbc_decode_d o))
     (ax : M.MemberSubset α X) (kx : M.MemberSubset κ X)
     (fn : M.IsSetInjectionFromTo I f β κ) (mark xa)
     (ha : Sformula_d I ω a m F r) (ha' : Sformula_d I ω a' n G r')
@@ -163,10 +164,10 @@ theoremₛ Sbc_translation_d.witness_l {φ}
   have ex := kx _ (fn.1.output_mem_of_pairMember mark)
   have sn' := sn.mono_target_l I ax
   have tn' := (fn0_function_l k word.1).mono_target_l I kx
-  obtain_dep ⟨P,fill,pf⟩ := senv_fill_exists_l I Z (ω := ω) sn' ux
-  obtain_dep ⟨P',fill',pf'⟩ := senv_fill_exists_l I Z (ω := ω) tn' vx
-  obtain_dep ⟨Q,up,qf⟩ := senv_update_exists_l I Z pf iw (ax x xa)
-  obtain_dep ⟨Q',up',qf'⟩ := senv_update_exists_l I Z pf' iw ex
+  haveₛ⟨P,fill,pf⟩ := senv_fill_exists_l I Z (ω := ω) sn' ux
+  haveₛ⟨P',fill',pf'⟩ := senv_fill_exists_l I Z (ω := ω) tn' vx
+  haveₛ⟨Q,up,qf⟩ := senv_update_exists_l I Z pf iw (ax x xa)
+  haveₛ⟨Q',up',qf'⟩ := senv_update_exists_l I Z pf' iw ex
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
   rw [ssk_wit_decode_l I Z.1 lw sn' fill up,ssk_wit_decode_l I Z.1 dw tn' fill' up',
     satisfies_decode_l I Z.1 hs.1 ha space,satisfies_decode_l I Z.1 hs.1 ha' space]

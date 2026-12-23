@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ClubRowBounds
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureSmallMembers
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalCompression
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从小规模的低部幂集回读共尾迭代的 club 测度
 -/
@@ -31,13 +32,13 @@ theoremₛ dj_club_recover_l {A j} (mk : M.mem μ κ)
     (size : M.CardinalLessOrEqual I A μ) (fn : Fn0_d A X j) (cof : Ra_cofinal_d X j)
     (en : Ra_enumerable_d κ X) (small : Dj_small_d k ω κ P) : Dj_core_d k ω U := by
   have st := it.stage_l Z
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨Q, h, qx, hx, sq, pair⟩ := ja_square_into_l Z hw oa lx st.limit_l st.index
-  obtain_dep ⟨cp, f, cf, inj⟩ := small
-  obtain_dep ⟨γ, gk, good⟩ := dj_section_bound_l C reg inj st pow (fun x xu => (cut.1 x xu).1)
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨Q, h, qx, hx, sq, pair⟩ := ja_square_into_l Z hw oa lx st.limit_l st.index
+  haveₛ⟨cp, f, cf, inj⟩ := small
+  haveₛ⟨γ, gk, good⟩ := dj_section_bound_l C reg inj st pow (fun x xu => (cut.1 x xu).1)
     en mk size fn cof sq pair qx hx
-  obtain_dep ⟨δ, dk, bad⟩ := dj_bad_bound_l C reg inj gk Q h U
-  obtain_dep ⟨v, vk, column⟩ := dj_club_column_l C hw wk reg club cut st pow inj dk
+  haveₛ⟨δ, dk, bad⟩ := dj_bad_bound_l C reg inj gk Q h U
+  haveₛ⟨v, vk, column⟩ := dj_club_column_l C hw wk reg club cut st pow inj dk
   let φ : Delta0UnarySchema 8 := {
     code := closedₛ set! (x κ Q h P f γ δ v) ⟪⌜dj_verified_row_m⌝ₚ(κ, Q, h, P, f, γ, δ, v, x)⟫
     delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (rd_entry0_delta_l ..)) (.conj
@@ -49,7 +50,7 @@ theoremₛ dj_club_recover_l {A j} (mk : M.mem μ κ)
   have cq := ck.product_l Z hw ck sq
   have ch := (it.small_member_l C hw wk en hx).1
   have read x : φ.denote ρ x ↔ Dj_verified_row_d κ Q h P f γ δ v x := readₛ dj_verified_row_sat_l Z.1 ..
-  obtain_dep ⟨E, ce, sep⟩ := cp.sep_l Z hw φ ρ
+  haveₛ⟨E, ce, sep⟩ := cp.sep_l Z hw φ ρ
     (by rowₛ [ck, cq, ch, cp, cf, ck.transitive_l Z gk, ck.transitive_l Z dk, ck.transitive_l Z vk])
   have same : E = U := by
     apply Z.1.eq_of_same_members
@@ -59,10 +60,10 @@ theoremₛ dj_club_recover_l {A j} (mk : M.mem μ κ)
     · rintro ⟨xp, r, _, ⟨i, ig, ri⟩, row, pass⟩
       apply Classical.byContradiction
       intro no
-      obtain_dep ⟨y, w, yp, ry, miss, yw, wd⟩ := bad r i ri ig ⟨x, xp, row, no⟩
+      haveₛ⟨y, w, yp, ry, miss, yw, wd⟩ := bad r i ri ig ⟨x, xp, row, no⟩
       exact miss ((column y w yw wd).mp (pass y yp ry ⟨w, wd, yw⟩))
     · intro xu
-      obtain_dep ⟨r, i, rp, ri, ig, row, all⟩ := good x xu
+      haveₛ⟨r, i, rp, ri, ig, row, all⟩ := good x xu
       refine ⟨(pow x).mpr ⟨st.ultra.base.bounds x xu, (cut.1 x xu).1⟩,
         r, rp, ⟨i, ig, ri⟩, row, ?_⟩
       rintro y yp ry ⟨w, wd, yw⟩

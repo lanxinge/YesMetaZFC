@@ -18,7 +18,7 @@ theoremₛ real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
     (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {D B S} (trans : M.TransitiveSet D)
     (reals : ∀ x, M.mem x B → Fn0_d D D x) (ne : ∃ x, M.mem x B) (tc : Tc_d B S) : Tc_d (e B) (e S) := by
-  obtain_dep ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hM D B
+  haveₛ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hM D B
   have eq := tc_unique_l hM.1 tc (fillₛ rf_seed_l via [])
   subst T
   have union {B U} (un : ∀ x, M.mem x U ↔ ∃ y, M.mem y B ∧ M.mem x y) :
@@ -71,7 +71,7 @@ theoremₛ lr_truth_decode_l (hM : M.Models ZF) {ω B : M.Domain}
     ⟨fun h => ⟨⟨y,lr_transitive_l hM a.property h⟩,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   obtain ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hM)) hM B
   have seed : Lr_seed_d hM ω B S := ⟨space,tc⟩
-  obtain_dep ⟨params,Q,sub,sat⟩ := truth
+  haveₛ⟨params,Q,sub,sat⟩ := truth
   refine_pack ⟨fun i => eq ▸ params i,S,tc,Q.val,(lr_iff_l hM seed Q.val).mp Q.property,?_,
     by balance [Iff.mp, st_image_l, Subtype.val]⟩
   intro y hy
@@ -88,7 +88,7 @@ theoremₛ Dr_truth_d.formula_image_l (hM : M.Models KP) (hN : Extensional N)
       (dr_m φ .newest (fun i => .bound i.succ)) := by
   let ρ : Env M (n+1) := ⟨Fin.cases B x,fun _ => B⟩
   let η := image_env_l e ρ
-  obtain_dep ⟨params,S,tc,Q,⟨α,W,layer,qW⟩,sub,sat⟩ := truth
+  haveₛ⟨params,S,tc,Q,⟨α,W,layer,qW⟩,sub,sat⟩ := truth
   haveₛ tc' := real_tc_image_l via []
   have la : Formula.satisfies ((η.push (e S)).push (e Q)) (la_m (.bound 1) .newest) := by
     simp only [la_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,ja_value_sat_l,

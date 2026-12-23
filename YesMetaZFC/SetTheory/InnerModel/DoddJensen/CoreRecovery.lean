@@ -23,7 +23,7 @@ variable (hw : M.IsOmega ω)
 include hw
 
 theoremₛ dj_description_l {x} (h : Dj_core_d k ω x) : Dj_description_d k ω x := by
-  obtain_dep ⟨θ, A, lim, _, basis, hx⟩ := h.support_l C hw
+  haveₛ⟨θ, A, lim, _, basis, hx⟩ := h.support_l C hw
   exact ⟨θ, A, lim, basis, basis.extract_l Z hw lim.1 hx⟩
 
 section
@@ -37,8 +37,8 @@ theoremₛ Dj_extract_d.core_l {a r u : N.Domain} {θ A}
     (ex : Dj_extract_d l ⟨ω,h.omega⟩ r a u) : Dj_core_d k ω u.val := by
   have lr := (rt_limit_l h.trans h.ne_l k r).mp lim
   have ha := (ex.front_l Z hw h ext lr aj).core_l C hw lr.1
-  obtain_dep ⟨T, α, Y, tc, oa, ly, xy', _⟩ := rt_dj_construct_l Z h (a := a) (u := u) ex.1
-  obtain_dep ⟨b, S, slice, base⟩ := ha
+  haveₛ⟨T, α, Y, tc, oa, ly, xy', _⟩ := rt_dj_construct_l Z h (a := a) (u := u) ex.1
+  haveₛ⟨b, S, slice, base⟩ := ha
   exact ⟨b, S, slice, Dj_mouse_construct_d.mono_l Z base ⟨T, tc, α, Y, ⟨oa, ly⟩, xy'⟩⟩
 
 end

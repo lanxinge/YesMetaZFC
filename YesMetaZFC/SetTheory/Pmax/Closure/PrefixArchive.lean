@@ -25,7 +25,7 @@ theoremₛ cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ}
       M.TransitiveSet (w 12) ∧ Smem_d I (w 11) (w 12) (w 13) ∧
       It_map_d (w 4) z δ (w 14) ∧ Rd_entry_d κ δ (w 14) ∧
       Co_ns_trace0_d (w 15) (w 12) (w 18) := by
-  obtain_dep ⟨w,img⟩ := Classical.axiomOfChoice (fun i => map.1.1.2.2 (v i) (own i))
+  haveₛ⟨w,img⟩ := Classical.axiomOfChoice (fun i => map.1.1.2.2 (v i) (own i))
   have check : Co_strength_check0_d w := by transferₛ from cert via map
   have hz := map.1.1.1.2 _ _ _ (img 6).2 zσ
   have hκ := map.1.1.1.2 _ _ _ (img 7).2 κσ
@@ -33,7 +33,7 @@ theoremₛ cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ}
   have hc := map.1.1.1.2 _ _ _ (img 9).2 cσ
   have hδ := map.1.1.1.2 _ _ _ (img 10).2 δσ
   have archive := check
-  obtain_dep ⟨history,last,init,tip,chart,arrow,_,_,trace⟩ := archive
+  haveₛ⟨history,last,init,tip,chart,arrow,_,_,trace⟩ := archive
   change Co_history_eval0_d (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) (w 7) (w 8) at history
   change Rd_entry_d (w 6) (w 9) (w 3) at init
   change Rd_entry_d (w 10) (w 11) (w 3) at tip
@@ -45,7 +45,7 @@ theoremₛ cl_history_archive_image_l {ω z c X R κ J P e D U b Y V σ δ}
   rw [hz,hδ] at arrow
   have kδ := (Smap_d.entry_l Z hw trD trY src dst map κσ δσ (img 14).2).mp κtip
   haveₛ hist := co_history_eval_transitive_l via []
-  obtain_dep ⟨tr,terminal⟩ := (co_member0_iff_l K).mp chart
+  haveₛ⟨tr,terminal⟩ := (co_member0_iff_l K).mp chart
   exact_pack ⟨w,img,check,hist,
     last,tip,tr,terminal,it_map0_iff_l.mp arrow,kδ,trace⟩
 
@@ -75,14 +75,14 @@ theoremₛ cl_history_archive_end_l (CM : M.Models ZFC)
           w 1 = α ∧ w 2 = T ∧ w 3 = N ∧ w 4 = G ∧ w 5 = H ∧ w 12 = Y ∧ w 14 = j ∧ w 15 = J := by
   let Z := ZFC.models_zf_l CM
   let I₀ := kp_pair_l K
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨v,av,h,hQ,hi⟩ := fillₛ cl_strength_archive_l via []
-  obtain_dep ⟨own,v10,v17,v18,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l Z hw P Q root av
-  obtain_dep ⟨_,_,_,cv,v6,v7,v8,v9,v16,_,vk⟩ := av
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨v,av,h,hQ,hi⟩ := cl_strength_archive_l via []
+  haveₛ⟨own,v10,v17,v18,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l Z hw P Q root av
+  haveₛ⟨_,_,_,cv,v6,v7,v8,v9,v16,_,vk⟩ := av
   haveₛ fm := next.diagram.elementary via [next.first, Q.src.1, sw.1]
   have wQ : M.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
-  obtain_dep ⟨zz,kk,jj,cc,aa,count⟩ := co_strength_root_fixed_l CM hw zero P Q.transitive Q.src wQ pq.1 (v9 ▸ own 9) tw sw fm
-  obtain_dep ⟨w,img,cert,hist',last',tip,tr,src,zw,kw,trace⟩ :=
+  haveₛ⟨zz,kk,jj,cc,aa,count⟩ := co_strength_root_fixed_l CM hw zero P Q.transitive Q.src wQ pq.1 (v9 ▸ own 9) tw sw fm
+  haveₛ⟨w,img,cert,hist',last',tip,tr,src,zw,kw,trace⟩ :=
     cl_history_archive_image_l Z (z := z) (δ := δ) hw root Q.transitive tw Q.src sw fm v own cv
       (v6.symm ▸ zz) (v7.symm ▸ kk) (v8.symm ▸ jj) (v9.symm ▸ cc) (v10.symm ▸ kf) (v7.symm ▸ v10.symm ▸ vk)
   have wa : w 16 = P.a.val := fm.1.1.1.2 _ _ _ (img 16).2 (v16.symm ▸ aa)
@@ -100,10 +100,10 @@ theoremₛ cl_history_archive_end_l (CM : M.Models ZFC)
     · exact wk.symm ▸ cl_condition_height_l Z P
   have par : Rd_entry_d P.a.val a (w 14) := wa ▸ wb ▸
     (show Rd_entry_d (w 16) (w 17) (w 14) from cert.2.2.2.2.2.2.2.1)
-  obtain_dep ⟨hα,_,hT,hN,hG,hH,he,hY,hV,hj⟩ := co_history_unique_l Z wf hw zero P root hist hist'
+  haveₛ⟨hα,_,hT,hN,hG,hH,he,hY,hV,hj⟩ := co_history_unique_l Z wf hw zero P root hist hist'
     last last' en tip sy src ty tr zj zw kj kw aj par
   haveₛ jm := hist.diagram.elementary via [hist.first, P.src.1, sy.1]
-  obtain_dep ⟨h',h'W,hh⟩ := fm.1.1.2.2 h hQ
+  haveₛ⟨h',h'W,hh⟩ := fm.1.1.2.2 h hQ
   let ρ : Env M 3 := ⟨fun i => [v 12,Q.k.val,h].get i,fun _ => h⟩
   let η : Env M 3 := ⟨fun i => [w 12,δ,h'].get i,fun _ => h⟩
   have move := smap_delta_l I₀ Z hw Q.transitive tw Q.src sw fm (co_inj0_m (.bound 0) (.bound 1) (.bound 2))
@@ -116,10 +116,10 @@ theoremₛ cl_history_archive_end_l (CM : M.Models ZFC)
     induction n with
     | zero => exact ⟨(u 0).val,(u 0).property,rfl⟩
     | succ n ih =>
-      obtain_dep ⟨q,qW,tq⟩ := ih (fun i => u i.succ)
-      obtain_dep ⟨r,rr⟩ := (kp_pair_l K').total (u 0) ⟨q,qW⟩
+      haveₛ⟨q,qW,tq⟩ := ih (fun i => u i.succ)
+      haveₛ⟨r,rr⟩ := (kp_pair_l K').total (u 0) ⟨q,qW⟩
       exact ⟨r.val,r.property,q,image_kpair_l Subtype.val (smem_full_l I₀ sw tw) rr,tq⟩
-  obtain_dep ⟨r,rW,rc⟩ := pack 18 (fun i => ⟨w i,(img i).1⟩)
+  haveₛ⟨r,rW,rc⟩ := pack 18 (fun i => ⟨w i,(img i).1⟩)
   refine_pack ⟨by balance [cl_condition_height_image_l] ,by balance [cl_condition_height_image_l] ,
     ⟨h',h'W,hY.symm ▸ hh'⟩,count,hα.symm ▸ (img 1).1,hT.symm ▸ (img 2).1,hN.symm ▸ (img 3).1,hG.symm ▸ (img 4).1,
     hH.symm ▸ (img 5).1,he.symm ▸ (img 11).1,hY.symm ▸ (img 12).1,hV.symm ▸ (img 13).1,hj.symm ▸ (img 14).1,

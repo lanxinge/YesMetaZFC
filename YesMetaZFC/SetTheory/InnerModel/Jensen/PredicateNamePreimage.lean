@@ -41,12 +41,12 @@ theoremₛ Rnm_hull_d.preimage_l (ss)
     (hull : Rnm_hull_d k Y B t V H) : Rnm_hull_d k Y B s U Y := by
   intro x
   refine ⟨fun xx => ⟨xx,?_⟩,And.left⟩
-  obtain_dep ⟨y,yh,xy⟩ := im x xx
-  obtain_dep ⟨_,w,wv,name⟩ := (hull y).mp yh
-  obtain_dep ⟨v,vu,vw⟩ := pre w wv
+  haveₛ⟨y,yh,xy⟩ := im x xx
+  haveₛ⟨_,w,wv,name⟩ := (hull y).mp yh
+  haveₛ⟨v,vu,vw⟩ := pre w wv
   refine ⟨v,vu,(emb.name_value_l Z tr hs vw ss xy).mpr name.1,?_⟩
   intro z zy val
-  obtain_dep ⟨u,uy,zu⟩ := emb.inject.1.2.2 z zy
+  haveₛ⟨u,uy,zu⟩ := emb.inject.1.2.2 z zy
   have eq := name.2 u uy ((emb.name_value_l Z tr hs vw ss zu).mp val)
   balance [emb.inject.2]
 

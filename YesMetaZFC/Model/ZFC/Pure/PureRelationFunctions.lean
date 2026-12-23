@@ -35,7 +35,7 @@ private theoremₛ fallback_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
     (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ} (args) :
     ∃ output, emptyFallback.satisfies ((templateEnv args).pushFree output) ∧
       ∀ other, emptyFallback.satisfies ((templateEnv args).pushFree other) → other = output := by
-  obtain_dep ⟨output, hOutput⟩ := empty hℳ
+  haveₛ⟨output, hOutput⟩ := empty hℳ
   have hCorrect := fun value => (templateEnv_cons args value) ▸ emptyFallback_correct args value
   refine ⟨output, (hCorrect output).mpr hOutput, ?_⟩
   intro other hOther
@@ -85,7 +85,7 @@ theoremₛ functional .. (hℳ)
       cases args with | cons left tail =>
       cases tail with | cons right tail =>
       cases tail
-      obtain_dep ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ left right
+      haveₛ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ left right
       exact ⟨output, (orderedPair_correct output left right).mpr hOutput,
         fun other hOther => PureKuratowski.code_unique hℳ ((orderedPair_correct other left right).mp hOther) hOutput⟩
   | leftProjection =>
@@ -140,7 +140,7 @@ theoremₛ left_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
     (hPair : ∃ left right, PureKuratowski.Code ℳ pair left right) (output) :
     (graph .leftProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∀ element, (∀ member, membership ℳ member pair → membership ℳ element member) ↔ element = output := by
-  obtain_dep ⟨left, right, hCode⟩ := hPair
+  haveₛ⟨left, right, hCode⟩ := hPair
   rw [left_value hCode]
   constructor
   · intro h
@@ -154,7 +154,7 @@ theoremₛ right_spec ..
     (hPair output) :
     (graph .rightProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔
       ∃ left, PureKuratowski.Code ℳ pair left output := by
-  obtain_dep ⟨left, right, hCode⟩ := hPair
+  haveₛ⟨left, right, hCode⟩ := hPair
   exact (fillₛ totalized_agrees ..
     ⟨right, (right_correct right pair).mpr ⟨left, hCode⟩⟩ output).trans (right_correct output pair)
 
@@ -164,7 +164,7 @@ theoremₛ application_spec .. {function input}
     (hDomain : ∃ value, PureKuratowski.PairMember ℳ input value function) (output) :
     (graph .application).satisfies (templateEnv (.cons output (.cons function (.cons input .nil)))) ↔
       PureKuratowski.PairMember ℳ input output function := by
-  obtain_dep ⟨value, hValue⟩ := hDomain
+  haveₛ⟨value, hValue⟩ := hDomain
   rw [application_value hFunction hValue]
   balance [hFunction.2]
 

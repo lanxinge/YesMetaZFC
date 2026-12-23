@@ -28,7 +28,7 @@ private set_predicate Dj_od_rel_d / dj_od_rel_m (ω q R) in M using (kp_pair_l p
     ∀ s t, rd_entry0_sat_l(s,t,R) ↔ s ∈ X ∧ t ∈ X ∧ Dj_mouse_lt_d(ω,s,t)⟫
 
 theoremₛ Dj_slice_d.hod_l (h : Dj_slice_d k ω r A) : Hod_d A := by
-  obtain_dep ⟨V,rank,read⟩ := h
+  haveₛ⟨V,rank,read⟩ := h
   have ow := hw.isOrdinal k
   have oa : Od_d A := by
     let φ : UnarySchema 2 := ⟨closedₛ dj_slice_m (.bound 1) (.bound 2) .newest⟩
@@ -40,7 +40,7 @@ theoremₛ Dj_slice_d.hod_l (h : Dj_slice_d k ω r A) : Hod_d A := by
     obtain rfl := ZF.v_unique_l I Z rank vw
     exact Z.1.eq_of_same_members B A (fun s => (cut s).trans (read s).symm)
   have mice s (sa : M.mem s A) := ((read s).mp sa).2
-  obtain_dep ⟨R,wo,rel⟩ := dj_mouse_wellorder_l C hw mice
+  haveₛ⟨R,wo,rel⟩ := dj_mouse_wellorder_l C hw mice
   obtainₛ q from (od_code_range_l I Z).mp oa
   have or : Od_d R := by
     let φ : UnarySchema 2 := ⟨closedₛ dj_od_rel_m (.bound 1) (.bound 2) .newest⟩
@@ -55,16 +55,16 @@ theoremₛ Dj_slice_d.hod_l (h : Dj_slice_d k ω r A) : Hod_d A := by
   apply (hb_ordinal_parameter_l Z ow).mp
   apply ha_of_members_l Z (oa_bracket_l.mpr (ob_of_od_l Z ω oa))
   intro s sa
-  obtain_dep ⟨κ,X,U,code,m⟩ := mice s sa
+  haveₛ⟨κ,X,U,code,m⟩ := mice s sa
   exact hb_of_hod_l Z ω ((m.2.1.stage_l Z).hod_l Z m.2.2.1 code (od_order_element_l Z oa or wo sa))
 
 theoremₛ Dj_core_d.hod_l (cx : Dj_core_d k ω x) : Hod_d x := by
-  obtain_dep ⟨r,A,h,build⟩ := cx
+  haveₛ⟨r,A,h,build⟩ := cx
   let N := hb_model_l Z ω
   have full (a : N.Domain) y : M.mem y a.val ↔ ∃ b : N.Domain, N.mem b a ∧ b.val = y :=
     ⟨fun hy => ⟨⟨y,ha_trans_l a.property hy⟩,hy,rfl⟩,fun ⟨_,hy,eq⟩ => eq ▸ hy⟩
   let seed : N.Domain := ⟨A,hb_of_hod_l Z ω (h.hod_l C hw)⟩
-  obtain_dep ⟨y,rfl⟩ := Dj_mouse_construct_d.enclosed_l Z (hb_model_zf_l Z ω) Subtype.val
+  haveₛ⟨y,rfl⟩ := Dj_mouse_construct_d.enclosed_l Z (hb_model_zf_l Z ω) Subtype.val
     (fun _ _ eq => Subtype.ext eq) full (fun a ha => ⟨⟨a,ha_ordinal_l Z false ω ha⟩,rfl⟩)
     (t := seed) build
   exact (hb_ordinal_parameter_l Z (hw.isOrdinal k)).mp y.property

@@ -18,10 +18,10 @@ theoremₛ Ja_real_value_d.unique_l (z : M.Models ZF) {ω B b q x y}
     (hx : Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q x)
     (hy : Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q y) : x = y := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨s,p,hs,sb,pair,vx⟩ := hx
-  obtain_dep ⟨t,r,ht,tb,pair',vy⟩ := hy
-  obtain_dep ⟨n,_,fs⟩ := (oa_seq_decode_l z space.1).mp hs
-  obtain_dep ⟨m,_,ft⟩ := (oa_seq_decode_l z space.1).mp ht
+  haveₛ⟨s,p,hs,sb,pair,vx⟩ := hx
+  haveₛ⟨t,r,ht,tb,pair',vy⟩ := hy
+  haveₛ⟨n,_,fs⟩ := (oa_seq_decode_l z space.1).mp hs
+  haveₛ⟨m,_,ft⟩ := (oa_seq_decode_l z space.1).mp ht
   have seq := rs_code_unique_l z space fs ft sb tb
   subst t
   have eq := kpair_unique_l M z.1 pair pair'
@@ -33,9 +33,9 @@ theoremₛ ja_real_value_total_l (z) {ω B x}
     (space) (hx : Op_d B x) :
     ∃ b q, M.mem b B ∧ M.IsOrdinal q ∧ Ja_real_value_d (kp_pair_l (ZF.modelsKP z)) ω B b q x := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨n,s,p,hn,fs,pair,defn⟩ := (op_statement_l z space.1).mp hx
-  obtain_dep ⟨b,hb,read⟩ := rs_code_exists_l z space hn fs
-  obtain_dep ⟨q,val⟩ := (ob_code_l I z).mp defn
+  haveₛ⟨n,s,p,hn,fs,pair,defn⟩ := (op_statement_l z space.1).mp hx
+  haveₛ⟨b,hb,read⟩ := rs_code_exists_l z space hn fs
+  haveₛ⟨q,val⟩ := (ob_code_l I z).mp defn
   have ord : M.IsOrdinal q := val.elim fun _ v => od_eval_ordinal_l I z v.1
   exact_pack ⟨b,q,hb,ord,s,p,(oa_seq_decode_l z space.1).mpr ⟨n,hn,fs⟩,read,pair,val⟩
 
@@ -84,9 +84,9 @@ theoremₛ ja_real_least_l (z) ..
   let P q := ∃ b, M.mem b B ∧ ∃ x, Ja_real_value_d I ω B b q x ∧ φ.denote ρ x
   have read q : ψ.denote τ q ↔ P q := readₛ ja_real_search_sat_l I z.1 (τ.push q) φ v (.bound 1) (.bound 2) .newest
   obtainₛ x from yes
-  obtain_dep ⟨b,q,hb,oq,val⟩ := ja_real_value_total_l z space (cover x)
-  obtain_dep ⟨q₀,oq₀,hit,min⟩ := ZF.ordinal_min_l z ψ τ oq ((read q).mpr ⟨b,hb,x,val,hx⟩)
-  obtain_dep ⟨b₀,hb₀,x₀,val₀,hx₀⟩ := (read q₀).mp hit
+  haveₛ⟨b,q,hb,oq,val⟩ := ja_real_value_total_l z space (cover x)
+  haveₛ⟨q₀,oq₀,hit,min⟩ := ZF.ordinal_min_l z ψ τ oq ((read q).mpr ⟨b,hb,x,val,hx⟩)
+  haveₛ⟨b₀,hb₀,x₀,val₀,hx₀⟩ := (read q₀).mp hit
   have least y : Formula.satisfies (τ.push y) (ja_real_least_m φ v (.bound 1) (.bound 2) .newest) ↔
       M.IsOrdinal y ∧ P y ∧ ∀ r, M.mem r y → ¬ P r := by
     simp only [ja_real_least_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureLevel
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptability
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度层内临界点的正则性
 
@@ -16,7 +17,7 @@ variable {M : Structure.{u}}
 theoremₛ Dj_stage_d.limit_l {D X U} (h : Dj_stage_d D X U) : M.IsLimitOrdinal D := by
   refine ⟨h.ordinal, h.ultra.proper D h.ultra.base.top, ?_⟩
   intro x hx
-  obtain_dep ⟨A, ha, tail⟩ := h.tails x hx
+  haveₛ⟨A, ha, tail⟩ := h.tails x hx
   obtainₛ i from h.ultra.proper A ha
   exact ⟨i, h.ultra.base.bounds A ha i hi, tail i hi⟩
 
@@ -29,7 +30,7 @@ theoremₛ Dj_stage_d.bounded_l (Z : M.Models ZF) {D X U α f}
     ∃ b, M.mem b D ∧ ∀ i y, Rd_entry_d i y f → M.mem y b := by
   classical
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a, oa, hX⟩ := h.level
+  haveₛ⟨a, oa, hX⟩ := h.level
   have tr := ja_value_trans_l K hX
   have αX := tr D h.index α lt
   let φ : Delta0BinarySchema 2 := {
@@ -43,24 +44,24 @@ theoremₛ Dj_stage_d.bounded_l (Z : M.Models ZF) {D X U α f}
   have total i (hi : M.mem i D) : ∃ a, M.mem a α ∧ φ.toBinarySchema.denote ρ a i := by
     apply Classical.byContradiction
     intro fail
-    obtain_dep ⟨b, hb, ib⟩ := h.limit_l.2.2 i hi
+    haveₛ⟨b, hb, ib⟩ := h.limit_l.2.2 i hi
     refine no ⟨b, hb, ?_⟩
     intro a y ay
-    obtain_dep ⟨ha, hy⟩ := fn.bound_l ay
+    haveₛ⟨ha, hy⟩ := fn.bound_l ay
     rcases h.ordinal.compare_eq_l Z.1 hy hi with rfl | yi | iy
     · exact ib
     · exact (h.ordinal.mem hb).transitive i ib y yi
     · exact (fail ⟨a, ha, (sat a i).mpr ⟨y, hy, ay, iy⟩⟩).elim
-  obtain_dep ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX h.index αX φ ρ (by rowₛ [h.index]) total
-  obtain_dep ⟨A, ha, tail⟩ := h.tails α lt
-  obtain_dep ⟨i, V, _, hv, val⟩ := h.normal A g ha hg (fg.mono_target_l (tr α αX)) (fun b j hb bj =>
+  haveₛ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX h.index αX φ ρ (by rowₛ [h.index]) total
+  haveₛ⟨A, ha, tail⟩ := h.tails α lt
+  haveₛ⟨i, V, _, hv, val⟩ := h.normal A g ha hg (fg.mono_target_l (tr α αX)) (fun b j hb bj =>
     (h.ordinal.mem (h.ultra.base.bounds A ha b hb)).transitive α (tail b hb) j (fg.bound_l bj).2)
   obtainₛ t from h.ultra.proper V hv
   chaseₛ [fn] at i as ⟨y, hy, iy⟩
-  obtain_dep ⟨B, hb, tail'⟩ := h.tails y hy
-  obtain_dep ⟨C, hc, cv, cb⟩ := h.ultra.base.meet V B hv hb
+  haveₛ⟨B, hb, tail'⟩ := h.tails y hy
+  haveₛ⟨C, hc, cv, cb⟩ := h.ultra.base.meet V B hv hb
   obtainₛ j from h.ultra.proper C hc
-  obtain_dep ⟨x, hx, ix, jx⟩ := (sat i j).mp (read j i (val j (cv j hj)))
+  haveₛ⟨x, hx, ix, jx⟩ := (sat i j).mp (read j i (val j (cv j hj)))
   have eq := fn.2.2 i (fn.bound_l ix).1 x hx y hy ix iy
   exact KP.mem_irrefl_d (ZF.modelsKP Z) y
     ((h.ordinal.mem hy).transitive j (eq ▸ jx) y (tail' j (cb j hj)))
@@ -78,7 +79,7 @@ theoremₛ Dj_stage_d.no_injection_l (Z) ..
   intro inj
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
-  obtain_dep ⟨a, oa, hX⟩ := h.level
+  haveₛ⟨a, oa, hX⟩ := h.level
   obtainₛ z from h.limit_l.2.1
   have tr := ja_value_trans_l K hX
   let φ : Delta0BinarySchema 3 := {
@@ -90,12 +91,12 @@ theoremₛ Dj_stage_d.no_injection_l (Z) ..
     simp only [φ, schema_read, dj_inverse_sat_l Z.1]; rfl
   have total i (_ : M.mem i α) : ∃ x, M.mem x D ∧ φ.toBinarySchema.denote ρ x i := by
     by_cases hit : ∃ x, M.mem x D ∧ Rd_entry_d x i f
-    · obtain_dep ⟨x, hx, hxi⟩ := hit
+    · haveₛ⟨x, hx, hxi⟩ := hit
       exact ⟨x, hx, (sat x i).mpr (.inl hxi)⟩
     · exact ⟨z, hz, (sat z i).mpr (.inr ⟨rfl, fun x hx hxi => hit ⟨x, hx, hxi⟩⟩)⟩
-  obtain_dep ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX (tr D h.index α lt) h.index φ ρ
+  haveₛ⟨g, hg, fg, read⟩ := ja_uniform_l Z oa hX (tr D h.index α lt) h.index φ ρ
     (by rowₛ [tr D h.index z hz, h.index]) total
-  obtain_dep ⟨b, hb, bound⟩ := h.bounded_l Z lt hg fg
+  haveₛ⟨b, hb, bound⟩ := h.bounded_l Z lt hg fg
   chaseₛ [inj] at b as ⟨i, hi, bi⟩
   chaseₛ [fg] at i as ⟨y, _, iy⟩
   rcases (sat y i).mp (read i y iy) with yif | ⟨_, no⟩

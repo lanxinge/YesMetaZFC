@@ -70,7 +70,7 @@ theoremₛ sequence_m (hZ₂ : Theory.Models ℳ theory_m)
       φ.satisfies ((η.pushFree i).pushFree a) := by
   have hPA := reduct_models_m hZ₂
   obtain ⟨B, hB⟩ := Z2.bound_m hZ₂ φ η n hφ
-  obtain_dep ⟨c, hBc, hc⟩ := Arithmetic.PA.Divisibility.bounded_m hPA n B
+  haveₛ⟨c, hBc, hc⟩ := Arithmetic.PA.Divisibility.bounded_m hPA n B
   obtain ⟨b, hb⟩ := Arithmetic.PA.Beta.sequence_rule_m hPA
     (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) n c hc hφ
     (fun i a hi ha => Arithmetic.PA.lt_trans_m (PA.qf_models_m hPA) (hB i a hi ha) hBc) (by

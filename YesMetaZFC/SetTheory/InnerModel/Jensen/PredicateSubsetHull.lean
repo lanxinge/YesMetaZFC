@@ -69,10 +69,10 @@ theoremₛ Ra_c1_d.bound_l {ω μ A α C ρ p H B D j b}
     (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     (core : Ra_c1_d k ω A α C ρ p H B D j b) (small : M.CardinalLessOrEqual I ρ μ) :
     M.CardinalLessOrEqual I B μ := by
-  obtain_dep ⟨T, β, L, insert, oβ, order, hull⟩ := core.hull
-  obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l z hw oβ order
+  haveₛ⟨T, β, L, insert, oβ, order, hull⟩ := core.hull
+  haveₛ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l z hw oβ order
   haveₛ tμ := ZF.infinite_insert_l via [z]
-  obtain_dep ⟨_, hq⟩ := fillₛ ZFC.fc_hull_bound_l via [inf.2]
+  haveₛ⟨_, hq⟩ := ZFC.fc_hull_bound_l via [inf.2]
   exact ZF.exists_compositionInjection z I core.range.1 hq
 
 section
@@ -93,17 +93,17 @@ theoremₛ ja_subset_core_l {ω κ F a X A}
       ∃ s, M.SuccessorOf s κ ∧ Ra_generated_d k₀ ω F B s A ∧
         ∃ P H D j, Ra_c1_d k₀ ω P a X s A H B D j b := by
   let K := ZF.models_kpi_l z₀
-  obtain_dep ⟨s, os, ks⟩ := KP.ordinal_successor_l k₀ ok
+  haveₛ⟨s, os, ks⟩ := KP.ordinal_successor_l k₀ ok
   have seed x : M.mem x s ↔ M.mem x κ ∨ x = κ :=
     (ks x).trans (or_congr Iff.rfl ⟨z₀.1.eq_of_same_members x κ, fun e => e ▸ fun _ => Iff.rfl⟩)
   have tr := ja_value_trans_l K lev
   have sub : M.MemberSubset s X := fun x hx =>
     ((seed x).mp hx).elim (tr κ kx x) (fun eq => eq.symm ▸ kx)
-  obtain_dep ⟨P, cut⟩ := ra_cut_exists_l k₀ F X
-  obtain_dep ⟨c, R, src⟩ := spred_exists_l I₀ z₀ ⟨κ, kx⟩ (fun x hx => (cut.1 x hx).1)
-  obtain_dep ⟨H, B, D, j, b, core⟩ := ra_c1_exists_l z₀ hw oa
+  haveₛ⟨P, cut⟩ := ra_cut_exists_l k₀ F X
+  haveₛ⟨c, R, src⟩ := spred_exists_l I₀ z₀ ⟨κ, kx⟩ (fun x hx => (cut.1 x hx).1)
+  haveₛ⟨H, B, D, j, b, core⟩ := ra_c1_exists_l z₀ hw oa
     (ja_value_trace_l K oa lev cut) src os.transitive sub ax
-  obtain_dep ⟨e, Q, c', R', dst, src', f⟩ := core.embedding
+  haveₛ⟨e, Q, c', R', dst, src', f⟩ := core.embedding
   obtain ⟨rfl, rfl⟩ := spred_unique_l I₀ z₀.1 src src'
   obtain ⟨ob, lb, ba⟩ := core.level
   have g := f.s0_l I₀
@@ -113,7 +113,7 @@ theoremₛ ja_subset_core_l {ω κ F a X A}
   have same {x y} (xy : Rd_entry_d x y j) := g.low_subset_l z₀ dst src tb tr fix kk xy
   have pair {p} (hp : ∃ i, M.mem i κ ∧ ∃ l, M.mem l κ ∧ KPair_d M p i l) :
       Rd_entry_d p p j := by
-    obtain_dep ⟨_,ik,_,lk,tag⟩ := hp
+    haveₛ⟨_,ik,_,lk,tag⟩ := hp
     exact fillₛ g.low_pair_l via [(ja_value_closed_l K ob lb).1]
   have agree x (xb : M.mem x B) : M.mem x D ↔ M.mem x F := by
     chaseₛ [g.inject] at x as ⟨y, yx, xy⟩
@@ -129,7 +129,7 @@ theoremₛ ja_subset_core_l {ω κ F a X A}
   haveₛ levB := ja_value_congr_l via []
   have cb : Ra_cut_d F B D := ⟨fun x xd => ⟨dst.2.1 x xd, (agree x (dst.2.1 x xd)).mp xd⟩,
     fun x xb => (agree x xb).mpr⟩
-  obtain_dep ⟨u, _, _, β, L, T, _, _, ua, add, oβ, ord, gen⟩ := core.generated_l z₀ hw oa
+  haveₛ⟨u, _, _, β, L, T, _, _, ua, add, oβ, ord, gen⟩ := core.generated_l z₀ hw oa
     (ja_value_trace_l K oa lev cut) src
   have eq : u = A := by
     rcases ak with sub | ⟨Q, sq, sub⟩
@@ -152,8 +152,7 @@ theoremₛ ja_subset_hull_l {ω μ κ F a X A}
     ∃ b B, M.IsOrdinal b ∧ M.MemberSubset b a ∧ Ja_value_d F b B ∧
       M.mem κ B ∧ M.mem A B ∧ M.CardinalLessOrEqual I B μ ∧
       ∃ s, M.SuccessorOf s κ ∧ Ra_generated_d k ω F B s A := by
-  obtain_dep ⟨b,B,ob,ba,lb,kb,ab,s,ks,gen,_,_,_,_,core⟩ :=
-    ja_subset_core_l z hw ok pred oa lev kx ax ak
+  haveₛ⟨b,B,ob,ba,lb,kb,ab,s,ks,gen,_,_,_,_,core⟩ := ja_subset_core_l z hw ok pred oa lev kx ax ak
   have seed x : M.mem x s ↔ M.mem x κ ∨ x = κ :=
     (ks x).trans (or_congr Iff.rfl ⟨z.1.eq_of_same_members x κ,fun e => e ▸ fun _ => Iff.rfl⟩)
   exact ⟨b,B,ob,ba,lb,kb,ab,core.bound_l Z hw inf (fillₛ ZF.infinite_insert_l via [z]),s,ks,gen⟩

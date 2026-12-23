@@ -35,7 +35,7 @@ variable (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wc : M.mem ω χ)
     (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F)
     (low : Ra_image_union_d π V T₀)
 include hw reg wc hh tn cl wn closed emb vv res map dz ob lv agree oa lx acc seq fam low
-variable (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (base : Ew_source_d k ω d ζ X F) (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
     (diag : Ew_diag_d d ζ J j) (fin : Ra_fin_map_d k X A Y Q j) (co : Ra_cofinal_d Y j)
     (move : Rd_entry_d d ζ j)
 include base raw col diag fin co move
@@ -51,55 +51,55 @@ theoremₛ Ew_raw_d.pair_l (tu : M.TransitiveSet U) (size : M.CardinalLessOrEqua
       ∀ x, M.mem x T → ∀ y, Rd_entry_d x y f ↔ Rd_entry_d x y h := by
   have dc := ZFC.dc_l I C hw
   have fn : M.IsSetFunctionFromTo I j₀ U Y' := by
-    obtain_dep ⟨_,_,_,_,_,_,e⟩ := up
+    haveₛ⟨_,_,_,_,_,_,e⟩ := up
     exact e.1.1
   have sub : M.MemberSubset π σ := by
     intro t h
-    obtain_dep ⟨x,y,tag⟩ := res.1 t h
-    obtain_dep ⟨_,s,code,mem⟩ := (res.2 x y).mp ⟨t,tag,h⟩
+    haveₛ⟨x,y,tag⟩ := res.1 t h
+    haveₛ⟨_,s,code,mem⟩ := (res.2 x y).mp ⟨t,tag,h⟩
     exact I.unique code tag ▸ mem
   have inc : M.MemberSubset T U := fun x h =>
     (common x h).elim fun _ v => fn.input_mem_of_pairMember v.2.1
-  obtain_dep ⟨L,A',B',E,fl,fa,fb,small,rows⟩ :=
+  haveₛ⟨L,A',B',E,fl,fa,fb,small,rows⟩ :=
     Ra_image_union_d.low_rows_l Z hw dc ob lv map dz agree.small seq low fn size inc ⟨δ,dt⟩ (by
       intro x y xt xy
-      obtain_dep ⟨z,zt,xz,_⟩ := common x xt
+      haveₛ⟨z,zt,xz,_⟩ := common x xt
       exact fn.1.2 x z y xz xy ▸ zt)
-  obtain_dep ⟨q,qz,const⟩ := diag move
+  haveₛ⟨q,qz,const⟩ := diag move
   obtainₛ E',add := ⟪E ∪ {q}⟫
   have eg : M.MemberSubset E' G := by
     intro p h
     rcases (add p).mp h with pe | rfl
     · exact (raw.node p).mpr ((rows.node p pe).enlarge_l agree.sub agree.sub)
     · exact (col.function.bound_l qz).1
-  obtain_dep ⟨D₁,ed,dg,ds,names⟩ := ew_representatives_l Z hw dc col m.inject.1 sm eg
+  haveₛ⟨D₁,ed,dg,ds,names⟩ := ew_representatives_l Z hw dc col m.inject.1 sm eg
     (fillₛ ZF.countable_insert_l via [Z])
   have qd := ed q ((add q).mpr (.inr rfl))
   have dx := agree.sub _ agree.index
-  obtain_dep ⟨X',R',count,nonempty,yes,read⟩ := raw.diagram_l Z hw oa lx dx base col diag fin co
+  haveₛ⟨X',R',count,nonempty,yes,read⟩ := raw.diagram_l Z hw oa lx dx base col diag fin co
     (ja_value_closed_l K oa lx) acc dg ds
-  obtain_dep ⟨f,e,left,fe,all,sync⟩ := fillₛ rows.realize_l via [ja_value_trans_l K lv, base.nonempty, nonempty ⟨q,qd⟩]
-  obtain_dep ⟨h,right,keep,eval⟩ := (read e fe all).evaluate_l Z raw dg names m card
+  haveₛ⟨f,e,left,fe,all,sync⟩ := rows.realize_l via [ja_value_trans_l K lv, base.nonempty, nonempty ⟨q,qd⟩]
+  haveₛ⟨h,right,keep,eval⟩ := (read e fe all).evaluate_l Z raw dg names m card
   have refl : Ra_agree_d d V V := ⟨agree.index,fun _ h => h,agree.small,fun _ h _ => h⟩
   have old := fam.supports_l Z hw ob lv base.nonempty refl (ja_value_closed_l K ob lv).1 map dz seq
   have trace := fam.trace_l Z seq V
   have match' x (xt : M.mem x T) : ∃ z, Rd_entry_d x z f ∧ Rd_entry_d x z h := by
-    obtain_dep ⟨p,y,z,pe,val,xy,pz,xz⟩ := sync x xt
-    obtain_dep ⟨v,_,xv,xg⟩ := common x xt
+    haveₛ⟨p,y,z,pe,val,xy,pz,xz⟩ := sync x xt
+    haveₛ⟨v,_,xv,xg⟩ := common x xt
     obtain rfl := fn.1.2 _ _ _ xv xy
     have py := (raw.low_l Z hw ob lv agree oa lx base col map dz old trace (rows.node p pe)).mpr val
     exact ⟨z,xz,(eval xg (ed p ((add p).mpr (.inl pe))) py).mpr pz⟩
-  obtain_dep ⟨z,_,dz',dg'⟩ := common δ dt
+  haveₛ⟨z,_,dz',dg'⟩ := common δ dt
   obtain rfl := fn.1.2 _ _ _ dz' mark
   have dh := (eval dg' qd qz).mpr (const e fe)
   have ff : M.IsSetFunctionFromTo I f U Y₀ := by
-    obtain_dep ⟨_,_,_,_,_,_,a⟩ := left
+    haveₛ⟨_,_,_,_,_,_,a⟩ := left
     exact a.1.1
-  obtain_dep ⟨u,du,du'⟩ := match' δ dt
+  haveₛ⟨u,du,du'⟩ := match' δ dt
   refine ⟨f,h,left,right.delta_l Z lev (ja_value_trans_l K lx)
     ⟨δ,m.inject.1.input_mem_of_pairMember dg'⟩,right,keep,right.inject.1.1.2 _ _ _ du' dh ▸ du,
     dh,fun x xt y => ?_⟩
-  obtain_dep ⟨v,xv,xv'⟩ := match' x xt
+  haveₛ⟨v,xv,xv'⟩ := match' x xt
   exact ⟨fun xy => ff.1.2 _ _ _ xv xy ▸ xv',fun xy => right.inject.1.1.2 _ _ _ xv' xy ▸ xv⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

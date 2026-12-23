@@ -37,13 +37,13 @@ theoremₛ Fc_rank_d.sound_l (h : Fc_rank_d ω S H R P)
   intro x xs
   apply Classical.byContradiction
   intro out
-  obtain_dep ⟨i,iw,xi⟩ := h.1 x xs
-  obtain_dep ⟨m,mb,min⟩ := KP.mem_minimal_exists_d k ⟨i,(read i).mpr ⟨iw,x,xs,xi,out⟩⟩
-  obtain_dep ⟨mw,y,ys,ym,bad⟩ := (read m).mp mb
-  obtain_dep ⟨D,_,ds,less,step⟩ := h.2 _ ys _ mw ym
+  haveₛ⟨i,iw,xi⟩ := h.1 x xs
+  haveₛ⟨m,mb,min⟩ := KP.mem_minimal_exists_d k ⟨i,(read i).mpr ⟨iw,x,xs,xi,out⟩⟩
+  haveₛ⟨mw,y,ys,ym,bad⟩ := (read m).mp mb
+  haveₛ⟨D,_,ds,less,step⟩ := h.2 _ ys _ mw ym
   apply bad (cl y D ys _ step)
   intro z zd
-  obtain_dep ⟨j,jm,zj⟩ := less z zd
+  haveₛ⟨j,jm,zj⟩ := less z zd
   exact Classical.byContradiction fun no =>
     min j ((read j).mpr ⟨hw.transitive k m mw j jm,z,ds z zd,zj,no⟩) jm
 
@@ -53,24 +53,24 @@ private theoremₛ fc_rank_bound_l (s : List M.Domain)
     ∃ i, M.mem i ω ∧ ∀ y ∈ s, ∃ j, M.mem j i ∧ Rd_entry_d y j R := by
   induction s with
   | nil =>
-    obtain_dep ⟨z,_,zw⟩ := hw.1.1
+    haveₛ⟨z,_,zw⟩ := hw.1.1
     exact ⟨z,zw,fun y h => (List.not_mem_nil h).elim⟩
   | cons x s ih =>
-    obtain_dep ⟨i,iw,xi⟩ := all x (List.mem_cons_self ..)
-    obtain_dep ⟨j,jw,old⟩ := ih fun y hy => all y (List.mem_cons_of_mem _ hy)
+    haveₛ⟨i,iw,xi⟩ := all x (List.mem_cons_self ..)
+    haveₛ⟨j,jw,old⟩ := ih fun y hy => all y (List.mem_cons_of_mem _ hy)
     have next : ∃ m, M.mem m ω ∧ M.mem i m ∧ M.MemberSubset j m := by
-      obtain_dep ⟨m,im,mw⟩ := hw.1.2 i iw
+      haveₛ⟨m,im,mw⟩ := hw.1.2 i iw
       rcases (hw.isOrdinal k).compare_eq_l Z.1 iw jw with rfl | lt | gt
       · exact ⟨m,mw,im.predecessor_mem,fun _ h => (im _).mpr (.inl h)⟩
       · exact ⟨j,jw,lt,fun _ h => h⟩
       · exact ⟨m,mw,im.predecessor_mem,fun _ h =>
           (im _).mpr (.inl ((hw.members_areOrdinals k i iw).transitive j gt _ h))⟩
-    obtain_dep ⟨m,mw,im,jm⟩ := next
+    haveₛ⟨m,mw,im,jm⟩ := next
     refine ⟨m,mw,?_⟩
     intro y hy
     rcases List.mem_cons.mp hy with rfl | ys
     · balance via []
-    · obtain_dep ⟨l,lj,yl⟩ := old _ ys
+    · haveₛ⟨l,lj,yl⟩ := old _ ys
       balance via []
 
 theoremₛ fc_rank_l {n} (φ : BinarySchema n) (ρ : Env M n) (P : M.Domain → M.Domain → Prop)
@@ -96,15 +96,15 @@ theoremₛ fc_rank_l {n} (φ : BinarySchema n) (ρ : Env M n) (P : M.Domain → 
     intro x xs i iw D dh low step
     refine put xs iw fun Q q => q x xs i iw D dh ?_ step
     intro y yd
-    obtain_dep ⟨j,ji,yj⟩ := low y yd
+    haveₛ⟨j,ji,yj⟩ := low y yd
     exact ⟨j,ji,((read _ _).mp yj).2.2.2.2 Q q⟩
   obtainₛ C,seen := ⟪x ∈ S | ∃ i ∈ ω, rd_entry0_sat_l(x,i,R)⟫
   have cs : M.MemberSubset C S := fun _ h => ((seen _).mp h).1
   have sc : M.MemberSubset S C := by
     apply least C cs
     intro x xs step
-    obtain_dep ⟨s,inside,run⟩ := finite x C step
-    obtain_dep ⟨i,iw,less⟩ := fc_rank_bound_l Z hw s (R := R)
+    haveₛ⟨s,inside,run⟩ := finite x C step
+    haveₛ⟨i,iw,less⟩ := fc_rank_bound_l Z hw s (R := R)
       (fun y hy => ((seen y).mp (inside y hy)).2)
     obtainₛ D,cut := ⟪y ∈ C | ∃ j ∈ i, rd_entry0_sat_l(y,j,R)⟫
     have dh := (pow D).mpr fun _ a => cs _ ((cut _).mp a).1
@@ -117,12 +117,12 @@ theoremₛ fc_rank_l {n} (φ : BinarySchema n) (ρ : Env M n) (P : M.Domain → 
   have cq : Closed Q := by
     intro x xs i iw D dh low step
     have lift y (yd : M.mem y D) : ∃ j, M.mem j i ∧ Rd_entry_d y j R := by
-      obtain_dep ⟨j,ji,yj⟩ := low y yd
+      haveₛ⟨j,ji,yj⟩ := low y yd
       exact ⟨j,ji,((val _ _).mp yj).2.2.1⟩
     exact (val x i).mpr ⟨(join _).mpr (.inl xs),(join _).mpr (.inr iw),closed x xs i iw D dh lift step,
       D,dh,lift,step⟩
   intro x xs i _ xi
-  obtain_dep ⟨_,_,_,D,dh,step⟩ := (val x i).mp (((read _ _).mp xi).2.2.2.2 Q cq)
+  haveₛ⟨_,_,_,D,dh,step⟩ := (val x i).mp (((read _ _).mp xi).2.2.2.2 Q cq)
   exact ⟨D,dh,(pow D).mp dh,step.1,(test xs dh).mp step.2⟩
 
 end YesMetaZFC.SetTheory

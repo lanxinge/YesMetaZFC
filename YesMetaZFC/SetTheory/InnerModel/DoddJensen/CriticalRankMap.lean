@@ -31,10 +31,10 @@ theoremₛ Dj_base_d.rank_l (p : Dj_base_d k κ X U δ Y V j) (co : Ra_cofinal_d
   have first := p.delta_l Z (p := φ) (dj_rank_inside_delta_l ..) (by closedₛ)
     (ρ κ R) (ρ δ A) (by rowₛ [p.move])
   have sub := ((sat δ A).mp (first.mp ((sat κ R).mpr ir))).sub_l (tl A ay)
-  obtain_dep ⟨_, _, _, _, src, dst, m⟩ := p.graph
-  obtain_dep ⟨_, _, lx⟩ := p.level
+  haveₛ⟨_, _, _, _, src, dst, m⟩ := p.graph
+  haveₛ⟨_, _, lx⟩ := p.level
   haveₛ fin := m.fin_map_l via [ja_value_trans_l K lx, p.trans]
-  obtain_dep ⟨B, C, bc, _, tr, has⟩ := fin.cover_l Z p.level co [S] (by
+  haveₛ⟨B, C, bc, _, tr, has⟩ := fin.cover_l Z p.level co [S] (by
     intro x hx
     exact (List.mem_singleton.mp hx).symm ▸ sy) ⟨S, sy⟩
   have sc := tr S (has S (List.mem_singleton.mpr rfl))
@@ -65,8 +65,8 @@ theoremₛ dj_inaccessible_mem_l {d t H L} (wd : M.mem ω d.val) (reg : D.IsRegu
   haveₛ eq := KP.kp_omega_image_eq_l via [l, ZF.modelsKP z, im.inj, im.full]
   have wo : D.mem o d := Eq.mpr (congrArg (fun x => M.mem x d.val) eq) wd
   have cm := dj_core_zfc_l C hw
-  obtain_dep ⟨_, bij⟩ := fillₛ ZFC.inaccessible_enumeration_l via []
-  obtain_dep ⟨_, inv⟩ := ZF.exists_inverseBijection W J bij
+  haveₛ⟨_, bij⟩ := ZFC.inaccessible_enumeration_l via []
+  haveₛ⟨_, inv⟩ := ZF.exists_inverseBijection W J bij
   have inf : D.IsInfiniteCardinal J o d := ⟨reg.isCardinal, ZF.exists_inclusionInjection W J
     (reg.isCardinal.1.transitive o wo)⟩
   have lim := (fillₛ ZFC.hartogs_regular_l via []).isLimitOrdinal

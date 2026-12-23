@@ -35,18 +35,18 @@ theoremₛ ng_witness_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B
   have hn := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
     (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hA hA') hA'') hA₃) hd'
   let F : List Lr_formula := [⟨n+5, ng_data_m φ, ng_data_closed_l φ⟩, ⟨n+3, ng_exists_m φ, ng_exists_closed_l φ⟩]
-  obtain_dep ⟨α, X, hV, _, hAX, hr⟩ := ZF.lr_finite_l I hZF F A₄
+  haveₛ⟨α, X, hV, _, hAX, hr⟩ := ZF.lr_finite_l I hZF F A₄
   have hData := hr ⟨n+5, ng_data_m φ, ng_data_closed_l φ⟩ (List.mem_cons_self ..)
   have hExists := hr ⟨n+3, ng_exists_m φ, ng_exists_closed_l φ⟩ (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   have hX := v_transitive_l I hV
   have hBA := (hd' B).mpr (Or.inl ((hA₃ B).mpr (Or.inl ((hA'' B).mpr (Or.inl ((hA' B).mpr (Or.inr rfl)))))))
-  obtain_dep ⟨C, hC, hm⟩ := hP X (hX B (hX A₄ hAX B hBA))
-  obtain_dep ⟨c, T, hM, hT⟩ := smdl_membership_l I hZF ⟨A₄, hAX⟩
-  obtain_dep ⟨N, d, S, hS, he, hAN, hNC⟩ := selem_club_hull_l I hZFC hω hM hC (hX A₄ hAX) hn
+  haveₛ⟨C, hC, hm⟩ := hP X (hX B (hX A₄ hAX B hBA))
+  haveₛ⟨c, T, hM, hT⟩ := smdl_membership_l I hZF ⟨A₄, hAX⟩
+  haveₛ⟨N, d, S, hS, he, hAN, hNC⟩ := selem_club_hull_l I hZFC hω hM hC (hX A₄ hAX) hn
   have h₃ x (hx : M.mem x A₃) := hAN x ((hd' x).mpr (Or.inl hx))
   have h₂ x (hx : M.mem x A'') := h₃ x ((hA₃ x).mpr (Or.inl hx))
   have h₁ x (hx : M.mem x A') := h₂ x ((hA'' x).mpr (Or.inl hx))
-  obtain_dep ⟨q, hqp, hqN⟩ := hm N hNC p (hAN p ((hd' p).mpr (Or.inr rfl))) hp hpz
+  haveₛ⟨q, hqp, hqN⟩ := hm N hNC p (hAN p ((hd' p).mpr (Or.inr rfl))) hp hpz
   have hn := (hC.members N hNC).2
   refine_pack ⟨X, c, T, N, d, S, q, hX, hS, he,
     fun x hx => h₁ x ((hA' x).mpr (Or.inl hx)), hn, hqp, hqN, ?_⟩
@@ -54,10 +54,10 @@ theoremₛ ng_witness_hull_l {ω A p} (hω : M.IsOmega ω) (hP : Proper_d I ω B
   have hRN := h₂ R ((hA'' R).mpr (Or.inr rfl))
   have hzN := h₃ z ((hA₃ z).mpr (Or.inr rfl))
   intro U hU hq
-  obtain_dep ⟨Y, w, hY, hw, hy⟩ := ng_countable_l O hZF hU hω hn
+  haveₛ⟨Y, w, hY, hw, hy⟩ := ng_countable_l O hZF hU hω hn
   refine_pack ⟨Y, w, hY, hw, hy, fun ρ hρ η hVal hx => ?_⟩
-  obtain_dep ⟨W, D, hWN, hDN, hd⟩ := ng_witness_reflect_l hZF I hω hS he hT hX hBN hRN hzN φ hData hExists ρ hρ
-  obtain_dep ⟨y, hy, hφ⟩ := fillₛ hd.generic_l via [hS, hx]
+  haveₛ⟨W, D, hWN, hDN, hd⟩ := ng_witness_reflect_l hZF I hω hS he hT hX hBN hRN hzN φ hData hExists ρ hρ
+  haveₛ⟨y, hy, hφ⟩ := hd.generic_l via [hS, hx]
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

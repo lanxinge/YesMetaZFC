@@ -21,7 +21,7 @@ include t bound cut step
 承载层之外的 κ 子集或 κ 上的二元关系。 -/
 theoremₛ low_l {Q x} (sq : M.IsCartesianProduct I Q κ κ) (xt : M.mem x T)
     (small : M.MemberSubset x κ ∨ M.MemberSubset x Q) : M.mem x Λ := by
-  obtain_dep ⟨D, cd, xd⟩ := (t.algebra_l Z).successor_l Z t.omega
+  haveₛ⟨D, cd, xd⟩ := (t.algebra_l Z).successor_l Z t.omega
     (fun h => h.trace_l Z t bound cut) (by
       intro F
       obtainₛ B, sep := ⟪i ∈ ω | ∀ S, rd_entry0_sat_l(i,S,F) → ∃ D,

@@ -24,21 +24,20 @@ theoremₛ Td_setup_d.reset_move_l {p} {X χ}
       ∀ n h z, Tg_digits_d hZF p.c p.b n p.A h z →
         Td_growth_d hZF p.e p.c p.A n h κ C → Td_aux_d hZF p n h a := by
   have heω := num_mem_l hZF.1 setup.omega (show Num_d 0 p.e from setup.empty)
-  obtain_dep ⟨ξ,Z₀,hξ,hZ₀,hAZ₀⟩ := (ZF.v_limit_mem_l I hZF setup.rank setup.limit.2.2 p.A).mp setup.letters
-  obtain_dep ⟨ζ,hζ,hχζ,hξζ⟩ : ∃ ζ, M.mem ζ p.δ ∧
+  haveₛ⟨ξ,Z₀,hξ,hZ₀,hAZ₀⟩ := (ZF.v_limit_mem_l I hZF setup.rank setup.limit.2.2 p.A).mp setup.letters
+  obtain ⟨ζ,hζ,hχζ,hξζ⟩ : ∃ ζ, M.mem ζ p.δ ∧
       (χ = ζ ∨ M.mem χ ζ) ∧ (ξ = ζ ∨ M.mem ξ ζ) := by
     rcases setup.limit.1.wellOrder.linear.compare χ hχ ξ hξ with eq | lt | gt
     · exact ⟨ξ,hξ,Or.inl (hZF.1.eq_of_same_members χ ξ eq),Or.inl rfl⟩
     · exact ⟨ξ,hξ,Or.inr lt,Or.inl rfl⟩
     · exact ⟨χ,hχ,Or.inl rfl,Or.inr gt⟩
-  obtain_dep ⟨dν,Z,hZ,hSZ⟩ := setup.low.read_l hZF setup.limit.1
-  obtain_dep ⟨ω,l,μ,Y,c,R,hw,hl,hμ,hY,model,all⟩ :=
-    (fillₛ woodin_game_reset_l via [setup.empty])
+  haveₛ⟨dν,Z,hZ,hSZ⟩ := setup.low.read_l hZF setup.limit.1
+  haveₛ⟨ω,l,μ,Y,c,R,hw,hl,hμ,hY,model,all⟩ := woodin_game_reset_l via [setup.empty]
   have eq := hw.eq_l hZF.1 setup.omega
   subst ω
   have eq := hl.eq hZF.1 setup.one
   subst l
-  obtain_dep ⟨m,κ,C,U,D,P,r,u,_,_,_,q,hm,high,hκ,language,full,elastic,first,last,_,_,_,_,_,_⟩ := all ζ hζ
+  haveₛ⟨m,κ,C,U,D,P,r,u,_,_,_,q,hm,high,hκ,language,full,elastic,first,last,_,_,_,_,_,_⟩ := all ζ hζ
   have eq := hm.eq hZF.1 setup.two
   subst m
   have above : M.mem χ κ := hχζ.elim (fun eq => eq.symm ▸ high) (language.limit.1.transitive ζ high χ)
@@ -47,7 +46,7 @@ theoremₛ Td_setup_d.reset_move_l {p} {X χ}
   have hAU := (language.constants p.A).mpr (Or.inl hAC)
   have haω := setup.omega.transitive (ZF.modelsKP hZF) p.b full.finite p.a setup.two.predecessor_mem
   -- 弹性语义转到开局已取定的同一代码表，不改动完整重置类型。
-  obtain_dep ⟨C',U',D',q',data,target⟩ := setup.elastic.elim fun _ table =>
+  haveₛ⟨C',U',D',q',data,target⟩ := setup.elastic.elim fun _ table =>
     table.get_l hZFC hκ haω language.limit
   have eq := ZF.v_unique_l I hZF target.rank language.rank
   subst C'
@@ -55,8 +54,8 @@ theoremₛ Td_setup_d.reset_move_l {p} {X χ}
   subst U'
   have eq := target.pool.unique_l hZF.1 I language.pool
   subst D'
-  obtain_dep ⟨v,drop,elastic⟩ := elastic
-  obtain_dep ⟨_,v₀,_,drop₀,prefixType⟩ := full.dcp_l hZF setup.omega setup.two language.pool
+  haveₛ⟨v,drop,elastic⟩ := elastic
+  haveₛ⟨_,v₀,_,drop₀,prefixType⟩ := full.dcp_l hZF setup.omega setup.two language.pool
   have eq := drop₀.unique_l I hZF.1 drop
   subst v₀
   have elastic' : Tg_elastic_d I p.a p.b D q' u :=
@@ -64,12 +63,12 @@ theoremₛ Td_setup_d.reset_move_l {p} {X χ}
   have heU := (tt_constants_finite_l hZF setup.omega heω language.limit language.rank language.constants).2
   have request : Tg_query_request_d hZF p.ω κ p.e p.e p.A :=
     ⟨language.limit,heω,C,U,language.rank,language.constants,heU,hAU⟩
-  obtain_dep ⟨key,row,encoded,entry,d,q₀,N,m,C',U',Du,Dw,pn,pm,pp,pb,ph,t,v₀,
+  haveₛ⟨key,row,encoded,entry,d,q₀,N,m,C',U',Du,Dw,pn,pm,pp,pb,ph,t,v₀,
     arity,rowCode,codes,tail,rank,constants,poolU,_,nodeQuery,_,_,_,_⟩ :=
     setup.queries.get_l hZFC setup.limit setup.above setup.rank hκ request
   have zero : Td_arity_d I p.e p.e p.a p.b p.c :=
     ⟨(ZF.ordinalAddition_zero_iff hZF I setup.empty).mpr rfl,setup.one,setup.two,setup.three⟩
-  obtain_dep ⟨ed,eq₀,eN,em⟩ := arity.unique_l hZF zero
+  haveₛ⟨ed,eq₀,eN,em⟩ := arity.unique_l hZF zero
   subst d q₀ N m
   have eq := ZF.v_unique_l I hZF rank language.rank
   subst C'
@@ -93,7 +92,7 @@ theoremₛ Td_setup_d.reset_move_l {p} {X χ}
   have hUX := tt_constants_rank_l hZF setup.rank setup.limit hκ language.rank language.constants
   have hPX := full.pool.rank_mem_l (ZF.modelsKP hZF) setup.omega setup.rank setup.limit hwX full.finite hUX
   have sub : M.MemberSubset u P := fun x hx => ((full.truth x).mp hx).1
-  obtain_dep ⟨a,ha,move⟩ := sc_quad_l algebra heX heX (ZF.v_ordinal_mem_l I hZF setup.rank hκ)
+  haveₛ⟨a,ha,move⟩ := sc_quad_l algebra heX heX (ZF.v_ordinal_mem_l I hZF setup.rank hκ)
     (v_subset_mem_l I setup.rank hPX sub)
   refine_pack ⟨κ,C,a,u,above,hκ,language.rank,ha,move,fun n h z digits growth => ?_⟩
   have rest : M.IsRestrictionOf I p.e z p.e := ⟨(tg_graph_empty_l I setup.empty).1.1,
@@ -139,8 +138,8 @@ theoremₛ Td_histories_d.admit_l {p} {X F L i n h a}
     (histories : Td_histories_d hZF p X F L) (hw : M.IsOmega p.ω) (hi : M.mem i p.ω)
     (hn : M.mem n p.ω) (fn : Fn0_d i X h) (div : M.IsOrdinalDivision I i p.c n p.e)
     (ha : M.mem a X) (aux : Td_aux_d hZF p n h a) : Cg_admit_d hZF p.ω L h a := by
-  obtain_dep ⟨j,t,hj,ft,endt⟩ := fillₛ ZF.fseq_end_exists_l via [fn0_function_l (ZF.modelsKP hZF) fn]
-  obtain_dep ⟨j',i',d⟩ := endt
+  haveₛ⟨j,t,hj,ft,endt⟩ := ZF.fseq_end_exists_l via [fn0_function_l (ZF.modelsKP hZF) fn]
+  haveₛ⟨j',i',d⟩ := endt
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   have ej := d.source.2.2.2.eq hZF.1 ft.2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
@@ -156,7 +155,7 @@ theoremₛ Td_setup_d.ready_empty_l {p} {X}
     (setup : Td_setup_d hZFC p X) : Td_ready_d hZ p X p.e p.e := by
   have he := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
   have oe := setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.e he
-  obtain_dep ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three he
+  haveₛ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three he
   have oc := setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc
   have ec := oc.empty_mem_of_nonempty (ZF.modelsKP hZ) ⟨p.b, setup.three.predecessor_mem⟩ setup.empty
   have empty (Y : M.Domain) : Fn0_d p.e Y p.e := ⟨fun x hx => (setup.empty x hx).elim,
@@ -170,7 +169,7 @@ theoremₛ Td_setup_d.ready_empty_l {p} {X}
 theoremₛ Td_setup_d.ready_move_l .. {X n h}
     (setup) (hd : Woodin_d K p.δ) (root : M.mem p.e p.S)
     (ready : Td_ready_d hZ p X n h) : ∃ a, M.mem a X ∧ Td_aux_d hZ p n h a := by
-  obtain_dep ⟨_, i, z, _, _, _, digits, old⟩ := ready
+  haveₛ⟨_, i, z, _, _, _, digits, old⟩ := ready
   have heω := num_mem_l hZ.1 setup.omega (show Num_d 0 p.e from setup.empty)
   have zero := setup.limit.1.transitive p.ω setup.above p.e heω
   have bound : ∃ τ, M.mem τ p.δ ∧ (n = p.e ∨ ∃ j a ℓ k u,
@@ -178,13 +177,13 @@ theoremₛ Td_setup_d.ready_move_l .. {X n h}
     rcases old with eq | ⟨j, a, ℓ, k, τ, u, succ, event, data, below⟩
     · exact ⟨p.e, zero, Or.inl eq⟩
     · exact ⟨τ, below, Or.inr ⟨j, a, ℓ, k, u, succ, event, data⟩⟩
-  obtain_dep ⟨τ, hτ, old⟩ := bound
-  obtain_dep ⟨B, hB, pair⟩ := (sc_v_algebra_l hZFC setup.limit setup.rank).pair p.A τ setup.letters
+  haveₛ⟨τ, hτ, old⟩ := bound
+  haveₛ⟨B, hB, pair⟩ := (sc_v_algebra_l hZFC setup.limit setup.rank).pair p.A τ setup.letters
     (ZF.v_ordinal_mem_l K hZ setup.rank hτ)
-  obtain_dep ⟨χ, Z, hχ, hZ', sub⟩ := (ZF.v_unfold_l K hZ setup.rank B).mp hB
+  haveₛ⟨χ, Z, hχ, hZ', sub⟩ := (ZF.v_unfold_l K hZ setup.rank B).mp hB
   have hAZ := sub p.A ((pair p.A).mpr (Or.inl rfl))
   have hτχ := ZF.v_ordinal_height_l hZ hZ' (setup.limit.1.mem hτ) (sub τ ((pair τ).mpr (Or.inr rfl)))
-  obtain_dep ⟨κ, C, a, u, above, _, rank, ha, _, legal⟩ := setup.reset_move_l hZFC hd root hχ
+  haveₛ⟨κ, C, a, u, above, _, rank, ha, _, legal⟩ := setup.reset_move_l hZFC hd root hχ
   refine ⟨a, ha, legal n h z digits ?_⟩
   rcases old with eq | ⟨j, v, ℓ, k, u, succ, event, data⟩
   · exact Or.inl ⟨eq, ZF.v_mono_l K hZ hZ' rank ((v_ordinal_l K rank).transitive χ above) p.A hAZ⟩
@@ -216,20 +215,20 @@ theoremₛ Td_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
     M.mem t R ∧ Td_ready_d hZ p X m t ∧ Td_aux_d hZ p n h a ∧ Tg_event_d K p.c n p.e t a ∧
       M.mem y p.A ∧ ∃ j, Fn0_d j X h₂ ∧ M.IsOrdinalDivision K j p.c n p.b ∧
         Td_answer_d hZ p n h₁ w ∧ Tg_event_d K p.c n p.e h₁ a ∧ Tg_event_d K p.c n p.a t w := by
-  obtain_dep ⟨hn, i, z, hi, fh, div, digits, _⟩ := ready
-  obtain_dep ⟨j₁, hj₁, fh₁⟩ := (histories.1 h₁).mp h₁F
-  obtain_dep ⟨j₂, hj₂, fh₂⟩ := (histories.1 h₂).mp h₂F
-  obtain_dep ⟨j₃, hj₃, ft⟩ := (histories.1 t).mp tF
+  haveₛ⟨hn, i, z, hi, fh, div, digits, _⟩ := ready
+  haveₛ⟨j₁, hj₁, fh₁⟩ := (histories.1 h₁).mp h₁F
+  haveₛ⟨j₂, hj₂, fh₂⟩ := (histories.1 h₂).mp h₂F
+  haveₛ⟨j₃, hj₃, ft⟩ := (histories.1 t).mp tF
   have ends {s t x i j : M.Domain} (fs : Fn0_d i X s) (ft : M.IsSetFunctionFromTo K t j X)
       (en : Fseq_end_d K p.ω t s x) : M.SuccessorOf j i ∧ Rd_entry_d i x t := by
-    obtain_dep ⟨a, b, d⟩ := en
+    haveₛ⟨a, b, d⟩ := en
     have ei := d.prefix_sequence.2.2.2.eq hZ.1 (fn0_function_l (ZF.modelsKP hZ) fs).2.1
     have ej := d.source.2.2.2.eq hZ.1 ft.2.1
     exact ⟨ej ▸ ei ▸ d.length_successor, ei ▸ d.last_value⟩
   obtain ⟨s₁, v₁⟩ := ends fh fh₁ e₁
   obtain ⟨s₂, v₂⟩ := ends (fn0_of_function_l (ZF.modelsKP hZ) fh₁) fh₂ e₂
   obtain ⟨s₃, v₃⟩ := ends (fn0_of_function_l (ZF.modelsKP hZ) fh₂) ft e₃
-  obtain_dep ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three hi
+  haveₛ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three hi
   have oc := setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc
   have ab := oc.transitive p.b setup.three.predecessor_mem p.a setup.two.predecessor_mem
   have div₁ := tg_division_next_l hZ oc div setup.one s₁ ab
@@ -238,7 +237,7 @@ theoremₛ Td_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
   have ne₁ : p.e ≠ p.b := fun eq => setup.empty p.a (eq.symm ▸ setup.two.predecessor_mem)
   have turn₀ : ¬ M.mem i J := fun own => ((owner.read_l hZ (setup.omega.isOrdinal (ZF.modelsKP hZ)) oc
     ⟨p.b, setup.three.predecessor_mem⟩ hi hn div).mp own).elim ne₀ (fun h => ne₁ h.1)
-  obtain_dep ⟨h₁', check, endt⟩ := legal
+  haveₛ⟨h₁', check, endt⟩ := legal
   have eq := fseq_end_rebuild_l K hZ.1 endt e₁; subst h₁'
   haveₛ h₁R := control.step .. hi hh (fh₁.output_mem_of_pairMember v₁) fh e₁ (Or.inl ⟨turn₀, check⟩)
   have turn₁ := (owner.read_l hZ (setup.omega.isOrdinal (ZF.modelsKP hZ)) oc ⟨p.b, setup.three.predecessor_mem⟩ hj₁ hn div₁).mpr (Or.inl rfl)
@@ -250,7 +249,7 @@ theoremₛ Td_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
       (fn0_of_function_l (ZF.modelsKP hZ) fh₁) e₂)
   have answer : Td_answer_d hZ p n h₁ w := replyStep.elim (fun h => (ne₀ h.1.symm).elim)
     (fun h => h.elim And.right (fun h => (KP.mem_irrefl_d (ZF.modelsKP hZ) p.a (h.1.symm ▸ setup.two.predecessor_mem)).elim))
-  obtain_dep ⟨j, fj, digit⟩ := digit
+  haveₛ⟨j, fj, digit⟩ := digit
   have eq := fj.domain_eq_l hZ.1 (fn0_of_function_l (ZF.modelsKP hZ) fh₂); subst j
   have tR : M.mem t R := by
     rcases digit with ⟨own, value⟩ | ⟨own, hy⟩
@@ -269,13 +268,13 @@ theoremₛ Td_ready_d.advance_l {p} {X F L G J σ R n m h h₁ h₂ t a w y}
   have ba : p.b ≠ p.a := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZ) p.a (eq ▸ setup.two.predecessor_mem)
   have hy := step.elim (fun h => (be h.1).elim) (fun h => h.elim (fun h => (ba h.1).elim) And.right)
   have sub : M.MemberSubset h t := fun x hx => e₃.subset_l K x (e₂.subset_l K x (e₁.subset_l K x hx))
-  obtain_dep ⟨z', _, digits'⟩ := digits.append_l hZ setup.omega oc hn succ sub ft.1 hy ⟨j₂, div₂, v₃⟩
+  haveₛ⟨z', _, digits'⟩ := digits.append_l hZ setup.omega oc hn succ sub ft.1 hy ⟨j₂, div₂, v₃⟩
   have auxStep := (td_step_read_l hZ (setup.omega.members_areOrdinals (ZF.modelsKP hZ) i hi) oc
     ⟨p.b, setup.three.predecessor_mem⟩ hn div).mp (((histories.2 h₁).mp check).2.end_l hZ fh e₁)
   have aux := auxStep.elim And.right (fun h => h.elim (fun h => (ne₀ h.1).elim) (fun h => (ne₁ h.1).elim))
   have saved := aux
-  obtain_dep ⟨ℓ, k, κ, u, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, data, _, hκ, _⟩ := saved
-  obtain_dep ⟨m', sm', hm'⟩ := setup.omega.1.2 n hn
+  haveₛ⟨ℓ, k, κ, u, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, data, _, hκ, _⟩ := saved
+  haveₛ⟨m', sm', hm'⟩ := setup.omega.1.2 n hn
   have eq := sm'.eq hZ.1 succ
   exact_pack ⟨tR, ⟨eq ▸ hm', j₃, z', hj₃, by balance [fn0_of_function_l] ,
     tg_division_cycle_l hZ oc div₂ setup.three succ s₃ setup.empty, digits',

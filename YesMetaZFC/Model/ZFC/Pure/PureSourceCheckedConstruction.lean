@@ -30,10 +30,10 @@ theoremₛ rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2)) ∧
       localCondition.body.satisfies (templateEnv (.cons (exprValue 𝒩 values rule.head) .nil)) ∧
       ∀ premise ∈ rule.premises, Witness (ObjectCheckedTrace.step rules localCondition) (exprValue 𝒩 values premise) := by
-  obtain_dep ⟨trace, hTrace, hRoot, hClosed⟩ := hg
+  haveₛ⟨trace, hTrace, hRoot, hClosed⟩ := hg
   have hRow := (step_satisfies rules localCondition root trace).mp (hClosed root hRoot)
-  obtain_dep ⟨rule, hRule, hStep⟩ := (ObjectHornSemantics.step_satisfies rules root trace).mp hRow.1
-  obtain_dep ⟨values, hBounds, hHead, hGuards, hPremises⟩ := (rule_satisfies rule root trace).mp hStep
+  haveₛ⟨rule, hRule, hStep⟩ := (ObjectHornSemantics.step_satisfies rules root trace).mp hRow.1
+  haveₛ⟨values, hBounds, hHead, hGuards, hPremises⟩ := (rule_satisfies rule root trace).mp hStep
   exact_pack ⟨rule, hRule, values, (fun i => member_natural h𝒩 ((omega_closed h𝒩).2 root hr) (hBounds i)),
     hHead, (fun i => hHead ▸ hBounds i), hGuards, hHead ▸ hRow.2,
     fun premise hp => ⟨trace, hTrace, hPremises premise hp, hClosed⟩⟩
@@ -46,7 +46,7 @@ theoremₛ rule_intro_bounds (h𝒩 rules localCondition)
     (hLocal : localCondition.body.satisfies (templateEnv (.cons (exprValue 𝒩 values rule.head) .nil)))
     (hPremises : ∀ premise ∈ rule.premises, Witness (ObjectCheckedTrace.step rules localCondition) (exprValue 𝒩 values premise)) :
     Witness (ObjectCheckedTrace.step rules localCondition) (exprValue 𝒩 values rule.head) := by
-  obtain_dep ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 _ (checked_monotone rules localCondition)
+  haveₛ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 _ (checked_monotone rules localCondition)
     (rule.premises.map (exprValue 𝒩 values)) (by
       intro root hRoot
       obtain ⟨premise, hp, rfl⟩ := List.mem_map.mp hRoot
@@ -55,7 +55,7 @@ theoremₛ rule_intro_bounds (h𝒩 rules localCondition)
     ⟨(ObjectHornSemantics.step_satisfies rules (exprValue 𝒩 values rule.head) trace).mpr
       ⟨rule, hRule, (rule_satisfies rule _ trace).mpr ⟨values, hBounds, rfl, hGuards,
         (fun premise hp => hMembers _ (List.mem_map.mpr ⟨premise, hp, rfl⟩))⟩⟩, hLocal⟩
-  obtain_dep ⟨extended, hBound, _, hRoot, hExtended⟩ := insert h𝒩 _ (checked_monotone rules localCondition)
+  haveₛ⟨extended, hBound, _, hRoot, hExtended⟩ := insert h𝒩 _ (checked_monotone rules localCondition)
     hTrace (PureSourceHorn.expr_natural h𝒩 hv rule.head) hClosed hRow
   balance via []
 

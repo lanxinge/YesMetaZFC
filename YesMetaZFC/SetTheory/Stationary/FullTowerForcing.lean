@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.FullTowerTruth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原始塔代表上的真值逻辑
 
@@ -45,10 +46,10 @@ theoremₛ ft_point_refine_l .. {G} {a b}
     (φ r o cover) (below : Ft_le_d (M := M) b a)
     (truth : ∀ z, M.mem z a → Ft_point_d hKP φ r o z) :
     ∀ z, M.mem z b → Ft_point_d hKP φ r o z := by
-  obtain_dep ⟨X, Y, _, hY, _, trace⟩ := below
+  haveₛ⟨X, Y, _, hY, _, trace⟩ := below
   intro z hz
-  obtain_dep ⟨t, ht, cap⟩ := trace z hz
-  obtain_dep ⟨w, hw, hp⟩ := truth t ht
+  haveₛ⟨t, ht, cap⟩ := trace z hz
+  haveₛ⟨w, hw, hp⟩ := truth t ht
   exact ⟨w, fun i => ((r i).eval_trace_l I (ft_le_read_l hZF.1 hY (r i).union (cover i)).1 cap).mpr (hw i), hp⟩
 
 variable {ω δ V P R : M.Domain} {G : M.Domain → Prop}
@@ -64,8 +65,8 @@ theoremₛ ft_common_reps_l .. (r) : ∃ a, G a ∧ Ft_cover_d hZF a r := by
     obtainₛ a from generic.inhabited
     exact ⟨a, ha, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨a, ha, cover⟩ := ih (fun i => r i.succ)
-    obtain_dep ⟨b, hb, br, ba⟩ := ft_generic_common_l order generic (r 0).generic ha
+    haveₛ⟨a, ha, cover⟩ := ih (fun i => r i.succ)
+    haveₛ⟨b, hb, br, ba⟩ := ft_generic_common_l order generic (r 0).generic ha
     exact ⟨b, hb, Fin.cases br (fun i => ft_le_trans_l hZF.1 ba (cover i))⟩
 
 include carrier order generic
@@ -74,15 +75,15 @@ omit order in
 theoremₛ ft_holds_false_l .. (r o) :
     ¬ Ft_holds_d hZF (.falsum : Formula 0 n) r o := by
   rintro ⟨a, ha, _, truth⟩
-  obtain_dep ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
+  haveₛ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
   obtainₛ z from hs.2.2.1
-  obtain_dep ⟨_, _, h⟩ := truth z hz
+  haveₛ⟨_, _, h⟩ := truth z hz
   exact h
 
 omit carrier in
 theoremₛ ft_holds_true_l .. (r o) :
     Ft_holds_d hZF (.truth : Formula 0 n) r o := by
-  obtain_dep ⟨a, ha, cover⟩ := fillₛ ft_common_reps_l via [r]
+  haveₛ⟨a, ha, cover⟩ := ft_common_reps_l via [r]
   exact ⟨a, ha, cover, fun z hz => (ft_values_total_l hZF r cover hz).imp fun w hw => ⟨hw, True.intro⟩⟩
 
 omit carrier in
@@ -93,9 +94,9 @@ theoremₛ ft_holds_and_l .. (φ ψ : Formula 0 n) (r o) :
     exact ⟨⟨a, ha, cover, fun z hz => (truth z hz).elim fun w hw => ⟨w, hw.1, hw.2.1⟩⟩,
       ⟨a, ha, cover, fun z hz => (truth z hz).elim fun w hw => ⟨w, hw.1, hw.2.2⟩⟩⟩
   · rintro ⟨⟨a, ha, ca, ta⟩, ⟨b, hb, cb, tb⟩⟩
-    obtain_dep ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
+    haveₛ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
     refine ⟨c, hc, fun i => ft_le_trans_l hZF.1 hca (ca i), fun z hz => ?_⟩
-    obtain_dep ⟨w, hw, hφ⟩ := fillₛ ft_point_refine_l via [ca]
+    haveₛ⟨w, hw, hφ⟩ := ft_point_refine_l via [ca]
     have hψ := (ft_point_decode_l hZF ψ r o z w hw).mp (fillₛ ft_point_refine_l via [cb])
     exact ⟨w, hw, hφ, hψ⟩
 
@@ -105,14 +106,14 @@ theoremₛ ft_holds_neg_l .. (φ) (hφ : φ.FreeClosed)
     Ft_holds_d hZF (.neg φ) r o ↔ ¬ Ft_holds_d hZF φ r o := by
   constructor
   · rintro ⟨a, ha, ca, ta⟩ ⟨b, hb, cb, tb⟩
-    obtain_dep ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
-    obtain_dep ⟨_,_,_,_,hs⟩ := carrier.valid c (generic.proper c hc).1
+    haveₛ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
+    haveₛ⟨_,_,_,_,hs⟩ := carrier.valid c (generic.proper c hc).1
     obtainₛ z from hs.2.2.1
     exact (ft_point_neg_l hZF φ r o (fun i => ft_le_trans_l hZF.1 hca (ca i)) hz).mp
       (fillₛ ft_point_refine_l via [ca]) (fillₛ ft_point_refine_l via [cb])
   · intro no
-    obtain_dep ⟨a, ha, ca⟩ := fillₛ ft_common_reps_l via [r]
-    obtain_dep ⟨b, hb, below, decided⟩ := fillₛ ft_generic_decides_l via
+    haveₛ⟨a, ha, ca⟩ := ft_common_reps_l via [r]
+    haveₛ⟨b, hb, below, decided⟩ := ft_generic_decides_l via
       [ft_point_schema_m φ hφ, ft_parameter_env_l hKP r o]
     have cb : Ft_cover_d hZF b r := fun i => ft_le_trans_l hZF.1 below (ca i)
     rcases decided with positive | negative
@@ -127,16 +128,16 @@ theoremₛ ft_holds_exists_l (hZFC : M.Models ZFC) .. (φ : Formula 0 (n+1)) (h�
     Ft_holds_d hZF (.existsE φ) r o ↔ ∃ s : Ft_rep_m I G, Ft_holds_d hZF φ (Fin.cases s r) o := by
   constructor
   · rintro ⟨a, ha, cover, truth⟩
-    obtain_dep ⟨B, f, hf, values⟩ := fillₛ ft_witness_function_l via []
+    haveₛ⟨B, f, hf, values⟩ := ft_witness_function_l via []
     letₛ X := ⟪⋃a⟫
     let s : Ft_rep_m I G := ⟨a, X, hX, f, hf.1, hf.2.1, ha⟩
     refine ⟨s, a, ha, Fin.cases (ft_le_refl_l hX) cover, fun z hz => ?_⟩
     chaseₛ [hf] at z as ⟨x, _, hzx⟩
-    obtain_dep ⟨w, hw, ht⟩ := values z x hzx
+    haveₛ⟨w, hw, ht⟩ := values z x hzx
     exact ⟨Fin.cases x w, Fin.cases ((s.eval_at_l I hZF.1 hz).mpr hzx) hw, ht⟩
   · rintro ⟨s, a, ha, cover, truth⟩
     refine ⟨a, ha, fun i => cover i.succ, fun z hz => ?_⟩
-    obtain_dep ⟨w, hw, ht⟩ := truth z hz
+    haveₛ⟨w, hw, ht⟩ := truth z hz
     refine ⟨fun i => w i.succ, fun i => hw i.succ, w 0, ?_⟩
     have eq : (⟨fun i => w i.succ, fun _ => o⟩ : Env M n).push (w 0) = (⟨w, fun _ => o⟩ : Env M (n+1)) := by
       apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
@@ -153,7 +154,7 @@ theoremₛ ft_holds_equiv_l .. (φ ψ r o)
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ →
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) ψ)
       (h : Ft_holds_d hZF φ r o) : Ft_holds_d hZF ψ r o := by
-    obtain_dep ⟨a, ha, cover, truth⟩ := h
+    haveₛ⟨a, ha, cover, truth⟩ := h
     exact ⟨a, ha, cover, fun z hz => (truth z hz).elim fun w hw => ⟨w, hw.1, same w hw.2⟩⟩
   exact ⟨change (fun w => (same w).mp), change (fun w => (same w).mpr)⟩
 
@@ -209,12 +210,12 @@ theoremₛ ft_holds_mem_l .. (r o) (i j : Fin n) :
   · rintro ⟨a, ha, cover, truth⟩
     exact ⟨a, ha, cover i, cover j, fun z hz => (truth z hz).elim fun w hw => ⟨w i, w j, hw.1 i, hw.1 j, hw.2⟩⟩
   · rintro ⟨a, ha, ar, as, truth⟩
-    obtain_dep ⟨b, hb, cover⟩ := fillₛ ft_common_reps_l via [r]
-    obtain_dep ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
+    haveₛ⟨b, hb, cover⟩ := ft_common_reps_l via [r]
+    haveₛ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
     have cc : Ft_cover_d hZF c r := fun k => ft_le_trans_l hZF.1 hcb (cover k)
     refine ⟨c, hc, cc, fun z hz => ?_⟩
     obtainₛ w from ft_values_total_l hZF r cc hz
-    obtain_dep ⟨x, y, hx, hy, hxy⟩ := truth.pull_l I hZF.1 hca ar as z hz
+    haveₛ⟨x, y, hx, hy, hxy⟩ := truth.pull_l I hZF.1 hca ar as z hz
     refine ⟨w, hw, ?_⟩
     change M.mem (w i) (w j)
     exact ((r i).eval_unique_l I hZF.1 hx (hw i)) ▸ ((r j).eval_unique_l I hZF.1 hy (hw j)) ▸ hxy

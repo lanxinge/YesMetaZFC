@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderLimit
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 最小下降界在 K 中的共尾度
 
@@ -40,39 +41,39 @@ private theoremₛ dj_short_index_l {a b c}
       (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
   let ρ : Env M 3 := ⟨Fin.cases a.val (Fin.cases f (fun _ => c.val)),fun _ => f⟩
   have read t i : φ.denote ρ t i ↔ Dj_bound_index_d a.val f c.val t i := readₛ dj_bound_index_sat_l Z.1 ..
-  obtain_dep ⟨g,cg,gn,choose⟩ := d.property.uniform_l C hw b.property φ ρ (by rowₛ [a.property, cf, c.property]) (by
+  haveₛ⟨g,cg,gn,choose⟩ := d.property.uniform_l C hw b.property φ ρ (by rowₛ [a.property, cf, c.property]) (by
       intro i id
-      obtain_dep ⟨x,xa,ix⟩ := fn.2.1 i id
-      obtain_dep ⟨R,ran,un⟩ := co.isLimit.2.2
-      obtain_dep ⟨y,yr,xy⟩ := (un ⟨x,a.property.transitive_l Z xa⟩).mp xa
-      obtain_dep ⟨t,ty⟩ := (ran y).mp yr
+      haveₛ⟨x,xa,ix⟩ := fn.2.1 i id
+      haveₛ⟨R,ran,un⟩ := co.isLimit.2.2
+      haveₛ⟨y,yr,xy⟩ := (un ⟨x,a.property.transitive_l Z xa⟩).mp xa
+      haveₛ⟨t,ty⟩ := (ran y).mp yr
       have seq := co.isSetFunctionFromTo
       exact ⟨t.val,seq.input_mem_of_pairMember ty,(read t.val i).mpr ⟨x,xa,y.val,
         seq.output_mem_of_pairMember ty,ix,KP.kp_edge_image_l l k e im.inj im.full ty,xy⟩⟩)
   obtainₛ Q, sq := ⟪d.val ×ₖ d.val⟫
   have gx := r.agree_l C sq g cg (.inr (by
     intro p pg
-    obtain_dep ⟨i,id,y,yb,tag⟩ := gn.1 p pg
+    haveₛ⟨i,id,y,yb,tag⟩ := gn.1 p pg
     exact (sq p).mpr ⟨i,id,y,r.limit.1.transitive b.val bd y yb,tag⟩))
-  obtain_dep ⟨h,_,gh⟩ := r.inject.1.2.2 g gx
+  haveₛ⟨h,_,gh⟩ := r.inject.1.2.2 g gx
   let p := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
   let η (x y : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases b.val (fun _ => y)),fun _ => x⟩
   have test x y : Formula.satisfies (η x y) p ↔ Fn0_d x b.val y := fn0_sat_l Z.1 ..
   have law := r.delta (p := p) (fn0_delta_l ..) (by closedₛ)
     (η d.val g) (η δ h) (by rowₛ [r.move, fix b.val bd, gh])
-  obtain_dep ⟨t,tb,xt⟩ := ((test δ h).mp (law.mp ((test _ _).mpr gn))).2.1 ξ xd
+  haveₛ⟨t,tb,xt⟩ := ((test δ h).mp (law.mp ((test _ _).mpr gn))).2.1 ξ xd
   let ψ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let σ (u : M.Domain) := envₛ[t, u]
   have sat u i : ψ.denote (σ u) i ↔ Rd_entry_d i t u := readₛ rd_entry0_sat_l Z.1 ..
   have td := r.limit.1.transitive b.val bd t tb
-  obtain_dep ⟨U,V,uv,before,after⟩ := r.separate_l Z r.move ψ (σ g) (σ h) (by rowₛ)
-  obtain_dep ⟨v,va,tv⟩ := co.isSetFunctionFromTo.2.2 ⟨t,b.property.transitive_l Z tb⟩ tb
+  haveₛ⟨U,V,uv,before,after⟩ := r.separate_l Z r.move ψ (σ g) (σ h) (by rowₛ)
+  haveₛ⟨v,va,tv⟩ := co.isSetFunctionFromTo.2.2 ⟨t,b.property.transitive_l Z tb⟩ tb
   have seq := KP.kp_function_from_to_image_l l k e im.inj im.full co.isSetFunctionFromTo
   refine ⟨v.val,va,U,V,uv,(after ξ).mpr ⟨xd,(sat h ξ).mpr xt⟩,fun i iu => ?_⟩
   have it := (sat g i).mp ((before i).mp iu).2
-  obtain_dep ⟨x,_,y,_,ix,ty,xy⟩ := (read t i).mp (choose i t it)
+  haveₛ⟨x,_,y,_,ix,ty,xy⟩ := (read t i).mp (choose i t it)
   exact ⟨x,seq.1.2 t y v.val ty (KP.kp_edge_image_l l k e im.inj im.full tv) ▸ xy,ix⟩
 
 theoremₛ Dj_long_desc_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
@@ -81,12 +82,12 @@ theoremₛ Dj_long_desc_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
   haveₛ lim := desc.limit_l via []
   have im := dj_core_inner_l Z ω
   have la := (KP.kp_limit_image_l l k e im.inj im.full (a := a)).mpr lim
-  obtain_dep ⟨b,cf⟩ := ZF.cofinality_exists_l J W la
-  obtain_dep ⟨F,T,chain⟩ := desc
-  obtain_dep ⟨o,zero,ow⟩ := hw.1.1
-  obtain_dep ⟨L,fn⟩ := chain.2.1
-  obtain_dep ⟨f,_,of'⟩ := fn.2.1 o ow
-  obtain_dep ⟨ξ,xd,ox⟩ := chain.1.2.1 o ow
+  haveₛ⟨b,cf⟩ := ZF.cofinality_exists_l J W la
+  haveₛ⟨F,T,chain⟩ := desc
+  haveₛ⟨o,zero,ow⟩ := hw.1.1
+  haveₛ⟨L,fn⟩ := chain.2.1
+  haveₛ⟨f,_,of'⟩ := fn.2.1 o ow
+  haveₛ⟨ξ,xd,ox⟩ := chain.1.2.1 o ow
   obtain ⟨hf,fa⟩ := chain.2.2.1 o f of'
   have high u (ua : M.mem u a.val) (bound : Dj_term_bound_d j ξ f u) :=
     min u ua (chain.clip_l C hw r.toDj_frame_d zero of' ox (oa.mem ua) bound r.limit.1)
@@ -96,17 +97,17 @@ theoremₛ Dj_long_desc_d.cofinality_l {a} (oa : M.IsOrdinal a.val)
   · let z : D.Domain := ⟨f,hf⟩
     have ff := dj_function_read_l Z hw (a := d) (b := a) (h := z) fa
     obtainₛ R, ran := ⟪ranₛ(z)⟫ via W,ff
-    obtain_dep ⟨u,ua,bound⟩ := (cf.range_bounded_of_domain_mem W J db ff ran).exists_bound
-    obtain_dep ⟨v,va,uv⟩ := la.2.2 u ua
+    haveₛ⟨u,ua,bound⟩ := (cf.range_bounded_of_domain_mem W J db ff ran).exists_bound
+    haveₛ⟨v,va,uv⟩ := la.2.2 u ua
     exfalso
     refine high v.val va ⟨d.val,δ,r.move,xd,fun i id => ?_⟩
     let t : D.Domain := ⟨i,d.property.transitive_l Z id⟩
-    obtain_dep ⟨y,_,ty⟩ := ff.2.2 t id
+    haveₛ⟨y,_,ty⟩ := ff.2.2 t id
     have yv := (bound y ((ran y).mpr ⟨t,ty⟩)).elim (fun eq => eq.symm ▸ uv)
       ((la.1.mem va).transitive u uv y)
     exact ⟨y.val,yv,KP.kp_edge_image_l l k e im.inj im.full ty⟩
-  · obtain_dep ⟨c,seq⟩ := cf.hasCofinalSequence
-    obtain_dep ⟨v,va,hit⟩ := fillₛ dj_short_index_l via []
+  · haveₛ⟨c,seq⟩ := cf.hasCofinalSequence
+    haveₛ⟨v,va,hit⟩ := dj_short_index_l via []
     exact (high v va hit).elim
 
 end YesMetaZFC.SetTheory.InnerModel

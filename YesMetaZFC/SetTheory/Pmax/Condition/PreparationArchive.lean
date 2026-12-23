@@ -83,8 +83,8 @@ theoremₛ co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.D
       exact (smem_member_l I small.1 small.2 b a).mp h
   let b : L.Domain := ⟨p,trK Q qK p pq⟩
   have bQ := (smem_member_l I small.1 small.2 b ⟨Q,qK⟩).mpr pq
-  obtain_dep ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l kK sep wL (U := G ∘ j) bQ pu
-  obtain_dep ⟨k,ki,kf,kv⟩ := il_weak_extension_image_l kK kN wL wV j ji jf ⟨Q,qK⟩ G
+  haveₛ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l kK sep wL (U := G ∘ j) bQ pu
+  haveₛ⟨k,ki,kf,kv⟩ := il_weak_extension_image_l kK kN wL wV j ji jf ⟨Q,qK⟩ G
   have down (a : L.Domain) (X : V.Domain) (h : V.MemberSubset X (j a)) : ∃ Y, j Y = X := by
     have xs := mh_hereditary_subsets_l Z hw lim hC outer trH big trN map kC a.val a.property X.val X.property
       (fun z hz => by
@@ -102,7 +102,7 @@ theoremₛ co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.D
   have cRange (a : V.Domain) : V.mem a cK ↔ ∃ b, j b = a :=
     (smem_member_l I big.1 big.2 a cK).trans ⟨fun h => ⟨⟨a.val,h⟩,Subtype.ext rfl⟩,
       fun ⟨b,h⟩ => congrArg Subtype.val h ▸ b.property⟩
-  obtain_dep ⟨t₀,D₀,tn,tD,range⟩ := il_weak_extension_range_l kK kN sepN wL wV j ji jf down cK cRange
+  haveₛ⟨t₀,D₀,tn,tD,range⟩ := il_weak_extension_range_l kK kN sepN wL wV j ji jf down cK cRange
     (B := ⟨Q,qK⟩) (b := j b) (G := G) (gN.proper (j b) pu).1 pu
   have dRange (x : F.Domain) : F.mem x D₀ ↔ ∃ a, k a = x := (range x).trans
     (exists_congr fun a => ⟨fun h => Subtype.ext ((kv a).trans h),fun h => (kv a).symm.trans (congrArg Subtype.val h)⟩)
@@ -122,11 +122,11 @@ theoremₛ co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.D
       · obtain ⟨y,hy,rfl⟩ := (kf X x).mp hx
         balance [mem.mpr, h.1]
       · obtain ⟨D,rfl⟩ := cover (e a) C hC.1.1
-        obtain_dep ⟨y,yx,yd⟩ := h.2 D ((club (e a) D).mpr hC)
+        haveₛ⟨y,yx,yd⟩ := h.2 D ((club (e a) D).mpr hC)
         balance [mem.mpr]
     · intro h
       refine ⟨fun x hx => mem.mp (h.1 (k x) (mem.mpr hx)),fun D hD => ?_⟩
-      obtain_dep ⟨y,yx,yd⟩ := h.2 (k D) ((club (e a) D).mp hD)
+      haveₛ⟨y,yx,yd⟩ := h.2 (k D) ((club (e a) D).mp hD)
       obtain ⟨x,hx,rfl⟩ := (kf X y).mp yx
       balance [mem.mp]
   let a : L.Domain → M.Domain := Subtype.val
@@ -149,9 +149,9 @@ theoremₛ co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.D
   have hT := pull (rt_tuple0_delta_l s (.bound 0)) η
     ((rt_tuple0_sat_l Z.1 (image_env_l a η) s (.bound 0)).mpr code)
   haveₛ oK := co_cond_order_native_l via []
-  obtain_dep ⟨J,jJ⟩ := il_weak_ns_l kK sep powerK wL (p := b) oK gK pu (e (x 18)) (ev (x 18))
+  haveₛ⟨J,jJ⟩ := il_weak_ns_l kK sep powerK wL (p := b) oK gK pu (e (x 18)) (ev (x 18))
   have value := (kv (e (x 18))).trans ((ev (x 18)).trans (weak_ground_value_image_l wL wV j jf (x 18)))
-  obtain_dep ⟨J',jJ'⟩ := il_weak_ns_l kN sepN power wV (p := j b) o gN pu (k (e (x 18))) value
+  haveₛ⟨J',jJ'⟩ := il_weak_ns_l kN sepN power wV (p := j b) o gN pu (k (e (x 18))) value
   have same := il_ns_image_l k ki kf (ext_extensional_l A G) (cover (e (x 18))) (stat (x 18)) jJ jJ'
   refine_pack ⟨e,k,ei,ef,ki,kf,kv,fun a₀ => (ev a₀).trans (weak_ground_value_image_l wL wf a af a₀),
     cover,stat,⟨t₀,D₀,tn,tD,dTrans,dRange⟩,?_,?_,h.1,h.2,?_,?_,J,jJ,same.symm ▸ jJ'⟩

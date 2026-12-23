@@ -24,9 +24,9 @@ theoremₛ Tg_request_state_d.play_value_l (hKP : M.Models KP)
     (actual : Rd_entry_d i y f) : M.PairMember I y x p := by
   let nx : ∃ a, M.mem a X := ⟨w,request.context.omega_mem⟩
   have en := ext.native_l I nx
-  obtain_dep ⟨nc,ρ,eq,issued,_⟩ := request.read_l I hKP en
-  obtain_dep ⟨fn,t,played,graph⟩ := prior
-  obtain_dep ⟨n',x',point',image,val⟩ := (graph i y (fn.bound_l actual).1 (fn.bound_l actual).2).mp actual
+  haveₛ⟨nc,ρ,eq,issued,_⟩ := request.read_l I hKP en
+  haveₛ⟨fn,t,played,graph⟩ := prior
+  haveₛ⟨n',x',point',image,val⟩ := (graph i y (fn.bound_l actual).1 (fn.bound_l actual).2).mp actual
   have same : n' = n := by balance [request.numbers.injection.1.1.2]
   subst n'
   have fs := request.context.finite_l nx en
@@ -51,16 +51,16 @@ theoremₛ Tg_iteration_d.archive_value_l
       Rd_entry_d (w 40) s g ∧ Tg_play_d Kp (v 0) (v 1) (v 5) (a 4) (a 3) (a 20) s ∧
       ∀ i n x y, Rd_entry_d i n (v 3) → Rf_val_d Kp (v 0) (v 1) n x s →
         Rd_entry_d i y (v 28) → Rd_entry_d y x (v 16) := by
-  obtain_dep ⟨c',node,_,copy⟩ := state.history.row_l hZF state.row
+  haveₛ⟨c',node,_,copy⟩ := state.history.row_l hZF state.row
   have eq := state.tree.diagram.model_function.2 (v 7) c' (v 15) node state.node
   subst c'
-  obtain_dep ⟨X',R',_,_,_,model,source,_⟩ := (copy.source_l hZF).objects
-  obtain_dep ⟨eqX,eqR⟩ := smdl_unique_l Kp model state.model
+  haveₛ⟨X',R',_,_,_,model,source,_⟩ := (copy.source_l hZF).objects
+  haveₛ⟨eqX,eqR⟩ := smdl_unique_l Kp model state.model
   subst X' R'
-  obtain_dep ⟨old,pack,_,_,_,_,l,φ,V,Γ,g,common,view⟩ := state.request.views m r entry
+  haveₛ⟨old,pack,_,_,_,_,l,φ,V,Γ,g,common,view⟩ := state.request.views m r entry
   have eq := Tg_archive_row_d.eq_l (rt_tuple_inj_l pack tuple)
   subst old
-  obtain_dep ⟨w',pack,_,_,_,_,_,_,_,_,_,_,s,image,play⟩ := view
+  haveₛ⟨w',pack,_,_,_,_,_,_,_,_,_,_,s,image,play⟩ := view
   have eq : w' 40 = w 40 := congrFun (pack.inj_l Kp hZF.1 code) 42
   exact_pack ⟨l,φ,V,Γ,g,s,common,eq ▸ image,play,
     fun _ _ _ _ point value actual => state.request.play_value_l Kp (ZF.modelsKP hZF)

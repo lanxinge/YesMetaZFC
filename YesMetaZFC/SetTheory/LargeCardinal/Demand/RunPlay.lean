@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.StateReal
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.BranchDepth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 每个实际后继保留原对局的已落实数字母
 
@@ -19,29 +20,29 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     (cv : Rt_tuple_d v s) (cw : Rt_tuple_d w t) (real : Td_real_d I v n x) : Td_real_d I w n x := by
   have vr := run.read_l hZF hs cv
   have wr := run.read_l hZF ht cw
-  obtain_dep ⟨_,_,v',w',cv',cw',next⟩ := fillₛ run.steps via []
+  haveₛ⟨_,_,v',w',cv',cw',next⟩ := run.steps via []
   have eq := rt_tuple_inj_l cv' cv
   subst v'
   have eq := rt_tuple_inj_l cw' cw
   subst w'
-  obtain_dep ⟨j',z,edge',hz,_,sub⟩ := next.history_l hZF wr
-  obtain_dep ⟨_, _, _, _, _, j, _, _, _, edge, _, ⟨q,points,head,_⟩, _⟩ := next.2
+  haveₛ⟨j',z,edge',hz,_,sub⟩ := next.history_l hZF wr
+  haveₛ⟨_, _, _, _, _, j, _, _, _, edge, _, ⟨q,points,head,_⟩, _⟩ := next.2
   have eq := wr.tree.diagram.map_unique_l hZF edge' edge
   subst j'
   have lift {v : Fin 66 → M.Domain} {i s x y j : M.Domain}
       (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) (edge : It_map_d (v 9) x y j) : It_map_d (U 2) x y j := by
-    obtain_dep ⟨p,pair,entry⟩ := edge
+    haveₛ⟨p,pair,entry⟩ := edge
     exact ⟨p,pair,by balance [u.entry_l]⟩
   have edge := lift ht cw edge
   have map := u.tree.diagram.elementary (v 5) (w 5) j (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
     edge (run.node_l hZF u hs cv) (run.node_l hZF u ht cw) vr.model wr.model
-  obtain_dep ⟨ev,pv⟩ := vr.native_base_l hZF
-  obtain_dep ⟨ew,pw⟩ := wr.native_base_l hZF
+  haveₛ⟨ev,pv⟩ := vr.native_base_l hZF
+  haveₛ⟨ew,pw⟩ := wr.native_base_l hZF
   have extV : Rf_ext_d I (v 0) (v 1) := fun a ha b hb same => congrArg Subtype.val
     (ev.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => same z.val z.property))
   have extW : Rf_ext_d I (w 0) (w 1) := fun a ha b hb same => congrArg Subtype.val
     (ew.eq_of_same_members ⟨a,ha⟩ ⟨b,hb⟩ (fun z => same z.val z.property))
-  obtain_dep ⟨n₀,y,index,xy,event⟩ := real
+  haveₛ⟨n₀,y,index,xy,event⟩ := real
   chaseₛ [wr.numbers.injection, (vr.numbers.injection.1.input_mem_of_pairMember index)] at n as ⟨n₁,_,index'⟩
   have nn := (vr.numbers.omega_map_l I hZF u.tree.omega vr.model wr.model map extV extW wr.numbers).2 n n₀ n₁ index index'
   chaseₛ [map.1, (event.1 4)] at y as ⟨y',_,yy⟩
@@ -57,8 +58,8 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     event.map_l I hZF u.tree.omega vr.model wr.model map td_real_event0_closed_l (by rowₛ)
   let P := smdl_structure_l I (R := w 1) wr.model.2.1
   let J := kpair_interpretation_l P ew pw
-  obtain_dep ⟨bounds,valid⟩ := copied
-  obtain_dep ⟨subBounds,subset⟩ := sub
+  haveₛ⟨bounds,valid⟩ := copied
+  haveₛ⟨subBounds,subset⟩ := sub
   let ρ : Env P 5 := ⟨fun i => ⟨[w 23,n₁,w 22,z,y'].get i,bounds i⟩,fun _ => ⟨w 23,bounds 0⟩⟩
   let h : P.Domain := ⟨w 39,subBounds 0⟩
   have old : Tg_event_d J (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) :=
@@ -95,7 +96,7 @@ theoremₛ Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
       intro i k s t succ hs ht
       apply (sat s t).mpr
       rintro n x ⟨v,cv,real⟩
-      obtain_dep ⟨w,cw,_⟩ := (run.rows k t ht).1
+      haveₛ⟨w,cw,_⟩ := (run.rows k t ht).1
       exact ⟨w,cw,run.real_step_l hZF u succ hs ht cv cw real⟩)
   balance [sat]
 
@@ -125,23 +126,23 @@ theoremₛ Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZ
     ∃ F, Td_run_play_d I (g 0) A H F := by
   have hw := u.tree.omega
   have total i (hi : M.mem i (g 0)) : ∃ x, M.mem x A ∧ ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x := by
-    obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
+    haveₛ⟨n,succ,hn⟩ := hw.1.2 i hi
     chaseₛ [run.recursion.1] at n as ⟨s,_,hs⟩
-    obtain_dep ⟨v,code,state⟩ := (run.rows n s hs).1
+    haveₛ⟨v,code,state⟩ := (run.rows n s hs).1
     have index := (run.rows n s hs).2.read_l v code
-    obtain_dep ⟨x,hx,real⟩ := state.real_total_l hZF root letters (index.symm ▸ succ.predecessor_mem)
+    haveₛ⟨x,hx,real⟩ := state.real_total_l hZF root letters (index.symm ▸ succ.predecessor_mem)
     exact_pack ⟨x,hx,n,s,hs,v,code,real⟩
   have same {n s i x y} (hs : Rd_entry_d n s H)
       (hx : Td_real_record_d I s i x) (hy : Td_real_record_d I s i y) : x = y := by
-    obtain_dep ⟨v,cv,rx⟩ := hx
-    obtain_dep ⟨w,cw,ry⟩ := hy
+    haveₛ⟨v,cv,rx⟩ := hx
+    haveₛ⟨w,cw,ry⟩ := hy
     have eq : w = v := rt_tuple_inj_l cw cv
     subst w
     exact (run.read_l hZF hs cv).real_unique_l hZF root.model rx ry
   have unique i x y (hx : ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x)
       (hy : ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i y) : x = y := by
-    obtain_dep ⟨n,s,hs,rx⟩ := hx
-    obtain_dep ⟨m,t,ht,ry⟩ := hy
+    haveₛ⟨n,s,hs,rx⟩ := hx
+    haveₛ⟨m,t,ht,ry⟩ := hy
     rcases (hw.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (run.recursion.1.bound_l hs).1
       m (run.recursion.1.bound_l ht).1 with eq | nm | mn
     · have eq := hZF.1.eq_of_same_members n m eq

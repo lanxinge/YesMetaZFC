@@ -29,7 +29,7 @@ theoremₛ Ra_card_d.pool_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (ly : Ja_v
   haveₛ rb := ra_level_lt_l via [K, lr.1]
   intro γ gc i ig f fy inj
   have ic := card.2.1.transitive γ gc _ ig
-  obtain_dep ⟨D,dt,prod⟩ := ja_prod_l k (ja_value_closed_l K lr.1 lt).1
+  haveₛ⟨D,dt,prod⟩ := ja_prod_l k (ja_value_closed_l K lr.1 lt).1
     ((ht γ).mp gc).1 ((ht i).mp ic).1
   exact card.subset_l Z hw ob ly rb lr lt ht acc dt fy
     (fun p pf => (prod p).mpr (inj.1.1 p pf))
@@ -39,7 +39,7 @@ theoremₛ Ra_injection_pool_d.image_l (ty : M.TransitiveSet Y)
     (cc : Rd_entry_d c c' j) (tt : Rd_entry_d T T' j)
     (pool : Ra_injection_pool_d c Y T) : Ra_injection_pool_d c' V T' := by
   intro γ gc i ig f fv inj
-  obtain_dep ⟨x,y,xy,fy⟩ := co f fv
+  haveₛ⟨x,y,xy,fy⟩ := co f fv
   have low : Ra_injection_pool_d c x T := fun r rc a ar g gx =>
     pool r rc a ar g (ty x (map.inject.1.input_mem_of_pairMember xy) g gx)
   have high : Ra_injection_pool_d c' y T' := by
@@ -61,8 +61,8 @@ theoremₛ Ra_delta_map_d.reflect_card_l (tx : M.TransitiveSet X)
     transferₛ from card.2.1 via map.delta using [ab,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   refine ⟨ax,oa,?_⟩
   rintro i ia ⟨f,fx,inj⟩
-  obtain_dep ⟨v,_,iv⟩ := map.inject.1.2.2 i (tx _ ax i ia)
-  obtain_dep ⟨g,gy,fg⟩ := map.inject.1.2.2 f fx
+  haveₛ⟨v,_,iv⟩ := map.inject.1.2.2 i (tx _ ax i ia)
+  haveₛ⟨g,gy,fg⟩ := map.inject.1.2.2 f fx
   have vb : M.mem v b := by
     transferₛ from ia via map.delta using [iv,ab] reading Formula.satisfies_mem_iff
   refine card.2.2 v vb ⟨g,gy,?_⟩
@@ -72,7 +72,7 @@ theoremₛ Ra_card_d.pool_exists_l (hw ob)
     (lx : Ja_value_d A β X) (acc : Ra_acceptable_d k A β) (cc : Ra_card_d c X) :
     ∃ T, M.mem T X ∧ Ra_injection_pool_d c X T := by
   by_cases wc : M.mem ω c
-  · obtain_dep ⟨r,T,rb,lr,lt,ht⟩ := cc.level_l Z hw ob lx wc
+  · haveₛ⟨r,T,rb,lr,lt,ht⟩ := cc.level_l Z hw ob lx wc
     have tx := ja_value_mem_l K rb lt lx
     exact ⟨T,tx,(fillₛ cc.pool_l via [])⟩
   · have sub : M.MemberSubset c ω := by

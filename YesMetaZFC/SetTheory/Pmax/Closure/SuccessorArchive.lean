@@ -46,34 +46,34 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
           ∃ D₀ Z₀ e, (∀ x, M.mem x D₀ ↔ M.mem x W' ∧ Rd_entry_d x A.val T) ∧
             Cl_initial_d D₀ W' T ∧ Wc_iso_d D₀ T Z₀ e ∧
             ∀ x y, Rd_entry_d x y e → Rd_entry_d x y ε := by
-  obtain_dep ⟨_,_,_,p,r,v,ip,hc,rW,tuple,cert,vy,_⟩ := h.link ij iy il jw jv
-  obtain_dep ⟨p',root,_,_,ip',_,_,_,_,_⟩ := h.row i Y L iy il
+  haveₛ⟨_,_,_,p,r,v,ip,hc,rW,tuple,cert,vy,_⟩ := h.link ij iy il jw jv
+  haveₛ⟨p',root,_,_,ip',_,_,_,_,_⟩ := h.row i Y L iy il
   have eq := ef.2 i p' p ip' ip
   subst p'
-  obtain_dep ⟨d,A,Q,work,sep,ωW,nw,height⟩ := h.theory j W V jw jv
-  obtain_dep ⟨g,y,gy,yW',gc,carrier⟩ := fillₛ raw.member_row via []
-  obtain_dep ⟨kb,bW',bInit,bRead⟩ := raw.critical j W' jw'
+  haveₛ⟨d,A,Q,work,sep,ωW,nw,height⟩ := h.theory j W V jw jv
+  haveₛ⟨g,y,gy,yW',gc,carrier⟩ := raw.member_row via []
+  haveₛ⟨kb,bW',bInit,bRead⟩ := raw.critical j W' jw'
   let ne : ∃ x, M.mem x W' := ⟨b,bW'⟩
   let S := smdl_structure_l I (R := T) ne
   let M₀ := smdl_structure_l I (R := A) work.model.1.2.1
   have jω := (h.models.2 j).mpr ⟨W,jw⟩
-  obtain_dep ⟨l,s,lω⟩ := hw.1.2 j jω
-  obtain_dep ⟨H,lh⟩ := (h.models.2 l).mp lω
+  haveₛ⟨l,s,lω⟩ := hw.1.2 j jω
+  haveₛ⟨H,lh⟩ := (h.models.2 l).mp lω
   obtain ⟨K₁,lk⟩ := (h.ideals.2 l).mp lω
   have wX := (h.union W).mpr ⟨l,lω,H,lh,(h.link s.predecessor_mem jw jv lh lk).1⟩
   have dX := (h.union δ).mpr ⟨j,jω,W,jw,work.kappa_mem⟩
   have cover := cl_work_cover_chain_l CM hw h
-  obtain_dep ⟨initial,row⟩ := raw.read j W W' jw jw'
+  haveₛ⟨initial,row⟩ := raw.read j W W' jw jw'
   have owned := Rt_tuple_d.members_l tuple work.transitive rW
   let a : Fin 19 → M₀.Domain := fun i => ⟨v i,owned i⟩
-  obtain_dep ⟨f,classes⟩ := Classical.axiomOfChoice (fun i =>
+  haveₛ⟨f,classes⟩ := Classical.axiomOfChoice (fun i =>
     cl_common_constant_class_l Z hw cover wX dX (a i).property pool model.map)
-  obtain_dep ⟨t,images⟩ := Classical.axiomOfChoice classes
+  haveₛ⟨t,images⟩ := Classical.axiomOfChoice classes
   let w : Fin 19 → S.Domain := fun i => ⟨t i,(row (t i)).mpr ⟨f i,(images i).1,(images i).2.1,(images i).2.2.1⟩⟩
   let ρ : Env M₀ 19 := ⟨a,fun _ => a 0⟩
   let η : Env S 19 := ⟨w,fun _ => w 0⟩
   let ζ : Fin 19 → Term 19 := .bound
-  obtain_dep ⟨kp',wω,⟨g₀,g₀G,g₀w,g₀c⟩,nω,collapse⟩ := fillₛ h.successor_hc_l via [model, raw, jw]
+  haveₛ⟨kp',wω,⟨g₀,g₀G,g₀w,g₀c⟩,nω,collapse⟩ := h.successor_hc_l via [model, raw, jw]
   have read : Formula.satisfies (image_env_l (Subtype.val : M₀.Domain → M.Domain) ρ) (co_strength_check0_m ζ) ↔
       Co_strength_check0_d v := co_strength_check0_sat_l K ..
   have source := read.mpr cert.1
@@ -109,10 +109,10 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
     exact (KP.limit0_sat_l kp' η (.bound 10)).mp
       ((move (KP.limit0_m (.bound 10)) (KP.limit0_m_freeClosed _ rfl)).mp ((KP.limit0_sat_l work.kp ρ (.bound 10)).mpr h₀))
   have checked := (co_strength_check0_sat_l kp' η ζ).mp moved
-  obtain_dep ⟨H,H₀,ε,core⟩ := cl_hc_core_l Z ne kp'.1 wω collapse
+  haveₛ⟨H,H₀,ε,core⟩ := cl_hc_core_l Z ne kp'.1 wω collapse
   have g₀W : Fn0_d δ W g₀ :=
     (model.map.functions g₀ g₀G).retarget_l (fun n y ny => ((g₀c n y).mp ny).2.symm ▸ ωW)
-  obtain_dep ⟨_,counts⟩ := cl_archive_early_count_l Z wf hw zero root cert work owned hc work.kappa_mem ωW sep nw height
+  haveₛ⟨_,counts⟩ := cl_archive_early_count_l Z wf hw zero root cert work owned hc work.kappa_mem ωW sep nw height
   let ρc : Env M₀ 4 := ⟨fun i => [a 0,a 3,⟨ω,ωW⟩,a 10].get i,fun _ => a 0⟩
   let ηc : Env S 4 := ⟨fun i => [w 0,w 3,wω,w 10].get i,fun _ => w 0⟩
   let m : Fin 4 → M.Domain := fun i => [f 0,f 3,g₀,f 10].get i
@@ -141,17 +141,17 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
         Rd_entry_d (w 7).val root.k.val e ∧ Rd_entry_d (w 8).val root.J.val e ∧
         ∀ x y, Rd_entry_d x y e ↔ M.mem x D₀ ∧ M.mem y root.D ∧
           ∃ f, Rd_entry_d f x P ∧ ∀ s, M.mem s δ → Rd_entry_d s y f := by
-    obtain_dep ⟨_,_,_,_,_,Xr,Sr,code,chart,ht⟩ := cert
+    haveₛ⟨_,_,_,_,_,Xr,Sr,code,chart,ht⟩ := cert
     have slots := rt_tuple_inj_l code root.code
     have car : Xr = root.D := congrFun slots 0
     have hJ : v 8 = root.J.val := congrFun slots 1
-    obtain_dep ⟨_,src⟩ := (co_member0_iff_l K).mp chart
+    haveₛ⟨_,src⟩ := (co_member0_iff_l K).mp chart
     have eq9 : v 9 = root.c := (smem_unique_l I Z.1 (car ▸ src) root.src).1
     have hk : v 7 = root.k.val := cl_upper_height_unique_l Z (car ▸ ht) (cl_condition_height_l Z root)
     have crW : M.mem root.c W := eq9 ▸ owned 9
-    obtain_dep ⟨xW,rW⟩ := root.src.1.1.mem_l M work.transitive crW
-    obtain_dep ⟨gx,x,gxG,gxW,gxp,gxc⟩ := cl_common_constant_class_l Z hw cover wX dX xW pool model.map
-    obtain_dep ⟨gr,r,grG,grW,grp,grc⟩ := cl_common_constant_class_l Z hw cover wX dX rW pool model.map
+    haveₛ⟨xW,rW⟩ := root.src.1.1.mem_l M work.transitive crW
+    haveₛ⟨gx,x,gxG,gxW,gxp,gxc⟩ := cl_common_constant_class_l Z hw cover wX dX xW pool model.map
+    haveₛ⟨gr,r,grG,grW,grp,grc⟩ := cl_common_constant_class_l Z hw cover wX dX rW pool model.map
     let X₀ : S.Domain := ⟨x,(row x).mpr ⟨gx,gxG,gxW,gxp⟩⟩
     let R₀ : S.Domain := ⟨r,(row r).mpr ⟨gr,grG,grW,grp⟩⟩
     let ρr : Env M₀ 3 := ⟨fun i => [a 9,⟨root.D,xW⟩,⟨root.R,rW⟩].get i,fun _ => a 9⟩
@@ -174,12 +174,12 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
       ct).mp native
     have sub : M.MemberSubset W X := fun t ht => (h.union t).mpr ⟨j,jω,W,jw,ht⟩
     obtain ⟨ωδ,tail⟩ := fillₛ cl_work_omega_tail_l via []
-    obtain_dep ⟨e,eW,count⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
-    obtain_dep ⟨D₀,E₀,rd,iso,ce⟩ := fillₛ cl_constant_section_l via
+    haveₛ⟨e,eW,count⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
+    haveₛ⟨D₀,E₀,rd,iso,ce⟩ := cl_constant_section_l via
       [cover, u.base, u.proper, work.limit.1, sub root.D xW, sub e eW, root.transitive]
     have values {l : Fin 19} {y : M.Domain} (eq : v l = y) (hy : M.mem y root.D) : Rd_entry_d (w l).val y E₀ := by
-      obtain_dep ⟨p,_,py⟩ := iso.onto y hy
-      obtain_dep ⟨_,_,g,gp,constant⟩ := (ce p y).mp py
+      haveₛ⟨p,_,py⟩ := iso.onto y hy
+      haveₛ⟨_,_,g,gp,constant⟩ := (ce p y).mp py
       have s := (rp_kernel_l I Z.1 u.base model.map (images l).2.2.1 gp).mpr
         ⟨δ,u.base.top,fun n nd =>
           ⟨y,sub y (work.transitive root.D xW y hy),((images l).2.2.2 n y).mpr ⟨nd,eq.symm⟩,constant n nd⟩⟩
@@ -199,23 +199,23 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
       Rd_entry_d (w 7).val root.k.val e ∧ Rd_entry_d (w 8).val root.J.val e ∧
       Cl_first_step_d Z ne w e ω root.c root.D root.R root.k.val root.J.val ∧
       Cl_terminal_cover_d Z ne w e Y' := by
-    obtain_dep ⟨A,Q,chart,D₀,e₀,rd,old,ke,Je,_⟩ := rootSection
-    obtain_dep ⟨F,V,e,scope⟩ := scope
+    haveₛ⟨A,Q,chart,D₀,e₀,rd,old,ke,Je,_⟩ := rootSection
+    haveₛ⟨F,V,e,scope⟩ := scope
     have first : Rd_entry_d (w 6) (w 9) (w 3) := checked.2.2.1
     have init : Cl_initial_d D₀ W' T := ⟨fun x hx => ((rd x).mp hx).1,fun x hx y yw yx => by
-      obtain_dep ⟨xW,xa⟩ := (rd x).mp hx
+      haveₛ⟨xW,xa⟩ := (rd x).mp hx
       exact (rd y).mpr ⟨yw,chart.2.1 ⟨x,xW⟩ xa ⟨y,yw⟩ yx⟩⟩
     have aF := (fillₛ scope.chart via []).2.1
-    obtain_dep ⟨aE,keep⟩ := cl_collapse_section_l Z ne scope.initial scope.iso init old A aF rd
-    obtain_dep ⟨d,A',R',de,ae,_,_,sm,_⟩ := fillₛ scope.chart_read_l via [kp']
+    haveₛ⟨aE,keep⟩ := cl_collapse_section_l Z ne scope.initial scope.iso init old A aF rd
+    haveₛ⟨d,A',R',de,ae,_,_,sm,_⟩ := scope.chart_read_l via [kp']
     have eq := (fn0_function_l K scope.iso.function).1.2 A.val A' root.D ae aE
     have ec := (smem_unique_l I Z.1 (eq ▸ sm) root.src).1
     have zB := (bRead (w 6).val).mpr ⟨(w 6).property,wδ ▸ start⟩
     chaseₛ [scope.iso.function, (scope.critical _ zB)] at (w 6).val as ⟨z',_,ze⟩
     have eqz : z' = z := Z.1.eq_of_same_members z' z (fun y => iff_of_false (fun hy => by
-      obtain_dep ⟨t,ht,_⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso ze y).mp hy
+      haveₛ⟨t,ht,_⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso ze y).mp hy
       balance [empty]) (zero y))
-    obtain_dep ⟨_,oldRow⟩ := root.row_l Z wf hw
+    haveₛ⟨_,oldRow⟩ := root.row_l Z wf hw
     have ce : Rd_entry_d (w 9).val root.c e := ec ▸ de
     have ke' := keep _ _ ke
     have je' := keep _ _ Je
@@ -228,12 +228,12 @@ theoremₛ Cl_limit_row_table_d.successor_archive_l
   have fn := checked.1.1.2.1
   have ta := (hs t).mpr (.inl ht)
   chaseₛ [fn] at t as ⟨q,qB,tq⟩
-  obtain_dep ⟨A,_,Q,_,chart,_⟩ := checked.1.2.1 t ta q qB tq
-  obtain_dep ⟨tr,sm⟩ := (co_member0_iff_l kp').mp chart
+  haveₛ⟨A,_,Q,_,chart,_⟩ := checked.1.2.1 t ta q qB tq
+  haveₛ⟨tr,sm⟩ := (co_member0_iff_l kp').mp chart
   obtainₛ f from counted.read_l kp' fn ht tq sm.1.1
-  obtain_dep ⟨D₀,Z₀,e,rd,initial,iso⟩ := collapse A tr ⟨f,hf⟩
+  haveₛ⟨D₀,Z₀,e,rd,initial,iso⟩ := collapse A tr ⟨f,hf⟩
   have sub : M.MemberSubset D₀ H := fun x hx => by
-    obtain_dep ⟨xW',xa⟩ := (rd x).mp hx
+    haveₛ⟨xW',xa⟩ := (rd x).mp hx
     exact (core.read x).mpr ⟨xW',A,xa,tr,f,hf⟩
   exact_pack ⟨q,A,Q,tq,chart,D₀,Z₀,e,rd,initial,iso,by balance [core.keeps]⟩
 

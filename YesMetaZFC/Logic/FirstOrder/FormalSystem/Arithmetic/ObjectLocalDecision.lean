@@ -66,7 +66,7 @@ theoremₛ positive {T} (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (rule root) (h : rule.checked root = true) :
     Derives T [] (rule.template (numₘ(root) : Code)) := by
-  obtain_dep ⟨values, hBound, hHead, hQueries⟩ := (rule.checked_iff root).mp h
+  haveₛ⟨values, hBound, hHead, hQueries⟩ := (rule.checked_iff root).mp h
   have hMatrix : ⊢ₘ[T] (rule.matrix (fun i => (numₘ(values i) : Code)) (numₘ(root))) := by
     refine .conj_intro ?_ (allOf_intro _ ?_)
     · rw [hHead]
@@ -127,7 +127,7 @@ noncomputable defₛ localTest .. (C : CertificateCore T)
     exact fun r _ => r.delta0
   checked := checked rules
   positive root h := by
-    obtain_dep ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
+    haveₛ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
     rw [template_apply]
     exact anyOf_intro (List.mem_map.mpr ⟨rule, hRule, rfl⟩) (rule.positive C hSuccessor root h)
   negative root h := by

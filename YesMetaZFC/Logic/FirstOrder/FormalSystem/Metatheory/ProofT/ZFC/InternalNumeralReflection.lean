@@ -62,7 +62,7 @@ theoremₛ numeral_induction (h𝒩 body)
       intro input hInput hProperty
       apply (atNumber_satisfies _ _ _).mpr
       intro named hNamed hGraph
-      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hInput hNamed).mp hGraph
+      haveₛ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hInput hNamed).mp hGraph
       exact (fillₛ hStep via [(atNumber_satisfies _ _ _).mp hProperty previous hp hPrevious]))
   exact (atNumber_satisfies _ _ _).mp (hAll input hInput) named hNamed hGraph
 

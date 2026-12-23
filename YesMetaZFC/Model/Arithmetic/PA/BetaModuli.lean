@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.Arithmetic.Modular
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
 import YesMetaZFC.Model.Arithmetic.PA.Beta
 import YesMetaZFC.Model.Arithmetic.PA.Divisibility
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Modular
 /-! # PA 模型中的正模逆与无减法贝祖等式
@@ -41,8 +42,8 @@ theoremₛ one_m (m : num_l ℳ) : inverse_l 𝟙 m := by
 
 theoremₛ mul_m {a b m : num_l ℳ} (ha : inverse_l a m) (hb : inverse_l b m) :
     inverse_l (a *ₐ b) m := by
-  obtain_dep ⟨u, k, hu⟩ := ha
-  obtain_dep ⟨v, l, hv⟩ := hb
+  haveₛ⟨u, k, hu⟩ := ha
+  haveₛ⟨v, l, hv⟩ := hb
   refine ⟨u *ₐ v, (k +ₐ l) +ₐ (k *ₐ l) *ₐ m, ?_⟩
   calc
     (a *ₐ b) *ₐ (u *ₐ v) = (a *ₐ u) *ₐ (b *ₐ v) := by
@@ -58,7 +59,7 @@ theoremₛ of_bezout_m {a A D m}
     (h : A *ₐ a +ₐ 𝟙 = D *ₐ m) (hD : lt_l (zero_l ℳ) D) (hm : lt_l 𝟙 m) :
     inverse_l a m := by
   have hQ := q_models_m hPA
-  obtain_dep ⟨s, hs⟩ := lt_le_m (PA.qf_models_m hPA) hm
+  haveₛ⟨s, hs⟩ := lt_le_m (PA.qf_models_m hPA) hm
   have h₂ : le_l (𝟙 +ₐ 𝟙) m := by
     rw [Q.add_succ_m hQ, Q.add_zero_m hQ]
     exact hm
@@ -66,7 +67,7 @@ theoremₛ of_bezout_m {a A D m}
     apply le_trans_m (PA.qf_models_m hPA) (add_le_add_left_m (PA.qf_models_m hPA) D hD)
     have h₁ := mul_le_mul_left_m (PA.qf_models_m hPA) D h₂
     simpa only [mul_add_m (PA.qf_models_m hPA), mul_one_m (PA.qf_models_m hPA)] using h₁
-  obtain_dep ⟨k, hk⟩ := hle
+  haveₛ⟨k, hk⟩ := hle
   have ha : a *ₐ A = D +ₐ k := by
     apply add_right_cancel_m (PA.qf_models_m hPA) 𝟙
     calc
@@ -95,10 +96,10 @@ theoremₛ modulus_identity_m (p d e : num_l ℳ) :
 /-- 可逆增量允许指定一个新余数；旧模数若整除 M，则其余数保持不变。 -/
 theoremₛ adjust_m {M m} (hM : inverse_l M m) (hm : lt_l (zero_l ℳ) m)
     (b a) : ∃ t q, q *ₐ m +ₐ a = b +ₐ M *ₐ t := by
-  obtain_dep ⟨u, k, hu⟩ := hM
-  obtain_dep ⟨s, hs⟩ := hm
+  haveₛ⟨u, k, hu⟩ := hM
+  haveₛ⟨s, hs⟩ := hm
   rcases le_total_m (PA.delta_models_m hPA) b a with hba | hab
-  · obtain_dep ⟨w, hw⟩ := hba
+  · haveₛ⟨w, hw⟩ := hba
     refine ⟨u *ₐ w, k *ₐ w, ?_⟩
     calc
       (k *ₐ w) *ₐ m +ₐ a = b +ₐ (𝟙 +ₐ k *ₐ m) *ₐ w := by
@@ -107,7 +108,7 @@ theoremₛ adjust_m {M m} (hM : inverse_l M m) (hm : lt_l (zero_l ℳ) m)
           add_assoc_m (PA.qf_models_m hPA), add_comm_m (PA.qf_models_m hPA),
           mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA), mul_left_comm_m hPA]
       _ = b +ₐ M *ₐ (u *ₐ w) := by rw [← hu, mul_assoc_m (PA.qf_models_m hPA)]
-  · obtain_dep ⟨w, hw⟩ := hab
+  · haveₛ⟨w, hw⟩ := hab
     refine ⟨(u *ₐ w) *ₐ s, w +ₐ (k *ₐ w) *ₐ s, ?_⟩
     calc
       (w +ₐ (k *ₐ w) *ₐ s) *ₐ m +ₐ a = (a +ₐ w) +ₐ (𝟙 +ₐ k *ₐ m) *ₐ (w *ₐ s) := by
@@ -142,14 +143,14 @@ theoremₛ parameter_lt_m (c i : num_l ℳ) : lt_l c (modulus_l c i) := by
 theoremₛ inverse_m {n c i j : num_l ℳ} (hc : common_l n c)
     (hij : lt_l i j) (hjn : le_l j n) : Modular.inverse_l (modulus_l c i) (modulus_l c j) := by
   have hQ := q_models_m hPA
-  obtain_dep ⟨d, hd⟩ := lt_le_m (PA.qf_models_m hPA) hij
+  haveₛ⟨d, hd⟩ := lt_le_m (PA.qf_models_m hPA) hij
   have hd₀ : lt_l (zero_l ℳ) d := by
     apply zero_lt_m (PA.qf_models_m hPA)
     intro h
     rw [h, Q.add_zero_m hQ] at hd
     exact lt_ne_m (PA.qf_models_m hPA) hij hd
   have hdj : le_l d j := ⟨i, (add_comm_m (PA.qf_models_m hPA) d i).trans hd⟩
-  obtain_dep ⟨e, he⟩ := hc.2 d hd₀ (le_trans_m (PA.qf_models_m hPA) hdj hjn)
+  haveₛ⟨e, he⟩ := hc.2 d hd₀ (le_trans_m (PA.qf_models_m hPA) hdj hjn)
   have hq : succ_l j = add_l (succ_l i) d :=
     (congrArg succ_l hd).symm.trans (succ_add_m (PA.qf_models_m hPA) i d).symm
   have h₁ (x : num_l ℳ) : add_l (succ_l (zero_l ℳ)) x = succ_l x :=

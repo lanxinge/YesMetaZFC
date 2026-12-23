@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Syntax
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Rules
 /-! # 构造推导的有界局部规则 -/
@@ -98,8 +99,8 @@ theoremₛ pc_cert_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (F T) :
 theoremₛ Pc_trace_d.at_l {step}
     {F T h c x} (hf : Pc_trace_d step F T) (hx : Pc_at_d F h c x) :
     M.mem h T ∧ M.mem c T ∧ M.mem x T ∧ KP.N0_d h ∧ step T F h c x := by
-  obtain_dep ⟨r, hr, hx⟩ := hx
-  obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
+  haveₛ⟨r, hr, hx⟩ := hx
+  haveₛ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hx
   balance via []
 
@@ -165,7 +166,7 @@ variable {M : Structure.{u}}
 
 theoremₛ pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
     (hx : Pc_rank_d h c x) (hy : Pc_eval_d c y) : x = y := by
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.forallE (.imp
     (.conj (pc_rank_m (.bound 3) (.bound 2) (.bound 1)) (pc_eval_m (.bound 2) .newest))
       (Formula.extensionalEq (.bound 1) .newest)))) }
@@ -179,24 +180,24 @@ theoremₛ pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
   apply (hψ n).mpr
   rintro c x y ⟨T, F, hF, hx⟩ ⟨m, U, G, hG, hy⟩
   have agree {d u v} (hu : Pc_read_d F n d u) (hv : Pc_read_d G m d v) : u = v := by
-    obtain_dep ⟨i, hi, hu⟩ := hu
-    obtain_dep ⟨j, _, hv⟩ := hv
+    haveₛ⟨i, hi, hu⟩ := hu
+    haveₛ⟨j, _, hv⟩ := hv
     exact (hψ i).mp (ih i hi) d u v ⟨T, F, hF, hu⟩ ⟨j, U, G, hG, hv⟩
   rcases (hF.at_l hx).2.2.2.2 with hx | ⟨k, hx⟩ <;>
     rcases (hG.at_l hy).2.2.2.2 with hy | ⟨l, hy⟩
-  · obtain_dep ⟨a, _, hc, _, W, _, hx⟩ := hx
-    obtain_dep ⟨b, _, hd, _, V, _, hy⟩ := hy
+  · haveₛ⟨a, _, hc, _, W, _, hx⟩ := hx
+    haveₛ⟨b, _, hd, _, V, _, hy⟩ := hy
     have he := pc_leaf_inj_l hc hd; subst b
     exact jh_value_unique_l hM ((pc_jh_value_l a x).mp ⟨W, hx⟩) ((pc_jh_value_l a y).mp ⟨V, hy⟩)
-  · obtain_dep ⟨a, _, hc, _⟩ := hx
-    obtain_dep ⟨b, _, d, _, e, _, u, _, v, _, w, _, hd, _⟩ := hy
+  · haveₛ⟨a, _, hc, _⟩ := hx
+    haveₛ⟨b, _, d, _, e, _, u, _, v, _, w, _, hd, _⟩ := hy
     exact (pc_leaf_node_false_l hKP hc hd).elim
-  · obtain_dep ⟨a, _, b, _, d, _, u, _, v, _, w, _, hc, _⟩ := hx
-    obtain_dep ⟨e, _, hd, _⟩ := hy
+  · haveₛ⟨a, _, b, _, d, _, u, _, v, _, w, _, hc, _⟩ := hx
+    haveₛ⟨e, _, hd, _⟩ := hy
     exact (pc_leaf_node_false_l hKP hd hc).elim
-  · obtain_dep ⟨a, _, b, _, d, _, u, _, v, _, w, _, hc, ha, hb, hd, hx⟩ := hx
-    obtain_dep ⟨a', _, b', _, d', _, u', _, v', _, w', _, he, ha', hb', hd', hy⟩ := hy
-    obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l hKP hc he
+  · haveₛ⟨a, _, b, _, d, _, u, _, v, _, w, _, hc, ha, hb, hd, hx⟩ := hx
+    haveₛ⟨a', _, b', _, d', _, u', _, v', _, w', _, he, ha', hb', hd', hy⟩ := hy
+    haveₛ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l hKP hc he
     have hu := agree ha ha'; subst u'
     have hv := agree hb hb'; subst v'
     have hw := agree hd hd'; subst w'

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseGeneration
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseFamily
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseIntersection
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseRange
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 普通代表足够时的覆盖矛盾
 
@@ -35,7 +36,7 @@ theoremₛ Ra_delta_map_d.ordinal_le_l {a b Y} (f : Ra_delta_map_d k X Y j)
   intro x ih
   apply (read x).mpr
   intro ox y xy z zx
-  obtain_dep ⟨w,_,zw⟩ := f.inject.1.2.2 z (tx x (f.inject.1.input_mem_of_pairMember xy) z zx)
+  haveₛ⟨w,_,zw⟩ := f.inject.1.2.2 z (tx x (f.inject.1.input_mem_of_pairMember xy) z zx)
   have oy : M.IsOrdinal y := by transferₛ from ox via f.delta using [xy] reading KP.ord0_sat_l
   have wy : M.mem w y := by transferₛ from zx via f.delta using [zw,xy] reading Formula.satisfies_mem_iff
   exact ordinal_down_l k (ox.mem zx) oy ((read z).mp (ih z zx) (ox.mem zx) _ zw) wy
@@ -43,14 +44,14 @@ theoremₛ Ra_delta_map_d.ordinal_le_l {a b Y} (f : Ra_delta_map_d k X Y j)
 theoremₛ Dj_iterate_d.fixed_embedding_l {i b Y V} (run : Dj_iterate_d k d X U i b Y V)
     (sub : M.MemberSubset U X) :
     M.MemberSubset V Y ∧ ∃ g, Spred_s1_emb_d I X U Y V g ∧ ∀ x, M.mem x d → Rd_entry_d x x g := by
-  obtain_dep ⟨α,L,Q,G,R,H,c,S,step,rec',tip⟩ := run
+  haveₛ⟨α,L,Q,G,R,H,c,S,step,rec',tip⟩ := run
   have h := (dj_history0_iff_l k).mp rec'
   obtainₛ z,zero := ⟪∅[M]⟫
-  obtain_dep ⟨a,P,root⟩ := h.root_at_l ⟨i,step.predecessor_mem⟩ zero
+  haveₛ⟨a,P,root⟩ := h.root_at_l ⟨i,step.predecessor_mem⟩ zero
   have ord := h.diagram.order.ordinal
   have ia := step.predecessor_mem
   have za := ord.empty_mem_of_nonempty k ⟨i,ia⟩ zero
-  obtain_dep ⟨f,leg⟩ := h.map_l za ia ((ord.compare_eq_l Z.1 za ia).imp_right fun t => t.resolve_right (zero i))
+  haveₛ⟨f,leg⟩ := h.map_l za ia ((ord.compare_eq_l Z.1 za ia).imp_right fun t => t.resolve_right (zero i))
   have src := h.trace_model_l Z sub root
   have dst := h.trace_model_l Z sub tip
   have emb := (h.elementary_l Z).arrows z i f a X U P c Y V S leg root.2.2.1 tip.2.2.1 src.2 dst.2
@@ -72,30 +73,29 @@ theoremₛ Dj_mouse_hull_d.not_readable_l (known : Dj_readable_d η X B) : False
   have inf : M.IsInfiniteCardinal I ω μ :=
     ⟨reg.isCardinal,ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive ω wm)⟩
   have m := g.toLr_map_d
-  obtain_dep ⟨_,_,_,_,lt,_,_⟩ := g.slice
+  haveₛ⟨_,_,_,_,lt,_,_⟩ := g.slice
   have le := (m.limit_l Z hw g.image).mpr lt
   have me := le.1.transitive κ g.above μ g.lower
   have we := le.1.transitive μ me ω wm
-  obtain_dep ⟨_,_,_,N,_,_,_,_,j₀,_⟩ := g.graph
+  haveₛ⟨_,_,_,N,_,_,_,_,j₀,_⟩ := g.graph
   have delta : Ra_delta_map_d k B N j := ⟨j₀.1,fun {_ φ} a b => m.delta_l Z hw φ b a⟩
   have et := delta.ordinal_le_l Z g.trans g.image g.height
   obtainₛ _,inc := ⟪η ↪ B⟫ using I via (g.trans η (m.src_l g.image))
-  obtain_dep ⟨_,size⟩ := g.size
+  haveₛ⟨_,size⟩ := g.size
   haveₛ em := ZF.exists_compositionInjection via [Z]
-  obtain_dep ⟨_,r,q,_,_,re,_,gen⟩ := move.generated_l Z hw le we g.first.1
+  haveₛ⟨_,r,q,_,_,re,_,gen⟩ := move.generated_l Z hw le we g.first.1
   obtain ⟨it,sub⟩ := move.station.stage_l Z g.first.1.mouse_l
   -- 先迭代到大于 τ 和载体大小的共同正则点。
-  obtain_dep ⟨θ,H,F,tt,wt,rt,hered,club,xh⟩ := dj_club_above_l C hw lt.1 X
-  obtain_dep ⟨ν,nt,small⟩ := ZF.hmem_size_l I Z ((hered X).mp xh)
-  obtain_dep ⟨Y,V,run,it',cut,_⟩ := fillₛ it.regular_iterate_l via []
+  haveₛ⟨θ,H,F,tt,wt,rt,hered,club,xh⟩ := dj_club_above_l C hw lt.1 X
+  haveₛ⟨ν,nt,small⟩ := ZF.hmem_size_l I Z ((hered X).mp xh)
+  haveₛ⟨Y,V,run,it',cut,_⟩ := it.regular_iterate_l via []
   have low := fun x (xe : M.mem x η) => rt.isCardinal.1.transitive τ tt x (et x xe)
-  obtain_dep ⟨vy,f,⟨a,R,c,P,sx,sy,left⟩,fix⟩ := run.fixed_embedding_l Z sub
-  obtain_dep ⟨T,h,tr,map,co,bound,agree⟩ := g.ordinary_l C hw wm reg move run low known
+  haveₛ⟨vy,f,⟨a,R,c,P,sx,sy,left⟩,fix⟩ := run.fixed_embedding_l Z sub
+  haveₛ⟨T,h,tr,map,co,bound,agree⟩ := g.ordinary_l C hw wm reg move run low known
   -- 由小值域上的公共点得到目标测度的可数交。
   have st := it'.stage_l Z
-  obtain_dep ⟨α,oa,ly⟩ := st.level
-  obtain_dep ⟨W,sub',lev,⟨_,_,b,Q,sy',dst,right⟩,fin⟩ :=
-    map.active_l Z oa ly tr co hw ⟨θ,st.index⟩ vy
+  haveₛ⟨α,oa,ly⟩ := st.level
+  haveₛ⟨W,sub',lev,⟨_,_,b,Q,sy',dst,right⟩,fin⟩ := map.active_l Z oa ly tr co hw ⟨θ,st.index⟩ vy
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 sy sy'
   chaseₛ [map.inject, st.index] at θ as ⟨e,_,θe⟩
   have en := st.cofinal_l Z map fin θe co sub' lev
@@ -103,7 +103,7 @@ theoremₛ Dj_mouse_hull_d.not_readable_l (known : Dj_readable_d η X B) : False
   have final := en.countable_iterable_l C hw cc
   have te := map.ordinal_le_l Z (ja_value_trans_l K ly) θe st.ordinal τ tt
   -- 复合图在 η 以下就是原来的逆坍塌。
-  obtain_dep ⟨u,emb,read⟩ := spred_s1_comp_l I Z left right
+  haveₛ⟨u,emb,read⟩ := spred_s1_comp_l I Z left right
   apply g.large
   refine g.toDj_lift_d.mouse_cover_l C hw inf (it.stage_l Z) gen re final te
     ⟨a,R,b,Q,sx,dst,emb⟩ ?_

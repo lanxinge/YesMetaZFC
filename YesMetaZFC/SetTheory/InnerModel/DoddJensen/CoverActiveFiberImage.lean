@@ -43,8 +43,8 @@ include m wr fg
 private theoremₛ probe_l (ret) (xz : Rd_entry_d x z e) (yw : Rd_entry_d y w e) :
     (∃ D, M.mem D U ∧ ∀ i, M.mem i D ↔ M.mem i d ∧ Dj_fiber_test_d ret W F x y i) ↔
     (∃ E, M.mem E V ∧ ∀ i, M.mem i E ↔ M.mem i θ ∧ Dj_fiber_test_d ret R G z w i) := by
-  obtain_dep ⟨_,oa,lev⟩ := m.level
-  obtain_dep ⟨_,_,_,_,src,dst,s⟩ := m.graph
+  haveₛ⟨_,oa,lev⟩ := m.level
+  haveₛ⟨_,_,_,_,src,dst,s⟩ := m.graph
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ[by cases ret <;> simp -implicitDefEqProofs [dj_fiber_test_m]]
       dj_fiber_test_m ret (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
@@ -52,10 +52,10 @@ private theoremₛ probe_l (ret) (xz : Rd_entry_d x z e) (yw : Rd_entry_d y w e)
   let ρ : Env M 4 := ⟨Fin.cases W (Fin.cases F (Fin.cases x (fun _ => y))),fun _ => x⟩
   have sat i : φ.denote ρ i ↔ Dj_fiber_test_d ret W F x y i := readₛ dj_fiber_test_sat_l Z.1 ret ..
   have get {a b} (ab : Rd_entry_d a b e) := s.inject.1.input_mem_of_pairMember ab
-  obtain_dep ⟨D,dx,cut⟩ := ja_separation_l Z oa lev (get m.move) φ ρ (by rowₛ)
+  haveₛ⟨D,dx,cut⟩ := ja_separation_l Z oa lev (get m.move) φ ρ (by rowₛ)
   have test i := (cut i).trans (and_congr Iff.rfl (sat i))
   have left : Dj_slice_d ret d W F x y D := ra_cut_bounded_l.mpr test
-  obtain_dep ⟨E,_,de⟩ := s.inject.1.2.2 D dx
+  haveₛ⟨E,_,de⟩ := s.inject.1.2.2 D dx
   have right : Dj_slice_d ret θ R G z w E := by
     transferₛ from left via (m.delta_l Z) using [m.move,wr,fg,xz,yw,de,dj_slice_delta_l]
   have test' : ∀ i, M.mem i E ↔ M.mem i θ ∧ Dj_fiber_test_d ret R G z w i := ra_cut_bounded_l.mp right
@@ -78,20 +78,20 @@ private theoremₛ answer_l (ab : Rd_entry_d A B e) (fn : Fn0_d R R B)
   refine ⟨f,?_⟩
   intro x y xy t
   have get {a} (aw : M.mem a W) := (m.inject_l Z).1.2.2 a (by
-    obtain_dep ⟨_,_,lev⟩ := m.level
+    haveₛ⟨_,_,lev⟩ := m.level
     exact ja_value_trans_l K lev W ((m.inject_l Z).1.input_mem_of_pairMember wr) a aw)
-  obtain_dep ⟨z,_,xz⟩ := get (f.bound_l xy).1
-  obtain_dep ⟨w,_,yw⟩ := get (f.bound_l xy).2
+  haveₛ⟨z,_,xz⟩ := get (f.bound_l xy).1
+  haveₛ⟨w,_,yw⟩ := get (f.bound_l xy).2
   have zw : Rd_entry_d z w B := by
     transferₛ from xy via (m.delta_l Z) using [xz,yw,ab,rd_entry0_delta_l] reading rd_entry0_sat_l
   have tx : M.mem t y ∨ M.mem t W → M.mem t X := by
-    obtain_dep ⟨_,_,lev⟩ := m.level
+    haveₛ⟨_,_,lev⟩ := m.level
     have tr := ja_value_trans_l K lev
     exact fun h => h.elim (tr y ((m.inject_l Z).1.input_mem_of_pairMember yw) t)
       (tr W ((m.inject_l Z).1.input_mem_of_pairMember wr) t)
   by_cases hit : M.mem t y ∨ M.mem t W
-  · obtain_dep ⟨u,_,tu⟩ := (m.inject_l Z).1.2.2 t (tx hit)
-    obtain_dep ⟨_,_,_,_,src,dst,s⟩ := m.graph
+  · haveₛ⟨u,_,tu⟩ := (m.inject_l Z).1.2.2 t (tx hit)
+    haveₛ⟨_,_,_,_,src,dst,s⟩ := m.graph
     exact (s.mem_l k src dst tu yw).trans ((read z w zw u).trans
       (and_congr (s.mem_l k src dst tu wr).symm (agree xz tu).symm))
   · exact iff_of_false (fun a => hit (.inl a)) (fun a => hit (.inr a.1))
@@ -108,7 +108,7 @@ theoremₛ return_graph_l (ab) (q : Ra_rgraph_d θ V R G B) :
     Ra_rgraph_d d U W F A := by
   apply m.answer_l Z wr ab q.1 (p := Ra_return_d d U W F) (q := Ra_return_d θ V R G) _ q.2
   intro x z y w xz yw
-  obtain_dep ⟨_,_,_,_,src,dst,s⟩ := m.graph
+  haveₛ⟨_,_,_,_,src,dst,s⟩ := m.graph
   exact and_congr (s.mem_l k src dst yw m.move) (m.probe_l Z wr fg true xz yw)
 
 end Dj_base_d

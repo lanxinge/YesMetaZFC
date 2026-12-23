@@ -35,14 +35,14 @@ theoremₛ Ew_sample_d.coordinates_l (seq : Fseq_space_d I ω d₀ S₀)
     (fam : Es_family_d I τ δ d₀ S₀ F₀) (seq' : Fseq_space_d I ω d S)
     (fam' : Es_family_d I j δ d S F) :
     ∃ s, Co_inj0_d d₀ d s ∧ M.IsRestrictionOf I s g d₀ ∧ Ew_push_d ω d₀ d F₀ F t s := by
-  obtain_dep ⟨b,ob,lv⟩ := sample.low_level
+  haveₛ⟨b,ob,lv⟩ := sample.low_level
   have tl := ja_value_trans_l K lv
   have wl := ja_nat_subset_l Z hw lv sample.agree.index
   obtainₛ h,res := ⟪t ↾ L⟫ using I
   have read x y : Rd_entry_d x y h ↔ M.mem x L ∧ x = y := (res.2 x y).trans
     ⟨fun p => ⟨p.1,((id _ _).mp p.2).2⟩,fun p => ⟨p.1,(id _ _).mpr ⟨sample.agree.sub _ p.1,p.2⟩⟩⟩
   have inc : Ra_delta_map_d k L U h := by
-    obtain_dep ⟨u,fn,ru⟩ := fn0_identity_l k L
+    haveₛ⟨u,fn,ru⟩ := fn0_identity_l k L
     obtain rfl := (fn0_function_l k fn).1.1.eq_of_pairMember_iff Z.1 res.1
       (fun x y => (ru x y).trans (read x y).symm)
     refine ⟨⟨fn0_function_l k (fn.mono_target_l sample.agree.sub),fun _ _ _ x y =>
@@ -51,32 +51,32 @@ theoremₛ Ew_sample_d.coordinates_l (seq : Fseq_space_d I ω d₀ S₀)
   have comm x y u v (xy : Rd_entry_d x y h) (xu : Rd_entry_d x u τ) (yv : Rd_entry_d y v j) :
       Rd_entry_d u v g := by
     obtain ⟨xl,rfl⟩ := (read x y).mp xy
-    obtain_dep ⟨z,xz,uz⟩ := (triangle _ _).mp xu
+    haveₛ⟨z,xz,uz⟩ := (triangle _ _).mp xu
     exact sample.low_map.inject.1.1.2 x z v xz ((sample.restriction.2 x v).mpr ⟨xl,yv⟩) ▸ uz
-  obtain_dep ⟨s,inj,sg,push⟩ := fillₛ fam.coordinates_l via [(read _ _).mpr ⟨sample.agree.index,rfl⟩, sample.map]
+  haveₛ⟨s,inj,sg,push⟩ := fam.coordinates_l via [(read _ _).mpr ⟨sample.agree.index,rfl⟩, sample.map]
   refine ⟨s,inj,sg,push.extend_l k ?_ res⟩
   intro a D Z₀ ad zd
-  obtain_dep ⟨_,_,_,_,_,cell⟩ := (fam.2.2 _ _).mp ad
-  obtain_dep ⟨_,_,edge,_⟩ := (cell Z₀).mp zd
+  haveₛ⟨_,_,_,_,_,cell⟩ := (fam.2.2 _ _).mp ad
+  haveₛ⟨_,_,edge,_⟩ := (cell Z₀).mp zd
   chaseₛ [small.inject]
 
 omit small step in
 theoremₛ Ew_sample_d.move_low_l (res : M.IsRestrictionOf I s g d₀) (inj : Co_inj0_d d₀ d s)
     (name : Eg_denote_d ω L τ δ d₀ L p x) (xy : Rd_entry_d x y g)
-    (next : Ew_node_d ω δ d U q) (move : Ew_move_d d₀ d δ t s p q) :
+    (next : Eg_word_d ω U δ d U q) (move : Ew_move_d d₀ d δ t s p q) :
     Eg_denote_d ω U j δ d U q y := by
-  obtain_dep ⟨n,a,f,tag,⟨nw,ha,fl,D,sp,fn⟩,u,fu,ax⟩ := name
-  obtain_dep ⟨_,_,_,b,v,w,pt,qt,ab,fv,read⟩ := move
+  haveₛ⟨n,a,f,tag,⟨nw,ha,fl,D,sp,fn⟩,u,fu,ax⟩ := name
+  haveₛ⟨_,_,_,b,v,w,pt,qt,ab,fv,read⟩ := move
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l pt
   obtain rfl := ((id f v).mp fv).2
-  obtain_dep ⟨_,_,_,code,_,_,_,fun'⟩ := next
+  haveₛ⟨_,_,_,code,_,_,_,fun'⟩ := next
   obtain ⟨rfl,rfl,rfl⟩ := qt.unique_l code
   have eq : f = w := by
     refine fn.ext_l Z.1 (fun'.at_l Z.1 sp) fun z zd => ?_
-    obtain_dep ⟨x,_,zx⟩ := fn.2.1 z zd
+    haveₛ⟨x,_,zx⟩ := fn.2.1 z zd
     exact ⟨x,zx,(read z x).mpr ⟨(sp z).mp zd,zx⟩⟩
   subst w
-  obtain_dep ⟨z,fz,uz⟩ := (triangle f u).mp fu
+  haveₛ⟨z,fz,uz⟩ := (triangle f u).mp fu
   have out : Rd_entry_d b y z := by
     haveₛ moved := ew_moved_sequence_l via [ha.1]
     transferₛ from ax via donor.delta using [moved,xy,uz,rd_entry0_delta_l] reading rd_entry0_sat_l

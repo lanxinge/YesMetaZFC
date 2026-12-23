@@ -55,7 +55,7 @@ theoremₛ Cr_good_budget_d.club_l (CM : M.Models ZFC)
     (acc : Acc M.mem m) : Cr_good_club_d (ZFC.models_zf_l CM) ω χ α₀ X α := by
   let Z := ZFC.models_zf_l CM
   let a : Fin 26 → M.Domain := fun i => [ω,η,B,S,L,o,κ,P,R,δ,Vδ,χ,V,X,c,RX,α₀,ρ,m,W,d,RW,α,U,K,j].get i
-  obtain_dep ⟨F,elem,params,ext,u,onto⟩ := countable_parameters_l M CM.1 a
+  haveₛ⟨F,elem,params,ext,u,onto⟩ := countable_parameters_l M CM.1 a
   let N := reduct F.structure_m
   let CN := (submodel_models_l F elem CM.1 ZFC).mpr CM
   let ZN := ZFC.models_zf_l CN
@@ -74,21 +74,21 @@ theoremₛ Cr_good_budget_d.club_l (CM : M.Models ZFC)
       change M.mem q.val p.val at qp
       exact eq ▸ qp
   have ax := na acc (ξ.bound 18) rfl
-  obtain_dep ⟨hw,seq,fn,empty,row,lim,bound,below,meas,rankm,κa,αm,wa,ra,sa,rU,bU,sU,prod,rK,pK,rK',
+  haveₛ⟨hw,seq,fn,empty,row,lim,bound,below,meas,rankm,κa,αm,wa,ra,sa,rU,bU,sU,prod,rK,pK,rK',
     δκ,wdδ,rδ,xV,carrier,order,χδ,wχ,rχ,sχ,rV,sub,tr,src,dst,m₀,m₁,map,wx,χx,ax₀,fix,eα⟩ := b'
   let H := smdl_structure_l I (R := ξ.bound 15) src.1.2.1
   let Q := smdl_structure_l I (R := ξ.bound 21) dst.1.2.1
   have total (x : H.Domain) : ∃ y : Q.Domain, Rd_entry_d x.val y.val (ξ.bound 25) := by
     chaseₛ [map.1, x.property] at x.val as ⟨y,hy,edge⟩
     exact ⟨⟨y,hy⟩,edge⟩
-  obtain_dep ⟨e,graph⟩ := Classical.axiomOfChoice total
+  haveₛ⟨e,graph⟩ := Classical.axiomOfChoice total
   have el : @Pe_d H Q e := fun φ hc ρ =>
     smap_source_l I ZN hw src.1 dst.1 map φ hc ρ (image_env_l e ρ) (fun i => graph (ρ.bound i))
   have fx (x : H.Domain) (hx : N.mem x.val (ξ.bound 12)) : (e x).val = x.val :=
     map.1.1.1.2 _ _ _ (graph x) (fix x.val hx)
   have ew := fx ⟨ξ.bound 0,wx⟩ (ZF.v_ordinal_mem_l I ZN rV wχ)
   have ea := map.1.1.1.2 _ _ _ (graph ⟨ξ.bound 16,ax₀⟩) eα
-  obtain_dep ⟨A,D,T,f,ba,sharp,space,ff,good⟩ :=
+  haveₛ⟨A,D,T,f,ba,sharp,space,ff,good⟩ :=
     cr_good_club_countable_l CN u onto hw seq fn empty row lim bound below meas ax rankm κa αm wa ra sa
       rU bU sU prod rK pK rK' δκ wdδ rδ xV carrier order χδ wχ rχ sχ rV sub tr src dst ⟨wx,χx,ax₀⟩
       (ZFC.models_zf_l (m₀.native_l I ZN hw)) (ZFC.models_zf_l (m₁.native_l I ZN hw)) e el fx ew ea
@@ -121,8 +121,8 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
       (∀ Y, Fs_closed_d I ω f Y → ¬ Cr_bad_shell_d I ω χ α₀ X D Y) ∧
       ∀ Y, M.mem Y C → Bh_elem_d I ω X Y ∧ M.mem ω Y ∧ M.mem χ Y ∧ M.mem α₀ Y ∧
         Fs_closed_d I ω f Y ∧ ¬ Cr_bad_shell_d I ω χ α₀ X D Y := by
-  obtain_dep ⟨A,D,T,f,ba,sharp,space,fn,good⟩ := h
-  obtain_dep ⟨o,empty,oω⟩ := hw.1.1
+  haveₛ⟨A,D,T,f,ba,sharp,space,fn,good⟩ := h
+  haveₛ⟨o,empty,oω⟩ := hw.1.1
   letₛ K := ⟪((o ∪ {ω} as B) ∪ {χ} as B') ∪ {α₀}⟫ with ins₂
   have hK : M.MemberSubset K X := fun a ha =>
     ((ins₂ a).mp ha).elim (fun ha => ((hB' a).mp ha).elim
@@ -130,7 +130,7 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
       (fun e => e.symm ▸ params.2.1)) (fun e => e.symm ▸ params.2.2)
   have small := ZF.countable_insert_l I Z hw (ZF.countable_insert_l I Z hw
     (ZF.countable_insert_l I Z hw (ZF.exists_inclusionInjection Z I (fun a ha => (empty a ha).elim)) hB) hB') ins₂
-  obtain_dep ⟨C,club,read⟩ := selem_trace_club_l I CM hw src.1 hK small (fun _ h => h)
+  haveₛ⟨C,club,read⟩ := selem_trace_club_l I CM hw src.1 hK small (fun _ h => h)
   obtainₛ O, sing := ⟪{o}⟫
   have osmall : M.CardinalLessOrEqual I O ω := ZF.exists_inclusionInjection Z I (fun a ha =>
     ((sing a).mp ha).symm ▸ oω)
@@ -140,21 +140,21 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
   obtainₛ F, ff, graph := ⟪p ∈ P ↦ x ∈ X | ∃ s, KPair_d(p, o, s) ∧ Rd_entry_d(s, x, f)⟫ using I
   case total =>
     intro p hp
-    obtain_dep ⟨a,ao,s,st,pr⟩ := (pair p).mp hp
+    haveₛ⟨a,ao,s,st,pr⟩ := (pair p).mp hp
     have pr₀ : KPair_d M p o s := (sing a).mp ao ▸ pr
     balance via [fn.2.2 s st]
   case unique => chaseₛ
-  obtain_dep ⟨C',club',read'⟩ := ZFC.fc_club_refine_l I CM hw space pair ff osmall club
+  haveₛ⟨C',club',read'⟩ := ZFC.fc_club_refine_l I CM hw space pair ff osmall club
   refine_pack ⟨A,D,T,f,C',ba,sharp,space,fn,club',good,fun Y hY => ?_⟩
-  obtain_dep ⟨inC,closed⟩ := (read' Y).mp hY
-  obtain_dep ⟨N,d,S,sub,elem,base,_,trace⟩ := read Y inC
+  haveₛ⟨inC,closed⟩ := (read' Y).mp hY
+  haveₛ⟨N,d,S,sub,elem,base,_,trace⟩ := read Y inC
   have eq : Y = N := Z.1.eq_of_same_members _ _ fun a =>
     (trace a).trans ⟨And.left,fun h => ⟨h,sub.subset a h⟩⟩
   subst N
   have fs : Fs_closed_d I ω f Y := by
     intro n s x hn sy sx
     have st := (space s).mpr ⟨n,hn,sy.mono_target_l I sub.subset⟩
-    obtain_dep ⟨p,pr⟩ := (I).total o s
+    haveₛ⟨p,pr⟩ := (I).total o s
     have pP := (pair p).mpr ⟨o,(sing o).mpr rfl,s,st,pr⟩
     exact closed x ⟨n,s,o,p,hn,sy,(sing o).mpr rfl,pr,
       (graph p x).mpr ⟨pP,⟨s,pr,sx⟩⟩⟩

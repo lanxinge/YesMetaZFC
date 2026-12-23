@@ -43,7 +43,7 @@ theoremₛ nm_diagonal_l (hZF : M.Models ZF) {κ U F} (hκ : M.IsOrdinal κ)
         ∀ β, M.mem β α → ¬ Dm_bad_d U F ξ β := by
       obtainₛ A, spec := ⟪α ∈ ξ | Dm_bad_d(U, F, ξ, α)⟫
       obtain ⟨α, ha⟩ := failure ξ hξ
-      obtain_dep ⟨α, hα, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+      haveₛ⟨α, hα, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
         ⟨α, (spec α).mpr ⟨ha.1, ha⟩⟩
       exact ⟨α, ((spec α).mp hα).2, fun β hβα hb => minimal β ((spec β).mpr ⟨hb.1, hb⟩) hβα⟩
     have unique ξ α β (hξ : M.mem ξ κ)
@@ -81,15 +81,15 @@ theoremₛ nm_diagonal_l (hZF : M.Models ZF) {κ U F} (hκ : M.IsOrdinal κ)
       rcases ((read ξ α).mp hξα).2 with ha | ha
       · exact ha.2.1.1
       · exact (ha.1 hξ).elim
-    obtain_dep ⟨β, T, hβκ, hTU, fiber⟩ := normal B f hBU
+    haveₛ⟨β, T, hβκ, hTU, fiber⟩ := normal B f hBU
       (fn0_of_function_l (ZF.modelsKP hZF) hf) regressive
     chaseₛ [hF] at β as ⟨A, hAU, hβA⟩
     -- 常值纤维与第 β 列有共同点，该点同时属于且不属于同一个 A。
-    obtain_dep ⟨C, hCU, hCT, hCA⟩ := hU.1.2.2.2 T A hTU hAU
+    haveₛ⟨C, hCU, hCT, hCA⟩ := hU.1.2.2.2 T A hTU hAU
     obtainₛ ξ from hU.2.1 C hCU
     obtain ⟨hξB, hξβ⟩ := (fiber ξ).mp (hCT ξ hξ)
     rcases ((read ξ β).mp hξβ).2 with bad | outside
-    · obtain_dep ⟨A', hA'U, hβA', hξA'⟩ := bad.2.1.2
+    · haveₛ⟨A', hA'U, hβA', hξA'⟩ := bad.2.1.2
       have eq := hF.2.2 β hβκ A' hA'U A hAU hβA' hβA
       exact (hξA' (eq.symm ▸ hCA ξ hξ)).elim
     · exact (outside.1 hξB).elim
@@ -116,15 +116,15 @@ theoremₛ nm_pair_homogeneous_l (hZF) .. (hκ hU normal) (R : M.Domain) :
     ∃ B, Dm_row_d(κ, R, α, B) ∧ ((B ∈ U ∧ A = B) ∨ (B ∉ U ∧ ∀ β, β ∈ A ↔ β ∈ κ ∧ β ∉ B))⟫ using I
   case total =>
     intro α _
-    obtain_dep ⟨B, hb⟩ := row α
+    haveₛ⟨B, hb⟩ := row α
     by_cases hBU : M.mem B U
     · exact ⟨B, ⟨B, hb, .inl ⟨hBU, rfl⟩⟩⟩
-    · obtain_dep ⟨A, ha⟩ := KP.difference_exists_d (ZF.modelsKP hZF) B κ
+    · haveₛ⟨A, ha⟩ := KP.difference_exists_d (ZF.modelsKP hZF) B κ
       exact ⟨A, ⟨B, hb, .inr ⟨hBU, ha⟩⟩⟩
   case unique =>
     intro α _ A C ha hc
-    obtain_dep ⟨B, hb, ha⟩ := ha
-    obtain_dep ⟨B', hb', hc⟩ := hc
+    haveₛ⟨B, hb, ha⟩ := ha
+    haveₛ⟨B', hb', hc⟩ := hc
     have eq := row_unique hb' hb
     subst B'
     rcases ha with ha | ha <;> rcases hc with hc | hc
@@ -134,24 +134,24 @@ theoremₛ nm_pair_homogeneous_l (hZF) .. (hκ hU normal) (R : M.Domain) :
     · exact hZF.1.eq_of_same_members A C (fun β => (ha.2 β).trans (hc.2 β).symm)
   case bound =>
     intro α A _ ha
-    obtain_dep ⟨B, hb, ha⟩ := ha
+    haveₛ⟨B, hb, ha⟩ := ha
     rcases ha with ha | ha
     · balance [ha.2.symm]
     · exact (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hP hU
         (fun β hβ => ((hb β).mp hβ).1) ha.2).elim (fun h => (ha.1 h).elim) id
   have hF := fn0_of_function_l (ZF.modelsKP hZF) hf
-  obtain_dep ⟨D, hDU, diagonal⟩ := fillₛ nm_diagonal_l via []
+  haveₛ⟨D, hDU, diagonal⟩ := nm_diagonal_l via []
   -- 正色行本身形成内部集合 Z；同一个超滤决定最后保留哪种颜色。
   obtainₛ Z, positive := ⟪α ∈ κ | ∃ B ∈ U, Dm_row_d(κ, R, α, B)⟫
   have color α β A (hαA : Rd_entry_d α A F) (hβA : M.mem β A) :
       M.mem α Z ↔ Rd_entry_d α β R := by
-    obtain_dep ⟨B, hb, ha⟩ := ((read α A).mp hαA).2
+    haveₛ⟨B, hb, ha⟩ := ((read α A).mp hαA).2
     rcases ha with ha | ha
     · have hαZ := (positive α).mpr ⟨(hF.bound_l hαA).1, B, ha.1, hb⟩
       exact ⟨fun _ => ((hb β).mp (ha.2 ▸ hβA)).2, fun _ => hαZ⟩
     · have hαZ : ¬ M.mem α Z := by
         intro h
-        obtain_dep ⟨_, C, hCU, hc⟩ := (positive α).mp h
+        haveₛ⟨_, C, hCU, hc⟩ := (positive α).mp h
         exact ha.1 (row_unique hc hb ▸ hCU)
       have hR : ¬ Rd_entry_d α β R := fun h => ((ha.2 β).mp hβA).2
         ((hb β).mpr ⟨((ha.2 β).mp hβA).1, h⟩)

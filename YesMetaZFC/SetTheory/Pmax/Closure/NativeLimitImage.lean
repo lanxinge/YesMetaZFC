@@ -32,7 +32,7 @@ theoremₛ cl_native_limit_raw_l (Z : M.Models ZF) (k : W.Models KP)
   have ls i j : Rd_entry_d i j T ↔ W.mem i α ∧ W.mem j α ∧ Rd_entry_d i j T :=
     ⟨fun h => ⟨(d.order.bound i j h).1,(d.order.bound i j h).2,h⟩,fun h => h.2.2⟩
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
-  obtain_dep ⟨A,p,H,R,s⟩ := it_system_kp_l k d order inc ls (by
+  haveₛ⟨A,p,H,R,s⟩ := it_system_kp_l k d order inc ls (by
     intro i j f c X S b Y V x y z t hf ic jb sx sy _ xz yt
     have fi := (cl_image_it_map_iff_l K k e ei full).mp hf
     haveₛ si := image_smdl_l via [sx]
@@ -41,10 +41,10 @@ theoremₛ cl_native_limit_raw_l (Z : M.Models ZF) (k : W.Models KP)
     exact (rd x y S).trans ((em.relation_l J Z nw si sj ((rd x z f).mp xz) ((rd y t f).mp yt)).trans
       (rd z t V).symm))
   obtainₛ i from ne
-  obtain_dep ⟨c,ic⟩ := (d.model_domain i).mp hi
-  obtain_dep ⟨X,S,sm⟩ := d.models i c ic
+  haveₛ⟨c,ic⟩ := (d.model_domain i).mp hi
+  haveₛ⟨X,S,sm⟩ := d.models i c ic
   obtainₛ x from sm.2.1
-  obtain_dep ⟨a,ax⟩ := I.total i x
+  haveₛ⟨a,ax⟩ := I.total i x
   have ha := (s.tags.nodes a).mpr ⟨i,x,hi,ax,c,X,S,ic,sm.1,hx⟩
   balance via [di_model_exists_kp_l k s.system ⟨a,ha⟩]
 

@@ -226,7 +226,7 @@ theoremₛ enumerated_model_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbo
     ∃ M : Structure.{u,v,w,max v w} σ, Theory.Models M T ∧
       ∃ E : ∀ s, Nat → M.Carrier s, ∀ s, Function.Surjective (E s) := by
   have cons : Derives.Consistent (liftTheory T) (free := []) [] := fun d => hc (Derives.lowerHenkin d)
-  obtain_dep ⟨M, hm, E, enum⟩ := Henkin.enumerated_background_m ⟨cons, fun h => liftTheory_avoids h⟩ schedule
+  haveₛ⟨M, hm, E, enum⟩ := Henkin.enumerated_background_m ⟨cons, fun h => liftTheory_avoids h⟩ schedule
   exact ⟨henkinReduct M, models_henkinReduct hm, E, enum⟩
 
 /-- 公平 Henkin 调度下，原签名理论一致当且仅当它具有典范 universe 中的模型。 -/

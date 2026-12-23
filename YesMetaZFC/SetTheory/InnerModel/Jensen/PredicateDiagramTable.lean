@@ -23,8 +23,8 @@ theoremₛ rdg_key_delta_l {l} (B p i a b c h : Term l) : (rdg_key_m B p i a b c
 
 theoremₛ Rdg_key_d.unique_l (first : Rdg_key_d B p i a b c h) (next : Rdg_key_d B p j x y z t) :
     i = j ∧ a = x ∧ b = y ∧ c = z ∧ h = t := by
-  obtain_dep ⟨_,_,_,_,ab,ch,tag⟩ := first
-  obtain_dep ⟨_,_,_,_,xy,zt,code⟩ := next
+  haveₛ⟨_,_,_,_,ab,ch,tag⟩ := first
+  haveₛ⟨_,_,_,_,xy,zt,code⟩ := next
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
   chaseₛ
 

@@ -18,8 +18,8 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
     (hA : M.MemberSubset A H) (ha : M.CardinalLessOrEqual I A ω) (hX : M.MemberSubset X H) :
     ∃ C, Cc_club_d I ω X C ∧ ∀ Y, M.mem Y C ↔ ∃ N, Fc_trace_d I ω H T K A X Y N := by
   have hZF := models_zf_l hZFC
-  obtain_dep ⟨C₀, hC₀, e₀⟩ := cc_all_l I hZFC hω H
-  obtain_dep ⟨C₁, hC₁, e₁⟩ := cc_all_l I hZFC hω X
+  haveₛ⟨C₀, hC₀, e₀⟩ := cc_all_l I hZFC hω H
+  haveₛ⟨C₁, hC₁, e₁⟩ := cc_all_l I hZFC hω X
   have count {Y N} (hYN : M.MemberSubset Y N) (hn : M.CardinalLessOrEqual I N ω) : M.CardinalLessOrEqual I Y ω := by
     obtainₛ f, hf := ⟪Y ↪ N⟫ using I
     balance [ZF.exists_compositionInjection] via [hn]
@@ -27,15 +27,15 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       ∃ N, Fc_seed_d I ω H T K A Y N ∧ M.CardinalLessOrEqual I N ω := by
     letₛ B := ⟪A ∪ Y⟫
     haveₛ hb := ZF.countable_union_two_l via []
-    obtain_dep ⟨L, hL, hBL, hcL⟩ := fc_club_hull_l I hZFC hω hS hD hK hT hC₀
+    haveₛ⟨L, hL, hBL, hcL⟩ := fc_club_hull_l I hZFC hω hS hD hK hT hC₀
       (fun x hx => ((hB x).mp hx).elim (hA x) (fun hx => hX x (hY x hx))) hb
-    obtain_dep ⟨N, hn⟩ := ZF.fc_seed_exists_l I hZF hω hK hA (fun x hx => hX x (hY x hx))
+    haveₛ⟨N, hn⟩ := ZF.fc_seed_exists_l I hZF hω hK hA (fun x hx => hX x (hY x hx))
     exact ⟨N, hn, count (hn.2.2.2.2 L (fun x hx => hBL x ((hB x).mpr (Or.inl hx)))
       (fun x hx => hBL x ((hB x).mpr (Or.inr hx))) hcL) (hC₀.members L hL).2⟩
   letₛ C := ⟪Y ∈ C₁ | ∃ N, Fc_trace_d(ω, H, T, K, A, X, Y, N)⟫ using I
   refine ⟨C, ⟨fun Y hY => hC₁.members Y ((hC Y).mp hY).1, ?_, ?_⟩, ?_⟩
   · intro Y hY hy
-    obtain_dep ⟨N, hn, hc⟩ := hull Y hY hy
+    haveₛ⟨N, hn, hc⟩ := hull Y hY hy
     letₛ Z := ⟪z ∈ N | z ∈ X⟫
     have hYZ x (hx : M.mem x Y) : M.mem x Z := by balance via [hZ, hn.2.1, hY]
     have hn' : Fc_seed_d I ω H T K A Z N := ⟨hn.1, (fun x hx => ((hZ x).mp hx).1), hn.2.2.1, hn.2.2.2.1,
@@ -50,8 +50,8 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       ⟪i ∈ ω ↦ N ∈ C₀ | ∃ B, ⟨i, B⟩[_] ∈ f ∧ Fc_trace_d(ω, H, T, K, A, X, B, N)⟫ using I
     case unique =>
       intro i _ N L hn hl
-      obtain_dep ⟨B, hiB, hn⟩ := hn
-      obtain_dep ⟨E, hiE, hl⟩ := hl
+      haveₛ⟨B, hiB, hn⟩ := hn
+      haveₛ⟨E, hiE, hl⟩ := hl
       have he := hf.1.2 i B E hiB hiE
       subst E
       exact fc_seed_unique_l I hZF.1 hn.1 hl.1
@@ -59,8 +59,8 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       by balance via [eg]
     have inc : Cc_increasing_d I g := by
       intro i j N L hij hi hj
-      obtain_dep ⟨B, hiB, hn⟩ := state i N hi
-      obtain_dep ⟨E, hjE, hl⟩ := state j L hj
+      haveₛ⟨B, hiB, hn⟩ := state i N hi
+      haveₛ⟨E, hjE, hl⟩ := state j L hj
       exact fc_seed_mono_l I hn.1 hl.1 (hm i j B E hij hiB hjE)
     letₛ N := ⟪⋃(ranₛ(g) as R)⟫
     have hn : Cc_union_d I g N := fun x => (hN x).trans
@@ -70,30 +70,30 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
     have trace x : M.mem x Y ↔ M.mem x N ∧ M.mem x X := by
       constructor
       · intro hx
-        obtain_dep ⟨i, B, hiB, hxB⟩ := (hu x).mp hx
+        haveₛ⟨i, B, hiB, hxB⟩ := (hu x).mp hx
         chaseₛ [hg] at i as ⟨L, _, hiL⟩
-        obtain_dep ⟨E, hiE, hl⟩ := state i L hiL
+        haveₛ⟨E, hiE, hl⟩ := state i L hiL
         have he := hf.1.2 i E B hiE hiB
         subst E
-        obtain_dep ⟨hxL, hxX⟩ := (hl.2.2 x).mp hxB
+        haveₛ⟨hxL, hxX⟩ := (hl.2.2 x).mp hxB
         exact ⟨(hn x).mpr ⟨i, L, hiL, hxL⟩, hxX⟩
       · rintro ⟨hx, hxX⟩
-        obtain_dep ⟨i, L, hiL, hxL⟩ := (hn x).mp hx
-        obtain_dep ⟨B, hiB, hl⟩ := state i L hiL
+        haveₛ⟨i, L, hiL, hxL⟩ := (hn x).mp hx
+        haveₛ⟨B, hiB, hl⟩ := state i L hiL
         balance via [hu, hl.2.2]
     have closed : Fc_closed_d I ω T K N := by
       rintro x ⟨n, s, t, p, hnω, hs, ht, hp, hx⟩
-      obtain_dep ⟨i, L, hiL, hsL⟩ := fillₛ ZF.cc_fseq_bound_l via []
-      obtain_dep ⟨B, _, hl⟩ := state i L hiL
+      haveₛ⟨i, L, hiL, hsL⟩ := ZF.cc_fseq_bound_l via []
+      haveₛ⟨B, _, hl⟩ := state i L hiL
       exact (hn x).mpr ⟨i, L, hiL, hl.1.2.2.2.1 x ⟨n, s, t, p, hnω, hsL, ht, hp, hx⟩⟩
-    obtain_dep ⟨o, _, hoω⟩ := hω.1.1
+    haveₛ⟨o, _, hoω⟩ := hω.1.1
     chaseₛ [hg] at o as ⟨L, _, hoL⟩
-    obtain_dep ⟨B, _, hL⟩ := state o L hoL
+    haveₛ⟨B, _, hL⟩ := state o L hoL
     have hseed : Fc_seed_d I ω H T K A Y N := ⟨
       (fun x hx => (hn x).mpr ⟨o, L, hoL, hL.1.1 x hx⟩),
       (fun x hx => ((trace x).mp hx).1), (hC₀.members N hNC₀).1, closed, fun B hAB hYB hB x hx => by
-        obtain_dep ⟨i, L, hiL, hxL⟩ := (hn x).mp hx
-        obtain_dep ⟨E, hiE, hL⟩ := state i L hiL
+        haveₛ⟨i, L, hiL, hxL⟩ := (hn x).mp hx
+        haveₛ⟨E, hiE, hL⟩ := state i L hiL
         exact hL.1.2.2.2.2 B hAB (fun z hz => hYB z ((hu z).mpr ⟨i, E, hiE, hz⟩)) hB x hxL⟩
     exact (hC Y).mpr ⟨hYC₁, N, hseed, (hC₀.members N hNC₀).2, trace⟩
   · intro Y

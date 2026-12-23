@@ -59,10 +59,10 @@ noncomputable defₛ Gm_truth_d (W) (φ : Sentence) : Prop :=
 theoremₛ gm_ch_split_l (W) (s : Nat → W.model.Domain) (hs : Function.Surjective s) :
     ∃ U V, Gm_step_d W U ∧ Gm_step_d W V ∧
       U.model.Models (ZFC_CH kpair_convention_l) ∧ V.model.Models (ZFC_not_CH kpair_convention_l) := by
-  obtain_dep ⟨B, R, G, O, g, ch⟩ := ch_extension_l W.model W.zfc s hs
-  obtain_dep ⟨C, S, H, P, h, nch⟩ := not_ch_extension_l W.model W.zfc s hs
-  obtain_dep ⟨U, u, wu⟩ := gm_extension_l W O g
-  obtain_dep ⟨V, v, wv⟩ := gm_extension_l W P h
+  haveₛ⟨B, R, G, O, g, ch⟩ := ch_extension_l W.model W.zfc s hs
+  haveₛ⟨C, S, H, P, h, nch⟩ := not_ch_extension_l W.model W.zfc s hs
+  haveₛ⟨U, u, wu⟩ := gm_extension_l W O g
+  haveₛ⟨V, v, wv⟩ := gm_extension_l W P h
   balance via []
 
 theoremₛ gm_countable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧

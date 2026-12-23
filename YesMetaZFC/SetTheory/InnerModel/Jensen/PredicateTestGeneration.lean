@@ -34,21 +34,21 @@ theoremₛ Ra_test_d.generated_l {s v W} (hw : M.IsOmega ω)
     (is' : M.MemberSubset i s) (rel : M.IsSetRelationOn I A i) (ax : M.mem A X)
     (vs : M.mem v s) (test : Ra_test_d X H v W) (wx : ¬ M.mem W X) :
     ∃ q, Ra_thull_d X G s A q X := by
-  obtain_dep ⟨p,px,read⟩ := test
+  haveₛ⟨p,px,read⟩ := test
   have tx := ja_value_trans_l K lx
   have cl := ja_value_closed_l K oa lx
-  obtain_dep ⟨U,hull⟩ := ra_thull_exists_l Z cl.1 orig.functions_l.1 sx ax px
+  haveₛ⟨U,hull⟩ := ra_thull_exists_l Z cl.1 orig.functions_l.1 sx ax px
   have su := hull.1
   have low : M.MemberSubset ω U := fun x xw => su x (ws x xw)
   have closed := hull.2.2.2.1
-  obtain_dep ⟨b,B,j,ob,lb,ba,emb,bij,fix,aa⟩ :=
+  haveₛ⟨b,B,j,ob,lb,ba,emb,bij,fix,aa⟩ :=
     closed.collapse_l Z hw oa lx og ord hs orig low os.transitive su is' rel hull.2.1
-  obtain_dep ⟨e,Q,c',R',sb,src,f⟩ := emb
+  haveₛ⟨e,Q,c',R',sb,src,f⟩ := emb
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
-  obtain_dep ⟨q,bb,qp⟩ := bij.2 p hull.2.2.1
-  obtain_dep ⟨δ,P,od,order⟩ := ja_order_rep_l Z ob lb
+  haveₛ⟨q,bb,qp⟩ := bij.2 p hull.2.2.1
+  haveₛ⟨δ,P,od,order⟩ := ja_order_rep_l Z ob lb
   obtainₛ E,space := ⟪ω ⟶ B⟫ using I
-  obtain_dep ⟨S,T,grade,_⟩ := fillₛ ra_grade_exists_l via [orig.unfold_l.1]
+  haveₛ⟨S,T,grade,_⟩ := ra_grade_exists_l via [orig.unfold_l.1]
   have ⟨op,ev⟩ := f.grade_l Z hw ob lb oa lx od order og ord sb hs bij grade orig closed
   have m := f.s0_l I
   have tb := ja_value_trans_l K lb
@@ -62,7 +62,7 @@ theoremₛ Ra_test_d.generated_l {s v W} (hw : M.IsOmega ω)
   have eq : b = α := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
     · exact eq
-    · obtain_dep ⟨C,step⟩ := ja_step_exists_l K A B
+    · haveₛ⟨C,step⟩ := ja_step_exists_l K A B
       have wc := test.step_l Z hw ob lb step od order sb grade ((ja_step_spec_l K step).2.1 v vb) (tb v vb)
       exact (wx ((ja_value_equation_l K lx W).mpr ⟨b,lt,B,lb,C,step,wc⟩)).elim
     · exact (KP.mem_irrefl_d k α (ba α gt)).elim
@@ -80,14 +80,14 @@ theoremₛ Ra_degree_d.generated_l (hw)
     (gap : Ra_first_gap_d A η L α X Y) (og ord hs) (d : Ra_degree_d k ω A X O η L n G H) :
     ∃ u s q, M.mem i u ∧ M.mem ω u ∧ M.mem u η ∧ M.IsLimitOrdinal u ∧
       M.SuccessorOf s u ∧ Ra_thull_d X G s A q X := by
-  obtain_dep ⟨v,W,ve,_,wx,_,p,px,read⟩ := fillₛ d.witness_l via []
+  haveₛ⟨v,W,ve,_,wx,_,p,px,read⟩ := d.witness_l via []
   have lim := ht.limit_l K lev ⟨i,ie⟩
-  obtain_dep ⟨w,we,lw,iw,vw⟩ := ja_inner_limit_pair_l Z lim lev ht ie ve
-  obtain_dep ⟨u,ue,lu,wu⟩ := ja_inner_limit_l Z lim lev ht we
+  haveₛ⟨w,we,lw,iw,vw⟩ := ja_inner_limit_pair_l Z lim lev ht ie ve
+  haveₛ⟨u,ue,lu,wu⟩ := ja_inner_limit_l Z lim lev ht we
   have ωu := ordinal_down_l k (hw.isOrdinal k) lu.1 (ra_limit_omega_l Z hw lw) wu
   have iu := lu.1.transitive _ wu _ iw
   have vu := lu.1.transitive _ wu _ vw
-  obtain_dep ⟨s,os,us⟩ := KP.ordinal_successor_l k lu.1
+  haveₛ⟨s,os,us⟩ := KP.ordinal_successor_l k lu.1
   have tx := ja_value_trans_l K gap.level
   have cl := ja_value_closed_l K gap.ordinal gap.level
   have ix := ja_value_ordinals_l K gap.ordinal gap.level i (gap.above i ie)
@@ -97,7 +97,7 @@ theoremₛ Ra_degree_d.generated_l (hw)
     (fun e => (Z.1.eq_of_same_members _ _ e).symm ▸ ux)
   have is' := os.transitive i ((us i).mpr (.inl iu))
   have ws := os.transitive ω ((us ω).mpr (.inl ωu))
-  obtain_dep ⟨q,gen⟩ := Ra_test_d.generated_l Z hw gap.ordinal gap.level og ord hs d.1 os ws sx is' rel ax
+  haveₛ⟨q,gen⟩ := Ra_test_d.generated_l Z hw gap.ordinal gap.level og ord hs d.1 os ws sx is' rel ax
     ((us v).mpr (.inl vu)) (show Ra_test_d X H v W from ⟨p,px,read⟩) wx
   balance via []
 

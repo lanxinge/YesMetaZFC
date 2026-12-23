@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureStageCode
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 向下延拓中的单测度层
 
@@ -17,8 +18,8 @@ private theoremₛ dj_positive_union_l {D X U V} (h : Dj_stage_d D X U) (hV : M.
   intro i
   constructor
   · intro hi
-    obtain_dep ⟨W,wU,tail⟩ := h.tails i hi
-    obtain_dep ⟨E,eU,eV,eW⟩ := h.ultra.base.meet V W hV wU
+    haveₛ⟨W,wU,tail⟩ := h.tails i hi
+    haveₛ⟨E,eU,eV,eW⟩ := h.ultra.base.meet V W hV wU
     obtainₛ x from h.ultra.proper E eU
     exact ⟨x,eV x hx,tail x (eW x hx)⟩
   · rintro ⟨x,hx,ix⟩
@@ -38,7 +39,7 @@ theoremₛ Dj_stage_d.pullback_critical_l (Z : M.Models ZF)
   let g := f.s0_l I
   have tr := ja_value_trans_l K hy
   have trC : M.TransitiveSet C := h.level.elim fun _ hC => ja_value_trans_l K hC.2
-  obtain_dep ⟨y,yY⟩ := sy.1.2.1
+  haveₛ⟨y,yY⟩ := sy.1.2.1
   have dA := sc.1.2 D h.index h.ultra.base.top
   let ρ : Env (smdl_structure_l I (R := S) sy.1.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨y,yY⟩⟩
   let η : Env (smdl_structure_l I (R := R) sc.2.1.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨D,h.index⟩⟩
@@ -49,10 +50,10 @@ theoremₛ Dj_stage_d.pullback_critical_l (Z : M.Models ZF)
     exact (spred_read_l I k s x.val x.val).1
   have ex := f.source (.existsE φ) ⟨rfl,rfl⟩ (.existsE (.bounded (.predicate _))) ρ η (fun i => i.elim0)
   rw [Formula.satisfies_exists_iff,Formula.satisfies_exists_iff] at ex
-  obtain_dep ⟨V,vB⟩ := ex.mpr ⟨⟨D,h.index⟩,(read sc.2 η _).mpr dA⟩
+  haveₛ⟨V,vB⟩ := ex.mpr ⟨⟨D,h.index⟩,(read sc.2 η _).mpr dA⟩
   chaseₛ [f.inject, V.property] at V.val as ⟨W,_,vw⟩
   have wU := (sc.1.1 _ ((g.pred_l k sy sc.2 vw).mp ((read sy ρ V).mp vB))).2
-  obtain_dep ⟨d,dy,union⟩ := (ja_value_closed_l K ob hy).1.exists_l k .union V.property V.property V.property
+  haveₛ⟨d,dy,union⟩ := (ja_value_closed_l K ob hy).1.exists_l k .union V.property V.property V.property
   chaseₛ [f.inject] at d as ⟨d',_,dd'⟩
   have union' := (g.rud_l I k sy sc.2 tr trC .union vw vw vw dd').mp union
   have dd : Rd_entry_d d D j := rd_fun_unique_l k.1 union' (dj_positive_union_l h wU) ▸ dd'
@@ -86,8 +87,8 @@ private theoremₛ dj_marked_exists_l (k : M.Models KP) {X A c R Y B d S j}
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨x,hx⟩ => ⟨x.val,(matrix x).mp hx⟩,
       fun ⟨x,hx,sat⟩ => ⟨⟨x,s.2.1 x hx⟩,(matrix _).mpr ⟨hx,sat⟩⟩⟩
-  obtain_dep ⟨x,xX⟩ := sx.1.2.1
-  obtain_dep ⟨y,yY⟩ := sy.1.2.1
+  haveₛ⟨x,xX⟩ := sx.1.2.1
+  haveₛ⟨y,yY⟩ := sy.1.2.1
   let ρ' : Env (smdl_structure_l I (R := R) sx.1.2.1) n :=
     ⟨fun i => ⟨ρ.bound i,by chaseₛ⟩,fun _ => ⟨x,xX⟩⟩
   let η' : Env (smdl_structure_l I (R := S) sy.1.2.1) n :=
@@ -109,12 +110,12 @@ private theoremₛ dj_pullback_normal_l (Z)
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
   let g := f.s0_l I
-  obtain_dep ⟨α,oa,hC⟩ := h.level
+  haveₛ⟨α,oa,hC⟩ := h.level
   have tc := ja_value_trans_l K hC
   have ty := ja_value_trans_l K hy
   have cc := (ja_value_closed_l K oa hC).1
   intro V F vB fY fn reg
-  obtain_dep ⟨T,tY,tT,fT⟩ := ja_transitive_enclosure_l Z hy fY
+  haveₛ⟨T,tY,tT,fT⟩ := ja_transitive_enclosure_l Z hy fY
   have hfn := fn.retarget_l (fun i y iy => (rd_entry_transitive_l tT fT iy).2)
   chaseₛ [f.inject, (sy.2.1 V vB)] at V as ⟨V',_,vv⟩
   chaseₛ [f.inject] at F as ⟨F',f'C,ff⟩
@@ -130,10 +131,10 @@ private theoremₛ dj_pullback_normal_l (Z)
     ⟨fn0_m_freeClosed _ _ _ rfl rfl rfl,dj_regr_m_freeClosed _ _ _ rfl rfl rfl⟩
     (ξ d T F V) (ξ D T' F' V') (by rowₛ)
   have ⟨fn',reg'⟩ := (read D T' F' V').mp (test.mp ((read d T F V).mpr ⟨hfn,fun i hi y _ iy => reg i y hi iy⟩))
-  obtain_dep ⟨y,E,yd,eU,es⟩ := h.normal V' F' vU f'C (fn'.mono_target_l (tc T' t'C))
+  haveₛ⟨y,E,yd,eU,es⟩ := h.normal V' F' vU f'C (fn'.mono_target_l (tc T' t'C))
     (fun i v hi iv => reg' i hi v (fn'.bound_l iv).2 iv)
   have yC := tc D h.index y yd
-  obtain_dep ⟨W,wC,hw⟩ := cc.exists_l k .fiber f'C yC f'C
+  haveₛ⟨W,wC,hw⟩ := cc.exists_l k .fiber f'C yC f'C
   have wU := h.ultra.upward E W eU wC (fun i hi => (fn'.bound_l ((hw i).mp hi)).1)
     (fun i hi => (hw i).mpr (es i hi))
   let ψ : Delta0UnarySchema 2 := {
@@ -144,7 +145,7 @@ private theoremₛ dj_pullback_normal_l (Z)
       ∃ y, M.mem y d ∧ ∀ i, M.mem i W → Rd_entry_d i y F := by
     simp only [ψ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨E,eB,hs⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (ζ d F) (ζ D F')
+  haveₛ⟨E,eB,hs⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (ζ d F) (ζ D F')
     (by rowₛ)).mpr ⟨W,sc.1.2 W wC wU,(witness D F' W).mpr ⟨y,yd,fun i => (hw i).mp⟩⟩
   balance via [(witness d F E).mp hs]
 
@@ -157,10 +158,10 @@ theoremₛ Dj_stage_d.pullback_l (Z)
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
   let g := f.s0_l I
-  obtain_dep ⟨a,oa,hC⟩ := h.level
+  haveₛ⟨a,oa,hC⟩ := h.level
   have tc := ja_value_trans_l K hC
   have ty := ja_value_trans_l K hy
-  obtain_dep ⟨d,od,dd,top,bounds⟩ := h.pullback_critical_l Z sc ob hy sy f
+  haveₛ⟨d,od,dd,top,bounds⟩ := h.pullback_critical_l Z sc ob hy sy f
   have mark {x y} (xy : Rd_entry_d x y j) : M.mem x B ↔ M.mem y U :=
     (g.pred_l k sy sc.2 xy).trans ((ra_cut_iff_l.mp sc.1 y).trans (and_iff_right (by chaseₛ)))
   let η (x : M.Domain) : Env M 1 := ⟨fun _ => x,fun _ => x⟩
@@ -172,12 +173,12 @@ theoremₛ Dj_stage_d.pullback_l (Z)
     have vU := (mark vv).mp vB
     have wU := (mark ww).mp wB
     let χ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫,delta0 := deltaₛ .mem ..}
-    obtain_dep ⟨F,fC,hF⟩ := ja_separation_l Z oa hC v'C χ (η W') (fun _ => w'C)
+    haveₛ⟨F,fC,hF⟩ := ja_separation_l Z oa hC v'C χ (η W') (fun _ => w'C)
     have spec x : M.mem x F ↔ M.mem x V' ∧ M.mem x W' := by
       have r := hF x
       simp only [χ,schema_read,Formula.satisfies_mem_iff] at r
       exact r
-    obtain_dep ⟨L,lU,lv,lw⟩ := h.ultra.base.meet V' W' vU wU
+    haveₛ⟨L,lU,lv,lw⟩ := h.ultra.base.meet V' W' vU wU
     have fU := h.ultra.upward L F lU fC (fun x hx => h.ultra.base.bounds V' vU x ((spec x).mp hx).1)
       (fun x hx => (spec x).mpr ⟨lv x hx,lw x hx⟩)
     let ψ : Delta0UnarySchema 2 := {
@@ -186,7 +187,7 @@ theoremₛ Dj_stage_d.pullback_l (Z)
     have read E V W : ψ.toUnarySchema.denote (σ V W) E ↔ M.MemberSubset E V ∧ M.MemberSubset E W := by
       simp only [ψ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff]
       rfl
-    obtain_dep ⟨E,eB,he⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (σ V W) (σ V' W') (by rowₛ)).mpr
+    haveₛ⟨E,eB,he⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (σ V W) (σ V' W') (by rowₛ)).mpr
       ⟨F,sc.1.2 F fC fU,(read F V' W').mpr ⟨fun x hx => ((spec x).mp hx).1,fun x hx => ((spec x).mp hx).2⟩⟩
     exact ⟨E,eB,(read E V W).mp he⟩
   have proper V (vB : M.mem V B) : ∃ x, M.mem x V := by
@@ -213,9 +214,9 @@ theoremₛ Dj_stage_d.pullback_l (Z)
   have tails x (xd : M.mem x d) : ∃ V, M.mem V B ∧ ∀ i, M.mem i V → M.mem x i := by
     have xY := ty d (by chaseₛ) x xd
     chaseₛ [f.inject] at x as ⟨x',x'C,xx⟩
-    obtain_dep ⟨V,vU,hV⟩ := h.tails x' ((g.mem_l k sy sc.2 xx dd).mp xd)
+    haveₛ⟨V,vU,hV⟩ := h.tails x' ((g.mem_l k sy sc.2 xx dd).mp xd)
     let χ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪y ∈ x⟫,delta0 := deltaₛ .mem ..}
-    obtain_dep ⟨W,wC,hW⟩ := ja_separation_l Z oa hC h.index χ (η x') (fun _ => x'C)
+    haveₛ⟨W,wC,hW⟩ := ja_separation_l Z oa hC h.index χ (η x') (fun _ => x'C)
     have spec i : M.mem i W ↔ M.mem i D ∧ M.mem x' i := by
       have r := hW i
       simp only [χ,schema_read,Formula.satisfies_mem_iff] at r
@@ -228,7 +229,7 @@ theoremₛ Dj_stage_d.pullback_l (Z)
     have read x V : ψ.toUnarySchema.denote (η x) V ↔ ∀ i, M.mem i V → M.mem x i := by
       simp only [ψ,schema_read,Formula.satisfies_forallMem_iff,Formula.satisfies_mem_iff]
       rfl
-    obtain_dep ⟨E,eB,he⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (η x) (η x') (fun _ => xx)).mpr
+    haveₛ⟨E,eB,he⟩ := (dj_marked_exists_l k sy sc.2 f ty tc ψ (η x) (η x') (fun _ => xx)).mpr
       ⟨W,sc.1.2 W wC wU,(read x' W).mpr (fun i hi => ((spec i).mp hi).2)⟩
     exact ⟨E,eB,(read x E).mp he⟩
   exact ⟨d,⟨⟨b,ob,hy⟩,od,by chaseₛ,⟨⟨bounds,top,meet⟩,proper,up,decide⟩,
@@ -254,10 +255,10 @@ theoremₛ Dj_stage_d.downward_extension_l (Z)
         Ra_r1_d k ω A' b e Y ρ₀ u β₀ B₀ Q₀ c₀ R₀ ∧
         (∀ x, M.mem x B₀ → ∀ y, Rd_entry_d x y g ↔ Rd_entry_d x y j) ∧ Ra_cut_d A' B₀ A₀ := by
   have low x (hx : M.mem x ρ) := h.initial x ((h.height x).mp hx).1
-  obtain_dep ⟨T,γ,L,H,seed,og,hL,hull⟩ := ra_sw_projectum_hull_l Z oa hw hC low pC
-  obtain_dep ⟨Y,A',e,R',g,b,u,ob,hY,ba,s',hg,up,proj,_,gen,_,red,restrict,cut⟩ :=
+  haveₛ⟨T,γ,L,H,seed,og,hL,hull⟩ := ra_sw_projectum_hull_l Z oa hw hC low pC
+  haveₛ⟨Y,A',e,R',g,b,u,ob,hY,ba,s',hg,up,proj,_,gen,_,red,restrict,cut⟩ :=
     h.pullback_projectum_l Z hw oa hC sc.2 hρ og hL seed hull ob₀ h₀ ht₀ lim₀ s₀ f a₀ base amen
-  obtain_dep ⟨D',new,dd⟩ := fillₛ stage.pullback_l via []
+  haveₛ⟨D',new,dd⟩ := stage.pullback_l via []
   exact ⟨D',Y,A',e,R',g,b,u,new,ob,hY,ba,s',hg,dd,up,proj,gen,red,restrict,cut⟩
 
 end YesMetaZFC.SetTheory.InnerModel

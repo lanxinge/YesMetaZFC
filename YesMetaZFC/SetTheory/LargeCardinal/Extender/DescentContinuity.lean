@@ -27,7 +27,7 @@ variable (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d) (lb : M.IsLimitOrdinal b)
     (lv : InnerModel.Ja_value_d A b V) (ht : Ra_height_d b V) (db : M.mem d b)
     (num : Ra_local_size_d d b V) (cut : Ra_power_cut_d A b V d β X)
     (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π) (seq : Fseq_space_d I ω ζ S)
-    (fam : Es_family_d I π d ζ S F) (raw : Ew_raw_d ω d ζ X F G R)
+    (fam : Es_family_d I π d ζ S F) (raw : Ew_raw_d ω d ζ X X F G R)
 include hw ld lb lv ht db num cut map dz seq fam raw
 variable (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p) (dc : Dc_d I ω)
     (tn : M.TransitiveSet N) (full : Ra_delta_map_d k N U σ)

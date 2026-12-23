@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportReduct
 import YesMetaZFC.Model.SetTheory.Internal.Isomorphism
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一主码的内部名字商
 
@@ -87,17 +88,17 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
   have wo := (ra_order_coherence_l (ZF.models_kpi_l Z) og hL).2.1
   have range := h.hull_support_l Z hw oa hC hs hρ og hL seed hull
   have query := h.support_queries_l Z hw oa hC hs hρ og hL seed hull
-  obtain_dep ⟨ve,he,ce,eq⟩ := query .eq
-  obtain_dep ⟨vm,hm,cm,mem⟩ := query .mem
-  obtain_dep ⟨vp,hp,cp,mark⟩ := query .mark
+  haveₛ⟨ve,he,ce,eq⟩ := query .eq
+  haveₛ⟨vm,hm,cm,mem⟩ := query .mem
+  haveₛ⟨vp,hp,cp,mark⟩ := query .mark
   let v : Pr_name_atom → Fin 7 → M.Domain := fun o => match o with
     | .eq => ve
     | .mem => vm
     | .mark => vp
   have hv o : ∀ l, M.mem (v o l) B := by cases o <;> assumption
   have codes o : Ra_fq_params_d k ω (v o) := by cases o <;> assumption
-  obtain_dep ⟨N,names⟩ := ra_nq_domain_l Z ω ρ B Q ve
-  obtain_dep ⟨E,equality⟩ := ra_nq_equal_l Z B Q N ve
+  haveₛ⟨N,names⟩ := ra_nq_domain_l Z ω ρ B Q ve
+  haveₛ⟨E,equality⟩ := ra_nq_equal_l Z B Q N ve
   let Val := Ra_nv_val_d k A C L p
   have read (o : Pr_name_atom) {P O} (pb : M.mem P B) (ob : M.mem O B) (pf : Finite_d I ω P) (ofin : Finite_d I ω O)
       (pr : M.MemberSubset P ρ) (orr : M.MemberSubset O ρ) (sign : Bool) :
@@ -110,8 +111,8 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
       (pr : M.MemberSubset P ρ) (orr : M.MemberSubset O ρ) : Ra_nr_d k false B Q P O (v o) ↔ ¬ Ra_nr_d k true B Q P O (v o) :=
     (read o pb ob pf ofin pr orr false).trans (not_congr (read o pb ob pf ofin pr orr true)).symm
   have dom {P} (pn : M.mem P N) : ∃ x, Val P x := by
-    obtain_dep ⟨pb,pf,pr,cert⟩ := (names P).mp pn
-    obtain_dep ⟨x,_,vx,_,_⟩ := (fillₛ eq via [true]).mp cert
+    haveₛ⟨pb,pf,pr,cert⟩ := (names P).mp pn
+    haveₛ⟨x,_,vx,_,_⟩ := (fillₛ eq via [true]).mp cert
     exact ⟨x,vx⟩
   have name_mem {P x} (pb : M.mem P B) (pf : Finite_d I ω P) (pr : M.MemberSubset P ρ) (vx : Val P x) : M.mem P N :=
     (names P).mpr ⟨pb,pf,pr,(eq pb pb pf pf pr pr true).mpr ⟨x,x,vx,vx,rfl⟩⟩
@@ -120,14 +121,14 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
   obtainₛ (via [names, range]) f, ff, value := ⟪P ∈ N ↦ x ∈ H | rθ(P, x)⟫ using I
   case unique => exact fun P _ x y hx hy => hx.unique_l Z hw wo hy
   have onto x (hx : M.mem x H) : ∃ P, Rd_entry_d P x f := by
-    obtain_dep ⟨P,pb,pf,pr,vx⟩ := (range x).mp hx
+    haveₛ⟨P,pb,pf,pr,vx⟩ := (range x).mp hx
     exact ⟨P,(value P x).mpr ⟨name_mem pb pf pr vx,vx⟩⟩
   have test {P O x y} (px : Rd_entry_d P x f) (oy : Rd_entry_d O y f) (o : Pr_name_atom) (sign : Bool) :
       Ra_nr_d k sign B Q P O (v o) ↔ Ra_fq_sign_d sign (o.read_d A x y) := by
-    obtain_dep ⟨pn,vx⟩ := (value P x).mp px
-    obtain_dep ⟨on,vy⟩ := (value O y).mp oy
-    obtain_dep ⟨pb,pf,pr,_⟩ := (names P).mp pn
-    obtain_dep ⟨ob,ofin,orr,_⟩ := (names O).mp on
+    haveₛ⟨pn,vx⟩ := (value P x).mp px
+    haveₛ⟨on,vy⟩ := (value O y).mp oy
+    haveₛ⟨pb,pf,pr,_⟩ := (names P).mp pn
+    haveₛ⟨ob,ofin,orr,_⟩ := (names O).mp on
     exact (read o pb ob pf ofin pr orr sign).trans (ra_fq_sign_congr_l sign ⟨fun ⟨_,_,hu,hv,law⟩ => hu.unique_l Z hw wo vx ▸ hv.unique_l Z hw wo vy ▸ law,
       fun law => ⟨x,y,vx,vy,law⟩⟩)
   have atom {P O x y} (px : Rd_entry_d P x f) (oy : Rd_entry_d O y f) (o : Pr_name_atom) :
@@ -140,27 +141,27 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
     · balance via []
     · balance via []
     · balance via []
-  obtain_dep ⟨q,X,classes⟩ := qt_map_exists_l Z N E
-  obtain_dep ⟨j,fj,commute,_⟩ := qt_descend_l Z classes.function (fun U hu => (classes.range U).mp hu)
+  haveₛ⟨q,X,classes⟩ := qt_map_exists_l Z N E
+  haveₛ⟨j,fj,commute,_⟩ := qt_descend_l Z classes.function (fun U hu => (classes.range U).mp hu)
     (fn0_of_function_l k ff) (fun P O U x y pu ou px oy =>
       (kernel px oy).mp ((classes.kernel_l Z.1 eqv pu ou).mp rfl))
   have one (U : M.Domain) := (fn0_function_l k fj).1.2 U
   have repr {U x} (ux : Rd_entry_d U x j) : ∃ P, Rd_entry_d P U q ∧ Rd_entry_d P x f := by
-    obtain_dep ⟨P,pu⟩ := (classes.range U).mp (fj.bound_l ux).1
+    haveₛ⟨P,pu⟩ := (classes.range U).mp (fj.bound_l ux).1
     chaseₛ [ff, (classes.function.bound_l pu).1] at P as ⟨y,_,py⟩
     exact ⟨P,pu,one U y x (commute P U y pu py) ux ▸ py⟩
   have inj {U V x} (ux : Rd_entry_d U x j) (vx : Rd_entry_d V x j) : U = V := by
-    obtain_dep ⟨P,pu,px⟩ := repr ux
-    obtain_dep ⟨O,ov,ox⟩ := repr vx
+    haveₛ⟨P,pu,px⟩ := repr ux
+    haveₛ⟨O,ov,ox⟩ := repr vx
     balance [Iff.mpr, classes.kernel_l, Z.1, ((kernel px ox).mpr rfl)]
   have onto' x (hx : M.mem x H) : ∃ U, M.mem U X ∧ Rd_entry_d U x j := by
-    obtain_dep ⟨P,px⟩ := onto x hx
+    haveₛ⟨P,px⟩ := onto x hx
     chaseₛ [classes.function, (ff.input_mem_of_pairMember px)] at P as ⟨U,hU,pu⟩
     exact ⟨U,hU,commute P U x pu px⟩
   have ph := hull.1 p ((seed p).mpr (.inr rfl))
   have nonempty := (onto' p ph).imp fun _ => And.left
-  obtain_dep ⟨S',rel,edges⟩ := ra_nq_edges_l Z N q B Q X vm vp
-  obtain_dep ⟨c',tag⟩ := I.total X S'
+  haveₛ⟨S',rel,edges⟩ := ra_nq_edges_l Z N q B Q X vm vp
+  haveₛ⟨c',tag⟩ := I.total X S'
   have model : Smdl_d I c' X S' := ⟨tag,nonempty,rel⟩
   have get {P U x} (pu : Rd_entry_d P U q) (ux : Rd_entry_d U x j) : Rd_entry_d P x f := by
     chaseₛ [ff, (classes.function.bound_l pu).1] at P as ⟨t,_,pt⟩
@@ -183,8 +184,8 @@ theoremₛ Ra_r1_d.support_quotient_l (Z) {ω A α c C R ρ p β B Q d S T γ L 
     exact rel.elim (fun h => .inl ((atom px oy .mem).mp h))
       (fun ⟨e,mark⟩ => .inr ⟨same.mp e,(atom px px .mark).mp mark⟩)
   · intro rel
-    obtain_dep ⟨P,pu,px⟩ := repr ux
-    obtain_dep ⟨O,ov,oy⟩ := repr vy
+    haveₛ⟨P,pu,px⟩ := repr ux
+    haveₛ⟨O,ov,oy⟩ := repr vy
     exact ⟨(fj.bound_l ux).1,(fj.bound_l vy).1,P,ff.input_mem_of_pairMember px,O,ff.input_mem_of_pairMember oy,pu,ov,
       rel.elim (fun h => .inl ((atom px oy .mem).mpr h))
         (fun ⟨e,m⟩ => .inr ⟨same.mpr e,(atom px px .mark).mpr m⟩)⟩
@@ -199,10 +200,10 @@ theoremₛ Ra_c1_d.master_quotient_l (Z) {ω A α c C R ρ p β B Q d S H Y D j 
       Spred_d I e' Y D W ∧ M.IsSetBijectionFromTo I g X Y ∧ Smap_d I ω e e' X Y g := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨T,γ,L,seed,og,ord,hull⟩ := core.hull
-  obtain_dep ⟨v,N,E,q,X,e,V,f,quot,_⟩ := fillₛ h.support_quotient_l via []
-  obtain_dep ⟨F,iso,_,mark⟩ := core.collapse
-  obtain_dep ⟨e',W,_,_,hs',_,_⟩ := core.embedding
+  haveₛ⟨T,γ,L,seed,og,ord,hull⟩ := core.hull
+  haveₛ⟨v,N,E,q,X,e,V,f,quot,_⟩ := h.support_quotient_l via []
+  haveₛ⟨F,iso,_,mark⟩ := core.collapse
+  haveₛ⟨e',W,_,_,hs',_,_⟩ := core.embedding
   let ff := quot.values
   let fg := iso.bijection_l k
   obtainₛ g, fn, spec := ⟪F ∘ f⟫
@@ -213,8 +214,8 @@ theoremₛ Ra_c1_d.master_quotient_l (Z) {ω A α c C R ρ p β B Q d S H Y D j 
       chaseₛ
   refine ⟨v,N,E,q,X,e,V,f,e',W,g,quot,hs',bij,smap_of_iso_l I Z hw quot.model hs'.1 bij ?_⟩
   intro U V y z uy vz
-  obtain_dep ⟨_,x,ux,xy⟩ := (spec U y).mp uy
-  obtain_dep ⟨_,t,vt,tz⟩ := (spec V z).mp vz
+  haveₛ⟨_,x,ux,xy⟩ := (spec U y).mp uy
+  haveₛ⟨_,t,vt,tz⟩ := (spec V z).mp vz
   have eq : x = t ↔ y = z := ⟨fun e => fg.1.1.1.2 t y z (e ▸ xy) tz,fun e => fg.1.2 x t z (e ▸ xy) tz⟩
   have pred : M.mem x A ↔ M.mem y D := ⟨fun hx => (mark y).mpr ⟨x,hx,xy⟩,fun hy => by
     chaseₛ⟩

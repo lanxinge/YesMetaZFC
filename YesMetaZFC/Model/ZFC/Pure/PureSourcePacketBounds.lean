@@ -102,8 +102,7 @@ theoremₛ affine_bounds (h𝒩)
       apply (affineBounds_satisfies _ _).mpr
       intro digit hd output ho hg
       have hFields : ∀ v, v ∈ [digit, tail, output] → mem 𝒩 v (w 𝒩) := by simp [hd, ht, ho]
-      obtain_dep ⟨rule, hRule, values, hv, hHead, _, hPremises⟩ :=
-        (fillₛ rule_cases via [node_natural h𝒩 0 hFields, hg])
+      haveₛ⟨rule, hRule, values, hv, hHead, _, hPremises⟩ := rule_cases via [node_natural h𝒩 0 hFields, hg]
       simp only [ObjectPacket.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
       rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
       all_goals haveₛ hParts := node_head_injective via []

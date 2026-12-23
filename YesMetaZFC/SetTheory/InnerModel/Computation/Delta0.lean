@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Computation.Boolean
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Decision
 /-! # Δ₀ 判定指令及两个可执行后端
@@ -133,14 +134,14 @@ theoremₛ cp_parse_correct_l {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
   | truth => exact ⟨.truth, rfl, fun _ hKP ρ => (cp_one_bit_l hKP ρ).congr_l (Formula.satisfies_truth_iff ρ).symm⟩
   | mem s t =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, hs⟩ := cp_term_correct_l s hc.1
-    obtain_dep ⟨q, hq, ht⟩ := cp_term_correct_l t hc.2
+    haveₛ⟨p, hp, hs⟩ := cp_term_correct_l s hc.1
+    haveₛ⟨q, hq, ht⟩ := cp_term_correct_l t hc.2
     exact ⟨.mem p q, by simp [cp_parse_l, hp, hq], fun M hKP ρ =>
       (cp_member_bit_l hKP (hs M ρ) (ht M ρ)).congr_l (Formula.satisfies_mem_iff ρ s t).symm⟩
   | atom k hk a =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, hs⟩ := cp_term_correct_l (a.get 0) (hc 0)
-    obtain_dep ⟨q, hq, ht⟩ := cp_term_correct_l (a.get 1) (hc 1)
+    haveₛ⟨p, hp, hs⟩ := cp_term_correct_l (a.get 0) (hc 0)
+    haveₛ⟨q, hq, ht⟩ := cp_term_correct_l (a.get 1) (hc 1)
     cases k with
     | subset =>
       exact ⟨.subset p q, by simp [cp_parse_l, hp, hq], fun M hKP ρ =>
@@ -152,36 +153,36 @@ theoremₛ cp_parse_correct_l {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
       exact ⟨fun he => he ▸ (fun _ => Iff.rfl), hKP.1.eq_of_same_members _ _⟩
   | neg h ih =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc
+    haveₛ⟨p, hp, ht⟩ := ih hc
     exact ⟨.neg p, by simp [cp_parse_l, hp], fun M hKP ρ =>
       (cp_not_bit_l hKP (ht M hKP ρ)).congr_l (Formula.satisfies_neg_iff ρ _).symm⟩
   | conj h k ih jh =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc.1
-    obtain_dep ⟨q, hq, hs⟩ := jh hc.2
+    haveₛ⟨p, hp, ht⟩ := ih hc.1
+    haveₛ⟨q, hq, hs⟩ := jh hc.2
     exact ⟨.conj p q, by simp [cp_parse_l, hp, hq], fun M hKP ρ =>
       (cp_and_bit_l hKP (ht M hKP ρ) (hs M hKP ρ)).congr_l (Formula.satisfies_conj_iff ρ _ _).symm⟩
   | disj h k ih jh =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc.1
-    obtain_dep ⟨q, hq, hs⟩ := jh hc.2
+    haveₛ⟨p, hp, ht⟩ := ih hc.1
+    haveₛ⟨q, hq, hs⟩ := jh hc.2
     exact ⟨.disj p q, by simp [cp_parse_l, hp, hq], fun M hKP ρ =>
       (cp_or_bit_l hKP (ht M hKP ρ) (hs M hKP ρ)).congr_l (Formula.satisfies_disj_iff ρ _ _).symm⟩
   | imp h k ih jh =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc.1
-    obtain_dep ⟨q, hq, hs⟩ := jh hc.2
+    haveₛ⟨p, hp, ht⟩ := ih hc.1
+    haveₛ⟨q, hq, hs⟩ := jh hc.2
     exact ⟨.imp p q, by simp [cp_parse_l, hp, hq], fun M hKP ρ =>
       (cp_imp_bit_l hKP (ht M hKP ρ) (hs M hKP ρ)).congr_l (Formula.satisfies_imp_iff ρ _ _).symm⟩
   | iff h k ih jh =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc.1
-    obtain_dep ⟨q, hq, hs⟩ := jh hc.2
+    haveₛ⟨p, hp, ht⟩ := ih hc.1
+    haveₛ⟨q, hq, hs⟩ := jh hc.2
     exact ⟨.iff p q, by simp [cp_parse_l, hp, hq], fun M hKP ρ =>
       (cp_iff_bit_l hKP (ht M hKP ρ) (hs M hKP ρ)).congr_l (Formula.satisfies_iff_iff ρ _ _).symm⟩
   | forallMem t h ih =>
     have hc := Formula.forallMem_freeClosed t _ |>.mp hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc.2
+    haveₛ⟨p, hp, ht⟩ := ih hc.2
     cases t with
     | free i => cases hc.1
     | bound i =>
@@ -194,7 +195,7 @@ theoremₛ cp_parse_correct_l {n} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
       exact ⟨fun hn z hz => Classical.byContradiction (fun h => hn ⟨z, hz, h⟩), fun h ⟨z, hz, hn⟩ => hn (h z hz)⟩
   | existsMem t h ih =>
     have hc := Formula.existsMem_freeClosed t _ |>.mp hc
-    obtain_dep ⟨p, hp, ht⟩ := ih hc.2
+    haveₛ⟨p, hp, ht⟩ := ih hc.2
     cases t with
     | free i => cases hc.1
     | bound i =>
@@ -225,13 +226,13 @@ theoremₛ cp_parse_some_l .. (hd hc) : (cp_parse_l φ).isSome := by
   | falsum | truth => rfl
   | mem s t =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, _⟩ := cp_term_correct_l.{0} s hc.1
-    obtain_dep ⟨q, hq, _⟩ := cp_term_correct_l.{0} t hc.2
+    haveₛ⟨p, hp, _⟩ := cp_term_correct_l.{0} s hc.1
+    haveₛ⟨q, hq, _⟩ := cp_term_correct_l.{0} t hc.2
     simp [cp_parse_l, hp, hq]
   | atom k hk a =>
     simp only [Definitional.Formula.FreeClosed] at hc
-    obtain_dep ⟨p, hp, _⟩ := cp_term_correct_l.{0} (a.get 0) (hc 0)
-    obtain_dep ⟨q, hq, _⟩ := cp_term_correct_l.{0} (a.get 1) (hc 1)
+    haveₛ⟨p, hp, _⟩ := cp_term_correct_l.{0} (a.get 0) (hc 0)
+    haveₛ⟨q, hq, _⟩ := cp_term_correct_l.{0} (a.get 1) (hc 1)
     simp [cp_parse_l, hp, hq]
   | neg h ih =>
     simp only [Definitional.Formula.FreeClosed] at hc
@@ -264,7 +265,7 @@ noncomputable defₛ cp_delta_l {n} (φ : Delta0UnarySchema n) : Cp_code (n + 1)
 
 theoremₛ cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ) (ρ : Env M n)
     (x y : M.Domain) : Cp_eval_d (cp_delta_l φ) (ρ.push x) y ↔ Cp_bit_d (φ.toUnarySchema.denote ρ x) y := by
-  obtain_dep ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.code.closed
+  haveₛ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.code.closed
   have he : cp_delta_l φ = cp_test_code_l p := by simp [cp_delta_l, hp]
   rw [he, UnarySchema.denote_iff]
   balance [cp_decide_iff_l, h]

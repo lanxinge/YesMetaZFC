@@ -89,12 +89,12 @@ theoremₛ er_arrow_mem_l {ω c X R κ L z w Y m n q a b}
     ∃ D E t, Er_coord_d I ω L X R κ L z a b D E t ∧
       (∀ B C, Er_arrow_d I ω L X R κ L z Y a b B C ↔ Ep_arrow_d ω κ L Y a b B C) ∧
       ∀ f g, Ep_pull_d κ Y m n q f g → Cp0_d E D Y t f g := by
-  obtain_dep ⟨D, hd, ds⟩ := fs.spaces κ m hκ hm
-  obtain_dep ⟨E, he, es⟩ := fs.spaces κ n hκ hn
+  haveₛ⟨D, hd, ds⟩ := fs.spaces κ m hκ hm
+  haveₛ⟨E, he, es⟩ := fs.spaces κ n hκ hn
   have hmX := fs.transitive ω fs.omega_mem m hm
   have hnX := fs.transitive ω fs.omega_mem n hn
   have hqX := fs.functions m n q hm (fs.transitive n hnX) fq
-  obtain_dep ⟨t, ht, ft, ts⟩ := sc_reindex_l hZF hω fs.transitive mx theory hmX hnX hκ hqX he fq ds es
+  haveₛ⟨t, ht, ft, ts⟩ := sc_reindex_l hZF hω fs.transitive mx theory hmX hnX hκ hqX he fq ds es
   haveₛ coord := er_coord_mem_l via [mx]
   have ext := (rf_ext_mem_l I hZF.1 fs.transitive mx).native_l I ⟨w, numbers.member⟩
   refine_pack ⟨D, E, t, coord, fun B C => ⟨?_, ?_⟩,
@@ -145,13 +145,13 @@ theoremₛ Er_graph_d.mem_system_l
   let ξ : N.Domain := ⟨κ,hκ⟩
   have bound {a U n D : M.Domain} (au : Rd_entry_d a U F) (fa : Fn0_d n L a)
       (space : Ep_space_d κ n D) : ∀ B, M.mem B U → M.MemberSubset B D := by
-    obtain_dep ⟨hw,_,_,_,valid⟩ := (it_local_mem_l I ⟨c,mx⟩).mp locality
+    haveₛ⟨hw,_,_,_,valid⟩ := (it_local_mem_l I ⟨c,mx⟩).mp locality
     let nx : Nonempty {x // M.mem x X} := ⟨⟨ω,hw⟩⟩
     have en := rt_model_ext_l hZF.1 fs.transitive nx
     simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff] at valid
     have measures := (em_family_sat_l en _ _ _ _ _).mp valid.1.2.2.2.2.2.2.1
     have auX := rd_entry_transitive_l fs.transitive hF au
-    obtain_dep ⟨m,E,hm,fm,es,ultra⟩ := measures.measure ⟨a,auX.1⟩ ⟨U,auX.2⟩
+    haveₛ⟨m,E,hm,fm,es,ultra⟩ := measures.measure ⟨a,auX.1⟩ ⟨U,auX.2⟩
       ((rt_entry_l fs.transitive nx hZF.1 ..).mpr au)
     have fm := (rt_fn_l fs.transitive nx hZF.1 ..).mp fm
     have eq := fm.domain_eq_l hZF.1 fa
@@ -170,7 +170,7 @@ theoremₛ Er_graph_d.mem_system_l
     have hBX := fs.transitive U auX.2 B hB
     exact same ▸ ultra.1.1 ⟨B,hBX⟩ hB ⟨x,fs.transitive B hBX x hx⟩ hx
   have components a o (ho : Rd_entry_d a o Z) : Ep_component_d I ω κ L Y S F a o := by
-    obtain_dep ⟨n,m,b,d,U,D,i,t,y,V,G,q,C,T,hn,fa,nm,fb,ga,space,au,carrier,fi,ids,rt,dy,measure,functions,quotient⟩ :=
+    haveₛ⟨n,m,b,d,U,D,i,t,y,V,G,q,C,T,hn,fa,nm,fb,ga,space,au,carrier,fi,ids,rt,dy,measure,functions,quotient⟩ :=
       graph.components a o ho
     have eq := ((zs n m).mp nm).2
     subst m
@@ -183,7 +183,7 @@ theoremₛ Er_graph_d.mem_system_l
       exact ⟨x,jx,(rf_val_mem_l I hZF.1 fs.transitive mx fb.1).mp
         ((ga j j x ((zs j j).mpr ⟨by balance [parent.omega.transitive, ZF.modelsKP] ,rfl⟩)).mp jx)⟩
     subst b
-    obtain_dep ⟨hd,space⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
+    haveₛ⟨hd,space⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
     have eq : D = d := hZF.1.eq_of_same_members D d (fun x => (carrier x).trans
       ⟨fun hx => ((mx.2 x d).mp hx.2).2.2,
         fun hx => ⟨fs.transitive d hd x hx,(mx.2 x d).mpr ⟨fs.transitive d hd x hx,hd,hx⟩⟩⟩)
@@ -223,7 +223,7 @@ theoremₛ Er_graph_d.mem_system_l
     have actual g : M.mem g G ↔ M.mem g Y ∧ Fn0_d D Y g := by
       constructor
       · intro hg
-        obtain_dep ⟨fg,b,fb,values⟩ := (functions g).mp hg
+        haveₛ⟨fg,b,fb,values⟩ := (functions g).mp hg
         have fb := (rf_fun_mem_l I hZF.1 parent.transitive my hDY).mp fb
         have eq := values.unique_l I hZF.1 ft fg (fb.function_l parent.transitive) (decode fb.1)
         balance [eq.symm, fb.1]
@@ -233,9 +233,9 @@ theoremₛ Er_graph_d.mem_system_l
     balance via []
   have arrows a b (ab : Rd_entry_d a b O) : ∀ B C,
       Er_arrow_d I ω L X R κ L z Y a b B C ↔ Ep_arrow_d ω κ L Y a b B C := by
-    obtain_dep ⟨_,hb,q,m,n,hm,hn,fq,fb,factor⟩ := (graph.order_spec a b).mp ab
-    obtain_dep ⟨_,_,_,inj⟩ := (graph.indices b).mp hb
-    obtain_dep ⟨_,_,_,_,read,_⟩ := er_arrow_mem_l hZF parent.omega fs mx theory hκ hL numbers zs
+    haveₛ⟨_,hb,q,m,n,hm,hn,fq,fb,factor⟩ := (graph.order_spec a b).mp ab
+    haveₛ⟨_,_,_,inj⟩ := (graph.indices b).mp hb
+    haveₛ⟨_,_,_,_,read,_⟩ := er_arrow_mem_l hZF parent.omega fs mx theory hκ hL numbers zs
       hm hn fq fb inj factor
     exact read
   have eg : Ep_graph_d I ω κ L Y S F J O Z A p V W := {
@@ -256,25 +256,25 @@ theoremₛ Er_graph_d.mem_system_l
         have ha := (graph.projection.bound_l ((graph.index u a B pu).mpr hu)).2
         have hb := (graph.projection.bound_l ((graph.index v b C pv).mpr hv)).2
         have actual := edge
-        obtain_dep ⟨m,n,q,_,_,hm,hn,fq,fb,factor,_⟩ := edge
+        haveₛ⟨m,n,q,_,_,hm,hn,fq,fb,factor,_⟩ := edge
         have ab := (graph.order_spec a b).mpr ⟨ha,hb,q,m,n,hm,hn,fq,fb,factor⟩
         balance [graph.arrows] }
   refine { toEp_graph_d := eg, diagram := diagram, representatives := ?_ }
   intro u v a b B C pu pv edge g hg
-  obtain_dep ⟨hu,_,ab,_⟩ := (graph.arrow_l pu pv).mp edge
-  obtain_dep ⟨_,hb,q,m,n,hm,hn,fq,fb,factor⟩ := (graph.order_spec a b).mp ab
-  obtain_dep ⟨_,_,_,inj⟩ := (graph.indices b).mp hb
-  obtain_dep ⟨D,hD,ds⟩ := fs.spaces κ m hκ hm
-  obtain_dep ⟨E,hE,es⟩ := fs.spaces κ n hκ hn
+  haveₛ⟨hu,_,ab,_⟩ := (graph.arrow_l pu pv).mp edge
+  haveₛ⟨_,hb,q,m,n,hm,hn,fq,fb,factor⟩ := (graph.order_spec a b).mp ab
+  haveₛ⟨_,_,_,inj⟩ := (graph.indices b).mp hb
+  haveₛ⟨D,hD,ds⟩ := fs.spaces κ m hκ hm
+  haveₛ⟨E,hE,es⟩ := fs.spaces κ n hκ hn
   have hmX := fs.transitive ω fs.omega_mem m hm
   have hnX := fs.transitive ω fs.omega_mem n hn
   have hq := fs.functions m n q hm (fs.transitive n hnX) fq
-  obtain_dep ⟨t,ht,ft,ts⟩ := sc_reindex_l hZF parent.omega fs.transitive mx theory hmX hnX hκ hq hE fq ds es
+  haveₛ⟨t,ht,ft,ts⟩ := sc_reindex_l hZF parent.omega fs.transitive mx theory hmX hnX hκ hq hE fq ds es
   haveₛ coord := er_coord_mem_l via [mx]
-  obtain_dep ⟨D',E',t',g',old,hg',comp⟩ := graph.lift_l hZF.1 pu pv edge hg
+  haveₛ⟨D',E',t',g',old,hg',comp⟩ := graph.lift_l hZF.1 pu pv edge hg
   obtain ⟨rfl,rfl,rfl⟩ := old.unique_l hZF numbers ext ξ ⟨L,hL⟩ (fs.transitive L hL) inj coord
-  obtain_dep ⟨o,C₀,S₀,ho,component,model,hB⟩ := fillₛ ep_at_model_l via [graph.at_l hu pu]
-  obtain_dep ⟨m',D₀,U₀,G₀,q₀,C₁,S₁,_,fa,space,_,_,quotient⟩ := component
+  haveₛ⟨o,C₀,S₀,ho,component,model,hB⟩ := ep_at_model_l via [graph.at_l hu pu]
+  haveₛ⟨m',D₀,U₀,G₀,q₀,C₁,S₁,_,fa,space,_,_,quotient⟩ := component
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I quotient.code model
   have fg := quotient.map.functions g (quotient.map.member_family_l I hB hg)
   have eq := fa.domain_eq_l hZF.1 factor.1
@@ -308,9 +308,9 @@ theoremₛ Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V}
     Er_graph_d I ω L X R κ L F z Y S k J O Z A p T V := by
   have arrow a b (hab : Rd_entry_d a b O) :
       ∀ B C, Er_arrow_d I ω L X R κ L z Y a b B C ↔ Ep_arrow_d ω κ L Y a b B C := by
-    obtain_dep ⟨_, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
-    obtain_dep ⟨_, _, _, inj⟩ := (h.indices b).mp hb
-    obtain_dep ⟨_, _, _, _, same, _⟩ := er_arrow_mem_l hZF source.omega fs mx theory hκ hL numbers zs hm hn fq fb inj factor
+    haveₛ⟨_, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
+    haveₛ⟨_, _, _, inj⟩ := (h.indices b).mp hb
+    haveₛ⟨_, _, _, _, same, _⟩ := er_arrow_mem_l hZF source.omega fs mx theory hκ hL numbers zs hm hn fq fb inj factor
     exact same
   refine_pack ⟨h.order, h.order_spec, h.indices, h.codes,
     fun a o hao => (h.components a o hao).raw_l (ZF.modelsKP hZF) fs mx my source.transitive
@@ -319,23 +319,23 @@ theoremₛ Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V}
   · intro u v
     constructor
     · intro huv
-      obtain_dep ⟨hu, hv, a, b, B, C, pu, pv, edge⟩ := (h.arrows u v).mp huv
+      haveₛ⟨hu, hv, a, b, B, C, pu, pv, edge⟩ := (h.arrows u v).mp huv
       have ha := (h.projection.bound_l ((h.index u a B pu).mpr hu)).2
       have hb := (h.projection.bound_l ((h.index v b C pv).mpr hv)).2
       have actual := edge
-      obtain_dep ⟨m, n, q, _, _, hm, hn, fq, fb, factor, _⟩ := actual
+      haveₛ⟨m, n, q, _, _, hm, hn, fq, fb, factor, _⟩ := actual
       have hab := (h.order_spec a b).mpr ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩
       balance [Iff.mpr]
     · balance via [h.arrows]
   · intro a b hab
-    obtain_dep ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
-    obtain_dep ⟨_, _, _, inj⟩ := (h.indices b).mp hb
-    obtain_dep ⟨_, hz⟩ := h.codes
+    haveₛ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
+    haveₛ⟨_, _, _, inj⟩ := (h.indices b).mp hb
+    haveₛ⟨_, hz⟩ := h.codes
     chaseₛ [hz] at a as ⟨o₀, _, ha₀⟩
     chaseₛ [hz] at b as ⟨o₁, _, hb₁⟩
-    obtain_dep ⟨j, C₀, W₀, C₁, W₁, mc₀, mc₁, _, hj, _, js, lift⟩ :=
-      (fillₛ ep_map_l via [h.components a o₀ ha₀, h.components b o₁ hb₁])
-    obtain_dep ⟨D, E, t, coord, same, pull⟩ := er_arrow_mem_l hZF source.omega fs mx theory hκ hL numbers zs hm hn fq fb inj factor
+    haveₛ⟨j, C₀, W₀, C₁, W₁, mc₀, mc₁, _, hj, _, js, lift⟩ :=
+      ep_map_l via [h.components a o₀ ha₀, h.components b o₁ hb₁]
+    haveₛ⟨D, E, t, coord, same, pull⟩ := er_arrow_mem_l hZF source.omega fs mx theory hκ hL numbers zs hm hn fq fb inj factor
     refine_pack ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, ha₀, hb₁, mc₀, mc₁, hj,
       fun B C => (js B C).trans (and_congr_right fun _ => and_congr_right fun _ => (same B C).symm),
       D, E, t, coord, fun B C hBC f hf => ?_⟩

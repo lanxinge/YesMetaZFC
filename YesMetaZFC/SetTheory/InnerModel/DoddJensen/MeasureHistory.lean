@@ -68,10 +68,10 @@ theoremₛ dj_history_read_l (k) {n} (ρ : Env M n) (D₀ X₀ U₀ α L Q G K U
 theoremₛ Dj_history_d.at_l {k} {D₀ X₀ U₀ α L Q G K U i}
     (h : Dj_history_d k D₀ X₀ U₀ α L Q G K U) (hi : M.mem i α) :
     ∃ a X V c R, Dj_at_d Q K U i a X V c R := by
-  obtain_dep ⟨a, ia⟩ := (h.index_domain i).mp hi
-  obtain_dep ⟨V, iv⟩ := (h.measure_domain i).mp hi
-  obtain_dep ⟨c, ic⟩ := (h.diagram.model_domain i).mp hi
-  obtain_dep ⟨X, R, sm⟩ := h.diagram.models i c ic
+  haveₛ⟨a, ia⟩ := (h.index_domain i).mp hi
+  haveₛ⟨V, iv⟩ := (h.measure_domain i).mp hi
+  haveₛ⟨c, ic⟩ := (h.diagram.model_domain i).mp hi
+  haveₛ⟨X, R, sm⟩ := h.diagram.models i c ic
   exact ⟨a, X, V, c, R, ia, iv, ic, (smdl0_iff_l k).mpr sm⟩
 
 theoremₛ Dj_history_d.prefix_l {k} {D₀ X₀ U₀ α L Q G K U β l q g a u}
@@ -91,10 +91,10 @@ theoremₛ Dj_history_d.prefix_l {k} {D₀ X₀ U₀ α L Q G K U β l q g a u}
     balance [h.critical, ((arrows i j f).mp hf).2.2, ((p.2.2.2.2.1.2 i b).mp ib).2,
       ((p.2.2.2.2.1.2 j d).mp jd).2]
   · intro i j b X V c R d Y W e S ij si sj
-    obtain_dep ⟨f, hf, next⟩ := fillₛ h.successor .. ij (at_old si) (at_old sj)
+    haveₛ⟨f, hf, next⟩ := h.successor .. ij (at_old si) (at_old sj)
     balance [si.1, sj.1]
   · intro j b Y W d S oj sj
-    obtain_dep ⟨l', q', g', a', u', P, pref, next, col⟩ := h.limit j b Y W d S oj (at_old sj)
+    haveₛ⟨l', q', g', a', u', P, pref, next, col⟩ := h.limit j b Y W d S oj (at_old sj)
     have hj := (ki j).mpr ⟨b, sj.1⟩
     have le : M.MemberSubset j β := fun i hi => ob.transitive j hj i hi
     refine ⟨l', q', g', a', u', P, p.factor_l k pref le, next, fun i f => ?_⟩

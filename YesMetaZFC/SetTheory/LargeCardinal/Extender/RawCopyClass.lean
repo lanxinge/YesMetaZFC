@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.RecordImage
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.JointFiber
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationCopyClass
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系共同切片上的实际下一分量与完整 Łoś
 
@@ -63,27 +64,27 @@ theoremₛ It_local_d.raw_reduced_l {ω c X R c' Y S q Γ H k N T z L n a}
           (Satisfies_d I ω o q₀ t' ↔ ∃ A, M.mem A V ∧ ∀ s x, M.mem s A → Rd_entry_d s x t →
             ∃ g, M.mem g E ∧ Pe_assign_d I ω v Y S α g x ∧ Satisfies_d I ω c' q₀ g) := by
   let N₀ := smdl_structure_l I (R := T) nx
-  obtain_dep ⟨m₀, b₀, hm, fn, graph⟩ := numbers.finite_function_l hZF hN.1 (KP.exists_pair hN) (KP.exists_union hN) hω
+  haveₛ⟨m₀, b₀, hm, fn, graph⟩ := numbers.finite_function_l hZF hN.1 (KP.exists_pair hN) (KP.exists_union hN) hω
     (fun _ h => h) hn (support.mono_target_l (fun x hx => ((length x).mp hx).1))
   let m : N₀.Domain := ⟨m₀, by chaseₛ [numbers.injection.1]⟩
   let b : N₀.Domain := ⟨b₀, fn.mem_l I⟩
   have support' := numbers.function_range_l hZF hN.1 m ℓ b hm support
     (fun x hx => ((length x).mp hx).2) fn graph
   have hn' : N₀.mem m w := (numbers.image m.val).mpr ⟨n, hn, hm⟩
-  obtain_dep ⟨d, hd, space⟩ := finite.spaces ξ m hξ hn'
+  haveₛ⟨d, hd, space⟩ := finite.spaces ξ m hξ hn'
   have actual := loc.read_l I _ (kp_pair_l hN) hN.1 w ξ ℓ f
-  obtain_dep ⟨u, hbu⟩ := actual.measures.total m b hn' support'
+  haveₛ⟨u, hbu⟩ := actual.measures.total m b hn' support'
   have measure := actual.measures.at_l hN.1 hbu support' space
   -- 同一个原测度读成当前源的完整相对超滤，子集族在两侧逐项相同。
-  obtain_dep ⟨D, t₀, t, v, P, V, dc, ft₀, id, rt, ft, hdv, hvH, domain, _, ownerP, targetP, ultra, spec⟩ :=
-    (fillₛ rr_cross_measure_l via [finite.transitive, powers m d hn' space])
+  haveₛ⟨D, t₀, t, v, P, V, dc, ft₀, id, rt, ft, hdv, hvH, domain, _, ownerP, targetP, ultra, spec⟩ :=
+    rr_cross_measure_l via [finite.transitive, powers m d hn' space]
   chaseₛ as hv : M.mem v Y
   have ft := fn0_of_function_l (ZF.modelsKP hZF) ft
   have same A : M.mem A V ↔ M.mem A P ∧ M.mem A V :=
     ⟨fun h => ⟨ultra.admissible A h, h⟩, And.right⟩
   have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   have collect := (fillₛ sc_collection_iff_l via [ex.native_l I mx.2.1, ext.native_l I model.2.1]).mp collection
-  obtain_dep ⟨G, o, r, C, W, j, q', quotient, _, functions, embed, composite, square, constants, bounded, los⟩ :=
+  haveₛ⟨G, o, r, C, W, j, q', quotient, _, functions, embed, composite, square, constants, bounded, los⟩ :=
     rc_successor_l hZF hω ex mx theory model hq ⟨v, hv⟩ (collect.uniform_l I (small v hv hvH)) ft domain targetP
       ultra.base ultra.proper ultra.upward ultra same
   have family := (rc_family_native_l I model.2.1 (ext.native_l I model.2.1) ⟨v, hv⟩ ft).mpr functions
@@ -229,13 +230,13 @@ theoremₛ er_agree_layer_l {ω X R z Γ Y S H k} (nx : ∃ x, M.mem x X)
     let d₀ : N.Domain := ⟨d, space.elim fun h _ => h 0⟩
     have hm : N.mem m₀ w := (numbers.image m).mpr ⟨n, hn, hnm⟩
     have full := (er_space_native_l I nx ext κ m₀ d₀).mp space
-    obtain_dep ⟨D, hD, ds⟩ := finite.spaces κ m₀ hκ hm
+    haveₛ⟨D, hD, ds⟩ := finite.spaces κ m₀ hκ hm
     have eq := ext.eq_of_same_members D d₀ (fun x => (ds x).trans (full x).symm)
     have hd : N.mem d₀ U := eq ▸ hD
     chaseₛ [fk, ((carrier d).mpr ⟨d₀.property, hd⟩)] at d as ⟨e, he, hde⟩
     refine ⟨e, hde, fun A hA sub => (carrier A).mpr ⟨hA, ownerClosed d A d₀.property hA hd sub⟩, ?_⟩
     intro B hB sub
-    obtain_dep ⟨A, _, hAB⟩ := (image B).mp
+    haveₛ⟨A, _, hAB⟩ := (image B).mp
       (parentClosed e B he hB ((image e).mpr ⟨d, by chaseₛ, hde⟩) sub)
     exact ⟨A, hAB⟩
 
@@ -246,19 +247,19 @@ theoremₛ Er_agree_d.subsets_l {ω X R κ z Γ Y S k n m d}
     ∃ e, M.PairMember I d e k ∧
       ∀ B, M.mem B Y → ((∀ y, M.mem y Y → M.PairMember I y B S → M.PairMember I y e S) ↔
         ∃ A, M.mem A X ∧ (∀ x, M.mem x X → M.PairMember I x A R → M.PairMember I x d R) ∧ M.PairMember I A B k) := by
-  obtain_dep ⟨e, hde, _, back⟩ := fillₛ h.powers via []
+  haveₛ⟨e, hde, _, back⟩ := h.powers via []
   refine ⟨e, hde, fun B hB => ⟨?_, ?_⟩⟩
   · intro sub
-    obtain_dep ⟨A, hAB⟩ := back B hB sub
+    haveₛ⟨A, hAB⟩ := back B hB sub
     chaseₛ [h.injection.1] as hA : M.mem A Γ
     refine ⟨A, h.domain A hA, ?_, hAB⟩
     intro x hx hxA
     chaseₛ [h.injection, (h.downward A x hA hx hxA)] at x as ⟨y, hy, hxy⟩
-    obtain_dep ⟨x', hx'd, hx'y⟩ := (h.predecessors d e hde y).mp
+    haveₛ⟨x', hx'd, hx'y⟩ := (h.predecessors d e hde y).mp
       (sub y hy ((h.predecessors A B hAB y).mpr ⟨x, hxA, hxy⟩))
     balance [h.injection.2]
   · rintro ⟨A, _, sub, hAB⟩ y _ hyB
-    obtain_dep ⟨x, hxA, hxy⟩ := (h.predecessors A B hAB y).mp hyB
+    haveₛ⟨x, hxA, hxy⟩ := (h.predecessors A B hAB y).mp hyB
     exact (h.predecessors d e hde y).mpr
       ⟨x, sub x (h.domain x (by chaseₛ [h.injection.1])) hxA, hxy⟩
 
@@ -286,26 +287,26 @@ theoremₛ Er_agree_d.measure_l (hZF : M.Models ZF)
     (by chaseₛ [h.injection.1]) ((dc x).mp hx).1 ((dc x).mp hx).2)
   have dom' s x (hsx : M.PairMember I s x t) := (h.predecessors d.val y hdy x).mpr
     ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
-  obtain_dep ⟨y₀, hdy₀, front, back⟩ := fillₛ h.powers via []
+  haveₛ⟨y₀, hdy₀, front, back⟩ := h.powers via []
   have eq := h.injection.1.1.2 d.val y₀ y hdy₀ hdy
   subst y₀
-  obtain_dep ⟨P, source⟩ := rt_source_exists_l I hZF N T D i
+  haveₛ⟨P, source⟩ := rt_source_exists_l I hZF N T D i
   have target : Rt_source_d I Y S D t P := by
     intro A
     constructor
     · intro hA
-      obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA
-      obtain_dep ⟨a, cut⟩ := KP.intersection_exists_d hN d ⟨B, hB⟩
-      obtain_dep ⟨a', ha', haa⟩ := h.injection.1.2.2 a.val
+      haveₛ⟨B, hB, trace⟩ := (source A).mp hA
+      haveₛ⟨a, cut⟩ := KP.intersection_exists_d hN d ⟨B, hB⟩
+      haveₛ⟨a', ha', haa⟩ := h.injection.1.2.2 a.val
         (front a.val a.property (fun x hx hxa => ((cut ⟨x, hx⟩).mp hxa).1))
       refine ⟨a', ha', (rr_trace_transport_l I h.injection h.predecessors ft id rt haa).mp ?_⟩
       exact fun s => (trace s).trans (and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
         ((cut ⟨x, by chaseₛ⟩).trans (and_iff_right (dom s x hsx))).symm)
     · rintro ⟨B, hB, trace⟩
-      obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c) hω
-      obtain_dep ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω model theory model identity true
+      haveₛ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c) hω
+      haveₛ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω model theory model identity true
         (h.injection.1.output_mem_of_pairMember hdy) hB
-      obtain_dep ⟨a, haa⟩ := back a' ha' (fun x hx hxa => ((cut x hx).mp hxa).1)
+      haveₛ⟨a, haa⟩ := back a' ha' (fun x hx hxa => ((cut x hx).mp hxa).1)
       refine (source A).mpr ⟨a, h.domain a (by chaseₛ [h.injection.1]),
         (rr_trace_transport_l I h.injection h.predecessors ft id rt haa).mpr ?_⟩
       exact fun s => (trace s).trans (and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
@@ -373,8 +374,8 @@ theoremₛ Er_frame_d.unique_l {ω L N T w z Y S k a c c' n m b d u D i t y V G 
     c = c' ∧ n = n' ∧ m = m' ∧ b = b' ∧ d = d' ∧ u = u' ∧ D = D' ∧ i = i' ∧
       t = t' ∧ y = y' ∧ V = V' ∧ G = G' ∧ p = p' ∧ C = C' ∧ W = W' := by
   let N₀ := smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩
-  obtain_dep ⟨hn, fa, hnm, fn, ga, space, value, dc, fi, id, rt, hdy, measure, family, model⟩ := h
-  obtain_dep ⟨hn', fa', hnm', fn', ga', space', value', dc', fi', id', rt', hdy', measure', family', model'⟩ := h'
+  haveₛ⟨hn, fa, hnm, fn, ga, space, value, dc, fi, id, rt, hdy, measure, family, model⟩ := h
+  haveₛ⟨hn', fa', hnm', fn', ga', space', value', dc', fi', id', rt', hdy', measure', family', model'⟩ := h'
   have eq := fa'.domain_eq_l hZF.1 fa
   subst n'
   have eq := numbers.injection.1.1.2 n m' m hnm' hnm
@@ -416,8 +417,8 @@ theoremₛ Er_code_d.unique_l {ω L N T w z Y S k a c c'}
     (numbers ext ξ f function fk)
     (h : Er_code_d Kp ω L N T ξ.val f.val z Y S k a c)
     (h' : Er_code_d Kp ω L N T ξ.val f.val z Y S k a c') : c = c' := by
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, frame⟩ := h
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, frame'⟩ := h'
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, frame⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, frame'⟩ := h'
   exact (fillₛ frame.unique_l via [frame']).1
 
 /-- 原测度迹直接给出商的滤基；读取所属证书只需配对解释和外延性。 -/
@@ -431,7 +432,7 @@ theoremₛ Er_code_d.base_l {ω L N T z Y S k a o}
     (code : Er_code_d Kp ω L N T ξ.val f.val z Y S k a o) :
     ∃ D V G p C W, Rp_model_d Kp D Y V S o G p C W ∧ Base_d D V := by
   let N₀ := smdl_structure_l Kp (R := T) nx
-  obtain_dep ⟨n, m, b, d, u, D, i, t, y, V, G, p, C, W,
+  haveₛ⟨n, m, b, d, u, D, i, t, y, V, G, p, C, W,
     hn, fa, hnm, fn, ga, space, value, dc, fi, id, _, _, measure, _, quotient⟩ := code
   let m₀ : N₀.Domain := ⟨m, by chaseₛ [numbers.injection.1]⟩
   let b₀ : N₀.Domain := ⟨b, fn.mem_l Kp⟩
@@ -476,7 +477,7 @@ theoremₛ Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o}
         (∀ A, M.mem A V ↔ ∃ B, M.mem B N ∧ Rd_entry_d B u.val T ∧ Rt_trace_d Kp D i T B A) ∧
         Rc_family_d Kp Y S D y t G ∧ Rp_model_d Kp D Y V S o G p C W := by
   let N₀ := smdl_structure_l Kp (R := T) nx
-  obtain_dep ⟨n, m, b, d, u, D, i, t, y, V, G, p, C, W,
+  haveₛ⟨n, m, b, d, u, D, i, t, y, V, G, p, C, W,
     hn, fa, hnm, fn, ga, space, value, dc, fi, id, rt, hdy, measure, family, quotient⟩ := code
   let m₀ : N₀.Domain := ⟨m, by chaseₛ [numbers.injection.1]⟩
   let b₀ : N₀.Domain := ⟨b, fn.mem_l Kp⟩
@@ -487,13 +488,13 @@ theoremₛ Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o}
   have ds := (er_space_native_l Kp nx hN.1 ξ m₀ d₀).mp space
   have hbu := (rf_val_native_l Kp nx hN.1 b₀ u₀ f).mp value
   have hm : N₀.mem m₀ w := (numbers.image m).mpr ⟨n, hn, hnm⟩
-  obtain_dep ⟨d', hd', ds'⟩ := finite.spaces ξ m₀ hξ hm
+  haveₛ⟨d', hd', ds'⟩ := finite.spaces ξ m₀ hξ hm
   have eq := hN.1.eq_of_same_members d' d₀ (fun x => (ds' x).trans (ds x).symm)
   have hd : N₀.mem d₀ U := eq ▸ hd'
   have actual := loc.read_l Kp _ (kp_pair_l hN) hN.1 w ξ ℓ f
   haveₛ agreement := er_agree_layer_l via [hN.1, numbers, image, hξ]
   haveₛ current := theory.map_l via []
-  obtain_dep ⟨P, ft, source, target, ultra⟩ := agreement.measure_l Kp hZF hω model current nx hN ξ m₀ d₀ u₀
+  haveₛ⟨P, ft, source, target, ultra⟩ := agreement.measure_l Kp hZF hω model current nx hN ξ m₀ d₀ u₀
     hn hnm space dc (fn0_function_l (ZF.modelsKP hZF) fi) id rt hdy (powers m₀ d₀ hm ds)
     (actual.measures.at_l hN.1 hbu fb ds) measure
   exact_pack ⟨n, m₀, b₀, d₀, u₀, hn, fa, hnm, fn, ga, fb, ds, hd, hbu,
@@ -509,23 +510,23 @@ theoremₛ Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o}
     ∃ C W j D, Smdl_d Kp o C W ∧ Smap_d Kp ω c' o Y C j ∧
       ∀ x B, Rd_entry_d x B j ↔ M.mem x Y ∧ M.mem B C ∧
         ∃ g, Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g := by
-  obtain_dep ⟨_, _, _, d, _, _, _, _, _, _, _, _, hd, _,
+  haveₛ⟨_, _, _, d, _, _, _, _, _, _, _, _, hd, _,
     D, _, t, y, P, V, G, p, C, W, dc, _, _, rt, ft, hdy, _, source, ultra, _, family, quotient⟩ :=
-    (fillₛ code.read_l via [])
+    code.read_l via []
   chaseₛ as hy : M.mem y Y
   let d' : (smdl_structure_l Kp (R := S) model.2.1).Domain := ⟨y, hy⟩
   have hyH := (image y).mpr ⟨d.val, (carrier d.val).mpr ⟨d.property, hd⟩, hdy⟩
-  obtain_dep ⟨μ, e, index⟩ := (small y hy hyH).index_l Kp model.2.1 d'
+  haveₛ⟨μ, e, index⟩ := (small y hy hyH).index_l Kp model.2.1 d'
   have domain s x (hsx : Rd_entry_d s x t) : Rd_entry_d x y S :=
     (pred d.val y hdy x).mpr ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
   have ext : Rf_ext_d Kp Y S := by balance [hq.extensional_l hZF]
   have collect := (fillₛ sc_collection_iff_l via [ex.native_l Kp mx.2.1, ext.native_l Kp model.2.1]).mp collection
   have functions := (rc_family_native_l Kp model.2.1 (ext.native_l Kp model.2.1) d' ft).mp family
-  obtain_dep ⟨j, embed, constants⟩ := fillₛ rc_constant_embedding_l via
+  haveₛ⟨j, embed, constants⟩ := rc_constant_embedding_l via
     [theory.map_l Kp hZF hω mx model hq, collect model.2.1 d' μ e index]
   refine_pack ⟨C, W, j, D, quotient.code, embed, fun x B => ⟨?_, ?_⟩⟩
   · intro hxB
-    obtain_dep ⟨hx, g, hg, constant, gp⟩ := (constants x B).mp hxB
+    haveₛ⟨hx, g, hg, constant, gp⟩ := (constants x B).mp hxB
     exact_pack ⟨hx, by chaseₛ, g, quotient.map.functions g hg,
       quotient.map.representative_l Kp ultra.base gp, constant⟩
   · rintro ⟨hx, hB, g, _, hg, constant⟩
@@ -542,14 +543,14 @@ theoremₛ It_local_d.code_table_l ..
       (∀ a b, Rd_entry_d a b O ↔ M.mem a J ∧ M.mem b J ∧ ∃ r, Ei_map_d ω L a b r) ∧
       Fn0_d J Q Z ∧ ∀ a o, Rd_entry_d a o Z ↔ M.mem a J ∧ Er_code_d Kp ω L N T ξ.val f.val z Y S k a o := by
   obtainₛ L, length := ⟪x ∈ N | rd_entry0_sat_l(x, ⌜ℓ.val⌝ₛ, T)⟫
-  obtain_dep ⟨J, O, indices, order, os⟩ := ei_order_l (L := L) hZF hω
+  haveₛ⟨J, O, indices, order, os⟩ := ei_order_l (L := L) hZF hω
   let N₀ := smdl_structure_l Kp (R := T) nx
   have actual := loc.read_l Kp _ (kp_pair_l hN) hN.1 w ξ ℓ f
   obtainₛ Q, qs, Z, fZ, graph := ⟪a ∈ J ↦ o | Er_code_d(ω, L, N, T, ⌜ξ.val⌝ₛ, ⌜f.val⌝ₛ, z, Y, S, k, a, o)⟫ using Kp
   case total =>
     intro a ha
-    obtain_dep ⟨n, hn, fa, _⟩ := (indices a).mp ha
-    obtain_dep ⟨m, b, d, u, hnm, fn, graph, _, space, _, hbu,
+    haveₛ⟨n, hn, fa, _⟩ := (indices a).mp ha
+    haveₛ⟨m, b, d, u, hnm, fn, graph, _, space, _, hbu,
       D, i, t, y, P, V, G, o, p, C, W, j, q', dc, fi, id, rt, _, hdy, _, _, _, _, measure, family, quotient, _⟩ :=
       loc.raw_reduced_l hZF hω ex mx theory collection model hq nx hN U w ξ ℓ f numbers finite powers
         carrier ownerClosed fk image pred closed small hξ length hn fa
@@ -684,7 +685,7 @@ theoremₛ Er_coord_d.read_l {ω L N T z a b D E t}
       (∀ x, M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T) ∧
       (∀ x, M.mem x E ↔ M.mem x N ∧ Rd_entry_d x e.val T) ∧ Fn0_d E D t ∧
       ∀ s q : (smdl_structure_l I (R := T) nx).Domain, Rd_entry_d s.val q.val t ↔ Rd_entry_d s q p := by
-  obtain_dep ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, graph⟩ := h
+  haveₛ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, graph⟩ := h
   have bound := hp.elim (fun h _ => h)
   let u' := (⟨u, bound 4⟩ : (smdl_structure_l I (R := T) nx).Domain)
   let v' := (⟨v, bound 3⟩ : (smdl_structure_l I (R := T) nx).Domain)
@@ -709,14 +710,14 @@ theoremₛ Er_coord_d.unique_l {ω L N T z a b D E t D' E' t' w}
     (h' : Er_coord_d Kp ω L N T ξ.val ℓ.val z a b D' E' t') : D = D' ∧ E = E' ∧ t = t' := by
   let nx := (⟨w, numbers.member⟩ : ∃ x, M.mem x N)
   let N₀ := smdl_structure_l Kp (R := T) nx
-  obtain_dep ⟨u, v, d, e, p, hu, hv, native, dc, ec, ft, graph⟩ := h.read_l Kp nx ext ξ ℓ
-  obtain_dep ⟨u', v', d', e', p', hu', hv', native', dc', ec', ft', graph'⟩ := h'.read_l Kp nx ext ξ ℓ
+  haveₛ⟨u, v, d, e, p, hu, hv, native, dc, ec, ft, graph⟩ := h.read_l Kp nx ext ξ ℓ
+  haveₛ⟨u', v', d', e', p', hu', hv', native', dc', ec', ft', graph'⟩ := h'.read_l Kp nx ext ξ ℓ
   have eq : u' = u := Subtype.ext (fillₛ hu'.unique_l via [hu])
   subst u'
   have eq : v' = v := Subtype.ext (fillₛ hv'.unique_l via [hv])
   subst v'
-  obtain_dep ⟨m, n, r, fa, fb, fr, factor, ds, es, fp, ps⟩ := native
-  obtain_dep ⟨m', n', r', fa', fb', fr', factor', ds', es', fp', ps'⟩ := native'
+  haveₛ⟨m, n, r, fa, fb, fr, factor, ds, es, fp, ps⟩ := native
+  haveₛ⟨m', n', r', fa', fb', fr', factor', ds', es', fp', ps'⟩ := native'
   have eq := fa'.domain_eq_l ext fa
   subst m'
   have eq := fb'.domain_eq_l ext fb
@@ -726,9 +727,9 @@ theoremₛ Er_coord_d.unique_l {ω L N T z a b D E t D' E' t' w}
   have eq := ext.eq_of_same_members e' e (fun x => (es' x).trans (es x).symm)
   subst e'
   have vb := hv
-  obtain_dep ⟨n₀, n₁, _, fvb, hn, fn, gv⟩ := vb
+  haveₛ⟨n₀, n₁, _, fvb, hn, fn, gv⟩ := vb
   let n₂ : N₀.Domain := ⟨n₁, by chaseₛ [numbers.injection.1]⟩
-  obtain_dep ⟨A, fA⟩ := (rf_fun_native_l Kp nx ext n₂ v).mp fn
+  haveₛ⟨A, fA⟩ := (rf_fun_native_l Kp nx ext n₂ v).mp fn
   have en : n₁ = n.val := congrArg (fun x : N₀.Domain => x.val) (fA.domain_eq_l ext fb)
   have nativeInj := (numbers.function_injective_l hZF ext n ℓ v (en ▸ hn) fb
     (fvb.mono_target_l inside) gv).mp inj
@@ -768,7 +769,7 @@ theoremₛ Er_coord_d.native_l {ω L N T w z A B D E t}
       Fn0_d m n q ∧ Cp0_d m n ℓ q b a ∧ Fn0_d e d p ∧
       (∀ s v, Rd_entry_d s v p ↔ (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).mem s e ∧ Cp0_d m n ξ q s v) ∧
       ∀ s v : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain, Rd_entry_d s.val v.val t ↔ Rd_entry_d s v p := by
-  obtain_dep ⟨a', b', d', e', p, ca', cb', ⟨m', n', q, fa', fb', fq, factor, ds', es', fp, ps⟩, dc, ec, ft,
+  haveₛ⟨a', b', d', e', p, ca', cb', ⟨m', n', q, fa', fb', fq, factor, ds', es', fp, ps⟩, dc, ec, ft,
     graph⟩ := h.read_l Kp ⟨w, numbers.member⟩ ext ξ ℓ
   have eq : a' = a := Subtype.ext (fillₛ ca'.unique_l via [ca])
   subst a'
@@ -797,11 +798,11 @@ theoremₛ Er_coord_d.refl_l {ω L N T z a D}
     (dc : ∀ x, M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T) :
     ∃ t, Er_coord_d Kp ω L N T ξ.val ℓ.val z a a D D t ∧
       ∀ x y, Rd_entry_d x y t ↔ M.mem x D ∧ x = y := by
-  obtain_dep ⟨r, fr, ir⟩ := fn0_identity_l hN m
+  haveₛ⟨r, fr, ir⟩ := fn0_identity_l hN m
   have factor : Cp0_d m m ℓ r u u := ⟨fa, fun x hx => by
     chaseₛ⟩
-  obtain_dep ⟨p, fp, ps⟩ := cp0_projection_l hN fr ds ds
-  obtain_dep ⟨E, F, t, ec, fc, ft, graph⟩ := smdl_graph_l hZF nx hN.1 d d p fp
+  haveₛ⟨p, fp, ps⟩ := cp0_projection_l hN fr ds ds
+  haveₛ⟨E, F, t, ec, fc, ft, graph⟩ := smdl_graph_l hZF nx hN.1 d d p fp
   have eq := hZF.1.eq_of_same_members E D (fun x => (ec x).trans (dc x).symm)
   subst E
   have eq := hZF.1.eq_of_same_members F D (fun x => (fc x).trans (dc x).symm)
@@ -819,24 +820,24 @@ theoremₛ Er_coord_d.comp_l {ω L N T z a b c D E E' F t s w}
     (g : Er_coord_d Kp ω L N T ξ.val ℓ.val z b c E' F s) :
     E' = E ∧ ∃ r, Er_coord_d Kp ω L N T ξ.val ℓ.val z a c D F r ∧ Cp0_d F E D s t r := by
   let nx := (⟨w, numbers.member⟩ : ∃ x, M.mem x N)
-  obtain_dep ⟨u, v, d, e, p, hu, hv, native, dc, ec, _, graph⟩ := h.read_l Kp nx hN.1 ξ ℓ
-  obtain_dep ⟨v', x, e', f, q, hv', hx, native', ec', fc, _, graph'⟩ := g.read_l Kp nx hN.1 ξ ℓ
+  haveₛ⟨u, v, d, e, p, hu, hv, native, dc, ec, _, graph⟩ := h.read_l Kp nx hN.1 ξ ℓ
+  haveₛ⟨v', x, e', f, q, hv', hx, native', ec', fc, _, graph'⟩ := g.read_l Kp nx hN.1 ξ ℓ
   have eq : v' = v := Subtype.ext (hv'.unique_l hZF numbers hN.1 hv)
   subst v'
-  obtain_dep ⟨m, n, r, fa, fb, fr, factor, ds, es, fp, ps⟩ := native
-  obtain_dep ⟨n', l, r', fb', fc', fr', factor', es', fs, fq, qs⟩ := native'
+  haveₛ⟨m, n, r, fa, fb, fr, factor, ds, es, fp, ps⟩ := native
+  haveₛ⟨n', l, r', fb', fc', fr', factor', es', fs, fq, qs⟩ := native'
   have eq := fb'.domain_eq_l hN.1 fb
   subst n'
   have eq := hN.1.eq_of_same_members e' e (fun x => (es' x).trans (es x).symm)
   subst e'
   have eq := hZF.1.eq_of_same_members E' E (fun x => (ec' x).trans (ec x).symm)
   subst E'
-  obtain_dep ⟨r'', comp⟩ := cp0_exists_l hN fr fr'
-  obtain_dep ⟨p', fp', ps'⟩ := cp0_projection_l hN comp.1 fs ds
+  haveₛ⟨r'', comp⟩ := cp0_exists_l hN fr fr'
+  haveₛ⟨p', fp', ps'⟩ := cp0_projection_l hN comp.1 fs ds
   have nativeComp := cp0_projection_comp_l fr fr' comp (fun x hx => (fs x).mp hx) fp fq fp'
     (fun x y h => ((ps x y).mp h).2) (fun x y h => ((qs x y).mp h).2)
     (fun x y hx h => (ps' x y).mpr ⟨hx, h⟩)
-  obtain_dep ⟨F', D', t', fc'', dc', ft', graph''⟩ := smdl_graph_l hZF nx hN.1 f d p' fp'
+  haveₛ⟨F', D', t', fc'', dc', ft', graph''⟩ := smdl_graph_l hZF nx hN.1 f d p' fp'
   have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
   have eq := hZF.1.eq_of_same_members F' F (fun x => (fc'' x).trans (fc x).symm)
@@ -879,11 +880,11 @@ theoremₛ Er_class_d.support_l
     (inside : M.MemberSubset L N) (map : M.IsSetInjectionFromTo Kp σ N N')
     (index : Ei_d ω L a)
     (h : Er_class_d Kp ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B') : Ei_d ω L' a' := by
-  obtain_dep ⟨_, _, n, _, _, _, _, _, _, _, _, _, _, _, _, _,
+  haveₛ⟨_, _, n, _, _, _, _, _, _, _, _, _, _, _, _, _,
     _, _, _, _, _, _, _, _, _, _, _, _, _, source, target, assign, _⟩ := h
   have fa := source.2.1
   have fa' := target.2.1
-  obtain_dep ⟨n₀, _, fa₀, inj⟩ := index
+  haveₛ⟨n₀, _, fa₀, inj⟩ := index
   have eq := fa₀.domain_eq_l hZF.1 fa
   subst n₀
   refine ⟨n, source.1, fa', fun i j y hiy hjy => ?_⟩
@@ -901,7 +902,7 @@ theoremₛ Er_class_d.support_eq_l
     (inside) (map : M.IsSetFunctionFromTo Kp σ N N')
     (fa : Fn0_d n L a) (fa' : Fn0_d n L' a') (assign : Smap_assign_d Kp n σ a a')
     (h : Er_class_d Kp ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a'' B B') : a'' = a' := by
-  obtain_dep ⟨_, _, n₀, _, _, _, _, _, _, _, _, _, _, _, _, _,
+  haveₛ⟨_, _, n₀, _, _, _, _, _, _, _, _, _, _, _, _, _,
     _, _, _, _, _, _, _, _, _, _, _, _, _, source, target, assign₀, _⟩ := h
   have eq := source.2.1.domain_eq_l hZF.1 fa
   subst n₀
@@ -929,9 +930,9 @@ theoremₛ Er_class_d.read_l
   constructor
   · rintro ⟨o₀, o₁, n₀, m₀, b₀, d₀, u₀, D₀, i₀, t₀, y₀, V₀, G₀, p₀, C₀, W₀,
       m₁, b₁, d₁, u₁, E₁, i₁, t₁, y₁, V₁, H₁, q₁, C₁, W₁, hs, ht, assign, hB, hB', copy⟩
-    obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ :=
+    haveₛ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ :=
       source.unique_l hZF numbers ex ξ f single fk hs
-    obtain_dep ⟨rfl, _, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ :=
+    haveₛ⟨rfl, _, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ :=
       target.unique_l hZF numbers' ey ξ' f' single' fk' ht
     exact ⟨assign, hB, hB', copy⟩
   · rintro ⟨assign, hB, hB', copy⟩

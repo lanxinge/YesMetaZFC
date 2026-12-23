@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Order.Coordinates
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意模型内集合良序的三元字典序
 
@@ -64,8 +65,8 @@ theoremₛ rw_lex_irrefl_l (hKP : M.Models KP) {U R p}
 
 theoremₛ rw_lex_trans_l (hKP) {U R p q r}
     (hr) (h : Rw_lex_d U R p q) (g : Rw_lex_d U R q r) : Rw_lex_d U R p r := by
-  obtain_dep ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩ := h
-  obtain_dep ⟨x', _, y', _, z', _, s, hs, t, ht, v, hv, hq', hr', g⟩ := g
+  haveₛ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩ := h
+  haveₛ⟨x', _, y', _, z', _, s, hs, t, ht, v, hv, hq', hr', g⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq' hq
   exact_pack ⟨a, ha, b, hb, c, hc, s, hs, t, ht, v, hv, hp, hr', po_lex_trans_l
     (hr.linear.2.1.2 a ha x' hx s hs) (hr.linear.2.1.2 b hb y' hy t ht) (hr.linear.2.1.2 c hc z' hz v hv) h g⟩
@@ -73,8 +74,8 @@ theoremₛ rw_lex_trans_l (hKP) {U R p q r}
 theoremₛ rw_lex_compare_l (hKP) {U R p q}
     (hr) (hp : Rw_tuple_d U p) (hq : Rw_tuple_d U q) :
     p = q ∨ Rw_lex_d U R p q ∨ Rw_lex_d U R q p := by
-  obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := hp
-  obtain_dep ⟨x, hx, y, hy, z, hz, hq⟩ := hq
+  haveₛ⟨a, ha, b, hb, c, hc, hp⟩ := hp
+  haveₛ⟨x, hx, y, hy, z, hz, hq⟩ := hq
   have cmp a ha b hb := (hr.linear.2.2 a ha b hb).imp_left (hKP.1.eq_of_same_members _ _)
   have go (h : Po_lex_d (fun a b => Rd_entry_d a b R) a b c x y z) : Rw_lex_d U R p q :=
     ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩
@@ -98,13 +99,13 @@ theoremₛ rw_lex_min_l (hKP) {U R X}
     (hn : ∃ p, M.mem p X) : Po_min_d (Rw_lex_d U R) X := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   have total (i : Fin 3) p (hp : M.mem p X) : ∃ a, Pn_proj_d i U p a := by
-    obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := hx p hp
+    haveₛ⟨a, ha, b, hb, c, hc, hp⟩ := hx p hp
     exact_pack ⟨_, a, ha, b, hb, c, hc, hp, rfl⟩
   have select (i : Fin 3) V (hv : M.MemberSubset V X) (hn : ∃ p, M.mem p V) :
       ∃ a A, (∀ p, M.mem p A ↔ M.mem p V ∧ Pn_proj_d i U p a) ∧ (∃ p, M.mem p A) ∧
         ∀ p, M.mem p V → ∀ b, Pn_proj_d i U p b → a = b ∨ Rd_entry_d a b R := by
     have sat p a := pn_proj_sat_l hKP.1 i ρ p a
-    obtain_dep ⟨a, A, hA, hAn, hm⟩ := po_minfiber_l hKP (pn_proj_s i) ρ V
+    haveₛ⟨a, A, hA, hAn, hm⟩ := po_minfiber_l hKP (pn_proj_s i) ρ V
       (fun p hp => (total i p (hv p hp)).imp (fun a ha => (sat p a).mpr ha))
       (fun p _ a b ha hb => pn_proj_unique_l i ((sat p a).mp ha) ((sat p b).mp hb)) (by
         intro Y hY
@@ -113,23 +114,23 @@ theoremₛ rw_lex_min_l (hKP) {U R X}
           obtainₛ p from hn
           obtainₛ a from total i p (hv p hp)
           exact ⟨a, (hY a).mpr ⟨p, hp, (sat p a).mpr ha⟩⟩
-        obtain_dep ⟨a, ha, hm⟩ := hr.least Y sub hnY
+        haveₛ⟨a, ha, hm⟩ := hr.least Y sub hnY
         exact ⟨a, ha, fun b hb => (hm b hb).imp_left (hKP.1.eq_of_same_members _ _)⟩)
     exact ⟨a, A, fun p => (hA p).trans (and_congr_right fun _ => sat p a), hAn, fun p hp b hb => hm p hp b ((sat p b).mpr hb)⟩
-  obtain_dep ⟨a, A, hA, hAn, ha⟩ := select 0 X (fun _ h => h) hn
+  haveₛ⟨a, A, hA, hAn, ha⟩ := select 0 X (fun _ h => h) hn
   have ax p hp := ((hA p).mp hp).1
-  obtain_dep ⟨b, B, hB, hBn, hb⟩ := select 1 A ax hAn
+  haveₛ⟨b, B, hB, hBn, hb⟩ := select 1 A ax hAn
   have ba p hp := ((hB p).mp hp).1
-  obtain_dep ⟨c, C, hC, ⟨p, hpC⟩, hc⟩ := select 2 B (fun p hp => ax p (ba p hp)) hBn
+  haveₛ⟨c, C, hC, ⟨p, hpC⟩, hc⟩ := select 2 B (fun p hp => ax p (ba p hp)) hBn
   have hpB := ((hC p).mp hpC).1
   have hpA := ba p hpB
   have hpX := ax p hpA
-  obtain_dep ⟨a', ha', b', hb', c', hc', hp⟩ := hx p hpX
+  haveₛ⟨a', ha', b', hb', c', hc', hp⟩ := hx p hpX
   have he : a = a' := pn_proj_value_l 0 hp ((hA p).mp hpA).2; subst a'
   have he : b = b' := pn_proj_value_l 1 hp ((hB p).mp hpB).2; subst b'
   have he : c = c' := pn_proj_value_l 2 hp ((hC p).mp hpC).2; subst c'
   refine ⟨p, hpX, fun q hqX => ?_⟩
-  obtain_dep ⟨x, hx, y, hy, z, hz, hq⟩ := hx q hqX
+  haveₛ⟨x, hx, y, hy, z, hz, hq⟩ := hx q hqX
   have field i : Pn_proj_d i U q (Fin.cases x (Fin.cases y (fun _ => z)) i) := ⟨x, hx, y, hy, z, hz, hq, rfl⟩
   have less (h : Po_lex_d (fun a b => Rd_entry_d a b R) a b c x y z) : Rw_lex_d U R p q :=
     ⟨a, ha', b, hb', c, hc', x, hx, y, hy, z, hz, hp, hq, h⟩

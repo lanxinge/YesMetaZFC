@@ -24,8 +24,8 @@ theoremₛ row_quot_lower_step_l (hZF : M.Models ZF) {α B R b A T t W C S D V N
   have hpq' : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α :=
     ⟨(h.rows p hp).graph, row_append_prefix_l hα (h.rows p hp) hpq⟩
   intro r a v c hc hcp w hw
-  obtain_dep ⟨hr, hrN, ha, hpre, hrv, hca, heq⟩ := hc
-  obtain_dep ⟨x, hx, a', u, hxa, har⟩ := (k.conditions r).mp hr
+  haveₛ⟨hr, hrN, ha, hpre, hrv, hca, heq⟩ := hc
+  haveₛ⟨x, hx, a', u, hxa, har⟩ := (k.conditions r).mp hr
   have ha' := ((two_step_mem_l hStep hxa).mp hx).2.1.1
   have hea := hpre.eq hZF.1 ⟨(h.rows a' ha').graph, by balance [row_append_prefix_l, h.rows]⟩
   subst a'
@@ -56,7 +56,7 @@ theoremₛ row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D 
     (hPr : Pr_name_d M B R B e A T w' X J) (hwN : M.mem w' N) (hJN : M.mem J N) :
     Row_pil_d I α B R e D V N := by
   intro τ p L' hQ hτ hτQ hm
-  obtain_dep ⟨s, q, _, hpq, hq, hpre, hqm, hle⟩ := fillₛ row_step_proper_name_l via []
+  haveₛ⟨s, q, _, hpq, hq, hpre, hqm, hle⟩ := row_step_proper_name_l via []
   exact ⟨q, hq, hpre, hqm, row_quot_lower_step_l hZF h hStep k hLink hm.1 hq hpq hle⟩
 
 end YesMetaZFC.Model.Forcing.Internal

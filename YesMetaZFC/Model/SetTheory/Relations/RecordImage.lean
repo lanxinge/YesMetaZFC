@@ -146,7 +146,7 @@ theoremₛ rf_record_save_l (ext) .. (φ closed C trans)
     (nc) (ρ : Env (rt_model_l C nc) (n+1))
     (valid : Formula.satisfies ρ φ) : ∃ r : (N).Domain,
       Rf_record_d I X R φ C.val r.val ∧ Rf_tuple_d I X R (fun i => (ρ.bound i).val.val) r.val := by
-  obtain_dep ⟨r, record, tuple⟩ := fillₛ rt_record_in_save_l via [valid]
+  haveₛ⟨r, record, tuple⟩ := rt_record_in_save_l via [valid]
   exact ⟨r, by balance [Iff.mpr, rf_record_native_l] ,
     by balance [Iff.mpr, rf_tuple_native_l]⟩
 
@@ -155,7 +155,7 @@ theoremₛ Rf_record_d.values_l (ext) .. (φ closed C r trans nc)
     {v} (record : Rf_record_d I X R φ C.val r.val)
     (tuple : Rf_tuple_d I X R v r.val) : ∃ ρ : Env (rt_model_l C nc) (n+1),
       (∀ i, (ρ.bound i).val.val = v i) ∧ Formula.satisfies ρ φ := by
-  obtain_dep ⟨_, ρ, saved, valid⟩ := (fillₛ rf_record_read_l via [closed, r, nc]).mp record
+  haveₛ⟨_, ρ, saved, valid⟩ := (fillₛ rf_record_read_l via [closed, r, nc]).mp record
   have hv := tuple.elim fun mem _ => fun i : Fin (n+1) => mem i.succ
   let w : Fin (n+1) → (N).Domain := fun i => ⟨v i, hv i⟩
   have eq := rt_tuple_inj_l ((rf_tuple_native_l I nx ext _ r).mp saved)
@@ -193,10 +193,10 @@ theoremₛ Smap_d.record_image_l (hZF : M.Models ZF) {ω c d X R Y S j C r}
   have values (i : Fin (n+1)) : ∃ w, M.PairMember I (v i) w j := by
     chaseₛ [map.1, (tuple.elim fun mem _ => mem i.succ)] at (v i) as ⟨w, _, hw⟩
     exact ⟨w, hw⟩
-  obtain_dep ⟨w, hw⟩ := Classical.axiomOfChoice values
+  haveₛ⟨w, hw⟩ := Classical.axiomOfChoice values
   have copied : Rf_tuple_d I Y S w s := tuple.map_l I hZF hω mx my map
     (rt_tuple_closed_l _ _ (fun _ => rfl) rfl) (Fin.cases hrs hw)
-  obtain_dep ⟨ρ, eq, valid⟩ := saved.values_l I my.2.1 ext φ closed D ⟨s, hs⟩ trans nd copied
+  haveₛ⟨ρ, eq, valid⟩ := saved.values_l I my.2.1 ext φ closed D ⟨s, hs⟩ trans nd copied
   have bound : (fun i => (ρ.bound i).val.val) = w := funext eq
   exact_pack ⟨⟨s, hs⟩, ρ, hrs, fun i => (eq i).symm ▸ hw i, saved, bound.symm ▸ copied, valid⟩
 

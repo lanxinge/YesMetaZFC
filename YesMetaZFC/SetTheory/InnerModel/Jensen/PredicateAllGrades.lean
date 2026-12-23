@@ -39,23 +39,23 @@ theoremₛ Rwc_model_d.reduce_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : 
   apply Classical.byContradiction
   intro no
   have all {E e S} (h : Rwc_model_d k ω X N κ W Y E e S) : Ra_pr1_d k ω e Y θ := by
-    obtain_dep ⟨σ,pr,sy⟩ := ra_pr1_exists_l Z hw h.1 ty
+    haveₛ⟨σ,pr,sy⟩ := ra_pr1_exists_l Z hw h.1 ty
     rcases KP.ordinal_trichotomy_l k pr.1 ot with eq | lt | gt
     · exact eq ▸ pr
     · exact (no ⟨E,e,S,σ,h,pr,lt⟩).elim
     · exact (KP.mem_irrefl_d k θ ((ht θ).mpr ⟨sy _ gt,ot⟩)).elim
-  obtain_dep ⟨i,zero,_⟩ := hw.1.1
+  haveₛ⟨i,zero,_⟩ := hw.1.1
   have zero : Num_d 0 i := zero
-  obtain_dep ⟨P,master⟩ := rth_plot_l Z ω c Y θ i
+  haveₛ⟨P,master⟩ := rth_plot_l Z ω c Y θ i
   have insert {E e S n Q} (h : Rwc_model_d k ω X N κ W Y E e S)
       (plot : Rth_plot_d k ω c Y θ n Q) (p : Rwc_s1_d h.1 P) (q : Rwc_s1_d h.1 Q) :
       Rwc_grade_d k ω X N κ W Y c θ P n := by
-    obtain_dep ⟨F,fy,⟨φ,pr,cf,read⟩,old,one,two⟩ := p.columns_l Z h.1 ty q
-    obtain_dep ⟨d,T,good⟩ := h.expand_l Z hw old oa lx lb ly ht ky (all h) fy pr cf read
+    haveₛ⟨F,fy,⟨φ,pr,cf,read⟩,old,one,two⟩ := p.columns_l Z h.1 ty q
+    haveₛ⟨d,T,good⟩ := h.expand_l Z hw old oa lx lb ly ht ky (all h) fy pr cf read
     exact ⟨F,d,T,Q,good,plot,one,two⟩
   have top {n} (grade : Rwc_grade_d k ω X N κ W Y c θ P n) {D ρ}
       (lev : Rth_level_d k ω c Y θ n D ρ) : ρ = θ := by
-    obtain_dep ⟨E,e,S,Q,h,plot,_,two⟩ := grade
+    haveₛ⟨E,e,S,Q,h,plot,_,two⟩ := grade
     exact fillₛ lev.column_top_l via [show Rnm_tagged_d 2 Y Q E from two, h.2.1]
   have grades : ∀ n, M.mem n ω → Rwc_grade_d k ω X N κ W Y c θ P n := by
     apply hw.induction (Rwc_grade_d k ω X N κ W Y c θ P)
@@ -66,16 +66,16 @@ theoremₛ Rwc_model_d.reduce_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : 
       haveₛ first := master.master_l via [model.1, lb.1, model.2.1]
       balance [insert]
     · intro n nw ih m add
-      obtain_dep ⟨D,ρ,lev⟩ := rth_level_exists_l Z hw ot c Y n nw
+      haveₛ⟨D,ρ,lev⟩ := rth_level_exists_l Z hw ot c Y n nw
       have eq := top ih lev
       subst ρ
-      obtain_dep ⟨E,e,S,Q,h,prev,one,two⟩ := ih
+      haveₛ⟨E,e,S,Q,h,prev,one,two⟩ := ih
       have one : Rnm_tagged_d 1 Y P E := one
       have two : Rnm_tagged_d 2 Y Q E := two
-      obtain_dep ⟨G,next⟩ := rth_plot_l Z ω c Y θ m
+      haveₛ⟨G,next⟩ := rth_plot_l Z ω c Y θ m
       exact insert h next (one.sigma_l Z h.1 ty h.2.1.1)
         (fillₛ master.successor_l via [h.1, h.2.1])
-  obtain_dep ⟨n,D,ρ,drop⟩ := model.2.2.1.project_l Z hw ot ty model.2.1.1 sub model.1 kt out
+  haveₛ⟨n,D,ρ,drop⟩ := model.2.2.1.project_l Z hw ot ty model.2.1.1 sub model.1 kt out
   have eq := top (grades n drop.1.unfold_l.1) drop.1
   exact KP.mem_irrefl_d k κ (drop.2.1 κ (eq.symm ▸ kt))
 

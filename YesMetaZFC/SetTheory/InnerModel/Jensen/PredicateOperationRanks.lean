@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteOperations
 import YesMetaZFC.SetTheory.FinitaryRanks
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 运算表的有界证书
 
@@ -39,7 +40,7 @@ private theoremₛ ra_op_compact_l : Fc_compact_d M (Ra_op_reason_d ω b U W Y L
   rintro x C ⟨n,nw,F,fy,tag,fn,rule⟩
   suffices ∃ s : List M.Domain, (∀ y ∈ s, M.mem y C) ∧
       ∀ D, (∀ y ∈ s, M.mem y D) → Ra_op_rule_d b U W Y L H D n F by
-    obtain_dep ⟨s,sc,run⟩ := this
+    haveₛ⟨s,sc,run⟩ := this
     exact ⟨s,sc,fun D sd => ⟨n,nw,F,fy,tag,fn,run D sd⟩⟩
   rcases rule with h | h | h | h | ⟨A,ay,⟨p,ta,pc⟩,op⟩ | ⟨j,jn,op⟩
   · exact ⟨[],by simp,fun _ _ => .inl h⟩
@@ -64,8 +65,8 @@ variable (Z : M.Models ZF) (hw : M.IsOmega ω)
 private theoremₛ ra_op_least_l (e : Extensional M) (ops : Ra_finite_ops_d ω b U W Y L H P)
     (cl : Ra_op_closed_d ω b U W Y L H B) : M.MemberSubset P B := by
   intro x xp
-  obtain_dep ⟨n,_,F,_,t⟩ := ops.1 x xp
-  obtain_dep ⟨p,v,pb⟩ := ((ops.2 n F).mp ⟨x,t,xp⟩).2.2.2 B cl
+  haveₛ⟨n,_,F,_,t⟩ := ops.1 x xp
+  haveₛ⟨p,v,pb⟩ := ((ops.2 n F).mp ⟨x,t,xp⟩).2.2.2 B cl
   exact kpair_unique_l M e v t ▸ pb
 
 include Z hw
@@ -77,25 +78,25 @@ theoremₛ Ra_finite_ops_d.cert_l (ops) :
   let ρ : Env M 7 := ⟨fun i => [ω,b,U,W,Y,L,H].get i,fun _ => ω⟩
   have sat x D : φ.denote ρ x D ↔ Ra_op_reason_d ω b U W Y L H x D := readₛ ra_op_reason_sat_l Z.1 ..
   suffices ∃ B R, Fc_rank_d ω P B R (Ra_op_reason_d ω b U W Y L H) by
-    obtain_dep ⟨B,R,rank⟩ := this
+    haveₛ⟨B,R,rank⟩ := this
     exact ⟨B,R,ops.closed_l,rank⟩
   apply fc_rank_l Z hw φ ρ _ sat ra_op_compact_l
   intro C cp run
   apply ra_op_least_l Z.1 ops
   intro n nw F fy fn rule
-  obtain_dep ⟨x,t,xp⟩ := ops.closed_l n nw F fy fn (rule.mono_l (by
+  haveₛ⟨x,t,xp⟩ := ops.closed_l n nw F fy fn (rule.mono_l (by
     rintro _ _ ⟨y,tag,yc⟩
     exact ⟨y,tag,cp _ yc⟩))
   exact ⟨x,t,run x xp ⟨n,nw,F,fy,t,fn,rule⟩⟩
 
 theoremₛ Ra_op_cert_d.ops_l (c : Ra_op_cert_d ω b U W Y L H P B R) :
     Ra_finite_ops_d ω b U W Y L H P := by
-  obtain_dep ⟨Q,q⟩ := ra_finite_ops_l Z ω b U W Y L H
+  haveₛ⟨Q,q⟩ := ra_finite_ops_l Z ω b U W Y L H
   have rank : Fc_rank_d ω P B R (Ra_op_reason_d ω b U W Y L H) := c.2
   have pq : M.MemberSubset P Q := by
     apply rank.sound_l Z hw
     rintro x D _ dq ⟨i,iw,F,fy,tag,fn,step⟩
-    obtain_dep ⟨y,t,yq⟩ := q.closed_l i iw F fy fn (step.mono_l (by
+    haveₛ⟨y,t,yq⟩ := q.closed_l i iw F fy fn (step.mono_l (by
       rintro _ _ ⟨r,u,rd⟩
       exact ⟨r,u,dq r rd⟩))
     exact kpair_unique_l M Z.1 t tag ▸ yq

@@ -20,18 +20,18 @@ private theoremₛ cl_tape_write_l {ω Ω z E S F i η T Q G H As L κ a F₀ N 
     (pre : ∀ j r s, Rd_entry_d j r F → ∀ (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain),
       Cl_tape_slots_d r s v u w → Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L) :
     ∃ r, Cl_tape_next_d K ω Ω z E S F r := by
-  obtain_dep ⟨P,valid⟩ := h.native_l CM wf hw roots
+  haveₛ⟨P,valid⟩ := h.native_l CM wf hw roots
   haveₛ checked := h.package_l via []
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨Y,iy⟩ := (rows.models.2 o).mp ow
-  obtain_dep ⟨V,iv⟩ := (rows.ideals.2 o).mp ow
-  obtain_dep ⟨_,_,_,row,_⟩ := rows.theory o Y V iy iv
+  haveₛ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨Y,iy⟩ := (rows.models.2 o).mp ow
+  haveₛ⟨V,iv⟩ := (rows.ideals.2 o).mp ow
+  haveₛ⟨_,_,_,row,_⟩ := rows.theory o Y V iy iv
   have kX := (rows.union κ).mpr ⟨o,ow,Y,iy,row.kappa_mem⟩
-  obtain_dep ⟨e,efn,onto⟩ := co_stage_enum_kp_l K rows.count kX
+  haveₛ⟨e,efn,onto⟩ := co_stage_enum_kp_l K rows.count kX
   let v : Fin 7 → M.Domain := fun j => [η,T,Q,G,H,As,L].get j
   let w : Fin 6 → M.Domain := fun j => [κ,a,F₀,N,J,X].get j
-  obtain_dep ⟨p,wp⟩ := rt_tuple_exists_l K w
-  obtain_dep ⟨r,_,next,_⟩ := cl_tape_pack_l K (v := v) dom hη valid wp checked efn onto seed cont
+  haveₛ⟨p,wp⟩ := rt_tuple_exists_l K w
+  haveₛ⟨r,_,next,_⟩ := cl_tape_pack_l K (v := v) dom hη valid wp checked efn onto seed cont
     (fun j r s jr v' u' w' slots => cl_stage_prefix_native_iff_l.mpr (pre j r s jr v' u' w' slots))
   exact ⟨r,next⟩
 
@@ -44,8 +44,8 @@ theoremₛ cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X
     (iΩ : M.mem i Ω) (tape : M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F i) :
     ∃ r, Cl_tape_next_d K ω Ω z E S F r := by
   have oi := tape.1.1
-  obtain_dep ⟨D,frames,project⟩ := fillₛ cl_tape_frames_l via []
-  obtain_dep ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw oi
+  haveₛ⟨D,frames,project⟩ := cl_tape_frames_l via []
+  haveₛ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw oi
   have kept j r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain)
       (jr : Rd_entry_d j r F) (slot : Cl_tape_slots_d r s v u w) :
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
@@ -63,17 +63,17 @@ theoremₛ cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X
   rcases oi.classify Z.1 with empty | ⟨k,_,succ⟩ | lim
   · have eq := Z.1.eq_of_same_members i z (fun x => iff_of_false (empty x) (zero x))
     subst i
-    obtain_dep ⟨_,codes⟩ := scode_exists_l I Z hw
-    obtain_dep ⟨r,_,_,_,next,_⟩ := cl_tape_root_l K (initial.native_table_l CM) codes (fun φ ρ total => by
-      obtain_dep ⟨U,C,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω total
+    haveₛ⟨_,codes⟩ := scode_exists_l I Z hw
+    haveₛ⟨r,_,_,_,next,_⟩ := cl_tape_root_l K (initial.native_table_l CM) codes (fun φ ρ total => by
+      haveₛ⟨U,C,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω total
       exact ⟨C,U,fn0_of_function_l K fn,read⟩) hw zero δΩ tape.1.2.2
     exact ⟨r,next⟩
-  · obtain_dep ⟨r,kr⟩ := (tape.1.2.2 k).mp succ.predecessor_mem
-    obtain_dep ⟨_,s,_,v,u,w,slots,state,_⟩ := cl_tape_next_read_l K tape kr
-    obtain_dep ⟨old,kκ,ka,_,_,charts⟩ := base.tape_stage_l CM wf hw roots tape kr slots (kept k r s v u w kr slots)
-    obtain_dep ⟨j,Y,V,A,jy,jv,ay,pos,unique⟩ := base.tape_seed_select_l CM (k := k) wf hw roots tape kept old disjoint
-    obtain_dep ⟨η,T',Q',G',H',As',L',β,b,F',N',J',X',f,U,len,next,pre,rows,iβ,ib,kf,_,_,aU,avoid,trace⟩ :=
-      (fillₛ base.successor_append_l via [])
+  · haveₛ⟨r,kr⟩ := (tape.1.2.2 k).mp succ.predecessor_mem
+    haveₛ⟨_,s,_,v,u,w,slots,state,_⟩ := cl_tape_next_read_l K tape kr
+    haveₛ⟨old,kκ,ka,_,_,charts⟩ := base.tape_stage_l CM wf hw roots tape kr slots (kept k r s v u w kr slots)
+    haveₛ⟨j,Y,V,A,jy,jv,ay,pos,unique⟩ := base.tape_seed_select_l CM (k := k) wf hw roots tape kept old disjoint
+    haveₛ⟨η,T',Q',G',H',As',L',β,b,F',N',J',X',f,U,len,next,pre,rows,iβ,ib,kf,_,_,aU,avoid,trace⟩ :=
+      base.successor_append_l via []
     have seed : Cl_tape_seed_d S F i L' U := by
       intro l sl
       have eq := Prep.successor_predecessor_unique_l (hE := Z.1) oi sl succ
@@ -85,8 +85,8 @@ theoremₛ cl_scheduled_tape_step_l {ω Ω z E S i F δ₀ a₀ F₀ N₀ J₀ X
     have cont : Cl_tape_continuous_d i β H' := fun h =>
       (it_successor_not_limit_l Z.1 (oi.mem succ.predecessor_mem) succ h).elim
     balance [cl_tape_write_l, preserve, tape.1.2.2]
-  · obtain_dep ⟨η,T',Q',G',H',As',L',β,b,F',N',J',X',_,len,next,pre,rows,iβ,ib,sup,_,_,_⟩ :=
-      (fillₛ base.limit_append_l via [])
+  · haveₛ⟨η,T',Q',G',H',As',L',β,b,F',N',J',X',_,len,next,pre,rows,iβ,ib,sup,_,_,_⟩ :=
+      base.limit_append_l via []
     have seed : Cl_tape_seed_d S F i L' z := fun k sk =>
       (it_successor_not_limit_l Z.1 (oi.mem sk.predecessor_mem) sk lim).elim
     have cont : Cl_tape_continuous_d i β H' := by
@@ -104,7 +104,7 @@ theoremₛ cl_scheduled_tape_l {ω Ω z E S}
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q)
     (disjoint) :
     ∃ F, M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) F Ω := by
-  obtain_dep ⟨δ,a,F₀,N,J,X,_,δΩ,root,_,_,_⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
+  haveₛ⟨δ,a,F₀,N,J,X,_,δΩ,root,_,_,_⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
   have roots := cl_chain_condition_roots_l CM hw ed step
   let φ : BinarySchema 5 := {
     code := closedₛ set! (r F ω Ω z E S) ⟪⌜cl_tape_next_m⌝ₚ(ω, Ω, z, E, S, F, r)⟫ }

@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonTestAbsolute
 import YesMetaZFC.SetTheory.Stationary.FullSupportDense
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapowerAbsolute
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapowerRank
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FullyJonssonPower
 /-! # 完全 Jónsson 性在共同 Vκ+1 中的完整判据
@@ -106,13 +107,12 @@ theoremₛ nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete
   have regular := full.2.2.1
   have hk := regular.isCardinal.1
   have limit := regular.isLimitOrdinal
-  obtain_dep ⟨V, rank⟩ := ZF.v_exists_l I Z hk
-  obtain_dep ⟨P, B, Q, power, copy, _, target, _, _, _⟩ :=
-    (fillₛ nu_rank_power_l via [])
-  obtain_dep ⟨T, space⟩ := ZF.fseq_space_exists_l I Z hw V
+  haveₛ⟨V, rank⟩ := ZF.v_exists_l I Z hk
+  haveₛ⟨P, B, Q, power, copy, _, target, _, _, _⟩ := nu_rank_power_l via []
+  haveₛ⟨T, space⟩ := ZF.fseq_space_exists_l I Z hw V
   have subT := fj_fseq_subset_l Z hw limit above rank (fun _ h => h) space
   have hTP := (power T).mpr subT
-  obtain_dep ⟨t, htQ, copyT⟩ := fillₛ nu_power_forward_l via []
+  haveₛ⟨t, htQ, copyT⟩ := nu_power_forward_l via []
   let k := nu_class_l I hU.1 s
   have copyκ : Nu_copy_d hZFC hU κ k := nu_identity_seed_l Z hk hU hn complete normal id
   haveₛ hωV := ZF.v_ordinal_mem_l via [Z]
@@ -138,7 +138,7 @@ theoremₛ nu_fully_jonsson_l (hn : Ed_nonprincipal_d U) (complete : Ed_complete
     (by rowₛ)).mp source
   haveₛ targetRank := nu_rank_identify_l via []
   haveₛ targetLimit := nu_identity_limit_l via []
-  obtain_dep ⟨targetOmega, targetAbove⟩ := fillₛ nu_identity_omega_above_l via []
+  haveₛ⟨targetOmega, targetAbove⟩ := nu_identity_omega_above_l via []
   exact ((fj_criterion_absolute_l NZ targetOmega targetLimit targetAbove targetRank target nq η
     (.bound 3) (.bound 2) (.bound 1) (.bound 0) rfl rfl rfl rfl).mp moved).2
 
@@ -147,12 +147,12 @@ include hU in
 theoremₛ fully_jonsson_reflect_l (hn complete normal full) : ∃ C, M.mem C U ∧
       (∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α) ∧
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
-  obtain_dep ⟨s, id⟩ := nu_identity_exists_l Z κ
-  obtain_dep ⟨w, image⟩ := nu_image_total_l I hU.1 Z ω
+  haveₛ⟨s, id⟩ := nu_identity_exists_l Z κ
+  haveₛ⟨w, image⟩ := nu_image_total_l I hU.1 Z ω
   haveₛ target := nu_fully_jonsson_l via []
   let φ : Formula 1 2 := fj_m (𝒞 := kpair_convention_l) (.bound 1) .newest
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain_dep ⟨C, sep, reflect⟩ := nu_reflect_l hZFC hU φ (fj_m_freeClosed _ _ rfl rfl) ρ envₛ[w] (fun _ => image) id
+  haveₛ⟨C, sep, reflect⟩ := nu_reflect_l hZFC hU φ (fj_m_freeClosed _ _ rfl rfl) ρ envₛ[w] (fun _ => image) id
   have hC : M.mem C U := by balance [reflect.mp, Iff.mpr, fj_sat_l, nu_extensional_l]
   exact ⟨C, hC, fun α => (sep α).trans (and_congr_right fun _ => fj_sat_l I Z.1 (ρ.push α) (.bound 1) .newest),
     nm_large_unbounded_l Z full.2.2.1.isCardinal.1 hU hn complete hC⟩

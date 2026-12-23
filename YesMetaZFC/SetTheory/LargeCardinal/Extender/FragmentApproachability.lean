@@ -39,8 +39,8 @@ theoremₛ Eg_hull_d.fragment_club_l (hw : M.IsOmega ω)
     (hw.subset_limitOrdinal k (crit.limit_l Z emb)) ob.transitive ((ht d).mpr ⟨crit.source,crit.ordinal⟩))).1
   have pool r (rb : M.mem r b) :
       ∃ W R, InnerModel.Ja_value_d A r W ∧ M.mem R X ∧ Eg_piece_d ω χ F W R := by
-    obtain_dep ⟨W,lw⟩ := ja_value_exists_l K A r
-    obtain_dep ⟨R,rx,piece⟩ := fillₛ trace.piece_l via [same.index, agree.sub, agree.small, ja_value_mem_l K rb lw lv]
+    haveₛ⟨W,lw⟩ := ja_value_exists_l K A r
+    haveₛ⟨R,rx,piece⟩ := trace.piece_l via [same.index, agree.sub, agree.small, ja_value_mem_l K rb lw lv]
     exact ⟨W,R,lw,rx,piece⟩
   obtainₛ P,_rel,edge := ⟪i,z ∈ β | i ∈ b ∧ Eg_absent_d(ω,χ,F,A,i,z)⟫ using I
   have read i z (ib : M.mem i b) (zb : M.mem z β) :
@@ -49,35 +49,35 @@ theoremₛ Eg_hull_d.fragment_club_l (hw : M.IsOmega ω)
   have rows : Oc_rows_d I b β P := by
     constructor
     · intro i x y ib yb xy iy
-      obtain_dep ⟨W,H,lw,lh,out⟩ := (read i y ib yb).mp iy
-      obtain_dep ⟨T,lt⟩ := ja_value_exists_l K A x
+      haveₛ⟨W,H,lw,lh,out⟩ := (read i y ib yb).mp iy
+      haveₛ⟨T,lt⟩ := ja_value_exists_l K A x
       have th := ja_value_mono_l K ((ob.mem yb).transitive x xy) lt lh
       exact (read i x ib (ob.transitive y yb x xy)).mpr
         ⟨W,T,lw,lt,fun ⟨R,rt,p⟩ => out ⟨R,th R rt,p⟩⟩
     · intro i ib
-      obtain_dep ⟨W,R,lw,rx,piece⟩ := pool i ib
-      obtain_dep ⟨z,zb,H,lh,rh⟩ := (ja_limit_l K lim lx R).mp rx
+      haveₛ⟨W,R,lw,rx,piece⟩ := pool i ib
+      haveₛ⟨z,zb,H,lh,rh⟩ := (ja_limit_l K lim lx R).mp rx
       exact ⟨z,zb,fun iz => (eg_absent_iff_l Z lw lh).mp ((read i z ib zb).mp iz) ⟨R,rh,piece⟩⟩
     · intro z zb
-      obtain_dep ⟨H,lh⟩ := ja_value_exists_l K A z
-      obtain_dep ⟨i,U,ib,lu,out⟩ := fillₛ span.occurrence_l via
+      haveₛ⟨H,lh⟩ := ja_value_exists_l K A z
+      haveₛ⟨i,U,ib,lu,out⟩ := span.occurrence_l via
         [ja_value_mem_l K bb lv lx, same.index, same.small, ja_value_trans_l K ly, ja_value_mem_l K zb lh lx]
       exact ⟨i,ib,(read i z ib zb).mpr ⟨U,H,lu,lh,fun ⟨R,rh,p⟩ => out U R (fun _ h => h) p rh⟩⟩
-  obtain_dep ⟨J,club⟩ := ja_rows_approach_l Z ob lx ht lb ob sub rows (by
+  haveₛ⟨J,club⟩ := ja_rows_approach_l Z ob lx ht lb ob sub rows (by
     intro i a ib ab
-    obtain_dep ⟨W,R,lw,rx,piece⟩ := pool i ib
-    obtain_dep ⟨Q,qx,cut⟩ := piece.window_l Z ob lx (sub i ib) ab lw rx
+    haveₛ⟨W,R,lw,rx,piece⟩ := pool i ib
+    haveₛ⟨Q,qx,cut⟩ := piece.window_l Z ob lx (sub i ib) ab lw rx
     exact ⟨Q,qx,fun r z ri za => (cut r z ri za).trans
       (read r z (lb.1.transitive i ib r ri) (ob.transitive a ab z za)).symm⟩)
   refine ⟨J,club,fun _ _ => rows.cofinality_l I Z lb lim ?_⟩
   intro i ib
-  obtain_dep ⟨W,R,lw,rx,piece⟩ := pool i ib
-  obtain_dep ⟨p,px,pair⟩ := (ja_value_closed_l K ob lx).1.pair_l k (ja_value_mem_l K (sub i ib) lw lx) rx
-  obtain_dep ⟨z,zb,H,lh,ph⟩ := (ja_limit_l K lim lx p).mp px
+  haveₛ⟨W,R,lw,rx,piece⟩ := pool i ib
+  haveₛ⟨p,px,pair⟩ := (ja_value_closed_l K ob lx).1.pair_l k (ja_value_mem_l K (sub i ib) lw lx) rx
+  haveₛ⟨z,zb,H,lh,ph⟩ := (ja_limit_l K lim lx p).mp px
   have tr := ja_value_trans_l K lh
   obtain ⟨wh,rh⟩ := pair.mem_l M tr ph
   refine ⟨z,zb,fun r ri edge => ?_⟩
-  obtain_dep ⟨T,lt⟩ := ja_value_exists_l K A r
+  haveₛ⟨T,lt⟩ := ja_value_exists_l K A r
   have th := tr W wh _ (ja_value_mem_l K ri lt lw)
   have tw := ja_value_mono_l K ((lb.1.mem ib).transitive r ri) lt lw
   exact (eg_absent_iff_l Z lt lh).mp ((read r z (lb.1.transitive _ ib _ ri) zb).mp edge)

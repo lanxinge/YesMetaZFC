@@ -22,14 +22,14 @@ set_predicate Td_tag_d / td_tag_m (e o x y) in M :=
 
 theoremₛ td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     (ha : Td_tag_d e o x y) (hb : Td_tag_d e o x' y') : (x = x' ↔ y = y') := by
-  obtain_dep ⟨r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩ := ha
-  obtain_dep ⟨r',a',b',t',c',d',u',xt',td',ca',db',yu',ub'⟩ := hb
+  haveₛ⟨r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩ := ha
+  haveₛ⟨r',a',b',t',c',d',u',xt',td',ca',db',yu',ub'⟩ := hb
   constructor
   · intro eq
     subst x'
-    obtain_dep ⟨er,et⟩ := kpair_injective_l M xt xt'
+    haveₛ⟨er,et⟩ := kpair_injective_l M xt xt'
     subst r' t'
-    obtain_dep ⟨ec,ed⟩ := kpair_injective_l M td td'
+    haveₛ⟨ec,ed⟩ := kpair_injective_l M td td'
     subst c' d'
     have ea := (kpair_injective_l M ca ca').2
     have eb := (kpair_injective_l M db db').2
@@ -39,9 +39,9 @@ theoremₛ td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     balance [kpair_unique_l]
   · intro eq
     subst y'
-    obtain_dep ⟨er,eu⟩ := kpair_injective_l M yu yu'
+    haveₛ⟨er,eu⟩ := kpair_injective_l M yu yu'
     subst r' u'
-    obtain_dep ⟨ea,eb⟩ := kpair_injective_l M ub ub'
+    haveₛ⟨ea,eb⟩ := kpair_injective_l M ub ub'
     subst a' b'
     have ec := kpair_unique_l M hE ca ca'
     have ed := kpair_unique_l M hE db db'
@@ -79,17 +79,17 @@ theoremₛ tag_graph_l {e U C n a}
   case value =>
     intro i hi
     chaseₛ [fa] at i as ⟨x,_,ix⟩
-    obtain_dep ⟨z,pair⟩ := (I).total e x
+    haveₛ⟨z,pair⟩ := (I).total e x
     refine ⟨z, (row z).mpr ⟨x,(fa.bound_l ix).2,pair⟩, ⟨x,ix,pair⟩, ?_⟩
     intro t ht
-    obtain_dep ⟨y,iy,pair'⟩ := ht
+    haveₛ⟨y,iy,pair'⟩ := ht
     exact (I).unique pair (af.1.2 i y x iy ix ▸ pair')
   exact ⟨c,by balance [fn0_of_function_l] ,fc.1.1,fun i z => (read i z).trans
     ⟨fun h => h.2,fun h => h.elim fun x hx => ⟨(fa.bound_l hx.1).1,⟨x,hx⟩⟩⟩⟩
 
 theoremₛ Tag_graph_d.function_l {e U C n a c}
     (row fa) (tag : Tag_graph_d e a c) : Fn0_d n C c := by
-  obtain_dep ⟨c',fc',tag'⟩ := tag_graph_l hZF row fa
+  haveₛ⟨c',fc',tag'⟩ := tag_graph_l hZF row fa
   have eq : c = c' := (show M.IsSetRelation I c from tag.1).eq_of_pairMember_iff hZF.1 tag'.1
     (fun i z => (tag.2 i z).trans (tag'.2 i z).symm)
   exact eq.symm ▸ fc'
@@ -112,7 +112,7 @@ theoremₛ Tag_graph_d.append_l {ω n U C e a c a' c' x z}
   refine ⟨ec.elim fun _ h => h.elim fun _ d => d.source.2.2.1.1,fun i y => ⟨?_,?_⟩⟩
   · intro iy
     rcases (rc i y).mp iy with iy | ⟨eqi,eqy⟩
-    · obtain_dep ⟨t,it,yt⟩ := (tag.2 i y).mp iy
+    · haveₛ⟨t,it,yt⟩ := (tag.2 i y).mp iy
       balance via []
     · exact ⟨x,(ra i x).mpr (Or.inr ⟨eqi,rfl⟩),eqy.symm ▸ pair⟩
   · rintro ⟨t,it,yt⟩
@@ -141,12 +141,12 @@ theoremₛ td_tag_join_l {n A U V Y Y' e o f h a b c d q q'}
     (left : Tag_graph_d e a c) (right : Tag_graph_d o b d)
     (old : Tg_join_d I n h a b q) (tagged : Tg_join_d I n h c d q') : Fseq_recode_d I f q' q := by
   have matchAt i (hi : M.mem i n) : ∃ z y, Rd_entry_d i z q' ∧ Rd_entry_d i y q ∧ Rd_entry_d z y f := by
-    obtain_dep ⟨x,u,v,t,y,ix,iu,iv,tv,yt,iy⟩ := old.2 i hi
-    obtain_dep ⟨x',u',v',t',z,ix',iu',iv',tv',zt',iz⟩ := tagged.2 i hi
+    haveₛ⟨x,u,v,t,y,ix,iu,iv,tv,yt,iy⟩ := old.2 i hi
+    haveₛ⟨x',u',v',t',z,ix',iu',iv',tv',zt',iz⟩ := tagged.2 i hi
     have eq := (fn0_function_l (ZF.modelsKP hZF) fh).1.2 i x' x ix' ix
     subst x'
-    obtain_dep ⟨u₀,iu₀,pu⟩ := (left.2 i u').mp iu'
-    obtain_dep ⟨v₀,iv₀,pv⟩ := (right.2 i v').mp iv'
+    haveₛ⟨u₀,iu₀,pu⟩ := (left.2 i u').mp iu'
+    haveₛ⟨v₀,iv₀,pv⟩ := (right.2 i v').mp iv'
     have eq := (fn0_function_l (ZF.modelsKP hZF) fa).1.2 i u₀ u iu₀ iu
     subst u₀
     have eq := (fn0_function_l (ZF.modelsKP hZF) fb).1.2 i v₀ v iv₀ iv
@@ -154,7 +154,7 @@ theoremₛ td_tag_join_l {n A U V Y Y' e o f h a b c d q q'}
     exact ⟨z,y,iz,iy,(decode z y).mpr ⟨(fq'.bound_l iz).2,x,u,v,t',u',v',t,zt',tv',pu,pv,yt,tv⟩⟩
   refine ⟨old.1.1.1,fun i y => ⟨?_,?_⟩⟩
   · intro iy
-    obtain_dep ⟨z,y',iz,iy',zy⟩ := matchAt i ((old.1.2 i).mpr ⟨y,iy⟩)
+    haveₛ⟨z,y',iz,iy',zy⟩ := matchAt i ((old.1.2 i).mpr ⟨y,iy⟩)
     balance [old.1.1.2]
   · chaseₛ
 
@@ -168,9 +168,9 @@ theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
     Tg_node_d I n S h a b ↔ Tg_node_d I n T h c d := by
   have graph {X z} (fz : Fn0_d n X z) : Tg_graph_d I n z :=
     ⟨(fn0_function_l (ZF.modelsKP hZF) fz).1,(fn0_function_l (ZF.modelsKP hZF) fz).2.1⟩
-  obtain_dep ⟨_,_,q,_,_,_,old⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
+  haveₛ⟨_,_,q,_,_,_,old⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
     (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
-  obtain_dep ⟨_,_,q',_,_,_,tagged⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
+  haveₛ⟨_,_,q',_,_,_,tagged⟩ := tg_join_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fh)
     (fn0_function_l (ZF.modelsKP hZF) fc) (fn0_function_l (ZF.modelsKP hZF) fd)
   haveₛ fq' := tagged.typed_l via []
   haveₛ recode := td_tag_join_l via []
@@ -178,8 +178,8 @@ theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
     apply l.1.1.1.eq_of_pairMember_iff hZF.1 rj.1.1.1
     intro i z
     have same i (hi : M.mem i n) : ∃ z, Rd_entry_d i z r ∧ Rd_entry_d i z r' := by
-      obtain_dep ⟨x,u,v,t,z,ix,iu,iv,uv,zt,iz⟩ := l.2 i hi
-      obtain_dep ⟨x',u',v',t',z',ix',iu',iv',uv',zt',iz'⟩ := rj.2 i hi
+      haveₛ⟨x,u,v,t,z,ix,iu,iv,uv,zt,iz⟩ := l.2 i hi
+      haveₛ⟨x',u',v',t',z',ix',iu',iv',uv',zt',iz'⟩ := rj.2 i hi
       have ex := (graph fh).1.2 i x' x ix' ix
       have eu := (graph fa).1.2 i u' u iu' iu
       have ev := (graph fb).1.2 i v' v iv' iv
@@ -195,7 +195,7 @@ theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
     exact_pack ⟨graph fh,graph fc,graph fd,q',(pull q').mpr
       ⟨(space' q').mpr ⟨n,hn,by balance [fn0_function_l]⟩,q,eq ▸ hr,recode⟩,tagged⟩
   · rintro ⟨_,_,_,r,hr,joined⟩
-    obtain_dep ⟨_,t,ht,rt⟩ := (pull r).mp hr
+    haveₛ⟨_,t,ht,rt⟩ := (pull r).mp hr
     haveₛ fr := joined.typed_l via []
     haveₛ rq := td_tag_join_l via [decode, old, joined]
     have eq := rt.unique_l I hZF.1 rq
@@ -270,21 +270,21 @@ theoremₛ tag_graph_decode_l {e U C n c}
     (row : ∀ z, M.mem z C ↔ ∃ x, M.mem x U ∧ KPair_d M z e x) (fc : Fn0_d n C c) :
     ∃ a, Fn0_d n U a ∧ Tag_graph_d e a c ∧
       (M.IsSetSurjectiveOnto I c n C → M.IsSetSurjectiveOnto I a n U) := by
-  obtain_dep ⟨f,bij,read⟩ := tag_map_l hZF row
+  haveₛ⟨f,bij,read⟩ := tag_map_l hZF row
   obtainₛ g, back, inverse := ⟪invₛ(f)⟫
-  obtain_dep ⟨a,fa,comp⟩ := ZF.fseq_compose_l I hZF back.1.1 (fn0_function_l (ZF.modelsKP hZF) fc)
+  haveₛ⟨a,fa,comp⟩ := ZF.fseq_compose_l I hZF back.1.1 (fn0_function_l (ZF.modelsKP hZF) fc)
   have graph : Tag_graph_d e a c := by
     refine ⟨(fn0_function_l (ZF.modelsKP hZF) fc).1.1,fun i z => ⟨?_,?_⟩⟩
     · intro iz
-      obtain_dep ⟨x,hx,pair⟩ := (row z).mp (fc.bound_l iz).2
+      haveₛ⟨x,hx,pair⟩ := (row z).mp (fc.bound_l iz).2
       balance [comp.2]
     · rintro ⟨x,ix,pair⟩
-      obtain_dep ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
+      haveₛ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
       chaseₛ
   refine ⟨a,by balance [fn0_of_function_l] ,graph,?_⟩
   intro onto x hx
   chaseₛ [bij] at x as ⟨z,hz,xz⟩
-  obtain_dep ⟨i,hi,iz⟩ := onto z hz
+  haveₛ⟨i,hi,iz⟩ := onto z hz
   balance [comp.2]
 
 end YesMetaZFC.SetTheory.Internal

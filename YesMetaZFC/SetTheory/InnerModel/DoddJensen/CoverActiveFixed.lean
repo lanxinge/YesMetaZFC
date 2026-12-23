@@ -23,15 +23,15 @@ include hw wt reg run mt size t sub tw et tt coords
 
 theoremₛ Dj_collapse_m.fixed_club_l :
     ∃ E, Oc_club_d θ E ∧ ∀ i, M.mem i E → Rd_entry_d i i t.g := by
-  obtain_dep ⟨A,ca,small⟩ := fillₛ run.small_club_l via []
-  obtain_dep ⟨B,cb,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal et
-  obtain_dep ⟨D,cd,both⟩ := oc_inter_club_l I Z hw wt reg ca cb
+  haveₛ⟨A,ca,small⟩ := run.small_club_l via []
+  haveₛ⟨B,cb,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal et
+  haveₛ⟨D,cd,both⟩ := oc_inter_club_l I Z hw wt reg ca cb
   have ot := reg.isCardinal.1
   have good i (id' : M.mem i D) : ∃ b, Rd_entry_d i b t.g ∧ M.mem b θ ∧
       ∀ z, M.mem z b → ∃ u w, M.mem u i ∧ Rd_entry_d u w t.g ∧ M.mem z w := by
     obtain ⟨ia,ib⟩ := (both i).mp id'
     obtain ⟨it,ei⟩ := (tail i).mp ib
-    obtain_dep ⟨P,H,early,ν,nt,sz⟩ := small i ia
+    haveₛ⟨P,H,early,ν,nt,sz⟩ := small i ia
     chaseₛ [t.map.inject] at i as ⟨b,_,edge⟩
     exact ⟨b,edge,t.critical_l C hw wt reg run sub it early ((ot.mem it).transitive η ei)
       edge tt coords nt sz⟩
@@ -43,19 +43,19 @@ theoremₛ Dj_collapse_m.fixed_club_l :
     refine (fn0_of_function_l k ff).retarget_l ?_
     intro x y xy
     obtain ⟨xt,e⟩ := (res.2 x y).mp xy
-    obtain_dep ⟨i,id',xi⟩ := cd.2 x xt
-    obtain_dep ⟨b,edge,bt,_⟩ := good i id'
+    haveₛ⟨i,id',xi⟩ := cd.2 x xt
+    haveₛ⟨b,edge,bt,_⟩ := good i id'
     exact ot.transitive b bt y (t.mem_l Z e edge xi)
-  obtain_dep ⟨H,ch,closed⟩ := oc_fn_club_l I Z hw wt reg fn
-  obtain_dep ⟨E,ce,read⟩ := oc_inter_club_l I Z hw wt reg cd ch
+  haveₛ⟨H,ch,closed⟩ := oc_fn_club_l I Z hw wt reg fn
+  haveₛ⟨E,ce,read⟩ := oc_inter_club_l I Z hw wt reg cd ch
   refine ⟨E,ce,fun i ie => ?_⟩
   obtain ⟨id',ih⟩ := (read i).mp ie
   obtain ⟨it,li,cl⟩ := (closed i).mp ih
-  obtain_dep ⟨b,edge,_,cof⟩ := good i id'
+  haveₛ⟨b,edge,_,cof⟩ := good i id'
   have le := t.map.ordinal_le_l Z (ja_value_trans_l (ZF.models_kpi_l Z) t.family.level) edge li.1
   have back : M.MemberSubset b i := by
     intro z zb
-    obtain_dep ⟨u,w,ui,uw,zw⟩ := cof z zb
+    haveₛ⟨u,w,ui,uw,zw⟩ := cof z zb
     have wi := cl u w ui ((res.2 u w).mpr ⟨ot.transitive i it u ui,uw⟩)
     exact li.1.transitive w wi z zw
   have eq := Z.1.eq_of_same_members b i fun z => ⟨back z,le z⟩

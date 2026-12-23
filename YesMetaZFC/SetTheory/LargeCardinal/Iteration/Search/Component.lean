@@ -35,7 +35,7 @@ theoremₛ Itp_node_d.unique_l (k : M.Models KP) (a : Itp_node_d O P i V D)
   obtain rfl := k.1.eq_of_same_members V V' fun x => (a.domain x).trans (b.domain x).symm
   refine ⟨rfl,k.1.eq_of_same_members D D' fun x => ?_⟩
   by_cases xv : M.mem x V
-  · obtain_dep ⟨u,key⟩ := (kp_pair_l k).total i x
+  · haveₛ⟨u,key⟩ := (kp_pair_l k).total i x
     exact (a.tag xv key).trans (b.tag xv key).symm
   exact iff_of_false (mt (a.sub x) xv) (mt (b.sub x) xv)
 
@@ -68,14 +68,14 @@ theoremₛ itp_node_l (fn : M.IsSetFunction I O) (ic : Rd_entry_d i c O) (code :
 
 theoremₛ Itb_tail_d.component_l (diag : Itb_tail_d I α T J O G) (maps : Itp_maps_d k J O G P)
     (ij : M.mem i J) : ∃ V D, Itp_node_d O P i V D ∧ ∃ x, M.mem x V := by
-  obtain_dep ⟨g,gg⟩ := (diag.edges ij ij).mp (diag.tree.refl _ (diag.sub _ ij))
-  obtain_dep ⟨V,D,_,_,src,_,_,_,_,_,left,_,_⟩ := maps ij ij gg
+  haveₛ⟨g,gg⟩ := (diag.edges ij ij).mp (diag.tree.refl _ (diag.sub _ ij))
+  haveₛ⟨V,D,_,_,src,_,_,_,_,_,left,_,_⟩ := maps ij ij gg
   balance [left.1.2.1]
 
 theoremₛ Itp_maps_d.step_l (maps ij) (jj : M.mem j J)
     (arrow : It_map_d G i j h) (a : Itp_node_d O P i V D) (b : Itp_node_d O P j W E) :
     Spred_s1_emb_d I V D W E h := by
-  obtain_dep ⟨_,_,_,_,src,dst,emb⟩ := maps ij jj arrow
+  haveₛ⟨_,_,_,_,src,dst,emb⟩ := maps ij jj arrow
   obtain ⟨rfl,rfl⟩ := a.unique_l k src
   obtain ⟨rfl,rfl⟩ := b.unique_l k dst
   exact emb

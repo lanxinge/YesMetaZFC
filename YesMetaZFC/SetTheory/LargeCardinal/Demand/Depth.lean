@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CountableLimit
 import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 奇祖先深度上的内部调度
 
@@ -43,7 +44,7 @@ theoremₛ td_enum_l {Ω X R U A z}
     (carrier : ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U R)
     (count : M.CardinalLessOrEqual I A Ω) (hz : M.mem z X) (letter : Rd_entry_d z U R) :
     ∃ E, Td_enum_d Ω X R U E := by
-  obtain_dep ⟨E,fn,onto⟩ := countable_surjection_zf_l hZF count ⟨z,(carrier z).mpr ⟨hz,letter⟩⟩
+  haveₛ⟨E,fn,onto⟩ := countable_surjection_zf_l hZF count ⟨z,(carrier z).mpr ⟨hz,letter⟩⟩
   exact ⟨E,(fn0_of_function_l (ZF.modelsKP hZF) fn).mono_target_l
     (fun x hx => ((carrier x).mp hx).1),
     fun _ x hx => ((carrier x).mp (by chaseₛ)).2,
@@ -53,7 +54,7 @@ theoremₛ td_enum_l {Ω X R U A z}
 theoremₛ td_depth_zero_l (J : kpair_convention_l.Interpretation M)
     {Ω X R U z} (hΩ : M.IsOmega Ω) :
     ∃ d F, (∀ x, ¬ M.mem x d) ∧ Td_depth_d J Ω X R U d F ∧ Td_pick_d J Ω d F z := by
-  obtain_dep ⟨d,empty,hd⟩ := hΩ.1.1
+  haveₛ⟨d,empty,hd⟩ := hΩ.1.1
   have product : M.IsCartesianProduct J d d Ω := fun p =>
     ⟨fun hp => (empty p hp).elim,fun ⟨i,hi,_⟩ => (empty i hi).elim⟩
   have fn : Fn0_d d X d := ⟨fun p hp => (empty p hp).elim,
@@ -73,15 +74,15 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
     (letters : ∀ e x, Rd_entry_d e x E → Rd_entry_d x U R) :
     ∃ d' F', M.SuccessorOf d' d ∧ Td_depth_d I Ω Y S V d' F' ∧
       ∀ p y, Rd_entry_d p y F' ↔ Td_depth_next_d Ω d F E j p y := by
-  obtain_dep ⟨D,product,fn⟩ := old.table
-  obtain_dep ⟨d',succ,hd'⟩ := hΩ.1.2 d old.natural
+  haveₛ⟨D,product,fn⟩ := old.table
+  haveₛ⟨d',succ,hd'⟩ := hΩ.1.2 d old.natural
   obtainₛ D', product' := ⟪d' × Ω⟫ using I
   have target p y (_ : M.mem p D') (hy : Td_depth_next_d Ω d F E j p y) : M.mem y Y := by
     balance [edge.output_mem_of_pairMember] via [hy]
   obtainₛ F', fn', graph := ⟪p ∈ D' ↦ y ∈ Y | Td_depth_next_d(Ω, d, F, E, j, p, y)⟫ using I
   case total =>
     intro p hp
-    obtain_dep ⟨i,hi,e,he,pair⟩ := (product' p).mp hp
+    haveₛ⟨i,hi,e,he,pair⟩ := (product' p).mp hp
     have entry : ∃ x, M.mem x X ∧
         ((M.mem i d ∧ Rd_entry_d p x F) ∨ (i = d ∧ Rd_entry_d e x E)) := by
       rcases (succ i).mp hi with hi | eq
@@ -89,12 +90,12 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
         exact ⟨x,hx,Or.inl ⟨hi,px⟩⟩
       · chaseₛ [enum] at e as ⟨x,hx,ex⟩
         exact ⟨x,hx,Or.inr ⟨hZF.1.eq_of_same_members i d eq,ex⟩⟩
-    obtain_dep ⟨x,hx,value⟩ := entry
+    haveₛ⟨x,hx,value⟩ := entry
     balance via [edge.2.2 x hx]
   case unique =>
     intro p _ y y' hy hy'
-    obtain_dep ⟨i,e,x,pair,_,value,xy⟩ := hy
-    obtain_dep ⟨i',e',x',pair',_,value',xy'⟩ := hy'
+    haveₛ⟨i,e,x,pair,_,value,xy⟩ := hy
+    haveₛ⟨i',e',x',pair',_,value',xy'⟩ := hy'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     have eq : x = x' := by
       rcases value with ⟨hi,px⟩ | ⟨rfl,ex⟩ <;> rcases value' with ⟨hi',px'⟩ | ⟨eq,ex'⟩
@@ -107,13 +108,13 @@ theoremₛ Td_depth_d.step_l {Ω X R Y S U V d F E j}
     change M.PairMember I p y F' ↔ _
     rw [graph]
     refine ⟨And.right,fun h => ⟨?_,h⟩⟩
-    obtain_dep ⟨i,e,x,pair,he,value,_⟩ := h
+    haveₛ⟨i,e,x,pair,he,value,_⟩ := h
     have hi : M.mem i d' := (succ i).mpr (value.elim
       (fun h => Or.inl h.1) (fun h => Or.inr (h.1 ▸ fun _ => Iff.rfl)))
     exact (product' p).mpr ⟨i,hi,e,he,pair⟩
   refine ⟨d',F',succ,⟨hd',⟨D',product',by balance [fn0_of_function_l]⟩,?_⟩,law⟩
   intro p y py
-  obtain_dep ⟨i,e,x,_,_,value,xy⟩ := (law p y).mp py
+  haveₛ⟨i,e,x,_,_,value,xy⟩ := (law p y).mp py
   exact image x y xy
     (value.elim (fun h => old.letters p x h.2) (fun h => letters e x h.2))
 
@@ -124,19 +125,19 @@ theoremₛ Td_depth_d.pick_l {Ω X R U d F z₀}
     ∃ z, M.mem z X ∧ Rd_entry_d z U R ∧ Td_pick_d I Ω d F z := by
   classical
   by_cases task : ∃ n i e, M.SuccessorOf d n ∧ M.mem i Ω ∧ M.mem e Ω ∧ Oc_pair_d I i e n
-  · obtain_dep ⟨n,i,e,succ,hi,he,code⟩ := task
+  · haveₛ⟨n,i,e,succ,hi,he,code⟩ := task
     haveₛ bound := oc_pair_left_bound_l via []
     haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, hΩ.members_areOrdinals (ZF.modelsKP hZF) i hi,
       hΩ.members_areOrdinals (ZF.modelsKP hZF) d table.natural, succ.predecessor_mem]
-    obtain_dep ⟨D,product,fn⟩ := table.table
-    obtain_dep ⟨p,pair⟩ := (I).total i e
+    haveₛ⟨D,product,fn⟩ := table.table
+    haveₛ⟨p,pair⟩ := (I).total i e
     chaseₛ [fn, ((product p).mpr ⟨i,hid,e,he,pair⟩)] at p as ⟨z,hz,pz⟩
     refine ⟨z,hz,table.letters p z pz,?_⟩
     intro n' i' e' p' succ' _ _ code' pair'
     have en : n' = n := by
       balance [succ'.predecessor_eq hZF.1, hΩ.members_areOrdinals, ZF.modelsKP, hΩ.transitive,
         table.natural, succ'.predecessor_mem]
-    obtain_dep ⟨ei,ee⟩ := oc_pair_injective_l I hZF (en ▸ code') code
+    haveₛ⟨ei,ee⟩ := oc_pair_injective_l I hZF (en ▸ code') code
     subst i' e'
     exact (I).unique pair pair' ▸ pz
   · exact ⟨z₀,hz,letter,fun n i e _ hs hi he code _ => (task ⟨n,i,e,hs,hi,he,code⟩).elim⟩

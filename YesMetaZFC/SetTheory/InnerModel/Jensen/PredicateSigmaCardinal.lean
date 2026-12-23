@@ -32,8 +32,8 @@ theoremₛ Spred_s1_emb_d.cards_l (tx : M.TransitiveSet X) (ty : M.TransitiveSet
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,co_inj0_sat_l Z.1]
     rfl
   have eq := emb.exists_l k tx ty φ (ρ a) (ρ b) (fun _ => ab)
-  obtain_dep ⟨g,gx,read⟩ := eq.mpr ⟨f,fy,(sat ..).mpr ⟨i,ib,inj⟩⟩
-  obtain_dep ⟨u,ua,drop⟩ := (sat ..).mp read
+  haveₛ⟨g,gx,read⟩ := eq.mpr ⟨f,fy,(sat ..).mpr ⟨i,ib,inj⟩⟩
+  haveₛ⟨u,ua,drop⟩ := (sat ..).mp read
   exact card.2.2 u ua ⟨g,gx,drop⟩
 
 end YesMetaZFC.SetTheory.InnerModel

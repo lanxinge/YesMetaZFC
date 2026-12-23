@@ -52,9 +52,9 @@ theoremₛ rt_oa_step_l (a f x : (N).Domain) :
         (rt_union_l T ny x r).mp hx⟩
     · rintro ⟨k, hk, hf, r, hr, hx⟩
       let k' : (N).Domain := ⟨k, ZF.v_domain_mem_l Q hZF hY f.property hf.2.2⟩
-      obtain_dep ⟨β, B, hβ, hB, sub⟩ := (ZF.v_unfold_l Q hZF hY f.val).mp f.property
+      haveₛ⟨β, B, hβ, hB, sub⟩ := (ZF.v_unfold_l Q hZF hY f.val).mp f.property
       have hrY : M.mem r Y := (ZF.v_unfold_l Q hZF hY r).mpr ⟨β, B, hβ, hB, fun b hb => by
-        obtain_dep ⟨i, p, code, hp⟩ := (hr b).mp hb
+        haveₛ⟨i, p, code, hp⟩ := (hr b).mp hb
         exact (code.mem_l M (v_transitive_l Q hB) (sub p hp)).2⟩
       let r' : (N).Domain := ⟨r, hrY⟩
       exact_pack ⟨k', (rt_limit_l T ny (ZF.modelsKP hZF) k').mpr hk, (seq ..).mpr hf, r',
@@ -77,10 +77,10 @@ theoremₛ rt_oa_recursion_l (a f b : (N).Domain) :
   constructor
   · intro h i hi x hix
     have ix := rd_entry_transitive_l T f.property hix
-    obtain_dep ⟨g, hg, hx⟩ := h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((ent ..).mpr hix)
+    haveₛ⟨g, hg, hx⟩ := h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((ent ..).mpr hix)
     exact ⟨g.val, (cut ..).mp hg, by balance [Iff.mp, rt_oa_step_l]⟩
   · intro h i hi x hix
-    obtain_dep ⟨g, hg, hx⟩ := h i.val hi x.val ((ent ..).mp hix)
+    haveₛ⟨g, hg, hx⟩ := h i.val hi x.val ((ent ..).mp hix)
     let g' : (N).Domain := ⟨g, ZF.v_restriction_mem_l Q hZF hY f.property hg⟩
     exact ⟨g', (cut ..).mpr hg, by balance [Iff.mpr, rt_oa_step_l]⟩
 
@@ -91,10 +91,10 @@ theoremₛ rt_oa_l (a b x) (ha : M.IsOrdinal a.val) :
   · rintro ⟨f, hf, hx⟩
     exact ⟨f.val, by balance [Iff.mp, rt_oa_recursion_l] , by balance [Iff.mp, rt_oa_step_l]⟩
   · intro sum
-    obtain_dep ⟨f, hf, hx⟩ := sum
-    obtain_dep ⟨B, hB, hbB, hxB⟩ := v_joint_bound_l Q hY b.property x.property
+    haveₛ⟨f, hf, hx⟩ := sum
+    haveₛ⟨B, hB, hbB, hxB⟩ := v_joint_bound_l Q hY b.property x.property
     have hfY : M.mem f Y := v_relation_mem_l Q hY hη hB (fun p hp => by
-      obtain_dep ⟨i, v, code⟩ := hf.1.2.1.1 p hp
+      haveₛ⟨i, v, code⟩ := hf.1.2.1.1 p hp
       have entry : M.PairMember Q i v f := ⟨p, code, hp⟩
       have hi := (hf.1.2.2 i).mpr ⟨v, entry⟩
       have add := hf.recursionValue_of_pairMember hi entry

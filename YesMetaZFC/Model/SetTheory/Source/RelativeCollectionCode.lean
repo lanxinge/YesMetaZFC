@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Source.BinarySchemaCode
 import YesMetaZFC.Model.SetTheory.Source.ClosureSyntax
 import YesMetaZFC.SetTheory.KP.Transitive
 import YesMetaZFC.Model.SetTheory.Embedding.Relative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用传递容器中的程序求值表达有界收集 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -34,8 +35,8 @@ private theoremₛ sc_rel_updates_l {ω W R E F n r i j f x y}
     ∃ h, M.mem h E ∧ (Sbin_d I W R E F n r i j f x y ↔ Ssat_d I W R E F n r h) ∧
       ∀ k, Rd_entry_d (v k) (if v k = j then y else if v k = i then x else a k) h := by
   classical
-  obtain_dep ⟨g,u,fg⟩ := senv_update_exists_l I Z ((space f).mp ff) hi xW
-  obtain_dep ⟨h,w,fh⟩ := senv_update_exists_l I Z fg hj yW
+  haveₛ⟨g,u,fg⟩ := senv_update_exists_l I Z ((space f).mp ff) hi xW
+  haveₛ⟨h,w,fh⟩ := senv_update_exists_l I Z fg hj yW
   refine ⟨h,(space h).mpr fh,sbin_value_l I Z.1 u w,fun k => ?_⟩
   by_cases ej : v k = j
   · rw [ite_eq_left ej]
@@ -53,7 +54,7 @@ theoremₛ sc_trans_cover_of_kp_l (wf : WellFounded M.mem) {c X R}
   have well : WellFounded L.mem := Subrelation.wf (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf Subtype.val wf)
   have kpi : L.Models KPi := KPi.models_iff_l.mpr ⟨kp,fun _ _ s x => well.induction x s⟩
   intro a aX
-  obtain_dep ⟨U,tu,au⟩ := KPi.transitive_cover_l kpi ⟨a,aX⟩
+  haveₛ⟨U,tu,au⟩ := KPi.transitive_cover_l kpi ⟨a,aX⟩
   let ρ : Env L 1 := ⟨fun _ => U,fun _ => U⟩
   haveₛ test := smem_delta_image_l via [Formula.isTransitive_delta0 (.newest : Term 1), ρ]
   exact ⟨U.val,U.property,(Formula.satisfies_isTransitive_iff (image_env_l Subtype.val ρ) .newest).mp
@@ -65,9 +66,9 @@ theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
   classical
   let L := smdl_structure_l I (R := R) src.1.2.1
   intro F n r i j f p hr hi hj P pX A aX ff total
-  obtain_dep ⟨d,v,φ,_,vw,closed,read⟩ := sfm_decompile_l Z wf hw p hr
+  haveₛ⟨d,v,φ,_,vw,closed,read⟩ := sfm_decompile_l Z wf hw p hr
   have fn := fn0_function_l K ff
-  obtain_dep ⟨a,values⟩ := Classical.axiomOfChoice (fun k : Fin d => fn.2.2 (v k) (vw k))
+  haveₛ⟨a,values⟩ := Classical.axiomOfChoice (fun k : Fin d => fn.2.2 (v k) (vw k))
   let p₀ : L.Domain := ⟨P,pX⟩
   let A₀ : L.Domain := ⟨A,aX⟩
   let a₀ (k : Fin d) : L.Domain := ⟨a k,tr P pX _ (values k).1⟩
@@ -121,14 +122,14 @@ theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
           · simp only [e,ite_eq_right ej,ite_eq_right ei]
             change (ρ.bound k.castSucc).val = a k
             balance [congrArg, Fin.lastCases_castSucc]
-      obtain_dep ⟨g,ge,value,edges⟩ := sc_rel_updates_l Z sp fe hi hj xu yu v a (fun k => (values k).2)
+      haveₛ⟨g,ge,value,edges⟩ := sc_rel_updates_l Z sp fe hi hj xu yu v a (fun k => (values k).2)
       let nu : Nonempty {z // M.mem z U.val} := ⟨⟨x.val,xu⟩⟩
       exact value.trans ((read U.val S E c g sm.1 (rf_ext_mem_l I Z.1 tu sm) sp ge ξ
         (fun k => (vals k).symm ▸ edges k)).trans ((smem_formula_l I sm nu φ ⟨ξ.bound,ξ.free⟩).symm.trans
           (sc_relative_sat_l tu nu φ closed ⟨ξ.bound,ξ.free⟩ (η.push y) (.bound 1) e rfl coords).symm))
     constructor
     · rintro ⟨y,yu,ty⟩
-      obtain_dep ⟨c,S,sm,rel⟩ := smdl_membership_l I Z ⟨x.val,xu⟩
+      haveₛ⟨c,S,sm,rel⟩ := smdl_membership_l I Z ⟨x.val,xu⟩
       obtainₛ E, sp := ⟪ω ⟶ U.val⟫ using I
       have fe := (sp f).mpr (fn.mono_target_l I sub)
       exact_pack ⟨y,yu,c,S,E,⟨sm,rel⟩,sp,fe,(truth yu ⟨sm,rel⟩ sp fe).mpr ty⟩
@@ -136,11 +137,11 @@ theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
       balance via []
   have mem (x U : L.Domain) := smem_member_l I src.1 src.2 x U
   obtainₛ C from KP.collection_exists_d kp ψ ρ A₀ (fun x xa => by
-    obtain_dep ⟨U,uX,h⟩ := total x.val ((mem x A₀).mp xa)
+    haveₛ⟨U,uX,h⟩ := total x.val ((mem x A₀).mp xa)
     exact ⟨⟨U,uX⟩,(test x ⟨U,uX⟩).mpr h⟩)
   refine ⟨C.val,C.property,fun x xa => ?_⟩
   let x₀ : L.Domain := ⟨x,tr A aX x xa⟩
-  obtain_dep ⟨U,uC,h⟩ := hC x₀ ((mem x₀ A₀).mpr xa)
+  haveₛ⟨U,uC,h⟩ := hC x₀ ((mem x₀ A₀).mpr xa)
   exact ⟨U.val,(mem U C).mp uC,(test x₀ U).mp h⟩
 
 /-- 收集到的传递容器取并，便给出原有界公式的真正见证界。 -/
@@ -160,28 +161,28 @@ theoremₛ sc_rel_collect_schema_l ..
   have finite (l : List L.Domain) : ∃ P, M.mem P X ∧ M.mem A.val P ∧ ∀ x ∈ l, M.mem x.val P := by
     induction l with
     | nil =>
-      obtain_dep ⟨P,pX,hP⟩ := fillₛ pair .. A.property A.property
+      haveₛ⟨P,pX,hP⟩ := pair .. A.property A.property
       exact ⟨P,pX,(hP _).mpr (.inl rfl),fun _ hx => (List.not_mem_nil hx).elim⟩
     | cons x l ih =>
-      obtain_dep ⟨B,bX,aB,hB⟩ := ih
-      obtain_dep ⟨S,sX,hS⟩ := fillₛ pair .. x.property x.property
-      obtain_dep ⟨T,tX,hT⟩ := pair B S bX sX
-      obtain_dep ⟨P,pX,hP⟩ := union T tX
+      haveₛ⟨B,bX,aB,hB⟩ := ih
+      haveₛ⟨S,sX,hS⟩ := pair .. x.property x.property
+      haveₛ⟨T,tX,hT⟩ := pair B S bX sX
+      haveₛ⟨P,pX,hP⟩ := union T tX
       have old z (zb : M.mem z B) : M.mem z P := (hP z).mpr ⟨B,(hT B).mpr (.inl rfl),zb⟩
       refine ⟨P,pX,old _ aB,fun y hy => ?_⟩
       rcases List.mem_cons.mp hy with rfl | hy
       · exact (hP _).mpr ⟨S,(hT S).mpr (.inr rfl),(hS _).mpr (.inl rfl)⟩
       · balance [old, hB]
-  obtain_dep ⟨P,pX,aP,params⟩ := finite (List.ofFn ρ.bound)
+  haveₛ⟨P,pX,aP,params⟩ := finite (List.ofFn ρ.bound)
   have pP k : M.mem (ρ.bound k).val P := params (ρ.bound k) (List.mem_ofFn.mpr ⟨k,rfl⟩)
-  obtain_dep ⟨_,n,F,r,v,prog,num,read⟩ := fillₛ source_compile_l via [I, φ.code.closed]
+  haveₛ⟨_,n,F,r,v,prog,num,read⟩ := source_compile_l via [I, φ.code.closed]
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (num i) (eq.symm ▸ num j))
   have vw k := num_mem_l Z.1 hw (num k)
   let i := v 1
   let j := v 0
   let a := fun k => (((ρ.push A).push A).bound k).val
   obtainₛ E, sp := ⟪ω ⟶ P⟫ using I
-  obtain_dep ⟨f,fe,edges⟩ := senv_params_l I Z sp ⟨A.val,aP⟩ v a inj vw
+  haveₛ⟨f,fe,edges⟩ := senv_params_l I Z sp ⟨A.val,aP⟩ v a inj vw
     (Fin.cases aP (Fin.cases aP pP))
   have fn := (sp f).mp fe
   have truth {U S c₀ E₀ : M.Domain} (tu : M.TransitiveSet U)
@@ -192,7 +193,7 @@ theoremₛ sc_rel_collect_schema_l ..
     let σ : Env N m := ⟨fun k => ⟨(ρ.bound k).val,sub _ (pP k)⟩,fun _ => ⟨x.val,xu⟩⟩
     let η : Env N (m+2) := (σ.push ⟨x.val,xu⟩).push ⟨y.val,yu⟩
     let ζ : Env L (m+2) := (ρ.push x).push y
-    obtain_dep ⟨g,ge,value,entry⟩ := sc_rel_updates_l Z (R := S) (F := F) (n := n) (r := r)
+    haveₛ⟨g,ge,value,entry⟩ := sc_rel_updates_l Z (R := S) (F := F) (n := n) (r := r)
       sp₀ ((sp₀ f).mpr (fn.mono_target_l I sub))
       (vw 1) (vw 0) xu yu v a edges
     have coords k : Rd_entry_d (v k) (η.bound k).val g := by
@@ -219,23 +220,23 @@ theoremₛ sc_rel_collect_schema_l ..
   have witnesses x (xa : M.mem x A.val) : ∃ U, M.mem U X ∧ Sc_rel_value_d Z ω F n r i j f P x U := by
     let x₀ : L.Domain := ⟨x,tr A.val A.property x xa⟩
     obtainₛ y from total x₀ ((mem x₀ A).mpr xa)
-    obtain_dep ⟨B,bX,hB⟩ := pair x y.val x₀.property y.property
-    obtain_dep ⟨T,tX,hT⟩ := pair B P bX pX
-    obtain_dep ⟨U,uX,tu,tU⟩ := cover T tX
+    haveₛ⟨B,bX,hB⟩ := pair x y.val x₀.property y.property
+    haveₛ⟨T,tX,hT⟩ := pair B P bX pX
+    haveₛ⟨U,uX,tu,tU⟩ := cover T tX
     have bU := tu T tU B ((hT B).mpr (.inl rfl))
     have pU := tu T tU P ((hT P).mpr (.inr rfl))
     have xu := tu B bU x ((hB x).mpr (.inl rfl))
     have yu := tu B bU y.val ((hB y.val).mpr (.inr rfl))
-    obtain_dep ⟨c₀,S,sm,rel⟩ := smdl_membership_l I Z ⟨x,xu⟩
+    haveₛ⟨c₀,S,sm,rel⟩ := smdl_membership_l I Z ⟨x,xu⟩
     obtainₛ E₀, sp₀ := ⟪ω ⟶ U⟫ using I
     exact_pack ⟨U,uX,tu,xu,tu P pU,y.val,yu,c₀,S,E₀,⟨sm,rel⟩,sp₀,(sp₀ f).mpr (fn.mono_target_l I (tu P pU)),
       (truth tu (tu P pU) ⟨sm,rel⟩ sp₀ x₀ y xu yu).mpr hy⟩
-  obtain_dep ⟨C,cX,found⟩ := collect F n r i j f prog.2.1 prog.2.2 (vw 1) (vw 0)
+  haveₛ⟨C,cX,found⟩ := collect F n r i j f prog.2.1 prog.2.2 (vw 1) (vw 0)
     P pX A.val A.property (fn0_of_function_l K fn) witnesses
-  obtain_dep ⟨B,bX,hB⟩ := union C cX
+  haveₛ⟨B,bX,hB⟩ := union C cX
   let B₀ : L.Domain := ⟨B,bX⟩
   refine ⟨B₀,fun x xa => ?_⟩
-  obtain_dep ⟨U,uC,tu,xu,sub,y,yu,c₀,S,E₀,sm,sp₀,_,h⟩ := found x.val ((mem x A).mp xa)
+  haveₛ⟨U,uC,tu,xu,sub,y,yu,c₀,S,E₀,sm,sp₀,_,h⟩ := found x.val ((mem x A).mp xa)
   have uX := tr C cX U uC
   let y₀ : L.Domain := ⟨y,tr U uX y yu⟩
   exact ⟨y₀,(mem y₀ B₀).mpr ((hB y).mpr ⟨U,uC,yu⟩),(truth tu sub sm sp₀ x y₀ xu yu).mp h⟩

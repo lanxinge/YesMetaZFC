@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.BoundedTransport
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
 import YesMetaZFC.Model.SetTheory.Relations.Parity
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 所属模型中的最大强度证书
 
@@ -69,9 +70,9 @@ theoremₛ Ex_strength_d.map_l (hZF) {ω c d X R Y S j κ κ' L L' F F'}
     (hκ : Rd_entry_d κ κ' j) (hL) (hF : Rd_entry_d F F' j)
     (h : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F) : Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ' L' Y F' := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨hωX, _, _, _, ho, K, P, A, Q, B, e, hK, hP, hB, seq, power, collapse, strength⟩ := h
+  haveₛ⟨hωX, _, _, _, ho, K, P, A, Q, B, e, hK, hP, hB, seq, power, collapse, strength⟩ := h
   obtain ⟨hA, hQ, he⟩ : M.mem A X ∧ M.mem Q X ∧ M.mem e X := by
-    obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _⟩ := collapse
+    haveₛ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _⟩ := collapse
     exact ⟨pool.carrier, hQ, he⟩
   chaseₛ [hj.1] at K as ⟨K', hK', hKK⟩
   chaseₛ [hj.1] at P as ⟨P', hP', hPP⟩
@@ -94,7 +95,7 @@ theoremₛ Ex_strength_d.realize_l (hZF) {ω κ K L X R F c d N S j Γ}
     (ultra : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j) (hκ : M.TransitiveSet κ)
     (hκj : Rd_entry_d κ Γ j) (bound : M.MemberSubset L Γ)
     (h) : Es_strength_d X L N := by
-  obtain_dep ⟨_, _, _, _, _, K₀, P, A, Q, Y, e, _, hP, _, seq, power, collapse, strength⟩ := h
+  haveₛ⟨_, _, _, _, _, K₀, P, A, Q, Y, e, _, hP, _, seq, power, collapse, strength⟩ := h
   have eq := hZF.1.eq_of_same_members K₀ K (fun s => (seq s).trans ((source.finite_l (ZF.modelsKP hZF)) s).symm)
   subst K₀
   have trans : M.TransitiveSet P := by
@@ -106,7 +107,7 @@ theoremₛ Ex_strength_d.realize_l (hZF) {ω κ K L X R F c d N S j Γ}
   have hN := ultra.transitive_l hZF hn.1
   haveₛ target := hj.power_l via [source.omega, source.transitive]
   refine ⟨fun α hα x hx sub => hN Y (by chaseₛ) x (strength.1 α hα x hx sub), ?_⟩
-  obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
+  haveₛ⟨x, hx, sub, missing⟩ := strength.2
   exact ⟨x, hx, sub, fun hxN => missing ((target x).mpr ⟨hxN, fun y hy => bound y (sub y hy)⟩)⟩
 
 theoremₛ ep_exact_strength_l (hZFC : M.Models ZFC) {ω κ K L X R F δ V b d N S i Γ}
@@ -135,7 +136,7 @@ theoremₛ ep_exact_strength_l (hZFC : M.Models ZFC) {ω κ K L X R F δ V b d N
   have trans : M.TransitiveSet P := fun x hx y hy => (hP y).mpr
     ((hr.isCardinal.1.mem hκL).transitive y ((hP x).mp hx y hy))
   chaseₛ [hi.1] at P as ⟨Y, hYN, hPY⟩
-  obtain_dep ⟨hYX, A, Q, e, collapse⟩ := it_ultra_owned_image_l hZF source (sc_v_power_l (ZF.modelsKP hZF) hδ hX)
+  haveₛ⟨hYX, A, Q, e, collapse⟩ := it_ultra_owned_image_l hZF source (sc_v_power_l (ZF.modelsKP hZF) hδ hX)
     family hm hn ultra hLX hF hr.isLimitOrdinal level hκV
     (v_power_mem_l I hV hr.isLimitOrdinal hκV hP) trans hPY
   have powers : FilterZF.Source_d X κ P := fun x =>
@@ -146,7 +147,7 @@ theoremₛ ep_exact_strength_l (hZFC : M.Models ZFC) {ω κ K L X R F δ V b d N
   · intro α hα x _ sub
     have hxN := cover x (v_subset_mem_l I hV (ZF.v_ordinal_mem_l I hZF hV hα) sub)
     exact (power x).mpr ⟨hxN, fun y hy => bound y (hr.isCardinal.1.transitive α hα y (sub y hy))⟩
-  · obtain_dep ⟨x, sub, hx⟩ := missing
+  · haveₛ⟨x, sub, hx⟩ := missing
     exact ⟨x, v_subset_mem_l I hX hLX sub, sub, fun h => hx (hN Y hYN x h)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -207,20 +208,20 @@ theoremₛ er_subset_read_l {N R C W Γ t H l}
   refine ⟨fun rep => ?_, entry x E⟩
   have hEH := closed l E (by chaseₛ) rep.2.1
     ((image l).mpr ⟨L.val, by chaseₛ, hL⟩) (fun P _ hPE => by
-      obtain_dep ⟨a, ha, hax, haP⟩ := (rep.2.2 P).mp hPE
+      haveₛ⟨a, ha, hax, haP⟩ := (rep.2.2 P).mp hPE
       exact (pred L.val l hL P).mpr ⟨a, sub ⟨a, ha⟩ hax, haP⟩)
-  obtain_dep ⟨y, hy, hyE⟩ := (image E).mp hEH
+  haveₛ⟨y, hy, hyE⟩ := (image E).mp hEH
   let y' : N₀.Domain := ⟨y, ((carrier y).mp hy).1⟩
   have same : x = y' := ext.eq_of_same_members x y' (fun a => by
     have read (haY : N₀.mem a Y) : N₀.mem a x ↔ N₀.mem a y' := by
       chaseₛ [ft, ((carrier a.val).mpr ⟨a.property, haY⟩)] at a.val as ⟨P, _, haP⟩
       constructor
       · intro ha
-        obtain_dep ⟨b, hb, hbP⟩ := (pred y E hyE P).mp ((rep.2.2 P).mpr ⟨a.val, a.property, ha, haP⟩)
+        haveₛ⟨b, hb, hbP⟩ := (pred y E hyE P).mp ((rep.2.2 P).mpr ⟨a.val, a.property, ha, haP⟩)
         change Rd_entry_d a.val y R
         balance [ft.2]
       · intro ha
-        obtain_dep ⟨b, _, hb, hbP⟩ := (rep.2.2 P).mp ((pred y E hyE P).mpr ⟨a.val, ha, haP⟩)
+        haveₛ⟨b, _, hb, hbP⟩ := (rep.2.2 P).mp ((pred y E hyE P).mpr ⟨a.val, ha, haP⟩)
         change Rd_entry_d a.val x.val R
         balance [ft.2]
     exact ⟨fun ha => (read (trans L hLY a (sub a ha))).mp ha,
@@ -244,7 +245,7 @@ theoremₛ er_exact_l ..
     have lower : (smdl_structure_l I (R := R) nx).MemberSubset b a := fun y => sub y.val y.property
     chaseₛ [ft, ((carrier x).mpr ⟨hx, strength.1 a hαL b (cover a b hαL lower) lower⟩)] at x as ⟨E, _, hxE⟩
     exact ⟨E, (read b E (fun y hy => ord a hαL y (lower y hy))).mpr hxE⟩
-  · obtain_dep ⟨x, _, sub, missing⟩ := strength.2
+  · haveₛ⟨x, _, sub, missing⟩ := strength.2
     refine ⟨x.val, x.property, fun a ha => sub ⟨a, ha⟩, fun E rep => ?_⟩
     exact missing ((carrier x.val).mp (by chaseₛ [(read x E sub).mp rep])).2
 
@@ -272,9 +273,9 @@ theoremₛ Er_exact_d.restrict_l {N R C W t D u : M.Domain}
     er_rep_restrict_l hKP (C := C) (W := W) (x := x) (E := E) res (fun a ha hax => inside a ha (sub a ha hax))
   refine ⟨h.1, ?_, ?_⟩
   · intro α hα hαL x hx sub
-    obtain_dep ⟨E, rep⟩ := h.2.1 α hα hαL x hx sub
+    haveₛ⟨E, rep⟩ := h.2.1 α hα hαL x hx sub
     exact ⟨E, (read x E (fun a ha hax => ord ⟨α, hα⟩ hαL ⟨a, ha⟩ (sub a ha hax))).mpr rep⟩
-  · obtain_dep ⟨x, hx, sub, missing⟩ := h.2.2
+  · haveₛ⟨x, hx, sub, missing⟩ := h.2.2
     exact ⟨x, hx, sub, fun E rep => missing E ((read x E sub).mp rep)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -342,9 +343,9 @@ theoremₛ Er_exact_d.comp_l ..
   · intro α hα hαL x hx sub
     exact (read (x := x) (fun a ha hax => trans α a hα ha hαL (sub a ha hax))).mp
       (h.2.1 α hα hαL x hx sub)
-  · obtain_dep ⟨x, hx, sub, missing⟩ := h.2.2
+  · haveₛ⟨x, hx, sub, missing⟩ := h.2.2
     exact ⟨x, hx, sub, fun F rep => by
-      obtain_dep ⟨E, old⟩ := (read sub).mpr ⟨F, rep⟩
+      haveₛ⟨E, old⟩ := (read sub).mpr ⟨F, rep⟩
       balance [missing]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

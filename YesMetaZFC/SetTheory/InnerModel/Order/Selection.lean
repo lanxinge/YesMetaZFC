@@ -34,7 +34,7 @@ noncomputable defₛ Po_min_d (R : M.Domain → M.Domain → Prop) (X : M.Domain
 
 theoremₛ po_ordinal_min_l (hKP : M.Models KP) {X}
     (ho : ∀ a, M.mem a X → M.IsOrdinal a) (hn : ∃ a, M.mem a X) : Po_min_d M.mem X := by
-  obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP hn
+  haveₛ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP hn
   refine ⟨a, ha, fun b hb => ?_⟩
   rcases KP.ordinal_trichotomy_l hKP (ho a ha) (ho b hb) with h | h | h
   · exact Or.inl h
@@ -49,20 +49,20 @@ theoremₛ po_minfiber_l (hKP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X
     ∃ a U, (∀ c, M.mem c U ↔ M.mem c X ∧ φ.toBinarySchema.denote ρ c a) ∧
       (∃ c, M.mem c U) ∧ ∀ c, M.mem c X → ∀ b, φ.toBinarySchema.denote ρ c b → a = b ∨ R a b := by
   obtainₛ Y from KP.d0_image_l hKP φ ρ X ht hu
-  obtain_dep ⟨a, ha, hm⟩ := hl Y hY
+  haveₛ⟨a, ha, hm⟩ := hl Y hY
   let ψ : Delta0UnarySchema (n + 1) := {
     code := closedₛ binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2, by omega⟩) .newest (.bound 1)
     delta0 := deltaₛ φ.delta0.bind_l _ }
   have hψ c : ψ.toUnarySchema.denote (ρ.push a) c ↔ φ.toBinarySchema.denote ρ c a := by
     simp only [schema_eval, ψ, binary_pred_sat_l]; rfl
   obtainₛ U, hf := ⟪c ∈ X | hψ(c)⟫ via₀ hKP
-  obtain_dep ⟨c, hc, hca⟩ := (hY a).mp ha
+  haveₛ⟨c, hc, hca⟩ := (hY a).mp ha
   exact ⟨a, U, hf, ⟨c, (hf c).mpr ⟨hc, hca⟩⟩, fun d hd b hb => hm b ((hY b).mpr ⟨d, hd, hb⟩)⟩
 
 theoremₛ po_pair_bound_l {T p a b} (ht : M.TransitiveSet T) (hp : M.mem p T)
     (h : KPair_d M p a b) : M.mem a T ∧ M.mem b T := by
   have lift z (hz : z = a ∨ z = b) : M.mem z T := by
-    obtain_dep ⟨s, hs, hz⟩ := (kpair_union_l M h z).mpr hz
+    haveₛ⟨s, hs, hz⟩ := (kpair_union_l M h z).mpr hz
     balance [ht s, ht]
   balance via []
 

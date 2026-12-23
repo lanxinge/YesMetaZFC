@@ -21,7 +21,7 @@ theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
   · rintro ⟨ord,pairs,linear⟩
     have bounds i j : Rd_entry_d i j T → M.mem i α ∧ M.mem j α := by
       rintro ⟨p,pair,h⟩
-      obtain_dep ⟨i',iα,j',jα,pair'⟩ := pairs p h
+      haveₛ⟨i',iα,j',jα,pair'⟩ := pairs p h
       chaseₛ
     have forward i j (h : Rd_entry_d i j T) := let b := bounds i j h; (linear i b.1 j b.2).mp h
     have edge {i j : M.Domain} (jα : M.mem j α) (ij : M.mem i j) :=
@@ -63,7 +63,7 @@ theoremₛ il_linear0_iff_l (hE : Extensional M) {α T} : Il_linear0_d α T ↔
   · rintro ⟨order,linear⟩
     refine ⟨order.ordinal,?_,fun i iα j jα => ⟨order.forward i j,?_⟩⟩
     · intro p pT
-      obtain_dep ⟨i,j,ij⟩ := order.relation p pT
+      haveₛ⟨i,j,ij⟩ := order.relation p pT
       have h := order.bound i j ⟨p,ij,pT⟩
       balance [h.1, h.2]
     · rintro (rfl | ij)
@@ -110,19 +110,19 @@ theoremₛ Il_history_core0_d.read_l {S ω α T Q G}
       Smdl_d I c X R → Smdl_d I d Y V → Smap_d I ω c d X Y f) :
     It_diagram_d I ω α T Q G ∧ (∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T) := by
   have js {i j f : M.Domain} (h : It_map_d G i j f) : M.mem f S := by
-    obtain_dep ⟨r,_,rf⟩ := h
+    haveₛ⟨r,_,rf⟩ := h
     exact (rd_entry_transitive_l tr gS rf).2
-  obtain_dep ⟨tree,q,g,models,ids,comp⟩ := core
-  obtain_dep ⟨order,lin⟩ := (il_linear0_iff_l Z.1).mp tree
+  haveₛ⟨tree,q,g,models,ids,comp⟩ := core
+  haveₛ⟨order,lin⟩ := (il_linear0_iff_l Z.1).mp tree
   let qf := fn0_function_l kp q
   let gf := fn0_function_l kp g
   have ht {i j f : M.Domain} (m : It_map_d G i j f) : Rd_entry_d i j T := by
-    obtain_dep ⟨r,pair,rf⟩ := m
+    haveₛ⟨r,pair,rf⟩ := m
     exact ⟨r,pair,(gf.2.1 r).mpr ⟨f,rf⟩⟩
   refine ⟨⟨order,qf.1,qf.2.1,?_,gf.1,gf.2.1,arrows,?_,?_⟩,lin⟩
   · intro i c ic
     have h := q.bound_l ic
-    obtain_dep ⟨X,_,R,_,m⟩ := models i h.1 c h.2 ic
+    haveₛ⟨X,_,R,_,m⟩ := models i h.1 c h.2 ic
     exact ⟨X,R,(smdl0_iff_l kp).mp m⟩
   · intro i f m x y xy
     have iα := (order.bound i i (ht m)).1
@@ -145,9 +145,9 @@ theoremₛ il_history_core0_archive_l {S ω α T Q G}
   refine_pack ⟨(il_linear0_iff_l Z.1).mpr ⟨diag.order,lin⟩,target qS diag.model_function diag.model_domain,
     target gS diag.map_function diag.map_domain,?_,?_,?_⟩
   · intro i _ c cS ic
-    obtain_dep ⟨X,R,m⟩ := diag.models i c ic
-    obtain_dep ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
-    obtain_dep ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
+    haveₛ⟨X,R,m⟩ := diag.models i c ic
+    haveₛ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
+    haveₛ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
     exact ⟨X,by balance [tr] ,R,by balance [tr] ,(smdl0_iff_l kp).mpr m⟩
   · exact fun i _ f _ m x _ y _ xy => diag.identity i f (it_map0_iff_l.mp m) x y xy
   · balance [diag.comp, it_map0_iff_l.mp]

@@ -25,7 +25,7 @@ theoremₛ ordinal_successor_cofinal_l (Z : M.Models ZF) {α} (lim : M.IsLimitOr
       (ha x).trans (hb x).symm)
   case bound =>
     intro i a hi ha
-    obtain_dep ⟨j, hj, ij⟩ := lim.2.2 i hi
+    haveₛ⟨j, hj, ij⟩ := lim.2.2 i hi
     exact ordinal_down_l K (KP.successor_isOrdinal K (lim.1.mem hi) ha) lim.1
       (sub ij ha (lim.1.mem hj)) hj
   have ord : M.IsOrdinalValuedSequence I F α :=
@@ -46,16 +46,16 @@ theoremₛ ordinal_successor_cofinal_l (Z : M.Models ZF) {α} (lim : M.IsLimitOr
 theoremₛ cofinal_subset_sequence_l (Z) {κ α S}
     (cf : M.IsCofinality I κ α) (cof : M.IsCofinalSubset S α) :
     ∃ G, M.IsCofinalOrdinalSequence I G κ α ∧ ∀ i x, M.PairMember I i x G → M.mem x S := by
-  obtain_dep ⟨f, ff, _, points⟩ := cf_normal_cofinal_l I Z cf cof.2.1 (fun x hx => (cof.2.2 x).mp hx)
-  obtain_dep ⟨s, ss, sr⟩ := ordinal_successor_cofinal_l I Z (ff.length_isLimitOrdinal Z)
+  haveₛ⟨f, ff, _, points⟩ := cf_normal_cofinal_l I Z cf cof.2.1 (fun x hx => (cof.2.2 x).mp hx)
+  haveₛ⟨s, ss, sr⟩ := ordinal_successor_cofinal_l I Z (ff.length_isLimitOrdinal Z)
   letₛ G := ⟪f ∘ s⟫ via ss.isSetFunctionFromTo, ff.isSetFunctionFromTo with gg, read
   refine ⟨G, by balance [ff.isCofinal_composition_l], ?_⟩
   intro i x ix
-  obtain_dep ⟨_, j, ij, jx⟩ := (read i x).mp ix
+  haveₛ⟨_, j, ij, jx⟩ := (read i x).mp ix
   have sj := ((sr i j).mp ij).2
   apply points j x jx
   intro lim
-  obtain_dep ⟨k, kj, ik⟩ := lim.2.2 i sj.predecessor_mem
+  haveₛ⟨k, kj, ik⟩ := lim.2.2 i sj.predecessor_mem
   exact ((sj k).mp kj).elim (fun ki => KP.mem_irrefl_d (ZF.modelsKP Z) i
     ((lim.1.mem sj.predecessor_mem).transitive k ki i ik))
     (fun e => KP.mem_irrefl_d (ZF.modelsKP Z) i (Z.1.eq_of_same_members k i e ▸ ik))

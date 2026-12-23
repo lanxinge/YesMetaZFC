@@ -20,9 +20,9 @@ private theoremₛ dj_bound_rep_l {f}
     (fx : M.mem f X) (fn : Fn0_d D X f)
     (large : Dj_large_d U (fun i => ∃ v, M.mem v Y ∧ Rd_entry_d i v f)) :
     ∃ g, M.mem g X ∧ Fn0_d D Y g ∧ Rp_eq_d X U f g := by
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨g, gx, fg, keep⟩ := ja_retarget_l Z oa lx st.index yx ⟨D, dy⟩ fx fn
-  obtain_dep ⟨A, au, hit⟩ := large
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨g, gx, fg, keep⟩ := ja_retarget_l Z oa lx st.index yx ⟨D, dy⟩ fx fn
+  haveₛ⟨A, au, hit⟩ := large
   refine ⟨g, gx, fg, A, au, fun i ia => ?_⟩
   chaseₛ
 
@@ -32,25 +32,25 @@ theoremₛ Dj_succ_copy_d.covers_l {B Y' X' j q δ U' i T}
     (closed : Dj_low_closed_d D Y X) (fixed : ∀ x, M.mem x Y → Rd_entry_d x x j)
     (copy : Dj_succ_copy_d D Y B Y' D X U X' j q) (next : Dj_succ_d D X U δ X' U' i)
     (yt : Rd_entry_d Y T i) : ∀ y, M.mem y T → ∃ x, Rd_entry_d x y q := by
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨p₀, F₀, p, F, ⟨_, _, G₀, _, _, raw₀, iso₀⟩, dst, _, read⟩ := copy
-  obtain_dep ⟨_, _, _, _, _, raw, iso⟩ := dst
-  obtain_dep ⟨_, _, _, _, _, _, _, r, s, _, fn', _, const⟩ := next
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨p₀, F₀, p, F, ⟨_, _, G₀, _, _, raw₀, iso₀⟩, dst, _, read⟩ := copy
+  haveₛ⟨_, _, _, _, _, raw, iso⟩ := dst
+  haveₛ⟨_, _, _, _, _, _, _, r, s, _, fn', _, const⟩ := next
   obtain ⟨_, _, _, rfl, rfl, rfl⟩ := raw.unique_l k r
   obtain rfl := iso.graph_unique_l Z s
   have m := (rp_model0_iff_l k).mp r.2.2.2
   have n := (rp_model0_iff_l k).mp raw₀.2.2.2
   intro y hy
-  obtain_dep ⟨f, fg, rep⟩ := dj_real_rep_exists_l Z m.map s (s.transitive T
+  haveₛ⟨f, fg, rep⟩ := dj_real_rep_exists_l Z m.map s (s.transitive T
     (fn'.bound_l yt).2 y hy)
   obtain ⟨fx, fn⟩ := (r.2.2.1 f).mp fg
   have large := (dj_real_mem_const_l Z oa lx st.index st.ultra r.2.2.1 m r.2.1 s rep
     ((const Y T).mp yt).2).mp hy
-  obtain_dep ⟨g, gx, gn, eq⟩ := fillₛ dj_bound_rep_l via []
+  haveₛ⟨g, gx, gn, eq⟩ := dj_bound_rep_l via []
   have gy := closed g gx (.inr gn)
-  obtain_dep ⟨A, _, ga⟩ := m.map.projection.2.2 g
+  haveₛ⟨A, _, ga⟩ := m.map.projection.2.2 g
     ((r.2.2.1 g).mpr ⟨gx, gn.mono_target_l (ja_value_trans_l K lx Y yx)⟩)
-  obtain_dep ⟨B', fb, by'⟩ := rep
+  haveₛ⟨B', fb, by'⟩ := rep
   have ba := (rp_kernel_l I Z.1 st.ultra.base m.map fb ga).mpr eq
   chaseₛ [n.map.projection, ((raw₀.2.2.1 g).mpr ⟨gy, gn⟩)] at g as ⟨C, cc, gc⟩
   chaseₛ [iso₀.function] at C as ⟨x, _, cx⟩

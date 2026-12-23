@@ -24,9 +24,9 @@ theoremₛ sop_l (n : Nat) (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv :
 
 theoremₛ tm_var_l (pq) (h : Ra_tm_var_d k X p) : Ra_tm_var_d k Y q := by
   rintro ⟨a,_,b,_,head⟩
-  obtain_dep ⟨n, hn, t, z, nz, ab, zt⟩ := head.op_l
-  obtain_dep ⟨_,_,_,st,_⟩ := f.kpair_preimage_l k sx sy tx ty pq zt
-  obtain_dep ⟨u,v,ua,vb,_⟩ := f.kpair_preimage_l k sx sy tx ty st ab
+  haveₛ⟨n, hn, t, z, nz, ab, zt⟩ := head.op_l
+  haveₛ⟨_,_,_,st,_⟩ := f.kpair_preimage_l k sx sy tx ty pq zt
+  haveₛ⟨u,v,ua,vb,_⟩ := f.kpair_preimage_l k sx sy tx ty st ab
   exact h ⟨u,by chaseₛ,v,by chaseₛ,
     ra_tm_head_l hn ((f.sop_l k sx sy tx ty n pq ua vb).mpr ⟨t,z,nz,ab,zt⟩)⟩
 
@@ -68,7 +68,7 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
   chaseₛ [f.inject] at b as ⟨b',_,bb⟩
   have op' := (f.sop_l k sx sy tx ty n rr aa bb).mp op
   have args : M.mem a' U ∧ M.mem b' U := by
-    obtain_dep ⟨_,_,_,tag,head⟩ := op'
+    haveₛ⟨_,_,_,tag,head⟩ := op'
     exact cu.unpair_l k (cu.unpair_l k ru head).2 tag
   have build := ra_tm_build_l ty cy (out rr) (out st) (out zw) op' (G := H)
   have body := h.read_l tx hn op
@@ -79,7 +79,7 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
     have e := f.inject.1.1.2 a w a' zw aa
     exact ⟨build e,e.symm ▸ args.1⟩
   | 1 =>
-    obtain_dep ⟨l,r,hl,hr,pair⟩ := body
+    haveₛ⟨l,r,hl,hr,pair⟩ := body
     chaseₛ [f.inject, (hl.mem_l tx).2.2] at l as ⟨l',_,ll⟩
     chaseₛ [f.inject, (hr.mem_l tx).2.2] at r as ⟨r',_,rl⟩
     obtain ⟨vl,lu⟩ := ha _ _ _ _ _ aa st ll args.1 tu hl
@@ -87,7 +87,7 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
     have tag := (f.kpair_l k sx sy tx ty ll rl zw).mp pair
     exact ⟨build ⟨l',r',vl,vr,tag⟩,cu .opair l' r' l' lu ru lu w (rd_opair_value_l Z.1 tag)⟩
   | 2 =>
-    obtain_dep ⟨l,hl,hr⟩ := body
+    haveₛ⟨l,hl,hr⟩ := body
     chaseₛ [f.inject, (hl.mem_l tx).2.2] at l as ⟨l',_,ll⟩
     obtain ⟨vl,lu⟩ := ha _ _ _ _ _ aa st ll args.1 tu hl
     obtain ⟨vr,wu⟩ := hb _ _ _ _ _ bb ll zw args.2 lu hr
@@ -104,17 +104,17 @@ theoremₛ tm_on_l (pq : Rd_entry_d p q j) (xu : Rd_entry_d x u j) (yv : Rd_entr
 /-- 两端统一求值图的交换性，包括非序对输入。 -/
 theoremₛ tm_graph_on_l {P Q} (gx : Ra_tm_graph_d k X G P) (gy : Ra_tm_graph_d k Y H Q) : Ra_link_d j U P Q := by
   intro a b s t ab bu as' bt
-  obtain_dep ⟨w,_,sw⟩ := f.inject.1.2.2 s (gx.1.output_mem_of_pairMember as')
+  haveₛ⟨w,_,sw⟩ := f.inject.1.2.2 s (gx.1.output_mem_of_pairMember as')
   have eq : w = t := by
     rcases gx.2 a s as' with ⟨p,px,x,xx,code,val⟩ | ⟨bad,rfl⟩
-    · obtain_dep ⟨q,qy,pq⟩ := f.inject.1.2.2 p px
-      obtain_dep ⟨u,uy,xu⟩ := f.inject.1.2.2 x xx
+    · haveₛ⟨q,qy,pq⟩ := f.inject.1.2.2 p px
+      haveₛ⟨u,uy,xu⟩ := f.inject.1.2.2 x xx
       have code' := (f.kpair_l k sx sy tx ty pq xu ab).mp code
       obtain ⟨qu,uu⟩ := cu.unpair_l k bu code'
       exact (f.tm_on_l Z sx sy tx ty cy fn cu keep comm pq xu sw qu uu val).1.unique_l Z ty cy fn
         ((gy.2 b t bt).read_l qy uy code')
     · rcases gy.2 b t bt with ⟨_,_,_,_,code,_⟩ | ⟨_,rfl⟩
-      · obtain_dep ⟨p,x,pq,xu,pair⟩ := fillₛ f.kpair_preimage_l via []
+      · haveₛ⟨p,x,pq,xu,pair⟩ := f.kpair_preimage_l via []
         exact (bad ⟨p,f.inject.1.input_mem_of_pairMember pq,x,f.inject.1.input_mem_of_pairMember xu,pair⟩).elim
       · balance [f.inject.1.1.2]
   exact eq ▸ sw

@@ -46,10 +46,10 @@ theoremₛ eg_expand_l (lx : InnerModel.Ja_value_d A L X) (cut : Ra_cut_d A X Q)
   have wx := ((ht ω).mp (KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
     (hw.subset_limitOrdinal k (crit.limit_l Z emb)) lim.1.transitive ((ht d).mpr ⟨crit.source,crit.ordinal⟩))).1
   let b : U.Domain := ⟨β,((ht β).mp (lim.1.transitive χ cl β bc)).1⟩
-  obtain_dep ⟨i₁,id'⟩ := read.onto ⟨d,crit.source⟩
-  obtain_dep ⟨i₀,iw⟩ := read.onto ⟨ω,wx⟩
-  obtain_dep ⟨i₂,ib⟩ := read.onto b
-  obtain_dep ⟨ψ,query⟩ := eg_active_formula_l Z hs ρ dst hw tw ob lv agree cv src emb crit lim ht
+  haveₛ⟨i₁,id'⟩ := read.onto ⟨d,crit.source⟩
+  haveₛ⟨i₀,iw⟩ := read.onto ⟨ω,wx⟩
+  haveₛ⟨i₂,ib⟩ := read.onto b
+  haveₛ⟨ψ,query⟩ := eg_active_formula_l Z hs ρ dst hw tw ob lv agree cv src emb crit lim ht
     ld trace (lim.1.transitive χ cl) piece read iw id'
   let f := fun (p : N.Domain) x => Eg_denote_d ω V j d χ C p.val x
   let η := (σ.push i₁).push i₀
@@ -57,14 +57,14 @@ theoremₛ eg_expand_l (lx : InnerModel.Ja_value_d A L X) (cut : Ra_cut_d A X Q)
       (fun y : Fin 2 → U.Domain =>
         Eg_valid_d ω d L (y 0).val (y 1).val ∧ Eg_hit_d F (y 0).val (y 1).val) :=
     iq_binary_l (H := fun (a x : U.Domain) => Eg_valid_d ω d L a.val x.val ∧ Eg_hit_d F a.val x.val) ψ query
-  obtain_dep ⟨_,_,r₁⟩ := read.extra_l i₁
-  obtain_dep ⟨_,_,r₂⟩ := r₁.extra_l i₀
+  haveₛ⟨_,_,r₁⟩ := read.extra_l i₁
+  haveₛ⟨_,_,r₂⟩ := r₁.extra_l i₀
   have all := eg_star_def_l Z (name := f) dst lim.1 lx ht r₂ hw cut wx crit.source ch.1 cl trace
     (i₀ := 0) (i₁ := 1) (i₂ := 2) iw id' ic test
   have star := all.fix_l (x := i₂) (z := b) ib
-  obtain_dep ⟨D',_,r₃⟩ := r₂.extra_l i₂
-  obtain_dep ⟨H,act⟩ := eg_active_exists_l Z ω A X d β χ L F
-  obtain_dep ⟨e',S',full⟩ := spred_exists_l I Z ⟨d,crit.source⟩
+  haveₛ⟨D',_,r₃⟩ := r₂.extra_l i₂
+  haveₛ⟨H,act⟩ := eg_active_exists_l Z ω A X d β χ L F
+  haveₛ⟨e',S',full⟩ := spred_exists_l I Z ⟨d,crit.source⟩
     (show M.MemberSubset H X from fun p h => ((act p).mp h).1)
   exact ⟨H,e',S',act,full,η.push i₂,D',
     act.interpret_l Z (name := f) dst r₃ src.transitive cut full star⟩

@@ -22,7 +22,7 @@ theoremₛ rt_h_kpi_l {τ H} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal τ) (wt : M.mem ω τ) (hh : H_d I τ H)
     (ne : Nonempty {x // M.mem x H}) : (rt_model_l H ne).Models KPi := by
   have tr := ZF.h_transitive_l I Z hh
-  obtain_dep ⟨c, R, hm⟩ := smdl_membership_l I Z ⟨ω, ZF.h_ordinal_l I Z lim hh wt⟩
+  haveₛ⟨c, R, hm⟩ := smdl_membership_l I Z ⟨ω, ZF.h_ordinal_l I Z lim hh wt⟩
   have src : Smem_d I c H R := hm
   haveₛ mdl := mh_h_kp_l via []
   apply rt_model_kpi_l Z tr ne
@@ -40,7 +40,7 @@ theoremₛ ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y}
     (ob : M.IsOrdinal b) (ly : Ja_value_d F b Y) (ky : M.mem κ Y) :
     ∀ x, M.mem x Y → M.MemberSubset x κ → M.mem x X := by
   intro x xy xk
-  obtain_dep ⟨c, T, oc, _, lt, _, xt, small, _⟩ :=
+  haveₛ⟨c, T, oc, _, lt, _, xt, small, _⟩ :=
     ja_subset_hull_l C hw inf ok km (fun x h => .inl (pred x h)) ob ly ky xy (.inl xk)
   have sub : M.MemberSubset c a := by
     rcases KP.ordinal_trichotomy_l k oc oa with eq | ca | ac
@@ -48,14 +48,14 @@ theoremₛ ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y}
     · exact oa.transitive c ca
     · have at' : M.MemberSubset a T := fun i hi => ja_value_ordinals_l K oc lt i (oc.transitive a ac i hi)
       obtainₛ _, f := ⟪a ↪ T⟫ using I via at'
-      obtain_dep ⟨_, g⟩ := small
+      haveₛ⟨_, g⟩ := small
       exact (large (ZF.exists_compositionInjection Z I f g)).elim
   balance [ja_value_mono_l K]
 
 theoremₛ ja_large_step_l (kx : M.mem κ X) (big : ¬ M.CardinalLessOrEqual I X μ) :
     ∃ b Y, M.SuccessorOf b a ∧ Ja_value_d F b Y ∧ ∀ x, M.mem x Y → M.MemberSubset x κ → M.mem x X := by
-  obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K F b
+  haveₛ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨Y, ly⟩ := ja_value_exists_l K F b
   have ky := ja_value_trans_l K ly X (ja_value_mem_l K ab.predecessor_mem lx ly) κ kx
   have large := fun am => big (ja_cardinal_bound_l Z hw inf oa lx am)
   exact ⟨b, Y, ab, ly, by balance [ja_subsets_stable_l]⟩

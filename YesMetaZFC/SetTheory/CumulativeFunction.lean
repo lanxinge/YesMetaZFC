@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.Card.SmallBound
 import YesMetaZFC.SetTheory.Card.OrdinalImage
 import YesMetaZFC.SetTheory.InnerModel.Recursion.FunctionGraph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共尾度以下定义域的秩有界性
 
@@ -30,7 +31,7 @@ theoremₛ v_ordinal_height_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpret
   intro β ih
   apply (sat β).mpr
   intro V hV γ hγ hγV
-  obtain_dep ⟨η, W, hη, hW, sub⟩ := (ZF.v_unfold_l J hZF hV γ).mp hγV
+  haveₛ⟨η, W, hη, hW, sub⟩ := (ZF.v_unfold_l J hZF hV γ).mp hγV
   exact ordinal_down_l (ZF.modelsKP hZF) hγ (v_ordinal_l J hV)
     (fun x hx => (sat η).mp (ih η hη) W hW x (hγ.mem hx) (sub x hx)) hη
 
@@ -50,17 +51,17 @@ theoremₛ v_small_range_l {δ ν Z D F μ} (hcf : M.IsCofinality I ν δ)
     refine ⟨α, ?_, ⟨x, hx, hix, hα⟩, ?_⟩
     · balance [Iff.mp, rk_mem_l]
     · intro β hb
-      obtain_dep ⟨y, _, hiy, hb⟩ := hb
+      haveₛ⟨y, _, hiy, hb⟩ := hb
       exact rk_unique_l I hZF.1 hα (hf.1.2 i y x hiy hix ▸ hb)
   letₛ S := ⟪ranₛ(G)⟫
   have gs : M.IsSetFunctionFromTo I G D S := ⟨hg.1, hg.2.1, fun i hi =>
     (hg.2.2 i hi).imp fun α ha => ⟨(hS α).mpr ⟨i, ha.2⟩, ha.2⟩⟩
   have size := ordinal_image_bound_l I hZF (hcf.isCardinal.1.mem hμ) hD gs
     (fun α hα => ((hS α).mp hα).imp fun i hi => ⟨by chaseₛ, hi⟩)
-  obtain_dep ⟨γ, hγ, bound⟩ := (small_subset_bounded_l I hZF hcf
+  haveₛ⟨γ, hγ, bound⟩ := (small_subset_bounded_l I hZF hcf
     (fun α hα => ((hS α).mp hα).elim fun _ hi => by chaseₛ) hμ size).exists_bound
-  obtain_dep ⟨β, hβ, hγβ⟩ := hδ.2.2 γ hγ
-  obtain_dep ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
+  haveₛ⟨β, hβ, hγβ⟩ := hδ.2.2 γ hγ
+  haveₛ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
   have values i x (hix : Rd_entry_d i x F) : M.mem x C := by
     chaseₛ [hg] at i as ⟨α, _, hiα⟩
     chaseₛ as hx : Rk_d I x α
@@ -74,11 +75,11 @@ theoremₛ v_small_range_l {δ ν Z D F μ} (hcf : M.IsCofinality I ν δ)
 theoremₛ v_small_function_l .. (hcf hμ hD) (hDZ : M.mem D Z)
     (hZ hf) :
     ∃ C, M.mem C Z ∧ M.IsSetFunctionFromTo I F D C ∧ M.mem F Z := by
-  obtain_dep ⟨β,C,hβ,hc,fc⟩ := fillₛ v_small_range_l via []
+  haveₛ⟨β,C,hβ,hc,fc⟩ := v_small_range_l via []
   haveₛ hC := v_mem_l via []
   obtainₛ Q from hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
-  obtain_dep ⟨Y, hY, hDY, hCY⟩ := v_joint_bound_l I hZ hDZ hC
+  haveₛ⟨Y, hY, hDY, hCY⟩ := v_joint_bound_l I hZ hDZ hC
   exact ⟨C, hC, fc, v_relation_mem_l I hZ hδ hY fun p hp =>
     (fn0_of_function_l (modelsKP hZF) fc).1 p hp |>.elim fun i hi => hi.2.elim fun x hx =>
       ⟨i, hDY i hi.1, x, hCY x hx.1, hx.2⟩⟩

@@ -14,12 +14,12 @@ variable {M : Structure.{u}} {ω θ F T V R η L a W N j Ξ A E x : M.Domain}
 /-- 包含 club 的 θ 子集的并等于 θ。 -/
 theoremₛ dj_club_endpoint_l (ot : M.IsOrdinal θ) (club : Oc_club_filter_d θ F)
     (cl : Rd_closed_d W) (xw : M.mem x W) (xf : M.mem x F) : M.mem θ W := by
-  obtain_dep ⟨sub,D,cd,dx⟩ := (club x).mp xf
+  haveₛ⟨sub,D,cd,dx⟩ := (club x).mp xf
   apply cl .union x x x xw xw xw θ
   intro i
   constructor
   · intro it
-    obtain_dep ⟨y,yd,iy⟩ := cd.2 i it
+    haveₛ⟨y,yd,iy⟩ := cd.2 i it
     exact ⟨y,dx y yd,iy⟩
   · rintro ⟨y,yx,iy⟩
     balance [ot.transitive, sub]
@@ -41,23 +41,23 @@ private theoremₛ Dj_layer_lift_d.contains_club_l (tt : Rd_entry_d θ θ t.g) :
   apply ra_cut_iff_l.mpr
   intro z
   refine ⟨fun za => ⟨lift.sub z za,?_⟩,?_⟩
-  · obtain_dep ⟨s,f,fw,out⟩ := t.onto_l Z (lift.sub z za)
+  · haveₛ⟨s,f,fw,out⟩ := t.onto_l Z (lift.sub z za)
     let u : Dj_val_m s := ⟨f,z,fw,out⟩
     have low : M.MemberSubset z θ := by
       have both := s.win.inter_l Z (lift.mark s u) (u.subset_l Z tt)
-      obtain_dep ⟨i,iv,mark,sub⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) both
-      obtain_dep ⟨x,_,ix⟩ := u.row_l iv
+      haveₛ⟨i,iv,mark,sub⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) both
+      haveₛ⟨x,_,ix⟩ := u.row_l iv
       have xv := (old.1 x ((mark x ix).mpr za)).2
       exact (sub x ix).mp (st.ultra.base.bounds x xv)
-    obtain_dep ⟨H,ch,read⟩ := lift.decision_l C hw wt reg club st cut old inc et ce fix tt u low
+    haveₛ⟨H,ch,read⟩ := lift.decision_l C hw wt reg club st cut old inc et ce fix tt u low
     exact (club z).mpr ⟨low,H,ch,fun i ih => (read i ih).mpr za⟩
   · rintro ⟨zu,zf⟩
-    obtain_dep ⟨s,f,fw,out⟩ := t.onto_l Z zu
-    obtain_dep ⟨low,D,cd,dz⟩ := (club z).mp zf
+    haveₛ⟨s,f,fw,out⟩ := t.onto_l Z zu
+    haveₛ⟨low,D,cd,dz⟩ := (club z).mp zf
     let u : Dj_val_m s := ⟨f,z,fw,out⟩
-    obtain_dep ⟨H,ch,read⟩ := lift.decision_l C hw wt reg club st cut old inc et ce fix tt u low
-    obtain_dep ⟨P,cp,both⟩ := oc_inter_club_l I Z hw wt reg cd ch
-    obtain_dep ⟨i,ip,_⟩ := cp.2 ω wt
+    haveₛ⟨H,ch,read⟩ := lift.decision_l C hw wt reg club st cut old inc et ce fix tt u low
+    haveₛ⟨P,cp,both⟩ := oc_inter_club_l I Z hw wt reg cd ch
+    haveₛ⟨i,ip,_⟩ := cp.2 ω wt
     obtain ⟨id',ih⟩ := (both i).mp ip
     exact (read i ih).mp (dz i id')
 
@@ -70,14 +70,14 @@ theoremₛ Dj_layer_lift_d.club_l (tw : M.MemberSubset θ W) (sub : M.MemberSubs
   have last := t.height_l Z tw st et sub ce fix endpoint
   refine ⟨ra_cut_iff_l.mpr fun z => iff_of_false ?_ ?_,.inr ⟨first,last⟩⟩
   · intro za
-    obtain_dep ⟨s,f,fw,out⟩ := t.onto_l Z (lift.sub z za)
+    haveₛ⟨s,f,fw,out⟩ := t.onto_l Z (lift.sub z za)
     let u : Dj_val_m s := ⟨f,z,fw,out⟩
-    obtain_dep ⟨i,iv,hit⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) (lift.mark s u)
-    obtain_dep ⟨x,xw,ix⟩ := u.row_l iv
+    haveₛ⟨i,iv,hit⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) (lift.mark s u)
+    haveₛ⟨x,xw,ix⟩ := u.row_l iv
     have xf := (cut.1 x (old.1 x ((hit x ix).mpr za)).2).2
     exact endpoint (dj_club_endpoint_l st.ordinal club (ja_value_closed_l K t.family.ordinal t.family.level).1 xw xf)
   · rintro ⟨zu,zf⟩
-    obtain_dep ⟨_,ob,ly⟩ := lift.level
+    haveₛ⟨_,ob,ly⟩ := lift.level
     haveₛ tu := dj_club_endpoint_l via [st.ordinal, (ja_value_closed_l K ob ly).1]
     exact KP.mem_irrefl_d k θ ((last θ).mpr ⟨tu,st.ordinal⟩)
 

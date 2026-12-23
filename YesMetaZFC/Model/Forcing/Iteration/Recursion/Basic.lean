@@ -46,7 +46,7 @@ theoremₛ row_op_class_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ 
       ((row_op_s φ k).denote (row_op_env_l ρ ω e)) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro S _
-  obtain_dep ⟨c, hc, hu⟩ := row_op_total_l hZF (e := e) hω hRule S
+  haveₛ⟨c, hc, hu⟩ := row_op_total_l hZF (e := e) hω hRule S
   exact ⟨c, by balance [Iff.mpr, row_op_denote_l, hZF.1] ,
     fun c' h' => hu c' ((row_op_denote_l I hZF.1 φ ρ k ω e S c').mp h')⟩
 
@@ -71,8 +71,8 @@ theoremₛ row_iteration_unique_l (hZF) .. {φ} {ρ} {k ω e α F H F' H'}
     (h' : Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ α F' H') :
     F = F' ∧ H = H' := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨S, hHist, hS⟩ := h.2.2
-  obtain_dep ⟨S', hHist', hS'⟩ := h'.2.2
+  haveₛ⟨S, hHist, hS⟩ := h.2.2
+  haveₛ⟨S', hHist', hS'⟩ := h'.2.2
   have ho : (row_op_s φ k).denote (row_op_env_l ρ ω e) = Row_op_d I k ω e φ ρ :=
     funext fun S => funext fun c => propext (row_op_denote_l I hZF.1 φ ρ k ω e S c)
   have he := ZF.recursiveSequence_unique hZF I (row_op_env_l ρ ω e) (row_op_s φ k) (row_op_class_l hZF hω hRule)
@@ -89,13 +89,13 @@ theoremₛ row_iteration_step_l (hZF) .. {φ} {ρ} {k ω e α F H}
     Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ δ A C ∧
     Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ A C e B R := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨S, hh, hS⟩ := h.2.2
-  obtain_dep ⟨c, hδc, hbr⟩ := (fillₛ row_history_entry_l .. hS.1 hh δ B R).mp ⟨hB, hR⟩
+  haveₛ⟨S, hh, hS⟩ := h.2.2
+  haveₛ⟨c, hδc, hbr⟩ := (fillₛ row_history_entry_l .. hS.1 hh δ B R).mp ⟨hB, hR⟩
   have hδ := (hS.1.2.2 δ).mpr ⟨c, hδc⟩
-  obtain_dep ⟨T, ht, hc⟩ := hS.2 δ hδ c hδc
+  haveₛ⟨T, ht, hc⟩ := hS.2 δ hδ c hδc
   have hT := hS.restriction hδ ht
-  obtain_dep ⟨A, C, hg⟩ := row_recursive_good_l hZF hω h.1.empty hRule hT
-  obtain_dep ⟨D, V, hdv, ha, _⟩ := fillₛ row_op_extend_l via []
+  haveₛ⟨A, C, hg⟩ := row_recursive_good_l hZF hω h.1.empty hRule hT
+  haveₛ⟨D, V, hdv, ha, _⟩ := row_op_extend_l via []
   obtain ⟨hb, hr⟩ := kpair_injective_l M hbr hdv
   subst D; subst V
   exact_pack ⟨A, C, by balance [row_part_restrict_l, hZF.1, hh.1, hg.2.1.1] ,
@@ -111,7 +111,7 @@ theoremₛ row_iteration_limit_l (hZF) .. {φ} {ρ} {k ω b δ F G γ D V}
       M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) G' G γ ∧
       Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω b φ ρ γ F' G' ∧
       Row_limit_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω γ F' G' γ D V := by
-  obtain_dep ⟨F', G', hF, hG, hp, ha⟩ := fillₛ row_iteration_step_l via []
+  haveₛ⟨F', G', hF, hG, hp, ha⟩ := row_iteration_step_l via []
   rcases ha with ⟨⟨α, hα⟩, _⟩ | hl
   · have hu : M.IsUnionOf γ γ := fun x => ⟨hγ.2.2 x, fun ⟨y, hy, hxy⟩ => hγ.1.transitive y hy x hxy⟩
     exact (successor_not_union_l (hγ.1.mem hα.predecessor_mem) hα hu).elim
@@ -124,7 +124,7 @@ theoremₛ cohen_iteration_l (hZF k) (κ : M.Domain) .. (hα) :
       (⟨fun _ => κ, fun _ => κ⟩ : Env M 1) α F H := by
   letₛ ω := ⟪ωₛ[M]⟫
   letₛ e := ⟪∅[M]⟫
-  obtain_dep ⟨F, H, h⟩ := row_iteration_l hZF hω he (cohen_rule_l hZF hω k ⟨fun _ => κ, fun _ => κ⟩) hα
+  haveₛ⟨F, H, h⟩ := row_iteration_l hZF hω he (cohen_rule_l hZF hω k ⟨fun _ => κ, fun _ => κ⟩) hα
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

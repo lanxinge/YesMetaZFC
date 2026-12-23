@@ -23,7 +23,7 @@ theoremₛ wd_rows_exists_l (hZF : M.Models ZF) {δ X t F}
   refine ⟨G,fun p hp => ((read p).mp hp).1,fun n b hn => ?_⟩
   constructor
   · rintro ⟨p,q,hp,hpq,hqb⟩
-    obtain_dep ⟨hpX,r,i,c,D,hpr,hic,edge,hc⟩ := (read p).mp hp
+    haveₛ⟨hpX,r,i,c,D,hpr,hic,edge,hc⟩ := (read p).mp hp
     have hr := (kpair_injective_l M hpq hpr).2
     subst r
     obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M hqb hic
@@ -63,7 +63,7 @@ theoremₛ wd_row_image_l (hZF) {ω X A N B i t n K K' E E'}
     (trace : ∀ x, M.mem x E ↔ M.mem x K ∧ Wd_budget_d A t n x) :
     ∀ y, M.mem y E' ↔ M.mem y K' ∧ Wd_budget_d B t n y := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨_,_,_,_,hx,hy,j⟩ := emb
+  haveₛ⟨_,_,_,_,hx,hy,j⟩ := emb
   let nx : Nonempty {x // M.mem x X} := ⟨⟨t,by chaseₛ⟩⟩
   let ny : Nonempty {x // M.mem x N} := ⟨⟨t,by chaseₛ⟩⟩
   let φ : Formula 1 4 := .forallE (.iff (wd_pure_m (.mem .newest (.bound 1)))

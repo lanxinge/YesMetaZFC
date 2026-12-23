@@ -98,9 +98,9 @@ theoremₛ id_bounded_of_complete_l (hZF) {κ J}
   letₛ (point) F := ⟪ξ ∈ α ↦ s ∈ J | ∀ y, y ∈ s ↔ y = ξ⟫ using I with hF, read
   case value =>
     intro ξ hξ
-    obtain_dep ⟨s, hs, sing⟩ := hn ξ (hκ.transitive α hα ξ hξ)
+    haveₛ⟨s, hs, sing⟩ := hn ξ (hκ.transitive α hα ξ hξ)
     exact ⟨s, hs, sing, fun s' hs' => hZF.1.eq_of_same_members s s' fun y => (sing y).trans (hs' y).symm⟩
-  obtain_dep ⟨B, hBJ, hB⟩ := hc α F hα (fn0_of_function_l K hF)
+  haveₛ⟨B, hBJ, hB⟩ := hc α F hα (fn0_of_function_l K hF)
   apply hb.2.2.1 B α hBJ
   intro ξ hξ
   chaseₛ [hF] at ξ as ⟨s, _, hξs⟩
@@ -118,7 +118,7 @@ theoremₛ id_normal_total_iff_l (hZF) {κ J : M.Domain} :
       fun a ha => (hf.2.1 a (hS.1 a ha)).imp fun b hb => ⟨hb.1, (hR.2.2 a ha b hb.1).mpr hb.2⟩,
       fun a ha b _ c _ hab hac => hf.2.2 a (hS.1 a ha) b (hf.bound_l (lift hab)).2 c (hf.bound_l (lift hac)).2
         (lift hab) (lift hac)⟩
-    obtain_dep ⟨β, T, hβ, hT, fiber⟩ := hn S R hS hRS (fun ξ η hξ hξη => reg ξ η hξ (lift hξη))
+    haveₛ⟨β, T, hβ, hT, fiber⟩ := hn S R hS hRS (fun ξ η hξ hξη => reg ξ η hξ (lift hξη))
     exact ⟨β, T, hβ, hT, fun ξ => (fiber ξ).trans (and_congr_right fun hξ =>
       ⟨fun h => lift h, fun h => (hR.2.2 ξ hξ β hβ).mpr h⟩)⟩
   · intro hn S f hS hf reg
@@ -140,7 +140,7 @@ theoremₛ id_normal_total_iff_l (hZF) {κ J : M.Domain} :
       rcases ((read ξ η).mp h).2 with h' | h'
       · exact h'.2
       · balance [h'.1]
-    obtain_dep ⟨β, T, hβ, hT, fiber⟩ := hn S g hS (fn0_of_function_l K hg)
+    haveₛ⟨β, T, hβ, hT, fiber⟩ := hn S g hS (fn0_of_function_l K hg)
       (fun ξ η hξ hξη => reg ξ η hξ ((hgf hξ).mp hξη))
     exact ⟨β, T, hβ, hT, fun ξ => (fiber ξ).trans (and_congr_right fun hξ => hgf hξ)⟩
 
@@ -164,8 +164,8 @@ theoremₛ id_diagonal_union_l (hZF) {κ J F}
   case total =>
     intro ξ hξ
     letₛ S := ⟪α ∈ ξ | ∃ A, rd_entry0_sat_l(α, A, F) ∧ ξ ∈ A⟫
-    obtain_dep ⟨_, α, A, hαξ, haF, hξA⟩ := (hD ξ).mp hξ
-    obtain_dep ⟨γ, hγS, hmin⟩ := KP.mem_minimal_exists_d K ⟨α, (hS α).mpr ⟨hαξ, A, haF, hξA⟩⟩
+    haveₛ⟨_, α, A, hαξ, haF, hξA⟩ := (hD ξ).mp hξ
+    haveₛ⟨γ, hγS, hmin⟩ := KP.mem_minimal_exists_d K ⟨α, (hS α).mpr ⟨hαξ, A, haF, hξA⟩⟩
     exact ⟨γ, (hS γ).mp hγS, fun δ hδ hbad => hmin δ ((hS δ).mpr hbad) hδ⟩
   case unique =>
     intro ξ hξ α β hα hβ
@@ -177,7 +177,7 @@ theoremₛ id_diagonal_union_l (hZF) {κ J F}
     · exact (hα.2 β gt hβ.1).elim
   case bound =>
     balance via []
-  obtain_dep ⟨β, T, hβκ, hT, fiber⟩ := hn D f hDpos (fn0_of_function_l K hf)
+  haveₛ⟨β, T, hβκ, hT, fiber⟩ := hn D f hDpos (fn0_of_function_l K hf)
     (fun ξ η hξ hξη => ((read ξ η).mp hξη).2.1.1)
   chaseₛ [hF] at β as ⟨A, hAJ, hβA⟩
   apply hT.2

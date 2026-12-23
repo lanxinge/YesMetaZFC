@@ -32,13 +32,13 @@ theoremₛ Dj_basis_d.extract_l {ω θ A x} (hw : M.IsOmega ω) (ot : M.IsOrdina
     (h : Dj_basis_d k ω θ A) (hx : Dj_mouse_construct_d A x) : Dj_extract_d k ω θ A x := by
   refine ⟨hx, fun t ta => ⟨((h t).mp ta).run_l Z hw, fun i it => ?_⟩⟩
   have mouse := ((h t).mp ta).mouse_l
-  obtain_dep ⟨Y, V, D, X, U, b, code, move⟩ := mouse.target_l Z (ot.mem it)
-  obtain_dep ⟨_, _, _, c, m⟩ := mouse
+  haveₛ⟨Y, V, D, X, U, b, code, move⟩ := mouse.target_l Z (ot.mem it)
+  haveₛ⟨_, _, _, c, m⟩ := mouse
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code c
   refine ⟨D, X, U, b, Y, V, code, move, ?_⟩
   intro C P init bc γ gb ρ rt step q qc fin ord
   have small := (move.iterable_l Z m.2.1).initial_l Z init bc
-  obtain_dep ⟨_, _, _, _, _, _, _, cut⟩ := init
+  haveₛ⟨_, _, _, _, _, _, _, cut⟩ := init
   exact h.recover_l Z hw small (fun x xp => (cut.1 x xp).1) gb step rt qc fin ord
 
 section
@@ -55,8 +55,8 @@ theoremₛ rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
     ∃ c p : N.Domain, Dj_initial_d c p Y V ∧ c.val = C ∧ p.val = P := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
-  obtain_dep ⟨a, d, oa, od, ad, lc, ly, cut⟩ := init
-  obtain_dep ⟨u, ou, lu⟩ := st.level
+  haveₛ⟨a, d, oa, od, ad, lc, ly, cut⟩ := init
+  haveₛ⟨u, ou, lu⟩ := st.level
   have ou' := (rt_ordinal_iff_l tr ne k u).mp ou
   haveₛ lu' := lu.image_l via []
   have eq : d = u.val := by
@@ -71,8 +71,8 @@ theoremₛ rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
     · balance [tr u.val u.property]
     · exact (KP.mem_irrefl_d k u.val (sub _ gt)).elim
   let v : N.Domain := ⟨a, ab⟩
-  obtain_dep ⟨c, h⟩ := ja_value_exists_l L V v
-  obtain_dep ⟨p, g⟩ := ra_cut_exists_l l V c
+  haveₛ⟨c, h⟩ := ja_value_exists_l L V v
+  haveₛ⟨p, g⟩ := ra_cut_exists_l l V c
   haveₛ lev := h.image_l via []
   have ce : c.val = C := ja_value_unique_l K lev lc
   have pc : Ra_cut_d V.val c.val p.val := g.image_l e ei full
@@ -90,13 +90,13 @@ theoremₛ Dj_local_d.read_l {w θ A t i} {D X U b Y V C P γ ρ q s}
     (orig : Dj_origin_d k w.val b C P ρ q s) : M.mem s A.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
-  obtain_dep ⟨d, x, u, a, y, v, ⟨z, xu, dz⟩, it, recov⟩ := h
+  haveₛ⟨d, x, u, a, y, v, ⟨z, xu, dz⟩, it, recov⟩ := h
   have c : Rd_triple_d t.val d.val x.val u.val :=
     ⟨z.val, image_kpair_l e full xu, image_kpair_l e full dz⟩
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l c code
   have pub := it.image_l l k e ei full
   obtain ⟨rfl, rfl, rfl⟩ := pub.unique_l Z move
-  obtain_dep ⟨c, p, small, rfl, rfl⟩ := rt_dj_initial_l Z tr ne L it.stage_l init
+  haveₛ⟨c, p, small, rfl, rfl⟩ := rt_dj_initial_l Z tr ne L it.stage_l init
   let g : N.Domain := ⟨γ, tr a.val a.property γ gb⟩
   let r : N.Domain := ⟨ρ, tr θ.val θ.property ρ rt⟩
   let z' : N.Domain := ⟨q, tr c.val c.property q qc⟩

@@ -102,21 +102,21 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
   let r : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by closedₛ⟩
   let e : Lr_formula := ⟨2, dj_compress_m .newest (.bound 1), by closedₛ⟩
   let m : Lr_formula := ⟨3, set! (x y z) ⟪⌜Relative.ja_value_m⌝ₚ(x, y, z)⟫, by closedₛ⟩
-  obtain_dep ⟨P, basis⟩ := dj_basis_exists_l C hw h.ordinal
+  haveₛ⟨P, basis⟩ := dj_basis_exists_l C hw h.ordinal
   have card := h.cardinal_l Z hw inf.1.1
   let y : D.Domain := ⟨τ, dj_core_ordinal_l Z τ h.ordinal⟩
-  obtain_dep ⟨F, hf⟩ := ZF.h_exists_l J W card
+  haveₛ⟨F, hf⟩ := ZF.h_exists_l J W card
   have im := dj_core_inner_l Z ω
   have lim := (KP.kp_limit_image_l l k Subtype.val im.inj im.full (a := y)).mpr (h.limit_l Z hw inf)
   haveₛ dt := h.successor_below_l via []
   have df : M.mem δ F.val := ZF.h_ordinal_l J W lim hf (α := ⟨δ, dj_core_ordinal_l Z δ hd.1⟩) dt
-  obtain_dep ⟨R₂, low₂, add₂, chart⟩ := dj_chart_reserve_l C hw inf hd ⟨δ, df⟩ extra
-  obtain_dep ⟨R₁, low₁, incl, reserve⟩ := h.reserve_l C hw inf hd no low₂
-  obtain_dep ⟨R₀, low, sub, alt⟩ := dj_seed_reserve_l C hw hd inf low₁
+  haveₛ⟨R₂, low₂, add₂, chart⟩ := dj_chart_reserve_l C hw inf hd ⟨δ, df⟩ extra
+  haveₛ⟨R₁, low₁, incl, reserve⟩ := h.reserve_l C hw inf hd no low₂
+  haveₛ⟨R₀, low, sub, alt⟩ := dj_seed_reserve_l C hw hd inf low₁
   obtainₛ M₀, add := ⟪R₀ ∪ {P}⟫
-  obtain_dep ⟨c, κ, η, σ, B, j, A, Q, U, cd, g, prepared, sq, u, cover, hit, sc, wide, kind, cases', next⟩ :=
-    (fillₛ h.window_l via [ZF.infinite_insert_l I Z hw inf low add, p :: r :: e :: m :: Φ])
-  obtain_dep ⟨S, sp⟩ := hit P ((add P).mpr (.inr rfl))
+  haveₛ⟨c, κ, η, σ, B, j, A, Q, U, cd, g, prepared, sq, u, cover, hit, sc, wide, kind, cases', next⟩ :=
+    h.window_l via [ZF.infinite_insert_l I Z hw inf low add, p :: r :: e :: m :: Φ]
+  haveₛ⟨S, sp⟩ := hit P ((add P).mpr (.inr rfl))
   have span := dj_span_l C hw g.toLr_map_d (List.mem_cons_self ..)
     (List.mem_cons_of_mem _ (List.mem_cons_self ..))
     basis (h.limit_l Z hw inf) sp g.image
@@ -133,18 +133,18 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
   have level : m ∈ p :: r :: e :: m :: Φ := by simp
   have small := g.restrict_l (Ψ := Φ) (fun _ ha => List.mem_cons_of_mem _
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha))))
-  obtain_dep ⟨E₀, ef₀, ce, sub₀, part⟩ := g.pull_region_l Z hw rfl card hf
+  haveₛ⟨E₀, ef₀, ce, sub₀, part⟩ := g.pull_region_l Z hw rfl card hf
   have ke := (g.toLr_map_d.mem_l Z hw g.move ef₀).mpr df
   have tf : M.TransitiveSet F.val := by
     intro x xf y yx
-    obtain_dep ⟨T, i, it, tr, xt, size⟩ := (dj_region_l Z hw hf x).mp xf
+    haveₛ⟨T, i, it, tr, xt, size⟩ := (dj_region_l Z hw hf x).mp xf
     exact (dj_region_l Z hw hf y).mpr ⟨T, i, it, tr, tr x xt y yx, size⟩
   have te : M.TransitiveSet E₀ := by
     intro x xe y yx
     have m := g.toLr_map_d
     have xb := g.subLevel x (sub₀ x xe)
-    obtain_dep ⟨u, xu⟩ := m.value_l xb
-    obtain_dep ⟨v, yv⟩ := m.value_l (g.trans x xb y yx)
+    haveₛ⟨u, xu⟩ := m.value_l xb
+    haveₛ⟨v, yv⟩ := m.value_l (g.trans x xb y yx)
     exact (m.mem_l Z hw yv ef₀).mpr (tf u ((m.mem_l Z hw xu ef₀).mp xe)
       v ((m.mem_l Z hw yv xu).mp yx))
   have elem := chart.elementary_l C hw g.toDj_hull_map_d reach ef₀ ⟨κ, ke⟩
@@ -159,7 +159,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
     have wv : M.mem ω v.val := mv.elim (fun eq => eq ▸ wm)
       (fun lt => (g.limit.1.mem vk).transitive μ lt ω wm)
     obtainₛ W, prod := ⟪v.val ×ₖ v.val⟫
-    obtain_dep ⟨x, cx, xv, out⟩ := miss
+    haveₛ⟨x, cx, xv, out⟩ := miss
     have local' := g.local_gap_l C hw level hd rfl card wv cv nv ve g.upper fix choice basis sp span read prod
       ⟨x, cx, .inl xv, out⟩
     exact .inl ⟨v, vk, cv, nv, mv, prior, fix, g.miss_order_l Z hw hd rfl card vk nv, local', x, cx, xv, out⟩
@@ -168,7 +168,7 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
   refine .inr ⟨ld, ⟨_, rfl, lk⟩, prior, fix, ?_⟩
   by_cases missing : Dj_missing_d k ω κ Q A
   · let v : D.Domain := ⟨κ, dj_core_ordinal_l Z κ g.limit.1⟩
-    obtain_dep ⟨d, nv⟩ := ZF.exists_hartogsNumber W J v
+    haveₛ⟨d, nv⟩ := ZF.exists_hartogsNumber W J v
     have kd := (nv.2 v lk.1.1).mpr (ZF.exists_inclusionInjection W J (fun _ p => p))
     have local' := g.local_gap_l C hw level hd rfl card wk lk.1 nv g.above kd fix choice basis sp span read sq missing
     exact .inl ⟨missing, v, d, c, rfl, nv, cd, local',
@@ -177,19 +177,19 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
     Classical.byContradiction fun miss => missing ⟨p, cp, loc, miss⟩
   have amen := g.amen_l Z hw u sq agree
   have reg := g.regular_l Z hw sq agree
-  obtain_dep ⟨t, r, ts, rk, nr⟩ := next agree
+  haveₛ⟨t, r, ts, rk, nr⟩ := next agree
   let d : D.Domain := ⟨κ, dj_core_ordinal_l Z κ g.limit.1⟩
   have eq : r = d := Subtype.ext rk
   have n : D.IsHartogsNumber J t d := eq ▸ nr
   refine .inr ⟨agree, amen, d, t, rfl, reg, n, ?_⟩
-  obtain_dep ⟨E, he⟩ := ZF.h_exists_l J W (n.isCardinal W J)
+  haveₛ⟨E, he⟩ := ZF.h_exists_l J W (n.isCardinal W J)
   have at_top (ct : c.val = τ) (se : σ = η) :
       t.val = η ∧ D.IsHartogsNumber J y ⟨δ, dj_core_ordinal_l Z δ hd.1⟩ ∧
         ∃ E F : D.Domain, H_d J t E ∧ H_d J y F ∧ Rd_entry_d E.val F.val j ∧ M.MemberSubset E.val A :=
     ⟨ts.trans se, (show c = y from Subtype.ext ct) ▸ cd, E, F, he, hf,
       g.successor_region_l Z hw rfl card (ts.trans se) rfl n sq agree hf he⟩
   have normal := g.toDj_hull_map_d.normal_l Z hw u
-  obtain_dep ⟨a,H,V,br⟩ := normal.break_l C hw wk sq
+  haveₛ⟨a,H,V,br⟩ := normal.break_l C hw wk sq
     (fun x cx kind => g.subLevel x (agree x cx kind)) amen no
   have vu : M.MemberSubset V U := fun x hx => (br.cut.1 x hx).2
   have known x hx := br.old x (br.cut.1 x hx).1 (.inl (br.stage.ultra.base.bounds x hx))
@@ -205,11 +205,11 @@ theoremₛ Dj_failure_d.reduce_l {R} (inf : M.IsInfiniteCardinal I ω μ) (wm : 
     (r.cc_l Z hw g pre wide agree u vu
       (fun x hx => agree x (known x hx) (.inl (br.stage.ultra.base.bounds x hx)))))
   have unclosed := sep.unclosed_l C hd (ZFC.hartogs_regular_l I C hw inf hd) inf.1.1
-  obtain_dep ⟨f, esc⟩ := g.escape_l Z hw u sq agree wide vu cc
+  haveₛ⟨f, esc⟩ := g.escape_l Z hw u sq agree wide vu cc
   refine ⟨top, narrow, nt, unclosed, sep, a, H, V, f, br, esc, ?_⟩
   rcases (fillₛ br.last_or_lower_l via [g]) with last | all
-  · obtain_dep ⟨x, _, xv, out, _⟩ := last.2.2.1
-    obtain_dep ⟨i, T, fixed⟩ := (fillₛ g.lower_or_seed_l via []).resolve_left (fun low =>
+  · haveₛ⟨x, _, xv, out, _⟩ := last.2.2.1
+    haveₛ⟨i, T, fixed⟩ := (fillₛ g.lower_or_seed_l via []).resolve_left (fun low =>
       out (low x (br.stage.ultra.base.bounds x xv) (known x xv)))
     have ef := (g.successor_region_l Z hw rfl card top.1 rfl n sq agree hf he).1
     have layers := g.seed_transfer_l C hw hd wk (n.isCardinal W J) top.1 he ef level fixed

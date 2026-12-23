@@ -31,7 +31,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
   let E := extension_l M hZF B R z G
   haveₛ hE := preserves_zf_l via []
   obtain ⟨γ,name⟩ := gname_exists_l hZF (generic.proper b hb).1
-  obtain_dep ⟨U,value⟩ := name_value_l (R := R) (z := z) (U := G) name.1
+  haveₛ⟨U,value⟩ := name_value_l (R := R) (z := z) (U := G) name.1
   have accepted := gname_value_l hZF O generic name value e checks
   have row p (hp : G p) y : Entry_d E (e i) y (e p) ↔ ∃ s, Entry_d M i s p ∧ e s = y := by
     apply (image_entries_l e full (blocks p hp).1 (e i) y).trans
@@ -51,8 +51,8 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
   have mem x : E.mem x f ↔ ∃ p, G p ∧ ∃ s a, Entry_d M i s p ∧ M.mem a s ∧ e a = x := by
     constructor
     · intro hx
-      obtain_dep ⟨s,hs,hxs⟩ := (union x).mp hx
-      obtain_dep ⟨p,hp,ps⟩ := (members s).mp hs
+      haveₛ⟨s,hs,hxs⟩ := (union x).mp hx
+      haveₛ⟨p,hp,ps⟩ := (members s).mp hs
       balance via [(accepted p).mp hp]
     · rintro ⟨p,hp,s,a,is,ha,rfl⟩
       exact (union (e a)).mpr ⟨e s,(members (e s)).mpr ⟨e p,
@@ -62,23 +62,23 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
       Entry_d M i s p ∧ Entry_d M a c s ∧ e a = x ∧ e c = y := by
     constructor
     · rintro ⟨v,pair,hv⟩
-      obtain_dep ⟨p,hp,s,v,is,vs,rfl⟩ := (mem v).mp hv
-      obtain_dep ⟨a,c,ac⟩ := (pfn p hp s is).1.1 v vs
+      haveₛ⟨p,hp,s,v,is,vs,rfl⟩ := (mem v).mp hv
+      haveₛ⟨a,c,ac⟩ := (pfn p hp s is).1.1 v vs
       balance via [kpair_injective_l E (image_kpair_l e full ac) pair]
     · rintro ⟨p,hp,s,a,c,is,⟨v,ac,hv⟩,rfl,rfl⟩
       exact ⟨e v,image_kpair_l e full ac,(mem (e v)).mpr ⟨p,hp,s,v,is,hv,rfl⟩⟩
   refine ⟨f,⟨⟨?_,?_⟩,?_,?_⟩,graph⟩
   · intro v hv
-    obtain_dep ⟨p,hp,s,a,is,ha,rfl⟩ := (mem v).mp hv
-    obtain_dep ⟨x,y,xy⟩ := (pfn p hp s is).1.1 a ha
+    haveₛ⟨p,hp,s,a,is,ha,rfl⟩ := (mem v).mp hv
+    haveₛ⟨x,y,xy⟩ := (pfn p hp s is).1.1 a ha
     exact ⟨e x,e y,image_kpair_l e full xy⟩
   · intro x y z xy xz
-    obtain_dep ⟨p,hp,s,a,c,is,ac,ax,cy⟩ := (graph x y).mp xy
-    obtain_dep ⟨q,hq,t,d,v,it,dv,dx,vz⟩ := (graph x z).mp xz
+    haveₛ⟨p,hp,s,a,c,is,ac,ax,cy⟩ := (graph x y).mp xy
+    haveₛ⟨q,hq,t,d,v,it,dv,dx,vz⟩ := (graph x z).mp xz
     have eq := inj (ax.trans dx.symm)
     subst d
-    obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
-    obtain_dep ⟨w,iw⟩ := rows r hr
+    haveₛ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
+    haveₛ⟨w,iw⟩ := rows r hr
     have lift {s a c} (sub : M.MemberSubset s w) (edge : Entry_d M a c s) : Entry_d M a c w :=
       edge.elim fun v h => ⟨v,h.1,sub v h.2⟩
     have eq := (pfn r hr w iw).1.2 a c v (lift (mono r p rp w s iw is) ac) (lift (mono r q rq w t iw it) dv)
@@ -87,14 +87,14 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
     constructor
     · intro hx
       obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
-      obtain_dep ⟨p,hp,s,c,is,ac⟩ := input a ha
+      haveₛ⟨p,hp,s,c,is,ac⟩ := input a ha
       exact ⟨e c,(graph (e a) (e c)).mpr ⟨p,hp,s,a,c,is,ac,rfl,rfl⟩⟩
     · rintro ⟨y,xy⟩
-      obtain_dep ⟨p,hp,s,a,c,is,ac,rfl,_⟩ := (graph x y).mp xy
+      haveₛ⟨p,hp,s,a,c,is,ac,rfl,_⟩ := (graph x y).mp xy
       balance [Iff.mpr, image_member_l, ((pfn p hp s is).2 a c ac).1]
   · intro x hx
     obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
-    obtain_dep ⟨p,hp,s,c,is,ac⟩ := input a ha
+    haveₛ⟨p,hp,s,c,is,ac⟩ := input a ha
     exact ⟨e c,(image_member_l e inj full).mpr ((pfn p hp s is).2 a c ac).2,
       (graph (e a) (e c)).mpr ⟨p,hp,s,a,c,is,ac,rfl,rfl⟩⟩
 

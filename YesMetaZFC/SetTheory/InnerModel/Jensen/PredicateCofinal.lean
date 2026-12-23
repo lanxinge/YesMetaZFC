@@ -24,21 +24,21 @@ variable {X A Y B j : M.Domain}
 theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) {P} (lx : Ra_level_d P X)
     (co : Ra_cofinal_d Y j) (L : List M.Domain) (hL : ∀ y ∈ L, M.mem y Y) (ne : ∃ y, M.mem y Y) :
     ∃ U V, Rd_entry_d U V j ∧ M.TransitiveSet U ∧ M.TransitiveSet V ∧ ∀ y ∈ L, M.mem y V := by
-  obtain_dep ⟨a,oa,hx⟩ := lx
+  haveₛ⟨a,oa,hx⟩ := lx
   have cl := (ja_value_closed_l K oa hx).1
   induction L with
   | nil =>
-    obtain_dep ⟨y,yy⟩ := ne
-    obtain_dep ⟨x,z,xz,_⟩ := co y yy
-    obtain_dep ⟨U,ux,tu,_⟩ := ja_transitive_enclosure_l Z hx (f.inject.1.input_mem_of_pairMember xz)
+    haveₛ⟨y,yy⟩ := ne
+    haveₛ⟨x,z,xz,_⟩ := co y yy
+    haveₛ⟨U,ux,tu,_⟩ := ja_transitive_enclosure_l Z hx (f.inject.1.input_mem_of_pairMember xz)
     chaseₛ [f.inject] at U as ⟨V,_,uv⟩
     exact ⟨U,V,uv,tu,f.transitive uv tu,fun _ h => (List.not_mem_nil h).elim⟩
   | cons y L ih =>
-    obtain_dep ⟨U,V,uv,_,_,old⟩ := ih (fun z hz => hL z (List.mem_cons_of_mem _ hz))
-    obtain_dep ⟨W,D,wd,yd⟩ := co y (hL y (List.mem_cons_self ..))
+    haveₛ⟨U,V,uv,_,_,old⟩ := ih (fun z hz => hL z (List.mem_cons_of_mem _ hz))
+    haveₛ⟨W,D,wd,yd⟩ := co y (hL y (List.mem_cons_self ..))
     have get x (xx : M.mem x X) := ja_transitive_enclosure_l Z hx xx
-    obtain_dep ⟨B,bx,tb,ub⟩ := get U (by chaseₛ [f.inject.1])
-    obtain_dep ⟨P,px,tp,sub,all⟩ := rd_finite_enclosed_l k cl bx tb [W] fun z hz =>
+    haveₛ⟨B,bx,tb,ub⟩ := get U (by chaseₛ [f.inject.1])
+    haveₛ⟨P,px,tp,sub,all⟩ := rd_finite_enclosed_l k cl bx tb [W] fun z hz =>
       get z ((List.mem_singleton.mp hz).symm ▸ f.inject.1.input_mem_of_pairMember wd)
     chaseₛ [f.inject] at P as ⟨Q,_,pq⟩
     have tq := f.transitive pq tp
@@ -50,7 +50,7 @@ theoremₛ cover_l (f : Ra_fin_map_d k X A Y B j) {P} (lx : Ra_level_d P X)
 theoremₛ sigma1_l {c R d S P} (f lx) (cl : Ra_closed_d A X) (ty : M.TransitiveSet Y) (co)
     (sx : Spred_d I c X A R) (sy : Spred_d I d Y B S) :
     Spred_s1map_d I c R d S j sx.1 sy.1 := by
-  obtain_dep ⟨a, oa, hx⟩ := lx
+  haveₛ⟨a, oa, hx⟩ := lx
   have tx := ja_value_trans_l K hx
   have g := f.s0_l Z ⟨a, oa, hx⟩ cl ty sx sy
   refine ⟨f.inject, ?_⟩
@@ -63,7 +63,7 @@ theoremₛ sigma1_l {c R d S P} (f lx) (cl : Ra_closed_d A X) (ty : M.Transitive
   obtain ⟨q, dq, cq, read⟩ := pr_trace_sigma_l I dp cp r u t rfl rfl
   obtain ⟨L, hit⟩ := (read k sy ty η).2 h
   let D : List {y // M.mem y Y} := List.append (List.ofFn η.bound) L
-  obtain_dep ⟨U, V, uv, tu, tv, all⟩ :=
+  haveₛ⟨U, V, uv, tu, tv, all⟩ :=
     f.cover_l Z ⟨a, oa, hx⟩ co (D.map Subtype.val) (by
       intro y yy
       obtain ⟨v, _, rfl⟩ := List.mem_map.mp yy
@@ -72,7 +72,7 @@ theoremₛ sigma1_l {c R d S P} (f lx) (cl : Ra_closed_d A X) (ty : M.Transitive
   have into i := mem (η.bound i) (List.mem_append_left _ (List.mem_ofFn.mpr ⟨i, rfl⟩))
   chaseₛ as ux : M.mem U X
   chaseₛ as vy : M.mem V Y
-  obtain_dep ⟨P, cut⟩ := ra_cut_exists_l k A U
+  haveₛ⟨P, cut⟩ := ra_cut_exists_l k A U
   chaseₛ [f.inject, (cl.2 U ux P cut)] at P as ⟨Q, _, pq⟩
   let ξ : Env M (n+2) := ⟨Fin.cases U (Fin.cases P (fun i => (ρ.bound i).val)), fun _ => U⟩
   let ζ : Env M (n+2) := ⟨Fin.cases V (Fin.cases Q (fun i => (η.bound i).val)), fun _ => V⟩

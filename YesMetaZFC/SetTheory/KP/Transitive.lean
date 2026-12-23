@@ -38,11 +38,11 @@ theoremₛ transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
   letₛ U := ⟪⋃D⟫
   have hu : M.TransitiveSet U := by
     rintro a ha b hb
-    obtain_dep ⟨T, hT, ha⟩ := (hU a).mp ha
+    haveₛ⟨T, hT, ha⟩ := (hU a).mp ha
     exact (hU b).mpr ⟨T, hT, ((hD T).mp hT).2 a ha b hb⟩
   have hy : M.MemberSubset y U := by
     intro z hz
-    obtain_dep ⟨T, hT, hzT⟩ := hC z hz
+    haveₛ⟨T, hT, hzT⟩ := hC z hz
     obtain ⟨ht, hzT⟩ := (hψ z T).mp hzT
     exact (hU z).mpr ⟨T, (hD T).mpr ⟨hT, ht⟩, hzT⟩
   obtainₛ T, hT := ⟪U ∪ {y}⟫

@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.CumulativeFunction
 import YesMetaZFC.Model.SetTheory.Source.Relation
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 塌缩存在句子的源模型闭包与初等保持
 
@@ -42,10 +43,10 @@ theoremₛ sc_wf_relative_l (hE : Extensional M) {X} (hX : M.TransitiveSet X)
     ⟨fun h a ha => h ⟨a, hX Y.val Y.property a ha⟩ ha, fun h a ha => h a.val ha⟩
   constructor
   · intro hw Y hY hs ⟨a, ha⟩
-    obtain_dep ⟨b, hb, hm⟩ := hw ⟨Y, hY⟩ ((sub ⟨Y, hY⟩).mpr hs) ⟨⟨a, hX Y hY a ha⟩, ha⟩
+    haveₛ⟨b, hb, hm⟩ := hw ⟨Y, hY⟩ ((sub ⟨Y, hY⟩).mpr hs) ⟨⟨a, hX Y hY a ha⟩, ha⟩
     exact ⟨b.val, hb, fun c hc hr => hm ⟨c, hX Y hY c hc⟩ hc ((en _ b).mpr hr)⟩
   · intro hw Y hs ⟨a, ha⟩
-    obtain_dep ⟨b, hb, hm⟩ := hw Y.val Y.property ((sub Y).mp hs) ⟨a.val, ha⟩
+    haveₛ⟨b, hb, hm⟩ := hw Y.val Y.property ((sub Y).mp hs) ⟨a.val, ha⟩
     exact ⟨⟨b, hX Y.val Y.property b hb⟩, hb, fun c hc hr => hm c.val hc ((en c _).mp hr)⟩
 
 theoremₛ sc_collapse_sat_l (hKP : M.Models KP) .. (hX hn) (ρ : Env (rt_model_l X hn) 0) :
@@ -66,10 +67,10 @@ theoremₛ sc_collapse_sat_l (hKP : M.Models KP) .. (hX hn) (ρ : Env (rt_model_
     Formula.satisfies_exists_iff, sc_small_sat_l hKP hX hn, wf, ext, cert]
   constructor
   · intro h A R hA hR small hw he
-    obtain_dep ⟨B, F, hf⟩ := h ⟨A, hA⟩ ⟨R, hR⟩ small hw he
+    haveₛ⟨B, F, hf⟩ := h ⟨A, hA⟩ ⟨R, hR⟩ small hw he
     exact ⟨B.val, F.val, B.property, F.property, hf⟩
   · intro h A R small hw he
-    obtain_dep ⟨B, F, hB, hF, hf⟩ := h A.val R.val A.property R.property small hw he
+    haveₛ⟨B, F, hB, hF, hf⟩ := h A.val R.val A.property R.property small hw he
     exact ⟨⟨B, hB⟩, ⟨F, hF⟩, hf⟩
 
 /-- 实际传递隶属实例读取原关系中的小坍塌句子。 -/
@@ -96,7 +97,7 @@ theoremₛ sc_h_collapse_l (hZFC : M.Models ZFC) {ω χ H}
     Sc_collapse_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) H R := by
   apply (sc_collapse_mem_l _ (ZF.modelsKP (ZFC.models_zf_l hZFC)) (ZF.h_transitive_l _ (ZFC.models_zf_l hZFC) hH) model).mpr
   intro A T hA _ _ hw he
-  obtain_dep ⟨B, F, hB, hF, iso⟩ := ZFC.h_collapse_l hZFC hω hχ hωχ hH hA
+  haveₛ⟨B, F, hB, hF, iso⟩ := ZFC.h_collapse_l hZFC hω hχ hωχ hH hA
     (fun Y hs => hw Y (ZF.h_subsets_l _ (ZFC.models_zf_l hZFC) hχ.isLimitOrdinal hH hA Y hs) hs)
   balance [iso.iso_l, ZFC.models_zf_l]
 
@@ -108,14 +109,14 @@ theoremₛ sc_v_collapse_l (hZF : M.Models ZF) {δ V}
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (sc_collapse_mem_l I (ZF.modelsKP hZF) (v_transitive_l I hV) model).mpr
   intro A T hA _ small hw he
-  obtain_dep ⟨B, F, iso⟩ := wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
-  obtain_dep ⟨μ, f, hμ, _, idx⟩ := small
+  haveₛ⟨B, F, iso⟩ := wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
+  haveₛ⟨μ, f, hμ, _, idx⟩ := small
   obtainₛ g from idx.bound_l (ZF.modelsKP hZF)
   letₛ q := ⟪invₛ(F)⟫ via (iso.bijection_l (ZF.modelsKP hZF))
-  obtain_dep ⟨T, ν, tc, hν, size⟩ := ZF.hmem_of_subset_l I hZF hl iso.transitive (fun _ h => h)
+  haveₛ⟨T, ν, tc, hν, size⟩ := ZF.hmem_of_subset_l I hZF hl iso.transitive (fun _ h => h)
     (ZF.v_ordinal_height_l hZF hV idx.ordinal hμ) (ZF.exists_compositionInjection hZF I hq.1 hg)
   have hB := ZF.rk_transitive_bound_l I hZF tc.1 hδ hν size hV B tc.2.1
-  obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV hA hB
+  haveₛ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV hA hB
   exact ⟨B, F, hB, v_relation_mem_l I hV hl hY (fun p hp =>
     (iso.function.1 p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, hAY a ha.1, b, hBY b hb.1, hb.2⟩), iso⟩
 
@@ -160,8 +161,8 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
     (hB : M.TransitiveSet B) (he : Fn0_d A B e) (onto : ∀ x, M.mem x B → ∃ a, M.mem a A ∧ Rd_entry_d a x e)
     (member : ∀ a b x y, Rd_entry_d a x e → Rd_entry_d b y e → (Rd_entry_d a b Q ↔ M.mem x y)) :
     M.mem B X ∧ M.mem e X := by
-  obtain_dep ⟨q, _, hq, _, hqf, qs⟩ := sc_fiber_function_l hZF hω hX hm theory hA hQ
-  obtain_dep ⟨C, hC, range⟩ := sc_range_source_l hZF hω hX hm theory hq
+  haveₛ⟨q, _, hq, _, hqf, qs⟩ := sc_fiber_function_l hZF hω hX hm theory hA hQ
+  haveₛ⟨C, hC, range⟩ := sc_range_source_l hZF hω hX hm theory hq
   have hqf := hqf.retarget_l (fun a E ha => (range E).mpr ⟨a, ha⟩)
   have qonto E (hE : M.mem E C) : ∃ a, M.mem a A ∧ Rd_entry_d a E q := by
     obtainₛ a from (range E).mp hE
@@ -176,7 +177,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
       intro z
       have forward a b E H x y (left : Rd_fiber_d Q a E) (right : Rd_fiber_d Q b H)
           (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) (eq : E = H) (hz : M.mem z x) : M.mem z y := by
-        obtain_dep ⟨u, _, huz⟩ := onto z (hB x (he.bound_l hx).2 z hz)
+        haveₛ⟨u, _, huz⟩ := onto z (hB x (he.bound_l hx).2 z hz)
         exact (member u b z y huz hy).mp ((right u).mp (eq ▸ (left u).mpr ((member u a z x huz hx).mpr hz)))
       exact ⟨by balance [forward] , by balance [forward, eq.symm]⟩
     · intro eq
@@ -190,7 +191,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
   obtainₛ (point) g, hg, gs := ⟪E ∈ C ↦ x ∈ B | ∃ a ∈ A, Rd_entry_d(a, E, q) ∧ Rd_entry_d(a, x, e)⟫ using I
   case value =>
     intro E hE
-    obtain_dep ⟨a, ha, haE⟩ := qonto E hE
+    haveₛ⟨a, ha, haE⟩ := qonto E hE
     chaseₛ [he] at a as ⟨x, _, hax⟩
     refine ⟨x, (he.bound_l hax).2, ⟨a, ha, haE, hax⟩, ?_⟩
     balance via []
@@ -202,7 +203,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
   have sat' E H : ψ.denote η E H ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧
       Rd_entry_d a E q ∧ Rd_entry_d b H q ∧ Rd_entry_d a b Q := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨S, hS, _, ss⟩ := sc_relation_source_l hZF hω hX hm theory ψ
+  haveₛ⟨S, hS, _, ss⟩ := sc_relation_source_l hZF hω hX hm theory ψ
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
@@ -213,7 +214,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
     · balance via []
     · chaseₛ
   haveₛ small' := sc_small_image_l via []
-  obtain_dep ⟨B', g', hB', hg', iso'⟩ := collapse.collapse_l I (ZF.modelsKP hZF) hX hm hC hS small' (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
+  haveₛ⟨B', g', hB', hg', iso'⟩ := collapse.collapse_l I (ZF.modelsKP hZF) hX hm hC hS small' (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
   have eB := iso'.unique_l hZF iso
   have eg := iso'.graph_unique_l hZF iso
   subst B' g'
@@ -222,7 +223,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
     code := closedₛ set! (y x z u v) ⟪∃ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, z)⟫ }
   have comp a x : χ.denote ξ a x ↔ ∃ E, M.mem E C ∧ Rd_entry_d a E q ∧ Rd_entry_d E x g := by
     simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨f, hf, fn, fs⟩ := sc_uniform_source_l hZF hω hX hm theory χ
+  haveₛ⟨f, hf, fn, fs⟩ := sc_uniform_source_l hZF hω hX hm theory χ
     (by
       simp only [schema_read, χ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ (by rowₛ) hA hB' (fun a ha => by

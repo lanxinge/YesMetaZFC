@@ -54,31 +54,30 @@ theoremₛ eg_h_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I μ)
   have sub : M.MemberSubset E' W₀ := fun x h =>
     ((top _).mp h).elim (dw x) (fun eq => eq.symm ▸ ZF.h_ordinal_l I Z lim hh mc)
   have size := (small.insert_l I Z hw add).insert_l I Z hw top
-  obtain_dep ⟨T,Q,L,U',chain,st,cf⟩ := fillₛ lr_h_stations_l via [wt, hh, bw, (top μ).mpr (.inr rfl)]
+  haveₛ⟨T,Q,L,U',chain,st,cf⟩ := lr_h_stations_l via [wt, hh, bw, (top μ).mpr (.inr rfl)]
   refine ⟨E',T,Q,L,U',fun x h => (top x).mpr (.inl ((add x).mpr (.inl h))),chain,st,cf,?_⟩
   intro U stat uu
   have sel : Lr_stations_d k ω μ W₀ B L U :=
     ⟨stat,fun i h => st.atStage i (uu _ h),fun i h => st.realize i (uu _ h)⟩
-  obtain_dep ⟨j,ju,acc⟩ := stat.self_acc_l Z hw wm reg
-  obtain_dep ⟨H,N,A,σ,right,cn,_⟩ := sel.realize j ju
+  haveₛ⟨j,ju,acc⟩ := stat.self_acc_l Z hw wm reg
+  haveₛ⟨H,N,A,σ,right,cn,_⟩ := sel.realize j ju
   have jm := stat.1 j ju
   have eh := (chain.closed_l Z jm right.1 (acc.limit_l (reg.isCardinal.1.mem jm)) hw).1
   have ah := eh α ((top _).mpr (.inl ((add _).mpr (.inr rfl))))
   refine ⟨j,H,N,A,σ,ju,acc,right,cn,eh,sel,?_⟩
   intro ζ θ zh th lz zt card num
-  obtain_dep ⟨ta,_,W,lw,ht,local',old⟩ := card.successor_level_l Z hw lz oa ly zt num ok
+  haveₛ⟨ta,_,W,lw,ht,local',old⟩ := card.successor_level_l Z hw lz oa ly zt num ok
   have za := oa.transitive θ ta _ zt
   have wa : M.MemberSubset ω α := fun i iw => oa.transitive ζ za _ (hw.subset_limitOrdinal k lz i iw)
   haveₛ yw := ja_h_mem_l via []
-  obtain_dep ⟨d,b,V,β,X,_,dz,bt,vw,ld,db,lb,lv,hv,sz,lt,ba,xy,cut,_⟩ :=
-    (fillₛ right.cut_l via [Z])
+  haveₛ⟨d,b,V,β,X,_,dz,bt,vw,ld,db,lb,lv,hv,sz,lt,ba,xy,cut,_⟩ := right.cut_l via [Z]
   have tn := right.2.1.1
   have e := spred_s1_of_emb_l I Z hw right.2.2.1
   have map := e.bounded_l k tn tw
-  obtain_dep ⟨_,_,_,_,sn,sw,arrow⟩ := e
+  haveₛ⟨_,_,_,_,sn,sw,arrow⟩ := e
   haveₛ fin := arrow.s0_l.fin_map_l via [sw]
-  obtain_dep ⟨_,_,_,_,_,law⟩ := map.history_l Z fin tn cn cut.ordinal cut.level ba xy
-  obtain_dep ⟨π,S,F,ρ,T₀,branch⟩ := fillₛ eg_second_l via [chain.seq]
+  haveₛ⟨_,_,_,_,_,law⟩ := map.history_l Z fin tn cn cut.ordinal cut.level ba xy
+  haveₛ⟨π,S,F,ρ,T₀,branch⟩ := eg_second_l via [chain.seq]
   balance [law.mpr]
 
 end YesMetaZFC.SetTheory.LargeCardinal

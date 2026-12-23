@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 谓词所取的纤维指标
 
@@ -16,8 +17,8 @@ theoremₛ ja_measured_fibers_l (Z : M.Models ZF) {U a X D R}
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
   have c := ja_value_closed_l K oa h
-  obtain_dep ⟨P, hP, hp⟩ := c.1.exists_l k .fibers hR hD hR
-  obtain_dep ⟨Q, hq⟩ := ra_cut_exists_l k U P
+  haveₛ⟨P, hP, hp⟩ := c.1.exists_l k .fibers hR hD hR
+  haveₛ⟨Q, hq⟩ := ra_cut_exists_l k U P
   have hQ := c.2 P hP Q hq
   let ρ := envₛ[Q, R]
   let φ : Delta0UnarySchema 2 := {
@@ -26,10 +27,46 @@ theoremₛ ja_measured_fibers_l (Z : M.Models ZF) {U a X D R}
   have sat t : φ.toUnarySchema.denote ρ t ↔ ∃ A, M.mem A Q ∧ Rd_fiber_d R t A := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_fiber0_sat_l k.1]
     rfl
-  obtain_dep ⟨B, hB, hb⟩ := ja_separation_l Z oa h hD φ ρ (by rowₛ)
+  haveₛ⟨B, hB, hb⟩ := ja_separation_l Z oa h hD φ ρ (by rowₛ)
   refine ⟨B, hB, fun t => (hb t).trans ?_⟩
   exact and_congr_right fun ht => (sat t).trans (exists_congr fun A =>
     ⟨fun ⟨ha, hf⟩ => ⟨(hq.1 A ha).2, hf⟩, fun ⟨hu, hf⟩ => ⟨hq.2 A ((hp A).mpr ⟨t, ht, hf⟩) hu, hf⟩⟩)
+
+/-- 同时记录各行在 E 上的成员关系。即使各行的值很高，
+这张关系仍是 D × E 的子集。 -/
+theoremₛ ja_members_l (Z : M.Models ZF) {U a X D E f}
+    (oa : M.IsOrdinal a) (h : Ja_value_d U a X) (hD : M.mem D X)
+    (hE : M.mem E X) (hf : M.mem f X) :
+    ∃ R, M.mem R X ∧
+      (∀ p, M.mem p R → ∃ i y, M.mem i D ∧ M.mem y E ∧ KPair_d M p i y) ∧
+      ∀ i y, M.mem y E → (Rd_entry_d i y R ↔
+        M.mem i D ∧ ∃ z, Rd_entry_d i z f ∧ M.mem y z) := by
+  let k := ZF.modelsKP Z
+  have c := (ja_value_closed_l (ZF.models_kpi_l Z) oa h).1
+  haveₛ⟨V, hV, hv⟩ := c.exists_l k .range hf hf hf
+  haveₛ⟨P, hP, hprod⟩ := c.exists_l k .prod hD hE hD
+  let ρ := envₛ[f, V, E, D]
+  let φ : Delta0UnarySchema 4 := {
+    code := closedₛ set! (p R z u v) ⟪∃ x ∈ v, ∃ r ∈ u, ⌜kpair0_m⌝ₚ(p, x, r) ∧ ∃ s ∈ z,
+      ⌜rd_entry0_m⌝ₚ(x, s, R) ∧ r ∈ s⟫
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+      (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))) }
+  have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i D ∧ ∃ y, M.mem y E ∧
+      KPair_d M p i y ∧ ∃ z, M.mem z V ∧ Rd_entry_d i z f ∧ M.mem y z := by
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+      Formula.satisfies_mem_iff, kpair0_sat_l k.1, rd_entry0_sat_l k.1]
+    rfl
+  haveₛ⟨R, hR, hr⟩ := ja_separation_l Z oa h hP φ ρ (by rowₛ)
+  have entry i y (hy : M.mem y E) : Rd_entry_d i y R ↔
+      M.mem i D ∧ ∃ z, Rd_entry_d i z f ∧ M.mem y z := by
+    constructor
+    · rintro ⟨p, hp, hpR⟩
+      chaseₛ
+    · rintro ⟨hi, z, hz, hyz⟩
+      obtainₛ p from (kp_pair_l k).total i y
+      exact ⟨p, hp, (hr p).mpr ⟨(hprod p).mpr ⟨i, y, hi, hy, hp⟩,
+        (sat p).mpr ⟨i, hi, y, hy, hp, z, (hv z).mpr ⟨i, hz⟩, hz, hyz⟩⟩⟩
+  exact ⟨R, hR, fun p hp => (hprod _).mp ((hr _).mp hp).1, entry⟩
 
 /-- 从实际函数图同时读出所有被谓词接受的逐点成员迹。 -/
 theoremₛ ja_member_fibers_l (Z) {U a X D E f}
@@ -42,35 +79,13 @@ theoremₛ ja_member_fibers_l (Z) {U a X D E f}
         ∀ i, M.mem i A ↔ M.mem i D ∧ ∃ z, Rd_entry_d i z f ∧ M.mem y z := by
   let k := ZF.modelsKP Z
   have c := (ja_value_closed_l (ZF.models_kpi_l Z) oa h).1
-  obtain_dep ⟨V, hV, hv⟩ := c.exists_l k .range hf hf hf
-  obtain_dep ⟨P, hP, hprod⟩ := c.exists_l k .prod hD hE hD
-  let ρ := envₛ[f, V, E, D]
-  let φ : Delta0UnarySchema 4 := {
-    code := closedₛ set! (p R z u v) ⟪∃ x ∈ v, ∃ r ∈ u, ⌜kpair0_m⌝ₚ(p, x, r) ∧ ∃ s ∈ z,
-      ⌜rd_entry0_m⌝ₚ(x, s, R) ∧ r ∈ s⟫
-    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-      (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))) }
-  have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i D ∧ ∃ y, M.mem y E ∧
-      KPair_d M p i y ∧ ∃ z, M.mem z V ∧ Rd_entry_d i z f ∧ M.mem y z := by
-    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, kpair0_sat_l k.1, rd_entry0_sat_l k.1]
-    rfl
-  obtain_dep ⟨R, hR, hr⟩ := ja_separation_l Z oa h hP φ ρ (by rowₛ)
-  have entry i y (hy : M.mem y E) : Rd_entry_d i y R ↔
-      M.mem i D ∧ ∃ z, Rd_entry_d i z f ∧ M.mem y z := by
-    constructor
-    · rintro ⟨p, hp, hpR⟩
-      chaseₛ
-    · rintro ⟨hi, z, hz, hyz⟩
-      obtainₛ p from (kp_pair_l k).total i y
-      exact ⟨p, hp, (hr p).mpr ⟨(hprod p).mpr ⟨i, y, hi, hy, hp⟩,
-        (sat p).mpr ⟨i, hi, y, hy, hp, z, (hv z).mpr ⟨i, hz⟩, hz, hyz⟩⟩⟩
-  obtain_dep ⟨B, hB, hb⟩ := ja_measured_fibers_l Z oa h hE hR
+  haveₛ⟨R, hR, _, entry⟩ := ja_members_l Z oa h hD hE hf
+  haveₛ⟨B, hB, hb⟩ := ja_measured_fibers_l Z oa h hE hR
   refine ⟨B, hB, fun y => (hb y).trans (and_congr_right fun hy => exists_congr fun A =>
     and_congr_right fun _ => forall_congr' fun i => iff_congr Iff.rfl (entry i y hy)), ?_⟩
   intro y hy
   have hyX := ja_value_trans_l (ZF.models_kpi_l Z) h E hE y hy
-  obtain_dep ⟨A, hA, ha⟩ := c.exists_l k .fiber hR hyX hR
+  haveₛ⟨A, hA, ha⟩ := c.exists_l k .fiber hR hyX hR
   exact ⟨A, hA, fun i => (ha i).trans (entry i y hy)⟩
 
 /-- 用纤维族界定值域，在层内同时收集所有纤维的函数图。 -/
@@ -82,8 +97,8 @@ theoremₛ ja_fiber_graph_l (Z) ..
   let K := ZF.models_kpi_l Z
   have c := (ja_value_closed_l K oa h).1
   have tx := ja_value_trans_l K h
-  obtain_dep ⟨B, hB, hb⟩ := c.exists_l k .fibers hR hD hR
-  obtain_dep ⟨P, hP, hp⟩ := c.exists_l k .prod hD hB hD
+  haveₛ⟨B, hB, hb⟩ := c.exists_l k .fibers hR hD hR
+  haveₛ⟨P, hP, hp⟩ := c.exists_l k .prod hD hB hD
   let ρ := envₛ[B, D, R]
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (p y z R) ⟪∃ v ∈ z, ∃ w ∈ y, ⌜kpair0_m⌝ₚ(p, v, w) ∧ ⌜rd_fiber0_m⌝ₚ(R, v, w)⟫
@@ -93,7 +108,7 @@ theoremₛ ja_fiber_graph_l (Z) ..
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l k.1, rd_fiber0_sat_l k.1]
     rfl
-  obtain_dep ⟨f, hf, hF⟩ := ja_separation_l Z oa h hP φ ρ (by rowₛ)
+  haveₛ⟨f, hf, hF⟩ := ja_separation_l Z oa h hP φ ρ (by rowₛ)
   have read i v : Rd_entry_d i v f ↔ M.mem i D ∧ Rd_fiber_d R i v := by
     constructor
     · rintro ⟨p, hp, hpf⟩
@@ -105,7 +120,7 @@ theoremₛ ja_fiber_graph_l (Z) ..
         (sat p).mpr ⟨i, hi, v, hvB, hpair, hv⟩⟩⟩
   refine ⟨f, hf, ⟨?_, ?_, ?_⟩, read⟩
   · intro p hp
-    obtain_dep ⟨i, hi, v, hv, hpair, _⟩ := (sat p).mp ((hF p).mp hp).2
+    haveₛ⟨i, hi, v, hv, hpair, _⟩ := (sat p).mp ((hF p).mp hp).2
     exact ⟨i, hi, v, tx B hB v hv, hpair⟩
   · intro i hi
     obtainₛ v from rd_fiber_exists_l k R i
@@ -122,7 +137,7 @@ theoremₛ ja_clip_l (Z) {U a X D b}
       ∀ i v, Rd_entry_d i v f ↔ M.mem i D ∧ (∀ t, M.mem t v ↔ M.mem t b ∧ M.mem t i) := by
   let k := ZF.modelsKP Z
   have c := (ja_value_closed_l (ZF.models_kpi_l Z) oa h).1
-  obtain_dep ⟨P, hP, hp⟩ := c.exists_l k .prod hb hD hb
+  haveₛ⟨P, hP, hp⟩ := c.exists_l k .prod hb hD hb
   let ρ := envₛ[D, b]
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (p u z) ⟪∃ x ∈ z, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y) ∧ x ∈ y⟫
@@ -132,7 +147,7 @@ theoremₛ ja_clip_l (Z) {U a X D b}
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair0_sat_l k.1]
     rfl
-  obtain_dep ⟨R, hR, hr⟩ := ja_separation_l Z oa h hP φ ρ (by rowₛ)
+  haveₛ⟨R, hR, hr⟩ := ja_separation_l Z oa h hP φ ρ (by rowₛ)
   have relation t i (hi : M.mem i D) : Rd_entry_d t i R ↔ M.mem t b ∧ M.mem t i := by
     constructor
     · rintro ⟨p, hpair, hpr⟩
@@ -141,7 +156,7 @@ theoremₛ ja_clip_l (Z) {U a X D b}
       obtain ⟨p, hpair⟩ := (kp_pair_l k).total t i
       exact ⟨p, hpair, (hr p).mpr ⟨(hp p).mpr ⟨t, i, ht, hi, hpair⟩,
         (sat p).mpr ⟨t, ht, i, hi, hpair, hti⟩⟩⟩
-  obtain_dep ⟨f, hf, fn, read⟩ := ja_fiber_graph_l Z oa h hD hR
+  haveₛ⟨f, hf, fn, read⟩ := ja_fiber_graph_l Z oa h hD hR
   exact ⟨f, hf, fn, fun i v => (read i v).trans (and_congr_right fun hi =>
     forall_congr' fun t => iff_congr Iff.rfl (relation t i hi))⟩
 

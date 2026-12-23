@@ -22,12 +22,12 @@ theoremₛ sm_trace_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
     (sub : (extension_l M Z B R z G).MemberSubset X (e D)) :
     ∃ t, ∀ a, (extension_l M Z B R z G).mem (e a) X ↔ ∃ p, G p ∧ Sm_hit_d b t p a := by
   have hbB := (gen.proper b hb).1
-  obtain_dep ⟨d,cd,_,_⟩ := zf_check_l M Z hbB D
+  haveₛ⟨d,cd,_,_⟩ := zf_check_l M Z hbB D
   obtain ⟨W,pool⟩ := ck_pool_exists_l Z hbB D
-  obtain_dep ⟨t,ht,tx⟩ := pool.represent_l Z O hbB cd gen (ec D d cd) sub
+  haveₛ⟨t,ht,tx⟩ := pool.represent_l Z O hbB cd gen (ec D d cd) sub
   refine ⟨t,fun a => (qval_mem_l O Z gen tx).trans ⟨?_,?_⟩⟩
   · rintro ⟨s,p,⟨v,pair,hv⟩,hp,sv⟩
-    obtain_dep ⟨s',p',a',pair',_,_,cs⟩ := (pool t).mp ht v hv
+    haveₛ⟨s',p',a',pair',_,_,cs⟩ := (pool t).mp ht v hv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     obtain rfl := ei (qval_unique_l (ec a' s' cs) sv)
     balance via []
@@ -47,8 +47,8 @@ theoremₛ sm_inter_l (Z : M.Models ZF) {κ D U μ k F}
   case total =>
     intro i _
     by_cases h : ∃ p, M.mem p B ∧ Rd_entry_d p i k
-    · obtain_dep ⟨p,hp,pi⟩ := h
-      obtain_dep ⟨A,_,pA⟩ := fn.2.2 p hp
+    · haveₛ⟨p,hp,pi⟩ := h
+      haveₛ⟨A,_,pA⟩ := fn.2.2 p hp
       exact ⟨A,(Or.inl ⟨p,hp,pi,pA⟩)⟩
     · exact ⟨D,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
@@ -65,9 +65,9 @@ theoremₛ sm_inter_l (Z : M.Models ZF) {κ D U μ k F}
     rcases h with ⟨p,_,_,pA⟩ | ⟨_,rfl⟩
     · chaseₛ
     · exact top
-  obtain_dep ⟨C,hC,law⟩ := complete μ hμ H (fn0_of_function_l (ZF.modelsKP Z) hH)
+  haveₛ⟨C,hC,law⟩ := complete μ hμ H (fn0_of_function_l (ZF.modelsKP Z) hH)
   refine ⟨C,hC,fun p hp A pA x hx => ?_⟩
-  obtain_dep ⟨i,hi,pi⟩ := size.1.2.2 p hp
+  haveₛ⟨i,hi,pi⟩ := size.1.2.2 p hp
   exact ((law x).mp hx).2 i hi A (fn.output_mem_of_pairMember pA)
     ((graph i A).mpr ⟨hi,(Or.inl ⟨p,hp,pi,pA⟩)⟩)
 

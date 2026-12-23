@@ -30,16 +30,16 @@ theoremₛ Dj_basis_d.pool_l (C : M.Models ZFC) (hw : M.IsOmega ω) (ot : M.IsOr
   · exact dj_stage_rules_l Z hw
   · exact fun s hs t ht => dj_mouse_compare_l C hw (fam s hs) (fam t ht)
   · intro r hr a ha t ht
-    obtain_dep ⟨A, cut⟩ := dj_cut_exists_l Z ω S r t
-    obtain_dep ⟨T, tc⟩ := KPi.tc_exists_l K A
-    obtain_dep ⟨Y, ly⟩ := Relative.ja_value_exists_l T K a
-    obtain_dep ⟨b, P, slice, base⟩ := cut.core_l C hw (ot.mem hr) (h.front_l.core_l C hw ot) ht fam
+    haveₛ⟨A, cut⟩ := dj_cut_exists_l Z ω S r t
+    haveₛ⟨T, tc⟩ := KPi.tc_exists_l K A
+    haveₛ⟨Y, ly⟩ := Relative.ja_value_exists_l T K a
+    haveₛ⟨b, P, slice, base⟩ := cut.core_l C hw (ot.mem hr) (h.front_l.core_l C hw ot) ht fam
     exact ⟨A, T, Y, cut, tc, ly, b, P, slice,
       Dj_mouse_construct_d.mono_l Z base ⟨T, tc, Relative.la_layer_l T K ⟨ot.mem ha, ly⟩⟩⟩
 
 theoremₛ Dj_basis_layers_d.hulls_l {k} (pool : Dj_basis_layers_d k ω θ S)
     {s} (ss : M.mem s S) (D X U : M.Domain) (code : Rd_triple_d s D X U) : Dj_hulls_d k ω D X U := by
-  obtain_dep ⟨_,_,_,tag,m⟩ := ((pool.1 s).mp ss).mouse_l
+  haveₛ⟨_,_,_,tag,m⟩ := ((pool.1 s).mp ss).mouse_l
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l code tag
   exact (pool.2.2.1 D X U m.1 m.2.2.1).1
 
@@ -56,10 +56,10 @@ include tr hw
 theoremₛ Dj_basis_layers_d.short_l {b S r s} (pool : Dj_basis_layers_d l w b S) (ss : N.mem s S)
     (mouse : Dj_mouse_code_d k w.val s.val) :
     Dj_short_d l w r s ↔ Dj_short_d k w.val r.val s.val := by
-  obtain_dep ⟨d, x, u, code, m⟩ := ((pool.1 s).mp ss).mouse_l
+  haveₛ⟨d, x, u, code, m⟩ := ((pool.1 s).mp ss).mouse_l
   have tag := rt_triple_image_l tr ne code
   haveₛ check := pool.hulls_l via []
-  obtain_dep ⟨_, _, _, c, h⟩ := mouse
+  haveₛ⟨_, _, _, c, h⟩ := mouse
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tag c
   constructor
   · rintro ⟨_, _, _, γ, ρ, p, co, _, rt, step, gen⟩

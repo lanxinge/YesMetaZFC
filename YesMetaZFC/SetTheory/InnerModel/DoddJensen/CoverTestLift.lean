@@ -22,11 +22,11 @@ theoremₛ Dj_lift_d.high_target_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (reg :
     (high : Dj_high_test_d k ω i R η L X) :
     ∃ r, M.IsRestrictionOf I r j L ∧ ∃ h : Dj_test_m k ω R η L a X Y N r,
       Nonempty (Dj_target_m h) ∧ ∃ u s p, M.mem u η ∧ M.SuccessorOf s u ∧ Ra_thull_d X h.G s R p X := by
-  obtain_dep ⟨r,res,base⟩ := gap.restrict_l Z hw lift.toLr_map_d
-  obtain_dep ⟨c,P,β,O,n,G,H,m,S,T,src,ob,ord,d,mn,g,jump,u,s,p,_,_,ue,_,us,gen⟩ := high
-  obtain_dep ⟨Ξ,stock⟩ := ra_stock_exists_l Z X Y S
+  haveₛ⟨r,res,base⟩ := gap.restrict_l Z hw lift.toLr_map_d
+  haveₛ⟨c,P,β,O,n,G,H,m,S,T,src,ob,ord,d,mn,g,jump,u,s,p,_,_,ue,_,us,gen⟩ := high
+  haveₛ⟨Ξ,stock⟩ := ra_stock_exists_l Z X Y S
   let h : Dj_test_m k ω R η L a X Y N r := ⟨base,c,P,β,O,n,G,H,m,S,T,Ξ,src,ob,ord,d,mn,g,jump,stock⟩
-  obtain_dep ⟨D,E,raw⟩ := dj_gap_raw_l Z η X Ξ r
+  haveₛ⟨D,E,raw⟩ := dj_gap_raw_l Z η X Ξ r
   haveₛ wf := prep.well_founded_l via [lift.toLr_map_d, lift.image, gap.fixed, gap.move, gap.source, gap.gap, stock.sub_l]
   have ie := lift.height.transitive κ lift.above i gap.support
   have fix x (xk : M.mem x κ) := (res.2 x x).mpr

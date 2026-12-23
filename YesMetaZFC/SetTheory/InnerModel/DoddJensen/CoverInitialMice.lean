@@ -27,10 +27,10 @@ theoremₛ Dj_iterable_d.subset_lower_l (Z : M.Models ZF) {κ X U x}
     (it : Dj_iterable_d k κ X U)
     (xx : M.mem x X) (sub : M.MemberSubset x κ) : Dj_lower_d k x := by
   have ok := (it.stage_l Z).ordinal
-  obtain_dep ⟨d, Y, W, _, _, kd, lim, step, _, _⟩ := dj_compare_l Z ok it it
+  haveₛ⟨d, Y, W, _, _, kd, lim, step, _, _⟩ := dj_compare_l Z ok it it
   let I := kp_pair_l k
-  obtain_dep ⟨H, rank⟩ := ZF.v_exists_l I Z lim.1
-  obtain_dep ⟨T, rt⟩ := ZF.v_exists_l I Z ok
+  haveₛ⟨H, rank⟩ := ZF.v_exists_l I Z lim.1
+  haveₛ⟨T, rt⟩ := ZF.v_exists_l I Z ok
   exact .inr ⟨d, Y, W, H, step.iterable_l Z it, rank, (step.subsets_l Z sub).mp xx,
     (ZF.v_unfold_l I Z rank x).mpr ⟨κ, T, kd, rt, fun i ix => ZF.v_ordinal_mem_l I Z rt (sub i ix)⟩⟩
 
@@ -43,7 +43,7 @@ theoremₛ small_initial_l {b Y} (ba : M.mem b a) (ly : Ja_value_d U b Y)
   have sub := ja_value_mono_l K (br.ordinal.transitive b ba) ly br.level
   have same x (xy : M.mem x Y) : M.mem x U ↔ M.mem x V :=
     ⟨br.cut.2 x (sub x xy), fun xv => (br.cut.1 x xv).2⟩
-  obtain_dep ⟨W, tr⟩ := ra_cut_exists_l k V Y
+  haveₛ⟨W, tr⟩ := ra_cut_exists_l k V Y
   have raw : Ra_cut_d U Y W := by
     apply ra_cut_iff_l.mpr
     intro x
@@ -59,19 +59,19 @@ private theoremₛ shrink_l {b Y x} (ob : M.IsOrdinal b) (ly ky) (xy : M.mem x Y
     ∃ d T r, M.IsOrdinal d ∧ M.MemberSubset d b ∧ Ja_value_d U d T ∧ M.mem κ T ∧ M.mem x T ∧
       M.SuccessorOf r κ ∧ Ra_generated_d k ω U T r x := by
   obtainₛ _, inc := ⟪κ ↪ B⟫ using I via (h.trans κ (h.toLr_map_d.src_l h.move))
-  obtain_dep ⟨_, size⟩ := h.size
-  obtain_dep ⟨d, T, od, db, lt, kt, xt, _, r, kr, gen⟩ := ja_subset_hull_l C hw inf br.stage.ordinal
+  haveₛ⟨_, size⟩ := h.size
+  haveₛ⟨d, T, od, db, lt, kt, xt, _, r, kr, gen⟩ := ja_subset_hull_l C hw inf br.stage.ordinal
     (ZF.exists_compositionInjection Z I inc size) (fun y hy => .inl ((u y).mp hy).1) ob ly ky xy (.inl xk)
   balance via []
 
 theoremₛ proper_l .. (ba ly xy xk) : Dj_lower_d k x := by
   have ob := br.ordinal.mem ba
   by_cases ky : M.mem κ Y
-  · obtain_dep ⟨d, T, r, od, db, lt, kt, xt, kr, gen⟩ := fillₛ br.shrink_l via []
+  · haveₛ⟨d, T, r, od, db, lt, kt, xt, kr, gen⟩ := br.shrink_l via []
     have da := ordinal_down_l k od br.ordinal db ba
     have sm := br.generated_l Z hw sq od lt (ja_value_mem_l K da lt br.level) kt
       (fun i ir => ((kr i).mp ir).imp_right (Z.1.eq_of_same_members i κ)) gen
-    obtain_dep ⟨_, _, _, it⟩ := fillₛ br.small_initial_l via []
+    haveₛ⟨_, _, _, it⟩ := br.small_initial_l via []
     exact it.subset_lower_l Z xt xk
   · exact .inl ⟨b, Y, ⟨ob, (h.toDj_hull_map_d.normal_l Z hw u).below_l Z ob ly ky⟩, xy⟩
 
@@ -82,7 +82,7 @@ theoremₛ nonlower_l .. (xx xk)
   have old {b Y} (ba : M.mem b a) (ly : Ja_value_d U b Y) : ¬ M.mem x Y :=
     fun xy => miss (br.proper_l C hw inf h u sq agree wide ba ly xy xk)
   constructor
-  · obtain_dep ⟨d, T, r, od, da, lt, _, xt, kr, gen⟩ :=
+  · haveₛ⟨d, T, r, od, da, lt, _, xt, kr, gen⟩ :=
       br.shrink_l C hw inf h u br.ordinal br.level br.stage.index xx xk
     have eq : d = a := by
       rcases KP.ordinal_trichotomy_l k od br.ordinal with eq | lt' | gt
@@ -91,9 +91,9 @@ theoremₛ nonlower_l .. (xx xk)
       · exact (KP.mem_irrefl_d k a (da a gt)).elim
     subst d
     exact ⟨r, kr, ja_value_unique_l K lt br.level ▸ gen⟩
-  · obtain_dep ⟨b, ba, Y, ly, T, step, xt⟩ := (ja_value_equation_l K br.level x).mp xx
-    obtain_dep ⟨d, od, bd⟩ := KP.ordinal_successor_l k (br.ordinal.mem ba)
-    obtain_dep ⟨S, ls⟩ := ja_value_exists_l K U d
+  · haveₛ⟨b, ba, Y, ly, T, step, xt⟩ := (ja_value_equation_l K br.level x).mp xx
+    haveₛ⟨d, od, bd⟩ := KP.ordinal_successor_l k (br.ordinal.mem ba)
+    haveₛ⟨S, ls⟩ := ja_value_exists_l K U d
     obtain rfl := ja_step_unique_l K step (ja_successor_l K (br.ordinal.mem ba) bd ly ls)
     have eq := (dj_successor_le_l k (br.ordinal.mem ba) br.ordinal bd ba).resolve_right (fun da => old da ls xt)
     subst d

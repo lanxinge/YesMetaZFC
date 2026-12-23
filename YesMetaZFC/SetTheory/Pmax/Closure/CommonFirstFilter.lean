@@ -39,24 +39,24 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
   have kb := (raw.critical i Y' iy').1
   chaseₛ [model.map.projection] as kG : M.mem k G
   have constant : Cl_const0_d δ G P δ b := ⟨k,kG,kb,fun t ht => (raw.critical_const t δ).mpr ⟨ht,rfl⟩⟩
-  obtain_dep ⟨_,_,j,_,_,_,inj,read,jd,δβ,fix,trace⟩ := h.common_seed_l CM wf hw u sub norm avoid rel pool model iso constant be
-  obtain_dep ⟨p,_,root,v,w,g,ip,_,_,cert,vy,vj,img,wβ,record,new,same,edge,values⟩ :=
+  haveₛ⟨_,_,j,_,_,_,inj,read,jd,δβ,fix,trace⟩ := h.common_seed_l CM wf hw u sub norm avoid rel pool model iso constant be
+  haveₛ⟨p,_,root,v,w,g,ip,_,_,cert,vy,vj,img,wβ,record,new,same,edge,values⟩ :=
     h.archive_tail_l CM wf hw zero ef u sub norm (avoid l J₀ · lj ·) rel pool model raw iso inj.1 read
       δβ jd fix il iy ij lw lj
   have check := record.1
-  obtain_dep ⟨σ,rowIso,restrict⟩ := h.row_image_l CM hw model.map raw iso inj.1 read iy iy' (vy ▸ img 12)
-  obtain_dep ⟨_,basis⟩ := root.row_l Z wf hw
-  obtain_dep ⟨orig,len,cd,tr,mem,zp,kp,_,jl,_⟩ := cl_limit_record_read_l Z hw root basis cert
-  obtain_dep ⟨_,_,_,row₀,_⟩ := h.theory i Y L iy ij
+  haveₛ⟨σ,rowIso,restrict⟩ := h.row_image_l CM hw model.map raw iso inj.1 read iy iy' (vy ▸ img 12)
+  haveₛ⟨_,basis⟩ := root.row_l Z wf hw
+  haveₛ⟨orig,len,cd,tr,mem,zp,kp,_,jl,_⟩ := cl_limit_record_read_l Z hw root basis cert
+  haveₛ⟨_,_,_,row₀,_⟩ := h.theory i Y L iy ij
   have zd : M.mem z δ := by
     have zα := (orig.diagram.model_domain z).mpr ⟨root.c,orig.first⟩
     exact ((len z).mp zα).resolve_right (fun e => by
-      obtain_dep ⟨t,td⟩ := row₀.limit.2.1
+      haveₛ⟨t,td⟩ := row₀.limit.2.1
       balance [zero, Iff.mpr, e])
   have δc := ((same δ (.inl rfl)).model (v 11)).mp cd
   have rootLeg := ((same δ (.inl rfl)).arrows z (.inr zd) (v 14)).mp zp
   haveₛ map := new.diagram.elementary via [new.first, root.src.1, mem.1]
-  obtain_dep ⟨κ,L',Q,kκ,jL',_,row⟩ := fillₛ basis.image_l via []
+  haveₛ⟨κ,L',Q,kκ,jL',_,row⟩ := basis.image_l via []
   have κδ := map.1.1.1.2 _ _ _ kκ kp
   have eL := (map.1.1.1.2 _ _ _ jL' jl).trans vj
   subst κ L'
@@ -64,15 +64,15 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
   have len' : M.SuccessorOf (w 1) β := wβ ▸ check.2.1
   have βin := len'.predecessor_mem
   have βord := new.diagram.order.ordinal.mem βin
-  obtain_dep ⟨s,os,ds⟩ := KP.ordinal_successor_l K src.limit.1
+  haveₛ⟨s,os,ds⟩ := KP.ordinal_successor_l K src.limit.1
   have sβ : s = β ∨ M.mem s β := ordinal_subset_cases_l K os βord (fun t ht =>
     ((ds t).mp ht).elim (βord.transitive δ δβ t) (fun e => (Z.1.eq_of_same_members t δ e).symm ▸ δβ))
   have sin := sβ.elim (fun e => e.symm ▸ βin) (new.diagram.order.ordinal.transitive β βin s)
-  obtain_dep ⟨d,C₁,S,sd,tr₁,m₁⟩ := new.rows s sin
+  haveₛ⟨d,C₁,S,sd,tr₁,m₁⟩ := new.rows s sin
   obtain ⟨g₁,leg₁⟩ := new.leg_l Z sin (.inr ds.predecessor_mem)
-  obtain_dep ⟨H,sH,step⟩ := new.steps.2 s δ sin ds
+  haveₛ⟨H,sH,step⟩ := new.steps.2 s δ sin ds
   haveₛ succ := step .. rootLeg kp (vj ▸ jl) δc mem.1 sd m₁.1 leg₁
-  obtain_dep ⟨θ,dθ,δθ,_,hQ,seed⟩ := co_succ_seed_l Z hw tr mem src.kp src.kappa_mem src.power_mem src.ideal_mem
+  haveₛ⟨θ,dθ,δθ,_,hQ,seed⟩ := co_succ_seed_l Z hw tr mem src.kp src.kappa_mem src.power_mem src.ideal_mem
     src.limit src.theory src.power src.bounded src.ideal src.normal tr₁ m₁ succ
   have zs := os.transitive δ ds.predecessor_mem z zd
   obtain ⟨p₁,zp₁⟩ := new.leg_l Z sin (.inr zs)
@@ -96,7 +96,7 @@ theoremₛ Cl_limit_row_table_d.successor_first_filter_l
     rowIso,restrict,ds,sH,?_⟩
   intro A
   refine ⟨fun ha => ?_,fun ⟨ay,ad,au⟩ => (agree A ((src.power A).mpr ⟨vy.symm ▸ ay,ad⟩)).mpr au⟩
-  obtain_dep ⟨ay,ad⟩ := (src.power A).mp (hQ A ha)
+  haveₛ⟨ay,ad⟩ := (src.power A).mp (hQ A ha)
   balance via []
 
 /-- 给定原极限行内任意一个正集，直接得到经过指定种子的共同超幂和原普通历史。 -/
@@ -118,15 +118,14 @@ theoremₛ Cl_limit_row_table_d.seeded_successor_history_l {ω Ω z δ a E F N J
       Wc_iso_d Y' T (w 12) σ ∧ (∀ x y, Rd_entry_d x y σ ↔ M.mem x Y' ∧ Rd_entry_d x y e) ∧
       M.SuccessorOf s δ ∧ Rd_entry_d s H (w 5) ∧ M.mem A H ∧
       ∀ B, M.mem B H ↔ M.mem B Y ∧ M.MemberSubset B δ ∧ M.mem B U := by
-  obtain_dep ⟨_,U,_,aU,sub,u,norm,avoid⟩ := fillₛ h.seed_l via []
-  obtain_dep ⟨_,R,G,c,P,C,T,k,b,B,β,_,D,V,e,_,rel,pool,model,raw,_,_,_,_,iso,be⟩ :=
-    (fillₛ h.simultaneous_successor_l via [])
+  haveₛ⟨_,U,_,aU,sub,u,norm,avoid⟩ := h.seed_l via []
+  haveₛ⟨_,R,G,c,P,C,T,k,b,B,β,_,D,V,e,_,rel,pool,model,raw,_,_,_,_,iso,be⟩ := h.simultaneous_successor_l via []
   have iw := (h.models.2 i).mpr ⟨Y,iy⟩
-  obtain_dep ⟨l,sl,lw⟩ := hw.1.2 i iw
-  obtain_dep ⟨W,lY⟩ := (h.models.2 l).mp lw
-  obtain_dep ⟨L',lj⟩ := (h.ideals.2 l).mp lw
-  obtain_dep ⟨Y',iy'⟩ := (raw.function.2 i).mp iw
-  obtain_dep ⟨j,p,root,v,w,g,σ,s,H,ip,cert,_,_,inj,valuesJ,img,wβ,check,new,same,edge,values,
+  haveₛ⟨l,sl,lw⟩ := hw.1.2 i iw
+  haveₛ⟨W,lY⟩ := (h.models.2 l).mp lw
+  haveₛ⟨L',lj⟩ := (h.ideals.2 l).mp lw
+  haveₛ⟨Y',iy'⟩ := (raw.function.2 i).mp iw
+  haveₛ⟨j,p,root,v,w,g,σ,s,H,ip,cert,_,_,inj,valuesJ,img,wβ,check,new,same,edge,values,
     rowIso,cut,ds,sH,read⟩ :=
     h.successor_first_filter_l CM wf hw zero ef u sub norm avoid rel pool model raw iso be
       sl.predecessor_mem iy il lY lj iy'

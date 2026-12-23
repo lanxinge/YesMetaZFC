@@ -22,7 +22,7 @@ theoremₛ dst_borel_rank_l (hZF : M.Models ZF) : ∃ ω D B C A S,
     (∀ Q c, Bcode_d I ω A Q c → ∃ α, M.IsOrdinal α ∧ M.CardinalLessOrEqual I α ω ∧ Bcr_d I ω A Q c α) ∧
     (∀ K, Borel_d I ω A A B K → ∃ α, M.IsOrdinal α ∧ M.CardinalLessOrEqual I α ω ∧ Bsr_d I ω A B K α) ∧
     (∀ K, Borel_d I ω A S C K → ∃ α, M.IsOrdinal α ∧ M.CardinalLessOrEqual I α ω ∧ Bsr_d I ω S C K α) := by
-  obtain_dep ⟨ω, D, B, C, A, S, hB, hD, hC, hA, ha, hS, _⟩ := ds_spaces_l I hZF
+  haveₛ⟨ω, D, B, C, A, S, hB, hD, hC, hA, ha, hS, _⟩ := ds_spaces_l I hZF
   refine_pack ⟨ω, D, B, C, A, S, hB, hD, hC, hA, hS, fun Q c hc => bcr_exists_l I hZF hB.1 ha hc, ?_, ?_⟩
   · intro K hK
     balance via [bsr_exists_l I hZF hB.1 hB.2 hA ha hK]

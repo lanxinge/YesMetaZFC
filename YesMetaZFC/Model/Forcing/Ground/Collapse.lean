@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Images.BinaryImage
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
 import YesMetaZFC.SetTheory.InnerModel.HOD.Relative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 规范名称的地模型嵌入与有界结构保持
 
@@ -26,26 +27,26 @@ theoremₛ check_map_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let E := extension_l M hZF B R z U
   have hbB := (hU.proper b hb).1
   have hall (a : M.Domain) : ∃ y : E.Domain, ∃ t, Check_d M b a t ∧ Qval_d M B R z U t y := by
-    obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF hbB a
+    haveₛ⟨t, ht, hn, _⟩ := zf_check_l M hZF hbB a
     balance via [name_value_l (R := R) (z := z) (U := U) hn]
   obtainₛ e from Classical.axiomOfChoice hall
   have hv a t (ht : Check_d M b a t) : Qval_d M B R z U t (e a) := by
-    obtain_dep ⟨s, hs, hv⟩ := he a
+    haveₛ⟨s, hs, hv⟩ := he a
     exact check_unique_l M hZF.1 (check_ind_l M hZF) b a s t hs ht ▸ hv
   have hm a (y : E.Domain) : y ∈ e a ↔ ∃ c, M.mem c a ∧ e c = y := by
-    obtain_dep ⟨t, ht, hta⟩ := he a
+    haveₛ⟨t, ht, hta⟩ := he a
     constructor
     · intro hy
-      obtain_dep ⟨c, s, hca, hcs, hsy⟩ := (check_val_mem_l O hZF hU ht hta hb).mp hy
+      haveₛ⟨c, s, hca, hcs, hsy⟩ := (check_val_mem_l O hZF hU ht hta hb).mp hy
       exact ⟨c, hca, qval_unique_l (hv c s hcs) hsy⟩
     · rintro ⟨c, hca, rfl⟩
-      obtain_dep ⟨s, hcs, hsc⟩ := he c
+      haveₛ⟨s, hcs, hsc⟩ := he c
       exact (check_val_mem_l O hZF hU ht hta hb).mpr ⟨c, s, hca, hcs, hsc⟩
   refine ⟨e, hv, hm, fun a c heq => ?_⟩
-  obtain_dep ⟨s, hs, hsa⟩ := he a
-  obtain_dep ⟨t, ht, htc⟩ := he c
-  obtain_dep ⟨p, hp, hst⟩ := (qval_eq_l O hZF hU hsa htc).mpr heq
-  obtain_dep ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
+  haveₛ⟨s, hs, hsa⟩ := he a
+  haveₛ⟨t, ht, htc⟩ := he c
+  haveₛ⟨p, hp, hst⟩ := (qval_eq_l O hZF hU hsa htc).mpr heq
+  haveₛ⟨r, hr, hrp, hrb⟩ := hU.directed p b hp hb
   have hr' := hU.proper r hr
   exact check_force_reflect_l O hZF hbB hs ht ⟨hr'.1, hr'.2, hrb⟩
     (eq_force_lower_l O hZF (qval_name_l hsa) (qval_name_l htc) p r hst.1
@@ -100,7 +101,7 @@ theoremₛ image_pair_l {p a b} (hp : Pair_d M p a b) : Pair_d N (e p) (e a) (e 
     · exact ⟨b, (hp b).mpr (Or.inr rfl), rfl⟩
 
 theoremₛ image_kpair_l {p a b} (hp : KPair_d M p a b) : KPair_d N (e p) (e a) (e b) := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := hp
+  haveₛ⟨s, t, hs, ht, hp⟩ := hp
   refine ⟨e s, e t, ?_, image_pair_l e he ht, image_pair_l e he hp⟩
   intro y
   rw [he s y]
@@ -128,7 +129,7 @@ theoremₛ image_entries_l {f} (hf : ∀ p, M.mem p f → ∃ a b, KPair_d M p a
   constructor
   · rintro ⟨q, hq, hqf⟩
     obtain ⟨p, hpf, rfl⟩ := (he f q).mp hqf
-    obtain_dep ⟨a, b, hp⟩ := hf p hpf
+    haveₛ⟨a, b, hp⟩ := hf p hpf
     balance via [kpair_injective_l N (image_kpair_l e he hp) hq]
   · rintro ⟨a, b, ⟨p, hp, hpf⟩, rfl, rfl⟩
     exact ⟨e p, image_kpair_l e he hp, (he f (e p)).mpr ⟨p, hpf, rfl⟩⟩
@@ -144,7 +145,7 @@ theoremₛ image_product_l {P X Y}
   constructor
   · intro hp
     obtain ⟨q, hq, rfl⟩ := (he P p).mp hp
-    obtain_dep ⟨x, hx, y, hy, hq⟩ := (hP q).mp hq
+    haveₛ⟨x, hx, y, hy, hq⟩ := (hP q).mp hq
     balance via [image_member_l e hi he, image_kpair_l e he hq]
   · rintro ⟨x, hx, y, hy, hp⟩
     obtain ⟨a, ha, rfl⟩ := (he X x).mp hx
@@ -161,11 +162,11 @@ theoremₛ image_function_l {f X Y}
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · intro q hq
     obtain ⟨p, hp, rfl⟩ := (he f q).mp hq
-    obtain_dep ⟨a, b, hab⟩ := hf' p hp
+    haveₛ⟨a, b, hab⟩ := hf' p hp
     exact ⟨e a, e b, image_kpair_l e he hab⟩
   · intro x y z hxy hxz
-    obtain_dep ⟨a, b, hab, hax, hby⟩ := (image_entries_l e he hf' x y).mp hxy
-    obtain_dep ⟨c, d, hcd, hcx, hdz⟩ := (image_entries_l e he hf' x z).mp hxz
+    haveₛ⟨a, b, hab, hax, hby⟩ := (image_entries_l e he hf' x y).mp hxy
+    haveₛ⟨c, d, hcd, hcx, hdz⟩ := (image_entries_l e he hf' x z).mp hxz
     have hac := hi (hax.trans hcx.symm)
     subst c
     exact hby.symm.trans ((congrArg e (hf.1.2 a b d hab hcd)).trans hdz)
@@ -173,14 +174,14 @@ theoremₛ image_function_l {f X Y}
     constructor
     · intro hx
       obtain ⟨a, ha, rfl⟩ := (he X x).mp hx
-      obtain_dep ⟨b, hab⟩ := (hf.2.1 a).mp ha
+      haveₛ⟨b, hab⟩ := (hf.2.1 a).mp ha
       exact ⟨e b, (image_entries_l e he hf' (e a) (e b)).mpr ⟨a, b, hab, rfl, rfl⟩⟩
     · rintro ⟨y, hxy⟩
-      obtain_dep ⟨a, b, hab, rfl, _⟩ := (image_entries_l e he hf' x y).mp hxy
+      haveₛ⟨a, b, hab, rfl, _⟩ := (image_entries_l e he hf' x y).mp hxy
       exact (image_member_l e hi he).mpr (hf.input_mem_of_pairMember hab)
   · intro x hx
     obtain ⟨a, ha, rfl⟩ := (he X x).mp hx
-    obtain_dep ⟨b, hb, hab⟩ := hf.2.2 a ha
+    haveₛ⟨b, hb, hab⟩ := hf.2.2 a ha
     exact ⟨e b, (image_member_l e hi he).mpr hb,
       (image_entries_l e he hf' (e a) (e b)).mpr ⟨a, b, hab, rfl, rfl⟩⟩
 
@@ -189,8 +190,8 @@ theoremₛ image_injection_l {f X Y}
     (hf : M.IsSetInjectionFromTo (kpair_interpretation_l M hEM hPM) f X Y) :
     N.IsSetInjectionFromTo (kpair_interpretation_l N hEN hPN) (e f) (e X) (e Y) := by
   refine ⟨image_function_l e hi he hf.1, fun x y z hx hy => ?_⟩
-  obtain_dep ⟨a, b, hab, rfl, hb⟩ := (image_entries_l e he hf.1.1.1 x z).mp hx
-  obtain_dep ⟨c, d, hcd, rfl, hd⟩ := (image_entries_l e he hf.1.1.1 y z).mp hy
+  haveₛ⟨a, b, hab, rfl, hb⟩ := (image_entries_l e he hf.1.1.1 x z).mp hx
+  haveₛ⟨c, d, hcd, rfl, hd⟩ := (image_entries_l e he hf.1.1.1 y z).mp hy
   have hbd := hi (hb.trans hd.symm)
   subst d
   exact congrArg e (hf.2 a c b hab hcd)
@@ -240,7 +241,7 @@ theoremₛ image_ordinal_l (hEM : Extensional M)
     obtain ⟨b, hb, rfl⟩ := (he a y).mp hy
     balance [Iff.mpr, image_member_l, hα.transitive]
   · intro X hX hn
-    obtain_dep ⟨x, hx, hm⟩ := hF X hn
+    haveₛ⟨x, hx, hm⟩ := hF X hn
     refine ⟨x, hx, fun y hy => ?_⟩
     rcases hl.compare x (hX x hx) y (hX y hy) with heq | hxy | hyx
     · exact Or.inl heq
@@ -257,31 +258,31 @@ theoremₛ image_omega_l (hZF hF)
     balance [ha] via [(he a y).mp hy]
   constructor
   · constructor
-    · obtain_dep ⟨a, ha, haω⟩ := hω.1.1
+    · haveₛ⟨a, ha, haω⟩ := hω.1.1
       exact ⟨e a, hz a ha, (image_member_l e hi he).mpr haω⟩
     · intro x hx
       obtain ⟨a, ha, rfl⟩ := (he ω x).mp hx
-      obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 a ha
+      haveₛ⟨s, hs, hsω⟩ := hω.1.2 a ha
       exact ⟨e s, by balance [image_successor_l, hZF.1] , (image_member_l e hi he).mpr hsω⟩
   · intro T hT y hy
     classical
     apply Classical.byContradiction
     intro hn
-    obtain_dep ⟨D, hD⟩ := hD T
-    obtain_dep ⟨x, hx, hm⟩ := hF D ⟨y, (hD y).mpr ⟨hy, hn⟩⟩
+    haveₛ⟨D, hD⟩ := hD T
+    haveₛ⟨x, hx, hm⟩ := hF D ⟨y, (hD y).mpr ⟨hy, hn⟩⟩
     obtain ⟨hxω, hxT⟩ := (hD x).mp hx
     obtain ⟨a, ha, rfl⟩ := (he ω x).mp hxω
     apply hxT
     by_cases hn : ∃ c, M.mem c a
-    · obtain_dep ⟨c, hcω, hac⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF ha hn
+    · haveₛ⟨c, hcω, hac⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF ha hn
       have hcT : N.mem (e c) T := by
         apply Classical.byContradiction
         intro hnc
         exact hm (e c) ((hD (e c)).mpr ⟨(image_member_l e hi he).mpr hcω, hnc⟩)
           ((image_member_l e hi he).mpr hac.predecessor_mem)
-      obtain_dep ⟨s, hs, hsT⟩ := hT.2 (e c) hcT
+      haveₛ⟨s, hs, hsT⟩ := hT.2 (e c) hcT
       exact (Structure.SuccessorOf.eq hEN (image_successor_l (hEN := hEN) e hi he hZF.1 hac) hs).symm ▸ hsT
-    · obtain_dep ⟨s, hs, hsT⟩ := hT.1
+    · haveₛ⟨s, hs, hsT⟩ := hT.1
       have ha0 := hz a (fun c hc => hn ⟨c, hc⟩)
       exact (hEN.eq_of_same_members (e a) s (fun y => iff_of_false (ha0 y) (hs y))).symm ▸ hsT
 
@@ -324,9 +325,9 @@ noncomputable defₛ Gval_d (M : Structure.{u}) (B R z : M.Domain) (U : M.Domain
 theoremₛ Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (generic : Generic_d M B R z U) {x a d}
     (ha : Gval_d M B R z U x a) (hd : Gval_d M B R z U x d) : a = d := by
-  obtain_dep ⟨b,s,hb,hs,sa⟩ := ha
-  obtain_dep ⟨c,t,hc,ht,td⟩ := hd
-  obtain_dep ⟨p,hp,pb,pc⟩ := generic.directed b c hb hc
+  haveₛ⟨b,s,hb,hs,sa⟩ := ha
+  haveₛ⟨c,t,hc,ht,td⟩ := hd
+  haveₛ⟨p,hp,pb,pc⟩ := generic.directed b c hb hc
   exact (qval_eq_l O hZF generic sa td).mp ⟨p,hp,
     by
       balance [check_force_bases_l, (generic.proper b hb).1, (generic.proper c hc).1, (generic.proper p hp).1]⟩
@@ -334,7 +335,7 @@ theoremₛ Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 theoremₛ gval_exists_l (hZF generic x) :
     ∃ a, Gval_d M B R z U x a := by
   obtainₛ b from generic.inhabited
-  obtain_dep ⟨t,ht,nt,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
+  haveₛ⟨t,ht,nt,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
   balance via [name_value_l (R := R) (z := z) (U := U) nt]
 
 /-- 固定基条件的规范嵌入与基条件无关的关系完全一致。 -/
@@ -342,7 +343,7 @@ theoremₛ gval_check_map_l (O hZF generic) {b} (hb : U b)
     (j : M.Domain → (extension_l M hZF B R z U).Domain)
     (checks : ∀ x t, Check_d M b x t → Qval_d M B R z U t (j x)) x a :
     Gval_d M B R z U x a ↔ j x = a := by
-  obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
+  haveₛ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 x
   have value : Gval_d M B R z U x (j x) := ⟨b,t,hb,ht,checks x t ht⟩
   exact ⟨fun ha => value.unique_l O hZF generic ha,fun eq => eq ▸ value⟩
 
@@ -352,7 +353,7 @@ theoremₛ check_map_change_l (O hZF generic) {b c} (hb) (hc : U c)
     ∀ x t, Check_d M c x t → Qval_d M B R z U t (j x) := by
   intro x t check
   have name := check_name_l M (check_range_l M hZF) (generic.proper c hc).1 check
-  obtain_dep ⟨a,value⟩ := name_value_l (R := R) (z := z) (U := U) name
+  haveₛ⟨a,value⟩ := name_value_l (R := R) (z := z) (U := U) name
   have eq := (fillₛ gval_check_map_l via [x, a]).mp ⟨c,t,hc,check,value⟩
   balance [eq.symm]
 
@@ -373,16 +374,16 @@ theoremₛ image_pfn_l {hM} {pairM}
   refine ⟨⟨?_,?_⟩,?_⟩
   · intro v hv
     obtain ⟨a,ha,rfl⟩ := (full p v).mp hv
-    obtain_dep ⟨x,y,pair⟩ := h.1.1 a ha
+    haveₛ⟨x,y,pair⟩ := h.1.1 a ha
     exact ⟨j x,j y,image_kpair_l j full pair⟩
   · intro x y z xy xz
-    obtain_dep ⟨a,b,ab,ax,by'⟩ := (entries x y).mp xy
-    obtain_dep ⟨c,d,cd,cx,dz⟩ := (entries x z).mp xz
+    haveₛ⟨a,b,ab,ax,by'⟩ := (entries x y).mp xy
+    haveₛ⟨c,d,cd,cx,dz⟩ := (entries x z).mp xz
     have eq := inj (ax.trans cx.symm)
     subst c
     exact by'.symm.trans ((congrArg j (h.1.2 a b d ab cd)).trans dz)
   · intro x y xy
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (entries x y).mp xy
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (entries x y).mp xy
     balance via [h.2, image_member_l j inj full]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -406,7 +407,7 @@ theoremₛ Fn_read_d.entry_l {k} (ki : Function.Injective k)
     (a b : N.Domain) : Entry_d M (k a) (k b) x ↔ Entry_d E (j a) (j b) F := by
   constructor
   · intro ab
-    obtain_dep ⟨c,d,ec,ed,cd⟩ := (read (k a) (k b)).mp ab
+    haveₛ⟨c,d,ec,ed,cd⟩ := (read (k a) (k b)).mp ab
     exact ki ec ▸ ki ed ▸ cd
   · exact fun ab => (read (k a) (k b)).mpr ⟨a,b,rfl,rfl,ab⟩
 
@@ -435,7 +436,7 @@ theoremₛ Fn_read_d.background_image_l {D : Structure} (e : M.Domain → D.Doma
   intro a b
   constructor
   · intro ab
-    obtain_dep ⟨a₀,b₀,edge,rfl,rfl⟩ := (image_entries_l e full rel a b).mp ab
+    haveₛ⟨a₀,b₀,edge,rfl,rfl⟩ := (image_entries_l e full rel a b).mp ab
     balance via [(read a₀ b₀).mp edge]
   · rintro ⟨a₀,b₀,rfl,rfl,old⟩
     exact (image_entries_l e full rel _ _).mpr ⟨k a₀,k b₀,(read _ _).mpr ⟨a₀,b₀,rfl,rfl,old⟩,rfl,rfl⟩
@@ -451,7 +452,7 @@ theoremₛ Fn_read_d.value_unique_l (hE : Extensional E)
       (hx : Fn_read_d k j F x) (hy : Fn_read_d k j G x) {a b} (ab : Entry_d E a b F) : Entry_d E a b G := by
     obtain ⟨c,_,rfl⟩ := (jf D a).mp (f.bound_l ab).1
     obtain ⟨d,_,rfl⟩ := (jf A b).mp (f.bound_l ab).2
-    obtain_dep ⟨c',d',ec,ed,edge⟩ := (hy (k c) (k d)).mp ((hx (k c) (k d)).mpr ⟨c,d,rfl,rfl,ab⟩)
+    haveₛ⟨c',d',ec,ed,edge⟩ := (hy (k c) (k d)).mp ((hx (k c) (k d)).mpr ⟨c,d,rfl,rfl,ab⟩)
     exact ki ec ▸ ki ed ▸ edge
   have graph {F} (f : Fn0_d (j D) (j A) F) v (hv : E.mem v F) : ∃ a b, KPair_d E v a b := by
     balance via [f.1 v hv]
@@ -484,18 +485,18 @@ theoremₛ function_read_l (hM hE k ki kf j ji jf)
       ∀ g, M.IsSetRelation (kp_pair_l hM) g → (Fn_read_d k j F g ↔ g = x) := by
   have forward a b (ab : Entry_d M (k a) (k b) x) : Entry_d E (j a) (j b) F := by
     have ha := (image_member_l k ki kf).mp (fx.input_mem_of_pairMember ab)
-    obtain_dep ⟨c,ac,ac'⟩ := rows a ha
+    haveₛ⟨c,ac,ac'⟩ := rows a ha
     exact congrArg j (ki (fx.1.2 (k a) (k c) (k b) ac ab)) ▸ ac'
   have backward a b (ab : Entry_d E (j a) (j b) F) : Entry_d M (k a) (k b) x := by
     have ha := (image_member_l j ji jf).mp (fF.input_mem_of_pairMember ab)
-    obtain_dep ⟨c,ac,ac'⟩ := rows a ha
+    haveₛ⟨c,ac,ac'⟩ := rows a ha
     exact congrArg k (ji (fF.1.2 (j a) (j c) (j b) ac' ab)) ▸ ac
   have read : Fn_read_d k j F x := by
     intro i y
     constructor
     · intro iy
       obtain ⟨a,ha,rfl⟩ := (kf D i).mp (fx.input_mem_of_pairMember iy)
-      obtain_dep ⟨b,ab,ab'⟩ := rows a ha
+      haveₛ⟨b,ab,ab'⟩ := rows a ha
       exact ⟨a,b,rfl,by balance [fx.1.2] ,ab'⟩
     · balance via []
   refine ⟨read,?_,?_⟩
@@ -503,7 +504,7 @@ theoremₛ function_read_l (hM hE k ki kf j ji jf)
     constructor
     · intro iy
       obtain ⟨a,ha,rfl⟩ := (jf D i).mp (fF.input_mem_of_pairMember iy)
-      obtain_dep ⟨b,ab,ab'⟩ := rows a ha
+      haveₛ⟨b,ab,ab'⟩ := rows a ha
       exact ⟨a,b,rfl,by balance [fF.1.2] ,ab⟩
     · balance via []
   · intro g rg
@@ -572,7 +573,7 @@ theoremₛ Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE :
     · exact Or.inr ((bc_succ_image_l hN.1 hM.1 k ki kf v a).mp
         ((bc_succ_image_l hN.1 hE.1 j ji jf v a).mpr succ))
   obtainₛ Y, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP hN))
-  obtain_dep ⟨η,F,square⟩ := oc_square_exists_l hN hw product
+  haveₛ⟨η,F,square⟩ := oc_square_exists_l hN hw product
   have sqM := (oc_square_image_l k ki kf (ZF.modelsKP hN) (ZF.modelsKP hM)).mp square
   have sqE := (oc_square_image_l j ji jf (ZF.modelsKP hN) (ZF.modelsKP hE)).mp square
   have graph := (bc_graph_read_l hE sqE).mpr decoded
@@ -607,7 +608,7 @@ omit hi hP hN in
 theoremₛ image_wf_reflect_l {X R} (h : Wf_rel_d (e X) (e R)) : Wf_rel_d X R := by
   intro Y hY hn
   obtainₛ a from hn
-  obtain_dep ⟨y, hy, hm⟩ := h (e Y) (fun x hx => by
+  haveₛ⟨y, hy, hm⟩ := h (e Y) (fun x hx => by
     obtain ⟨b, hb, rfl⟩ := (he Y x).mp hx
     balance via []) ⟨e a, (he Y (e a)).mpr ⟨a, ha, rfl⟩⟩
   obtain ⟨b, hb, rfl⟩ := (he Y y).mp hy
@@ -619,24 +620,24 @@ theoremₛ image_collapse_graph_l {X R F} (h : Wc_graph_d X R F) : Wc_graph_d (e
   have rel a b := image_entry_iff_l e hi he hP hN a b R
   refine ⟨fun p hp => ?_, ?_⟩
   · obtain ⟨q, hq, rfl⟩ := (he F p).mp hp
-    obtain_dep ⟨a, x, hq⟩ := h.1 q hq
+    haveₛ⟨a, x, hq⟩ := h.1 q hq
     exact ⟨e a, e x, image_kpair_l e he hq⟩
   · intro a x hax
-    obtain_dep ⟨b, y, hby, rfl, rfl⟩ := (image_entries_l e he h.1 a x).mp hax
-    obtain_dep ⟨hb, hs⟩ := h.2 b y hby
+    haveₛ⟨b, y, hby, rfl, rfl⟩ := (image_entries_l e he h.1 a x).mp hax
+    haveₛ⟨hb, hs⟩ := h.2 b y hby
     refine ⟨(he X (e b)).mpr ⟨b, hb, rfl⟩, ?_, fun z => ?_⟩
     · intro c hc hcb
       obtain ⟨a, ha, rfl⟩ := (he X c).mp hc
-      obtain_dep ⟨w, haw⟩ := hs.1 a ha ((rel a b).mpr hcb)
+      haveₛ⟨w, haw⟩ := hs.1 a ha ((rel a b).mpr hcb)
       exact ⟨e w, (entry a w).mp haw⟩
     · constructor
       · intro hz
         obtain ⟨w, hw, rfl⟩ := (he y z).mp hz
-        obtain_dep ⟨a, ha, hab, haw⟩ := (hs.2 w).mp hw
+        haveₛ⟨a, ha, hab, haw⟩ := (hs.2 w).mp hw
         exact ⟨e a, (he X (e a)).mpr ⟨a, ha, rfl⟩, (rel a b).mp hab, (entry a w).mp haw⟩
       · rintro ⟨c, hc, hcb, hcz⟩
         obtain ⟨a, ha, rfl⟩ := (he X c).mp hc
-        obtain_dep ⟨a', w, haw, haa, hwz⟩ := (image_entries_l e he h.1 (e a) z).mp hcz
+        haveₛ⟨a', w, haw, haa, hwz⟩ := (image_entries_l e he h.1 (e a) z).mp hcz
         have eq := hi haa
         subst a'
         exact (he y z).mpr ⟨w, (hs.2 w).mpr ⟨a, ha, (rel a b).mpr hcb, haw⟩, hwz⟩
@@ -649,7 +650,7 @@ theoremₛ collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R 
     (hx : ∃ a, Rd_entry_d a x F) : ∃ y, Hb_d A y ∧ e y = x := by
   haveₛ hwN := wf_of_collapse_l via []
   have hw := image_wf_reflect_l e he hwN
-  obtain_dep ⟨S, G, hf, hG, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
+  haveₛ⟨S, G, hf, hG, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   haveₛ hGI := image_collapse_graph_l via [KP.exists_pair (ZF.modelsKP hZF), hZN.1]
   have values a y (hay : Rd_entry_d a y G) : Ob_d A y := by
     let ρ : Env M 3 := ((⟨fun _ => C, fun _ => C⟩ : Env M 1).push R).push a
@@ -660,8 +661,8 @@ theoremₛ collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R 
         simp only [schema_read, φ]
         exact (wc_value_sat_l hZF.1 (ρ.push z) _ _ _ _).trans
           ⟨fun hz => wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw hz hy, fun he => he.symm ▸ hy⟩)
-  obtain_dep ⟨a, hax⟩ := hx
-  obtain_dep ⟨b, hb, hba⟩ := (he C a).mp (fn.bound_l hax).1
+  haveₛ⟨a, hax⟩ := hx
+  haveₛ⟨b, hb, hba⟩ := (he C a).mp (fn.bound_l hax).1
   chaseₛ [hf] at b as ⟨y, hy, hby⟩
   have hiy := (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hZF)) hZN.1 b y G).mp hby
   have eq := wc_value_unique_l hZN.1 (ZF.separates_l hZN) hwN ⟨e G, hGI, hba ▸ hiy⟩ ⟨F, hg, hax⟩

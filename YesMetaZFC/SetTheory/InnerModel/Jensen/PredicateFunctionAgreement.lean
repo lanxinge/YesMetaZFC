@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateImageAgreement
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 子集的一致性推出短函数的一致性
 -/
@@ -42,10 +43,10 @@ private theoremₛ table_l {f Q} (fx : M.mem f X) (fn : Fn0_d κ Y f)
       (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) (.existsMem _ (rd_entry0_delta_l ..))))) }
   let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases Y (fun _ => f)), fun _ => f⟩
   have row g i : φ.denote ρ g i ↔ Ra_family_row_d κ Y f g i := readₛ ra_family_row_sat_l Z.1 ..
-  obtain_dep ⟨G, gx, rows, choose⟩ := ja_uniform_l Z oa lx kx yx φ ρ (by rowₛ) (by
+  haveₛ⟨G, gx, rows, choose⟩ := ja_uniform_l Z oa lx kx yx φ ρ (by rowₛ) (by
       intro i ik
       chaseₛ [fn, ik] at i as ⟨x, xy, ix⟩
-      obtain_dep ⟨T, g, ty, tr, xt, gy, fg, onto⟩ := h.small x xy
+      haveₛ⟨T, g, ty, tr, xt, gy, fg, onto⟩ := h.small x xy
       exact ⟨g, gy, (row g i).mpr ⟨T, ty, tr, fg, fun u hu =>
         (onto u hu).imp (fun _ q => ⟨(fg.bound_l q).1, q⟩), x, xt, ix⟩⟩)
   let ψ : Delta0BinarySchema 3 := {
@@ -54,45 +55,45 @@ private theoremₛ table_l {f Q} (fx : M.mem f X) (fn : Fn0_d κ Y f)
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
   let η := envₛ[κ, Y, G]
   have val v p : ψ.denote η v p ↔ Ra_family_val_d κ Y G v p := readₛ ra_family_val_sat_l Z.1 ..
-  obtain_dep ⟨g, gX, graph, get⟩ := ja_uniform_l Z oa lx (h.sub Q qy) yx ψ η (by rowₛ) (by
+  haveₛ⟨g, gX, graph, get⟩ := ja_uniform_l Z oa lx (h.sub Q qy) yx ψ η (by rowₛ) (by
       intro p pq
-      obtain_dep ⟨i, ik, j, jk, pair⟩ := (sq p).mp pq
+      haveₛ⟨i, ik, j, jk, pair⟩ := (sq p).mp pq
       chaseₛ [rows] at i as ⟨u, uy, iu⟩
-      obtain_dep ⟨T, ty, _, gu, _⟩ := (row u i).mp (choose i u iu)
+      haveₛ⟨T, ty, _, gu, _⟩ := (row u i).mp (choose i u iu)
       chaseₛ [gu] at j as ⟨v, vt, jv⟩
       exact ⟨v, ja_value_trans_l K ly T ty v vt, (val v p).mpr ⟨i, ik, j, jk, pair, u, uy, iu, jv⟩⟩)
-  obtain_dep ⟨T, _, ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range gX gX gX
+  haveₛ⟨T, _, ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range gX gX gX
   have put {i u j v} (iu : Rd_entry_d i u G) (jv : Rd_entry_d j v u) : M.mem v T := by
-    obtain_dep ⟨_, _, _, gu, _⟩ := (row u i).mp (choose i u iu)
-    obtain_dep ⟨p, pair⟩ := I.total i j
+    haveₛ⟨_, _, _, gu, _⟩ := (row u i).mp (choose i u iu)
+    haveₛ⟨p, pair⟩ := I.total i j
     have pq := (sq p).mpr ⟨i, (rows.bound_l iu).1, j, (gu.bound_l jv).1, pair⟩
     chaseₛ [graph] at p as ⟨w, _, pw⟩
-    obtain_dep ⟨a, _, b, _, pair', s, _, as', bw⟩ := (val w p).mp (get p w pw)
+    haveₛ⟨a, _, b, _, pair', s, _, as', bw⟩ := (val w p).mp (get p w pw)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
     obtain rfl := (fn0_function_l k rows).1.2 i u s iu as'
     exact (ran v).mpr ⟨p, (fn0_function_l k gu).1.2 j w v bw jv ▸ pw⟩
   refine ⟨g, T, gX, graph.retarget_l (fun i v iv => (ran v).mpr ⟨i, iv⟩), ran, ?_, ?_⟩
   · intro v vt x xv
-    obtain_dep ⟨p, pv⟩ := (ran v).mp vt
-    obtain_dep ⟨i, _, j, _, _, u, _, iu, jv⟩ := (val v p).mp (get p v pv)
-    obtain_dep ⟨A, _, tr, gu, onto, _⟩ := (row u i).mp (choose i u iu)
+    haveₛ⟨p, pv⟩ := (ran v).mp vt
+    haveₛ⟨i, _, j, _, _, u, _, iu, jv⟩ := (val v p).mp (get p v pv)
+    haveₛ⟨A, _, tr, gu, onto, _⟩ := (row u i).mp (choose i u iu)
     balance [put] via [onto x (tr v (gu.bound_l jv).2 x xv)]
   · intro i x ix
     chaseₛ [rows] at i as ⟨u, _, iu⟩
-    obtain_dep ⟨_, _, _, _, onto, z, zt, iz⟩ := (row u i).mp (choose i u iu)
+    haveₛ⟨_, _, _, _, onto, z, zt, iz⟩ := (row u i).mp (choose i u iu)
     chaseₛ
 
 /-- 每个从 κ 映入小层的函数都在小层内。 -/
 theoremₛ function_l (coll : ∀ D, M.mem D Y → Ra_collect_d Y D)
     .. (fx fn) : M.mem f Y := by
   have cl := (ja_value_closed_l K ob ly).1
-  obtain_dep ⟨Q, qy, sq⟩ := ja_prod_l k cl h.index h.index
-  obtain_dep ⟨g, T, gx, fg, ran, tr, inc⟩ := fillₛ h.table_l via []
+  haveₛ⟨Q, qy, sq⟩ := ja_prod_l k cl h.index h.index
+  haveₛ⟨g, T, gx, fg, ran, tr, inc⟩ := h.table_l via []
   have ty := (h.image_l Z ob ly oa lx (coll Q qy) qy gx fg ran tr).1
-  obtain_dep ⟨P, py, prod⟩ := ja_prod_l k cl h.index ty
+  haveₛ⟨P, py, prod⟩ := ja_prod_l k cl h.index ty
   apply h.subset_l k cl (ja_value_closed_l K oa lx).1 py fx
   intro p pf
-  obtain_dep ⟨i, ik, v, _, pair⟩ := fn.1 p pf
+  haveₛ⟨i, ik, v, _, pair⟩ := fn.1 p pf
   exact (prod p).mpr ⟨i, ik, v, inc i v ⟨p, pair, pf⟩, pair⟩
 
 end Ra_agree_d

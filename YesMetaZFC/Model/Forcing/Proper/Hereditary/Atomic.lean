@@ -25,10 +25,10 @@ include hω lim hωχ hH
 /-- 遗传小名称可取共同的遗传小闭支撑。 -/
 theoremₛ h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.mem s H) (htH : M.mem t H) :
     ∃ S, M.mem s S ∧ M.mem t S ∧ Supp_d M B S ∧ M.mem S H := by
-  obtain_dep ⟨A, hsA, htA, hA⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF)) (KP.exists_union (ZF.modelsKP hZF)) hs ht
-  obtain_dep ⟨T,α,hT,αχ,f,hf⟩ := (hH s).mp hsH
-  obtain_dep ⟨U,β,hU,βχ,g,hg⟩ := (hH t).mp htH
-  obtain_dep ⟨ν,νχ,inf,⟨j,hj⟩,⟨k,hk⟩⟩ := ZF.common_cardinal_l I hZF lim.1 hωχ αχ βχ
+  haveₛ⟨A, hsA, htA, hA⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF)) (KP.exists_union (ZF.modelsKP hZF)) hs ht
+  haveₛ⟨T,α,hT,αχ,f,hf⟩ := (hH s).mp hsH
+  haveₛ⟨U,β,hU,βχ,g,hg⟩ := (hH t).mp htH
+  haveₛ⟨ν,νχ,inf,⟨j,hj⟩,⟨k,hk⟩⟩ := ZF.common_cardinal_l I hZF lim.1 hωχ αχ βχ
   obtainₛ W, hu := ⟪T ∪ U⟫
   have trW : M.TransitiveSet W := fun x hx y hy => (hu y).mpr (((hu x).mp hx).elim
     (fun xt => .inl (hT.1 x xt y hy)) (fun xu => .inr (hU.1 x xu y hy)))
@@ -39,9 +39,9 @@ theoremₛ h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.
     (hS t).mpr ⟨htA,(hu t).mpr (.inr hU.2.1)⟩, ?_,
     (hH S).mpr (ZF.hmem_of_subset_l I hZF lim trW (fun a ha => ((hS a).mp ha).2) νχ size)⟩
   intro u hu p hp
-  obtain_dep ⟨huA, huT⟩ := (hS u).mp hu
-  obtain_dep ⟨a, b, hpa, haA, hb⟩ := hA u huA p hp
-  obtain_dep ⟨v, hvp, hav⟩ := (kpair_union_l M hpa a).mpr (Or.inl rfl)
+  haveₛ⟨huA, huT⟩ := (hS u).mp hu
+  haveₛ⟨a, b, hpa, haA, hb⟩ := hA u huA p hp
+  haveₛ⟨v, hvp, hav⟩ := (kpair_union_l M hpa a).mpr (Or.inl rfl)
   exact ⟨a, b, hpa, (hS a).mpr ⟨haA, trW v (trW p (trW u huT p hp) v hvp) a hav⟩, hb⟩
 
 /-- 有界三元关系只占据 B×(S×S)；这是其遗传小性的精确集合界。 -/
@@ -51,29 +51,29 @@ theoremₛ h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
   apply ZF.h_subsets_l I hZF lim hH
     (ZF.h_product_limit_l hZF hω lim hωχ hH hB (ZF.h_product_limit_l hZF hω lim hωχ hH hS hS hP) hQ) F
   intro v hv
-  obtain_dep ⟨p, s, t, hp, hs, ht, a, ha, hv⟩ := hF v hv
+  haveₛ⟨p, s, t, hp, hs, ht, a, ha, hv⟩ := hF v hv
   exact (hQ v).mpr ⟨p, hp, a, (hP a).mpr ⟨s, hs, t, ht, ha⟩, hv⟩
 
 /-- 等号力迫的双模拟证书可取在 H(χ) 中。 -/
 theoremₛ h_eq_witness_l {B R z p s t} (hB hs ht hsH htH) (h : Eq_force_d M B R z p s t) :
     ∃ F, M.mem F H ∧ Bisim_d M B R z F ∧ Rel_d M F p s t := by
-  obtain_dep ⟨S, hsS, htS, hS, hSH⟩ := h_support_l hZFC hω lim hωχ hH hs ht hsH htH
+  haveₛ⟨S, hsS, htS, hS, hSH⟩ := h_support_l hZFC hω lim hωχ hH hs ht hsH htH
   let φ : BinarySchema 4 := { code := closedₛ set! (t s p z R B) ⟪⌜eq_force_m⌝ₚ(B, R, z, p, s, t)⟫ }
-  obtain_dep ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ envₛ[z, R, B] B S
+  haveₛ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ envₛ[z, R, B] B S
   have hf p s t : Rel_d M F p s t ↔ M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p s t := by
     simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
   refine ⟨F, by balance [h_triple_relation_l] , ?_,
     (hf p s t).mpr ⟨h.1, hsS, htS, h⟩⟩
   intro q a b hab
-  obtain_dep ⟨_, ha, hb, hab⟩ := (hf q a b).mp hab
-  obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_l M hZF ⟨S, ha, hS⟩ ⟨S, hb, hS⟩).mp hab
+  haveₛ⟨_, ha, hb, hab⟩ := (hf q a b).mp hab
+  haveₛ⟨_, hl, hr⟩ := (eq_force_unfold_l M hZF ⟨S, ha, hS⟩ ⟨S, hb, hS⟩).mp hab
   constructor
   · intro v d hv r hq hrd
-    obtain_dep ⟨u, w, e, hur, hw, hue, hvw⟩ := hl v d hv r hq hrd
+    haveₛ⟨u, w, e, hur, hw, hue, hvw⟩ := hl v d hv r hq hrd
     exact_pack ⟨u, w, e, hur, hw, hue, (hf u v w).mpr
       ⟨hur.1, (supp_entry_l M hS ha hv).1, (supp_entry_l M hS hb hw).1, hvw⟩⟩
   · intro v d hv r hq hrd
-    obtain_dep ⟨u, w, e, hur, hw, hue, hwv⟩ := hr v d hv r hq hrd
+    haveₛ⟨u, w, e, hur, hw, hue, hwv⟩ := hr v d hv r hq hrd
     exact_pack ⟨u, w, e, hur, hw, hue, (hf u w v).mpr
       ⟨hur.1, (supp_entry_l M hS ha hw).1, (supp_entry_l M hS hb hv).1, hwv⟩⟩
 
@@ -108,7 +108,7 @@ theoremₛ smem_name_l (B t : (L).Domain) : Name_d L B t ↔ Name_d M B.val t.va
   · rintro ⟨S, ht, hS⟩
     exact ⟨S.val, (smem_member_l I hM hT t S).mp ht, (smem_supp_l I hM hT htr B S).mp hS⟩
   · intro ht
-    obtain_dep ⟨S, htS, _, hS, hSH⟩ := fillₛ h_support_l via [t.property, t.property]
+    haveₛ⟨S, htS, _, hS, hSH⟩ := h_support_l via [t.property, t.property]
     let S' : (L).Domain := ⟨S, hSH⟩
     exact ⟨S', (smem_member_l I hM hT t S').mpr htS, (smem_supp_l I hM hT htr B S').mpr hS⟩
 
@@ -119,7 +119,7 @@ theoremₛ smem_eq_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val
     exact ⟨(smem_member_l I hM hT p B).mp hp, F.val, (smem_bisim_l I hM hT htr B R z F).mp hF,
       (smem_rel_l I hM hT htr F p s t).mp hst⟩
   · intro h
-    obtain_dep ⟨F, hFH, hF, hst⟩ := fillₛ h_eq_witness_l via [B.property, s.property, t.property]
+    haveₛ⟨F, hFH, hF, hst⟩ := h_eq_witness_l via [B.property, s.property, t.property]
     let F' : (L).Domain := ⟨F, hFH⟩
     exact ⟨(smem_member_l I hM hT p B).mpr h.1, F', (smem_bisim_l I hM hT htr B R z F').mpr hF,
       (smem_rel_l I hM hT htr F' p s t).mpr hst⟩
@@ -130,14 +130,14 @@ theoremₛ smem_mem_force_l (B R z p s t hs ht) :
   · rintro ⟨hp, h⟩
     refine ⟨(smem_member_l I hM hT p B).mp hp, fun q hq => ?_⟩
     let q' : (L).Domain := ⟨q, htr B.val B.property q hq.1⟩
-    obtain_dep ⟨r, a, b, hr, hab, hrb, he⟩ := h q' ((smem_below_l I hM hT htr B R z q' p).mpr hq)
+    haveₛ⟨r, a, b, hr, hab, hrb, he⟩ := h q' ((smem_below_l I hM hT htr B R z q' p).mpr hq)
     have hab' := (smem_entry_l I hM hT htr a b t).mp hab
     exact_pack ⟨r.val, a.val, b.val, (smem_below_l I hM hT htr B R z r q').mp hr, hab',
       (smem_entry_l I hM hT htr r b R).mp hrb,
       by balance [Iff.mp, smem_eq_force_l, (name_entry_l M ht hab').1]⟩
   · rintro ⟨hp, h⟩
     refine ⟨(smem_member_l I hM hT p B).mpr hp, fun q hq => ?_⟩
-    obtain_dep ⟨r, a, b, hr, hab, hrb, he⟩ := h q.val ((smem_below_l I hM hT htr B R z q p).mp hq)
+    haveₛ⟨r, a, b, hr, hab, hrb, he⟩ := h q.val ((smem_below_l I hM hT htr B R z q p).mp hq)
     let r' : (L).Domain := ⟨r, htr B.val B.property r hr.1⟩
     let a' : (L).Domain := ⟨a, (trans_entry_l htr t.property hab).1⟩
     let b' : (L).Domain := ⟨b, (trans_entry_l htr t.property hab).2⟩

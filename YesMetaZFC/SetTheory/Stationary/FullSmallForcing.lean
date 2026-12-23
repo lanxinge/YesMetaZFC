@@ -39,16 +39,16 @@ theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
           Miso_over_d (extension_l M Z P R P G)
             (extension_l E (preserves_zf_l O Z h) D S D K)
             (Gval_d M P R P G) (fun x => Gval_d E D S D K (j x)) := by
-  obtain_dep ⟨D,family⟩ := dense_family_l Z Q T w
+  haveₛ⟨D,family⟩ := dense_family_l Z Q T w
   obtainₛ Q₀, power := ⟪𝒫(Q)⟫
   have dv := v_subset_mem_l I rank (fillₛ v_power_mem_l via []) (B := D)
     (fun E hE => (power E).mpr (fun p hp => (((family E).mp hE).1 p hp).1))
-  obtain_dep ⟨Y,yv,dy,wy⟩ := v_joint_bound_l I rank dv wv
-  obtain_dep ⟨X,xv,yx,kx⟩ := v_joint_bound_l I rank yv kv
+  haveₛ⟨Y,yv,dy,wy⟩ := v_joint_bound_l I rank dv wv
+  haveₛ⟨X,xv,yx,kx⟩ := v_joint_bound_l I rank yv kv
   have dx : M.MemberSubset D X := fun x hx => yx x (dy x hx)
   have wx : M.MemberSubset ω X := fun x hx => yx x (wy x hx)
-  obtain_dep ⟨S,A,_,stat⟩ := cs_all_exists_l I C hw X
-  obtain_dep ⟨a,stationary,fine⟩ := fs_countable_fine_l Z hw stat.1 wx kx small
+  haveₛ⟨S,A,_,stat⟩ := cs_all_exists_l I C hw X
+  haveₛ⟨a,stationary,fine⟩ := fs_countable_fine_l Z hw stat.1 wx kx small
   obtainₛ B, pow := ⟪𝒫(X)⟫
   have av := v_subset_mem_l I rank (fillₛ v_power_mem_l via [xv])
     (fun x (hx : M.mem x a) => (pow x).mpr (stationary.2.1 x hx))
@@ -62,7 +62,7 @@ theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
   let N := extension_l M Z P R P G
   let ZN := preserves_zf_l L Z g
   let J := kp_pair_l (ZF.modelsKP ZN)
-  obtain_dep ⟨e,check,full,inj⟩ := check_map_l L Z g ga
+  haveₛ⟨e,check,full,inj⟩ := check_map_l L Z g ga
   have ground x := (gval_check_map_l L Z g ga e check x (e x)).mpr rfl
   haveₛ hwN := image_omega_kp_l via [Z, ZF.modelsKP ZN]
   obtainₛ i from ft_countable_condition_l C hw rank (Ft_carrier_d.refines_l I carrier) order L g ga union wx
@@ -71,15 +71,14 @@ theoremₛ ft_absorb_l {ω δ V P R Q T w K} (hw : M.IsOmega ω)
     intro y hy
     obtain ⟨x,hx,rfl⟩ := (full D y).mp hy
     exact (full X _).mpr ⟨x,dx x hx,rfl⟩)
-  obtain_dep ⟨Y,pY,bound,small⟩ := gg_countable_dense_l (ZF.modelsKP Z) ZN e inj full O family hwN
+  haveₛ⟨Y,pY,bound,small⟩ := gg_countable_dense_l (ZF.modelsKP Z) ZN e inj full O family hwN
     (ZFC.dc_l J (preserves_zfc_l L C g) hwN) (ZF.exists_compositionInjection ZN J hk hi) hp nz
   -- 对实际小泛型取商，再由真值引理从其名字读回起始条件 p。
-  obtain_dep ⟨τ,_,value⟩ := value_name_l Y
-  obtain_dep ⟨b,_,_,_,_,_,_,_,_,_,gb,data,_⟩ :=
-    gn_value_complete_l Z L O g ga value e inj full check small bound
-  obtain_dep ⟨H,h,read,_,_,_,_,_,_,_,_,_,_,_,c,hc,j,_,_,jc,D',_,_,_,_,_,_,_,_,
+  haveₛ⟨τ,_,value⟩ := value_name_l Y
+  haveₛ⟨b,_,_,_,_,_,_,_,_,_,gb,data,_⟩ := gn_value_complete_l Z L O g ga value e inj full check small bound
+  haveₛ⟨H,h,read,_,_,_,_,_,_,_,_,_,_,_,c,hc,j,_,_,jc,D',_,_,_,_,_,_,_,_,
       _,_,_,_,_,_,_,_,_,J',_,_,_,_,O',g',_,_,_,_,_,_,_,iso⟩ := data.quotient_l Z g gb
-  obtain_dep ⟨n,cn,_,_⟩ := zf_check_l M Z (g.proper a ga).1 p
+  haveₛ⟨n,cn,_,_⟩ := zf_check_l M Z (g.proper a ga).1 p
   have pH := (read p).mpr ⟨n,cn,(qval_mem_forcing_l L Z g (check p n cn) value).mpr pY⟩
   exact_pack ⟨H,h,pH,c,hc,j,jc,D',J',_,O',g',iso⟩
 

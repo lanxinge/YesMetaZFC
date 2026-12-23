@@ -41,16 +41,16 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
           ∃ y, e y = x := by
   let P := smdl_structure_l I (R := R) source.1.2.1
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
-  obtain_dep ⟨e₀,_,read⟩ := r.map.project_l I Z hw source.1 r.target.1
+  haveₛ⟨e₀,_,read⟩ := r.map.project_l I Z hw source.1 r.target.1
   have src : Ag_collapse_src_d native ω κ δ p.Q p.T p.P p.U :=
     ⟨hκ,small,inf,p.small_space,p.big_space,p.small_edges,p.big_edges⟩
   have dst : Ag_collapse_src_d r.native (r.w 0) (e₀ κ) (e₀ δ) (r.w 1) (r.w 2) (r.w 3) (r.w 4) := by
     transferₛ from src via r.map using [hw, source.1, r.target.1,
       r.images 0, read κ, read δ, r.images 1, r.images 2, r.images 3, r.images 4]
-  obtain_dep ⟨nw,nsub,ninf,ps,qs,rp,rq⟩ := dst
-  obtain_dep ⟨prod,O,_,_,_⟩ := r.product_data_l Z hw source native s
-  obtain_dep ⟨L,_⟩ := r.dense_data_l Z hw source native s
-  obtain_dep ⟨K,F,coded,accepted,_,Y,e,tY,sub,range,ei,ef,base,⟨u,ux⟩,_⟩ := real.background_l Z hw source native s rel
+  haveₛ⟨nw,nsub,ninf,ps,qs,rp,rq⟩ := dst
+  haveₛ⟨prod,O,_,_,_⟩ := r.product_data_l Z hw source native s
+  haveₛ⟨L,_⟩ := r.dense_data_l Z hw source native s
+  haveₛ⟨K,F,coded,accepted,_,Y,e,tY,sub,range,ei,ef,base,⟨u,ux⟩,_⟩ := real.background_l Z hw source native s rel
   let U := Ag_prod_d Z r H K
   have injN : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have fullN := smem_full_l I r.target r.transitive
@@ -58,7 +58,7 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
   have cg := ((r.target.generic_code_l I Z.1 r.transitive (ZF.modelsKP r.native) (r.w 5) (r.w 6) (r.w 5) F).mp coded).2
   have eqU : (fun q : N.Domain => M.mem q.val F) = U := funext fun q => propext (accepted q)
   have gU : Generic_d N (r.w 5) (r.w 6) (r.w 5) U := eqU ▸ cg
-  obtain_dep ⟨D,dense,g,iso⟩ := fillₛ fseq_product_extension_l via [r.frame.omega, nsub, prod, gU]
+  haveₛ⟨D,dense,g,iso⟩ := fseq_product_extension_l via [r.frame.omega, nsub, prod, gU]
   -- 在背景按同一张实际稠密图取滤子的逆像。
   let W := (r.w 3).val
   letₛ H' := ⟪q ∈ W | ∃ t ∈ F, entry_sat_l(q, t, ⌜D.val⌝ₛ)⟫ with pull
@@ -66,8 +66,8 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
     have entry (p t : N.Domain) := image_entry_iff_l Subtype.val injN fullN (KP.exists_pair (ZF.modelsKP r.native)) Z.1 p t D
     constructor
     · intro hq
-      obtain_dep ⟨_,t,ht,ed⟩ := (pull q.val).mp hq
-      obtain_dep ⟨u,_,rfl⟩ := (fullN (r.w 5) t).mp ((coded.proper t ht).1)
+      haveₛ⟨_,t,ht,ed⟩ := (pull q.val).mp hq
+      haveₛ⟨u,_,rfl⟩ := (fullN (r.w 5) t).mp ((coded.proper t ht).1)
       exact ⟨u,(entry q u).mpr ed,(accepted u).mp ht⟩
     · rintro ⟨t,ed,ht⟩
       balance via [dense.domain]
@@ -81,15 +81,15 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
         M.TransitiveSet Y ∧ M.MemberSubset r.N Y ∧ (∀ a, M.mem (j a) Y) ∧ Function.Injective j ∧
         (∀ a y, M.mem y (j a) ↔ ∃ t, E.mem t a ∧ j t = y) ∧
         (∀ a t, Gval_d N (r.w 3) (r.w 4) (r.w 3) V a t → j t = a.val) ∧ ∃ y, j y = x := by
-    obtain_dep ⟨j,jm,ji,js,jg⟩ := iso
-    obtain_dep ⟨v,eq⟩ := js u
+    haveₛ⟨j,jm,ji,js,jg⟩ := iso
+    haveₛ⟨v,eq⟩ := js u
     refine_pack ⟨by balance [preserves_zf_l] ,Y,e ∘ j,tY,sub,fun a => range (j a),ei.comp ji,?_,
       fun a t ht => base a (j t) ((jg a t).mp ht),v,(congrArg e eq).trans ux⟩
     intro a y
     apply (ef (j a) y).trans
     refine ⟨?_,fun ⟨t,ht,ty⟩ => ⟨j t,(jm t a).mp ht,ty⟩⟩
     rintro ⟨t,ht,ty⟩
-    obtain_dep ⟨v,rfl⟩ := js t
+    haveₛ⟨v,rfl⟩ := js t
     exact ⟨v,(jm v a).mpr ht,ty⟩
   exact ⟨H',fun q hq => ((pull q).mp hq).1,same.symm ▸ g,transfer _ (same.symm ▸ g) (same.symm ▸ iso)⟩
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableBoundedQuotient
 import YesMetaZFC.SetTheory.Stationary.CountableRankTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界低塔商的坍塌固定原秩坍塌值 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -30,7 +31,7 @@ private theoremₛ cr_collapse_transitive_l (z : E.Models ZF) {V : E.Domain} (tr
     intro X hx ne
     have sub : E.MemberSubset X.val C.val := fun a ha => hx ⟨a,tr X.val X.property a ha⟩ ha
     have hX : ∃ a, E.mem a X.val := ne.elim fun b hb => ⟨b.val,hb⟩
-    obtain_dep ⟨a,ha,min⟩ := iso.well_founded_l (ZF.modelsKP z) X.val sub hX
+    haveₛ⟨a,ha,min⟩ := iso.well_founded_l (ZF.modelsKP z) X.val sub hX
     exact ⟨⟨a,tr X.val X.property a ha⟩,ha,fun b hb ba => min b.val hb ((e _ _ S).mp ba)⟩
   have ext : Wc_ext_d C S := by
     intro a ha b hb same
@@ -38,7 +39,7 @@ private theoremₛ cr_collapse_transitive_l (z : E.Models ZF) {V : E.Domain} (tr
     intro s hs
     obtain ⟨d,hd,rfl⟩ := (ff C s).mp hs
     exact (e d a S).symm.trans ((same d hd).trans (e d b S))
-  obtain_dep ⟨X,J,c⟩ := wc_iso_exists_l (ZF.modelsKP zV) (ZF.separates_l zV) wf ext
+  haveₛ⟨X,J,c⟩ := wc_iso_exists_l (ZF.modelsKP zV) (ZF.separates_l zV) wf ext
   have outer : Wc_iso_d C.val S.val X.val J.val := by transferₛ from c via tr
   exact ⟨(outer.unique_l z iso) ▸ X.property,(outer.graph_unique_l z iso) ▸ J.property⟩
 
@@ -62,56 +63,56 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     ∃ Y, E.mem Y V ∧ ∀ x, E.mem x Y ↔ ∃ p, (N).mem p s ∧ Cr_rank_copy_d hZFC h e q j f p x := by
   have sub : M.MemberSubset B W := v_transitive_l I h.rank B bW
   have subN : (N).MemberSubset s b := tb s ((cr_image_member_l hZFC h is ib).mpr bW)
-  obtain_dep ⟨Y,_,readY⟩ := fillₛ cr_rank_trace_l via []
+  haveₛ⟨Y,_,readY⟩ := cr_rank_trace_l via []
   have trY : E.TransitiveSet Y := by
     intro x hx y hy
-    obtain_dep ⟨p,ps,px⟩ := (readY x).mp hx
-    obtain_dep ⟨r,ry⟩ := (rel.right y).mp (lo.transitive x ((rel.right x).mpr ⟨p,px⟩) y hy)
+    haveₛ⟨p,ps,px⟩ := (readY x).mp hx
+    haveₛ⟨r,ry⟩ := (rel.right y).mp (lo.transitive x ((rel.right x).mpr ⟨p,px⟩) y hy)
     exact (readY y).mpr ⟨r,ts p ps r ((rel.compare r p y x ry px).2.mpr hy),ry⟩
-  obtain_dep ⟨Q,cover,A',q',C',S',low⟩ := fillₛ cr_bounded_quotient_l via [h, reg.isLimitOrdinal, zV]
+  haveₛ⟨Q,cover,A',q',C',S',low⟩ := cr_bounded_quotient_l via [h, reg.isLimitOrdinal, zV]
   let E₀ := kp_pair_l (ZF.modelsKP zE)
   let lift := cr_bounded_rep_l hZFC (Q := Q) (G := G)
   have bounded (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) (fn : Fn0_d r.condition B r.graph) :
       Fe_bounded_d Z W (lift r) := by
     have hW := ((h.carrier r.condition).mp (h.generic.proper r.condition r.generic.2).1).1
-    obtain_dep ⟨μ,hμ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [h.omega, h.rank, hW]
+    haveₛ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l via [h.omega, h.rank, hW]
     have fw := fn.mono_target_l sub
     balance via [ZF.v_small_function_l Z reg hμ small hW h.rank (fn0_function_l (ZF.modelsKP Z) fw)]
   have source (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) (fn : Fn0_d r.condition B r.graph) :
       ∃ p : (N).Domain, (N).mem p s ∧ ft_class_l Z h.order h.generic (lift r) = (k) p := by
-    obtain_dep ⟨t,rt⟩ := (cover r.condition).mp r.generic.1
+    haveₛ⟨t,rt⟩ := (cover r.condition).mp r.generic.1
     let a : Cr_rep_m Z ω η G := ⟨lift r,t.index,t.height,t.set,t.edge,t.rank,(t.carrier _).mp rt⟩
     let p : (N).Domain := Quotient.mk (cr_setoid_l Z h.order h.generic ω η) a
     have eq : ft_class_l Z h.order h.generic (lift r) = (k) p := rfl
-    obtain_dep ⟨u,iu,pu⟩ := ft_representative_member_l Z h.order h.generic (lift r) (fn0_function_l (ZF.modelsKP Z) fn)
+    haveₛ⟨u,iu,pu⟩ := ft_representative_member_l Z h.order h.generic (lift r) (fn0_function_l (ZF.modelsKP Z) fn)
     have same := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) iu is).mpr rfl
     exact ⟨p,(fillₛ cr_to_high_member_l .. p s).mp (eq ▸ same ▸ pu),eq⟩
   have represent {p : (N).Domain} (ps : (N).mem p s) :
       ∃ r : Ft_rep_m I (fun p => M.mem p Q ∧ G p), Fn0_d r.condition B r.graph ∧
         ft_class_l Z h.order h.generic (lift r) = (k) p := by
-    obtain_dep ⟨t,r,rt,_,fn,eq⟩ := fillₛ cr_rank_rep_l via []
+    haveₛ⟨t,r,rt,_,fn,eq⟩ := cr_rank_rep_l via []
     exact ⟨⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨(cover _).mpr ⟨t,rt⟩,r.generic⟩⟩,fn,eq⟩
   have decode {c x} (cx : ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t x f) :
       ∃ r : Ft_rep_m I (fun p => M.mem p Q ∧ G p), ∃ p : (N).Domain,
         Fn0_d r.condition B r.graph ∧ Rd_entry_d (e r.graph) c q'.val ∧
         ft_class_l Z h.order h.generic (lift r) = (k) p ∧ (N).mem p s ∧ Cr_rank_copy_d hZFC h e q j f p x := by
-    obtain_dep ⟨u,v,t,uc,uv,tv,tx⟩ := cx
+    haveₛ⟨u,v,t,uc,uv,tv,tx⟩ := cx
     obtain ⟨r,fn,rfl⟩ := (low.reps u).mp (low.function.bound_l uc).1
-    obtain_dep ⟨p,ps,rp⟩ := source r fn
+    haveₛ⟨p,ps,rp⟩ := source r fn
     exact_pack ⟨r,p,fn,uc,rp,ps,t,⟨v,tv,lift r,bounded r fn,rp,uv⟩,tx⟩
   have code {p : (N).Domain} {x c : E.Domain} (px : Cr_rank_copy_d hZFC h e q j f p x)
       (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) (fn : Fn0_d r.condition B r.graph)
       (rp : ft_class_l Z h.order h.generic (lift r) = (k) p) (rc : Rd_entry_d (e r.graph) c q'.val) :
       ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t x f := by
-    obtain_dep ⟨t,⟨u,tu,pc⟩,tx⟩ := px
+    haveₛ⟨t,⟨u,tu,pc⟩,tx⟩ := px
     chaseₛ [quot.function, ((quot.representatives _).mpr ⟨lift r,bounded r fn,rfl⟩)] at (e r.graph) as ⟨v,_,rv⟩
     have pr : (fillₛ Fe_corresponds_d .. e W q ((k) p) v) := ⟨lift r,bounded r fn,rp,rv⟩
     have eq := (fillₛ pr.equality_l via [pc]).mp rfl
     exact ⟨e r.graph,v,t,rc,rv,eq.symm ▸ tu,tx⟩
   have compare {c d x y} (cx : ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t x f) (dy : ∃ u v t, Rd_entry_d u d q'.val ∧ Rd_entry_d u v q ∧ Rd_entry_d t v j ∧ Rd_entry_d t y f) :
       (c = d ↔ x = y) ∧ (Rd_entry_d c d S'.val ↔ E.mem x y) := by
-    obtain_dep ⟨r,p,fr,rc,rp,_,px⟩ := decode cx
-    obtain_dep ⟨s,t,fs,sd,st,_,ty⟩ := decode dy
+    haveₛ⟨r,p,fr,rc,rp,_,px⟩ := decode cx
+    haveₛ⟨s,t,fs,sd,st,_,ty⟩ := decode dy
     haveₛ ch := rel.compare .. px ty
     have i := cr_to_high_injective_l Z h.order h.generic ω η
     have eq := (low.equality r s c d fr fs rc sd).trans (ft_class_eq_l Z h.order h.generic (lift r) (lift s)).symm
@@ -123,7 +124,7 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     ∃ u v t, Rd_entry_d(u, c, ⌜q'.val⌝ₛ) ∧ Rd_entry_d(u, v, q) ∧ Rd_entry_d(t, v, j) ∧ Rd_entry_d(t, x, f)⟫ using E₀
   case total =>
     intro c hc
-    obtain_dep ⟨u,uc⟩ := (low.range c).mp hc
+    haveₛ⟨u,uc⟩ := (low.range c).mp hc
     obtain ⟨r,fr,rfl⟩ := (low.reps u).mp (low.function.bound_l uc).1
     balance via [rel.left]
   case unique => balance via []
@@ -133,7 +134,7 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
   have iso : Wc_iso_d C'.val S'.val Y F := by
     refine ⟨trY,by balance [fn0_of_function_l] ,?_,?_,?_⟩
     · intro x hx
-      obtain_dep ⟨p,ps,px⟩ := (readY x).mp hx
+      haveₛ⟨p,ps,px⟩ := (readY x).mp hx
       balance via [low]
     · balance via []
     · intro a _ b _ x _ y _ ax by₀
@@ -157,19 +158,19 @@ theoremₛ cr_rank_in_p_l (zE e ei ef above reg strong)
       ((cr_ground_elementary_l hZFC h φ (Formula.isTransitive_freeClosed .newest rfl) σ τ (fun _ => im)).mp
         ((Formula.satisfies_isTransitive_iff σ .newest).mpr tr))
   intro x hx
-  obtain_dep ⟨p,px⟩ := (rel.right x).mp hx
-  obtain_dep ⟨_,r,_,rW,fn,eq⟩ := cr_rank_rep_l hZFC h above reg strong ib (fun _ h => h)
+  haveₛ⟨p,px⟩ := (rel.right x).mp hx
+  haveₛ⟨_,r,_,rW,fn,eq⟩ := cr_rank_rep_l hZFC h above reg strong ib (fun _ h => h)
     ((rel.left p).mpr ⟨x,px⟩)
-  obtain_dep ⟨β,B,βm,rank,sub⟩ := (ZF.v_unfold_l I Z h.rank r.graph).mp rW
+  haveₛ⟨β,B,βm,rank,sub⟩ := (ZF.v_unfold_l I Z h.rank r.graph).mp rW
   have trB := v_transitive_l I rank
   have fB : Fn0_d r.condition B r.graph := fn.retarget_l (fun {i y} iy => by
-    obtain_dep ⟨d, ⟨u,v,_,hv,hdv⟩, hd⟩ := iy
+    haveₛ⟨d, ⟨u,v,_,hv,hdv⟩, hd⟩ := iy
     exact trB v (trB d (sub d hd) v ((hdv v).mpr (Or.inr rfl))) y ((hv y).mpr (Or.inr rfl)))
-  obtain_dep ⟨b',ib'⟩ := cr_image_total_l hZFC h B
-  obtain_dep ⟨t,it,mem⟩ := ft_representative_member_l Z h.order h.generic r (fn0_function_l (ZF.modelsKP Z) fB)
+  haveₛ⟨b',ib'⟩ := cr_image_total_l hZFC h B
+  haveₛ⟨t,it,mem⟩ := ft_representative_member_l Z h.order h.generic r (fn0_function_l (ZF.modelsKP Z) fB)
   have same := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) it ib').mpr rfl
   have pb' := (fillₛ cr_to_high_member_l .. p b').mp (eq ▸ same ▸ mem)
-  obtain_dep ⟨Y,yV,read⟩ := cr_bounded_collapse_l hZFC h zE e ei ef above reg strong quot lo map rel ib ib'
+  haveₛ⟨Y,yV,read⟩ := cr_bounded_collapse_l hZFC h zE e ei ef above reg strong quot lo map rel ib ib'
     (image_tr ib (v_transitive_l I h.rank)) (image_tr ib' trB) (ZF.v_mem_l I Z rank h.rank βm) tr fixed zV trace
   exact tr Y yV x ((read x).mpr ⟨p,pb',px⟩)
 

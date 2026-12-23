@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
 import YesMetaZFC.SetTheory.FinitaryClub
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Rule
 /-! # 对内部公式标签及有限名称列统一构造判定集
@@ -64,7 +65,7 @@ theoremₛ ng_rule_decide_exists_l (hZF) .. (φ ρ) (B R z b X l f : M.Domain) :
     simp only [schema_read, ψ]
     exact ng_rule_has_sat_l hZF.1 φ (η.push p) (fun i => .bound ⟨i.val+8, by omega⟩)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  obtain_dep ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨n+7, ψ, η, hψ⟩ B R z
+  haveₛ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨n+7, ψ, η, hψ⟩ B R z
   letₛ D := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
   exact ⟨D, fun p =>
     (hD p).trans (and_congr_right fun _ => and_congr Iff.rfl (hχ p))⟩
@@ -75,7 +76,7 @@ theoremₛ Ng_rule_decide_d.dense_l {n φ ρ B R z b X l f D}
   classical
   refine ⟨fun p hp => ⟨((h p).mp hp).1, ((h p).mp hp).2.1⟩, fun p hp hz => ?_⟩
   by_cases he : ∃ q, Below_d M B R z q p ∧ Ng_rule_has_d φ ρ B R z b X l f q
-  · obtain_dep ⟨q, hq, hφ⟩ := he
+  · haveₛ⟨q, hq, hφ⟩ := he
     exact ⟨q, hq, (h q).mpr ⟨hq.1, hq.2.1, Or.inl hφ⟩⟩
   · exact ⟨p, below_refl_l O hp hz, (h p).mpr
       ⟨hp, hz, Or.inr (fun q hq hφ => he ⟨q, hq, hφ⟩)⟩⟩
@@ -133,16 +134,16 @@ theoremₛ ng_operations_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b 
       (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hψ k A : ψ.denote η k A ↔ Ng_dense_op_d φ ρ B R z b X k A := readₛ ng_dense_op_sat_l hZFC.1 _ _ _ _ _ _ _ _ _ _
   have hχ k t : χ.denote η k t ↔ Ng_select_op_d I φ ρ B R z b ω X u k t := readₛ ng_select_op_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
-  obtain_dep ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := D) (Y := X) (by
+  haveₛ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := D) (Y := X) (by
     intro k hk
-    obtain_dep ⟨l, _, f, _, hlf⟩ := (hD k).mp hk
+    haveₛ⟨l, _, f, _, hlf⟩ := (hD k).mp hk
     obtainₛ A from ng_rule_decide_exists_l hZF φ ρ B R z b X l f
     exact ⟨A, hX A (fun p hp => ((hA p).mp hp).1), (hψ k A).mpr ⟨l, f, hlf, hA⟩⟩)
-  obtain_dep ⟨L, hL, hl⟩ := ZFC.uniformize_formula_l I hZFC χ η (X := D) (Y := X) (by
+  haveₛ⟨L, hL, hl⟩ := ZFC.uniformize_formula_l I hZFC χ η (X := D) (Y := X) (by
     intro k hk
-    obtain_dep ⟨l, _, F, _, hlf⟩ := (hD k).mp hk
+    haveₛ⟨l, _, F, _, hlf⟩ := (hD k).mp hk
     by_cases h : ∃ t, M.mem t X ∧ Ng_select_at_d I φ ρ B R z b ω l F t
-    · obtain_dep ⟨t, ht, h⟩ := h
+    · haveₛ⟨t, ht, h⟩ := h
       exact ⟨t, ht, (hχ k t).mpr ⟨l, F, hlf, Or.inl h⟩⟩
     · exact ⟨u, hu, (hχ k u).mpr ⟨l, F, hlf, Or.inr ⟨h, rfl⟩⟩⟩)
   exact_pack ⟨K, L, hK, hL, fun k A h => (hψ k A).mp (hk k A h), fun k t h => (hχ k t).mp (hl k t h)⟩

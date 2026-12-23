@@ -41,7 +41,7 @@ theoremₛ co_condition_coords_image_l {ω Ω z p}
   have j : e P.J.val = P'.J.val := congrFun eq 1
   have a : e P.a.val = P'.a.val := congrFun eq 2
   have src := image_smem_l e ei ef L K P.src
-  obtain_dep ⟨c,r⟩ := fillₛ smem_unique_l .. Z.1 (d ▸ src) P'.src
+  haveₛ⟨c,r⟩ := smem_unique_l .. Z.1 (d ▸ src) P'.src
   have height : Cl_upper_height_d (e P.D) (e ω) (e P.k.val) := by
     transferₛ from (cl_condition_height_l W P) via e using [co_height_delta_l]
   exact_pack ⟨d,c,r,cl_upper_height_unique_l Z (d ▸ height) (cl_condition_height_l Z P'),j,a⟩
@@ -55,8 +55,8 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     (P')
     (Q' : Co_pmax_condition_d Z (e ω) (e Ω) (e z) (e q)) :
     Co_pmax_lt_d W P Q ↔ Co_pmax_lt_d Z P' Q' := by
-  obtain_dep ⟨_,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
-  obtain_dep ⟨qD,_,_,_,qJ,qa⟩ := co_condition_coords_image_l W CM e ei ef Q Q'
+  haveₛ⟨_,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
+  haveₛ⟨qD,_,_,_,qJ,qa⟩ := co_condition_coords_image_l W CM e ei ef Q Q'
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have entry := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
   have count := kh_counted_image_l W.1 Z.1 e ei ef (D := Q.D) (ω := ω) (p := p)
@@ -64,8 +64,8 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
   constructor
   · rintro ⟨small,α,T,A,G,H,i,d,Y,S,j,U,last,diag,lin,init,steps,limits,id,tr,md,leg,jD,YD,ab,jJ,trace⟩
     refine ⟨qD ▸ count.mp small,?_⟩
-    obtain_dep ⟨dg,ln,st,lm⟩ := il_iteration_image_l W Z e ei ef hw hw' diag lin init P.src.1 P.kpD.1 steps limits
-    obtain_dep ⟨r,rij,rj⟩ := leg
+    haveₛ⟨dg,ln,st,lm⟩ := il_iteration_image_l W Z e ei ef hw hw' diag lin init P.src.1 P.kpD.1 steps limits
+    haveₛ⟨r,rij,rj⟩ := leg
     have trace' : Co_ns_trace0_d (e U) (e Y) (e Q.J.val) := by
       transferₛ from trace via e
     have h : Co_strength_history_d Z (e ω) (e z) (e P.c) (e P.k.val) (e P.J.val) (e P.a.val)
@@ -79,12 +79,12 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     refine ⟨count.mpr (qD.symm ▸ counted),?_⟩
     have zero' a (az : M.mem a (e z)) : False := by
       balance [zero] via [(ef z a).mp az]
-    obtain_dep ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw' zero' P' Q' ⟨counted,hist⟩
-    obtain_dep ⟨D,qd,inside,cert,hz,hk,hJ,hc,ha,_,_⟩ := archive
+    haveₛ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw' zero' P' Q' ⟨counted,hist⟩
+    haveₛ⟨D,qd,inside,cert,hz,hk,hJ,hc,ha,_,_⟩ := archive
     have columns := rt_tuple_inj_l qd Q'.code
     have same : D = e Q.D := (congrFun columns 0).trans qD.symm
     obtain ⟨w,own,read⟩ : ∃ w : Fin 19 → N.Domain, (∀ i, N.mem (w i) Q.D) ∧ ∀ i, e (w i) = v i := by
-      obtain_dep ⟨w,h⟩ := Classical.axiomOfChoice (fun i => (ef Q.D (v i)).mp (same ▸ inside i))
+      haveₛ⟨w,h⟩ := Classical.axiomOfChoice (fun i => (ef Q.D (v i)).mp (same ▸ inside i))
       exact ⟨w,fun i => (h i).1,fun i => (h i).2⟩
     let η : Env N 19 := ⟨w,fun _ => z⟩
     let s : Fin 19 → Term 19 := fun i => .bound i
@@ -98,7 +98,7 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     have ea : w 16 = P.a.val := ei ((read 16).trans (ha.trans pa.symm))
     have eb : w 17 = Q.a.val := ei ((read 17).trans ((congrFun columns 2).trans qa.symm))
     have eB : w 18 = Q.J.val := ei ((read 18).trans ((congrFun columns 1).trans qJ.symm))
-    obtain_dep ⟨ch,last,init,tip,mdl,leg,ju,ab,trace⟩ := check
+    haveₛ⟨ch,last,init,tip,mdl,leg,ju,ab,trace⟩ := check
     change Co_history_eval0_d (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) (w 7) (w 8) at ch
     change Rd_entry_d (w 6) (w 9) (w 3) at init
     change It_map0_d (w 4) (w 6) (w 10) (w 14) at leg
@@ -112,9 +112,9 @@ theoremₛ co_strength_absolute_l {ω Ω z p q}
     rw [ea,eb] at ab
     rw [eB] at trace
     have wf' : WellFounded N.mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
-    obtain_dep ⟨_,row⟩ := P.row_l W wf' hw
+    haveₛ⟨_,row⟩ := P.row_l W wf' hw
     haveₛ h := co_history_eval_transitive_l via []
-    obtain_dep ⟨tr,dst⟩ := (co_member0_iff_l L).mp mdl
+    haveₛ⟨tr,dst⟩ := (co_member0_iff_l L).mp mdl
     exact_pack ⟨w 1,w 2,w 3,w 4,w 5,w 10,w 11,w 12,w 13,w 14,w 15,last,h.diagram,h.linear,init,
       h.steps,h.limits,tip,tr,dst,it_map0_iff_l.mp leg,own 14,own 12,ab,ju,trace⟩
 

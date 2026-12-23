@@ -49,36 +49,36 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
   have graph i g (hg : Rd_entry_d i g G) : ∃ n, M.mem n ω ∧ Tg_graph_d I n g := by
     chaseₛ
   have push {i g x y} (hg : Rd_entry_d i g G) (hxy : Rd_entry_d x y g) : Rd_entry_d x y f := by
-    obtain_dep ⟨p, pair, hp⟩ := hxy
+    haveₛ⟨p, pair, hp⟩ := hxy
     exact ⟨p, pair, (union p).mpr ⟨i, g, hg, hp⟩⟩
   have pull {x y} (hxy : Rd_entry_d x y f) : ∃ i g, Rd_entry_d i g G ∧ Rd_entry_d x y g := by
-    obtain_dep ⟨p, pair, hp⟩ := hxy
+    haveₛ⟨p, pair, hp⟩ := hxy
     balance via [(union p).mp hp]
   have function : M.IsSetFunction I f := by
     refine ⟨fun p hp => ?_, fun x y z hy hz => ?_⟩
-    · obtain_dep ⟨i, g, hg, hp⟩ := (union p).mp hp
-      obtain_dep ⟨_, _, fn⟩ := graph i g hg
+    · haveₛ⟨i, g, hg, hp⟩ := (union p).mp hp
+      haveₛ⟨_, _, fn⟩ := graph i g hg
       balance [fn.1.1]
-    · obtain_dep ⟨i, g, hg, hy⟩ := pull hy
-      obtain_dep ⟨j, h, hh, hz⟩ := pull hz
-      obtain_dep ⟨_, _, gp⟩ := graph i g hg
-      obtain_dep ⟨_, _, hp⟩ := graph j h hh
+    · haveₛ⟨i, g, hg, hy⟩ := pull hy
+      haveₛ⟨j, h, hh, hz⟩ := pull hz
+      haveₛ⟨_, _, gp⟩ := graph i g hg
+      haveₛ⟨_, _, hp⟩ := graph j h hh
       have keeps {g h x y} (sub : M.MemberSubset g h) (hx : Rd_entry_d x y g) : Rd_entry_d x y h := by
-        obtain_dep ⟨p, pair, mem⟩ := hx; exact ⟨p, pair, sub p mem⟩
+        haveₛ⟨p, pair, mem⟩ := hx; exact ⟨p, pair, sub p mem⟩
       rcases ord.wellOrder.linear.compare i (graphs.bound_l hg).1 j (graphs.bound_l hh).1 with eq | lt | gt
       · have eq := hZF.1.eq_of_same_members i j eq
         balance via [gf.1, gp.1]
       · exact hp.1.2 x y z (keeps (inc i j g h lt hg hh) hy) hz
       · exact gp.1.2 x y z hy (keeps (inc j i h g gt hh hg) hz)
   have total i (hi : M.mem i ω) : ∃ x, M.mem x N ∧ Rd_entry_d i x f := by
-    obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i hi
+    haveₛ⟨j, succ, hj⟩ := hw.1.2 i hi
     chaseₛ [length] at j as ⟨n, _, hn⟩
     chaseₛ [graphs] at j as ⟨g, hgN, hg⟩
     obtainₛ x from ((finite j n g hn hg).2 i).mp (lower j hj n hn i succ.predecessor_mem)
     exact ⟨x, (rd_entry_transitive_l nt hgN hx).2, push hg hx⟩
   have domain : M.IsDomainOf I ω f := fun i => ⟨fun hi => (total i hi).imp fun _ h => h.2, fun ⟨x, hx⟩ => by
-    obtain_dep ⟨j, g, hg, hx⟩ := pull hx
-    obtain_dep ⟨n, hn, fn⟩ := graph j g hg
+    haveₛ⟨j, g, hg, hx⟩ := pull hx
+    haveₛ⟨n, hn, fn⟩ := graph j g hg
     balance [hw.transitive, (ZF.modelsKP hZF), ((fn.2 i).mpr ⟨x, hx⟩)]⟩
   refine ⟨f, fn0_of_function_l (ZF.modelsKP hZF) ⟨function, domain, total⟩, union, ?_⟩
   intro i n g hn hg

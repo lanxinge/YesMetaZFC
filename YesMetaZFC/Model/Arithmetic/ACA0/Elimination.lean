@@ -55,7 +55,7 @@ theoremₛ params_exist_m {Δ} (v : Assignment (expansion_l ℳ) Δ) :
   induction Δ with
   | nil => exact ⟨List.nil, Env.empty, (fun i => nomatch i), fun i => nomatch i⟩
   | cons s Δ ih =>
-    obtain_dep ⟨P, η, f, hf⟩ := ih (fun i => v (.there i))
+    haveₛ⟨P, η, f, hf⟩ := ih (fun i => v (.there i))
     cases s with
     | num =>
       refine ⟨N :: P, η.pushFree (v .here), lift_m f, ?_⟩
@@ -64,8 +64,8 @@ theoremₛ params_exist_m {Δ} (v : Assignment (expansion_l ℳ) Δ) :
       | here => rfl
       | there i => balance [Eq.trans, eval_wk_m, hf]
     | set =>
-      obtain_dep ⟨Q, φ, ν, hφ⟩ := (v .here).property
-      obtain_dep ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
+      haveₛ⟨Q, φ, ν, hφ⟩ := (v .here).property
+      haveₛ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
       refine ⟨R, a, cons_m (s := .set) (rename_m (s := .set) j φ)
         (fun v => rename_m i (f v)), ?_⟩
       intro t k
@@ -167,7 +167,7 @@ theoremₛ formula_sat_m {Γ Δ} {P}
 theoremₛ section_def_m (φ : OpenFormula τ (.num :: Δ)) (h : arith_m φ)
     (ν : Env (expansion_l ℳ) [] Δ) :
     Def_d ℳ (fun n : (expansion_l ℳ).Carrier N₂ => φ.satisfies (ν.pushFree n)) := by
-  obtain_dep ⟨P, η, f, hf⟩ := params_exist_m ν.freeVal
+  haveₛ⟨P, η, f, hf⟩ := params_exist_m ν.freeVal
   let b : Params_m [] (N :: P) := fun v => nomatch v
   refine ⟨P, formula_m b (lift_m f) φ h, η, ?_⟩
   intro n

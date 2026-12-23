@@ -36,19 +36,19 @@ theoremₛ cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
     {Y F T x : M.Domain} (iy : Rd_entry_d y.val Y π) (is : Rd_entry_d s.val F π) (it : Rd_entry_d t.val T π)
     (fx : Fn0_d ω ω x) (p : Tp_projection_d I ω ω (j y).val (j s).val (j t).val x) :
     Tp_projection_d I ω ω Y F T x := by
-  obtain_dep ⟨_,_,_,_,_,M₂,_,P₂,A₂,_,a₂,S₂,_,_,_,_,_,tr₂,cone₂,hA,vA,ma₂,_,lift,_,_,factor⟩ := limit.2
+  haveₛ⟨_,_,_,_,_,M₂,_,P₂,A₂,_,a₂,S₂,_,_,_,_,_,tr₂,cone₂,hA,vA,ma₂,_,lift,_,_,factor⟩ := limit.2
   have bo := (cone.domain o).mpr ⟨f,leg⟩
   obtainₛ g from (cone₂.domain o).mp bo
-  obtain_dep ⟨_,_,c₀,R₀,l,src₀,cut,ml⟩ := lift g hg
+  haveₛ⟨_,_,c₀,R₀,l,src₀,cut,ml⟩ := lift g hg
   obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 src₀ dst
-  obtain_dep ⟨k,mk,comm⟩ := factor a N V P f g cone leg hg
+  haveₛ⟨k,mk,comm⟩ := factor a N V P f g cone leg hg
   have tW := v_transitive_l I rank
   have tA := vA.transitive_l tr₂ hA
   let C := cert.native_l I Z hw
   let CW := map.native_models_l Z hw src.1 dst.1 C
   let CN := root.native_models_l Z hw src.1 mdl.1 C
-  obtain_dep ⟨u,eu,ru⟩ := map.project_l I Z hw src.1 dst.1
-  obtain_dep ⟨v,ev,rv⟩ := ml.project_l I Z hw dst.1 ma₂.1
+  haveₛ⟨u,eu,ru⟩ := map.project_l I Z hw src.1 dst.1
+  haveₛ⟨v,ev,rv⟩ := ml.project_l I Z hw dst.1 ma₂.1
   -- 两条根腿把同一个原参数送到共同秩段中的同一个对象。
   have sq t : Rd_entry_d (j t).val (v (u t)).val k :=
     (fillₛ comm .. (read t) (ru t) ((cut.2 _ _).mp (rv (u t))).2)
@@ -58,7 +58,7 @@ theoremₛ cr_copy_sign_l {ω α c W R d X E o U Q G H Q' G' b π : M.Domain}
   -- 极限秩层容纳 ω 上的全部二元关系，故可在地面根图上使用旧实数的投影绝对性。
   have fn := fn0_function_l (ZF.modelsKP Z) fx
   have xW := v_relation_mem_l I rank lim (eqW ▸ (u w).property) (F := x) (fun p hp => by
-    obtain_dep ⟨i,n,c⟩ := fn.1.1 p hp
+    haveₛ⟨i,n,c⟩ := fn.1.1 p hp
     have e : Rd_entry_d i n x := ⟨p,c,hp⟩
     exact ⟨i,by chaseₛ,n,by chaseₛ,c⟩)
   let x₀ : {t // M.mem t W} := ⟨x,xW⟩
@@ -93,21 +93,21 @@ theoremₛ cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν 
     (classify : ∀ h, Td_thread_complete_d Z ω o μ.Y A₀ F₁ h M₀ U₀ → ¬ M.mem h B₀)
     (fx) (path : Cr_sync_thread_d Z ω o Y₀ F₀ D x A₀ F₁ M₀ U₀ μ) :
     Tp_projection_d I ω ω Y F U x := by
-  obtain_dep ⟨w₀,h₀,k,fw,path,cols,threads⟩ := path
+  haveₛ⟨w₀,h₀,k,fw,path,cols,threads⟩ := path
   have mark := cols.mark_branch_l Z (pool.time ▸ pool.tree) hw ((sync.branch_iff_l Z hw fw).mp path)
-  obtain_dep ⟨f,B,L,H,Q',G',tree,_,trace,hist,first,cut⟩ := fillₛ pool.marked_run_l via [cols.mark]
-  obtain_dep ⟨K,J,tests⟩ := fillₛ sync.tests_l via
+  haveₛ⟨f,B,L,H,Q',G',tree,_,trace,hist,first,cut⟩ := pool.marked_run_l via [cols.mark]
+  haveₛ⟨K,J,tests⟩ := sync.tests_l via
     [show Td_sync_path_d Z ω Y₀ F₀ D (L 0) (L 1) (L 2) (L 3) B x h₀ f μ from ⟨w₀,k,fw,path,cols,trace⟩]
   have good : It_wf_branch_d Z ω ω (L 0) Q' G' B :=
     Classical.byContradiction (fun no => classify h₀ threads ((bad.bad cols.mark mark trace cut hist.diagram).mpr no))
   haveₛ limit := hist.branch_limit_l via []
-  obtain_dep ⟨a,N,R₀,P,_,_,_,_,_,_,_,_,_,mdl,nt,cone,_⟩ := limit.2
-  obtain_dep ⟨n,_,nw⟩ := hw.1.1
-  obtain_dep ⟨b,bb,_⟩ := limit.1.1.cofinal n nw
+  haveₛ⟨a,N,R₀,P,_,_,_,_,_,_,_,_,_,mdl,nt,cone,_⟩ := limit.2
+  haveₛ⟨n,_,nw⟩ := hw.1.1
+  haveₛ⟨b,bb,_⟩ := limit.1.1.cofinal n nw
   have ob := limit.1.1.down o b (tree.diagram.order.root_l Z empty b (limit.1.1.subset b bb)) bb
-  obtain_dep ⟨e,leg⟩ := (cone.domain o).mp ob
+  haveₛ⟨e,leg⟩ := (cone.domain o).mp ob
   haveₛ root := cone.elementary .. leg (tree.root o empty) src.1
-  obtain_dep ⟨j,elem,read⟩ := root.project_l I Z hw src.1 mdl.1
+  haveₛ⟨j,elem,read⟩ := root.project_l I Z hw src.1 mdl.1
   have cn := (cert.map_l Z hw mdl.1 root).native_l I Z hw
   chaseₛ as eq : (j w).val = ω
   have chart' := chart.map_l (ZFC.models_zf_l (cert.native_l I Z hw)) (ZFC.models_zf_l cn) elem
@@ -144,7 +144,7 @@ theoremₛ ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
   let native := ZFC.models_zf_l (cert.native_l I Z hw)
   have CN' := (cert.map_l Z hw r.target.1 r.map).native_l I Z hw
-  obtain_dep ⟨j,elem,read⟩ := r.map.project_l I Z hw src.1 r.target.1
+  haveₛ⟨j,elem,read⟩ := r.map.project_l I Z hw src.1 r.target.1
   let ξ : Env N 8 := ⟨fun i => [p.P,p.U,ω,J,Y,F,T,S].get i,fun _ => ω⟩
   let ρ : Env N' 8 := ⟨fun i => [r.w 3,r.w 4,r.w 0,j J,j Y,j F,j T,j S].get i,fun _ => r.w 0⟩
   have edges : ∀ i, Rd_entry_d (ξ.bound i).val (ρ.bound i).val r.j :=
@@ -153,14 +153,14 @@ theoremₛ ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
   have cl : ψ.FreeClosed := by balance [cr_absorb_m_freeClosed, Eq.refl]
   have sat := (cr_absorb_sat_l native ξ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr
     ⟨pair,cover⟩
-  obtain_dep ⟨pair',cover'⟩ := (cr_absorb_sat_l r.native ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  haveₛ⟨pair',cover'⟩ := (cr_absorb_sat_l r.native ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7)).mp ((smap_source_l I Z hw src.1 r.target.1 r.map ψ cl ξ ρ edges).mp sat)
-  obtain_dep ⟨H',_,g,ZE,W,e,_,_,_,ei,ef,base,u,ux⟩ :=
+  haveₛ⟨H',_,g,ZE,W,e,_,_,_,ei,ef,base,u,ux⟩ :=
     real.collapse_l Z hw src native s inh small inf (fn0_function_l (ZF.modelsKP Z) fx).1.1
   let E := extension_l N' r.native (r.w 3) (r.w 4) (r.w 3) (fun q => M.mem q.val H')
-  obtain_dep ⟨O,_⟩ := r.dense_data_l Z hw src native s
+  haveₛ⟨O,_⟩ := r.dense_data_l Z hw src native s
   obtainₛ q from g.inhabited
-  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O r.native g hq
+  haveₛ⟨k,kc,kf,ki⟩ := check_map_l O r.native g hq
   have ground a := (gval_check_map_l O r.native g hq k kc a (k a)).mpr rfl
   have same a : e (k a) = a.val := base a (k a) (ground a)
   have w : e (k (r.w 0)) = Ω := (same _).trans r.omega
@@ -181,7 +181,7 @@ private theoremₛ cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U 
     (h : ∀ p q, N.mem p B → N.mem q B → (Entry_d N p q U ↔ Entry_d N p q U'))
     (c : Cr_force_cover_d B U w Y F T S) : Cr_force_cover_d B U' w Y F T S := by
   intro b hb ne
-  obtain_dep ⟨τ,names,force⟩ := c b hb ne
+  haveₛ⟨τ,names,force⟩ := c b hb ne
   have name i := check_name_l N (check_range_l N ZN) hb (names i)
   let ξ : Env N 5 := ⟨τ,fun _ => b⟩
   let ρ : Env N 5 := ⟨τ,fun _ => τ 0⟩
@@ -292,17 +292,17 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
             Tree_d F₂ T₂ ∧ Tree_d F₂ S₂ ∧
             Td_tag_measure_pool_d Z Ω z μ.Y H₀ U₁ H₂ μ.T J₁ Uₑ K_t G_t U_t ∧
           Cr_absorption_real_d CM native a Subtype.val s Ω z d X W i α Y F T S C h σ Y₀ F₀ T₁ S₁ H₂ Y₂ F₂ T₂ S₂ U_t μ := by
-  obtain_dep ⟨disj,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,hwN,wκ,κδ,woodin,space,order,pair,
+  haveₛ⟨disj,α,R,rW,lim,dst,X,d,E,i,tr,count,src,cert,map,a,images,weq,hwN,wκ,κδ,woodin,space,order,pair,
     words,pos,neg,cover,_,_,B,V,h,bs,ord,_,sub,gen⟩ := ready
   let N := smdl_structure_l I (R := E) src.1.2.1
   let native := ZFC.models_zf_l (cert.native_l I Z hw)
   let J := kp_pair_l (ZF.modelsKP native)
   have wd := woodin
-  obtain_dep ⟨w,K,hw₀,above,_,strong,rank,_⟩ := wd
+  haveₛ⟨w,K,hw₀,above,_,strong,rank,_⟩ := wd
   have same : w = a 0 := hw₀.eq_l native.1 hwN
   have wδ : N.mem (a 0) (a 9) := same ▸ above
   have letters := ZF.v_ordinal_mem_l J native rank wδ
-  obtain_dep ⟨o,_,ow⟩ := hwN.1.1
+  haveₛ⟨o,_,ow⟩ := hwN.1.1
   have subκ := strong.1.1.transitive.memberSubset κδ
   have inf : N.IsInfiniteCardinal J (a 0) (a 9) :=
     ⟨strong.1,ZF.exists_inclusionInjection native J (strong.1.1.transitive.memberSubset wδ)⟩
@@ -312,10 +312,10 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
     have h := tr P₀.val P₀.property x hx
     exact ⟨h,(src.2 x P₀.val).mpr ⟨h,P₀.property,hx⟩⟩
   have pc : Pc_count_d I Ω X E (a 9).val := by
-    obtain_dep ⟨k,ki⟩ := count
+    haveₛ⟨k,ki⟩ := count
     obtainₛ l, li := ⟪P₀.val ↪ X⟫ using I via (tr P₀.val P₀.property)
     exact pc_count_l Z src.1.2.1 (a 9) P₀ power members (ZF.exists_compositionInjection Z I li ki)
-  obtain_dep ⟨p,s,_,_,_,_,_,_,_,_,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,_,plays⟩ :=
+  haveₛ⟨p,s,_,_,_,_,_,_,_,_,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,_,plays⟩ :=
     ag_strategy_l CM hw cert src tr hwN woodin rank letters ⟨o,ow⟩ κδ pc
   have κord := image_ordinal_l Subtype.val (fun _ _ e => Subtype.ext e) (smem_full_l I src tr) native.1
     (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP Z)) (strong.1.1.mem κδ)
@@ -333,24 +333,23 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
   have cv : Cr_force_cover_d p.P p.U (a 0) (a 4) (a 5) (a 6) (a 7) :=
     cr_cover_order_l native (fun q r _ _ => ord₁ q r) (bg.symm ▸ cover)
   have subH : M.MemberSubset h p.Q.val := sm.symm ▸ sub
-  obtain_dep ⟨q₀,n₁,H₀,Y₀,F₀,T₁,S₁,tables₀,tables₁,sync₀,sync₁⟩ :=
+  haveₛ⟨q₀,n₁,H₀,Y₀,F₀,T₁,S₁,tables₀,tables₁,sync₀,sync₁⟩ :=
     (td_finite_tables_l Z hw (pool.history.countable count).1).trees_l Z (o := z) (A := (a 4).val)
       (ν := ν) hw μ (a 6).val (a 7).val
-  obtain_dep ⟨P',τ,η,W₀,z₀,t₀,L₀,budget,work⟩ :=
-    pool.rank_work_l Z CM hw src.1 dst map rW lim
+  haveₛ⟨P',τ,η,W₀,z₀,t₀,L₀,budget,work⟩ := pool.rank_work_l Z CM hw src.1 dst map rW lim
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
-  obtain_dep ⟨Bad,bad⟩ := td_bad_mark_set_l Z hw (pool.time ▸ pool.tree) lf
-  obtain_dep ⟨A',F',Θ,descent⟩ := fillₛ bad.descents_l via [budget.regular, budget.omega, budget.rank]
+  haveₛ⟨Bad,bad⟩ := td_bad_mark_set_l Z hw (pool.time ▸ pool.tree) lf
+  haveₛ⟨A',F',Θ,descent⟩ := bad.descents_l via [budget.regular, budget.omega, budget.rank]
   obtain ⟨e₀,numberBad⟩ := bad.real_codes_l Z hw (pool.countable count) budget.power
   obtain ⟨r₀,continuum⟩ := budget.cardinal.2.symm Z I
   haveₛ smallBad := ZF.exists_compositionInjection via [Z, continuum.1]
-  obtain_dep ⟨β₀,βη,rootBound⟩ := descent.root_bound_l Z CM bad pool hw work empty
+  haveₛ⟨β₀,βη,rootBound⟩ := descent.root_bound_l Z CM bad pool hw work empty
     budget.regular budget.omega budget.rank budget.continuum_lt smallBad
-  obtain_dep ⟨S₀,A₀,J₀,seeds⟩ := fillₛ descent.seed_table_l via []
-  obtain_dep ⟨U₁,H₁,letters⟩ := fillₛ seeds.support_l via
+  haveₛ⟨S₀,A₀,J₀,seeds⟩ := descent.seed_table_l via []
+  haveₛ⟨U₁,H₁,letters⟩ := seeds.support_l via
     [budget.rank, budget.regular.isLimitOrdinal, budget.omega, budget.power]
   obtain ⟨χ,succ⟩ := ZF.exists_hartogsNumber Z I τ
-  obtain_dep ⟨J₁,Uₑ,U₂,measures,measuresκ⟩ := seeds.measure_pool_l Z CM letters descent bad pool work hw count empty numberBad
+  haveₛ⟨J₁,Uₑ,U₂,measures,measuresκ⟩ := seeds.measure_pool_l Z CM letters descent bad pool work hw count empty numberBad
     budget.power budget.cardinal succ budget.closed βη budget.rank budget.regular.isLimitOrdinal budget.omega rootBound
     κD κγ (images 8) oκ
   have reject h₀ (threads : Td_thread_complete_d Z Ω z μ.Y U₁ H₁ h₀ J₁ Uₑ) : ¬ M.mem h₀ Bad :=
@@ -358,14 +357,14 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
   have classify h₀ (fh : M.IsSetFunctionFromTo I h₀ Ω μ.Y) (path : Branch_d μ.B μ.T h₀) :
       Td_thread_complete_d Z Ω z μ.Y U₁ H₁ h₀ J₁ Uₑ ↔ ¬ M.mem h₀ Bad := by
     refine ⟨reject h₀,fun clean => ?_⟩
-    obtain_dep ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := fillₛ pool.marked_run_l via []
+    haveₛ⟨f,B,U,C,Q',G',tree,_,trace,hist,root,cut⟩ := pool.marked_run_l via []
     have good : It_wf_branch_d Z Ω Ω (U 0) Q' G' B :=
       Classical.byContradiction (fun no => clean ((fillₛ bad.bad via [hist.diagram]).mpr no))
     balance [seeds.thread_complete_l Z CM, fh.1]
   have mark₀ : Td_mark_tree_d Z Ω μ.F μ.L μ.Y μ.B μ.T := pool.time ▸ pool.tree
-  obtain_dep ⟨C_f,G_f,fiber⟩ := fillₛ seeds.fiber_table_l via [measures]
+  haveₛ⟨C_f,G_f,fiber⟩ := seeds.fiber_table_l via [measures]
   obtainₛ P_f, pair_f := ⟪Y₀ × U₁⟫ using I
-  obtain_dep ⟨F_f,words_f⟩ := ZF.fseq_space_exists_l I Z hw P_f
+  haveₛ⟨F_f,words_f⟩ := ZF.fseq_space_exists_l I Z hw P_f
   obtain ⟨T_f,product₀⟩ := fillₛ sync₀.fiber_product_l via []
   obtain ⟨S_f,product₁⟩ := fillₛ sync₁.fiber_product_l via []
   obtainₛ H₂, pH := ⟪H₀ × U₁⟫ using I
@@ -374,13 +373,13 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
     ZF.countable_product_l I Z hw ⟨ξ,marks⟩ ⟨iω,idω.1⟩ sync₀.aux
   obtain ⟨j₀,jf⟩ := ZF.countable_fseq_l I Z hw ⟨ξ,marks⟩ mark₀.words
   obtainₛ e, ef := ⟪μ.T ↪ μ.B⟫ using I via mark₀.tree.1
-  obtain_dep ⟨K_t,G_t,U_t,tags⟩ := td_tag_measure_pool_l Z CM hw
+  haveₛ⟨K_t,G_t,U_t,tags⟩ := td_tag_measure_pool_l Z CM hw
     (ZF.exists_compositionInjection Z I ef jf) countH pH fiber measures
   obtainₛ Y₂, pY := ⟪Ω × H₂⟫ using I
   obtain ⟨F₂,w₂⟩ := ZF.fseq_space_exists_l I Z hw Y₂
-  obtain_dep ⟨j,bj,graph⟩ := ZF.exists_associatedCartesianProduct_l Z I sync₀.alphabet pair_f pH pY
-  obtain_dep ⟨T₂,pt,pull₀⟩ := td_fiber_tree_image_l Z words_f w₂ product₀.tree bj
-  obtain_dep ⟨S₂,nt,pull₁⟩ := td_fiber_tree_image_l Z words_f w₂ product₁.tree bj
+  haveₛ⟨j,bj,graph⟩ := ZF.exists_associatedCartesianProduct_l Z I sync₀.alphabet pair_f pH pY
+  haveₛ⟨T₂,pt,pull₀⟩ := td_fiber_tree_image_l Z words_f w₂ product₀.tree bj
+  haveₛ⟨S₂,nt,pull₁⟩ := td_fiber_tree_image_l Z words_f w₂ product₁.tree bj
   have row u v (uv : Rd_entry_d u v j) := ((graph u v).mp uv).2
   have equiv₀ (x : M.Domain) : Tp_projection_d I Ω Ω Y₂ F₂ T₂ x ↔
       Cr_sync_thread_d Z Ω z Y₀ F₀ T₁ x U₁ H₁ J₁ Uₑ μ :=
@@ -391,9 +390,9 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
   have each : Cr_absorption_real_d CM native a Subtype.val s Ω z d X W i α Y F T S C h σ Y₀ F₀ T₁ S₁ H₂ Y₂ F₂ T₂ S₂ U_t μ := by
     intro x fx
     have f' : Fn0_d Ω (a 0).val x := weq.symm ▸ fx
-    obtain_dep ⟨f,_,trace,follows,good,_⟩ := plays h x subH smallG f'
-    obtain_dep ⟨ρ,γ,rk,lower,ordγ,T₀,Q,G,E₀,tree,own,copy,bound,hist,branches⟩ := good
-    obtain_dep ⟨f₀,R₀,U₀,ff,run,union,eqT,eqQ,eqG,eqE⟩ := hist.origin
+    haveₛ⟨f,_,trace,follows,good,_⟩ := plays h x subH smallG f'
+    haveₛ⟨ρ,γ,rk,lower,ordγ,T₀,Q,G,E₀,tree,own,copy,bound,hist,branches⟩ := good
+    haveₛ⟨f₀,R₀,U₀,ff,run,union,eqT,eqQ,eqG,eqE⟩ := hist.origin
     subst T₀
     subst Q
     subst G
@@ -413,8 +412,8 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
             ∀ C Q' G', Ic_branch_limit_d Z Ω T₀ Q G C Q' G' z W i α b →
               (proj (a 6) ↔ Tp_projection_d I Ω Ω Y F T x) ∧
               (proj (a 7) ↔ Tp_projection_d I Ω Ω Y F S x) := by
-      obtain_dep ⟨r,g,real⟩ := branches b wb
-      obtain_dep ⟨j,elem,read,signed⟩ := ag_signed_cover_l CM hw src cert s ⟨a 0,wκ⟩
+      haveₛ⟨r,g,real⟩ := branches b wb
+      haveₛ⟨j,elem,read,signed⟩ := ag_signed_cover_l CM hw src cert s ⟨a 0,wκ⟩
         (ZF.exists_inclusionInjection native J subκ) inf pair cv real fx
       have read_sync (t : N.Domain) (ht : Tree_d (a 5) t) {q : Td_sync_tables_m M} {D : M.Domain}
           (tables : Td_sync_tables_d Z Ω z (a 4).val t.val C ν q) (sync : Td_sync_tree_d Z Ω μ q H₀ Y₀ F₀ D) :
@@ -433,11 +432,11 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
           tree.diagram number (pool.history.cover_l Z tree hist.finite)
         constructor
         · intro proj
-          obtain_dep ⟨K,J,code⟩ := codes.mp (proj.prefix_tests_l Z CM tree empty wb.1 r.cone r.target
+          haveₛ⟨K,J,code⟩ := codes.mp (proj.prefix_tests_l Z CM tree empty wb.1 r.cone r.target
             r.transitive r.leg (read (a 4)) (read t) fs)
           balance [sync.path_of_run_l, fn0_function_l, wb.1]
         · rintro ⟨h₀,path⟩
-          obtain_dep ⟨K,J,test⟩ := fillₛ sync.tests_l via [path]
+          haveₛ⟨K,J,test⟩ := sync.tests_l via [path]
           balance [test.projection_l, read, a, wb.1, r.cone, r.target, r.transitive, r.leg]
       refine_pack ⟨r,g,real,j,elem,read,signed,by balance [read_sync] ,by balance [read_sync] ,?_⟩
       intro C Q' G' limit
@@ -448,17 +447,17 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
       exact ⟨⟨hp,fun p => signed.resolve_right (fun n => disj x p (hn n))⟩,
         ⟨hn,fun n => signed.resolve_left (fun p => disj x (hp p) n)⟩⟩
     -- 先从固定的共用表取原运行的复制，再在这个复制上选良基枝。
-    obtain_dep ⟨C₀,Q',G',copied,root,marked⟩ := fillₛ pool.work_run_l via []
-    obtain_dep ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := fillₛ copied.rank_analysis_l via [union.levels]
+    haveₛ⟨C₀,Q',G',copied,root,marked⟩ := pool.work_run_l via []
+    haveₛ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := copied.rank_analysis_l via [union.levels]
     have factor := limit b good
-    obtain_dep ⟨_,_,_,_,_,_,_,p₀,p₁,ground⟩ := absorb b factor.1
+    haveₛ⟨_,_,_,_,_,_,_,p₀,p₁,ground⟩ := absorb b factor.1
     obtain ⟨e₀,e₁⟩ := fillₛ ground via []
     have restore {D : M.Domain} {q : Td_sync_tables_m M} (t : Td_sync_tree_d Z Ω μ q H₀ Y₀ F₀ D)
         (p : ∃ h₀, Td_sync_path_d Z Ω Y₀ F₀ D T₀ Q G E₀ b x h₀ f₀ μ) :
         Cr_sync_thread_d Z Ω z Y₀ F₀ D x U₁ H₁ J₁ Uₑ μ := by
       obtain ⟨h₀,path⟩ := p
       have row := path
-      obtain_dep ⟨w,k,fw,branch,cols,trace⟩ := row
+      haveₛ⟨w,k,fw,branch,cols,trace⟩ := row
       have mark := cols.mark_branch_l Z (pool.time ▸ pool.tree) hw ((t.branch_iff_l Z hw fw).mp branch)
       have valid := ((pool.time ▸ pool.tree).branch_iff_l Z hw cols.mark).mp mark
       have cut := marked valid (fun n v => pool.input_cut_l Z cols.mark trace)
@@ -477,7 +476,7 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
     · balance [product₀.represent_l, letters.words]
     · balance [product₁.represent_l, letters.words]
     · intro D
-      obtain_dep ⟨_, W', z', _, C, Q', G', hD, _, _, _, _, _, root, _, _, _, _, _, _, ⟨b,good⟩,
+      haveₛ⟨_, W', z', _, C, Q', G', hD, _, _, _, _, _, root, _, _, _, _, _, _, ⟨b,good⟩,
         limit⟩ := It_copyable_d.rank_copy_l (D := D) CM tree copy src.1 dst map rW lim empty
       have factor := limit b good
       exact_pack ⟨W',z',C,Q',G',b,hD,root,good,factor,absorb b factor.1⟩

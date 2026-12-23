@@ -20,9 +20,9 @@ theoremₛ val_extension_zfc_l {B R z} (O : Cond_order_d M B R z) (h : M.Models 
   let Q := extension_l M Z B R z U
   have zfc : Q.Models ZFC := preserves_zfc_l O h g
   have ⟨t, ht⟩ := empty
-  obtain_dep ⟨x, hx, _⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U ht
+  haveₛ⟨x, hx, _⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U ht
   let x' : F.Domain := ⟨x, (ext_iff_l M wf (ground_setlike_l M) B empty U x).mpr ⟨t, hx⟩⟩
-  obtain_dep ⟨y, _⟩ := name_value_l (R := R) (z := z) (U := U) ht
+  haveₛ⟨y, _⟩ := name_value_l (R := R) (z := z) (U := U) ht
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => t⟩
   let η : Env F 0 := ⟨Fin.elim0, fun _ => x'⟩
   let ξ : Env Q 0 := ⟨Fin.elim0, fun _ => y⟩

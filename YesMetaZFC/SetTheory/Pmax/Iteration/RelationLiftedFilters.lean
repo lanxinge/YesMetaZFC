@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRecursionSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 提升史的实际大滤子表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,17 +26,17 @@ theoremₛ il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.D
   let φ : BinarySchema 2 := {code := closedₛ set! (L i V F) ⟪⌜il_lift_filter_m⌝ₚ(V, F, i, L)⟫}
   have sat i L : φ.denote η i L ↔ Il_lift_filter_d V (v 7) i L := readₛ il_lift_filter_sat_l (hE := Z.1) ..
   have total i (hi : M.mem i A) : ∃ L, φ.denote η i L := by
-    obtain_dep ⟨iV,k,ik⟩ := (a i).mp hi
-    obtain_dep ⟨u,n,B,R,q,ζ,J',f,L,b,C,S,l,iu,kn,pre,zq,kζ,jJ,kf,vals,ib,kl,archive⟩ := lift.2.2.2.1 i k iV ik
+    haveₛ⟨iV,k,ik⟩ := (a i).mp hi
+    haveₛ⟨u,n,B,R,q,ζ,J',f,L,b,C,S,l,iu,kn,pre,zq,kζ,jJ,kf,vals,ib,kl,archive⟩ := lift.2.2.2.1 i k iV ik
     exact ⟨L,(sat i L).mpr ⟨k,u,f,ik,iu,kf,vals⟩⟩
-  obtain_dep ⟨B,collect⟩ := ZF.collection_exists_d Z φ η A total
-  obtain_dep ⟨H,fn,read⟩ := ZFC.uniformize_formula_l I CM φ η (X := A) (Y := B) collect
+  haveₛ⟨B,collect⟩ := ZF.collection_exists_d Z φ η A total
+  haveₛ⟨H,fn,read⟩ := ZFC.uniformize_formula_l I CM φ η (X := A) (Y := B) collect
   refine ⟨H,fn.1,fun i k hi ik => ?_⟩
-  obtain_dep ⟨L,iL⟩ := (fn.2.1 i).mp ((a i).mpr ⟨hi,k,ik⟩)
-  obtain_dep ⟨k',u',f',ik',iu',kf',vals'⟩ := (sat i L).mp (read i L iL)
+  haveₛ⟨L,iL⟩ := (fn.2.1 i).mp ((a i).mpr ⟨hi,k,ik⟩)
+  haveₛ⟨k',u',f',ik',iu',kf',vals'⟩ := (sat i L).mp (read i L iL)
   have ek := ik.predecessor_eq Z.1 ((diag.order.ordinal.mem hi).mem ik.predecessor_mem) ik'
   subst k'
-  obtain_dep ⟨u,n,B,R,q,ζ,J',f,L',b,C,S,l,iu,kn,pre,zq,kζ,jJ,kf,vals,ib,kl,old⟩ := lift.2.2.2.1 i k hi ik
+  haveₛ⟨u,n,B,R,q,ζ,J',f,L',b,C,S,l,iu,kn,pre,zq,kζ,jJ,kf,vals,ib,kl,old⟩ := lift.2.2.2.1 i k hi ik
   have eu := source.2 i u' u iu' iu
   have ef := lift.2.1.factor.2 k f' f kf' kf
   subst u' f'
@@ -47,10 +48,10 @@ theoremₛ il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.D
   have eb := diag.model_function.2 i b e ib ie
   have eg := diag.map_unique_l Z kl kg
   subst q n b l L'
-  obtain_dep ⟨eX,eW⟩ := smdl_unique_l I pre mx
-  obtain_dep ⟨eY,eT⟩ := smdl_unique_l I (old.arrow_l Z).1 my
+  haveₛ⟨eX,eW⟩ := smdl_unique_l I pre mx
+  haveₛ⟨eY,eT⟩ := smdl_unique_l I (old.arrow_l Z).1 my
   subst B R C S
-  obtain_dep ⟨r,N,U,zr,src⟩ := diag.model_l Z (diag.order.bound z k (diag.map_bound_l Z zp)).1
+  haveₛ⟨r,N,U,zr,src⟩ := diag.model_l Z (diag.order.bound z k (diag.map_bound_l Z zp)).1
   haveₛ em := diag.elementary .. zp zr ka src mx
   chaseₛ
 

@@ -32,10 +32,10 @@ private theoremₛ Dj_identity_d.unique_l {f g} (a : Dj_identity_d κ f) (b : Dj
 private theoremₛ Dj_succ_rep_d.identity_l (st : Dj_stage_d κ X U)
     (rep : Dj_succ_rep_d κ X U X' p F) :
     ∃ f, M.mem f X ∧ Dj_identity_d κ f ∧ Dj_real_rep_d p F f κ := by
-  obtain_dep ⟨_, _, _, _, _, raw, iso⟩ := rep
-  obtain_dep ⟨_, oa, lev⟩ := st.level
+  haveₛ⟨_, _, _, _, _, raw, iso⟩ := rep
+  haveₛ⟨_, oa, lev⟩ := st.level
   have m := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨f, B, _, _, read, fb, bk, _⟩ :=
+  haveₛ⟨f, B, _, _, read, fb, bk, _⟩ :=
     dj_seed_l Z oa lev st.ordinal st.index st.ultra st.normal st.tails raw.2.1 raw.2.2.1 m iso
   obtain ⟨fx, fn⟩ := (raw.2.2.1 f).mp (m.map.projection.input_mem_of_pairMember fb)
   have id : Fn0_d κ κ f := fn.retarget_l fun i y iy => by
@@ -46,10 +46,10 @@ private theoremₛ Dj_succ_rep_d.identity_l (st : Dj_stage_d κ X U)
 theoremₛ Dj_succ_copy_d.seed_l (left : Dj_stage_d κ X U) (right : Dj_stage_d δ Y V)
     (base : Dj_base_d k κ X U δ Y V j) (copy : Dj_succ_copy_d κ X U X' δ Y V Y' j q) :
     Rd_entry_d κ δ q := by
-  obtain_dep ⟨_, _, _, _, a, b, _, cmp⟩ := copy
-  obtain_dep ⟨f, fx, id, fr⟩ := a.identity_l Z left
-  obtain_dep ⟨g, _, id', gr⟩ := b.identity_l Z right
-  obtain_dep ⟨v, _, fv⟩ := (base.inject_l Z).1.2.2 f fx
+  haveₛ⟨_, _, _, _, a, b, _, cmp⟩ := copy
+  haveₛ⟨f, fx, id, fr⟩ := a.identity_l Z left
+  haveₛ⟨g, _, id', gr⟩ := b.identity_l Z right
+  haveₛ⟨v, _, fv⟩ := (base.inject_l Z).1.2.2 f fx
   let φ := dj_identity_m (.newest : Term 2) (.bound 1)
   let ρ (a b : M.Domain) := envₛ[a, b]
   have sat a b : Formula.satisfies (ρ a b) φ ↔ Dj_identity_d a b := dj_identity_sat_l Z.1 ..
@@ -70,28 +70,27 @@ theoremₛ Dj_copy_record_d.seeds_l
   have hn := (copy.domain n).mpr ⟨g, ng⟩
   have oa := s.diagram.order.ordinal
   have hi := oa.transitive n hn i iv
-  obtain_dep ⟨u, _, step⟩ := KP.ordinal_successor_l k (oa.mem hi)
+  haveₛ⟨u, _, step⟩ := KP.ordinal_successor_l k (oa.mem hi)
   have un := dj_successor_le_l k (oa.mem hi) (oa.mem hn) step iv
   have hu : M.mem u α := un.elim (fun e => e.symm ▸ hn) (oa.transitive n hn u)
-  obtain_dep ⟨p, ip⟩ := (copy.domain i).mp hi
-  obtain_dep ⟨r, ur⟩ := (copy.domain u).mp hu
-  obtain_dep ⟨_, A, F, c, S, _, D, P, d, E, _, _, si, ti, _, _, next⟩ :=
-    rec.2.2.1 i u p r ip ur step
+  haveₛ⟨p, ip⟩ := (copy.domain i).mp hi
+  haveₛ⟨r, ur⟩ := (copy.domain u).mp hu
+  haveₛ⟨_, A, F, c, S, _, D, P, d, E, _, _, si, ti, _, _, next⟩ := rec.2.2.1 i u p r ip ur step
   obtain rfl := s.index_function.2 i x _ ix si.1
   obtain rfl := h.index_function.2 i y _ iy ti.1
   have src := (s.trace_model_l Z wb si).2
   have dst := (h.trace_model_l Z ht ti).2
   have l := (s.stages _ _ _ _ _ _ si).1
   have w := (h.stages _ _ _ _ _ _ ti).1
-  obtain_dep ⟨_, _, ly⟩ := w.level
+  haveₛ⟨_, _, ly⟩ := w.level
   have base : Dj_base_d k x A F y D P p := ⟨l.level, ja_value_trans_l (ZF.models_kpi_l Z) ly,
     ⟨c, S, d, E, src, dst, (fillₛ copy.stages .. ip si.2.2.1 ti.2.2.1 src dst)⟩,
     copy.critical i p x y ip ix iy⟩
   haveₛ xy := next.seed_l via []
-  obtain_dep ⟨_, ua⟩ := (s.index_domain u).mp hu
-  obtain_dep ⟨_, ub⟩ := (h.index_domain u).mp hu
-  obtain_dep ⟨v, ev⟩ := s.map_l hu hn un
-  obtain_dep ⟨w, ew⟩ := h.map_l hu hn un
+  haveₛ⟨_, ua⟩ := (s.index_domain u).mp hu
+  haveₛ⟨_, ub⟩ := (h.index_domain u).mp hu
+  haveₛ⟨v, ev⟩ := s.map_l hu hn un
+  haveₛ⟨w, ew⟩ := h.map_l hu hn un
   exact copy.square u n r g v w ur ng ev ew x y x y xy
     (s.fixed_l Z ev ua (s.index_lt_l Z step.predecessor_mem ix ua))
     (h.fixed_l Z ew ub (h.index_lt_l Z step.predecessor_mem iy ub))

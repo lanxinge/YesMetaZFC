@@ -26,15 +26,15 @@ theoremₛ Ra_measured_m.rud_l : Rd_closed_d C := by
   have hw := t.omega
   have aw : M.MemberSubset A W := fun x xa => cw x (ac x xa)
   have run {q p y} (pc : M.mem p C) (qc : M.mem q C) (v : Ra_tm_d k W t.G p q y) : M.mem y C := by
-    obtain_dep ⟨r,rc,tag⟩ := pair pc qc
+    haveₛ⟨r,rc,tag⟩ := pair pc qc
     exact eval rc (t.base.unfold_l.2.1.entry_l Z base t.base.functions_l.1 tag v)
   intro o x y z xc yc zc w val
-  obtain_dep ⟨l,lc,yz⟩ := pair yc zc
-  obtain_dep ⟨q,qc,xl⟩ := pair xc lc
+  haveₛ⟨l,lc,yz⟩ := pair yc zc
+  haveₛ⟨q,qc,xl⟩ := pair xc lc
   have code : Rd_triple_d q x y z := ⟨l,yz,xl⟩
   have ww := base.closed o x y z (cw x xc) (cw y yc) (cw z zc) w val
-  obtain_dep ⟨φ,pr,closed,spec⟩ := ra_rud_query_l Z t.old t.layer t.model o
-  obtain_dep ⟨a,m,F,r,v,ha,num,compile⟩ := fillₛ pr_s1_code_l via [I]
+  haveₛ⟨φ,pr,closed,spec⟩ := ra_rud_query_l Z t.old t.layer t.model o
+  haveₛ⟨a,m,F,r,v,ha,num,compile⟩ := pr_s1_code_l via [I]
   haveₛ aa := rd_sformula_mem_l via [ha.1]
   have iw := num_mem_l Z.1 hw (num 0)
   have ia := wa (v 0) iw
@@ -48,19 +48,19 @@ theoremₛ Ra_measured_m.rud_l : Rd_closed_d C := by
       fun h => ⟨x,y,z,code,h⟩⟩
   let σ := envₛ[N | q, a, v 0, s]
   have sk := ja_skw_l Z hw t.old t.layer t.model (fun _ _ => Iff.rfl) σ ha iw
-  obtain_dep ⟨j,hj,_⟩ := sk.2 ⟨⟨w,ww⟩,(read ⟨w,ww⟩).mpr val⟩
+  haveₛ⟨j,hj,_⟩ := sk.2 ⟨⟨w,ww⟩,(read ⟨w,ww⟩).mpr val⟩
   have eq := rd_fun_unique_l Z.1 ((read j).mp (sk.1 j hj)) val
   have good := (pr_skw_read_l Z t.old t.layer t.rank t.order t.model
     (fun _ _ => Iff.rfl) (σ.push j)).mp hj
-  obtain_dep ⟨b,ba,is'⟩ := cl.pair_l k ia sa
-  obtain_dep ⟨p,pa,ab⟩ := cl.pair_l k aa ba
-  obtain_dep ⟨u,uc,qp⟩ := pair qc (ac _ pa)
+  haveₛ⟨b,ba,is'⟩ := cl.pair_l k ia sa
+  haveₛ⟨p,pa,ab⟩ := cl.pair_l k aa ba
+  haveₛ⟨u,uc,qp⟩ := pair qc (ac _ pa)
   have pack : Rd_quad_d u q a (v 0) s := ⟨b,is',p,ab,qp⟩
   chaseₛ [t.base.functions_l.1] at u as ⟨g,gw,ug⟩
   have ans := (t.base.zero_l t.zero).decode_l base.trans pack ug
   have single := ans.success_l (fun _ _ _ _ h l => h.unique_l l (t.well_l Z)) j.property good
-  obtain_dep ⟨h,ha',call⟩ := cl.sop_l k 3 ia ia
-  obtain_dep ⟨f,fa,un⟩ := cl.sop_l k 4 ia ia
+  haveₛ⟨h,ha',call⟩ := cl.sop_l k 3 ia ia
+  haveₛ⟨f,fa,un⟩ := cl.sop_l k 4 ia ia
   have gc := run (ac _ ha') uc (ra_tm_build_l base.trans base.closed (aw _ ha') (cw _ uc) gw call ug)
   exact eq ▸ run (ac _ fa) gc (ra_tm_build_l base.trans base.closed (aw _ fa) gw j.property un
     (ra_unwrap_l single))

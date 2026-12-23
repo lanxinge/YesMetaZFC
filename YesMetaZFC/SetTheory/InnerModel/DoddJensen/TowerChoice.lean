@@ -36,7 +36,7 @@ theoremₛ select_l {a : Dj_node_m ω H} {R S f g : M.Domain} (cr : M.mem R Λ) 
   have sub := t.range_l Z a
   have da := ((t.present_l Z a).critical_l Z t.limit.1).hit
   have cd := ((t.present_l Z a).base_l Z).2.2.1
-  obtain_dep ⟨O, co, wo, min⟩ := mins.order
+  haveₛ⟨O, co, wo, min⟩ := mins.order
   let φ : Delta0BinarySchema 6 := {
     code := closedₛ set! (i z δ D R S f g) ⟪⌜dj_pick_m⌝ₚ(δ, D, R, S, f, g, z, i)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
@@ -52,15 +52,15 @@ theoremₛ select_l {a : Dj_node_m ω H} {R S f g : M.Domain} (cr : M.mem R Λ) 
     chaseₛ [ff] at i as ⟨x, xa, ix⟩
     chaseₛ [gf] at i as ⟨y, ya, iy⟩
     by_cases mid : Dj_middle_d a.D R S x y
-    · obtain_dep ⟨v, va, xv, vy, least⟩ := min x y xa ya mid
+    · haveₛ⟨v, va, xv, vy, least⟩ := min x y xa ya mid
       refine ⟨v, va, sub _ va, (read ix iy v).mpr (.inl ⟨xv, vy⟩), fun w wd lt h => ?_⟩
       exact (((read ix iy w).mp h).resolve_right fun e => e.1 mid).elim (least w wd lt)
     · refine ⟨δ, da, sub _ da, (read ix iy δ).mpr (.inr ⟨mid, rfl⟩), fun w wd lt h => ?_⟩
       have eq := (((read ix iy w).mp h).resolve_left fun e => mid ⟨w, wd, e⟩).2
       exact wo.linear.2.1.1 δ (sub _ da) (eq ▸ lt)
   have par : ∀ i, M.mem (ρ.bound i) Λ := by rowₛ [t.host.trans_l Z _ cd _ (sub _ da)]
-  obtain_dep ⟨_,_,oa,lev⟩ := t.host.2
-  obtain_dep ⟨h, ch, fh, sel⟩ := ja_bounded_choice_l Z oa lev t.host.1 cd co wo φ ρ par
+  haveₛ⟨_,_,oa,lev⟩ := t.host.2
+  haveₛ⟨h, ch, fh, sel⟩ := ja_bounded_choice_l Z oa lev t.host.1 cd co wo φ ρ par
     (fun i ik => (ex i ik).imp fun _ e => ⟨e.2.1, e.2.2.1⟩)
   refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i x y z ix iy iz mid => ?_⟩
   · chaseₛ

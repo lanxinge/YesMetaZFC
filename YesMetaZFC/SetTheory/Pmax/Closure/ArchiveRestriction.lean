@@ -10,10 +10,10 @@ variable {M : Structure.{u}}
 theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
     (cert : Co_history_eval0_d B α T N G H z κ J) (βα : M.mem β α) :
     ∃ b t n g h, Cl_archive_cut_d β B T N G H b t n g h ∧ Co_history_eval0_d b β t n g h z κ J := by
-  obtain_dep ⟨t,ct⟩ := res0_exists_l K T β β
-  obtain_dep ⟨n,cn⟩ := res0_exists_l K N β B
-  obtain_dep ⟨g,cg⟩ := res0_exists_l K G t B
-  obtain_dep ⟨h,ch⟩ := res0_exists_l K H β B
+  haveₛ⟨t,ct⟩ := res0_exists_l K T β β
+  haveₛ⟨n,cn⟩ := res0_exists_l K N β B
+  haveₛ⟨g,cg⟩ := res0_exists_l K G t B
+  haveₛ⟨h,ch⟩ := res0_exists_l K H β B
   obtainₛ b, cb := ⟪x ∈ B | Cl_restrict_bound0_d(β, B, t, N, G, H, x)⟫ via₀ K
   have bound x : M.mem x b ↔ M.mem x B ∧ Cl_restrict_bound0_d β B t N G H x :=
     cb x
@@ -25,7 +25,7 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
   have ht {i U} : Rd_entry_d i U h ↔ M.mem i β ∧ Rd_entry_d i U H := by
     refine (cl_restrict_entry_l ch).trans (and_congr_right fun _ => ⟨And.right,?_⟩)
     rintro ⟨p,tag,pH⟩
-    obtain_dep ⟨j,_,V,vB,tag',_⟩ := cert.2.2.2.1.1 p pH
+    haveₛ⟨j,_,V,vB,tag',_⟩ := cert.2.2.2.1.1 p pH
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
     exact ⟨vB,p,tag,pH⟩
   have tt {i j} : Rd_entry_d i j t ↔ M.mem j β ∧ Rd_entry_d i j T := by
@@ -37,46 +37,46 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
   have gt {i j f} : It_map0_d g i j f ↔ M.mem j β ∧ It_map0_d G i j f := by
     constructor
     · intro h
-      obtain_dep ⟨p,tag,pf⟩ := it_map0_iff_l.mp h
-      obtain_dep ⟨pt,_,pg⟩ := (cl_restrict_entry_l cg).mp pf
+      haveₛ⟨p,tag,pf⟩ := it_map0_iff_l.mp h
+      haveₛ⟨pt,_,pg⟩ := (cl_restrict_entry_l cg).mp pf
       exact ⟨(tt.mp ⟨p,tag,pt⟩).1,it_map0_iff_l.mpr ⟨p,tag,pg⟩⟩
     · rintro ⟨jβ,m⟩
-      obtain_dep ⟨p,tag,pf⟩ := it_map0_iff_l.mp m
-      obtain_dep ⟨q,qtag,qt⟩ := tt.mpr ⟨jβ,p,tag,(cert.1.2.2.1.bound_l pf).1⟩
+      haveₛ⟨p,tag,pf⟩ := it_map0_iff_l.mp m
+      haveₛ⟨q,qtag,qt⟩ := tt.mpr ⟨jβ,p,tag,(cert.1.2.2.1.bound_l pf).1⟩
       have pt := kpair_unique_l M K.1 qtag tag ▸ qt
       exact it_map0_iff_l.mpr ⟨p,tag,(cl_restrict_entry_l cg).mpr ⟨pt,(cert.1.2.2.1.bound_l pf).2,pf⟩⟩
   have charts {i c A R} (iβ : M.mem i β) (ic : Rd_entry_d i c N) (sm : Co_member0_d c A R) :
       M.mem c b ∧ M.mem A b ∧ M.mem R b ∧ M.MemberSubset A b := by
-    obtain_dep ⟨_,cc,ab,rb,sub⟩ := cl_archive_chart_l K cert ic sm
+    haveₛ⟨_,cc,ab,rb,sub⟩ := cl_archive_chart_l K cert ic sm
     have keep x (xB : M.mem x B) (hx : x = c ∨ x = A ∨ x = R ∨ M.mem x A) : M.mem x b :=
       (bound x).mpr ⟨xB,.inl ⟨i,iβ,c,cc,A,ab,R,rb,ic,sm,hx⟩⟩
     exact ⟨keep c cc (.inl rfl),keep A ab (.inr (.inl rfl)),keep R rb (.inr (.inr (.inl rfl))),
       fun x hx => keep x (sub x hx) (.inr (.inr (.inr hx)))⟩
   have keep_model {i c} (iβ : M.mem i β) (ic : Rd_entry_d i c N) : M.mem c b := by
-    obtain_dep ⟨A,_,R,_,sm,_⟩ := cert.2.1 i (inside i iβ) c (cert.1.2.1.bound_l ic).2 ic
+    haveₛ⟨A,_,R,_,sm,_⟩ := cert.2.1 i (inside i iβ) c (cert.1.2.1.bound_l ic).2 ic
     exact (charts iβ ic sm).1
   have keep_arrow {p f} (pt : M.mem p t) (pf : Rd_entry_d p f G) : M.mem f b :=
     (bound f).mpr ⟨(cert.1.2.2.1.bound_l pf).2,.inr (.inl ⟨p,pt,pf⟩)⟩
   have keep_leg {i j f} (jβ : M.mem j β) (hf : It_map0_d G i j f) : M.mem f b := by
-    obtain_dep ⟨p,tag,pf⟩ := it_map0_iff_l.mp (gt.mpr ⟨jβ,hf⟩)
+    haveₛ⟨p,tag,pf⟩ := it_map0_iff_l.mp (gt.mpr ⟨jβ,hf⟩)
     have pg := (cl_restrict_entry_l cg).mp pf
     exact keep_arrow pg.1 pg.2.2
   have keep_filter {i U} (iβ : M.mem i β) (iu : Rd_entry_d i U H) : M.mem U b := by
-    obtain_dep ⟨p,tag,pH⟩ := iu
-    obtain_dep ⟨j,_,V,vB,code,_⟩ := cert.2.2.2.1.1 p pH
+    haveₛ⟨p,tag,pH⟩ := iu
+    haveₛ⟨j,_,V,vB,code,_⟩ := cert.2.2.2.1.1 p pH
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag code
     exact (bound U).mpr ⟨vB,.inr (.inr ⟨i,iβ,p,tag,pH⟩)⟩
   have nf : Fn0_d β b n := by
     refine ⟨?_,?_,fun i _ c _ d _ ic id => (fn0_function_l K cert.1.2.1).1.2 i c d (nt.mp ic).2 (nt.mp id).2⟩
     · intro p hp
-      obtain_dep ⟨i,iβ,c,_,tag⟩ := cn.2.1 p hp
+      haveₛ⟨i,iβ,c,_,tag⟩ := cn.2.1 p hp
       exact ⟨i,iβ,c,keep_model iβ ⟨p,tag,cn.1 p hp⟩,tag⟩
     · balance via [cert.1.2.1.2]
   have gf : Fn0_d t b g := by
     refine ⟨?_,?_,fun p _ f _ e _ pf pe => (fn0_function_l K cert.1.2.2.1).1.2 p f e
       ((cl_restrict_entry_l cg).mp pf).2.2 ((cl_restrict_entry_l cg).mp pe).2.2⟩
     · intro p hp
-      obtain_dep ⟨i,it,f,_,tag⟩ := cg.2.1 p hp
+      haveₛ⟨i,it,f,_,tag⟩ := cg.2.1 p hp
       exact ⟨i,it,f,keep_arrow it ⟨p,tag,cg.1 p hp⟩,tag⟩
     · intro p pt
       chaseₛ [cert.1.2.2.1, (ct.1 p pt)] at p as ⟨f,fb,pf⟩
@@ -84,7 +84,7 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
   have members : Co_history_members0_d b β n := by
     intro i iβ c _ ic
     have old := (nt.mp ic).2
-    obtain_dep ⟨A,_,R,_,sm,_⟩ := cert.2.1 i (inside i iβ) c (cert.1.2.1.bound_l old).2 old
+    haveₛ⟨A,_,R,_,sm,_⟩ := cert.2.1 i (inside i iβ) c (cert.1.2.1.bound_l old).2 old
     haveₛ c := charts via []
     exact_pack ⟨A,c.2.1,R,c.2.2.1,sm,c.2.2.2⟩
   have toB {x} (hx : M.mem x b) := ((bound x).mp hx).1
@@ -100,24 +100,24 @@ theoremₛ cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J}
   · refine ⟨?_,fun i hi U ub V vb iu iv => cert.2.2.2.1.2 i (inside i hi)
       U (toB ub) V (toB vb) (ht.mp iu).2 (ht.mp iv).2⟩
     intro p ph
-    obtain_dep ⟨i,iβ,U,_,tag⟩ := ch.2.1 p ph
+    haveₛ⟨i,iβ,U,_,tag⟩ := ch.2.1 p ph
     have old : Rd_entry_d i U H := ⟨p,tag,ch.1 p ph⟩
-    obtain_dep ⟨k,sk⟩ := (cert.2.2.2.1.index_l old).2
+    haveₛ⟨k,sk⟩ := (cert.2.2.2.1.index_l old).2
     exact_pack ⟨i,iβ,U,keep_filter iβ old,tag,k,sk.predecessor_mem,sk⟩
   · intro i iβ k ki sk
     have kβ := oβ.transitive i iβ k ki
-    obtain_dep ⟨c,_,A,_,R,_,d,_,Y,_,S,_,p,_,f,_,a,_,J',_,U,_,kc,cm,id,dm,zp,kf,pa,pj,iu,gen,eval⟩ :=
+    haveₛ⟨c,_,A,_,R,_,d,_,Y,_,S,_,p,_,f,_,a,_,J',_,U,_,kc,cm,id,dm,zp,kf,pa,pj,iu,gen,eval⟩ :=
       cert.2.2.2.2.1 i (inside i iβ) k ki sk
-    obtain_dep ⟨cb,ab,rb,sa⟩ := charts kβ kc cm
-    obtain_dep ⟨db,yb,sb,_⟩ := charts iβ id dm
-    obtain_dep ⟨r,ra,rs⟩ := cert.1.2.1.2.1 z (by
-      obtain_dep ⟨q,tag,pq⟩ := it_map0_iff_l.mp zp
+    haveₛ⟨cb,ab,rb,sa⟩ := charts kβ kc cm
+    haveₛ⟨db,yb,sb,_⟩ := charts iβ id dm
+    haveₛ⟨r,ra,rs⟩ := cert.1.2.1.2.1 z (by
+      haveₛ⟨q,tag,pq⟩ := it_map0_iff_l.mp zp
       exact ((il_linear0_iff_l K.1).mp cert.1.1).1.bound z k ⟨q,tag,(cert.1.2.2.1.bound_l pq).1⟩ |>.1)
-    obtain_dep ⟨E,_,V,_,rm,_⟩ := cert.2.1 z (cert.1.2.1.bound_l rs).1 r ra rs
+    haveₛ⟨E,_,V,_,rm,_⟩ := cert.2.1 z (cert.1.2.1.bound_l rs).1 r ra rs
     have root := (fillₛ cl_archive_arrow_l via [rs]).1
     chaseₛ
   · intro i iβ lim p pn r _ a _ tag s _ A _ u _ V _ model y hy
-    obtain_dep ⟨k,ki,f,x,kf,xy⟩ := cert.2.2.2.2.2.read_l K (inside i iβ) lim
+    haveₛ⟨k,ki,f,x,kf,xy⟩ := cert.2.2.2.2.2.read_l K (inside i iβ) lim
       (nt.mp ⟨p,tag,pn⟩).2 ((smdl0_iff_l K).mp model) hy
     exact il_limit_cover0_iff_l.mpr ⟨k,ki,f,x,it_map0_iff_l.mp (gt.mpr ⟨iβ,it_map0_iff_l.mpr kf⟩),xy⟩
 

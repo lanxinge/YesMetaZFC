@@ -69,8 +69,8 @@ theoremₛ pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b 
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
     apply (Formula.satisfies_imp_iff _ _ _).mpr
     intro hp
-    obtain_dep ⟨ω, hω, hProper⟩ := (proper_exists_sat_l I hN.1 η .newest (.bound 1)).mp hp
-    obtain_dep ⟨X, C, hC⟩ := pr_base_exists_l I hN hProper
+    haveₛ⟨ω, hω, hProper⟩ := (proper_exists_sat_l I hN.1 η .newest (.bound 1)).mp hp
+    haveₛ⟨X, C, hC⟩ := pr_base_exists_l I hN hProper
     simp only [ψ, Formula.satisfies_exists_iff]
     refine ⟨ω, X, C, ?_⟩
     exact (Formula.satisfies_conj_iff _ _ _).mpr ⟨(Formula.satisfies_isOmega_iff _ _).mpr hω,
@@ -85,14 +85,14 @@ theoremₛ pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b 
   have hEx := forces_mp_l hZF.1 (forces_regular_l O hZF _ ρ hρ).1 (forces_regular_l O hZF ψ ρ hρ) hb hz hImp h
   let θ : UnarySchema 2 := {
     code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE (.existsE pr_name_body_m) }
-  obtain_dep ⟨w, hw, _, hwF⟩ := maximum_l O hZFC θ ρ (fun i => hρ (.bound i))
+  haveₛ⟨w, hw, _, hwF⟩ := maximum_l O hZFC θ ρ (fun i => hρ (.bound i))
   have hwEx := (hwF b hb hz).mp hEx
   let θ' : UnarySchema 3 := {
     code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE pr_name_body_m }
-  obtain_dep ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (by rowₛ)
+  haveₛ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (by rowₛ)
   have hXEx := (hXF b hb hz).mp hwEx
   let θ'' : UnarySchema 4 := { code := closedₛ[pr_name_body_closed_l] pr_name_body_m }
-  obtain_dep ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X) (by rowₛ)
+  haveₛ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X) (by rowₛ)
   exact_pack ⟨w, X, C, hA, hT, hw, hX, hC, (hCF b hb hz).mp hXEx⟩
 
 /-- club 名称证书在任意接受原条件的泛型中成为实际的 proper club 见证。 -/

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.EM.BlueprintLong
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinExtender
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalMeasure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正规测度的任意序数支撑成员关系 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -42,7 +43,7 @@ def Nm_arity_d (ω κ ℓ X t : M.Domain) : Prop :=
 theoremₛ Nm_term_d.arity_l {ω κ ℓ G S X t} (term : Nm_term_d Z ω ℓ G t)
     (space : Fseq_space_d I ω κ S) (funs : ∀ f, M.mem f G → M.IsSetFunctionFromTo I f S X) :
     Nm_arity_d ω κ ℓ X t := by
-  obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
+  haveₛ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
   exact ⟨f,s,n,ts,hn,fs,fun b fb => (funs f hf).2.2 b
     ((space b).mpr ⟨n,hn,by balance [fn0_function_l]⟩)⟩
 
@@ -50,15 +51,15 @@ private theoremₛ nm_eval_arity_l {ω κ ℓ X A H p t}
     (term : Nm_arity_d ω κ ℓ X t) (hκ : M.MemberSubset H κ)
     (fp : M.IsSetFunctionFromTo I p A H) (cover : ∀ f s, KPair_d M t f s → Nm_cover_d p s) :
     ∃ x, M.mem x X ∧ Nm_eval_d p t x := by
-  obtain_dep ⟨f,s,n,ts,_,fs,total⟩ := term
+  haveₛ⟨f,s,n,ts,_,fs,total⟩ := term
   have fs := fn0_function_l (ZF.modelsKP Z) fs
   have cov := cover f s ts
   have fs' : M.IsSetFunctionFromTo I s n A := ⟨fs.1,fs.2.1,fun i hi => by
     chaseₛ [fs] at i as ⟨a,_,ia⟩
-    obtain_dep ⟨y,ay⟩ := cov i a ia
+    haveₛ⟨y,ay⟩ := cov i a ia
     chaseₛ⟩
   obtainₛ b, fb, eq := ⟪p ∘ s⟫ via fs', (fp.mono_target_l I hκ)
-  obtain_dep ⟨x,hx,bx⟩ := total b (fn0_of_function_l (ZF.modelsKP Z) fb)
+  haveₛ⟨x,hx,bx⟩ := total b (fn0_of_function_l (ZF.modelsKP Z) fb)
   exact_pack ⟨x,hx,f,s,b,ts,bx,fun i y => (eq i y).trans
     ⟨And.right,fun h => ⟨by chaseₛ,h⟩⟩⟩
 
@@ -73,7 +74,7 @@ theoremₛ Nm_eval_d.change_l {p q t f s x} (h : Nm_eval_d p t x)
     (ts : KPair_d M t f s)
     (agree : ∀ i a, Rd_entry_d i a s → ∀ b, Rd_entry_d a b p ↔ Rd_entry_d a b q) :
     Nm_eval_d q t x := by
-  obtain_dep ⟨g,v,c,tv,cx,eq⟩ := h
+  haveₛ⟨g,v,c,tv,cx,eq⟩ := h
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M tv ts
   exact_pack ⟨g,v,c,tv,cx,fun i b => (eq i b).trans
     (exists_congr fun a => and_congr_right fun ia => agree i a ia b)⟩
@@ -81,15 +82,15 @@ theoremₛ Nm_eval_d.change_l {p q t f s x} (h : Nm_eval_d p t x)
 theoremₛ nm_eval_unique_l {ω κ ℓ G S X p t x y}
     (space) (funs : M.IsFunctionSpace I G S X)
     (term : Nm_term_d Z ω ℓ G t) (hx : Nm_eval_d p t x) (hy : Nm_eval_d p t y) : x = y := by
-  obtain_dep ⟨f,s,_,ts,hf,_⟩ := term
-  obtain_dep ⟨g,v,b,tv,bx,eq⟩ := hx
-  obtain_dep ⟨g',v',c,tv',cy,eq'⟩ := hy
-  obtain_dep ⟨ef,es⟩ := kpair_injective_l M tv ts
-  obtain_dep ⟨ef',es'⟩ := kpair_injective_l M tv' ts
+  haveₛ⟨f,s,_,ts,hf,_⟩ := term
+  haveₛ⟨g,v,b,tv,bx,eq⟩ := hx
+  haveₛ⟨g',v',c,tv',cy,eq'⟩ := hy
+  haveₛ⟨ef,es⟩ := kpair_injective_l M tv ts
+  haveₛ⟨ef',es'⟩ := kpair_injective_l M tv' ts
   subst g v g' v'
   have h := (funs f).mp hf
-  obtain_dep ⟨_,_,fb⟩ := (space b).mp (by chaseₛ)
-  obtain_dep ⟨_,_,fc⟩ := (space c).mp (by chaseₛ)
+  haveₛ⟨_,_,fb⟩ := (space b).mp (by chaseₛ)
+  haveₛ⟨_,_,fc⟩ := (space c).mp (by chaseₛ)
   have e := fb.1.1.eq_of_pairMember_iff Z.1 fc.1.1 (fun i a => (eq i a).trans (eq' i a).symm)
   balance [h.1.2]
 
@@ -108,7 +109,7 @@ theoremₛ nm_first_coordinate_l {ω κ S X o}
     · exact ⟨o,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
     intro b hb x y hx hy
-    obtain_dep ⟨_,_,fn⟩ := seq b hb
+    haveₛ⟨_,_,fn⟩ := seq b hb
     rcases hx with hx | hx <;> rcases hy with hy | hy
     · balance [fn.1.2]
     · exact (hy.1 ⟨x,hx⟩).elim
@@ -116,7 +117,7 @@ theoremₛ nm_first_coordinate_l {ω κ S X o}
     · balance [hx.2.trans]
   case bound =>
     intro b x hb hx
-    obtain_dep ⟨_,_,fn⟩ := seq b hb
+    haveₛ⟨_,_,fn⟩ := seq b hb
     rcases hx with hx | hx
     · balance [subX, fn.output_mem_of_pairMember]
     · balance [hx.2.symm]
@@ -132,13 +133,13 @@ theoremₛ nm_support_edges_l {ω ℓ U G} (hw : M.IsOmega ω) :
     ∃ A R, (∀ t, M.mem t A ↔ Nm_term_d Z ω ℓ G t) ∧
       ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw ℓ
+  haveₛ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw ℓ
   letₛ A := ⟪t ∈ (G × W as A₀) | Nm_term_d(ω, ℓ, G, t)⟫ using I with set
   have terms t : M.mem t A ↔ Nm_term_d Z ω ℓ G t := by
     refine (set t).trans ⟨fun h => h.2,fun h => ⟨?_,h⟩⟩
-    obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := h
+    haveₛ⟨f,s,n,ts,hf,hn,fs,_⟩ := h
     exact (hA₀ t).mpr ⟨f,hf,s,(words s).mpr ⟨n,hn,fn0_function_l kp fs⟩,ts⟩
-  obtain_dep ⟨R,edge⟩ := nm_edge_relation_l Z (A := A) (U := U)
+  haveₛ⟨R,edge⟩ := nm_edge_relation_l Z (A := A) (U := U)
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -170,14 +171,14 @@ theoremₛ nm_support_relation_wf_l {ω κ ℓ U X A R}
   let η : Env M 1 := ⟨fun _ => h,fun _ => h⟩
   let χ : BinarySchema 1 := {code := closedₛ set! (H i h) ⟪⌜nm_witness_m⌝ₚ(h, i, H)⟫}
   have wit i H : χ.denote η i H ↔ Nm_witness_d Z h i H := readₛ nm_witness_sat_l Z Z.1 ..
-  obtain_dep ⟨F,fn,select⟩ := ZFC.uniformize_formula_l I hZFC χ η (X := ω) (Y := U) (by
+  haveₛ⟨F,fn,select⟩ := ZFC.uniformize_formula_l I hZFC χ η (X := ω) (Y := U) (by
     intro i hi
-    obtain_dep ⟨j,ij,hj⟩ := hw.1.2 i hi
+    haveₛ⟨j,ij,hj⟩ := hw.1.2 i hi
     chaseₛ [hh] at i as ⟨t,_,it⟩
     chaseₛ [hh] at j as ⟨u,_,ju⟩
-    obtain_dep ⟨H,hH,edge⟩ := edge u t (down i j t u ij it ju)
+    haveₛ⟨H,hH,edge⟩ := edge u t (down i j t u ij it ju)
     exact ⟨H,hH,(wit i H).mpr ⟨j,t,u,ij,it,ju,edge⟩⟩)
-  obtain_dep ⟨H,τ,e,hH,card,wκ,eH,inc,meet⟩ := sample F (fn0_of_function_l kp fn)
+  haveₛ⟨H,τ,e,hH,card,wκ,eH,inc,meet⟩ := sample F (fn0_of_function_l kp fn)
   obtainₛ A₁, label := ⟪a ∈ ℓ | ∃ i ∈ ω, Nm_seen_d(h, i, a)⟫
   let β : BinarySchema 1 := {code := closedₛ set! (a i h) ⟪⌜nm_seen_m⌝ₚ(h, i, a)⟫}
   have see i a : β.denote η i a ↔ Nm_seen_d h i a := readₛ nm_seen_sat_l Z.1 ..
@@ -185,12 +186,12 @@ theoremₛ nm_support_relation_wf_l {ω κ ℓ U X A R}
     apply ZFC.countable_cover_l I hZFC hw β η (ZF.exists_inclusionInjection Z I (fun _ h => h))
     · intro i hi D hD
       chaseₛ [hh] at i as ⟨t,ht,it⟩
-      obtain_dep ⟨f,s,n,ts,hn,fs,_⟩ := terms t ht
+      haveₛ⟨f,s,n,ts,hn,fs,_⟩ := terms t ht
       have fs := fn0_function_l kp fs
       have range a : M.mem a D ↔ ∃ j, Rd_entry_d j a s := by
         constructor
         · intro ha
-          obtain_dep ⟨u,g,v,j,iu,uv,ja⟩ := (see i a).mp ((hD a).mp ha).2
+          haveₛ⟨u,g,v,j,iu,uv,ja⟩ := (see i a).mp ((hD a).mp ha).2
           chaseₛ
         · rintro ⟨j,ja⟩
           have h : Nm_seen_d h i a := ⟨t,f,s,j,it,ts,ja⟩
@@ -201,12 +202,12 @@ theoremₛ nm_support_relation_wf_l {ω κ ℓ U X A R}
         chaseₛ)
       exact ⟨g,⟨gg.1.mono_target_l I (hw.transitive kp n hn),gg.2⟩⟩
     · balance via []
-  obtain_dep ⟨p,fp,place⟩ := bl_place_exists_l hZFC card.1 wκ card oℓ (fun a ha => ((label a).mp ha).1) cnt eH inc
+  haveₛ⟨p,fp,place⟩ := bl_place_exists_l hZFC card.1 wκ card oℓ (fun a ha => ((label a).mp ha).1) cnt eH inc
   have cover {i t f s} (it : Rd_entry_d i t h) (ts : KPair_d M t f s) : Nm_cover_d p s := by
-    obtain_dep ⟨g,v,n,tv,_,fs,_⟩ := terms t (hh.bound_l it).2
+    haveₛ⟨g,v,n,tv,_,fs,_⟩ := terms t (hh.bound_l it).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tv ts
     intro j a ja
-    obtain_dep ⟨x,_,ax⟩ := fp.2.2 a ((label a).mpr
+    haveₛ⟨x,_,ax⟩ := fp.2.2 a ((label a).mpr
       ⟨(fn0_function_l kp fs).output_mem_of_pairMember ja,i,(hh.bound_l it).1,t,g,v,j,it,tv,ja⟩)
     exact ⟨x,ax⟩
   let γ := envₛ[h, p]
@@ -216,24 +217,24 @@ theoremₛ nm_support_relation_wf_l {ω κ ℓ U X A R}
     rfl
   have total i (hi : M.mem i ω) : ∃ x, M.mem x X ∧ ε.denote γ i x := by
     chaseₛ [hh] at i as ⟨t,ht,it⟩
-    obtain_dep ⟨x,hx,ex⟩ := nm_eval_arity_l Z (terms t ht) hH fp
+    haveₛ⟨x,hx,ex⟩ := nm_eval_arity_l Z (terms t ht) hH fp
       (fun _ _ ts => cover it ts)
     exact ⟨x,hx,(ev i x).mpr ⟨t,it,ex⟩⟩
-  obtain_dep ⟨g,fg,vals⟩ := ZFC.uniformize_formula_l I hZFC ε γ total
-  obtain_dep ⟨Q,wf,mem⟩ := wf_membership_l Z X
+  haveₛ⟨g,fg,vals⟩ := ZFC.uniformize_formula_l I hZFC ε γ total
+  haveₛ⟨Q,wf,mem⟩ := wf_membership_l Z X
   refine_balance [wf_no_desc_l Z, fn0_of_function_l]
   intro i j x y ij ix jy
-  obtain_dep ⟨t,it,ex⟩ := (ev i x).mp (vals i x ix)
-  obtain_dep ⟨u,ju,ey⟩ := (ev j y).mp (vals j y jy)
+  haveₛ⟨t,it,ex⟩ := (ev i x).mp (vals i x ix)
+  haveₛ⟨u,ju,ey⟩ := (ev j y).mp (vals j y jy)
   chaseₛ [fn] at i as ⟨H',_,iH⟩
-  obtain_dep ⟨j',t',u',ij',it',ju',e⟩ := (wit i H').mp (select i H' iH)
+  haveₛ⟨j',t',u',ij',it',ju',e⟩ := (wit i H').mp (select i H' iH)
   have ej := ij'.eq Z.1 ij
   subst j'
   have et := (fn0_function_l kp hh).1.2 i t' t it' it
   have eu := (fn0_function_l kp hh).1.2 j u' u ju' ju
   subst t' u'
   have sub := meet i H' iH
-  obtain_dep ⟨_,v,_,s,uv,ts,eval⟩ := e
+  haveₛ⟨_,v,_,s,uv,ts,eval⟩ := e
   exact (mem y x).mpr ⟨by chaseₛ,by chaseₛ,
     eval p ⟨⟨A₁,fp.mono_target_l I sub⟩,place.2⟩ (cover ju uv) (cover it ts) y x ey ex⟩
 
@@ -246,15 +247,15 @@ theoremₛ nm_support_wf_l {ω κ ℓ U X}
       (∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u) ∧
       Wf_rel_d A R := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw κ
+  haveₛ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw κ
   obtainₛ G, funs := ⟪S ⟶ X⟫ using I
-  obtain_dep ⟨A,R,terms,edge⟩ := nm_support_edges_l Z (ℓ := ℓ) (U := U) (G := G) hw
+  haveₛ⟨A,R,terms,edge⟩ := nm_support_edges_l Z (ℓ := ℓ) (U := U) (G := G) hw
   refine_pack ⟨S,G,A,R,space,funs,terms,edge,nm_support_relation_wf_l hZFC hw oℓ
     (fun t ht => ((terms t).mp ht).arity_l Z space (fun f => (funs f).mp))
     (fun t u h => ((edge t u).mp h).2.2) ?_⟩
   intro F fn
-  obtain_dep ⟨H,hH,meet⟩ := measure.complete ω wκ F fn
-  obtain_dep ⟨e,bj,inc⟩ := nm_large_enumeration_l I Z card.1 measure.ultra measure.nonprincipal measure.complete hH
+  haveₛ⟨H,hH,meet⟩ := measure.complete ω wκ F fn
+  haveₛ⟨e,bj,inc⟩ := nm_large_enumeration_l I Z card.1 measure.ultra measure.nonprincipal measure.complete hH
   exact ⟨H,κ,e,measure.ultra.1.1 H hH,card,wκ,bj.1.1,inc,fun i B ib x hx =>
     ((meet x).mp hx).2 i (fn.bound_l ib).1 B (fn.bound_l ib).2 ib⟩
 
@@ -272,11 +273,11 @@ noncomputable def Nm_support_height_d (ω κ ℓ U X : M.Domain) : Prop :=
 theoremₛ nm_support_height_l {ω κ ℓ U X}
     (hw card wκ oℓ measure) (subX : M.MemberSubset κ X) : Nm_support_height_d hZFC ω κ ℓ U X := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨S,G,A,R,space,funs,terms,edge,wf⟩ := nm_support_wf_l hZFC hw card wκ oℓ measure
-  obtain_dep ⟨o,zero,ho⟩ := hw.1.1
-  obtain_dep ⟨n,succ,hn⟩ := hw.1.2 o ho
+  haveₛ⟨S,G,A,R,space,funs,terms,edge,wf⟩ := nm_support_wf_l hZFC hw card wκ oℓ measure
+  haveₛ⟨o,zero,ho⟩ := hw.1.1
+  haveₛ⟨n,succ,hn⟩ := hw.1.2 o ho
   have oκ := card.1.transitive ω wκ o ho
-  obtain_dep ⟨f,ff,graph⟩ := nm_first_coordinate_l Z space subX oκ
+  haveₛ⟨f,ff,graph⟩ := nm_first_coordinate_l Z space subX oκ
   have seq b (hb : M.mem b S) := (space b).mp hb
   have fG := (funs f).mpr ff
   have one i (hi : M.mem i n) : i = o := by
@@ -287,18 +288,18 @@ theoremₛ nm_support_height_l {ω κ ℓ U X}
   case total =>
     intro a ha
     obtainₛ s, fs, rs := ⟪n ↦ a⟫ using I
-    obtain_dep ⟨t,ts⟩ := (I).total f s
+    haveₛ⟨t,ts⟩ := (I).total f s
     exact ⟨t,⟨s,ts,fn0_of_function_l kp fs,fun i hi => (rs i a).mpr ⟨hi,rfl⟩⟩⟩
   case unique =>
     intro a _ t u ht hu
-    obtain_dep ⟨s,ts,fs,as⟩ := ht
-    obtain_dep ⟨v,uv,fv,av⟩ := hu
+    haveₛ⟨s,ts,fs,as⟩ := ht
+    haveₛ⟨v,uv,fv,av⟩ := hu
     have eq := rs_const_unique_l Z.1 fs fv as av
     subst v
     balance [kpair_unique_l, Z.1]
   case bound =>
     intro a t _ ht
-    obtain_dep ⟨s,ts,fs,_⟩ := ht
+    haveₛ⟨s,ts,fs,_⟩ := ht
     refine (terms t).mpr ⟨f,s,n,ts,fG,hn,fs,⟨⟨⟨hw.members_areOrdinals kp n hn,
       (fn0_function_l kp fs).1,(fn0_function_l kp fs).2.1⟩,
       fun _ _ _ ib => oℓ.mem (fs.bound_l ib).2⟩,?_⟩⟩
@@ -306,8 +307,8 @@ theoremₛ nm_support_height_l {ω κ ℓ U X}
     simp only [one i hi,one j hj] at ij
     exact (zero o ij).elim
   have inc a b t u (ab : M.mem a b) (at₀ : Rd_entry_d a t e) (bu : Rd_entry_d b u e) : Rd_entry_d t u R := by
-    obtain_dep ⟨s,ts,fs,as⟩ := ((labs a t).mp at₀).2
-    obtain_dep ⟨v,uv,fv,bv⟩ := ((labs b u).mp bu).2
+    haveₛ⟨s,ts,fs,as⟩ := ((labs a t).mp at₀).2
+    haveₛ⟨v,uv,fv,bv⟩ := ((labs b u).mp bu).2
     refine (edge t u).mpr ⟨by chaseₛ,by chaseₛ,κ,
       measure.ultra.1.2.1,f,s,f,v,ts,uv,?_⟩
     intro p place sc vc x y ex ey
@@ -315,31 +316,31 @@ theoremₛ nm_support_height_l {ω κ ℓ U X}
     obtain ⟨p₁,oq⟩ := vc o b (bv o succ.predecessor_mem)
     have value {t s a x z} (ts : KPair_d M t f s) (sa : Rd_entry_d o a s) (az : Rd_entry_d a z p)
         (ev : Nm_eval_d p t x) : x = z := by
-      obtain_dep ⟨f',s',r,tr,rx,spec⟩ := ev
+      haveₛ⟨f',s',r,tr,rx,spec⟩ := ev
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ts tr
       chaseₛ
     exact value ts (as o succ.predecessor_mem) op ex |>.symm ▸
       (value uv (bv o succ.predecessor_mem) oq ey).symm ▸ place.2 a b p₀ p₁ ab op oq
-  obtain_dep ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l kp (ZF.separates_l Z) wf
-  obtain_dep ⟨θ,v,ord,vf,_,ranks⟩ := ZF.rk_image_l I Z tr
+  haveₛ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l kp (ZF.separates_l Z) wf
+  haveₛ⟨θ,v,ord,vf,_,ranks⟩ := ZF.rk_image_l I Z tr
   obtainₛ r, rf, values := ⟪v ∘ k⟫ via (fn0_function_l kp kf), vf
   have up t u x y (tu : Rd_entry_d t u R) (tx : Rd_entry_d t x r) (uy : Rd_entry_d u y r) : M.mem x y := by
-    obtain_dep ⟨ht,b,tb,bx⟩ := (values t x).mp tx
-    obtain_dep ⟨_,c,uc,cy⟩ := (values u y).mp uy
+    haveₛ⟨ht,b,tb,bx⟩ := (values t x).mp tx
+    haveₛ⟨_,c,uc,cy⟩ := (values u y).mp uy
     exact ZF.rk_member_l I Z ((ranks b x).mp bx).2 ((ranks c y).mp cy).2
       (((kr.2 u c uc).2.2 b).mpr ⟨t,ht,tu,tb⟩)
-  obtain_dep ⟨g,gf,rg⟩ := ZF.exists_compositionFunction Z I ef rf
+  haveₛ⟨g,gf,rg⟩ := ZF.exists_compositionFunction Z I ef rf
   have below := nm_no_drop_l I Z oℓ gf (fun a b x y ab ax by₀ => by
-    obtain_dep ⟨_,t,at₀,tx⟩ := (rg a x).mp ax
-    obtain_dep ⟨_,u,bu,uy⟩ := (rg b y).mp by₀
+    haveₛ⟨_,t,at₀,tx⟩ := (rg a x).mp ax
+    haveₛ⟨_,u,bu,uy⟩ := (rg b y).mp by₀
     balance [up])
   have value a t p x (at₀ : Rd_entry_d a t e) (ex : Nm_eval_d p t x) : M.IsOrdinal x := by
-    obtain_dep ⟨s,ts,_,_⟩ := ((labs a t).mp at₀).2
-    obtain_dep ⟨g,v,b,tv,bx,_⟩ := ex
-    obtain_dep ⟨eq,_⟩ := kpair_injective_l M tv ts
+    haveₛ⟨s,ts,_,_⟩ := ((labs a t).mp at₀).2
+    haveₛ⟨g,v,b,tv,bx,_⟩ := ex
+    haveₛ⟨eq,_⟩ := kpair_injective_l M tv ts
     subst g
     rcases (graph b x).mp bx |>.2 with ox | he
-    · obtain_dep ⟨_,_,fb⟩ := seq b (ff.input_mem_of_pairMember bx)
+    · haveₛ⟨_,_,fb⟩ := seq b (ff.input_mem_of_pairMember bx)
       balance [card.1.mem]
     · exact he.2.symm ▸ hw.members_areOrdinals kp o ho
   refine_pack ⟨S,G,A,R,e,θ,r,space,funs,terms,edge,wf,ef,ord,rf,up,inc,value,fun a ha => ?_⟩

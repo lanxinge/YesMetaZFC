@@ -46,26 +46,25 @@ theoremₛ dj_countable_hull_l (inf : D.IsInfiniteCardinal J o v) (A : D.Domain)
     exact .inl (((rv x).mp xr).elim (fun xv => inf.1.1.transitive x xv y yx) (fun eq => eq ▸ yx))
   have size := ZF.infinite_insert_l J W ho inf (ZF.infinite_insert_l J W ho inf
     (ZF.exists_inclusionInjection W J (fun _ h => h)) rv) ar
-  obtain_dep ⟨V,d,S,m,lv,tv,closed,mdl,refl,_⟩ := dj_hull_layer_l C hw L []
+  haveₛ⟨V,d,S,m,lv,tv,closed,mdl,refl,_⟩ := dj_hull_layer_l C hw L []
   have trV : M.TransitiveSet V.val := image_transitive_l e im.full tv
   have trR : M.TransitiveSet r.val := image_transitive_l e im.full rt
   have av := tv L lv a ((pair a).mpr (.inl rfl))
   have pv := tv L lv P ((pair P).mpr (.inr rfl))
   have aa := (ar A).mpr (.inr rfl)
-  obtain_dep ⟨X,xh,ax⟩ := dj_inner_hull_l C hw inf m (tv a av) size
-  obtain_dep ⟨Y,H,Q,⟨b,T,sy,elem⟩,xy,hit,gn,inc,un,trace⟩ :=
+  haveₛ⟨X,xh,ax⟩ := dj_inner_hull_l C hw inf m (tv a av) size
+  haveₛ⟨Y,H,Q,⟨b,T,sy,elem⟩,xy,hit,gn,inc,un,trace⟩ :=
     dj_inner_union_l C hw inf m (closed A (tv a av A aa)) xh (fn.mono_target_l (trV P.val pv))
   have dst := image_smem_l e im.inj im.full l k m
-  obtain_dep ⟨B,U,j,c,R,tr,iso,bij,inv,src,map⟩ :=
-    selem_collapse_l Z hw trV dst sy elem
+  haveₛ⟨B,U,j,c,R,tr,iso,bij,inv,src,map⟩ := selem_collapse_l Z hw trV dst sy elem
   have rel x y u t (xu : Rd_entry_d x u j) (yt : Rd_entry_d y t j) : M.mem x y ↔ M.mem u t :=
     (iso.member u t x y ((inv u x).mp xu) ((inv t y).mp yt)).symm
   have ry : M.MemberSubset r.val Y := fun x hx =>
     xy x (ax x ((ar ⟨x,r.property.transitive_l Z hx⟩).mpr (.inl hx)))
-  obtain_dep ⟨sub,fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel trR
+  haveₛ⟨sub,fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel trR
     (fun x hx => (bij.2 x (ry x hx)).imp fun _ h => h.2)
   have h := map.inner_map_l e im.inj im.full W Z (o := o) hw tv src m tr (sub ω wr) mdl
-  obtain_dep ⟨u,_,ua⟩ := bij.2 A.val (xy A.val (ax A.val aa))
+  haveₛ⟨u,_,ua⟩ := bij.2 A.val (xy A.val (ax A.val aa))
   exact ⟨B,j,u,h,dj_hull_recovery_l C hw tv src m map refl h,
     fun i iv => fix i (trR v.val vr i iv),fix v.val vr,ua,
     dj_hull_trace_l C hw tv src m map refl h bij (fix v.val vr) ua gn inc un trace,

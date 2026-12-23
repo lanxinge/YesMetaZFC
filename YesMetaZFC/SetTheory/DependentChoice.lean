@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 集合关系的内部选择与依赖递归
 
@@ -24,11 +25,11 @@ theoremₛ uniformize_l (hZFC : M.Models ZFC) {X Y R}
   case value =>
     intro x hx
     letₛ T := ⟪z ∈ Y | ⟨x, z⟩[_] ∈ R⟫ using I
-    obtain_dep ⟨y, hy, hc, _⟩ := hC T (fun z hz => ((hT z).mp hz).1)
+    haveₛ⟨y, hy, hc, _⟩ := hC T (fun z hz => ((hT z).mp hz).1)
       ((ht x hx).elim fun y hy => ⟨y, (hT y).mpr hy⟩)
     refine ⟨y, ((hT y).mp hy).1, ⟨T, hT, hy, hc⟩, ?_⟩
     intro z hz
-    obtain_dep ⟨V, hV, hz, hcz⟩ := hz
+    haveₛ⟨V, hV, hz, hcz⟩ := hz
     have he := hZFC.1.eq_of_same_members V T (fun w => (hV w).trans (hT w).symm)
     subst V
     balance via [hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩]
@@ -43,9 +44,9 @@ theoremₛ uniformize_formula_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
   letₛ W := ⟪⋃({X, Y} as P)⟫
   have hx x (hx : M.mem x X) : M.mem x W := (hW x).mpr ⟨X, (hP X).mpr (Or.inl rfl), hx⟩
   have hy y (hy : M.mem y Y) : M.mem y W := (hW y).mpr ⟨Y, (hP Y).mpr (Or.inr rfl), hy⟩
-  obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
-  obtain_dep ⟨F, hF, hf⟩ := uniformize_l I hZFC (fun x hxX => by
-    obtain_dep ⟨y, hyY, hφ⟩ := ht x hxX
+  haveₛ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
+  haveₛ⟨F, hF, hf⟩ := uniformize_l I hZFC (fun x hxX => by
+    haveₛ⟨y, hyY, hφ⟩ := ht x hxX
     exact ⟨y, hyY, (hr x y).mpr ⟨hx x hxX, hy y hyY, hφ⟩⟩)
   exact ⟨F, hF, fun x y hxy => ((hr x y).mp (hf x y hxy)).2.2⟩
 
@@ -91,13 +92,13 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
         · exact ⟨a, Or.inr ⟨hn, rfl⟩, fun y hy => hy.elim
             (fun hy => False.elim (hn ⟨y, hy⟩)) And.right⟩)
     intro s hs
-    obtain_dep ⟨x, hx, hu⟩ := ht s hs
+    haveₛ⟨x, hx, hu⟩ := ht s hs
     exact ⟨x, (iter_sat_l I hZF.1 ρ s x).mpr hx,
       fun y hy => hu y ((iter_sat_l I hZF.1 ρ s y).mp hy)⟩
   obtainₛ g from fillₛ ZF.recursiveSequence_exists via [hop, hω.isOrdinal (ZF.modelsKP hZF)]
   have hz e (he : ∀ x, ¬ M.mem x e) x (hx : M.PairMember I e x g) : x = a := by
     have heω := (hg.1.2.2 e).mpr ⟨x, hx⟩
-    obtain_dep ⟨s, hs, hop⟩ := hg.2 e heω x hx
+    haveₛ⟨s, hs, hop⟩ := hg.2 e heω x hx
     have hs0 : M.IsZeroLengthSequence I s := ⟨e, hg.1.restriction heω hs, he⟩
     rcases (iter_sat_l I hZF.1 ρ s x).mp hop with hx | ⟨y, hy, _⟩ | hx
     · exact hx.2
@@ -107,7 +108,7 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
       (hy : M.PairMember I j y g) (hxX : M.mem x X) : M.PairMember I x y F := by
     have hi := (hg.1.2.2 i).mpr ⟨x, hx⟩
     have hj := (hg.1.2.2 j).mpr ⟨y, hy⟩
-    obtain_dep ⟨s, hs, hop⟩ := hg.2 j hj y hy
+    haveₛ⟨s, hs, hop⟩ := hg.2 j hj y hy
     have hsl : M.IsSuccessorLengthSequenceWithLast I s x :=
       ⟨i, hg.1.1.mem hi, j, hij, hg.1.restriction hj hs,
         (hs.2 i x).mpr ⟨hij.predecessor_mem, hx⟩⟩
@@ -126,7 +127,7 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
   refine ⟨g, ⟨hg.1.2.1, hg.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
   · balance via [hg.1.2]
   · intro e he
-    obtain_dep ⟨e', he', heω⟩ := hω.1.1
+    haveₛ⟨e', he', heω⟩ := hω.1.1
     have heq : e' = e := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he x))
     balance via [hg.1.2]
   · balance via [hg.1.2]
@@ -139,8 +140,8 @@ theoremₛ dependent_choice_l (hZFC) {ω X R a}
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e a g) ∧
       ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x g → M.PairMember I j y g →
         M.PairMember I x y R := by
-  obtain_dep ⟨F, hF, hFR⟩ := uniformize_l I hZFC ht
-  obtain_dep ⟨g, hg, hz, hs⟩ := iterate_l I (models_zf_l hZFC) hω hF ha
+  haveₛ⟨F, hF, hFR⟩ := uniformize_l I hZFC ht
+  haveₛ⟨g, hg, hz, hs⟩ := iterate_l I (models_zf_l hZFC) hω hF ha
   exact ⟨g, hg, hz, fun i j x y hij hx hy => hFR x y (hs i j x y hij hx hy)⟩
 
 /-- 内部满射的纤维选择给出反向基数不等式。 -/
@@ -150,9 +151,9 @@ theoremₛ surjection_bound_l (hZFC) {F X Y}
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have hφ y x : φ.denote ρ y x ↔ M.PairMember I x y F :=
     readₛ Formula.satisfies_orderedPairMem_iff I ((ρ.push y).push x) .newest (.bound 1) (.bound 2)
-  obtain_dep ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := Y) (Y := X) (by
+  haveₛ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := Y) (Y := X) (by
     intro y hy
-    obtain_dep ⟨x, hx, hxy⟩ := hs y hy
+    haveₛ⟨x, hx, hxy⟩ := hs y hy
     balance via [])
   exact ⟨G, hG, fun y z x hy hz => hf.1.2 x y z ((hφ y x).mp (hg y x hy)) ((hφ z x).mp (hg z x hz))⟩
 

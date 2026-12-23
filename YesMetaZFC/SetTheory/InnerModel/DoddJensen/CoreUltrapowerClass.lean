@@ -24,12 +24,12 @@ variable {P : M.Domain → M.Domain → M.Domain → Prop} (u : Dj_diagram_d k �
 include u
 
 theoremₛ unique_l (xy : Dj_jump_d P x y) (xz : Dj_jump_d P x z) : y = z := by
-  obtain_dep ⟨A, B, p, left, a⟩ := xy
-  obtain_dep ⟨R, S, q, right, b⟩ := xz
+  haveₛ⟨A, B, p, left, a⟩ := xy
+  haveₛ⟨R, S, q, right, b⟩ := xz
   let l₀ : D.Domain := ⟨A, u.source left⟩
   let l₁ : D.Domain := ⟨R, u.source right⟩
   obtainₛ H, pair := ⟪{l₀, l₁}⟫ via l
-  obtain_dep ⟨T, U, j, high, ht⟩ := u.cover H.property
+  haveₛ⟨T, U, j, high, ht⟩ := u.cover H.property
   have tr := (u.localMap high).source
   have at' := tr A (tr H.val ht A ((pair l₀).mpr (.inl rfl)))
   have rt := tr R (tr H.val ht R ((pair l₁).mpr (.inr rfl)))
@@ -38,15 +38,15 @@ theoremₛ unique_l (xy : Dj_jump_d P x y) (xz : Dj_jump_d P x z) : y = z := by
 
 omit hw in
 theoremₛ ordinal_l (oa : M.IsOrdinal x) : Dj_ult_d P x := by
-  obtain_dep ⟨s,os,next⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨X,Y,j,p,sx⟩ := u.cover (dj_core_ordinal_l Z s os)
+  haveₛ⟨s,os,next⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨X,Y,j,p,sx⟩ := u.cover (dj_core_ordinal_l Z s os)
   have m := u.localMap p
   chaseₛ [m.graph] at s as ⟨t,ty,st⟩
   exact ⟨X,Y,j,p,m.target t ty x (m.above_l Z st os x next.predecessor_mem)⟩
 
 omit hw in
 theoremₛ endpoints_l (xy) : Dj_core_d k ω x ∧ Dj_ult_d P y := by
-  obtain_dep ⟨X,Y,j,p,h⟩ := xy
+  haveₛ⟨X,Y,j,p,h⟩ := xy
   have bounds := (u.localMap p).graph.bound_l h
   exact ⟨(u.source p).transitive_l Z bounds.1,X,Y,j,p,bounds.2⟩
 
@@ -58,7 +58,7 @@ omit hw in
 theoremₛ inner_l : Im_d (M := M) (N := N) Subtype.val := by
   refine ⟨fun _ _ h => Subtype.ext h, fun a b => ⟨fun ba => ?_, fun ⟨_, h, e⟩ => e ▸ h⟩,
     fun x ox => ⟨⟨x, u.ordinal_l C ox⟩, rfl⟩⟩
-  obtain_dep ⟨X, Y, j, part, ay⟩ := a.property
+  haveₛ⟨X, Y, j, part, ay⟩ := a.property
   exact ⟨⟨b, X, Y, j, part, (u.localMap part).target a.val ay b ba⟩, ba, rfl⟩
 
 /-- 类图只取局部常值箭头的并；任意有限多个图点都由同一实际箭头实现。 -/
@@ -66,22 +66,22 @@ theoremₛ cofinal_l :
     Gf_map_d (M := D) (N := N) (fun a b => Dj_jump_d P a.val b.val) := by
   constructor
   · intro a
-    obtain_dep ⟨X, Y, j, part, ax⟩ := u.cover a.property
-    obtain_dep ⟨y, yy, ay⟩ := (u.localMap part).graph.2.1 a.val ax
+    haveₛ⟨X, Y, j, part, ax⟩ := u.cover a.property
+    haveₛ⟨y, yy, ay⟩ := (u.localMap part).graph.2.1 a.val ax
     exact ⟨⟨y, X, Y, j, part, yy⟩, X, Y, j, part, ay⟩
   · intro b
-    obtain_dep ⟨X, Y, j, part, by'⟩ := b.property
-    obtain_dep ⟨T, U, q, high, xt⟩ := u.cover (u.source part)
+    haveₛ⟨X, Y, j, part, by'⟩ := b.property
+    haveₛ⟨T, U, q, high, xt⟩ := u.cover (u.source part)
     haveₛ xy := u.value via []
     exact ⟨⟨X, u.source part⟩, ⟨Y, T, U, q, high, ((u.localMap high).graph.bound_l xy).2⟩,
       ⟨T, U, q, high, xy⟩, by'⟩
   · intro n φ dp cp ρ σ par
-    obtain_dep ⟨A, all⟩ := kp_finite_cover_l l (List.ofFn ρ.bound)
-    obtain_dep ⟨X, Y, j, part, ax⟩ := u.cover A.property
+    haveₛ⟨A, all⟩ := kp_finite_cover_l l (List.ofFn ρ.bound)
+    haveₛ⟨X, Y, j, part, ax⟩ := u.cover A.property
     have m := u.localMap part
     have entries i : Rd_entry_d (ρ.bound i).val (σ.bound i).val j := by
       have ra := (all _ (List.mem_ofFn.mpr ⟨i, rfl⟩)).2
-      obtain_dep ⟨z, _, rz⟩ := m.graph.2.1 (ρ.bound i).val (m.source A.val ax _ ra)
+      haveₛ⟨z, _, rz⟩ := m.graph.2.1 (ρ.bound i).val (m.source A.val ax _ ra)
       have eq := u.unique_l C hw ⟨X, Y, j, part, rz⟩ (par i)
       exact eq ▸ rz
     have left := dj_core_inner_l Z ω

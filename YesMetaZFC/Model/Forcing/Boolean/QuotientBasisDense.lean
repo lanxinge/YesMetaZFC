@@ -48,15 +48,15 @@ theoremₛ quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
     · intro x hx
       balance [Iff.mp, entry, O.1] via [(carrier x).mp hx]
     · intro x y z hx hy hz xy yz
-      obtain_dep ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
-      obtain_dep ⟨q,hq,rfl,_⟩ := (carrier y).mp hy
-      obtain_dep ⟨r,hr,rfl,_⟩ := (carrier z).mp hz
+      haveₛ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
+      haveₛ⟨q,hq,rfl,_⟩ := (carrier y).mp hy
+      haveₛ⟨r,hr,rfl,_⟩ := (carrier z).mp hz
       balance [O.2]
-  obtain_dep ⟨S,order,OS,_,_⟩ := preord_order_l hN preord
+  haveₛ⟨S,order,OS,_,_⟩ := preord_order_l hN preord
   obtainₛ F, cut := ⟪(j Γ) ↾ B⟫ using I
   have restricted := cut.isSetFunctionFromTo imageFn (fun x hx => ((read x).mp hx).1)
   have function : N.IsSetFunctionFromTo I F B D := ⟨restricted.1,restricted.2.1,fun x hx => by
-    obtain_dep ⟨_,y,xy,yd⟩ := (read x).mp hx
+    haveₛ⟨_,y,xy,yd⟩ := (read x).mp hx
     exact ⟨y,yd,(cut.2 x y).mpr ⟨hx,xy⟩⟩⟩
   balance via [cut]
 
@@ -97,17 +97,17 @@ theoremₛ Qb_d.dense_set_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R 
     ∀ p, N.mem p B → Dense_d N B S B (fun q => N.mem q (j E)) p := by
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   intro p _ r hr
-  obtain_dep ⟨q,hq,rfl,Y,qY,YD⟩ := (k.carrier r).mp hr.1
+  haveₛ⟨q,hq,rfl,Y,qY,YD⟩ := (k.carrier r).mp hr.1
   obtainₛ E₀, read := ⟪s ∈ C | s ∈ E ∧ entry_sat_l(s, q, R)⟫
-  obtain_dep ⟨s,Z,sE,_,sZ,ZD⟩ := trace E₀ Y YD (by
+  haveₛ⟨s,Z,sE,_,sZ,ZD⟩ := trace E₀ Y YD (by
     intro t tY
     have pos := (graph q Y qY).1.1 t tY
-    obtain_dep ⟨v,vt,vq⟩ := (graph q Y qY).dense_l hM O tY t (below_refl_l O pos.1 pos.2)
+    haveₛ⟨v,vt,vq⟩ := (graph q Y qY).dense_l hM O tY t (below_refl_l O pos.1 pos.2)
     have vc := cone.2.1 q v (cone.1 q hq).1 ⟨vt.1,vt.2.1,vq⟩ hq
-    obtain_dep ⟨s,sv,sE⟩ := dense v vc
+    haveₛ⟨s,sv,sE⟩ := dense v vc
     have sc := cone.2.1 v s vt.1 sv vc
     exact ⟨s,below_trans_l O pos.1 sv vt,(read s).mpr ⟨sc,sE,O.trans s v q sv.1 vt.1 (cone.1 q hq).1 sv.2.2 vq⟩⟩)
-  obtain_dep ⟨sc,se,sq⟩ := (read s).mp sE
+  haveₛ⟨sc,se,sq⟩ := (read s).mp sE
   have sb := (k.old_l inj s).mpr ⟨sc,Z,sZ,ZD⟩
   exact ⟨j s,⟨sb,fun eq => KP.mem_irrefl_d (ZF.modelsKP hN) B (eq ▸ sb),
     (k.order (j s) (j q)).mpr ⟨sb,hr.1,(entry s q R).mp sq⟩⟩,(image_member_l j inj full).mpr se⟩

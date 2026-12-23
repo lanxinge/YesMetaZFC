@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceNumbering
 import YesMetaZFC.SetTheory.Card.SmallBound
 import YesMetaZFC.SetTheory.KP.Ordinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # ZF 中内部有限序列的无限基数界
 
@@ -42,16 +43,16 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     rfl
   apply exists_setInjectionFromTo_of_denote hZF I φ ρ
   · intro F hF
-    obtain_dep ⟨n, hn, hf⟩ := (hS F).mp hF
+    haveₛ⟨n, hn, hf⟩ := (hS F).mp hF
     obtainₛ K from (hH.1.2.2 n).mp hn
-    obtain_dep ⟨A, hA, hk⟩ := levels n hn K hK
+    haveₛ⟨A, hA, hk⟩ := levels n hn K hK
     chaseₛ [hk, ((hA F).mpr hf)] at F as ⟨t, ht, hFt⟩
     obtainₛ p from I.total n t
     chaseₛ [hJ, ((hW p).mpr ⟨n, hωκ n hn, t, ht, hp⟩)] at p as ⟨z, _, hz⟩
     balance via []
   · intro F _ z w hz hw
-    obtain_dep ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
-    obtain_dep ⟨m, L, s, q, _, hg, hL, hFs, hq, hw⟩ := (hφ F w).mp hw
+    haveₛ⟨n, K, t, p, hn, hf, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
+    haveₛ⟨m, L, s, q, _, hg, hL, hFs, hq, hw⟩ := (hφ F w).mp hw
     have he := hf.2.1.eq hZF.1 hg.2.1
     subst m
     have he := hH.1.2.1.2 n K L hK hL
@@ -62,8 +63,8 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     chaseₛ
   · chaseₛ
   · intro F G z _ _ hz hw
-    obtain_dep ⟨n, K, t, p, hn, _, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
-    obtain_dep ⟨m, L, s, q, _, _, hL, hGs, hq, hw⟩ := (hφ G z).mp hw
+    haveₛ⟨n, K, t, p, hn, _, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
+    haveₛ⟨m, L, s, q, _, _, hL, hGs, hq, hw⟩ := (hφ G z).mp hw
     have he := hJ.2 p q z hz hw
     subst q
     obtain ⟨he, hf⟩ := I.injective hp hq
@@ -88,9 +89,9 @@ theoremₛ fseq_countable_space_l (hZF) {ω X} (hω hX) : ∃ S, Fseq_space_d I 
 theoremₛ fseq_ordinal_bound_l (hZF) {ω μ A K} (hω)
     (hμ : M.IsOrdinal μ) (hw : M.MemberSubset ω μ) (ha : M.CardinalLessOrEqual I A μ)
     (seq : Fseq_space_d I ω A K) : M.CardinalLessOrEqual I K μ := by
-  obtain_dep ⟨δ, ho, hs⟩ := KP.ordinal_successor_l (modelsKP hZF) hμ
+  haveₛ⟨δ, ho, hs⟩ := KP.ordinal_successor_l (modelsKP hZF) hμ
   have hμδ := hs.predecessor_mem
-  obtain_dep ⟨ν, hν, inf, ⟨g, hg⟩, _⟩ := common_cardinal_l I hZF ho
+  haveₛ⟨ν, hν, inf, ⟨g, hg⟩, _⟩ := common_cardinal_l I hZF ho
     (ordinal_down_l (modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) ho hw hμδ) hμδ hμδ
   obtainₛ e from ha
   obtainₛ q from fseq_bound_l I hZF hω inf (exists_compositionInjection hZF I he hg) seq

@@ -20,18 +20,18 @@ theoremₛ Or_subset_rank_d.image_l (Z : M.Models ZF) {C D τ σ r s f}
   obtainₛ B,read := ⟪i ∈ τ | ∃ x y, ∃ j ∈ i, ⟨x,i⟩[_] ∈ r ∧ ⟨x,y⟩[_] ∈ f ∧ ⟨y,j⟩[_] ∈ s⟫ using I
   have no : ¬ ∃ i, M.mem i B := by
     intro ne
-    obtain_dep ⟨i,ib,first⟩ := src.1.least_eq_l Z.1 (fun v h => ((read v).mp h).1) ne
-    obtain_dep ⟨it,x,y,j,ji,xi,xy,yj⟩ := (read i).mp ib
-    obtain_dep ⟨z,zc,zx,zj⟩ := (src.2.2 x i xi j).mp ji
-    obtain_dep ⟨w,wd,zw⟩ := hit z zc
+    haveₛ⟨i,ib,first⟩ := src.1.least_eq_l Z.1 (fun v h => ((read v).mp h).1) ne
+    haveₛ⟨it,x,y,j,ji,xi,xy,yj⟩ := (read i).mp ib
+    haveₛ⟨z,zc,zx,zj⟩ := (src.2.2 x i xi j).mp ji
+    haveₛ⟨w,wd,zw⟩ := hit z zc
     chaseₛ [dst.2.1] at w as ⟨a,_,wa⟩
     have aj := (dst.2.2 y j yj a).mpr ⟨w,wd,inc zw xy zx,wa⟩
     rcases first j ((read j).mpr ⟨src.1.transitive i it j ji,z,w,a,aj,zj,zw,wa⟩) with e | ij
     · exact KP.mem_irrefl_d k i (e.symm ▸ ji)
     · exact KP.mem_irrefl_d k i ((src.1.mem it).transitive j ji i ij)
   intro i it
-  obtain_dep ⟨x,xc,xi⟩ := src.2.1.2 i it
-  obtain_dep ⟨y,yd,xy⟩ := hit x xc
+  haveₛ⟨x,xc,xi⟩ := src.2.1.2 i it
+  haveₛ⟨y,yd,xy⟩ := hit x xc
   chaseₛ [dst.2.1] at y as ⟨j,js,yj⟩
   rcases KP.ordinal_trichotomy_l k (src.1.mem it) (dst.1.mem js) with eq | ij | ji
   · exact eq.symm ▸ js

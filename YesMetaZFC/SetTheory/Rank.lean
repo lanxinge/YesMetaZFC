@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.CumulativeSelection
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原模型内部的集合秩
 
@@ -19,8 +20,8 @@ theoremₛ Rk_d.ordinal {x α} (h : Rk_d I x α) : M.IsOrdinal α :=
   h.elim fun _ h => v_ordinal_l I h.1
 
 theoremₛ rk_unique_l (hE : Extensional M) {x α β} (h) (k : Rk_d I x β) : α = β := by
-  obtain_dep ⟨V, hV, hxV, h⟩ := h
-  obtain_dep ⟨W, hW, hxW, k⟩ := k
+  haveₛ⟨V, hV, hxV, h⟩ := h
+  haveₛ⟨W, hW, hxW, k⟩ := k
   exact hE.eq_of_same_members α β (fun y => ⟨h β W hW hxW y, k α V hV hxV y⟩)
 
 namespace ZF
@@ -30,10 +31,10 @@ theoremₛ rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α 
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x = y⟫ }
   have hφ y : φ.denote ρ y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
-  obtain_dep ⟨γ, S, V, hV, ⟨y, hy⟩, hS, hMin⟩ := v_min_exists_l I hZF φ ρ ⟨x, (hφ x).mpr rfl⟩
+  haveₛ⟨γ, S, V, hV, ⟨y, hy⟩, hS, hMin⟩ := v_min_exists_l I hZF φ ρ ⟨x, (hφ x).mpr rfl⟩
   have hyx := (hφ y).mp ((hS y).mp hy).2
   subst y
-  obtain_dep ⟨α, W, hαγ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp ((hS x).mp hy).1
+  haveₛ⟨α, W, hαγ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp ((hS x).mp hy).1
   refine ⟨α, W, hW, hxW, fun β U hU hxU => ?_⟩
   letₛ δ := ⟪succₛ(β)⟫
   obtainₛ Z from v_exists_l I hZF (KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hU) hδ)
@@ -45,10 +46,10 @@ theoremₛ rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α 
 /-- 层级成员资格恰好是秩严格小于层级指标。 -/
 theoremₛ rk_mem_l (hZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I β V) :
     M.mem x V ↔ M.mem α β := by
-  obtain_dep ⟨W, hW, hxW, hMin⟩ := hx
+  haveₛ⟨W, hW, hxW, hMin⟩ := hx
   constructor
   · intro hx
-    obtain_dep ⟨γ, U, hγβ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
+    haveₛ⟨γ, U, hγβ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
     have hαγ := hMin γ U hU hxU
     by_cases he : M.SameMembers α γ
     · exact (hZF.1.eq_of_same_members α γ he).symm ▸ hγβ
@@ -59,7 +60,7 @@ theoremₛ rk_mem_l (hZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I β V) :
 
 theoremₛ rk_member_l (hZF) {x y α β} (hx) (hy : Rk_d I y β)
     (hxy : M.mem x y) : M.mem α β := by
-  obtain_dep ⟨V, hV, hyV, _⟩ := hy
+  haveₛ⟨V, hV, hyV, _⟩ := hy
   balance [Iff.mp, rk_mem_l, hyV]
 
 end ZF

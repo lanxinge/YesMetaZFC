@@ -18,11 +18,11 @@ theoremₛ nm_seed_term_l {ω κ ℓ S G X a} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω κ S) (funs : M.IsFunctionSpace I G S X) (subX : M.MemberSubset κ X) :
     ∃ t, Nm_term_d Z ω ℓ G t ∧ Nm_point_term_d a t := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨n,succ,hn⟩ := hw.1.2 o ho
-  obtain_dep ⟨f,ff,first⟩ := nm_first_coordinate_l Z space subX (hκ.transitive ω wκ o ho)
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨n,succ,hn⟩ := hw.1.2 o ho
+  haveₛ⟨f,ff,first⟩ := nm_first_coordinate_l Z space subX (hκ.transitive ω wκ o ho)
   obtainₛ s, fs, rows := ⟪n ↦ a⟫ using I
-  obtain_dep ⟨t,ts⟩ := (I).total f s
+  haveₛ⟨t,ts⟩ := (I).total f s
   have one i (hi : M.mem i n) : i = o := by
     rcases (succ i).mp hi with h | h
     · exact (empty i h).elim
@@ -36,7 +36,7 @@ theoremₛ nm_seed_term_l {ω κ ℓ S G X a} (hw : M.IsOmega ω)
   · intro g v i b tv ib
     exact ((rows i b).mp ((kpair_injective_l M tv ts).2 ▸ ib)).2
   · intro p x y ax ev
-    obtain_dep ⟨g,v,b,tv,by₀,read⟩ := ev
+    haveₛ⟨g,v,b,tv,by₀,read⟩ := ev
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tv ts
     have ox := (read o x).mpr ⟨a,(rows o a).mpr ⟨succ.predecessor_mem,rfl⟩,ax⟩
     chaseₛ
@@ -50,15 +50,15 @@ theoremₛ nm_point_compare_l {ω κ ℓ S G X U D a t u}
     (diag : ∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y)
     (top : M.mem κ U) (tt : Nm_term_d Z ω ℓ G t)
     (ht : Nm_point_term_d a t) (hu : Nm_point_term_d a u) : Nm_cmp_d Z U D t u := by
-  obtain_dep ⟨f,s,i,ts,ia⟩ := ht.1
-  obtain_dep ⟨g,r,_,ur,_⟩ := hu.1
+  haveₛ⟨f,s,i,ts,ia⟩ := ht.1
+  haveₛ⟨g,r,_,ur,_⟩ := hu.1
   refine_pack ⟨κ,top,f,s,g,r,ts,ur,fun p pp tc uc x y tx uy => ?_⟩
-  obtain_dep ⟨b,ab⟩ := tc i a ia
+  haveₛ⟨b,ab⟩ := tc i a ia
   have ex := ht.2.2 p b x ab tx
   have ey := hu.2.2 p b y ab uy
   have xx : M.mem x X := by
-    obtain_dep ⟨h,v,_,tv,hG,_⟩ := tt
-    obtain_dep ⟨h',v',w,tv',wx,_⟩ := tx
+    haveₛ⟨h,v,_,tv,hG,_⟩ := tt
+    haveₛ⟨h',v',w,tv',wx,_⟩ := tx
     exact ((funs h).mp hG).output_mem_of_pairMember ((kpair_injective_l M tv' tv).1 ▸ wx)
   balance [ex.trans, ey.symm]
 
@@ -68,9 +68,9 @@ set_predicate Nm_ground_term_d / nm_ground_term_m (S x t) in M :=
 /-- 每个原对象用一个空支撑常值项表示。 -/
 theoremₛ nm_ground_term_l {ω ℓ S G X x} (hw funs) (hx : M.mem x X) :
     ∃ t, Nm_term_d Z ω ℓ G t ∧ Nm_ground_term_d S x t := by
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   obtainₛ f, ff, read := ⟪S ↦ x⟫ using I
-  obtain_dep ⟨t,tf⟩ := (I).total f o
+  haveₛ⟨t,tf⟩ := (I).total f o
   have fn : Fn0_d o ℓ o := ⟨fun p hp => (empty p hp).elim,fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
   have inc : M.IsIncreasingOrdinalSequence I o o := ⟨⟨Structure.IsSequenceOfLength.empty I empty,
     fun i hi => (empty i hi).elim⟩,fun i hi => (empty i hi).elim⟩
@@ -78,7 +78,7 @@ theoremₛ nm_ground_term_l {ω ℓ S G X x} (hw funs) (hx : M.mem x X) :
     fun _ _ h => empty _ h.choose_spec.2⟩
 
 theoremₛ Nm_ground_term_d.supports_l {S x t A : M.Domain} (h : Nm_ground_term_d S x t) : Nm_supported_d A t := by
-  obtain_dep ⟨f,s,ts,_,empty⟩ := h
+  haveₛ⟨f,s,ts,_,empty⟩ := h
   exact ⟨f,s,ts,fun i a ia => (empty i a ia).elim⟩
 
 /-- 空前缀的任意项都在唯一空自变量处取原模型中的一个值。 -/
@@ -86,7 +86,7 @@ theoremₛ nm_empty_ground_l {ω κ S G X o t}
     (space funs)
     (empty : ∀ x, ¬ M.mem x o) (term : Nm_term_d Z ω o G t) :
     ∃ x, M.mem x X ∧ ∀ p, Nm_eval_d p t x := by
-  obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
+  haveₛ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
   have none i b (ib : Rd_entry_d i b s) := empty b (fs.bound_l ib).2
   have no i (hi : M.mem i n) : False := (fs.2.1 i hi).elim fun b hb => none i b hb.2
   have nEq : n = o := Z.1.eq_of_same_members n o (fun i => iff_of_false (no i) (empty i))
@@ -101,11 +101,11 @@ theoremₛ nm_component_ground_l {κ S G X A e D t x f}
     (term : ∃ g s, KPair_d M t g s ∧ M.mem g G)
     (ff : M.IsSetFunctionFromTo I f D X)
     (rep : ∀ z y, Rd_entry_d z y f ↔ M.mem z D ∧ Nm_component_d κ A e t z y) : Rs_const_d D x f := by
-  obtain_dep ⟨g,s,tg,gx,_⟩ := h
+  haveₛ⟨g,s,tg,gx,_⟩ := h
   chaseₛ as hG : M.mem g G
   intro z hz
   chaseₛ [ff] at z as ⟨y,_,zy⟩
-  obtain_dep ⟨_,p,_,_,k,v,b,tk,by₀,_⟩ := (rep z y).mp zy
+  haveₛ⟨_,p,_,_,k,v,b,tk,by₀,_⟩ := (rep z y).mp zy
   have by₁ := (kpair_injective_l M tk tg).1 ▸ by₀
   have fn := (funs g).mp hG
   have eq := fn.1.2 b y x by₁ (gx b (by chaseₛ))
@@ -118,9 +118,9 @@ theoremₛ nm_component_ground_rep_l {ω κ ℓ S G X A n e D t x}
     (gt : Nm_ground_term_d S x t) : ∃ f, M.IsSetFunctionFromTo I f D X ∧ Rs_const_d D x f ∧
       ∀ z y, Rd_entry_d z y f ↔ M.mem z D ∧ Nm_component_d κ A e t z y := by
   have ⟨g,s,ts,_,empty⟩ := gt
-  obtain_dep ⟨f,ff,read⟩ := nm_component_rep_l Z space funs ht be full
+  haveₛ⟨f,ff,read⟩ := nm_component_rep_l Z space funs ht be full
     (fun g' s' ts' i a ia => (empty i a ((kpair_injective_l M ts' ts).2 ▸ ia)).elim)
-  exact ⟨f,ff,nm_component_ground_l Z funs gt (by obtain_dep ⟨g,s,_,ts,hg,_⟩ := ht; exact ⟨g,s,ts,hg⟩) ff read,read⟩
+  exact ⟨f,ff,nm_component_ground_l Z funs gt (by haveₛ⟨g,s,_,ts,hg,_⟩ := ht; exact ⟨g,s,ts,hg⟩) ff read,read⟩
 
 /-- 在追加标签的坐标图上，固定种子项恰为末坐标投影。 -/
 theoremₛ nm_component_last_rep_l {ω κ β S G X B n m v D r α}
@@ -134,11 +134,11 @@ theoremₛ nm_component_last_rep_l {ω κ β S G X B n m v D r α}
       ∀ z x, Rd_entry_d z x f ↔ M.mem z D ∧ Nm_component_d κ B v r z x := by
   chaseₛ as aB : M.mem α B
   have cover f s (tr : KPair_d M r f s) i x (ix : Rd_entry_d i x s) : M.mem x B := (support f s tr i x ix).symm ▸ aB
-  obtain_dep ⟨f,ff,read⟩ := fillₛ nm_component_rep_l via []
+  haveₛ⟨f,ff,read⟩ := nm_component_rep_l via []
   have ⟨g,s,_,tr,_,_⟩ := rt
   refine ⟨f,ff,⟨g,s,tr,cover g s tr⟩,fun z x hz nx => ?_,read⟩
   chaseₛ [ff] at z as ⟨y,_,zy⟩
-  obtain_dep ⟨_,p,_,rows,ev⟩ := (read z y).mp zy
+  haveₛ⟨_,p,_,rows,ev⟩ := (read z y).mp zy
   balance [value]
 
 /-- 旧项沿忘去末坐标的实际投影复合，所得函数是同一项在新图上的代表。 -/
@@ -153,9 +153,9 @@ theoremₛ nm_component_expand_last_l {ω κ β S G X A B n m e v P Q u f a}
       Cp0_d Q P X t f g ∧ Nm_supported_d B u ∧
       ∀ z x, Rd_entry_d z x g ↔ M.mem z Q ∧ Nm_component_d κ B v u z x := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨h,t,fh,ids,ft,read,drop⟩ := nm_last_projection_l Z hm fp fq
+  haveₛ⟨h,t,fh,ids,ft,read,drop⟩ := nm_last_projection_l Z hm fp fq
   have labels := nm_append_prefix_l Z hm ids (fn0_of_function_l kp (be.1.1.mono_target_l I (fun x hx => bβ x (ab x hx)))) append
-  obtain_dep ⟨g,cf⟩ := cp0_exists_l kp ft ff
+  haveₛ⟨g,cf⟩ := cp0_exists_l kp ft ff
   have ⟨f₀,s,t₀,cover⟩ := hs
   refine_pack ⟨t,g,ft,drop,cf,⟨f₀,s,t₀,fun i x ix => ab x (cover i x ix)⟩,?_⟩
   exact nm_component_project_rep_l Z space funs term be bv fh bβ labels fq ft (fun z r h => ((read z r).mp h).2)

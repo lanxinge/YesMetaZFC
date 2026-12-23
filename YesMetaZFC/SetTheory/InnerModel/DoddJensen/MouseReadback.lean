@@ -31,22 +31,22 @@ theoremₛ Dj_result_d.origin_l {ω θ Y V ρ q T L H a s d X U}
     (result : Dj_result_d θ V H s) (code : Rd_triple_d s d X U) (rd : M.mem ρ d) :
     Dj_mouse_code_d k ω s ∧ Dj_origin_d k ω θ Y V ρ q s := by
   have st := it.stage_l Z
-  obtain_dep ⟨α, oα, ly⟩ := st.level
+  haveₛ⟨α, oα, ly⟩ := st.level
   have ty := ja_value_trans_l K ly
-  obtain_dep ⟨c, R, model⟩ := spred_exists_l I Z ⟨θ, st.index⟩ sub
+  haveₛ⟨c, R, model⟩ := spred_exists_l I Z ⟨θ, st.index⟩ sub
   have dst : Dj_stage_model_d I Y V c V R := ⟨⟨fun x hx => ⟨sub x hx, hx⟩, fun _ _ hx => hx⟩, model⟩
   have oρ := st.ordinal.mem rt
-  obtain_dep ⟨E, B, A, j, b, core⟩ := ra_c1_exists_l Z hw oα ly model oρ.transitive
+  haveₛ⟨E, B, A, j, b, core⟩ := ra_c1_exists_l Z hw oα ly model oρ.transitive
     (ty ρ (ty θ st.index ρ rt)) qy
-  obtain_dep ⟨T', β, L', ins, oβ, order', old⟩ := core.hull
+  haveₛ⟨T', β, L', ins, oβ, order', old⟩ := core.hull
   obtain rfl := ra_same_order_l Z oa oβ order order'
   obtain rfl := Z.1.eq_of_same_members T T' (fun i => (seed i).trans (ins i).symm)
   obtain rfl := hull.unique_l k old
   obtain ⟨ob, lb, _⟩ := core.level
-  obtain_dep ⟨p, e, S, ν, O, J, src, m, pq, add, on', o, gen⟩ := fillₛ core.generated_l via []
-  obtain_dep ⟨D, stage, dt⟩ := fillₛ st.pullback_l via [m]
-  obtain_dep ⟨g, iso, inv, test⟩ := core.collapse
-  obtain_dep ⟨t, tag⟩ := pc_triple_exists_l k D B A
+  haveₛ⟨p, e, S, ν, O, J, src, m, pq, add, on', o, gen⟩ := core.generated_l via []
+  haveₛ⟨D, stage, dt⟩ := st.pullback_l via [m]
+  haveₛ⟨g, iso, inv, test⟩ := core.collapse
+  haveₛ⟨t, tag⟩ := pc_triple_exists_l k D B A
   have new : Dj_result_d θ V H t := ⟨D, B, A, g, tag, ja_value_trans_l K lb, iso.function,
     iso.onto, iso.member, (inv θ D).mp dt, test⟩
   obtain rfl := result.unique_l K new

@@ -39,7 +39,7 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
   haveₛ omega := hj.omega_l via []
   have order := hj.fixed_relation_l hZF hω zt ut mz mu omega natural hT ⟨tree.order.relation, tree.order.bound⟩
   have pairs r (hr : M.mem r T) : Rd_entry_d r r j := by
-    obtain_dep ⟨i, k, pair⟩ := tree.order.relation r hr
+    haveₛ⟨i, k, pair⟩ := tree.order.relation r hr
     have bounds := tree.order.bound i k ⟨r, pair, hr⟩
     exact hj.fixed_pair_l hZF hω zt ut mz mu (zt T hT r hr) pair (natural i bounds.1) (natural k bounds.2)
   -- 列的值不必固定；固定指标及函数性逐项确定原列与像列。
@@ -47,7 +47,7 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
       (hF : M.mem F Z) (ff : M.IsSetFunction I F) (dom : M.IsDomainOf I D F) :
       ∃ F', Rd_entry_d F F' j ∧ M.IsSetFunction I F' ∧ M.IsDomainOf I D F' ∧
         ∀ i y, Rd_entry_d i y F' ↔ ∃ x, Rd_entry_d i x F ∧ Rd_entry_d x y j := by
-    obtain_dep ⟨A, hA, bounds⟩ := algebra.envelope_l hF
+    haveₛ⟨A, hA, bounds⟩ := algebra.envelope_l hF
     have fn : Fn0_d D A F := fn0_of_function_l (ZF.modelsKP hZF) ⟨ff, dom, fun x hx => by
       balance via []⟩
     chaseₛ [hj.1] at A as ⟨B, _, hAB⟩
@@ -57,18 +57,18 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
       (fn0_function_l (ZF.modelsKP hZF) image).2.1, fun i y => ⟨?_, ?_⟩⟩
     · intro hiy
       chaseₛ [fn, (image.bound_l hiy).1] at i as ⟨x, hx, hix⟩
-      obtain_dep ⟨y', _, hxy⟩ := hj.1.1.2.2 x (zt A hA x hx)
+      haveₛ⟨y', _, hxy⟩ := hj.1.1.2.2 x (zt A hA x hx)
       have hiy' := (hj.entry_l hZF hω zt ut mz mu (point i (image.bound_l hiy).1) hxy hFF).mp hix
       chaseₛ
     · rintro ⟨x, hix, hxy⟩
       exact (hj.entry_l hZF hω zt ut mz mu (point i (fn.bound_l hix).1) hxy hFF).mp hix
-  obtain_dep ⟨Q', qq, qf, qd, qs⟩ := column omega natural hQ tree.model_function tree.model_domain
-  obtain_dep ⟨G', gg, gf, gd, gs⟩ := column order pairs hG tree.map_function tree.map_domain
-  obtain_dep ⟨E', ee, ef, ed, es⟩ := column omega natural hE en.function en.domain
+  haveₛ⟨Q', qq, qf, qd, qs⟩ := column omega natural hQ tree.model_function tree.model_domain
+  haveₛ⟨G', gg, gf, gd, gs⟩ := column order pairs hG tree.map_function tree.map_domain
+  haveₛ⟨E', ee, ef, ed, es⟩ := column omega natural hE en.function en.domain
   have edge i k f' : It_map_d G' i k f' ↔ ∃ f, It_map_d G i k f ∧ Rd_entry_d f f' j := by
     constructor
     · rintro ⟨r, pair, hr⟩
-      obtain_dep ⟨f, hr', hff⟩ := (gs r f').mp hr
+      haveₛ⟨f, hr', hff⟩ := (gs r f').mp hr
       balance via []
     · rintro ⟨f, ⟨r, pair, hr⟩, hff⟩
       exact ⟨r, pair, (gs r f').mpr ⟨f, hr, hff⟩⟩
@@ -80,8 +80,8 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
         ∀ e e', Rd_entry_d i e E → Rd_entry_d e e' j →
           Fn0_d ω B e' ∧ ∀ y, M.mem y B → ∃ n, M.mem n ω ∧ Rd_entry_d n y e' := by
     have own := ma.1.mem_l M zt (rd_entry_transitive_l zt hQ ha).2
-    obtain_dep ⟨B, _, hAB⟩ := hj.1.1.2.2 A own.1
-    obtain_dep ⟨V, _, hPV⟩ := hj.1.1.2.2 P own.2
+    haveₛ⟨B, _, hAB⟩ := hj.1.1.2.2 A own.1
+    haveₛ⟨V, _, hPV⟩ := hj.1.1.2.2 P own.2
     have enumeration {e e'} (he : Rd_entry_d i e E) (hee : Rd_entry_d e e' j) :
         Fn0_d ω B e' ∧ ∀ y, M.mem y B → ∃ n, M.mem n ω ∧ Rd_entry_d n y e' := by
       haveₛ row := en.rows .. he ha ma.1
@@ -95,81 +95,81 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
         (tr.mp ((ja_cover_sat_l hZF.1 ρ (.bound 2) (.bound 0) (.bound 1)).mpr row.2))⟩
     have onto y (hy : M.mem y B) : ∃ x, M.mem x A ∧ Rd_entry_d x y j := by
       obtainₛ e from (en.domain i).mp ((tree.model_domain i).mpr ⟨a, ha⟩)
-      obtain_dep ⟨e', _, hee⟩ := hj.1.1.2.2 e (rd_entry_transitive_l zt hE he).2
-      obtain_dep ⟨fn, cover⟩ := enumeration he hee
-      obtain_dep ⟨n, hn, hny⟩ := cover y hy
-      obtain_dep ⟨x, hx, hnx⟩ := (en.rows i e a A P he ha ma.1).1.2.1 n hn
-      obtain_dep ⟨y', _, hxy⟩ := hj.1.1.2.2 x (zt A own.1 x hx)
+      haveₛ⟨e', _, hee⟩ := hj.1.1.2.2 e (rd_entry_transitive_l zt hE he).2
+      haveₛ⟨fn, cover⟩ := enumeration he hee
+      haveₛ⟨n, hn, hny⟩ := cover y hy
+      haveₛ⟨x, hx, hnx⟩ := (en.rows i e a A P he ha ma.1).1.2.1 n hn
+      haveₛ⟨y', _, hxy⟩ := hj.1.1.2.2 x (zt A own.1 x hx)
       have hny' := (hj.entry_l hZF hω zt ut mz mu (natural n hn) hxy hee).mp hnx
       exact ⟨x, hx, fn.2.2 n hn y' (fn.bound_l hny').2 y hy hny' hny ▸ hxy⟩
     balance via [ep_set_iso_image_l hZF hω zt ut mz mu hj ma hab hAB hPV onto]
   have models i b (hb : Rd_entry_d i b Q') : ∃ B V, Smdl_d I b B V := by
-    obtain_dep ⟨a, ha, hab⟩ := (qs i b).mp hb
-    obtain_dep ⟨A, P, ma⟩ := tree.models i a ha
-    obtain_dep ⟨B, V, _, _, mb, _⟩ := model ha ma hab
+    haveₛ⟨a, ha, hab⟩ := (qs i b).mp hb
+    haveₛ⟨A, P, ma⟩ := tree.models i a ha
+    haveₛ⟨B, V, _, _, mb, _⟩ := model ha ma hab
     exact ⟨B, V, mb⟩
   have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q' G' := by
     refine_pack ⟨tree.order, qf, qd, models, gf, gd, ?_, ?_, ?_⟩
     · intro i k f' a' A' P' b' B' V' hf' ha' hb' ma' mb'
-      obtain_dep ⟨f, hf, hff⟩ := (edge i k f').mp hf'
-      obtain_dep ⟨a, ha, haa⟩ := (qs i a').mp ha'
-      obtain_dep ⟨b, hb, hbb⟩ := (qs k b').mp hb'
-      obtain_dep ⟨A, P, ma⟩ := tree.models i a ha
-      obtain_dep ⟨B, V, mb⟩ := tree.models k b hb
-      obtain_dep ⟨A₀, P₀, r, s, ma₀, aa, pp, bij, forward, back, rs, ss, _⟩ := model ha ma haa
-      obtain_dep ⟨B₀, V₀, t, u, mb₀, bb, vv, _, target, _, ts, _, _⟩ := model hb mb hbb
-      obtain_dep ⟨ea, ep⟩ := smdl_unique_l I ma₀ ma'
+      haveₛ⟨f, hf, hff⟩ := (edge i k f').mp hf'
+      haveₛ⟨a, ha, haa⟩ := (qs i a').mp ha'
+      haveₛ⟨b, hb, hbb⟩ := (qs k b').mp hb'
+      haveₛ⟨A, P, ma⟩ := tree.models i a ha
+      haveₛ⟨B, V, mb⟩ := tree.models k b hb
+      haveₛ⟨A₀, P₀, r, s, ma₀, aa, pp, bij, forward, back, rs, ss, _⟩ := model ha ma haa
+      haveₛ⟨B₀, V₀, t, u, mb₀, bb, vv, _, target, _, ts, _, _⟩ := model hb mb hbb
+      haveₛ⟨ea, ep⟩ := smdl_unique_l I ma₀ ma'
       subst A₀ P₀
-      obtain_dep ⟨eb, ev⟩ := smdl_unique_l I mb₀ mb'
+      haveₛ⟨eb, ev⟩ := smdl_unique_l I mb₀ mb'
       subst B₀ V₀
       haveₛ old := tree.elementary via []
       have fn := (hj.function_l hZF hω zt ut mz mu aa bb hff).mp (fn0_of_function_l (ZF.modelsKP hZF) old.1.1)
-      obtain_dep ⟨v, hv, vs⟩ := smap_comp_l I hZF back old
-      obtain_dep ⟨w, hw, ws⟩ := smap_comp_l I hZF hv target
+      haveₛ⟨v, hv, vs⟩ := smap_comp_l I hZF back old
+      haveₛ⟨w, hw, ws⟩ := smap_comp_l I hZF hv target
       have eq := (fn0_of_function_l (ZF.modelsKP hZF) hw.1.1).ext_l hZF.1 fn (fun x hx => by
-        obtain_dep ⟨x₀, hx₀, hxx⟩ := bij.2 x hx
-        obtain_dep ⟨y₀, hy₀, hxy⟩ := old.1.1.2.2 x₀ hx₀
-        obtain_dep ⟨y, _, hyy⟩ := target.1.1.2.2 y₀ hy₀
+        haveₛ⟨x₀, hx₀, hxx⟩ := bij.2 x hx
+        haveₛ⟨y₀, hy₀, hxy⟩ := old.1.1.2.2 x₀ hx₀
+        haveₛ⟨y, _, hyy⟩ := target.1.1.2.2 y₀ hy₀
         exact ⟨y, (ws x y).mpr ⟨hx, y₀, (vs x y₀).mpr ⟨hx, x₀, (ss x x₀).mpr hxx, hxy⟩, hyy⟩,
           (hj.entry_l hZF hω zt ut mz mu ((rs x₀ x).mp hxx).2 ((ts y₀ y).mp hyy).2 hff).mp hxy⟩)
       exact eq ▸ hw
     · intro i f' hf' x y hxy
-      obtain_dep ⟨f, hf, hff⟩ := (edge i i f').mp hf'
-      obtain_dep ⟨a, A, P, ha, ma⟩ := tree.model_l hZF (tree.order.bound i i (tree.map_bound_l hZF hf)).1
-      obtain_dep ⟨a', _, haa⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2
-      obtain_dep ⟨B, V, r, s, mb, ab, _, bij, _, _, rs, _, _⟩ := model ha ma haa
+      haveₛ⟨f, hf, hff⟩ := (edge i i f').mp hf'
+      haveₛ⟨a, A, P, ha, ma⟩ := tree.model_l hZF (tree.order.bound i i (tree.map_bound_l hZF hf)).1
+      haveₛ⟨a', _, haa⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2
+      haveₛ⟨B, V, r, s, mb, ab, _, bij, _, _, rs, _, _⟩ := model ha ma haa
       have fn := (hj.function_l hZF hω zt ut mz mu ab ab hff).mp
         (fn0_of_function_l (ZF.modelsKP hZF) (fillₛ tree.elementary via []).1.1)
-      obtain_dep ⟨x₀, hx₀, hxx⟩ := bij.2 x (fn.bound_l hxy).1
-      obtain_dep ⟨y₀, hy₀, hyy⟩ := bij.2 y (fn.bound_l hxy).2
+      haveₛ⟨x₀, hx₀, hxx⟩ := bij.2 x (fn.bound_l hxy).1
+      haveₛ⟨y₀, hy₀, hyy⟩ := bij.2 y (fn.bound_l hxy).2
       haveₛ eq := tree.identity via
         [(hj.entry_l hZF hω zt ut mz mu ((rs x₀ x).mp hxx).2 ((rs y₀ y).mp hyy).2 hff).mpr hxy]
       balance [hj.1.1.1.2]
     · intro i k l f' g' h' hf' hg' hh' x y z hxy hyz
-      obtain_dep ⟨f, hf, ff⟩ := (edge i k f').mp hf'
-      obtain_dep ⟨g, hg, gg₀⟩ := (edge k l g').mp hg'
-      obtain_dep ⟨h, hh, hh₀⟩ := (edge i l h').mp hh'
+      haveₛ⟨f, hf, ff⟩ := (edge i k f').mp hf'
+      haveₛ⟨g, hg, gg₀⟩ := (edge k l g').mp hg'
+      haveₛ⟨h, hh, hh₀⟩ := (edge i l h').mp hh'
       have point i : ∀ a A P, Rd_entry_d i a Q → Smdl_d I a A P →
           ∃ a' B V r s, Smdl_d I a' B V ∧ Rd_entry_d A B j ∧ Rd_entry_d P V j ∧
             M.IsSetBijectionFromTo I r A B ∧ Smap_d I ω a a' A B r ∧ Smap_d I ω a' a B A s ∧
             (∀ v w, Rd_entry_d v w r ↔ M.mem v A ∧ Rd_entry_d v w j) := by
         intro a A P ha ma
-        obtain_dep ⟨a', _, haa⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2
-        obtain_dep ⟨B, V, r, s, mb, ab, pv, bij, forward, back, rs, _⟩ := model ha ma haa
+        haveₛ⟨a', _, haa⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2
+        haveₛ⟨B, V, r, s, mb, ab, pv, bij, forward, back, rs, _⟩ := model ha ma haa
         exact_pack ⟨a', B, V, r, s, mb, ab, pv, bij, forward, back, rs⟩
-      obtain_dep ⟨a, A, P, ha, ma⟩ := tree.model_l hZF (tree.order.bound i k (tree.map_bound_l hZF hf)).1
-      obtain_dep ⟨b, B, V, hb, mb⟩ := tree.model_l hZF (tree.order.bound i k (tree.map_bound_l hZF hf)).2
-      obtain_dep ⟨c, C, W, hc, mc⟩ := tree.model_l hZF (tree.order.bound k l (tree.map_bound_l hZF hg)).2
-      obtain_dep ⟨a', A', P', r, _, _, aa, _, ar, _, _, rs⟩ := point i a A P ha ma
-      obtain_dep ⟨b', B', V', s, _, _, bb, _, bs, _, _, ss⟩ := point k b B V hb mb
-      obtain_dep ⟨c', C', W', t, _, _, cc, _, ct, _, _, ts⟩ := point l c C W hc mc
+      haveₛ⟨a, A, P, ha, ma⟩ := tree.model_l hZF (tree.order.bound i k (tree.map_bound_l hZF hf)).1
+      haveₛ⟨b, B, V, hb, mb⟩ := tree.model_l hZF (tree.order.bound i k (tree.map_bound_l hZF hf)).2
+      haveₛ⟨c, C, W, hc, mc⟩ := tree.model_l hZF (tree.order.bound k l (tree.map_bound_l hZF hg)).2
+      haveₛ⟨a', A', P', r, _, _, aa, _, ar, _, _, rs⟩ := point i a A P ha ma
+      haveₛ⟨b', B', V', s, _, _, bb, _, bs, _, _, ss⟩ := point k b B V hb mb
+      haveₛ⟨c', C', W', t, _, _, cc, _, ct, _, _, ts⟩ := point l c C W hc mc
       have fn := (hj.function_l hZF hω zt ut mz mu aa bb ff).mp
         (fn0_of_function_l (ZF.modelsKP hZF) (fillₛ tree.elementary via [hf]).1.1)
       have gn := (hj.function_l hZF hω zt ut mz mu bb cc gg₀).mp
         (fn0_of_function_l (ZF.modelsKP hZF) (fillₛ tree.elementary via [hg]).1.1)
-      obtain_dep ⟨x₀, _, hx⟩ := ar.2 x (fn.bound_l hxy).1
-      obtain_dep ⟨y₀, _, hy⟩ := bs.2 y (fn.bound_l hxy).2
-      obtain_dep ⟨z₀, _, hz⟩ := ct.2 z (gn.bound_l hyz).2
+      haveₛ⟨x₀, _, hx⟩ := ar.2 x (fn.bound_l hxy).1
+      haveₛ⟨y₀, _, hy⟩ := bs.2 y (fn.bound_l hxy).2
+      haveₛ⟨z₀, _, hz⟩ := ct.2 z (gn.bound_l hyz).2
       have xx := ((rs x₀ x).mp hx).2
       have yy := ((ss y₀ y).mp hy).2
       have zz := ((ts z₀ z).mp hz).2
@@ -179,17 +179,17 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
   have enumeration : Ja_enum_d I ω ω Q' E' := by
     refine ⟨ef, ed, ?_⟩
     intro i e' b B V he' hb pair
-    obtain_dep ⟨e, he, hee⟩ := (es i e').mp he'
-    obtain_dep ⟨a, ha, hab⟩ := (qs i b).mp hb
-    obtain_dep ⟨A, P, ma⟩ := tree.models i a ha
-    obtain_dep ⟨B₀, V₀, _, _, mb, _, _, _, _, _, _, _, rows⟩ := model ha ma hab
-    obtain_dep ⟨eb, ev⟩ := kpair_injective_l M mb.1 pair
+    haveₛ⟨e, he, hee⟩ := (es i e').mp he'
+    haveₛ⟨a, ha, hab⟩ := (qs i b).mp hb
+    haveₛ⟨A, P, ma⟩ := tree.models i a ha
+    haveₛ⟨B₀, V₀, _, _, mb, _, _, _, _, _, _, _, rows⟩ := model ha ma hab
+    haveₛ⟨eb, ev⟩ := kpair_injective_l M mb.1 pair
     subst B₀ V₀
     exact rows e e' he hee
   refine_pack ⟨Q', G', E', order, qq, gg, ee, diagram, enumeration, es, edge, ?_⟩
   intro i a A P ha ma
-  obtain_dep ⟨b, _, hab⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2
-  obtain_dep ⟨B, V, f, g, mb, ab, _, _, _, back, fs, gs, _⟩ := model ha ma hab
+  haveₛ⟨b, _, hab⟩ := hj.1.1.2.2 a (rd_entry_transitive_l zt hQ ha).2
+  haveₛ⟨B, V, f, g, mb, ab, _, _, _, back, fs, gs, _⟩ := model ha ma hab
   exact_pack ⟨b, B, V, g, (qs i b).mpr ⟨a, ha, hab⟩, mb, ab, back, fun y x => (gs y x).trans (fs x y)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -229,27 +229,27 @@ theoremₛ ja_value_image_l {ω T Q G E Q' G' E' c Z R d U S j k a X P a' X' P' 
   intro i n y hn
   constructor
   · rintro ⟨e', f', x', v', he', hf', hnx', hxv', hvy⟩
-    obtain_dep ⟨e, he, ee⟩ := (es i e').mp he'
-    obtain_dep ⟨f, hf, ff⟩ := (maps i k f').mp hf'
+    haveₛ⟨e, he, ee⟩ := (es i e').mp he'
+    haveₛ⟨f, hf, ff⟩ := (maps i k f').mp hf'
     have hi := (tree.order.bound i k (tree.map_bound_l hZF hf)).1
-    obtain_dep ⟨b, B, V, hb, mb⟩ := tree.model_l hZF hi
-    obtain_dep ⟨b', B', V', hb', mb'⟩ := image.model_l hZF hi
+    haveₛ⟨b, B, V, hb, mb⟩ := tree.model_l hZF hi
+    haveₛ⟨b', B', V', hb', mb'⟩ := image.model_l hZF hi
     have ef := (en.rows i e b B V he hb mb.1).1
     have ef' := (fillₛ en'.rows .. he' hb' mb'.1).1
     haveₛ old := tree.elementary via []
     haveₛ new := image.elementary via []
     chaseₛ [ef] at n as ⟨x, hx, hnx⟩
     chaseₛ [old.1] at x as ⟨v, _, hxv⟩
-    obtain_dep ⟨x₁, v₁, xx, vv, hnx₁, hxv₁⟩ := shift hn he hf ee ff hnx hxv
+    haveₛ⟨x₁, v₁, xx, vv, hnx₁, hxv₁⟩ := shift hn he hf ee ff hnx hxv
     have ex := ef'.2.2 n hn x₁ (ef'.bound_l hnx₁).2 x' (ef'.bound_l hnx').2 hnx₁ hnx'
     have ev := new.1.1.1.2 x' v₁ v' (ex ▸ hxv₁) hxv'
-    obtain_dep ⟨v₀, hv₀, hv₀y⟩ := (comp.2 v' y).mp hvy
+    haveₛ⟨v₀, hv₀, hv₀y⟩ := (comp.2 v' y).mp hvy
     have eq := hj.1.2 v₀ v v' ((inverse v' v₀).mp hv₀).2 (ev ▸ vv)
     exact_pack ⟨e, f, x, v, he, hf, hnx, hxv, eq ▸ hv₀y⟩
   · rintro ⟨e, f, x, v, he, hf, hnx, hxv, hvy⟩
     chaseₛ [hj.1, (rd_entry_transitive_l zt hE he).2] at e as ⟨e', _, ee⟩
     chaseₛ [hj.1] at f as ⟨f', _, ff⟩
-    obtain_dep ⟨x', v', _, vv, hnx', hxv'⟩ := shift hn he hf ee ff hnx hxv
+    haveₛ⟨x', v', _, vv, hnx', hxv'⟩ := shift hn he hf ee ff hnx hxv
     exact_pack ⟨e', f', x', v', (es i e').mpr ⟨e, he, ee⟩, (maps i k f').mpr ⟨f, hf, ff⟩, hnx', hxv',
       (comp.2 v' y).mpr ⟨v, (inverse v' v).mpr ⟨(fp.bound_l hvy).1, vv⟩, hvy⟩⟩
 

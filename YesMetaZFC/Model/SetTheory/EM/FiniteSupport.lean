@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.EM.FiniteTerm
 import YesMetaZFC.SetTheory.Ord.Normal
 import Init.Data.List.Nat.Pairwise
 import Init.Data.List.Perm
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限项的共同递增支撑与实际重索引
 
@@ -77,7 +78,7 @@ private theoremₛ fs_insert_l {O : Type u} (r : O → O → Prop)
   induction b with
   | nil => exact ⟨[a], by simp, fun x => by simp⟩
   | cons d b ih =>
-    obtain_dep ⟨hd, hb'⟩ := List.pairwise_cons.mp hb
+    haveₛ⟨hd, hb'⟩ := List.pairwise_cons.mp hb
     rcases compare a d with rfl | had | hda
     · exact ⟨a :: b, hb, fun x => by simp only [List.mem_cons, or_self_left]⟩
     · refine ⟨a :: d :: b, List.pairwise_cons.mpr ⟨?_, hb⟩, fun x => List.mem_cons⟩
@@ -85,7 +86,7 @@ private theoremₛ fs_insert_l {O : Type u} (r : O → O → Prop)
       rcases List.mem_cons.mp hx with rfl | hx
       · exact had
       · balance [trans, hd]
-    · obtain_dep ⟨c, hc, member⟩ := ih hb'
+    · haveₛ⟨c, hc, member⟩ := ih hb'
       refine ⟨d :: c, List.pairwise_cons.mpr ⟨?_, hc⟩, fun x => ?_⟩
       · intro x hx
         rcases (member x).mp hx with rfl | hx
@@ -99,8 +100,8 @@ private theoremₛ fs_sort_l .. (r trans compare) (a : List O) :
   induction a with
   | nil => exact ⟨[], .nil, fun _ => Iff.rfl⟩
   | cons x a ih =>
-    obtain_dep ⟨b, hb, member⟩ := ih
-    obtain_dep ⟨c, hc, insert⟩ := fillₛ fs_insert_l via [x]
+    haveₛ⟨b, hb, member⟩ := ih
+    haveₛ⟨c, hc, insert⟩ := fs_insert_l via [x]
     exact ⟨c, hc, fun y => (insert y).trans ((or_congr_right (member y)).trans List.mem_cons.symm)⟩
 
 /-- 支撑包含关系只在此局部构造中使用；公开入口实际产生共同支撑。 -/
@@ -188,7 +189,7 @@ theoremₛ wt_common_support_l (hE) {α : M.Domain} (hα)
       (∀ x, x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support) ∧
       ∃ s₀ t₀ : Wt_term_m (A ⊕ Fin b.length) L,
         wt_expand_l b s₀ = s ∧ wt_expand_l b t₀ = t := by
-  obtain_dep ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
+  haveₛ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
   have members x : x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support := (cover x).trans List.mem_append
   obtain ⟨s₀, hs⟩ := fs_reindex_l b s (fun x hx => (members x).mpr (Or.inl hx))
   balance via [fs_reindex_l b t (fun x hx => (members x).mpr (Or.inr hx))]
@@ -202,7 +203,7 @@ theoremₛ wt_common_parameters_l (hE) {α : M.Domain} (hα)
       r = s.base_support ++ t.base_support ∧
       ∃ s₀ t₀ : Wt_term_m (Fin (b.length + r.length)) L,
         wt_parameters_expand_l b r s₀ = s ∧ wt_parameters_expand_l b r t₀ = t := by
-  obtain_dep ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
+  haveₛ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
   have members x : x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support := (cover x).trans List.mem_append
   let r := s.base_support ++ t.base_support
   obtain ⟨s₀, hs⟩ := wt_parameters_reindex_l b r s (fun x hx => (members x).mpr (Or.inl hx))

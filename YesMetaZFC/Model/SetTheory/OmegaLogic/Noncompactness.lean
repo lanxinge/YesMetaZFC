@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.OmegaLogic.Eventual
 import YesMetaZFC.Model.SetTheory.OmegaLogic.LimitSentence
 import YesMetaZFC.Model.Forcing.Boolean.Trivial
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Ω 后承的非紧致性
 
@@ -31,24 +32,24 @@ private theoremₛ ol_event_valid_countable_l (enumerate : Nat → M.Domain) (on
   intro B R z hB α hα p hp hz _ h
   have O := cond_order_l M hZF.1 (KP.exists_pair K) hB.toBoolean_d
   let v : Fin 3 → M.Domain := fun i => [a, α, ω].get i
-  obtain_dep ⟨ρ, hρ, names⟩ := check_env_l hZF hp v
+  haveₛ⟨ρ, hρ, names⟩ := check_env_l hZF hp v
   have forced := forces_countable_l O hZF enumerate onto ol_sentence_body_m ol_sentence_body_closed_l ρ
     (fun i => names (.bound i)) hp hz (fun G gen hit η vals => by
       let N := extension_l M hZF B R z G
       haveₛ hN := preserves_zf_l via []
       let L := ZF.modelsKP hN
       let J := kp_pair_l L
-      obtain_dep ⟨j, checks, full, inj, ords⟩ := check_map_ordinals_l O hZF gen hit
+      haveₛ⟨j, checks, full, inj, ords⟩ := check_map_ordinals_l O hZF gen hit
       haveₛ hw := image_omega_kp_l via []
       have ground := (ol_force_truth_l O hZF gen hit j checks ol_rank_body_m ol_rank_body_closed_l ω α T).mp
         ⟨p, hit, h⟩
       have rank : Ol_rank_d J (j ω) (j α) (j T) := by balance [Iff.mp, ol_rank_sat_l, hN.1]
       have rank' := rank
-      obtain_dep ⟨X, c, S, hV, hX, _⟩ := rank'
-      obtain_dep ⟨E, hE, f, hf⟩ := senv_space_l J hN (j ω) hX.1.2.1
+      haveₛ⟨X, c, S, hV, hX, _⟩ := rank'
+      haveₛ⟨E, hE, f, hf⟩ := senv_space_l J hN (j ω) hX.1.2.1
       have model := (ol_rank_codes_l J hN hw hV hX hE).mp rank
       have lim := ol_tail_limit_l J hN hw hV (fun n hn => by
-        obtain_dep ⟨s, hs, read⟩ := ol_event_tail_l hZF hN j inj full (fun b => (ords b).mp) hω hw hδ hC hT hn
+        haveₛ⟨s, hs, read⟩ := ol_event_tail_l hZF hN j inj full (fun b => (ords b).mp) hω hw hδ hC hT hn
         balance [Iff.mp, read, v_transitive_l, ((model s hs).2 f hf)])
       haveₛ code' := ol_limit_code_image_l via []
       have value (i : Fin 3) : η.bound i = j (v i) := qval_unique_l (vals i) (checks _ _ (hρ i))
@@ -63,28 +64,28 @@ private theoremₛ ol_event_fragment_refute_l {ω T S a} (hω)
     (code) (sub : M.MemberSubset S T) (fin : Finite_d Q ω S) :
     ¬ Ol_valid_d Q ω S a := by
   intro valid
-  obtain_dep ⟨b, α, stage, ord, suc, rank⟩ := fillₛ ol_event_fragment_rank_l via []
+  haveₛ⟨b, α, stage, ord, suc, rank⟩ := ol_event_fragment_rank_l via []
   have refutes : ¬ Ol_sentence_d Q ω α a := by
     intro truth
     have lim := (ol_limit_sentence_l Q hZF hω code).mp truth
-    obtain_dep ⟨c, hc, bc⟩ := lim.2.2 b suc.predecessor_mem
+    haveₛ⟨c, hc, bc⟩ := lim.2.2 b suc.predecessor_mem
     rcases (suc c).mp hc with cb | eq
     · balance [KP.mem_irrefl_d K, stage.1.transitive]
     · exact KP.mem_irrefl_d K b ((hZF.1.eq_of_same_members c b eq) ▸ bc)
-  obtain_dep ⟨B, R, z, p, hB, hp, hz, only⟩ := trivial_cba_l hZF
+  haveₛ⟨B, R, z, p, hB, hp, hz, only⟩ := trivial_cba_l hZF
   have O := cond_order_l M hZF.1 (KP.exists_pair K) hB.toBoolean_d
   have top q (hq : M.mem q B) : Entry_d M q p R := by
     by_cases eq : q = z
     · exact eq.symm ▸ hB.bot_le p hp
     · exact (only q hq eq).symm ▸ O.refl p hp
   haveₛ gen := trivial_generic_l via []
-  obtain_dep ⟨j, checks, full, inj⟩ := check_map_l O hZF gen rfl
+  haveₛ⟨j, checks, full, inj⟩ := check_map_l O hZF gen rfl
   haveₛ onto := trivial_check_onto_l via []
   have mem x y := (image_member_l j inj full (a := x) (b := y)).symm
   let ρ : Env M 3 := ⟨fun i => [S, α, ω].get i, fun _ => S⟩
   have truth : Formula.satisfies ρ ol_rank_body_m :=
     (ol_rank_sat_l Q hZF.1 ρ (.bound 2) (.bound 1) .newest).mpr rank
-  obtain_dep ⟨q, hq, fq⟩ := (ol_force_truth_l O hZF gen rfl j checks ol_rank_body_m ol_rank_body_closed_l ω α S).mpr
+  haveₛ⟨q, hq, fq⟩ := (ol_force_truth_l O hZF gen rfl j checks ol_rank_body_m ol_rank_body_closed_l ω α S).mpr
     ((formula_image_l j onto mem ol_rank_body_m ρ).mp truth)
   have eq : q = p := hq
   subst q
@@ -96,11 +97,11 @@ private theoremₛ ol_event_fragment_refute_l {ω T S a} (hω)
 
 private theoremₛ ol_noncompact_countable_l (enumerate onto)
     .. (hω) : Ol_noncompact_d Q ω := by
-  obtain_dep ⟨δ, hδ, _⟩ := ZF.ordinalAddition_existsUnique hZF Q ω (hω.isOrdinal K)
-  obtain_dep ⟨C, T, hC, limitModel, hT⟩ := ol_event_theory_l Q hZF hω hδ
-  obtain_dep ⟨a, code⟩ := ol_limit_code_l Q hZF hω
+  haveₛ⟨δ, hδ, _⟩ := ZF.ordinalAddition_existsUnique hZF Q ω (hω.isOrdinal K)
+  haveₛ⟨C, T, hC, limitModel, hT⟩ := ol_event_theory_l Q hZF hω hδ
+  haveₛ⟨a, code⟩ := ol_limit_code_l Q hZF hω
   have aC : M.mem a C := by
-    obtain_dep ⟨m, F, _, _, _, _, r, _, _, hc, _⟩ := code
+    haveₛ⟨m, F, _, _, _, _, r, _, _, hc, _⟩ := code
     exact (hC a).mpr ⟨m, F, r, hc⟩
   exact_pack ⟨T, a, C, δ, hC, fun x hx => ((hT x).mp hx).1, aC, hδ, limitModel,
     by balance [ol_event_valid_countable_l] ,
@@ -110,7 +111,7 @@ private theoremₛ ol_noncompact_countable_l (enumerate onto)
 /-- Ω 后承不紧致。有限性以及整个理论均取自任意地模型的内部。 -/
 theoremₛ ol_noncompact_l .. (hω) : Ol_noncompact_d Q ω := by
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  obtain_dep ⟨N, eN, theory, η, transfer, f, onto⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
+  haveₛ⟨N, eN, theory, η, transfer, f, onto⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
   have hN := (theory ZF).mpr hZF
   have hw := (Formula.satisfies_isOmega_iff η .newest).mp
     ((transfer (Formula.isOmega .newest) (by closedₛ)).mp

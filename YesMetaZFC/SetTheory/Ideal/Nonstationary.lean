@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Ideal.ClubIntersection
 import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
 import YesMetaZFC.SetTheory.Card.Omega
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 非平稳理想与 Fodor 引理
 
@@ -49,7 +50,7 @@ theoremₛ ns_dual_l (hZF) {κ F J : M.Domain}
   · letₛ B := ⟪z ∈ κ | z ∉ A⟫
     exact ⟨hA, B, (hF B).mpr ⟨fun x hx => ((hB x).mp hx).1, C, hC,
       fun x hxC => (hB x).mpr ⟨hC.1.1 x hxC, fun hxA => hav x hxA hxC⟩⟩, hB⟩
-  · obtain_dep ⟨_, C, hC, hCB⟩ := (hF B).mp hBF
+  · haveₛ⟨_, C, hC, hCB⟩ := (hF B).mp hBF
     exact ⟨hA, C, hC, fun x hxA hxC => ((hB x).mp (hCB x hxC)).2 hxA⟩
 
 theoremₛ ns_pos_iff_stationary_l .. (hJ) (S : M.Domain) :
@@ -61,7 +62,7 @@ theoremₛ ns_pos_iff_stationary_l .. (hJ) (S : M.Domain) :
     exact (hJ S).mpr ⟨hS, C, hC, fun α hα hαC => hne ⟨α, hα, hαC⟩⟩
   · rintro ⟨hS, hst⟩
     refine ⟨hS, fun hSJ => ?_⟩
-    obtain_dep ⟨_, C, hC, hav⟩ := (hJ S).mp hSJ
+    haveₛ⟨_, C, hC, hav⟩ := (hJ S).mp hSJ
     balance [hav] via [hst C hC]
 
 theoremₛ ns_is_ideal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -73,26 +74,26 @@ theoremₛ ns_is_ideal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
       fun A B hA hBA => (hJ B).mpr ?_, fun A B hA hB => ?_⟩, ?_⟩
   · exact ⟨fun x hx => (ho x hx).elim, κ, oc_self_club_l hκ.isLimitOrdinal,
       fun α hα _ => ho α hα⟩
-  · obtain_dep ⟨hAκ, C, hC, hav⟩ := (hJ A).mp hA
+  · haveₛ⟨hAκ, C, hC, hav⟩ := (hJ A).mp hA
     exact ⟨fun x hx => hAκ x (hBA x hx), C, hC, fun α hα => hav α (hBA α hα)⟩
   · letₛ U := ⟪A ∪ B⟫
-    obtain_dep ⟨hAκ, C₀, hC₀, hav₀⟩ := (hJ A).mp hA
-    obtain_dep ⟨hBκ, C₁, hC₁, hav₁⟩ := (hJ B).mp hB
-    obtain_dep ⟨C, hC, hCC⟩ := oc_inter_club_l I hZF hω hωκ hκ hC₀ hC₁
+    haveₛ⟨hAκ, C₀, hC₀, hav₀⟩ := (hJ A).mp hA
+    haveₛ⟨hBκ, C₁, hC₁, hav₁⟩ := (hJ B).mp hB
+    haveₛ⟨C, hC, hCC⟩ := oc_inter_club_l I hZF hω hωκ hκ hC₀ hC₁
     refine ⟨U, (hJ U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hAκ x) (hBκ x), C, hC,
       fun α hα hαC => ?_⟩, hU⟩
     rcases (hU α).mp hα with hαA | hαB
     · balance [hav₀, ((hCC α).mp hαC).1]
     · balance [hav₁, ((hCC α).mp hαC).2]
   · intro hκJ
-    obtain_dep ⟨_, C, hC, hav⟩ := (hJ κ).mp hκJ
+    haveₛ⟨_, C, hC, hav⟩ := (hJ κ).mp hκJ
     balance [hav] via [(oc_stationary_self_l hκ.isLimitOrdinal).2 C hC]
 
 theoremₛ ns_nonprincipal_l (hKP : M.Models KP) ..
     (hκ : M.IsLimitOrdinal κ) (hJ) : Id_nonprincipal_d κ J := by
   intro x hxκ
   letₛ s := ⟪{x}⟫
-  obtain_dep ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hxκ
+  haveₛ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hxκ
   refine ⟨s, (hJ s).mpr ⟨fun y hy => (hs y).mp hy ▸ hxκ, C, hC, fun α hαs hαC => ?_⟩, hs⟩
   have h1 := ((hs α).mp hαs).symm ▸ hαC
   balance [KP.mem_irrefl_d, ((spec x).mp h1).2]
@@ -100,7 +101,7 @@ theoremₛ ns_nonprincipal_l (hKP : M.Models KP) ..
 theoremₛ ns_bounded_l (hKP) ..
     (hκ hJ) : Id_bounded_d κ J := by
   intro α hακ
-  obtain_dep ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hακ
+  haveₛ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hακ
   refine (hJ α).mpr ⟨hκ.1.transitive α hακ, C, hC, fun β hβα hβC => ?_⟩
   have hαβ := ((spec β).mp hβC).2
   balance [KP.mem_irrefl_d, ((hκ.1.mem hακ).transitive β hβα α hαβ)]
@@ -127,9 +128,9 @@ private theorem ns_club_choice_l (hZFC : M.Models ZFC) {κ J δ F : M.Domain}
   let φ : BinarySchema 2 := {
     code := closedₛ ns_disjoint_club_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ i C : φ.denote ρ i C ↔ Ns_disjoint_club_d κ F i C := readₛ ns_disjoint_club_sat_l hZF.1 ..
-  obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := δ) (Y := P) (fun i hi => by
+  haveₛ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := δ) (Y := P) (fun i hi => by
     chaseₛ [hF] at i as ⟨A, hAJ, hiA⟩
-    obtain_dep ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
+    haveₛ⟨_, C, hC, hav⟩ := (hJ A).mp hAJ
     exact ⟨C, (hP C).mpr hC.1.1, (hφ i C).mpr ⟨hC, A, hiA, hav⟩⟩)
   exact ⟨P, G, fn0_of_function_l K hG, fun i C hi => (hφ i C).mp (hGsat i C hi)⟩
 
@@ -139,14 +140,14 @@ theoremₛ ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
     Id_complete_d κ κ J := by
   have hZF := ZFC.models_zf_l hZFC
   intro δ F hδκ hF
-  obtain_dep ⟨P, G, hG0, hGsat⟩ := ns_club_choice_l hZFC hJ hF
-  obtain_dep ⟨C, hC, specC⟩ := oc_small_inter_club_l I hZF hω hωκ hκ hδκ hG0
+  haveₛ⟨P, G, hG0, hGsat⟩ := ns_club_choice_l hZFC hJ hF
+  haveₛ⟨C, hC, specC⟩ := oc_small_inter_club_l I hZF hω hωκ hκ hδκ hG0
     (fun i Ci hi => (hGsat i Ci hi).1)
   letₛ B := ⟪x ∈ κ | ∃ i A, i ∈ δ ∧ rd_entry0_sat_l(i, A, F) ∧ x ∈ A⟫ with specB
   refine ⟨B, (hJ B).mpr ⟨fun x hx => ((specB x).mp hx).1, C, hC, fun x hxB hxC => ?_⟩, specB⟩
-  obtain_dep ⟨_, i, A, hiδ, hiA, hxA⟩ := (specB x).mp hxB
+  haveₛ⟨_, i, A, hiδ, hiA, hxA⟩ := (specB x).mp hxB
   chaseₛ [hG0] at i as ⟨Ci, _, hiCi⟩
-  obtain_dep ⟨_, A', hiA', hav⟩ := hGsat i Ci hiCi
+  haveₛ⟨_, A', hiA', hav⟩ := hGsat i Ci hiCi
   have hAA' : A = A' := by balance [hF.2.2, (hF.bound_l hiA).2, (hF.bound_l hiA').2]
   exact hav x (hAA' ▸ hxA) (((specC x).mp hxC).2 i Ci hiCi)
 
@@ -154,14 +155,14 @@ theoremₛ ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
 theoremₛ ns_diag_union_mem_l .. (I hZFC) {ω κ J F D} (hω hωκ hκ hJ)
     (hF : Fn0_d κ J F) (hD : Id_diag_union_d κ F D) : M.mem D J := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨P, G, hG0, hGsat⟩ := ns_club_choice_l hZFC hJ hF
-  obtain_dep ⟨C, hC, specC⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0
+  haveₛ⟨P, G, hG0, hGsat⟩ := ns_club_choice_l hZFC hJ hF
+  haveₛ⟨C, hC, specC⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0
     (fun ξ Cξ hξ => (hGsat ξ Cξ hξ).1)
   refine (hJ D).mpr ⟨fun α hα => ((hD α).mp hα).1, C, hC, fun α hαD hαC => ?_⟩
-  obtain_dep ⟨hακ, ξ, A, hξα, hξA, hαA⟩ := (hD α).mp hαD
+  haveₛ⟨hακ, ξ, A, hξα, hξA, hαA⟩ := (hD α).mp hαD
   have hξκ := hκ.isCardinal.1.transitive α hακ ξ hξα
   chaseₛ [hG0] at ξ as ⟨Cξ, _, hξCξ⟩
-  obtain_dep ⟨_, A', hξA', hav⟩ := hGsat ξ Cξ hξCξ
+  haveₛ⟨_, A', hξA', hav⟩ := hGsat ξ Cξ hξCξ
   have hAA' : A = A' := by balance [hF.2.2, (hF.bound_l hξA).2, (hF.bound_l hξA').2]
   exact hav α (hAA' ▸ hαA) (((specC α).mp hαC).2 ξ Cξ hξα hξCξ)
 
@@ -178,22 +179,22 @@ theoremₛ ns_normal_l .. (I hZFC) (hω hωκ hκ hJ) :
   let φ : BinarySchema 3 := {
     code := closedₛ set! (C β r S κ) ⟪⌜ns_fiber_club_m⌝ₚ(κ, S, r, β, C)⟫ }
   have hφ β C : φ.denote ρ β C ↔ Ns_fiber_club_d κ S r β C := readₛ ns_fiber_club_sat_l hZF.1 ..
-  obtain_dep ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun β hβκ => by
+  haveₛ⟨G, hG, hGsat⟩ := ZFC.uniformize_formula_l J₀ hZFC φ ρ (X := κ) (Y := P) (fun β hβκ => by
     letₛ B := ⟪α ∈ S | rd_entry0_sat_l(α, β, r)⟫ with specB
     have hBκ : M.MemberSubset B κ := fun α hα => hS.1 α ((specB α).mp hα).1
     have hBJ : M.mem B J := Classical.byContradiction fun hnB => hno ⟨β, B, hβκ,
       ⟨hBκ, hnB⟩, specB⟩
-    obtain_dep ⟨_, C, hC, hav⟩ := (hJ B).mp hBJ
+    haveₛ⟨_, C, hC, hav⟩ := (hJ B).mp hBJ
     exact ⟨C, (hP C).mpr hC.1.1, (hφ β C).mpr ⟨hC, fun α hαS hαβ => hav α ((specB α).mpr ⟨hαS, hαβ⟩)⟩⟩)
   have hG0 : Fn0_d κ P G := fn0_of_function_l K hG
-  obtain_dep ⟨D, hD, specD⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0
+  haveₛ⟨D, hD, specD⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hG0
     (fun β Cβ hβ => ((hφ β Cβ).mp (hGsat β Cβ hβ)).1)
-  obtain_dep ⟨α, hαS, hαD⟩ := ((ns_pos_iff_stationary_l hJ S).mp hS).2 D hD
+  haveₛ⟨α, hαS, hαD⟩ := ((ns_pos_iff_stationary_l hJ S).mp hS).2 D hD
   chaseₛ [hr] at α as ⟨β, _, hαβ⟩
   haveₛ hβα := hreg via []
   chaseₛ as hβκ : M.mem β κ
   chaseₛ [hG0] at β as ⟨Cβ, _, hβCβ⟩
-  obtain_dep ⟨_, hav⟩ := (hφ β Cβ).mp (hGsat β Cβ hβCβ)
+  haveₛ⟨_, hav⟩ := (hφ β Cβ).mp (hGsat β Cβ hβCβ)
   balance [hav, (((specD α).mp hαD).2 β Cβ hβα hβCβ)]
 
 /-- 在任意 ZFC 模型中直接构造 ω₁ = h(ω) 上的正规非平稳理想实例。 -/

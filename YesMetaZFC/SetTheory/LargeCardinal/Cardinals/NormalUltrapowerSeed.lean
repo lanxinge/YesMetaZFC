@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapower
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.LargeMeasureOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一个正规测度给出的全部小集合种子
 
@@ -44,7 +45,7 @@ theoremₛ nu_tail_l {κ U β} (hκ : M.IsOrdinal κ)
   obtainₛ P, hp := ⟪𝒫(κ)⟫
   rcases FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU (fun ξ h => ((spec ξ).mp h).1) hb with hA | hB
   · balance via []
-  · obtain_dep ⟨ξ, hξ, hβξ⟩ := fillₛ nm_large_unbounded_l via []
+  · haveₛ⟨ξ, hξ, hβξ⟩ := nm_large_unbounded_l via []
     exact (((hb ξ).mp hξ).2 ((spec ξ).mpr ⟨hU.1.1 B hB ξ hξ, hβξ⟩)).elim
 
 /-- 正规性对实际指标函数应用；原代表无需先有 κ 内值域。 -/
@@ -58,14 +59,14 @@ theoremₛ nu_seed_member_l {κ U X A e}
   · rintro ⟨B, hB, all⟩
     have total ξ (hξ : M.mem ξ B) : ∃ x β, Rd_entry_d ξ x f.graph ∧
         M.mem x A ∧ Rd_entry_d x β e ∧ M.mem β ξ := by
-      obtain_dep ⟨x, y, hx, hy, hxy⟩ := all ξ hξ
+      haveₛ⟨x, y, hx, hy, hxy⟩ := all ξ hξ
       balance via [(seed ξ y hy x).mp hxy]
     obtainₛ g, hg, graph := ⟪ξ ∈ κ ↦ β ∈ κ |
       (ξ ∈ B ∧ ∃ x, Rd_entry_d(ξ, x, ⌜f.graph⌝ₛ) ∧ Rd_entry_d(x, β, e)) ∨ (ξ ∉ B ∧ β = ξ)⟫ using I
     case total =>
       intro ξ _
       by_cases hξ : M.mem ξ B
-      · obtain_dep ⟨x, β, hx, _, hb, _⟩ := total ξ hξ
+      · haveₛ⟨x, β, hx, _, hb, _⟩ := total ξ hξ
         exact ⟨β, (.inl ⟨hξ, x, hx, hb⟩)⟩
       · exact ⟨ξ, (.inr ⟨hξ, rfl⟩)⟩
     case unique =>
@@ -84,22 +85,22 @@ theoremₛ nu_seed_member_l {κ U X A e}
     have back ξ β (hξ : M.mem ξ B) (h : Rd_entry_d ξ β g) :
         ∃ x, Rd_entry_d ξ x f.graph ∧ Rd_entry_d x β e :=
       (((graph ξ β).mp h).2).elim And.right (fun a => (a.1 hξ).elim)
-    obtain_dep ⟨β, C, hβ, hC, fiber⟩ := normal B g hB (fn0_of_function_l (ZF.modelsKP hZF) hg)
+    haveₛ⟨β, C, hβ, hC, fiber⟩ := normal B g hB (fn0_of_function_l (ZF.modelsKP hZF) hg)
       (fun ξ γ hξ hγ => by
         chaseₛ)
     obtainₛ ξ from hU.2.1 C hC
     obtain ⟨hξB, hξβ⟩ := (fiber ξ).mp hξ
-    obtain_dep ⟨x, hx, ex⟩ := back ξ β hξB hξβ
-    obtain_dep ⟨y, _, hy, hyA, _, _⟩ := total ξ hξB
+    haveₛ⟨x, hx, ex⟩ := back ξ β hξB hξβ
+    haveₛ⟨y, _, hy, hyA, _, _⟩ := total ξ hξB
     have hxA : M.mem x A := f.function.2 ξ y x hy hx ▸ hyA
-    obtain_dep ⟨c, constant⟩ := nu_const_exists_l I hZF (κ := κ) x
+    haveₛ⟨c, constant⟩ := nu_const_exists_l I hZF (κ := κ) x
     refine_pack ⟨x, hxA, c, constant, C, hC, fun ζ hζ => ?_⟩
     obtain ⟨hζB, hζβ⟩ := (fiber ζ).mp hζ
-    obtain_dep ⟨z, hz, ez⟩ := back ζ β hζB hζβ
+    haveₛ⟨z, hz, ez⟩ := back ζ β hζB hζβ
     exact ⟨z, x, hz, constant ζ (hU.1.1 C hC ζ hζ), he.2 z x β ez ex⟩
   · rintro ⟨x, hxA, c, constant, eq⟩
     chaseₛ [he] at x as ⟨β, hβ, ex⟩
-    obtain_dep ⟨B, hB, tail⟩ := fillₛ nu_tail_l via []
+    haveₛ⟨B, hB, tail⟩ := nu_tail_l via []
     have member : Nu_mem_d I U c s := by
       refine ⟨B, hB, fun ξ hξ => ?_⟩
       obtain ⟨hξκ, hβξ⟩ := (tail ξ).mp hξ

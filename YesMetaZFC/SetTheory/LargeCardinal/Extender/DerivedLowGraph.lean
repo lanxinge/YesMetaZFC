@@ -44,14 +44,14 @@ theoremₛ Eg_hull_d.low_image_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
   constructor
   · intro yv
     have yy := ty V' (emb.inject.1.output_mem_of_pairMember vv) y yv
-    obtain_dep ⟨n,nw,a,inj,f,fx,fn,g,fg,ay⟩ := (hull.read y).mp yy
-    obtain_dep ⟨D,dv',sp⟩ := low.space n nw
-    obtain_dep ⟨D',_,dd⟩ := emb.inject.1.2.2 D (inc _ dv')
+    haveₛ⟨n,nw,a,inj,f,fx,fn,g,fg,ay⟩ := (hull.read y).mp yy
+    haveₛ⟨D,dv',sp⟩ := low.space n nw
+    haveₛ⟨D',_,dd⟩ := emb.inject.1.2.2 D (inc _ dv')
     have sp' := src.space_l Z hw emb dz nw sp dd
-    obtain_dep ⟨Q,qv,_,law⟩ := fillₛ cut.low_graph_l via [fn.at_l Z.1 sp]
-    obtain_dep ⟨T,tt,ran⟩ := low.closed.exists_l k .range qv qv qv
-    obtain_dep ⟨Q',_,qq⟩ := emb.inject.1.2.2 Q (inc _ qv)
-    obtain_dep ⟨U,_,tu⟩ := emb.inject.1.2.2 T (inc _ tt)
+    haveₛ⟨Q,qv,_,law⟩ := cut.low_graph_l via [fn.at_l Z.1 sp]
+    haveₛ⟨T,tt,ran⟩ := low.closed.exists_l k .range qv qv qv
+    haveₛ⟨Q',_,qq⟩ := emb.inject.1.2.2 Q (inc _ qv)
+    haveₛ⟨U,_,tu⟩ := emb.inject.1.2.2 T (inc _ tt)
     have keep : Eg_retain_d D V f Q := fun x _ v h e => (law x v).mpr ⟨e,h⟩
     have im : Eg_retain_d D' V' g Q' := by
       transferₛ from keep via emb.delta using [dd,vv,fg,qq,eg_retain_delta_l] reading eg_retain_sat_l

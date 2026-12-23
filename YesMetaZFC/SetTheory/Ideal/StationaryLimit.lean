@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ideal.ClubIntersection
 import YesMetaZFC.SetTheory.Ideal.ClubNormal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 平稳集中的自身极限点
 
@@ -25,19 +26,19 @@ theoremₛ Oc_stationary_d.self_acc_l (hw : M.IsOmega ω) (wm : M.mem ω μ)
   have sat i y : φ.denote ρ i y ↔ M.mem i y ∧ M.mem y S := by
     simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨g,fn,hit⟩ := zf_least_in_ordinal_l Z φ ρ reg.isCardinal.1 (X := μ) (by
+  haveₛ⟨g,fn,hit⟩ := zf_least_in_ordinal_l Z φ ρ reg.isCardinal.1 (X := μ) (by
     intro i im
-    obtain_dep ⟨T,club,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal im
-    obtain_dep ⟨y,ys,yt⟩ := stat.2 T club
+    haveₛ⟨T,club,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal im
+    haveₛ⟨y,ys,yt⟩ := stat.2 T club
     balance via [])
-  obtain_dep ⟨L,club,read⟩ := fillₛ oc_fn_club_l via []
-  obtain_dep ⟨j,js,jl⟩ := stat.2 L club
+  haveₛ⟨L,club,read⟩ := oc_fn_club_l via []
+  haveₛ⟨j,js,jl⟩ := stat.2 L club
   obtain ⟨jm,lim,cl⟩ := (read j).mp jl
   have reach i (ij : M.mem i j) : ∃ y, M.mem y j ∧ M.mem i y ∧ M.mem y S := by
-    obtain_dep ⟨y,_,iy⟩ := fn.2.1 i (reg.isCardinal.1.transitive j jm _ ij)
+    haveₛ⟨y,_,iy⟩ := fn.2.1 i (reg.isCardinal.1.transitive j jm _ ij)
     exact ⟨y,cl i y ij iy,(sat i y).mp (hit i y iy).2.2⟩
-  obtain_dep ⟨i,ij⟩ := lim.2.1
-  obtain_dep ⟨y,yj,_,ys⟩ := reach i ij
+  haveₛ⟨i,ij⟩ := lim.2.1
+  haveₛ⟨y,yj,_,ys⟩ := reach i ij
   balance via []
 end
 
@@ -53,8 +54,8 @@ theoremₛ Oc_club_d.cofinal_stationary_l (hw : M.IsOmega ω) (wm : M.mem ω μ)
   obtainₛ S,read := ⟪i ∈ L | Formula.satisfies_isCofinality_iff(θ,i)⟫ using I
   refine ⟨S,⟨fun i h => club.1.1 i ((read i).mp h).1,?_⟩,read⟩
   intro D cd
-  obtain_dep ⟨T,ct,inter⟩ := oc_inter_club_l I Z hw wm reg club cd
-  obtain_dep ⟨i,it,cf⟩ := oc_club_cf_member_l I C reg rt tm ct
+  haveₛ⟨T,ct,inter⟩ := oc_inter_club_l I Z hw wm reg club cd
+  haveₛ⟨i,it,cf⟩ := oc_club_cf_member_l I C reg rt tm ct
   obtain ⟨il,id'⟩ := (inter i).mp it
   balance via []
 

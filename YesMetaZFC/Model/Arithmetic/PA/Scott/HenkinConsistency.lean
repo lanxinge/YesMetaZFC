@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Arithmetic.PA.Scott.Witness
 import YesMetaZFC.Model.Arithmetic.PA.Scott.Stages
 import YesMetaZFC.Model.Arithmetic.Numeral
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_HenkinStream
 /-! # 带非标准常量的有效 Henkin 公理流
@@ -30,7 +31,7 @@ noncomputable abbrev T_d (c : code_m) (Y : Nat → Bool) := stream_d (d := dom_l
 variable {c : code_m} {Y : Nat → Bool}
 
 theoremₛ pa_mem_m {p} (hp : Logic.Arithmetic.PA.theory_m p) : T_d c Y (base_l.fm p) := by
-  obtain_dep ⟨i, hi⟩ := (pa_stream_m p).mpr hp
+  haveₛ⟨i, hi⟩ := (pa_stream_m p).mpr hp
   exact ⟨pair_l 0 i, by simp [stream_l, hi]⟩
 
 theoremₛ bit_mem_m (i : Nat) : T_d c Y (signed_l (bit_sent c (0 : Nat) i) (Y i)) :=
@@ -41,7 +42,7 @@ theoremₛ wit_mem_m (p) : T_d c Y (wit_m p) := ⟨pair_l 2 (fm_code nat_sym p),
 theoremₛ cases_m {p : Sentence σ} (h : T_d c Y p) :
     (∃ q : Sentence signature_m, Logic.Arithmetic.PA.theory_m q ∧ base_l.fm q = p) ∨
       (∃ i, signed_l (bit_sent c (0 : Nat) i) (Y i)=p) ∨ ∃ q, wit_m q=p := by
-  obtain_dep ⟨z, hz⟩ := h
+  haveₛ⟨z, hz⟩ := h
   unfold stream_l at hz
   split at hz
   · cases e : pa_stream_l (snd_l z) with
@@ -192,12 +193,12 @@ private theoremₛ finite_witness_m (r k : Nat) : ∃ v : Nat → Nat, v 0 = r �
   induction k with
   | zero => exact ⟨fun _ => r, rfl, fun _ lt => (Nat.not_lt_zero _ lt).elim⟩
   | succ k ih =>
-    obtain_dep ⟨v, h0, good⟩ := ih
+    haveₛ⟨v, h0, good⟩ := ih
     by_cases has : ∃ p : Body_m, fm_code nat_sym p = k
-    · obtain_dep ⟨q, hq⟩ := has
+    · haveₛ⟨q, hq⟩ := has
       obtain ⟨a, ha⟩ : ∃ a : Nat, (∃ x, holds_d v q x) → holds_d v q a := by
         by_cases ex : ∃ x, holds_d v q x
-        · obtain_dep ⟨a, ea⟩ := ex; exact ⟨a, fun _ => ea⟩
+        · haveₛ⟨a, ea⟩ := ex; exact ⟨a, fun _ => ea⟩
         · exact ⟨0, fun h => (ex h).elim⟩
       let w (j : Nat) := if j=k+1 then a else v j
       have agree (j : Nat) (hj : j < k+1) : v j = w j := (ite_eq_right (Nat.ne_of_lt hj)).symm
@@ -246,15 +247,15 @@ theoremₛ consistent_m (hc) (Y : Nat → Bool) :
     induction l with
     | nil => exact ⟨0, by simp⟩
     | cons θ l ih =>
-      obtain_dep ⟨i, hi⟩ := eventually_m hc (sub θ List.mem_cons_self)
-      obtain_dep ⟨j, hj⟩ := ih (fun p hp => sub p (List.mem_cons_of_mem _ hp))
+      haveₛ⟨i, hi⟩ := eventually_m hc (sub θ List.mem_cons_self)
+      haveₛ⟨j, hj⟩ := ih (fun p hp => sub p (List.mem_cons_of_mem _ hp))
       refine ⟨max i j, fun k hk p hp => ?_⟩
       rcases List.mem_cons.mp hp with rfl | e
       · exact hi k (Nat.le_trans (Nat.le_max_left _ _) hk)
       · exact hj k (Nat.le_trans (Nat.le_max_right _ _) hk) p e
-  obtain_dep ⟨k, hk⟩ := bound s.sentences s.subset
-  obtain_dep ⟨r, _, bits⟩ := StdBit.pack_bits_m (fun i => Y i=true) k
-  obtain_dep ⟨v, h0, good⟩ := finite_witness_m r k
+  haveₛ⟨k, hk⟩ := bound s.sentences s.subset
+  haveₛ⟨r, _, bits⟩ := StdBit.pack_bits_m (fun i => Y i=true) k
+  haveₛ⟨v, h0, good⟩ := finite_witness_m r k
   have model : Theory.Models (std_l v) (fun p => p ∈ s.sentences) := fun p hp =>
     hk k (Nat.le_refl _) p hp v (fun i hi => h0 ▸ bits i hi) good
   exact s.derivation.sound model Env.empty (by intro p hp; cases hp)

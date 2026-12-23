@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词系统的直极限关系和传递坍塌
 
@@ -21,10 +22,10 @@ theoremₛ Di_system_d.finite_future_l {J L A p T R} (h : Di_system_d J L A p T 
   induction n with
   | zero => exact ⟨i, hi, h.order.refl i hi, Fin.elim0, fun j => j.elim0⟩
   | succ n ih =>
-    obtain_dep ⟨j, hj, ij, v, vv⟩ := ih (fun r => u r.succ) (fun r => hu r.succ)
+    haveₛ⟨j, hj, ij, v, vv⟩ := ih (fun r => u r.succ) (fun r => hu r.succ)
     chaseₛ [h.index] at (u 0) as ⟨s, hs, us⟩
-    obtain_dep ⟨k, hk, jk, sk⟩ := h.order.directed j s hj hs
-    obtain_dep ⟨w, wk, uw⟩ := h.total (u 0) s k us sk
+    haveₛ⟨k, hk, jk, sk⟩ := h.order.directed j s hj hs
+    haveₛ⟨w, wk, uw⟩ := h.total (u 0) s k us sk
     have lifts r := h.total (v r) j k (vv r).1 jk
     let f r := Classical.choose (lifts r)
     have data r := Classical.choose_spec (lifts r)
@@ -40,7 +41,7 @@ theoremₛ di_mem_exists_l (k : M.Models KP) (C S : M.Domain) : ∃ E, Di_mem_d 
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ .conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.extensionalNe (.bound 1) .newest)
     delta0 := deltaₛ .conj (rd_entry0_delta_l ..) (.neg (.atom ..)) }
-  obtain_dep ⟨E, e⟩ := rw_rel_exists_l k φ ⟨fun _ => S, fun _ => S⟩ C
+  haveₛ⟨E, e⟩ := rw_rel_exists_l k φ ⟨fun _ => S, fun _ => S⟩ C
   refine ⟨E, ?_, fun x y => (e.entry_l k).trans (and_congr_right fun _ => and_congr_right fun _ => by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, rd_entry0_sat_l k.1, Formula.extensionalNe,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq k.1]; rfl)⟩
@@ -51,8 +52,8 @@ theoremₛ Di_mem_d.unique_l (k) {C S E F : M.Domain}
     (e : Di_mem_d C S E) (f : Di_mem_d C S F) : E = F := by
   have sub {E F} (a : Di_mem_d C S E) (b : Di_mem_d C S F) : M.MemberSubset E F := by
     intro p hp
-    obtain_dep ⟨x, y, xp⟩ := a.1 p hp
-    obtain_dep ⟨q, xq, hq⟩ := (b.2 x y).mpr ((a.2 x y).mp ⟨p, xp, hp⟩)
+    haveₛ⟨x, y, xp⟩ := a.1 p hp
+    haveₛ⟨q, xq, hq⟩ := (b.2 x y).mpr ((a.2 x y).mp ⟨p, xp, hp⟩)
     exact kpair_unique_l M k.1 xq xp ▸ hq
   exact k.1.eq_of_same_members _ _ fun p => ⟨sub e f p, sub f e p⟩
 
@@ -80,7 +81,7 @@ theoremₛ di_mem_ext_l ..
   intro B hB D hD same
   obtainₛ x from (lim.range B).mp hB
   obtainₛ y from (lim.range D).mp hD
-  obtain_dep ⟨i, u, v, hu, hv, hxu, hyv⟩ := h.common_l (lim.projection.bound_l hx).1 (lim.projection.bound_l hy).1
+  haveₛ⟨i, u, v, hu, hv, hxu, hyv⟩ := h.common_l (lim.projection.bound_l hx).1 (lim.projection.bound_l hy).1
   have eq := ext i u v hu hv fun w hw => by
     chaseₛ [lim.projection, (h.index.bound_l hw).1] at w as ⟨K, hK, wk⟩
     have stay := h.identity w (h.index.bound_l hw).1
@@ -99,7 +100,7 @@ theoremₛ di_mark_read_l {C S E Y F V B y} (hF : Wc_iso_d C E Y F)
     (mark : Di_mark_d S Y F V) (b : Rd_entry_d B y F) : M.mem y V ↔ Rd_entry_d B B S := by
   have hy := (hF.function.bound_l b).2
   refine ⟨fun hv => ?_, fun hb => (mark y).mpr ⟨hy, B, b, hb⟩⟩
-  obtain_dep ⟨_, a, ha, diag⟩ := (mark y).mp hv
+  haveₛ⟨_, a, ha, diag⟩ := (mark y).mp hv
   chaseₛ [hF]
 
 /-- 坍塌后的带谓词结构与原商的带对角关系同构。 -/
@@ -108,11 +109,11 @@ theoremₛ di_pred_collapse_l (Z) ..
     ∃ Y F V c R, Wc_iso_d C E Y F ∧ Di_mark_d S Y F V ∧ Spred_d (kp_pair_l (ZF.modelsKP Z)) c Y V R ∧
       ∀ a b x y, Rd_entry_d a x F → Rd_entry_d b y F → (Rd_entry_d a b S ↔ Rd_entry_d x y R) := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨Y, F, iso⟩ := wc_iso_exists_l k (ZF.separates_l Z) wf ext
-  obtain_dep ⟨V, mark⟩ := di_mark_exists_l Z S Y F
+  haveₛ⟨Y, F, iso⟩ := wc_iso_exists_l k (ZF.separates_l Z) wf ext
+  haveₛ⟨V, mark⟩ := di_mark_exists_l Z S Y F
   obtainₛ a from ne
   chaseₛ [iso.function] at a as ⟨x, hx, _⟩
-  obtain_dep ⟨c, R, pred⟩ := spred_exists_l (kp_pair_l k) Z ⟨x, hx⟩ (fun y hy => ((mark y).mp hy).1)
+  haveₛ⟨c, R, pred⟩ := spred_exists_l (kp_pair_l k) Z ⟨x, hx⟩ (fun y hy => ((mark y).mp hy).1)
   refine ⟨Y, F, V, c, R, iso, mark, pred, ?_⟩
   intro a b x y ax by'
   obtain ⟨ha, hx⟩ := iso.function.bound_l ax

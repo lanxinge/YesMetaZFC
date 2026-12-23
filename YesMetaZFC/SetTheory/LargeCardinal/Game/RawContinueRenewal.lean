@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.RawSavedBase
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RoundNativeScope
 import YesMetaZFC.SetTheory.LargeCardinal.Game.SavedNameSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.RawReturn
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 目标原关系模型内部构造查询池并取得低层实现
 
@@ -51,9 +52,9 @@ theoremₛ Tg_context_d.realize_native_l {w X R η C}
   have limit : N.IsLimitOrdinal η₀ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => η₀)).mp context.limit)
-  obtain_dep ⟨W, pool⟩ := tt_pool_exists_l J ground omega (χ.bound 1).val (χ.bound 6).val
+  haveₛ⟨W, pool⟩ := tt_pool_exists_l J ground omega (χ.bound 1).val (χ.bound 6).val
   haveₛ hW := pool.rank_mem_l via [rank, fs.omega_mem, (χ.bound 6).property]
-  obtain_dep ⟨A, E, names, seq, product⟩ := pool
+  haveₛ⟨A, E, names, seq, product⟩ := pool
   haveₛ hA := names.rank_mem_l via [rank, fs.omega_mem, (χ.bound 6).property]
   have hE := ZF.v_fseq_mem_l J ground rank limit omega fs.omega_mem hA seq
   let W₀ : (rt_model_l C₀ nc).Domain := ⟨W, hW⟩
@@ -62,7 +63,7 @@ theoremₛ Tg_context_d.realize_native_l {w X R η C}
   have pool' : Formula.satisfies σ (tt_pool_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)) :=
     (fs.pool_sat_l (ZF.modelsKP ground) nc σ (.bound 0) (.bound 1) (.bound 2) (.bound 3) hw₀).mpr
       ⟨A, E, hA, hE, names, seq, product⟩
-  obtain_dep ⟨ν, bound, proof⟩ := fillₛ tg_realize_assemble_l via
+  haveₛ⟨ν, bound, proof⟩ := tg_realize_assemble_l via
     [context.kernel_l nx nc, old, show N.mem (χ.bound 1).val (θ.bound 0).val from hw₀.symm ▸ finite, pool']
   have hwρ : (ρ.bound 16).val = w₀ := (congrArg Subtype.val (prior 0)).symm.trans hw₀
   let ξ : Env (rt_model_l C₀ nc) 9 :=
@@ -202,7 +203,7 @@ theoremₛ Ic_common_d.continue_renewal_l
       (Fin.cases (Subtype.ext (Subtype.ext (ft.1.1.2 _ _ _ (pointsₛ 2) (fullImages 1))))
         (Fin.cases (Subtype.ext (Subtype.ext (ft.1.1.2 _ _ _ (pointsₛ 3) (fullImages 0)))) (fun i => Fin.elim0 i)))
   have sw : (θₛ.bound 0).val.val = w' := (ft.1.1.2 _ _ _ (pointsₛ 0) (fullImages 2)).trans ew
-  obtain_dep ⟨W,ν,pool,below,realized⟩ := target.realize_native_l hZF mp.2.1 targetZF omega nd ρₛ ε θₛ
+  haveₛ⟨W,ν,pool,below,realized⟩ := target.realize_native_l hZF mp.2.1 targetZF omega nd ρₛ ε θₛ
     oldRound truth subtype program prior sameCurrent sw finiteTarget
   have h₄ : Rd_entry_d (ι.bound 27).val.val (ζ.bound 2).val.val tₛ :=
     congrArg (fun x => x.val.val) (queryCoords 2) ▸ ((restrict.2 _ _).mp (queryImages 2)).2
@@ -228,7 +229,7 @@ theoremₛ Ic_common_d.continue_renewal_l
       (ε.bound 6).val W (ε.bound 0).val ν Cn := by
     rw [eqm]
     exact realized
-  obtain_dep ⟨εr,eqr,recovered⟩ := tg_recover_read_l native nd ρₛ ζ omega fs'
+  haveₛ⟨εr,eqr,recovered⟩ := tg_recover_read_l native nd ρₛ ζ omega fs'
     (target.kernel_l mp.2.1 nd) oldRound queryTruth (Subtype.ext qw) eqe eqn hwU scopeTarget qnode qmax witness
   have state := (tg_issued_sat_l (rt_pair_l fs.transitive nc hN.1 fs.pair)
     (rt_model_ext_l hN.1 fs.transitive nc) ι).mp issued
@@ -245,7 +246,7 @@ theoremₛ Ic_common_d.continue_renewal_l
     have et : (εr.bound 16).val = (ζ.bound 6).val := eqr 9
     rw [ew,et]
     exact labels₁
-  obtain_dep ⟨label_domain,labels⟩ := tg_restart_labels_l native fs'.transitive nd εr recovered labelsR
+  haveₛ⟨label_domain,labels⟩ := tg_restart_labels_l native fs'.transitive nd εr recovered labelsR
   have oldω : (ρₛ.bound 16).val = (⟨w',target.omega_mem⟩ : Pn.Domain) :=
     Subtype.ext ((congrArg (fun x => x.val.val) (prior 0)).symm.trans sw)
   have sameL : ζ.bound 2 = ε.bound 4 := Subtype.ext (Subtype.ext
@@ -266,7 +267,7 @@ theoremₛ Ic_common_d.continue_renewal_l
     ⟨_,by chaseₛ,images 3⟩
   have belowNext : Pn.mem (ε.bound 3).val (ρₛ.bound 15).val :=
     bound _ (KP.v_ordinal_height_l native rv hτ.1 hτV)
-  obtain_dep ⟨πp,eqp,v₂,seed₂,a₂,round₂⟩ := tg_restart_read_l (target.kernel_l mp.2.1 nd) ρₛ ε εr
+  haveₛ⟨πp,eqp,v₂,seed₂,a₂,round₂⟩ := tg_restart_read_l (target.kernel_l mp.2.1 nd) ρₛ ε εr
     (θₛ.reindex (fun i : Fin 11 => [0,1,7,8,10,11,12,13,14,15,16].get i))
     oldRound truth recovered program labels sameRecovery
     (Subtype.ext ((Subtype.ext ew).trans oldω.symm))
@@ -300,7 +301,7 @@ theoremₛ Ic_common_d.continue_renewal_l
   have point : Rd_entry_d (ι.bound 24).val.val (ρ₂.bound 21).val.val g := images 3
   have short : Rd_entry_d (ψ.bound 5).val.val (ρ₂.bound 40).val.val g :=
     (congrArg Subtype.val (eqr 8)).symm ▸ queryImages 5
-  obtain_dep ⟨Lr,Wr,qr,saved,code,high₂,X,K,R',F,c',d',Y,T,j,κ',A',D',u',image⟩ :=
+  haveₛ⟨Lr,Wr,qr,saved,code,high₂,X,K,R',F,c',d',Y,T,j,κ',A',D',u',image⟩ :=
     target.save_round_native_l hZF mp.2.1 groundP omega nd ρ₂ round₂ newω
   have rW := (rr_rank_native_l I mp.2.1 native Lr Wr).mp ((rr_rank_truth_l I).mpr saved.rank)
   have above : Rd_entry_d l Lr.val S := ordinal_down_l native ol
@@ -329,9 +330,9 @@ theoremₛ Ic_common_d.continue_renewal_l
   have sourceCofinal := cofinal.native_l I hZF.1 mn.2.1 (kp_pair_l hN) hN.1
     ⟨w,context.omega_mem⟩ ⟨L,common.left_rank.1⟩
   have imageData := image
-  obtain_dep ⟨rankX,source,_,_,_,_,_,loc,card,strong,mx,my,ultra,critical,bound,_⟩ := imageData
+  haveₛ⟨rankX,source,_,_,_,_,_,loc,card,strong,mx,my,ultra,critical,bound,_⟩ := imageData
   have newCofinal := it_support_cofinal_l I hZF.1 mp.2.1 native card rankX height
-  obtain_dep ⟨α,β,hα,hβ,hκ,limitα,rankβ,B,k,carrier,function,back,pred,inverse,result⟩ :=
+  haveₛ⟨α,β,hα,hβ,hκ,limitα,rankβ,B,k,carrier,function,back,pred,inverse,result⟩ :=
     common.return_cut_l hZFC hΩ root mn mp left groundP ⟨w,context.omega_mem⟩ (ι.bound 24).val
       sourceOmega sourceCofinal small high source rankX height loc card strong mx my ultra critical.image bound
       targetNumbers point above

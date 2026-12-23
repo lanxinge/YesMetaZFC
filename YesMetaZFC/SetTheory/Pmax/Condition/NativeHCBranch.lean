@@ -53,7 +53,7 @@ theoremₛ co_mb_def_hc_iff_l {ω χ U c Q P} (hw : M.IsOmega ω)
       (kh_binary_hc_l CM hw reg wχ layer src K₀ w X R J L n F r i j f x₁ y₁
         we words (pr'.read_l Z hw).1 pr'.2.2.1 rn' space fE iw' jw' hx hy))
   · rintro ⟨E,F,n,r,i,j,f,space,pg,rn,iw,jw,fE,read⟩
-    obtain_dep ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
+    haveₛ⟨b,bw,bound⟩ := sbound_exists_l I Z hw pg
     have wU : M.mem ω U := we ▸ w.property
     have room n (nw : M.mem n ω) := tr ω wU n nw
     have ff := (space f).mp fE
@@ -105,11 +105,11 @@ theoremₛ co_branch_hc_iff_l .. (hw reg wχ layer src K₀)
     let T₁ : N.Domain := ⟨T,room T tE⟩
     let S₁ : N.Domain := ⟨S,room S sE⟩
     let H₁ : N.Domain := ⟨H,room H hE⟩
-    obtain_dep ⟨B,bX,hB⟩ := h T₁ S₁ H₁ ((sub T₁).mpr tE) ((sub S₁).mpr sE) ((sub H₁).mpr hE)
+    haveₛ⟨B,bX,hB⟩ := h T₁ S₁ H₁ ((sub T₁).mpr tE) ((sub S₁).mpr sE) ((sub H₁).mpr hE)
       ((read T₁).mpr dt) ((read S₁).mpr ds) ((read H₁).mpr dh) ((levels T₁ S₁ H₁).mpr lv)
     exact ⟨B.val,(mem B X).mp bX,(chain T₁ S₁ B).mp hB⟩
   · intro h T S H tE sE hE dt ds dh lv
-    obtain_dep ⟨B,bX,hB⟩ := h T.val S.val H.val ((sub T).mp tE) ((sub S).mp sE) ((sub H).mp hE)
+    haveₛ⟨B,bX,hB⟩ := h T.val S.val H.val ((sub T).mp tE) ((sub S).mp sE) ((sub H).mp hE)
       ((read T).mp dt) ((read S).mp ds) ((read H).mp dh) ((levels T S H).mp lv)
     let B₁ : N.Domain := ⟨B,tr _ X.property _ bX⟩
     balance via []

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Embedding.ApproachLimit
 import YesMetaZFC.SetTheory.Ideal.ClubIntersection
 import YesMetaZFC.SetTheory.Card.OrdinalCardinality
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 连续壳链的正确下标
 
@@ -35,29 +36,29 @@ theoremₛ Lr_approach_d.size_l : M.Equinumerous I H i := by
     · rintro ⟨j,B,jb,xb⟩
       exact ⟨B,(ran B).mpr ⟨j,jb⟩,xb⟩
     · rintro ⟨B,bl,xb⟩
-      obtain_dep ⟨j,jb⟩ := (ran B).mp bl
+      haveₛ⟨j,jb⟩ := (ran B).mp bl
       balance via []
   have fn : M.IsSetFunctionFromTo I S i L := ⟨seq.2.1,seq.2.2,fun j ji =>
     ((seq.2.2 j).mp ji).imp fun B jb => ⟨(ran B).mpr ⟨j,jb⟩,jb⟩⟩
-  obtain_dep ⟨ν,⟨cv,eq⟩,_⟩ := ZF.ordinalCardinal_existsUnique Z I li.1
-  obtain_dep ⟨_,inv⟩ := eq.symm Z I
+  haveₛ⟨ν,⟨cv,eq⟩,_⟩ := ZF.ordinalCardinal_existsUnique Z I li.1
+  haveₛ⟨_,inv⟩ := eq.symm Z I
   obtainₛ w,wi := ⟪ω ↪ i⟫ using I via (hw.subset_limitOrdinal k li)
   have inf : M.IsInfiniteCardinal I ω ν := ⟨cv,ZF.exists_compositionInjection Z I wi inv.1⟩
   have sm := ZF.range_size_l I Z cv.1 ⟨_,inv.1⟩ fn ran
   have size := ZFC.infinite_union_l I C hw inf sm un (by
     intro B bl
-    obtain_dep ⟨j,jb⟩ := (ran B).mp bl
+    haveₛ⟨j,jb⟩ := (ran B).mp bl
     obtain ⟨ji,jr⟩ := (res.2 j B).mp jb
-    obtain_dep ⟨t,ti,jt⟩ := li.2.2 j ji
-    obtain_dep ⟨P,earlier⟩ := h.prefix_l Z (h.seq.1.transitive i im _ ti)
-    obtain_dep ⟨_,_,_,a,ah,_,am,_,⟨u,pu⟩,_⟩ := fillₛ h.earlier_l via [Z]
+    haveₛ⟨t,ti,jt⟩ := li.2.2 j ji
+    haveₛ⟨P,earlier⟩ := h.prefix_l Z (h.seq.1.transitive i im _ ti)
+    haveₛ⟨_,_,_,a,ah,_,am,_,⟨u,pu⟩,_⟩ := h.earlier_l via [Z]
     obtainₛ b,bp := ⟪B ↪ P⟫ using I via (fun x h => (earlier x).mpr ⟨j,jt,B,jr,h⟩)
     obtainₛ g,ai := ⟪a ↪ i⟫ using I via (li.1.transitive a (tight _ ah am))
-    obtain_dep ⟨_,ba⟩ := ZF.exists_compositionInjection Z I bp pu
-    obtain_dep ⟨_,bi⟩ := ZF.exists_compositionInjection Z I ba ai
+    haveₛ⟨_,ba⟩ := ZF.exists_compositionInjection Z I bp pu
+    haveₛ⟨_,bi⟩ := ZF.exists_compositionInjection Z I ba ai
     exact ZF.exists_compositionInjection Z I bi inv.1)
-  obtain_dep ⟨_,hi⟩ := size
-  obtain_dep ⟨_,vi⟩ := eq
+  haveₛ⟨_,hi⟩ := size
+  haveₛ⟨_,vi⟩ := eq
   exact ZF.equinumerous_of_cardinalLessOrEqual Z I (ZF.exists_compositionInjection Z I hi vi.1)
     (ZF.exists_inclusionInjection Z I (h.indices_l Z im part))
 
@@ -74,24 +75,24 @@ theoremₛ Lr_approach_d.club_l (wm : M.mem ω μ) (reg : M.IsRegularCardinal I 
     simp only [φ,schema_read,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       lr_prefix_sat_l Z.1,lr_above_sat_l k]
     rfl
-  obtain_dep ⟨F,fn,read⟩ := ZFC.uniformize_formula_l I C φ ρ (X := μ) (Y := μ) (by
+  haveₛ⟨F,fn,read⟩ := ZFC.uniformize_formula_l I C φ ρ (X := μ) (Y := μ) (by
     intro i im
-    obtain_dep ⟨Y,iy⟩ := (h.seq.2.2 i).mp im
-    obtain_dep ⟨_,P,a,_,part,_,_,_,_,_,above⟩ := h.stage_l Z iy
+    haveₛ⟨Y,iy⟩ := (h.seq.2.2 i).mp im
+    haveₛ⟨_,P,a,_,part,_,_,_,_,_,above⟩ := h.stage_l Z iy
     balance [above.1])
-  obtain_dep ⟨L,club,cut⟩ := oc_fn_club_l I Z hw wm reg (fn0_of_function_l k fn)
+  haveₛ⟨L,club,cut⟩ := oc_fn_club_l I Z hw wm reg (fn0_of_function_l k fn)
   refine ⟨L,club,fun i il => ?_⟩
   obtain ⟨im,li,cl⟩ := (cut i).mp il
   have low j (ji : M.mem j i) P (pre : Lr_prefix_d R j P) : ∃ a, M.mem a i ∧ Lr_above_d k μ j P a := by
-    obtain_dep ⟨a,_,ja⟩ := fn.2.2 j (h.seq.1.transitive _ im _ ji)
-    obtain_dep ⟨Q,other,above⟩ := (sat j a).mp (read _ _ ja)
+    haveₛ⟨a,_,ja⟩ := fn.2.2 j (h.seq.1.transitive _ im _ ji)
+    haveₛ⟨Q,other,above⟩ := (sat j a).mp (read _ _ ja)
     exact ⟨a,cl _ _ ji ja,other.unique_l Z pre ▸ above⟩
   refine ⟨li,fun H part => ?_⟩
   have tight x (xh : M.mem x H) (xm : M.mem x μ) : M.mem x i := by
-    obtain_dep ⟨j,ji,Y,jy,xy⟩ := (part x).mp xh
-    obtain_dep ⟨t,ti,jt⟩ := li.2.2 j ji
-    obtain_dep ⟨P,pre⟩ := h.prefix_l Z (h.seq.1.transitive _ im _ ti)
-    obtain_dep ⟨a,ai,above⟩ := low t ti P pre
+    haveₛ⟨j,ji,Y,jy,xy⟩ := (part x).mp xh
+    haveₛ⟨t,ti,jt⟩ := li.2.2 j ji
+    haveₛ⟨P,pre⟩ := h.prefix_l Z (h.seq.1.transitive _ im _ ti)
+    haveₛ⟨a,ai,above⟩ := low t ti P pre
     exact li.1.transitive a ai x (above.2.2.2.1 x ((pre x).mpr ⟨j,jt,Y,jy,xy⟩) xm)
   exact ⟨fun x => ⟨fun xi => ⟨h.indices_l Z im part x xi,h.seq.1.transitive i im x xi⟩,
     fun ⟨xh,xm⟩ => tight x xh xm⟩,(fillₛ h.size_l via []),low⟩

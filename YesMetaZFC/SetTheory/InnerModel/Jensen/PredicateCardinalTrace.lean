@@ -44,7 +44,7 @@ include Z in
 theoremₛ Ra_card_bound_d.marks_l (lev : Ra_level_d A X) (h : Ra_card_bound_d X x W ξ c)
     (pool : Ra_injection_pool_d c X T) (tx : M.mem T X) (cards : Ra_card_set_d X C) :
     Ra_cut_d C x P ↔ Ra_card_marks_d c T x P := by
-  obtain_dep ⟨a₀,oa,lx⟩ := lev
+  haveₛ⟨a₀,oa,lx⟩ := lev
   have tr := ja_value_trans_l K lx
   have test a (ax : M.mem a x) : M.mem a C ↔ Ra_card_mark_d c T a := by
     refine (cards a).trans ⟨fun ca => ?_,?_⟩
@@ -65,15 +65,15 @@ include hw oa lx acc cards
 
 theoremₛ Ra_card_set_d.closed_l : Ra_closed_d C X := by
   refine ⟨(ja_value_closed_l K oa lx).1,fun x xx P cut => ?_⟩
-  obtain_dep ⟨W,ξ,c,_,_,bound⟩ := ja_card_bound_l Z oa lx xx
-  obtain_dep ⟨T,tx,pool⟩ := bound.card.pool_exists_l Z hw oa lx acc
+  haveₛ⟨W,ξ,c,_,_,bound⟩ := ja_card_bound_l Z oa lx xx
+  haveₛ⟨T,tx,pool⟩ := bound.card.pool_exists_l Z hw oa lx acc
   have marks := (bound.marks_l Z ⟨α,oa,lx⟩ pool tx cards).mp cut
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x c T) ⟪⌜ra_card_mark_m⌝ₚ(c, T, x)⟫
     delta0 := deltaₛ ra_card_mark_delta_l .. }
   let ρ := envₛ[c, T]
   have sat a : φ.denote ρ a ↔ Ra_card_mark_d c T a := readₛ ra_card_mark_sat_l k ..
-  obtain_dep ⟨D,dx,read⟩ := ja_separation_l Z oa lx xx φ ρ (by rowₛ [bound.card.1, tx])
+  haveₛ⟨D,dx,read⟩ := ja_separation_l Z oa lx xx φ ρ (by rowₛ [bound.card.1, tx])
   have eq := Z.1.eq_of_same_members D P fun a => (read a).trans
     ⟨fun ⟨ax,h⟩ => (marks.2 _ ax).mpr ((sat _).mp h),fun ap =>
       ⟨marks.1 _ ap,(sat _).mpr ((marks.2 _ (marks.1 _ ap)).mp ap)⟩⟩
@@ -89,16 +89,16 @@ theoremₛ Ra_delta_map_d.card_set_l (tu : M.TransitiveSet U)
     transferₛ from tr via map.delta using [xy] reading Formula.satisfies_isTransitive_iff
   · intro x P y Q xy pq cut
     have xx := map.inject.1.input_mem_of_pairMember xy
-    obtain_dep ⟨W,ξ,c,wx,ux,h⟩ := ja_card_bound_l Z oa lx xx
-    obtain_dep ⟨T,tx,pool⟩ := h.card.pool_exists_l Z hw oa lx acc
-    obtain_dep ⟨W',_,ww⟩ := map.inject.1.2.2 W wx
-    obtain_dep ⟨η,_,eq⟩ := map.inject.1.2.2 ξ ux
-    obtain_dep ⟨t,_,ct⟩ := map.inject.1.2.2 c h.card.1
-    obtain_dep ⟨V,vu,tv⟩ := map.inject.1.2.2 T tx
+    haveₛ⟨W,ξ,c,wx,ux,h⟩ := ja_card_bound_l Z oa lx xx
+    haveₛ⟨T,tx,pool⟩ := h.card.pool_exists_l Z hw oa lx acc
+    haveₛ⟨W',_,ww⟩ := map.inject.1.2.2 W wx
+    haveₛ⟨η,_,eq⟩ := map.inject.1.2.2 ξ ux
+    haveₛ⟨t,_,ct⟩ := map.inject.1.2.2 c h.card.1
+    haveₛ⟨V,vu,tv⟩ := map.inject.1.2.2 T tx
     have tr := ja_value_trans_l K lx
     have bound := h.image_l Z map co tr xy ww eq ct
     have old := (h.marks_l Z ⟨α,oa,lx⟩ pool tx cards).mp cut
-    obtain_dep ⟨_,_,_,_,lev,_⟩ := map.passive_l Z hw oa lx tu co ⟨x,xx⟩
+    haveₛ⟨_,_,_,_,lev,_⟩ := map.passive_l Z hw oa lx tu co ⟨x,xx⟩
     apply (bound.marks_l Z lev (pool.image_l Z tr map co ct tv) vu next).mpr
     transferₛ from old via map.delta using [ct,tv,xy,pq,k,ra_card_marks_delta_l] reading ra_card_marks_sat_l
   · intro r _ _ _ _ _ _ _ _ au bv cw dz val

@@ -11,11 +11,11 @@ include Z in
 private theoremₛ rq_stage_l {ω a b} (hw : M.IsOmega ω)
     (aw : M.mem a ω) (bw : M.mem b ω) : ∃ k, M.mem k ω ∧ M.mem a k ∧ M.mem b k := by
   rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare a aw b bw with e | ab | ba
-  · obtain_dep ⟨k,s,kw⟩ := hw.1.2 b bw
+  · haveₛ⟨k,s,kw⟩ := hw.1.2 b bw
     exact ⟨k,kw,(Z.1.eq_of_same_members a b e).symm ▸ s.predecessor_mem,s.predecessor_mem⟩
-  · obtain_dep ⟨k,s,kw⟩ := hw.1.2 b bw
+  · haveₛ⟨k,s,kw⟩ := hw.1.2 b bw
     exact ⟨k,kw,(s a).mpr (.inl ab),s.predecessor_mem⟩
-  · obtain_dep ⟨k,s,kw⟩ := hw.1.2 a aw
+  · haveₛ⟨k,s,kw⟩ := hw.1.2 a aw
     exact ⟨k,kw,s.predecessor_mem,(s b).mpr (.inl ba)⟩
 
 include Z in
@@ -24,10 +24,10 @@ private theoremₛ rq_zip_left_l {k X Y t v b} (zip : Td_zip_d t v b)
   refine ⟨by balance [fn0_function_l] ,fun i a => ⟨?_,?_⟩⟩
   · intro ia
     chaseₛ [fv] at i as ⟨u,_,iu⟩
-    obtain_dep ⟨p,pr⟩ := (I).total a u
+    haveₛ⟨p,pr⟩ := (I).total a u
     exact ⟨p,u,(zip i p).mpr ⟨a,u,ia,iu,pr⟩,pr⟩
   · rintro ⟨p,u,ip,pr⟩
-    obtain_dep ⟨a',u',ia,_,pr'⟩ := (zip i p).mp ip
+    haveₛ⟨a',u',ia,_,pr'⟩ := (zip i p).mp ip
     exact (kpair_injective_l M pr' pr).1 ▸ ia
 
 /-- 先从给定实际字母表分离有限检验树，再识别其全部实际分支。
@@ -44,9 +44,9 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
   obtainₛ R, val := ⟪b ∈ H | Rq_complement_node_d(ω, P, Q, T, U_t, e, θ, J, Λ, b)⟫
   have tree : Tree_d H R := by
     refine ⟨fun b hb => ((val b).mp hb).1,fun b hb a ah ab => ?_⟩
-    obtain_dep ⟨bh,k,kw,x,f,fx,ff,zip,checks⟩ := (val b).mp hb
-    obtain_dep ⟨j,_,bf⟩ := (space b).mp bh
-    obtain_dep ⟨l,lw,af⟩ := (space a).mp ah
+    haveₛ⟨bh,k,kw,x,f,fx,ff,zip,checks⟩ := (val b).mp hb
+    haveₛ⟨j,_,bf⟩ := (space b).mp bh
+    haveₛ⟨l,lw,af⟩ := (space a).mp ah
     haveₛ eq := zip.length_l via [fn0_of_function_l kp bf]
     subst j
     have cut := (ds_restrict_iff_l I af bf.1).mpr ab
@@ -61,9 +61,9 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
       zip.restrict_l Z sc gc cut,checks.restrict_l Z (ow.mem lw) lk xf.1 sf sc gc⟩
   refine ⟨R,tree,val,fun x fx => ⟨?_,?_⟩⟩
   · rintro ⟨b,bf,br,proj⟩
-    obtain_dep ⟨i,j,fi,fj,read⟩ := cl_pair_maps_l Z pair
-    obtain_dep ⟨y,yf,ry⟩ := ZF.fseq_compose_l I Z fi bf
-    obtain_dep ⟨f,ff,rf⟩ := ZF.fseq_compose_l I Z fj bf
+    haveₛ⟨i,j,fi,fj,read⟩ := cl_pair_maps_l Z pair
+    haveₛ⟨y,yf,ry⟩ := ZF.fseq_compose_l I Z fi bf
+    haveₛ⟨f,ff,rf⟩ := ZF.fseq_compose_l I Z fj bf
     have fy := fn0_of_function_l kp yf
     have fg := fn0_of_function_l kp ff
     haveₛ zip := td_zip_of_recode_l via []
@@ -73,8 +73,8 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
     have stage k (kw : M.mem k ω) : ∃ s g, M.IsSetFunctionFromTo I s k ω ∧
         M.IsRestrictionOf I s x k ∧ M.IsRestrictionOf I g f k ∧
         Rq_checks_d ω P Q T U_t e θ J k s g := by
-      obtain_dep ⟨p,pr,cut⟩ := (tree_branch_l I Z hw space bf).mp br k kw
-      obtain_dep ⟨_,l,lw,s,g,fs,fs',pair',checks⟩ := (val p).mp pr
+      haveₛ⟨p,pr,cut⟩ := (tree_branch_l I Z hw space bf).mp br k kw
+      haveₛ⟨_,l,lw,s,g,fs,fs',pair',checks⟩ := (val p).mp pr
       have pf := cut.isSetFunctionFromTo bf (ow.transitive.memberSubset kw)
       haveₛ eq := pair'.length_l via [fn0_of_function_l kp pf]
       subst l
@@ -88,32 +88,32 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
         (cut : M.IsRestrictionOf I s x k) (r : Rq_ready_d ω P Q T U_t e ω x t n U i)
         (ik : M.mem i k)
         (length : ∀ l, Fn0_d l U_t t → M.mem l k) : Rq_ready_d ω P Q T U_t e k s t n U i := by
-      obtain_dep ⟨_,ti,l,_,b,ft,nU,c⟩ := r
+      haveₛ⟨_,ti,l,_,b,ft,nU,c⟩ := r
       exact (rq_ready_cut_l Z (ow.mem kw) xf sf cut).mpr ⟨ik,ti,l,length l ft,b,ft,nU,c⟩
     refine ⟨f,fg,?_,?_⟩
     · intro t n U i r a ia
       have ⟨iw,_,l,lw,_,ft,_,_⟩ := r
-      obtain_dep ⟨k,kw,ik,lk⟩ := rq_stage_l Z hw iw lw
-      obtain_dep ⟨s,g,sf,sc,gc,checks⟩ := stage k kw
+      haveₛ⟨k,kw,ik,lk⟩ := rq_stage_l Z hw iw lw
+      haveₛ⟨s,g,sf,sc,gc,checks⟩ := stage k kw
       have length l' (ft' : Fn0_d l' U_t t) :=
         (fn0_function_l kp ft).2.1.eq Z.1 (fn0_function_l kp ft').2.1 ▸ lk
       balance [checks.1]
     · intro t t' n m U V i j r r' b tt a a' ia ja
       have ⟨iw,_,l,lw,_,ft,_,_⟩ := r
       have ⟨jw,_,l',lw',_,ft',_,_⟩ := r'
-      obtain_dep ⟨k,kw,ik,lk⟩ := rq_stage_l Z hw iw lw
-      obtain_dep ⟨k',kw',jk',lk'⟩ := rq_stage_l Z hw jw lw'
-      obtain_dep ⟨h,hw',kh,kh'⟩ := rq_stage_l Z hw kw kw'
+      haveₛ⟨k,kw,ik,lk⟩ := rq_stage_l Z hw iw lw
+      haveₛ⟨k',kw',jk',lk'⟩ := rq_stage_l Z hw jw lw'
+      haveₛ⟨h,hw',kh,kh'⟩ := rq_stage_l Z hw kw kw'
       have sub := (ow.mem hw').transitive.memberSubset kh
       have sub' := (ow.mem hw').transitive.memberSubset kh'
-      obtain_dep ⟨s,g,sf,sc,gc,checks⟩ := stage h hw'
+      haveₛ⟨s,g,sf,sc,gc,checks⟩ := stage h hw'
       have length u (fu : Fn0_d u U_t t) :=
         (fn0_function_l kp ft).2.1.eq Z.1 (fn0_function_l kp fu).2.1 ▸ sub l lk
       have length' u (fu : Fn0_d u U_t t') :=
         (fn0_function_l kp ft').2.1.eq Z.1 (fn0_function_l kp fu).2.1 ▸ sub' l' lk'
       balance [checks.2]
   · rintro ⟨f,ff,checks⟩
-    obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z pair fx ff
+    haveₛ⟨b,fb,zip⟩ := td_zip_exists_l Z pair fx ff
     have bf := fn0_function_l kp fb
     refine ⟨b,bf,(tree_branch_l I Z hw space bf).mpr ?_,rq_zip_left_l Z zip fx ff⟩
     intro k kw

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerClubTail
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低部的内模型公理与稳定迭代分支
 
@@ -23,13 +24,13 @@ theoremₛ dj_lower_choice_l : (dj_lower_model_l Z).SatisfiesSentence Axioms.cho
   intro A ha hn hd
   rcases ha with ⟨a, X, ⟨oa, lx⟩, ax⟩ | ⟨D, X, U, H, it, rank, ax, ah⟩
   · obtainₛ E, empty := ⟪∅[M]⟫
-    obtain_dep ⟨Y, ly⟩ := ja_value_exists_l K E a
+    haveₛ⟨Y, ly⟩ := ja_value_exists_l K E a
     obtain rfl := jh_value_unique_l K lx (ja_empty_l K empty ly)
-    obtain_dep ⟨C, cx, _, pick⟩ := fillₛ ja_choice_set_l via []
+    haveₛ⟨C, cx, _, pick⟩ := ja_choice_set_l via []
     exact ⟨C, .inl ⟨a, X, ⟨oa, lx⟩, cx⟩, pick⟩
-  · obtain_dep ⟨a, oa, lx⟩ := (it.stage_l Z).level
-    obtain_dep ⟨C, cx, sub, pick⟩ := fillₛ ja_choice_set_l via []
-    obtain_dep ⟨r, V, rd, hv, av⟩ := (ZF.v_unfold_l I Z rank A).mp ah
+  · haveₛ⟨a, oa, lx⟩ := (it.stage_l Z).level
+    haveₛ⟨C, cx, sub, pick⟩ := ja_choice_set_l via []
+    haveₛ⟨r, V, rd, hv, av⟩ := (ZF.v_unfold_l I Z rank A).mp ah
     have cv : M.MemberSubset C V := by
       intro x hx
       balance [v_transitive_l, av] via [sub x hx]

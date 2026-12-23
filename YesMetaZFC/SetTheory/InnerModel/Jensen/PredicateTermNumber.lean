@@ -30,7 +30,7 @@ theoremₛ ja_term_number_l (ob : M.IsOrdinal b) (lb : Ja_value_d A b B)
     delta0 := deltaₛ ra_term_delta_l .. }
   let ρ : Env M 6 := ⟨fun i => [κ,J,p,Q,h,X].get i,fun _ => X⟩
   have sat i y : φ.toBinarySchema.denote ρ i y ↔ Ra_term_d κ J p Q h X i y := readₛ ra_term_sat_l k ..
-  obtain_dep ⟨f,fb,hf,choose⟩ := ja_uniform_l Z ob lb xb kb φ ρ (by rowₛ)
+  haveₛ⟨f,fb,hf,choose⟩ := ja_uniform_l Z ob lb xb kb φ ρ (by rowₛ)
     (fun y yx => (total y yx).imp fun i hit => ⟨hit.1,(sat i y).mpr hit⟩)
   exact ⟨f,fb,fn0_function_l k hf,fun x y i xi yi =>
     ((sat i x).mp (choose x i xi)).unique_l Z pair fn ((sat i y).mp (choose y i yi))⟩

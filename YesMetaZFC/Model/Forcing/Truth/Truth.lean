@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Atomic.Truth
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 Project 公式的内部力迫翻译
 
@@ -173,7 +174,7 @@ include O
 theoremₛ regular_neg_l {P} (h : Lower_d M B R z P) :
     Regular_d M B R z (Neg_d M B R z P) := by
   refine ⟨neg_lower_l O P, fun p _ _ hd q hq hP => ?_⟩
-  obtain_dep ⟨r, hr, hn⟩ := hd q hq
+  haveₛ⟨r, hr, hn⟩ := hd q hq
   exact hn r (below_refl_l O hr.1 hr.2.1) (h q r hq.1 hr hP)
 
 omit O in
@@ -188,8 +189,8 @@ theoremₛ regular_conj_l {P Q}
 theoremₛ mem_force_dense_l {s t p} (hp : M.mem p B)
     (hd : Dense_d M B R z (fun q => Mem_force_d M B R z q s t) p) : Mem_force_d M B R z p s t := by
   refine ⟨hp, fun q hq => ?_⟩
-  obtain_dep ⟨r, hr, _, h⟩ := hd q hq
-  obtain_dep ⟨v, a, b, hv, ha, hvb, he⟩ := h r (below_refl_l O hr.1 hr.2.1)
+  haveₛ⟨r, hr, _, h⟩ := hd q hq
+  haveₛ⟨v, a, b, hv, ha, hvb, he⟩ := h r (below_refl_l O hr.1 hr.2.1)
   exact_pack ⟨v, a, b, below_trans_l O hq.1 hv hr, ha, hvb, he⟩
 
 theoremₛ regular_mem_l (s t : M.Domain) :
@@ -237,9 +238,9 @@ theoremₛ eval_conj_l {P Q} {A C}
   · rintro ⟨p, hp, hP, hQ⟩
     balance [h.2.mp, k.2.mp]
   · rintro ⟨hA, hC⟩
-    obtain_dep ⟨p, hp, hP⟩ := h.2.mpr hA
-    obtain_dep ⟨q, hq, hQ⟩ := k.2.mpr hC
-    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    haveₛ⟨p, hp, hP⟩ := h.2.mpr hA
+    haveₛ⟨q, hq, hQ⟩ := k.2.mpr hC
+    haveₛ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     have hr' := hU.proper r hr
     exact_pack ⟨r, hr, h.1.1 p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ hP,
       k.1.1 q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hQ⟩
@@ -261,13 +262,13 @@ theoremₛ eval_all_sep_l (ext sep)
     · intro hQ
       apply Classical.byContradiction
       intro hn
-      obtain_dep ⟨p, hp, hnP⟩ := (generic_decide_sep_l O ext sep hU hD).elim (False.elim ∘ hn) id
-      obtain_dep ⟨q, hq, x, hx, hnX⟩ := generic_pick_sep_l sep hU hC hp (fun q hq =>
+      haveₛ⟨p, hp, hnP⟩ := (generic_decide_sep_l O ext sep hU hD).elim (False.elim ∘ hn) id
+      haveₛ⟨q, hq, x, hx, hnX⟩ := generic_pick_sep_l sep hU hC hp (fun q hq =>
         Classical.byContradiction fun hnC => hnP q hq fun x hx =>
           (h x hx).1.2 q hq.1 hq.2.1 fun r hr => Classical.byContradiction fun hnX =>
             hnC ⟨r, hr, x, hx, fun s hs hP => hnX ⟨s, hs, hP⟩⟩)
-      obtain_dep ⟨r, hr, hP⟩ := (h x hx).2.mpr (hQ x hx)
-      obtain_dep ⟨s, hs, hsq, hsr⟩ := hU.directed q r hq hr
+      haveₛ⟨r, hr, hP⟩ := (h x hx).2.mpr (hQ x hx)
+      haveₛ⟨s, hs, hsq, hsr⟩ := hU.directed q r hq hr
       have hs' := hU.proper s hs
       exact hnX s ⟨hs'.1, hs'.2, hsq⟩
         ((h x hx).1.1 r s (hU.proper r hr).1 ⟨hs'.1, hs'.2, hsr⟩ hP)
@@ -294,7 +295,7 @@ variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop
 
 theoremₛ defined_congr_l {P Q} (h : Defined_d M P) (e : ∀ p, P p ↔ Q p) :
     Defined_d M Q := by
-  obtain_dep ⟨n, φ, ρ, hφ⟩ := h
+  haveₛ⟨n, φ, ρ, hφ⟩ := h
   exact ⟨n, φ, ρ, fun p => (hφ p).trans (e p)⟩
 
 section
@@ -376,10 +377,10 @@ private theoremₛ code_eval_all_l {n} {C : Formula 1 (n + 5)} {ρ : Env M n} {Q
     exact ⟨fun hQ => ⟨x, hx, hQ⟩, fun ⟨y, hy, hQ⟩ =>
       (show y = x from rd.unique hy hx) ▸ hQ⟩
   exact eval_congr_l hall ⟨fun h x => by
-    obtain_dep ⟨t, ht, hx⟩ := rd.cover x
-    obtain_dep ⟨y, hy, hQ⟩ := h t ht
+    haveₛ⟨t, ht, hx⟩ := rd.cover x
+    haveₛ⟨y, hy, hQ⟩ := h t ht
     balance [rd.unique] ,
-   fun h t ht => by obtain_dep ⟨x, hx⟩ := rd.value t ht; exact ⟨x, hx, h x⟩⟩
+   fun h t ht => by haveₛ⟨x, hx⟩ := rd.value t ht; exact ⟨x, hx, h x⟩⟩
 
 omit sep hU in
 private theoremₛ code_eval_mem_l {n} (s t : Term n) {ρ} {η}
@@ -490,10 +491,10 @@ theoremₛ val_formula_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep
   let rd : Name_read_d (B := B) (R := R) (z := z) (U := U) (E := E)
       (fun t x => Val_d M B U t x.val) := {
     value t ht := by
-      obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
+      haveₛ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
       exact ⟨⟨x,(names x).mpr ⟨t,hx⟩⟩,hx⟩
     cover x := by
-      obtain_dep ⟨t, hx⟩ := (names x.val).mp x.property
+      haveₛ⟨t, hx⟩ := (names x.val).mp x.property
       exact ⟨t, hx.elim fun _ h => h.1.1, hx⟩
     unique hx hy := Subtype.ext (val_unique_l hx hy)
     mem_truth := val_mem_forcing_l O kp sep g

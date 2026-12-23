@@ -23,11 +23,11 @@ theoremₛ Dj_hull_map_d.fix_relation_l (h : Dj_hull_map_d k ω μ δ κ B j Φ)
     (hi : ∃ x, Rd_entry_d x i j) (hr : ∃ y, Rd_entry_d y R j) :
     M.mem i κ ∧ Rd_entry_d R R j := by
   have m := h.toLr_map_d
-  obtain_dep ⟨x,xi⟩ := hi
+  haveₛ⟨x,xi⟩ := hi
   have xk := (m.mem_l Z hw xi h.move).mpr id'
   have ik : M.mem i κ := m.unique_l (h.fixed x xk) xi ▸ xk
-  obtain_dep ⟨y,yr⟩ := hr
-  obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
+  haveₛ⟨y,yr⟩ := hr
+  haveₛ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have eq := map.relation_preimage_l Z hw m.trans tr src dst (h.fixed i ik)
     (fun a ai => h.fixed a (h.limit.1.transitive i ik a ai)) yr rel
   balance via []
@@ -39,13 +39,13 @@ theoremₛ lr_predicate_map_l {a b} (m : Lr_map_d k ω B j Φ) (ab : Rd_entry_d 
   let N := rt_model_l B m.ne_l
   let r : N.Domain := ⟨R,m.src_l rr⟩
   let u : N.Domain := ⟨a,m.src_l ab⟩
-  obtain_dep ⟨L,lev⟩ := ja_value_exists_l m.native r u
+  haveₛ⟨L,lev⟩ := ja_value_exists_l m.native r u
   have raw : Ja_value_d R a L.val := Ja_value_d.image_l (M := N) (N := M) Subtype.val
     (fun _ _ h => Subtype.ext h) (rt_model_full_l m.trans m.ne_l) (A := r) (a := u) (Y := L) lev
   obtain rfl := ja_value_unique_l K level raw
-  obtain_dep ⟨Y,ly⟩ := m.value_l L.property
+  haveₛ⟨Y,ly⟩ := m.value_l L.property
   let ρ : Env N 3 := ⟨Fin.cases r (Fin.cases u (fun _ => L)),fun _ => r⟩
-  obtain_dep ⟨_,_,_,V,_,tr,src,dst,map,_⟩ := m.graph
+  haveₛ⟨_,_,_,V,_,tr,src,dst,map,_⟩ := m.graph
   let v : Nonempty {x // M.mem x V} := ⟨⟨P,map.1.1.output_mem_of_pairMember rr⟩⟩
   let T := rt_model_l V v
   let p : T.Domain := ⟨P,map.1.1.output_mem_of_pairMember rr⟩

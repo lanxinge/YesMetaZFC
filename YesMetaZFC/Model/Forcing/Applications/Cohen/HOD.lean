@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Flip
 import YesMetaZFC.Model.Forcing.Homogeneous.HOD
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Homogeneous
 /-! # 任意添加量 Cohen 力迫的弱齐性
@@ -21,16 +22,16 @@ theoremₛ fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
   have hpf := (hB p).mp hp
   have hqf := (hB q).mp hq
   obtainₛ S, hs := ⟪a ∈ X | ∃ b c, entry_sat_l(a, b, p) ∧ entry_sat_l(a, c, q) ∧ b ≠ c⟫
-  obtain_dep ⟨F, hF, hf⟩ := fn_flip_l hZF hY hB hR S
-  obtain_dep ⟨s, hsf, hsn⟩ := cflip_exists_l hZF hY hpf S
+  haveₛ⟨F, hF, hf⟩ := fn_flip_l hZF hY hB hR S
+  haveₛ⟨s, hsf, hsn⟩ := cflip_exists_l hZF hY hpf S
   have hps := (hf p s).mpr ⟨hp, hsf⟩
   have agree : Agree_d I s q := by
     intro a b c hab hac
-    obtain_dep ⟨d, had, hdb⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hsf a b).mp hab
+    haveₛ⟨d, had, hdb⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hsf a b).mp hab
     have haX := (hpf.1.2 a d had).1
     have hcY := (hqf.1.2 a c hac).2
     have neq (haS : M.mem a S) : d ≠ c := by
-      obtain_dep ⟨_, v, w, hav, haw, hvw⟩ := (hs a).mp haS
+      haveₛ⟨_, v, w, hav, haw, hvw⟩ := (hs a).mp haS
       have hdv := hpf.1.1.2 a d v had hav
       have hcw := hqf.1.1.2 a c w hac haw
       exact fun h => hvw (hdv.symm.trans (h.trans hcw))
@@ -44,21 +45,21 @@ theoremₛ fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
     · classical
       have hdc : d = c := Classical.byContradiction (fun hn => haS ((hs a).mpr ⟨haX, d, c, had, hac, hn⟩))
       exact hb.trans hdc
-  obtain_dep ⟨r, hr, hrs, hrq⟩ := fillₛ ZF.fn_union_l via []
+  haveₛ⟨r, hr, hrs, hrq⟩ := ZF.fn_union_l via []
   have hrB := (hB r).mpr hr
   exact_pack ⟨F, s, hF, hps, r,
     ⟨hrB, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hrB),
       (hR r s).mpr ⟨hrB, (hB s).mpr hsn, hrs⟩⟩, (hR r q).mpr ⟨hrB, hq, hrq⟩⟩
 
 theoremₛ cohen_whom_l {κ B R} (h : Cohen_spec_d I κ B R) : Whom_d M B R B := by
-  obtain_dep ⟨_, _, _, _, _, hω, _, _, hY, _, hB, _, hR⟩ := h
+  haveₛ⟨_, _, _, _, _, hω, _, _, hY, _, hB, _, hR⟩ := h
   balance [fn_whom_l]
 
 /-- Cohen 呈现直接给出内部条件序；载体自身充当不在载体中的零标记。 -/
 theoremₛ cohen_cond_order_l .. (h) : Cond_order_d M B R B := by
   have hp := (cohen_spec_top_l I hZF h).1
   refine ⟨hp.1, hp.2, fun p _ hpb => ?_⟩
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, hR⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, hR⟩ := h
   exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) B ((hR p B).mp hpb).2.1)
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -101,7 +102,7 @@ theoremₛ cohen_od_recovery_l .. {U}
         ∃ Y, Od_d Y ∧ e Y = X := by
   let O := cohen_cond_order_l hZF h
   obtainₛ b from hU.inhabited
-  obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
   balance [whom_od_ordinal_subset_l, cohen_whom_l] via [cohen_presentation_od_l hZF hκ h]
 
 end YesMetaZFC.Model.Forcing.Internal

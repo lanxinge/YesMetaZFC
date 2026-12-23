@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.FullTowerValue
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原始全塔商的实际有界代表集
 
@@ -22,18 +23,18 @@ theoremₛ ft_bounded_representative_l {r s} {B}
     (bound : ∀ a y x, M.PairMember I a y r.graph → M.mem x y → M.mem x B)
     (member : Ft_mem_d I s r) : ∃ t : Ft_rep_m I G,
       Ft_eq_d I s t ∧ M.IsSetFunctionFromTo I t.graph t.condition B := by
-  obtain_dep ⟨q, hq, qs, _, truth⟩ := member
+  haveₛ⟨q, hq, qs, _, truth⟩ := member
   letₛ Y := ⟪⋃q⟫
-  obtain_dep ⟨f, hf, graph⟩ := ft_eval_function_l I hZF
+  haveₛ⟨f, hf, graph⟩ := ft_eval_function_l I hZF
     (fun z hz => by
-      obtain_dep ⟨x, _, hx, _, _⟩ := truth z hz
+      haveₛ⟨x, _, hx, _, _⟩ := truth z hz
       exact ⟨x, hx⟩)
     (fun z x hz hx => by
-      obtain_dep ⟨v, w, hv, ⟨a, _, haw⟩, hvw⟩ := truth z hz
+      haveₛ⟨v, w, hv, ⟨a, _, haw⟩, hvw⟩ := truth z hz
       exact s.eval_unique_l I hZF.1 hv hx ▸ bound a w v haw hvw)
   let t : Ft_rep_m I G := ⟨q, Y, hY, f, hf.1, hf.2.1, hq⟩
   refine ⟨t, ⟨q, hq, qs, ft_le_refl_l hY, fun z hz => ?_⟩, hf⟩
-  obtain_dep ⟨x, _, hx, _, _⟩ := truth z hz
+  haveₛ⟨x, _, hx, _, _⟩ := truth z hz
   have cap : Sp_inter_d Y z z := fun x =>
     ⟨fun hx => ⟨hx, (hY x).mpr ⟨z, hz, hx⟩⟩, And.left⟩
   exact ⟨x, x, hx, ⟨z, cap, (graph z x).mpr ⟨hz, hx⟩⟩, rfl⟩
@@ -57,11 +58,11 @@ theoremₛ ft_predecessor_pool_l (r : Ft_rep_m I G) : ∃ B H,
     · rintro ⟨a, y, edge, hxy⟩
       exact ⟨y, (range y).mpr ⟨a, edge⟩, hxy⟩
   refine ⟨B, H, read, fun s member => ?_⟩
-  obtain_dep ⟨t, eq, hf⟩ := ft_bounded_representative_l hZF
+  haveₛ⟨t, eq, hf⟩ := ft_bounded_representative_l hZF
     (fun a y x edge hxy => (read x).mpr ⟨a, y, edge, hxy⟩) member
   refine ⟨t, eq, (power t.graph).mpr ?_, hf⟩
   intro p hp
-  obtain_dep ⟨z, x, code⟩ := hf.1.1 p hp
+  haveₛ⟨z, x, code⟩ := hf.1.1 p hp
   have edge : M.PairMember I z x t.graph := ⟨p, code, hp⟩
   exact (product p).mpr ⟨z,
     (unionP z).mpr ⟨t.condition, (generic.proper t.condition t.generic).1,
@@ -74,10 +75,10 @@ theoremₛ ft_setlike_l (q : Ft_raw_m hZF order generic) : ∃ H, ∀ p,
     ft_member_d hZF order generic p q → ∃ t : Ft_rep_m I G,
       M.mem t.graph H ∧ ft_class_l hZF order generic t = p := by
   refine Quotient.inductionOn q (fun r => ?_)
-  obtain_dep ⟨_, H, _, cover⟩ := ft_predecessor_pool_l hZF generic r
+  haveₛ⟨_, H, _, cover⟩ := ft_predecessor_pool_l hZF generic r
   refine ⟨H, fun p => ?_⟩
   refine Quotient.inductionOn p (fun s member => ?_)
-  obtain_dep ⟨t, eq, ht, _⟩ := cover s member
+  haveₛ⟨t, eq, ht, _⟩ := cover s member
   exact ⟨t, ht, ((ft_class_eq_l hZF order generic s t).mpr eq).symm⟩
 
 end YesMetaZFC.SetTheory.Stationary

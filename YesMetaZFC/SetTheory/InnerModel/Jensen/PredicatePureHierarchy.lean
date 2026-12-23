@@ -20,7 +20,7 @@ theoremₛ unfold_l (h : Rth_level_d l ω c X θ n D ρ) :
       ((Num_d 0 n ∧ Rth_base_d l ω c X θ D) ∨
         ∃ m, M.mem m n ∧ ∃ A σ, M.SuccessorOf n m ∧ Rth_level_d l ω c X θ m A σ ∧
           Rth_next_d l ω c X θ A σ D) := by
-  obtain_dep ⟨F,hist,row⟩ := h
+  haveₛ⟨F,hist,row⟩ := h
   obtain ⟨nw,pr,step⟩ := hist n D ρ row
   refine ⟨nw,pr,step.imp_right ?_⟩
   balance via []
@@ -61,9 +61,9 @@ theoremₛ rth_level_exists_l (c X : M.Domain) :
   · obtainₛ B,read := ⟪n ∈ ω | ∃ D r, Rth_level_d(ω,c,X,θ,n,D,r)⟫
     exact ⟨B,read⟩
   · intro e empty
-    obtain_dep ⟨D,base⟩ := rth_base_l Z ω c X θ
-    obtain_dep ⟨ρ,pr⟩ := rth_project_l Z ot X D
-    obtain_dep ⟨w,tag⟩ := pc_triple_exists_l k e D ρ
+    haveₛ⟨D,base⟩ := rth_base_l Z ω c X θ
+    haveₛ⟨ρ,pr⟩ := rth_project_l Z ot X D
+    haveₛ⟨w,tag⟩ := pc_triple_exists_l k e D ρ
     obtainₛ F,one := ⟪{w,w}⟫
     refine ⟨D,ρ,F,?_,w,(one w).mpr (.inl rfl),tag⟩
     rintro n T s ⟨u,uf,code⟩
@@ -71,14 +71,14 @@ theoremₛ rth_level_exists_l (c X : M.Domain) :
     obtain ⟨rfl,rfl,rfl⟩ := code.unique_l tag
     exact ⟨hw.empty_mem_l Z.1 empty,pr,.inl ⟨empty,base⟩⟩
   · rintro i iw ⟨A,σ,F,hist,row⟩ j ij
-    obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
+    haveₛ⟨j',ij',jw⟩ := hw.1.2 i iw
     have jw : M.mem j ω := ij'.eq Z.1 ij ▸ jw
-    obtain_dep ⟨D,next⟩ := rth_next_l Z ω c X θ A σ
-    obtain_dep ⟨ρ,pr⟩ := rth_project_l Z ot X D
-    obtain_dep ⟨w,tag⟩ := pc_triple_exists_l k j D ρ
+    haveₛ⟨D,next⟩ := rth_next_l Z ω c X θ A σ
+    haveₛ⟨ρ,pr⟩ := rth_project_l Z ot X D
+    haveₛ⟨w,tag⟩ := pc_triple_exists_l k j D ρ
     obtainₛ B,ins := ⟪F ∪ {w}⟫
     have lift {n T s} (h : Rth_at_d F n T s) : Rth_at_d B n T s := by
-      obtain_dep ⟨u,uf,code⟩ := h
+      haveₛ⟨u,uf,code⟩ := h
       exact ⟨u,(ins u).mpr (.inl uf),code⟩
     refine ⟨D,ρ,B,?_,w,(ins w).mpr (.inr rfl),tag⟩
     rintro n T s ⟨u,ub,code⟩
@@ -104,8 +104,8 @@ theoremₛ Rth_level_d.unique_l (h : Rth_level_d k ω c X θ n D ρ)
   · intro e empty A B _ _ a b
     exact finish a b (Z.1.eq_of_same_members A B fun w => (a.zero_l empty w).trans (b.zero_l empty w).symm)
   · intro i _ ih j ij A B _ _ a b
-    obtain_dep ⟨_,_,u,f⟩ := a.prev_l hw ij
-    obtain_dep ⟨_,_,v,g⟩ := b.prev_l hw ij
+    haveₛ⟨_,_,u,f⟩ := a.prev_l hw ij
+    haveₛ⟨_,_,v,g⟩ := b.prev_l hw ij
     obtain ⟨rfl,rfl⟩ := ih _ _ _ _ u v
     exact finish a b (Z.1.eq_of_same_members A B fun w => (f w).trans (g w).symm)
 

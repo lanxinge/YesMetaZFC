@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CountableStageImage
 import YesMetaZFC.SetTheory.Stationary.CountableCarrierFamily
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Overview
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 扩张内低塔代表像系统的实际定向极限
 
@@ -29,12 +30,12 @@ theoremₛ fe_stage_family_l (hE : E.Models ZF) {A C q J D F}
   obtainₛ (point) T, table, graph := ⟪i ∈ J ↦ X ∈ B | read(i, X)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨Q,_,edge⟩ := fn.2.1 i hi
-    obtain_dep ⟨X,stage⟩ := fe_stage_exists_l hE quot V Q
+    haveₛ⟨Q,_,edge⟩ := fn.2.1 i hi
+    haveₛ⟨X,stage⟩ := fe_stage_exists_l hE quot V Q
     refine ⟨X, ?_, ⟨Q,edge,stage⟩, ?_⟩
     · balance [Iff.mpr, power, stage.subset_l]
     · intro Y hy
-      obtain_dep ⟨Q',edge',stage'⟩ := hy
+      haveₛ⟨Q',edge',stage'⟩ := hy
       obtain rfl := (fn0_function_l (ZF.modelsKP hE) fn).1.2 i Q' Q edge' edge
       exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)
   refine ⟨B,T,power,by balance [fn0_of_function_l] ,fun i X => (graph i X).trans ?_⟩
@@ -70,25 +71,25 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
           (Rd_entry_d a b S ↔ i = j ∧ Rd_entry_d x y R)) ∧
         ∀ a B x, Rd_entry_d a B π → Rd_entry_d a x l → Rd_entry_d B x k := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨B,F,power,table,read⟩ := ct_family_exists_l I hZF fn rank bound
+  haveₛ⟨B,F,power,table,read⟩ := ct_family_exists_l I hZF fn rank bound
   have mapped := (fe_fn_image_l hZF.1 hE.1 e inj full ω B F).mp (fn0_of_function_l (ZF.modelsKP hZF) table)
-  obtain_dep ⟨D,T,powerC,tableT,readT⟩ := fe_stage_family_l hE quot.function mapped (e V)
+  haveₛ⟨D,T,powerC,tableT,readT⟩ := fe_stage_family_l hE quot.function mapped (e V)
   obtainₛ J, range := ⟪ranₛ(T)⟫ via fn0_function_l (ZF.modelsKP hE) tableT
   have decode Y (hY : E.mem Y J) : ∃ i Q δ W, Rd_entry_d i Q F ∧ Rd_entry_d i δ η ∧ V_d I δ W ∧
       Ct_carrier_d I ω W Q ∧ Fe_stage_d (e V) A q (e Q) Y := by
-    obtain_dep ⟨j,edge⟩ := (range Y).mp hY
-    obtain_dep ⟨Q,qe,stage⟩ := (readT j Y).mp edge
-    obtain_dep ⟨i,Q',edge',_,rfl⟩ := (image_entries_l e full table.1.1 j Q).mp qe
+    haveₛ⟨j,edge⟩ := (range Y).mp hY
+    haveₛ⟨Q,qe,stage⟩ := (readT j Y).mp edge
+    haveₛ⟨i,Q',edge',_,rfl⟩ := (image_entries_l e full table.1.1 j Q).mp qe
     balance via [(read i Q').mp edge']
   have sub : ∀ Y, E.mem Y J → E.MemberSubset Y C := by
     intro Y hY
-    obtain_dep ⟨_,_,_,_,_,_,_,_,stage⟩ := decode Y hY
+    haveₛ⟨_,_,_,_,_,_,_,_,stage⟩ := decode Y hY
     exact stage.subset_l quot.function
   have directed : ∀ Y Z, E.mem Y J → E.mem Z J →
       ∃ W, E.mem W J ∧ E.MemberSubset Y W ∧ E.MemberSubset Z W := by
     intro Y Z hY hZ
-    obtain_dep ⟨i,Q,δ,W,_,eδ,rankW,small,sy⟩ := decode Y hY
-    obtain_dep ⟨j,Q',ε,W',_,eε,rankW',large,sz⟩ := decode Z hZ
+    haveₛ⟨i,Q,δ,W,_,eδ,rankW,small,sy⟩ := decode Y hY
+    haveₛ⟨j,Q',ε,W',_,eε,rankW',large,sz⟩ := decode Z hZ
     have imageSub {Q Q' : M.Domain} (sub : M.MemberSubset Q Q') : E.MemberSubset (e Q) (e Q') := by
       intro x hx
       balance via [(full Q x).mp hx]
@@ -99,9 +100,9 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
     · exact ⟨Z,hZ,compare ((v_ordinal_l I rankW').transitive δ lt),fun _ h => h⟩
     · exact ⟨Y,hY,(fun _ h => h),sz.mono_l sy (imageSub
         (large.mono_l I small (ZF.v_mono_l I hZF rankW' rankW ((v_ordinal_l I rankW).transitive ε gt))))⟩
-  obtain_dep ⟨O,X,p,H,S,π,N,Rₙ,k,system,_,limit,wf,map,ordered,labelled,onto,l,lf,lp,lt,lr,comm⟩ :=
-    (fillₛ di_union_l via [iso.well_founded_l (ZF.modelsKP hE)])
-  obtain_dep ⟨k',embedding,law,relation,unique⟩ := di_factor_embedding_l hE system limit lf (by
+  haveₛ⟨O,X,p,H,S,π,N,Rₙ,k,system,_,limit,wf,map,ordered,labelled,onto,l,lf,lp,lt,lr,comm⟩ :=
+    di_union_l via [iso.well_founded_l (ZF.modelsKP hE)]
+  haveₛ⟨k',embedding,law,relation,unique⟩ := di_factor_embedding_l hE system limit lf (by
     chaseₛ [system.index.2, hE]) (by
       intro a b i x y hai hbi hax hby
       exact ⟨⟨fun eq => (fn0_function_l (ZF.modelsKP hE) lf).1.2 b x y (eq ▸ hax) hby,

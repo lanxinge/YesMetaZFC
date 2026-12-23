@@ -24,9 +24,9 @@ theoremₛ common_cardinal_l (hZF : M.Models ZF) {ω κ a b}
     · exact ⟨b, hb, (he ▸ fun _ h => h), fun _ h => h⟩
     · exact ⟨b, hb, (hκ.mem hb).transitive.memberSubset hab, fun _ h => h⟩
     · exact ⟨a, ha, fun _ h => h, (hκ.mem ha).transitive.memberSubset hba⟩
-  obtain_dep ⟨c, hc, hac, hbc⟩ := merge ha hb
-  obtain_dep ⟨d, hd, hcd, hωd⟩ := merge hc hωκ
-  obtain_dep ⟨ν, hν, _⟩ := ordinalCardinal_existsUnique hZF I (hκ.mem hd)
+  haveₛ⟨c, hc, hac, hbc⟩ := merge ha hb
+  haveₛ⟨d, hd, hcd, hωd⟩ := merge hc hωκ
+  haveₛ⟨ν, hν, _⟩ := ordinalCardinal_existsUnique hZF I (hκ.mem hd)
   have hνκ : M.mem ν κ := by
     rcases KP.ordinal_trichotomy_l (modelsKP hZF) hν.1.1 (hκ.mem hd) with he | hνd | hdν
     · exact he.symm ▸ hd
@@ -45,9 +45,9 @@ theoremₛ small_subset_bounded_l (hZF) {κ cf Y μ}
   obtainₛ G from hy
   obtainₛ Q from hcf.hasCofinalSequence
   obtainₛ a from hQ.isLimitOrdinal.2.1
-  obtain_dep ⟨F, hF, hf⟩ := injection_retract_l I hZF hG hY ha
+  haveₛ⟨F, hF, hf⟩ := injection_retract_l I hZF hG hY ha
   letₛ D := ⟪ranₛ(F)⟫
-  obtain_dep ⟨b, hb, hDb⟩ := (hcf.range_bounded_of_domain_mem hZF I hμ hF hD).exists_bound
+  haveₛ⟨b, hb, hDb⟩ := (hcf.range_bounded_of_domain_mem hZF I hμ hF hD).exists_bound
   refine ⟨hQ.isLimitOrdinal.1, hY, b, hb, fun y hy => ?_⟩
   chaseₛ [hG] at y as ⟨i, _, hiy⟩
   exact hDb y ((hD y).mpr ⟨i, hf y i hiy⟩)

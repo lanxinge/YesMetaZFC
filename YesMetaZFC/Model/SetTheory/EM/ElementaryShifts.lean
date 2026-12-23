@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.EM.ElementaryTruth
 import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由单点移动得到全元数不可分辨性
 
@@ -37,7 +38,7 @@ private theoremₛ move_l {b i x y} (step : M.SuccessorOf b i) (in' : M.mem i n)
     (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) (xy : M.mem x y) :
     ∃ g v, Smap_d I ω c c X X g ∧ Rd_entry_d u u g ∧ (∀ z, M.mem z B → Rd_entry_d z z g) ∧
       Fn0_d n H v ∧ M.IsIncreasingOrdinalSequence I v n ∧ Smap_assign_d I n g s v ∧ Mc_after_d n i v t := by
-  obtain_dep ⟨g, map, move, uu, fix, out⟩ := h x y (fs.bound_l ix).2 (ft.bound_l iy).2 xy
+  haveₛ⟨g, map, move, uu, fix, out⟩ := h x y (fs.bound_l ix).2 (ft.bound_l iy).2 xy
   obtainₛ v, fv, comp := ⟪g ∘ s⟫ via (fn0_function_l k (fs.mono_target_l hx)), map.1.1
   have on' := is'.1.1.1
   have keep j z (jz : Rd_entry_d j z s) (ne : j ≠ i) : Rd_entry_d z z g := by
@@ -51,11 +52,11 @@ private theoremₛ move_l {b i x y} (step : M.SuccessorOf b i) (in' : M.mem i n)
       rcases (step j).mp hj with lt | eq
       · exact KP.mem_irrefl_d k j ((on'.mem jn).transitive i ij j lt)
       · exact KP.mem_irrefl_d k i ((eq i).mp ij)
-    obtain_dep ⟨w, _, jw⟩ := ft.2.1 j jn
+    haveₛ⟨w, _, jw⟩ := ft.2.1 j jn
     exact .inr ((same j jn jb z w jz jw).symm ▸ it.2 i in' j jn ij y w iy jw)
   have range j z (jz : Rd_entry_d j z v) :
       (j = i ∧ z = y) ∨ (j ≠ i ∧ Rd_entry_d j z s) := by
-    obtain_dep ⟨_, w, jw, wz⟩ := (comp j z).mp jz
+    haveₛ⟨_, w, jw, wz⟩ := (comp j z).mp jz
     by_cases eq : j = i
     · subst j
       obtain rfl := (fn0_function_l k fs).1.2 i w x jw ix
@@ -67,8 +68,8 @@ private theoremₛ move_l {b i x y} (step : M.SuccessorOf b i) (in' : M.mem i n)
     fun _ _ z jz => ord z (bound.bound_l jz).2⟩, ?_⟩,
     fun j jn w z jw wz => (comp j z).mpr ⟨jn, w, jw, wz⟩, ?_⟩
   · intro j jn l ln jl z w jz lw
-    obtain_dep ⟨_, r, jr, rz⟩ := (comp j z).mp jz
-    obtain_dep ⟨_, q, lq, qw⟩ := (comp l w).mp lw
+    haveₛ⟨_, r, jr, rz⟩ := (comp j z).mp jz
+    haveₛ⟨_, q, lq, qw⟩ := (comp l w).mp lw
     balance [map.member_l, is'.2]
   · intro j jn ji z w jz jw
     rcases range j z jz with ⟨rfl, rfl⟩ | ⟨ne, hit⟩
@@ -98,20 +99,19 @@ theoremₛ indiscernible_l : Mc_indiscernible_d I ω c X B u H := by
   rcases omega_cases_l k hw bw with empty | ⟨i, hi, step⟩
   · have eq := fv.ext_l Z.1 fw (by
       intro j jn
-      obtain_dep ⟨x, _, jx⟩ := fv.2.1 j jn
-      obtain_dep ⟨y, _, jy⟩ := fw.2.1 j jn
+      haveₛ⟨x, _, jx⟩ := fv.2.1 j jn
+      haveₛ⟨y, _, jy⟩ := fw.2.1 j jn
       exact ⟨x, jx, (same j jn (empty j) x y jx jy).symm ▸ jy⟩)
     balance [eq]
   have inn := bn i step.predecessor_mem
   have prev := (sat i).mp (ih i step.predecessor_mem) hi (iv.1.1.1.transitive i inn)
-  obtain_dep ⟨x, xh, ix⟩ := fv.2.1 i inn
-  obtain_dep ⟨y, yh, iy⟩ := fw.2.1 i inn
+  haveₛ⟨x, xh, ix⟩ := fv.2.1 i inn
+  haveₛ⟨y, yh, iy⟩ := fw.2.1 i inn
   have raise' {v w x y} (fv : Fn0_d n H v) (fw : Fn0_d n H w)
       (iv : M.IsIncreasingOrdinalSequence I v n) (iw : M.IsIncreasingOrdinalSequence I w n)
       (same : Mc_after_d n b v w) (ix : Rd_entry_d i x v) (iy : Rd_entry_d i y w) (xy : M.mem x y) :
       Mc_truth_d I ω c X B u n a p v ↔ Mc_truth_d I ω c X B u n a p w := by
-    obtain_dep ⟨g, q, map, uu, fix, fq, iq, comp, tail⟩ :=
-      (fillₛ h.move_l via [])
+    haveₛ⟨g, q, map, uu, fix, fq, iq, comp, tail⟩ := h.move_l via []
     exact (map.mc_truth_l I Z hw fix uu hn hm (fn0_function_l k hp)
       (fn0_function_l k (fv.mono_target_l hx)) (fn0_function_l k (fq.mono_target_l hx)) comp ha).trans
         (prev q w fq fw iq iw tail)

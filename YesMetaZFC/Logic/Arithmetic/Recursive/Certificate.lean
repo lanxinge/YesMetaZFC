@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用原始递归证书表示可枚举关系和可计算函数 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive
@@ -20,21 +21,21 @@ namespace Ce_d
 variable {P Q : Nat → Prop}
 
 theoremₛ congr_m (h : Ce_d P) (e : ∀ x, P x ↔ Q x) : Ce_d Q := by
-  obtain_dep ⟨v, hv, s⟩ := h
+  haveₛ⟨v, hv, s⟩ := h
   exact ⟨v, hv, fun x => (e x).symm.trans (s x)⟩
 
 theoremₛ prim_m {v} (h : primitive_l v) (e : ∀ x, P x ↔ v x = 1) : Ce_d P :=
   ⟨fun x => v (fst_l x), .comp h .left, fun x => (e x).trans (by simp)⟩
 
 theoremₛ pre_m (h) {f} (hf : primitive_l f) : Ce_d (fun x => P (f x)) := by
-  obtain_dep ⟨v, hv, s⟩ := h
+  haveₛ⟨v, hv, s⟩ := h
   refine ⟨fun x => v (pair_l (f (fst_l x)) (snd_l x)), .comp hv (.pair (.comp hf .left) .right), ?_⟩
   intro x
   simpa only [fst_pair_l, snd_pair_l] using s (f x)
 
 theoremₛ and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
-  obtain_dep ⟨v, hv, s⟩ := hP
-  obtain_dep ⟨w, hw, t⟩ := hQ
+  haveₛ⟨v, hv, s⟩ := hP
+  haveₛ⟨w, hw, t⟩ := hQ
   refine ⟨fun x => v (pair_l (fst_l x) (fst_l (snd_l x))) * w (pair_l (fst_l x) (snd_l (snd_l x))),
     primitive_l.mul_m (.comp hv (.pair .left (primitive_l.fst_m .right)))
       (.comp hw (.pair .left (primitive_l.snd_m .right))), ?_⟩
@@ -44,7 +45,7 @@ theoremₛ and_m (hP : Ce_d P) (hQ : Ce_d Q) : Ce_d (fun x => P x ∧ Q x) := by
     fun ⟨c, ha, hb⟩ => ⟨⟨fst_l c, ha⟩, ⟨snd_l c, hb⟩⟩⟩
 
 theoremₛ ex_m (h) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
-  obtain_dep ⟨v, hv, s⟩ := h
+  haveₛ⟨v, hv, s⟩ := h
   refine ⟨fun x => v (pair_l (pair_l (fst_l x) (fst_l (snd_l x))) (snd_l (snd_l x))),
     .comp hv (.pair (.pair .left (primitive_l.fst_m .right)) (primitive_l.snd_m .right)), ?_⟩
   intro x
@@ -55,7 +56,7 @@ theoremₛ ex_m (h) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
 /-- 各个实例的证书按索引打包，原始递归地逐项检查。 -/
 theoremₛ all_m (h) {b} (hb : primitive_l b) :
     Ce_d (fun x => ∀ j < b x, P (pair_l x j)) := by
-  obtain_dep ⟨v, hv, s⟩ := h
+  haveₛ⟨v, hv, s⟩ := h
   let check (z : Nat) := v (pair_l (pair_l (fst_l (fst_l z)) (snd_l z))
     (entry_l (snd_l (fst_l z)) (snd_l z)))
   have hc : primitive_l check := .comp hv (.pair (.pair (primitive_l.fst_m .left) .right)

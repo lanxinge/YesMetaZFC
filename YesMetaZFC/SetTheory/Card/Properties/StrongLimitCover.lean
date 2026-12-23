@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Continuum
 import YesMetaZFC.SetTheory.Card.ChoiceCardinality
 import YesMetaZFC.SetTheory.Card.PowerBound
 import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 具有指定正则共尾度的任意高强极限基数 -/
 namespace YesMetaZFC.SetTheory.ZFC
@@ -28,12 +29,12 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
   have sat f d : φ.denote ρ f d ↔ Sl_step_d I P f d := readₛ sl_step_sat_l I Z.1 ((ρ.push f).push d) ..
   have total : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro f ⟨i,ff⟩
-    obtain_dep ⟨U,u⟩ := ZF.v_step_exists_l I Z ff.2.1 ff.2.2
+    haveₛ⟨U,u⟩ := ZF.v_step_exists_l I Z ff.2.1 ff.2.2
     letₛ D := ⟪P ∪ U⟫
     obtainₛ d from ZF.exists_hartogsNumber Z I D
     refine ⟨d,(sat f d).mpr ⟨U,D,u,hD,hd⟩,?_⟩
     intro e he
-    obtain_dep ⟨U',D',u',hD',h⟩ := (sat f e).mp he
+    haveₛ⟨U',D',u',hD',h⟩ := (sat f e).mp he
     have eqU := v_step_unique_l I Z.1 u' u
     subst U'
     have eqD := Z.1.eq_of_same_members D' D fun x => (hD' x).trans (hD x).symm
@@ -44,60 +45,60 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
   obtainₛ f from ZF.recursiveSequence_exists Z I ρ φ total reg.isCardinal.1
   have at_stage {i d} (hi : M.mem i σ) (id : M.PairMember I i d f) := hf.2 i hi d id
   have value_card {i d} (hi : M.mem i σ) (id : M.PairMember I i d f) : M.IsCardinal I d := by
-    obtain_dep ⟨g,_,h⟩ := hf.recursionValue_of_pairMember hi id
-    obtain_dep ⟨_,_,_,_,hd⟩ := (sat g d).mp h
+    haveₛ⟨g,_,h⟩ := hf.recursionValue_of_pairMember hi id
+    haveₛ⟨_,_,_,_,hd⟩ := (sat g d).mp h
     exact (show M.IsHartogsNumber I d _ from hd).isCardinal Z I
   have vals : M.IsOrdinalValuedSequence I f σ := ⟨hf.1,fun _ hi _ id => (value_card hi id).1⟩
   have growth {i j b d P₀} (ji : M.mem j σ) (ij : M.mem i j) (ib : M.PairMember I i b f)
       (jd : M.PairMember I j d f) (p : M.IsPowerSetOf P₀ b) :
       ∀ ν, M.IsOrdinal ν → M.CardinalLessOrEqual I ν P₀ → M.mem ν d := by
-    obtain_dep ⟨g,rest,step⟩ := at_stage ji jd
-    obtain_dep ⟨U,D,u,hD,hd⟩ := (sat g d).mp step
+    haveₛ⟨g,rest,step⟩ := at_stage ji jd
+    haveₛ⟨U,D,u,hD,hd⟩ := (sat g d).mp step
     obtainₛ l, ll := ⟪P₀ ↪ D⟫ using I via (fun x hx =>
       (hD x).mpr (.inr ((u x).mpr ⟨i,b,(rest.2 i b).mpr ⟨ij,ib⟩,(p x).mp hx⟩)))
     intro ν oν hν
-    obtain_dep ⟨k,kk⟩ := hν
+    haveₛ⟨k,kk⟩ := hν
     exact (hd.2 ν oν).mpr (ZF.exists_compositionInjection Z I kk ll)
   have inc : M.IsIncreasingOrdinalSequence I f σ := by
     refine ⟨vals,?_⟩
     intro i hi j hj ij b d ib jd
     obtainₛ P₀, p := ⟪𝒫(b)⟫
-    obtain_dep ⟨l,ll⟩ := ZF.exists_singletonInjectionToPowerSet Z I p
+    haveₛ⟨l,ll⟩ := ZF.exists_singletonInjectionToPowerSet Z I p
     exact growth hj ij ib jd p b (vals.2 i hi b ib) ⟨l,ll⟩
   obtainₛ R, r := ⟪ranₛ(f)⟫ via hf.1.2
   obtainₛ θ, un := ⟪⋃R⟫
   have cθ := Structure.IsUnionOf.isCardinal_of_members Z I un fun d dr => by
-    obtain_dep ⟨i,id⟩ := (r d).mp dr
+    haveₛ⟨i,id⟩ := (r d).mp dr
     balance [hf.1.2.2]
   have within i (hi : M.mem i σ) d (id : M.PairMember I i d f) : M.mem d θ := by
-    obtain_dep ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
-    obtain_dep ⟨e,je⟩ := (hf.1.2.2 j).mp hj
+    haveₛ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
+    haveₛ⟨e,je⟩ := (hf.1.2.2 j).mp hj
     exact (un d).mpr ⟨e,(r e).mpr ⟨j,je⟩,by balance [inc.2]⟩
   obtainₛ i from reg.isLimitOrdinal.2.1
-  obtain_dep ⟨d,id⟩ := (hf.1.2.2 i).mp hi
-  obtain_dep ⟨g,_,step⟩ := at_stage hi id
-  obtain_dep ⟨U,D,_,hD,hd⟩ := (sat g d).mp step
-  obtain_dep ⟨l,ll⟩ := ZF.exists_singletonInjectionToPowerSet Z I pow
+  haveₛ⟨d,id⟩ := (hf.1.2.2 i).mp hi
+  haveₛ⟨g,_,step⟩ := at_stage hi id
+  haveₛ⟨U,D,_,hD,hd⟩ := (sat g d).mp step
+  haveₛ⟨l,ll⟩ := ZF.exists_singletonInjectionToPowerSet Z I pow
   obtainₛ k, kk := ⟪P ↪ D⟫ using I via (fun x hx => (hD x).mpr (.inl hx))
   have ad := (hd.2 a ord).mpr (ZF.exists_compositionInjection Z I ll kk)
   have aθ := cθ.1.transitive d (within i hi d id) a ad
   have lim : M.IsLimitOrdinal θ := ⟨cθ.1,⟨a,aθ⟩,fun x hx => by
-    obtain_dep ⟨b,br,xb⟩ := (un x).mp hx
-    obtain_dep ⟨j,jb⟩ := (r b).mp br
+    haveₛ⟨b,br,xb⟩ := (un x).mp hx
+    haveₛ⟨j,jb⟩ := (r b).mp br
     balance [hf.1.2.2]⟩
   have cofinal : M.IsCofinalOrdinalSequence I f σ θ := ⟨lim,inc,⟨cθ.1,vals,R,r,un⟩,within⟩
   refine ⟨θ,aθ,⟨cθ,?_⟩,⟨reg.isCardinal,⟨f,cofinal⟩,?_⟩⟩
   · intro a' a'θ P' p'
-    obtain_dep ⟨b,br,ab⟩ := (un a').mp a'θ
-    obtain_dep ⟨i,ib⟩ := (r b).mp br
+    haveₛ⟨b,br,ab⟩ := (un a').mp a'θ
+    haveₛ⟨i,ib⟩ := (r b).mp br
     have hi := (hf.1.2.2 i).mpr ⟨b,ib⟩
-    obtain_dep ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
-    obtain_dep ⟨c,jc⟩ := (hf.1.2.2 j).mp hj
+    haveₛ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
+    haveₛ⟨c,jc⟩ := (hf.1.2.2 j).mp hj
     obtainₛ P₀, p := ⟪𝒫(b)⟫
     obtainₛ ν from cardinal_rep_l I CM P'
     obtainₛ l, ll := ⟪a' ↪ b⟫ using I via ((vals.2 i hi b ib).transitive a' ab)
-    obtain_dep ⟨k,kk⟩ := ZF.power_injection_l I Z p' p ll
-    obtain_dep ⟨e,ee⟩ := hν.2
+    haveₛ⟨k,kk⟩ := ZF.power_injection_l I Z p' p ll
+    haveₛ⟨e,ee⟩ := hν.2
     have νθ := cθ.1.transitive c (within j hj c jc) ν
       (growth hj ij ib jc p ν hν.1.1 (ZF.exists_compositionInjection Z I ee.1 kk))
     obtainₛ e', ee' := ⟪invₛ(e)⟫
@@ -111,17 +112,17 @@ theoremₛ strong_limit_cover_l (CM : M.Models ZFC) {a σ}
     · exfalso
       have mono : M.IsCofinalNondecreasingOrdinalSequence I f σ θ :=
         ⟨lim,⟨vals,fun i hi j hj ij b c ib jc => .inr (inc.2 i hi j hj ij b c ib jc)⟩,cofinal.2.2⟩
-      obtain_dep ⟨k,kk,ind⟩ := mono.exists_firstIndexAboveFunction Z I
+      haveₛ⟨k,kk,ind⟩ := mono.exists_firstIndexAboveFunction Z I
       obtainₛ l, ll, comp := ⟪k ∘ h⟫ via hh.isSetFunctionFromTo, kk
       obtainₛ S, s := ⟪ranₛ(l)⟫
-      obtain_dep ⟨b,hb,bounds⟩ := (Structure.IsCofinality.range_bounded_of_domain_mem Z I reg short ll s).exists_bound
-      obtain_dep ⟨c,bc⟩ := (hf.1.2.2 b).mp hb
-      obtain_dep ⟨T,t,unt⟩ := hh.isLimit.2.2
-      obtain_dep ⟨y,yt,cy⟩ := (unt c).mp (within b hb c bc)
-      obtain_dep ⟨i,iy⟩ := (t y).mp yt
+      haveₛ⟨b,hb,bounds⟩ := (Structure.IsCofinality.range_bounded_of_domain_mem Z I reg short ll s).exists_bound
+      haveₛ⟨c,bc⟩ := (hf.1.2.2 b).mp hb
+      haveₛ⟨T,t,unt⟩ := hh.isLimit.2.2
+      haveₛ⟨y,yt,cy⟩ := (unt c).mp (within b hb c bc)
+      haveₛ⟨i,iy⟩ := (t y).mp yt
       chaseₛ [kk, (hh.isSetFunctionFromTo.output_mem_of_pairMember iy)] at y as ⟨j,hj,yj⟩
       have ij := (comp i j).mpr ⟨by chaseₛ [hh.isSetFunctionFromTo] ,y,iy,yj⟩
-      obtain_dep ⟨e,je,ye⟩ := ((ind y j).mp yj).2.2.1
+      haveₛ⟨e,je,ye⟩ := ((ind y j).mp yj).2.2.1
       have ce := (vals.2 j hj e je).transitive y ye c cy
       rcases bounds j ((s j).mpr ⟨i,ij⟩) with rfl | jb
       · have eq := hf.1.2.1.2 j c e bc je

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.SingleTowerConstants
 import YesMetaZFC.SetTheory.Stationary.FullExtensionRecursion
 import YesMetaZFC.SetTheory.Descriptive.Topology.Space
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单 Woodin 塔的坍塌包含原扩张的全部真实 Baire 实数 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -39,7 +40,7 @@ theoremₛ ct_reals_l
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z generic
   let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier])
-  obtain_dep ⟨total,pred,comp⟩ := fillₛ ct_collapse_l via []
+  haveₛ⟨total,pred,comp⟩ := ct_collapse_l via []
   let π : (N).Domain → (E).Domain := fun p => Classical.choose (total p)
   have copies p : Ct_copy_d zC order generic e p (π p) := Classical.choose_spec (total p)
   have pi : Function.Injective π := fun _ _ eq => (comp _ _ _ _ (copies _) (copies _)).1.mpr eq
@@ -50,30 +51,30 @@ theoremₛ ct_reals_l
     · rintro ⟨b,ba,rfl⟩
       exact ⟨b,ba,copies b⟩
   have wd₀ := woodin
-  obtain_dep ⟨w,_,hw',wd,regδ,_,_,_⟩ := wd₀
+  haveₛ⟨w,_,hw',wd,regδ,_,_,_⟩ := wd₀
   have eq := hw'.eq_l Z.1 hw
   subst w
   haveₛ hwV := ZF.v_ordinal_mem_l via [Z]
-  obtain_dep ⟨u,iu,ωN,old⟩ := fillₛ ct_generic_omega_l via [regδ.isLimitOrdinal]
-  obtain_dep ⟨θ,W,jW,dθ,reg,rW,image,hu,_⟩ := fillₛ ct_rank_pair_cover_l via [u, u]
-  obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
+  haveₛ⟨u,iu,ωN,old⟩ := ct_generic_omega_l via [regδ.isLimitOrdinal]
+  haveₛ⟨θ,W,jW,dθ,reg,rW,image,hu,_⟩ := ct_rank_pair_cover_l via [u, u]
+  haveₛ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := ct_rank_collapse_l via []
   haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
   have cf (p : (N).Domain) (x : (E).Domain) (px : Fe_collapse_d Z order generic e W q f p x) : π p = x :=
     (copies p).unique_l zC order generic e ZE
       ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fun r hr => (fw r hr).imp fun _ h => h.2,bk,px⟩
-  obtain_dep ⟨D,gD⟩ := generic.inhabited
-  obtain_dep ⟨dV,X,S,un,_⟩ := ((carrier D).mp (generic.proper D gD).1).1
+  haveₛ⟨D,gD⟩ := generic.inhabited
+  haveₛ⟨dV,X,S,un,_⟩ := ((carrier D).mp (generic.proper D gD).1).1
   have wθ := reg.isCardinal.1.transitive δ dθ ω wd
   have hwW := ZF.v_ordinal_mem_l I Z rW wθ
   have dW := ZF.v_mono_l I Z rank rW (reg.isCardinal.1.transitive.memberSubset dθ) D dV
-  obtain_dep ⟨H,h,readH⟩ := ct_constant_table_l zC order generic e ZE ei ef reg.isLimitOrdinal rW hwW dW gD un qu is
+  haveₛ⟨H,h,readH⟩ := ct_constant_table_l zC order generic e ZE ei ef reg.isLimitOrdinal rW hwW dW gD un qu is
   have ne (a : M.Domain) (ha : G a) : ∃ x, M.mem x a := by
-    obtain_dep ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
+    haveₛ⟨_,_,_,_,stat⟩ := ((carrier a).mp (generic.proper a ha).1).1
     exact stat.2.2.1
   have row n (hn : M.mem n ω) p (ip : Ft_image_d Z order generic n p) y :
       Rd_entry_d (e n) y H ↔ π p = y := by
     have forward (y : (E).Domain) (ny : Rd_entry_d (e n) y H) : π p = y := by
-      obtain_dep ⟨r,ir,ry⟩ := readH n y ny
+      haveₛ⟨r,ir,ry⟩ := readH n y ny
       exact cf p y (((fillₛ ft_image_eq_l .. ne ir ip).mpr rfl) ▸ ry)
     refine ⟨forward y,?_⟩
     rintro rfl
@@ -82,18 +83,18 @@ theoremₛ ct_reals_l
   have equivalence a y (ay : Rd_entry_d a y H) x :
       (E).mem x y ↔ ∃ b, (E).mem b a ∧ Rd_entry_d b x H := by
     obtain ⟨n,hn,rfl⟩ := (ef ω a).mp (h.bound_l ay).1
-    obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic n
+    haveₛ⟨p,ip⟩ := ft_image_total_l Z order generic n
     have py := (row n hn p ip y).mp ay
     constructor
     · intro xy
-      obtain_dep ⟨v,vp,vx⟩ := (pf p x).mp (py.symm ▸ xy)
-      obtain_dep ⟨m,hm,im⟩ := (old v).mp ((fillₛ ft_image_member_l .. ne ip iu).mpr hn |> fun pu =>
+      haveₛ⟨v,vp,vx⟩ := (pf p x).mp (py.symm ▸ xy)
+      haveₛ⟨m,hm,im⟩ := (old v).mp ((fillₛ ft_image_member_l .. ne ip iu).mpr hn |> fun pu =>
         ωN.transitive (ZF.modelsKP ZN) p pu v vp)
       exact ⟨e m,(image_member_l e ei ef).mpr ((fillₛ ft_image_member_l .. ne im ip).mp vp),
         (row m hm v im x).mpr vx⟩
     · rintro ⟨b,bn,bx⟩
       obtain ⟨m,mn,rfl⟩ := (ef n b).mp bn
-      obtain_dep ⟨v,im⟩ := ft_image_total_l Z order generic m
+      haveₛ⟨v,im⟩ := ft_image_total_l Z order generic m
       have hm := hw.transitive (ZF.modelsKP Z) n hn m mn
       exact py ▸ (pf p x).mpr ⟨v,by balance [Iff.mpr, ft_image_member_l] ,
         (row m hm v im x).mp bx⟩
@@ -112,8 +113,8 @@ theoremₛ ct_reals_l
   have reals (y : (E).Domain) : Fn0_d (e ω) (e ω) y ↔ ∃ f, Fn0_d u u f ∧ π f = y := by
     constructor
     · intro hy
-      obtain_dep ⟨g,gg⟩ := fillₛ ct_named_function_l via []
-      obtain_dep ⟨fn,read⟩ := gg u u iu iu
+      haveₛ⟨g,gg⟩ := ct_named_function_l via []
+      haveₛ⟨fn,read⟩ := gg u u iu iu
       refine ⟨g,fn,?_⟩
       have fy : Fn0_d (e ω) (e ω) (π g) := by
         rw [← omega]
@@ -123,8 +124,8 @@ theoremₛ ct_reals_l
       obtain ⟨a,ha,rfl⟩ := (ef ω n).mp hn
       chaseₛ [fy] at (e a) as ⟨b,hb,ab⟩
       obtain ⟨c,hc,rfl⟩ := (ef ω b).mp hb
-      obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic a
-      obtain_dep ⟨s,js⟩ := ft_image_total_l Z order generic c
+      haveₛ⟨p,ip⟩ := ft_image_total_l Z order generic a
+      haveₛ⟨s,js⟩ := ft_image_total_l Z order generic c
       have readE : Rd_entry_d p s g ↔ Rd_entry_d (π p) (π s) (π g) := by transferₛ via π
       balance via []
     · rintro ⟨g,fn,rfl⟩

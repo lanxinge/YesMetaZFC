@@ -27,14 +27,14 @@ theoremₛ co_hc_root_count_l {ω Ω z p d D R}
     (count : Kh_counted_in_d D ω p) : ∃ f, M.mem f D ∧ M.IsSetInjectionFromTo I f P.D ω := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   have mem x y := smem_member_l I src.1 src.2 x y
-  obtain_dep ⟨C,cQ,f,fQ,cover,pr,gf⟩ := count
+  haveₛ⟨C,cQ,f,fQ,cover,pr,gf⟩ := count
   have xC := Rt_tuple_d.members_l P.code cover pr 0
   have xQ := tr C cQ P.D xC
   chaseₛ as fi : M.IsSetInjectionFromTo I f C ω
   let X : L.Domain := ⟨P.D,xQ⟩
   let A : L.Domain := ⟨C,cQ⟩
   have sub : L.MemberSubset X A := fun x xx => (mem x A).mpr (cover P.D xC x.val ((mem x X).mp xx))
-  obtain_dep ⟨e,ei⟩ := co_injection_restrict_l K sub ((co_injection_inside_l Z src tr K cQ wD fQ).mpr fi)
+  haveₛ⟨e,ei⟩ := co_injection_restrict_l K sub ((co_injection_inside_l Z src tr K cQ wD fQ).mpr fi)
   exact ⟨e.val,e.property,by balance [Iff.mp, co_injection_inside_l, e.property]⟩
 
 /-- 严格加强抬高条件的第一不可数序数。遗传可数证书在上方实际模型内把旧高度计数。 -/
@@ -51,7 +51,7 @@ theoremₛ co_strength_height_strict_l {ω Ω z p q}
   let k : L.Domain := ⟨P.k.val,Q.transitive P.D xQ _ P.k.property⟩
   have mem a b := smem_member_l I Q.src.1 Q.src.2 a b
   have ord := (co_condition_ordinal_l Z Q k).mpr ((co_condition_ordinal_l Z P P.k).mp P.height.1)
-  obtain_dep ⟨f,fQ,fi⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ pq.1
+  haveₛ⟨f,fQ,fi⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ pq.1
   have sub : L.MemberSubset k x := fun a ha => (mem a x).mpr (P.transitive P.k.val P.k.property a.val ((mem a k).mp ha))
   have size : L.CardinalLessOrEqual (kp_pair_l K) k w := by
     balance [co_injection_restrict_l, Iff.mpr, co_injection_inside_l, Q.src, Q.transitive]
@@ -66,18 +66,18 @@ private theoremₛ co_strength_omega_square_l ..
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := smem_full_l I Q.src Q.transitive
   let K := Q.kpD
-  obtain_dep ⟨_,U,C,_,grid,fn,_,code,_⟩ := co_ad_base_exists_l Z wf K e ei ef hw Q.omega Q.omega_eq
+  haveₛ⟨_,U,C,_,grid,fn,_,code,_⟩ := co_ad_base_exists_l Z wf K e ei ef hw Q.omega Q.omega_eq
   have inj : L.IsSetInjectionFromTo (kp_pair_l K) C U Q.w := by
     have g := fn0_function_l K fn
     refine ⟨g,fun p q n pn qn => ?_⟩
-    obtain_dep ⟨a,_,b,_,pab⟩ := grid.1 p (by chaseₛ)
-    obtain_dep ⟨a',_,b',_,qab⟩ := grid.1 q (by chaseₛ)
+    haveₛ⟨a,_,b,_,pab⟩ := grid.1 p (by chaseₛ)
+    haveₛ⟨a',_,b',_,qab⟩ := grid.1 q (by chaseₛ)
     have read {v x y : L.Domain} (tag : KPair_d L v x y) (vn : Rd_entry_d v n C) :=
       co_ad_pair_code_l Z (image_kpair_l e ef tag) (co_ad_pair_up_l e ei ef
         ((co_ad_pair_sat_l K Q.w v n).mpr (by
-          obtain_dep ⟨W,h⟩ := code v (by chaseₛ) n (by chaseₛ) vn
+          haveₛ⟨W,h⟩ := code v (by chaseₛ) n (by chaseₛ) vn
           balance via [h])))
-    obtain_dep ⟨aa,bb⟩ := oc_pair_injective_l I Z (read pab pn) (read qab qn)
+    haveₛ⟨aa,bb⟩ := oc_pair_injective_l I Z (read pab pn) (read qab qn)
     exact kpair_unique_l L K.1 pab ((ei aa).symm ▸ (ei bb).symm ▸ qab)
   let ρ := envₛ[Q.w, U]
   have product : Oc_grid_d (ρ.bound 0).1 (ρ.bound 1).1 := by transferₛ from grid via Q.src
@@ -113,26 +113,26 @@ theoremₛ co_strength_end_index_l {ω Ω z p q P₀ α T N G H B l d Y S j}
   have oΘ := (ord Q.k).mp Q.height.1
   have small i (ih : M.mem i Q.k.val) : ∃ g, M.mem g Q.D ∧ M.IsSetInjectionFromTo I g i ω := by
     let v : L.Domain := ⟨i,Q.transitive Q.k.val Q.k.property i ih⟩
-    obtain_dep ⟨g,gi⟩ := (Q.height.2 v ((ord v).mpr (oΘ.mem ih))).mp ((mem v Q.k).mpr ih)
+    haveₛ⟨g,gi⟩ := (Q.height.2 v ((ord v).mpr (oΘ.mem ih))).mp ((mem v Q.k).mpr ih)
     have gi' : L.IsSetInjectionFromTo (kp_pair_l K) g v w := ww ▸ gi
     exact ⟨g.val,g.property,(co_injection_inside_l Z Q.src Q.transitive K v.property wQ g.property).mp gi'⟩
-  obtain_dep ⟨e,eQ,ei⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ counted
-  obtain_dep ⟨U,D,uQ,dQ,prod,num⟩ := co_strength_omega_square_l Z wf hw Q
-  obtain_dep ⟨_,native⟩ := Q.row_l Z wf hw
+  haveₛ⟨e,eQ,ei⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ counted
+  haveₛ⟨U,D,uQ,dQ,prod,num⟩ := co_strength_omega_square_l Z wf hw Q
+  haveₛ⟨_,native⟩ := Q.row_l Z wf hw
   have alg := native.theory.algebra_l I K₀ Q.transitive Q.src
   have all := co_history_rows_counted_l Z wf hw zero Q.src Q.transitive K alg wQ uQ dQ prod num aQ nQ gQ bQ
     diag cert zc P.src.1 eQ ei oΘ small
-  obtain_dep ⟨F,inc,read,_⟩ := fillₛ co_history_regular_l via []
+  haveₛ⟨F,inc,read,_⟩ := co_history_regular_l via []
   have eq : l = Q.k.val := by
     rcases (diag.order.ordinal.mem last.predecessor_mem).trichotomy Z.1 oΘ (KP.difference_exists_d K₀)
         (KP.intersection_exists_d K₀ l Q.k.val) with h | lt | gt
     · exact Z.1.eq_of_same_members _ _ h
-    · obtain_dep ⟨s,sQ,si⟩ := all l d Y S last.predecessor_mem lt ld dst.1
+    · haveₛ⟨s,sQ,si⟩ := all l d Y S last.predecessor_mem lt ld dst.1
       have yQ := (fillₛ diag.elementary via [P.src.1, dst.1]).1.1.output_mem_of_pairMember height
       -- 末行载体由完备档案的同一个共同界读出。
-      obtain_dep ⟨⟨_,nB,_,_,_,_⟩,m,_,_,_,_⟩ := cert
-      obtain_dep ⟨Y',yB,S',_,hs,_⟩ := m l last.predecessor_mem d (nB.bound_l ld).2 ld
-      obtain_dep ⟨trY,sy⟩ := (co_member0_iff_l K₀).mp hs
+      haveₛ⟨⟨_,nB,_,_,_,_⟩,m,_,_,_,_⟩ := cert
+      haveₛ⟨Y',yB,S',_,hs,_⟩ := m l last.predecessor_mem d (nB.bound_l ld).2 ld
+      haveₛ⟨trY,sy⟩ := (co_member0_iff_l K₀).mp hs
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I sy.1 dst.1
       have sub := trY Q.k.val yQ
       have hY : M.mem Y' Q.D := Q.transitive B bQ Y' yB
@@ -166,9 +166,9 @@ theoremₛ co_strength_full_length_l {ω Ω z p q}
       Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H ∧
       (∀ i c X R f, Rd_entry_d i c N → M.TransitiveSet X → Smem_d I c X R →
         It_map_d G i Q.k.val f → M.mem X Q.D ∧ M.mem f Q.D) := by
-  obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
-  obtain_dep ⟨α,T,N,G,H,l,d,Y,S,j,J',_,_,B,last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace,aQ,_,_,rows,own,_,
-    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,cert⟩ := fillₛ co_strength_normalized_inside_l via []
+  haveₛ⟨_,row⟩ := P.row_l Z wf hw
+  haveₛ⟨α,T,N,G,H,l,d,Y,S,j,J',_,_,B,last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace,aQ,_,_,rows,own,_,
+    tQ,nQ,gQ,hQ,_,_,_,_,_,bQ,cert⟩ := co_strength_normalized_inside_l via []
   haveₛ h := co_strength_last_height_l via [jJ]
   obtain ⟨rfl,count,_⟩ := fillₛ co_strength_end_index_l via [pq.1]
   have hist : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H :=

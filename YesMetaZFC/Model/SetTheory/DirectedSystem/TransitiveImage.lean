@@ -21,19 +21,19 @@ theoremₛ Di_order_d.image_l {J L} (h : Di_order_d J L) : Di_order_d (e J) (e L
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 i j L
   have mem {i : M.Domain} := image_member_l e ei full (a := i) (b := J)
   have bound {i j : N.Domain} (ij : Rd_entry_d i j (e L)) : N.mem i (e J) ∧ N.mem j (e J) := by
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ij
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ij
     exact ⟨mem.mpr (h.bound a b ab).1, mem.mpr (h.bound a b ab).2⟩
   refine ⟨?_, ?_, fun _ _ => bound, ?_⟩
   · intro i hi
     balance [edge.mp, h.refl] via [(full J i).mp hi]
   · intro i j m ij jm
-    obtain_dep ⟨a, _, rfl⟩ := (full J i).mp (bound ij).1
-    obtain_dep ⟨b, _, rfl⟩ := (full J j).mp (bound ij).2
+    haveₛ⟨a, _, rfl⟩ := (full J i).mp (bound ij).1
+    haveₛ⟨b, _, rfl⟩ := (full J j).mp (bound ij).2
     balance [edge.mp, h.trans, edge.mpr] via [(full J m).mp (bound jm).2]
   · intro i j hi hj
-    obtain_dep ⟨a, ha, rfl⟩ := (full J i).mp hi
-    obtain_dep ⟨b, hb, rfl⟩ := (full J j).mp hj
-    obtain_dep ⟨c, hc, ac, bc⟩ := h.directed a b ha hb
+    haveₛ⟨a, ha, rfl⟩ := (full J i).mp hi
+    haveₛ⟨b, hb, rfl⟩ := (full J j).mp hj
+    haveₛ⟨c, hc, ac, bc⟩ := h.directed a b ha hb
     balance [mem.mpr, edge.mp]
 
 theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
@@ -43,40 +43,40 @@ theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have idx := fn0_of_function_l l (KP.kp_function_from_to_image_l k l e ei full (fn0_function_l k h.index))
   have bound {x y : N.Domain} (xy : Rd_entry_d x y (e T)) : N.mem x (e A) ∧ N.mem y (e A) := by
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     exact ⟨mem.mpr (h.bound a b ab).1, mem.mpr (h.bound a b ab).2⟩
   refine ⟨h.order.image_l k l e ei full, idx, fun _ _ => bound, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x y i j xi yj xy
-    obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
-    obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (idx.bound_l yj).1
-    obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
-    obtain_dep ⟨j₀, _, rfl⟩ := (full J j).mp (idx.bound_l yj).2
+    haveₛ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
+    haveₛ⟨b, _, rfl⟩ := (full A y).mp (idx.bound_l yj).1
+    haveₛ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
+    haveₛ⟨j₀, _, rfl⟩ := (full J j).mp (idx.bound_l yj).2
     balance [read.mp, h.forward, read.mpr]
   · intro x hx
-    obtain_dep ⟨a, ha, rfl⟩ := (full A x).mp hx
+    haveₛ⟨a, ha, rfl⟩ := (full A x).mp hx
     balance [read.mp, h.identity]
   · balance via [h]
   · intro x i j xi ij
-    obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
-    obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
-    obtain_dep ⟨j₀, _, rfl⟩ := (full J j).mp ((h.order.image_l k l e ei full).bound _ _ ij).2
-    obtain_dep ⟨b, bj, ab⟩ := h.total a i₀ j₀ (read.mpr xi) (read.mpr ij)
+    haveₛ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
+    haveₛ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
+    haveₛ⟨j₀, _, rfl⟩ := (full J j).mp ((h.order.image_l k l e ei full).bound _ _ ij).2
+    haveₛ⟨b, bj, ab⟩ := h.total a i₀ j₀ (read.mpr xi) (read.mpr ij)
     exact ⟨e b, read.mp bj, read.mp ab⟩
   · intro x y z j yj zj xy xz
-    obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (bound xy).1
-    obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (bound xy).2
-    obtain_dep ⟨c, _, rfl⟩ := (full A z).mp (bound xz).2
-    obtain_dep ⟨j₀, _, rfl⟩ := (full J j).mp (idx.bound_l yj).2
+    haveₛ⟨a, _, rfl⟩ := (full A x).mp (bound xy).1
+    haveₛ⟨b, _, rfl⟩ := (full A y).mp (bound xy).2
+    haveₛ⟨c, _, rfl⟩ := (full A z).mp (bound xz).2
+    haveₛ⟨j₀, _, rfl⟩ := (full J j).mp (idx.bound_l yj).2
     exact congrArg e (h.unique a b c j₀ (read.mpr yj) (read.mpr zj) (read.mpr xy) (read.mpr xz))
   · intro x y z i xi yi xz yz
-    obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (bound xz).1
-    obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (bound yz).1
-    obtain_dep ⟨c, _, rfl⟩ := (full A z).mp (bound xz).2
-    obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
+    haveₛ⟨a, _, rfl⟩ := (full A x).mp (bound xz).1
+    haveₛ⟨b, _, rfl⟩ := (full A y).mp (bound yz).1
+    haveₛ⟨c, _, rfl⟩ := (full A z).mp (bound xz).2
+    haveₛ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
     exact congrArg e (h.injective a b c i₀ (read.mpr xi) (read.mpr yi) (read.mpr xz) (read.mpr yz))
   · intro x y xy
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
-    obtain_dep ⟨i, ai, bi⟩ := h.locality a b ab
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
+    haveₛ⟨i, ai, bi⟩ := h.locality a b ab
     exact ⟨e i, read.mp ai, read.mp bi⟩
   · chaseₛ [h]
 
@@ -84,7 +84,7 @@ theoremₛ di_eq_image_l {T x y} : Di_eq_d T x y ↔ Di_eq_d (e T) (e x) (e y) :
   have edge a b := image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b T
   refine ⟨fun ⟨z, xz, yz⟩ => ⟨e z, (edge x z).mp xz, (edge y z).mp yz⟩, ?_⟩
   rintro ⟨v, xv, yv⟩
-  obtain_dep ⟨_, z, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full xv
+  haveₛ⟨_, z, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full xv
   exact ⟨z, (edge x z).mpr xv, (edge y z).mpr yv⟩
 
 theoremₛ di_rel_image_l {p T R x y} : Di_rel_d p T R x y ↔ Di_rel_d (e p) (e T) (e R) (e x) (e y) := by
@@ -92,8 +92,8 @@ theoremₛ di_rel_image_l {p T R x y} : Di_rel_d p T R x y ↔ Di_rel_d (e p) (e
   refine ⟨fun ⟨i, a, b, ai, bi, xa, yb, ab⟩ => ⟨e i, e a, e b, (edge a i p).mp ai, (edge b i p).mp bi,
       (edge x a T).mp xa, (edge y b T).mp yb, (edge a b R).mp ab⟩, ?_⟩
   rintro ⟨j, u, v, uj, vj, xu, yv, uv⟩
-  obtain_dep ⟨a, i, _, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full uj
-  obtain_dep ⟨b, _, _, rfl, _⟩ := image_entry_pull_l k l.1 e ei full vj
+  haveₛ⟨a, i, _, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full uj
+  haveₛ⟨b, _, _, rfl, _⟩ := image_entry_pull_l k l.1 e ei full vj
   exact ⟨i, a, b, (edge a i p).mpr uj, (edge b i p).mpr vj, (edge x a T).mpr xu, (edge y b T).mpr yv, (edge a b R).mpr uv⟩
 
 theoremₛ Di_limit_d.image_l {A p T R q C S} (h : Di_limit_d A p T R q C S) :
@@ -106,25 +106,25 @@ theoremₛ Di_limit_d.image_l {A p T R q C S} (h : Di_limit_d A p T R q C S) :
   refine ⟨by balance [fn0_of_function_l, KP.kp_function_from_to_image_l] , ?_, ?_, ?_, ?_, ?_⟩
   · intro B
     refine ⟨fun hB => ?_, fun ⟨x, xB⟩ => ?_⟩
-    · obtain_dep ⟨E, hE, rfl⟩ := (full C B).mp hB
+    · haveₛ⟨E, hE, rfl⟩ := (full C B).mp hB
       balance via [h.range]
-    · obtain_dep ⟨x₀, E, xE, _, rfl⟩ := pull xB
+    · haveₛ⟨x₀, E, xE, _, rfl⟩ := pull xB
       balance [mem.mpr]
   · intro x y B D xB yD
-    obtain_dep ⟨a, E, aE, rfl, rfl⟩ := pull xB
-    obtain_dep ⟨b, F, bF, rfl, rfl⟩ := pull yD
+    haveₛ⟨a, E, aE, rfl, rfl⟩ := pull xB
+    haveₛ⟨b, F, bF, rfl, rfl⟩ := pull yD
     exact (⟨fun h => ei h, congrArg e⟩ : e E = e F ↔ E = F).trans
       ((h.kernel a b E F aE bF).trans (di_eq_image_l k l e ei full))
   · intro x y B D xB yD
-    obtain_dep ⟨a, E, aE, rfl, rfl⟩ := pull xB
-    obtain_dep ⟨b, F, bF, rfl, rfl⟩ := pull yD
+    haveₛ⟨a, E, aE, rfl, rfl⟩ := pull xB
+    haveₛ⟨b, F, bF, rfl, rfl⟩ := pull yD
     exact read.symm.trans ((h.relation a b E F aE bF).trans (di_rel_image_l k l e ei full))
   · intro B D bD
-    obtain_dep ⟨E, F, eF, rfl, rfl⟩ := (image_entries_l e full h.graph _ _).mp bD
+    haveₛ⟨E, F, eF, rfl, rfl⟩ := (image_entries_l e full h.graph _ _).mp bD
     exact ⟨mem.mpr (h.bounded E F eF).1, mem.mpr (h.bounded E F eF).2⟩
   · intro s hs
-    obtain_dep ⟨r, hr, rfl⟩ := (full S s).mp hs
-    obtain_dep ⟨B, D, pair⟩ := h.graph r hr
+    haveₛ⟨r, hr, rfl⟩ := (full S s).mp hs
+    haveₛ⟨B, D, pair⟩ := h.graph r hr
     exact ⟨e B, e D, image_kpair_l e full pair⟩
 
 theoremₛ Di_classes_d.image_l {A p T R q C S} (lim : Di_limit_d A p T R q C S)
@@ -133,19 +133,19 @@ theoremₛ Di_classes_d.image_l {A p T R q C S} (lim : Di_limit_d A p T R q C S)
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have cls {x B : N.Domain} (xB : Rd_entry_d x B (e q)) :
       N.mem x (e A) ∧ ∀ y, N.mem y B ↔ N.mem y (e A) ∧ Di_eq_d (e T) x y := by
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full fn.1.1 _ _).mp xB
-    obtain_dep ⟨ha, read⟩ := (h a b).mp ab
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full fn.1.1 _ _).mp xB
+    haveₛ⟨ha, read⟩ := (h a b).mp ab
     refine ⟨mem.mpr ha, fun y => ⟨?_, ?_⟩⟩
     · intro hy
-      obtain_dep ⟨z, hz, rfl⟩ := (full b y).mp hy
+      haveₛ⟨z, hz, rfl⟩ := (full b y).mp hy
       exact ⟨mem.mpr ((read z).mp hz).1, (di_eq_image_l k l e ei full).mp ((read z).mp hz).2⟩
     · rintro ⟨hy, eq⟩
-      obtain_dep ⟨z, hz, rfl⟩ := (full A y).mp hy
+      haveₛ⟨z, hz, rfl⟩ := (full A y).mp hy
       exact mem.mpr ((read z).mpr ⟨hz, (di_eq_image_l k l e ei full).mpr eq⟩)
   intro x B
   refine ⟨cls, ?_⟩
   rintro ⟨hx, read⟩
-  obtain_dep ⟨a, ha, rfl⟩ := (full A x).mp hx
+  haveₛ⟨a, ha, rfl⟩ := (full A x).mp hx
   chaseₛ [lim.projection] at a as ⟨b, _, ab⟩
   have eab := KP.kp_edge_image_l k l e ei full ab
   have eq : e b = B := l.1.eq_of_same_members _ _ (fun y => ((cls eab).2 y).trans (read y).symm)
@@ -157,16 +157,16 @@ theoremₛ Di_mem_d.image_l {C S E} (h : Di_mem_d C S E) : Di_mem_d (e C) (e S) 
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 x y F
   refine ⟨?_, fun x y => ⟨?_, ?_⟩⟩
   · intro p hp
-    obtain_dep ⟨r, hr, rfl⟩ := (full E p).mp hp
-    obtain_dep ⟨x, y, tag⟩ := h.1 r hr
+    haveₛ⟨r, hr, rfl⟩ := (full E p).mp hp
+    haveₛ⟨x, y, tag⟩ := h.1 r hr
     exact ⟨e x, e y, image_kpair_l e full tag⟩
   · intro xy
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full h.1 _ _).mp xy
-    obtain_dep ⟨ha, hb, hs, ne⟩ := (h.2 a b).mp ab
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full h.1 _ _).mp xy
+    haveₛ⟨ha, hb, hs, ne⟩ := (h.2 a b).mp ab
     exact ⟨mem.mpr ha, mem.mpr hb, read.mp hs, fun eq => ne (ei eq)⟩
   · rintro ⟨hx, hy, xy, ne⟩
-    obtain_dep ⟨a, ha, rfl⟩ := (full C x).mp hx
-    obtain_dep ⟨b, hb, rfl⟩ := (full C y).mp hy
+    haveₛ⟨a, ha, rfl⟩ := (full C x).mp hx
+    haveₛ⟨b, hb, rfl⟩ := (full C y).mp hy
     exact read.mp ((h.2 a b).mpr ⟨ha, hb, read.mpr xy, fun eq => ne (congrArg e eq)⟩)
 
 end YesMetaZFC.SetTheory.Internal

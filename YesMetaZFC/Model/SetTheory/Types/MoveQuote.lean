@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.Model.SetTheory.Internal.TupleCode
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完整类型的变量名、常量名与赋值
 
@@ -84,8 +85,8 @@ theoremₛ tn_assign_exists_l (hZF) {n s δ U Z N b e}
     chaseₛ [hf] at i as ⟨a, ha, hia⟩
     balance via [tn_value_exists_l (ZF.modelsKP hZF) hs hδ hU ((names a).mp ha)]
   have unique i x y (hx : ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a x) (hy : ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a y) : x = y := by
-    obtain_dep ⟨a, ha, hx⟩ := hx
-    obtain_dep ⟨a', ha', hy⟩ := hy
+    haveₛ⟨a, ha, hx⟩ := hx
+    haveₛ⟨a', ha', hy⟩ := hy
     have eq := hf.1.2 i a a' ha ha'
     subst a'
     balance [tn_value_unique_l, ZF.modelsKP]
@@ -250,7 +251,7 @@ theoremₛ tm_assign_iff_l {Z A e ν E n h s} (names : Fn0_d n Z E)
   have read i x : (∃ a, M.mem a Z ∧ Rd_entry_d i a E ∧ Tn_value_d e e ν a x) ↔ Rd_entry_d i x s :=
     ⟨fun ⟨a, _, ha, hx⟩ => (assign.2 i x).mpr ⟨a, ha, hx⟩,
       fun hx => by
-        obtain_dep ⟨a, ha, hx⟩ := (assign.2 i x).mp hx
+        haveₛ⟨a, ha, hx⟩ := (assign.2 i x).mp hx
         chaseₛ⟩
   constructor
   · intro matrix i x
@@ -303,8 +304,8 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
       exact ⟨a, ⟨x, hx, Or.inr ⟨eq, ha⟩⟩⟩
   case unique =>
     intro i _ a b ha hb
-    obtain_dep ⟨x, hx, ha⟩ := ha
-    obtain_dep ⟨y, hy, hb⟩ := hb
+    haveₛ⟨x, hx, ha⟩ := ha
+    haveₛ⟨y, hy, hb⟩ := hb
     have eq := fn.1.2 i x y hx hy
     subst y
     rcases ha with ⟨h, rfl⟩ | ⟨h, ha⟩ <;> rcases hb with ⟨h', rfl⟩ | ⟨h', hb⟩
@@ -314,7 +315,7 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
     · exact (Q).unique ha hb
   case bound =>
     intro i a _ ha
-    obtain_dep ⟨x, hx, ⟨_, hae⟩ | ⟨hne, hp⟩⟩ := ha
+    haveₛ⟨x, hx, ⟨_, hae⟩ | ⟨hne, hp⟩⟩ := ha
     · exact hae.symm ▸ (names e).mpr (Or.inr (Or.inl rfl))
     · exact (names a).mpr (Or.inr (Or.inr ⟨x, (values i x hx).resolve_left hne, hp⟩))
   have quote i a : Rd_entry_d i a E ↔ ∃ x, Rd_entry_d i x s ∧
@@ -334,27 +335,27 @@ theoremₛ tm_quote_l {e ν n P Z A s} (he : ∀ x, ¬ M.mem x e)
   have select i y (hy : Rd_entry_d i y s) : ∃ a, Rd_entry_d i a E ∧
       ((y = ν ∧ a = e) ∨ (y ≠ ν ∧ KPair_d M a y y)) := by
     chaseₛ [ef] at i as ⟨a, _, ha⟩
-    obtain_dep ⟨x, hx, mark⟩ := (quote i a).mp ha
+    haveₛ⟨x, hx, mark⟩ := (quote i a).mp ha
     exact ⟨a, ha, fn.1.2 i x y hx hy ▸ mark⟩
   have assign : Tn_assign_d e e ν E s := by
     refine ⟨fn.1.1, fun i x => ⟨?_, ?_⟩⟩
     · intro hx
-      obtain_dep ⟨a, ha, mark⟩ := select i x hx
+      haveₛ⟨a, ha, mark⟩ := select i x hx
       by_cases eq : x = ν
       · exact ⟨a, ha, (transfer mark).mpr (Or.inl ⟨eq, eq⟩)⟩
       · exact ⟨a, ha, (transfer mark).mpr (Or.inr ⟨eq, rfl⟩)⟩
     · rintro ⟨a, ha, value⟩
-      obtain_dep ⟨y, hy, mark⟩ := (quote i a).mp ha
+      haveₛ⟨y, hy, mark⟩ := (quote i a).mp ha
       rcases (transfer mark).mp value with ⟨hyν, hxν⟩ | ⟨_, hxy⟩
       · balance [hyν.trans]
       · exact hxy.symm ▸ hy
   refine ⟨E, by balance [fn0_of_function_l] , assign, quote, fun μ r hr i x => ?_⟩
   refine (hr.2 i x).trans ⟨?_, ?_⟩
   · rintro ⟨a, ha, value⟩
-    obtain_dep ⟨y, hy, mark⟩ := (quote i a).mp ha
+    haveₛ⟨y, hy, mark⟩ := (quote i a).mp ha
     exact ⟨y, hy, (transfer mark).mp value⟩
   · rintro ⟨y, hy, move⟩
-    obtain_dep ⟨a, ha, mark⟩ := select i y hy
+    haveₛ⟨a, ha, mark⟩ := select i y hy
     exact ⟨a, ha, (transfer mark).mpr move⟩
 
 end YesMetaZFC.SetTheory.Internal

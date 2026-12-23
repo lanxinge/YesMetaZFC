@@ -110,7 +110,7 @@ theoremₛ graph_term (h𝒩)
       intro input hInput hProperty
       apply (wellFormedAt_satisfies _ _ _ _).mpr
       intro output hOutput hGraph
-      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (successor_iff h𝒩 hInput hOutput).mp hGraph
+      haveₛ⟨previous, hp, hPrevious, rfl⟩ := (successor_iff h𝒩 hInput hOutput).mp hGraph
       exact successor_term h𝒩 hBound hFree hp ((wellFormedAt_satisfies _ _ _ _).mp hProperty previous hp hPrevious))
   exact (wellFormedAt_satisfies _ _ _ _).mp (hAll input hInput) output hOutput hGraph
 
@@ -132,7 +132,7 @@ theoremₛ quotation_exists_unique (h𝒩)
     .. (hInput) :
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output ∧ ClosedTerm 𝒩 output ∧
       ∀ other, mem 𝒩 other (w 𝒩) → Graph 𝒩 input other → other = output := by
-  obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := exists_unique h𝒩 hInput
+  haveₛ⟨output, hOutput, hGraph, hUnique⟩ := exists_unique h𝒩 hInput
   exact ⟨output, hOutput, hGraph, by balance [graph_closedTerm] , hUnique⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceNumeralSyntax

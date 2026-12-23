@@ -15,7 +15,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 /-- 条件的真实并支撑留在同一秩层；直接使用原秩历史中的传递层。 -/
 theoremₛ ft_support_mem_l (hZF : M.Models ZF) {δ V a Y}
     (hV : V_d I δ V) (ha : M.mem a V) (union : M.IsUnionOf Y a) : M.mem Y V := by
-  obtain_dep ⟨β, W, hβ, hw, sub⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
+  haveₛ⟨β, W, hβ, hw, sub⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
   apply (ZF.v_unfold_l I hZF hV Y).mpr
   refine ⟨β, W, hβ, hw, fun x hx => ?_⟩
   balance [v_transitive_l, sub] via [(union x).mp hx]
@@ -26,14 +26,14 @@ theoremₛ ft_support_refine_l (hZFC : M.Models ZFC) {ω δ V X a}
     (hX : M.mem X V) (ha : Ft_cond_d I ω V a) :
     ∃ b Y, Ft_cond_d I ω V b ∧ Ft_le_d (M := M) b a ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨haV, Z, S, hz, stationary⟩ := ha
+  haveₛ⟨haV, Z, S, hz, stationary⟩ := ha
   haveₛ hZV := ft_support_mem_l via []
-  obtain_dep ⟨W, hWV, hZW, hXW⟩ := v_joint_bound_l I hV hZV hX
+  haveₛ⟨W, hWV, hZW, hXW⟩ := v_joint_bound_l I hV hZV hX
   obtainₛ Y, hy := ⟪Z ∪ X⟫
   have hYV := v_subset_mem_l I hV hWV (fun x hx => ((hy x).mp hx).elim (hZW x) (hXW x))
   have hZY : M.MemberSubset Z Y := fun x hx => (hy x).mpr (.inl hx)
   have hXY : M.MemberSubset X Y := fun x hx => (hy x).mpr (.inr hx)
-  obtain_dep ⟨T, Q, b, power, lift, positive⟩ := fs_lift_exists_l I hZFC hω stationary hZY
+  haveₛ⟨T, Q, b, power, lift, positive⟩ := fs_lift_exists_l I hZFC hω stationary hZY
   haveₛ hQV := v_power_mem_l via []
   have hbV := v_subset_mem_l I hV hQV (fun z hz => ((lift z).mp hz).1)
   have hbY := positive.union_l I hZF hω
@@ -61,8 +61,7 @@ theoremₛ ft_support_dense_l (hZFC) {ω δ V P R X}
   let K := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨D, read⟩ := ft_support_set_l hZF P X
   refine ⟨D, read, fun a q hq => ?_⟩
-  obtain_dep ⟨b, Y, condition, below, union, sub⟩ :=
-    ft_support_refine_l K hZFC hω hδ hV hX ((carrier q).mp hq.1)
+  haveₛ⟨b, Y, condition, below, union, sub⟩ := ft_support_refine_l K hZFC hω hδ hV hX ((carrier q).mp hq.1)
   have hbP := (carrier b).mpr condition
   exact ⟨b, ⟨hbP, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hbP),
     (order b q).mpr ⟨hbP, hq.1, below⟩⟩, (read b).mpr ⟨hbP, Y, union, sub⟩⟩
@@ -73,7 +72,7 @@ theoremₛ ft_generic_support_l (hZFC) {ω δ V P R X}
     (hω hδ hV carrier order)
     {G} (generic : Generic_d M P R P G) (hX) :
     ∃ b Y, G b ∧ M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
-  obtain_dep ⟨D, read, dense⟩ := fillₛ ft_support_dense_l via []
+  haveₛ⟨D, read, dense⟩ := ft_support_dense_l via []
   obtainₛ a from generic.inhabited
   balance [via] via [generic.meets a ha D (dense a)]
 

@@ -35,57 +35,57 @@ theoremₛ Itb_segment_d.preimage_l (seg : Itb_segment_d A C S Y q P Q L H V f) 
   have edge {x a} : Rd_entry_d x a g ↔ ∃ u, Rd_entry_d x u q ∧ Rd_entry_d u a f := by
     constructor
     · rintro ⟨s,tag,sg⟩
-      obtain_dep ⟨_,y,_,b,_,u,_,key,yu,ub⟩ := (read s).mp sg
+      haveₛ⟨_,y,_,b,_,u,_,key,yu,ub⟩ := (read s).mp sg
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag key
       balance via []
     · rintro ⟨u,xu,ua⟩
       obtain ⟨uv,ay⟩ := iso.function.bound_l ua
       have xd := (cut _).mpr ⟨(lim.projection.bound_l xu).1,u,uv,xu⟩
-      obtain_dep ⟨s,tag⟩ := (kp_pair_l k).total x a
+      haveₛ⟨s,tag⟩ := (kp_pair_l k).total x a
       exact ⟨s,tag,(read s).mpr ⟨(prod s).mpr ⟨x,xd,a,ay,tag⟩,x,xd,a,ay,u,uv,tag,xu,ua⟩⟩
   have value {x u a} (xu : Rd_entry_d x u q) (xa : Rd_entry_d x a g) : Rd_entry_d u a f := by
-    obtain_dep ⟨v,xv,va⟩ := edge.mp xa
+    haveₛ⟨v,xv,va⟩ := edge.mp xa
     exact fn.1.2 _ _ _ xv xu ▸ va
   refine ⟨D,g,fun _ h => ((cut _).mp h).1,⟨fun s h => (prod s).mp ((read s).mp h).1,?_,?_⟩,
     ?_,?_,?_,?_,?_,fun {_ _} xa ay h => edge.mpr (seg.mark xa ay h)⟩
   · intro x xd
-    obtain_dep ⟨_,u,uv,xu⟩ := (cut x).mp xd
-    obtain_dep ⟨a,ay,ua⟩ := iso.function.2.1 _ uv
+    haveₛ⟨_,u,uv,xu⟩ := (cut x).mp xd
+    haveₛ⟨a,ay,ua⟩ := iso.function.2.1 _ uv
     balance [edge.mpr]
   · intro x _ a _ b _ xa xb
-    obtain_dep ⟨u,xu,ua⟩ := edge.mp xa
+    haveₛ⟨u,xu,ua⟩ := edge.mp xa
     chaseₛ [iso]
   · intro b by'
-    obtain_dep ⟨v,vv,vb⟩ := iso.onto _ by'
-    obtain_dep ⟨y,yv⟩ := (lim.range v).mp (seg.sub _ vv)
+    haveₛ⟨v,vv,vb⟩ := iso.onto _ by'
+    haveₛ⟨y,yv⟩ := (lim.range v).mp (seg.sub _ vv)
     balance [edge.mpr]
   · intro x y b xx yb
-    obtain_dep ⟨v,yv,vb⟩ := edge.mp yb
-    obtain_dep ⟨u,_,xu⟩ := lim.projection.2.1 x xx
+    haveₛ⟨v,yv,vb⟩ := edge.mp yb
+    haveₛ⟨u,_,xu⟩ := lim.projection.2.1 x xx
     refine (test.equal xx (lim.projection.bound_l yv).1).trans
       ((lim.kernel _ _ _ _ xu yv).symm.trans ⟨fun eq => edge.mpr ⟨v,eq ▸ xu,vb⟩,?_⟩)
     intro xb
     have ub := value xu xb
     chaseₛ [iso]
   · intro x y b xx yb
-    obtain_dep ⟨v,yv,vb⟩ := edge.mp yb
-    obtain_dep ⟨u,_,xu⟩ := lim.projection.2.1 x xx
+    haveₛ⟨v,yv,vb⟩ := edge.mp yb
+    haveₛ⟨u,_,xu⟩ := lim.projection.2.1 x xx
     obtain ⟨vv,by'⟩ := iso.function.bound_l vb
     refine (test.below xx (lim.projection.bound_l yv).1).trans
       ((lim.relation _ _ _ _ xu yv).symm.trans ⟨?_,?_⟩)
     · intro uv
       have v' := seg.down uv vv
-      obtain_dep ⟨a,ay,ua⟩ := iso.function.2.1 _ v'
+      haveₛ⟨a,ay,ua⟩ := iso.function.2.1 _ v'
       exact ⟨a,edge.mpr ⟨u,xu,ua⟩,(iso.member u v' v vv a ay b by' ua vb).mp uv⟩
     · rintro ⟨a,xa,ab⟩
       have ua := value xu xa
       obtain ⟨v',ay⟩ := iso.function.bound_l ua
       balance [iso.member]
   · intro x a xa
-    obtain_dep ⟨u,xu,ua⟩ := edge.mp xa
+    haveₛ⟨u,xu,ua⟩ := edge.mp xa
     exact seg.predicate xu ua
   · intro x xx xl
-    obtain_dep ⟨u,_,xu⟩ := lim.projection.2.1 _ xx
+    haveₛ⟨u,_,xu⟩ := lim.projection.2.1 _ xx
     exact (cut _).mpr ⟨xx,u,seg.cover xu xl,xu⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

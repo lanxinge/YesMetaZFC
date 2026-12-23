@@ -41,7 +41,7 @@ theoremₛ It_branch_d.archive_chain_l {ω T b z N}
       ∀ i j r s (v w : Fin 5 → M.Domain), M.SuccessorOf j i → Rd_entry_d i r F → Rd_entry_d j s F →
         Rt_tuple_d v r → Rt_tuple_d w s → v 1 = w 1 ∧
           ∃ x, Rd_entry_d (v 0) x (w 4) ∧ ∀ p, M.mem p (w 4) ↔ M.mem p (v 4) ∨ KPair_d M p (v 0) x := by
-  obtain_dep ⟨J, jf, _, adjacent, above⟩ := fillₛ branch.successor_sequence_l via []
+  haveₛ⟨J, jf, _, adjacent, above⟩ := branch.successor_sequence_l via []
   have pair i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x J) (hy : Rd_entry_d j y J) :
       ∃ m n v w, tr m x v ∧ tr n y w ∧ M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧
         Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) ∧ Tg_image_growth_d (M := M) v w := by
@@ -53,34 +53,34 @@ theoremₛ It_branch_d.archive_chain_l {ω T b z N}
   -- 从每个位置的出边读其左端，连起点也不需要单独反查档案。
   have left i k (hk : Rd_entry_d i k J) :
       ∃ m v, tr m k v ∧ M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧ Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) := by
-    obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i (jf.bound_l hk).1
+    haveₛ⟨j, succ, hj⟩ := hw.1.2 i (jf.bound_l hk).1
     chaseₛ
   have total i (hi : M.mem i ω) : ∃ r, Tg_image_entry_d (M := M) tr J i r := by
     chaseₛ [jf] at i as ⟨k, _, hk⟩
-    obtain_dep ⟨m, v, trace, _⟩ := left i k hk
+    haveₛ⟨m, v, trace, _⟩ := left i k hk
     balance via [rt_tuple_exists_l (ZF.modelsKP hZF) v]
-  obtain_dep ⟨L, F, ff, fs⟩ := graph J total (fun i _ r s hr hs => by
-    obtain_dep ⟨k, hk, m, v, trace, code⟩ := hr
-    obtain_dep ⟨l, hl, n, w, trace', code'⟩ := hs
+  haveₛ⟨L, F, ff, fs⟩ := graph J total (fun i _ r s hr hs => by
+    haveₛ⟨k, hk, m, v, trace, code⟩ := hr
+    haveₛ⟨l, hl, n, w, trace', code'⟩ := hs
     have eq := (fn0_function_l (ZF.modelsKP hZF) jf).1.2 i l k hl hk
     subst l
     exact rt_tuple_unique_l hZF.1 code ((unique trace trace').symm ▸ code'))
   have read i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) :
       ∃ k m, Rd_entry_d i k J ∧ tr m k v := by
-    obtain_dep ⟨k, hk, m, w, trace, pack⟩ := fs i r hr
+    haveₛ⟨k, hk, m, w, trace, pack⟩ := fs i r hr
     exact ⟨k, m, hk, rt_tuple_inj_l pack code ▸ trace⟩
   have growth i j r s (v w : Fin 5 → M.Domain) (succ : M.SuccessorOf j i)
       (hr : Rd_entry_d i r F) (hs : Rd_entry_d j s F) (code : Rt_tuple_d v r) (pack : Rt_tuple_d w s) :
       Tg_image_growth_d (M := M) v w := by
-    obtain_dep ⟨x, _, hx, hv⟩ := read i r v hr code
-    obtain_dep ⟨y, _, hy, hw⟩ := read j s w hs pack
-    obtain_dep ⟨_, _, _, _, hv', hw', _, _, _, grow⟩ := fillₛ pair via []
+    haveₛ⟨x, _, hx, hv⟩ := read i r v hr code
+    haveₛ⟨y, _, hy, hw⟩ := read j s w hs pack
+    haveₛ⟨_, _, _, _, hv', hw', _, _, _, grow⟩ := pair via []
     exact unique hv' hv ▸ unique hw' hw ▸ grow
   refine ⟨L, J, F, ⟨hw, nt, ff, ?_, ?_, ?_⟩, jf, read, ?_⟩
   · balance via [fs]
   · intro i r v hr code
-    obtain_dep ⟨k, _, hk, trace⟩ := read i r v hr code
-    obtain_dep ⟨_, _, trace', data⟩ := left i k hk
+    haveₛ⟨k, _, hk, trace⟩ := read i r v hr code
+    haveₛ⟨_, _, trace', data⟩ := left i k hk
     exact unique trace' trace ▸ data
   · intro i j r s v w succ hr hs code pack
     haveₛ grow := growth via []

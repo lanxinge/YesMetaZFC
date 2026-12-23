@@ -25,18 +25,18 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
     ∃ H, Fn0_d (e T) D H ∧ ∀ x y, Rd_entry_d x y H ↔
       ∃ z p, M.mem z T ∧ e z = x ∧ Cr_image_d hZFC h z p ∧ Cr_rank_copy_d hZFC h e q j F p y := by
   let z := ZF.modelsKP hE
-  obtain_dep ⟨H,hH,readH⟩ := fillₛ fe_ground_image_map_l via [h.omega, h.rank, h.carrier, h.order, h.generic]
+  haveₛ⟨H,hH,readH⟩ := fe_ground_image_map_l via [h.omega, h.rank, h.carrier, h.order, h.generic]
   have row x y (hx : E.mem x (e T)) : (∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y F) ↔
       ∃ z p, M.mem z T ∧ e z = x ∧ Cr_image_d hZFC h z p ∧ Cr_rank_copy_d hZFC h e q j F p y := by
     obtain ⟨v,hv,rfl⟩ := (full T x).mp hx
     chaseₛ [hH] at (e v) as ⟨B,_,vB⟩
-    obtain_dep ⟨r,ir,rB⟩ := readH v hv B vB
+    haveₛ⟨r,ir,rB⟩ := readH v hv B vB
     constructor
     · rintro hvy
-      obtain_dep ⟨B',a,vB',aB',ay⟩ := hvy
+      haveₛ⟨B',a,vB',aB',ay⟩ := hvy
       have same := (fn0_function_l z hH).1.2 (e v) B B' vB vB'
       subst B'
-      obtain_dep ⟨p,ip⟩ := cr_image_total_l hZFC h v
+      haveₛ⟨p,ip⟩ := cr_image_total_l hZFC h v
       have eq := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ir ip).mpr rfl
       exact_pack ⟨v,p,hv,rfl,ip,a,⟨B,aB',eq ▸ rB⟩,ay⟩
     · rintro ⟨s,p,_,eq,ip,a,⟨b,ab,pb⟩,ay⟩
@@ -45,8 +45,8 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
         ((ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ir ip).mpr rfl)
       balance via []
   have uniq x (hx : E.mem x (e T)) y y' (hy : ∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y F) (hy' : ∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y' F) : y = y' := by
-    obtain_dep ⟨v,p,_,ex,ip,py⟩ := (row x y hx).mp hy
-    obtain_dep ⟨w,r,_,ew,ir,rz⟩ := (row x y' hx).mp hy'
+    haveₛ⟨v,p,_,ex,ip,py⟩ := (row x y hx).mp hy
+    haveₛ⟨w,r,_,ew,ir,rz⟩ := (row x y' hx).mp hy'
     cases inj (ex.trans ew.symm)
     exact (rel.compare p r y y' py rz).1.mp (cr_to_high_injective_l Z h.order h.generic ω η
       ((ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) ip ir).mpr rfl))
@@ -55,8 +55,8 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
   case total =>
     intro x hx
     obtain ⟨v,hv,rfl⟩ := (full T x).mp hx
-    obtain_dep ⟨p,ip⟩ := cr_image_total_l hZFC h v
-    obtain_dep ⟨y,py⟩ := (rel.left p).mp ((cr_image_member_l hZFC h ip ib).mpr (v_transitive_l I h.rank T hT v hv))
+    haveₛ⟨p,ip⟩ := cr_image_total_l hZFC h v
+    haveₛ⟨y,py⟩ := (rel.left p).mp ((cr_image_member_l hZFC h ip ib).mpr (v_transitive_l I h.rank T hT v hv))
     balance via []
   refine ⟨F',fn0_of_function_l z fn,fun x y => (read x y).trans ⟨?_,?_⟩⟩
   · balance via []

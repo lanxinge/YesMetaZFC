@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreIndex
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSmall
 import YesMetaZFC.SetTheory.GeneralizedContinuum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 核心模型中遗传片段的大小
 
@@ -27,7 +28,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
   have self (x : M.Domain) : M.CardinalLessOrEqual I x x := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have mk := (hk.2 μ inf.1.1).mpr (self μ)
   obtainₛ _, inc := ⟪μ ↪ κ⟫ using I via (hk.1.transitive μ mk)
-  obtain_dep ⟨_, wm⟩ := inf.2
+  haveₛ⟨_, wm⟩ := inf.2
   have ik : M.IsInfiniteCardinal I ω κ := ⟨(ZFC.hartogs_regular_l I C hw inf hk).isCardinal,
     ZF.exists_compositionInjection Z I wm inc⟩
   letₛ J := ⟪κ ×ₖ (κ ×ₖ (U ∪ {U} as S) as D)⟫ with idx
@@ -44,15 +45,15 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
       (fun x hx => (sat i x).mp ((cut x).mp hx).2)
   have cover x (xp : M.mem x P) : ∃ i, M.mem i J ∧ φ.denote η i x := by
     obtain ⟨mem, hx⟩ := smallTC x xp
-    obtain_dep ⟨r, A, T, α, Y, rk, _, _, front, tc, ak, lev, xy, bound, low⟩ := fillₛ hx.condense_l via []
-    obtain_dep ⟨t, tu, cut⟩ := front.index_l C hw
+    haveₛ⟨r, A, T, α, Y, rk, _, _, front, tc, ak, lev, xy, bound, low⟩ := hx.condense_l via []
+    haveₛ⟨t, tu, cut⟩ := front.index_l C hw
       (fun s sa => (fam s).mpr ⟨low s sa, (front s sa).1.mouse_l⟩) (fun s su => ((fam s).mp su).2)
-    obtain_dep ⟨v, av⟩ := I.total α t
-    obtain_dep ⟨i, ri⟩ := I.total r v
+    haveₛ⟨v, av⟩ := I.total α t
+    haveₛ⟨i, ri⟩ := I.total r v
     have vd := (hD v).mpr ⟨α, ak, t, (hS t).mpr tu, av⟩
     exact ⟨i, (idx i).mpr ⟨r, rk, v, vd, ri⟩,
       (sat i x).mpr ⟨Y, ⟨r, α, t, A, T, ⟨v, av, ri⟩, cut, tc, lev, bound⟩, xy⟩⟩
-  obtain_dep ⟨_, pw⟩ := ZFC.cover_bound_l I C φ η jk sq fibers cover
+  haveₛ⟨_, pw⟩ := ZFC.cover_bound_l I C φ η jk sq fibers cover
   balance [ZF.exists_compositionInjection Z] via [ZF.infinite_product_l I Z hw ik (self κ) (self κ) sq]
 
 /-- 计数失败时保留实际的 club 滤子、J[F] 及其测度基数。 -/
@@ -60,7 +61,7 @@ theoremₛ dj_hereditary_alternative_l (hw inf hk smallTC) :
     M.CardinalLessOrEqual I P κ ∨
       ∃ F, Oc_club_filter_d κ F ∧ (ja_model_l Z F).Models ZFC ∧
         ∃ d : (ja_model_l Z F).Domain, d.val = κ ∧ Measurable_d (kp_pair_l (ZF.modelsKP (ja_model_zf_l Z F))) d := by
-  obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l Z κ
+  haveₛ⟨F, club⟩ := oc_club_filter_exists_l Z κ
   have wk := (hk.2 ω (hw.isOrdinal k)).mpr inf.2
   rcases dj_mice_bound_or_measurable_l C hw wk (ZFC.hartogs_regular_l I C hw inf hk) club with
     ⟨U, size, fam⟩ | ⟨zfc, _, meas⟩

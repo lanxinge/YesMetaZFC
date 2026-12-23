@@ -32,17 +32,17 @@ theoremₛ Eg_hull_d.coefficients_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
   obtainₛ D,add := ⟪U ∪ X⟫
   obtainₛ R,rel,read := ⟪u,f ∈ D | ∃ n a y, rd_entry0_sat_l(u,y,g) ∧ Eg_name_d(ω,X,d,ζ,X,n,a,f) ∧
     Ee_value_d(j,a,f,y)⟫ using I
-  obtain_dep ⟨L,fl,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := X) (R := R) (by
+  haveₛ⟨L,fl,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := X) (R := R) (by
     intro u hu
-    obtain_dep ⟨y,yy,uy⟩ := fn.2.1 u hu
-    obtain_dep ⟨n,nw,a,ha,f,fx,ff,val⟩ := (hull.read _).mp yy
+    haveₛ⟨y,yy,uy⟩ := fn.2.1 u hu
+    haveₛ⟨n,nw,a,ha,f,fx,ff,val⟩ := (hull.read _).mp yy
     exact ⟨f,fx,(read _ _).mpr ⟨(add _).mpr (.inl hu),(add _).mpr (.inr fx),n,a,y,uy,
       ⟨nw,ha,fx,ff⟩,val⟩⟩)
   obtainₛ E,ran := ⟪ranₛ(L)⟫ via (fn0_function_l k fl)
   refine ⟨E,fun f h => ((ran f).mp h).elim fun _ e => (fl.bound_l e).2,
     ZF.range_size_l I Z (hw.isOrdinal k) small (fn0_function_l k fl) ran,fun u y uy => ?_⟩
-  obtain_dep ⟨f,_,e⟩ := fl.2.1 u (fn.bound_l uy).1
-  obtain_dep ⟨_,_,n,a,z,uz,name,val⟩ := (read _ _).mp (pick u f e)
+  haveₛ⟨f,_,e⟩ := fl.2.1 u (fn.bound_l uy).1
+  haveₛ⟨_,_,n,a,z,uz,name,val⟩ := (read _ _).mp (pick u f e)
   exact ⟨n,a,f,(ran _).mpr ⟨u,e⟩,name,(fn0_function_l k fn).1.2 _ _ _ uz uy ▸ val⟩
 
 variable (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d) (lb : M.IsLimitOrdinal b)
@@ -67,16 +67,16 @@ theoremₛ Eg_hull_d.bounded_names_l (dc) (cf : ¬ M.IsCofinality I ω b)
     · exact agree.index
     · exact ja_value_trans_l K lv _ agree.index _ wd
     · exact (KP.mem_irrefl_d k d (hw.subset_limitOrdinal k ld d dw)).elim
-  obtain_dep ⟨E,ex,size,rows⟩ := fillₛ hull.coefficients_l via []
-  obtain_dep ⟨h,hx,fh,enum⟩ := fillₛ gen.countable_bound_l via []
-  obtain_dep ⟨S,sv,space⟩ := ja_fseq_space_l Z hw lb lv wv agree.index
-  obtain_dep ⟨D,dv,prod⟩ := ja_prod_l k (ja_value_closed_l K lb.1 lv).1 agree.index sv
-  obtain_dep ⟨T,f,tx,fx,fn,values⟩ := fillₛ ja_values_l via [cut.ordinal, cut.level, agree.sub _ sv, agree.sub _ dv]
-  obtain_dep ⟨D',_,dd⟩ := map.inject.1.2.2 D (agree.sub _ dv)
-  obtain_dep ⟨S',_,ss⟩ := map.inject.1.2.2 S (agree.sub _ sv)
-  obtain_dep ⟨T',_,tt⟩ := map.inject.1.2.2 T tx
-  obtain_dep ⟨h',_,hh⟩ := map.inject.1.2.2 h hx
-  obtain_dep ⟨f',_,ff⟩ := map.inject.1.2.2 f fx
+  haveₛ⟨E,ex,size,rows⟩ := hull.coefficients_l via []
+  haveₛ⟨h,hx,fh,enum⟩ := gen.countable_bound_l via []
+  haveₛ⟨S,sv,space⟩ := ja_fseq_space_l Z hw lb lv wv agree.index
+  haveₛ⟨D,dv,prod⟩ := ja_prod_l k (ja_value_closed_l K lb.1 lv).1 agree.index sv
+  haveₛ⟨T,f,tx,fx,fn,values⟩ := ja_values_l via [cut.ordinal, cut.level, agree.sub _ sv, agree.sub _ dv]
+  haveₛ⟨D',_,dd⟩ := map.inject.1.2.2 D (agree.sub _ dv)
+  haveₛ⟨S',_,ss⟩ := map.inject.1.2.2 S (agree.sub _ sv)
+  haveₛ⟨T',_,tt⟩ := map.inject.1.2.2 T tx
+  haveₛ⟨h',_,hh⟩ := map.inject.1.2.2 h hx
+  haveₛ⟨f',_,ff⟩ := map.inject.1.2.2 f fx
   have ww := map.omega_l k Z hw (agree.sub _ wv)
   have seq : Sft_fseq_d ω ζ S' := by
     transferₛ from ((sft_fseq_iff_l Z hw).mpr space) via map.delta using [ww,dz,ss,sft_fseq_delta_l]
@@ -84,13 +84,13 @@ theoremₛ Eg_hull_d.bounded_names_l (dc) (cf : ¬ M.IsCofinality I ω b)
   have high : Rdg_values_d ζ S' T' h' D' f' := by
     transferₛ from values via map.delta using [dz,ss,tt,hh,dd,ff,rdg_values_delta_l] reading rdg_values_sat_l
   refine ⟨wv,D,f,D',f',dv,fx,fn,dd,ff,fun u y uy => ?_⟩
-  obtain_dep ⟨n,a,v,ve,⟨nw,ha,_,vv⟩,w,vw,ay⟩ := rows _ _ uy
-  obtain_dep ⟨i,iv⟩ := enum v ve
-  obtain_dep ⟨i',_,ii⟩ := map.inject.1.2.2 i (src.transitive _ dx _ (fh.bound_l iv).1)
+  haveₛ⟨n,a,v,ve,⟨nw,ha,_,vv⟩,w,vw,ay⟩ := rows _ _ uy
+  haveₛ⟨i,iv⟩ := enum v ve
+  haveₛ⟨i',_,ii⟩ := map.inject.1.2.2 i (src.transitive _ dx _ (fh.bound_l iv).1)
   have iw : Rd_entry_d i' w h' := by
     transferₛ from iv via map.delta using [ii,vw,hh,rd_entry0_delta_l] reading rd_entry0_sat_l
   have sa := ((sft_fseq_iff_l Z hw).mp seq a).mpr ⟨n,nw,fn0_function_l k ha.1⟩
-  obtain_dep ⟨_,_,wf⟩ := (src.function_iff_l Z hw map dz ty nw vw).mp vv
+  haveₛ⟨_,_,wf⟩ := (src.function_iff_l Z hw map dz ty nw vw).mp vv
   exact high.read_l k iw sa ay (fn0_function_l k wf).1
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -15,7 +15,7 @@ theoremₛ wc_pullback_l (Z : M.Models ZF) {a T f} (tr : M.TransitiveSet T)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let η : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  obtain_dep ⟨R, rel, graph⟩ := ZF.exists_setRelationOn_of_denote Z I
+  haveₛ⟨R, rel, graph⟩ := ZF.exists_setRelationOn_of_denote Z I
     (BinarySchema.transportedOrdinalMembership kpair_convention_l) η a
   have read i j : Rd_entry_d i j R ↔ M.mem i a ∧ M.mem j a ∧
       ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d j y f ∧ M.mem x y :=
@@ -35,7 +35,7 @@ theoremₛ wc_recover_l (W : N.Models ZF) (Z : M.Models ZF) (e : N.Domain → M.
     (ei : Function.Injective e) (full : ∀ a y, M.mem y (e a) ↔ ∃ x, N.mem x a ∧ e x = y)
     {a R} {T f} (h : Wc_map_d (e a) (e R) T f) : ∃ x, e x = T := by
   have wf := image_wf_reflect_l e full (h.well_founded_l (ZF.modelsKP Z))
-  obtain_dep ⟨B,g,iso⟩ := wc_map_exists_l W (A := a) (R := R) wf
+  haveₛ⟨B,g,iso⟩ := wc_map_exists_l W (A := a) (R := R) wf
   exact ⟨B,Wc_map_d.unique_l Z (wc_image_l W.1 Z.1 e ei full iso) h⟩
 
 end YesMetaZFC.SetTheory.InnerModel

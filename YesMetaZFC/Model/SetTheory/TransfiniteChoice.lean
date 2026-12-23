@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.LevyReflection.Step
 import YesMetaZFC.SetTheory.Card.FiniteParameters
 import YesMetaZFC.SetTheory.Choice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 依赖整个前缀的超限选择
 
@@ -33,8 +34,8 @@ private theoremₛ tc_prefix_bound_exists_l {α P s} (hs : M.IsTransfiniteSequen
 include Z in
 private theoremₛ tc_prefix_bound_unique_l {α P s X Y}
     (h : Tc_prefix_bound_d I α P s X) (g : Tc_prefix_bound_d I α P s Y) : X = Y := by
-  obtain_dep ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := h
-  obtain_dep ⟨R',B',C',E',gr,gb,gc,ge,gy⟩ := g
+  haveₛ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := h
+  haveₛ⟨R',B',C',E',gr,gb,gc,ge,gy⟩ := g
   have r := Z.1.eq_of_same_members R R' fun x => (hr x).trans (gr x).symm
   subst R'
   have b := Z.1.eq_of_same_members B B' fun x => (hb x).trans (gb x).symm
@@ -65,7 +66,7 @@ theoremₛ ZF.transfinite_choice_layers_l {n} {ω α a} (hw : M.IsOmega ω) (ha 
         (∀ j x, M.PairMember I j x f → ∃ V, M.PairMember I j V Q ∧ M.mem x V) →
         (∃ y, φ.denote ρ f y) → ∃ y, M.mem y Y ∧ φ.denote ρ f y := by
   let u : Fin (n+1) → M.Domain := Fin.cases a ρ.bound
-  obtain_dep ⟨P,_,p⟩ := ZF.finite_params_l I Z hw u
+  haveₛ⟨P,_,p⟩ := ZF.finite_params_l I Z hw u
   have aP : M.mem a P := (p a).mpr ⟨0,rfl⟩
   have parP i : M.mem (ρ.bound i) P := (p _).mpr ⟨i.succ,rfl⟩
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
@@ -78,23 +79,23 @@ theoremₛ ZF.transfinite_choice_layers_l {n} {ω α a} (hw : M.IsOmega ω) (ha 
     obtainₛ X from tc_prefix_bound_exists_l I Z hs
     obtainₛ Y from ZF.lr_next_exists_l I Z hw Φ X
     refine ⟨Y,(read s Y).mpr ⟨X,hX,hY⟩,fun V hV => ?_⟩
-    obtain_dep ⟨X',hX',hv⟩ := (read s V).mp hV
+    haveₛ⟨X',hX',hv⟩ := (read s V).mp hV
     have ex := tc_prefix_bound_unique_l I Z hX' hX
     exact Lr_next_d.unique_l I Z (ex ▸ hv) hY
   obtainₛ Q from fillₛ ZF.recursiveSequence_exists via [op]
   refine ⟨Q,hQ.1,fun i Y iY => ?_⟩
   have hi := (hQ.1.2.2 i).mpr ⟨Y,iY⟩
-  obtain_dep ⟨s,hs,step⟩ := hQ.2 i hi Y iY
-  obtain_dep ⟨X, ⟨R,B,C,E,hr,hb,hc,he,hx⟩, hY⟩ := (read s Y).mp step
-  obtain_dep ⟨⟨β,rank⟩,xY,closed⟩ := hY.cover_l I Z
+  haveₛ⟨s,hs,step⟩ := hQ.2 i hi Y iY
+  haveₛ⟨X, ⟨R,B,C,E,hr,hb,hc,he,hx⟩, hY⟩ := (read s Y).mp step
+  haveₛ⟨⟨β,rank⟩,xY,closed⟩ := hY.cover_l I Z
   have aX : M.mem a X := (hx a).mpr (.inr aP)
   refine ⟨by balance [v_transitive_l] ,fun f fi owned total => ?_⟩
   have fC : M.MemberSubset f C := by
     intro r rf
-    obtain_dep ⟨j,x,jx⟩ := fi.2.1.1 r rf
+    haveₛ⟨j,x,jx⟩ := fi.2.1.1 r rf
     have jf : M.PairMember I j x f := ⟨r,jx,rf⟩
     have ji := (fi.2.2 j).mpr ⟨x,jf⟩
-    obtain_dep ⟨V,jV,xV⟩ := owned j x jf
+    haveₛ⟨V,jV,xV⟩ := owned j x jf
     have jVs := (hs.2 j V).mpr ⟨ji,jV⟩
     exact (hc r).mpr ⟨j,ha.transitive i hi j ji,x,(hb x).mpr ⟨V,(hr V).mpr ⟨j,jVs⟩,xV⟩,jx⟩
   have fX : M.mem f X := (hx f).mpr (.inl ((he f).mpr fC))
@@ -129,10 +130,10 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
   classical
   let Z := ZFC.models_zf_l CM
   obtainₛ a, _ha := ⟪∅[M]⟫
-  obtain_dep ⟨Q,hQ,budget⟩ := ZF.transfinite_choice_layers_l I Z (a := a) hw ha φ ρ
+  haveₛ⟨Q,hQ,budget⟩ := ZF.transfinite_choice_layers_l I Z (a := a) hw ha φ ρ
   letₛ R := ⟪ranₛ(Q)⟫ via hQ.2
   letₛ U := ⟪⋃R⟫
-  obtain_dep ⟨K,select⟩ := ZFC.selector_l CM I U
+  haveₛ⟨K,select⟩ := ZFC.selector_l CM I U
   let η : Env M (n+4) := (((ρ.push a).push K).push Q).push α
   let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
   let ψ : BinarySchema (n+4) := {
@@ -153,8 +154,8 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
   have op : M.IsClassFunctionOnTransfiniteSequences I (ψ.denote η) := by
     intro s _
     by_cases hs : ∃ i, M.mem i α ∧ M.IsSequenceOfLength I s i
-    · obtain_dep ⟨i,hi,si⟩ := hs
-      obtain_dep ⟨Y,iY⟩ := (hQ.2.2 i).mp hi
+    · haveₛ⟨i,hi,si⟩ := hs
+      haveₛ⟨Y,iY⟩ := (hQ.2.2 i).mp hi
       obtainₛ A from chosen s Y
       have reduce y (hy : ψ.denote η s y) : (M.mem y A ∧ M.PairMember I A y K) ∨ ((∀ x, ¬ M.mem x A) ∧ y = a) := by
         rcases (read s y).mp hy with ⟨j,hj,sj,V,B,jV,hB,pick⟩ | ⟨hn,_⟩
@@ -166,7 +167,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
         · exact (hn ⟨i,hi,si⟩).elim
       by_cases nonempty : ∃ x, M.mem x A
       · have sub : M.MemberSubset A U := fun x hx => (hU x).mpr ⟨Y,(hR Y).mpr ⟨i,iY⟩,((hA x).mp hx).1⟩
-        obtain_dep ⟨y,hy,pick,unique⟩ := select A sub nonempty
+        haveₛ⟨y,hy,pick,unique⟩ := select A sub nonempty
         refine ⟨y,(read s y).mpr (.inl ⟨i,hi,si,Y,A,iY,hA,.inl ⟨hy,pick⟩⟩),fun z hz => ?_⟩
         exact (reduce z hz).elim (fun h => unique z h.1 h.2) (fun h => (h.1 y hy).elim)
       · have empty : ∀ x, ¬ M.mem x A := fun x hx => nonempty ⟨x,hx⟩
@@ -179,7 +180,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
       M.PairMember I i Y Q ∧ Tc_candidate_d (M := M) φ ρ Y s A ∧
       ((M.mem y A ∧ M.PairMember I A y K) ∨ ((∀ x, ¬ M.mem x A) ∧ y = a)) := by
     have hi := (hF.1.2.2 i).mpr ⟨y,iy⟩
-    obtain_dep ⟨s,rs,sy⟩ := hF.2 i hi y iy
+    haveₛ⟨s,rs,sy⟩ := hF.2 i hi y iy
     have si := hF.1.restriction hi rs
     rcases (read s y).mp sy with ⟨j,hj,sj,Y,A,jY,hA,pick⟩ | ⟨hn,_⟩
     · have e := length_eq sj si
@@ -187,7 +188,7 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
       balance via []
     · exact (hn ⟨i,hi,si⟩).elim
   have owned i y (iy : M.PairMember I i y F) : ∃ Y, M.PairMember I i Y Q ∧ M.mem y Y := by
-    obtain_dep ⟨_,Y,A,_,iY,hA,pick⟩ := rows i y iy
+    haveₛ⟨_,Y,A,_,iY,hA,pick⟩ := rows i y iy
     exact ⟨Y,iY,pick.elim (fun h => ((hA y).mp h.1).1) (fun h => h.2.symm ▸ (budget i Y iY).1)⟩
   refine ⟨F,hF.1,?_⟩
   have good : ∀ i, M.mem i α → Tc_row_ok_d I φ ρ F i := by
@@ -195,8 +196,8 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
     intro j hj
     apply Classical.byContradiction
     intro bj
-    obtain_dep ⟨i,iC,least⟩ := ha.wellOrder.least C (fun i hi => ((bad i).mp hi).1) ⟨j,(bad j).mpr ⟨hj,bj⟩⟩
-    obtain_dep ⟨hi,bi⟩ := (bad i).mp iC
+    haveₛ⟨i,iC,least⟩ := ha.wellOrder.least C (fun i hi => ((bad i).mp hi).1) ⟨j,(bad j).mpr ⟨hj,bj⟩⟩
+    haveₛ⟨hi,bi⟩ := (bad i).mp iC
     have ih j (ji : M.mem j i) : Tc_row_ok_d I φ ρ F j := by
       apply Classical.byContradiction
       intro b
@@ -205,13 +206,13 @@ theoremₛ ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) ..
       · exact KP.mem_irrefl_d (ZF.modelsKP Z) i ((ha.mem hi).transitive j ji i ij)
     apply bi
     intro y iy
-    obtain_dep ⟨s,Y,A,rs,iY,hA,pick⟩ := rows i y iy
+    haveₛ⟨s,Y,A,rs,iY,hA,pick⟩ := rows i y iy
     have si := hF.1.restriction hi rs
     have previous : M.ObeysRecursion I (φ.denote ρ) s i := by
       intro j ji x jx
-      obtain_dep ⟨f,rf,fx⟩ := ih j ji x ((rs.2 j x).mp jx).2
+      haveₛ⟨f,rf,fx⟩ := ih j ji x ((rs.2 j x).mp jx).2
       exact ⟨f,rs.trans rf (si.1.transitive j ji),fx⟩
-    obtain_dep ⟨z,zY,zs⟩ := (budget i Y iY).2 s si
+    haveₛ⟨z,zY,zs⟩ := (budget i Y iY).2 s si
       (fun j x jx => owned j x ((rs.2 j x).mp jx).2) (step i s hi ⟨si,previous⟩)
     refine ⟨s,rs,?_⟩
     exact pick.elim (fun h => ((hA y).mp h.1).2) (fun h => (h.1 z ((hA z).mpr ⟨zY,zs⟩)).elim)

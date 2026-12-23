@@ -31,7 +31,7 @@ variable {k : M.Models KP}
 theoremₛ unfold_l (g : Ra_grade_d k ω A X L n G H) :
     M.mem n ω ∧ Ra_tm_graph_d k X G H ∧ ((Num_d 0 n ∧ Ra_sw_flag_d k A X L G) ∨
       ∃ m, M.mem m n ∧ ∃ S T, M.SuccessorOf n m ∧ Ra_grade_d k ω A X L m S T ∧ Ra_jump_d k X L T G) := by
-  obtain_dep ⟨F,run,row⟩ := g
+  haveₛ⟨F,run,row⟩ := g
   obtain ⟨nw,h,b⟩ := run n G H row
   refine ⟨nw,h,b.imp_right ?_⟩
   balance via []
@@ -61,8 +61,8 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ ra_grade_zero_l (nw : M.mem n ω) (empty : ∀ t, ¬ M.mem t n)
     (flag : Ra_sw_flag_d k A X L G) (eval : Ra_tm_graph_d k X G H) : Ra_grade_d k ω A X L n G H := by
-  obtain_dep ⟨p,gh⟩ := I.total G H
-  obtain_dep ⟨r,nr⟩ := I.total n p
+  haveₛ⟨p,gh⟩ := I.total G H
+  haveₛ⟨r,nr⟩ := I.total n p
   have row : Rd_triple_d r n G H := ⟨p,gh,nr⟩
   obtainₛ F,single := ⟪{r,r}⟫
   refine ⟨F,?_,r,(single r).mpr (.inl rfl),row⟩
@@ -74,9 +74,9 @@ theoremₛ ra_grade_zero_l (nw : M.mem n ω) (empty : ∀ t, ¬ M.mem t n)
 theoremₛ Ra_grade_d.next_l (g : Ra_grade_d k ω A X L m S T) (mn : M.SuccessorOf n m)
     (nw) (jump : Ra_jump_d k X L T G) (eval) :
     Ra_grade_d k ω A X L n G H := by
-  obtain_dep ⟨F,run,r,rf,prev⟩ := g
-  obtain_dep ⟨p,gh⟩ := I.total G H
-  obtain_dep ⟨w,nw'⟩ := I.total n p
+  haveₛ⟨F,run,r,rf,prev⟩ := g
+  haveₛ⟨p,gh⟩ := I.total G H
+  haveₛ⟨w,nw'⟩ := I.total n p
   have row : Rd_triple_d w n G H := ⟨p,gh,nw'⟩
   obtainₛ U,ins := ⟪F ∪ {w}⟫
   have sub := fun x h => (ins x).mpr (.inl h)

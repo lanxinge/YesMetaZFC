@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
 import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系模型中的全部内部有限支撑
 
@@ -22,7 +23,7 @@ private theoremₛ rf_append_l {N : Structure.{u}} (ext : Extensional N)
   have insert (A x : N.Domain) : ∃ B, ∀ y, N.mem y B ↔ N.mem y A ∨ y = x := by
     obtainₛ s from pair x x
     obtainₛ p from pair A s
-    obtain_dep ⟨B, hb⟩ := union p
+    haveₛ⟨B, hb⟩ := union p
     refine ⟨B, fun y => (hb y).trans ?_⟩
     constructor
     · rintro ⟨z, hz, hy⟩
@@ -35,7 +36,7 @@ private theoremₛ rf_append_l {N : Structure.{u}} (ext : Extensional N)
         exact ⟨s, (hp s).mpr (Or.inr rfl), (hs x).mpr (Or.inl rfl)⟩
   obtainₛ p from (kpair_interpretation_l N ext pair).total i v
   obtainₛ g from insert f p
-  obtain_dep ⟨B', hb⟩ := insert B v
+  haveₛ⟨B', hb⟩ := insert B v
   have graph x y : Rd_entry_d x y g ↔ Rd_entry_d x y f ∨ (x = i ∧ y = v) := by
     constructor
     · rintro ⟨q, hq, hqg⟩
@@ -48,7 +49,7 @@ private theoremₛ rf_append_l {N : Structure.{u}} (ext : Extensional N)
   refine ⟨B', g, ⟨?_, ?_, ?_⟩, graph⟩
   · intro q hq
     rcases (hg q).mp hq with old | rfl
-    · obtain_dep ⟨x, hx, y, hy, pair⟩ := fn.1 q old
+    · haveₛ⟨x, hx, y, hy, pair⟩ := fn.1 q old
       exact ⟨x, (step x).mpr (Or.inl hx), y, (hb y).mpr (Or.inl hy), pair⟩
     · exact ⟨i, step.predecessor_mem, v, (hb v).mpr (Or.inr rfl), hp⟩
   · intro x hx
@@ -92,7 +93,7 @@ theoremₛ Rr_layer_d.finite_function_l {ω Γ Y S H k n a}
     · intro z hz
       apply (sat z).mpr
       intro a ha
-      obtain_dep ⟨e, he, heω⟩ := hω.1.1
+      haveₛ⟨e, he, heω⟩ := hω.1.1
       have ze : z = e := hZF.1.eq_of_same_members z e (fun x => iff_of_false (hz x) (he x))
       chaseₛ [layer.injection] at z as ⟨i, hi, hzi⟩
       let i' : N.Domain := ⟨i, hi⟩
@@ -104,7 +105,7 @@ theoremₛ Rr_layer_d.finite_function_l {ω Γ Y S H k n a}
       intro s x y hsx
       apply iff_of_false (fun h => hz s (ha.bound_l h).1)
       intro h
-      obtain_dep ⟨p, _, hp⟩ := (rf_val_native_l I _ ext
+      haveₛ⟨p, _, hp⟩ := (rf_val_native_l I _ ext
         ⟨x, by chaseₛ [layer.injection.1]⟩ ⟨y, (h.bounds_l I).2.1⟩ i').mp h
       balance [empty]
     · intro n hn ih m hs
@@ -113,11 +114,11 @@ theoremₛ Rr_layer_d.finite_function_l {ω Γ Y S H k n a}
       letₛ g := ⟪a ↾ n⟫ using I
       have fg := hg.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ha)
         (fun x hx => (hs x).mpr (Or.inl hx))
-      obtain_dep ⟨i, f, hni, funf, graph⟩ := (sat n).mp ih g (fn0_of_function_l (ZF.modelsKP hZF) fg)
+      haveₛ⟨i, f, hni, funf, graph⟩ := (sat n).mp ih g (fn0_of_function_l (ZF.modelsKP hZF) fg)
       let i' : N.Domain := ⟨i, by chaseₛ [layer.injection.1]⟩
       let f' : N.Domain := ⟨f, funf.mem_l I⟩
-      obtain_dep ⟨B, fn⟩ := (rf_fun_native_l I _ ext i' f').mp funf
-      obtain_dep ⟨m₀, hm₀, hmω⟩ := hω.1.2 n hn
+      haveₛ⟨B, fn⟩ := (rf_fun_native_l I _ ext i' f').mp funf
+      haveₛ⟨m₀, hm₀, hmω⟩ := hω.1.2 n hn
       have mm : m = m₀ := hs.eq hZF.1 hm₀
       have hm : M.mem m ω := mm ▸ hmω
       chaseₛ [layer.injection] at m as ⟨j, hj, hmj⟩
@@ -125,11 +126,11 @@ theoremₛ Rr_layer_d.finite_function_l {ω Γ Y S H k n a}
       have successor := layer.successor_l I hZF.1 ext i' j' hni hmj hs
       have irr : ¬ N.mem i' i' := by
         intro hi
-        obtain_dep ⟨s, hs, hsi⟩ := (layer.predecessors n i hni i).mp hi
+        haveₛ⟨s, hs, hsi⟩ := (layer.predecessors n i hni i).mp hi
         exact (KP.mem_irrefl_d (ZF.modelsKP hZF)) n ((layer.injection.2 s n i hsi hni) ▸ hs)
       chaseₛ [ha, hs.predecessor_mem] at n as ⟨v, hv, hnv⟩
       let v' : N.Domain := ⟨v, hv⟩
-      obtain_dep ⟨B', b, fb, append⟩ := fillₛ rf_append_l via [fn, successor, v']
+      haveₛ⟨B', b, fb, append⟩ := rf_append_l via [fn, successor, v']
       have actual s y : Rd_entry_d s y a ↔ Rd_entry_d s y g ∨ (s = n ∧ y = v) := by
         constructor
         · intro h
@@ -163,10 +164,10 @@ theoremₛ Rr_layer_d.function_range_l {Γ Y S H k D A g}
     (hd : Rd_entry_d D d.val k) (fg : Fn0_d D A g)
     (bound : ∀ y, M.mem y A → Rd_entry_d y a.val S)
     (fn : Rf_fun_d I Y S d.val f.val) (graph : Rc_graph_d I Y S k f.val g) : Fn0_d d a f := by
-  obtain_dep ⟨B, hf⟩ := (rf_fun_native_l I _ ext d f).mp fn
+  haveₛ⟨B, hf⟩ := (rf_fun_native_l I _ ext d f).mp fn
   apply hf.retarget_l
   intro x y hxy
-  obtain_dep ⟨s, hs, hsx⟩ := (layer.predecessors D d.val hd x.val).mp (hf.bound_l hxy).1
+  haveₛ⟨s, hs, hsx⟩ := (layer.predecessors D d.val hd x.val).mp (hf.bound_l hxy).1
   exact bound y.val (fg.bound_l ((graph s x.val y.val hsx).mpr
     ((rf_val_native_l I _ ext x y f).mpr hxy))).2
 
@@ -176,12 +177,12 @@ theoremₛ Rr_layer_d.function_unique_l {Γ Y S H k D g}
     (d f f' : (smdl_structure_l I (R := S) ⟨H, layer.member⟩).Domain)
     (hd fn) (fn' : Rf_fun_d I Y S d.val f'.val)
     (graph) (graph' : Rc_graph_d I Y S k f'.val g) : f = f' := by
-  obtain_dep ⟨B, hf⟩ := (rf_fun_native_l I _ ext d f).mp fn
-  obtain_dep ⟨B', hf'⟩ := (rf_fun_native_l I _ ext d f').mp fn'
+  haveₛ⟨B, hf⟩ := (rf_fun_native_l I _ ext d f).mp fn
+  haveₛ⟨B', hf'⟩ := (rf_fun_native_l I _ ext d f').mp fn'
   apply hf.ext_l ext hf'
   intro x hx
   chaseₛ [hf] at x as ⟨y, _, hxy⟩
-  obtain_dep ⟨s, _, hsx⟩ := (layer.predecessors D d.val hd x.val).mp hx
+  haveₛ⟨s, _, hsx⟩ := (layer.predecessors D d.val hd x.val).mp hx
   exact ⟨y, hxy, (rf_val_native_l I _ ext x y f').mp ((graph' s x.val y.val hsx).mp
     ((graph s x.val y.val hsx).mpr ((rf_val_native_l I _ ext x y f).mpr hxy)))⟩
 
@@ -196,7 +197,7 @@ theoremₛ Rr_layer_d.function_decode_l {Γ Y S H k D A}
     (layer.transitive D (by chaseₛ [layer.injection.1])))
   have domain s x (hsx : Rd_entry_d s x t) := (layer.predecessors D d.val hD x).mpr
     ⟨s, ((ht.2 s x).mp hsx).1, ((ht.2 s x).mp hsx).2⟩
-  obtain_dep ⟨g, fg, read⟩ := fillₛ smdl_function_l via [fn]
+  haveₛ⟨g, fg, read⟩ := smdl_function_l via [fn]
   refine ⟨g, fg.retarget_l (fun s y hsy => ?_), ?_⟩
   · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
     exact (carrier y).mpr ⟨(fg.bound_l hsy).2,
@@ -213,7 +214,7 @@ theoremₛ Rr_layer_d.function_decode_l {Γ Y S H k D A}
     · refine iff_of_false (fun h => hs (fg.bound_l h).1) (fun h => ?_)
       have native := (rf_val_native_l I _ ext ⟨x, by chaseₛ [layer.injection.1]⟩
         ⟨y, (h.bounds_l I).2.1⟩ f).mp h
-      obtain_dep ⟨r, hr, hrx⟩ := (layer.predecessors D d.val hD x).mp (fn.bound_l native).1
+      haveₛ⟨r, hr, hrx⟩ := (layer.predecessors D d.val hD x).mp (fn.bound_l native).1
       exact hs (layer.injection.2 r s x hrx hsx ▸ hr)
 
 /-- 同一满坐标图精确反映单射性，包括不在旧参数像内的内部函数码。 -/
@@ -224,8 +225,8 @@ theoremₛ Rr_layer_d.function_injective_l {Γ Y S H k D g}
       ∀ x z y, Rd_entry_d x y f → Rd_entry_d z y f → x = z := by
   constructor
   · intro inj x z y hxy hzy
-    obtain_dep ⟨s, _, hsx⟩ := (layer.predecessors D d.val hD x.val).mp (fn.bound_l hxy).1
-    obtain_dep ⟨t, _, htz⟩ := (layer.predecessors D d.val hD z.val).mp (fn.bound_l hzy).1
+    haveₛ⟨s, _, hsx⟩ := (layer.predecessors D d.val hD x.val).mp (fn.bound_l hxy).1
+    haveₛ⟨t, _, htz⟩ := (layer.predecessors D d.val hD z.val).mp (fn.bound_l hzy).1
     have eq := inj s t y.val
       ((graph s x.val y.val hsx).mpr ((rf_val_native_l I _ ext x y f).mpr hxy))
       ((graph t z.val y.val htz).mpr ((rf_val_native_l I _ ext z y f).mpr hzy))
@@ -253,22 +254,22 @@ theoremₛ Rr_layer_d.factor_l {ω Γ Y S H k m n r L A B}
   let N₀ := smdl_structure_l I (R := S) ⟨H, layer.member⟩
   have fk := fn0_of_function_l (ZF.modelsKP hZF) layer.injection.1
   have fr' := fr.mono_target_l (layer.transitive n (by chaseₛ))
-  obtain_dep ⟨v, cv⟩ := cp0_exists_l (ZF.modelsKP hZF) fr' fk
-  obtain_dep ⟨m₀, q₀, hmm₀, fn, gq⟩ := fillₛ layer.finite_function_l via [cv.1]
+  haveₛ⟨v, cv⟩ := cp0_exists_l (ZF.modelsKP hZF) fr' fk
+  haveₛ⟨m₀, q₀, hmm₀, fn, gq⟩ := layer.finite_function_l via [cv.1]
   have eq := layer.injection.1.1.2 m m₀ m'.val hmm₀ hmm
   subst m₀
   let q : N₀.Domain := ⟨q₀, fn.mem_l I⟩
-  obtain_dep ⟨C, fq⟩ := (rf_fun_native_l I _ ext m' q).mp fn
+  haveₛ⟨C, fq⟩ := (rf_fun_native_l I _ ext m' q).mp fn
   have qn : Fn0_d m' n' q := fq.retarget_l (fun x y hxy => by
-    obtain_dep ⟨i, hi, hix⟩ := (layer.predecessors m m'.val hmm x.val).mp (fq.bound_l hxy).1
+    haveₛ⟨i, hi, hix⟩ := (layer.predecessors m m'.val hmm x.val).mp (fq.bound_l hxy).1
     have hiy := (gq i x.val y.val hix).mpr ((rf_val_native_l I _ ext x y q).mpr hxy)
-    obtain_dep ⟨j, _, z, hz, hij, hjz, hiz⟩ := cv.2 i hi
+    haveₛ⟨j, _, z, hz, hij, hjz, hiz⟩ := cv.2 i hi
     have eq := cv.1.2.2 i hi z hz y.val y.property hiz hiy
     exact (layer.predecessors n n'.val hnn y.val).mpr ⟨j, (fr.bound_l hij).2, eq ▸ hjz⟩)
   refine ⟨q, qn, fb, fun i hi => ?_⟩
-  obtain_dep ⟨s, hs, hsi⟩ := (layer.predecessors m m'.val hmm i.val).mp hi
-  obtain_dep ⟨t, ht, x, hx, hst, htx, hsx⟩ := comp.2 s hs
-  obtain_dep ⟨j, hj, htj⟩ := layer.injection.1.2.2 t
+  haveₛ⟨s, hs, hsi⟩ := (layer.predecessors m m'.val hmm i.val).mp hi
+  haveₛ⟨t, ht, x, hx, hst, htx, hsx⟩ := comp.2 s hs
+  haveₛ⟨j, hj, htj⟩ := layer.injection.1.2.2 t
     (layer.transitive n (by chaseₛ) t ht)
   let j' : N₀.Domain := ⟨j, hj⟩
   let x' : N₀.Domain := ⟨x, ((length x).mp hx).1⟩
@@ -304,18 +305,18 @@ theoremₛ Rr_finite_d.domain_l (hE : Extensional M) {ω L X R z a n}
     (m B f : (smdl_structure_l I (R := R) nx).Domain)
     (fa : Fn0_d n L a) (fn : Fn0_d m B f) (code : Rr_finite_d I ω L X R z a f.val) :
     M.mem n ω ∧ Rd_entry_d n m.val z := by
-  obtain_dep ⟨n', m', hn, fa', hnm, ff, _⟩ := code
+  haveₛ⟨n', m', hn, fa', hnm, ff, _⟩ := code
   have eq := fa'.domain_eq_l hE fa
   subst n'
-  obtain_dep ⟨C, fn'⟩ := (rf_fun_native_l I nx ext ⟨m', ff.1⟩ f).mp ff
+  haveₛ⟨C, fn'⟩ := (rf_fun_native_l I nx ext ⟨m', ff.1⟩ f).mp ff
   exact ⟨hn, (show m' = m.val from congrArg Subtype.val (fn'.domain_eq_l ext fn)) ▸ hnm⟩
 
 theoremₛ Rr_finite_d.unique_l {ω Γ X R H k L g f f'}
     (layer : Rr_layer_d Kp Γ X R H k)
     (ext : Extensional (smdl_structure_l Kp (R := R) ⟨H, layer.member⟩))
     (h : Rr_finite_d Kp ω L X R k g f) (h' : Rr_finite_d Kp ω L X R k g f') : f = f' := by
-  obtain_dep ⟨n, m, _, fg, hn, fn, graph⟩ := h
-  obtain_dep ⟨n', m', _, fg', hn', fn', graph'⟩ := h'
+  haveₛ⟨n, m, _, fg, hn, fn, graph⟩ := h
+  haveₛ⟨n', m', _, fg', hn', fn', graph'⟩ := h'
   have eq := fg'.domain_eq_l hZF.1 fg
   subst n'
   have eq := layer.injection.1.1.2 n m' m hn' hn
@@ -328,8 +329,8 @@ theoremₛ Rr_finite_d.unique_l {ω Γ X R H k L g f f'}
 theoremₛ Rr_finite_d.input_unique_l {ω L X R H k a b f}
     (numbers : Rr_layer_d Kp ω X R H k)
     (h : Rr_finite_d Kp ω L X R k a f) (h' : Rr_finite_d Kp ω L X R k b f) : a = b := by
-  obtain_dep ⟨m, m', _, fa, hm, _, ga⟩ := h
-  obtain_dep ⟨n, n', _, fb, hn, _, gb⟩ := h'
+  haveₛ⟨m, m', _, fa, hm, _, ga⟩ := h
+  haveₛ⟨n, n', _, fb, hn, _, gb⟩ := h'
   apply (fn0_function_l (ZF.modelsKP hZF) fa).1.1.eq_of_pairMember_iff hZF.1
     (fn0_function_l (ZF.modelsKP hZF) fb).1.1
   intro i x
@@ -361,10 +362,10 @@ theoremₛ Rr_layer_d.finite_codes_l {ω X R w k}
   let N := smdl_structure_l Kp (R := R) ⟨w, layer.member⟩
   have nativeSpace := (fillₛ sc_fseq_native_l .. ext ⟨w, layer.member⟩ a B).mp finite
   obtainₛ L, length := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜a.val⌝ₛ, R)⟫
-  obtain_dep ⟨J, space⟩ := ZF.fseq_space_exists_l Kp hZF hω L
+  haveₛ⟨J, space⟩ := ZF.fseq_space_exists_l Kp hZF hω L
   obtainₛ C, carrier := ⟪f ∈ X | rd_entry0_sat_l(f, ⌜B.val⌝ₛ, R)⟫
   have values g f (h : Rr_finite_d Kp ω L X R k g f) : M.mem f C := by
-    obtain_dep ⟨n, m, hn, fg, hm, fn, graph⟩ := h
+    haveₛ⟨n, m, hn, fg, hm, fn, graph⟩ := h
     let m' : N.Domain := ⟨m, by chaseₛ [layer.injection.1]⟩
     let f' : N.Domain := ⟨f, fn.mem_l Kp⟩
     have native := layer.function_range_l hZF ext m' a f' hm fg
@@ -375,9 +376,9 @@ theoremₛ Rr_layer_d.finite_codes_l {ω X R w k}
   obtainₛ p, fp, ps := ⟪g ∈ J ↦ f ∈ C | Rr_finite_d(ω, L, X, R, k, g, f)⟫ using I₀
   case total =>
     intro g hg
-    obtain_dep ⟨n, hn, fg⟩ := (space g).mp hg
+    haveₛ⟨n, hn, fg⟩ := (space g).mp hg
     have fg := fn0_of_function_l (ZF.modelsKP hZF) fg
-    obtain_dep ⟨m, f, hm, fn, graph⟩ := layer.finite_function_l hZF ext pair union hω (fun _ h => h) hn
+    haveₛ⟨m, f, hm, fn, graph⟩ := layer.finite_function_l hZF ext pair union hω (fun _ h => h) hn
       (fg.mono_target_l (fun x hx => ((length x).mp hx).1))
     balance via []
   case unique => exact fun g _ f f' hf hf' => hf.unique_l hZF layer ext hf'
@@ -385,12 +386,12 @@ theoremₛ Rr_layer_d.finite_codes_l {ω X R w k}
     apply (ps g f).trans
     refine ⟨fun h => h.2, fun h => ?_⟩
     have code := h
-    obtain_dep ⟨n, _, hn, fg, _⟩ := code
+    haveₛ⟨n, _, hn, fg, _⟩ := code
     exact ⟨(space g).mpr ⟨n, hn, by balance [fn0_function_l]⟩, h⟩
   have injective : M.IsSetInjective Kp p := by
     intro g h f hgf hhf
-    obtain_dep ⟨m, _, hm, fg, _, _, gg⟩ := (graph g f).mp hgf
-    obtain_dep ⟨n, _, hn, fh, _, _, gh⟩ := (graph h f).mp hhf
+    haveₛ⟨m, _, hm, fg, _, _, gg⟩ := (graph g f).mp hgf
+    haveₛ⟨n, _, hn, fh, _, _, gh⟩ := (graph h f).mp hhf
     apply (fn0_function_l (ZF.modelsKP hZF) fg).1.1.eq_of_pairMember_iff hZF.1
       (fn0_function_l (ZF.modelsKP hZF) fh).1.1
     intro s y
@@ -401,16 +402,16 @@ theoremₛ Rr_layer_d.finite_codes_l {ω X R w k}
         (fun h => hs (layer.transitive n hn s (fh.bound_l h).1))
   have onto : M.IsSetSurjectiveOnto Kp p J C := by
     intro f hf
-    obtain_dep ⟨hfx, hfB⟩ := (carrier f).mp hf
+    haveₛ⟨hfx, hfB⟩ := (carrier f).mp hf
     let f' : N.Domain := ⟨f, hfx⟩
-    obtain_dep ⟨m, hm, ff⟩ := (nativeSpace f').mp hfB
-    obtain_dep ⟨n, hn, hnm⟩ := (layer.image m.val).mp hm
-    obtain_dep ⟨g, fg, decode⟩ := layer.function_decode_l hZF ext m a f' hnm ff length
+    haveₛ⟨m, hm, ff⟩ := (nativeSpace f').mp hfB
+    haveₛ⟨n, hn, hnm⟩ := (layer.image m.val).mp hm
+    haveₛ⟨g, fg, decode⟩ := layer.function_decode_l hZF ext m a f' hnm ff length
     exact ⟨g, (space g).mpr ⟨n, hn, by balance [fn0_function_l]⟩,
       (graph g f).mpr ⟨n, m.val, hn, fg, hnm, (rf_fun_native_l Kp _ ext m f').mpr ⟨a, ff⟩, decode⟩⟩
   refine_pack ⟨L, J, C, p, length, space, carrier, ⟨⟨fp, injective⟩, onto⟩, graph, ?_⟩
   intro g f hgf
-  obtain_dep ⟨n, m, _, fg, hm, fn, decode⟩ := (graph g f.val).mp hgf
+  haveₛ⟨n, m, _, fg, hm, fn, decode⟩ := (graph g f.val).mp hgf
   let m' : N.Domain := ⟨m, by chaseₛ [layer.injection.1]⟩
   have native := layer.function_range_l hZF ext m' a f hm fg
     (fun x hx => ((length x).mp hx).2) fn decode
@@ -439,7 +440,7 @@ theoremₛ Rr_finite_d.image_l {ω c X R c' Y S q w v z t L L' n a a' f f'}
     (assign : Smap_assign_d I n q a a')
     (code : Rr_finite_d I ω L X R z a f) (hff : Rd_entry_d f f' q) :
     Rr_finite_d I ω L' Y S t a' f' := by
-  obtain_dep ⟨n₀, m, hn, fa₀, hnm, ff, graph⟩ := code
+  haveₛ⟨n₀, m, hn, fa₀, hnm, ff, graph⟩ := code
   have eq := fa₀.domain_eq_l hZF.1 fa
   subst n₀
   have ext' : Rf_ext_d I Y S := map.extensional_l hZF hω mx my ext
@@ -460,10 +461,10 @@ theoremₛ Rr_finite_d.image_l {ω c X R c' Y S q w v z t L L' n a a' f f'}
   refine_pack ⟨n, m', hn, fa', hnm', ff', fun i x y hix => ⟨forward i x y hix, ?_⟩⟩
   intro value
   let F' : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨f', ff'.mem_l I⟩
-  obtain_dep ⟨B, fn⟩ := (rf_fun_native_l I my.2.1 ey ⟨m', hm'⟩ F').mp ff'
+  haveₛ⟨B, fn⟩ := (rf_fun_native_l I my.2.1 ey ⟨m', hm'⟩ F').mp ff'
   have hx := (fn.bound_l ((rf_val_native_l I my.2.1 ey ⟨x, (value.bounds_l I).1⟩
     ⟨y, (value.bounds_l I).2.1⟩ F').mp value)).1
-  obtain_dep ⟨j, hj, hjx⟩ := (target.predecessors n m' hnm' x).mp hx
+  haveₛ⟨j, hj, hjx⟩ := (target.predecessors n m' hnm' x).mp hx
   have hi : M.mem i n := target.injection.2 j i x hjx hix ▸ hj
   chaseₛ [fa'] at i as ⟨u, _, hiu⟩
   balance [ff'.unique_l]
@@ -512,16 +513,16 @@ theoremₛ Rr_layer_d.function_pull_l {Γ B X R H V z t D A}
   obtainₛ g, fg, graph := ⟪i ∈ D ↦ x ∈ A | read(i, x)⟫ using I
   case total =>
     intro i hi
-    obtain_dep ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
+    haveₛ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
       (domain.transitive D (by chaseₛ [domain.injection.1]) i hi)
     have member : N.mem ⟨n,hn⟩ d := (domain.predecessors D d.val hD n).mpr ⟨i,hi,hin⟩
     chaseₛ [fn] at ⟨n,hn⟩ as ⟨y,hy,hny⟩
-    obtain_dep ⟨x,hx,hxy⟩ := (range.predecessors A a.val hA y.val).mp hy
+    haveₛ⟨x,hx,hxy⟩ := (range.predecessors A a.val hA y.val).mp hy
     exact ⟨x,⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩⟩
   case unique =>
     intro i _ x x' hx hx'
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := hx
-    obtain_dep ⟨n',y',hin',hxy',val'⟩ := hx'
+    haveₛ⟨n,y,hin,hxy,val⟩ := hx
+    haveₛ⟨n',y',hin',hxy',val'⟩ := hx'
     have eq := domain.injection.1.1.2 i n' n hin' hin
     subst n'
     let n₀ : N.Domain := ⟨n,by chaseₛ [domain.injection.1]⟩
@@ -534,11 +535,11 @@ theoremₛ Rr_layer_d.function_pull_l {Γ B X R H V z t D A}
     balance [range.injection.2]
   case bound =>
     intro i x _ hx
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := hx
+    haveₛ⟨n,y,hin,hxy,val⟩ := hx
     have native := (rf_val_native_l I _ ext
       ⟨n,by chaseₛ [domain.injection.1]⟩
       ⟨y,by chaseₛ [range.injection.1]⟩ f).mp val
-    obtain_dep ⟨x',hx',hx'y⟩ := (range.predecessors A a.val hA y).mp (fn.bound_l native).2
+    haveₛ⟨x',hx',hx'y⟩ := (range.predecessors A a.val hA y).mp (fn.bound_l native).2
     balance [range.injection.2]
   refine ⟨g,by balance [fn0_of_function_l] ,?_⟩
   intro i n x y hin hxy
@@ -549,7 +550,7 @@ theoremₛ Rr_layer_d.function_pull_l {Γ B X R H V z t D A}
     have native := (rf_val_native_l I _ ext
       ⟨n,by chaseₛ [domain.injection.1]⟩
       ⟨y,by chaseₛ [range.injection.1]⟩ f).mp val
-    obtain_dep ⟨i',hi',hi'n⟩ := (domain.predecessors D d.val hD n).mp (fn.bound_l native).1
+    haveₛ⟨i',hi',hi'n⟩ := (domain.predecessors D d.val hD n).mp (fn.bound_l native).1
     have hi : M.mem i D := (domain.injection.2 i' i n hi'n hin) ▸ hi'
     balance via []
 
@@ -588,15 +589,15 @@ theoremₛ Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t}
   obtainₛ (point) g, fg, graph := ⟪i ∈ D ↦ x ∈ A | read(i, x)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
+    haveₛ⟨n,hn,hin⟩ := domain.injection.1.2.2 i
       (domain.transitive D (by chaseₛ [domain.injection.1]) i hi)
     have member : N.mem ⟨n,hn⟩ d := (domain.predecessors D d.val hD n).mpr ⟨i,hi,hin⟩
     chaseₛ [fn] at ⟨n,hn⟩ as ⟨y,hy,hny⟩
-    obtain_dep ⟨x,_,hxy⟩ := letters.2 y.val ((carrier y.val).mpr ⟨y.property,hy⟩)
+    haveₛ⟨x,_,hxy⟩ := letters.2 y.val ((carrier y.val).mpr ⟨y.property,hy⟩)
     refine ⟨x, ?_, ⟨n,y.val,hin,hxy,(rf_val_native_l I _ ext ⟨n,hn⟩ y f).mpr hny⟩, ?_⟩
     · chaseₛ
     · intro x' hx'
-      obtain_dep ⟨n',y',hin',hxy',val'⟩ := hx'
+      haveₛ⟨n',y',hin',hxy',val'⟩ := hx'
       have eq := domain.injection.1.1.2 i n' n hin' hin
       subst n'
       let n₀ : N.Domain := ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
@@ -616,7 +617,7 @@ theoremₛ Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t}
     have native := (rf_val_native_l I _ ext
       ⟨n,by chaseₛ [domain.injection.1]⟩
       ⟨y,((carrier y).mp (by chaseₛ)).1⟩ f).mp val
-    obtain_dep ⟨i',hi',hi'n⟩ := (domain.predecessors D d.val hD n).mp (fn.bound_l native).1
+    haveₛ⟨i',hi',hi'n⟩ := (domain.predecessors D d.val hD n).mp (fn.bound_l native).1
     balance [domain.injection.2]
 
 end YesMetaZFC.SetTheory.Internal
@@ -681,9 +682,9 @@ theoremₛ Rr_layer_d.composition_l {Γ Y S H k D E A Q F G}
   constructor
   · intro comp
     refine ⟨ng, fun i hi => ?_⟩
-    obtain_dep ⟨s, hs, hsi⟩ := (layer.predecessors D d.val hD i.val).mp hi
-    obtain_dep ⟨r, hr, x, hx, hsr, hrx, hsx⟩ := comp.2 s hs
-    obtain_dep ⟨j, hj, hrj⟩ := layer.injection.1.2.2 r
+    haveₛ⟨s, hs, hsi⟩ := (layer.predecessors D d.val hD i.val).mp hi
+    haveₛ⟨r, hr, x, hx, hsr, hrx, hsx⟩ := comp.2 s hs
+    haveₛ⟨j, hj, hrj⟩ := layer.injection.1.2.2 r
       (layer.transitive E (layer.injection.1.input_mem_of_pairMember hE) r hr)
     let j' : N.Domain := ⟨j, hj⟩
     let x' : N.Domain := ⟨x, ((carrier x).mp hx).1⟩
@@ -693,12 +694,12 @@ theoremₛ Rr_layer_d.composition_l {Γ Y S H k D E A Q F G}
       (rf_val_native_l I _ ext i x' g).mp ((gg s i.val x hsi).mp hsx)⟩
   · intro comp
     refine ⟨fg, fun s hs => ?_⟩
-    obtain_dep ⟨i, hi, hsi⟩ := layer.injection.1.2.2 s
+    haveₛ⟨i, hi, hsi⟩ := layer.injection.1.2.2 s
       (layer.transitive D (layer.injection.1.input_mem_of_pairMember hD) s hs)
     let i' : N.Domain := ⟨i, hi⟩
-    obtain_dep ⟨j, hj, x, hx, hij, hjx, hix⟩ := comp.2 i'
+    haveₛ⟨j, hj, x, hx, hij, hjx, hix⟩ := comp.2 i'
       ((layer.predecessors D d.val hD i).mpr ⟨s, hs, hsi⟩)
-    obtain_dep ⟨r, hr, hrj⟩ := (layer.predecessors E e.val hE j.val).mp hj
+    haveₛ⟨r, hr, hrj⟩ := (layer.predecessors E e.val hE j.val).mp hj
     exact_pack ⟨r, hr, x.val, (carrier x.val).mpr ⟨x.property, hx⟩,
       (layer.entry_l hZF ext i' j q hsi hrj hQ).mpr hij,
       (gf r j.val x.val hrj).mpr ((rf_val_native_l I _ ext j x f).mpr hjx),

@@ -15,8 +15,8 @@ variable {M : Structure.{u}} {E : Structure.{v}}
 theoremₛ Cr_task_domain_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     (hE : Extensional M) {ω B J J' : M.Domain}
     (h : Cr_task_domain_d I ω B J) (h' : Cr_task_domain_d I ω B J') : J = J' := by
-  obtain_dep ⟨C,Q,T,c,q,l,j⟩ := h
-  obtain_dep ⟨C',Q',T',c',q',l',j'⟩ := h'
+  haveₛ⟨C,Q,T,c,q,l,j⟩ := h
+  haveₛ⟨C',Q',T',c',q',l',j'⟩ := h'
   have eqC := scode_unique_l I hE c c'
   have eqQ := hE.eq_of_same_members Q Q' fun x => (q x).trans (q' x).symm
   subst C' Q'
@@ -45,11 +45,11 @@ theoremₛ Cr_rank_iso_d.omega_standard_l {e} {q j f D v}
       intro p px pw
       refine .intro p (fun r rp => ?_)
       have rw := hw.transitive K p pw r rp
-      obtain_dep ⟨y,ry⟩ := (rel.left r).mp (tb w wb r rw)
+      haveₛ⟨y,ry⟩ := (rel.left r).mp (tb w wb r rw)
       balance [ih, rel.compare]
   apply (std_omega_acc_iff_l K hw).mp
   refine .intro w (fun p pw => ?_)
-  obtain_dep ⟨x,px⟩ := (rel.left p).mp (tb w wb p pw)
+  haveₛ⟨x,px⟩ := (rel.left p).mp (tb w wb p pw)
   balance [step, (acc.inv ((rel.compare p w x v px wv).2.mp pw))]
 
 /-- 用同一 B_N 的字面蓝图等号和成员构造外部项商；取值在实际相对层中保持全部原公式。 -/
@@ -106,9 +106,9 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
   let ext := smem_ext_l I source.1 source.2 (Relative.ja_transitive_l S kp tc.1 level) NZ.1
   let ord := Relative.ja_ordinal_subset_l kp tc.1 ot level
   have reals : (N).MemberSubset r X := fun z hz => Relative.ja_seed_l S kp level z (tc.1 r tc.2.1 z hz)
-  obtain_dep ⟨hwX,hrX,nx,zX,nspace,code,sX,sXS,all⟩ := rtSource
-  obtain_dep ⟨Cw,Sw,T,Dw,K,weak⟩ := wsk_exists_l I NZ space.1 c (Relative.ja_seed_l S kp level r tc.2.1)
-  obtain_dep ⟨Cf,Q,S₁,P₁,T₁,J',A,F,family⟩ := mc_family_exists_l NZ space.1 t c X r r
+  haveₛ⟨hwX,hrX,nx,zX,nspace,code,sX,sXS,all⟩ := rtSource
+  haveₛ⟨Cw,Sw,T,Dw,K,weak⟩ := wsk_exists_l I NZ space.1 c (Relative.ja_seed_l S kp level r tc.2.1)
+  haveₛ⟨Cf,Q,S₁,P₁,T₁,J',A,F,family⟩ := mc_family_exists_l NZ space.1 t c X r r
   have eq := tasks.unique_l NZ.1 (show Cr_task_domain_d I w r J' from
     ⟨Cf,Q,T₁,family.codes,family.params,family.labels,family.domain⟩)
   subst J'
@@ -117,7 +117,7 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
     constructor
     · intro hd
       have db := (rel.left d).mpr ⟨BN,copy⟩
-      obtain_dep ⟨x,zx⟩ := (rel.left z).mp (tb d db z hd)
+      haveₛ⟨x,zx⟩ := (rel.left z).mp (tb d db z hd)
       exact ⟨x,(rel.compare z d x BN zx copy).2.mp hd,zx⟩
     · rintro ⟨x,hx,zx⟩
       balance [rel.compare]
@@ -134,11 +134,11 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
         ord reals weak family bp ind sub hwX zX nspace code
     refine_pack ⟨elem.1,?_,?_,?_,?_,?_⟩
     · intro s
-      obtain_dep ⟨p,hp,vp⟩ := total s
-      obtain_dep ⟨x,px⟩ := (rel.left p).mp (within p hp)
+      haveₛ⟨p,hp,vp⟩ := total s
+      haveₛ⟨x,px⟩ := (rel.left p).mp (within p hp)
       exact ⟨x,(layer x).mpr ⟨p,hp,px⟩,p,vp,px⟩
     · rintro s x ⟨p,vp,px⟩
-      obtain_dep ⟨r,hr,vr⟩ := total s
+      haveₛ⟨r,hr,vr⟩ := total s
       exact (layer x).mpr ⟨p,unique vr vp ▸ hr,px⟩
     · rintro s t x y ⟨p,vp,px⟩ ⟨r,vr,ry⟩
       have eq := wt_value_eq_l I NZ.1 weak.graph.1 bp_seed_l (π s) (π t) vp vr
@@ -151,8 +151,8 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
         obtain rfl := unique vr vr'
         balance [rel.compare]
       · intro edge
-        obtain_dep ⟨p',hp,vp'⟩ := total s
-        obtain_dep ⟨r',hr,vr'⟩ := total t
+        haveₛ⟨p',hp,vp'⟩ := total s
+        haveₛ⟨r',hr,vr'⟩ := total t
         obtain rfl := unique vp vp'
         obtain rfl := unique vr vr'
         exact ⟨p,r,vp,vr,(source.2 _ _).mpr ⟨hp,hr,(rel.compare p r x y px ry).2.mpr edge⟩⟩
@@ -162,14 +162,14 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
       let V (p : X₀.Domain) (x : Y₀.Domain) := Cr_rank_copy_d hZFC h e q j f p.val x.val
       obtainₛ p from wt_collect_l (fun i => chart i)
       have belongs i : (N).mem (p i) X := by
-        obtain_dep ⟨q,hq,vq⟩ := total (ρ.bound i)
+        haveₛ⟨q,hq,vq⟩ := total (ρ.bound i)
         exact unique vq (hp i).1 ▸ hq
       let σ : Env X₀ n := ⟨fun i => ⟨p i,belongs i⟩,fun _ => ⟨r,hrX⟩⟩
       have lx (a : X₀.Domain) : ∃ y, V a y := by
-        obtain_dep ⟨x,ax⟩ := (rel.left a.val).mp (within a.val a.property)
+        haveₛ⟨x,ax⟩ := (rel.left a.val).mp (within a.val a.property)
         exact ⟨⟨x,(layer x).mpr ⟨a.val,a.property,ax⟩⟩,ax⟩
       have ly (x : Y₀.Domain) : ∃ a, V a x := by
-        obtain_dep ⟨p,hp,px⟩ := (layer x.val).mp x.property
+        haveₛ⟨p,hp,px⟩ := (layer x.val).mp x.property
         exact ⟨⟨p,hp⟩,px⟩
       have mem {a b : X₀.Domain} {x y : Y₀.Domain} (ax : V a x) (by₀ : V b y) :
           X₀.mem a b ↔ Y₀.mem x y := (rel.compare _ _ _ _ ax by₀).2
@@ -179,13 +179,13 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
       have lv : (N).MemberSubset L V := fun x hx => (union x).mpr (Or.inr hx)
       have hV : (N).MemberSubset V X := fun x hx => ((union x).mp hx).elim (reals x)
         (fun hy => ord x (hHκ x (sub x hy)))
-      obtain_dep ⟨C₀,T₀,P₀,D₀,f₀,flat⟩ := et_flat_exists_l I NZ space.1 c weak.point hV
+      haveₛ⟨C₀,T₀,P₀,D₀,f₀,flat⟩ := et_flat_exists_l I NZ space.1 c weak.point hV
       refine_pack ⟨V,C₀,T₀,P₀,D₀,f₀,union,flat,?_,?_⟩
       · rintro s x ⟨v,sv,vx⟩
-        obtain_dep ⟨t,eq⟩ := Quotient.exists_rep s
+        haveₛ⟨t,eq⟩ := Quotient.exists_rep s
         have tv : Wt_eval_d I K bp_seed_l (St_realize_m I t.val) v :=
           show (fillₛ Wt_value_d .. (π (Quotient.mk _ t)) v) from eq.symm ▸ sv
-        obtain_dep ⟨p,pv,_⟩ := bq_flat_l NZ space.1 ot source (Relative.ja_transitive_l S kp tc.1 level)
+        haveₛ⟨p,pv,_⟩ := bq_flat_l NZ space.1 ot source (Relative.ja_transitive_l S kp tc.1 level)
           ord reals weak flat rv lv hwX zX nspace t tv
         balance via []
       · intro w₀ ww acc
@@ -193,11 +193,11 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
         haveₛ tr := Relative.ja_transitive_l via [tc.1]
         have lκ : (N).MemberSubset L t := fun x hx => hHκ x (sub x hx)
         have reverse p v (pv : Rd_entry_d p v f₀) : ∃ s : Γ.Domain, Wt_value_d I K bp_seed_l (π s) v := by
-          obtain_dep ⟨s,sv⟩ := bq_reverse_l NZ space.1 source tr weak flat (fun x hx => (union x).mp hx) lκ std pv
+          haveₛ⟨s,sv⟩ := bq_reverse_l NZ space.1 source tr weak flat (fun x hx => (union x).mp hx) lκ std pv
           exact ⟨Quotient.mk _ s,sv⟩
         refine ⟨fun p v x pv vx => (reverse p v pv).imp (fun _ sv => ⟨v,sv,vx⟩),?_⟩
-        obtain_dep ⟨E₁,q₁,Q₁,v,R₁,quo⟩ := et_quotient_exists_l NZ (fn0_of_function_l (ZF.modelsKP NZ) flat.graph) R'
-        obtain_dep ⟨C,f₁,k,iso,kf,chart,range,km,nc,zC,kElem⟩ := bq_collapse_l NZ
+        haveₛ⟨E₁,q₁,Q₁,v,R₁,quo⟩ := et_quotient_exists_l NZ (fn0_of_function_l (ZF.modelsKP NZ) flat.graph) R'
+        haveₛ⟨C,f₁,k,iso,kf,chart,range,km,nc,zC,kElem⟩ := bq_collapse_l NZ
           space.1 ot source tr ord reals weak family bp ind sub lκ hwX zX nspace code std flat union quo
         refine_pack ⟨E₁,q₁,Q₁,v,R₁,C,f₁,k,quo,iso,kf,chart,range,?_⟩
         intro eq g en inc
@@ -207,7 +207,7 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
         have cut x : (N).mem x t ↔ (N).mem x X ∧ (N).IsOrdinal x :=
           ⟨fun hx => ⟨ord x hx,ot.mem hx⟩,fun h => ZF.v_ordinal_height_l NZ rank h.2 (within x h.1)⟩
         have sEq : (⟨S,by chaseₛ⟩ : (rt_model_l X nx).Domain) = sX := Subtype.ext sXS.symm
-        obtain_dep ⟨α,oa,cutC,lev⟩ := er_relative_cut_l NZ iso.transitive zC zX kf.1 kElem fix (sEq.symm ▸ all)
+        haveₛ⟨α,oa,cutC,lev⟩ := er_relative_cut_l NZ iso.transitive zC zX kf.1 kElem fix (sEq.symm ▸ all)
         have hα := er_height_l NZ kf km (fun _ _ => er_ordinal_l NZ iso.transitive tr kf.1 kElem)
           ot oa cutC cut en.1.1 inc hHκ (fun x hx => (range x).mpr (flat.seed_l NZ space.1 source tr (lv x (eq.symm ▸ hx))))
         have lev : Relative.Ja_value_d S t C := hα ▸ lev
@@ -215,8 +215,8 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
         refine ⟨eCX,fun x => (layer x).trans ⟨?_,?_⟩⟩
         · rintro ⟨a,ha,ax⟩
           chaseₛ [kf] at a as ⟨p,_,ap⟩
-          obtain_dep ⟨u,up⟩ := (range p).mp ⟨a,ap⟩
-          obtain_dep ⟨s,sp⟩ := reverse u p up
+          haveₛ⟨u,up⟩ := (range p).mp ⟨a,ap⟩
+          haveₛ⟨s,sp⟩ := reverse u p up
           exact_pack ⟨a,p,s,ap,ax,sp⟩
         · chaseₛ
 
@@ -241,8 +241,8 @@ theoremₛ cr_limit_em_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Domain}
   have ot := inc.1.1.1
   haveₛ ord := Relative.ja_ordinal_subset_l via [tc.1]
   have reals : (N).MemberSubset r X := fun z hz => Relative.ja_seed_l S kp level z (tc.1 r tc.2.1 z hz)
-  obtain_dep ⟨L,_,initial,_,_,_,_⟩ := bp_initial_exists_l I NZ lim.1 (ot.transitive β hβ) enum.1.1 inc
-  obtain_dep ⟨α,v,copy⟩ := value
+  haveₛ⟨L,_,initial,_,_,_,_⟩ := bp_initial_exists_l I NZ lim.1 (ot.transitive β hβ) enum.1.1 inc
+  haveₛ⟨α,v,copy⟩ := value
   have old := (rel.compare α γ α₀ γ₀ copy sep).2.mpr below
   exact ⟨L,initial,Bq_image_d.sh30_l NZ space.1 ot lim hβ source
     (Relative.ja_transitive_l S kp tc.1 level) ord reals weak measure large ind enum inc cut initial std old v⟩
@@ -281,14 +281,14 @@ theoremₛ cr_limit_em_internal_sh30_l {e} {q j f D}
   have reals : (N).MemberSubset r X := fun z hz => Relative.ja_seed_l S kpi level z (tc.1 r tc.2.1 z hz)
   obtainₛ V, seeds := ⟪r ∪ H⟫
   have uX := Relative.ja_seed_l S kpi level r tc.2.1
-  obtain_dep ⟨C,T,P,A,F,terms⟩ := et_flat_exists_l I NZ space.1 c uX
+  haveₛ⟨C,T,P,A,F,terms⟩ := et_flat_exists_l I NZ space.1 c uX
     (fun x hx => ((seeds x).mp hx).elim (reals x) (fun h => ord x (subH x h)))
-  obtain_dep ⟨C₀,T₀,A₀,o,p,W₀,codes,labels,alphabet,words,hom⟩ := ready
+  haveₛ⟨C₀,T₀,A₀,o,p,W₀,codes,labels,alphabet,words,hom⟩ := ready
   have cEq := scode_unique_l I NZ.1 codes terms.codes
   subst C₀
   have tEq := NZ.1.eq_of_same_members T₀ T (fun x => (labels x).trans (terms.labels x).symm)
   subst T₀
-  obtain_dep ⟨K,J,Q,v,R,quotient⟩ := et_quotient_exists_l NZ (fn0_of_function_l kp terms.graph) R'
+  haveₛ⟨K,J,Q,v,R,quotient⟩ := et_quotient_exists_l NZ (fn0_of_function_l kp terms.graph) R'
   refine_pack ⟨V,C,T,P,A,F,K,J,Q,v,R,seeds,terms,quotient,?_,?_,?_⟩
   · intro a x ax
     balance [rel.left, quotient.values.bound_l]
@@ -301,7 +301,7 @@ theoremₛ cr_limit_em_internal_sh30_l {e} {q j f D}
         (quotient.values.bound_l ax').2,cmp.2.mpr h⟩⟩)⟩
   · intro β limβ hβ
     chaseₛ [en] at β as ⟨γ,hγ,cut⟩
-    obtain_dep ⟨L,_,init,_,_,_,_⟩ := bp_initial_exists_l I NZ limβ.1 (ot.transitive β hβ) en.1.1 inc
+    haveₛ⟨L,_,init,_,_,_,_⟩ := bp_initial_exists_l I NZ limβ.1 (ot.transitive β hβ) en.1.1 inc
     obtain ⟨γ₀,γcopy⟩ := (rel.left γ).mp (within γ (ord γ (subH γ hγ)))
     refine_pack ⟨L,γ,γ₀,init,cut,γcopy,?_⟩
     intro a x x₀ ax xcopy below
@@ -331,15 +331,15 @@ theoremₛ cr_limit_em_internal_height_l {e} {q j f D}
   have base : (N).MemberSubset r X := fun z hz => Relative.ja_seed_l S kp level z (tc.1 r tc.2.1 z hz)
   have hu := Relative.ja_seed_l S kp level r tc.2.1
   have top ht := KP.mem_irrefl_d (ZF.modelsKP NZ) t (ZF.v_ordinal_height_l NZ rank ot (within t ht))
-  obtain_dep ⟨K,height⟩ := ep_height_l NZ space.1 ot above reg (ot.transitive δ hδ)
+  haveₛ⟨K,height⟩ := ep_height_l NZ space.1 ot above reg (ot.transitive δ hδ)
     hμ small source tr sub top base hu measure large ready en inc
   have club : Oc_club_d δ K := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,club,_⟩ := height
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,club,_⟩ := height
     exact club
   haveₛ δb := ZF.v_ordinal_mem_l via [NZ]
   have Kb := v_subset_mem_l I rank δb club.1.1
   obtain ⟨δ',δcopy⟩ := (rel.left δ).mp δb
-  obtain_dep ⟨K',Kcopy⟩ := (rel.left K).mp Kb
+  haveₛ⟨K',Kcopy⟩ := (rel.left K).mp Kb
   have δD := (rel.right δ').mpr ⟨δ,δcopy⟩
   have KD := (rel.right K').mpr ⟨K,Kcopy⟩
   have trb := v_transitive_l I rank
@@ -356,7 +356,7 @@ theoremₛ cr_limit_em_internal_height_l {e} {q j f D}
   have δo := (rel.ordinal_l hZFC h (ZF.modelsKP z) trb trD δcopy).mp reg.1.1
   refine_pack ⟨K,δ',K',height,δcopy,Kcopy,δo,club',fun x => ⟨?_,?_⟩⟩
   · intro hx
-    obtain_dep ⟨p,pcopy⟩ := (rel.right x).mp (trD K' KD x hx)
+    haveₛ⟨p,pcopy⟩ := (rel.right x).mp (trD K' KD x hx)
     exact ⟨p,(rel.compare p K x K' pcopy Kcopy).2.mpr hx,pcopy⟩
   · rintro ⟨p,hp,pcopy⟩
     balance [rel.compare]
@@ -392,17 +392,17 @@ theoremₛ cr_limit_em_sh31_layer_l {e : M.Domain → E.Domain} {q j f D w₀ : 
         Wt_eval_d I K bp_seed_l (St_realize_m I s.val) p) ∧
       ∃ c₀ R₁, Smem_d I c₀ C R₁ ∧ Bp_set_d I w c₀ C r r K₀ J d ∧ Mc_indiscernible_d I w c₀ C r r K₀ := by
   haveₛ std := Cr_rank_iso_d.omega_standard_l via [space.1]
-  obtain_dep ⟨L,V,C₀,T₁,P₀,A₀,f₀,E₀,q₀,Q₀,v,R₀,C,u,k,j₀,init,flat,quo,iso,lev,kf,chart,onto,jb,normal,club,enum,c₀,R₁,hC,bp',ind',_⟩ :=
+  haveₛ⟨L,V,C₀,T₁,P₀,A₀,f₀,E₀,q₀,Q₀,v,R₀,C,u,k,j₀,init,flat,quo,iso,lev,kf,chart,onto,jb,normal,club,enum,c₀,R₁,hC,bp',ind',_⟩ :=
     height.relative_collapse_l NZ level tc ot space.1 (fun x hx => fn0_of_function_l (ZF.modelsKP NZ) ((space.2 x).mp hx))
       source weak family bp ind en hH
       ((ot.mem hδ).transitive w above) hwX zX nspace code sX sXS all std
   have Cb := within C (fillₛ Relative.ja_mem_l via [ZF.models_kpi_l NZ])
-  obtain_dep ⟨C',CC'⟩ := (rel.left C).mp Cb
+  haveₛ⟨C',CC'⟩ := (rel.left C).mp Cb
   refine_pack ⟨C,L,V,C₀,T₁,P₀,A₀,f₀,E₀,q₀,Q₀,v,R₀,u,k,j₀,C',CC',lev,init,flat,quo,iso,kf,chart,enum,jb,normal,club,
     fun x => ?_,c₀,R₁,hC,bp',ind'⟩
   constructor
   · intro hx
-    obtain_dep ⟨a,ax⟩ := (rel.right x).mp (trD C' ((rel.right C').mpr ⟨C,CC'⟩) x hx)
+    haveₛ⟨a,ax⟩ := (rel.right x).mp (trD C' ((rel.right C').mpr ⟨C,CC'⟩) x hx)
     balance via [(onto a).mp ((rel.compare a C x C' ax CC').2.mpr hx)]
   · rintro ⟨a,p,_,ax,ap,_⟩
     balance [rel.compare]

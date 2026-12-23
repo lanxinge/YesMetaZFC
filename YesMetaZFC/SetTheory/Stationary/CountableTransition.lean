@@ -28,7 +28,7 @@ noncomputable defₛ ct_transition_l (sub) :
   Quotient.lift (fun r => ft_class_l hZF order₁ low₁ (ct_transition_rep_l hZF sub r)) (by
     intro r s h
     change Ft_eq_d I r s at h
-    obtain_dep ⟨a,ha,ar,as,eq⟩ := h
+    haveₛ⟨a,ha,ar,as,eq⟩ := h
     exact (ft_class_eq_l hZF order₁ low₁ ..).mpr ⟨a,⟨sub a ha.1,ha.2⟩,ar,as,eq⟩)
 
 theoremₛ ct_transition_class_l (sub r) :

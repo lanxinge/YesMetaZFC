@@ -82,7 +82,7 @@ theoremₛ proof_packet {packet} {certificate}
     (h : intrinsic_zfc_nat_decode packet = some certificate) :
     ∃ input, NatPacket.decode packet = some input ∧
       Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (tree input)) := by
-  obtain_dep ⟨input, hPacket, _⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨input, hPacket, _⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨input, hPacket, by balance [positive_at_tree]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.NatPacketLink

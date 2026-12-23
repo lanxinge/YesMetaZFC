@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Table
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Step
 /-! # 有界构造树的实际内部语法检查器
@@ -65,18 +66,18 @@ theoremₛ pg_op_sat_l (hKP) (T F Y : M.Domain) :
   exact_pack ⟨K, R, (hk R).mpr (Or.inl rfl), V, (hk V).mpr (Or.inr rfl), hr, hv, hy⟩
 
 theoremₛ pg_op_total_l (hKP T F) : ∃ Y, pg_op_s.schema.denote (rd_seed_env_l T) F Y := by
-  obtain_dep ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
-  obtain_dep ⟨V, hv⟩ := rd_fun_exists_l hKP .union R R R
+  haveₛ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
+  haveₛ⟨V, hv⟩ := rd_fun_exists_l hKP .union R R R
   let φ : Delta0UnarySchema 2 := { code := closedₛ set! (c V T) ⟪⌜pg_gen_m⌝ₚ(T, V, c)⟫, delta0 := deltaₛ pg_gen_delta_l .. }
   let ρ := (rd_seed_env_l T).push V
-  obtain_dep ⟨Y, hy⟩ := KP.separation_exists_d hKP φ ρ T
+  haveₛ⟨Y, hy⟩ := KP.separation_exists_d hKP φ ρ T
   exact ⟨Y, (pg_op_sat_l hKP T F Y).mpr ⟨R, V, hr, hv,
     fun c => (hy c).trans (and_congr_right fun _ => readₛ pg_gen_sat_l hKP _ _ _ _)⟩⟩
 
 theoremₛ pg_op_unique_l (hKP) (T F Y Z : M.Domain)
     (hy : pg_op_s.schema.denote (rd_seed_env_l T) F Y) (hz : pg_op_s.schema.denote (rd_seed_env_l T) F Z) : Y = Z := by
-  obtain_dep ⟨R, V, hr, hv, hy⟩ := (pg_op_sat_l hKP T F Y).mp hy
-  obtain_dep ⟨S, W, hs, hw, hz⟩ := (pg_op_sat_l hKP T F Z).mp hz
+  haveₛ⟨R, V, hr, hv, hy⟩ := (pg_op_sat_l hKP T F Y).mp hy
+  haveₛ⟨S, W, hs, hw, hz⟩ := (pg_op_sat_l hKP T F Z).mp hz
   have he := rd_fun_unique_l hKP.1 hr hs; subst S
   have he := rd_fun_unique_l hKP.1 hv hw; subst W
   exact hKP.1.eq_of_same_members Y Z (fun c => (hy c).trans (hz c).symm)
@@ -98,8 +99,8 @@ theoremₛ pg_level_unique_l (hM) {T n Y Z : M.Domain} (hy : Pg_level_d T n Y) (
 theoremₛ pg_level_equation_l (hM) .. (hy) :
     ∃ V, Pg_slice_d T V Y ∧ ∀ c, M.mem c V ↔ ∃ m, M.mem m n ∧ ∃ Z, Pg_level_d T m Z ∧ M.mem c Z := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨G, _, hop, hg⟩ := rc_value_equation_l hM pg_op_s (rd_seed_env_l T) (pg_op_unique_l hKP T) hy
-  obtain_dep ⟨R, V, hr, hv, hy⟩ := (pg_op_sat_l hKP T G Y).mp hop
+  haveₛ⟨G, _, hop, hg⟩ := rc_value_equation_l hM pg_op_s (rd_seed_env_l T) (pg_op_unique_l hKP T) hy
+  haveₛ⟨R, V, hr, hv, hy⟩ := (pg_op_sat_l hKP T G Y).mp hop
   refine ⟨V, hy, fun c => ?_⟩
   rw [hv c]
   change (∃ Z, M.mem Z R ∧ M.mem c Z) ↔ _
@@ -129,21 +130,21 @@ theoremₛ ps_extend_l (hM : M.Models KPi) {A T F h c : M.Domain}
   let hKP := (KPi.models_iff_l.mp hM).1
   obtainₛ p from (kp_pair_l hKP).total h c
   obtainₛ G, hg := ⟪F ∪ {p}⟫
-  obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [A, T, G, h, c]
+  haveₛ⟨U, hu, hU⟩ := pc_cover_l hM [A, T, G, h, c]
   have ai := hu A (hU A (by simp))
   have ti := hu T (hU T (by simp))
   have fi : M.MemberSubset F G := fun r hr => (hg r).mpr (Or.inl hr)
   refine_pack ⟨U, G, ⟨hu, hU G (by simp), ?_⟩, p, hp, (hg p).mpr (Or.inr rfl)⟩
   intro r hr
   rcases (hg r).mp hr with hr | rfl
-  · obtain_dep ⟨n, hn, d, hd, he, ho, hr⟩ := hf.row r hr
+  · haveₛ⟨n, hn, d, hd, he, ho, hr⟩ := hf.row r hr
     exact_pack ⟨n, ai n hn, d, ai d hd, he, ho, ps_step_mono_l ai fi hr⟩
   · exact_pack ⟨h, hU h (by simp), c, hU c (by simp), hp, hn, ps_step_mono_l ti fi hs⟩
 
 theoremₛ ps_leaf_rank_l (hM) {h T c a} (hh : KP.N0_d h)
     (hc : Pc_leaf_d T c a) (ha : M.IsOrdinal a) : Ps_rank_d h c := by
-  obtain_dep ⟨F, he⟩ := KP.exists_empty (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [F, T, a]
+  haveₛ⟨F, he⟩ := KP.exists_empty (KPi.models_iff_l.mp hM).1
+  haveₛ⟨U, hu, hU⟩ := pc_cover_l hM [F, T, a]
   exact ps_extend_l hM ⟨hu, hU F (by simp), fun r hr => (he r hr).elim⟩ hh
     (Or.inl ⟨a, hU a (by simp), po_leaf_mono_l (hu T (hU T (by simp))) hc, ha⟩)
 
@@ -151,17 +152,17 @@ theoremₛ ps_node_rank_l (hM) {h T c a b d} {k} (hh)
     (hc : Pc_node_d k T c a b d) (ha : ∃ i, M.mem i h ∧ Ps_rank_d i a)
     (hb : ∃ j, M.mem j h ∧ Ps_rank_d j b) (hd : ∃ l, M.mem l h ∧ Ps_rank_d l d) : Ps_rank_d h c := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨i, hi, A, F, hf, ha⟩ := ha
-  obtain_dep ⟨j, hj, B, G, hg, hb⟩ := hb
-  obtain_dep ⟨l, hl, C, H, hhf, hd⟩ := hd
+  haveₛ⟨i, hi, A, F, hf, ha⟩ := ha
+  haveₛ⟨j, hj, B, G, hg, hb⟩ := hb
+  haveₛ⟨l, hl, C, H, hhf, hd⟩ := hd
   letₛ D := ⟪(F ∪ G as E) ∪ H⟫
   have fi : M.MemberSubset F D := fun r hr => (hD r).mpr (Or.inl ((hE r).mpr (Or.inl hr)))
   have gi : M.MemberSubset G D := fun r hr => (hD r).mpr (Or.inl ((hE r).mpr (Or.inr hr)))
   have hi' : M.MemberSubset H D := fun r hr => (hD r).mpr (Or.inr hr)
-  obtain_dep ⟨U, hu, hU⟩ := pc_cover_l hM [A, B, C, T, D, a, b, d]
+  haveₛ⟨U, hu, hU⟩ := pc_cover_l hM [A, B, C, T, D, a, b, d]
   have old {V W} (hf : Ps_cert_d V W) (hw : M.MemberSubset W U) (hf' : M.MemberSubset V D) (r : M.Domain) (hr : M.mem r V) :
       ∃ n, M.mem n U ∧ ∃ c, M.mem c U ∧ KPair_d M r n c ∧ KP.N0_d n ∧ Ps_step_d U D n c := by
-    obtain_dep ⟨n, hn, c, hc, hp, ho, hs⟩ := hf.row r hr
+    haveₛ⟨n, hn, c, hc, hp, ho, hs⟩ := hf.row r hr
     exact_pack ⟨n, hw n hn, c, hw c hc, hp, ho, ps_step_mono_l hw hf' hs⟩
   have cert : Ps_cert_d D U := ⟨hu, hU D (by simp), fun r hr =>
     ((hD r).mp hr).elim (fun hr => ((hE r).mp hr).elim

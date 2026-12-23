@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ideal.WeakSuccessor
 import YesMetaZFC.Model.Forcing.Extension.WeakCollection
 import YesMetaZFC.Model.Forcing.External.ZFCBase
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 泛型解释扩张中的实际有界良基关系 -/
 namespace YesMetaZFC.SetTheory.Ideal
@@ -34,7 +35,7 @@ theoremₛ il_weak_ground_image_l (kp) (sep : Sep_schema_d M)
   let E := ext_structure_l W U
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   have old a : Ext_l W U (ground_map_l M wf a) := by
-    obtain_dep ⟨s, hs, _, _⟩ := check_weak_l M kp sep ind bQ a
+    haveₛ⟨s, hs, _, _⟩ := check_weak_l M kp sep ind bQ a
     exact (il_weak_ext_iff_l kp wf _).mpr ⟨s, by balance [check_ground_val_l]⟩
   let e (a : M.Domain) : E.Domain := ⟨ground_map_l M wf a, old a⟩
   refine_pack ⟨e, fun _ => rfl, fun _ _ h => ground_map_injective_l M wf kp.1 (congrArg Subtype.val h), fun a x => ?_⟩
@@ -69,16 +70,16 @@ theoremₛ il_weak_kp_l (kp sep wf)
       Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff,
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using! val_union_l kp sep wf K empty g
   | infinity =>
-    obtain_dep ⟨b, hb⟩ := g.inhabited
-    obtain_dep ⟨e, _, inj, full⟩ := il_weak_ground_image_l kp sep wf (g.proper b hb).1 hb
+    haveₛ⟨b, hb⟩ := g.inhabited
+    haveₛ⟨e, _, inj, full⟩ := il_weak_ground_image_l kp sep wf (g.proper b hb).1 hb
     have mem {x y} := image_member_l e inj full (a := x) (b := y)
-    obtain_dep ⟨A, ⟨o, oe, oA⟩, next⟩ := KP.exists_inductive kp
+    haveₛ⟨A, ⟨o, oe, oA⟩, next⟩ := KP.exists_inductive kp
     have ind : E.IsInductive (e A) := by
       refine_pack ⟨⟨e o, fun x h => ?_, mem.mpr oA⟩, ?_⟩
       · balance [oe] via [(full o x).mp h]
       · intro x hx
         obtain ⟨v, vA, rfl⟩ := (full A x).mp hx
-        obtain_dep ⟨w, sw, wA⟩ := next v vA
+        haveₛ⟨w, sw, wA⟩ := next v vA
         refine_pack ⟨e w, fun y => ?_, mem.mpr wA⟩
         constructor
         · intro h
@@ -112,9 +113,9 @@ theoremₛ il_weak_ground_power_l (kp sep)
   let i := ground_map_l M wf
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   have bQ := (gen.proper b hb).1
-  obtain_dep ⟨s, hs, _, _⟩ := check_weak_l M kp sep ind bQ A
+  haveₛ⟨s, hs, _, _⟩ := check_weak_l M kp sep ind bQ A
   let a : E.Domain := ⟨i A, (il_weak_ext_iff_l kp wf _).mpr ⟨s, by balance [check_ground_val_l]⟩⟩
-  obtain_dep ⟨t, W_P, w, read⟩ := check_powerset_name_l kp sep power wf O gen hb (A := A)
+  haveₛ⟨t, W_P, w, read⟩ := check_powerset_name_l kp sep power wf O gen hb (A := A)
   let P : E.Domain := ⟨W_P, (il_weak_ext_iff_l kp wf _).mpr ⟨t, w⟩⟩
   refine_pack ⟨a, P, rfl, fun Y => (read Y.val).trans ⟨?_, ?_⟩⟩
   · exact fun h x hx => h.2 x.val hx
@@ -143,7 +144,7 @@ theoremₛ il_weak_comparison_name_l (kp sep wf) {Q R b T C}
   let E := ext_structure_l W U
   let V := sg_structure.{u}
   let i := ground_map_l M wf
-  obtain_dep ⟨e, emap, ei, full⟩ := il_weak_ground_image_l kp sep wf (gen.proper b hb).1 hb
+  haveₛ⟨e, emap, ei, full⟩ := il_weak_ground_image_l kp sep wf (gen.proper b hb).1 hb
   have extfull (a : E.Domain) (y : V.Domain) : V.mem y a.val ↔ ∃ x : E.Domain, E.mem x a ∧ x.val = y :=
     ⟨fun h => ⟨⟨y, ext_transitive_l W U a.property h⟩, h, rfl⟩, fun ⟨_, h, he⟩ => he ▸ h⟩
   have ifull a y : V.mem y (i a) ↔ ∃ x, M.mem x a ∧ i x = y := ground_map_full_l M wf a y
@@ -154,7 +155,7 @@ theoremₛ il_weak_comparison_name_l (kp sep wf) {Q R b T C}
     code := closedₛ set! (p w Q R T C) ⟪⌜il_quot_code_m⌝ₚ(Q, R, T, C, w, p)⟫ }
   have sat w p : φ.denote ρ w p ↔ ∃ g, M.mem g C ∧ ∃ f, M.mem f C ∧
       KPair_d M w g f ∧ Il_desc_condition_d Q R T f g p := readₛ il_quot_code_sat_l kp.1 ((ρ.push w).push p) ..
-  obtain_dep ⟨τ, G, hG, read⟩ := check_subset_name_l kp sep wf (A := P) gen hb φ ρ
+  haveₛ⟨τ, G, hG, read⟩ := check_subset_name_l kp sep wf (A := P) gen hb φ ρ
   let S : E.Domain := ⟨G, (il_weak_ext_iff_l kp wf _).mpr ⟨τ, hG⟩⟩
   have rel g f : Rd_entry_d (M := E) (e g) (e f) S ↔ M.mem g C ∧ M.mem f C ∧
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T := by
@@ -162,17 +163,17 @@ theoremₛ il_weak_comparison_name_l (kp sep wf) {Q R b T C}
     · rintro ⟨w, c, h⟩
       have c' : KPair_d V w.val (i g) (i f) := by
         simpa only [emap] using image_kpair_l (N := V) Subtype.val extfull c
-      obtain_dep ⟨d, _, ⟨p, hp, φp⟩, eq⟩ := (read w.val).mp h
-      obtain_dep ⟨g', hg, f', hf, k, desc⟩ := (sat d p).mp φp
+      haveₛ⟨d, _, ⟨p, hp, φp⟩, eq⟩ := (read w.val).mp h
+      haveₛ⟨g', hg, f', hf, k, desc⟩ := (sat d p).mp φp
       have k' : KPair_d V w.val (i g') (i f') := eq ▸ image_kpair_l (N := V) i ifull k
-      obtain_dep ⟨eg, ef⟩ := kpair_injective_l V c' k'
+      haveₛ⟨eg, ef⟩ := kpair_injective_l V c' k'
       have gEq := ii eg
       have fEq := ii ef
       subst g' f'
-      obtain_dep ⟨q, hq, pq, d⟩ := desc
+      haveₛ⟨q, hq, pq, d⟩ := desc
       exact_pack ⟨hg, hf, q, gen.upward p q hp hq pq, d⟩
     · rintro ⟨hg, hf, q, hq, d⟩
-      obtain_dep ⟨p, c⟩ := (kp_pair_l kp).total g f
+      haveₛ⟨p, c⟩ := (kp_pair_l kp).total g f
       have qQ := (gen.proper q hq).1
       have h := (sat p q).mpr ⟨g, hg, f, hf, c, q, qQ, O.refl q qQ, d⟩
       refine ⟨e p, image_kpair_l (N := E) e full c, ?_⟩
@@ -181,8 +182,8 @@ theoremₛ il_weak_comparison_name_l (kp sep wf) {Q R b T C}
       exact (read (i p)).mpr ⟨p, (hP p).mpr ⟨g, hg, f, hf, c⟩, ⟨q, hq, h⟩, rfl⟩
   refine_pack ⟨e, S, emap, full, ?_, rel⟩
   intro w hw
-  obtain_dep ⟨p, pP, _, eq⟩ := (read w.val).mp hw
-  obtain_dep ⟨g, hg, f, hf, c⟩ := (hP p).mp pP
+  haveₛ⟨p, pP, _, eq⟩ := (read w.val).mp hw
+  haveₛ⟨g, hg, f, hf, c⟩ := (hP p).mp pP
   have ew : e p = w := Subtype.ext ((emap p).trans eq)
   exact_pack ⟨g, f, hg, hf, ew ▸ image_kpair_l (N := E) e full c⟩
 
@@ -204,7 +205,7 @@ theoremₛ id_weak_bounded_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
       (∀ g f, Rd_entry_d (M := E) (e g) (e f) S ↔ M.mem g C ∧ M.mem f C ∧
         ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ Rd_entry_d z y T) ∧
       Wf_rel_d (M := E) (e C) S := by
-  obtain_dep ⟨e, S, emap, full, _, rel⟩ := il_weak_comparison_name_l kp sep wf (T := T) (C := C) O gen hb
+  haveₛ⟨e, S, emap, full, _, rel⟩ := il_weak_comparison_name_l kp sep wf (T := T) (C := C) O gen hb
   refine_pack ⟨e, S, emap, full, rel, ?_⟩
   intro Y sub nonempty
   obtainₛ s from (il_weak_ext_iff_l kp wf Y.val).mp Y.property
@@ -214,7 +215,7 @@ theoremₛ id_weak_bounded_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have ynon : ∃ y : SG_set.{u}, y ∈ Y.val := by
     obtainₛ y from nonempty
     exact ⟨y.val, hy⟩
-  obtain_dep ⟨f, hf, hY, min⟩ := id_named_subset_min_l kp sep power enum wf hw ideal prec O pos order gen hb well pool hs
+  haveₛ⟨f, hf, hY, min⟩ := id_named_subset_min_l kp sep power enum wf hw ideal prec O pos order gen hb well pool hs
     sub' ynon
   refine ⟨e f, ?_, fun x hx ed => ?_⟩
   · change (e f).val ∈ Y.val

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryCopySyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 复制记录的前缀与唯一性
 
@@ -17,7 +18,7 @@ theoremₛ Dj_copy_record_d.restrict_l (k : M.Models KP)
     (sub : M.MemberSubset β α) (h : Dj_restr_d J β J') :
     Dj_copy_record_d k β Q₀ G₀ K₀ U₀ Q G K U init J' := by
   have up {i f} (hf : Rd_entry_d i f J') := ((h.2 i f).mp hf).2
-  obtain_dep ⟨⟨fn,dom,stage,sq,crit⟩,root,succ,lim⟩ := r
+  haveₛ⟨⟨fn,dom,stage,sq,crit⟩,root,succ,lim⟩ := r
   refine ⟨⟨h.function_l k fn,h.domain_l k dom sub,?_,?_,?_⟩,?_,?_,?_⟩
   · intro i f c X A R d Y B S hf
     balance [stage, up]
@@ -30,7 +31,7 @@ theoremₛ Dj_copy_record_d.restrict_l (k : M.Models KP)
     balance [succ, up]
   · intro i f hf oi
     have hi := ((h.2 i f).mp hf).1
-    obtain_dep ⟨C,P₀,P,hC,p₀,p₁,copy⟩ := lim i f (up hf) oi
+    haveₛ⟨C,P₀,P,hC,p₀,p₁,copy⟩ := lim i f (up hf) oi
     exact ⟨C,P₀,P,⟨hC.1,fun j g => (hC.2 j g).trans (and_congr_right fun hj =>
       ((h.2 j g).trans (and_iff_right (ob.transitive i hi j hj))).symm)⟩,p₀,p₁,copy⟩
 
@@ -94,16 +95,16 @@ theoremₛ Dj_copy_record_d.unique_l (Z : M.Models ZF)
   have all i (hi : M.mem i β) : Dj_copy_row_eq_d J J' i := by
     apply Classical.byContradiction
     intro failed
-    obtain_dep ⟨j,hj,min⟩ := KP.mem_minimal_exists_d k ⟨i,(bad i).mpr ⟨hi,failed⟩⟩
+    haveₛ⟨j,hj,min⟩ := KP.mem_minimal_exists_d k ⟨i,(bad i).mpr ⟨hi,failed⟩⟩
     obtain ⟨hjβ,hbad⟩ := (bad j).mp hj
     have old i (hi : M.mem i j) : Dj_copy_row_eq_d J J' i := Classical.byContradiction fun ne =>
       min i ((bad i).mpr ⟨ob.transitive j hjβ i hi,ne⟩) hi
-    obtain_dep ⟨f,jf⟩ := (r.1.2.1 j).mp hjβ
-    obtain_dep ⟨g,jg⟩ := (r'.1.2.1 j).mp hjβ
+    haveₛ⟨f,jf⟩ := (r.1.2.1 j).mp hjβ
+    haveₛ⟨g,jg⟩ := (r'.1.2.1 j).mp hjβ
     have eq : f = g := by
       rcases (ob.mem hjβ).classify k.1 with zero | ⟨i,_,pre⟩ | lim
       · balance [Eq.trans, r.2.1, (r'.2.1 j g jg zero).symm]
-      · obtain_dep ⟨p,ip⟩ := (r.1.2.1 i).mp (ob.transitive j hjβ i pre.predecessor_mem)
+      · haveₛ⟨p,ip⟩ := (r.1.2.1 i).mp (ob.transitive j hjβ i pre.predecessor_mem)
         exact Dj_copy_step_d.unique_l Z s t (r.2.2.1 i j p f ip jf pre)
           (r'.2.2.1 i j p g ((old i pre.predecessor_mem p).mp ip) jg pre)
       · exact (r.2.2.2 j f jf lim).same_l k (r'.2.2.2 j g jg lim) old

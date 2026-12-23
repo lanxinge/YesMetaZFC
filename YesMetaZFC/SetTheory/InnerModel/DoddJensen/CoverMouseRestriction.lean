@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateQuotient
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseLow
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把全壳上的比较还原到迭代层共有的低表
 
@@ -32,13 +33,13 @@ include m host xy sub dom cut
 private theoremₛ Dj_family_d.restrict_test_l {x y : Rep} (hit : x.test y M.mem) :
     ∃ H P, Rd_entry_d H P r ∧ Rd_entry_d x.pt y.pt P ∧
       ∀ i l, Rd_entry_d i l H → Dj_apply_d x.fn y.fn M.mem i l := by
-  obtain_dep ⟨b,ob,lev⟩ := host
-  obtain_dep ⟨v,ve,lv,xv,yv⟩ := m.two_l Z x.low y.low
-  obtain_dep ⟨_,_,w⟩ := m.window ve lv
-  obtain_dep ⟨S,_,sb,_,exactS,_⟩ := m.compare_l Z x y (.inr rfl)
+  haveₛ⟨b,ob,lev⟩ := host
+  haveₛ⟨v,ve,lv,xv,yv⟩ := m.two_l Z x.low y.low
+  haveₛ⟨_,_,w⟩ := m.window ve lv
+  haveₛ⟨S,_,sb,_,exactS,_⟩ := m.compare_l Z x y (.inr rfl)
   have vb := m.low _ ve
   have vy := xy v (m.inside _ ve)
-  obtain_dep ⟨Q,qb,sq⟩ := ja_prod_l k m.closed vb vb
+  haveₛ⟨Q,qb,sq⟩ := ja_prod_l k m.closed vb vb
   have qy := (ja_value_closed_l K ob lev).1 .prod v v v vy vy vy Q (fun p => by
     rw [sq p]
     exact ⟨fun ⟨i,iv,l,ll,tag⟩ => ⟨i,l,iv,ll,tag⟩,fun ⟨i,l,iv,ll,tag⟩ => ⟨i,iv,l,ll,tag⟩⟩)
@@ -47,20 +48,20 @@ private theoremₛ Dj_family_d.restrict_test_l {x y : Rep} (hit : x.test y M.mem
   have read i l : Rd_entry_d i l H ↔ Dj_apply_d x.fn y.fn M.mem i l := by
     refine ⟨fun ⟨p,tag,ph⟩ => (exactS i l).mp ⟨p,tag,((sep p).mp ph).1⟩,?_⟩
     intro ok
-    obtain_dep ⟨p,tag,ps⟩ := (exactS i l).mpr ok
-    obtain_dep ⟨u,t,iu,lt,_⟩ := ok
+    haveₛ⟨p,tag,ps⟩ := (exactS i l).mpr ok
+    haveₛ⟨u,t,iu,lt,_⟩ := ok
     exact ⟨p,tag,(sep p).mpr ⟨ps,(sq p).mpr ⟨i,lv.1.transitive _ xv _ (x.graph.bound_l iu).1,
       l,lv.1.transitive _ yv _ (y.graph.bound_l lt).1,tag⟩⟩⟩
   have fx := sub _ x.member
   have gy := sub _ y.member
   let f : Fin 2 → M.Domain := Fin.cases x.fn (fun _ => y.fn)
-  obtain_dep ⟨T,ty,_,_,_,values⟩ := dj_coord_enclosure_l Z ob lev vy f (by rowₛ)
+  haveₛ⟨T,ty,_,_,_,values⟩ := dj_coord_enclosure_l Z ob lev vy f (by rowₛ)
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ dj_table_pair_m
     delta0 := deltaₛ dj_table_pair_delta_l }
   let ρ : Env M 4 := ⟨Fin.cases v (Fin.cases T (Fin.cases x.fn (fun _ => y.fn))),fun _ => T⟩
   have sat p : φ.denote ρ p ↔ Dj_table_pair_d p v T x.fn y.fn := readₛ dj_table_pair_sat_l Z.1 _
-  obtain_dep ⟨W,wy,form⟩ := ja_separation_l Z ob lev qy φ ρ (by rowₛ)
+  haveₛ⟨W,wy,form⟩ := ja_separation_l Z ob lev qy φ ρ (by rowₛ)
   have eq : H = W := by
     apply Z.1.eq_of_same_members
     intro p
@@ -68,33 +69,33 @@ private theoremₛ Dj_family_d.restrict_test_l {x y : Rep} (hit : x.test y M.mem
     constructor
     · intro ph
       have pq := ((sep p).mp ph).2
-      obtain_dep ⟨i,iv,l,ll,tag⟩ := (sq p).mp pq
-      obtain_dep ⟨u,t,iu,lt,ut⟩ := (read i l).mp ⟨p,tag,ph⟩
+      haveₛ⟨i,iv,l,ll,tag⟩ := (sq p).mp pq
+      haveₛ⟨u,t,iu,lt,ut⟩ := (read i l).mp ⟨p,tag,ph⟩
       exact ⟨pq,i,iv,l,ll,tag,u,values i u 0 iu,t,values l t 1 lt,iu,lt,ut⟩
     · rintro ⟨pq,i,_,l,_,tag,u,_,t,_,iu,lt,ut⟩
-      obtain_dep ⟨q,tag',qh⟩ := (read i l).mpr ⟨u,t,iu,lt,ut⟩
+      haveₛ⟨q,tag',qh⟩ := (read i l).mpr ⟨u,t,iu,lt,ut⟩
       exact I.unique tag' tag ▸ qh
   have hl := (dom.read_l H).mpr ⟨eq.symm ▸ wy,hb,dj_low_relation_l Z ve sq fun _ h => ((sep _).mp h).2⟩
-  obtain_dep ⟨P,_,hp⟩ := m.inject.1.2.2 H hb
+  haveₛ⟨P,_,hp⟩ := m.inject.1.2.2 H hb
   exact ⟨H,P,(cut.2 H P).mpr ⟨hl,hp⟩,(w.rect_read_l Z hp read).mp hit,fun i l => (read i l).mp⟩
 
 /-- 无须对所有 B 中的表另行预留。函数来自 Y 即可把每条边送到已预留的关系中。 -/
 theoremₛ Dj_family_d.restrict_wf_l {F} (raw : Dj_gap_raw_d η X Ξ j D E)
     (big : Dj_gap_raw_d η Y Y r C F) (wf : Wf_rel_d C F) : Wf_rel_d D E := by
   have inc p (pd : M.mem p D) : M.mem p C := by
-    obtain_dep ⟨x,tag⟩ := (raw.domain p).mp pd
+    haveₛ⟨x,tag⟩ := (raw.domain p).mp pd
     have dl := (dom.read_l x.dom).mpr ⟨xy _ (m.inside _ x.low),m.low _ x.low,dj_low_ordinal_l m.limit.1 x.low⟩
     exact (big.domain p).mpr ⟨⟨x.dom,x.image,x.fn,x.pt,x.low,(cut.2 _ _).mpr ⟨dl,x.move⟩,x.index,
       sub _ x.member,x.graph.mono_target_l xy⟩,tag⟩
   intro S lo ne
-  obtain_dep ⟨q,qs,min⟩ := wf S (fun p ps => inc p (lo p ps)) ne
+  haveₛ⟨q,qs,min⟩ := wf S (fun p ps => inc p (lo p ps)) ne
   refine ⟨q,qs,?_⟩
   intro p ps pq
   have pd := lo p ps
   have qd := lo q qs
-  obtain_dep ⟨x,px⟩ := (raw.domain p).mp pd
-  obtain_dep ⟨y,qy⟩ := (raw.domain q).mp qd
-  obtain_dep ⟨H,P,hp,hit,yes⟩ := fillₛ m.restrict_test_l via [(raw.test_l px qy).mp pq]
+  haveₛ⟨x,px⟩ := (raw.domain p).mp pd
+  haveₛ⟨y,qy⟩ := (raw.domain q).mp qd
+  haveₛ⟨H,P,hp,hit,yes⟩ := m.restrict_test_l via [(raw.test_l px qy).mp pq]
   exact min p ps (big.edge.mpr ⟨inc p pd,inc q qd,x.fn,x.pt,y.fn,y.pt,H,P,px,qy,hp,hit,yes⟩)
 
 end YesMetaZFC.SetTheory.InnerModel

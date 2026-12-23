@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Types.Minus
 import YesMetaZFC.Model.SetTheory.Internal.SmallSkolemSyntax
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 前驱定义域的实际内部公式
 
@@ -26,15 +27,15 @@ theoremₛ sg_guard_build_l (hZF : M.Models ZF) {ω n} (hω : M.IsOmega ω) (hn 
           Formula.satisfies (⟨fun _ => ⟨X, hx⟩, fun _ => ⟨X, hx⟩⟩ :
             Env (smdl_structure_l I (R := R) hm.1.2.1) 1) (sv_last_m .newest) ∧
           ∀ i y, M.mem i n → M.PairMember I i y f → M.mem y X) := by
-  obtain_dep ⟨m, G, u, hG, hu, all⟩ := sg_all_build_l I hZF hω hn hn
-  obtain_dep ⟨b, succ, hb⟩ := hω.1.2 n hn
+  haveₛ⟨m, G, u, hG, hu, all⟩ := sg_all_build_l I hZF hω hn hn
+  haveₛ⟨b, succ, hb⟩ := hω.1.2 n hn
   let φ := class! ⟪x | ⌜sv_last_m⌝ₚ(x)⟫
   have hc : φ.FreeClosed := sv_last_m_freeClosed _ rfl
-  obtain_dep ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
+  haveₛ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
     (source_core_closed_l φ hc) (fun _ => n) hb (fun _ => succ.predecessor_mem) hG
-  obtain_dep ⟨m₂, G₂, w, conj, both⟩ := sfm_and_l I hZF hω add.program (add.span u hu) add.root
-  obtain_dep ⟨l, H, r, ex, quant⟩ := sfm_ex_l I hZF hω conj.program hn conj.root
-  obtain_dep ⟨a, ca⟩ := I.total H r
+  haveₛ⟨m₂, G₂, w, conj, both⟩ := sfm_and_l I hZF hω add.program (add.span u hu) add.root
+  haveₛ⟨l, H, r, ex, quant⟩ := sfm_ex_l I hZF hω conj.program hn conj.root
+  haveₛ⟨a, ca⟩ := I.total H r
   have form : Sformula_d I ω a l H r := ⟨ca, ex.program, ex.root⟩
   refine_pack ⟨a, l, H, r, form, fun c Y R hm f fn => ?_⟩
   letₛ E := ⟪ω ⟶ Y⟫ using I
@@ -61,7 +62,7 @@ theoremₛ sg_guard_build_l (hZF : M.Models ZF) {ω n} (hω : M.IsOmega ω) (hn 
   · rintro ⟨X, g, hx, update, truth⟩
     exact ⟨X, hx, by balance [Iff.mp, body]⟩
   · rintro ⟨X, hx, truth⟩
-    obtain_dep ⟨g, update, _⟩ := senv_update_exists_l I hZF fn hn hx
+    haveₛ⟨g, update, _⟩ := senv_update_exists_l I hZF fn hn hx
     exact ⟨X, g, hx, update, by balance [Iff.mpr, body]⟩
 
 /-- 在后继秩层上，该实际公式恰检查所有原变量是否属于前一层。 -/
@@ -70,7 +71,7 @@ theoremₛ sg_guard_rank_l (hZF) .. (hω hn) :
       ∀ ν μ X Y c R f, V_d I ν X → V_d I μ Y → M.SuccessorOf μ ν → M.MemberSubset ω ν →
         Smem_d I c Y R → M.IsSetFunctionFromTo I f ω Y →
         (Satisfies_d I ω c a f ↔ ∀ i y, M.mem i n → M.PairMember I i y f → M.mem y X) := by
-  obtain_dep ⟨a, m, G, u, form, guard⟩ := sg_guard_build_l I hZF hω hn
+  haveₛ⟨a, m, G, u, form, guard⟩ := sg_guard_build_l I hZF hω hn
   refine_pack ⟨a, m, G, u, form, fun ν μ X Y c R f hV hW hs hων hm fn => ?_⟩
   haveₛ pow := ZF.v_successor_l via []
   have hXY := (pow X).mpr (fun _ h => h)
@@ -96,8 +97,8 @@ noncomputable def Tg_guard_program_d (ω l z : M.Domain) : Prop := M.mem l ω �
 
 theoremₛ tg_guard_program_l (hZF) {ω l}
     (hω) (hl : M.mem l ω) : ∃ z, Tg_guard_program_d I ω l z := by
-  obtain_dep ⟨a, m, G, u, form, guard⟩ := sg_guard_rank_l I hZF hω hl
-  obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
+  haveₛ⟨a, m, G, u, form, guard⟩ := sg_guard_rank_l I hZF hω hl
+  haveₛ⟨z, code⟩ := sc_num_exists_l I hZF hω form
   exact ⟨z, hl, sc_num_natural_l I hZF hω code, fun ν μ X Y c R f hX hY succ bound model fn =>
     (sc_sat_decode_l I hZF hω code).trans (guard ν μ X Y c R f hX hY succ bound model fn)⟩
 
@@ -121,8 +122,8 @@ theoremₛ Tg_guard_program_d.query_l {ω n κ U D l z p} (hω : M.IsOmega ω)
     ∀ ν μ X Y c R s δ t, V_d I ν X → V_d I μ Y → M.SuccessorOf μ ν → M.MemberSubset ω ν →
       Smem_d I c Y R → Tt_realized_d I ω c Y R n s δ U D t →
       (M.mem p t ↔ Fn0_d n X s ∧ M.mem δ X ∧ M.mem κ X) := by
-  obtain_dep ⟨b, k, e, N, hb, hl, names, fn₀, hk, hp, old, last⟩ := code
-  obtain_dep ⟨N', E, names', seq, prod⟩ := pool
+  haveₛ⟨b, k, e, N, hb, hl, names, fn₀, hk, hp, old, last⟩ := code
+  haveₛ⟨N', E, names', seq, prod⟩ := pool
   have eq := hZF.1.eq_of_same_members N' N (fun x => (names' x).trans (names x).symm)
   subst N'
   have fn := fn0_function_l (ZF.modelsKP hZF) fn₀
@@ -135,9 +136,9 @@ theoremₛ Tg_guard_program_d.query_l {ω n κ U D l z p} (hω : M.IsOmega ω)
     have eq := hZF.1.eq_of_same_members i b eq
     exact Or.inr ⟨eq, fn.1.2 i a k entry (eq.symm ▸ last)⟩
   refine ⟨hpD, fun ν μ X Y c R s δ t hV hW hs hων hm type => ?_⟩
-  obtain_dep ⟨v, assign, fv⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n type.finite)
+  haveₛ⟨v, assign, fv⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n type.finite)
     type.tuple type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) fn)
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fv) type.point
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fv) type.point
   exact (type.truth p).trans ((and_iff_right hpD).trans
     ((tt_query_decode_l I (ZF.modelsKP hZF) hp program.2.1 program.1 fn.2.1 assign fill).trans
       ((program.2.2 ν μ X Y c R f hV hW hs hων hm ff).trans
@@ -150,9 +151,9 @@ theoremₛ tt_guard_query_l {ω n κ U D} (hω) (hn : M.mem n ω)
       ∀ ν μ X Y c R s δ t, V_d I ν X → V_d I μ Y → M.SuccessorOf μ ν → M.MemberSubset ω ν →
         Smem_d I c Y R → Tt_realized_d I ω c Y R n s δ U D t →
         (M.mem p t ↔ Fn0_d n X s ∧ M.mem δ X ∧ M.mem κ X) := by
-  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
-  obtain_dep ⟨b, l, k, e, hb, hl, hlω, hk, fn, column⟩ := fillₛ tg_column_l via []
-  obtain_dep ⟨z, program⟩ := tg_guard_program_l I hZF hω hlω
+  haveₛ⟨N, E, names, seq, prod⟩ := pool
+  haveₛ⟨b, l, k, e, hb, hl, hlω, hk, fn, column⟩ := tg_column_l via []
+  haveₛ⟨z, program⟩ := tg_guard_program_l I hZF hω hlω
   obtainₛ p from (I).total z e
   have hpD := (prod p).mpr ⟨z, program.2.1, e, (seq e).mpr ⟨l, hlω, fn⟩, hp⟩
   have code : Tg_guard_code_d n κ U l z p := ⟨b, k, e, N, hb, hl, names,
@@ -168,11 +169,11 @@ theoremₛ tt_minus_guarded_l {ω ν μ κ B X Y c R n s δ U D t} (hω)
     ∃ p, M.mem p D ∧ (M.mem p t ↔ Fn0_d n X s ∧ M.mem δ X ∧ M.mem κ X) ∧
       (M.mem p t ↔ ∃ d S u, Smem_d I d X S ∧ Tm_minus_d I ω D t u ∧
         Tt_realized_d I ω d X S n s δ U D u) := by
-  obtain_dep ⟨p, _, _, _, _, hp, read⟩ := tt_guard_query_l hZF hω type.finite ((constants κ).mpr (Or.inr rfl)) type.pool
+  haveₛ⟨p, _, _, _, _, hp, read⟩ := tt_guard_query_l hZF hω type.finite ((constants κ).mpr (Or.inr rfl)) type.pool
   haveₛ guard := read via []
   refine ⟨p, hp, guard, ⟨?_, ?_⟩⟩
   · intro ht
-    obtain_dep ⟨tuple, point, critical⟩ := guard.mp ht
+    haveₛ⟨tuple, point, critical⟩ := guard.mp ht
     haveₛ hκν := ZF.v_ordinal_height_l via [v_ordinal_l I hB]
     have sub := ZF.v_mono_l I hZF hB hV ((v_ordinal_l I hV).transitive κ hκν)
     exact tt_minus_rank_l hZF hω hV hW hs type hm tuple point (fun x hx =>
@@ -290,7 +291,7 @@ theoremₛ tt_code0_source_l {d} (ρ : Env N d) (n U z p : Term d)
     (valid : Formula.satisfies ρ (tt_code0_m n U z p)) :
     Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val (Fin.elim0 : Fin 0 → M.Domain) := by
   simp only [tt_code0_m, Formula.satisfies_exists_iff] at valid
-  obtain_dep ⟨A, C, b, matrix⟩ := valid
+  haveₛ⟨A, C, b, matrix⟩ := valid
   have up := (rt_model_delta_l hX nx
     (.conj (tn_names0_delta_l ..) (.conj (num0_delta_l 0 _) (.conj (fn0_delta_l ..) (kpair0_delta_l ..)))) _).mp matrix
   have full : Formula.satisfies (image_env_l Subtype.val ρ) (tt_code0_m n U z p) := by
@@ -303,7 +304,7 @@ theoremₛ tt_code2_source_l .. (ρ) (n U z p a b : Term d)
     Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val
       (Fin.cases (a.eval ρ).val (fun _ => (b.eval ρ).val) : Fin 2 → M.Domain) := by
   simp only [tt_code2_m, Formula.satisfies_exists_iff] at valid
-  obtain_dep ⟨A, C, l, matrix⟩ := valid
+  haveₛ⟨A, C, l, matrix⟩ := valid
   have up := (rt_model_delta_l hX nx (.conj (tn_names0_delta_l ..) (.conj (num0_delta_l 2 _)
     (.conj (fn0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj
       (.forallMem _ (.imp (num0_delta_l 0 _) (rd_entry0_delta_l ..)))
@@ -317,7 +318,7 @@ theoremₛ tg_guard_code_source_l .. (ρ) (n κ U l z p : Term d)
     (valid : Formula.satisfies ρ (tg_guard_code_m n κ U l z p)) :
     Tg_guard_code_d (n.eval ρ).val (κ.eval ρ).val (U.eval ρ).val (l.eval ρ).val (z.eval ρ).val (p.eval ρ).val := by
   simp only [tg_guard_code_m, Formula.satisfies_exists_iff] at valid
-  obtain_dep ⟨b, k, C, A, matrix⟩ := valid
+  haveₛ⟨b, k, C, A, matrix⟩ := valid
   have up := (rt_model_delta_l hX nx (.conj (KP.succ0_delta_l ..) (.conj (KP.succ0_delta_l ..)
     (.conj (tn_names0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (kpair0_delta_l ..)
       (.conj (kpair0_delta_l ..) (.conj (.forallMem _ (rd_entry0_delta_l ..)) (rd_entry0_delta_l ..)))))))) _).mp matrix
@@ -346,7 +347,7 @@ theoremₛ tt_code0_reflect_l {ω} (hω : M.IsOmega ω) (hw : M.mem ω X)
     (names : Tn_names_d (n.eval ρ).val (U.eval ρ).val A)
     (code : Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val (Fin.elim0 : Fin 0 → M.Domain)) :
     Formula.satisfies ρ (tt_code0_m n U z p) := by
-  obtain_dep ⟨A', C, b, names', nb, fn, pair, _⟩ := code
+  haveₛ⟨A', C, b, names', nb, fn, pair, _⟩ := code
   have eq := hKP.1.eq_of_same_members A' A (fun x => (names' x).trans (names x).symm)
   subst A'
   let a₀ : (N).Domain := ⟨A, hA⟩
@@ -364,7 +365,7 @@ theoremₛ tt_code2_reflect_l .. (hω hw) (ρ) (n U z p a b : Term d) (hA names)
     (code : Tt_code_d (n.eval ρ).val (U.eval ρ).val (z.eval ρ).val (p.eval ρ).val
       (Fin.cases (a.eval ρ).val (fun _ => (b.eval ρ).val) : Fin 2 → M.Domain)) :
     Formula.satisfies ρ (tt_code2_m n U z p a b) := by
-  obtain_dep ⟨A', C, l, names', nl, fn, pair, slots⟩ := code
+  haveₛ⟨A', C, l, names', nl, fn, pair, slots⟩ := code
   have eq := hKP.1.eq_of_same_members A' A (fun x => (names' x).trans (names x).symm)
   subst A'
   let a₀ : (N).Domain := ⟨A, hA⟩
@@ -384,7 +385,7 @@ theoremₛ tt_code2_reflect_l .. (hω hw) (ρ) (n U z p a b : Term d) (hA names)
 theoremₛ tg_guard_code_reflect_l .. (ρ) (n κ U l z p : Term d) (hA names)
     (code : Tg_guard_code_d (n.eval ρ).val (κ.eval ρ).val (U.eval ρ).val (l.eval ρ).val (z.eval ρ).val (p.eval ρ).val) :
     Formula.satisfies ρ (tg_guard_code_m n κ U l z p) := by
-  obtain_dep ⟨b, k, C, A', hb, hl, names', fn, pair, cp, old, last⟩ := code
+  haveₛ⟨b, k, C, A', hb, hl, names', fn, pair, cp, old, last⟩ := code
   have eq := hKP.1.eq_of_same_members A' A (fun x => (names' x).trans (names x).symm)
   subst A'
   have hC := (cp.mem_l M hX (p.eval ρ).property).2

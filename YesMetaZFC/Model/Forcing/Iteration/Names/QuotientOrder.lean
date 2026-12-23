@@ -24,8 +24,8 @@ theoremₛ row_gname_force_l (hZF : M.Models ZF) {α B R D V b γ δ p q τ}
   have hh := (regular_mem_l L τ γ).1 p q (k.mem p hp) hq
     ((row_mem_force_l hZF O L k hp hτ hγ.1).mp hf)
   refine ⟨hq.1, fun r hr => ?_⟩
-  obtain_dep ⟨s, t, a, hsr, hta, hsa, he⟩ := hh.2 r hr
-  obtain_dep ⟨ha, hat⟩ := (hγ.2 t a).mp hta
+  haveₛ⟨s, t, a, hsr, hta, hsa, he⟩ := hh.2 r hr
+  haveₛ⟨ha, hat⟩ := (hγ.2 t a).mp hta
   exact_pack ⟨s, t, a, hsr, (hδ.2 t a).mpr ⟨k.mem a ha, hat⟩, hsa, he⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -61,17 +61,17 @@ theoremₛ row_quot_accept_l (hZF : M.Models ZF) {α B R b D V N τ p q K γ}
     Mem_force_d M D V D q τ γ := by
   have hp := hτK.1
   refine ⟨hq, fun r hr => ?_⟩
-  obtain_dep ⟨a, ha, har⟩ := k.restrict r hr.1
+  haveₛ⟨a, ha, har⟩ := k.restrict r hr.1
   have hap : Below_d M B R B a p := ⟨ha, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ ha)),
     by balance [k.mono, hr.1, hr.2.2]⟩
-  obtain_dep ⟨c, hca, r₀, a₀, v, hc⟩ := row_quot_decide_l hK hτK a hap
+  haveₛ⟨c, hca, r₀, a₀, v, hc⟩ := row_quot_decide_l hK hτK a hap
   haveₛ hcp := below_trans_l via []
   obtainₛ q' from row_splice_exists_l M hZF α c q
-  obtain_dep ⟨hq'D, _, _⟩ := fillₛ k.splice via [hca.1, hcp.2.2]
+  haveₛ⟨hq'D, _, _⟩ := k.splice via [hca.1, hcp.2.2]
   have hq'r := hl r₀ a₀ v c hc hcp q' hq'
-  obtain_dep ⟨hr₀, hr₀N, ha₀, har₀, hrv, _, heq⟩ := hc
+  haveₛ⟨hr₀, hr₀N, ha₀, har₀, hrv, _, heq⟩ := hc
   obtainₛ w from row_splice_exists_l M hZF α c r
-  obtain_dep ⟨hwD, hwr, hwc⟩ := k.splice r a c w hr.1 har hca.1 hca.2.2 hw
+  haveₛ⟨hwD, hwr, hwc⟩ := k.splice r a c w hr.1 har hca.1 hca.2.2 hw
   haveₛ hwq := L.trans via [hr.1, hr.2.2]
   haveₛ hwq' := k.splice_glb via [hca.1, hcp.2.2]
   haveₛ hwr₀ := L.trans via []

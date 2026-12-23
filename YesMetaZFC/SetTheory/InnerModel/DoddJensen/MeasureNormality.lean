@@ -28,9 +28,9 @@ theoremₛ dj_local_normal_l (k : M.Models KP) {X D U B L P Q}
     (fib : ∀ E, M.mem E L ↔ ∃ f y, M.mem f B ∧ M.mem y B ∧ Rd_fiber_d f y E)
     (hp : Ra_cut_d U B P) (hq : Ra_cut_d U L Q) : Dj_local_normal_d D B P Q := by
   intro A ha f hf fn reg
-  obtain_dep ⟨y, E, hy, hE, val⟩ := hn A f (hp.1 A ha).2 (tx B hB f hf) (fn.mono_target_l (tx B hB))
+  haveₛ⟨y, E, hy, hE, val⟩ := hn A f (hp.1 A ha).2 (tx B hB f hf) (fn.mono_target_l (tx B hB))
     (fun i v hi hv => reg i hi v (fn.bound_l hv).2 hv)
-  obtain_dep ⟨V, v⟩ := rd_fiber_exists_l k f y
+  haveₛ⟨V, v⟩ := rd_fiber_exists_l k f y
   have hV := (fib V).mpr ⟨f, y, hf, tb D hDB y hy, v⟩
   have big := hU.upward E V hE (tx L hL V hV) (fun i hi => (fn.bound_l ((v i).mp hi)).1)
     (fun i hi => (v i).mpr (val i hi))
@@ -49,15 +49,15 @@ theoremₛ dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   have cl := ja_value_closed_l K oa hX
   intro A f hA hf fn reg
   let ξ : Fin 2 → M.Domain := Fin.cases A (fun _ => f)
-  obtain_dep ⟨B, W, hB, tb, hDB, _, tw, b, inside⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ
+  haveₛ⟨B, W, hB, tb, hDB, _, tw, b, inside⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ
     (by rowₛ [((pred A).mp hA).1])
-  obtain_dep ⟨L, hL, fib⟩ := rt_fibers_l k cl.1 hB tb
-  obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U B
-  obtain_dep ⟨Q, hq⟩ := ra_cut_exists_l k U L
+  haveₛ⟨L, hL, fib⟩ := rt_fibers_l k cl.1 hB tb
+  haveₛ⟨P, hp⟩ := ra_cut_exists_l k U B
+  haveₛ⟨Q, hq⟩ := ra_cut_exists_l k U L
   have hP := cl.2 B hB P hp
   have hQ := cl.2 L hL Q hq
-  obtain_dep ⟨P₁, _, p'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
-  obtain_dep ⟨Q₁, _, q'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hQ
+  haveₛ⟨P₁, _, p'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
+  haveₛ⟨Q₁, _, q'⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hQ
   let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases B (Fin.cases P (fun _ => Q))), fun _ => D⟩
   let η := envₛ[d, W, P₁, Q₁]
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF
@@ -71,10 +71,10 @@ theoremₛ dj_real_normal_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   have fn' : Fn0_d d W f := by
     refine ⟨?_, ?_, fun i hi y hy v hv iy iv => fn.2.2 i hi y (fn.bound_l iy).2 v (fn.bound_l iv).2 iy iv⟩
     · intro p hp
-      obtain_dep ⟨i, hi, y, _, he⟩ := fn.1 p hp
+      haveₛ⟨i, hi, y, _, he⟩ := fn.1 p hp
       exact ⟨i, hi, y, range i y ⟨p, he, hp⟩, he⟩
     · chaseₛ
-  obtain_dep ⟨y, hy, E, hE, val⟩ := tar A A₁ f (inside 1) fn' (fun i hi v _ iv => reg i v hi iv)
+  haveₛ⟨y, hy, E, hE, val⟩ := tar A A₁ f (inside 1) fn' (fun i hi v _ iv => reg i v hi iv)
   exact ⟨y, E, hy, dj_real_mark_sup_l Z oa hX hD hU hG h hr hF pred q' (fun x hx => (hq.1 x hx).2) E hE, val⟩
 
 end YesMetaZFC.SetTheory.InnerModel

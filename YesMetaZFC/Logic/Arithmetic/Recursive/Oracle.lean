@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Certificate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对递归的有限计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
@@ -45,8 +46,7 @@ end Prim
 /-- 证书附带 oracle 应答表。先核对每个应答，再用普通递归函数读该表。 -/
 theoremₛ bounded_m (X) {f b g} (hf : Recursive.Rec_d f) (hb : primitive_l b)
     (law : ∀ n a, (∀ i < b n, entry_l a i = bit_l X i) → f (pair_l n a) = g n) : Rec_d X g := by
-  have graph := hf.graph_m (primitive_l.pair (primitive_l.fst_m .left) .right) (primitive_l.snd_m .left)
-  obtain_dep ⟨v,hv,eq⟩ := graph
+  haveₛ⟨v,hv,eq⟩ := hf.graph_m (primitive_l.pair (primitive_l.fst_m .left) .right) (primitive_l.snd_m .left)
   -- z 的左分量是输入输出，右分量给出应答表及普通计算证书。
   let a (z : Nat) := fst_l (snd_l z)
   let w (z : Nat) := snd_l (snd_l z)
@@ -74,12 +74,12 @@ theoremₛ bounded_m (X) {f b g} (hf : Recursive.Rec_d f) (hb : primitive_l b)
     exact (law _ _ agree).symm.trans (by simpa only [fst_pair_l,snd_pair_l] using out)
 
 theoremₛ pure_m (X) {f} (h : Recursive.Rec_d f) : Rec_d X f := by
-  obtain_dep ⟨v,hv,e⟩ := h
+  haveₛ⟨v,hv,e⟩ := h
   exact ⟨v,.pure hv,e⟩
 
 /-- 先验证普通递归产生的地址，再在该地址查询 oracle。 -/
 theoremₛ query_m (X) .. (h) : Rec_d X (fun i => bit_l X (f i)) := by
-  obtain_dep ⟨v,hv,e⟩ := h
+  haveₛ⟨v,hv,e⟩ := h
   let p (z : Nat) := pair_l (fst_l (fst_l z)) (fst_l (snd_l z))
   let q (z : Nat) := fst_l (snd_l z)
   let check (z : Nat) := if bit_l X (q z) = snd_l (fst_l z) then 1 else 0

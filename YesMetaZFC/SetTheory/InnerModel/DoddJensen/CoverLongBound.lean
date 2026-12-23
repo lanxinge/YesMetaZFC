@@ -38,22 +38,22 @@ theoremₛ long_bound_l {R} (no : ¬ Im_measurable_d Z)
       Dj_transition_d k ω κ ν η ξ B j N p S G E H U f ∧ (∀ y, M.mem y R → ∃ x, Rd_entry_d x y p) ∧
       M.mem α ν ∧ M.IsRestrictionOf I s f E ∧ M.mem W₀ N ∧ M.mem T₀ N ∧
       Dj_long_chain_d k ω κ r δ α W₀ T₀ ∧ Dj_long_chain_d k ω κ s ν α W₀ T₀ := by
-  obtain_dep ⟨W₁,T,chain⟩ := desc
-  obtain_dep ⟨B',fn⟩ := chain.2.1
+  haveₛ⟨W₁,T,chain⟩ := desc
+  haveₛ⟨B',fn⟩ := chain.2.1
   obtainₛ R₁, a₁ := ⟪R ∪ {α}⟫
   obtainₛ R₂, a₂ := ⟪R₁ ∪ {W₁}⟫
   obtainₛ R₃, a₃ := ⟪R₂ ∪ {T}⟫
   obtainₛ R₄, a₄ := ⟪R₃ ∪ {B'}⟫
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf extra a₁) a₂) a₃) a₄
-  obtain_dep ⟨ν,ξ,N,p,L,D,V,G,H,f,h,_,q,_,hit⟩ := g.extend_l C hw inf wm hd bad no size Ψ
+  haveₛ⟨ν,ξ,N,p,L,D,V,G,H,f,h,_,q,_,hit⟩ := g.extend_l C hw inf wm hd bad no size Ψ
   have keep₃ y hy := hit y ((a₄ y).mpr (.inl hy))
   have keep₂ y hy := keep₃ y ((a₃ y).mpr (.inl hy))
   have keep₁ y hy := keep₂ y ((a₂ y).mpr (.inl hy))
-  obtain_dep ⟨R',rr⟩ := hit B' ((a₄ B').mpr (.inr rfl))
-  obtain_dep ⟨T₀,tt⟩ := keep₃ T ((a₃ T).mpr (.inr rfl))
-  obtain_dep ⟨W₀,ww⟩ := keep₂ W₁ ((a₂ W₁).mpr (.inr rfl))
-  obtain_dep ⟨b,ba⟩ := keep₁ α ((a₁ α).mpr (.inr rfl))
+  haveₛ⟨R',rr⟩ := hit B' ((a₄ B').mpr (.inr rfl))
+  haveₛ⟨T₀,tt⟩ := keep₃ T ((a₃ T).mpr (.inr rfl))
+  haveₛ⟨W₀,ww⟩ := keep₂ W₁ ((a₂ W₁).mpr (.inr rfl))
+  haveₛ⟨b,ba⟩ := keep₁ α ((a₁ α).mpr (.inr rfl))
   obtainₛ s, fs := ⟪f ↾ E⟫ using I
   obtain ⟨low,mid⟩ := fillₛ q.pull_chain_l via []
   have m := h.toLr_map_d
@@ -61,7 +61,7 @@ theoremₛ long_bound_l {R} (no : ¬ Im_measurable_d Z)
     (fun lt => first b lt ⟨W₀,T₀,low⟩)
   subst b
   obtainₛ _, inc := ⟪α ↪ N⟫ using I via (m.trans α (m.src_l ba))
-  obtain_dep ⟨_,num⟩ := h.size
+  haveₛ⟨_,num⟩ := h.size
   have ad := (hd.2 α oa).mpr (ZF.exists_compositionInjection Z I inc num)
   exact ⟨ad,ν,ξ,N,p,L,D,V,G,H,f,s,W₀,T₀,h,q,fun y hy => keep₁ y ((a₁ y).mpr (.inl hy)),
     (m.mem_l Z hw ba h.move).mpr ad,fs,m.src_l ww,m.src_l tt,low,mid⟩

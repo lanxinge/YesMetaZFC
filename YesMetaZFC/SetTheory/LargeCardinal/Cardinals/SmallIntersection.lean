@@ -44,7 +44,7 @@ theoremₛ nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F}
     rcases ha with ⟨a, _, hA⟩ | ⟨_, rfl⟩
     · chaseₛ
     · exact hκU
-  obtain_dep ⟨H, hHU, intersection⟩ := complete μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
+  haveₛ⟨H, hHU, intersection⟩ := complete μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
   refine ⟨H, hHU, fun x => (intersection x).trans ?_⟩
   apply and_congr_right
   intro hxκ

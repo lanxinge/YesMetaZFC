@@ -35,7 +35,7 @@ theoremₛ row_iteration_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n
   have hp := row_iteration_proper_l hZFC hω hRule hPr h
   refine ⟨κ, hκ, fun β D V hD hV U hU => ?_⟩
   have hs := h.1.stages β D V hD hV
-  obtain_dep ⟨p, hpU⟩ := hU.inhabited
+  haveₛ⟨p, hpU⟩ := hU.inhabited
   balance [proper_extension_l, (hp β D V hD hV), hs.order, hU.upward, hs.top, (hU.proper p hpU).1,
     hs.base]
 

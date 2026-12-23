@@ -23,14 +23,14 @@ theoremₛ image_finite_set_iff_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Dom
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   refine ⟨fun ⟨n, hn, f, hf⟩ => ⟨e n, mem.mpr hn, e f, by balance [KP.kp_injection_image_l]⟩, ?_⟩
   rintro ⟨n, hn, h⟩
-  obtain_dep ⟨m, g, hm, _, bij⟩ := ZF.small_enumeration_l J W (ZF.omega_cardinal_l J W hw') hn h
-  obtain_dep ⟨a, f, ha, fn, rfl, rfl⟩ := fillₛ image_finite_function_pull_l via [bij.1.1]
+  haveₛ⟨m, g, hm, _, bij⟩ := ZF.small_enumeration_l J W (ZF.omega_cardinal_l J W hw') hn h
+  haveₛ⟨a, f, ha, fn, rfl, rfl⟩ := image_finite_function_pull_l via [bij.1.1]
   have read x y := image_entry_iff_l e ei full (KP.exists_pair k) W.1 x y f
   have bf : M.IsSetBijectionFromTo I f a X := by
     refine ⟨⟨fn, fun x y z xz yz => ei (bij.1.2 _ _ _ ((read x z).mp xz) ((read y z).mp yz))⟩, ?_⟩
     intro z hz
-    obtain_dep ⟨x, hx, xz⟩ := bij.2 (e z) (mem.mpr hz)
-    obtain_dep ⟨b, hb, rfl⟩ := (full a x).mp hx
+    haveₛ⟨x, hx, xz⟩ := bij.2 (e z) (mem.mpr hz)
+    haveₛ⟨b, hb, rfl⟩ := (full a x).mp hx
     exact ⟨b, hb, (read b z).mpr xz⟩
   balance via [(show M.Equinumerous I a X from ⟨f, bf⟩).symm Z I]
 

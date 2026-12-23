@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.Covering
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverHull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 最小覆盖反例的高度与先前正则基数
 
@@ -57,8 +58,8 @@ include hw inf in
 theoremₛ cofinal_l : M.IsCofinalSubset X τ := by
   have lim := h.limit_l Z hw inf
   rcases Structure.bounded_or_cofinalSubset Z lim h.sub with b | c
-  · obtain_dep ⟨a, at', low⟩ := b.exists_bound
-    obtain_dep ⟨d, dt, ad⟩ := lim.2.2 a at'
+  · haveₛ⟨a, at', low⟩ := b.exists_bound
+    haveₛ⟨d, dt, ad⟩ := lim.2.2 a at'
     exact (h.unbounded_l Z d dt (fun x hx =>
       (low x hx).elim (fun eq => eq.symm ▸ ad) ((lim.1.mem dt).transitive a ad x))).elim
   · exact c
@@ -81,8 +82,8 @@ theoremₛ successor_below_l (hd : M.IsHartogsNumber I δ μ) : M.mem δ τ := b
   rcases KP.ordinal_trichotomy_l k hd.1 h.ordinal with eq | lt | gt
   · have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
     have cf : M.IsCofinality I τ τ := eq ▸ (ZFC.hartogs_regular_l I C hw inf hd)
-    obtain_dep ⟨a, at', low⟩ := (ZF.small_subset_bounded_l I Z cf h.sub (eq ▸ md) h.size).exists_bound
-    obtain_dep ⟨b, bx, ab⟩ := ((h.cofinal_l Z hw inf).2.2 a).mp at'
+    haveₛ⟨a, at', low⟩ := (ZF.small_subset_bounded_l I Z cf h.sub (eq ▸ md) h.size).exists_bound
+    haveₛ⟨b, bx, ab⟩ := ((h.cofinal_l Z hw inf).2.2 a).mp at'
     exact ((low b bx).elim (fun e => KP.mem_irrefl_d k a (e ▸ ab))
       (fun ba => KP.mem_irrefl_d k b ((h.ordinal.mem (h.sub b bx)).transitive a ab b ba))).elim
   · exact lt
@@ -93,13 +94,13 @@ theoremₛ bounded_l {γ} (gt : M.mem γ.val τ) (reg : D.IsRegularCardinal J γ
     (big : ¬ M.CardinalLessOrEqual I γ.val μ) {Y}
     (yg : M.MemberSubset Y γ.val) (small : M.CardinalLessOrEqual I Y μ) :
     M.IsBoundedSubsetOfOrdinal Y γ.val := by
-  obtain_dep ⟨T, ht, yt, tg, f, fm⟩ := (fillₛ h.prior via []).shrink_l Z hw γ.property yg
+  haveₛ⟨T, ht, yt, tg, f, fm⟩ := (fillₛ h.prior via []).shrink_l Z hw γ.property yg
   let t : D.Domain := ⟨T, ht⟩
   have sub : D.MemberSubset t γ := fun y hy => tg y.val hy
-  obtain_dep ⟨a, ca, g, ga⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) t
+  haveₛ⟨a, ca, g, ga⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) t
   have inner := dj_core_inner_l Z ω
   haveₛ im := KP.kp_injection_image_l via [k, inner.inj, inner.full, ga.1]
-  obtain_dep ⟨_, am⟩ := ZF.exists_compositionInjection Z I im fm
+  haveₛ⟨_, am⟩ := ZF.exists_compositionInjection Z I im fm
   have ag : D.mem a γ := by
     rcases KP.ordinal_trichotomy_l l ca.1 reg.isCardinal.1 with eq | lt | ge
     · exact (big (eq ▸ (show M.CardinalLessOrEqual I a.val μ from ⟨_, am⟩))).elim
@@ -108,7 +109,7 @@ theoremₛ bounded_l {γ} (gt : M.mem γ.val τ) (reg : D.IsRegularCardinal J γ
         (KP.kp_sub_image_l (M := D) (N := M) Subtype.val inner.full (ca.1.transitive γ ge))
       exact (big (ZF.exists_compositionInjection Z I gi am)).elim
   have bound := reg.bounded_of_cardinality_mem W J sub ⟨ca, g, ga⟩ ag
-  obtain_dep ⟨b, bg, low⟩ := bound.exists_bound
+  haveₛ⟨b, bg, low⟩ := bound.exists_bound
   exact ⟨h.ordinal.mem gt, yg, b.val, bg, fun x hx =>
     (low ⟨x, ht.transitive_l Z (yt x hx)⟩ (yt x hx)).imp (congrArg Subtype.val) id⟩
 

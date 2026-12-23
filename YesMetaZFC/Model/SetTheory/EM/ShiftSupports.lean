@@ -41,8 +41,8 @@ include sys
 theoremₛ move_l (reg : M.IsRegularCardinal I κ) (ij : M.mem i j) (jk : M.mem j κ) :
     ∃ f g, Ot_shift_d I κ i j f ∧ Rd_entry_d f g H ∧ Fs_action_d k κ X S i j f g := by
   obtainₛ α, step := ⟪succₛ(κ)⟫
-  obtain_dep ⟨f, _, _, s, _⟩ := fillₛ ot_gap_reindex_l via []
-  obtain_dep ⟨g, fg⟩ := sys.realize s
+  haveₛ⟨f, _, _, s, _⟩ := ot_gap_reindex_l via []
+  haveₛ⟨g, fg⟩ := sys.realize s
   exact ⟨f,g,s,fg,sys.action s fg⟩
 
 variable {t : M.Domain} (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I κ)
@@ -62,20 +62,19 @@ theoremₛ avoid_l {A d} (sub : M.MemberSubset A X) (ne : ∃ x, M.mem x A)
   have inB {y p} (ya : M.mem y A) (yp : Rd_entry_d y p S) :=
     (read p).mpr ⟨(sys.finite yp).2.2,y,ya,yp⟩
   have fam p (pb : M.mem p B) : Finite_d I ω p ∧ M.MemberSubset p κ := by
-    obtain_dep ⟨_, _, _, yp⟩ := (read p).mp pb
+    haveₛ⟨_, _, _, yp⟩ := (read p).mp pb
     exact (sys.finite yp).2
-  obtain_dep ⟨x, xa⟩ := ne
-  obtain_dep ⟨p, xp⟩ := sys.total x (sub x xa)
-  obtain_dep ⟨q, qb, min⟩ := op_least_l Z I hw ok ⟨p,inB xa xp⟩ fam
-  obtain_dep ⟨_, y, ya, yq⟩ := (read q).mp qb
+  haveₛ⟨x, xa⟩ := ne
+  haveₛ⟨p, xp⟩ := sys.total x (sub x xa)
+  haveₛ⟨q, qb, min⟩ := op_least_l Z I hw ok ⟨p,inB xa xp⟩ fam
+  haveₛ⟨_, y, ya, yq⟩ := (read q).mp qb
   refine ⟨y,q,ya,yq,?_⟩
   apply Classical.byContradiction
   intro hit
-  obtain_dep ⟨a,b,ac,bc,da,ab,bt,av,moved⟩ :=
-    (fillₛ c.gap_l via [(fam q qb).1])
-  obtain_dep ⟨f,g,s,fg,act⟩ := sys.move_l Z reg ab (c.1.1.1 b bc)
-  obtain_dep ⟨z,r,zr,zy,image⟩ := act.pull yq av
-  obtain_dep ⟨w,wq,shift⟩ := moved f s
+  haveₛ⟨a,b,ac,bc,da,ab,bt,av,moved⟩ := c.gap_l via [(fam q qb).1]
+  haveₛ⟨f,g,s,fg,act⟩ := sys.move_l Z reg ab (c.1.1.1 b bc)
+  haveₛ⟨z,r,zr,zy,image⟩ := act.pull yq av
+  haveₛ⟨w,wq,shift⟩ := moved f s
   haveₛ lt := s.support_lt_l via [(fam q qb).1, (fam q qb).2, (sys.finite zr).2.2]
   rcases min r (inB (fillₛ back via []) zr) with eq | gt
   · exact Op_lt_d.irrefl_l (eq ▸ lt)

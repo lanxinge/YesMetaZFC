@@ -34,7 +34,7 @@ theoremₛ eg_derived_height_l :
       Eg_hull_d ω V π d ζ U ∧ Fseq_space_d I ω ζ S ∧ Es_family_d I π d ζ S F ∧
       Em_source_d ω d ζ V F ∧ Ec_source_d I ω d ζ V F ∧ En_source_d ω d ζ V F ∧
       Eg_trace_d ω d ζ V π F := by
-  obtain_dep ⟨ρ,U,lr,sup,lu,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
+  haveₛ⟨ρ,U,lr,sup,lu,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
   have height := sup.height_l Z map pass lb lv ht (fun _ h => h) lr lu low
   haveₛ local' := sup.local_size_l via [lr.1]
   have cover x y (e : Rd_entry_d x y π) := low.image_l Z lv map e
@@ -44,24 +44,23 @@ theoremₛ eg_derived_height_l :
     ⟨lift.inject,@pass.member,@pass.transitive,@pass.cut,@pass.rud⟩
   have co : Ra_cofinal_d U π := by
     intro x xu
-    obtain_dep ⟨T,_,Y,ty,xy⟩ := (low x).mp xu
+    haveₛ⟨T,_,Y,ty,xy⟩ := (low x).mp xu
     exact ⟨T,Y,ty,xy⟩
   have dv := ((ht d).mp db).1
   have tu := ja_value_trans_l K lu
   haveₛ src := ja_generated_source_l via [lb.1]
   haveₛ small := ja_enumerable_l via []
   have agree : Ra_agree_d d V V := ⟨dv,fun _ h => h,small,fun _ h _ => h⟩
-  obtain_dep ⟨S,F,seq,fam,measure,coherent,normal,trace⟩ :=
-    eg_derived_family_l Z hw lb.1 lv agree src.closed map dz
+  haveₛ⟨S,F,seq,fam,measure,coherent,normal,trace⟩ := eg_derived_family_l Z hw lb.1 lv agree src.closed map dz
   refine ⟨ρ,U,S,F,lr,sup,lu,height,low,local',lift,fin,co,
     ⟨?_,(ja_value_closed_l K lr.1 lu).1,cover,tu ζ (cover _ _ dz)⟩,seq,fam,measure,coherent,normal,trace⟩
   intro x
   refine ⟨fun xu => ?_,fun rep => rep.mem_l Z hw src lift dz tu⟩
-  obtain_dep ⟨T,tv,R,tr,xr⟩ := (low x).mp xu
-  obtain_dep ⟨C,h,cv,tc,tC,hv,f,onto⟩ := small T tv
-  obtain_dep ⟨E,_,ce⟩ := map.inject.1.2.2 C cv
+  haveₛ⟨T,tv,R,tr,xr⟩ := (low x).mp xu
+  haveₛ⟨C,h,cv,tc,tC,hv,f,onto⟩ := small T tv
+  haveₛ⟨E,_,ce⟩ := map.inject.1.2.2 C cv
   have xe := pass.transitive ce tc R ((pass.member tr ce).mp tC) x xr
-  obtain_dep ⟨n,a,g,⟨nw,inj,gv,⟨D,sp,fun'⟩⟩,val⟩ := eg_single_names_l Z hw src map dz ce hv f onto xe
+  haveₛ⟨n,a,g,⟨nw,inj,gv,⟨D,sp,fun'⟩⟩,val⟩ := eg_single_names_l Z hw src map dz ce hv f onto xe
   exact ⟨n,nw,a,inj,g,gv,⟨D,sp,fun'.mono_target_l (src.transitive _ cv)⟩,val⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

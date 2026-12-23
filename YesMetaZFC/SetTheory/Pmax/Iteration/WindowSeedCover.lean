@@ -28,15 +28,15 @@ theoremₛ il_window_cover_seed_l {ω N c R}
       ∃ root : Smem_d I (s 9).val (s 7).val (s 8).val,
         (smdl_structure_l I (R := (s 8).val) root.1.2.1).Models KP ∧
         Sc_theory_d I (s 0).val (s 7).val (s 8).val ∧ Sc_uniform_d I (s 0).val (s 7).val (s 8).val (s 5).val := by
-  obtain_dep ⟨χ,D,P,reg,wχ,kχ,ηχ,hD,jD,_,bd⟩ := covers ⟨ω,wN⟩ κ η J wω oκ oη
-  obtain_dep ⟨s,seed⟩ := il_window_seed_exists_l kp weak.sep weak.power wω oδ reg wχ kχ ηχ base points hD jD ⟨P,bd⟩
+  haveₛ⟨χ,D,P,reg,wχ,kχ,ηχ,hD,jD,_,bd⟩ := covers ⟨ω,wN⟩ κ η J wω oκ oη
+  haveₛ⟨s,seed⟩ := il_window_seed_exists_l kp weak.sep weak.power wω oδ reg wχ kχ ηχ base points hD jD ⟨P,bd⟩
   have data := seed
-  obtain_dep ⟨_,_,_,_,_,w,_,_,_,un,_,_,_,hS,_,_,_,_,r,_⟩ := data
+  haveₛ⟨_,_,_,_,_,w,_,_,_,un,_,_,_,hS,_,_,_,_,r,_⟩ := data
   have wEq : (s 0).val = ω := congrArg Subtype.val
     (w.eq_l kp.1 wω)
   have kEq : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (un x).trans ((il_ideal_union_l base points) x).symm)
   have eq : D = s 7 := by balance [h_unique_l, kp.1]
-  obtain_dep ⟨root,kH,th,uH⟩ := fillₛ il_window_candidate_root_l via [hw, seed, r]
+  haveₛ⟨root,kH,th,uH⟩ := il_window_candidate_root_l via [hw, seed, r]
   exact_pack ⟨χ,P,s,seed,wEq,kEq,eq ▸ bd,root,kH,th,uH⟩
 
 end YesMetaZFC.SetTheory.Pmax

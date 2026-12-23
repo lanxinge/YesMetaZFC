@@ -38,11 +38,11 @@ theoremₛ il_window_candidate_root_l {ω N d S : M.Domain}
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src trN
   have wfL : WellFounded L.mem := Subrelation.wf (fun h => (image_member_l e ei full).mpr h) (InvImage.wf e wf)
-  obtain_dep ⟨_,reg,wχ,_,_,hw₀,_,_,oκ,_,_,_,_,hered,tr,kX,_,_,_,_⟩ := seed
+  haveₛ⟨_,reg,wχ,_,_,hw₀,_,_,oκ,_,_,_,_,hered,tr,kX,_,_,_,_⟩ := seed
   have hw' := il_aux_omega_image_l kp wfL Z.1 e ei full hw₀
   have eq : (s 0).val = ω := hw'.eq_l Z.1 hw
   let cut := image_smem_l e ei full kp K root
-  obtain_dep ⟨kD,th,un⟩ := theory (s 0) χ (s 7) hw₀ wχ reg hered (image_transitive_l e full tr) cut
+  haveₛ⟨kD,th,un⟩ := theory (s 0) χ (s 7) hw₀ wχ reg hered (image_transitive_l e full tr) cut
   have ord := image_ordinal_l e ei full kp.1 (fun _ => KP.mem_minimal_exists_d K) oκ
   exact ⟨cut,kD,eq.symm ▸ th,eq.symm ▸ un _ ((image_member_l e ei full).mpr kX) ord⟩
 
@@ -63,14 +63,14 @@ theoremₛ il_window_candidate_image_l {ω B b R N d S j χ X κ e T : M.Domain}
       (smdl_structure_l I (R := (s 8).val) target.1.2.1).Models KP ∧
       Sc_theory_d I (s 0).val (s 7).val (s 8).val ∧ Sc_uniform_d I (s 0).val (s 7).val (s 8).val (s 5).val := by
   let L := smdl_structure_l I (R := S) dst.1.2.1
-  obtain_dep ⟨_,_,_,_,_,wL,_,_,_,_,_,_,_,hH,_,_,_,_,sm,_⟩ := seed
+  haveₛ⟨_,_,_,_,_,wL,_,_,_,_,_,_,_,hH,_,_,_,_,sm,_⟩ := seed
   have native : Mh_hereditary_d Z dst χ'.val (s 7).val :=
     ⟨χ'.property,(s 7).property,(h_sat_l (kp_pair_l kn) kn.1 envₛ[χ', s 7] (.bound 0) (.bound 1)).mpr hH⟩
   have xB : M.mem X B := old.elim fun _ ⟨h,_⟩ => h
   chaseₛ [map.1] at X as ⟨Y,_,xy⟩
   haveₛ same := mh_hereditary_unique_l .. kn (mh_hereditary_image_l Z hw src dst map χj xy old) native
   subst Y
-  obtain_dep ⟨_,_,_,c,U,f,model,arrow,point,kp,closed,uniform⟩ :=
+  haveₛ⟨_,_,_,c,U,f,model,arrow,point,kp,closed,uniform⟩ :=
     mh_candidate_root_image_l Z wf hw bt nt src dst map χj xy κj old trX kX root kc th un
   have full := smem_full_l I dst nt
   have inj : Function.Injective (fun x : L.Domain => x.val) := fun _ _ h => Subtype.ext h

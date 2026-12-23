@@ -35,7 +35,7 @@ theoremₛ Dj_core_d.sep_l {A} (a : Dj_core_d k ω A)
 
 theoremₛ Dj_core_d.product_l {A B P} (a) (b : Dj_core_d k ω B)
     (prod : M.IsCartesianProduct I P A B) : Dj_core_d k ω P := by
-  obtain_dep ⟨Q, p⟩ := KP.kprod_exists_l l ⟨A, a⟩ ⟨B, b⟩
+  haveₛ⟨Q, p⟩ := KP.kprod_exists_l l ⟨A, a⟩ ⟨B, b⟩
   have q := image_product_l (hEM := l.1) (hPM := KP.exists_pair l) (hEN := Z.1) (hPN := KP.exists_pair k)
     e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z) p
   have eq : Q.val = P := Z.1.eq_of_same_members _ _ fun x => (q x).trans (prod x).symm
@@ -48,13 +48,13 @@ set_predicate Dj_small_d / dj_core_small_m (ω κ A) in M using (kp_pair_l kp), 
 
 theoremₛ dj_core_small_l {a d}
     (h : D.CardinalLessOrEqual (kp_pair_l l) a d) : Dj_small_d k ω d.val a.val := by
-  obtain_dep ⟨f, ff⟩ := h
+  haveₛ⟨f, ff⟩ := h
   exact ⟨a.property, f.val, f.property,
     KP.kp_injection_image_l l k e (fun _ _ h => Subtype.ext h) (dj_core_full_l Z) ff⟩
 
 theoremₛ dj_small_core_l {a d} (h : Dj_small_d k ω d.val a.val) :
     D.CardinalLessOrEqual (kp_pair_l l) a d := by
-  obtain_dep ⟨_, f, hf, ff⟩ := h
+  haveₛ⟨_, f, hf, ff⟩ := h
   let g : D.Domain := ⟨f, hf⟩
   have fn : Fn0_d a d g := by
     transferₛ from (fn0_of_function_l k ff.1) via

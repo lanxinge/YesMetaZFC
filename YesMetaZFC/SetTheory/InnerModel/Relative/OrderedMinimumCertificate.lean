@@ -30,11 +30,11 @@ theoremₛ ja_order_least0_iff_l (K : M.Models KP) .. (φ) (ρ : Env M n) {S s x
   have row (u : M.Domain) : Surface.sp_cons u Fin.elim0 = (fun _ : Fin 1 => u) := by rowₛ
   constructor
   · rintro ⟨candidate,a,b,U,R,oa,ob,lev,⟨q,state,tag⟩,xu,min⟩
-    obtain_dep ⟨V,v⟩ := ((rc_value_s ja_op_s).sat_l (ja_env_l S) a U).mp lev
-    obtain_dep ⟨T,t⟩ := ((rc_value_s ja_order_op_s).sat_l (ja_env_l s) b q).mp state
+    haveₛ⟨V,v⟩ := ((rc_value_s ja_op_s).sat_l (ja_env_l S) a U).mp lev
+    haveₛ⟨T,t⟩ := ((rc_value_s ja_order_op_s).sat_l (ja_env_l s) b q).mp state
     have v₀ := (rc_matrix_sat_l K.1 ja_op_s (ja_env_l S) a U V).mp v
     have t₀ := (rc_matrix_sat_l K.1 ja_order_op_s (ja_env_l s) b q T).mp t
-    obtain_dep ⟨W,cover⟩ := kp_finite_cover_l K [a,b,U,R,q,V,T]
+    haveₛ⟨W,cover⟩ := kp_finite_cover_l K [a,b,U,R,q,V,T]
     exact_pack ⟨W,candidate,a,(cover a (by simp)).2,b,(cover b (by simp)).2,U,(cover U (by simp)).2,
       R,(cover R (by simp)).2,q,(cover q (by simp)).2,V,(cover V (by simp)).2,T,(cover T (by simp)).2,
       oa,ob,xu,tag,by simpa only [row,ja_env_l] using v₀,by simpa only [row,ja_env_l] using t₀,min⟩

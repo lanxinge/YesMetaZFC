@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeParameters
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaComposition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限序数叶参数决定初等图中的原像
 
@@ -18,7 +19,7 @@ private theoremₛ ra_pc_rud_range_l (k : M.Models KP) {c X A R d Y B S j a b e 
     (cl : Rd_closed_d X) (f : Rd_sym) (au : M.PairMember I a u j) (bv : M.PairMember I b v j)
     (ew : M.PairMember I e w j) (val : Rd_fun_d f u v w t) : ∃ x, M.PairMember I x t j := by
   let fn := map.inject.1
-  obtain_dep ⟨x, hx, valx⟩ := cl.exists_l k f (fn.input_mem_of_pairMember au)
+  haveₛ⟨x, hx, valx⟩ := cl.exists_l k f (fn.input_mem_of_pairMember au)
     (fn.input_mem_of_pairMember bv) (fn.input_mem_of_pairMember ew)
   chaseₛ [fn] at x as ⟨y, _, xy⟩
   let p : Formula 1 4 := rd_graph_m f (.bound 3) (.bound 2) (.bound 1) .newest
@@ -43,9 +44,9 @@ theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
   have ty := ja_value_trans_l K hy
   have cx := (ja_value_closed_l K oa hx).1
   have cy := ja_value_closed_l K ob hy
-  obtain_dep ⟨s, R, t, S, sx, sy, map⟩ := ed
+  haveₛ⟨s, R, t, S, sx, sy, map⟩ := ed
   let fn := map.inject.1
-  obtain_dep ⟨_, c, T, hT, F, _, n, _, cert, _, value, leaves⟩ := h
+  haveₛ⟨_, c, T, hT, F, _, n, _, cert, _, value, leaves⟩ := h
   obtainₛ x₀ from sx.1.2.1
   have tag {l : Nat} {p : M.Domain} (hp : Num_d l p) : ∃ q, M.PairMember I q p j := by
     have hpX := ja_natural_mem_l Z hx hx₀ (num_natural_l Z.1 hp)
@@ -59,8 +60,8 @@ theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
   have rud (f : Rd_sym) {a b c x : M.Domain} (ha : ∃ u, M.PairMember I u a j)
       (hb : ∃ v, M.PairMember I v b j) (hc : ∃ w, M.PairMember I w c j) (fval : Rd_fun_d f a b c x) :
       ∃ p, M.PairMember I p x j := by
-    obtain_dep ⟨u, ua⟩ := ha
-    obtain_dep ⟨v, vb⟩ := hb
+    haveₛ⟨u, ua⟩ := ha
+    haveₛ⟨v, vb⟩ := hb
     balance [ra_pc_rud_range_l] via [hc]
   let ρ : Env M 2 := ⟨fun i => [j, F].get i, fun _ => Y⟩
   let φ : UnarySchema 2 := { code := closedₛ ra_pc_preimage_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
@@ -71,17 +72,17 @@ theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
     apply (sat i).mpr
     intro q z row
     have child {l w} (r : Pc_read_d F i l w) : ∃ p, M.PairMember I p l j := by
-      obtain_dep ⟨m, mi, rec⟩ := r
+      haveₛ⟨m, mi, rec⟩ := r
       exact (sat m).mp (ih m mi) l w rec
     have current := cert.at_l row
     rcases current.2.2.2.2 with ⟨b, bT, _, _, l, _⟩ | ⟨a, _, _, _, ⟨p, _, nt, pq⟩, rec, _⟩ | ⟨_, _, h⟩
-    · obtain_dep ⟨p, hp, row⟩ := row
+    · haveₛ⟨p, hp, row⟩ := row
       have bp := (leaves b).mpr ⟨bT, p, hp, i, current.1, q, current.2.1, z, current.2.2.1, row, l⟩
       balance [rud, tag, cover, rd_opair_value_l, k.1] via [l]
     · balance [rud, tag, child, rd_opair_value_l, k.1]
-    · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, ⟨p, _, r, _, nt, ar, qr⟩, pa, pb, pd, _⟩ := h
+    · haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, ⟨p, _, r, _, nt, ar, qr⟩, pa, pb, pd, _⟩ := h
       balance [rud, tag, rd_opair_value_l, k.1, child, rd_triple_value_l]) n
-  obtain_dep ⟨c', cc⟩ := (sat n).mp all c y value
+  haveₛ⟨c', cc⟩ := (sat n).mp all c y value
   let u : {x // M.mem x X} := ⟨c', by chaseₛ⟩
   let v : {x // M.mem x Y} := ⟨c, by chaseₛ⟩
   let y' : {x // M.mem x Y} := ⟨y, ty T hT y (cert.at_l value).2.2.1⟩
@@ -89,10 +90,10 @@ theoremₛ ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P}
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 1 := ⟨fun _ => v, fun _ => v⟩
   have satY := (pr_pc_sat_l I Z sy ty cy (η.push y')).mpr ⟨T, hT, F, n, cert, value⟩
   have ex := map.source (.existsE pr_pc_m) pr_pc_closed_l (.existsE pr_pc_sigma1_l) ξ η (fun _ => cc)
-  obtain_dep ⟨x, satX⟩ := (Formula.satisfies_exists_iff ..).mp (ex.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨y', satY⟩))
+  haveₛ⟨x, satX⟩ := (Formula.satisfies_exists_iff ..).mp (ex.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨y', satY⟩))
   chaseₛ [fn, x.property] at x.val as ⟨z, hz, xz⟩
   have satZ := (map.source pr_pc_m pr_pc_closed_l pr_pc_sigma1_l (ξ.push x) (η.push ⟨z, hz⟩) (by rowₛ)).mp satX
-  obtain_dep ⟨U, _, G, m, hg, val⟩ := (pr_pc_sat_l I Z sy ty cy (η.push ⟨z, hz⟩)).mp satZ
+  haveₛ⟨U, _, G, m, hg, val⟩ := (pr_pc_sat_l I Z sy ty cy (η.push ⟨z, hz⟩)).mp satZ
   exact ⟨x.val, ra_pc_unique_l Z hg cert val value ▸ xz⟩
 
 private set_predicate Ra_finite_range_d / ra_finite_range_m (j P) in M using I :=
@@ -110,8 +111,8 @@ theoremₛ spred_s1_finite_range_l (Z) {ω c X A R d Y B S j P} (hw : M.IsOmega 
   have rud f {a b c x : M.Domain} (ha : ∃ u, M.PairMember I u a j)
       (hb : ∃ v, M.PairMember I v b j) (hc : ∃ w, M.PairMember I w c j) (h : Rd_fun_d f a b c x) :
       ∃ p, M.PairMember I p x j := by
-    obtain_dep ⟨u, ua⟩ := ha
-    obtain_dep ⟨v, vb⟩ := hb
+    haveₛ⟨u, ua⟩ := ha
+    haveₛ⟨v, vb⟩ := hb
     balance [ra_pc_rud_range_l] via [hc]
   refine (sat P).mp (ZF.finite_ind_l I Z hw φ ρ ?_ ?_ P fin) cover
   · intro e he

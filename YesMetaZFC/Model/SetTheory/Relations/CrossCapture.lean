@@ -45,11 +45,11 @@ theoremₛ rr_cross_capture_l {N T Γ Y S H k}
   simp only [sh_product_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, kpair0_sat_l ey] at moved
   have sub (z : Y₀.Domain) (hz : Y₀.mem z f') : Y₀.mem z p' := by
-    obtain_dep ⟨x, hx, y, hy, pair⟩ := fn.1 z hz
-    obtain_dep ⟨v, hv, pair'⟩ := moved.2 x hx y hy
+    haveₛ⟨x, hx, y, hy, pair⟩ := fn.1 z hz
+    haveₛ⟨v, hv, pair'⟩ := moved.2 x hx y hy
     exact kpair_unique_l Y₀ ey pair' pair ▸ hv
   have hpH := (image P).mpr ⟨p.val, (carrier p.val).mpr ⟨p.property, hp⟩, hpP⟩
-  obtain_dep ⟨F, hF, hFf⟩ := (image f'.val).mp
+  haveₛ⟨F, hF, hFf⟩ := (image f'.val).mp
     (closed P f'.val hP f'.property hpH (fun z hz edge => sub ⟨z, hz⟩ edge))
   let f : N₀.Domain := ⟨F, ((carrier F).mp hF).1⟩
   have hfU : N₀.mem f U := ((carrier F).mp hF).2
@@ -72,14 +72,14 @@ theoremₛ rr_cross_closed_l {N T Γ Y S H k b}
     (source : Rr_closed_d I N T β.val) : Rr_closed_d I Y S b := by
   let N₀ := smdl_structure_l I (R := T) nx
   intro E P hE hP hEB sub
-  obtain_dep ⟨x, hx, hxE⟩ := (pred β.val b hβb E).mp hEB
+  haveₛ⟨x, hx, hxE⟩ := (pred β.val b hβb E).mp hEB
   chaseₛ as hxΓ : M.mem x Γ
   have hEH := (image E).mpr ⟨x, hxΓ, hxE⟩
-  obtain_dep ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
+  haveₛ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
   have sub' a (haN : M.mem a N) (haz : M.PairMember I a z T) : M.PairMember I a x T := by
-    obtain_dep ⟨a', ha', haa⟩ := fk.1.2.2 a ((carrier a).mpr ⟨haN,
+    haveₛ⟨a', ha', haa⟩ := fk.1.2.2 a ((carrier a).mpr ⟨haN,
       trans (⟨z, ((carrier z).mp hz).1⟩ : N₀.Domain) ((carrier z).mp hz).2 ⟨a, haN⟩ haz⟩)
-    obtain_dep ⟨u, hu, hua⟩ := (pred x E hxE a').mp (sub a' ha' ((pred z P hzP a').mpr ⟨a, haz, haa⟩))
+    haveₛ⟨u, hu, hua⟩ := (pred x E hxE a').mp (sub a' ha' ((pred z P hzP a').mpr ⟨a, haz, haa⟩))
     exact fk.2 u a a' hua haa ▸ hu
   exact (pred β.val b hβb P).mpr ⟨z, source x z ((carrier x).mp hxΓ).1 ((carrier z).mp hz).1 hx sub', hzP⟩
 

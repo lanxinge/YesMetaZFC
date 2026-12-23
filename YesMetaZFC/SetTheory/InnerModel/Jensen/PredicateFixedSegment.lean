@@ -43,7 +43,7 @@ theoremₛ Spred_s0map_d.fixed_small_l (dd) (fx : M.mem f X)
   intro xe
   chaseₛ [h] at x as ⟨i,ik,xi⟩
   have ii := fix i ik
-  obtain_dep ⟨y,yd,yi⟩ := (fixed_fiber_l k sx sy emb tx ty dd ii fg).mpr ⟨x,xe,xi⟩
+  haveₛ⟨y,yd,yi⟩ := (fixed_fiber_l k sx sy emb tx ty dd ii fg).mpr ⟨x,xe,xi⟩
   have eq := h.2 y x i ((emb.entry_l k sx sy tx ty (old y yd) ii fg).mp yi) xi
   exact eq ▸ yd
 
@@ -53,10 +53,10 @@ theoremₛ Spred_s0map_d.fixed_segment_l (on : M.IsOrdinal ν) (sub : M.MemberSu
   intro a an
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨d,dt,min⟩ := KP.mem_minimal_exists_d k ⟨a,(read a).mpr ⟨an,no⟩⟩
+  haveₛ⟨d,dt,min⟩ := KP.mem_minimal_exists_d k ⟨a,(read a).mpr ⟨an,no⟩⟩
   have ⟨dn,out⟩ := (read d).mp dt
-  obtain_dep ⟨b,_,db⟩ := emb.inject.1.2.2 d (sub d dn)
-  obtain_dep ⟨f,fx,inj⟩ := num d dn
+  haveₛ⟨b,_,db⟩ := emb.inject.1.2.2 d (sub d dn)
+  haveₛ⟨f,fx,inj⟩ := num d dn
   have old x (xd : M.mem x d) : Rd_entry_d x x j := Classical.byContradiction fun h =>
     min x ((read x).mpr ⟨on.transitive d dn x xd,h⟩) xd
   exact out ((emb.fixed_small_l k sx sy tx ty kk fix db fx inj old).symm ▸ db)

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchOrdinalWitness
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedCritical
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 将整张坏枝下降表转置成实际结点函数 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -34,47 +35,47 @@ structure It_desc_vectors_d (ω T Q G B θ H C : M.Domain) : Prop where
 theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
     {ω T Q G} (d : It_desc_table_d Z ω T Q G) :
     ∃ B θ H C, It_desc_vectors_d Z ω T Q G B θ H C := by
-  obtain_dep ⟨B,C,F,θ,bs,ff,ord,law⟩ := d
+  haveₛ⟨B,C,F,θ,bs,ff,ord,law⟩ := d
   have vector (i : M.Domain) :
       ∃ D f, Fn0_d D θ f ∧ (∀ b, M.mem b D ↔ M.mem b B ∧ M.mem i b) ∧
         ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a := by
     letₛ D := ⟪b ∈ B | i ∈ b⟫ with dom
     letₛ (point) f := ⟪b ∈ D ↦ a ∈ θ | It_vector_read_d(F, i, b, a)⟫ using I with fn, read
     · intro b db
-      obtain_dep ⟨bB, ib⟩ := (dom b).mp db
+      haveₛ⟨bB, ib⟩ := (dom b).mp db
       chaseₛ [ff] at b as ⟨h, _, bh⟩
       have hb := law b h bh
-      obtain_dep ⟨A, fh⟩ := hb.1.1
+      haveₛ⟨A, fh⟩ := hb.1.1
       chaseₛ [fh] at i as ⟨a, _, ia⟩
       refine ⟨a, hb.2 i a ia, ⟨h, bh, ia⟩, ?_⟩
       intro c hc
-      obtain_dep ⟨g, bg, ic⟩ := hc
+      haveₛ⟨g, bg, ic⟩ := hc
       chaseₛ
     exact ⟨D,f,fn0_of_function_l (ZF.modelsKP Z) fn,dom,read⟩
   have bounds {i D f} (read : ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a)
       {b a} (ba : Rd_entry_d b a f) : M.IsOrdinal a ∧ Ep_at_d Q i a := by
-    obtain_dep ⟨_,h,bh,ia⟩ := (read b a).mp ba
+    haveₛ⟨_,h,bh,ia⟩ := (read b a).mp ba
     exact (law b h bh).1.2.1 i a ia
   let ξ : Env M 3 := ⟨fun i => [F,θ,B].get i,fun _ => F⟩
   let χ : BinarySchema 3 := { code := closedₛ set! (u i F θ B) ⟪⌜it_vector_row_m⌝ₚ(B, θ, F, i, u)⟫ }
   have reads i u : χ.denote ξ i u ↔ It_vector_row_d B θ F i u :=
     readₛ it_vector_row_sat_l Z Z ((ξ.push i).push u) ..
-  obtain_dep ⟨C,H,hH,rows⟩ := ZFC.collect_choice_l I CM χ ξ ω (by
+  haveₛ⟨C,H,hH,rows⟩ := ZFC.collect_choice_l I CM χ ξ ω (by
     intro i _
-    obtain_dep ⟨D,f,fn,dom,read⟩ := vector i
-    obtain_dep ⟨u,ud⟩ := (I).total D f
+    haveₛ⟨D,f,fn,dom,read⟩ := vector i
+    haveₛ⟨u,ud⟩ := (I).total D f
     exact ⟨u,(reads i u).mpr ⟨D,f,ud,fn,dom,read⟩⟩)
   refine ⟨B,θ,H,C,⟨bs,ord,fn0_of_function_l (ZF.modelsKP Z) hH,?_,?_⟩⟩
   · intro i u iu
-    obtain_dep ⟨D,f,p,fn,dom,read⟩ := (reads i u).mp (rows i u iu)
+    haveₛ⟨D,f,p,fn,dom,read⟩ := (reads i u).mp (rows i u iu)
     exact_pack ⟨D,f,p,fn,dom,fun _ _ ba => bounds read ba⟩
   intro i j u v D E f h b a x g ij hg iu jv pu pv ba bx
-  obtain_dep ⟨D',f',pu',_,_,r₀⟩ := (reads i u).mp (rows i u iu)
-  obtain_dep ⟨E',h',pv',_,_,r₁⟩ := (reads j v).mp (rows j v jv)
+  haveₛ⟨D',f',pu',_,_,r₀⟩ := (reads i u).mp (rows i u iu)
+  haveₛ⟨E',h',pv',_,_,r₁⟩ := (reads j v).mp (rows j v jv)
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu pu'
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pv pv'
-  obtain_dep ⟨_,w,bw,ia⟩ := (r₀ b a).mp ba
-  obtain_dep ⟨_,w',bw',jx⟩ := (r₁ b x).mp bx
+  haveₛ⟨_,w,bw,ia⟩ := (r₀ b a).mp ba
+  haveₛ⟨_,w',bw',jx⟩ := (r₁ b x).mp bx
   have eq := ff.1.2 b w w' bw bw'
   exact (law b w bw).1.2.2 i j g a x ij hg ia (eq.symm ▸ jx)
 
@@ -86,11 +87,11 @@ theoremₛ it_bad_vector_mem_l (CM)
     (branches : ∀ b, M.mem b B → M.MemberSubset b ω)
     (fn : Fn0_d D θ f) (domain : ∀ b, M.mem b D ↔ M.mem b B ∧ M.mem i b)
     (values : ∀ b a, Rd_entry_d b a f → M.mem a X) : M.mem f X := by
-  obtain_dep ⟨c,m⟩ := source.code
+  haveₛ⟨c,m⟩ := source.code
   have tr := source.transitive
   have subset : M.MemberSubset D P := fun b hb => (pow b).mpr (branches b ((domain b).mp hb).1)
   letₛ e := ⟪D ↪ P⟫ using I via subset with ei
-  obtain_dep ⟨g,gi⟩ := size
+  haveₛ⟨g,gi⟩ := size
   have keys b (hb : M.mem b D) : M.mem b X :=
     closed.real_l Z source m pow ⟨g,gi⟩ (branches b ((domain b).mp hb).1)
   exact closed.small_graph_l Z CM source.omega source.omega_mem tr m source.theory
@@ -105,11 +106,11 @@ theoremₛ It_desc_vectors_d.capture_l (CM)
     (power : M.IsPowerSetOf P ω) (size)
     (iu : Rd_entry_d i u H) :
     ∃ D f, KPair_d M u D f ∧ Fn0_d D θ f ∧ (∀ b, M.mem b D ↔ M.mem b B ∧ M.mem i b) ∧ M.mem f X := by
-  obtain_dep ⟨D,f,p,ff,dom,vals⟩ := d.rows i u iu
+  haveₛ⟨D,f,p,ff,dom,vals⟩ := d.rows i u iu
   refine_pack ⟨D,f,p,ff,dom,it_bad_vector_mem_l Z CM source closed power size
     (fun b hb => ((d.bad b).mp hb).1.subset) ff dom ?_⟩
   intro b a ba
-  obtain_dep ⟨e,Y,S,ie,k,ha⟩ := (vals b a ba).2
+  haveₛ⟨e,Y,S,ie,k,ha⟩ := (vals b a ba).2
   have eq := diagram.model_function.2 i e c ie hc
   subst e
   exact (kpair_injective_l M k model.1.1).1 ▸ ha
@@ -127,8 +128,8 @@ theoremₛ It_desc_vectors_d.transport_l
     Rd_entry_d D D g ∧ M.MemberSubset E D ∧
     ∃ f' C', M.mem f' Y ∧ M.mem C' Y ∧ Rd_entry_d f f' g ∧ Fn0_d D C' f' ∧
       ∀ b a, Rd_entry_d b a h → ∃ x, Rd_entry_d b x f' ∧ M.mem a x := by
-  obtain_dep ⟨D',f₀,pu',ff,dom,_⟩ := vectors.rows i u iu
-  obtain_dep ⟨E',h₀,pv',fh,dom',_⟩ := vectors.rows j v jv
+  haveₛ⟨D',f₀,pu',ff,dom,_⟩ := vectors.rows i u iu
+  haveₛ⟨E',h₀,pv',fh,dom',_⟩ := vectors.rows j v jv
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu pu'
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pv pv'
   have hω := source.omega
@@ -138,9 +139,9 @@ theoremₛ It_desc_vectors_d.transport_l
   have subs b (bD : M.mem b D) := ((vectors.bad b).mp ((dom b).mp bD).1).1.subset
   haveₛ jD := ec_real_family_fixed_l via []
   have sub : M.MemberSubset E D := fun b hb => by
-    obtain_dep ⟨bB,jb⟩ := (dom' b).mp hb
+    haveₛ⟨bB,jb⟩ := (dom' b).mp hb
     exact (dom b).mpr ⟨bB,((vectors.bad b).mp bB).1.down i j (diagram.map_bound_l Z hg) jb⟩
-  obtain_dep ⟨C₀,cX,range⟩ := sc_range_source_l Z hω hx mx source.theory fX
+  haveₛ⟨C₀,cX,range⟩ := sc_range_source_l Z hω hx mx source.theory fX
   chaseₛ [map.1] at C₀ as ⟨C',cY,im⟩
   chaseₛ [map.1] at f as ⟨f',fY,jf⟩
   have fC := ff.retarget_l (fun {b a} ba => (range a).mpr ⟨b,ba⟩)
@@ -148,7 +149,7 @@ theoremₛ It_desc_vectors_d.transport_l
   intro b a ba
   have bD := sub b (fh.bound_l ba).1
   chaseₛ [ff] at b as ⟨x,_,bx⟩
-  obtain_dep ⟨y,xy,ay⟩ := fillₛ vectors.drops via []
+  haveₛ⟨y,xy,ay⟩ := vectors.drops via []
   haveₛ jb := ec_subset_omega_fixed_l via [source.omega_mem, hx D DX b bD, subs b bD]
   exact ⟨y,(map.entry_l Z hω hx hy mx my jb xy jf).mp bx,ay⟩
 

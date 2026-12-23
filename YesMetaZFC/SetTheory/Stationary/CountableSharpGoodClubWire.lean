@@ -30,7 +30,7 @@ theoremₛ cr_real_sharp_exists_l {ω A α D} (ba : Baire_d I ω A)
     ∃ J C, Cr_task_domain_d I ω A J ∧ M.MemberSubset C A ∧
       (∀ x, M.mem x J → ∃ b, M.mem b A ∧ Rc_read_d I ω b x) ∧
       ∀ b, M.mem b C ↔ Cr_real_query_d Z ω α b := by
-  obtain_dep ⟨H,g,S,X,c,R,J,hw,above,tc,_,_,lev,src,task,club,_,_,bp,ind⟩ := sharp
+  haveₛ⟨H,g,S,X,c,R,J,hw,above,tc,_,_,lev,src,task,club,_,_,bp,ind⟩ := sharp
   obtainₛ C, sep := ⟪b ∈ A | Cr_real_query_d(ω, α, b)⟫
   have actual b : Cr_real_query_d Z ω α b ↔ ∃ x, Rc_read_d I ω b x ∧ M.mem x D := by
     have read := cr_sharp_read_l Z hw above reg tc lev src club ind task bp
@@ -42,8 +42,8 @@ theoremₛ cr_real_sharp_exists_l {ω A α D} (ba : Baire_d I ω A)
     (ba.2 b).mpr (fn0_function_l (ZF.modelsKP Z) (rc_read_binary_l Z h))
   refine_pack ⟨J,C,task,fun b hb => ((sep b).mp hb).1,?_,?_⟩
   · intro x hx
-    obtain_dep ⟨T,tc,small⟩ := fillₛ cr_task_tc_countable_l via []
-    obtain_dep ⟨b,read⟩ := rc_read_exists_l Z hw tc.1 tc.2.1 small
+    haveₛ⟨T,tc,small⟩ := cr_task_tc_countable_l via []
+    haveₛ⟨b,read⟩ := rc_read_exists_l Z hw tc.1 tc.2.1 small
     balance via []
   · intro b
     balance [sep]
@@ -90,9 +90,9 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
   have g := ((src.generic_code_l I Z.1 tr (ZF.modelsKP ZN) q t q H).mp coded).2
   let ZL := preserves_zf_l O ZN g
   let J := kp_pair_l (ZF.modelsKP ZL)
-  obtain_dep ⟨_,j,_,_,ji,jf,jg,_⟩ := bg_extension_l Z src tr ZN O coded
+  haveₛ⟨_,j,_,_,ji,jf,jg,_⟩ := bg_extension_l Z src tr ZN O coded
   obtainₛ b from g.inhabited
-  obtain_dep ⟨k,check,kf,ki⟩ := check_map_l O ZN g hb
+  haveₛ⟨k,check,kf,ki⟩ := check_map_l O ZN g hb
   have kg x := (gval_check_map_l O ZN g hb k check x (k x)).mpr rfl
   have jw : j (k w) = ω := (jg w _ (kg w)).trans wω
   have wN : N.IsOmega w := by
@@ -103,11 +103,11 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l tr nB Z.1 w (wω.symm ▸ hw))))
   haveₛ wL := image_omega_kp_l via [ZF.modelsKP ZL]
   obtain ⟨A₀,b₀⟩ := baire_exists_l J ZL wL
-  obtain_dep ⟨C,code⟩ := scode_exists_l J ZL wL
-  obtain_dep ⟨Q,seq⟩ := ZF.fseq_space_exists_l J ZL wL A₀
+  haveₛ⟨C,code⟩ := scode_exists_l J ZL wL
+  haveₛ⟨Q,seq⟩ := ZF.fseq_space_exists_l J ZL wL A₀
   letₛ J₀ := ⟪(C × (k w) as T) × Q⟫ using J with prod
   have task : Cr_task_domain_d J (k w) A₀ J₀ := ⟨C,Q,T,code,seq,hT,prod⟩
-  obtain_dep ⟨_,_,_,_,_,_,J₁,_,_,_,_,_,_,_,task',_,_,_,bp,_⟩ := sharp
+  haveₛ⟨_,_,_,_,_,_,J₁,_,_,_,_,_,_,_,task',_,_,_,bp,_⟩ := sharp
   have dom {r : M.Domain} (h : M.mem r D) : M.mem r J₁ := ((bp r).mp h).1
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I src tr
@@ -118,9 +118,9 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
   have sign (r : L.Domain) (hr : L.mem r J₀) (s : Bool)
       (sq : if s then Cr_sharp_d ZL (k w) A₀ (k a) r else ¬ Cr_sharp_d ZL (k w) A₀ (k a) r) :
       if s then M.mem (j r) D else ¬ M.mem (j r) D := by
-    obtain_dep ⟨τ, ⟨S,τS,supp⟩, τr⟩ := value_name_l r
-    obtain_dep ⟨u,cu,_⟩ := zf_check_l N ZN (g.proper b hb).1 w
-    obtain_dep ⟨v,cv,_⟩ := zf_check_l N ZN (g.proper b hb).1 a
+    haveₛ⟨τ, ⟨S,τS,supp⟩, τr⟩ := value_name_l r
+    haveₛ⟨u,cu,_⟩ := zf_check_l N ZN (g.proper b hb).1 w
+    haveₛ⟨v,cv,_⟩ := zf_check_l N ZN (g.proper b hb).1 a
     let ρ : Env N 3 := ⟨Fin.cases u (Fin.cases v (fun _ => τ)),fun _ => u⟩
     let η : Env L 3 := ⟨Fin.cases (k w) (Fin.cases (k a) (fun _ => r)),fun _ => k w⟩
     have env : Env_val_d ZN ρ η := by
@@ -130,7 +130,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
       | free _ => balance [check]
     have sat : Formula.satisfies η (cr_query_m s) :=
       (cr_query_sat_l ZL s η).mpr ⟨A₀,J₀,b₀,task,hr,sq⟩
-    obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O ZN g _ (cr_query_closed_l s) ρ η env).mpr sat
+    haveₛ⟨p,hp,force⟩ := (forcing_truth_l O ZN g _ (cr_query_closed_l s) ρ η env).mpr sat
     let ξ : Env N 7 := ⟨fun i => [q,t,w,a,b,τ,p].get i,fun _ => b⟩
     have read : Formula.satisfies ξ (cr_query_force_m s) :=
       (cr_query_force_read_l ZN.1 s ξ).mpr ⟨u,v,cu,cv,
@@ -157,13 +157,13 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
     have eq := baire_unique_l J ZL.1 reals b₀
     subst A'
     have hcopy := h
-    obtain_dep ⟨_,_,_,_,_,Q,tc,lev,source,cl,ind,tasks,member,truth⟩ := hcopy
+    haveₛ⟨_,_,_,_,_,Q,tc,lev,source,cl,ind,tasks,member,truth⟩ := hcopy
     have eJ := tasks.unique_l ZL.1 task
     exact ⟨j r,jw ▸ read.image_l ZL Z j ji jf (wL.isOrdinal (ZF.modelsKP ZL)),
       sign r (eJ ▸ member) true h⟩
   · rintro ⟨r,read,mem⟩
     have new : Rc_read_d I (j (k w)) (j x) r := jw.symm ▸ read
-    obtain_dep ⟨y,dec,eq⟩ := rc_read_pull_l ZL Z j ji jf wL new
+    haveₛ⟨y,dec,eq⟩ := rc_read_pull_l ZL Z j ji jf wL new
     have yJ := (valid y).mp (eq.symm ▸ dom mem)
     refine ⟨A₀,y,b₀,dec,?_⟩
     apply Classical.byContradiction

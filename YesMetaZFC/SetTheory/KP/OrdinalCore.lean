@@ -30,7 +30,7 @@ theoremₛ ord0_iff_l (hKP : M.Models KP) {a} : Ord0_d a ↔ M.IsOrdinal a := by
     refine ⟨ht, ⟨⟨fun b _ => mem_irrefl_d hKP b,
       fun b _ c _ d hd hbc hcd => hm d hd c hcd b hbc, cmp⟩, ?_⟩⟩
     intro B hB hn
-    obtain_dep ⟨b, hb, hmin⟩ := mem_minimal_exists_d hKP hn
+    haveₛ⟨b, hb, hmin⟩ := mem_minimal_exists_d hKP hn
     exact ⟨b, hb, fun c hc => (cmp b (hB b hb) c (hB c hc)).elim Or.inl
       (fun h => h.elim Or.inr (fun h => (hmin c hc h).elim))⟩
   · intro h

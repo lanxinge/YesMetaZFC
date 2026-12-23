@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.ReflectionHull
 import YesMetaZFC.Model.SetTheory.LevyReflection.Selection
 import YesMetaZFC.Model.SetTheory.LevyReflection.Pair
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CountablePair
@@ -44,34 +45,37 @@ theoremₛ Ew_section_d.countable_l (yy : Rd_entry_d Y₀ Y' σ) (ty : M.Transit
       Ra_level_d Q Y ∧ Ra_fin_map_d k X H Y Q j ∧
       (∀ x, M.mem x T₀ → (M.mem x H' ↔ M.mem x Q)) ∧
       Lr_map_d k ω N' τ Φ ∧ M.CardinalLessOrEqual I N' ω ∧
-      (∀ y, M.mem y A' → ∃ x, Rd_entry_d x y τ) ∧ Lr_sections_d k ω τ ∧ Lr_choices_d N' ∧
+      (∀ y, M.mem y A' → ∃ x, Rd_entry_d x y τ) ∧ Lr_sections_d k ω τ ∧ Lr_choices_d N' ∧ Ek_hull_d N' ∧
       Lr_pair_d k ω ω Y' D' Y Q T₀ ζ τ U D U' B T δ j₀ g ∧ Ra_level_d B U' ∧
       Spred_emb_d I ω U D Y₀ D₀ f ∧ Ra_delta_map_d k U' X h ∧
       Ra_fin_map_d k U' B X H h ∧ Ra_cards_d U' X h ∧ Rd_entry_d δ d f ∧ Rd_entry_d δ d h ∧
       ∀ x, M.mem x T → ∀ y, Rd_entry_d x y f ↔ Rd_entry_d x y h := by
   have tw := ZF.h_transitive_l I Z hh
-  obtain_dep ⟨D₀,D',Q,cut,cut',dd,lev,fin,same,qy,ty',_,left,right,ze⟩ :=
+  haveₛ⟨D₀,D',Q,cut,cut',dd,lev,fin,same,qy,ty',_,left,right,ze⟩ :=
     s.roots_l Z tn tw cn emb vv res lv agree.index low yy ty vy
   have map := (emb.section_l Z tn tw vv res).1
   have dz := (res.2 d ζ).mpr ⟨agree.index,(s.same d agree.index ζ).mp s.move⟩
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
-  obtain_dep ⟨choice,reflect⟩ := ZF.lr_choices_l Z hw (ZFC.dc_l I C hw)
-  obtain_dep ⟨N',τ,U,D,U',B,T,δ,j₀,g,m,size,hit,sec,pair⟩ := ZFC.lr_pair_l C hw inf small (choice :: Φ)
+  haveₛ⟨height,keepHeight⟩ := ek_hull_l Z hw
+  haveₛ⟨choice,reflect⟩ := ZF.lr_choices_l Z hw (ZFC.dc_l I C hw)
+  haveₛ⟨N',τ,U,D,U',B,T,δ,j₀,g,m,size,hit,sec,pair⟩ := ZFC.lr_pair_l C hw inf small (choice :: height :: Φ)
     ty' (fun _ h => (cut'.1 _ h).1) s.collapse.transitive qy left right ze
   have choices := reflect m (List.mem_cons_self ..) size
-  have m' : Lr_map_d k ω N' τ Φ := m.small_l (fun _ h => List.mem_cons_of_mem _ h)
+  have bounds := keepHeight m (List.mem_cons_of_mem _ (List.mem_cons_self ..))
+  have m' : Lr_map_d k ω N' τ Φ := m.small_l
+    (fun _ h => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h))
   have e := spred_s1_of_emb_l I Z hw pair.right
   have high : Ra_fin_map_d k U' B Y Q g := by
-    obtain_dep ⟨_,_,_,_,a,b,r⟩ := e
+    haveₛ⟨_,_,_,_,a,b,r⟩ := e
     exact r.s0_l.fin_map_l k a b pair.right_trans s.collapse.transitive
   have card := e.cards_l Z pair.right_trans s.collapse.transitive
   have src : Ra_level_d B U' := by
-    obtain_dep ⟨_,oy,ly⟩ := lev
+    haveₛ⟨_,oy,ly⟩ := lev
     exact spred_sigma1_condensation_l I Z hw pair.right_trans oy ly e
-  obtain_dep ⟨f,h,copy⟩ := s.raw.pair_l C hw reg wc hh tn cn.1 wn closed emb vv res map dz ob lv agree
+  haveₛ⟨f,h,copy⟩ := s.raw.pair_l C hw reg wc hh tn cn.1 wn closed emb vv res map dz ob lv agree
     oa lx acc seq fam low s.source s.collapse s.diagonal fin s.cofinal s.move pair.left_trans pair.left_size
     yy dd pair.left pair.right_size src high card pair.index pair.marked pair.common
-  exact ⟨D₀,D',Q,N',τ,U,D,U',B,T,δ,j₀,g,f,h,cut,cut',dd,lev,fin,same,m',size,hit,sec,choices,pair,src,copy⟩
+  exact ⟨D₀,D',Q,N',τ,U,D,U',B,T,δ,j₀,g,f,h,cut,cut',dd,lev,fin,same,m',size,hit,sec,choices,bounds,pair,src,copy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

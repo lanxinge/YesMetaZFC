@@ -32,33 +32,33 @@ theoremₛ ra_tm_function_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
   match n with
   | 0 => exact ⟨a,ax,add ax rfl,fun _ h => Eq.symm (read h)⟩
   | 1 =>
-    obtain_dep ⟨u,ux,hu,lu⟩ := fa x xx
-    obtain_dep ⟨v,vx,hv,lv⟩ := fb x xx
-    obtain_dep ⟨y,uv⟩ := I.total u v
+    haveₛ⟨u,ux,hu,lu⟩ := fa x xx
+    haveₛ⟨v,vx,hv,lv⟩ := fb x xx
+    haveₛ⟨y,uv⟩ := I.total u v
     have yx := cl .opair u v u ux vx ux y (rd_opair_value_l Z.1 uv)
     refine ⟨y,yx,add yx ⟨u,v,hu,hv,uv⟩,fun z h => ?_⟩
-    obtain_dep ⟨u',v',hu',hv',pair⟩ := read h
+    haveₛ⟨u',v',hu',hv',pair⟩ := read h
     obtain rfl := lu u' hu'
     obtain rfl := lv v' hv'
     exact kpair_unique_l M Z.1 uv pair
   | 2 =>
-    obtain_dep ⟨u,ux,hu,lu⟩ := fa x xx
-    obtain_dep ⟨y,yx,hy,ly⟩ := fb u ux
+    haveₛ⟨u,ux,hu,lu⟩ := fa x xx
+    haveₛ⟨y,yx,hy,ly⟩ := fb u ux
     refine ⟨y,yx,add yx ⟨u,hu,hy⟩,fun z h => ?_⟩
-    obtain_dep ⟨v,hv,hz⟩ := read h
+    haveₛ⟨v,hv,hz⟩ := read h
     obtain rfl := lu v hv
     exact ly z hz
   | 3 =>
-    obtain_dep ⟨y,yx,xy⟩ := fn.2.2 x xx
+    haveₛ⟨y,yx,xy⟩ := fn.2.2 x xx
     exact ⟨y,yx,add yx xy,fun z h => fn.1.2 x y z xy (read h)⟩
   | 4 =>
-    obtain_dep ⟨y,yx,un⟩ := cl.exists_l k .union xx xx xx
+    haveₛ⟨y,yx,un⟩ := cl.exists_l k .union xx xx xx
     exact ⟨y,yx,add yx un,fun _ h => rd_fun_unique_l Z.1 un (read h)⟩
   | _ + 5 => omega
 
 theoremₛ Ra_tm_d.unique_l (tr cl fn) (h : Ra_tm_d k X G p x y) (g : Ra_tm_d k X G p x z) : y = z := by
   obtain ⟨px,xx,_⟩ := h.mem_l tr
-  obtain_dep ⟨_,_,_,eq⟩ := ra_tm_function_l Z tr cl fn p px x xx
+  haveₛ⟨_,_,_,eq⟩ := ra_tm_function_l Z tr cl fn p px x xx
   balance [eq]
 
 variable (l : M.Models KP) in
@@ -81,8 +81,8 @@ theoremₛ Ra_tm_at_d.read_l {l} {q} (h : Ra_tm_at_d l X G q y)
 theoremₛ ra_tm_at_total_l (tr cl fn) (q : M.Domain) (qx : M.mem q X) :
     ∃ y, M.mem y X ∧ Ra_tm_at_d k X G q y ∧ ∀ z, Ra_tm_at_d k X G q z → y = z := by
   by_cases good : ∃ p, M.mem p X ∧ ∃ x, M.mem x X ∧ KPair_d M q p x
-  · obtain_dep ⟨p,px,x,xx,pair⟩ := good
-    obtain_dep ⟨y,yx,h,eq⟩ := ra_tm_function_l Z tr cl fn p px x xx
+  · haveₛ⟨p,px,x,xx,pair⟩ := good
+    haveₛ⟨y,yx,h,eq⟩ := ra_tm_function_l Z tr cl fn p px x xx
     exact ⟨y,yx,.inl ⟨p,px,x,xx,pair,h⟩,fun z g => eq z (g.read_l px xx pair)⟩
   · refine ⟨q,qx,.inr ⟨good,rfl⟩,?_⟩
     rintro z (⟨p,px,x,xx,pair,_⟩ | h)

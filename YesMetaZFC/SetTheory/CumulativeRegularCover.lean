@@ -14,8 +14,8 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 include hZFC in
 theoremₛ v_regular_cover_l {ω} (hω : M.IsOmega ω) (x : M.Domain) :
     ∃ δ V, M.IsRegularCardinal I δ ∧ M.mem ω δ ∧ V_d I δ V ∧ M.mem x V := by
-  obtain_dep ⟨δ, H, regular, above, rank, hx⟩ := h_cover_l I hZFC hω x
-  obtain_dep ⟨T, μ, tc, hμ, size⟩ := (rank x).mp hx
+  haveₛ⟨δ, H, regular, above, rank, hx⟩ := h_cover_l I hZFC hω x
+  haveₛ⟨T, μ, tc, hμ, size⟩ := (rank x).mp hx
   obtainₛ V from ZF.v_exists_l I hZF regular.isCardinal.1
   exact_pack ⟨δ, V, regular, above, hV,
     ZF.rk_transitive_bound_l I hZF tc.1 regular.isCardinal hμ size hV x tc.2.1⟩

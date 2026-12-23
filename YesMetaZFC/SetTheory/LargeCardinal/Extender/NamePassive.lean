@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.NamePredicateFormula
 import YesMetaZFC.Model.SetTheory.Internal.QuotientRestriction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低名字上的被动序列谓词
 
@@ -42,16 +43,16 @@ theoremₛ eg_passive_l (fin : Ra_fin_map_d k X A Y B j) (cut : Ra_cut_d B E Q)
     ∃ P : N.Domain, M.mem P.val V ∧ Ra_cut_d A C P.val ∧
       ∃ D G, Iq_read_d (N := smdl_structure_l I (R := S') dst.1.2.1) D G (ρ.push P)
         (fun p y => Eg_denote_d ω V j d χ C p.val y.val) := by
-  obtain_dep ⟨P,part⟩ := ra_cut_exists_l k A C
+  haveₛ⟨P,part⟩ := ra_cut_exists_l k A C
   have pv := (ja_value_closed_l K ob lv).2 C cv P part
   let z : N.Domain := ⟨P,tw _ (ρ.bound 1).property _ pv⟩
   chaseₛ [emb.inject, (agree.sub _ pv)] at P as ⟨Q',_,pq⟩
   obtain rfl := ra_cut_unique_l Z.1 cut (fin.cut ce pq part)
   let ne : Nonempty {x // M.mem x E} := (smdl_structure_l I (R := S') dst.1.2.1).nonempty
-  obtain_dep ⟨D,G,read⟩ := eg_interpretation_l Z hs ρ hw ht cw tw lc ob lv agree cv src emb crit ty
+  haveₛ⟨D,G,read⟩ := eg_interpretation_l Z hs ρ hw ht cw tw lc ob lv agree cv src emb crit ty
     span ce cd ol cl bound trace piece ne
-  obtain_dep ⟨H,eq⟩ := fillₛ eg_compare_formula_l via [agree.index, agree.sub, true]
-  obtain_dep ⟨J,ask⟩ := fillₛ eg_request_formula_l via [agree.index, agree.sub]
+  haveₛ⟨H,eq⟩ := eg_compare_formula_l via [agree.index, agree.sub, true]
+  haveₛ⟨J,ask⟩ := eg_request_formula_l via [agree.index, agree.sub]
   let D' : UnarySchema 5 := {
     code := closedₛ pred_m D (fun i => .bound i.succ.succ) .newest }
   let v : Fin 4 → Term 7 := fun i => .bound i.succ.succ.succ

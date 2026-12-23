@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.FamilyPrepared
 import YesMetaZFC.SetTheory.Collapse.EmbeddingFixed
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCSourceFormula
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCFormulaTruth
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparedTraceHistory
 /-! # 在实际传递末行读取准备条件的参数像 -/
@@ -24,17 +25,17 @@ theoremₛ Co_prepared_q_d.trace_history_l {ω Ω A z X p s x α T N G H i d Y R
     (lim : Il_input_limits_d Z α N G)
     (last : Rd_entry_d i d N) (tr : M.TransitiveSet Y) (src : Smem_d I d Y R) (leg : It_map_d G z i j) :
     ∃ B, M.mem B Y ∧ Rd_entry_d q.A₀ B j ∧ (∀ t, M.mem t B ↔ M.mem t A ∧ M.mem t Y) := by
-  obtain_dep ⟨D, c, S, k, B, trD, dst, _, ⟨a,U,L,p,h,ia,model,map,bij,hm,entries⟩, bD, ab, trace,
-    _⟩ := fillₛ q.stages via [(diag.model_domain i).mpr ⟨d,last⟩]
+  haveₛ⟨D, c, S, k, B, trD, dst, _, ⟨a,U,L,p,h,ia,model,map,bij,hm,entries⟩, bD, ab, trace,
+    _⟩ := q.stages via [(diag.model_domain i).mpr ⟨d,last⟩]
   have ea := diag.model_function.2 i a d ia last
   subst a
-  obtain_dep ⟨eU,eL⟩ := smdl_unique_l I model src.1
+  haveₛ⟨eU,eL⟩ := smdl_unique_l I model src.1
   subst U L
   have ep := diag.map_unique_l Z map leg
   subst p
   have rel a b u w (aU : Rd_entry_d a u h) (bW : Rd_entry_d b w h) :=
     hm.member_l I Z hw src dst aU bW
-  obtain_dep ⟨sub,fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel trD (fun y hY => (bij.2 y hY).imp fun _ h => h.2)
+  haveₛ⟨sub,fix⟩ := mem_embedding_fixed_l Z tr bij.1 rel trD (fun y hY => (bij.2 y hY).imp fun _ h => h.2)
   have sub' : M.MemberSubset Y D := by
     intro y hy
     chaseₛ
@@ -156,7 +157,7 @@ theoremₛ co_trace_hc_truth_l {A} {P}
       obtain ⟨by₀,entry⟩ := (value B hB).mp chk
       refine ⟨B,by₀,entry,fun t => ⟨fun tb => ?_,fun ⟨ta,ty⟩ => ((read B).mp yes t ty).mpr ta⟩⟩
       have ty : M.mem t (v 21) := by
-        obtain_dep ⟨_,_,_,model,_⟩ := cert.2
+        haveₛ⟨_,_,_,model,_⟩ := cert.2
         exact ((co_member0_iff_l K).mp model).1 B by₀ t tb
       balance via []
     · rintro ⟨B,by₀,entry,yes⟩
@@ -169,7 +170,7 @@ theoremₛ co_trace_hc_truth_l {A} {P}
   · intro h v hv c s
     exact (image v hv c).mp (Classical.byContradiction fun n => h ⟨v,hv,(guard v hv).mpr ⟨c,s⟩,n⟩)
   · rintro h ⟨v,hv,g,n⟩
-    obtain_dep ⟨c,s⟩ := (guard v hv).mp g
+    haveₛ⟨c,s⟩ := (guard v hv).mp g
     exact n ((image v hv c).mpr (h v hv c s))
 
 variable (CM : M.Models ZFC)
@@ -197,15 +198,15 @@ theoremₛ Co_prepared_q_d.trace_hc_l {ω Ω A z X p s x P L C}
   have ek : v 9 = q.k.val := align 5
   have ej : v 10 = q.J.val := align 6
   have ec : v 25 = q.c := align 7
-  obtain_dep ⟨_,root,last,Y,map,_⟩ := cert.2
+  haveₛ⟨_,root,last,Y,map,_⟩ := cert.2
   have start : Rd_entry_d z q.c (v 6) := ez ▸ ec ▸ root
   have history : Il_history0_d (ZF.modelsKP Z) (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)
       (v 7) (v 8) (v 9) (v 10) (v 11) (v 12) (v 13) (v 14) (v 15) (v 16) := cert.1
   rw [ew,eL,eC,ez,ek,ej] at history
-  obtain_dep ⟨diag,lin,steps,lim⟩ := Il_history0_d.read_l Z hw start q.src.1 q.kpD prod ops codes history
+  haveₛ⟨diag,lin,steps,lim⟩ := Il_history0_d.read_l Z hw start q.src.1 q.kpD prod ops codes history
   have aΩ := Prep.h_ordinal_lt_of_mem_l CM (hΩ.isCardinal Z J) hH diag.order.ordinal ((hH _).mpr (small 4))
   have bound i (hi : M.mem i (v 4)) : i = Ω ∨ M.mem i Ω := .inr (hΩ.1.transitive _ aΩ _ hi)
-  obtain_dep ⟨trY,src⟩ := (co_member0_iff_l (ZF.modelsKP Z)).mp Y
+  haveₛ⟨trY,src⟩ := (co_member0_iff_l (ZF.modelsKP Z)).mp Y
   refine_balance [q.trace_history_l]
   exact ez ▸ it_map0_iff_l.mp map
 
@@ -227,7 +228,7 @@ theoremₛ Co_prepared_q_d.trace_read_hc_l {ω Ω A z p s x P L C A₀}
   obtainₛ H from ZF.h_exists_l J Z (hΩ.isCardinal Z J)
   have tr t (ht : Hmem_d J Ω t) y (hy : M.mem y t) :
       Hmem_d J Ω y := (hH y).mp (ZF.h_transitive_l J Z hH t ((hH t).mpr ht) y hy)
-  obtain_dep ⟨inside,cert⟩ := q.archive_read_l CM
+  haveₛ⟨inside,cert⟩ := q.archive_read_l CM
   have size i := ZF.hmem_of_transitive_l J Z q.transitive (inside i) wΩ q.count
   have eP := Z.1.eq_of_same_members (v 17) P fun u => (q.program.1 u).trans (prod u).symm
   have eL := Z.1.eq_of_same_members (v 2) L fun u => ((eP ▸ q.program.2.1) u).trans (ops u).symm

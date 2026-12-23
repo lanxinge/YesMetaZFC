@@ -24,14 +24,14 @@ theoremₛ fp_ground_extend_l {ω A n m q t} {F F'}
     (old : Fp_ready_d J (e n) F (e q)) (new : Fp_ready_d J (e m) F' (e t)) :
     ∃ r, Fp_at_d I ω A m r ∧ Fp_ready_d J (e m) F' (e r) ∧ Fp_le_d I r q := by
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hN)) hM.1
-  obtain_dep ⟨s,ns⟩ := (ft.domain n).mp succ.predecessor_mem
-  obtain_dep ⟨κ,k,nκ,hk,fs⟩ := ft.coordinates n s ns
-  obtain_dep ⟨r, fr, m₀, n₀, last⟩ := fq.snoc_l hN hw hn succ nκ ⟨k,hk,fs⟩
+  haveₛ⟨s,ns⟩ := (ft.domain n).mp succ.predecessor_mem
+  haveₛ⟨κ,k,nκ,hk,fs⟩ := ft.coordinates n s ns
+  haveₛ⟨r, fr, m₀, n₀, last⟩ := fq.snoc_l hN hw hn succ nκ ⟨k,hk,fs⟩
   have en := last.prefix_sequence.2.2.2.eq hN.1 fq.domain
   have em := last.source.2.2.2.eq hN.1 fr.domain
   subst n₀ m₀
   have succ' := image_successor_l (hEN := hM.1) e inj full hN.1 succ
-  obtain_dep ⟨K,nK,sK⟩ := new (e n) (e s) succ'.predecessor_mem ((entry n s t).mp ns)
+  haveₛ⟨K,nK,sK⟩ := new (e n) (e s) succ'.predecessor_mem ((entry n s t).mp ns)
   haveₛ cut' := image_restriction_l via [fr.function.1, last.prefix_restriction]
   have fn' := image_sequence_l hN hM e inj full ⟨hw.members_areOrdinals (ZF.modelsKP hN) m hm,fr.function,fr.domain⟩
   refine ⟨r,fr,(fp_ready_snoc_l J hM.1 succ' fn'.2.1 cut' ((entry n s r).mp last.last_value) ff keep nK).mpr ⟨old,sK⟩,?_⟩

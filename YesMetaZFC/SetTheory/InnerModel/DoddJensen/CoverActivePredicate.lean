@@ -47,7 +47,7 @@ include h
 
 theoremₛ sub_l : M.MemberSubset V t.U := by
   intro y yv
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,⟨_,_,by'⟩,_⟩ := (h y).mp yv
+  haveₛ⟨_,_,_,_,_,_,_,_,_,⟨_,_,by'⟩,_⟩ := (h y).mp yv
   chaseₛ [t.iso]
 
 theoremₛ positive_l (x : Rep) (xy : Dj_output_d t.F t.B x.fn x.pt y)
@@ -57,16 +57,16 @@ theoremₛ positive_l (x : Rep) (xy : Dj_output_d t.F t.B x.fn x.pt y)
 theoremₛ negative_l (x xy)
     (miss : Dj_at_seed_d r x.pt fun i => ∀ u, Rd_entry_d i u x.fn → ¬ M.mem u A) : ¬ M.mem y V := by
   intro yv
-  obtain_dep ⟨v,ve,δ,vd,f,fa,ξ,xd,fn,⟨c,fc,cy⟩,T,T',tt,xt,yes⟩ := (h y).mp yv
+  haveₛ⟨v,ve,δ,vd,f,fa,ξ,xd,fn,⟨c,fc,cy⟩,T,T',tt,xt,yes⟩ := (h y).mp yv
   let z : Rep := ⟨v,δ,f,ξ,ve,vd,xd,fa,fn⟩
-  obtain_dep ⟨b,xb,by'⟩ := xy
+  haveₛ⟨b,xb,by'⟩ := xy
   have eq := t.iso.injective b (t.iso.function.bound_l by').1 c (t.iso.function.bound_l cy).1
     y (t.iso.function.bound_l by').2 by' cy
-  obtain_dep ⟨E,E',ee,hit,read⟩ := (t.quotient.equal (x := x) (y := z) xb fc).mp eq
-  obtain_dep ⟨S,S',ss,xs,no⟩ := miss
+  haveₛ⟨E,E',ee,hit,read⟩ := (t.quotient.equal (x := x) (y := z) xb fc).mp eq
+  haveₛ⟨S,S',ss,xs,no⟩ := miss
   have avoid : Dj_avoid_d S T E := by
     intro i is' j jt ij
-    obtain_dep ⟨u,w,iu,jw,uw⟩ := read ij
+    haveₛ⟨u,w,iu,jw,uw⟩ := read ij
     exact no i is' u iu (uw.symm ▸ yes j jt w jw)
   have away : Dj_avoid_d S' T' E' := by
     transferₛ from avoid via t.family.delta using [ss,tt,ee,dj_avoid_delta_l]

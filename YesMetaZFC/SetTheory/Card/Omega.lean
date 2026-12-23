@@ -20,7 +20,7 @@ theoremₛ omega_skip_l (hZF : M.Models ZF) {ω i} (hω : M.IsOmega ω) (hi : M.
     intro x hx
     by_cases hxi : M.mem x i
     · exact ⟨x, (Or.inl ⟨hxi, rfl⟩)⟩
-    · obtain_dep ⟨y, hy, _⟩ := hω.1.2 x hx
+    · haveₛ⟨y, hy, _⟩ := hω.1.2 x hx
       exact ⟨y, (Or.inr ⟨hxi, hy⟩)⟩
   case unique =>
     intro x _ y z hy hz
@@ -33,7 +33,7 @@ theoremₛ omega_skip_l (hZF : M.Models ZF) {ω i} (hω : M.IsOmega ω) (hi : M.
     intro x y hx hy
     rcases hy with hy | hy
     · exact hy.2 ▸ hx
-    · obtain_dep ⟨z, hz, hzω⟩ := hω.1.2 x hx
+    · haveₛ⟨z, hz, hzω⟩ := hω.1.2 x hx
       exact Structure.SuccessorOf.eq hZF.1 hy.2 hz ▸ hzω
   refine ⟨F, ⟨hF, ?_⟩, ?_⟩
   · intro x y z hx hy
@@ -59,17 +59,17 @@ theoremₛ omega_not_le_finite_l (hZF) .. (hω) :
   · letₛ T := ⟪n ∈ ω | ¬ Formula.satisfies_cardinalLessOrEqual_iff(ω, n)⟫ using I
     exact ⟨T, hT⟩
   · intro e he ⟨F, hF⟩
-    obtain_dep ⟨o, _, ho⟩ := hω.1.1
+    haveₛ⟨o, _, ho⟩ := hω.1.1
     balance [he] via [hF.1.2.2 o ho]
   · intro n hn ih s hs ⟨F, hF⟩
     by_cases hhit : ∃ i, M.PairMember I i n F
     · obtainₛ i from hhit
-      obtain_dep ⟨G, hG, hGi⟩ := omega_skip_l I hZF hω (hF.1.input_mem_of_pairMember hi)
-      obtain_dep ⟨H, hH, he⟩ := exists_compositionFunction hZF I hG.1 hF.1
+      haveₛ⟨G, hG, hGi⟩ := omega_skip_l I hZF hω (hF.1.input_mem_of_pairMember hi)
+      haveₛ⟨H, hH, he⟩ := exists_compositionFunction hZF I hG.1 hF.1
       have hinj : M.IsSetInjective I H := by
         intro x y v hx hy
-        obtain_dep ⟨_, a, hxa, hav⟩ := (he x v).mp hx
-        obtain_dep ⟨_, b, hyb, hbv⟩ := (he y v).mp hy
+        haveₛ⟨_, a, hxa, hav⟩ := (he x v).mp hx
+        haveₛ⟨_, b, hyb, hbv⟩ := (he y v).mp hy
         have hab := hF.2 a b v hav hbv
         exact hG.2 x y a hxa (hab ▸ hyb)
       apply ih
@@ -79,7 +79,7 @@ theoremₛ omega_not_le_finite_l (hZF) .. (hω) :
       · balance via []
       · have heq := hZF.1.eq_of_same_members y n heq
         subst y
-        obtain_dep ⟨_, a, hxa, han⟩ := (he x n).mp hxy
+        haveₛ⟨_, a, hxa, han⟩ := (he x n).mp hxy
         have hai := hF.2 a i n han hi
         exact False.elim (hGi x (hai ▸ hxa))
     · apply ih
@@ -101,7 +101,7 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
     M.CardinalLessOrEqual I S ω := by
   classical
   obtainₛ F from hX
-  obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  haveₛ⟨e, he, heω⟩ := hω.1.1
   have hz {y n} (hy : y = e) (hs : M.SuccessorOf y n) : False := he n (hy ▸ hs.predecessor_mem)
   obtainₛ g₀, fn, edge := ⟪x ∈ S ↦ y ∈ ω |
     (x = a ∧ y = e) ∨ (x ≠ a ∧ ∃ n, ⟨x, n⟩[_] ∈ F ∧ Formula.satisfies_isSuccessor_iff(y, n))⟫ using I
@@ -111,7 +111,7 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
     · exact ⟨e, (Or.inl ⟨hxa, rfl⟩)⟩
     · have hxX := ((hS x).mp hx).resolve_right hxa
       chaseₛ [hF] at x as ⟨n, hn, hxn⟩
-      obtain_dep ⟨y, hy, _⟩ := hω.1.2 n hn
+      haveₛ⟨y, hy, _⟩ := hω.1.2 n hn
       exact ⟨y, (Or.inr ⟨hxa, n, hxn, hy⟩)⟩
   case unique =>
     intro x _ y z hy hz'
@@ -127,7 +127,7 @@ theoremₛ countable_insert_l (hZF) {ω X S a} (hω)
     intro x y _ hy
     rcases hy with hy | ⟨_, n, hxn, hy⟩
     · exact hy.2 ▸ heω
-    · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n (by chaseₛ)
+    · haveₛ⟨s, hs, hsω⟩ := hω.1.2 n (by chaseₛ)
       exact Structure.SuccessorOf.eq hZF.1 hy hs ▸ hsω
   refine ⟨g₀, fn, ?_⟩
   intro x y z e₁ e₂

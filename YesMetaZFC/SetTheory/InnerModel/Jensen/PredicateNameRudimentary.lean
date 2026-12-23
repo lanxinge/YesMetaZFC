@@ -19,10 +19,10 @@ include Z hw oa lev hs space
 theoremₛ ra_chart_family_l : Rj_family_d (Ra_chart_d I ω X R E) := by
   refine ⟨fun _ h => h.1,?_⟩
   intro B h φ hd cl T spec
-  obtain_dep ⟨C,hc,inc,all⟩ := fillₛ h.extend_l via []
+  haveₛ⟨C,hc,inc,all⟩ := h.extend_l via []
   refine ⟨C,hc,inc,?_⟩
   intro x y z v xb yb zb vb hv
-  obtain_dep ⟨w,wc,read⟩ := all xb yb zb
+  haveₛ⟨w,wc,read⟩ := all xb yb zb
   have eq := Z.1.eq_of_same_members w v fun t => (read t).trans
     ⟨fun r => (hv t r.1).mpr r.2,fun r => ⟨vb t r,(hv t (vb t r)).mp r⟩⟩
   exact eq ▸ wc
@@ -36,20 +36,20 @@ theoremₛ Ra_chart_d.cover_l {B P} (h : Ra_chart_d I ω X R E B) (xb : M.mem X 
   have keep : Rj_family_d C := by
     refine ⟨fun _ cd => family.trans cd.1,?_⟩
     intro D cd φ hd cl T spec
-    obtain_dep ⟨V,cv,sub,all⟩ := family.form cd.1 hd cl T spec
+    haveₛ⟨V,cv,sub,all⟩ := family.form cd.1 hd cl T spec
     exact ⟨V,⟨cv,sub P cd.2⟩,sub,all⟩
   have sep (F : M.Domain) : ∃ Q, ∀ i, M.mem i Q ↔ M.mem i ω ∧
       ∀ S, Rd_entry_d i S F → ∃ D, C D ∧ M.mem S D := by
     obtainₛ Q,read := ⟪i ∈ ω | ∀ S, rd_entry0_sat_l(i,S,F) →
       ∃ D, (Ra_chart_d(ω,X,R,E,D) ∧ P ∈ D) ∧ S ∈ D⟫ using I
     exact ⟨Q,read⟩
-  obtain_dep ⟨D,cd,xd⟩ := keep.cover_l Z hw (ja_value_trans_l (ZF.models_kpi_l Z) lev)
+  haveₛ⟨D,cd,xd⟩ := keep.cover_l Z hw (ja_value_trans_l (ZF.models_kpi_l Z) lev)
     ⟨B,⟨h,pb⟩,xb⟩ (fun T _ ct st _ => ⟨T,P,ct,st,ct.2,fun _ _ => Iff.rfl⟩) sep step xy
   exact ⟨D,cd.1,xd⟩
 
 theoremₛ ra_named_step_l (step : Ja_step_d U X Y) (xy) :
     Ra_named_d I ω X R E x := by
-  obtain_dep ⟨B,h,xb,ub⟩ := fillₛ ra_named_base_l via []
+  haveₛ⟨B,h,xb,ub⟩ := ra_named_base_l via []
   balance [h.cover_l]
 
 end YesMetaZFC.SetTheory.InnerModel

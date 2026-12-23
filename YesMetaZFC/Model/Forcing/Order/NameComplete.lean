@@ -11,6 +11,7 @@ import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.Forcing.Order.NameContext
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 联合枝的共享枚举与全部登记读取
 
@@ -43,20 +44,20 @@ theoremₛ Jt_tree_d.prefixes_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y
     (cols : Jt_cols_d hZF a b c d l r q t z s p v w)
     (se : Fseq_recode_d I ds s e) (pe : Fseq_recode_d I dg p e') (pg : Fseq_recode_d I hg p g) (gf : Fseq_recode_d I lg g f) :
     ∀ n, M.mem n ω → ∃ s₀ p₀ e₀ f₀ v₀ w₀, Jt_prefix_d hZF X C As Ag n s p e e' f v w s₀ p₀ e₀ f₀ v₀ w₀ := by
-  obtain_dep ⟨_,_,fs,fp,fv,fw⟩ := cols.functions_l hZF tree.letters fq
+  haveₛ⟨_,_,fs,fp,fv,fw⟩ := cols.functions_l hZF tree.letters fq
   have fe := se.function_l I hZF tree.sh_enum fs
   have fe' := pe.function_l I hZF tree.gn_enum fp
   have fg := pg.function_l I hZF tree.gn_pair fp
   have ff := gf.function_l I hZF tree.gn_cond fg
   intro n hn
-  obtain_dep ⟨q₀,fq₀,cut,_⟩ := ds_prefix_l I hZF hw fq hn
+  haveₛ⟨q₀,fq₀,cut,_⟩ := ds_prefix_l I hZF hw fq hn
   have sub := (ds_restrict_iff_l I fq₀ fq.1).mp cut
-  obtain_dep ⟨m,t₀,z₀,s₀,p₀,v₀,w₀,e₀,g₀,f₀,_,typed,cols₀,hs,hp,se₀,pe₀,pg₀,gf₀,reg,params⟩ :=
+  haveₛ⟨m,t₀,z₀,s₀,p₀,v₀,w₀,e₀,g₀,f₀,_,typed,cols₀,hs,hp,se₀,pe₀,pg₀,gf₀,reg,params⟩ :=
     (tree.nodes q₀).mp (branch q₀ ((tree.sequences q₀).mpr ⟨n,hn,fq₀⟩) sub)
   have eq := typed.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fq₀)
   subst m
-  obtain_dep ⟨_,_,fs₀,fp₀,fv₀,fw₀⟩ := cols₀.functions_l hZF tree.letters fq₀
-  obtain_dep ⟨_,_,ss,pp,vv,ww⟩ := cols₀.mono_l hZF cols sub
+  haveₛ⟨_,_,fs₀,fp₀,fv₀,fw₀⟩ := cols₀.functions_l hZF tree.letters fq₀
+  haveₛ⟨_,_,ss,pp,vv,ww⟩ := cols₀.mono_l hZF cols sub
   haveₛ fe₀ := se₀.function_l via [tree.sh_enum]
   haveₛ fg₀ := pg₀.function_l via [tree.gn_pair]
   haveₛ ff₀ := gf₀.function_l via [tree.gn_cond]
@@ -73,19 +74,19 @@ theoremₛ Jt_tree_d.decode_l ..
       Fn0_d ω X e ∧ Fn0_d ω Q f ∧ Fn0_d ω ω v ∧ Fn0_d ω ω w ∧ Branch_d Fs As s ∧ Branch_d Fg Ag p ∧
       Fseq_recode_d I ds s e ∧ Fseq_recode_d I dg p e ∧ Fseq_recode_d I hg p g ∧ Fseq_recode_d I lg g f ∧
       Rg_d e f v ∧ Rg_d e C w := by
-  obtain_dep ⟨t,z,s,p,v,w,cols⟩ := tree.letters.columns_l hZF fq
-  obtain_dep ⟨_,_,fs,fp,fv,fw⟩ := cols.functions_l hZF tree.letters fq
-  obtain_dep ⟨e,fe,se⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fs
-  obtain_dep ⟨e',fe',pe⟩ := ZF.fseq_compose_l I hZF tree.gn_enum fp
-  obtain_dep ⟨g,fg,pg⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fp
-  obtain_dep ⟨f,ff,gf⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fg
+  haveₛ⟨t,z,s,p,v,w,cols⟩ := tree.letters.columns_l hZF fq
+  haveₛ⟨_,_,fs,fp,fv,fw⟩ := cols.functions_l hZF tree.letters fq
+  haveₛ⟨e,fe,se⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fs
+  haveₛ⟨e',fe',pe⟩ := ZF.fseq_compose_l I hZF tree.gn_enum fp
+  haveₛ⟨g,fg,pg⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fp
+  haveₛ⟨f,ff,gf⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fg
   have prefixes := tree.prefixes_l hZF hw fq branch cols se pe pg gf
   -- 每个坐标都落在某个共同内部长度中，两侧总枚举由这些相同限制唯一确定。
   have eq : e = e' := by
     apply (fn0_of_function_l (ZF.modelsKP hZF) fe).ext_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fe')
     intro i hi
-    obtain_dep ⟨n,hn,hin,_⟩ := at_upper_l hZF hw hi hi
-    obtain_dep ⟨_,_,e₀,_,_,_,node⟩ := prefixes n hn
+    haveₛ⟨n,hn,hin,_⟩ := at_upper_l hZF hw hi hi
+    haveₛ⟨_,_,e₀,_,_,_,node⟩ := prefixes n hn
     chaseₛ [node.enumeration] at i as ⟨x,_,ix⟩
     exact ⟨x,((node.left_cut.2 i x).mp ix).2,((node.right_cut.2 i x).mp ix).2⟩
   subst e'
@@ -94,20 +95,20 @@ theoremₛ Jt_tree_d.decode_l ..
     ?_,?_,se,pe,pg,gf,?_,?_⟩
   · apply (tree_branch_l I hZF hw tree.sh_space fs).mpr
     intro n hn
-    obtain_dep ⟨s₀,_,_,_,_,_,node⟩ := prefixes n hn
+    haveₛ⟨s₀,_,_,_,_,_,node⟩ := prefixes n hn
     exact ⟨s₀,node.sh_member,node.sh_cut⟩
   · apply (tree_branch_l I hZF hw tree.gn_space fp).mpr
     intro n hn
-    obtain_dep ⟨_,p₀,_,_,_,_,node⟩ := prefixes n hn
+    haveₛ⟨_,p₀,_,_,_,_,node⟩ := prefixes n hn
     exact ⟨p₀,node.gn_member,node.gn_cut⟩
   · refine_balance [rg_branch_l, fn0_of_function_l]
     intro n hn
-    obtain_dep ⟨_,_,e₀,_,v₀,_,node⟩ := prefixes n hn
+    haveₛ⟨_,_,e₀,_,v₀,_,node⟩ := prefixes n hn
     exact ⟨e₀,v₀,fun i k x hi hk ik ix => node.conditions i k x hi hk ik ((node.condition_cut.2 i x).mpr ⟨hi,ix⟩),
       node.left_cut,node.register_cut⟩
   · refine_balance [rg_branch_l, fn0_of_function_l]
     intro n hn
-    obtain_dep ⟨_,_,e₀,_,_,w₀,node⟩ := prefixes n hn
+    haveₛ⟨_,_,e₀,_,_,w₀,node⟩ := prefixes n hn
     exact ⟨e₀,w₀,node.parameters,node.left_cut,node.parameter_cut⟩
 
 /-- 共享枚举且登记完整的两条实际分量枝，总能合成原联合树的枝。 -/
@@ -119,23 +120,23 @@ theoremₛ Jt_tree_d.of_data_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y 
     (se) (pe : Fseq_recode_d I dg p e) (pg gf)
     (reg : Rg_d e f v) (params : Rg_d e C w) :
     ∃ q t z, M.IsSetFunctionFromTo I q ω Y ∧ Branch_d F A q ∧ Jt_cols_d hZF a b c d l r q t z s p v w := by
-  obtain_dep ⟨q,t,z,fq,cols⟩ := tree.letters.word_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fs)
+  haveₛ⟨q,t,z,fq,cols⟩ := tree.letters.word_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fs)
     (fn0_of_function_l (ZF.modelsKP hZF) fp) fv fw
   have fe := se.function_l I hZF tree.sh_enum fs
   refine_pack ⟨q,t,z,fq,?_,cols⟩
   intro q₀ hq₀ sub
-  obtain_dep ⟨n,hn,fq₀⟩ := (tree.sequences q₀).mp hq₀
-  obtain_dep ⟨t₀,z₀,s₀,p₀,v₀,w₀,cols₀⟩ := tree.letters.columns_l hZF fq₀
-  obtain_dep ⟨_,_,fs₀,fp₀,_,_⟩ := cols₀.functions_l hZF tree.letters fq₀
-  obtain_dep ⟨_,_,ss,pp,vv,ww⟩ := cols₀.mono_l hZF cols sub
-  obtain_dep ⟨e₀,fe₀,se₀⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fs₀
-  obtain_dep ⟨e',fe',pe₀⟩ := ZF.fseq_compose_l I hZF tree.gn_enum fp₀
+  haveₛ⟨n,hn,fq₀⟩ := (tree.sequences q₀).mp hq₀
+  haveₛ⟨t₀,z₀,s₀,p₀,v₀,w₀,cols₀⟩ := tree.letters.columns_l hZF fq₀
+  haveₛ⟨_,_,fs₀,fp₀,_,_⟩ := cols₀.functions_l hZF tree.letters fq₀
+  haveₛ⟨_,_,ss,pp,vv,ww⟩ := cols₀.mono_l hZF cols sub
+  haveₛ⟨e₀,fe₀,se₀⟩ := ZF.fseq_compose_l I hZF tree.sh_enum fs₀
+  haveₛ⟨e',fe',pe₀⟩ := ZF.fseq_compose_l I hZF tree.gn_enum fp₀
   have ee := se₀.mono_l I se ss
   have ep := pe₀.mono_l I pe pp
   have eq := ((ds_restrict_iff_l I fe' fe.1).mpr ep).eq hZF.1 ((ds_restrict_iff_l I fe₀ fe.1).mpr ee)
   subst e'
-  obtain_dep ⟨g₀,fg₀,pg₀⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fp₀
-  obtain_dep ⟨f₀,_,gf₀⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fg₀
+  haveₛ⟨g₀,fg₀,pg₀⟩ := ZF.fseq_compose_l I hZF tree.gn_pair fp₀
+  haveₛ⟨f₀,_,gf₀⟩ := ZF.fseq_compose_l I hZF tree.gn_cond fg₀
   have ff := gf₀.mono_l I gf (pg₀.mono_l I pg pp)
   have reg' : Rg_at_d ω e f v := fun i k x _ _ ik ix => reg i k x ik ix
   have params' : Rg_at_d ω e C w := fun i k x _ _ ik ix => params i k x ik ix
@@ -170,21 +171,21 @@ theoremₛ Gh_closed_d.run_l {ω Q T H N e p₀} (closed : Gh_closed_d Q T H N)
   let ρ : Env M 3 := ⟨fun i => [Q,T,H].get i,fun _ => H⟩
   let φ : UnarySchema 5 := { code := closedₛ set! (q a p Q T H) ⟪⌜gh_step_m⌝ₚ(Q, T, H, p, a, q)⟫ }
   have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q T H p a q := readₛ gh_step_sat_l hZF.1 ..
-  obtain_dep ⟨f,ff,zero,step⟩ := dc.parameter_l I hZF hw φ ρ fe ((inter p₀).mpr ⟨hp₀,hpH⟩) (by
+  haveₛ⟨f,ff,zero,step⟩ := dc.parameter_l I hZF hw φ ρ fe ((inter p₀).mpr ⟨hp₀,hpH⟩) (by
     intro p a hp ha
-    obtain_dep ⟨hp,hH⟩ := (inter p).mp hp
-    obtain_dep ⟨q,hq,good⟩ := closed p a hp ha hH
+    haveₛ⟨hp,hH⟩ := (inter p).mp hp
+    haveₛ⟨q,hq,good⟩ := closed p a hp ha hH
     exact ⟨q,(inter q).mpr ⟨hq,good.1⟩,(sat p a q).mpr good⟩)
   have fn : Fn0_d ω N f := (fn0_of_function_l (ZF.modelsKP hZF) ff).mono_target_l (fun p hp => ((inter p).mp hp).1)
   have kept i p (ip : Entry_d M i p f) : M.mem p H := ((inter p).mp (ff.output_mem_of_pairMember ip)).2
   have rounds i j p q (succ : M.SuccessorOf j i) (ip : Entry_d M i p f) (jq : Entry_d M j q f)
       a (ia : Entry_d M i a e) : Gh_step_d Q T H p a q := (sat p a q).mp (step i j p q succ ip jq a ia)
   -- 条件列复合最小原像截面，得到同一枚举中的真实位置。
-  obtain_dep ⟨v,fv,register⟩ := fillₛ rg_lift_l via [fn0_of_function_l (ZF.modelsKP hZF) fe]
+  haveₛ⟨v,fv,register⟩ := rg_lift_l via [fn0_of_function_l (ZF.modelsKP hZF) fe]
   refine_pack ⟨f,v,fn,fv,kept,register,zero,rounds,?_⟩
   intro p hp hH
-  obtain_dep ⟨i,hi,ip⟩ := onto p hp
-  obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
+  haveₛ⟨i,hi,ip⟩ := onto p hp
+  haveₛ⟨j,succ,hj⟩ := hw.1.2 i hi
   chaseₛ [ff] at i as ⟨q,_,iq⟩
   chaseₛ [ff] at j as ⟨r,_,jr⟩
   exact ⟨j,r,jr,(rounds i j q r succ iq jr p ip).2.2.1 hH⟩
@@ -231,11 +232,11 @@ theoremₛ gh_branches_l {ω c X R a C L T E K W D J Y d h F A H B Z Y' d' h' l 
   -- 偏序及起始条件自动加入种子，所有壳内成员资格由这次构造产生。
   let params : Fin 3 → M.Domain := [p₀.val, P.val, V.val].get
   have owned i : M.mem (params i) X := by revert i; rowₛ [p₀.property, P.property, V.property]
-  obtain_dep ⟨S,finite,read⟩ := ZF.finite_params_l I hZF hw params
+  haveₛ⟨S,finite,read⟩ := ZF.finite_params_l I hZF hw params
   obtainₛ B', union := ⟪B ∪ S⟫
   have sub' : M.MemberSubset B' X := fun x hx => ((union x).mp hx).elim (sub x)
     (fun hx => ((read x).mp hx).elim fun i eq => eq.symm ▸ owned i)
-  obtain_dep ⟨N,cN,RN,inside,nx,small,closed,model,elem,compatible⟩ := fillₛ gh_hull_l via
+  haveₛ⟨N,cN,RN,inside,nx,small,closed,model,elem,compatible⟩ := gh_hull_l via
     [sh.skolem, ZF.countable_union_two_l I hZF hw count (ZF.finite_countable_l I hZF hw finite) union]
   have fixed i : M.mem (params i) N := inside (params i) ((union (params i)).mpr (Or.inr ((read (params i)).mpr ⟨i,rfl⟩)))
   have point := fixed 0
@@ -245,28 +246,28 @@ theoremₛ gh_branches_l {ω c X R a C L T E K W D J Y d h F A H B Z Y' d' h' l 
       ((image_member_l Subtype.val inj full).mp hqP) ((edge ⟨p,nx p hp⟩ ⟨q,nx q hq⟩ V).mpr pq))
     ⟨p₀.val,point,hp₀⟩ (by
       intro p q hp hq hH hG
-      obtain_dep ⟨r,hr,step⟩ := compatible p q hp hq hH
+      haveₛ⟨r,hr,step⟩ := compatible p q hp hq hH
       balance [step.1, step.2.1, step.2.2.1]) (by
       intro D hD dense
-      obtain_dep ⟨q,hq,step⟩ := compatible p₀.val D point hD hp₀
+      haveₛ⟨q,hq,step⟩ := compatible p₀.val D point hD hp₀
       balance [step.1, step.2.2.2])
   obtain ⟨ι,fi⟩ := small
-  obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fi (fun _ h => h) point
+  haveₛ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fi (fun _ h => h) point
   have onto : M.IsSetSurjectiveOnto I e ω N := fun x hx => by
     chaseₛ
   have fen := fn0_of_function_l (ZF.modelsKP hZF) fe
-  obtain_dep ⟨f,v,ff,fv,kept,register,zero,rounds,cofinal⟩ := compatible.run_l hZF hw (ZFC.dc_l I hZFC hw) fe onto point hp₀
+  haveₛ⟨f,v,ff,fv,kept,register,zero,rounds,cofinal⟩ := compatible.run_l hZF hw (ZFC.dc_l I hZFC hw) fe onto point hp₀
   -- 范围约束来自原泛型的正条件性；不扩大条件列的源模型。
   have fq : Fn0_d ω P.val f := ff.retarget_l (fun i q iq => by
     let q₀ : U.Domain := ⟨q,nx q (ff.bound_l iq).2⟩
     exact (image_member_l Subtype.val inj full).mpr (generic.proper q₀ (kept i q iq)).1)
-  obtain_dep ⟨u,fu,run⟩ := gn_deadline_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) (by
+  haveₛ⟨u,fu,run⟩ := gn_deadline_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) (by
     intro i j p q succ ip jq
     chaseₛ [fe, (ff.bound_l ip).1] at i as ⟨x,_,ix⟩
     exact ⟨(rounds i j p q succ ip jq x ix).2.1,fun D iD dense =>
       (rounds i j p q succ ip jq D iD).2.2.2 dense⟩)
-  obtain_dep ⟨s,fs,bs,se⟩ := fillₛ sh.of_closed_l via []
-  obtain_dep ⟨p,b,fp,bp,pe,pb,bf,bu⟩ := gn.of_run_l hZF (fen.mono_target_l nx) fq fu run
+  haveₛ⟨s,fs,bs,se⟩ := sh.of_closed_l via []
+  haveₛ⟨p,b,fp,bp,pe,pb,bf,bu⟩ := gn.of_run_l hZF (fen.mono_target_l nx) fq fu run
   exact_pack ⟨N,cN,RN,e,s,p,b,f,u,v,fun x hx => inside x ((union x).mpr (Or.inl hx)),⟨ι,fi⟩,hull,fen,onto,
     ff,fv,fs,bs,se,fp,bp,pe,pb,bf,bu,kept,register,zero,cofinal⟩
 
@@ -301,19 +302,19 @@ theoremₛ gr_model_l {ω c X R N d S e f u} (hw : M.IsOmega ω)
   have inj : Function.Injective (Subtype.val : B.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   haveₛ order := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
-  obtain_dep ⟨_,_,H,_,_,members,filter,generated⟩ := fillₛ gn_run_filter_l via []
+  haveₛ⟨_,_,H,_,_,members,filter,generated⟩ := gn_run_filter_l via []
   have includes i p (ip : Entry_d M i p f) : M.mem p H :=
     (members p).mpr ⟨(ff.bound_l ip).2,i,p,ip,order.refl p (ff.bound_l ip).2⟩
   refine ⟨H,gh_model_l hZF hw source trans native model elem Q T O hQ hT
     (fun p _ hp => (filter.proper p hp).1) (fun p q _ _ hp hq pq => filter.upward p q hp hq pq) ?_ ?_ ?_,members,includes⟩
-  · obtain_dep ⟨o,_,ho⟩ := hw.1.1
+  · haveₛ⟨o,_,ho⟩ := hw.1.1
     chaseₛ [fn] at o as ⟨p,hp,op⟩
     exact ⟨p,hp,includes o p op⟩
   · intro p q _ _ hp hq
-    obtain_dep ⟨i,r,ir,rp,rq⟩ := generated p q hp hq
+    haveₛ⟨i,r,ir,rp,rq⟩ := generated p q hp hq
     exact ⟨r,(fn.bound_l ir).2,includes i r ir,rp,rq⟩
   · intro D hD dense
-    obtain_dep ⟨i,hi,iD⟩ := onto D hD
+    haveₛ⟨i,hi,iD⟩ := onto D hD
     chaseₛ [fu] at i as ⟨k,hk,ik⟩
     chaseₛ [fn] at k as ⟨q,hq,kq⟩
     exact ⟨q,hq,includes k q kq,by balance [run.hits i k]⟩
@@ -337,8 +338,8 @@ theoremₛ jt_context_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg h
     (gn : Gn_tree_d hZF ω X P V Zg Yg dg hg lg rg Fg Ag) (hP : M.mem P X) (hV : M.mem V X) (fb : Fn0_d ω X B) :
     ∃ C, Jt_params_d ω X P V C ∧ (∀ i x, Entry_d M i x B → ∃ k, Entry_d M k x C) ∧
       ∃ Z W Y a b c' d' l r F A, Jt_tree_d hZF ω X P C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A := by
-  obtain_dep ⟨C,params,cover⟩ := jt_params_l hZF hw hP hV fb
-  obtain_dep ⟨Z,W,Y,a,b,c',d',l,r,F,A,tree⟩ := jt_tree_l hZF (C := C) hw sh.left gn.left gn.right gn.condition
+  haveₛ⟨C,params,cover⟩ := jt_params_l hZF hw hP hV fb
+  haveₛ⟨Z,W,Y,a,b,c',d',l,r,F,A,tree⟩ := jt_tree_l hZF (C := C) hw sh.left gn.left gn.right gn.condition
     sh.sequences gn.sequences sh.tree gn.tree
   exact_pack ⟨C,params,cover,Z,W,Y,a,b,c',d',l,r,F,A,tree⟩
 
@@ -358,11 +359,11 @@ theoremₛ jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg 
       (∀ p, M.mem p H ↔ M.mem p P.val ∧ ∃ i t, Entry_d M i t f ∧ Entry_d M t p V.val) ∧
       (∀ i p, Entry_d M i p f → M.mem p H) ∧ (∀ i x, Entry_d M i x C → M.mem x N) ∧
       Fc_closed_d I ω T K N := by
-  obtain_dep ⟨t,z,s,p,v,w,e,g,f,cols,fs,fp,_,fq',fv,fw,bs,bp,se,pe,pg,gf,registered,constants⟩ := joint.decode_l hZF hw fq branch
-  obtain_dep ⟨N,cN,RN,e₀,model,elem,count,fe,range,se₀,closed⟩ := sh.elementary_l hZF hw fs bs
+  haveₛ⟨t,z,s,p,v,w,e,g,f,cols,fs,fp,_,fq',fv,fw,bs,bp,se,pe,pg,gf,registered,constants⟩ := joint.decode_l hZF hw fq branch
+  haveₛ⟨N,cN,RN,e₀,model,elem,count,fe,range,se₀,closed⟩ := sh.elementary_l hZF hw fs bs
   have eq := se₀.unique_l I hZF.1 se
   subst e₀
-  obtain_dep ⟨e₀,g₀,f₀,u₀,_,_,fu,pe₀,pg₀,gf₀,_,run⟩ := gn.run_l hZF hw fp bp
+  haveₛ⟨e₀,g₀,f₀,u₀,_,_,fu,pe₀,pg₀,gf₀,_,run⟩ := gn.run_l hZF hw fp bp
   have eq := pe₀.unique_l I hZF.1 pe
   subst e₀
   have eq := pg₀.unique_l I hZF.1 pg
@@ -372,10 +373,10 @@ theoremₛ jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg 
   -- 条件和固定参数由各自位置表进入刚解码的同一个壳。
   haveₛ fn := registered.range_l via []
   have fc := constants.range_l fe params.function fw
-  obtain_dep ⟨i,iP⟩ := params.conditions
-  obtain_dep ⟨j,jV⟩ := params.order
+  haveₛ⟨i,iP⟩ := params.conditions
+  haveₛ⟨j,jV⟩ := params.order
   have onto : M.IsSetSurjectiveOnto I e ω N := fun x hx => ((range x).mp hx).imp fun i ix => ⟨(fe.bound_l ix).1,ix⟩
-  obtain_dep ⟨H,hull,members,accepted⟩ := fillₛ gr_model_l via [(fc.bound_l iP).2, (fc.bound_l jV).2]
+  haveₛ⟨H,hull,members,accepted⟩ := gr_model_l via [(fc.bound_l iP).2, (fc.bound_l jV).2]
   exact_pack ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,fe,range,fn,cols,se,pe,pg,gf,members,accepted,fun i x ix => (fc.bound_l ix).2,closed⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -420,37 +421,37 @@ theoremₛ jt_complete_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg 
   obtainₛ B₀, range := ⟪ranₛ(C)⟫
   have fB := params.function.retarget_l (fun i x ix => (range x).mpr ⟨i,ix⟩)
   have ontoB : M.IsSetSurjectiveOnto I C ω B₀ := fun x hx => ((range x).mp hx).imp fun i ix => ⟨(fB.bound_l ix).1,ix⟩
-  obtain_dep ⟨ι,fi,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
+  haveₛ⟨ι,fi,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) fB) ontoB
   obtainₛ B', union := ⟪B ∪ B₀⟫
   have sub' : M.MemberSubset B' X := fun x hx => ((union x).mp hx).elim (sub x)
     (fun hx => ((range x).mp hx).elim fun _ h => (params.function.bound_l h).2)
-  obtain_dep ⟨N,cN,RN,e,s,p,g,f,u₀,v,inside,small,hull,fe,onto,fn,fv,fs,bs,se,fp,bp,pe,pg,gf,_,kept,reg,zero,cofinal⟩ :=
-    (fillₛ gh_branches_l via [ZF.countable_union_two_l I hZF hw count ⟨ι,fi⟩ union])
+  haveₛ⟨N,cN,RN,e,s,p,g,f,u₀,v,inside,small,hull,fe,onto,fn,fv,fs,bs,se,fp,bp,pe,pg,gf,_,kept,reg,zero,cofinal⟩ :=
+    gh_branches_l via [ZF.countable_union_two_l I hZF hw count ⟨ι,fi⟩ union]
   have fcN := params.function.retarget_l (fun i x ix => inside x ((union x).mpr (Or.inr ((range x).mpr ⟨i,ix⟩))))
-  obtain_dep ⟨w,fw,constants⟩ := rg_lift_l hZF hw fe onto fcN
-  obtain_dep ⟨q,t,z,fq,branch,cols⟩ := joint.of_data_l hZF fs bs fp bp fv fw se pe pg gf reg constants
+  haveₛ⟨w,fw,constants⟩ := rg_lift_l hZF hw fe onto fcN
+  haveₛ⟨q,t,z,fq,branch,cols⟩ := joint.of_data_l hZF fs bs fp bp fv fw se pe pg gf reg constants
   -- 从同一条件列生成滤子，再以原泛型中的共尾性识别壳上的限制。
-  obtain_dep ⟨e₁,g₁,f₁,u₁,_,ff,fu,pe₁,pg₁,gf₁,_,run⟩ := gn.run_l hZF hw fp bp
+  haveₛ⟨e₁,g₁,f₁,u₁,_,ff,fu,pe₁,pg₁,gf₁,_,run⟩ := gn.run_l hZF hw fp bp
   have eq := pe₁.unique_l I hZF.1 pe
   subst e₁
   have eq := pg₁.unique_l I hZF.1 pg
   subst g₁
   have eq := gf₁.unique_l I hZF.1 gf
   subst f₁
-  obtain_dep ⟨H',model,members,includes⟩ := gr_model_l hZF hw source trans native hull.submodel hull.elementary P V O
+  haveₛ⟨H',model,members,includes⟩ := gr_model_l hZF hw source trans native hull.submodel hull.elementary P V O
     hull.conditions_mem hull.order_mem fe onto ff fn fu run
   have agree x (hx : M.mem x N) : M.mem x H' ↔ M.mem x H := by
     let x₀ : U.Domain := ⟨x,hull.submodel.subset x hx⟩
     constructor
     · intro h
-      obtain_dep ⟨hP,i,y,iy,yx⟩ := (members x).mp h
+      haveₛ⟨hP,i,y,iy,yx⟩ := (members x).mp h
       let y₀ : U.Domain := ⟨y,hull.submodel.subset y (fn.bound_l iy).2⟩
       balance [generic.upward]
     · intro h
-      obtain_dep ⟨i,y,iy,yx⟩ := cofinal x hx h
+      haveₛ⟨i,y,iy,yx⟩ := cofinal x hx h
       exact (members x).mpr ⟨(image_member_l Subtype.val inj full).mpr (generic.proper x₀ h).1,i,y,iy,yx⟩
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   exact_pack ⟨N,cN,RN,H',q,t,z,s,p,v,w,e,g,f,model,small,fun x hx => inside x ((union x).mpr (Or.inl hx)),fe,onto,fn,ff,
     fq,branch,cols,se,pe,pg,gf,members,by balance [includes, zero] ,zero,agree,fun i x ix => (fcN.bound_l ix).2⟩
 
@@ -486,8 +487,8 @@ theoremₛ nr_deadline_l {ω X Q T b τ x f} (hw : M.IsOmega ω)
   case total =>
     intro i hi
     obtainₛ D, members := ⟪k ∈ ω | Nr_hit_d(X, Q, T, b, τ, x, f, i, k)⟫
-    obtain_dep ⟨k,hk,success⟩ := total i hi
-    obtain_dep ⟨l,hl,minimal⟩ := ordinal.wellOrder.least D (fun k hk => ((members k).mp hk).1) ⟨k,(members k).mpr ⟨hk,success⟩⟩
+    haveₛ⟨k,hk,success⟩ := total i hi
+    haveₛ⟨l,hl,minimal⟩ := ordinal.wellOrder.least D (fun k hk => ((members k).mp hk).1) ⟨k,(members k).mpr ⟨hk,success⟩⟩
     obtain ⟨hlω,hitl⟩ := (members l).mp hl
     refine ⟨l,⟨hlω,hitl,?_⟩⟩
     intro j jl hj
@@ -496,8 +497,8 @@ theoremₛ nr_deadline_l {ω X Q T b τ x f} (hw : M.IsOmega ω)
     · exact KP.mem_irrefl_d (ZF.modelsKP hZF) l ((ordinal.mem hlω).transitive j jl l lj)
   case unique =>
     intro i _ k l hk hl
-    obtain_dep ⟨hk,ak,mk⟩ := hk
-    obtain_dep ⟨hl,al,ml⟩ := hl
+    haveₛ⟨hk,ak,mk⟩ := hk
+    haveₛ⟨hl,al,ml⟩ := hl
     rcases ordinal.wellOrder.linear.compare k hk l hl with eq | kl | lk
     · exact hZF.1.eq_of_same_members k l eq
     · exact (ml k kl ak).elim
@@ -513,9 +514,9 @@ theoremₛ nr_run_l {ω X Q T N e f x b τ p} (hw)
     ∃ u v w, Fn0_d ω ω u ∧ Fn0_d ω ω v ∧ Fn0_d ω ω w ∧ Nr_at_d ω X Q T ω e f x u v w ∧
       (∀ i k z, Rd_entry_d i k v → Rd_entry_d k z e → z = b) ∧
       (∀ i k z, Rd_entry_d i k w → Rd_entry_d k z e → z = τ) := by
-  obtain_dep ⟨u,fu,hit⟩ := nr_deadline_l hZF hw total
-  obtain_dep ⟨a,ha,ab⟩ := onto b hb
-  obtain_dep ⟨c,hc,cτ⟩ := onto τ hτ
+  haveₛ⟨u,fu,hit⟩ := nr_deadline_l hZF hw total
+  haveₛ⟨a,ha,ab⟩ := onto b hb
+  haveₛ⟨c,hc,cτ⟩ := onto τ hτ
   obtainₛ v, fv, cv := ⟪ω ↦ a⟫ using I
   obtainₛ w, fw, cw := ⟪ω ↦ c⟫ using I
   have ef := fn0_function_l (ZF.modelsKP hZF) fe
@@ -534,7 +535,7 @@ theoremₛ nr_run_l {ω X Q T N e f x b τ p} (hw)
   · intro i k a' c' y p' b' τ' _ _ _ _ iy ik kp ia ic ab' cτ'
     have eb := ef.1.2 a b' b (((cv i a').mp ia).2 ▸ ab') ab
     have et := ef.1.2 c τ' τ (((cw i c').mp ic).2 ▸ cτ') cτ
-    obtain_dep ⟨y',p'',iy',kp',force⟩ := hit i k ik
+    haveₛ⟨y',p'',iy',kp',force⟩ := hit i k ik
     exact eb.symm ▸ et.symm ▸ xf.1.2 i y' y iy' iy ▸ pf.1.2 k p'' p' kp' kp ▸ force
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -575,13 +576,13 @@ theoremₛ Gh_collapse_d.real_pull_l {N d H B F j e V P U G H₀ x}
   let L := smdl_structure_l I (R := R) source.1.2.1
   let C := smdl_structure_l I (R := V) h.model.1.2.1
   have small := ZFC.models_zf_l (h.theory.native_l I hZF hw)
-  obtain_dep ⟨hwB,_,_,_⟩ := fillₛ h.numbers_l via []
+  haveₛ⟨hwB,_,_,_⟩ := h.numbers_l via []
   let w : C.Domain := ⟨ω.val,hwB⟩
   let p : C.Domain := ⟨P,(h.collapse.function.bound_l h.conditions).2⟩
   let t : C.Domain := ⟨U,(h.collapse.function.bound_l h.order).2⟩
   chaseₛ [h.collapse.function] at τ.val as ⟨τ',hτ,ττ⟩
   let s : C.Domain := ⟨τ',hτ⟩
-  obtain_dep ⟨f,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
+  haveₛ⟨f,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
   have point (a : C.Domain) (b : (L).Domain) (edge : Rd_entry_d a.val b.val j) : f a = b :=
     Subtype.ext (h.embedding.1.1.1.2 _ _ _ (values a) edge)
   have fp : f p = Q := point p Q ((h.inverse_entries Q.val P).mpr h.conditions)
@@ -622,7 +623,7 @@ theoremₛ Gh_collapse_d.real_pull_l {N d H B F j e V P U G H₀ x}
   have fb : f b₀ = b := point b₀ b ((h.inverse_entries b.val b').mpr bb)
   have ni : (f i₀).val = i := fixed i₀ ((smem_member_l I h.model.1 h.model.2 i₀ w).mpr (real.bound_l iy).1)
   have ny : (f y₀).val = y' := fixed y₀ ((smem_member_l I h.model.1 h.model.2 y₀ w).mpr (real.bound_l iy).2)
-  obtain_dep ⟨q,qG,force⟩ := (result.entry_l small order g ci (b := b₀) ((h.accepted_l hZF bb).mp bH) i₀ y₀).mp iy
+  haveₛ⟨q,qG,force⟩ := (result.entry_l small order g ci (b := b₀) ((h.accepted_l hZF bb).mp bH) i₀ y₀).mp iy
   have old := (h.inverse_entries (f q).val q.val).mp (values q)
   refine ⟨(f q).val,(h.collapse.function.bound_l old).1,(h.accepted_l hZF old).mpr qG,?_⟩
   let ρ : Env C 8 := ⟨fun a => [p,t,p,b₀,s,i₀,y₀,q].get a,fun _ => s⟩
@@ -661,9 +662,9 @@ theoremₛ jt_collapse_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg 
       Gh_collapse_d hZF ω c X N cN P.val V.val H B π j cB RB P' V' G ∧
       (∀ i x, Entry_d M i x f → ∃ y, Rd_entry_d x y π ∧ M.mem y G) ∧
       ∀ i x, Entry_d M i x C → ∃ y, Rd_entry_d x y π ∧ Rd_entry_d y x j := by
-  obtain_dep ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,_,_,ff,cols,se,pe,pg,gf,_,accepted,constants,_⟩ :=
+  haveₛ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,_,_,ff,cols,se,pe,pg,gf,_,accepted,constants,_⟩ :=
     jt_model_l hZF hw source trans (ZFC.models_zf_l (certificate.native_l I hZF hw)) P V O sh gn joint params fq branch
-  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := fillₛ hull.collapse_l via []
+  haveₛ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l via []
   refine_pack ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,B,π,j,cB,RB,P',V',G,hull,cols,se,pe,pg,gf,collapse,?_,?_⟩
   · intro i x ix
     chaseₛ [collapse.collapse.function, (ff.bound_l ix).2] at x as ⟨y,_,xy⟩
@@ -720,12 +721,12 @@ theoremₛ Nr_link_d.complete_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg
   have full := smem_full_l I source trans
   have member {a b : U.Domain} : M.mem a.val b.val ↔ U.mem a b := image_member_l (M := U) (N := M) Subtype.val inj full
   have edge := image_entry_iff_l Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1
-  obtain_dep ⟨k,y,value,ground,fy,graph⟩ := named
-  obtain_dep ⟨p,t,w,hp,ct,cw,typed⟩ := fn_name_of_value_l native O generic hb k ground value fy
+  haveₛ⟨k,y,value,ground,fy,graph⟩ := named
+  haveₛ⟨p,t,w,hp,ct,cw,typed⟩ := fn_name_of_value_l native O generic hb k ground value fy
   have eqw := check_unique_l U native.1 (check_ind_l U native) b₀ ω w t cw ct
   have typed : Fn_name_d U P V P p t t τ := eqw ▸ typed
-  obtain_dep ⟨q₁,hq₁,q₁₀,q₁p⟩ := generic.directed p₀ p hp₀ hp
-  obtain_dep ⟨q₀,hq₀,q₀₁,q₀b⟩ := generic.directed q₁ b₀ hq₁ hb
+  haveₛ⟨q₁,hq₁,q₁₀,q₁p⟩ := generic.directed p₀ p hp₀ hp
+  haveₛ⟨q₀,hq₀,q₀₁,q₀b⟩ := generic.directed q₁ b₀ hq₁ hb
   haveₛ q₀p := O.trans via [(generic.proper q₀ hq₀).1, (generic.proper q₁ hq₁).1, (generic.proper p hp).1]
   haveₛ q₀₀ := O.trans via [(generic.proper q₀ hq₀).1, (generic.proper q₁ hq₁).1, (generic.proper p₀ hp₀).1]
   have root : M.mem b₀.val P.val ∧ Rd_entry_d q₀.val b₀.val V.val ∧ Nr_base_d X P.val V.val ω.val b₀.val τ.val q₀.val :=
@@ -734,24 +735,24 @@ theoremₛ Nr_link_d.complete_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg
         (forces_regular_l O native fn_body_m (fn_env_l t t τ) (fn_env_names_l typed.1 typed.2.1 typed.2.2.1)).1
           p q₀ (generic.proper p hp).1 ⟨(generic.proper q₀ hq₀).1,(generic.proper q₀ hq₀).2,q₀p⟩ typed.2.2.2⟩⟩
   let seed : Fin 3 → M.Domain := Fin.cases b₀.val (Fin.cases τ.val (fun _ => p₀.val))
-  obtain_dep ⟨D₀,finite,entries⟩ := ZF.finite_params_l I hZF hw seed
+  haveₛ⟨D₀,finite,entries⟩ := ZF.finite_params_l I hZF hw seed
   have sub : M.MemberSubset D₀ X := by
     intro z hz
     obtain ⟨i,rfl⟩ := (entries z).mp hz
     exact Fin.cases b₀.property (Fin.cases τ.property (fun _ => p₀.property)) i
-  obtain_dep ⟨N,cN,RN,H',q,t₁,z₁,s₁,p₁,v₁,w₁,e,g,f,hull,count,inside,fe,onto,fn,ff,fq,branch,cols,se,_,pg,gf,members,_,zero,agree,constants⟩ :=
+  haveₛ⟨N,cN,RN,H',q,t₁,z₁,s₁,p₁,v₁,w₁,e,g,f,hull,count,inside,fe,onto,fn,ff,fq,branch,cols,se,_,pg,gf,members,_,zero,agree,constants⟩ :=
     jt_complete_l hZFC hw source trans native P V q₀ O generic sh gn joint params sub (ZF.finite_countable_l I hZF hw finite) hq₀
   have bN := inside b₀.val ((entries b₀.val).mpr ⟨0,rfl⟩)
   have τN := inside τ.val ((entries τ.val).mpr ⟨1,rfl⟩)
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   have bH := (members b₀.val).mpr ⟨root.1,o,q₀.val,zero o empty,root.2.1⟩
-  obtain_dep ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := fillₛ hull.collapse_l via []
+  haveₛ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l via []
   have result := collapse.real_pull_l hZF source trans native ω P V τ hw τN (fun p hp => (agree p hp).mp)
     generic O k ground value fy graph real
   have total i (hi : M.mem i ω.val) : ∃ n, M.mem n ω.val ∧ Nr_hit_d X P.val V.val b₀.val τ.val x f i n := by
     chaseₛ [real] at i as ⟨z,hz,iz⟩
-    obtain_dep ⟨p,hpN,hpH,force⟩ := result.2 b₀ bN bH i z iz
-    obtain_dep ⟨pP,n,r,nr,rp⟩ := (members p).mp hpH
+    haveₛ⟨p,hpN,hpH,force⟩ := result.2 b₀ bN bH i z iz
+    haveₛ⟨pP,n,r,nr,rp⟩ := (members p).mp hpH
     let i₀ : U.Domain := ⟨i,trans ω.val ω.property i hi⟩
     let z₀ : U.Domain := ⟨z,trans ω.val ω.property z hz⟩
     let p₂ : U.Domain := ⟨p,hull.submodel.subset p hpN⟩
@@ -760,9 +761,9 @@ theoremₛ Nr_link_d.complete_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg
     have nz : r₂ ≠ P := fun eq => KP.mem_irrefl_d (ZF.modelsKP native) P (eq ▸ rP)
     exact_pack ⟨n,(ff.bound_l nr).1,z,r,iz,nr,nr_edge_strengthen_l I source trans native P V b₀ τ i₀ z₀ p₂ r₂
       O (generic.proper b₀ hb).1 typed.2.2.1 (member.mp pP) ⟨rP,nz,(edge r₂ p₂ V).mpr rp⟩ force⟩
-  obtain_dep ⟨u',v',w',fu,fv,fw,run,selectB,selectT⟩ := nr_run_l hZF hw fe onto ff real bN τN root zero total
-  obtain_dep ⟨qe,qf⟩ := link.projections.compatible_l hZF cols se pg gf
-  obtain_dep ⟨q',h',t',z',fq',branch',cols'⟩ := link.tree.of_data_l hZF real (fn0_of_function_l (ZF.modelsKP hZF) fq)
+  haveₛ⟨u',v',w',fu,fv,fw,run,selectB,selectT⟩ := nr_run_l hZF hw fe onto ff real bN τN root zero total
+  haveₛ⟨qe,qf⟩ := link.projections.compatible_l hZF cols se pg gf
+  haveₛ⟨q',h',t',z',fq',branch',cols'⟩ := link.tree.of_data_l hZF real (fn0_of_function_l (ZF.modelsKP hZF) fq)
     fu fv fw branch qe qf run
   have pH := (members p₀.val).mpr ⟨member.mpr (generic.proper p₀ hp₀).1,o,q₀.val,zero o empty,(edge q₀ p₀ V).mp q₀₀⟩
   chaseₛ [collapse.collapse.function, (inside p₀.val ((entries p₀.val).mpr ⟨2,rfl⟩))] at p₀.val as ⟨p',_,pp⟩

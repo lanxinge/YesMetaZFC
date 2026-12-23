@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.ActiveSuccessor
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedFragments
 import YesMetaZFC.Model.SetTheory.Internal.BoundedUpdate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 接行后继收集整份有界支撑片段
 
@@ -45,8 +46,8 @@ theoremₛ Eg_active_d.full_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
   have out : ¬ M.mem β X := fun h => KP.mem_irrefl_d k β ((ht β).mpr ⟨h,ob⟩)
   have hx : M.MemberSubset H X := fun q h => ((act q).mp h).1
   haveₛ hT := app.mem_l via [act.tags_l]
-  obtain_dep ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨U,lu⟩ := ja_value_exists_l K P α
+  haveₛ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨U,lu⟩ := ja_value_exists_l K P α
   obtain rfl := ja_step_unique_l K step (ja_successor_l K ob ba lp lu)
   have ⟨_,sub,xt⟩ := ja_step_spec_l K step
   have tr := ja_value_trans_l K lx
@@ -58,12 +59,11 @@ theoremₛ Eg_active_d.full_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     delta0 := deltaₛ eg_full_code_delta_l .. }
   let η : Env M 5 := ⟨fun i => [ω,X,V,H,ζ].get i,fun _ => X⟩
   have sat w : φ.toUnarySchema.denote η w ↔ Eg_full_code_d ω X V H ζ w := readₛ eg_full_code_sat_l Z.1 ..
-  obtain_dep ⟨R,rt,read⟩ := ja_separation_l Z oa lu xt φ η (by rowₛ)
+  haveₛ⟨R,rt,read⟩ := ja_separation_l Z oa lu xt φ η (by rowₛ)
   refine ⟨R,rt,fun w => (read w).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,yes⟩
-    obtain_dep ⟨n,nw,a,_,inj,x,xv,ax,t,tx,i,_,l,_,code,q,qh,tag⟩ := (sat w).mp yes
-    have hit := (act.star_l k (hx _ qh) tx tag tr (se_quad_l.mp code)).mp qh
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,good⟩ := hit
+    haveₛ⟨n,nw,a,_,inj,x,xv,ax,t,tx,i,_,l,_,code,q,qh,tag⟩ := (sat w).mp yes
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,good⟩ := (act.star_l k (hx _ qh) tx tag tr (se_quad_l.mp code)).mp qh
     balance via []
   · rintro ⟨n,nw,a,inj,x,xv,ax,hit⟩
     have fn := (co_inj0_iff_l k).mp inj
@@ -71,14 +71,14 @@ theoremₛ Eg_active_d.full_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     have xx := tr _ vx _ xv
     haveₛ aX := rd_finite_seq_mem_l via [wx, fn.1.mono_target_l I (tr _ zx)]
     have arity := ((trace n nw a ab x xx).mp hit).1
-    obtain_dep ⟨i,l,part⟩ := (fillₛ star via []).mp hit
+    haveₛ⟨i,l,part⟩ := (fillₛ star via []).mp hit
     have ix := ((ht i).mp (ob.transitive b bb i part.2.1)).1
     have ll := ((ht l).mp part.2.2.1).1
-    obtain_dep ⟨v,vX,pair⟩ := cl.pair_l k aX xx
-    obtain_dep ⟨t,trip⟩ := pc_triple_exists_l k i l v
+    haveₛ⟨v,vX,pair⟩ := cl.pair_l k aX xx
+    haveₛ⟨t,trip⟩ := pc_triple_exists_l k i l v
     have code : Rd_quad_d t i l a x := ⟨v,pair,trip⟩
     have tx := cl .triple i l v ix ll vX t (rd_triple_value_l Z.1 trip)
-    obtain_dep ⟨q,qx,tag⟩ := cl.tag_l k 1 tx
+    haveₛ⟨q,qx,tag⟩ := cl.tag_l k 1 tx
     have qh := (fillₛ act.star_l via [k]).mpr part
     exact ⟨cl .opair a x a aX xx aX w (rd_opair_value_l Z.1 ax),
       (sat w).mpr ⟨n,nw,a,aX,inj,x,xv,ax,t,tx,i,ix,l,ll,se_quad_l.mpr code,q,qh,tag⟩⟩

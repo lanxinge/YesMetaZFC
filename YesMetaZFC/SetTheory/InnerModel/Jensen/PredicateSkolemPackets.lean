@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstWitness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNameClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意可截取扩张上的单值 Skolem 见证
 
@@ -63,14 +64,14 @@ private theoremₛ rnm_packets_closed_l :
   have tr := ja_value_trans_l K lx
   refine ⟨H,⟨cl.1,?_⟩,read⟩
   intro D dx Q cut
-  obtain_dep ⟨Y,yx,ty,dy⟩ := ja_transitive_enclosure_l Z lx dx
-  obtain_dep ⟨P,cap⟩ := ra_cut_exists_l k B Y
+  haveₛ⟨Y,yx,ty,dy⟩ := ja_transitive_enclosure_l Z lx dx
+  haveₛ⟨P,cap⟩ := ra_cut_exists_l k B Y
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (w X B) ⟪⌜rnm_packet_m⌝ₚ(X, B, w)⟫
     delta0 := deltaₛ rnm_packet_delta_l .. }
   let η := envₛ[Y, P]
   have sat w : φ.denote η w ↔ Rnm_packet_d k Y P w := readₛ rnm_packet_sat_l k ..
-  obtain_dep ⟨W,wx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ [yx, cl.2 _ yx _ cap])
+  haveₛ⟨W,wx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ [yx, cl.2 _ yx _ cap])
   have eq : Q = W := by
     refine Z.1.eq_of_same_members Q W fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
     refine and_congr_right fun wd => (read w).trans ((and_iff_right (tr D dx w wd)).trans ?_)
@@ -90,27 +91,27 @@ structure Rnm_selection_d (l : M.Models KP) (ω c X P G : M.Domain) : Prop where
 
 theoremₛ rnm_selection_l (hw : M.IsOmega ω) (hs : Spred_d I c X B R) :
     ∃ P G, Rnm_selection_d k ω c X P G := by
-  obtain_dep ⟨H,ch,read⟩ := rnm_packets_closed_l Z oa lx cl
-  obtain_dep ⟨P,G,sub,cp,proj,fn,take,has⟩ := ch.choose_witness_l Z oa lx
+  haveₛ⟨H,ch,read⟩ := rnm_packets_closed_l Z oa lx cl
+  haveₛ⟨P,G,sub,cp,proj,fn,take,has⟩ := ch.choose_witness_l Z oa lx
   have tr := ja_value_trans_l K lx
   refine ⟨P,G,sub,cp,proj,fn,?_⟩
   intro t u a i s n F r tx tag ha iw
   obtain ⟨ux,ax,ix,sx⟩ := tag.mem_l tr tx
   constructor
   · intro y ty
-    obtain_dep ⟨w,_,wh,pack⟩ := take t y ty
-    obtain_dep ⟨_,q,qx,v,vx,pair,t',_,x,xx,code,u',_,a',_,i',_,s',_,quad,
+    haveₛ⟨w,_,wh,pack⟩ := take t y ty
+    haveₛ⟨_,q,qx,v,vx,pair,t',_,x,xx,code,u',_,a',_,i',_,s',_,quad,
       U,uu,D,dx,S,rx,W,wx,_,cut,ok⟩ := (read w).mp wh
     obtain ⟨rfl,rfl⟩ := pack.unique_l (show Ra_packet_d X w t' x from ⟨q,qx,v,vx,pair,code⟩)
     obtain ⟨rfl,rfl,rfl,rfl⟩ := tag.unique_l (se_quad_l.mp quad)
     exact ⟨xx,(ja_s1_witness_cert_l Z hw oa lx hs cl ha ax ux iw xx).mpr
       ⟨⟨U,uu⟩,⟨D,dx⟩,⟨S,rx⟩,⟨W,wx⟩,cut,ok⟩⟩
   · rintro ⟨y,yx,yes⟩
-    obtain_dep ⟨U,D,S,W,cut,ok⟩ := (ja_s1_witness_cert_l Z hw oa lx hs cl ha ax ux iw yx).mp yes
-    obtain_dep ⟨v,quad⟩ := rd_quad_exists_l k U.val D.val S.val W.val
+    haveₛ⟨U,D,S,W,cut,ok⟩ := (ja_s1_witness_cert_l Z hw oa lx hs cl ha ax ux iw yx).mp yes
+    haveₛ⟨v,quad⟩ := rd_quad_exists_l k U.val D.val S.val W.val
     have vx := quad.closed_l k cl.1 U.property D.property S.property W.property
-    obtain_dep ⟨q,qx,pair⟩ := cl.1.pair_l k tx yx
-    obtain_dep ⟨w,wx,pack⟩ := cl.1.pair_l k qx vx
+    haveₛ⟨q,qx,pair⟩ := cl.1.pair_l k tx yx
+    haveₛ⟨w,wx,pack⟩ := cl.1.pair_l k qx vx
     have wh := (read w).mpr ⟨wx,q,qx,v,vx,pack,t,tx,y,yx,pair,u,ux,a,ax,i,ix,s,sx,se_quad_l.mpr tag,
       _,U.property,_,D.property,_,S.property,_,W.property,se_quad_l.mpr quad,cut,ok⟩
     exact has t y w wx wh ⟨q,qx,v,vx,pack,pair⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CountableReflection
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateReflectMap
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCountableLine
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一次反射中的测度测试和共同值等式
 
@@ -63,34 +64,38 @@ theoremₛ ew_pair_reflect_l (space : Fseq_space_d I ω ω T)
   have gw := ZFC.h_function_l C hw reg wc hh wt
     (fn0_function_l k (fg.mono_target_l (tw _ (map.inject.1.output_mem_of_pairMember dz))))
   obtain ⟨uu,fix⟩ := map.fixed_transitive_l Z hw tn cl wn closed tu size
-  haveₛ ll := map.fixed_line_l via [Z]
+  have mem {f A D} (ad : Rd_entry_d A D σ) (fa : Fn0_d ω A f) :=
+    closed f (fa.mono_target_l (tn _ (map.inject.1.input_mem_of_pairMember ad)))
+  have ll := map.fixed_line_l Z hw tn wn (mem uu fl) uu fl fun _ _ ix => fix _ (fl.bound_l ix).2
   have fixed q (qt : M.mem q T) : Rd_entry_d q q σ := by
-    obtain_dep ⟨n,nw,fn⟩ := (space q).mp qt
+    haveₛ⟨n,nw,fn⟩ := (space q).mp qt
     exact map.fixed_tuple_l Z hw tn cl wn (fun i iw => map.natural_l Z hw tn iw (tn _ wn _ iw))
       nw (fn0_of_function_l k fn)
   have sw := ZF.countable_fseq_l I Z hw (ZF.exists_inclusionInjection Z I (fun _ h => h)) space
   have tt := map.fixed_countable_l Z hw tn cl wn closed sw fixed
-  haveₛ qq := map.fixed_line_l via [Z, fq]
-  haveₛ qq' := map.fixed_line_l via [Z, fq']
-  obtain_dep ⟨B',bb,fb',line⟩ := map.line_l Z hw tn wn closed vv fb
-  obtain_dep ⟨F',move,ff',row⟩ := map.line_l Z hw tn wn closed vv ff
+  have keep {Q} (sq : Fn0_d ω T Q) := map.fixed_line_l Z hw tn wn (mem tt sq) tt sq
+    fun _ _ iq => fixed _ (sq.bound_l iq).2
+  have qq := keep fq
+  have qq' := keep fq'
+  haveₛ⟨B',bb,fb',line⟩ := map.line_l Z hw tn wn (mem vv fb) vv fb
+  haveₛ⟨F',move,ff',row⟩ := map.line_l Z hw tn wn (mem vv ff) vv ff
   have upper : Ew_joint_d ω ζ B' V' Q T g := by
     refine ⟨fg,fun i iw => ?_⟩
-    obtain_dep ⟨E,_,ie⟩ := fb.2.1 i iw
-    obtain_dep ⟨E',ev,ie'⟩ := fb'.2.1 i iw
-    obtain_dep ⟨q,qt,iq⟩ := fq.2.1 i iw
-    obtain_dep ⟨n,R,nw,nq,er,hit⟩ := tests i E q ie iq
+    haveₛ⟨E,_,ie⟩ := fb.2.1 i iw
+    haveₛ⟨E',ev,ie'⟩ := fb'.2.1 i iw
+    haveₛ⟨q,qt,iq⟩ := fq.2.1 i iw
+    haveₛ⟨n,R,nw,nq,er,hit⟩ := tests i E q ie iq
     obtain rfl := map.inject.1.1.2 _ _ _ er (line i E E' ie ie')
     exact ⟨R,ev,q,qt,ie',iq,n,nw,nq,hit⟩
   have vt : M.TransitiveSet V' := by
     transferₛ from tv via map.delta using [vv] reading Formula.satisfies_isTransitive_iff
   have agree : Ew_equations_d ω ζ V' T U F' Q' L j g := by
     intro i iw
-    obtain_dep ⟨f,_,ifi⟩ := ff.2.1 i iw
-    obtain_dep ⟨r,rv,ir⟩ := ff'.2.1 i iw
-    obtain_dep ⟨q,qt,iq⟩ := fq'.2.1 i iw
-    obtain_dep ⟨x,xu,ix⟩ := fl.2.1 i iw
-    obtain_dep ⟨n,a,y,nw,nq,qa,⟨v,fv,ay⟩,xy⟩ := fillₛ equal via []
+    haveₛ⟨f,_,ifi⟩ := ff.2.1 i iw
+    haveₛ⟨r,rv,ir⟩ := ff'.2.1 i iw
+    haveₛ⟨q,qt,iq⟩ := fq'.2.1 i iw
+    haveₛ⟨x,xu,ix⟩ := fl.2.1 i iw
+    haveₛ⟨n,a,y,nw,nq,qa,⟨v,fv,ay⟩,xy⟩ := equal via []
     obtain rfl := map.inject.1.1.2 _ _ _ fv (row i f r ifi ir)
     obtain ⟨av,yv⟩ := rd_entry_transitive_l vt rv ay
     exact ⟨v,rv,q,qt,x,xu,ir,iq,ix,n,nw,nq,a,av,y,yv,qa,ay,xy⟩
@@ -103,7 +108,7 @@ theoremₛ ew_pair_reflect_l (space : Fseq_space_d I ω ω T)
       Ew_joint_d ω d B V Q T v ∧ Ew_equations_d ω d V T U F Q' L u v := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,ew_joint_sat_l Z.1,ew_equations_sat_l Z.1]
     rfl
-  obtain_dep ⟨j',h,_,_,low,read⟩ := emb.reflect_map_l C hw reg wc hh tn cl wn closed φ
+  haveₛ⟨j',h,_,_,low,read⟩ := emb.reflect_map_l C hw reg wc hh tn cl wn closed φ
     (ρ d B V F) (ρ ζ B' V' F') (by rowₛ) tu size yy pp up gw ((sat ..).mpr ⟨upper,agree⟩)
   balance via []
 

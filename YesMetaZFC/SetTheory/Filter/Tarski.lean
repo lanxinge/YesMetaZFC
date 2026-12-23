@@ -51,7 +51,7 @@ theoremₛ tarski_filter_extension_l .. (F) (hF : Proper F) :
   have hp : (boolean_l F).Proper_l := by
     change ¬ F.sets emptySet
     exact hF
-  obtain_dep ⟨U, hU, h⟩ := Filter_l.tarski_extension_l (boolean_l F) hp
+  haveₛ⟨U, hU, h⟩ := Filter_l.tarski_extension_l (boolean_l F) hp
   refine ⟨set_l U, ⟨?_, ?_⟩, ?_⟩
   · exact hU.1
   · intro G hG hP

@@ -18,7 +18,7 @@ set_predicate Hb_pick_d / hb_pick_m (A X x) in M using I :=
 
 theoremₛ hb_pick_exists_l (hZF : M.Models ZF) {A X} (hn : ∃ x, M.mem x X ∧ Ob_d A x) :
     ∃ x, Hb_pick_d I A X x := by
-  obtain_dep ⟨x, hx, ho⟩ := hn
+  haveₛ⟨x, hx, ho⟩ := hn
   obtainₛ q from (ob_code_l I hZF).mp ho
   have hqo := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
   let φ : UnarySchema 2 := { code := closedₛ set! (q y A) ⟪∃ x ∈ y, ⌜ob_eval_m⌝ₚ(q, A, x)⟫ }
@@ -26,14 +26,14 @@ theoremₛ hb_pick_exists_l (hZF : M.Models ZF) {A X} (hn : ∃ x, M.mem x X ∧
   have sat r : φ.denote ρ r ↔ ∃ y, M.mem y X ∧ Ob_eval_d I r A y := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]
     rfl
-  obtain_dep ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ hqo ((sat q).mpr ⟨x, hx, hq⟩)
-  obtain_dep ⟨y, hy, he⟩ := (sat r).mp hr
+  haveₛ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ hqo ((sat q).mpr ⟨x, hx, hq⟩)
+  haveₛ⟨y, hy, he⟩ := (sat r).mp hr
   exact ⟨y, hy, r, he, fun s hs z hz hh => hm s hs ((sat s).mpr ⟨z, hz, hh⟩)⟩
 
 theoremₛ hb_pick_unique_l (hZF) {A X x y}
     (h : Hb_pick_d I A X x) (g : Hb_pick_d I A X y) : x = y := by
-  obtain_dep ⟨hx, q, hq, hm⟩ := h
-  obtain_dep ⟨hy, r, hr, hn⟩ := g
+  haveₛ⟨hx, q, hq, hm⟩ := h
+  haveₛ⟨hy, r, hr, hn⟩ := g
   have qo := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
   have ro := hr.elim fun _ h => od_eval_ordinal_l I hZF h.1
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) qo ro with he | hqr | hrq
@@ -48,23 +48,23 @@ theoremₛ hb_choice_set_l (hZF) {A X} (hX : Hb_d A X)
     ∃ C, Hb_d A C ∧ ∀ a, M.mem a X → ∃ x, (M.mem x C ∧ M.mem x a) ∧
       ∀ y, (M.mem y C ∧ M.mem y a) → y = x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨U, hu, hU⟩ := ha_union_l hZF hX
+  haveₛ⟨U, hu, hU⟩ := ha_union_l hZF hX
   let ρ : Env M 2 := envₛ[X, A]
   let φ : UnarySchema 2 := { code := closedₛ set! (x y A) ⟪∃ X ∈ y, ⌜hb_pick_m⌝ₚ(A, X, x)⟫ }
   have sat x : φ.denote ρ x ↔ ∃ a, M.mem a X ∧ Hb_pick_d I A a x := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, hb_pick_sat_l I hZF.1]
     rfl
-  obtain_dep ⟨C, ho, hc⟩ := oa_separation_l hZF false A φ ρ
+  haveₛ⟨C, ho, hc⟩ := oa_separation_l hZF false A φ ρ
     (by rowₛ [ha_oa_l hX, oa_parameter_l hZF false A]) (ha_oa_l hu)
   have hC x : M.mem x C ↔ ∃ a, M.mem a X ∧ Hb_pick_d I A a x :=
     (hc x).trans ((and_congr_right fun _ => sat x).trans
       ⟨And.right, fun ⟨a, ha, hx⟩ => ⟨(hU x).mpr ⟨a, ha, hx.1⟩, a, ha, hx⟩⟩)
   have hH : Hb_d A C := ha_of_members_l hZF ho (fun x hx => ha_trans_l hu ((hc x).mp hx).1)
   refine ⟨C, hH, fun a ha => ?_⟩
-  obtain_dep ⟨x, hp⟩ := hb_pick_exists_l I hZF ((hn a ha).imp fun x hx =>
+  haveₛ⟨x, hp⟩ := hb_pick_exists_l I hZF ((hn a ha).imp fun x hx =>
     ⟨hx, oa_bracket_l.mp (ha_oa_l (ha_trans_l (ha_trans_l hX ha) hx))⟩)
   refine ⟨x, ⟨(hC x).mpr ⟨a, ha, hp⟩, hp.1⟩, fun y hy => ?_⟩
-  obtain_dep ⟨b, hb, hpy⟩ := (hC y).mp hy.1
+  haveₛ⟨b, hb, hpy⟩ := (hC y).mp hy.1
   have eq : a = b := Classical.byContradiction (fun he => hd a ha b hb he ⟨y, hy.2, hpy.1⟩)
   subst b
   balance [hb_pick_unique_l]
@@ -85,9 +85,9 @@ theoremₛ hb_model_choice_l (hZF) (A : M.Domain) : (hb_model_l hZF A).Satisfies
     intro ⟨x, hx, hy⟩
     exact hX.2 ⟨a, ha_trans_l X.property ha⟩ ha ⟨b, ha_trans_l X.property hb⟩ hb
       (fun h => he (congrArg Subtype.val h)) ⟨⟨x, ha_trans_l (ha_trans_l X.property ha) hx⟩, hx, hy⟩
-  obtain_dep ⟨C, hc, hC⟩ := hb_choice_set_l hZF X.property hn hd
+  haveₛ⟨C, hc, hC⟩ := hb_choice_set_l hZF X.property hn hd
   refine ⟨⟨C, hc⟩, fun a ha => ?_⟩
-  obtain_dep ⟨x, hx, hm⟩ := hC a.val ha
+  haveₛ⟨x, hx, hm⟩ := hC a.val ha
   exact ⟨⟨x, ha_trans_l a.property hx.2⟩, hx, fun y hy => Subtype.ext (hm y.val hy)⟩
 
 /-- 任意背景 ZF 模型与任意内部集合 A，HOD[A] 都是实际 ZFC 模型。 -/

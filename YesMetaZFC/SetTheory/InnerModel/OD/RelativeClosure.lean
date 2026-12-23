@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.OD.Parameters
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Relative
 /-! # OD[A] 与 OD(A) 的统一内部参数域
@@ -57,14 +58,14 @@ theoremₛ oa_seed_l (hZF k) (A : M.Domain) :
   | false => exact ⟨A, rfl, ob_parameter_l hZF A⟩
   | true =>
     letₛ ω := ⟪ωₛ[M]⟫
-    obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    haveₛ⟨e, he, heω⟩ := hω.1.1
     obtainₛ p from (kp_pair_l (ZF.modelsKP hZF)).total A e
     have hs : Oa_seq_d A e := ⟨ω, e, hω, heω,
       (fun z hz => (he z hz).elim), (fun z hz => (he z hz).elim), (fun z hz => (he z hz).elim)⟩
     exact ⟨p, ⟨e, hs, hp⟩, (ob_pair_components_l hZF p (ob_parameter_l hZF p) hp).1⟩
 
 theoremₛ oa_of_ob_l (hZF k) {A x : M.Domain} (h : Ob_d A x) : Oa_d k A x := by
-  obtain_dep ⟨p, hp, ha⟩ := oa_seed_l hZF k A
+  haveₛ⟨p, hp, ha⟩ := oa_seed_l hZF k A
   exact ⟨p, hp, ob_trans_l hZF ha h⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -86,15 +87,15 @@ theoremₛ oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
     subst p q
     exact ⟨A, rfl, ob_parameter_l hZF A, ob_parameter_l hZF A⟩
   | true =>
-    obtain_dep ⟨s, hs, hp⟩ := hp
-    obtain_dep ⟨t, ht, hq⟩ := hq
+    haveₛ⟨s, hs, hp⟩ := hp
+    haveₛ⟨t, ht, hq⟩ := hq
     letₛ ω := ⟪ωₛ[M]⟫
     let I := kp_pair_l (ZF.modelsKP hZF)
-    obtain_dep ⟨n, hn, hs⟩ := (oa_seq_decode_l hZF hω).mp hs
-    obtain_dep ⟨m, hm, ht⟩ := (oa_seq_decode_l hZF hω).mp ht
-    obtain_dep ⟨l, F, hl, _, hF, hS, hT⟩ := ZF.fseq_join_l I hZF hω hn hm hs ht
+    haveₛ⟨n, hn, hs⟩ := (oa_seq_decode_l hZF hω).mp hs
+    haveₛ⟨m, hm, ht⟩ := (oa_seq_decode_l hZF hω).mp ht
+    haveₛ⟨l, F, hl, _, hF, hS, hT⟩ := ZF.fseq_join_l I hZF hω hn hm hs ht
     obtainₛ r from I.total A F
-    obtain_dep ⟨ha, hf⟩ := ob_pair_components_l hZF r (ob_parameter_l hZF r) hr
+    haveₛ⟨ha, hf⟩ := ob_pair_components_l hZF r (ob_parameter_l hZF r) hr
     have hno := ob_ordinal_l hZF r (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     have hmo := ob_ordinal_l hZF r (hω.members_areOrdinals (ZF.modelsKP hZF) m hm)
     have hso : Ob_d r s := by
@@ -118,17 +119,17 @@ theoremₛ oa_finite_l (hZF k) (A : M.Domain) {n} (v : Fin n → M.Domain)
     (hv : ∀ i, Oa_d k A (v i)) : ∃ p, Oa_param_d k A p ∧ ∀ i, Ob_d p (v i) := by
   induction n with
   | zero =>
-    obtain_dep ⟨p, hp, _⟩ := oa_seed_l hZF k A
+    haveₛ⟨p, hp, _⟩ := oa_seed_l hZF k A
     exact ⟨p, hp, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨p, hp, h0⟩ := hv 0
-    obtain_dep ⟨q, hq, h⟩ := ih (fun i => v i.succ) (fun i => hv i.succ)
-    obtain_dep ⟨r, hr, hrp, hrq⟩ := oa_common_l hZF k hp hq
+    haveₛ⟨p, hp, h0⟩ := hv 0
+    haveₛ⟨q, hq, h⟩ := ih (fun i => v i.succ) (fun i => hv i.succ)
+    haveₛ⟨r, hr, hrp, hrq⟩ := oa_common_l hZF k hp hq
     exact ⟨r, hr, Fin.cases (ob_trans_l hZF hrp h0) (fun i => ob_trans_l hZF hrq (h i))⟩
 
 theoremₛ oa_unique_l (hZF k A) {n} (φ : UnarySchema n)
     (ρ : Env M n) (hρ : ∀ i, Oa_d k A (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Oa_d k A x := by
-  obtain_dep ⟨p, hp, h⟩ := fillₛ oa_finite_l via []
+  haveₛ⟨p, hp, h⟩ := oa_finite_l via []
   exact ⟨p, hp, by balance [ob_closed_l]⟩
 
 theoremₛ oa_parameter_l (hZF k A) : Oa_d k A A :=
@@ -141,8 +142,8 @@ theoremₛ oa_ordinal_l (hZF k A) {x} (hx : M.IsOrdinal x) : Oa_d k A x := by
 theoremₛ op_member_l (hZF) {A a} (ha : M.mem a A) : Op_d A a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   letₛ ω := ⟪ωₛ[M]⟫
-  obtain_dep ⟨e, he, heω⟩ := hω.1.1
-  obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 e heω
+  haveₛ⟨e, he, heω⟩ := hω.1.1
+  haveₛ⟨n, hn, hnω⟩ := hω.1.2 e heω
   obtainₛ f, hf, hF := ⟪n ↦ a⟫ using I
   obtainₛ p from I.total A f
   have hfO := (ob_pair_components_l hZF p (ob_parameter_l hZF p) hp).2

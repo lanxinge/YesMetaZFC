@@ -38,9 +38,9 @@ theoremₛ rul0_iff_l {D B U : M.Domain} : Rul0_d D B U ↔ Rel_ultra_d D B U :=
         fun ⟨xd,na⟩ => (h x xd).mpr na⟩
     refine_pack ⟨⟨bounds,top,fun A AB => ?_,fun A C AB CB => ?_⟩,base,sub,fun A C AU CB => up A AU C CB,
       fun A AU => (proper A AU).imp fun _ h => h.1,fun A C AB CB d => ?_⟩
-    · obtain_dep ⟨C,CB,h⟩ := diff A AB
+    · haveₛ⟨C,CB,h⟩ := diff A AB
       exact ⟨C,CB,diffRead CB h⟩
-    · obtain_dep ⟨E,EB,h⟩ := inter A AB C CB
+    · haveₛ⟨E,EB,h⟩ := inter A AB C CB
       exact ⟨E,EB,fun x => ⟨fun xe => (h x (bounds E EB x xe)).mp xe,
         fun xc => (h x (bounds A AB x xc.1)).mpr xc⟩⟩
     · rcases choose A AB with AU | ⟨C',CU,c⟩
@@ -52,9 +52,9 @@ theoremₛ rul0_iff_l {D B U : M.Domain} : Rul0_d D B U ↔ Rel_ultra_d D B U :=
     refine_pack ⟨fld.bounds,fld.top,fun A AB => ?_,fun A AB C CB => (fld.inter A C AB CB).imp
       (fun _ h => ⟨h.1,fun x _ => h.2 x⟩),U₀.base,U₀.admissible,fun A AU C CB => U₀.upward A C AU CB,
       fun A AU => (U₀.proper A AU).imp fun _ h => ⟨h,trivial⟩,fun A AB => ?_⟩
-    · obtain_dep ⟨C,CB,h⟩ := fld.diff A AB
+    · haveₛ⟨C,CB,h⟩ := fld.diff A AB
       exact ⟨C,CB,fun x hx => (h x).trans (and_iff_right hx)⟩
-    · obtain_dep ⟨C,CB,h⟩ := fld.diff A AB
+    · haveₛ⟨C,CB,h⟩ := fld.diff A AB
       exact (U₀.decides A C AB CB h).elim Or.inl fun CU =>
         .inr ⟨C,CU,fun x hx => (h x).trans (and_iff_right hx)⟩
 
@@ -93,7 +93,7 @@ theoremₛ rt_trace0_iff_l {X D t R B A} (ft : Fn0_d D X t) :
   · intro h
     refine ⟨fun s sa => ((h s).mp sa).1,fun s sd => ⟨?_,?_⟩⟩
     · intro sa
-      obtain_dep ⟨_,x,sx,xb⟩ := (h s).mp sa
+      haveₛ⟨_,x,sx,xb⟩ := (h s).mp sa
       chaseₛ
     · balance via [h]
 
@@ -104,12 +104,12 @@ theoremₛ rt_traces0_iff_l {Y X D t R S} (ft) :
   · intro h A
     refine ⟨fun a => (h.1 A a).imp fun _ h => ⟨h.1,(rt_trace0_iff_l Z ft).mp h.2⟩,?_⟩
     rintro ⟨B,b,trace⟩
-    obtain_dep ⟨C,cs,hc⟩ := h.2 B b
+    haveₛ⟨C,cs,hc⟩ := h.2 B b
     have tr := (rt_trace0_iff_l Z ft).mp hc
     exact (Z.1.eq_of_same_members C A (fun x => (tr x).trans (trace x).symm)) ▸ cs
   · intro h
     refine ⟨fun A a => ((h A).mp a).imp fun _ t => ⟨t.1,(rt_trace0_iff_l Z ft).mpr t.2⟩,fun B b => ?_⟩
-    obtain_dep ⟨A,trace⟩ := rt_trace_exists_l I Z D t R B
+    haveₛ⟨A,trace⟩ := rt_trace_exists_l I Z D t R B
     exact ⟨A,(h A).mpr ⟨B,b,trace⟩,(rt_trace0_iff_l Z ft).mpr trace⟩
 
 end YesMetaZFC.SetTheory.Internal

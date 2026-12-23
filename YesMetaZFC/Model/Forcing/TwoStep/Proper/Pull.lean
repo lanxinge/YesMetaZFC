@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Proper.Elementary.Inverse
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Density
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Decision
 /-! # 二步成员判定集的内部初等闭包
@@ -23,7 +24,7 @@ set_predicate Step_dec_d[M] / step_dec_m (B R z C S F D) in M :=
 
 theoremₛ step_dec_exists_l (hZF : M.Models ZF) (B R z C S F : M.Domain) :
     ∃ D, Step_dec_d M B R z C S F D := by
-  obtain_dep ⟨n, φ, ρ, hφ⟩ := defined_decide_l M hZF.1 (step_hits_defined_l M hZF.1 B R z F) C S C
+  haveₛ⟨n, φ, ρ, hφ⟩ := defined_decide_l M hZF.1 (step_hits_defined_l M hZF.1 B R z F) C S C
   obtainₛ D from ZF.separation_exists_d hZF φ ρ C
   exact ⟨D, fun x hx => ((hD x).mp hx).1, fun x hx => (hD x).trans ((and_iff_right hx).trans (hφ x))⟩
 
@@ -33,7 +34,7 @@ theoremₛ step_dec_dense_l {B R z C S F D} (L : Cond_order_d M C S C) (hC : ¬ 
   refine ⟨fun x hx => ⟨hD.1 x hx, fun he => hC (he ▸ hD.1 x hx)⟩,
     fun x hx hn => ?_⟩
   by_cases he : ∃ y, Below_d M C S C y x ∧ Step_hits_d M B R z F y
-  · obtain_dep ⟨y, hy, hh⟩ := he
+  · haveₛ⟨y, hy, hh⟩ := he
     balance [hD.2, hy.1]
   · exact ⟨x, below_refl_l L hx hn, (hD.2 x hx).mpr (Or.inr (fun y hy hh => he ⟨y, hy, hh⟩))⟩
 
@@ -148,11 +149,11 @@ theoremₛ two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, below_sat_l M hZF.1, entry_sat_l M hZF.1, kpair_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨a, ha, x, j, u, hxD, hxN, hjr, hjx, hja⟩ := generic_pick_l hZF hU ⟨5, φ, ρ, hφ⟩ hp (by
+  haveₛ⟨a, ha, x, j, u, hxD, hxN, hjr, hjx, hja⟩ := generic_pick_l hZF hU ⟨5, φ, ρ, hφ⟩ hp (by
     intro d hd
-    obtain_dep ⟨y, hyd, hyr⟩ := fillₛ two_step_lift_l via [hr.1]
-    obtain_dep ⟨x, hxD, hxN, j, hjy, hjx⟩ := hm.2.2 D hDN hD y (below_trans_l L hm.1 hyr hr)
-    obtain_dep ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjy.1
+    haveₛ⟨y, hyd, hyr⟩ := two_step_lift_l via [hr.1]
+    haveₛ⟨x, hxD, hxN, j, hjy, hjx⟩ := hm.2.2 D hDN hD y (below_trans_l L hm.1 hyr hr)
+    haveₛ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjy.1
     have had := ((two_step_le_l h hjy.1 hyr.1 hja hyd).mp hjy.2.2).1
     exact_pack ⟨a, had, x, j, u, hxD, hxN, below_trans_l L hr.1 hjy hyr, hjx, hja⟩)
   balance via []
@@ -164,7 +165,7 @@ theoremₛ two_step_hits_possible_l (h L)
     (hF : Qval_d M B R z U F Y) (hY : Dense_set_d E Q V Q Y) :
     ∃ y, Below_d M C S C y x ∧ Step_hits_d M B R z F y := by
   have hsN : Name_d M B s := ⟨W, ((two_step_mem_l h hxp).mp hx).1, h.closed⟩
-  obtain_dep ⟨a, hs⟩ := name_value_l (R := R) (z := z) (U := U) hsN
+  haveₛ⟨a, hs⟩ := name_value_l (R := R) (z := z) (U := U) hsN
   let ρ := stage_env_l M A T F s
   let η := stage_env_l E Q V Y a
   let φ := set! (s F D Q) ⟪⌜stage_dense_m⌝ₚ(Q, D, F, s)⟫
@@ -178,14 +179,14 @@ theoremₛ two_step_hits_possible_l (h L)
     intro t ht
     have htne : t ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ht.1)
     balance via [hY.2 t ht.1 htne]
-  obtain_dep ⟨c, hc, hforce⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr
+  haveₛ⟨c, hc, hforce⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr
     ((stage_dense_sat_l E (extension_ext_l O hZF hU) η _ _ _ _).mpr hd)
-  obtain_dep ⟨d, hdU, hdp, hdc⟩ := hU.directed p c hp hc
+  haveₛ⟨d, hdU, hdp, hdc⟩ := hU.directed p c hp hc
   have hd' := hU.proper d hdU
-  obtain_dep ⟨y, hyd, hyx⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hx hxp ⟨hd'.1, hd'.2, hdp⟩
+  haveₛ⟨y, hyd, hyx⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hx hxp ⟨hd'.1, hd'.2, hdp⟩
   have hforce' := (forces_regular_l O hZF φ ρ (fun t => qval_name_l (hρ t))).1 c d (hU.proper c hc).1
     ⟨hd'.1, hd'.2, hdc⟩ hforce
-  obtain_dep ⟨k, hky, hk⟩ := two_step_dense_l O hZF h L (qval_name_l hT) (qval_name_l hF)
+  haveₛ⟨k, hky, hk⟩ := two_step_dense_l O hZF h L (qval_name_l hT) (qval_name_l hF)
     hx hyx.1 hxp hyd hyx.2.2 hforce' y (below_refl_l L hyx.1 hyx.2.1)
   exact ⟨k, below_trans_l L hx hky hyx, hk⟩
 

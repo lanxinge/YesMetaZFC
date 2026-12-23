@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureComplementTree
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureComplementSound
 /-! # 原集中完备塔排斥实际互补枝 -/
@@ -23,8 +24,8 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
   intro h
   let kp := ZF.modelsKP Z
   have ow := hw.isOrdinal kp
-  obtain_dep ⟨K,_,nodes,path⟩ := rq_candidates_l Z hw words (P := P) (Q := Q) (D := T) (x := x)
-  obtain_dep ⟨N,fn,nb,complete⟩ := (rq_measured_candidates_l path).mp h
+  haveₛ⟨K,_,nodes,path⟩ := rq_candidates_l Z hw words (P := P) (Q := Q) (D := T) (x := x)
+  haveₛ⟨N,fn,nb,complete⟩ := (rq_measured_candidates_l path).mp h
   have cand := (path N fn).mp nb
   haveₛ tower := cand.tower_l via []
   let nf := fn0_function_l kp fn
@@ -32,9 +33,9 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
   let φ : BinarySchema 10 := {code := closedₛ set! (g n f x J e N b T Q P ω) ⟪
     ⌜rq_follow_row_m⌝ₚ(ω, P, Q, T, b, N, e, J, x, f, n, g)⟫}
   have sat n g : φ.denote ρ n g ↔ Rq_follow_row_d ω P Q T U_t N e J x f n g := readₛ rq_follow_row_sat_l Z.1 ..
-  obtain_dep ⟨S,F,fg,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
-    obtain_dep ⟨m,s,mw⟩ := hw.1.2 n nw
-    obtain_dep ⟨t,tf,cut,_⟩ := ds_prefix_l I Z hw nf mw
+  haveₛ⟨S,F,fg,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
+    haveₛ⟨m,s,mw⟩ := hw.1.2 n nw
+    haveₛ⟨t,tf,cut,_⟩ := ds_prefix_l I Z hw nf mw
     have tl := (words t).mpr ⟨m,mw,tf⟩
     have tn := (ds_restrict_iff_l I tf nf.1).mp cut
     have tc := ((nodes t).mp (nb t tl tn)).2
@@ -44,25 +45,25 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
     have ready : Rq_ready_d ω P Q T U_t e ω x t n U i :=
       ⟨iw,ti,m,mw,s,fn0_of_function_l kp tf,nU',tc⟩
     chaseₛ [ff] at i as ⟨a,_,ia⟩
-    obtain_dep ⟨c,X,G,δ,q,uc,code,aδ⟩ := checks.1 t n U i ready a ia
-    obtain_dep ⟨d,Y,H,γ,r,ud,code',_,_,quot⟩ := charts.at_l Z u_t cand nU nf.1.2
+    haveₛ⟨c,X,G,δ,q,uc,code,aδ⟩ := checks.1 t n U i ready a ia
+    haveₛ⟨d,Y,H,γ,r,ud,code',_,_,quot⟩ := charts.at_l Z u_t cand nU nf.1.2
     have eq := (fn0_function_l kp charts.function).1.2 U c d uc ud
     subst c
     have eδ := (code.unique_l code').2.2.1
     have ar : M.mem a γ := eδ ▸ aδ
-    obtain_dep ⟨g,_,ga⟩ := quot.onto a ar
+    haveₛ⟨g,_,ga⟩ := quot.onto a ar
     exact ⟨g,(sat n g).mpr ⟨t,i,U,a,ready,tn,nU,ia,(rq_label_value_l Z charts.function ud code').mpr ga⟩⟩)
   have row {n g} (ng : Rd_entry_d n g F) := (sat n g).mp (law n g ng)
   refine (Rq_desc_reps_d.not_complete_l Z CM
     (show Rq_desc_reps_d ω P θ N S F from ⟨fn0_of_function_l kp fg,?_,?_⟩) hw tower) complete
   · intro n g ng
-    obtain_dep ⟨t,i,U,a,ready,tn,nU,ia,ga⟩ := row ng
-    obtain_dep ⟨c,X,G,δ,q,uc,code,xx,_,quot⟩ := charts.at_l Z (fn.bound_l nU).2 cand nU nf.1.2
+    haveₛ⟨t,i,U,a,ready,tn,nU,ia,ga⟩ := row ng
+    haveₛ⟨c,X,G,δ,q,uc,code,xx,_,quot⟩ := charts.at_l Z (fn.bound_l nU).2 cand nU nf.1.2
     have gq := (rq_label_value_l Z charts.function uc code).mp ga
     exact ⟨X,xx,fn0_of_function_l kp ((quot.space g).mp (by chaseₛ [quot.function]))⟩
   · intro n m g g' s ng mg
-    obtain_dep ⟨t,i,U,a,ready,tn,nU,ia,ga⟩ := row ng
-    obtain_dep ⟨t',j,V,b,ready',tn',mV,jb,gb⟩ := row mg
+    haveₛ⟨t,i,U,a,ready,tn,nU,ia,ga⟩ := row ng
+    haveₛ⟨t',j,V,b,ready',tn',mV,jb,gb⟩ := row mg
     have ⟨_,_,l,lw,s₁,ft,_,_⟩ := ready
     have ⟨_,_,k,kw,s₂,ft',_,_⟩ := ready'
     have lm : M.MemberSubset l m := fun a al => by
@@ -75,11 +76,11 @@ theoremₛ Rq_checks_d.not_measured_l (CM : M.Models ZFC)
     have tt := ds_prefix_mono_l I tf tf'.1 ((ds_restrict_iff_l I tf nf.1).mpr tn)
       ((ds_restrict_iff_l I tf' nf.1).mpr tn') lk
     have ab := checks.2 t t' n m U V i j ready ready' s tt a b ia jb
-    obtain_dep ⟨c,X,G,δ,q,uc,code,xx,u,h⟩ := charts.at_l Z (fn.bound_l nU).2 cand nU nf.1.2
-    obtain_dep ⟨d,Y,H,γ,r,vd,code',yy,v,h'⟩ := charts.at_l Z (fn.bound_l mV).2 cand mV nf.1.2
+    haveₛ⟨c,X,G,δ,q,uc,code,xx,u,h⟩ := charts.at_l Z (fn.bound_l nU).2 cand nU nf.1.2
+    haveₛ⟨d,Y,H,γ,r,vd,code',yy,v,h'⟩ := charts.at_l Z (fn.bound_l mV).2 cand mV nf.1.2
     have gq := (rq_label_value_l Z charts.function uc code).mp ga
     have gr := (rq_label_value_l Z charts.function vd code').mp gb
-    obtain_dep ⟨B,bV,lower⟩ := (rq_chart_step_l Z cand.2 charts.function uc vd code code' nU mV xx yy
+    haveₛ⟨B,bV,lower⟩ := (rq_chart_step_l Z cand.2 charts.function uc vd code code' nU mV xx yy
       u.1 v.1 h h' gq gr (fun a an => (s a).mpr (.inl an))).mp ab
     balance via []
 
@@ -106,23 +107,23 @@ theoremₛ rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J}
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
   let φ : BinarySchema 1 := {code := closedₛ set! (δ U J) ⟪⌜rq_chart_ord_m⌝ₚ(J, U, δ)⟫}
   have sat U δ : φ.denote ρ U δ ↔ Rq_chart_ord_d J U δ := readₛ rq_chart_ord_sat_l Z.1 ..
-  obtain_dep ⟨C',D,df,law⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
+  haveₛ⟨C',D,df,law⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
     chaseₛ [charts.function] at U as ⟨c,_,uc⟩
-    obtain_dep ⟨n,X,G,δ,q,_,code,_,_,_⟩ := charts.row U c uc
+    haveₛ⟨n,X,G,δ,q,_,code,_,_,_⟩ := charts.row U c uc
     exact ⟨δ,(sat U δ).mpr ⟨c,X,G,q,uc,code⟩⟩)
   letₛ Λ := ⟪⋃((ranₛ(D) as E) ∪ {θ} as A)⟫ with un
   have ord : M.IsOrdinal Λ := Structure.IsOrdinal.of_union kp un (fun δ hd => by
     rcases (hA δ).mp hd with dE | eq
-    · obtain_dep ⟨U,ud⟩ := (hE δ).mp dE
-      obtain_dep ⟨c,X,G,q,uc,code⟩ := (sat U δ).mp (law U δ ud)
-      obtain_dep ⟨n,Y,H,γ,r,_,code',_,_,h⟩ := charts.row U c uc
+    · haveₛ⟨U,ud⟩ := (hE δ).mp dE
+      haveₛ⟨c,X,G,q,uc,code⟩ := (sat U δ).mp (law U δ ud)
+      haveₛ⟨n,Y,H,γ,r,_,code',_,_,h⟩ := charts.row U c uc
       exact (code.unique_l code').2.2.1.symm ▸ h.ordinal
     · exact eq.symm ▸ oθ)
   refine ⟨Λ,ord,fun a h => (un a).mpr ⟨θ,(hA θ).mpr (.inr rfl),h⟩,fun U a h => ?_⟩
-  obtain_dep ⟨c,X,G,δ,q,uc,code,aδ⟩ := h
+  haveₛ⟨c,X,G,δ,q,uc,code,aδ⟩ := h
   have u_t := (charts.function.bound_l uc).1
   chaseₛ [df] at U as ⟨γ,_,ug⟩
-  obtain_dep ⟨d,Y,H,r,ud,code'⟩ := (sat U γ).mp (law U γ ug)
+  haveₛ⟨d,Y,H,r,ud,code'⟩ := (sat U γ).mp (law U γ ug)
   have e := (fn0_function_l kp charts.function).1.2 U c d uc ud
   subst d
   exact (un a).mpr ⟨γ,(hA γ).mpr (.inl ((hE γ).mpr ⟨U,ug⟩)),(code.unique_l code').2.2.1 ▸ aδ⟩
@@ -146,22 +147,22 @@ theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
   let kp := ZF.modelsKP Z
 
   have rank {t a} (ta : Rd_entry_d t a A) : M.mem a Λ := by
-    obtain_dep ⟨⟨m,mw,ft⟩,_,v,vt⟩ := (d t).mp (labels.function.bound_l ta).1
+    haveₛ⟨⟨m,mw,ft⟩,_,v,vt⟩ := (d t).mp (labels.function.bound_l ta).1
     have tf := fn0_function_l kp ft
-    obtain_dep ⟨i,U,pr⟩ := tf.1.1 v vt
+    haveₛ⟨i,U,pr⟩ := tf.1.1 v vt
     have im := tf.input_mem_of_pairMember ⟨v,pr,vt⟩
-    obtain_dep ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
+    haveₛ⟨n,_,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
     chaseₛ [ft, s.predecessor_mem] at n as ⟨U,_,nU⟩
     balance [bound, labels.labels]
   have uniq {i a b} (ha : Rq_numbered_row_d e A i a) (hb : Rq_numbered_row_d e A i b) : a = b := by
-    obtain_dep ⟨t,ti,ta⟩ := ha
-    obtain_dep ⟨s,si,sb⟩ := hb
+    haveₛ⟨t,ti,ta⟩ := ha
+    haveₛ⟨s,si,sb⟩ := hb
     chaseₛ [labels]
   obtainₛ f, ff, read := ⟪i ∈ ω ↦ a ∈ Λ | Rq_numbered_fill_d(e, A, z, i, a)⟫ using I
   case total =>
     intro i iw
     by_cases h : ∃ a, Rq_numbered_row_d e A i a
-    · obtain_dep ⟨a,ia⟩ := h
+    · haveₛ⟨a,ia⟩ := h
       exact ⟨a,(.inl ia)⟩
     · exact ⟨z,(.inr ⟨rfl,h⟩)⟩
   case unique =>
@@ -178,14 +179,14 @@ theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
     exact ha.elim (fun ha => uniq hb ha ▸ tb) (fun h => (h.2 ⟨b,hb⟩).elim)
   have line {t n U i a} (r : Rq_ready_d ω P Q T U_t e ω x t n U i) (ia : Rd_entry_d i a f) :
       ∃ m, Fn0_d m U_t t ∧ M.SuccessorOf m n ∧ Rd_entry_d n U t ∧ Rd_entry_d t a A := by
-    obtain_dep ⟨iw,ti,m,mw,s,ft,nU,c⟩ := r
+    haveₛ⟨iw,ti,m,mw,s,ft,nU,c⟩ := r
     have ne : ∃ v, M.mem v t := nU.elim fun v h => ⟨v,h.2⟩
     exact ⟨m,ft,s,nU,label ti ((d t).mpr ⟨⟨m,mw,ft⟩,c,ne⟩) ia⟩
   refine ⟨f,fn0_of_function_l kp ff,?_,?_⟩
   · intro t n U i r a ia
     balance [labels.labels] via [line r ia]
   · intro t t' n m U V i j r r' s tt a b ia jb
-    obtain_dep ⟨l,ft,b₀,nU,ta⟩ := line r ia
+    haveₛ⟨l,ft,b₀,nU,ta⟩ := line r ia
     balance [labels.step, s.predecessor_mem] via [line r' jb]
 
 structure Rq_complement_budget_d (ω P U_t κ θ Λ J' : M.Domain) : Prop where
@@ -211,8 +212,7 @@ theoremₛ rq_checks_exact_l (CM) {ω P Q T U_t W τ κ Y H θ C J L e Λ x z}
   · rintro ⟨f,ff,checks⟩
     balance [checks.not_measured_l, pool.countably_complete_l, ei.1]
   · intro no
-    obtain_dep ⟨K₀,S,A,d,labels⟩ :=
-      (fillₛ rq_bad_candidate_labels_l via [])
+    haveₛ⟨K₀,S,A,d,labels⟩ := rq_bad_candidate_labels_l via []
     balance [rq_numbered_labels_l]
 
 /-- 原可数测度池为全部原树提供同一套地面编号、商表和互补节点公式。 -/
@@ -225,32 +225,32 @@ theoremₛ rq_measured_complements_l (CM) ..
       (∀ b, M.mem b R ↔ M.mem b H ∧ Rq_complement_node_d ω P Q T U_t e θ J Λ b) ∧
       ∀ x, Fn0_d ω ω x → (Tp_projection_d I ω ω Y H R x ↔ ¬ Td_measured_projection_d ω P Q T U_t x) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨L,words,e,ei⟩ := ZF.fseq_countable_space_l I Z hw small
+  haveₛ⟨L,words,e,ei⟩ := ZF.fseq_countable_space_l I Z hw small
   obtainₛ V, prod := ⟪U_t × P⟫ using I
-  obtain_dep ⟨B,bw⟩ := ZF.fseq_space_exists_l I Z hw V
+  haveₛ⟨B,bw⟩ := ZF.fseq_space_exists_l I Z hw V
   obtainₛ β from ZFC.cardinal_rep_l I CM B
-  obtain_dep ⟨g,gb⟩ := hβ.2.symm Z I
-  obtain_dep ⟨θ,card,κθ,βθ⟩ : ∃ θ, M.IsCardinal I θ ∧ M.mem κ θ ∧ M.mem β θ := by
+  haveₛ⟨g,gb⟩ := hβ.2.symm Z I
+  obtain ⟨θ,card,κθ,βθ⟩ : ∃ θ, M.IsCardinal I θ ∧ M.mem κ θ ∧ M.mem β θ := by
     rcases oκ.trichotomy Z.1 hβ.1.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp κ β) with eq | lt | gt
-    · obtain_dep ⟨θ,card,κθ⟩ := ZF.exists_cardinalAbove Z I oκ
+    · haveₛ⟨θ,card,κθ⟩ := ZF.exists_cardinalAbove Z I oκ
       exact ⟨θ,card,κθ,Z.1.eq_of_same_members κ β eq ▸ κθ⟩
-    · obtain_dep ⟨θ,card,βθ⟩ := ZF.exists_cardinalAbove Z I hβ.1.1
+    · haveₛ⟨θ,card,βθ⟩ := ZF.exists_cardinalAbove Z I hβ.1.1
       exact ⟨θ,card,card.1.transitive β βθ κ lt,βθ⟩
-    · obtain_dep ⟨θ,card,κθ⟩ := ZF.exists_cardinalAbove Z I oκ
+    · haveₛ⟨θ,card,κθ⟩ := ZF.exists_cardinalAbove Z I oκ
       exact ⟨θ,card,κθ,card.1.transitive κ κθ β gt⟩
   have bound : ¬ M.CardinalLessOrEqual I θ B := fun ⟨f,ff⟩ =>
     ZF.cardinal_not_le_member_l I Z card βθ (ZF.exists_compositionInjection Z I ff gb.1)
   have ne : ∃ z, M.mem z θ := ⟨κ,κθ⟩
   have oθ := card.1
   have meas := pool.countably_complete_l wκ
-  obtain_dep ⟨C,J,charts⟩ := fillₛ rq_pool_quotients_l via []
-  obtain_dep ⟨Λ,oΛ,sub,range⟩ := rq_label_alphabet_l Z CM oθ charts
+  haveₛ⟨C,J,charts⟩ := rq_pool_quotients_l via []
+  haveₛ⟨Λ,oΛ,sub,range⟩ := rq_label_alphabet_l Z CM oθ charts
   obtain ⟨z,zθ⟩ := ne
   obtainₛ Y, pair := ⟪ω × Λ⟫ using I
-  obtain_dep ⟨H,space⟩ := ZF.fseq_space_exists_l I Z hw Y
+  haveₛ⟨H,space⟩ := ZF.fseq_space_exists_l I Z hw Y
   refine_pack ⟨L,e,θ,C,J,Λ,Y,H,words,ei,⟨card,κθ,⟨V,B,β,prod,bw,βθ,g,gb.1⟩,sub,range⟩,
     charts,oΛ,pair,space,fun Q T => ?_⟩
-  obtain_dep ⟨R,tree,nodes,proj⟩ :=
+  haveₛ⟨R,tree,nodes,proj⟩ :=
     rq_complement_tree_l Z hw pair space (P := P) (Q := Q) (T := T) (U_t := U_t) (e := e) (θ := θ) (J := J)
   exact ⟨R,tree,nodes,fun x fx => (proj x fx).trans
       (rq_checks_exact_l Z CM hw small power size oκ τκ wκ pool prod bw oθ bound charts words ei (sub z zθ) range)⟩

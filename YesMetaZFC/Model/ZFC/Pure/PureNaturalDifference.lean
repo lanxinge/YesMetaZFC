@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.ZFC.Pure.PureFiniteUniverseStage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 截断自然减法的内部存在性
 
@@ -48,7 +49,7 @@ theoremₛ step_exists (hℳ) {current}
       · exact h
       · exact False.elim (hZero (extensionality hℳ current (zero hℳ)
           (fun member => iff_of_false (fun hMember => h ⟨member,hMember⟩) (zero_spec hℳ member))))
-    obtain_dep ⟨previous,hPrevious,hSuccessor⟩ := (omega_project hℳ).exists_predecessor_of_mem_of_nonempty (project_modelsZF hℳ) hCurrent hNonempty
+    haveₛ⟨previous,hPrevious,hSuccessor⟩ := (omega_project hℳ).exists_predecessor_of_mem_of_nonempty (project_modelsZF hℳ) hCurrent hNonempty
     have hEqual := _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ previous)
     exact ⟨previous,hPrevious,Or.inr ⟨previous,hEqual,rfl⟩,hEqual.symm ▸ union_successor hℳ hPrevious⟩
 
@@ -65,7 +66,7 @@ theoremₛ step_union (hℳ) {current next}
 theoremₛ union_step (hℳ) {current next}
     (hCurrent) (hUnion : PureSetIterations.Union current next) :
     membership ℳ next (omega hℳ) ∧ Step hℳ current next := by
-  obtain_dep ⟨previous,hPrevious,hStep,hPreviousUnion⟩ := step_exists hℳ hCurrent
+  haveₛ⟨previous,hPrevious,hStep,hPreviousUnion⟩ := step_exists hℳ hCurrent
   have hEqual := extensionality hℳ next previous (fun element => (hUnion element).trans (hPreviousUnion element).symm)
   balance [hEqual.symm]
 
@@ -93,7 +94,7 @@ noncomputable defₛ Iteration (hℳ) (left right sequence output : Carrier ℳ)
 theoremₛ iteration_exists (hℳ) {left right}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ)) :
     ∃ output sequence, membership ℳ output (omega hℳ) ∧ Iteration hℳ left right sequence output := by
-  obtain_dep ⟨whole,hWhole,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) left
+  haveₛ⟨whole,hWhole,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) left
   have hIteration := PureOmegaIteration.iterates_of_graph hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) hWhole
   have hNatural := iteration_natural hℳ hIteration hLeft
   have hWholeMap : PureMappingDefinitions.IsMapping ℳ whole (omega hℳ) (omega hℳ) := by
@@ -102,7 +103,7 @@ theoremₛ iteration_exists (hℳ) {left right}
     have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
       (((PureDifferenceStage.realizes hℳ).function .application (.cons whole (.cons input .nil)) _).mpr rfl)
     exact ⟨value hℳ whole input,hNatural input hInput,hValue⟩
-  obtain_dep ⟨sequence,hSequence⟩ := PureMappingOperations.exists_output hℳ .restriction (.cons whole (.cons (succ hℳ right) .nil))
+  haveₛ⟨sequence,hSequence⟩ := PureMappingOperations.exists_output hℳ .restriction (.cons whole (.cons (succ hℳ right) .nil))
   haveₛ hRestriction := PureMappingOperations.restriction_project via [hSequence]
   have hMap : PureMappingDefinitions.IsMapping ℳ sequence (succ hℳ right) (omega hℳ) := by
     exact PureMappingOperations.restriction_mapping hℳ sequence whole (omega hℳ) (omega hℳ) (succ hℳ right)
@@ -125,8 +126,8 @@ theoremₛ iteration_unique (hℳ) {left right first second outFirst outSecond}
     (hSecond : Iteration hℳ left right second outSecond) : outFirst = outSecond := by
   have hEqual := finite_recurrence_ext hℳ hRight hFirst.1 hSecond.1 (hFirst.2.1.trans hSecond.2.1.symm) (fun index hIndex hCurrent => by
     have hInput := (succ_spec hℳ right index).mpr (Or.inl hIndex)
-    obtain_dep ⟨vF,hVF,hPF⟩ := hFirst.1.2.2 index hInput
-    obtain_dep ⟨vS,hVS,hPS⟩ := hSecond.1.2.2 index hInput
+    haveₛ⟨vF,hVF,hPF⟩ := hFirst.1.2.2 index hInput
+    haveₛ⟨vS,hVS,hPS⟩ := hSecond.1.2.2 index hInput
     have hNaturalFirst := (hFirst.1.1.2 index vF _ hPF (application_member hℳ hFirst.1 hInput)) ▸ hVF
     have hNaturalSecond := (hSecond.1.1.2 index vS _ hPS (application_member hℳ hSecond.1 hInput)) ▸ hVS
     haveₛ hUF := step_union via [hFirst.2.2.1 index hIndex]
@@ -168,7 +169,7 @@ theoremₛ body_correct (hℳ left right output) :
 theoremₛ exists_body (hℳ) ..
     (hLeft hRight) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) := by
-  obtain_dep ⟨output,sequence,hOutput,hSequence⟩ := iteration_exists hℳ hLeft hRight
+  haveₛ⟨output,sequence,hOutput,hSequence⟩ := iteration_exists hℳ hLeft hRight
   exact ⟨output,(body_correct hℳ left right output).mpr ⟨⟨hLeft,hRight⟩,hOutput,sequence,hSequence⟩⟩
 
 theoremₛ functional (hℳ left right) :
@@ -176,7 +177,7 @@ theoremₛ functional (hℳ left right) :
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons left (.cons right .nil)))) → other = output := by
   refine_balance [PureRelationFunctions.totalized_functional]
   intro first second hFirst hSecond
-  obtain_dep ⟨⟨_,hRight⟩,_,firstSequence,hF⟩ := (body_correct hℳ left right first).mp hFirst
+  haveₛ⟨⟨_,hRight⟩,_,firstSequence,hF⟩ := (body_correct hℳ left right first).mp hFirst
   balance [iteration_unique] via [(body_correct hℳ left right second).mp hSecond]
 
 theoremₛ agrees (hℳ) ..

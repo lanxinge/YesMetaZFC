@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderMeasure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意有限个代表的公共坐标和 rudimentary 闭性
 -/
@@ -20,14 +21,14 @@ theoremₛ common_l {n} (v : Fin n → M.Domain) (vt : ∀ i, M.mem (v i) T) :
       ∀ i, Dj_realize_d F (f i) ξ (v i) := by
   induction n with
   | zero =>
-    obtain_dep ⟨ξ, xd⟩ := s.ne
+    haveₛ⟨ξ, xd⟩ := s.ne
     exact ⟨ξ, xd, Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
   | succ n ih =>
-    obtain_dep ⟨ξ, xd, f, fg, read⟩ := ih (fun i => v i.succ) (fun i => vt i.succ)
+    haveₛ⟨ξ, xd, f, fg, read⟩ := ih (fun i => v i.succ) (fun i => vt i.succ)
     obtainₛ y from s.onto_l Z (vt 0)
-    obtain_dep ⟨ζ, p, q, zd, xp, yq⟩ := s.joint xd y.index
-    obtain_dep ⟨g, gg, val, _⟩ := s.args_l Z (ρ := ⟨fun i => v i.succ, fun _ => ξ⟩) zd xd xp fg read
-    obtain_dep ⟨h, hg, _, rep⟩ := s.reindex_l Z zd y.index yq y.member hy
+    haveₛ⟨ζ, p, q, zd, xp, yq⟩ := s.joint xd y.index
+    haveₛ⟨g, gg, val, _⟩ := s.args_l Z (ρ := ⟨fun i => v i.succ, fun _ => ξ⟩) zd xd xp fg read
+    haveₛ⟨h, hg, _, rep⟩ := s.reindex_l Z zd y.index yq y.member hy
     refine ⟨ζ, zd, Fin.cases h g, Fin.cases hg gg, ?_⟩
     intro i
     induction i using Fin.cases with
@@ -48,19 +49,19 @@ include pres pool choice
 theoremₛ total_l {n} (φ : Delta0UnarySchema n)
     (total : ∀ ρ : Env M n, (∀ i, M.mem (ρ.bound i) L) → ∃ x, M.mem x L ∧ φ.denote ρ x)
     (η : Env M n) (inside : ∀ i, M.mem (η.bound i) T) : ∃ x, M.mem x T ∧ φ.denote η x := by
-  obtain_dep ⟨ξ, xd, f, fg, val⟩ := fillₛ s.common_l via [Z]
+  haveₛ⟨ξ, xd, f, fg, val⟩ := s.common_l via [Z]
   obtain ⟨base, level, cd, cw, _, ran⟩ := pres.base_l Z
-  obtain_dep ⟨g, gg, all⟩ := base.select_l Z level cd cw ran pool f fg
+  haveₛ⟨g, gg, all⟩ := base.select_l Z level cd cw ran pool f fg
     pool.1.1 (fun _ h => h) φ
     (fun i _ x _ _ par => total ⟨x, fun _ => i⟩ (fun t => (base.inject_l Z).1.input_mem_of_pairMember (par t)))
-  obtain_dep ⟨x, xt, gx⟩ := s.value_l Z ⟨g, ξ, gg, xd⟩
+  haveₛ⟨x, xt, gx⟩ := s.value_l Z ⟨g, ξ, gg, xd⟩
   have test := s.los_l Z choice φ.delta0 φ.code.closed ξ xd (Fin.cases g f) (Fin.cases gg fg) (η.push x) (by
     intro r
     induction r using Fin.cases with
     | zero => exact gx
     | succ r => simpa only [Fin.cases_succ, Env.push, fin_cases_succ] using val r)
-  obtain_dep ⟨i, ik, hi⟩ := s.realize_l Z (s.principal_l Z xd) test
-  obtain_dep ⟨e, he, sat⟩ := all i ik
+  haveₛ⟨i, ik, hi⟩ := s.realize_l Z (s.principal_l Z xd) test
+  haveₛ⟨e, he, sat⟩ := all i ik
   exact ⟨x, xt, (UnarySchema.denote_iff ..).mpr ((hi e he).mp sat)⟩
 
 theoremₛ rud_l : Rd_closed_d T := by
@@ -73,9 +74,9 @@ theoremₛ rud_l : Rd_closed_d T := by
     simp only [schema_read, φ, rd_graph_sat_l k]
     rfl
   let η := envₛ[a, b, c]
-  obtain_dep ⟨y, yt, val⟩ := s.total_l Z pres pool choice φ (by
+  haveₛ⟨y, yt, val⟩ := s.total_l Z pres pool choice φ (by
     intro ρ low
-    obtain_dep ⟨y, yl, ry⟩ := (base.closed_l Z).exists_l k r (low 0) (low 1) (low 2)
+    haveₛ⟨y, yl, ry⟩ := (base.closed_l Z).exists_l k r (low 0) (low 1) (low 2)
     balance via []) η (by rowₛ)
   exact rd_fun_unique_l Z.1 ((read η y).mp val) f ▸ yt
 

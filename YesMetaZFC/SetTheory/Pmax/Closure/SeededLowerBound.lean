@@ -19,24 +19,24 @@ theoremₛ cl_limit_record_seed_image_l {ω Ω z p β b δ s U A f : M.Domain}
     (succ : M.SuccessorOf s δ) (sb : M.mem s β) (sU : Rd_entry_d s U (v 5)) (aU : M.mem A U)
     (zf : It_map_d (v 4) z δ f) (kf : Rd_entry_d (v 7) δ f) :
     ∃ g B, It_map_d (v 4) δ β g ∧ Rd_entry_d A B g ∧ M.mem δ B := by
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨hist,len,tip,_,last,_,_,_,_,_⟩ := cl_limit_record_read_l Z hw P root record
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨hist,len,tip,_,last,_,_,_,_,_⟩ := cl_limit_record_read_l Z hw P root record
   have ob := hist.diagram.order.ordinal.mem len.predecessor_mem
   have sα := (len s).mpr (.inl sb)
   have dα := (len δ).mpr (.inl (ob.transitive s sb δ succ.predecessor_mem))
-  obtain_dep ⟨c,D,R,dc,trD,src⟩ := hist.rows δ dα
-  obtain_dep ⟨d,Y,T,sd,trY,dst⟩ := hist.rows s sα
+  haveₛ⟨c,D,R,dc,trD,src⟩ := hist.rows δ dα
+  haveₛ⟨d,Y,T,sd,trY,dst⟩ := hist.rows s sα
   haveₛ rootMap := hist.diagram.elementary via [hist.first, P.src.1, src.1]
   have kδ : Rd_entry_d P.k.val δ f := cl_limit_record_root_height_l Z P record ▸ kf
-  obtain_dep ⟨ν,J,P₀,kν,aJ,_,row⟩ := fillₛ root.image_l via []
+  haveₛ⟨ν,J,P₀,kν,aJ,_,row⟩ := root.image_l via []
   have eqν := rootMap.1.1.1.2 _ _ _ kν kδ
   subst ν
-  obtain_dep ⟨V,sV,step⟩ := hist.steps.2 s δ sα succ
+  haveₛ⟨V,sV,step⟩ := hist.steps.2 s δ sα succ
   have eqU := hist.steps.1.2 s V U sV sU
   subst V
   obtain ⟨g₀,sg₀⟩ := hist.leg_l Z sα (.inr succ.predecessor_mem)
   haveₛ actual := step via [src.1, dst.1]
-  obtain_dep ⟨η,dη,dlt,_,ultra,seed⟩ := co_succ_seed_l Z hw trD src row.kp row.kappa_mem
+  haveₛ⟨η,dη,dlt,_,ultra,seed⟩ := co_succ_seed_l Z hw trD src row.kp row.kappa_mem
     row.power_mem row.ideal_mem row.limit row.theory row.power row.bounded row.ideal row.normal trY dst actual
   haveₛ em := hist.diagram.elementary via [src.1, dst.1]
   chaseₛ [em.1, (trD P₀ row.power_mem A (ultra A aU))] at A as ⟨A₀,aY,img⟩
@@ -44,14 +44,14 @@ theoremₛ cl_limit_record_seed_image_l {ω Ω z p β b δ s U A f : M.Domain}
   have zδ := hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zf)
   have zs : M.mem z s := zδ.elim (fun eq => eq.symm ▸ succ.predecessor_mem)
     ((ob.mem sb).transitive δ succ.predecessor_mem z)
-  obtain_dep ⟨j,zj⟩ := hist.leg_l Z sα (.inr zs)
+  haveₛ⟨j,zj⟩ := hist.leg_l Z sα (.inr zs)
   haveₛ kη := hist.diagram.comp .. zf sg₀ zj P.k.val δ η kδ dη
-  obtain_dep ⟨r,sr⟩ := hist.leg_l Z len.predecessor_mem (.inr sb)
+  haveₛ⟨r,sr⟩ := hist.leg_l Z len.predecessor_mem (.inr sb)
   have fixed := co_history_tail_fixed_l Z wf hw zero hist.diagram hist.linear hist.steps hist.limits
     (fun _ _ t => hist.model_l Z t) root hist.first sd dst trY zj kη β len.predecessor_mem (.inr sb) r sr δ dlt
   haveₛ tail := hist.diagram.elementary via [dst.1, last.1]
   chaseₛ [tail.1] at A₀ as ⟨B,_,AB⟩
-  obtain_dep ⟨g,dg⟩ := hist.leg_l Z len.predecessor_mem (.inr (ob.transitive s sb δ succ.predecessor_mem))
+  haveₛ⟨g,dg⟩ := hist.leg_l Z len.predecessor_mem (.inr (ob.transitive s sb δ succ.predecessor_mem))
   exact ⟨g,B,dg,hist.diagram.comp δ s β g₀ r g sg₀ sr dg A A₀ B img AB,
     (Smap_d.member_l I Z hw dst last tail fixed AB).mp dA⟩
 
@@ -73,31 +73,30 @@ theoremₛ Cl_limit_row_table_d.seeded_lower_bound_code_l
             Cl_limit_record_d ω z δ a p v → Cl_limit_record_d ω z P'.k.val P'.a.val p w →
             ∃ s U, M.SuccessorOf s δ ∧ M.mem s P'.k.val ∧ Rd_entry_d s U (w 5) ∧ M.mem A U ∧
               It_map_d (w 4) z δ (v 14) ∧ Rd_entry_d (w 7) δ (v 14) := by
-  obtain_dep ⟨β,b,F₁,N₁,J₁,V₁,g,d,f₀,f₁,r,D,T,k,_,next,inj,tag,index,bin,iso,seed⟩ :=
-    (fillₛ h.seeded_real_l via [])
+  haveₛ⟨β,b,F₁,N₁,J₁,V₁,g,d,f₀,f₁,r,D,T,k,_,next,inj,tag,index,bin,iso,seed⟩ := h.seeded_real_l via []
   have roots j p (jp : Rd_entry_d j p E) : Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
     have jw := (dom j).mpr ⟨p,jp⟩
-    obtain_dep ⟨Y,jY⟩ := (next.models.2 j).mp jw
-    obtain_dep ⟨L,jL⟩ := (next.ideals.2 j).mp jw
-    obtain_dep ⟨p',Q,_,_,jp',_⟩ := next.row j Y L jY jL
+    haveₛ⟨Y,jY⟩ := (next.models.2 j).mp jw
+    haveₛ⟨L,jL⟩ := (next.ideals.2 j).mp jw
+    haveₛ⟨p',Q,_,_,jp',_⟩ := next.row j Y L jY jL
     exact ⟨chain.2 j p' p jp' jp ▸ Q⟩
   refine ⟨r,bin,fun q P rP => ?_⟩
-  obtain_dep ⟨_,count,own,βκ,initial⟩ := fillₛ next.decode_condition_l via []
+  haveₛ⟨_,count,own,βκ,initial⟩ := next.decode_condition_l via []
   let W := smdl_structure_l I (R := P.R) P.src.1.2.1
   let v : Fin 10 → W.Domain := fun j => ⟨_,own j⟩
   have eq : v 0 = P.w := Subtype.ext P.omega_eq.symm
   have rows : Cl_countable_rows_native_d P.kpD P.w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) :=
     eq ▸ initial
-  obtain_dep ⟨A₀,_,S,prod,_,fn,genuine,disjoint⟩ := P.ulam_l Z hw
-  obtain_dep ⟨F₀,r₀,s₀,v₀,u₀,tape,atZero,slots⟩ :=
+  haveₛ⟨A₀,_,S,prod,_,fn,genuine,disjoint⟩ := P.ulam_l Z hw
+  haveₛ⟨F₀,r₀,s₀,v₀,u₀,tape,atZero,slots⟩ :=
     P.scheduled_tape_l CM P.omega_eq (show (v 1).val = z from rfl) wf hw zero hΩ chain roots βκ rows disjoint
-  obtain_dep ⟨T₀,Q₀,G₀,H₀,As,L₀,U₀,C₀,D₀,B,b₀,A₁,N₂,J₂,V₂,last⟩ :=
+  haveₛ⟨T₀,Q₀,G₀,H₀,As,L₀,U₀,C₀,D₀,B,b₀,A₁,N₂,J₂,V₂,last⟩ :=
     P.tape_terminal_l CM P.omega_eq (show (v 1).val = z from rfl) wf hw zero hΩ chain roots tape
   have keep : Cl_archive_prefix_d ω z β b P.k.val b₀.val E := by
     haveₛ kept := last.tape_archive_prefix_l via []
     change Cl_archive_prefix_d P.w.val z β b P.k.val b₀.val E at kept
     exact Eq.mp (congrArg (fun w => Cl_archive_prefix_d w z β b P.k.val b₀.val E) P.omega_eq) kept
-  obtain_dep ⟨q',P',eD,eK,eJ,ea,lower⟩ := last.lower_bound_l CM P.omega_eq
+  haveₛ⟨q',P',eD,eK,eJ,ea,lower⟩ := last.lower_bound_l CM P.omega_eq
     (show (v 1).val = z from rfl) wf hw chain dom roots count tape prod (fn0_function_l P.kpD fn).2.1
     (fun p A pa => (genuine p A pa).1)
   refine_pack ⟨q',P',eD,eK,eJ,lower,?_⟩
@@ -105,17 +104,17 @@ theoremₛ Cl_limit_row_table_d.seeded_lower_bound_code_l
   have iw := (dom i).mpr ⟨p,ip⟩
   obtain ⟨Y₁,iY₁⟩ := (next.models.2 i).mp iw
   obtain ⟨L₁,iL₁⟩ := (next.ideals.2 i).mp iw
-  obtain_dep ⟨p',Q,_,u,ip',_,_,early,_,_⟩ := next.row i Y₁ L₁ iY₁ iL₁
+  haveₛ⟨p',Q,_,u,ip',_,_,early,_,_⟩ := next.row i Y₁ L₁ iY₁ iL₁
   have pp := chain.2 i p' p ip' ip
   subst p'
-  obtain_dep ⟨s,U,succ,sβ,sU,aU,zf,kf⟩ := fillₛ seed via []
+  haveₛ⟨s,U,succ,sβ,sU,aU,zf,kf⟩ := seed via []
   have late : Cl_limit_record_d ω z P.k.val b₀.val p w := by simpa only [eK,ea] using record
   have head := keep i p iw ip u w early late s sβ
   have βk : M.mem β P.k.val := (smem_member_l I P.src.1 P.src.2 (v 2) P.k).mp βκ
   have sk := (cl_condition_height_l Z P).2.2.1.transitive β βk s sβ
   have r₇ := (cl_limit_record_root_height_l Z Q early).trans (cl_limit_record_root_height_l Z Q late).symm
-  obtain_dep ⟨_,base⟩ := Q.row_l Z wf hw
-  obtain_dep ⟨hist,len,_,_,_,_,_,_,_,_⟩ := cl_limit_record_read_l Z hw Q base early
+  haveₛ⟨_,base⟩ := Q.row_l Z wf hw
+  haveₛ⟨hist,len,_,_,_,_,_,_,_,_⟩ := cl_limit_record_read_l Z hw Q base early
   have δβ := (hist.diagram.order.ordinal.mem len.predecessor_mem).transitive s sβ δ succ.predecessor_mem
   have forward := hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zf)
   exact_pack ⟨s,U,succ,eK.symm ▸ sk,(head.filter U).mp sU,aU,
@@ -135,22 +134,22 @@ theoremₛ Cl_limit_row_table_d.seeded_lower_bound_lr_l
         Cl_limit_record_d ω z δ a p v → Cl_limit_record_d ω z P.k.val P.a.val p w →
         ∃ s U, M.SuccessorOf s δ ∧ M.mem s P.k.val ∧ Rd_entry_d s U (w 5) ∧ M.mem A U ∧
           It_map_d (w 4) z δ (v 14) ∧ Rd_entry_d (w 7) δ (v 14) := by
-  obtain_dep ⟨r,bin,read⟩ := fillₛ h.seeded_lower_bound_code_l via []
-  obtain_dep ⟨_,Q,_,_,_,_⟩ := h.row i Y L iy iL
+  haveₛ⟨r,bin,read⟩ := h.seeded_lower_bound_code_l via []
+  haveₛ⟨_,Q,_,_,_,_⟩ := h.row i Y L iy iL
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have lim := co_hartogs_omega_limit_l K hw hΩ
   obtainₛ H from ZF.h_exists_l I Z (hΩ.isCardinal Z I)
   have wH := ZF.h_ordinal_l I Z lim hH wΩ
   have rH := kq_function_hmem_l Z hw lim wΩ hH wH wH (fn0_function_l K bin.1)
   have aH := ZF.h_ordinal_l I Z lim hH aΩ
-  obtain_dep ⟨s,rs⟩ := (I).total r α
+  haveₛ⟨s,rs⟩ := (I).total r α
   have small := (hH s).mp (ZF.h_kpair_limit_l Z hw lim wΩ hH rH aH rs)
-  obtain_dep ⟨q,P,owned,_⟩ := fillₛ co_prepared_counted_in_l via [Q]
-  obtain_dep ⟨u,us,ru⟩ := (kpair_union_l M rs r).mpr (.inl rfl)
-  obtain_dep ⟨v,vs,av⟩ := (kpair_union_l M rs α).mpr (.inr rfl)
+  haveₛ⟨q,P,owned,_⟩ := co_prepared_counted_in_l via [Q]
+  haveₛ⟨u,us,ru⟩ := (kpair_union_l M rs r).mpr (.inl rfl)
+  haveₛ⟨v,vs,av⟩ := (kpair_union_l M rs α).mpr (.inr rfl)
   have rP := ((owned.transitive_l us).transitive_l ru).mem_l P.transitive
   have high := co_counted_below_height_l CM P (hΩ.1.mem aΩ) ((owned.transitive_l vs).transitive_l av)
-  obtain_dep ⟨q',P',_,eK,_,lower,seed⟩ := read q P rP
+  haveₛ⟨q',P',_,eK,_,lower,seed⟩ := read q P rP
   exact ⟨q',P',eK.symm ▸ high,lower,seed⟩
 
 /-- 实际带种子的严格下界直接提供有限反射公式的全部证书。 -/
@@ -159,23 +158,23 @@ theoremₛ Cl_limit_row_table_d.limit_step_data_lr_l
     (h wf hw zero hΩ hΛ wΛ cof Λm meas baire tc chain dom iy iL ay pos aΩ) (ip : Rd_entry_d i p E) {v : Fin 19 → M.Domain} (prior : Cl_limit_record_d ω z δ a p v) :
     ∃ q, ∃ P : Co_pmax_condition_d Z ω Ω z q,
       Cl_limit_step_data_d ω z α E p δ A (v 14) q P.D P.J.val P.a.val P.k.val := by
-  obtain_dep ⟨q,P,high,lower,seed⟩ := fillₛ h.seeded_lower_bound_lr_l via []
+  haveₛ⟨q,P,high,lower,seed⟩ := h.seeded_lower_bound_lr_l via []
   have archives j r (jr : Rd_entry_d j r E) : Kh_counted_in_d P.D ω r ∧
       Cl_saved_archive_d P.D ω z P.k.val P.a.val P.J.val r := by
     have jw := (dom j).mpr ⟨r,jr⟩
-    obtain_dep ⟨Y,jY⟩ := (h.models.2 j).mp jw
-    obtain_dep ⟨L,jL⟩ := (h.ideals.2 j).mp jw
-    obtain_dep ⟨r',Q,_,_,jr',_⟩ := h.row j Y L jY jL
+    haveₛ⟨Y,jY⟩ := (h.models.2 j).mp jw
+    haveₛ⟨L,jL⟩ := (h.ideals.2 j).mp jw
+    haveₛ⟨r',Q,_,_,jr',_⟩ := h.row j Y L jY jL
     have eq := chain.2 j r' r jr' jr
     subst r'
     balance via [lower j r jr Q]
   refine_pack ⟨q,P,P.code,cl_condition_height_l Z P,high,?_,?_⟩
   · intro j jw
-    obtain_dep ⟨r,jr⟩ := (dom j).mp jw
+    haveₛ⟨r,jr⟩ := (dom j).mp jw
     have a := archives j r jr
     exact ⟨r,a.1.mem_l P.transitive,jr,a⟩
-  · obtain_dep ⟨w,own,record,ideal⟩ := (archives i p ip).2
-    obtain_dep ⟨s, U, succ, sk, sU, aU, ⟨k,zt,kf'⟩, kf⟩ := fillₛ seed via []
+  · haveₛ⟨w,own,record,ideal⟩ := (archives i p ip).2
+    haveₛ⟨s, U, succ, sk, sU, aU, ⟨k,zt,kf'⟩, kf⟩ := seed via []
     exact_pack ⟨s,sk,succ,w,own,record,ideal,U,(rd_entry_transitive_l P.transitive (own 5) sU).2,sU,aU,
       (rd_entry_transitive_l P.transitive (own 4) kf').2,⟨k,zt,kf'⟩,kf⟩
 

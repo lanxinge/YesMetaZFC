@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpPullback
 import YesMetaZFC.SetTheory.InnerModel.Relative.RealTemplateSet
 import YesMetaZFC.SetTheory.InnerModel.Relative.AnalyticDiagonal
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureCommonTests
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableTemplateFamily
 /-! # 同一真值树的全部有限秩任务组成实际可数族 -/
@@ -55,20 +56,20 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
     code := closedₛ cr_task_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
       (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 1) .newest }
   have sat c p : φ.denote ρ c p ↔ Cr_task_pair_d Z ω B L F H Q T S o d n E D c p := readₛ cr_task_pair_sat_l Z ..
-  obtain_dep ⟨J,fJ,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := X) (Y := B') (fun c cX => by
+  haveₛ⟨J,fJ,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := X) (Y := B') (fun c cX => by
     obtainₛ e, ec := ⟪{c}⟫
-    obtain_dep ⟨f,ff,read,lip⟩ := rc_task_map_l Z ba r ow zero cX sd ec idx
-    obtain_dep ⟨h,hm,eval⟩ := pf_map_exists_l Z ba words ff (fun x x' y y' n xy x'y' => lip x x' y y' xy x'y' n)
-    obtain_dep ⟨V,tr,pull⟩ := tp_prefix_pull_l Z hm words space pos
-    obtain_dep ⟨U,sr,pull'⟩ := tp_prefix_pull_l Z hm words space neg
-    obtain_dep ⟨p,vp⟩ := I.total V U
+    haveₛ⟨f,ff,read,lip⟩ := rc_task_map_l Z ba r ow zero cX sd ec idx
+    haveₛ⟨h,hm,eval⟩ := pf_map_exists_l Z ba words ff (fun x x' y y' n xy x'y' => lip x x' y y' xy x'y' n)
+    haveₛ⟨V,tr,pull⟩ := tp_prefix_pull_l Z hm words space pos
+    haveₛ⟨U,sr,pull'⟩ := tp_prefix_pull_l Z hm words space neg
+    haveₛ⟨p,vp⟩ := I.total V U
     exact ⟨p,(prod p).mpr ⟨V,(hA V).mpr tr.1,U,(hA U).mpr sr.1,vp⟩,(sat c p).mpr
       ⟨V,U,e,f,h,vp,ec,fn0_of_function_l kp ff,fun x y => (read x y).trans (and_congr_right fun _ =>
         (rc_map_code_iff_l Z idx.slots).symm),⟨fn0_of_function_l kp hm.function,hm.length,hm.mono⟩,
           eval,tr,sr,pull,pull'⟩⟩)
-  obtain_dep ⟨g,left⟩ := tp_left_l I Z prod
-  obtain_dep ⟨J₀,f₀,left₀⟩ := ZF.fseq_compose_l I Z left.1 fJ
-  obtain_dep ⟨J₁,f₁,right₁⟩ := tp_right_l I Z prod fJ
+  haveₛ⟨g,left⟩ := tp_left_l I Z prod
+  haveₛ⟨J₀,f₀,left₀⟩ := ZF.fseq_compose_l I Z left.1 fJ
+  haveₛ⟨J₁,f₁,right₁⟩ := tp_right_l I Z prod fJ
   letₛ W := ⟪(ranₛ(J₀) as W₀) ∪ (ranₛ(J₁) as W₁)⟫ with un
   have bound : M.CardinalLessOrEqual I X ω := ⟨E,idx.fixed⟩
   have small {J W} (fn : M.IsSetFunctionFromTo I J X A) (ran : M.IsRangeOf I W J) : M.CardinalLessOrEqual I W ω := by
@@ -84,20 +85,20 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
   refine ⟨W,ZF.countable_union_two_l I Z ba.1 (small f₀ hW₀) (small f₁ hW₁) un,?_,?_⟩
   · intro u hu
     rcases (un u).mp hu with left | right
-    · obtain_dep ⟨c,cu⟩ := (hW₀ u).mp left
+    · haveₛ⟨c,cu⟩ := (hW₀ u).mp left
       chaseₛ [fJ] at c as ⟨p,_,cp⟩
-      obtain_dep ⟨V,U,e,f,h,vu,_,_,_,pf,_,tree,_,pull,_⟩ := pick c p cp
+      haveₛ⟨V,U,e,f,h,vu,_,_,_,pf,_,tree,_,pull,_⟩ := pick c p cp
       have eq := f₀.1.2 c V u (legs cp vu).1 cu
       exact ⟨h,pref pf,eq ▸ tree,.inl (eq ▸ pull)⟩
-    · obtain_dep ⟨c,cu⟩ := (hW₁ u).mp right
+    · haveₛ⟨c,cu⟩ := (hW₁ u).mp right
       chaseₛ [fJ] at c as ⟨p,_,cp⟩
-      obtain_dep ⟨V,U,e,f,h,vu,_,_,_,pf,_,_,tree,_,pull⟩ := pick c p cp
+      haveₛ⟨V,U,e,f,h,vu,_,_,_,pf,_,_,tree,_,pull⟩ := pick c p cp
       have eq := f₁.1.2 c U u (legs cp vu).2 cu
       exact ⟨h,pref pf,eq ▸ tree,.inr (eq ▸ pull)⟩
   · intro c cx
     chaseₛ [fJ] at c as ⟨p,_,cp⟩
-    obtain_dep ⟨V,U,e,f,h,vu,ec,ff,read,pf,eval,tv,tu,vT,uS⟩ := pick c p cp
-    obtain_dep ⟨cv,cu⟩ := legs cp vu
+    haveₛ⟨V,U,e,f,h,vu,ec,ff,read,pf,eval,tv,tu,vT,uS⟩ := pick c p cp
+    haveₛ⟨cv,cu⟩ := legs cp vu
     exact_pack ⟨V,U,e,f,h,(un V).mpr (.inl ((hW₀ V).mpr ⟨c,cv⟩)),(un U).mpr (.inr ((hW₁ U).mpr ⟨c,cu⟩)),
       ec,fn0_function_l kp ff,fun x y => (read x y).trans (and_congr_right fun _ => rc_map_code_iff_l Z idx.slots),
       pref pf,eval,tv,tu,vT,uS⟩
@@ -159,26 +160,26 @@ theoremₛ cr_lr_template_trees_l {ω η o κ δ ζ m β}
               (Tp_projection_d I ω ω Y F W b ↔ ¬ Rt_truth_d A B φ v) ∧
               (Td_measured_projection_d ω H Y V U b ↔ Rt_truth_d A B φ v) ∧
               (Td_measured_projection_d ω H Y W U b ↔ ¬ Rt_truth_d A B φ v) := by
-  obtain_dep ⟨B,K,P,τ,χ,H,Y,F,L,T,S,U,ba,tc,pow,card,bound,pair,space,words,tree,tree',small,pool,high,repr⟩ :=
-    (fillₛ cr_lr_measured_trees_l via [])
-  obtain_dep ⟨L₀,J,E,finite,cnt,np,hE,eB,no⟩ := lr_nonanalytic_diagonal_l Z ba tc
+  haveₛ⟨B,K,P,τ,χ,H,Y,F,L,T,S,U,ba,tc,pow,card,bound,pair,space,words,tree,tree',small,pool,high,repr⟩ :=
+    cr_lr_measured_trees_l via []
+  haveₛ⟨L₀,J,E,finite,cnt,np,hE,eB,no⟩ := lr_nonanalytic_diagonal_l Z ba tc
   have eq := Z.1.eq_of_same_members L₀ L fun x => (finite x).trans (words x).symm
   subst L₀
   have complete : Rq_complete_pool_d ω H β U := fun V hv => by
-    obtain_dep ⟨n,X,nw,fn,u,c⟩ := high V hv
+    haveₛ⟨n,X,nw,fn,u,c⟩ := high V hv
     exact_pack ⟨n,X,nw,(rq_words_l Z).mpr fn,u,c⟩
   refine_pack ⟨B,K,P,τ,χ,H,Y,F,L,T,S,U,E,J,ba,tc,pow,card,bound,pair,space,words,tree,tree',small,pool,high,
     complete,cnt,np,hE,eB,no,?_⟩
   intro A hA aB
-  obtain_dep ⟨D,hD,sub,codes⟩ := rt_query_set_l CM ba tc hA
-  obtain_dep ⟨g,T',S',map,tr,sr,pull,pull',truth⟩ := repr D sub hD
-  obtain_dep ⟨_,Tₐ,Sₐ,_,ta,sa,_,_,readA⟩ := repr A aB hA
+  haveₛ⟨D,hD,sub,codes⟩ := rt_query_set_l CM ba tc hA
+  haveₛ⟨g,T',S',map,tr,sr,pull,pull',truth⟩ := repr D sub hD
+  haveₛ⟨_,Tₐ,Sₐ,_,ta,sa,_,_,readA⟩ := repr A aB hA
   let kp := ZF.modelsKP Z
   have data := codes
-  obtain_dep ⟨V₀,o₀,d₀,n₀,E₀,G₀,r₀,wo₀,empty₀,sd₀,index₀,templates⟩ := data
-  obtain_dep ⟨C₀,cC,all,select⟩ := cr_task_family_l CM ba r₀ wo₀ empty₀ sd₀ index₀ words space tr sr
+  haveₛ⟨V₀,o₀,d₀,n₀,E₀,G₀,r₀,wo₀,empty₀,sd₀,index₀,templates⟩ := data
+  haveₛ⟨C₀,cC,all,select⟩ := cr_task_family_l CM ba r₀ wo₀ empty₀ sd₀ index₀ words space tr sr
   let v : Fin 2 → M.Domain := Fin.cases Tₐ (fun _ => Sₐ)
-  obtain_dep ⟨X,fin,read⟩ := ZF.finite_params_l I Z hw v
+  haveₛ⟨X,fin,read⟩ := ZF.finite_params_l I Z hw v
   obtainₛ C, join := ⟪C₀ ∪ X⟫
   have into x (hx : M.mem x C₀) : M.mem x C := (join x).mpr (.inl hx)
   have add i : M.mem (v i) C := (join _).mpr (.inr ((read _).mpr ⟨i,rfl⟩))
@@ -192,11 +193,11 @@ theoremₛ cr_lr_template_trees_l {ω η o κ δ ζ m β}
     add 0,add 1,exactA,comp,?_⟩
   · intro V vC
     rcases (join V).mp vC with h | h
-    · obtain_dep ⟨h,hm,vt,side⟩ := all V h
+    · haveₛ⟨h,hm,vt,side⟩ := all V h
       refine ⟨vt,fun x hx => ?_⟩
       have fx := fn0_of_function_l kp (hx.elim fun _ h => h.2.2.1)
-      obtain_dep ⟨y,fy,eval⟩ := hm.eval_exists_l Z hw words fx
-      obtain_dep ⟨tp,tn,mp,mn⟩ := truth y fy
+      haveₛ⟨y,fy,eval⟩ := hm.eval_exists_l Z hw words fx
+      haveₛ⟨tp,tn,mp,mn⟩ := truth y fy
       rcases side with a | b
       · exact (a.measured_l Z hm hw words space pair fx fy eval).mpr
           (mp.mpr (tp.mp ((a.projection_l Z hm hw words space pair fx fy eval).mp hx)))
@@ -208,33 +209,33 @@ theoremₛ cr_lr_template_trees_l {ω η o κ δ ζ m β}
             (Td_measured_projection_d ω H Y T U x ↔ M.mem x X)) :
           Tree_d F T ∧ ∀ x, Tp_projection_d I ω ω Y F T x → Td_measured_projection_d ω H Y T U x := by
         refine ⟨tree,fun x hx => ?_⟩
-        obtain_dep ⟨hp,hm⟩ := test x (fn0_of_function_l kp (hx.elim fun _ h => h.2.2.1))
+        haveₛ⟨hp,hm⟩ := test x (fn0_of_function_l kp (hx.elim fun _ h => h.2.2.1))
         exact hm.mpr (hp.mp hx)
       exact Fin.cases (positive ta fun x fx => ⟨(readA x fx).1,(readA x fx).2.2.1⟩)
         (fun _ => ⟨sa,fun x hx => by
-          obtain_dep ⟨_,neg,_,mneg⟩ := readA x (fn0_of_function_l kp (hx.elim fun _ h => h.2.2.1))
+          haveₛ⟨_,neg,_,mneg⟩ := readA x (fn0_of_function_l kp (hx.elim fun _ h => h.2.2.1))
           exact mneg.mpr (neg.mp hx)⟩) i
   intro d φ
-  obtain_dep ⟨c,e₀,f₀,cf,e₀c,_,links₀,_,read⟩ := templates d φ
-  obtain_dep ⟨V,W,e,f,h,vC,wC,ec,fn,links,hm,eval,hV,hW,pV,pW⟩ := select c cf
+  haveₛ⟨c,e₀,f₀,cf,e₀c,_,links₀,_,read⟩ := templates d φ
+  haveₛ⟨V,W,e,f,h,vC,wC,ec,fn,links,hm,eval,hV,hW,pV,pW⟩ := select c cf
   have eq := Z.1.eq_of_same_members e e₀ fun x => (ec x).trans (e₀c x).symm
   have view {b r} (fb : Fn0_d ω ω b) (fr : Fn0_d ω ω r) (ev : Pf_eval_d h b r) :
       (Tp_projection_d I ω ω Y F V b ↔ M.mem r D) ∧ (Tp_projection_d I ω ω Y F W b ↔ ¬ M.mem r D) ∧
       (Td_measured_projection_d ω H Y V U b ↔ M.mem r D) ∧ (Td_measured_projection_d ω H Y W U b ↔ ¬ M.mem r D) := by
-    obtain_dep ⟨pos,neg,mp,mn⟩ := truth r fr
+    haveₛ⟨pos,neg,mp,mn⟩ := truth r fr
     exact ⟨(pV.projection_l Z hm hw words space pair fb fr ev).trans pos,
       (pW.projection_l Z hm hw words space pair fb fr ev).trans neg,
       (pV.measured_l Z hm hw words space pair fb fr ev).trans mp,
       (pW.measured_l Z hm hw words space pair fb fr ev).trans mn⟩
   refine_pack ⟨h,V,W,into V vC,into W wC,hm,hV,hW,pV,pW,?_,?_⟩
   · intro b fb
-    obtain_dep ⟨r,fr,ev⟩ := hm.eval_exists_l Z hw words fb
-    obtain_dep ⟨pos,neg,mp,mn⟩ := view fb fr ev
+    haveₛ⟨r,fr,ev⟩ := hm.eval_exists_l Z hw words fb
+    haveₛ⟨pos,neg,mp,mn⟩ := view fb fr ev
     exact ⟨pos.trans (Classical.not_not.symm.trans (not_congr neg).symm),mp.trans pos.symm,mn.trans neg.symm⟩
   · intro v vB
-    obtain_dep ⟨s,b,ss,bB,pack,answer⟩ := read v vB
+    haveₛ⟨s,b,ss,bB,pack,answer⟩ := read v vB
     chaseₛ [fn] at b as ⟨r,rB,br⟩
-    obtain_dep ⟨pos,neg,mp,mn⟩ := view (fn0_of_function_l kp ((ba.2 b).mp bB))
+    haveₛ⟨pos,neg,mp,mn⟩ := view (fn0_of_function_l kp ((ba.2 b).mp bB))
       (fn0_of_function_l kp ((ba.2 r).mp rB)) (eval b r br)
     have yes := answer r ((links₀ b r).mpr (eq ▸ (links b r).mp br))
     have no := not_congr yes

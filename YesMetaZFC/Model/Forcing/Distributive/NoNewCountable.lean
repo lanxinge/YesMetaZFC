@@ -5,6 +5,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Function
 /-! # 可数分配力迫同时判定整个内部函数图
@@ -43,13 +44,13 @@ theoremₛ distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M
     rfl
   have hd i (hi : M.mem i ω) : Dense_d M B R z (φ.denote ρ i) p := by
     intro r hr
-    obtain_dep ⟨q, hq, hx⟩ := old_value_dense_l O hZF h hb ha hT hw hi r (below_trans_l O ha.1 hr hp)
+    haveₛ⟨q, hq, hx⟩ := old_value_dense_l O hZF h hb ha hT hw hi r (below_trans_l O ha.1 hr hp)
     exact ⟨q, hq, (hφ i q).mpr hx⟩
   have hl i (_ : M.mem i ω) : Lower_d M B R z (φ.denote ρ i) := by
     intro r q hr hq hi
-    obtain_dep ⟨x, hx, hv⟩ := (hφ i r).mp hi
+    haveₛ⟨x, hx, hv⟩ := (hφ i r).mp hi
     exact (hφ i q).mpr ⟨x, hx, by balance [old_value_lower_l, h.2.2.1]⟩
-  obtain_dep ⟨q, hq, hdec⟩ := distributive_intersection_l hZF hD φ ρ hd hl hp.1 hp.2.1
+  haveₛ⟨q, hq, hdec⟩ := distributive_intersection_l hZF hD φ ρ hd hl hp.1 hp.2.1
   have hqa := below_trans_l O ha.1 hq hp
   have hqb := below_trans_l O hb hqa ha
   let ψ : BinarySchema 7 := {
@@ -92,9 +93,9 @@ theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (
     {F} (hF : (E).IsSetFunctionFromTo J F (e ω) (e X)) :
     ∃ G, M.IsSetFunctionFromTo I G ω X ∧ e G = F := by
   have hbB := (hU.proper b hb).1
-  obtain_dep ⟨f, hfN, hf⟩ := value_name_l F
-  obtain_dep ⟨T, hT, hTN, _⟩ := zf_check_l M hZF hbB ω
-  obtain_dep ⟨w, hw, hwN, _⟩ := zf_check_l M hZF hbB X
+  haveₛ⟨f, hfN, hf⟩ := value_name_l F
+  haveₛ⟨T, hT, hTN, _⟩ := zf_check_l M hZF hbB ω
+  haveₛ⟨w, hw, hwN, _⟩ := zf_check_l M hZF hbB X
   let ρ := fn_env_l T w f
   let η := fn_env_l (e ω) (e X) F
   have hρ : Env_val_d hZF ρ η := by
@@ -104,8 +105,8 @@ theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (
     | bound i => revert i; rowₛ [hv ω T hT, hv X w hw]
   have hsat : Formula.satisfies η fn_body_m :=
     (Formula.satisfies_isFunctionFromTo_iff J (extension_ext_l O hZF hU) η .newest (.bound 1) (.bound 2)).mpr hF
-  obtain_dep ⟨p, hp, hforce⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l, hρ]).mpr hsat
-  obtain_dep ⟨a, ha, hap, hab⟩ := hU.directed p b hp hb
+  haveₛ⟨p, hp, hforce⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l, hρ]).mpr hsat
+  haveₛ⟨a, ha, hap, hab⟩ := hU.directed p b hp hb
   have ha' := hU.proper a ha
   have hfn : Fn_name_d M B R z a T w f := ⟨hTN, hwN, hfN,
     (forces_regular_l O hZF fn_body_m ρ (fn_env_names_l hTN hwN hfN)).1
@@ -114,21 +115,21 @@ theoremₛ no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (
   let ψ : UnarySchema 7 := {
     code := closedₛ set! (p X D f b z R B) ⟪⌜old_fn_m⌝ₚ(B, R, z, b, f, D, X, p)⟫ }
   have hψ q : ψ.denote δ q ↔ Old_fn_d I B R z b f ω X q := readₛ old_fn_sat_l I hZF.1 (δ.push q) _ _ _ _ _ _ _ _
-  obtain_dep ⟨q, hq, G, hG, hdec⟩ := generic_pick_l hZF hU ⟨7, ψ, δ, hψ⟩ ha
+  haveₛ⟨q, hq, G, hG, hdec⟩ := generic_pick_l hZF hU ⟨7, ψ, δ, hψ⟩ ha
     (distributive_fn_dense_l O hZF hD hfn hbB ⟨ha'.1, ha'.2, hab⟩ hT hw)
   have hGF i x (hix : Entry_d M i x G) : Entry_d E (e i) (e x) F := by
-    obtain_dep ⟨s, hs, t, ht, hst⟩ := hdec i x hix
+    haveₛ⟨s, hs, t, ht, hst⟩ := hdec i x hix
     exact (rel_force_truth_l O hZF hU (hv i s hs) (hv x t ht) hf).mp ⟨q, hq, hst⟩
   have hGe : (E).IsSetRelation J (e G) := by
     intro t ht
     obtain ⟨s, hs, rfl⟩ := (he G t).mp ht
-    obtain_dep ⟨i, x, hs⟩ := hG.1.1 s hs
+    haveₛ⟨i, x, hs⟩ := hG.1.1 s hs
     exact ⟨e i, e x, image_kpair_l e he hs⟩
   refine ⟨G, hG, Structure.IsSetRelation.eq_of_pairMember_iff (extension_ext_l O hZF hU) hGe hF.1.1 ?_⟩
   intro i x
   constructor
   · intro hix
-    obtain_dep ⟨j, y, hjy, rfl, rfl⟩ := (image_entries_l e he hG.1.1 i x).mp hix
+    haveₛ⟨j, y, hjy, rfl, rfl⟩ := (image_entries_l e he hG.1.1 i x).mp hix
     balance [hGF]
   · intro hix
     obtain ⟨j, hj, rfl⟩ := (he ω i).mp (hF.input_mem_of_pairMember hix)
@@ -164,12 +165,12 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
     ∃ A, M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ e A = Y := by
   classical
   by_cases hn : ∃ y, y ∈ Y
-  · obtain_dep ⟨y, hyY⟩ := hn
+  · haveₛ⟨y, hyY⟩ := hn
     obtainₛ g from hy
-    obtain_dep ⟨F, hF, hfg⟩ := ZF.injection_retract_l J (preserves_zf_l O hZF hU) hg (fun _ h => h) hyY
+    haveₛ⟨F, hF, hfg⟩ := ZF.injection_retract_l J (preserves_zf_l O hZF hU) hg (fun _ h => h) hyY
     have hFX : (E).IsSetFunctionFromTo J F (e ω) (e X) := ⟨hF.1, hF.2.1, fun i hi => by
       chaseₛ⟩
-    obtain_dep ⟨G, hG, hGF⟩ := fillₛ no_new_functions_l via []
+    haveₛ⟨G, hG, hGF⟩ := no_new_functions_l via []
     letₛ A := ⟪ranₛ(G)⟫
     have hGA : M.IsSetFunctionFromTo I G ω A := ⟨hG.1, hG.2.1, fun i hi => by
       chaseₛ [hG] at i as ⟨x, _, hix⟩
@@ -178,14 +179,14 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
       (ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I (hω.isOrdinal (ZF.modelsKP hZF)) hGA
         (fun x hx => ?_)).imp (fun _ h => h.1), ?_⟩
     · balance [hG.output_mem_of_pairMember] via [(hA x).mp hx]
-    · obtain_dep ⟨i, hix⟩ := (hA x).mp hx
+    · haveₛ⟨i, hix⟩ := (hA x).mp hx
       chaseₛ
     · apply (extension_ext_l O hZF hU).eq_of_same_members
       intro x
       constructor
       · intro hx
         obtain ⟨a, ha, rfl⟩ := (he A x).mp hx
-        obtain_dep ⟨i, hia⟩ := (hA a).mp ha
+        haveₛ⟨i, hia⟩ := (hA a).mp ha
         have hiF : Entry_d E (e i) (e a) F := hGF ▸
           (image_entries_l e he hG.1.1 (e i) (e a)).mpr ⟨i, a, hia, rfl, rfl⟩
         exact hF.output_mem_of_pairMember hiF
@@ -193,9 +194,9 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
         chaseₛ [hg] at x as ⟨i, _, hxi⟩
         have hiF := hfg x i hxi
         rw [← hGF] at hiF
-        obtain_dep ⟨j, a, hja, _, hax⟩ := (image_entries_l e he hG.1.1 i x).mp hiF
+        haveₛ⟨j, a, hja, _, hax⟩ := (image_entries_l e he hG.1.1 i x).mp hiF
         exact (he A x).mpr ⟨a, (hA a).mpr ⟨j, hja⟩, hax⟩
-  · obtain_dep ⟨A, hA, _⟩ := hω.1.1
+  · haveₛ⟨A, hA, _⟩ := hω.1.1
     refine ⟨A, (fun x hx => (hA x hx).elim),
       ZF.exists_inclusionInjection hZF I (fun x hx => (hA x hx).elim), ?_⟩
     apply (extension_ext_l O hZF hU).eq_of_same_members

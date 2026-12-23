@@ -19,7 +19,7 @@ theoremₛ Iq_read_d.induced_l (h : Iq_read_d D E σ R)
     (cut : ∀ x, Formula.satisfies (⟨Fin.cases x (fun _ => b),fun _ => b⟩ : Env N 2) p ↔
       ∃ y, e y = x) :
     ∃ D' E', Iq_read_d D' E' (σ.push a) (fun x y => R x (e y)) := by
-  obtain_dep ⟨q,cq,read⟩ := h.truth_l p cp
+  haveₛ⟨q,cq,read⟩ := h.truth_l p cp
   let u : Fin k → Term (k+2) := fun i => .bound i.succ.succ
   let v : Fin k → Term (k+3) := fun i => .bound i.succ.succ.succ
   let D' : UnarySchema (k+1) := {

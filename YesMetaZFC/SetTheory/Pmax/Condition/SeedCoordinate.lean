@@ -29,7 +29,7 @@ private theoremₛ co_restrict_inside_l {D c R κ A f} (tr : M.TransitiveSet D) 
     apply (S1_binary.of_delta0_sat_l δ ρ x y).trans
     apply (BinarySchema.read_open _ _ ρ x y).trans
     exact (rd_entry0_sat_l kD.1 ..).trans (entry x y g)
-  obtain_dep ⟨r,rf,rows⟩ := s1_function_l kD (.of_delta0 δ) ρ a k (fun x hx => by
+  haveₛ⟨r,rf,rows⟩ := s1_function_l kD (.of_delta0 δ) ρ a k (fun x hx => by
     chaseₛ [ff, (aκ x.val ((mem x a).mp hx))] at x.val as ⟨y,yD,xy⟩
     exact ⟨⟨y,yD⟩,(read x ⟨y,yD⟩).mpr xy⟩)
     (fun x _ y v xy xv => Subtype.ext ((fn0_function_l kp ff).1.2 x.val y.val v.val ((read x y).mp xy) ((read x v).mp xv)))
@@ -59,7 +59,7 @@ theoremₛ co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j}
     (null : ∀ A, M.mem A H → ¬ M.mem A J) (bound : Id_bounded_d κ J)
     (ult : Il_rel_ultra_d I ω c D R κ H E t A U o F π B S j) :
     ∃ d, Rd_entry_d t d π ∧ Co_id_class_d κ P H j S d := by
-  obtain_dep ⟨ft,bd,onto,_,hu,trace,family,model,map,rows⟩ := ult
+  haveₛ⟨ft,bd,onto,_,hu,trace,family,model,map,rows⟩ := ult
   have tF := rc_coordinate_l Z hw src.1 (rf_ext_mem_l I Z.1 tr src) th ⟨κ,κD⟩ ft bd family
   chaseₛ [model.map.projection] at t as ⟨d,_,td⟩
   have tf := fn0_function_l kp ft
@@ -73,17 +73,17 @@ theoremₛ co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j}
       fun h => (src.2 i C).mpr ⟨(ft.bound_l si).2,cD,h⟩⟩
   have pull {V} (vu : M.mem V U) :
       ∃ C, M.mem C H ∧ ∀ s i, Rd_entry_d s i t → (M.mem s V ↔ M.mem i C) := by
-    obtain_dep ⟨C,ch,h⟩ := (trace V).mp vu
+    haveₛ⟨C,ch,h⟩ := (trace V).mp vu
     exact ⟨C,ch,point ((pow C).mp (ultra.admissible C ch)).1 h⟩
   have preimage {C} (ch : M.mem C H) :
       ∃ V, M.mem V U ∧ ∀ s i, Rd_entry_d s i t → (M.mem s V ↔ M.mem i C) := by
-    obtain_dep ⟨V,h⟩ := rt_trace_exists_l I Z E t R C
+    haveₛ⟨V,h⟩ := rt_trace_exists_l I Z E t R C
     exact ⟨V,(trace V).mpr ⟨C,ch,h⟩,point ((pow C).mp (ultra.admissible C ch)).1 h⟩
   have constant {x y} (xy : Rd_entry_d x y j) := ((rows x y).mp xy).2
   have tail a (aκ : M.mem a κ) : ∃ C, M.mem C H ∧ ∀ i, M.mem i C → M.mem a i := by
-    obtain_dep ⟨b,bκ,ab⟩ := lim.2.2 a aκ
+    haveₛ⟨b,bκ,ab⟩ := lim.2.2 a aκ
     have bp := (pow b).mpr ⟨tr κ κD b bκ,lim.1.transitive b bκ⟩
-    obtain_dep ⟨C,cP,hC⟩ := ultra.field.diff b bp
+    haveₛ⟨C,cP,hC⟩ := ultra.field.diff b bp
     refine ⟨C,(ultra.complement_l bp cP hC).mpr (fun bh => null b bh (bound b bκ)),?_⟩
     intro i iC
     obtain ⟨iκ,ib⟩ := (hC i).mp iC
@@ -93,24 +93,24 @@ theoremₛ co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j}
     · exact (ib bi).elim
   refine ⟨d,td,⟨fun x => ⟨?_,?_⟩,?_,fun C y cP cy => ⟨?_,?_⟩⟩⟩
   · intro xd
-    obtain_dep ⟨g,gx⟩ := (model.map.range x).mp (model.code.2.2.2 x d xd).1
-    obtain_dep ⟨gg,f,rf,eval⟩ := (family g).mp (by chaseₛ [model.map.projection])
-    obtain_dep ⟨fD,Q,qD,ff⟩ := (rf_fun_mem_l I Z.1 tr src κD).mp rf
+    haveₛ⟨g,gx⟩ := (model.map.range x).mp (model.code.2.2.2 x d xd).1
+    haveₛ⟨gg,f,rf,eval⟩ := (family g).mp (by chaseₛ [model.map.projection])
+    haveₛ⟨fD,Q,qD,ff⟩ := (rf_fun_mem_l I Z.1 tr src κD).mp rf
     have val s i y (si : Rd_entry_d s i t) : Rd_entry_d s y g ↔ Rd_entry_d i y f :=
       (eval s i y si).trans (rf_val_mem_l I Z.1 tr src fD)
-    obtain_dep ⟨V,vu,read⟩ := (model.relation g t x d gx td).mp xd
-    obtain_dep ⟨C,ch,cut⟩ := pull vu
+    haveₛ⟨V,vu,read⟩ := (model.relation g t x d gx td).mp xd
+    haveₛ⟨C,ch,cut⟩ := pull vu
     obtain ⟨cD,cκ⟩ := (pow C).mp (ultra.admissible C ch)
     have reg i (iC : M.mem i C) y (iy : Rd_entry_d i y f) : M.mem y i := by
       chaseₛ
-    obtain_dep ⟨r,rD,rr,restrict⟩ := co_restrict_inside_l Z tr src kD κD cD fD
+    haveₛ⟨r,rD,rr,restrict⟩ := co_restrict_inside_l Z tr src kD κD cD fD
       (ff.mono_target_l (tr Q qD)) cκ
       (fun i iC y iy => lim.1.transitive i (cκ i iC) y (reg i iC y iy))
-    obtain_dep ⟨a,L,aκ,lh,_,lr⟩ := normal C r ch rD rr
+    haveₛ⟨a,L,aκ,lh,_,lr⟩ := normal C r ch rD rr
       (fun i y _ iy => reg i ((restrict i y).mp iy).1 y ((restrict i y).mp iy).2)
-    obtain_dep ⟨W,wu,cutW⟩ := preimage lh
+    haveₛ⟨W,wu,cutW⟩ := preimage lh
     chaseₛ [map.1] at a as ⟨y,_,ay⟩
-    obtain_dep ⟨h,_,hc,hy⟩ := constant ay
+    haveₛ⟨h,_,hc,hy⟩ := constant ay
     have eq : x = y := (rp_kernel_l I Z.1 hu.base model.map gx hy).mpr ⟨W,wu,fun s sw => by
       have sE := hu.base.bounds W wu s sw
       chaseₛ [tf] at s as ⟨i,_,si⟩
@@ -118,34 +118,34 @@ theoremₛ co_ult_id_class_l {ω κ D c R P H J E t A U o F π B S j}
       exact ⟨a,tr κ κD a aκ,(val s i a si).mpr ((restrict i a).mp (lr i iL)).2,hc s sE⟩⟩
     balance [eq.symm]
   · rintro ⟨a,aκ,ax⟩
-    obtain_dep ⟨g,_,gc,gx⟩ := constant ax
-    obtain_dep ⟨C,ch,read⟩ := tail a aκ
-    obtain_dep ⟨V,vu,cut⟩ := preimage ch
+    haveₛ⟨g,_,gc,gx⟩ := constant ax
+    haveₛ⟨C,ch,read⟩ := tail a aκ
+    haveₛ⟨V,vu,cut⟩ := preimage ch
     exact (model.relation g t x d gx td).mpr ⟨V,vu,fun s sv => by
       have sE := hu.base.bounds V vu s sv
       chaseₛ [tf] at s as ⟨i,iD,si⟩
       have aD := tr κ κD a aκ
       exact ⟨a,aD,i,iD,gc s sE,si,(src.2 a i).mpr ⟨aD,iD,read i ((cut s i si).mp sv)⟩⟩⟩
   · intro y ky
-    obtain_dep ⟨g,_,gc,gy⟩ := constant ky
+    haveₛ⟨g,_,gc,gy⟩ := constant ky
     exact (model.relation t g d y td gy).mpr ⟨E,hu.base.top,fun s sE => by
       chaseₛ [tf] at s as ⟨i,iD,si⟩
       exact ⟨i,iD,κ,κD,si,gc s sE,(src.2 i κ).mpr ⟨iD,κD,coord si⟩⟩⟩
   · intro dy
-    obtain_dep ⟨g,gF,gc,gy⟩ := constant cy
+    haveₛ⟨g,gF,gc,gy⟩ := constant cy
     have gg := ((family g).mp gF).1
-    obtain_dep ⟨V,vu,read⟩ := (model.relation t g d y td gy).mp dy
-    obtain_dep ⟨L,lh,cut⟩ := pull vu
+    haveₛ⟨V,vu,read⟩ := (model.relation t g d y td gy).mp dy
+    haveₛ⟨L,lh,cut⟩ := pull vu
     exact ultra.upward L C lh cP (fun i iL => by
-      obtain_dep ⟨s,si⟩ := lifts (ultra.base.bounds L lh i iL)
+      haveₛ⟨s,si⟩ := lifts (ultra.base.bounds L lh i iL)
       have sV := (cut s i si).mpr iL
-      obtain_dep ⟨v,_,w,_,sv,sw,vw⟩ := read s sV
+      haveₛ⟨v,_,w,_,sv,sw,vw⟩ := read s sV
       have v_i := tf.1.2 s v i sv si
       have w_C := (fn0_function_l kp gg).1.2 s w C sw (gc s (by chaseₛ))
       balance [v_i])
   · intro ch
-    obtain_dep ⟨g,_,gc,gy⟩ := constant cy
-    obtain_dep ⟨V,vu,cut⟩ := preimage ch
+    haveₛ⟨g,_,gc,gy⟩ := constant cy
+    haveₛ⟨V,vu,cut⟩ := preimage ch
     exact (model.relation t g d y td gy).mpr ⟨V,vu,fun s sv => by
       have sE := hu.base.bounds V vu s sv
       chaseₛ [tf] at s as ⟨i,iD,si⟩

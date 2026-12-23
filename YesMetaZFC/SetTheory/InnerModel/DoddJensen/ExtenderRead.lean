@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderPrincipal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用原层矩阵读出扩张中的隶属
 -/
@@ -43,8 +44,8 @@ theoremₛ matrix_l {P Q} (xu : x.value F u) (yv : y.value F v) (pq : Rd_entry_d
   intro i ik l lk
   have fx := s.functions _ x.member
   have fy := s.functions _ y.member
-  obtain_dep ⟨b, _, ib⟩ := fx.2.1 i ik
-  obtain_dep ⟨c, _, lc⟩ := fy.2.1 l lk
+  haveₛ⟨b, _, ib⟩ := fx.2.1 i ik
+  haveₛ⟨c, _, lc⟩ := fy.2.1 l lk
   exact (read i l b c ib lc).trans (dj_apply_iff_l fx fy ib lc M.mem).symm
 
 theoremₛ id_order_l {g ξ η} (gg : M.mem g G)
@@ -53,8 +54,8 @@ theoremₛ id_order_l {g ξ η} (gg : M.mem g G)
     M.mem u v ↔ M.mem ξ η := by
   have fn := (s.inject).1
   have kx := fn.input_mem_of_pairMember s.move
-  obtain_dep ⟨P, px, rel⟩ := s.closed.exists_l k .mem kx kx kx
-  obtain_dep ⟨Q, _, pq⟩ := fn.2.2 P px
+  haveₛ⟨P, px, rel⟩ := s.closed.exists_l k .mem kx kx kx
+  haveₛ⟨Q, _, pq⟩ := fn.2.2 P px
   let φ := rd_graph_m .mem (.newest : Term 2) .newest .newest (.bound 1)
   let ρ (a b : M.Domain) := envₛ[a, b]
   have read a b : Formula.satisfies (ρ a b) φ ↔ Rd_fun_d .mem a a a b := rd_graph_sat_l k ..
@@ -65,11 +66,11 @@ theoremₛ id_order_l {g ξ η} (gg : M.mem g G)
       Rd_entry_d x y R ↔ M.mem x y := by
     constructor
     · rintro ⟨p, pair, pr⟩
-      obtain_dep ⟨_, _, _, _, xy, tag⟩ := (r p).mp pr
+      haveₛ⟨_, _, _, _, xy, tag⟩ := (r p).mp pr
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
       exact xy
     · intro xy
-      obtain_dep ⟨p, pair⟩ := I.total x y
+      haveₛ⟨p, pair⟩ := I.total x y
       exact ⟨p, pair, (r p).mpr ⟨x, y, xa, ya, xy, pair⟩⟩
   refine (s.matrix_l Z (x := ⟨g, ξ, gg, xd⟩) (y := ⟨g, η, gg, yd⟩) xu yv pq ?_).trans (edge out (s.sub _ xd) (s.sub _ yd))
   intro i l p q ip lq

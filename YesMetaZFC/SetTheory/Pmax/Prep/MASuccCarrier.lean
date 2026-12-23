@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Prep.MAContinuumUpper
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 后继基数上的 Martin 公理归约至前驱基数载体
 
@@ -48,7 +49,7 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
   haveₛ hκLim := ZF.infiniteCardinal_isLimitOrdinal via [ZF.omega_cardinal_l I hZF hω]
   have hωκ := hω.subset_limitOrdinal hKP hκLim
   have he₀κ : M.mem e₀ κ := by
-    obtain_dep ⟨e', he', he'ω⟩ := hω.1.1
+    haveₛ⟨e', he', he'ω⟩ := hω.1.1
     exact (hZF.1.eq_of_same_members e₀ e' (fun x => iff_of_false (he₀ x) (he' x))) ▸ hωκ e' he'ω
   obtainₛ F₀ from hLe
   -- 1. 构造避开 `e₀` 的单射 `F' : P ↪ κ` (`p ↦ succ(F₀ p)`)
@@ -60,14 +61,14 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
     refine ⟨s, ?_, ⟨α, hpα, hs⟩, ?_⟩
     · balance [infinite_cardinal_succ_mem_l, hF₀.1.output_mem_of_pairMember]
     · intro s₂ h2
-      obtain_dep ⟨α₂, h2α, h2s⟩ := h2
+      haveₛ⟨α₂, h2α, h2s⟩ := h2
       have rfl_α := hF₀.1.1.2 p α α₂ hpα h2α
       subst α₂
       balance [hs.eq]
   have hF'Inj : M.IsSetInjectionFromTo I F' P κ := by
     refine ⟨hF'Fn, fun p q s h1 h2 => ?_⟩
-    obtain_dep ⟨α, hpα, hps⟩ := ((hF' p s).mp h1).2
-    obtain_dep ⟨β, hqβ, hqs⟩ := ((hF' q s).mp h2).2
+    haveₛ⟨α, hpα, hps⟩ := ((hF' p s).mp h1).2
+    haveₛ⟨β, hqβ, hqs⟩ := ((hF' q s).mp h2).2
     chaseₛ as hακ : M.mem α κ
     have hαβ := successor_predecessor_unique_l (hE := hZF.1) (KP.successor_isOrdinal hKP (hκ.1.1.mem hακ) hps) hps hqs
     subst β
@@ -75,10 +76,10 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
   have hF'ne {p s} (hps : M.PairMember I p s F') : s ≠ e₀ := by
     intro heq
     subst s
-    obtain_dep ⟨α, _, hs⟩ := ((hF' p e₀).mp hps).2
+    haveₛ⟨α, _, hs⟩ := ((hF' p e₀).mp hps).2
     exact he₀ α ((hs α).mpr (Or.inr (fun _ => Iff.rfl)))
   -- 2. 沿 `F'` 构造缩回函数 `G : κ → P` (`G (F' p) = p`)
-  obtain_dep ⟨G, hG, hRet⟩ := ZF.injection_retract_l I hZF hF'Inj (fun _ h => h) hp₀
+  haveₛ⟨G, hG, hRet⟩ := ZF.injection_retract_l I hZF hF'Inj (fun _ h => h) hp₀
   -- 3. 在 `κ` 上定义令 `e₀` 为顶元的序关系 `R'`，并验证预序与 ω-c.c.
   obtainₛ R', _rel, specR := ⟪α, β ∈ κ |
     (β = e₀ ∨ (α ≠ e₀ ∧ β ≠ e₀ ∧ ∃ p q, ⟨α, p⟩[_] ∈ G ∧ ⟨β, q⟩[_] ∈ G ∧ Entry_d(p, q, R)))⟫ using I
@@ -100,7 +101,7 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
   have hCcc' : Ccc_d M I ω κ R' κ := by
     intro A hA
     by_cases he₀A : M.mem e₀ A
-    · obtain_dep ⟨e₁, he₁, he₁ω⟩ := hω.1.1
+    · haveₛ⟨e₁, he₁, he₁ω⟩ := hω.1.1
       have hsub : M.MemberSubset A ω := by
         intro α hαA
         have hακ := (hA.1 α hαA).1
@@ -114,8 +115,8 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
       have hAntA' : Antichain_d M P R P A' := by
         refine ⟨fun p hp => ⟨((hA' p).mp hp).1, fun hpe => KP.mem_irrefl_d hKP P (hpe ▸ ((hA' p).mp hp).1)⟩,
           fun p₁ p₂ hp1 hp2 ⟨r, hr, hr2⟩ => ?_⟩
-        obtain_dep ⟨_, α₁, hα1A, h1G⟩ := (hA' p₁).mp hp1
-        obtain_dep ⟨_, α₂, hα2A, h2G⟩ := (hA' p₂).mp hp2
+        haveₛ⟨_, α₁, hα1A, h1G⟩ := (hA' p₁).mp hp1
+        haveₛ⟨_, α₂, hα2A, h2G⟩ := (hA' p₂).mp hp2
         have hα1ne : α₁ ≠ e₀ := fun he => he₀A (he ▸ hα1A)
         have hα2ne : α₂ ≠ e₀ := fun he => he₀A (he ▸ hα2A)
         chaseₛ [hF'Inj, hr.1] at r as ⟨γ, hγκ, hrγ⟩
@@ -168,8 +169,8 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
   have hDen' : ∀ E, M.mem E 𝒟' → Dense_set_d M κ R' κ E := by
     intro E hE
     rcases (h𝒟' E).mp hE with hE0 | rfl
-    · obtain_dep ⟨D, hPD⟩ := (h𝒟₀ E).mp hE0
-      obtain_dep ⟨hDmem, hDspec⟩ := (hΨ D E).mp hPD
+    · haveₛ⟨D, hPD⟩ := (h𝒟₀ E).mp hE0
+      haveₛ⟨hDmem, hDspec⟩ := (hΨ D E).mp hPD
       have specE α : M.mem α E ↔ M.mem α κ ∧ α ≠ e₀ ∧ ∃ p, M.PairMember I α p G ∧ M.mem p D :=
         hDspec α
       refine ⟨fun α hα => ⟨((specE α).mp hα).1, fun he => KP.mem_irrefl_d hKP κ (he ▸ ((specE α).mp hα).1)⟩,
@@ -177,14 +178,14 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
       by_cases hae : α = e₀
       · subst α
         have hDenD := hD D hDmem
-        obtain_dep ⟨q, hqB, hqD⟩ := hDenD.2 p₀ hp₀ (fun he => KP.mem_irrefl_d hKP P (he ▸ hp₀))
+        haveₛ⟨q, hqB, hqD⟩ := hDenD.2 p₀ hp₀ (fun he => KP.mem_irrefl_d hKP P (he ▸ hp₀))
         chaseₛ [hF'Inj, hqB.1] at q as ⟨β, hβκ, hqβ⟩
         have hβne := hF'ne hqβ
         have hβq := hRet q β hqβ
         refine ⟨β, ⟨hβκ, fun he => KP.mem_irrefl_d hKP κ (he ▸ hβκ),
           (specR β e₀).mpr ⟨hβκ, he₀κ, Or.inl rfl⟩⟩, (specE β).mpr ⟨hβκ, hβne, q, hβq, hqD⟩⟩
       · chaseₛ [hG] at α as ⟨p, hpP, hαp⟩
-        obtain_dep ⟨q, hqB, hqD⟩ := (hD D hDmem).2 p hpP (fun he => KP.mem_irrefl_d hKP P (he ▸ hpP))
+        haveₛ⟨q, hqB, hqD⟩ := (hD D hDmem).2 p hpP (fun he => KP.mem_irrefl_d hKP P (he ▸ hpP))
         chaseₛ [hF'Inj, hqB.1] at q as ⟨β, hβκ, hqβ⟩
         have hβne := hF'ne hqβ
         have hβq := hRet q β hqβ
@@ -193,31 +194,31 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
           (specE β).mpr ⟨hβκ, hβne, q, hβq, hqD⟩⟩
     · refine ⟨fun α hα => ⟨((hD_all α).mp hα).1, fun he => KP.mem_irrefl_d hKP κ (he ▸ ((hD_all α).mp hα).1)⟩,
         fun α hα _ => ?_⟩
-      obtain_dep ⟨β, hβκ, hp₀β⟩ := hF'Inj.1.2.2 p₀ hp₀
+      haveₛ⟨β, hβκ, hp₀β⟩ := hF'Inj.1.2.2 p₀ hp₀
       have hβne := hF'ne hp₀β
       by_cases hae : α = e₀
       · subst α
         exact ⟨β, ⟨hβκ, fun he => KP.mem_irrefl_d hKP κ (he ▸ hβκ),
           (specR β e₀).mpr ⟨hβκ, he₀κ, Or.inl rfl⟩⟩, (hD_all β).mpr ⟨hβκ, hβne⟩⟩
       · exact ⟨α, ⟨hα, fun he => KP.mem_irrefl_d hKP κ (he ▸ hα), hO'.refl α hα⟩, (hD_all α).mpr ⟨hα, hae⟩⟩
-  obtain_dep ⟨F_κ, hF_κ, hMeet_κ⟩ := hMA R' 𝒟' ⟨e₀, he₀, fun α hα => (specR α e₀).mpr ⟨hα, he₀κ, Or.inl rfl⟩⟩
+  haveₛ⟨F_κ, hF_κ, hMeet_κ⟩ := hMA R' 𝒟' ⟨e₀, he₀, fun α hα => (specR α e₀).mpr ⟨hα, he₀κ, Or.inl rfl⟩⟩
     hO' hCcc' hLe' hDen'
   -- 5. 将 `F_κ` 推前并在 P 中向上封闭为滤子 `F`
   letₛ F := ⟪q ∈ P | ∃ α ∈ F_κ, α ≠ e₀ ∧ ∃ p, ⟨α, p⟩[_] ∈ G ∧ entry_sat_l(p, q, R)⟫
   refine ⟨F, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · intro q hq
     exact ⟨((hF q).mp hq).1, fun he => KP.mem_irrefl_d hKP P (he ▸ ((hF q).mp hq).1)⟩
-  · obtain_dep ⟨α₀, hα₀F, hα₀All⟩ := hMeet_κ D_all ((h𝒟' D_all).mpr (Or.inr rfl))
+  · haveₛ⟨α₀, hα₀F, hα₀All⟩ := hMeet_κ D_all ((h𝒟' D_all).mpr (Or.inr rfl))
     obtain ⟨hα₀κ, hα₀ne⟩ := (hD_all α₀).mp hα₀All
-    obtain_dep ⟨p, hpP, hα₀p⟩ := hG.2.2 α₀ hα₀κ
+    haveₛ⟨p, hpP, hα₀p⟩ := hG.2.2 α₀ hα₀κ
     exact ⟨p, (hF p).mpr ⟨hpP, α₀, hα₀F, hα₀ne, p, hα₀p, O.refl p hpP⟩⟩
   · intro q r hq hr hqr
-    obtain_dep ⟨hqP, α, hαF, hαne, p, hαp, hpq⟩ := (hF q).mp hq
+    haveₛ⟨hqP, α, hαF, hαne, p, hαp, hpq⟩ := (hF q).mp hq
     balance [O.trans]
   · intro q₁ q₂ hq₁ hq₂
-    obtain_dep ⟨hq₁P, α₁, hα₁F, hα₁ne, p₁, hα₁p₁, hp₁q₁⟩ := (hF q₁).mp hq₁
-    obtain_dep ⟨hq₂P, α₂, hα₂F, hα₂ne, p₂, hα₂p₂, hp₂q₂⟩ := (hF q₂).mp hq₂
-    obtain_dep ⟨γ, hγF, hγα₁, hγα₂⟩ := hF_κ.2.2.2 α₁ α₂ hα₁F hα₂F
+    haveₛ⟨hq₁P, α₁, hα₁F, hα₁ne, p₁, hα₁p₁, hp₁q₁⟩ := (hF q₁).mp hq₁
+    haveₛ⟨hq₂P, α₂, hα₂F, hα₂ne, p₂, hα₂p₂, hp₂q₂⟩ := (hF q₂).mp hq₂
+    haveₛ⟨γ, hγF, hγα₁, hγα₂⟩ := hF_κ.2.2.2 α₁ α₂ hα₁F hα₂F
     rcases ((specR γ α₁).mp hγα₁).2.2 with rfl | ⟨hγne, _, s, p₁', hγs, hα₁p₁', hsp₁⟩
     · exact False.elim (hα₁ne rfl)
     · rcases ((specR γ α₂).mp hγα₂).2.2 with rfl | ⟨_, _, s', p₂', hγs', hα₂p₂', hsp₂⟩
@@ -230,10 +231,10 @@ theoremₛ ma_carrier_le_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟}
           by balance [O.trans, hG.output_mem_of_pairMember] ,
           by balance [O.trans, hG.output_mem_of_pairMember]⟩
   · intro D hDm
-    obtain_dep ⟨D', _, hPD'⟩ := hΨFn.2.2 D hDm
+    haveₛ⟨D', _, hPD'⟩ := hΨFn.2.2 D hDm
     have hD'mem : M.mem D' 𝒟' := (h𝒟' D').mpr (Or.inl ((h𝒟₀ D').mpr ⟨D, hPD'⟩))
-    obtain_dep ⟨α, hαF, hαD'⟩ := hMeet_κ D' hD'mem
-    obtain_dep ⟨_, hαne, p, hαp, hpD⟩ := ((hΨ D D').mp hPD').2 α |>.mp hαD'
+    haveₛ⟨α, hαF, hαD'⟩ := hMeet_κ D' hD'mem
+    haveₛ⟨_, hαne, p, hαp, hpD⟩ := ((hΨ D D').mp hPD').2 α |>.mp hαD'
     have hpP := (hD D hDm).1 p hpD |>.1
     exact ⟨p, (hF p).mpr ⟨hpP, α, hαF, hαne, p, hαp, O.refl p hpP⟩, hpD⟩
 
@@ -263,14 +264,13 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
       [ZF.infinite_insert_l J hZF hωE hκE (ZF.infinite_insert_l J hZF hωE hκE h𝒟κ hA₁) hA₂]) hA₄) hA
   have hA_mem x : E.mem x A ↔ E.mem x 𝒟 ∨ x = ω_E ∨ x = κ_E ∨ x = P ∨ x = R ∨ x = p₀ := by
     simp only [hA, hA₄, hA₃, hA₂, hA₁, or_assoc]
-  obtain_dep ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l J hE hωE A
+  haveₛ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l J hE hωE A
   have hHtr := ZF.h_transitive_l J hZF hH
   have hA_sub : E.MemberSubset A H := fun x hx => hHtr A hAH x hx
   have hωH : E.mem ω_E H := hA_sub ω_E ((hA_mem ω_E).mpr (Or.inr (Or.inl rfl)))
-  obtain_dep ⟨c, T, hModel, hMem⟩ := smdl_membership_l J hZF ⟨ω_E, hωH⟩
-  obtain_dep ⟨u, C_sk, S_sk, T_sk, D_sk, K_sk, N, hSsk, hHull, hNκ, huN, hClosed⟩ :=
-    (fillₛ ssk_hull_bound_l via [hModel])
-  obtain_dep ⟨d, S', hSubN, hElem⟩ := selem_of_skolem_l J hZF hωE hModel hSsk.codes hHull.2.1 huN hClosed
+  haveₛ⟨c, T, hModel, hMem⟩ := smdl_membership_l J hZF ⟨ω_E, hωH⟩
+  haveₛ⟨u, C_sk, S_sk, T_sk, D_sk, K_sk, N, hSsk, hHull, hNκ, huN, hClosed⟩ := ssk_hull_bound_l via [hModel]
+  haveₛ⟨d, S', hSubN, hElem⟩ := selem_of_skolem_l J hZF hωE hModel hSsk.codes hHull.2.1 huN hClosed
   have hAN : E.MemberSubset A N := fun x hx => hHull.1 x hx
   have hPN : E.mem P N := hAN P ((hA_mem P).mpr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
   have hRN : E.mem R N := hAN R ((hA_mem R).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
@@ -295,8 +295,8 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
     refine ⟨fun p hp => ⟨((hP_N p).mp (hB.1 p hp).1).1, fun he =>
       KP.mem_irrefl_d hKP P (he ▸ ((hP_N p).mp (hB.1 p hp).1).1)⟩,
       fun p q hp hq ⟨r, hr, hrq⟩ => ?_⟩
-    obtain_dep ⟨hpP, hpN⟩ := (hP_N p).mp (hB.1 p hp).1
-    obtain_dep ⟨hqP, hqN⟩ := (hP_N q).mp (hB.1 q hq).1
+    haveₛ⟨hpP, hpN⟩ := (hP_N p).mp (hB.1 p hp).1
+    haveₛ⟨hqP, hqN⟩ := (hP_N q).mp (hB.1 q hq).1
     have hrH : E.mem r H := hHtr P (hSubN.subset P hPN) r hr.1
     let ρW : Env (smdl_structure_l J (R := T) hSubN.source.2.1) 4 :=
       (((⟨fun _ => ⟨P, hSubN.subset P hPN⟩, fun _ => ⟨P, hSubN.subset P hPN⟩⟩ :
@@ -317,7 +317,7 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
     obtainₛ r' from selem_witness_l J hZF hωE hSubN hElem φW ρW ηW
       (fun i => match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl)
       ⟨⟨r, hrH⟩, (hφW ⟨r, hrH⟩).mpr ⟨hr.1, hr.2.1, hr.2.2, hrq⟩⟩
-    obtain_dep ⟨hr'P, _, hr'p, hr'q⟩ := (hφW ⟨r'.val, hSubN.subset r'.val r'.property⟩).mp hr'
+    haveₛ⟨hr'P, _, hr'p, hr'q⟩ := (hφW ⟨r'.val, hSubN.subset r'.val r'.property⟩).mp hr'
     have hr'PN : E.mem r'.val P_N := (hP_N r'.val).mpr ⟨hr'P, r'.property⟩
     exact hB.2 p q hp hq ⟨r'.val, ⟨hr'PN, fun he => KP.mem_irrefl_d hKP P_N (he ▸ hr'PN),
       (specRN r'.val p).mpr ⟨hr'PN, (hP_N p).mpr ⟨hpP, hpN⟩, hr'p⟩⟩,
@@ -339,14 +339,14 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
     balance [ZF.exists_compositionInjection] via [id h𝒟κ]
   have hDenN : ∀ E₀, E.mem E₀ 𝒟_N → Dense_set_d E P_N R_N P_N E₀ := by
     intro E₀ hE₀
-    obtain_dep ⟨D, hDE⟩ := (h𝒟_N E₀).mp hE₀
-    obtain_dep ⟨hDmem, hEspec⟩ := (hΨ D E₀).mp hDE
+    haveₛ⟨D, hDE⟩ := (h𝒟_N E₀).mp hE₀
+    haveₛ⟨hDmem, hEspec⟩ := (hΨ D E₀).mp hDE
     have specE x : E.mem x E₀ ↔ E.mem x P_N ∧ E.mem x D := hEspec x
     refine ⟨fun x hx => ⟨((specE x).mp hx).1, fun he => KP.mem_irrefl_d hKP P_N (he ▸ ((specE x).mp hx).1)⟩,
       fun p hp _ => ?_⟩
-    obtain_dep ⟨hpP, hpN⟩ := (hP_N p).mp hp
+    haveₛ⟨hpP, hpN⟩ := (hP_N p).mp hp
     have hDN : E.mem D N := hAN D ((hA_mem D).mpr (Or.inl hDmem))
-    obtain_dep ⟨r₀, hr₀, hr₀D⟩ := (hD D hDmem).2 p hpP (fun he => KP.mem_irrefl_d hKP P (he ▸ hpP))
+    haveₛ⟨r₀, hr₀, hr₀D⟩ := (hD D hDmem).2 p hpP (fun he => KP.mem_irrefl_d hKP P (he ▸ hpP))
     have hr₀H : E.mem r₀ H := hHtr P (hSubN.subset P hPN) r₀ hr₀.1
     let ρW : Env (smdl_structure_l J (R := T) hSubN.source.2.1) 4 :=
       (((⟨fun _ => ⟨P, hSubN.subset P hPN⟩, fun _ => ⟨P, hSubN.subset P hPN⟩⟩ :
@@ -367,12 +367,12 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
     obtainₛ r from selem_witness_l J hZF hωE hSubN hElem φW ρW ηW
       (fun i => match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl)
       ⟨⟨r₀, hr₀H⟩, (hφW ⟨r₀, hr₀H⟩).mpr ⟨hr₀.1, hr₀.2.1, hr₀.2.2, hr₀D⟩⟩
-    obtain_dep ⟨hrP, _, hrp, hrD⟩ := (hφW ⟨r.val, hSubN.subset r.val r.property⟩).mp hr
+    haveₛ⟨hrP, _, hrp, hrD⟩ := (hφW ⟨r.val, hSubN.subset r.val r.property⟩).mp hr
     have hrPN : E.mem r.val P_N := (hP_N r.val).mpr ⟨hrP, r.property⟩
     exact ⟨r.val, ⟨hrPN, fun he => KP.mem_irrefl_d hKP P_N (he ▸ hrPN), (specRN r.val p).mpr ⟨hrPN, hp, hrp⟩⟩,
       (specE r.val).mpr ⟨hrPN, hrD⟩⟩
   -- 4. 召回 `ma_carrier_le_retract_l` 得到 `F_N`，向上封闭成 `(P, R)` 滤子 `F`
-  obtain_dep ⟨F_N, hF_N, hMeet_N⟩ := ma_carrier_le_retract_l hE hωE hκE hMA ⟨p₀, (hP_N p₀).mpr ⟨hp₀, hp₀N⟩⟩
+  haveₛ⟨F_N, hF_N, hMeet_N⟩ := ma_carrier_le_retract_l hE hωE hκE hMA ⟨p₀, (hP_N p₀).mpr ⟨hp₀, hp₀N⟩⟩
     hON hCccN hPN_le hLeN hDenN
   letₛ F := ⟪q ∈ P | ∃ p ∈ F_N, entry_sat_l(p, q, R)⟫
   refine ⟨F, ⟨fun q hq => ⟨((hF q).mp hq).1, fun he => KP.mem_irrefl_d hKP P (he ▸ ((hF q).mp hq).1)⟩,
@@ -381,19 +381,19 @@ theoremₛ ma_succ_from_kappa_carrier_l (hE : E.Models ZFC)
     have hpP := ((hP_N p).mp (hF_N.1 p hp).1).1
     exact ⟨p, (hF p).mpr ⟨hpP, p, hp, O.refl p hpP⟩⟩
   · intro q r hq hr hqr
-    obtain_dep ⟨hqP, p, hp, hpq⟩ := (hF q).mp hq
+    haveₛ⟨hqP, p, hp, hpq⟩ := (hF q).mp hq
     balance [O.trans, hF_N.1]
   · intro q₁ q₂ hq₁ hq₂
-    obtain_dep ⟨hq₁P, p₁, hp₁, hp₁q₁⟩ := (hF q₁).mp hq₁
-    obtain_dep ⟨hq₂P, p₂, hp₂, hp₂q₂⟩ := (hF q₂).mp hq₂
-    obtain_dep ⟨r, hrF, hrp₁, hrp₂⟩ := hF_N.2.2.2 p₁ p₂ hp₁ hp₂
+    haveₛ⟨hq₁P, p₁, hp₁, hp₁q₁⟩ := (hF q₁).mp hq₁
+    haveₛ⟨hq₂P, p₂, hp₂, hp₂q₂⟩ := (hF q₂).mp hq₂
+    haveₛ⟨r, hrF, hrp₁, hrp₂⟩ := hF_N.2.2.2 p₁ p₂ hp₁ hp₂
     have hrP := ((hP_N r).mp (hF_N.1 r hrF).1).1
     exact ⟨r, (hF r).mpr ⟨hrP, r, hrF, O.refl r hrP⟩,
       by balance [O.trans, ((hP_N p₁).mp (hF_N.1 p₁ hp₁).1).1, ((specRN r p₁).mp hrp₁).2.2] ,
       by balance [O.trans, ((hP_N p₂).mp (hF_N.1 p₂ hp₂).1).1, ((specRN r p₂).mp hrp₂).2.2]⟩
   · chaseₛ [hΨinto] at D as ⟨E₀, hEN, hDE⟩
-    obtain_dep ⟨q, hqF, hqE⟩ := hMeet_N E₀ hEN
-    obtain_dep ⟨_, hEspec⟩ := (hΨ D E₀).mp hDE
+    haveₛ⟨q, hqF, hqE⟩ := hMeet_N E₀ hEN
+    haveₛ⟨_, hEspec⟩ := (hΨ D E₀).mp hDE
     have hqPN := (hEspec q).mp hqE |>.1
     have hqP := ((hP_N q).mp hqPN).1
     exact ⟨q, (hF q).mpr ⟨hqP, q, hqF, O.refl q hqP⟩, (hEspec q).mp hqE |>.2⟩

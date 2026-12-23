@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTheoryImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDefinable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在较高层计算整份内部主码真值
 
@@ -45,9 +46,9 @@ theoremₛ ja_inner_master_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   have ct : tag.FreeClosed := by closedₛ [tag]
   obtain ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dt) (pr_base_closed_l _ ct) (hφ.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr cφ)
-  obtain_dep ⟨p,py⟩ := sy.1.2.1
+  haveₛ⟨p,py⟩ := sy.1.2.1
   let η : Env N₀ 0 := ⟨Fin.elim0,fun _ => ⟨p,py⟩⟩
-  obtain_dep ⟨u,n,F,r,i,m,s,ha,iw,mw,fn,run⟩ := pr_s1_query_l Z hw sy ty (fun _ h => h) py
+  haveₛ⟨u,n,F,r,i,m,s,ha,iw,mw,fn,run⟩ := pr_s1_query_l Z hw sy ty (fun _ h => h) py
     (p := .existsE (.existsE (.existsE ψ))) (.existsE (.existsE (.existsE hψ))) cψ η (fun j => j.elim0)
   obtainₛ P,cut := ⟪w ∈ Y | Ssk_wit_d(ω,e,Y,p,u,i,s,w)⟫ using I
   have defP : Ra_s1_subset_d I ω e Y Y P := ⟨u,n,F,r,m,s,p,i,ha,mw,fn,py,iw,cut⟩
@@ -72,7 +73,7 @@ theoremₛ ja_inner_master_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     obtain ⟨eb,eq,ez⟩ := tag'.unique_l code
     balance [eb]
   · intro hit
-    obtain_dep ⟨w,code⟩ := pc_triple_exists_l k b q z
+    haveₛ⟨w,code⟩ := pc_triple_exists_l k b q z
     have wy := cy.1 .triple b q z by' qy zy w (rd_triple_value_l Z.1 code)
     refine ⟨w,(cut _).mpr ⟨wy,(run ⟨w,wy⟩).mpr ?_⟩,code⟩
     simp only [Formula.satisfies_exists_iff]
@@ -100,8 +101,8 @@ private theoremₛ rth_inner_row_l (dy : M.MemberSubset δ Y) (ay : M.mem a Y) (
       v,vy,code,(read a v z ay vy zy).mpr yes⟩
   · rintro ⟨b,bd,q,qy,T,tt,check,v,vy,code,yes⟩
     refine ⟨b,bd,q,qy,T,tt,?_,v,vy,code,(read a v z ay vy zy).mp yes⟩
-    obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := e) (C := Y) (ρ := b) (p := q) hw
-    obtain_dep ⟨i,zero,_⟩ := hw.1.1
+    haveₛ⟨Q,tab⟩ := ra_mc_exists_l Z (c := e) (C := Y) (ρ := b) (p := q) hw
+    haveₛ⟨i,zero,_⟩ := hw.1.1
     have base : Rth_table_d k ω e Y b i b q Q := .inl ⟨zero,tab⟩
     have by' := dy b bd
     have sub := base.bounded_l Z hw (ja_value_closed_l K ob ly).1
@@ -116,8 +117,8 @@ theoremₛ ja_inner_second_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (ay : M.mem a Y) (py : M.mem p Y) (nx : M.mem N X) (ny : M.MemberSubset N Y)
     (read : ∀ z, M.mem z t ↔ M.mem z N ∧ Rth_cut_row_d k ω e Y δ a p z) : M.mem t X := by
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨P,px,table⟩ := fillₛ ja_inner_master_l via []
-  obtain_dep ⟨τ,τx,height⟩ := ja_ordinal_part_l Z oa lx yy
+  haveₛ⟨P,px,table⟩ := ja_inner_master_l via []
+  haveₛ⟨τ,τx,height⟩ := ja_ordinal_part_l Z oa lx yy
   have ot := (Ra_height_d.nonempty_limit_l Z ob ly (show Ra_height_d τ Y from height) ay).1
   have dx : M.mem δ X := by
     rcases KP.ordinal_trichotomy_l k od ot with eq | lt | gt
@@ -129,7 +130,7 @@ theoremₛ ja_inner_second_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     delta0 := deltaₛ rth_inner_row_delta_l .. }
   let η : Env M 5 := ⟨fun i => [Y,P,δ,a,p].get i,fun _ => X⟩
   have sat z : φ.denote η z ↔ Rth_inner_row_d Y P δ a p z := readₛ rth_inner_row_sat_l Z.1 ..
-  obtain_dep ⟨W,wx,sep⟩ := ja_separation_l Z oa lx nx φ η (by rowₛ [yy, px, dx, tx _ yy _ ay, tx _ yy _ py])
+  haveₛ⟨W,wx,sep⟩ := ja_separation_l Z oa lx nx φ η (by rowₛ [yy, px, dx, tx _ yy _ ay, tx _ yy _ py])
   have eq : t = W := Z.1.eq_of_same_members t W fun z => (read z).trans
     ((and_congr_right fun zn =>
       (rth_inner_row_l Z hw ob ly dy ay (ny _ zn) table).trans (sat z).symm).trans (sep z).symm)

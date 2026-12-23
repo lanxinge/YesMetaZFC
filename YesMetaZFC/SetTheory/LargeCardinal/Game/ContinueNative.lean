@@ -47,15 +47,14 @@ theoremₛ Tg_context_d.continue_native_l {N R w η C}
   have ext := rt_model_ext_l ground.1 fs.transitive nc
   have raw := (tg_trace_native_l I nx w₀ C₀ (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val
     (ι.bound 22).val (ι.bound 20).val t.val (θ.bound 1).val u.val).mp trace
-  obtain_dep ⟨_, _, _, n', t', z, en, et, pair, event⟩ :=
-    (fillₛ tg_trace0_read_l via [ground.1, fs.transitive, raw])
+  haveₛ⟨_, _, _, n', t', z, en, et, pair, event⟩ := tg_trace0_read_l via [ground.1, fs.transitive, raw]
   have en : n' = ι.bound 22 := Subtype.ext en
   have et : t' = t := Subtype.ext et
   subst n' t'
   have wi : (ι.bound 0).val = w₀ := Subtype.ext hw
   have wt : (θ.bound 0).val = w₀ := Subtype.ext hθ
   have same : θ.bound 0 = ι.bound 0 := Subtype.ext (wt.trans wi.symm)
-  obtain_dep ⟨ε, seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩ :=
+  haveₛ⟨ε, seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩ :=
     tg_continue_assemble_l ground fs nc ι issued wi ne θ language same u t z χ
       elastic (by
         balance via []) first last ((tg_round_event_sat_l J ext ..).mp event) pair below

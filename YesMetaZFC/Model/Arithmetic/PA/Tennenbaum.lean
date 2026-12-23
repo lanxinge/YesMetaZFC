@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.Arithmetic.Recursive.Certificate
 import YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.Numeral
 import YesMetaZFC.Model.Arithmetic.PA.Overspill
 import YesMetaZFC.Model.Arithmetic.PA.StdBit
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_StdRecursive
 /-! # 可判定宿主谓词在标准数码上的算术表示 -/
@@ -42,8 +43,8 @@ private theoremₛ check_num_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m
 
 private theoremₛ std_check_m (h) {P} (p : Ce_d P) :
     ∃ c, ∀ i, P i ↔ ∃ j, check_d (A := A) c (N i) (N j) := by
-  obtain_dep ⟨f,hf,hp⟩ := p
-  obtain_dep ⟨c,e⟩ := complete_m hf
+  haveₛ⟨f,hf,hp⟩ := p
+  haveₛ⟨c,e⟩ := complete_m hf
   exact ⟨c, fun i => by simpa only [check_num_m h, e] using hp i⟩
 
 private noncomputable defₛ apart_m (c d : code_m) : OpenFormula signature_m [.num] :=
@@ -78,27 +79,27 @@ theoremₛ std_rep_m (h)
     ∃ (b : num_l A) (φ : OpenFormula signature_m [.num,.num]),
       ∀ i, φ.satisfies ((Env.empty.pushFree b).pushFree (N i)) ↔ P i := by
   classical
-  obtain_dep ⟨c,left⟩ := std_check_m h pos
-  obtain_dep ⟨d,right⟩ := std_check_m h neg
+  haveₛ⟨c,left⟩ := std_check_m h pos
+  haveₛ⟨d,right⟩ := std_check_m h neg
   -- 界为标准数码时，输入和两份证书也只能是标准数码。
   have finite (k : Nat) : (apart_m c d).satisfies (Env.empty.pushFree (N k)) := by
     apply (apart_sat_m c d (N k)).mpr
     intro x y z hx hy hz ⟨hc,hd⟩
-    obtain_dep ⟨i,ex⟩ := (Numeral.lt_value_m h k).mp hx
-    obtain_dep ⟨j,ey⟩ := (Numeral.lt_value_m h k).mp hy
-    obtain_dep ⟨l,ez⟩ := (Numeral.lt_value_m h k).mp hz
+    haveₛ⟨i,ex⟩ := (Numeral.lt_value_m h k).mp hx
+    haveₛ⟨j,ey⟩ := (Numeral.lt_value_m h k).mp hy
+    haveₛ⟨l,ez⟩ := (Numeral.lt_value_m h k).mp hz
     exact (right i.val).mpr ⟨l.val, ez ▸ (ex ▸ hd)⟩ ((left i.val).mpr ⟨j.val, ey ▸ (ex ▸ hc)⟩)
-  obtain_dep ⟨b,nb,hb⟩ := overspill_m h (non.imp (fun _ nh i e => nh ⟨i,e⟩)) (apart_m c d) Env.empty finite
+  haveₛ⟨b,nb,hb⟩ := overspill_m h (non.imp (fun _ nh i e => nh ⟨i,e⟩)) (apart_m c d) Env.empty finite
   -- 非标准界以下保留了所有标准证书。若其下出现另一种证书，便违反互斥性。
   have below (i : Nat) : lt_l (N i) b := Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) i
   refine ⟨b, accepts_m c, fun i => (accepts_sat_m c b (N i)).trans ⟨?_, ?_⟩⟩
   · rintro ⟨t,ht,hc⟩
     apply Classical.byContradiction
     intro np
-    obtain_dep ⟨j,hd⟩ := (right i).mp np
+    haveₛ⟨j,hd⟩ := (right i).mp np
     exact (apart_sat_m c d b).mp hb (N i) t (N j) (below i) ht (below j) ⟨hc,hd⟩
   · intro hi
-    obtain_dep ⟨j,hc⟩ := (left i).mp hi
+    haveₛ⟨j,hc⟩ := (left i).mp hi
     exact ⟨N j,below j,hc⟩
 
 /-- 存在一份左侧证书，并且编号不大于它的证书都不被右侧接受。 -/
@@ -122,19 +123,19 @@ theoremₛ std_compare_m (h)
     ∃ (φ : OpenFormula signature_m [.num]), ∀ i,
       (P i → ¬ Q i → φ.satisfies (Env.empty.pushFree (N i))) ∧
       (Q i → ¬ P i → ¬ φ.satisfies (Env.empty.pushFree (N i))) := by
-  obtain_dep ⟨c,hc⟩ := std_check_m h p
-  obtain_dep ⟨d,hd⟩ := std_check_m h q
+  haveₛ⟨c,hc⟩ := std_check_m h p
+  haveₛ⟨d,hd⟩ := std_check_m h q
   refine ⟨compare_m c d, fun i => ⟨?_, ?_⟩⟩
   · intro pi nq
-    obtain_dep ⟨t,ht⟩ := (hc i).mp pi
+    haveₛ⟨t,ht⟩ := (hc i).mp pi
     refine (compare_sat_m c d (N i)).mpr ⟨N t, ht, fun s hs hds => ?_⟩
-    obtain_dep ⟨j,e⟩ := (Numeral.le_value_m h t).mp hs
+    haveₛ⟨j,e⟩ := (Numeral.le_value_m h t).mp hs
     exact nq ((hd i).mpr ⟨j.val, e ▸ hds⟩)
   · intro qi np v
-    obtain_dep ⟨s,hs⟩ := (hd i).mp qi
-    obtain_dep ⟨t,ht,stop⟩ := (compare_sat_m c d (N i)).mp v
+    haveₛ⟨s,hs⟩ := (hd i).mp qi
+    haveₛ⟨t,ht,stop⟩ := (compare_sat_m c d (N i)).mp v
     rcases le_total_m (PA.delta_models_m h) t (N s) with e | e
-    · obtain_dep ⟨j,e⟩ := (Numeral.le_value_m h s).mp e
+    · haveₛ⟨j,e⟩ := (Numeral.le_value_m h s).mp e
       exact np ((hc i).mpr ⟨j.val,e ▸ ht⟩)
     · balance [stop]
 
@@ -245,8 +246,8 @@ theoremₛ tennenbaum_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   have pos : Ce_d P := (presentation_m.side_m h e add false).congr_m (fun n => (StdBit.not_bit_m h (e.val_l n) n).symm)
   have neg : Ce_d (fun n => ¬ P n) := (presentation_m.side_m h e add true).congr_m (fun n =>
     ⟨fun b nb => nb b, Classical.byContradiction⟩)
-  obtain_dep ⟨b,φ,hφ⟩ := StdRecursive.std_rep_m h non pos neg
-  obtain_dep ⟨a,ha⟩ := StdBit.std_trace_m h non φ (Env.empty.pushFree b)
+  haveₛ⟨b,φ,hφ⟩ := StdRecursive.std_rep_m h non pos neg
+  haveₛ⟨a,ha⟩ := StdBit.std_trace_m h non φ (Env.empty.pushFree b)
   -- 第 k 个点就是编码整个对角谓词的那个数。
   let k := e.idx_l a
   have opp : StdBit.bit_d a k ↔ ¬ StdBit.bit_d a k := by

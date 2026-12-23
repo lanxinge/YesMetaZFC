@@ -28,7 +28,7 @@ private theoremₛ rwc_strip_delta_l {d} (U D V F : Term d) : (rwc_strip_m U D V
 
 theoremₛ Ra_tag_d.mono_l {n} (tag : Ra_tag_d n V w v) (vy : M.MemberSubset V Y) :
     Ra_tag_d n Y w v := by
-  obtain_dep ⟨i,iv,num,h⟩ := tag
+  haveₛ⟨i,iv,num,h⟩ := tag
   exact ⟨i,vy i iv,num,h⟩
 
 variable (Z : M.Models ZF)
@@ -46,19 +46,19 @@ private theoremₛ rwc_strip_iff_l (uy : M.mem U Y) :
   have ty := ja_value_trans_l K ly
   constructor
   · intro cut
-    obtain_dep ⟨a,ab,V,lv,uv⟩ := (ja_limit_l K lim ly U).mp uy
+    haveₛ⟨a,ab,V,lv,uv⟩ := (ja_limit_l K lim ly U).mp uy
     have vy := ja_value_mem_l K ab lv ly
     have cv := (ja_value_closed_l K (lim.1.mem ab) lv).1
-    obtain_dep ⟨F,cap⟩ := ra_cut_exists_l k E V
+    haveₛ⟨F,cap⟩ := ra_cut_exists_l k E V
     refine ⟨⟨V,vy⟩,⟨F,ce.2 _ vy _ cap⟩,cap,fun v h => ((ra_cut_iff_l.mp cut v).mp h).1,?_⟩
     intro v vu
-    obtain_dep ⟨w,wv,tag⟩ := cv.tag_l k 0 (ja_value_trans_l K lv U uv v vu)
+    haveₛ⟨w,wv,tag⟩ := cv.tag_l k 0 (ja_value_trans_l K lv U uv v vu)
     exact ⟨w,wv,tag,((ra_cut_iff_l.mp cut v).trans (and_iff_right vu)).trans
       ((old _ (ty U uy v vu) _ (ty _ vy _ wv) (tag.mono_l (ty _ vy))).symm.trans
         ((ra_cut_iff_l.mp cap w).trans (and_iff_right wv)).symm)⟩
   · rintro ⟨V,F,cap,du,test⟩
     refine ra_cut_iff_l.mpr fun v => (and_iff_right_of_imp (du v)).symm.trans (and_congr_right fun vu => ?_)
-    obtain_dep ⟨w,wv,tag,h⟩ := test v vu
+    haveₛ⟨w,wv,tag,h⟩ := test v vu
     exact h.trans (((ra_cut_iff_l.mp cap w).trans (and_iff_right wv)).trans
       (old v (ty _ uy _ vu) _ (ty _ V.property _ wv) (tag.mono_l (ty _ V.property))))
 

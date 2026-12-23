@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverActiveMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 将 Q、R 的回答化为一个新点上的有界运算
 
@@ -48,14 +49,14 @@ include Z st wt ft fn
 theoremₛ Ra_qgraph_d.sample_l (tr : M.TransitiveSet W) (h : Ra_qgraph_d θ V W F G) :
     Dj_sampled_d false V W F G := by
   intro x xw
-  obtain_dep ⟨b,ob,layer⟩ := st.level
+  haveₛ⟨b,ob,layer⟩ := st.level
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (x X H p) ⟪⌜ra_pos_m⌝ₚ(X, H, p, x)⟫
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => x)),fun _ => x⟩
   have xt := ja_value_trans_l K layer W wt x xw
   have sat i : φ.denote ρ i ↔ Ra_pos_d W F x i := readₛ ra_pos_sat_l Z.1 ..
-  obtain_dep ⟨A,at',cut⟩ := ja_separation_l Z ob layer st.index φ ρ (by rowₛ)
+  haveₛ⟨A,at',cut⟩ := ja_separation_l Z ob layer st.index φ ρ (by rowₛ)
   have read i := (cut i).trans (and_congr Iff.rfl (sat i))
   have pos : Ra_quant_d θ V W F x ↔ M.mem A V := by
     refine ⟨?_,fun av => ⟨A,av,read⟩⟩
@@ -64,13 +65,12 @@ theoremₛ Ra_qgraph_d.sample_l (tr : M.TransitiveSet W) (h : Ra_qgraph_d θ V W
   by_cases av : M.mem A V
   · refine ⟨A,av,?_⟩
     rintro z za w y ⟨_,_,pair,edge⟩ xy
-    have yes := (Ra_pos_d.read_l tr (fn0_function_l k fn) pair edge).mp ((read z).mp za).2
-    obtain_dep ⟨i,iw⟩ := yes
+    haveₛ⟨i,iw⟩ := (Ra_pos_d.read_l tr (fn0_function_l k fn) pair edge).mp ((read z).mp za).2
     refine .inl ⟨fun empty => empty i iw,fun t => (h.2 x y xy t).trans ?_⟩
     exact ⟨fun p => .inl p.2.1,fun h =>
       let e := h.elim id id
       ⟨e.symm ▸ xw,e,pos.mpr av⟩⟩
-  obtain_dep ⟨D,dt,diff⟩ := (ja_value_closed_l K ob layer).1.exists_l k .diff st.index at' st.index
+  haveₛ⟨D,dt,diff⟩ := (ja_value_closed_l K ob layer).1.exists_l k .diff st.index at' st.index
   have dv := (st.ultra.decides A D at' (fun i ia => ((read i).mp ia).1) dt diff).resolve_left av
   refine ⟨D,dv,?_⟩
   rintro z zd w y ⟨_,_,pair,edge⟩ xy

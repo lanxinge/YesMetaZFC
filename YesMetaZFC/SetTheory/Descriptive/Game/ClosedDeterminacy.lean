@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.SetTheory.Ord.Recursion
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 首次违规者输的闭收益集合
 
@@ -33,8 +34,8 @@ theoremₛ cg_payoff_l (hZF : M.Models ZF) (ω A S L J B : M.Domain) :
       (∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W) ∧ Open_d S B O := by
   obtainₛ D, bad := ⟪p ∈ S | ∃ i ∈ J, Cg_first_d(ω, A, S, L, i, p)⟫
   obtainₛ T, safe := ⟪p ∈ S | ∀ q ∈ D, ¬ (q ⊆ p)⟫
-  obtain_dep ⟨W, body⟩ := tree_body_exists_l (ZF.modelsKP hZF) S B T
-  obtain_dep ⟨O, complement, opened⟩ := tree_body_closed_l (ZF.modelsKP hZF) body
+  haveₛ⟨W, body⟩ := tree_body_exists_l (ZF.modelsKP hZF) S B T
+  haveₛ⟨O, complement, opened⟩ := tree_body_closed_l (ZF.modelsKP hZF) body
   exact ⟨W, O, ⟨D, T, bad, safe, body⟩, complement, opened⟩
 
 theoremₛ Cg_safe_d.tree_l {S D T} (safe : Cg_safe_d (M := M) S D T) : Tree_d S T := by
@@ -46,20 +47,20 @@ theoremₛ Cg_payoff_d.read_l {ω A S L J B W f}
     (payoff : Cg_payoff_d (M := M) ω A S L J B W) (hf : M.mem f B) :
     ¬ M.mem f W ↔ ∃ p i, M.mem p S ∧ M.MemberSubset p f ∧ M.mem i J ∧ Cg_first_d ω A S L i p := by
   classical
-  obtain_dep ⟨D, T, bad, safe, body⟩ := payoff
+  haveₛ⟨D, T, bad, safe, body⟩ := payoff
   constructor
   · intro lose
     have witness : ∃ p, M.mem p S ∧ M.MemberSubset p f ∧ ¬ M.mem p T := by
       apply Classical.byContradiction
       intro h
       exact lose ((body f).mpr ⟨hf, fun p hp sub => Classical.byContradiction (fun no => h ⟨p, hp, sub, no⟩)⟩)
-    obtain_dep ⟨p, hp, sub, no⟩ := witness
+    haveₛ⟨p, hp, sub, no⟩ := witness
     have witness : ∃ q, M.mem q D ∧ M.MemberSubset q p := by
       apply Classical.byContradiction
       intro h
       exact no ((safe p).mpr ⟨hp, fun q hq qp => h ⟨q, hq, qp⟩⟩)
-    obtain_dep ⟨q, hq, qp⟩ := witness
-    obtain_dep ⟨hqS, i, hi, first⟩ := (bad q).mp hq
+    haveₛ⟨q, hq, qp⟩ := witness
+    haveₛ⟨hqS, i, hi, first⟩ := (bad q).mp hq
     exact_pack ⟨q, i, hqS, fun x hx => sub x (qp x hx), hi, first⟩
   · rintro ⟨p, i, hp, sub, hi, first⟩ win
     have pt := ((body f).mp win).2 p hp sub
@@ -70,7 +71,7 @@ theoremₛ Cg_payoff_d.all_legal_l ..
     (legal : ∀ p, M.mem p S → M.MemberSubset p f → M.mem p L) : M.mem f W := by
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨p, _, hp, sub, _, _, _, _, _, bad, _⟩ := (payoff.read_l hf).mp no
+  haveₛ⟨p, _, hp, sub, _, _, _, _, _, bad, _⟩ := (payoff.read_l hf).mp no
   balance [bad, legal]
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -90,8 +91,8 @@ theoremₛ cg_first_unique_l (hKP : M.Models KP) {ω A S L i j p q f}
     (hp : M.mem p S) (hq : M.mem q S) (pf : M.MemberSubset p f) (qf : M.MemberSubset q f)
     (first : Cg_first_d ω A S L i p) (second : Cg_first_d ω A S L j q) : p = q ∧ i = j := by
   classical
-  obtain_dep ⟨m, hm, fm, sm, badp, beforep⟩ := first
-  obtain_dep ⟨n, hn, fn, sn, badq, beforeq⟩ := second
+  haveₛ⟨m, hm, fm, sm, badp, beforep⟩ := first
+  haveₛ⟨n, hn, fn, sn, badq, beforeq⟩ := second
   have eq : p = q := by
     rcases (fillₛ ds_prefix_compare_l ..
       hKP.1 hω hm hn (fn0_function_l hKP fm) (fn0_function_l hKP fn) hf pf qf) with pq | qp
@@ -108,7 +109,7 @@ theoremₛ Cg_payoff_d.ii_first_l (hKP) {ω A S L J B W f p i}
     (payoff : Cg_payoff_d (M := M) ω A S L J B W) (hω hf) (hfB : M.mem f B) (hp pf first) (turn : ¬ M.mem i J) : M.mem f W := by
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨q, j, hq, qf, hj, second⟩ := (payoff.read_l hfB).mp no
+  haveₛ⟨q, j, hq, qf, hj, second⟩ := (payoff.read_l hfB).mp no
   exact turn ((cg_first_unique_l hKP hω hf hp hq pf qf first second).2.symm ▸ hj)
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -177,9 +178,9 @@ theoremₛ Cg_scan_d.le_l {ω L g h i j a} (hw : M.IsOmega ω) (scan : Cg_scan_d
   · exact (scan.2.2 j a gt ja legal).elim
 
 theoremₛ Cg_scan_d.unique_l {ω L g h i j} (hw scan) (other : Cg_scan_d hZF ω L g h j) : i = j := by
-  obtain_dep ⟨a, ja, legal⟩ := other.2.1
+  haveₛ⟨a, ja, legal⟩ := other.2.1
   rcases scan.le_l hZF hw other.1 ja legal with lt | eq
-  · obtain_dep ⟨b, ib, legal⟩ := scan.2.1
+  · haveₛ⟨b, ib, legal⟩ := scan.2.1
     exact (other.2.2 i b lt ib legal).elim
   · exact eq
 
@@ -193,8 +194,8 @@ theoremₛ cg_scan_exists_l {ω L g h} (hw)
   have sat i : φ.denote ρ i ↔ M.mem i ω ∧ ∃ a, Rd_entry_d i a g ∧ Cg_admit_d hZF ω L h a := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, cg_admit_sat_l hZF, Definitional.Term.eval_weaken]; rfl
-  obtain_dep ⟨i, a, hi, ia, legal⟩ := hit
-  obtain_dep ⟨j, _, hj, least⟩ := ZF.ordinal_min_l hZF φ ρ (hw.members_areOrdinals (ZF.modelsKP hZF) i hi)
+  haveₛ⟨i, a, hi, ia, legal⟩ := hit
+  haveₛ⟨j, _, hj, least⟩ := ZF.ordinal_min_l hZF φ ρ (hw.members_areOrdinals (ZF.modelsKP hZF) i hi)
     ((sat i).mpr ⟨hi, a, ia, legal⟩)
   have hj := (sat j).mp hj
   exact ⟨j, hj.1, hj.2, fun k a hk ka legal => least k hk
@@ -224,7 +225,7 @@ theoremₛ cg_selector_l {ω e F L g} (hw) (he : ∀ x, ¬ M.mem x e) :
   case total =>
     intro h _
     by_cases yes : hit h
-    · obtain_dep ⟨i, scan⟩ := cg_scan_exists_l hZF hw yes
+    · haveₛ⟨i, scan⟩ := cg_scan_exists_l hZF hw yes
       exact ⟨i, (Or.inl scan)⟩
     · exact ⟨e, (Or.inr ⟨rfl, yes⟩)⟩
   case unique =>
@@ -273,8 +274,8 @@ theoremₛ ds_end_bound_sat_l .. (ρ : Env M d) (ω X t h a)
     exact_pack ⟨m, n, ⟨hm, hw.members_areOrdinals (ZF.modelsKP hZF) m hm, ft.1, ft.2.1⟩, hn, succ,
       ⟨hn, hw.members_areOrdinals (ZF.modelsKP hZF) n hn, fh.1, fh.2.1⟩, (ds_restrict_iff_l I fh ft.1).mpr sub, last⟩
   · rintro ⟨m, n, decomp⟩
-    obtain_dep ⟨j, hj, fh⟩ := (space (h.eval ρ)).mp hh
-    obtain_dep ⟨k, hk, ft⟩ := (space (t.eval ρ)).mp ht
+    haveₛ⟨j, hj, fh⟩ := (space (h.eval ρ)).mp hh
+    haveₛ⟨k, hk, ft⟩ := (space (t.eval ρ)).mp ht
     have ej := fh.2.1.eq hZF.1 decomp.prefix_sequence.2.2.2
     have ek := ft.2.1.eq hZF.1 decomp.source.2.2.2
     subst j k
@@ -430,8 +431,8 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
           balance via []
     obtainₛ v from total
     refine ⟨v, hv, fun w hw => ?_⟩
-    obtain_dep ⟨k, _, fk, hk⟩ := (sat g v).mp hv
-    obtain_dep ⟨l, _, fl, hl⟩ := (sat g w).mp hw
+    haveₛ⟨k, _, fk, hk⟩ := (sat g v).mp hv
+    haveₛ⟨l, _, fl, hl⟩ := (sat g w).mp hw
     have ek := fk.domain_eq_l hZF.1 fg₀
     have el := fl.domain_eq_l hZF.1 fg₀
     subst k l
@@ -449,35 +450,35 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
       · rfl
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) ω X := by
     intro g v _ hv
-    obtain_dep ⟨i, _, _, ⟨_, hv⟩ | ⟨_, ⟨_, hv⟩ | ⟨_, rfl⟩⟩⟩ := (sat g v).mp hv
+    haveₛ⟨i, _, _, ⟨_, hv⟩ | ⟨_, ⟨_, hv⟩ | ⟨_, rfl⟩⟩⟩ := (sat g v).mp hv
     · chaseₛ
     · chaseₛ
     · exact ha
-  obtain_dep ⟨f, rec⟩ := fillₛ ZF.recursiveSequenceIn_exists via
+  haveₛ⟨f, rec⟩ := ZF.recursiveSequenceIn_exists via
     [hω.isOrdinal (ZF.modelsKP hZF), hω.isOrdinal (ZF.modelsKP hZF), Or.inl rfl, into]
   have ff := rec.1.2
   have read i v (hi : M.mem i ω) (hv : Rd_entry_d i v f) : ∃ g, M.IsRestrictionOf I g f i ∧
       ((M.mem i n ∧ Rd_entry_d i v s) ∨
         (¬ M.mem i n ∧ ((¬ P i ∧ Rd_entry_d g v σ) ∨ (P i ∧ v = a)))) := by
-    obtain_dep ⟨g, hg, value⟩ := rec.2 i hi v hv
-    obtain_dep ⟨k, _, fk, hk⟩ := (sat g v).mp value
+    haveₛ⟨g, hg, value⟩ := rec.2 i hi v hv
+    haveₛ⟨k, _, fk, hk⟩ := (sat g v).mp value
     have fi := fn0_of_function_l (ZF.modelsKP hZF) (hg.isSetFunctionFromTo ff (hω.transitive (ZF.modelsKP hZF) i hi))
     have eq := fk.domain_eq_l hZF.1 fi
     exact ⟨g, hg, eq ▸ hk⟩
   have sub : M.MemberSubset s f := by
     intro p hp
-    obtain_dep ⟨i, v, pair⟩ := fs.1.1 p hp
+    haveₛ⟨i, v, pair⟩ := fs.1.1 p hp
     have his : Rd_entry_d i v s := ⟨p, pair, hp⟩
     chaseₛ as hin : M.mem i n
     chaseₛ [ff, (hω.transitive (ZF.modelsKP hZF) n hn i hin)] at i as ⟨w, _, hiw⟩
-    obtain_dep ⟨_, _, ⟨_, hws⟩ | ⟨bad, _⟩⟩ := read i w (hω.transitive (ZF.modelsKP hZF) n hn i hin) hiw
+    haveₛ⟨_, _, ⟨_, hws⟩ | ⟨bad, _⟩⟩ := read i w (hω.transitive (ZF.modelsKP hZF) n hn i hin) hiw
     · have eq := fs.1.2 i w v hws his
-      obtain_dep ⟨q, qp, hq⟩ := eq ▸ hiw
+      haveₛ⟨q, qp, hq⟩ := eq ▸ hiw
       exact kpair_unique_l M hZF.1 qp pair ▸ hq
     · exact (bad hin).elim
   refine ⟨f, ff, sub, ?_⟩
   intro i hi turn h hr sh v hv
-  obtain_dep ⟨g, gr, ⟨hin, hsv⟩ | ⟨_, ⟨_, value⟩ | ⟨bad, _⟩⟩⟩ := read i v hi hv
+  haveₛ⟨g, gr, ⟨hin, hsv⟩ | ⟨_, ⟨_, value⟩ | ⟨bad, _⟩⟩⟩ := read i v hi hv
   · have hhv : Rd_entry_d i v h := hsv.elim fun p hp => ⟨p, hp.1, sh p hp.2⟩
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hr.2 i v).mp hhv).1).elim
   · balance [gr.eq]
@@ -525,8 +526,8 @@ theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
       · chaseₛ
     obtainₛ v from total
     refine ⟨v, hv, fun w hw => ?_⟩
-    obtain_dep ⟨k, _, fk, hk⟩ := (sat g v).mp hv
-    obtain_dep ⟨l, _, fl, hl⟩ := (sat g w).mp hw
+    haveₛ⟨k, _, fk, hk⟩ := (sat g v).mp hv
+    haveₛ⟨l, _, fl, hl⟩ := (sat g w).mp hw
     have ek := fk.domain_eq_l hZF.1 fg₀
     have el := fl.domain_eq_l hZF.1 fg₀
     subst k l
@@ -537,25 +538,25 @@ theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
     · chaseₛ
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) ω X := by
     intro g v _ hv
-    obtain_dep ⟨_, _, _, ⟨_, hv⟩ | ⟨_, hv⟩⟩ := (sat g v).mp hv
+    haveₛ⟨_, _, _, ⟨_, hv⟩ | ⟨_, hv⟩⟩ := (sat g v).mp hv
     · chaseₛ
     · chaseₛ
-  obtain_dep ⟨f, rec⟩ := fillₛ ZF.recursiveSequenceIn_exists via
+  haveₛ⟨f, rec⟩ := ZF.recursiveSequenceIn_exists via
     [hw.isOrdinal (ZF.modelsKP hZF), hw.isOrdinal (ZF.modelsKP hZF), Or.inl rfl, into]
   have read i v (hi : M.mem i ω) (hv : Rd_entry_d i v f) : ∃ g, M.IsRestrictionOf I g f i ∧
       ((M.mem i J ∧ Rd_entry_d g v σ) ∨ (¬ M.mem i J ∧ Rd_entry_d g v τ)) := by
-    obtain_dep ⟨g, cut, step⟩ := rec.2 i hi v hv
-    obtain_dep ⟨k, _, fk, step⟩ := (sat g v).mp step
+    haveₛ⟨g, cut, step⟩ := rec.2 i hi v hv
+    haveₛ⟨k, _, fk, step⟩ := (sat g v).mp step
     have eq := fk.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF)
       (cut.isSetFunctionFromTo rec.1.2 (hw.transitive (ZF.modelsKP hZF) i hi)))
     exact ⟨g, cut, eq ▸ step⟩
   refine ⟨f, rec.1.2, ?_, ?_⟩
   · intro i hi turn h cut v hv
-    obtain_dep ⟨g, cut', ⟨_, value⟩ | ⟨bad, _⟩⟩ := read i v hi hv
+    haveₛ⟨g, cut', ⟨_, value⟩ | ⟨bad, _⟩⟩ := read i v hi hv
     · balance [cut'.eq]
     · exact (bad turn).elim
   · intro i hi turn h cut v hv
-    obtain_dep ⟨g, cut', ⟨bad, _⟩ | ⟨_, value⟩⟩ := read i v hi hv
+    haveₛ⟨g, cut', ⟨bad, _⟩ | ⟨_, value⟩⟩ := read i v hi hv
     · exact (turn bad).elim
     · balance [cut'.eq]
 
@@ -565,9 +566,9 @@ theoremₛ ds_cut_end_l {ω V h n m s t z} (hw)
     (left : M.IsRestrictionOf I s h n) (right : M.IsRestrictionOf I t h m)
     (point : Rd_entry_d n z h) : Fseq_end_d I ω t s z := by
   have fs := left.isSetFunctionFromTo hf (hw.transitive (ZF.modelsKP hZF) n hn)
-  obtain_dep ⟨m',u,_,fu,ends⟩ := fillₛ ZF.fseq_end_exists_l via [hf.output_mem_of_pairMember point]
+  haveₛ⟨m',u,_,fu,ends⟩ := ZF.fseq_end_exists_l via [hf.output_mem_of_pairMember point]
   have data := ends
-  obtain_dep ⟨a,b,d⟩ := data
+  haveₛ⟨a,b,d⟩ := data
   have eqb := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
   have eqa := d.source.2.2.2.eq hZF.1 fu.2.1
   subst b a
@@ -605,7 +606,7 @@ theoremₛ cg_splice_l {ω X F Z n a K} (space : Fseq_space_d I ω X F)
   have total h (hh : M.mem h F) : ∃ v, Cg_splice_d n a K h v := by
     by_cases read : ∃ x, Rd_entry_d n x h
     · obtainₛ x from read
-      obtain_dep ⟨_, _, fn⟩ := (space h).mp hh
+      haveₛ⟨_, _, fn⟩ := (space h).mp hh
       chaseₛ [table] at x as ⟨τ, hτ, ht⟩
       chaseₛ [((strategies τ).mp hτ)] at h as ⟨v, _, hv⟩
       exact ⟨v, Or.inr ⟨x, τ, hx, ht, hv⟩⟩
@@ -615,7 +616,7 @@ theoremₛ cg_splice_l {ω X F Z n a K} (space : Fseq_space_d I ω X F)
     · exact hw.elim (fun h => h.2.symm) (fun ⟨x, _, hx, _⟩ => (no ⟨x, hx⟩).elim)
     · rcases hw with ⟨no, _⟩ | ⟨y, τ, hy, hτ, hw⟩
       · exact (no ⟨x, hx⟩).elim
-      · obtain_dep ⟨_, _, fn⟩ := (space h).mp hh
+      · haveₛ⟨_, _, fn⟩ := (space h).mp hh
         have e := fn.1.2 n x y hx hy
         subst y
         have e := table.1.2 x σ τ hσ hτ
@@ -649,7 +650,7 @@ theoremₛ cg_glue_l {ω X F J B W Z s n a K} (hω : M.IsOmega ω)
     (wins : ∀ x, M.mem x X → (¬ M.mem n J → x = a) → ∀ τ, Rd_entry_d x τ K →
       ∀ t, Fseq_end_d I ω t s x → Cg_tail_win_d I false ω X F J B W t τ) :
     ∃ σ, Cg_tail_win_d I false ω X F J B W s σ := by
-  obtain_dep ⟨σ, fn, read⟩ := cg_splice_l hZF space strategies ha table
+  haveₛ⟨σ, fn, read⟩ := cg_splice_l hZF space strategies ha table
   refine ⟨σ, by balance [fn0_of_function_l] , fun f hf sf follows => ?_⟩
   have ff := (runs f).mp hf
   chaseₛ [ff] at n as ⟨x, hx, hfx⟩
@@ -660,11 +661,11 @@ theoremₛ cg_glue_l {ω X F J B W Z s n a K} (hω : M.IsOmega ω)
     · exact eq
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) n (hs.input_mem_of_pairMember hv)).elim
   chaseₛ [table] at x as ⟨τ, _, hτ⟩
-  obtain_dep ⟨m, t, hm, ft, endt⟩ := ZF.fseq_end_exists_l I hZF hω hn hs hx
+  haveₛ⟨m, t, hm, ft, endt⟩ := ZF.fseq_end_exists_l I hZF hω hn hs hx
   have tf := ds_append_sub_l I hZF.1 hs endt sf hfx
   have tail := wins x hx head τ hτ t endt
   refine tail.2 f hf tf (fun i hi turn h hr th v hv => ?_)
-  obtain_dep ⟨j, k, next⟩ := endt
+  haveₛ⟨j, k, next⟩ := endt
   have kn := next.prefix_sequence.2.2.2.eq hZF.1 hs.2.1
   subst k
   have st := (ds_restrict_iff_l I hs ft.1).mp next.prefix_restriction
@@ -704,15 +705,15 @@ theoremₛ cg_ii_all_l {ω X F J B W Z Q s n a} (hω : M.IsOmega ω)
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       fseq_end_sat_l I hZF.1, cg_tail_win_sat_l I hZF.1]
     rfl
-  obtain_dep ⟨K, table, read⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := Z) (by
+  haveₛ⟨K, table, read⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := Z) (by
     intro x hx
-    obtain_dep ⟨_, t, _, _, endt⟩ := ZF.fseq_end_exists_l I hZF hω hn hs hx
-    obtain_dep ⟨_, τ, win⟩ := (positions t).mp (all x hx t endt)
+    haveₛ⟨_, t, _, _, endt⟩ := ZF.fseq_end_exists_l I hZF hω hn hs hx
+    haveₛ⟨_, τ, win⟩ := (positions t).mp (all x hx t endt)
     exact ⟨τ, (strategies τ).mpr (fn0_function_l (ZF.modelsKP hZF) win.1), (sat x τ).mpr ⟨t, endt, win⟩⟩)
   refine (positions s).mpr ⟨(space s).mpr ⟨n, hn, hs⟩, ?_⟩
   refine_balance [cg_glue_l hZF]
   intro x _ _ τ hτ t endt
-  obtain_dep ⟨u, endu, win⟩ := (sat x τ).mp (read x τ hτ)
+  haveₛ⟨u, endu, win⟩ := (sat x τ).mp (read x τ hτ)
   exact fseq_end_rebuild_l I hZF.1 endu endt ▸ win
 
 end Choice
@@ -725,7 +726,7 @@ theoremₛ cg_ii_some_l {ω X F J B W Z Q s n a t} (hω : M.IsOmega ω)
     (strategies : M.IsFunctionSpace I Z F X) (positions : Cg_ii_d I ω X F J B W Q)
     (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X)
     (turn : ¬ M.mem n J) (endt : Fseq_end_d I ω t s a) (ht : M.mem t Q) : M.mem s Q := by
-  obtain_dep ⟨_, τ, win⟩ := (positions t).mp ht
+  haveₛ⟨_, τ, win⟩ := (positions t).mp ht
   obtainₛ K, table, read := ⟪X ↦ τ⟫ using I via ((strategies τ).mpr (fn0_function_l (ZF.modelsKP hZF) win.1))
   refine (positions s).mpr ⟨(space s).mpr ⟨n, hn, hs⟩, ?_⟩
   refine_balance [cg_glue_l]
@@ -770,9 +771,9 @@ theoremₛ cg_avoid_l {ω X F J B W Z Q a} (hω : M.IsOmega ω)
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push J).push Q
   let φ : BinarySchema 4 := { code := closedₛ set! (x s Q J X ω) ⟪⌜cg_avoid_m⌝ₚ(ω, X, J, Q, s, x)⟫ }
   have sat s x : φ.denote ρ s x ↔ Cg_avoid_d K ω X J Q s x := readₛ cg_avoid_sat_l K hZF.1 _ _ _ _ _ _ _
-  obtain_dep ⟨σ, fn, read⟩ := ZFC.uniformize_formula_l K hZFC φ ρ (X := F) (Y := X) (by
+  haveₛ⟨σ, fn, read⟩ := ZFC.uniformize_formula_l K hZFC φ ρ (X := F) (Y := X) (by
     intro s hsF
-    obtain_dep ⟨n, hn, hs⟩ := (space s).mp hsF
+    haveₛ⟨n, hn, hs⟩ := (space s).mp hsF
     by_cases outside : ¬ M.mem s Q
     · by_cases turn : M.mem n J
       · have good : ∃ x, M.mem x X ∧ ∀ t, Fseq_end_d K ω t s x → ¬ M.mem t Q := by
@@ -783,7 +784,7 @@ theoremₛ cg_avoid_l {ω X F J B W Z Q a} (hω : M.IsOmega ω)
           apply Classical.byContradiction
           intro bad
           exact no ⟨x, hx, fun u endu hu => bad (fseq_end_rebuild_l K hZF.1 endu endt ▸ hu)⟩
-        obtain_dep ⟨x, hx, good⟩ := good
+        haveₛ⟨x, hx, good⟩ := good
         exact ⟨x, hx, (sat s x).mpr (fun _ _ _ _ => good)⟩
       · refine ⟨a, ha, (sat s a).mpr (fun m hm hmJ _ => ?_)⟩
         have eq := hm.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hs)
@@ -822,20 +823,20 @@ theoremₛ cg_avoid_run_l {ω X F J B W Z Q e σ f} (hω : M.IsOmega ω)
       Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
     rfl
   intro s hs sf hit
-  obtain_dep ⟨k, hk, fs⟩ := (space s).mp hs
-  obtain_dep ⟨n, no, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) k hk)
+  haveₛ⟨k, hk, fs⟩ := (space s).mp hs
+  haveₛ⟨n, no, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) k hk)
     ((sat k).mpr ⟨hk, s, hit, by balance [fn0_of_function_l] , sf⟩)
-  obtain_dep ⟨hn, t, ht, ft₀, tf⟩ := (sat n).mp hn
+  haveₛ⟨hn, t, ht, ft₀, tf⟩ := (sat n).mp hn
   have ft := fn0_function_l (ZF.modelsKP hZF) ft₀
   have nonempty : ∃ x, M.mem x n := by
     apply Classical.byContradiction
     intro empty
     have eq : t = e := hZF.1.eq_of_same_members t e (fun p => iff_of_false (fun hp => by
-      obtain_dep ⟨i, hi, _, _, _⟩ := ft₀.1 p hp
+      haveₛ⟨i, hi, _, _, _⟩ := ft₀.1 p hp
       exact empty ⟨i, hi⟩) (he p))
     exact root (eq ▸ ht)
-  obtain_dep ⟨i, hi, next⟩ := fillₛ hω.exists_predecessor_of_mem_of_nonempty via []
-  obtain_dep ⟨p, fp, pr, _⟩ := ds_prefix_l I hZF hω ff hi
+  haveₛ⟨i, hi, next⟩ := hω.exists_predecessor_of_mem_of_nonempty via []
+  haveₛ⟨p, fp, pr, _⟩ := ds_prefix_l I hZF hω ff hi
   have pf := (ds_restrict_iff_l I fp ff.1).mp pr
   have outside : ¬ M.mem p Q := fun hp => least i next.predecessor_mem ((sat i).mpr
     ⟨hi, p, hp, by balance [fn0_of_function_l] , pf⟩)
@@ -876,12 +877,12 @@ theoremₛ cg_tree_det_l {ω X F J B W T a} (hω : M.IsOmega ω)
     (body : Body_d F B T W) (ha : M.mem a X) : Cg_det_d K ω X F J B W := by
   classical
   obtainₛ Z, strategies := ⟪F ⟶ X⟫ using K
-  obtain_dep ⟨Q, positions⟩ := cg_ii_l K hZF ω X F J B W
-  obtain_dep ⟨e, he, _⟩ := hω.1.1
+  haveₛ⟨Q, positions⟩ := cg_ii_l K hZF ω X F J B W
+  haveₛ⟨e, he, _⟩ := hω.1.1
   by_cases root : M.mem e Q
-  · obtain_dep ⟨_, σ, win⟩ := (positions e).mp root
+  · haveₛ⟨_, σ, win⟩ := (positions e).mp root
     exact Or.inr ⟨σ, win.root_l K he⟩
-  · obtain_dep ⟨σ, fn, avoid⟩ := fillₛ cg_avoid_l via []
+  · haveₛ⟨σ, fn, avoid⟩ := cg_avoid_l via []
     refine Or.inl ⟨σ, fn, fun f hf follows => (body f).mpr ⟨hf, fun s hs sf => ?_⟩⟩
     apply Classical.byContradiction
     intro bad

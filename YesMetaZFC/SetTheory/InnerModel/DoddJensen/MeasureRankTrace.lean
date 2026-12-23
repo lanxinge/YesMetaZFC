@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistorySubsets
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度后继的成员逆像迹
 
@@ -16,30 +17,30 @@ theoremₛ Dj_succ_d.member_trace_l (Z : M.Models ZF) {D X U b Y V j A}
     ∃ B, M.mem B X ∧ ∀ x, M.mem x B ↔ ∃ y, Rd_entry_d x y j ∧ M.mem y A := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨α, oa, lev⟩ := stage.level
+  haveₛ⟨α, oa, lev⟩ := stage.level
   have tx := ja_value_trans_l K lev
   have cl := (ja_value_closed_l K oa lev).1
-  obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, read⟩ := next
+  haveₛ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, read⟩ := next
   have hG := raw.2.2.1
   have h := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨a, ha, aA⟩ := iso.onto A hA
-  obtain_dep ⟨f, fa⟩ := (h.map.range a).mp ha
+  haveₛ⟨a, ha, aA⟩ := iso.onto A hA
+  haveₛ⟨f, fa⟩ := (h.map.range a).mp ha
   have fX := ((hG f).mp (by chaseₛ [h.map.projection])).1
-  obtain_dep ⟨S, hS, ran⟩ := cl.exists_l k .range fX fX fX
-  obtain_dep ⟨E, hE, un⟩ := cl.exists_l k .union hS hS hS
-  obtain_dep ⟨B, hB, trace⟩ := dj_collapsed_trace_l Z oa lev stage.index hE stage.ultra raw.2.1 hG h iso fa aA
+  haveₛ⟨S, hS, ran⟩ := cl.exists_l k .range fX fX fX
+  haveₛ⟨E, hE, un⟩ := cl.exists_l k .union hS hS hS
+  haveₛ⟨B, hB, trace⟩ := dj_collapsed_trace_l Z oa lev stage.index hE stage.ultra raw.2.1 hG h iso fa aA
   refine ⟨B, hB, fun x => ⟨?_, ?_⟩⟩
   · intro hx
-    obtain_dep ⟨xE, J, y, cx, Jy, hy⟩ := (trace x).mp hx
+    haveₛ⟨xE, J, y, cx, Jy, hy⟩ := (trace x).mp hx
     exact ⟨y, (read x y).mpr ⟨tx E hE x xE, J, cx, Jy⟩, hy⟩
   · rintro ⟨y, xy, hy⟩
-    obtain_dep ⟨xX, J, cx, Jy⟩ := (read x y).mp xy
+    haveₛ⟨xX, J, cx, Jy⟩ := (read x y).mp xy
     have hJ := (iso.function.bound_l Jy).1
     have yY := (iso.function.bound_l Jy).2
     have edge := (iso.member J hJ a ha y yY A hA Jy aA).mpr hy
-    obtain_dep ⟨P, hP, val⟩ := (dj_const_member_l Z raw.2.1 stage.ultra.base h xX cx fa).mp edge
+    haveₛ⟨P, hP, val⟩ := (dj_const_member_l Z raw.2.1 stage.ultra.base h xX cx fa).mp edge
     obtainₛ i from stage.ultra.proper P hP
-    obtain_dep ⟨w, iw, xw⟩ := val i hi
+    haveₛ⟨w, iw, xw⟩ := val i hi
     exact (trace x).mpr ⟨(un x).mpr ⟨w, (ran w).mpr ⟨i, iw⟩, xw⟩, J, y, cx, Jy, hy⟩
 
 variable (hE : Extensional M) in
@@ -74,7 +75,7 @@ theoremₛ Dj_history_d.member_trace_l (Z)
     subst d
     have ab := (smdl_unique_l I ((smdl0_iff_l k).mp si.2.2.2) ((smdl0_iff_l k).mp sj.2.2.2)).1
     have cA : M.mem C A := ab.symm ▸ hC
-    obtain_dep ⟨_, _, level⟩ := (h.stages i a A N c R si).1.level
+    haveₛ⟨_, _, level⟩ := (h.stages i a A N c R si).1.level
     refine ⟨C, cA, fun x => ⟨?_, ?_⟩⟩
     · intro hx
       chaseₛ [(h.arrow_function_l ij si sj), (ja_value_trans_l (ZF.models_kpi_l Z) level C cA x hx)] at x as ⟨y, _, xy⟩
@@ -84,8 +85,8 @@ theoremₛ Dj_history_d.member_trace_l (Z)
         (it : i = t ∨ M.mem i t) (tj : It_map_d G t j g) {C₀ : M.Domain} (cE : M.mem C₀ E)
         (eq : ∀ x, M.mem x C₀ ↔ ∃ y, M.mem y C ∧ Rd_entry_d x y g) :
         ∃ T, M.mem T A ∧ ∀ x, M.mem x T ↔ ∃ y, M.mem y C ∧ Rd_entry_d x y f := by
-      obtain_dep ⟨v, iv⟩ := h.map_l hi (oα.transitive j hj t ht) it
-      obtain_dep ⟨T, hT, read⟩ := (sat t).mp (ih t ht) (oα.transitive j hj t ht)
+      haveₛ⟨v, iv⟩ := h.map_l hi (oα.transitive j hj t ht) it
+      haveₛ⟨T, hT, read⟩ := (sat t).mp (ih t ht) (oα.transitive j hj t ht)
         i a A N c R e E P u H v iv si st C₀ cE
       refine ⟨T, hT, fun x => (read x).trans ⟨?_, ?_⟩⟩
       · balance via [h.diagram]
@@ -95,21 +96,21 @@ theoremₛ Dj_history_d.member_trace_l (Z)
         balance via [h.diagram]
     rcases (oα.mem hj).classify Z.1 with zero | ⟨t, _, suc⟩ | lim
     · exact (zero i lt).elim
-    · obtain_dep ⟨e, E, P, u, H, st⟩ := h.at_l (oα.transitive j hj t suc.predecessor_mem)
-      obtain_dep ⟨g, tj, next⟩ := fillₛ h.successor via []
-      obtain_dep ⟨C₀, cE, eq⟩ := next.member_trace_l Z (h.stages t e E P u H st).1 hC
+    · haveₛ⟨e, E, P, u, H, st⟩ := h.at_l (oα.transitive j hj t suc.predecessor_mem)
+      haveₛ⟨g, tj, next⟩ := h.successor via []
+      haveₛ⟨C₀, cE, eq⟩ := next.member_trace_l Z (h.stages t e E P u H st).1 hC
       have it := ((suc i).mp lt).elim Or.inr (fun eq => .inl (Z.1.eq_of_same_members i t eq))
       exact finish suc.predecessor_mem st it tj cE (fun x => (eq x).trans (exists_congr (fun _ => and_comm)))
-    · obtain_dep ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
-      obtain_dep ⟨_, T, src⟩ := h.stages i a A N c R si
+    · haveₛ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
+      haveₛ⟨_, T, src⟩ := h.stages i a A N c R si
       let start : Dj_lim_node_m I q P := ⟨i, c, A, T, R, f,
         (pref.2.2.1.2 i c).mpr ⟨lt, si.2.2.1⟩, (legs i f).mpr ⟨lt, ij⟩, src.2⟩
-      obtain_dep ⟨t, v, C₀, iv, _, _, ca⟩ := access.lift start C hC
+      haveₛ⟨t, v, C₀, iv, _, _, ca⟩ := access.lift start C hC
       have ⟨ht, tj⟩ := (legs t.index t.map).mp t.map_in
       have iv' := ((pref.map_l k h.diagram.map_domain).mp iv).2.2
       have it := h.diagram.order.forward i t.index (h.diagram.map_bound_l iv')
-      obtain_dep ⟨e, E, _, st, stage, _⟩ := h.measured_l ((pref.2.2.1.2 _ _).mp t.code_in).2 t.stage.1
-      obtain_dep ⟨_, _, level⟩ := stage.level
+      haveₛ⟨e, E, _, st, stage, _⟩ := h.measured_l ((pref.2.2.1.2 _ _).mp t.code_in).2 t.stage.1
+      haveₛ⟨_, _, level⟩ := stage.level
       have tr := ja_value_trans_l (ZF.models_kpi_l Z) level
       have fn := h.arrow_function_l tj st sj
       refine finish ht st it tj (fn.input_mem_of_pairMember ca) (fun x => ⟨?_, ?_⟩)
@@ -123,9 +124,9 @@ theoremₛ Dj_history_d.of_fixed_members_l (Z)
     ..
     (h ij si sj hC)
     (fixed : ∀ x, M.mem x C → Rd_entry_d x x f) : M.mem C A := by
-  obtain_dep ⟨T, hT, trace⟩ := h.member_trace_l Z ij si sj hC
-  obtain_dep ⟨_, P, src⟩ := h.stages i a A N c R si
-  obtain_dep ⟨_, H, dst⟩ := h.stages j b B W d S sj
+  haveₛ⟨T, hT, trace⟩ := h.member_trace_l Z ij si sj hC
+  haveₛ⟨_, P, src⟩ := h.stages i a A N c R si
+  haveₛ⟨_, H, dst⟩ := h.stages j b B W d S sj
   have map := (h.elementary_l Z).arrows i j f c A P R d B H S ij si.2.2.1 sj.2.2.1 src.2 dst.2
   have eq := Z.1.eq_of_same_members C T (fun x => ⟨fun hx => (trace x).mpr ⟨x, hx, fixed x hx⟩, fun hx => by
     chaseₛ⟩)
@@ -159,10 +160,10 @@ theoremₛ Dj_history_d.fixed_enumerated_l (Z)
         (by rowₛ [h.fixed_l Z ij si.1 ((h.stages i a A N c R si).1.ordinal.transitive r ra x xr), fixed y yc])).trans
         (rd_entry0_sat_l k.1 (env x y g') (.bound 0) (.bound 1) (.bound 2)))
   have eq := Z.1.eq_of_same_members C' C (fun x => ⟨fun hx => by
-    obtain_dep ⟨i, ix⟩ := (onto x).mp hx
+    haveₛ⟨i, ix⟩ := (onto x).mp hx
     chaseₛ,
     fun hx => by
-      obtain_dep ⟨i, ix⟩ := (ran x).mp hx
+      haveₛ⟨i, ix⟩ := (ran x).mp hx
       chaseₛ⟩)
   exact eq ▸ cc
 

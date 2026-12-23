@@ -9,6 +9,7 @@ import YesMetaZFC.SetTheory.Card.PowerBound
 import YesMetaZFC.SetTheory.Card.OrdinalImage
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 规范名称递归的存在性与唯一性
 
@@ -49,7 +50,7 @@ theoremₛ check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domai
   have hf {F G s t} (hF : Check_graph_d M b F) (hG : Check_graph_d M b G)
       (hs : Entry_d M y s F) (ht : Entry_d M y t G) : ∀ p, M.mem p s → M.mem p t := by
     intro p hp
-    obtain_dep ⟨z, a, hz, ha, hp⟩ := ((hF.2 y s hs).2 p).mp hp
+    haveₛ⟨z, a, hz, ha, hp⟩ := ((hF.2 y s hs).2 p).mp hp
     obtainₛ c from (hG.2 y t ht).1 z hz
     have he := (hφ z).mp (ih z hz) a c ⟨F, hF, ha⟩ ⟨G, hG, hc⟩
     exact ((hG.2 y t ht).2 p).mpr ⟨z, c, hz, hc, he ▸ hp⟩
@@ -59,7 +60,7 @@ theoremₛ check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domai
 theoremₛ check_mem_l (hE hI)
     {b x t} (h : Check_d M b x t) (p : M.Domain) :
     M.mem p t ↔ ∃ y s, M.mem y x ∧ Check_d M b y s ∧ KPair_d M p s b := by
-  obtain_dep ⟨F, hF, ht⟩ := h
+  haveₛ⟨F, hF, ht⟩ := h
   constructor
   · intro hp
     balance via [((hF.2 x t ht).2 p).mp hp]
@@ -74,10 +75,10 @@ theoremₛ check_union_l (hE hI)
     Check_graph_d M b F := by
   constructor
   · intro p hp
-    obtain_dep ⟨G, hG, hp⟩ := (hF p).mp hp
+    haveₛ⟨G, hG, hp⟩ := (hF p).mp hp
     exact (hC G hG).1 p hp
   · intro x t ht
-    obtain_dep ⟨G, hG, ht⟩ := (entry_union_l M hF x t).mp ht
+    haveₛ⟨G, hG, ht⟩ := (entry_union_l M hF x t).mp ht
     have hg := hC G hG
     constructor
     · intro y hy
@@ -86,10 +87,10 @@ theoremₛ check_union_l (hE hI)
     · intro p
       constructor
       · intro hp
-        obtain_dep ⟨y, s, hy, hs, hp⟩ := ((hg.2 x t ht).2 p).mp hp
+        haveₛ⟨y, s, hy, hs, hp⟩ := ((hg.2 x t ht).2 p).mp hp
         exact ⟨y, s, hy, (entry_union_l M hF y s).mpr ⟨G, hG, hs⟩, hp⟩
       · rintro ⟨y, s, hy, hs, hp⟩
-        obtain_dep ⟨H, hH, hs⟩ := (entry_union_l M hF y s).mp hs
+        haveₛ⟨H, hH, hs⟩ := (entry_union_l M hF y s).mp hs
         obtainₛ a from (hg.2 x t ht).1 y hy
         have he := check_unique_l M hE hI b y s a ⟨H, hC H hH, hs⟩ ⟨G, hg, ha⟩
         exact ((hg.2 x t ht).2 p).mpr ⟨y, a, hy, ha, he ▸ hp⟩
@@ -121,10 +122,10 @@ theoremₛ check_adjoin_l (hE hI)
     · intro q
       constructor
       · intro hq
-        obtain_dep ⟨z, a, hz, ha, hq⟩ := (hs.2 q).mp hq
+        haveₛ⟨z, a, hz, ha, hq⟩ := (hs.2 q).mp hq
         balance via []
       · rintro ⟨z, a, hz, ha, hq⟩
-        obtain_dep ⟨c, hc'⟩ := hs.1 z hz
+        haveₛ⟨c, hc'⟩ := hs.1 z hz
         balance [hs.2]
   refine ⟨G, ⟨?_, ?_⟩, (he x t).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro q hq
@@ -146,13 +147,13 @@ theoremₛ check_exists_l (hE hI)
   apply hI φ ρ
   intro y ih
   apply (hφ y).mpr
-  obtain_dep ⟨C, hC, hc⟩ := O.collect b y (fun z hz => by
-    obtain_dep ⟨t, F, hF, ht⟩ := (hφ z).mp (ih z hz)
+  haveₛ⟨C, hC, hc⟩ := O.collect b y (fun z hz => by
+    haveₛ⟨t, F, hF, ht⟩ := (hφ z).mp (ih z hz)
     balance via [])
   obtainₛ F from O.union C
   haveₛ hf := check_union_l via [hC, hF]
   have hd z (hz : M.mem z y) : ∃ s, Entry_d M z s F := by
-    obtain_dep ⟨G, s, hG, hs⟩ := hc z hz
+    haveₛ⟨G, s, hG, hs⟩ := hc z hz
     exact ⟨s, (entry_union_l M hF z s).mpr ⟨G, hG, hs⟩⟩
   obtainₛ t from O.image b F y hd (fun z _ s t hs ht =>
     check_unique_l M hE hI b z s t ⟨F, hf, hs⟩ ⟨F, hf, ht⟩)
@@ -161,19 +162,19 @@ theoremₛ check_exists_l (hE hI)
 /-- 部分递归图的值域就是内部名称支撑，无需再次进行递归或收集。 -/
 theoremₛ check_name_l (hR : ∀ F, ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F)
     {B b x t} (hb : M.mem b B) (h) : Name_d M B t := by
-  obtain_dep ⟨F, hF, ht⟩ := h
+  haveₛ⟨F, hF, ht⟩ := h
   obtainₛ S from hR F
   refine ⟨S, (hS t).mpr ⟨x, ht⟩, ?_⟩
   intro s hs p hp
   obtainₛ y from (hS s).mp hs
-  obtain_dep ⟨z, a, _, ha, hp⟩ := ((hF.2 y s hy).2 p).mp hp
+  haveₛ⟨z, a, _, ha, hp⟩ := ((hF.2 y s hy).2 p).mp hp
   balance via []
 
 theoremₛ check_entry_l (hE hI hP) .. (h) (s c : M.Domain) :
     Entry_d M s c t ↔ c = b ∧ ∃ y, M.mem y x ∧ Check_d M b y s := by
   constructor
   · rintro ⟨p, hp, hpt⟩
-    obtain_dep ⟨y, a, hy, ha, hpa⟩ := (check_mem_l M hE hI h p).mp hpt
+    haveₛ⟨y, a, hy, ha, hpa⟩ := (check_mem_l M hE hI h p).mp hpt
     chaseₛ
   · rintro ⟨rfl, y, hy, hs⟩
     obtainₛ p from (kpair_interpretation_l M hE hP).total s c
@@ -195,7 +196,7 @@ theoremₛ check_injective_l (hE hI hP b x) :
       M.MemberSubset u v := by
     intro z hz
     obtainₛ s from check_child_l M hu hz
-    obtain_dep ⟨_, w, hw, hs'⟩ := (check_entry_l M hE hI hP hv s b).mp
+    haveₛ⟨_, w, hw, hs'⟩ := (check_entry_l M hE hI hP hv s b).mp
       ((check_entry_l M hE hI hP hu s b).mpr ⟨rfl, z, hz, hs⟩)
     exact (fillₛ heq via []).symm ▸ hw
   exact hE.eq_of_same_members a y (fun z => ⟨
@@ -207,7 +208,7 @@ theoremₛ check_mem_iff_l (hE hI hP) {b x y s t}
     (hs : Check_d M b x s) (ht : Check_d M b y t) : Entry_d M s b t ↔ M.mem x y := by
   constructor
   · intro h
-    obtain_dep ⟨_, z, hz, hs'⟩ := (check_entry_l M hE hI hP ht s b).mp h
+    haveₛ⟨_, z, hz, hs'⟩ := (check_entry_l M hE hI hP ht s b).mp h
     exact (check_injective_l M hE hI hP b x z s hs hs').symm ▸ hz
   · exact fun h => (check_entry_l M hE hI hP ht s b).mpr ⟨rfl, x, h, hs⟩
 
@@ -229,8 +230,8 @@ theoremₛ check_val_l (hE : Extensional M) (hI : Mem_ind_d M)
     {G : WF_graph.{v}} {H : BV_graph.{v, u} M.Domain}
     (hx : Ground_rep_d M x G) (ht : Check_d M b x t) (hH : Rep_d M B t H)
     {U : M.Domain → Prop} (hb : U b) : Forcing.val_l U H = SG_set.mk G := by
-  obtain_dep ⟨c, hc, hf, hk⟩ := hx
-  obtain_dep ⟨_, d, hd, hh, hj⟩ := hH
+  haveₛ⟨c, hc, hf, hk⟩ := hx
+  haveₛ⟨_, d, hd, hh, hj⟩ := hH
   apply SG_set.mk_eq.mpr
   refine ⟨fun a z => Check_d M b (c z) (d a), ?_, by
     change Check_d M b (c G.root) (d H.root)
@@ -238,13 +239,13 @@ theoremₛ check_val_l (hE : Extensional M) (hI : Mem_ind_d M)
   intro a z haz
   constructor
   · rintro a' ⟨ha, _⟩
-    obtain_dep ⟨_, y, hy, hs⟩ := (check_entry_l M hE hI hP haz _ _).mp (hh a' a ha)
-    obtain_dep ⟨z', hz, he⟩ := hk z y hy
+    haveₛ⟨_, y, hy, hs⟩ := (check_entry_l M hE hI hP haz _ _).mp (hh a' a ha)
+    haveₛ⟨z', hz, he⟩ := hk z y hy
     balance [he.symm]
   · intro z' hz
     obtainₛ s from check_child_l M haz (hf z' z hz)
     have he := (check_entry_l M hE hI hP haz s b).mpr ⟨rfl, c z', hf z' z hz, hs⟩
-    obtain_dep ⟨a', ha, had, hav⟩ := hj a s b he
+    haveₛ⟨a', ha, had, hav⟩ := hj a s b he
     exact ⟨a', ⟨ha, hav.symm ▸ hb⟩, show Check_d M b (c z') (d a') from had.symm ▸ hs⟩
 
 /-- 同一内部规范名称对所有接受 b 的条件谓词都还原同一个地模型对象。 -/
@@ -275,7 +276,7 @@ private theoremₛ check_range_finish_l {M : SetTheory.Structure.{u}} {F A D S :
     ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F := by
   refine ⟨S, fun t => (hS t).trans ⟨And.right, ?_⟩⟩
   rintro ⟨x, p, hp, hpf⟩
-  obtain_dep ⟨v, hv, htv⟩ := (kpair_union_l M hp t).mpr (Or.inr rfl)
+  haveₛ⟨v, hv, htv⟩ := (kpair_union_l M hp t).mpr (Or.inr rfl)
   exact ⟨(hD t).mpr ⟨v, (hA v).mpr ⟨p, hpf, hv⟩, htv⟩, x, p, hp, hpf⟩
 
 /-- 有序对右坐标在二重并集中，以实际值域公式分离即可。 -/
@@ -315,9 +316,9 @@ theoremₛ zf_check_val_l (hZF) (hM : _root_.WellFounded M.mem)
     (hL : Setlike_d.{u, v} M) .. (hb x) :
     ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∃ y : SmallGraph.SG_set.{v},
       Ground_d M x y ∧ ∀ U : M.Domain → Prop, U b → Val_d M B U t y := by
-  obtain_dep ⟨t, ht, hn, _⟩ := zf_check_l M hZF hb x
+  haveₛ⟨t, ht, hn, _⟩ := zf_check_l M hZF hb x
   have hP := (check_ops_l M hZF).pair
-  obtain_dep ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF (kpair_interpretation_l M hZF.1 hP) x
+  haveₛ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF (kpair_interpretation_l M hZF.1 hP) x
   obtainₛ G from ground_decode_l M hM hL hx hS
   exact_pack ⟨t, ht, hn, SmallGraph.SG_set.mk G, ⟨G, hG, rfl⟩,
     check_val_exists_l M hZF.1 (check_ind_l M hZF) hP
@@ -357,7 +358,7 @@ theoremₛ check_force_bases_l (O : Cond_order_d M B R z) (hZF)
     {b c x s t p} (hb) (hc : M.mem c B)
     (hs) (ht : Check_d M c x t) (hp : M.mem p B)
     (hpb : Entry_d M p b R) (hpc : Entry_d M p c R) : Eq_force_d M B R z p s t := by
-  obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
+  haveₛ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) (check_ground_name_l hZF hb hs)
       (check_ground_name_l hZF hc ht)
   let ρ : Env M 5 := ⟨fun i => [B, R, z, b, c].get i, fun _ => B⟩
@@ -371,7 +372,7 @@ theoremₛ check_force_bases_l (O : Cond_order_d M B R z) (hZF)
     balance via [hF p s t, read p s t]
   refine ⟨hp, F, ?_, (he p s t).mpr ⟨hp, hsS, htS, x, hs, ht, hpb, hpc⟩⟩
   intro p s t hf
-  obtain_dep ⟨hp, hsS, htS, x, hs, ht, hpb, hpc⟩ := (he p s t).mp hf
+  haveₛ⟨hp, hsS, htS, x, hs, ht, hpb, hpc⟩ := (he p s t).mp hf
   have step {b₁ c₁ s₁ t₁} (hb₁ : M.mem b₁ B) (hc₁ : M.mem c₁ B)
       (hsS₁ : M.mem s₁ S) (htS₁ : M.mem t₁ S)
       (hs₁ : Check_d M b₁ x s₁) (ht₁ : Check_d M c₁ x t₁)
@@ -381,7 +382,7 @@ theoremₛ check_force_bases_l (O : Cond_order_d M B R z) (hZF)
         Check_d M b₁ y a → Check_d M c₁ y a' → Entry_d M q b₁ R → Entry_d M q c₁ R → R' q a a')
       {a d} (had : Entry_d M a d s₁) {q} (hq : Below_d M B R z q p) (_ : Entry_d M q d R) :
       ∃ q' a' c₂, Below_d M B R z q' q ∧ Entry_d M a' c₂ t₁ ∧ Entry_d M q' c₂ R ∧ R' q' a a' := by
-    obtain_dep ⟨_, y, hy, ha⟩ := (check_entry_zf_l hZF hs₁).mp had
+    haveₛ⟨_, y, hy, ha⟩ := (check_entry_zf_l hZF hs₁).mp had
     obtainₛ a' from check_child_l M ht₁ hy
     have ha't := (check_entry_zf_l hZF ht₁).mpr ⟨rfl, y, hy, ha'⟩
     exact_pack ⟨q, a', c₁, below_refl_l O hq.1 hq.2.1, ha't,
@@ -402,7 +403,7 @@ theoremₛ check_force_reflect_l (O hZF)
   have hφ a : φ.denote ρ a ↔ Check_reflect_ind_d B R z b a :=
     readₛ check_reflect_ind_sat_l hZF.1 ..
   have hall := check_ind_l M hZF φ ρ (fun a ih => (hφ a).mpr (fun c s t p hs ht hp he => by
-    obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_l M hZF
+    haveₛ⟨_, hl, hr⟩ := (eq_force_unfold_l M hZF
       (check_ground_name_l hZF hb hs) (check_ground_name_l hZF hb ht)).mp he
     have sub {u₁ u₂ v₁ v₂} (k : Bool) (hu₁ : Check_d M b u₁ v₁) (hu₂ : Check_d M b u₂ v₂)
         (hdir : Eq_match_d M k B R z p v₁ v₂)
@@ -413,8 +414,8 @@ theoremₛ check_force_reflect_l (O hZF)
       intro d hd
       obtainₛ v from check_child_l M hu₁ hd
       have hdv := (check_entry_zf_l hZF hu₁).mpr ⟨rfl, d, hd, hv⟩
-      obtain_dep ⟨r, w, e, hpr, hw, _, hvw⟩ := hdir v b hdv p (below_refl_l O hp.1 hp.2.1) hp.2.2
-      obtain_dep ⟨_, f, hfu, hfw⟩ := (check_entry_zf_l hZF hu₂).mp hw
+      haveₛ⟨r, w, e, hpr, hw, _, hvw⟩ := hdir v b hdv p (below_refl_l O hp.1 hp.2.1) hp.2.2
+      haveₛ⟨_, f, hfu, hfw⟩ := (check_entry_zf_l hZF hu₂).mp hw
       exact (fillₛ heq via [below_trans_l O hb hpr hp]).symm ▸ hfu
     exact hZF.1.eq_of_same_members a c (fun d => ⟨
       sub false hs ht hl (fun d f v w r hd _ hv hfw hr hvw => (hφ d).mp (ih d hd) f v w r hv hfw hr hvw) d,
@@ -448,7 +449,7 @@ theoremₛ sg_check_ops_l : Check_ops_d sg_structure.{u} where
     obtainₛ C from SG_set.separation T (Check_graph_d sg_structure b)
     refine ⟨C, fun F hF => ((hC F).mp hF).2, ?_⟩
     intro y hy
-    obtain_dep ⟨F, hF, hf, t, ht⟩ := hT y hy
+    haveₛ⟨F, hF, hf, t, ht⟩ := hT y hy
     exact ⟨F, t, (hC F).mpr ⟨hF, hf⟩, ht⟩
   image b F x h hu := by
     let R (y p : SG_set.{u}) := ∃ s, Entry_d sg_structure y s F ∧ KPair_d sg_structure p s b
@@ -462,7 +463,7 @@ theoremₛ sg_check_ops_l : Check_ops_d sg_structure.{u} where
     · rintro ⟨_, y, hy, s, hs, hp⟩
       balance via []
     · rintro ⟨y, s, hy, hs, hp⟩
-      obtain_dep ⟨q, hq, a, ha, hqa⟩ := hT y hy
+      haveₛ⟨q, hq, a, ha, hqa⟩ := hT y hy
       haveₛ he := kpair_unique_l .. sg_extensional ((hu y hy s a hs ha) ▸ hp) hqa
       exact_pack ⟨he.symm ▸ hq, y, hy, s, hs, hp⟩
 
@@ -483,7 +484,7 @@ theoremₛ sg_ground_l (x : SG_set.{u}) : Ground_d sg_structure x x := by
     · intro a d h
       exact (SG_set.mem_mk (G.at_node d) _).mpr ⟨a, h, rfl⟩
     · intro d y hy
-      obtain_dep ⟨a, ha, he⟩ := (SG_set.mem_mk (G.at_node d) y).mp hy
+      haveₛ⟨a, ha, he⟩ := (SG_set.mem_mk (G.at_node d) y).mp hy
       exact ⟨a, ha, he.symm⟩
 
 theoremₛ sg_check_val_l {B b x t : SG_set.{u}} (hb : b ∈ B)
@@ -504,8 +505,8 @@ theoremₛ sg_check_exists_l .. (hb x) :
 
 /-- 每个旧对象通过其实际内部规范名称进入解释扩张。 -/
 theoremₛ sg_check_ext_l .. (hb U hU x) : Ext_l (sg_name_domain_l B) U x := by
-  obtain_dep ⟨t, _, _, _, hv⟩ := sg_check_exists_l hb x
-  obtain_dep ⟨G, hG, he⟩ := hv U hU
+  haveₛ⟨t, _, _, _, hv⟩ := sg_check_exists_l hb x
+  haveₛ⟨G, hG, he⟩ := hv U hU
   exact ⟨G, ⟨t, hG⟩, he⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -532,16 +533,16 @@ theoremₛ Name_hull_d.check_bound_l {B b x a C S δ}
     ⟪y ∈ C ↦ t ∈ D | Check_d(b, y, t)⟫ using I with fn, values
   case value =>
     intro y hy
-    obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF hb y
+    haveₛ⟨t, ht, _, _⟩ := zf_check_l M hZF hb y
     exact ⟨t, (members t).mpr ⟨y, hy, ht⟩, ht, fun z hz => check_unique_l M hZF.1 ind b y t z ht hz⟩
   have onto : M.IsSetSurjectiveOnto I f C D := by
     intro t ht
-    obtain_dep ⟨y, hy, yt⟩ := (members t).mp ht
+    haveₛ⟨y, hy, yt⟩ := (members t).mp ht
     exact ⟨y, hy, (values y t).mpr ⟨hy, yt⟩⟩
   have closed : Supp_d M B D := by
     intro t ht p hp
-    obtain_dep ⟨y, hy, yt⟩ := (members t).mp ht
-    obtain_dep ⟨z, s, hz, zs, ps⟩ := (check_mem_l M hZF.1 ind yt p).mp hp
+    haveₛ⟨y, hy, yt⟩ := (members t).mp ht
+    haveₛ⟨z, s, hz, zs, ps⟩ := (check_mem_l M hZF.1 ind yt p).mp hp
     exact ⟨s, b, ps, (members s).mpr ⟨z, trans y hy z hz, zs⟩, hb⟩
   have ha := (members a).mpr ⟨x, hx, check⟩
   letₛ g := ⟪S ↪ D⟫ using I via (hull.least D ha ha closed) with fg
@@ -552,10 +553,10 @@ theoremₛ Name_pool_d.check_code_l {ω δ B b x a C W P}
     (hw : M.IsOmega ω) (hδ : M.IsInfiniteCardinal I ω δ)
     (trans hx small) (conditions : M.CardinalLessOrEqual I B δ)
     (power : M.IsPowerSetOf P δ) : M.CardinalLessOrEqual I W P := by
-  obtain_dep ⟨S, hull, members⟩ := pool
+  haveₛ⟨S, hull, members⟩ := pool
   haveₛ support := hull.check_bound_l via [hδ.1.1]
   letₛ Q := ⟪S × B⟫ using I with product
-  obtain_dep ⟨f,fn⟩ := fillₛ ZF.infinite_product_l via []
+  haveₛ⟨f,fn⟩ := ZF.infinite_product_l via []
   have library : M.IsPowerSetOf W Q := by
     intro t
     apply (members t).trans

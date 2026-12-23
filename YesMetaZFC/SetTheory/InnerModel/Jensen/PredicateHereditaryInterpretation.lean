@@ -56,7 +56,7 @@ theoremₛ Spred_d.hereditary_interpret_l {L : Structure.{u}} {n}
   let J := smdl_structure_l I (R := S) dst.1.2.1
   have ue : M.MemberSubset U E := by
     intro x xu
-    obtain_dep ⟨T,te,_,xt,_⟩ := (sel x).mp xu
+    haveₛ⟨T,te,_,xt,_⟩ := (sel x).mp xu
     exact tr T te x xt
   let lift : J.Domain → N.Domain := fun x => ⟨x.val,ue _ x.property⟩
   have mem (x y : J.Domain) : J.mem x y ↔ N.mem (lift x) (lift y) := by
@@ -67,8 +67,8 @@ theoremₛ Spred_d.hereditary_interpret_l {L : Structure.{u}} {n}
     exact (or_congr Iff.rfl (and_congr Iff.rfl same)).trans ((src.2.2 x.val y.val).trans
       ((and_iff_right (lift x).property).trans (and_iff_right (lift y).property))).symm
   let i : N.Domain := ⟨κ,ke⟩
-  obtain_dep ⟨a,ai⟩ := read.onto i
-  obtain_dep ⟨p,cp,holds⟩ := ra_hered_formula_l Z src tr i
+  haveₛ⟨a,ai⟩ := read.onto i
+  haveₛ⟨p,cp,holds⟩ := ra_hered_formula_l Z src tr i
   refine ⟨a,ai,read.induced_l lift mem ai p cp fun x => (holds x).trans ((sel x.val).symm.trans ?_)⟩
   exact ⟨fun h => ⟨⟨x.val,h⟩,rfl⟩,fun ⟨y,e⟩ => (congrArg Subtype.val e : y.val = x.val) ▸ y.property⟩
 

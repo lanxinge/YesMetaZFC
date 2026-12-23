@@ -31,7 +31,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (base : Ew_source_d k ω d ζ X F) (map : Ra_delta_map_d k X Y π)
     (dd : Rd_entry_d d d' π) (ty : M.TransitiveSet Y) (inj : Co_inj0_d ζ ζ s)
     (fixed : ∀ i, M.mem i ζ → Rd_entry_d i i s) (push : Ew_push_d ω ζ ζ F F' π s)
-    (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω d' ζ Y F' G' R')
+    (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω d' ζ Y Y F' G' R')
     (target : Ew_source_d k ω d' ζ Y F') (motion : Ew_motion_d ζ ζ d' π s G G' L)
 include hw ob lx base map dd ty inj fixed push raw out target motion
 variable (hull : Eg_hull_d ω X π d d' Y) (low : Eg_source_d ω d' V)
@@ -42,16 +42,16 @@ theoremₛ Ew_motion_d.coefficient_l (fy : M.mem f Y) :
     ∃ p q, Rd_entry_d p q L ∧ Ew_big_d ω d' ζ F' (fun e => Ew_value_d d' ζ q e f) := by
   have dx := map.inject.1.input_mem_of_pairMember dd
   haveₛ src := ja_generated_source_l via []
-  obtain_dep ⟨m,mw,b,hb,h,hx,fn,v,hv,bf⟩ := (hull.read f).mp fy
-  obtain_dep ⟨_,_,vf⟩ := (src.function_iff_l Z hw map dd ty mw hv).mp fn
-  obtain_dep ⟨r,nr,cr⟩ := src.constant_l Z hw ζ hx
-  obtain_dep ⟨r',rg,rr⟩ := motion.1.2.1 r ((raw.node r).mpr nr)
+  haveₛ⟨m,mw,b,hb,h,hx,fn,v,hv,bf⟩ := (hull.read f).mp fy
+  haveₛ⟨_,_,vf⟩ := (src.function_iff_l Z hw map dd ty mw hv).mp fn
+  haveₛ⟨r,nr,cr⟩ := src.constant_l Z hw ζ hx
+  haveₛ⟨r',rg,rr⟩ := motion.1.2.1 r ((raw.node r).mpr nr)
   have cv := cr.move_l Z hw src base.nonempty map dd (fun _ h => h) nr (motion.2 rr) hv
-  obtain_dep ⟨a,ha,one⟩ := fillₛ trace.tuple_l via []
-  obtain_dep ⟨z,z',zz,projection⟩ := fillₛ motion.projection_l via []
+  haveₛ⟨a,ha,one⟩ := trace.tuple_l via []
+  haveₛ⟨z,z',zz,projection⟩ := motion.projection_l via []
   have nz := (out.node _).mp (motion.1.bound_l zz).2
   have nv := (out.node _).mp rg
-  obtain_dep ⟨p,q,pq,row⟩ := motion.apply_l Z hw ob lx base map dd (fun _ h => h) inj push raw out target
+  haveₛ⟨p,q,pq,row⟩ := motion.apply_l Z hw ob lx base map dd (fun _ h => h) inj push raw out target
     zz rr (one.mono_l (by
       intro e fe ct x u zx ru
       obtain rfl := nz.unique_l k fe (projection e b ct) zx
@@ -59,28 +59,28 @@ theoremₛ Ew_motion_d.coefficient_l (fy : M.mem f Y) :
       exact ⟨f,bf⟩))
   have nq := (out.node _).mp (motion.1.bound_l pq).2
   refine ⟨p,q,pq,(one.and_l Z target hw row).mono_l fun e fe h => ?_⟩
-  obtain_dep ⟨y,_,qy,_⟩ := nq.value_l k fe
+  haveₛ⟨y,_,qy,_⟩ := nq.value_l k fe
   have by' := h.2 b v y (projection e b h.1) (cv e fe) qy
   chaseₛ
 
 theoremₛ Ew_motion_d.onto_l : Ew_onto_d ω d' ζ F' G' L := by
   intro p pg
   haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dd]
-  obtain_dep ⟨n,a,f,tag,nw,ha,fy,D,sp,fn⟩ := (out.node p).mp pg
-  obtain_dep ⟨r,r',rr,big⟩ := fillₛ motion.coefficient_l via []
-  obtain_dep ⟨z,z',zz,projection⟩ := fillₛ motion.projection_l via []
+  haveₛ⟨n,a,f,tag,nw,ha,fy,D,sp,fn⟩ := (out.node p).mp pg
+  haveₛ⟨r,r',rr,big⟩ := motion.coefficient_l via []
+  haveₛ⟨z,z',zz,projection⟩ := motion.projection_l via []
   have nz := (out.node _).mp (motion.1.bound_l zz).2
   have nr := (out.node _).mp (motion.1.bound_l rr).2
-  obtain_dep ⟨u,v,uv,row⟩ := motion.apply_l Z hw ob lx base map dd (fun _ h => h) inj push raw out target
+  haveₛ⟨u,v,uv,row⟩ := motion.apply_l Z hw ob lx base map dd (fun _ h => h) inj push raw out target
     zz rr (big.mono_l (by
       intro e fe rf x t zx rt
-      obtain_dep ⟨b,ct⟩ := cp0_exists_l k ha.1 fe
+      haveₛ⟨b,ct⟩ := cp0_exists_l k ha.1 fe
       obtain rfl := nz.unique_l k fe (projection e b ct) zx
       obtain rfl := nr.unique_l k fe rf rt
       exact (fn.2.1 b ((sp b).mpr ct.1)).imp fun _ h => h.2))
   refine ⟨u,v,uv,(ew_cmp_iff_l true).mpr ((big.and_l Z target hw row).mono_l ?_)⟩
   intro e fe ok x y vx py
-  obtain_dep ⟨b,ct,by'⟩ := (Ew_value_d.read_l tag).mp py
+  haveₛ⟨b,ct,by'⟩ := (Ew_value_d.read_l tag).mp py
   have bx := ok.2 b f x (projection e b ct) ok.1 vx
   exact (fn0_function_l k fn).1.2 _ _ _ bx by'
 

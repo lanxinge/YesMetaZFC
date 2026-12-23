@@ -18,8 +18,8 @@ theoremₛ Fn0_d.answer_eq_l (e : Extensional M) (f : Fn0_d W W F) (g : Fn0_d W 
     (right : ∀ x y, Rd_entry_d x y G → Ra_answer_d W y (D x)) : F = G := by
   apply f.ext_l e g
   intro x xw
-  obtain_dep ⟨y,_,xy⟩ := f.2.1 x xw
-  obtain_dep ⟨z,_,xz⟩ := g.2.1 x xw
+  haveₛ⟨y,_,xy⟩ := f.2.1 x xw
+  haveₛ⟨z,_,xz⟩ := g.2.1 x xw
   have eq := e.eq_of_same_members z y fun t => (right x z xz t).trans (left x y xy t).symm
   exact ⟨y,xy,eq ▸ xz⟩
 
@@ -36,7 +36,7 @@ theoremₛ Ra_zip_d.unique_l (k : M.Models KP) (a : Fn0_d W W A) (b : Fn0_d W W 
   apply f.1.ext_l k.1 g.1
   intro x xw
   chaseₛ [f.1] at x as ⟨p,_,xp⟩
-  obtain_dep ⟨_,_,_,_,xa,xb,pair⟩ := f.2 x p xp
+  haveₛ⟨_,_,_,_,xa,xb,pair⟩ := f.2 x p xp
   balance [g.value_l]
 
 variable (Z : M.Models ZF)
@@ -51,7 +51,7 @@ theoremₛ Ra_measured_m.local_l (cl : Ra_closed_d U C) (wc : M.mem W C) (dc : M
   have h : Rd_local_d W C := ⟨b.trans,b.closed,wc,cl.1⟩
   have vc := cl.2 W wc t.V t.cut
   have coord {left G} (v : Ra_coord_graph_d left W G) : M.mem G C := by
-    obtain_dep ⟨H,hc,defH⟩ := h.coord_l k left
+    haveₛ⟨H,hc,defH⟩ := h.coord_l k left
     exact defH.unique_l Z.1 v ▸ hc
   apply t.ops.induction_l (fun _ G => M.mem G C) ?_ ?_ nf
   · obtainₛ Q,_rel,read := ⟪i,G ∈ Y | rd_entry0_sat_l(i,G,P) ∧ G ∈ C⟫ using (kp_pair_l k)
@@ -64,7 +64,7 @@ theoremₛ Ra_measured_m.local_l (cl : Ra_closed_d U C) (wc : M.mem W C) (dc : M
     exact ⟨ac,t.bound_l Z a⟩
   rcases rule with rfl | id | left | right | ⟨A,_,a,op⟩ | ⟨j,_,less⟩
   · exact t.local_eval_l Z h vc
-  · obtain_dep ⟨H,hc,defH⟩ := h.id_graph_l k
+  · haveₛ⟨H,hc,defH⟩ := h.id_graph_l k
     have eq := defH.1.ext_l Z.1 id.1 fun x xw => ⟨x,defH.2 x xw,id.2 x xw⟩
     exact eq ▸ hc
   · exact coord left
@@ -72,20 +72,20 @@ theoremₛ Ra_measured_m.local_l (cl : Ra_closed_d U C) (wc : M.mem W C) (dc : M
   · obtain ⟨ac,fn⟩ := prev a
     have ae := h.graph_l k ac fn
     rcases op with q | r | ⟨B,_,bb,op⟩
-    · obtain_dep ⟨H,hc,v⟩ := h.quant_graph_l k cl.2 t.tall dc ae
+    · haveₛ⟨H,hc,v⟩ := h.quant_graph_l k cl.2 t.tall dc ae
       exact v.1.answer_eq_l Z.1 q.1 (D := fun x z => z = x ∧ Ra_quant_d d U W A x) v.2 q.2 ▸ hc
-    · obtain_dep ⟨H,hc,v⟩ := h.return_graph_l k cl.2 t.tall dc ae t.meet fn
+    · haveₛ⟨H,hc,v⟩ := h.return_graph_l k cl.2 t.tall dc ae t.meet fn
       exact v.1.answer_eq_l Z.1 r.1 (D := Ra_return_d d U W A) v.2 r.2 ▸ hc
     · obtain ⟨bc,gn⟩ := prev bb
       rcases op with zip | comp
-      · obtain_dep ⟨H,hc,v⟩ := h.zip_l k ac bc fn gn
+      · haveₛ⟨H,hc,v⟩ := h.zip_l k ac bc fn gn
         balance [v.unique_l]
-      · obtain_dep ⟨H,hc,v⟩ := h.comp_l k ac bc fn gn
+      · haveₛ⟨H,hc,v⟩ := h.comp_l k ac bc fn gn
         exact cp0_unique_l Z.1 fn gn v comp ▸ hc
   · rcases less with old | ⟨A,_,a,min⟩
     · balance [prev]
     obtain ⟨ac,fn⟩ := prev a
-    obtain_dep ⟨H,hc,v⟩ := h.min_graph_l k (t.local_order_l Z h vc) (t.well_l Z) (h.graph_l k ac fn)
+    haveₛ⟨H,hc,v⟩ := h.min_graph_l k (t.local_order_l Z h vc) (t.well_l Z) (h.graph_l k ac fn)
     exact v.1.answer_eq_l Z.1 min.1 (D := Ra_win_d W t.L A) v.2 min.2 ▸ hc
 
 end YesMetaZFC.SetTheory.InnerModel

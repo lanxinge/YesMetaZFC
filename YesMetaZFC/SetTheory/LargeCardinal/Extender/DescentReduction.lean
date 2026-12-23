@@ -38,7 +38,7 @@ variable (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d) (lb : M.IsLimitOrdinal b)
     (num : Ra_local_size_d d b V) (cut : Ra_power_cut_d A b V d β X)
 include hw ld lb lv ht db num cut
 variable (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
-    (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F) (raw : Ew_raw_d ω d ζ X F G R)
+    (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F) (raw : Ew_raw_d ω d ζ X X F G R)
     (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
 include map dz seq fam raw rv gen
 variable (series : M.IsSequenceOfLength I L μ) (st : Lr_stations_d k ω μ W₀ B L U)
@@ -56,21 +56,21 @@ theoremₛ Ew_raw_d.reduce_l (cf : M.IsCofinality I ω b) (small : M.CardinalLes
   haveₛ agree := cut.agree_l via [Z]
   have src := ja_generated_source_l Z hw cut.ordinal cut.level (agree.sub _ agree.index)
   have base := fam.supports_l Z hw lb.1 lv ld.2.1 agree src.closed map dz seq
-  obtain_dep ⟨U',A',L',Q,δ,j',h,sample,hit⟩ := fillₛ eg_sample_l via []
+  haveₛ⟨U',A',L',Q,δ,j',h,sample,hit⟩ := eg_sample_l via []
   obtainₛ P,ran := ⟪ranₛ(h)⟫ via sample.low_map.inject.1
   have size := ZF.range_size_l I Z (hw.isOrdinal k) sample.small_low sample.low_map.inject.1 ran
   have pv : M.MemberSubset P V := fun y hy => ((ran y).mp hy).elim fun _ e =>
     sample.low_map.inject.1.output_mem_of_pairMember e
-  obtain_dep ⟨i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,station⟩ :=
+  haveₛ⟨i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,station⟩ :=
     Lr_stage_d.pullback_l Z hw lb lv ht db num map dz seq fam series st ju acc right cn bn vn rest cf
       (fun y hy => right.2.1.1 _ vn _ (pv _ hy)) size
   have capture x y (xy : Rd_entry_d x y h) : ∃ u, Rd_entry_d u y g := by
     have yp := (ran y).mpr ⟨x,xy⟩
     exact (station.low y yp (pv y yp)).imp fun _ z => z.2
-  obtain_dep ⟨X₀,B₀,f,old,part⟩ := sample.restore_l Z hw src.transitive agree
+  haveₛ⟨X₀,B₀,f,old,part⟩ := sample.restore_l Z hw src.transitive agree
     station.limit.1 station.level station.map station.index capture ld
   have lowSrc := ja_generated_source_l Z hw lb.1 lv agree.index
-  obtain_dep ⟨G₀,R₀,s,T,top⟩ := station.upper_l Z hw seq lowSrc map dz (fam.trace_l Z seq V)
+  haveₛ⟨G₀,R₀,s,T,top⟩ := station.upper_l Z hw seq lowSrc map dz (fam.trace_l Z seq V)
     cut.ordinal cut.level old base raw
   exact ⟨P,i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,X₀,B₀,f,G₀,R₀,s,T,⟨station,old,top⟩,
     fun y ye => (hit y ye).elim fun x xy => part x y xy⟩
@@ -82,10 +82,9 @@ theoremₛ Ew_raw_d.descend_l (line : Fn0_d ω G D) (bad : Wf_desc_d R D) :
       Fn0_d ω G₀ D₀ ∧ Wf_desc_d R₀ D₀ ∧ ¬ Wf_rel_d G₀ R₀ ∧
       ∀ i p q, Rd_entry_d i p D₀ → Rd_entry_d i q D → Rd_entry_d p q T := by
   have cf := raw.descent_cofinal_l Z hw ld lb lv ht db num cut map dz seq fam rv gen line bad
-  obtain_dep ⟨E,ex,size,all⟩ := raw.coefficients_l Z hw line
-  obtain_dep ⟨P,i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,X₀,B₀,f,G₀,R₀,s,T,red,hit⟩ :=
-    (fillₛ raw.reduce_l via [])
-  obtain_dep ⟨D₀,fn,desc,read⟩ := red.upper.pull D line bad
+  haveₛ⟨E,ex,size,all⟩ := raw.coefficients_l Z hw line
+  haveₛ⟨P,i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,X₀,B₀,f,G₀,R₀,s,T,red,hit⟩ := raw.reduce_l via []
+  haveₛ⟨D₀,fn,desc,read⟩ := red.upper.pull D line bad
     (fun i p n a h ip tag => hit h (all i p n a h ip tag))
   exact ⟨P,i,H₀,N₀,A₀,σ₀,τ,b₀,V₀,d₀,g,π₀,F₀,X₀,B₀,f,G₀,R₀,s,T,D₀,red,fn,desc,
     fun wf => wf_no_desc_l Z hw wf fn desc,read⟩

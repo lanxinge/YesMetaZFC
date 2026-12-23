@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemFlagImage
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Evaluation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界嵌入在像内闭壳上的局部 Σ₁ 反射
 
@@ -46,9 +47,9 @@ theoremₛ sigma1_on_l {u} (hu : M.mem u U) {n} {φ} (sig : Pr_sigma1_d φ) :
     exact (f.source _ cp dp ρ η par).mpr h
   | existsE dp ih =>
     intro cp ρ η par inside h
-    obtain_dep ⟨y,yu,yes⟩ := cl.host_witness_l Z hw ob hy od hp sy (fun _ _ => Iff.rfl) hu dp cp
+    haveₛ⟨y,yu,yes⟩ := cl.host_witness_l Z hw ob hy od hp sy (fun _ _ => Iff.rfl) hu dp cp
       η inside ((Formula.satisfies_exists_iff ..).mp h)
-    obtain_dep ⟨x,xy⟩ := ran y.val yu
+    haveₛ⟨x,xy⟩ := ran y.val yu
     let a := (⟨x,f.inject.1.input_mem_of_pairMember xy⟩ : {v // M.mem v X})
     exact (Formula.satisfies_exists_iff ..).mpr
       ⟨a,ih cp (ρ.push a) (η.push y) (Fin.cases xy par) (Fin.cases yu inside) yes⟩
@@ -81,8 +82,8 @@ theoremₛ skolem_on_l {u u' a a' i i' s s'} (uu : Rd_entry_d u u' j) (aa : Rd_e
   have ex := f.sigma1_on_l Z hw ob hy od hp sx sy cl ran inside.1
     (.existsE pr_skw_sigma1_l) pr_skw_closed_l ρ η par (by rowₛ)
     ((Formula.satisfies_exists_iff ..).mpr ⟨⟨y,yy⟩,(right ⟨y,yy⟩).mpr val⟩)
-  obtain_dep ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp ex
-  obtain_dep ⟨v,_,xv⟩ := f.inject.1.2.2 x.val x.property
+  haveₛ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp ex
+  haveₛ⟨v,_,xv⟩ := f.inject.1.2.2 x.val x.property
   have good := (left x).mp hx
   have eq := (send x.val v xv good).unique_l val (ra_order_coherence_l K od hp).2.1
   balance via []
@@ -93,32 +94,32 @@ theoremₛ flag_on_l (g : Ra_sw_flag_d k A X L G) (h : Ra_sw_flag_d k B Y P H) :
   have ty := ja_value_trans_l K hy
   intro q r u v qr ru qu rv
   have one x y (xu : M.mem x u) (yu : M.mem y u) : x = y := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,p,px⟩ := ((g.2 q u qu x).mp xu).2
-    obtain_dep ⟨_,_,_,_,_,_,_,_,t,py⟩ := ((g.2 q u qu y).mp yu).2
+    haveₛ⟨_,_,_,_,_,_,_,_,p,px⟩ := ((g.2 q u qu x).mp xu).2
+    haveₛ⟨_,_,_,_,_,_,_,_,t,py⟩ := ((g.2 q u qu y).mp yu).2
     obtain ⟨rfl,rfl,rfl,rfl⟩ := p.unique_l t
     exact px.unique_l py (ra_order_coherence_l K og hl).2.1
-  obtain_dep ⟨w,_,uw⟩ := f.inject.1.2.2 u (g.1.output_mem_of_pairMember qu)
+  haveₛ⟨w,_,uw⟩ := f.inject.1.2.2 u (g.1.output_mem_of_pairMember qu)
   have eq : v = w := by
     apply Z.1.eq_of_same_members
     intro y
     rw [f.subsingleton_l k sx sy tx ty uw one y,h.2 r v rv y]
     constructor
     · rintro ⟨yy,a,_,b,_,i,_,s,_,p,py⟩
-      obtain_dep ⟨a',b',i',s',aa,bb,ii,ss,t⟩ := fillₛ f.quad_preimage_l via []
+      haveₛ⟨a',b',i',s',aa,bb,ii,ss,t⟩ := f.quad_preimage_l via []
       haveₛ rud := cl.rud_l via []
       have inside : M.mem a U ∧ M.mem b U ∧ M.mem i U ∧ M.mem s U := by
-        obtain_dep ⟨p,is',t,bp,at'⟩ := p
+        haveₛ⟨p,is',t,bp,at'⟩ := p
         obtain ⟨au,tu⟩ := rud.unpair_l k ru at'
         obtain ⟨bu,pu⟩ := rud.unpair_l k tu bp
         exact ⟨au,bu,rud.unpair_l k pu is'⟩
-      obtain_dep ⟨x,xy,px⟩ := (f.skolem_on_l Z hw ob hy od hp sx sy cl ran oa hx og hl aa bb ii ss).2 inside y yy py
+      haveₛ⟨x,xy,px⟩ := (f.skolem_on_l Z hw ob hy od hp sx sy cl ran oa hx og hl aa bb ii ss).2 inside y yy py
       exact ⟨x,(g.decode_l tx t qu x).mpr ⟨f.inject.1.input_mem_of_pairMember xy,px⟩,xy⟩
     · rintro ⟨x,xu,xy⟩
-      obtain_dep ⟨a,ax,b,bx,i,ix,s,ss,p,px⟩ := ((g.2 q u qu x).mp xu).2
-      obtain_dep ⟨a',ay,aa⟩ := f.inject.1.2.2 a ax
-      obtain_dep ⟨b',by',bb⟩ := f.inject.1.2.2 b bx
-      obtain_dep ⟨i',iy,ii⟩ := f.inject.1.2.2 i ix
-      obtain_dep ⟨s',sy',st⟩ := f.inject.1.2.2 s ss
+      haveₛ⟨a,ax,b,bx,i,ix,s,ss,p,px⟩ := ((g.2 q u qu x).mp xu).2
+      haveₛ⟨a',ay,aa⟩ := f.inject.1.2.2 a ax
+      haveₛ⟨b',by',bb⟩ := f.inject.1.2.2 b bx
+      haveₛ⟨i',iy,ii⟩ := f.inject.1.2.2 i ix
+      haveₛ⟨s',sy',st⟩ := f.inject.1.2.2 s ss
       exact ⟨f.inject.1.output_mem_of_pairMember xy,a',ay,b',by',i',iy,s',sy',
         f.quad_l k sx sy tx ty qr aa bb ii st p,
         (f.skolem_on_l Z hw ob hy od hp sx sy cl ran oa hx og hl aa bb ii st).1 x y xy px⟩

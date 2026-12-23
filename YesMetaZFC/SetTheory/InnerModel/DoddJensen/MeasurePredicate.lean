@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度超幂中的谓词
 
@@ -17,8 +18,8 @@ theoremₛ ja_predicate_trace_l (Z : M.Models ZF) {U a X D f}
     ∃ B, M.mem B X ∧ ∀ i, M.mem i B ↔ M.mem i D ∧ ∃ y, M.mem y U ∧ Rd_entry_d i y f := by
   let k := ZF.modelsKP Z
   have cl := ja_value_closed_l (ZF.models_kpi_l Z) oa hX
-  obtain_dep ⟨V, hV, hv⟩ := cl.1.exists_l k .range hf hf hf
-  obtain_dep ⟨W, hw⟩ := ra_cut_exists_l k U V
+  haveₛ⟨V, hV, hv⟩ := cl.1.exists_l k .range hf hf hf
+  haveₛ⟨W, hw⟩ := ra_cut_exists_l k U V
   have hW := cl.2 V hV W hw
   let ρ := envₛ[W, f]
   let φ : Delta0UnarySchema 2 := {
@@ -27,7 +28,7 @@ theoremₛ ja_predicate_trace_l (Z : M.Models ZF) {U a X D f}
   have sat i : φ.toUnarySchema.denote ρ i ↔ ∃ y, M.mem y W ∧ Rd_entry_d i y f := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨B, hB, hb⟩ := ja_separation_l Z oa hX hD φ ρ (by rowₛ)
+  haveₛ⟨B, hB, hb⟩ := ja_separation_l Z oa hX hD φ ρ (by rowₛ)
   exact ⟨B, hB, fun i => (hb i).trans (and_congr_right fun _ => (sat i).trans
     ⟨fun ⟨y, hy, hiy⟩ => ⟨y, (hw.1 y hy).2, hiy⟩,
       fun ⟨y, hy, hiy⟩ => ⟨y, hw.2 y ((hv y).mpr ⟨i, hiy⟩) hy, hiy⟩⟩)⟩
@@ -38,9 +39,9 @@ set_predicate Dj_mark_rep_d / dj_mark_rep_m (U f) in M :=
 theoremₛ dj_mark_eq_l {D X U f g : M.Domain} (hU : Base_d D U)
     (fn : Fn0_d D X f) (he : Rp_eq_d X U f g) (hf : Dj_mark_rep_d U f) :
     Dj_mark_rep_d U g := by
-  obtain_dep ⟨A, hA, same⟩ := he
-  obtain_dep ⟨B, hB, mark⟩ := hf
-  obtain_dep ⟨E, hE, ea, eb⟩ := hU.meet A B hA hB
+  haveₛ⟨A, hA, same⟩ := he
+  haveₛ⟨B, hB, mark⟩ := hf
+  haveₛ⟨E, hE, ea, eb⟩ := hU.meet A B hA hB
   refine ⟨E, hE, fun i hi => ?_⟩
   chaseₛ
 
@@ -58,7 +59,7 @@ theoremₛ dj_mark_class_rep_l (Z) {D X U G p C f B} (hU)
 theoremₛ dj_mark_const_l (Z) {D X U G p C x B}
     (hU : Sf_ultra_d X D U) (h)
     (hx : M.mem x X) (hb : Dj_const_class_d D p x B) : Dj_mark_class_d U p B ↔ M.mem x U := by
-  obtain_dep ⟨f, hf, val⟩ := hb
+  haveₛ⟨f, hf, val⟩ := hb
   have fn := h.functions f (by chaseₛ [h.projection])
   rw [dj_mark_class_rep_l Z hU.base h hf]
   constructor
@@ -87,7 +88,7 @@ theoremₛ dj_collapse_mark_l {U p F Y V C T q y}
     M.mem y V ↔ Dj_mark_class_d U p q := by
   have hy := (hF.function.bound_l hq).2
   refine ⟨fun h => ?_, fun h => (mark y).mpr ⟨hy, q, hq, h⟩⟩
-  obtain_dep ⟨_, r, hr, hm⟩ := (mark y).mp h
+  haveₛ⟨_, r, hr, hm⟩ := (mark y).mp h
   chaseₛ [hF]
 
 end YesMetaZFC.SetTheory.InnerModel

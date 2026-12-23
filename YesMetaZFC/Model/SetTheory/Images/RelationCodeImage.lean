@@ -22,7 +22,7 @@ include full
 theoremₛ relation_image_l {R} (rel : M.IsSetRelation I R) : N.IsSetRelation J (e R) := by
   intro p hp
   obtain ⟨q,hq,rfl⟩ := (full R p).mp hp
-  obtain_dep ⟨a,b,pair⟩ := rel q hq
+  haveₛ⟨a,b,pair⟩ := rel q hq
   exact ⟨e a,e b,image_kpair_l e full pair⟩
 
 include inj
@@ -45,7 +45,7 @@ theoremₛ wellorder_reflect_l {R D} (rel)
     · exact Or.inr (Or.inl ((edge a b R).mpr ab))
     · exact Or.inr (Or.inr ((edge b a R).mpr ba))
   · intro S sub ⟨a,ha⟩
-    obtain_dep ⟨b,hb,least⟩ := order.least (e S) (fun y hy => by
+    haveₛ⟨b,hb,least⟩ := order.least (e S) (fun y hy => by
       obtain ⟨x,hx,rfl⟩ := (full S y).mp hy
       balance [mem.mpr, sub]) ⟨e a,mem.mpr ha⟩
     obtain ⟨b₀,hb₀,rfl⟩ := (full S b).mp hb
@@ -55,25 +55,25 @@ theoremₛ wellorder_reflect_l {R D} (rel)
 /-- 实际良序坍塌图及其整个序型随成员满嵌入保持。 -/
 theoremₛ wellorder_type_image_l {R D α} (type : M.IsWellOrderType I R D α) :
     N.IsWellOrderType J (e R) (e D) (e α) := by
-  obtain_dep ⟨F,collapse,range⟩ := type
+  haveₛ⟨F,collapse,range⟩ := type
   have mem {a b} := @image_member_l M N e inj full a b
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
   have function : M.IsSetFunctionFromTo I F D α := ⟨collapse.1,collapse.2.1,fun a ha => by
-    obtain_dep ⟨b,ab⟩ := (collapse.2.1 a).mp ha
+    haveₛ⟨b,ab⟩ := (collapse.2.1 a).mp ha
     exact ⟨b,(range b).mpr ⟨a,ab⟩,ab⟩⟩
   have image : N.IsSetFunctionFromTo J (e F) (e D) (e α) := image_function_l e inj full function
   refine ⟨e F,⟨image.1,image.2.1,Structure.IsRelationInitialSegment.refl J (e R) (e D),?_⟩,?_⟩
   · intro a ha b ab y
-    obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full collapse.1.1 a b).mp ab
+    haveₛ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full collapse.1.1 a b).mp ab
     have ha₀ := function.input_mem_of_pairMember old
     constructor
     · intro hy
       obtain ⟨y₀,hy₀,rfl⟩ := (full b₀ y).mp hy
-      obtain_dep ⟨p,hp,pa,py⟩ := (collapse.2.2.2 a₀ ha₀ b₀ old y₀).mp hy₀
+      haveₛ⟨p,hp,pa,py⟩ := (collapse.2.2.2 a₀ ha₀ b₀ old y₀).mp hy₀
       exact ⟨e p,mem.mpr hp,(edge p a₀ R).mp pa,(edge p y₀ F).mp py⟩
     · rintro ⟨p,hp,pa,py⟩
       obtain ⟨p₀,hp₀,rfl⟩ := (full D p).mp hp
-      obtain_dep ⟨p₁,y₀,py₀,ep,rfl⟩ := (image_entries_l e full collapse.1.1 (e p₀) y).mp py
+      haveₛ⟨p₁,y₀,py₀,ep,rfl⟩ := (image_entries_l e full collapse.1.1 (e p₀) y).mp py
       have eq : p₁ = p₀ := inj ep
       subst p₁
       exact mem.mpr ((collapse.2.2.2 a₀ ha₀ b₀ old y₀).mpr ⟨p₀,hp₀,(edge p₀ a₀ R).mpr pa,py₀⟩)
@@ -81,7 +81,7 @@ theoremₛ wellorder_type_image_l {R D α} (type : M.IsWellOrderType I R D α) :
     constructor
     · intro hy
       obtain ⟨b,hb,rfl⟩ := (full α y).mp hy
-      obtain_dep ⟨a,ab⟩ := (range b).mp hb
+      haveₛ⟨a,ab⟩ := (range b).mp hb
       exact ⟨e a,(edge a b F).mp ab⟩
     · rintro ⟨a,ay⟩
       chaseₛ
@@ -107,14 +107,14 @@ include inj full
 theoremₛ bc_edges_image_l {ω b R} (hw : M.IsOrdinal ω)
     (rel : M.IsSetRelation I R) (read : Bc_edges_d I ω b R) : Bc_edges_d J (e ω) (e b) (e R) := by
   obtainₛ X, product := ⟪ω × ω⟫ using I
-  obtain_dep ⟨η,F,square⟩ := oc_square_exists_l hM hw product
+  haveₛ⟨η,F,square⟩ := oc_square_exists_l hM hw product
   have square' := (oc_square_image_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN)).mp square
   have entry a d : Bc_entry_d ω X F b a d ↔ Bc_entry_d (e ω) (e X) (e F) (e b) (e a) (e d) := by
     transferₛ via e
   intro a d
   constructor
   · intro ad
-    obtain_dep ⟨a₀,d₀,old,rfl,rfl⟩ := (image_entries_l e full rel a d).mp ad
+    haveₛ⟨a₀,d₀,old,rfl,rfl⟩ := (image_entries_l e full rel a d).mp ad
     balance [Iff.mp, bc_entry_pair_l, ((entry a₀ d₀).mp ((bc_entry_pair_l hM square).mpr ((read a₀ d₀).mp old)))]
   · intro code
     obtain ⟨a₀,_,rfl⟩ := (full ω a).mp code.1
@@ -124,14 +124,14 @@ theoremₛ bc_edges_image_l {ω b R} (hw : M.IsOrdinal ω)
 
 theoremₛ Descriptive.Wo_read_d.image_l {ω b D R} (hw)
     (read : Wo_read_d I ω b D R) : Wo_read_d J (e ω) (e b) (e D) (e R) := by
-  obtain_dep ⟨U,rel,edges,diag,rr,graph⟩ := read
+  haveₛ⟨U,rel,edges,diag,rr,graph⟩ := read
   have mem {a b} := @image_member_l M N e inj full a b
   have edge := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   refine_pack ⟨e U,⟨by balance [relation_image_l, rel.1] ,?_⟩,
     by balance [bc_edges_image_l, rel.1] ,?_,
     by balance [relation_image_l] ,?_⟩
   · intro a b ab
-    obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full rel.1 a b).mp ab
+    haveₛ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full rel.1 a b).mp ab
     exact ⟨mem.mpr (rel.2 a₀ b₀ old).1,mem.mpr (rel.2 a₀ b₀ old).2⟩
   · intro a
     constructor
@@ -139,15 +139,15 @@ theoremₛ Descriptive.Wo_read_d.image_l {ω b D R} (hw)
       obtain ⟨a₀,ha₀,rfl⟩ := (full D a).mp ha
       balance [Iff.mp, edge, diag]
     · intro aa
-      obtain_dep ⟨a₀,b₀,old,ea,eb⟩ := (image_entries_l e full rel.1 a a).mp aa
+      haveₛ⟨a₀,b₀,old,ea,eb⟩ := (image_entries_l e full rel.1 a a).mp aa
       have eq : b₀ = a₀ := inj (eb.trans ea.symm)
       subst b₀
       exact ea ▸ mem.mpr ((diag a₀).mpr old)
   · intro a b
     constructor
     · intro ab
-      obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full rr a b).mp ab
-      obtain_dep ⟨ha,hb,ne,ab⟩ := (graph a₀ b₀).mp old
+      haveₛ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full rr a b).mp ab
+      haveₛ⟨ha,hb,ne,ab⟩ := (graph a₀ b₀).mp old
       exact ⟨mem.mpr ha,mem.mpr hb,fun eq => ne (inj eq),(edge a₀ b₀ U).mp ab⟩
     · rintro ⟨ha,hb,ne,ab⟩
       obtain ⟨a₀,ha₀,rfl⟩ := (full D a).mp ha
@@ -158,16 +158,16 @@ theoremₛ Descriptive.Wo_read_d.image_l {ω b D R} (hw)
 /-- 编码实数已经在源中时，背景给定的良序序型也有同一个源序数原像。 -/
 theoremₛ Descriptive.Wo_code_d.pull_type_l {ω b} {β} (hw : M.IsOmega ω)
     (code : Wo_code_d J (e ω) (e b) β) : ∃ α, M.IsOrdinal α ∧ e α = β ∧ Wo_code_d I ω b α := by
-  obtain_dep ⟨binary,D',R',read',order',type'⟩ := code
-  obtain_dep ⟨D,R,read⟩ := wo_decode_l hM hw b
+  haveₛ⟨binary,D',R',read',order',type'⟩ := code
+  haveₛ⟨D,R,read⟩ := wo_decode_l hM hw b
   haveₛ moved := read.image_l via [hw.isOrdinal (ZF.modelsKP hM)]
-  obtain_dep ⟨eD,eR⟩ := moved.unique_l hN read'
+  haveₛ⟨eD,eR⟩ := moved.unique_l hN read'
   subst D' R'
   have rel : M.IsSetRelation I R := read.elim fun _ h => h.2.2.2.1
   haveₛ order := wellorder_reflect_l via [rel, order']
-  obtain_dep ⟨α,type,_⟩ := ZF.wellOrderType_existsUnique hM I order
+  haveₛ⟨α,type,_⟩ := ZF.wellOrderType_existsUnique hM I order
   haveₛ typeM := wellorder_type_image_l via [ZF.modelsKP hN, type]
-  obtain_dep ⟨γ,_,unique⟩ := ZF.wellOrderType_existsUnique hN J order'
+  haveₛ⟨γ,_,unique⟩ := ZF.wellOrderType_existsUnique hN J order'
   exact_pack ⟨α,by balance [Structure.IsWellOrderType.isOrdinal] ,
     (unique (e α) typeM).trans (unique β type').symm,
     (bc_binary_image_l e inj full hM.1 hN.1).mpr binary,D,R,read,order,type⟩

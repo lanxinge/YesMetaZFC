@@ -40,12 +40,12 @@ include hw h kd lt u st sub vu raw
 omit lt u vu in
 private theoremₛ function_l .. (fg : M.mem f G) (ff) :
     ∃ D D', Rd_entry_d D D' j ∧ Fn0_d κ D f ∧ Fn0_d δ D' F := by
-  obtain_dep ⟨_, oa, ly⟩ := st.level
+  haveₛ⟨_, oa, ly⟩ := st.level
   obtain ⟨fx, fn⟩ := (raw.2.2.1 f).mp fg
-  obtain_dep ⟨D, dx, ran⟩ := (ja_value_closed_l K oa ly).1.exists_l k .range fx fx fx
-  obtain_dep ⟨D', dd⟩ := h.value_l (sub D dx)
+  haveₛ⟨D, dx, ran⟩ := (ja_value_closed_l K oa ly).1.exists_l k .range fx fx fx
+  haveₛ⟨D', dd⟩ := h.value_l (sub D dx)
   have fd := fn.retarget_l (C := D) (fun i y iy => (ran y).mpr ⟨i, iy⟩)
-  obtain_dep ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := h.graph
+  haveₛ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := h.graph
   exact ⟨D, D', dd, fd, (map.function_l Z hw h.trans tr src dst kd dd ff).mp fd⟩
 
 omit lt in
@@ -54,37 +54,36 @@ private theoremₛ evaluation_l {f g F H x y a b}
     (ff gh) (fx : Rd_entry_d κ x F) (hy : Rd_entry_d κ y H) :
     M.mem x y := by
   have model := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨D, D', dd, fd, fd'⟩ := fillₛ raw.function_l via [model.map.projection.input_mem_of_pairMember fa]
-  obtain_dep ⟨E, E', ee, ge, ge'⟩ := fillₛ raw.function_l via [model.map.projection.input_mem_of_pairMember gb]
-  obtain_dep ⟨P, pv, big⟩ := (model.relation f g a b fa gb).mp ab
-  obtain_dep ⟨_, P', pp, kp⟩ := (u P).mp (vu P pv)
+  haveₛ⟨D, D', dd, fd, fd'⟩ := raw.function_l via [model.map.projection.input_mem_of_pairMember fa]
+  haveₛ⟨E, E', ee, ge, ge'⟩ := raw.function_l via [model.map.projection.input_mem_of_pairMember gb]
+  haveₛ⟨P, pv, big⟩ := (model.relation f g a b fa gb).mp ab
+  haveₛ⟨_, P', pp, kp⟩ := (u P).mp (vu P pv)
   have before : Dj_pointwise_d P D E f g := by
     intro i ip
     chaseₛ [raw.2]
-  obtain_dep ⟨r, _, s, _, kr, ks, rs⟩ :=
-    (dj_pointwise_image_l Z hw h pp dd ee ff gh).mp before κ kp
+  haveₛ⟨r, _, s, _, kr, ks, rs⟩ := (dj_pointwise_image_l Z hw h pp dd ee ff gh).mp before κ kp
   chaseₛ
 
 theoremₛ seed_wf_l : Wf_rel_d A T := by
   have model := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨_, _, _, L, _, tr, _, _, map, _⟩ := h.graph
+  haveₛ⟨_, _, _, L, _, tr, _, _, map, _⟩ := h.graph
   intro D da ne
   obtainₛ E, read := ⟪x ∈ L | Dj_value_set_d(κ, j, G, p, D, x)⟫
   have realize a (ad : M.mem a D) : ∃ f F x, Rd_entry_d f a p ∧ Rd_entry_d f F j ∧
       Rd_entry_d κ x F ∧ M.mem x E := by
-    obtain_dep ⟨f, fa⟩ := (model.map.range a).mp (da a ad)
+    haveₛ⟨f, fa⟩ := (model.map.range a).mp (da a ad)
     chaseₛ [model.map.projection] as fg : M.mem f G
-    obtain_dep ⟨F, ff⟩ := h.value_l (sub f ((raw.2.2.1 f).mp fg).1)
-    obtain_dep ⟨_, _, _, _, fn⟩ := fillₛ raw.function_l via []
+    haveₛ⟨F, ff⟩ := h.value_l (sub f ((raw.2.2.1 f).mp fg).1)
+    haveₛ⟨_, _, _, _, fn⟩ := raw.function_l via []
     chaseₛ [fn] at κ as ⟨x, _, fx⟩
     have xl := (rd_entry_transitive_l tr (map.1.1.output_mem_of_pairMember ff) fx).2
     exact ⟨f, F, x, fa, ff, fx, (read x).mpr ⟨xl, a, ad, f, fg, F, fa, ff, fx⟩⟩
-  obtain_dep ⟨a, ad⟩ := ne
-  obtain_dep ⟨_, _, x, _, _, _, xe⟩ := realize a ad
-  obtain_dep ⟨y, ye, least⟩ := KP.mem_minimal_exists_d k ⟨x, xe⟩
-  obtain_dep ⟨_, b, bd, g, _, H, gb, gh, hy⟩ := (read y).mp ye
+  haveₛ⟨a, ad⟩ := ne
+  haveₛ⟨_, _, x, _, _, _, xe⟩ := realize a ad
+  haveₛ⟨y, ye, least⟩ := KP.mem_minimal_exists_d k ⟨x, xe⟩
+  haveₛ⟨_, b, bd, g, _, H, gb, gh, hy⟩ := (read y).mp ye
   refine ⟨b, bd, fun v vd vb => ?_⟩
-  obtain_dep ⟨f, F, z, fv, ff, fz, ze⟩ := realize v vd
+  haveₛ⟨f, F, z, fv, ff, fz, ze⟩ := realize v vd
   balance [least, raw.evaluation_l]
 
 end Dj_raw_d
@@ -93,10 +92,10 @@ theoremₛ Dj_stage_d.seed_successor_l (hw h)
     (kd : Rd_entry_d κ δ j) (lt : M.mem κ δ) (u : Ed_filter_d I j κ κ U)
     (st : Dj_stage_d κ X V) (sub : M.MemberSubset X B) (vu : M.MemberSubset V U) :
     ∃ d Y W g, Dj_succ_d κ X V d Y W g := by
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨_, _, _, _, _, _, raw⟩ := dj_ultrapower_l Z oa lx st.index st.ultra.base
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨_, _, _, _, _, _, raw⟩ := dj_ultrapower_l Z oa lx st.index st.ultra.base
   haveₛ wf := raw.seed_wf_l via []
-  obtain_dep ⟨_, _, _, _, next, _⟩ := dj_succ_of_wf_l Z st raw wf
+  haveₛ⟨_, _, _, _, next, _⟩ := dj_succ_of_wf_l Z st raw wf
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

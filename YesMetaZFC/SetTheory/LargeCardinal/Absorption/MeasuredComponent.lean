@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.Model.SetTheory.Source.Field
 import YesMetaZFC.Model.SetTheory.ReducedPower.Copy
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasuredSeed
 /-! # 吸收边的种子与高层返回图 -/
@@ -32,36 +33,36 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     ∀ {B B'}, M.MemberSubset B D → Rd_entry_d B B' j → (M.mem B U ↔ M.mem a B') := by
   have nt := ultra.transitive_l Z mn.1
   have hj := ultra.elementary_l Z mx.1 mn.1
-  obtain_dep ⟨X₀,R₀,N₀,S₀,J,O,W,A,p,T,V,q,b,C,E,i,e,
+  haveₛ⟨X₀,R₀,N₀,S₀,J,O,W,A,p,T,V,q,b,C,E,i,e,
     mx₀,mn₀,system,lim,model,wc,bij,he,_,constants,_,comp⟩ := ultra
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I mx₀.1 mx.1
-  obtain_dep ⟨en,es⟩ := smdl_unique_l I mn₀.1 mn.1
+  haveₛ⟨ex,er⟩ := smdl_unique_l I mx₀.1 mx.1
+  haveₛ⟨en,es⟩ := smdl_unique_l I mn₀.1 mn.1
   subst X₀ R₀ N₀ S₀
   intro n a D U hn ha hD hU B B' sub BB
-  obtain_dep ⟨a₁, r, ha₁, m, l, _, hm, hr, h₁, hcomp⟩ := ep_support_cover_l Z source.omega system hn ha
+  haveₛ⟨a₁, r, ha₁, m, l, _, hm, hr, h₁, hcomp⟩ := ep_support_cover_l Z source.omega system hn ha
   have em := hcomp.1.domain_eq_l Z.1 ha
   subst m
-  obtain_dep ⟨D₁,_,ds⟩ := source.space_l Z hm
-  obtain_dep ⟨g,hg,fg,gs⟩ := source.projection_l Z hn hm hr hD ds
+  haveₛ⟨D₁,_,ds⟩ := source.space_l Z hm
+  haveₛ⟨g,hg,fg,gs⟩ := source.projection_l Z hn hm hr hD ds
   have fixed := (ep_seed_collapse_l Z source hκ.transitive hL.transitive family coherent atoms normal
     system lim wc (fn0_of_function_l (ZF.modelsKP Z) bij.1.1)).2
   have value := ep_tuple_value_l hZFC source family coherent system lim model nt mn he fixed
     ha₁ hm hn h₁ hr hcomp ds hD hg fg (fun x y xy => ((gs x y).mp xy).2)
   have hB : M.mem B X := (by chaseₛ)
-  obtain_dep ⟨f,_,hf,fc,hfB⟩ := ep_value_constant_l Z source family system lim constants comp
+  haveₛ⟨f,_,hf,fc,hfB⟩ := ep_value_constant_l Z source family system lim constants comp
     hm ha₁ h₁ ds hB BB
   obtain ⟨U₁,haU⟩ := family.total l a₁ hm h₁
   have ultra₁ := family.at_l Z.1 haU h₁ ds
-  obtain_dep ⟨Z₀,pull,large⟩ := coherent n l r a₁ a U U₁ B hn hm hB
+  haveₛ⟨Z₀,pull,large⟩ := coherent n l r a₁ a U U₁ B hn hm hB
     hr h₁ hcomp haU hU (fun s hs => (hD s).mp (sub s hs))
-  obtain_dep ⟨G,gG,Ga⟩ := value
-  obtain_dep ⟨H,fH,HB⟩ := hfB
+  haveₛ⟨G,gG,Ga⟩ := value
+  haveₛ⟨H,fH,HB⟩ := hfB
   have raw := (ep_repr_atoms_l Z family system lim haU gG fH).2
   have spec s x (hs : M.mem s D₁) (sx : Rd_entry_d s x g) :
       M.mem s Z₀ ↔ M.mem x B := by
     refine ⟨?_,fun hx => (pull s).mpr ⟨(ds s).mp hs,x,hx,((gs s x).mp sx).2⟩⟩
     intro h
-    obtain_dep ⟨_,y,hy,sy⟩ := (pull s).mp h
+    haveₛ⟨_,y,hy,sy⟩ := (pull s).mp h
     exact ((gs s y).mpr ⟨hs,sy⟩ |> fun hsy =>
       (fn0_function_l (ZF.modelsKP Z) fg).1.2 s y x hsy sx) ▸ hy
   have mraw : Rp_rel_d I X U₁ R g f ↔ M.mem Z₀ U₁ := by
@@ -69,18 +70,18 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     · rintro ⟨B₀,hB₀,rel⟩
       refine ultra₁.upward B₀ Z₀ hB₀ ?_ (fun s hs => ((pull s).mp hs).1 |> (ds s).mpr) ?_
       · let φ : UnarySchema 2 := { code := closedₛ set! (s B g) ⟪⌜nm_seed_pull_m⌝ₚ(B, g, s)⟫ }
-        obtain_dep ⟨Z₁,hZ₁,tr₀⟩ := sc_separate_source_l I Z source.omega source.transitive mx source.theory φ
+        haveₛ⟨Z₁,hZ₁,tr₀⟩ := sc_separate_source_l I Z source.omega source.transitive mx source.theory φ
           (deltaₛ nm_seed_pull_delta_l ..) envₛ[B, g] (by rowₛ) (source.space_mem_l Z hm ds)
         have tr s : M.mem s Z₁ ↔ M.mem s D₁ ∧ Nm_seed_pull_d B g s :=
           (tr₀ s).trans (and_congr_right fun _ => readₛ nm_seed_pull_sat_l Z.1 ..)
         have eq := Z.1.eq_of_same_members Z₀ Z₁ fun s => (pull s).trans
           ⟨fun ⟨sd,x,hx,sx⟩ => (tr s).mpr ⟨(ds s).mpr sd,x,hx,(gs s x).mpr ⟨(ds s).mpr sd,sx⟩⟩,
            fun hs => by
-             obtain_dep ⟨sd,x,hx,sx⟩ := (tr s).mp hs
+             haveₛ⟨sd,x,hx,sx⟩ := (tr s).mp hs
              exact ⟨(ds s).mp sd,x,hx,((gs s x).mp sx).2⟩⟩
         exact eq.symm ▸ hZ₁
       · intro s hs
-        obtain_dep ⟨x,_,y,_,sx,sy,xy⟩ := rel s hs
+        haveₛ⟨x,_,y,_,sx,sy,xy⟩ := rel s hs
         have h := ultra₁.base.bounds B₀ hB₀ s hs
         have eq := (fn0_function_l (ZF.modelsKP Z) hf).1.2 s y B sy (fc s h)
         balance [spec]
@@ -118,7 +119,7 @@ theoremₛ It_ultra_d.seed_return_l
   chaseₛ [hj.1] at D as ⟨D₀,_,dd⟩
   have aD := (eq (fun _ h => h) dd).mp (family.at_l Z.1 hu ha hD).base.top
   chaseₛ [ret.1] at D₀ as ⟨D',_,δ⟩
-  obtain_dep ⟨a',_,aa⟩ := ret.1.1.2.2 a
+  haveₛ⟨a',_,aa⟩ := ret.1.1.2.2 a
     (ultra.transitive_l Z mn.1 D₀ (by chaseₛ) a aD)
   refine_pack ⟨D',a',((cut.2 D D').mp ((comp.2 D D').mpr ⟨D₀,dd,δ⟩)).2,aa,
     (ret.member_l I Z source.omega mn my aa δ).mp aD,?_⟩
@@ -162,14 +163,14 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
           (smem_ext_l I my.1 my.2 yt Z.1) map
         sx := collect.uniform_l .. small
         sy := cy.uniform_l .. ((map.small_l I Z hw mx.1 my.1 dd).mp small)
-  obtain_dep ⟨Q,hQ,q⟩ := sc_source_field_l I Z hw yt my th dY
+  haveₛ⟨Q,hQ,q⟩ := sc_source_field_l I Z hw yt my th dY
   letₛ V := ⟪B ∈ Q | a ∈ B⟫ via₀ kp with hv
   have v : Rel_ultra_d D' Q V := by
     refine_pack ⟨q,⟨fun B h => q.bounds B ((hv B).mp h).1,(hv D').mpr ⟨q.top,ha⟩,?_⟩,
       fun B h => ((hv B).mp h).1,fun B E hB hE sub => (hv E).mpr ⟨hE,sub a ((hv B).mp hB).2⟩,
       fun B hB => ⟨a,((hv B).mp hB).2⟩,?_⟩
     · intro B E hB hE
-      obtain_dep ⟨L,lQ,l⟩ := q.inter B E ((hv B).mp hB).1 ((hv E).mp hE).1
+      haveₛ⟨L,lQ,l⟩ := q.inter B E ((hv B).mp hB).1 ((hv E).mp hE).1
       exact ⟨L,(hv L).mpr ⟨lQ,(l a).mpr ⟨((hv B).mp hB).2,((hv E).mp hE).2⟩⟩,
         fun x hx => ((l x).mp hx).1,fun x hx => ((l x).mp hx).2⟩
     · intro B E hB hE diff
@@ -182,18 +183,18 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
       ⟨And.right,fun h => ⟨(hQ B').mpr ⟨map.1.1.output_mem_of_pairMember bb,bd⟩,h⟩⟩).symm
   obtainₛ H from rp_family_exists_l kp D' Y Y
   have constant x (hx : M.mem x Y) : ∃ f, M.mem f H ∧ Rs_const_d D' x f := by
-    obtain_dep ⟨f,B,hf,hB,ff,fs⟩ := sc_constant_l Z hw yt my th dY hx
+    haveₛ⟨f,B,hf,hB,ff,fs⟩ := sc_constant_l Z hw yt my th dY hx
     exact ⟨f,(hH f).mpr ⟨hf,ff.mono_target_l (yt B hB)⟩,fun s hs => (fs s x).mpr ⟨hs,rfl⟩⟩
-  obtain_dep ⟨z,r,E,W,mod⟩ := rp_model_exists_l I Z v.base (fun f hf => ((hH f).mp hf).2)
+  haveₛ⟨z,r,E,W,mod⟩ := rp_model_exists_l I Z v.base (fun f hf => ((hH f).mp hf).2)
     ((constant a aY).imp fun _ h => h.1) S
-  obtain_dep ⟨i,ei,ci⟩ := fillₛ rs_constant_embedding_l .. Z hw yt my th sy dY hQ v hH mod
-  obtain_dep ⟨K,j,hK,ks,ej,lift⟩ := fillₛ rs_copy_embedding_l .. Z hw xt yt mx my map theory sx sy dd field hQ ultra v read family hH source mod
-  obtain_dep ⟨A,aY',as⟩ := (th.algebra_l I kp yt my).pair a a aY aY
+  haveₛ⟨i,ei,ci⟩ := rs_constant_embedding_l .. Z hw yt my th sy dY hQ v hH mod
+  haveₛ⟨K,j,hK,ks,ej,lift⟩ := rs_copy_embedding_l .. Z hw xt yt mx my map theory sx sy dd field hQ ultra v read family hH source mod
+  haveₛ⟨A,aY',as⟩ := (th.algebra_l I kp yt my).pair a a aY aY
   have aA : M.mem a A := (as a).mpr (.inl rfl)
   have aV := (hv A).mpr ⟨(hQ A).mpr ⟨aY',fun s hs => ((as s).mp hs).elim (fun h => h ▸ ha) (fun h => h ▸ ha)⟩,aA⟩
   have value {f B x} (fr : Rd_entry_d f B r) (ax : Rd_entry_d a x f) : Rd_entry_d x B i := by
     chaseₛ [mod.map] as hx : M.mem x Y
-    obtain_dep ⟨g,hg,gx⟩ := constant x hx
+    haveₛ⟨g,hg,gx⟩ := constant x hx
     chaseₛ [mod.map.projection] at g as ⟨B',_,gr⟩
     have eq := (rp_kernel_l I Z.1 v.base mod.map fr gr).mpr ⟨A,aV,fun s hs => by
       have es := ((as s).mp hs).elim id id
@@ -201,12 +202,12 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
       exact ⟨x,hx,ax,gx a ha⟩⟩
     exact (ci x B).mpr ⟨hx,g,hg,gx,eq.symm ▸ gr⟩
   have onto B (hB : M.mem B E) : ∃ x, M.mem x Y ∧ Rd_entry_d x B i := by
-    obtain_dep ⟨f,fr⟩ := (mod.map.range B).mp hB
+    haveₛ⟨f,fr⟩ := (mod.map.range B).mp hB
     chaseₛ [mod.map]
-  obtain_dep ⟨k,bj,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I ⟨ei.1,onto⟩
+  haveₛ⟨k,bj,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I ⟨ei.1,onto⟩
   have ek : Smap_d I ω z d E Y k := smap_of_iso_l I Z hw mod.code my.1 bj
     (fun x y a b xa yb => (ei.relation_l I Z hw my.1 mod.code ((inv x a).mp xa) ((inv y b).mp yb)).symm)
-  obtain_dep ⟨e,elem,comp⟩ := smap_comp_l I Z ej ek
+  haveₛ⟨e,elem,comp⟩ := smap_comp_l I Z ej ek
   refine ⟨e,elem,fun f F B x ff fB ax => ?_⟩
   have fK := (ks f F).mpr ⟨source.map.projection.input_mem_of_pairMember fB,ff⟩
   chaseₛ [mod.map.projection] at F as ⟨B',_,fr⟩

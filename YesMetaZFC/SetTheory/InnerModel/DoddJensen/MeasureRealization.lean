@@ -24,7 +24,7 @@ theoremₛ dj_real_const_exists_l (Z : M.Models ZF) {D X U G p C T Y F x}
     (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
     (hF : Wc_iso_d C T Y F) (hx : M.mem x X) :
     ∃ v, M.mem v Y ∧ Dj_real_const_d D p F x v := by
-  obtain_dep ⟨B, hB, mark⟩ := dj_const_class_exists_l Z cl hD hG h hx
+  haveₛ⟨B, hB, mark⟩ := dj_const_class_exists_l Z cl hD hG h hx
   balance via [hF.function.2.1 B hB]
 
 theoremₛ dj_real_const_graph_l (Z) ..
@@ -33,7 +33,7 @@ theoremₛ dj_real_const_graph_l (Z) ..
     ∃ j, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) j X Y ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Dj_real_const_d D p F x y := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨j, hj, spec⟩ := dj_const_graph_l Z cl hD hU hG h
+  haveₛ⟨j, hj, spec⟩ := dj_const_graph_l Z cl hD hU hG h
   let bij := hF.bijection_l k
   obtainₛ g, hg, read := ⟪F ∘ j⟫
   refine ⟨g, ⟨hg, ?_⟩, ?_⟩
@@ -51,10 +51,10 @@ theoremₛ wc_collapse_delta_l (Z) {C T c Y F}
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨ω, hw, _⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   obtainₛ q from src.2.1
   chaseₛ [hF.function] at q as ⟨y, hy, _⟩
-  obtain_dep ⟨d, S, hdY, read⟩ := smdl_membership_l I Z ⟨y, hy⟩
+  haveₛ⟨d, S, hdY, read⟩ := smdl_membership_l I Z ⟨y, hy⟩
   have ny : Smem_d I d Y S := ⟨hdY, read⟩
   have iso := smap_of_iso_l I Z hw src hdY (hF.bijection_l k) (fun a b v w ha hb => by
     chaseₛ [hF])
@@ -91,7 +91,7 @@ theoremₛ dj_real_const_delta_l (Z) {U a X D R c G p C T Y F}
   let τ : Env (Dj_quotient_l Z h) n :=
     ⟨fun i => ⟨Classical.choose (rep i), (hF.function.bound_l (Classical.choose_spec (rep i)).2).1⟩,
       fun _ => ⟨q, hq⟩⟩
-  obtain_dep ⟨j, _, graph⟩ := dj_const_graph_l Z (ja_value_closed_l K oa hX).1 hD hU hG h.map
+  haveₛ⟨j, _, graph⟩ := dj_const_graph_l Z (ja_value_closed_l K oa hX).1 hD hU hG h.map
   have link i : Rd_entry_d (ξ.bound i).val (τ.bound i).val j :=
     (graph _ _).mpr ⟨hx i, (Classical.choose_spec (rep i)).1⟩
   haveₛ abs := rt_model_delta_l via [ja_value_trans_l K hX, ξ]
@@ -114,7 +114,7 @@ theoremₛ dj_real_ordinal_l (Z) {U a X D R c G p C T Y F x y}
 
 theoremₛ dj_real_rep_exists_l (Z) {D X U G p C T Y F y}
     (h hF) (hy : M.mem y Y) : ∃ f, M.mem f G ∧ Dj_real_rep_d p F f y := by
-  obtain_dep ⟨B, hB, hb⟩ := hF.onto y hy
+  haveₛ⟨B, hB, hb⟩ := hF.onto y hy
   obtainₛ f from (h.range B).mp hB
   exact ⟨f, by chaseₛ [h.projection] , B, hf, hb⟩
 
@@ -124,8 +124,8 @@ theoremₛ dj_real_mem_const_l (Z) {U a X D R c G p C T Y F y B W f}
     (hr hF)
     (rep : Dj_real_rep_d p F f y) (hw : Dj_real_const_d D p F B W) :
     M.mem y W ↔ Dj_large_d U (fun i => ∃ v, M.mem v B ∧ Rd_entry_d i v f) := by
-  obtain_dep ⟨r, hrF, hrY⟩ := rep
-  obtain_dep ⟨s, ⟨g, hg, val⟩, hsY⟩ := hw
+  haveₛ⟨r, hrF, hrY⟩ := rep
+  haveₛ⟨s, ⟨g, hg, val⟩, hsY⟩ := hw
   let ρ := envₛ[y, W]
   let Fg : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
   let φ := set! (x y) ⟪x ∈ y⟫
@@ -156,8 +156,8 @@ theoremₛ dj_real_cofinal_l (Z) {U a X D R c G p C T Y F}
   have ex i := dj_real_rep_exists_l Z h.map hF (hy i)
   let f : Fin n → M.Domain := fun i => Classical.choose (ex i)
   have data i := Classical.choose_spec (ex i)
-  obtain_dep ⟨B, hB, tb, hDB, _, inside⟩ := dj_coord_enclosure_l Z oa hX hD f (fun i => ((hG (f i)).mp (data i).1).1)
-  obtain_dep ⟨W, hW, mark⟩ := dj_real_const_exists_l Z cl hD hG h.map hF hB
+  haveₛ⟨B, hB, tb, hDB, _, inside⟩ := dj_coord_enclosure_l Z oa hX hD f (fun i => ((hG (f i)).mp (data i).1).1)
+  haveₛ⟨W, hW, mark⟩ := dj_real_const_exists_l Z cl hD hG h.map hF hB
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF (Formula.isTransitive_delta0 _)
     (Formula.isTransitive_freeClosed (.newest : Term 1) rfl)
     (⟨fun _ => B, fun _ => B⟩ : Env M 1) ⟨fun _ => W, fun _ => W⟩

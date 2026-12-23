@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Value
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SeedCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限坐标列的实际坍塌值
 
@@ -28,14 +29,14 @@ theoremₛ ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V
   have hDX := source.space_mem_l hZF hn hD
   obtain ⟨U, haU⟩ := family.total n a hn ha
   haveₛ ultra := family.at_l via [hZF.1]
-  obtain_dep ⟨H, hHC, rep⟩ := fillₛ ep_repr_exists_l via
+  haveₛ⟨H, hHC, rep⟩ := ep_repr_exists_l via
     [hg.mono_target_l (source.transitive E (source.space_mem_l hZF hm hE))]
-  obtain_dep ⟨x, value⟩ : ∃ x, Ep_value_d q e a g x := by balance via [he.1.1.2.2]
-  obtain_dep ⟨b, j, code, hj, constants⟩ := fillₛ ep_value_constants_l via []
+  obtain ⟨x, value⟩ : ∃ x, Ep_value_d q e a g x := by balance via [he.1.1.2.2]
+  haveₛ⟨b, j, code, hj, constants⟩ := ep_value_constants_l via []
   have natural := hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem
-  obtain_dep ⟨f, _, hf, fc, fv⟩ := constants m m (natural m hm)
+  haveₛ⟨f, _, hf, fc, fv⟩ := constants m m (natural m hm)
   chaseₛ [hj.1, source.cardinal_mem] at κ as ⟨κ', _, hκκ⟩
-  obtain_dep ⟨k, _, hk, kc, kv⟩ := constants κ κ' hκκ
+  haveₛ⟨k, _, hk, kc, kv⟩ := constants κ κ' hκκ
   have xf : Fn0_d m κ' x := by
     have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
       (fn0_m (.bound 2) (.bound 1) (.bound 0)) (by closedₛ) (fn0_delta_l ..)
@@ -52,11 +53,11 @@ theoremₛ ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V
   have equal : x = t := xf.ext_l hZF.1 hrt.1 fun i hi => by
     chaseₛ [hrt.1] at i as ⟨α, _, hiα⟩
     chaseₛ [hr] at i as ⟨l, hln, hil⟩
-    obtain_dep ⟨u, huX, hu⟩ := source.coordinate_l hZF hn hD hln
-    obtain_dep ⟨B, _, ub⟩ := fillₛ ep_repr_exists_l via [hu.1.mono_target_l (source.transitive κ source.cardinal_mem)]
+    haveₛ⟨u, huX, hu⟩ := source.coordinate_l hZF hn hD hln
+    haveₛ⟨B, _, ub⟩ := ep_repr_exists_l via [hu.1.mono_target_l (source.transitive κ source.cardinal_mem)]
     have uv : Ep_value_d q e a u α := ⟨B, ub,
       fixed α B ⟨n, a, l, D, u, ha, (hrt.value_l hr ha hil).mp hiα, hD, hu, ub⟩⟩
-    obtain_dep ⟨fᵢ, _, hfᵢ, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) m hm i hi))
+    haveₛ⟨fᵢ, _, hfᵢ, ic, iv⟩ := constants i i (natural i (source.omega.transitive (ZF.modelsKP hZF) m hm i hi))
     have los := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU (k := 3)
       (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by closedₛ) (rd_entry0_delta_l ..)
       (Fin.cases g (Fin.cases u (fun _ => fᵢ)))

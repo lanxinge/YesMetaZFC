@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationArchiveReindex
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完整数字档案坍塌后的实际坏历史 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -16,13 +17,13 @@ theoremₛ il_bad_archive_collapse_l (kp : M.Models KP) (sep : Sep_schema_d M)
       M.TransitiveSet B ∧ M.MemberSubset A B ∧ M.mem p B ∧ (∀ i, M.mem (w i) B) ∧
       Rt_tuple_d w p ∧ Il_bad_cols_d kp w ∧
       ∀ q ∈ fixed, ∀ a, Rd_entry_d q.2.val a k → w q.1 = a := by
-  obtain_dep ⟨D,R,e,_,_,typed,test,ext,⟨F,hF⟩,H,hH,atFixed⟩ := archive
-  obtain_dep ⟨B,K,p,w,iso,out,read,tuple,hist,eq⟩ :=
+  haveₛ⟨D,R,e,_,_,typed,test,ext,⟨F,hF⟩,H,hH,atFixed⟩ := archive
+  haveₛ⟨B,K,p,w,iso,out,read,tuple,hist,eq⟩ :=
     il_bad_root_numbered_read_l kp sep (typed (Fin.last 22)) (fun i => typed i.castSucc) test ext rank hF ref hH
   refine_pack ⟨B,p,w,iso.transitive,?_,(iso.function.bound_l out).2,
     fun i => (iso.function.bound_l (read i)).2,tuple,hist,?_⟩
   · intro a aA
-    obtain_dep ⟨j,jE,ja⟩ := ref.onto a aA
+    haveₛ⟨j,jE,ja⟩ := ref.onto a aA
     chaseₛ [hH.1] at j as ⟨x,xD,jx⟩
     chaseₛ [iso.function] at x as ⟨b,bB,xb⟩
     balance [hH.read_l]
@@ -35,7 +36,7 @@ theoremₛ il_param_archive_collapse_l (kp sep)
     ∃ (B p : M.Domain) (w : Fin 22 → M.Domain),
       M.TransitiveSet B ∧ M.MemberSubset A B ∧ M.mem p B ∧ (∀ i, M.mem (w i) B) ∧
       Rt_tuple_d w p ∧ Il_bad_cols_d kp w ∧ ∀ q ∈ want, w q.1 = q.2 := by
-  obtain_dep ⟨I,J,h,E,S,k,_,_,rank,ref,D,R,e,dw,rp,typed,bad,ext,rk,H,match',read⟩ := archive
+  haveₛ⟨I,J,h,E,S,k,_,_,rank,ref,D,R,e,dw,rp,typed,bad,ext,rk,H,match',read⟩ := archive
   obtain ⟨code,values⟩ : ∃ code : {q // q ∈ want} → {i : M.Domain // M.mem i E},
       ∀ q, Rd_entry_d (code q).val q.val.2 k ∧ Rd_entry_d (code q).val (e q.val.1.castSucc.castSucc).val H := by
     refine Classical.axiomOfChoice (r := fun (q : {q // q ∈ want})
@@ -49,7 +50,7 @@ theoremₛ il_param_archive_collapse_l (kp sep)
     intro q hq
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp hq
     exact (values x).2
-  obtain_dep ⟨B,p,w,tr,sub,hp,inside,tuple,hist,agree⟩ := il_bad_archive_collapse_l kp sep rank ref numbered
+  haveₛ⟨B,p,w,tr,sub,hp,inside,tuple,hist,agree⟩ := il_bad_archive_collapse_l kp sep rank ref numbered
   refine_pack ⟨B,p,w,tr,sub,hp,inside,tuple,hist,?_⟩
   intro q hq
   let x : {p // p ∈ want} := ⟨q,hq⟩
@@ -66,12 +67,12 @@ theoremₛ il_param_archive_of_real_l (kp) {ω b D R o P θ I J h A E S k H B K 
     (cp : Cp0_d E D B H K k) (read : ∀ i, Rd_entry_d (v i) (w i) K)
     (want : List (Fin 22 × M.Domain)) (fixed : ∀ q ∈ want, M.mem q.2 A ∧ w q.1 = q.2) :
     Il_param_archive_d (kp_pair_l kp) ω P θ A want := by
-  obtain_dep ⟨_,⟨U,rel,_,diag,rr,digits⟩,od,_,typed,bad⟩ := test
+  haveₛ⟨_,⟨U,rel,_,diag,rr,digits⟩,od,_,typed,bad⟩ := test
   have dw x (hx : M.mem x D) : M.mem x ω := (rel.2 x x ((diag x).mp hx)).1
   have rw : M.MemberSubset R P := by
     intro p hp
-    obtain_dep ⟨x,y,c⟩ := rr p hp
-    obtain_dep ⟨hx,hy,_,_⟩ := (digits x y).mp ⟨p,c,hp⟩
+    haveₛ⟨x,y,c⟩ := rr p hp
+    haveₛ⟨hx,hy,_,_⟩ := (digits x y).mp ⟨p,c,hp⟩
     exact (square p).mpr ⟨x,dw x hx,y,dw y hy,c⟩
   let o' : {x : M.Domain // M.mem x ω} := ⟨o,dw o od⟩
   let e : Rt_env ω 23 := Fin.lastCases o' (Fin.lastCases o' (fun i => ⟨v i,dw _ (typed i)⟩))
@@ -85,7 +86,7 @@ theoremₛ il_param_archive_of_real_l (kp) {ω b D R o P θ I J h A E S k H B K 
   · simpa only [eroot,eslots] using bad
   · intro q hq
     obtain ⟨ha,eq⟩ := fixed q hq
-    obtain_dep ⟨i,hi,ia⟩ := ref.onto q.2 ha
+    haveₛ⟨i,hi,ia⟩ := ref.onto q.2 ha
     chaseₛ [matched.1] at i as ⟨x,hx,ix⟩
     have xa := (cp.value_l matched.1 iso.function ix).mp ia
     have va : Rd_entry_d (v q.1) q.2 K := eq ▸ read q.1

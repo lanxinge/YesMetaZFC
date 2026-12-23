@@ -26,10 +26,10 @@ theoremₛ cl_mem_graph_l (K : M.Models KP) {A R x y} (h : Rd_fun_d .mem A A A R
     Rd_entry_d x y R ↔ M.mem x A ∧ M.mem y A ∧ M.mem x y := by
   constructor
   · rintro ⟨t,tag,ht⟩
-    obtain_dep ⟨a,b,ha,hb,ab,code⟩ := (h t).mp ht
+    haveₛ⟨a,b,ha,hb,ab,code⟩ := (h t).mp ht
     chaseₛ
   · rintro ⟨hx,hy,xy⟩
-    obtain_dep ⟨t,tag⟩ := (kp_pair_l K).total x y
+    haveₛ⟨t,tag⟩ := (kp_pair_l K).total x y
     exact ⟨t,tag,(h t).mpr ⟨x,y,hx,hy,xy,tag⟩⟩
 
 /-- 在同一个 KP 加分离模型中对 π``i∩β 取实际传递坍塌。 -/
@@ -41,7 +41,7 @@ theoremₛ cl_slice_exists_l (K) (sep : Sep_schema_d M) {i β p}
   have edge {x y} := cl_mem_graph_l (x := x) (y := y) K hR
   have wf : Wf_rel_d A R := by
     intro B h ne
-    obtain_dep ⟨a,ha,min⟩ := KP.mem_minimal_exists_d K ne
+    haveₛ⟨a,ha,min⟩ := KP.mem_minimal_exists_d K ne
     exact ⟨a,ha,fun b hb ba => min b hb ((edge.mp ba).2.2)⟩
   have ext : Wc_ext_d A R := by
     intro x hx y hy same
@@ -49,7 +49,7 @@ theoremₛ cl_slice_exists_l (K) (sep : Sep_schema_d M) {i β p}
     · exact K.1.eq_of_same_members x y eq
     · exact (KP.mem_irrefl_d K x (((edge.mp ((same x hx).mpr (edge.mpr ⟨hx,hy,xy⟩)))).2.2)).elim
     · exact (KP.mem_irrefl_d K y (((edge.mp ((same y hy).mp (edge.mpr ⟨hy,hx,yx⟩)))).2.2)).elim
-  obtain_dep ⟨θ,F,iso⟩ := wc_iso_exists_l K sep wf ext
+  haveₛ⟨θ,F,iso⟩ := wc_iso_exists_l K sep wf ext
   exact_pack ⟨A,R,θ,F,sub,fun x xb => (cut x).trans (and_iff_right xb),hR,iso⟩
 
 /-- 从原序数的隶属传递性读出坍塌像仍是序数。 -/
@@ -63,8 +63,8 @@ theoremₛ cl_slice_ordinal_l (K) {i β p A R θ F}
       ((cl_mem_graph_l K h.2.2.1).mpr ⟨p.1,q.1,ab⟩),fun xy =>
       ((cl_mem_graph_l K h.2.2.1).mp ((iso.member a p.1 b q.1 x p.2 y q.2 ax by₀).mpr xy)).2.2⟩
   have cmp x (hx : M.mem x θ) y (hy : M.mem y θ) : M.SameMembers x y ∨ M.mem x y ∨ M.mem y x := by
-    obtain_dep ⟨a,ha,ax⟩ := iso.onto x hx
-    obtain_dep ⟨b,hb,by₀⟩ := iso.onto y hy
+    haveₛ⟨a,ha,ax⟩ := iso.onto x hx
+    haveₛ⟨b,hb,by₀⟩ := iso.onto y hy
     rcases o.wellOrder.linear.compare a (h.1 a ha) b (h.1 b hb) with eq | ab | ba
     · exact .inl (by
         have e := K.1.eq_of_same_members a b eq
@@ -74,13 +74,13 @@ theoremₛ cl_slice_ordinal_l (K) {i β p A R θ F}
     · exact .inr (.inr ((move by₀ ax).mp ba))
   refine ⟨iso.transitive,⟨⟨fun x _ => KP.mem_irrefl_d K x,?_,cmp⟩,?_⟩⟩
   · intro x hx y hy z hz xy yz
-    obtain_dep ⟨a,ha,ax⟩ := iso.onto x hx
-    obtain_dep ⟨b,hb,by₀⟩ := iso.onto y hy
-    obtain_dep ⟨c,hc,cz⟩ := iso.onto z hz
+    haveₛ⟨a,ha,ax⟩ := iso.onto x hx
+    haveₛ⟨b,hb,by₀⟩ := iso.onto y hy
+    haveₛ⟨c,hc,cz⟩ := iso.onto z hz
     exact (move ax cz).mp (o.wellOrder.linear.trans a (h.1 a ha) b (h.1 b hb) c (h.1 c hc)
       ((move ax by₀).mpr xy) ((move by₀ cz).mpr yz))
   · intro B sub ne
-    obtain_dep ⟨x,hx,min⟩ := KP.mem_minimal_exists_d K ne
+    haveₛ⟨x,hx,min⟩ := KP.mem_minimal_exists_d K ne
     exact ⟨x,hx,fun y hy => (cmp x (sub x hx) y (sub y hy)).elim Or.inl
       (fun h => h.elim Or.inr (fun yx => (min y hy yx).elim))⟩
 
@@ -96,7 +96,7 @@ theoremₛ cl_slice_unique_l (K sep) {i β p A R θ F A' R' θ' F' : M.Domain}
   have wf := f.well_founded_l K
   have sub {θ F θ' F'} (u : Wc_iso_d A R θ F) (v : Wc_iso_d A R θ' F') : M.MemberSubset θ θ' := by
     intro x hx
-    obtain_dep ⟨a,ha,ax⟩ := u.onto x hx
+    haveₛ⟨a,ha,ax⟩ := u.onto x hx
     chaseₛ [v.function] at a as ⟨y,hy,ay⟩
     exact (wc_value_unique_l K.1 sep wf ⟨F,u.graph_l,ax⟩ ⟨F',v.graph_l,ay⟩).symm ▸ hy
   exact K.1.eq_of_same_members θ θ' fun x => ⟨sub f f' x,sub f' f x⟩
@@ -108,13 +108,13 @@ theoremₛ cl_initial_rank_l (K sep)
     (same : ∀ c b, M.mem c A → M.mem b A → (Rd_entry_d c b R ↔ Rd_entry_d c b S))
     (lo : Wc_iso_d A R θ F) (hi : Wc_iso_d B S τ G)
     (ax : Rd_entry_d a x F) (ay : Rd_entry_d a y G) : x = y := by
-  obtain_dep ⟨L,cut⟩ := res0_exists_l K G A τ
+  haveₛ⟨L,cut⟩ := res0_exists_l K G A τ
   have rest := res0_restriction_l K hi.function cut
   have read {b v} := rest.2 b v
   have graph : Wc_graph_d A R L := by
     refine ⟨rest.1,?_⟩
     intro b v bv
-    obtain_dep ⟨hb,bv'⟩ := read.mp bv
+    haveₛ⟨hb,bv'⟩ := read.mp bv
     refine ⟨hb,fun c hc _ => ?_,fun t => ?_⟩
     · chaseₛ [hi]
     · refine ((hi.graph_l.2 b v bv').2.2 t).trans ?_
@@ -151,13 +151,13 @@ theoremₛ cl_slice_point_l (K sep)
   apply K.1.eq_of_same_members
   intro x
   refine ⟨fun hx => ?_,fun hx => ?_⟩
-  · obtain_dep ⟨a,ha,ax⟩ := lo.onto x hx
+  · haveₛ⟨a,ha,ax⟩ := lo.onto x hx
     have aB := g.carrier_l.mpr ⟨sub a (h.1 a ha),(h.carrier_l.mp ha).2⟩
     chaseₛ [hi.function] at a as ⟨v,_,av⟩
     have eq := cl_slice_rank_l K sep (o.mem bγ) sub h g ax av
     exact eq.symm ▸ ((hi.graph_l.2 β y by₀).2.2 v).mpr
       ⟨a,aB,(cl_mem_graph_l K g.2.2.1).mpr ⟨aB,bg,h.1 a ha⟩,av⟩
-  · obtain_dep ⟨a,ha,ab,ax⟩ := ((hi.graph_l.2 β y by₀).2.2 x).mp hx
+  · haveₛ⟨a,ha,ab,ax⟩ := ((hi.graph_l.2 β y by₀).2.2 x).mp hx
     have aA := h.carrier_l.mpr ⟨((cl_mem_graph_l K g.2.2.1).mp ab).2.2,(g.carrier_l.mp ha).2⟩
     chaseₛ [lo.function] at a as ⟨v,vθ,av⟩
     exact cl_slice_rank_l K sep (o.mem bγ) sub h g av ax ▸ vθ

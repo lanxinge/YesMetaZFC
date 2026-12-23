@@ -36,12 +36,12 @@ theoremₛ il_small_history_wf_l
           WellFounded (smdl_structure_l I (R := W) dst.2.1).mem) ∧
         (∀ b B W, Rd_entry_d i b Q → ∀ dst : Smdl_d I b B W,
           WellFounded (smdl_structure_l I (R := W) dst.2.1).mem) := by
-  obtain_dep ⟨kpN,_,_,_,thN,_⟩ := il_source_theory_l Z wf hw src trN theory
-  obtain_dep ⟨H,Q',G',A',F,_,lift⟩ := il_history_lift_l CM hw small linear hz zd steps limits sub hm cut kD jD pN
+  haveₛ⟨kpN,_,_,_,thN,_⟩ := il_source_theory_l Z wf hw src trN theory
+  haveₛ⟨H,Q',G',A',F,_,lift⟩ := il_history_lift_l CM hw small linear hz zd steps limits sub hm cut kD jD pN
     kpD kpN thD thN uD uN bd ideal
   let v : Fin 8 → M.Domain := fun j => [α,T,Q,G,Q',G',A',F].get j
   change Il_lifted_d Z ω z κ.val J.val V c m D v at lift
-  obtain_dep ⟨V',largeSteps⟩ := il_lifted_filters_l CM lift steps.1
+  haveₛ⟨V',largeSteps⟩ := il_lifted_filters_l CM lift steps.1
   have large := lift.1
   have pairs := lift.2.1
   have zc := lift.2.2.1.1
@@ -54,10 +54,10 @@ theoremₛ il_small_history_wf_l
     · balance [il_history_wf_l, inside]
   refine ⟨good,fun b B W ib dst => ?_⟩
   have iα := (small.model_domain i).mpr ⟨b,ib⟩
-  obtain_dep ⟨b',C,E,ib',largeDst⟩ := large.model_l Z iα
+  haveₛ⟨b',C,E,ib',largeDst⟩ := large.model_l Z iα
   obtain ⟨n,in₀⟩ := (pairs.marker_domain i).mp iα
   obtain ⟨f,if₀⟩ := (pairs.factor_domain i).mp iα
-  obtain_dep ⟨_,fn,_,rel⟩ := fillₛ pairs.row .. in₀ if₀ ib ib' dst largeDst
+  haveₛ⟨_,fn,_,rel⟩ := pairs.row .. in₀ if₀ ib ib' dst largeDst
   classical
   let j (x : (smdl_structure_l I (R := W) dst.2.1).Domain) :=
     (fn.1.2.2 x.val x.property).choose

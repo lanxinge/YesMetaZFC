@@ -24,15 +24,15 @@ theoremₛ bounded_scott_m {X J} (jump : ∀ i, Jump.jump_d X i ↔ J i=true) :
   obtain ⟨p, hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
   let f := HenkinStream.stream_l p Y
   let T := tree_nat_m nat_sym f
-  obtain_dep ⟨g, hg, eg⟩ := HenkinStream.stream_rec_m p
+  haveₛ⟨g, hg, eg⟩ := HenkinStream.stream_rec_m p
   have red : Rec_d X (bit_l T) := (tree_stream_rec_m HenkinStream.symbols_m V₀ f hg (eg Y)).trans_m xv
   have pref (l : List Bool) (h : T (bits_code_l l)=true) (k : Nat) : T (bits_code_l (l.take k))=true := by
     simpa only [T, tree_nat_code_m] using tree_prefix_m nat_sym f (by simpa only [T, tree_nat_code_m] using h) k
   have inf (n : Nat) : ∃ l : List Bool, l.length=n ∧ T (bits_code_l l)=true := by
-    obtain_dep ⟨l, el, hl⟩ := tree_infinite_m nat_sym f (HenkinStream.consistent_m (congrFun hp) Y) n
+    haveₛ⟨l, el, hl⟩ := tree_infinite_m nat_sym f (HenkinStream.consistent_m (congrFun hp) Y) n
     exact ⟨l, el, by simpa only [T, tree_nat_code_m] using hl⟩
-  obtain_dep ⟨r, hr, path⟩ := scott_path_below_jump_m jump red pref inf
-  obtain_dep ⟨U, ext, con, _, complete, code⟩ := PA.Scott.complete_m nat_sym f (r := r)
+  haveₛ⟨r, hr, path⟩ := scott_path_below_jump_m jump red pref inf
+  haveₛ⟨U, ext, con, _, complete, code⟩ := PA.Scott.complete_m nat_sym f (r := r)
     (fun n => by simpa only [T, tree_nat_code_m] using path n)
   obtain ⟨M, model⟩ := model_m nat_sym con
   have H : Theory.Models M (HenkinStream.T_d p Y) := fun θ h => model θ (ext h)
@@ -62,7 +62,7 @@ theoremₛ bounded_scott_m {X J} (jump : ∀ i, Jump.jump_d X i ↔ J i=true) :
 theoremₛ omits_bound_m {F} {J} (hS : Scott_d F)
     (upper : ∀ Y, F Y → Rec_d J (bit_l Y)) : ¬ F J := by
   intro hj
-  obtain_dep ⟨Y, hy, _, no⟩ := scott_above_m hS hj
+  haveₛ⟨Y, hy, _, no⟩ := scott_above_m hS hj
   balance [no, upper]
 
 end YesMetaZFC.Model.Arithmetic.RCA0

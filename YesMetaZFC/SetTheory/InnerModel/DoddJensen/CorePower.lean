@@ -26,12 +26,11 @@ local_alias "N" => dj_model_l Z ω
 
 theoremₛ Dj_mouse_code_d.ordinal_code_l {s} (m : Dj_mouse_code_d k ω s) :
     ∃ a, Dj_oc_d k ω s a := by
-  obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z s
-  obtain_dep ⟨d, X, U, code, mouse⟩ := m
+  haveₛ⟨T, tc⟩ := ZF.tc_exists_l I Z s
+  haveₛ⟨d, X, U, code, mouse⟩ := m
   have base := (dj_stage0_iff_l.mp mouse.1).la_zfc_l Z mouse.2.2.1 code tc
-  obtain_dep ⟨a, D, oa, da, dt, recover⟩ :=
-    Relative.la_ordinal_code_l Z tc.1 base (Relative.la_seed_l T K₀) tc.1
-  obtain_dep ⟨B, bc⟩ := ZF.tc_exists_l I Z D
+  haveₛ⟨a, D, oa, da, dt, recover⟩ := Relative.la_ordinal_code_l Z tc.1 base (Relative.la_seed_l T K₀) tc.1
+  haveₛ⟨B, bc⟩ := ZF.tc_exists_l I Z D
   have db := Relative.la_transitive_l B K₀ bc.1 (Relative.la_seed_l B K₀) bc.2.1
   exact ⟨a, oa, D, da, .inr ⟨s, ⟨d, X, U, code, mouse⟩, T, tc, dt⟩,
     B, bc, Relative.la_transitive_l B K₀ bc.1 (recover B bc.1 db) tc.2.1⟩
@@ -47,21 +46,21 @@ theoremₛ dj_family_code_l {A} (fam : ∀ s, M.mem s A → Dj_mouse_code_d k ω
   obtainₛ a, un := ⟪⋃J⟫
   have oa := Structure.IsOrdinal.of_union k un (fun b hb => ((read b).mp hb).2)
   refine ⟨a, oa, fun s sa => ?_⟩
-  obtain_dep ⟨b, bb, ob, D, db, hd, ds⟩ := cover s sa
+  haveₛ⟨b, bb, ob, D, db, hd, ds⟩ := cover s sa
   exact ⟨oa, D, fun i hi => (un i).mpr ⟨b, (read b).mpr ⟨bb, ob⟩, db i hi⟩, hd, ds⟩
 
 /-- 严格共尾族的共同编码界及以上的每个序数都缺少内部幂集。 -/
 theoremₛ Dj_cofinal_d.no_powers_l {V A R} (h : Dj_cofinal_d k ω V A R) :
     ∃ a, M.IsOrdinal a ∧ ∀ b, ∀ ob : M.IsOrdinal b, M.MemberSubset a b →
       ¬ ∃ P : N.Domain, N.IsPowerSetOf P ⟨b, dj_constructible_ordinal_l Z ob⟩ := by
-  obtain_dep ⟨a, oa, all⟩ := dj_family_code_l Z (A := A) (ω := ω) (fun s sa =>
+  haveₛ⟨a, oa, all⟩ := dj_family_code_l Z (A := A) (ω := ω) (fun s sa =>
     (h.generators s sa).elim fun _ q => q.2.1)
   refine ⟨a, oa, fun b ob ab => ?_⟩
   rintro ⟨P, pow⟩
-  obtain_dep ⟨t, ta, pt⟩ := (h.union P.val).mp P.property
-  obtain_dep ⟨_, _, mt, _⟩ := h.generators t ta
-  obtain_dep ⟨s, sa, _, miss⟩ := h.cofinal t mt
-  obtain_dep ⟨_, D, da, hd, ds⟩ := all s sa
+  haveₛ⟨t, ta, pt⟩ := (h.union P.val).mp P.property
+  haveₛ⟨_, _, mt, _⟩ := h.generators t ta
+  haveₛ⟨s, sa, _, miss⟩ := h.cofinal t mt
+  haveₛ⟨_, D, da, hd, ds⟩ := all s sa
   have dp : M.mem D P.val := (pow ⟨D, hd⟩).mpr (fun x hx => ab x.val (da x.val hx))
   balance [miss, Dj_mouse_construct_d.mono_l, pt.transitive_l]
 
@@ -79,8 +78,8 @@ theoremₛ dj_model_zfc_iff_powers_l (C : M.Models ZFC) {ω} (hw : M.IsOmega ω)
   · intro powers
     rcases dj_model_zfc_or_cofinal_l C hw with base | ⟨_, _, _, _, _, h⟩
     · exact base
-    · obtain_dep ⟨a, oa, no⟩ := h.no_powers_l z
-      obtain_dep ⟨b, ob, ab, pow⟩ := powers a oa
+    · haveₛ⟨a, oa, no⟩ := h.no_powers_l z
+      haveₛ⟨b, ob, ab, pow⟩ := powers a oa
       exact (no b ob ab pow).elim
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -21,18 +21,18 @@ theoremₛ Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G} (h : Mc_iso
   have sat a x : φ.schema.denote ρ a x ↔ ∃ b, M.mem b B ∧ Rd_entry_d a b G ∧ Rd_entry_d x b F := by
     rw [S1_binary.of_delta0_sat_l]
     simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]; rfl
-  obtain_dep ⟨H, hf, he⟩ := s1_function_l hKP φ ρ A X (by
+  haveₛ⟨H, hf, he⟩ := s1_function_l hKP φ ρ A X (by
     intro a ha
     chaseₛ [hg] at a as ⟨b, hb, hab⟩
     obtainₛ x from h.onto b hb
     balance via []) (by
       chaseₛ [h]) (by
         intro a _ x hx
-        obtain_dep ⟨b, _, _, hxb⟩ := (sat a x).mp hx
+        haveₛ⟨b, _, _, hxb⟩ := (sat a x).mp hx
         balance [h.function.bound_l])
   refine ⟨H, fn0_function_l hKP hf, fun a c x ha hc => ?_⟩
-  obtain_dep ⟨b, _, hab, hxb⟩ := (sat a x).mp ((he a x).mp ha).2
-  obtain_dep ⟨d, _, hcd, hxd⟩ := (sat c x).mp ((he c x).mp hc).2
+  haveₛ⟨b, _, hab, hxb⟩ := (sat a x).mp ((he a x).mp ha).2
+  haveₛ⟨d, _, hcd, hxd⟩ := (sat c x).mp ((he c x).mp hc).2
   have eq := (fn0_function_l hKP h.function).1.2 x b d hxb hxd; subst d
   balance [hg.2 a c b]
 

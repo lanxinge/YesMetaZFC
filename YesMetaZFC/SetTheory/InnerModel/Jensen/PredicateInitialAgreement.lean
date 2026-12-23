@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHeight
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaRange
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSuccessor
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 初段上的嵌入一致性
 
@@ -35,7 +36,7 @@ private theoremₛ ja_agree_micro_l (k : M.Models KP)
     (atU : Ja_agree_at_d f g U) (inside : ∀ x, M.mem x U → Ja_agree_at_d f g x)
     (step : Ra_micro_d A U V) : Ja_agree_at_d f g V ∧ ∀ x, M.mem x V → Ja_agree_at_d f g x := by
   let I := kp_pair_l k
-  obtain_dep ⟨D,E,succ,hE,ext⟩ := step
+  haveₛ⟨D,E,succ,hE,ext⟩ := step
   haveₛ dX := rd_succ_closed_l via [cx.1]
   have td := ra_succ_trans_l k.1 tr succ
   have agree {a} (ad : M.mem a D) : Ja_agree_at_d f g a := by
@@ -46,7 +47,7 @@ private theoremₛ ja_agree_micro_l (k : M.Models KP)
     chaseₛ [hf.inject, (tx D dX a ad)] at a as ⟨b,_,ab⟩
     exact ⟨b,ab,agree ad b ab⟩
   have mark {a} (ad : M.mem a D) : M.mem a A ↔ M.mem a B := by
-    obtain_dep ⟨b,ab,ab'⟩ := source ad
+    haveₛ⟨b,ab,ab'⟩ := source ad
     exact (hf.pred_l k sx sc ab).trans (hg.pred_l k sy sc ab').symm
   have step' : Ra_micro_d B U V := ⟨D,E,succ,hE,
     (ra_extend_congr_l k (fun x hx t ht => mark (td x hx t ht))).mp ext⟩
@@ -62,16 +63,16 @@ private theoremₛ ja_agree_micro_l (k : M.Models KP)
   · intro x xv y xy
     rcases ((ra_step_iff_l k hE).mp ext x).mp xv with old | rud | cut
     · balance [agree]
-    · obtain_dep ⟨r,a,b,z,ad,bd,zd,hr⟩ := rud
-      obtain_dep ⟨a',aa,ag⟩ := source ad
-      obtain_dep ⟨b',bb,bg⟩ := source bd
-      obtain_dep ⟨z',zz,zg⟩ := source zd
+    · haveₛ⟨r,a,b,z,ad,bd,zd,hr⟩ := rud
+      haveₛ⟨a',aa,ag⟩ := source ad
+      haveₛ⟨b',bb,bg⟩ := source bd
+      haveₛ⟨z',zz,zg⟩ := source zd
       chaseₛ [hg.inject, (ty V vY x xv)] at x as ⟨w,_,xw⟩
       have hy := (hf.rud_l I k sx sc tx tc r aa bb zz xy).mp hr
       have hw := (hg.rud_l I k sy sc ty tc r ag bg zg xw).mp hr
       exact rd_fun_unique_l k.1 hw hy ▸ xw
-    · obtain_dep ⟨a,ad,ha⟩ := cut
-      obtain_dep ⟨b,ab,ag⟩ := source ad
+    · haveₛ⟨a,ad,ha⟩ := cut
+      haveₛ⟨b,ab,ag⟩ := source ad
       chaseₛ [hg.inject, (ty V vY x xv)] at x as ⟨w,_,xw⟩
       have ha' : Ra_cut_d B a x := ra_cut_iff_l.mpr (fun t =>
         ((ra_cut_iff_l.mp ha) t).trans (and_congr_right (fun ht => mark (td a ad t ht))))
@@ -109,7 +110,7 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
   have grow {U W} (ut : M.TransitiveSet U) (step : Ja_step_d A U W) (wX : M.MemberSubset W X)
       (agree : Ja_agree_at_d f g U) (elem : ∀ u, M.mem u U → Ja_agree_at_d f g u) :
       ∀ x, M.mem x W → Ja_agree_at_d f g x := by
-    obtain_dep ⟨_,F,fn,zero,succ,inside,_,cover⟩ := ja_step_finite_l Z hw ut step
+    haveₛ⟨_,F,fn,zero,succ,inside,_,cover⟩ := ja_step_finite_l Z hw ut step
     let θ : Env M 3 := ⟨fun i => [F,f,g].get i,fun _ => F⟩
     let ψ : UnarySchema 3 := {code := closedₛ set! (x R f g) ⟪∀ v, ⌜rd_entry0_m⌝ₚ(x, v, R) →
       ⌜ja_agree_at_m⌝ₚ(f, g, v) ∧ ∀ w ∈ v, ⌜ja_agree_at_m⌝ₚ(f, g, w)⟫}
@@ -149,7 +150,7 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
       let h := prior j hj V Z hV hZ
       ⟨h.1,h.2.1⟩)
     have elem x (hx : M.mem x U) : Ja_agree_at_d f g x := by
-      obtain_dep ⟨j,ji,V,hV,Z,hZ,hx'⟩ := (ja_value_equation_l K hU x).mp hx
+      haveₛ⟨j,ji,V,hV,Z,hZ,hx'⟩ := (ja_value_equation_l K hU x).mp hx
       exact (prior j ji V Z hV hZ).2.2 x hx'
     have uY := ja_value_mem_l K (ab i ia) hU' hY
     chaseₛ [hf.inject, (ja_value_ordinals_l K oa hX i ia)] at i as ⟨j,_,ij⟩
@@ -169,7 +170,7 @@ theoremₛ Spred_s0map_d.agrees_on_initial_l (Z : M.Models ZF)
     let h := final i hi U W hU hW
     ⟨h.1,h.2.1⟩)
   have agree x (hx : M.mem x X) : Ja_agree_at_d f g x := by
-    obtain_dep ⟨i,hi,U,hU,W,hW,hx'⟩ := (ja_value_equation_l K hX x).mp hx
+    haveₛ⟨i,hi,U,hU,W,hW,hx'⟩ := (ja_value_equation_l K hX x).mp hx
     exact (final i hi U W hU hW).2.2 x hx'
   exact ⟨h,fun x y xy => agree x (by chaseₛ) y xy,fun x hx => mark x hx (agree x hx)⟩
 

@@ -39,14 +39,13 @@ theoremₛ Eg_hull_d.indexed_club_l :
       ∃ b J, M.mem d b ∧ M.mem b χ ∧ Ra_card_d b X ∧ Ra_local_size_d d b X ∧
         Ra_approach_d k b β X J ∧ ∀ μ ν, M.IsCofinality I μ b → M.IsCofinality I ν β → μ = ν := by
   have ob := card.2.1
-  obtain_dep ⟨C,lc⟩ := ja_value_exists_l K A d
+  haveₛ⟨C,lc⟩ := ja_value_exists_l K A d
   have cx := ja_value_mem_l K (ob.transitive χ cb d dc) lc lx
-  obtain_dep ⟨E,_,ce⟩ := emb.inject.1.2.2 C cx
-  obtain_dep ⟨ay,cd,le,bd,lim,ht,_⟩ := span.raw_cut_l Z hw oy ly lx acc cb card small emb fin crit dc high bound lc ce
-  obtain_dep ⟨cc,same,low,b,V,db,bc,bcx,size,lb,lv,_,agree,_⟩ :=
-    (fillₛ span.indexed_fragments_l via [])
+  haveₛ⟨E,_,ce⟩ := emb.inject.1.2.2 C cx
+  haveₛ⟨ay,cd,le,bd,lim,ht,_⟩ := span.raw_cut_l Z hw oy ly lx acc cb card small emb fin crit dc high bound lc ce
+  haveₛ⟨cc,same,low,b,V,db,bc,bcx,size,lb,lv,_,agree,_⟩ := span.indexed_fragments_l via []
   have xe := ja_value_mono_l K bd lx le
-  obtain_dep ⟨J,club,cf⟩ := span.fragment_club_l Z hw lim lx ht oy ly same lb lv (ob.transitive χ cb b bc)
+  haveₛ⟨J,club,cf⟩ := span.fragment_club_l Z hw lim lx ht oy ly same lb lv (ob.transitive χ cb b bc)
     agree (ja_value_mem_l K db lc lv) (ja_value_ordinals_l K crit.ordinal lc) ce xe emb crit
     (crit.ordinal_image.transitive χ cd) (ob.transitive χ cb) ob bound trace
   balance via []
@@ -57,8 +56,7 @@ theoremₛ Eg_hull_d.below_cut_l (ln : M.IsLimitOrdinal ν) (lu : InnerModel.Ja_
     (ht : Ra_height_d ν U) (kn : M.mem κ ν) (num : Ra_local_size_d κ ν U)
     (s : Ra_power_cut_d A ν U κ β X) (cn : M.mem χ ν) :
     ν = β ∧ M.MemberSubset χ κ ∧ ∃ J, Ra_approach_d k κ ν U J := by
-  obtain_dep ⟨cc,low,b,J,_,bc,_,_,⟨club,⟨τ,r,rank,sub⟩,cuts⟩,_⟩ :=
-    (fillₛ span.indexed_club_l via [s.level])
+  haveₛ⟨cc,low,b,J,_,bc,_,_,⟨club,⟨τ,r,rank,sub⟩,cuts⟩,_⟩ := span.indexed_club_l via [s.level]
   obtain ⟨ck,eq⟩ := fillₛ s.end_l via []
   subst ν
   obtain rfl := ja_value_unique_l K lu s.level

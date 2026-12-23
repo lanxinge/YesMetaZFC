@@ -28,12 +28,12 @@ theoremₛ KP.fseq_space_exists_l (kp : M.Models KP)
   letₛ B := ⟪p ∈ Q | ∃ n ∈ ω, Fn0_d(n, X, p)⟫ via₀ kp
   refine ⟨B,fun p => (hB p).trans ⟨?_,?_⟩⟩
   · intro h
-    obtain_dep ⟨n,hn,f⟩ := h.2
+    haveₛ⟨n,hn,f⟩ := h.2
     balance [fn0_function_l]
   · rintro ⟨n,hn,f⟩
     have f₀ := fn0_of_function_l kp f
     exact ⟨(hQ p).mpr (fun a ha => by
-      obtain_dep ⟨i,hi,x,hx,pair⟩ := f₀.1 a ha
+      haveₛ⟨i,hi,x,hx,pair⟩ := f₀.1 a ha
       exact (hP a).mpr ⟨i,hw.transitive kp n hn i hi,x,hx,pair⟩),
       ⟨n,hn,f₀⟩⟩
 

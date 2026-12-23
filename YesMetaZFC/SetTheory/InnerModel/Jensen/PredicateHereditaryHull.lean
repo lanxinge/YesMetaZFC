@@ -23,7 +23,7 @@ variable (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (hh : H_d I χ W)
 include hw reg hh
 
 theoremₛ ra_h_closed_l (wc : M.mem ω χ) (B : M.Domain) : Ra_closed_d B W := by
-  obtain_dep ⟨c,R,hm⟩ := smdl_membership_l I Z ⟨ω,ZF.h_ordinal_l I Z reg.isLimitOrdinal hh wc⟩
+  haveₛ⟨c,R,hm⟩ := smdl_membership_l I Z ⟨ω,ZF.h_ordinal_l I Z reg.isLimitOrdinal hh wc⟩
   have src : Smem_d I c W R := hm
   haveₛ th := sc_h_theory_l via []
   exact ⟨th.rud_l Z hw (ZF.h_transitive_l I Z hh) src,fun x xw y cut =>
@@ -38,14 +38,14 @@ theoremₛ ra_h_omega_hull_l (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPow
       M.CardinalLessOrEqual I N P ∧ M.mem ω d ∧ M.mem d ζ ∧ Rd_entry_d d ζ σ := by
   have lim := reg.isLimitOrdinal
   have oz := lim.1.mem zc
-  obtain_dep ⟨u,up⟩ := (ZF.cardinalLess_powerSet Z I pow).1
+  haveₛ⟨u,up⟩ := (ZF.cardinalLess_powerSet Z I pow).1
   have wz : M.mem ω ζ := by
-    obtain_dep ⟨v,wv⟩ := inf.2
+    haveₛ⟨v,wv⟩ := inf.2
     have wp := ZF.exists_compositionInjection Z I wv up
     rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) oz with rfl | lt | gt
     · exact (large wp).elim
     · exact lt
-    · obtain_dep ⟨_,inj⟩ := wp
+    · haveₛ⟨_,inj⟩ := wp
       obtainₛ inc,fi := ⟪ζ ↪ ω⟫ using I via ((hw.isOrdinal k).transitive ζ gt)
       exact (large (ZF.exists_compositionInjection Z I fi inj)).elim
   have wc := lim.1.transitive ζ zc ω wz
@@ -57,13 +57,13 @@ theoremₛ ra_h_omega_hull_l (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPow
   obtainₛ T,more := ⟪E ∪ {ω}⟫
   have ew : M.MemberSubset E W := fun x h => ((add x).mp h).elim (aw x) (fun eq => eq.symm ▸ zw)
   have sub : M.MemberSubset T W := fun x h => ((more x).mp h).elim (ew x) (fun eq => eq.symm ▸ ww)
-  obtain_dep ⟨_,size⟩ := ZF.infinite_insert_l I Z hw inf (fillₛ ZF.infinite_insert_l via [Z]) more
-  obtain_dep ⟨N,D,σ,H,tn,cn,wn,closed,emb,bij,th,hw',np⟩ := ra_omega_hull_l C hw tw
+  haveₛ⟨_,size⟩ := ZF.infinite_insert_l I Z hw inf (fillₛ ZF.infinite_insert_l via [Z]) more
+  haveₛ⟨N,D,σ,H,tn,cn,wn,closed,emb,bij,th,hw',np⟩ := ra_omega_hull_l C hw tw
     (ra_h_closed_l C hw reg hh wc B) bw lines ((more ω).mpr (.inr rfl)) sub inf pow
     (ZF.exists_compositionInjection Z I size up)
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
   have fixed := map.omega_l k Z hw wn
-  obtain_dep ⟨d,dn,dz⟩ := bij.2 ζ (th _ ((more ζ).mpr (.inl ((add ζ).mpr (.inr rfl)))))
+  haveₛ⟨d,dn,dz⟩ := bij.2 ζ (th _ ((more ζ).mpr (.inl ((add ζ).mpr (.inr rfl)))))
   have wd : M.mem ω d := by
     transferₛ from wz via map.delta using [fixed,dz] reading Formula.satisfies_mem_iff
   have od : M.IsOrdinal d := by
@@ -71,7 +71,7 @@ theoremₛ ra_h_omega_hull_l (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPow
   refine ⟨N,D,σ,H,d,tn,cn,wn,closed,emb,bij,fun x h =>
     th _ ((more x).mpr (.inl ((add x).mpr (.inl h)))),hw',np,wd,?_,dz⟩
   have no (s : M.MemberSubset ζ d) : False := by
-    obtain_dep ⟨_,inj⟩ := np
+    haveₛ⟨_,inj⟩ := np
     obtainₛ i,fi := ⟪ζ ↪ N⟫ using I via (fun x h => tn d dn x (s x h))
     exact large (ZF.exists_compositionInjection Z I fi inj)
   rcases KP.ordinal_trichotomy_l k od oz with rfl | lt | gt

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.NativeHC
 import YesMetaZFC.SetTheory.Pmax.Condition.TraceHistoryHC
 import YesMetaZFC.SetTheory.Pmax.Condition.WitnessPrepared
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # W3 的有限反射句和地面实际档案 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -192,7 +193,7 @@ theoremₛ co_witness_reflect_iff_l {ω Ω A} (wf : WellFounded M.mem) (hw hΩ �
     let w := (rt_push_d ρ 38 v).bound
     have fix : ∀ i, w (co_rw_old_l i) = a i := rt_push_old_l ρ v
     have small := pack v hv
-    obtain_dep ⟨sup,base,it,trace,wit⟩ := (check w fix small).mp truth
+    haveₛ⟨sup,base,it,trace,wit⟩ := (check w fix small).mp truth
     balance via [co_condition_base_make_l Z wf hw base ((iter w fix base).mp it)]
   · rintro ⟨w,fix,small,sup,⟨Q,qd,qj,qa,qc,qr,qk⟩,trace,wit⟩
     let v (i : Fin 38) := w ⟨i,by omega⟩
@@ -221,13 +222,13 @@ theoremₛ co_rw_source_hc_l {ω Ω z p x P L C} (hw hΩ) (zero : ∀ y, ¬ M.me
   have dH := (hH Q.D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal Q.transitive (fun _ h => h) wΩ Q.count)
   have inH a (h : M.mem a Q.D) := ZF.h_transitive_l I Z hH Q.D dH a h
   have RH := ZFC.h_relation_l CM hw reg wΩ hH dH dH (R := Q.R) (fun t ht => by
-    obtain_dep ⟨a,b,ab⟩ := Q.src.1.2.2.1 t ht
-    obtain_dep ⟨ha,hb,_⟩ := (Q.src.2 a b).mp ⟨t,ab,ht⟩
+    haveₛ⟨a,b,ab⟩ := Q.src.1.2.2.1 t ht
+    haveₛ⟨ha,hb,_⟩ := (Q.src.2 a b).mp ⟨t,ab,ht⟩
     balance via [])
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH Q.src.1.1 dH RH
   have PH := ZFC.h_product_l CM hw reg wΩ hH wH wH pair
-  obtain_dep ⟨LH,CH⟩ := fillₛ co_iter_syntax_hc_l via []
-  obtain_dep ⟨o,ho,ow⟩ := hw.1.1
+  haveₛ⟨LH,CH⟩ := co_iter_syntax_hc_l via []
+  haveₛ⟨o,ho,ow⟩ := hw.1.1
   have ez := Z.1.eq_of_same_members o z fun a => iff_of_false (ho a) (zero a)
   have zH := ZF.h_transitive_l I Z hH ω wH z (ez ▸ ow)
   intro i
@@ -247,8 +248,8 @@ theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
   let a := co_rw_source_l ω z p x Q.c Q.k.val Q.J.val Q.a.val P L C
   have own : ∀ i, Hmem_d I Ω (a i) := by balance [co_rw_source_hc_l]
   apply (co_witness_reflect_iff_l CM wf hw hΩ ψ a rfl zero own pair ops codes).mpr
-  obtain_dep ⟨inside,cert⟩ := d.archive_read_l CM
-  obtain_dep ⟨trans, pins, seed, g, gD, ginj⟩ := d.support
+  haveₛ⟨inside,cert⟩ := d.archive_read_l CM
+  haveₛ⟨trans, pins, seed, g, gD, ginj⟩ := d.support
   let u : Fin 9 → M.Domain := fun i => [q,d.D,d.J.val,d.a.val,d.c,d.R,d.k.val,d.A₀,g].get i
   let t : Fin (29+9) → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v u
   let w : Fin ((29+9)+11) → M.Domain := Fin.addCases (motive := fun _ => M.Domain) t a
@@ -264,8 +265,8 @@ theoremₛ Co_prepared_q_d.reflect_sentence_l {ω Ω A z p x q s b P L C}
   have dH := (hH d.D).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal d.transitive (fun _ h => h) wΩ d.count)
   have inH (x) (hx : M.mem x d.D) := ZF.h_transitive_l I Z hH d.D dH x hx
   have RH := ZFC.h_relation_l CM hw reg wΩ hH dH dH (R := d.R) (fun t ht => by
-    obtain_dep ⟨a,b,ab⟩ := d.src.1.2.2.1 t ht
-    obtain_dep ⟨ha,hb,_⟩ := (d.src.2 a b).mp ⟨t,ab,ht⟩
+    haveₛ⟨a,b,ab⟩ := d.src.1.2.2.1 t ht
+    haveₛ⟨ha,hb,_⟩ := (d.src.2 a b).mp ⟨t,ab,ht⟩
     balance via [])
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH d.src.1.1 dH RH
   have row : ∀ j, M.mem (u j) H := Fin.cases qH (Fin.cases dH

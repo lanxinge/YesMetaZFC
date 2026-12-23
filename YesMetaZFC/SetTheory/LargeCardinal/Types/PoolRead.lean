@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限闭源中的完整查询域
 
@@ -25,7 +26,7 @@ theoremₛ Fs_read_d.fseq_read_l (w A E : (N).Domain) (hw : w.val = ω) :
   · intro seq f
     constructor
     · intro hf
-      obtain_dep ⟨n, hn, ff⟩ := (seq ⟨f, source.transitive E.val E.property f hf⟩).mp hf
+      haveₛ⟨n, hn, ff⟩ := (seq ⟨f, source.transitive E.val E.property f hf⟩).mp hf
       exact ⟨n.val, hw ▸ hn, (fn _ n).mp ff⟩
     · rintro ⟨n, hn, ff⟩
       let n₀ : (N).Domain := ⟨n, source.transitive ω source.omega_mem n hn⟩
@@ -72,12 +73,12 @@ theoremₛ Ep_source_d.pool_rank_l (hZF : M.Models ZF) {ω κ K Z R α V n U D}
       M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) D ω E := by
   let P := kp_pair_l (ZF.modelsKP hZF)
   have ht := rank.transitive_l source.transitive hV
-  obtain_dep ⟨c, S, model⟩ := smdl_membership_l P hZF ⟨ω, hw⟩
+  haveₛ⟨c, S, model⟩ := smdl_membership_l P hZF ⟨ω, hw⟩
   have theory := source.rank_theory_l hZF hV rank hα model
-  obtain_dep ⟨A, hA, names⟩ := tn_names_source_l hZF source.omega ht model theory hn hU
-  obtain_dep ⟨E, hE, seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hw hA
-  obtain_dep ⟨D₀, hD₀, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) ht model).product ω E hw hE
-  obtain_dep ⟨A', E', names', seq', product'⟩ := pool
+  haveₛ⟨A, hA, names⟩ := tn_names_source_l hZF source.omega ht model theory hn hU
+  haveₛ⟨E, hE, seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hw hA
+  haveₛ⟨D₀, hD₀, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) ht model).product ω E hw hE
+  haveₛ⟨A', E', names', seq', product'⟩ := pool
   have eqA := hZF.1.eq_of_same_members A' A (fun x => (names' x).trans (names x).symm)
   subst A'
   have eqE := hZF.1.eq_of_same_members E' E (fun f => (seq' f).trans (seq f).symm)

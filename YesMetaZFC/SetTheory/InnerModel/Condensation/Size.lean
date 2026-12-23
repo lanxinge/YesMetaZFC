@@ -14,7 +14,7 @@ theoremₛ jh_index_injection_l (hM : M.Models KPi) {a B} (ha : M.IsOrdinal a) (
   let hKP := (KPi.models_iff_l.mp hM).1
   have sat x Y : (rc_value_s jh_op_s).schema.denote (jh_env_l a) x Y ↔ Jh_value_d x Y :=
     Iff.rfl
-  obtain_dep ⟨G, hf, he⟩ := s1_function_l hKP (rc_value_s jh_op_s) (jh_env_l a) a B
+  haveₛ⟨G, hf, he⟩ := s1_function_l hKP (rc_value_s jh_op_s) (jh_env_l a) a B
     (fun x _ => (jh_value_exists_l hM x).imp fun Y hy => (sat x Y).mpr hy)
     (fun x _ Y Z hy hz => jh_value_unique_l hM ((sat x Y).mp hy) ((sat x Z).mp hz))
     (fun x hx Y hy => jh_value_mem_l hM hx ((sat x Y).mp hy) h)
@@ -35,7 +35,7 @@ theoremₛ jc_bounded_condensation_l (hM) {a U X} (ha)
     (hU : Jh_value_d a U) (s : S1_sub_d X U) : ∃ b B F, J_d b B ∧ Mc_iso_d X B F ∧
       M.CardinalLessOrEqual (kp_pair_l (KPi.models_iff_l.mp hM).1) b X ∧
       ∀ A, M.TransitiveSet A → M.MemberSubset A X → ∀ x, M.mem x X → M.MemberSubset x A → Rd_entry_d x x F := by
-  obtain_dep ⟨b, B, F, hb, hf, he⟩ := jc_condensation_l hM ha hU s
+  haveₛ⟨b, B, F, hb, hf, he⟩ := jc_condensation_l hM ha hU s
   refine_pack ⟨b, B, F, hb, hf, jc_size_l hM hb hf, fun A ht hAX x hx hxa => ?_⟩
   obtainₛ y from mc_value_exists_l hM X x
   haveₛ eq := mc_fixed_subset_l via []; subst y

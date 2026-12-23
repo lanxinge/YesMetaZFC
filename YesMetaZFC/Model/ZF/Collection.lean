@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.ZF.Materialize
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Witnesses
 /-! # 任意纯公式族的收集
@@ -19,10 +20,10 @@ theoremₛ rk_witnesses (em : EM) {b : SortContext ℒ} (φ : FirstOrder.Formula
     ∃ c, rk_domain c ∧ ∀ x, x ∈ a → ∃ y, y ∈ c ∧ rk_sat rk_domain φ ((ρ.pushBound x).pushBound y) := by
   let D := rk_domain.{u}
   rcases em (∃ r : V.{u}, ¬ rk_good r) with bad | none
-  · obtain_dep ⟨r, hr⟩ := rk_min_exists em bad
+  · haveₛ⟨r, hr⟩ := rk_min_exists em bad
     have cut := rk_domain_cut em hr
-    obtain_dep ⟨g, hg, hag, hpg⟩ := Query.finite_bound em ρ.boundVal ((cut a).mp ha) (fun i => (cut _).mp (hp i))
-    obtain_dep ⟨t, ht, limit⟩ := rk_cut_bound em (r := r) (b := g) (fun reach => hr.1 (fun _ => ⟨g, hg, reach⟩))
+    haveₛ⟨g, hg, hag, hpg⟩ := Query.finite_bound em ρ.boundVal ((cut a).mp ha) (fun i => (cut _).mp (hp i))
+    haveₛ⟨t, ht, limit⟩ := rk_cut_bound em (r := r) (b := g) (fun reach => hr.1 (fun _ => ⟨g, hg, reach⟩))
     refine ⟨rk_level t, (cut _).mpr (rk_le_lt (rk_level_le em t) ht), fun x hx => ?_⟩
     let q : Query V.{u} := ⟨.set :: b, φ, (ρ.pushBound x).boundVal⟩
     have qb : q.bounded g := fun i => match i with
@@ -32,16 +33,16 @@ theoremₛ rk_witnesses (em : EM) {b : SortContext ℒ} (φ : FirstOrder.Formula
       apply rk_sat_congr (fun z => (cut z).symm)
       refine_balance [env_push, (V.eq_refl y)]
       exact ⟨fun _ => V.eq_refl _, fun i => nomatch i⟩
-    obtain_dep ⟨z, hz, hs⟩ := h x hx
-    obtain_dep ⟨y, hy⟩ := rk_min_exists em (P := fun y => y ≺ r ∧ q.holds (· ≺ r) y)
+    haveₛ⟨z, hz, hs⟩ := h x hx
+    haveₛ⟨y, hy⟩ := rk_min_exists em (P := fun y => y ≺ r ∧ q.holds (· ≺ r) y)
       ⟨z, (cut z).mp hz, (read z).mpr hs⟩
     exact ⟨y, (rk_level_mem em t y).mpr (limit q y qb hy), (read y).mp hy.1.2⟩
   · have all (r : V.{u}) : rk_good r := em_dn em (fun hn => none ⟨r, hn⟩)
     let P (i : a.idx) (y : V.{u}) := rk_sat D φ ((ρ.pushBound (a.elem i)).pushBound y)
-    obtain_dep ⟨t, ht⟩ := rk_family_bound em P fun i => h _ (V.elem_mem a i)
+    haveₛ⟨t, ht⟩ := rk_family_bound em P fun i => h _ (V.elem_mem a i)
     refine ⟨rk_level t, fun r _ => all r, fun x hx => ?_⟩
-    obtain_dep ⟨i, ei⟩ := em_dn em hx
-    obtain_dep ⟨y, hy, he⟩ := ht i
+    haveₛ⟨i, ei⟩ := em_dn em hx
+    haveₛ⟨y, hy, he⟩ := ht i
     exact ⟨y, (rk_level_mem em t y).mpr he, (rk_sat_congr (fun _ => Iff.rfl) φ
       (env_push (env_push (env_refl ρ) (V.eq_symm ei)) (V.eq_refl y))).mp hy⟩
 
@@ -126,11 +127,11 @@ theoremₛ rk_collection_core (em : EM) {n} (φ : Project.BinarySchema n)
   have pre x y := rk_formula_bind rk_domain φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderOne)
     (fun _ => rfl) (((ρ.pushBound a).pushBound x).pushBound y) ((ρ.pushBound x).pushBound y)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)
-  obtain_dep ⟨c, hc, H⟩ := rk_witnesses em ψ ρ hp a ha fun x hx => by
-    obtain_dep ⟨y, hy, hxy⟩ := h x (rk_domain_mem em ha hx) hx
+  haveₛ⟨c, hc, H⟩ := rk_witnesses em ψ ρ hp a ha fun x hx => by
+    haveₛ⟨y, hy, hxy⟩ := h x (rk_domain_mem em ha hx) hx
     exact ⟨y, hy, (pre x y).mp hxy⟩
   refine ⟨c, hc, fun x _ hx => ?_⟩
-  obtain_dep ⟨y, hy, hxy⟩ := H x hx
+  haveₛ⟨y, hy, hxy⟩ := H x hx
   have post := rk_formula_bind rk_domain φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderTwo)
     (fun _ => rfl) ((((ρ.pushBound a).pushBound c).pushBound x).pushBound y) ((ρ.pushBound x).pushBound y)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)

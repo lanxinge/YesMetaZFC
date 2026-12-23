@@ -77,7 +77,7 @@ theoremₛ ZFC.cc_all_l (hZFC) .. (hω) (X : M.Domain) :
   intro f N hf _ hu
   refine (hc N).mpr ⟨?_, cc_union_countable_l I hZFC hω hf hu (fun A hA => ((hc A).mp hA).2)⟩
   intro x hx
-  obtain_dep ⟨i, A, hi, hx⟩ := (hu x).mp hx
+  haveₛ⟨i, A, hi, hx⟩ := (hu x).mp hx
   chaseₛ
 
 end YesMetaZFC.SetTheory

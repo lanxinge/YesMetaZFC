@@ -90,7 +90,7 @@ theoremₛ selection (F : ι → BV_graph.{u, u} B) (w : ι → B) :
         rcases hc q.1 r.1 q.2 r.2 with h | h
         · exact 𝔹.le_trans (𝔹.meet_mono (𝔹.le_refl _) (h j)) ((ih r.1 r.2).2 i j hij)
         · exact 𝔹.le_trans (𝔹.meet_mono (h i) (𝔹.le_refl _)) ((ih q.1 q.2).2 i j hij)
-  obtain_dep ⟨q, hq, he, _⟩ := R.stage_max g (fun q => (hg q).1)
+  haveₛ⟨q, hq, he, _⟩ := R.stage_max g (fun q => (hg q).1)
   exact ⟨q, (hV q hq).1, (hV q hq).2, (hg q).2.2 he⟩
 
 end YesMetaZFC.Model.Boolean.BV_graph
@@ -182,7 +182,7 @@ theoremₛ choice (G) (c : B)
   classical
   let F (i : G.Child G.root) := G.at_node i
   let w (i : G.Child G.root) := 𝔹.meet c (G.val i G.root)
-  obtain_dep ⟨q, hq, hdis, hcov⟩ := selection 𝔹 F w
+  haveₛ⟨q, hq, hdis, hcov⟩ := selection 𝔹 F w
   obtain ⟨f, hf⟩ := Classical.axiomOfChoice (fun i => maximum 𝔹
     (fun H : BV_graph.{u, u} B => bv_mem 𝔹 H (F i)) (stable_elem 𝔹 (F i)))
   let C := root_sum 𝔹.toSup_order f q

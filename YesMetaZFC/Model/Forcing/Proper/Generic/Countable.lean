@@ -26,7 +26,7 @@ theoremₛ ng_cardinal_bound_l {b N κ} {Y} (hb : U b) (hκ : M.IsOrdinal κ)
     (hv : ∀ a t, Check_d M b a t → Qval_d M B R z U t (e a)) :
     (E).CardinalLessOrEqual J Y (e κ) := by
   obtainₛ S from ng_source_exists_l M hZF B N
-  obtain_dep ⟨F, hF, hs⟩ := fillₛ ng_surjection_l via [(hU.proper b hb).1]
+  haveₛ⟨F, hF, hs⟩ := ng_surjection_l via [(hU.proper b hb).1]
   letₛ G := ⟪S ↪ N⟫ using I via (fun s hs => ((hS s).mp hs).1)
   obtainₛ K from hN
   obtainₛ L, hL := ⟪K ∘ G⟫ via hG, hK
@@ -39,7 +39,7 @@ theoremₛ ng_countable_l {N ω} (hω : M.IsOmega ω) (hN : M.CardinalLessOrEqua
     ∃ Y w : (E).Domain, (∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x) ∧
       (E).IsOmega w ∧ (E).CardinalLessOrEqual J Y w := by
   obtainₛ b from hU.inhabited
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   obtainₛ Y from ng_set_l O hZF hU N
   have hE := preserves_zf_l O hZF hU
   have hωE : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]

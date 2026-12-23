@@ -18,7 +18,7 @@ theoremₛ ot_addition_tail_l (Z : M.Models ZF) (I : 𝒞.Interpretation M)
   letₛ (point) f := ⟪i ∈ β ↦ x ∈ α | ordAdd(x, δ, i)⟫ using I with fn, read
   case value =>
     intro i hi
-    obtain_dep ⟨x, hx, uniq⟩ := ZF.ordinalAddition_existsUnique Z I δ (ob.mem hi)
+    haveₛ⟨x, hx, uniq⟩ := ZF.ordinalAddition_existsUnique Z I δ (ob.mem hi)
     exact ⟨x, (ZF.ordinalAddition_mem_iff Z I ob sum).mpr (.inr ⟨i, hi, hx⟩), hx, fun y hy => (uniq y hy).symm⟩
   refine ⟨f, ob, ⟨fn, ?_⟩, ?_, ?_⟩
   · intro i j x hi hj
@@ -26,7 +26,7 @@ theoremₛ ot_addition_tail_l (Z : M.Models ZF) (I : 𝒞.Interpretation M)
       (ob.mem ((read j x).mp hj).1) ((read i x).mp hi).2 ((read j x).mp hj).2
   · intro x
     refine ⟨fun ⟨i, ix⟩ => ?_, fun ⟨hx, δx⟩ => ?_⟩
-    · obtain_dep ⟨hi, sx⟩ := (read i x).mp ix
+    · haveₛ⟨hi, sx⟩ := (read i x).mp ix
       exact ⟨(ZF.ordinalAddition_mem_iff Z I ob sum).mpr (.inr ⟨i, hi, sx⟩),
         ZF.ordinalAddition_left_eq_or_mem Z I (ob.mem hi) sx⟩
     · rcases (ZF.ordinalAddition_mem_iff Z I ob sum).mp hx with xd | ⟨i, hi, sx⟩
@@ -34,8 +34,8 @@ theoremₛ ot_addition_tail_l (Z : M.Models ZF) (I : 𝒞.Interpretation M)
           (fun dx => KP.mem_irrefl_d (ZF.modelsKP Z) δ (od.transitive x xd δ dx))).elim
       · balance via []
   · intro i j x y ix jy
-    obtain_dep ⟨hi, sx⟩ := (read i x).mp ix
-    obtain_dep ⟨hj, sy⟩ := (read j y).mp jy
+    haveₛ⟨hi, sx⟩ := (read i x).mp ix
+    haveₛ⟨hj, sy⟩ := (read j y).mp jy
     exact (ZF.ordinalAddition_values_mem_iff Z I od (ob.mem hi) (ob.mem hj) sx sy).symm
 
 end YesMetaZFC.SetTheory

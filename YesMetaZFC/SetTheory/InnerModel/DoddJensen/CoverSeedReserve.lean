@@ -29,8 +29,8 @@ theoremₛ dj_core_regular_l {v} (reg : M.IsRegularCardinal I v.val) : D.IsRegul
   apply Dj_lift_d.core_regular_l Z hw reg.isLimitOrdinal
   intro a f av _ fn co
   obtainₛ R, ran := ⟪ranₛ(f)⟫
-  obtain_dep ⟨b, bv, sub⟩ := (reg.range_bounded_of_domain_mem Z I av fn ran).exists_bound
-  obtain_dep ⟨i, _, y, _, iy, by'⟩ := co b bv
+  haveₛ⟨b, bv, sub⟩ := (reg.range_bounded_of_domain_mem Z I av fn ran).exists_bound
+  haveₛ⟨i, _, y, _, iy, by'⟩ := co b bv
   rcases sub y ((ran y).mpr ⟨i, iy⟩) with eq | yb
   · exact KP.mem_irrefl_d k b (eq ▸ by')
   · exact KP.mem_irrefl_d k b ((reg.isCardinal.1.mem bv).transitive y yb b by')
@@ -55,14 +55,14 @@ theoremₛ Dj_hull_map_d.fix_small_l (g : Dj_hull_map_d k ω μ δ κ B j Φ)
     (tr : M.TransitiveSet T) (tm : M.CardinalLessOrEqual I T μ) (hit : ∃ S, Rd_entry_d S T j) :
     Rd_entry_d T T j ∧ ∀ x, M.mem x T → Rd_entry_d x x j := by
   have m := g.toLr_map_d
-  obtain_dep ⟨S, st⟩ := hit
+  haveₛ⟨S, st⟩ := hit
   have fix := (m.fixed_l Z hw tr (fun x xt => (g.capture st tm x xt).imp fun _ h => h.2)).2
   have eq : S = T := by
     apply Z.1.eq_of_same_members
     intro x
     constructor
     · intro xs
-      obtain_dep ⟨y, xy⟩ := m.value_l (g.trans S (m.src_l st) x xs)
+      haveₛ⟨y, xy⟩ := m.value_l (g.trans S (m.src_l st) x xs)
       have yt := (m.mem_l Z hw xy st).mp xs
       chaseₛ
     · exact fun xt => (m.mem_l Z hw (fix x xt) st).mpr xt
@@ -71,11 +71,11 @@ theoremₛ Dj_hull_map_d.fix_small_l (g : Dj_hull_map_d k ω μ δ κ B j Φ)
 theoremₛ Dj_hull_map_d.fixed_seed_l {v} (g)
     (vd : M.mem v δ) (vi : ∃ x, Rd_entry_d x v j) (seed : Dj_local_seed_d k ω v δ T) (hit) :
     M.mem v κ ∧ Rd_entry_d T T j ∧ ∀ x, M.mem x T → Rd_entry_d x x j := by
-  obtain_dep ⟨_, _, tv⟩ := seed.2.1.2
-  obtain_dep ⟨_, vm⟩ := (hd.2 v (hd.1.mem vd)).mp vd
+  haveₛ⟨_, _, tv⟩ := seed.2.1.2
+  haveₛ⟨_, vm⟩ := (hd.2 v (hd.1.mem vd)).mp vd
   have tm := ZF.exists_compositionInjection Z I tv vm
   have m := g.toLr_map_d
-  obtain_dep ⟨x, xv⟩ := vi
+  haveₛ⟨x, xv⟩ := vi
   have xk := (m.mem_l Z hw xv g.move).mpr vd
   have vk : M.mem v κ := m.unique_l (g.fixed x xk) xv ▸ xk
   exact ⟨vk, g.fix_small_l C hw seed.1 tm hit⟩

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Parameter.TemplatePacking
 import YesMetaZFC.SetTheory.Descriptive.Coding.PrefixMap
 import YesMetaZFC.SetTheory.Descriptive.RealPair.Finite
 import YesMetaZFC.SetTheory.Descriptive.Coding.SequenceCons
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_TemplateJoinPrefix
 /-! # 配对实数到原参数载荷的实际同长前缀图 -/
@@ -53,14 +54,14 @@ theoremₛ kq_join_bit_restrict_l {ω L J N o n u r k}
   have ow := hw.isOrdinal K
   have cut := (ds_restrict_iff_l I (fn0_function_l K fu) fr).mpr ur
   have reach {i l j y : M.Domain} (il : Kq_pair_d L J i l k) (jy : Kq_pair_d L J j y l) : M.mem j n := by
-    obtain_dep ⟨iw,lw,il⟩ := (table i l k).mp il
-    obtain_dep ⟨jw,yw,jy⟩ := (table j y l).mp jy
+    haveₛ⟨iw,lw,il⟩ := (table i l k).mp il
+    haveₛ⟨jw,yw,jy⟩ := (table j y l).mp jy
     have bound j' (hj : M.mem j' j) := oc_pair_right_bound_l I Z hw iw lw il j'
       (oc_pair_left_bound_l I Z hw jw yw jy j' hj)
     exact ordinal_down_l K (ow.mem jw) (ow.mem nw) bound kn
   have prior {i l p m : M.Domain} (il : Kq_pair_d L J i l k) (pm : Kq_pair_d L J p l m)
       (sp : M.SuccessorOf i p) : M.mem m n := by
-    obtain_dep ⟨iw,lw,il⟩ := (table i l k).mp il
+    haveₛ⟨iw,lw,il⟩ := (table i l k).mp il
     exact (ow.mem nw).transitive k kn m (oc_pair_first_lt_l I Z hw lw iw sp.predecessor_mem
       ((table p l m).mp pm).2.2 il)
   refine exists_congr fun i => and_congr_right fun _ => exists_congr fun l => and_congr_right fun _ =>
@@ -86,7 +87,7 @@ private theoremₛ kq_join_word_l {ω L J N o n u}
   case total =>
     intro k kn
     by_cases yes : Kq_join_bit_d ω L J N o u k
-    · obtain_dep ⟨d,step,_⟩ := choose k kn
+    · haveₛ⟨d,step,_⟩ := choose k kn
       exact ⟨d,(.inl ⟨step,yes⟩)⟩
     · exact ⟨o,(.inr ⟨rfl,yes⟩)⟩
   case unique =>
@@ -109,12 +110,12 @@ theoremₛ kq_join_graph_l {ω L J N o F} (hw ow table)
   obtainₛ (point) g, fn, graph := ⟪u ∈ F ↦ v ∈ F | ∃ n ∈ ω, Kq_join_prefix_d(ω, L, J, N, o, n, u, v)⟫ using I
   case value =>
     intro u uF
-    obtain_dep ⟨n, nw, fu⟩ := (space u).mp uF
-    obtain_dep ⟨v, cert⟩ := kq_join_word_l Z hw ow nw (fn0_of_function_l K fu)
+    haveₛ⟨n, nw, fu⟩ := (space u).mp uF
+    haveₛ⟨v, cert⟩ := kq_join_word_l Z hw ow nw (fn0_of_function_l K fu)
     have fv := cert.2.1
     refine ⟨v, (space v).mpr ⟨n, nw, fn0_function_l K fv⟩, ⟨n, nw, cert⟩, ?_⟩
     intro v' hv'
-    obtain_dep ⟨m, _, fu', fv', cv'⟩ := hv'
+    haveₛ⟨m, _, fu', fv', cv'⟩ := hv'
     have eq := (fn0_function_l K fu').2.1.eq Z.1 fu.2.1
     subst m
     exact fv.ext_l Z.1 fv' fun k kn => by
@@ -122,21 +123,21 @@ theoremₛ kq_join_graph_l {ω L J N o F} (hw ow table)
       exact ⟨d, kd, (cv' k kn d dw).mpr ((cert.2.2 k kn d dw).mp kd)⟩
   have read u v n (uv : Rd_entry_d u v g) (_ : M.mem n ω) (fu : Fn0_d n ω u) :
       Kq_join_prefix_d ω L J N o n u v := by
-    obtain_dep ⟨m,_,cert⟩ := ((graph u v).mp uv).2
+    haveₛ⟨m,_,cert⟩ := ((graph u v).mp uv).2
     have eq := (fn0_function_l K cert.1).2.1.eq Z.1 (fn0_function_l K fu).2.1
     exact eq ▸ cert
   refine ⟨g,⟨fn,fun u v n uv nw fu => (read u v n uv nw fu).2.1,?_⟩,read⟩
   intro u v r s uv rs ur
-  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (fn.input_mem_of_pairMember uv)
-  obtain_dep ⟨m,mw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rs)
+  haveₛ⟨n,nw,fu⟩ := (space u).mp (fn.input_mem_of_pairMember uv)
+  haveₛ⟨m,mw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rs)
   haveₛ cv := read via [fn0_of_function_l K fu]
   haveₛ cs := read via [fn0_of_function_l K fr]
   intro p hp
-  obtain_dep ⟨k,kn,d,dw,kp⟩ := cv.2.1.1 p hp
+  haveₛ⟨k,kn,d,dw,kp⟩ := cv.2.1.1 p hp
   chaseₛ [fu] at k as ⟨a,_,ka⟩
   have km := fr.input_mem_of_pairMember (ka.elim fun p h => ⟨p,h.1,ur p h.2⟩)
   have equiv := kq_join_bit_restrict_l Z (N := N) (o := o) hw table nw kn cv.1 fr.1 ur
-  obtain_dep ⟨q,hq,qs⟩ := (cs.2.2 k km d dw).mpr
+  haveₛ⟨q,hq,qs⟩ := (cs.2.2 k km d dw).mpr
     ((or_congr (and_congr_right fun _ => equiv) (and_congr_right fun _ => not_congr equiv)).mp
       ((cv.2.2 k kn d dw).mp ⟨p,kp,hp⟩))
   exact kpair_unique_l M Z.1 hq kp ▸ qs
@@ -155,7 +156,7 @@ local_alias "I" => kp_pair_l K
 
 theoremₛ kq_digit_iff_l {ω L N a b d} (prod : M.IsCartesianProduct I L ω ω)
     (digits : Npair_d I ω N) : Kq_pair_d L N a b d ↔ Np_d I N a b d := by
-  obtain_dep ⟨C,pc,fn⟩ := digits
+  haveₛ⟨C,pc,fn⟩ := digits
   have eq := Z.1.eq_of_same_members C L fun u => (pc u).trans (prod u).symm
   subst C
   exact ⟨fun ⟨u,_,tag,ud⟩ => ⟨u,tag,ud⟩,
@@ -176,11 +177,11 @@ theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
       (∃ d, M.mem d ω ∧ Kq_pair_d L N a b d ∧ Rd_entry_d i d r) ↔ Rd_entry_d i a x ∧ Rd_entry_d i b y := by
     constructor
     · rintro ⟨d,_,ab,id⟩
-      obtain_dep ⟨a',b',ia,ib,ab'⟩ := (rp.2 i d).mp id
+      haveₛ⟨a',b',ia,ib,ab'⟩ := (rp.2 i d).mp id
       obtain ⟨rfl,rfl⟩ := np_injective_l I digits ((digit₀ a b d).mp ab) ab'
       exact ⟨ia,ib⟩
     · rintro ⟨ia,ib⟩
-      obtain_dep ⟨d,dw,ab⟩ := np_total_l I digits (tail.1.1.bound_l ia).2 (fy.bound_l ib).2
+      haveₛ⟨d,dw,ab⟩ := np_total_l I digits (tail.1.1.bound_l ia).2 (fy.bound_l ib).2
       balance [rp.2]
   have at_y i b : (∃ a, M.mem a ω ∧ ∃ d, M.mem d ω ∧ Kq_pair_d L N a b d ∧ Rd_entry_d i d r) ↔
       Rd_entry_d i b y := by
@@ -197,26 +198,26 @@ theoremₛ kq_join_bit_cons_l {ω L J N o x y r s t z k}
     have ik := ((table i l k).mp il).2.2
     refine_pack ⟨kw,i,iw,l,lw,ik,?_⟩
     rcases choice with head | rest
-    · obtain_dep ⟨e,j,jw,b,bw,a,aw,d,dw,jb,ab,jd⟩ := head
+    · haveₛ⟨e,j,jw,b,bw,a,aw,d,dw,jb,ab,jd⟩ := head
       exact_pack ⟨y,j,b,(cons.2 i y).mpr (.inl ⟨e,rfl⟩),(at_y j b).mp ⟨a,aw,d,dw,ab,jd⟩,((table j b l).mp jb).2.2⟩
-    · obtain_dep ⟨p,pw,m,mw,a,aw,c,cw,d,dw,step,pm,sm,ac,md⟩ := rest
-      obtain_dep ⟨_,p',_,l',_,pm',cell⟩ := (tail.2 m).mp ⟨a,sm,(at_x m a).mp ⟨c,cw,d,dw,ac,md⟩⟩
-      obtain_dep ⟨ep,el⟩ := oc_pair_injective_l I Z ((table p l m).mp pm).2.2 pm'
+    · haveₛ⟨p,pw,m,mw,a,aw,c,cw,d,dw,step,pm,sm,ac,md⟩ := rest
+      haveₛ⟨_,p',_,l',_,pm',cell⟩ := (tail.2 m).mp ⟨a,sm,(at_x m a).mp ⟨c,cw,d,dw,ac,md⟩⟩
+      haveₛ⟨ep,el⟩ := oc_pair_injective_l I Z ((table p l m).mp pm).2.2 pm'
       subst p' l'
-      obtain_dep ⟨b,j,d,pb,jd,h⟩ := cell
+      haveₛ⟨b,j,d,pb,jd,h⟩ := cell
       exact_pack ⟨b,j,d,(cons.2 i b).mpr (.inr ⟨p,pb,step⟩),jd,h⟩
   · rintro ⟨_,i,iw,l,lw,il,a,j,b,ia,jb,jbl⟩
     refine_pack ⟨i,iw,l,lw,(table i l k).mpr ⟨iw,lw,il⟩,?_⟩
     rcases (cons.2 i a).mp ia with ⟨e,ea⟩ | ⟨p,pa,step⟩
     · subst a
-      obtain_dep ⟨jw,bw⟩ := fy.bound_l jb
-      obtain_dep ⟨c,cw,d,dw,cb,jd⟩ := (at_y j b).mpr jb
+      haveₛ⟨jw,bw⟩ := fy.bound_l jb
+      haveₛ⟨c,cw,d,dw,cb,jd⟩ := (at_y j b).mpr jb
       exact .inl ⟨e,j,jw,b,bw,c,cw,d,dw,(table j b l).mpr ⟨jw,bw,jbl⟩,cb,jd⟩
     · have pw := ow₀.transitive i iw p step.predecessor_mem
-      obtain_dep ⟨m,pm⟩ := oc_pair_exists_l I Z (ow₀.mem pw) (ow₀.mem lw)
+      haveₛ⟨m,pm⟩ := oc_pair_exists_l I Z (ow₀.mem pw) (ow₀.mem lw)
       haveₛ mw := oc_pair_natural_l via [pm]
-      obtain_dep ⟨c,sc,mc⟩ := (tail.2 m).mpr ⟨mw,p,pw,l,lw,pm,a,j,b,pa,jb,jbl⟩
-      obtain_dep ⟨b,bw,d,dw,cb,md⟩ := (at_x m c).mpr mc
+      haveₛ⟨c,sc,mc⟩ := (tail.2 m).mpr ⟨mw,p,pw,l,lw,pm,a,j,b,pa,jb,jbl⟩
+      haveₛ⟨b,bw,d,dw,cb,md⟩ := (at_x m c).mpr mc
       exact .inr ⟨p,pw,m,mw,c,(tail.1.1.bound_l mc).2,b,bw,d,dw,
         step,(table p l m).mpr ⟨pw,lw,pm⟩,sc,cb,md⟩
 
@@ -229,22 +230,22 @@ theoremₛ kq_join_eval_l {ω L J N o F g x y r s t z}
     (fr : Fn0_d ω ω r) (fy rp cons tail joined) :
     Pf_eval_d g r z := by
   intro u v uv ur p pv
-  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [gmap.function])
+  haveₛ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [gmap.function])
   haveₛ law := read via [fn0_of_function_l K fu]
-  obtain_dep ⟨k,kn,d,dw,tag⟩ := law.2.1.1 p pv
+  haveₛ⟨k,kn,d,dw,tag⟩ := law.2.1.1 p pv
   have kw := (hw.isOrdinal K).transitive n nw k kn
   have bit := (kq_join_bit_restrict_l Z (N := N) (o := o) hw table nw kn law.1 (fn0_function_l K fr).1 ur).trans
     (kq_join_bit_cons_l Z hw prod digits table fy rp cons tail joined kw)
   have hit : Rd_entry_d k d z := by
     rcases (law.2.2 k kn d dw).mp ⟨p,tag,pv⟩ with ⟨step,h⟩ | ⟨ed,no⟩
-    · obtain_dep ⟨e,se,ke⟩ := bit.mp h
+    · haveₛ⟨e,se,ke⟩ := bit.mp h
       balance [se.eq]
     · subst d
       chaseₛ [joined.1.1] at k as ⟨e,_,ke⟩
       rcases joined.1.2 k e ke with he | se
       · exact (Z.1.eq_of_same_members e o (fun a => iff_of_false (he a) (zero a))) ▸ ke
       · exact (no (bit.mpr ⟨e,se,ke⟩)).elim
-  obtain_dep ⟨p',tag',pz⟩ := hit
+  haveₛ⟨p',tag',pz⟩ := hit
   exact kpair_unique_l M Z.1 tag' tag ▸ pz
 
 end YesMetaZFC.SetTheory.Pmax

@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.InnerModel.Relative.TransitiveRecognition
 import YesMetaZFC.SetTheory.InnerModel.Relative.WellOrderedSeed
 import YesMetaZFC.SetTheory.InnerModel.Jensen.ZF.Choice
 import YesMetaZFC.SetTheory.Card.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度层生成的相对构造类满足 ZFC
 
@@ -24,9 +25,9 @@ private theoremₛ dj_finite_cover_l (Z : M.Models ZF) {X μ} (oμ : M.IsOrdinal
   induction xs with
   | nil => exact ⟨X, μ, oμ, size, fun _ => (or_iff_left List.not_mem_nil).symm⟩
   | cons a xs ih =>
-    obtain_dep ⟨Y, ν, oν, small, read⟩ := ih
+    haveₛ⟨Y, ν, oν, small, read⟩ := ih
     obtainₛ T, ins := ⟪Y ∪ {a}⟫
-    obtain_dep ⟨β, ob, suc⟩ := KP.ordinal_successor_l k oν
+    haveₛ⟨β, ob, suc⟩ := KP.ordinal_successor_l k oν
     refine ⟨T, β, ob, by balance [ZF.insert_bound_l] , fun x => ?_⟩
     rw [ins, read, List.mem_cons]
     exact ⟨fun h => h.elim (Or.imp_right Or.inr) (fun eq => .inr (.inl eq)),
@@ -38,16 +39,16 @@ private theoremₛ dj_stage_seed_bound_l (Z) {s T D X U}
     ∃ μ f, M.IsOrdinal μ ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP Z)) f T μ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨p, ⟨a, b, ha, hb, hp⟩, ⟨c, d, hc, hd, hs⟩⟩ := code
-  obtain_dep ⟨β, ob, level⟩ := stage.level
+  haveₛ⟨p, ⟨a, b, ha, hb, hp⟩, ⟨c, d, hc, hd, hs⟩⟩ := code
+  haveₛ⟨β, ob, level⟩ := stage.level
   have trX := ja_value_trans_l (ZF.models_kpi_l Z) level
-  obtain_dep ⟨α, R, oa, rep⟩ := ja_order_rep_l Z ob level
+  haveₛ⟨α, R, oa, rep⟩ := ja_order_rep_l Z ob level
   have order := (ra_order_coherence_l (ZF.models_kpi_l Z) oa rep).2.1
-  obtain_dep ⟨ν, type, _⟩ := ZF.wellOrderType_existsUnique Z I order
+  haveₛ⟨ν, type, _⟩ := ZF.wellOrderType_existsUnique Z I order
   have oν := type.isOrdinal Z I order
   obtainₛ j from type.equinumerous Z I order
   have small : M.CardinalLessOrEqual I X ν := ⟨j, hj.1⟩
-  obtain_dep ⟨Y, μ, oμ, bound, read⟩ := dj_finite_cover_l Z oν small [X, U, a, b, p, c, d, s]
+  haveₛ⟨Y, μ, oμ, bound, read⟩ := dj_finite_cover_l Z oν small [X, U, a, b, p, c, d, s]
   have take {y} (hy : M.mem y X) := (read y).mpr (.inl hy)
   have extra {y} (hy : y ∈ [X, U, a, b, p, c, d, s]) := (read y).mpr (.inr hy)
   have trY : M.TransitiveSet Y := by
@@ -65,7 +66,7 @@ private theoremₛ dj_stage_seed_bound_l (Z) {s T D X U}
       · exact ((hd z).mp hz).elim (fun eq => eq.symm ▸ take stage.index) (fun eq => eq.symm ▸ extra (by simp))
       · exact ((hs z).mp hz).elim (fun eq => eq.symm ▸ extra (by simp)) (fun eq => eq.symm ▸ extra (by simp))
   obtainₛ i, inj := ⟪T ↪ Y⟫ using I via (tc.2.2 Y trY (extra (by simp)))
-  obtain_dep ⟨f, fn⟩ := bound
+  haveₛ⟨f, fn⟩ := bound
   obtainₛ g, hg := ⟪f ∘ i⟫ via inj, fn
   balance via []
 
@@ -83,15 +84,15 @@ theoremₛ Dj_stage_d.la_zfc_l (Z) ..
   have full := la_full_l T K tc.1
   let t : N.Domain := ⟨T, la_seed_l T K⟩
   let s₀ : N.Domain := ⟨s, la_transitive_l T K tc.1 t.property tc.2.1⟩
-  obtain_dep ⟨P, hp, hs⟩ := code
-  obtain_dep ⟨d, p, hs₀, rfl, rfl⟩ := image_kpair_pull_l l (ZF.modelsKP Z).1 e ei full
+  haveₛ⟨P, hp, hs⟩ := code
+  haveₛ⟨d, p, hs₀, rfl, rfl⟩ := image_kpair_pull_l l (ZF.modelsKP Z).1 e ei full
     (show KPair_d M (e s₀) D P from hs)
-  obtain_dep ⟨x, u, hp₀, rfl, rfl⟩ := image_kpair_pull_l l (ZF.modelsKP Z).1 e ei full hp
+  haveₛ⟨x, u, hp₀, rfl, rfl⟩ := image_kpair_pull_l l (ZF.modelsKP Z).1 e ei full hp
   have st₀ : Dj_stage_d d x u := (la_inner_l Z tc.1).dj_stage_l L K stage
   have sub₀ : N.MemberSubset u x := fun y hy => sub (e y) hy
   obtainₛ B from ZF.tc_exists_l (kp_pair_l l) W s₀
   have bt : B = t := by balance [ei, tc_unique_l, Z.1, hB.image_l]
-  obtain_dep ⟨μ, f, oμ, inj⟩ := dj_stage_seed_bound_l W st₀ sub₀ ⟨p, hp₀, hs₀⟩ hB
+  haveₛ⟨μ, f, oμ, inj⟩ := dj_stage_seed_bound_l W st₀ sub₀ ⟨p, hp₀, hs₀⟩ hB
   have ac := la_wellordered_seed_choice_l W (S := t) (bt ▸ hB.1) oμ (bt ▸ inj) (la_model_all_l Z tc.1)
   exact ⟨W.1, fun _ ax => by cases ax with | zf h => exact W.2 _ h | choice => exact ac⟩
 
@@ -109,17 +110,17 @@ theoremₛ dj_choice_set_l (Z) {ω A}
       ∃ C, Dj_constructible_d (ZF.modelsKP Z) ω C ∧ ∀ b, M.mem b A → ∃ x,
         (M.mem x C ∧ M.mem x b) ∧ ∀ y, (M.mem y C ∧ M.mem y b) → y = x := by
     have mem {x y : N.Domain} := image_member_l e ei full (a := x) (b := y)
-    obtain_dep ⟨c, choose⟩ := ZFC.choice_set_l W a (fun b hb => by
+    haveₛ⟨c, choose⟩ := ZFC.choice_set_l W a (fun b hb => by
       obtainₛ y from hn (e b) (eq ▸ mem.mpr hb)
       exact ((full b y).mp hy).imp fun _ h => h.1) (by
       intro b hb d hd₀ ne ⟨x, xb, xd⟩
       exact hd (e b) (eq ▸ mem.mpr hb) (e d) (eq ▸ mem.mpr hd₀) (fun h => ne (ei h)) ⟨e x, mem.mpr xb, mem.mpr xd⟩)
     refine ⟨e c, keep c, fun b hb => ?_⟩
-    obtain_dep ⟨b₀, hb₀, rfl⟩ := (full a b).mp (eq.symm ▸ hb)
-    obtain_dep ⟨x, ⟨xc, xb⟩, unique⟩ := choose b₀ hb₀
+    haveₛ⟨b₀, hb₀, rfl⟩ := (full a b).mp (eq.symm ▸ hb)
+    haveₛ⟨x, ⟨xc, xb⟩, unique⟩ := choose b₀ hb₀
     refine ⟨e x, ⟨mem.mpr xc, mem.mpr xb⟩, ?_⟩
     rintro y ⟨yc, yb⟩
-    obtain_dep ⟨y₀, hy₀, rfl⟩ := (full b₀ y).mp yb
+    haveₛ⟨y₀, hy₀, rfl⟩ := (full b₀ y).mp yb
     exact congrArg e (unique y₀ ⟨mem.mp yc, hy₀⟩)
   rcases hA with hL | ⟨s, m, T, tc, hT⟩
   · let a : (l_model_l K).Domain := ⟨A, hL⟩
@@ -127,7 +128,7 @@ theoremₛ dj_choice_set_l (Z) {ω A}
       (fun b y => ⟨fun h => ⟨⟨y, l_transitive_l K b.property h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩)
       a rfl (fun c => .inl c.property)
   · let a : (la_model_l T K).Domain := ⟨A, hT⟩
-    obtain_dep ⟨D, X, U, code, mouse⟩ := m
+    haveₛ⟨D, X, U, code, mouse⟩ := m
     have base := (dj_stage0_iff_l.mp mouse.1).la_zfc_l Z mouse.2.2.1 code tc
     exact select base Subtype.val (fun _ _ eq => Subtype.ext eq)
       (la_full_l T K tc.1) a rfl (fun c => .inr ⟨s, ⟨D, X, U, code, mouse⟩, T, tc, c.property⟩)

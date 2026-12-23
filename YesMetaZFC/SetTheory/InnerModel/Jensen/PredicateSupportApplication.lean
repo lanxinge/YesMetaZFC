@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportWitness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportEvaluation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSubstitution
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限序数名字的联合取值
 
@@ -100,7 +101,7 @@ theoremₛ pr_na_query_l (Z) {ω A α c C R γ L}
   let N := smdl_structure_l I (R := R) hs.1.2.1
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
   let t : Fin (n+1) → Term (pr_na_arity_l n+3) := Fin.cases (pr_na_arg_t n 0) (fun i => pr_na_row_t i 12)
-  obtain_dep ⟨θ,hθ,cθ,run⟩ := pr_s1_guard_l (pr_na_guard_delta_l n) (pr_na_guard_closed_l n) (hφ.bind_l t)
+  haveₛ⟨θ,hθ,cθ,run⟩ := pr_s1_guard_l (pr_na_guard_delta_l n) (pr_na_guard_closed_l n) (hφ.bind_l t)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed t (Fin.cases rfl fun _ => rfl) φ).mpr cφ)
   let r : Fin (pr_na_arity_l n+3) → Fin (3+pr_na_arity_l n) := fun i => ⟨i.val,by omega⟩
   refine ⟨rb_exists_m θ,(hθ.bind_l (fun i => .bound (r i))).rt_exists_l,(rb_exists_closed_l θ).mpr cθ,?_⟩
@@ -194,13 +195,13 @@ private theoremₛ pr_na_pack_l (Z)
   have nat₀ x (hx : M.mem x ω) := low₀ x (ωρ₀ x hx)
   induction n with
   | zero =>
-    obtain_dep ⟨e,empty,ew⟩ := hw.1.1
+    haveₛ⟨e,empty,ew⟩ := hw.1.1
     exact ⟨Fin.elim0,fun _ => e,fun _ => e,fun i => i.elim0,
       fun _ => ⟨ZF.finite_empty_l I Z hw empty,fun x hx => (empty x hx).elim,f.nat_fixed_l Z hw s₀ s tr₀ tr nat₀ e ew⟩⟩
   | succ n ih =>
-    obtain_dep ⟨U',T,T',packs,tails⟩ := ih (fun i => pp i.succ) (fun i => pf i.succ) (fun i => pr i.succ)
+    haveₛ⟨U',T,T',packs,tails⟩ := ih (fun i => pp i.succ) (fun i => pf i.succ) (fun i => pr i.succ)
     obtain ⟨tf,ts,tt⟩ := tails 0
-    obtain_dep ⟨W,J,wB,jB,jf,jr,pack⟩ := ja_np_exists_l Z hw ob₀ h₀ lim₀ nat₀ low₀
+    haveₛ⟨W,J,wB,jB,jf,jr,pack⟩ := ja_np_exists_l Z hw ob₀ h₀ lim₀ nat₀ low₀
       (by chaseₛ) (by chaseₛ) (pf 0) tf (pr 0) ts
     chaseₛ [f.inject] at W as ⟨W',w'B,ww⟩
     chaseₛ [f.inject] at J as ⟨J',_,jj⟩
@@ -231,16 +232,16 @@ theoremₛ Ra_r1_d.pullback_family_l (Z)
   have ps i : Finite_d I ω (P i) ∧ M.MemberSubset (P i) ρ₀ ∧ Rd_entry_d (P i) (P' i) j ∧
       Ra_nv_val_d k A C L p (P' i) (η.bound i).val := Classical.choose_spec (Classical.choose_spec (names i))
   have low₀ x (hx : M.mem x ρ₀) := ((ht₀ x).mp hx).1
-  obtain_dep ⟨U',T,T',pack,tails⟩ := pr_na_pack_l Z hw ob₀ h₀ lim₀ low₀ (ja_value_trans_l (ZF.models_kpi_l Z) h.level)
+  haveₛ⟨U',T,T',pack,tails⟩ := pr_na_pack_l Z hw ob₀ h₀ lim₀ low₀ (ja_value_trans_l (ZF.models_kpi_l Z) h.level)
     s₀ h.model f (fun i => (ps i).2.2.1) (fun i => (ps i).1) (fun i => (ps i).2.1)
   let Pu (i : Fin n) : N.Domain := ⟨P' i,h.initial _ (by chaseₛ [(ps i).2.2.1])⟩
   let Uu (i : Fin n) : N.Domain := ⟨U' i,h.initial _ (pack i).1⟩
   let Tu (i : Fin (n+1)) : N.Domain := ⟨T' i,h.initial _ (by chaseₛ [(tails i).2.2])⟩
-  obtain_dep ⟨ψ,hψ,cψ,read⟩ := fillₛ pr_na_query_l via []
+  haveₛ⟨ψ,hψ,cψ,read⟩ := pr_na_query_l via []
   have test (z : N.Domain) : Formula.satisfies (⟨fun i => [z,Tu 0,⟨p,pc⟩].get i,fun _ => ⟨p,pc⟩⟩ : Env N 3) ψ ↔
       Formula.satisfies (η.push z) φ :=
     (read ⟨p,pc⟩ Pu Uu η.bound Tu (fun i => (pack i).2) (fun i => (ps i).2.2.2) z).trans (Formula.closed_env_l φ cφ rfl)
-  obtain_dep ⟨P,P',z,pf,pr,pp,val,sat⟩ := h.pullback_witness_l Z hw oa hC hs og hL pc ob₀ h₀ ht₀ lim₀ s₀ f
+  haveₛ⟨P,P',z,pf,pr,pp,val,sat⟩ := h.pullback_witness_l Z hw oa hC hs og hL pc ob₀ h₀ ht₀ lim₀ s₀ f
     (tails 0).2.2 (tails 0).1 (tails 0).2.1 hψ cψ (ex.imp fun z hz => (test z).mpr hz)
   exact ⟨P,P',z,pf,pr,pp,val,(test z).mp sat⟩
 

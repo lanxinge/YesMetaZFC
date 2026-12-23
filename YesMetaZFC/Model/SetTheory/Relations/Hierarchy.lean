@@ -28,10 +28,10 @@ theoremₛ rr_rank_low_l {Γ Y S H k α V v}
     (hV : M.mem V Γ) (rank : Vr_d Γ α V) (hVv : Rd_entry_d V v k) :
     Rr_closed_d I Y S v ∧ Rr_small_d I Y S v := by
   refine ⟨fun a b ha hb hav sub => ?_, fun a ha hav => ?_⟩
-  · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
-    obtain_dep ⟨A, hA, hAb, bound⟩ := rr_capture_l I closed hΓ fk image pred hxa hb sub
+  · haveₛ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
+    haveₛ⟨A, hA, hAb, bound⟩ := rr_capture_l I closed hΓ fk image pred hxa hb sub
     balance [rank.subset_mem_l]
-  · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
+  · haveₛ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
     exact small a ha ((image a).mpr ⟨x, hΓ V hV x hx, hxa⟩)
 
 theoremₛ rr_realize_rank_l {c Y S Γ H k α V}
@@ -46,7 +46,7 @@ theoremₛ rr_realize_rank_l {c Y S Γ H k α V}
   have hVΓ := fk.1.input_mem_of_pairMember hV
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨α, hαΓ⟩⟩
   have en := ext.native_l I model.2.1
-  obtain_dep ⟨B, F, hBΓ, hFΓ, cert⟩ := rank
+  haveₛ⟨B, F, hBΓ, hFΓ, cert⟩ := rank
   chaseₛ [fk] at B as ⟨B', hB', hBB⟩
   chaseₛ [fk] at F as ⟨F', hF', hFF⟩
   let b : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨B', hB'⟩
@@ -62,8 +62,8 @@ theoremₛ rr_realize_rank_l {c Y S Γ H k α V}
     exact transfer.mp ((vc_matrix_sat_l (ZF.modelsKP hZF) ..).mpr (cert t ht))
   have down (z w : (smdl_structure_l I (R := S) model.2.1).Domain)
       (hz : Rd_entry_d z.val H S) (hw : Rd_entry_d w.val z.val S) : Rd_entry_d w.val H S := by
-    obtain_dep ⟨x, hx, hxz⟩ := (image z.val).mp hz
-    obtain_dep ⟨y, hy, hyw⟩ := (pred x z.val hxz w.val).mp hw
+    haveₛ⟨x, hx, hxz⟩ := (image z.val).mp hz
+    haveₛ⟨y, hy, hyw⟩ := (pred x z.val hxz w.val).mp hw
     exact (image w.val).mpr ⟨y, hΓ x hx y hy, hyw⟩
   have bH := (image b.val).mpr ⟨B, hBΓ, hBB⟩
   have vH := (image v.val).mpr ⟨V, hVΓ, hV⟩

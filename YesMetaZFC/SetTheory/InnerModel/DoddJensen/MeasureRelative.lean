@@ -14,8 +14,8 @@ theoremₛ Im_d.dj_stage_l {M : Structure.{u}} {N : Structure.{v}} {e : N.Domain
     {d x u : N.Domain} (stage : Dj_stage_d (e d) (e x) (e u)) : Dj_stage_d d x u := by
   let k := (KPi.models_iff_l.mp W).1
   let l := (KPi.models_iff_l.mp Z).1
-  obtain_dep ⟨a, oa, lev⟩ := stage.level
-  obtain_dep ⟨b, rfl⟩ := h.ord a oa
+  haveₛ⟨a, oa, lev⟩ := stage.level
+  haveₛ⟨b, rfl⟩ := h.ord a oa
   have ob := (KP.kp_ord_image_l k l e h.inj h.full).mpr oa
   obtainₛ C from ja_value_exists_l W u b
   have eq : C = x := h.inj (ja_value_unique_l Z (hC.image_l e h.inj h.full) lev)
@@ -43,7 +43,7 @@ theoremₛ la_measure_successor_l {D X U b Y V j} (hD : La_d S D) (hX : La_d S X
   have full := la_full_l S K₀ tr
   have inner := (la_inner_l Z tr).dj_stage_l (ZF.models_kpi_l W) K₀
     (d := ⟨D, hD⟩) (x := ⟨X, hX⟩) (u := ⟨U, hU⟩) stage
-  obtain_dep ⟨r, result, _⟩ := dj_succ_out_total_l W inner
+  haveₛ⟨r, result, _⟩ := dj_succ_out_total_l W inner
   rcases result with ⟨b₀, y, v, f, _, _, _, good⟩ | ⟨_, bad⟩
   · have out : Dj_succ_d D X U (e b₀) (e y) (e v) (e f) := by balance [good.image_l]
     obtain ⟨eb, ey, ev, ef⟩ := out.unique_l Z next

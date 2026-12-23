@@ -42,10 +42,10 @@ include edge next comp
 
 theoremₛ Eg_edge_d.critical_factor_l (fix : ∀ i, M.mem i d ∨ i = d → Rd_entry_d i i f) :
     ∃ a, Wd_crit_d I X g d a := by
-  obtain_dep ⟨b,h,_⟩ := edge.critical
+  haveₛ⟨b,h,_⟩ := edge.critical
   have fn := fn0_of_function_l k edge.map.inject.1
   have fn' := fn0_of_function_l k next.inject.1
-  obtain_dep ⟨a,_,ba⟩ := fn'.2.1 b (fn.bound_l h.image).2
+  haveₛ⟨a,_,ba⟩ := fn'.2.1 b (fn.bound_l h.image).2
   have oa : M.IsOrdinal a := by
     transferₛ from h.ordinal_image via next.delta using [ba,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   exact ⟨a,h.ordinal,h.source,oa,(comp.value_l fn fn' h.image).mpr ba,
@@ -58,8 +58,8 @@ theoremₛ Eg_edge_d.trace_factor_l (hw : M.IsOmega ω) (sub : M.MemberSubset χ
   have big := (co_inj0_iff_l k).mp inj
   have old := (co_inj0_iff_l k).mpr (show M.IsSetInjectionFromTo I a n L from
     ⟨big.1.mono_target_l I sub,big.2⟩)
-  obtain_dep ⟨u,uu,xu⟩ := edge.map.inject.1.2.2 x xx
-  obtain_dep ⟨y,_,uy⟩ := next.inject.1.2.2 _ uu
+  haveₛ⟨u,uu,xu⟩ := edge.map.inject.1.2.2 x xx
+  haveₛ⟨y,_,uy⟩ := next.inject.1.2.2 _ uu
   have xy := (comp.value_l (fn0_of_function_l k edge.map.inject.1)
     (fn0_of_function_l k next.inject.1) xu).mpr uy
   haveₛ aa := next.fixed_tuple_l via [edge.target, edge.hull.closed, inj.1]
@@ -80,8 +80,8 @@ theoremₛ Eg_edge_d.fork_l (hw : M.IsOmega ω)
     (stable : ∀ i, M.mem i χ → Rd_entry_d i i f ∧ Rd_entry_d i i f') :
     d = d' ∧ ∀ n, M.mem n ω → ∀ a, Co_inj0_d n χ a → ∀ x, M.mem x X →
       (Eg_hit_d F a x ↔ Eg_hit_d F' a x) := by
-  obtain_dep ⟨_,cg⟩ := fillₛ edge.critical_factor_l via []
-  obtain_dep ⟨_,cg'⟩ := fillₛ other.critical_factor_l via []
+  haveₛ⟨_,cg⟩ := edge.critical_factor_l via []
+  haveₛ⟨_,cg'⟩ := other.critical_factor_l via []
   obtain rfl := cg.unique_point_l k comp.1 cg'
   have left := edge.trace_factor_l Z next comp hw sub (fun _ h => (stable _ h).1)
   have right := other.trace_factor_l Z last comp' hw sub' (fun _ h => (stable _ h).2)

@@ -24,7 +24,7 @@ private theoremₛ eg_keep_l (sub : M.MemberSubset H X) (ax : M.mem a X) (x : M.
     ∃ p, M.mem p X ∧ ∀ W G, M.TransitiveSet W → M.mem p W → M.MemberSubset W X → Ra_cut_d H W G →
       (Eg_yes_d X H a x ↔ Eg_yes_d W G a x) := by
   by_cases yes : Eg_yes_d X H a x
-  · obtain_dep ⟨p,ph,t,_,tag,ξ,_,γ,_,code⟩ := yes
+  · haveₛ⟨p,ph,t,_,tag,ξ,_,γ,_,code⟩ := yes
     exact ⟨p,sub p ph,fun _ _ tw pw wx cut =>
       ⟨fun _ => Eg_yes_d.restrict_l tw cut (se_quad_l.mp code) tag pw ph,fun h => h.mono_l wx cut⟩⟩
   · exact ⟨a,ax,fun _ _ _ _ wx cut => ⟨fun h => (yes h).elim,fun h => h.mono_l wx cut⟩⟩
@@ -41,23 +41,23 @@ theoremₛ Eg_ready_d.image_l (nw : M.mem n ω) (nn : Rd_entry_d n n' j₀)
     (zz : M.mem z X') (oz : M.IsOrdinal z) (az : M.mem a X') (inj : Co_inj0_d n' z a)
     (xd : M.MemberSubset x D') (diff : Rd_fun_d .diff D' x D' y) :
     Eg_yes_d X' H' a x ↔ ¬ Eg_yes_d X' H' a y := by
-  obtain_dep ⟨p,pz,keep⟩ := eg_keep_l sub az x
-  obtain_dep ⟨r,rz,hold⟩ := eg_keep_l sub az y
-  obtain_dep ⟨U,U',uu,_,_,all⟩ := fin.cover_l Z ⟨β,lim.1,lx⟩ co [a,z,p,r] (by
+  haveₛ⟨p,pz,keep⟩ := eg_keep_l sub az x
+  haveₛ⟨r,rz,hold⟩ := eg_keep_l sub az y
+  haveₛ⟨U,U',uu,_,_,all⟩ := fin.cover_l Z ⟨β,lim.1,lx⟩ co [a,z,p,r] (by
     intro u h
     simp only [List.mem_cons,List.not_mem_nil,or_false] at h
     rcases h with rfl | rfl | rfl | rfl <;> assumption) ⟨p,pz⟩
   have ux := map.inject.1.input_mem_of_pairMember uu
-  obtain_dep ⟨q,qx,key⟩ := ready n nw D sp U ux T tv
-  obtain_dep ⟨t,tx,pair⟩ := cl.1.pair_l k ux qx
-  obtain_dep ⟨s,sb,W,lw,tw⟩ := (ja_limit_l K lim lx t).mp tx
+  haveₛ⟨q,qx,key⟩ := ready n nw D sp U ux T tv
+  haveₛ⟨t,tx,pair⟩ := cl.1.pair_l k ux qx
+  haveₛ⟨s,sb,W,lw,tw⟩ := (ja_limit_l K lim lx t).mp tx
   have wx := ja_value_mem_l K sb lw lx
   have tr := ja_value_trans_l K lw
   obtain ⟨uw,qw⟩ := pair.mem_l M tr tw
-  obtain_dep ⟨G,cut⟩ := ra_cut_exists_l k H W
+  haveₛ⟨G,cut⟩ := ra_cut_exists_l k H W
   have test := key W tr (ja_value_closed_l K (lim.1.mem sb) lw).1 (ja_value_trans_l K lx W wx) qw G cut
-  obtain_dep ⟨W',wy,ww⟩ := map.inject.1.2.2 W wx
-  obtain_dep ⟨G',_,gg⟩ := map.inject.1.2.2 G (cl.2 _ wx _ cut)
+  haveₛ⟨W',wy,ww⟩ := map.inject.1.2.2 W wx
+  haveₛ⟨G',_,gg⟩ := map.inject.1.2.2 G (cl.2 _ wx _ cut)
   have check : Eg_decide_d n' D' U' T' W' G' := by
     transferₛ from test via map.delta using [nn,dd,uu,tt,ww,gg,k,eg_decide_delta_l] reading eg_decide_sat_l
   have tr' := fin.transitive ww tr

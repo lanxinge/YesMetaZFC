@@ -9,6 +9,7 @@ import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在实际极限秩层内运行原规范解码器
 
@@ -61,9 +62,9 @@ theoremₛ sc_num_local_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (Z ω a z)
   constructor
   · exact fun ⟨ha, hz, h⟩ => (read ha hz).mp h
   · intro h
-    obtain_dep ⟨C, code⟩ := scode_exists_l I hZF hω
+    haveₛ⟨C, code⟩ := scode_exists_l I hZF hω
     have data := h
-    obtain_dep ⟨n, F, k, _, _, hf, _⟩ := data
+    haveₛ⟨n, F, k, _, _, hf, _⟩ := data
     have ha := trans C (fillₛ scode_rank_mem_l via []) (a.eval ρ)
       ((code (a.eval ρ)).mpr ⟨n, F, k, hf⟩)
     have hz := trans (ω.eval ρ) hωZ (z.eval ρ) (sc_num_natural_l I hZF hω h)
@@ -120,7 +121,7 @@ theoremₛ rt_sc_flat_l (z G n r : (N).Domain) :
     exact ⟨a.val, F.val, (num _ a z hω).mp ha, (syn _ a n F r).mp hf,
       by balance [Iff.mp, rt_sx_program_l]⟩
   · rintro ⟨a, F, ha, hf, code⟩
-    obtain_dep ⟨C, hc⟩ := scode_exists_l I hZF hω
+    haveₛ⟨C, hc⟩ := scode_exists_l I hZF hω
     haveₛ hC := scode_rank_mem_l via []
     have hA := T C hC a ((hc a).mpr ⟨n.val, F, r.val, hf⟩)
     let a' : (N).Domain := ⟨a, hA⟩
@@ -187,8 +188,8 @@ private theoremₛ sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f}
   have ht := v_transitive_l Q hY
   have ct := v_transitive_l Q hC
   haveₛ hwC := ZF.v_ordinal_mem_l via []
-  obtain_dep ⟨e, _, heω⟩ := hω.1.1
-  obtain_dep ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, by balance [ZF.v_ordinal_mem_l, hων]⟩
+  haveₛ⟨e, _, heω⟩ := hω.1.1
+  haveₛ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, by balance [ZF.v_ordinal_mem_l, hων]⟩
   have decode (G n r : (N).Domain) (hG : M.mem G.val C.val) (hn : M.mem n.val C.val) (hr : M.mem r.val C.val) :
       Formula.satisfies (((ρ.push G).push n).push r) (sc_flat_local_m (.bound 6) (.bound 7) (.bound 4) (.bound 2) (.bound 1) .newest) ↔
         Sc_flat_d Q K ω z.val G.val n.val r.val :=
@@ -200,14 +201,14 @@ private theoremₛ sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f}
   simp only [schema_read, sc_lower_s, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff]
   constructor
   · rintro ⟨_, G, hG, n, hn, r, hr, code, truth⟩
-    obtain_dep ⟨a, F, num, form, recode⟩ := (decode G n r hG hn hr).mp code
+    haveₛ⟨a, F, num, form, recode⟩ := (decode G n r hG hn hr).mp code
     obtainₛ v from (K).total G.val r.val
     have flat : Sformula_d K ω v n.val G.val r.val := ⟨hv, recode.program_l Q K form.2.1, form.2.2⟩
     exact ⟨a, num, (recode.satisfies_l Q K hZF hm model form hv hf hg agree).mpr ((read G n r flat).mp truth)⟩
   · rintro ⟨a, num, truth⟩
     have data := num
-    obtain_dep ⟨n, F, r, _, _, form, _⟩ := data
-    obtain_dep ⟨G, recode⟩ := sx_program_exists_l Q K hZF hω form.2.1
+    haveₛ⟨n, F, r, _, _, form, _⟩ := data
+    haveₛ⟨G, recode⟩ := sx_program_exists_l Q K hZF hω form.2.1
     have hn := ct ω hwC n form.2.1.1
     have hr := ct n hn r form.2.2
     haveₛ hG := fp_program_mem_l via [hC, recode.program_l Q K form.2.1]
@@ -308,7 +309,7 @@ private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
   let ρ : Env N 7 := (⟨Fin.cases δ (Fin.cases h (Fin.cases n (Fin.cases B
     (Fin.cases A (fun _ => ⟨ω, hωY⟩))))), fun _ => h⟩ : Env N 6).push p
   have trans := v_transitive_l Q hZ
-  obtain_dep ⟨z₀, b₀, e₀, r₀, f₀, code, hz₀, hb₀, dom, assign, fill, fn, query⟩ :=
+  haveₛ⟨z₀, b₀, e₀, r₀, f₀, code, hz₀, hb₀, dom, assign, fill, fn, query⟩ :=
     pool.realize_l hZF hω (c := c) hn tuple point constants hp
   have he₀ := (code.mem_l M trans hpZ).2
   have ff := fn0_function_l (ZF.modelsKP hZF) fn
@@ -333,7 +334,7 @@ private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
     Definitional.Term.eval_weaken]
   constructor
   · rintro ⟨z, hz, b, hb, e, he, pair, hd, g, hg, mat, truth⟩
-    obtain_dep ⟨ez, ee⟩ := (Q).injective ((cp z b e).mp pair) code
+    haveₛ⟨ez, ee⟩ := (Q).injective ((cp z b e).mp pair) code
     have hd' := (domain z b e).mp hd
     rw [ee] at hd'
     have eb := (tf_dom_unique_l hZF.1 (hω.transitive (ZF.modelsKP hZF)) trans he₀ hb hb₀ dom).mp hd'
@@ -345,7 +346,7 @@ private theoremₛ tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ}
     balance [query.mpr]
   · intro truth
     -- 只把重编码后的完整赋值送入 Y；原 r₀、f₀ 仍留在背景中。
-    obtain_dep ⟨g, hg, fg⟩ := fn_recode_l Q K hZF ff
+    haveₛ⟨g, hg, fg⟩ := fn_recode_l Q K hZF ff
     have nat : M.MemberSubset ω A.val := fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i hi)
     have hG := v_subset_mem_l Q hW A.property (fillₛ fp_function_rank_l via [])
     let z : (N).Domain := ⟨z₀, T ω hωY z₀ hz₀⟩

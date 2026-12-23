@@ -20,7 +20,7 @@ theoremₛ il_weak_ns_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have empty : ∃ t, Name_d M Q t := by
     letₛ t := ⟪∅[M]⟫
     exact ⟨t, name_empty_l M (KP.exists_pair kp) Q t ht⟩
-  obtain_dep ⟨a₀, P, h₀, hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
+  haveₛ⟨a₀, P, h₀, hP⟩ := il_weak_ground_power_l kp sep power wf O g pu A
   have eq : a₀ = a := Subtype.ext (h₀.trans ha.symm)
   exact ns_ideal_of_power_l (val_separation_l kp sep wf (ground_setlike_l M) empty O g) (eq ▸ hP)
 
@@ -46,10 +46,10 @@ theoremₛ il_ns_image_l {E F : Structure.{u}}
   intro X
   constructor
   · intro h
-    obtain_dep ⟨Y, hY, rfl⟩ := (kf J X).mp h
+    haveₛ⟨Y, hY, rfl⟩ := (kf J X).mp h
     balance [same]
   · intro h
-    obtain_dep ⟨Y, rfl⟩ := cover X ((big X).mp h).1
+    haveₛ⟨Y, rfl⟩ := cover X ((big X).mp h).1
     balance [mem.mpr]
 
 end YesMetaZFC.SetTheory.Ideal

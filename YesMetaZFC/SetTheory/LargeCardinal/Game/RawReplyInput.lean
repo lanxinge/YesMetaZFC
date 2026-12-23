@@ -88,13 +88,13 @@ theoremₛ Tg_raw_reply_transport_d.input_l
   have fx := cx.finite_l mx.2.1 hX.1
   have fy := cy.finite_l my.2.1 hY.1
   have iw : Rd_entry_d wx (ε.bound 0).val j := hw ▸ transport.links 0
-  obtain_dep ⟨η',C',iη,iC,current⟩ := fillₛ cx.map_l via []
+  haveₛ⟨η',C',iη,iC,current⟩ := cx.map_l via []
   let Cp : Zn.Domain := ⟨C',current.member⟩
   let ηp : Zn.Domain := ⟨η',current.height⟩
   have fz := current.finite_l mt.2.1 hZ.1
   let ne : Nonempty {z : Zn.Domain // Zn.mem z Cp} := ⟨⟨ε.bound 0,fz.omega_mem⟩⟩
-  obtain_dep ⟨r,record,tuple⟩ := fillₛ rf_record_save_l via [hX.1, tg_issued0_closed_l, fx.transitive, fx.pair, issued]
-  obtain_dep ⟨_,ι',_,points,_,_,issued'⟩ := embed.record_image_l I hZF hΩ mx mt hZ.1 Cp iC fz.transitive ne
+  haveₛ⟨r,record,tuple⟩ := rf_record_save_l via [hX.1, tg_issued0_closed_l, fx.transitive, fx.pair, issued]
+  haveₛ⟨_,ι',_,points,_,_,issued'⟩ := embed.record_image_l I hZF hΩ mx mt hZ.1 Cp iC fz.transitive ne
     tg_issued0_m tg_issued0_closed_l record tuple
   have rankC := (rr_rank_native_l I mt.2.1 hZ ηp Cp).mp ((rr_rank_truth_l I).mpr current.rank)
   have limitC : Zn.IsLimitOrdinal ηp := (Formula.satisfies_isLimitOrdinal_iff ..).mp
@@ -138,7 +138,7 @@ theoremₛ Tg_raw_reply_transport_d.input_l
   let sourceEnv := Definitional.Env.substitute ρ fields
   have sourceLanguage : Formula.satisfies sourceEnv tg_reply_language0_m := by
     balance [Iff.mp, Formula.satisfies_bind, body.2.2.2.2.2.2.2.2.2.1]
-  obtain_dep ⟨finiteN,limitτ,rankA,constantsA,poolA⟩ :=
+  haveₛ⟨finiteN,limitτ,rankA,constantsA,poolA⟩ :=
     tg_reply_domain_read_l sourceZF sourceRank fy nd sourceEnv (Subtype.ext hwρ) sourceLanguage
   have hτU := KP.v_ordinal_subset_l hY ru (ρ.bound 15).val hτL
   haveₛ iτ := cut .. hτU (transport.values 4)
@@ -150,14 +150,14 @@ theoremₛ Tg_raw_reply_transport_d.input_l
       common.carrier common.injection common.pred (KP.limit0_m .newest)
       (by closedₛ) (KP.limit0_delta_l _) a b (fun _ => iτ)).mp
         ((KP.limit0_sat_l hY _ .newest).mpr limitτ))
-  obtain_dep ⟨z,numbers⟩ := transport.numbers
+  haveₛ⟨z,numbers⟩ := transport.numbers
   have targetOmega : Zn.IsOmega (ε.bound 0) := numbers.omega_l I (ZF.modelsKP hZF) hΩ hZ.1
-  obtain_dep ⟨θ,values,reply,same,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,table,language,queries⟩ :=
+  haveₛ⟨θ,values,reply,same,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,table,language,queries⟩ :=
     tg_answer_input_l targetZF targetOmega rankC limitC fz ne ι' ε issued' (Subtype.ext eqω)
       transport.truth equal hQC transport.arity limitτ'
   let targetEnv : Env (rt_model_l Cp ne) 11 :=
     ⟨fun i => [ι'.bound 0,ι'.bound 1,ι'.bound 27,ι'.bound 28,θ.bound 4,Aq,Uq,Dq,rq,bq,hq].get i,ι'.free⟩
-  obtain_dep ⟨finiteNp,_,rankAp,constantsAp,poolAp⟩ :=
+  haveₛ⟨finiteNp,_,rankAp,constantsAp,poolAp⟩ :=
     tg_reply_domain_read_l targetZF rankC fz ne targetEnv (Subtype.ext eqω) language
   have iω : Rd_entry_d wy (ε.bound 0).val t := transport.values 0
   have in₀ : Rd_entry_d (ρ.bound 24).val.val (ι'.bound 28).val.val t :=

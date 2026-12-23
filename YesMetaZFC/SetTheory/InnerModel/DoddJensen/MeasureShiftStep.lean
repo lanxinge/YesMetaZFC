@@ -19,8 +19,8 @@ include Z in
 private theoremₛ Dj_succ_d.representative_l {b Y V b' Y' V' g y}
     (n : Dj_succ_d b Y V b' Y' V' g) (hy : M.mem y Y') :
     ∃ H, M.mem H Y ∧ Fn0_d b Y H ∧ ∀ p F, Dj_succ_rep_d b Y V Y' p F → Dj_real_rep_d p F H y := by
-  obtain_dep ⟨_, _, _, _, _, _, _, raw, iso, _⟩ := n
-  obtain_dep ⟨H, hG, rep⟩ := dj_real_rep_exists_l Z ((rp_model0_iff_l k).mp raw.2.2.2).map iso hy
+  haveₛ⟨_, _, _, _, _, _, _, raw, iso, _⟩ := n
+  haveₛ⟨H, hG, rep⟩ := dj_real_rep_exists_l Z ((rp_model0_iff_l k).mp raw.2.2.2).map iso hy
   obtain ⟨hY, fn⟩ := (raw.2.2.1 H).mp hG
   refine ⟨H, hY, fn, ?_⟩
   rintro p F ⟨_, _, _, _, _, raw', iso'⟩
@@ -37,14 +37,14 @@ theoremₛ function_l {F H} (p : Dj_shift_d Z γ a X U b Y V f)
     (ux : M.MemberSubset U X) (vy : M.MemberSubset V Y)
     (fh : Rd_entry_d F H f) (fn : Fn0_d b Y H) : Fn0_d a X F := by
   have j := (ra_fin_map_iff_l k).mp p.1
-  obtain_dep ⟨_, _, lx⟩ := x.level
-  obtain_dep ⟨_, _, ly⟩ := y.level
+  haveₛ⟨_, _, lx⟩ := x.level
+  haveₛ⟨_, _, ly⟩ := y.level
   have tx := ja_value_trans_l K₀ lx
   have ty := ja_value_trans_l K₀ ly
-  obtain_dep ⟨c, R, sx⟩ := spred_exists_l I Z ⟨a, x.index⟩ ux
-  obtain_dep ⟨d, S, sy⟩ := spred_exists_l I Z ⟨b, y.index⟩ vy
+  haveₛ⟨c, R, sx⟩ := spred_exists_l I Z ⟨a, x.index⟩ ux
+  haveₛ⟨d, S, sy⟩ := spred_exists_l I Z ⟨b, y.index⟩ vy
   have m := j.s0_l Z x.level (x.level.closed_l K₀) ty sx sy
-  obtain_dep ⟨T, xt, tt, ft⟩ := ja_transitive_enclosure_l Z lx (j.inject.1.input_mem_of_pairMember fh)
+  haveₛ⟨T, xt, tt, ft⟩ := ja_transitive_enclosure_l Z lx (j.inject.1.input_mem_of_pairMember fh)
   chaseₛ [j.inject] at T as ⟨D, _, td⟩
   have short := fn.retarget_l (C := D) fun _ _ uv =>
     (rd_entry_transitive_l (j.transitive td tt) ((j.member fh td).mp ft) uv).2
@@ -61,42 +61,42 @@ theoremₛ lift_l .. (sy : Dj_stage_d b Y V) (vy)
     ∃ H, M.mem H Y ∧ ∀ a X U f a' X' U' g, Dj_stage_d a X U → M.MemberSubset U X →
       Dj_shift_d Z γ a X U b Y V f → (∃ F, Rd_entry_d F H f) → Dj_succ_d a X U a' X' U' g →
       ∃ q, Dj_shift_d Z γ a' X' U' b' Y' V' q ∧ ∃ x, Rd_entry_d x y q := by
-  obtain_dep ⟨H, hy₀, hn, rep⟩ := ny.representative_l Z hy
+  haveₛ⟨H, hy₀, hn, rep⟩ := ny.representative_l Z hy
   refine ⟨H, hy₀, ?_⟩
   rintro a X U f a' X' U' g sx ux p ⟨F, fh⟩ nx
   haveₛ fn := p.function_l via []
   have j := (ra_fin_map_iff_l k).mp p.1
-  obtain_dep ⟨_, _, ly⟩ := sy.level
-  obtain_dep ⟨c, R, mx⟩ := spred_exists_l I Z ⟨a, sx.index⟩ ux
-  obtain_dep ⟨d, S, my⟩ := spred_exists_l I Z ⟨b, sy.index⟩ vy
+  haveₛ⟨_, _, ly⟩ := sy.level
+  haveₛ⟨c, R, mx⟩ := spred_exists_l I Z ⟨a, sx.index⟩ ux
+  haveₛ⟨d, S, my⟩ := spred_exists_l I Z ⟨b, sy.index⟩ vy
   have cx : Dj_stage_model_d I X U c U R := ⟨⟨fun x hx => ⟨ux x hx, hx⟩, fun _ _ hx => hx⟩, mx⟩
   have cy : Dj_stage_model_d I Y V d V S := ⟨⟨fun x hx => ⟨vy x hx, hx⟩, fun _ _ hx => hx⟩, my⟩
   have m := j.s0_l Z sx.level (sx.level.closed_l K₀) (ja_value_trans_l K₀ ly) mx my
-  obtain_dep ⟨sx', aa, fix, _, _, _, _, c', R', _, mx', _⟩ := dj_succ_stage_l Z sx nx
-  obtain_dep ⟨sy', _, _, _, _, _, _, d', S', _, my', _⟩ := dj_succ_stage_l Z sy ny
-  obtain_dep ⟨q, q₀, ab, square, code⟩ := fillₛ Dj_succ_d.copy_l via [m, p.2.2.1]
-  obtain_dep ⟨_, _, lx'⟩ := sx'.level
-  obtain_dep ⟨_, _, ly'⟩ := sy'.level
+  haveₛ⟨sx', aa, fix, _, _, _, _, c', R', _, mx', _⟩ := dj_succ_stage_l Z sx nx
+  haveₛ⟨sy', _, _, _, _, _, _, d', S', _, my', _⟩ := dj_succ_stage_l Z sy ny
+  haveₛ⟨q, q₀, ab, square, code⟩ := Dj_succ_d.copy_l via [m, p.2.2.1]
+  haveₛ⟨_, _, lx'⟩ := sx'.level
+  haveₛ⟨_, _, ly'⟩ := sy'.level
   have sub : M.MemberSubset γ a' := fun i hi => sx'.ordinal.transitive a aa i (p.2.2.2.1 i hi)
   refine ⟨q, ⟨(ra_fin_map_iff_l k).mpr (q₀.fin_map_l k mx' my' (ja_value_trans_l K₀ lx')
     (ja_value_trans_l K₀ ly')), ?_, ab, sub, qh.2.2.2.2.1, fun i hi =>
       square i i i i (p.2.2.2.2.2 i hi) (fix i (p.2.2.2.1 i hi)) (qh.2.2.2.2.2 i hi)⟩, ?_⟩
-  · obtain_dep ⟨l, pl, leg⟩ := p.comp_l Z sx.level qh
+  · haveₛ⟨l, pl, leg⟩ := p.comp_l Z sx.level qh
     intro r hr
-    obtain_dep ⟨u, w, uw, rw⟩ := pl.2.1 r hr
+    haveₛ⟨u, w, uw, rw⟩ := pl.2.1 r hr
     have uX := pl.1.1.1.input_mem_of_pairMember uw
-    obtain_dep ⟨v, vY, uv⟩ := j.inject.1.2.2 u uX
-    obtain_dep ⟨w', _, vw⟩ := qh.1.1.1.2.2 v vY
+    haveₛ⟨v, vY, uv⟩ := j.inject.1.2.2 u uX
+    haveₛ⟨w', _, vw⟩ := qh.1.1.1.2.2 v vY
     obtain rfl := pl.1.1.1.1.2 u w w' uw (leg u v w' uv vw)
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, ng, _⟩ := nx
-    obtain_dep ⟨u', _, uu⟩ := ng.2.1 u uX
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, ng, _⟩ := nx
+    haveₛ⟨u', _, uu⟩ := ng.2.1 u uX
     balance via []
-  · obtain_dep ⟨p₀, F₀, p₁, F₁, src, dst, _, eq⟩ := code
-    obtain_dep ⟨_, _, G, _, _, raw, iso⟩ := src
+  · haveₛ⟨p₀, F₀, p₁, F₁, src, dst, _, eq⟩ := code
+    haveₛ⟨_, _, G, _, _, raw, iso⟩ := src
     have fg := (raw.2.2.1 F).mpr ⟨j.inject.1.input_mem_of_pairMember fh, fn⟩
     have proj := ((rp_model0_iff_l k).mp raw.2.2.2).map.projection
-    obtain_dep ⟨t, ht, ft⟩ := proj.2.2 F fg
-    obtain_dep ⟨x, _, tx⟩ := iso.function.2.1 t ht
+    haveₛ⟨t, ht, ft⟩ := proj.2.2 F fg
+    haveₛ⟨x, _, tx⟩ := iso.function.2.1 t ht
     exact ⟨x, (eq x y).mpr ⟨F, H, ⟨t, ft, tx⟩, fh, rep p₁ F₁ dst⟩⟩
 
 end Dj_shift_d

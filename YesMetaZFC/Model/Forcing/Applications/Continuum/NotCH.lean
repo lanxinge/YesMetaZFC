@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Add
 import YesMetaZFC.SetTheory.Continuum
 import YesMetaZFC.Model.SetTheory.CountableGround
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # ZFC＋¬CH 的参数化 Cohen 扩张
 
@@ -27,7 +28,7 @@ theoremₛ cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let E := extension_l M hZF B R B U
-  obtain_dep ⟨hE, b, hb, e, hi, he, hv, hωE, hpres, A, H, hA, hH, _⟩ := h
+  haveₛ⟨hE, b, hb, e, hi, he, hv, hωE, hpres, A, H, hA, hH, _⟩ := h
   let hEZF := ZFC.models_zf_l hE
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hEZF))
   letₛ f := ⟪idₛ(ω)⟫ using I
@@ -63,7 +64,7 @@ theoremₛ not_ch_forcing_l (M : SetTheory.Structure.{u}) (hZFC) :
   letₛ ω := ⟪ωₛ[M]⟫
   obtainₛ κ from ZF.exists_hartogsNumber hZF I ω
   obtainₛ ν from ZF.exists_hartogsNumber hZF I κ
-  obtain_dep ⟨ω', B, R, hω', O, hp, hc, h⟩ := cohen_forcing_l M hZFC ν
+  haveₛ⟨ω', B, R, hω', O, hp, hc, h⟩ := cohen_forcing_l M hZFC ν
   have hωeq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
   exact ⟨B, R, O, hp, fun U hU => cohen_not_ch_l O hZFC hU hω hκ
@@ -74,14 +75,14 @@ theoremₛ not_ch_extension_l (M hZFC)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ B R U, Cond_order_d M B R B ∧ Generic_d M B R B U ∧
       (extension_l M (ZFC.models_zf_l hZFC) B R B U).Models (ZFC_not_CH kpair_convention_l) := by
-  obtain_dep ⟨B, R, O, ⟨p, hp, hn⟩, h⟩ := not_ch_forcing_l M hZFC
-  obtain_dep ⟨U, hU, _⟩ := internal_generic_l O e he hp hn
+  haveₛ⟨B, R, O, ⟨p, hp, hn⟩, h⟩ := not_ch_forcing_l M hZFC
+  haveₛ⟨U, hU, _⟩ := internal_generic_l O e he hp hn
   exact_pack ⟨B, R, U, O, hU, h U hU⟩
 
 /-- 实际 ZFC＋¬CH 模型；地模型实例由现有可数初等子模型构造提供。 -/
 theoremₛ not_ch_model_l : ∃ N : SetTheory.Structure.{1}, N.Models (ZFC_not_CH kpair_convention_l) := by
-  obtain_dep ⟨M, hZFC, _, e, he⟩ := countable_ground_l
-  obtain_dep ⟨B, R, U, _, _, hN⟩ := not_ch_extension_l M hZFC e he
+  haveₛ⟨M, hZFC, _, e, he⟩ := countable_ground_l
+  haveₛ⟨B, R, U, _, _, hN⟩ := not_ch_extension_l M hZFC e he
   balance [extension_l, ZFC.models_zf_l]
 
 end YesMetaZFC.Model.Forcing.Internal

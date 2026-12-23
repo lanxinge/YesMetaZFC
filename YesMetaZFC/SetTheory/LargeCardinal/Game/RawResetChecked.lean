@@ -95,7 +95,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   have ground := sourceZc.native_l I hZF tree.omega
   have native := ZFC.models_zf_l ground
   have hN := ZF.modelsKP native
-  obtain_dep ⟨nc,ι,eq,issued,
+  haveₛ⟨nc,ι,eq,issued,
     _,_,ρ,_,_,round,links,eκ,_,lengthZero,shortZero,labelZero,graphZero,treeEq,_,growth,
     L,W,r₁,saved,code,cofinal,above,
     X,K,R₁,F,c₁,d₁,Y,S,j₁,κ₁,U₁,D₁,u₁,data,
@@ -103,12 +103,12 @@ theoremₛ Tg_raw_request_d.reset_checked_l
     _,_,_,_,payload,_,
     θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,next,extension,node,pad,identity,noMove,root₁,same,
     θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂,_⟩ :=
-    (fillₛ request.reset_factory_l via [])
+    request.reset_factory_l via []
   have hw : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have empty' : ι.bound 23 = ι.bound 1 := Subtype.ext (Subtype.ext
     ((eq 23).trans (empty.trans (eq 1).symm)))
   -- 一次解包同时固定共同图、完整池、目标上下文和两份实际原记录。
-  obtain_dep ⟨l,Vc,Dc,t,common,Pκ,rankP,high,square,_,Bp,t₀,_,_,pool,restrict,_,_,predPool,
+  haveₛ⟨l,Vc,Dc,t,common,Pκ,rankP,high,square,_,Bp,t₀,_,_,pool,restrict,_,_,predPool,
       mp,target,embed,rootMap,rootGraph,w₂,η₂,C₂,z₂,iw,iη,iC,numbers,pointω,current,nd,ι₂,ε₂,
       points,issued₂,eqω,ordinal,boundκ,_,member,_,_,reply,sameReply,label,domain,type,
       finiteL,finiteNp,pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queries⟩ :=
@@ -121,10 +121,10 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   have fs := request.context.finite_l mn.2.1 hN.1
   have fp := current.finite_l mp.2.1 hP.1
   have h₀ := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF tree.omega))
-  obtain_dep ⟨γ,Vγ,tγ,slice,omegaSlice,lower⟩ := request.slice
+  haveₛ⟨γ,Vγ,tγ,slice,omegaSlice,lower⟩ := request.slice
   have below x (hx : Rd_entry_d x γ R) : Rd_entry_d x (ρ.bound 21).val.val R :=
     Eq.mpr (congrArg (fun y => Rd_entry_d x y R) (eκ.trans (eq 24))) (lower x hx)
-  obtain_dep ⟨γ₂,Vγ₂,tγ₂,_,iVγ,_,slice₂,_,lower₂,roots,a₂,B,fA,iA,_,range,bij,restriction⟩ :=
+  haveₛ⟨γ₂,Vγ₂,tγ₂,_,iVγ,_,slice₂,_,lower₂,roots,a₂,B,fA,iA,_,range,bij,restriction⟩ :=
     Tg_root_slice_d.reset_l hZF cut h₀ slice common mn mp hN hP (ρ.bound 21).val Pκ rankP high
       (fun x hx y => square x y hx) below right.1.1 rootMap.1.1.1 rootGraph iC boundκ ordinal request.alphabet
   have rootComp : It_comp_d q j₂ q₂ := by chaseₛ
@@ -195,10 +195,10 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   -- 原轮号由两份实际数字图保持，故档案索引没有重新选择。
   have digits := (request.numbers.omega_map_l I hZF tree.omega mn mp embed sourceZc.ext target.ext numbers).2
   have indexPoint : Rd_entry_d k (ι₂.bound 19).val.val z₂ := by
-    obtain_dep ⟨n',_,nn'⟩ := numbers.injection.1.2.2 k request.finite
+    haveₛ⟨n',_,nn'⟩ := numbers.injection.1.2.2 k request.finite
     have ni := digits k (v 19) n' request.index nn'
     exact embed.1.1.1.2 (v 19) n' _ ni (oldPoints 19) ▸ nn'
-  obtain_dep ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mp.2.1 hP.1 wn
+  haveₛ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mp.2.1 hP.1 wn
     (ι₂.bound 19).val numbers ((numbers.image _).mpr ⟨k,request.finite,indexPoint⟩)
   have indexEq := numbers.injection.2 k' k (ι₂.bound 19).val.val index.point indexPoint
   have index : Tg_round_index_d I ω z₂ mp.2.1 wn (ι₂.bound 19).val k := indexEq ▸ index
@@ -215,7 +215,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
     (fun x hx y => square x y hx) rootComp trace (ι₂.bound 20).property (fun _ _ hx => hx)
   -- 恒等填充不改变支撑；真实活动只追加本轮保存的 L。
   have levels₁ := extension.levels_pad_l noMove levels
-  obtain_dep ⟨Λ₂,lf₂,levels₂,entries⟩ := fillₛ next.levels_extend_l via []
+  haveₛ⟨Λ₂,lf₂,levels₂,entries⟩ := next.levels_extend_l via []
   let frame : Tg_raw_archive_frame_d M.Domain := ⟨o,θ,Q₂,G₂,Λ₂⟩
   let row : Tg_raw_archive_row_d M.Domain := ⟨m,d,N,R,w,η,C,L.val,W.val,r₁,q₁⟩
   have rowLink : row.link_d frame := ⟨succ.predecessor_mem,extension₂.2.2.1 m d node,

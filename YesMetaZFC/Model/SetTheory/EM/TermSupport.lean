@@ -21,8 +21,8 @@ theoremₛ Et_flat_d.support_l (z : M.Models ZF)
       ∀ i, M.mem i A ↔ ∃ x j, Rd_entry_d i x e ∧ Rd_entry_d j x s := by
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨l,lT,s,hs,pair⟩ := (terms.domain t).mp ht
-  obtain_dep ⟨n,hn,fn⟩ := (terms.params s).mp hs
+  haveₛ⟨l,lT,s,hs,pair⟩ := (terms.domain t).mp ht
+  haveₛ⟨n,hn,fn⟩ := (terms.params s).mp hs
   obtainₛ Y, range := ⟪ranₛ(s)⟫
   have sy : M.IsSetFunctionFromTo I s n Y :=
     ⟨fn.1,fn.2.1,fun i hi => (fn.2.2 i hi).imp fun x hx => ⟨(range x).mpr ⟨i,hx.2⟩,hx.2⟩⟩
@@ -43,11 +43,11 @@ theoremₛ Et_flat_d.support_l (z : M.Models ZF)
     refine ⟨⟨fg.1,fg.2.1,?_⟩,?_⟩
     · chaseₛ
     · chaseₛ
-  obtain_dep ⟨n',hn',f',bound⟩ := yFinite
+  haveₛ⟨n',hn',f',bound⟩ := yFinite
   have finite : Finite_d I ω A := ⟨n',hn',ZF.exists_compositionInjection z I gY bound⟩
   by_cases ne : ∃ x, M.mem x A
-  · obtain_dep ⟨i,hi,max⟩ := ZF.finite_max_l I z hw lim.1 finite sub ne
-    obtain_dep ⟨β,hβ,iβ⟩ := lim.2.2 i (sub i hi)
+  · haveₛ⟨i,hi,max⟩ := ZF.finite_max_l I z hw lim.1 finite sub ne
+    haveₛ⟨β,hβ,iβ⟩ := lim.2.2 i (sub i hi)
     exact_pack ⟨l,s,A,β,pair,hβ,finite,fun j hj => (max j hj).elim
       (fun ji => (lim.1.mem hβ).transitive i iβ j ji) (fun eq => eq.symm ▸ iβ),support⟩
   · obtainₛ β from lim.2.1
@@ -68,7 +68,7 @@ theoremₛ Et_quotient_d.support_l (z)
   have ht := (quotient.classes.function.bound_l ta).1
   chaseₛ [terms.graph] at t as ⟨y,_,ty⟩
   have eq := (fn0_function_l k quotient.values).1.2 a y x (quotient.commute t a y ta ty) ax
-  obtain_dep ⟨l,s,A,β,code,hβ,finite,bound,support⟩ := fillₛ terms.support_l via []
+  haveₛ⟨l,s,A,β,code,hβ,finite,bound,support⟩ := terms.support_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Internal

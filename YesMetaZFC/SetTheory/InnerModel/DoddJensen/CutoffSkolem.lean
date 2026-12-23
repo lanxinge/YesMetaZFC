@@ -26,11 +26,11 @@ theoremₛ core_l {p} (py : M.mem p Y) :
     ∃ H T W j d u, Ra_c1_d k ω V b Y κ p H T W j d ∧ M.mem d b ∧ Ja_value_d V d T ∧
       Ra_cut_d V T W ∧ Rd_entry_d κ κ j ∧ Rd_entry_d u p j ∧ Ra_generated_d k ω W T κ u := by
   have ly := cut.level_l C
-  obtain_dep ⟨A, H, T, W, j, d, u, tr, core, fixed, up, lt, trace, it, gen⟩ :=
+  haveₛ⟨A, H, T, W, j, d, u, tr, core, fixed, up, lt, trace, it, gen⟩ :=
     cut.iterable.critical_core_l Z hw cut.limit.1 ly py
   have vv : Ra_cut_d V Y V := ⟨fun x xv => ⟨(cut.trace.1 x xv).1, xv⟩, fun _ _ xv => xv⟩
   obtain rfl := ra_cut_unique_l Z.1 vv tr
-  obtain_dep ⟨x, xv, miss⟩ := cut.escape T (it.critical_small_l C hw wk gen)
+  haveₛ⟨x, xv, miss⟩ := cut.escape T (it.critical_small_l C hw wk gen)
   have db : M.mem d b := by
     rcases KP.ordinal_trichotomy_l k core.level.1 cut.limit.1 with eq | lt' | gt
     · exact (miss (ja_value_unique_l K ly (eq ▸ lt) ▸ (cut.trace.1 x xv).1)).elim
@@ -47,12 +47,12 @@ theoremₛ generated_l {x} (xy : M.mem x Y) :
   have ly := cut.level_l C
   have cl := ja_value_closed_l K cut.limit.1 ly
   have ty := ja_value_trans_l K ly
-  obtain_dep ⟨c, cb, B, lb, xb⟩ := (ja_limit_l K cut.limit cut.layer x).mp xy
-  obtain_dep ⟨p, pv, miss⟩ := cut.escape B (cut.before c cb B lb)
+  haveₛ⟨c, cb, B, lb, xb⟩ := (ja_limit_l K cut.limit cut.layer x).mp xy
+  haveₛ⟨p, pv, miss⟩ := cut.escape B (cut.before c cb B lb)
   have py := (cut.trace.1 p pv).1
-  obtain_dep ⟨H, T, W, j, d, u, core, db, lt, trace, fixed, up, R, a, L, S, tr, oa, order, seed, hull⟩ :=
+  haveₛ⟨H, T, W, j, d, u, core, db, lt, trace, fixed, up, R, a, L, S, tr, oa, order, seed, hull⟩ :=
     cut.core_l C hw wk py
-  obtain_dep ⟨_, _, _, _, s, t, f⟩ := core.embedding
+  haveₛ⟨_, _, _, _, s, t, f⟩ := core.embedding
   have ww : Ra_cut_d W T W := ⟨fun z hz => ⟨s.2.1 z hz, hz⟩, fun _ _ hz => hz⟩
   obtain rfl := ra_cut_unique_l Z.1 ww tr
   have tt := ja_value_trans_l K lt

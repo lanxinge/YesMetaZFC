@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.Order.JoinOrder
 import YesMetaZFC.SetTheory.InnerModel.Recursion.LocalExtend
 import YesMetaZFC.SetTheory.InnerModel.Order.History
 import YesMetaZFC.SetTheory.InnerModel.Recursion.LocalRestrict
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_OperatorInsert
 /-! # 后继历史对递归算子见证的有限更新
@@ -41,26 +42,26 @@ theoremₛ rw_op_insert_in_l (hKP : M.Models KP) {C T F G r a p q U R V S}
     (hu : M.TransitiveSet U) (ho : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hb : Rw_bound_d U R)
     (hs : Rw_successor_d U R V S) (hr : KPair_d M r a p)
     (hg : ∀ z, M.mem z G ↔ M.mem z F ∨ z = r) : Si_cert_d C rw_op_s ρ G q := by
-  obtain_dep ⟨X, Y, D, E, U', R', hX, hY, hD, hE, hU, hR, hx, hd, he, hDU, hER, hp', hw⟩ := h
-  obtain_dep ⟨hUeq, hReq⟩ := kpair_injective_l M hp' hp
+  haveₛ⟨X, Y, D, E, U', R', hX, hY, hD, hE, hU, hR, hx, hd, he, hDU, hER, hp', hw⟩ := h
+  haveₛ⟨hUeq, hReq⟩ := kpair_injective_l M hp' hp
   subst U'; subst R'
   have inT x hx : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem x B := ⟨T, hTC, ht, hx⟩
   have hpe := rd_fun_enclosed_l hKP hC (inT U hU) (inT R hR) (inT U hU) (rd_opair_value_l hKP.1 hp)
   have hstep : Rw_state_d p q := (rw_state_pair_l hKP.1 hp hq).mpr hs
-  obtain_dep ⟨W, hWC, hwt, hqW, hwq⟩ := fillₛ rw_state_in_l via [hc T hTC U hU, inT R hR, ρ]
+  haveₛ⟨W, hWC, hwt, hqW, hwq⟩ := rw_state_in_l via [hc T hTC U hU, inT R hR, ρ]
   haveₛ coords := po_pair_bound_l via []
   have inW x hx : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem x B := ⟨W, hWC, hwt, hx⟩
   have memC x (hx : ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem x B) : M.mem x C :=
     hx.elim fun B h => hc B h.1 x h.2.2
-  obtain_dep ⟨X', _, hx'⟩ := rd_insert_closed_l hKP hC (hc T hTC X hX) (memC p hpe)
-  obtain_dep ⟨Y', _, hy'⟩ := rd_insert_closed_l hKP hC (hc T hTC Y hY) (hc W hWC q hqW)
-  obtain_dep ⟨D', _, hd'⟩ := rd_insert_closed_l hKP hC (hc T hTC D hD) (hc W hWC V coords.1)
-  obtain_dep ⟨E', _, he'⟩ := rd_insert_closed_l hKP hC (hc T hTC E hE) (hc W hWC S coords.2)
+  haveₛ⟨X', _, hx'⟩ := rd_insert_closed_l hKP hC (hc T hTC X hX) (memC p hpe)
+  haveₛ⟨Y', _, hy'⟩ := rd_insert_closed_l hKP hC (hc T hTC Y hY) (hc W hWC q hqW)
+  haveₛ⟨D', _, hd'⟩ := rd_insert_closed_l hKP hC (hc T hTC D hD) (hc W hWC V coords.1)
+  haveₛ⟨E', _, he'⟩ := rd_insert_closed_l hKP hC (hc T hTC E hE) (hc W hWC S coords.2)
   haveₛ hXe := rd_insert_enclosed_l via [inT X hX]
   haveₛ hYe := rd_insert_enclosed_l via [inT Y hY, inW q hqW]
   haveₛ hDe := rd_insert_enclosed_l via [inT D hD, inW V coords.1]
   haveₛ hEe := rd_insert_enclosed_l via [inT E hE, inW S coords.2]
-  obtain_dep ⟨B, hBC, hbt, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC ht [X', Y', D', E', V, S, W] (by
+  haveₛ⟨B, hBC, hbt, tb, hL⟩ := rd_finite_enclosed_l hKP hC hTC ht [X', Y', D', E', V, S, W] (by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with h | h | h | h | h | h | h
     · exact h ▸ hXe
@@ -80,12 +81,12 @@ theoremₛ rw_op_insert_in_l (hKP : M.Models KP) {C T F G r a p q U R V S}
   · intro z; apply (hx' z).trans
     constructor
     · rintro (hz | hz)
-      · obtain_dep ⟨b, h⟩ := (hx z).mp hz
+      · haveₛ⟨b, h⟩ := (hx z).mp hz
         exact ⟨b, (rd_entry_insert_l hg hr b z).mpr (Or.inl h)⟩
       · subst z; exact ⟨a, (rd_entry_insert_l hg hr a p).mpr (Or.inr ⟨rfl, rfl⟩)⟩
     · rintro ⟨b, h⟩
       exact ((rd_entry_insert_l hg hr b z).mp h).elim (fun h => Or.inl ((hx z).mpr ⟨b, h⟩)) (fun h => Or.inr h.2)
-  · obtain_dep ⟨old, back⟩ := (rw_state_s.image_matrix_l ρ X Y T).mp hw
+  · haveₛ⟨old, back⟩ := (rw_state_s.image_matrix_l ρ X Y T).mp hw
     apply (rw_state_s.image_matrix_l ρ X' Y' B).mpr
     constructor
     · intro x hxX
@@ -118,24 +119,24 @@ theoremₛ js_successor_in_l (hM : M.Models KPi) {C a b p q} (hC : Rd_closed_d C
     Si_cert_d C (rc_value_s rw_op_s) ρ a q := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have hpState := (js_state_env_l ρ b p).mp hp.sound_l
-  obtain_dep ⟨U, R, hpUR⟩ := js_state_pair_l hM hpState
-  obtain_dep ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
+  haveₛ⟨U, R, hpUR⟩ := js_state_pair_l hM hpState
+  haveₛ⟨V, S, hqVS⟩ := js_state_pair_l hM hq
   have hU : Js_value_d b U R := ⟨p, hpState, hpUR⟩
   have hV : Js_value_d a V S := ⟨q, hq, hqVS⟩
   have hb := ha.mem hs.predecessor_mem
   have good := js_coherence_l hM hb hU
-  obtain_dep ⟨T, hTC, _, _, hpMat⟩ := hp
-  obtain_dep ⟨A, F, cert, hbA, hbpF⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ b p T).mp hpMat
+  haveₛ⟨T, hTC, _, _, hpMat⟩ := hp
+  haveₛ⟨A, F, cert, hbA, hbpF⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ b p T).mp hpMat
   have hbT := cert.trans A cert.domain b hbA
   haveₛ haC := rd_succ_closed_l via [hc T hTC b hbT]
   have aA : M.MemberSubset a A := fun x hx => ((hs x).mp hx).elim
     (fun hx => cert.hereditary b hbA x hx) (fun hx => (hKP.1.eq_of_same_members x b hx).symm ▸ hbA)
-  obtain_dep ⟨G, B, hBC, hPrefix, gRes⟩ := fillₛ rc_local_restrict_l via
+  haveₛ⟨G, B, hBC, hPrefix, gRes⟩ := rc_local_restrict_l via
     [ha.transitive, rd_transitive_enclosed_l hKP hC haC ha.transitive]
-  obtain_dep ⟨G₀, hG₀T, g₀, step⟩ := cert.step b hbA
-  obtain_dep ⟨w, hwT, hw⟩ := step p (cert.function.bound_l hbpF).2 hbpF
+  haveₛ⟨G₀, hG₀T, g₀, step⟩ := cert.step b hbA
+  haveₛ⟨w, hwT, hw⟩ := step p (cert.function.bound_l hbpF).2 hbpF
   have old := res0_restriction_l hKP cert.function g₀
-  obtain_dep ⟨r, hr, hrF⟩ := hbpF
+  haveₛ⟨r, hr, hrF⟩ := hbpF
   have root : Rd_entry_d b p F := ⟨r, hr, hrF⟩
   letₛ H := ⟪G₀ ∪ {r}⟫
   have hRes : M.IsRestrictionOf (kp_pair_l hKP) H F a := by

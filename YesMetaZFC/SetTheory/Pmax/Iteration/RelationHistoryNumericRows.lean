@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryCountable
 import YesMetaZFC.SetTheory.CumulativeOmega
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定原根并将其余可数行换为数字载体 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -32,7 +33,7 @@ theoremₛ il_row_numeric_l {ω c X R} (hw : M.IsOmega ω)
   have spec m n : φ.denote ρ m n ↔ ∃ a b, Rd_entry_d a m π ∧ Rd_entry_d b n π ∧ Rd_entry_d a b R := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨d,S,dst,read⟩ := smdl_exists_l I Z φ ρ ⟨y,yY⟩
+  haveₛ⟨d,S,dst,read⟩ := smdl_exists_l I Z φ ρ ⟨y,yY⟩
   refine_pack ⟨d,Y,S,π,small,dst,bij,smap_of_iso_l I Z hw src dst bij (fun a b m n am bn => ?_)⟩
   chaseₛ
 
@@ -91,32 +92,32 @@ theoremₛ Il_numeric_rows_d.model_rank_l {ω α T Q G z E N c ν V}
     (rows : Il_numeric_rows_d I ω α Q z E N) : M.mem N V := by
   obtainₛ P, pow := ⟪𝒫(ω)⟫
   haveₛ pV := v_power_mem_l via []
-  obtain_dep ⟨W,wV,bound⟩ := v_relation_cover_l I rank lim ωV
+  haveₛ⟨W,wV,bound⟩ := v_relation_cover_l I rank lim ωV
   obtainₛ C, product := ⟪P × W⟫ using I
   haveₛ hC := ZF.v_product_mem_l via [rank, product]
   obtainₛ C', ins := ⟪C ∪ {c}⟫
   obtainₛ s, sing := ⟪{c}⟫
   have sV := ZF.v_doubleton_mem_l Z I lim rank cV cV (fun x => (sing x).trans ⟨Or.inl,fun h => h.elim id id⟩)
-  obtain_dep ⟨V₀,vV,cv,sv⟩ := v_joint_bound_l I rank hC sV
+  haveₛ⟨V₀,vV,cv,sv⟩ := v_joint_bound_l I rank hC sV
   have c'V := v_subset_mem_l I rank vV (fun x hx => ((ins x).mp hx).elim (cv x)
     (fun h => sv x ((sing x).mpr h)))
-  obtain_dep ⟨U,uV,aU,cU⟩ := v_joint_bound_l I rank αV c'V
+  haveₛ⟨U,uV,aU,cU⟩ := v_joint_bound_l I rank αV c'V
   refine v_relation_mem_l I rank lim uV (fun p hp => ?_)
-  obtain_dep ⟨i,d,pair⟩ := rows.models.1 p hp
+  haveₛ⟨i,d,pair⟩ := rows.models.1 p hp
   have id : Rd_entry_d i d N := ⟨p,pair,hp⟩
   have iα := (rows.model_domain i).mpr ⟨d,id⟩
-  obtain_dep ⟨q,π,iq,dπ⟩ := (rows.read_model i d).mp id
-  obtain_dep ⟨a,X,R,ia,src⟩ := diag.model_l Z iα
-  obtain_dep ⟨d',Y,S,π',dπ',dst,_,_⟩ := fillₛ rows.read via []
-  obtain_dep ⟨ed,ep⟩ := kpair_injective_l M dπ' dπ
+  haveₛ⟨q,π,iq,dπ⟩ := (rows.read_model i d).mp id
+  haveₛ⟨a,X,R,ia,src⟩ := diag.model_l Z iα
+  haveₛ⟨d',Y,S,π',dπ',dst,_,_⟩ := rows.read via []
+  haveₛ⟨ed,ep⟩ := kpair_injective_l M dπ' dπ
   subst d' π'
-  obtain_dep ⟨atRoot,nonroot⟩ := fillₛ rows.bounds via []
+  haveₛ⟨atRoot,nonroot⟩ := rows.bounds via []
   have dc : M.mem d C' := by
     by_cases eq : i = z
     · balance via [diag]
     · have yω := nonroot eq
       have sW := bound S fun p hp => by
-        obtain_dep ⟨x,y,e⟩ := dst.2.2.1 p hp
+        haveₛ⟨x,y,e⟩ := dst.2.2.1 p hp
         have h := dst.2.2.2 x y ⟨p,e,hp⟩
         exact ⟨x,yω x h.1,y,yω y h.2,e⟩
       exact (ins d).mpr (.inl ((product d).mpr ⟨Y,(pow Y).mpr yω,S,sW,dst.1⟩))
@@ -136,15 +137,15 @@ private theoremₛ il_pack_recode_rows_l {ω α T Q G} (diag : It_diagram_d I ω
     (valid : ∀ i p c X R, φ.denote ρ i p → Rd_entry_d i c Q → Smdl_d I c X R →
       ∃ d Y S π, KPair_d M p d π ∧ Smdl_d I d Y S ∧ M.IsSetBijectionFromTo I π X Y ∧ Smap_d I ω c d X Y π) :
     ∃ E N, Il_recode_rows_d I ω α Q E N ∧ ∀ i p, Rd_entry_d i p E → φ.denote ρ i p := by
-  obtain_dep ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ α total
-  obtain_dep ⟨E,fn,verified⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := α) (Y := W) collect
-  obtain_dep ⟨U,tc⟩ := ZF.tc_exists_l I Z W
+  haveₛ⟨W,collect⟩ := ZF.collection_exists_d Z φ ρ α total
+  haveₛ⟨E,fn,verified⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := α) (Y := W) collect
+  haveₛ⟨U,tc⟩ := ZF.tc_exists_l I Z W
   obtainₛ (point) N, nf, ns := ⟪i ∈ α ↦ d ∈ U | ∃ p π, Rd_entry_d(i, p, E) ∧ KPair_d(p, d, π)⟫ using I
   case value =>
     intro i hi
     chaseₛ [fn] at i as ⟨p,_,ip⟩
-    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z hi
-    obtain_dep ⟨d,_,_,π,dp,_⟩ := fillₛ valid via [verified i p ip]
+    haveₛ⟨c,X,R,ic,src⟩ := diag.model_l Z hi
+    haveₛ⟨d,_,_,π,dp,_⟩ := valid via [verified i p ip]
     refine ⟨d, (dp.mem_l M tc.1 (tc.1 W tc.2.1 p (by chaseₛ))).1, ⟨p,π,ip,dp⟩, ?_⟩
     chaseₛ
   refine ⟨E,N,⟨fn.1,fn.2.1,nf.1,nf.2.1,?_,fun i p c X R ip => valid i p c X R (verified i p ip)⟩,verified⟩
@@ -159,28 +160,28 @@ theoremₛ il_history_numeric_rows_l {ω α T Q G z}
   let φ : BinarySchema 3 := {code := closedₛ set! (p i ω z Q) ⟪⌜il_label_row_m⌝ₚ(ω, z, Q, i, p)⟫}
   have spec i p : φ.denote ρ i p ↔ Il_label_row_d kp ω z Q i p := readₛ il_label_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
-    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
+    haveₛ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     by_cases eq : i = z
-    · obtain_dep ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
-      obtain_dep ⟨p,code⟩ := (I).total c π
+    · haveₛ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
+      haveₛ⟨p,code⟩ := (I).total c π
       have bij : M.IsSetBijectionFromTo I π X X := ⟨em.1,fun y hy => ⟨y,hy,(id y y).mpr ⟨hy,rfl⟩⟩⟩
       exact ⟨p,(spec i p).mpr ⟨c,X,R,c,X,R,π,ic,src,code,src,bij,em,fun _ =>
         ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩,fun h => (h eq).elim⟩⟩
-    · obtain_dep ⟨d,Y,S,π,small,dst,bij,em⟩ := il_row_numeric_l Z hw src (fillₛ size via [])
-      obtain_dep ⟨p,code⟩ := (I).total d π
+    · haveₛ⟨d,Y,S,π,small,dst,bij,em⟩ := il_row_numeric_l Z hw src (fillₛ size via [])
+      haveₛ⟨p,code⟩ := (I).total d π
       exact ⟨p,(spec i p).mpr ⟨c,X,R,d,Y,S,π,ic,src,code,dst,bij,em,fun h => (eq h).elim,fun _ => small⟩⟩
   have row i p c X R (h : φ.denote ρ i p) (ic : Rd_entry_d i c Q) (src : Smdl_d I c X R) :
       ∃ d Y S π, KPair_d M p d π ∧ Smdl_d I d Y S ∧ M.IsSetBijectionFromTo I π X Y ∧ Smap_d I ω c d X Y π ∧
         (i = z → c = d ∧ ∀ x, M.mem x X → Rd_entry_d x x π) ∧ (i ≠ z → M.MemberSubset Y ω) := by
-    obtain_dep ⟨c',X',R',d,Y,S,π,ic',src',tail⟩ := (spec i p).mp h
+    haveₛ⟨c',X',R',d,Y,S,π,ic',src',tail⟩ := (spec i p).mp h
     have eq := diag.model_function.2 i c' c ic' ic
     subst c'
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I src' src
     exact ⟨d,Y,S,π,tail⟩
-  obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
+  haveₛ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
     balance via [])
   refine ⟨E,N,rows,fun i p c X R d Y S π ip ic src hp dst => ?_⟩
-  obtain_dep ⟨d',Y',S',π',hp',ds,_,_,low,high⟩ := fillₛ row via [verified i p ip]
+  haveₛ⟨d',Y',S',π',hp',ds,_,_,low,high⟩ := row via [verified i p ip]
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp' hp
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I ds dst
   balance via []
@@ -194,7 +195,7 @@ theoremₛ il_history_reroot_rows_l {ω α T Q G z c X R d Y S π}
       (∀ i p b σ, Rd_entry_d i p E → KPair_d M p b σ → i ≠ z →
         Rd_entry_d i b Q ∧ ∀ A U, Smdl_d I b A U → ∀ x, M.mem x A → Rd_entry_d x x σ) := by
   classical
-  obtain_dep ⟨r,code⟩ := (I).total d π
+  haveₛ⟨r,code⟩ := (I).total d π
   let ρ : Env M 4 := ⟨fun i => [ω,z,Q,r].get i,fun _ => z⟩
   let φ : BinarySchema 4 := {code := closedₛ set! (p i ω z Q r) ⟪⌜il_reroot_row_m⌝ₚ(ω, z, Q, r, i, p)⟫}
   have spec i p : φ.denote ρ i p ↔ Il_reroot_row_d kp ω z Q r i p := readₛ il_reroot_row_sat_l kp ..
@@ -202,23 +203,23 @@ theoremₛ il_history_reroot_rows_l {ω α T Q G z c X R d Y S π}
     by_cases eq : i = z
     · subst i
       exact ⟨r,(spec z r).mpr ⟨c,X,R,d,Y,S,π,zc,src,code,dst,bij,map,fun _ => rfl,fun h => (h rfl).elim⟩⟩
-    · obtain_dep ⟨b,A,U,ib,model⟩ := diag.model_l Z iα
-      obtain_dep ⟨σ,em,id⟩ := smap_identity_l I Z (X := A) (c := b) hw
-      obtain_dep ⟨p,pack⟩ := (I).total b σ
+    · haveₛ⟨b,A,U,ib,model⟩ := diag.model_l Z iα
+      haveₛ⟨σ,em,id⟩ := smap_identity_l I Z (X := A) (c := b) hw
+      haveₛ⟨p,pack⟩ := (I).total b σ
       have σb : M.IsSetBijectionFromTo I σ A A := ⟨em.1,fun y hy => ⟨y,hy,(id y y).mpr ⟨hy,rfl⟩⟩⟩
       exact ⟨p,(spec i p).mpr ⟨b,A,U,b,A,U,σ,ib,model,pack,model,σb,em,fun eq' => (eq eq').elim,
         fun _ => ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩⟩⟩
-  obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p b A U h ib old => by
-    obtain_dep ⟨b',A',U',a,B,V,σ,ib',old',pack,new,bj,em,_,_⟩ := (spec i p).mp h
+  haveₛ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p b A U h ib old => by
+    haveₛ⟨b',A',U',a,B,V,σ,ib',old',pack,new,bj,em,_,_⟩ := (spec i p).mp h
     chaseₛ [diag])
-  obtain_dep ⟨p,zp⟩ := (rows.archive_domain z).mp zα
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,eq,_⟩ := (spec z p).mp (verified z p zp)
+  haveₛ⟨p,zp⟩ := (rows.archive_domain z).mp zα
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,eq,_⟩ := (spec z p).mp (verified z p zp)
   have pr : p = r := eq rfl
   refine_pack ⟨E,N,r,rows,pr ▸ zp,code,fun i p b σ ip pack ne => ?_⟩
-  obtain_dep ⟨a,A,U,b',B,V,σ',ia,old,pack',_,_,_,_,id⟩ := (spec i p).mp (verified i p ip)
+  haveₛ⟨a,A,U,b',B,V,σ',ia,old,pack',_,_,_,_,id⟩ := (spec i p).mp (verified i p ip)
   obtain ⟨eb,eσ⟩ := kpair_injective_l M pack' pack
   subst b' σ'
-  obtain_dep ⟨ab,fix⟩ := id ne
+  haveₛ⟨ab,fix⟩ := id ne
   chaseₛ
 
 /-- 一次装配所有传递行的实际同构，已经传递的两个端点使用原代码和恒等图。 -/
@@ -237,31 +238,31 @@ theoremₛ il_history_transitive_rows_l {ω α T Q G z l}
   let φ : BinarySchema 4 := {code := closedₛ set! (p i ω z l Q) ⟪⌜il_trans_row_m⌝ₚ(ω, z, l, Q, i, p)⟫}
   have spec i p : φ.denote ρ i p ↔ Il_trans_row_d kp ω z l Q i p := readₛ il_trans_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
-    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
+    haveₛ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     by_cases edge : i = z ∨ i = l
-    · obtain_dep ⟨tr,sm⟩ := fillₛ ends via []
-      obtain_dep ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
-      obtain_dep ⟨p,code⟩ := (I).total c π
+    · haveₛ⟨tr,sm⟩ := ends via []
+      haveₛ⟨π,em,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
+      haveₛ⟨p,code⟩ := (I).total c π
       have bij : M.IsSetBijectionFromTo I π X X := ⟨em.1,fun x hx => ⟨x,hx,(id x x).mpr ⟨hx,rfl⟩⟩⟩
       exact ⟨p,(spec i p).mpr ⟨c,X,R,c,X,R,π,ic,src,code,sm,tr,bij,em,
         fun _ => ⟨rfl,fun x hx => (id x x).mpr ⟨hx,rfl⟩⟩⟩⟩
-    · obtain_dep ⟨d,Y,S,π,tr,sm,bij,em⟩ := fillₛ collapse via []
-      obtain_dep ⟨p,code⟩ := (I).total d π
+    · haveₛ⟨d,Y,S,π,tr,sm,bij,em⟩ := collapse via []
+      haveₛ⟨p,code⟩ := (I).total d π
       exact ⟨p,(spec i p).mpr ⟨c,X,R,d,Y,S,π,ic,src,code,sm,tr,bij,em,fun h => (edge h).elim⟩⟩
-  obtain_dep ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
-    obtain_dep ⟨d,X',R',b,Y,S,π,id,old,code,new,_,bij,em,_⟩ := (spec i p).mp h
+  haveₛ⟨E,N,rows,verified⟩ := il_pack_recode_rows_l ZC diag φ ρ total (fun i p c X R h ic src => by
+    haveₛ⟨d,X',R',b,Y,S,π,id,old,code,new,_,bij,em,_⟩ := (spec i p).mp h
     chaseₛ [diag])
   refine ⟨E,N,rows,?_,?_⟩
   · intro i iα
-    obtain_dep ⟨p,ip⟩ := (rows.archive_domain i).mp iα
-    obtain_dep ⟨_,_,_,d,Y,S,π,_,_,code,sm,tr,_,_,_⟩ := (spec i p).mp (verified i p ip)
+    haveₛ⟨p,ip⟩ := (rows.archive_domain i).mp iα
+    haveₛ⟨_,_,_,d,Y,S,π,_,_,code,sm,tr,_,_,_⟩ := (spec i p).mp (verified i p ip)
     exact_pack ⟨d,Y,S,(rows.read_model i d).mpr ⟨p,π,ip,code⟩,tr,sm⟩
   · intro i p c X R edge ip ic src
-    obtain_dep ⟨d,Y,S,b,U,V,π,id,old,code,_,_,_,_,fixed⟩ := (spec i p).mp (verified i p ip)
+    haveₛ⟨d,Y,S,b,U,V,π,id,old,code,_,_,_,_,fixed⟩ := (spec i p).mp (verified i p ip)
     have eq := diag.model_function.2 i d c id ic
     subst d
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old src
-    obtain_dep ⟨eq,reads⟩ := fixed edge
+    haveₛ⟨eq,reads⟩ := fixed edge
     balance [eq.symm]
 
 end YesMetaZFC.SetTheory.Pmax

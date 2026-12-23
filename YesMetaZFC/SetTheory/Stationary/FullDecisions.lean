@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullAntichains
 import YesMetaZFC.Model.Forcing.Stage.AntichainChoice
 import YesMetaZFC.Model.Forcing.Truth.Truth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全塔低序数成员判定的有界地面表 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -40,21 +41,21 @@ private theoremₛ fsp_decision_array_l {P R b τ δ μ} (O : Cond_order_d M P R
   let ρ : Env M 5 := ⟨fun i => [μ,τ,b,R,P].get i,fun _ => P⟩
   let φ : BinarySchema 5 := {code := closedₛ set! (D n μ τ b R P) ⟪⌜fsp_dec_row_m⌝ₚ(P, R, b, τ, μ, n, D)⟫}
   have sat n D : φ.denote ρ n D ↔ Fsp_dec_row_d P R b τ μ n D := readₛ fsp_dec_row_sat_l Z.1 ..
-  obtain_dep ⟨A,af,ar⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := δ) (Y := J) (by
+  haveₛ⟨A,af,ar⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := δ) (Y := J) (by
     intro n _
     by_cases h : M.mem n μ
     · obtainₛ D, ds := ⟪p ∈ P | Fsp_dec_d(P, R, b, τ, n, p)⟫
-      obtain_dep ⟨S,sub,anti,meet⟩ := antichain_subset_l zC O D
+      haveₛ⟨S,sub,anti,meet⟩ := antichain_subset_l zC O D
       refine ⟨S,(pow S).mpr (fun p hp => (anti.1 p hp).1),(sat n S).mpr
         ⟨fun _ => ⟨anti,fun p hp => ((ds p).mp (sub p hp)).2,?_⟩,fun no => (no h).elim⟩⟩
       intro p hp
       have dense : ∃ q, Below_d M P R P q p ∧ M.mem q D := by
         by_cases h : ∃ q, Below_d M P R P q p ∧ Fsp_yes_d P R b τ n q
-        · obtain_dep ⟨q,qp,hq⟩ := h
+        · haveₛ⟨q,qp,hq⟩ := h
           exact ⟨q,qp,(ds q).mpr ⟨qp.1,.inl hq⟩⟩
         · exact ⟨p,below_refl_l O hp (nz p hp),(ds p).mpr ⟨hp,.inr fun q hq yes => h ⟨q,hq,yes⟩⟩⟩
-      obtain_dep ⟨q,qp,qD⟩ := dense
-      obtain_dep ⟨s,sS,r,rq,rs⟩ := meet q qD qp.1 qp.2.1
+      haveₛ⟨q,qp,qD⟩ := dense
+      haveₛ⟨s,sS,r,rq,rs⟩ := meet q qD qp.1 qp.2.1
       exact ⟨s,sS,r,below_trans_l O hp rq qp,rs⟩
     · exact ⟨P,(pow P).mpr (fun _ h => h),(sat n P).mpr ⟨fun no => (h no).elim,fun _ => rfl⟩⟩)
   have row n D (edge : Rd_entry_d n D A) := (sat n D).mp (ar n D edge)
@@ -69,7 +70,7 @@ private theoremₛ fsp_dec_truth_l (z : M.Models ZF) {P R b τ : M.Domain} (O)
     (∀ p, G p → Fsp_yes_d P R b τ n p → E.mem (e n) y) ∧
       (∀ p, G p → Neg_d M P R P (Fsp_yes_d P R b τ n) p → ¬ E.mem (e n) y) := by
   let E := extension_l M z P R P G
-  obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 n
+  haveₛ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 n
   let body := set! (x y) ⟪y ∈ x⟫
   have closed : body.FreeClosed := ⟨rfl,rfl⟩
   let ν := envₛ[τ, t]
@@ -107,20 +108,20 @@ theoremₛ ft_bounded_decisions_l {ω δ V P R μ} (hw : M.IsOmega ω)
   let O := ft_order_l Z carrier order
   have ⟨_,_,_,_,reg,_,_,_⟩ := wd
   have lim := reg.isLimitOrdinal
-  obtain_dep ⟨b,gb⟩ := g.inhabited
-  obtain_dep ⟨τ,_,val⟩ := value_name_l y
-  obtain_dep ⟨j,checks,_,_⟩ := check_map_l O Z g gb
+  haveₛ⟨b,gb⟩ := g.inhabited
+  haveₛ⟨τ,_,val⟩ := value_name_l y
+  haveₛ⟨j,checks,_,_⟩ := check_map_l O Z g gb
   have ej : j = e := funext fun a => (gval_check_map_l O Z g gb j checks a (e a)).mp (ground a)
   subst j
-  obtain_dep ⟨J,A,af,row⟩ := fsp_decision_array_l (μ := μ) (δ := δ) zC O (b := b) (τ := τ)
+  haveₛ⟨J,A,af,row⟩ := fsp_decision_array_l (μ := μ) (δ := δ) zC O (b := b) (τ := τ)
   have predense n D (edge : Rd_entry_d n D A) : Ft_predense_d I ω V D := by
     by_cases h : M.mem n μ
     · intro p hp
-      obtain_dep ⟨s,sD,r,rp,rs⟩ := ((row n D edge).1 h).2.2 p ((carrier p).mpr hp)
+      haveₛ⟨s,sD,r,rp,rs⟩ := ((row n D edge).1 h).2.2 p ((carrier p).mpr hp)
       exact_pack ⟨s,sD,(carrier s).mp ((order r s).mp rs).2.1,r,(carrier r).mp rp.1,
         ((order r p).mp rp.2.2).2.2,((order r s).mp rs).2.2⟩
     · exact ((row n D edge).2 h).symm ▸ ft_predense_carrier_l I carrier
-  obtain_dep ⟨κ,K,c,κδ,μκ,rK,gc,bound⟩ := ft_generic_antichains_l zC hw wd rank carrier order g gb μδ af predense
+  haveₛ⟨κ,K,c,κδ,μκ,rK,gc,bound⟩ := ft_generic_antichains_l zC hw wd rank carrier order g gb μδ af predense
     (fun n D h e => ((row n D e).1 h).1)
   have kV := ZF.v_mem_l I Z rK rank κδ
   have nk {n} (h : M.mem n μ) : M.mem n K := ZF.v_ordinal_mem_l I Z rK ((v_ordinal_l I rK).transitive μ μκ n h)
@@ -130,23 +131,23 @@ theoremₛ ft_bounded_decisions_l {ω δ V P R μ} (hw : M.IsOmega ω)
     have ds q : ψ.denote σ q ↔ ∃ p, M.mem p D ∧ Entry_d M q p R := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
       rfl
-    obtain_dep ⟨q,gq,p,hp,qp⟩ := generic_pick_l Z g ⟨2,ψ,σ,ds⟩ gb (by
+    haveₛ⟨q,gq,p,hp,qp⟩ := generic_pick_l Z g ⟨2,ψ,σ,ds⟩ gb (by
       intro r hr
-      obtain_dep ⟨p,hp,s,hs,sp⟩ := ((row n D edge).1 h).2.2 r hr.1
+      haveₛ⟨p,hp,s,hs,sp⟩ := ((row n D edge).1 h).2.2 r hr.1
       balance via [])
     exact ⟨p,hp,g.upward q p gq (((row n D edge).1 h).1.1 p hp).1 qp⟩
   obtainₛ L, rel, edge := ⟪n, p ∈ K | Fsp_read_d(P, R, b, τ, μ, A, n, p)⟫ using I
   have lV := v_relation_mem_l I rank lim kV (F := L) (fun p hp => by
-    obtain_dep ⟨a,b,pair⟩ := rel.1 p hp
-    obtain_dep ⟨ha,hb⟩ := rel.2 a b ⟨p,pair,hp⟩
+    haveₛ⟨a,b,pair⟩ := rel.1 p hp
+    haveₛ⟨ha,hb⟩ := rel.2 a b ⟨p,pair,hp⟩
     balance via [])
   refine ⟨L,K,lV,kV,fun n h => ?_⟩
-  obtain_dep ⟨yes,no⟩ := fillₛ fsp_dec_truth_l via [Z, n]
+  haveₛ⟨yes,no⟩ := fsp_dec_truth_l via [Z, n]
   constructor
   · intro hn
     chaseₛ [af, (lim.1.transitive μ μδ n h)] at n as ⟨D,_,nd⟩
-    obtain_dep ⟨p,pD,gp⟩ := meets n D h nd
-    obtain_dep ⟨q,gq,qc,qp⟩ := g.directed c p gc gp
+    haveₛ⟨p,pD,gp⟩ := meets n D h nd
+    haveₛ⟨q,gq,qc,qp⟩ := g.directed c p gc gp
     have hq := g.proper q gq
     have pk := bound n D p h nd pD ⟨q,⟨hq.1,hq.2,qc⟩,qp⟩
     have pos := (((row n D nd).1 h).2.1 p pD).resolve_right (fun hp => no p gp hp hn)

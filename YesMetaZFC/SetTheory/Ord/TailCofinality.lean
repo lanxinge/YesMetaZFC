@@ -24,8 +24,8 @@ theoremₛ prefix_l (lim : M.IsLimitOrdinal γ) (ag : M.mem a γ) (gb : M.Member
     ((pre i).mp ir).elim fun _ h => fn.input_mem_of_pairMember h.2
   have o := t.ordinal.of_transitive_subset sub (by
     intro i ir j ji
-    obtain_dep ⟨x,xg,ix⟩ := (pre i).mp ir
-    obtain_dep ⟨y,_,jy⟩ := fn.2.2 j (t.ordinal.transitive i (sub i ir) j ji)
+    haveₛ⟨x,xg,ix⟩ := (pre i).mp ir
+    haveₛ⟨y,_,jy⟩ := fn.2.2 j (t.ordinal.transitive i (sub i ir) j ji)
     exact (pre j).mpr ⟨y,lim.1.transitive x xg y ((t.order j i y x jy ix).mp ji),jy⟩)
   obtainₛ g,r := ⟪f ↾ ρ⟫ using I
   have res := r.isSetFunctionFromTo fn sub
@@ -42,25 +42,25 @@ theoremₛ prefix_l (lim : M.IsLimitOrdinal γ) (ag : M.mem a γ) (gb : M.Member
   · intro xg
     have above : ∃ y, M.mem y γ ∧ M.mem x y ∧ (a = y ∨ M.mem a y) := by
       rcases lim.1.compare_eq_l Z.1 ag xg with eq | ax | xa
-      · obtain_dep ⟨y,yg,xy⟩ := lim.2.2 x xg
+      · haveₛ⟨y,yg,xy⟩ := lim.2.2 x xg
         exact ⟨y,yg,xy,.inr (eq.symm ▸ xy)⟩
-      · obtain_dep ⟨y,yg,xy⟩ := lim.2.2 x xg
+      · haveₛ⟨y,yg,xy⟩ := lim.2.2 x xg
         exact ⟨y,yg,xy,.inr ((lim.1.mem yg).transitive x xy a ax)⟩
       · exact ⟨a,ag,xa,.inl rfl⟩
-    obtain_dep ⟨y,yg,xy,ay⟩ := above
-    obtain_dep ⟨i,iy⟩ := (t.range y).mpr ⟨gb y yg,ay⟩
+    haveₛ⟨y,yg,xy,ay⟩ := above
+    haveₛ⟨i,iy⟩ := (t.range y).mpr ⟨gb y yg,ay⟩
     exact ⟨y,(ran y).mpr ⟨i,(r.2 i y).mpr ⟨(pre i).mpr ⟨y,yg,iy⟩,iy⟩⟩,xy⟩
   · rintro ⟨y,yr,xy⟩
-    obtain_dep ⟨i,iy⟩ := (ran y).mp yr
+    haveₛ⟨i,iy⟩ := (ran y).mp yr
     exact lim.1.transitive y (below _ (res.input_mem_of_pairMember iy) _ iy) x xy
 
 theoremₛ cofinality_l (cf : M.IsCofinality I δ γ) (ag gb pre) : M.MemberSubset ρ κ ∧ M.IsCofinality I δ ρ := by
-  obtain_dep ⟨_,seq⟩ := cf.hasCofinalSequence
-  obtain_dep ⟨sub,g,_,p⟩ := t.prefix_l I Z seq.isLimitOrdinal ag gb pre
+  haveₛ⟨_,seq⟩ := cf.hasCofinalSequence
+  haveₛ⟨sub,g,_,p⟩ := t.prefix_l I Z seq.isLimitOrdinal ag gb pre
   have weak : M.IsCofinalNondecreasingOrdinalSequence I g ρ γ :=
     ⟨p.1,⟨p.isIncreasing.1,fun i hi j hj ij x y ix jy =>
       .inr (p.isIncreasing.2 i hi j hj ij x y ix jy)⟩,p.2.2⟩
-  obtain_dep ⟨μ,cr⟩ := ZF.cofinality_exists_l I Z (p.length_isLimitOrdinal Z)
+  haveₛ⟨μ,cr⟩ := ZF.cofinality_exists_l I Z (p.length_isLimitOrdinal Z)
   exact ⟨sub,weak.cofinality_eq_lengthCofinality Z I cr cf ▸ cr⟩
 
 omit Z in
@@ -68,11 +68,11 @@ theoremₛ unbounded_l (o : M.IsOrdinal γ) (gb pre) (sub : M.MemberSubset X γ)
     (yx : Ev_preimage_d I f X Y) : M.MemberSubset Y ρ ∧ Oc_unbounded_d ρ Y := by
   refine ⟨fun i iy => (pre i).mpr (((yx i).mp iy).imp fun z h => ⟨sub z h.1,h.2⟩),?_⟩
   intro i ir
-  obtain_dep ⟨x,xg,ix⟩ := (pre i).mp ir
-  obtain_dep ⟨z,zx,xz⟩ := un x xg
+  haveₛ⟨x,xg,ix⟩ := (pre i).mp ir
+  haveₛ⟨z,zx,xz⟩ := un x xg
   have az := ((t.range x).mp ⟨i,ix⟩).2.elim (fun e => e.symm ▸ xz)
     ((o.mem (sub z zx)).transitive x xz a)
-  obtain_dep ⟨j,jz⟩ := (t.range z).mpr ⟨gb z (sub z zx),.inr az⟩
+  haveₛ⟨j,jz⟩ := (t.range z).mpr ⟨gb z (sub z zx),.inr az⟩
   exact ⟨j,(yx j).mpr ⟨z,zx,jz⟩,(t.order i j x z ix jz).mpr xz⟩
 
 end YesMetaZFC.SetTheory.Ot_reindex_d

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Ideal.WeakWellFounded
 import YesMetaZFC.SetTheory.Collapse.RelationEnumerationRank
 import YesMetaZFC.Model.Forcing.Extension.WeakOperations
 import YesMetaZFC.Model.Forcing.External.ZFCBase
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际弱扩张的有界代表关系秩 -/
 namespace YesMetaZFC.SetTheory.Ideal
@@ -45,17 +46,17 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have insert (a p : E.Domain) : ∃ A, ∀ x, E.mem x A ↔ E.mem x a ∨ x = p := by
     letₛ A := ⟪a ∪ {p}⟫ via hEKP
     exact ⟨A, hA⟩
-  obtain_dep ⟨ν,τ,J,oJ,jv,sl⟩ := check_subset_enum_name_l kp sep power enum wf (A := C) O gen hb
+  haveₛ⟨ν,τ,J,oJ,jv,sl⟩ := check_subset_enum_name_l kp sep power enum wf (A := C) O gen hb
   let J' : E.Domain := ⟨J,(value J).mpr ⟨τ,jv⟩⟩
   have slice (Y : E.Domain) (sub : E.MemberSubset Y (e C)) :
       ∃ i, E.mem i (e ν) ∧ ∀ x, E.mem x (e C) → (Rd_entry_d i x J' ↔ E.mem x Y) := by
     have low y (hy : y ∈ Y.val) : y ∈ ground_map_l M wf C := by
       have h := sub ⟨y,ext_transitive_l N U Y.property hy⟩ hy
       exact emap C ▸ h
-    obtain_dep ⟨i,hi,read⟩ := sl Y.val ((value Y.val).mp Y.property) low
+    haveₛ⟨i,hi,read⟩ := sl Y.val ((value Y.val).mp Y.property) low
     refine ⟨e i,mem.mpr hi,fun x hx => ?_⟩
     obtain ⟨a,_,rfl⟩ := (full C x).mp hx
-    obtain_dep ⟨w,c⟩ := (kp_pair_l kp).total i a
+    haveₛ⟨w,c⟩ := (kp_pair_l kp).total i a
     have cp : KPair_d E (e w) (e i) (e a) := image_kpair_l e full c
     refine ⟨?_,?_⟩
     · rintro ⟨v,hv,hm⟩
@@ -70,7 +71,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
       change (e w).val ∈ J
       rw [emap w]
       exact (read a w c).mpr h
-  obtain_dep ⟨μ,L,oL,fn,onto⟩ := enum C
+  haveₛ⟨μ,L,oL,fn,onto⟩ := enum C
   have fn₀ := fn0_of_function_l kp fn
   have read a b F : Rd_entry_d (M := E) (e a) (e b) (e F) ↔ Rd_entry_d a b F :=
     (image_entry_iff_l e inj full (KP.exists_pair kp) ext a b F).symm
@@ -78,7 +79,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     transferₛ from fn₀ via e using [kp, hEKP]
   have onto' (x : E.Domain) (hx : E.mem x (e C)) : ∃ i, E.mem i (e μ) ∧ Rd_entry_d i x (e L) := by
     obtain ⟨a,ha,rfl⟩ := (full C x).mp hx
-    obtain_dep ⟨i,hi,ia⟩ := onto a ha
+    haveₛ⟨i,hi,ia⟩ := onto a ha
     exact ⟨e i,mem.mpr hi,(read i a L).mpr ia⟩
   letₛ A := ⟪C ∪ {C}⟫
   have dom x : E.mem x (e A) ↔ E.mem x (e C) ∨ x = e C := by
@@ -96,13 +97,13 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · rintro ⟨p, hp, hmem⟩
       chaseₛ
     · rintro ⟨hi, hj, hij⟩
-      obtain_dep ⟨p, hp⟩ := (kpI kp).total i j
+      haveₛ⟨p, hp⟩ := (kpI kp).total i j
       exact ⟨p, hp, (hD p).mpr ⟨(hPν p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
   have rel i j : Rd_entry_d (M := E) i j (e D) ↔ E.mem i (e ν) ∧ E.mem j (e ν) ∧ E.mem i j := by
     constructor
     · rintro ⟨p, hp, hmem⟩
       obtain ⟨q, hq, rfl⟩ := (full D p).mp hmem
-      obtain_dep ⟨a, ha, b, hb, hqab, hab⟩ := ((hD q).mp hq).2
+      haveₛ⟨a, ha, b, hb, hqab, hab⟩ := ((hD q).mp hq).2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l E hp (image_kpair_l e full hqab)
       balance [mem.mpr]
     · balance via []
@@ -110,19 +111,19 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     letₛ P := ⟪X ×ₖ Y⟫
     refine ⟨P, fun p => ⟨fun hp => ?_, fun ⟨i, hi, x, hx, c⟩ => ?_⟩⟩
     · obtain ⟨q, hq, rfl⟩ := (full P p).mp hp
-      obtain_dep ⟨i, hi, x, hx, c⟩ := (hP q).mp hq
+      haveₛ⟨i, hi, x, hx, c⟩ := (hP q).mp hq
       exact ⟨e i, mem.mpr hi, e x, mem.mpr hx, image_kpair_l e full c⟩
     · obtain ⟨j, hj, rfl⟩ := (full X i).mp hi
       obtain ⟨a, ha, rfl⟩ := (full Y x).mp hx
       obtainₛ q from (kpI kp).total j a
       exact (full P p).mpr ⟨q, (hP q).mpr ⟨j, hj, a, ha, hq⟩, kpair_unique_l E ext (image_kpair_l e full hq) c⟩
-  obtain_dep ⟨P,prod⟩ := product ν A
-  obtain_dep ⟨P',H,ep,hP'⟩ := il_weak_ground_power_l kp sep power wf O gen hb P
+  haveₛ⟨P,prod⟩ := product ν A
+  haveₛ⟨P',H,ep,hP'⟩ := il_weak_ground_power_l kp sep power wf O gen hb P
   have ee : P' = e P := Subtype.ext (ep.trans (emap P).symm)
-  obtain_dep ⟨F,ff,total,unique,down⟩ := wf_enum_rank_l ext memwf pair sepE union insert well (ord oJ) (ord oL) fn' onto'
+  haveₛ⟨F,ff,total,unique,down⟩ := wf_enum_rank_l ext memwf pair sepE union insert well (ord oJ) (ord oL) fn' onto'
     dom (fun h => KP.mem_irrefl_d kp C (mem.mp h)) rel prod (ee ▸ hP') slice
   -- 反转移除图的有效行，得到实际的秩函数图。
-  obtain_dep ⟨P,prod⟩ := product C ν
+  haveₛ⟨P,prod⟩ := product C ν
   let I := kpair_interpretation_l E ext pair
   letₛ G := ⟪p ∈ ⌜e P⌝ₛ |
     ∃ x ∈ ⌜e C⌝ₛ, ∃ i ∈ ⌜e ν⌝ₛ, KPair_d(p, x, i) ∧ rd_entry0_sat_l(i, x, F)⟫ via sepE
@@ -134,7 +135,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · rintro ⟨p,c,hp⟩
       chaseₛ
     · rintro ⟨hx,hi,h⟩
-      obtain_dep ⟨p,c⟩ := I.total x i
+      haveₛ⟨p,c⟩ := I.total x i
       exact ⟨p,c,(code p).mpr ⟨x,hx,i,hi,c,h⟩⟩
   refine ⟨ν,G,oJ,⟨?_,?_,?_⟩,?_⟩
   · balance via []
@@ -155,8 +156,8 @@ theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M
     (well : Wf_rel_d X T) (pool : ∀ f, M.mem f C → Fn0_d D X f) :
     _root_.WellFounded (fun (g f : {f // M.mem f C}) =>
       ∃ q, U q ∧ ∀ x, M.mem x q → ∃ y z, Rd_entry_d x y f.val ∧ Rd_entry_d x z g.val ∧ Rd_entry_d z y T) := by
-  obtain_dep ⟨e,S,emap,full,read,sw⟩ := id_weak_bounded_wf_l kp sep power enum wf hw ideal prec O pos order gen hb well pool
-  obtain_dep ⟨ν,F,_,rank,down⟩ := il_weak_rank_l kp sep power enum wf O gen hb e emap full sw
+  haveₛ⟨e,S,emap,full,read,sw⟩ := id_weak_bounded_wf_l kp sep power enum wf hw ideal prec O pos order gen hb well pool
+  haveₛ⟨ν,F,_,rank,down⟩ := il_weak_rank_l kp sep power enum wf O gen hb e emap full sw
   let N := il_weak_names_l kp wf Q
   let E := ext_structure_l N U
   let r (g f : {f // M.mem f C}) :=

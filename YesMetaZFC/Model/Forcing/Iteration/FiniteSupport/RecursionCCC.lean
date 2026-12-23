@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Stage.CCC
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Basic
 import YesMetaZFC.Model.Forcing.Iteration.FiniteSupport.CCC
 import YesMetaZFC.Model.Forcing.Iteration.Recursion.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_SuccessorCCC
 /-! # 名称后继的坐标实现保存 CCC -/
@@ -23,14 +24,14 @@ theoremₛ row_next_ccc_l (hZFC : M.Models ZFC) {ω α β B R e A T t D V}
     Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨W, C, S, _, hStep, hRep⟩ := h
+  haveₛ⟨W, C, S, _, hStep, hRep⟩ := h
   haveₛ L := two_step_order_l via [hs.order]
-  obtain_dep ⟨D', V', F, hD', hF, hBij, hGraph, hV', _, hReg, _⟩ := two_step_rows_l hZF hStep L hβ hs.rows
+  haveₛ⟨D', V', F, hD', hF, hBij, hGraph, hV', _, hReg, _⟩ := two_step_rows_l hZF hStep L hβ hs.rows
   have hRep' : Row_repr_d M α t C S D' V' := ⟨hD', hGraph, fun p q => (hV' p q).trans
     ⟨fun ⟨c, d, hc, hd, hcd⟩ => ⟨c, d, ((hF c p).mp hc).1, ((hF d q).mp hd).1,
       ((hF c p).mp hc).2, ((hF d q).mp hd).2, hcd⟩,
       fun ⟨c, d, hc, hd, hcp, hdq, hcd⟩ => ⟨c, d, (hF c p).mpr ⟨hc, hcp⟩, (hF d q).mpr ⟨hd, hdq⟩, hcd⟩⟩⟩
-  obtain_dep ⟨heD, heV⟩ := row_repr_unique_l M hZF.1 hRep' hRep
+  haveₛ⟨heD, heV⟩ := row_repr_unique_l M hZF.1 hRep' hRep
   subst D'
   subst V'
   exact reg_surj_ccc_l hZF (fillₛ two_step_ccc_l via [hs.order]) hReg
@@ -81,7 +82,7 @@ theoremₛ row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
     intro D V hD hV
     rcases Structure.IsOrdinal.classify hZF.1 hβ with hz | hs | hl
     · intro A ha
-      obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+      haveₛ⟨o, ho, hoω⟩ := hω.1.1
       have he := hZF.1.eq_of_same_members o e (fun i => iff_of_false (ho i) (h.empty i))
       have heω : M.mem e ω := he ▸ hoω
       apply ZF.exists_inclusionInjection hZF I
@@ -91,8 +92,8 @@ theoremₛ row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
         ⟨fun his => False.elim (hz i (hr.domain i s his)),
           fun ⟨v, _, hv⟩ => False.elim (h.empty v hv)⟩)
       exact he ▸ heω
-    · obtain_dep ⟨α, _, hs⟩ := hs
-      obtain_dep ⟨B, R, hB, hR, A, T, t, hT, hP, hC, hn⟩ := hNext α β D V hs hD hV
+    · haveₛ⟨α, _, hs⟩ := hs
+      haveₛ⟨B, R, hB, hR, A, T, t, hT, hP, hC, hn⟩ := hNext α β D V hs hD hV
       exact row_next_ccc_l hZFC hω (h.stages α B R hB hR) hs
         (ih α hs.predecessor_mem B R hB hR) hT hP hC hn
     · exact row_stage_ccc_l hZFC h hω hl hS hD hV
@@ -132,11 +133,11 @@ theoremₛ row_iteration_ccc_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema (n+4
   let hZF := ZFC.models_zf_l hZFC
   apply row_system_ccc_l hZFC h.1 hω h.2.1
   intro α β D V hβ hD hV
-  obtain_dep ⟨A, C, hA, hH, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
+  haveₛ⟨A, C, hA, hH, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hs, ha⟩ | hl
   · rw [row_rule_env_cons_l ρ β A C e] at ha
-    obtain_dep ⟨α', B, R, hβ', hB, hR, hn⟩ := hC β A C e D V hi.1 hs ha
+    haveₛ⟨α', B, R, hβ', hB, hR, hn⟩ := hC β A C e D V hi.1 hs ha
     have he := Structure.SuccessorOf.predecessor_eq hZF.1 hα hβ hβ'
     subst α'
     exact ⟨B, R, ((hA.2 α B).mp hB).2, ((hH.2 α R).mp hR).2, hn⟩
@@ -150,7 +151,7 @@ theoremₛ row_iteration_ccc_exists_l (hZFC) .. {φ} {ρ} {γ ω e}
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) false ω e φ ρ γ F H ∧
     ∀ δ D V, Entry_d M δ D F → Entry_d M δ V H → Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
-  obtain_dep ⟨F, H, h⟩ := row_iteration_l (ZFC.models_zf_l hZFC) hω he hRule hγ
+  haveₛ⟨F, H, h⟩ := row_iteration_l (ZFC.models_zf_l hZFC) hω he hRule hγ
   exact ⟨F, H, h, by balance [row_iteration_ccc_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

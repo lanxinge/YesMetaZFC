@@ -52,8 +52,8 @@ theoremₛ finite_union_bound_l (hZF) {ω δ σ D} (hω)
   by_cases he : ∃ i, M.mem i D
   · have hDδ : M.MemberSubset D δ := fun i hi => by
       balance [hδ.transitive] via [(hσ i).mp (hd i hi)]
-    obtain_dep ⟨m, hm, hmax⟩ := finite_max_l I hZF hω hδ hD hDδ he
-    obtain_dep ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
+    haveₛ⟨m, hm, hmax⟩ := finite_max_l I hZF hω hδ hD hDδ he
+    haveₛ⟨α, hα, hmα⟩ := (hσ m).mp (hd m hm)
     exact ⟨α, hα, fun i hi => (hmax i hi).elim
       (fun him => (hδ.mem hα).transitive m hmα i him) (fun he => he ▸ hmα)⟩
   · obtainₛ α from hne
@@ -64,9 +64,9 @@ theoremₛ finite_nat_bound_l (Z : M.Models ZF) {ω D} (hw)
     (fin : Finite_d I ω D) (sub : M.MemberSubset D ω) : ∃ t, M.mem t ω ∧ M.MemberSubset D t := by
   let k := ZF.modelsKP Z
   have u : M.IsUnionOf ω ω := fun a => ⟨fun ha => by
-    obtain_dep ⟨b, hb, hbω⟩ := hw.1.2 a ha
+    haveₛ⟨b, hb, hbω⟩ := hw.1.2 a ha
     exact ⟨b, hbω, hb.predecessor_mem⟩, fun ⟨b, hb, ha⟩ => hw.transitive k b hb a ha⟩
-  obtain_dep ⟨e, _, ew⟩ := hw.1.1
+  haveₛ⟨e, _, ew⟩ := hw.1.1
   exact finite_union_bound_l I Z hw (hw.isOrdinal k) u ⟨e, ew⟩ fin sub
 
 end YesMetaZFC.SetTheory.ZF

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalOrder
 import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CanonicalFunction
 /-! # 在同一弱源内收集规范函数及回归见证 -/
@@ -36,7 +37,7 @@ private theoremₛ cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
   · rintro ⟨W,h⟩
     balance via [read]
   · rintro ⟨A,R,F,h⟩
-    obtain_dep ⟨W,box⟩ := kp_finite_cover_l K [A,R,F]
+    haveₛ⟨W,box⟩ := kp_finite_cover_l K [A,R,F]
     exact ⟨W,(read W).mpr ⟨A,(box A (by simp)).2,R,(box R (by simp)).2,F,(box F (by simp)).2,h⟩⟩
 
 /-- KP 的 Σ₁ 收集把逐点序型收成真正的函数图，图中每一值有原截面证书。 -/
@@ -44,23 +45,23 @@ theoremₛ cl_canonical_exists_l (K) (sep : Sep_schema_d M) {κ β p}
     (o : M.IsOrdinal β) : ∃ f, M.IsSetFunction (kp_pair_l K) f ∧
       ∀ i θ, Rd_entry_d i θ f ↔ M.mem i κ ∧ Cl_otp_d i β p θ := by
   obtain ⟨f,rows⟩ := KP.s1_graph_l K cl_otp_s envₛ[β, p] κ (fun i _ => by
-    obtain_dep ⟨A,R,θ,F,h⟩ := cl_slice_exists_l K sep (i := i) (p := p) o
+    haveₛ⟨A,R,θ,F,h⟩ := cl_slice_exists_l K sep (i := i) (p := p) o
     exact ⟨θ,(cl_otp_s1_sat_l K β p i θ).mpr ⟨A,R,F,h⟩⟩) (fun i _ x y hx hy => by
-    obtain_dep ⟨A,R,F,h⟩ := (cl_otp_s1_sat_l K β p i x).mp hx
-    obtain_dep ⟨B,S,G,g⟩ := (cl_otp_s1_sat_l K β p i y).mp hy
+    haveₛ⟨A,R,F,h⟩ := (cl_otp_s1_sat_l K β p i x).mp hx
+    haveₛ⟨B,S,G,g⟩ := (cl_otp_s1_sat_l K β p i y).mp hy
     balance [cl_slice_unique_l])
   have read i θ : Rd_entry_d i θ f ↔ M.mem i κ ∧ Cl_otp_d i β p θ := by
     constructor
     · rintro ⟨t,tag,tf⟩
-      obtain_dep ⟨j,jκ,y,h,tag'⟩ := (rows t).mp tf
+      haveₛ⟨j,jκ,y,h,tag'⟩ := (rows t).mp tf
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
       exact ⟨jκ,(cl_otp_s1_sat_l K β p i θ).mp h⟩
     · rintro ⟨iκ,h⟩
-      obtain_dep ⟨t,tag⟩ := (kp_pair_l K).total i θ
+      haveₛ⟨t,tag⟩ := (kp_pair_l K).total i θ
       exact ⟨t,tag,(rows t).mpr ⟨i,iκ,θ,(cl_otp_s1_sat_l K β p i θ).mpr h,tag⟩⟩
   refine ⟨f,⟨fun t tf => ?_,fun i x y ix iy => ?_⟩,read⟩
   · balance via [(rows t).mp tf]
-  · obtain_dep ⟨A,R,F,h⟩ := ((read i x).mp ix).2
+  · haveₛ⟨A,R,F,h⟩ := ((read i x).mp ix).2
     balance [cl_slice_unique_l] via [((read i y).mp iy).2]
 
 private noncomputable defₛ Cl_first_d (i β p h n : M.Domain) : Prop :=
@@ -93,7 +94,7 @@ private theoremₛ cl_first_sat_l (K β p h i n) :
   · rintro ⟨W,g⟩
     balance via [(read W).mp g]
   · rintro ⟨t,θ,A,R,F,a,g⟩
-    obtain_dep ⟨W,box⟩ := kp_finite_cover_l K [t,θ,A,R,F,a]
+    haveₛ⟨W,box⟩ := kp_finite_cover_l K [t,θ,A,R,F,a]
     exact ⟨W,(read W).mpr ⟨t,(box t (by simp)).2,θ,(box θ (by simp)).2,A,(box A (by simp)).2,
       R,(box R (by simp)).2,F,(box F (by simp)).2,a,(box a (by simp)).2,g⟩⟩
 
@@ -110,23 +111,23 @@ theoremₛ cl_regressive_exists_l (K sep) {κ β p h C}
   have read i n : cl_first_s.schema.denote ρ i n ↔ Cl_first_d i β p h n := cl_first_sat_l K β p h i n
   have edge {i n} (v : Cl_first_d i β p h n) : M.mem n i := by
     balance via [v]
-  obtain_dep ⟨r,rf,rows⟩ := s1_function_l K cl_first_s ρ C κ (by
+  haveₛ⟨r,rf,rows⟩ := s1_function_l K cl_first_s ρ C κ (by
     intro i iC
-    obtain_dep ⟨t,θ,it,⟨A,R,F,s⟩,tθ⟩ := lt i iC
-    obtain_dep ⟨a,aA,a_t⟩ := s.2.2.2.onto t tθ
-    obtain_dep ⟨_,j,ji,ja⟩ := s.carrier_l.mp aA
+    haveₛ⟨t,θ,it,⟨A,R,F,s⟩,tθ⟩ := lt i iC
+    haveₛ⟨a,aA,a_t⟩ := s.2.2.2.onto t tθ
+    haveₛ⟨_,j,ji,ja⟩ := s.carrier_l.mp aA
     obtainₛ B, pick := ⟪v ∈ i | rd_entry0_sat_l(v, a, p)⟫ via₀ K
     have oi := ok.mem (cκ i iC)
-    obtain_dep ⟨n,nB,min⟩ := oi.wellOrder.least B (fun v hv => ((pick v).mp hv).1) ⟨j,(pick j).mpr ⟨ji,ja⟩⟩
-    obtain_dep ⟨ni,na⟩ := (pick n).mp nB
+    haveₛ⟨n,nB,min⟩ := oi.wellOrder.least B (fun v hv => ((pick v).mp hv).1) ⟨j,(pick j).mpr ⟨ji,ja⟩⟩
+    haveₛ⟨ni,na⟩ := (pick n).mp nB
     refine ⟨n,(read i n).mpr ⟨t,θ,A,R,F,a,it,s,a_t,ni,na,fun v vn va => ?_⟩⟩
     have vi := oi.transitive n ni v vn
     rcases min v ((pick v).mpr ⟨vi,va⟩) with e | nv
     · exact KP.mem_irrefl_d K n ((K.1.eq_of_same_members n v e).symm ▸ vn)
     · balance [KP.mem_irrefl_d, oi.wellOrder.linear.trans]) (by
     intro i iC n m hn hm
-    obtain_dep ⟨t,θ,A,R,F,a,it,s,a_t,ni,na,nmin⟩ := (read i n).mp hn
-    obtain_dep ⟨u,τ,B,S,G,b,iu,s',bu,mi,mb,mmin⟩ := (read i m).mp hm
+    haveₛ⟨t,θ,A,R,F,a,it,s,a_t,ni,na,nmin⟩ := (read i n).mp hn
+    haveₛ⟨u,τ,B,S,G,b,iu,s',bu,mi,mb,mmin⟩ := (read i m).mp hm
     have eq := hf.2 i t u it iu
     subst u
     have aB := s'.carrier_l.mpr (s.carrier_l.mp (s.2.2.2.function.bound_l a_t).1)
@@ -140,7 +141,7 @@ theoremₛ cl_regressive_exists_l (K sep) {κ β p h C}
     · exact (nmin m mn mb).elim) (fun i iC n hn => ok.transitive i (cκ i iC) n (edge ((read i n).mp hn)))
   refine ⟨r,rf,fun i n ir => edge ((read i n).mp ((rows i n).mp ir).2),?_⟩
   intro i n t a ir it na
-  obtain_dep ⟨u,θ,A,R,F,b,iu,s,bu,_,nb,_⟩ := (read i n).mp ((rows i n).mp ir).2
+  haveₛ⟨u,θ,A,R,F,b,iu,s,bu,_,nb,_⟩ := (read i n).mp ((rows i n).mp ir).2
   chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax
@@ -183,25 +184,25 @@ theoremₛ cl_canonical_inside_l .. (src tr K)
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) Z.1
   have mem (a b : (L).Domain) := smem_member_l I src.1 src.2 a b
   have ob := (cl_inside_ordinal_l Z src tr K b).mpr o
-  obtain_dep ⟨f,fn,rows⟩ := cl_canonical_exists_l K sep (κ := k) (p := p₀) ob
+  haveₛ⟨f,fn,rows⟩ := cl_canonical_exists_l K sep (κ := k) (p := p₀) ob
   have owned {i θ} (it : Rd_entry_d i θ f.val) := rd_entry_transitive_l tr f.property it
   have direct i θ (it : Rd_entry_d i θ f.val) : M.mem i κ ∧ Cl_otp_d i β p θ := by
     let a : (L).Domain := ⟨i,(owned it).1⟩
     let y : (L).Domain := ⟨θ,(owned it).2⟩
-    obtain_dep ⟨ik,A,S,F,h⟩ := (rows a y).mp ((entry a y f).mpr it)
+    haveₛ⟨ik,A,S,F,h⟩ := (rows a y).mp ((entry a y f).mpr it)
     exact ⟨(mem a k).mp ik,A.val,S.val,F.val,(cl_slice_image_l Z src tr K).mp h⟩
   have total i (ik : M.mem i κ) : ∃ θ, M.mem θ X ∧ Rd_entry_d i θ f.val := by
     let a : (L).Domain := ⟨i,tr κ kX i ik⟩
-    obtain_dep ⟨A,S,y,F,h⟩ := cl_slice_exists_l K sep (i := a) (p := p₀) ob
+    haveₛ⟨A,S,y,F,h⟩ := cl_slice_exists_l K sep (i := a) (p := p₀) ob
     exact ⟨y.val,y.property,(entry a y f).mp ((rows a y).mpr ⟨(mem a k).mpr ik,A,S,F,h⟩)⟩
   have unique i x y (hx : Cl_otp_d i β p x) (hy : Cl_otp_d i β p y) : x = y := by
-    obtain_dep ⟨A,S,F,h⟩ := hx
+    haveₛ⟨A,S,F,h⟩ := hx
     balance [cl_slice_unique_l K₀, ZF.separates_l] via [hy]
   refine ⟨f.val,f.property,⟨?_,total,fun i _ x _ y _ ix iy =>
     unique i x y (direct i x ix).2 (direct i y iy).2⟩,fun i θ => ⟨direct i θ,?_⟩⟩
   · intro t tf
     obtain ⟨q,qf,rfl⟩ := (full f t).mp tf
-    obtain_dep ⟨a,b,ab⟩ := fn.1 q qf
+    haveₛ⟨a,b,ab⟩ := fn.1 q qf
     have tag := image_kpair_l e full ab
     have de := direct a.val b.val ⟨q.val,tag,tf⟩
     balance [de.1]
@@ -230,7 +231,7 @@ theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}
   have fn (f : (L).Domain) (ff : M.IsSetFunction I f.val) : (L).IsSetFunction (kp_pair_l K) f := by
     refine ⟨?_,fun i x y ix iy => ei (ff.2 i.val x.val y.val ((entry i x f).mp ix) ((entry i y f).mp iy))⟩
     intro q qf
-    obtain_dep ⟨a,b,tag⟩ := ff.1 q.val ((mem q f).mp qf)
+    haveₛ⟨a,b,tag⟩ := ff.1 q.val ((mem q f).mp qf)
     have ab := tag.mem_l M tr q.property
     let a₀ : (L).Domain := ⟨a,ab.1⟩
     let b₀ : (L).Domain := ⟨b,ab.2⟩
@@ -238,12 +239,12 @@ theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}
   have ord := cl_inside_ordinal_l Z src tr K
   have ok' := (ord k).mpr ok
   have ob' := (ord b).mpr ob
-  obtain_dep ⟨r,rf,reg,read⟩ := cl_regressive_exists_l K sep ok' ob' (C := C₀)
+  haveₛ⟨r,rf,reg,read⟩ := cl_regressive_exists_l K sep ok' ob' (C := C₀)
     (fun i iC => (mem i k).mpr (cκ i.val ((mem i C₀).mp iC))) (fn p₀ pf) (fn h₀ hf) (by
       intro i iC
-      obtain_dep ⟨t,θ,it,⟨A,S,F,sc⟩,tθ⟩ := lt i.val ((mem i C₀).mp iC)
+      haveₛ⟨t,θ,it,⟨A,S,F,sc⟩,tθ⟩ := lt i.val ((mem i C₀).mp iC)
       let t₀ : (L).Domain := ⟨t,(rd_entry_transitive_l tr hX it).2⟩
-      obtain_dep ⟨A',S',θ',F',sc'⟩ := cl_slice_exists_l K sep (i := i) (p := p₀) ob'
+      haveₛ⟨A',S',θ',F',sc'⟩ := cl_slice_exists_l K sep (i := i) (p := p₀) ob'
       have eq := cl_slice_unique_l K₀ (ZF.separates_l Z) sc ((cl_slice_image_l Z src tr K).mp sc')
       exact ⟨t₀,θ',(entry i t₀ h₀).mpr it,⟨A',S',F',sc'⟩,(mem t₀ θ').mpr (eq ▸ tθ)⟩)
   have f := fn0_of_function_l K₀ (image_function_l e ei full (fn0_function_l K rf))
@@ -257,7 +258,7 @@ theoremₛ cl_regressive_inside_l .. (src tr K sep) {κ β p h C}
     let n₀ : (L).Domain := ⟨n,tr κ kX n (f.bound_l ir).2⟩
     let t₀ : (L).Domain := ⟨t,(rd_entry_transitive_l tr hX it).2⟩
     let a₀ : (L).Domain := ⟨a,(rd_entry_transitive_l tr pX na).2⟩
-    obtain_dep ⟨A,S,θ,F,s,at₀⟩ := read i₀ n₀ t₀ a₀ ((entry i₀ n₀ r).mpr ir) ((entry i₀ t₀ h₀).mpr it) ((entry n₀ a₀ p₀).mpr na)
+    haveₛ⟨A,S,θ,F,s,at₀⟩ := read i₀ n₀ t₀ a₀ ((entry i₀ n₀ r).mpr ir) ((entry i₀ t₀ h₀).mpr it) ((entry n₀ a₀ p₀).mpr na)
     exact_pack ⟨A.val,S.val,θ.val,F.val,(cl_slice_image_l Z src tr K).mp s,(entry a₀ t₀ F).mp at₀⟩
 
 end YesMetaZFC.SetTheory.Pmax

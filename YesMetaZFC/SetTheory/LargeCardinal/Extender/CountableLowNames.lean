@@ -24,7 +24,7 @@ variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ 
 
 structure Ew_low_rows_d (ω d ζ V π j T L A B D : M.Domain) : Prop where
   cover : ∀ x, M.mem x T → ∃ i, M.mem i ω ∧ Rd_entry_d i x L
-  node : ∀ p, M.mem p D → Ew_node_d ω d ζ V p
+  node : ∀ p, M.mem p D → Eg_word_d ω V d ζ V p
   row : ∀ i a f x, Rd_entry_d i a A → Rd_entry_d i f B → Rd_entry_d i x L →
     ∃ p n y, M.mem p D ∧ Rd_triple_d p n a f ∧ Eg_name_d ω V d ζ V n a f ∧
       Ee_value_d π a f y ∧ Rd_entry_d x y j
@@ -37,41 +37,41 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (inside : ∀ x y, M.mem x T → Rd_entry_d x y j → M.mem y X) :
     ∃ L A B D, Fn0_d ω U L ∧ Fn0_d ω S A ∧ Fn0_d ω V B ∧ M.CardinalLessOrEqual I D ω ∧
       Ew_low_rows_d ω d ζ V π j T L A B D := by
-  obtain_dep ⟨x,xt⟩ := ne
-  obtain_dep ⟨_,iu⟩ := size
+  haveₛ⟨x,xt⟩ := ne
+  haveₛ⟨_,iu⟩ := size
   obtainₛ h,inc := ⟪T ↪ U⟫ using I
-  obtain_dep ⟨r,inj⟩ := ZF.exists_compositionInjection Z I inc iu
-  obtain_dep ⟨L,fl,back⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) xt
+  haveₛ⟨r,inj⟩ := ZF.exists_compositionInjection Z I inc iu
+  haveₛ⟨L,fl,back⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) xt
   obtainₛ M',pair := ⟪S ×ₖ V⟫
   obtainₛ G,triple := ⟪ω ×ₖ M'⟫
   obtainₛ H,add := ⟪ω ∪ G⟫
   obtainₛ R,rel,read := ⟪i,p ∈ H | ∃ x y, rd_entry0_sat_l(i,x,L) ∧ rd_entry0_sat_l(x,y,j) ∧
     Eg_denote_d(ω,V,π,d,ζ,V,p,y)⟫ using I
-  obtain_dep ⟨J,fj,pick⟩ := dc_uniformize_l Z hw dc (X := G) (R := R) (by
+  haveₛ⟨J,fj,pick⟩ := dc_uniformize_l Z hw dc (X := G) (R := R) (by
     intro i iw
-    obtain_dep ⟨u,ut,iu⟩ := fl.2.2 i iw
-    obtain_dep ⟨y,_,uy⟩ := fn.2.2 u (sub _ ut)
-    obtain_dep ⟨p,n,a,f,tag,name,val⟩ := (fillₛ Ra_image_union_d.denote_l via [inside u y ut uy]).2
-    obtain_dep ⟨v,af,nv⟩ := tag
+    haveₛ⟨u,ut,iu⟩ := fl.2.2 i iw
+    haveₛ⟨y,_,uy⟩ := fn.2.2 u (sub _ ut)
+    haveₛ⟨p,n,a,f,tag,name,val⟩ := (fillₛ Ra_image_union_d.denote_l via [inside u y ut uy]).2
+    haveₛ⟨v,af,nv⟩ := tag
     have as' := (seq a).mpr ⟨n,name.1,fn0_function_l k name.2.1.1⟩
     have pg := (triple p).mpr ⟨n,name.1,v,(pair v).mpr ⟨a,as',f,name.2.2.1,af⟩,nv⟩
     exact ⟨p,pg,(read i p).mpr ⟨(add i).mpr (.inl iw),(add p).mpr (.inr pg),u,y,iu,uy,n,a,f,⟨v,af,nv⟩,name,val⟩⟩)
   have graph := fn0_function_l k fj
   obtainₛ D,range := ⟪ranₛ(J)⟫ via graph
-  have node p (pd : M.mem p D) : Ew_node_d ω d ζ V p := by
-    obtain_dep ⟨i,ip⟩ := (range p).mp pd
-    obtain_dep ⟨_,_,_,_,_,_,n,a,f,tag,name,_⟩ := (read i p).mp (pick _ _ ip)
+  have node p (pd : M.mem p D) : Eg_word_d ω V d ζ V p := by
+    haveₛ⟨i,ip⟩ := (range p).mp pd
+    haveₛ⟨_,_,_,_,_,_,n,a,f,tag,name,_⟩ := (read i p).mp (pick _ _ ip)
     exact ⟨n,a,f,tag,name⟩
   have data i (iw : M.mem i ω) : ∃ p n a f, Rd_entry_d i p J ∧ Rd_triple_d p n a f ∧
       M.mem a S ∧ M.mem f V := by
-    obtain_dep ⟨p,_,ip⟩ := fj.2.1 i iw
-    obtain_dep ⟨n,a,f,tag,nw,inj,fv,_⟩ := node p ((range p).mpr ⟨i,ip⟩)
+    haveₛ⟨p,_,ip⟩ := fj.2.1 i iw
+    haveₛ⟨n,a,f,tag,nw,inj,fv,_⟩ := node p ((range p).mpr ⟨i,ip⟩)
     exact ⟨p,n,a,f,ip,tag,(seq a).mpr ⟨n,nw,fn0_function_l k inj.1⟩,fv⟩
   obtainₛ (point) A,fa,ar := ⟪i ∈ ω ↦ a ∈ S | ∃ p n f, rd_entry0_sat_l(i,p,J) ∧
     rd_triple0_sat_l(p,n,a,f)⟫ using I
   case value =>
     intro i iw
-    obtain_dep ⟨p,n,a,f,ip,tag,as',_⟩ := data i iw
+    haveₛ⟨p,n,a,f,ip,tag,as',_⟩ := data i iw
     refine ⟨a,as',⟨p,n,f,ip,tag⟩,?_⟩
     rintro a' ⟨p',_,_,ip',tag'⟩
     obtain rfl := graph.1.2 i p p' ip ip'
@@ -80,7 +80,7 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     rd_triple0_sat_l(p,n,a,f)⟫ using I
   case value =>
     intro i iw
-    obtain_dep ⟨p,n,a,f,ip,tag,_,fv⟩ := data i iw
+    haveₛ⟨p,n,a,f,ip,tag,_,fv⟩ := data i iw
     refine ⟨f,fv,⟨p,n,a,ip,tag⟩,?_⟩
     rintro f' ⟨p',_,_,ip',tag'⟩
     obtain rfl := graph.1.2 i p p' ip ip'
@@ -89,14 +89,14 @@ theoremₛ Ra_image_union_d.low_rows_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
   refine ⟨L,A,B,D,(fn0_of_function_l k fl).mono_target_l sub,fn0_of_function_l k fa,
     fn0_of_function_l k fb,(fillₛ ZF.range_size_l via [hw.isOrdinal k]),?_,node,?_⟩
   · intro u ut
-    obtain_dep ⟨i,iw,ui⟩ := inj.1.2.2 u ut
+    haveₛ⟨i,iw,ui⟩ := inj.1.2.2 u ut
     balance via []
   · intro i a f x ia ifi ix
-    obtain_dep ⟨_,p,n,v,ip,tag⟩ := (ar i a).mp ia
-    obtain_dep ⟨_,p',_,_,ip',tag'⟩ := (br i f).mp ifi
+    haveₛ⟨_,p,n,v,ip,tag⟩ := (ar i a).mp ia
+    haveₛ⟨_,p',_,_,ip',tag'⟩ := (br i f).mp ifi
     obtain rfl := graph.1.2 i p p' ip ip'
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l tag'
-    obtain_dep ⟨_,_,u,y,iu,uy,_,_,_,code,name,val⟩ := (read i p).mp (pick _ _ ip)
+    haveₛ⟨_,_,u,y,iu,uy,_,_,_,code,name,val⟩ := (read i p).mp (pick _ _ ip)
     obtain rfl := fl.1.2 i u x iu ix
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
     exact ⟨p,n,y,(range p).mpr ⟨i,ip⟩,tag,name,val,uy⟩

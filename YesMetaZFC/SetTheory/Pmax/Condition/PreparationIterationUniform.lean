@@ -25,7 +25,7 @@ theoremₛ co_large_uniform_valid_l {n} (φ : BinarySchema n) : Co_large_formula
     exact small 0
   have kθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ kσ)
     (fun lt => lim.1.transitive σ lt κ.val kσ)
-  obtain_dep ⟨c,R,src⟩ := smdl_membership_l I Z ⟨κ.val,κ.property⟩
+  haveₛ⟨c,R,src⟩ := smdl_membership_l I Z ⟨κ.val,κ.property⟩
   let X := smdl_structure_l I (R := R) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have un : Sc_uniform_schema_d X ⟨κ.val,κ.property⟩ := mh_h_uniform_schema_l CF hw cf wθ kθ kσ layer src
@@ -88,7 +88,7 @@ theoremₛ co_large_uniform_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
     ∀ (e : L.Domain → E.Domain), (∀ a, (e a).val = ground_map_l L wf a) →
       ∀ {n} (φ : BinarySchema n), Formula.satisfies (⟨fun _ => e κ,fun _ => e b⟩ : Env E 1) (co_large_uniform_m φ) := by
   intro L E e ev n φ
-  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)

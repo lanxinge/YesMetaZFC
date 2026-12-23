@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.SetTheory.Ord.Arithmetic.FixedPoint
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可定义正规序数函数的共同不动点
 
@@ -59,24 +60,24 @@ theoremₛ normal_comp_l (Z : M.Models ZF) {n} (ρ : Env M n) (f g : BinarySchem
   have read x z := f.ordinalCompose_read_l g ρ x z
   have total x (ox : M.IsOrdinal x) : ∃ z, (f.ordinalCompose g).denote ρ x z ∧
       ∀ w, (f.ordinalCompose g).denote ρ x w → w = z := by
-    obtain_dep ⟨y, gy, gu⟩ := hg.1.1 x ox
-    obtain_dep ⟨z, fz, fu⟩ := hf.1.1 y (hg.1.2 x y ox gy)
+    haveₛ⟨y, gy, gu⟩ := hg.1.1 x ox
+    haveₛ⟨z, fz, fu⟩ := hf.1.1 y (hg.1.2 x y ox gy)
     refine ⟨z, (read x z).mpr ⟨y, gy, fz⟩, fun w hw => ?_⟩
-    obtain_dep ⟨v, gv, fw⟩ := (read x w).mp hw
+    haveₛ⟨v, gv, fw⟩ := (read x w).mp hw
     exact fu w (gu v gv ▸ fw)
   refine ⟨⟨total, ?_⟩, ?_, ?_⟩
   · intro x z ox xz
     balance [hf.1.2, hg.1.2] via [(read x z).mp xz]
   · intro i j oi oj ij x z ix jz
-    obtain_dep ⟨a, ga, fx⟩ := (read i x).mp ix
+    haveₛ⟨a, ga, fx⟩ := (read i x).mp ix
     balance [hf.2.1, hg.1.2, hg.2.1] via [(read j z).mp jz]
   · intro δ z h
     have ⟨lim, dz⟩ := h
-    obtain_dep ⟨y, gy, fz⟩ := (read δ z).mp dz
-    obtain_dep ⟨C, hc⟩ := exists_functionalImageOn Z (f.ordinalCompose g) ρ δ
+    haveₛ⟨y, gy, fz⟩ := (read δ z).mp dz
+    haveₛ⟨C, hc⟩ := exists_functionalImageOn Z (f.ordinalCompose g) ρ δ
       (fun i hi => (total i (lim.1.mem hi)).imp fun _ h => h.1)
       (fun i hi a b ha hb => by
-        obtain_dep ⟨_, _, eq⟩ := total i (lim.1.mem hi)
+        haveₛ⟨_, _, eq⟩ := total i (lim.1.mem hi)
         balance [eq])
     letₛ B := ⟪⋃C⟫ with un
     have range a : M.mem a C ↔ ∃ i, M.mem i δ ∧ ∃ t, g.denote ρ i t ∧ f.denote ρ t a :=
@@ -116,7 +117,7 @@ theoremₛ normal_common_fixed_above_l (Z)
   have sub {x y : M.Domain} (oy : M.IsOrdinal y) (le : x = y ∨ M.mem x y) : M.MemberSubset x y :=
     le.elim (fun e _ h => e ▸ h) (oy.transitive x)
   have above x z (ox : M.IsOrdinal x) (xz : H.denote η x z) : M.mem a z := by
-    obtain_dep ⟨u, v, su, gv, fv⟩ := (read x z).mp xz
+    haveₛ⟨u, v, su, gv, fv⟩ := (read x z).mp xz
     have ou := ns.1.2 x u ox su
     have ov := ng.1.2 u v ou gv
     have oz := nf.1.2 v z ov fv
@@ -127,8 +128,8 @@ theoremₛ normal_common_fixed_above_l (Z)
   have start x (zero : ∀ y, ¬ M.mem y x) z (xz : H.denote η x z) : M.mem x z := by
     have ox := Structure.IsOrdinal.of_no_members zero
     exact (nh.1.2 x z ox xz).empty_mem_of_nonempty k ⟨a, above x z ox xz⟩ zero
-  obtain_dep ⟨δ, _, lim, hh⟩ := normalFunction_exists_limitFixedPoint Z I η H nh hw start
-  obtain_dep ⟨u, v, su, gv, fv⟩ := (read δ δ).mp hh
+  haveₛ⟨δ, _, lim, hh⟩ := normalFunction_exists_limitFixedPoint Z I η H nh hw start
+  haveₛ⟨u, v, su, gv, fv⟩ := (read δ δ).mp hh
   have ou := ns.1.2 δ u lim.1 su
   have ov := ng.1.2 u v ou gv
   have du := sub ou (normalValuesDominateInputs Z η s ns δ lim.1 u su)
@@ -168,7 +169,7 @@ theoremₛ normal_common_fixed_limit_l (Z)
   have exists_next x (ox : M.IsOrdinal x) : ∃ y, M.IsOrdinal y ∧ S.denote η x y := by
     have fromAbove {c : M.Domain} (oc : M.IsOrdinal c) (hax : M.mem x c ∨ x = c) (hac : M.mem a c ∨ a = c) :
         ∃ y, M.IsOrdinal y ∧ S.denote η x y := by
-      obtain_dep ⟨y, cy, lim, fy, gy⟩ := normal_common_fixed_above_l Z I ρ f g hf hg oc
+      haveₛ⟨y, cy, lim, fy, gy⟩ := normal_common_fixed_above_l Z I ρ f g hf hg oc
       exact ⟨y, lim.1, (spec _ _).mpr
         ⟨hax.elim (fun xc => lim.1.transitive c cy x xc) (· ▸ cy),
          hac.elim (fun ac => lim.1.transitive c cy a ac) (· ▸ cy), fy, gy⟩⟩
@@ -179,7 +180,7 @@ theoremₛ normal_common_fixed_limit_l (Z)
   have hp : M.IsOrdinalClassFunction (p.denote η) := by
     refine ⟨?_, fun x y _ d => ((read x y).mp d).1.1⟩
     intro x ox
-    obtain_dep ⟨y, oy, hy⟩ := exists_next x ox
+    haveₛ⟨y, oy, hy⟩ := exists_next x ox
     letₛ b := ⟪succₛ(y)⟫ with bs
     let φ : UnarySchema (n + 2) := ⟨closedₛ Formula.related S
       (TermVector.boundParameters (n + 1) 2) (.bound 1) .newest⟩
@@ -187,7 +188,7 @@ theoremₛ normal_common_fixed_limit_l (Z)
       simp only [φ, schema_read, Formula.satisfies_related_iff, TermVector.evalEnv_boundParameters_two]
       rfl
     letₛ C := ⟪z ∈ b | sat(z)⟫ with mem
-    obtain_dep ⟨z, hz, least⟩ := KP.mem_minimal_exists_d k ⟨y, (mem y).mpr ⟨bs.predecessor_mem, hy⟩⟩
+    haveₛ⟨z, hz, least⟩ := KP.mem_minimal_exists_d k ⟨y, (mem y).mpr ⟨bs.predecessor_mem, hy⟩⟩
     have ⟨zb, zs⟩ := (mem z).mp hz
     have ob := KP.successor_isOrdinal k oy bs
     have oz := ob.mem zb
@@ -201,39 +202,39 @@ theoremₛ normal_common_fixed_limit_l (Z)
     · exact (wm z gt zs).elim
   letₛ ω := ⟪ωₛ[M]⟫ with hw
   have lw := hw.isLimitOrdinal k
-  obtain_dep ⟨δ, hd, _⟩ := ordinalIteration_existsUnique Z I η p hp.1 lw.1
+  haveₛ⟨δ, hd, _⟩ := ordinalIteration_existsUnique Z I η p hp.1 lw.1
   have od := ordinalIteration_isOrdinal Z I η p hp lw.1 hd
-  obtain_dep ⟨R, ran, un⟩ := (ordinalIteration_limit_iff Z I η p hp.1 lw).mp hd
+  haveₛ⟨R, ran, un⟩ := (ordinalIteration_limit_iff Z I η p hp.1 lw).mp hd
   let Iter := M.IsOrdinalIteration I (p.denote η)
   have step i x (hi : M.mem i ω) (hx : Iter i x) : ∃ j y, M.mem j ω ∧ Iter j y ∧ p.denote η x y := by
-    obtain_dep ⟨j, sj, hj⟩ := hw.1.2 i hi
-    obtain_dep ⟨y, xy, _⟩ := hp.1 x (ordinalIteration_isOrdinal Z I η p hp (lw.1.mem hi) hx)
+    haveₛ⟨j, sj, hj⟩ := hw.1.2 i hi
+    haveₛ⟨y, xy, _⟩ := hp.1 x (ordinalIteration_isOrdinal Z I η p hp (lw.1.mem hi) hx)
     exact_pack ⟨j, y, hj, (ordinalIteration_successor_iff Z I η p hp (lw.1.mem hi) sj).mpr ⟨x, hx, xy⟩, xy⟩
   have bump i x (hi : M.mem i ω) (hx : Iter i x) :
       ∃ y, M.mem y δ ∧ M.mem x y ∧ M.mem a y ∧ f.denote ρ y y ∧ g.denote ρ y y := by
-    obtain_dep ⟨j, y, hj, hy, xy⟩ := step i x hi hx
-    obtain_dep ⟨l, z, hl, hz, yz⟩ := step j y hj hy
+    haveₛ⟨j, y, hj, hy, xy⟩ := step i x hi hx
+    haveₛ⟨l, z, hl, hz, yz⟩ := step j y hj hy
     have ⟨xy', ay, fy, gy⟩ := (spec x y).mp ((read x y).mp xy).1.2
     have yz' := ((spec y z).mp ((read y z).mp yz).1.2).1
     exact_pack ⟨y, (un y).mpr ⟨z, (ran z).mpr ⟨l, hl, hz⟩, yz'⟩, xy', ay, fy, gy⟩
   have cofinal x (hx : M.mem x δ) : ∃ y, M.mem y δ ∧ M.mem x y ∧ f.denote ρ y y ∧ g.denote ρ y y := by
-    obtain_dep ⟨v, vr, xv⟩ := (un x).mp hx
-    obtain_dep ⟨i, hi, iv⟩ := (ran v).mp vr
-    obtain_dep ⟨y, yd, vy, _, fy, gy⟩ := bump i v hi iv
+    haveₛ⟨v, vr, xv⟩ := (un x).mp hx
+    haveₛ⟨i, hi, iv⟩ := (ran v).mp vr
+    haveₛ⟨y, yd, vy, _, fy, gy⟩ := bump i v hi iv
     exact_pack ⟨y, yd, (od.mem yd).transitive v vy x xv, fy, gy⟩
   obtainₛ i from lw.2.1
-  obtain_dep ⟨x, ix, _⟩ := ordinalIteration_existsUnique Z I η p hp.1 (lw.1.mem hi)
-  obtain_dep ⟨y, yd, _, ay, _, _⟩ := bump i x hi ix
+  haveₛ⟨x, ix, _⟩ := ordinalIteration_existsUnique Z I η p hp.1 (lw.1.mem hi)
+  haveₛ⟨y, yd, _, ay, _, _⟩ := bump i x hi ix
   have lim : M.IsLimitOrdinal δ := ⟨od, ⟨y, yd⟩, fun x hx => (cofinal x hx).imp fun _ v => ⟨v.1, v.2.1⟩⟩
   have closes (h : BinSchema n) (nh : M.IsNormalOrdinalFunction (h.denote ρ))
       (fixed : ∀ y, M.mem y δ → ∃ z, M.mem z δ ∧ M.mem y z ∧ h.denote ρ z z) :
       h.denote ρ δ δ := by
-    obtain_dep ⟨b, hb, _⟩ := nh.1.1 δ od
-    obtain_dep ⟨C, hc, ub⟩ := nh.2.2 δ b ⟨lim, hb⟩
+    haveₛ⟨b, hb, _⟩ := nh.1.1 δ od
+    haveₛ⟨C, hc, ub⟩ := nh.2.2 δ b ⟨lim, hb⟩
     have sub : M.MemberSubset b δ := by
       intro x xb
-      obtain_dep ⟨r, rc, xr⟩ := (ub x).mp xb
-      obtain_dep ⟨i, id, ir⟩ := (hc r).mp rc
+      haveₛ⟨r, rc, xr⟩ := (ub x).mp xb
+      haveₛ⟨i, id, ir⟩ := (hc r).mp rc
       balance [od.transitive, nh.2.1, od.mem] via [fixed i id]
     rcases normalValuesDominateInputs Z ρ h nh δ od b hb with eq | lt
     · exact eq.symm ▸ hb

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱背景中的相对构造类收集与 KP -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -24,14 +25,14 @@ theoremₛ la_collection_l (K : M.Models KPi) {S X} {n} (φ : Delta0BinarySchema
     simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_rename,env,la0_sat_l kp]
     rfl
   obtain ⟨B,rows⟩ := KP.s1_collection_l kp ψ η X (fun x hx => by
-    obtain_dep ⟨y,hy,φy⟩ := total x hx
+    haveₛ⟨y,hy,φy⟩ := total x hx
     obtainₛ W from (la_witness_l S kp.1 y).mp hy
     exact ⟨y,(ψ.sat_l ..).mpr ⟨W,(mat x y W).mpr ⟨φy,hW⟩⟩⟩)
-  obtain_dep ⟨a,oa,upper⟩ := KPi.ordinal_bound_l K B
-  obtain_dep ⟨Y,y⟩ := ja_value_exists_l S K a
+  haveₛ⟨a,oa,upper⟩ := KPi.ordinal_bound_l K B
+  haveₛ⟨Y,y⟩ := ja_value_exists_l S K a
   refine ⟨Y,la_layer_l S K ⟨oa,y⟩,fun x hx => ?_⟩
-  obtain_dep ⟨v,_,W,wB,cert⟩ := rows x hx
-  obtain_dep ⟨test,b,U,bW,_,ob,vU,A,F,rec,ba,bf⟩ := (mat x v W).mp cert
+  haveₛ⟨v,_,W,wB,cert⟩ := rows x hx
+  haveₛ⟨test,b,U,bW,_,ob,vU,A,F,rec,ba,bf⟩ := (mat x v W).mp cert
   have j : Ja_value_d S b U := (rc_value_sat_l kp.1 ..).mpr ⟨W,A,F,rec,ba,bf⟩
   exact ⟨v,ja_mono_l S K (oa.transitive b (upper W wB b bW ob)) j y v vU,test⟩
 
@@ -49,12 +50,12 @@ theoremₛ la_model_collection_l .. (φ) (ρ : Env E n) (X : (E).Domain)
       image_env_push_l (M := E) (N := M) Subtype.val ρ x] at h
     exact (BinarySchema.denote_iff φ.toBinarySchema ρ x y).trans
       (h.trans (BinarySchema.denote_iff φ.toBinarySchema (image_env_l e ρ) x.val y.val).symm)
-  obtain_dep ⟨Y,lY,spec⟩ := la_collection_l K φ (image_env_l e ρ) (X := X.val) (fun x hx => by
+  haveₛ⟨Y,lY,spec⟩ := la_collection_l K φ (image_env_l e ρ) (X := X.val) (fun x hx => by
     let x₀ : (E).Domain := ⟨x,la_transitive_l S K tr X.property hx⟩
     obtainₛ y from total x₀ hx
     exact ⟨y.val,y.property,(sat x₀ y).mp hy⟩)
   refine ⟨⟨Y,lY⟩,fun x hx => ?_⟩
-  obtain_dep ⟨y,yY,hy⟩ := spec x.val hx
+  haveₛ⟨y,yY,hy⟩ := spec x.val hx
   let y₀ : (E).Domain := ⟨y,la_transitive_l S K tr lY yY⟩
   exact ⟨y₀,yY,(sat x y₀).mpr hy⟩
 
@@ -95,16 +96,16 @@ theoremₛ la_model_kp_l : (E).Models KP := by
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro x hx
     obtainₛ z from hx
-    obtain_dep ⟨y,hy,min⟩ := KP.mem_minimal_exists_d kp ⟨z.val,hz⟩
+    haveₛ⟨y,hy,min⟩ := KP.mem_minimal_exists_d kp ⟨z.val,hz⟩
     exact ⟨⟨y,la_transitive_l S K tr x.property hy⟩,hy,fun q hq => min q.val hq⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
-    obtain_dep ⟨ω,hw,_⟩ := KPi.exists_omega_l K
+    haveₛ⟨ω,hw,_⟩ := KPi.exists_omega_l K
     have hω := la_ordinal_l S K tr (hw.isOrdinal kp)
     refine ⟨⟨ω,hω⟩,?_,fun x hx => ?_⟩
-    · obtain_dep ⟨z,hz,zω⟩ := hw.1.1
+    · haveₛ⟨z,hz,zω⟩ := hw.1.1
       exact ⟨⟨z,la_transitive_l S K tr hω zω⟩,fun x => hz x.val,zω⟩
-    · obtain_dep ⟨y,succ,yω⟩ := hw.1.2 x.val hx
+    · haveₛ⟨y,succ,yω⟩ := hw.1.2 x.val hx
       refine ⟨⟨y,la_transitive_l S K tr hω yω⟩,fun z => (succ z.val).trans (or_congr_right ?_),yω⟩
       exact ⟨fun h a => h a.val,fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩
   | separation φ =>

@@ -49,23 +49,23 @@ theoremₛ il_history_arrows_collect_l {ω L C α T Q G}
   obtainₛ B, collect := ⟪∀ r ∈ T, ∃ p ∈ B, ∃ S, Il_history_arrow0_d(S, ω, L, C, α, Q, G, r, p)⟫
   case total =>
     intro r rT
-    obtain_dep ⟨i,j,rᵢ⟩ := diag.order.relation r rT
+    haveₛ⟨i,j,rᵢ⟩ := diag.order.relation r rT
     have ⟨iα,jα⟩ := diag.order.bound i j ⟨r,rᵢ,rT⟩
-    obtain_dep ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
-    obtain_dep ⟨d,Y,V,jd,dst⟩ := diag.model_l Z jα
-    obtain_dep ⟨f,rf⟩ := (diag.map_domain r).mp rT
+    haveₛ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
+    haveₛ⟨d,Y,V,jd,dst⟩ := diag.model_l Z jα
+    haveₛ⟨f,rf⟩ := (diag.map_domain r).mp rT
     haveₛ map := diag.elementary .. ⟨r,rᵢ,rf⟩ ic jd src dst
-    obtain_dep ⟨J,K,F,U,test⟩ := smap_chart_exists_l Z hw (L := L) codes src dst map
+    haveₛ⟨J,K,F,U,test⟩ := smap_chart_exists_l Z hw (L := L) codes src dst map
     let w : Fin 13 → M.Domain := fun k => [i,j,c,X,R,d,Y,V,f,J,K,F,U].get k
-    obtain_dep ⟨p,tuple⟩ := rt_tuple_exists_l kp w
+    haveₛ⟨p,tuple⟩ := rt_tuple_exists_l kp w
     obtainₛ s, sing := ⟪{p}⟫
-    obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z s
+    haveₛ⟨S,tc⟩ := ZF.tc_exists_l I Z s
     have cols := Rt_tuple_d.members_l (k := 12) (v := w) tuple tc.1 (tc.1 s tc.2.1 p ((sing p).mpr rfl))
     exact ⟨p,⟨S,i,cols 0,j,cols 1,c,cols 2,X,cols 3,R,cols 4,d,cols 5,Y,cols 6,
       V,cols 7,f,cols 8,J,cols 9,K,cols 10,F,cols 11,U,cols 12,tuple,iα,jα,rᵢ,ic,jd,
       (smdl0_iff_l kp).mpr src,(smdl0_iff_l kp).mpr dst,rf,test⟩⟩
   letₛ R₀ := ⟪r, p ∈ (T ∪ B as V₀) | ∃ S, Il_history_arrow0_d(S, ω, L, C, α, Q, G, r, p)⟫ using I with _rel, pair₀
-  obtain_dep ⟨A, fn, sel₀⟩ := ZFC.uniformize_l I ZC (R := R₀) (Y := B) (X := T) (fun i hi =>
+  haveₛ⟨A, fn, sel₀⟩ := ZFC.uniformize_l I ZC (R := R₀) (Y := B) (X := T) (fun i hi =>
     (collect i hi).imp fun d h => ⟨h.1, (pair₀ i d).mpr ⟨(hV₀ i).mpr (.inl hi), (hV₀ d).mpr (.inr h.1), h.2⟩⟩)
   have read i d h := ((pair₀ i d).mp (sel₀ i d h)).2.2
   obtainₛ W, ran := ⟪ranₛ(A)⟫
@@ -73,7 +73,7 @@ theoremₛ il_history_arrows_collect_l {ω L C α T Q G}
     chaseₛ [fn] at r as ⟨p,_,rp⟩
     exact ⟨p,(ran p).mpr ⟨r,rp⟩,rp⟩⟩
   refine ⟨W,A,ran,fs,fun S tr inc => ⟨fn0_of_function_l kp fs,inc,fun r _ p pW rp => ?_⟩⟩
-  obtain_dep ⟨S₀,i,_,j,_,c,_,X,_,R,_,d,_,Y,_,V,_,f,_,J,_,K,_,F,_,U,_,tuple,rest⟩ := (read r p rp)
+  haveₛ⟨S₀,i,_,j,_,c,_,X,_,R,_,d,_,Y,_,V,_,f,_,J,_,K,_,F,_,U,_,tuple,rest⟩ := (read r p rp)
   have cols := Rt_tuple_d.members_l (k := 12) (v := fun k => [i,j,c,X,R,d,Y,V,f,J,K,F,U].get k) tuple tr (inc p pW)
   exact_pack ⟨i,cols 0,j,cols 1,c,cols 2,X,cols 3,R,cols 4,d,cols 5,Y,cols 6,V,cols 7,f,cols 8,
     J,cols 9,K,cols 10,F,cols 11,U,cols 12,tuple,rest⟩
@@ -84,13 +84,13 @@ theoremₛ il_history_arrows0_l {ω L C α T Q G}
     (codes) :
     ∃ W A, M.IsRangeOf I W A ∧ M.CardinalLessOrEqual I W ω ∧
       ∀ S, M.TransitiveSet S → M.MemberSubset W S → Il_history_arrows0_d kp S ω L C α T Q G W A := by
-  obtain_dep ⟨W,A,ran,fs,check⟩ := il_history_arrows_collect_l ZC hw diag (L := L) codes
+  haveₛ⟨W,A,ran,fs,check⟩ := il_history_arrows_collect_l ZC hw diag (L := L) codes
   obtainₛ P₀, pair := ⟪α × α⟫ using I
   obtainₛ t, sub := ⟪T ↪ P₀⟫ using I via (fun r rT => by
-    obtain_dep ⟨i,j,p⟩ := diag.order.relation r rT
+    haveₛ⟨i,j,p⟩ := diag.order.relation r rT
     obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,p,rT⟩
     exact (pair r).mpr ⟨i,iα,j,jα,p⟩)
-  obtain_dep ⟨u,inj⟩ := fillₛ ZF.countable_product_l via [Z]
+  haveₛ⟨u,inj⟩ := ZF.countable_product_l via [Z]
   haveₛ small := ZF.exists_compositionInjection via [Z]
   have count := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) small fs
     (fun p pW => ((ran p).mp pW).imp fun r rp => ⟨by chaseₛ,rp⟩)
@@ -110,12 +110,12 @@ theoremₛ Il_history_arrows0_d.read_l {S ω P L C α T Q G W A}
     ∀ i j f c X R d Y V, It_map_d G i j f → Rd_entry_d i c Q → Rd_entry_d j d Q →
       Smdl_d I₀ c X R → Smdl_d I₀ d Y V → Smap_d I₀ ω c d X Y f := by
   intro i j f c X R d Y V hf ic jd src dst
-  obtain_dep ⟨r,pair,rf⟩ := hf
+  haveₛ⟨r,pair,rf⟩ := hf
   have rT := (dom r).mpr ⟨f,rf⟩
   chaseₛ [h.1] at r as ⟨p,pW,rp⟩
-  obtain_dep ⟨i',_,j',_,c',_,X',_,R',_,d',_,Y',_,V',_,f',_,J,_,K,_,F,_,U,_,_,_,_,pair',ic',jd',src',dst',rf',test⟩ :=
+  haveₛ⟨i',_,j',_,c',_,X',_,R',_,d',_,Y',_,V',_,f',_,J,_,K,_,F,_,U,_,_,_,_,pair',ic',jd',src',dst',rf',test⟩ :=
     h.2.2 r rT p pW rp
-  obtain_dep ⟨ei,ej⟩ := kpair_injective_l M pair' pair
+  haveₛ⟨ei,ej⟩ := kpair_injective_l M pair' pair
   subst i' j'
   have ec := fq.2 i c' c ic' ic
   have ed := fq.2 j d' d jd' jd

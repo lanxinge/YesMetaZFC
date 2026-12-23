@@ -1,6 +1,7 @@
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.Model.Forcing.Order.NameTree
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一名字树中的实际正负子树
 
@@ -62,17 +63,17 @@ theoremₛ qs_tree_l .. (hc)
     qs_word_native_d[φ] (X, Q, T, σ, ω, a₀, Y, de, df, a, b, c, d, l, r, dx, dh, q)⟫
   refine ⟨S',⟨⟨fun q hq => base.tree.1 q ((nodes q).mp hq).1,?_⟩,nodes⟩⟩
   intro q hq q' hq' sub
-  obtain_dep ⟨old,m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,se,sf,check⟩ := (nodes q).mp hq
+  haveₛ⟨old,m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,se,sf,check⟩ := (nodes q).mp hq
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
-  obtain_dep ⟨n,hn,fq'⟩ := (base.sequences q').mp hq'
-  obtain_dep ⟨x',h',t',z',s',u',v',w',cols'⟩ := base.letters.columns_l hZF fq'
-  obtain_dep ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF base.letters fq'
-  obtain_dep ⟨_,ss,_,vv,ww⟩ := cols'.mono_l hZF cols sub
-  obtain_dep ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF base.enumeration fs'
-  obtain_dep ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF base.conditions fs'
+  haveₛ⟨n,hn,fq'⟩ := (base.sequences q').mp hq'
+  haveₛ⟨x',h',t',z',s',u',v',w',cols'⟩ := base.letters.columns_l hZF fq'
+  haveₛ⟨_,_,fs',_,_,_⟩ := cols'.functions_l hZF base.letters fq'
+  haveₛ⟨_,ss,_,vv,ww⟩ := cols'.mono_l hZF cols sub
+  haveₛ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF base.enumeration fs'
+  haveₛ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF base.conditions fs'
   have bound : M.MemberSubset n m := by
     intro i hi
-    obtain_dep ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
+    haveₛ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
   exact (nodes q').mpr ⟨by balance [base.tree.2] ,n,x',h',t',z',s',u',v',w',e',f',hn,
     by balance [fn0_of_function_l] ,cols',se',sf',

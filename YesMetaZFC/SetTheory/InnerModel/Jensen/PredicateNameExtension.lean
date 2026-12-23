@@ -85,9 +85,9 @@ private theoremₛ ra_chart_test_l (tr : M.TransitiveSet B)
   let N := rt_model_l B ne
   let name (s : M.Domain) (y : N.Domain) := M.PairMember I s y.val f
   have total s (sx : M.mem s b.X) : ∃ y, name s y := by
-    obtain_dep ⟨x,xb,sx⟩ := fn.2.2 s sx
+    haveₛ⟨x,xb,sx⟩ := fn.2.2 s sx
     exact ⟨⟨x,xb⟩,sx⟩
-  obtain_dep ⟨P,dp,val⟩ := Idf_base_m.interpret_l (N := N) Z read name total
+  haveₛ⟨P,dp,val⟩ := Idf_base_m.interpret_l (N := N) Z read name total
     (fun y => onto y.val y.property) (fun _ _ _ _ su tv => edge su tv) φ cl
   refine ⟨P,dp,?_⟩
   intro s i j k t x y z st ix jy kz
@@ -111,44 +111,44 @@ theoremₛ Ra_chart_d.extend_l (oa : M.IsOrdinal a) (lev : Ja_value_d A a X)
         ∃ v, M.mem v C ∧ ∀ t, M.mem t v ↔ M.mem t B ∧ T x y z t := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨tr,sub,f,Q,pres,base⟩ := chart
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space pres.2.2.1
+  haveₛ⟨tr,sub,f,Q,pres,base⟩ := chart
+  haveₛ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space pres.2.2.1
   let D := fun s t => M.PairMember I s t Q
   have rud := (ja_value_closed_l K oa lev).1
   have fn := pres.1
   have onto : M.IsSetSurjectiveOnto I f b.X B := pres.2.1
   have edge : ∀ ⦃s t u v⦄, M.PairMember I s u f → M.PairMember I t v f → (D s t ↔ M.mem u v) :=
     fun _ _ _ _ => pres.2.2.2 _ _ _ _
-  obtain_dep ⟨u,ux⟩ := hs.1.2.1
-  obtain_dep ⟨P,dp,val⟩ := ra_chart_test_l Z tr fn onto edge read
+  haveₛ⟨u,ux⟩ := hs.1.2.1
+  haveₛ⟨P,dp,val⟩ := ra_chart_test_l Z tr fn onto edge read
     ⟨⟨u,sub u ux⟩⟩ φ cl hd spec
   have d : b.test D := read.call_l Z 0 1
   haveₛ h := ra_row_test_l via [ja_value_trans_l K lev]
-  obtain_dep ⟨C,g,L,new,cuts⟩ := idf_range_l Z tr fn onto edge d h
+  haveₛ⟨C,g,L,new,cuts⟩ := idf_range_l Z tr fn onto edge d h
   have zero p (px : M.mem p b.X) x (xx : M.mem x b.X) (tag : Ra_tag_d 0 b.X p x) : M.PairMember I p x g := by
-    obtain_dep ⟨v,_,pv⟩ := new.1.2.2 p px
+    haveₛ⟨v,_,pv⟩ := new.1.2.2 p px
     have eq : v = x := ra_cut_copy_l Z fn onto (cuts p v pv) (tr x (sub x xx))
       fun _ _ su => (ra_row_old_l (b := b) k xx tag _).trans (edge su (base p px x xx tag))
     exact eq ▸ pv
   have inc : M.MemberSubset B C := by
     intro x xb
-    obtain_dep ⟨i,ix,iv⟩ := onto x xb
-    obtain_dep ⟨p,px,tag⟩ := rud.tag_l k 1 ix
-    obtain_dep ⟨v,vc,pv⟩ := new.1.2.2 p px
+    haveₛ⟨i,ix,iv⟩ := onto x xb
+    haveₛ⟨p,px,tag⟩ := rud.tag_l k 1 ix
+    haveₛ⟨v,vc,pv⟩ := new.1.2.2 p px
     have eq : v = x := ra_cut_copy_l Z fn onto (cuts p v pv) (tr x xb)
       fun _ _ su => (ra_row_copy_l (b := b) k ix tag _).trans (edge su iv)
     exact eq ▸ vc
   refine ⟨C,ra_chart_range_l fn new cuts sub inc zero,inc,?_⟩
   intro x y z xb yb zb
-  obtain_dep ⟨i,ix,iv⟩ := onto x xb
-  obtain_dep ⟨j,jx,jv⟩ := onto y yb
-  obtain_dep ⟨l,lx,lv⟩ := onto z zb
-  obtain_dep ⟨q,jl⟩ := (kp_pair_l k).total j l
-  obtain_dep ⟨t,iq⟩ := (kp_pair_l k).total i q
+  haveₛ⟨i,ix,iv⟩ := onto x xb
+  haveₛ⟨j,jx,jv⟩ := onto y yb
+  haveₛ⟨l,lx,lv⟩ := onto z zb
+  haveₛ⟨q,jl⟩ := (kp_pair_l k).total j l
+  haveₛ⟨t,iq⟩ := (kp_pair_l k).total i q
   have triple : Rd_triple_d t i j l := ⟨q,jl,iq⟩
   have tx := rud .triple i j l ix jx lx t (rd_triple_value_l Z.1 triple)
-  obtain_dep ⟨p,px,tag⟩ := rud.tag_l k 2 tx
-  obtain_dep ⟨v,vc,pv⟩ := new.1.2.2 p px
+  haveₛ⟨p,px,tag⟩ := rud.tag_l k 2 tx
+  haveₛ⟨v,vc,pv⟩ := new.1.2.2 p px
   exact ⟨v,vc,ra_cut_read_l fn onto (cuts p v pv) fun _ _ su =>
     (ra_row_new_l (b := b) k tx ix jx lx tag triple _).trans (val su iv jv lv)⟩
 

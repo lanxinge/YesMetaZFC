@@ -42,18 +42,18 @@ theoremₛ Co_prepared_q_d.absorb_name_family_l
   have mem {a b : (N).Domain} : M.mem (e a) (e b) ↔ (N).mem a b := image_member_l e ei ef
   have entry := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
   have nwf : WellFounded (N).mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
-  obtain_dep ⟨w',k',ew,ek,nw,_,HC⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨w',k',ew,ek,nw,_,HC⟩ := lr_hc_agreement_l Z hw hΩ
   have we : w' = w := Subtype.ext ew
   have ke : k' = k := Subtype.ext ek
   subst w' k'
   have cover y (hc : Hmem_d I (e k) y) : ∃ a, e a = y := ((HC y).mp hc).imp fun _ h => h.1
   have empty t (tz : M.mem t (e z)) : False := by
     balance [zero] via [(ef z t).mp tz]
-  obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
+  haveₛ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
   have source r (hr : M.mem r (e T₀)) : Kh_counted_in_d Q.D w.val r ∧
       Rd_entry_d r r R.val := by
     obtain ⟨b,bT,rfl⟩ := (ef T₀ r).mp hr
-    obtain_dep ⟨bB,hb,_⟩ := family b bT
+    haveₛ⟨bB,hb,_⟩ := family b bT
     exact ⟨pD.trans sameD ▸ (kh_counted_image_l W.1 Z.1 e ei ef).mp hb,(entry b b R).mp (ord.order.refl b bB)⟩
   refine Co_generic_root_d.absorb_family_l W ZE j ji jf nwf nw ow zero ord gen P root edge
     (fun r hr => (family r hr).2) ?_

@@ -36,7 +36,7 @@ theoremₛ converse_spec (hℳ : Theory.Models ℳ theory) (output relation doma
       original, hOriginal, ?_⟩
     balance [Iff.mpr _ hCode, PureOmegaAndReverse.reverse_correct]
   · rintro ⟨_, original, hOriginal, hReverse⟩
-    obtain_dep ⟨left, right, hCode⟩ := hRelation original hOriginal
+    haveₛ⟨left, right, hCode⟩ := hRelation original hOriginal
     exact_pack ⟨right, left, by balance [Iff.mp, PureOmegaAndReverse.reverse_correct] ,
       original, hCode, hOriginal⟩
 
@@ -63,7 +63,7 @@ theoremₛ composition_spec (hℳ) (output first second domain range product : C
       left, right, (PureRelationFunctions.left_value hCode left).mpr rfl,
       (PureRelationFunctions.right_value hCode right).mpr rfl, middle, hFirst, hSecond⟩
   · rintro ⟨hElement, left, right, hLeft, hRight, middle, hFirst, hSecond⟩
-    obtain_dep ⟨actualLeft, _, actualRight, _, hCode⟩ := (hProduct element).mp hElement
+    haveₛ⟨actualLeft, _, actualRight, _, hCode⟩ := (hProduct element).mp hElement
     obtain rfl := (PureRelationFunctions.left_value hCode left).mp hLeft
     obtain rfl := (PureRelationFunctions.right_value hCode right).mp hRight
     balance via []
@@ -83,7 +83,7 @@ theoremₛ membership_spec (hℳ) (output source product : Carrier ℳ)
   · rintro ⟨left, right, hLeft, hRight, hCode, hMember⟩
     balance via []
   · rintro ⟨hElement, left, right, hCode, hMember⟩
-    obtain_dep ⟨actualLeft, hLeft, actualRight, hRight, hActual⟩ := (hProduct element).mp hElement
+    haveₛ⟨actualLeft, hLeft, actualRight, hRight, hActual⟩ := (hProduct element).mp hElement
     obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective hCode hActual
     balance via []
 
@@ -96,8 +96,8 @@ theoremₛ image_spec (hℳ) (output function source target subset : Carrier ℳ
         ∃ input, membership ℳ input subset ∧ PureKuratowski.PairMember ℳ input element function := by
   rw [image_correct hℳ]
   have hBound (element : Carrier ℳ) (h : imageMember ℳ function subset element) : membership ℳ element target := by
-    obtain_dep ⟨input, hInput, hPair⟩ := h
-    obtain_dep ⟨value, hValue, hValuePair⟩ := hMapping.2.2 input (hSubset input hInput)
+    haveₛ⟨input, hInput, hPair⟩ := h
+    haveₛ⟨value, hValue, hValuePair⟩ := hMapping.2.2 input (hSubset input hInput)
     exact (hMapping.1.2 input value element hValuePair hPair) ▸ hValue
   exact ⟨fun h element => (h element).trans ⟨fun h => ⟨hBound element h, h⟩, And.right⟩,
     fun h element => (h element).trans ⟨And.right, fun h => ⟨hBound element h, h⟩⟩⟩

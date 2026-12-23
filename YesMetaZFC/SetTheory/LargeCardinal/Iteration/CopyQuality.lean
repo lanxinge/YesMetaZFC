@@ -34,8 +34,8 @@ theoremₛ it_strength_sat_l {d} (η : Env M d) (ω κ L X F : Term d) (hω : M.
   · rintro ⟨K, H, sk, sl, h⟩
     exact (ic_strength0_fields_sat_l (ZF.modelsKP hZF) sk sl).mp h
   · intro strength
-    obtain_dep ⟨K, sk⟩ := ZF.fseq_space_exists_l I hZF hω (κ.eval η)
-    obtain_dep ⟨H, sl⟩ := ZF.fseq_space_exists_l I hZF hω (L.eval η)
+    haveₛ⟨K, sk⟩ := ZF.fseq_space_exists_l I hZF hω (κ.eval η)
+    haveₛ⟨H, sl⟩ := ZF.fseq_space_exists_l I hZF hω (L.eval η)
     exact ⟨K, H, sk, sl, (ic_strength0_fields_sat_l (ZF.modelsKP hZF) sk sl).mpr strength⟩
 
 /-- 从原值域读取强度原生谓词。 -/
@@ -105,13 +105,13 @@ theoremₛ it_pnice_sat_l .. (η) (ω c α T Q G E L : Term d) :
   · rintro ⟨tree, fn, levels, exactness, increasing⟩
     refine ⟨tree, fn, levels, ?_, increasing⟩
     intro i p κ ρ F hp pay
-    obtain_dep ⟨a, X, R, ha, mx, trans, strength, card⟩ := exactness i p κ ρ F hp pay
+    haveₛ⟨a, X, R, ha, mx, trans, strength, card⟩ := exactness i p κ ρ F hp pay
     exact_pack ⟨a, X, R, ha, mx, trans, (ic_strength_native_iff_l hZF tree.omega).mp strength,
       (ic_inaccessible_truth_l I mx).mp (row ▸ card)⟩
   · intro nice
     refine ⟨nice.tree, nice.function, nice.levels, ?_, nice.increasing⟩
     intro i p κ ρ F hp pay
-    obtain_dep ⟨a, X, R, ha, mx, trans, strength, card⟩ := nice.exactness i p κ ρ F hp pay
+    haveₛ⟨a, X, R, ha, mx, trans, strength, card⟩ := nice.exactness i p κ ρ F hp pay
     exact_pack ⟨a, X, R, ha, mx, trans, (ic_strength_native_iff_l hZF nice.tree.omega).mpr strength,
       row.symm ▸ (ic_inaccessible_truth_l I mx).mpr card⟩
 

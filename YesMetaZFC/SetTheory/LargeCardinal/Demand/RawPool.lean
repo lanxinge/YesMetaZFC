@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.LocalRead
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinInitial
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawAlphabet
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 7.1 完整回答从传递证书层向上读取
 
@@ -36,7 +37,7 @@ theoremₛ td_reply_source_l {d} (ρ : Env N d)
   simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_subset_iff,
     Formula.satisfies_mem_iff,Definitional.Term.eval_weaken] at valid
-  obtain_dep ⟨sub,v,drop,code,pending,bound,height⟩ := valid
+  haveₛ⟨sub,v,drop,code,pending,bound,height⟩ := valid
   have subset : M.MemberSubset (w.eval ρ).val (Dw.eval ρ).val :=
     fun x hx => sub ⟨x,hX (w.eval ρ).val (w.eval ρ).property x hx⟩ hx
   have drop := (td_dcp_source_l hKP.1 (KP.exists_pair hKP) hX nx pair _ _ _ _ _ _).mp drop
@@ -79,7 +80,7 @@ theoremₛ td_reply_raw_image_l {N R P S Γ t}
     ∃ η : Env (smdl_structure_l I (R := S) ny) 23,
       (∀ i, M.PairMember I (ρ.bound i).val.val (η.bound i).val t) ∧ Formula.satisfies η td_reply0_m := by
   let P₀ := smdl_structure_l I (R := S) ny
-  obtain_dep ⟨ht,pairs⟩ := fillₛ rr_native_pair_l via []
+  haveₛ⟨ht,pairs⟩ := rr_native_pair_l via []
   obtainₛ v from Classical.axiomOfChoice (fun i : Fin 23 => ft.1.2.2 (ρ.bound i).val.val
     ((carrier _).mpr ⟨(ρ.bound i).val.property, (ρ.bound i).property⟩))
   have vh i : P₀.mem ⟨v i, (hv i).1⟩ H :=
@@ -127,12 +128,12 @@ theoremₛ td_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
   let ε := Definitional.Env.substitute ρ (fun i => [o,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,
     σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i)
   let s (i : Fin 7) : Term 23 := .bound (Fin.natAdd 16 i)
-  obtain_dep ⟨subset,v,drop,subtype,pending,bound,height⟩ := valid
-  obtain_dep ⟨v',hv,project⟩ := td_project_source_exists_l hX hZF hω model theory
+  haveₛ⟨subset,v,drop,subtype,pending,bound,height⟩ := valid
+  haveₛ⟨v',hv,project⟩ := td_project_source_exists_l hX hZF hω model theory
     (q.eval ρ).property (n.eval ρ).property (E.eval ρ).property (u.eval ρ).property
   have eq := project.unique_l I hZF.1 drop.2
   subst v'
-  obtain_dep ⟨A,hA,names⟩ := tn_names_source_l hZF hω hX model theory (q.eval ρ).property (U.eval ρ).property
+  haveₛ⟨A,hA,names⟩ := tn_names_source_l hZF hω hX model theory (q.eval ρ).property (U.eval ρ).property
   let v₀ : N.Domain := ⟨v,hv⟩
   have sub : Formula.satisfies ε (Formula.subset (.bound 10) (.bound 8)) := by
     transferₛ from subset via hX
@@ -194,13 +195,13 @@ theoremₛ td_reply_pool_l
   have iβ := (owned.image_l hZF source family mx my ultra hβX (v_transitive_l I rank)).1
   chaseₛ as hBY : M.mem B Y
   chaseₛ [hj.1, (KP.v_ordinal_subset_l (ZF.modelsKP hZF) rankX α below)] at α as ⟨a,_,ia⟩
-  obtain_dep ⟨Z,f,hZ,hf,history,_⟩ := vr_source_l hZF rankX height below rank
+  haveₛ⟨Z,f,hZ,hf,history,_⟩ := vr_source_l hZF rankX height below rank
   have relative : Vr_d X α β := ⟨Z,f,hZ,hf,fun x _ => history x⟩
   have rankB := (hj.hierarchy_l hZF source.omega source.transitive yt mx my ia iβ).mp relative
   have limitB := (hj.limit_l hZF source.omega source.transitive yt mx my ia).mp limit
   have bt := rankB.transitive_l yt hBY
   have theory := source.theory.map_l I hZF source.omega mx.1 my.1 hj
-  obtain_dep ⟨K',target⟩ := source.successor_l hZF mx my yt hj
+  haveₛ⟨K',target⟩ := source.successor_l hZF mx my yt hj
     (hj.1.1.output_mem_of_pairMember critical.image)
     (source.omega.subset_limitOrdinal (ZF.modelsKP hZF) κlimit)
     (sc_ordinal_small_l hZF source.omega yt my theory
@@ -209,9 +210,9 @@ theoremₛ td_reply_pool_l
   have hE' := (hj.member_l I hZF source.omega mx my iE iβ).mp hE
   have hu' := (hj.member_l I hZF source.omega mx my iu iβ).mp hu
   have data := reply
-  obtain_dep ⟨_,v,drop,⟨_,_,code,query,_⟩,hpp,hpb,hph⟩ := data
-  obtain_dep ⟨hw,hm,hqU,hτ,hκ,hω⟩ := query.constants
-  obtain_dep ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
+  haveₛ⟨_,v,drop,⟨_,_,code,query,_⟩,hpp,hpb,hph⟩ := data
+  haveₛ⟨hw,hm,hqU,hτ,hκ,hω⟩ := query.constants
+  haveₛ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
   have hn : M.mem n ω := sn.eq hZF.1 drop.1 ▸ hn₀
   have low x (hx : M.mem x U') := bt U' hU' x hx
   have small x (hx : M.mem x ω) := bt ω (low ω hω) x hx
@@ -222,7 +223,7 @@ theoremₛ td_reply_pool_l
       low w hw,small b hb,small z hz,bt w (low w hw) pp hpp,bt w (low w hw) pb hpb,
       bt w (low w hw) ph hph,small _ (hσ 0),small _ (hσ 1),small _ (hσ 2),small _ (hσ 3),
       small _ (hσ 4),small _ (hσ 5),small _ (hσ 6),fun i => Fin.elim0 i⟩
-  obtain_dep ⟨cB,RB,modelB⟩ := smdl_membership_l I hZF ⟨ω,members 0⟩
+  haveₛ⟨cB,RB,modelB⟩ := smdl_membership_l I hZF ⟨ω,members 0⟩
   have theoryB := target.rank_theory_l hZF hBY rankB limitB modelB
   let nb : Nonempty {x // M.mem x B} := ⟨⟨ω,members 0⟩⟩
   let ρ : Env (rt_model_l B nb) 23 := ⟨fun i => ⟨values i,members i⟩,fun _ => ⟨ω,members 0⟩⟩
@@ -320,12 +321,12 @@ theoremₛ Er_rank_cut_at_d.demand_reply_l
   let Nn := smdl_structure_l I (R := R) nx
   have hN := ZF.modelsKP native
   -- 后继、共同层和完整池均由这一次原施加证书选定。
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,mt,_,_,_,embed,rootMap,_,_,payload,active,certificate,rootGraph,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,mt,_,_,_,embed,rootMap,_,_,payload,active,certificate,rootGraph,
     Uc,rankUc,readW,_,small,l,V,Δ,g,common,_,_,Kκ,rankKκ,lowSquare,
     _,bκ,κt,_,ibκ,iκt,_,boundκ,_,_,_,_,_,_,_,_,rest⟩ := cert
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,wT,_,zt,_,iwT,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
-  obtain_dep ⟨A₁,Q₁,B₁,e₁,_,Dp,_,_,t,owned,_,carrier,_,_,_,_,ft,restrict,endpoint,layer,_,_,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,wT,_,zt,_,iwT,_,_,numbers,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
+  haveₛ⟨A₁,Q₁,B₁,e₁,_,Dp,_,_,t,owned,_,carrier,_,_,_,_,ft,restrict,endpoint,layer,_,_,
     _,H,_,iH,full,pred,commute,_⟩ := pool
   have eqW := ZF.v_unique_l (kp_pair_l hN) native rankUc rankW
   subst Uc
@@ -336,12 +337,12 @@ theoremₛ Er_rank_cut_at_d.demand_reply_l
   -- Dw 属于实际 V_L；池图保存 V_L 的点，故所属证明直接进入同一个 B₁。
   have hWB : Nn.mem W B₁ := ((carrier W.val).mp (ft.1.input_mem_of_pairMember layer)).2
   have data := owned
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := data
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := data
   have hDwB : Nn.mem Dw B₁ := by balance [collapse.transitive]
-  obtain_dep ⟨transB,pairB,nb,ρ,values,truth⟩ := td_reply_pool_l native rankX source height loc mx my ultra
+  haveₛ⟨transB,pairB,nb,ρ,values,truth⟩ := td_reply_pool_l native rankX source height loc mx my ultra
     critical κlimit iU iE iu reply rank limit below hU hE hu owned hDwB hq hb hz hσ
   let Hn : (smdl_structure_l I (R := Rp) mt.2.1).Domain := ⟨H,hH⟩
-  obtain_dep ⟨ε,points,valid⟩ := td_reply_raw_image_l I nx mt.2.1 hP B₁ Hn pairB nb ρ truth carrier ft full pred
+  haveₛ⟨ε,points,valid⟩ := td_reply_raw_image_l I nx mt.2.1 hP B₁ Hn pairB nb ρ truth carrier ft full pred
   have actual i : Rd_entry_d (td_reply_values_d ω q n m κ' τ U' E' Dw u' w b z pp pb ph σ i).val
       (ε.bound i).val t :=
     Eq.mp (congrArg (fun x : Nn.Domain => Rd_entry_d x.val (ε.bound i).val t) (values i)) (points i)
@@ -350,8 +351,8 @@ theoremₛ Er_rank_cut_at_d.demand_reply_l
   have omega : Rd_entry_d ω.val (ε.bound 0).val g := eqω ▸ iwT
   -- n 由同一 dcp 的实际后继关系得到；m 使用完整回答类型自己的有限元数。
   have data := reply
-  obtain_dep ⟨_,v,drop,⟨_,_,code,query,_⟩,_⟩ := data
-  obtain_dep ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
+  haveₛ⟨_,v,drop,⟨_,_,code,query,_⟩,_⟩ := data
+  haveₛ⟨n₀,sn,hn₀⟩ := source.omega.1.2 q hq
   have hn : Nn.mem n ω := sn.eq native.1 drop.1 ▸ hn₀
   have finite (i : Fin 23)
       (hi : Nn.mem (td_reply_values_d ω q n m κ' τ U' E' Dw u' w b z pp pb ph σ i) ω) :

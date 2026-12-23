@@ -27,8 +27,8 @@ theoremₛ mclosed_on_l {C} (cl : Ra_mclosed_d X P n H) (im : Ev_image_d I f H J
     Ra_mclosed_d Y Q n J := by
   refine ⟨im.sub_l I m.inject.1,m.rud_image_l Z cl.1 cl.2.1 im,?_⟩
   intro G mg y yj b yb
-  obtain_dep ⟨x,xu,xy⟩ := (im y).mp yj
-  obtain_dep ⟨F,mf,fn,v⟩ := pull G mg
+  haveₛ⟨x,xu,xy⟩ := (im y).mp yj
+  haveₛ⟨F,mf,fn,v⟩ := pull G mg
   chaseₛ [fn, (cl.1 _ xu)] at x as ⟨a,_,xa⟩
   exact (im b).mpr ⟨a,cl.2.2 F mf x xu a xa,v _ _ _ _ xy (jc y yj) xa yb⟩
 
@@ -36,7 +36,7 @@ theoremₛ mclosed_image_l (cl im)
     (pull : ∀ G, Rd_entry_d n G Q → ∃ F, Rd_entry_d n F P ∧ Fn0_d X X F ∧ Ra_comm_d f F G) :
     Ra_mclosed_d Y Q n J :=
   m.mclosed_on_l Z cl im (C := J) (fun _ h => h) fun G ng => by
-    obtain_dep ⟨F,nf,fn,comm⟩ := pull G ng
+    haveₛ⟨F,nf,fn,comm⟩ := pull G ng
     exact ⟨F,nf,fn,comm.link_l⟩
 
 /-- 大层中函数图本身有像时，限制到它的定义域就得到逐点交换。 -/
@@ -45,12 +45,12 @@ theoremₛ comm_l (tx : M.TransitiveSet X) (uv : Rd_entry_d U V f) (fg : Rd_entr
     Ra_comm_d g F G := by
   intro x y a b xy xa yb
   have au := (fn.bound_l xa).2
-  obtain_dep ⟨v,_,av⟩ := m.inject.1.2.2 a (tx U (m.inject.1.input_mem_of_pairMember uv) a au)
-  obtain_dep ⟨p,tag,pf⟩ := xa
-  obtain_dep ⟨q,_,pq⟩ := m.inject.1.2.2 p (tx F (m.inject.1.input_mem_of_pairMember fg) p pf)
+  haveₛ⟨v,_,av⟩ := m.inject.1.2.2 a (tx U (m.inject.1.input_mem_of_pairMember uv) a au)
+  haveₛ⟨p,tag,pf⟩ := xa
+  haveₛ⟨q,_,pq⟩ := m.inject.1.2.2 p (tx F (m.inject.1.input_mem_of_pairMember fg) p pf)
   have xx := ((res.2 x y).mp xy).2
   haveₛ rq := m.rud .. xx av xx pq (rd_opair_value_l Z.1 tag)
-  obtain_dep ⟨r,r0⟩ := I.total y v
+  haveₛ⟨r,r0⟩ := I.total y v
   have yv : Rd_entry_d y v G :=
     ⟨r,r0,rd_fun_unique_l Z.1 rq (rd_opair_value_l Z.1 r0) ▸ (m.member pq fg).mp pf⟩
   chaseₛ

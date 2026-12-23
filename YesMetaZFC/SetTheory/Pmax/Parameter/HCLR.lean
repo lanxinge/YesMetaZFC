@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderCountable
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_HCRealImage
 /-! # 共用实数的成员满模型共用遗传可数对象 -/
@@ -25,8 +26,8 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
     {T h x} (cover : Kc_cover_d (e ω) T h x) : ∃ a, e a = x := by
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have entry := image_entry_iff_l e ei ef (KP.exists_pair K) W.1
-  obtain_dep ⟨f,g,index⟩ := kc_index_exists_l W hw
-  obtain_dep ⟨b,D,F,real,code⟩ := fillₛ kc_object_encode_l via [mem.mpr zw]
+  haveₛ⟨f,g,index⟩ := kc_index_exists_l W hw
+  haveₛ⟨b,D,F,real,code⟩ := kc_object_encode_l via [mem.mpr zw]
   obtain ⟨f₀,rfl⟩ := reals f index.fst
   obtain ⟨g₀,rfl⟩ := reals g index.snd
   obtain ⟨b₀,rfl⟩ := reals b real.1
@@ -51,7 +52,7 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
       balance [mem.mpr]
   let ψ : BinarySchema 3 := {
     code := closedₛ[kc_edge_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] set! (j i f g b) ⟪⌜kc_edge_m⌝ₚ(f, g, b, i, j)⟫ }
-  obtain_dep ⟨R₀,_,hR⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ D₀
+  haveₛ⟨R₀,_,hR⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ D₀
   have edge i j (iD : M.mem i D₀) (jD : M.mem j D₀) :
       Rd_entry_d i j R₀ ↔ Kc_edge_d (e f₀) (e g₀) (e b₀) (e i) (e j) := by
     let η := (ρ.push i).push j
@@ -75,11 +76,11 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
     intro A sub ne
     have eA : N.MemberSubset (e A) D := fun y ye => by
       balance via []
-    obtain_dep ⟨a,aA⟩ := ne
-    obtain_dep ⟨y,ye,min⟩ := well (e A) eA ⟨e a,mem.mpr aA⟩
+    haveₛ⟨a,aA⟩ := ne
+    haveₛ⟨y,ye,min⟩ := well (e A) eA ⟨e a,mem.mpr aA⟩
     obtain ⟨s,sA,rfl⟩ := (ef A y).mp ye
     exact ⟨s,sA,fun t tA ts => min (e t) (mem.mpr tA) ((entry t s R₀).mp ts)⟩
-  obtain_dep ⟨Y,F₀,fn,collapse,_,_⟩ := wc_collapse_l K (ZF.separates_l Z) well₀
+  haveₛ⟨Y,F₀,fn,collapse,_,_⟩ := wc_collapse_l K (ZF.separates_l Z) well₀
   have zD := (dom z).mpr (code.fn_l.bound_l code.root_l).1
   chaseₛ [fn] at z as ⟨a,_,za⟩
   let η : Env M 3 := ⟨fun i => [D₀,R₀,F₀].get i,fun _ => D₀⟩
@@ -91,8 +92,8 @@ theoremₛ kc_cover_range_l {ω z} (hw : N.IsOmega (e ω)) (zw : M.mem z ω)
 /-- 相同的实数提升为对完整遗传可数层的满覆盖。 -/
 theoremₛ kc_hmem_range_l .. (hw zw reals) {Ω x}
     (hΩ : N.IsHartogsNumber J Ω (e ω)) (hc : Hmem_d J Ω x) : ∃ a, e a = x := by
-  obtain_dep ⟨T,μ,tc,μΩ,f,inj⟩ := hc
-  obtain_dep ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
+  haveₛ⟨T,μ,tc,μΩ,f,inj⟩ := hc
+  haveₛ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
   obtainₛ h, ih := ⟪g ∘ f⟫
   exact kc_cover_range_l Z W e ei ef hw zw reals ⟨tc.1,tc.2.1,fn0_of_function_l L ih.1,
     fun a _ b _ i _ ai bi => ih.2 a b i ai bi⟩
@@ -128,8 +129,8 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
   obtainₛ w, ow := ⟪ωₛ[L]⟫ via W
   have image : M.IsOmega (e w) := image_omega_kp_l e ei ef W K ow
   have ew : e w = ω := image.eq_l Z.1 hw
-  obtain_dep ⟨z,_,zw⟩ := ow.1.1
-  obtain_dep ⟨B,baire⟩ := baire_exists_l I Z image
+  haveₛ⟨z,_,zw⟩ := ow.1.1
+  haveₛ⟨B,baire⟩ := baire_exists_l I Z image
   have reals b (h : Fn0_d (e w) (e w) b) : ∃ a : (L).Domain, e a = b :=
     ⟨⟨b,lr_real_l Z baire ((baire.2 b).mpr (fn0_function_l K h))⟩,rfl⟩
   have inside {x} (h : Hmem_d I Ω x) : ∃ a : (L).Domain, e a = x :=
@@ -154,7 +155,7 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
     · intro ak
       have ak' : M.mem (e a) Ω := ak
       have oa' := hΩ.1.mem ak'
-      obtain_dep ⟨f,inj⟩ := (hΩ.2 (e a) oa').mp ak'
+      haveₛ⟨f,inj⟩ := (hΩ.2 (e a) oa').mp ak'
       have aH := ZF.h_ordinal_l I Z lim hH ak'
       exact injection ((hH f).mp (fillₛ kq_function_hmem_l via [inj.1]))
         (Eq.mp (congrArg (M.IsSetInjectionFromTo I f (e a)) ew.symm) inj)
@@ -166,8 +167,8 @@ theoremₛ lr_hc_agreement_l {ω Ω} (hw : M.IsOmega ω) (hΩ : M.IsHartogsNumbe
   refine_pack ⟨w,k,ew,rfl,ow,hartogs,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain ⟨y,rfl⟩ := inside hx
-    obtain_dep ⟨T,μ,tc,μΩ,f,inj⟩ := hx
-    obtain_dep ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
+    haveₛ⟨T,μ,tc,μΩ,f,inj⟩ := hx
+    haveₛ⟨g,ig⟩ := (hΩ.2 μ (hΩ.1.mem μΩ)).mp μΩ
     obtainₛ h, count := ⟪g ∘ f⟫
     have TH := (hH T).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ v => v) wo ⟨h,count⟩)
     obtain ⟨A,rfl⟩ := inside ((hH T).mp TH)

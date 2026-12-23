@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableLimitSeed
 import YesMetaZFC.SetTheory.Stationary.FullGroundCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低塔种子在直极限秩段内的地面副本 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -56,15 +57,15 @@ theoremₛ cr_ground_copy_l (s : Cr_stage_m Z ω η) {T}
       ft_class_l Z h.order h.generic r = (k) p ∧
       (N).mem p b ∧ (N).mem B b ∧ (N).mem F b ∧
       (N₁).TransitiveSet ((k) B) ∧ Mc_iso_d (M := N₁) ((k) p) ((k) B) ((k) F) := by
-  obtain_dep ⟨p,r,seed,eq⟩ := cr_seed_l hZFC h s hT
-  obtain_dep ⟨v,jT⟩ := cr_image_total_l hZFC h T
+  haveₛ⟨p,r,seed,eq⟩ := cr_seed_l hZFC h s hT
+  haveₛ⟨v,jT⟩ := cr_image_total_l hZFC h T
   have hδm := (v_ordinal_l I₀ h.rank).transitive ρ h.below s.height (h.bound _ _ s.edge)
   have hsW := ZF.v_mem_l I₀ Z s.rank h.rank hδm
   have hv := (cr_image_member_l hZFC h jT ib).mpr (v_transitive_l I₀ h.rank _ hsW _ hT)
   have sub : (N).MemberSubset p v := by
     intro x hx
     have xp := (fillₛ cr_to_high_member_l .. x p).mpr hx
-    obtain_dep ⟨y,hy,jy⟩ := (ft_seed_exact_l hZFC h.omega h.rank h.carrier h.order h.generic seed _).mp (eq.symm ▸ xp)
+    haveₛ⟨y,hy,jy⟩ := (ft_seed_exact_l hZFC h.omega h.rank h.carrier h.order h.generic seed _).mp (eq.symm ▸ xp)
     exact (fillₛ cr_to_high_member_l .. x v).mp
       ((ft_image_member_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) jy jT).mpr hy)
   haveₛ hp := v_subset_mem_l via []
@@ -79,14 +80,14 @@ theoremₛ cr_ground_copy_l (s : Cr_stage_m Z ω η) {T}
     apply ft_seed_extensional_l hZFC h.omega h.rank h.order h.generic (Ft_carrier_d.refines_l _ h.carrier) seed transT _ (eq.symm ▸ xp) _ (eq.symm ▸ yp)
     intro z hz
     have zh := eq ▸ hz
-    obtain_dep ⟨u,hu,ju⟩ := (ft_seed_exact_l hZFC h.omega h.rank h.carrier h.order h.generic seed z).mp hz
-    obtain_dep ⟨w,jw⟩ := cr_image_total_l hZFC h u
+    haveₛ⟨u,hu,ju⟩ := (ft_seed_exact_l hZFC h.omega h.rank h.carrier h.order h.generic seed z).mp hz
+    haveₛ⟨w,jw⟩ := cr_image_total_l hZFC h u
     have ew := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) jw ju).mpr rfl
     have wp := (fillₛ cr_to_high_member_l .. w p).mp (ew.symm ▸ zh)
     have e := same ⟨w,trans p hp w wp⟩ wp
     exact ew ▸ ((fillₛ cr_to_high_member_l .. w x.val).trans
       (e.trans (fillₛ cr_to_high_member_l .. w y.val).symm))
-  obtain_dep ⟨B,F,tB,mc,_⟩ := mc_collapse_l (ZF.models_kpi_l (ZFC.models_zf_l model)) ext
+  haveₛ⟨B,F,tB,mc,_⟩ := mc_collapse_l (ZF.models_kpi_l (ZFC.models_zf_l model)) ext
   have tB' : (N).TransitiveSet B.val := fun x hx y hy =>
     tB ⟨x,trans B.val B.property x hx⟩ hx ⟨y,by balance [trans, B.val, B.property]⟩ hy
   haveₛ mc' := gc_iso_up_l via [NZ.1, mc]
@@ -110,12 +111,12 @@ theoremₛ cr_ground_generic_l (s) {T D}
       (N₁).TransitiveSet ((k) B) ∧ Mc_iso_d (M := N₁) (ft_class_l Z h.order h.generic r) ((k) B) ((k) F) ∧
       ∀ p : (N₁).Domain, (N₁).mem p ((k) g) ↔
         ∃ a, M.mem a D ∧ G a ∧ Ft_copy_d hZFC h.order h.generic ((k) F) a p := by
-  obtain_dep ⟨p,B,F,r,seed,eq,hp,hB,hF,trans,iso⟩ := fillₛ cr_ground_copy_l via [hT, rank, model]
+  haveₛ⟨p,B,F,r,seed,eq,hp,hB,hF,trans,iso⟩ := cr_ground_copy_l via [hT, rank, model]
   have mc : Mc_iso_d (M := N₁) (ft_class_l Z h.order h.generic r) ((k) B) ((k) F) := eq.symm ▸ iso
-  obtain_dep ⟨d,hd,copy⟩ := (ft_seed_iso_copy_l hZFC h.omega h.rank h.order h.generic (Ft_carrier_d.refines_l _ h.carrier) seed trans mc).1 D hD
+  haveₛ⟨d,hd,copy⟩ := (ft_seed_iso_copy_l hZFC h.omega h.rank h.order h.generic (Ft_carrier_d.refines_l _ h.carrier) seed trans mc).1 D hD
   have hK := ZFC.models_zf_l (ft_models_zfc_l hZFC h.omega h.rank (Ft_carrier_d.refines_l _ h.carrier) h.order h.generic)
   obtain ⟨d₀,copyEq⟩ : ∃ d₀ : (N).Domain, (k) d₀ = d := by
-    obtain_dep ⟨jD,ijD⟩ := cr_image_total_l hZFC h D
+    haveₛ⟨jD,ijD⟩ := cr_image_total_l hZFC h D
     have entry := copy.entry_l hZFC h.carrier h.order h.generic ijD
     let φ := set! (x R _) ⟪∃ y, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     let σ : Env (N) 3 := ⟨fun i => [jD,F,B].get i,fun _ => jD⟩
@@ -131,7 +132,7 @@ theoremₛ cr_ground_generic_l (s) {T D}
   subst d
   have hd₀ := (v_transitive_l J rank) B hB d₀ ((fillₛ cr_to_high_member_l .. d₀ B).mp hd)
   let ψ : UnarySchema 1 := { code := closedₛ fg_selected_m (.bound 1) .newest }
-  obtain_dep ⟨g,sep⟩ := ZF.separation_exists_d NZ ψ envₛ[F] d₀
+  haveₛ⟨g,sep⟩ := ZF.separation_exists_d NZ ψ envₛ[F] d₀
   have hg := v_subset_mem_l J rank hd₀ (fun x hx => ((sep x).mp hx).1)
   let φ : Formula 1 3 := set[3] ⟪∀ x, x ∈ ⌜Term.bound 0⌝ₛ ↔
     x ∈ ⌜Term.bound 1⌝ₛ ∧ ⌜fg_selected_m⌝ₚ(⌜Term.bound 2⌝ₛ,x)⟫
@@ -150,7 +151,7 @@ theoremₛ cr_ground_generic_l (s) {T D}
   refine_pack ⟨p,B,F,g,r,hp,hB,hF,hg,seed,eq,trans,mc,fun x => (read x).trans ?_⟩
   constructor
   · rintro ⟨hx,hsel⟩
-    obtain_dep ⟨a,ha,ap⟩ := (pred D _ copy x).mp hx
+    haveₛ⟨a,ha,ap⟩ := (pred D _ copy x).mp hx
     exact ⟨a,ha,(fillₛ fg_selected_generic_l via
       [h.omega, h.rank, h.carrier, transT D hD a ha, conditions a ha, mc]).mp hsel,ap⟩
   · rintro ⟨a,ha,hG,ap⟩

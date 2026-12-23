@@ -47,73 +47,72 @@ theoremₛ Ew_sample_d.extend_l (tx : M.TransitiveSet X) (agree : Ra_agree_d d V
     ∃ X₀ A₀ σ j₀, Ew_extension_d k A X V₀ d₀ g X₀ A₀ σ ∧ Ra_delta_map_d k U X₀ j₀ ∧
       Ra_fin_map_d k U P X₀ A₀ j₀ ∧ Ra_cofinal_d X₀ j₀ ∧ Rd_entry_d δ d₀ j₀ ∧
       ∀ x y, Rd_entry_d x y j ↔ ∃ u, Rd_entry_d x u j₀ ∧ Rd_entry_d u y σ := by
-  obtain_dep ⟨τ,small,triangle,co⟩ := sample.low_map.factor_l Z donor sub
+  haveₛ⟨τ,small,triangle,co⟩ := sample.low_map.factor_l Z donor sub
   have step := (triangle δ d₀).mpr ⟨d,sample.low_index,dd⟩
   have final := co sample.low_cofinal
   have low : Ra_image_union_d τ L V₀ := fun x => ⟨fun xv => by
-    obtain_dep ⟨u,v,uv,xv⟩ := final x xv
+    haveₛ⟨u,v,uv,xv⟩ := final x xv
     chaseₛ [small.inject] ,
     fun ⟨_,_,_,uv,xv⟩ => tw _ (small.inject.1.output_mem_of_pairMember uv) _ xv⟩
-  obtain_dep ⟨α,oa,lu⟩ := sample.level
-  obtain_dep ⟨b,ob,ll⟩ := sample.low_level
+  haveₛ⟨α,oa,lu⟩ := sample.level
+  haveₛ⟨b,ob,ll⟩ := sample.low_level
   have cl := ja_value_closed_l K oa lu
   have du := sample.agree.sub _ sample.agree.index
   have high := ((sample.restriction.2 _ _).mp sample.low_index).2
   -- 目标商的坍塌和常值图都由原图给定。
-  obtain_dep ⟨S,F,G,R,J,seq,fam,base,raw,col,diag,read⟩ :=
-    sample.hull.recover_l Z hw oa lu sample.map high tx ne
-  obtain_dep ⟨S₀,seq₀⟩ := ZF.fseq_space_exists_l I Z hw d₀
-  obtain_dep ⟨F₀,fam₀⟩ := es_family_exists_l I Z hw seq₀ τ δ
-  haveₛ seed := fam₀.direct_l via []
+  haveₛ⟨S,F,G,R,J,seq,fam,base,raw,col,diag,read⟩ := sample.hull.recover_l Z hw oa lu sample.map high tx ne
+  haveₛ⟨S₀,seq₀⟩ := ZF.fseq_space_exists_l I Z hw d₀
+  haveₛ⟨F₀,fam₀⟩ := es_family_exists_l I Z hw seq₀ τ δ
+  haveₛ seed := fam₀.direct_l via [show M.MemberSubset d₀ d₀ from fun _ h => h]
   haveₛ base₀ := fam₀.supports_l via [sample.agree, cl.1]
-  obtain_dep ⟨G₀,R',raw₀⟩ := ew_raw_l Z hw δ d₀ U F₀
-  obtain_dep ⟨t,ident,top,id⟩ := ra_identity_l Z U P
-  obtain_dep ⟨s,inj,res,push⟩ := fillₛ sample.coordinates_l via []
+  haveₛ⟨G₀,R',raw₀⟩ := ew_raw_l Z hw δ d₀ U U F₀
+  haveₛ⟨t,ident,top,id⟩ := ra_identity_l Z U P
+  haveₛ⟨s,inj,res,push⟩ := sample.coordinates_l via []
   have ii := (id δ δ).mpr ⟨du,rfl⟩
-  obtain_dep ⟨X₀,J₀,j₀,B,σ,col₀,_,left,cu,motion,sq,map,comm⟩ :=
+  haveₛ⟨X₀,J₀,j₀,B,σ,col₀,_,left,cu,motion,sq,map,comm⟩ :=
     raw₀.shift_to_l Z hw oa lu base₀ ident ii (fun _ h => h) inj push raw oa lu du base col diag
   -- 低名字全部按 g 求值，故 σ 的限制没有多余的点，也没有遗漏。
   have extend {x y} (xy : Rd_entry_d x y g) : Rd_entry_d x y σ := by
-    obtain_dep ⟨p,px⟩ := (fillₛ Ra_image_union_d.denote_l via
+    haveₛ⟨p,px⟩ := (fillₛ Ra_image_union_d.denote_l via
       [sample.agree.small, donor.inject.1.input_mem_of_pairMember xy]).2
-    have np : Ew_node_d ω δ d₀ L p := by
-      obtain_dep ⟨n,a,f,tag,name,_⟩ := px
+    have np : Eg_word_d ω L δ d₀ L p := by
+      haveₛ⟨n,a,f,tag,name,_⟩ := px
       exact ⟨n,a,f,tag,name⟩
     have at' := (raw₀.low_l Z hw ob ll sample.agree oa lu base₀ col₀ small step seed
       (fam₀.trace_l Z seq₀ L) np).mpr px
-    obtain_dep ⟨q,qg,pq⟩ := motion.1.2.1 p (col₀.function.bound_l at').1
+    haveₛ⟨q,qg,pq⟩ := motion.1.2.1 p (col₀.function.bound_l at').1
     haveₛ out := sample.move_low_l via [(raw.node _).mp qg, motion.2 pq]
     exact (sq _ _).mpr ⟨p,q,at',pq,(read _ _).mpr out⟩
   have rest : M.IsRestrictionOf I g σ V₀ := by
     refine ⟨donor.inject.1.1.1,fun x y => ⟨fun h => ⟨donor.inject.1.input_mem_of_pairMember h,extend h⟩,?_⟩⟩
     rintro ⟨xv,xy⟩
-    obtain_dep ⟨z,_,xz⟩ := donor.inject.1.2.2 x xv
+    haveₛ⟨z,_,xz⟩ := donor.inject.1.2.2 x xv
     exact map.inject.1.1.2 _ _ _ (extend xz) xy ▸ xz
   have factor x y : Rd_entry_d x y j ↔ ∃ u, Rd_entry_d x u j₀ ∧ Rd_entry_d u y σ := by
     constructor
     · intro xy
       have xu := sample.map.inject.1.input_mem_of_pairMember xy
-      obtain_dep ⟨u,_,xu'⟩ := left.inject.1.2.2 x xu
+      haveₛ⟨u,_,xu'⟩ := left.inject.1.2.2 x xu
       exact ⟨u,xu',comm x x u y ((id x x).mpr ⟨xu,rfl⟩) xu' xy⟩
     · rintro ⟨u,xu,uy⟩
       have xx := left.inject.1.input_mem_of_pairMember xu
-      obtain_dep ⟨z,_,xz⟩ := sample.map.inject.1.2.2 x xx
+      haveₛ⟨z,_,xz⟩ := sample.map.inject.1.2.2 x xx
       exact map.inject.1.1.2 _ _ _ (comm x x u z ((id _ _).mpr ⟨xx,rfl⟩) xu xz) uy ▸ xz
   have outer : Ra_cofinal_d X σ := by
     intro y yx
-    obtain_dep ⟨x,z,xz,yz⟩ := sample.cofinal y yx
-    obtain_dep ⟨u,_,uz⟩ := (factor _ _).mp xz
+    haveₛ⟨x,z,xz,yz⟩ := sample.cofinal y yx
+    haveₛ⟨u,_,uz⟩ := (factor _ _).mp xz
     exact ⟨u,z,uz,yz⟩
   have old : Ra_cofinal_d V g := by
     intro y yv
-    obtain_dep ⟨x,z,xz,yz⟩ := sample.low_cofinal y yv
-    obtain_dep ⟨u,uz⟩ := sub x z xz
+    haveₛ⟨x,z,xz,yz⟩ := sample.low_cofinal y yv
+    haveₛ⟨u,uz⟩ := sub x z xz
     exact ⟨u,z,uz,yz⟩
-  obtain_dep ⟨_,A₀,_,_,lev,_,fin⟩ := left.passive_l Z hw oa lu col₀.transitive cu ⟨δ,du⟩
+  haveₛ⟨_,A₀,_,_,lev,_,fin⟩ := left.passive_l Z hw oa lu col₀.transitive cu ⟨δ,du⟩
   haveₛ pass := map.trace_square_l via [sample.level, sample.passive]
   haveₛ enum := sample.agree.small.image_l via [step]
   haveₛ same := agree.pull_l via []
-  obtain_dep ⟨u,δu,ud⟩ := (factor _ _).mp high
+  haveₛ⟨u,δu,ud⟩ := (factor _ _).mp high
   exact ⟨X₀,A₀,σ,j₀,⟨lev,map,pass,outer,rest,same⟩,left,fin,cu,
     map.inject.2 _ _ _ ud (extend dd) ▸ δu,factor⟩
 

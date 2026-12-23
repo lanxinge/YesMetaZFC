@@ -39,20 +39,20 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ rth_lookup_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (hs : Spred_d I c X B R) (amen : Ra_closed_d B X) (o) :
-    ∃ t, M.mem t X ∧ Rth_query_d k ω c X t (Rth_lookup_d k ω c X o) := by
+    ∃ t j, M.mem t X ∧ M.mem j ω ∧ Rth_label_d X j t ∧ Rth_query_d k ω c X t (Rth_lookup_d k ω c X o) := by
   have tr := ja_value_trans_l K lx
-  obtain_dep ⟨p,px⟩ := hs.1.2.1
+  haveₛ⟨p,px⟩ := hs.1.2.1
   let N := smdl_structure_l I (R := R) hs.1.2.1
-  obtain_dep ⟨φ,pr,hc,uniform⟩ := ra_mc_formula_l Z hw
+  haveₛ⟨φ,pr,hc,uniform⟩ := ra_mc_formula_l Z hw
   have test := uniform oa lx hs amen
   let slot (i : Fin 9) : Term 11 := .bound ⟨i.val,by omega⟩
   let a := rth_cell_m o (.bound 9) (.bound 10) slot
   let arg : Fin 3 → Term 11 := fun j => .bound (([3,1,5] : List (Fin 11)).get j)
   have d : a.IsDelta0 := rth_cell_delta_l ..
   have b : a.FreeClosed := by balance [rth_cell_m_freeClosed, Eq.refl]
-  obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure d) (pr_base_closed_l a b) (pr.bind_l arg)
+  haveₛ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure d) (pr_base_closed_l a b) (pr.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr hc)
-  refine rth_query_l Z hw tr amen.1 (ja_nat_subset_l Z hw lx px) hs (φ := rt_exists_m 9 ψ)
+  refine rth_numbered_l Z hw tr amen.1 (ja_nat_subset_l Z hw lx px) hs (φ := rt_exists_m 9 ψ)
     (hψ.rt_exists_l (n := 9)) ((rt_exists_closed_l _).mpr cψ) ?_
   intro ρ
   have row (v : Fin 9 → N.Domain) :

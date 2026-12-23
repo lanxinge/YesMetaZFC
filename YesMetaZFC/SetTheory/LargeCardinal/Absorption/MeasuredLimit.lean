@@ -21,7 +21,7 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
   case value =>
     intro x hx
     chaseₛ [high.1] at x as ⟨z,_,xz⟩
-    obtain_dep ⟨y,yz⟩ := (same z).mpr ⟨x,hx,xz⟩
+    haveₛ⟨y,yz⟩ := (same z).mpr ⟨x,hx,xz⟩
     refine ⟨y, low.1.1.input_mem_of_pairMember yz, ⟨z,xz,yz⟩, ?_⟩
     chaseₛ
   have read x y (xy : Rd_entry_d x y f) := ((fs x y).mp xy).2
@@ -29,13 +29,13 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
     chaseₛ
   have onto y (hy : M.mem y X) : ∃ x, M.mem x B ∧ Rd_entry_d x y f := by
     chaseₛ
-  obtain_dep ⟨R₀,_,mB⟩ := wf_membership_l Z B
+  haveₛ⟨R₀,_,mB⟩ := wf_membership_l Z B
   have ef : Wc_iso_d B R₀ X f :=
     ⟨xt,fn0_of_function_l kp hf,onto,fun x _ y _ z _ => inj x y z,fun x hx y hy z hz w' hw' xz yw => by
-      obtain_dep ⟨a,xa,za⟩ := read x z xz
-      obtain_dep ⟨b,yb,wb⟩ := read y w' yw
+      haveₛ⟨a,xa,za⟩ := read x z xz
+      haveₛ⟨b,yb,wb⟩ := read y w' yw
       balance [high.member_l, low.member_l]⟩
-  obtain_dep ⟨g,gg,gs⟩ := fn0_identity_l kp B
+  haveₛ⟨g,gg,gs⟩ := fn0_identity_l kp B
   have eg : Wc_iso_d B R₀ B g := ⟨bt,gg,fun x hx => ⟨x,hx,(gs x x).mpr ⟨hx,rfl⟩⟩,
     fun x _ y _ z _ xz yz => ((gs x z).mp xz).2.trans ((gs y z).mp yz).2.symm,
     fun x hx y hy z _ w _ xz yw => by
@@ -46,7 +46,7 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
   subst f
   have move x y (xy : Rd_entry_d x y η) : Rd_entry_d x y τ := by
     have hx := low.1.1.input_mem_of_pairMember xy
-    obtain_dep ⟨z,xz,ez⟩ := read x x ((gs x x).mpr ⟨hx,rfl⟩)
+    haveₛ⟨z,xz,ez⟩ := read x x ((gs x x).mpr ⟨hx,rfl⟩)
     exact low.1.1.1.2 x z y ez xy ▸ xz
   refine ⟨rfl,low.1.1.1.1,fun x y => ⟨fun xy => ⟨low.1.1.input_mem_of_pairMember xy,move x y xy⟩,?_⟩⟩
   rintro ⟨hx,xy⟩
@@ -64,7 +64,7 @@ theoremₛ nm_range_return_unique_l
   have same z : (∃ x, Rd_entry_d x z j) ↔ ∃ x, M.mem x Y ∧ Rd_entry_d x z k :=
     (f z).symm.trans ((g z).trans (exists_congr fun x =>
       ⟨fun xz => ⟨by chaseₛ,xz⟩,And.right⟩))
-  obtain_dep ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx my mu mu xt yt (fun _ h => h) left right same
+  haveₛ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx my mu mu xt yt (fun _ h => h) left right same
   chaseₛ
 
 /-- 保留原关系树已经选出的低层直接极限。每行的原返回腿分解为
@@ -93,50 +93,49 @@ theoremₛ ab_paired_limit_l
     ∃ j, Smap_d I ω b₀ d U₀ U j ∧ It_comp_d j τ π₀ ∧
     ∃ k₁ u₁ : (smdl_structure_l I (R := S) mu.1.2.1).Domain,
       Rd_entry_d k₁.val κ τ ∧ Rd_entry_d u₁.val μ τ ∧ Vr_d U k₁.val X ∧ Nm_measure_d k₁ u₁ := by
-  obtain_dep ⟨_,_,_,_,_,_,d,U,S,L₀,τ,_,_,mu,hc,⟨K₀,hS⟩,high,_,highLaw,_,_⟩ :=
-    (fillₛ it_embedding_limit_l via [])
+  haveₛ⟨_,_,_,_,_,_,d,U,S,L₀,τ,_,_,mu,hc,⟨K₀,hS⟩,high,_,highLaw,_,_⟩ := it_embedding_limit_l via []
   have ut := hS.transitive
-  obtain_dep ⟨l,ol⟩ := (hc.domain o).mp ho
+  haveₛ⟨l,ol⟩ := (hc.domain o).mp ho
   have el := fillₛ hc.elementary .. ol bb₀ m₀.1
   chaseₛ [el.1] at k.val as ⟨K₁,kU,kl⟩
   chaseₛ [el.1] at u.val as ⟨U₁,uU,ul⟩
   haveₛ root := highLaw .. rootBack ol
-  obtain_dep ⟨D,xl,dv⟩ := (root.2 X₀ V).mp rootCut
+  haveₛ⟨D,xl,dv⟩ := (root.2 X₀ V).mp rootCut
   chaseₛ as hD : M.mem D U
   have rank := (el.hierarchy_l Z hw t₀ ut m₀ mu kl xl).mp rootRank
   have same y : (∃ x, Rd_entry_d x y η) ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y τ := by
     constructor
     · rintro ⟨x,xy⟩
-      obtain_dep ⟨i,s,z,is,zx⟩ := lc.cover x (low.1.1.input_mem_of_pairMember xy)
+      haveₛ⟨i,s,z,is,zx⟩ := lc.cover x (low.1.1.input_mem_of_pairMember xy)
       have hi := (lc.domain i).mpr ⟨s,is⟩
-      obtain_dep ⟨A,A',b,U₁,S₁,s₁,f,g,s₀,aq,mU,is₁,ig,av,bij,lowLaw,move⟩ := rows i hi
+      haveₛ⟨A,A',b,U₁,S₁,s₁,f,g,s₀,aq,mU,is₁,ig,av,bij,lowLaw,move⟩ := rows i hi
       have eq := lc.function.2 i s₁ s is₁ is
       subst s₁
-      obtain_dep ⟨v,iv⟩ := (hc.domain i).mp hi
+      haveₛ⟨v,iv⟩ := (hc.domain i).mp hi
       have ev := fillₛ hc.elementary .. iv aq mU.1
       have zf := (lowLaw.2 z y).mpr ⟨x,zx,xy⟩
-      obtain_dep ⟨z',zz,zg⟩ := (move.2 z y).mp zf
-      obtain_dep ⟨u,zu,uy⟩ := ((highLaw i g v ig iv).2 z' y).mp zg
-      obtain_dep ⟨w,Aw,wV⟩ := ((highLaw i g v ig iv).2 A' V).mp av
+      haveₛ⟨z',zz,zg⟩ := (move.2 z y).mp zf
+      haveₛ⟨u,zu,uy⟩ := ((highLaw i g v ig iv).2 z' y).mp zg
+      haveₛ⟨w,Aw,wV⟩ := ((highLaw i g v ig iv).2 A' V).mp av
       have eq := high.1.2 w D V wV dv
       have zw := (ev.member_l I Z hw mU mu zu Aw).mp (bij.1.1.output_mem_of_pairMember zz)
       exact ⟨u,eq ▸ zw,uy⟩
     · rintro ⟨u,uD,uy⟩
-      obtain_dep ⟨i,v,z,iv,zu⟩ := hc.cover u (ut D hD u uD)
+      haveₛ⟨i,v,z,iv,zu⟩ := hc.cover u (ut D hD u uD)
       have hi := (hc.domain i).mpr ⟨v,iv⟩
-      obtain_dep ⟨A,A',b,U₁,S₁,s,f,g,s₀,aq,mU,_,ig,av,bij,lowLaw,move⟩ := rows i hi
+      haveₛ⟨A,A',b,U₁,S₁,s,f,g,s₀,aq,mU,_,ig,av,bij,lowLaw,move⟩ := rows i hi
       have zg := ((highLaw i g v ig iv).2 z y).mpr ⟨u,zu,uy⟩
       have vy := (high.member_l I Z hw mu my uy dv).mp uD
       have zA := ((fillₛ maps₀.elementary via [mU.1]).member_l I Z hw mU my zg av).mpr vy
       chaseₛ
-  obtain_dep ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx mu mv my xt (rank.transitive_l ut hD)
+  haveₛ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx mu mv my xt (rank.transitive_l ut hD)
     (ut D hD) low high same
   subst D
   let k₁ : (smdl_structure_l I (R := S) mu.1.2.1).Domain := ⟨K₁,kU⟩
   let u₁ : (smdl_structure_l I (R := S) mu.1.2.1).Domain := ⟨U₁,uU⟩
   have nm := (nm_measure_map_l Z hw t₀ ut m₀ mu el (k' := k₁) (u' := u₁) kl ul).mp measure
-  obtain_dep ⟨K,kK,Kκ⟩ := (root.2 _ _).mp kk
-  obtain_dep ⟨U',uU',Uμ⟩ := (root.2 _ _).mp uu
+  haveₛ⟨K,kK,Kκ⟩ := (root.2 _ _).mp kk
+  haveₛ⟨U',uU',Uμ⟩ := (root.2 _ _).mp uu
   have ak : Rd_entry_d K₁ κ τ := el.1.1.1.2 _ _ _ kK kl ▸ Kκ
   have au : Rd_entry_d U₁ μ τ := el.1.1.1.2 _ _ _ uU' ul ▸ Uμ
   balance via []

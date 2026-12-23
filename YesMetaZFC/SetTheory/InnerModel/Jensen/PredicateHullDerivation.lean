@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHullQuery
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
 import YesMetaZFC.SetTheory.FinitaryProof
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在后层恢复前层的整个规范壳
 
@@ -47,13 +48,13 @@ theoremₛ rd_finite_graph_l {W} (cl : Rd_closed_d C) (ne : ∃ i, M.mem i C)
   obtainₛ P, prod := ⟪E ×ₖ R⟫
   have fp : M.MemberSubset f P := by
     intro p pf
-    obtain_dep ⟨a, v, tag⟩ := fn.1.1 p pf
+    haveₛ⟨a, v, tag⟩ := fn.1.1 p pf
     have av : Rd_entry_d a v f := ⟨p, tag, pf⟩
     exact (prod p).mpr ⟨a, fn.input_mem_of_pairMember av, v, (ran v).mpr ⟨a, av⟩, tag⟩
-  obtain_dep ⟨_, i⟩ := ne
+  haveₛ⟨_, i⟩ := ne
   refine_balance [rd_finite_mem_l, ZF.finite_subset_l, ZF.finite_product_l]
   intro p pf
-  obtain_dep ⟨a, v, tag⟩ := fn.1.1 p pf
+  haveₛ⟨a, v, tag⟩ := fn.1.1 p pf
   have av : Rd_entry_d a v f := ⟨p, tag, pf⟩
   balance [cl, (wc v (fn.output_mem_of_pairMember av)), (rd_opair_value_l Z.1 tag), ec,
     fn.input_mem_of_pairMember]
@@ -70,7 +71,7 @@ private theoremₛ ra_hrows_l (ec)
   rcases rows y ye with yt | ⟨i, _, yi, D, _, de, lo, val⟩
   · exact .inl yt
   have dc : M.MemberSubset D C := fun z zd => ec z (de z zd)
-  obtain_dep ⟨n, s, t, q, nw, fs, tw, tag, qy⟩ := (ra_sw_table_value_l Z hw read dc).mpr
+  haveₛ⟨n, s, t, q, nw, fs, tw, tag, qy⟩ := (ra_sw_table_value_l Z hw read dc).mpr
     ((ra_hquery_l Z hw tr cl nt dc).mp val)
   exact .inr ⟨i, q, yi, n, s, t, nw, fs.mono_target_l I de, tw, tag, qy,
     fun _ z iz => lo z (by chaseₛ)⟩
@@ -99,10 +100,10 @@ private theoremₛ ra_hproof_build_l (fe ec) (xe : M.mem x E)
 theoremₛ Ra_sw_hull_d.proof_l {a} (oa : M.IsOrdinal a) (order : Ra_order_value_d A a C L)
     (h : Ra_sw_hull_d k ω A C L T H) (x : M.Domain) :
     M.mem x H ↔ Ra_hproof_d k ω A C L T x := by
-  obtain_dep ⟨D, G, _, _, _, table, _, fn, zero, step, un, hull⟩ := h.chain_l Z hw oa order
+  haveₛ⟨D, G, _, _, _, table, _, fn, zero, step, un, hull⟩ := h.chain_l Z hw oa order
   constructor
   · intro hx
-    obtain_dep ⟨E, f, fe, eh, xe, ff, rows⟩ := fillₛ ZF.fc_chain_proof_l via []
+    haveₛ⟨E, f, fe, eh, xe, ff, rows⟩ := ZF.fc_chain_proof_l via []
     exact ra_hproof_build_l Z hw tr cl nt table fe (fun i hi => hull.2.1 i (eh i hi)) xe ff rows
   · rintro ⟨E, _, f, _, ec, xe, ff, rows⟩
     exact ZF.fc_rows_sound_l I Z hw (fn0_function_l k ff) (ra_hrows_l Z hw tr cl nt table ec rows)
@@ -119,7 +120,7 @@ theoremₛ Ra_sw_hull_d.inside_l {a F b B}
     code := closedₛ set! (x ω A C L T) ⟪⌜ra_hproof_m⌝ₚ(ω, A, C, L, T, x)⟫
     delta0 := deltaₛ ra_hproof_delta_l .. }
   have par : ∀ i, M.mem (ρ.bound i) B := by rowₛ
-  obtain_dep ⟨Y, yb, sep⟩ := ja_separation_l Z ob lb cb φ ρ par
+  haveₛ⟨Y, yb, sep⟩ := ja_separation_l Z ob lb cb φ ρ par
   have eq : Y = H := Z.1.eq_of_same_members _ _ fun x => (sep x).trans
     ((and_congr_right fun _ => readₛ ra_hproof_sat_l k ..).trans
       ((and_congr_right fun _ => (h.proof_l Z hw tc cc wc oa order x).symm).trans

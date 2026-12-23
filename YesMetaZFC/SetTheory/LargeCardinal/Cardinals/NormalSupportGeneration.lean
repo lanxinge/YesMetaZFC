@@ -27,22 +27,22 @@ theoremₛ nm_support_sections_l {ω κ θ X S G α β t}
       (∀ s h, Rd_entry_d s h g ↔ M.mem s D ∧ Nm_component_d κ A e u s h) ∧
       ∀ s h, Rd_entry_d s h g ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s h := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨A,B,n,m,e,v,aα,hn,hm,bs,ae,app,bv,ei,vi,cover⟩ :=
+  haveₛ⟨A,B,n,m,e,v,aα,hn,hm,bs,ae,app,bv,ei,vi,cover⟩ :=
     nm_support_successor_chart_l Z hw oa succ (fun _ : Fin 1 => t) (fun _ => term)
   obtainₛ D, hd := ⟪n ⟶ κ⟫ using I
   obtainₛ E, he := ⟪m ⟶ κ⟫ using I
   have fd s := (hd s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have fe z := (he z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  obtain_dep ⟨f,ff,tf⟩ := fillₛ nm_component_rep_l via [cover 0]
+  haveₛ⟨f,ff,tf⟩ := nm_component_rep_l via [cover 0]
   obtainₛ H, hh := ⟪κ ⟶ X⟫ using I
-  obtain_dep ⟨g,fg,split⟩ := nm_curry_l Z (hw.members_areOrdinals kp n hn) hm fd fe (fn0_of_function_l kp ff) hh
+  haveₛ⟨g,fg,split⟩ := nm_curry_l Z (hw.members_areOrdinals kp n hn) hm fd fe (fn0_of_function_l kp ff) hh
   haveₛ κθ := ZF.v_ordinal_height_l via []
   obtainₛ _f, id := ⟪idₛ(κ)⟫ using I
   have owned h (hm : M.mem h H) : M.mem h X :=
     (ZF.v_small_function_l Z regular κθ ⟨_,id.1⟩ κX rank ((hh h).mp hm)).choose_spec.2.2
   have gx := fg.mono_target_l I owned
-  obtain_dep ⟨u,h,ht,ue,read⟩ := fillₛ nm_component_term_l via []
-  obtain_dep ⟨k,s,_,ts,_,_⟩ := term
+  haveₛ⟨u,h,ht,ue,read⟩ := nm_component_term_l via []
+  haveₛ⟨k,s,_,ts,_,_⟩ := term
   exact_pack ⟨A,B,n,m,e,v,D,E,f,g,u,aα,hn,hm,bs,ae,app,bv,ei,vi,fd,fe,ff,gx,ht,
     ⟨k,s,ts,cover 0 k s ts⟩,⟨h,e,ue,fun _ _ ia => by chaseₛ⟩,tf,read,split⟩
 

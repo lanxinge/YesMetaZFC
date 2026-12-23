@@ -192,7 +192,7 @@ theoremₛ body_mono (hℳ) (carrier interpretation symbols assignment first sec
     (hSubset output) :
     PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) first output → PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) second output := by
   intro h
-  obtain_dep ⟨kind,length,code,result,hEqual,h⟩ := (body_correct hℳ carrier interpretation symbols assignment first output).mp h
+  haveₛ⟨kind,length,code,result,hEqual,h⟩ := (body_correct hℳ carrier interpretation symbols assignment first output).mp h
   exact (body_correct hℳ carrier interpretation symbols assignment second output).mpr
     ⟨kind,length,code,result,hEqual,by balance [condition_mono]⟩
 
@@ -250,7 +250,7 @@ theoremₛ condition_bounded (hℳ state kind)
 
 theoremₛ body_bounded (hℳ carrier interpretation symbols assignment state output)
     (h : PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) state output) : membership ℳ output (ambient hℳ carrier) := by
-  obtain_dep ⟨kind,length,code,result,rfl,hCondition⟩ := (body_correct hℳ carrier interpretation symbols assignment state output).mp h
+  haveₛ⟨kind,length,code,result,rfl,hCondition⟩ := (body_correct hℳ carrier interpretation symbols assignment state output).mp h
   have h := condition_bounded hℳ state kind carrier interpretation symbols assignment length code result hCondition
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 

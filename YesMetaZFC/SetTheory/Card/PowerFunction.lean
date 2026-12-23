@@ -17,8 +17,8 @@ theoremₛ power_function_bound_l (hZF : M.Models ZF) {ω κ D P F}
     (hω : M.IsOmega ω) (hκ : M.IsInfiniteCardinal I ω κ)
     (small : M.CardinalLessOrEqual I D κ) (power : M.IsPowerSetOf P κ)
     (space : M.IsFunctionSpace I F D P) : M.CardinalLessOrEqual I F P := by
-  obtain_dep ⟨z,empty,hz⟩ := hω.1.1
-  obtain_dep ⟨o,succ,_⟩ := hω.1.2 z hz
+  haveₛ⟨z,empty,hz⟩ := hω.1.1
+  haveₛ⟨o,succ,_⟩ := hω.1.2 z hz
   have ne : z ≠ o := fun eq => empty z (eq.symm ▸ succ.predecessor_mem)
   letₛ G := ⟪D ⟶ (κ ⟶ ({z, o} as two) as B)⟫ using I with nested
   obtainₛ K, product := ⟪κ × D⟫ using I

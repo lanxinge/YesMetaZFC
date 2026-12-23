@@ -34,23 +34,23 @@ theoremₛ nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B} (hw : M.IsOmega ω)
     have pi : Bl_place_d Z H p := by
       refine ⟨⟨A,fp⟩,?_⟩
       intro a b x y ab ax by₀
-      obtain_dep ⟨i,hi,ia⟩ := ae.2 a (fp.input_mem_of_pairMember ax)
-      obtain_dep ⟨j,hj,jb⟩ := ae.2 b (fp.input_mem_of_pairMember by₀)
+      haveₛ⟨i,hi,ia⟩ := ae.2 a (fp.input_mem_of_pairMember ax)
+      haveₛ⟨j,hj,jb⟩ := ae.2 b (fp.input_mem_of_pairMember by₀)
       have ij := nm_inc_reflect_l Z hℓ ei hi hj (aℓ b (fp.input_mem_of_pairMember by₀)) ia jb ab
       exact iz.2 i hi j hj ij x y ((pair i a x ia).mpr ax) ((pair j b y jb).mpr by₀)
     have sub := measure.ultra.1.1 H hH
-    obtain_dep ⟨x,_,ex⟩ := nm_eval_l Z space funs ht sub fp (cover fp (Or.inl rfl))
-    obtain_dep ⟨y,_,ey⟩ := nm_eval_l Z space funs hu sub fp (cover fp (Or.inr rfl))
+    haveₛ⟨x,_,ex⟩ := nm_eval_l Z space funs ht sub fp (cover fp (Or.inl rfl))
+    haveₛ⟨y,_,ey⟩ := nm_eval_l Z space funs hu sub fp (cover fp (Or.inr rfl))
     exact (color z).mpr ⟨(space z).mpr ⟨n,hn,zf.mono_target_l I sub⟩,
       p,x,y,fn0_of_function_l kp (fp.mono_target_l I sub),pair,ex,ey,
       pos.eval_l Z pi (cover fp (Or.inl rfl)) (cover fp (Or.inr rfl)) ex ey⟩
   · rintro ⟨H,hH,pos⟩
     refine_balance [nm_cmp_of_samples_l]
     intro J hJ
-    obtain_dep ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
+    haveₛ⟨K,hK,kh,kj⟩ := measure.ultra.1.2.2.2 H J hH hJ
     obtainₛ r, ar := ⟪invₛ(e)⟫
-    obtain_dep ⟨p,fp,pi⟩ := nm_support_place_l Z hw wκ hκ hℓ measure ⟨n,hn,r,ar.1⟩ aℓ hK
-    obtain_dep ⟨z,fz,graph⟩ := ZF.exists_compositionFunction Z I ae.1.1 fp
+    haveₛ⟨p,fp,pi⟩ := nm_support_place_l Z hw wκ hκ hℓ measure ⟨n,hn,r,ar.1⟩ aℓ hK
+    haveₛ⟨z,fz,graph⟩ := ZF.exists_compositionFunction Z I ae.1.1 fp
     have pair i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b p := by
       refine (graph i b).trans ⟨?_,fun ab => ⟨by chaseₛ,a,ia,ab⟩⟩
       rintro ⟨_,c,ic,cb⟩
@@ -59,11 +59,11 @@ theoremₛ nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B} (hw : M.IsOmega ω)
     have zi : M.IsIncreasingOrdinalSequence I z n := by
       refine ⟨⟨⟨ei.1.1.1,fz.1,fz.2.1⟩,fun _ _ a ia => hκ.mem (sub a (by chaseₛ))⟩,?_⟩
       intro i hi j hj ij a b ia jb
-      obtain_dep ⟨_,c,ic,ca⟩ := (graph i a).mp ia
-      obtain_dep ⟨_,d,jd,db⟩ := (graph j b).mp jb
+      haveₛ⟨_,c,ic,ca⟩ := (graph i a).mp ia
+      haveₛ⟨_,d,jd,db⟩ := (graph j b).mp jb
       balance [pi.2 c d, ei.2]
-    obtain_dep ⟨x,_,ex⟩ := nm_eval_l Z space funs ht sub fp (cover fp (Or.inl rfl))
-    obtain_dep ⟨y,_,ey⟩ := nm_eval_l Z space funs hu sub fp (cover fp (Or.inr rfl))
+    haveₛ⟨x,_,ex⟩ := nm_eval_l Z space funs ht sub fp (cover fp (Or.inl rfl))
+    haveₛ⟨y,_,ey⟩ := nm_eval_l Z space funs hu sub fp (cover fp (Or.inr rfl))
     have xy := (nm_color_read_l Z space funs ht hu ae.2 (fn0_of_function_l kp (fp.mono_target_l I sub))
       pair covers ex ey).mp ((color z).mp (pos z (fn0_of_function_l kp (fz.mono_target_l I kh)) zi)).2
     exact_pack ⟨p,x,y,Bl_place_d.mono_l Z pi kj,cover fp (Or.inl rfl),cover fp (Or.inr rfl),ex,ey,xy⟩
@@ -78,15 +78,15 @@ theoremₛ nm_support_successor_chart_l {ω G α β} (hw)
       M.IsIncreasingOrdinalSequence I e n ∧ M.IsIncreasingOrdinalSequence I v m ∧
       ∀ j f s, KPair_d M (row j) f s → ∀ i a, Rd_entry_d i a s → M.mem a D := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨D₀,fin,dβ,scope⟩ := nm_term_scopes_l Z hw row terms
+  haveₛ⟨D₀,fin,dβ,scope⟩ := nm_term_scopes_l Z hw row terms
   obtainₛ A, aA := ⟪z ∈ D₀ | z ∈ α⟫
   have aα : M.MemberSubset A α := fun a ha => ((aA a).mp ha).2
   have finA := ZF.finite_subset_l I Z fin (fun a ha => ((aA a).mp ha).1)
   letₛ D := ⟪A ∪ {α}⟫
-  obtain_dep ⟨n,e,hn,eb,ei⟩ := fillₛ nm_support_order_l via []
-  obtain_dep ⟨m,sm,_⟩ := hw.1.2 n hn
+  haveₛ⟨n,e,hn,eb,ei⟩ := nm_support_order_l via []
+  haveₛ⟨m,sm,_⟩ := hw.1.2 n hn
   have ns := fn0_of_function_l kp (eb.1.1.mono_target_l I (fun a ha => (hD a).mpr (Or.inl ha)))
-  obtain_dep ⟨v,vapp,fv,vi⟩ := nm_append_l Z (hw.members_areOrdinals kp n hn) sm ns ei
+  haveₛ⟨v,vapp,fv,vi⟩ := nm_append_l Z (hw.members_areOrdinals kp n hn) sm ns ei
     ((hD α).mpr (Or.inr rfl)) hα (fun i a ia => aα a (by chaseₛ))
   have vb : M.IsSetBijectionFromTo I v m D := by
     have vf := fn0_function_l kp fv
@@ -100,7 +100,7 @@ theoremₛ nm_support_successor_chart_l {ω G α β} (hw)
       · exact (KP.mem_irrefl_d kp a (vi.2 j hj i hi gt a a ja ia)).elim
     · intro a ha
       rcases (hD a).mp ha with aA | eq
-      · obtain_dep ⟨i,hi,ia⟩ := eb.2 a aA
+      · haveₛ⟨i,hi,ia⟩ := eb.2 a aA
         balance [vapp.2]
       · subst a
         balance [vapp.2]
@@ -124,12 +124,11 @@ theoremₛ nm_support_successor_l {ω κ U S G X α β t u L} (hw hκ wκ hα su
   haveₛ hβ := KP.successor_isOrdinal via []
   let row : Fin 2 → M.Domain := fun i => [t,u].get i
   have valid : ∀ i, Nm_term_d Z ω β G (row i) := by rowₛ
-  obtain_dep ⟨A,D,n,m,e,v,aα,hn,sm,hD,eb,vapp,vb,_,vi,scope⟩ :=
-    (fillₛ nm_support_successor_chart_l via [])
-  obtain_dep ⟨R,colors⟩ := nm_color_exists_l Z (κ := κ) (A := D) (e := v) (L := L) (t := t) (u := u) (S := S)
-  obtain_dep ⟨B,sections⟩ := nm_section_exists_l Z (κ := κ) (n := n) (R := R) (U := U) (S := S)
+  haveₛ⟨A,D,n,m,e,v,aα,hn,sm,hD,eb,vapp,vb,_,vi,scope⟩ := nm_support_successor_chart_l via []
+  haveₛ⟨R,colors⟩ := nm_color_exists_l Z (κ := κ) (A := D) (e := v) (L := L) (t := t) (u := u) (S := S)
+  haveₛ⟨B,sections⟩ := nm_section_exists_l Z (κ := κ) (n := n) (R := R) (U := U) (S := S)
   have mω : M.mem m ω := by
-    obtain_dep ⟨j,sj,hj⟩ := hw.1.2 n hn
+    haveₛ⟨j,sj,hj⟩ := hw.1.2 n hn
     exact sj.eq Z.1 sm ▸ hj
   have cover d f s (hd : d = t ∨ d = u) (ds : KPair_d M d f s) i a (ia : Rd_entry_d i a s) : M.mem a D := by
     exact hd.elim (fun eq => scope 0 f s (show KPair_d M t f s from eq ▸ ds) i a ia)

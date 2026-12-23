@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateReindex
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 变支撑外延商的有界 Łoś 定理
 
@@ -116,9 +117,9 @@ private theoremₛ exists_l (t ct) {θ} (d : θ.IsDelta0) (c' : θ.FreeClosed)
       | zero => exact hv
       | succ i => simpa only [Fin.cases_succ,Env.push,fin_cases_succ] using val i)
   by_cases hit : Formula.satisfies ρ φ
-  · obtain_dep ⟨z,zt,sat⟩ := (Formula.satisfies_existsMem_iff ..).mp hit
-    obtain_dep ⟨y,yz⟩ := q.onto z.val z.property
-    obtain_dep ⟨A,al,read⟩ := w.choice.trace g hg (.existsMem t d)
+  · haveₛ⟨z,zt,sat⟩ := (Formula.satisfies_existsMem_iff ..).mp hit
+    haveₛ⟨y,yz⟩ := q.onto z.val z.property
+    haveₛ⟨A,al,read⟩ := w.choice.trace g hg (.existsMem t d)
       ((Formula.existsMem_freeClosed ..).mpr ⟨ct,c'⟩)
     suffices yes : Dj_at_seed_d r ξ (Dj_point_d g φ) by
       refine (w.inter_l Z (w.principal_l Z xd) yes).mono_l ?_
@@ -126,33 +127,32 @@ private theoremₛ exists_l (t ct) {θ} (d : θ.IsDelta0) (c' : θ.FreeClosed)
         hi.1 e he φ).mp hi.2) hit
     apply (w.dichotomy_l Z xd al read).resolve_right
     intro no
-    obtain_dep ⟨u,ue,lu,vu,yu⟩ := m.two_l Z ve y.low
-    obtain_dep ⟨γ,H,b⟩ := m.window ue lu
+    haveₛ⟨u,ue,lu,vu,yu⟩ := m.two_l Z ve y.low
+    haveₛ⟨γ,H,b⟩ := m.window ue lu
     have og : M.IsOrdinal γ := by transferₛ from lu.1 via b.delta using [b.move] reading KP.ord0_sat_l
     have dg : M.mem δ γ := by transferₛ from vu via b.delta using [w.move,b.move] reading Formula.satisfies_mem_iff
     have yg : M.mem y.image γ := by transferₛ from yu via b.delta using [y.move,b.move] reading Formula.satisfies_mem_iff
-    obtain_dep ⟨ζ,p,l,zd,xp,yl,cp,clp⟩ := b.project (og.transitive δ dg ξ xd) (og.transitive y.image yg y.pt y.index)
-    obtain_dep ⟨f,rows⟩ := q.args_l Z b ue lu zd w ve vu xd xp cp g hg (fun j => (ρ.bound j).val) rep
-    obtain_dep ⟨h,hh,hz,_⟩ := fillₛ q.reindex_l via []
+    haveₛ⟨ζ,p,l,zd,xp,yl,cp,clp⟩ := b.project (og.transitive δ dg ξ xd) (og.transitive y.image yg y.pt y.index)
+    haveₛ⟨f,rows⟩ := q.args_l Z b ue lu zd w ve vu xd xp cp g hg (fun j => (ρ.bound j).val) rep
+    haveₛ⟨h,hh,hz,_⟩ := q.reindex_l via []
     have hf j := (rows j).1
     have test := step b ue ζ zd f hf (fun j => (rows j).2.1) h hh z hz
-    obtain_dep ⟨i,⟨j,ij,jv,miss⟩,ok⟩ :=
-      b.realize_l Z (b.pull_l Z zd xp (w.inter_l Z (w.principal_l Z xd) no)) test
+    haveₛ⟨i,⟨j,ij,jv,miss⟩,ok⟩ := b.realize_l Z (b.pull_l Z zd xp (w.inter_l Z (w.principal_l Z xd) no)) test
     have iu := (xp.1.bound_l ij).1
-    obtain_dep ⟨a,_,ia⟩ := (b.functions _ hh).2.1 i iu
+    haveₛ⟨a,_,ia⟩ := (b.functions _ hh).2.1 i iu
     obtainₛ e from dj_point_coords_l (fun j => b.functions _ (hf j)) iu
     have good := (ok (Fin.cases a e) (Fin.cases ia he)).mpr ((body ρ z).mpr ⟨zt,sat⟩)
     let σ : Env M n := ⟨e,fun _ => j⟩
     have closed : χ.FreeClosed := ⟨⟨rfl,free⟩,c'⟩
     have val := (body σ a).mp ((Formula.closed_env_l χ closed (by rowₛ)).mp good)
     exact miss ⟨e,fun t => (rows t).2.2 i j ij jv _ (he t),(Formula.satisfies_existsMem_iff ..).mpr ⟨a,val⟩⟩
-  · obtain_dep ⟨h,hh,sel⟩ := w.choice.select g hg t ct d c'
+  · haveₛ⟨h,hh,sel⟩ := w.choice.select g hg t ct d c'
     let y := w.term_l Z (⟨h,ξ,hh,xd⟩ : Dj_term_m G δ) ve
-    obtain_dep ⟨z,zt,yz⟩ := q.total y
+    haveₛ⟨z,zt,yz⟩ := q.total y
     refine (w.inter_l Z (w.principal_l Z xd) (step w ve ξ xd g hg rep h hh ⟨z,zt⟩ yz)).mono_l ?_
     intro i hi e he
     refine iff_of_false (fun ex => ?_) hit
-    obtain_dep ⟨u,hu,sat⟩ := sel i hi.1 ⟨e,he,ex⟩
+    haveₛ⟨u,hu,sat⟩ := sel i hi.1 ⟨e,he,ex⟩
     exact hit ((Formula.satisfies_existsMem_iff ..).mpr ⟨⟨z,zt⟩,(body ρ ⟨z,zt⟩).mp ((hi.2 u hu).mp sat)⟩)
 
 private theoremₛ forall_l (t ct) .. (d c' child) : q.los_d L N (Formula.forallMem t θ) := by

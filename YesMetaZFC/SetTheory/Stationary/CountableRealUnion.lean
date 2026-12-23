@@ -41,9 +41,9 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
       Ft_copy_d hZFC h.order h.generic ((k) F) a ((k) z) → x = e a := by
   let u := ZF.modelsKP hE
   have Z₁ := ZFC.models_zf_l (ft_models_zfc_l hZFC h.omega h.rank (Ft_carrier_d.refines_l _ h.carrier) h.order h.generic)
-  obtain_dep ⟨P',pP⟩ := (rel.left _).mp hp
-  obtain_dep ⟨B',bB⟩ := (rel.left _).mp hB
-  obtain_dep ⟨F',fF⟩ := (rel.left _).mp hF
+  haveₛ⟨P',pP⟩ := (rel.left _).mp hp
+  haveₛ⟨B',bB⟩ := (rel.left _).mp hB
+  haveₛ⟨F',fF⟩ := (rel.left _).mp hF
   let nb : Nonempty {p // (N).mem p b} := ⟨⟨p,hp⟩⟩
   let nd : Nonempty {x // E.mem x D} := ⟨⟨P',(rel.right _).mpr ⟨p,pP⟩⟩⟩
   have move {d} (φ : Formula 1 d) (cl : φ.FreeClosed) (delta : φ.IsDelta0)
@@ -71,23 +71,23 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
       ((move (rd_entry0_m (.bound 0) (.bound 1) (.bound 2)) (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl)
         (rd_entry0_delta_l ..) σ τ (by rowₛ)).trans
         (rd_entry0_sat_l hE.1 τ (.bound 0) (.bound 1) (.bound 2)))
-  obtain_dep ⟨J,fnJ,readJ⟩ := fillₛ cr_rank_constant_map_l via []
+  haveₛ⟨J,fnJ,readJ⟩ := cr_rank_constant_map_l via []
   have retarget x y (xy : Rd_entry_d x y J) : E.mem y P' := by
-    obtain_dep ⟨a,z,ha,_,iz,zy⟩ := (readJ x y).mp xy
+    haveₛ⟨a,z,ha,_,iz,zy⟩ := (readJ x y).mp xy
     exact (rel.compare z p y P' zy pP).2.mp ((fillₛ cr_to_high_member_l .. z p).mp
       (eq ▸ (fillₛ ft_seed_exact_l via [h.omega, h.rank, h.carrier, (k) z]).mpr ⟨a,ha,iz⟩))
   let g := fnJ.retarget_l retarget
-  obtain_dep ⟨H,comp⟩ := cp0_exists_l u g fnF
+  haveₛ⟨H,comp⟩ := cp0_exists_l u g fnF
   have readH a (ha : M.mem a T) x : Rd_entry_d (e a) x H ↔
       ∃ z, Cr_rank_copy_d hZFC h e q j f z x ∧ Ft_copy_d hZFC h.order h.generic ((k) F) a ((k) z) := by
     chaseₛ [g] at (e a) as ⟨v,_,av⟩
-    obtain_dep ⟨c,p,_,ec,ip,pv⟩ := (readJ _ _).mp av
+    haveₛ⟨c,p,_,ec,ip,pv⟩ := (readJ _ _).mp av
     cases inj ec
     constructor
     · intro ax
       have vx := (comp.value_l g fnF av).mp ax
       have xD := (rel.right B').mpr ⟨B,bB⟩
-      obtain_dep ⟨z,zx⟩ := (rel.right _).mp (td B' xD x (fnF.bound_l vx).2)
+      haveₛ⟨z,zx⟩ := (rel.right _).mp (td B' xD x (fnF.bound_l vx).2)
       exact ⟨z,zx,⟨(k) p,ip,(entry pv zx).mpr vx⟩⟩
     · rintro ⟨z,zx,p' ,jp,p'z⟩
       have ep := (ft_image_eq_l Z h.order h.generic (fun _ hq => ft_generic_point_l Z h.carrier h.generic hq) jp ip).mpr rfl
@@ -95,16 +95,16 @@ theoremₛ cr_rank_ground_identity_l (hE : E.Models ZF)
   have pred := (fillₛ ft_seed_iso_copy_l via [h.omega, h.rank, Ft_carrier_d.refines_l _ h.carrier, mc]).2.2
   have equation a x (ax : Rd_entry_d a x H) y : E.mem y x ↔ ∃ b, E.mem b a ∧ Rd_entry_d b y H := by
     obtain ⟨c,hc,rfl⟩ := (full T a).mp (comp.1.bound_l ax).1
-    obtain_dep ⟨z,zx,copy⟩ := (readH c hc x).mp ax
+    haveₛ⟨z,zx,copy⟩ := (readH c hc x).mp ax
     constructor
     · intro yx
-      obtain_dep ⟨v,vy⟩ := (rel.right _).mp (td x ((rel.right _).mpr ⟨z,zx⟩) y yx)
-      obtain_dep ⟨d,dc,dv⟩ := (pred c ((k) z) copy ((k) v)).mp
+      haveₛ⟨v,vy⟩ := (rel.right _).mp (td x ((rel.right _).mpr ⟨z,zx⟩) y yx)
+      haveₛ⟨d,dc,dv⟩ := (pred c ((k) z) copy ((k) v)).mp
         ((fillₛ cr_to_high_member_l .. v z).mpr ((rel.compare v z y x vy zx).2.mpr yx))
       exact ⟨e d,(image_member_l e inj full).mpr dc,(readH d (tr c hc d dc) y).mpr ⟨v,vy,dv⟩⟩
     · rintro ⟨b,bc,by'⟩
       obtain ⟨d,dc,rfl⟩ := (full c b).mp bc
-      obtain_dep ⟨v,vy,dv⟩ := (readH d (tr c hc d dc) y).mp by'
+      haveₛ⟨v,vy,dv⟩ := (readH d (tr c hc d dc) y).mp by'
       exact (rel.compare v z y x vy zx).2.mp ((fillₛ cr_to_high_member_l .. v z).mp
         ((pred c ((k) z) copy ((k) v)).mpr ⟨d,dc,dv⟩))
   have tr' : E.TransitiveSet (e T) := by
@@ -127,7 +127,7 @@ theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
     (s : Cr_stage_m Z ω η) {T Q} (hT : M.mem T s.set) (tr)
     (hQ : M.mem Q T) (conditions : M.MemberSubset Q P) :
     E.MemberSubset (e T) D ∧ ∃ H, E.mem H D ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a Q ∧ G a ∧ e a = y := by
-  obtain_dep ⟨p,B,F,g,r,hp,hB,hF,hg,seed,eq,trans,mc,read⟩ :=
+  haveₛ⟨p,B,F,g,r,hp,hB,hF,hg,seed,eq,trans,mc,read⟩ :=
     cr_ground_generic_l hZFC h s hT tr hQ conditions ib rank nb model
   have δm := lim.1.transitive ρ h.below s.height (h.bound _ _ s.edge)
   have hTW := (v_transitive_l I h.rank) s.set (ZF.v_mem_l I Z s.rank h.rank δm) T hT
@@ -136,16 +136,16 @@ theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
   · intro y hy
     obtain ⟨a,ha,rfl⟩ := (full T y).mp hy
     balance via [id.1 a ha, rel.right]
-  · obtain_dep ⟨H,gH⟩ := (rel.left g).mp hg
+  · haveₛ⟨H,gH⟩ := (rel.left g).mp hg
     have HD := (rel.right _).mpr ⟨g,gH⟩
     refine ⟨H,HD,fun y => ⟨?_,?_⟩⟩
     · intro hy
-      obtain_dep ⟨z,zy⟩ := (rel.right _).mp (td H HD y hy)
-      obtain_dep ⟨a,ha,ga,za⟩ := (read ((k) z)).mp ((fillₛ cr_to_high_member_l .. z g).mpr
+      haveₛ⟨z,zy⟩ := (rel.right _).mp (td H HD y hy)
+      haveₛ⟨a,ha,ga,za⟩ := (read ((k) z)).mp ((fillₛ cr_to_high_member_l .. z g).mpr
         ((rel.compare z g y H zy gH).2.mpr hy))
       exact ⟨a,ha,ga,(id.2 a z y (tr Q hQ a ha) zy za).symm⟩
     · rintro ⟨a,ha,ga,rfl⟩
-      obtain_dep ⟨z,za,copy⟩ := id.1 a (tr Q hQ a ha)
+      haveₛ⟨z,za,copy⟩ := id.1 a (tr Q hQ a ha)
       exact (rel.compare z g (e a) H za gH).2.mp ((fillₛ cr_to_high_member_l .. z g).mp
         ((read ((k) z)).mpr ⟨a,ha,ga,copy⟩))
 
@@ -191,15 +191,15 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   let V := extension_l M Z s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a)
   let zV := preserves_zf_l O Z g
   obtainₛ c from g.inhabited
-  obtain_dep ⟨l,lc,lf,li⟩ := check_map_l O Z g hc
+  haveₛ⟨l,lc,lf,li⟩ := check_map_l O Z g hc
   have eq : l = j₀ := funext fun a =>
     (gval_check_map_l O Z g hc l lc a (j₀ a)).mp (ground a)
   subst j₀
   have hi := h.heights.input_mem_of_pairMember s.edge
-  obtain_dep ⟨i,si,hi⟩ := h.omega.1.2 s.index hi
-  obtain_dep ⟨t,et⟩ := h.stage_l hZFC i hi
+  haveₛ⟨i,si,hi⟩ := h.omega.1.2 s.index hi
+  haveₛ⟨t,et⟩ := h.stage_l hZFC i hi
   haveₛ ht := inc .. (et.symm ▸ si) s.edge t.edge
-  obtain_dep ⟨w,_,hw,hwδ,regular,_,_,_⟩ := h.woodin _ _ t.edge
+  haveₛ⟨w,_,hw,hwδ,regular,_,_,_⟩ := h.woodin _ _ t.edge
   have ew := hw.eq_l Z.1 h.omega
   have wV := ZF.v_ordinal_mem_l I Z t.rank (ew ▸ hwδ)
   have sV := ZF.v_mem_l I Z s.rank t.rank ht
@@ -209,12 +209,12 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   obtainₛ P₀, pp := ⟪B × s.conditions⟫ using I
   have P₀V := ZF.v_product_mem_l I Z t.rank regular.isLimitOrdinal BV QV pp
   obtain ⟨T₀,pool⟩ := ck_pool_exists_l Z hc.1 B
-  obtain_dep ⟨β,cb,_,_⟩ := zf_check_l M Z hc.1 B
+  haveₛ⟨β,cb,_,_⟩ := zf_check_l M Z hc.1 B
   have pr := image_product_l (hEN := zV.1) (hPN := KP.exists_pair (ZF.modelsKP zV)) l li lf prod
   have sub : V.MemberSubset y (l B) := fun v hv => by
     balance via [fy.1 v hv, pr]
-  obtain_dep ⟨τ',hτ,vy⟩ := pool.represent_l Z O hc.1 cb g (lc B β cb) sub
-  obtain_dep ⟨F₀,subF,readF⟩ := ct_name_accept_l Z (b := c) (τ := τ') pp
+  haveₛ⟨τ',hτ,vy⟩ := pool.represent_l Z O hc.1 cb g (lc B β cb) sub
+  haveₛ⟨F₀,subF,readF⟩ := ct_name_accept_l Z (b := c) (τ := τ') pp
   haveₛ FV := v_subset_mem_l via [t.rank]
   have readY d (hd : M.mem d B) : V.mem (l d) y ↔
       ∃ p, M.mem p s.conditions ∧ G p ∧ Rd_entry_d d p F₀ := by
@@ -225,11 +225,11 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
     · balance via []
   -- 在稍高低塔内为实数坐标、接受表和原塔条件找同一个传递窗口。
   let alg := sc_v_algebra_l hZFC regular.isLimitOrdinal t.rank
-  obtain_dep ⟨Y,hY,pY⟩ := alg.pair B F₀ BV FV
-  obtain_dep ⟨Z₀,hZ₀,pZ₀⟩ := alg.insert_l hY QV
-  obtain_dep ⟨T,tc⟩ := ZF.tc_exists_l I Z Z₀
-  obtain_dep ⟨γ,V₀,hγ,r₀,zV₀⟩ := (ZF.v_unfold_l I Z t.rank Z₀).mp hZ₀
-  obtain_dep ⟨ε,hε,hγε⟩ := regular.isLimitOrdinal.2.2 γ hγ
+  haveₛ⟨Y,hY,pY⟩ := alg.pair B F₀ BV FV
+  haveₛ⟨Z₀,hZ₀,pZ₀⟩ := alg.insert_l hY QV
+  haveₛ⟨T,tc⟩ := ZF.tc_exists_l I Z Z₀
+  haveₛ⟨γ,V₀,hγ,r₀,zV₀⟩ := (ZF.v_unfold_l I Z t.rank Z₀).mp hZ₀
+  haveₛ⟨ε,hε,hγε⟩ := regular.isLimitOrdinal.2.2 γ hγ
   obtain ⟨V₁,r₁⟩ := ZF.v_exists_l I Z (regular.isLimitOrdinal.1.mem hε)
   have zv := (ZF.v_unfold_l I Z r₁ Z₀).mpr ⟨γ,V₀,hγε,r₀,zV₀⟩
   have hT := v_subset_mem_l I t.rank (ZF.v_mem_l I Z r₁ t.rank hε) (tc.2.2 V₁ (v_transitive_l I r₁) zv)
@@ -240,9 +240,9 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
   have δm := lim.1.transitive ρ h.below s.height (h.bound _ _ s.edge)
   have incl : M.MemberSubset s.conditions P := by
     intro a ha
-    obtain_dep ⟨⟨aV,data⟩,_⟩ := (s.carrier a).mp ha
+    haveₛ⟨⟨aV,data⟩,_⟩ := (s.carrier a).mp ha
     exact (h.carrier a).mpr ⟨ZF.v_mono_l I Z s.rank h.rank (lim.1.transitive s.height δm) a aV,data⟩
-  obtain_dep ⟨cover,H,hH,readH⟩ := cr_rank_ground_generic_l hZFC h hE e inj full lim quot ib rank nb model td rel
+  haveₛ⟨cover,H,hH,readH⟩ := cr_rank_ground_generic_l hZFC h hE e inj full lim quot ib rank nb model td rel
     t hT tc.1 QT incl
   let B₀ : (rt_model_l D nd).Domain := ⟨e B,by balance [cover, Iff.mpr, image_member_l]⟩
   let F₁ : (rt_model_l D nd).Domain := ⟨e F₀,by balance [cover, Iff.mpr, image_member_l]⟩
@@ -262,10 +262,10 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
     apply (value (e d)).trans
     constructor
     · rintro ⟨_,c,hc,dc⟩
-      obtain_dep ⟨p,hp,gp,rfl⟩ := (readH c).mp hc
+      haveₛ⟨p,hp,gp,rfl⟩ := (readH c).mp hc
       exact (readY d hd).mpr ⟨p,hp,gp,(image_entry_iff_l e inj full (KP.exists_pair k) hE.1 ..).mpr dc⟩
     · intro hy
-      obtain_dep ⟨p,hp,gp,dp⟩ := (readY d hd).mp hy
+      haveₛ⟨p,hp,gp,dp⟩ := (readY d hd).mp hy
       exact ⟨(image_member_l e inj full).mpr hd,e p,(readH _).mpr ⟨p,hp,gp,rfl⟩,
         (image_entry_iff_l e inj full (KP.exists_pair k) hE.1 ..).mp dp⟩
   have edge i j (hi : M.mem i ω) (hj : M.mem j ω) : Rd_entry_d (e i) (e j) v.val ↔ Rd_entry_d (l i) (l j) y := by
@@ -275,7 +275,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
       have dp := (image_kpair_iff_l k hE.1 e inj full).mpr pair
       exact ⟨l d,image_kpair_l l lf dp,(accepts d hd).mp zv⟩
     · rintro ⟨p,pair,py⟩
-      obtain_dep ⟨d,dp⟩ := (I).total i j
+      haveₛ⟨d,dp⟩ := (I).total i j
       have hd := (prod d).mpr ⟨i,hi,j,hj,dp⟩
       have yy : V.mem (l d) y := kpair_unique_l V zV.1 pair (image_kpair_l l lf dp) ▸ py
       exact ⟨e d,image_kpair_l e full dp,(accepts d hd).mpr yy⟩
@@ -283,7 +283,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
     refine ⟨?_,?_,?_⟩
     · intro z hz
       obtain ⟨d,hd,rfl⟩ := (full B z).mp ((value z).mp hz).1
-      obtain_dep ⟨i,hi,j,hj,pair⟩ := (prod d).mp hd
+      haveₛ⟨i,hi,j,hj,pair⟩ := (prod d).mp hd
       exact ⟨e i,(image_member_l e inj full).mpr hi,e j,(image_member_l e inj full).mpr hj,image_kpair_l e full pair⟩
     · intro a ha
       obtain ⟨i,hi,rfl⟩ := (full ω a).mp ha
@@ -313,17 +313,17 @@ theoremₛ cr_rank_real_union_l (hE e inj full inc)
     ∃ A, (∀ x, E.mem x A ↔ E.mem x D ∧ Fn0_d (e ω) (e ω) x) ∧
       ∀ x, E.mem x A ↔ Fn0_d (e ω) (e ω) x ∧ ∃ s : Cr_stage_m Z ω η, ∃ τ,
         Fn_value_d Z e s.conditions s.relation s.conditions ω τ (fun a => M.mem a s.conditions ∧ G a) x := by
-  obtain_dep ⟨A,w,r,iw,_,_,_,reals,read⟩ := fillₛ cr_rank_reals_l via [rel, modelD]
+  haveₛ⟨A,w,r,iw,_,_,_,reals,read⟩ := cr_rank_reals_l via [rel, modelD]
   obtain ⟨μ,it⟩ := cr_image_total_l hZFC h m
-  obtain_dep ⟨rank,tb,nb,model⟩ := fillₛ cr_rank_model_l via []
+  haveₛ⟨rank,tb,nb,model⟩ := cr_rank_model_l via []
   refine ⟨A,reals,fun x => ⟨?_,?_⟩⟩
   · intro hx
     have fn := ((reals x).mp hx).2
-    obtain_dep ⟨p,_,px⟩ := (read x).mp hx
+    haveₛ⟨p,_,px⟩ := (read x).mp hx
     exact ⟨fn, by balance [cr_rank_real_forward_l, regular.isLimitOrdinal]⟩
   · rintro ⟨fn,s,τ,named⟩
-    obtain_dep ⟨l,y,_,ground,fy,get⟩ := named
-    obtain_dep ⟨v,hv,vfn,vget⟩ := cr_rank_stage_real_l hZFC h hE e inj full regular.isLimitOrdinal inc quot ib rank nb model
+    haveₛ⟨l,y,_,ground,fy,get⟩ := named
+    haveₛ⟨v,hv,vfn,vget⟩ := cr_rank_stage_real_l hZFC h hE e inj full regular.isLimitOrdinal inc quot ib rank nb model
       td rel nd modelD s l ground fy
     let k := ZF.modelsKP hE
     have eq := vget.unique_l k get (fn0_function_l k vfn).1.1 (fn0_function_l k fn).1.1

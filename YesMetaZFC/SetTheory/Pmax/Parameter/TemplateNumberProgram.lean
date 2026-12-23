@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Relations.NumericProgramPack
 import YesMetaZFC.Model.SetTheory.Relations.NumericProgramImage
 import YesMetaZFC.Model.SetTheory.Relations.NumericColumnRead
 import YesMetaZFC.Model.SetTheory.Relations.NumericLayout
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 真值程序使用同一遗传有限层作为键域 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -43,24 +44,24 @@ theoremₛ kq_num_program_l {ω} {n} (c : Kq_num_domain_d Z ω n)
     (hw : M.IsOmega ω) (φ : Nr_formula n) :
     Nonempty (Kq_num_program_d ω c.V c.B c.H φ) := by
   have ord := hw.isOrdinal K
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
-  obtain_dep ⟨a,oa,aw⟩ := hw.1.2 o ow
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨a,oa,aw⟩ := hw.1.2 o ow
   have lim : M.IsLimitOrdinal ω := ⟨ord,⟨o,ow⟩,fun k kw =>
     (hw.1.2 k kw).elim fun b h => ⟨b,h.2,h.1.predecessor_mem⟩⟩
   have natV x (xw : M.mem x ω) := ZF.v_ordinal_mem_l I Z c.rank xw
   have pairU {a b r : M.Domain} := ZF.v_kpair_mem_l Z (a := a) (b := b) (p := r) lim c.rank
-  obtain_dep ⟨S,_,read⟩ := kq_number_graph_l Z (V := c.V) (H := c.H) (D := c.B)
+  haveₛ⟨S,_,read⟩ := kq_number_graph_l Z (V := c.V) (H := c.H) (D := c.B)
     (n := 0) Fin.elim0 Fin.elim0
   have fn := c.decode.1.1
   have iso : Wc_iso_d c.B S c.V c.H := ⟨v_transitive_l I c.rank,fn0_of_function_l K fn,c.decode.2,
     fun a _ b _ x _ => c.decode.1.2 a b x,fun a aB b bB x xV y yV ax by₀ => by
       refine (read a b).trans ⟨?_,?_⟩
       · rintro ⟨_,_,h | ⟨i,_⟩⟩
-        · obtain_dep ⟨u,_,v,_,au,bv,uv⟩ := h
+        · haveₛ⟨u,_,v,_,au,bv,uv⟩ := h
           chaseₛ
         · exact Fin.elim0 i
       · exact fun xy => ⟨aB,bB,.inl ⟨x,xV,y,yV,ax,by₀,xy⟩⟩⟩
-  obtain_dep ⟨X,Y,g⟩ := nr_grid_exists_l K ω
+  haveₛ⟨X,Y,g⟩ := nr_grid_exists_l K ω
   have rows j : M.MemberSubset (X j) c.V := by
     induction j with
     | zero => balance [g.start.symm]
@@ -69,7 +70,7 @@ theoremₛ kq_num_program_l {ω} {n} (c : Kq_num_domain_d Z ω n)
       balance via [(g.step j p).mp hp]
   obtainₛ P, prodA := ⟪c.V ×ₖ ω⟫
   obtainₛ Q, prodω := ⟪ω ×ₖ ω⟫
-  obtain_dep ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
+  haveₛ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
   have eq := List.length_eq_zero_iff.mp hl
   subst l
   refine ⟨⟨S,P,Q,o,a,dt,rt,t,b,X,Y,iso,fun x hx => c.numeric x ((c.cover x).mpr (.inl hx)),natV,ow,aw,
@@ -144,10 +145,10 @@ theoremₛ Kq_num_program_d.cert_l {ω A E k D R} {n} {φ}
       Nr_bits_read_d A k f p.one ω p.dt D ∧ Nr_bits_read_d A k f p.one (p.X 1) p.rt R := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
   have ord := hw.isOrdinal K
-  obtain_dep ⟨T,t⟩ := nr_truth_table_l Z.1 sep p.grid φ (D := D) (R := R)
-  obtain_dep ⟨c,check⟩ := nr_trace_exists_l Z.1 sep (I).total ord p.zw p.grid φ t
+  haveₛ⟨T,t⟩ := nr_truth_table_l Z.1 sep p.grid φ (D := D) (R := R)
+  haveₛ⟨c,check⟩ := nr_trace_exists_l Z.1 sep (I).total ord p.zw p.grid φ t
   let d := n + φ.height_l + 1
-  obtain_dep ⟨f,ff,dom,edge,store,_,pass⟩ := nr_program_pack_l Z.1 sep (I).total ord p.zw p.ow p.ne p.num p.iso
+  haveₛ⟨f,ff,dom,edge,store,_,pass⟩ := nr_program_pack_l Z.1 sep (I).total ord p.zw p.ow p.ne p.num p.iso
     p.naturals p.prodA p.prodω p.grid (d := d) (by omega)
     (fun j _ => p.rows j) (fun j _ t q r tw qx h => p.keys t q r tw (p.rows j q qx) h)
     φ p.root p.tags T c (by omega) p.tag_mem [] (by simp) (by simp) (by simpa using p.tag_nodup) check
@@ -161,7 +162,7 @@ theoremₛ Kq_num_program_d.read_l {ω A E k f} {n} {φ}
     ∃ D R, M.MemberSubset D ω ∧ Nr_bits_read_d A k f p.one ω p.dt D ∧
       Nr_bits_read_d A k f p.one (p.X 1) p.rt R ∧ (Nr_tag_value_d A k f p.root row p.one ↔ nr_eval_d ω D R φ w) := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
-  obtain_dep ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (one := p.one) (dt := p.dt) (rt := p.rt) (f := f) Z.1 sep p.iso p.grid
+  haveₛ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (one := p.one) (dt := p.dt) (rt := p.rt) (f := f) Z.1 sep p.iso p.grid
   let d := n + φ.height_l + 1
   have info := nr_program_read_l Z.1 (I).total p.num p.iso p.naturals ff p.grid (d := d) (by omega)
     (fun j _ => p.rows j) (fun j _ t b a tw bX h => p.keys t b a tw (p.rows j b bX) h)

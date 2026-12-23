@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Parameter.TemplatePrefix
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCRealObject
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Membership
 import YesMetaZFC.SetTheory.Ord.Code.Admissible
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 背景合法实数码在实际准备模型内的传递坍塌 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,13 +26,13 @@ private theoremₛ kc_relation_native_l {X c R ω L f g b}
   let ρ : Env N 3 := ⟨fun i => [⟨f,fX⟩,⟨g,gX⟩,⟨b,bX⟩].get i,fun _ => ⟨b,bX⟩⟩
   let φ : UnarySchema 3 := {
     code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] set! (x f g b) ⟪⌜kc_bit_m⌝ₚ(f, g, b, x, x)⟫ }
-  obtain_dep ⟨D,dX,hD⟩ := kq_separate_delta_l Z src tr sep φ (by
+  haveₛ⟨D,dX,hD⟩ := kq_separate_delta_l Z src tr sep φ (by
     simp only [schema_read, φ]
     exact kc_bit_delta_l ..) ρ ⟨ω,wX⟩
   let σ : Env N 4 := ρ.push ⟨ω,wX⟩
   let ψ : UnarySchema 4 := {
     code := closedₛ set! (e ω f g b) ⟪⌜kc_relation_pair_m⌝ₚ(ω, f, g, b, e)⟫ }
-  obtain_dep ⟨S,sX,hS⟩ := kq_separate_delta_l Z src tr sep ψ
+  haveₛ⟨S,sX,hS⟩ := kq_separate_delta_l Z src tr sep ψ
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kc_edge_delta_l ..)))) σ ⟨L,lX⟩
@@ -42,17 +43,17 @@ private theoremₛ kc_relation_native_l {X c R ω L f g b}
   have hs e : ψ.denote ξ e ↔ Kc_relation_pair_d ω f g b e :=
     readₛ kc_relation_pair_sat_l Z.1 (ξ.push e) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
   have ends {i j} (h : Kc_bit_d f g b i j) : M.mem i ω ∧ M.mem j ω := by
-    obtain_dep ⟨k,ki,kj,_⟩ := kc_bit_rows_l.mp h
+    haveₛ⟨k,ki,kj,_⟩ := kc_bit_rows_l.mp h
     exact ⟨(ff.bound_l ki).2,(fg.bound_l kj).2⟩
   refine_pack ⟨D,S,dX,sX,fun i hi => ((hD i).mp hi).1,
     ⟨fun i => (hD i).trans ((and_congr_right fun _ => hd i).trans ⟨And.right,fun h => ⟨(ends h).1,h⟩⟩),?_⟩⟩
   intro i j
   constructor
   · rintro ⟨e,eij,he⟩
-    obtain_dep ⟨a,_,c,_,eac,ac⟩ := (hs e).mp ((hS e).mp he).2
+    haveₛ⟨a,_,c,_,eac,ac⟩ := (hs e).mp ((hS e).mp he).2
     chaseₛ
   · intro h
-    obtain_dep ⟨e,code⟩ := (I).total i j
+    haveₛ⟨e,code⟩ := (I).total i j
     have iw := (ends h.1).1
     have jw := (ends h.2.1).1
     exact ⟨e,code,(hS e).mpr ⟨(prod e).mpr ⟨i,iw,j,jw,code⟩,
@@ -79,7 +80,7 @@ private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
     have subset : M.MemberSubset B.val D := fun a ha =>
       (mem ⟨a,tr B.val B.property a ha⟩ d).mp (hB ⟨a,tr B.val B.property a ha⟩ ((mem _ B).mpr ha))
     obtainₛ u from ne
-    obtain_dep ⟨a,ha,minimal⟩ := good.wf B.val subset ⟨u.val,(mem u B).mp hu⟩
+    haveₛ⟨a,ha,minimal⟩ := good.wf B.val subset ⟨u.val,(mem u B).mp hu⟩
     exact ⟨⟨a,tr B.val B.property a ha⟩,(mem _ B).mpr ha,fun b hb e =>
       minimal b.val ((mem b B).mp hb) ((edge b _).mp e)⟩
   have ext : Wc_ext_d d s := by
@@ -89,7 +90,7 @@ private theoremₛ kc_collapse_decoded_native_l {X c R ω o f g b D S}
     intro k kd
     let q : N.Domain := ⟨k,tr D dX k kd⟩
     exact (edge q a).symm.trans ((agree q ((mem q d).mpr kd)).trans (edge q b))
-  obtain_dep ⟨T,F,trans,_,bij,edges⟩ := wc_iso_l kpX sep wf ext
+  haveₛ⟨T,F,trans,_,bij,edges⟩ := wc_iso_l kpX sep wf ext
   chaseₛ [bij, ((mem z d).mpr good.root)] at z as ⟨x,_,zx⟩
   let w : N.Domain := ⟨ω,wX⟩
   let f₀ : N.Domain := ⟨f,fX⟩
@@ -124,7 +125,7 @@ theoremₛ kc_collapse_native_l {X c R ω L o A B f g b}
     (Breal : ∀ r, M.mem r B ↔ Fn0_d ω ω r)
     (valid : Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i)) :
     ∃ D T F x, M.mem D X ∧ M.mem T X ∧ M.mem F X ∧ M.mem x X ∧ Kc_iso_d ω o f g b D T F x := by
-  obtain_dep ⟨D,S,dX,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
+  haveₛ⟨D,S,dX,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
   have good := (kc_valid_truth_l Z hw dc hz ow Breal ff sub decode).mp valid
   balance via [kc_collapse_decoded_native_l Z src tr kpX sep ow wX fX gX bX dX sX sub decode good]
 
@@ -143,11 +144,11 @@ theoremₛ Kc_iso_d.root_eq_l (ext : Extensional M) (wf : WellFounded M.mem)
       intro u
       constructor
       · intro ua
-        obtain_dep ⟨j,_,ju,e⟩ := h.child_l ia ua
+        haveₛ⟨j,_,ju,e⟩ := h.child_l ia ua
         chaseₛ [k.fn_l, ((same j).mp (h.fn_l.bound_l ju).1)] at j as ⟨v,_,jv⟩
         balance [k.edge_l]
       · intro uc
-        obtain_dep ⟨j,_,ju,e⟩ := k.child_l ic uc
+        haveₛ⟨j,_,ju,e⟩ := k.child_l ic uc
         chaseₛ [h.fn_l, ((same j).mpr (k.fn_l.bound_l ju).1)] at j as ⟨v,_,jv⟩
         have va := (h.edge_l jv ia).mp e
         balance [ih]
@@ -159,12 +160,12 @@ theoremₛ Kc_iso_d.decode_owned_l {X c R ω L z f g b D T F x}
     (cert : Kc_iso_d ω z f g b D T F x) (wf src tr kpX sep)
     (zw : M.mem z ω) (wX lX fX gX bX prod ff fg) :
     ∃ U G, M.mem D X ∧ M.mem U X ∧ M.mem G X ∧ M.mem x X ∧ Kc_iso_d ω z f g b D U G x := by
-  obtain_dep ⟨B,S,bD,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
+  haveₛ⟨B,S,bD,sX,sub,decode⟩ := kc_relation_native_l Z src tr sep wX lX fX gX bX prod ff fg
   have eq : B = D := Z.1.eq_of_same_members B D fun i =>
     ⟨fun hi => (cert.2.1 i (sub i hi)).mpr ((decode.carrier i).mp hi),
       fun hi => (decode.carrier i).mpr ((cert.2.1 i (cert.1 i hi)).mp hi)⟩
   subst B
-  obtain_dep ⟨V,well,mems⟩ := wf_membership_l Z T
+  haveₛ⟨V,well,mems⟩ := wf_membership_l Z T
   have edge {i j a v} (ia : Rd_entry_d i a F) (jv : Rd_entry_d j v F) : Rd_entry_d i j S ↔ M.mem a v :=
     (decode.edges i j).trans (cert.edge_l ia jv)
   have good : Kc_valid_d z D S := by
@@ -176,13 +177,13 @@ theoremₛ Kc_iso_d.decode_owned_l {X c R ω L z f g b D T F x}
     have av : a = v := Z.1.eq_of_same_members a v fun u => by
       constructor
       · intro ua
-        obtain_dep ⟨k,_,ku,ki⟩ := cert.child_l ia ua
+        haveₛ⟨k,_,ku,ki⟩ := cert.child_l ia ua
         balance [cert.fn_l.bound_l]
       · intro uv
-        obtain_dep ⟨k,_,ku,kj⟩ := cert.child_l jv uv
+        haveₛ⟨k,_,ku,kj⟩ := cert.child_l jv uv
         balance [cert.fn_l.bound_l]
     exact cert.inj_l ia (av.symm ▸ jv)
-  obtain_dep ⟨U,G,y,uX,gX',yX,iso⟩ := kc_collapse_decoded_native_l Z src tr kpX sep zw wX fX gX bX bD sX sub decode good
+  haveₛ⟨U,G,y,uX,gX',yX,iso⟩ := kc_collapse_decoded_native_l Z src tr kpX sep zw wX fX gX bX bD sX sub decode good
   have xy := cert.root_eq_l Z.1 wf iso
   balance [xy.symm]
 
@@ -199,7 +200,7 @@ theoremₛ kc_index_native_l {X c R ω L J}
     (prod)
     (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k) :
     ∃ f g, M.mem f X ∧ M.mem g X ∧ Kc_index_d I ω f g := by
-  obtain_dep ⟨f,g,index⟩ := kc_index_exists_l Z hw
+  haveₛ⟨f,g,index⟩ := kc_index_exists_l Z hw
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 3 := ⟨fun i => [⟨ω,wX⟩,⟨L,lX⟩,⟨J,jX⟩].get i,fun _ => ⟨L,lX⟩⟩
   let η : Env M 3 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
@@ -213,7 +214,7 @@ theoremₛ kc_index_native_l {X c R ω L J}
     have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
       cases right <;> simp only [schema_read, φ, kc_column_m, Bool.false_eq_true, ite_false, ite_true] <;>
         exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kq_pair_delta_l ..))))
-    obtain_dep ⟨D,dX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
+    haveₛ⟨D,dX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
     have read p : φ.denote η p ↔ ∃ k, M.mem k ω ∧ ∃ a, M.mem a ω ∧ ∃ b, M.mem b ω ∧
         KPair_d M p k a ∧ (if right then Kq_pair_d L J b a k else Kq_pair_d L J a b k) := by
       cases right <;> simp only [φ,schema_eval,kc_column_m,ite_false,ite_true,Bool.false_eq_true,
@@ -221,12 +222,12 @@ theoremₛ kc_index_native_l {X c R ω L J}
     have eq : D = F := Z.1.eq_of_same_members _ _ fun p => by
       constructor
       · intro h
-        obtain_dep ⟨k,_,a,_,b,bw,code,test⟩ := (read p).mp ((spec p).mp h).2
-        obtain_dep ⟨q,hq,qF⟩ := (edges k a).mpr ⟨b,bw,test⟩
+        haveₛ⟨k,_,a,_,b,bw,code,test⟩ := (read p).mp ((spec p).mp h).2
+        haveₛ⟨q,hq,qF⟩ := (edges k a).mpr ⟨b,bw,test⟩
         exact ((I).unique hq code) ▸ qF
       · intro h
-        obtain_dep ⟨k,kw,a,aw,code⟩ := fn.1 p h
-        obtain_dep ⟨b,bw,test⟩ := (edges k a).mp ⟨p,code,h⟩
+        haveₛ⟨k,kw,a,aw,code⟩ := fn.1 p h
+        haveₛ⟨b,bw,test⟩ := (edges k a).mp ⟨p,code,h⟩
         exact (spec p).mpr ⟨(prod p).mpr ⟨k,kw,a,aw,code⟩,(read p).mpr ⟨k,kw,a,aw,b,bw,code,test⟩⟩
     exact eq ▸ dX
   refine ⟨f,g,column false index.fst ?_,column true index.snd ?_,index⟩
@@ -253,22 +254,22 @@ theoremₛ Kc_index_d.owned_l {X c R ω f g} (index : Kc_index_d I ω f g)
   let e : W.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src tr
-  obtain_dep ⟨L,α,J,square,bj⟩ := oc_admissible_square_l Z kpX sep e ei full (native.isOrdinal kpX)
+  haveₛ⟨L,α,J,square,bj⟩ := oc_admissible_square_l Z kpX sep e ei full (native.isOrdinal kpX)
   have sq := (oc_square_image_l e ei full kpX kp).mp square
   have prod := (oc_grid_read_l Z.1 (KP.exists_pair kp)).mp sq.2.1
   have tbl i j k : Kq_pair_d L.val J.val i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k := by
     constructor
     · rintro ⟨p,pL,tag,pk⟩
-      obtain_dep ⟨a,aw,c,cw,pair⟩ := (prod p).mp pL
+      haveₛ⟨a,aw,c,cw,pair⟩ := (prod p).mp pL
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair tag
       exact ⟨aw,cw,((sq.codes_l Z _ _ k).mpr ⟨p,pL,tag,pk⟩).1⟩
     · rintro ⟨iw,jw,code⟩
-      obtain_dep ⟨p,tag⟩ := (I).total i j
+      haveₛ⟨p,tag⟩ := (I).total i j
       have pL := (prod p).mpr ⟨i,iw,j,jw,tag⟩
       chaseₛ [sq.2.2.2.1] at p as ⟨d,_,pd⟩
       have dk := oc_pair_unique_l I Z ((sq.codes_l Z i j d).mpr ⟨p,pL,tag,pd⟩).1 code
       exact ⟨p,pL,tag,dk ▸ pd⟩
-  obtain_dep ⟨f',g',fX,gX,new⟩ := kc_index_native_l Z src tr sep hw wX L.property J.property prod tbl
+  haveₛ⟨f',g',fX,gX,new⟩ := kc_index_native_l Z src tr sep hw wX L.property J.property prod tbl
   have read {k i j} (ki : Rd_entry_d k i f) (kj : Rd_entry_d k j g) := (new.read k i j).mpr ((index.read k i j).mp ⟨ki,kj⟩)
   have ef := index.fst.ext_l Z.1 new.fst (fun k kw => by
     balance via [index.fst.2, index.snd.2])

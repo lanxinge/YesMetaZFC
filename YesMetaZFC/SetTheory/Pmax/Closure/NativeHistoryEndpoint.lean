@@ -29,7 +29,7 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   have arrow {i j f : W.Domain} : It_map_d G₀ i j f ↔ It_map_d (e G₀) (e i) (e j) (e f) :=
     cl_image_it_map_iff_l K k e ei full
-  obtain_dep ⟨a,U,sa,order,us⟩ := it_limit_order_l k diag.order lim
+  haveₛ⟨a,U,sa,order,us⟩ := it_limit_order_l k diag.order lim
     (co_linear_full_l k.1 diag.order lin)
   have asc := image_successor_l (hEN := K.1) e ei full k.1 sa
   have ea : e a = α := K.1.eq_of_same_members _ _ fun x => (asc x).trans (len x).symm
@@ -51,7 +51,7 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     fun ij => by
       have ja : M.mem j (e a) := ea.symm ▸ (h.order.bound i j ij).2
       exact (h.order.forward i j ij).elim (fun eq => eq.symm ▸ oU.refl j ja) (linearU i j ja)⟩)
-  obtain_dep ⟨Q,q,qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) k I
+  haveₛ⟨Q,q,qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) k I
     ⟨diag.order.ordinal,diag.model_function,diag.model_domain⟩ order.ordinal sa
   haveₛ q' := cl_fn_domain_image_l via [q.2.1, q.2.2]
   have eq_at {A F F' : M.Domain} (fn : M.IsSetFunction (kp_pair_l K) F)
@@ -62,14 +62,14 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     obtain ⟨b,xb⟩ := (dom x).mp ((dom' x).mpr ⟨y,xy⟩)
     exact fn'.2 x b y (sub x b xb) xy ▸ xb
   have eQ : e Q = N := eq_at q'.1 h.model_function (ea ▸ q'.2) h.model_domain (fun i c ic => by
-    obtain_dep ⟨i,c,hic,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ic
+    haveₛ⟨i,c,hic,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ic
     rcases (qs i c).mp hic with old | ⟨hi,hc⟩
     · have ik := (diag.model_domain i).mpr ⟨c,old⟩
       exact ((keep _ (mem.mpr ik)).model _).mp ((rd i c N₀).mp old)
     · subst i c
       exact tip)
-  obtain_dep ⟨v,vf,vs⟩ := fn0_identity_l k Y
-  obtain_dep ⟨F,ff,fd,fs⟩ := it_finish_maps_kp_l k diag.order diag.map_function diag.map_domain
+  haveₛ⟨v,vf,vs⟩ := fn0_identity_l k Y
+  haveₛ⟨F,ff,fd,fs⟩ := it_finish_maps_kp_l k diag.order diag.map_function diag.map_domain
     (fun _ h => h) lf ld (e := v) us order.relation
   haveₛ f' := cl_fn_domain_image_l via [fd]
   haveₛ iv := image_fn0_weak_l via [K.1]
@@ -86,17 +86,17 @@ theoremₛ cl_history_endpoint_graphs_l (Z : M.Models ZF) (k : W.Models KP)
     have zy := (h.identity _ _ kg _ _ xz).symm.trans (congrArg e eq)
     exact ⟨e y₀,xy,zy ▸ xz⟩
   have eF : e F = G := eq_at f'.1 h.map_function (eU ▸ f'.2) h.map_domain (fun r f rf => by
-    obtain_dep ⟨r,f,hrf,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full rf
+    haveₛ⟨r,f,hrf,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full rf
     have rU := (fd r).mpr ⟨f,hrf⟩
-    obtain_dep ⟨i,j,tag⟩ := order.relation r rU
+    haveₛ⟨i,j,tag⟩ := order.relation r rU
     have tf : It_map_d F i j f := ⟨r,tag,hrf⟩
     haveₛ tr := image_kpair_l via []
     have toEntry (hf : It_map_d G (e i) (e j) (e f)) : Rd_entry_d (e r) (e f) G := by
-      obtain_dep ⟨s,tag,sf⟩ := hf
+      haveₛ⟨s,tag,sf⟩ := hf
       exact kpair_unique_l M K.1 tag tr ▸ sf
     apply toEntry
     rcases (fs i j f).mp tf with old | ⟨hj,last⟩
-    · obtain_dep ⟨s,tag,sf⟩ := (show ∃ s, KPair_d W s i j ∧ Rd_entry_d s f G₀ from old)
+    · haveₛ⟨s,tag,sf⟩ := (show ∃ s, KPair_d W s i j ∧ Rd_entry_d s f G₀ from old)
       have ij : Rd_entry_d i j T₀ := ⟨s,tag,(diag.map_domain s).mpr ⟨f,sf⟩⟩
       have jk := mem.mpr (diag.order.bound i j ij).2
       have le := (diag.order.forward i j ij).imp (congrArg e) mem.mpr

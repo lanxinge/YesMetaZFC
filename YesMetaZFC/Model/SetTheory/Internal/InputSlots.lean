@@ -43,14 +43,14 @@ theoremₛ sbc_slots_l (hw : M.IsOmega ω) (bw : M.mem b ω) :
       ∀ j ∈ i, ∀ a ∈ d, rd_entry0_sat_l(j,a,V) → a ∉ b⟫
     exact ⟨D,read⟩
   · intro e empty
-    obtain_dep ⟨V,inj⟩ := ZF.exists_inclusionInjection Z I
+    haveₛ⟨V,inj⟩ := ZF.exists_inclusionInjection Z I
       (show M.MemberSubset e b from fun j je => (empty _ je).elim)
     exact ⟨b,V,bw,fun _ h => h,(co_inj0_iff_l k).mpr inj,fun j je => (empty _ je).elim⟩
   · rintro i iw ⟨d,V,dw,bd,num,fresh⟩ j ij
     have inj := (co_inj0_iff_l k).mp num
-    obtain_dep ⟨t,dt,tw⟩ := hw.1.2 d dw
+    haveₛ⟨t,dt,tw⟩ := hw.1.2 d dw
     have sub : M.MemberSubset d t := fun a ad => (dt a).mpr (.inl ad)
-    obtain_dep ⟨W,fn,read⟩ := Combinatorics.tr_append_l I k (ow.mem iw) ij
+    haveₛ⟨W,fn,read⟩ := Combinatorics.tr_append_l I k (ow.mem iw) ij
       (inj.1.mono_target_l I sub) dt.predecessor_mem
     refine ⟨t,W,tw,fun a ab => sub a (bd a ab),(co_inj0_iff_l k).mpr ⟨fn,?_⟩,?_⟩
     · intro a c x ax cx

@@ -37,7 +37,7 @@ theoremₛ Smap_d.index_image_l {ω c d X R Y S j A B μ f}
       rfl
     have pull := smap_delta_l I Z hω tx ty mx my map ψ (by closedₛ)
       (.existsMem _ (rd_entry0_delta_l ..)) (σ A f) (σ B g) (by rowₛ)
-    obtain_dep ⟨a,ha,an⟩ := (value A f).mp (pull.mpr ((value B g).mpr ⟨b,hb,bn⟩))
+    haveₛ⟨a,ha,an⟩ := (value A f).mp (pull.mpr ((value B g).mpr ⟨b,hb,bn⟩))
     chaseₛ [map.1, (tx A (map.1.1.input_mem_of_pairMember ab) a ha)] at a as ⟨b',_,edge⟩
     have b'n := (map.entry_l Z hω tx ty mx my edge (point n hn) fg).mp an
     exact ⟨a,ha,idx.injective b' (fn.bound_l b'n).1 b hb n hn b'n bn ▸ edge⟩

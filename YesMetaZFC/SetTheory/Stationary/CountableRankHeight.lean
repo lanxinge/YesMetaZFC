@@ -14,8 +14,8 @@ private theoremₛ cr_ord_le_l (z : E.Models ZF) {A B F}
     E.MemberSubset A B := by
   obtainₛ D, read := ⟪i ∈ A | ∃ x, rd_entry0_sat_l(i, x, F) ∧ x ∈ i⟫
   have no i (hi : E.mem i D) : False := by
-    obtain_dep ⟨j,hj,least⟩ := a.wellOrder.least D (fun i hi => ((read i).mp hi).1) ⟨i,hi⟩
-    obtain_dep ⟨hjA,x,jx,hx⟩ := (read j).mp hj
+    haveₛ⟨j,hj,least⟩ := a.wellOrder.least D (fun i hi => ((read i).mp hi).1) ⟨i,hi⟩
+    haveₛ⟨hjA,x,jx,hx⟩ := (read j).mp hj
     have hxA := a.transitive j hjA x hx
     chaseₛ [fn] at x as ⟨y,_,xy⟩
     have hxD := (read x).mpr ⟨hxA,y,xy,by balance [inc]⟩
@@ -66,10 +66,10 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
   let u := ZF.modelsKP hE
   let J := kp_pair_l u
   haveₛ fj := measurable_fully_jonsson_l via [h.omega]
-  obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω
-  obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h m
-  obtain_dep ⟨_,tb,_,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
-  obtain_dep ⟨_,trans,_,_⟩ := ft_rank_model_l hZFC h.omega h.rank h.carrier h.order h.generic meas it ib
+  haveₛ⟨w,iw⟩ := cr_image_total_l hZFC h ω
+  haveₛ⟨t,it⟩ := cr_image_total_l hZFC h m
+  haveₛ⟨_,tb,_,_⟩ := cr_rank_model_l hZFC h iw it ib fj.2.1 fj.2.2.1 fj.2.2.2.1
+  haveₛ⟨_,trans,_,_⟩ := ft_rank_model_l hZFC h.omega h.rank h.carrier h.order h.generic meas it ib
   have height := fe_p_height_l hZFC h.omega h.rank h.carrier h.order h.generic hE e inj full quot iso meas
   have hm : E.IsOrdinal (e m) :=
     (image_ordinal_kp_iff_l e inj full (ZF.modelsKP Z) u).mp meas.1.1
@@ -90,7 +90,7 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
   obtain ⟨I₁,comp₁⟩ := cp0_exists_l u comp₀.1 iso.function
   have readTop {p x y} (px : Cr_rank_copy_d hZFC h e q j F p x) :
       Rd_entry_d x y I₁ ↔ Fe_collapse_d Z h.order h.generic e W q f ((k) p) y := by
-    obtain_dep ⟨r,⟨s,rs,ps⟩,rx⟩ := px
+    haveₛ⟨r,⟨s,rs,ps⟩,rx⟩ := px
     have xs := (comp₀.value_l gF gj ((invertF x r).mpr rx)).mpr rs
     refine (comp₁.value_l comp₀.1 iso.function xs).trans ⟨fun sy => ⟨s,ps,sy⟩,?_⟩
     rintro ⟨t,pt,ty⟩
@@ -108,7 +108,7 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
       (((readTop px).mp xy).ordinal_l hZFC h.omega fj.2.1 fj.2.2.1 fj.2.2.2.1 h.rank h.carrier h.order
         h.generic quot iso ib trans u)
   have topBound {x y} (hx : E.mem x O) (xy : Rd_entry_d x y I₁) : E.mem y (e m) := by
-    obtain_dep ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
+    haveₛ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
     exact (height y).mp ⟨(comp₁.1.bound_l xy).2,(topOrd px xy).mp ((ord x).mp hx).2⟩
   obtainₛ (via [(fn0_function_l u comp₁.1).1.2]) F₁, fn₁, read₁ :=
     ⟪x ∈ O ↦ y ∈ (e m) | Rd_entry_d(x, y, I₁)⟫ using J
@@ -116,8 +116,8 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
   have sub := cr_ord_le_l hE ho hm (fn0_of_function_l u fn₁) (fun x y s t xy xs yt => by
     have hx := ((ord x).mp ((fn0_of_function_l u fn₁).bound_l xs).1).1
     have hy := ((ord y).mp ((fn0_of_function_l u fn₁).bound_l yt).1).1
-    obtain_dep ⟨p,px⟩ := (rel.right x).mp hx
-    obtain_dep ⟨r,ry⟩ := (rel.right y).mp hy
+    haveₛ⟨p,px⟩ := (rel.right x).mp hx
+    haveₛ⟨r,ry⟩ := (rel.right y).mp hy
     have xs' := ((read₁ x s).mp xs).2
     have yt' := ((read₁ y t).mp yt).2
     exact ((readTop px).mp xs').member_l Z h.order h.generic quot iso ((readTop ry).mp yt') |>.mp
@@ -126,13 +126,13 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
   rcases Structure.IsOrdinal.trichotomy hE.1 ho hm (KP.difference_exists_d u)
       (KP.intersection_exists_d u O (e m)) with eq | lt | gt
   · exact hE.1.eq_of_same_members _ _ eq
-  · obtain_dep ⟨β,hβ,eq⟩ := (full m O).mp lt
-    obtain_dep ⟨γ,hγ,hβγ⟩ := fj.2.2.1.isLimitOrdinal.2.2 β hβ
+  · haveₛ⟨β,hβ,eq⟩ := (full m O).mp lt
+    haveₛ⟨γ,hγ,hβγ⟩ := fj.2.2.1.isLimitOrdinal.2.2 β hβ
     have hg := (v_ordinal_l I h.rank).mem hγ
-    obtain_dep ⟨T,fnT,readT⟩ := fillₛ cr_rank_constant_map_l via
+    haveₛ⟨T,fnT,readT⟩ := cr_rank_constant_map_l via
       [fj.2.2.1.isLimitOrdinal, ZF.v_ordinal_mem_l I Z h.rank hγ, hg.transitive]
     have ordT {x y} (xy : Rd_entry_d x y T) : E.mem y O := by
-      obtain_dep ⟨z,p,hz,_,ip,py⟩ := (readT x y).mp xy
+      haveₛ⟨z,p,hz,_,ip,py⟩ := (readT x y).mp xy
       let φ := class! ⟪x | Ord(x)⟫
       let σ : Env M 1 := ⟨fun _ => z,fun _ => z⟩
       let τ : Env (N) 1 := ⟨fun _ => p,fun _ => p⟩
@@ -142,8 +142,8 @@ theoremₛ cr_rank_height_l (hE : E.Models ZF)
       exact (ord y).mpr ⟨(rel.right y).mpr ⟨p,py⟩,by balance [Iff.mp, rel.ordinal_l, lo.transitive]⟩
     have subT := cr_ord_le_l hE (hm.mem ((image_member_l e inj full).mpr hγ)) ho (fnT.retarget_l (fun _ _ => ordT))
       (fun x y s t xy xs yt => by
-        obtain_dep ⟨v,p,_,ex,ip,ps⟩ := (readT x s).mp xs
-        obtain_dep ⟨w,r,_,ew,ir,rt⟩ := (readT y t).mp yt
+        haveₛ⟨v,p,_,ex,ip,ps⟩ := (readT x s).mp xs
+        haveₛ⟨w,r,_,ew,ir,rt⟩ := (readT y t).mp yt
         exact (rel.compare p r s t ps rt).2.mp ((cr_image_member_l hZFC h ip ir).mpr
           ((image_member_l e inj full).mp (ex.symm ▸ ew.symm ▸ xy))))
     exact (KP.mem_irrefl_d u O (eq ▸ subT (e β) ((image_member_l e inj full).mpr hβγ))).elim

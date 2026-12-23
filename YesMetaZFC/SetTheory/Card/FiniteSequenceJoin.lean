@@ -25,7 +25,7 @@ theoremₛ ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω
       M.IsRestrictionOf I f F n ∧ Fs_tail_d I n m F g := by
   have no := hω.members_areOrdinals (ZF.modelsKP hZF) n hn
   have mo := hω.members_areOrdinals (ZF.modelsKP hZF) m hm
-  obtain_dep ⟨k, hk, _⟩ := ordinalAddition_existsUnique hZF I n mo
+  haveₛ⟨k, hk, _⟩ := ordinalAddition_existsUnique hZF I n mo
   let ρ := envₛ[n, m, f, g]
   let φ : BinarySchema 4 := {
     code := closedₛ .disj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
@@ -72,7 +72,7 @@ theoremₛ ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω
     constructor
     · intro h
       chaseₛ as hj : M.mem j m
-      obtain_dep ⟨i, hi, _⟩ := ordinalAddition_existsUnique hZF I n (mo.mem hj)
+      haveₛ⟨i, hi, _⟩ := ordinalAddition_existsUnique hZF I n (mo.mem hj)
       balance via []
     · chaseₛ
 

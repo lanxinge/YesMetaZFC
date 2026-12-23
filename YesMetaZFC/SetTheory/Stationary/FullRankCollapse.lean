@@ -31,8 +31,8 @@ theoremₛ fe_rank_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardina
     Wf_rel_d C L ∧ ∃ U f, Fn0_d C U f ∧ Wc_graph_d C L f ∧
       (∀ x, E.mem x U ↔ ∃ a, Rd_entry_d a x f) ∧ E.TransitiveSet U := by
   have limit := regular.isLimitOrdinal
-  obtain_dep ⟨F,fn,read⟩ := fillₛ ft_rank_table_exists_l via []
-  obtain_dep ⟨T,fnT,readT⟩ := fo_table_exists_l Z limit rank
+  haveₛ⟨F,fn,read⟩ := ft_rank_table_exists_l via []
+  haveₛ⟨T,fnT,readT⟩ := fo_table_exists_l Z limit rank
   haveₛ wf := fe_quotient_wf_l via []
   exact ⟨wf,wc_collapse_l (ZF.modelsKP hE) (ZF.separates_l hE) wf⟩
 
@@ -45,9 +45,9 @@ theoremₛ fe_extension_collapse_l (above regular strong cofinal) (O : Cond_orde
       ∃ A q C L U f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wf_rel_d C L ∧
         Fn0_d C U f ∧ Wc_graph_d C L f ∧
         (∀ x, E.mem x U ↔ ∃ a, Rd_entry_d a x f) ∧ E.TransitiveSet U := by
-  obtain_dep ⟨e,inj,full,ground,A,q,C,L,quot⟩ := fillₛ fe_extension_quotient_l via [Z, V]
+  haveₛ⟨e,inj,full,ground,A,q,C,L,quot⟩ := fe_extension_quotient_l via [Z, V]
   have hE := ZFC.models_zf_l (preserves_zfc_l O hZFC generic)
-  obtain_dep ⟨wf,U,f,fn,graph,range,transitive⟩ := fillₛ fe_rank_collapse_l via []
+  haveₛ⟨wf,U,f,fn,graph,range,transitive⟩ := fe_rank_collapse_l via []
   exact_pack ⟨e,inj,full,ground,A,q,C,L,U,f,quot,wf,fn,graph,range,transitive⟩
 
 end YesMetaZFC.SetTheory.Stationary

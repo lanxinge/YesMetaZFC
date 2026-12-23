@@ -25,27 +25,26 @@ variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ 
 variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X) (ty : M.TransitiveSet Y)
     (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π) (inj : Co_inj0_d ζ ζ s)
     (fix : ∀ i, M.mem i ζ → Rd_entry_d i i s)
-    (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω d' ζ Y F' G' R')
+    (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω d' ζ Y Y F' G' R')
     (motion : Ew_motion_d ζ ζ d' π s G G' T)
 include hw src ty map dd inj fix raw out motion
 
 theoremₛ Ew_motion_d.preimage_l (qg : M.mem q G') (tag : Rd_triple_d q n a f) (uf : Rd_entry_d u f π) :
     ∃ p, M.mem p G ∧ Rd_triple_d p n a u ∧ Rd_entry_d p q T := by
-  have name := (out.node q).mp qg
-  obtain_dep ⟨_,_,_,code,nw,ha,_,fn⟩ := name
+  haveₛ⟨_,_,_,code,nw,ha,_,fn⟩ := (out.node q).mp qg
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
-  obtain_dep ⟨p,pt⟩ := pc_triple_exists_l k n a u
+  haveₛ⟨p,pt⟩ := pc_triple_exists_l k n a u
   have old := (src.function_iff_l Z hw map dd ty nw uf).mpr fn
-  have np : Ew_node_d ω d ζ X p := ⟨n,a,u,pt,nw,ha,map.inject.1.input_mem_of_pairMember uf,old⟩
+  have np : Eg_word_d ω X d ζ X p := ⟨n,a,u,pt,nw,ha,map.inject.1.input_mem_of_pairMember uf,old⟩
   have pg := (raw.node p).mpr np
   have ab : Cp0_d n ζ ζ a s a := by
     refine ⟨ha.1,fun i hi => ?_⟩
-    obtain_dep ⟨x,xz,ix⟩ := ha.1.2.1 i hi
+    haveₛ⟨x,xz,ix⟩ := ha.1.2.1 i hi
     exact ⟨x,xz,x,xz,ix,fix x xz,ix⟩
   have move : Ew_move_d ζ ζ d' π s p q := by
-    obtain_dep ⟨D,sp,ff⟩ := fn
+    haveₛ⟨D,sp,ff⟩ := fn
     exact ⟨n,a,u,a,f,f,pt,tag,ab,uf,fun t y => ⟨fun h => ⟨(sp t).mp (ff.bound_l h).1,h⟩,And.right⟩⟩
-  obtain_dep ⟨v,vg,pv⟩ := motion.1.2.1 p pg
+  haveₛ⟨v,vg,pv⟩ := motion.1.2.1 p pg
   have eq := (motion.2 pv).unique_l k map inj.1 np move ((out.node v).mp vg) ((out.node q).mp qg)
   balance via []
 
@@ -57,10 +56,10 @@ theoremₛ Ew_motion_d.line_l (line : Fn0_d ω G' L)
     rd_entry0_sat_l(p,q,T)⟫ using I
   case total =>
     intro i iw
-    obtain_dep ⟨q,qg,iq⟩ := line.2.1 i iw
-    obtain_dep ⟨n,a,f,tag,_⟩ := (out.node q).mp qg
-    obtain_dep ⟨u,uf⟩ := hit i q n a f iq tag
-    obtain_dep ⟨p,_,pt,pq⟩ := fillₛ motion.preimage_l via []
+    haveₛ⟨q,qg,iq⟩ := line.2.1 i iw
+    haveₛ⟨n,a,f,tag,_⟩ := (out.node q).mp qg
+    haveₛ⟨u,uf⟩ := hit i q n a f iq tag
+    haveₛ⟨p,_,pt,pq⟩ := motion.preimage_l via []
     balance via []
   case bound =>
     rintro _ _ _ ⟨_,_,_,_,_,_,_,_,_,pq⟩
@@ -72,7 +71,7 @@ theoremₛ Ew_motion_d.line_l (line : Fn0_d ω G' L)
     obtain rfl := map.inject.2 _ _ _ uf uf'
     exact pn_triple_unique_l Z.1 pt vt
   refine ⟨K',fn0_of_function_l k fk,fun i p q ip iq => ?_⟩
-  obtain_dep ⟨_,v,_,_,_,_,iv,_,_,_,pv⟩ := (read i p).mp ip
+  haveₛ⟨_,v,_,_,_,_,iv,_,_,_,pv⟩ := (read i p).mp ip
   chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

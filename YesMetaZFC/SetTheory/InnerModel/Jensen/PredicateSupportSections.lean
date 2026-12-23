@@ -35,12 +35,12 @@ theoremₛ Ra_r1_gen_d.name_l (Z : M.Models ZF) {ω A α e Y R ρ u y γ L}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hY
-  obtain_dep ⟨a,m,D,r,i,n,s,ha,iw,nw,fn,uniq⟩ := gen y yY
-  obtain_dep ⟨W,P,wY,pY,fin,small,name⟩ := ja_ns_exists_l Z hw oa hY lim (ra_limit_omega_l Z hw lim) low iw nw ha fn
+  haveₛ⟨a,m,D,r,i,n,s,ha,iw,nw,fn,uniq⟩ := gen y yY
+  haveₛ⟨W,P,wY,pY,fin,small,name⟩ := ja_ns_exists_l Z hw oa hY lim (ra_limit_omega_l Z hw lim) low iw nw ha fn
   let ξ : Env (smdl_structure_l I (R := R) hs.1.2.1) 4 :=
     ⟨fun j => [⟨u,uY⟩,⟨a,tr W wY a name.1⟩,⟨i,tr W wY i name.2.1⟩,⟨s,tr W wY s name.2.2.1⟩].get j,fun _ => ⟨u,uY⟩⟩
   have sk := ja_skw_l Z hw oa hY hs (fun _ _ => Iff.rfl) ξ ha iw
-  obtain_dep ⟨z,sz,_⟩ := sk.2 ⟨⟨y,yY⟩,(uniq y yY).mpr rfl⟩
+  haveₛ⟨z,sz,_⟩ := sk.2 ⟨⟨y,yY⟩,(uniq y yY).mpr rfl⟩
   have eq := (uniq z.val z.property).mp (sk.1 z sz)
   have val := (pr_skw_read_l Z oa hY og hL hs (fun _ _ => Iff.rfl) (ξ.push z)).mp sz
   exact ⟨P,pY,fin,small,W,wY,a,i,s,name,eq ▸ val⟩
@@ -91,7 +91,7 @@ private theoremₛ ra_r1_pullback_sequence_l (Z)
   have tr₀ := ja_value_trans_l (ZF.models_kpi_l Z) h₀
   have nat₀ a (aw : M.mem a ω) := ((ht₀ a).mp (ra_limit_omega_l Z hw lim₀ a aw)).1
   have nat := f.nat_fixed_l Z hw s₀ s₁ tr₀ tr nat₀
-  obtain_dep ⟨U,uB,tu,sU⟩ := ja_transitive_enclosure_l Z h₀ (f.inject.1.input_mem_of_pairMember ss)
+  haveₛ⟨U,uB,tu,sU⟩ := ja_transitive_enclosure_l Z h₀ (f.inject.1.input_mem_of_pairMember ss)
   chaseₛ [f.inject] at U as ⟨U',_,uu⟩
   let η (s U : M.Domain) := envₛ[s, U]
   let φ : Formula 1 2 := set! (x y) ⟪x ∈ y ∧ Trans(y)⟫
@@ -134,16 +134,16 @@ theoremₛ Ra_r1_d.pullback_master_l (Z)
   constructor
   · intro hq
     chaseₛ [f.inject, (s₀.2.1 q hq)] at q as ⟨q',_,qq⟩
-    obtain_dep ⟨x',t',l,s',tag',key',x'r,⟨m,mw,fs'⟩,z,i,a,n,F,r,iw,idx,num,ha,_⟩ :=
+    haveₛ⟨x',t',l,s',tag',key',x'r,⟨m,mw,fs'⟩,z,i,a,n,F,r,iw,idx,num,ha,_⟩ :=
       (h.code q').mp ((f.mark_l k s₀ h.model qq).mp hq)
-    obtain_dep ⟨x,t,xx,tt,tag⟩ := f.kpair_preimage_l k s₀ h.model tr₀ tr qq tag'
-    obtain_dep ⟨l₀,s,ll,ss,key⟩ := f.kpair_preimage_l k s₀ h.model tr₀ tr tt key'
+    haveₛ⟨x,t,xx,tt,tag⟩ := f.kpair_preimage_l k s₀ h.model tr₀ tr qq tag'
+    haveₛ⟨l₀,s,ll,ss,key⟩ := f.kpair_preimage_l k s₀ h.model tr₀ tr tt key'
     have lw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
     have le := f.inject.2 l₀ l l ll (f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ l lw)
     subst l₀
     have xr := (ht₀ x).mpr ⟨by chaseₛ,by balance [Iff.mpr, f.ordinal_l, h.model, ρo.mem]⟩
     have fs := ra_r1_pullback_sequence_l Z hw h₀ ht₀ lim₀ ρo tr s₀ h.model f ss mw fs'
-    obtain_dep ⟨_,_,_,_,_,_,truth⟩ := read up xr mw fs iw idx num ha key tag
+    haveₛ⟨_,_,_,_,_,_,truth⟩ := read up xr mw fs iw idx num ha key tag
     exact ⟨x,t,l,s,tag,key,xr,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,truth.mp hq⟩
   · rintro ⟨x,t,l,s,tag,key,xr,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,truth⟩
     balance via [read up xr mw fs iw idx num ha key tag]
@@ -170,15 +170,15 @@ theoremₛ Ra_r1_d.pullback_generate_l (Z)
   have trC := ja_value_trans_l K hC
   have natY x (hx : M.mem x ω) := inc x (ra_limit_omega_l Z hw lim₀ x hx)
   have nat := (lift.s0_l I).nat_fixed_l Z hw hs' hs trY trC natY
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
   have natV x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I Z rank hx
   have hf := (lift.s0_l I).hf_fixed_l Z hw rank hs' hs trY trC (ja_value_closed_l K ob hY).1 natY
   intro y yY
   chaseₛ [lift.inject] at y as ⟨x,_,yx⟩
-  obtain_dep ⟨P,P',pf,pr,pp,val⟩ := names yx
-  obtain_dep ⟨a,n,D,r,i,m,s,s',ha,iw,mw,fs,_,ss,_,_,read⟩ :=
-    (fillₛ h.pullback_program_l via [pr_nv_point_sigma1_l, pr_nv_point_closed_l])
-  obtain_dep ⟨s'',ss',ss''⟩ := sequence mw fs
+  haveₛ⟨P,P',pf,pr,pp,val⟩ := names yx
+  haveₛ⟨a,n,D,r,i,m,s,s',ha,iw,mw,fs,_,ss,_,_,read⟩ :=
+    h.pullback_program_l via [pr_nv_point_sigma1_l, pr_nv_point_closed_l]
+  haveₛ⟨s'',ss',ss''⟩ := sequence mw fs
   have eq := f.inject.1.1.2 s s'' s' ss' ss
   have back : Rd_entry_d s s' j' := eq ▸ ss''
   have aa := hf a (rd_sformula_mem_l Z hw (rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank) natV ha.1)

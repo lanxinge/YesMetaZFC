@@ -9,6 +9,7 @@ import YesMetaZFC.SetTheory.HereditarySequences
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系中的指定有限序列空间
 
@@ -29,7 +30,7 @@ noncomputable def Sc_fseq_d (w A K X R : M.Domain) : Prop :=
 
 theoremₛ Sc_fseq_d.bounds_l {w A K X R} (h : Sc_fseq_d I w A K X R) :
     M.mem w X ∧ M.mem A X ∧ M.mem K X := by
-  obtain_dep ⟨b, _⟩ := h
+  haveₛ⟨b, _⟩ := h
   exact ⟨b 2, b 1, b 0⟩
 
 theoremₛ Sc_fseq_d.mem_l {J : 𝒞.Interpretation M} {w A K X R : M.Domain}
@@ -166,15 +167,15 @@ theoremₛ sc_v_collection_l (hZFC) {δ V}
   intro D hD small
   refine_balance [Iff.mpr, sc_uniform_mem_l, hZF.1]
   intro E F n r i j f A _ _ _ _ _ _ _ hA hAD total
-  obtain_dep ⟨μ, e, hμ, _, index⟩ := small.mono_l hAD
+  haveₛ⟨μ, e, hμ, _, index⟩ := small.mono_l hAD
   let ρ := envₛ[f, j, i, r, n, F, E, R, V]
   let φ : BinarySchema 9 := {
     code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat x y : φ.denote ρ x y ↔ Sbin_d I V R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
-  obtain_dep ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := A) (Y := V)
+  haveₛ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := A) (Y := V)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  obtain_dep ⟨C, hC, hf, hqV⟩ := fillₛ ZF.v_small_function_l via
+  haveₛ⟨C, hC, hf, hqV⟩ := ZF.v_small_function_l via
     [hδ, ZF.v_ordinal_height_l hZF hV index.ordinal hμ, index.bound_l (ZF.modelsKP hZF)]
   exact_pack ⟨q, C, hqV, hC, by balance [fn0_of_function_l] , fun x y hxy => (sat x y).mp (select x y hxy)⟩
 end YesMetaZFC.SetTheory.Internal
@@ -219,18 +220,18 @@ theoremₛ sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : 
   constructor
   · intro h nx D μ e index ny E F n r i j f A hE hF hr hi hj hij hf hA sub total
     have small := (Rf_small_d.of_index_l I nx D μ e index).mono_l I hA sub
-    obtain_dep ⟨B, ⟨_, hB, C, valid⟩, select⟩ := h A hA small E F n r i j f hE hF hr hi hj hij hf total
+    haveₛ⟨B, ⟨_, hB, C, valid⟩, select⟩ := h A hA small E F n r i j f hE hF hr hi hj hij hf total
     have fn : Fn0_d (⟨A, hA⟩ : (smdl_structure_l I (R := R.eval ρ) ny).Domain) C ⟨B, hB⟩ :=
       (fn0_sat_l (ext.native_l I ny) ..).mp valid
     exact ⟨⟨B, hB⟩, C, fn, fun x y hxy =>
       select x.val y.val ((rf_val_native_l I ny (ext.native_l I ny) x y ⟨B, hB⟩).mpr hxy)⟩
   · intro h A hA small E F n r i j f hE hF hr hi hj hij hf total
     let nx : ∃ x, M.mem x (X.eval ρ) := ⟨A, hA⟩
-    obtain_dep ⟨B, C, fn, select⟩ := h.uniform_l I small nx E F n r i j f A hE hF hr hi hj hij hf hA
+    haveₛ⟨B, C, fn, select⟩ := h.uniform_l I small nx E F n r i j f A hE hF hr hi hj hij hf hA
       (fun _ _ h => h) total
     refine ⟨B.val, (rf_fun_native_l I nx (ext.native_l I nx) ⟨A, hA⟩ B).mpr ⟨C, fn⟩, ?_⟩
     intro x y value
-    obtain_dep ⟨hx, hy, hB, valid⟩ := value
+    haveₛ⟨hx, hy, hB, valid⟩ := value
     exact select ⟨x, hx⟩ ⟨y, hy⟩ ((rd_entry0_sat_l (ext.native_l I nx) ..).mp valid)
 
 end YesMetaZFC.SetTheory.Internal
@@ -281,8 +282,8 @@ noncomputable defₛ Sc_sequences_d (I : kpair_convention_l.Interpretation M) (w
 /-- 所有新字母表的指定有限空间由同一原关系全称句子直接取得。 -/
 theoremₛ Sc_sequences_d.space_l (I) {w X R A}
     (h : Sc_sequences_d I w X R) (hA : M.mem A X) : ∃ K, Sc_fseq_d I w A K X R := by
-  obtain_dep ⟨hw, valid⟩ := h
-  obtain_dep ⟨K, finite, _⟩ := valid ⟨A, hA⟩
+  haveₛ⟨hw, valid⟩ := h
+  haveₛ⟨K, finite, _⟩ := valid ⟨A, hA⟩
   refine ⟨K.val, by rowₛ [K.property, hw 0], ?_⟩
   exact (Formula.closed_env_l (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest)
     (by closedₛ) (funext (by rowₛ))).mp finite
@@ -314,7 +315,7 @@ theoremₛ sc_sequences_mem_l (I hKP)
       exact ⟨K.val, K.property, fun f hf => (hK.1 ⟨f, hf⟩).trans
         ⟨fun ⟨n, hn, hf⟩ => ⟨n.val, hn, hf⟩, fun ⟨n, hn, hf⟩ => ⟨⟨n, hZ ω hωZ n hn⟩, hn, hf⟩⟩, hK.2⟩
     · intro h A
-      obtain_dep ⟨K, hK, spec, small⟩ := h A.val A.property
+      haveₛ⟨K, hK, spec, small⟩ := h A.val A.property
       exact ⟨⟨K, hK⟩, fun f => (spec f.val f.property).trans
         ⟨fun ⟨n, hn, hf⟩ => ⟨⟨n, hZ ω hωZ n hn⟩, hn, hf⟩, fun ⟨n, hn, hf⟩ => ⟨n.val, hn, hf⟩⟩, small⟩
   let nz : Nonempty {x // M.mem x X} := ⟨⟨ω, hωX⟩⟩
@@ -331,17 +332,17 @@ theoremₛ sc_sequences_mem_l (I hKP)
       intro f
       constructor
       · intro hf
-        obtain_dep ⟨n, hn, hf⟩ := (spec f (hX K hK f hf)).mp hf
+        haveₛ⟨n, hn, hf⟩ := (spec f (hX K hK f hf)).mp hf
         balance [fn0_function_l]
       · rintro ⟨n, hn, hf⟩
         have fn := fn0_of_function_l hKP hf
         exact (spec f (sc_finite_function_l hKP hω hX pair un hωX (hX A hA) hn fn)).mpr ⟨n, hn, fn⟩
     refine ⟨fun A hA => ?_, fun A K μ e hA _ hμ he hK hw idx => ?_⟩
     · balance via [target A hA]
-    · obtain_dep ⟨L, hl, spec, bound⟩ := target A hA
+    · haveₛ⟨L, hl, spec, bound⟩ := target A hA
       exact hKP.1.eq_of_same_members L K (fun f => (full A L hA hl spec f).trans (hK f).symm) ▸ bound μ e hμ he hw idx
   · rintro ⟨space, index⟩ A hA
-    obtain_dep ⟨K, hK, spec⟩ := space A hA
+    haveₛ⟨K, hK, spec⟩ := space A hA
     exact ⟨K, hK, fun f _ => (spec f).trans (exists_congr fun n => and_congr_right fun _ =>
       ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩), fun μ e hμ he => index A K μ e hA hK hμ he spec⟩
 
@@ -378,7 +379,7 @@ theoremₛ Smap_d.sequences_l {ω c d X R Y S j A A' K K'}
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩))
   intro f
   refine ⟨fun hf => ?_, fun ⟨n, hnω, fn⟩ => ?_⟩
-  · obtain_dep ⟨n, hnω, fn⟩ := (read f (hY K' (by chaseₛ) f hf)).mp hf
+  · haveₛ⟨n, hnω, fn⟩ := (read f (hY K' (by chaseₛ) f hf)).mp hf
     exact ⟨n, hnω, by balance [fn0_function_l]⟩
   · have fn := fn0_of_function_l (ZF.modelsKP hZF) fn
     exact (read f (sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).union (by chaseₛ)
@@ -388,7 +389,7 @@ theoremₛ Sc_sequences_d.small_l {ω c X R A K} (h : Sc_sequences_d I ω X R)
     (hω hX hm) (theory : Sc_theory_d I ω X R)
     (hωX hA) (hK : M.mem K X) (seq : Fseq_space_d I ω A K)
     (small : Sc_small_d X A) : Sc_small_d X K := by
-  obtain_dep ⟨μ, e, hμ, he, hw, idx⟩ := fillₛ sc_infinite_index_l via []
+  haveₛ⟨μ, e, hμ, he, hw, idx⟩ := sc_infinite_index_l via []
   haveₛ algebra := theory.algebra_l via [ZF.modelsKP hZF]
   have read := (sc_sequences_mem_l I (ZF.modelsKP hZF) hω hX hm hωX algebra.pair algebra.union).mp h
   balance via [read.2 A K μ e hA hK hμ he seq hw idx]
@@ -412,7 +413,7 @@ theoremₛ sc_v_sequences_l {ω δ V} (hω) (hδ : M.IsLimitOrdinal δ)
     (hωδ : M.mem ω δ) (hV : V_d I δ V) {c R} (model : Smem_d I c V R) : Sc_sequences_d I ω V R := by
   haveₛ hωV := ZF.v_ordinal_mem_l via []
   have un a (ha : M.mem a V) : ∃ p, M.mem p V ∧ M.IsUnionOf p a := by
-    obtain_dep ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
+    haveₛ⟨β, Y, hβ, hY, hAY⟩ := (ZF.v_unfold_l I hZF hV a).mp ha
     letₛ p := ⟪⋃a⟫
     exact ⟨p, v_subset_mem_l I hV (ZF.v_mem_l I hZF hY hV hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
@@ -421,7 +422,7 @@ theoremₛ sc_v_sequences_l {ω δ V} (hω) (hδ : M.IsLimitOrdinal δ)
   · obtainₛ K from ZF.fseq_space_exists_l I hZF hω A
     exact ⟨K, by balance [ZF.v_fseq_mem_l] , hK⟩
   · obtainₛ q from fillₛ ZF.fseq_ordinal_bound_l via [idx.ordinal, idx.bound_l (ZF.modelsKP hZF)]
-    obtain_dep ⟨Y, hY, hKY, hμY⟩ := v_joint_bound_l I hV hK hμ
+    haveₛ⟨Y, hY, hKY, hμY⟩ := v_joint_bound_l I hV hK hμ
     have hqV := v_relation_mem_l I hV hδ hY (fun p hp =>
       (fn0_of_function_l (ZF.modelsKP hZF) hq.1).1 p hp |>.elim fun a ha => ha.2.elim fun b hb =>
         ⟨a, hKY a ha.1, b, hμY b hb.1, hb.2⟩)

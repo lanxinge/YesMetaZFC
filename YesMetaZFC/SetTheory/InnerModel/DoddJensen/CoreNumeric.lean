@@ -24,13 +24,13 @@ theoremₛ Dj_small_d.numeric_l {d : D.Domain} {T Q : M.Domain}
   have im := dj_core_inner_l Z ω
   let t : D.Domain := ⟨T, sm.1⟩
   have tt : D.TransitiveSet t := fun x hx y hy => tr x.val hx y.val hy
-  obtain_dep ⟨A, R, g, sub, rel, iso⟩ := wc_numeric_exists_l l tt
+  haveₛ⟨A, R, g, sub, rel, iso⟩ := wc_numeric_exists_l l tt
     (dj_small_core_l Z hw (a := t) (d := d) sm)
   have ad : M.MemberSubset A.val d.val := fun x hx => sub ⟨x, A.property.transitive_l Z hx⟩ hx
   have rq : M.MemberSubset R.val Q := by
     intro p hp
     let u : D.Domain := ⟨p, R.property.transitive_l Z hp⟩
-    obtain_dep ⟨i, j, pair⟩ := rel.1 u hp
+    haveₛ⟨i, j, pair⟩ := rel.1 u hp
     have ij := rel.2 i j ⟨u, pair, hp⟩
     exact (sq p).mpr ⟨i.val, sub i ij.1, j.val, sub j ij.2, Model.Forcing.Internal.image_kpair_l e im.full pair⟩
   have out : Wc_iso_d A.val R.val T g.val := by transferₛ from iso via e using [W.1, im.inj, im.full]

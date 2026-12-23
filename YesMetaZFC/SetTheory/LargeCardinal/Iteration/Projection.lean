@@ -19,8 +19,8 @@ set_predicate It_project_d / it_project_m (r i f) in M :=
 theoremₛ It_project_d.unique_l (hE : Extensional M) {r i f g : M.Domain}
     (hf : It_project_d r i f) (hg : It_project_d r i g) : f = g := by
   have sub f g (hf : It_project_d r i f) (hg : It_project_d r i g) p (hp : M.mem p f) : M.mem p g := by
-    obtain_dep ⟨x, y, hx⟩ := hf.1 p hp
-    obtain_dep ⟨q, hq, hqg⟩ := (hg.2 x y).mpr ((hf.2 x y).mp ⟨p, hx, hp⟩)
+    haveₛ⟨x, y, hx⟩ := hf.1 p hp
+    haveₛ⟨q, hq, hqg⟩ := (hg.2 x y).mpr ((hf.2 x y).mp ⟨p, hx, hp⟩)
     exact kpair_unique_l M hE hq hx ▸ hqg
   exact hE.eq_of_same_members f g fun p => ⟨sub f g hf hg p, sub g f hg hf p⟩
 

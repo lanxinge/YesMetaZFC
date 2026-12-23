@@ -38,7 +38,7 @@ private theoremₛ Dj_gap_quot_d.id_order_l {i j b d} (hi : M.mem i δ) (hj : M.
     Rd_entry_d b d S ↔ M.mem i j := by
   let x : Rep := ⟨v,δ,f,i,ve,mv,hi,m.admit ve fx fn,fn⟩
   let y : Rep := ⟨v,δ,f,j,ve,mv,hj,m.admit ve fx fn,fn⟩
-  obtain_dep ⟨E,H,_,eh,read,hit⟩ := m.compare_l Z x y (.inr rfl)
+  haveₛ⟨E,H,_,eh,read,hit⟩ := m.compare_l Z x y (.inr rfl)
   have ord : Dj_ord_table_d v E := fun l lv n nv =>
     (read l n).trans (dj_apply_iff_l fn fn (id l lv) (id n nv) M.mem)
   have ord' : Dj_ord_table_d δ H := by
@@ -52,29 +52,29 @@ include h vt
 /-- 只取代表函数落入 v 的那部分图。它是低矩形上的表，所以可由 r 搬运。 -/
 private theoremₛ id_onto_l {b} (bt : M.mem b T) (edge : Rd_entry_d b t S) :
     ∃ ξ, M.mem ξ δ ∧ Dj_realize_d F f ξ b := by
-  obtain_dep ⟨x,xb⟩ := q.onto b bt
-  obtain_dep ⟨y,_,cy⟩ := m.constant_l Z x.low x.move ⟨x.pt,x.index⟩ (h.1.bound_l vt).1
+  haveₛ⟨x,xb⟩ := q.onto b bt
+  haveₛ⟨y,_,cy⟩ := m.constant_l Z x.low x.move ⟨x.pt,x.index⟩ (h.1.bound_l vt).1
   have yt := h.at_l Z m q (x := y) vt cy
-  obtain_dep ⟨E,H,_,eh,read,hit⟩ := m.compare_l Z x y (.inr rfl)
+  haveₛ⟨E,H,_,eh,read,hit⟩ := m.compare_l Z x y (.inr rfl)
   have pos := hit.mp ((q.member xb yt).mp edge)
   -- 用与恒等代表的相等表读取 f 的低值，允许 f 本身只在宏后继中。
-  obtain_dep ⟨_,j,l,d,_,jd,ld⟩ := m.some_l Z ((q.member xb yt).mp edge)
+  haveₛ⟨_,j,l,d,_,jd,ld⟩ := m.some_l Z ((q.member xb yt).mp edge)
   have lv : M.mem l v := (fn0_function_l k y.graph).1.2 j d v jd (cy j (y.graph.bound_l jd).1) ▸ ld
-  obtain_dep ⟨u,_,lu⟩ := m.inject.1.2.2 l (m.low l (m.limit.1.transitive v ve l lv))
+  haveₛ⟨u,_,lu⟩ := m.inject.1.2.2 l (m.low l (m.limit.1.transitive v ve l lv))
   have ud : M.mem u δ := by transferₛ from lv via m.delta using [lu,mv] reading Formula.satisfies_mem_iff
   let z₀ : Rep := ⟨v,δ,f,u,ve,mv,ud,m.admit ve fx fn,fn⟩
-  obtain_dep ⟨P,P',_,pp,table,_⟩ := m.compare_l Z x z₀ (.inl rfl)
+  haveₛ⟨P,P',_,pp,table,_⟩ := m.compare_l Z x z₀ (.inl rfl)
   have row : Dj_row_hit_d x.dom y.dom v E P := by
     intro i ix j jy ij
-    obtain_dep ⟨l,d,il,jd,ld⟩ := (read i j).mp ij
+    haveₛ⟨l,d,il,jd,ld⟩ := (read i j).mp ij
     have lv : M.mem l v := (fn0_function_l k y.graph).1.2 j d v jd (cy j jy) ▸ ld
     exact ⟨l,lv,(table i l).mpr ⟨l,l,il,id l lv,rfl⟩⟩
   have row' : Dj_row_hit_d x.image y.image δ H P' := by
     transferₛ from row via m.delta using [x.move,y.move,mv,eh,pp,dj_row_hit_delta_l]
-  obtain_dep ⟨ξ,xd,atξ⟩ := row' _ x.index _ y.index pos
+  haveₛ⟨ξ,xd,atξ⟩ := row' _ x.index _ y.index pos
   let z : Rep := ⟨v,δ,f,ξ,ve,mv,xd,m.admit ve fx fn,fn⟩
   have same : x.test z Eq := ⟨P,P',pp,atξ,fun i l => (table i l).mp⟩
-  obtain_dep ⟨d,_,zd⟩ := q.total z
+  haveₛ⟨d,_,zd⟩ := q.total z
   exact ⟨ξ,xd,((q.equal xb zd).mpr same).symm ▸ zd⟩
 
 omit fx fn id in
@@ -82,7 +82,7 @@ omit fx fn id in
 theoremₛ ordinal_l :
     ∃ B H, (∀ b, M.mem b B ↔ M.mem b T ∧ Rd_entry_d b t S) ∧ Wc_iso_d B S δ H := by
   have vx := (h.1.bound_l vt).1
-  obtain_dep ⟨f,fx,inj,id⟩ := ja_inclusion_l Z m.ordinal m.level vx vx (fun _ hi => hi)
+  haveₛ⟨f,fx,inj,id⟩ := ja_inclusion_l Z m.ordinal m.level vx vx (fun _ hi => hi)
   have fn := (fn0_of_function_l k inj.1).mono_target_l (ja_value_trans_l K m.level v vx)
   have ord {i j b d} := q.id_order_l Z m ve mv fx fn id (i := i) (j := j) (b := b) (d := d)
   have ov := m.limit.1.mem ve
@@ -103,8 +103,8 @@ theoremₛ ordinal_l :
   refine ⟨B,H,cut,od.transitive,fn0_of_function_l k map,?_,?_,?_⟩
   · intro i hi
     let x : Rep := ⟨v,δ,f,i,ve,mv,hi,m.admit ve fx fn,fn⟩
-    obtain_dep ⟨b,bt,ib⟩ := q.total x
-    obtain_dep ⟨y,_,cy⟩ := m.constant_l Z ve mv ⟨i,hi⟩ vx
+    haveₛ⟨b,bt,ib⟩ := q.total x
+    haveₛ⟨y,_,cy⟩ := m.constant_l Z ve mv ⟨i,hi⟩ vx
     have yt := h.at_l Z m q (x := y) vt cy
     have edge := (q.member ib yt).mpr (m.all_l Z fun j jv l ly => ⟨j,v,id j jv,cy l ly,jv⟩)
     have bb := (cut b).mpr ⟨bt,edge⟩

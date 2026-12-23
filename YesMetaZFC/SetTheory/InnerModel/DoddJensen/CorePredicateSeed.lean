@@ -1,7 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreLocalStructure
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreHullCollapse
-import YesMetaZFC.SetTheory.InnerModel.OrdinalPresentation
-import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedGap
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRelationCode
 
 /-! # 把传递底集压成一个小序数上的关系谓词
 
@@ -17,24 +16,16 @@ variable {M : Structure.{u}} {ω κ δ T i a R A x f P Y : M.Domain}
 section
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
-local_alias "L" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ ja_relation_self_l (oa : M.IsOrdinal a) (rel : M.IsSetRelationOn I R a) :
-    Ja_member_d R R := by
-  obtain_dep ⟨b,B,ob,lev,ab⟩ := ja_member_ordinal_l Z R oa
-  exact ⟨b,B,ob,lev,(ja_value_closed_l L ob lev).relation_l k ab rel⟩
-
-theoremₛ ja_relation_seed_l (oa rel) (code : Wc_map_d a R T f) (at' : M.mem A T)
+theoremₛ ja_relation_seed_l (oa : M.IsOrdinal a) (rel : M.IsSetRelationOn I R a) (code : Wc_map_d a R T f) (at' : M.mem A T)
     (hx : Dj_mouse_construct_d A x) : Ja_member_d R x := by
   let N := ja_model_l Z R
   let W := ja_model_zf_l Z R
   let e := (Subtype.val : N.Domain → M.Domain)
   have im := (ja_class_l Z R).inner_l
-  obtain_dep ⟨u,ut⟩ := wc_recover_l W Z e im.inj im.full (a := ⟨a,ja_member_ordinal_l Z R oa⟩)
-    (R := ⟨R,ja_relation_self_l Z oa rel⟩) code
-  have ta : Ja_member_d R A := (show Ja_member_d R T from ut ▸ u.property).transitive_l Z at'
-  obtain_dep ⟨v,vx⟩ := hx.enclosed_l Z W e im.inj im.full im.ord (t := ⟨A,ta⟩)
+  have ta := (ja_relation_decode_l Z oa rel code).transitive_l Z at'
+  haveₛ⟨v,vx⟩ := hx.enclosed_l Z W e im.inj im.full im.ord (t := ⟨A,ta⟩)
   exact vx ▸ v.property
 end
 
@@ -58,27 +49,27 @@ theoremₛ Dj_local_seed_d.predicate_l {t} (card : D.IsCardinal J t)
   have im := dj_core_inner_l Z ω
   let u : D.Domain := ⟨T,seed.2.1.1⟩
   let b : D.Domain := ⟨i,t.property.transitive_l Z it⟩
-  obtain_dep ⟨a,ca,f,bij⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) u
-  obtain_dep ⟨_,inj⟩ := dj_small_core_l Z hw (a := u) (d := b) seed.2.1
+  haveₛ⟨a,ca,f,bij⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) u
+  haveₛ⟨_,inj⟩ := dj_small_core_l Z hw (a := u) (d := b) seed.2.1
   have below : D.mem a t := by
     have low := ZF.exists_compositionInjection W J bij.1 inj
     rcases KP.ordinal_trichotomy_l l ca.1 card.1 with eq | at' | ta
     · exact (ZF.cardinal_not_le_member_l J W card (μ := b) it (eq ▸ low)).elim
     · exact at'
     · obtainₛ _,inc := ⟪t ↪ a⟫ using J via W, (ca.1.transitive _ ta)
-      obtain_dep ⟨_,p⟩ := low
+      haveₛ⟨_,p⟩ := low
       exact (ZF.cardinal_not_le_member_l J W card (μ := b) it (ZF.exists_compositionInjection W J inc p)).elim
   have tr : D.TransitiveSet u := fun x xt y yx => seed.1 x.val xt y.val yx
-  obtain_dep ⟨R,rel,iso⟩ := wc_pullback_l W tr bij
+  haveₛ⟨R,rel,iso⟩ := wc_pullback_l W tr bij
   have out : M.IsSetRelationOn I R.val a.val := by
     constructor
     · intro p pr
-      obtain_dep ⟨x,y,pair⟩ := rel.1 ⟨p,R.property.transitive_l Z pr⟩ pr
+      haveₛ⟨x,y,pair⟩ := rel.1 ⟨p,R.property.transitive_l Z pr⟩ pr
       exact ⟨x.val,y.val,Model.Forcing.Internal.image_kpair_l (M := D) (N := M) e im.full pair⟩
     · intro x y xy
-      obtain_dep ⟨u,v,rfl,rfl,uv⟩ := KP.kp_edge_reflect_l l k e im.inj im.full rel.1 xy
+      haveₛ⟨u,v,rfl,rfl,uv⟩ := KP.kp_edge_reflect_l l k e im.inj im.full rel.1 xy
       balance [rel.2]
-  obtain_dep ⟨A,tc,all⟩ := seed.2.2
+  haveₛ⟨A,tc,all⟩ := seed.2.2
   have oa := (KP.kp_ord_image_l l k e im.inj im.full).mp ca.1
   exact ⟨a.val,R.val,below,out,R.property,fun x hx =>
     ja_relation_seed_l Z oa out (wc_image_l W.1 Z.1 e im.inj im.full iso) tc.2.1 (all x hx)⟩

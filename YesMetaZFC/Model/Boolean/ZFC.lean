@@ -136,7 +136,7 @@ theoremₛ collection_core .. (φ : Project.BinarySchema n) (ρ) :
   apply (𝔹.le_iInf_iff _ _).mpr
   intro G
   rw [𝔹.valid_imp_iff]
-  obtain_dep ⟨C, hC⟩ := BV_graph.collection 𝔹 G R (fun H => value_stable 𝔹 φ.code.erase (ρ.push H))
+  haveₛ⟨C, hC⟩ := BV_graph.collection 𝔹 G R (fun H => value_stable 𝔹 φ.code.erase (ρ.push H))
   apply 𝔹.le_trans _ (𝔹.le_iSup (fun C : BV_graph.{u, u} B => 𝔹.iInf (fun H : BV_graph.{u, u} B =>
     𝔹.imp (bv_mem 𝔹 H G) (𝔹.iSup (fun K => 𝔹.meet (bv_mem 𝔹 K C) (R H K))))) C)
   apply (bounded_all 𝔹 G _ (stable_sup 𝔹 _ (fun K => stable_meet 𝔹 (stable_const 𝔹 _)
@@ -232,7 +232,7 @@ theoremₛ project_zfc (s : Project.Sentence) (hs : SetTheory.ZFC s) (ρ : BV_pr
           (𝔹.iSup (fun S : N => 𝔹.meet (successor_value 𝔹 G S) (bv_mem 𝔹 S O)))))
       change 𝔹.le 𝔹.top (𝔹.iSup P)
       apply 𝔹.le_trans _ (𝔹.le_iSup P (BV_graph.omega 𝔹))
-      obtain_dep ⟨⟨E, he, ho⟩, hs⟩ := BV_graph.infinity 𝔹
+      haveₛ⟨⟨E, he, ho⟩, hs⟩ := BV_graph.infinity 𝔹
       apply 𝔹.le_meet _ hs
       apply 𝔹.le_trans _ (𝔹.le_iSup (fun E : N => 𝔹.meet
         (𝔹.iInf (fun H : N => 𝔹.neg (bv_mem 𝔹 H E))) (bv_mem 𝔹 E (BV_graph.omega 𝔹))) E)
@@ -247,7 +247,7 @@ theoremₛ project_zfc (s : Project.Sentence) (hs : SetTheory.ZFC s) (ρ : BV_pr
     apply (𝔹.le_iInf_iff _ _).mpr
     intro G
     rw [𝔹.valid_imp_iff]
-    obtain_dep ⟨C, hc⟩ := BV_graph.choice 𝔹 G _ (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)
+    haveₛ⟨C, hc⟩ := BV_graph.choice 𝔹 G _ (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)
     exact 𝔹.le_trans hc (𝔹.le_iSup (fun C : N =>
       𝔹.iInf (fun H : N => 𝔹.imp (bv_mem 𝔹 H G) (selects 𝔹 C H))) C)
 

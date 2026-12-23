@@ -37,7 +37,7 @@ theoremₛ Tg_saved_view_d.read_l (hE : Extensional M)
     (it : M.PairMember I (v 41) t s) (iκ : M.PairMember I (v 15) κ s) (iu : M.PairMember I (v 11) u s) :
     Tg_trace_d I N S w' C c e a n h t κ u ∧
       ∃ x, M.PairMember I (v 40) x s ∧ Tg_play_d I N S C c b h x := by
-  obtain_dep ⟨p,cp,_,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,x,ix,play⟩ := view
+  haveₛ⟨p,cp,_,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,x,ix,play⟩ := view
   have eq := cp.inj_l I hE code
   have et : p 41 = v 41 := congrFun eq 43
   have eκ : p 15 = v 15 := congrFun eq 17
@@ -48,7 +48,7 @@ theoremₛ Tg_saved_view_d.read_l (hE : Extensional M)
     exact (rd_entry_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
       (Formula.satisfies_orderedPairMem_iff I ρ (.bound 0) (.bound 1) (.bound 2))
   have same x y y' (xy : M.PairMember I x y g) (xy' : M.PairMember I x y' s) : y = y' := by
-    obtain_dep ⟨x',_,xx'⟩ := left.2.2 x
+    haveₛ⟨x',_,xx'⟩ := left.2.2 x
       ((old.common.carrier x).mp (by chaseₛ [old.common.injection.1])).1
     exact right.2 y y' x'
       ((entry y x' σ).mp (old.points x x' y ((entry x x' π).mpr xx') ((entry x y g).mpr xy)))

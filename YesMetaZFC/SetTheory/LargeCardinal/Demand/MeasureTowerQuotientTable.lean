@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureRankRepresentatives
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureTowerDescent
 /-! # 下降代表列与整塔不完备 -/
@@ -29,22 +30,22 @@ theoremₛ Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F}
   let φ : BinarySchema 4 := {code := closedₛ set! (A n F N θ P) ⟪⌜rq_desc_test_m⌝ₚ(P, θ, N, F, n, A)⟫}
   have sat n A : φ.denote ρ n A ↔ Rq_desc_test_d P θ N F n A := readₛ rq_desc_test_sat_l Z ..
   have fn := fn0_function_l kp desc.function
-  obtain_dep ⟨C,A,ff,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
+  haveₛ⟨C,A,ff,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     by_cases ne : ∃ k, M.mem k n
-    · obtain_dep ⟨k,kw,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
+    · haveₛ⟨k,kw,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z nw ne
       chaseₛ [desc.function] at k as ⟨f,_,kf⟩
       chaseₛ [desc.function] at n as ⟨g,_,ng⟩
-      obtain_dep ⟨U,B,nU,bU,lower⟩ := desc.drop k n f g s kf ng
+      haveₛ⟨U,B,nU,bU,lower⟩ := desc.drop k n f g s kf ng
       refine ⟨B,(sat n B).mpr ⟨U,nU,bU,fun i f' g' si if' ng' v vb => ?_⟩⟩
       have e := Structure.SuccessorOf.predecessor_eq Z.1 ((hw.isOrdinal kp).mem kw) s si
       chaseₛ
     · chaseₛ [tower.function] at n as ⟨U,_,nU⟩
-      obtain_dep ⟨X,_,u,_⟩ := tower.measures n U nU
+      haveₛ⟨X,_,u,_⟩ := tower.measures n U nU
       exact ⟨X,(sat n X).mpr ⟨U,nU,u.1.2.1,fun k f g s _ _ _ _ => (ne ⟨k,s.predecessor_mem⟩).elim⟩⟩)
   have test {n B} (nB : Rd_entry_d n B A) := (sat n B).mp (table n B nB)
   have large : Rq_thread_large_d N A := fun n B nB => by
     balance via [test]
-  obtain_dep ⟨w,fw,thread⟩ := complete C A (fn0_of_function_l kp ff) large
+  haveₛ⟨w,fw,thread⟩ := complete C A (fn0_of_function_l kp ff) large
   let wf := fn0_function_l kp fw
   have unique {n s t} (fs : Fn0_d n P s) (ft : Fn0_d n P t)
       (sw : M.MemberSubset s w) (tw : M.MemberSubset t w) : s = t :=
@@ -54,32 +55,32 @@ theoremₛ Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F}
   case value =>
     intro n nw
     chaseₛ [desc.function] at n as ⟨f,_,nf⟩
-    obtain_dep ⟨X,xx,hf⟩ := desc.words n f nf
-    obtain_dep ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw wf nw
+    haveₛ⟨X,xx,hf⟩ := desc.words n f nf
+    haveₛ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw wf nw
     have fs := fn0_of_function_l kp sf
     chaseₛ [hf, ((xx s).mpr fs)] at s as ⟨a,_,sa⟩
     refine ⟨a, (hf.bound_l sa).2, ⟨f,s,nf,fs,(ds_restrict_iff_l I sf wf.1).mp cut,sa⟩, ?_⟩
     intro b hb
-    obtain_dep ⟨g,t,ng,ft,tw,tb⟩ := hb
+    haveₛ⟨g,t,ng,ft,tw,tb⟩ := hb
     have eg := fn.1.2 n f g nf ng
     subst g
     have et := unique fs ft ((ds_restrict_iff_l I sf wf.1).mp cut) tw
     subst t
     chaseₛ
-  obtain_dep ⟨R,well,edges⟩ := wf_membership_l Z θ
+  haveₛ⟨R,well,edges⟩ := wf_membership_l Z θ
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m a b suc na mb
-  obtain_dep ⟨f,s,nf,fs,sw,sa⟩ := ((eval n a).mp na).2
-  obtain_dep ⟨g,t,mg,ft,tw,tb⟩ := ((eval m b).mp mb).2
+  haveₛ⟨f,s,nf,fs,sw,sa⟩ := ((eval n a).mp na).2
+  haveₛ⟨g,t,mg,ft,tw,tb⟩ := ((eval m b).mp mb).2
   chaseₛ [ff] at m as ⟨B,_,mB⟩
-  obtain_dep ⟨v,vB,fv,vw⟩ := thread m B mB
-  obtain_dep ⟨_,_,_,lower⟩ := test mB
-  obtain_dep ⟨u,fu,uv,c,cθ,d,dθ,uc,vd,dc⟩ := fillₛ lower via []
+  haveₛ⟨v,vB,fv,vw⟩ := thread m B mB
+  haveₛ⟨_,_,_,lower⟩ := test mB
+  haveₛ⟨u,fu,uv,c,cθ,d,dθ,uc,vd,dc⟩ := lower via []
   have eu := unique fu fs (fun x h => vw x (uv x h)) sw
   have ev := unique fv ft vw tw
   subst u v
-  obtain_dep ⟨X,_,hf⟩ := desc.words n f nf
-  obtain_dep ⟨Y,_,hg⟩ := desc.words m g mg
+  haveₛ⟨X,_,hf⟩ := desc.words n f nf
+  haveₛ⟨Y,_,hg⟩ := desc.words m g mg
   chaseₛ
 
 /-- 每个坏塔的见证树都使用同一词域上的预先固定序数界。 -/
@@ -96,8 +97,8 @@ theoremₛ rq_bad_tower_reps_l (CM) {ω P H θ U_t N}
   intro C A tests large
   apply Classical.byContradiction
   intro noThread
-  obtain_dep ⟨T,tree,branches,levels⟩ := fillₛ rq_thread_tree_l via []
-  obtain_dep ⟨α,R,αθ,rank⟩ := rq_tree_rank_bounded_l Z CM hw space tree oθ size
+  haveₛ⟨T,tree,branches,levels⟩ := rq_thread_tree_l via []
+  haveₛ⟨α,R,αθ,rank⟩ := rq_tree_rank_bounded_l Z CM hw space tree oθ size
     (fun f ff path => noThread ⟨f,by balance [fn0_of_function_l] ,(branches f ff).mp path⟩)
   balance [no, rq_rank_reps_l]
 
@@ -143,11 +144,11 @@ theoremₛ rq_tower_quotients_l (CM : M.Models ZFC) {ω P θ U_t N}
   let ρ : Env M 3 := ⟨fun i => [N,θ,P].get i,fun _ => ω⟩
   let φ : BinarySchema 3 := {code := closedₛ set! (c n N θ P) ⟪⌜rq_tower_row_m⌝ₚ(P, θ, N, n, c)⟫}
   have sat n c : φ.denote ρ n c ↔ Rq_tower_row_d P θ N n c := readₛ rq_tower_row_sat_l Z ..
-  obtain_dep ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ ω fun n nw => by
+  haveₛ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ ω fun n nw => by
     chaseₛ [tower.function] at n as ⟨U,_,nU⟩
-    obtain_dep ⟨X,xx,u,cc⟩ := tower.measures n U nU
-    obtain_dep ⟨G,δ,q,h⟩ := fillₛ rq_ordinal_quotient_l via [ZFC.dc_l I CM hw]
-    obtain_dep ⟨c,code⟩ := rd_quad_exists_l kp X G δ q
+    haveₛ⟨X,xx,u,cc⟩ := tower.measures n U nU
+    haveₛ⟨G,δ,q,h⟩ := rq_ordinal_quotient_l via [ZFC.dc_l I CM hw]
+    haveₛ⟨c,code⟩ := rd_quad_exists_l kp X G δ q
     exact ⟨c,(sat n c).mpr ⟨U,X,G,δ,q,nU,code,xx,(rq_ordinal_spec_l Z).mpr h⟩⟩
   exact ⟨C,J,fn0_of_function_l kp fn,fun n c h => (sat n c).mp (graph n c h)⟩
 
@@ -156,7 +157,7 @@ include Z in
 theoremₛ Rq_measure_tower_d.filter_l {ω P U_t N n U X}
     (tower) (nU : Rd_entry_d n U N)
     (xx : Rq_words_d n P X) : FilterZF.Maximal_d (ℳ := M) X U := by
-  obtain_dep ⟨Y,yy,u,_⟩ := tower.measures n U nU
+  haveₛ⟨Y,yy,u,_⟩ := tower.measures n U nU
   exact Z.1.eq_of_same_members Y X (fun t => (yy t).trans (xx t).symm) ▸ u
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -94,7 +94,7 @@ noncomputable defₛ Accumulates (hℳ) (family accumulator : Carrier ℳ) : Pro
 /-- 内部递归产生精确长度为族长度后继的累积序列。 -/
 theoremₛ accumulator_exists (hℳ) {family} (hFamily : Finite hℳ family) :
     ∃ accumulator, Accumulates hℳ family accumulator := by
-  obtain_dep ⟨accumulator,hAccumulator⟩ := _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists (project_modelsZF hℳ)
+  haveₛ⟨accumulator,hAccumulator⟩ := _root_.YesMetaZFC.SetTheory.ZF.recursiveSequence_exists (project_modelsZF hℳ)
     (PureKuratowskiProject.interpretation hℳ) (parameters hℳ family) operator (operator_functional hℳ family)
     ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ (succ_mem hℳ hFamily.2))
   have hDomain := sequence_domain hℳ hAccumulator.1
@@ -104,7 +104,7 @@ theoremₛ accumulator_exists (hℳ) {family} (hFamily : Finite hℳ family) :
     application_member hℳ (mapping_self hℳ hFinite.1) (hDomain.symm ▸ hIndex)
   refine ⟨accumulator,hFinite,hDomain,?_,?_⟩
   · have hZero := zero_mem_successor hℳ hFamily.2
-    obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (zero hℳ) hZero _ (hPair _ hZero)
+    haveₛ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (zero hℳ) hZero _ (hPair _ hZero)
     have hRestrictedDomain := sequence_domain hℳ (hAccumulator.1.restriction hZero hRestricted)
     have hHistory := (operator_correct hℳ family restricted _).mp hOutput
     rcases hHistory with ⟨_,hEqual⟩ | ⟨hNe,_⟩
@@ -113,7 +113,7 @@ theoremₛ accumulator_exists (hℳ) {family} (hFamily : Finite hℳ family) :
   · intro index hIndex
     haveₛ hSucc := successor_mem_successor via [hFamily.2]
     have hIndexOmega := (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) _ hFamily.2 index hIndex
-    obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (succ hℳ index) hSucc _ (hPair _ hSucc)
+    haveₛ⟨restricted,hRestricted,hOutput⟩ := hAccumulator.2 (succ hℳ index) hSucc _ (hPair _ hSucc)
     have hRestrictedSequence := hAccumulator.1.restriction hSucc hRestricted
     have hRestrictedDomain := sequence_domain hℳ hRestrictedSequence
     have hNonzero : domain hℳ restricted ≠ zero hℳ := by

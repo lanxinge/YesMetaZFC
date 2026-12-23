@@ -57,18 +57,18 @@ theoremₛ sup_exists_d (𝕀 hZF)
       ∀ L, ℳ.mem L K → (∀ I, ℳ.mem I S → Subset_d (ℳ := ℳ) I L) →
         Subset_d (ℳ := ℳ) J L := by
   letₛ U := ⟪⋃S⟫
-  obtain_dep ⟨J, hJ, h⟩ := closure_exists_d 𝕀 hZF B R U
+  haveₛ⟨J, hJ, h⟩ := closure_exists_d 𝕀 hZF B R U
   refine ⟨J, (hK J).mpr hJ, ?_, ?_⟩
   · intro I hI a ha
     exact (h a).mpr ⟨((hK I).mp (hS I hI)).1 a ha,
       fun b _ hb => hb a ((hU a).mpr ⟨I, hI, ha⟩)⟩
   · intro L hL k a ha
-    obtain_dep ⟨hab, habound⟩ := (h a).mp ha
+    haveₛ⟨hab, habound⟩ := (h a).mp ha
     apply ((hK L).mp hL).2 a hab
     intro b hb hl
     apply habound b hb
     intro c hc
-    obtain_dep ⟨I, hI, hcI⟩ := (hU c).mp hc
+    haveₛ⟨I, hI, hcI⟩ := (hU c).mp hc
     balance [hl, k]
 
 structure Order_d (𝕀 : 𝒞.Interpretation ℳ) (B R : ℳ.Domain) : Prop where
@@ -97,7 +97,7 @@ theoremₛ principal_order_d (𝕀) {B R a b I J}
   · intro h
     exact ((hJ a).mp (h a ((hI a).mpr ⟨ha, hR.refl a ha⟩))).2
   · intro h c hc
-    obtain_dep ⟨hcB, hca⟩ := (hI c).mp hc
+    haveₛ⟨hcB, hca⟩ := (hI c).mp hc
     balance [hR.trans]
 
 theoremₛ cut_lower_d (𝕀) {B R I a b}
@@ -192,11 +192,11 @@ theoremₛ residuation_d (𝕀)
     Subset_d (ℳ := ℳ) L K ↔ Subset_d (ℳ := ℳ) H J := by
   constructor
   · intro h a ha
-    obtain_dep ⟨haL, haI⟩ := (hH a).mp ha
+    haveₛ⟨haL, haI⟩ := (hH a).mp ha
     exact ((hK a).mp (h a haL)).2 a haI a (meet_self_d 𝕀 (hL.1 a haL))
   · intro h a ha
     refine (hK a).mpr ⟨hL.1 a ha, fun b hb m hm => ?_⟩
-    obtain_dep ⟨hma, hmb⟩ := meet_bounds_d 𝕀 hR hm
+    haveₛ⟨hma, hmb⟩ := meet_bounds_d 𝕀 hR hm
     exact h m ((hH m).mpr ⟨cut_lower_d 𝕀 hR hL hm.1 ha hma,
       cut_lower_d 𝕀 hR hI hm.1 hb hmb⟩)
 
@@ -209,7 +209,7 @@ theoremₛ double_neg_d (𝕀 hZF)
   intro a
   constructor
   · intro ha
-    obtain_dep ⟨haB, haK⟩ := (hH a).mp ha
+    haveₛ⟨haB, haK⟩ := (hH a).mp ha
     apply hI.2 a haB
     intro b hb hIb
     obtainₛ n from hB.imp b z hb hB.bot_mem
@@ -219,7 +219,7 @@ theoremₛ double_neg_d (𝕀 hZF)
       refine (hK n).mpr ⟨hn.1, fun c hc m hm => (hZ m).mpr ⟨hm.1, ?_⟩⟩
       obtainₛ d from hB.meet n b hn.1 hb
       have hdz := (hn.2 n hn.1).mp (hB.order.refl n hn.1) d hd
-      obtain_dep ⟨hmn, hmc⟩ := meet_bounds_d 𝕀 hB.order hm
+      haveₛ⟨hmn, hmc⟩ := meet_bounds_d 𝕀 hB.order hm
       have hmd := (hd.2 m hm.1).mpr ⟨hmn,
         hB.order.trans m c b hm.1 (hI.1 c hc) hb hmc (hIb c hc)⟩
       balance [hB.order.trans, hm.1, hd.1, hB.bot_mem]
@@ -254,18 +254,18 @@ theoremₛ boolean_completion_exists_d (𝕀 hZF)
     .. (hB) :
     ∃ K Z, Completion_d 𝕀 B R z K Z := by
   obtainₛ K from completion_exists_d 𝕀 hZF B R
-  obtain_dep ⟨Z, hZ, hz⟩ := principal_exists_d 𝕀 hZF hB.bot_mem
+  haveₛ⟨Z, hZ, hz⟩ := principal_exists_d 𝕀 hZF hB.bot_mem
   refine ⟨K, Z, ⟨hK, ⟨(hK Z).mpr hZ, hz⟩, ?_,
     sup_exists_d 𝕀 hZF hK, ?_, ?_, ?_, ?_⟩⟩
   · intro I hI a ha
-    obtain_dep ⟨haB, haz⟩ := (hz a).mp ha
+    haveₛ⟨haB, haz⟩ := (hz a).mp ha
     apply ((hK I).mp hI).2 a haB
     exact fun b hb _ => hB.order.trans a z b haB hB.bot_mem hb haz (hB.bot_le b hb)
   · intro I J hI hJ
-    obtain_dep ⟨H, hH, h⟩ := meet_cut_exists_d 𝕀 hZF ((hK I).mp hI) ((hK J).mp hJ)
+    haveₛ⟨H, hH, h⟩ := meet_cut_exists_d 𝕀 hZF ((hK I).mp hI) ((hK J).mp hJ)
     balance via []
   · intro I J hI hJ
-    obtain_dep ⟨H, hH, h⟩ := imp_cut_exists_d 𝕀 hZF hB ((hK I).mp hI) ((hK J).mp hJ)
+    haveₛ⟨H, hH, h⟩ := imp_cut_exists_d 𝕀 hZF hB ((hK I).mp hI) ((hK J).mp hJ)
     balance via []
   · intro I J H L M hI hL hh hm
     exact residuation_d 𝕀 hB.order ((hK I).mp hI) ((hK L).mp hL) hh hm
@@ -278,7 +278,7 @@ theoremₛ principal_dense_d (𝕀 hZF)
     {a} (ha : ℳ.mem a I) :
     ∃ P, Cut_d 𝕀 B R P ∧ ℳ.mem a P ∧ Subset_d (ℳ := ℳ) P I ∧
       ∀ b, ℳ.mem b P ↔ ℳ.mem b B ∧ ℳ.PairMember 𝕀 b a R := by
-  obtain_dep ⟨P, hP, h⟩ := principal_exists_d 𝕀 hZF (hI.1 a ha)
+  haveₛ⟨P, hP, h⟩ := principal_exists_d 𝕀 hZF (hI.1 a ha)
   exact ⟨P, hP, (h a).mpr ⟨hI.1 a ha, hR.refl a (hI.1 a ha)⟩,
     fun b hb => cut_lower_d 𝕀 hR hI ((h b).mp hb).1 ha ((h b).mp hb).2, h⟩
 
@@ -301,11 +301,11 @@ theoremₛ principal_meet_d (𝕀) {B R a b c I J K}
   intro d
   constructor
   · intro hd
-    obtain_dep ⟨hdB, hdc⟩ := (hK d).mp hd
-    obtain_dep ⟨hda, hdb⟩ := (h.2 d hdB).mp hdc
+    haveₛ⟨hdB, hdc⟩ := (hK d).mp hd
+    haveₛ⟨hda, hdb⟩ := (h.2 d hdB).mp hdc
     balance via []
   · rintro ⟨hdI, hdJ⟩
-    obtain_dep ⟨hdB, hda⟩ := (hI d).mp hdI
+    haveₛ⟨hdB, hda⟩ := (hI d).mp hdI
     balance [h.2]
 
 theoremₛ principal_imp_d (𝕀) {B R z a b c I J K}
@@ -318,11 +318,11 @@ theoremₛ principal_imp_d (𝕀) {B R z a b c I J K}
   intro d
   constructor
   · intro hd
-    obtain_dep ⟨hdB, hdc⟩ := (hK d).mp hd
+    haveₛ⟨hdB, hdc⟩ := (hK d).mp hd
     refine ⟨hdB, fun e he m hm => (hJ m).mpr ⟨hm.1, ?_⟩⟩
     obtainₛ q from hB.meet d a hdB ha
     have hqb := (h.2 d hdB).mp hdc q hq
-    obtain_dep ⟨hmd, hme⟩ := meet_bounds_d 𝕀 hB.order hm
+    haveₛ⟨hmd, hme⟩ := meet_bounds_d 𝕀 hB.order hm
     have hmq := (hq.2 m hm.1).mpr ⟨hmd,
       hB.order.trans m e a hm.1 ((hI e).mp he).1 ha hme ((hI e).mp he).2⟩
     balance [hB.order.trans, hm.1, hq.1]

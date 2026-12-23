@@ -37,15 +37,15 @@ include cl in
 theoremₛ Eg_at_d.factor_agree_l (nw : M.mem n ω) (inj : Fn0_d n χ a)
     (val : Eg_at_d X j d n a x) (xy : Rd_entry_d x y f)
     (low : ∀ ⦃i z⦄, M.mem i χ → Rd_entry_d i z f → Rd_entry_d i z g) : Rd_entry_d x y g := by
-  obtain_dep ⟨h,_,⟨_,_,fh⟩,v,hv,ax⟩ := val
+  haveₛ⟨h,_,⟨_,_,fh⟩,v,hv,ax⟩ := val
   have vu := map.inject.1.output_mem_of_pairMember hv
-  obtain_dep ⟨w,_,vw⟩ := left.inject.1.2.2 v vu
+  haveₛ⟨w,_,vw⟩ := left.inject.1.2.2 v vu
   have vw' := agree hv vw
   have sv := map.unival_l k hv (ra_unival_iff_l.mpr (fun {_ _ _} => (fn0_function_l k fh).1.2 _ _ _))
   have sw := ra_unival_iff_l.mp (left.unival_l k vw sv)
-  obtain_dep ⟨b,_,af⟩ := left.inject.1.2.2 _ (rd_entry_transitive_l tu vu ax).1
+  haveₛ⟨b,_,af⟩ := left.inject.1.2.2 _ (rd_entry_transitive_l tu vu ax).1
   have ag := left.tuple_agree_l Z hw tu cl right nw inj af (fun {_ _ _} ix => low (inj.bound_l ix).2)
-  obtain_dep ⟨z,_,xz⟩ := right.inject.1.2.2 _ (left.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨z,_,xz⟩ := right.inject.1.2.2 _ (left.inject.1.input_mem_of_pairMember xy)
   have by' : Rd_entry_d b y w := by
     transferₛ from ax via left.delta using [af,xy,vw,rd_entry0_delta_l] reading rd_entry0_sat_l
   have bz : Rd_entry_d b z w := by
@@ -56,8 +56,8 @@ theoremₛ Eg_hull_d.rigidity_l (hull : Eg_hull_d ω X j d χ U)
     (low) : f = g := by
   apply (fn0_of_function_l k left.inject.1).ext_l Z.1 (fn0_of_function_l k right.inject.1)
   intro x xu
-  obtain_dep ⟨n,nw,a,inj,val⟩ := (hull.read x).mp xu
-  obtain_dep ⟨y,_,xy⟩ := left.inject.1.2.2 _ xu
+  haveₛ⟨n,nw,a,inj,val⟩ := (hull.read x).mp xu
+  haveₛ⟨y,_,xy⟩ := left.inject.1.2.2 _ xu
   exact ⟨y,xy,val.factor_agree_l Z hw tu map hull.closed left right agree nw inj.1 xy low⟩
 
 theoremₛ Eg_hull_d.generators_agree_l (hull)
@@ -69,9 +69,9 @@ theoremₛ Eg_hull_d.generators_agree_l (hull)
   intro i z ic iz
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨u,ud,min⟩ := KP.mem_minimal_exists_d k (set := D)
+  haveₛ⟨u,ud,min⟩ := KP.mem_minimal_exists_d k (set := D)
     ⟨i,(cut i).mpr ⟨ic,z,left.inject.1.output_mem_of_pairMember iz,iz,no⟩⟩
-  obtain_dep ⟨uc,v,_,uv,bad⟩ := (cut u).mp ud
+  haveₛ⟨uc,v,_,uv,bad⟩ := (cut u).mp ud
   apply bad
   apply low uc _ uv
   rintro ⟨n,nw,a,inj,h,hx,⟨B,space,fn⟩,val⟩

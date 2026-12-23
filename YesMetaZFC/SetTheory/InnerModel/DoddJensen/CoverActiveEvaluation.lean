@@ -26,7 +26,7 @@ include h
 theoremₛ map_l (eq : A = h.predicate) (s : Spred_d I c h.target.U A R) :
     Spred_s1map_d I h.c h.R c R h.target.g h.model.1 s.1 := by
   subst A
-  obtain_dep ⟨_,_,_,_,src,dst,emb⟩ := h.lift.map
+  haveₛ⟨_,_,_,_,src,dst,emb⟩ := h.lift.map
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 h.model src
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 s dst
   exact emb
@@ -47,11 +47,11 @@ private theoremₛ call_of_l (mn)
   · exact (zero m mn).elim
   intro a x
   let t := h.toRa_measured_m
-  obtain_dep ⟨f,cf,read⟩ := s.program_l Z t ((a.win.pool _).mp x.member).2
-  obtain_dep ⟨g,cg,apply⟩ := op step f cf
-  obtain_dep ⟨u,ua,fn,row⟩ := s.realize_l Z t (h.target.family.inside _ a.low) cg
+  haveₛ⟨f,cf,read⟩ := s.program_l Z t ((a.win.pool _).mp x.member).2
+  haveₛ⟨g,cg,apply⟩ := op step f cf
+  haveₛ⟨u,ua,fn,row⟩ := s.realize_l Z t (h.target.family.inside _ a.low) cg
   have uw := (a.win.pool u).mpr ⟨fn,ua⟩
-  obtain_dep ⟨y,_,out⟩ := h.target.total_l Z a uw
+  haveₛ⟨y,_,out⟩ := h.target.total_l Z a uw
   refine ⟨⟨u,y,uw,out⟩,?_⟩
   intro i iv p q ip iq
   have eq := (fn0_function_l k fn).1.2 i _ _ (row i iv) iq
@@ -70,12 +70,12 @@ theoremₛ call_l (mn) (mf : Rd_entry_d m F P) : Dj_callable_d h.target F := by
 private theoremₛ native_l (mn) : Dj_callable_d h.target h.G := by
   let t := h.toRa_measured_m
   have b := t.base_l Z
-  obtain_dep ⟨p,pw,read⟩ := ra_call_program_l k b h.base.functions_l.1
+  haveₛ⟨p,pw,read⟩ := ra_call_program_l k b h.base.functions_l.1
   refine fun {_} x => h.call_of_l Z mn (F := h.G) ?_ x
   intro l _ f cf
-  obtain_dep ⟨g,cg,run⟩ := t.run_l Z cf pw
+  haveₛ⟨g,cg,run⟩ := t.run_l Z cf pw
   refine ⟨g,cg,fun i iw => ?_⟩
-  obtain_dep ⟨x,_,ix⟩ := h.base.functions_l.1.2.2 _ (cf.into_l Z t iw)
+  haveₛ⟨x,_,ix⟩ := h.base.functions_l.1.2.2 _ (cf.into_l Z t iw)
   exact (read _ _ ix).unique_l Z b.trans b.closed h.base.functions_l.1 (run i iw) ▸ ix
 
 variable (u : Ra_measured_m k ω θ U h.target.U Y' P') (eq : u.V = h.predicate)

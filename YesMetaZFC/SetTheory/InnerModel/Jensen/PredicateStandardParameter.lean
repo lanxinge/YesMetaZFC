@@ -38,21 +38,21 @@ theoremₛ ja_s1_one_param_l (Z : M.Models ZF) {ω A B α C c R β D}
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
-  obtain_dep ⟨a, n, F, r, b, s, u, i, ha, bw, sf, hu, iw, spec⟩ := definable
+  haveₛ⟨a, n, F, r, b, s, u, i, ha, bw, sf, hu, iw, spec⟩ := definable
   haveₛ sC := rd_finite_seq_mem_l via [(ja_value_closed_l K oa hC).1]
-  obtain_dep ⟨p, pC, fin, ord, read⟩ := ja_skp_ordinal_l Z hw oa hC hs same ha hu iw sC
-  obtain_dep ⟨a', l, G, j, v, tag, num, compile⟩ := pr_s1_code_l I Z hw pr_skp_sigma1_l pr_skp_closed_l
-  obtain_dep ⟨e, he, ew⟩ := hw.1.1
+  haveₛ⟨p, pC, fin, ord, read⟩ := ja_skp_ordinal_l Z hw oa hC hs same ha hu iw sC
+  haveₛ⟨a', l, G, j, v, tag, num, compile⟩ := pr_s1_code_l I Z hw pr_skp_sigma1_l pr_skp_closed_l
+  haveₛ⟨e, he, ew⟩ := hw.1.1
   have ee := num_unique_l Z.1 (num 0) (show Num_d 0 e from he)
   have ne : v 1 ≠ e := fun h => (by decide : (1 : Nat) ≠ 0)
     (num_injective_l k (num 1) (h.symm ▸ (show Num_d 0 e from he)))
   have emp := Structure.IsSequenceOfLength.empty I he
   have fe : M.IsSetFunctionFromTo I e e C := ⟨emp.2.1, emp.2.2, fun i hi => (he i hi).elim⟩
-  obtain_dep ⟨f, fill, fn⟩ := senv_fill_exists_l I Z fe pC (ω := ω)
+  haveₛ⟨f, fill, fn⟩ := senv_fill_exists_l I Z fe pC (ω := ω)
   have hp := (fill.2 (v 1) p).mpr ⟨num_mem_l Z.1 hw (num 1), .inr ⟨he (v 1), rfl⟩⟩
   have truth x (hx : M.mem x β) :
       Ssk_wit_d I ω c C p a' e e x ↔ Ssk_wit_d I ω c C u a i s x := by
-    obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z fn ew (sub x hx)
+    haveₛ⟨g, upd, gg⟩ := senv_update_exists_l I Z fn ew (sub x hx)
     let y : {z // M.mem z C} := ⟨x, sub x hx⟩
     let q : {z // M.mem z C} := ⟨p, pC⟩
     let ρ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | y, q]
@@ -71,18 +71,18 @@ theoremₛ ja_p1_exists_l (Z) ..
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
-  obtain_dep ⟨ρ, pr, sub⟩ := ra_pr1_exists_l Z hw hs tr
+  haveₛ⟨ρ, pr, sub⟩ := ra_pr1_exists_l Z hw hs tr
   have fail := pr.2.1
-  obtain_dep ⟨D, no, hD⟩ := fail
-  obtain_dep ⟨p, fin, ord, hp⟩ := fillₛ ja_s1_one_param_l via []
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨D, no, hD⟩ := fail
+  haveₛ⟨p, fin, ord, hp⟩ := ja_s1_one_param_l via []
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
   letₛ P := ⟪p ∈ C | Ra_p1_candidate_d(ω, c, C, ρ, p)⟫
   have mem p : M.mem p P ↔ Ra_p1_candidate_d k ω c C ρ p :=
     (hP p).trans
       ⟨And.right, fun h => ⟨h.2.2.elim (fun _ h => h.2.1), h⟩⟩
   have h₀ := (mem p).mpr ⟨fin, ord, D, no, hp⟩
-  obtain_dep ⟨p₁, h₁, least⟩ := op_least_l Z I hw od ⟨p, h₀⟩ (fun q hq => by
-    obtain_dep ⟨hfin, ho, D, _, qD⟩ := (mem q).mp hq
+  haveₛ⟨p₁, h₁, least⟩ := op_least_l Z I hw od ⟨p, h₀⟩ (fun q hq => by
+    haveₛ⟨hfin, ho, D, _, qD⟩ := (mem q).mp hq
     exact ⟨hfin, fun y hy => (memδ y).mpr ⟨tr q qD.1 y hy, ho y hy⟩⟩)
   exact ⟨ρ, p₁, ⟨pr, (mem p₁).mp h₁, fun q hq => least q ((mem q).mpr hq)⟩, sub⟩
 
@@ -97,9 +97,9 @@ theoremₛ Ra_p1_d.unique_l (Z) {ω c C ρ σ p q} (tr : M.TransitiveSet C)
   · exact eq
   rcases g.2.2 p h.2.1 with eq | qp
   · exact eq.symm
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
   have sub {p} (hp : Ra_p1_candidate_d k ω c C ρ p) : M.MemberSubset p δ := by
-    obtain_dep ⟨_, ord, D, _, pp⟩ := hp
+    haveₛ⟨_, ord, D, _, pp⟩ := hp
     exact fun b hb => (memδ b).mpr ⟨tr p pp.1 b hb, ord b hb⟩
   exact (Op_lt_d.irrefl_l (pq.trans_l k od (sub g.2.1) (sub h.2.1) qp)).elim
 

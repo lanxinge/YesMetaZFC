@@ -20,7 +20,7 @@ theoremₛ Tg_context_d.control_card_l {ω X R μ K η C}
   have rules := valid.2.2.1
   simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have omega := (Formula.satisfies_isOmega_iff ..).mp rules.1
-  obtain_dep ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ..).mp rules.2.2.2.2.2.1
+  haveₛ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ..).mp rules.2.2.2.2.2.1
   have ew := omega'.eq_l ext omega
   have card : Formula.satisfies ρ (sc_inaccessible_m (.bound 0) (.bound 5)) := by
     simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,

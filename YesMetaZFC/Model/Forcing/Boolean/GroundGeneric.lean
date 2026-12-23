@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Order.GlobalDense
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 旧幂集参数下的泛型滤子公式
 
@@ -62,12 +63,12 @@ theoremₛ image_dense_set_kp_l (kp : M.Models KP) {B R z D p} :
     and_congr (image_member_l j inj full) (and_congr (not_congr inj.eq_iff) (entry a b R).symm)
   constructor
   · intro dense q hq
-    obtain_dep ⟨r,hr,hD⟩ := dense (j q) ((below q p).mpr hq)
+    haveₛ⟨r,hr,hD⟩ := dense (j q) ((below q p).mpr hq)
     obtain ⟨s,_,rfl⟩ := (full B r).mp hr.1
     balance [image_member_l]
   · intro dense q hq
     obtain ⟨a,_,rfl⟩ := (full B q).mp hq.1
-    obtain_dep ⟨r,hr,hD⟩ := dense a ((below a p).mp hq)
+    haveₛ⟨r,hr,hD⟩ := dense a ((below a p).mp hq)
     balance [image_member_l]
 
 theoremₛ image_dense_set_l {B R z D p} :
@@ -92,12 +93,12 @@ theoremₛ image_gset_l {B R z 𝒟} {H} {G}
   · intro x y hx hy
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     obtain ⟨q,hq,rfl⟩ := (values y).mp hy
-    obtain_dep ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
+    haveₛ⟨r,hr,rp,rq⟩ := generic.directed p q hp hq
     balance via []
   · intro x hx D hD dense
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     obtain ⟨E,_,rfl⟩ := (full 𝒟 D).mp hD
-    obtain_dep ⟨q,hq,hE⟩ := generic.meets p hp E ((image_dense_set_l hZF hN j inj full).mp dense)
+    haveₛ⟨q,hq,hE⟩ := generic.meets p hp E ((image_dense_set_l hZF hN j inj full).mp dense)
     balance [image_member_l]
 
 omit hZF in
@@ -111,7 +112,7 @@ theoremₛ image_global_dense_kp_l (kp) {B R z D} (dense : Dense_set_d M B R z D
     exact ⟨(image_member_l j inj full).mpr (dense.1 p hp).1,fun eq => (dense.1 p hp).2 (inj eq)⟩
   · intro q hq nz
     obtain ⟨p,hp,rfl⟩ := (full B q).mp hq
-    obtain_dep ⟨r,rp,rD⟩ := dense.2 p hp (fun eq => nz (congrArg j eq))
+    haveₛ⟨r,rp,rD⟩ := dense.2 p hp (fun eq => nz (congrArg j eq))
     exact ⟨j r,⟨(image_member_l j inj full).mpr rp.1,fun eq => rp.2.1 (inj eq),(entry r p R).mp rp.2.2⟩,
       (image_member_l j inj full).mpr rD⟩
 
@@ -130,7 +131,7 @@ theoremₛ Gset_d.ground_l {B R z 𝒟} {H}
   · intro p q hp hq pq
     balance [h.upward]
   · intro p q hp hq
-    obtain_dep ⟨r,hr,rp,rq⟩ := fillₛ h.directed .. hp hq
+    haveₛ⟨r,hr,rp,rq⟩ := h.directed .. hp hq
     obtain ⟨s,_,rfl⟩ := (full B r).mp (h.proper r hr).1
     balance via []
   · intro p hp D dense
@@ -138,7 +139,7 @@ theoremₛ Gset_d.ground_l {B R z 𝒟} {H}
     have hE := (power E).mpr (fun q hq => ((inter q).mp hq).1)
     have denseE : Dense_d M B R z (fun q => M.mem q E) p := fun q hq =>
       (dense q hq).imp fun r hr => ⟨hr.1,(inter r).mpr ⟨hr.1.1,hr.2⟩⟩
-    obtain_dep ⟨q,hq,qe⟩ := fillₛ h.meets via
+    haveₛ⟨q,hq,qe⟩ := h.meets via
       [(image_member_l j inj full).mpr hE, (image_dense_set_l hZF hN j inj full).mpr denseE]
     obtain ⟨r,_,rfl⟩ := (full B q).mp (h.proper q hq).1
     balance [image_member_l]
@@ -156,7 +157,7 @@ theoremₛ Gset_d.ground_global_kp_l (kp) {B R z} {𝒟 H}
       fun eq => (h.proper (j p) hp).2 (congrArg j eq)⟩
   have directed p q (hp : N.mem (j p) H) (hq : N.mem (j q) H) :
       ∃ r, N.mem (j r) H ∧ Entry_d M r p R ∧ Entry_d M r q R := by
-    obtain_dep ⟨r,hr,rp,rq⟩ := fillₛ h.directed .. hp hq
+    haveₛ⟨r,hr,rp,rq⟩ := h.directed .. hp hq
     obtain ⟨s,_,rfl⟩ := (full B r).mp (h.proper r hr).1
     exact ⟨s,hr,(entry s p R).mpr rp,(entry s q R).mpr rq⟩
   refine ⟨proper,?_,?_,directed,?_⟩
@@ -166,13 +167,13 @@ theoremₛ Gset_d.ground_global_kp_l (kp) {B R z} {𝒟 H}
   · intro p q hp hq pq
     balance [h.upward]
   · intro p hp D dense
-    obtain_dep ⟨E,global,members⟩ := dense_globalize_kp_l kp O (proper p hp).1 dense
-    obtain_dep ⟨q,hq,qE⟩ := h.meets (j p) hp (j E) (cover E global)
+    haveₛ⟨E,global,members⟩ := dense_globalize_kp_l kp O (proper p hp).1 dense
+    haveₛ⟨q,hq,qE⟩ := h.meets (j p) hp (j E) (cover E global)
       ((image_dense_set_kp_l hN j inj full kp).mpr (fun r hr => global.2 r hr.1 hr.2.1))
     obtain ⟨r,_,rfl⟩ := (full B q).mp (h.proper q hq).1
     have accepted := ((members r).mp ((image_member_l j inj full).mp qE)).2.2
     refine ⟨r,hq,accepted.elim (fun no => ?_) And.right⟩
-    obtain_dep ⟨s,hs,sr,sp⟩ := directed r p hq hp
+    haveₛ⟨s,hs,sr,sp⟩ := directed r p hq hp
     exact (no ⟨s,⟨(proper s hs).1,(proper s hs).2,sr⟩,sp⟩).elim
 
 theoremₛ Gset_d.ground_global_l {B R z 𝒟} {H}

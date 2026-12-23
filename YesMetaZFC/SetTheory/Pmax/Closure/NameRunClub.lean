@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NameRunImage
 import YesMetaZFC.SetTheory.Pmax.Closure.CountableBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全长名称运行的实际高度图和闭点俱乐部 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -45,22 +46,22 @@ theoremₛ Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I Q.src Q.transitive
   have mem {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
-  obtain_dep ⟨q,code⟩ := Q.code
+  haveₛ⟨q,code⟩ := Q.code
   let P := Q.condition_l CM (p := q) code
   have unique {i η η' : W.Domain} (h : Cl_name_height_at_d Q.w F i η)
       (h' : Cl_name_height_at_d Q.w F i η') : η = η' := by
-    obtain_dep ⟨p,a,D,J,b,⟨r,ir,tag⟩,h⟩ := h
-    obtain_dep ⟨p',a',D',J',b',⟨r',ir',tag'⟩,h'⟩ := h'
+    haveₛ⟨p,a,D,J,b,⟨r,ir,tag⟩,h⟩ := h
+    haveₛ⟨p',a',D',J',b',⟨r',ir',tag'⟩,h'⟩ := h'
     have eq := run.1.2.1.2 i r r' ir ir'
     obtain ⟨rfl,_⟩ := kpair_injective_l W (eq ▸ tag) tag'
     balance [Q.name_height_unique_l]
   have existsAt i (ik : W.mem i Q.k) : ∃ η, W.mem i η ∧ W.mem η Q.k ∧ Cl_name_height_at_d Q.w F i η := by
-    obtain_dep ⟨r,ir⟩ := (run.1.2.2 i).mp ik
-    obtain_dep ⟨_,_,_,p,a,D,J,b,η,_,tag,pH,_,coords,hi,_⟩ := cl_name_run_at_l k run ir
+    haveₛ⟨r,ir⟩ := (run.1.2.2 i).mp ik
+    haveₛ⟨_,_,_,p,a,D,J,b,η,_,tag,pH,_,coords,hi,_⟩ := cl_name_run_at_l k run ir
     have h := (cl_name_coords_image_l K k e ei full).mp (ew ▸ coords)
     change Cl_name_coords_d Q.w.val p.val D.val J.val b.val η.val at h
     rw [Q.omega_eq] at h
-    obtain_dep ⟨C,cD,f,fD,cover⟩ := (Q.name_counted_iff_l CM p).mp (ew ▸ pH)
+    haveₛ⟨C,cD,f,fD,cover⟩ := (Q.name_counted_iff_l CM p).mp (ew ▸ pH)
     have dc := Rt_tuple_d.members_l h.1 cover.1 cover.2.1 0
     have ec := cover.1 D.val dc η.val h.2.1
     have count : Kh_counted_in_d Q.D ω η.val := ⟨C,cD,f,fD,cover.1,ec,cover.2.2⟩
@@ -71,19 +72,19 @@ theoremₛ Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
   let σ := envₛ[Q.w, F]
   have sat i η : φ.denote σ i η ↔ Cl_name_height_at_d Q.w F i η := readₛ cl_name_height_at_sat_l k ..
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
-  obtain_dep ⟨h,V,fn,valid⟩ := co_branch_uniform_l k lim Q.circle.branch φ σ Q.k (fun _ h => h) (by
+  haveₛ⟨h,V,fn,valid⟩ := co_branch_uniform_l k lim Q.circle.branch φ σ Q.k (fun _ h => h) (by
     intro i ik
-    obtain_dep ⟨η,_,_,shape⟩ := existsAt i ik
+    haveₛ⟨η,_,_,shape⟩ := existsAt i ik
     exact ⟨η,(sat i η).mpr shape⟩)
   have fn' : Fn0_d Q.k Q.k h := fn.retarget_l fun i η iη => by
-    obtain_dep ⟨ξ,_,ξk,shape⟩ := existsAt i (fn.bound_l iη).1
+    haveₛ⟨ξ,_,ξk,shape⟩ := existsAt i (fn.bound_l iη).1
     exact unique shape ((sat i η).mp (valid i η iη)) ▸ ξk
   have read i η : Rd_entry_d i η h ↔ W.mem i Q.k ∧ Cl_name_height_at_d Q.w F i η := by
     refine ⟨fun h => ⟨(fn.bound_l h).1,(sat i η).mp (valid i η h)⟩,fun ⟨ik,s⟩ => ?_⟩
     chaseₛ [fn, ik] at i as ⟨ξ,_,iξ⟩
     exact unique ((sat i ξ).mp (valid i ξ iξ)) s ▸ iξ
   refine ⟨h,fn',read,fun i η iη => ?_⟩
-  obtain_dep ⟨ξ,ix,_,shape⟩ := existsAt i (fn.bound_l iη).1
+  haveₛ⟨ξ,ix,_,shape⟩ := existsAt i (fn.bound_l iη).1
   exact unique shape ((read i η).mp iη).2 ▸ ix
 
 /-- V4 在原准备行内形成实际闭无界集。该集合上的到期判据使用 β 自身，
@@ -112,36 +113,35 @@ theoremₛ Co_prepared_q_d.name_run_club_l ..
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l Q.circle.core
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   have wκ := cl_omega_below_hartogs_l k Q.omega Q.height
-  obtain_dep ⟨B,hf,read,high⟩ := Q.name_height_graph_l CM ew run
-  obtain_dep ⟨C,club,exactC⟩ := cl_function_club_l k sep Q.omega wκ lim
+  haveₛ⟨B,hf,read,high⟩ := Q.name_height_graph_l CM ew run
+  haveₛ⟨C,club,exactC⟩ := cl_function_club_l k sep Q.omega wκ lim
     (fun iκ fn => cl_countable_bound_inside_l Z k sep Q.circle.choice e ei full Q.omega nω Q.height iκ fn) hf
   refine_pack ⟨B,C,hf,read,high,club,exactC,?_⟩
   intro β r p a D J b η βC βr tag shape i q c iβ task
-  obtain_dep ⟨G,cut,_,p',a',D',J',b',η',_,tag',_,_,shape',_,_,_,_,_,_,law⟩ :=
-    cl_name_run_at_l k run βr
+  haveₛ⟨G,cut,_,p',a',D',J',b',η',_,tag',_,_,shape',_,_,_,_,_,_,law⟩ := cl_name_run_at_l k run βr
   obtain ⟨rfl,rfl⟩ := kpair_injective_l W tag tag'
-  obtain_dep ⟨βκ,bl,closed⟩ := (exactC β).mp βC
-  obtain_dep ⟨δ,_,height,schedule⟩ := law bl
+  haveₛ⟨βκ,bl,closed⟩ := (exactC β).mp βC
+  haveₛ⟨δ,_,height,schedule⟩ := law bl
   have get (j : W.Domain) (jβ : W.mem j β) (ν : W.Domain) :
       Rd_entry_d j ν B ↔ Cl_name_height_at_d Q.w G j ν := by
     constructor
     · intro jν
-      obtain_dep ⟨p,a,D,J,b,⟨s,js,tag⟩,c⟩ := ((read j ν).mp jν).2
+      haveₛ⟨p,a,D,J,b,⟨s,js,tag⟩,c⟩ := ((read j ν).mp jν).2
       exact_pack ⟨p,a,D,J,b,⟨s,(cut.2 j s).mpr ⟨jβ,js⟩,tag⟩,c⟩
     · rintro ⟨p,a,D,J,b,⟨s,js,tag⟩,c⟩
       exact (read j ν).mpr ⟨lim.1.transitive β βκ j jβ,p,a,D,J,b,⟨s,((cut.2 j s).mp js).2,tag⟩,c⟩
   have hd : δ = β := k.1.eq_of_same_members _ _ fun y => by
     constructor
     · intro yd
-      obtain_dep ⟨j,jβ,p,a,D,J,b,ν,src,c,yν⟩ := (height y).mp yd
+      haveₛ⟨j,jβ,p,a,D,J,b,ν,src,c,yν⟩ := (height y).mp yd
       have jν := (get j jβ ν).mpr ⟨p,a,D,J,b,src,ew ▸ c⟩
       balance [bl.1.transitive, closed]
     · intro yβ
       chaseₛ [hf, (lim.1.transitive β βκ y yβ)] at y as ⟨ν,_,yν⟩
-      obtain_dep ⟨p,a,D,J,b,src,c⟩ := (get y yβ ν).mp yν
+      haveₛ⟨p,a,D,J,b,src,c⟩ := (get y yβ ν).mp yν
       exact (height y).mpr ⟨y,yβ,p,a,D,J,b,ν,src,ew.symm ▸ c,high y ν yν⟩
   have old : Cl_name_tape_request_d (ρ.bound 0) (ρ.bound 8) G δ i q c := by
-    obtain_dep ⟨n,nw,t,U,s,ts,tU,βU,⟨g,ig,tag⟩,nc⟩ := task
+    haveₛ⟨n,nw,t,U,s,ts,tU,βU,⟨g,ig,tag⟩,nc⟩ := task
     exact_pack ⟨n,ew.symm ▸ nw,t,U,s,ts,tU,hd.symm ▸ βU,⟨g,(cut.2 i g).mpr ⟨iβ,ig⟩,tag⟩,nc⟩
   have hit := schedule i q c old
   have same := rt_tuple_inj_l shape'.1 shape.1
@@ -156,26 +156,26 @@ theoremₛ Co_prepared_q_d.name_run_club_l ..
 theoremₛ cl_name_tail_club_l (k : M.Models KP) {κ C γ}
     (lim : M.IsLimitOrdinal κ) (club : Oc_club_d κ C) (γκ : M.mem γ κ) :
     ∃ D, Oc_club_d κ D ∧ ∀ β, M.mem β D ↔ M.mem β C ∧ M.mem γ β := by
-  obtain_dep ⟨T,_,tail⟩ := oc_tail_club_l k lim γκ
+  haveₛ⟨T,_,tail⟩ := oc_tail_club_l k lim γκ
   obtainₛ D, cap := ⟪z ∈ C | z ∈ T⟫
   have hD : Oc_club_d κ D := by
     refine ⟨⟨fun β h => club.1.1 β ((cap β).mp h).1,?_⟩,?_⟩
     · intro β βκ acc
-      obtain_dep ⟨ξ,ξβ,ξD⟩ := acc.1
+      haveₛ⟨ξ,ξβ,ξD⟩ := acc.1
       have cc : Oc_acc_d C β := ⟨⟨ξ,ξβ,((cap ξ).mp ξD).1⟩,fun x xb => by
-        obtain_dep ⟨j,jb,xj,jD⟩ := acc.2 x xb
+        haveₛ⟨j,jb,xj,jD⟩ := acc.2 x xb
         balance via []⟩
       have gx := ((tail ξ).mp ((cap ξ).mp ξD).2).2
       exact (cap β).mpr ⟨club.1.2 β βκ cc,(tail β).mpr ⟨βκ,(lim.1.mem βκ).transitive ξ ξβ γ gx⟩⟩
     · intro x xκ
-      obtain_dep ⟨α,αC,γα⟩ := club.2 γ γκ
+      haveₛ⟨α,αC,γα⟩ := club.2 γ γκ
       rcases lim.1.wellOrder.linear.compare x xκ α (club.1.1 α αC) with same | xa | ax
-      · obtain_dep ⟨β,βC,αβ⟩ := club.2 α (club.1.1 α αC)
+      · haveₛ⟨β,βC,αβ⟩ := club.2 α (club.1.1 α αC)
         have βκ := club.1.1 β βC
         exact ⟨β,(cap β).mpr ⟨βC,(tail β).mpr ⟨βκ,(lim.1.mem βκ).transitive α αβ γ γα⟩⟩,
           (k.1.eq_of_same_members x α same).symm ▸ αβ⟩
       · balance [club.1.1]
-      · obtain_dep ⟨β,βC,xβ⟩ := club.2 x xκ
+      · haveₛ⟨β,βC,xβ⟩ := club.2 x xκ
         have βκ := club.1.1 β βC
         have αβ := (lim.1.mem βκ).transitive x xβ α ax
         exact ⟨β,(cap β).mpr ⟨βC,(tail β).mpr ⟨βκ,(lim.1.mem βκ).transitive α αβ γ γα⟩⟩,xβ⟩
@@ -186,7 +186,7 @@ theoremₛ cl_name_tail_club_l (k : M.Models KP) {κ C γ}
 theoremₛ cl_name_stationary_above_l (k) {κ C U γ}
     (lim club) (stat : Oc_stationary_d κ U)
     (γκ) : ∃ β, M.mem β C ∧ M.mem β U ∧ M.mem γ β := by
-  obtain_dep ⟨D,hD,cap⟩ := cl_name_tail_club_l k lim club γκ
+  haveₛ⟨D,hD,cap⟩ := cl_name_tail_club_l k lim club γκ
   balance [via] via [stat.2 D hD]
 
 /-- 对该运行中任意旧枚举项，同一准备行中的每个有界初段之后都有 V4 命中见证。
@@ -214,10 +214,10 @@ theoremₛ Co_prepared_q_d.name_run_appointment_l ..
   have full := smem_full_l I Q.src Q.transitive
   have mem {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
-  obtain_dep ⟨B,C,hf,hr,_,club,exactC,hit⟩ := Q.name_run_club_l CM hw ew run
+  haveₛ⟨B,C,hf,hr,_,club,exactC,hit⟩ := Q.name_run_club_l CM hw ew run
   refine_pack ⟨B,C,hf,hr,club,exactC,?_⟩
   intro i p a n b γ ik nw ipa nb γk
-  obtain_dep ⟨t,tag⟩ := (kp_pair_l k).total i n
+  haveₛ⟨t,tag⟩ := (kp_pair_l k).total i n
   have nω : M.mem n.val Q.w.val := mem.mpr nw
   rw [Q.omega_eq] at nω
   have tl := mem.mp ((prod t.val).mpr ⟨i.val,mem.mpr ik,n.val,nω,image_kpair_l e full tag⟩)
@@ -225,15 +225,15 @@ theoremₛ Co_prepared_q_d.name_run_appointment_l ..
   have above : ∃ β, W.mem β C ∧ W.mem β U ∧ W.mem γ β ∧ W.mem i β := by
     have st := stat t U tU
     rcases lim.1.wellOrder.linear.compare i ik γ γk with same | ig | gi
-    · obtain_dep ⟨β,βC,βU,gβ⟩ := cl_name_stationary_above_l k lim club st γk
+    · haveₛ⟨β,βC,βU,gβ⟩ := cl_name_stationary_above_l k lim club st γk
       exact ⟨β,βC,βU,gβ,(k.1.eq_of_same_members i γ same).symm ▸ gβ⟩
-    · obtain_dep ⟨β,βC,βU,gβ⟩ := cl_name_stationary_above_l k lim club st γk
+    · haveₛ⟨β,βC,βU,gβ⟩ := cl_name_stationary_above_l k lim club st γk
       exact ⟨β,βC,βU,gβ,(lim.1.mem (club.1.1 β βC)).transitive γ gβ i ig⟩
-    · obtain_dep ⟨β,βC,βU,iβ⟩ := cl_name_stationary_above_l k lim club st ik
+    · haveₛ⟨β,βC,βU,iβ⟩ := cl_name_stationary_above_l k lim club st ik
       exact ⟨β,βC,βU,(lim.1.mem (club.1.1 β βC)).transitive i iβ γ gi,iβ⟩
-  obtain_dep ⟨β,βC,βU,gβ,iβ⟩ := above
+  haveₛ⟨β,βC,βU,gβ,iβ⟩ := above
   obtain ⟨r,βr⟩ := (run.1.2.2 β).mp (club.1.1 β βC)
-  obtain_dep ⟨_,_,_,P,a',D,J,b',η,_,tag',_,_,shape,_⟩ := cl_name_run_at_l k run βr
+  haveₛ⟨_,_,_,P,a',D,J,b',η,_,tag',_,_,shape,_⟩ := cl_name_run_at_l k run βr
   have coords : Cl_name_coords_d Q.w P D J b' η := ew ▸ shape
   exact_pack ⟨β,r,P,a',D,J,b',η,βC,gβ,iβ,βr,tag',coords,
     (fillₛ hit .. βC βr tag' coords i p b iβ ⟨n,nw,t,U,a,tag,tU,βU,ipa,nb⟩)⟩

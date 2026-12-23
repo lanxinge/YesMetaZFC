@@ -20,7 +20,7 @@ theoremₛ Cons_d.successor_l {ω z a f g i j x} (hw : M.IsOmega ω) (hz : ∀ v
 
 theoremₛ cons_omega_l {ω X z a f} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z)
     (ha : M.mem a X) (ff : M.IsSetFunctionFromTo I f ω X) : ∃ g, M.IsSetFunctionFromTo I g ω X ∧ Cons_d I z a f g := by
-  obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
+  haveₛ⟨z', hz', hzω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
   obtainₛ g, fg, graph := ⟪j ∈ ω ↦ x ∈ X |
     (j = z ∧ x = a) ∨ ∃ i, ⟨i, x⟩[_] ∈ f ∧ Formula.satisfies_isSuccessor_iff(j, i)⟫ using I
@@ -47,22 +47,22 @@ theoremₛ cons_omega_l {ω X z a f} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x
   refine ⟨?_, h⟩
   rcases h with ⟨rfl, _⟩ | ⟨i, ix, sj⟩
   · exact hzω
-  · obtain_dep ⟨k, sk, hk⟩ := hw.1.2 i (by chaseₛ)
+  · haveₛ⟨k, sk, hk⟩ := hw.1.2 i (by chaseₛ)
     exact sk.eq hZF.1 sj ▸ hk
 
 theoremₛ tail_omega_l {ω X z f} (hw) (hz : ∀ x, ¬ M.mem x z)
     (ff) : ∃ a g, M.mem a X ∧ M.IsSetFunctionFromTo I g ω X ∧ Cons_d I z a g f := by
-  obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
+  haveₛ⟨z', hz', hzω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
   chaseₛ [ff] at z as ⟨a, ha, za⟩
   obtainₛ (point) g, fg, graph := ⟪i ∈ ω ↦ x ∈ X | ∃ j, Formula.satisfies_isSuccessor_iff(j, i) ∧ ⟨j, x⟩[_] ∈ f⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨j, sj, hj⟩ := hw.1.2 i hi
+    haveₛ⟨j, sj, hj⟩ := hw.1.2 i hi
     chaseₛ [ff] at j as ⟨x, _, jx⟩
     refine ⟨x, by chaseₛ, ⟨j, sj, jx⟩, ?_⟩
     intro y iy
-    obtain_dep ⟨k, sk, ky⟩ := iy
+    haveₛ⟨k, sk, ky⟩ := iy
     balance [ff.1.2, sk.eq]
   refine_pack ⟨a, g, ha, fg, ff.1.1, fun j x => ⟨?_, ?_⟩⟩
   · intro jx
@@ -71,7 +71,7 @@ theoremₛ tail_omega_l {ω X z f} (hw) (hz : ∀ x, ¬ M.mem x z)
     · exact Or.inr ⟨i, (graph i x).mpr ⟨hi, ⟨j, sj, jx⟩⟩, sj⟩
   · rintro (⟨rfl, rfl⟩ | ⟨i, ix, sj⟩)
     · exact za
-    · obtain_dep ⟨k, sk, kx⟩ := ((graph i x).mp ix).2
+    · haveₛ⟨k, sk, kx⟩ := ((graph i x).mp ix).2
       exact sk.eq hZF.1 sj ▸ kx
 
 end YesMetaZFC.SetTheory.Descriptive

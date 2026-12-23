@@ -20,8 +20,8 @@ theoremₛ small_enumeration_l (hZF : M.Models ZF) {δ X ξ} (hδ : M.IsCardinal
   have bij : M.IsSetBijectionFromTo I f X S := ⟨⟨⟨hf.1.1, hf.1.2.1, fun x hx =>
     (hf.1.2.2 x hx).imp fun y hy => ⟨(hs y).mpr ⟨x, hy.2⟩, hy.2⟩⟩, hf.2⟩,
       fun y hy => ((hs y).mp hy).imp fun x hx => ⟨by chaseₛ, hx⟩⟩
-  obtain_dep ⟨R, θ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I (hδ.1.mem hξ) sub
-  obtain_dep ⟨μ, hμ, _⟩ := ordinalCardinal_existsUnique hZF I (ht.isOrdinal hZF I ho)
+  haveₛ⟨R, θ, _, ho, ht⟩ := exists_membershipWellOrderType_of_subsetOrdinal hZF I (hδ.1.mem hξ) sub
+  haveₛ⟨μ, hμ, _⟩ := ordinalCardinal_existsUnique hZF I (ht.isOrdinal hZF I ho)
   have eq := (show M.Equinumerous I X S from ⟨f, bij⟩).trans hZF I
     ((ht.equinumerous hZF I ho).trans hZF I (hμ.2.symm hZF I))
   obtainₛ g from eq.symm hZF I

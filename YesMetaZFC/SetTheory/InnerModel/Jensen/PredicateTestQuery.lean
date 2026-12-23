@@ -30,13 +30,13 @@ theoremₛ Ra_grade_d.native_l :
         (∀ z, M.mem z o → Ssk_wit_d I ω c X u a i s z) ∧
         ∀ z, M.mem z o → ∀ w, M.mem w o → z = w := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨e,empty,ew⟩ := hw.1.1
-  obtain_dep ⟨F,T,h⟩ := ra_grade_total_l Z t.trans t.closed well hw A e ew
+  haveₛ⟨e,empty,ew⟩ := hw.1.1
+  haveₛ⟨F,T,h⟩ := ra_grade_total_l Z t.trans t.closed well hw A e ew
   have flag := h.zero_l empty
   have up := h.extend_l Z t hw g (fun x xe => (empty x xe).elim)
-  obtain_dep ⟨id,ix,var⟩ := t.var_l k
-  obtain_dep ⟨v,vx,call⟩ := t.call_l k ix
-  obtain_dep ⟨p,px,copy⟩ := up v vx
+  haveₛ⟨id,ix,var⟩ := t.var_l k
+  haveₛ⟨v,vx,call⟩ := t.call_l k ix
+  haveₛ⟨p,px,copy⟩ := up v vx
   refine ⟨p,px,?_⟩
   intro q u a i s m P r qx code ha iw
   chaseₛ [flag.1] at q as ⟨o,ox,qo⟩
@@ -50,7 +50,7 @@ theoremₛ Ra_grade_d.native_l :
     ((answer z).mp zo).2.unique_l ((answer w).mp wo).2 well
   refine ⟨o,copy q o (call (var qx) ox qo),⟨fun ⟨z,zo⟩ => ⟨z,t.trans o ox z zo,sound z zo⟩,?_⟩,sound,one⟩
   rintro ⟨z,zx,dz⟩
-  obtain_dep ⟨r,good⟩ := sk.2 ⟨⟨z,zx⟩,dz⟩
+  haveₛ⟨r,good⟩ := sk.2 ⟨⟨z,zx⟩,dz⟩
   exact ⟨r.val,(answer r.val).mpr ⟨r.property,good⟩⟩
 
 /-- 每个测试等级都能询问一个固定的 Σ₁ 式。非空性等价于有解，每个返回值确为解。 -/
@@ -61,27 +61,27 @@ theoremₛ Ra_grade_d.query_l {D : M.Domain → M.Domain → Prop} {φ : Formula
     ∃ p, M.mem p X ∧ ∀ ⦃u y⦄, Ra_tm_d k X G p u y →
       ((∃ z, M.mem z y) ↔ ∃ z, M.mem z X ∧ D u z) ∧ ∀ z, M.mem z y → D u z := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := fillₛ g.native_l via []
+  haveₛ⟨p,px,ask⟩ := g.native_l via []
   -- 输入槽 0 在求值时被新值覆盖，槽 1 从默认值读取。
-  obtain_dep ⟨a,m,P,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr cl
-  obtain_dep ⟨w,wx⟩ := hs.1.2.1
+  haveₛ⟨a,m,P,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr cl
+  haveₛ⟨w,wx⟩ := hs.1.2.1
   haveₛ ax := ja_sformula_mem_l via [ha.1]
   have ix := ja_natural_mem_l Z lev wx (num_natural_l Z.1 (num 0))
   have iw := num_mem_l Z.1 hw (num 0)
   obtainₛ s,fn,_ := ⟪(v 1) ↦ w⟫ using I
   have sx := rd_finite_seq_mem_l Z hw t.closed wx (num_mem_l Z.1 hw (num 1)) fn
-  obtain_dep ⟨d,dx,ds⟩ := t.closed.pair_l k ix sx
-  obtain_dep ⟨b,bx,ab⟩ := t.closed.pair_l k ax dx
-  obtain_dep ⟨id,ix',var⟩ := t.var_l k
-  obtain_dep ⟨l,lx,con⟩ := t.const_l k bx
-  obtain_dep ⟨j,jx,pack⟩ := t.pair_l k ix' lx
-  obtain_dep ⟨q,qx,comp⟩ := t.comp_l k jx px
+  haveₛ⟨d,dx,ds⟩ := t.closed.pair_l k ix sx
+  haveₛ⟨b,bx,ab⟩ := t.closed.pair_l k ax dx
+  haveₛ⟨id,ix',var⟩ := t.var_l k
+  haveₛ⟨l,lx,con⟩ := t.const_l k bx
+  haveₛ⟨j,jx,pack⟩ := t.pair_l k ix' lx
+  haveₛ⟨q,qx,comp⟩ := t.comp_l k jx px
   refine ⟨q,qx,?_⟩
   intro u y val
   have ux := (val.mem_l t.trans).2.1
-  obtain_dep ⟨i,ic,tag⟩ := t.closed.pair_l k ux bx
+  haveₛ⟨i,ic,tag⟩ := t.closed.pair_l k ux bx
   have code : Rd_quad_d i u a (v 0) s := ⟨d,ds,b,ab,tag⟩
-  obtain_dep ⟨o,out,hit,sound,_⟩ := ask ic code ha iw
+  haveₛ⟨o,out,hit,sound,_⟩ := ask ic code ha iw
   have yo := val.unique_l Z t.trans t.closed g.functions_l.1 (comp (pack (var ux) (con ux) tag) out)
   subst o
   let N := smdl_structure_l I (R := R) hs.1.2.1
@@ -97,9 +97,9 @@ theoremₛ Ra_grade_d.test_l {P : M.Domain → Prop} {φ : Formula 1 2}
     (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2, Formula.satisfies ρ φ ↔ P (ρ.bound 1).val) :
     ∃ p, M.mem p X ∧ ∀ x, M.mem x X → (Ra_pos_d X H p x ↔ P x) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := g.query_l Z hw oa lev closed well hs (D := fun x _ => P x) pr cl spec
+  haveₛ⟨p,px,ask⟩ := g.query_l Z hw oa lev closed well hs (D := fun x _ => P x) pr cl spec
   refine ⟨p,px,fun x xx => ?_⟩
-  obtain_dep ⟨_,_,val,_⟩ := ra_tm_function_l Z t.trans t.closed g.functions_l.1 p px x xx
+  haveₛ⟨_,_,val,_⟩ := ra_tm_function_l Z t.trans t.closed g.functions_l.1 p px x xx
   exact (g.unfold_l.2.1.pos_l Z t g.functions_l.1 val).trans
     ((ask val).1.trans ⟨fun ⟨_,_,h⟩ => h,fun h => ⟨x,xx,h⟩⟩)
 
@@ -109,13 +109,13 @@ theoremₛ Ra_grade_d.partial_l {D} {φ}
     (one : ∀ ⦃x y z⦄, M.mem x X → M.mem y X → M.mem z X → D x y → D x z → y = z) :
     ∃ p, M.mem p X ∧ ∀ ⦃x y⦄, M.mem x X → M.mem y X → D x y → Ra_tm_d k X G p x y := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨p,px,ask⟩ := fillₛ g.query_l via []
-  obtain_dep ⟨q,qx,un⟩ := t.union_l k px
+  haveₛ⟨p,px,ask⟩ := g.query_l via []
+  haveₛ⟨q,qx,un⟩ := t.union_l k px
   refine ⟨q,qx,?_⟩
   intro x y xx yx dy
-  obtain_dep ⟨o,ox,val,_⟩ := ra_tm_function_l Z t.trans t.closed g.functions_l.1 p px x xx
+  haveₛ⟨o,ox,val,_⟩ := ra_tm_function_l Z t.trans t.closed g.functions_l.1 p px x xx
   have read := ask val
-  obtain_dep ⟨w,wo⟩ := read.1.mpr ⟨y,yx,dy⟩
+  haveₛ⟨w,wo⟩ := read.1.mpr ⟨y,yx,dy⟩
   have only z (zo : M.mem z o) := one xx (t.trans o ox z zo) yx (read.2 z zo) dy
   obtain rfl := only w wo
   exact un val (ra_unwrap_l (fun z => ⟨only z,fun e => e.symm ▸ wo⟩))

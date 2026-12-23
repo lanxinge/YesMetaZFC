@@ -54,15 +54,15 @@ theoremₛ se_write_l (k : M.Models KP) (rel : M.IsSetRelation (kp_pair_l k) f) 
   · intro h
     refine ⟨(h.2 i x).mpr (.inl ⟨rfl,rfl⟩),?_,?_⟩
     · intro p pg
-      obtain_dep ⟨j,y,tag⟩ := h.1 p pg
+      haveₛ⟨j,y,tag⟩ := h.1 p pg
       rcases (h.2 j y).mp ⟨p,tag,pg⟩ with ⟨rfl,rfl⟩ | ⟨ne,q,code,qf⟩
       · exact .inl tag
       · exact .inr ⟨I.unique code tag ▸ qf,fun k => ne ((se_key_l tag).mp k)⟩
     · intro p pf
-      obtain_dep ⟨j,y,tag⟩ := rel p pf
+      haveₛ⟨j,y,tag⟩ := rel p pf
       by_cases eq : j = i
       · exact .inr ((se_key_l tag).mpr eq)
-      obtain_dep ⟨q,code,qg⟩ := (h.2 j y).mpr (.inr ⟨eq,p,tag,pf⟩)
+      haveₛ⟨q,code,qg⟩ := (h.2 j y).mpr (.inr ⟨eq,p,tag,pf⟩)
       exact .inl (I.unique code tag ▸ qg)
 
 variable (e : Extensional M) in

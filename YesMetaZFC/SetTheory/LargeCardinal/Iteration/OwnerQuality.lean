@@ -97,7 +97,7 @@ theoremₛ It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E'}
   intro i p κ L F hp payload
   by_cases eq : i = ξ
   · balance [eq]
-  · obtain_dep ⟨c,hc,quality⟩ := old i p κ L F ((extension.2.2.2.2.2 i p eq).mp hp) payload
+  · haveₛ⟨c,hc,quality⟩ := old i p κ L F ((extension.2.2.2.2.2 i p eq).mp hp) payload
     balance [extension.2.2.1]
 
 theoremₛ It_extension_d.owned_pad_l ..

@@ -53,20 +53,20 @@ include k rows tab
 
 theoremₛ Itb_match_d.answer_l (match' : Itb_match_d α T J O G A Y P Q L H B) :
     Itb_answer_d α T A p E R Y P Q L H B := by
-  obtain_dep ⟨branch,U,K,X,π,F,r,q,C,S,V,f,cut,sys,cf,lim,seg⟩ := match'
+  haveₛ⟨branch,U,K,X,π,F,r,q,C,S,V,f,cut,sys,cf,lim,seg⟩ := match'
   haveₛ test := sys.tests_l via [cut.sub_l, cut.linear_l branch]
-  obtain_dep ⟨D,g,part⟩ := seg.preimage_l k lim test
+  haveₛ⟨D,g,part⟩ := seg.preimage_l k lim test
   exact ⟨X,D,g,(fillₛ sys.trace_iff_l via []).mpr cf,part⟩
 
 theoremₛ Itb_answer_d.match_l (diag : Itb_tail_d (kp_pair_l k) α T J O G) (ty : M.TransitiveSet Y)
     (ans : Itb_answer_d α T A p E R Y P Q L H B) : Itb_match_d α T J O G A Y P Q L H B := by
-  obtain_dep ⟨X',D,g,trace,part⟩ := ans
-  obtain_dep ⟨U,K,cut,order⟩ := itb_cut_l k diag.tree trace.branch J
-  obtain_dep ⟨X,π,F,r,sys⟩ := diag.system_l k cut order
+  haveₛ⟨X',D,g,trace,part⟩ := ans
+  haveₛ⟨U,K,cut,order⟩ := itb_cut_l k diag.tree trace.branch J
+  haveₛ⟨X,π,F,r,sys⟩ := diag.system_l k cut order
   obtain rfl := fillₛ sys.trace_domain_l via [k.1]
   haveₛ test := sys.tests_l via [cut.sub_l, cut.linear_l trace.branch]
-  obtain_dep ⟨q,C,S,lim,_⟩ := di_canonical_limit_l k sys.system
-  obtain_dep ⟨V,f,seg⟩ := part.quotient_l k lim test ty
+  haveₛ⟨q,C,S,lim,_⟩ := di_canonical_limit_l k sys.system
+  haveₛ⟨V,f,seg⟩ := part.quotient_l k lim test ty
   exact ⟨trace.branch,U,K,X,π,F,r,q,C,S,V,f,cut,sys,
     (sys.trace_iff_l rows cut trace.branch).mp trace,lim,seg⟩
 
@@ -75,7 +75,7 @@ theoremₛ Itb_match_d.exact_l (match' : Itb_match_d α T J O G A Y P Q A H B) :
     ∃ U K X π F r q C S f, Itb_cut_d T J B U K ∧
       It_system_d U K O G X π F r ∧ Di_limit_d X π F r q C S ∧
       Wf_rel_d C S ∧ Itb_segment_d A C S Y q P Q A H C f := by
-  obtain_dep ⟨_,U,K,X,π,F,r,q,C,S,V,f,cut,sys,_,lim,seg⟩ := match'
+  haveₛ⟨_,U,K,X,π,F,r,q,C,S,V,f,cut,sys,_,lim,seg⟩ := match'
   have cv := seg.total_l lim (sys.subrows_l rows cut.sub_l)
   obtain rfl := k.1.eq_of_same_members C V fun x => ⟨cv x,seg.sub x⟩
   balance [seg.iso.well_founded_l]

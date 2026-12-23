@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.LevyReflection.GaifmanTransfer
 import YesMetaZFC.SetTheory.KP.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Gaifman 共尾初等性定理
 
@@ -24,10 +25,10 @@ include Z hw map
 
 private theoremₛ larger_l {X A} (xa : r X A) (Φ : Lr_family) (y) :
     ∃ Y B, r Y B ∧ M.MemberSubset X Y ∧ N.MemberSubset A B ∧ N.mem y B ∧ Lr_step_d Φ Y Y := by
-  obtain_dep ⟨T, U, tu, yu⟩ := map.cofinal y
+  haveₛ⟨T, U, tu, yu⟩ := map.cofinal y
   obtainₛ D, pair := ⟪{X, T}⟫
-  obtain_dep ⟨a, Y, vy, _, dy, step⟩ := ZF.lr_closed_layer_l I Z hw Φ D
-  obtain_dep ⟨B, yb⟩ := map.total Y
+  haveₛ⟨a, Y, vy, _, dy, step⟩ := ZF.lr_closed_layer_l I Z hw Φ D
+  haveₛ⟨B, yb⟩ := map.total Y
   have ty := v_transitive_l I vy
   have sub := ty X (ty D dy X ((pair X).mpr (.inl rfl)))
   have tb := ty T (ty D dy T ((pair T).mpr (.inr rfl)))
@@ -58,7 +59,7 @@ theoremₛ reflect_l .. (φ : Formula 1 n) (cl : φ.FreeClosed) {X A} (xa)
     rw [Formula.satisfies_exists_iff, Lr_env_d]
     constructor
     · rintro ⟨y, hy⟩
-      obtain_dep ⟨Y, B, yb, sub, ab, by', high⟩ := map.larger_l Z hw xa (lr_queries_l (.existsE φ) cl) y
+      haveₛ⟨Y, B, yb, sub, ab, by', high⟩ := map.larger_l Z hw xa (lr_queries_l (.existsE φ) cl) y
       haveₛ both := map.pair_l via []
       rw [Lr_env_d, Lr_env_d] at both
       have step := ih yb (σ.push y) (Fin.cases by' (fun i => ab _ (par i))) cl
@@ -78,7 +79,7 @@ theoremₛ reflect_l .. (φ : Formula 1 n) (cl : φ.FreeClosed) {X A} (xa)
       rw [gf_push_l] at step
       exact step.mp (all y)
     · intro all y
-      obtain_dep ⟨Y, B, yb, sub, ab, by', high⟩ := map.larger_l Z hw xa (lr_queries_l (.forallE φ) cl) y
+      haveₛ⟨Y, B, yb, sub, ab, by', high⟩ := map.larger_l Z hw xa (lr_queries_l (.forallE φ) cl) y
       haveₛ both := map.pair_l via []
       rw [Lr_env_d, Lr_env_d] at both
       have step := ih yb (σ.push y) (Fin.cases by' (fun i => ab _ (par i))) cl
@@ -90,9 +91,9 @@ theoremₛ reflect_l .. (φ : Formula 1 n) (cl : φ.FreeClosed) {X A} (xa)
 theoremₛ elementary_l .. (φ cl)
     (ρ : Env M n) (σ) (par : ∀ i, r (ρ.bound i) (σ.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
-  obtain_dep ⟨T, cover⟩ := kp_finite_cover_l k (List.ofFn ρ.bound)
-  obtain_dep ⟨a, X, rank, _, tx, low⟩ := ZF.lr_closed_layer_l I Z hw (lr_queries_l φ cl) T
-  obtain_dep ⟨A, xa⟩ := map.total X
+  haveₛ⟨T, cover⟩ := kp_finite_cover_l k (List.ofFn ρ.bound)
+  haveₛ⟨a, X, rank, _, tx, low⟩ := ZF.lr_closed_layer_l I Z hw (lr_queries_l φ cl) T
+  haveₛ⟨A, xa⟩ := map.total X
   have inside i := v_transitive_l I rank T tx (ρ.bound i) (cover _ (List.mem_ofFn.mpr ⟨i, rfl⟩)).2
   let w : Fin n → Term (n+1) := fun i => .bound i.succ
   have left := lr_reflect_core_l φ cl low ρ (ρ.push X) .newest w rfl (fun _ => rfl) inside

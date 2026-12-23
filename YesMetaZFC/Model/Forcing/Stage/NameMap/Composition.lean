@@ -29,13 +29,13 @@ theoremₛ nmap_comp_l (hZF : M.Models ZF)
     have he : t = u := hZF.1.eq_of_same_members t u (fun v => by
       constructor
       · intro hv
-        obtain_dep ⟨a, c, d, e, hac, had, hce, hv⟩ := (nmap_mem_l M hZF.1 hI ht v).mp hv
-        obtain_dep ⟨r, b, hrb, hra, hbc⟩ := (nmap_entry_l M hZF.1 hI hP hs a c).mp hac
+        haveₛ⟨a, c, d, e, hac, had, hce, hv⟩ := (nmap_mem_l M hZF.1 hI ht v).mp hv
+        haveₛ⟨r, b, hrb, hra, hbc⟩ := (nmap_entry_l M hZF.1 hI hP hs a c).mp hac
         have hrd := (hφ r).mp (ih r b hrb) a d ⟨hra, had⟩
         exact (nmap_mem_l M hZF.1 hI hu v).mpr ⟨r, b, d, e, hrb, hrd, (hH b e).mpr ⟨c, hbc, hce⟩, hv⟩
       · intro hv
-        obtain_dep ⟨r, b, d, e, hrb, hrd, hbe, hv⟩ := (nmap_mem_l M hZF.1 hI hu v).mp hv
-        obtain_dep ⟨c, hbc, hce⟩ := (hH b e).mp hbe
+        haveₛ⟨r, b, d, e, hrb, hrd, hbe, hv⟩ := (nmap_mem_l M hZF.1 hI hu v).mp hv
+        haveₛ⟨c, hbc, hce⟩ := (hH b e).mp hbe
         obtain ⟨a, hra⟩ := nmap_exists_l M hZF F r
         obtain ⟨w, haw⟩ := nmap_exists_l M hZF G a
         have hrw := (hφ r).mp (ih r b hrb) a w ⟨hra, haw⟩

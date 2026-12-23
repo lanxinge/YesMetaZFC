@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Model.Forcing.Maximum.WitnessPool
 import YesMetaZFC.Model.Forcing.Maximum.Normal
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 按内部序数枚举选择名称
 
@@ -38,7 +39,7 @@ include O
 
 theoremₛ poss_mem_extend_l {F p q i t} (hp : M.mem p B) (hq : Below_d M B R z q p)
     (h : Poss_mem_d M B R z F q i t) : Poss_mem_d M B R z F p i t := by
-  obtain_dep ⟨s, hs, r, hr, hm⟩ := h
+  haveₛ⟨s, hs, r, hr, hm⟩ := h
   exact ⟨s, hs, r, below_trans_l O hp hr hq, hm⟩
 
 theoremₛ min_mem_lower_l (F κ s t : M.Domain) : Lower_d M B R z (fun p => Min_mem_d M B R z F κ p s t) := by
@@ -55,8 +56,8 @@ theoremₛ min_mem_dense_l (hZF : M.Models ZF) {F κ p i s t}
   obtainₛ J, hj := ⟪j ∈ κ | Poss_mem_d(B, R, z, F, q, j, t)⟫
   have hiJ := (hj i).mpr ⟨hi, s, his, q, below_refl_l O hq.1 hq.2.1,
     (regular_mem_l O s t).1 p q hm.1 hq hm⟩
-  obtain_dep ⟨k, hkJ, hk⟩ := hκ.wellOrder.least J (fun j hjJ => ((hj j).mp hjJ).1) ⟨i, hiJ⟩
-  obtain_dep ⟨hkκ, a, hka, r, hr, ham⟩ := (hj k).mp hkJ
+  haveₛ⟨k, hkJ, hk⟩ := hκ.wellOrder.least J (fun j hjJ => ((hj j).mp hjJ).1) ⟨i, hiJ⟩
+  haveₛ⟨hkκ, a, hka, r, hr, ham⟩ := (hj k).mp hkJ
   refine_pack ⟨r, hr, a, k, hkκ, hka, ham, fun j hjk hposs => ?_⟩
   have hjκ := hκ.transitive k hkκ j hjk
   have hjJ := (hj j).mpr ⟨hjκ, poss_mem_extend_l O hq.1 hr hposs⟩
@@ -70,8 +71,8 @@ theoremₛ min_mem_compat_l (hE) {F κ p q r s t A}
     (hκ) (hf : ∀ i s t, Entry_d M i s F → Entry_d M i t F → s = t)
     (hrp : Below_d M B R z r p) (hrq : Below_d M B R z r q)
     (hs : Min_mem_d M B R z F κ p s A) (ht : Min_mem_d M B R z F κ q t A) : s = t := by
-  obtain_dep ⟨i, hi, his, hsm, hsi⟩ := hs
-  obtain_dep ⟨j, hj, hjt, htm, htj⟩ := ht
+  haveₛ⟨i, hi, his, hsm, hsi⟩ := hs
+  haveₛ⟨j, hj, hjt, htm, htj⟩ := ht
   rcases hκ.wellOrder.linear.compare i hi j hj with he | hij | hji
   · have he := hE.eq_of_same_members i j he
     subst j
@@ -87,16 +88,16 @@ theoremₛ min_mem_unique_l (hZF) {U}
     (hp : U p) (hq : U q) (hs : Qval_d M B R z U s x) (ha : Qval_d M B R z U a y)
     (ht : Qval_d M B R z U t w) (hb : Qval_d M B R z U b w)
     (hm : Min_mem_d M B R z F κ p s t) (hn : Min_mem_d M B R z F κ q a b) : x = y := by
-  obtain_dep ⟨i, hi, his, hmt, hmi⟩ := hm
-  obtain_dep ⟨j, hj, hja, hnb, hnj⟩ := hn
+  haveₛ⟨i, hi, his, hmt, hmi⟩ := hm
+  haveₛ⟨j, hj, hja, hnb, hnj⟩ := hn
   have hm := (qval_mem_forcing_l O hZF hU hs ht).mp ⟨p, hp, hmt⟩
   have hn := (qval_mem_forcing_l O hZF hU ha hb).mp ⟨q, hq, hnb⟩
   have impossible {i j s t p} {x : Name_quot_l M B R z U}
       (hi : Entry_d M i s F) (hij : M.mem i j) (hp : U p)
       (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t w) (hx : x ∈ w)
       (hn : ∀ k, M.mem k j → ¬ Poss_mem_d M B R z F p k t) : False := by
-    obtain_dep ⟨q, hq, hm⟩ := (qval_mem_forcing_l O hZF hU hs ht).mpr hx
-    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    haveₛ⟨q, hq, hm⟩ := (qval_mem_forcing_l O hZF hU hs ht).mpr hx
+    haveₛ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     have hr' := hU.proper r hr
     exact hn i hij ⟨s, hi, r, ⟨hr'.1, hr'.2, hrp⟩,
       (regular_mem_l O s t).1 q r hm.1 ⟨hr'.1, hr'.2, hrq⟩ hm⟩
@@ -129,25 +130,25 @@ theoremₛ member_maximum_l {A} (hA : Name_d M B A) : ∃ t, Name_d M B t ∧
     ∀ p s, Mem_force_d M B R z p s A → Mem_force_d M B R z p t A := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨W, hAW, hW⟩ := hA
-  obtain_dep ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l hZFC I W
+  haveₛ⟨W, hAW, hW⟩ := hA
+  haveₛ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l hZFC I W
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push A
   let φ : BinarySchema 6 := {
     code := closedₛ set! (p s t κ F z R B) ⟪⌜min_mem_m⌝ₚ(B, R, z, F, κ, p, s, t)⟫ }
   have hφ s p : φ.denote ρ s p ↔ Min_mem_d M B R z F κ p s A :=
     readₛ min_mem_sat_l M hZF.1 ((ρ.push s).push p) _ _ _ _ _ _ _ _
-  obtain_dep ⟨t, ht, _, hm⟩ := mixing_l O hZF φ ρ hW (by
+  haveₛ⟨t, ht, _, hm⟩ := mixing_l O hZF φ ρ hW (by
     intro p q s t r _ _ hs _ hp hq hrp hrq
     have he := min_mem_compat_l O hZF.1 hκ hf.1.2 hrp hrq ((hφ s p).mp hp) ((hφ t q).mp hq)
     exact he ▸ eq_force_refl_l O hZF hrp.1 ⟨W, hs, hW⟩)
   refine ⟨t, ht, fun p s hp => mem_force_dense_l O hp.1 ?_⟩
   intro q hq
-  obtain_dep ⟨r, a, c, hr, hac, hrc, _⟩ := hp.2 q hq
+  haveₛ⟨r, a, c, hr, hac, hrc, _⟩ := hp.2 q hq
   have haW := (supp_entry_l M hW hAW hac).1
   have ha : Name_d M B a := ⟨W, haW, hW⟩
-  obtain_dep ⟨i, hi, hia⟩ := hsur a haW
+  haveₛ⟨i, hi, hia⟩ := hsur a haW
   haveₛ har := mem_force_entry_l via [hr.1, (supp_entry_l M hW hAW hac).2]
-  obtain_dep ⟨v, hv, a, hmin⟩ := min_mem_dense_l O hZF hκ hi hia har r (below_refl_l O hr.1 hr.2.1)
+  haveₛ⟨v, hv, a, hmin⟩ := min_mem_dense_l O hZF hκ hi hia har r (below_refl_l O hr.1 hr.2.1)
   have haW : M.mem a W := hf.output_mem_of_pairMember hmin.choose_spec.2.1
   have ha : Name_d M B a := ⟨W, haW, hW⟩
   have he := hm v a hv.1 haW ((hφ a v).mpr hmin)
@@ -180,8 +181,8 @@ private theoremₛ predicate_name_l (O : Cond_order_d M B R z) (hZF : M.Models Z
     | bound i => exact Fin.cases hs (fun i => hρ (.bound i)) i
   apply (forces_regular_l O hZF φ _ (push ht)).2 p hp hz
   intro q hq
-  obtain_dep ⟨r, s, b, hr, hsb, hrb, he⟩ := hm.2 q hq
-  obtain_dep ⟨hs, hb, hφ⟩ := hA s b hsb
+  haveₛ⟨r, s, b, hr, hsb, hrb, he⟩ := hm.2 q hq
+  haveₛ⟨hs, hb, hφ⟩ := hA s b hsb
   have hφr := (forces_regular_l O hZF φ _ (push hs)).1 b r hb ⟨hr.1, hr.2.1, hrb⟩ hφ
   have hc := forces_congr_below_l O hZF φ (ρ.push t) (ρ.push s) (push ht) (push hs) hr.1 (fun v => by
     cases v with
@@ -204,8 +205,8 @@ private theoremₛ maximum_raw_l (O) (hZFC : M.Models ZFC) ..
     cases t with
     | free _ => exact hen
     | bound i => exact hρ i
-  obtain_dep ⟨A, hA, hSound, hPool⟩ := witness_pool_l hZF φ η
-  obtain_dep ⟨t, ht, hmax⟩ := member_maximum_l O hZFC hA
+  haveₛ⟨A, hA, hSound, hPool⟩ := witness_pool_l hZF φ η
+  haveₛ⟨t, ht, hmax⟩ := member_maximum_l O hZFC hA
   have hηt : ∀ v : Term (n+1), Name_d M B (v.eval (η.push t)) := by
     intro v
     cases v with
@@ -218,8 +219,8 @@ private theoremₛ maximum_raw_l (O) (hZFC : M.Models ZFC) ..
     · intro hex
       apply hr.2 p hp hz
       intro q hq
-      obtain_dep ⟨r, hqr, v, hv, hφ⟩ := forces_exists_dense_l hZF.1 hex q hq
-      obtain_dep ⟨s, hsa⟩ := hPool r hqr.1 v hv hφ
+      haveₛ⟨r, hqr, v, hv, hφ⟩ := forces_exists_dense_l hZF.1 hex q hq
+      haveₛ⟨s, hsa⟩ := hPool r hqr.1 v hv hφ
       have hsN := (name_entry_l M hA hsa).1
       have hmem := hmax r s (mem_force_entry_l O hZF hqr.1 hsN hqr.1 hsa (O.refl r hqr.1))
       refine ⟨r, hqr, predicate_name_l O hZF φ.code.erase η hη ?_ hqr.1 hqr.2.1 ht hmem⟩
@@ -238,8 +239,8 @@ theoremₛ maximum_l (O hZFC) ..
       ∀ p, M.mem p B → p ≠ z →
         (Forces_d M B R z (.existsE φ.code.erase) ρ p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p) := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨t, ht, hMax⟩ := maximum_raw_l O hZFC φ ρ hρ
-  obtain_dep ⟨q, _, hNorm, hq, he⟩ := norm_name_exists_l O hZF ht
+  haveₛ⟨t, ht, hMax⟩ := maximum_raw_l O hZFC φ ρ hρ
+  haveₛ⟨q, _, hNorm, hq, he⟩ := norm_name_exists_l O hZF ht
   exact ⟨q, hq, hNorm, fun p hp hz => (hMax p hp hz).trans
     (forces_name_congr_l O hZF φ ρ hρ ht hq hp hz (eq_force_symm_l hZF hq ht (he p hp hz)))⟩
 
@@ -273,8 +274,8 @@ theoremₛ name_pool_maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) 
     | bound j => exact hρ j
   let χ : UnarySchema n := {
     code := .conj (.mem 0 i.succ) φ.code }
-  obtain_dep ⟨v, hv, _, hMax⟩ := maximum_l O hZFC χ η hρ
-  obtain_dep ⟨s, hsW, hRep⟩ := name_pool_represent_l O hZF hW hv
+  haveₛ⟨v, hv, _, hMax⟩ := maximum_l O hZFC χ η hρ
+  haveₛ⟨s, hsW, hRep⟩ := name_pool_represent_l O hZF hW hv
   have hs : Name_d M B s := ⟨W, hsW, hW.closed⟩
   have hηs : ∀ a : Term (n+1), Name_d M B (a.eval (η.push s)) := by
     intro a

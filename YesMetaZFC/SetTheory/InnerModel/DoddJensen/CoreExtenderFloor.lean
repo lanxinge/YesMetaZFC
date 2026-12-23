@@ -29,8 +29,8 @@ include r
 private theoremₛ lift_fn_l (fn : Fn0_d κ α f) (ff : Rd_entry_d f F j) :
     ∃ A B, Rd_entry_d A B j ∧ Fn0_d κ A f ∧ Fn0_d δ B F := by
   have fx := r.inject.1.input_mem_of_pairMember ff
-  obtain_dep ⟨A,ax,ran⟩ := r.closed.exists_l k .range fx fx fx
-  obtain_dep ⟨B,_,ab⟩ := r.inject.1.2.2 A ax
+  haveₛ⟨A,ax,ran⟩ := r.closed.exists_l k .range fx fx fx
+  haveₛ⟨B,_,ab⟩ := r.inject.1.2.2 A ax
   have fa := fn.retarget_l (C := A) (fun i y iy => (ran y).mpr ⟨i,iy⟩)
   let φ := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
   let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)),fun _ => a⟩
@@ -42,9 +42,9 @@ private theoremₛ lift_fn_l (fn : Fn0_d κ α f) (ff : Rd_entry_d f F j) :
 theoremₛ lift_lt_l (fn) (gn : Fn0_d κ α g) (ff) (gg : Rd_entry_d g G j)
     (xd : M.mem ξ δ) (yd : M.mem η δ) (fx : Rd_entry_d ξ x F) (gy : Rd_entry_d η y G)
     (lt : Dj_term_lt_d κ j g η f ξ) : M.mem y x := by
-  obtain_dep ⟨A,A',aa,fa,fa'⟩ := r.lift_fn_l Z fn ff
-  obtain_dep ⟨B,B',bb,gb,gb'⟩ := r.lift_fn_l Z gn gg
-  obtain_dep ⟨R,S,rs,yx,less⟩ := lt
+  haveₛ⟨A,A',aa,fa,fa'⟩ := r.lift_fn_l Z fn ff
+  haveₛ⟨B,B',bb,gb,gb'⟩ := r.lift_fn_l Z gn gg
+  haveₛ⟨R,S,rs,yx,less⟩ := lt
   let φ := dj_pairwise_m (.newest : Term 6) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
   let ρ (d a b r p q : M.Domain) : Env M 6 := ⟨fun i => [d,a,b,r,p,q].get i,fun _ => d⟩
   have read d a b r p q : Formula.satisfies (ρ d a b r p q) φ ↔
@@ -53,9 +53,9 @@ theoremₛ lift_lt_l (fn) (gn : Fn0_d κ α g) (ff) (gg : Rd_entry_d g G j)
     (ρ κ B A R g f) (ρ δ B' A' S G F) (by rowₛ [r.move, bb, aa, rs, gg, ff])
   have old : Dj_pairwise_d κ B A R g f := by
     intro i ik l lk il
-    obtain_dep ⟨v,w,iv,lw,vw⟩ := less i ik l lk il
+    haveₛ⟨v,w,iv,lw,vw⟩ := less i ik l lk il
     exact ⟨v,(gb.bound_l iv).2,w,(fa.bound_l lw).2,iv,lw,vw⟩
-  obtain_dep ⟨v,_,w,_,iv,lw,vw⟩ := (read δ B' A' S G F).mp (law.mp ((read κ B A R g f).mpr old))
+  haveₛ⟨v,_,w,_,iv,lw,vw⟩ := (read δ B' A' S G F).mp (law.mp ((read κ B A R g f).mpr old))
     η yd ξ xd yx
   chaseₛ
 
@@ -64,25 +64,25 @@ theoremₛ escape_l (hw : M.IsOmega ω) (ty : M.TransitiveSet Y)
     ∃ n f, Rd_entry_d n f F ∧ ¬ M.mem f X := by
   apply Classical.byContradiction
   intro none
-  obtain_dep ⟨tn,⟨L,fn⟩,rows,less⟩ := chain
+  haveₛ⟨tn,⟨L,fn⟩,rows,less⟩ := chain
   obtainₛ D, read := ⟪x ∈ Y | ∃ n ∈ ω, ∃ f ∈ L, ∃ ξ ∈ δ, ∃ P ∈ Y, rd_entry0_sat_l(n,f,F) ∧
     rd_entry0_sat_l(n,ξ,T) ∧ rd_entry0_sat_l(f,P,j) ∧ rd_entry0_sat_l(ξ,x,P)⟫
   have value n (nw : M.mem n ω) : ∃ x f ξ P, M.mem x D ∧ Rd_entry_d n f F ∧
       Rd_entry_d n ξ T ∧ Rd_entry_d f P j ∧ Rd_entry_d ξ x P := by
-    obtain_dep ⟨f,fl,nf⟩ := fn.2.1 n nw
-    obtain_dep ⟨ξ,xd,nx⟩ := tn.2.1 n nw
+    haveₛ⟨f,fl,nf⟩ := fn.2.1 n nw
+    haveₛ⟨ξ,xd,nx⟩ := tn.2.1 n nw
     have inX : M.mem f X := Classical.byContradiction fun miss => none ⟨n,f,nf,miss⟩
-    obtain_dep ⟨P,py,fp⟩ := r.inject.1.2.2 f inX
-    obtain_dep ⟨_,_,_,_,pf⟩ := r.lift_fn_l Z (rows n f nf).2 fp
-    obtain_dep ⟨x,_,vx⟩ := pf.2.1 ξ xd
+    haveₛ⟨P,py,fp⟩ := r.inject.1.2.2 f inX
+    haveₛ⟨_,_,_,_,pf⟩ := r.lift_fn_l Z (rows n f nf).2 fp
+    haveₛ⟨x,_,vx⟩ := pf.2.1 ξ xd
     exact ⟨x,f,ξ,P,(read x).mpr ⟨(rd_entry_transitive_l ty py vx).2,n,nw,f,fl,ξ,xd,P,py,nf,nx,fp,vx⟩,
       nf,nx,fp,vx⟩
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨a,_,_,_,ad,_⟩ := value o ow
-  obtain_dep ⟨x,xt,least⟩ := KP.mem_minimal_exists_d k (show ∃ t, M.mem t D from ⟨a,ad⟩)
-  obtain_dep ⟨_,n,nw,f,_,ξ,xd,P,_,nf,nx,fp,px⟩ := (read x).mp xt
-  obtain_dep ⟨m,mn,mw⟩ := hw.1.2 n nw
-  obtain_dep ⟨y,g,η,Q,yt,mg,my,gq,vy⟩ := value m mw
+  haveₛ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨a,_,_,_,ad,_⟩ := value o ow
+  haveₛ⟨x,xt,least⟩ := KP.mem_minimal_exists_d k (show ∃ t, M.mem t D from ⟨a,ad⟩)
+  haveₛ⟨_,n,nw,f,_,ξ,xd,P,_,nf,nx,fp,px⟩ := (read x).mp xt
+  haveₛ⟨m,mn,mw⟩ := hw.1.2 n nw
+  haveₛ⟨y,g,η,Q,yt,mg,my,gq,vy⟩ := value m mw
   exact least y yt (r.lift_lt_l Z (rows n f nf).2 (rows m g mg).2 fp gq xd (tn.bound_l my).2 px vy
     (less n m f g ξ η mn nf mg nx my))
 

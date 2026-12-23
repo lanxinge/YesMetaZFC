@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Relations.NumericBitRead
 import YesMetaZFC.Model.SetTheory.Relations.NumericRowSlot
 import YesMetaZFC.Model.SetTheory.Relations.NumericProgramImage
 import YesMetaZFC.SetTheory.Descriptive.Analytic.OrdinalBound
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryHeightCode
 /-! # 末行序数边表在带秩数字副本中逐项保留 -/
@@ -55,14 +56,14 @@ theoremₛ il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 
       (fun j => by simpa only [Fin.lastCases_castSucc] using vV j) i
   obtainₛ f, fromA, _ := ⟪invₛ(k)⟫ via (ref.bijection_l K)
   have size : M.CardinalLessOrEqual I A ω := ⟨f,fromA.1.1.mono_target_l I ew,fromA.1.2⟩
-  obtain_dep ⟨B,j,u,trB,sizeB,sub,inside,fix,inj,mem,keep,entry,preserve⟩ :=
+  haveₛ⟨B,j,u,trB,sizeB,sub,inside,fix,inj,mem,keep,entry,preserve⟩ :=
     sc_countable_params_l ZC hw (v_transitive_l I rank) ⟨p₀,pV⟩ ref.transitive size aw (Fin.lastCases p₀ v) packed
   let p := u (Fin.last 22)
   let w : Fin 22 → M.Domain := fun i => u i.castSucc
   have sat := (il_height_root_sat_l K (⟨Fin.lastCases p₀ v,fun _ => ω⟩ : Env M 23)).mpr (by
     simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using
       (show Rt_tuple_d v p₀ ∧ Il_height_cols_d K v from ⟨tuple,hist⟩))
-  obtain_dep ⟨record,check⟩ := (il_height_root_sat_l K (⟨u,fun _ => ω⟩ : Env M 23)).mp
+  haveₛ⟨record,check⟩ := (il_height_root_sat_l K (⟨u,fun _ => ω⟩ : Env M 23)).mp
     ((fillₛ preserve .. il_height_root_closed_l il_height_root_delta_l).mpr sat)
   have fixed (i : Fin 22) (hi : M.mem (v i) A) : w i = v i :=
     (fix i.castSucc (by simpa only [Fin.lastCases_castSucc] using hi)).trans (Fin.lastCases_castSucc i)
@@ -71,32 +72,32 @@ theoremₛ il_height_code_l {ω P A θ V E S k I₀ J₀ h : M.Domain} {v : Fin 
     simpa only [w,Fin.lastCases_castSucc] using entry (20 : Fin 22).castSucc
   have bound (r : M.Domain) (b : M.Domain) (rr : Rw_bound_d b r) (eq : b = ω) : M.MemberSubset r A := by
     intro q hq
-    obtain_dep ⟨a,ab,c,cb,tag⟩ := rr q hq
+    haveₛ⟨a,ab,c,cb,tag⟩ := rr q hq
     exact pA q ((prod q).mpr ⟨a,eq ▸ ab,c,eq ▸ cb,tag⟩)
   have out : w 20 = v 20 := Z.1.eq_of_same_members _ _ fun x =>
     ⟨fun hx => (mem x (w 20) x (v 20) (keep x (bound _ _ (check.edge_bound_l K) wo x hx)) e20).mp hx,
       fun hx => (mem x (w 20) x (v 20) (keep x (bound _ _ (hist.edge_bound_l K) atω x hx)) e20).mpr hx⟩
-  obtain_dep ⟨b,o,D,R,F,binary,ow,zero,read,iso,op⟩ := rc_read_on_l Z hw trB (inside (Fin.last 22)) sizeB
+  haveₛ⟨b,o,D,R,F,binary,ow,zero,read,iso,op⟩ := rc_read_on_l Z hw trB (inside (Fin.last 22)) sizeB
   have oD := (iso.function.bound_l op).1
-  obtain_dep ⟨s,slots⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.onto (w i) (inside i.castSucc))
+  haveₛ⟨s,slots⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.onto (w i) (inside i.castSucc))
   have dw : M.MemberSubset D ω := by
-    obtain_dep ⟨_,rel,_,diag,_,_⟩ := read
+    haveₛ⟨_,rel,_,diag,_,_⟩ := read
     exact fun i hi => (rel.2 i i ((diag i).mp hi)).1
   have rp : M.MemberSubset R P := by
-    obtain_dep ⟨_,_,_,_,pairs,digits⟩ := read
+    haveₛ⟨_,_,_,_,pairs,digits⟩ := read
     intro q hq
-    obtain_dep ⟨a,b,tag⟩ := pairs q hq
-    obtain_dep ⟨ad,bd,_,_⟩ := (digits a b).mp ⟨q,tag,hq⟩
+    haveₛ⟨a,b,tag⟩ := pairs q hq
+    haveₛ⟨ad,bd,_,_⟩ := (digits a b).mp ⟨q,tag,hq⟩
     exact (prod q).mpr ⟨a,dw a ad,b,dw b bd,tag⟩
   obtainₛ g, fn, gr := ⟪j ∘ F⟫ via (fn0_function_l K iso.function), inj.1
   have rel x y a b (xy : Rd_entry_d x y R) (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) : M.mem a b := by
-    obtain_dep ⟨_,d,xd,da⟩ := (gr x a).mp xa
-    obtain_dep ⟨_,e,ye,eb⟩ := (gr y b).mp yb
+    haveₛ⟨_,d,xd,da⟩ := (gr x a).mp xa
+    haveₛ⟨_,e,ye,eb⟩ := (gr y b).mp yb
     exact (mem d e a b da eb).mp ((iso.member x (iso.function.bound_l xd).1 y (iso.function.bound_l ye).1
       d (iso.function.bound_l xd).2 e (iso.function.bound_l ye).2 xd ye).mp xy)
-  obtain_dep ⟨g,rg⟩ := il_real_rank_exists_l Z rank fn rel
-  obtain_dep ⟨U,num,_⟩ := rg.number_l K ord
-  obtain_dep ⟨H,match',cp⟩ := il_anchor_exists_l K ref iso sub
+  haveₛ⟨g,rg⟩ := il_real_rank_exists_l Z rank fn rel
+  haveₛ⟨U,num,_⟩ := rg.number_l K ord
+  haveₛ⟨H,match',cp⟩ := il_anchor_exists_l K ref iso sub
   let o' : {x : M.Domain // M.mem x ω} := ⟨o,dw o oD⟩
   let e : Rt_env ω 23 := Fin.lastCases o' (Fin.lastCases o' (fun i => ⟨s i,dw _ (slots i).1⟩))
   have eval : (fun i : Fin 23 => (e i.castSucc).val) = Fin.lastCases o s := by
@@ -147,15 +148,15 @@ theoremₛ il_height_address_l (kp : M.Models KP) {ω P A E S k t}
   let ρ : Env M 3 := ⟨fun i => [A,k,t].get i,fun _ => A⟩
   have sat p i : φ.toBinarySchema.denote ρ p i ↔ Nr_tag_coord_d A k t p i :=
     readₛ nr_tag_coord_sat_l (hE := kp.1) ..
-  obtain_dep ⟨J,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := P) (B := ω) (by
+  haveₛ⟨J,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := P) (B := ω) (by
     intro p pP
-    obtain_dep ⟨r,tag⟩ := (kp_pair_l kp).total t p
+    haveₛ⟨r,tag⟩ := (kp_pair_l kp).total t p
     have rA := keys p r pP tag
-    obtain_dep ⟨i,iE,ir⟩ := ref.onto r rA
+    haveₛ⟨i,iE,ir⟩ := ref.onto r rA
     exact ⟨i,ew i iE,(sat p i).mpr ⟨r,rA,tag,ir⟩⟩) (by
     intro p _ i j ip jp
-    obtain_dep ⟨a,aA,tag,ia⟩ := (sat p i).mp ip
-    obtain_dep ⟨b,bA,tag',jb⟩ := (sat p j).mp jp
+    haveₛ⟨a,aA,tag,ia⟩ := (sat p i).mp ip
+    haveₛ⟨b,bA,tag',jb⟩ := (sat p j).mp jp
     have eq := kpair_unique_l M kp.1 tag tag'
     chaseₛ [ref])
   exact ⟨J,fn0_function_l kp fn,fun a b i => exists_congr fun p =>
@@ -218,25 +219,25 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
     (cp.value_l anchor.1 iso.function ix).mp iq
   constructor
   · intro pass q qQ
-    obtain_dep ⟨i,iE,iq⟩ := ref.onto q (sq q qQ)
+    haveₛ⟨i,iE,iq⟩ := ref.onto q (sq q qQ)
     chaseₛ [anchor.1] at i as ⟨x,xD,ix⟩
     have rx := (readH i iE x).mp ix
     have xω : M.mem x ω := by
-      obtain_dep ⟨_,_,vx⟩ := rx
+      haveₛ⟨_,_,vx⟩ := rx
       exact (ff.bound_l vx).2
-    obtain_dep ⟨r,tag⟩ := pair x (e 20).val
+    haveₛ⟨r,tag⟩ := pair x (e 20).val
     have rQ := (g.square_l r).mpr ⟨x,xω,(e 20).val,(e 20).property,tag⟩
-    obtain_dep ⟨u,ur⟩ := nr_tag_value_exists_l pair ew ref ff (fun r' h => ke te r r' (.inl rfl) rQ h)
-    obtain_dep ⟨v,vr⟩ := nr_tag_value_exists_l pair ew ref ff (fun r' h => ke th q r' (.inr rfl) qQ h)
+    haveₛ⟨u,ur⟩ := nr_tag_value_exists_l pair ew ref ff (fun r' h => ke te r r' (.inl rfl) rQ h)
+    haveₛ⟨v,vr⟩ := nr_tag_value_exists_l pair ew ref ff (fun r' h => ke th q r' (.inr rfl) qQ h)
     have uO : u = one ↔ M.mem q O :=
       (fillₛ nr_edge_eq_l via [(e 20).property]).trans
         (iso.member x xD (e 20).val (iso.function.bound_l slot).1 q (iso.function.bound_l (owned iq ix)).2
           O (iso.function.bound_l slot).2 (owned iq ix) slot)
     have uv : u = one ↔ v = one := Classical.byContradiction fun bad => by
       apply (not_congr rule).mp pass
-      obtain_dep ⟨_,_,sel⟩ := id select
-      obtain_dep ⟨_,_,ru⟩ := id ur
-      obtain_dep ⟨_,_,rv⟩ := id vr
+      haveₛ⟨_,_,sel⟩ := id select
+      haveₛ⟨_,_,ru⟩ := id ur
+      haveₛ⟨_,_,rv⟩ := id vr
       let vals : List {a : M.Domain // M.mem a A} := [⟨j,ωA j (ff.bound_l sel).2⟩,⟨p,rows p pP⟩,
         ⟨(e 20).val,ωA _ (e 20).property⟩,⟨q,sq q qQ⟩,⟨i,ωA i (ew i iE)⟩,⟨x,ωA x xω⟩,
         ⟨r,sq r rQ⟩,⟨u,ωA u (ff.bound_l ru).2⟩,⟨v,ωA v (ff.bound_l rv).2⟩]
@@ -248,7 +249,7 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
   · intro bits
     apply (not_congr rule).mpr
     rintro ⟨a,_,h,reads⟩
-    obtain_dep ⟨_,ap,⟨η,ηp,ηo⟩,qQ,aq,tag,bad⟩ := (guard a).mp h
+    haveₛ⟨_,ap,⟨η,ηp,ηo⟩,qQ,aq,tag,bad⟩ := (guard a).mp h
     have sel : Nr_tag_value_d A k f ts z (a 0) := reads 0
     have xm : Nr_tag_value_d A k f tm (a 4) (a 5) := reads 1
     have rb : Nr_tag_value_d A k f te (a 6) (a 7) := reads 2
@@ -260,7 +261,7 @@ theoremₛ il_height_edge_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, K
     have ix := (readH (a 4) (ref.function.bound_l aq).1 (a 5)).mpr xm
     have xq := owned aq ix
     have xw : M.mem (a 5) ω := by
-      obtain_dep ⟨_,_,r⟩ := xm
+      haveₛ⟨_,_,r⟩ := xm
       exact (ff.bound_l r).2
     exact bad ((nr_edge_eq_l ext ref ff g readR xw (e 20).property (oe ▸ tag) rb).trans
       ((iso.member (a 5) (iso.function.bound_l xq).1 (e 20).val (iso.function.bound_l slot).1

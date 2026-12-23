@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Descriptive.RealPair.Finite
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
 import YesMetaZFC.SetTheory.Descriptive.Borel.Universe
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Borel 集的解析表示
 
@@ -26,24 +27,24 @@ theoremₛ dg_closed_l (hZF : M.Models ZF) {ω B A J} (hB : Baire_d I ω B)
   letₛ D := ⟪t ∈ B | ∃ y ∈ B, Rp_d(J, y, y, t)⟫ using I
   obtainₛ U from cm_exists_l (ZF.modelsKP hZF) B D
   refine ⟨D, U, hD, hU, ⟨fun t ht => ((hU t).mp ht).1, fun t ht => ?_⟩⟩
-  obtain_dep ⟨htB, htD⟩ := (hU t).mp ht
-  obtain_dep ⟨x, y, hx, hy, hp⟩ := rp_decode_l I hZF hJ ((hB.2 t).mp htB)
+  haveₛ⟨htB, htD⟩ := (hU t).mp ht
+  haveₛ⟨x, y, hx, hy, hp⟩ := rp_decode_l I hZF hJ ((hB.2 t).mp htB)
   have hxy : x ≠ y := by
     intro e
     subst y
     exact htD ((hD t).mpr ⟨htB, x, (hB.2 x).mpr hx, hp⟩)
-  obtain_dep ⟨i, a, b, hi, hia, hib, hab⟩ := ds_differ_l I hZF.1 hx hy hxy
-  obtain_dep ⟨v, _, hv⟩ := np_total_l I hJ (hx.output_mem_of_pairMember hia) (hy.output_mem_of_pairMember hib)
+  haveₛ⟨i, a, b, hi, hia, hib, hab⟩ := ds_differ_l I hZF.1 hx hy hxy
+  haveₛ⟨v, _, hv⟩ := np_total_l I hJ (hx.output_mem_of_pairMember hia) (hy.output_mem_of_pairMember hib)
   have hiv := (hp.2 i v).mpr ⟨a, b, hia, hib, hv⟩
-  obtain_dep ⟨n, hn, hnω⟩ := hB.1.1.2 i hi
-  obtain_dep ⟨s, hs, hr, _⟩ := ds_prefix_l I hZF hB.1 ((hB.2 t).mp htB) hnω
+  haveₛ⟨n, hn, hnω⟩ := hB.1.1.2 i hi
+  haveₛ⟨s, hs, hr, _⟩ := ds_prefix_l I hZF hB.1 ((hB.2 t).mp htB) hnω
   refine ⟨s, (hA s).mpr ⟨n, hnω, hs⟩, (ds_restrict_iff_l I hs ((hB.2 t).mp htB).1).mp hr, fun u hu hsu => ?_⟩
   apply (hU u).mpr
   refine ⟨hu, fun huD => ?_⟩
-  obtain_dep ⟨_, w, hw, hwu⟩ := (hD u).mp huD
-  obtain_dep ⟨p, hpc, hps⟩ := (hr.2 i v).mpr ⟨hn.predecessor_mem, hiv⟩
-  obtain_dep ⟨c, d, hic, hid, hcd⟩ := (hwu.2 i v).mp ⟨p, hpc, hsu p hps⟩
-  obtain_dep ⟨ha, hb⟩ := np_injective_l I hJ hv hcd
+  haveₛ⟨_, w, hw, hwu⟩ := (hD u).mp huD
+  haveₛ⟨p, hpc, hps⟩ := (hr.2 i v).mpr ⟨hn.predecessor_mem, hiv⟩
+  haveₛ⟨c, d, hic, hid, hcd⟩ := (hwu.2 i v).mp ⟨p, hpc, hsu p hps⟩
+  haveₛ⟨ha, hb⟩ := np_injective_l I hJ hv hcd
   exact hab (ha.trans ((((hB.2 w).mp hw).1.2 i c d hic hid).trans hb.symm))
 
 theoremₛ dg_prefix_graph_l (hZF) ..
@@ -52,35 +53,35 @@ theoremₛ dg_prefix_graph_l (hZF) ..
   obtainₛ (point) H, hH, he := ⟪s ∈ A ↦ t ∈ A | Rp_d(J, s, s, t)⟫ using I
   case value =>
     intro s hs
-    obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
-    obtain_dep ⟨t, _, ht⟩ := rp_exists_l I hZF hJ hs hs
+    haveₛ⟨n, hn, hs⟩ := (hA s).mp hs
+    haveₛ⟨t, _, ht⟩ := rp_exists_l I hZF hJ hs hs
     exact ⟨t, (hA t).mpr ⟨n, hn, by balance [rp_type_l]⟩, ht, fun u hu => rp_unique_l I hZF.1 ht hu⟩
   balance via []
 
 theoremₛ dg_borel_l (hZF) {ω B A J K} (hB hA) (ha : M.CardinalLessOrEqual I A ω) (hJ)
     (hK : Borel_d I ω A A B K) : ∃ R, Borel_d I ω A A B R ∧
       ∀ z, M.mem z R ↔ ∃ x, M.mem x K ∧ Rp_d I J x x z := by
-  obtain_dep ⟨c, hc, hK⟩ := hK
-  obtain_dep ⟨H, hH, map⟩ := dg_prefix_graph_l I hZF hA hJ
-  obtain_dep ⟨d, hd, val⟩ := bcode_relabel_l I hZF hH hc
+  haveₛ⟨c, hc, hK⟩ := hK
+  haveₛ⟨H, hH, map⟩ := dg_prefix_graph_l I hZF hA hJ
+  haveₛ⟨d, hd, val⟩ := bcode_relabel_l I hZF hH hc
   have value {x z} (h : Rp_d I J x x z) : Bsat_d I ω A A d z ↔ Bsat_d I ω A A c x := by
     apply val x z
     intro s t hs ht
-    obtain_dep ⟨_, _, hs⟩ := (hA s).mp hs
+    haveₛ⟨_, _, hs⟩ := (hA s).mp hs
     exact (rp_subset_l I hJ hs hs ((map s t).mp ht).2 h).trans ⟨And.left, fun h => ⟨h, h⟩⟩
-  obtain_dep ⟨D, U, hD, hU, ho⟩ := dg_closed_l I hZF hB hA hJ
-  obtain_dep ⟨T, _, _, ht⟩ := tree_of_closed_l (ZF.modelsKP hZF) (fun x hx => ((hD x).mp hx).1) hU ho
-  obtain_dep ⟨q, hq, eqn⟩ := tree_body_borel_l I hZF hB.1 hA ha ht
-  obtain_dep ⟨e, he, ev⟩ := bcode_inter_l I hZF hB.1 hA hd hq
-  obtain_dep ⟨R, hR, _⟩ := bden_exists_unique_l I hZF ω A A B e
+  haveₛ⟨D, U, hD, hU, ho⟩ := dg_closed_l I hZF hB hA hJ
+  haveₛ⟨T, _, _, ht⟩ := tree_of_closed_l (ZF.modelsKP hZF) (fun x hx => ((hD x).mp hx).1) hU ho
+  haveₛ⟨q, hq, eqn⟩ := tree_body_borel_l I hZF hB.1 hA ha ht
+  haveₛ⟨e, he, ev⟩ := bcode_inter_l I hZF hB.1 hA hd hq
+  haveₛ⟨R, hR, _⟩ := bden_exists_unique_l I hZF ω A A B e
   refine ⟨R, ⟨e, he, hR⟩, fun z => ⟨?_, ?_⟩⟩
   · intro hz
-    obtain_dep ⟨hzB, hz⟩ := (hR z).mp hz
-    obtain_dep ⟨hdz, hqz⟩ := (ev z).mp hz
-    obtain_dep ⟨_, x, hxB, hp⟩ := (hD z).mp ((eqn z).mpr ⟨hzB, hqz⟩)
+    haveₛ⟨hzB, hz⟩ := (hR z).mp hz
+    haveₛ⟨hdz, hqz⟩ := (ev z).mp hz
+    haveₛ⟨_, x, hxB, hp⟩ := (hD z).mp ((eqn z).mpr ⟨hzB, hqz⟩)
     exact ⟨x, (hK x).mpr ⟨hxB, (value hp).mp hdz⟩, hp⟩
   · rintro ⟨x, hx, hp⟩
-    obtain_dep ⟨hxB, hcx⟩ := (hK x).mp hx
+    haveₛ⟨hxB, hcx⟩ := (hK x).mp hx
     have hxF := (hB.2 x).mp hxB
     have hzB := (hB.2 z).mpr (fillₛ rp_type_l via [])
     have hzD := (hD z).mpr ⟨hzB, x, hxB, hp⟩
@@ -89,15 +90,15 @@ theoremₛ dg_borel_l (hZF) {ω B A J K} (hB hA) (ha : M.CardinalLessOrEqual I A
 /-- 每个 Borel 集及其相对补都解析，故 Borel ⊆ Δ¹₁ 的关键包含实际成立。 -/
 theoremₛ borel_an_l (hZF) .. (hB hA ha hJ hK) : An_d I ω A B J K := by
   have hKB : M.MemberSubset K B := hK.elim fun c h => fun x hx => ((h.2 x).mp hx).1
-  obtain_dep ⟨R, hr, image⟩ := fillₛ dg_borel_l via []
+  haveₛ⟨R, hr, image⟩ := dg_borel_l via []
   apply (an_proj_l I).mpr
   refine ⟨R, hr, fun x => ⟨?_, ?_⟩⟩
   · intro hx
     have hxf := (hB.2 x).mp (hKB x hx)
-    obtain_dep ⟨z, hz, hp⟩ := fillₛ rp_exists_l via []
+    haveₛ⟨z, hz, hp⟩ := rp_exists_l via []
     exact_pack ⟨hKB x hx, x, z, hKB x hx, (hB.2 z).mpr hz, hp, (image z).mpr ⟨x, hx, hp⟩⟩
   · rintro ⟨hxB, y, z, hyB, _, hp, hzR⟩
-    obtain_dep ⟨u, hu, hdiag⟩ := (image z).mp hzR
+    haveₛ⟨u, hu, hdiag⟩ := (image z).mp hzR
     have huf := (hB.2 u).mp (hKB u hu)
     have eqn := rp_injective_l I hZF.1 hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hyB) huf huf hp hdiag
     exact eqn.1.symm ▸ hu
@@ -119,30 +120,30 @@ theoremₛ an_closed_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
     An_d I ω A B J K ↔ ∃ D, Cl_d A B D ∧ Pr_d I B J D K := by
   constructor
   · intro h
-    obtain_dep ⟨R, hr, hK⟩ := (an_proj_l I).mp h
-    obtain_dep ⟨C, hc, hR⟩ := fillₛ borel_closed_proj_l via []
-    obtain_dep ⟨D, hd, eqn⟩ := fillₛ ac_closed_l via []
+    haveₛ⟨R, hr, hK⟩ := (an_proj_l I).mp h
+    haveₛ⟨C, hc, hR⟩ := borel_closed_proj_l via []
+    haveₛ⟨D, hd, eqn⟩ := ac_closed_l via []
     refine ⟨D, hd, fun x => ⟨?_, ?_⟩⟩
     · intro hx
-      obtain_dep ⟨hxB, y, r, hyB, hrB, hxy, hrR⟩ := (hK x).mp hx
-      obtain_dep ⟨_, w, q, hwB, hqB, hrw, hqC⟩ := (hR r).mp hrR
+      haveₛ⟨hxB, y, r, hyB, hrB, hxy, hrR⟩ := (hK x).mp hx
+      haveₛ⟨_, w, q, hwB, hqB, hrw, hqC⟩ := (hR r).mp hrR
       have hxf := (hB.2 x).mp hxB
       have hyf := (hB.2 y).mp hyB
       have hwf := (hB.2 w).mp hwB
-      obtain_dep ⟨u, huf, hyw⟩ := rp_exists_l I hZF hJ hyf hwf
-      obtain_dep ⟨p, hpf, hxu⟩ := rp_exists_l I hZF hJ hxf huf
+      haveₛ⟨u, huf, hyw⟩ := rp_exists_l I hZF hJ hyf hwf
+      haveₛ⟨p, hpf, hxu⟩ := rp_exists_l I hZF hJ hxf huf
       exact_pack ⟨hxB, u, p, (hB.2 u).mpr huf, (hB.2 p).mpr hpf, hxu,
         (eqn p).mpr ⟨(hB.2 p).mpr hpf, q, hqB,
           ⟨x, y, w, u, r, hxf, hyf, hwf, huf, (hB.2 r).mp hrB, hyw, hxu, hxy, hrw⟩, hqC⟩⟩
     · rintro ⟨hxB, u, p, huB, _, hxu, hpD⟩
-      obtain_dep ⟨_, q, hqB, ⟨x', y, w, u', v, hxf, hyf, hwf, huf, hvf, _, hp, hxy, hvw⟩, hqC⟩ := (eqn p).mp hpD
-      obtain_dep ⟨ex, eu⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x).mp hxB) ((hB.2 u).mp huB) hxf huf hxu hp
+      haveₛ⟨_, q, hqB, ⟨x', y, w, u', v, hxf, hyf, hwf, huf, hvf, _, hp, hxy, hvw⟩, hqC⟩ := (eqn p).mp hpD
+      haveₛ⟨ex, eu⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x).mp hxB) ((hB.2 u).mp huB) hxf huf hxu hp
       subst x' u'
       have hvB := (hB.2 v).mpr hvf
       have hvR := (hR v).mpr ⟨hvB, w, q, (hB.2 w).mpr hwf, hqB, hvw, hqC⟩
       exact (hK x).mpr ⟨hxB, y, v, (hB.2 y).mpr hyf, hvB, hxy, hvR⟩
   · rintro ⟨D, hd, hk⟩
-    obtain_dep ⟨T, _, ht⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hd
+    haveₛ⟨T, _, ht⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hd
     exact (an_proj_l I).mpr ⟨D, tree_body_borel_l I hZF hB.1 hA ha ht, hk⟩
 
 set_predicate Atree_d / atree_m (A B J T K) in M using I :=
@@ -160,8 +161,8 @@ theoremₛ an_tree_iff_l (hZF) {ω A B J K} (hB hA ha hJ) :
 theoremₛ an_normal_l (hZF) {ω A B J K} (hB hA ha hJ)
     (h : An_d I ω A B J K) : ∃ T C, Ktree_d A C T ∧ Atree_d I A B J T K ∧
       (∀ s, M.mem s T → ∃ t, M.mem t T ∧ Step_d I ω s t) ∧ ∀ U, Ktree_d A C U → U = T := by
-  obtain_dep ⟨C, hc, hk⟩ := (an_closed_l I hZF hB hA ha hJ).mp h
-  obtain_dep ⟨T, ht, htree, hb, hu⟩ := closed_ktree_l (ZF.modelsKP hZF) hc
+  haveₛ⟨C, hc, hk⟩ := (an_closed_l I hZF hB hA ha hJ).mp h
+  haveₛ⟨T, ht, htree, hb, hu⟩ := closed_ktree_l (ZF.modelsKP hZF) hc
   exact_pack ⟨T, C, ht, ⟨htree, C, hb, hk⟩, ktree_pruned_l I hZF hB hA hc.1 ht, hu⟩
 
 /-- 实数对在树中形成分支：每个内部长度都有对应的成对前缀节点。 -/
@@ -176,24 +177,24 @@ theoremₛ tpath_branch_l (hZF) {ω A J T x y p} (hω : M.IsOmega ω)
   haveₛ hpf := rp_type_l via []
   refine (tree_branch_l I hZF hω hA hpf).trans ⟨?_, ?_⟩
   · intro h n hn
-    obtain_dep ⟨r, hrT, hr⟩ := h n hn
+    haveₛ⟨r, hrT, hr⟩ := h n hn
     have hrf := hr.isSetFunctionFromTo hpf (hω.transitive (ZF.modelsKP hZF) n hn)
-    obtain_dep ⟨s, t, hs, ht, hst⟩ := rp_decode_l I hZF hJ hrf
+    haveₛ⟨s, t, hs, ht, hst⟩ := rp_decode_l I hZF hJ hrf
     balance via [(rp_subset_l I hJ hs ht hst hp).mp ((ds_restrict_iff_l I hrf hpf.1).mp hr)]
   · intro h n hn
-    obtain_dep ⟨s, t, r, hs, ht, hsx, hty, hst, hrT⟩ := h n hn
+    haveₛ⟨s, t, r, hs, ht, hsx, hty, hst, hrT⟩ := h n hn
     exact ⟨r, hrT, (ds_restrict_iff_l I (rp_type_l I hZF hJ hs ht hst) hpf.1).mpr
       ((rp_subset_l I hJ hs ht hst hp).mpr ⟨hsx, hty⟩)⟩
 
 theoremₛ atree_mem_l (hZF) {ω A B J T K} (hB hA hJ) (h : Atree_d I A B J T K) (x : M.Domain) :
     M.mem x K ↔ M.mem x B ∧ ∃ y, M.mem y B ∧ Tpath_d I ω J T x y := by
-  obtain_dep ⟨_, C, hc, hk⟩ := h
+  haveₛ⟨_, C, hc, hk⟩ := h
   constructor
   · intro hx
-    obtain_dep ⟨hxB, y, p, hyB, _, hp, hpC⟩ := (hk x).mp hx
+    haveₛ⟨hxB, y, p, hyB, _, hp, hpC⟩ := (hk x).mp hx
     exact ⟨hxB, y, hyB, (tpath_branch_l I hZF hB.1 hA hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hyB) hp).mp ((hc p).mp hpC).2⟩
   · rintro ⟨hxB, y, hyB, ht⟩
-    obtain_dep ⟨p, hpF, hp⟩ := rp_exists_l I hZF hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hyB)
+    haveₛ⟨p, hpF, hp⟩ := rp_exists_l I hZF hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hyB)
     have hpB := (hB.2 p).mpr hpF
     exact (hk x).mpr ⟨hxB, y, p, hyB, hpB, hp, (hc p).mpr ⟨hpB,
       (tpath_branch_l I hZF hB.1 hA hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hyB) hp).mpr ht⟩⟩
@@ -204,11 +205,11 @@ theoremₛ an_prefix_iff_l (hZF) {ω A B J K} (hB hA ha hJ) :
       M.mem x K ↔ M.mem x B ∧ ∃ y, M.mem y B ∧ Tpath_d I ω J T x y := by
   constructor
   · intro h
-    obtain_dep ⟨T, ht⟩ := (an_tree_iff_l I hZF hB hA ha hJ).mp h
+    haveₛ⟨T, ht⟩ := (an_tree_iff_l I hZF hB hA ha hJ).mp h
     exact ⟨T, ht.1, by balance [atree_mem_l]⟩
   · rintro ⟨T, ht, hk⟩
-    obtain_dep ⟨C, hc⟩ := tree_body_exists_l (ZF.modelsKP hZF) A B T
-    obtain_dep ⟨L, hl⟩ := pr_exists_l I hZF B J C
+    haveₛ⟨C, hc⟩ := tree_body_exists_l (ZF.modelsKP hZF) A B T
+    haveₛ⟨L, hl⟩ := pr_exists_l I hZF B J C
     have hL : Atree_d I A B J T L := ⟨ht, C, hc, hl⟩
     have e := hZF.1.eq_of_same_members L K (fun x => (atree_mem_l I hZF hB hA hJ hL x).trans (hk x).symm)
     exact (an_tree_iff_l I hZF hB hA ha hJ).mpr ⟨T, e ▸ hL⟩
@@ -233,18 +234,18 @@ set_predicate Stn_d / stn_m (ω J T U r) in M using I :=
 
 theoremₛ cp_prefix_l (hZF : M.Models ZF) {ω A J r q} (hA : Fseq_space_d I ω ω A)
     (hJ : Npair_d I ω J) (hr : M.mem r A) (hq : Cp_d I ω J q) (hrq : M.MemberSubset r q) : Cp_d I ω J r := by
-  obtain_dep ⟨a, b, s, t, v, hq, ha, hb⟩ := hq
-  obtain_dep ⟨c, d, hp⟩ := fp_decode_l I hZF hA hJ hr
-  obtain_dep ⟨x, y, hx⟩ := fp_decode_l I hZF hA hJ (fp_type_l I hZF hA hJ hp).2.1
-  obtain_dep ⟨z, w, hz⟩ := fp_decode_l I hZF hA hJ (fp_type_l I hZF hA hJ hp).2.2
-  obtain_dep ⟨n, _, hrf⟩ := (hA r).mp hr
+  haveₛ⟨a, b, s, t, v, hq, ha, hb⟩ := hq
+  haveₛ⟨c, d, hp⟩ := fp_decode_l I hZF hA hJ hr
+  haveₛ⟨x, y, hx⟩ := fp_decode_l I hZF hA hJ (fp_type_l I hZF hA hJ hp).2.1
+  haveₛ⟨z, w, hz⟩ := fp_decode_l I hZF hA hJ (fp_type_l I hZF hA hJ hp).2.2
+  haveₛ⟨n, _, hrf⟩ := (hA r).mp hr
   haveₛ hc := fp_at_l via []
   have hxf := (fp_at_l I hZF hJ hx hc.1).1
   have hzf := (fp_at_l I hZF hJ hz hc.2.1).1
   have inc := (fp_sub_l I hJ hp hq).mp hrq
   have hxs := ((fp_sub_l I hJ hx ha).mp inc.1).1
   have hzs := ((fp_sub_l I hJ hz hb).mp inc.2).1
-  obtain_dep ⟨_, _, hsf, _, _⟩ := ha
+  haveₛ⟨_, _, hsf, _, _⟩ := ha
   have e := ((ds_restrict_iff_l I hxf hsf.1).mpr hxs).eq hZF.1 ((ds_restrict_iff_l I hzf hsf.1).mpr hzs)
   exact_pack ⟨c, d, x, y, w, hp, hx, e.symm ▸ hz⟩
 
@@ -252,8 +253,8 @@ theoremₛ stn_tree_l (hZF) {ω A J T U X} (hA hJ) (hT : Tree_d A T) (hU : Tree_
     (hX : ∀ r, M.mem r X ↔ Stn_d I ω J T U r) : Tree_d A X := by
   refine ⟨fun r hr => ((hX r).mp hr).elim fun a h => h.elim fun b h => (fp_type_l I hZF hA hJ h.1).1, ?_⟩
   intro r hr q hq hqr
-  obtain_dep ⟨a, b, hp, ha, hb⟩ := (hX r).mp hr
-  obtain_dep ⟨c, d, hpair⟩ := fp_decode_l I hZF hA hJ hq
+  haveₛ⟨a, b, hp, ha, hb⟩ := (hX r).mp hr
+  haveₛ⟨c, d, hpair⟩ := fp_decode_l I hZF hA hJ hq
   have inc := (fp_sub_l I hJ hpair hp).mp hqr
   haveₛ ty := fp_type_l via [hpair]
   exact (hX q).mpr ⟨c, d, hpair, hT.2 a ha c ty.2.1 inc.1, hU.2 b hb d ty.2.2 inc.2⟩
@@ -264,18 +265,18 @@ theoremₛ stn_no_branch_l (hZF) {ω A B J T U K L Q} (hB : Baire_d I ω B)
     (hKL : M.IsDisjoint K L) (hQ : ∀ r, M.mem r Q ↔ Stn_d I ω J T U r ∧ Cp_d I ω J r) :
     ∀ f, M.mem f B → ¬ Branch_d A Q f := by
   intro f hf path
-  obtain_dep ⟨a, b, haf, hbf, hp⟩ := rp_decode_l I hZF hJ ((hB.2 f).mp hf)
-  obtain_dep ⟨x, y, hxf, hyf, hx⟩ := rp_decode_l I hZF hJ haf
-  obtain_dep ⟨z, w, hzf, hwf, hz⟩ := rp_decode_l I hZF hJ hbf
+  haveₛ⟨a, b, haf, hbf, hp⟩ := rp_decode_l I hZF hJ ((hB.2 f).mp hf)
+  haveₛ⟨x, y, hxf, hyf, hx⟩ := rp_decode_l I hZF hJ haf
+  haveₛ⟨z, w, hzf, hwf, hz⟩ := rp_decode_l I hZF hJ hbf
   have pref n (hn : M.mem n ω) : ∃ c d s,
       M.IsSetFunctionFromTo I c n ω ∧ M.IsSetFunctionFromTo I d n ω ∧
       M.IsSetFunctionFromTo I s n ω ∧ M.mem c T ∧ M.mem d U ∧
       M.MemberSubset c a ∧ M.MemberSubset d b ∧ M.MemberSubset s x ∧ M.MemberSubset s z := by
-    obtain_dep ⟨r, hrf, hr, _⟩ := ds_prefix_l I hZF hB.1 ((hB.2 f).mp hf) hn
+    haveₛ⟨r, hrf, hr, _⟩ := ds_prefix_l I hZF hB.1 ((hB.2 f).mp hf) hn
     have hq := (hQ r).mp (path r ((hA r).mpr ⟨n, hn, hrf⟩) ((ds_restrict_iff_l I hrf ((hB.2 f).mp hf).1).mp hr))
-    obtain_dep ⟨c, d, s, t, v, hrp, hc, hd⟩ := hq.2
-    obtain_dep ⟨u, v', hruv, hu, hv⟩ := hq.1
-    obtain_dep ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ hruv hrp
+    haveₛ⟨c, d, s, t, v, hrp, hc, hd⟩ := hq.2
+    haveₛ⟨u, v', hruv, hu, hv⟩ := hq.1
+    haveₛ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ hruv hrp
     subst u v'
     haveₛ ht := fp_at_l via []
     haveₛ hst := fp_at_l via [ht.1]
@@ -287,17 +288,17 @@ theoremₛ stn_no_branch_l (hZF) {ω A B J T U K L Q} (hB : Baire_d I ω B)
   have eqn : x = z := by
     apply Classical.byContradiction
     intro ne
-    obtain_dep ⟨i, c, d, hi, hc, hd, hcd⟩ := ds_differ_l I hZF.1 hxf hzf ne
-    obtain_dep ⟨n, hn, hnω⟩ := hB.1.1.2 i hi
-    obtain_dep ⟨_, _, s, _, _, hs, _, _, _, _, hsx, hsz⟩ := pref n hnω
+    haveₛ⟨i, c, d, hi, hc, hd, hcd⟩ := ds_differ_l I hZF.1 hxf hzf ne
+    haveₛ⟨n, hn, hnω⟩ := hB.1.1.2 i hi
+    haveₛ⟨_, _, s, _, _, hs, _, _, _, _, hsx, hsz⟩ := pref n hnω
     chaseₛ [hs, hn.predecessor_mem] at i as ⟨v, _, hv⟩
     have lift {F} (h : M.MemberSubset s F) : M.PairMember I i v F := hv.elim fun p hp => ⟨p, hp.1, h p hp.2⟩
     exact hcd ((hxf.1.2 i c v hc (lift hsx)).trans (hzf.1.2 i v d (lift hsz) hd))
   have haT : Branch_d A T a := (tree_branch_l I hZF hB.1 hA haf).mpr (fun n hn => by
-    obtain_dep ⟨c, _, _, hc, _, _, hcT, _, hca, _⟩ := pref n hn
+    haveₛ⟨c, _, _, hc, _, _, hcT, _, hca, _⟩ := pref n hn
     exact ⟨c, hcT, (ds_restrict_iff_l I hc haf.1).mpr hca⟩)
   have hbU : Branch_d A U b := (tree_branch_l I hZF hB.1 hA hbf).mpr (fun n hn => by
-    obtain_dep ⟨_, d, _, _, hd, _, _, hdU, _, hdb, _⟩ := pref n hn
+    haveₛ⟨_, d, _, _, hd, _, _, hdU, _, hdb, _⟩ := pref n hn
     exact ⟨d, hdU, (ds_restrict_iff_l I hd hbf.1).mpr hdb⟩)
   have left := (atree_mem_l I hZF hB hA hJ hT x).mpr ⟨(hB.2 x).mpr hxf, y, (hB.2 y).mpr hyf,
     by balance [Iff.mp, tpath_branch_l, hB.1]⟩
@@ -320,17 +321,17 @@ theoremₛ separation_relation_l (hZF) {ω A B J T U K L} (hB hA) (ha : M.Cardin
   have qt : Tree_d A Q := ⟨fun r hr => xt.1 r ((hX r).mpr ((hQ r).mp hr).1), fun r hr q hq hqr =>
     (hQ q).mpr ⟨(hX q).mp (xt.2 r ((hX r).mpr ((hQ r).mp hr).1) q hq hqr),
       by balance [cp_prefix_l, ((hQ r).mp hr).2]⟩⟩
-  obtain_dep ⟨S, hs⟩ := tree_edges_l I hZF ω Q
+  haveₛ⟨S, hs⟩ := tree_edges_l I hZF ω Q
   haveₛ wf := tree_wf_of_no_branch_l via [stn_no_branch_l I hZF hB hA hJ hT hU hKL hQ]
   obtainₛ R, _rel, er := ⟪q, r ∈ X | Cp_d(ω, J, r) ∧ Step_d(ω, r, q)⟫ using (kp_pair_l (ZF.modelsKP hZF))
   refine ⟨X, R, hX, ?_, er⟩
   intro V hVX ⟨r, hr⟩
   by_cases terminal : ∃ q, M.mem q V ∧ ¬ Cp_d I ω J q
-  · obtain_dep ⟨q, hq, hn⟩ := terminal
+  · haveₛ⟨q, hq, hn⟩ := terminal
     exact ⟨q, hq, fun r _ h => hn ((er r q).mp h).2.2.1⟩
   · have sub q (hq : M.mem q V) : M.mem q Q := (hQ q).mpr ⟨(hX q).mp (hVX q hq),
       Classical.byContradiction (fun hn => terminal ⟨q, hq, hn⟩)⟩
-    obtain_dep ⟨q, hq, hmin⟩ := wf V sub ⟨r, hr⟩
+    haveₛ⟨q, hq, hmin⟩ := wf V sub ⟨r, hr⟩
     exact ⟨q, hq, fun r hr he => hmin r hr ((hs.2 q r).mpr ⟨sub q hq, sub r hr, ((er r q).mp he).2.2.2⟩)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -351,8 +352,8 @@ set_predicate Sr_d / sr_m (ω J U E G b a c) in M using I :=
 
 theoremₛ sr_unique_l (hE : Extensional M) {ω J U E G b a c d}
     (h : Sr_d I ω J U E G b a c) (k : Sr_d I ω J U E G b a d) : c = d := by
-  obtain_dep ⟨H, hh, he, hc⟩ := h
-  obtain_dep ⟨F, hf, fe, hd⟩ := k
+  haveₛ⟨H, hh, he, hc⟩ := h
+  haveₛ⟨F, hf, fe, hd⟩ := k
   have e := hf.eq_of_pairMember_iff hE hh (fun i c => (fe i c).trans (he i c).symm)
   subst F
   balance [binf_unique_l]
@@ -367,8 +368,8 @@ set_predicate Sm_d / sm_m (ω J T U E G a b c) in M using I :=
 
 theoremₛ sm_unique_l (hE) {ω J T U E G a b c d}
     (h : Sm_d I ω J T U E G a b c) (k : Sm_d I ω J T U E G a b d) : c = d := by
-  obtain_dep ⟨H, hh, he, hc⟩ := h
-  obtain_dep ⟨F, hf, fe, hd⟩ := k
+  haveₛ⟨H, hh, he, hc⟩ := h
+  haveₛ⟨F, hf, fe, hd⟩ := k
   have e := hf.eq_of_pairMember_iff hE hh (fun i c => (fe i c).trans (he i c).symm)
   subst F
   balance [bsup_unique_l]
@@ -383,18 +384,18 @@ theoremₛ sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega �
   let ρ : Env M 7 := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push U).push E).push G).push b).push a
   let φ : BinarySchema 7 := { code := closedₛ se_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hp i d : φ.denote ρ i d ↔ Se_d I ω J U E G b a i d := readₛ se_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
-  obtain_dep ⟨H, hf, pair⟩ := bf_defined_l I hZF φ ρ (by
+  haveₛ⟨H, hf, pair⟩ := bf_defined_l I hZF φ ρ (by
     intro i c d hc hd
-    obtain_dep ⟨v, q, _, _, ⟨_, _, _, _, hq⟩, hi, hc⟩ := (hp i c).mp hc
-    obtain_dep ⟨w, r, _, _, ⟨_, _, _, _, hr⟩, hj, hd⟩ := (hp i d).mp hd
+    haveₛ⟨v, q, _, _, ⟨_, _, _, _, hq⟩, hi, hc⟩ := (hp i c).mp hc
+    haveₛ⟨w, r, _, _, ⟨_, _, _, _, hr⟩, hj, hd⟩ := (hp i d).mp hd
     have e := he.2 w v i hj hi
     subst w
     exact hG.2 q c d hc (rp_unique_l I hZF.1 hr hq ▸ hd)) (by
     intro i d hd
-    obtain_dep ⟨v, q, hv, hs, hq, hi, hd⟩ := (hp i d).mp hd
+    haveₛ⟨v, q, hv, hs, hq, hi, hd⟩ := (hp i d).mp hd
     exact ⟨he.1.output_mem_of_pairMember hi, by balance [bound]⟩)
   have ep i d := (pair i d).trans (hp i d)
-  obtain_dep ⟨c, hc, hf', cv⟩ := binf_exists_l I hZF hω hA hf
+  haveₛ⟨c, hc, hf', cv⟩ := binf_exists_l I hZF hω hA hf
   refine ⟨c, ⟨H, hf.1.1, ep, hc⟩, hf', fun x => (cv x).trans ⟨?_, ?_⟩⟩
   · intro hall v q d hv hs hq hd
     chaseₛ [he] at v as ⟨i, _, hi⟩
@@ -413,24 +414,24 @@ theoremₛ sm_exists_l (hZF) {ω A J T U E G a b} (hω hA he hG)
   let φ : BinarySchema 8 := { code := closedₛ so_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hp i d : φ.denote ρ i d ↔ So_d I ω J T U E G a b i d := readₛ so_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _ _
   have row u (hu : M.mem u T) (hs : Step_d I ω a u) := sr_exists_l I hZF hω hA he hG hU (bound u · · · hu hs)
-  obtain_dep ⟨H, hf, pair⟩ := bf_defined_l I hZF φ ρ (by
+  haveₛ⟨H, hf, pair⟩ := bf_defined_l I hZF φ ρ (by
     intro i c d hc hd
-    obtain_dep ⟨u, _, _, hi, hc⟩ := (hp i c).mp hc
-    obtain_dep ⟨v, _, _, hj, hd⟩ := (hp i d).mp hd
+    haveₛ⟨u, _, _, hi, hc⟩ := (hp i c).mp hc
+    haveₛ⟨v, _, _, hj, hd⟩ := (hp i d).mp hd
     exact sr_unique_l I hZF.1 hc (he.2 v u i hj hi ▸ hd)) (by
     intro i d hd
-    obtain_dep ⟨u, hu, hs, hi, hd⟩ := (hp i d).mp hd
-    obtain_dep ⟨c, hc, ht, _⟩ := row u hu hs
+    haveₛ⟨u, hu, hs, hi, hd⟩ := (hp i d).mp hd
+    haveₛ⟨c, hc, ht, _⟩ := row u hu hs
     exact ⟨by chaseₛ, sr_unique_l I hZF.1 hc hd ▸ ht⟩)
   have ep i d := (pair i d).trans (hp i d)
-  obtain_dep ⟨c, hc, hf', cv⟩ := bsup_exists_l I hZF hω hA hf
+  haveₛ⟨c, hc, hf', cv⟩ := bsup_exists_l I hZF hω hA hf
   refine ⟨c, ⟨H, hf.1.1, ep, hc⟩, hf', fun x => (cv x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨i, d, hd, hx⟩
-    obtain_dep ⟨u, hu, hs, _, hd⟩ := (ep i d).mp hd
-    obtain_dep ⟨e, he, _, ev⟩ := row u hu hs
+    haveₛ⟨u, hu, hs, _, hd⟩ := (ep i d).mp hd
+    haveₛ⟨e, he, _, ev⟩ := row u hu hs
     exact ⟨u, hu, hs, (ev x).mp (sr_unique_l I hZF.1 hd he ▸ hx)⟩
   · rintro ⟨u, hu, hs, hx⟩
-    obtain_dep ⟨d, hd, _, dv⟩ := row u hu hs
+    haveₛ⟨d, hd, _, dv⟩ := row u hu hs
     chaseₛ [he] at u as ⟨i, _, hi⟩
     exact ⟨i, d, (ep i d).mpr ⟨u, hu, hs, hi, hd⟩, (dv x).mpr hx⟩
 
@@ -472,8 +473,8 @@ theoremₛ separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : B
       (∀ r, M.mem r X → ∃ c, M.PairMember I r c G) ∧
       ∀ r c, M.PairMember I r c G → Bcode_d I ω A A c ∧ Sc_d I ω J T U E G r c := by
   classical
-  obtain_dep ⟨X, R, hX, hw, hR⟩ := fillₛ separation_relation_l via []
-  obtain_dep ⟨E, he⟩ := ha
+  haveₛ⟨X, R, hX, hw, hR⟩ := separation_relation_l via []
+  haveₛ⟨E, he⟩ := ha
   obtainₛ C from bcode_universe_l I hZF ω A A
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push T).push U).push E
   let φ : BinarySchema 6 := { code := closedₛ sc_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -486,23 +487,23 @@ theoremₛ separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : B
   have total r G (hr : M.mem r X) (hg : M.IsSetFunction I G)
       (ready : ∀ q, M.mem q X → Rd_entry_d q r R → ∃ d, M.mem d C ∧ M.PairMember I q d G) :
       ∃ c, M.mem c C ∧ φ.denote (ρ.push G) r c := by
-    obtain_dep ⟨a, b, pr, ha, _⟩ := (hX r).mp hr
+    haveₛ⟨a, b, pr, ha, _⟩ := (hX r).mp hr
     by_cases cp : Cp_d I ω J r
-    · obtain_dep ⟨c, hc, ht, _⟩ := sm_exists_l I hZF hB.1 hA he hg hT.1.1 hU.1.1 (by
+    · haveₛ⟨c, hc, ht, _⟩ := sm_exists_l I hZF hB.1 hA he hg hT.1.1 hU.1.1 (by
         intro u v q d hu su hv sv pq hd
         have edge := child hr cp pr hu su hv sv pq
         chaseₛ)
       exact ⟨c, (hC c).mpr ht, (hp G r c).mpr ⟨a, b, pr, Or.inl ⟨cp, hc⟩⟩⟩
-    · obtain_dep ⟨s, t, ps⟩ := fp_decode_l I hZF hA hJ (hT.1.1 a ha)
+    · haveₛ⟨s, t, ps⟩ := fp_decode_l I hZF hA hJ (hT.1.1 a ha)
       obtainₛ c from bbasic_exists_l I (ZF.modelsKP hZF) s
       exact ⟨c, (hC c).mpr (bbasic_correct_l I hZF hB.1 hA (fp_type_l I hZF hA hJ ps).2.1 hc).1,
         (hp G r c).mpr ⟨a, b, pr, Or.inr ⟨cp, s, t, ps, hc⟩⟩⟩
   have unique r G H c d (hr : M.mem r X) (_ : M.IsSetFunction I G) (_ : M.IsSetFunction I H)
       (eqn : ∀ q e, M.mem q X → Rd_entry_d q r R → (M.PairMember I q e G ↔ M.PairMember I q e H))
       (hc : φ.denote (ρ.push G) r c) (hd : φ.denote (ρ.push H) r d) : c = d := by
-    obtain_dep ⟨a, b, pr, hc⟩ := (hp G r c).mp hc
-    obtain_dep ⟨u, v, pq, hd⟩ := (hp H r d).mp hd
-    obtain_dep ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ pq pr
+    haveₛ⟨a, b, pr, hc⟩ := (hp G r c).mp hc
+    haveₛ⟨u, v, pq, hd⟩ := (hp H r d).mp hd
+    haveₛ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ pq pr
     subst u v
     rcases hc with ⟨cp, hc⟩ | ⟨cp, s, t, ps, hc⟩ <;> rcases hd with ⟨cq, hd⟩ | ⟨cq, x, y, px, hd⟩
     · apply sm_unique_l I hZF.1 hc
@@ -511,7 +512,7 @@ theoremₛ separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : B
     · exact (cq cp).elim
     · exact (cp cq).elim
     · exact bbasic_unique_l I hZF.1 hc ((fp_unique_l I hZF.1 hJ px ps).1 ▸ hd)
-  obtain_dep ⟨G, hg, step⟩ := wf_bounded_recursion_l I (ht := total) (hu := unique) hZF hw
+  haveₛ⟨G, hg, step⟩ := wf_bounded_recursion_l I (ht := total) (hu := unique) hZF hw
   exact_pack ⟨X, R, E, G, hX, hw, hR, he, hg.1, fun r hr => (hg.2.2 r hr).imp fun _ h => h.2,
     fun r c hc => ⟨(hC c).mp (by chaseₛ), (hp G r c).mp (step r c hc)⟩⟩
 
@@ -529,11 +530,11 @@ set_predicate As_d / as_m (A B J T a x) in M using I :=
 theoremₛ as_child_l (hZF : M.Models ZF) {ω A B J T a x} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.mem a A) (h : As_d I A B J T a x) :
     ∃ b, M.mem b T ∧ Step_d I ω a b ∧ As_d I A B J T b x := by
-  obtain_dep ⟨y, p, hy, hp, pair, path, sub⟩ := h
+  haveₛ⟨y, p, hy, hp, pair, path, sub⟩ := h
   have hf := (hB.2 p).mp hp
-  obtain_dep ⟨n, hn, haf⟩ := (hA a).mp ha
-  obtain_dep ⟨m, hm, hmω⟩ := hB.1.1.2 n hn
-  obtain_dep ⟨b, hbf, hb, _⟩ := ds_prefix_l I hZF hB.1 hf hmω
+  haveₛ⟨n, hn, haf⟩ := (hA a).mp ha
+  haveₛ⟨m, hm, hmω⟩ := hB.1.1.2 n hn
+  haveₛ⟨b, hbf, hb, _⟩ := ds_prefix_l I hZF hB.1 hf hmω
   have hbp := (ds_restrict_iff_l I hbf hf.1).mp hb
   have hab := ds_prefix_mono_l I haf hbf.1 ((ds_restrict_iff_l I haf hf.1).mpr sub) hb
     (fun i hi => (hm i).mpr (Or.inl hi))
@@ -542,13 +543,13 @@ theoremₛ as_child_l (hZF : M.Models ZF) {ω A B J T a x} (hB : Baire_d I ω B)
 
 theoremₛ as_prefix_l {ω A B J T a s t x} (hJ : Npair_d I ω J) (h : Fp_d I ω J a s t)
     (ha : As_d I A B J T a x) : M.MemberSubset s x := by
-  obtain_dep ⟨_, _, hs, ht, hp⟩ := h
-  obtain_dep ⟨_, _, _, _, pair, _, sub⟩ := ha
+  haveₛ⟨_, _, hs, ht, hp⟩ := h
+  haveₛ⟨_, _, _, _, pair, _, sub⟩ := ha
   exact ((rp_subset_l I hJ hs ht hp pair).mp sub).1
 
 theoremₛ as_root_l {A B J T K z} (h : Atree_d I A B J T K) (hz : ∀ p, ¬ M.mem p z) (x : M.Domain) :
     M.mem x K ↔ M.mem x B ∧ As_d I A B J T z x := by
-  obtain_dep ⟨_, C, hc, hk⟩ := h
+  haveₛ⟨_, C, hc, hk⟩ := h
   exact (hk x).trans (and_congr_right fun _ => ⟨fun ⟨y, p, hy, hp, pair, hpc⟩ =>
     ⟨y, p, hy, hp, pair, ((hc p).mp hpc).2, fun p hp => (hz p hp).elim⟩,
     fun ⟨y, p, hy, hp, pair, path, _⟩ => ⟨y, p, hy, hp, pair, (hc p).mpr ⟨hp, path⟩⟩⟩)
@@ -562,7 +563,7 @@ theoremₛ separation_code_l (hZF) {ω A B J T U K L} (hB hA) (ha : M.CardinalLe
     ∃ c, Bcode_d I ω A A c ∧ (∀ x, M.mem x K → Bsat_d I ω A A c x) ∧
       ∀ x, M.mem x L → ¬ Bsat_d I ω A A c x := by
   classical
-  obtain_dep ⟨X, R, E, G, hX, hw, er, he, hg, total, step⟩ := fillₛ separation_recursion_l via []
+  haveₛ⟨X, R, E, G, hX, hw, er, he, hg, total, step⟩ := separation_recursion_l via []
   let ρ : Env M 7 := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B).push J).push T).push U).push G
   let φ : UnarySchema 7 := { code := closedₛ .forallE (.forallE (.forallE (.imp
     (fp_m (𝒞 := 𝒞) (.bound 10) (.bound 7) (.bound 3) (.bound 2) (.bound 1)) (.imp
@@ -573,49 +574,49 @@ theoremₛ separation_code_l (hZF) {ω A B J T U K L} (hB hA) (ha : M.CardinalLe
       fp_sat_l I hZF.1, Formula.satisfies_orderedPairMem_iff I, bsep_sat_l I hZF.1]; rfl
   have all := wf_rel_ind_l hZF hw φ ρ (fun r hr ih => (hp r).mpr (by
     intro a b c pr hc x hx
-    obtain_dep ⟨u, v, pr', hu, hv⟩ := (hX r).mp hr
-    obtain_dep ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ pr' pr
+    haveₛ⟨u, v, pr', hu, hv⟩ := (hX r).mp hr
+    haveₛ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ pr' pr
     subst u v
-    obtain_dep ⟨u, v, pr', sc⟩ := (step r c hc).2
-    obtain_dep ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ pr' pr
+    haveₛ⟨u, v, pr', sc⟩ := (step r c hc).2
+    haveₛ⟨eu, ev⟩ := fp_unique_l I hZF.1 hJ pr' pr
     subst u v
     rcases sc with ⟨cp, sc⟩ | ⟨cp, s, t, ps, sc⟩
     · have child {u v q} (hu : M.mem u T) (su : Step_d I ω a u) (hv : M.mem v U)
           (sv : Step_d I ω b v) (pq : Fp_d I ω J q u v) : M.mem q X ∧ Rd_entry_d q r R := by
         have hq := (hX q).mpr ⟨u, v, pq, hu, hv⟩
         exact ⟨hq, (er q r).mpr ⟨hq, hr, cp, (fp_step_l I hZF hB.1 hJ pr pq).mpr ⟨su, sv⟩⟩⟩
-      obtain_dep ⟨d, hd, _, dv⟩ := sm_exists_l I hZF hB.1 hA he hg hT.1.1 hU.1.1
+      haveₛ⟨d, hd, _, dv⟩ := sm_exists_l I hZF hB.1 hA he hg hT.1.1 hU.1.1
         (fun _ _ _ d _ _ _ _ _ hd => (step _ d hd).1)
       have cv x := (sm_unique_l I hZF.1 hd sc ▸ dv) x
       constructor
       · intro ax
-        obtain_dep ⟨u, hu', su, ux⟩ := fillₛ as_child_l via [hT.1.1 a hu]
+        haveₛ⟨u, hu', su, ux⟩ := as_child_l via [hT.1.1 a hu]
         apply (cv x).mpr
         refine ⟨u, hu', su, fun v q d hv sv pq hd => ?_⟩
         haveₛ edge := child via []
         exact ((hp q).mp (ih q edge.1 edge.2) u v d pq hd x hx).1 ux
       · intro bx cx
-        obtain_dep ⟨u, hu', su, ux⟩ := (cv x).mp cx
-        obtain_dep ⟨v, hv', sv, vx⟩ := fillₛ as_child_l via [hU.1.1 b hv]
-        obtain_dep ⟨q, pq, _⟩ := fillₛ fp_child_l via [hB.1, hT.1.1 u hu', hU.1.1 v hv']
+        haveₛ⟨u, hu', su, ux⟩ := (cv x).mp cx
+        haveₛ⟨v, hv', sv, vx⟩ := as_child_l via [hU.1.1 b hv]
+        haveₛ⟨q, pq, _⟩ := fp_child_l via [hB.1, hT.1.1 u hu', hU.1.1 v hv']
         haveₛ edge := child via []
-        obtain_dep ⟨d, hd⟩ := total q edge.1
+        haveₛ⟨d, hd⟩ := total q edge.1
         exact ((hp q).mp (ih q edge.1 edge.2) u v d pq hd x hx).2 vx (fillₛ ux via [])
     · have cv := (bbasic_correct_l I hZF hB.1 hA (fp_type_l I hZF hA hJ ps).2.1 sc).2
       refine ⟨fun ax => (cv x).mpr (as_prefix_l I hJ ps ax), fun bx cx => ?_⟩
-      obtain_dep ⟨v, w, pv⟩ := fp_decode_l I hZF hA hJ (hU.1.1 b hv)
-      obtain_dep ⟨n, hn, haf, hbf, hrp⟩ := pr
+      haveₛ⟨v, w, pv⟩ := fp_decode_l I hZF hA hJ (hU.1.1 b hv)
+      haveₛ⟨n, hn, haf, hbf, hrp⟩ := pr
       have hs := (fp_at_l I hZF hJ ps haf).1
       have hvf := (fp_at_l I hZF hJ pv hbf).1
       have e := ((ds_restrict_iff_l I hs ((hB.2 x).mp hx).1).mpr ((cv x).mp cx)).eq hZF.1
         ((ds_restrict_iff_l I hvf ((hB.2 x).mp hx).1).mpr (as_prefix_l I hJ pv bx))
       exact cp ⟨a, b, s, t, w, ⟨n, hn, haf, hbf, hrp⟩, ps, e.symm ▸ pv⟩))
-  obtain_dep ⟨z, hz, hzω⟩ := hB.1.1.1
+  haveₛ⟨z, hz, hzω⟩ := hB.1.1.1
   have hzA := (hA z).mpr ⟨z, hzω, ds_empty_fun_l I hz⟩
   have empty_sub (p : M.Domain) : M.MemberSubset z p := fun q hq => (hz q hq).elim
   have absent {T K} (ht : Atree_d I A B J T K) (hn : ¬ M.mem z T) : ∀ x, ¬ M.mem x K := by
     intro x hx
-    obtain_dep ⟨_, _, p, _, _, _, path, _⟩ := (as_root_l I ht hz x).mp hx
+    haveₛ⟨_, _, p, _, _, _, path, _⟩ := (as_root_l I ht hz x).mp hx
     balance [hn, path, empty_sub]
   by_cases ht : M.mem z T
   · by_cases hu : M.mem z U
@@ -629,7 +630,7 @@ theoremₛ separation_code_l (hZF) {ω A B J T U K L} (hB hA) (ha : M.CardinalLe
     · obtainₛ c from bbasic_exists_l I (ZF.modelsKP hZF) z
       have val := bbasic_correct_l I hZF hB.1 hA hzA hc
       exact ⟨c, val.1, fun x _ => (val.2 x).mpr (empty_sub x), fun x hx => (absent hU hu x hx).elim⟩
-  · obtain_dep ⟨c, hc, cv⟩ := bcode_empty_l I hZF (S := A) hB.1 hA
+  · haveₛ⟨c, hc, cv⟩ := bcode_empty_l I hZF (S := A) hB.1 hA
     exact ⟨c, hc, fun x hx => (absent hT ht x hx).elim, fun x _ => cv x⟩
 
 /-- 分离结论返回模型中的实际集合及其 Borel 码。 -/
@@ -638,8 +639,8 @@ theoremₛ an_separation_l (hZF) {ω A B J K L} (hB hA ha hJ)
     ∃ C, Borel_d I ω A A B C ∧ M.MemberSubset K C ∧ M.IsDisjoint C L := by
   obtainₛ T from (an_tree_iff_l I hZF hB hA ha hJ).mp hK
   obtainₛ U from (an_tree_iff_l I hZF hB hA ha hJ).mp hL
-  obtain_dep ⟨c, hc, hk, hl⟩ := fillₛ separation_code_l via []
-  obtain_dep ⟨C, hC, _⟩ := bden_exists_unique_l I hZF ω A A B c
+  haveₛ⟨c, hc, hk, hl⟩ := separation_code_l via []
+  haveₛ⟨C, hC, _⟩ := bden_exists_unique_l I hZF ω A A B c
   have bound x (hx : M.mem x K) := ((an_proj_l I).mp hK).elim fun _ h => ((h.2 x).mp hx).1
   exact ⟨C, ⟨c, hc, hC⟩, fun x hx => (hC x).mpr ⟨bound x hx, hk x hx⟩,
     fun x ⟨hx, hy⟩ => hl x hy ((hC x).mp hx).2⟩
@@ -657,12 +658,12 @@ theoremₛ suslin_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
     Borel_d I ω A A B K ↔ An_d I ω A B J K ∧ Coan_d I ω A B J K := by
   constructor
   · intro hk
-    obtain_dep ⟨L, hl, hb⟩ := borel_compl_l I hZF hB.1 hA hk
+    haveₛ⟨L, hl, hb⟩ := borel_compl_l I hZF hB.1 hA hk
     have sub : M.MemberSubset K B := hk.elim fun _ h => fun x hx => ((h.2 x).mp hx).1
     exact ⟨by balance [borel_an_l] ,
       L, by balance [borel_an_l] , cm_symm_l sub hl⟩
   · rintro ⟨hk, L, hl, hc⟩
-    obtain_dep ⟨C, hb, sub, disj⟩ := an_separation_l I hZF hB hA ha hJ hk hl
+    haveₛ⟨C, hb, sub, disj⟩ := an_separation_l I hZF hB hA ha hJ hk hl
       (fun x ⟨hx, hy⟩ => ((hc x).mp hx).2 hy)
     have cb : M.MemberSubset C B := hb.elim fun _ h => fun x hx => ((h.2 x).mp hx).1
     have e := hZF.1.eq_of_same_members C K (fun x => ⟨fun hx => (hc x).mpr

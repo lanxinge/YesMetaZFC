@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.FlatPairing.Tag
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.CumulativeFunction
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Pair
 /-! # 原平坦有序对约定的实际解释
@@ -46,12 +47,12 @@ theoremₛ fp_pair_exists_l (hKP : M.Models KP) {ω} (hω : M.IsInductive ω) (x
     let φ : Delta0BinarySchema 1 := { code := closedₛ fp_tag0_m b (.bound 2) (.bound 1) .newest, delta0 := deltaₛ fp_tag0_delta_l .. }
     let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
     have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_tag_d b ω a z := readₛ fp_tag0_sat_l hKP.1 _ _ _ _ _ hω
-    obtain_dep ⟨Y, spec⟩ := KP.d0_image_l hKP φ ρ X
+    haveₛ⟨Y, spec⟩ := KP.d0_image_l hKP φ ρ X
       (fun a _ => (fp_tag_exists_l hKP hω b a).imp fun z hz => (sat a z).mpr hz)
       (fun _ _ z w hz hw => ((sat _ z).mp hz).unique_l hKP.1 ((sat _ w).mp hw))
     exact ⟨Y, fun z => (spec z).trans (exists_congr fun a => and_congr_right fun _ => sat a z)⟩
-  obtain_dep ⟨X, hx⟩ := image false x
-  obtain_dep ⟨Y, hy⟩ := image true y
+  haveₛ⟨X, hx⟩ := image false x
+  haveₛ⟨Y, hy⟩ := image true y
   letₛ p := ⟪X ∪ Y⟫
   exact ⟨p, fun z => (hp z).trans (or_congr (hx z) (hy z))⟩
 
@@ -67,15 +68,15 @@ theoremₛ fp_pair0_sat_l (hKP) {d} (ρ ω x y p)
   · rintro ⟨bound, left, right⟩ z
     refine ⟨bound z, ?_⟩
     rintro (⟨a, ha, tag⟩ | ⟨b, hb, tag⟩)
-    · obtain_dep ⟨z', hz', tag'⟩ := left a ha
+    · haveₛ⟨z', hz', tag'⟩ := left a ha
       exact tag'.unique_l hKP.1 tag ▸ hz'
-    · obtain_dep ⟨z', hz', tag'⟩ := right b hb
+    · haveₛ⟨z', hz', tag'⟩ := right b hb
       exact tag'.unique_l hKP.1 tag ▸ hz'
   · intro pair
     refine ⟨fun z => (pair z).mp, fun a ha => ?_, fun b hb => ?_⟩
-    · obtain_dep ⟨z, tag⟩ := fp_tag_exists_l hKP hω false a
+    · haveₛ⟨z, tag⟩ := fp_tag_exists_l hKP hω false a
       exact ⟨z, (pair z).mpr (Or.inl ⟨a, ha, tag⟩), tag⟩
-    · obtain_dep ⟨z, tag⟩ := fp_tag_exists_l hKP hω true b
+    · haveₛ⟨z, tag⟩ := fp_tag_exists_l hKP hω true b
       exact ⟨z, (pair z).mpr (Or.inr ⟨b, hb, tag⟩), tag⟩
 
 theoremₛ Fp_pair_d.injective_l (hKP) {ω x y u v p}
@@ -91,7 +92,7 @@ theoremₛ Fp_pair_d.injective_l (hKP) {ω x y u v p}
   have sub (b : Bool) {x y u v : M.Domain} (pair : Fp_pair_d ω x y p) (pair' : Fp_pair_d ω u v p) :
       M.MemberSubset (if b then y else x) (if b then v else u) := by
     intro a ha
-    obtain_dep ⟨z, tag⟩ := fp_tag_exists_l hKP hω b a
+    haveₛ⟨z, tag⟩ := fp_tag_exists_l hKP hω b a
     refine_balance [recover]
     apply (pair z).mpr
     cases b
@@ -119,8 +120,8 @@ noncomputable def fp_interpretation_l (hM : M.Models KPi) : FlatPairing.conventi
   Codes := Fp_d
   realizes := fp_code_sat_l (KPi.models_iff_l.mp hM).1.1
   total x y := by
-    obtain_dep ⟨ω, hω, _⟩ := KPi.exists_omega_l hM
-    obtain_dep ⟨p, hp⟩ := fp_pair_exists_l (KPi.models_iff_l.mp hM).1 hω.1 x y
+    haveₛ⟨ω, hω, _⟩ := KPi.exists_omega_l hM
+    haveₛ⟨p, hp⟩ := fp_pair_exists_l (KPi.models_iff_l.mp hM).1 hω.1 x y
     exact ⟨p, ω, hω, hp⟩
   unique := by
     rintro p q x y ⟨ω, hω, hp⟩ ⟨Ω, hΩ, hq⟩
@@ -161,7 +162,7 @@ private theoremₛ fp_omega_le_l {ω α} (hω : M.IsOmega ω) (hα : M.IsOrdinal
 /-- 输入属于 Vν 时，标签的每个成员仍属于 Vν。 -/
 theoremₛ Fp_tag_d.subset_rank_l {b} {ω ν V x y} (hω)
     (hV : V_d I ν V) (hx : M.mem x V) (h : Fp_tag_d b ω x y) : M.MemberSubset y V := by
-  obtain_dep ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV x).mp hx
+  haveₛ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV x).mp hx
   intro z hz
   rcases (h z).mp hz with ⟨_, empty⟩ | ⟨a, ha, shift⟩
   · exact (ZF.v_unfold_l I hZF hV z).mpr ⟨α, W, hα, hW, fun t ht => (empty t ht).elim⟩
@@ -176,9 +177,9 @@ theoremₛ Fp_tag_d.subset_rank_l {b} {ω ν V x y} (hω)
 /-- 任意无限秩层都对两类标签封闭，包括 Vω 和后继秩层。 -/
 theoremₛ Fp_tag_d.rank_mem_l .. (hω hV) (hων : M.MemberSubset ω ν) (hx h) : M.mem y V := by
   classical
-  obtain_dep ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV x).mp hx
+  haveₛ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV x).mp hx
   by_cases finite : M.mem α ω
-  · obtain_dep ⟨β, succ, hβω⟩ := hω.1.2 α finite
+  · haveₛ⟨β, succ, hβω⟩ := hω.1.2 α finite
     obtainₛ T from ZF.v_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) β hβω)
     have hxT := (ZF.v_unfold_l I hZF hT x).mpr ⟨α, W, succ.predecessor_mem, hW, bound⟩
     exact (ZF.v_unfold_l I hZF hV y).mpr ⟨β, T, hων β hβω, hT, h.subset_rank_l I hZF hω hT hxT⟩
@@ -186,7 +187,7 @@ theoremₛ Fp_tag_d.rank_mem_l .. (hω hV) (hων : M.MemberSubset ω ν) (hx h)
     apply (ZF.v_unfold_l I hZF hV y).mpr
     refine ⟨α, W, hα, hW, fun z hz => ?_⟩
     rcases (h z).mp hz with ⟨_, empty⟩ | ⟨a, ha, shift⟩
-    · obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    · haveₛ⟨e, he, heω⟩ := hω.1.1
       have hzω := hZF.1.eq_of_same_members e z (fun t => iff_of_false (he t) (empty t)) ▸ heω
       balance [ZF.v_ordinal_mem_l, hωα]
     · have natural := shift.natural_l hZF.1 hω.1
@@ -198,18 +199,18 @@ theoremₛ Fp_tag_d.rank_mem_l .. (hω hV) (hων : M.MemberSubset ω ν) (hx h)
 theoremₛ Fp_pair_d.rank_mem_l {ω ν V x y p} (hω hV hων hx) (hy : M.mem y V)
     (h : Fp_pair_d ω x y p) : M.mem p V := by
   classical
-  obtain_dep ⟨R, hR, hxR, hyR⟩ := v_joint_bound_l I hV hx hy
-  obtain_dep ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV R).mp hR
+  haveₛ⟨R, hR, hxR, hyR⟩ := v_joint_bound_l I hV hx hy
+  haveₛ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV R).mp hR
   have tags : ∃ β T, M.mem β ν ∧ V_d I β T ∧
       ∀ b a z, M.mem a W → Fp_tag_d b ω a z → M.mem z T := by
     by_cases finite : M.mem α ω
-    · obtain_dep ⟨β, succ, hβω⟩ := hω.1.2 α finite
+    · haveₛ⟨β, succ, hβω⟩ := hω.1.2 α finite
       obtainₛ T from ZF.v_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) β hβω)
       exact ⟨β, T, hων β hβω, hT, fun _ _ z ha tag => (ZF.v_unfold_l I hZF hT z).mpr
         ⟨α, W, succ.predecessor_mem, hW, tag.subset_rank_l I hZF hω hW ha⟩⟩
     · exact ⟨α, W, hα, hW, fun _ _ _ ha tag =>
         tag.rank_mem_l I hZF hω hW (fp_omega_le_l hZF hω (v_ordinal_l I hW) finite) ha⟩
-  obtain_dep ⟨β, T, hβ, hT, tags⟩ := tags
+  haveₛ⟨β, T, hβ, hT, tags⟩ := tags
   apply (ZF.v_unfold_l I hZF hV p).mpr
   refine ⟨β, T, hβ, hT, fun z hz => ?_⟩
   rcases (h z).mp hz with ⟨a, ha, tag⟩ | ⟨a, ha, tag⟩
@@ -225,18 +226,18 @@ theoremₛ fp_rank_pair_l .. (hω hV hων hx hy) :
 /-- 标签的反解不提高秩，亦适用于有限秩层。 -/
 theoremₛ Fp_tag_d.inverse_rank_l {b} {ω ν V x y} (hω : M.IsInductive ω)
     (hV hy h) : M.mem x V := by
-  obtain_dep ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV y).mp hy
+  haveₛ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV y).mp hy
   refine (ZF.v_unfold_l I hZF hV x).mpr ⟨α, W, hα, hW, fun a ha => ?_⟩
-  obtain_dep ⟨z, shift⟩ := fp_shift_exists_l hω a
+  haveₛ⟨z, shift⟩ := fp_shift_exists_l hω a
   exact shift.mem_l (v_transitive_l I hW) (bound z ((h z).mpr (Or.inr ⟨a, ha, shift⟩)))
 
 /-- 已属于秩层的平坦对，其两个坐标也实际属于该层。 -/
 theoremₛ Fp_pair_d.inverse_rank_l {ω ν V x y p} (hω : M.IsInductive ω)
     (hV) (hp : M.mem p V) (h) : M.mem x V ∧ M.mem y V := by
-  obtain_dep ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV p).mp hp
+  haveₛ⟨α, W, hα, hW, bound⟩ := (ZF.v_unfold_l I hZF hV p).mp hp
   have sub (b : Bool) : M.MemberSubset (if b then y else x) W := by
     intro a ha
-    obtain_dep ⟨z, tag⟩ := fp_tag_exists_l (ZF.modelsKP hZF) hω b a
+    haveₛ⟨z, tag⟩ := fp_tag_exists_l (ZF.modelsKP hZF) hω b a
     apply tag.inverse_rank_l I hZF hω hW (bound z ?_)
     apply (h z).mpr
     cases b

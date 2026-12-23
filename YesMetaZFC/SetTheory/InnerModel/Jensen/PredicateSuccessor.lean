@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaCondensation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaComposition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 后继 Jensen 层的有限生成与凝聚
 
@@ -55,7 +56,7 @@ private theoremₛ pr_micro_sound_l (h) ..
     (hs hc) (ρ x y)
     (tx : M.TransitiveSet (x.eval ρ).val) (sat : Formula.satisfies ρ (pr_micro_m x y)) :
     Ra_micro_d A (x.eval ρ).val (y.eval ρ).val := by
-  obtain_dep ⟨S,V,B,hs',hv,hb,hy⟩ := (pr_micro_cert_l I h hs hc ρ x y).mp sat
+  haveₛ⟨S,V,B,hs',hv,hb,hy⟩ := (pr_micro_cert_l I h hs hc ρ x y).mp sat
   exact ⟨S.val,V.val,hs',hv,(ra_extend_trace_l h (ra_succ_trans_l h.1 tx hs') hb).mpr hy⟩
 
 private theoremₛ pr_micro_sat_l (h) ..
@@ -181,9 +182,9 @@ private theoremₛ pr_generated_sat_l (h) ..
 private theoremₛ ra_generated_sound_l (Z : M.Models ZF) {ω A X Y t k P F}
     (hw : M.IsOmega ω) (tx) (hy : Ja_step_d A X Y)
     (hr : Ra_route_d X t k P F) (hs : Ra_route_steps_d A k P F) : M.mem t Y := by
-  obtain_dep ⟨Q, G, hg, zero, succ, _, _, union⟩ := ja_step_finite_l Z hw tx hy
-  obtain_dep ⟨e, _, he, hX⟩ := hr.2.2.2.1
-  obtain_dep ⟨i, _, U, _, hU, htU⟩ := hr.2.2.2.2
+  haveₛ⟨Q, G, hg, zero, succ, _, _, union⟩ := ja_step_finite_l Z hw tx hy
+  haveₛ⟨e, _, he, hX⟩ := hr.2.2.2.1
+  haveₛ⟨i, _, U, _, hU, htU⟩ := hr.2.2.2.2
   exact (union t).mpr ⟨i, U, ra_finite_agree_l Z hw hr.1 hr.2.1 ⟨e, he, hX⟩ hs hg zero succ i U hU, htU⟩
 
 private theoremₛ ra_generated_in_l (Z) {ω A X Y t}
@@ -191,17 +192,17 @@ private theoremₛ ra_generated_in_l (Z) {ω A X Y t}
     ∃ k F P, M.mem k Y ∧ M.mem F Y ∧ M.mem P Y ∧ Ra_route_d X t k P F ∧ Ra_route_steps_d A k P F := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨Q, G, hg, zero, succ, inside, loc, union⟩ := ja_step_finite_l Z hw tx hy
-  obtain_dep ⟨i, U, hU, htU⟩ := (union t).mp ht
+  haveₛ⟨Q, G, hg, zero, succ, inside, loc, union⟩ := ja_step_finite_l Z hw tx hy
+  haveₛ⟨i, U, hU, htU⟩ := (union t).mp ht
   have iω := hg.input_mem_of_pairMember hU
-  obtain_dep ⟨k, hk, hkω⟩ := hw.1.2 i iω
-  obtain_dep ⟨hkY, F, hFY, hf⟩ := loc k hkω
-  obtain_dep ⟨P, hPY, hp⟩ := (ja_step_spec_l K hy).1.1.exists_l h .range hFY hFY hFY
+  haveₛ⟨k, hk, hkω⟩ := hw.1.2 i iω
+  haveₛ⟨hkY, F, hFY, hf⟩ := loc k hkω
+  haveₛ⟨P, hPY, hp⟩ := (ja_step_spec_l K hy).1.1.exists_l h .range hFY hFY hFY
   have fn := (fn0_of_function_l h (hf.isSetFunctionFromTo hg ((hw.isOrdinal h).transitive k hkω))).retarget_l
     (fun j V hv => (hp V).mpr ⟨j, hv⟩)
-  obtain_dep ⟨ω', hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω', hw', nat⟩ := KPi.exists_omega_l K
   have e := h.1.eq_of_same_members ω ω' (fun t => ⟨hw.2 ω' hw'.1 t, hw'.2 ω hw.1 t⟩)
-  obtain_dep ⟨z, hz, _⟩ := hw.1.1
+  haveₛ⟨z, hz, _⟩ := hw.1.1
   have zk : M.mem z k := by
     rcases KP.ordinal_trichotomy_l h (Structure.IsOrdinal.of_no_members hz) ((hw.isOrdinal h).mem iω) with eq | hi | hi
     · exact eq ▸ hk.predecessor_mem
@@ -252,7 +253,7 @@ theoremₛ spred_successor_condensation_l (Z) {ω A B C D a b j}
   haveₛ target := ja_successor_l via []
   have cd := (ja_step_spec_l K target).1
   haveₛ cc := spred_rud_closed_l via []
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   obtainₛ x from hs.1.2.1
   obtainₛ y from ht.1.2.1
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
@@ -261,8 +262,8 @@ theoremₛ spred_successor_condensation_l (Z) {ω A B C D a b j}
     (show pr_successor_m.FreeClosed from ⟨pr_level_closed_l _ rfl, pr_generated_closed_l _ _ rfl rfl⟩)
     ρ η (fun i => i.elim0)
   have top := (pr_successor_sat_l I Z hw ht td cd η).mpr ⟨U, ⟨b, ob, hu⟩, target⟩
-  obtain_dep ⟨V, ⟨i, oi, hv⟩, step⟩ := (pr_successor_sat_l I Z hw hs hc cc ρ).mp (eq.mpr top)
-  obtain_dep ⟨s, os, hsi⟩ := KP.ordinal_successor_l h oi
+  haveₛ⟨V, ⟨i, oi, hv⟩, step⟩ := (pr_successor_sat_l I Z hw hs hc cc ρ).mp (eq.mpr top)
+  haveₛ⟨s, os, hsi⟩ := KP.ordinal_successor_l h oi
   obtainₛ W from ja_value_exists_l K A s
   have e := ja_step_unique_l K (ja_successor_l K oi hsi hv hW) step
   exact ⟨s, i, os, hsi, e ▸ hW⟩

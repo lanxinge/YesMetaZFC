@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverAmenability
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 派生测度在 K 中 κ 小族上的可数交
 
@@ -31,12 +32,12 @@ private theoremₛ Dj_lift_d.common_l {γ R S} (gk : M.mem γ κ)
     code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have hk := dj_core_ordinal_l Z (ω := ω) κ h.limit.1
-  obtain_dep ⟨D, dk, sep⟩ := hk.sep_l Z hw φ ρ (by rowₛ)
+  haveₛ⟨D, dk, sep⟩ := hk.sep_l Z hw φ ρ (by rowₛ)
   have read i : M.mem i D ↔ M.mem i κ ∧ Rd_entry_d i κ S :=
     (sep i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have da := agree D dk (.inl (fun i hi => ((read i).mp hi).1))
   have m := h.toLr_map_d
-  obtain_dep ⟨E, de⟩ := m.value_l (h.subLevel D da)
+  haveₛ⟨E, de⟩ := m.value_l (h.subLevel D da)
   let ψ := dj_meet_m (.newest : Term 4) (.bound 1) (.bound 2) (.bound 3)
   let ξ (T W a : M.Domain) : Env M 4 := ⟨Fin.cases γ (Fin.cases T (Fin.cases W (fun _ => a))), fun _ => a⟩
   have sat T W a : Formula.satisfies (ξ T W a) ψ ↔ Dj_meet_d γ T W a := dj_meet_sat_l Z.1 ..
@@ -45,7 +46,7 @@ private theoremₛ Dj_lift_d.common_l {γ R S} (gk : M.mem γ κ)
     (by rowₛ [h.fixed γ gk, de, rs, h.move])
   have top : Dj_meet_d γ E S δ := ⟨κ, h.upper, fun i ig ie =>
     ((read i).mp ((m.mem_l Z hw (h.fixed i (h.limit.1.transitive γ gk i ig)) de).mpr ie)).2⟩
-  obtain_dep ⟨x, xk, hit⟩ := (sat D R κ).mp (law.mpr ((sat E S δ).mpr top))
+  haveₛ⟨x, xk, hit⟩ := (sat D R κ).mp (law.mpr ((sat E S δ).mpr top))
   exact ⟨x, xk, fun i ig ii => hit i ig ((read i).mpr ⟨h.limit.1.transitive γ gk i ig, ii⟩)⟩
 
 include sq in
@@ -53,15 +54,15 @@ theoremₛ Dj_lift_d.family_meet_l {T V F} (wide : Lr_wide_d ω κ)
     (u : Ed_filter_d I j κ κ U) (tk : Dj_small_d k ω κ T) (vu : M.MemberSubset V U)
     (fn : Fn0_d ω V F) (cover : ∀ i x, Rd_entry_d i x F → M.mem x T) :
     ∃ y, M.mem y κ ∧ ∀ i x, Rd_entry_d i x F → M.mem y x := by
-  obtain_dep ⟨ht, f, hf, fi⟩ := tk
-  obtain_dep ⟨R, rk, rq, row⟩ := fillₛ dj_matrix_l via [h.limit.1]
+  haveₛ⟨ht, f, hf, fi⟩ := tk
+  haveₛ⟨R, rk, rq, row⟩ := dj_matrix_l via [h.limit.1]
   have ra := agree R rk (.inr rq)
   have m := h.toLr_map_d
-  obtain_dep ⟨S, rs⟩ := m.value_l (h.subLevel R ra)
+  haveₛ⟨S, rs⟩ := m.value_l (h.subLevel R ra)
   have ft : Fn0_d ω T F := fn.retarget_l cover
   obtainₛ g, gf, comp := ⟪f ∘ F⟫ via (fn0_function_l k ft), fi.1
-  obtain_dep ⟨γ, gk, bound⟩ := wide g (fn0_of_function_l k gf)
-  obtain_dep ⟨y, yk, hit⟩ := fillₛ h.common_l via [h.target R S ra rs]
+  haveₛ⟨γ, gk, bound⟩ := wide g (fn0_of_function_l k gf)
+  haveₛ⟨y, yk, hit⟩ := h.common_l via [h.target R S ra rs]
   refine ⟨y, yk, ?_⟩
   intro i x ix
   have xu := vu x (fn.bound_l ix).2

@@ -61,12 +61,12 @@ theoremₛ real_l (ca : Dj_core_d k ω A) (ta : M.TransitiveSet A) (ka : M.mem �
 
 theoremₛ piece_l (ca ta ka sp raw) : ∃ m, Dj_long_piece_d k ω κ j δ A T m := by
   haveₛ real := s.real_l via []
-  obtain_dep ⟨m,main⟩ := real.principal_map_l Z (fun _ xa => (s.stock_l C hw sp).constant_l Z ca
+  haveₛ⟨m,main⟩ := real.principal_map_l Z (fun _ xa => (s.stock_l C hw sp).constant_l Z ca
     (fun _ h => h) (ca.transitive_l Z xa) xa)
   balance via []
 
 theoremₛ bounded_l (p : Dj_long_piece_d k ω κ j δ A T m) : Dj_bounded_map_d A T m := by
-  obtain_dep ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
+  haveₛ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
   haveₛ r := s.real_l via []
   have choice := (s.stock_l C hw sp).choice_l C ca ta ka
     (fun _ cx xk => s.subsets (s.inject.1.input_mem_of_pairMember s.move) cx xk)

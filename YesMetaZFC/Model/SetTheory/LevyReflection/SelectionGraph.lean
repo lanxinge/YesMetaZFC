@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.LevyReflection.SelectionRequests
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相容关系图的全定义性与指定值域
 
@@ -44,31 +45,31 @@ theoremₛ rt_graph_requests_l (an : M.mem A N) (vn : M.mem V N) (yn : M.mem Y N
   let η : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   have left p x : φ.denote ρ p x ↔ Dpc_left_d V p x := readₛ dpc_left_sat_l (hE := k.1) ..
   have right p y : ψ.denote η p y ↔ Dpc_right_d A p y := readₛ dpc_right_sat_l (hE := k.1) ..
-  obtain_dep ⟨B,bn,first⟩ := rt_requests_l k tr ne l hn an φ ρ (fun _ => vn)
-  obtain_dep ⟨C,cn,second⟩ := rt_requests_l k tr ne l hn yn ψ η (fun _ => an)
+  haveₛ⟨B,bn,first⟩ := rt_requests_l k tr ne l hn an φ ρ (fun _ => vn)
+  haveₛ⟨C,cn,second⟩ := rt_requests_l k tr ne l hn yn ψ η (fun _ => an)
   have cl := rt_rd_closed_l tr ne l k
-  obtain_dep ⟨E,en,sum⟩ := cl.union_l k bn cn
-  obtain_dep ⟨L,ln,add⟩ := cl.union_l k dn en
+  haveₛ⟨E,en,sum⟩ := cl.union_l k bn cn
+  haveₛ⟨L,ln,add⟩ := cl.union_l k dn en
   refine ⟨L,ln,fun S sub => ?_⟩
   rw [dpc_meet_union_l add,dpc_meet_union_l sum,first S sub,second S sub]
   have bound {p x y} (ps : M.mem p S) (tag : KPair_d M p x y) : M.mem x A ∧ M.mem y V := by
-    obtain_dep ⟨u,ua,v,vv,key⟩ := (prod p).mp (sub p ps)
+    haveₛ⟨u,ua,v,vv,key⟩ := (prod p).mp (sub p ps)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag key
     exact ⟨ua,vv⟩
   refine and_congr Iff.rfl (and_congr ⟨?_,?_⟩ ⟨?_,?_⟩)
   · intro meet x xa
-    obtain_dep ⟨p,ps,h⟩ := meet x xa
-    obtain_dep ⟨y,_,tag⟩ := (left p x).mp h
+    haveₛ⟨p,ps,h⟩ := meet x xa
+    haveₛ⟨y,_,tag⟩ := (left p x).mp h
     balance via []
   · intro total x xa
-    obtain_dep ⟨y,p,tag,ps⟩ := total x xa
+    haveₛ⟨y,p,tag,ps⟩ := total x xa
     exact ⟨p,ps,(left p x).mpr ⟨y,(bound ps tag).2,tag⟩⟩
   · intro meet y yy
-    obtain_dep ⟨p,ps,h⟩ := meet y yy
-    obtain_dep ⟨x,_,tag⟩ := (right p y).mp h
+    haveₛ⟨p,ps,h⟩ := meet y yy
+    haveₛ⟨x,_,tag⟩ := (right p y).mp h
     balance via []
   · intro onto y yy
-    obtain_dep ⟨x,p,tag,ps⟩ := onto y yy
+    haveₛ⟨x,p,tag,ps⟩ := onto y yy
     exact ⟨p,ps,(right p y).mpr ⟨x,(bound ps tag).1,tag⟩⟩
 
 end YesMetaZFC.SetTheory

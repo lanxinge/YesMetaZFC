@@ -45,7 +45,7 @@ variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theoremₛ oc_mem_omega_iff_n0 (Z : M.Models ZF) {ω t} (hw : M.IsOmega ω) : M.mem t ω ↔ KP.N0_d t := by
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   exact (hw'.eq_l Z.1 hw) ▸ nat t
 
 private theoremₛ oc_succ_mem_sub (Z : M.Models ZF) {m n i} (on : M.IsOrdinal n)
@@ -65,7 +65,7 @@ private theoremₛ oc_mem_succ_of_not_lt (Z : M.Models ZF) {ω m n x} (ow : M.Is
 theoremₛ Oc_square_d.entry_l {t X η P a b c} (h : Oc_square_d t X η P)
     (ha : M.mem a t) (hb : M.mem b t) : Oc_sq_entry_d X P a b c ↔ Oc_pair_d I a b c := by
   refine ⟨fun e => ((h.codes_l Z a b c).mpr e).1, fun e => ?_⟩
-  obtain_dep ⟨p, hp, tag⟩ := h.2.1.2 a ha b hb
+  haveₛ⟨p, hp, tag⟩ := h.2.1.2 a ha b hb
   chaseₛ [h.2.2.2.1] at p as ⟨d, _, pd⟩
   have eq := oc_pair_unique_l I Z ((h.codes_l Z a b d).mpr ⟨p, hp, tag, pd⟩).1 e
   exact ⟨p, hp, tag, eq ▸ pd⟩
@@ -75,7 +75,7 @@ theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw)
     (h : Oc_nat_seq_d t X η P H s c) :
     Oc_seq_d I ω s c ∧ M.mem c ω := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨ht, sq, n, hnt, m, hmt, sm, fs, fH, ⟨e, _, he, eH⟩, step, b, hbt, bH, cb⟩ := h
+  haveₛ⟨ht, sq, n, hnt, m, hmt, sm, fs, fH, ⟨e, _, he, eH⟩, step, b, hbt, bH, cb⟩ := h
   have tw : M.mem t ω := (oc_mem_omega_iff_n0 Z hw).mpr ht
   have hω := hw.isOrdinal k
   have ot := hω.mem tw
@@ -92,7 +92,7 @@ theoremₛ Oc_nat_seq_d.sound_l {ω t X η P H s c} (hw)
     · subst i
       exact .inr ⟨fun ⟨v, a, u, q, _, _, _, qG, _⟩ => he q ((hG.2 q v).mp qG).1,
         (fromH.1.2 e b e hb eH).symm ▸ he⟩
-    · obtain_dep ⟨q, _, sq', a, ha, b', hb', d, _, as, prev, next, code⟩ :=
+    · haveₛ⟨q, _, sq', a, ha, b', hb', d, _, as, prev, next, code⟩ :=
         step j (oc_succ_mem_sub Z sn sm hi j si.predecessor_mem)
       have eq := sq'.eq Z.1 si; subst q
       have eq := fromH.1.2 i d b next hb; subst d
@@ -117,7 +117,7 @@ theoremₛ oc_range_nat_bound_l {ω n s} (hw hn)
   have fin : Finite_d I ω R := ZF.finite_image_l I Z hw
     ⟨n, hn, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ f
     (fun a ha => ((hr a).mp ha).imp (fun i h => ⟨by chaseₛ, h⟩))
-  obtain_dep ⟨t, tw, inc⟩ := ZF.finite_nat_bound_l I Z hw fin
+  haveₛ⟨t, tw, inc⟩ := ZF.finite_nat_bound_l I Z hw fin
     (fun a ha => ((hr a).mp ha).elim (fun _ => hf.output_mem_of_pairMember))
   exact ⟨t, tw, fun i a h => inc a ((hr a).mpr ⟨i, h⟩)⟩
 
@@ -126,21 +126,21 @@ theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I 
     ∃ t X η P H, M.mem t ω ∧ Oc_nat_seq_d t X η P H s c := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
-  obtain_dep ⟨n', b, _, seq, hb, bc⟩ := hc
-  obtain_dep rfl := hf.2.1.eq Z.1 seq.1.2.2
-  obtain_dep ⟨m, hm, mw⟩ := hw.1.2 n hn
-  obtain_dep ⟨_, H, hist, _⟩ := oc_fold_exists_l I Z hf.1 (ow.mem mw)
+  haveₛ⟨n', b, _, seq, hb, bc⟩ := hc
+  obtain rfl := hf.2.1.eq Z.1 seq.1.2.2
+  haveₛ⟨m, hm, mw⟩ := hw.1.2 n hn
+  haveₛ⟨_, H, hist, _⟩ := oc_fold_exists_l I Z hf.1 (ow.mem mw)
   have hfH : M.IsSetFunctionFromTo I H m ω := ⟨hist.1.2.1, hist.1.2.2, fun i hi => by
-    obtain_dep ⟨b, bH⟩ := (hist.1.2.2 i).mp hi
+    haveₛ⟨b, bH⟩ := (hist.1.2.2 i).mp hi
     exact ⟨b, oc_fold_natural_l I Z hw i (ow.transitive m mw i hi) s b
       ((oc_seq_prefix_l I seq).mono_l I (oc_succ_mem_sub Z (ow.mem hn) hm hi))
       (fun _ _ _ h => by chaseₛ) (hist.recursionValue_of_pairMember hi bH), bH⟩⟩
-  obtain_dep ⟨v, vw, hv⟩ := oc_range_nat_bound_l Z hw hn hf
-  obtain_dep ⟨w, ww, hwH⟩ := oc_range_nat_bound_l Z hw mw hfH
-  obtain_dep ⟨a, hmax⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow vw ww
+  haveₛ⟨v, vw, hv⟩ := oc_range_nat_bound_l Z hw hn hf
+  haveₛ⟨w, ww, hwH⟩ := oc_range_nat_bound_l Z hw mw hfH
+  haveₛ⟨a, hmax⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow vw ww
   have aw := hmax.mem vw ww
-  obtain_dep ⟨d, hbig⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw mw
-  obtain_dep ⟨t, ht, tw⟩ := hw.1.2 d (hbig.mem aw mw)
+  haveₛ⟨d, hbig⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw mw
+  haveₛ⟨t, ht, tw⟩ := hw.1.2 d (hbig.mem aw mw)
   have lift {u x y : M.Domain} (hu : M.mem u x) (hxy : M.mem x y ∨ x = y) (hy : M.mem y ω) :
       M.mem u y := hxy.elim (fun h => (ow.mem hy).transitive x h u hu) (fun h => h ▸ hu)
   have memT {x y} (hx : M.mem x a ∨ x = a) (hy : M.mem y x) : M.mem y t :=
@@ -156,8 +156,8 @@ theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I 
     fn0_of_function_l k ⟨g.1, g.2.1, fun i hi =>
       let ⟨y, _, hy⟩ := g.2.2 i hi; ⟨y, b i y hy, hy⟩⟩
   letₛ X := ⟪t × t⟫ using I with prod
-  obtain_dep ⟨η, P, sq⟩ := oc_square_exists_l Z ot prod
-  obtain_dep ⟨e, he, ew⟩ := hw.1.1
+  haveₛ⟨η, P, sq⟩ := oc_square_exists_l Z ot prod
+  haveₛ⟨e, he, ew⟩ := hw.1.1
   haveₛ em := oc_mem_succ_of_not_lt via [he n]
   chaseₛ [hfH] at e as ⟨z, _, ez⟩
   have eq := Z.1.eq_of_empty_l (oc_fold_zero_l I he (hist.recursionValue_of_pairMember em ez)) he; subst z
@@ -166,14 +166,14 @@ theoremₛ Oc_seq_d.finite_certificate_l {ω n s c} (hw hf hn) (hc : Oc_seq_d I 
   refine ⟨t, X, η, P, H, tw, tn, sq, n, nt, m, mt, hm, fromT hf vT, fromT hfH wT,
     ⟨e, em, he, ez⟩, ?_, b, wT n b nl, nl, (sq.entry_l Z nt (wT n b nl)).mpr bc⟩
   intro i hi
-  obtain_dep ⟨j, sj, jw⟩ := hw.1.2 i (ow.transitive n hn i hi)
+  haveₛ⟨j, sj, jw⟩ := hw.1.2 i (ow.transitive n hn i hi)
   have jm := oc_mem_succ_of_not_lt Z ow hm jw hn fun h => ((sj n).mp h).elim
     (fun hni => KP.mem_irrefl_d k n ((ow.mem hn).transitive i hi n hni))
     (fun eq => KP.mem_irrefl_d k n (Z.1.eq_of_same_members n i eq ▸ hi))
   chaseₛ [hf] at i as ⟨a, aw, ia⟩
   chaseₛ [hfH, ((hm i).mpr (.inl hi))] at i as ⟨u, _, iu⟩
   chaseₛ [hfH] at j as ⟨v, _, jv⟩
-  obtain_dep ⟨u', hu', code⟩ := oc_fold_succ_l I Z hf.1 sj (ow.mem aw) ia
+  haveₛ⟨u', hu', code⟩ := oc_fold_succ_l I Z hf.1 sj (ow.mem aw) ia
     (hist.recursionValue_of_pairMember jm jv)
   have eq := oc_fold_unique_l I Z hf.1 hu' (hist.recursionValue_of_pairMember ((hm i).mpr (.inl hi)) iu); subst u'
   exact ⟨j, jm, sj, a, vT i a ia, u, wT i u iu, v, wT j v jv, ia, iu, jv,

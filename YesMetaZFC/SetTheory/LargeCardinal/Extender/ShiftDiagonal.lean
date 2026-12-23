@@ -30,55 +30,55 @@ private theoremₛ ew_constant_on_delta_l {l} (D x f : Term l) : (ew_constant_on
 
 theoremₛ Ew_raw_d.replace_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     (lx : InnerModel.Ja_value_d A β X) (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
-    (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R U J)
+    (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R U J)
     (pg : M.mem p G) (qy : Rd_entry_d q y J)
     (same : ∀ e, Fn0_d ζ d e → ∃ x, Ew_value_d d ζ p e x ∧ Ew_value_d d ζ q e x) :
     Rd_entry_d p y J := by
-  obtain_dep ⟨v,_,pv⟩ := col.function.2.1 p pg
+  haveₛ⟨v,_,pv⟩ := col.function.2.1 p pg
   have np := (raw.node _).mp pg
   have nq := (raw.node _).mp (col.function.bound_l qy).1
   have eq : Ew_cmp_d true ω d ζ F p q := by
     refine (ew_cmp_iff_l true).mpr (base.all_l Z hw fun e fe x z px qz => ?_)
-    obtain_dep ⟨t,pt,qt⟩ := same e fe
+    haveₛ⟨t,pt,qt⟩ := same e fe
     exact (np.unique_l k fe px pt).trans (nq.unique_l k fe qt qz)
-  exact (raw.equal_l Z hw ob lx dx base col pv qy).mpr eq ▸ pv
+  exact (raw.equal_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col pv qy).mpr eq ▸ pv
 
 theoremₛ Ew_const_d.image_l (hw) (src : Eg_source_d ω d X) (ne : ∃ t, M.mem t d)
     (map : Ra_delta_map_d k X Y π) (dd : Rd_entry_d d d' π)
     (pt : Rd_triple_d p n a f) (nw : M.mem n ω) (ha : Co_inj0_d n ζ a)
     (fu : Rd_entry_d f u π) (px : Ew_const_d d ζ p x) (xy : Rd_entry_d x y π)
     (ht : Fn0_d n d' t) : Rd_entry_d t y u := by
-  obtain_dep ⟨D,E,_,sp,de,sq⟩ := src.spaces_l Z hw map dd nw
+  haveₛ⟨D,E,_,sp,de,sq⟩ := src.spaces_l Z hw map dd nw
   have old : Ew_constant_on_d D x f := by
     intro t td
-    obtain_dep ⟨e,fe,ct⟩ := ew_extend_l Z ne ha ((sp t).mp td)
-    obtain_dep ⟨w,cw,wx⟩ := (Ew_value_d.read_l pt).mp (px e fe)
+    haveₛ⟨e,fe,ct⟩ := ew_extend_l Z ne ha ((sp t).mp td)
+    haveₛ⟨w,cw,wx⟩ := (Ew_value_d.read_l pt).mp (px e fe)
     exact cp0_unique_l Z.1 ha.1 fe cw ct ▸ wx
   have yes : Ew_constant_on_d E y u := by
     transferₛ from old via map.delta using [de,xy,fu,ew_constant_on_delta_l] reading ew_constant_on_sat_l
   exact yes t ((sq t).mpr ht)
 
 theoremₛ Ew_const_d.move_l (hw src ne map dd) (sub : M.MemberSubset δ d')
-    (np : Ew_node_d ω d ζ X p) (m : Ew_move_d ζ ζ' δ π s p q)
+    (np : Eg_word_d ω X d ζ X p) (m : Ew_move_d ζ ζ' δ π s p q)
     (px xy) : Ew_const_d δ ζ' q y := by
-  obtain_dep ⟨n,a,f,b,u,v,pt,qt,ab,fu,read⟩ := m
-  obtain_dep ⟨_,_,_,tag,nw,ha,_⟩ := np
+  haveₛ⟨n,a,f,b,u,v,pt,qt,ab,fu,read⟩ := m
+  haveₛ⟨_,_,_,tag,nw,ha,_⟩ := np
   obtain ⟨rfl,rfl,rfl⟩ := pt.unique_l tag
   intro e fe
-  obtain_dep ⟨t,ct⟩ := cp0_exists_l k ab.1 fe
+  haveₛ⟨t,ct⟩ := cp0_exists_l k ab.1 fe
   exact (Ew_value_d.read_l qt).mpr ⟨t,ct,(read t y).mpr
     ⟨ct.1,(fillₛ px.image_l via [ct.1.mono_target_l sub])⟩⟩
 
-theoremₛ Ew_square_d.diagonal_l (hw src ne map dd sub raw) (out : Ew_raw_d ω δ ζ' Y F' G' R')
+theoremₛ Ew_square_d.diagonal_l (hw src ne map dd sub raw) (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
     (oa : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (dy : M.mem δ Y)
     (target : Ew_source_d k ω δ ζ' Y F') (motion : Ew_motion_d ζ ζ' δ π s G G' L)
     (col) (image : Wc_map_d G' R' V J')
     (sq : Ew_square_d J L J' τ) (old : Ew_diag_d d ζ J j) (new : Ew_diag_d δ ζ' J' j₀)
     (xy) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j₀) : Rd_entry_d u v τ := by
-  obtain_dep ⟨p,pu,px⟩ := old xu
-  obtain_dep ⟨q,qv,qy⟩ := new yv
+  haveₛ⟨p,pu,px⟩ := old xu
+  haveₛ⟨q,qv,qy⟩ := new yv
   have pg := (col.function.bound_l pu).1
-  obtain_dep ⟨r,rg,pr⟩ := motion.1.2.1 p pg
+  haveₛ⟨r,rg,pr⟩ := motion.1.2.1 p pg
   haveₛ ry := px.move_l via [(raw.node p).mp pg, motion.2 pr]
   exact (sq u v).mpr ⟨p,r,pu,pr,out.replace_l Z hw oa ly dy target image rg qv
     (fun e fe => ⟨y,ry e fe,qy e fe⟩)⟩

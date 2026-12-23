@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ideal.Nonstationary
 import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
 import YesMetaZFC.SetTheory.Card.BoundedComparison
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 闭无界滤子的小交与递增取值
 
@@ -28,12 +29,12 @@ theoremₛ oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P}
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       oc_club_sat_l, rd_entry0_sat_l k.1, Formula.satisfies_subset_iff]
     rfl
-  obtain_dep ⟨G, fG, cols⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := δ) (Y := S) (by
+  haveₛ⟨G, fG, cols⟩ := ZFC.uniformize_formula_l I Z φ ρ (X := δ) (Y := S) (by
     intro i hi
     chaseₛ [fn] at i as ⟨A, af, ia⟩
-    obtain_dep ⟨_, C, hC, ca⟩ := (club A).mp af
+    haveₛ⟨_, C, hC, ca⟩ := (club A).mp af
     exact ⟨C, (hS C).mpr hC.1.1, (sat i C).mpr ⟨hC, A, ia, ca⟩⟩)
-  obtain_dep ⟨C, hC, common⟩ := oc_small_inter_club_l I z hw wκ reg dκ (fn0_of_function_l k fG)
+  haveₛ⟨C, hC, common⟩ := oc_small_inter_club_l I z hw wκ reg dκ (fn0_of_function_l k fG)
     fun i B ib => ((sat i B).mp (cols i B ib)).1
   refine ⟨C, hC, fun i A ia x hx => ?_⟩
   chaseₛ [fG.2]
@@ -47,8 +48,8 @@ theoremₛ oc_filter_indexed_inter_l (Z) {ω κ δ A F P}
   let k := ZF.modelsKP z
   let I := kp_pair_l k
   have oκ := reg.isCardinal.1
-  obtain_dep ⟨a, e, ca, he⟩ := ZF.bounded_cardinal_l I z (oκ.mem dκ) small
-  obtain_dep ⟨g, hg⟩ := small
+  haveₛ⟨a, e, ca, he⟩ := ZF.bounded_cardinal_l I z (oκ.mem dκ) small
+  haveₛ⟨g, hg⟩ := small
   obtainₛ f, hf := ⟪g ∘ e⟫ via he.1, hg
   have aκ : M.mem a κ := by
     rcases KP.ordinal_trichotomy_l k ca.1 oκ with rfl | lt | gt
@@ -57,9 +58,9 @@ theoremₛ oc_filter_indexed_inter_l (Z) {ω κ δ A F P}
     · letₛ j := ⟪κ ↪ a⟫ using I via (ca.1.transitive κ gt)
       exact (ZF.cardinal_not_le_member_l I z reg.isCardinal dκ (ZF.exists_compositionInjection z I hj hf)).elim
   obtainₛ Q, hQ, comp := ⟪P ∘ e⟫ via he.1.1, (fn0_function_l k fn)
-  obtain_dep ⟨C, hC, meet⟩ := fillₛ oc_filter_small_inter_l via [fn0_of_function_l k hQ]
+  haveₛ⟨C, hC, meet⟩ := oc_filter_small_inter_l via [fn0_of_function_l k hQ]
   refine ⟨C, hC, fun i B ib => ?_⟩
-  obtain_dep ⟨j, hj, ji⟩ := he.2 i (fn.bound_l ib).1
+  haveₛ⟨j, hj, ji⟩ := he.2 i (fn.bound_l ib).1
   balance [meet]
 
 /-- 正则基数上的 club 有该基数长度的实际递增取值图。 -/
@@ -70,9 +71,9 @@ theoremₛ oc_club_increasing_l (Z : M.Models ZF) {κ C}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have oκ := reg.isCardinal.1
-  obtain_dep ⟨R, a, read, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oκ club.1.1
+  haveₛ⟨R, a, read, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oκ club.1.1
   haveₛ oa := type.isOrdinal via []
-  obtain_dep ⟨g, cl, ran⟩ := type
+  haveₛ⟨g, cl, ran⟩ := type
   have fn : M.IsSetFunctionFromTo I g C a :=
     ⟨cl.1, cl.2.1, fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
   have bij : M.IsSetBijectionFromTo I g C a := ⟨⟨fn, cl.isSetInjective Z I order⟩,
@@ -85,9 +86,9 @@ theoremₛ oc_club_increasing_l (Z : M.Models ZF) {κ C}
     · exact oa.transitive κ lt
     · have er : M.IsRangeOf I C e := fun x =>
         ⟨fun hx => (eb.2 x hx).imp fun _ h => h.2, fun ⟨_, ex⟩ => by chaseₛ⟩
-      obtain_dep ⟨b, bκ, bound⟩ := (reg.range_bounded_of_domain_mem Z I short
+      haveₛ⟨b, bκ, bound⟩ := (reg.range_bounded_of_domain_mem Z I short
         (ef.mono_target_l I club.1.1) er).exists_bound
-      obtain_dep ⟨x, xC, bx⟩ := club.2 b bκ
+      haveₛ⟨x, xC, bx⟩ := club.2 b bκ
       exact ((bound x xC).elim
         (fun eq => KP.mem_irrefl_d k b (eq ▸ bx))
         (fun xb => KP.mem_irrefl_d k x ((oκ.mem (club.1.1 x xC)).transitive b bx x xb))).elim

@@ -27,7 +27,7 @@ variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ 
 structure Ew_section_d (l : M.Models KP) (ω D d b V β X σ ζ F ρ T B G R Y J j : M.Domain) : Prop where
   source : Ew_source_d l ω d ζ X F
   normal : En_source_d ω d ζ X F
-  raw : Ew_raw_d ω d ζ X F G R
+  raw : Ew_raw_d ω d ζ X X F G R
   collapse : Wc_map_d G R Y J
   diagonal : Ew_diag_d d ζ J j
   map : Ra_delta_map_d l X Y j
@@ -50,16 +50,15 @@ theoremₛ Ew_raw_d.section_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F)
     (sup : Ra_image_union_d π b ρ) (union : Ra_image_union_d π V T)
     (base : Ew_source_d k ω d ζ X F) (norm : En_source_d ω d ζ X F)
-    (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J) (diag : Ew_diag_d d ζ J j)
+    (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J) (diag : Ew_diag_d d ζ J j)
     (im : Ra_delta_map_d k X Y j) (co : Ra_cofinal_d Y j)
     (hull : Eg_hull_d ω X j d ζ Y) (trace : Eg_trace_d ω d ζ X j F) :
     Ew_section_d k ω D d b V β X σ ζ F ρ T B G R Y J j := by
-  obtain_dep ⟨move,agree,ρ',T',_,sup',_,_,_,un',_,_,_,_,ends⟩ :=
-    (fillₛ hull.derived_section_l via [col.transitive])
+  haveₛ⟨move,agree,ρ',T',_,sup',_,_,_,un',_,_,_,_,ends⟩ := hull.derived_section_l via [col.transitive]
   obtain rfl := Z.1.eq_of_same_members ρ ρ' fun x => (sup x).trans (sup' x).symm
   obtain rfl := Z.1.eq_of_same_members T T' fun x => (union x).trans (un' x).symm
   have dx := im.inject.1.input_mem_of_pairMember move
-  obtain_dep ⟨A,E,ax,_,lev,el,part⟩ := im.passive_l Z hw cut.ordinal cut.level col.transitive co ⟨d,dx⟩
+  haveₛ⟨A,E,ax,_,lev,el,part⟩ := im.passive_l Z hw cut.ordinal cut.level col.transitive co ⟨d,dx⟩
   have common := union.common_l Z (ja_value_closed_l K lb.1 lv) pass part
     (fun x xv y xy => (agree x xv y).mpr xy)
   exact ⟨base,norm,raw,col,diag,im,co,hull,trace,move,
@@ -80,18 +79,17 @@ theoremₛ eg_closed_section_l (hw) (dc : Dc_d I ω)
   have dv := ((ht d).mp db).1
   have vn := tn _ ((emb.bounded_l k tn tw).inject.1.input_mem_of_pairMember vu)
   haveₛ small := ja_enumerable_l via []
-  obtain_dep ⟨π,S,F,res,_,seq,fam,act⟩ := eg_closed_quotient_l Z hw tn tw cn wn emb dz closed
+  haveₛ⟨π,S,F,res,_,seq,fam,act⟩ := eg_closed_quotient_l Z hw tn tw cn wn emb dz closed
     lines ld.2.1 dc lb.1 lv vn dv small
   obtain ⟨map,pass⟩ := emb.section_l Z tn tw vu res
   have high := (res.2 d ζ).mpr ⟨dv,dz⟩
-  obtain_dep ⟨ρ,T,lr,sup,lt,union⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
+  haveₛ⟨ρ,T,lr,sup,lt,union⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
   have height := sup.height_l Z map pass lb lv ht (fun _ h => h) lr lt union
   have size := sup.local_size_l Z lv ht num map high union lr.1 lt
   refine ⟨π,S,F,ρ,T,res,seq,fam,map,pass,lr,sup,union,lt,height,size,?_⟩
   intro β X cut
   have vx := ja_value_mono_l K cut.above lv cut.level
-  obtain_dep ⟨G,R,Y,J,j,base,norm,raw,_,col,diag,im,co,hull,trace,_,_⟩ :=
-    act cut.ordinal cut.level vx cut.old
+  haveₛ⟨G,R,Y,J,j,base,norm,raw,_,col,diag,im,co,hull,trace,_,_⟩ := act cut.ordinal cut.level vx cut.old
   exact ⟨G,R,Y,J,j,raw.section_l Z hw ld lb lv ht db num cut res map pass high seq fam sup union
     base norm col diag im co hull trace⟩
 

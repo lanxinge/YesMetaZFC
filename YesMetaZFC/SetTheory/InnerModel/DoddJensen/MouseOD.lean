@@ -24,8 +24,8 @@ private set_predicate Dj_od_order_d / dj_od_order_m (q a R) in M using J :=
 include Z in
 theoremₛ Dj_stage_d.od_l (st : Dj_stage_d κ X U) (ox : Od_d X) (ou : Od_d U) :
     ∀ y, M.mem y X → Od_d y := by
-  obtain_dep ⟨_,ob,lx⟩ := st.level
-  obtain_dep ⟨a,R,oa,rep⟩ := ja_order_rep_l Z ob lx
+  haveₛ⟨_,ob,lx⟩ := st.level
+  haveₛ⟨a,R,oa,rep⟩ := ja_order_rep_l Z ob lx
   have wo := (ra_order_coherence_l K oa rep).2.1
   obtainₛ q from (od_code_range_l I Z).mp ou
   let φ : UnarySchema 2 := ⟨closedₛ dj_od_order_m (𝒞 := kpair_convention_l)
@@ -58,11 +58,11 @@ theoremₛ Dj_stage_d.hod_l (st)
     change (∃ a b, Rd_triple_d s a b V) ↔ V = U
     exact ⟨fun ⟨_,_,t⟩ => (rd_triple_injective_l t code).2.2,fun e => e.symm ▸ ⟨κ,X,code⟩⟩
   have all := st.od_l Z ox ou
-  obtain_dep ⟨_,_,lev⟩ := st.level
+  haveₛ⟨_,_,lev⟩ := st.level
   have tr := ja_value_trans_l K lev
   have hx := hod_bounded_l k tr all ox (fun _ h => h)
   haveₛ hu := hod_bounded_l via [k]
-  obtain_dep ⟨p,pu,sp⟩ := code
+  haveₛ⟨p,pu,sp⟩ := code
   exact (hb_ordinal_parameter_l Z st.ordinal).mp (ha_kpair_l Z (ha_ordinal_l Z false κ st.ordinal)
     (ha_kpair_l Z (hb_of_hod_l Z κ hx) (hb_of_hod_l Z κ hu) pu) sp)
 

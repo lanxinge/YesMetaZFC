@@ -28,9 +28,9 @@ theoremₛ selem_kpair_coords_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpr
     apply (BinarySchema.read_open _ _ ρ a b).trans
     exact (kpair_sat_l L (smem_ext_l I hS.source hT hH hZF.1) _ _ _ _).trans (smem_kpair_l I hS.source hT hH _ a b)
   have hc := trans_kpair_l hH (hS.subset p hp) hab
-  obtain_dep ⟨a', b', hab'⟩ := selem_binary_witness_l I hZF hω hS he φ ρ η (fun _ => rfl)
+  haveₛ⟨a', b', hab'⟩ := selem_binary_witness_l I hZF hω hS he φ ρ η (fun _ => rfl)
     ⟨⟨a, hc.1⟩, ⟨b, hc.2⟩, (hφ _ _).mpr hab⟩
-  obtain_dep ⟨ha, hb⟩ := kpair_injective_l M ((hφ _ _).mp hab') hab
+  haveₛ⟨ha, hb⟩ := kpair_injective_l M ((hφ _ _).mp hab') hab
   exact ⟨ha ▸ a'.property, hb ▸ b'.property⟩
 
 set_predicate Inv_graph_d[M] / inv_graph_m (D F) in M :=
@@ -48,7 +48,7 @@ theoremₛ smem_inv_graph_l .. (I)
     constructor
     · intro v hv
       let v' : L.Domain := ⟨v, hH F.val F.property v hv⟩
-      obtain_dep ⟨a, b, hab⟩ := hg v' ((smem_member_l I hM hT v' F).mpr hv)
+      haveₛ⟨a, b, hab⟩ := hg v' ((smem_member_l I hM hT v' F).mpr hv)
       exact ⟨a.val, b.val, by balance [Iff.mp, smem_kpair_l]⟩
     · intro a b
       constructor
@@ -63,7 +63,7 @@ theoremₛ smem_inv_graph_l .. (I)
   · rintro ⟨hg, he⟩
     constructor
     · intro v hv
-      obtain_dep ⟨a, b, hab⟩ := hg v.val ((smem_member_l I hM hT v F).mp hv)
+      haveₛ⟨a, b, hab⟩ := hg v.val ((smem_member_l I hM hT v F).mp hv)
       exact ⟨⟨a, (trans_kpair_l hH v.property hab).1⟩, ⟨b, (trans_kpair_l hH v.property hab).2⟩,
         by balance [Iff.mpr, smem_kpair_l]⟩
     · exact fun a b => (smem_entry_l I hM hT hH a b F).trans ((he a.val b.val).trans (smem_entry_l I hM hT hH b a D).symm)
@@ -74,7 +74,7 @@ local_alias "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.
 
 theoremₛ h_inverse_l {ω χ H D} (hω) (hχ : M.IsRegularCardinal I χ)
     (hωχ : M.mem ω χ) (hH : H_d I χ H) (hD : M.mem D H) : ∃ F, M.mem F H ∧ Inv_graph_d M D F := by
-  obtain_dep ⟨T, μ, hT, hμ, hTc⟩ := (hH D).mp hD
+  haveₛ⟨T, μ, hT, hμ, hTc⟩ := (hH D).mp hD
   have hTH := (hH T).mpr (ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal hT.1 (fun _ h => h) hμ hTc)
   obtainₛ F, hF, hf := ⟪a, b ∈ T | Entry_d(b, a, D)⟫ using I
   have he a b : Entry_d M a b F ↔ Entry_d M b a D :=
@@ -83,7 +83,7 @@ theoremₛ h_inverse_l {ω χ H D} (hω) (hχ : M.IsRegularCardinal I χ)
   letₛ P := ⟪T × T⟫ using I
   have hFP : M.MemberSubset F P := by
     intro v hv
-    obtain_dep ⟨a, b, hab⟩ := hF.1 v hv
+    haveₛ⟨a, b, hab⟩ := hF.1 v hv
     have ht := hF.2 a b ⟨v, hab, hv⟩
     exact (hP v).mpr ⟨a, ht.1, b, ht.2, hab⟩
   exact ⟨F, ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (fillₛ ZFC.h_product_l via []) F hFP, hF.1, he⟩
@@ -100,7 +100,7 @@ theoremₛ selem_inverse_l {ω χ H c T d N S D} (hω hχ hωχ) (hH : H_d I χ 
   have hφ (F : L.Domain) : φ.denote ρ F ↔ Inv_graph_d M D F.val := by
     apply (UnarySchema.read_open _ _ ρ F).trans
     exact (inv_graph_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _).trans (smem_inv_graph_l I hS.source hT htr _ F)
-  obtain_dep ⟨F, hFH, hF⟩ := fillₛ h_inverse_l via [hS.subset D hD]
+  haveₛ⟨F, hFH, hF⟩ := h_inverse_l via [hS.subset D hD]
   obtainₛ F' from selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩
   exact ⟨F'.val, F'.property, (hφ _).mp hF'⟩
 

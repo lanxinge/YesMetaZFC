@@ -33,21 +33,21 @@ theoremₛ Li_pair_d.raise_prefix_l
       Tt_realized_d I ω d Y H q s δ U D v ∧
       (∀ i x, M.mem i q → (Rd_entry_d i x s ↔ Rd_entry_d i x r)) := by
   obtainₛ V from ZF.v_exists_l I hZF hδ.1
-  obtain_dep ⟨one,so,ho⟩ := hw.1.2 e heω
+  haveₛ⟨one,so,ho⟩ := hw.1.2 e heω
   have zero : M.IsOrdinalAddition I ν ν e := (ZF.ordinalAddition_zero_iff hZF I empty).mpr rfl
   have add := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mpr
     ⟨ν,zero,height⟩
-  obtain_dep ⟨β,Y,d,H,r',add',hY,upper,move,type'⟩ := pair.transport_l hZF hw empty heω
+  haveₛ⟨β,Y,d,H,r',add',hY,upper,move,type'⟩ := pair.transport_l hZF hw empty heω
     hδ hwδ hγ hW hδW band hκδ ho so.predecessor_mem add rank model hV parameters constants type (by
       intro i x hx
       rcases (succ i).mp (type.tuple.bound_l hx).1 with hi | eq
       · exact Or.inr (values i x hi hx).1
       · exact Or.inl ((fn0_function_l (ZF.modelsKP hZF) type.tuple).1.2 q x ν
           (hZF.1.eq_of_same_members i q eq ▸ hx) last))
-  obtain_dep ⟨t,zt,sb⟩ := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mp add'
+  haveₛ⟨t,zt,sb⟩ := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mp add'
   have et := (ZF.ordinalAddition_zero_iff hZF I empty).mp zt
   subst t
-  obtain_dep ⟨s,v',cut,drop',full⟩ := fillₛ type'.dcp_l via []
+  haveₛ⟨s,v',cut,drop',full⟩ := type'.dcp_l via []
   have ev := drop.2.unique_l I hZF.1 drop'.2
   subst v'
   refine_pack ⟨β,Y,d,H,s,sb,hY,upper,full,fun i x hi => ?_⟩
@@ -89,28 +89,27 @@ theoremₛ tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z 
       Ee_language_d hZF ω τ n C V Q q' ∧ Tt_realized_d I ω d Y S n r δ V Q w ∧ Ee_elastic_d q' w ∧
       Tx_exceeds_d hZF ω δ κ l U D v τ n V Q w ∧ Ee_one_step_d hZF ω κ δ l v τ n w b σ z := by
   have woodin := hd
-  obtain_dep ⟨ω₀, _, hw₀, hwδ, regular, _⟩ := woodin
+  haveₛ⟨ω₀, _, hw₀, hwδ, regular, _⟩ := woodin
   have eq := hw₀.eq_l hZF.1 hω
   subst ω₀
-  obtain_dep ⟨one, h1, hw1⟩ := hω.1.2 e heω
-  obtain_dep ⟨two, h2, hw2⟩ := hω.1.2 one hw1
-  obtain_dep ⟨three, h3, hw3⟩ := hω.1.2 two hw2
+  haveₛ⟨one, h1, hw1⟩ := hω.1.2 e heω
+  haveₛ⟨two, h2, hw2⟩ := hω.1.2 one hw1
+  haveₛ⟨three, h3, hw3⟩ := hω.1.2 two hw2
   have zero : M.IsOrdinalAddition I ν ν e := (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl
   have add1 := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members he) h1).mpr ⟨ν, zero, height⟩
-  obtain_dep ⟨β, ob, step2⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hA)
+  haveₛ⟨β, ob, step2⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hA)
   have add2 := (ZF.ordinalAddition_successor_iff hZF I (hω.members_areOrdinals (ZF.modelsKP hZF) one hw1) h2).mpr ⟨α, add1, step2⟩
   have βδ := ob.transitive α step2.predecessor_mem δ ((height δ).mpr (Or.inl hδν))
-  obtain_dep ⟨ω', _, Z, η, Y, _, _, d, S, hw', _, hZ, step3, hY, _, lower, choose⟩ :=
-    woodin_elastic_l hZFC hd ob βδ
+  haveₛ⟨ω', _, Z, η, Y, _, _, d, S, hw', _, hZ, step3, hY, _, lower, choose⟩ := woodin_elastic_l hZFC hd ob βδ
   have eq := hw'.eq_l hZF.1 hω
   subst ω'
   have add3 := (ZF.ordinalAddition_successor_iff hZF I (hω.members_areOrdinals (ZF.modelsKP hZF) two hw2) h3).mpr ⟨β, add2, step3⟩
   have below := pair.finite_gap_l hZF hω he heω hW hwW pool hw3 add3
   -- 只搬动末位；低处的每个旧对象都落在共同参数带中并与 ν 不同。
-  obtain_dep ⟨α',A',c',R',s',highsucc,hA',upper,small,kept⟩ := pair.raise_prefix_l hZF hω he heω
+  haveₛ⟨α',A',c',R',s',highsucc,hA',upper,small,kept⟩ := pair.raise_prefix_l hZF hω he heω
     regular.isLimitOrdinal hwδ hγ hW hδW pool hκδ language.rank language.constants language.pool
     succ height hA model type drop last values
-  obtain_dep ⟨η', _, hsη⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hY)
+  haveₛ⟨η', _, hsη⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hY)
   have gap' : M.mem η' α' := by
     exact ordinal_down_l (ZF.modelsKP hZF) (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hY) hsη)
       (v_ordinal_l I hA') (b := μ) (fun t ht => ((hsη t).mp ht).elim
@@ -121,9 +120,8 @@ theoremₛ tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z 
     · exact ⟨κ, hκδ, Or.inl (hZF.1.eq_of_same_members χ κ eq), Or.inl rfl⟩
     · exact ⟨κ, hκδ, Or.inr lt, Or.inl rfl⟩
     · exact ⟨χ, hχ, Or.inl rfl, Or.inr gt⟩
-  obtain_dep ⟨ξ, hξ, χξ, κξ⟩ := bound
-  obtain_dep ⟨τ, _, _, C, V, Q, q', _, w, hξτ, hτδ, hτ, _, lang, _, realized, _, el⟩ :=
-    (fillₛ choose via [type.finite, hξ])
+  haveₛ⟨ξ, hξ, χξ, κξ⟩ := bound
+  haveₛ⟨τ, _, _, C, V, Q, q', _, w, hξτ, hτδ, hτ, _, lang, _, realized, _, el⟩ := choose via [type.finite, hξ]
   have κτ := κξ.elim (fun eq => eq.symm ▸ hξτ) (hτ.1.transitive ξ hξτ κ)
   have witness : Ts_at_d hZF ω δ l s' n V Q w η :=
     ts_at_prefix_l hZF hω hY lower realized (fun i hi => (succ i).mpr (Or.inl hi)) kept

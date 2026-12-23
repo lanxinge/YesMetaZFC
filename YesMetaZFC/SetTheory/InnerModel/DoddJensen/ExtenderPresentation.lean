@@ -30,27 +30,27 @@ set_predicate Dj_present_d / dj_present_m (Λ κ X U δ Y V j A) in M using l, l
 
 theoremₛ Dj_iterate_d.leg_l {i} (p : Dj_iterate_d k κ X U i δ Y V) :
     ∃ j, Dj_leg_d k κ X U δ Y V j := by
-  obtain_dep ⟨α, L, Q, G, K', P, d, S, si, hist, last⟩ := p
+  haveₛ⟨α, L, Q, G, K', P, d, S, si, hist, last⟩ := p
   have h := (dj_history0_iff_l k).mp hist
   obtainₛ o, zero := ⟪∅[M]⟫
   have hi := si.predecessor_mem
   have ord := h.diagram.order.ordinal
   have ho := ord.empty_mem_of_nonempty k ⟨i, hi⟩ zero
-  obtain_dep ⟨c, R, first⟩ := h.root_at_l ⟨i, hi⟩ zero
-  obtain_dep ⟨f, fi⟩ := h.map_l ho hi ((ord.compare_eq_l Z.1 ho hi).imp_right fun t => t.resolve_right (zero i))
+  haveₛ⟨c, R, first⟩ := h.root_at_l ⟨i, hi⟩ zero
+  haveₛ⟨f, fi⟩ := h.map_l ho hi ((ord.compare_eq_l Z.1 ho hi).imp_right fun t => t.resolve_right (zero i))
   balance via []
 
 theoremₛ Dj_leg_d.base_l (leg : Dj_leg_d k κ X U δ Y V j) (ux : M.MemberSubset U X) :
     Dj_base_d k κ X U δ Y V j ∧ M.MemberSubset V Y ∧ Ra_level_d V Y ∧
       ∀ x, M.mem x κ → Rd_entry_d x x j := by
-  obtain_dep ⟨_, _, _, _, _, _, o, i, c, R, d, S, hist, _, so, si, map⟩ := leg
+  haveₛ⟨_, _, _, _, _, _, o, i, c, R, d, S, hist, _, so, si, map⟩ := leg
   have h := (dj_history0_iff_l k).mp hist
   have src := h.trace_model_l Z ux so
   have dst := h.trace_model_l Z ux si
   have st := (h.stages o κ X U c R so).1
   have en := (h.stages i δ Y V d S si).1
   have g := (h.elementary_l Z).arrows o i j c X U R d Y V S map so.2.2.1 si.2.2.1 src.2 dst.2
-  obtain_dep ⟨_, _, ly⟩ := en.level
+  haveₛ⟨_, _, ly⟩ := en.level
   exact ⟨⟨st.level, ja_value_trans_l K ly, ⟨c, R, d, S, src.2, dst.2, g.s0_l I⟩,
     h.critical o i j κ δ map so.1 si.1⟩, dst.2.2.1, en.level, fun x xk => h.fixed_l Z map so.1 xk⟩
 
@@ -58,8 +58,8 @@ theoremₛ Dj_leg_d.present_l (leg ux)
     (cy : M.mem Y Λ) (cv : M.mem V Λ) :
     ∃ A, Dj_present_d k Λ κ X U δ Y V j A := by
   obtain ⟨s, vy, ly, fixed⟩ := leg.base_l Z ux
-  obtain_dep ⟨_, _, _, _, src, dst, g⟩ := s.graph
-  obtain_dep ⟨_, _, lx⟩ := s.level
+  haveₛ⟨_, _, _, _, src, dst, g⟩ := s.graph
+  haveₛ⟨_, _, lx⟩ := s.level
   obtainₛ A, ran := ⟪ranₛ(j)⟫ via g.inject.1
   exact ⟨A, s.level, ly, ux, vy, cy, cv,
     (ra_fin_map_iff_l k).mpr (g.fin_map_l k src dst (ja_value_trans_l K lx) s.trans), s.move, fixed, ran⟩
@@ -69,8 +69,8 @@ theoremₛ Dj_present_d.base_l (p : Dj_present_d k Λ κ X U δ Y V j A) :
       (∀ x, M.mem x κ → Rd_entry_d x x j) ∧ (∀ y, M.mem y A ↔ ∃ x, Rd_entry_d x y j) := by
   obtain ⟨lx, ly, ux, vy, cy, cv, code, move, fix, ran⟩ := p
   have g := (ra_fin_map_iff_l k).mp code
-  obtain_dep ⟨c, R, src⟩ := spred_exists_l I Z ⟨κ, g.inject.1.input_mem_of_pairMember move⟩ ux
-  obtain_dep ⟨d, S, dst⟩ := spred_exists_l I Z ⟨δ, g.inject.1.output_mem_of_pairMember move⟩ vy
+  haveₛ⟨c, R, src⟩ := spred_exists_l I Z ⟨κ, g.inject.1.input_mem_of_pairMember move⟩ ux
+  haveₛ⟨d, S, dst⟩ := spred_exists_l I Z ⟨δ, g.inject.1.output_mem_of_pairMember move⟩ vy
   have ty := ly.elim fun _ h => ja_value_trans_l K h.2
   have cl := Ra_level_d.closed_l K (show Ra_level_d U X from lx)
   exact ⟨⟨lx, ty, ⟨c, R, d, S, src, dst, g.s0_l Z lx cl ty src dst⟩, move⟩, ly, cy, cv, fix, ran⟩

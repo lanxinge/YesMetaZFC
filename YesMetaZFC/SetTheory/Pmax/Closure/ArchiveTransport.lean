@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.ChainArchive
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原加强档案的有界语义与成员满运输 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -37,7 +38,7 @@ theoremₛ cl_record0_iff_l (K) {ω z δ a p : M.Domain} {v : Fin 19 → M.Domai
   · balance via []
   · rintro ⟨h,zv,dv,av,edge,D,S,tag,model,height⟩
     have pair := ((co_member0_iff_l K).mp model).2.1.1
-    obtain_dep ⟨A,ha,da⟩ := (kpair_union_l M pair D).mpr (.inl rfl)
+    haveₛ⟨A,ha,da⟩ := (kpair_union_l M pair D).mpr (.inl rfl)
     balance via [(kpair_union_l M pair S).mpr (.inr rfl)]
 
 /-- 根模型两坐标受其原配对码界定，整个原档案可沿成员满嵌入双向运输。 -/
@@ -65,7 +66,7 @@ theoremₛ cl_tuple_image_l (ext : Extensional M) (wk : Extensional W)
 theoremₛ cl_pair_coordinates_l (e full)
     {p} {x y} (tag : KPair_d M (e p) x y) : (∃ a, e a = x) ∧ (∃ b, e b = y) := by
   have own t (ht : t = x ∨ t = y) : ∃ a, e a = t := by
-    obtain_dep ⟨w,wp,tw⟩ := (kpair_union_l M tag t).mpr ht
+    haveₛ⟨w,wp,tw⟩ := (kpair_union_l M tag t).mpr ht
     obtain ⟨u,_,rfl⟩ := (full p w).mp wp
     exact ((full u t).mp tw).imp fun a h => h.2
   balance via []
@@ -78,9 +79,9 @@ theoremₛ cl_tuple_coordinates_l (e full)
   | zero =>
     exact ⟨fun _ => p,funext (Fin.cases tag (fun i => Fin.elim0 i))⟩
   | succ n ih =>
-    obtain_dep ⟨q,pp,hq⟩ := tag
-    obtain_dep ⟨⟨a,ea⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full pp
-    obtain_dep ⟨w,ew⟩ := ih hq
+    haveₛ⟨q,pp,hq⟩ := tag
+    haveₛ⟨⟨a,ea⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full pp
+    haveₛ⟨w,ew⟩ := ih hq
     exact ⟨Fin.cases a w,funext (Fin.cases ea (fun i => congrFun ew i))⟩
 
 /-- 原加强档案全部列和上方载体的成员约束都随成员满包含双向保持。 -/
@@ -109,7 +110,7 @@ theoremₛ cl_chain_archive_image_l (K k e ei full)
   · rintro ⟨D,tag,own,cert,sh⟩
     exact ⟨e D,(tuple D).mp tag,fun i => (image_member_l e ei full).mpr (own i),check.mp cert,(shape D).mp sh⟩
   · rintro ⟨D,tag,own,cert,sh⟩
-    obtain_dep ⟨w,eq⟩ := cl_tuple_coordinates_l e full tag
+    haveₛ⟨w,eq⟩ := cl_tuple_coordinates_l e full tag
     have d : e (w 0) = D := congrFun eq 0
     subst D
     exact ⟨w 0,(tuple _).mpr tag,fun i => (image_member_l e ei full).mp (own i),check.mpr cert,(shape _).mpr sh⟩
@@ -119,10 +120,10 @@ theoremₛ cl_chain_archive_pull_l (K k e ei full)
     {ω z c κ J a q} {v}
     (h : Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) v) :
     ∃ w, Cl_chain_archive_d ω z c κ J a q w ∧ ∀ i, e (w i) = v i := by
-  obtain_dep ⟨D,tag,own,cert,shape⟩ := h
-  obtain_dep ⟨r,eq⟩ := cl_tuple_coordinates_l e full tag
+  haveₛ⟨D,tag,own,cert,shape⟩ := h
+  haveₛ⟨r,eq⟩ := cl_tuple_coordinates_l e full tag
   have d : e (r 0) = D := congrFun eq 0
-  obtain_dep ⟨w,read⟩ := Classical.axiomOfChoice (fun i => (full (r 0) (v i)).mp (d.symm ▸ own i))
+  haveₛ⟨w,read⟩ := Classical.axiomOfChoice (fun i => (full (r 0) (v i)).mp (d.symm ▸ own i))
   have h' : Cl_chain_archive_d (e ω) (e z) (e c) (e κ) (e J) (e a) (e q) v :=
     ⟨D,tag,own,cert,shape⟩
   exact ⟨w,(cl_chain_archive_image_l K k e ei full).mpr ((funext fun i => (read i).2).symm ▸ h'),

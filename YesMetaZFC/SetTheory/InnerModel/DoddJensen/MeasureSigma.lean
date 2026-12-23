@@ -18,8 +18,8 @@ theoremₛ dj_real_const_mem_l (Z : M.Models ZF) {D X U R c G p C T Y F x z y w}
     (hr : ∀ x y, Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y) (hF : Wc_iso_d C T Y F)
     (hx : M.mem x X) (hz : M.mem z X)
     (rx : Dj_real_const_d D p F x y) (rz : Dj_real_const_d D p F z w) : M.mem x z ↔ M.mem y w := by
-  obtain_dep ⟨b, hb, by'⟩ := rx
-  obtain_dep ⟨e, he, ew⟩ := rz
+  haveₛ⟨b, hb, by'⟩ := rx
+  haveₛ⟨e, he, ew⟩ := rz
   obtain ⟨hbc, hy⟩ := hF.function.bound_l by'
   obtain ⟨hec, hw⟩ := hF.function.bound_l ew
   exact (dj_const_const_l Z hr hU h hx hz hb he).symm.trans (hF.member b hbc e hec y hy w hw by' ew)
@@ -49,7 +49,7 @@ theoremₛ dj_real_sigma_l (Z) {U a X D R c G p C T Y F V A c₀ R₀ c₁ R₁}
       (∀ y ∈ L, M.mem y.val (b.eval η')) ∧ (Formula.satisfies ρ' q ↔ Formula.satisfies η' q) ∧
       ∀ {x y}, M.mem x X → Dj_real_const_d D p F x y → (M.mem x (b.eval ρ') ↔ M.mem y (b.eval η')) := by
     let S : List {x // M.mem x Y} := List.append (List.ofFn η.bound) L
-    obtain_dep ⟨B, W, hB, tb, _, hW, tw, bw, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF
+    haveₛ⟨B, W, hB, tb, _, hW, tw, bw, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF
       (fun i : Fin S.length => (S.get i).val) (fun i => (S.get i).property)
     have inside y (hy : y ∈ S) : M.mem y.val W := by
       obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hy
@@ -57,9 +57,9 @@ theoremₛ dj_real_sigma_l (Z) {U a X D R c G p C T Y F V A c₀ R₀ c₁ R₁}
     have ey i := inside (η.bound i) (List.mem_append_left _ (List.mem_ofFn.mpr ⟨i, rfl⟩))
     have reflect {x y} (hx : M.mem x X) (hxy : Dj_real_const_d D p F x y) : M.mem x B ↔ M.mem y W :=
       dj_real_const_mem_l Z hU h hr hF hx hB hxy bw
-    obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U B
+    haveₛ⟨P, hp⟩ := ra_cut_exists_l k U B
     have hP := cl.2 B hB P hp
-    obtain_dep ⟨Q, _, pq⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
+    haveₛ⟨Q, _, pq⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
     let ρ' : Env M (n+2) := ⟨Fin.cases B (Fin.cases P (fun i => (ρ.bound i).val)), fun _ => B⟩
     let η' : Env M (n+2) := ⟨Fin.cases W (Fin.cases Q (fun i => (η.bound i).val)), fun _ => W⟩
     have src : Pr_trace_env_d I (hs := s₀) r b t ρ ρ' := by
@@ -96,8 +96,8 @@ theoremₛ dj_real_sigma_emb_l (Z) {U a X D R c G p C T Y F V A j}
     Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by
   let I := kp_pair_l (ZF.modelsKP Z)
   chaseₛ [hj] at D as ⟨y, hy, _⟩
-  obtain_dep ⟨c₀, R₀, s₀⟩ := spred_exists_l I Z ⟨D, hD⟩ (fun x hx => (cut.1 x hx).1)
-  obtain_dep ⟨c₁, R₁, s₁⟩ := spred_exists_l I Z ⟨y, hy⟩ (fun x hx => ((pred x).mp hx).1)
+  haveₛ⟨c₀, R₀, s₀⟩ := spred_exists_l I Z ⟨D, hD⟩ (fun x hx => (cut.1 x hx).1)
+  haveₛ⟨c₁, R₁, s₁⟩ := spred_exists_l I Z ⟨y, hy⟩ (fun x hx => ((pred x).mp hx).1)
   exact ⟨c₀, R₀, c₁, R₁, s₀, s₁, hj, fun φ hc dφ ρ η rp =>
     dj_real_sigma_l Z oa hX hD hU hG h hr hF pred cut s₀ s₁ φ hc dφ ρ η (fun i => graph _ _ (rp i))⟩
 

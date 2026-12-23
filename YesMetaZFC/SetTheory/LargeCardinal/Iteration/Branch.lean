@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Basic
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.ExternalBookkeeping
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 对象模型内的迭代树序及后继添枝
 
@@ -67,15 +68,15 @@ theoremₛ It_order_d.root_l (hZF : M.Models ZF) {α T z} (h : It_order_d α T)
   rcases (h.ordinal.mem hi).classify hZF.1 with empty | ⟨j, _, succ⟩ | limit
   · have eq := hZF.1.eq_of_same_members i z (fun x => iff_of_false (empty x) (hz x))
     exact eq ▸ h.refl i hi
-  · obtain_dep ⟨k, hk, pred⟩ := h.predecessor j i hi succ
+  · haveₛ⟨k, hk, pred⟩ := h.predecessor j i hi succ
     balance [pred]
   · obtainₛ j from limit.2.1
-    obtain_dep ⟨k, hk, hki, _⟩ := fillₛ h.cofinal via []
+    haveₛ⟨k, hk, hki, _⟩ := h.cofinal via []
     balance [h.trans]
 
 theoremₛ it_successor_not_limit_l (hE : Extensional M) {α ξ} (ho : M.IsOrdinal ξ) (hs : M.SuccessorOf α ξ) : ¬ M.IsLimitOrdinal α := by
   intro hl
-  obtain_dep ⟨j, hj, hξj⟩ := hl.2.2 ξ hs.predecessor_mem
+  haveₛ⟨j, hj, hξj⟩ := hl.2.2 ξ hs.predecessor_mem
   have hξξ : M.mem ξ ξ := ((hs j).mp hj).elim
     (fun hjξ => ho.transitive j hjξ ξ hξj)
     (fun eq => hE.eq_of_same_members j ξ eq ▸ hξj)
@@ -98,7 +99,7 @@ theoremₛ it_order_extend_l {α ξ T k} (h)
     delta0 := deltaₛ it_extend_edge_delta_l .. }
   have sat i j : φ.toBinarySchema.denote ρ i j ↔ It_extend_edge_d α k T i j :=
     readₛ it_extend_edge_sat_l hKP.1 ((ρ.push i).push j) ..
-  obtain_dep ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
+  haveₛ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
   have us i j := ur.entry_l hKP (x := i) (y := j)
   have rel : M.IsSetRelationOn I U β := it_rw_rel_isSetRelationOn_l hKP ur
   have bounds i j (hr : Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T)) : M.mem i β ∧ M.mem j β := by
@@ -148,12 +149,12 @@ theoremₛ it_order_extend_l {α ξ T k} (h)
         · balance [chain_old]
   · intro i j hj hs
     rcases (sc j).mp hj with hj | rfl
-    · obtain_dep ⟨p, hp, ps⟩ := h.predecessor i j hj hs
+    · haveₛ⟨p, hp, ps⟩ := h.predecessor i j hj hs
       exact ⟨p, hp, fun l => (old l j hj).trans ((ps l).trans (or_congr Iff.rfl (old l p (h.ordinal.transitive j hj p hp)).symm))⟩
     · exact ⟨k, hk, fun l => (tip l).trans (or_congr Iff.rfl (old l k hk).symm)⟩
   · intro δ hδ hl i hi
     have hδα := limit_old δ hδ hl
-    obtain_dep ⟨j, hj, hjδ, above⟩ := h.cofinal δ hδα hl i hi
+    haveₛ⟨j, hj, hjδ, above⟩ := h.cofinal δ hδα hl i hi
     balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -186,7 +187,7 @@ theoremₛ it_linear_order_l (hKP : M.Models KP) {α} (ho : M.IsOrdinal α) : �
     code := closedₛ it_linear_edge_m (.bound 1) .newest
     delta0 := deltaₛ it_linear_edge_delta_l .. }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => α⟩
-  obtain_dep ⟨T, ts⟩ := rw_rel_exists_l hKP φ ρ α
+  haveₛ⟨T, ts⟩ := rw_rel_exists_l hKP φ ρ α
   have read i j : Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) :=
     (ts.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ =>
       readₛ it_linear_edge_sat_l hKP.1 ((ρ.push i).push j) ..)
@@ -273,7 +274,7 @@ theoremₛ It_branch_d.front_directed_l ..
       · exact Or.inr ((order.ordinal.mem (branch.subset b hb)).transitive t htb x hxt)
   have go {x y} (hx : M.mem x α) (hy : M.mem y α) (hxy : x = y ∨ M.mem x y) :
       ∃ b, It_front_d α B x b ∧ It_front_d α B y b := by
-    obtain_dep ⟨b, hb, hbt⟩ := branch.cofinal y hy
+    haveₛ⟨b, hb, hbt⟩ := branch.cofinal y hy
     exact ⟨b, lift hx hy hxy hb hbt, lift hy hy (Or.inl rfl) hb hbt⟩
   rcases order.ordinal.wellOrder.linear.compare i hi j hj with hij | hij | hji
   · exact go hi hj (Or.inl (hZF0.1.eq_of_same_members i j hij))
@@ -344,7 +345,7 @@ theoremₛ It_branch_d.order_l (hKP : M.Models KP) {α T B}
       ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T := by
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫, delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨L, ls⟩ := rw_rel_exists_l hKP φ envₛ[T] B
+  haveₛ⟨L, ls⟩ := rw_rel_exists_l hKP φ envₛ[T] B
   have read i j : Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T :=
     (ls.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l hKP.1 ..)
   have refl i hi : Rd_entry_d i i L := (read i i).mpr ⟨hi, hi, h.refl i (b.subset i hi)⟩

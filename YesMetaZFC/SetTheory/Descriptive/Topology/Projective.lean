@@ -31,7 +31,7 @@ theoremₛ phier_stage_l (hZF : M.Models ZF) {ω A B J H n}
   obtainₛ p from plevel_exists_l I hZF ω A B J n
   have hnH := (hH.2 n p).mpr ⟨hn, hp⟩
   obtain ⟨D, hd⟩ := plevel_delta_l I (ZF.modelsKP hZF) hp
-  obtain_dep ⟨S, P, hp, hs, ht⟩ := hp
+  haveₛ⟨S, P, hp, hs, ht⟩ := hp
   balance via []
 
 /-- 空间、编号、配对、全层函数图及 Baire/Cantor 的射影集合族同时实际构造。 -/
@@ -39,9 +39,9 @@ theoremₛ dst_projective_l (hZF) : ∃ ω A B C J H P Q,
     Baire_d I ω B ∧ Cantor_d I ω C ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧
     Npair_d I ω J ∧ Phier_d I ω A B J H ∧
     (∀ K, M.mem K P ↔ Projective_d I ω A B J K) ∧ ∀ K, M.mem K Q ↔ Rclass_d C P K := by
-  obtain_dep ⟨ω, D, B, C, A, _, hB, hD, hC, hA, ha, _, _⟩ := ds_spaces_l I hZF
+  haveₛ⟨ω, D, B, C, A, _, hB, hD, hC, hA, ha, _, _⟩ := ds_spaces_l I hZF
   obtainₛ J from npair_exists_l I hZF hB.1
-  obtain_dep ⟨H, hH, _⟩ := phier_exists_unique_l I hZF ω A B J
+  haveₛ⟨H, hH, _⟩ := phier_exists_unique_l I hZF ω A B J
   obtainₛ P from projective_collection_l I hZF ω A B J
   obtainₛ Q from rclass_collection_l hZF C P
   exact_pack ⟨ω, A, B, C, J, H, P, Q, hB, ⟨hB.1, D, hD, hC⟩, hA, ha, hJ, hH, hP, hQ⟩
@@ -51,7 +51,7 @@ theoremₛ dst_countable_l (hZFC : M.Models ZFC) : ∃ ω A B J,
     Baire_d I ω B ∧ Fseq_space_d I ω ω A ∧ M.CardinalLessOrEqual I A ω ∧ Npair_d I ω J ∧ Rcc_d I ω B ∧
     ∀ n t H, Pf_d I ω A n t H → ∀ b : Bool, ∃ q, Pjoin_d I b ω A B J n t H q := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
+  haveₛ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
   obtainₛ J from npair_exists_l I hZF hB.1
   have hcc := rcc_zfc_l I hZFC ω B
   exact_pack ⟨ω, A, B, J, hB, hA, ha, hJ, hcc, fun _ _ _ h b =>
@@ -65,7 +65,7 @@ theoremₛ dst_suslin_l (hZF) : ∃ ω A B J,
     ∀ n m, M.mem n ω → M.SuccessorOf m n →
       (∃ S, Ps_d I ω A B J m S ∧ ¬ Ps_d I ω A B J n S) ∧
       ∃ P, Pp_d I ω A B J m P ∧ ¬ Pp_d I ω A B J n P := by
-  obtain_dep ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
+  haveₛ⟨ω, _, B, _, A, _, hB, _, _, hA, ha, _, _⟩ := ds_spaces_l I hZF
   obtainₛ J from npair_exists_l I hZF hB.1
   exact_pack ⟨ω, A, B, J, hB, hA, ha, hJ, fun _ => suslin_l I hZF hB hA ha hJ,
     fun _ hn hne => universal_ps_l I hZF hB hA ha hJ hn hne,

@@ -85,7 +85,7 @@ private theoremₛ hit_sat_m (hO φ r η ν e) (t i : Term τ Γ Θ N) :
 private theoremₛ output_sat_m (hO φ r η ν e) (t y : Term τ Γ Θ N) :
     (output_m φ r t y).satisfies ν ↔ Output_d (L := L) (Read_d φ η) (t.eval ν) (y.eval ν) := by
   have below {i : D} (h : Hit_d (L := L) (Read_d φ η) (t.eval ν) i) : Z2.lt_l i (Z2.succ_l (t.eval ν)) := by
-    obtain_dep ⟨x, h, _⟩ := h
+    haveₛ⟨x, h, _⟩ := h
     exact (pair_lt_m hO h).1
   have read (i : D) := hit_sat_m hO φ r η (ν.pushBound i) (fun v => e v) (t.weakenBound N) bₘ[.here]
   simp only [output_m, Output_d, Formula.satisfies, Internal.ex_m, Z2.Pairing.graph_m, read, Term.eval_weakenBound]
@@ -108,14 +108,14 @@ variable {P : Z2.num_l L → Z2.num_l L → Prop}
 
 private theoremₛ hit_index_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t i j}
     (a : Hit_d (L := L) P t i) (b : Hit_d (L := L) P t j) : i = j := by
-  obtain_dep ⟨x, ha, _⟩ := a
-  obtain_dep ⟨y, hb, _⟩ := b
+  haveₛ⟨x, ha, _⟩ := a
+  haveₛ⟨y, hb, _⟩ := b
   exact (PA.Pairing.injective_m hD i x j y ha hb).1
 
 private theoremₛ hit_input_m (hD) {t u i}
     (a) (b : Hit_d (L := L) P u i) : t = u := by
-  obtain_dep ⟨x, ha, sa⟩ := a
-  obtain_dep ⟨y, hb, sb⟩ := b
+  haveₛ⟨x, ha, sa⟩ := a
+  haveₛ⟨y, hb, sb⟩ := b
   have e := Internal.minimum_unique_m (L := L) hD sa.1 sb.1 sa.2 sb.2
   subst y
   balance [Pairing.unique_m]
@@ -125,10 +125,10 @@ private theoremₛ distinct_tags_m (hQ : Theory.Models M Logic.Arithmetic.Q.theo
 
 theoremₛ output_total_m (t) : ∃ y : D, Output_d (L := L) P t y := by
   by_cases h : ∃ i : D, Hit_d (L := L) P t i
-  · obtain_dep ⟨i, hi⟩ := h
-    obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₀ i
+  · haveₛ⟨i, hi⟩ := h
+    haveₛ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₀ i
     exact ⟨y, .inl ⟨i, hi, hy⟩⟩
-  · obtain_dep ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₁ t
+  · haveₛ⟨y, hy⟩ := Pairing.total_m (ℳ := M) P₁ t
     exact ⟨y, .inr ⟨h, hy⟩⟩
 
 theoremₛ output_functional_m (hD) {t y z}

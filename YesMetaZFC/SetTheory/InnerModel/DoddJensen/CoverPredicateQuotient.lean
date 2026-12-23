@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateComparison
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderRaw
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在背景模型内构造变支撑代表的外延商
 
@@ -67,8 +68,8 @@ theoremₛ dj_gap_raw_l (η X Ξ r : M.Domain) : ∃ D E, Dj_gap_raw_d η X Ξ r
   · rintro ⟨_,f,fx,s,tag,v,ve,δ,vd,sd,fn⟩
     exact ⟨⟨v,δ,f,s,ve,vd,sd,fx,fn⟩,tag⟩
   · rintro ⟨x,tag⟩
-    obtain_dep ⟨q,hq,qr⟩ := x.move
-    obtain_dep ⟨z,zq,dz⟩ := (kpair_union_l M hq x.image).mpr (.inr rfl)
+    haveₛ⟨q,hq,qr⟩ := x.move
+    haveₛ⟨z,zq,dz⟩ := (kpair_union_l M hq x.image).mpr (.inr rfl)
     have db := (ub _).mpr ⟨z,(ua _).mpr ⟨q,qr,zq⟩,dz⟩
     have st := (un x.pt).mpr ⟨x.image,db,x.index⟩
     exact ⟨(prod p).mpr ⟨x.fn,x.member,x.pt,st,tag⟩,x.fn,x.member,x.pt,tag,
@@ -82,9 +83,9 @@ include m
 theoremₛ constant_l {v δ b} (ve : M.mem v η) (mv : Rd_entry_d v δ r)
     (ne : ∃ s, M.mem s δ) (bx : M.mem b X) :
     ∃ x : Rep, x.dom = v ∧ Rs_const_d x.dom b x.fn := by
-  obtain_dep ⟨s,sd⟩ := ne
+  haveₛ⟨s,sd⟩ := ne
   have vx := m.inside v ve
-  obtain_dep ⟨f,fx,fn,read⟩ := source_constant_l k (ja_value_closed_l K m.ordinal m.level).1 vx bx
+  haveₛ⟨f,fx,fn,read⟩ := source_constant_l k (ja_value_closed_l K m.ordinal m.level).1 vx bx
   exact ⟨⟨v,δ,f,s,ve,mv,sd,m.admit ve fx fn,fn⟩,rfl,fun i iv => (read i b).mpr ⟨iv,rfl⟩⟩
 
 theoremₛ quotient_l (h) :
@@ -99,19 +100,19 @@ theoremₛ quotient_l (h) :
   obtainₛ T,ran := ⟪ranₛ(F)⟫ via Z, fn
   obtainₛ S,rel,edge := ⟪b,d ∈ T | ∃ p ∈ d, rd_entry0_sat_l(p,b,F)⟫ using I
   have total (x : Rep) : ∃ b, M.mem b T ∧ Dj_realize_d F x.fn x.pt b := by
-    obtain_dep ⟨p,px⟩ := I.total x.fn x.pt
-    obtain_dep ⟨b,_,pb⟩ := fn.2.2 p ((h.domain p).mpr ⟨x,px⟩)
+    haveₛ⟨p,px⟩ := I.total x.fn x.pt
+    haveₛ⟨b,_,pb⟩ := fn.2.2 p ((h.domain p).mpr ⟨x,px⟩)
     exact ⟨b,(ran b).mpr ⟨p,pb⟩,p,px,pb⟩
   have onto b (bt : M.mem b T) : ∃ x : Rep, Dj_realize_d F x.fn x.pt b := by
-    obtain_dep ⟨p,pb⟩ := (ran b).mp bt
-    obtain_dep ⟨x,px⟩ := (h.domain p).mp (fn.input_mem_of_pairMember pb)
+    haveₛ⟨p,pb⟩ := (ran b).mp bt
+    haveₛ⟨x,px⟩ := (h.domain p).mp (fn.input_mem_of_pairMember pb)
     exact ⟨x,p,px,pb⟩
   have pred {x : Rep} {b} (xb : Dj_realize_d F x.fn x.pt b) q :
       M.mem q b ↔ ∃ y : Rep, KPair_d M q y.fn y.pt ∧ y.test x M.mem := by
-    obtain_dep ⟨p,px,pb⟩ := xb
+    haveₛ⟨p,px,pb⟩ := xb
     refine (((row p b).mp pb).2 q).trans ⟨?_,?_⟩
     · rintro ⟨qd,qp⟩
-      obtain_dep ⟨y,qy⟩ := (h.domain q).mp qd
+      haveₛ⟨y,qy⟩ := (h.domain q).mp qd
       balance [h.test_l]
     · rintro ⟨y,qy,test⟩
       exact ⟨(h.domain q).mpr ⟨y,qy⟩,(h.test_l qy px).mpr test⟩
@@ -119,41 +120,41 @@ theoremₛ quotient_l (h) :
       b = d ↔ x.test y Eq := by
     constructor
     · rintro rfl
-      obtain_dep ⟨p,px,pb⟩ := xb
-      obtain_dep ⟨q,qy,qb⟩ := yd
+      haveₛ⟨p,px,pb⟩ := xb
+      haveₛ⟨q,qy,qb⟩ := yd
       apply (m.ext_iff_l Z x y).mpr
       intro z
-      obtain_dep ⟨s,sz⟩ := I.total z.fn z.pt
+      haveₛ⟨s,sz⟩ := I.total z.fn z.pt
       have sd := (h.domain s).mpr ⟨z,sz⟩
       have check t (tb : Rd_entry_d t b F) := (((row t b).mp tb).2 s).trans (and_iff_right sd)
       exact (h.test_l sz px).symm.trans ((check p pb).symm.trans ((check q qb).trans (h.test_l sz qy)))
     · intro xy
       exact Z.1.eq_of_same_members b d fun p => (pred xb p).trans
         ((exists_congr fun z => and_congr_right fun _ => (m.subst_l Z xy z).1).trans (pred yd p).symm)
-  obtain_dep ⟨v,ve⟩ := m.limit.2.1
-  obtain_dep ⟨u,ue,lu,_⟩ := m.raise ve
-  obtain_dep ⟨δ,G,w⟩ := m.window ue lu
-  obtain_dep ⟨x,_,_⟩ := m.constant_l Z ue w.move w.ne (m.inside u ue)
-  obtain_dep ⟨b,bt,_⟩ := total x
-  obtain_dep ⟨c,tag⟩ := I.total T S
+  haveₛ⟨v,ve⟩ := m.limit.2.1
+  haveₛ⟨u,ue,lu,_⟩ := m.raise ve
+  haveₛ⟨δ,G,w⟩ := m.window ue lu
+  haveₛ⟨x,_,_⟩ := m.constant_l Z ue w.move w.ne (m.inside u ue)
+  haveₛ⟨b,bt,_⟩ := total x
+  haveₛ⟨c,tag⟩ := I.total T S
   have mem {x y : Rep} {b d} (xb : Dj_realize_d F x.fn x.pt b) (yd : Dj_realize_d F y.fn y.pt d) :
       Rd_entry_d b d S ↔ x.test y M.mem := by
     have bt : M.mem b T := xb.elim fun p hp => (ran b).mpr ⟨p,hp.2⟩
     have dt : M.mem d T := yd.elim fun p hp => (ran d).mpr ⟨p,hp.2⟩
     refine (edge b d).trans ⟨?_,?_⟩
     · rintro ⟨_,_,p,pd,pb⟩
-      obtain_dep ⟨z,pz,zy⟩ := (pred yd p).mp pd
+      haveₛ⟨z,pz,zy⟩ := (pred yd p).mp pd
       have zx := (eq (x := z) ⟨p,pz,pb⟩ xb).mp rfl
       exact (m.subst_l Z zx y).2.mp zy
     · intro xy
-      obtain_dep ⟨p,px,pb⟩ := xb
+      haveₛ⟨p,px,pb⟩ := xb
       exact ⟨bt,dt,p,(pred yd p).mpr ⟨x,px,xy⟩,pb⟩
   refine ⟨c,T,S,F,⟨⟨tag,⟨b,bt⟩,rel⟩,total,onto,@eq,@mem⟩,?_⟩
   have ft := (fn0_of_function_l k fn).retarget_l (C := T) fun p y py => (ran y).mpr ⟨p,py⟩
   apply wf_quotient_l Z ft (fun y => (ran y).mp)
   intro p q u v pu qv
-  obtain_dep ⟨x,px⟩ := (h.domain p).mp (ft.bound_l pu).1
-  obtain_dep ⟨y,qy⟩ := (h.domain q).mp (ft.bound_l qv).1
+  haveₛ⟨x,px⟩ := (h.domain p).mp (ft.bound_l pu).1
+  haveₛ⟨y,qy⟩ := (h.domain q).mp (ft.bound_l qv).1
   exact (mem (x := x) (y := y) ⟨p,px,pu⟩ ⟨q,qy,qv⟩).trans (h.test_l px qy).symm
 
 end Dj_family_d

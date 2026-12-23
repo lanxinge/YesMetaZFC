@@ -23,12 +23,12 @@ private theoremₛ skolem_fixed_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨u,uX⟩ := sx.1.2.1
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨u,uX⟩ := sx.1.2.1
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l K
   have nt n (hn : M.mem n ω) := ja_natural_mem_l Z hx uX ((nat n).mp (hw.eq_l Z.1 hw' ▸ hn))
   have tx := ja_value_trans_l K hx
   have ty := ja_value_trans_l K hy
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
   have hf := f.hf_fixed_l Z hw rank sx sy tx ty (ja_value_closed_l K oa hx).1 nt
   exact ⟨by balance [f.nat_fixed_l Z hw] ,fun a n F r ha => hf a (rd_sformula_mem_l Z hw
     (rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank) (fun i hi => ZF.v_ordinal_mem_l I Z rank hi) ha.1)⟩
@@ -63,7 +63,7 @@ theoremₛ Ra_sw_closed_d.image_l (Z)
   obtainₛ E, inv, er := ⟪invₛ(J)⟫
   refine ⟨inc,?_⟩
   intro u hu a n F l ha i hi b hb s fs y yY val
-  obtain_dep ⟨v,vH,vu⟩ := (im u).mp hu
+  haveₛ⟨v,vH,vu⟩ := (im u).mp hu
   obtainₛ s₀, fn, read := ⟪E ∘ s⟫
   have fnX := fn.mono_target_l I h.1
   haveₛ sX := rd_finite_seq_mem_l via [h.1 v vH]
@@ -75,7 +75,7 @@ theoremₛ Ra_sw_closed_d.image_l (Z)
     have xz := ((r.2 x z).mp ((er z x).mp zx)).2
     have lx := (read l x).mpr ⟨hl,z,lz,zx⟩
     exact ⟨z,(g.entry_l k sx sy tx ty (nat l ((hw.isOrdinal k).transitive b hb l hl)) xz st).mp lx,lz⟩
-  obtain_dep ⟨x,xy,src⟩ := (f.sw_graph_l Z oa hx ob hy og hl od hp sx sy vu (code a n F l ha)
+  haveₛ⟨x,xy,src⟩ := (f.sw_graph_l Z oa hx ob hy og hl od hp sx sy vu (code a n F l ha)
     (nat i hi) (eq ▸ st)).2 y yY val
   balance [h.2, f.inject.1]
 
@@ -98,14 +98,14 @@ theoremₛ Ra_sw_closed_d.preimage_l (Z)
   have inc x (hx : M.mem x H) := ((pre x).mp hx).elim fun _ hx => f.inject.1.input_mem_of_pairMember hx.2
   refine ⟨inc,?_⟩
   intro u hu a n F l ha i hi b hb s fs x xX val
-  obtain_dep ⟨v,vH,uv⟩ := (pre u).mp hu
+  haveₛ⟨v,vH,uv⟩ := (pre u).mp hu
   have fsX := fs.mono_target_l I inc
   chaseₛ [f.inject, (rd_finite_seq_mem_l Z hw cl (inc u hu) hb fsX)] at s as ⟨t,_,st⟩
   have ft := g.function_image_l k sx sy tx ty cl (nat b hb) st fsX
   have ft' := fn0_function_l k ((fn0_of_function_l k ft).retarget_l (C := H') fun l y ly => by
     chaseₛ as lb : M.mem l b
     chaseₛ [fs] at l as ⟨z,zH,lz⟩
-    obtain_dep ⟨y',yH,zy⟩ := (pre z).mp zH
+    haveₛ⟨y',yH,zy⟩ := (pre z).mp zH
     have ly' := (g.entry_l k sx sy tx ty (nat l ((hw.isOrdinal k).transitive b hb l lb)) zy st).mp lz
     balance [ft.1.2])
   chaseₛ [f.inject] at x as ⟨y,yY,xy⟩
@@ -138,8 +138,8 @@ theoremₛ Ra_sw_hull_d.image_l (Z)
     intro x hx
     chaseₛ [f.inject, (h.2.1.1 x (h.1 x hx))] at x as ⟨y,_,xy⟩
     exact (pre x).mpr ⟨y,inc y ((seed y).mpr ⟨x,hx,xy⟩),xy⟩
-  obtain_dep ⟨x,xH,xy⟩ := (im y).mp hy'
-  obtain_dep ⟨z,zD,xz⟩ := (pre x).mp (h.2.2 F sub (fillₛ cl.preimage_l via []) x xH)
+  haveₛ⟨x,xH,xy⟩ := (im y).mp hy'
+  haveₛ⟨z,zD,xz⟩ := (pre x).mp (h.2.2 F sub (fillₛ cl.preimage_l via []) x xH)
   balance [f.inject.1.1.2]
 
 end YesMetaZFC.SetTheory.InnerModel

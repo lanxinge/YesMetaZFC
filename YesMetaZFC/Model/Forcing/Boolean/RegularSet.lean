@@ -36,7 +36,7 @@ theoremₛ Bv_mem_d.read_l {B R z b τ q V a} (value : Bv_mem_d B R z b τ q V)
 
 theoremₛ Bv_mem_d.regular_l .. (value)
     (O : Cond_order_d M B R z) : Regular_d M B R z (fun p => M.mem p V) := by
-  obtain_dep ⟨a,check⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b q
+  haveₛ⟨a,check⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b q
   have read := value.read_l hZF check
   have regular := regular_mem_l O a τ
   refine ⟨fun p r hp hr h => (read r).mpr ⟨hr.1,hr.2.1,regular.1 p r hp hr ((read p).mp h).2.2⟩,?_⟩
@@ -58,7 +58,7 @@ theoremₛ bv_mem_graph_l (B R z b τ Q : M.Domain) : ∃ P F, M.IsPowerSetOf P 
   letₛ (point) F := ⟪q ∈ Q ↦ V ∈ (𝒫(B) as P) | Bv_mem_d(B, R, z, b, τ, q, V)⟫ using I with fn, values
   case value =>
     intro q _
-    obtain_dep ⟨V, hv⟩ := bv_mem_exists_l hZF B R z b τ q
+    haveₛ⟨V, hv⟩ := bv_mem_exists_l hZF B R z b τ q
     refine ⟨V, (hP V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
     intro W hw
     exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
@@ -123,7 +123,7 @@ theoremₛ Ropen_d.empty_l {B R z V} (O : Cond_order_d M B R z)
     (empty : ∀ p, ¬ M.mem p V) : Ropen_d B R z V := by
   refine ⟨fun p hp => (empty p hp).elim,⟨fun p _ _ _ hp => (empty p hp).elim,?_⟩⟩
   intro p hp hz dense
-  obtain_dep ⟨q,_,hq⟩ := dense p (below_refl_l O hp hz)
+  haveₛ⟨q,_,hq⟩ := dense p (below_refl_l O hp hz)
   exact (empty q hq).elim
 
 theoremₛ ropen_closure_l .. (O) (U : M.Domain) :
@@ -144,19 +144,19 @@ theoremₛ ropen_sup_l {B R z K S} (O)
   obtainₛ D, union := ⟪⋃S⟫
   have lower : Lower_d M B R z (fun p => M.mem p D) := by
     intro p q hp hq h
-    obtain_dep ⟨U,hU,pU⟩ := (union p).mp h
+    haveₛ⟨U,hU,pU⟩ := (union p).mp h
     exact (union q).mpr ⟨U,hU,((family U).mp (sub U hU)).2.1 p q hp hq pU⟩
-  obtain_dep ⟨V,regular,values⟩ := ropen_closure_l hZF O D
+  haveₛ⟨V,regular,values⟩ := ropen_closure_l hZF O D
   refine ⟨V,(family V).mpr regular,?_,?_⟩
   · intro U hU p hp
     have bound := ((family U).mp (sub U hU)).1 p hp
     exact (values p).mpr ⟨bound.1,bound.2,dense_intro_l O lower bound.1 ((union p).mpr ⟨U,hU,hp⟩)⟩
   · intro W hW bound p hp
-    obtain_dep ⟨hp,hz,dense⟩ := (values p).mp hp
+    haveₛ⟨hp,hz,dense⟩ := (values p).mp hp
     apply ((family W).mp hW).2.2 p hp hz
     intro q hq
-    obtain_dep ⟨r,hr,hD⟩ := dense q hq
-    obtain_dep ⟨U,hU,hu⟩ := (union r).mp hD
+    haveₛ⟨r,hr,hD⟩ := dense q hq
+    haveₛ⟨U,hU,hu⟩ := (union r).mp hD
     balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

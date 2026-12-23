@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLevelNumber
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptability
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteNumber
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInjection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 高度满射与整层单射
 
@@ -35,7 +36,7 @@ theoremₛ ja_section_l (fy : M.mem f Y) (fn : M.IsSetFunctionFromTo I f D E)
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => D⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨g,gy,h,read⟩ := ja_uniform_l Z ob ly ey dy φ ρ (fun _ => fy)
+  haveₛ⟨g,gy,h,read⟩ := ja_uniform_l Z ob ly ey dy φ ρ (fun _ => fy)
     (fun y hy => (onto y hy).imp fun x a => ⟨a.1,(sat x y).mpr a.2⟩)
   have back y x (yx : Rd_entry_d y x g) := (sat x y).mp (read y x yx)
   exact ⟨g,gy,⟨fn0_function_l k h,fun u v x xu xv => fn.1.2 x u v (back u x xu) (back v x xv)⟩,back⟩
@@ -49,15 +50,15 @@ theoremₛ ja_retract_l (ne : ∃ x, M.mem x E) (fy)
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
   let ρ := envₛ[E, f]
   have sat y x : φ.toBinarySchema.denote ρ y x ↔ Ra_back_d E f y x := readₛ ra_back_sat_l Z.1 ..
-  obtain_dep ⟨g,gy,h,read⟩ := ja_uniform_l Z ob ly dy ey φ ρ (by rowₛ) (by
+  haveₛ⟨g,gy,h,read⟩ := ja_uniform_l Z ob ly dy ey φ ρ (by rowₛ) (by
     intro x _
     by_cases used : ∃ y, Rd_entry_d y x f
-    · obtain_dep ⟨y,yx⟩ := used
+    · haveₛ⟨y,yx⟩ := used
       exact ⟨y,inj.1.input_mem_of_pairMember yx,(sat y x).mpr (fun z _ zx => inj.2 y z x yx zx)⟩
-    · obtain_dep ⟨y,ye⟩ := ne
+    · haveₛ⟨y,ye⟩ := ne
       exact ⟨y,ye,(sat y x).mpr (fun z _ zx => (used ⟨z,zx⟩).elim)⟩)
   have back y x (yx : Rd_entry_d y x f) : Rd_entry_d x y g := by
-    obtain_dep ⟨z,_,xz⟩ := h.2.1 x (inj.1.output_mem_of_pairMember yx)
+    haveₛ⟨z,_,xz⟩ := h.2.1 x (inj.1.output_mem_of_pairMember yx)
     have eq := (sat z x).mp (read x z xz) y (inj.1.input_mem_of_pairMember yx) yx
     exact eq ▸ xz
   exact ⟨g,gy,fn0_function_l k h,fun y ye =>
@@ -81,18 +82,18 @@ include hw oa lx lim ht ob ly xy
 theoremₛ ja_level_onto_iff_l (ky : M.mem κ Y) :
     (∃ f, M.mem f Y ∧ M.IsSetFunctionFromTo I f κ θ ∧ M.IsSetSurjectiveOnto I f κ θ) ↔
     ∃ g, M.mem g Y ∧ M.IsSetInjectionFromTo I g X κ := by
-  obtain_dep ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
+  haveₛ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
   obtain rfl := Z.1.eq_of_same_members θ δ (fun x => (ht x).trans (ord x).symm)
   constructor
   · rintro ⟨f,fy,fn,onto⟩
     balance [ja_comp_inj_l] via [(fillₛ ja_section_l via []), (fillₛ ja_level_number_l via [])]
   · rintro ⟨g,gy,inj⟩
-    obtain_dep ⟨r,ry,res⟩ := ja_restrict_injection_l Z ob ly gy dy ky inj (fun x hx => ((ht x).mp hx).1)
+    haveₛ⟨r,ry,res⟩ := ja_restrict_injection_l Z ob ly gy dy ky inj (fun x hx => ((ht x).mp hx).1)
     balance via [(fillₛ ja_retract_l via [lim.2.1])]
 
 theoremₛ ja_accept_height_iff_l : Ra_accept_height_d k θ X Y ↔ Ra_accept_step_d k X Y := by
   have ty : M.mem θ Y := by
-    obtain_dep ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
+    haveₛ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
     exact Z.1.eq_of_same_members δ θ (fun x => (ord x).trans (ht x).symm) ▸ dy
   constructor
   · intro acc κ ky ok fresh

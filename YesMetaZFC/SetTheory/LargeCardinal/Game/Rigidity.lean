@@ -21,18 +21,18 @@ theoremₛ tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h}
     (heightQuery : Tg_height_query_d I ω i m U P a) (maxQuery : Tg_max_query_d I ω l n V W b)
     (haw : M.mem a w) (drop : Td_dcp_d I l n D u v) (defined : M.mem g v ∧ M.mem h v)
     (exceeds : Tx_exceeds_d hZF ω δ κ m U P w τ n V W u) : M.mem b u := by
-  obtain_dep ⟨_, mn, η, Y, c, R, r, hY, model, oldType, ν, ρ, succ, gap, witness⟩ := exceeds
+  haveₛ⟨_, mn, η, Y, c, R, r, hY, model, oldType, ν, ρ, succ, gap, witness⟩ := exceeds
   chaseₛ [oldType.tuple] at i as ⟨α, _, oldLast⟩
   have height := (heightQuery.2 η Y c R r δ w α hY model oldType oldLast).mp haw
-  obtain_dep ⟨A, d, H, s, f, g, π, hA, lower, type, ff, _, graph, orig, bij, perm⟩ := witness
+  haveₛ⟨A, d, H, s, f, g, π, hA, lower, type, ff, _, graph, orig, bij, perm⟩ := witness
   have fα := (orig i α hi).mp oldLast
   chaseₛ as hαA : M.mem α A
   have oα : M.IsOrdinal α := by
-    obtain_dep ⟨β, γ, hβ, hγ, hη⟩ := height
+    haveₛ⟨β, γ, hβ, hγ, hη⟩ := height
     exact (((v_ordinal_l I hY).mem hη.predecessor_mem).mem hγ.predecessor_mem).mem hβ.predecessor_mem
   haveₛ rigid := height.gap_l via
     [hZF.1, KP.mem_irrefl_d (ZF.modelsKP hZF), v_ordinal_l I hY, ZF.v_ordinal_height_l hZF hA oα hαA]
-  obtain_dep ⟨s₀, v₀, cut, drop₀, prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
+  haveₛ⟨s₀, v₀, cut, drop₀, prefixType⟩ := type.dcp_l hZF hω drop.1 language.pool
   have eqv := drop₀.unique_l I hZF.1 drop
   subst v₀
   obtain ⟨ν₀, hs⟩ := (fillₛ language.successor via []).mp defined.1
@@ -44,7 +44,7 @@ theoremₛ tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h}
   have tuple := ((fillₛ language.domain via []).mp defined.2).1
   have eqν := rigid.predecessor_eq hZF.1 oα hs
   subst ν₀
-  obtain_dep ⟨j, hj, ji⟩ := bij.2 i (mn i hi)
+  haveₛ⟨j, hj, ji⟩ := bij.2 i (mn i hi)
   have oldα : Rd_entry_d j α s := (graph j α).mp ((perm j hj α hαA).mpr ⟨i, mn i hi, ji, fα⟩)
   have last : Rd_entry_d l α s := by
     rcases (hn j).mp hj with lt | eq

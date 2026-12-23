@@ -66,7 +66,7 @@ theoremₛ follow_m {T D} (root : ∀ k, level_d T 1 k)
           simp [hb] at e
   refine ⟨fun i => D (follow_l D i), (Prim.bit.comp (follow_prim_m D)).rec_m, ?_⟩
   intro n
-  obtain_dep ⟨t, ht, h⟩ := (live n).2 0
+  haveₛ⟨t, ht, h⟩ := (live n).2 0
   have hz : t=0 := by change t<1 at ht; omega
   rw [←follow_word_m D n]
   simpa only [hz, Nat.pow_zero, Nat.mul_one, Nat.add_zero] using h
@@ -74,8 +74,8 @@ theoremₛ follow_m {T D} (root : ∀ k, level_d T 1 k)
 theoremₛ branch_m {F} (hI : Ideal_d F) (sep : Separates_d F)
     {T} (ht : F T) (tree : parent_d T) (root) :
     ∃ f, F f ∧ ∀ n, T (word_l f n) = true := by
-  obtain_dep ⟨D, hd, goR, goL⟩ := sep T ht _ _ (prefer_ce_m T true) (prefer_ce_m T false) (prefer_disjoint_m tree)
-  obtain_dep ⟨f, hf, path⟩ := follow_m root goR goL
+  haveₛ⟨D, hd, goR, goL⟩ := sep T ht _ _ (prefer_ce_m T true) (prefer_ce_m T false) (prefer_disjoint_m tree)
+  haveₛ⟨f, hf, path⟩ := follow_m root goR goL
   exact ⟨f, hI.down_m D f hd hf, path⟩
 
 theoremₛ heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true → ∀ k, X (bits_code_l (l.take k))=true)
@@ -90,11 +90,9 @@ theoremₛ heap_tree_m {X : Nat → Bool} (pref : ∀ l, X (bits_code_l l)=true 
     | succ n =>
       haveₛ h := pref .. (by simpa only [T, ScottCoding.packed_word_m] using hyT) n
       rw [path_take f (Nat.le_succ _)] at h
-      have b : (f n).toNat ≤ 1 := by cases f n <;> decide
-      have e : word_l f (n+1)/2 = word_l f n := by rw [word_l]; omega
-      simpa only [T, e, ScottCoding.packed_word_m] using h
+      simpa only [T, word_parent_m, ScottCoding.packed_word_m] using h
   have root (n : Nat) : level_d T 1 n := by
-    obtain_dep ⟨l, hl, h⟩ := inf n
+    haveₛ⟨l, hl, h⟩ := inf n
     obtain ⟨f, ef⟩ := ScottCoding.list_path_m l
     rw [hl] at ef
     rw [ef] at h
@@ -111,7 +109,7 @@ theoremₛ scott_m .. (hI sep) : Scott_d F := by
   let T (a : Nat) := X (ScottCoding.packed_l a)
   have ht : F T := hI.down_m X T hx (query_m X ScottCoding.packed_rec_m)
   obtain ⟨tree, root⟩ := heap_tree_m pref inf
-  obtain_dep ⟨f, hf, path⟩ := branch_m hI sep ht tree root
+  haveₛ⟨f, hf, path⟩ := branch_m hI sep ht tree root
   exact ⟨f, hf, fun n => by simpa only [T, ScottCoding.packed_word_m] using path n⟩
 
 end SeparationPath

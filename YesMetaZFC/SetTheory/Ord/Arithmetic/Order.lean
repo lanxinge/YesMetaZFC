@@ -18,7 +18,7 @@ theoremₛ isSetCodedLinearOrder
       sumCarrier sumRelation leftCarrier leftRelation
       rightCarrier rightRelation) :
     ℳ.IsSetCodedLinearOrder 𝕀 sumRelation sumCarrier := by
-  obtain_dep ⟨hLeft, hRight, hDisjoint, hCarrier, hSetRelation, hRelation⟩ := hSum
+  haveₛ⟨hLeft, hRight, hDisjoint, hCarrier, hSetRelation, hRelation⟩ := hSum
   refine ⟨hSetRelation, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · intro value _ hSelf
     rcases (hRelation value value).mp hSelf with ⟨hl, _, h⟩ | ⟨hr, _, h⟩ | hCross
@@ -68,7 +68,7 @@ theoremₛ isSetCodedLinearOrder
       rightCarrier rightRelation) :
     ℳ.IsSetCodedLinearOrder 𝕀
       productRelation productCarrier := by
-  obtain_dep ⟨hLeft, hRight, hCarrier, hSetRelation, hRelation⟩ := hProduct
+  haveₛ⟨hLeft, hRight, hCarrier, hSetRelation, hRelation⟩ := hProduct
   have lex_iff {p q l₁ r₁ l₂ r₂ : ℳ.Domain} (hp : 𝕀.Codes p l₁ r₁) (hq : 𝕀.Codes q l₂ r₂)
       (hl₁ : ℳ.mem l₁ leftCarrier) (hr₁ : ℳ.mem r₁ rightCarrier)
       (hl₂ : ℳ.mem l₂ leftCarrier) (hr₂ : ℳ.mem r₂ rightCarrier) :
@@ -76,20 +76,20 @@ theoremₛ isSetCodedLinearOrder
         ℳ.PairMember 𝕀 r₁ r₂ rightRelation ∨
           (ℳ.SameMembers r₁ r₂ ∧ ℳ.PairMember 𝕀 l₁ l₂ leftRelation) := by
     refine ⟨fun h => ?_, fun h => (hRelation p q).mpr ⟨l₁, hl₁, r₁, hr₁, l₂, hl₂, r₂, hr₂, hp, hq, h⟩⟩
-    obtain_dep ⟨_, _, _, _, _, _, _, _, ha, hc, ho⟩ := (hRelation p q).mp h
+    haveₛ⟨_, _, _, _, _, _, _, _, ha, hc, ho⟩ := (hRelation p q).mp h
     obtain ⟨rfl, rfl⟩ := 𝕀.injective hp ha
     obtain ⟨rfl, rfl⟩ := 𝕀.injective hq hc
     exact ho
   refine ⟨hSetRelation, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · intro pair hPair hSelf
-    obtain_dep ⟨l, hl, r, hr, hCode⟩ := (hCarrier pair).mp hPair
+    haveₛ⟨l, hl, r, hr, hCode⟩ := (hCarrier pair).mp hPair
     rcases (fillₛ lex_iff via []).mp hSelf with hR | ⟨_, hL⟩
     · balance [hRight.2.1.1]
     · balance [hLeft.2.1.1]
   · intro p hp q hq s hs hPQ hQS
-    obtain_dep ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
-    obtain_dep ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq
-    obtain_dep ⟨l₃, hl₃, r₃, hr₃, hc₃⟩ := (hCarrier s).mp hs
+    haveₛ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
+    haveₛ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq
+    haveₛ⟨l₃, hl₃, r₃, hr₃, hc₃⟩ := (hCarrier s).mp hs
     rcases (lex_iff hc₁ hc₂ hl₁ hr₁ hl₂ hr₂).mp hPQ with hR₁₂ | ⟨hEq₁₂, hL₁₂⟩
     · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, _⟩
       · balance via [hRight.2.1]
@@ -101,8 +101,8 @@ theoremₛ isSetCodedLinearOrder
       · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
         balance via [hLeft.2.1]
   · intro p hp q hq
-    obtain_dep ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
-    obtain_dep ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq
+    haveₛ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
+    haveₛ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq
     rcases hRight.2.2 r₁ hr₁ r₂ hr₂ with hSameR | hRLess | hRGreater
     · obtain rfl := hExt.eq_of_same_members r₁ r₂ hSameR
       rcases hLeft.2.2 l₁ hl₁ l₂ hl₂ with hSameL | hLLess | hLGreater

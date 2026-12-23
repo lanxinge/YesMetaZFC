@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFixedSyntax
 import YesMetaZFC.Model.SetTheory.Embedding.HereditaryChart
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数闭壳中带附加条件的完整初等图反射
 
@@ -34,19 +35,19 @@ theoremₛ Spred_s1_emb_d.reflect_map_l {n} (φ : Delta0BinarySchema n) (ρ η :
   have tw := ZF.h_transitive_l I Z hh
   have map := emb.bounded_l k tn tw
   have ax : M.MemberSubset A X := by
-    obtain_dep ⟨_,_,_,_,src,_⟩ := up
+    haveₛ⟨_,_,_,_,src,_⟩ := up
     exact src.2.1
   obtain ⟨xx,fixed⟩ := map.fixed_transitive_l Z hw tn cl wn closed tx size
   obtainₛ r,inc := ⟪A ↪ X⟫ using I
-  obtain_dep ⟨_,inj⟩ := size
+  haveₛ⟨_,inj⟩ := size
   have aa := map.fixed_countable_l Z hw tn cl wn closed (ZF.exists_compositionInjection Z I inc inj)
     (fun a ha => fixed a (ax a ha))
   obtainₛ P,prod := ⟪ω ×ₖ ω⟫
   obtainₛ L,ops := ⟪ω ×ₖ P⟫
-  obtain_dep ⟨E,codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨E,codes⟩ := scode_exists_l I Z hw
   have ww := map.omega_l k Z hw wn
   obtain ⟨ll,ee⟩ := map.fixed_syntax_l Z hw tn cl wn closed prod ops codes
-  obtain_dep ⟨U,uw,ju,gu,cert⟩ := fillₛ up.h_chart_l via [L, map.inject.1.output_mem_of_pairMember ee,
+  haveₛ⟨U,uw,ju,gu,cert⟩ := up.h_chart_l via [L, map.inject.1.output_mem_of_pairMember ee,
     map.inject.1.output_mem_of_pairMember xx, map.inject.1.output_mem_of_pairMember yy]
   let env (ξ : Env M n) (y b : M.Domain) := ((((((ξ.push b).push y).push A).push X).push E).push L).push ω
   let e : Fin (n+2) → Fin (n+10) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val+10,by omega⟩))
@@ -66,8 +67,8 @@ theoremₛ Spred_s1_emb_d.reflect_map_l {n} (φ : Delta0BinarySchema n) (ρ η :
   have law := emb.exists_l k tn tw ψ (env ρ Y B) (env η Y' D)
     (Fin.cases ww (Fin.cases ll (Fin.cases ee (Fin.cases xx
       (Fin.cases aa (Fin.cases yy (Fin.cases bb image)))))))
-  obtain_dep ⟨T,tn',v⟩ := law.mpr ⟨U,uw,(sat ..).mpr ⟨j,ju,g,gu,cert,high⟩⟩
-  obtain_dep ⟨f,ft,h,ht,check,ok⟩ := (sat ..).mp v
+  haveₛ⟨T,tn',v⟩ := law.mpr ⟨U,uw,(sat ..).mpr ⟨j,ju,g,gu,cert,high⟩⟩
+  haveₛ⟨f,ft,h,ht,check,ok⟩ := (sat ..).mp v
   exact ⟨f,h,tn _ tn' _ ft,tn _ tn' _ ht,check.read_l Z hw prod ops codes,ok⟩
 
 end YesMetaZFC.SetTheory.InnerModel

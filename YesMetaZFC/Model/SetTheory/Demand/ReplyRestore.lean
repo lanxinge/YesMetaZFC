@@ -17,7 +17,7 @@ variable {M : Structure.{u}}
 /-- 实际出现过字母的树含非空节点，其真实标签对排除树为序数。 -/
 theoremₛ Td_letter_d.not_ordinal_l (hirr : ∀ x, ¬ M.mem x x)
     {side} {S z} (letter : Td_letter_d side S z) : ¬ M.IsOrdinal S := by
-  obtain_dep ⟨q,i,p,x,a,b,t,hq,⟨u,pair,hu⟩,_⟩ := letter
+  haveₛ⟨q,i,p,x,a,b,t,hq,⟨u,pair,hu⟩,_⟩ := letter
   exact fun ordinal => pair.not_transitive_l M hirr ((ordinal.mem hq).mem hu).transitive
 
 variable (hE : Extensional M) (hP : ∀ a b : M.Domain, ∃ p, Pair_d M p a b)
@@ -66,9 +66,9 @@ theoremₛ td_reply_endpoints_l
     by_cases ie : i = e
     · exact notOrdinal (old.2 e β S (ie ▸ value) oldRoot ▸ ordinal)
     · rcases (labels β).mpr ⟨i,hi,ie,value⟩ with ha | hb
-      · obtain_dep ⟨u,v,pair⟩ := fa.1.1 β ha
+      · haveₛ⟨u,v,pair⟩ := fa.1.1 β ha
         balance [pair.not_transitive_l, ordinal.transitive]
-      · obtain_dep ⟨u,v,pair⟩ := fb.1.1 β hb
+      · haveₛ⟨u,v,pair⟩ := fb.1.1 β hb
         balance [pair.not_transitive_l, ordinal.transitive]
   have qm : M.mem q m := (sm q).mpr (Or.inl sl.predecessor_mem)
   chaseₛ [bij] at q as ⟨i,hi,qi⟩
@@ -92,7 +92,7 @@ theoremₛ td_reply_endpoints_l
     · intro hv
       rcases split t (by chaseₛ) with ht | ht
       · exact ht
-      · obtain_dep ⟨w,hw,wt⟩ := cover t ht
+      · haveₛ⟨w,hw,wt⟩ := cover t ht
         exact (outside w hw (bij.1.2 v w t point wt ▸ hv)).elim
     · intro ht
       rcases split v (by chaseₛ) with hv | eq | eq
@@ -145,7 +145,7 @@ theoremₛ td_reply_record_l
   have hq := hw.transitive (ZF.modelsKP hZF) l hl q sl.predecessor_mem
   have oldFn : M.IsSetFunctionFromTo I r q X := ⟨old.1,old.2,fun i hi => by
     chaseₛ⟩
-  obtain_dep ⟨l',m',r₀,record,kept⟩ := fillₛ td_record_append_l .. hw empty hq add sq
+  haveₛ⟨l',m',r₀,record,kept⟩ := td_record_append_l .. hw empty hq add sq
     (fn0_of_function_l (ZF.modelsKP hZF) oldFn) root groups (actual.bound_l pending).2 (actual.bound_l height).2
   have el := record.pending_end.eq hZF.1 sl
   subst l'
@@ -158,7 +158,7 @@ theoremₛ td_reply_record_l
   have bij : M.IsSetBijectionFromTo I ρ q q := ⟨⟨small,fun i j x ix jx =>
     perm.1.2 i j x ((cut.2 i x).mp ix).2 ((cut.2 j x).mp jx).2⟩,fun j hj => by
       chaseₛ⟩
-  obtain_dep ⟨ψ,bψ,entries⟩ := tp_extend_l hZF qm bij
+  haveₛ⟨ψ,bψ,entries⟩ := tp_extend_l hZF qm bij
   have sf := (fn0_function_l (ZF.modelsKP hZF) actual).1
   have rf := (fn0_function_l (ZF.modelsKP hZF) record.tuple).1
   refine ⟨r₀,ψ,record,bψ,fun i j x ij => ?_⟩
@@ -210,8 +210,8 @@ theoremₛ td_reply_restore_l
       (∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x s ↔ Rd_entry_d j x r₀)) := by
   have hirr := KP.mem_irrefl_d (ZF.modelsKP hZF)
   haveₛ rootT := pending.root_l via []
-  obtain_dep ⟨_,z,cp,_⟩ := pending
-  obtain_dep ⟨_,_,_,_,_,_,eq,keep⟩ := td_reply_endpoints_l hZF.1
+  haveₛ⟨_,z,cp,_⟩ := pending
+  haveₛ⟨_,_,_,_,_,_,eq,keep⟩ := td_reply_endpoints_l hZF.1
     (KP.exists_pair (ZF.modelsKP hZF)) hirr empty ((old.2 e).mpr ⟨S,root⟩)
     sl sm old.1 root groups.cover_l fa fb rootS rootT (letter.not_ordinal_l hirr)
     newRoot newPending newHeight cp ordinal perm moved
@@ -243,12 +243,12 @@ theoremₛ td_reply_descend_l
       M.IsSetBijectionFromTo I ψ m m ∧
       (∀ i j x, Rd_entry_d i j ψ → (Rd_entry_d i x s ↔ Rd_entry_d j x r₀)) := by
   have qm : M.MemberSubset q m := fun i hi => (sm i).mpr (Or.inl ((sl i).mpr (Or.inl hi)))
-  obtain_dep ⟨ν,X,c',H,s,T,p,β,π,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,bij,moved⟩ :=
+  haveₛ⟨ν,X,c',H,s,T,p,β,π,hν,hX,lower,actual,rT,rp,rβ,pending,bound,height,lt,bij,moved⟩ :=
     td_reply_read_l hZF hw prog hY model type oldHeight hκ hτ hm hB oldConstants hC
       constants pool sub subtype (qm e (type.tuple.bound_l root).1)
       ((sm q).mpr (Or.inl sl.predecessor_mem)) sm.predecessor_mem pendingQuery boundQuery heightQuery qp qb qh
   have fn := fn0_function_l (ZF.modelsKP hZF) type.tuple
-  obtain_dep ⟨eq,r₀,ψ,record,perm,points⟩ := td_reply_restore_l hZF hw empty hm add sq sl sm
+  haveₛ⟨eq,r₀,ψ,record,perm,points⟩ := td_reply_restore_l hZF hw empty hm add sq sl sm
     ⟨fn.1,fn.2.1⟩ root groups fa fb rootS letter actual.tuple rT rp rβ pending bound.1 bij moved
   subst T
   balance via []

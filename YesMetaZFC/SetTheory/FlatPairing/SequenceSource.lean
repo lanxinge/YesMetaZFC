@@ -25,7 +25,7 @@ theoremₛ rt_fs_trace_l (A f H : (N).Domain) :
   · rintro ⟨hH, zero, step⟩
     refine ⟨fn.mp hH, ?_, ?_⟩
     · intro z hz
-      obtain_dep ⟨e, he, heω⟩ := hω.1.1
+      haveₛ⟨e, he, heω⟩ := hω.1.1
       have hzω := hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x)) ▸ heω
       let z' : (N).Domain := ⟨z, trans ω hωY z hzω⟩
       exact (entry z' z' H).mp (zero z' (fun x => hz x.val))

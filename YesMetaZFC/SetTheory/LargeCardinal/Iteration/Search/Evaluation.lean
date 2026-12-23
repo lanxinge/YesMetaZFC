@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.RootReturn
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一候选枝上所有分量的统一求值
 
@@ -32,7 +33,7 @@ def Itp_row_d (i V w g : M.Domain) : Prop :=
 theoremₛ Itb_match_d.eval_l (k : M.Models KP) (rows : It_rows_d J O G A p h t)
     (ans : Itb_match_d α T J O G A Y P Q A H B) :
     ∃ w, Itp_eval_d T J O G A Y P Q H B w := by
-  obtain_dep ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,_,seg⟩ := ans.exact_l k rows
+  haveₛ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,_,seg⟩ := ans.exact_l k rows
   balance via [cp0_exists_l k lim.projection seg.iso.function]
 
 variable (k : M.Models KP)
@@ -42,8 +43,8 @@ include k run
 
 theoremₛ Itp_eval_d.row_l (ij : M.mem i J) (ib : M.mem i B) (src : Itp_node_d O P i V D) :
     ∃ g, Itp_last_d T J O G A Y P Q H B i V D g ∧ Itp_row_d i V w g := by
-  obtain_dep ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,comp⟩ := run
-  obtain_dep ⟨g,leg⟩ := seg.leg_l k sys lim ((cut.nodes i).mpr ⟨ij,ib⟩) src
+  haveₛ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,comp⟩ := run
+  haveₛ⟨g,leg⟩ := seg.leg_l k sys lim ((cut.nodes i).mpr ⟨ij,ib⟩) src
   refine ⟨g,⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,leg⟩,?_⟩
   intro x s xv tag a
   rw [leg.read,comp.entry_l lim.projection seg.iso.function]
@@ -56,7 +57,7 @@ theoremₛ Itp_eval_d.row_l (ij : M.mem i J) (ib : M.mem i B) (src : Itp_node_d 
 omit k in
 theoremₛ Itp_eval_d.name_l (sa : Rd_entry_d s a w) (tag : KPair_d M s i x) :
     M.mem i J ∧ M.mem i B ∧ Ep_at_d O i x ∧ M.mem a Y := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,_,_,comp⟩ := run
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,_,_,comp⟩ := run
   obtain ⟨sx,ay⟩ := comp.1.bound_l sa
   have iu := (sys.tags.projection.bound_l ((sys.tags.index _ _ _ tag).mpr sx)).2
   obtain ⟨ij,ib⟩ := (cut.nodes _).mp iu
@@ -64,25 +65,25 @@ theoremₛ Itp_eval_d.name_l (sa : Rd_entry_d s a w) (tag : KPair_d M s i x) :
 
 omit k in
 theoremₛ Itp_eval_d.value_l (ij ib tag) (at' : Ep_at_d O i x) : ∃ a, Rd_entry_d s a w := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,_,_,comp⟩ := run
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,_,_,comp⟩ := run
   have sx := (sys.tags.nodes s).mpr ⟨i,x,(cut.nodes _).mpr ⟨ij,ib⟩,tag,at'⟩
   balance [comp.1.2.1]
 
 omit k in
 theoremₛ Itp_eval_d.unique_l (sa) (sb : Rd_entry_d s b w) : a = b := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,comp⟩ := run
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,comp⟩ := run
   balance [comp.1.2.2] via [comp.1.bound_l]
 
 omit k in
 theoremₛ Itp_eval_d.arrow_l (sj : M.mem j J) (jb : M.mem j B)
     (at' : Ep_at_d O j y) (tag) (key : KPair_d M t j y)
     (edge : It_arrow_d G i j x y) (sa) : Rd_entry_d t a w := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,comp⟩ := run
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,comp⟩ := run
   have sx := (comp.1.bound_l sa).1
   have tx := (sys.tags.nodes t).mpr ⟨j,y,(cut.nodes _).mpr ⟨sj,jb⟩,key,at'⟩
   have st := (sys.arrows _ _ _ _ _ _ tag key).mpr ⟨sx,tx,edge⟩
-  obtain_dep ⟨u,su,ua⟩ := (comp.entry_l lim.projection seg.iso.function).mp sa
-  obtain_dep ⟨v,_,tv⟩ := lim.projection.2.1 _ tx
+  haveₛ⟨u,su,ua⟩ := (comp.entry_l lim.projection seg.iso.function).mp sa
+  haveₛ⟨v,_,tv⟩ := lim.projection.2.1 _ tx
   exact (comp.entry_l lim.projection seg.iso.function).mpr ⟨v,tv,lim.commute_l sys.system st su tv ▸ ua⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

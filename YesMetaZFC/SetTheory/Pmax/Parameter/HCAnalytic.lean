@@ -59,14 +59,14 @@ theoremₛ kh_analytic_truth_l {ω Ω F L J B A} (hw : M.IsOmega ω)
   haveₛ wH := ZF.h_ordinal_l via [Z]
   have lH := ZF.h_product_limit_l Z hw lim wΩ hH wH wH prod
   have jH : M.mem J H := by
-    obtain_dep ⟨L',prod',bij⟩ := digits
+    haveₛ⟨L',prod',bij⟩ := digits
     have lEq := Z.1.eq_of_same_members L' L fun p => (prod' p).trans (prod p).symm
     subst L'
     balance [kq_function_hmem_l Z, bij.1.1]
-  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z ow
+  haveₛ⟨V,rV⟩ := ZF.v_exists_l I Z ow
   have oV (n : M.Domain) (hn : M.mem n ω) := ZF.v_ordinal_mem_l I Z rV hn
   have fV : M.MemberSubset F V := fun s hs => by
-    obtain_dep ⟨n,nw,fn⟩ := (words s).mp hs
+    haveₛ⟨n,nw,fn⟩ := (words s).mp hs
     exact (ZF.v_finite_function_of_mem_l Z hw (hw.isLimitOrdinal K) rV (oV n nw) nw
       (fn.mono_target_l I oV)).elim fun _ h => h.2.2
   have fH := (hH F).mpr (ZF.hmem_of_subset_l I Z lim (v_transitive_l I rV) fV wΩ
@@ -105,8 +105,8 @@ theoremₛ kh_analytic_truth_l {ω Ω F L J B A} (hw : M.IsOmega ω)
         ∃ y q, M.mem y B ∧ M.mem q B ∧ Rp_d I J x y q ∧ Branch_d F T q := by
     constructor
     · rintro ⟨y,hy,q,hq,h⟩
-      obtain_dep ⟨e,b⟩ := (readQ T x y q hT (real fx) hy hq).mp h
-      obtain_dep ⟨_,fy,fq,r⟩ := pair.mp e
+      haveₛ⟨e,b⟩ := (readQ T x y q hT (real fx) hy hq).mp h
+      haveₛ⟨_,fy,fq,r⟩ := pair.mp e
       exact_pack ⟨y,q,(ba.2 y).mpr (fn0_function_l K fy),(ba.2 q).mpr (fn0_function_l K fq),r,b⟩
     · rintro ⟨y,q,yB,qB,r,b⟩
       have fy := fn0_of_function_l K ((ba.2 y).mp yB)
@@ -132,11 +132,11 @@ theoremₛ kh_analytic_truth_l {ω Ω F L J B A} (hw : M.IsOmega ω)
   change (∃ T, P T ∧ _ ∧ _) ↔ ∃ T, Atree_d I F B J T A
   constructor
   · rintro ⟨T,hT,t₁,t₂⟩
-    obtain_dep ⟨C,body⟩ := tree_body_exists_l K F B T
+    haveₛ⟨C,body⟩ := tree_body_exists_l K F B T
     refine ⟨T,(readT T hT).mp t₁,C,body,fun x => ⟨?_,?_⟩⟩
     · intro xA
       have xb := sub x xA
-      obtain_dep ⟨y,q,yb,qb,r,b⟩ := ((read T hT).mp t₂ x xb).mp xA
+      haveₛ⟨y,q,yb,qb,r,b⟩ := ((read T hT).mp t₂ x xb).mp xA
       exact_pack ⟨xb,y,q,yb,qb,r,(body q).mpr ⟨qb,b⟩⟩
     · rintro ⟨xb,y,q,yb,qb,r,qC⟩
       exact ((read T hT).mp t₂ x xb).mpr ⟨y,q,yb,qb,r,((body q).mp qC).2⟩

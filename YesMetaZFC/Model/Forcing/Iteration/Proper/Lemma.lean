@@ -28,7 +28,7 @@ theoremₛ row_pil_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
     ⟨(h.rows p hp).graph, fun i s => ⟨fun hi => ⟨(h.rows p hp).domain i s hi, hi⟩, And.right⟩⟩
   intro τ p K _ _ _ hm
   refine ⟨p, hm.1, self p hm.1, hm, fun r a v c hc _ w hw => ?_⟩
-  obtain_dep ⟨hr, _, _, har, _, hca, _⟩ := hc
+  haveₛ⟨hr, _, _, har, _, hca, _⟩ := hc
   have he := har.eq hE (self r hr)
   have hwc := row_splice_absorb_l hE (h.rows p hm.1) hw
   subst a; subst w
@@ -44,9 +44,9 @@ theoremₛ row_pil_value_l (hZF : M.Models ZF) {α B R b D V N τ p K}
     ∃ q γ ν, M.mem q D ∧ M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α ∧
       Mstr_d M D V D N q ∧ Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D V N τ p q ∧
       Gname_d (M := M) D b γ ∧ Check_d M b N ν ∧ Mem_force_d M D V D q τ γ ∧ Mem_force_d M D V D q τ ν := by
-  obtain_dep ⟨q, hq, hpre, hqm, hl⟩ := hP τ p K hK hτ hτK hm
+  haveₛ⟨q, hq, hpre, hqm, hl⟩ := hP τ p K hK hτ hτK hm
   obtainₛ γ from gname_exists_l hZF (k.mem b h.base)
-  obtain_dep ⟨ν, hν, hνn, _⟩ := zf_check_l M hZF h.base N
+  haveₛ⟨ν, hν, hνn, _⟩ := zf_check_l M hZF h.base N
   have hτN := row_quot_subset_l hZF h.order h.base hK (fun _ _ hrN => hrN) hν (h.top p hm.1) hτK
   have hqτN := (regular_mem_l L τ ν).1 p q (k.mem p hm.1) ⟨hq, hqm.2.1, k.below q p hq hpre⟩
     ((row_mem_force_l hZF h.order L k hm.1 hτ hνn).mp hτN)
@@ -69,13 +69,12 @@ theoremₛ row_pil_comp_l (hZF) {ω χ H c J d N S α B R b β E T D V}
     (hQ : Row_pil_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β E T b D V N) :
     Row_pil_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D V N := by
   intro τ p K hK hτ hτK hm
-  obtain_dep ⟨σ, K', f, F, hσ, hK', hf, hF, happ, hσK, hτσ⟩ :=
-    (fillₛ row_project_name_l via [])
-  obtain_dep ⟨q, hq, hpq, hqm, hl⟩ := hP σ p K' hK' hσ hσK hm
+  haveₛ⟨σ, K', f, F, hσ, hK', hf, hF, happ, hσK, hτσ⟩ := row_project_name_l via []
+  haveₛ⟨q, hq, hpq, hqm, hl⟩ := hP σ p K' hK' hσ hσK hm
   obtainₛ γ from gname_exists_l hZF (k.mem b h.base)
   haveₛ hσγ := row_quot_accept_l via [h.order]
-  obtain_dep ⟨K'', hK'', hτ', hτK'⟩ := fillₛ row_quot_transfer_l via []
-  obtain_dep ⟨r, hr, hqr, hrm, hl'⟩ := hQ τ q K'' hK'' hτ' hτK' hqm
+  haveₛ⟨K'', hK'', hτ', hτK'⟩ := row_quot_transfer_l via []
+  haveₛ⟨r, hr, hqr, hrm, hl'⟩ := hQ τ q K'' hK'' hτ' hτK' hqm
   exact ⟨r, hr, hpq.comp_l hqr hαβ, hrm,
     by balance [row_quot_lower_comp_l]⟩
 

@@ -41,13 +41,13 @@ theoremₛ il_h_local_rank_l {ω θ X c R}
   have tr := ZF.h_transitive_l I Z hs
   obtainₛ V from ZF.v_exists_l I Z card.1
   intro (x : K.Domain)
-  obtain_dep ⟨A,μ,tc,μθ,size⟩ := (hs x.val).mp x.property
+  haveₛ⟨A,μ,tc,μθ,size⟩ := (hs x.val).mp x.property
   have ax := (hs A).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) μθ size)
   haveₛ aV := ZF.rk_transitive_mem_l via [tc.1]
   obtainₛ β from ZF.rk_exists_l I Z A
   have oβ := hβ.ordinal I
   haveₛ βx := ZF.h_ordinal_l via [(ZF.rk_mem_l I Z hβ hV).mp aV]
-  obtain_dep ⟨ξ,F,oξ,fn,onto,read⟩ := ZF.rk_image_l I Z tc.1
+  haveₛ⟨ξ,F,oξ,fn,onto,read⟩ := ZF.rk_image_l I Z tc.1
   have fn' : Fn0_d A β F := (fn0_of_function_l (ZF.modelsKP Z) fn).retarget_l
     (fun a b ab => ZF.rk_member_l I Z ((read a b).mp ab).2 hβ ((read a b).mp ab).1)
   obtainₛ P, prod := ⟪A × β⟫ using I

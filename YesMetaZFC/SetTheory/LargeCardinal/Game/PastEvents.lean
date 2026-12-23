@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Game.SavedNode
 import YesMetaZFC.SetTheory.LargeCardinal.Game.NativePlay
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完整存档与三阶段历史逐轮对应
 
@@ -54,7 +55,7 @@ theoremₛ Tg_past_events_d.mono_l (hE : Extensional M) {b X R ω H C}
     (c e a h h' : (rt_model_l C nc).Domain) (events : Tg_past_events_d I ω H X R C c.val e.val a.val h.val)
     (sub : M.MemberSubset h.val h'.val) : Tg_past_events_d I ω H X R C c.val e.val a.val h'.val := by
   intro m i Y S μ K η D L V q row
-  obtain_dep ⟨v, code, trace⟩ := events m i Y S μ K η D L V q row
+  haveₛ⟨v, code, trace⟩ := events m i Y S μ K η D L V q row
   exact ⟨v, code, by balance [trace.mono_l]⟩
 
 /-- 每行的实际坐标像使整列对应沿同一原关系图搬运。 -/
@@ -69,8 +70,8 @@ theoremₛ Tg_past_events_d.map_l (hZF : M.Models ZF)
         M.PairMember I (v 15) (v 15) j ∧ M.PairMember I (v 11) (v 11) j)
     (events : Tg_past_events_d I ω H X R C c e a h) : Tg_past_events_d I ω H Y S C' c' e' a' h' := by
   intro m i U T μ K η D L V q row
-  obtain_dep ⟨v, code, trace⟩ := events m i U T μ K η D L V q row
-  obtain_dep ⟨im,it,iτ,iw⟩ := fillₛ fixed via [trace]
+  haveₛ⟨v, code, trace⟩ := events m i U T μ K η D L V q row
+  haveₛ⟨im,it,iτ,iw⟩ := fixed via [trace]
   exact ⟨v, code, by balance [trace.map_l]⟩
 
 /-- 本次真实回答追加一行，旧行继续使用搬运并延长后的同一历史。 -/
@@ -81,12 +82,12 @@ theoremₛ Tg_past_events_d.push_l (hZF) {ω n H n' H' X T b C c e a h i Y R μ 
     (events : Tg_past_events_d I ω H X T C c e a h) (v : Fin 54 → M.Domain) (code : Tg_saved_code_d Y R ω V q v)
     (trace : Tg_trace_d I X T ω C c e a n h (v 41) (v 15) (v 11)) : Tg_past_events_d I ω H' X T C c e a h := by
   intro m i₀ Y₀ R₀ μ₀ K₀ η₀ D₀ L₀ V₀ q₀ row
-  obtain_dep ⟨r, hr, cell⟩ := row
+  haveₛ⟨r, hr, cell⟩ := row
   rcases (succ m).mp ((updated.sequence.2.2 m).mpr ⟨r, hr⟩) with lt | eq
   · exact events m i₀ Y₀ R₀ μ₀ K₀ η₀ D₀ L₀ V₀ q₀ ⟨r, (entries m r lt).mp hr, cell⟩
   · have eq := hZF.1.eq_of_same_members m n eq
     subst m
-    obtain_dep ⟨s, hs, cell'⟩ := newest
+    haveₛ⟨s, hs, cell'⟩ := newest
     have eq := updated.sequence.2.1.2 n r s hr hs
     subst s
     have eq := rt_tuple_inj_l cell cell'

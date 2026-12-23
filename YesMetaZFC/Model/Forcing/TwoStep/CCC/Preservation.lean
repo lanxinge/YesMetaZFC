@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.TwoStep.CCC.IndexCountable
 import YesMetaZFC.Model.Forcing.CCC.Syntax
 import YesMetaZFC.Model.Forcing.CCC.Name
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Forcing
 /-! # 反链索引名称被迫可数
@@ -68,7 +69,7 @@ theoremₛ step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Mod
     ((raw M hZF.1 ρ).mpr ⟨h, hT, (henv M hZF.1 ρ pre hpre b).mpr hP,
       (henv M hZF.1 ρ ccc hccc b).mpr hC, hd, hi, hg, hω, hw⟩)
   · exact (forces_env_l hZF.1 φ hφ _ (ord_env_l M t w) (by rowₛ) b).mp result
-  · obtain_dep ⟨hs, hTn, hpre', hccc', ha, hidx, hgn, hωN, hcheck⟩ := (raw N hN.1 η).mp hraw
+  · haveₛ⟨hs, hTn, hpre', hccc', ha, hidx, hgn, hωN, hcheck⟩ := (raw N hN.1 η).mp hraw
     have hpre' := (henv N hN.1 η pre hpre _).mp hpre'
     have hccc' := (henv N hN.1 η ccc hccc _).mp hccc'
     let E := extension_l N hN (η.bound 13) (η.bound 12) (η.bound 11) U
@@ -82,9 +83,9 @@ theoremₛ step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Mod
       cases v with
       | free _ => exact hV
       | bound i => revert i; rowₛ
-    obtain_dep ⟨ν, hν, hcE⟩ := (ccc_exists_sat_l J hE.1 _ _ _).mp
+    haveₛ⟨ν, hν, hcE⟩ := (ccc_exists_sat_l J hE.1 _ _ _).mp
       ((forcing_truth_l L hN hU ccc hccc _ _ hval).mp ⟨_, hbU, hccc'⟩)
-    obtain_dep ⟨e, he, hm, hinj⟩ := check_map_l L hN hU hbU
+    haveₛ⟨e, he, hm, hinj⟩ := check_map_l L hN hU hbU
     haveₛ hωE := image_omega_kp_l via [ZF.modelsKP hE]
     have heq := hν.eq_l hE.1 hωE
     have hwv := qval_unique_l (he _ _ hcheck) (hv 1)
@@ -125,18 +126,18 @@ theoremₛ two_step_ccc_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   by_cases hb : b = z
   · apply ZF.exists_inclusionInjection hZF I
     intro x hx
-    obtain_dep ⟨p, _, _, _, hp, _⟩ := (h.conditions x).mp (hd.1 x hx).1
+    haveₛ⟨p, _, _, _, hp, _⟩ := (h.conditions x).mp (hd.1 x hx).1
     exact False.elim (hp.2.1 (O.zero p hp.1 (hb ▸ hp.2.2)))
-  · obtain_dep ⟨t, g, ht, hg, hi⟩ := step_index_l hZF h (fun x hx => (hd.1 x hx).1)
-    obtain_dep ⟨w, hw, hwn, _⟩ := zf_check_l M hZF h.base ω
+  · haveₛ⟨t, g, ht, hg, hi⟩ := step_index_l hZF h (fun x hx => (hd.1 x hx).1)
+    haveₛ⟨w, hw, hwn, _⟩ := zf_check_l M hZF h.base ω
     have hcount := step_index_forces_countable_l O hZF h hT hP hC hd ht hg hi hω hw hwn hb
     let φ : UnarySchema 2 := { code := closedₛ[inj_body_closed_l] inj_body_m }
-    obtain_dep ⟨f, hf, _, hmax⟩ := maximum_l O hZFC φ (ord_env_l M t w) (by rowₛ)
+    haveₛ⟨f, hf, _, hmax⟩ := maximum_l O hZFC φ (ord_env_l M t w) (by rowₛ)
     have hinj : Inj_name_d M B R z b t w f := ⟨ht, hwn, hf, (hmax b h.base hb).mp hcount⟩
     refine_balance [ccc_name_cover_l, h.base]
     intro x hx
-    obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp (hd.1 x hx).1
-    obtain_dep ⟨a, hxa, han, _⟩ := zf_check_l M hZF h.base x
+    haveₛ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp (hd.1 x hx).1
+    haveₛ⟨a, hxa, han, _⟩ := zf_check_l M hZF h.base x
     exact ⟨p, a, hp, hxa, mem_force_entry_l O hZF hp.1 han hp.1
       ((hi.1 a p).mpr ⟨x, s, hx, hxp, hxa⟩) (O.refl p hp.1)⟩
 

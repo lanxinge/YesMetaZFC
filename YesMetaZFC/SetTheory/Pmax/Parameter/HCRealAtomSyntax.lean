@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCRealObject
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_HCRealBisimulation
 /-! # 两份实数码的实际双模拟 -/
@@ -25,7 +26,7 @@ theoremₛ kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
     (left : Kc_iso_d ω z f g b D T F x) (right : Kc_iso_d ω z f g c E Y G y)
     (h : Kc_match_d ω f g b c s) {i j a v : M.Domain}
     (ia : Rd_entry_d i a F) (jv : Rd_entry_d j v G) (ij : Kc_bit_d f g s i j) : a = v := by
-  obtain_dep ⟨R,wf,mems⟩ := wf_membership_l Z T
+  haveₛ⟨R,wf,mems⟩ := wf_membership_l Z T
   let ρ : Env M 5 := ⟨fun i => [F,G,f,g,s].get i,fun _ => T⟩
   let φ : UnarySchema 5 := {
     code := closedₛ set! (x y z f g b) ⟪∀ r s t, ⌜rd_entry0_m⌝ₚ(r, x, y) → ⌜rd_entry0_m⌝ₚ(s, t, z) →
@@ -40,20 +41,20 @@ theoremₛ kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
     intro i j v ia jv ij
     have h₁ := left.fn_l.bound_l ia
     have h₂ := right.fn_l.bound_l jv
-    obtain_dep ⟨forth,back⟩ := h i (left.1 i h₁.1) j (right.1 j h₂.1) ij
+    haveₛ⟨forth,back⟩ := h i (left.1 i h₁.1) j (right.1 j h₂.1) ij
     apply Z.1.eq_of_same_members a v
     intro c
     constructor
     · intro ca
-      obtain_dep ⟨k,kw,kc,ki⟩ := left.child_l ia ca
-      obtain_dep ⟨l,lw,lj,kl⟩ := forth k kw ki
+      haveₛ⟨k,kw,kc,ki⟩ := left.child_l ia ca
+      haveₛ⟨l,lw,lj,kl⟩ := forth k kw ki
       chaseₛ [right.fn_l, ((right.2.1 l lw).mpr lj.1)] at l as ⟨d,_,ld⟩
       have cT := (left.fn_l.bound_l kc).2
       have eq := (sat c).mp (ih c cT ((mems c a).mpr ⟨cT,aT,ca⟩)) k l d kc ld kl
       balance [eq.symm, right.edge_l]
     · intro cv
-      obtain_dep ⟨l,lw,lc,lj⟩ := right.child_l jv cv
-      obtain_dep ⟨k,kw,ki,kl⟩ := back l lw lj
+      haveₛ⟨l,lw,lc,lj⟩ := right.child_l jv cv
+      haveₛ⟨k,kw,ki,kl⟩ := back l lw lj
       chaseₛ [left.fn_l, ((left.2.1 k kw).mpr ki.1)] at k as ⟨d,dT,kd⟩
       have da := (left.edge_l kd ia).mp ki
       balance via []
@@ -66,22 +67,22 @@ theoremₛ kc_match_complete_l ..
     ∃ s, Bc_binary_d ω s ∧ Kc_match_d ω f g b c s ∧
       ∀ i j, Kc_bit_d f g s i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
   obtainₛ R, rel, read := ⟪i, j ∈ ω | ∃ a, Rd_entry_d(i, a, F) ∧ Rd_entry_d(j, a, G)⟫ using I
-  obtain_dep ⟨s,bin,bits,_⟩ := bc_edges_encode_l Z hw rel
+  haveₛ⟨s,bin,bits,_⟩ := bc_edges_encode_l Z hw rel
   have bit i j : Kc_bit_d f g s i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
     refine (kc_bit_read_l index bin.1 bits i j).trans ((read i j).trans ⟨fun h => h.2.2,?_⟩)
     rintro ⟨a,ia,ja⟩
     exact ⟨left.1 i (left.fn_l.bound_l ia).1,right.1 j (right.fn_l.bound_l ja).1,⟨a,ia,ja⟩⟩
   refine ⟨s,bin,?_,bit⟩
   intro i _ j _ ij
-  obtain_dep ⟨a,ia,ja⟩ := (bit i j).mp ij
+  haveₛ⟨a,ia,ja⟩ := (bit i j).mp ij
   constructor
   · intro k kw ki
     chaseₛ [left.fn_l, ((left.2.1 k kw).mpr ki.1)] at k as ⟨d,_,kd⟩
-    obtain_dep ⟨l,lw,ld,lj⟩ := right.child_l ja ((left.edge_l kd ia).mp ki)
+    haveₛ⟨l,lw,ld,lj⟩ := right.child_l ja ((left.edge_l kd ia).mp ki)
     balance via []
   · intro l lw lj
     chaseₛ [right.fn_l, ((right.2.1 l lw).mpr lj.1)] at l as ⟨d,_,ld⟩
-    obtain_dep ⟨k,kw,kd,ki⟩ := left.child_l ia ((right.edge_l ld ja).mp lj)
+    haveₛ⟨k,kw,kd,ki⟩ := left.child_l ia ((right.edge_l ld ja).mp lj)
     balance via []
 
 end YesMetaZFC.SetTheory.Pmax
@@ -249,7 +250,7 @@ theoremₛ kc_eq_truth_l {ω z A B f g b c D T F x E Y G y}
   · rintro ⟨s,_,hm,test⟩
     balance [kc_match_sound_l, Iff.mp, kc_eq_point_sat_l, Z.1, index.fst, left.root_l, right.root_l]
   · intro eq
-    obtain_dep ⟨s,bin,hm,bits⟩ := kc_match_complete_l Z hw index left right
+    haveₛ⟨s,bin,hm,bits⟩ := kc_match_complete_l Z hw index left right
     exact ⟨s,Breal s bin.1,hm,(kc_eq_point_sat_l Z.1 index.fst hz zw).mpr
       ((bits z z).mpr ⟨x,left.root_l,eq.symm ▸ right.root_l⟩)⟩
 
@@ -260,13 +261,13 @@ theoremₛ kc_mem_truth_l {ω z A B f g b c D T F x E Y G y}
   refine (kc_atom_sat_l Z.1 index.fst _ _ _).trans ?_
   constructor
   · rintro ⟨s,_,hm,test⟩
-    obtain_dep ⟨j,jw,zj,jz⟩ := (kc_mem_point_sat_l Z.1 index.fst hz zw).mp test
+    haveₛ⟨j,jw,zj,jz⟩ := (kc_mem_point_sat_l Z.1 index.fst hz zw).mp test
     chaseₛ [right.fn_l, ((right.2.1 j jw).mpr jz.1)] at j as ⟨v,_,jv⟩
     haveₛ eq := kc_match_sound_l via [left.root_l]
     balance [eq.symm, right.edge_l, right.root_l]
   · intro xy
-    obtain_dep ⟨j,jw,jx,jz⟩ := right.child_l right.root_l xy
-    obtain_dep ⟨s,bin,hm,bits⟩ := kc_match_complete_l Z hw index left right
+    haveₛ⟨j,jw,jx,jz⟩ := right.child_l right.root_l xy
+    haveₛ⟨s,bin,hm,bits⟩ := kc_match_complete_l Z hw index left right
     exact ⟨s,Breal s bin.1,hm,(kc_mem_point_sat_l Z.1 index.fst hz zw).mpr
       ⟨j,jw,(bits z j).mpr ⟨x,left.root_l,jx⟩,jz⟩⟩
 

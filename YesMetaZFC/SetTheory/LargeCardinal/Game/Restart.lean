@@ -36,12 +36,12 @@ theoremₛ tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : En
     (pw : π.bound 0 = ρ.bound 16) (pn : π.bound 1 = ρ.bound 24)
     (below : M.mem (χ.bound 3) (ρ.bound 15)) :
     ∃ v, Formula.satisfies (tg_restart_env_d ρ χ ε π v) tg_seed0_m := by
-  obtain_dep ⟨seed, round⟩ := (tg_round0_sat_l _).mp old
+  haveₛ⟨seed, round⟩ := (tg_round0_sat_l _).mp old
   let ρs := Env.reindex ρ (fun i : Fin 38 =>
     i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
   have seed : Formula.satisfies ρs tg_seed0_m := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at seed
-  obtain_dep ⟨omega, empty, heω, woodin, low, root, _, _, succ, _, _, _, _, _, _, _, _, _, _, _, _, _, bound, _⟩ := seed
+  haveₛ⟨omega, empty, heω, woodin, low, root, _, _, succ, _, _, _, _, _, _, _, _, _, _, _, _, _, bound, _⟩ := seed
   -- δ 的序数性只从旧低层界读取；κ<κ' <δ 给出新候选的正确范围。
   have bounded := bound
   simp only [tg_bound_raw_m, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
@@ -49,13 +49,13 @@ theoremₛ tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : En
   have ord : M.IsOrdinal (ρ.bound 18) := bounded.1.mem bounded.2.1
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at round
   have hκδ := ord.transitive (ρ.bound 15) round.2.2.1 (χ.bound 3) below
-  obtain_dep ⟨language, elastic⟩ := (tg_candidate_parts_l χ).mp candidate
+  haveₛ⟨language, elastic⟩ := (tg_candidate_parts_l χ).mp candidate
   simp only [tg_elastic_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at elastic
-  obtain_dep ⟨v, drop, elastic⟩ := elastic
+  haveₛ⟨v, drop, elastic⟩ := elastic
   let ξ := tg_restart_env_d ρ χ ε π v
   have nr := recovered
   simp only [tc_recovered0_m, tc_recovered_m, Formula.satisfies_conj_iff] at nr
-  obtain_dep ⟨rank, model, realized, _, _, height, first, last, set, node, _⟩ := nr
+  haveₛ⟨rank, model, realized, _, _, height, first, last, set, node, _⟩ := nr
   -- 新高度仍为 ν+1；完整实现、两端角色和单点延长来自同一次图恢复。
   have move {a b n} (φ : Formula 1 n) (hc : φ.FreeClosed) (r : Env M a) (s : Env M b)
       (f : Fin n → Term a) (g : Fin n → Term b) (h : ∀ i, (f i).eval r = (g i).eval s) := by
@@ -166,13 +166,13 @@ theoremₛ tg_restart_read_l (kernel : Tg_kernel_d M)
         ∃ a : Fin 16 → M.Domain,
           Formula.satisfies (tg_round_env_d (tg_restart_env_d ρ χ ε π v) a) tg_round0_m := by
   simp only [ts_numeric0_m, Formula.satisfies_exists_iff] at numeric
-  obtain_dep ⟨a, numeric⟩ := numeric
+  haveₛ⟨a, numeric⟩ := numeric
   let f : Fin 12 → Term 12 := fun i => [.bound 1,.bound 2,.bound 3,.bound 0,
     .bound 4,.bound 5,.bound 6,.bound 7,.bound 8,.bound 9,.bound 10,.bound 11].get i
   let π := Definitional.Env.substitute (μ.push a) f
   have prog : Formula.satisfies π ts_program0_m := by balance [Iff.mp, Formula.satisfies_bind, μ.push]
-  obtain_dep ⟨v, seed⟩ := tg_restart_l ρ χ ε π old candidate recovered prog labels same hw hl pw pn below
-  obtain_dep ⟨a', round⟩ := tg_successor_read_l _ seed (kernel.renew_l _ seed)
+  haveₛ⟨v, seed⟩ := tg_restart_l ρ χ ε π old candidate recovered prog labels same hw hl pw pn below
+  haveₛ⟨a', round⟩ := tg_successor_read_l _ seed (kernel.renew_l _ seed)
   refine_pack ⟨π, ?_, v, seed, a', round⟩
   rowₛ
 
@@ -183,7 +183,7 @@ theoremₛ tg_restart_labels_l (hK : M.Models KP) {C} (hC : M.TransitiveSet C)
     (labels : Fn0_d k (ε.bound 7).val (ε.bound 16).val) :
     k = (ε.bound 10).val ∧ Formula.satisfies ε (fn0_m (.bound 10) (.bound 7) (.bound 16)) := by
   simp only [tc_recovered0_m, tc_recovered_m, Formula.satisfies_conj_iff] at recovered
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, node, _⟩ := recovered
+  haveₛ⟨_, _, _, _, _, _, _, _, _, node, _⟩ := recovered
   have node := (tg_node_source_l hC nc hK.1 (KP.exists_pair hK) _ _ _ _ _ _).mp node
   have eq := (fn0_function_l hK labels).2.1.eq hK.1 node.2.1.2
   have labels : Fn0_d (ε.bound 10).val (ε.bound 7).val (ε.bound 16).val := eq ▸ labels

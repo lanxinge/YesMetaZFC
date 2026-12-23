@@ -30,7 +30,7 @@ theoremₛ rc_family_native_l {Y S D t G} (ny : ∃ y, M.mem y Y)
             (Rd_entry_d s y.val g ↔ Rd_entry_d x y f) := by
     constructor
     · rintro ⟨f, ff, graph⟩
-      obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I ny en d ⟨f, ff.mem_l I⟩).mp ff
+      haveₛ⟨B, fb⟩ := (rf_fun_native_l I ny en d ⟨f, ff.mem_l I⟩).mp ff
       exact ⟨B, ⟨f, ff.mem_l I⟩, fb, by balance [Iff.mp, rc_graph_native_l]⟩
     · rintro ⟨B, f, ff, graph⟩
       exact ⟨f.val, (rf_fun_native_l I ny en d f).mpr ⟨B, ff⟩, by balance [Iff.mpr, rc_graph_native_l]⟩
@@ -73,15 +73,15 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     intro i hi
     chaseₛ [ha] at i as ⟨f, hf, hif⟩
     have ff := repr i f hi hif
-    obtain_dep ⟨B, fn⟩ := (rf_fun_native_l Kp ny ext d ⟨f, hf⟩).mp ff
-    obtain_dep ⟨g, fg, decode⟩ := fillₛ smdl_function_l via []
+    haveₛ⟨B, fn⟩ := (rf_fun_native_l Kp ny ext d ⟨f, hf⟩).mp ff
+    haveₛ⟨g, fg, decode⟩ := smdl_function_l via []
     have gr := (rc_graph_native_l Kp ny ext ft fg ⟨f, hf⟩).mpr decode
     have hg := (family g).mpr ⟨fg, f, ff, gr⟩
     balance via [hp.2.2]
   case unique =>
     intro i _ b c hb hc
-    obtain_dep ⟨f, _, g, hg, hif, gr, hgb⟩ := hb
-    obtain_dep ⟨f', _, g', hg', hif', gr', hgc⟩ := hc
+    haveₛ⟨f, _, g, hg, hif, gr, hgb⟩ := hb
+    haveₛ⟨f', _, g', hg', hif', gr', hgc⟩ := hc
     have eq := ha.1.2 i f' f hif' hif
     have eg := gr.unique_l Kp hZF.1 ft ((family g).mp hg).1 ((family g').mp hg').1 (eq ▸ gr')
     balance [hp.1.2]
@@ -89,7 +89,7 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     chaseₛ
   refine ⟨v, fv, fun i hi => ?_⟩
   chaseₛ [fv] at i as ⟨B, _, hiB⟩
-  obtain_dep ⟨f, _, g, _, hif, gr, hgB⟩ := ((graph i B).mp hiB).2
+  haveₛ⟨f, _, g, _, hif, gr, hgB⟩ := ((graph i B).mp hiB).2
   exact_pack ⟨f, g, B, hif, repr i f hi hif, gr, hgB, hiB⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -115,8 +115,8 @@ theoremₛ Rc_graph_d.code_unique_l {X R t d f f' g}
   let D : N.Domain := ⟨d, ff.1⟩
   let F : N.Domain := ⟨f, ff.mem_l I⟩
   let F' : N.Domain := ⟨f', ff'.mem_l I⟩
-  obtain_dep ⟨B, hf⟩ := (rf_fun_native_l I nx en D F).mp ff
-  obtain_dep ⟨B', hf'⟩ := (rf_fun_native_l I nx en D F').mp ff'
+  haveₛ⟨B, hf⟩ := (rf_fun_native_l I nx en D F).mp ff
+  haveₛ⟨B', hf'⟩ := (rf_fun_native_l I nx en D F').mp ff'
   apply congrArg Subtype.val (hf.ext_l en hf' ?_)
   intro x hx
   chaseₛ [hf] at x as ⟨y, _, hxy⟩
@@ -145,19 +145,19 @@ theoremₛ rc_copy_family_l {ω c a X R Y S π D E d e t u G H}
   have ey₀ : Rf_ext_d Kp Y S := map.extensional_l hZF hω mx my ext
   have ey := ey₀.native_l Kp my.2.1
   have make g (hg : M.mem g G) : ∃ h, M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
-    obtain_dep ⟨_, f, ff, graph⟩ := (source g).mp hg
+    haveₛ⟨_, f, ff, graph⟩ := (source g).mp hg
     chaseₛ [map.1, (ff.mem_l Kp)] at f as ⟨f', hf', hff⟩
     have fn := ff.map_l Kp hZF hω mx my map hd hff
     let e₀ : (smdl_structure_l Kp (R := S) my.2.1).Domain := ⟨e, by chaseₛ⟩
     let F : (smdl_structure_l Kp (R := S) my.2.1).Domain := ⟨f', hf'⟩
-    obtain_dep ⟨B, fb⟩ := (rf_fun_native_l Kp my.2.1 ey e₀ F).mp fn
-    obtain_dep ⟨h, fh, decode⟩ := fillₛ smdl_function_l via [fb]
+    haveₛ⟨B, fb⟩ := (rf_fun_native_l Kp my.2.1 ey e₀ F).mp fn
+    haveₛ⟨h, fh, decode⟩ := smdl_function_l via [fb]
     have graph' := (rc_graph_native_l Kp my.2.1 ey fu fh F).mpr decode
     exact_pack ⟨h, (target h).mpr ⟨fh, f', fn, graph'⟩, f, f', ff, graph, hff, graph'⟩
   have unique g h k (hh : M.mem h H) (hk : M.mem k H)
       (a : Rc_copy_d Kp X R d t Y S u π g h) (b : Rc_copy_d Kp X R d t Y S u π g k) : h = k := by
-    obtain_dep ⟨f, f', ff, graph, hff, graph'⟩ := a
-    obtain_dep ⟨v, v', fv, code, hvv, code'⟩ := b
+    haveₛ⟨f, f', ff, graph, hff, graph'⟩ := a
+    haveₛ⟨v, v', fv, code, hvv, code'⟩ := b
     haveₛ eq := graph.code_unique_l via [mx.2.1, code]
     subst v
     have eq := map.1.1.1.2 f v' f' hvv hff
@@ -181,20 +181,20 @@ theoremₛ rc_copy_family_iso_l ..
     (source target) :
     ∃ K, M.IsSetBijectionFromTo Kp K G H ∧ ∀ g h, Rd_entry_d g h K ↔
       M.mem g G ∧ M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
-  obtain_dep ⟨K,Kf,ks⟩ := fillₛ rc_copy_family_l via []
+  haveₛ⟨K,Kf,ks⟩ := rc_copy_family_l via []
   obtainₛ π', inverse, ip := ⟪invₛ(π)⟫
   have rev := smap_of_iso_l Kp hZF hw my mx inverse (fun a b x y ax by₀ =>
     (map.relation_l Kp hZF hw mx my ((ip a x).mp ax) ((ip b y).mp by₀)).symm)
   have ext' := map.extensional_l hZF hw mx my ext
-  obtain_dep ⟨L,Lf,ls⟩ := rc_copy_family_l hZF hw my mx rev ext' ((ip e d).mpr de) ft ou dt target source
+  haveₛ⟨L,Lf,ls⟩ := rc_copy_family_l hZF hw my mx rev ext' ((ip e d).mpr de) ft ou dt target source
   have backward g h (gh : Rd_entry_d g h K) : Rd_entry_d h g L := by
-    obtain_dep ⟨hg,hh,f,f',ff,tf,ef,uf⟩ := (ks g h).mp gh
+    haveₛ⟨hg,hh,f,f',ff,tf,ef,uf⟩ := (ks g h).mp gh
     exact (ls h g).mpr ⟨hh,hg,f',f,by balance [ff.map_l] ,uf,(ip f' f).mpr ef,tf⟩
   have forward h g (hg : Rd_entry_d h g L) : Rd_entry_d g h K := by
-    obtain_dep ⟨hh,hg,f',f,ff,uf,ef,tf⟩ := (ls h g).mp hg
+    haveₛ⟨hh,hg,f',f,ff,uf,ef,tf⟩ := (ls h g).mp hg
     exact (ks g h).mpr ⟨hg,hh,f,f',ff.map_l Kp hZF hw my mx rev ((ip e d).mpr de) ef,tf,(ip f' f).mp ef,uf⟩
   exact ⟨K,⟨⟨Kf,fun x y z xz yz => Lf.1.2 z x y (backward x z xz) (backward y z yz)⟩,
-    fun y hy => by obtain_dep ⟨x,hx,yx⟩ := Lf.2.2 y hy; exact ⟨x,hx,forward y x yx⟩⟩,ks⟩
+    fun y hy => by haveₛ⟨x,hx,yx⟩ := Lf.2.2 y hy; exact ⟨x,hx,forward y x yx⟩⟩,ks⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -216,7 +216,7 @@ theoremₛ Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g}
     (onto : ∀ x, Rd_entry_d x d R → ∃ s, Rd_entry_d s x t)
     (domain : ∀ s x, Rd_entry_d s x u → Rd_entry_d x e S)
     (copy : Rc_copy_d I X R d t Y S u π t g) : g = u := by
-  obtain_dep ⟨f, f', _, graph, hff, graph'⟩ := copy
+  haveₛ⟨f, f', _, graph, hff, graph'⟩ := copy
   have ex := ext.native_l I mx.2.1
   have ext' : Rf_ext_d I Y S := map.extensional_l hZF hω mx my ext
   have ey := ext'.native_l I my.2.1
@@ -228,7 +228,7 @@ theoremₛ Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g}
   have tr := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) envₛ[f₀, d₀] envₛ[f₁, d₁] (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at tr
   have diagonal := tr.mp (fun x hx => by
-    obtain_dep ⟨s, hsx⟩ := onto x.val hx
+    haveₛ⟨s, hsx⟩ := onto x.val hx
     exact (rf_val_native_l I mx.2.1 ex x x f₀).mp ((graph s x.val x.val hsx).mp hsx))
   apply fg.ext_l hZF.1 fu
   intro s hs
@@ -268,8 +268,8 @@ theoremₛ rc_copy_pull_l
       Rf_comp_d I Y S r' x y)
     (cg : Rc_copy_d I X R d u Y S u' π g g') (ch : Rc_copy_d I X R e v Y S v' π h h')
     (pull : Cp0_d E D X t g h) : Cp0_d E' D' Y t' g' h' := by
-  obtain_dep ⟨F, F', fF, gf, hFF, gf'⟩ := cg
-  obtain_dep ⟨H, H', fH, gh, hHH, gh'⟩ := ch
+  haveₛ⟨F, F', fF, gf, hFF, gf'⟩ := cg
+  haveₛ⟨H, H', fH, gh, hHH, gh'⟩ := ch
   have ext' : Rf_ext_d I Y S := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
@@ -293,8 +293,8 @@ theoremₛ rc_copy_pull_l
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_iff_iff, cg_sat_l ex, cg_sat_l ey, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at moved
   have next := moved.mp (fun x hx y hy z comp => by
-    obtain_dep ⟨s, hsx⟩ := ontoE x.val hx
-    obtain_dep ⟨q, hqy⟩ := ontoD y.val hy
+    haveₛ⟨s, hsx⟩ := ontoE x.val hx
+    haveₛ⟨q, hqy⟩ := ontoD y.val hy
     have hsq := (fillₛ read via []).mpr ((rf_comp_native_l I mx.2.1 ex r₀ x y).mpr comp)
     exact (rf_val_native_l I mx.2.1 ex x z H₀).symm.trans ((gh s x.val z.val hsx).symm.trans
       ((pull.value_l ft fg hsq).trans ((gf q y.val z.val hqy).trans (rf_val_native_l I mx.2.1 ex y z F₀)))))

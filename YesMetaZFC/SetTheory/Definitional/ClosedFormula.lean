@@ -25,8 +25,8 @@ theoremₛ slots_at {c d} (t h) (i : Fin c) :
   exact bound_index _ _
 
 private theorem termVector_ext {c d} {a b : TermVector c d} (e : ∀ i, a.get i = b.get i) : a = b := by
-  obtain_dep ⟨a, ha⟩ := a
-  obtain_dep ⟨b, hb⟩ := b
+  haveₛ⟨a, ha⟩ := a
+  haveₛ⟨b, hb⟩ := b
   apply (TermVector.mk.injEq ..).mpr
   exact Array.ext (ha.trans hb.symm) (fun i hi _ => e ⟨i, ha ▸ hi⟩)
 

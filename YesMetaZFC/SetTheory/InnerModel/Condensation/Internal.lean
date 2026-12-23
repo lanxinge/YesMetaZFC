@@ -27,10 +27,10 @@ theoremₛ jc_countable_hull_l (hZFC : M.Models ZFC) {ω a U A} (hω ha hU) (hn 
       Internal.Smem_d I c U R ∧ Internal.Smem_d I e B T ∧ Internal.Smap_d I ω e c B U j := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨c, R, hm, hr⟩ := Internal.smdl_membership_l I hZF hn
-  obtain_dep ⟨X, d, S, B, F, j, e, T, hs, hAX, hx, he, hB, hf, hcB, hp, ht, hk⟩ :=
+  haveₛ⟨c, R, hm, hr⟩ := Internal.smdl_membership_l I hZF hn
+  haveₛ⟨X, d, S, B, F, j, e, T, hs, hAX, hx, he, hB, hf, hcB, hp, ht, hk⟩ :=
     Internal.selem_hull_collapse_l hZFC hω (jh_value_transitive_l (ZF.models_kpi_l hZF) hU) ⟨hm, hr⟩ hA hc
-  obtain_dep ⟨b, B', F', hb, hf', _⟩ := jc_internal_l I hZF hω ha hU ⟨hm, hr⟩ hs he
+  haveₛ⟨b, B', F', hb, hf', _⟩ := jc_internal_l I hZF hω ha hU ⟨hm, hr⟩ hs he
   have eq := (mc_map_unique_l (ZF.models_kpi_l hZF) hf.toMc_map_d hf'.toMc_map_d hB
     (jh_value_transitive_l (ZF.models_kpi_l hZF) hb.2)).1
   exact_pack ⟨X, b, B, F, j, c, R, e, T, hAX, hs.subset, hx, hcB, eq.symm ▸ hb, hf, hp, ⟨hm, hr⟩, ht, hk⟩

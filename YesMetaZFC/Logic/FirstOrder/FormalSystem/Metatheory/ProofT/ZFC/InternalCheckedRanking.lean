@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalHornRanking
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalCheckedReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原已检查轨迹的分层内部强归纳
 
@@ -95,10 +96,10 @@ theoremₛ checked_valid_positive (h𝒩 rules localCondition)
           intro tag ht hPhase fields hf hInput hGraph
           have hFields : ∀ v ∈ List.ofFn fields, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hf i
-          obtain_dep ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hLocal, hPremises⟩ :=
-            (fillₛ PureSourceCheckedConstruction.rule_cases_bounds via [node_natural h𝒩 tag hFields])
+          haveₛ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hLocal, hPremises⟩ :=
+            PureSourceCheckedConstruction.rule_cases_bounds via [node_natural h𝒩 tag hFields]
           have hShape := hShapes rule hRule
-          obtain_dep ⟨head, hh, hValue, hRank⟩ := fillₛ ranked_frame_values via [hShape.1]
+          haveₛ⟨head, hh, hValue, hRank⟩ := ranked_frame_values via [hShape.1]
           have hHeadFields : ∀ v ∈ List.ofFn head, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hh i
           obtain ⟨hTag, hList⟩ := fillₛ PureSourceCodingInversion.node_injective via [hHead.trans hValue]
@@ -113,7 +114,7 @@ theoremₛ checked_valid_positive (h𝒩 rules localCondition)
           rw [hHead]
           refine_balance [checked_rule_bounded_values]
           intro premise hp
-          obtain_dep ⟨child, hc, hChild, hChildRank⟩ := fillₛ ranked_frame_values via [hShape.2 premise hp]
+          haveₛ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values via [hShape.2 premise hp]
           rw [hChild]
           have hGraphChild := hChild ▸ hPremises premise hp
           rcases ((hValid rule hRule).2 premise hp).2 with hPhaseLess | ⟨hPhaseEq, hBelow⟩
@@ -125,8 +126,8 @@ theoremₛ checked_valid_positive (h𝒩 rules localCondition)
               (frame premise).1 (hShape.2 premise hp).1 (hPhaseEq.trans hPhase) child hc rfl hGraphChild
       intro input hi
       balance [Iff.mp, checkedRankedAt_satisfies, hAll]
-  obtain_dep ⟨rule, hRule, values, hv, he, _, _, _, _⟩ := fillₛ PureSourceCheckedConstruction.rule_cases_bounds via []
-  obtain_dep ⟨fields, hf, hValue, _⟩ := fillₛ ranked_frame_values via [(hShapes rule hRule).1]
+  haveₛ⟨rule, hRule, values, hv, he, _, _, _, _⟩ := PureSourceCheckedConstruction.rule_cases_bounds via []
+  haveₛ⟨fields, hf, hValue, _⟩ := ranked_frame_values via [(hShapes rule hRule).1]
   rw [he.trans hValue] at hg ⊢
   balance [hPhases, plan.phase, hf, plan.slot, (hShapes rule hRule).1.1, Eq.refl]
 

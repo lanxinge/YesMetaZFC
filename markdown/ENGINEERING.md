@@ -103,7 +103,8 @@
 | **引用和组合局部集合** | `let P := ⟪𝒫(X)⟫`、`letₛ H := ⟪h ∘ g ∘ f⟫` | [局部见证](../YesMetaZFC/Tactic/Witness/Let.lean) 读取已有对象，或在命题内取见证并共享重复子式。[映射复合](../YesMetaZFC/Tactic/Witness/Composition.lean) 按作用顺序核对端点与解释。 |
 | **模型内构造** | `obtainₛ` | [Witness](../YesMetaZFC/Tactic/Witness.lean) 构造见证和刻画。[ProofNodes](../YesMetaZFC/Tactic/ProofNodes.lean) 按结论复用已有定理。|
 | **定理参数配平** | `balance [f, g]`、`refine_balance [f, g]`、`balance? [f, g]` | [Balance](../YesMetaZFC/Tactic/Balance.lean) 随主库各模块导入。三种写法用指定引理和局部证据配平，分别要求闭合、保留具名缺口、给出直接证明。用 `f (x := a)` 消歧。 |
-| **长见证链解构** | `obtain_dep ⟨x, hx, rest⟩ := h` | 在命题目标中按模式投影合取、消去存在并一次引入字段。末尾名字接住剩余见证，分支及 `rfl` 等模式沿用原生 `obtain`。可单独导入 [ObtainDep](../YesMetaZFC/Tactic/ObtainDep.lean)。 |
+| **长见证链解构** | `haveₛ⟨x, hx, rest⟩ := h`、`haveₛ⟨y, hy⟩ := f via [p]` | [Forward](../YesMetaZFC/Tactic/Forward.lean) 复用 [ObtainDep](../YesMetaZFC/Tactic/ObtainDep.lean) 的消去器，按依赖顺序引入见证，末尾名字接住剩余部分。右端可用 `..` 或 `via`。 |
+| **局部短改写** | `open scoped YesMetaZFC.Tactic.Slim` | [Slim](../YesMetaZFC/Tactic/Slim.lean) 在作用域内复用改写和化简结果。同一模型的有限赋值换位另开 [Slim.Exchange](../YesMetaZFC/Tactic/Slim/Exchange.lean)。 |
 
 ---
 
@@ -135,6 +136,25 @@ bash scripts/check-all.sh
 # 3. 同时编译并检查全部原生对象文件、静态库与共享库
 python scripts/lean_cache.py build --native
 ```
+
+#### 导入复用的边界
+
+[批量调度器](../scripts/lean_reuse.py)只在显式指定 `--reuse` 时启动。
+[构建入口](../tools/LeanBatch/Build.lean)复用 Lake 的输入作业和构建目标，
+把 Lean 实际解析的文件头交给调度器。标准库入口保留在原来的位置。
+[前端](../tools/LeanBatch/Worker.lean)以如下方式隔离各文件。
+
+- 只有相同工具链、包、编译选项和动态库配置才能共用进程。共享对象按路径、修改时间和字节数核对。
+- `importModulesCore` 只延续公共前缀。分叉后的依赖单独加载，再用 `finalizeImport` 构造环境。
+  使用实际模块数据重放后序，核对完整导入图及初始化器顺序。兄弟分支不互相导入。
+- 每份文件创建自己的命令状态，并等待异步检查完成。编译失败、出现诊断或不支持的调用交给独立 Lean。
+  Lake 只接收完整的 `.olean`、`.ilean`、C 文件，继续负责依赖失效和产物记录。
+- 每个工作进程最多接收六个文件。累计新载入的项目对象达到 2 GiB 后结束该进程。
+  此阈值按文件大小计量，实际内存还包含工具链和正文检查的开销。
+
+该工具面向本仓库的普通数学模块。注册扩展、初始化器和具有进程级副作用的命令使用独立编译。
+自定义元程序可以改变全局状态，开发此类代码时直接使用 `lake --wfail build`。
+设置 `YMZFC_TRACE_REUSE=1` 可查看回退原因。升级 Lean 时同步检查前端接口与构建产物。
 
 ### 5.2 编译性能诊断与大公式优化
 - **单模块耗时红线**：每个 Lean 源文件严格控制在 **2,000 行以内**；当单个模块的编译或类型检查耗时超过 **1 分钟** 时，应立即进行声明级性能剖析与热点优化。

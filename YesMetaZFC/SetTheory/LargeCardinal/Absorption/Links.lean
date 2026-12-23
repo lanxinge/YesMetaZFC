@@ -11,6 +11,7 @@ import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 吸收队列的实际模型与返回列
 
@@ -26,8 +27,8 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Zc_model_d.mem_source_l {Ω c X R} (h : Zc_model_d I Ω c X R)
     (hΩ : M.IsOmega Ω) (model : Smem_d I c X R) (trans : M.TransitiveSet X) (inside : M.mem Ω X) :
     ∃ K, Ep_source_d I Ω Ω K X R := by
-  obtain_dep ⟨z,numbers,_⟩ := fillₛ rr_layer_mem_l via [hΩ.transitive (ZF.modelsKP hZF)]
-  obtain_dep ⟨K,core⟩ := h.source_l hZF hΩ numbers
+  haveₛ⟨z,numbers,_⟩ := rr_layer_mem_l via [hΩ.transitive (ZF.modelsKP hZF)]
+  haveₛ⟨K,core⟩ := h.source_l hZF hΩ numbers
   exact_pack ⟨K,core,hΩ,fun _ hx => hx,trans,inside,inside,c,model⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -47,8 +48,8 @@ theoremₛ Ab_frame_d.history_zero_l {Ω cY Y S o} {v}
     (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω) (target : Smem_d I cY Y S)
     (empty : ∀ a, ¬ M.mem a o) (succ : M.SuccessorOf (v 7) o) :
     ∃ T Q G P, Wi_state_d I Ω (v 7) T Q G cY Y S P ∧ Rd_entry_d o (v 0) Q ∧ Rd_entry_d o (v 3) P := by
-  obtain_dep ⟨K,source⟩ := h.theory.mem_source_l hZF hΩ h.model h.transitive h.inside.1
-  obtain_dep ⟨z,α,T,Q,G,P,hz,sz,hist,code,ret⟩ := fillₛ wi_root_l via [h.model, h.count, h.returns]
+  haveₛ⟨K,source⟩ := h.theory.mem_source_l hZF hΩ h.model h.transitive h.inside.1
+  haveₛ⟨z,α,T,Q,G,P,hz,sz,hist,code,ret⟩ := wi_root_l via [h.model, h.count, h.returns]
   have eqz := hZF.1.eq_of_same_members z o (fun a => iff_of_false (hz a) (empty a))
   subst z
   have eqα := sz.eq hZF.1 succ
@@ -65,8 +66,8 @@ theoremₛ Ab_step_d.history_l {Ω cY Y S t E e B k D m d E' B' k' D' m' d' j K 
       Wi_extension_d (v 7) Q G P (v' 7) Q' G' P' ∧
       Rd_entry_d (v 7) (v' 0) Q' ∧ Rd_entry_d (v 7) (v' 3) P' ∧ It_map_d G' t (v 7) j := by
   have ready := next.theory.mem_source_l hZF hΩ next.model next.transitive next.inside.1
-  obtain_dep ⟨β,T',Q',G',P',hist',extension,qs,ps,edge⟩ :=
-    (fillₛ hist.extend_l via [source.1, next.model, next.count, h.map, next.returns, h.square])
+  haveₛ⟨β,T',Q',G',P',hist',extension,qs,ps,edge⟩ :=
+    hist.extend_l via [source.1, next.model, next.count, h.map, next.returns, h.square]
   have eqβ := extension.1.eq hZF.1 h.stage
   balance via []
 
@@ -115,8 +116,8 @@ theoremₛ Ab_frame_d.machine_zero_l {Ω cY Y S o} {v}
     (h hΩ target empty succ) :
     ∃ r : M.Domain, ∃ w : Fin 26 → M.Domain,
       Rt_tuple_d w r ∧ Ab_machine_d hZF Ω cY Y S w ∧ ab_head_v w = v ∧ w 14 = o := by
-  obtain_dep ⟨E,e,B,D,m,d,_,queue,_,_⟩ := fillₛ h.queue_zero_l via []
-  obtain_dep ⟨T,Q,G,P,hist,code,ret⟩ := fillₛ h.history_zero_l via []
+  haveₛ⟨E,e,B,D,m,d,_,queue,_,_⟩ := h.queue_zero_l via []
+  haveₛ⟨T,Q,G,P,hist,code,ret⟩ := h.history_zero_l via []
   let w : Fin 26 → M.Domain := Fin.addCases (m := 14) (n := 12) v (fun i => [o,E,e,B,o,D,m,d,T,Q,G,P].get i)
   have head : ab_head_v w = v := funext fun i => show w (i.castAdd 12) = v i from Fin.addCases_left i
   have machine : Ab_machine_d hZF Ω cY Y S w := ⟨head.symm ▸ queue,hist,code,ret⟩
@@ -135,8 +136,8 @@ theoremₛ Ab_machine_d.step_l {Ω cY Y S θ x} {v}
     ∃ r : M.Domain, ∃ w : Fin 26 → M.Domain, ∃ j K,
       Rt_tuple_d w r ∧ Ab_machine_d hZF Ω cY Y S w ∧ Ab_machine_step_d hZF Ω v w j K x ∧
       Ab_round_d hZF Ω (v 0) (w 0) (w 1) (w 2) j := by
-  obtain_dep ⟨_,v',E',e',B',k',D',m',d',j,K,queue,step,_,round⟩ := fillₛ h.queue.step_l via [hZFC]
-  obtain_dep ⟨T',Q',G',P',hist,extension,code,ret,edge⟩ :=
+  haveₛ⟨_,v',E',e',B',k',D',m',d',j,K,queue,step,_,round⟩ := h.queue.step_l via [hZFC]
+  haveₛ⟨T',Q',G',P',hist,extension,code,ret,edge⟩ :=
     step.history_l hZF hΩ h.queue.frame.model queue.frame h.history h.queue.stage h.code h.returns
   let w : Fin 26 → M.Domain := Fin.addCases (m := 14) (n := 12) v'
     (fun i => [v 7,E',e',B',k',D',m',d',T',Q',G',P'].get i)
@@ -216,7 +217,7 @@ private theoremₛ ab_record_step_decode_l (hE : Extensional M) {n} (ρ : Env M 
       (∀ a b, Rd_entry_d a b (v 10) ↔ M.mem a (v 7) ∧ Rd_entry_d a b (w 10)) ∧
       (∀ q, M.mem q (v 8) → Rd_entry_d q q f) ∧
       (∀ p Z, Rd_entry_d p Z (w 17) ↔ Td_depth_next_d (ω.eval ρ) (v 14) (v 17) (v 16) f p Z) := by
-  obtain_dep ⟨u, body⟩ := (rb_exists_sat_l ρ _).mp step
+  haveₛ⟨u, body⟩ := (rb_exists_sat_l ρ _).mp step
   let τ : Env M (54+n) := ⟨Fin.addCases (m := 54) (n := n) (motive := fun _ => M.Domain) u ρ.bound, ρ.free⟩
   let g (t : Term n) : Term (54+n) := t.rename (Fin.natAdd 54)
   let v (k : Fin 26) : Term (54+n) := .bound ((k.castAdd 28).castAdd n)
@@ -239,7 +240,7 @@ private theoremₛ ab_record_step_decode_l (hE : Extensional M) {n} (ρ : Env M 
   rw [hg, hweq] at right
   have keep := (wi_keep_sat_l hE τ (v 23) (v 24) (v 25) (w 23) (w 24) (w 25)).mp body.2.2.2.2.1
   rw [hv, hv, hv, hw, hw, hw] at keep
-  obtain_dep ⟨D, d, work, _, _⟩ := body.2.2.1.1
+  haveₛ⟨D, d, work, _, _⟩ := body.2.2.1.1
   have ew1 (t : Term (54+n)) (x : M.Domain) : t.weaken.eval (τ.push x) = t.eval τ :=
     Definitional.Term.eval_weaken τ x t
   have ew2 (t : Term (54+n)) (x y : M.Domain) : t.weaken.weaken.eval ((τ.push x).push y) = t.eval τ := by
@@ -300,7 +301,7 @@ theoremₛ ab_record_keep_l (hE : Extensional M) .. (ρ : Env M n) (Ω r s x)
     (step : Formula.satisfies ρ (ab_record_step_m Ω r s x)) :
     ∃ v w : Fin 26 → M.Domain, Rt_tuple_d v (r.eval ρ) ∧ Rt_tuple_d w (s.eval ρ) ∧
       Wi_keep_d (v 23) (v 24) (v 25) (w 23) (w 24) (w 25) := by
-  obtain_dep ⟨v, w, _, vr, ws, keep, _⟩ := fillₛ ab_record_step_decode_l via []
+  haveₛ⟨v, w, _, vr, ws, keep, _⟩ := ab_record_step_decode_l via []
   balance via []
 
 theoremₛ ab_record_step_sat_l .. (ρ Ω r s x) :
@@ -328,8 +329,8 @@ theoremₛ Ab_record_d.step_l {Ω cY Y S θ i j a x r}
     (h : Ab_record_d hZF Ω cY Y S i a r) (hΩ : M.IsOmega Ω)
     (rank : V_d I θ Y) (target : Smem_d I cY Y S) (succ : M.SuccessorOf j i) (fx : Fn0_d Ω Ω x) :
     ∃ s, Ab_record_d hZF Ω cY Y S j x s ∧ Ab_record_step_d hZF Ω r s x := by
-  obtain_dep ⟨v,tuple,machine,index,_⟩ := h
-  obtain_dep ⟨s,w,e,K,tuple',machine',step,_⟩ := fillₛ machine.step_l via []
+  haveₛ⟨v,tuple,machine,index,_⟩ := h
+  haveₛ⟨s,w,e,K,tuple',machine',step,_⟩ := machine.step_l via []
   have stage : M.SuccessorOf (v 7) i := index ▸ machine.queue.stage
   have nextIndex : w 14 = j := step.2.1.trans (stage.eq hZF.1 succ)
   exact_pack ⟨s,⟨w,tuple',machine',nextIndex,step.1.real⟩,v,w,e,K,tuple,tuple',step⟩
@@ -353,8 +354,8 @@ set_predicate Ab_history_d / ab_history_m (r s) in M :=
 
 theoremₛ Ab_history_d.unique_l (hE : Extensional M) {r s t : M.Domain}
     (h : Ab_history_d r s) (g : Ab_history_d r t) : s = t := by
-  obtain_dep ⟨v,vr,p,pp,q,qp,sp⟩ := h
-  obtain_dep ⟨w,wr,p',pp',q',qp',tp⟩ := g
+  haveₛ⟨v,vr,p,pp,q,qp,sp⟩ := h
+  haveₛ⟨w,wr,p',pp',q',qp',tp⟩ := g
   have eq : v = w := rt_tuple_inj_l vr wr
   subst w
   have ep := kpair_unique_l M hE pp' pp
@@ -370,13 +371,13 @@ theoremₛ ab_history_function_l (hZF : M.Models ZF) {ω P F}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have total i (hi : M.mem i ω) : ∃ s, ∃ r, Rd_entry_d i r F ∧ Ab_history_d r s := by
     chaseₛ [fn] at i as ⟨r, _, ir⟩
-    obtain_dep ⟨v, tuple⟩ := rows i r ir
-    obtain_dep ⟨s, quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 22) (v 23) (v 24) (v 25)
+    haveₛ⟨v, tuple⟩ := rows i r ir
+    haveₛ⟨s, quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 22) (v 23) (v 24) (v 25)
     exact ⟨s, ⟨r, ir, v, tuple, quad⟩⟩
   have unique i s t (hs : ∃ r, Rd_entry_d i r F ∧ Ab_history_d r s)
       (ht : ∃ r, Rd_entry_d i r F ∧ Ab_history_d r t) : s = t := by
-    obtain_dep ⟨r, ir, rs⟩ := hs
-    obtain_dep ⟨q, iq, qt⟩ := ht
+    haveₛ⟨r, ir, rs⟩ := hs
+    haveₛ⟨q, iq, qt⟩ := ht
     exact rs.unique_l hZF.1 (fn.1.2 i q r iq ir ▸ qt)
   letₛ (via [total]) D := ⟪i ∈ ω ↦ s | ∃ r, Rd_entry_d(i, r, F) ∧ Ab_history_d(r, s)⟫ using I with range
   letₛ (via [total, unique, range]) H := ⟪i ∈ ω ↦ s ∈ D | ∃ r, Rd_entry_d(i, r, F) ∧ Ab_history_d(r, s)⟫ using I with hfn, spec
@@ -478,7 +479,7 @@ theoremₛ Rt_tuple_d.image_l (e : M.Domain → N.Domain)
   induction n generalizing p with
   | zero => exact congrArg e h
   | succ n ih =>
-    obtain_dep ⟨q,pair,tail⟩ := h
+    haveₛ⟨q,pair,tail⟩ := h
     exact ⟨e q,image_kpair_l e full pair,ih tail⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -496,16 +497,16 @@ theoremₛ It_comp_d.image_l (e : M.Domain → N.Domain) (inj : Function.Injecti
   refine ⟨?_,fun x z => ⟨?_,?_⟩⟩
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := (full h p).mp hp
-    obtain_dep ⟨a,b,ab⟩ := comp.1 q hq
+    haveₛ⟨a,b,ab⟩ := comp.1 q hq
     exact ⟨e a,e b,image_kpair_l e full ab⟩
   · intro xz
-    obtain_dep ⟨a,c,ac,rfl,rfl⟩ := (image_entries_l e full comp.1 x z).mp xz
-    obtain_dep ⟨b,ab,bc⟩ := (comp.2 a c).mp ac
+    haveₛ⟨a,c,ac,rfl,rfl⟩ := (image_entries_l e full comp.1 x z).mp xz
+    haveₛ⟨b,ab,bc⟩ := (comp.2 a c).mp ac
     exact ⟨e b,(image_entries_l e full ff _ _).mpr ⟨a,b,ab,rfl,rfl⟩,
       (image_entries_l e full fg _ _).mpr ⟨b,c,bc,rfl,rfl⟩⟩
   · rintro ⟨y,xy,yz⟩
-    obtain_dep ⟨a,b,ab,rfl,by'⟩ := (image_entries_l e full ff x y).mp xy
-    obtain_dep ⟨b',c,bc,b'y,rfl⟩ := (image_entries_l e full fg y z).mp yz
+    haveₛ⟨a,b,ab,rfl,by'⟩ := (image_entries_l e full ff x y).mp xy
+    haveₛ⟨b',c,bc,b'y,rfl⟩ := (image_entries_l e full fg y z).mp yz
     have eq := inj (by'.trans b'y.symm)
     subst b'
     exact (image_entries_l e full comp.1 _ _).mpr ⟨a,c,(comp.2 a c).mpr ⟨b,ab,bc⟩,rfl,rfl⟩
@@ -533,11 +534,11 @@ theoremₛ Ab_relative_d.outer_l {ω cY Y S i x r : (smdl_structure_l I (R := R)
   let N := smdl_structure_l I (R := R) model.1.2.1
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I model trans
-  obtain_dep ⟨v,tuple,state,index,real⟩ := (ab_record_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
+  haveₛ⟨v,tuple,state,index,real⟩ := (ab_record_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
     ((ab_relative_read_l I model trans ω cY Y S i x r).mp h)
   have frame := state.queue.frame
   have source := image_smem_l (M := N) (N := M) Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hZF) frame.model
-  obtain_dep ⟨f,fn⟩ := frame.count
+  haveₛ⟨f,fn⟩ := frame.count
   have count := image_injection_l (M := N) (N := M) (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full fn
   have theory := image_zc_model_l (M := N) (N := M) Subtype.val inj full native hZF hw hΩ frame.theory
   have ret := image_smap_l (M := N) (N := M) Subtype.val inj full native hZF hw hΩ frame.model.1 target.1 frame.returns
@@ -561,11 +562,11 @@ theoremₛ Ab_relative_step_d.outer_l
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I model trans
   have entry := image_entry_iff_l (M := N) (N := M) Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1
-  obtain_dep ⟨v,vr,source,_,_⟩ := (ab_record_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
+  haveₛ⟨v,vr,source,_,_⟩ := (ab_record_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
     ((ab_relative_read_l I model trans ω cY Y S i a r).mp old)
-  obtain_dep ⟨w,ws,dest,_,_⟩ := (ab_record_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
+  haveₛ⟨w,ws,dest,_,_⟩ := (ab_record_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
     ((ab_relative_read_l I model trans ω cY Y S l x s).mp next)
-  obtain_dep ⟨v₀,w₀,j,K,vr₀,ws₀,step,_,_,_⟩ := (ab_record_step_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
+  haveₛ⟨v₀,w₀,j,K,vr₀,ws₀,step,_,_,_⟩ := (ab_record_step_sat_l native _ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
     ((ab_relative_step_read_l I model trans ω r s x).mp move)
   have ev := rt_tuple_inj_l vr₀ vr
   have ew := rt_tuple_inj_l ws₀ ws
@@ -635,7 +636,7 @@ private theoremₛ ab_record_decode_l (hE : Extensional M) {n} (ρ : Env M n) (�
     ∃ v : Fin 26 → M.Domain, Rt_tuple_d v (r.eval ρ) ∧ v 13 = x.eval ρ ∧
       Rd_entry_d (v 14) (v 0) (v 23) ∧ Rd_entry_d (v 14) (v 3) (v 25) ∧
       Ab_timing_d (ω.eval ρ) (i.eval ρ) v := by
-  obtain_dep ⟨v, body⟩ := (rb_exists_sat_l ρ _).mp row
+  haveₛ⟨v, body⟩ := (rb_exists_sat_l ρ _).mp row
   let τ : Env M (26+n) := ⟨Fin.addCases (m := 26) (n := n) (motive := fun _ => M.Domain) v ρ.bound, ρ.free⟩
   let g (t : Term n) : Term (26+n) := t.rename (Fin.natAdd 26)
   let b (k : Fin 26) : Term (26+n) := .bound (k.castAdd n)
@@ -694,7 +695,7 @@ private theoremₛ ab_relative_row_decode_l {J : kpair_convention_l.Interpretati
   let i₀ : N.Domain := ⟨i, trans ω.val ω.property i hi⟩
   let r₀ : N.Domain := ⟨r, hr⟩
   let x₀ : N.Domain := ⟨x, hx⟩
-  obtain_dep ⟨v, tuple, realEq, code, ret, timing⟩ := ab_record_decode_l ext _
+  haveₛ⟨v, tuple, realEq, code, ret, timing⟩ := ab_record_decode_l ext _
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
     ((ab_relative_read_l J model trans ω cY Y S i₀ x₀ r₀).mp row)
   have index : (v 14).val = i := congrArg Subtype.val timing.index
@@ -712,8 +713,8 @@ private theoremₛ ab_run_row_decode_l {J : kpair_convention_l.Interpretation M}
     (run : Ab_run_d J P ω.val cY.val Y.val S.val F) (ir : Rd_entry_d i r F) :
     ∃ v : Fin 26 → M.Domain, Rt_tuple_d v r ∧
       Rd_entry_d i (v 0) (v 23) ∧ Rd_entry_d i (v 3) (v 25) ∧ Ab_timing_d ω.val i v := by
-  obtain_dep ⟨x, hx, row⟩ := run.rows i r ir
-  obtain_dep ⟨v, vr, _, code, ret, timing⟩ := fillₛ ab_relative_row_decode_l via
+  haveₛ⟨x, hx, row⟩ := run.rows i r ir
+  haveₛ⟨v, vr, _, code, ret, timing⟩ := ab_relative_row_decode_l via
     [(run.function.bound_l ir).1, (run.function.bound_l ir).2]
   balance via []
 
@@ -724,7 +725,7 @@ theoremₛ Ab_run_d.columns_l {J} (hE)
     (run ir) :
     ∃ v : Fin 26 → M.Domain, Rt_tuple_d v r ∧
       Rd_entry_d i (v 0) (v 23) ∧ Rd_entry_d i (v 3) (v 25) ∧ M.SuccessorOf (v 7) i := by
-  obtain_dep ⟨v, vr, code, ret, timing⟩ := fillₛ ab_run_row_decode_l via []
+  haveₛ⟨v, vr, code, ret, timing⟩ := ab_run_row_decode_l via []
   exact ⟨v, vr, code, ret, timing.stage⟩
 
 /-- 辅助：从运行的 `steps` 证书读取并对齐两侧原记录元组，再解码全部转移要素。 -/
@@ -749,11 +750,11 @@ private theoremₛ ab_run_step_decode_l {J : kpair_convention_l.Interpretation M
   haveₛ ext := smem_ext_l via [model.1, model.2]
   have full := smem_full_l J model trans
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
-  obtain_dep ⟨x, hx, step⟩ := fillₛ run.steps via []
+  haveₛ⟨x, hx, step⟩ := run.steps via []
   let r₀ : N.Domain := ⟨r, (run.function.bound_l ir).2⟩
   let s₀ : N.Domain := ⟨s, (run.function.bound_l js).2⟩
   let x₀ : N.Domain := ⟨x, hx⟩
-  obtain_dep ⟨a, b, f, ar, bs, keep, clock, edge, product, order, alphabet, stage, keep_rel, points, table⟩ :=
+  haveₛ⟨a, b, f, ar, bs, keep, clock, edge, product, order, alphabet, stage, keep_rel, points, table⟩ :=
     ab_record_step_decode_l ext _ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
       ((ab_relative_step_read_l J model trans ω r₀ s₀ x₀).mp step)
   have ea := rt_tuple_inj_l (ar.image_l Subtype.val full) vr
@@ -772,7 +773,7 @@ theoremₛ Ab_run_d.keep_l {J} (hE)
     {ω cY Y S} {F i j r s}
     {v w} (run succ ir js vr ws) :
     Wi_keep_d (v 23) (v 24) (v 25) (w 23) (w 24) (w 25) := by
-  obtain_dep ⟨a, b, _, ea, eb, keep, _⟩ := fillₛ ab_run_step_decode_l via []
+  haveₛ⟨a, b, _, ea, eb, keep, _⟩ := ab_run_step_decode_l via []
   exact ea ▸ eb ▸ (fillₛ wi_keep_outer_l via [])
 end
 
@@ -793,7 +794,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Ab_run_d.stage_real_inside_l {P ω cY Y S F x} (trans : M.TransitiveSet P)
     (run : Ab_run_d I P ω cY Y S F) (real : Ab_stage_real_d ω F x) : M.mem x P := by
-  obtain_dep ⟨fx,i,r,v,_,ir,vr,_,code⟩ := real
+  haveₛ⟨fx,i,r,v,_,ir,vr,_,code⟩ := real
   have inside := Internal.Rt_tuple_d.members_l vr trans (run.function.bound_l ir).2
   exact Rg_closed_d.real_code_inside_l hZF run.graphs trans (inside 1) (inside 8) (inside 9)
     (inside 8) (inside 11) code (fn0_function_l (ZF.modelsKP hZF) fx).1.1
@@ -804,8 +805,8 @@ theoremₛ Ab_run_d.stage_reals_l {c P R : M.Domain} (model : Smem_d I c P R) (t
     ∀ x, Ab_stage_real_d ω.val F x ↔ M.mem x B := by
   intro x
   refine ⟨fun real => (space x).mpr ⟨run.stage_real_inside_l hZF trans real, real.1⟩, fun hx => ?_⟩
-  obtain_dep ⟨i, r, hi, ir, row⟩ := run.cover x ((space x).mp hx).1 ((space x).mp hx).2
-  obtain_dep ⟨v, vr, realEq, _⟩ := fillₛ ab_relative_row_decode_l via
+  haveₛ⟨i, r, hi, ir, row⟩ := run.cover x ((space x).mp hx).1 ((space x).mp hx).2
+  haveₛ⟨v, vr, realEq, _⟩ := ab_relative_row_decode_l via
     [hZF.1, ((space x).mp hx).1, (run.function.bound_l ir).2]
   have frame := (run.queues i r v ir vr).frame
   exact realEq ▸ ⟨frame.real, i, r, v, v 12, ir, vr, frame.inside.2.2.2.2.2.2.2, frame.name⟩
@@ -855,7 +856,7 @@ theoremₛ ab_test_l (hZFC : M.Models ZFC) {ω X G c R} (hw : M.IsOmega ω)
   have full := smem_full_l I source trans
   have realSub i : M.MemberSubset (x i) X := by
     intro p hp
-    obtain_dep ⟨a,ha,b,hb,pair⟩ := (real i).1 p hp
+    haveₛ⟨a,ha,b,hb,pair⟩ := (real i).1 p hp
     let a₀ : N.Domain := ⟨a,trans ω hω a ha⟩
     let b₀ : N.Domain := ⟨b,trans ω hω b hb⟩
     obtainₛ q from (kp_pair_l native).total a₀ b₀
@@ -863,7 +864,7 @@ theoremₛ ab_test_l (hZFC : M.Models ZFC) {ω X G c R} (hw : M.IsOmega ω)
     exact eq ▸ q.property
   let w : Fin (n+2) → M.Domain := Fin.cases X (Fin.cases G x)
   have sub i : M.MemberSubset (w i) X := Fin.cases (fun _ h => h) (Fin.cases subG realSub) i
-  obtain_dep ⟨B,finite,points⟩ := ZF.finite_params_l I hZF hw w
+  haveₛ⟨B,finite,points⟩ := ZF.finite_params_l I hZF hw w
   letₛ T := ⟪X ∪ B⟫ with union
   have small := ZF.countable_union_two_l I hZF hw count (ZF.finite_countable_l I hZF hw finite) union
   have xt : M.MemberSubset X T := fun a ha => (union a).mpr (Or.inl ha)
@@ -873,7 +874,7 @@ theoremₛ ab_test_l (hZFC : M.Models ZFC) {ω X G c R} (hw : M.IsOmega ω)
     rcases (union a).mp ha with ha | ha
     · exact xt b (trans a ha b hb)
     · balance via []
-  obtain_dep ⟨α,V,d,S,P,b,U,π,hull⟩ := rf_hull_l hZFC hw tt small (ab_test_queries_l φ hc ++ extra) v
+  haveₛ⟨α,V,d,S,P,b,U,π,hull⟩ := rf_hull_l hZFC hw tt small (ab_test_queries_l φ hc ++ extra) v
   exact_pack ⟨T,α,V,d,S,P,b,U,π,hull,hull.seed ω (xt ω hω),hull.seed X (wt 0),
     (fun a ha => hull.seed a (xt a ha)),hull.seed G (wt 1),hull.fixed ω (xt ω hω),
     hull.fixed X (wt 0),hull.fixed G (wt 1),(fun a ha => hull.fixed a (xt a ha)),
@@ -896,7 +897,7 @@ theoremₛ ab_record_timing_l (hE : Extensional M) {n} (ρ : Env M n) (ω cY Y S
 theoremₛ ab_record_clock_step_l (hE) .. (ρ) (ω r s x : Term n)
     (step : Formula.satisfies ρ (ab_record_step_m ω r s x)) :
     ∃ v w : Fin 26 → M.Domain, Rt_tuple_d v (r.eval ρ) ∧ Rt_tuple_d w (s.eval ρ) ∧ Ab_clock_step_d v w := by
-  obtain_dep ⟨v, w, _, vr, ws, _, clock, _⟩ := ab_record_step_decode_l hE ρ ω r s x step
+  haveₛ⟨v, w, _, vr, ws, _, clock, _⟩ := ab_record_step_decode_l hE ρ ω r s x step
   exact ⟨v, w, vr, ws, clock⟩
 
 variable {J : kpair_convention_l.Interpretation M} (hE : Extensional M) {c P R : M.Domain}
@@ -913,7 +914,7 @@ theoremₛ Ab_run_d.clock_step_l {ω cY Y S : (smdl_structure_l J (R := R) model
     (run) (succ : M.SuccessorOf j i)
     (ir) (js : Rd_entry_d j s F) (vr : Rt_tuple_d v r) (ws : Rt_tuple_d w s) :
     Ab_clock_step_d v w := by
-  obtain_dep ⟨_, _, _, ea, eb, _, clock, _⟩ := ab_run_step_decode_l hE model trans run succ ir js vr ws
+  haveₛ⟨_, _, _, ea, eb, _, clock, _⟩ := ab_run_step_decode_l hE model trans run succ ir js vr ws
   exact ea ▸ eb ▸ clock
 end
 
@@ -955,12 +956,12 @@ theoremₛ Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE)
     transferₛ via model
   let entries {x y F : N.Domain} (edge : Rd_entry_d x y F) : Rd_entry_d x.val y.val F.val :=
     (entry x y F).mp edge
-  obtain_dep ⟨a, b, f, ea, eb, _, _, edge, product, order, alphabet, stage, keep, points, table⟩ :=
+  haveₛ⟨a, b, f, ea, eb, _, _, edge, product, order, alphabet, stage, keep, points, table⟩ :=
     ab_run_step_decode_l hE model trans run succ ir js vr ws
   have edge' : It_map_d (w 24) (v 14) (v 7) f.val := by
-    obtain_dep ⟨p, pair, pf⟩ := edge
+    haveₛ⟨p, pair, pf⟩ := edge
     exact ea ▸ eb ▸ ⟨p.val, image_kpair_l Subtype.val full pair, entries pf⟩
-  obtain_dep ⟨z, zr, timing⟩ := run.timing_l hE model trans ir
+  haveₛ⟨z, zr, timing⟩ := run.timing_l hE model trans ir
   have timing := rt_tuple_inj_l zr vr ▸ timing
   have bounds {x y : M.Domain} {F : N.Domain} (xy : Rd_entry_d x y F.val) :=
     xy.choose_spec.1.mem_l M trans (trans F.val F.property _ xy.choose_spec.2)
@@ -982,12 +983,12 @@ theoremₛ Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE)
     exact entries (points q₀ (mem.mp hq))
   -- 新表的完整定义域给出每个出生编号的真实壳内有序对。
   -- 这一步只用于恢复同一原表的成员，不要求壳额外满足配对公理。
-  obtain_dep ⟨z, zs, next⟩ := run.timing_l hE model trans js
+  haveₛ⟨z, zs, next⟩ := run.timing_l hE model trans js
   have next := rt_tuple_inj_l zs ws ▸ next
   have ai := (congrFun ea 14).trans timing.index
   have bj := (congrFun eb 14).trans next.index
   have newborn := run.queues j s (fun k => (b k).val) js (eb ▸ ws)
-  obtain_dep ⟨D, prod, fn⟩ := newborn.birth.history.table
+  haveₛ⟨D, prod, fn⟩ := newborn.birth.history.table
   have transport : ∀ p Z, Rd_entry_d p Z (b 17).val ↔
       Td_depth_next_d ω.val (a 14).val (a 17).val (a 16).val f.val p Z := by
     intro p Z
@@ -995,7 +996,7 @@ theoremₛ Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE)
     · intro pZ
       let p₀ : N.Domain := ⟨p, (bounds pZ).1⟩
       let Z₀ : N.Domain := ⟨Z, (bounds pZ).2⟩
-      obtain_dep ⟨i, l, x, pair, hl, choice, xZ⟩ := (table p₀ Z₀).mp ((entry p₀ Z₀ (b 17)).mpr pZ)
+      haveₛ⟨i, l, x, pair, hl, choice, xZ⟩ := (table p₀ Z₀).mp ((entry p₀ Z₀ (b 17)).mpr pZ)
       refine_pack ⟨i.val, l.val, x.val, image_kpair_l Subtype.val full pair, mem.mpr hl, ?_, entries xZ⟩
       exact choice.elim (fun h => Or.inl ⟨mem.mpr h.1, entries h.2⟩)
         (fun h => Or.inr ⟨congrArg Subtype.val h.1, entries h.2⟩)

@@ -49,7 +49,7 @@ theoremₛ Wc_map_d.graph_l {A R B F : M.Domain} (h : Wc_map_d A R B F) : Wc_gra
 
 theoremₛ wc_map_exists_l (hZF : M.Models ZF) {A R : M.Domain} (hw : Wf_rel_d A R) :
     ∃ B F, Wc_map_d A R B F := by
-  obtain_dep ⟨B, F, hf, hg, onto, ht⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
+  haveₛ⟨B, F, hf, hg, onto, ht⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   exact_pack ⟨B, F, ht, hf, fun x hx => ((onto x).mp hx).imp fun a ha => ⟨(hf.bound_l ha).1, ha⟩,
     fun a _ x _ ha y _ => (hg.2 a x ha).2.2 y⟩
 
@@ -58,8 +58,8 @@ theoremₛ Wc_map_d.well_founded_l (hKP : M.Models KP) .. (h) :
   intro Y hs ⟨a, ha⟩
   obtainₛ Z, read := ⟪x ∈ B | ∃ a ∈ Y, rd_entry0_sat_l(a, x, F)⟫ via₀ hKP
   chaseₛ [h.function] at a as ⟨x, hx, hax⟩
-  obtain_dep ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
-  obtain_dep ⟨hyB, b, hb, hby⟩ := (read y).mp hy
+  haveₛ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
+  haveₛ⟨hyB, b, hb, hby⟩ := (read y).mp hy
   refine ⟨b, hb, fun c hc hcb => ?_⟩
   chaseₛ [h.function] at c as ⟨v, hv, hcv⟩
   exact minimal v ((read v).mpr ⟨hv, c, hc, hcv⟩)
@@ -80,7 +80,7 @@ theoremₛ Wc_map_d.unique_l (hZF) {A R B C F G}
   have hw := h.well_founded_l (ZF.modelsKP hZF)
   have sub {B C F G} (h : Wc_map_d A R B F) (g : Wc_map_d A R C G) : M.MemberSubset B C := by
     intro x hx
-    obtain_dep ⟨a, ha, hax⟩ := h.onto x hx
+    haveₛ⟨a, ha, hax⟩ := h.onto x hx
     chaseₛ [g.function] at a as ⟨y, hy, hay⟩
     exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)

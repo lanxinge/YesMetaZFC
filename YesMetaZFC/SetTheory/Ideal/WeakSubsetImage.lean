@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ideal.WeakExtensionImage
 import YesMetaZFC.Model.Forcing.Check.BoundedName
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一滤子下旧集合的全部子集回到小扩张 -/
 namespace YesMetaZFC.SetTheory.Ideal
@@ -22,13 +23,13 @@ theoremₛ il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
     (base : Val_d M B (G ∘ j) s X) (val : Val_d N (j B) G t Y)
     (sub : ∀ y, y ∈ Y → y ∈ X) : ∃ u, Val_d M B (G ∘ j) u Y := by
   have named : Name_d M B s := base.elim fun _ h => h.1.1
-  obtain_dep ⟨S, sS, hS⟩ := named
+  haveₛ⟨S, sS, hS⟩ := named
   letₛ P := ⟪S ×ₖ B⟫
   have im := image_product_l j ji jf (hEM := kp.1) (hPM := KP.exists_pair kp)
     (hEN := kn.1) (hPN := KP.exists_pair kn) hP
   letₛ A := ⟪p ∈ (j P) |
     ∃ a r, KPair_d(p, a, r) ∧ Mem_force_d(⌜j B⌝ₛ, ⌜j R⌝ₛ, ⌜j z⌝ₛ, r, a, t)⟫ via sepn
-  obtain_dep ⟨D, eD⟩ := subsets P A (fun p hp => ((hA p).mp hp).1)
+  haveₛ⟨D, eD⟩ := subsets P A (fun p hp => ((hA p).mp hp).1)
   have bounded : M.MemberSubset D P := (image_subset_iff_l j ji jf).mp (eD.symm ▸ fun p hp => ((hA p).mp hp).1)
   have entry a r (aS : M.mem a S) (rB : M.mem r B) :
       Entry_d M a r D ↔ Mem_force_d N (j B) (j R) (j z) (j r) (j a) t := by
@@ -37,28 +38,28 @@ theoremₛ il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
     · rintro ⟨p, c, hp⟩
       chaseₛ
     · intro f
-      obtain_dep ⟨p, c⟩ := (kp_pair_l kn).total (j a) (j r)
+      haveₛ⟨p, c⟩ := (kp_pair_l kn).total (j a) (j r)
       have pP := (im p).mpr ⟨j a, (image_member_l j ji jf).mpr aS, j r, (image_member_l j ji jf).mpr rB, c⟩
       exact_pack ⟨p, c, (hA p).mpr ⟨pP, j a, j r, c, f⟩⟩
   have nD : Name_d M B D := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS (fun p hp => by
-    obtain_dep ⟨a, aS, r, rB, c⟩ := (hP p).mp (bounded p hp)
+    haveₛ⟨a, aS, r, rB, c⟩ := (hP p).mp (bounded p hp)
     balance via [])
-  obtain_dep ⟨Z, dZ, _⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j) nD
+  haveₛ⟨Z, dZ, _⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j) nD
   have eq : Z = Y := SG_set.ext fun y => by
     constructor
     · intro hy
-      obtain_dep ⟨a, r, ⟨p, c, hp⟩, hr, ay⟩ := (val_mem_l M dZ).mp hy
-      obtain_dep ⟨a', aS, r', rB, c'⟩ := (hP p).mp (bounded p hp)
+      haveₛ⟨a, r, ⟨p, c, hp⟩, hr, ay⟩ := (val_mem_l M dZ).mp hy
+      haveₛ⟨a', aS, r', rB, c'⟩ := (hP p).mp (bounded p hp)
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M c c'
       exact (val_mem_forcing_l O kn sepn g (weak_val_image_l kp kn.1 wf wn j ji jf ay) val).mp
         ⟨j r, hr, (entry a r aS rB).mp ⟨p, c, hp⟩⟩
     · intro hy
-      obtain_dep ⟨a, r, ⟨p, c, hp⟩, _, ay⟩ := (val_mem_l M base).mp (sub y hy)
-      obtain_dep ⟨a', r', c', aS, _⟩ := hS s sS p hp
+      haveₛ⟨a, r, ⟨p, c, hp⟩, _, ay⟩ := (val_mem_l M base).mp (sub y hy)
+      haveₛ⟨a', r', c', aS, _⟩ := hS s sS p hp
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M c c'
-      obtain_dep ⟨q, hq, f⟩ := (val_mem_forcing_l O kn sepn g
+      haveₛ⟨q, hq, f⟩ := (val_mem_forcing_l O kn sepn g
         (weak_val_image_l kp kn.1 wf wn j ji jf ay) val).mpr hy
-      obtain_dep ⟨r₀, rB, rq⟩ := (jf B q).mp (g.proper q hq).1
+      haveₛ⟨r₀, rB, rq⟩ := (jf B q).mp (g.proper q hq).1
       have hr₀ : G (j r₀) := rq.symm ▸ hq
       exact (val_mem_l M dZ).mpr ⟨a, r₀, (entry a r₀ aS rB).mpr (rq.symm ▸ f), hr₀, ay⟩
   balance via []
@@ -76,9 +77,9 @@ theoremₛ il_weak_named_subset_extension_l (kp kn sepn wf wn j ji jf subsets)
     exact ⟨z, name_empty_l L (KP.exists_pair k) P z hz⟩
   let aeval := ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j)
   let xeval := ext_iff_l N wn (ground_setlike_l N) (j B) (empty kn (j B)) G
-  obtain_dep ⟨s, sa⟩ := (aeval a.val).mp a.property
-  obtain_dep ⟨t, tx⟩ := (xeval X.val).mp X.property
-  obtain_dep ⟨r, rx⟩ := il_weak_named_subset_down_l kp kn sepn wf wn j ji jf subsets O g sa tx sub
+  haveₛ⟨s, sa⟩ := (aeval a.val).mp a.property
+  haveₛ⟨t, tx⟩ := (xeval X.val).mp X.property
+  haveₛ⟨r, rx⟩ := il_weak_named_subset_down_l kp kn sepn wf wn j ji jf subsets O g sa tx sub
   exact ⟨⟨X.val, (aeval X.val).mpr ⟨r, rx⟩⟩, rfl⟩
 
 end YesMetaZFC.SetTheory.Ideal

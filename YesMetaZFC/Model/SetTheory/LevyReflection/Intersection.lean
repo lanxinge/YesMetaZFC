@@ -43,14 +43,14 @@ theoremₛ initial_l : ∃ ξ, M.mem ξ μ ∧ ∀ i, M.mem i ξ ↔ M.mem i μ 
   obtainₛ ξ,cut := ⟪i ∈ μ | ∃ b, rd_entry0_sat_l(b,i,σ)⟫
   have tr : M.TransitiveSet ξ := by
     intro i ix y yi
-    obtain_dep ⟨im,b,bi⟩ := (cut i).mp ix
+    haveₛ⟨im,b,bi⟩ := (cut i).mp ix
     have low := fc_below_l I Z cm.1 wm im
       (ZF.exists_inclusionInjection Z I (source := i) (fun _ h => h))
     exact (cut y).mpr ⟨cm.1.transitive i im y yi,all bi low y yi⟩
   have ox := KP.ordinal_of_transitive_l k tr (fun i ix => cm.1.mem ((cut i).mp ix).1)
   have sub := (m.fixed_l Z hw tr (fun i ix => ((cut i).mp ix).2)).1
   have proper (le : M.MemberSubset μ ξ) : False := by
-    obtain_dep ⟨ν,vm,_,f,inj⟩ := small
+    haveₛ⟨ν,vm,_,f,inj⟩ := small
     obtainₛ _,inc := ⟪μ ↪ A⟫ using I via (show M.MemberSubset μ A from fun x hx => sub x (le x hx))
     exact ZF.cardinal_not_le_member_l I Z cm vm (ZF.exists_compositionInjection Z I inc inj)
   refine ⟨ξ,?_,cut⟩
@@ -65,7 +65,7 @@ theoremₛ intersection_l {μ' R' L'} (chain : Lr_chain_d k ω μ R L H)
     (mm : Rd_entry_d μ' μ σ) (rr : Rd_entry_d R' R σ) (ll : Rd_entry_d L' L σ) :
     ∃ ξ P, M.mem ξ μ ∧ Lr_prefix_d R ξ P ∧
       ∀ y, M.mem y P ↔ M.mem y H ∧ ∃ x, Rd_entry_d x y σ := by
-  obtain_dep ⟨ξ,xm,low⟩ := fillₛ m.initial_l via []
+  haveₛ⟨ξ,xm,low⟩ := m.initial_l via []
   obtainₛ P,cut := ⟪y ∈ H | ∃ x, rd_entry0_sat_l(x,y,σ)⟫
   have rf : M.IsSetFunctionFromTo I R μ L := ⟨chain.seq.2.1,chain.seq.2.2,fun i im =>
     ((chain.seq.2.2 i).mp im).imp fun Y iy => ⟨(chain.ran Y).mpr ⟨i,iy⟩,iy⟩⟩
@@ -74,19 +74,19 @@ theoremₛ intersection_l {μ' R' L'} (chain : Lr_chain_d k ω μ R L H)
   have fn' : Fn0_d μ' L' R' := by transferₛ from fn via delta using [mm,ll,rr] reading fn0_sat_l
   refine ⟨ξ,P,xm,fun y => (cut y).trans ⟨?_,?_⟩,cut⟩
   · rintro ⟨yh,x,xy⟩
-    obtain_dep ⟨i,Y,iy,mem⟩ := (chain.seen y).mp yh
+    haveₛ⟨i,Y,iy,mem⟩ := (chain.seen y).mp yh
     have ent : Lr_enter0_d μ L R y :=
       ⟨i,rf.input_mem_of_pairMember iy,Y,rf.output_mem_of_pairMember iy,iy,mem⟩
     have pull : Lr_enter0_d μ' L' R' x := by
       transferₛ from ent via delta using [mm,ll,rr,xy,lr_enter0_delta_l]
-    obtain_dep ⟨a,am,U,ul,au,xu⟩ := pull
-    obtain_dep ⟨b,ab⟩ := m.value_l (m.trans μ' (m.src_l mm) a am)
-    obtain_dep ⟨V,uv⟩ := m.value_l (m.trans L' (m.src_l ll) U ul)
+    haveₛ⟨a,am,U,ul,au,xu⟩ := pull
+    haveₛ⟨b,ab⟩ := m.value_l (m.trans μ' (m.src_l mm) a am)
+    haveₛ⟨V,uv⟩ := m.value_l (m.trans L' (m.src_l ll) U ul)
     balance [m.mem_l, m.entry_l]
   · rintro ⟨i,ix,Y,iy,yY⟩
-    obtain_dep ⟨im,a,ai⟩ := (low i).mp ix
-    obtain_dep ⟨U,ul,au⟩ := fn'.2.1 a ((m.mem_l Z hw ai mm).mpr im)
-    obtain_dep ⟨V,uv⟩ := m.value_l (m.trans L' (m.src_l ll) U ul)
+    haveₛ⟨im,a,ai⟩ := (low i).mp ix
+    haveₛ⟨U,ul,au⟩ := fn'.2.1 a ((m.mem_l Z hw ai mm).mpr im)
+    haveₛ⟨V,uv⟩ := m.value_l (m.trans L' (m.src_l ll) U ul)
     obtain rfl := rf.1.2 i V Y ((m.entry_l Z hw ai uv rr).mp au) iy
     exact ⟨(chain.seen y).mpr ⟨i,_,iy,yY⟩,all uv (chain.small iy) y yY⟩
 
@@ -107,8 +107,8 @@ theoremₛ Lr_inverse_d.unique_l {A' j'} (h : Lr_inverse_d k P A j)
     obtainₛ F,fn,inv := ⟪invₛ(q)⟫
     exact ⟨F,⟨fn0_of_function_l k fn.1.1,fun x hx => (fn.2 x hx).imp fun _ h => h.2,
       fun a b x y ax by' => (s.2.2.2 x y a b ((inv _ _).mp ax) ((inv _ _).mp by')).symm⟩,inv⟩
-  obtain_dep ⟨F,hf,rev⟩ := back h
-  obtain_dep ⟨G,hg,rev'⟩ := back g
+  haveₛ⟨F,hf,rev⟩ := back h
+  haveₛ⟨G,hg,rev'⟩ := back g
   obtain ⟨eq,rfl⟩ := mc_map_unique_l K hf hg h.1 g.1
   exact ⟨eq,h.2.1.1.1.1.eq_of_pairMember_iff Z.1 g.2.1.1.1.1 fun x y =>
     (rev y x).symm.trans (rev' y x)⟩
@@ -135,29 +135,29 @@ theoremₛ Lr_map_d.factor_l {H' p'} (hw : M.IsOmega ω)
   obtainₛ (point) j,map,read := ⟪x ∈ u ↦ y ∈ P | ∃ z, rd_entry0_sat_l(x,z,σ) ∧ rd_entry0_sat_l(z,y,p)⟫ using I
   case value =>
     intro x xu
-    obtain_dep ⟨z,xz⟩ := m.value_l (m.trans u (m.src_l ub) x xu)
-    obtain_dep ⟨t,th,xt⟩ := src.2.1 x xu
-    obtain_dep ⟨y,ty⟩ := m.value_l (m.trans H' (m.src_l hh) t th)
+    haveₛ⟨z,xz⟩ := m.value_l (m.trans u (m.src_l ub) x xu)
+    haveₛ⟨t,th,xt⟩ := src.2.1 x xu
+    haveₛ⟨y,ty⟩ := m.value_l (m.trans H' (m.src_l hh) t th)
     have zy := (m.entry_l Z hw xz ty pp).mp xt
     refine ⟨y,(part y).mpr ⟨(fn.bound_l zy).2,t,ty⟩,⟨z,xz,zy⟩,?_⟩
     rintro b ⟨a,xa,ab⟩
     balance [top.unique_l]
   refine ⟨j,⟨tu,⟨map,?_⟩,?_,?_⟩,read⟩
   · intro x y z xz yz
-    obtain_dep ⟨_,a,xa,az⟩ := (read _ _).mp xz
-    obtain_dep ⟨_,b,yb,bz⟩ := (read _ _).mp yz
+    haveₛ⟨_,a,xa,az⟩ := (read _ _).mp xz
+    haveₛ⟨_,b,yb,bz⟩ := (read _ _).mp yz
     balance [m.inj_l]
   · intro y yp
-    obtain_dep ⟨yh,t,ty⟩ := (part y).mp yp
+    haveₛ⟨yh,t,ty⟩ := (part y).mp yp
     have hit : Lr_onto0_d B p y := bij.2 y yh
     have back : Lr_onto0_d u p' t := by
       transferₛ from hit via delta using [ub,pp,ty,lr_onto0_delta_l]
-    obtain_dep ⟨x,xu,xt⟩ := back
-    obtain_dep ⟨z,xz⟩ := m.value_l (m.trans u (m.src_l ub) x xu)
+    haveₛ⟨x,xu,xt⟩ := back
+    haveₛ⟨z,xz⟩ := m.value_l (m.trans u (m.src_l ub) x xu)
     balance [m.entry_l]
   · intro x y a b xa yb
-    obtain_dep ⟨_,z,xz,za⟩ := (read x a).mp xa
-    obtain_dep ⟨_,t,yt,tb⟩ := (read y b).mp yb
+    haveₛ⟨_,z,xz,za⟩ := (read x a).mp xa
+    haveₛ⟨_,t,yt,tb⟩ := (read y b).mp yb
     balance [m.mem_l, top.mem_l]
 
 end YesMetaZFC.SetTheory

@@ -18,7 +18,7 @@ theoremₛ cl_row_ideal_reflect_l {ω Ω z δ a E F N J X i Y U A}
   rintro ⟨l,V,lv,av⟩
   have iω := (h.models.2 i).mpr ⟨Y,iy⟩
   have lω := (h.ideals.2 l).mpr ⟨V,lv⟩
-  obtain_dep ⟨W,lw⟩ := (h.models.2 l).mp lω
+  haveₛ⟨W,lw⟩ := (h.models.2 l).mp lω
   rcases (hw.isOrdinal K).wellOrder.linear.compare i iω l lω with eq | il | li
   · have e := Z.1.eq_of_same_members i l eq
     balance [h.ideals.1.2]
@@ -35,19 +35,19 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
   classical
   have lim := co_hartogs_omega_limit_l K hw hΩ
   have lω := (h.core.models.2 l).mpr ⟨Y,ly⟩
-  obtain_dep ⟨q,lq⟩ := (h.stages.models.2 l).mp lω
-  obtain_dep ⟨g,lg⟩ := (h.stages.arrows.2 l).mp lω
-  obtain_dep ⟨r,lr⟩ := (h.cones.2 l).mp lω
-  obtain_dep ⟨c,tag,_,dst,cone⟩ := h.cone l r q g Y lr lq lg ly
-  obtain_dep ⟨_,_,_,endRow,_⟩ := h.core.theory l Y V ly lv
+  haveₛ⟨q,lq⟩ := (h.stages.models.2 l).mp lω
+  haveₛ⟨g,lg⟩ := (h.stages.arrows.2 l).mp lω
+  haveₛ⟨r,lr⟩ := (h.cones.2 l).mp lω
+  haveₛ⟨c,tag,_,dst,cone⟩ := h.cone l r q g Y lr lq lg ly
+  haveₛ⟨_,_,_,endRow,_⟩ := h.core.theory l Y V ly lv
   let diag := h.stages.diagram l q g lq lg
   have common {i k f M₀ d W} (ik : It_map_d g i k f) (ic : Rd_entry_d i d q) (src : Smem_d I d M₀ W) :
       ∃ j, It_map_d L i k j ∧ (∀ x y, Rd_entry_d x y f ↔ M.mem x M₀ ∧ Rd_entry_d x y j) := by
-    obtain_dep ⟨j,ij,read⟩ := h.stages.common l l q g q g lq lg lq lg i k f f ik ik
+    haveₛ⟨j,ij,read⟩ := h.stages.common l l q g q g lq lg lq lg i k f f ik ik
     exact ⟨j,ij,(fillₛ read via [src.1, src.1]).1⟩
   have uniq {i k f j} (if' : It_map_d L i k f) (ij : It_map_d L i k j) : f = j := by
-    obtain_dep ⟨p,pt,pf⟩ := if'
-    obtain_dep ⟨q,qt,qj⟩ := ij
+    haveₛ⟨p,pt,pf⟩ := if'
+    haveₛ⟨q,qt,qj⟩ := ij
     exact h.stages.common_keys.1.2 p f j pf (kpair_unique_l M Z.1 qt pt ▸ qj)
   have above {i k b d} (iΩ : M.mem i Ω) (kΩ : M.mem k Ω)
       (ib : Rd_entry_d i b H) (kd : Rd_entry_d k d H) (bd : M.mem b d) : M.mem i k := by
@@ -65,39 +65,39 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
       (∀ n p W, Rd_entry_d n A (u 2) → KPair_d M p i n → Rd_entry_d p W S → M.mem b W →
         ¬ M.mem B V → M.mem b B) := by
     have kΩ := (h.stages.heights.2 k).mpr ⟨b,kb⟩
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,charts,_⟩ := fillₛ h.stage_leg via []
-    obtain_dep ⟨d₀,Y₀,W₀,lY₀,id₀,src₀⟩ := charts l q lq
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,charts,_⟩ := h.stage_leg via []
+    haveₛ⟨d₀,Y₀,W₀,lY₀,id₀,src₀⟩ := charts l q lq
     haveₛ em₀ := cone.elementary via [src₀.1]
     obtain ⟨t₁,kt⟩ := (h.run.1.2.2 k).mp kΩ
-    obtain_dep ⟨_,s₁,_,v₁,u₁,w₁,pack₁,_,_⟩ := cl_tape_next_read_l K h.run kt
+    haveₛ⟨_,s₁,_,v₁,u₁,w₁,pack₁,_,_⟩ := cl_tape_next_read_l K h.run kt
     obtain ⟨j₁,kj⟩ := (h.legs.2 k).mp kΩ
-    obtain_dep ⟨rows₁,kb',_,_,_,_,_,kΩ',_,_,ideals₁,charts₁,rest₁⟩ := fillₛ h.stage_leg .. kt pack₁ kj
+    haveₛ⟨rows₁,kb',_,_,_,_,_,kΩ',_,_,ideals₁,charts₁,rest₁⟩ := h.stage_leg .. kt pack₁ kj
     have eb := h.stages.heights.1.2 k b (w₁ 0) kb kb'
     subst b
-    obtain_dep ⟨d₁,Y₁,W₁,lY₁,kd₁,src₁⟩ := charts₁ l q lq
+    haveₛ⟨d₁,Y₁,W₁,lY₁,kd₁,src₁⟩ := charts₁ l q lq
     obtain ⟨V₁,lV₁⟩ := (rows₁.ideals.2 l).mp lω
-    obtain_dep ⟨_,_,_,row₁,_⟩ := rows₁.theory l Y₁ V₁ lY₁ lV₁
+    haveₛ⟨_,_,_,row₁,_⟩ := rows₁.theory l Y₁ V₁ lY₁ lV₁
     obtain ⟨f₁,kf⟩ := (cone.domain k).mp kΩ
     have restrict₁ := (fillₛ rest₁ .. lY₁ ly lq lg lr tag kf).2
     haveₛ em₁ := cone.elementary .. kf kd₁ src₁.1
     obtain ⟨p₁,ip₁⟩ := diag.map_l Z (h.stages.linear i k kΩ ik)
-    obtain_dep ⟨A₁,A₁Y,AA₁⟩ := (fillₛ diag.elementary via [src₀.1, src₁.1]).1.1.2.2
+    haveₛ⟨A₁,A₁Y,AA₁⟩ := (fillₛ diag.elementary via [src₀.1, src₁.1]).1.1.2.2
       A (by chaseₛ)
     chaseₛ [cone.commute] as A₁B : Rd_entry_d A₁ B f₁
     have reflect := em₁.member_l I Z hw src₁ dst A₁B
       (restrict₁ V₁ V |>.mpr ⟨row₁.ideal_mem,ideals₁ l V₁ V lV₁ lv⟩)
     have subset := (em₁.subset_l Z hw row₁.transitive endRow.transitive src₁ dst A₁B
       ((restrict₁ (w₁ 0) Ω).mpr ⟨row₁.kappa_mem,kΩ'⟩)).mpr sub
-    obtain_dep ⟨η,j₂,U,ηΩ,succ,kη,avoid,request,seed⟩ := h.successor_seed_l CM hw lim kt pack₁
+    haveₛ⟨η,j₂,U,ηΩ,succ,kη,avoid,request,seed⟩ := h.successor_seed_l CM hw lim kt pack₁
     obtain ⟨t₂,ηt⟩ := (h.run.1.2.2 η).mp ηΩ
-    obtain_dep ⟨_,s₂,_,v₂,u₂,w₂,pack₂,_,_⟩ := cl_tape_next_read_l K h.run ηt
+    haveₛ⟨_,s₂,_,v₂,u₂,w₂,pack₂,_,_⟩ := cl_tape_next_read_l K h.run ηt
     obtain ⟨j₃,ηj⟩ := (h.legs.2 η).mp ηΩ
-    obtain_dep ⟨rows₂,ηb,_,_,_,_,_,_,_,fix,_,charts₂,rest₂⟩ := fillₛ h.stage_leg .. ηt pack₂ ηj
-    obtain_dep ⟨d₂,Y₂,W₂,lY₂,ηd₂,src₂⟩ := charts₂ l q lq
+    haveₛ⟨rows₂,ηb,_,_,_,_,_,_,_,fix,_,charts₂,rest₂⟩ := h.stage_leg .. ηt pack₂ ηj
+    haveₛ⟨d₂,Y₂,W₂,lY₂,ηd₂,src₂⟩ := charts₂ l q lq
     obtain ⟨f₂,ηf⟩ := (cone.domain η).mp ηΩ
     obtain ⟨p₂,kp₂⟩ := diag.map_l Z (h.stages.linear k η ηΩ succ.predecessor_mem)
     chaseₛ [(diag.elementary k η p₂ d₁ Y₁ W₁ d₂ Y₂ W₂ kp₂ kd₁ ηd₂ src₁.1 src₂.1).1] at A₁ as ⟨A₂,A₂Y,A₁A₂⟩
-    obtain_dep ⟨j₄,kj₄,p₂j⟩ := common kp₂ kd₁ src₁
+    haveₛ⟨j₄,kj₄,p₂j⟩ := common kp₂ kd₁ src₁
     have A₁A₂' := uniq kj₄ kη ▸ ((p₂j A₁ A₂).mp A₁A₂).2
     haveₛ seed' := seed via [(rows₁.union A₁).mpr ⟨l,lω,Y₁,lY₁,A₁Y⟩]
     haveₛ em₂ := cone.elementary .. ηf ηd₂ src₂.1
@@ -105,13 +105,13 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
     have fixed := fix (w₁ 0) (fillₛ h.stages.strict via [succ.predecessor_mem])
     have restrict₂ := (fillₛ rest₂ .. lY₂ ly lq lg lr tag ηf).2
     obtain ⟨V₂,lV₂⟩ := (rows₂.ideals.2 l).mp lω
-    obtain_dep ⟨_,_,_,row₂,_⟩ := rows₂.theory l Y₂ V₂ lY₂ lV₂
+    haveₛ⟨_,_,_,row₂,_⟩ := rows₂.theory l Y₂ V₂ lY₂ lV₂
     have wY := row₂.transitive (w₂ 0) row₂.kappa_mem (w₁ 0)
       (fillₛ h.stages.strict via [succ.predecessor_mem])
     have test := (em₂.member_l I Z hw src₂ dst ((restrict₂ (w₁ 0) (w₁ 0)).mpr ⟨wY,fixed⟩) A₂B).symm.trans seed'
     refine ⟨fun bv wb => avoid l V₁ lV₁ A₁ (reflect.mpr bv) (test.mp wb),?_⟩
     intro n p W nA pt pW wW bv
-    obtain_dep ⟨j,ikj,read⟩ := common ip₁ id₀ src₀
+    haveₛ⟨j,ikj,read⟩ := common ip₁ id₀ src₀
     exact test.mpr (request A₁ ⟨(rows₁.union A₁).mpr ⟨l,lω,Y₁,lY₁,A₁Y⟩,subset,
       fun l₁ V₂ lv₂ v₂A => bv (reflect.mp ((cl_row_ideal_reflect_l CM hw rows₁.toCl_row_core_d lY₁ lV₁ A₁Y).mp ⟨l₁,V₂,lv₂,v₂A⟩)),
       i,n,p,W,t,s,A,j,pt,pW,wW,it,v,u,w,pack,nA,ikj,((read A A₁).mp AA₁).2⟩)
@@ -119,14 +119,14 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
   haveₛ cJ := cl_club_complement_ideal_l via [K, ideal.1, h.club]
   have tail {i a b : M.Domain} (ia : Rd_entry_d i a H)
       (bC : M.mem b C) (s : M.mem a b) : ∃ k, M.mem i k ∧ Rd_entry_d k b H := by
-    obtain_dep ⟨k,kb⟩ := (h.range b).mp bC
+    haveₛ⟨k,kb⟩ := (h.range b).mp bC
     exact ⟨k,above ((h.stages.heights.2 i).mpr ⟨a,ia⟩) ((h.stages.heights.2 k).mpr ⟨b,kb⟩) ia kb s,kb⟩
   -- 与临界点俱乐部错开或落在其指定位置以下的两类点，共同属于目标理想。
   have exceptions {i a : M.Domain} (ia : Rd_entry_d i a H) :
       ∃ U, M.mem U J₀ ∧ ∀ b, M.mem b Ω → ¬ M.mem b U → ∃ k, M.mem i k ∧ Rd_entry_d k b H := by
     have aΩ := h.stages.small i a ia
-    obtain_dep ⟨β,βΩ,aβ⟩ := lim.2.2 a aΩ
-    obtain_dep ⟨U,uJ,spec⟩ := ideal.1.2.2.2 C₀ β cJ (bounded β βΩ)
+    haveₛ⟨β,βΩ,aβ⟩ := lim.2.2 a aΩ
+    haveₛ⟨U,uJ,spec⟩ := ideal.1.2.2.2 C₀ β cJ (bounded β βΩ)
     refine ⟨U,uJ,fun b bΩ no => ?_⟩
     have bC : M.mem b C := Classical.byContradiction fun nc =>
       no ((spec b).mpr (.inl ((comp b).mpr ⟨bΩ,nc⟩)))
@@ -145,39 +145,39 @@ theoremₛ Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a
       ((endRow.model.2 k Ω).mp (endRow.ideal.1.1 ⟨B,bY⟩
         ((endRow.model.2 B V).mpr ⟨bY,endRow.ideal_mem,bv⟩) ⟨k,endRow.transitive B bY k kb⟩
         ((endRow.model.2 k B).mpr ⟨endRow.transitive B bY k kb,bY,kb⟩))).2.2
-    obtain_dep ⟨i,f,A,if',AB⟩ := cone.cover B bY
+    haveₛ⟨i,f,A,if',AB⟩ := cone.cover B bY
     have iΩ := (cone.domain i).mpr ⟨f,if'⟩
-    obtain_dep ⟨t,it⟩ := (h.run.1.2.2 i).mp iΩ
-    obtain_dep ⟨_,s,_,v,u,w,pack,_,_⟩ := cl_tape_next_read_l K h.run it
-    obtain_dep ⟨j,ij⟩ := (h.legs.2 i).mp iΩ
-    obtain_dep ⟨_,ib,_,_,_,_,_,_,_,_,_,_,_⟩ := h.stage_leg i t s j v u w it pack ij
-    obtain_dep ⟨U,uJ,rest⟩ := exceptions ib
+    haveₛ⟨t,it⟩ := (h.run.1.2.2 i).mp iΩ
+    haveₛ⟨_,s,_,v,u,w,pack,_,_⟩ := cl_tape_next_read_l K h.run it
+    haveₛ⟨j,ij⟩ := (h.legs.2 i).mp iΩ
+    haveₛ⟨_,ib,_,_,_,_,_,_,_,_,_,_,_⟩ := h.stage_leg i t s j v u w it pack ij
+    haveₛ⟨U,uJ,rest⟩ := exceptions ib
     refine ⟨bY,ideal.1.2.2.1 U B uJ (fun b bB => Classical.byContradiction fun nb => ?_)⟩
-    obtain_dep ⟨k,ik,kb⟩ := rest b (sub b bB) nb
+    haveₛ⟨k,ik,kb⟩ := rest b (sub b bB) nb
     exact (read it pack ij if' AB sub ik kb).1 bv bB
   · rintro ⟨bY,bJ⟩
     apply Classical.byContradiction
     intro nb
     have sub := ideal.1.1 B bJ
-    obtain_dep ⟨i,f,A,if',AB⟩ := cone.cover B bY
+    haveₛ⟨i,f,A,if',AB⟩ := cone.cover B bY
     have iΩ := (cone.domain i).mpr ⟨f,if'⟩
-    obtain_dep ⟨t,it⟩ := (h.run.1.2.2 i).mp iΩ
-    obtain_dep ⟨_,s,_,v,u,w,pack,_,_⟩ := cl_tape_next_read_l K h.run it
-    obtain_dep ⟨j,ij⟩ := (h.legs.2 i).mp iΩ
-    obtain_dep ⟨rows,ib,_,en,onto,_,_,_,_,_,_,chart,_⟩ := h.stage_leg i t s j v u w it pack ij
-    obtain_dep ⟨d,Y₀,W₀,lY₀,ic,src⟩ := chart l q lq
+    haveₛ⟨t,it⟩ := (h.run.1.2.2 i).mp iΩ
+    haveₛ⟨_,s,_,v,u,w,pack,_,_⟩ := cl_tape_next_read_l K h.run it
+    haveₛ⟨j,ij⟩ := (h.legs.2 i).mp iΩ
+    haveₛ⟨rows,ib,_,en,onto,_,_,_,_,_,_,chart,_⟩ := h.stage_leg i t s j v u w it pack ij
+    haveₛ⟨d,Y₀,W₀,lY₀,ic,src⟩ := chart l q lq
     have AY := (fillₛ cone.elementary via [src.1]).1.1.input_mem_of_pairMember AB
-    obtain_dep ⟨n,nA⟩ := (onto A).mp ((rows.union A).mpr ⟨l,lω,Y₀,lY₀,AY⟩)
-    obtain_dep ⟨p,pt⟩ := (I).total i n
-    obtain_dep ⟨W,pW⟩ := (h.schedule p).mp ((h.product p).mpr ⟨i,iΩ,n,by chaseₛ,pt⟩)
+    haveₛ⟨n,nA⟩ := (onto A).mp ((rows.union A).mpr ⟨l,lω,Y₀,lY₀,AY⟩)
+    haveₛ⟨p,pt⟩ := (I).total i n
+    haveₛ⟨W,pW⟩ := (h.schedule p).mp ((h.product p).mpr ⟨i,iΩ,n,by chaseₛ,pt⟩)
     have pos := positive p W pW
-    obtain_dep ⟨U,uJ,rest⟩ := exceptions ib
-    obtain_dep ⟨V',vJ,both⟩ := ideal.1.2.2.2 B U bJ uJ
+    haveₛ⟨U,uJ,rest⟩ := exceptions ib
+    haveₛ⟨V',vJ,both⟩ := ideal.1.2.2.2 B U bJ uJ
     apply pos.2 (ideal.1.2.2.1 V' W vJ _)
     intro b bW
     by_cases bU : M.mem b U
     · balance [both]
-    · obtain_dep ⟨k,ik,kb⟩ := rest b (pos.1 b bW) bU
+    · haveₛ⟨k,ik,kb⟩ := rest b (pos.1 b bW) bU
       exact (both b).mpr (.inl ((read it pack ij if' AB sub ik kb).2 n p W nA pt pW bW nb))
 
 /-- 背景非平稳理想是上述实际理想对齐的一个实例。 -/

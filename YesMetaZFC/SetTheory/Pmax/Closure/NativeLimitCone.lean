@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeLimitProjects
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NativeLimitCount
 /-! # 极限带标号载体的内部计数 -/
@@ -26,17 +27,17 @@ theoremₛ cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V}
     {D} (qfn : Fn0_d α D Q)
     (count : ∀ i c, Rd_entry_d i c Q → ∃ X S, KPair_d M c X S ∧ M.CardinalLessOrEqual (kp_pair_l K) X ω) :
     M.CardinalLessOrEqual (kp_pair_l K) A ν := by
-  obtain_dep ⟨a,afn⟩ := choice
+  haveₛ⟨a,afn⟩ := choice
   let φ : BinarySchema 2 := {code := closedₛ set! (f i ω Q) ⟪⌜cl_limit_count_pick_m⌝ₚ(ω, Q, i, f)⟫}
   let ρ := envₛ[ω, Q]
   have sat i f : φ.denote ρ i f ↔ Cl_limit_count_pick_d ω Q i f := readₛ cl_limit_count_pick_sat_l K ..
-  obtain_dep ⟨F,E,ff,read⟩ := uniform φ ρ α sub (fun i hi => by
+  haveₛ⟨F,E,ff,read⟩ := uniform φ ρ α sub (fun i hi => by
     chaseₛ [qfn] at i as ⟨c,_,ic⟩
-    obtain_dep ⟨X,S,tag,f,hf⟩ := count i c ic
+    haveₛ⟨X,S,tag,f,hf⟩ := count i c ic
     exact ⟨f,(sat i f).mpr ⟨c,X,S,ic,tag,(co_inj0_iff_l K).mpr hf⟩⟩)
   have row {i f : M.Domain} (edge : Rd_entry_d i f F) :
       ∃ c X S, Rd_entry_d i c Q ∧ KPair_d M c X S ∧ M.IsSetInjectionFromTo (kp_pair_l K) f X ω := by
-    obtain_dep ⟨c,X,S,ic,tag,hf⟩ := (sat i f).mp (read i f edge)
+    haveₛ⟨c,X,S,ic,tag,hf⟩ := (sat i f).mp (read i f edge)
     exact_pack ⟨c,X,S,ic,tag,(co_inj0_iff_l K).mp hf⟩
   let ψ : Delta0BinarySchema 9 := {
     code := closedₛ set! (y t α V ω E P a F J ν) ⟪⌜cl_limit_index_m⌝ₚ(α, V, ω, E, P, a, F, J, ν, t, y)⟫
@@ -51,33 +52,33 @@ theoremₛ cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V}
   have single {t u y z} (h : Cl_limit_index_d α V ω E P a F J ν t y)
       (g : Cl_limit_index_d α V ω E P a F J ν u z)
       (eq : t = u ∨ y = z) : t = u ∧ y = z := by
-    obtain_dep ⟨i,_,x,_,n,_,m,_,f,_,s,_,tag,in',if',xm,pair,sy⟩ := h
-    obtain_dep ⟨j,_,w,_,n',_,m',_,g,_,s',_,tag',jn,jg,wm,pair',sz⟩ := g
+    haveₛ⟨i,_,x,_,n,_,m,_,f,_,s,_,tag,in',if',xm,pair,sy⟩ := h
+    haveₛ⟨j,_,w,_,n',_,m',_,g,_,s',_,tag',jn,jg,wm,pair',sz⟩ := g
     rcases eq with rfl | rfl
     · obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
       obtain rfl := afn.1.1.2 i n n' in' jn
       obtain rfl := (fn0_function_l K ff).1.2 i f g if' jg
-      obtain_dep ⟨_,_,_,_,_,inj⟩ := row if'
+      haveₛ⟨_,_,_,_,_,inj⟩ := row if'
       obtain rfl := inj.1.1.2 x m m' xm wm
       exact ⟨rfl,pack.1.1.2 s y z sy (kpair_unique_l M K.1 pair' pair ▸ sz)⟩
     · obtain rfl := pack.2 s s' y sy sz
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
       obtain rfl := afn.2 i j n in' jn
       obtain rfl := (fn0_function_l K ff).1.2 i f g if' jg
-      obtain_dep ⟨_,_,_,_,_,inj⟩ := row if'
+      haveₛ⟨_,_,_,_,_,inj⟩ := row if'
       obtain rfl := inj.2 x w m xm wm
       exact ⟨kpair_unique_l M K.1 tag tag',rfl⟩
-  obtain_dep ⟨g,fn,edge⟩ := co_bounded_graph_l K ψ η (A := A) (B := ν) (by
+  haveₛ⟨g,fn,edge⟩ := co_bounded_graph_l K ψ η (A := A) (B := ν) (by
     intro t ht
-    obtain_dep ⟨i,x,hi,tag,hx⟩ := (tags.nodes t).mp ht
+    haveₛ⟨i,x,hi,tag,hx⟩ := (tags.nodes t).mp ht
     have xV : M.mem x V := by
-      obtain_dep ⟨v,vt,xv⟩ := (kpair_union_l M tag x).mpr (.inr rfl)
+      haveₛ⟨v,vt,xv⟩ := (kpair_union_l M tag x).mpr (.inr rfl)
       balance [tr, (tr t (tr A aV t ht) v vt)]
     chaseₛ [ff] at i as ⟨f,hf,if'⟩
-    obtain_dep ⟨c,X,S,ic,code,inj⟩ := row if'
+    haveₛ⟨c,X,S,ic,code,inj⟩ := row if'
     chaseₛ [afn] at i as ⟨n,hn,in'⟩
     chaseₛ [inj, ((ep_at_read_l qfn ic code).mp hx)] at x as ⟨m,hm,xm⟩
-    obtain_dep ⟨s,pair⟩ := (kp_pair_l K).total n m
+    haveₛ⟨s,pair⟩ := (kp_pair_l K).total n m
     have hs := (square s).mpr ⟨n,hn,m,wν m hm,pair⟩
     chaseₛ [pack] at s as ⟨y,hy,sy⟩
     exact ⟨y,hy,(spec t y).mpr ⟨i,hi,x,xV,n,hn,m,hm,f,hf,s,hs,tag,in',if',xm,pair,sy⟩⟩)
@@ -112,7 +113,7 @@ theoremₛ cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
     · intro p hp
       balance via [(hR p).mp hp]
     · exact hR.entry_l k
-  obtain_dep ⟨ed,eR⟩ := fillₛ smem_unique_l .. Z.1 (fillₛ image_smem_l via [ZF.modelsKP Z]) sm
+  haveₛ⟨ed,eR⟩ := smem_unique_l .. Z.1 (fillₛ image_smem_l via [ZF.modelsKP Z]) sm
   balance via []
 
 /-- 用实际赋值空间逐公式反映原投影腿的背景真值，
@@ -133,19 +134,19 @@ theoremₛ cl_native_limit_cone_l (Z k) (sep : Sep_schema_d W)
       It_cone_d (kp_pair_l k) ω α Q G d₀ X R₀ P := by
   let K := ZF.modelsKP Z
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
-  obtain_dep ⟨d₀,R₀,sm₀,ed,eR⟩ := fillₛ cl_smem_code_pull_l via []
+  haveₛ⟨d₀,R₀,sm₀,ed,eR⟩ := cl_smem_code_pull_l via []
   refine_pack ⟨d₀,R₀,sm₀,ed,eR,⟨⟨sm₀.1,pf,pd,?_,?_⟩,?_⟩⟩
   · intro i f c Y S ig ic ms
-    obtain_dep ⟨D,Dspace⟩ := space i c Y S ic ms
+    haveₛ⟨D,Dspace⟩ := space i c Y S ic ms
     haveₛ map := cone.elementary .. ((rd i f P).mp ig) ((rd i c Q).mp ic) (fillₛ image_smdl_l via [])
     exact cl_smap_pull_l k Z e ei full wf sep lim branch sub hw nw codes ms sm₀.1 Dspace spaceX (ed.symm ▸ map)
   · intro i t f g h it ig th x y z xy yz
     exact (rd x z g).mpr (fillₛ cone.commute .. ((cl_image_it_map_iff_l K k e ei full).mp it) ((rd i g P).mp ig)
       ((rd t h P).mp th) (e x) (e y) (e z) ((rd x y f).mp xy) ((rd y z h).mp yz))
   · intro y hy
-    obtain_dep ⟨i,f,x,if',xy⟩ := cone.cover (e y) ((image_member_l e ei full).mpr hy)
-    obtain_dep ⟨i,f,if₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full if'
-    obtain_dep ⟨x,y',xy₀,_,eq⟩ := image_entry_pull_l k K.1 e ei full xy
+    haveₛ⟨i,f,x,if',xy⟩ := cone.cover (e y) ((image_member_l e ei full).mpr hy)
+    haveₛ⟨i,f,if₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full if'
+    haveₛ⟨x,y',xy₀,_,eq⟩ := image_entry_pull_l k K.1 e ei full xy
     exact ⟨i,f,x,if₀,ei eq ▸ xy₀⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -174,25 +175,25 @@ theoremₛ cl_limit_cone_image_l {M : Structure.{u}} {W : Structure.{v}}
   haveₛ f := cl_fn_domain_image_l via [cone.function, cone.domain]
   refine ⟨⟨image_smdl_l e ei full k K cone.model,f.1,f.2,?_,?_⟩,?_⟩
   · intro i f b Y S if' ib sm
-    obtain_dep ⟨i,f,if₀,rfl,rfl⟩ := pull if'
-    obtain_dep ⟨i',b,ib₀,eq,rfl⟩ := pull ib
+    haveₛ⟨i,f,if₀,rfl,rfl⟩ := pull if'
+    haveₛ⟨i',b,ib₀,eq,rfl⟩ := pull ib
     have ib₀ : Rd_entry_d i b Q := ei eq ▸ ib₀
-    obtain_dep ⟨A,V,src⟩ := d.models i b ib₀
-    obtain_dep ⟨eA,_⟩ := fillₛ smdl_unique_l .. (image_smdl_l e ei full k K src) sm
-    obtain_dep ⟨E,spaceY⟩ := space i b A V ib₀ src
+    haveₛ⟨A,V,src⟩ := d.models i b ib₀
+    haveₛ⟨eA,_⟩ := smdl_unique_l .. (image_smdl_l e ei full k K src) sm
+    haveₛ⟨E,spaceY⟩ := space i b A V ib₀ src
     exact eA ▸ cl_smap_image_l k Z e ei full wf sep lim branch sub hw nw src cone.model spaceY spaceX
       (cone.elementary i f b A V if₀ ib₀ src)
   · intro i t f g h it ig th x y z xy yz
-    obtain_dep ⟨i,t,f,it₀,rfl,rfl,rfl⟩ := fillₛ cl_image_it_map_pull_l via []
-    obtain_dep ⟨i',g,ig₀,ei',rfl⟩ := pull ig
-    obtain_dep ⟨t',h,th₀,et,rfl⟩ := pull th
-    obtain_dep ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
-    obtain_dep ⟨y',z,yz₀,ey,rfl⟩ := pull yz
+    haveₛ⟨i,t,f,it₀,rfl,rfl,rfl⟩ := cl_image_it_map_pull_l via []
+    haveₛ⟨i',g,ig₀,ei',rfl⟩ := pull ig
+    haveₛ⟨t',h,th₀,et,rfl⟩ := pull th
+    haveₛ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
+    haveₛ⟨y',z,yz₀,ey,rfl⟩ := pull yz
     exact (rd x z g).mp (cone.commute i t f g h it₀ (ei ei' ▸ ig₀) (ei et ▸ th₀)
       x y z xy₀ (ei ey ▸ yz₀))
   · intro y hy
     obtain ⟨b,hb,rfl⟩ := (full X y).mp hy
-    obtain_dep ⟨i,f,x,if',xb⟩ := cone.cover b hb
+    haveₛ⟨i,f,x,if',xb⟩ := cone.cover b hb
     exact ⟨e i,e f,e x,(rd i f P).mp if',(rd x b f).mp xb⟩
 
 end YesMetaZFC.SetTheory.Pmax

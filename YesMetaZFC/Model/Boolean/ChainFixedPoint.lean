@@ -38,7 +38,7 @@ theoremₛ stage_gap {a b} (ha : FP_extreme R f a) (hb : FP_stage R f b) :
       · exact Or.inr (R.le_trans h (hf b))
   | sup p hp hc ih =>
       by_cases h : ∃ b, p b ∧ R.le (f a) b
-      · obtain_dep ⟨b, hb, hab⟩ := h
+      · haveₛ⟨b, hb, hab⟩ := h
         balance [Or.inr, R.le_trans, R.le_sup]
       · apply Or.inl
         apply R.sup_le p hc a
@@ -72,7 +72,7 @@ theoremₛ stage_extreme {a} (ha : FP_stage R f a) : FP_extreme R f a := by
           intro a ha
           apply Classical.byContradiction
           exact fun hn => k ⟨a, ha, hn⟩
-        obtain_dep ⟨a, ha, hna⟩ := hex
+        haveₛ⟨a, ha, hna⟩ := hex
         have hba' : R.le b a := by
           rcases R.stage_gap f hf (ih a ha) hb with k | k
           · exact k

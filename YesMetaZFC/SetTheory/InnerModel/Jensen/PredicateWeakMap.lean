@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMapTrace
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateWeakStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱闭包沿相对层嵌入的传递
 
@@ -23,7 +24,7 @@ theoremₛ pick_l (xx : M.mem x X) : ∃ u, Ra_pick_d X L x u := by
   have wo := s.well_l Z
   have sub := s.trans_l Z x xx
   by_cases ne : ∃ y, M.mem y x
-  · obtain_dep ⟨u,ux,first⟩ := wo.least x sub ne
+  · haveₛ⟨u,ux,first⟩ := wo.least x sub ne
     have h := sub u ux
     refine ⟨u,h,.inl ux,?_⟩
     rintro z zx zu (hit | empty)
@@ -37,14 +38,14 @@ theoremₛ pick_l (xx : M.mem x X) : ∃ u, Ra_pick_d X L x u := by
   · balance [wo.linear.2.1.1]
 
 theoremₛ box_l (hw : M.IsOmega ω) (xx) : ∃ u, Ra_box_min_d A X L x u := by
-  obtain_dep ⟨a,oa,lx⟩ := s.level
-  obtain_dep ⟨w,wx,all⟩ := ra_box_uniform_l Z hw oa lx xx
+  haveₛ⟨a,oa,lx⟩ := s.level
+  haveₛ⟨w,wx,all⟩ := ra_box_uniform_l Z hw oa lx xx
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (t w A) ⟪⌜ra_box_m⌝ₚ(A, t, w)⟫
     delta0 := deltaₛ ra_box_delta_l .. }
   let e : Env M 1 := ⟨fun _ => A,fun _ => x⟩
   have read y : φ.denote e y x ↔ Ra_box_d A x y := readₛ ra_box_sat_l k ..
-  obtain_dep ⟨u,ux,yes,first⟩ := rw_fiber_min_exists_l k φ e (s.well_l Z)
+  haveₛ⟨u,ux,yes,first⟩ := rw_fiber_min_exists_l k φ e (s.well_l Z)
     ⟨w,wx,(read w).mpr (all x (.inl rfl))⟩
   exact ⟨u,ux,(read u).mp yes,fun z zx zu h => first z zx zu ((read z).mpr h)⟩
 
@@ -73,7 +74,7 @@ theoremₛ pick_l (xy : Rd_entry_d x y f) (uv : Rd_entry_d u v f)
 
 theoremₛ box_l (xy uv)
     (src : Ra_box_min_d A X L x u) : Ra_box_min_d B Y P y v := by
-  obtain_dep ⟨U,V,_,_,_,_,cu,cv,sx,sy,j⟩ := m.traces_l Z s.level (t.trans_l Z) (m.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨U,V,_,_,_,_,cu,cv,sx,sy,j⟩ := m.traces_l Z s.level (t.trans_l Z) (m.inject.1.input_mem_of_pairMember xy)
   obtain ⟨⟨a,oa,lx⟩,α,op,ord⟩ := s.trace_l Z cu
   obtain ⟨⟨b,ob,ly⟩,β,oq,ord'⟩ := t.trace_l Z cv
   have tx := s.trans_l Z
@@ -95,22 +96,22 @@ theoremₛ weak_image_l (hw : M.IsOmega ω) (hx : M.MemberSubset H X)
   · rintro v ⟨r,a,b,c,aj,bj,cj,val⟩
     balance [m.rud_image_l]
   intro y yj v val
-  obtain_dep ⟨x,xh,xy⟩ := (im y).mp yj
+  haveₛ⟨x,xh,xy⟩ := (im y).mp yj
   have get u (uh : M.mem u H) := m.inject.1.2.2 u (hx u uh)
   rcases val with cut | pick | box
-  · obtain_dep ⟨u,c⟩ := ra_cut_exists_l k A x
+  · haveₛ⟨u,c⟩ := ra_cut_exists_l k A x
     have uh := cl.2.2 x xh u (.inl c)
-    obtain_dep ⟨w,_,uw⟩ := get u uh
+    haveₛ⟨w,_,uw⟩ := get u uh
     exact (im v).mpr ⟨u,uh,ra_cut_unique_l Z.1 (m.cut xy uw c) cut ▸ uw⟩
-  · obtain_dep ⟨u,p⟩ := s.pick_l Z (hx x xh)
+  · haveₛ⟨u,p⟩ := s.pick_l Z (hx x xh)
     have uh := cl.2.2 x xh u (.inr (.inl p))
-    obtain_dep ⟨w,_,uw⟩ := get u uh
+    haveₛ⟨w,_,uw⟩ := get u uh
     have eq := rw_fiber_min_unique_l k (f := fun z t => M.mem z t ∨ (Num_d 0 t ∧ z = t))
       (x := y) (i := w) (j := v) (t.well_l Z) (m.pick_l Z s t xy uw p) pick
     exact (im v).mpr ⟨u,uh,eq ▸ uw⟩
-  · obtain_dep ⟨u,b⟩ := s.box_l Z hw (hx x xh)
+  · haveₛ⟨u,b⟩ := s.box_l Z hw (hx x xh)
     have uh := cl.2.2 x xh u (.inr (.inr b))
-    obtain_dep ⟨w,_,uw⟩ := get u uh
+    haveₛ⟨w,_,uw⟩ := get u uh
     have eq := rw_fiber_min_unique_l k (f := fun z t => Ra_box_d B t z)
       (x := y) (i := w) (j := v) (t.well_l Z) (m.box_l Z s t xy uw b) box
     exact (im v).mpr ⟨u,uh,eq ▸ uw⟩

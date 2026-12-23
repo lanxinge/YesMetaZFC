@@ -22,8 +22,8 @@ set_predicate It_payload_d / it_payload_m (p κ L F) in M :=
 
 theoremₛ It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
     (h : It_payload_d p κ L F) (g : It_payload_d p κ' L' F') : κ = κ' ∧ L = L' ∧ F = F' := by
-  obtain_dep ⟨r, hp, hr⟩ := h
-  obtain_dep ⟨s, gp, gs⟩ := g
+  haveₛ⟨r, hp, hr⟩ := h
+  haveₛ⟨s, gp, gs⟩ := g
   chaseₛ
 
 section
@@ -51,7 +51,7 @@ theoremₛ It_active_d.local_mem_l (hZF : M.Models ZF) {ω c d b j p X R κ L F}
     (model : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
     (payload : It_payload_d p κ L F) (h : It_active_d hZF ω c d b j p) :
     It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F := by
-  obtain_dep ⟨κ₀, L₀, F₀, X₀, R₀, _, _, pay, mx, _, w, z, _, _, _, _, _, _, _, _, _, _, _, _, _, loc, numbers, _⟩ := h
+  haveₛ⟨κ₀, L₀, F₀, X₀, R₀, _, _, pay, mx, _, w, z, _, _, _, _, _, _, _, _, _, _, _, _, _, loc, numbers, _⟩ := h
   obtain ⟨rfl, rfl, rfl⟩ := pay.unique_l payload
   obtain ⟨rfl, rfl⟩ := fillₛ smdl_unique_l .. mx model.1
   obtain ⟨rfl, _⟩ := fillₛ numbers.omega_mem_l .. (ZF.modelsKP hZF) hω trans model
@@ -81,15 +81,15 @@ theoremₛ It_ultra_d.active_l {ω c X R d Y S κ K L F b j}
     (ultra : It_ultra_d I ω κ L F d b j) :
     ∃ p, It_payload_d p κ L F ∧ It_active_d hZF ω c d b j p := by
   have ⟨_, hκ, hL, hF, _⟩ := loc
-  obtain_dep ⟨z, Γ, k, numbers, agreement, zs, _, ks⟩ := fillₛ agree.raw_l via
+  haveₛ⟨z, Γ, k, numbers, agreement, zs, _, ks⟩ := agree.raw_l via
     [source.omega.transitive (ZF.modelsKP hZF), source.transitive, source.cardinal_mem]
-  obtain_dep ⟨Y', S', N, W, J, O, Z, A, q, V, T, r, a, C, U, i, e,
+  haveₛ⟨Y', S', N, W, J, O, Z, A, q, V, T, r, a, C, U, i, e,
     my', target, system, limit, quotient, _, bij, he, _, constants, hj, comp⟩ := ultra
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I my.1 my'.1
   have graph := system.toEp_graph_d.raw_l hZF fs mx theory source my hκ hL hF numbers zs agreement
     (fun x y h => ((ks x y).mp h).2) family coherent
   have fe := fn0_of_function_l (ZF.modelsKP hZF) bij.1.1
-  obtain_dep ⟨r', cr⟩ := cp0_exists_l (ZF.modelsKP hZF) limit.projection fe
+  haveₛ⟨r', cr⟩ := cp0_exists_l (ZF.modelsKP hZF) limit.projection fe
   have rs u v : Rd_entry_d u v r' ↔ M.mem u A ∧ ∃ x, Rd_entry_d u x r ∧ Rd_entry_d x v e :=
     ⟨fun huv => by
         have hu := (cr.1.bound_l huv).1
@@ -105,8 +105,8 @@ theoremₛ It_ultra_d.active_l {ω c X R d Y S κ K L F b j}
     ω, z, Γ, k, L, J, O, Z, A, q, V, T, r', N, W, loc, numbers, agreement,
     smem_entry_iff_l hZF fs.transitive mx hL, graph, system.diagram, final, target.1, hj, ?_⟩
   intro x E hxE
-  obtain_dep ⟨B, hxB, hBE⟩ := (comp.2 x E).mp hxE
-  obtain_dep ⟨u, a, H, f, D, _, ff, fc, hf, pu, huB⟩ := constants x B hxB
+  haveₛ⟨B, hxB, hBE⟩ := (comp.2 x E).mp hxE
+  haveₛ⟨u, a, H, f, D, _, ff, fc, hf, pu, huB⟩ := constants x B hxB
   exact_pack ⟨a, D, f, ff.function_l source.transitive, fc, u, H, pu, hf,
     (rs u E).mpr ⟨(limit.projection.bound_l huB).1, B, huB, hBE⟩⟩
 
@@ -120,11 +120,11 @@ theoremₛ Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j}
     (source) (system : Ep_system_d I ω κ L Y S F J O Z A p V W)
     (limit : Di_limit_d A p V W r N T) (constants : Er_constants_d Y r j) : Ep_constants_d Y r j := by
   intro x E hxE
-  obtain_dep ⟨a, D, f, ff, fc, u, B, pair, hf, huE⟩ := constants x E hxE
-  obtain_dep ⟨c, C, Q, ha, ⟨n, D', U, G, q, C', Q', hn, _, space, _, functions, quotient⟩, model,
+  haveₛ⟨a, D, f, ff, fc, u, B, pair, hf, huE⟩ := constants x E hxE
+  haveₛ⟨c, C, Q, ha, ⟨n, D', U, G, q, C', Q', hn, _, space, _, functions, quotient⟩, model,
     hBC⟩ := ep_at_model_l hZF system.components (system.toEp_graph_d.at_l (limit.projection.bound_l huE).1 pair)
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I quotient.code model
-  obtain_dep ⟨g, hgB⟩ := (quotient.map.range B).mp hBC
+  haveₛ⟨g, hgB⟩ := (quotient.map.range B).mp hBC
   have own := (functions f).mp ((((quotient.map.classes g B).mp hgB).2 f).mp hf).1
   obtain rfl := ff.domain_eq_l hZF.1 own.2
   balance [source.space_mem_l, source.function_l, own.1, own.2]
@@ -138,7 +138,7 @@ theoremₛ It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K'}
       ∃ K₀ J O Z A q V W r N T, Ep_source_d I ω κ K₀ Y S ∧
         Ep_system_d I ω κ ℓ Y S F J O Z A q V W ∧ Di_limit_d A q V W r N T ∧
         Smdl_d I b N T ∧ Smap_d I ω d b Y N j ∧ Ep_constants_d Y r j := by
-  obtain_dep ⟨κ₀, ℓ₀, F₀, X₀, R₀, Y₀, S₀, pay, mx₀, my₀, w, z, Γ, k, L, J, O, Z₁, A, q, V, W, r, N, T₀,
+  haveₛ⟨κ₀, ℓ₀, F₀, X₀, R₀, Y₀, S₀, pay, mx₀, my₀, w, z, Γ, k, L, J, O, Z₁, A, q, V, W, r, N, T₀,
     loc, numbers, agreement, length, graph, diagram, limit, model, embed, constants⟩ := active
   obtain ⟨rfl, rfl, rfl⟩ := payload.unique_l pay
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx.1 mx₀
@@ -156,7 +156,7 @@ theoremₛ It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K'}
   chaseₛ [agreement.injection, agreement.critical] at κ as ⟨κ', hκY, point⟩
   obtain rfl := identity κ κ' point
   have ordinal := (fillₛ loc.ordinals_l .. owner.transitive ⟨c, mx⟩).1
-  obtain_dep ⟨_, _, _, _, pre⟩ := (it_local_mem_l I ⟨c, mx⟩).mp loc
+  haveₛ⟨_, _, _, _, pre⟩ := (it_local_mem_l I ⟨c, mx⟩).mp loc
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   obtain ⟨K₀, source⟩ := parent.rebase_l hκY (ordinal.transitive ω pre.1.2.2.1)
     (fillₛ sc_ordinal_small_l via [owner.omega, parent.transitive, parent.theory])
@@ -169,10 +169,10 @@ theoremₛ It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K'}
     (owner parent mx my) (mt : Smem_d I b Z T)
     (zt : M.TransitiveSet Z) (payload active) :
     It_local_d I ω X R κ ℓ F ∧ Ea_agree_d ω κ X Y ∧ It_ultra_d I ω κ ℓ F d b j := by
-  obtain_dep ⟨loc, agree, K₀, J, O, Z₁, A, q, V, W, r, N, T₀, source, system, limit, model, embed, values⟩ :=
-    (fillₛ active.system_l via [])
+  haveₛ⟨loc, agree, K₀, J, O, Z₁, A, q, V, W, r, N, T₀, source, system, limit, model, embed, values⟩ :=
+    active.system_l via []
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I mt.1 model
-  obtain_dep ⟨e, emap, es⟩ := smap_identity_l I hZF (X := Z) (c := b) owner.omega
+  haveₛ⟨e, emap, es⟩ := smap_identity_l I hZF (X := Z) (c := b) owner.omega
   have bij : M.IsSetBijectionFromTo I e Z Z :=
     ⟨emap.1, fun x hx => ⟨x, hx, (es x x).mpr ⟨hx, rfl⟩⟩⟩
   have collapse : Wc_graph_d Z T e := ⟨emap.1.1.1.1, fun x y hxy => by

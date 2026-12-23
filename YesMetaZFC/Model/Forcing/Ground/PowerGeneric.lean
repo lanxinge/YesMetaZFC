@@ -26,19 +26,19 @@ theoremₛ Pc_count_d.enumeration_l {Ω c X R}
     (count : Pc_count_d I Ω X R δ.val) :
     ∃ e, M.IsSetFunctionFromTo I e Ω A.val ∧ M.IsSetSurjectiveOnto I e Ω A.val := by
   let N := smdl_structure_l I (R := R) source.1.2.1
-  obtain_dep ⟨P',B,power',carrier,size⟩ := count.native_l hZF source.1.2.1 δ
+  haveₛ⟨P',B,power',carrier,size⟩ := count.native_l hZF source.1.2.1 δ
   have eq := native.1.eq_of_same_members P' P (fun x => (power' x).trans (power x).symm)
   subst P'
   have members y : M.mem y A.val ↔ M.mem y X ∧ Rd_entry_d y A.val R := by
     refine ⟨fun hy => ?_,fun hy => ((source.2 y A.val).mp hy.2).2.2⟩
     have inside := trans A.val A.property y hy
     exact ⟨inside,(source.2 y A.val).mpr ⟨inside,A.property,hy⟩⟩
-  obtain_dep ⟨i,fi⟩ := fillₛ rr_cardinal_bound_l via [small]
-  obtain_dep ⟨k,fk⟩ := size
+  haveₛ⟨i,fi⟩ := rr_cardinal_bound_l via [small]
+  haveₛ⟨k,fk⟩ := size
   obtainₛ a, fa := ⟪k ∘ i⟫
-  obtain_dep ⟨v,hv⟩ := inh
+  haveₛ⟨v,hv⟩ := inh
   have hv' : M.mem v.val A.val := ((source.2 v.val A.val).mp hv).2.2
-  obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fa (fun _ hx => hx) hv'
+  haveₛ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fa (fun _ hx => hx) hv'
   refine ⟨e,fe,fun y hy => ?_⟩
   chaseₛ
 
@@ -56,19 +56,19 @@ theoremₛ Pc_count_d.generic_l .. (hw : M.IsOmega Ω) (dc : Dc_d I Ω)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   obtainₛ P, power := ⟪𝒫(δ)⟫
-  obtain_dep ⟨D,family⟩ := dense_family_l native Q T Q
+  haveₛ⟨D,family⟩ := dense_family_l native Q T Q
   have coding : N.CardinalLessOrEqual J D P := dense_family_bound_l native (fun E => (family E).mp) power small
   have self : N.mem Q D := (family Q).mpr
     ⟨fun q hq => ⟨hq,fun eq => KP.mem_irrefl_d (ZF.modelsKP native) Q (eq ▸ hq)⟩,
       fun q hq ne => ⟨q,below_refl_l O hq ne,hq⟩⟩
-  obtain_dep ⟨e,fe,onto⟩ := count.enumeration_l hZF source trans native δ P D power coding ⟨Q,self⟩
+  haveₛ⟨e,fe,onto⟩ := count.enumeration_l hZF source trans native δ P D power coding ⟨Q,self⟩
   haveₛ order := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
   have dense : ∀ E, M.mem E D.val → Dense_set_d M Q.val T.val Q.val E := by
     intro E hE
-    obtain_dep ⟨E₀,hE₀,eq⟩ := (full D E).mp hE
+    haveₛ⟨E₀,hE₀,eq⟩ := (full D E).mp hE
     subst E
     exact image_global_dense_l native hZF.1 Subtype.val inj full ((family E₀).mp hE₀)
-  obtain_dep ⟨H,ph,filter⟩ := countable_filter_l hZF order hw dc dense fe onto ((image_member_l Subtype.val inj full).mpr hp)
+  haveₛ⟨H,ph,filter⟩ := countable_filter_l hZF order hw dc dense fe onto ((image_member_l Subtype.val inj full).mpr hp)
   exact ⟨H,fun q hq => (filter.proper q hq).1,ph,
     filter.ground_global_l native hZF.1 Subtype.val inj full O (fun E hE => (family E).mpr hE)⟩
 

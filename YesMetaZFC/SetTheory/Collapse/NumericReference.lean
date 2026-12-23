@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # KP 中可数传递参数的实际数字副本 -/
 namespace YesMetaZFC.SetTheory
@@ -19,7 +20,7 @@ theoremₛ fn0_inverse_l {A B F} (f : Fn0_d A B F)
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have read b x : (S1_binary.of_delta0 φ).schema.denote ρ b x ↔ Rd_entry_d x b F :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
-  obtain_dep ⟨G,g,edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ B A
+  haveₛ⟨G,g,edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ B A
     (fun b hb => (onto b hb).imp fun x bx => (read b x).mpr bx)
     (fun b _ x y hx hy => inj x y b ((read b x).mp hx) ((read b y).mp hy))
     (fun b _ x h => (f.bound_l ((read b x).mp h)).1)
@@ -49,7 +50,7 @@ private theoremₛ wc_numeric_matrix_l (ext : Extensional M)
     · rintro ⟨p,c,hp⟩
       chaseₛ
     · intro xy
-      obtain_dep ⟨p,c⟩ := pair i j
+      haveₛ⟨p,c⟩ := pair i j
       exact ⟨p,c,(hR p).mpr ⟨(square p).mpr ⟨i,sub i iD,j,sub j jD,c⟩,
         ⟨i,iD,j,jD,x,xT,y,yT,c,ix,jy,xy⟩⟩⟩
 
@@ -58,18 +59,18 @@ private theoremₛ wc_numeric_matrix_l (ext : Extensional M)
 theoremₛ wc_numeric_exists_l {T ω} (tr)
     (count : ∃ f, M.IsSetInjectionFromTo I f T ω) :
     ∃ D R g, M.MemberSubset D ω ∧ M.IsSetRelationOn I R D ∧ Wc_iso_d D R T g := by
-  obtain_dep ⟨f,inj⟩ := count
+  haveₛ⟨f,inj⟩ := count
   have fω := fn0_of_function_l kp inj.1
   obtainₛ D from rd_fun_exists_l kp .range f f f
   have fD := fω.retarget_l (fun x n h => (hD n).mpr ⟨x,h⟩)
-  obtain_dep ⟨g,fn,inv⟩ := fn0_inverse_l kp fD inj.2 (fun n hn => (hD n).mp hn)
+  haveₛ⟨g,fn,inv⟩ := fn0_inverse_l kp fD inj.2 (fun n hn => (hD n).mp hn)
   letₛ P := ⟪ω ×ₖ ω⟫
   have sub n (hn : M.mem n D) : M.mem n ω := by
-    obtain_dep ⟨x,h⟩ := (hD n).mp hn
+    haveₛ⟨x,h⟩ := (hD n).mp hn
     exact (fω.bound_l h).2
   have onto x (hx : M.mem x T) : ∃ n, M.mem n D ∧ Rd_entry_d n x g := by
     chaseₛ
-  obtain_dep ⟨R,types,pairs,iso⟩ := wc_numeric_matrix_l kp.1 I.total (KP.separation_exists_d kp) sub hP tr fn onto
+  haveₛ⟨R,types,pairs,iso⟩ := wc_numeric_matrix_l kp.1 I.total (KP.separation_exists_d kp) sub hP tr fn onto
     (fun i j x ix jx => (fn0_function_l kp fD).1.2 x i j ((inv i x).mp ix) ((inv j x).mp jx))
   exact_pack ⟨D,R,g,sub,⟨pairs,types⟩,iso⟩
 
@@ -92,7 +93,7 @@ theoremₛ wc_numeric_from_surj_l (ext) (sep : Sep_schema_d M)
   have edge i x : Rd_entry_d i x g ↔ M.mem i D ∧ M.mem x T ∧ Rd_entry_d i x f := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨j,jD,y,yT,c'⟩ := ((hg p).mp hp).2
+      haveₛ⟨j,jD,y,yT,c'⟩ := ((hg p).mp hp).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
       exact ⟨jD,yT,p,c,((hg p).mp hp).1⟩
     · rintro ⟨iD,xT,p,c,hp⟩
@@ -100,7 +101,7 @@ theoremₛ wc_numeric_from_surj_l (ext) (sep : Sep_schema_d M)
   have val i x : Rd_entry_d i x g ↔ M.mem x T ∧ Rd_entry_d i x f ∧ ∀ j, M.mem j i → ¬ Rd_entry_d j x f := by
     refine (edge i x).trans ⟨?_,?_⟩
     · rintro ⟨h,xT,ix⟩
-      obtain_dep ⟨iw,y,_,iy,first⟩ := (d i).mp h
+      haveₛ⟨iw,y,_,iy,first⟩ := (d i).mp h
       have eq := ff.2.2 i iw y (ff.bound_l iy).2 x (ff.bound_l ix).2 iy ix
       exact ⟨xT,ix,eq ▸ first⟩
     · chaseₛ
@@ -110,7 +111,7 @@ theoremₛ wc_numeric_from_surj_l (ext) (sep : Sep_schema_d M)
     · chaseₛ
   have onto x (xT : M.mem x T) : ∃ i, M.mem i D ∧ Rd_entry_d i x g := by
     obtainₛ A, a := ⟪i ∈ ω | rd_entry0_sat_l(i, x, f)⟫ via sep
-    obtain_dep ⟨i,hi,min⟩ := o.wellOrder.least A (fun j hj => ((a j).mp hj).1)
+    haveₛ⟨i,hi,min⟩ := o.wellOrder.least A (fun j hj => ((a j).mp hj).1)
       ((sur x (sub x xT)).imp fun j hj => (a j).mpr hj)
     have iw := ((a i).mp hi).1
     have ix := ((a i).mp hi).2

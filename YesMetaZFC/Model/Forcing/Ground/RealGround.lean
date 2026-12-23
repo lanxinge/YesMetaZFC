@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完整函数图读取与成员满像的识别 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -23,18 +24,18 @@ theoremₛ Fn_read_d.image_eq_l (hM : M.Models KP) (hE : E.Models KP)
   have covered {a : N.Domain} {y : E.Domain} (hy : E.mem y (j a)) : ∃ b, j b = y := by
     have hy' := (image_member_l e ei ef).mpr hy
     rw [commute] at hy'
-    obtain_dep ⟨b,_,hb⟩ := (kf a (e y)).mp hy'
+    haveₛ⟨b,_,hb⟩ := (kf a (e y)).mp hy'
     exact ⟨b,ei ((commute b).trans hb)⟩
   apply image.1.1.eq_of_pairMember_iff hM.1 fx
   intro a b
   constructor
   · intro edge
-    obtain_dep ⟨u,v,uv,rfl,rfl⟩ := (image_entries_l e ef ff.1.1 a b).mp edge
+    haveₛ⟨u,v,uv,rfl,rfl⟩ := (image_entries_l e ef ff.1.1 a b).mp edge
     obtain ⟨c,rfl⟩ := covered (f.bound_l uv).1
     obtain ⟨d,rfl⟩ := covered (f.bound_l uv).2
     exact (read _ _).mpr ⟨c,d,(commute c).symm,(commute d).symm,uv⟩
   · intro edge
-    obtain_dep ⟨c,d,rfl,rfl,cd⟩ := (read a b).mp edge
+    haveₛ⟨c,d,rfl,rfl,cd⟩ := (read a b).mp edge
     exact (image_entries_l e ef ff.1.1 _ _).mpr ⟨j c,j d,cd,commute c,commute d⟩
 
 theoremₛ function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : Extensional E)
@@ -48,7 +49,7 @@ theoremₛ function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : 
   intro a b
   constructor
   · intro edge
-    obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l k kf rel a b).mp edge
+    haveₛ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l k kf rel a b).mp edge
     balance via []
   · balance via []
 
@@ -75,7 +76,7 @@ theoremₛ fn_bg_ground_l (B T z D A f : (smdl_structure_l I (R := R) source.1.2
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   obtainₛ b from generic.inhabited
-  obtain_dep ⟨j,checks,jfull,ji⟩ := fillₛ check_map_l via []
+  haveₛ⟨j,checks,jfull,ji⟩ := check_map_l via []
   haveₛ hE := preserves_zf_l via []
   have fn' : Fn0_d (j D) (j A) (j f) := by transferₛ from fn via j
   have read := function_read_ground_l (ZF.modelsKP native) hM hE.1 Subtype.val inj full j ji jfull

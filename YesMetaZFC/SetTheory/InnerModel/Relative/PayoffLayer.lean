@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意相对收益的共同 Jensen 层
 
@@ -26,7 +27,7 @@ theoremₛ la_payoff_layer_l
     rcases (hX x).mp hx with hxA | hxB
     · balance [la_transitive_l, seed.2.1, A.property]
     · balance [la_transitive_l, lr_reals_in_seed_l, seed.2.1]
-  obtain_dep ⟨a, U, hu, bound⟩ := la_bound_l S hM hmem
+  haveₛ⟨a, U, hu, bound⟩ := la_bound_l S hM hmem
   refine ⟨a, U, hu, ?_, ?_⟩
   · intro x hx
     exact bound x ((hX x).mpr (Or.inl hx))
@@ -52,13 +53,13 @@ theoremₛ la_payoff_witness_family_l
     balance [la0_sat_l]
   obtainₛ C from KP.s1_collection_l hKP la_family_s (ja_env_l S) A.val (by
     intro x hx
-    obtain_dep ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp
+    haveₛ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp
       (la_transitive_l S (ZF.models_kpi_l hZF) seed.2.1 A.property hx)
     exact ⟨T, (S1_binary.sat_l la_family_s _ x T).mpr
       ⟨T, (read x T T).mpr ht⟩⟩)
   refine ⟨C, ?_⟩
   intro x hx
-  obtain_dep ⟨T, hT, W, _, ht⟩ := hC x hx
+  haveₛ⟨T, hT, W, _, ht⟩ := hC x hx
   balance via []
 
 /-! 一旦递归证书载体保留其 Jensen 层归属，`La0_d` 中的全部对象就能
@@ -70,9 +71,9 @@ theoremₛ la0_layered_mem_l
     (layer : ∃ a Y, Ja_d S a Y ∧ M.mem T Y) :
     La_d S T ∧ La_d S x := by
   let hM := ZF.models_kpi_l hZF
-  obtain_dep ⟨a, Y, hY, hTY⟩ := layer
+  haveₛ⟨a, Y, hY, hTY⟩ := layer
   have hT : La_d S T := ⟨a, Y, hY, hTY⟩
-  obtain_dep ⟨a₀, Y₀, ha, hY₀, hₐ, hxY, A, F, hcert, haA, hYF⟩ := h0
+  haveₛ⟨a₀, Y₀, ha, hY₀, hₐ, hxY, A, F, hcert, haA, hYF⟩ := h0
   have hY₀' : La_d S Y₀ := by balance [la_transitive_l]
   exact ⟨hT, by balance [la_transitive_l]⟩
 
@@ -239,7 +240,7 @@ theoremₛ la0_internal_collection_l
   let ρ : Env N 1 := ja_env_l s
   obtainₛ C from la_full_collection_l S hZF hS la0_collection_s ρ A (by
     intro x hx
-    obtain_dep ⟨T, hT⟩ := la_witness_l (M := N) s (la_model_ext_l S hM hS) x |>.mp
+    haveₛ⟨T, hT⟩ := la_witness_l (M := N) s (la_model_ext_l S hM hS) x |>.mp
       (la0_inner_of_outer_l hZF hS x.property)
     exact ⟨T, by
       simpa [la0_collection_s, schema_eval] using
@@ -247,7 +248,7 @@ theoremₛ la0_internal_collection_l
           ((ρ.push x).push T) (.bound 2) (.bound 0) (.bound 1)).mpr hT)⟩)
   refine ⟨C, ?_⟩
   intro x hx
-  obtain_dep ⟨T, hTC, hT⟩ := hC x hx
+  haveₛ⟨T, hTC, hT⟩ := hC x hx
   have hT' : La0_d (M := N) s T x := by
     apply (la0_sat_l (M := N) (ZF.modelsKP (la_model_zf_l S hZF hS))
       ((ρ.push x).push T) (.bound 2) (.bound 0) (.bound 1)).mp
@@ -269,10 +270,10 @@ theoremₛ la0_internal_collection_with_layer_l
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
   obtainₛ C from la0_internal_collection_l hZF hS
-  obtain_dep ⟨a, U, hU, hCU⟩ := C.property
+  haveₛ⟨a, U, hU, hCU⟩ := C.property
   refine ⟨C, ?_⟩
   intro x hx
-  obtain_dep ⟨T, hTC, hT⟩ := hC x hx
+  haveₛ⟨T, hTC, hT⟩ := hC x hx
   have hTU : M.mem T.val U :=
     ja_transitive_l S hM hS hU.2 C.val hCU T.val hTC
   balance via []
@@ -296,9 +297,9 @@ theoremₛ la0_internal_layered_fields_l
         La0_layer_mem_d S T.val) := by
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
-  obtain_dep ⟨C, cover⟩ := la0_internal_collection_with_layer_l (S := S) hZF hS
-  obtain_dep ⟨a₀, Y₀, hY₀, hCY₀⟩ := C.property
-  obtain_dep ⟨a, Y, hY, hCY⟩ := la0_inner_of_outer_l hZF hS C.property
+  haveₛ⟨C, cover⟩ := la0_internal_collection_with_layer_l (S := S) hZF hS
+  haveₛ⟨a₀, Y₀, hY₀, hCY₀⟩ := C.property
+  haveₛ⟨a, Y, hY, hCY⟩ := la0_inner_of_outer_l hZF hS C.property
   refine ⟨C, ⟨a, Y, hY, hCY⟩, cover, ?_⟩
   intro T hTC
   exact ⟨a₀, Y₀, hY₀, ja_transitive_l S hM hS hY₀.2 C.val hCY₀ T.val hTC⟩
@@ -316,8 +317,8 @@ theoremₛ la0_certificate_layer_fields_l
       M.IsOrdinal a ∧ M.mem a T ∧ M.mem Y T ∧ M.mem x Y ∧
       Rc_cert_d ja_op_s (ja_env_l S) A F T ∧ M.mem a A ∧ Rd_entry_d a Y F := by
   let hM := ZF.models_kpi_l hZF
-  obtain_dep ⟨α, U, hU, hTU⟩ := layer
-  obtain_dep ⟨a, Y, haT, hYT, ha, hxY, A, F, hcert, haA, hYF⟩ := h0
+  haveₛ⟨α, U, hU, hTU⟩ := layer
+  haveₛ⟨a, Y, haT, hYT, ha, hxY, A, F, hcert, haA, hYF⟩ := h0
   have haU : M.mem a U := by balance [ja_transitive_l, hU.2]
   have hYU : M.mem Y U := by balance [ja_transitive_l, hU.2]
   have hAU : M.mem A U := by balance [ja_transitive_l, hU.2, hcert.domain]
@@ -347,7 +348,7 @@ theoremₛ la0_internal_layered_family_l
   let N := la_model_l S hM
   let s : N.Domain := ⟨S, la_seed_l S hM⟩
   obtainₛ C from la0_internal_collection_l (S := S) hZF hS
-  obtain_dep ⟨a, Y, hY, hCY⟩ := la0_inner_of_outer_l (S := S) hZF hS C.property
+  haveₛ⟨a, Y, hY, hCY⟩ := la0_inner_of_outer_l (S := S) hZF hS C.property
   refine ⟨C, ⟨a, Y, hY, hCY⟩, hC, ?_⟩
   intro T hTC
   exact ⟨a, Y, hY, ja_transitive_l s
@@ -377,14 +378,14 @@ theoremₛ la0_internal_certificate_layered_fields_l
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
   let s : N.Domain := ⟨S, la_seed_l S hM⟩
-  obtain_dep ⟨C, _, hCover, hLayerAll⟩ := la0_internal_layered_fields_l (S := S) hZF hS
+  haveₛ⟨C, _, hCover, hLayerAll⟩ := la0_internal_layered_fields_l (S := S) hZF hS
   refine ⟨C, ?_⟩
   intro x hx
-  obtain_dep ⟨T, hTC, hT, hLayer⟩ := hCover x hx
+  haveₛ⟨T, hTC, hT, hLayer⟩ := hCover x hx
   have hLayer' : La0_layer_mem_d S T.val := by
     exact hLayer
   have hOuter : La0_d S T.val x.val := la0_inner_outer_l hZF hS hT
-  obtain_dep ⟨a, Y, A₀, F, U, α, hU, hTU, haU, hYU, hA₀U, hFU, hxU,
+  haveₛ⟨a, Y, A₀, F, U, α, hU, hTU, haU, hYU, hA₀U, hFU, hxU,
       ha, haT, hYT, hxY, hcert, haA₀, hYF⟩ :=
     la0_certificate_layer_fields_l hZF hS hOuter hLayer'
   balance via []
@@ -396,11 +397,11 @@ theoremₛ la0_layered_family_l
   let hM := ZF.models_kpi_l hZF
   let N := la_model_l S hM
   obtainₛ C from la0_internal_collection_l hZF hS
-  obtain_dep ⟨a, U, hU, hCU⟩ := C.property
+  haveₛ⟨a, U, hU, hCU⟩ := C.property
   refine ⟨C.val, ⟨a, U, hU, hCU⟩, ?_, ?_⟩
   · intro x hx
     let x' : N.Domain := ⟨x, la_transitive_l S hM hS A.property hx⟩
-    obtain_dep ⟨T, hTC, hT⟩ := hC x' hx
+    haveₛ⟨T, hTC, hT⟩ := hC x' hx
     exact ⟨T.val, hTC, la0_inner_outer_l hZF hS hT⟩
   · intro T hTC
     exact ⟨a, U, hU, by balance [ja_transitive_l, hU.2, C.val]⟩
@@ -411,7 +412,7 @@ theoremₛ La0_layered_family_d.of_common_layer_l
     (cover : ∀ x, M.mem x A → ∃ T, M.mem T C ∧ La0_d S T x)
     (members : ∀ T, M.mem T C → M.mem T U) :
     La0_layered_family_d S A := by
-  obtain_dep ⟨a, hU, hCU⟩ := pool
+  haveₛ⟨a, hU, hCU⟩ := pool
   refine ⟨C, ⟨a, U, hU, hCU⟩, cover, ?_⟩
   intro T hT
   exact ⟨a, U, hU, members T hT⟩
@@ -425,12 +426,12 @@ theoremₛ La0_layered_family_d.inner_l
         ∃ T, (la_model_l S (ZF.models_kpi_l hZF)).mem T C ∧
           La0_d S T.val x.val := by
   let hM := ZF.models_kpi_l hZF
-  obtain_dep ⟨C, ⟨a, Y, hY, hCY⟩, cover, layer⟩ := family
+  haveₛ⟨C, ⟨a, Y, hY, hCY⟩, cover, layer⟩ := family
   let C' : (la_model_l S hM).Domain := ⟨C, ⟨a, Y, hY, hCY⟩⟩
   refine ⟨C', ?_⟩
   intro x hx
-  obtain_dep ⟨T, hTC, h0⟩ := cover x.val hx
-  obtain_dep ⟨b, V, hV, hTV⟩ := layer T hTC
+  haveₛ⟨T, hTC, h0⟩ := cover x.val hx
+  haveₛ⟨b, V, hV, hTV⟩ := layer T hTC
   have hT : La_d S T := ⟨b, V, hV, hTV⟩
   let T' : (la_model_l S hM).Domain := ⟨T, hT⟩
   exact ⟨T', hTC, h0⟩

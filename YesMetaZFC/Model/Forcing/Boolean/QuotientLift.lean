@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Boolean.QuotientName
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Density
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Boolean.RegularGeneric
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_QuotientDensity
 /-! # 商内稠密性的旧条件见证
@@ -44,11 +45,11 @@ theoremₛ Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q}
     (forces_regular_l O hZF _ _ pushed) hq.1 hq.2.1 all (by
       rw [forces_conj_l,forces_mem_l hZF.1,force_rel_at_l M hZF.1]
       balance via [])
-  obtain_dep ⟨r,hr,s,ns,body⟩ := forces_exists_dense_l hZF.1 ex q (below_refl_l O hq.1 hq.2.1)
+  haveₛ⟨r,hr,s,ns,body⟩ := forces_exists_dense_l hZF.1 ex q (below_refl_l O hq.1 hq.2.1)
   have parts : Mem_force_d M Q T w r s τ ∧ Rel_force_d M Q T w ν r s t ∧ Mem_force_d M Q T w r s σ := by
     simpa only [forces_conj_l,forces_mem_l hZF.1,force_rel_at_l M hZF.1] using! body
-  obtain_dep ⟨v,a,b,hv,ab,vb,eq⟩ := parts.1.2 r (below_refl_l O hr.1 hr.2.1)
-  obtain_dep ⟨hb,y,_,hy,yz,checkY,_,_⟩ := (name.2 a b).mp ab
+  haveₛ⟨v,a,b,hv,ab,vb,eq⟩ := parts.1.2 r (below_refl_l O hr.1 hr.2.1)
+  haveₛ⟨hb,y,_,hy,yz,checkY,_,_⟩ := (name.2 a b).mp ab
   have na := check_name_l M (check_range_l M hZF) hc checkY
   let η := envₛ[ν, t, σ]
   let φ : UnarySchema 3 := {
@@ -138,9 +139,9 @@ theoremₛ quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t}
   have by' := (Yadj.2.2 a y ay).mp (target.order.trans Y X y hY.1 hX
     (hom.function.output_mem_of_pairMember ay) hY.2.2 Xy)
   have sub := ((order b a).mp by').2.2
-  obtain_dep ⟨r,rb⟩ := nonempty nz
-  obtain_dep ⟨s,sq,sb⟩ := ropen_condition_refine_l hZF O hq.1 hq.2.1 minimal (regular b hb) sub rb
-  obtain_dep ⟨v,checkY,_,_⟩ := zf_check_l M hZF hc Y
+  haveₛ⟨r,rb⟩ := nonempty nz
+  haveₛ⟨s,sq,sb⟩ := ropen_condition_refine_l hZF O hq.1 hq.2.1 minimal (regular b hb) sub rb
+  haveₛ⟨v,checkY,_,_⟩ := zf_check_l M hZF hc Y
   haveₛ sc := below_trans_l via []
   have member := (name.force_l hZF O hc fn regular Yb checkY sc).mpr ⟨hY.2.1,sb⟩
   have named : ∀ v : Term 4, Name_d M Q (v.eval (stage_env_l M τ ν σ t)) := by
@@ -151,22 +152,22 @@ theoremₛ quotient_dense_l {Q T w K S e u A L V d J P c τ ν σ q a y X x t}
       exact Fin.cases (check_name_l M (check_range_l M hZF) hc check)
         (Fin.cases hσ (Fin.cases (check_name_l M (check_range_l M hZF) hc relation) (fun _ => name.1))) i
   have lower := (forces_regular_l O hZF _ _ named).1 q s hq.1 sq dense
-  obtain_dep ⟨r,Z,tZ,rs,hZ,Zz,checkZ,memberZ,ZY,hitZ⟩ := name.dense_witness_l hZF O hc relation hσ checkY check
+  haveₛ⟨r,Z,tZ,rs,hZ,Zz,checkZ,memberZ,ZY,hitZ⟩ := name.dense_witness_l hZF O hc relation hσ checkY check
     (target.order.trans Y X x hY.1 hX hx hY.2.2 Xx) sc member lower
   have rc := below_trans_l O hc rs sc
   chaseₛ [fn] at Z as ⟨bZ,hbZ,Zb⟩
   have rbZ := ((name.force_l hZF O hc fn regular Zb checkZ rc).mp memberZ).2
-  obtain_dep ⟨a',reg,ra,minimal'⟩ := ropen_condition_l hZF O rs.1 rs.2.1
+  haveₛ⟨a',reg,ra,minimal'⟩ := ropen_condition_l hZF O rs.1 rs.2.1
   have sub' := minimal' bZ (regular bZ hbZ) rbZ
   have ha'K := (family a').mpr reg
   have ha' := (interval.carrier a').mpr ⟨ha'K,(order a' u).mpr ⟨ha'K,interval.bound,
     fun r hr => ((order bZ u).mp ((interval.carrier bZ).mp hbZ).2).2.2 r (sub' r hr)⟩⟩
   chaseₛ [hom.function] at a' as ⟨v',hv',av⟩
-  obtain_dep ⟨m,meet⟩ := small.meet bZ a' hbZ ha'
+  haveₛ⟨m,meet⟩ := small.meet bZ a' hbZ ha'
   have global := (interval.meet_l I source hbZ ha').mp meet
   have values := ropen_meet_values_l hZF family order source ((interval.carrier bZ).mp hbZ).1 ha'K global
   have cmp := (boolean_cmp_meet_l hZF small meet).mpr (fun eq => empty r (eq ▸ (values r).mpr ⟨rbZ,ra⟩))
-  obtain_dep ⟨W,wm⟩ := target.meet Z v' hZ hv'
+  haveₛ⟨W,wm⟩ := target.meet Z v' hZ hv'
   have positive := (boolean_cmp_meet_l hZF target wm).mp
     ((badj_cmp_l hZF small target hom (adj Z bZ Zb) av).mpr cmp)
   have bounds := BooleanZF.meet_bounds_d I target.order wm

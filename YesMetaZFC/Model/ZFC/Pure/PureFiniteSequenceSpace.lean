@@ -50,10 +50,10 @@ theoremₛ mapping_bounded (hℳ) (sequence length source product : Carrier ℳ)
       (templateEnv (.cons product (.cons ((PureStageTwoSemantics.expansion hℳ).function .omega .nil) (.cons source .nil))))) :
     ∀ pair, membership ℳ pair sequence → membership ℳ pair product := by
   intro pair hPair
-  obtain_dep ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
+  haveₛ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
   have hMember : PureKuratowski.PairMember ℳ input output sequence := ⟨pair, hCode, hPair⟩
   have hInput := (hMapping.2.1 input).mpr ⟨output, hMember⟩
-  obtain_dep ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
+  haveₛ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
   have hOutput : membership ℳ output source := (hMapping.1.2 input value output hGraph hMember) ▸ hValue
   have hOmegaInput : membership ℳ input ((PureStageTwoSemantics.expansion hℳ).function .omega .nil) :=
     (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hInput
@@ -75,13 +75,13 @@ theoremₛ functional (hℳ source) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
   let omega := (PureStageTwoSemantics.expansion hℳ).function .omega .nil
-  obtain_dep ⟨product, hProduct, _⟩ := PureMappingDefinitions.functional hℳ .cartesianProduct (.cons omega (.cons source .nil))
+  haveₛ⟨product, hProduct, _⟩ := PureMappingDefinitions.functional hℳ .cartesianProduct (.cons omega (.cons source .nil))
   obtain ⟨power, hPower⟩ := PureModel.power hℳ product
   apply PureSeparation.bounded_functional hℳ body (.cons source .nil) power
   intro sequence hSequence
   have hCondition := (fillₛ openFormula_correct ..
     (PureStageTwoSemantics.realizes hℳ) condition (.cons sequence (.cons source .nil))).mp hSequence
-  obtain_dep ⟨length, hLength, hMapping⟩ := (condition_correct hℳ sequence source).mp hCondition
+  haveₛ⟨length, hLength, hMapping⟩ := (condition_correct hℳ sequence source).mp hCondition
   balance [Iff.mpr, hPower, (mapping_bounded hℳ sequence length source product hLength hMapping hProduct)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFiniteSequenceSpace

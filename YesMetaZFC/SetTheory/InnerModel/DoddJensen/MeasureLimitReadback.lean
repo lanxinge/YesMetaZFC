@@ -39,52 +39,52 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
   let I := kp_pair_l k
   have sys := raw.1
   have lim := raw.2.1
-  obtain_dep ⟨D,hQ⟩ := it_model_family_l k h.model_function h.model_domain
+  haveₛ⟨D,hQ⟩ := it_model_family_l k h.model_function h.model_domain
   have stage i (hi : M.mem i α) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R := by
-    obtain_dep ⟨c,ic⟩ := (h.model_domain i).mp hi
+    haveₛ⟨c,ic⟩ := (h.model_domain i).mp hi
     balance via [h.models i c ic]
   have leg {i f} (if' : Rd_entry_d i f P) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧
       M.IsSetInjectionFromTo I f X Y := by
-    obtain_dep ⟨c,X,R,ic,m⟩ := stage i ((cone.domain i).mpr ⟨f,if'⟩)
+    haveₛ⟨c,X,R,ic,m⟩ := stage i ((cone.domain i).mpr ⟨f,if'⟩)
     exact ⟨c,X,R,ic,m,(fillₛ cone.projection via []).1⟩
   obtainₛ (point) e, ef, read := ⟪u ∈ A ↦ y ∈ Y | Dj_cone_val_d(P, u, y)⟫ using I
   case value =>
     intro u uA
-    obtain_dep ⟨i,x,hi,ux,hx⟩ := (sys.tags.nodes u).mp uA
-    obtain_dep ⟨f,if'⟩ := (cone.domain i).mp hi
-    obtain_dep ⟨c,X,R,ic,m,j⟩ := leg if'
+    haveₛ⟨i,x,hi,ux,hx⟩ := (sys.tags.nodes u).mp uA
+    haveₛ⟨f,if'⟩ := (cone.domain i).mp hi
+    haveₛ⟨c,X,R,ic,m,j⟩ := leg if'
     chaseₛ [j, ((ep_at_read_l hQ ic m.1).mp hx)] at x as ⟨y,_,xy⟩
     refine ⟨y, by chaseₛ, ⟨i,x,f,ux,if',xy⟩, ?_⟩
     intro z uz
-    obtain_dep ⟨j',w,g,uw,jg,wz⟩ := uz
+    haveₛ⟨j',w,g,uw,jg,wz⟩ := uz
     chaseₛ [cone]
   have respects {u v y z} (uv : Rd_entry_d u v H) (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) : y = z := by
-    obtain_dep ⟨_,i,x,f,ux,if',xy⟩ := (read u y).mp uy
-    obtain_dep ⟨_,j,w,g,vw,jg,wz⟩ := (read v z).mp vz
-    obtain_dep ⟨r,ij,xw⟩ := ((sys.arrows u v i j x w ux vw).mp uv).2.2
+    haveₛ⟨_,i,x,f,ux,if',xy⟩ := (read u y).mp uy
+    haveₛ⟨_,j,w,g,vw,jg,wz⟩ := (read v z).mp vz
+    haveₛ⟨r,ij,xw⟩ := ((sys.arrows u v i j x w ux vw).mp uv).2.2
     balance via [cone]
   have fiber {u v i y z} (ui : Rd_entry_d u i p) (vi : Rd_entry_d v i p)
       (uy : Rd_entry_d u y e) (vz : Rd_entry_d v z e) :
       (u = v ↔ y = z) ∧ (Rd_entry_d u v R ↔ Rd_entry_d y z W) := by
-    obtain_dep ⟨uA,j,x,f,ux,jf,xy⟩ := (read u y).mp uy
-    obtain_dep ⟨vA,l,w,g,vw,lg,wz⟩ := (read v z).mp vz
+    haveₛ⟨uA,j,x,f,ux,jf,xy⟩ := (read u y).mp uy
+    haveₛ⟨vA,l,w,g,vw,lg,wz⟩ := (read v z).mp vz
     have fp := fn0_function_l k sys.tags.projection
     have ej := fp.1.2 u j i ((sys.tags.index u j x ux).mpr uA) ui
     have el := fp.1.2 v l i ((sys.tags.index v l w vw).mpr vA) vi
     subst j l
     obtain rfl := cone.function.2 i f g jf lg
-    obtain_dep ⟨c,X,R',ic,sm,m⟩ := leg jf
+    haveₛ⟨c,X,R',ic,sm,m⟩ := leg jf
     refine ⟨⟨fun eq => ef.1.2 u y z uy (eq.symm ▸ vz),fun eq => ?_⟩,?_⟩
     · have ew := m.2 x w z (eq ▸ xy) wz
       exact kpair_unique_l M Z.1 (ew ▸ ux) vw
     · exact (dj_tag_rel_l sys.tags hQ ic sm.1 ux vw ui vi).trans
         ((fillₛ cone.projection via []).2 x w y z xy wz)
-  obtain_dep ⟨F,jF,law,rel,_⟩ := di_factor_embedding_l Z sys.system lim (fn0_of_function_l k ef)
+  haveₛ⟨F,jF,law,rel,_⟩ := di_factor_embedding_l Z sys.system lim (fn0_of_function_l k ef)
     (fun _ _ _ _ => respects) (fun _ _ _ _ _ => fiber)
   have onto y (hy : M.mem y Y) : ∃ a, M.mem a C ∧ Rd_entry_d a y F := by
-    obtain_dep ⟨i,f,x,if',xy⟩ := cone.cover y hy
-    obtain_dep ⟨c,X,R,ic,m,inj⟩ := leg if'
-    obtain_dep ⟨u,ux⟩ := I.total i x
+    haveₛ⟨i,f,x,if',xy⟩ := cone.cover y hy
+    haveₛ⟨c,X,R,ic,m,inj⟩ := leg if'
+    haveₛ⟨u,ux⟩ := I.total i x
     have uA := (sys.tags.nodes u).mpr ⟨i,x,(cone.domain i).mpr ⟨f,if'⟩,ux,c,X,R,ic,m.1,by chaseₛ⟩
     chaseₛ [lim.projection] at u as ⟨a,ac,ua⟩
     exact ⟨a,ac,law u a y ua ((read u y).mpr ⟨uA,i,x,f,ux,if',xy⟩)⟩
@@ -102,17 +102,17 @@ theoremₛ Dj_limit_raw_d.readback_l (Z : M.Models ZF)
       fun ⟨_,a,ay,aa⟩ => (read' a ay).mp aa⟩
   refine ⟨F,iso,mark,cone.function.1,cone.function.2,cone.domain,?_⟩
   intro i f if'
-  obtain_dep ⟨c,X,R,ic,m,inj⟩ := leg if'
+  haveₛ⟨c,X,R,ic,m,inj⟩ := leg if'
   refine ⟨inj.1.1.1,fun x y => ⟨?_,?_⟩⟩
   · intro xy
-    obtain_dep ⟨u,ux⟩ := I.total i x
+    haveₛ⟨u,ux⟩ := I.total i x
     have uA := (sys.tags.nodes u).mpr ⟨i,x,(cone.domain i).mpr ⟨f,if'⟩,ux,c,X,R,ic,m.1,by chaseₛ⟩
     chaseₛ [lim.projection] at u as ⟨a,_,ua⟩
     exact ⟨u,a,ux,ua,law u a y ua ((read u y).mpr ⟨uA,i,x,f,ux,if',xy⟩)⟩
   · rintro ⟨u,a,ux,ua,ay⟩
     chaseₛ [ef, (lim.projection.bound_l ua).1] at u as ⟨z,_,uz⟩
     have e := jF.1.1.2 a z y (law u a z ua uz) ay
-    obtain_dep ⟨_,j,w,g,uw,jg,wy⟩ := (read u y).mp (e ▸ uz)
+    haveₛ⟨_,j,w,g,uw,jg,wy⟩ := (read u y).mp (e ▸ uz)
     chaseₛ [cone]
 
 end YesMetaZFC.SetTheory.InnerModel

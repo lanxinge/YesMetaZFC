@@ -37,7 +37,7 @@ theoremₛ cl_name_cover0_iff_l {ω z D c κ J a B V U X b} :
   · rintro ⟨xD,bD,sub,fam,read⟩
     refine ⟨xD,bD,sub,fam,?_⟩
     intro s sB v h
-    obtain_dep ⟨C,h⟩ := h
+    haveₛ⟨C,h⟩ := h
     exact read s sB C v h
   · rintro ⟨xD,bD,sub,fam,read⟩
     exact ⟨xD,bD,sub,fam,fun s sB C v h => read s sB v ⟨C,h⟩⟩

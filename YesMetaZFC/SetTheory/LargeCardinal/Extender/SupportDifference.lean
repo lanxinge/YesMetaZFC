@@ -30,13 +30,13 @@ theoremₛ Ew_cmp_d.symm_l (h : Ew_cmp_d true ω d ζ F p q) :
   apply (ew_cmp_iff_l true).mpr
   exact ((ew_cmp_iff_l true).mp h).mono_l fun _ _ eq y x vy vx => Eq.symm (eq x y vx vy)
 
-theoremₛ Ew_node_d.left_l (np : Ew_node_d ω d ζ X p)
-    (eq : Ew_cmp_d true ω d ζ F p r) (base : Ew_source_d k ω d ζ X F) (hw : M.IsOmega ω)
+theoremₛ Eg_word_d.left_l (np : Eg_word_d ω P d ζ X p)
+    (eq : Ew_cmp_d true ω d ζ F p r) (base : Ew_source_d k ω d ζ H F) (hw : M.IsOmega ω)
     (h : Ew_cmp_d false ω d ζ F p q) : Ew_cmp_d false ω d ζ F r q := by
   apply (ew_cmp_iff_l false).mpr
   have both := ((ew_cmp_iff_l true).mp eq).and_l Z base hw ((ew_cmp_iff_l false).mp h)
   refine both.mono_l fun e fe hit x y rx qy => ?_
-  obtain_dep ⟨z,_,pz,_⟩ := np.value_l k fe
+  haveₛ⟨z,_,pz,_⟩ := np.value_l k fe
   exact hit.1 z x pz rx ▸ hit.2 z y pz qy
 
 theoremₛ Ew_sub_d.predecessor_l (sub : Ew_sub_d ω d ζ F p q)
@@ -45,19 +45,24 @@ theoremₛ Ew_sub_d.predecessor_l (sub : Ew_sub_d ω d ζ F p q)
   apply (ew_cmp_iff_l false).mpr
   refine (Ew_big_d.and_l Z base hw sub ((ew_cmp_iff_l false).mp h)).mono_l ?_
   intro e fe both z y rz qy
-  obtain_dep ⟨x,_,px,_⟩ := np.value_l k fe
+  haveₛ⟨x,_,px,_⟩ := np.value_l k fe
   exact both.1 x y px qy z (both.2 z x rz px)
+
+/-- 每个逐点包含关系都能由全部名字上的前驱关系反推。
+零次使用有界选择，一级使用可定义选择。 -/
+def Ew_separates_d (ω d ζ P X F : M.Domain) : Prop :=
+  ∀ p q, Eg_word_d ω P d ζ X p → Eg_word_d ω P d ζ X q →
+    (∀ r, Eg_word_d ω P d ζ X r → Ew_cmp_d false ω d ζ F r p → Ew_cmp_d false ω d ζ F r q) →
+    Ew_sub_d ω d ζ F p q
 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
 
-theoremₛ ew_sub_iff_l (np) (nq : Ew_node_d ω d ζ X q) :
-    Ew_sub_d ω d ζ F p q ↔ ∀ r, Ew_node_d ω d ζ X r →
-      Ew_cmp_d false ω d ζ F r p → Ew_cmp_d false ω d ζ F r q := by
-  refine ⟨fun h _ _ => h.predecessor_l Z base hw np,fun imp => ?_⟩
+theoremₛ ew_zero_separates_l : Ew_separates_d ω d ζ X X F := by
+  intro p q np nq imp
   let ps : Fin 2 → M.Domain := Fin.cases p (fun _ => q)
-  have nodes : ∀ i, Ew_node_d ω d ζ X (ps i) := by rowₛ
+  have nodes : ∀ i, Eg_word_d ω X d ζ X (ps i) := by rowₛ
   let φ := set! (x y z) ⟪x ∈ y ∧ x ∉ z⟫
   let η (x y : M.Domain) := envₛ[x, y]
   have env {e x y} (px : Ew_value_d d ζ p e x) (qy : Ew_value_d d ζ q e y) :
@@ -75,20 +80,21 @@ theoremₛ ew_sub_iff_l (np) (nq : Ew_node_d ω d ζ X q) :
   · have left : Ew_cmp_d false ω d ζ F r p := by
       apply (ew_cmp_iff_l false).mpr
       refine Ew_big_d.mono_l yes fun e fe sat z x rz px => ?_
-      obtain_dep ⟨y,_,qy,_⟩ := nq.value_l k fe
+      haveₛ⟨y,_,qy,_⟩ := nq.value_l k fe
       exact ((read x y z).mp (sat _ ((env px qy).push_l rz))).1
-    obtain_dep ⟨e,fe,sat,mem⟩ :=
-      Ew_big_d.compatible_l Z base hw yes ((ew_cmp_iff_l false).mp (imp r nr left))
-    obtain_dep ⟨x,_,px,_⟩ := np.value_l k fe
-    obtain_dep ⟨y,_,qy,_⟩ := nq.value_l k fe
-    obtain_dep ⟨z,_,rz,_⟩ := nr.value_l k fe
+    haveₛ⟨e,fe,sat,mem⟩ := Ew_big_d.compatible_l Z base hw yes ((ew_cmp_iff_l false).mp (imp r nr left))
+    haveₛ⟨x,_,px,_⟩ := np.value_l k fe
+    haveₛ⟨y,_,qy,_⟩ := nq.value_l k fe
+    haveₛ⟨z,_,rz,_⟩ := nr.value_l k fe
     exact (((read x y z).mp (sat _ ((env px qy).push_l rz))).2 (mem z y rz qy)).elim
 
-theoremₛ ew_ext_l (np nq)
-    (same : ∀ r, Ew_node_d ω d ζ X r →
+omit ob lx dx base in
+theoremₛ Ew_separates_d.ext_l (base : Ew_source_d k ω d ζ H F)
+    (sep : Ew_separates_d ω d ζ P X F) (np : Eg_word_d ω P d ζ X p) (nq : Eg_word_d ω P d ζ X q)
+    (same : ∀ r, Eg_word_d ω P d ζ X r →
       (Ew_cmp_d false ω d ζ F r p ↔ Ew_cmp_d false ω d ζ F r q)) : Ew_cmp_d true ω d ζ F p q := by
-  have a := (ew_sub_iff_l Z hw ob lx dx base np nq).mpr fun r nr => (same r nr).mp
-  have b := (ew_sub_iff_l Z hw ob lx dx base nq np).mpr fun r nr => (same r nr).mpr
+  have a := sep p q np nq fun r nr => (same r nr).mp
+  have b := sep q p nq np fun r nr => (same r nr).mpr
   apply (ew_cmp_iff_l true).mpr
   exact (Ew_big_d.and_l Z base hw a b).mono_l fun _ _ h x y px qy =>
     Z.1.eq_of_same_members x y fun z => ⟨h.1 x y px qy z,h.2 y x qy px z⟩

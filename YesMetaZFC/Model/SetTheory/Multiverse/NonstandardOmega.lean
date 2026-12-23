@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.EffectiveCodes
 import YesMetaZFC.Model.SetTheory.Multiverse.Saturation
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 import YesMetaZFC.Model.SetTheory.ProjectSoundness
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可计算饱和模型的 ω 非标准性
 
@@ -130,15 +131,15 @@ theoremₛ gh_nonstandard_l .. (K)
       induction l with
       | nil => exact ⟨0, fun _ h => nomatch h⟩
       | cons φ l ih =>
-        obtain_dep ⟨k, eq⟩ := members φ List.mem_cons_self
-        obtain_dep ⟨m, rest⟩ := ih (fun ψ h => members ψ (List.mem_cons_of_mem _ h))
+        haveₛ⟨k, eq⟩ := members φ List.mem_cons_self
+        haveₛ⟨m, rest⟩ := ih (fun ψ h => members ψ (List.mem_cons_of_mem _ h))
         refine ⟨max (k+1) m, fun ψ h => ?_⟩
         rcases List.mem_cons.mp h with rfl | earlier
         · exact ⟨k, Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_left ..), eq⟩
-        · obtain_dep ⟨i, lt, e⟩ := rest ψ earlier
+        · haveₛ⟨i, lt, e⟩ := rest ψ earlier
           exact ⟨i, Nat.lt_of_lt_of_le lt (Nat.le_max_right ..), e⟩
-    obtain_dep ⟨n, h⟩ := bound
-    obtain_dep ⟨x, nx⟩ := num_exists_l K n
+    haveₛ⟨n, h⟩ := bound
+    haveₛ⟨x, nx⟩ := num_exists_l K n
     refine ⟨x, fun φ hφ => ?_⟩
     obtain ⟨k, lt, rfl⟩ := h φ hφ
     exact (gh_type_truth_l M k x w).mpr ⟨num_mem_l K.1 hw nx,
@@ -146,7 +147,7 @@ theoremₛ gh_nonstandard_l .. (K)
   obtainₛ x from sat [.set] η p recursive finite
   have xw := ((gh_type_truth_l M 0 x w).mp (hx _ ⟨0,rfl⟩)).1
   intro std
-  obtain_dep ⟨k, kx⟩ := std x xw
+  haveₛ⟨k, kx⟩ := std x xw
   exact (Nat.not_succ_le_self k) ((gh_desc_num_l K (k+1) kx).mp
     ((gh_type_truth_l M k x w).mp (hx _ ⟨k,rfl⟩)).2)
 

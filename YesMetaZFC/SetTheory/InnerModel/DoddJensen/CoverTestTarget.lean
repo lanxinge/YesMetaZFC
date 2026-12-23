@@ -45,10 +45,10 @@ local_alias "I" => kp_pair_l k
 theoremₛ Dj_family_d.collapse_l {A V} (family : Dj_family_d k R η L a X N r Ξ)
     (raw : Dj_gap_raw_d η X Ξ r A V) (wf : Wf_rel_d A V) :
     Nonempty (Dj_collapse_m k R η L a X N r Ξ) := by
-  obtain_dep ⟨e,D,E,F,q,good⟩ := family.quotient_l Z raw
-  obtain_dep ⟨U,B,iso⟩ := wc_iso_exists_l k (ZF.separates_l Z) (good.mpr wf) (q.ext_l Z family)
-  obtain_dep ⟨J,main⟩ := q.principal_l Z family
-  obtain_dep ⟨g,map,read,ext⟩ := main.collapse_l Z iso family q
+  haveₛ⟨e,D,E,F,q,good⟩ := family.quotient_l Z raw
+  haveₛ⟨U,B,iso⟩ := wc_iso_exists_l k (ZF.separates_l Z) (good.mpr wf) (q.ext_l Z family)
+  haveₛ⟨J,main⟩ := q.principal_l Z family
+  haveₛ⟨g,map,read,ext⟩ := main.collapse_l Z iso family q
   exact ⟨family,e,D,E,F,J,U,B,g,q,main,iso,map,read,ext⟩
 
 theoremₛ Dj_test_m.target_l {A V i} (h : Dj_test_m k ω R η L a X Y N r)
@@ -57,11 +57,11 @@ theoremₛ Dj_test_m.target_l {A V i} (h : Dj_test_m k ω R η L a X Y N r)
     (ii : Rd_entry_d i i r) (fix : ∀ x, M.mem x i → Rd_entry_d x x r) : Nonempty (Dj_target_m h) := by
   obtain ⟨t⟩ := (h.family_l Z).collapse_l Z raw wf
   have rx := (ja_value_closed_l K h.ordinal h.level).relation_l k (h.low_l Z ie) rel
-  obtain_dep ⟨Q,qu,rq⟩ := t.map.inject.1.2.2 R rx
+  haveₛ⟨Q,qu,rq⟩ := t.map.inject.1.2.2 R rx
   have pr := t.map.fixed_relation_l Z rq (t.extend ie ii)
     (fun x xi => t.extend ((h.limit_l Z).1.transitive i ie x xi) (fix x xi)) rel
   subst Q
-  obtain_dep ⟨c,P,mdl⟩ := spred_exists_l I Z ⟨R,qu⟩ (t.iso.transitive R qu)
+  haveₛ⟨c,P,mdl⟩ := spred_exists_l I Z ⟨R,qu⟩ (t.iso.transitive R qu)
   exact ⟨t,c,P,rq,mdl⟩
 
 set_predicate Dj_output_d / dj_output_m (F B f ξ y) in M :=
@@ -86,8 +86,8 @@ include t
 
 theoremₛ constant_l (xy : Rd_entry_d x y t.g) :
     ∃ f, M.mem f s.W ∧ Dj_output_d t.F t.B f s.ξ y ∧ ∀ i, M.mem i s.v → Rd_entry_d i x f := by
-  obtain_dep ⟨xx,b,xb,by'⟩ := (t.read x y).mp xy
-  obtain_dep ⟨f,fx,fn,read⟩ := source_constant_l k (ja_value_closed_l K t.family.ordinal t.family.level).1
+  haveₛ⟨xx,b,xb,by'⟩ := (t.read x y).mp xy
+  haveₛ⟨f,fx,fn,read⟩ := source_constant_l k (ja_value_closed_l K t.family.ordinal t.family.level).1
     (t.family.inside _ s.low) xx
   have family := t.family
   have fw := (s.win.pool f).mpr ⟨fn,family.admit s.low fx fn⟩
@@ -97,22 +97,22 @@ theoremₛ constant_l (xy : Rd_entry_d x y t.g) :
 
 theoremₛ total_l (fw : M.mem f s.W) : ∃ y, M.mem y t.U ∧ Dj_output_d t.F t.B f s.ξ y := by
   let a := s.win.term_l Z (⟨f,s.ξ,fw,s.coord⟩ : Dj_term_m s.W s.δ) s.low
-  obtain_dep ⟨b,bd,fb⟩ := t.quotient.total a
+  haveₛ⟨b,bd,fb⟩ := t.quotient.total a
   balance via [t.iso.function.2.1]
 
 theoremₛ onto_l (yu : M.mem y t.U) :
     ∃ s : Dj_site_m t, ∃ f, M.mem f s.W ∧ Dj_output_d t.F t.B f s.ξ y := by
-  obtain_dep ⟨b,bd,by'⟩ := t.iso.onto y yu
-  obtain_dep ⟨x,xb⟩ := t.quotient.onto b bd
-  obtain_dep ⟨v,ve,lv,dv⟩ := t.family.raise x.low
-  obtain_dep ⟨δ,D,w⟩ := (t.family).window ve lv
-  obtain_dep ⟨p,pad⟩ := w.pad_l Z x dv lv
+  haveₛ⟨b,bd,by'⟩ := t.iso.onto y yu
+  haveₛ⟨x,xb⟩ := t.quotient.onto b bd
+  haveₛ⟨v,ve,lv,dv⟩ := t.family.raise x.low
+  haveₛ⟨δ,D,w⟩ := (t.family).window ve lv
+  haveₛ⟨p,pad⟩ := w.pad_l Z x dv lv
   let s : Dj_site_m t := ⟨v,δ,D,p.pt,ve,lv,w,p.index⟩
   let a := w.term_l Z p ve
   have self : a.pads p := ⟨rfl,fun _ _ h => h⟩
   have eq := (w.test_iff_l Z pad self).mpr ((w.test_iff_l Z self self).mp
     (((t.family).ext_iff_l Z a a).mpr fun _ => Iff.rfl))
-  obtain_dep ⟨b',_,ab⟩ := t.quotient.total a
+  haveₛ⟨b',_,ab⟩ := t.quotient.total a
   have bb := (t.quotient.equal xb ab).mpr eq
   exact ⟨s,p.fn,p.member,b,bb.symm ▸ ab,by'⟩
 

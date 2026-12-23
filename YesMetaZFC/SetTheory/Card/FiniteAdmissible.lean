@@ -11,7 +11,7 @@ local_alias "I" => kp_pair_l K
 
 theoremₛ kp_finite_empty_l {ω A} (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x A) :
     Finite_d I ω A := by
-  obtain_dep ⟨n,_,nw⟩ := hw.1.1
+  haveₛ⟨n,_,nw⟩ := hw.1.1
   refine ⟨n,nw,A,fn0_function_l K ⟨fun p hp => (empty p hp).elim,
     fun p hp => (empty p hp).elim,fun p hp => (empty p hp).elim⟩,?_⟩
   rintro a b x ⟨p,_,hp⟩ _
@@ -25,9 +25,9 @@ theoremₛ kp_finite_insert_l {ω A B a} (hw) (fA : Finite_d I ω A)
   · have e := K.1.eq_of_same_members A B fun x => ⟨fun h => (ins x).mpr (.inl h),
       fun h => ((ins x).mp h).elim id (fun e => e.symm ▸ aa)⟩
     exact e ▸ fA
-  obtain_dep ⟨n,nw,F,f⟩ := fA
-  obtain_dep ⟨s,hs,sw⟩ := hw.1.2 n nw
-  obtain_dep ⟨p,tag⟩ := I.total a n
+  haveₛ⟨n,nw,F,f⟩ := fA
+  haveₛ⟨s,hs,sw⟩ := hw.1.2 n nw
+  haveₛ⟨p,tag⟩ := I.total a n
   obtainₛ G, g := ⟪F ∪ {p}⟫
   have read := rd_entry_insert_l g tag
   have nf x (hx : M.mem x n) := (hs x).mpr (.inl hx)
@@ -35,7 +35,7 @@ theoremₛ kp_finite_insert_l {ω A B a} (hw) (fA : Finite_d I ω A)
   refine ⟨s,sw,G,fn0_function_l K ⟨?_,?_,?_⟩,?_⟩
   · intro q qG
     rcases (g q).mp qG with qF | rfl
-    · obtain_dep ⟨x,xA,y,yn,pair⟩ := (fn0_of_function_l K f.1).1 q qF
+    · haveₛ⟨x,xA,y,yn,pair⟩ := (fn0_of_function_l K f.1).1 q qF
       balance via []
     · exact ⟨a,(ins a).mpr (.inr rfl),n,hs.predecessor_mem,tag⟩
   · intro x xB
@@ -63,7 +63,7 @@ theoremₛ kp_finite_of_list_l .. (hw) (L : List M.Domain) :
     obtainₛ A, empty := ⟪∅[M]⟫
     exact ⟨A,kp_finite_empty_l K hw empty,fun x => iff_of_false (empty x) List.not_mem_nil⟩
   | cons a L ih =>
-    obtain_dep ⟨A,f,h⟩ := ih
+    haveₛ⟨A,f,h⟩ := ih
     obtainₛ B, ins := ⟪A ∪ {a}⟫
     exact ⟨B,kp_finite_insert_l K hw f ins,fun x =>
       ((ins x).trans (or_congr_left (h x))).trans (or_comm.trans List.mem_cons.symm)⟩
@@ -72,8 +72,8 @@ theoremₛ kp_finite_of_list_l .. (hw) (L : List M.Domain) :
 theoremₛ kp_finite_list_l (wf : WellFounded M.mem) {ω A} (hw)
     (f : Finite_d I ω A) : ∃ L : List M.Domain, ∀ x, M.mem x A ↔ x ∈ L := by
   classical
-  obtain_dep ⟨n,nw,F,fn⟩ := f
-  obtain_dep ⟨L,mem⟩ := kp_natural_list_l K wf hw n nw
+  haveₛ⟨n,nw,F,fn⟩ := f
+  haveₛ⟨L,mem⟩ := kp_natural_list_l K wf hw n nw
   have inv (Q : List M.Domain) : ∃ D : List M.Domain, ∀ x, x ∈ D ↔ ∃ j ∈ Q, Rd_entry_d x j F := by
     induction Q with
     | nil => exact ⟨[],by simp⟩
@@ -85,7 +85,7 @@ theoremₛ kp_finite_list_l (wf : WellFounded M.mem) {ω A} (hw)
         · intro hv
           rcases List.mem_cons.mp hv with rfl | h
           · exact ⟨j,List.mem_cons_self ..,hx⟩
-          · obtain_dep ⟨i,iQ,vi⟩ := (hD v).mp h
+          · haveₛ⟨i,iQ,vi⟩ := (hD v).mp h
             exact ⟨i,List.mem_cons_of_mem _ iQ,vi⟩
         · rintro ⟨i,ih,vi⟩
           rcases List.mem_cons.mp ih with rfl | iQ
@@ -107,7 +107,7 @@ theoremₛ kp_finite_union_l (wf) {ω A B C} (hw f) (g : Finite_d I ω B) (u : �
     Finite_d I ω C := by
   obtainₛ L from kp_finite_list_l K wf hw f
   obtainₛ Q from kp_finite_list_l K wf hw g
-  obtain_dep ⟨D,d,hD⟩ := kp_finite_of_list_l K hw (L ++ Q)
+  haveₛ⟨D,d,hD⟩ := kp_finite_of_list_l K hw (L ++ Q)
   have e := K.1.eq_of_same_members D C fun x =>
     (hD x).trans (List.mem_append.trans ((or_congr (hL x) (hQ x)).symm.trans (u x).symm))
   exact e ▸ d
@@ -120,18 +120,18 @@ theoremₛ kp_list_omega_bound_l .. (hw L) :
   have ow := hw.isOrdinal K
   induction L with
   | nil =>
-    obtain_dep ⟨z,_,zw⟩ := hw.1.1
+    haveₛ⟨z,_,zw⟩ := hw.1.1
     exact ⟨z,zw,fun _ h => (List.not_mem_nil h).elim⟩
   | cons a L ih =>
-    obtain_dep ⟨b,bw,h⟩ := ih
+    haveₛ⟨b,bw,h⟩ := ih
     by_cases aw : M.mem a ω
-    · obtain_dep ⟨t,tw,at',bt⟩ : ∃ t, M.mem t ω ∧ M.mem a t ∧ M.MemberSubset b t := by
+    · obtain ⟨t,tw,at',bt⟩ : ∃ t, M.mem t ω ∧ M.mem a t ∧ M.MemberSubset b t := by
         rcases ow.compare_eq_l K.1 aw bw with eq | ab | ba
-        · obtain_dep ⟨c,s,cw⟩ := hw.1.2 b bw
+        · haveₛ⟨c,s,cw⟩ := hw.1.2 b bw
           have e := eq
           exact ⟨c,cw,e.symm ▸ s.predecessor_mem,fun x xb => (s x).mpr (.inl xb)⟩
         · exact ⟨b,bw,ab,fun _ h => h⟩
-        · obtain_dep ⟨c,s,cw⟩ := hw.1.2 a aw
+        · haveₛ⟨c,s,cw⟩ := hw.1.2 a aw
           exact ⟨c,cw,s.predecessor_mem,fun x xb => (s x).mpr (.inl ((ow.mem aw).transitive b ba x xb))⟩
       refine ⟨t,tw,fun x hx xw => ?_⟩
       rcases List.mem_cons.mp hx with rfl | hx
@@ -159,7 +159,7 @@ theoremₛ kp_subset_list_l (L) :
         iff_of_false (fun xs => List.not_mem_nil (h x xs)) (empty x))
   | cons a L ih =>
     obtainₛ Q from ih
-    obtain_dep ⟨add,read⟩ := Classical.axiomOfChoice (fun t => KP.exists_insert K t a)
+    haveₛ⟨add,read⟩ := Classical.axiomOfChoice (fun t => KP.exists_insert K t a)
     refine ⟨Q ++ Q.map add,fun s => ⟨?_,?_⟩⟩
     · intro hs x xs
       rcases List.mem_append.mp hs with h | h

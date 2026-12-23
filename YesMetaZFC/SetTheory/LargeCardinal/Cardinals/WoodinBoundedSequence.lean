@@ -18,8 +18,8 @@ theoremₛ wd_bounded_sequence_l (Z : M.Models ZF) {ω a Λ}
   case total =>
     intro x hx
     obtainₛ S, cut := ⟪y ∈ X | x ∈ y⟫
-    obtain_dep ⟨y,hy,hxy,wy⟩ := cof x ((read x).mp hx).1
-    obtain_dep ⟨z,hz,least⟩ := hΛ.wellOrder.least S (fun t ht => ((read t).mp ((cut t).mp ht).1).1)
+    haveₛ⟨y,hy,hxy,wy⟩ := cof x ((read x).mp hx).1
+    haveₛ⟨z,hz,least⟩ := hΛ.wellOrder.least S (fun t ht => ((read t).mp ((cut t).mp ht).1).1)
       ⟨y,(cut y).mpr ⟨(read y).mpr ⟨hy,wy⟩,hxy⟩⟩
     have ⟨zX,xz⟩ := (cut z).mp hz
     refine ⟨z,⟨xz,zX,fun t tX xt => ?_⟩⟩
@@ -28,12 +28,12 @@ theoremₛ wd_bounded_sequence_l (Z : M.Models ZF) {ω a Λ}
     · exact (hΛ.mem ((read t).mp tX).1).transitive.memberSubset zt
   case unique =>
     intro x _ y z hy hz
-    obtain_dep ⟨xy,yX,l⟩ := hy
-    obtain_dep ⟨xz,zX,r⟩ := hz
+    haveₛ⟨xy,yX,l⟩ := hy
+    haveₛ⟨xz,zX,r⟩ := hz
     exact Z.1.eq_of_same_members y z (fun t => ⟨l z zX xz t,r y yX xy t⟩)
-  obtain_dep ⟨κ,hκ,aκ,wκ⟩ := cof a ha
-  obtain_dep ⟨A,fn,start,step⟩ := ZFC.iterate_l I Z hw hf ((read κ).mpr ⟨hκ,wκ⟩)
-  obtain_dep ⟨o,ho,_⟩ := hw.1.1
+  haveₛ⟨κ,hκ,aκ,wκ⟩ := cof a ha
+  haveₛ⟨A,fn,start,step⟩ := ZFC.iterate_l I Z hw hf ((read κ).mpr ⟨hκ,wκ⟩)
+  haveₛ⟨o,ho,_⟩ := hw.1.1
   have val i y (e : M.PairMember I i y A) := (read y).mp (by chaseₛ)
   let rel : BinarySchema 0 := { code := .mem 1 0 }
   have inc := ZF.rel_chain_l I Z rel ρ hw fn

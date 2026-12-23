@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.RoundScope
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.ReplyBase
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.OldView
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RoundRecovery
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一原表项与 23 槽完整回答装配规则 7.1(6)
 
@@ -88,12 +89,12 @@ theoremₛ td_issued_reply_row_l (ι : Env M 47) (issued : Formula.satisfies ι 
     Formula.satisfies_imp_iff,tg_query_request_sat_l hZF,Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,rd_quad_sat_l hZF.1,rd_entry0_sat_l hZF.1,
     td_query_packet_sat_l hZF,Definitional.Term.eval_weaken] at total
-  obtain_dep ⟨x,row,key,entry,d,q,n,m,B',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,code,codes,tail,
+  haveₛ⟨x,row,key,entry,d,q,n,m,B',V',Du,D',pn,pm,pp,pb,ph,t,v,arity,code,codes,tail,
     rank',constants',_,pool',_,_,_,_,_,base⟩ :=
     total τ below (ι.bound 23) (ι.bound 1) request
   have old : Td_arity_d I (ι.bound 23) (ι.bound 26) (ι.bound 27) (ι.bound 28) (ι.bound 29) :=
     state.payload.2.2.2.1
-  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := arity.unique_l hZF old
+  haveₛ⟨rfl,rfl,rfl,rfl⟩ := arity.unique_l hZF old
   have eb := ZF.v_unique_l I hZF rank' rank
   subst B'
   have ev := hZF.1.eq_of_same_members V' V (fun z => (constants' z).trans (constants z).symm)
@@ -118,7 +119,7 @@ theoremₛ td_issued_answer_l (ι issued)
         ι.bound 19,ι.bound 20,b].get i,ι.free⟩ : Env M 15) td_answer0_m := by
   have hKP := ZF.modelsKP hZF
   have state := (td_issued_sat_l I hZF.1 ι).mp issued
-  obtain_dep ⟨move,_,_,arity,_,_,_,_,_,ee,program⟩ := state.payload
+  haveₛ⟨move,_,_,arity,_,_,_,_,_,ee,program⟩ := state.payload
   let σ : Fin 7 → M.Domain := Fin.cases (ι.bound 39) (Fin.cases (ι.bound 40)
     (Fin.cases (ι.bound 41) (Fin.cases (ι.bound 42) (Fin.cases (ι.bound 43)
       (Fin.cases (ι.bound 44) (fun _ => ι.bound 45))))))
@@ -140,8 +141,8 @@ theoremₛ td_issued_answer_l (ι issued)
     exact (links 0).symm ▸ (links 1).symm ▸ (links 2).symm ▸ (links 3).symm ▸
       (links 4).symm ▸ (links 5).symm ▸ (links 6).symm ▸ (links 7).symm ▸
       (links 8).symm ▸ (links 9).symm ▸ slot ▸ data
-  obtain_dep ⟨sub,v,drop,subtype,_⟩ := aligned
-  obtain_dep ⟨b,pair⟩ := (I).total (η.bound 5) (η.bound 10)
+  haveₛ⟨sub,v,drop,subtype,_⟩ := aligned
+  haveₛ⟨b,pair⟩ := (I).total (η.bound 5) (η.bound 10)
   have answer : Td_answer_d hZF (tg_control_params_d (fun i => ι.bound (i.castAdd 28)))
       (ι.bound 19) (ι.bound 20) b :=
     ⟨ι.bound 21,ι.bound 22,ι.bound 23,ι.bound 24,ι.bound 25,η.bound 5,η.bound 10,
@@ -209,13 +210,13 @@ theoremₛ td_reply_members_l
     (Formula.satisfies_isLimitOrdinal_iff ..).mp
       ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest)
         (by closedₛ) (fun _ : Fin 1 => ⟨γ,target.rank.1⟩)).mp target.limit)
-  obtain_dep ⟨hp,hb,hh⟩ := base.rank_l zy omega rank limit (low 0) (low 1) (low 3) finite
+  haveₛ⟨hp,hb,hh⟩ := base.rank_l zy omega rank limit (low 0) (low 1) (low 3) finite
   have all : ∀ i, Rd_entry_d (θ.bound i).val K S :=
     Fin.cases (low 0) (Fin.cases (low 1) (Fin.cases (low 2) (Fin.cases (low 3)
       (Fin.cases (low 4) (Fin.cases (low 5) (Fin.cases (low 6)
         (Fin.cases hp (Fin.cases hb (Fin.cases hh (fun i => Fin.elim0 i))))))))))
   let φ := set! (ω A e k q n m b c d) ⟪⌜td_reply_base_m⌝ₚ(ω, A, e, k, q, n, m, b, c, d)⟫
-  obtain_dep ⟨ψ,images,truth⟩ := target.model_back_l hZF square hΩ root mx my left right
+  haveₛ⟨ψ,images,truth⟩ := target.model_back_l hZF square hΩ root mx my left right
     φ (by closedₛ) θ all
       ((td_reply_base_sat_l (kp_pair_l hY) hY ..).mpr base)
   have same (i : Fin 7) : ψ.bound (i.castAdd 3) = ρ.bound ([19,50,20,25,27,28,9].get i) :=
@@ -236,7 +237,7 @@ theoremₛ td_reply_members_l
   have hw : Xn.IsOmega (ρ.bound 19) := (Formula.satisfies_isOmega_iff ..).mp seed.1
   have data := ((td_round0_sat_l ρ).mp round).2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at data
-  obtain_dep ⟨_,_,_,_,_,_,language,real,_,_,_,_,letters,request,_⟩ := data
+  haveₛ⟨_,_,_,_,_,_,language,real,_,_,_,_,letters,request,_⟩ := data
   have real := (tt_realized_sat_l (kp_pair_l hX) hX ..).mp real
   have letters : Xn.mem (ρ.bound 50) (ρ.bound 2) := (Formula.satisfies_mem_iff ..).mp letters
   have request := (tg_query_request_sat_l zx ..).mp request
@@ -245,7 +246,7 @@ theoremₛ td_reply_members_l
   have rank₀ := (v_sigma_sat_l hX ..).mp language.2.2.1
   have constants := (tt_constants0_sat_l hX.1 ..).mp language.2.2.2.1
   have naturals := tt_constants_finite_l zx hw request.2.1 lim rank₀ constants
-  obtain_dep ⟨pq,bq,hq⟩ := fillₛ pulled.scope_l .. hX real.pool naturals.1 letters naturals.2
+  haveₛ⟨pq,bq,hq⟩ := pulled.scope_l .. hX real.pool naturals.1 letters naturals.2
   have compared := (Formula.satisfies_forallClosure_iff ρ.free _).mp
     (td_reply_compare_true_l zx ρ.free) ρ.bound
   have compared := (Formula.satisfies_imp_iff ..).mp compared round
@@ -316,7 +317,7 @@ theoremₛ Ic_common_d.demand_answer_l
   have hY := ZF.modelsKP nativeY
   have rank := (rr_rank_native_l I my.2.1 hY
     ⟨γ,target.rank.1⟩ ⟨K,target.rank.2.1⟩).mp target.rank
-  obtain_dep ⟨θ,w,a,d₀,q₀,n₀,language,_,_,arity,view⟩ := common.demand_view_l hZF hΩ root.model mx my
+  haveₛ⟨θ,w,a,d₀,q₀,n₀,language,_,_,arity,view⟩ := common.demand_view_l hZF hΩ root.model mx my
     nativeX groundY left right root.ext rootNumbers ρ round sourceNumbers targetNumbers below
   have atPool i := ((restrict.2 _ _).mp (view i)).2
   have ew : θ.bound 0 = ι.bound 0 :=
@@ -330,7 +331,7 @@ theoremₛ Ic_common_d.demand_answer_l
   have actualArity : Td_arity_d (kp_pair_l hY) (ι.bound 23)
       (ι.bound 26) (ι.bound 27) (ι.bound 28) (ι.bound 29) := state.payload.2.2.2.1
   have alignedArity : Td_arity_d (kp_pair_l hY) (ι.bound 23) d₀ q₀ n₀ (θ.bound 2) := ek ▸ arity
-  obtain_dep ⟨_,eq,en,em'⟩ := alignedArity.unique_l nativeY actualArity
+  haveₛ⟨_,eq,en,em'⟩ := alignedArity.unique_l nativeY actualArity
   have language := (ee_language0_sat_l groundY θ).mp language
   have omega : Yn.IsOmega (ι.bound 0) := targetNumbers.omega_l I (ZF.modelsKP hZF) hΩ nativeY.1
   have lim : Yn.IsLimitOrdinal (η.bound 5) := et ▸ language.limit
@@ -341,7 +342,7 @@ theoremₛ Ic_common_d.demand_answer_l
     ew ▸ em' ▸ ep ▸ language.pool
   have rankU := (rr_rank_native_l I mx.2.1 hX ⟨L,common.left_rank.1⟩
     ⟨U,common.left_rank.2.1⟩).mp common.left_rank
-  obtain_dep ⟨rankA,hA⟩ := td_round_letters_l nativeX ρ round
+  haveₛ⟨rankA,hA⟩ := td_round_letters_l nativeX ρ round
   have hAU := (v_transitive_l (kp_pair_l hX) rankU)
     _ (ZF.v_mem_l (kp_pair_l hX) nativeX rankA rankU below) _ hA
   have pointA := (restrict.2 _ _).mpr ⟨(common.carrier _).mpr ⟨(ρ.bound 50).property,hAU⟩,names 2⟩
@@ -359,10 +360,9 @@ theoremₛ Ic_common_d.demand_answer_l
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   have geometry := control.2.2.2.2.2.2.2.2.2
   simp only [td_geometry_fields_m,Formula.satisfies_conj_iff] at geometry
-  have woodin := (woodin_sat_l (kp_pair_l hY) nativeY.1 ..).mp geometry.1
-  obtain_dep ⟨_,_,_,_,regular,_⟩ := woodin
+  haveₛ⟨_,_,_,_,regular,_⟩ := (woodin_sat_l (kp_pair_l hY) nativeY.1 ..).mp geometry.1
   have hτδ := regular.isLimitOrdinal.1.transitive (ι.bound 24) state.payload.2.2.1 _ hτκ
-  obtain_dep ⟨request,Du,pn,pm,pp,pb,ph,row,base⟩ :=
+  haveₛ⟨request,Du,pn,pm,pp,pb,ph,row,base⟩ :=
     td_issued_reply_row_l nativeY ι issued hτδ lim fullRank constants letters pool
   let ψ : Env Yn 10 := ⟨fun i =>
     [ι.bound 0,ι.bound 6,ι.bound 1,ι.bound 23,ι.bound 27,ι.bound 28,ι.bound 29,pp,pb,ph].get i,ι.free⟩
@@ -387,7 +387,7 @@ theoremₛ Ic_common_d.demand_answer_l
           (Fin.cases (congrArg Subtype.val em' ▸ atPool 2) (fun i => Fin.elim0 i)))))))
   have members := td_reply_members_l hZF hΩ root.model mx my nativeX nativeY left right
     target square ρ round ψ omega (finite 4) low base ft restrict pred parameters (η.bound 10) (points 4)
-  obtain_dep ⟨b,pair,answer⟩ := td_issued_answer_l nativeY ι issued η reply links hτδ request row members
+  haveₛ⟨b,pair,answer⟩ := td_issued_answer_l nativeY ι issued η reply links hτδ request row members
   exact ⟨b,pair,answer,Fin.cases (congrArg Subtype.val ek ▸ view 11)
     (Fin.cases (congrArg Subtype.val et ▸ view 1) (Fin.cases (congrArg Subtype.val eu ▸ view 10)
       (fun i => Fin.elim0 i)))⟩

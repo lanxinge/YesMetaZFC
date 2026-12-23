@@ -18,15 +18,15 @@ set_predicate Fs_term_d / fs_term_m (ω κ X K B x p) in M using Z, Z.1, I :=
 
 theoremₛ Fs_term_d.bounds_l (hw : M.IsOmega ω) (h : Fs_term_d Z ω κ X K B x p) :
     M.mem x X ∧ Finite_d I ω p ∧ M.MemberSubset p κ := by
-  obtain_dep ⟨n,nw,r,_,_,_,_,fr,ran,_,_,fn,sx⟩ := h
+  haveₛ⟨n,nw,r,_,_,_,_,fr,ran,_,_,fn,sx⟩ := h
   have fp := fr.retarget_l (C := p) (fun i v iv => (ran v).mpr ⟨i,iv⟩)
   have fin : Finite_d I ω n := ⟨n,nw,ZF.exists_inclusionInjection Z I (fun _ a => a)⟩
   refine ⟨(fn.bound_l sx).2, ZF.finite_image_l I Z hw fin (fn0_function_l k fp) ?_, ?_⟩
   · intro v vp
-    obtain_dep ⟨i,iv⟩ := (ran v).mp vp
+    haveₛ⟨i,iv⟩ := (ran v).mp vp
     chaseₛ
   · intro v vp
-    obtain_dep ⟨i,iv⟩ := (ran v).mp vp
+    haveₛ⟨i,iv⟩ := (ran v).mp vp
     chaseₛ
 
 theoremₛ fs_support_graph_l (hw) (κ X K B : M.Domain) :
@@ -42,10 +42,10 @@ theoremₛ fs_range_l (fr : Fn0_d n κ r) (ran : M.IsRangeOf I p r) (ff : Fn0_d 
   intro v
   refine (out v).trans ⟨?_,?_⟩
   · rintro ⟨a,av⟩
-    obtain_dep ⟨x, ax, xv⟩ := (fs.entry_l fr ff).mp av
+    haveₛ⟨x, ax, xv⟩ := (fs.entry_l fr ff).mp av
     exact ⟨x,(ran x).mpr ⟨a,ax⟩,xv⟩
   · rintro ⟨x,xp,xv⟩
-    obtain_dep ⟨a,ax⟩ := (ran x).mp xp
+    haveₛ⟨a,ax⟩ := (ran x).mp xp
     balance [fs.entry_l]
 
 /-- 避开空档的有限列逐项反拉，长度保持为原模型中的 n。 -/
@@ -57,7 +57,7 @@ theoremₛ fs_pull_tuple_l (ok : M.IsOrdinal κ) (sh : Ot_shift_d I κ i j f)
     rd_entry0_sat_l(a,y,s) ∧ rd_entry0_sat_l(x,y,f)⟫ using I
   case total =>
     intro a an
-    obtain_dep ⟨y,yk,ay⟩ := fs.2.1 a an
+    haveₛ⟨y,yk,ay⟩ := fs.2.1 a an
     have hit : ∃ x, Rd_entry_d x y f := by
       rcases av y ((ran y).mpr ⟨a,ay⟩) with yi | ny
       · balance [sh.fix_l]
@@ -70,7 +70,7 @@ theoremₛ fs_pull_tuple_l (ok : M.IsOrdinal κ) (sh : Ot_shift_d I κ i j f)
     balance [sh.inject_l]
   case bound => chaseₛ
   refine ⟨r,fn0_of_function_l k fr,fs,fun a an => ?_⟩
-  obtain_dep ⟨x,xk,ax⟩ := fr.2.2 a an
+  haveₛ⟨x,xk,ax⟩ := fr.2.2 a an
   balance via [(read a x).mp ax]
 
 theoremₛ fs_term_action_l (ok) (sh) (map : Fn0_d X X g) (fk : Fn0_d κ κ K)
@@ -82,26 +82,26 @@ theoremₛ fs_term_action_l (ok) (sh) (map : Fn0_d X X g) (fk : Fn0_d κ κ K)
   have ff := fn0_of_function_l k (sh.map_l I)
   refine ⟨sh,map,?_,?_,?_⟩
   · intro x p y xp xy
-    obtain_dep ⟨n,nw,r,s,P,F,fb,fr,ran,cs,sp,fn,sx⟩ := (code x p).mp xp
-    obtain_dep ⟨t,ct⟩ := cp0_exists_l k fr ff
-    obtain_dep ⟨u,cu⟩ := cp0_exists_l k ct.1 fk
-    obtain_dep ⟨w,_,uw⟩ := fn.2.1 u ((sp u).mpr (fn0_function_l k cu.1))
+    haveₛ⟨n,nw,r,s,P,F,fb,fr,ran,cs,sp,fn,sx⟩ := (code x p).mp xp
+    haveₛ⟨t,ct⟩ := cp0_exists_l k fr ff
+    haveₛ⟨u,cu⟩ := cp0_exists_l k ct.1 fk
+    haveₛ⟨w,_,uw⟩ := fn.2.1 u ((sp u).mpr (fn0_function_l k cu.1))
     have eq := (fn0_function_l k map).1.2 _ _ _ (fillₛ eval via []) xy
     obtainₛ q, out := ⟪ranₛ(t)⟫ via (fn0_function_l k ct.1)
     exact ⟨q,(code y q).mpr ⟨n,nw,t,u,P,F,fb,ct.1,out,cu,sp,fn,eq ▸ uw⟩, (fillₛ fs_range_l via [])⟩
   · intro y q yq av
-    obtain_dep ⟨n,nw,t,u,P,F,fb,ft,out,cu,sp,fn,uy⟩ := (code y q).mp yq
-    obtain_dep ⟨r,fr,ct⟩ := fillₛ fs_pull_tuple_l via []
-    obtain_dep ⟨s,cs⟩ := cp0_exists_l k fr fk
-    obtain_dep ⟨x,_,sx⟩ := fn.2.1 s ((sp s).mpr (fn0_function_l k cs.1))
+    haveₛ⟨n,nw,t,u,P,F,fb,ft,out,cu,sp,fn,uy⟩ := (code y q).mp yq
+    haveₛ⟨r,fr,ct⟩ := fs_pull_tuple_l via []
+    haveₛ⟨s,cs⟩ := cp0_exists_l k fr fk
+    haveₛ⟨x,_,sx⟩ := fn.2.1 s ((sp s).mpr (fn0_function_l k cs.1))
     obtainₛ p, ran := ⟪ranₛ(r)⟫ via (fn0_function_l k fr)
     exact ⟨x,p,(code x p).mpr ⟨n,nw,r,s,P,F,fb,fr,ran,cs,sp,fn,sx⟩,(fillₛ eval via []),
       (fillₛ fs_range_l via [])⟩
   · intro x p xp fixed
-    obtain_dep ⟨n,nw,r,s,P,F,fb,fr,ran,cs,_,fn,sx⟩ := (code x p).mp xp
+    haveₛ⟨n,nw,r,s,P,F,fb,fr,ran,cs,_,fn,sx⟩ := (code x p).mp xp
     refine_balance [eval (t := r)]
     refine ⟨fr, fun i hi => ?_⟩
-    obtain_dep ⟨z,zk,iz⟩ := fr.2.1 i hi
+    haveₛ⟨z,zk,iz⟩ := fr.2.1 i hi
     exact ⟨z,zk,z,zk,iz,fixed z ((ran z).mpr ⟨i,iz⟩),iz⟩
 
 end YesMetaZFC.SetTheory.Internal

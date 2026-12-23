@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
 import YesMetaZFC.SetTheory.Card.Omega
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # ω₁ 上的连续可数初等闭滤与迹 club
 
@@ -29,12 +30,12 @@ theoremₛ cc_club_above_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
     letₛ U := ⟪A ∪ B⟫
     have hUX : M.MemberSubset U X := fun x hx => ((hU x).mp hx).elim (hAX x) (hBX x)
     haveₛ hUc := ZF.countable_union_two_l via []
-    obtain_dep ⟨N, hNK, hUN⟩ := hK.unbounded U hUX hUc
+    haveₛ⟨N, hNK, hUN⟩ := hK.unbounded U hUX hUc
     exact ⟨N, (spec N).mpr ⟨hNK, fun x hx => hUN x ((hU x).mpr (Or.inl hx))⟩,
       fun x hx => hUN x ((hU x).mpr (Or.inr hx))⟩
   · intro S U hS hc hU
-    obtain_dep ⟨_, _, hKch⟩ := hK
-    obtain_dep ⟨z, _, hzω⟩ := hω.1.1
+    haveₛ⟨_, _, hKch⟩ := hK
+    haveₛ⟨z, _, hzω⟩ := hω.1.1
     chaseₛ [hS] at z as ⟨B, hBK', hzB⟩
     refine (spec U).mpr ⟨hKch S U ⟨hS.1, hS.2.1, fun n hn =>
         let ⟨A₀, hAK', hnA₀⟩ := hS.2.2 n hn; ⟨A₀, ((spec A₀).mp hAK').1, hnA₀⟩⟩ hc hU,
@@ -73,7 +74,7 @@ theoremₛ cc_trace_club_l .. (I)
   have hZF := ZFC.models_zf_l hZFC
   have hKP := ZF.modelsKP hZF
   letₛ o := ⟪∅[M]⟫
-  obtain_dep ⟨N₀, hN₀K, _⟩ := hK.unbounded o (fun x hx => False.elim (ho x hx))
+  haveₛ⟨N₀, hN₀K, _⟩ := hK.unbounded o (fun x hx => False.elim (ho x hx))
     (ZF.exists_inclusionInjection hZF I fun x hx => False.elim (ho x hx))
   obtainₛ Sel from ZFC.selector_l hZFC I K
   let φS : BinarySchema 4 := {
@@ -87,17 +88,17 @@ theoremₛ cc_trace_club_l .. (I)
       hZF.1.eq_of_same_members V W fun x => (hV x).trans (specW x).symm
     by_cases hWK : M.mem W K
     · refine ⟨W, (hsat f W).mpr ⟨W, specW, Or.inl ⟨hWK, rfl⟩⟩, fun N hN => ?_⟩
-      obtain_dep ⟨V, hV, hcases⟩ := (hsat f N).mp hN
+      haveₛ⟨V, hV, hcases⟩ := (hsat f N).mp hN
       have := uniqW hV; subst V
       exact hcases.elim And.right (fun k => False.elim (k.1 hWK))
     · letₛ T := ⟪M' ∈ K | W ⊆ M'⟫ with specT
       have uniqT {S} (hS : ∀ M', M.mem M' S ↔ M.mem M' K ∧ M.MemberSubset W M') : S = T :=
         hZF.1.eq_of_same_members S T fun M' => (hS M').trans (specT M').symm
       by_cases hTn : ∃ M', M.mem M' T
-      · obtain_dep ⟨N, hNT, hSelN, huniqN⟩ := hSel T (fun M' hM' => ((specT M').mp hM').1) hTn
+      · haveₛ⟨N, hNT, hSelN, huniqN⟩ := hSel T (fun M' hM' => ((specT M').mp hM').1) hTn
         refine ⟨N, (hsat f N).mpr ⟨W, specW, Or.inr ⟨hWK, T, specT, Or.inl ⟨hNT, hSelN⟩⟩⟩,
           fun Y hY => ?_⟩
-        obtain_dep ⟨V, hV, hcases⟩ := (hsat f Y).mp hY
+        haveₛ⟨V, hV, hcases⟩ := (hsat f Y).mp hY
         have := uniqW hV; subst V
         rcases hcases with ⟨h, _⟩ | ⟨_, S, hS, hSc⟩
         · exact False.elim (hWK h)
@@ -105,7 +106,7 @@ theoremₛ cc_trace_club_l .. (I)
           exact hSc.elim (fun k => huniqN Y k.1 k.2) (fun k => False.elim (k.1 N hNT))
       · refine ⟨N₀, (hsat f N₀).mpr ⟨W, specW, Or.inr ⟨hWK, T, specT,
             Or.inr ⟨fun M' hM' => hTn ⟨M', hM'⟩, rfl⟩⟩⟩, fun Y hY => ?_⟩
-        obtain_dep ⟨V, hV, hcases⟩ := (hsat f Y).mp hY
+        haveₛ⟨V, hV, hcases⟩ := (hsat f Y).mp hY
         have := uniqW hV; subst V
         rcases hcases with ⟨h, _⟩ | ⟨_, S, hS, hSc⟩
         · exact False.elim (hWK h)
@@ -119,7 +120,7 @@ theoremₛ cc_trace_club_l .. (I)
       ¬ ∃ N, ⟨β, N⟩[_] ∈ F ∧ N ∈ K ∧ ∀ x ∈ X, ((∃ α M', α ∈ β ∧
         ⟨α, M'⟩[_] ∈ F ∧ x ∈ M') ∨ x ∈ β) → x ∈ N⟫ using I with specBad
     by_cases hne : ∃ β, M.mem β Bad
-    · obtain_dep ⟨β₀, hβ₀Bad, hmin⟩ := hκ.1.least_eq_l hZF.1 (fun β hβ => ((specBad β).mp hβ).1) hne
+    · haveₛ⟨β₀, hβ₀Bad, hmin⟩ := hκ.1.least_eq_l hZF.1 (fun β hβ => ((specBad β).mp hβ).1) hne
       obtain ⟨hβ₀κ, hnβ₀⟩ := (specBad β₀).mp hβ₀Bad
       have hih : ∀ α, M.mem α β₀ → ∃ M', M.PairMember I α M' F ∧ M.mem M' K := fun α hα => by
         refine Classical.byContradiction fun hno => ?_
@@ -127,21 +128,21 @@ theoremₛ cc_trace_club_l .. (I)
           ⟨hκ.1.transitive β₀ hβ₀κ α hα, fun ⟨M', hM', hM'K, _⟩ => hno ⟨M', hM', hM'K⟩⟩
         exact (hmin α hαBad).elim (fun he => KP.mem_irrefl_d hKP α (he ▸ hα))
           (fun hβα => KP.mem_irrefl_d hKP β₀ ((hκ.1.mem hβ₀κ).transitive α hα β₀ hβα))
-      obtain_dep ⟨N, hβ₀N⟩ := (hF.1.2.2 β₀).mp hβ₀κ
-      obtain_dep ⟨f, hf, hstep⟩ := hF.2 β₀ hβ₀κ N hβ₀N
-      obtain_dep ⟨W, specW, hWcases⟩ := (hsat f N).mp hstep
+      haveₛ⟨N, hβ₀N⟩ := (hF.1.2.2 β₀).mp hβ₀κ
+      haveₛ⟨f, hf, hstep⟩ := hF.2 β₀ hβ₀κ N hβ₀N
+      haveₛ⟨W, specW, hWcases⟩ := (hsat f N).mp hstep
       have hf_fn : M.IsSetFunction I f :=
         ⟨hf.1, fun x y z hxy hxz => hF.1.2.1.2 x y z ((hf.2 x y).mp hxy).2 ((hf.2 x z).mp hxz).2⟩
       have hf_dom : M.IsDomainOf I β₀ f := by chaseₛ
       letₛ U₀ := ⟪⋃(ranₛ(f) as A)⟫
       have hAK : M.MemberSubset A K := fun M' hM' => by
-        obtain_dep ⟨α, hαf⟩ := (hA M').mp hM'
+        haveₛ⟨α, hαf⟩ := (hA M').mp hM'
         chaseₛ
       have hfSub : M.IsSetFunctionFromTo I f β₀ A := ⟨hf_fn, hf_dom, fun α hα => by
         obtainₛ M' from (hf_dom α).mp hα
         exact ⟨M', (hA M').mpr ⟨α, hM'⟩, hM'⟩⟩
       obtainₛ gA from ZFC.surjection_bound_l I hZFC hfSub (fun M' hM' => by
-        obtain_dep ⟨α, hαM'⟩ := (hA M').mp hM'
+        haveₛ⟨α, hαM'⟩ := (hA M').mp hM'
         balance [hf.2])
       obtainₛ gβ₀ from (hκ.2 β₀ (hκ.1.mem hβ₀κ)).mp hβ₀κ
       have hAc : M.CardinalLessOrEqual I A ω := by balance [ZF.exists_compositionInjection]
@@ -153,13 +154,13 @@ theoremₛ cc_trace_club_l .. (I)
           (fun ⟨i, M', hiM', hxM'⟩ => Or.inl ((hU₀ x).mpr ⟨M', (hA M').mpr ⟨i, hiM'⟩, hxM'⟩))
           (fun ⟨M', hxM'⟩ => Or.inr ((hf.2 x M').mp hxM').1), fun h => ?_⟩
         rcases h with hxU₀ | hxβ₀
-        · obtain_dep ⟨M', hM'A, hxM'⟩ := (hU₀ x).mp hxU₀
-          obtain_dep ⟨i, hiM'⟩ := (hA M').mp hM'A
+        · haveₛ⟨M', hM'A, hxM'⟩ := (hU₀ x).mp hxU₀
+          haveₛ⟨i, hiM'⟩ := (hA M').mp hM'A
           exact ⟨(hK.members M' (hAK M' hM'A)).1 x hxM', Or.inl ⟨i, M', hiM', hxM'⟩⟩
-        · obtain_dep ⟨M', hxM'⟩ := (hf_dom x).mp hxβ₀
+        · haveₛ⟨M', hxM'⟩ := (hf_dom x).mp hxβ₀
           exact ⟨by balance [hκX, hκ.1.transitive] , Or.inr ⟨M', hxM'⟩⟩
       have hWc := ZF.countable_union_two_l I hZF hω hU₀c ((hκ.2 β₀ (hκ.1.mem hβ₀κ)).mp hβ₀κ) hWUnion
-      obtain_dep ⟨Mub, hMubK, hWMub⟩ := hK.unbounded W (fun x hx => ((specW x).mp hx).1) hWc
+      haveₛ⟨Mub, hMubK, hWMub⟩ := hK.unbounded W (fun x hx => ((specW x).mp hx).1) hWc
       have hNK : M.mem N K ∧ M.MemberSubset W N := by
         rcases hWcases with ⟨hWK, rfl⟩ | ⟨_, T, hT, hTcases⟩
         · balance via []
@@ -170,7 +171,7 @@ theoremₛ cc_trace_club_l .. (I)
       refine False.elim (hnβ₀ ⟨N, hβ₀N, hNK.1, fun x hxX hmem => hNK.2 x ((specW x).mpr ⟨hxX, ?_⟩)⟩)
       rcases hmem with ⟨α, M', hαβ₀, hαM', hxM'⟩ | hxβ₀
       · exact Or.inl ⟨α, M', (hf.2 α M').mpr ⟨hαβ₀, hαM'⟩, hxM'⟩
-      · obtain_dep ⟨M', hxM'⟩ := (hf_dom x).mp hxβ₀
+      · haveₛ⟨M', hxM'⟩ := (hf_dom x).mp hxβ₀
         exact Or.inr ⟨M', hxM'⟩
     · exact fun β hβκ => Classical.byContradiction fun hno => hne ⟨β, (specBad β).mpr ⟨hβκ, hno⟩⟩
   have hFκK : M.IsSetFunctionFromTo I F κ K := ⟨hF.1.2.1, hF.1.2.2, fun β hβ =>
@@ -178,16 +179,16 @@ theoremₛ cc_trace_club_l .. (I)
   have hLimEq : ∀ δ N, M.mem δ κ → M.IsLimitOrdinal δ → M.PairMember I δ N F →
       ∀ x, M.mem x N ↔ ∃ α M', M.mem α δ ∧ M.PairMember I α M' F ∧ M.mem x M' := by
     intro δ N hδκ hδLim hδN x
-    obtain_dep ⟨f, hf, hstep⟩ := hF.2 δ hδκ N hδN
-    obtain_dep ⟨W, specW, hWcases⟩ := (hsat f N).mp hstep
+    haveₛ⟨f, hf, hstep⟩ := hF.2 δ hδκ N hδN
+    haveₛ⟨W, specW, hWcases⟩ := (hsat f N).mp hstep
     have hWU : ∀ y, M.mem y W ↔ M.mem y X ∧ ∃ α M', M.mem α δ ∧ M.PairMember I α M' F ∧ M.mem y M' := by
       intro y
       refine (specW y).trans (and_congr_right fun hyX => ⟨fun h => h.elim
         (fun ⟨α, M', hαM', hyM'⟩ => let k := (hf.2 α M').mp hαM'; ⟨α, M', k.1, k.2, hyM'⟩)
         (fun ⟨M', hyM'⟩ => by
           have hyδ := ((hf.2 y M').mp hyM').1
-          obtain_dep ⟨β, hβδ, hyβ⟩ := hδLim.2.2 y hyδ
-          obtain_dep ⟨M'', hβM'', _, hsub⟩ := hGood β (hκ.1.transitive δ hδκ β hβδ)
+          haveₛ⟨β, hβδ, hyβ⟩ := hδLim.2.2 y hyδ
+          haveₛ⟨M'', hβM'', _, hsub⟩ := hGood β (hκ.1.transitive δ hδκ β hβδ)
           balance via []),
         fun ⟨α, M', hαδ, hαM', hyM'⟩ => Or.inl ⟨α, M', (hf.2 α M').mpr ⟨hαδ, hαM'⟩, hyM'⟩⟩)
     have hf_fn : M.IsSetFunction I f :=
@@ -198,13 +199,13 @@ theoremₛ cc_trace_club_l .. (I)
        fun ⟨M', hM'⟩ => ((hf.2 α M').mp hM').1⟩
     letₛ A := ⟪ranₛ(f)⟫
     have hAK : M.MemberSubset A K := fun M' hM' => by
-      obtain_dep ⟨α, hαM'⟩ := (hA M').mp hM'
+      haveₛ⟨α, hαM'⟩ := (hA M').mp hM'
       chaseₛ
     have hfSub : M.IsSetFunctionFromTo I f δ A := ⟨hf_fn, hf_dom, fun α hα => by
       obtainₛ M' from (hf_dom α).mp hα
       exact ⟨M', (hA M').mpr ⟨α, hM'⟩, hM'⟩⟩
     obtainₛ gA from ZFC.surjection_bound_l I hZFC hfSub (fun M' hM' => by
-      obtain_dep ⟨α, hαM'⟩ := (hA M').mp hM'
+      haveₛ⟨α, hαM'⟩ := (hA M').mp hM'
       balance [hf.2])
     obtainₛ gδ from (hκ.2 δ (hκ.1.mem hδκ)).mp hδκ
     have hAc : M.CardinalLessOrEqual I A ω := by balance [ZF.exists_compositionInjection]
@@ -212,29 +213,29 @@ theoremₛ cc_trace_club_l .. (I)
     have hAdir : ∀ M₁ M₂, M.mem M₁ A → M.mem M₂ A →
         ∃ M₃, M.mem M₃ A ∧ M.MemberSubset M₁ M₃ ∧ M.MemberSubset M₂ M₃ := by
       intro M₁ M₂ hM₁ hM₂
-      obtain_dep ⟨α₁, hα₁M₁⟩ := (hA M₁).mp hM₁
-      obtain_dep ⟨α₂, hα₂M₂⟩ := (hA M₂).mp hM₂
+      haveₛ⟨α₁, hα₁M₁⟩ := (hA M₁).mp hM₁
+      haveₛ⟨α₂, hα₂M₂⟩ := (hA M₂).mp hM₂
       have hα₁δ := ((hf.2 α₁ M₁).mp hα₁M₁).1
       have hα₂δ := ((hf.2 α₂ M₂).mp hα₂M₂).1
       rcases hδLim.1.compare_eq_l hZF.1 hα₁δ hα₂δ with rfl | h₁₂ | h₂₁
       · have hMeq := hF.1.2.1.2 α₁ M₁ M₂ ((hf.2 α₁ M₁).mp hα₁M₁).2 ((hf.2 α₁ M₂).mp hα₂M₂).2
         subst M₂
         exact ⟨M₁, hM₁, fun _ h => h, fun _ h => h⟩
-      · obtain_dep ⟨M₂', hα₂M₂', _, hsub⟩ := hGood α₂ (hκ.1.transitive δ hδκ α₂ hα₂δ)
+      · haveₛ⟨M₂', hα₂M₂', _, hsub⟩ := hGood α₂ (hκ.1.transitive δ hδκ α₂ hα₂δ)
         have hMeq := hF.1.2.1.2 α₂ M₂ M₂' ((hf.2 α₂ M₂).mp hα₂M₂).2 hα₂M₂'
         refine ⟨M₂, hM₂, fun y hy => ?_, fun _ h => h⟩
         have hyX := (hK.members M₁ (hAK M₁ hM₁)).1 y hy
         balance [hMeq]
-      · obtain_dep ⟨M₁', hα₁M₁', _, hsub⟩ := hGood α₁ (hκ.1.transitive δ hδκ α₁ hα₁δ)
+      · haveₛ⟨M₁', hα₁M₁', _, hsub⟩ := hGood α₁ (hκ.1.transitive δ hδκ α₁ hα₁δ)
         have hMeq := hF.1.2.1.2 α₁ M₁ M₁' ((hf.2 α₁ M₁).mp hα₁M₁).2 hα₁M₁'
         refine ⟨M₁, hM₁, fun _ h => h, fun y hy => ?_⟩
         have hyX := (hK.members M₂ (hAK M₂ hM₂)).1 y hy
         balance [hMeq]
     have hWUn : M.IsUnionOf W A := fun y => ⟨fun hy => by
-      obtain_dep ⟨_, α, M', hαδ, hαM', hyM'⟩ := (hWU y).mp hy
+      haveₛ⟨_, α, M', hαδ, hαM', hyM'⟩ := (hWU y).mp hy
       balance [hf.2] ,
       fun ⟨M', hM'A, hyM'⟩ => by
-      obtain_dep ⟨α, hαM'⟩ := (hA M').mp hM'A
+      haveₛ⟨α, hαM'⟩ := (hA M').mp hM'A
       obtain ⟨hαδ, hαM'F⟩ := (hf.2 α M').mp hαM'
       balance [hWU, hK.members, hAK]⟩
     have hWK : M.mem W K := by balance [ZFC.cc_club_directed_l]
@@ -252,27 +253,27 @@ theoremₛ cc_trace_club_l .. (I)
     code := closedₛ trace_bound_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρB : Env M 2 := ((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ).push F
   have hφB α γ : φB.denote ρB α γ ↔ Trace_bound_d I κ F α γ := readₛ trace_bound_sat_l I ..
-  obtain_dep ⟨G, hG, readG⟩ := zf_least_in_ordinal_l hZF φB ρB hκ.1 (fun α hακ => by
-    obtain_dep ⟨N, hNK, hαN⟩ := hFκK.2.2 α hακ
+  haveₛ⟨G, hG, readG⟩ := zf_least_in_ordinal_l hZF φB ρB hκ.1 (fun α hακ => by
+    haveₛ⟨N, hNK, hαN⟩ := hFκK.2.2 α hακ
     letₛ B := ⟪ξ ∈ N | ξ ∈ κ⟫ with specB
     letₛ gB := ⟪B ↪ N⟫ using I via (fun ξ hξ => ((specB ξ).mp hξ).1)
     obtainₛ gN from (hK.members N hNK).2
     have hBc : M.CardinalLessOrEqual I B ω := by balance [ZF.exists_compositionInjection]
-    obtain_dep ⟨b, hbκ, hb⟩ := (ZF.small_subset_bounded_l I hZF hκReg
+    haveₛ⟨b, hbκ, hb⟩ := (ZF.small_subset_bounded_l I hZF hκReg
       (fun ξ hξ => ((specB ξ).mp hξ).2) hωκ hBc).exists_bound
-    obtain_dep ⟨γ, hγκ, hbγ⟩ := hκReg.isLimitOrdinal.2.2 b hbκ
+    haveₛ⟨γ, hγκ, hbγ⟩ := hκReg.isLimitOrdinal.2.2 b hbκ
     exact ⟨γ, hγκ, (hφB α γ).mpr ⟨N, hαN, fun ξ hξN hξκ =>
       (hb ξ ((specB ξ).mpr ⟨hξN, hξκ⟩)).elim (fun heq => heq ▸ hbγ)
         (fun hξb => (hκ.1.mem hγκ).transitive b hbγ ξ hξb)⟩⟩)
-  obtain_dep ⟨C₀, hC₀, specC₀⟩ := fillₛ oc_fn_club_l via []
+  haveₛ⟨C₀, hC₀, specC₀⟩ := oc_fn_club_l via []
   refine_pack ⟨F, C₀, hFκK, hC₀, fun δ hδ => ((specC₀ δ).mp hδ).2.1, fun δ N hδ hδN α hακ => ?_⟩
-  obtain_dep ⟨hδκ, hδLim, hδcl⟩ := (specC₀ δ).mp hδ
+  haveₛ⟨hδκ, hδLim, hδcl⟩ := (specC₀ δ).mp hδ
   constructor
   · intro hαN
-    obtain_dep ⟨ξ, M', hξδ, hξM', hαM'⟩ := (fillₛ hLimEq via [α]).mp hαN
+    haveₛ⟨ξ, M', hξδ, hξM', hαM'⟩ := (fillₛ hLimEq via [α]).mp hαN
     have hξκ := hκ.1.transitive δ hδκ ξ hξδ
-    obtain_dep ⟨γ, _, hξγ⟩ := hG.2.1 ξ hξκ
-    obtain_dep ⟨N', hξN', hbound⟩ := (hφB ξ γ).mp (readG ξ γ hξγ).2.2
+    haveₛ⟨γ, _, hξγ⟩ := hG.2.1 ξ hξκ
+    haveₛ⟨N', hξN', hbound⟩ := (hφB ξ γ).mp (readG ξ γ hξγ).2.2
     have hαγ : M.mem α γ := by balance via [hF.1.2.1]
     haveₛ hγδ := hδcl via []
     exact (hκ.1.mem hδκ).transitive γ hγδ α hαγ

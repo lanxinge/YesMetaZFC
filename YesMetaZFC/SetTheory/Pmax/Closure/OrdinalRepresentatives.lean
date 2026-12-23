@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointTaskIndex
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源内全部临界长序数值代表形成一个集合 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -30,13 +31,13 @@ theoremₛ co_power_of_index_l (K : M.Models KP) {κ C j P}
       (cut t).trans (and_iff_right tc)⟩⟩)
   have covers f (sub : M.MemberSubset f C) : M.mem f W := by
     obtainₛ A, readA := ⟪n ∈ κ | ∃ t ∈ f, rd_entry0_sat_l(t, n, j)⟫ via₀ K
-    obtain_dep ⟨B,bW,code⟩ := box A ((power A).mpr fun n hn => ((readA n).mp hn).1)
+    haveₛ⟨B,bW,code⟩ := box A ((power A).mpr fun n hn => ((readA n).mp hn).1)
     have dec := (read A B).mp code
     have same : B = f := K.1.eq_of_same_members B f fun t => by
       constructor
       · intro tb
-        obtain_dep ⟨n,_,tn,nA⟩ := (dec.2 t (dec.1 t tb)).mp tb
-        obtain_dep ⟨u,uf,un⟩ := ((readA n).mp nA).2
+        haveₛ⟨n,_,tn,nA⟩ := (dec.2 t (dec.1 t tb)).mp tb
+        haveₛ⟨u,uf,un⟩ := ((readA n).mp nA).2
         balance [index.2]
       · intro tf
         chaseₛ [index] at t as ⟨n,nκ,tn⟩
@@ -50,7 +51,7 @@ theoremₛ cl_ordinal_function_space_l (K) ..
     (grid : M.IsCartesianProduct (kp_pair_l K) C κ κ)
     (index power) :
     ∃ F, ∀ f, M.mem f F ↔ Fn0_d κ κ f := by
-  obtain_dep ⟨W,pow⟩ := co_power_of_index_l K index power
+  haveₛ⟨W,pow⟩ := co_power_of_index_l K index power
   letₛ F := ⟪f ∈ W | Fn0_d(κ, κ, f)⟫ via₀ K
   refine ⟨F,fun f => (hF f).trans ⟨And.right,?_⟩⟩
   intro fn
@@ -70,10 +71,10 @@ theoremₛ co_ordinal_function_space_l {ω Ω z q} (Q : Co_pmax_condition_d Z ω
   have mem (a b : L.Domain) := smem_member_l I Q.src.1 Q.src.2 a b
   let K := Q.kpD
   have wo : M.IsOmega (e Q.w) := Eq.mpr (congrArg M.IsOmega Q.omega_eq) hw
-  obtain_dep ⟨C,j,grid,inj⟩ := co_ad_task_index_l Z K (Co_zf_core_d.separates_l Q.circle.core) e ei full
+  haveₛ⟨C,j,grid,inj⟩ := co_ad_task_index_l Z K (Co_zf_core_d.separates_l Q.circle.core) e ei full
     Q.omega wo Q.height
-  obtain_dep ⟨P,_,pow,_⟩ := Q.circle.double_power
-  obtain_dep ⟨F,read⟩ := cl_ordinal_function_space_l K ((oc_grid_read_l K.1 (KP.exists_pair K)).mp grid) inj pow
+  haveₛ⟨P,_,pow,_⟩ := Q.circle.double_power
+  haveₛ⟨F,read⟩ := cl_ordinal_function_space_l K ((oc_grid_read_l K.1 (KP.exists_pair K)).mp grid) inj pow
   have readFn (f : L.Domain) : Fn0_d Q.k Q.k f ↔ Fn0_d Q.k.val Q.k.val f.val := by
     transferₛ via Q.src
   refine ⟨F.val,F.property,fun f => ⟨?_,?_⟩⟩

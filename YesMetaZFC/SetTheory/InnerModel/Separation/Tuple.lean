@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Hull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限基上的正元数真值表
 
@@ -24,8 +25,8 @@ theoremₛ rt_tuple_inj_l {n} {e f : Fin (n + 1) → M.Domain} {p : M.Domain}
     subst i
     exact he.symm.trans hf
   | succ n ih =>
-    obtain_dep ⟨q, hq, he⟩ := he
-    obtain_dep ⟨r, hr, hf⟩ := hf
+    haveₛ⟨q, hq, he⟩ := he
+    haveₛ⟨r, hr, hf⟩ := hf
     obtain ⟨h0, hqr⟩ := kpair_injective_l M hq hr; subst r
     exact funext (Fin.cases h0 (congrFun (ih he hf)))
 
@@ -34,8 +35,8 @@ theoremₛ rt_tuple_unique_l (hE : Extensional M) {n} {e : Fin (n + 1) → M.Dom
   induction n generalizing p q with
   | zero => exact hp.trans hq.symm
   | succ n ih =>
-    obtain_dep ⟨r, hr, hp⟩ := hp
-    obtain_dep ⟨s, hs, hq⟩ := hq
+    haveₛ⟨r, hr, hp⟩ := hp
+    haveₛ⟨s, hs, hq⟩ := hq
     have he := ih hp hq; subst s
     balance [kpair_unique_l]
 
@@ -80,12 +81,12 @@ theoremₛ rt_power_l (hKP) {C U} (hC) (hU : M.mem U C) (n : Nat) :
     refine ⟨U, hU, fun p => ?_⟩
     exact ⟨fun hp => ⟨fun _ => ⟨p, hp⟩, rfl, trivial⟩, fun ⟨e, he, _⟩ => he ▸ (e 0).property⟩
   | succ n ih =>
-    obtain_dep ⟨S, hSC, hS⟩ := ih
-    obtain_dep ⟨R, hRC, hR⟩ := hC.exists_l hKP .prod hU hSC hU
+    haveₛ⟨S, hSC, hS⟩ := ih
+    haveₛ⟨R, hRC, hR⟩ := hC.exists_l hKP .prod hU hSC hU
     refine ⟨R, hRC, fun p => (hR p).trans ?_⟩
     constructor
     · rintro ⟨a, q, ha, hq, hp⟩
-      obtain_dep ⟨e, he, _⟩ := (hS q).mp hq
+      haveₛ⟨e, he, _⟩ := (hS q).mp hq
       let f : Rt_env U (n + 1) := Fin.cases ⟨a, ha⟩ e
       exact ⟨f, ⟨q, hp, he⟩, trivial⟩
     · rintro ⟨e, ⟨q, hp, hq⟩, _⟩
@@ -94,24 +95,24 @@ theoremₛ rt_power_l (hKP) {C U} (hC) (hU : M.mem U C) (n : Nat) :
 theoremₛ rt_neg_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U n → Prop}
     (hC hU) (hRC : M.mem R C) (hR : Rt_table_d U P R) :
     ∃ S, M.mem S C ∧ Rt_table_d U (fun e => ¬ P e) S := by
-  obtain_dep ⟨D, hDC, hD⟩ := rt_power_l hKP hC hU n
-  obtain_dep ⟨S, hSC, hS⟩ := hC.exists_l hKP .diff hDC hRC hU
+  haveₛ⟨D, hDC, hD⟩ := rt_power_l hKP hC hU n
+  haveₛ⟨S, hSC, hS⟩ := hC.exists_l hKP .diff hDC hRC hU
   refine ⟨S, hSC, fun p => (hS p).trans ?_⟩
   constructor
   · rintro ⟨hp, hn⟩
-    obtain_dep ⟨e, he, _⟩ := (hD p).mp hp
+    haveₛ⟨e, he, _⟩ := (hD p).mp hp
     exact ⟨e, he, fun h => hn ((hR p).mpr ⟨e, he, h⟩)⟩
   · rintro ⟨e, he, hn⟩
     refine ⟨(hD p).mpr ⟨e, he, trivial⟩, fun hp => ?_⟩
-    obtain_dep ⟨f, hf, hp⟩ := (hR p).mp hp
+    haveₛ⟨f, hf, hp⟩ := (hR p).mp hp
     exact hn (rt_env_inj_l hf he ▸ hp)
 
 theoremₛ rt_and_l (hKP) {C U R S} {n} {P Q}
     (hC hRC) (hSC : M.mem S C)
     (hR) (hS : Rt_table_d U Q S) :
     ∃ T, M.mem T C ∧ Rt_table_d U (fun e => P e ∧ Q e) T := by
-  obtain_dep ⟨D, hDC, hD⟩ := hC.exists_l hKP .diff hRC hSC hRC
-  obtain_dep ⟨T, hTC, hT⟩ := hC.exists_l hKP .diff hRC hDC hRC
+  haveₛ⟨D, hDC, hD⟩ := hC.exists_l hKP .diff hRC hSC hRC
+  haveₛ⟨T, hTC, hT⟩ := hC.exists_l hKP .diff hRC hDC hRC
   classical
   have ht p : M.mem p T ↔ M.mem p R ∧ M.mem p S := by
     rw [hT p]; change (M.mem p R ∧ ¬ M.mem p D) ↔ _
@@ -121,19 +122,19 @@ theoremₛ rt_and_l (hKP) {C U R S} {n} {P Q}
   refine ⟨T, hTC, fun p => (ht p).trans ?_⟩
   constructor
   · rintro ⟨hp, hq⟩
-    obtain_dep ⟨e, he, hp⟩ := (hR p).mp hp
-    obtain_dep ⟨f, hf, hq⟩ := (hS p).mp hq
+    haveₛ⟨e, he, hp⟩ := (hR p).mp hp
+    haveₛ⟨f, hf, hq⟩ := (hS p).mp hq
     exact ⟨e, he, hp, rt_env_inj_l hf he ▸ hq⟩
   · exact fun ⟨e, he, hp, hq⟩ => ⟨(hR p).mpr ⟨e, he, hp⟩, (hS p).mpr ⟨e, he, hq⟩⟩
 
 theoremₛ rt_exists_l (hKP) {C U R : M.Domain} {n} {P : Rt_env U (n + 1) → Prop}
     (hC hRC) (hR : Rt_table_d U P R) :
     ∃ S, M.mem S C ∧ Rt_table_d U (fun e => ∃ x, P (Fin.cases x e)) S := by
-  obtain_dep ⟨S, hSC, hS⟩ := hC.exists_l hKP .range hRC hRC hRC
+  haveₛ⟨S, hSC, hS⟩ := hC.exists_l hKP .range hRC hRC hRC
   refine ⟨S, hSC, fun p => (hS p).trans ?_⟩
   constructor
   · rintro ⟨a, q, hq, hqR⟩
-    obtain_dep ⟨e, ⟨r, hr, he⟩, hp⟩ := (hR q).mp hqR
+    haveₛ⟨e, ⟨r, hr, he⟩, hp⟩ := (hR q).mp hqR
     obtain ⟨_, hpr⟩ := kpair_injective_l M hq hr; subst r
     refine ⟨fun i => e i.succ, he, e 0, ?_⟩
     have heq : Fin.cases (e 0) (fun i => e i.succ) = e := by rowₛ

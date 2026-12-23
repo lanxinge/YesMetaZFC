@@ -48,13 +48,12 @@ theoremₛ Eg_hull_d.tables_l (dc : Dc_d I ω) (cf : ¬ M.IsCofinality I ω b)
     ∃ D B R S f D' B' R' S' f',
       Ew_tables_d ω V X A W Y Q π D B R S f D' B' R' S' f' ∧
       ∀ u y, Rd_entry_d u y g → ∃ a, Rd_entry_d a y f' := by
-  obtain_dep ⟨wv,D,f,D',f',dv,fx,fn,dd,ff,cover⟩ :=
-    (fillₛ hull.bounded_names_l via [])
+  haveₛ⟨wv,D,f,D',f',dv,fx,fn,dd,ff,cover⟩ := hull.bounded_names_l via []
   have inc := ja_value_mono_l K cut.above lv cut.level
-  obtain_dep ⟨B,R,S,bv,rr,sv,data⟩ := fillₛ cut.diagram_l via []
-  obtain_dep ⟨B',_,bb⟩ := map.inject.1.2.2 B (inc _ bv)
-  obtain_dep ⟨R',_,move⟩ := map.inject.1.2.2 R (inc _ rr)
-  obtain_dep ⟨S',_,ss⟩ := map.inject.1.2.2 S (inc _ sv)
+  haveₛ⟨B,R,S,bv,rr,sv,data⟩ := cut.diagram_l via []
+  haveₛ⟨B',_,bb⟩ := map.inject.1.2.2 B (inc _ bv)
+  haveₛ⟨R',_,move⟩ := map.inject.1.2.2 R (inc _ rr)
+  haveₛ⟨S',_,ss⟩ := map.inject.1.2.2 S (inc _ sv)
   have high := data.image_l Z hw cut.ordinal cut.level acc ty map fin co ends (inc _ wv) dd bb move ss ff
   exact ⟨D,B,R,S,f,D',B',R',S',f',⟨same _ dv _ dd,same _ bv _ bb,
     same _ rr _ move,same _ sv _ ss,data,high⟩,cover⟩

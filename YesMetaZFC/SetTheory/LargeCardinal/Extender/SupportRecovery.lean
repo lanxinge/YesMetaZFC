@@ -27,35 +27,39 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (ty : M.TransitiveSet Y) (hull : Eg_hull_d ω X j d ζ Y)
 include hw ob lx map dz ty hull
 
-theoremₛ Ew_raw_d.recover_l (base : Ew_source_d k ω d ζ X F)
-    (trace : Eg_trace_d ω d ζ X j F) (raw : Ew_raw_d ω d ζ X F G R) :
+omit dz in
+/-- 支撑只需包含在 d 的像内，指定的目标由这些支撑生成即可。 -/
+theoremₛ Ew_raw_d.recover_l (dd : Rd_entry_d d δ j) (sub : M.MemberSubset ζ δ)
+    (base : Ew_source_d k ω d ζ X F)
+    (trace : Eg_trace_d ω d ζ X j F) (raw : Ew_raw_d ω d ζ X X F G R) :
     ∃ J, Wc_map_d G R Y J ∧ Ew_diag_d d ζ J j ∧
       ∀ p x, Rd_entry_d p x J ↔ Eg_denote_d ω X j d ζ X p x := by
-  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
+  haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dd]
   have inside p x (val : Eg_denote_d ω X j d ζ X p x) : M.mem x Y := by
-    obtain_dep ⟨n,a,f,_,⟨nw,inj,fx,fn⟩,hit⟩ := val
+    haveₛ⟨n,a,f,_,⟨nw,inj,fx,fn⟩,hit⟩ := val
     exact (hull.read x).mpr ⟨n,nw,a,inj,f,fx,fn,hit⟩
   have cover x (xy : M.mem x Y) : ∃ p, Eg_denote_d ω X j d ζ X p x := by
-    obtain_dep ⟨n,nw,a,inj,f,fx,fn,hit⟩ := (hull.read x).mp xy
-    obtain_dep ⟨p,tag⟩ := pc_triple_exists_l k n a f
+    haveₛ⟨n,nw,a,inj,f,fx,fn,hit⟩ := (hull.read x).mp xy
+    haveₛ⟨p,tag⟩ := pc_triple_exists_l k n a f
     exact ⟨p,n,a,f,tag,⟨nw,inj,fx,fn⟩,hit⟩
-  obtain_dep ⟨J,col,read⟩ := fillₛ raw.present_l via []
+  haveₛ⟨J,col,read⟩ := raw.present_l via []
   refine ⟨J,col,?_,read⟩
   intro x y xy
-  obtain_dep ⟨p,⟨n,a,f,tag,name⟩,px⟩ := src.constant_l Z hw ζ (map.inject.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨u,_,fu⟩ := map.inject.1.2.2 f name.2.2.1
+  haveₛ⟨p,⟨n,a,f,tag,name⟩,px⟩ := src.constant_l Z hw ζ (map.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨u,_,fu⟩ := map.inject.1.2.2 f name.2.2.1
   exact ⟨p,(read _ _).mpr ⟨n,a,f,tag,name,u,fu,
-    px.image_l Z hw src base.nonempty map dz tag name.1 name.2.1 fu xy name.2.1.1⟩,px⟩
+    px.image_l Z hw src base.nonempty map dd tag name.1 name.2.1 fu xy (name.2.1.1.mono_target_l sub)⟩,px⟩
 
 theoremₛ Eg_hull_d.recover_l (ne : ∃ x, M.mem x d) :
     ∃ S F G R J, Fseq_space_d I ω ζ S ∧ Es_family_d I j d ζ S F ∧
-      Ew_source_d k ω d ζ X F ∧ Ew_raw_d ω d ζ X F G R ∧
+      Ew_source_d k ω d ζ X F ∧ Ew_raw_d ω d ζ X X F G R ∧
       Wc_map_d G R Y J ∧ Ew_diag_d d ζ J j ∧
       ∀ p x, Rd_entry_d p x J ↔ Eg_denote_d ω X j d ζ X p x := by
-  obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
-  obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq j d
-  haveₛ base := fam.direct_l via []
-  obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X F
-  balance via [(fillₛ raw.recover_l via [fam.trace_l Z seq X])]
+  haveₛ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
+  haveₛ⟨F,fam⟩ := es_family_exists_l I Z hw seq j d
+  have base := fam.direct_l Z hw ob lx ne map dz seq (fun _ h => h)
+  haveₛ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X X F
+  haveₛ⟨J,proof⟩ := raw.recover_l Z hw ob lx map ty hull dz (fun _ h => h) base (fam.trace_l Z seq X)
+  exact ⟨S,F,G,R,J,seq,fam,base,raw,proof⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

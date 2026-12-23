@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGeneratedEnumeration
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalBound
 import YesMetaZFC.SetTheory.Card.Cofinality.Countable
 import YesMetaZFC.SetTheory.CountableSelection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 后继共尾度为 ω 时的可数族层内枚举
 
@@ -27,7 +28,7 @@ theoremₛ ja_complete_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (dx : M.mem d X) (hx : M.mem h X) (part : M.IsSetFunction I h) :
     ∃ f, M.mem f X ∧ Ra_complete_d d X h f := by
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨T,xt,tr,ht⟩ := ja_transitive_enclosure_l Z lx hx
+  haveₛ⟨T,xt,tr,ht⟩ := ja_transitive_enclosure_l Z lx hx
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ set! (x u z R) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = u⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
@@ -36,14 +37,14 @@ theoremₛ ja_complete_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
-  obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx dx xt φ η (by rowₛ) (by
+  haveₛ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx dx xt φ η (by rowₛ) (by
     intro i _
     by_cases hit : ∃ y, Rd_entry_d i y h
-    · obtain_dep ⟨y,iy⟩ := hit
+    · haveₛ⟨y,iy⟩ := hit
       exact ⟨y,(rd_entry_transitive_l tr ht iy).2,(sat y i).mpr (fun z _ iz => part.2 _ _ _ iz iy)⟩
     · exact ⟨h,ht,(sat h i).mpr (fun z _ iz => (hit ⟨z,iz⟩).elim)⟩)
   refine ⟨f,fx,fn.mono_target_l (tx _ xt),fun i id' x _ ix => ?_⟩
-  obtain_dep ⟨y,_,iy⟩ := fn.2.1 i id'
+  haveₛ⟨y,_,iy⟩ := fn.2.1 i id'
   exact ((sat y i).mp (read _ _ iy) x (rd_entry_transitive_l tr ht ix).2 ix).symm ▸ iy
 
 structure Ra_countable_cover_d (l : M.Models KP) (ω d X T : M.Domain) : Prop where
@@ -59,32 +60,32 @@ include hw ld lb lv ht db num cut
 theoremₛ Ra_generated_d.countable_cover_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
     (dc : Dc_d I ω) (cf : M.IsCofinality I ω b) :
     ∃ T, Ra_countable_cover_d k ω d X T := by
-  obtain_dep ⟨B,chain,all⟩ := fillₛ gen.enumeration_l via []
-  obtain_dep ⟨U,co,small⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
+  haveₛ⟨B,chain,all⟩ := gen.enumeration_l via []
+  haveₛ⟨U,co,small⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
   have dx := (fillₛ cut.agree_l via []).sub d ((ht d).mp db).1
   obtainₛ D,add := ⟪U ∪ X⟫
   obtainₛ R,rel,read := ⟪u,f ∈ D | ∃ h ∈ B, Ra_complete_d(d,X,h,f) ∧
     ∃ i ∈ d, ∃ z ∈ b, rd_entry0_sat_l(i,z,h) ∧ u ∈ z⟫ using I
-  obtain_dep ⟨J,fj,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := X) (R := R) (by
+  haveₛ⟨J,fj,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := X) (R := R) (by
     intro u hu
-    obtain_dep ⟨h,hb,good⟩ := chain.cofinal u (co.2.1 u hu)
+    haveₛ⟨h,hb,good⟩ := chain.cofinal u (co.2.1 u hu)
     obtain ⟨hx,part⟩ := chain.graph h hb
-    obtain_dep ⟨f,fx,comp⟩ := ja_complete_l Z cut.ordinal cut.level dx hx part
+    haveₛ⟨f,fx,comp⟩ := ja_complete_l Z cut.ordinal cut.level dx hx part
     exact ⟨f,fx,(read u f).mpr ⟨(add u).mpr (.inl hu),(add f).mpr (.inr fx),h,hb,comp,good⟩⟩)
   obtainₛ T,ran := ⟪ranₛ(J)⟫ via (fn0_function_l k fj)
   haveₛ size := ZF.range_size_l via [hw.isOrdinal k, fn0_function_l k fj]
   refine ⟨T,size,?_,?_⟩
   · intro f ft
-    obtain_dep ⟨u,uf⟩ := (ran f).mp ft
-    obtain_dep ⟨_,_,_,_,comp,_⟩ := (read u f).mp (pick u f uf)
+    haveₛ⟨u,uf⟩ := (ran f).mp ft
+    haveₛ⟨_,_,_,_,comp,_⟩ := (read u f).mp (pick u f uf)
     balance [fj.bound_l, comp.1]
   · intro x xx
-    obtain_dep ⟨h,hb,i,id',ix⟩ := all x xx
+    haveₛ⟨h,hb,i,id',ix⟩ := all x xx
     obtain ⟨hx,part⟩ := chain.graph h hb
-    obtain_dep ⟨v,vb,bd⟩ := fillₛ cut.bounded_l via [lb.1]
-    obtain_dep ⟨u,hu,vu⟩ := (co.2.2 v).mp vb
-    obtain_dep ⟨f,_,uf⟩ := fj.2.1 u hu
-    obtain_dep ⟨_,_,g,gb,comp,t,td,z,zb,tz,uz⟩ := (read u f).mp (pick u f uf)
+    haveₛ⟨v,vb,bd⟩ := cut.bounded_l via [lb.1]
+    haveₛ⟨u,hu,vu⟩ := (co.2.2 v).mp vb
+    haveₛ⟨f,_,uf⟩ := fj.2.1 u hu
+    haveₛ⟨_,_,g,gb,comp,t,td,z,zb,tz,uz⟩ := (read u f).mp (pick u f uf)
     have sub := (chain.compare h g hb gb).resolve_right (by
       intro gh
       have zv := bd t z td zb (tz.imp fun _ a => ⟨a.1,gh _ a.2⟩)

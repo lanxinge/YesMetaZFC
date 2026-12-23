@@ -38,23 +38,23 @@ theoremₛ mh_iteration_l {ω κ U S P} (hω : M.IsOmega ω) (hκ : M.IsOrdinal 
       ∀ n F, Rd_entry_d n F Q → Mh_table_d I n P U F := by
   have hKP := ZF.modelsKP hZF
   letₛ D := ⟪ω × (P ⟶ U as V)⟫ using I
-  obtain_dep ⟨z, hz, _⟩ := hω.1.1
+  haveₛ⟨z, hz, _⟩ := hω.1.1
   -- 全部旧表上的规范后继均有唯一实际图，故可一次收集为状态函数。
   let I₀ := I
   obtainₛ (point) K, hK, edges := ⟪p ∈ D ↦ G ∈ V | Mh_step_d(κ, U, S, P, z, p, G)⟫ using I₀
   case value =>
     intro p hp
-    obtain_dep ⟨n, _, F, hFV, code⟩ := (hD p).mp hp
+    haveₛ⟨n, _, F, hFV, code⟩ := (hD p).mp hp
     have ff := fn0_of_function_l hKP ((hV F).mp hFV)
     obtainₛ G from mh_next_exists_l I hZF hκ hU normal hP ff z n
     refine ⟨G, (hV G).mpr (fn0_function_l hKP hG.1), ⟨n, F, code, hG⟩, ?_⟩
     intro H hH
-    obtain_dep ⟨j, J, codeH, step⟩ := hH
+    haveₛ⟨j, J, codeH, step⟩ := hH
     obtain ⟨rfl, rfl⟩ := (I).injective code codeH
     balance [mh_next_unique_l, hZF.1]
   -- 初始表为常值 κ；零元列只有空列，故任一合法表都齐化零元着色。
   obtainₛ F₀, hF₀, _ := ⟪P ↦ κ⟫ using I via hU.1.2.1
-  obtain_dep ⟨Q, hQ, first, next⟩ := fillₛ ZF.indexed_iteration_l via [(hV F₀).mpr hF₀]
+  haveₛ⟨Q, hQ, first, next⟩ := ZF.indexed_iteration_l via [(hV F₀).mpr hF₀]
   have tables : ∀ n, M.mem n ω → ∀ F, Rd_entry_d n F Q → Mh_table_d I n P U F := by
     apply hω.induction (fun n => ∀ F, Rd_entry_d n F Q → Mh_table_d I n P U F)
     · letₛ B := ⟪n ∈ ω | ∀ y, rd_entry0_sat_l(n, y, Q) → Mh_table_d(n, P, U, y)⟫ using I
@@ -65,9 +65,9 @@ theoremₛ mh_iteration_l {ω κ U S P} (hω : M.IsOmega ω) (hκ : M.IsOrdinal 
       balance [mh_table_zero_l, fn0_of_function_l, hZF.1]
     · intro n hn ih m hmn G hmG
       chaseₛ [hQ] at n as ⟨F, _, hnF⟩
-      obtain_dep ⟨p, code, hpG⟩ := next n m F G hmn hnF hmG
-      obtain_dep ⟨i, E, code', step⟩ := ((edges p G).mp hpG).2
-      obtain_dep ⟨ei, eE⟩ := (I).injective code code'
+      haveₛ⟨p, code, hpG⟩ := next n m F G hmn hnF hmG
+      haveₛ⟨i, E, code', step⟩ := ((edges p G).mp hpG).2
+      haveₛ⟨ei, eE⟩ := (I).injective code code'
       subst i E
       balance [mh_next_hom_l, ih, hU.1]
   exact ⟨V, Q, hV, fn0_of_function_l hKP hQ,

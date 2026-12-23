@@ -54,7 +54,7 @@ theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega 
   let q : L.Domain := ⟨B,bH⟩
   let r : L.Domain := ⟨b,tr B bH b bB⟩
   have ground x (xH : M.mem x H) : E.mem (e x) Y := by
-    obtain_dep ⟨t,_,ck,_⟩ := co_slice_check_l CM hw lim wχ hH src (B := q) (b := r) bB ⟨x,xH⟩
+    haveₛ⟨t,_,ck,_⟩ := co_slice_check_l CM hw lim wχ hH src (B := q) (b := r) bB ⟨x,xH⟩
     exact (get _).mpr ⟨t.val,t.property,ev x t.val ck⟩
   let k : F.Domain → E.Domain := Subtype.val
   have ki : Function.Injective k := fun _ _ h => Subtype.ext h
@@ -64,7 +64,7 @@ theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega 
     ha ▸ oc_club_transfer_l k ki kf a D
   have em {x y} : E.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei ef
   have hE := preserves_zf_l O Z g
-  obtain_dep ⟨omegaE,actual,stationary⟩ := preserved
+  haveₛ⟨omegaE,actual,stationary⟩ := preserved
   refine ⟨rt_omega_l trY ny hE.1 w (hw'.symm ▸ omegaE),?_⟩
   constructor
   · let ρ : Env F 2 := envₛ[a, w]
@@ -79,8 +79,8 @@ theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega 
     rw [ha,hw']
     have ox' := (rt_ordinal_iff_l trY ny (ZF.modelsKP hE) x).mp ox
     refine ⟨fun xa => ?_,fun ⟨f,ff⟩ => (actual.2 x.val ox').mpr ⟨f.val,ff⟩⟩
-    obtain_dep ⟨α,ακ,eq⟩ := (ef κ x.val).mp xa
-    obtain_dep ⟨f,ff⟩ := (hκ.2 α (hκ.1.mem ακ)).mp ακ
+    haveₛ⟨α,ακ,eq⟩ := (ef κ x.val).mp xa
+    haveₛ⟨f,ff⟩ := (hκ.2 α (hκ.1.mem ακ)).mp ακ
     obtainₛ T, prod := ⟪α × ω⟫ using I
     have tH := ZF.h_product_limit_l Z hw lim wχ hH (tr κ kH α ακ) wH prod
     have fH := ZF.h_subsets_l I Z lim hH tH f (fun u hu => (prod u).mpr ((fn0_of_function_l (ZF.modelsKP Z) ff.1).1 u hu))
@@ -88,18 +88,18 @@ theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega 
       (hEM := Z.1) (hPM := KP.exists_pair (ZF.modelsKP Z)) ff⟩
   intro X hX
   have xp : E.mem X.val (e P) := hp ▸ hX
-  obtain_dep ⟨A,AP,ax⟩ := (ef P X.val).mp xp
+  haveₛ⟨A,AP,ax⟩ := (ef P X.val).mp xp
   have sub := (power A).mp AP
   have old : F.mem X j ↔ M.mem A J := (show E.mem X.val j.val ↔ M.mem A J by rw [← ax,hj]; exact em)
   rw [old]
   constructor
   · intro AJ st
-    obtain_dep ⟨_,D,d,dis⟩ := (ns A).mp AJ
+    haveₛ⟨_,D,d,dis⟩ := (ns A).mp AJ
     have dH := ZF.h_subsets_l I Z lim hH kH D d.1.1
     let C : F.Domain := ⟨e D,ground D dH⟩
     have cC := (club C).mp (oc_image_club_l e ei ef d)
-    obtain_dep ⟨x,xX,xC⟩ := st.2 C cC
-    obtain_dep ⟨α,αA,eq⟩ := (ef A x.val).mp (ax.symm ▸ xX)
+    haveₛ⟨x,xX,xC⟩ := st.2 C cC
+    haveₛ⟨α,αA,eq⟩ := (ef A x.val).mp (ax.symm ▸ xX)
     exact dis α αA (em.mp (eq.symm ▸ xC))
   · intro no
     apply Classical.byContradiction
@@ -107,7 +107,7 @@ theoremₛ co_slice_preservation_l {ω κ χ H c S B R z b P J} (hw : M.IsOmega 
     have st := stationary A ((ns_pos_iff_stationary_l ns A).mp ⟨sub,AJ⟩)
     apply no
     refine ⟨fun x hx => (show E.mem x.val a.val from ha.symm ▸ st.1 x.val (ax.symm ▸ hx)),fun C hc => ?_⟩
-    obtain_dep ⟨x,hx,hc⟩ := st.2 C.val ((club C).mpr hc)
+    haveₛ⟨x,hx,hc⟩ := st.2 C.val ((club C).mpr hc)
     have xX : E.mem x X.val := ax ▸ hx
     exact ⟨⟨x,trY X.val X.property x xX⟩,xX,hc⟩
 
@@ -176,7 +176,7 @@ theoremₛ co_cut_order_preserves_l {ω κ Q R z b} (hw : M.IsOmega ω)
       (forces_env_l Z.1 _ (preord_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _).mp pre
     have hccc : Forces_d M B R₀ z₀ (ccc_exists_m (.bound 0) (.bound 1)) (ord_env_l M A T) b₀ :=
       (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (by rowₛ) _).mp ccc
-    obtain_dep ⟨wE,kE,stat⟩ := fillₛ oc_two_step_preservation_l via []
+    haveₛ⟨wE,kE,stat⟩ := oc_two_step_preservation_l via []
     exact ⟨wE,kE,fun X => (stat X).mpr⟩
 
 /-- 在原正则遗传片段内，任意非零条件力迫旧 NS 迹和第一不可数序数保持。
@@ -194,7 +194,7 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
     ∃ s : Fin 4 → L.Domain, (∀ i, Check_d L b (v i) (s i)) ∧
       Forces_d L Q R z co_prepared_cut_m ⟨s,fun _ => Q⟩ b := by
   let L := smdl_structure_l I (R := S) src.1.2.1
-  obtain_dep ⟨s,checks⟩ := Classical.axiomOfChoice (fun i =>
+  haveₛ⟨s,checks⟩ := Classical.axiomOfChoice (fun i =>
     co_slice_check_l CM hw reg.isLimitOrdinal wχ hH src bQ (v i))
   obtainₛ μ from ng_name_exists_l M Z Q.val H
   let ρ : Env M 15 := ⟨fun i => [(v 1).val,(v 0).val,χ,H,(v 2).val,(v 3).val,Q.val,R.val,z.val,b.val,
@@ -212,12 +212,12 @@ theoremₛ co_preparation_cut_force_l {χ H c S} (reg : M.IsRegularCardinal I χ
       (hξ : ∀ i, Qval_d N (η.bound 6) (η.bound 7) (η.bound 8) U ((f i).eval η) (ξ.bound i)) :
       Formula.satisfies ξ φ := by
     let Iₙ := kp_pair_l (ZF.modelsKP ZN)
-    obtain_dep ⟨w,k,r,wχ,H,wH,kH,qH,pow,ns,pr,hμ,cκ,cω,cP,cJ,nκ,nω,nP,nJ⟩ :=
+    haveₛ⟨w,k,r,wχ,H,wH,kH,qH,pow,ns,pr,hμ,cκ,cω,cP,cJ,nκ,nω,nP,nJ⟩ :=
       (co_cut_data_sat_l Iₙ CN.1 η t).mp premise
-    obtain_dep ⟨c₀,S₀,s₀⟩ := smdl_membership_l Iₙ ZN ⟨η.bound 1,kH⟩
+    haveₛ⟨c₀,S₀,s₀⟩ := smdl_membership_l Iₙ ZN ⟨η.bound 1,kH⟩
     let E := extension_l N ZN (η.bound 6) (η.bound 7) (η.bound 8) U
     let Y := ξ.bound 0
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bu
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bu
     have get := ng_value_l O ZN g hμ (hξ 0)
     have xκ : ξ.bound 1 = e (η.bound 1) := qval_unique_l (hξ 1) (ev _ _ cκ)
     have xω : ξ.bound 2 = e (η.bound 0) := qval_unique_l (hξ 2) (ev _ _ cω)

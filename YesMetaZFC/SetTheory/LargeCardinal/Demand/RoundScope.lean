@@ -20,6 +20,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Reflection
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.SetTheory.LargeCardinal.Types.PoolRead
 import YesMetaZFC.SetTheory.CumulativeRelativeRestriction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一次任意排列实现的双图恢复句子
 
@@ -198,10 +199,10 @@ theoremₛ Tg_low_d.demand_elastic_l
       (∀ i x, M.mem i q → (Rd_entry_d i x r' ↔ Rd_entry_d i x r)) ∧
       (∀ x, Rd_entry_d n x r' ↔ Rd_entry_d q x r) := by
   have woodin := hd
-  obtain_dep ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
+  haveₛ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
   have eqω := hw₀.eq_l hZF.1 hw
   subst ω₀
-  obtain_dep ⟨hδν,Z,rank,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
+  haveₛ⟨hδν,Z,rank,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
   have oν := v_ordinal_l I rank
   have hwν := oν.transitive δ hδν ω hwδ
   have above : M.MemberSubset ω ν := oν.transitive ω hwν
@@ -212,10 +213,10 @@ theoremₛ Tg_low_d.demand_elastic_l
     (fun eq => eq.symm ▸ hdω) (hw.transitive (ZF.modelsKP hZF) d hdω k)
   have heq := (hw.members_areOrdinals (ZF.modelsKP hZF) q hq).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨d,sq.predecessor_mem⟩ empty
-  obtain_dep ⟨ν₁,oν₁,first⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν
-  obtain_dep ⟨ν₂,oν₂,second⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν₁
+  haveₛ⟨ν₁,oν₁,first⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν
+  haveₛ⟨ν₂,oν₂,second⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) oν₁
   have hνν₂ := oν₂.transitive ν₁ second.predecessor_mem ν first.predecessor_mem
-  obtain_dep ⟨ω',_,Z₂,ν₃,W,_,_,c',R',hw',_,rank₂,third,rank₃,_,model,all⟩ :=
+  haveₛ⟨ω',_,Z₂,ν₃,W,_,_,c',R',hw',_,rank₂,third,rank₃,_,model,all⟩ :=
     woodin_elastic_l hZFC hd oν₂ (oν₂.transitive ν hνν₂ δ hδν)
   have eqω := hw'.eq_l hZF.1 hw
   subst ω'
@@ -240,14 +241,14 @@ theoremₛ Tg_low_d.demand_elastic_l
       balance [groups.1]
     · intro x
       balance [groups.2]
-  obtain_dep ⟨pending,hp,pair⟩ := alphabet.pending_pair_two_l hZF rank hS above hk chosen first second rank₂
-  obtain_dep ⟨l,m,r',record,kept⟩ := fillₛ td_record_append_l .. hw empty hq add sq
+  haveₛ⟨pending,hp,pair⟩ := alphabet.pending_pair_two_l hZF rank hS above hk chosen first second rank₂
+  haveₛ⟨l,m,r',record,kept⟩ := td_record_append_l .. hw empty hq add sq
     (fn0_of_function_l (ZF.modelsKP hZF) small) ((same e S heq).mpr root) groups₀ hp
     (ZF.v_ordinal_mem_l I hZF rank₂ hνν₂)
   have el := record.pending_end.eq hZF.1 sn
   subst l
   -- 调用的是完整元组的弹性工厂，返回的 upper w 本身满足 Ee_elastic。
-  obtain_dep ⟨τ,_,_,B,V,D,queries,_,w,high,hτ,_,_,language,_,full,_,elastic⟩ :=
+  haveₛ⟨τ,_,_,B,V,D,queries,_,w,high,hτ,_,_,language,_,full,_,elastic⟩ :=
     all m r' record.finite record.tuple χ hχ
   have record' : Td_record_d I ω e k W S a b pending ν d q n m r' :=
     ⟨record.twice,record.labels_end,record.pending_end,record.height_end,record.finite,full.tuple,
@@ -296,13 +297,12 @@ theoremₛ Tg_low_d.demand_renew_l
       Tx_exceeds_d hZF ω δ κ q U E v τ m V D w ∧
       Ee_one_step_d hZF ω κ δ q v τ m w b₀ σ z₀ := by
   have woodin := hd
-  obtain_dep ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
+  haveₛ⟨ω₀,_,hw₀,hwδ,regular,_⟩ := woodin
   have ew := hw₀.eq_l hZF.1 hw
   subst ω₀
   have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
-  obtain_dep ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
-  obtain_dep ⟨γ,W,F,μ,hγ,hW,hwW,hδW,hSW,pool,pair⟩ :=
-    low.band_l hZF hw empty heω regular.isLimitOrdinal.1 hwδ
+  haveₛ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF regular.isLimitOrdinal.1
+  haveₛ⟨γ,W,F,μ,hγ,hW,hwW,hδW,hSW,pool,pair⟩ := low.band_l hZF hw empty heω regular.isLimitOrdinal.1 hwδ
   have labels := node.aux_labels_rank_l hZF hW hSW
   have values i x (hi : M.mem i q) (point : Rd_entry_d i x r) : M.mem x W ∧ x ≠ ν := by
     by_cases eq : i = e
@@ -311,34 +311,34 @@ theoremₛ Tg_low_d.demand_renew_l
       exact ⟨hSW,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) ν
         (ZF.v_ordinal_height_l hZF hZ pair.1 (eq ▸ hS))⟩
     · rcases (groups.cover_l x).mpr ⟨i,hi,eq,point⟩ with ha | hb
-      · obtain_dep ⟨j,y,cp⟩ := node.2.1.1.1 x ha
+      · haveₛ⟨j,y,cp⟩ := node.2.1.1.1 x ha
         exact ⟨labels.1 x ha,fun eq => cp.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF))
           (eq.symm ▸ pair.1.transitive)⟩
-      · obtain_dep ⟨j,y,cp⟩ := node.2.2.1.1.1 x hb
+      · haveₛ⟨j,y,cp⟩ := node.2.2.1.1.1 x hb
         exact ⟨labels.2 x hb,fun eq => cp.not_transitive_l M (KP.mem_irrefl_d (ZF.modelsKP hZF))
           (eq.symm ▸ pair.1.transitive)⟩
-  obtain_dep ⟨α',A',c'',R',s',highsucc,hA',upper,pretype,kept⟩ := pair.raise_prefix_l hZF hw empty heω
+  haveₛ⟨α',A',c'',R',s',highsucc,hA',upper,pretype,kept⟩ := pair.raise_prefix_l hZF hw empty heω
     regular.isLimitOrdinal hwδ hγ hW hδW pool hκδ language.rank language.constants language.pool
     sn height rank model type drop last values
-  obtain_dep ⟨ξ,hξ,χξ,κξ⟩ : ∃ ξ, M.mem ξ δ ∧ (χ = ξ ∨ M.mem χ ξ) ∧ (κ = ξ ∨ M.mem κ ξ) := by
+  obtain ⟨ξ,hξ,χξ,κξ⟩ : ∃ ξ, M.mem ξ δ ∧ (χ = ξ ∨ M.mem χ ξ) ∧ (κ = ξ ∨ M.mem κ ξ) := by
     rcases regular.isLimitOrdinal.1.wellOrder.linear.compare χ hχ κ hκδ with eq | lt | gt
     · exact ⟨κ,hκδ,Or.inl (hZF.1.eq_of_same_members χ κ eq),Or.inl rfl⟩
     · exact ⟨κ,hκδ,Or.inr lt,Or.inl rfl⟩
     · exact ⟨χ,hχ,Or.inl rfl,Or.inr gt⟩
-  obtain_dep ⟨ν₁,ν₂,η,Y,c',H,τ,C,V,D,m,r',w,pending,queries,s₁,s₂,s₃,hY,lower,above,hτδ,
+  haveₛ⟨ν₁,ν₂,η,Y,c',H,τ,C,V,D,m,r',w,pending,queries,s₁,s₂,s₃,hY,lower,above,hτδ,
     target,full,el,cp,record,original,_⟩ :=
     low.demand_elastic_l hZFC hw empty hd hξ type root last add sq sn groups node alphabet chosen
   have hχτ := χξ.elim (fun eq => eq.symm ▸ above) (target.limit.1.transitive ξ above χ)
   have hκτ := κξ.elim (fun eq => eq.symm ▸ above) (target.limit.1.transitive ξ above κ)
-  obtain_dep ⟨one,so,ho⟩ := hw.1.2 e heω
-  obtain_dep ⟨two,st,ht⟩ := hw.1.2 one ho
-  obtain_dep ⟨three,sr,hr⟩ := hw.1.2 two ht
+  haveₛ⟨one,so,ho⟩ := hw.1.2 e heω
+  haveₛ⟨two,st,ht⟩ := hw.1.2 one ho
+  haveₛ⟨three,sr,hr⟩ := hw.1.2 two ht
   have zero : M.IsOrdinalAddition I ν ν e := (ZF.ordinalAddition_zero_iff hZF I empty).mpr rfl
   have add₁ := (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members empty) so).mpr ⟨ν,zero,s₁⟩
   have add₂ := (ZF.ordinalAddition_successor_iff hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) one ho) st).mpr ⟨ν₁,add₁,s₂⟩
   have add₃ := (ZF.ordinalAddition_successor_iff hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) two ht) sr).mpr ⟨ν₂,add₂,s₃⟩
   have below := pair.finite_gap_l hZF hw empty heω hW hwW pool hr add₃
-  obtain_dep ⟨η',oη',sη⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hY)
+  haveₛ⟨η',oη',sη⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) (v_ordinal_l I hY)
   have gap : M.mem η' α' := ordinal_down_l (ZF.modelsKP hZF) oη' (v_ordinal_l I hA') (b := μ)
     (fun x hx => ((sη x).mp hx).elim (pair.2.1.transitive η below x)
       (fun eq => (hZF.1.eq_of_same_members x η eq).symm ▸ below)) highsucc.predecessor_mem
@@ -396,11 +396,11 @@ theoremₛ Tg_low_d.demand_step_l
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d E E' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω q U' E' ∧
       Td_reply_d I ω q n m κ' τ U' E' D u' w b₀ z₀ pp pb ph σ := by
-  obtain_dep ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,level,hZ,lower,
+  haveₛ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,level,hZ,lower,
     target,full,el,cp,record,kept,_,step⟩ := low.demand_renew_l hZFC hw empty hd hκδ
       add sq sn height rank model type language drop elastic root last groups node alphabet chosen prog hχ
   have woodin := hd
-  obtain_dep ⟨_,_,_,_,regular,_⟩ := woodin
+  haveₛ⟨_,_,_,_,regular,_⟩ := woodin
   have hq := hw.transitive (ZF.modelsKP hZF) n type.finite q sn.predecessor_mem
   have hdω := hw.transitive (ZF.modelsKP hZF) q hq d₀ sq.predecessor_mem
   have ok : M.IsOrdinal k := add.elim (fun _ h => h.1.1.1)
@@ -413,9 +413,9 @@ theoremₛ Tg_low_d.demand_step_l
   have request : Tg_query_request_d hZF ω τ k e A₀ :=
     ⟨target.limit,hk,C,V,target.rank,target.constants,
       (tt_constants_finite_l hZF hw heω target.limit target.rank target.constants).2,hAV⟩
-  obtain_dep ⟨pp,pb,ph,pq,bq,hq',hp,hb,hh⟩ := fillₛ low.demand_reply_queries_l via
+  haveₛ⟨pp,pb,ph,pq,bq,hq',hp,hb,hh⟩ := low.demand_reply_queries_l via
     [regular.isLimitOrdinal.1, finite.1, finite.2]
-  obtain_dep ⟨X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',v',hX,source,hLδ,hκL,hτL,_,loc,inacc,
+  haveₛ⟨X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',v',hX,source,hLδ,hκL,hτL,_,loc,inacc,
     strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,drop',subtype⟩ :=
     step.dcp_image_l hZF hw regular.isLimitOrdinal prog language rank model type sn drop
       target.limit record.finite hχ
@@ -489,7 +489,7 @@ theoremₛ td_image_sat_l .. (ρ : Env M d) (ω κ δ q n m U E u τ D w b z pp 
   rw [td_image_read_l hKP]
   constructor
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',core,queryRank,pool,reply⟩
-    obtain_dep ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩ := core
+    haveₛ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩ := core
     exact_pack ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
       by balance via []⟩
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hk,ht,queryRank,
@@ -614,22 +614,22 @@ theoremₛ td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain)
     v_sat_l I hZF.1,smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),ee_language_sat_l hZFC,
     td_dcp_sat_l I hZF.1,ee_elastic_sat_l,rd_entry0_sat_l hZF.1,td_groups_sat_l I hZF.1,
     tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,ts_program_sat_l hZF] at seed
-  obtain_dep ⟨hw,empty,hd,low,hκδ,add,sq,sn,height,rank,model,type,language,drop,elastic,root,last,
+  haveₛ⟨hw,empty,hd,low,hκδ,add,sq,sn,height,rank,model,type,language,drop,elastic,root,last,
     groups,node,tree,hA,alphabet,chosen,prog,hχ,_⟩ := seed
-  obtain_dep ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
+  haveₛ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
     hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,kept,hAV,request,pq,bq,hq,hX,source,hLδ,hκL,hτL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,reply⟩ :=
     low.demand_step_l hZFC hw empty hd hκδ add sq sn height rank model type language drop elastic
       root last groups node tree hA alphabet chosen prog hχ
   have limitL := inacc.limit_l (ZF.modelsKP hZF) source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair
-  obtain_dep ⟨W,rankW⟩ := ZF.v_exists_l I hZF limitL.1
+  haveₛ⟨W,rankW⟩ := ZF.v_exists_l I hZF limitL.1
   have hwL := ordinal_down_l (ZF.modelsKP hZF) (hw.isOrdinal (ZF.modelsKP hZF)) limitL.1 source.below hκL
   haveₛ hVW := tt_constants_rank_l via [target.rank, target.constants]
   have hDW := target.pool.rank_mem_l (ZF.modelsKP hZF) hw rankW limitL
     (ZF.v_ordinal_mem_l I hZF rankW hwL) full.finite hVW
   have slots i := hw.transitive (ZF.modelsKP hZF) _ prog.length _ (prog.slots i)
   have seen := reply
-  obtain_dep ⟨_,_,_,_,hp,hb,hh⟩ := seen
+  haveₛ⟨_,_,_,_,hp,hb,hh⟩ := seen
   let v : Fin 19 → M.Domain := fun i =>
     [τ,C,V,D,w,η,Z,c',H,m,r',pending,queries.largest,queries.domain,queries.inaccessible,queries.stretch,pp,pb,ph].get i
   refine_balance [Iff.mpr, rt_exists_sat_l]
@@ -696,7 +696,7 @@ theoremₛ td_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Dom
     v_sigma_sat_l (ZF.modelsKP hZF),smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),
     td_record_sat_l I hZF.1,tg_query_request_sat_l hZF,td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF)] at data
-  obtain_dep ⟨_,_,_,_,rank,model,_,real,_,_,record,_,_,_,pq₀,bq₀,hq₀,hp,hb,hh,_⟩ := data
+  haveₛ⟨_,_,_,_,rank,model,_,real,_,_,record,_,_,_,pq₀,bq₀,hq₀,hp,hb,hh,_⟩ := data
   simp only [td_reply_compare0_m, td_reply_compare0_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF),
@@ -792,7 +792,7 @@ theoremₛ kernel_l (nx)
 
 theoremₛ kernel_mem_l (trans : M.TransitiveSet X) (model : ∃ c, Smem_d I c X R)
     (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) : Td_kernel_d (rt_model_l C nc) := by
-  obtain_dep ⟨c,code⟩ := model
+  haveₛ⟨c,code⟩ := model
   have valid := ((rr_truth_mem_l I trans code td_context_m td_context_delta_l (fun _ => C)).mp h.kernel).2
   intro ρ
   exact (sc_relative_sat_l ct nc td_kernel_m td_kernel_closed_l ρ
@@ -804,7 +804,7 @@ theoremₛ of_mem_l (hKP : M.Models KP) {c} (trans) (model : Smem_d I c X R)
     (finite : Fs_read_d ω C)
     (kernel : Formula.satisfies ((⟨Fin.elim0,fun _ => ω⟩ : Env M 0).push C) td_context_m) :
     Td_context_d I ω X R η C := by
-  obtain_dep ⟨rank,limit,finite⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
+  haveₛ⟨rank,limit,finite⟩ := ir_context_data_l I hKP trans model hη hC rank limit finite
   refine ⟨rank,limit,finite,?_⟩
   exact (rr_truth_mem_l I trans model td_context_m td_context_delta_l (fun _ => C)).mpr
     ⟨fun _ => hC,(Formula.closed_env_l td_context_m td_context_closed_l
@@ -835,7 +835,7 @@ theoremₛ td_context_l (hZFC) {ω} (hw : M.IsOmega ω) (A : M.Domain) (Φ : Lis
       Td_context_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω X R η C ∧
       Fs_read_d ω C ∧ M.mem A C ∧ ∀ q ∈ Φ, Lr_reflect_d q.2.val C := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨θ,X,R,c,K,η,C,regular,rank,model,source,hη,hC,relative,limit,finite,hA,reflect⟩ :=
+  haveₛ⟨θ,X,R,c,K,η,C,regular,rank,model,source,hη,hC,relative,limit,finite,hA,reflect⟩ :=
     ir_context_l hZFC hw A (⟨0,td_kernel_m,td_kernel_closed_l⟩ :: Φ)
   exact_pack ⟨θ,X,R,c,K,η,C,regular,rank,model,source,
     Td_context_d.of_mem_l (ZF.modelsKP hZF) source.source.transitive model hη hC relative limit finite
@@ -863,7 +863,7 @@ theoremₛ Td_kernel_d.renew_l (kernel : Td_kernel_d M) (ρ : Env M 43)
   have valid := ((td_kernel_sat_l ε).mp (kernel ε)).1 ε
   have result := (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp td_seed0_m td_successor0_m)).mp valid ρ.bound) seed
-  obtain_dep ⟨v,truth⟩ := (rt_exists_sat_l (n := 19) ρ td_witness0_m).mp result
+  haveₛ⟨v,truth⟩ := (rt_exists_sat_l (n := 19) ρ td_witness0_m).mp result
   let η := rt_push_d ρ 19 v
   refine ⟨η,rt_push_old_l ρ v,?_⟩
   apply (td_round0_sat_l η).mpr
@@ -903,16 +903,15 @@ theoremₛ td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formul
         (ρ.bound 0) (ρ.bound 3) (ρ.bound 4) (ρ.bound 40) (ρ.bound 42)
         (ρ.bound 16) (ρ.bound 17) (ρ.bound 18) (fun i => ρ.bound ⟨55+i.val,by omega⟩)
         L W X K R F c d Y T j κ' U' E' u' := by
-  obtain_dep ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
+  haveₛ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp seed.1
-  have woodin := (woodin_sat_l (kp_pair_l hKP) hKP.1 ..).mp seed.2.2.1
-  obtain_dep ⟨_,_,_,_,regular,_⟩ := woodin
+  haveₛ⟨_,_,_,_,regular,_⟩ := (woodin_sat_l (kp_pair_l hKP) hKP.1 ..).mp seed.2.2.1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at answer
-  obtain_dep ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := answer
+  haveₛ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := answer
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
   have limit := (Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1
-  obtain_dep ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hκ,hτ,⟨W,rankW,hDW⟩,rest⟩ :=
+  haveₛ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hκ,hτ,⟨W,rankW,hDW⟩,rest⟩ :=
     (td_image_sat_l hKP ..).mp image
   have slots : (fun i : Fin 7 => ρ.bound ⟨19 + (Fin.natAdd 36 i).val, by omega⟩) =
       (fun i => ρ.bound ⟨55+i.val,by omega⟩) := by
@@ -932,12 +931,12 @@ theoremₛ td_round_native_scope_l (hZF : M.Models ZF) {α B}
       M.mem (ρ.bound 40) (ρ.bound 19) ∧ M.mem (ρ.bound 42) (ρ.bound 19) ∧
       ∀ i : Fin 7, M.mem (ρ.bound ⟨55+i.val,by omega⟩) (ρ.bound 19) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
+  haveₛ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨hw,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
+  haveₛ⟨hw,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp hw
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
-  obtain_dep ⟨domain,hκ,base,constants,_⟩ := language
+  haveₛ⟨domain,hκ,base,constants,_⟩ := language
   have hκ := (Formula.satisfies_isLimitOrdinal_iff ..).mp hκ
   have base := (v_sigma_sat_l (ZF.modelsKP hZF) ..).mp base
   have constants := (tt_constants0_sat_l hZF.1 ..).mp constants
@@ -953,7 +952,7 @@ theoremₛ td_round_native_scope_l (hZF : M.Models ZF) {α B}
   have hE := pool.rank_mem_l (ZF.modelsKP hZF) omega rank limit hwB hq hU
   have hu := v_subset_mem_l I rank hP (fun x hx => ((type.truth x).mp hx).1)
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at answer
-  obtain_dep ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
+  haveₛ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
   have reply := (tt_realized_sat_l I (ZF.modelsKP hZF) ..).mp reply
   exact_pack ⟨hU,hE,hu,hq,reply.finite,hb,hz,by rowₛ⟩
 
@@ -979,16 +978,16 @@ theoremₛ td_round_members_l {ω η C α B} (hω : M.IsOmega ω)
       M.mem (ρ.bound 27).val ω ∧ M.mem (ρ.bound 28).val ω ∧ M.mem (ρ.bound 9).val ω ∧
       M.mem (ρ.bound 40).val ω ∧ M.mem (ρ.bound 42).val ω ∧
       ∀ i : Fin 7, M.mem (ρ.bound ⟨55+i.val,by omega⟩).val ω := by
-  obtain_dep ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
+  haveₛ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨_,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
+  haveₛ⟨_,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,
     Formula.satisfies_conj_iff] at language
-  obtain_dep ⟨domain,hκ,base,constants,_⟩ := language
+  haveₛ⟨domain,hκ,base,constants,_⟩ := language
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 24)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp hκ)
   have hκα := ZF.v_ordinal_height_l hZF rank hκ.1 member
-  obtain_dep ⟨A,rA⟩ := ZF.v_exists_l I hZF hκ.1
+  haveₛ⟨A,rA⟩ := ZF.v_exists_l I hZF hκ.1
   have hA := ZF.v_mem_l I hZF rA rankC
     (ZF.v_ordinal_height_l hZF rankC hκ.1 (ρ.bound 24).property)
   have base : Vr_d C (ρ.bound 24).val (ρ.bound 34).val :=
@@ -1002,16 +1001,15 @@ theoremₛ td_round_members_l {ω η C α B} (hω : M.IsOmega ω)
     (hω.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
   simp only [tt_realized_m,Formula.satisfies_bind,tt_realized0_m,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at realized
-  obtain_dep ⟨_,hn,_,_,_,pool,truth⟩ := realized
+  haveₛ⟨_,hn,_,_,_,pool,truth⟩ := realized
   have hn : M.mem (ρ.bound 28).val ω := hw ▸ hn
-  obtain_dep ⟨A₀,E,_,_,names,seq,product⟩ :=
-    (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp pool
+  haveₛ⟨A₀,E,_,_,names,seq,product⟩ := (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp pool
   have actual : Tt_pool_d I ω (ρ.bound 28).val (ρ.bound 35).val (ρ.bound 37).val :=
     ⟨A₀,E,names,seq,product⟩
   have hP := actual.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hn hU
   simp only [ee_domain_pack_m,Formula.satisfies_bind,ee_domain_pack0_m,
     Formula.satisfies_conj_iff] at domain
-  obtain_dep ⟨A₁,E₁,_,_,names₁,seq₁,product₁⟩ :=
+  haveₛ⟨A₁,E₁,_,_,names₁,seq₁,product₁⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc _ _ _ _ _ (by exact hw)).mp domain.2.1
   have small : Tt_pool_d I ω (ρ.bound 27).val (ρ.bound 35).val (ρ.bound 36).val :=
     ⟨A₁,E₁,names₁,seq₁,product₁⟩
@@ -1025,7 +1023,7 @@ theoremₛ td_round_members_l {ω η C α B} (hω : M.IsOmega ω)
     ((truth ⟨x,fs.transitive _ (ρ.bound 38).property x hx⟩).mp hx).1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at answer
-  obtain_dep ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
+  haveₛ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
   simp only [tt_realized_m,Formula.satisfies_bind,tt_realized0_m,Formula.satisfies_conj_iff] at reply
   exact_pack ⟨hU,hE,v_subset_mem_l I rank hP sub,hq,hn,hw ▸ reply.2.1,hw ▸ hb,hw ▸ hz,
     Fin.cases (hw ▸ h₀) (Fin.cases (hw ▸ h₁) (Fin.cases (hw ▸ h₂) (Fin.cases (hw ▸ h₃)

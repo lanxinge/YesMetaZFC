@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureStep
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.PointwiseSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度超幂的有界 Łoś 定理
 
@@ -27,7 +28,7 @@ theoremₛ dj_large_and_l .. (h) (p q : M.Domain → Prop) :
     Dj_large_d U (fun i => p i ∧ q i) ↔ Dj_large_d U p ∧ Dj_large_d U q := by
   refine ⟨fun ⟨B, hB, h⟩ => ⟨⟨B, hB, fun i hi => (h i hi).1⟩, ⟨B, hB, fun i hi => (h i hi).2⟩⟩, ?_⟩
   rintro ⟨⟨B, hB, hb⟩, ⟨C, hC, hc⟩⟩
-  obtain_dep ⟨E, hE, eB, eC⟩ := h.meet B C hB hC
+  haveₛ⟨E, hE, eB, eC⟩ := h.meet B C hB hC
   exact ⟨E, hE, fun i hi => ⟨hb i (eB i hi), hc i (eC i hi)⟩⟩
 
 theoremₛ dj_large_trace_l {X D U B} (h : Sf_ultra_d X D U) {p}
@@ -42,10 +43,10 @@ theoremₛ dj_large_not_l (k : M.Models KP) {X D U B} (h : Sf_ultra_d X D U)
     (hB spec) :
     Dj_large_d U (fun i => ¬ p i) ↔ ¬ Dj_large_d U p := by
   refine ⟨fun hn hp => ?_, fun hn => ?_⟩
-  · obtain_dep ⟨C, hC, hc⟩ := (dj_large_and_l h.base p (fun i => ¬ p i)).mpr ⟨hp, hn⟩
+  · haveₛ⟨C, hC, hc⟩ := (dj_large_and_l h.base p (fun i => ¬ p i)).mpr ⟨hp, hn⟩
     obtainₛ i from h.proper C hC
     exact (hc i hi).2 (hc i hi).1
-  · obtain_dep ⟨C, hC, hc⟩ := cl.exists_l k .diff hD hB hD
+  · haveₛ⟨C, hC, hc⟩ := cl.exists_l k .diff hD hB hD
     rcases h.decides B C hB (fun i hi => ((spec i).mp hi).1) hC hc with hp | hn'
     · exact (hn ((dj_large_trace_l h hB spec).mp hp)).elim
     · refine ⟨C, hn', fun i hi hp => ((hc i).mp hi).2 ?_⟩
@@ -84,7 +85,7 @@ theoremₛ dj_holds_neg_l (Z : M.Models ZF) {U a X D}
     (oa : M.IsOrdinal a) (hX : Ja_value_d U a X) (hD) (hU : Sf_ultra_d X D U)
     {n} {f} (hf : ∀ j, M.mem (f j) X) (fn φ) (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     Dj_holds_d U f (.neg φ) ↔ ¬ Dj_holds_d U f φ := by
-  obtain_dep ⟨T, hT, ht⟩ := fillₛ dj_trace_l via []
+  haveₛ⟨T, hT, ht⟩ := dj_trace_l via []
   refine (dj_large_congr_l hU.base (fun i hi => ?_)).trans
     (dj_large_not_l (ZF.modelsKP Z) hU (ja_value_closed_l (ZF.models_kpi_l Z) oa hX).1 hD hT ht)
   obtainₛ e from dj_point_coords_l fn hi
@@ -163,13 +164,13 @@ private theoremₛ dj_point_forget_l .. {g} {f}
     (t) (φ : Formula 1 (n+1)) (i : M.Domain)
     (h : Dj_point_d (Fin.cases g f) (.conj (.mem .newest t.weaken) φ) i) :
     Dj_point_d f (Formula.existsMem t φ) i := by
-  obtain_dep ⟨e, he, hm⟩ := h
+  haveₛ⟨e, he, hm⟩ := h
   let ρ : Env M n := ⟨fun j => e j.succ, fun _ => i⟩
   have eq : ρ.push (e 0) = (⟨e, fun _ => i⟩ : Env M (n+1)) := by
     rw [Env.mk.injEq]
     exact ⟨by rowₛ, rfl⟩
   have hm : Formula.satisfies (ρ.push (e 0)) (.conj (.mem .newest t.weaken) φ) := eq.symm ▸ hm
-  obtain_dep ⟨guard, body⟩ := (Formula.satisfies_conj_iff ..).mp hm
+  haveₛ⟨guard, body⟩ := (Formula.satisfies_conj_iff ..).mp hm
   refine ⟨ρ.bound, fun j => ?_, (Formula.satisfies_existsMem_iff ..).mpr ⟨e 0, ?_, body⟩⟩
   · simpa only [ρ, Fin.cases_succ] using he j.succ
   · simpa only [Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using guard
@@ -199,19 +200,19 @@ theoremₛ dj_transfer_exists_l (Z) {U a X D R c G p C T}
   constructor
   · rintro ⟨v, hv, hs⟩
     obtainₛ g from (h.map.range v.val).mp v.property
-    obtain_dep ⟨A, hA, test⟩ := (tr g v hg).mp ((Formula.satisfies_conj_iff ..).mpr
+    haveₛ⟨A, hA, test⟩ := (tr g v hg).mp ((Formula.satisfies_conj_iff ..).mpr
       ⟨(Formula.satisfies_mem_iff ..).mpr (by simpa only [Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using hv), hs⟩)
     exact ⟨A, hA, fun i hi => dj_point_forget_l t φ i (test i hi)⟩
   · intro hs
     have hf j := ((hG (f j)).mp (by chaseₛ [h.map.projection])).1
-    obtain_dep ⟨B, hB, read⟩ := dj_trace_l Z oa hX hD f hf (Formula.existsMem t φ) (.existsMem _ hd)
+    haveₛ⟨B, hB, read⟩ := dj_trace_l Z oa hX hD f hf (Formula.existsMem t φ) (.existsMem _ hd)
       ((Formula.existsMem_freeClosed t φ).mpr ⟨ht, hc⟩)
     have hBU := (dj_large_trace_l hU hB read).mpr hs
-    obtain_dep ⟨g, hg, fn, chosen⟩ := dj_choose_witness_l Z oa hX hD hB (fun i hi => ((read i).mp hi).1)
+    haveₛ⟨g, hg, fn, chosen⟩ := dj_choose_witness_l Z oa hX hD hB (fun i hi => ((read i).mp hi).1)
       f hf t ht φ hd hc (fun i hi => ((read i).mp hi).2)
     chaseₛ [h.map.projection] at g as ⟨V, hV, hgv⟩
     let v : (Dj_quotient_l Z h).Domain := ⟨V, hV⟩
-    obtain_dep ⟨guard, child⟩ := (Formula.satisfies_conj_iff ..).mp ((tr g v hgv).mpr ⟨B, hBU, chosen⟩)
+    haveₛ⟨guard, child⟩ := (Formula.satisfies_conj_iff ..).mp ((tr g v hgv).mpr ⟨B, hBU, chosen⟩)
     refine ⟨v, ?_, child⟩
     simpa only [Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using guard
 
@@ -337,11 +338,11 @@ theoremₛ dj_quotient_extensional_l (Z) {U a X D R c G p C T}
   have tr := dj_transfer_eq_l Z oa hX hD hU hG h hr (.bound 0 : Term 2) (.bound 1) rfl rfl
   have sat : Formula.satisfies ρ (Formula.extensionalEq (.bound 0) (.bound 1)) :=
     (Formula.satisfies_extensionalEq_iff ..).mpr same
-  obtain_dep ⟨A, hA, test⟩ := (tr F ρ rep).mp sat
+  haveₛ⟨A, hA, test⟩ := (tr F ρ rep).mp sat
   apply Subtype.ext
   apply (fillₛ rp_kernel_l .. Z.1 hU.base h.map hf hg).mpr
   refine ⟨A, hA, fun i hi => ?_⟩
-  obtain_dep ⟨e, he, sat⟩ := test i hi
+  haveₛ⟨e, he, sat⟩ := test i hi
   have eq : e 0 = e 1 := (Formula.satisfies_extensionalEq_iff_eq Z.1 ..).mp sat
   have hix := he 0
   exact ⟨e 0, ((h.map.functions f (by chaseₛ [h.map.projection])).bound_l hix).2,

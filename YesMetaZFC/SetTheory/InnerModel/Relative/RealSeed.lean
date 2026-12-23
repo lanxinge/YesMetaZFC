@@ -59,11 +59,11 @@ theoremₛ tc_real_reach_l (z : M.Models ZF) {ω A T} (hω : M.IsOmega ω)
     · exact Or.inr ⟨r,hr,Or.inr ⟨x,hp,Or.inr ⟨y,hy,Or.inl rfl⟩⟩⟩
     · exact Or.inr ⟨r,hr,Or.inr ⟨p,hp,Or.inr ⟨x,hq,Or.inr ⟨y,hy,rfl⟩⟩⟩⟩
     · subst w
-      obtain_dep ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
+      haveₛ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
       have hxω := ((kpair_union_l M ij x).mp ⟨q,hq,hw⟩).elim (fun eq => eq.symm ▸ hi) (fun eq => eq.symm ▸ hj)
       have hyω := hω.transitive (ZF.modelsKP z) x hxω y hy
-      obtain_dep ⟨v,_,p',yp',p'r⟩ := (reals r hr).2.1 y hyω
-      obtain_dep ⟨q',hq',yq'⟩ := (kpair_union_l M yp' y).mpr (Or.inl rfl)
+      haveₛ⟨v,_,p',yp',p'r⟩ := (reals r hr).2.1 y hyω
+      haveₛ⟨q',hq',yq'⟩ := (kpair_union_l M yp' y).mpr (Or.inl rfl)
       exact Or.inr ⟨r,hr,Or.inr ⟨p',p'r,Or.inr ⟨q',hq',Or.inr ⟨y,yq',rfl⟩⟩⟩⟩
   exact fun x => ⟨fun hx => (read x).mp (tc.2.2 S hs ((read A).mpr (Or.inl rfl)) x hx),
     tc_real_reach_mem_l tc.1 tc.2.1 4⟩

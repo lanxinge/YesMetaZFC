@@ -133,22 +133,22 @@ theoremₛ insert_bound_l {X Y a n s} (hs) (hX : M.CardinalLessOrEqual I X n)
   · balance [hF.2]
 
 theoremₛ finite_empty_l {ω E} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x E) : Finite_d I ω E := by
-  obtain_dep ⟨e, _, heω⟩ := hω.1.1
+  haveₛ⟨e, _, heω⟩ := hω.1.1
   exact ⟨e, heω, exists_inclusionInjection hZF I (fun x hx => False.elim (he x hx))⟩
 
 theoremₛ finite_insert_l {ω X Y a} (hω) (hX : Finite_d I ω X)
     (hY : ∀ x, M.mem x Y ↔ M.mem x X ∨ x = a) : Finite_d I ω Y := by
-  obtain_dep ⟨n, hn, hX⟩ := hX
-  obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n hn
+  haveₛ⟨n, hn, hX⟩ := hX
+  haveₛ⟨s, hs, hsω⟩ := hω.1.2 n hn
   exact ⟨s, hsω, by balance [insert_bound_l]⟩
 
 theoremₛ finite_countable_l {ω X} (hω hX) : M.CardinalLessOrEqual I X ω := by
-  obtain_dep ⟨n, hn, F, hF⟩ := hX
+  haveₛ⟨n, hn, F, hF⟩ := hX
   letₛ G := ⟪n ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) n hn)
   balance [exists_compositionInjection]
 
 theoremₛ finite_subset_l {ω X Y} (hX) (hY : M.MemberSubset Y X) : Finite_d I ω Y := by
-  obtain_dep ⟨n, hn, F, hF⟩ := hX
+  haveₛ⟨n, hn, F, hF⟩ := hX
   letₛ G := ⟪Y ↪ X⟫ using I via hY
   exact ⟨n, hn, exists_compositionInjection hZF I hG hF⟩
 

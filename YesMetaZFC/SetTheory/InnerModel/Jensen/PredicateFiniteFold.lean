@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSpace
 import YesMetaZFC.SetTheory.Card.FiniteOrdinal
 import YesMetaZFC.SetTheory.Combinatorics.SequenceTree
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际序数单射下的有限折叠
 
@@ -54,21 +55,21 @@ theoremₛ ra_ff_exists_l (Z : M.Models ZF) {ω ρ X J e n s} (hw : M.IsOmega ω
       apply (read j).mpr
       intro s fs
       have sf := fn0_function_l k fs
-      obtain_dep ⟨t,x,ft,xr,add⟩ := ra_fs_append_decomp_l Z ij sf
-      obtain_dep ⟨m,H,c,im,_,fh,eh,ic,steps⟩ := (read i).mp ih t (fn0_of_function_l k ft)
+      haveₛ⟨t,x,ft,xr,add⟩ := ra_fs_append_decomp_l Z ij sf
+      haveₛ⟨m,H,c,im,_,fh,eh,ic,steps⟩ := (read i).mp ih t (fn0_of_function_l k ft)
       have eq := Structure.SuccessorOf.eq Z.1 im ij
       subst m
       have cr := (fh.bound_l ic).2
-      obtain_dep ⟨p,kp⟩ := I.total c x
+      haveₛ⟨p,kp⟩ := I.total c x
       chaseₛ [f, ((hX p).mpr ⟨c,cr,x,xr,kp⟩)] at p as ⟨d,dr,pd⟩
-      obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
+      haveₛ⟨j',ij',jw⟩ := hw.1.2 i iw
       have jw' := Structure.SuccessorOf.eq Z.1 ij' ij ▸ jw
       obtainₛ l, jl := ⟪succₛ(j)⟫
-      obtain_dep ⟨G,fg,hg⟩ := Combinatorics.tr_append_l I k (ow.mem jw') jl (fn0_function_l k fh) dr
+      haveₛ⟨G,fg,hg⟩ := Combinatorics.tr_append_l I k (ow.mem jw') jl (fn0_function_l k fh) dr
       have jd := (hg j d).mpr (.inr ⟨rfl,rfl⟩)
       refine ⟨l,G,d,jl,fs,fn0_of_function_l k fg,(hg e e).mpr (.inl eh),jd,fun u uj => ?_⟩
       rcases (ij u).mp uj with ui | eq
-      · obtain_dep ⟨v,vj,uv,a,ar,b,br,c,cr,p,px,ua,ub,vc,kp,pc⟩ := steps u ui
+      · haveₛ⟨v,vj,uv,a,ar,b,br,c,cr,p,px,ua,ub,vc,kp,pc⟩ := steps u ui
         balance [add.entry_l, Z.1]
       · have eq' := Z.1.eq_of_same_members u i eq
         subst u
@@ -80,8 +81,8 @@ private theoremₛ Ra_ff_d.step_l (k : M.Models KP) {ρ X J e n l s H c i j a b 
     (h : Ra_ff_d ρ X J e n l s H c) (hi : M.mem i n) (ij : M.SuccessorOf j i)
     (ia : Rd_entry_d i a s) (ib : Rd_entry_d i b H) (jd : Rd_entry_d j d H) :
     ∃ p, KPair_d M p b a ∧ Rd_entry_d p d J := by
-  obtain_dep ⟨_,fs,fh,_,_,step⟩ := h
-  obtain_dep ⟨j',_,ij',a',_,b',_,d',_,p,_,ia',ib',jd',kp,pd⟩ := step i hi
+  haveₛ⟨_,fs,fh,_,_,step⟩ := h
+  haveₛ⟨j',_,ij',a',_,b',_,d',_,p,_,ia',ib',jd',kp,pd⟩ := step i hi
   have eq := ij'.eq k.1 ij
   chaseₛ
 
@@ -108,7 +109,7 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
   have ft := fn0_function_l k b.2.1
   have fh := fn0_function_l k a.2.2.1
   have fg := fn0_function_l k b.2.2.1
-  obtain_dep ⟨m,nm,mw⟩ := hw.1.2 n nw
+  haveₛ⟨m,nm,mw⟩ := hw.1.2 n nw
   have lw := Structure.SuccessorOf.eq Z.1 nm a.1 ▸ mw
   have ol := (hw.isOrdinal k).mem lw
   obtainₛ D, d := ⟪i ∈ l | Ra_ff_diff_d(H, G, i)⟫
@@ -116,8 +117,8 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
     intro i id
     have fin : Finite_d I ω l := ⟨l,lw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
     have sub x (hx : M.mem x D) := ((d x).mp hx).1
-    obtain_dep ⟨u,ud,max⟩ := ZF.finite_max_l I Z hw ol (ZF.finite_subset_l I Z fin sub) sub ⟨i,id⟩
-    obtain_dep ⟨ul,x,y,ux,uy,ne⟩ := (d u).mp ud
+    haveₛ⟨u,ud,max⟩ := ZF.finite_max_l I Z hw ol (ZF.finite_subset_l I Z fin sub) sub ⟨i,id⟩
+    haveₛ⟨ul,x,y,ux,uy,ne⟩ := (d u).mp ud
     have un : M.mem u n := ((a.1 u).mp ul).resolve_right (fun eq => by
       have e := Z.1.eq_of_same_members u n eq
       subst u
@@ -133,8 +134,8 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
         (fun vu => KP.mem_irrefl_d k v ((ol.mem vl).transitive u uv.predecessor_mem v vu))
         (fun e => KP.mem_irrefl_d k u (e ▸ uv.predecessor_mem))
     subst w'
-    obtain_dep ⟨p,kp,pw⟩ := a.step_l k un uv uA ux vw
-    obtain_dep ⟨q,kq,qw⟩ := b.step_l k un uv uB uy vw'
+    haveₛ⟨p,kp,pw⟩ := a.step_l k un uv uA ux vw
+    haveₛ⟨q,kq,qw⟩ := b.step_l k un uv uB uy vw'
     have eq := inj.2 p q w pw qw
     exact ne (kpair_injective_l M kp (eq.symm ▸ kq)).1
   have agree {i x y} (ix : Rd_entry_d i x H) (iy : Rd_entry_d i y G) : x = y :=
@@ -152,8 +153,8 @@ theoremₛ Ra_ff_d.injective_l (Z) {ω ρ X J e n l s t H G c} (hw nw) (inj : M.
     chaseₛ [fg] at j as ⟨w',_,jw'⟩
     have eq := agree jw jw'
     subst w'
-    obtain_dep ⟨p,kp,pw⟩ := a.step_l k hi ij ix iv jw
-    obtain_dep ⟨q,kq,qw⟩ := b.step_l k hi ij iy iv' jw'
+    haveₛ⟨p,kp,pw⟩ := a.step_l k hi ij ix iv jw
+    haveₛ⟨q,kq,qw⟩ := b.step_l k hi ij iy iv' jw'
     chaseₛ
   chaseₛ
 

@@ -59,9 +59,9 @@ theoremₛ sg_query0_read_l {k} {U D t n m F V W j u k₀ r q}
   have eq := Structure.SuccessorOf.eq k.1 nt' nt
   subst t'
   have em : M.mem e m := by
-    obtain_dep ⟨_,_,fn,_,⟨_,_,ze⟩,_⟩ := bind
+    haveₛ⟨_,_,fn,_,⟨_,_,ze⟩,_⟩ := bind
     chaseₛ
-  obtain_dep ⟨h,s,v,w,o,p,trace,hs,hv,hw,ho,hp,i,j,hi,hj,ha⟩ := test
+  haveₛ⟨h,s,v,w,o,p,trace,hs,hv,hw,ho,hp,i,j,hi,hj,ha⟩ := test
   exact ⟨nt,a,ha.row_mem_l tr fU,b,hb.row_mem_l tr fU,c,hc.row_mem_l tr fU,e,em,
     ⟨h,s,v,w,o,p,trace,hs,hv,hw,ho,hp,i,j,hi,hj,ha⟩,hb,⟨x,y,hx,hy,hc⟩,body,bind⟩
 

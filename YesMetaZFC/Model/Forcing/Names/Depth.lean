@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Construction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定深度名称条目的内部下降
 
@@ -68,7 +69,7 @@ private theoremₛ entry_window_l {M} (hE) {n}
       cases j with
       | zero => exact hy ▸ hx
       | succ j =>
-        obtain_dep ⟨a, b, hab, hay⟩ := hy
+        haveₛ⟨a, b, hab, hay⟩ := hy
         exact (ih a).mp (hh a b hab) j (Nat.lt_of_succ_lt_succ hj) y hay
     · intro hh
       exact ⟨hh 0 (Nat.zero_lt_succ k) x rfl, fun a b hab => (ih a).mpr
@@ -90,7 +91,7 @@ theoremₛ entry_path_ind_l .. (hE) (hI : Mem_ind_d M)
             (entry_window_l hE φ ρ (k + 1) a).mp (ih a b hab) k (Nat.lt_succ_self k) z haz)
           exact hy ▸ hx
         | succ j =>
-          obtain_dep ⟨a, b, hab, hay⟩ := hy
+          haveₛ⟨a, b, hab, hay⟩ := hy
           exact (entry_window_l hE φ ρ (k + 1) a).mp (ih a b hab) j (by omega) y hay))
     exact fun x => (entry_window_l hE φ ρ (k + 1) x).mp (hall x) 0 (Nat.zero_lt_succ k) x rfl
 
@@ -99,7 +100,7 @@ theoremₛ entry_path_name_l {M : SetTheory.Structure.{u}} {B x y} (k)
   induction k generalizing x with
   | zero => exact h ▸ hx
   | succ k ih =>
-    obtain_dep ⟨a, b, hab, hay⟩ := h
+    haveₛ⟨a, b, hab, hay⟩ := h
     exact ih (name_entry_l M hx hab).1 hay
 
 /-- 任意原对象的固定深度条目后继都组成实际模型集合。 -/
@@ -117,9 +118,9 @@ theoremₛ entry_path_set_l (M) (hZF : M.Models ZF) (k x) :
     refine ⟨D, fun y => ?_⟩
     constructor
     · intro hy
-      obtain_dep ⟨E, hE, hy⟩ := (hD y).mp hy
-      obtain_dep ⟨a, ha, hE⟩ := (hF E).mp hE
-      obtain_dep ⟨b, hab⟩ := (hA a).mp ha
+      haveₛ⟨E, hE, hy⟩ := (hD y).mp hy
+      haveₛ⟨a, ha, hE⟩ := (hF E).mp hE
+      haveₛ⟨b, hab⟩ := (hA a).mp ha
       exact ⟨a, b, hab, (hE y).mp hy⟩
     · rintro ⟨a, b, hab, hay⟩
       obtainₛ E from ih a
@@ -130,11 +131,11 @@ theoremₛ qval_entry_path_l {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U
     (O : Cond_order_d M B R z) (hZF) (hU : Generic_d M B R z U)
     {t} {v a b : (extension_l M hZF B R z U).Domain} (ht : Qval_d M B R z U t v)
     (h : Entry_d (extension_l M hZF B R z U) a b v) : ∃ x, Entry_path_d M 3 t x ∧ Qval_d M B R z U x a := by
-  obtain_dep ⟨p, hp, hpv⟩ := h
-  obtain_dep ⟨q, hqp, haq⟩ := (kpair_union_l _ hp a).mpr (Or.inl rfl)
-  obtain_dep ⟨s, c, hsc, _, hsp⟩ := (qval_mem_l O hZF hU ht).mp hpv
-  obtain_dep ⟨u, d, hud, _, huq⟩ := (qval_mem_l O hZF hU hsp).mp hqp
-  obtain_dep ⟨x, e, hxe, _, hxa⟩ := (qval_mem_l O hZF hU huq).mp haq
+  haveₛ⟨p, hp, hpv⟩ := h
+  haveₛ⟨q, hqp, haq⟩ := (kpair_union_l _ hp a).mpr (Or.inl rfl)
+  haveₛ⟨s, c, hsc, _, hsp⟩ := (qval_mem_l O hZF hU ht).mp hpv
+  haveₛ⟨u, d, hud, _, huq⟩ := (qval_mem_l O hZF hU hsp).mp hqp
+  haveₛ⟨x, e, hxe, _, hxa⟩ := (qval_mem_l O hZF hU huq).mp haq
   exact ⟨x, ⟨s, c, hsc, u, d, hud, x, e, hxe, rfl⟩, hxa⟩
 
 end YesMetaZFC.Model.Forcing.Internal

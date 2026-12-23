@@ -38,11 +38,11 @@ theoremₛ ft_seed_extensional_l {X} {s} (seed : Ft_seed_d I X s)
   intro a ha b hb same
   have exactSeed := ft_seed_refine_exact_l hZFC hω hV order generic refines seed
   have points := ft_points_l hZFC generic refines
-  obtain_dep ⟨x, hx, jx⟩ := (exactSeed a).mp ha
-  obtain_dep ⟨y, hy, jy⟩ := (exactSeed b).mp hb
+  haveₛ⟨x, hx, jx⟩ := (exactSeed a).mp ha
+  haveₛ⟨y, hy, jy⟩ := (exactSeed b).mp hb
   refine_balance [Iff.mpr, ft_image_eq_l]
   have agree z (hz : M.mem z X) : M.mem z x ↔ M.mem z y := by
-    obtain_dep ⟨c, jc⟩ := ft_image_total_l Z order generic z
+    haveₛ⟨c, jc⟩ := ft_image_total_l Z order generic z
     have hc := (exactSeed c).mpr ⟨z, hz, jc⟩
     exact (fillₛ ft_image_member_l .. points jc jx).symm.trans
       ((same c hc).trans (fillₛ ft_image_member_l .. points jc jy))
@@ -67,21 +67,21 @@ theoremₛ ft_seed_iso_copy_l .. {s} {B F}
   have points := ft_points_l hZFC generic refines
   refine ⟨?_, ?_, ?_⟩
   · intro x hx
-    obtain_dep ⟨p, image⟩ := ft_image_total_l Z order generic x
+    haveₛ⟨p, image⟩ := ft_image_total_l Z order generic x
     have hp := (exactSeed p).mpr ⟨x, hx, image⟩
     balance via [iso.function.2.1 p hp]
   · intro q hq
-    obtain_dep ⟨p, edge⟩ := iso.onto q hq
-    obtain_dep ⟨x, hx, image⟩ := (exactSeed p).mp
+    haveₛ⟨p, edge⟩ := iso.onto q hq
+    haveₛ⟨x, hx, image⟩ := (exactSeed p).mp
       (iso.function.bound_l edge).1
     balance via []
   · rintro x q ⟨p, image, edge⟩ v
     constructor
     · intro hvq
       have hvB := trans q (iso.function.bound_l edge).2 v hvq
-      obtain_dep ⟨p', edge'⟩ := iso.onto v hvB
+      haveₛ⟨p', edge'⟩ := iso.onto v hvB
       have hp' := (iso.function.bound_l edge').1
-      obtain_dep ⟨y, _, image'⟩ := (exactSeed p').mp hp'
+      haveₛ⟨y, _, image'⟩ := (exactSeed p').mp hp'
       have member := (iso.member p' p v q edge' edge).mpr hvq
       exact ⟨y, by balance [Iff.mp _ member, ft_image_member_l] , p', image', edge'⟩
     · rintro ⟨y, hyx, p', image', edge'⟩
@@ -94,7 +94,7 @@ theoremₛ ft_seed_copy_l .. (seed transitive) : ∃ B F : (N).Domain,
     (∀ q, (N).mem q B → ∃ x, M.mem x X ∧ Ft_copy_d hZFC order generic F x q) ∧
     (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) := by
-  obtain_dep ⟨B, F, trans, iso, _⟩ := mc_collapse_l
+  haveₛ⟨B, F, trans, iso, _⟩ := mc_collapse_l
     (fillₛ ft_models_kpi_l via [])
     (fillₛ ft_seed_extensional_l via [])
   exact ⟨B, F, trans, iso, by balance [ft_seed_iso_copy_l]⟩
@@ -113,10 +113,9 @@ theoremₛ ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X}
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) ∧
     (∀ x, Acc M.mem x → ∀ q, Ft_copy_d hZFC order generic F x q → Acc (N).mem q) ∧
     (Acc M.mem X → Acc (N).mem B) := by
-  obtain_dep ⟨A, Y, hA, hY, sub⟩ := fillₛ ft_generic_support_l via []
-  obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
-  obtain_dep ⟨B, F, trans, _, total, onto, pred⟩ :=
-    (fillₛ ft_seed_copy_l via [Ft_carrier_d.refines_l I carrier])
+  haveₛ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l via []
+  haveₛ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
+  haveₛ⟨B, F, trans, _, total, onto, pred⟩ := ft_seed_copy_l via [Ft_carrier_d.refines_l I carrier]
   have transfer : ∀ x, Acc M.mem x → ∀ q, Ft_copy_d hZFC order generic F x q → Acc (N).mem q := by
     intro x accessible
     induction accessible with

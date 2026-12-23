@@ -38,8 +38,8 @@ set_predicate Ra_liminf_d / ra_liminf_m (θ F δ Y P) in M using k :=
     ∀ x, x ∈ P ↔ Ra_stable_member_d(θ, F, x)⟫
 
 theoremₛ Ra_stable_d.ordinal_l {θ F β X A} (p : Ra_stable_d θ F β X A) : M.IsOrdinal β := by
-  obtain_dep ⟨i, hi, tail⟩ := p
-  obtain_dep ⟨_, _, _, _, o, lt, _, _, _⟩ := tail i hi (.inl rfl)
+  haveₛ⟨i, hi, tail⟩ := p
+  haveₛ⟨_, _, _, _, o, lt, _, _, _⟩ := tail i hi (.inl rfl)
   exact o.mem lt
 
 /-- 一个稳定初段自动给出每个更短的稳定初段，谓词逐项限制。 -/
@@ -49,11 +49,11 @@ theoremₛ Ra_stable_d.below_l (Z : M.Models ZF) {θ F γ Y B β}
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have oγ := h.ordinal_l
-  obtain_dep ⟨X, hx⟩ := ja_value_exists_l K B β
-  obtain_dep ⟨A, ha⟩ := ra_cut_exists_l k B X
-  obtain_dep ⟨i, hi, hs⟩ := h
+  haveₛ⟨X, hx⟩ := ja_value_exists_l K B β
+  haveₛ⟨A, ha⟩ := ra_cut_exists_l k B X
+  haveₛ⟨i, hi, hs⟩ := h
   refine ⟨X, A, i, hi, fun j hj ij => ?_⟩
-  obtain_dep ⟨p, v, jf, code, o, bound, level, hy, hb⟩ := hs j hj ij
+  haveₛ⟨p, v, jf, code, o, bound, level, hy, hb⟩ := hs j hj ij
   haveₛ hyB := ja_value_trace_l via []
   have xy := ja_value_mono_l K (oγ.transitive β lt) hx hyB
   have same t (ht : M.mem t X) : M.mem t B ↔ M.mem t (v 2) :=
@@ -68,15 +68,15 @@ theoremₛ Ra_stable_d.compat_l (Z) {θ F β γ X A Y B}
     (h : Ra_stable_d θ F β X A) (p : Ra_stable_d θ F γ Y B)
     (le : M.MemberSubset β γ) : M.MemberSubset X Y ∧ Ra_cut_d B X A := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨i, hi, u⟩ := h
-  obtain_dep ⟨j, hj, v⟩ := p
-  obtain_dep ⟨t, ht, it, jt⟩ : ∃ t, M.mem t θ ∧ (i = t ∨ M.mem i t) ∧ (j = t ∨ M.mem j t) := by
+  haveₛ⟨i, hi, u⟩ := h
+  haveₛ⟨j, hj, v⟩ := p
+  obtain ⟨t, ht, it, jt⟩ : ∃ t, M.mem t θ ∧ (i = t ∨ M.mem i t) ∧ (j = t ∨ M.mem j t) := by
     rcases o.compare_eq_l Z.1 hi hj with rfl | ij | ji
     · exact ⟨i, hi, .inl rfl, .inl rfl⟩
     · exact ⟨j, hj, .inr ij, .inl rfl⟩
     · exact ⟨i, hi, .inl rfl, .inr ji⟩
-  obtain_dep ⟨p, w, tp, cp, _, _, _, hx, ha⟩ := u t ht it
-  obtain_dep ⟨q, w', tq, cq, _, _, _, hy, hb⟩ := v t ht jt
+  haveₛ⟨p, w, tp, cp, _, _, _, hx, ha⟩ := u t ht it
+  haveₛ⟨q, w', tq, cq, _, _, _, hy, hb⟩ := v t ht jt
   have eq := fn.2 t p q tp tq
   subst q
   have eq : w = w' := rt_tuple_inj_l cp cq
@@ -99,7 +99,7 @@ private theoremₛ ra_stable_union_l (Z) {θ F δ P}
     ∃ Y, Ra_liminf_d θ F δ Y P := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨Y, hy⟩ := ja_value_exists_l K P δ
+  haveₛ⟨Y, hy⟩ := ja_value_exists_l K P δ
   have sound {β X A : M.Domain} (h : Ra_stable_d θ F β X A) :
       M.mem β δ ∧ Ja_value_d P β X ∧ Ra_cut_d P X A := by
     have hd := (domain β).mpr ⟨X, A, h⟩
@@ -109,25 +109,25 @@ private theoremₛ ra_stable_union_l (Z) {θ F δ P}
       intro x
       constructor
       · intro hx
-        obtain_dep ⟨i, hi, read⟩ := h
-        obtain_dep ⟨_, _, _, _, _, _, _, _, cut⟩ := read i hi (.inl rfl)
+        haveₛ⟨i, hi, read⟩ := h
+        haveₛ⟨_, _, _, _, _, _, _, _, cut⟩ := read i hi (.inl rfl)
         exact ⟨(cut.1 x hx).1, (pred x).mpr ⟨β, X, A, ⟨i, hi, read⟩, hx⟩⟩
       · rintro ⟨hx, hP⟩
-        obtain_dep ⟨γ, T, B, p, hb⟩ := (pred x).mp hP
+        haveₛ⟨γ, T, B, p, hb⟩ := (pred x).mp hP
         have hg := (domain γ).mpr ⟨T, B, p⟩
         rcases od.compare_eq_l Z.1 hd hg with rfl | lt | gt
         · exact (h.unique_l Z o fn p).2.symm ▸ hb
         · exact (h.compat_l Z o fn p ((od.mem hg).transitive β lt)).2.2 x hx hb
         · exact ((p.compat_l Z o fn h (oβ.transitive γ gt)).2.1 x hb).2
-    obtain_dep ⟨i, hi, read⟩ := h
-    obtain_dep ⟨p, v, ip, tag, o, lt, hv, hx, cut⟩ := read i hi (.inl rfl)
+    haveₛ⟨i, hi, read⟩ := h
+    haveₛ⟨p, v, ip, tag, o, lt, hv, hx, cut⟩ := read i hi (.inl rfl)
     have agree t (ht : M.mem t X) : M.mem t (v 2) ↔ M.mem t P :=
       (((ra_cut_iff_l.mp cut) t).trans (and_iff_right ht)).symm.trans
         (((ra_cut_iff_l.mp trace) t).trans (and_iff_right ht))
     exact ⟨hd, ja_value_congr_l K oβ hx agree, trace⟩
   refine ⟨Y, od, hy, fun β X A => ⟨sound, ?_⟩, pred⟩
   rintro ⟨hd, hX, hA⟩
-  obtain_dep ⟨T, B, h⟩ := (domain β).mp hd
+  haveₛ⟨T, B, h⟩ := (domain β).mp hd
   have h' := sound h
   have eq := ja_value_unique_l K hX h'.2.1
   subst T
@@ -139,16 +139,16 @@ theoremₛ ra_liminf_exists_l (Z) ..
     ∃ δ Y P, Ra_liminf_d θ F δ Y P := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨T, tr, ft, _⟩ := ZF.tc_exists_l I Z F
+  haveₛ⟨T, tr, ft, _⟩ := ZF.tc_exists_l I Z F
   have coords {i β X A : M.Domain} (h : Ra_archive_prefix_d F i β X A) :
       M.mem β T ∧ ∀ x, M.mem x A → M.mem x T := by
-    obtain_dep ⟨p, v, ip, code, _, lt, _, _, cut⟩ := h
+    haveₛ⟨p, v, ip, code, _, lt, _, _, cut⟩ := h
     have pt := (rd_entry_transitive_l tr ft ip).2
     have mem := Rt_tuple_d.members_l (show Rt_tuple_d (n := 2) v p from code) tr pt
     exact ⟨tr _ (mem 0) β lt, fun x hx => tr _ (mem 2) x (cut.1 x hx).2⟩
   have bound {β X A : M.Domain} (h : Ra_stable_d θ F β X A) :
       M.mem β T ∧ ∀ x, M.mem x A → M.mem x T := by
-    obtain_dep ⟨i, hi, read⟩ := h
+    haveₛ⟨i, hi, read⟩ := h
     exact coords (read i hi (.inl rfl))
   obtainₛ δ, hd := ⟪β ∈ T | Ra_stable_index_d(θ, F, β)⟫
   obtainₛ P, hp := ⟪x ∈ T | Ra_stable_member_d(θ, F, x)⟫
@@ -156,14 +156,14 @@ theoremₛ ra_liminf_exists_l (Z) ..
     (hd β).trans (⟨And.right, fun h => ⟨h.elim fun _ h => h.elim fun _ p => (bound p).1, h⟩⟩)
   have pred x : M.mem x P ↔ Ra_stable_member_d θ F x :=
     (hp x).trans (⟨And.right, fun h => by
-      obtain_dep ⟨β, X, A, h, hx⟩ := h
+      haveₛ⟨β, X, A, h, hx⟩ := h
       exact ⟨(bound h).2 x hx, ⟨β, X, A, h, hx⟩⟩⟩)
   have trans : M.TransitiveSet δ := by
     intro γ hγ β lt
-    obtain_dep ⟨Y, B, h⟩ := (domain γ).mp hγ
+    haveₛ⟨Y, B, h⟩ := (domain γ).mp hγ
     balance [Iff.mpr, domain, h.below_l]
   have od := KP.ordinal_of_transitive_l k trans fun β hβ => by
-    obtain_dep ⟨_, _, p⟩ := (domain β).mp hβ
+    haveₛ⟨_, _, p⟩ := (domain β).mp hβ
     exact p.ordinal_l
   balance via [(fillₛ ra_stable_union_l via [])]
 
@@ -174,8 +174,8 @@ theoremₛ Ra_liminf_d.unique_l (Z) {θ F δ Y P δ' Y' P' : M.Domain}
   have domain {δ Y P : M.Domain} (h : Ra_liminf_d θ F δ Y P) (β : M.Domain) :
       M.mem β δ ↔ ∃ X A, Ra_stable_d θ F β X A := by
     refine ⟨fun hb => ?_, fun ⟨X, A, stable⟩ => ((h.2.2.1 β X A).mp stable).1⟩
-    obtain_dep ⟨X, hx⟩ := ja_value_exists_l K P β
-    obtain_dep ⟨A, ha⟩ := ra_cut_exists_l (ZF.modelsKP Z) P X
+    haveₛ⟨X, hx⟩ := ja_value_exists_l K P β
+    haveₛ⟨A, ha⟩ := ra_cut_exists_l (ZF.modelsKP Z) P X
     exact ⟨X, A, (h.2.2.1 β X A).mpr ⟨hb, hx, ha⟩⟩
   have eδ := Z.1.eq_of_same_members δ δ' fun β => (domain h β).trans (domain p β).symm
   have eP := Z.1.eq_of_same_members P P' fun x => (h.2.2.2 x).trans (p.2.2.2 x).symm

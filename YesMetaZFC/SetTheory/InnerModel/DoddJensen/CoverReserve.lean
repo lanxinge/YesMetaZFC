@@ -23,9 +23,9 @@ theoremₛ Dj_repeat_d.cc_l {Φ} {Q} (Z : M.Models ZF) (hw : M.IsOmega ω)
     (agree : Dj_agree_d (ZF.modelsKP Z) ω κ Q A)
     (u : Ed_filter_d (kp_pair_l (ZF.modelsKP Z)) j κ κ U)
     (vu : M.MemberSubset V U) (va : M.MemberSubset V A) : Dj_cc_d ω κ V := by
-  obtain_dep ⟨P, e, D, pow, num, club, er, dr, repeat'⟩ := rep
-  obtain_dep ⟨f, fe⟩ := hit e er
-  obtain_dep ⟨L, ld⟩ := hit D dr
+  haveₛ⟨P, e, D, pow, num, club, er, dr, repeat'⟩ := rep
+  haveₛ⟨f, fe⟩ := hit e er
+  haveₛ⟨L, ld⟩ := hit D dr
   exact g.repeat_cc_l Z hw wide pow num fe (repeat' κ (g.club_mem_l Z hw club ld)
     (fillₛ g.early_l via [])) u vu va
 
@@ -47,8 +47,8 @@ theoremₛ Dj_failure_d.reserve_l (no : ¬ Im_measurable_d Z) (extra : M.Cardina
       (D.IsStrongLimitCardinal J d → D.IsHartogsNumber J t d →
         Dj_separation_d k ω μ δ ∨ Dj_repeat_d k ω δ E) := by
   by_cases top : D.IsStrongLimitCardinal J d ∧ D.IsHartogsNumber J t d
-  · obtain_dep ⟨P, _, pow⟩ := dj_core_power_l Z hw d.property
-    obtain_dep ⟨e, num⟩ := h.power_size_l C hw inf hd no top.2 pow
+  · haveₛ⟨P, _, pow⟩ := dj_core_power_l Z hw d.property
+    haveₛ⟨e, num⟩ := h.power_size_l C hw inf hd no top.2 pow
     have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ y => y))
     have wd := (hd.2 ω (hw.isOrdinal k)).mpr inf.2
     haveₛ reg := ZFC.hartogs_regular_l via []
@@ -61,9 +61,9 @@ theoremₛ Dj_failure_d.reserve_l (no : ¬ Im_measurable_d Z) (extra : M.Cardina
         fun y yr => (put y).mpr (.inl ((add y).mpr (.inl yr))),
         fun _ _ => .inr ⟨P, e, L, pow, num, cl, (put e).mpr (.inl ((add e).mpr (.inr rfl))),
           (put L).mpr (.inr rfl), fun a ad early => rep a ad ((read a).mpr ⟨cl.1.1 a ad,early⟩)⟩⟩
-    · obtain_dep ⟨_, gm⟩ := (hd.2 γ (hd.1.mem gd)).mp gd
-      obtain_dep ⟨_, tg⟩ := sm
-      obtain_dep ⟨ν, S, low, iv, cof, st, size, cut⟩ := sep.minimal_l C hw wd reg md inf
+    · haveₛ⟨_, gm⟩ := (hd.2 γ (hd.1.mem gd)).mp gd
+      haveₛ⟨_, tg⟩ := sm
+      haveₛ⟨ν, S, low, iv, cof, st, size, cut⟩ := sep.minimal_l C hw wd reg md inf
         (ZF.exists_compositionInjection Z I tg gm)
       have vd := low.elim (fun eq => eq.symm ▸ md) (hd.1.transitive μ md ν)
       exact ⟨R, extra, fun _ y => y, fun _ _ => .inl ⟨ν, S, G, low, iv, cof, size,

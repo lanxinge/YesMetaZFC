@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalTruth
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProjectum
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词的 Jensen 宏后继容纳原层上每个内部可定义子集
 
@@ -38,8 +39,8 @@ private theoremₛ ra_def_row_l {ω c X R a n F r b s u i l E H T x}
     (row : Rd_entry_d r T H) (hx : M.mem x X) :
     Ssk_wit_d J ω c X u a i s x ↔ ∃ t, M.mem t T ∧ Fw_env_d l X u b s i x t := by
   have sub := (hw.isOrdinal k).transitive l lw
-  obtain_dep ⟨f,fill,fn⟩ := senv_fill_exists_l J Z hs hu
-  obtain_dep ⟨g,upd,gn⟩ := senv_update_exists_l J Z fn hi hx
+  haveₛ⟨f,fill,fn⟩ := senv_fill_exists_l J Z hs hu
+  haveₛ⟨g,upd,gn⟩ := senv_update_exists_l J Z fn hi hx
   obtainₛ W,full := ⟪ω ⟶ X⟫ using J
   rw [ssk_wit_decode_l J Z.1 bw hs fill upd, satisfies_decode_l J Z.1 model ha full]
   have read {t} (ht : M.mem t E) (agree : Senv_agree_d J l g t) :=
@@ -62,16 +63,16 @@ theoremₛ Ra_def_subset_d.mem_l {ω A α C c X R D U}
     (hw) (oa : M.IsOrdinal α) (lev : Ja_value_d A α C)
     (xc : M.mem X C) (rc : M.mem R C) (dc : M.mem D C) (dx : M.MemberSubset D X)
     (model) (h : Ra_def_subset_d J ω c X D U) : M.mem U C := by
-  obtain_dep ⟨a,n,F,r,b,s,u,i,ha,bw,hs,hu,hi,spec⟩ := h
-  obtain_dep ⟨l,lw,bound⟩ := sbound_exists_l J Z hw ha.2.1
-  obtain_dep ⟨E,ec,space⟩ := fillₛ ja_finite_space_l via [xc,lw]
-  obtain_dep ⟨H,hc,ev⟩ := fillₛ ja_finite_eval_l via [rc,ha.2.1,bound]
-  obtain_dep ⟨T,row⟩ := (ev.1.2.2 r).mp ha.2.2
+  haveₛ⟨a,n,F,r,b,s,u,i,ha,bw,hs,hu,hi,spec⟩ := h
+  haveₛ⟨l,lw,bound⟩ := sbound_exists_l J Z hw ha.2.1
+  haveₛ⟨E,ec,space⟩ := ja_finite_space_l via [xc,lw]
+  haveₛ⟨H,hc,ev⟩ := ja_finite_eval_l via [rc,ha.2.1,bound]
+  haveₛ⟨T,row⟩ := (ev.1.2.2 r).mp ha.2.2
   haveₛ
     tr := (ja_value_trans_l K) via [lev]
     cl := (ja_value_closed_l K) via [lev]
   have tc := (rd_entry_transitive_l tr hc row).2
-  obtain_dep ⟨w,hw',nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w,hw',nat⟩ := KPi.exists_omega_l K
   have nt j (jw : M.mem j ω) := ja_natural_mem_l Z lev xc ((nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw))
   have sc := rd_finite_seq_mem_l Z hw cl.1 xc bw
     (hs.mono_target_l J (tr X xc))
@@ -81,7 +82,7 @@ theoremₛ Ra_def_subset_d.mem_l {ω A α C c X R D U}
   let ρ : Env M 7 := ⟨fun j => [T,i,s,b,u,X,l].get j, fun _ => C⟩
   have par : ∀ j, M.mem (ρ.bound j) C := Fin.cases tc <| Fin.cases (nt i hi) <| Fin.cases sc <|
     Fin.cases (nt b bw) <| Fin.cases (tr X xc u hu) <| by rowₛ
-  obtain_dep ⟨V,vc,read⟩ := ja_separation_l Z oa lev dc φ ρ par
+  haveₛ⟨V,vc,read⟩ := ja_separation_l Z oa lev dc φ ρ par
   have same : V = U := Z.1.eq_of_same_members V U fun x => by
     rw [read x,spec x]
     refine and_congr_right fun xd => ?_
@@ -96,8 +97,8 @@ theoremₛ Ra_def_subset_d.step_l {ω A α c X Y B R D U}
     (pred : Spred_d J c X B R) (cut : Ra_cut_d A X B)
     (dy : M.mem D Y) (dx h) :
     M.mem U Y := by
-  obtain_dep ⟨β,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨V,lv⟩ := ja_value_exists_l K A β
+  haveₛ⟨β,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨V,lv⟩ := ja_value_exists_l K A β
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lx lv)
   have ⟨cl,_,xy⟩ := ja_step_spec_l K step
   balance [cl.2, ja_rel_mem_l, h.mem_l, pred.1]

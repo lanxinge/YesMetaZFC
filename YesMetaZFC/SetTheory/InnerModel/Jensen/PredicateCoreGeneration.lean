@@ -29,14 +29,14 @@ theoremₛ Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
       Ra_order_value_d D β B L ∧ Ra_sw_hull_d k ω D B L T B := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨T',γ,L',seed,og,ord,hull⟩ := h.hull
-  obtain_dep ⟨d,S,c',R',sy,sx',f⟩ := h.embedding
+  haveₛ⟨T',γ,L',seed,og,ord,hull⟩ := h.hull
+  haveₛ⟨d,S,c',R',sy,sx',f⟩ := h.embedding
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 sx sx'
   have pH := hull.1 p ((seed p).mpr (.inr rfl))
-  obtain_dep ⟨u,uB,up⟩ := h.range.2 p pH
+  haveₛ⟨u,uB,up⟩ := h.range.2 p pH
   obtain ⟨ob,hB,_⟩ := h.level
   have low : M.MemberSubset ρ B := fun x hx => h.range.1.1.input_mem_of_pairMember (h.fixed x hx)
-  obtain_dep ⟨T,β,L,F,seed',oβ,ord',sub⟩ := fillₛ ra_sw_projectum_hull_l via []
+  haveₛ⟨T,β,L,F,seed',oβ,ord',sub⟩ := ra_sw_projectum_hull_l via []
   have seeds y : M.mem y T' ↔ ∃ x, M.mem x T ∧ Rd_entry_d x y j := by
     refine (seed y).trans ⟨?_,?_⟩
     · rintro (low | rfl)
@@ -47,7 +47,7 @@ theoremₛ Ra_c1_d.generated_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b}
       · exact .inl (f.inject.1.1.2 x x y (h.fixed x low) xy ▸ low)
       · subst x
         exact .inr (f.inject.1.1.2 u p y up xy).symm
-  obtain_dep ⟨F',out,range⟩ := fillₛ sub.image_l via [f]
+  haveₛ⟨F',out,range⟩ := sub.image_l via [f]
   obtain rfl := out.unique_l k hull
   have eq : F = B := by
     refine Z.1.eq_of_same_members F B fun x => ⟨sub.2.1.1 x,?_⟩

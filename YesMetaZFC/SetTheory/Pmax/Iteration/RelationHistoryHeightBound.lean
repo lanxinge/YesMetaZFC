@@ -32,17 +32,17 @@ theoremₛ il_height_rank_of_checked_l {ω z one A E S k I₀ J₀ θ h L P B t}
   have space u : M.mem u L ↔ ∃ n, M.mem n ω ∧ Fn0_d n ω u :=
     (words u).trans (exists_congr fun _ => and_congr_right fun _ =>
       ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
-  obtain_dep ⟨J,codeJ,addr,_,read⟩ := il_height_program_l Z hw zw ow ne space ew ref ωA iw rank prodA
+  haveₛ⟨J,codeJ,addr,_,read⟩ := il_height_program_l Z hw zw ow ne space ew ref ωA iw rank prodA
     grid depth rows keys fixed b distinct tagω spec
   have no f g (ff : Fn0_d ω ω f) (ok : Af_avoid_d B f) (gg : Fn0_d ω ω g) :
       ¬ (∀ i j a b, M.SuccessorOf j i → Rd_entry_d i b g → Rd_entry_d j a g →
         ∃ k, Ab_address0_d (X 1) J a b k ∧ Rd_entry_d k one f) := by
-    obtain_dep ⟨w,hist,agree,bits⟩ := read f ff ok
+    haveₛ⟨w,hist,agree,bits⟩ := read f ff ok
     haveₛ wf := valid via []
     intro desc
     exact wf_no_desc_l Z hw wf gg (fun i j b a ij ib ja =>
       (bits a b (gg.bound_l ja).2 (gg.bound_l ib).2).mpr (desc i j a b ij ib ja))
-  obtain_dep ⟨U,δ,F,hF,small⟩ := ab_rank_exists_l Z hw dc words grid.square_l codeJ
+  haveₛ⟨U,δ,F,hF,small⟩ := ab_rank_exists_l Z hw dc words grid.square_l codeJ
     (fun u hu => ((spec u).mp hu).1) no
   balance via []
 
@@ -76,14 +76,14 @@ theoremₛ il_height_archived_l {ω L C P α T Q G z c X R κ J H i d Y S β ν 
       Il_archive_data_d ω P I₀ J₀ E S₀ D R' H' il_height_query_m fixed e ∧
       Wc_iso_d D R' B F ∧ Cp0_d E D B H' F k ∧ Rd_entry_d (e 20).val O F ∧
       Fn0_d β ω f ∧ ∀ a b u v, Rd_entry_d a u f → Rd_entry_d b v f → (Rd_entry_d u v O ↔ M.mem a b) := by
-  obtain_dep ⟨E',N,p,d',Y',S',π,v,row,cols,vr,same,_,edges⟩ := fillₛ il_height_cols_rank_l via [dst.1]
+  haveₛ⟨E',N,p,d',Y',S',π,v,row,cols,vr,same,_,edges⟩ := il_height_cols_rank_l via [dst.1]
   have wo := same (1,ω) (by simp [il_height_slots_m])
   have fixSlots q (hq : q ∈ fixed) : Rd_entry_d q.2.val (v q.1) k := by
-    obtain_dep ⟨a,ha,qa⟩ := fix q hq
+    haveₛ⟨a,ha,qa⟩ := fix q hq
     exact (same (q.1,a) ha).symm ▸ qa
-  obtain_dep ⟨_,_,B,D,R',F,H',e,_,iso,data,cp,slot⟩ :=
+  haveₛ⟨_,_,B,D,R',F,H',e,_,iso,data,cp,slot⟩ :=
     il_height_code_l ZC hw lim₁ rank₁ aw ew ref ord prod pA ωA wo vr cols fixed fixSlots
-  obtain_dep ⟨f,ff,spec⟩ := fillₛ edges.transport_l via [Z', row.new_model, row.elem]
+  haveₛ⟨f,ff,spec⟩ := edges.transport_l via [Z', row.new_model, row.elem]
   balance via []
 
 end Source

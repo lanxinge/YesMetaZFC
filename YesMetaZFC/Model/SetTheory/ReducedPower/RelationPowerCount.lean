@@ -34,13 +34,13 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
   let N := smdl_structure_l I (R := S) source.2.1
   have hN := ZF.modelsKP native
   have codes := (rc_family_native_l I source.2.1 hN.1 d ft).mp family
-  obtain_dep ⟨F,K,space,inputs,countK⟩ := fillₛ rr_power_function_count_l via [hω]
+  haveₛ⟨F,K,space,inputs,countK⟩ := rr_power_function_count_l via [hω]
   obtainₛ H, members := ⟪x ∈ C | rd_entry0_sat_l(x, A, T)⟫
   have function f (hf : M.mem f K) : Fn0_d d P (⟨f,((inputs f).mp hf).1⟩ : N.Domain) :=
     fn0_of_function_l hN ((space _).mp ((inputs f).mp hf).2)
   have target f E (hf : M.mem f K) (h : ∃ g, M.mem g G ∧ Rc_graph_d I Y S t f g ∧ Rd_entry_d g E p) : M.mem E H := by
-    obtain_dep ⟨g,hg,graph,gE⟩ := h
-    obtain_dep ⟨k,hk,constant,kA⟩ := value
+    haveₛ⟨g,hg,graph,gE⟩ := h
+    haveₛ⟨k,hk,constant,kA⟩ := value
     have fg := model.map.functions g hg
     have read := (fillₛ rc_graph_native_l .. hN.1 ft fg (⟨f,((inputs f).mp hf).1⟩ : N.Domain)).mp graph
     refine (members E).mpr ⟨by chaseₛ [model.map.projection] ,
@@ -55,18 +55,18 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
   case total =>
     intro f hf
     let f' : N.Domain := ⟨f,((inputs f).mp hf).1⟩
-    obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF source.2.1 hN.1 d P f' (function f hf) ft domain
+    haveₛ⟨g,fg,read⟩ := smdl_function_l hZF source.2.1 hN.1 d P f' (function f hf) ft domain
     have graph := (fillₛ rc_graph_native_l .. hN.1 ft fg f').mpr read
     have hg := (codes g).mpr ⟨fg,P,f',function f hf,read⟩
     balance via [model.map.projection.2.2 g hg]
   case unique =>
     intro f _ E E' h h'
-    obtain_dep ⟨g,hg,graph,gE⟩ := h
-    obtain_dep ⟨g',hg',graph',gE'⟩ := h'
+    haveₛ⟨g,hg,graph,gE⟩ := h
+    haveₛ⟨g',hg',graph',gE'⟩ := h'
     have eq := graph.unique_l I hZF.1 ft (model.map.functions g hg) (model.map.functions g' hg') graph'
     balance [model.map.projection.1.2, eq.symm]
   have onto E (hE : M.mem E H) : ∃ f, M.mem f K ∧ Rd_entry_d f E q := by
-    obtain_dep ⟨g,hg,gE,_,f,ff,graph⟩ := rc_bounded_representative_l hZF hΩ source ext theory
+    haveₛ⟨g,hg,gE,_,f,ff,graph⟩ := rc_bounded_representative_l hZF hΩ source ext theory
       d ft domain base proper codes model ⟨P.property,value⟩ ((members E).mp hE).2
     have hf := (inputs f.val).mpr ⟨f.property,(space f).mpr (fn0_function_l hN ff)⟩
     exact ⟨f.val,hf,(law f.val E).mpr ⟨hf,⟨g,hg,graph,gE⟩⟩⟩

@@ -26,29 +26,29 @@ theoremₛ dj_truth_l (hw : M.IsOmega ω) (li : M.IsLimitOrdinal i) (wi : M.mem 
   obtainₛ P, prod := ⟪ω ×ₖ ω⟫
   obtainₛ L, ops := ⟪ω ×ₖ P⟫
   have la := ZF.v_product_mem_l I Z ra li wa (ZF.v_product_mem_l I Z ra li wa wa prod) ops
-  obtain_dep ⟨C, code⟩ := scode_exists_l I Z hw
+  haveₛ⟨C, code⟩ := scode_exists_l I Z hw
   haveₛ ca := scode_rank_mem_l via []
-  obtain_dep ⟨J, space⟩ := ZF.fseq_space_exists_l I Z hw X
+  haveₛ⟨J, space⟩ := ZF.fseq_space_exists_l I Z hw X
   have sub : M.MemberSubset J X := by
     intro s sj
-    obtain_dep ⟨n, nw, fn⟩ := (space s).mp sj
+    haveₛ⟨n, nw, fn⟩ := (space s).mp sj
     exact (fillₛ ZF.v_finite_function_l via [ax ω wa]).elim fun _ h => h.2.2
-  obtain_dep ⟨T, bound, table⟩ := sft_table_l Z ω X R C J
+  haveₛ⟨T, bound, table⟩ := sft_table_l Z ω X R C J
   refine ⟨P, L, C, J, T, prod, ops, code, la, ca, sub, ?_, (sft_fseq_iff_l Z hw).mpr space,
     bound, fun _ _ _ _ _ _ _ _ _ _ prog => sft_chart_l Z hw prog code space table⟩
   intro p pt
-  obtain_dep ⟨a, ac, f, fj, pair⟩ := bound p pt
+  haveₛ⟨a, ac, f, fj, pair⟩ := bound p pt
   exact ZF.v_kpair_mem_l Z lv rx (ax a (v_transitive_l I ra C ca a ac)) (sub f fj) pair
 
 theoremₛ dj_membership_l (m : Smem_d I c X R) : Rd_fun_d .mem X X X R := by
   intro p
   constructor
   · intro pr
-    obtain_dep ⟨x, y, tag⟩ := m.1.2.2.1 p pr
+    haveₛ⟨x, y, tag⟩ := m.1.2.2.1 p pr
     obtain ⟨xx, yx, xy⟩ := (m.2 x y).mp ⟨p, tag, pr⟩
     exact ⟨x, y, xx, yx, xy, tag⟩
   · rintro ⟨x, y, xx, yx, xy, tag⟩
-    obtain_dep ⟨q, qp, qr⟩ := (m.2 x y).mpr ⟨xx, yx, xy⟩
+    haveₛ⟨q, qp, qr⟩ := (m.2 x y).mpr ⟨xx, yx, xy⟩
     exact I.unique qp tag ▸ qr
 
 local_alias "D" => dj_core_model_l Z ω
@@ -72,10 +72,10 @@ theoremₛ dj_core_truth_l {r A v X} (li : M.IsLimitOrdinal r.val)
   have ori : D.mem o r := Eq.mpr (congrArg (fun z => M.mem z r.val) eq) wi
   have lim := (KP.kp_limit_image_l l k e im.inj im.full (a := v)).mpr lv
   have ov := lim.1.transitive r iv o ori
-  obtain_dep ⟨d, B, code⟩ := smdl_membership_l J W ⟨o, ZF.v_ordinal_mem_l J W rx ov⟩
+  haveₛ⟨d, B, code⟩ := smdl_membership_l J W ⟨o, ZF.v_ordinal_mem_l J W rx ov⟩
   have mb : Smem_d J d X B := code
   obtain ⟨_, rfl⟩ := smem_unique_l I Z.1 (image_smem_l e im.inj im.full l k mb) m
-  obtain_dep ⟨P, L, C, F, T, prod, ops, codes, la, ca, fx, tx, chart⟩ :=
+  haveₛ⟨P, L, C, F, T, prod, ops, codes, la, ca, fx, tx, chart⟩ :=
     dj_truth_l W ho ((KP.kp_limit_image_l l k e im.inj im.full (a := r)).mpr li) ori iv lim ra rx B
   let ρ : Env D 7 := ⟨fun i => [o,X,B,L,C,F,T].get i, fun _ => o⟩
   let φ := sft_truth_m (.newest : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)

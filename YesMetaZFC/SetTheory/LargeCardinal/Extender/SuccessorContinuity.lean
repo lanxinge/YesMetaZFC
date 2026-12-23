@@ -38,14 +38,14 @@ theoremₛ Eg_hull_d.continuous_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
   constructor
   · intro yb
     have yy := ty _ (map.inject.1.output_mem_of_pairMember bb) _ yb
-    obtain_dep ⟨n,nw,a,_,f,fx,fun',g,fg,ay⟩ := (hull.read y).mp yy
-    obtain_dep ⟨D,dv,pow⟩ := low.space n nw
+    haveₛ⟨n,nw,a,_,f,fx,fun',g,fg,ay⟩ := (hull.read y).mp yy
+    haveₛ⟨D,dv,pow⟩ := low.space n nw
     have fn := fun'.at_l Z.1 pow
-    obtain_dep ⟨r,rb,bd⟩ := fillₛ cut.output_bound_l via [(fn0_function_l k fn).1]
-    obtain_dep ⟨t,_,rt⟩ := map.inject.1.2.2 r (tx _ (map.inject.1.input_mem_of_pairMember bb) _ rb)
-    obtain_dep ⟨E,_,de⟩ := map.inject.1.2.2 D (sub _ dv)
-    obtain_dep ⟨T,tt,tr,ft⟩ := ja_transitive_enclosure_l Z cut.level fx
-    obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T tt
+    haveₛ⟨r,rb,bd⟩ := cut.output_bound_l via [(fn0_function_l k fn).1]
+    haveₛ⟨t,_,rt⟩ := map.inject.1.2.2 r (tx _ (map.inject.1.input_mem_of_pairMember bb) _ rb)
+    haveₛ⟨E,_,de⟩ := map.inject.1.2.2 D (sub _ dv)
+    haveₛ⟨T,tt,tr,ft⟩ := ja_transitive_enclosure_l Z cut.level fx
+    haveₛ⟨U,_,tu⟩ := map.inject.1.2.2 T tt
     have old := fn.retarget_l (C := T) fun _ _ h => (rd_entry_transitive_l tr ft h).2
     have new : Fn0_d E U g := by
       transferₛ from old via map.delta using [de,tu,fg,fn0_delta_l] reading fn0_sat_l
@@ -61,8 +61,8 @@ theoremₛ Eg_hull_d.continuous_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
 theoremₛ Eg_hull_d.member_cofinal_l (lx : InnerModel.Ja_value_d A β X)
     (map hull) : Ra_cofinal_d Y j := by
   intro y yy
-  obtain_dep ⟨_,_,_,_,f,fx,_,g,fg,ay⟩ := (hull.read y).mp yy
-  obtain_dep ⟨T,tt,tr,ft⟩ := ja_transitive_enclosure_l Z lx fx
+  haveₛ⟨_,_,_,_,f,fx,_,g,fg,ay⟩ := (hull.read y).mp yy
+  haveₛ⟨T,tt,tr,ft⟩ := ja_transitive_enclosure_l Z lx fx
   chaseₛ [map.inject] at T as ⟨U,_,tu⟩
   have trans : M.TransitiveSet U := by
     transferₛ from tr via map.delta using [tu] reading Formula.satisfies_isTransitive_iff
@@ -75,7 +75,7 @@ theoremₛ Eg_hull_d.successor_continuous_l (hw)
     (ld db) (card : Ra_card_d b X)
     (small : Ra_local_size_d d b X) (mb map ty hull bb) :
     Ra_image_union_d j b b' := by
-  obtain_dep ⟨_,lb,V,lv,ht,num,cut⟩ := fillₛ card.successor_level_l via []
+  haveₛ⟨_,lb,V,lv,ht,num,cut⟩ := card.successor_level_l via []
   exact fillₛ hull.continuous_l via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

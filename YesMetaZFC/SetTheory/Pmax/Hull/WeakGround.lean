@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Card.ChoiceCardinality
 import YesMetaZFC.SetTheory.Card.BoundedComparison
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Embedding.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 遗传片段、实际坍塌与迭代行的弱地面理论 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -47,10 +48,10 @@ theoremₛ mh_enum_sat_l (kp : M.Models KP) (ρ) :
   simp only [mh_enum_m,Formula.satisfies_forall_iff,Formula.satisfies_exists_iff,mh_enum_data_sat_l kp]
   constructor
   · intro h a
-    obtain_dep ⟨ν,f,o,fn,onto⟩ := h a
+    haveₛ⟨ν,f,o,fn,onto⟩ := h a
     exact ⟨ν,f,o,fn0_function_l kp fn,onto⟩
   · intro h a
-    obtain_dep ⟨ν,f,o,fn,onto⟩ := h a
+    haveₛ⟨ν,f,o,fn,onto⟩ := h a
     exact ⟨ν,f,o,fn0_of_function_l kp fn,onto⟩
 
 /-- 弱地面的三项闭性逐式保持。分离按原模式处理，幂集及枚举各用单个全称句。 -/
@@ -108,8 +109,8 @@ theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
   let L := smdl_structure_l I (R := R) d.1.2.1
   let kp := ZF.modelsKP Z
   let kL := fillₛ mh_h_kp_l via []
-  obtain_dep ⟨μ,μθ,g,ig⟩ := ZF.hmem_size_l I Z ((hK A.val).mp A.property)
-  obtain_dep ⟨ν,card,f,bf⟩ := ZFC.cardinal_rep_l I CM A.val
+  haveₛ⟨μ,μθ,g,ig⟩ := ZF.hmem_size_l I Z ((hK A.val).mp A.property)
+  haveₛ⟨ν,card,f,bf⟩ := ZFC.cardinal_rep_l I CM A.val
   have νθ : M.mem ν θ := by
     have oμ := lim.1.mem μθ
     rcases card.1.trichotomy Z.1 oμ (KP.difference_exists_d kp) (KP.intersection_exists_d kp ν μ) with e | lt | gt
@@ -120,7 +121,7 @@ theoremₛ mh_h_ordinal_bijection_l {ω θ K c R} (hw)
   letₛ P := ⟪ν × A.val⟫ using I
   have pK := ZF.h_product_limit_l Z hw lim wθ hK νK A.property hP
   have fK := ZF.h_subsets_l I Z lim hK pK f (fun p hp => by
-    obtain_dep ⟨i,a,ia⟩ := bf.1.1.1.1 p hp
+    haveₛ⟨i,a,ia⟩ := bf.1.1.1.1 p hp
     have e : Rd_entry_d i a f := ⟨p,ia,hp⟩
     exact (hP p).mpr ⟨i,by chaseₛ,a,by chaseₛ,ia⟩)
   let a : L.Domain := ⟨ν,νK⟩
@@ -134,7 +135,7 @@ theoremₛ mh_h_enum_l {ω θ K c R} (hw lim wθ hK) (src : Smem_d I c K R)
   let kp := fillₛ mh_h_kp_l via []
   apply (mh_enum_sat_l kp ρ).mpr
   intro a
-  obtain_dep ⟨ν,f,o,bij⟩ := fillₛ mh_h_ordinal_bijection_l via [a]
+  haveₛ⟨ν,f,o,bij⟩ := mh_h_ordinal_bijection_l via [a]
   balance [bij.1.1, bij.2]
 
 /-- 反射给定对象的实际枚举，原遗传片段只需极限高度。 -/
@@ -151,10 +152,10 @@ private theoremₛ mh_collapse_enum_data_l {ω θ K c R N d S j} (hw lim wθ hK)
   let φ := mh_enum_data_m (.bound (2 : Fin 3)) (.bound 1) .newest
   have cl : φ.FreeClosed := mh_enum_data_m_freeClosed _ _ _ rfl rfl rfl
   have move := smap_source_l I Z hw src.1 dst.1 map (.existsE (.existsE φ)) cl envₛ[A] σ (fun _ => e)
-  obtain_dep ⟨ν,t,o,bij⟩ := fillₛ mh_h_ordinal_bijection_l via [a]
+  haveₛ⟨ν,t,o,bij⟩ := mh_h_ordinal_bijection_l via [a]
   have hs := (mh_enum_data_sat_l kK ((σ.push ν).push t) (.bound 2) (.bound 1) .newest).mpr
     ⟨o,fn0_of_function_l kK bij.1.1,bij.2⟩
-  obtain_dep ⟨ν,t,h⟩ := (Formula.satisfies_exists_iff _ _).mp
+  haveₛ⟨ν,t,h⟩ := (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨ν,(Formula.satisfies_exists_iff _ _).mpr ⟨t,hs⟩⟩))
   exact ⟨ν,t,by balance [Iff.mp _ h, mh_enum_data_sat_l]⟩
 
@@ -164,14 +165,14 @@ theoremₛ mh_collapse_ordinal_bound_l {ω θ K c R N d S j A} (hw lim wθ hK ds
     (aN : M.mem A N) : ∃ ν, M.mem ν N ∧ M.IsOrdinal ν ∧ M.CardinalLessOrEqual I A ν := by
   let L := smdl_structure_l I (R := S) src.1.2.1
   let a : L.Domain := ⟨A,aN⟩
-  obtain_dep ⟨ν,f,h⟩ := fillₛ mh_collapse_enum_data_l via [a]
+  haveₛ⟨ν,f,h⟩ := mh_collapse_enum_data_l via [a]
   let ρ : Env L 3 := ⟨fun i => [a,ν,f].get i,fun _ => a⟩
   let φ := mh_enum_data_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have native := (mh_enum_data_sat_l kp ρ (.bound 0) (.bound 1) (.bound 2)).mpr h
   have data := (mh_enum_data_sat_l (ZF.modelsKP Z) (image_env_l (M := L) (N := M) Subtype.val ρ)
     (.bound 0) (.bound 1) (.bound 2)).mp
     ((smem_delta_image_l I src tr (mh_enum_delta_l ..) ρ (φ := φ)).mp native)
-  obtain_dep ⟨ord,fn,onto⟩ := data
+  haveₛ⟨ord,fn,onto⟩ := data
   obtainₛ id, b := ⟪idₛ(ν.val)⟫ using I
   exact ⟨ν.val,ν.property,ord,ZF.ordinal_image_bound_l I Z ord
     ⟨id,b.1⟩ (fn0_function_l (ZF.modelsKP Z) fn) onto⟩
@@ -187,7 +188,7 @@ theoremₛ mh_collapse_weak_ground_l {ω θ K c R N d S j} (hw lim wθ) (strong 
   let kp := fillₛ mh_collapse_kp_l via []
   have mem (a b : L.Domain) : L.mem a b ↔ M.mem a.val b.val := smem_member_l I src.1 src.2 a b
   have power (A : L.Domain) : ∃ P, L.IsPowerSetOf P A := by
-    obtain_dep ⟨P,pN,read⟩ := mh_power_collapse_l Z hw lim strong hK dst src tr map A.val A.property
+    haveₛ⟨P,pN,read⟩ := mh_power_collapse_l Z hw lim strong hK dst src tr map A.val A.property
     let p : L.Domain := ⟨P,pN⟩
     refine ⟨p,fun x => (mem x p).trans ((read x.val).trans ⟨?_,?_⟩)⟩
     · balance via []
@@ -209,7 +210,7 @@ theoremₛ mh_collapse_weak_ground_l {ω θ K c R N d S j} (hw lim wθ) (strong 
       ((Formula.satisfies_forallClosure_iff ρ.free (Axioms.Schema.separationCore φ)).mp s ρ.bound) A
   have enum (A : L.Domain) : ∃ ν t, L.IsOrdinal ν ∧ L.IsSetFunctionFromTo (kp_pair_l kp) t ν A ∧
       L.IsSetSurjectiveOnto (kp_pair_l kp) t ν A := by
-    obtain_dep ⟨ν,t,ord,ff,onto⟩ := fillₛ mh_collapse_enum_data_l via [A]
+    haveₛ⟨ν,t,ord,ff,onto⟩ := mh_collapse_enum_data_l via [A]
     exact ⟨ν,t,ord,fn0_function_l kp ff,onto⟩
   balance via []
 

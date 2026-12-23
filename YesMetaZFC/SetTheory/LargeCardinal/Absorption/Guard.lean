@@ -24,17 +24,17 @@ theoremₛ ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     ∃ q p d z, KPair_d(a, q, z) ∧ KPair_d(z, p, d) ∧ ag_demand_sat_l(Q, T, b, q, p, d)⟫ with read
   refine ⟨Γ,fun q p d => ⟨?_,?_⟩⟩
   · rintro ⟨z,zp,a,aq,ha⟩
-    obtain_dep ⟨hB,r,s,t,w,ar,ws,hit⟩ := (read a).mp ha
-    obtain_dep ⟨q',hq,z',hz,az⟩ := (pairs a).mp hB
-    obtain_dep ⟨rfl,rfl⟩ := I.injective aq az
-    obtain_dep ⟨rfl,rfl⟩ := I.injective aq ar
-    obtain_dep ⟨rfl,rfl⟩ := I.injective zp ws
-    obtain_dep ⟨p',hp,d',hd,zd⟩ := (hA z).mp hz
-    obtain_dep ⟨rfl,rfl⟩ := I.injective zp zd
+    haveₛ⟨hB,r,s,t,w,ar,ws,hit⟩ := (read a).mp ha
+    haveₛ⟨q',hq,z',hz,az⟩ := (pairs a).mp hB
+    haveₛ⟨rfl,rfl⟩ := I.injective aq az
+    haveₛ⟨rfl,rfl⟩ := I.injective aq ar
+    haveₛ⟨rfl,rfl⟩ := I.injective zp ws
+    haveₛ⟨p',hp,d',hd,zd⟩ := (hA z).mp hz
+    haveₛ⟨rfl,rfl⟩ := I.injective zp zd
     balance via []
   · rintro ⟨hq,hp,hd,hit⟩
-    obtain_dep ⟨z,zp⟩ := I.total p d
-    obtain_dep ⟨a,aq⟩ := I.total q z
+    haveₛ⟨z,zp⟩ := I.total p d
+    haveₛ⟨a,aq⟩ := I.total q z
     exact ⟨z,zp,a,aq,(read a).mpr ⟨(pairs a).mpr ⟨q,hq,z,(hA z).mpr ⟨p,hp,d,hd,zp⟩,aq⟩,
       ⟨q,p,d,z,aq,zp,hit⟩⟩⟩
 
@@ -45,8 +45,8 @@ theoremₛ ag_drel_image_l (hM : M.Models KP) {N : Structure.{v}} (hN : Extensio
   have entry := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   refine ⟨fun ⟨z,zp,qz⟩ => ⟨j z,image_kpair_l j full zp,(entry q z Γ).mp qz⟩,?_⟩
   rintro ⟨z,zp,qz⟩
-  obtain_dep ⟨a,ap⟩ := (kp_pair_l hM).total p d
-  obtain_dep rfl := kpair_unique_l N hN zp (image_kpair_l j full ap)
+  haveₛ⟨a,ap⟩ := (kp_pair_l hM).total p d
+  obtain rfl := kpair_unique_l N hN zp (image_kpair_l j full ap)
   exact ⟨a,ap,(entry q a Γ).mpr qz⟩
 
 /-- 对实际小泛型集合中的全部条件，统一读取旧真值表。 -/

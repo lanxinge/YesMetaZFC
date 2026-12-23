@@ -36,8 +36,7 @@ theoremₛ nm_product_step_l {Ω κ U V c X R H : M.Domain} (hw : M.IsOmega Ω)
       Gset_d (e P).val (e T).val (e P).val Y H ∧
       ∀ x, Rp_bg_d Z source (ZFC.models_zf_l (cert.native_l I Z hw)) ω A T H x ↔
         Rp_bg_d Z target hN' (e ω) (e A) (e T) H x := by
-  obtain_dep ⟨_,_,_,_,_,_,_,d,Y,S,j,K,_,_,target,trans',_,_,_,_,map,_,_,move,strict,fixed⟩ :=
-    (fillₛ nm_rank_step_l via [])
+  haveₛ⟨_,_,_,_,_,_,_,d,Y,S,j,K,_,_,target,trans',_,_,_,_,map,_,_,move,strict,fixed⟩ := nm_rank_step_l via []
   have theory := cert.map_l Z hw target.1 map
   have hN := ZFC.models_zf_l (cert.native_l I Z hw)
   have hN' := ZFC.models_zf_l (theory.native_l I Z hw)
@@ -52,7 +51,7 @@ theoremₛ nm_product_step_l {Ω κ U V c X R H : M.Domain} (hw : M.IsOmega Ω)
   have ry := (rr_rank_mem_l I (ZF.modelsKP Z) target trans' hχ hW).mp ((rr_rank_truth_l I).mpr rY)
   have points x (hx : M.mem x W.val) :=
     fixed x (trans W.val W.property x hx) (v_transitive_l I rank W.val WV x hx)
-  obtain_dep ⟨e,elem,values,eq,p,n,f,g,real⟩ := map.old_product_l Z hw source trans target trans' hN hN'
+  haveₛ⟨e,elem,values,eq,p,n,f,g,real⟩ := map.old_product_l Z hw source trans target trans' hN hN'
     rx hW ry eχ points clock inside fa product name generic
   have wW := ((source.2 ω.val W.val).mp (inside ω (by simp))).2.2
   exact_pack ⟨d,Y,S,j,K,target,theory,trans',map,move,strict,e,elem,values,eq ω wW,p,n,f,g,real⟩

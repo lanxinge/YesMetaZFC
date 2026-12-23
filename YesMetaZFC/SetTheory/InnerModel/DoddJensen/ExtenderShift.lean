@@ -33,21 +33,20 @@ theoremₛ lift_l : ∃ p, Dj_shift_graph_d δ G T F g p := by
   obtainₛ (point) p, fp, read := ⟪x ∈ T ↦ y ∈ T | Dj_coordinate_d(δ,G,F,g,x,y)⟫ using I
   case value =>
     intro x xt
-    obtain_dep ⟨r,rx⟩ := s.onto_l Z xt
-    obtain_dep ⟨η,_,xy⟩ := fn.2.2 r.pt (m.trans δ (fn.input_mem_of_pairMember m.move) _ r.index)
+    haveₛ⟨r,rx⟩ := s.onto_l Z xt
+    haveₛ⟨η,_,xy⟩ := fn.2.2 r.pt (m.trans δ (fn.input_mem_of_pairMember m.move) _ r.index)
     have yd := (m.mem_iff_l Z xy m.move).mp r.index
-    obtain_dep ⟨y,_,ry⟩ := s.value_l Z ⟨r.fn,η,r.member,yd⟩
+    haveₛ⟨y,_,ry⟩ := s.value_l Z ⟨r.fn,η,r.member,yd⟩
     refine ⟨y, ?_, ⟨r.fn, r.member, r.pt, r.index, η, yd, xy, rx, ry⟩, ?_⟩
     · balance [s.bound_l]
     · intro z h₁
-      obtain_dep ⟨b,bg,ρ,rd,σ,sd,rs,bx,bz⟩ := h₁
-      have eq := (s.eq_l Z (x := ⟨r.fn,r.pt,r.member,r.index⟩) (y := ⟨b,ρ,bg,rd⟩) rx bx).mp rfl
-      obtain_dep ⟨P,Q,pq,hit,test⟩ := eq
-      obtain_dep ⟨_,_,_,_,src,dst,h⟩ := m.graph
+      haveₛ⟨b,bg,ρ,rd,σ,sd,rs,bx,bz⟩ := h₁
+      haveₛ⟨P,Q,pq,hit,test⟩ := (s.eq_l Z (x := ⟨r.fn,r.pt,r.member,r.index⟩) (y := ⟨b,ρ,bg,rd⟩) rx bx).mp rfl
+      haveₛ⟨_,_,_,_,src,dst,h⟩ := m.graph
       exact (s.eq_l Z (x := ⟨r.fn,η,r.member,yd⟩) (y := ⟨b,σ,bg,sd⟩) ry bz).mpr
         ⟨P,Q,pq,(h.entry_l k src dst m.trans m.trans xy rs (fix P Q pq)).mp hit,test⟩
   refine ⟨p,fn0_of_function_l k fp,fun x y => (read x y).trans ⟨And.right, fun v => ⟨?_,v⟩⟩⟩
-  obtain_dep ⟨a,ag,ξ,xd,_,_,_,ax,_⟩ := v
+  haveₛ⟨a,ag,ξ,xd,_,_,_,ax,_⟩ := v
   exact s.bound_l Z (x := ⟨a,ξ,ag,xd⟩) ax
 
 omit fix in
@@ -55,7 +54,7 @@ theoremₛ coordinate_l (lift : Dj_shift_graph_d δ G T F g p)
     {ξ η a x y} (xd : M.mem ξ δ) (xy : Rd_entry_d ξ η g) (ag : M.mem a G)
     (ax : Dj_realize_d F a ξ x) (val : Rd_entry_d x y p) : Dj_realize_d F a η y := by
   have yd := (m.mem_iff_l Z xy m.move).mp xd
-  obtain_dep ⟨z,_,az⟩ := s.value_l Z ⟨a,η,ag,yd⟩
+  haveₛ⟨z,_,az⟩ := s.value_l Z ⟨a,η,ag,yd⟩
   have xz := (lift.2 x z).mpr ⟨a,ag,ξ,xd,η,yd,xy,ax,az⟩
   exact (fn0_function_l k lift.1).1.2 x z y xz val ▸ az
 
@@ -64,17 +63,16 @@ theoremₛ lift_delta_l (choice : Dj_choice_d κ X G) (lift) {n} {φ}
     (dp : φ.IsDelta0) (cp : φ.FreeClosed) (ρ σ : Env M n)
     (par : ∀ i, Rd_entry_d (ρ.bound i) (σ.bound i) p) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
-  obtain_dep ⟨ξ,xd,h,hg,row⟩ := s.common_l Z ρ.bound (fun i => (lift.1.bound_l (par i)).1)
-  obtain_dep ⟨η,_,xy⟩ := (m.inject_l Z).1.2.2 ξ
+  haveₛ⟨ξ,xd,h,hg,row⟩ := s.common_l Z ρ.bound (fun i => (lift.1.bound_l (par i)).1)
+  haveₛ⟨η,_,xy⟩ := (m.inject_l Z).1.2.2 ξ
     (m.trans δ ((m.inject_l Z).1.input_mem_of_pairMember m.move) ξ xd)
   have yd := (m.mem_iff_l Z xy m.move).mp xd
   haveₛ los := s.los_l via [Z]
   have second := los η yd h hg σ (fun i => s.coordinate_l Z m lift xd xy (hg i) (row i) (par i))
-  have old := s.inter_l Z (s.principal_l Z xd) (los ξ xd h hg ρ row)
-  obtain_dep ⟨B,C,bc,xb,first⟩ := old
-  obtain_dep ⟨u,⟨uk,left⟩,right⟩ := s.realize_l Z (show Dj_at_seed_d j η _ from
+  haveₛ⟨B,C,bc,xb,first⟩ := s.inter_l Z (s.principal_l Z xd) (los ξ xd h hg ρ row)
+  haveₛ⟨u,⟨uk,left⟩,right⟩ := s.realize_l Z (show Dj_at_seed_d j η _ from
     ⟨B,C,bc,(m.mem_iff_l Z xy (fix B C bc)).mp xb,first⟩) second
-  obtain_dep ⟨e,ev⟩ := Classical.axiomOfChoice fun i => (s.functions _ (hg i)).2.1 u uk
+  haveₛ⟨e,ev⟩ := Classical.axiomOfChoice fun i => (s.functions _ (hg i)).2.1 u uk
   have val i := (ev i).2
   balance [left]
 

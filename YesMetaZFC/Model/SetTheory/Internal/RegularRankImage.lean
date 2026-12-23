@@ -22,7 +22,7 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Rr_d.image_l {ω c d X R Y S j A A' E E' 
     M.IsSetFunction I F' ∧ M.IsDomainOf I A' F' ∧
       (∀ a δ, Rd_entry_d a δ F' → M.IsLimitOrdinal δ ∧ Sc_regular_d Y δ ∧ M.mem η' δ) ∧
       ∀ a b δ ε, Rd_entry_d a b E' → Rd_entry_d a δ F' → Rd_entry_d b ε F' → M.mem δ ε := by
-  obtain_dep ⟨B, hB, coords⟩ := algebra.envelope_l (hj.1.1.input_mem_of_pairMember ff)
+  haveₛ⟨B, hB, coords⟩ := algebra.envelope_l (hj.1.1.input_mem_of_pairMember ff)
   have fn : Fn0_d A B F := fn0_of_function_l (ZF.modelsKP hZF)
     ⟨rank.function, rank.domain, fun a ha => by
       balance via [rank.domain]⟩

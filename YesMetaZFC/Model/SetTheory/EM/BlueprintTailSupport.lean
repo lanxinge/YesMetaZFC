@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.EM.TailIndependence
 import YesMetaZFC.SetTheory.Definitional.Project.PureLift
 import YesMetaZFC.Model.SetTheory.EM.BlueprintQuotient
 import YesMetaZFC.Model.SetTheory.EM.InitialSegment
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_TailSupport
 /-! # 极限指标前的标准有限项支撑 -/
@@ -60,7 +61,7 @@ theoremₛ st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K}
     · have cb := step.2 _ hβ _ jκ lt _ _ cut (eb 0)
       exact (ord.mem (HK _ (hb 0))).transitive cβ cb x below
     · exact (nj 0 gt).elim
-  obtain_dep ⟨a,ha,early,incA,hA,ab⟩ := fillₛ ti_earlier_tuple_l via []
+  haveₛ⟨a,ha,early,incA,hA,ab⟩ := ti_earlier_tuple_l via []
   let pv := Pr_values_l h p u
   let px : ∀ i, M.mem (pv i) X := fun i =>
     (pr_env_l I (R := R) src.1.2.1 h p u (fun j => sub _ (HK _ (hh j))) (fun j => base _ (hp j)) ux).bound i |>.property
@@ -76,7 +77,7 @@ theoremₛ st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K}
     exact (pure_raise_sat_l ψ ρ).trans (by
       simpa only [v,x₀,d,Definitional.Term.eval,ρ,pr_env_l,Pr_values_l,Fin.lastCases_castSucc,Fin.lastCases_last] using ev)
   have xx : M.mem x X := by balance [tr, b, sub, HK, hb]
-  obtain_dep ⟨y,ya,yb⟩ := st_tail_independent_l z hw ord src tr sub base ux
+  haveₛ⟨y,ya,yb⟩ := st_tail_independent_l z hw ord src tr sub base ux
     measure.ultra measure.nonprincipal measure.complete measure.normal hH ind φ φc h a b p
     hh ha hb hp incH incA incB hA ab (Or.inr ⟨⟨x,xx⟩,xr,(read b hb ⟨x,xx⟩).mpr eval⟩)
   have eq := wt_eval_unique_l I z.1 weak.graph.1 _ _ ((read b hb y).mp yb) eval
@@ -98,9 +99,9 @@ private theoremₛ bs_split_l {κ c} (ord : M.IsOrdinal c)
   induction b with
   | nil => exact ⟨[],[],rfl,by simp,by simp⟩
   | cons x b ih =>
-    obtain_dep ⟨xb,ib⟩ := List.pairwise_cons.mp inc
+    haveₛ⟨xb,ib⟩ := List.pairwise_cons.mp inc
     by_cases xc : M.mem x.val c
-    · obtain_dep ⟨h,t,eq,hc,tc⟩ := ih ib
+    · haveₛ⟨h,t,eq,hc,tc⟩ := ih ib
       refine ⟨x::h,t,congrArg (List.cons x) eq,?_,tc⟩
       intro y hy
       rcases List.mem_cons.mp hy with rfl | hy
@@ -163,8 +164,8 @@ theoremₛ bp_sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L}
   let k := ZF.modelsKP z
   let I := kp_pair_l k
   have HK := measure.ultra.1.1 H hH
-  obtain_dep ⟨b,r,inc,cover,_,p,_,es,_⟩ := wt_common_parameters_l z.1 ord s s
-  obtain_dep ⟨h,t,split,hlt,tlt⟩ := bs_split_l (ord.mem (HK _ (enum.1.1.output_mem_of_pairMember cut))) b inc
+  haveₛ⟨b,r,inc,cover,_,p,_,es,_⟩ := wt_common_parameters_l z.1 ord s s
+  haveₛ⟨h,t,split,hlt,tlt⟩ := bs_split_l (ord.mem (HK _ (enum.1.1.output_mem_of_pairMember cut))) b inc
   subst b
   have enumAt (v : {a // M.mem a κ}) (hv : v ∈ h ++ t) : ∃ i, M.mem i κ ∧ Rd_entry_d i v.val e :=
     enum.2 v.val (hs v (((cover v).mp hv).elim id id))
@@ -173,7 +174,7 @@ theoremₛ bp_sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L}
     refine ⟨s,?_,eval⟩
     intro v hv
     have vb := (cover v).mpr (Or.inl hv)
-    obtain_dep ⟨i,_,iv⟩ := enumAt v vb
+    haveₛ⟨i,_,iv⟩ := enumAt v vb
     exact (early v.val).mpr ⟨i,(bs_order_l z ord HK enum.1.1 step iv cut).mpr (hlt v (by simpa using vb)),iv⟩
   | cons v t =>
     let b := v :: t
@@ -224,7 +225,7 @@ theoremₛ bp_sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L}
       exact old
     have vq := (st_eval_rename_l I z.1 weak.graph.1 f (Fin.addCases V (Pr_values_l A Q u)) p x).mpr
       (old'.symm ▸ val)
-    obtain_dep ⟨a,ae,va⟩ := st_sh30_l z hw ord lim hβ src tr sub base weak measure hH ind enum.1.1 step cut
+    haveₛ⟨a,ae,va⟩ := st_sh30_l z hw ord lim hβ src tr sub base weak measure hH ind enum.1.1 step cut
       i j A V Q indexH incH indexB incB (fun l => (hi l).2) (fun l => (hj l).2) (fun l => (r.get l).property) q below vq
     let a₀ (l : Fin b.length) : {x // M.mem x κ} := ⟨a l,(ae l).elim fun ξ hξ => HK _
       (by chaseₛ)⟩
@@ -270,10 +271,10 @@ theoremₛ Bq_image_d.sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L : M.D
     {x : M.Domain} (below) (value : Wt_value_d (kp_pair_l (ZF.modelsKP z)) K bp_seed_l q x) :
     Bq_image_d (kp_pair_l (ZF.modelsKP z)) (ω := ω) (L := L) K q := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨s,eq⟩ := std
+  haveₛ⟨s,eq⟩ := std
   have old : Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x :=
     (show (fillₛ Wt_value_d .. (bq_term_class_l I K s) x) from eq.symm ▸ value)
-  obtain_dep ⟨t,support,v⟩ := fillₛ bp_sh30_l via [s.property]
+  haveₛ⟨t,support,v⟩ := bp_sh30_l via [s.property]
   let t₀ : Bq_term_m I ω B κ T L := ⟨t,support⟩
   exact ⟨t₀,(wt_value_eq_l I z.1 weak.graph.1 bp_seed_l (bq_term_class_l I K t₀) q v value).mpr rfl⟩
 

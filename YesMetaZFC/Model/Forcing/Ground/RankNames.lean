@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Ground.Inaccessible
 import YesMetaZFC.SetTheory.InaccessibleHierarchy
 import YesMetaZFC.SetTheory.Card.Cofinality.RangeBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 小力迫后的整个不可达秩层使用地面低秩名字 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -31,24 +32,24 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
   let ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
   have bp := (g.proper b gb).1
-  obtain_dep ⟨μ,μδ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
-  obtain_dep ⟨rL,sL⟩ := fillₛ small_inaccessible_l via []
+  haveₛ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l via []
+  haveₛ⟨rL,sL⟩ := small_inaccessible_l via []
   have wL := (image_member_l e ei ef).mpr above
   haveₛ hwE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   let ξ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   obtainₛ K, km := ⟪t ∈ X | Name_d(B, t)⟫
   have kS : Supp_d M B K := by
     intro t ht p hp
-    obtain_dep ⟨S,tS,sS⟩ := ((km t).mp ht).2
-    obtain_dep ⟨a,c,pair,ha,hc⟩ := sS t tS p hp
+    haveₛ⟨S,tS,sS⟩ := ((km t).mp ht).2
+    haveₛ⟨a,c,pair,ha,hc⟩ := sS t tS p hp
     have edge : Entry_d M a c t := ⟨p,pair,hp⟩
     exact ⟨a,c,pair,(km a).mpr
       ⟨(rd_entry_transitive_l (v_transitive_l I ground) ((km t).mp ht).1 edge).1,⟨S,ha,sS⟩⟩,hc⟩
-  obtain_dep ⟨A,F,fn,rf⟩ := name_rank_graph_l Z K
-  obtain_dep ⟨D,_,df⟩ := support_values_l Z O g bp kS e ec
+  haveₛ⟨A,F,fn,rf⟩ := name_rank_graph_l Z K
+  haveₛ⟨D,_,df⟩ := support_values_l Z O g bp kS e ec
   have entries {t a : E.Domain} (edge : Entry_d E t a (e F)) :
       ∃ s γ, M.mem s K ∧ Rk_d I s γ ∧ e s = t ∧ e γ = a := by
-    obtain_dep ⟨s,γ,sg,st,ga⟩ := (image_entries_l e ef fn.1.1 t a).mp edge
+    haveₛ⟨s,γ,sg,st,ga⟩ := (image_entries_l e ef fn.1.1 t a).mp edge
     exact_pack ⟨s,γ,((rf s γ).mp sg).1,((rf s γ).mp sg).2,st,ga⟩
   let ρ := envₛ[D, e F]
   let θ : BinarySchema 2 := {
@@ -58,9 +59,9 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
     rfl
   have repr {x a : E.Domain} (h : θ.denote ρ x a) :
       ∃ t γ, M.mem t K ∧ Rk_d I t γ ∧ Qval_d M B R z G t x ∧ e γ = a := by
-    obtain_dep ⟨t,tx,ta⟩ := (tr x a).mp h
-    obtain_dep ⟨s,γ,sk,rγ,rfl,rfl⟩ := entries ta
-    obtain_dep ⟨v,_,eq,vx⟩ := (df _ _).mp tx
+    haveₛ⟨t,tx,ta⟩ := (tr x a).mp h
+    haveₛ⟨s,γ,sk,rγ,rfl,rfl⟩ := entries ta
+    haveₛ⟨v,_,eq,vx⟩ := (df _ _).mp tx
     exact_pack ⟨s,γ,sk,rγ,ei eq ▸ vx,rfl⟩
   have choose {t γ : M.Domain} {x : E.Domain} (tk : M.mem t K) (rγ : Rk_d I t γ)
       (tx : Qval_d M B R z G t x) : θ.denote ρ x (e γ) := by
@@ -68,7 +69,7 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
     exact (tr _ _).mpr ⟨e t,(df _ _).mpr ⟨t,tk,rfl,tx⟩,
       (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZE.1 t γ F).mp edge⟩
   have dom {x a : E.Domain} (h : θ.denote ρ x a) : E.mem a (e δ) := by
-    obtain_dep ⟨t,γ,tk,rγ,_,rfl⟩ := repr h
+    haveₛ⟨t,γ,tk,rγ,_,rfl⟩ := repr h
     exact (image_member_l e ei ef).mpr ((ZF.rk_mem_l I Z rγ ground).mp ((km t).mp tk).1)
   let ψ : BinarySchema 2 := {
     code := closedₛ .conj θ.code.erase (.forallE (.imp
@@ -83,57 +84,57 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
       (ih : ∀ y, E.mem y x → ∃ t, M.mem t K ∧ Qval_d M B R z G t y) :
       ∃ t, M.mem t K ∧ Qval_d M B R z G t x := by
     have total y (hy : E.mem y x) : ∃ a, ψ.denote ρ y a := by
-      obtain_dep ⟨t,tk,ty⟩ := ih y hy
+      haveₛ⟨t,tk,ty⟩ := ih y hy
       obtain ⟨γ,rγ⟩ := ZF.rk_exists_l I Z t
       have pos := choose tk rγ ty
       let ξ : UnarySchema 3 := {code := θ.code}
-      obtain_dep ⟨C,cs⟩ := ZF.separation_exists_d ZE ξ (ρ.push y) (e δ)
+      haveₛ⟨C,cs⟩ := ZF.separation_exists_d ZE ξ (ρ.push y) (e δ)
       have mem a : E.mem a C ↔ E.mem a (e δ) ∧ θ.denote ρ y a := cs a
-      obtain_dep ⟨a,ha,first⟩ := rL.isCardinal.1.wellOrder.least C (fun c hc => ((mem c).mp hc).1)
+      haveₛ⟨a,ha,first⟩ := rL.isCardinal.1.wellOrder.least C (fun c hc => ((mem c).mp hc).1)
         ⟨e γ,(mem _).mpr ⟨dom pos,pos⟩⟩
       refine ⟨a,(least y a).mpr ⟨((mem a).mp ha).2,fun c hc => ?_⟩⟩
       rcases first c ((mem c).mpr ⟨dom hc,hc⟩) with eq | lt
       · exact fun d hd => (eq d).mp hd
       · exact (rL.isCardinal.1.mem (dom hc)).transitive.memberSubset lt
-    obtain_dep ⟨f,hf,fm⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J ψ ρ (source := x) (target := e δ) total
+    haveₛ⟨f,hf,fm⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J ψ ρ (source := x) (target := e δ) total
       (fun y _ a c ha hc => by
-        obtain_dep ⟨pa,la⟩ := (least y a).mp ha
-        obtain_dep ⟨pc,lc⟩ := (least y c).mp hc
+        haveₛ⟨pa,la⟩ := (least y a).mp ha
+        haveₛ⟨pc,lc⟩ := (least y c).mp hc
         exact ZE.1.eq_of_same_members a c (fun d => ⟨la c pc d,lc a pa d⟩))
       (fun y a _ ha => dom ((least y a).mp ha).1)
-    obtain_dep ⟨μ,μL,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [CE]
-    obtain_dep ⟨β,βL,bound⟩ := ZF.ord_range_bound_l J ZE rL μL small hf
+    haveₛ⟨μ,μL,small⟩ := ZFC.inaccessible_member_small_l via [CE]
+    haveₛ⟨β,βL,bound⟩ := ZF.ord_range_bound_l J ZE rL μL small hf
     obtain ⟨ν,νL,rfl⟩ := (ef δ β).mp βL
-    obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z (reg.isCardinal.1.mem νL)
+    haveₛ⟨V,rV⟩ := ZF.v_exists_l I Z (reg.isCardinal.1.mem νL)
     obtainₛ L, ls := ⟪z ∈ K | z ∈ V⟫
     letₛ S := ⟪K ∪ {(L × ({b} as H) as T)}⟫ using I with ss
     have tS : M.mem T S := (ss T).mpr (.inr rfl)
     have sS : Supp_d M B S := by
       intro σ hσ p hp
       rcases (ss σ).mp hσ with old | same
-      · obtain_dep ⟨s,c,pair,sk,cb⟩ := kS σ old p hp
+      · haveₛ⟨s,c,pair,sk,cb⟩ := kS σ old p hp
         balance via []
-      · obtain_dep ⟨s,sk,c,ch,pair⟩ := (hT p).mp (same ▸ hp)
+      · haveₛ⟨s,sk,c,ch,pair⟩ := (hT p).mp (same ▸ hp)
         exact ⟨s,c,pair,(ss s).mpr (.inl ((ls s).mp sk).1),((hH c).mp ch).symm ▸ bp⟩
-    obtain_dep ⟨v,tv⟩ := name_value_l (R := R) (z := z) (U := G) ⟨S,tS,sS⟩
-    obtain_dep ⟨s,_,sx⟩ := value_name_l x
+    haveₛ⟨v,tv⟩ := name_value_l (R := R) (z := z) (U := G) ⟨S,tS,sS⟩
+    haveₛ⟨s,_,sx⟩ := value_name_l x
     have sub : E.MemberSubset x v := by
       intro y hy
       chaseₛ [bound] at y as ⟨a,av,edge⟩
-      obtain_dep ⟨t,γ,tk,rγ,ty,rfl⟩ := repr ((least y a).mp ((fm y a).mp edge).2).1
+      haveₛ⟨t,γ,tk,rγ,ty,rfl⟩ := repr ((least y a).mp ((fm y a).mp edge).2).1
       have tV := (ZF.rk_mem_l I Z rγ rV).mpr ((image_member_l e ei ef).mp av)
-      obtain_dep ⟨p,pair⟩ := (I).total t b
+      haveₛ⟨p,pair⟩ := (I).total t b
       exact (qval_mem_l O Z g tv).mpr
         ⟨t,b,⟨p,pair,(hT p).mpr ⟨t,(ls t).mpr ⟨tk,tV⟩,b,(hH b).mpr rfl,pair⟩⟩,gb,ty⟩
-    obtain_dep ⟨q,nq,_,source,qx⟩ := normalize_name_l O Z g sS tS sx tv sub
+    haveₛ⟨q,nq,_,source,qx⟩ := normalize_name_l O Z g sS tS sx tv sub
     obtainₛ P, products := ⟪V × B⟫ using I
     haveₛ vX := ZF.v_mem_l via [Z]
     have pX := ZF.v_product_mem_l I Z ground reg.isLimitOrdinal vX low products
-    obtain_dep ⟨U,qu,su⟩ := nq
+    haveₛ⟨U,qu,su⟩ := nq
     have qX : M.mem q X := v_subset_mem_l I ground pX (fun p hp => by
-      obtain_dep ⟨a,c,pair,_,hc⟩ := su q qu p hp
-      obtain_dep ⟨d,⟨p',pair',hp'⟩,_⟩ := source a c ⟨p,pair,hp⟩
-      obtain_dep ⟨t,tl,d',_,pair''⟩ := (hT p').mp hp'
+      haveₛ⟨a,c,pair,_,hc⟩ := su q qu p hp
+      haveₛ⟨d,⟨p',pair',hp'⟩,_⟩ := source a c ⟨p,pair,hp⟩
+      haveₛ⟨t,tl,d',_,pair''⟩ := (hT p').mp hp'
       exact (products p).mpr ⟨a,(kpair_injective_l M pair' pair'').1.symm ▸ ((ls t).mp tl).2,c,hc,pair⟩)
     exact ⟨q,(km q).mpr ⟨qX,U,qu,su⟩,qx⟩
   obtainₛ U, missing := ⟪x ∈ Y | ¬ ∃ t, entry_sat_l(t, x, D)⟫
@@ -141,18 +142,18 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
   apply Classical.byContradiction
   intro no
   have xu : E.mem x U := (missing x).mpr ⟨hx,fun ⟨a,ax⟩ => by
-    obtain_dep ⟨t,tk,_,tx⟩ := (df a x).mp ax
+    haveₛ⟨t,tk,_,tx⟩ := (df a x).mp ax
     exact no ⟨t,((km t).mp tk).1,tx⟩⟩
-  obtain_dep ⟨y,yu,min⟩ := internal_foundation_l O Z g U ⟨x,xu⟩
-  obtain_dep ⟨yY,ny⟩ := (missing y).mp yu
+  haveₛ⟨y,yu,min⟩ := internal_foundation_l O Z g U ⟨x,xu⟩
+  haveₛ⟨yY,ny⟩ := (missing y).mp yu
   have children (v : E.Domain) (vy : E.mem v y) : ∃ t, M.mem t K ∧ Qval_d M B R z G t v := by
     have vY := v_transitive_l J rank y yY v vy
     apply Classical.byContradiction
     intro none
     exact min v ((missing v).mpr ⟨vY,fun ⟨a,av⟩ => by
-      obtain_dep ⟨t,tk,_,tv⟩ := (df a v).mp av
+      haveₛ⟨t,tk,_,tv⟩ := (df a v).mp av
       exact none ⟨t,tk,tv⟩⟩) vy
-  obtain_dep ⟨t,tk,ty⟩ := step y yY children
+  haveₛ⟨t,tk,ty⟩ := step y yY children
   exact ny ⟨e t,(df _ _).mpr ⟨t,tk,rfl,ty⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

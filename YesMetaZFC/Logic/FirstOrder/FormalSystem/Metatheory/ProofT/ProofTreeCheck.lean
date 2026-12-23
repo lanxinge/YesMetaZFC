@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 theoremₛ nodeChecked_sound {T : SetTheory} {axioms : AxiomPresentation T} (decoder : AxiomDecoder axioms)
     (code : Nat) (h : ObjectProofTree.nodeChecked (localCheck decoder) code = true) : HeaderProvable T code := by
-  obtain_dep ⟨hLocal, shape, hShape, values, hCode, hChildren⟩ := (node_iff (localCheck decoder) code).mp h
+  haveₛ⟨hLocal, shape, hShape, values, hCode, hChildren⟩ := (node_iff (localCheck decoder) code).mp h
   apply localCheck_sound decoder code hLocal
   intro child hChild
   rw [hCode, payload_children shape hShape] at hChild
@@ -31,7 +31,7 @@ noncomputable defₛ checked .. (decoder code) (formula : SetSentence) : Bool :=
 
 theoremₛ checked_sound .. {axioms} (decoder)
     {code} {formula} (h : checked decoder code formula = true) : ⊢ₘ[T] formula := by
-  obtain_dep ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (root_iff _ _ _).mp h
+  haveₛ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (root_iff _ _ _).mp h
   have hFree : field code 0 = 0 := by simpa only [hCode, payload_free] using hZero
   have hValue : field code 1 = treeValue (SyntaxEncode.formula formula) := by
     simpa only [hCode, payload_formula] using hFormula.symm

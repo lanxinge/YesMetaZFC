@@ -44,11 +44,11 @@ theoremₛ td_counter_ground_l
   have finite {j X : M.Domain} {g : N.Domain} (hj : M.mem j ω)
       (fg : N.IsSetFunctionFromTo J g (e j) (e X)) :
       ∃ g₀, Fn0_d j X g₀ ∧ e g₀ = g := by
-    obtain_dep ⟨E,space⟩ := ZF.fseq_space_exists_l I hM hw X
+    haveₛ⟨E,space⟩ := ZF.fseq_space_exists_l I hM hw X
     have mem := (image_fseq_l hM hN e hi he hw hwN space g).mpr
       ⟨e j,(image_member_l e hi he).mpr hj,fg⟩
-    obtain_dep ⟨g₀,hg₀,eq⟩ := (he E g).mp mem
-    obtain_dep ⟨i,_,fi⟩ := (space g₀).mp hg₀
+    haveₛ⟨g₀,hg₀,eq⟩ := (he E g).mp mem
+    haveₛ⟨i,_,fi⟩ := (space g₀).mp hg₀
     have fj := imageFn fi
     have ij := hi (fj.2.1.eq hN.1 (eq.symm ▸ fg.2.1))
     subst i
@@ -56,32 +56,32 @@ theoremₛ td_counter_ground_l
   haveₛ hn := ZF.ordinalAddition_mem_omega via []
   have faN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fa))
   have fbN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fb))
-  obtain_dep ⟨kN,nN,h₁,h₂,zN,sN,aN,bN,succN,hkN,_,addN,f₂,h₂C,end₁,end₂,value,hzN,
-    restN,nodeN,faN',fbN',woven,appendA,appendB⟩ := fillₛ game.reply_extend_l via [(image_member_l e hi he).mpr hk,
+  haveₛ⟨kN,nN,h₁,h₂,zN,sN,aN,bN,succN,hkN,_,addN,f₂,h₂C,end₁,end₂,value,hzN,
+    restN,nodeN,faN',fbN',woven,appendA,appendB⟩ := game.reply_extend_l via [(image_member_l e hi he).mpr hk,
       (image_member_l e hi he).mpr hn, (fillₛ image_nat_add_l via []), (image_member_l e hi he).mpr hz]
   -- 新长度和新字母均来自同一次回复；后继与加法唯一性识别其原像。
-  obtain_dep ⟨k',succ,hk'⟩ := hw.1.2 k hk
+  haveₛ⟨k',succ,hk'⟩ := hw.1.2 k hk
   have ek := (image_successor_l (hEN := hN.1) e hi he hM.1 succ).eq hN.1 succN
   subst kN
-  obtain_dep ⟨n',add',_⟩ := ZF.ordinalAddition_existsUnique hM I k' (hw.members_areOrdinals (ZF.modelsKP hM) k' hk')
+  haveₛ⟨n',add',_⟩ := ZF.ordinalAddition_existsUnique hM I k' (hw.members_areOrdinals (ZF.modelsKP hM) k' hk')
   haveₛ hn' := ZF.ordinalAddition_mem_omega via [add']
-  obtain_dep ⟨_,_,one⟩ := ZF.ordinalAddition_existsUnique hN J (e k')
+  haveₛ⟨_,_,one⟩ := ZF.ordinalAddition_existsUnique hN J (e k')
     (hwN.members_areOrdinals (ZF.modelsKP hN) (e k') hkN)
   have en := (one (e n') (fillₛ image_nat_add_l via [add'])).trans (one nN addN).symm
   subst nN
-  obtain_dep ⟨z',hz',ez⟩ := (he U₂ zN).mp hzN
+  haveₛ⟨z',hz',ez⟩ := (he U₂ zN).mp hzN
   subst zN
-  obtain_dep ⟨s,fs,rest⟩ := fillₛ ground_prefix_l via [ff, hk']
+  haveₛ⟨s,fs,rest⟩ := ground_prefix_l via [ff, hk']
   have es := rest.eq hN.1 restN
   subst sN
-  obtain_dep ⟨a',fa',ea⟩ := finite hk' (fn0_function_l (ZF.modelsKP hN) faN')
+  haveₛ⟨a',fa',ea⟩ := finite hk' (fn0_function_l (ZF.modelsKP hN) faN')
   subst aN
-  obtain_dep ⟨b',fb',eb⟩ := finite hk' (fn0_function_l (ZF.modelsKP hN) fbN')
+  haveₛ⟨b',fb',eb⟩ := finite hk' (fn0_function_l (ZF.modelsKP hN) fbN')
   subst bN
   have pair p i x : KPair_d N (e p) (e i) (e x) ↔ KPair_d M p i x := by
     constructor
     · intro cp
-      obtain_dep ⟨r,cr⟩ := (I).total i x
+      haveₛ⟨r,cr⟩ := (I).total i x
       exact (hi ((J).unique cp (image_kpair_l e he cr))).symm ▸ cr
     · balance [image_kpair_l]
   have first p : M.mem p a' ↔ M.mem p a ∨ KPair_d M p k z :=
@@ -93,16 +93,16 @@ theoremₛ td_counter_ground_l
   -- 合成地三图，再以同坐标函数性识别其像就是扩张回复中的节点。
   have fma := fn0_function_l (ZF.modelsKP hM) fa'
   have fmb := fn0_function_l (ZF.modelsKP hM) fb'
-  obtain_dep ⟨_,Y,q,_,_,fq,joined⟩ := tg_join_exists_l I hM fs fma fmb
+  haveₛ⟨_,Y,q,_,_,fq,joined⟩ := tg_join_exists_l I hM fs fma fmb
   have fqn := imageFn fq
   have joinedN : Tg_join_d J (e k') (e s) (e a') (e b') (e q) := by
     refine ⟨⟨fqn.1,fqn.2.1⟩,?_⟩
     intro i hik
     obtain ⟨j,hj,rfl⟩ := (he k' i).mp hik
-    obtain_dep ⟨x,y,z,v,p,ix,iy,iz,cv,cp,ip⟩ := joined.2 j hj
+    haveₛ⟨x,y,z,v,p,ix,iy,iz,cv,cp,ip⟩ := joined.2 j hj
     exact_pack ⟨e x,e y,e z,e v,e p,(entry j x s).mp ix,(entry j y a').mp iy,
       (entry j z b').mp iz,image_kpair_l e he cv,image_kpair_l e he cp,(entry j p q).mp ip⟩
-  obtain_dep ⟨qN,qS,joinN⟩ := nodeN.2.2.2
+  haveₛ⟨qN,qS,joinN⟩ := nodeN.2.2.2
   have sub₀ := Tg_join_d.subset_l joinedN joinN (imageFn fs).1 (imageFn fma).1 (imageFn fmb).1
     (fun _ h => h) (fun _ h => h) (fun _ h => h) (fun _ h => h)
   have sub₁ := Tg_join_d.subset_l joinN joinedN (imageFn fs).1 (imageFn fma).1 (imageFn fmb).1

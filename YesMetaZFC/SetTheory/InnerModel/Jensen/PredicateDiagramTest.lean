@@ -76,7 +76,7 @@ theoremₛ rdg_record_iff_l (hw : M.IsOmega ω) (cx : Ra_card_set_d X C) (dy : R
     · rintro ⟨r,hr,val,no⟩
       have step := read (pc_tag_l r + 7)
       simp [Rdg_case_d] at step
-      obtain_dep ⟨s,_,e,yes⟩ := step r hr rfl val
+      haveₛ⟨s,_,e,yes⟩ := step r hr rfl val
       exact no (pc_tag_inj_l e ▸ yes)
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -129,13 +129,13 @@ theoremₛ pack_witness_m {P : Nat → Nat → Prop} (n)
     induction k with
     | zero => exact ⟨fun _ => 0, fun _ hj => (Nat.not_lt_zero _ hj).elim⟩
     | succ k ih =>
-      obtain_dep ⟨f, hf⟩ := ih (fun j hj => hk j (Nat.lt_trans hj (Nat.lt_succ_self _)))
-      obtain_dep ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
+      haveₛ⟨f, hf⟩ := ih (fun j hj => hk j (Nat.lt_trans hj (Nat.lt_succ_self _)))
+      haveₛ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
       refine ⟨fun j => if j=k then a else f j, fun j hj => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
       · simpa only [ite_eq_right (Nat.ne_of_lt hj)] using hf j hj
       · simpa using ha
-  obtain_dep ⟨f, hf⟩ := e n h
+  haveₛ⟨f, hf⟩ := e n h
   exact ⟨pack_l f n, fun j hj => by rw [entry_pack_l f hj]; exact hf j hj⟩
 
 theoremₛ primitive_l.entry_m {f g} (hf : primitive_l f) (hg : primitive_l g) :

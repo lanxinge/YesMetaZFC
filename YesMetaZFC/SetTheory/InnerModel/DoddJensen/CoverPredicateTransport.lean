@@ -34,12 +34,12 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
     (lev : Ja_value_d R θ N) (gap : Ra_first_gap_d R θ N b X Y) :
     M.mem a μ ∧ ∃ L U V, Ja_value_d P η L ∧ Rd_entry_d L N σ ∧
       Rd_entry_d U X σ ∧ Rd_entry_d V Y σ ∧ Ra_first_gap_d P η L a U V := by
-  obtain_dep ⟨_,_,_,W,_,_,_,_,f,_⟩ := m.graph
+  haveₛ⟨_,_,_,W,_,_,_,_,f,_⟩ := m.graph
   have map : Ra_delta_map_d k B W σ := ⟨f.1,fun {_ φ} d c => m.delta_l Z hw φ c d⟩
   have oa : M.IsOrdinal a := by transferₛ from gap.ordinal via map.delta using [ab] reading KP.ord0_sat_l
   have ea : M.MemberSubset η a := by transferₛ from gap.above via map.delta using [et,ab] reading Formula.satisfies_subset_iff
   have am : M.mem a μ := by
-    obtain_dep ⟨d,dm,g,inj⟩ := small
+    haveₛ⟨d,dm,g,inj⟩ := small
     have no (sub : M.MemberSubset μ a) : False := by
       have mb : M.MemberSubset μ B := fun x hx => m.trans a (m.src_l ab) x (sub x hx)
       obtainₛ _,inc := ⟪μ ↪ B⟫ using I via mb
@@ -48,10 +48,10 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
     · exact (no (eq ▸ fun _ h => h)).elim
     · exact lt
     · exact (no (oa.transitive μ gt)).elim
-  obtain_dep ⟨L,ll⟩ := ja_value_exists_l K P η
-  obtain_dep ⟨U,lu⟩ := ja_value_exists_l K P a
-  obtain_dep ⟨N',ln,ln'⟩ := lr_predicate_map_l Z hw pr m et ll
-  obtain_dep ⟨X',ux,lx'⟩ := lr_predicate_map_l Z hw pr m ab lu
+  haveₛ⟨L,ll⟩ := ja_value_exists_l K P η
+  haveₛ⟨U,lu⟩ := ja_value_exists_l K P a
+  haveₛ⟨N',ln,ln'⟩ := lr_predicate_map_l Z hw pr m et ll
+  haveₛ⟨X',ux,lx'⟩ := lr_predicate_map_l Z hw pr m ab lu
   obtain rfl := ja_value_unique_l K lev ln'
   obtain rfl := ja_value_unique_l K gap.level lx'
   let D := rt_model_l B m.ne_l
@@ -60,13 +60,13 @@ theoremₛ lr_first_gap_pull_l (hw : M.IsOmega ω) (m : Lr_map_d k ω B σ Φ)
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l m.trans m.ne_l
   let d : D.Domain := ⟨a,m.src_l ab⟩
-  obtain_dep ⟨s,_,ds⟩ := KP.ordinal_successor_l l ((KP.kp_ord_image_l l k e ei full (a := d)).mpr oa)
+  haveₛ⟨s,_,ds⟩ := KP.ordinal_successor_l l ((KP.kp_ord_image_l l k e ei full (a := d)).mpr oa)
   have as' : M.SuccessorOf s.val a :=
     Model.Forcing.Internal.image_successor_l (hEN := Z.1) e ei full l.1 ds
-  obtain_dep ⟨t,st⟩ := m.value_l s.property
+  haveₛ⟨t,st⟩ := m.value_l s.property
   have bt : M.SuccessorOf t b := by transferₛ from as' via map.delta using [st,ab] reading KP.succ0_sat_l
-  obtain_dep ⟨V,lv⟩ := ja_value_exists_l K P s.val
-  obtain_dep ⟨Y',vy,ly'⟩ := lr_predicate_map_l Z hw pr m st lv
+  haveₛ⟨V,lv⟩ := ja_value_exists_l K P s.val
+  haveₛ⟨Y',vy,ly'⟩ := lr_predicate_map_l Z hw pr m st lv
   obtain rfl := ja_step_unique_l K gap.step (ja_successor_l K gap.ordinal bt gap.level ly')
   have change : Dj_change_d θ N X Y := ⟨fun _ h _ hx => gap.old h hx,gap.new⟩
   have back : Dj_change_d η L U V := by
@@ -88,9 +88,9 @@ theoremₛ Dj_gap_reserve_d.pull_l {j p A C V O τ Q T} {Δ}
     ∃ L U V, Ja_value_d P η L ∧ Rd_entry_d L T j ∧ Rd_entry_d U X σ ∧ Rd_entry_d V Y σ ∧
       Ra_first_gap_d P η L a U V ∧
       ∀ ⦃r D E⦄, M.IsRestrictionOf I r j L → Dj_gap_raw_d η V V r D E → Wf_rel_d D E := by
-  obtain_dep ⟨am,L,U,V,ll,ln,ux,vy,first⟩ := fillₛ lr_first_gap_pull_l via []
-  obtain_dep ⟨H,ht'⟩ := seen
-  obtain_dep ⟨W,hw',wt⟩ := commute ht'
+  haveₛ⟨am,L,U,V,ll,ln,ux,vy,first⟩ := lr_first_gap_pull_l via []
+  haveₛ⟨H,ht'⟩ := seen
+  haveₛ⟨W,hw',wt⟩ := commute ht'
   have hn : Rd_entry_d H N σ := top.inj_l wt nt ▸ hw'
   have lt : Rd_entry_d L T j := m.inj_l hn ln ▸ ht'
   refine ⟨L,U,V,ll,lt,ux,vy,first,?_⟩

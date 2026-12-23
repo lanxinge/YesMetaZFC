@@ -19,7 +19,7 @@ theoremₛ countable_extension_m (hc : countable_d F) :
     ∃ (G : (Nat → Bool) → Prop) (hG : ∃ X, G X), countable_d G ∧ Theory.Models (omega_l hG) Logic.Arithmetic.WKL0.theory_m ∧
       ∀ X, F X → G X := by
   obtain ⟨E, enum⟩ := hc
-  obtain_dep ⟨G, hg, count, cover⟩ := countable_cover_m (fun n => (E n).val)
+  haveₛ⟨G, hg, count, cover⟩ := countable_cover_m (fun n => (E n).val)
   refine ⟨G, hg.inhabited_m, count, (omega_wkl_iff_m _).mpr hg, fun X hx => ?_⟩
   obtain ⟨n, en⟩ := enum ⟨X, hx⟩
   have same : (E n).val = X := congrArg Subtype.val en
@@ -36,7 +36,7 @@ private theoremₛ parameter_codes_m (hF : ∃ X, F X) (v : Assignment (omega_l 
       refine ⟨R, fun i => ?_⟩
       cases i with | there i => exact e i
     | set =>
-      obtain_dep ⟨X, _, ex⟩ := (v .here).property
+      haveₛ⟨X, _, ex⟩ := (v .here).property
       let T : Nat → Nat → Bool | 0 => X | k+1 => R k
       refine ⟨T, fun i => ?_⟩
       cases i with
@@ -49,7 +49,7 @@ theoremₛ countable_parameters_m (hF) (η : Env (omega_l hF) [] Δ) :
       ∃ ν : Env (omega_l hG) [] Δ, ∀ φ : OpenFormula τ Δ, Logic.Arithmetic.ACA0.arith_m φ →
         (φ.satisfies η ↔ φ.satisfies ν) := by
   obtain ⟨R, e⟩ := parameter_codes_m hF η.freeVal
-  obtain_dep ⟨G, hg, count, cover⟩ := countable_cover_m R
+  haveₛ⟨G, hg, count, cover⟩ := countable_cover_m R
   have ok (i : Variable Δ S) : Family_d G (η.freeVal i).val := by
     obtain ⟨k, ek⟩ := e i
     exact ⟨R k, cover k, ek⟩
@@ -67,7 +67,7 @@ theoremₛ pi11_omega_iff_m (φ : OpenFormula τ Δ) (hφ : Logic.Arithmetic.ACA
   intro all F hF _
   apply (Automation.ModelClosure.forall_close_iff _).mpr
   intro η
-  obtain_dep ⟨G, hG, hc, hw, ν, eq⟩ := countable_parameters_m hF η
+  haveₛ⟨G, hG, hc, hw, ν, eq⟩ := countable_parameters_m hF η
   exact (eq φ hφ).mpr ((Automation.ModelClosure.forall_close_iff _).mp (all G hG hc hw) ν)
 
 end YesMetaZFC.Model.Arithmetic.RCA0

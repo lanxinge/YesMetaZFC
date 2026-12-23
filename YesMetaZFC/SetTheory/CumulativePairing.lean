@@ -27,11 +27,11 @@ theoremₛ v_pairing_unique_l (hZF : M.Models ZF) {α A B}
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨γ, U, hγ, hu, sub⟩ := (ZF.v_unfold_l I hZF ha x).mp hx
+    haveₛ⟨γ, U, hγ, hu, sub⟩ := (ZF.v_unfold_l I hZF ha x).mp hx
     obtain ⟨W, hw⟩ := ZF.v_exists_l J hZF ((v_ordinal_l I ha).mem hγ)
     exact (ZF.v_unfold_l J hZF hb x).mpr ⟨γ, W, hγ, hw, (read γ).mp (ih γ hγ) U W hu hw ▸ sub⟩
   · intro hx
-    obtain_dep ⟨γ, W, hγ, hw, sub⟩ := (ZF.v_unfold_l J hZF hb x).mp hx
+    haveₛ⟨γ, W, hγ, hw, sub⟩ := (ZF.v_unfold_l J hZF hb x).mp hx
     obtain ⟨U, hu⟩ := ZF.v_exists_l I hZF ((v_ordinal_l J hb).mem hγ)
     exact (ZF.v_unfold_l I hZF ha x).mpr ⟨γ, U, hγ, hu, ((read γ).mp (ih γ hγ) U W hu hw).symm ▸ sub⟩
 

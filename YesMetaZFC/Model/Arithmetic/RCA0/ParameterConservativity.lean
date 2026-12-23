@@ -49,7 +49,7 @@ theoremₛ conservative_m ..
   change Derives theory_m [] ψ
   apply Automation.SemanticTransfer.derives_open_m (Automation.SyntaxNatCoding.schedule Z2.Completeness.coding_m)
   intro L hL η
-  obtain_dep ⟨A, e, num, ha⟩ := extension_m hL
+  haveₛ⟨A, e, num, ha⟩ := extension_m hL
   exact (ACA0.absolute_m e num ψ (discharge_m hyp hφ) η).mpr (hp.sound ha _ (by intro χ hc; cases hc))
 
 /-- Π¹₁ 闭句以带任意有限数、集自由槽的算术矩阵作全称闭合。 -/

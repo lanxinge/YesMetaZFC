@@ -29,7 +29,7 @@ theoremₛ row_proj_exists_l (hZF : M.Models ZF) {β E S D V}
   case unique => exact fun r _ a b ha hb => ha.eq hZF.1 hb
   case bound =>
     intro r a hr ha
-    obtain_dep ⟨b, hb, hbr⟩ := k.restrict r hr
+    haveₛ⟨b, hb, hbr⟩ := k.restrict r hr
     exact (ha.eq hZF.1 hbr).symm ▸ hb
   exact ⟨f, hf, he⟩
 
@@ -50,16 +50,16 @@ theoremₛ row_project_name_l (hZF) {ω χ H c J d N S α B R b β E T D V τ p 
     Check_app_d M B R B b f τ σ ∧
     Mem_force_d M B R B p σ K' ∧ Rel_force_d M B R B F p τ σ := by
   obtainₛ f from row_proj_exists_l hZF k
-  obtain_dep ⟨σ, c', d', F, hσ, hc', _, hF, hForce, hApp⟩ := check_apply_l h.order hZF h.base hf.1 hτ
+  haveₛ⟨σ, c', d', F, hσ, hc', _, hF, hForce, hApp⟩ := check_apply_l h.order hZF h.base hf.1 hτ
   obtainₛ K' from row_quot_exists_l hZF h.base α E N
   have hτc := row_quot_subset_l hZF h.order h.base hK (fun _ hr _ => hr) hc' (h.top p hτK.1) hτK
   have hrel := (hForce p ⟨hτK.1, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hτK.1)), h.top p hτK.1⟩ hτc).2
   refine_pack ⟨σ, K', f, F, hσ, hK', hf, hF, hApp, mem_force_dense_l h.order hτK.1 (fun q hq => ?_), hrel⟩
-  obtain_dep ⟨r, hrq, s, a, v, hs, hsN, ha, has, hsv, hra, heq⟩ := row_quot_decide_l hK hτK q hq
+  haveₛ⟨r, hrq, s, a, v, hs, hsN, ha, has, hsv, hra, heq⟩ := row_quot_decide_l hK hτK q hq
   chaseₛ [hf.1] at s as ⟨x, hx, hsx⟩
   have hxs := ((hf.2 s x).mp hsx).2
   haveₛ hxN := selem_restriction_l via []
-  obtain_dep ⟨u, hxu, hun, _⟩ := zf_check_l M hZF h.base x
+  haveₛ⟨u, hxu, hun, _⟩ := zf_check_l M hZF h.base x
   have hσu := hApp r s x v u ⟨hrq.1, hrq.2.1, h.top r hrq.1⟩ hsx hsv hxu heq
   haveₛ huK := mem_force_entry_l via [h.order, hrq.1, (hK'.2 u a).mpr ⟨ha, x, hx, hxN, hxs.trans has hαβ, hxu⟩, hra.2.2]
   exact ⟨r, hrq, mem_force_left_l h.order hZF hun hσ hK'.1 (eq_force_symm_l hZF hσ hun hσu) huK⟩

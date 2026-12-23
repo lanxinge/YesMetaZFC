@@ -23,12 +23,12 @@ theoremₛ row_pil_ground_l {b B R D V N} (hb : ∀ x, ¬ M.mem x b) (hbN : M.me
   have hz : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ h.base)
   have eq {r} (hr : M.mem r B) : r = b := hZF.1.eq_of_same_members r b (fun v =>
     ⟨fun hv => by
-      obtain_dep ⟨i, s, his⟩ := (h.rows r hr).graph v hv
+      haveₛ⟨i, s, his⟩ := (h.rows r hr).graph v hv
       exact (hb i ((h.rows r hr).domain i s ⟨v, his, hv⟩)).elim,
       fun hv => (hb v hv).elim⟩)
   have hm : Mstr_d M B R B N b := by
     refine ⟨h.base, hz, fun E _ hd r hr => ?_⟩
-    obtain_dep ⟨s, hs, hsE⟩ := hd.2 b h.base hz
+    haveₛ⟨s, hs, hsE⟩ := hd.2 b h.base hz
     have he := eq hs.1
     subst s
     exact_pack ⟨b, hsE, hbN, r, below_refl_l h.order hr.1 hr.2.1, hr.2.2⟩
@@ -39,7 +39,7 @@ theoremₛ row_pil_ground_l {b B R D V N} (hb : ∀ x, ¬ M.mem x b) (hbN : M.me
   have hτn := check_name_l M (check_range_l M hZF) h.base hτ
   have hbb := below_refl_l h.order h.base hz
   haveₛ hτK := row_quot_check_l via [h.order, h.base, h.base, cut p, h.base, hbb.2.2]
-  obtain_dep ⟨q, hq, hpre, hqm, hl⟩ := hP τ b K hK hτn hτK hm
+  haveₛ⟨q, hq, hpre, hqm, hl⟩ := hP τ b K hK hτn hτK hm
   have hdec : Row_dec_d I b B R b D N τ b p b τ :=
     ⟨hp, hpN, h.base, cut p, hτ, hbb, eq_force_refl_l h.order hZF h.base hτn⟩
   have hsplice := row_splice_restore_l hZF.1 (hD q hq) (row_empty_l M (α := b) hb).graph hpre.2
@@ -70,16 +70,16 @@ theoremₛ row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
   obtainₛ U from fillₛ row_iteration_pr_family_l via []
   intro β D V hD hV X hDX
   let t : Fin 7 → M.Domain := [F, G, U, ω, b, β, X].get
-  obtain_dep ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω t
+  haveₛ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω t
   have memA i : M.mem (t i) A := (hA _).mpr ⟨i, rfl⟩
-  obtain_dep ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
+  haveₛ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
   have htr := ZF.h_transitive_l I hZF hH
   have hA' := htr A hAH
   have bounds i B (_ : M.mem i δ) (hiB : Entry_d M i B F) := (trans_entry_l htr (hA' F (memA 0)) hiB).2
-  obtain_dep ⟨C, w, v, hC, hc⟩ := ng_trace_forcing_l (δ := δ) (b := b) hZFC hω hχ hωχ hH
+  haveₛ⟨C, w, v, hC, hc⟩ := ng_trace_forcing_l (δ := δ) (b := b) hZFC hω hχ hωχ hH
     h.1.conditions.2.1 h.1.relations.2.1 bounds hA' (ZF.finite_countable_l I hZF hω ha) (htr X (hA' X (memA 6)))
   refine ⟨C, hC, fun Y hY p hpY hp _ => ?_⟩
-  obtain_dep ⟨N, hN, hAN, he, hLift⟩ := hc Y hY
+  haveₛ⟨N, hN, hAN, he, hLift⟩ := hc Y hY
   have memN i : M.mem (t i) N := hAN _ (memA i)
   have pil := row_pr_induction_l hZFC hRule h hU hN hLift (memN 0) (memN 1) (memN 2) (memN 3) β (memN 5)
   have hβδ := (h.1.conditions.2.2 β).mpr ⟨D, hD⟩
@@ -87,7 +87,7 @@ theoremₛ row_iteration_proper_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
   obtainₛ B from (h.1.conditions.2.2 b).mp hbδ
   obtainₛ R from (h.1.relations.2.2 b).mp hbδ
   have hP := pil b B R D V (memN 4) (fun x hx => (h.1.empty x hx).elim) hB hR hD hV
-  obtain_dep ⟨q, hqp, hqm⟩ := row_pil_ground_l hZF h.1.empty (memN 4) (h.1.stages b B R hB hR)
+  haveₛ⟨q, hqp, hqm⟩ := row_pil_ground_l hZF h.1.empty (memN 4) (h.1.stages b B R hB hR)
     (fun q hq => (h.1.stages β D V hD hV).rows q hq |>.graph) hP hp ((he p).mp hpY).1
   exact ⟨q, hqp, mstr_trace_l hDX he hqm⟩
 
@@ -97,7 +97,7 @@ theoremₛ row_iteration_proper_exists_l .. {φ} {ρ} {ω δ}
     ∃ b F G, Row_iteration_d I true ω b φ ρ δ F G ∧
       ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
   letₛ b := ⟪∅[M]⟫
-  obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
+  haveₛ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
   exact ⟨b, F, G, h, by balance [row_iteration_proper_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

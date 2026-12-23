@@ -40,7 +40,7 @@ theoremₛ checked_decode_iff (free packet output) :
   · rintro ⟨formula, certificate, rfl, rfl⟩
     exact ⟨⟨formula, certificate⟩, by simp, rfl⟩
   · rintro ⟨result, hDecode, hOutput⟩
-    obtain_dep ⟨tree, hTree, hCertificate⟩ := Option.bind_eq_some_iff.mp hDecode
+    haveₛ⟨tree, hTree, hCertificate⟩ := Option.bind_eq_some_iff.mp hDecode
     refine ⟨result.1, result.2, ?_, hOutput⟩
     rw [(fillₛ LogicalAxiomEncode.encode_of_decode via [])]
     balance [treeValue_of_decode]

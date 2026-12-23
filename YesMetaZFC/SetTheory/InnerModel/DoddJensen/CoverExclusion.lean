@@ -24,9 +24,9 @@ theoremₛ Dj_stage_d.successor_core_l {x} (sq : M.IsCartesianProduct I Q κ κ)
     (cc : Dj_cc_d ω κ V) (bound : ∀ z, M.mem z U → M.MemberSubset z κ)
     (cut : Ra_cut_d U X V) (step : Ja_step_d U X B) (xb : M.mem x B)
     (low : M.MemberSubset x κ ∨ M.MemberSubset x Q) : Dj_core_d k ω x := by
-  obtain_dep ⟨_,_,_,_,_,d⟩ := (st.countable_iterable_l C hw cc).ambient_l C hw
+  haveₛ⟨_,_,_,_,_,d⟩ := (st.countable_iterable_l C hw cc).ambient_l C hw
     (fun z zv => (cut.1 z zv).1) no
-  obtain_dep ⟨H,t⟩ := fillₛ d.tower_l via []
+  haveₛ⟨H,t⟩ := d.tower_l via []
   exact d.low_l Z hw sq (t.low_l Z bound cut step sq xb low) low
 
 local_alias "J" => kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw))
@@ -39,13 +39,13 @@ theoremₛ Dj_break_d.no_cc_l {d} (wk : M.mem ω d.val) (card : D.IsCardinal J d
     ¬ Dj_cc_d ω d.val V := by
   intro cc
   have it := br.stage.countable_iterable_l C hw cc
-  obtain_dep ⟨b,Y,ba,cut,_⟩ := it.cutoff_l C hw wk sq br.ordinal br.level br.cut
+  haveₛ⟨b,Y,ba,cut,_⟩ := it.cutoff_l C hw wk sq br.ordinal br.level br.cut
     (fun _ => br.escape_l C hw wk bound amen)
   have sub := ja_value_mono_l K ba cut.layer br.level
   have agree : Dj_agree_d k ω d.val Q X := fun R cr kind => sub R (kind.elim
     (fun rk => (cut.power_l C hw wk card rk).mpr cr)
     (fun rq => (cut.relation_l C hw wk card sq rq).mpr cr))
-  obtain_dep ⟨T,R,_,step,rt,rel,miss,_⟩ := br.fresh
+  haveₛ⟨T,R,_,step,rt,rel,miss,_⟩ := br.fresh
   exact miss (fillₛ br.stage.successor_core_l via [agree, br.cut])
 
 omit no in
@@ -58,7 +58,7 @@ theoremₛ Dj_normal_d.measurable_l .. (wk card)
     Im_measurable_d Z := by
   apply Classical.byContradiction
   intro none
-  obtain_dep ⟨a,H,W,br⟩ := fillₛ m.break_l via []
+  haveₛ⟨a,H,W,br⟩ := m.break_l via []
   have sub : M.MemberSubset W V := fun x xw => pos x (br.cut.1 x xw).2
     (br.old x (br.cut.1 x xw).1 (.inl (br.stage.ultra.base.bounds x xw)))
   exact br.no_cc_l C hw none wk card sq m.ultra.base.bounds amen

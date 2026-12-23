@@ -31,7 +31,7 @@ theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d D D' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω n U' D' ∧
       Ts_subtype_d ω n κ' τ m U' w b σ z u' := by
-  obtain_dep ⟨ℓ, X, K, R, L, F, C, V, Q, v, _, hℓ, hτℓ, _, hX, source, hLδ, hκL, hℓL, hχL, loc, inacc, strength, _,
+  haveₛ⟨ℓ, X, K, R, L, F, C, V, Q, v, _, hℓ, hτℓ, _, hX, source, hLδ, hκL, hℓL, hχL, loc, inacc, strength, _,
     _, _, ⟨c, d, Y, S, j, u', mx, my, ultra, huu, cut⟩, subtype⟩ := step χ hχ
   have hj := ultra.elementary_l hZF mx.1 my.1
   have hY := ultra.transitive_l hZF my.1
@@ -51,13 +51,13 @@ theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀
   have critical := ultra.critical_l hZF source family source (fun _ _ _ _ _ _ => Iff.rfl) loc hκL mx my hκj
   have hτL := ord.2.transitive ℓ hℓL τ hτℓ
   have sub : Ts_subtype_d ω n ℓ τ m V w b σ z u' := by
-    obtain_dep ⟨ht, nm, q₀, code, hq⟩ := subtype
+    haveₛ⟨ht, nm, q₀, code, hq⟩ := subtype
     exact ⟨ht, nm, q₀, code, ((cut q₀).mp hq).2⟩
   have nat k (hk : M.mem k ω) := (tt_constants_finite_l hZF hω hk language.limit language.rank language.constants).2
   have hwU := (tt_constants_finite_l hZF hω prog.finite language.limit language.rank language.constants).1
   have image := hj.subtype_rebound_l hZF hω hX hδ source.omega_mem hY mx my theory prog hUX hU hD huu
     hA model type hwU nat hℓ κlimit hτ (bound τ hτL) hκU hmm sub
-  obtain_dep ⟨N, E, N', E', _, _, _, _, _, names, seq, product⟩ :=
+  haveₛ⟨N, E, N', E', _, _, _, _, _, names, seq, product⟩ :=
     hj.type_full_l hZF hω hX hδ source.omega_mem hY mx my theory prog.finite hUX hU hD type.pool
   exact_pack ⟨X, K, R, L, F, c, d, Y, S, j, κ', U', D', u', hX, source, hLδ, hκL, hτL, hχL,
     loc, inacc, strength, mx, my, ultra, critical, bound, κlimit, hU, hD, huu, ⟨N', E', names, seq, product⟩, image⟩
@@ -149,11 +149,11 @@ theoremₛ tc_transfer_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain
     tc_result_fields_sat_l hZF, Tc_seed_fields_d, Tc_result_fields_d, Tc_image_d]
   rintro ⟨hω, prog, language, hτ, hτδ, rank, constants, elastic, exceeds, hχ⟩
   haveₛ step := ee_one_step_l via []
-  obtain_dep ⟨_, _, η, A, c₀, R₀, r, hA, model, type, _, _, _, _, witness⟩ := exceeds
-  obtain_dep ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hA
+  haveₛ⟨_, _, η, A, c₀, R₀, r, hA, model, type, _, _, _, _, witness⟩ := exceeds
+  haveₛ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hA
     ((language.inaccessible c₀ A R₀ r (p 2) (p 7) model type).mp elastic.2.1)
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, realized, _⟩ := witness
-  obtain_dep ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', hX, source, hL, hk, ht,
+  haveₛ⟨_, _, _, _, _, _, _, _, _, realized, _⟩ := witness
+  haveₛ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', hX, source, hL, hk, ht,
     hχL, loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu, pool, subtype⟩ :=
     step.image_l hZF hω regular.isLimitOrdinal prog language hA model type hτ realized.finite hχ
   exact ⟨⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u',
@@ -190,12 +190,12 @@ theoremₛ Ee_one_step_d.dcp_image_l
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d D D' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω q U' D' ∧
       Td_dcp_d I q n D' u' v' ∧ Ts_subtype_d ω q κ' τ m U' w b σ z v' := by
-  obtain_dep ⟨r₀,v₀,_,drop₀,pretype⟩ := type.dcp_l hZF hw succ language.pool
+  haveₛ⟨r₀,v₀,_,drop₀,pretype⟩ := type.dcp_l hZF hw succ language.pool
   have eq := drop₀.unique_l I hZF.1 drop
   subst v₀
-  obtain_dep ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',v',hX,source,hLδ,hκL,hτL,hχL,
+  haveₛ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',v',hX,source,hLδ,hκL,hτL,hχL,
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hD,hv,pool,subtype⟩ :=
-    (fillₛ step.image_l via [])
+    step.image_l via []
   have hj := ultra.elementary_l hZF mx.1 my.1
   have yt := ultra.transitive_l hZF my.1
   have theory := source.theory.map_l I hZF hw mx.1 my.1 hj

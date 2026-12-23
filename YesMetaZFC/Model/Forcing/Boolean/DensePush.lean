@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Boolean.DenseGround
 import YesMetaZFC.Model.Forcing.Embedding.Rank
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Truth.Definability
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_DenseLocal
 /-! # 原正锥上的稠密比较及其初等运输
@@ -52,11 +53,11 @@ theoremₛ Dmap_at_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Exte
 theoremₛ Dmap_at_d.lower_l {P R z Q S w F a p x y} (h)
     (L : Cond_order_d M Q S w) (ha : M.mem a Q) (px : Entry_d M p x F)
     (yx : Below_d M Q S w y x) : ∃ r v, Below_d M P R z r p ∧ Entry_d M r v F ∧ Below_d M Q S w v y := by
-  obtain_dep ⟨s,t,st,ty⟩ := h.dense y (below_trans_l L ha yx (h.range p x px))
+  haveₛ⟨s,t,st,ty⟩ := h.dense y (below_trans_l L ha yx (h.range p x px))
   have ht := (h.domain s t st).2.2
   have tx := L.trans t y x ht.1 yx.1 (h.domain p x px).2.2.1 ty yx.2.2
-  obtain_dep ⟨r,rs,rp⟩ := h.compat s p t x st px ⟨t,below_refl_l L ht.1 ht.2,tx⟩
-  obtain_dep ⟨v,rv⟩ := h.total r rs.1 rs.2.1
+  haveₛ⟨r,rs,rp⟩ := h.compat s p t x st px ⟨t,below_refl_l L ht.1 ht.2,tx⟩
+  haveₛ⟨v,rv⟩ := h.total r rs.1 rs.2.1
   have hv := (h.domain r v rv).2.2
   exact_pack ⟨r,v,⟨rs.1,rs.2.1,rp⟩,rv,hv.1,hv.2,
     L.trans v t y hv.1 ht.1 yx.1 (h.mono r s v t rv st rs.2.2) ty⟩
@@ -88,13 +89,13 @@ theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
   · rintro q ⟨hq,p,x,_,px,xq⟩
     exact ⟨hq,fun eq => (h.domain p x px).2.2.2 (L.zero x (h.domain p x px).2.2.1 (eq ▸ xq))⟩
   · obtainₛ p from generic.inhabited
-    obtain_dep ⟨x,px⟩ := h.total p (generic.proper p hp).1 (generic.proper p hp).2
+    haveₛ⟨x,px⟩ := h.total p (generic.proper p hp).1 (generic.proper p hp).2
     exact_pack ⟨x,(h.domain p x px).2.2.1,p,x,hp,px,L.refl x (h.domain p x px).2.2.1⟩
   · rintro q r ⟨hq,p,x,hp,px,xq⟩ hr qr
     exact_pack ⟨hr,p,x,hp,px,by balance [L.trans, (h.domain p x px).2.2.1]⟩
   · rintro q r ⟨hq,p,x,hp,px,xq⟩ ⟨hr,t,y,ht,ty,yr⟩
-    obtain_dep ⟨s,hs,sp,st⟩ := generic.directed p t hp ht
-    obtain_dep ⟨v,sv⟩ := h.total s (generic.proper s hs).1 (generic.proper s hs).2
+    haveₛ⟨s,hs,sp,st⟩ := generic.directed p t hp ht
+    haveₛ⟨v,sv⟩ := h.total s (generic.proper s hs).1 (generic.proper s hs).2
     have hv := (h.domain s v sv).2.2.1
     exact ⟨v,⟨hv,s,v,hs,sv,L.refl v hv⟩,
       by balance [L.trans, (h.domain p x px).2.2.1, h.mono] ,
@@ -106,13 +107,13 @@ theoremₛ Dmap_at_d.push_generic_l (ha : M.mem a Q) {G}
     have sat r : φ.denote ρ r ↔ ∃ y t, Entry_d M r y F ∧ M.mem t Q ∧ M.mem t D ∧ Entry_d M y t S := by
       simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         entry_sat_l M hZF.1,Formula.satisfies_mem_iff]; rfl
-    obtain_dep ⟨r,hr,y,t,ry,ht,td,yt⟩ := generic_pick_l hZF generic ⟨4,φ,ρ,sat⟩ hp (by
+    haveₛ⟨r,hr,y,t,ry,ht,td,yt⟩ := generic_pick_l hZF generic ⟨4,φ,ρ,sat⟩ hp (by
       intro r rp
-      obtain_dep ⟨s,rs⟩ := h.total r rp.1 rp.2.1
+      haveₛ⟨s,rs⟩ := h.total r rp.1 rp.2.1
       have hs := (h.domain r s rs).2.2
       haveₛ sq := L.trans via [hs.1, (h.domain p x px).2.2.1, h.mono r p s x rs px rp.2.2]
-      obtain_dep ⟨t,ts,td⟩ := dense s ⟨hs.1,hs.2,sq⟩
-      obtain_dep ⟨v,y,vr,vy,yt⟩ := h.lower_l L ha rs ts
+      haveₛ⟨t,ts,td⟩ := dense s ⟨hs.1,hs.2,sq⟩
+      haveₛ⟨v,y,vr,vy,yt⟩ := h.lower_l L ha rs ts
       balance [ts.1, yt.2.2])
     balance via []
 
@@ -126,15 +127,15 @@ theoremₛ Dmap_at_d.push_pull_l {H} (generic : Generic_d M Q S w H) (ha : H a) 
     have eq := h.functional p y x py px
     balance [generic.upward]
   · intro hq
-    obtain_dep ⟨r,hr,rq,ra⟩ := generic.directed q a hq ha
+    haveₛ⟨r,hr,rq,ra⟩ := generic.directed q a hq ha
     let ρ : Env M 3 := ⟨fun i => [F,S,q].get i,fun _ => q⟩
     let φ : UnarySchema 3 := { code := closedₛ set! (u y z t) ⟪∃ x, ⌜entry_m⌝ₚ(x, u, y) ∧ ⌜entry_m⌝ₚ(u, t, z)⟫ }
     have sat x : φ.denote ρ x ↔ ∃ p, Entry_d M p x F ∧ Entry_d M x q S := by
       simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
-    obtain_dep ⟨x,hx,p,px,xq⟩ := generic_pick_l hZF generic ⟨3,φ,ρ,sat⟩ hr (by
+    haveₛ⟨x,hx,p,px,xq⟩ := generic_pick_l hZF generic ⟨3,φ,ρ,sat⟩ hr (by
       intro t tr
       have ht := below_trans_l L (generic.proper a ha).1 tr ⟨(generic.proper r hr).1,(generic.proper r hr).2,ra⟩
-      obtain_dep ⟨p,x,px,xt⟩ := h.dense t ht
+      haveₛ⟨p,x,px,xt⟩ := h.dense t ht
       have xq := L.trans x r q (h.domain p x px).2.2.1 (generic.proper r hr).1 (generic.proper q hq).1
         (L.trans x t r (h.domain p x px).2.2.1 tr.1 (generic.proper r hr).1 xt tr.2.2) rq
       exact ⟨x,⟨(h.domain p x px).2.2.1,(h.domain p x px).2.2.2,xt⟩,p,px,xq⟩)
@@ -154,7 +155,7 @@ theoremₛ Dmap_at_d.push_image_l {N : Structure.{v}} (hM : Extensional M) (hN :
   constructor
   · rintro ⟨hq,p,x,⟨r,hr,rfl⟩,px,xq⟩
     obtain ⟨t,ht,rfl⟩ := covers q hq
-    obtain_dep ⟨y,ry⟩ := h.total r (proper r hr).1 (proper r hr).2
+    haveₛ⟨y,ry⟩ := h.total r (proper r hr).1 (proper r hr).2
     haveₛ eq := moved.functional .. px ((edge r y F).mp ry)
     exact ⟨t,⟨ht,r,y,hr,ry,(edge y t S).mpr (eq ▸ xq)⟩,rfl⟩
   · rintro ⟨q,⟨hq,p,x,hp,px,xq⟩,rfl⟩

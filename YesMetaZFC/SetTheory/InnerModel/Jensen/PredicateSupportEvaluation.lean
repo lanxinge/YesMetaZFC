@@ -67,7 +67,7 @@ theoremₛ pr_nv_eval_read_l (Z : M.Models ZF) {A α c C R L γ}
   · rintro ⟨W,wC,a,i,s,name,value⟩
     let v : Fin 4 → {y // M.mem y C} := fun j =>
       [⟨W,wC⟩,⟨a,tr W wC a name.1⟩,⟨i,tr W wC i name.2.1⟩,⟨s,tr W wC s name.2.2.1⟩].get j
-    obtain_dep ⟨w,cert⟩ := (val v).mpr value
+    haveₛ⟨w,cert⟩ := (val v).mpr value
     exact ⟨v,w,(sat v w).mpr ⟨name,cert⟩⟩
 
 /-- 单个名字的三个参数依次是取值、序数支持和标准参数。 -/

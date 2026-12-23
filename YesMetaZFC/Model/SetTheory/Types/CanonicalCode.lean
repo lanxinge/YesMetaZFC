@@ -24,16 +24,16 @@ set_predicate Sc_node_d / sc_node_m (c z) in M using I :=
     scc_ord_pair(i, j, t) ∧ scc_ord_pair(k, t, z)⟫
 
 theoremₛ sc_node_unique_l (hZF : M.Models ZF) {c z w} (h : Sc_node_d I c z) (g : Sc_node_d I c w) : z = w := by
-  obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
-  obtain_dep ⟨l, q, a, b, s, hc', hq, hs, hw⟩ := g
+  haveₛ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
+  haveₛ⟨l, q, a, b, s, hc', hq, hs, hw⟩ := g
   obtain ⟨rfl, rfl⟩ := I.injective hc hc'
   obtain ⟨rfl, rfl⟩ := I.injective hp hq
   have eq := oc_pair_unique_l I hZF ht hs; subst s
   balance [oc_pair_unique_l]
 
 theoremₛ sc_node_injective_l (hZF) {c d z} (h) (g : Sc_node_d I d z) : c = d := by
-  obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
-  obtain_dep ⟨l, q, a, b, s, hd, hq, hs, hw⟩ := g
+  haveₛ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
+  haveₛ⟨l, q, a, b, s, hd, hq, hs, hw⟩ := g
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hz hw
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF ht hs
   have eq := I.unique hp hq; subst q
@@ -42,8 +42,8 @@ theoremₛ sc_node_injective_l (hZF) {c d z} (h) (g : Sc_node_d I d z) : c = d :
 theoremₛ sc_node_exists_l (hZF) {ω P Q c} (hω : M.IsOmega ω)
     (hP : M.IsCartesianProduct I P ω ω) (hQ : M.IsCartesianProduct I Q ω P) (hc : M.mem c Q) :
     ∃ z, M.mem z ω ∧ Sc_node_d I c z := by
-  obtain_dep ⟨k, hk, p, hp, hc⟩ := (hQ c).mp hc
-  obtain_dep ⟨i, hi, j, hj, hp⟩ := (hP p).mp hp
+  haveₛ⟨k, hk, p, hp, hc⟩ := (hQ c).mp hc
+  haveₛ⟨i, hi, j, hj, hp⟩ := (hP p).mp hp
   obtainₛ t from oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) (hω.members_areOrdinals (ZF.modelsKP hZF) j hj)
   obtainₛ z from oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) (oc_pair_types_l I hZF ht).2.2
   exact_pack ⟨z, by balance [oc_pair_natural_l] ,
@@ -62,11 +62,11 @@ theoremₛ sc_rows_exists_l (hZF) {ω n F} (hω) (hf : Sfm_d I ω n F) :
   obtainₛ (point) G, hg, he := ⟪i ∈ n ↦ z ∈ ω | ∃ c, ⟨i, c⟩[_] ∈ F ∧ Sc_node_d(c, z)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨c, hic⟩ := (hf.2.1.2.2 i).mp hi
-    obtain_dep ⟨z, hw, hz⟩ := total i hi c hic
+    haveₛ⟨c, hic⟩ := (hf.2.1.2.2 i).mp hi
+    haveₛ⟨z, hw, hz⟩ := total i hi c hic
     refine ⟨z, hw, ⟨c, hic, hz⟩, ?_⟩
     intro w hw
-    obtain_dep ⟨d, hd, hw⟩ := hw
+    haveₛ⟨d, hd, hw⟩ := hw
     have eq := hf.2.1.2.1.2 i c d hic hd; subst d
     balance [sc_node_unique_l]
   balance via []
@@ -83,9 +83,9 @@ theoremₛ Sc_rows_d.source_unique_l (hZF) {ω n m F H G}
       (h : Sc_rows_d I ω n F G) (g : Sc_rows_d I ω n H G) {i c} (hic : M.PairMember I i c F) : M.PairMember I i c H := by
     have hi := (hf.2.2 i).mpr ⟨c, hic⟩
     chaseₛ [h.1] at i as ⟨z, _, hz⟩
-    obtain_dep ⟨_, c', hic', hc⟩ := (h.2 i z).mp hz
+    haveₛ⟨_, c', hic', hc⟩ := (h.2 i z).mp hz
     have eq := hf.2.1.2 i c c' hic hic'; subst c'
-    obtain_dep ⟨_, d, hid, hd⟩ := (g.2 i z).mp hz
+    haveₛ⟨_, d, hid, hd⟩ := (g.2 i z).mp hz
     exact (sc_node_injective_l I hZF hc hd).symm ▸ hid
   exact hf.2.1.1.eq_of_pairMember_iff hZF.1 hh.2.1.1 (fun _ _ => ⟨transfer hf h g, transfer hh g h⟩)
 
@@ -107,7 +107,7 @@ set_predicate Sc_num_d / sc_num_m (ω a z) in M using I :=
 
 theoremₛ sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
     (h : Sformula_d I ω a n F k) : ∃ z, Sc_num_d I ω a z := by
-  obtain_dep ⟨G, hg⟩ := sc_rows_exists_l I hZF hω h.2.1
+  haveₛ⟨G, hg⟩ := sc_rows_exists_l I hZF hω h.2.1
   have ho : M.IsOrdinalValuedSequence I G n :=
     ⟨⟨h.2.1.2.1.1, hg.1.1, hg.1.2.1⟩,
       fun _ _ z hz => hω.members_areOrdinals (ZF.modelsKP hZF) z (by chaseₛ [hg.1])⟩
@@ -116,20 +116,20 @@ theoremₛ sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
   balance via []
 
 theoremₛ sc_num_natural_l (hZF) {ω a z} (hω) (h : Sc_num_d I ω a z) : M.mem z ω := by
-  obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
+  haveₛ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
   balance [oc_pair_natural_l, oc_seq_natural_l, hg.1, hω.transitive, ZF.modelsKP, hf.2.1.1, hf.2.2]
 
 theoremₛ sc_num_unique_l (hZF) {ω a z w} (h) (g : Sc_num_d I ω a w) : z = w := by
-  obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
-  obtain_dep ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
+  haveₛ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
+  haveₛ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := sformula_unique_l I hZF.1 hf hh
   have eq := hg.unique_l I hZF.1 hk; subst K
   have eq := oc_seq_unique_l I hZF hc hd; subst d
   balance [oc_pair_unique_l]
 
 theoremₛ sc_num_injective_l (hZF) {ω a b z} (hω h) (g : Sc_num_d I ω b z) : a = b := by
-  obtain_dep ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
-  obtain_dep ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
+  haveₛ⟨n, F, k, G, c, hf, hg, hc, hz⟩ := h
+  haveₛ⟨m, H, j, K, d, hh, hk, hd, hw⟩ := g
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hz hw
   have eq := oc_seq_injective_l I hZF hω hc hd; subst K
   have eq := hg.source_unique_l I hZF hf.2.1.2.1 hh.2.1.2.1 hk; subst H
@@ -143,7 +143,7 @@ theoremₛ sc_num_tables_l (hZF) .. (hω) : ∃ C N E D,
       (∀ z, M.mem z N ↔ ∃ a, Sc_num_d I ω a z) := by
   obtainₛ C from scode_exists_l I hZF hω
   have source {a z} (h : Sc_num_d I ω a z) : M.mem a C := by
-    obtain_dep ⟨n, F, k, _, _, h, _⟩ := h
+    haveₛ⟨n, F, k, _, _, h, _⟩ := h
     exact (hC a).mpr ⟨n, F, k, h⟩
   obtainₛ (via [hC, sc_num_exists_l I hZF hω, sc_num_unique_l I hZF]) N, hN, E, hf, he :=
     ⟪a ∈ C ↦ z | Sc_num_d(ω, a, z)⟫ using I
@@ -152,11 +152,11 @@ theoremₛ sc_num_tables_l (hZF) .. (hω) : ∃ C N E D,
   have bij : M.IsSetBijectionFromTo I E C N := by
     refine ⟨⟨hf, fun a b z h g => sc_num_injective_l I hZF hω ((graph a z).mp h) ((graph b z).mp g)⟩,
       fun z hz => ?_⟩
-    obtain_dep ⟨a, ha, hz⟩ := (hN z).mp hz
+    haveₛ⟨a, ha, hz⟩ := (hN z).mp hz
     exact ⟨a, ha, (graph a z).mpr hz⟩
-  obtain_dep ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  haveₛ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
   refine_pack ⟨C, N, E, D, hC, fun z hz => ?_, bij, hd, graph, fun z a => (inv z a).trans (graph a z), ?_⟩
-  · obtain_dep ⟨a, _, hz⟩ := (hN z).mp hz
+  · haveₛ⟨a, _, hz⟩ := (hN z).mp hz
     balance [sc_num_natural_l, hz]
   · balance via []
 

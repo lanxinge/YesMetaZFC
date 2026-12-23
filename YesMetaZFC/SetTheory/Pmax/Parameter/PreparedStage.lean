@@ -87,11 +87,10 @@ theoremₛ ka_iteration_trace_l
       ∀ x, (Tp_projection_d I ω ω P' U' T₁' x ↔ M.mem x A₀) ∧
         (Tp_projection_d I ω ω L' W' T₂' x ↔ Tp_projection_d I ω ω L W T₂ x) ∧
         (M.mem x B' ↔ M.mem x A₀ ∧ M.mem x D') := by
-  obtain_dep ⟨B,bD,certificate⟩ := positive
+  haveₛ⟨B,bD,certificate⟩ := positive
   have source x : M.mem x B ↔ M.mem x A₀ ∧ M.mem x D :=
     (certificate x).1.trans ((and_congr_right fun _ => (base x).symm).trans and_comm)
-  obtain_dep ⟨N',D',c',R',d',S',j,k,trN',trD',dN',srcN',srcD',jm,km,dj,leg,compare⟩ :=
-    (fillₛ il_lifted_stage_l via [])
+  haveₛ⟨N',D',c',R',d',S',j,k,trN',trD',dN',srcN',srcD',jm,km,dj,leg,compare⟩ := il_lifted_stage_l via []
   haveₛ ww := jm.omega_l via []
   chaseₛ [jm.1] at P as ⟨P',_,pp⟩
   chaseₛ [jm.1] at L as ⟨L',_,ll⟩
@@ -99,8 +98,8 @@ theoremₛ ka_iteration_trace_l
   chaseₛ [jm.1] at T₂ as ⟨T₂',_,neg⟩
   chaseₛ [km.1] at B as ⟨B',bD',bk⟩
   have bj := (compare B bD B').mp bk
-  obtain_dep ⟨U',fp'⟩ := ZF.fseq_space_exists_l I Z hw P'
-  obtain_dep ⟨W',fl'⟩ := ZF.fseq_space_exists_l I Z hw L'
+  haveₛ⟨U',fp'⟩ := ZF.fseq_space_exists_l I Z hw P'
+  haveₛ⟨W',fl'⟩ := ZF.fseq_space_exists_l I Z hw L'
   have exactProj := ka_parameter_move_l Z hw trN trN' srcN srcN' jm ww pp ll pos neg bj fp fl fp' fl' rank cover
     (fun x => (certificate x).2) captureNeg (fun x hx => (certificate x).1.trans
       ⟨And.right,fun hit =>
@@ -109,7 +108,7 @@ theoremₛ ka_iteration_trace_l
     kh_small_counted_l Z (x := x) hw trN trN' srcN srcN' jm wN dj closed
   refine_pack ⟨B,N',D',c',R',d',S',j,k,P',L',T₁',T₂',U',W',B',bD,source,trN',trD',dN',srcN',srcD',jm,km,dj,leg,compare,
     pp,ll,pos,neg,fp',fl',bk,bj,counted,fun x => ?_⟩
-  obtain_dep ⟨pos,neg,exactTrace,_⟩ := exactProj x
+  haveₛ⟨pos,neg,exactTrace,_⟩ := exactProj x
   refine ⟨pos.trans (base x).symm,neg,⟨fun hx => ?_,?_⟩⟩
   · exact ⟨(base x).mpr ((exactTrace.mp hx).2),trD' B' bD' x hx⟩
   · rintro ⟨xa,xd⟩
@@ -178,11 +177,11 @@ theoremₛ kc_prepared_iteration_stage_l
         (Kh_truth_d B₁ (Kh_counted_in_d D' ω) φ v ↔ Kh_truth_d A (Hmem_d I ν) φ v) := by
   chaseₛ [on] at Tpos as ⟨Tp,tp,rp⟩
   chaseₛ [on] at Tneg as ⟨Tm,tm,rm⟩
-  obtain_dep ⟨treep,readP⟩ := collapse Tpos Tp rp
-  obtain_dep ⟨treem,readN⟩ := collapse Tneg Tm rm
+  haveₛ⟨treep,readP⟩ := collapse Tpos Tp rp
+  haveₛ⟨treem,readN⟩ := collapse Tneg Tm rm
   have disjoint x (hx : Tp_projection_d I ω ω Q₀ F₀ Tpos x) : ¬ Tp_projection_d I ω ω Q₀ F₀ Tneg x :=
     (compl x (fn0_of_function_l kp (hx.elim fun _ p => p.2.2.1))).mp hx
-  obtain_dep ⟨D₀,β,R₀,d₀,b₀,r₀,rank⟩ := fillₛ ranks .. rp rm disjoint
+  haveₛ⟨D₀,β,R₀,d₀,b₀,r₀,rank⟩ := ranks .. rp rm disjoint
   have cover x (hx : M.IsSetFunctionFromTo I x ω ω) :
       Tp_projection_d I ω ω Q₁ F₁ Tp x ∨ Tp_projection_d I ω ω Q₁ F₁ Tm x := by
     by_cases hn : Tp_projection_d I ω ω Q₀ F₀ Tneg x
@@ -190,8 +189,8 @@ theoremₛ kc_prepared_iteration_stage_l
     · exact .inl ((readP x).mpr ((compl x (fn0_of_function_l kp hx)).mpr hn))
   have qN := incl _ q₁
   haveₛ pos := projection via [incl _ tp]
-  obtain_dep ⟨_,_,neg⟩ := fillₛ projection via [incl _ tm]
-  obtain_dep ⟨B₀,N',D',c',R',d',S',j,k,_,_,_,_,_,_,B₁,bD,trace₀,trN',trD',dN',srcN',srcD',jm,km,dj,
+  haveₛ⟨_,_,neg⟩ := projection via [incl _ tm]
+  haveₛ⟨B₀,N',D',c',R',d',S',j,k,_,_,_,_,_,_,B₁,bD,trace₀,trN',trD',dN',srcN',srcD',jm,km,dj,
     leg,compare,_,_,_,_,_,_,bk,_,_,read⟩ := ka_iteration_trace_l Z hw small linear hz zd srcD trD srcN trN lift ib row wf
       wN qN qN (incl _ tp) (incl _ tm) f₁ f₁ ⟨D₀,β,R₀,incl _ d₀,incl _ b₀,incl _ r₀,rank⟩ cover shared
       pos (fun x => (neg x).2) (fun x => (base x).trans (readP x).symm)

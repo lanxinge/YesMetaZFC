@@ -23,8 +23,8 @@ theoremₛ two_step_inverse_name_l (hZF : M.Models ZF) (h : Two_step_d M B R z b
     {D F} (hD : M.MemberSubset D C) (hF : Inv_graph_d M D F) : Name_d M B F := by
   apply (name_unfold_l M (name_ops_l M hZF) B F).mpr
   intro v hv
-  obtain_dep ⟨a, p, hvap⟩ := hF.1 v hv
-  obtain_dep ⟨x, hx, hxD⟩ := (hF.2 a p).mp ⟨v, hvap, hv⟩
+  haveₛ⟨a, p, hvap⟩ := hF.1 v hv
+  haveₛ⟨x, hx, hxD⟩ := (hF.2 a p).mp ⟨v, hvap, hv⟩
   have hc := (two_step_mem_l h hx).mp (hD x hxD)
   exact_pack ⟨a, p, hvap, hc.2.1.1, W, hc.1, h.closed⟩
 
@@ -35,8 +35,8 @@ theoremₛ two_step_inverse_value_l (O : Cond_order_d M B R z) (hZF) {U}
   intro y
   constructor
   · intro hy
-    obtain_dep ⟨s, p, hsp, hp, hs⟩ := (qval_mem_l O hZF hU hY).mp hy
-    obtain_dep ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
+    haveₛ⟨s, p, hsp, hp, hs⟩ := (qval_mem_l O hZF hU hY).mp hy
+    haveₛ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
     balance via []
   · rintro ⟨x, p, s, _, hxD, hp, hx, hs⟩
     exact (qval_mem_l O hZF hU hY).mpr ⟨s, p, (hF.2 s p).mpr ⟨x, hx, hxD⟩, hp, hs⟩
@@ -52,13 +52,13 @@ theoremₛ two_step_image_dense_set_l (O hZF) {U}
     (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ hx)
   refine ⟨?_, fun y hy _ => ?_⟩
   · intro y hy
-    obtain_dep ⟨x, p, s, hx, _, hp, hxp, hs⟩ := (hY y).mp hy
+    haveₛ⟨x, p, s, hx, _, hp, hxp, hs⟩ := (hY y).mp hy
     have hyQ := (fillₛ two_step_fiber_l via [y]).mpr ⟨x, p, s, hx, hp, hxp, hs⟩
     exact ⟨hyQ, ne hyQ⟩
-  · obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [y]).mp hy
+  · haveₛ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [y]).mp hy
     have hyy := (rel_force_truth_l O hZF hU hs hs hT).mp
       ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl x hx)).2⟩
-    obtain_dep ⟨v, hv, hvy, hvY⟩ := two_step_image_dense_l O hZF hU h L hA hT hY hx hxp hp hs
+    haveₛ⟨v, hv, hvy, hvY⟩ := two_step_image_dense_l O hZF hU h L hA hT hY hx hxp hp hs
       (fun r hr => hD.2 r hr.1 hr.2.1) y ⟨hy, hyy⟩
     exact ⟨v, ⟨hv, ne hv, hvy⟩, hvY⟩
 
@@ -77,9 +77,9 @@ theoremₛ two_step_image_pick_l {ω χ H c J d N K D F q} (O) {U}
     {Z Y y : (extension_l M hZF B R z U).Domain} (hZ : ∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x)
     (hY : Qval_d M B R z U F Y) (hyZ : y ∈ Z) (hyY : y ∈ Y) :
     ∃ x p s, M.mem x N ∧ M.mem x D ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s y := by
-  obtain_dep ⟨t, htN, hty⟩ := (hZ y).mp hyZ
-  obtain_dep ⟨s, p, hsN, hpN, hsp, hp, hs⟩ := fillₛ ng_member_pick_l via []
-  obtain_dep ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
+  haveₛ⟨t, htN, hty⟩ := (hZ y).mp hyZ
+  haveₛ⟨s, p, hsN, hpN, hsp, hp, hs⟩ := ng_member_pick_l via []
+  haveₛ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
   exact_pack ⟨x, p, s, by balance [selem_kpair_closed_l] , hxD, hp, hx, hs⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -136,7 +136,7 @@ theoremₛ two_step_master_hit_l {ω χ H c J d N K q t μ v r p s D} {U}
     | bound i => revert i; rowₛ
   have haMaster : Mstr_d E Q V Q Z a := (mstr_sat_l E (extension_ext_l O hZF hU) _ _ _ _ _ _).mp
     ((fillₛ forcing_truth_l via [mstr_body_closed_l, hval]).mp ⟨q, hqU, hForce⟩)
-  obtain_dep ⟨F, hFN, hF⟩ := fillₛ selem_inverse_l via [hωχ, hSub, hDN]
+  haveₛ⟨F, hFN, hF⟩ := selem_inverse_l via [hωχ, hSub, hDN]
   have hDC : M.MemberSubset D C := fun x hx => (hD.1 x hx).1
   have hFn := two_step_inverse_name_l hZF h hDC hF
   obtainₛ Y from name_value_l (R := R) (z := z) (U := U) hFn
@@ -146,10 +146,10 @@ theoremₛ two_step_master_hit_l {ω χ H c J d N K q t μ v r p s D} {U}
   have ha'Q := (qval_mem_forcing_l O hZF hU ha' hQ).mp ⟨p, hpU, hrs.2.2⟩
   have ha'ne : a' ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ha'Q)
   have ha'a := (rel_force_truth_l O hZF hU ha' ha hV).mp ⟨p, hpU, hle.2⟩
-  obtain_dep ⟨y, hyY, hyZ, u, hua', huy⟩ := haMaster.2.2 Y hYinZ hYdense a' ⟨ha'Q, ha'ne, ha'a⟩
-  obtain_dep ⟨x, k, l, hxN, hxD, hkU, hxk, hl⟩ := two_step_image_pick_l hZFC O hU hω hχ hωχ hH hJ hSub hElem
+  haveₛ⟨y, hyY, hyZ, u, hua', huy⟩ := haMaster.2.2 Y hYinZ hYdense a' ⟨ha'Q, ha'ne, ha'a⟩
+  haveₛ⟨x, k, l, hxN, hxD, hkU, hxk, hl⟩ := two_step_image_pick_l hZFC O hU hω hχ hωχ hH hJ hSub hElem
     hB hR hz hF hFN hm hqU (ng_value_l O hZF hU hμ hZ) hY hyZ hyY
-  obtain_dep ⟨j, _, _, _, _, _, hjr, hjx⟩ := two_step_common_l O hZF hU h L hQ hV hr.1 (hDC x hxD)
+  haveₛ⟨j, _, _, _, _, _, hjr, hjx⟩ := two_step_common_l O hZF hU h L hQ hV hr.1 (hDC x hxD)
     hrp hxk hpU hkU ha' hl hua'.1 hua'.2.2 huy
   balance via [hjx]
 
@@ -182,7 +182,7 @@ theoremₛ two_step_master_l {ω χ H c J d N K q t μ v} (hω : M.IsOmega ω)
     (hv : M.mem v C) (hvq : KPair_d M v q t) (hm : Mstr_d M B R z N q) (hμ : Ng_name_d M B N μ)
     (hForce : Forces_d M B R z mstr_body_m (mstr_env_l A T μ t) q) : Mstr_d M C S C N v := by
   refine ⟨hv, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hv)), fun D hDN hD r hr => ?_⟩
-  obtain_dep ⟨p, s, hrp, _, hpb, _⟩ := (h.conditions r).mp hr.1
+  haveₛ⟨p, s, hrp, _, hpb, _⟩ := (h.conditions r).mp hr.1
   -- 参数由偏序、迭代、内部模型、主条件、待处理的下方条件及稠密集组成。
   let ρP : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A
   let ρ₀ : Env M 9 := (((ρP.push T).push W).push C).push S
@@ -259,7 +259,7 @@ theoremₛ two_step_master_l {ω χ H c J d N K q t μ v} (hω : M.IsOmega ω)
     rfl rfl rfl rfl (fun M' hN hZ η O' hraw U hU hpU => ?_) hZF hZFC ρ O hpb.1 hpb.2.1
       ((raw M hZFC ρ).mpr ⟨⟨hω, hχ, hωχ, hH, ⟨hSub.source, hJ⟩, hSub, hElem, hB, hR, hz⟩,
         ⟨h, L, hT, hv, hvq, hr, hrp⟩, hm, hμ, (fenv M hZF.1 ρ).mpr hForce, hDN, hD⟩)
-  obtain_dep ⟨⟨hω', hχ', hωχ', hH', hM', hSub', hElem', hB', hR', hz'⟩,
+  haveₛ⟨⟨hω', hχ', hωχ', hH', hM', hSub', hElem', hB', hR', hz'⟩,
     ⟨h', L', hT', hv', hvq', hr', hrp'⟩, hm', hμ', hForce', hDN', hD'⟩ := (raw M' hZ η).mp hraw
   exact (result M' hN.1 η).mpr (two_step_master_hit_l O' hZ hU hω' hχ' hωχ' hH' hM'.2
     hSub' hElem' hB' hR' hz' h' L' hT' hv' hvq' hr' hrp' hm' hμ' ((fenv M' hN.1 η).mp hForce') hpU hDN' hD')

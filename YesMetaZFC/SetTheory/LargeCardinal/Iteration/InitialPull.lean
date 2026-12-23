@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Coherence
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 下降历史的实际模型行及全前驱公式
 
@@ -49,7 +50,7 @@ theoremₛ pn_agree_sat_l (hKP) {d} (η : Env M d) (X Y π N Z σ ρ φ : Term d
   · rintro ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', p⟩, q, r, s⟩
     exact_pack ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', fun x y hx => p x hx y⟩, q, r, s⟩
   · intro h
-    obtain_dep ⟨W, wx, wn, w, w', p⟩ := h.source_rank
+    haveₛ⟨W, wx, wn, w, w', p⟩ := h.source_rank
     exact_pack ⟨h.source_left, h.target_left, h.source_right, h.target_right, h.source_limit, h.target_limit,
       ⟨W, wx, wn, w, w', fun x hx y => p x y hx⟩, h.target_rank, h.left_end, h.right_end⟩
 
@@ -78,18 +79,18 @@ theoremₛ pn_initial_row_l {ω β P a X R b S π η}
     (rank : V_d I β P) (hX : M.TransitiveSet X) (hm : Smem_d I a X R) (hn : Smem_d I b P S)
     (embed : Smap_d I ω a b X P π) (countable : M.IsSetInjectionFromTo I η X ω) :
     ∃ ι, Pn_row_d hZF ω a X P π ι := by
-  obtain_dep ⟨K, S', model⟩ := fillₛ pn_regular_model_l via []
-  obtain_dep ⟨b', code⟩ := model.source.code
+  haveₛ⟨K, S', model⟩ := pn_regular_model_l via []
+  haveₛ⟨b', code⟩ := model.source.code
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 code hn
-  obtain_dep ⟨T, μ, tc, hμ, size⟩ := ZF.hmem_of_subset_l I hZF regular.isLimitOrdinal hX
+  haveₛ⟨T, μ, tc, hμ, size⟩ := ZF.hmem_of_subset_l I hZF regular.isLimitOrdinal hX
     (fun _ h => h) above ⟨η, countable⟩
   have hXP := ZF.rk_transitive_bound_l I hZF tc.1 regular.isCardinal hμ size rank X tc.2.1
-  obtain_dep ⟨C, hC, fn, hπ⟩ := ZF.v_small_function_l hZF regular above ⟨η, countable⟩ hXP rank embed.1.1
-  obtain_dep ⟨U, hU, xu, wu⟩ := v_joint_bound_l I rank hXP model.source.omega_mem
+  haveₛ⟨C, hC, fn, hπ⟩ := ZF.v_small_function_l hZF regular above ⟨η, countable⟩ hXP rank embed.1.1
+  haveₛ⟨U, hU, xu, wu⟩ := v_joint_bound_l I rank hXP model.source.omega_mem
   have hη : M.mem η P := v_relation_mem_l I rank regular.isLimitOrdinal hU (fun p hp => by
-    obtain_dep ⟨x, hx, i, hi, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) countable.1).1 p hp
+    haveₛ⟨x, hx, i, hi, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) countable.1).1 p hp
     balance via [])
-  obtain_dep ⟨ι, hι, index⟩ := sc_graph_numbering_l hZF hω model.source.transitive code model.source.theory
+  haveₛ⟨ι, hι, index⟩ := sc_graph_numbering_l hZF hω model.source.transitive code model.source.theory
     model.source.omega_mem hXP hC hη hπ countable (fn0_of_function_l (ZF.modelsKP hZF) fn)
   balance via []
 
@@ -113,11 +114,11 @@ theoremₛ pn_initial_pull_l {ω B R b K U S u J π a d β V P}
     (count : M.CardinalLessOrEqual I B ω) (had : Rd_entry_d a d π) (md : Smem_d I d V P)
     (above : M.mem ω β) (regular : M.IsRegularCardinal I β) (rank : V_d I β V) :
     ∃ X Q p ι, Smem_d I a X Q ∧ Rd_entry_d X V π ∧ M.IsRestrictionOf I p π X ∧ Pn_row_d hZF ω a X V p ι := by
-  obtain_dep ⟨L, seq⟩ := ZF.fseq_space_exists_l I hZF source.omega ω
-  obtain_dep ⟨P', child⟩ := ep_regular_source_l hZFC source.omega above regular rank above (fun _ h => h) seq
-  obtain_dep ⟨d', md'⟩ := child.code
+  haveₛ⟨L, seq⟩ := ZF.fseq_space_exists_l I hZF source.omega ω
+  haveₛ⟨P', child⟩ := ep_regular_source_l hZFC source.omega above regular rank above (fun _ h => h) seq
+  haveₛ⟨d', md'⟩ := child.code
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 md' md
-  obtain_dep ⟨X, Q, _, p, mx, sx, hXV, restriction, hp⟩ := ep_set_source_pull_l hZF source target mb mu hj had md child
+  haveₛ⟨X, Q, _, p, mx, sx, hXV, restriction, hp⟩ := ep_set_source_pull_l hZF source target mb mu hj had md child
   obtain ⟨η, inj⟩ := count
   letₛ η' := ⟪η ↾ X⟫ using I with res
   have index : M.IsSetInjectionFromTo I η' X ω :=

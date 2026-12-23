@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderPresentation
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerPower
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSubsetHull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可迭代层的临界点没有到有界幂集的层内单射
 -/
@@ -23,27 +24,27 @@ theoremₛ Dj_iterable_d.no_power_l {α f P}
     (it : Dj_iterable_d k κ X U) (ux : M.MemberSubset U X) (ak : M.mem α κ) (fx : M.mem f X)
     (pow : ∀ y, M.mem y P → M.MemberSubset y α) (inj : M.IsSetInjectionFromTo I f κ P) : False := by
   have ok := (it.stage_l Z).ordinal
-  obtain_dep ⟨δ, Y, V, _, _, kd, _, p, _⟩ := dj_compare_l Z ok it it
-  obtain_dep ⟨j, leg⟩ := p.leg_l Z
+  haveₛ⟨δ, Y, V, _, _, kd, _, p, _⟩ := dj_compare_l Z ok it it
+  haveₛ⟨j, leg⟩ := p.leg_l Z
   obtain ⟨s, _, _, fix⟩ := leg.base_l Z ux
   have fn := (s.inject_l Z).1
-  obtain_dep ⟨A, ax, ran⟩ := (s.closed_l Z).exists_l k .range fx fx fx
-  obtain_dep ⟨B, by', ab⟩ := fn.2.2 A ax
-  obtain_dep ⟨g, _, fg⟩ := fn.2.2 f fx
+  haveₛ⟨A, ax, ran⟩ := (s.closed_l Z).exists_l k .range fx fx fx
+  haveₛ⟨B, by', ab⟩ := fn.2.2 A ax
+  haveₛ⟨g, _, fg⟩ := fn.2.2 f fx
   let ρ (d h r : M.Domain) : Env M 4 := ⟨fun i => [d,α,h,r].get i, fun _ => α⟩
   let φ := set! (κ α f A) ⟪⌜dj_bounded_range_m⌝ₚ(κ, α, f, A)⟫
   have read d h r : Formula.satisfies (ρ d h r) φ ↔ Dj_bounded_range_d d α h r := dj_bounded_range_sat_l Z.1 ..
   have src : Dj_bounded_range_d κ α f A := by
     intro x xk
-    obtain_dep ⟨y, yp, xy⟩ := inj.1.2.2 x xk
+    haveₛ⟨y, yp, xy⟩ := inj.1.2.2 x xk
     exact ⟨y, (ran y).mpr ⟨x, xy⟩, xy, pow y yp⟩
   have eq := s.delta_l Z (p := φ) (.forallMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..))))
     (dj_bounded_range_m_freeClosed _ _ _ _ rfl rfl rfl rfl) (ρ κ f A) (ρ δ g B) (by rowₛ [s.move, fix α ak, fg, ab])
-  obtain_dep ⟨y, yb, ky, ya⟩ := (read δ g B).mp (eq.mp ((read κ f A).mpr src)) κ kd
+  haveₛ⟨y, yb, ky, ya⟩ := (read δ g B).mp (eq.mp ((read κ f A).mpr src)) κ kd
   have yx := (p.subsets_l Z (fun i hi => ok.transitive α ak i (ya i hi))).mpr (s.trans B by' y yb)
-  obtain_dep ⟨z, _, yz⟩ := fn.2.2 y yx
-  obtain_dep ⟨_, _, _, _, l, r, a⟩ := s.graph
-  obtain_dep ⟨_, _, lx⟩ := s.level
+  haveₛ⟨z, _, yz⟩ := fn.2.2 y yx
+  haveₛ⟨_, _, _, _, l, r, a⟩ := s.graph
+  haveₛ⟨_, _, lx⟩ := s.level
   have same := a.low_subset_l Z l r (ja_value_trans_l K lx) s.trans
     (fun i ia => fix i (ok.transitive α ak i ia)) (fix α ak) yz (.inl ya)
   subst z
@@ -52,9 +53,9 @@ theoremₛ Dj_iterable_d.no_power_l {α f P}
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η (h : M.Domain) := envₛ[y, h]
   have sat h i : ψ.denote (η h) i ↔ Rd_entry_d i y h := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨R, S, rs, left, right⟩ := (s.frame_l Z).separate_l Z s.move ψ (η f) (η g) (by rowₛ)
+  haveₛ⟨R, S, rs, left, right⟩ := (s.frame_l Z).separate_l Z s.move ψ (η f) (η g) (by rowₛ)
   have ks := (right κ).mpr ⟨kd, (sat g κ).mpr ky⟩
-  obtain_dep ⟨i, ir⟩ := (s.frame_l Z).witness_l Z (show Dj_at_seed_d j κ (fun i => M.mem i R) from ⟨R, S, rs, ks, fun _ h => h⟩)
+  haveₛ⟨i, ir⟩ := (s.frame_l Z).witness_l Z (show Dj_at_seed_d j κ (fun i => M.mem i R) from ⟨R, S, rs, ks, fun _ h => h⟩)
   obtain ⟨ik, iy⟩ := (left i).mp ir
   have single t (tr : M.mem t R) : t = i :=
     inj.2 t i y ((sat f t).mp ((left t).mp tr).2) ((sat f i).mp iy)

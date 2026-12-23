@@ -20,7 +20,7 @@ private theoremₛ nm_tail_seed_mem_l {ω d W T X c R r P H D K a}
     (src : Smem_d I c X R) (dst : Smem_d I d W T) (map : Smap_d I ω c d X W r)
     (theory : Sc_theory_d I ω X R) (ran : M.IsRangeOf I P r) (dk : Rd_entry_d D K r)
     (ak : M.mem a K) (eval : Nm_tail_eval_d W K a P H) : M.mem a H := by
-  obtain_dep ⟨f,hf,fn,read⟩ := fillₛ sc_identity_l via [map.1.1.input_mem_of_pairMember dk]
+  haveₛ⟨f,hf,fn,read⟩ := sc_identity_l via [map.1.1.input_mem_of_pairMember dk]
   chaseₛ [map.1] at f as ⟨g,_,fg⟩
   have gg := (map.function_l Z hw tx tw src dst dk dk fg).mp fn
   have idf : Nm_id_on_d D f := fun x hx => (read x x).mpr ⟨hx,rfl⟩
@@ -56,18 +56,17 @@ theoremₛ nm_tail_end_l
       ∀ a b x y, M.mem a b → Rd_entry_d a x e → Rd_entry_d b y e → M.mem x y := by
   let kp := ZF.modelsKP Z
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,_,_,_,_,_,_,_,_,_⟩ := target.frame
-  obtain_dep ⟨β,F,H₀,K,U₀,root,succ,seq,kJ,uJ,er,hr,rs,base,next,atLimit,good⟩ :=
-    (fillₛ nm_tail_run_l via [])
+  haveₛ⟨β,F,H₀,K,U₀,root,succ,seq,kJ,uJ,er,hr,rs,base,next,atLimit,good⟩ := nm_tail_run_l via []
   have ll := succ.predecessor_mem
-  obtain_dep ⟨H,lh⟩ := (seq.2.2 ℓ).mp ll
+  haveₛ⟨H,lh⟩ := (seq.2.2 ℓ).mp ll
   have h := good ℓ H lh
-  obtain_dep ⟨b,N,S,r,mn,nt,ret',rr⟩ := h.1
-  obtain_dep ⟨D',dK⟩ := (rr K).mp h.2.1
+  haveₛ⟨b,N,S,r,mn,nt,ret',rr⟩ := h.1
+  haveₛ⟨D',dK⟩ := (rr K).mp h.2.1
   obtain ⟨μ',uU⟩ := (rr U₀).mp h.2.2.1
-  obtain_dep ⟨o,empty,ho,zero⟩ := target.zero
-  obtain_dep ⟨P,oP⟩ := (seq.2.2 o).mp (seq.1.transitive ℓ ll o ho)
+  haveₛ⟨o,empty,ho,zero⟩ := target.zero
+  haveₛ⟨P,oP⟩ := (seq.2.2 o).mp (seq.1.transitive ℓ ll o ho)
   have sub : M.MemberSubset H₀ H := by balance via []
-  obtain_dep ⟨i,ei,comm,_⟩ := nm_range_factor_l Z er ret' hr (fun z hz => (rr z).mp (sub z hz))
+  haveₛ⟨i,ei,comm,_⟩ := nm_range_factor_l Z er ret' hr (fun z hz => (rr z).mp (sub z hz))
   have lift {a b c a'} (ab : Rd_entry_d a b τ) (bc : Rd_entry_d b c J) (a'c : Rd_entry_d a' c r) :
       Rd_entry_d a a' i := by
     chaseₛ [ei.1, (ret.1.1.input_mem_of_pairMember ab)] at a as ⟨x,_,ax⟩
@@ -81,19 +80,19 @@ theoremₛ nm_tail_end_l
   have seed a v (av : Rd_entry_d a v A) : M.mem v H ∧ M.mem v K := by
     chaseₛ [target.seeds] as ha : M.mem a ℓ
     letₛ j := ⟪succₛ(a)⟫ with js
-    obtain_dep ⟨m,hm,am⟩ := lim.2.2 a ha
+    haveₛ⟨m,hm,am⟩ := lim.2.2 a ha
     have hj : M.mem j ℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (lim.1.mem ha) js) lim.1
       (fun x hx => ((js x).mp hx).elim (fun h => (lim.1.mem hm).transitive a am x h)
         (fun e => (Z.1.eq_of_same_members x a e).symm ▸ am)) hm
-    obtain_dep ⟨P,aP⟩ := (seq.2.2 a).mp (seq.1.transitive ℓ ll a ha)
-    obtain_dep ⟨Q,jQ⟩ := (seq.2.2 j).mp (seq.1.transitive ℓ ll j hj)
-    obtain_dep ⟨c₀,Y₀,R₁,c₁,Y₁,R₂,k,l₀,l₁,D₀,U₁,a₀,m₀,t₀,m₁,t₁,ek,el₀,el₁,oD₀,dK₀,uU₁,av₀,normal,move,_,_,_⟩ :=
-      (fillₛ nm_target_edge_l via [lim.1, ret.1.1.output_mem_of_pairMember dκ])
-    obtain_dep ⟨tr,E,de,ae,_⟩ := normal
+    haveₛ⟨P,aP⟩ := (seq.2.2 a).mp (seq.1.transitive ℓ ll a ha)
+    haveₛ⟨Q,jQ⟩ := (seq.2.2 j).mp (seq.1.transitive ℓ ll j hj)
+    haveₛ⟨c₀,Y₀,R₁,c₁,Y₁,R₂,k,l₀,l₁,D₀,U₁,a₀,m₀,t₀,m₁,t₁,ek,el₀,el₁,oD₀,dK₀,uU₁,av₀,normal,move,_,_,_⟩ :=
+      nm_target_edge_l via [lim.1, ret.1.1.output_mem_of_pairMember dκ]
+    haveₛ⟨tr,E,de,ae,_⟩ := normal
     chaseₛ [el₁.1] at E as ⟨w,_,ew⟩
     have eq := el₀.1.1.1.2 D₀ w K (move D₀ E w de ew) dK₀
     have vk := (el₁.member_l I Z hw m₁ target.terminal av₀ (eq ▸ ew)).mp ae
-    obtain_dep ⟨c₀,X₀,R₀,r₀,mX,tX,er₀,rr₀⟩ := (good a P aP).1
+    haveₛ⟨c₀,X₀,R₀,r₀,mX,tX,er₀,rr₀⟩ := (good a P aP).1
     obtain ⟨κ₀,kK⟩ := (rr₀ K).mp (good a P aP).2.1
     have thX := thW.pull_l I Z hw mX.1 target.terminal.1 er₀
     have vQ := nm_tail_seed_mem_l Z hw tX tw mX target.terminal er₀ thX rr₀ kK vk (next a j v P Q js av aP jQ)
@@ -101,17 +100,17 @@ theoremₛ nm_tail_end_l
   letₛ (point) e := ⟪a ∈ ℓ ↦ x ∈ D' | ∃ v, Rd_entry_d(a, v, A) ∧ Rd_entry_d(x, v, r)⟫ using I with fe, graph
   case value =>
     intro a ha
-    obtain_dep ⟨v,_,av⟩ := target.seeds.2.2 a ha
-    obtain_dep ⟨x,xv⟩ := (rr v).mp (seed a v av).1
+    haveₛ⟨v,_,av⟩ := target.seeds.2.2 a ha
+    haveₛ⟨x,xv⟩ := (rr v).mp (seed a v av).1
     refine ⟨x, (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2, ⟨v,av,xv⟩, ?_⟩
     balance via [ret'.1, target.seeds.1]
   have inc a b x y (ab : M.mem a b) (ax : Rd_entry_d a x e) (by₀ : Rd_entry_d b y e) : M.mem x y := by
-    obtain_dep ⟨_,v,av,xv⟩ := (graph a x).mp ax
-    obtain_dep ⟨_,w,bw,yw⟩ := (graph b y).mp by₀
+    haveₛ⟨_,v,av,xv⟩ := (graph a x).mp ax
+    haveₛ⟨_,w,bw,yw⟩ := (graph b y).mp by₀
     exact (ret'.member_l I Z hw mn target.terminal xv yw).mpr (target.increasing a b v w ab av bw)
   have lower := nm_no_drop_l I Z lim.1 fe inc
   have tall : M.MemberSubset ℓ D' := fun a ha => by
-    obtain_dep ⟨x,hx,ax⟩ := fe.2.2 a ha
+    haveₛ⟨x,hx,ax⟩ := fe.2.2 a ha
     rcases (lim.1.mem ha).trichotomy Z.1 (oD.mem hx) (KP.difference_exists_d kp) (KP.intersection_exists_d kp a x) with eq | lt | gt
     · exact (Z.1.eq_of_same_members a x eq).symm ▸ hx
     · balance [oD.transitive]

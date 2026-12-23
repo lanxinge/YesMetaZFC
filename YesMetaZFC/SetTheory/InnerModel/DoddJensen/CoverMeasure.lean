@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverHull
 import YesMetaZFC.Model.SetTheory.LevyReflection.Derived
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 覆盖小壳的正规测度
 
@@ -22,8 +23,8 @@ theoremₛ Dj_hull_map_d.regressive_l {A f} (u : Ed_filter_d I j κ κ U)
     (au : M.mem A U) (fb : M.mem f B) (old : ∀ i, M.mem i A → ∃ y, M.mem y i ∧ Rd_entry_d i y f) :
     ∃ y V, M.mem y κ ∧ M.mem V U ∧ ∀ i, M.mem i V → Rd_entry_d i y f := by
   have g := h.toLr_map_d
-  obtain_dep ⟨_, T, at', kt⟩ := (u A).mp au
-  obtain_dep ⟨F, ff⟩ := g.value_l fb
+  haveₛ⟨_, T, at', kt⟩ := (u A).mp au
+  haveₛ⟨F, ff⟩ := g.value_l fb
   let p := set! (R z) ⟪∀ x ∈ z, ∃ y ∈ x, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
   let η (a b : M.Domain) := envₛ[b, a]
   have sat a b : Formula.satisfies (η a b) p ↔
@@ -32,12 +33,12 @@ theoremₛ Dj_hull_map_d.regressive_l {A f} (u : Ed_filter_d I j κ κ U)
     rfl
   have transfer := g.delta_l Z hw p (by closedₛ)
     (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) (η A f) (η T F) (by rowₛ)
-  obtain_dep ⟨y, yk, ky⟩ := (sat T F).mp (transfer.mp ((sat A f).mpr old)) κ kt
+  haveₛ⟨y, yk, ky⟩ := (sat T F).mp (transfer.mp ((sat A f).mpr old)) κ kt
   let ψ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have read a b i : ψ.toUnarySchema.denote (η a b) i ↔ Rd_entry_d i b a := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨V, _, spec, large⟩ := g.derived_l Z hw h.move h.upper u ψ (η f y) (η F y) (by rowₛ [h.fixed y yk])
+  haveₛ⟨V, _, spec, large⟩ := g.derived_l Z hw h.move h.upper u ψ (η f y) (η F y) (by rowₛ [h.fixed y yk])
   exact ⟨y, V, yk, large.mpr ((read F y κ).mpr ky), fun i iv => (read f y i).mp ((spec i).mp iv).2⟩
 
 theoremₛ Dj_hull_map_d.tails_l (u) (x : M.Domain) (xk : M.mem x κ) :
@@ -45,15 +46,15 @@ theoremₛ Dj_hull_map_d.tails_l (u) (x : M.Domain) (xk : M.mem x κ) :
   let η : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪y ∈ x⟫, delta0 := deltaₛ .mem .. }
   have read i : φ.toUnarySchema.denote η i ↔ M.mem x i := readₛ Formula.satisfies_mem_iff ..
-  obtain_dep ⟨A, _, cut, big⟩ := h.toLr_map_d.derived_l Z hw h.move h.upper u φ η η (fun _ => h.fixed x xk)
+  haveₛ⟨A, _, cut, big⟩ := h.toLr_map_d.derived_l Z hw h.move h.upper u φ η η (fun _ => h.fixed x xk)
   exact ⟨A, by balance [big.mpr] , fun i hi => (read i).mp ((cut i).mp hi).2⟩
 
 theoremₛ Dj_hull_map_d.measure_l :
     ∃ U, Ed_filter_d I j κ κ U ∧ Sf_ultra_d B κ U := by
   have g := h.toLr_map_d
-  obtain_dep ⟨_, _, tv, emb⟩ := g.unmarked_l Z
+  haveₛ⟨_, _, tv, emb⟩ := g.unmarked_l Z
   have cl := rt_rd_closed_l g.trans g.ne_l (KPi.models_iff_l.mp g.native).1 k
-  obtain_dep ⟨_, U, field, u, ultra⟩ := ed_source_ultrafilter_l I Z hw emb g.trans tv cl h.move h.upper
+  haveₛ⟨_, U, field, u, ultra⟩ := ed_source_ultrafilter_l I Z hw emb g.trans tv cl h.move h.upper
   balance [ultra.source_l]
 
 omit hw h in
@@ -66,7 +67,7 @@ structure Dj_normal_d (κ B U : M.Domain) : Prop where
     ∃ y V, M.mem y κ ∧ M.mem V U ∧ ∀ i, M.mem i V → Rd_entry_d i y f
 
 theoremₛ Dj_hull_map_d.normal_l (u) : Dj_normal_d κ B U := by
-  obtain_dep ⟨V, v, ultra⟩ := h.measure_l Z hw
+  haveₛ⟨V, v, ultra⟩ := h.measure_l Z hw
   obtain rfl := ed_filter_unique_l I Z.1 v u
   exact ⟨h.limit.1,ultra,h.tails_l Z hw u,fun _ _ => h.regressive_l Z hw u⟩
 
@@ -83,26 +84,26 @@ theoremₛ Dj_normal_d.stage_l {Y Q} (m : Dj_normal_d κ B U)
     have bk : M.MemberSubset b κ := fun i hi => ((diff i).mp hi).1
     balance [ultra.decides, (has a ay (.inl ak)), (has b by' (.inl bk))]
   intro A f au fy ff reg
-  obtain_dep ⟨a, oa, lev⟩ := ly
+  haveₛ⟨a, oa, lev⟩ := ly
   have qy : M.mem Q Y := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1 .prod κ κ κ ky ky ky Q
     (fun z => (sq z).trans ⟨fun ⟨i, hi, x, hx, pair⟩ => ⟨i, x, hi, hx, pair⟩,
       fun ⟨i, x, hi, hx, pair⟩ => ⟨i, hi, x, hx, pair⟩⟩)
   let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem .. }
   let ρ : Env M 1 := ⟨fun _ => Q, fun _ => Q⟩
-  obtain_dep ⟨g, gy, sep⟩ := ja_separation_l Z oa lev fy φ ρ (fun _ => qy)
+  haveₛ⟨g, gy, sep⟩ := ja_separation_l Z oa lev fy φ ρ (fun _ => qy)
   have cut z : M.mem z g ↔ M.mem z f ∧ M.mem z Q :=
     (sep z).trans (and_congr_right fun _ => readₛ Formula.satisfies_mem_iff ..)
   have gb := has g gy (.inr (fun z hz => ((cut z).mp hz).2))
   have hit i (ia : M.mem i A) : ∃ y, M.mem y i ∧ Rd_entry_d i y g := by
     have ik := ultra.base.bounds A au i ia
-    obtain_dep ⟨y, _, iy⟩ := ff.2.1 i ik
+    haveₛ⟨y, _, iy⟩ := ff.2.1 i ik
     have yi := reg i y ia iy
-    obtain_dep ⟨p, pair, pf⟩ := iy
+    haveₛ⟨p, pair, pf⟩ := iy
     have pq := (sq p).mpr ⟨i, ik, y, m.ordinal.transitive i ik y yi, pair⟩
     exact ⟨y, yi, p, pair, (cut p).mpr ⟨pf, pq⟩⟩
-  obtain_dep ⟨y, D, yk, du, val⟩ := m.press au gb hit
+  haveₛ⟨y, D, yk, du, val⟩ := m.press au gb hit
   refine ⟨y, D, yk, du, fun i hi => ?_⟩
-  obtain_dep ⟨p, pair, pg⟩ := val i hi
+  haveₛ⟨p, pair, pg⟩ := val i hi
   exact ⟨p, pair, ((cut p).mp pg).1⟩
 
 end YesMetaZFC.SetTheory.InnerModel

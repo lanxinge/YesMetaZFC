@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullFiniteBase
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 旧初等壳包含全部内部有限参数列
 
@@ -24,7 +25,7 @@ theoremₛ mh_finite_closure_l {ω χ c d H R X S}
       Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1]
     rfl
   have mem_pair {F p a b : M.Domain} (hp : KPair_d M p a b) (edge : Rd_entry_d a b F) : M.mem p F := by
-    obtain_dep ⟨q, hq, hqF⟩ := edge
+    haveₛ⟨q, hq, hqF⟩ := edge
     exact kpair_unique_l M hZF.1 hq hp ▸ hqF
   intro n hn
   apply (read n).mp
@@ -36,27 +37,27 @@ theoremₛ mh_finite_closure_l {ω χ c d H R X S}
       balance [he] via [hf.1 x hx]
     exact (hZF.1.eq_of_same_members e f (fun x => iff_of_false (he x) (empty x))) ▸ heX
   · intro n _ ih m hs
-    obtain_dep ⟨hnX, finite⟩ := (read n).mp ih
+    haveₛ⟨hnX, finite⟩ := (read n).mp ih
     have succ x : M.mem x m ↔ M.mem x n ∨ x = n := (hs x).trans
       (or_congr Iff.rfl ⟨fun h => hZF.1.eq_of_same_members x n h, fun h => h ▸ fun _ => Iff.rfl⟩)
-    obtain_dep ⟨m', hm'X, hm'⟩ := fillₛ mh_insert_l via []
+    haveₛ⟨m', hm'X, hm'⟩ := mh_insert_l via []
     have eqm := hZF.1.eq_of_same_members m' m fun x => (hm' x).trans (succ x).symm
     refine (read m).mpr ⟨eqm ▸ hm'X, fun f hf => ?_⟩
     obtainₛ t, cut := ⟪f ↾ n⟫ using I
     have ht := fn0_of_function_l (ZF.modelsKP hZF)
       (cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf) (fun i hi => (hs i).mpr (Or.inl hi)))
     chaseₛ [hf] at n as ⟨a, haX, hna⟩
-    obtain_dep ⟨p, hpX, hp⟩ := mh_kpair_l hZFC hω hχ hωχ hH model sub elem hnX haX
-    obtain_dep ⟨g, hgX, hg⟩ := mh_insert_l hZFC hω hχ hωχ hH model sub elem (finite t ht) hpX
+    haveₛ⟨p, hpX, hp⟩ := mh_kpair_l hZFC hω hχ hωχ hH model sub elem hnX haX
+    haveₛ⟨g, hgX, hg⟩ := mh_insert_l hZFC hω hχ hωχ hH model sub elem (finite t ht) hpX
     have eq : g = f := hZF.1.eq_of_same_members g f fun z => by
       rw [hg z]
       constructor
       · rintro (hz | rfl)
-        · obtain_dep ⟨i, _, x, _, pair⟩ := ht.1 z hz
+        · haveₛ⟨i, _, x, _, pair⟩ := ht.1 z hz
           exact mem_pair pair ((cut.2 i x).mp ⟨z, pair, hz⟩).2
         · balance [mem_pair]
       · intro hz
-        obtain_dep ⟨i, hi, x, _, pair⟩ := hf.1 z hz
+        haveₛ⟨i, hi, x, _, pair⟩ := hf.1 z hz
         rcases (succ i).mp hi with hi | eqi
         · exact Or.inl (mem_pair pair ((cut.2 i x).mpr ⟨hi, z, pair, hz⟩))
         · subst i

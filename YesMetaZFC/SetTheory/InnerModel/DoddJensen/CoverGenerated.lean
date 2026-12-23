@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverObstruction
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreNumeric
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGeneratedCount
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从前驱层里的生成壳取回 K 小集
 
@@ -33,11 +34,11 @@ theoremₛ dj_core_iso_l {S R g} (ok : M.IsOrdinal κ) (sk : M.MemberSubset S κ
   have wf : Wf_rel_d s r := by
     intro A sub ne
     have sub' := KP.kp_sub_image_l e im.full sub
-    obtain_dep ⟨x, xa, min⟩ := iso.well_founded_l k A.val sub' (ne.elim fun y h => ⟨y.val, h⟩)
+    haveₛ⟨x, xa, min⟩ := iso.well_founded_l k A.val sub' (ne.elim fun y h => ⟨y.val, h⟩)
     exact ⟨⟨x, A.property.transitive_l Z xa⟩, xa, fun y hy yx =>
       min y.val hy (KP.kp_edge_image_l l k e im.inj im.full yx)⟩
   have ext : Wc_ext_d s r := by transferₛ from (iso.extensional_l Z.1) via e using [W.1, im.inj, im.full]
-  obtain_dep ⟨B, F, code⟩ := wc_iso_exists_l l (ZF.separates_l W) wf ext
+  haveₛ⟨B, F, code⟩ := wc_iso_exists_l l (ZF.separates_l W) wf ext
   let η : Env D 4 := ⟨fun i => [s,r,B,F].get i, fun _ => s⟩
   have outer : Wc_iso_d S R B.val F.val :=
     (wc_iso_sat_l Z.1 (image_env_l e η) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
@@ -60,18 +61,18 @@ theoremₛ numbered_l (tt : M.TransitiveSet T) (tx : M.mem T X) (fx : M.mem f X)
     (inj : M.IsSetInjectionFromTo I f T κ) : Dj_small_d k ω κ T := by
   have cl := (ja_value_closed_l K br.ordinal br.level).1
   have kx := br.stage.index
-  obtain_dep ⟨S, sx, ran⟩ := cl.exists_l k .range fx fx fx
+  haveₛ⟨S, sx, ran⟩ := cl.exists_l k .range fx fx fx
   have sk : M.MemberSubset S κ := fun i is' => ((ran i).mp is').elim fun _ xi => inj.1.output_mem_of_pairMember xi
   have cs := br.old S sx (.inl sk)
   have fs := (fn0_of_function_l k inj.1).retarget_l (C := S) (fun x i xi => (ran i).mpr ⟨x, xi⟩)
-  obtain_dep ⟨g, fg, inv⟩ := fn0_inverse_l k fs inj.2 (fun i is' => (ran i).mp is')
+  haveₛ⟨g, fg, inv⟩ := fn0_inverse_l k fs inj.2 (fun i is' => (ran i).mp is')
   have qx := cl .prod κ κ κ kx kx kx Q (fun p => (sq p).trans
     ⟨fun ⟨i, ik, j, jk, tag⟩ => ⟨i, j, ik, jk, tag⟩, fun ⟨i, j, ik, jk, tag⟩ => ⟨i, ik, j, jk, tag⟩⟩)
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (p T S f) ⟪⌜dj_internal_pair_m⌝ₚ(T, S, f, p)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
-  obtain_dep ⟨R, rx, sep⟩ := ja_separation_l Z br.ordinal br.level qx φ envₛ[T, S, f] (by rowₛ)
+  haveₛ⟨R, rx, sep⟩ := ja_separation_l Z br.ordinal br.level qx φ envₛ[T, S, f] (by rowₛ)
   have read p : M.mem p R ↔ M.mem p Q ∧ Dj_internal_pair_d T S f p :=
     (sep p).trans (and_congr_right fun _ => readₛ dj_internal_pair_sat_l Z.1 ..)
   have cr := br.old R rx (.inr (fun p pr => ((read p).mp pr).1))
@@ -81,17 +82,17 @@ theoremₛ numbered_l (tt : M.TransitiveSet T) (tx : M.mem T X) (fx : M.mem f X)
   · intro i is' j js x xt y yt ix jy
     constructor
     · rintro ⟨p, pair, pr⟩
-      obtain_dep ⟨_, _, _, _, _, u, _, v, _, tag, ui, vj, uv⟩ := (read p).mp pr
+      haveₛ⟨_, _, _, _, _, u, _, v, _, tag, ui, vj, uv⟩ := (read p).mp pr
       chaseₛ
     · intro xy
-      obtain_dep ⟨p, tag⟩ := I.total i j
+      haveₛ⟨p, tag⟩ := I.total i j
       exact ⟨p, tag, (read p).mpr ⟨(sq p).mpr ⟨i, sk i is', j, sk j js, tag⟩,
         i, is', j, js, x, xt, y, yt, tag, (inv i x).mp ix, (inv j y).mp jy, xy⟩⟩
 
 theoremₛ generated_l {b r p} (ob : M.IsOrdinal b) (lt : Ja_value_d U b T)
     (tx) (kt : M.mem κ T) (low : ∀ i, M.mem i r → M.mem i κ ∨ i = κ)
     (gen : Ra_generated_d k ω U T r p) : Dj_small_d k ω κ T := by
-  obtain_dep ⟨_, fx, inj⟩ := fillₛ gen.number_l via [br.stage.limit_l, br.ordinal, br.level]
+  haveₛ⟨_, fx, inj⟩ := gen.number_l via [br.stage.limit_l, br.ordinal, br.level]
   exact fillₛ br.numbered_l via [ja_value_trans_l K lt]
 
 end Dj_break_d

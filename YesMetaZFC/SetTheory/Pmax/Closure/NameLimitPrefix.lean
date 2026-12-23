@@ -65,12 +65,12 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
       (∀ i j a b, M.mem i j → Rd_entry_d i a d → Rd_entry_d j b d → M.mem a b) ∧
       (∀ a, M.mem a β → ∃ i b, Rd_entry_d i b d ∧ M.mem a b) ∧
       ∀ i p, Rd_entry_d i p E ↔ ∃ a, Rd_entry_d i a d ∧ Rd_entry_d a p C := by
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
   have oz := Z.1.eq_of_same_members o z fun y => iff_of_false (empty y) (zero y)
   subst o
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have limΩ := co_hartogs_omega_limit_l K hw hΩ
-  obtain_dep ⟨q,code⟩ := Q.code
+  haveₛ⟨q,code⟩ := Q.code
   let P := Q.condition_l CM (p := q) code
   have kΩ := co_critical_countable_l Z hΩ Q.transitive Q.count
     (cl_condition_height_l Z P).2.2.1 Q.k.property
@@ -88,31 +88,31 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
     Fin.cases ωH (Fin.cases βH (Fin.cases (ωH.transitive_l ow) (Fin.cases (βH.transitive_l tβ)
       (Fin.cases cH (fun j => j.elim0)))))
   have hc {a} (ha : Kh_counted_in_d Q.D ω a) : Hmem_d I Ω a := by
-    obtain_dep ⟨T,_,f,_,cov⟩ := ha
+    haveₛ⟨T,_,f,_,cov⟩ := ha
     exact (kc_cover_hmem_l Z hΩ wΩ).mp ⟨T,f,cov⟩
-  obtain_dep ⟨T,_,f,_,cover⟩ := cH
+  haveₛ⟨T,_,f,_,cover⟩ := cH
   have hT := (kh_cover_members_l Z hw limΩ wΩ hH cover).1
   have cf' : M.IsSetFunctionFromTo I C β T := ⟨cf,cd,fun i iβ => by
-    obtain_dep ⟨p,r,tag,rC⟩ := (cd i).mp iβ
-    obtain_dep ⟨s,sr,ps⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
+    haveₛ⟨p,r,tag,rC⟩ := (cd i).mp iβ
+    haveₛ⟨s,sr,ps⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
     have tr := cover.1
     exact ⟨p,tr s (tr r (tr C cover.2.1 r rC) s sr) p ps,⟨r,tag,rC⟩⟩⟩
   have cofβ : M.IsCofinalSubset β β := ⟨limβ,fun _ h => h,fun a =>
     ⟨limβ.2.2 a,fun ⟨b,hb,ab⟩ => limβ.1.transitive b hb a ab⟩⟩
-  obtain_dep ⟨d,df,dc,dz⟩ := ZF.cc_strict_cofinal_from_l I Z hw cofβ ((hΩ.2 β limβ.1).mp βΩ) tβ
+  haveₛ⟨d,df,dc,dz⟩ := ZF.cc_strict_cofinal_from_l I Z hw cofβ ((hΩ.2 β limβ.1).mp βΩ) tβ
   obtainₛ E, ef, er := ⟪C ∘ d⟫
   have hdf := kq_function_hmem_l Z hw limΩ wΩ hH (ZF.h_ordinal_l I Z limΩ hH wΩ)
     (ZF.h_ordinal_l I Z limΩ hH βΩ) df
   have hef := kq_function_hmem_l Z hw limΩ wΩ hH (ZF.h_ordinal_l I Z limΩ hH wΩ) hT ef
-  obtain_dep ⟨B,br⟩ := rd_fun_exists_l K .range d d d
+  haveₛ⟨B,br⟩ := rd_fun_exists_l K .range d d d
   have ub := (dc.range_isCofinalSubset Z.1 br).2.2
   have spec : Cl_prefix_select_d ω β z t C T d E := by
     refine_pack ⟨fn0_of_function_l K df,fn0_of_function_l K ef,dz z zero,?_,?_,?_⟩
     · intro j jw i ij a _ b _ ia jb
       balance [dc.isIncreasing.2]
     · intro a aβ
-      obtain_dep ⟨b,bB,ab⟩ := (ub a).mp aβ
-      obtain_dep ⟨i,ib⟩ := (br b).mp bB
+      haveₛ⟨b,bB,ab⟩ := (ub a).mp aβ
+      haveₛ⟨i,ib⟩ := (br b).mp bB
       chaseₛ
     · chaseₛ
   have trH := ZF.h_transitive_l I Z hH
@@ -120,7 +120,7 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
     fun a ha b hb => (hH b).mp (trH a ((hH a).mpr ha) b hb)
   have ambient := (cl_prefix_select_truth_l Z.1 A tr v (fun j => hc (own j))).mpr
     ⟨T,(hH _).mp hT,d,(hH _).mp hdf,E,(hH _).mp hef,spec⟩
-  obtain_dep ⟨T,_,d,dh,E,eh,df',ef',zt,inc,cof,read⟩ :=
+  haveₛ⟨T,_,d,dh,E,eh,df',ef',zt,inc,cof,read⟩ :=
     (cl_prefix_select_truth_l Z.1 Q.A₀ (fun _ h _ m => h.transitive_l m) v own).mp
       ((elem 5 cl_prefix_select_form_l v own).mpr ambient)
   let df := fn0_function_l K df'
@@ -132,10 +132,10 @@ theoremₛ Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H}
   · intro i p
     constructor
     · intro ip
-      obtain_dep ⟨a,_,r,_,ia,ar,ir⟩ := read i (by chaseₛ)
+      haveₛ⟨a,_,r,_,ia,ar,ir⟩ := read i (by chaseₛ)
       exact ⟨a,ia,(ef.1.2 i r p ir ip) ▸ ar⟩
     · rintro ⟨a,ia,ap⟩
-      obtain_dep ⟨b,_,r,_,ib,br,ir⟩ := read i (by chaseₛ)
+      haveₛ⟨b,_,r,_,ib,br,ir⟩ := read i (by chaseₛ)
       have eq := df.1.2 i b a ib ia
       exact (cf.2 a r p (eq ▸ br) ap) ▸ ir
 
@@ -198,11 +198,11 @@ theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
       (∀ x, M.mem x δ ↔ ∃ i p, Rd_entry_d i p E ∧ ∃ P : Co_pmax_condition_d Z ω Ω z p, M.mem x P.k.val) ∧
       (∀ x, M.mem x a ↔ ∃ i p, Rd_entry_d i p E ∧ ∃ P : Co_pmax_condition_d Z ω Ω z p, M.mem x P.a.val) ∧
       (∀ i r, Rd_entry_d i r F → M.mem r V) := by
-  obtain_dep ⟨δ,b,F,N,J,V,lim,δΩ,rows,hu,au,archives⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
+  haveₛ⟨δ,b,F,N,J,V,lim,δΩ,rows,hu,au,archives⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
   have high {i p} (ip : Rd_entry_d i p E) (P : Co_pmax_condition_d Z ω Ω z p) : M.mem P.k.val δ := by
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i ((ed i).mpr ⟨p,ip⟩)
-    obtain_dep ⟨q,jq⟩ := (ed j).mp jw
-    obtain_dep ⟨R,S,rs⟩ := step s ip jq
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i ((ed i).mpr ⟨p,ip⟩)
+    haveₛ⟨q,jq⟩ := (ed j).mp jw
+    haveₛ⟨R,S,rs⟩ := step s ip jq
     have D : R.D = P.D := congrFun (rt_tuple_inj_l R.code P.code) 0
     have h : Cl_upper_height_d P.D ω R.k.val := Eq.mp
       (congrArg (fun T => Cl_upper_height_d T ω R.k.val) D) (cl_condition_height_l Z R)
@@ -211,24 +211,24 @@ theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
       (congrArg (fun k => M.mem k S.k.val) eq) (co_strength_height_strict_l Z R S rs)
     exact (hu _).mpr ⟨j,q,jq,S,lt⟩
   have roots i (iw : M.mem i ω) : ∃ p, Rd_entry_d i p E ∧ Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
-    obtain_dep ⟨p,ip⟩ := (ed i).mp iw
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨q,jq⟩ := (ed j).mp jw
-    obtain_dep ⟨P,_,_⟩ := step s ip jq
+    haveₛ⟨p,ip⟩ := (ed i).mp iw
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨q,jq⟩ := (ed j).mp jw
+    haveₛ⟨P,_,_⟩ := step s ip jq
     exact ⟨p,ip,⟨P⟩⟩
   have read {T i p h a} (ip : Rd_entry_d i p E) (P : Co_pmax_condition_d Z ω Ω z p)
       (w : Cl_prefix_coord_d ω E T i h a) : h = P.k.val ∧ a = P.a.val := by
-    obtain_dep ⟨q,_,D,_,J₀,_,iq,tag,height⟩ := w
+    haveₛ⟨q,_,D,_,J₀,_,iq,tag,height⟩ := w
     have eq := rt_tuple_inj_l (ef.2 i q p iq ip ▸ tag) P.code
     have hd : D = P.D := congrFun eq 0
     exact ⟨cl_upper_height_unique_l Z (hd ▸ height) (cl_condition_height_l Z P),congrFun eq 2⟩
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have limΩ := co_hartogs_omega_limit_l K hw hΩ
-  obtain_dep ⟨T,tD,f,fD,cover⟩ := eH
+  haveₛ⟨T,tD,f,fD,cover⟩ := eH
   have make {i p} (ip : Rd_entry_d i p E) (P : Co_pmax_condition_d Z ω Ω z p) :
       M.mem P.a.val T ∧ Cl_prefix_coord_d ω E T i P.k.val P.a.val := by
-    obtain_dep ⟨r,tag,rE⟩ := ip
-    obtain_dep ⟨s,sr,ps⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
+    haveₛ⟨r,tag,rE⟩ := ip
+    haveₛ⟨s,sr,ps⟩ := (kpair_union_l M tag p).mpr (.inr rfl)
     have tr := cover.1
     have pT := tr s (tr r (tr E cover.2.1 r rE) s sr) p ps
     have pr := Rt_tuple_d.members_l P.code tr pT
@@ -237,21 +237,21 @@ theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
     refine ⟨lim.1, ?_,?_,?_⟩
     · intro i iw
       obtain ⟨p,ip,⟨P⟩⟩ := roots i iw
-      obtain_dep ⟨aT,coord⟩ := make ip P
+      haveₛ⟨aT,coord⟩ := make ip P
       exact_pack ⟨P.k.val,high ip P,P.a.val,aT,coord,fun x xa => (au x).mpr ⟨i,p,ip,P,xa⟩⟩
     · intro x hx
-      obtain_dep ⟨i,p,ip,P,xh⟩ := (hu x).mp hx
-      obtain_dep ⟨aT,coord⟩ := make ip P
+      haveₛ⟨i,p,ip,P,xh⟩ := (hu x).mp hx
+      haveₛ⟨aT,coord⟩ := make ip P
       exact_pack ⟨i,(ed i).mpr ⟨p,ip⟩,P.k.val,high ip P,P.a.val,aT,coord,xh⟩
     · intro x hx
-      obtain_dep ⟨i,p,ip,P,xa⟩ := (au x).mp hx
-      obtain_dep ⟨aT,coord⟩ := make ip P
+      haveₛ⟨i,p,ip,P,xa⟩ := (au x).mp hx
+      haveₛ⟨aT,coord⟩ := make ip P
       exact_pack ⟨i,(ed i).mpr ⟨p,ip⟩,P.k.val,high ip P,P.a.val,aT,coord,xa⟩
-  obtain_dep ⟨q,code⟩ := Q.code
+  haveₛ⟨q,code⟩ := Q.code
   let P := Q.condition_l CM (p := q) code
   have wk := (smem_member_l I Q.src.1 Q.src.2 Q.w Q.k).mp (cl_omega_below_hartogs_l Q.kpD Q.omega Q.height)
   have wκ : M.mem ω Q.k.val := Eq.mp (congrArg (fun t => M.mem t Q.k.val) Q.omega_eq) wk
-  obtain_dep ⟨o,o0,ow⟩ := hw.1.1
+  haveₛ⟨o,o0,ow⟩ := hw.1.1
   have eq := Z.1.eq_of_same_members o z fun y => iff_of_false (o0 y) (zero y)
   subst o
   have elem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z ow) zero
@@ -259,7 +259,7 @@ theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
   have own : ∀ j, Kh_counted_in_d Q.D ω (v j) :=
     Fin.cases (co_below_height_counted_l CM P wκ) (fun _ => ⟨T,tD,f,fD,cover⟩)
   have hc {a} (ha : Kh_counted_in_d Q.D ω a) : Hmem_d I Ω a := by
-    obtain_dep ⟨T,_,f,_,cov⟩ := ha
+    haveₛ⟨T,_,f,_,cov⟩ := ha
     exact (kc_cover_hmem_l Z hΩ wΩ).mp ⟨T,f,cov⟩
   have trH := ZF.h_transitive_l I Z hH
   have tr : ∀ a, Hmem_d I Ω a → ∀ b, M.mem b a → Hmem_d I Ω b :=
@@ -267,33 +267,33 @@ theoremₛ Co_prepared_q_d.name_chain_unions_l {ω Ω A z X p₀ u x E H}
   have tH := (kh_cover_members_l Z hw limΩ wΩ hH cover).1
   have sub : M.MemberSubset b δ := by
     intro x xb
-    obtain_dep ⟨i,p,ip,R,xa⟩ := (au x).mp xb
+    haveₛ⟨i,p,ip,R,xa⟩ := (au x).mp xb
     exact (hu x).mpr ⟨i,p,ip,R,cl_condition_parameter_subset_l Z R x xa⟩
   have dH := ZF.h_ordinal_l I Z limΩ hH δΩ
   haveₛ bH := ZF.h_subsets_l via [Z]
   have ambient := (cl_prefix_unions_truth_l K A tr v (fun j => hc (own j))).mpr
     ⟨T,(hH _).mp tH,δ,(hH _).mp dH,b,(hH _).mp bH,spec⟩
-  obtain_dep ⟨T',_,γ,γH,c,cH,oγ,all,hs,aps⟩ :=
+  haveₛ⟨T',_,γ,γH,c,cH,oγ,all,hs,aps⟩ :=
     (cl_prefix_unions_truth_l K Q.A₀ (fun _ h _ m => h.transitive_l m) v own).mp
       ((elem 2 cl_prefix_unions_form_l v own).mpr ambient)
   have δγ : δ = γ := Z.1.eq_of_same_members δ γ fun x => by
     constructor
     · intro hx
-      obtain_dep ⟨i,p,ip,R,xh⟩ := (hu x).mp hx
-      obtain_dep ⟨h,hγ,a,_,coords,_⟩ := all i ((ed i).mpr ⟨p,ip⟩)
+      haveₛ⟨i,p,ip,R,xh⟩ := (hu x).mp hx
+      haveₛ⟨h,hγ,a,_,coords,_⟩ := all i ((ed i).mpr ⟨p,ip⟩)
       exact oγ.transitive h hγ x ((read ip R coords).1.symm ▸ xh)
     · intro hx
-      obtain_dep ⟨i,iw,h,_,a,_,coords,xh⟩ := hs x hx
+      haveₛ⟨i,iw,h,_,a,_,coords,xh⟩ := hs x hx
       obtain ⟨p,ip,⟨R⟩⟩ := roots i iw
       exact (hu x).mpr ⟨i,p,ip,R,(read ip R coords).1 ▸ xh⟩
   have bc : b = c := Z.1.eq_of_same_members b c fun x => by
     constructor
     · intro hx
-      obtain_dep ⟨i,p,ip,R,xa⟩ := (au x).mp hx
-      obtain_dep ⟨h,_,a,_,coords,ac⟩ := all i ((ed i).mpr ⟨p,ip⟩)
+      haveₛ⟨i,p,ip,R,xa⟩ := (au x).mp hx
+      haveₛ⟨h,_,a,_,coords,ac⟩ := all i ((ed i).mpr ⟨p,ip⟩)
       exact ac x ((read ip R coords).2.symm ▸ xa)
     · intro hx
-      obtain_dep ⟨i,iw,h,_,a,_,coords,xa⟩ := aps x hx
+      haveₛ⟨i,iw,h,_,a,_,coords,xa⟩ := aps x hx
       obtain ⟨p,ip,⟨R⟩⟩ := roots i iw
       exact (au x).mpr ⟨i,p,ip,R,(read ip R coords).2 ▸ xa⟩
   subst γ c
@@ -314,37 +314,36 @@ theoremₛ Co_prepared_q_d.name_prefix_rows_l {ω Ω A z X p₀ u x β t p C H B
       (∀ x, M.mem x a ↔ ∃ j r, Rd_entry_d j r C ∧ ∃ P : Co_pmax_condition_d Z ω Ω z r, M.mem x P.a.val) ∧
       ∀ j r, Rd_entry_d j r C → ∀ P : Co_pmax_condition_d Z ω Ω z r,
         ∃ i s, Rd_entry_d i s E ∧ ∃ S : Co_pmax_condition_d Z ω Ω z s, Co_pmax_lt_d Z P S := by
-  obtain_dep ⟨d,E,_,eH,df,ef,ed,zt,inc,cof,read⟩ :=
-    (fillₛ Q.name_prefix_chain_l via [(cd t).mpr ⟨p,tp⟩])
+  haveₛ⟨d,E,_,eH,df,ef,ed,zt,inc,cof,read⟩ := Q.name_prefix_chain_l via [(cd t).mpr ⟨p,tp⟩]
   have adjacent {i j p q} (ij : M.SuccessorOf j i) (ip : Rd_entry_d i p E) (jq : Rd_entry_d j q E) :
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (S : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P S := by
-    obtain_dep ⟨k,ik,kp⟩ := (read i p).mp ip
-    obtain_dep ⟨l,jl,lq⟩ := (read j q).mp jq
-    obtain_dep ⟨ne,qp⟩ := desc (inc i j k l ij.predecessor_mem ik jl) kp lq
+    haveₛ⟨k,ik,kp⟩ := (read i p).mp ip
+    haveₛ⟨l,jl,lq⟩ := (read j q).mp jq
+    haveₛ⟨ne,qp⟩ := desc (inc i j k l ij.predecessor_mem ik jl) kp lq
     obtain ⟨P⟩ := (ord.carrier p).mp (ord.relation.2 q p qp).2
     obtain ⟨S⟩ := (ord.carrier q).mp (ord.relation.2 q p qp).1
     exact ⟨P,S,((ord.edges p q P S).mp qp).resolve_left ne⟩
   have later j r (jr : Rd_entry_d j r C) (P : Co_pmax_condition_d Z ω Ω z r) :
       ∃ i s, Rd_entry_d i s E ∧ ∃ S : Co_pmax_condition_d Z ω Ω z s, Co_pmax_lt_d Z P S := by
-    obtain_dep ⟨i,k,ik,jk⟩ := cof j ((cd j).mpr ⟨r,jr⟩)
-    obtain_dep ⟨s,ks⟩ := (cd k).mp (by chaseₛ)
-    obtain_dep ⟨ne,sr⟩ := desc jk jr ks
+    haveₛ⟨i,k,ik,jk⟩ := cof j ((cd j).mpr ⟨r,jr⟩)
+    haveₛ⟨s,ks⟩ := (cd k).mp (by chaseₛ)
+    haveₛ⟨ne,sr⟩ := desc jk jr ks
     obtain ⟨S⟩ := (ord.carrier s).mp (ord.relation.2 s r sr).1
     exact ⟨i,s,(read i s).mpr ⟨k,ik,ks⟩,S,((ord.edges r s P S).mp sr).resolve_left ne⟩
-  obtain_dep ⟨δ,a,F,N,J,V,lim,δκ,δH,aH,rows,hu,au,archives⟩ :=
+  haveₛ⟨δ,a,F,N,J,V,lim,δκ,δH,aH,rows,hu,au,archives⟩ :=
     Q.name_chain_unions_l CM wf hw zero hΩ hH eH ef ed adjacent
   refine_pack ⟨E,δ,a,F,N,J,V,eH,ef,ed,(read z p).mpr ⟨t,zt,tp⟩,lim,δκ,δH,aH,rows,archives,?_,?_,later⟩
   · intro x
     refine (hu x).trans ⟨?_,?_⟩
     · balance via []
     · rintro ⟨j,r,jr,P,xκ⟩
-      obtain_dep ⟨i,s,is,S,lt⟩ := later j r jr P
+      haveₛ⟨i,s,is,S,lt⟩ := later j r jr P
       exact ⟨i,s,is,S,(cl_condition_height_l Z S).2.2.1.transitive P.k.val (co_strength_height_strict_l Z P S lt) x xκ⟩
   · intro x
     refine (au x).trans ⟨?_,?_⟩
     · balance via []
     · rintro ⟨j,r,jr,P,xa⟩
-      obtain_dep ⟨i,s,is,S,lt⟩ := later j r jr P
+      haveₛ⟨i,s,is,S,lt⟩ := later j r jr P
       exact ⟨i,s,is,S,(fillₛ cl_strength_parameter_trace_l via [cl_condition_parameter_subset_l Z P x xa]).mp xa⟩
 
 end YesMetaZFC.SetTheory.Pmax

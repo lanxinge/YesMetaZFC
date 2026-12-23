@@ -28,10 +28,10 @@ include hw src map dd tu
 
 theoremₛ Eg_source_d.function_iff_l (nw : M.mem n ω) (fg : Rd_entry_d f g j) :
     Ep_fun_d d X n f ↔ Ep_fun_d d' U n g := by
-  obtain_dep ⟨D,E,_,sp,de,sq⟩ := src.spaces_l Z hw map dd nw
+  haveₛ⟨D,E,_,sp,de,sq⟩ := src.spaces_l Z hw map dd nw
   have fx := map.inject.1.input_mem_of_pairMember fg
-  obtain_dep ⟨R,rx,ran⟩ := src.closed.exists_l k .range fx fx fx
-  obtain_dep ⟨T,tt,rt⟩ := map.inject.1.2.2 R rx
+  haveₛ⟨R,rx,ran⟩ := src.closed.exists_l k .range fx fx fx
+  haveₛ⟨T,tt,rt⟩ := map.inject.1.2.2 R rx
   have out : Rd_fun_d .range g g g T := by
     transferₛ from ran via map.delta using [fg,fg,fg,rt,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
   have fn : Fn0_d D R f ↔ Fn0_d E T g := by
@@ -51,8 +51,8 @@ theoremₛ Eg_hull_d.factor_l (dst : Eg_source_d ω d' U) (ty : M.TransitiveSet 
     (old : Eg_hull_d ω X π d χ Y) : Eg_hull_d ω U g d' χ Y := by
   refine ⟨fun y => ⟨fun yy => ?_,fun val => val.mem_l Z hw dst next step ty⟩,
     old.closed,fun _ _ h => by chaseₛ [next.inject.1] ,old.low⟩
-  obtain_dep ⟨n,nw,a,inj,f,_,fn,v,fv,ay⟩ := (old.read y).mp yy
-  obtain_dep ⟨u,fu,uv⟩ := (comp f v).mp fv
+  haveₛ⟨n,nw,a,inj,f,_,fn,v,fv,ay⟩ := (old.read y).mp yy
+  haveₛ⟨u,fu,uv⟩ := (comp f v).mp fv
   exact ⟨n,nw,a,inj,u,by chaseₛ [map.inject.1] ,(src.function_iff_l Z hw map dd dst.transitive nw fu).mp fn,
     v,uv,ay⟩
 

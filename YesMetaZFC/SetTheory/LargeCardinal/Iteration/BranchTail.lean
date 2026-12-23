@@ -9,6 +9,7 @@ import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 树枝的实际直接极限及全部规范初等嵌入
 
@@ -28,29 +29,29 @@ theoremₛ It_system_d.elementary_l {ω α T Q G B L A p H R}
     (inside : M.MemberSubset B α)
     (ls : ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) :
     Di_elementary_d I ω L A p H R := by
-  obtain_dep ⟨D, hq⟩ := h.family_l hZF
+  haveₛ⟨D, hq⟩ := h.family_l hZF
   intro i j c X S d Y V si sj hij
-  obtain_dep ⟨hi, hj, hij⟩ := (ls i j).mp hij
-  obtain_dep ⟨c₀, X₀, S₀, hc, mx⟩ := h.model_l hZF (inside i hi)
-  obtain_dep ⟨d₀, Y₀, V₀, hd, my⟩ := h.model_l hZF (inside j hj)
+  haveₛ⟨hi, hj, hij⟩ := (ls i j).mp hij
+  haveₛ⟨c₀, X₀, S₀, hc, mx⟩ := h.model_l hZF (inside i hi)
+  haveₛ⟨d₀, Y₀, V₀, hd, my⟩ := h.model_l hZF (inside j hj)
   obtainₛ f from h.map_l hZF hij
   haveₛ elem := h.elementary via []
-  obtain_dep ⟨e, _, he, _, es, _⟩ := it_tag_iso_l hZF hω s.tags hq si hc mx
-  obtain_dep ⟨_, u, _, hu, _, us⟩ := it_tag_iso_l hZF hω s.tags hq sj hd my
-  obtain_dep ⟨v, hv, vs⟩ := smap_comp_l I hZF he elem
-  obtain_dep ⟨w, hw, ws⟩ := smap_comp_l I hZF hv hu
+  haveₛ⟨e, _, he, _, es, _⟩ := it_tag_iso_l hZF hω s.tags hq si hc mx
+  haveₛ⟨_, u, _, hu, _, us⟩ := it_tag_iso_l hZF hω s.tags hq sj hd my
+  haveₛ⟨v, hv, vs⟩ := smap_comp_l I hZF he elem
+  haveₛ⟨w, hw, ws⟩ := smap_comp_l I hZF hv hu
   refine ⟨w, hw, fun a b => ⟨?_, ?_⟩⟩
   · intro hab
-    obtain_dep ⟨ha, y, hay, hyb⟩ := (ws a b).mp hab
-    obtain_dep ⟨_, x, hax, hxy⟩ := (vs a y).mp hay
-    obtain_dep ⟨_, hp⟩ := (es a x).mp hax
-    obtain_dep ⟨hb, hq'⟩ := (us y b).mp hyb
+    haveₛ⟨ha, y, hay, hyb⟩ := (ws a b).mp hab
+    haveₛ⟨_, x, hax, hxy⟩ := (vs a y).mp hay
+    haveₛ⟨_, hp⟩ := (es a x).mp hax
+    haveₛ⟨hb, hq'⟩ := (us y b).mp hyb
     exact ⟨ha, hb, (s.arrows a b i j x y hp hq').mpr
       ⟨((si.2.1 a).mp ha).1, ((sj.2.1 b).mp hb).1, f, hf, hxy⟩⟩
   · rintro ⟨ha, hb, hab⟩
-    obtain_dep ⟨x, hp, _⟩ := s.tags.label_l (((si.2.1 a).mp ha).2)
-    obtain_dep ⟨y, hq', _⟩ := s.tags.label_l (((sj.2.1 b).mp hb).2)
-    obtain_dep ⟨g, hg, hxy⟩ := ((s.arrows a b i j x y hp hq').mp hab).2.2
+    haveₛ⟨x, hp, _⟩ := s.tags.label_l (((si.2.1 a).mp ha).2)
+    haveₛ⟨y, hq', _⟩ := s.tags.label_l (((sj.2.1 b).mp hb).2)
+    haveₛ⟨g, hg, hxy⟩ := ((s.arrows a b i j x y hp hq').mp hab).2.2
     chaseₛ
 
 theoremₛ it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S}
@@ -60,14 +61,14 @@ theoremₛ it_stage_limit_l {ω α T Q G B L A p H R q c C V i d X S}
     (hi : M.mem i B) (hd : Rd_entry_d i d Q) (mx : Smdl_d I d X S) :
     ∃ j, Smap_d I ω d c X C j ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ a, KPair_d M a i x ∧ Rd_entry_d a y q := by
-  obtain_dep ⟨D, hq⟩ := h.family_l hZF
+  haveₛ⟨D, hq⟩ := h.family_l hZF
   obtainₛ x from mx.2.1
-  obtain_dep ⟨a, hp⟩ := (I).total i x
+  haveₛ⟨a, hp⟩ := (I).total i x
   have ha := (s.tags.nodes a).mpr ⟨i, x, hi, hp, d, X, S, hd, mx.1, hx⟩
-  obtain_dep ⟨d', Y, W, stage⟩ := di_stage_exists_l hZF s.system ((s.tags.index a i x hp).mpr ha)
-  obtain_dep ⟨_, u, _, hu, _, us⟩ := fillₛ it_tag_iso_l via [s.tags]
-  obtain_dep ⟨e, he, es⟩ := fillₛ di_elementary_limit_l via [s.system]
-  obtain_dep ⟨j, hj, js⟩ := smap_comp_l I hZF hu he
+  haveₛ⟨d', Y, W, stage⟩ := di_stage_exists_l hZF s.system ((s.tags.index a i x hp).mpr ha)
+  haveₛ⟨_, u, _, hu, _, us⟩ := it_tag_iso_l via [s.tags]
+  haveₛ⟨e, he, es⟩ := di_elementary_limit_l via [s.system]
+  haveₛ⟨j, hj, js⟩ := smap_comp_l I hZF hu he
   refine ⟨j, hj, fun x y => (js x y).trans (and_congr_right fun hx => ?_)⟩
   apply exists_congr
   intro a
@@ -82,14 +83,14 @@ theoremₛ it_branch_data_l {ω α T Q G B} (hω h) (b : It_branch_d α T B) (ne
       (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
       It_system_d B L Q G A p H R ∧ Di_elementary_d I ω L A p H R ∧
       Di_limit_d A p H R q C V ∧ Smdl_d I c C V := by
-  obtain_dep ⟨L, order, ls⟩ := b.order_l (ZF.modelsKP hZF) h.order
-  obtain_dep ⟨A, p, H, R, s⟩ := fillₛ it_system_l via [b.subset]
+  haveₛ⟨L, order, ls⟩ := b.order_l (ZF.modelsKP hZF) h.order
+  haveₛ⟨A, p, H, R, s⟩ := it_system_l via [b.subset]
   obtainₛ i from ne
-  obtain_dep ⟨d, X, S, hd, mx⟩ := h.model_l hZF (b.subset i hi)
+  haveₛ⟨d, X, S, hd, mx⟩ := h.model_l hZF (b.subset i hi)
   obtainₛ x from mx.2.1
-  obtain_dep ⟨a, hp⟩ := (I).total i x
+  haveₛ⟨a, hp⟩ := (I).total i x
   have ha := (s.tags.nodes a).mpr ⟨i, x, hi, hp, d, X, S, hd, mx.1, hx⟩
-  obtain_dep ⟨c, q, C, V, limit, model⟩ := di_model_exists_l hZF s.system ⟨a, ha⟩
+  haveₛ⟨c, q, C, V, limit, model⟩ := di_model_exists_l hZF s.system ⟨a, ha⟩
   exact_pack ⟨L, A, p, H, R, q, c, C, V, ls, s, s.elementary_l hZF hω h b.subset ls, limit, model⟩
 
 end
@@ -148,16 +149,16 @@ theoremₛ it_project_elementary_l {ω α T Q G B L A p H R q c C V d N e r i b 
     (rs : ∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e)
     (hi : M.mem i B) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) :
     ∃ f, Smap_d I ω b d X N f ∧ It_project_d r i f := by
-  obtain_dep ⟨D, hq⟩ := h.family_l hZF
-  obtain_dep ⟨j, hj, js⟩ := fillₛ it_stage_limit_l via []
-  obtain_dep ⟨f, hf, fs⟩ := smap_comp_l I hZF hj he
+  haveₛ⟨D, hq⟩ := h.family_l hZF
+  haveₛ⟨j, hj, js⟩ := it_stage_limit_l via []
+  haveₛ⟨f, hf, fs⟩ := smap_comp_l I hZF hj he
   refine ⟨f, hf, hf.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · intro hxy
-    obtain_dep ⟨_, z, hxz, hzy⟩ := (fs x y).mp hxy
-    obtain_dep ⟨_, a, hp, haz⟩ := (js x z).mp hxz
+    haveₛ⟨_, z, hxz, hzy⟩ := (fs x y).mp hxy
+    haveₛ⟨_, a, hp, haz⟩ := (js x z).mp hxz
     balance [limit.projection.bound_l]
   · rintro ⟨a, hp, hay⟩
-    obtain_dep ⟨ha, z, haz, hzy⟩ := (rs a y).mp hay
+    haveₛ⟨ha, z, haz, hzy⟩ := (rs a y).mp hay
     have hx := (ep_at_read_l hq hb mx.1).mp (s.tags.at_l ha hp)
     balance via []
 
@@ -196,13 +197,13 @@ theoremₛ It_cone_d.fixed_l {ω α T Q G b o c X R d N W P K}
     ∀ r, Rd_entry_d o r P → ∀ x, M.mem x K → Rd_entry_d x x r := by
   have basic : M.TransitiveSet K ∧ M.MemberSubset K X ∧
       ∀ x z, M.mem x K → M.mem z x → Rd_entry_d z x R := by
-    obtain_dep ⟨i, hi, _⟩ := branch.cofinal o ((diagram.model_domain o).mpr ⟨c, root⟩)
-    obtain_dep ⟨k, f, a, Y, S, _, _, edge, ha, my, trans, total, pred⟩ := anchors i hi
+    haveₛ⟨i, hi, _⟩ := branch.cofinal o ((diagram.model_domain o).mpr ⟨c, root⟩)
+    haveₛ⟨k, f, a, Y, S, _, _, edge, ha, my, trans, total, pred⟩ := anchors i hi
     haveₛ map := diagram.elementary via []
     refine ⟨trans, (fun x hx => ?_), fun x z hx zx => ?_⟩
     · chaseₛ
-    · obtain_dep ⟨x',hxx⟩ := total x hx
-      obtain_dep ⟨z',hzz⟩ := total z (trans x hx z zx)
+    · haveₛ⟨x',hxx⟩ := total x hx
+      haveₛ⟨z',hzz⟩ := total z (trans x hx z zx)
       balance [map.relation_l]
   have kt := basic.1
   have low := basic.2.1
@@ -220,11 +221,10 @@ theoremₛ It_cone_d.fixed_l {ω α T Q G b o c X R d N W P K}
     intro z
     constructor
     · intro zy
-      obtain_dep ⟨i, u, a, hi, az⟩ := cone.cover z (nt y (by chaseₛ) z zy)
-      obtain_dep ⟨k, f, c', Z, V, hk, ik, of, hc, mz, _, total, pred⟩ :=
-        anchors i ((cone.domain i).mpr ⟨u, hi⟩)
+      haveₛ⟨i, u, a, hi, az⟩ := cone.cover z (nt y (by chaseₛ) z zy)
+      haveₛ⟨k, f, c', Z, V, hk, ik, of, hc, mz, _, total, pred⟩ := anchors i ((cone.domain i).mpr ⟨u, hi⟩)
       obtainₛ e from (diagram.model_domain i).mp (branch.subset i ((cone.domain i).mpr ⟨u, hi⟩))
-      obtain_dep ⟨Y, S, my⟩ := diagram.models i e he
+      haveₛ⟨Y, S, my⟩ := diagram.models i e he
       obtainₛ v from (cone.domain k).mp hk
       obtainₛ g from diagram.map_l hZF ik
       haveₛ jg := diagram.elementary .. hg he hc my mz
@@ -234,13 +234,13 @@ theoremₛ It_cone_d.fixed_l {ω α T Q G b o c X R d N W P K}
       have eq := (cone.elementary i u e Y S hi he my).1.1.1.2 a z' z
         (cone.commute i k g u v hg hi hv a a' z' aa az') az
       have az : Rd_entry_d a' z v := eq ▸ az'
-      obtain_dep ⟨x',hxx⟩ := total x hx
+      haveₛ⟨x',hxx⟩ := total x hx
       haveₛ jf := diagram.elementary via []
       chaseₛ [jv.1] at x' as ⟨y', _, xy'⟩
       chaseₛ [cone.commute] as ey : y' = y
       have ax := (jv.relation_l I hZF hw mz mn.1 az (ey ▸ xy')).mpr
         ((mn.2 z y).mpr ⟨nt y (by chaseₛ) z zy, by chaseₛ, zy⟩)
-      obtain_dep ⟨a₀, ha₀, a₀a⟩ := (pred x x' hx hxx a').mp ax
+      haveₛ⟨a₀, ha₀, a₀a⟩ := (pred x x' hx hxx a').mp ax
       haveₛ rootz := cone.commute .. of hr hv a₀ a' z a₀a az
       exact ((sat a₀).mp (ih a₀ ha₀) (kt x hx a₀ ha₀) r z hr rootz).symm ▸ ha₀
     · intro zx
@@ -278,7 +278,7 @@ private theoremₛ it_cone_pull_map_l {ω B R b U S u π T Q G Q₀ G₀ i j f}
     ∃ g, It_map_d G₀ i j g ∧ Rd_entry_d g f π := by
   have order := big.map_bound_l hZF hf
   haveₛ bounds := big.order.bound via []
-  obtain_dep ⟨g, r, pair, hr⟩ := small.map_l hZF order
+  haveₛ⟨g, r, pair, hr⟩ := small.map_l hZF order
   have own := rd_entry_transitive_l bt (by chaseₛ) hr
   have nat := hj.natural_l hZF hw bt ut mb mu hωB
   have fixed := hj.fixed_pair_l hZF hw bt ut mb mu own.1 pair (nat i bounds.1) (nat j bounds.2)
@@ -293,9 +293,9 @@ theoremₛ it_cone_pull_entry_l {ω B R b U S u π T Q G Q₀ G₀ A d N W P i j
     (hf) (haa : Rd_entry_d a a' π) (hbb : Rd_entry_d b₀ b' π)
     (image : Rd_entry_d a' b' f) (hp : Rd_entry_d i p P) (hq : Rd_entry_d j q P)
     (hax : Rd_entry_d a x p) (hby : Rd_entry_d b₀ y q) : x = y := by
-  obtain_dep ⟨g, hg, hgg⟩ := fillₛ it_cone_pull_map_l via []
+  haveₛ⟨g, hg, hgg⟩ := it_cone_pull_map_l via []
   have entry := (hj.entry_l hZF hw bt ut mb mu haa hbb hgg).mpr image
-  obtain_dep ⟨c, X, R₀, hc, mx⟩ := small.model_l hZF (big.order.bound i j (big.map_bound_l hZF hf)).1
+  haveₛ⟨c, X, R₀, hc, mx⟩ := small.model_l hZF (big.order.bound i j (big.map_bound_l hZF hf)).1
   balance via [cone]
 
 theoremₛ it_cone_pull_subset_l ..
@@ -306,11 +306,11 @@ theoremₛ it_cone_pull_subset_l ..
     (cone) : It_pull_subset_d G π P := by
   intro i j f a a' b' b'' z p q x y hf haa hbb haz sub hp hq hax hby
   have bounds := big.order.bound i j (big.map_bound_l hZF hf)
-  obtain_dep ⟨g, hg, hgg⟩ := fillₛ it_cone_pull_map_l via []
+  haveₛ⟨g, hg, hgg⟩ := it_cone_pull_map_l via []
   obtainₛ c from (small.model_domain i).mp bounds.1
   obtainₛ e from (small.model_domain j).mp bounds.2
-  obtain_dep ⟨X, R₀, mx, xt⟩ := models i c hc
-  obtain_dep ⟨Y, S₀, my, yt⟩ := models j e he
+  haveₛ⟨X, R₀, mx, xt⟩ := models i c hc
+  haveₛ⟨Y, S₀, my, yt⟩ := models j e he
   haveₛ left := cone.elementary .. hp hc mx.1
   haveₛ right := cone.elementary .. hq he my.1
   haveₛ edge := small.elementary .. hg hc he mx.1 my.1
@@ -363,19 +363,19 @@ theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
       ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
   letₛ r := ⟪e ∘ q⟫ using I via (fn0_function_l (ZF.modelsKP hZF) limit.projection), he.1.1 with hr, rs
   have leg i (hi : M.mem i B) : ∃ f, It_project_d r i f := by
-    obtain_dep ⟨b, X, S, hb, mx⟩ := h.model_l hZF (inside i hi)
+    haveₛ⟨b, X, S, hb, mx⟩ := h.model_l hZF (inside i hi)
     balance via [(fillₛ it_project_elementary_l via [])]
-  obtain_dep ⟨P, pf, pd, ps⟩ := it_projects_l hZF leg
+  haveₛ⟨P, pf, pd, ps⟩ := it_projects_l hZF leg
   have typed i f b X S (hf : Rd_entry_d i f P) (hb : Rd_entry_d i b Q) (mx : Smdl_d I b X S) :
       Smap_d I ω b d X N f := by
-    obtain_dep ⟨j, hj, js⟩ := fillₛ it_project_elementary_l via [((ps i f).mp hf).1]
+    haveₛ⟨j, hj, js⟩ := it_project_elementary_l via [((ps i f).mp hf).1]
     exact js.unique_l hZF.1 ((ps i f).mp hf).2 ▸ hj
   have commute i j f u v (hf : It_map_d G i j f) (hu : Rd_entry_d i u P) (hv : Rd_entry_d j v P)
       x y z (hxy : Rd_entry_d x y f) (hyz : Rd_entry_d y z v) : Rd_entry_d x z u := by
-    obtain_dep ⟨b, hb, hbr⟩ := (((ps j v).mp hv).2.2 y z).mp hyz
-    obtain_dep ⟨hbA, t, hbt, htz⟩ := (rs b z).mp hbr
-    obtain_dep ⟨c₀, X, S, hc, mx⟩ := h.model_l hZF (inside i ((ps i u).mp hu).1)
-    obtain_dep ⟨d₀, Y, W₀, hd, my⟩ := h.model_l hZF (inside j ((ps j v).mp hv).1)
+    haveₛ⟨b, hb, hbr⟩ := (((ps j v).mp hv).2.2 y z).mp hyz
+    haveₛ⟨hbA, t, hbt, htz⟩ := (rs b z).mp hbr
+    haveₛ⟨c₀, X, S, hc, mx⟩ := h.model_l hZF (inside i ((ps i u).mp hu).1)
+    haveₛ⟨d₀, Y, W₀, hd, my⟩ := h.model_l hZF (inside j ((ps j v).mp hv).1)
     haveₛ ff := h.elementary via []
     obtainₛ a from (I).total i x
     have haA := (s.tags.nodes a).mpr ⟨i, x, ((ps i u).mp hu).1, ha,
@@ -385,9 +385,9 @@ theoremₛ it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e}
     have eq := limit.commute_l s.system hab hat hbt
     exact (((ps i u).mp hu).2.2 x z).mpr ⟨a, ha, (rs a z).mpr ⟨haA, t, eq ▸ hat, htz⟩⟩
   have cover y (hy : M.mem y N) : ∃ i f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
-    obtain_dep ⟨z, hz, hzy⟩ := onto y hy
-    obtain_dep ⟨a, haz⟩ := (limit.range z).mp hz
-    obtain_dep ⟨i, x, hi, hp, _⟩ := (s.tags.nodes a).mp (limit.projection.bound_l haz).1
+    haveₛ⟨z, hz, hzy⟩ := onto y hy
+    haveₛ⟨a, haz⟩ := (limit.range z).mp hz
+    haveₛ⟨i, x, hi, hp, _⟩ := (s.tags.nodes a).mp (limit.projection.bound_l haz).1
     obtainₛ f from (pd i).mp hi
     exact ⟨i, f, x, hf, (((ps i f).mp hf).2.2 x y).mpr
       ⟨a, hp, (rs a y).mpr ⟨(limit.projection.bound_l haz).1, z, haz, hzy⟩⟩⟩
@@ -401,16 +401,16 @@ theoremₛ it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S}
       Smap_d I ω c d C N e ∧ Fn0_d A N r ∧
       (∀ a y, Rd_entry_d a y r ↔ M.mem a A ∧ ∃ z, Rd_entry_d a z q ∧ Rd_entry_d z y e) ∧
       ∀ k f, Rd_entry_d k f P ↔ M.mem k B ∧ It_project_d r k f := by
-  obtain_dep ⟨X₀, S₀, _, _, _, code, core, _⟩ := source.objects
-  obtain_dep ⟨eqX, eqS⟩ := smdl_unique_l I code mx
+  haveₛ⟨X₀, S₀, _, _, _, code, core, _⟩ := source.objects
+  haveₛ⟨eqX, eqS⟩ := smdl_unique_l I code mx
   subst X₀ S₀
-  obtain_dep ⟨j, hj, _⟩ := fillₛ it_stage_limit_l via [source.omega]
-  obtain_dep ⟨N, e, _, d, W, ht, wc, bij, target, elem, _, _, _⟩ :=
+  haveₛ⟨j, hj, _⟩ := it_stage_limit_l via [source.omega]
+  haveₛ⟨N, e, _, d, W, ht, wc, bij, target, elem, _, _, _⟩ :=
     wc_smaps_l hZF source.omega model wf (hj.extensional_l hZF source.omega mx model core.ext)
-  obtain_dep ⟨P, r, cone, hr, rs, ps⟩ := it_limit_cone_l hZF source.omega h inside s elementary limit model target.1 elem bij.2
+  haveₛ⟨P, r, cone, hr, rs, ps⟩ := it_limit_cone_l hZF source.omega h inside s elementary limit model target.1 elem bij.2
   obtainₛ f from (cone.domain i).mp hi
   haveₛ ff := cone.elementary .. hf hb mx
-  obtain_dep ⟨K', next⟩ := fillₛ source.image_mem_l via []
+  haveₛ⟨K', next⟩ := source.image_mem_l via []
   exact_pack ⟨d, N, W, P, e, r, cone, (fillₛ it_source_mem_l via []), target, ht, wc, bij, elem, hr, rs, ps⟩
 
 end
@@ -450,24 +450,24 @@ theoremₛ It_embedding_d.record_values_l (hZF : M.Models ZF) .. (b a)
   let I := kp_pair_l (ZF.modelsKP hZF)
   have total i (hi : M.mem i ω) : ∃ x, Tg_limit_value_d b a f P i x := by
     chaseₛ [fn] at i as ⟨s,_,hs⟩
-    obtain_dep ⟨v,code⟩ := records i s hs
-    obtain_dep ⟨c,X,R,node,model,mem,hb⟩ := nodes i s v hs code
+    haveₛ⟨v,code⟩ := records i s hs
+    haveₛ⟨c,X,R,node,model,mem,hb⟩ := nodes i s v hs code
     obtainₛ j from (cone.domain (v b)).mp hb
     balance via [(fillₛ cone.elementary .. hj node model).1.1.2.2 _ mem]
   have unique i (_ : M.mem i ω) x y (hx : Tg_limit_value_d b a f P i x) (hy : Tg_limit_value_d b a f P i y) : x = y := by
-    obtain_dep ⟨v,s,j,hs,ps,hj,hx⟩ := hx
-    obtain_dep ⟨w,t,k,ht,pt,hk,hy⟩ := hy
+    haveₛ⟨v,s,j,hs,ps,hj,hx⟩ := hx
+    haveₛ⟨w,t,k,ht,pt,hk,hy⟩ := hy
     have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i t s ht hs
     subst t
     have eq : w = v := rt_tuple_inj_l pt ps
     subst w
     have eq := cone.function.2 (v b) k j hk hj
     subst k
-    obtain_dep ⟨c,X,R,node,model,_⟩ := nodes i s v hs ps
+    haveₛ⟨c,X,R,node,model,_⟩ := nodes i s v hs ps
     exact (fillₛ cone.elementary via []).1.1.1.2 _ x y hx hy
   have bound i x (_ : M.mem i ω) (hx : Tg_limit_value_d b a f P i x) : M.mem x N := by
-    obtain_dep ⟨v,s,j,hs,code,hj,hx⟩ := hx
-    obtain_dep ⟨c,X,R,node,model,_⟩ := nodes i s v hs code
+    haveₛ⟨v,s,j,hs,code,hj,hx⟩ := hx
+    haveₛ⟨c,X,R,node,model,_⟩ := nodes i s v hs code
     exact (fillₛ cone.elementary via []).1.1.output_mem_of_pairMember hx
   letₛ (via [total, unique, bound]) F :=
     ⟪i ∈ ω ↦ x ∈ N | Tg_limit_value_d[n, b, a] (f, P, i, x)⟫ using I with ff, fs
@@ -493,12 +493,12 @@ noncomputable defₛ It_wf_d (I : kpair_convention_l.Interpretation M) (c : M.Do
 theoremₛ it_wf_mem_l (hKP : M.Models KP) {c X R}
     (model : Smem_d (kp_pair_l hKP) c X R) : It_wf_d (kp_pair_l hKP) c := by
   refine ⟨X, R, model.1, fun Z _ ne => ?_⟩
-  obtain_dep ⟨x, hx, minimal⟩ := KP.mem_minimal_exists_d hKP ne
+  haveₛ⟨x, hx, minimal⟩ := KP.mem_minimal_exists_d hKP ne
   exact ⟨x, hx, fun y hy rel => minimal y hy ((model.2 y x).mp rel).2.2⟩
 
 theoremₛ It_wf_d.read_l (I) {c X R}
     (h : It_wf_d I c) (model : Smdl_d I c X R) : Wf_rel_d X R := by
-  obtain_dep ⟨Y, S, code, wf⟩ := h
+  haveₛ⟨Y, S, code, wf⟩ := h
   chaseₛ
 
 theoremₛ It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H}
@@ -508,11 +508,11 @@ theoremₛ It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H}
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro i Z hz indexed hn
   obtainₛ u from hn
-  obtain_dep ⟨_, _, c, _, _, hc, _, _⟩ := h.label_l (indexed u hu)
-  obtain_dep ⟨X, S, model, wx⟩ := models i c (h.projection.bound_l (indexed u hu)).2 hc
+  haveₛ⟨_, _, c, _, _, hc, _, _⟩ := h.label_l (indexed u hu)
+  haveₛ⟨X, S, model, wx⟩ := models i c (h.projection.bound_l (indexed u hu)).2 hc
   letₛ (point) f := ⟪a ∈ Z ↦ x ∈ X | KPair_d(a, i, x)⟫ using I with hf, fs
   · intro a ha
-    obtain_dep ⟨x, hx, _⟩ := h.label_l (indexed a ha)
+    haveₛ⟨x, hx, _⟩ := h.label_l (indexed a ha)
     refine ⟨x, (ep_at_read_l hq hc model.1).mp (h.at_l (hz a ha) hx), hx, ?_⟩
     chaseₛ
   have wz : Wf_rel_d Z R := wf_of_map_l hZF wx (fn0_of_function_l (ZF.modelsKP hZF) hf) (by
@@ -541,8 +541,8 @@ theoremₛ It_branch_d.sigma_l (hZF) {ω α κ T B L}
   intro f hf
   have ff := fn0_function_l (ZF.modelsKP hZF) (hf.mono_target_l b.subset)
   letₛ D := ⟪ranₛ(f)⟫ with hd
-  obtain_dep ⟨k, hk, upper⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ ff hd).exists_bound
-  obtain_dep ⟨j, hj, above⟩ := b.cofinal k hk
+  haveₛ⟨k, hk, upper⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ ff hd).exists_bound
+  haveₛ⟨j, hj, above⟩ := b.cofinal k hk
   refine ⟨j, hj, fun n i hni => (ls i j).mpr ⟨(hf.bound_l hni).2, hj, b.forward_l h (hf.bound_l hni).2 hj ?_⟩⟩
   rcases upper i ((hd i).mpr ⟨n, hni⟩) with rfl | hik
   · exact above
@@ -570,9 +570,9 @@ theoremₛ it_sigma_branch_l (hZF) {ω α κ T Q G B}
     (models) :
     It_wf_branch_d hZF ω α T Q G B := by
   obtainₛ i from hκ.hasCofinalSequence.elim fun _ hf => hf.1.2.1
-  obtain_dep ⟨j, hj, _⟩ := b.cofinal i hi
-  obtain_dep ⟨L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model⟩ := it_branch_data_l hZF hω h b ⟨j, hj⟩
-  obtain_dep ⟨D, hq⟩ := h.family_l hZF
+  haveₛ⟨j, hj, _⟩ := b.cofinal i hi
+  haveₛ⟨L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model⟩ := it_branch_data_l hZF hω h b ⟨j, hj⟩
+  haveₛ⟨D, hq⟩ := h.family_l hZF
   exact_pack ⟨b, L, A, p, H, R, q, c, C, V, ls, s, elem, limit, model,
     di_sigma_wf_l hZF hω dc s.system (b.sigma_l hZF h.order hκ hωκ ls) (s.tags.wf_l hZF hq models) limit⟩
 
@@ -593,8 +593,8 @@ theoremₛ It_wf_branch_d.node_wf_l
     (wf : It_wf_branch_d hZF ω α T Q G B) (hw : M.IsOmega ω)
     (diagram : It_diagram_d I ω α T Q G) (hi : M.mem i B)
     (node : Rd_entry_d i c Q) (model : Smdl_d I c X R) : Wf_rel_d X R := by
-  obtain_dep ⟨_,L,A,p,H,S,q,d,N,W,_,system,elementary,limit,target,well⟩ := wf
-  obtain_dep ⟨j,map,_⟩ := fillₛ it_stage_limit_l via []
+  haveₛ⟨_,L,A,p,H,S,q,d,N,W,_,system,elementary,limit,target,well⟩ := wf
+  haveₛ⟨j,map,_⟩ := it_stage_limit_l via []
   exact wf_of_map_l hZF well (fn0_of_function_l (ZF.modelsKP hZF) map.1.1)
     (fun a b x y ab ax by' => (map.relation_l I hZF hw model target ax by').mp ab)
 
@@ -605,7 +605,7 @@ theoremₛ It_wf_branch_d.root_wf_l
     (diagram : It_diagram_d I ω ω T Q G) (empty : ∀ x, ¬ M.mem x o)
     (node : Rd_entry_d o c Q) (model) : Wf_rel_d X R := by
   have ho := num_mem_l hZF.1 hw (show Num_d 0 o from empty)
-  obtain_dep ⟨j, hj, eq | _⟩ := wf.1.cofinal o ho
+  haveₛ⟨j, hj, eq | _⟩ := wf.1.cofinal o ho
   · balance [wf.node_wf_l]
   · balance [wf.node_wf_l, wf.1.down, diagram.order.root_l, wf.1.subset]
 
@@ -644,14 +644,14 @@ theoremₛ It_branch_d.successor_sequence_l {ω T B z} (hw : M.IsOmega ω)
       ∀ i x, Rd_entry_d i x F → z = x ∨ M.mem z x := by
   have ord := hw.isOrdinal (ZF.modelsKP hZF)
   have next x (hx : M.mem x B) : ∃ y, M.mem y B ∧ M.mem x y := by
-    obtain_dep ⟨j, succ, hj⟩ := hw.1.2 x (branch.subset x hx)
-    obtain_dep ⟨y, hy, le⟩ := branch.cofinal j hj
+    haveₛ⟨j, succ, hj⟩ := hw.1.2 x (branch.subset x hx)
+    haveₛ⟨y, hy, le⟩ := branch.cofinal j hj
     exact ⟨y, hy, le.elim (fun eq => eq ▸ succ.predecessor_mem)
       (fun h => (ord.mem (branch.subset y hy)).transitive j h x succ.predecessor_mem)⟩
   have least x (hx : M.mem x B) : ∃ y, M.mem y B ∧ M.mem x y ∧ ∀ v, M.mem v B → M.mem x v → M.MemberSubset y v := by
     letₛ C := ⟪v ∈ B | x ∈ v⟫ with read
-    obtain_dep ⟨y, hy, hxy⟩ := next x hx
-    obtain_dep ⟨v, hv, min⟩ := ord.wellOrder.least C (fun v h => branch.subset v ((read v).mp h).1)
+    haveₛ⟨y, hy, hxy⟩ := next x hx
+    haveₛ⟨v, hv, min⟩ := ord.wellOrder.least C (fun v h => branch.subset v ((read v).mp h).1)
       ⟨y, (read y).mpr ⟨hy, hxy⟩⟩
     refine ⟨v, ⟨((read v).mp hv).1, ((read v).mp hv).2, fun w hw xw => ?_⟩⟩
     rcases min w ((read w).mpr ⟨hw, xw⟩) with eq | lt
@@ -661,13 +661,13 @@ theoremₛ It_branch_d.successor_sequence_l {ω T B z} (hw : M.IsOmega ω)
   · exact least
   · intro x _ y v hy hv
     exact hZF.1.eq_of_same_members y v (fun a => ⟨hy.2.2 v hv.1 hv.2.1 a, hv.2.2 y hy.1 hy.2.1 a⟩)
-  obtain_dep ⟨F, ff, first, steps⟩ := ZFC.iterate_l I hZF hw gf hz
+  haveₛ⟨F, ff, first, steps⟩ := ZFC.iterate_l I hZF hw gf hz
   have step i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) :=
     ((gs x y).mp (steps i j x y succ hx hy)).2
   have pred i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) : It_pred_d T x y := by
-    obtain_dep ⟨hyB, xy, least⟩ := fillₛ step via []
-    obtain_dep ⟨l, _, yl⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (branch.subset y hyB) ⟨x, xy⟩
-    obtain_dep ⟨k, pk⟩ := order.predecessor l y (branch.subset y hyB) yl
+    haveₛ⟨hyB, xy, least⟩ := step via []
+    haveₛ⟨l, _, yl⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (branch.subset y hyB) ⟨x, xy⟩
+    haveₛ⟨k, pk⟩ := order.predecessor l y (branch.subset y hyB) yl
     haveₛ xyT := branch.forward_l via [ff.output_mem_of_pairMember hx, Or.inr xy]
     have xk := ((pk.2 x).mp xyT).elim (fun eq => (KP.mem_irrefl_d (ZF.modelsKP hZF) y (eq ▸ xy)).elim) id
     rcases order.forward x k xk with eq | xk
@@ -681,7 +681,7 @@ theoremₛ It_branch_d.successor_sequence_l {ω T B z} (hw : M.IsOmega ω)
     (fun x y z _ _ hz xy yz =>
       (ord.mem (branch.subset z hz)).transitive y ((mread y z).mp yz) x ((mread x y).mp xy))
     (fun i j x y succ hx hy => (mread x y).mpr (step i j x y succ hx hy).2.1)
-  obtain_dep ⟨e, empty, he⟩ := hw.1.1
+  haveₛ⟨e, empty, he⟩ := hw.1.1
   refine ⟨F, fn0_of_function_l (ZF.modelsKP hZF) ff, first, pred, fun i x hx => ?_⟩
   rcases ord.wellOrder.linear.compare e he i (by chaseₛ) with eq | lt | gt
   · have eq := hZF.1.eq_of_same_members e i eq
@@ -737,16 +737,16 @@ theoremₛ It_branch_d.successor_range_l {ω T B z F} (hw : M.IsOmega ω)
   apply (sat y).mpr
   intro hy lower
   rcases lower with eq | zy
-  · obtain_dep ⟨e,empty,_⟩ := hw.1.1
+  · haveₛ⟨e,empty,_⟩ := hw.1.1
     balance via []
-  · obtain_dep ⟨n,_,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (branch.subset y hy) ⟨z,zy⟩
-    obtain_dep ⟨k,pred⟩ := order.predecessor n y (branch.subset y hy) succ
+  · haveₛ⟨n,_,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (branch.subset y hy) ⟨z,zy⟩
+    haveₛ⟨k,pred⟩ := order.predecessor n y (branch.subset y hy) succ
     have hk := order.ordinal.transitive y (branch.subset y hy) k pred.1
     have kb := branch.down k y ((pred.2 k).mpr (Or.inr (order.refl k hk))) hy
     have zk : Rd_entry_d z k T := ((pred.2 z).mp (branch.forward_l order hz hy (Or.inr zy))).elim
       (fun eq => (KP.mem_irrefl_d (ZF.modelsKP hZF) y (eq ▸ zy)).elim) id
-    obtain_dep ⟨i,ik⟩ := (sat k).mp (ih k pred.1) kb (order.forward z k zk)
-    obtain_dep ⟨j,next,hj⟩ := hw.1.2 i (fn.bound_l ik).1
+    haveₛ⟨i,ik⟩ := (sat k).mp (ih k pred.1) kb (order.forward z k zk)
+    haveₛ⟨j,next,hj⟩ := hw.1.2 i (fn.bound_l ik).1
     chaseₛ [fn] at j as ⟨w,hw,iw⟩
     have eq := branch.child_unique_l hZF order hw hy (fillₛ step via []) pred
     balance via []
@@ -777,9 +777,9 @@ theoremₛ It_branch_d.separate_l (hE : Extensional M) {ω T B b α}
     intro no
     have sub x (hx : M.mem x b) : M.mem x B := Classical.byContradiction (fun h => no ⟨x,hx,h⟩)
     apply ne (hE.eq_of_same_members b B fun x => ⟨sub x,fun hx => ?_⟩)
-    obtain_dep ⟨y, hy, xy⟩ := branch.cofinal x (other.subset x hx)
+    haveₛ⟨y, hy, xy⟩ := branch.cofinal x (other.subset x hx)
     exact branch.down x y (other.forward_l order hx (sub y hy) xy) hy
-  obtain_dep ⟨x,hx,hxn⟩ := different
+  haveₛ⟨x,hx,hxn⟩ := different
   have upper a d (ha : M.mem a ω) (hd : M.mem d ω) :
       ∃ z, M.mem z ω ∧ M.MemberSubset a z ∧ M.MemberSubset d z := by
     rcases ord.wellOrder.linear.compare a ha d hd with eq | lt | gt
@@ -792,9 +792,9 @@ theoremₛ It_branch_d.separate_l (hE : Extensional M) {ω T B b α}
     · exact Or.inr lt
     · exact (ir d hd (sub d gt)).elim
   intro i hi
-  obtain_dep ⟨z,hz,az,xz⟩ := upper α x hα (branch.subset x hx)
-  obtain_dep ⟨m,hm,zm,im⟩ := upper z i hz hi
-  obtain_dep ⟨y,hy,my⟩ := branch.cofinal m hm
+  haveₛ⟨z,hz,az,xz⟩ := upper α x hα (branch.subset x hx)
+  haveₛ⟨m,hm,zm,im⟩ := upper z i hz hi
+  haveₛ⟨y,hy,my⟩ := branch.cofinal m hm
   have hyω := branch.subset y hy
   have mysub : M.MemberSubset m y := my.elim (fun eq => eq ▸ fun _ h => h)
     (fun lt => (ord.mem hyω).transitive m lt)

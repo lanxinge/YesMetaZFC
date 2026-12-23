@@ -15,10 +15,10 @@ theoremₛ co_history_root_l {ω c D R κ J} (hw : M.IsOmega ω)
       It_diagram_d I ω α T Q G ∧ (∀ i k, M.mem k α → M.mem i k → Rd_entry_d i k T) ∧
       Rd_entry_d z c Q ∧ Il_input_successors_d Z ω α Q G z κ J H ∧ Il_input_limits_d Z α Q G ∧
       It_map_d G z z p ∧ Rd_entry_d κ κ p ∧ Rd_entry_d J J p ∧ (∀ i U, ¬ Rd_entry_d i U H) := by
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
-  obtain_dep ⟨α,ha,aw⟩ := hw.1.2 z zw
-  obtain_dep ⟨T,order,linear,_⟩ := it_linear_order_l kp (hw.members_areOrdinals kp α aw)
-  obtain_dep ⟨Q,G,p,diag,models,arrows,read⟩ := it_constant_diagram_l Z hw order src
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨α,ha,aw⟩ := hw.1.2 z zw
+  haveₛ⟨T,order,linear,_⟩ := it_linear_order_l kp (hw.members_areOrdinals kp α aw)
+  haveₛ⟨Q,G,p,diag,models,arrows,read⟩ := it_constant_diagram_l Z hw order src
   obtainₛ H, empty := ⟪∅[M]⟫
   have one i (iα : M.mem i α) : i = z :=
     ((ha i).mp iα).elim (fun h => (hz i h).elim) (Z.1.eq_of_same_members i z)

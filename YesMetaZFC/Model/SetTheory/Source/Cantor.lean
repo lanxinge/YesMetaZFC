@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.SetTheory.Card.CantorBernstein
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源内 Cantor–Bernstein 构造
 
@@ -47,7 +48,7 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
   have read (a : N.Domain) : ψ.denote η a ↔ ∀ D, M.mem D X → closed D → M.mem a.val D := by
     simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, point, Formula.satisfies_mem_iff]
     exact ⟨fun h D hd => h ⟨D, hd⟩, fun h D => h D.val D.property⟩
-  obtain_dep ⟨C, hC, ca, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory ne ψ η hA
+  haveₛ⟨C, hC, ca, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory ne ψ η hA
   have members a : M.mem a C ↔ M.mem a A ∧ ∀ D, M.mem D X → closed D → M.mem a D := by
     constructor
     · intro ha
@@ -68,13 +69,13 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
       ∃ a, M.mem a C ∧ ∃ b, M.mem b B ∧ Rd_entry_d a b f ∧ Rd_entry_d b x g := by
     simp only [θ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨D, hD, ds⟩ := sc_separate_source_l I hZF hω hX hm theory θ
+  haveₛ⟨D, hD, ds⟩ := sc_separate_source_l I hZF hω hX hm theory θ
     (by
       simp only [schema_read, θ]
       exact .disj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     ξ (by rowₛ) hA
   have dc x (hx : M.mem x D) : M.mem x C := by
-    obtain_dep ⟨ha, h⟩ := (ds x).mp hx
+    haveₛ⟨ha, h⟩ := (ds x).mp hx
     exact ((ts x).mp h).elim (cc.1 x ha) (fun ⟨a, ha, b, _, hab, hbx⟩ => cc.2 a b x ha hab hbx)
   have dd : closed D := by
     refine ⟨fun x hx no => (ds x).mpr ⟨hx, (ts x).mpr (Or.inl no)⟩, ?_⟩
@@ -95,7 +96,7 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     simp only [χ, schema_eval, value, Structure.IsCantorBernsteinValue,
       Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨k, hk, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory χ
+  haveₛ⟨k, hk, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory χ
     (by
       simp only [schema_read, χ]
       exact .disj (.conj (.mem ..) (rd_entry0_delta_l ..)) (.conj (.neg (.mem ..)) (rd_entry0_delta_l ..)))
@@ -105,7 +106,7 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
       · chaseₛ [hf] at a as ⟨b, hb, hab⟩
         exact ⟨b, hb, (vs a b).mpr (Or.inl ⟨hc, hab⟩)⟩
       · have pre : ∃ b, M.mem b B ∧ Rd_entry_d b a g := Classical.byContradiction (fun no => hc (cc.1 a ha no))
-        obtain_dep ⟨b, hb, hba⟩ := pre
+        haveₛ⟨b, hb, hba⟩ := pre
         exact ⟨b, hb, (vs a b).mpr (Or.inr ⟨hc, hba⟩)⟩)
   have realize a b (ha : M.mem a A) (hv : value a b) : Rd_entry_d a b k := by
     chaseₛ
@@ -121,7 +122,7 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
     chaseₛ [hg] at b as ⟨a, ha, hba⟩
     classical
     by_cases hc : M.mem a C
-    · obtain_dep ⟨_, h⟩ := (ds a).mp (((members a).mp hc).2 D hD dd)
+    · haveₛ⟨_, h⟩ := (ds a).mp (((members a).mp hc).2 D hD dd)
       rcases (ts a).mp h with no | ⟨x, hx, b', _, hxb, hb'a⟩
       · exact (no ⟨b, hb, hba⟩).elim
       · have eq := hg.2 b' b a hb'a hba

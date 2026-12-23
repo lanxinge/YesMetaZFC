@@ -18,8 +18,8 @@ theoremₛ ep_copy_repr_l {A C q q' π σ τ a a' f f' E E'}
     (copy : ∀ B H, Rd_entry_d B H τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q' u H)
     (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π) (fv : Ep_repr_d q a f E) (fv' : Ep_repr_d q' a' f' E') :
     Rd_entry_d E E' τ := by
-  obtain_dep ⟨u, B, pair, hf, huE⟩ := fv
-  obtain_dep ⟨v, B', pair', hf', hvE⟩ := fv'
+  haveₛ⟨u, B, pair, hf, huE⟩ := fv
+  haveₛ⟨v, B', pair', hf', hvE⟩ := fv'
   exact (copy E E').mpr ⟨(projection.bound_l huE).2, u, huE,
     a, B, a', B', v, pair, haa, ⟨f, f', hf, hf', hff⟩, pair', hvE⟩
 
@@ -51,11 +51,11 @@ theoremₛ ep_copy_seed_l
     (hτ : Fn0_d C C' τ)
     (copy : ∀ B E, Rd_entry_d B E τ ↔ M.mem B C ∧ ∃ u, Rd_entry_d u B q ∧ Ec_node_d π σ q' u E)
     (hα : Rd_entry_d α α' σ) (seed : Ep_seed_d κ L q α E) (hEE : Rd_entry_d E E' τ) : Ep_seed_d κ' L' q' α' E' := by
-  obtain_dep ⟨n, a, i, D, f, ha, hi, hD, hf, value⟩ := seed
-  obtain_dep ⟨hfX, n', hnω, ha', _⟩ := fillₛ value.source_l via []
+  haveₛ⟨n, a, i, D, f, ha, hi, hD, hf, value⟩ := seed
+  haveₛ⟨hfX, n', hnω, ha', _⟩ := value.source_l via []
   have en := ha'.domain_eq_l hZF.1 ha
   subst n'
-  obtain_dep ⟨U, haU⟩ := family.total n a hnω ha
+  haveₛ⟨U, haU⟩ := family.total n a hnω ha
   chaseₛ [hσ.1, (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1] at a as ⟨a', _, haa⟩
   haveₛ hna := hσ.natural_l via [source.omega]
   haveₛ hai := hσ.natural_l via [source.omega, source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1]
@@ -69,7 +69,7 @@ theoremₛ ep_copy_seed_l
   have hf' := ep_coord_image_l hZF source.omega source.transitive target.transitive hm hn hπ hκ hDD
     (hπ.natural_l hZF source.omega source.transitive target.transitive hm hn source.omega_mem i
       (source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1)) hff hD' hf
-  obtain_dep ⟨E₀, _, value'⟩ := fillₛ ep_repr_exists_l via
+  haveₛ⟨E₀, _, value'⟩ := ep_repr_exists_l via
     [hf'.1.mono_target_l (target.transitive κ' target.cardinal_mem)]
   have hE₀ := ep_copy_repr_l limit.projection copy haa hff value value'
   have eq := (fn0_function_l (ZF.modelsKP hZF) hτ).1.2 E E₀ E' hE₀ hEE

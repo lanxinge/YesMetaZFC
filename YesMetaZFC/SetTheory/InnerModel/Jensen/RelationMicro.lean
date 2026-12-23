@@ -23,8 +23,8 @@ theoremₛ Rj_algebra_d.successor_l {ω A T x} (hw : M.IsOmega ω) (alg : Rj_alg
     (step : Ja_step_d A L T) (xt : M.mem x T) : ∃ D, Rj_coded_d L G D ∧ M.mem x D := by
   refine (alg.family_l Z).cover_l Z hw alg.trans ((alg.coded_l Z).self_l Z alg) ?_ sep step xt
   intro D S cd sd _
-  obtain_dep ⟨W,cut⟩ := ra_cut_exists_l (ZF.modelsKP Z) A S
-  obtain_dep ⟨E,ce,de,we⟩ := cd.cut_l Z alg trace sd cut
+  haveₛ⟨W,cut⟩ := ra_cut_exists_l (ZF.modelsKP Z) A S
+  haveₛ⟨E,ce,de,we⟩ := cd.cut_l Z alg trace sd cut
   exact ⟨E,W,ce,de S sd,we,fun z zs => (ra_cut_iff_l.mp cut z).trans (and_iff_right zs)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

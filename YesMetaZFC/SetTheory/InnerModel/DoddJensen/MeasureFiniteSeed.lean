@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureSeed
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRegularity
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSections
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSpaceCertificate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 规范迭代中的有限列与末坐标
 
@@ -24,8 +25,8 @@ set_predicate Dj_seeds_d / dj_seeds_m (K j b n t) in M using I, Z.1 :=
 include Z in
 theoremₛ Dj_stage_d.tuple_mem_l {ω a X U n s} (st : Dj_stage_d a X U)
     (hw : M.IsOmega ω) (hn : M.mem n ω) (fs : Fn0_d n a s) : M.mem s X := by
-  obtain_dep ⟨α, oa, lev⟩ := st.level
-  obtain_dep ⟨P, hp, space⟩ := ja_finite_space_l Z hw oa lev st.index hn
+  haveₛ⟨α, oa, lev⟩ := st.level
+  haveₛ⟨P, hp, space⟩ := ja_finite_space_l Z hw oa lev st.index hn
   balance [ja_value_trans_l, ((space s).mpr (fn0_function_l k fs)), ZF.models_kpi_l]
 
 namespace Dj_history_d
@@ -72,8 +73,8 @@ theoremₛ tuple_space_l {ω n P P'} (hw hn)
     (space : M.IsFunctionSpace I P n a) (pp : Rd_entry_d P P' f) :
     M.IsFunctionSpace I P' n b := by
   have st := (h.stages i a Y N c R si).1
-  obtain_dep ⟨β, ob, lev⟩ := st.level
-  obtain_dep ⟨m, H, J, my, hy, jy, cert⟩ := rd_finite_space_cert_l Z hw
+  haveₛ⟨β, ob, lev⟩ := st.level
+  haveₛ⟨m, H, J, my, hy, jy, cert⟩ := rd_finite_space_cert_l Z hw
     (ja_value_closed_l (ZF.models_kpi_l Z) ob lev).1
     (fun _ t => ja_value_trans_l (ZF.models_kpi_l Z) lev _ st.index _ (hw.subset_limitOrdinal k st.limit_l _ t))
     st.index (fun _ t => ja_finite_space_l Z hw ob lev st.index t) hn space
@@ -94,10 +95,10 @@ theoremₛ tuple_space_l {ω n P P'} (hw hn)
 /-- 迹先限制在阶段载体上，再限制在纤维集上，与直接取迹相同。 -/
 theoremₛ cut_image_l {H J H' J'} (hh : Rd_entry_d H H' f) (jj : Rd_entry_d J J' f)
     (cut : Ra_cut_d N H J) : Ra_cut_d W H' J' := by
-  obtain_dep ⟨st, A, src⟩ := h.stages i a Y N c R si
-  obtain_dep ⟨en, B, dst⟩ := h.stages j b T W d S sj
-  obtain_dep ⟨_, _, lev⟩ := st.level
-  obtain_dep ⟨_, _, lev'⟩ := en.level
+  haveₛ⟨st, A, src⟩ := h.stages i a Y N c R si
+  haveₛ⟨en, B, dst⟩ := h.stages j b T W d S sj
+  haveₛ⟨_, _, lev⟩ := st.level
+  haveₛ⟨_, _, lev'⟩ := en.level
   have ty := ja_value_trans_l (ZF.models_kpi_l Z) lev
   have tt := ja_value_trans_l (ZF.models_kpi_l Z) lev'
   have g := (h.elementary_l Z).arrows i j f c Y A R d T B S ij si.2.2.1 sj.2.2.1 src.2 dst.2
@@ -130,8 +131,8 @@ theoremₛ last_seed_l {ω n P E E' H J B s t}
     (hy : M.mem H Y) (cut tab ee) (sp : M.mem s P) (fs) (app : Ra_fs_append_d n s t a) :
     M.mem t E' ↔ M.mem s B := by
   have st := (h.stages i a Y N c R si).1
-  obtain_dep ⟨_, _, lev⟩ := st.level
-  obtain_dep ⟨A, ah, sub, row, mark⟩ := tab.2 s sp
+  haveₛ⟨_, _, lev⟩ := st.level
+  haveₛ⟨A, ah, sub, row, mark⟩ := tab.2 s sp
   chaseₛ [(h.arrow_function_l ij si sj), (ja_value_trans_l (ZF.models_kpi_l Z) lev H hy A ah)] at A as ⟨A', _, aa⟩
   have seed := next.seed_l Z st aa sub
   have nn := h.fixed_l Z ij si.1 (hw.subset_limitOrdinal k st.limit_l n hn)

@@ -29,7 +29,7 @@ theoremₛ Ra_tm_graph_d.unique_l (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
     (fn : M.IsSetFunctionFromTo I G X X) (a : Ra_tm_graph_d k X G F) (b : Ra_tm_graph_d k X G H) : F = H := by
   apply ra_graph_eq_l Z a.1 b.1
   intro q x y qx qy
-  obtain_dep ⟨_,_,_,eq⟩ := ra_tm_at_total_l Z tr cl fn q (by chaseₛ [a.1])
+  haveₛ⟨_,_,_,eq⟩ := ra_tm_at_total_l Z tr cl fn q (by chaseₛ [a.1])
   balance [eq, a.2, b.2]
 
 theoremₛ Ra_grade_d.unique_l (hw : M.IsOmega ω) (tr cl)
@@ -47,8 +47,8 @@ theoremₛ Ra_grade_d.unique_l (hw : M.IsOmega ω) (tr cl)
   · intro e empty _ _ _ _ u v
     exact finish u v ((u.zero_l empty).unique_l Z (v.zero_l empty))
   · intro i _ ih j ij _ _ _ _ u v
-    obtain_dep ⟨r,s,prev,p⟩ := u.prev_l hw ij
-    obtain_dep ⟨r',s',prev',p'⟩ := v.prev_l hw ij
+    haveₛ⟨r,s,prev,p⟩ := u.prev_l hw ij
+    haveₛ⟨r',s',prev',p'⟩ := v.prev_l hw ij
     obtain ⟨rfl,rfl⟩ := ih r s r' s' prev prev'
     balance [finish, p.unique_l]
 
@@ -69,19 +69,19 @@ theoremₛ ra_grade_exists_l :
       Idf_rel_d(ω,X,R,E,g) ∧ Idf_rel_d(ω,X,R,E,h)⟫ using I
     exact ⟨D,read⟩
   · intro e empty
-    obtain_dep ⟨G,flag,dg⟩ := fillₛ ra_sw_flag_l via []
-    obtain_dep ⟨H,eval,dh⟩ := fillₛ ra_tm_graph_l via [flag.1]
+    haveₛ⟨G,flag,dg⟩ := ra_sw_flag_l via []
+    haveₛ⟨H,eval,dh⟩ := ra_tm_graph_l via [flag.1]
     exact ⟨G,H,(fillₛ ra_grade_zero_l via [hw.empty_mem_l Z.1 empty]),dg,dh⟩
   · rintro i iw ⟨S,T,g,_,dt⟩ j ij
-    obtain_dep ⟨j',ij',jw⟩ := hw.1.2 i iw
+    haveₛ⟨j',ij',jw⟩ := hw.1.2 i iw
     obtain rfl := ij'.eq Z.1 ij
-    obtain_dep ⟨G,jump,dg⟩ := fillₛ ra_jump_l via [g.functions_l.2]
-    obtain_dep ⟨H,eval,dh⟩ := fillₛ ra_tm_graph_l via [jump.1]
+    haveₛ⟨G,jump,dg⟩ := ra_jump_l via [g.functions_l.2]
+    haveₛ⟨H,eval,dh⟩ := ra_tm_graph_l via [jump.1]
     exact ⟨G,H,g.next_l Z ij jw jump eval,dg,dh⟩
 
 theoremₛ Ra_grade_d.defines_l (g : Ra_grade_d k ω A X L n G H) :
     Idf_rel_d I ω X R E G ∧ Idf_rel_d I ω X R E H := by
-  obtain_dep ⟨S,T,h,ds,dt⟩ := fillₛ ra_grade_exists_l via [g.unfold_l.1]
+  haveₛ⟨S,T,h,ds,dt⟩ := ra_grade_exists_l via [g.unfold_l.1]
   obtain ⟨rfl,rfl⟩ := g.unique_l Z hw (ja_value_trans_l K lev) (ja_value_closed_l K oa lev).1 h
   exact ⟨ds,dt⟩
 

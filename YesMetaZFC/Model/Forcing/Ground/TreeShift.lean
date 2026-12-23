@@ -10,6 +10,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
 import YesMetaZFC.SetTheory.Descriptive.Tree.RetractionFixed
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeShift
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 成员满嵌入保持全部内部有限列
 
@@ -36,14 +37,14 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     · letₛ D := ⟪n ∈ (e ω) | ∀ f, f :[_] n ⟶ ⌜e X⌝ₛ → f ∈ ⌜e S⌝ₛ⟫ using J
       exact ⟨D, hD⟩
     · intro n hn f hf
-      obtain_dep ⟨a, ha, haω⟩ := hω.1.1
+      haveₛ⟨a, ha, haω⟩ := hω.1.1
       have hfa : M.IsSetFunctionFromTo I a a X :=
         ⟨(Structure.IsSequenceOfLength.empty I ha).2.1,
           (Structure.IsSequenceOfLength.empty I ha).2.2, fun i hi => (ha i hi).elim⟩
       have haS := (hS a).mpr ⟨a, haω, hfa⟩
       have hEmpty : ∀ y, ¬ N.mem y f := by
         intro y hy
-        obtain_dep ⟨i, x, hp⟩ := hf.1.1 y hy
+        haveₛ⟨i, x, hp⟩ := hf.1.1 y hy
         exact hn i (hf.input_mem_of_pairMember ⟨y, hp, hy⟩)
       have hEq : e a = f := hN.1.eq_of_same_members _ _ (fun y => iff_of_false
         (fun hy => (he a y).mp hy |>.elim fun c hc => ha c hc.1) (hEmpty y))
@@ -52,15 +53,15 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
       obtain ⟨a, haω, rfl⟩ := (he ω m).mp hm
       letₛ g := ⟪f ↾ (e a)⟫ using J
       have hgf := hg.isSetFunctionFromTo hf (fun i hi => (hn i).mpr (Or.inl hi))
-      obtain_dep ⟨s, hsS, hsg⟩ := (he S g).mp (ih g hgf)
-      obtain_dep ⟨k, hkω, hsk⟩ := (hS s).mp hsS
+      haveₛ⟨s, hsS, hsg⟩ := (he S g).mp (ih g hgf)
+      haveₛ⟨k, hkω, hsk⟩ := (hS s).mp hsS
       have hsk' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hsk
       have hka : k = a := hi (hsk'.2.1.eq hN.1 (hsg.symm ▸ hgf.2.1))
       subst k
       chaseₛ [hf, hn.predecessor_mem] at (e a) as ⟨y, hy, hfy⟩
       obtain ⟨x, hx, rfl⟩ := (he X y).mp hy
-      obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 a haω
-      obtain_dep ⟨t, ht, hts⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
+      haveₛ⟨b, hb, hbω⟩ := hω.1.2 a haω
+      haveₛ⟨t, ht, hts⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
         kpM I ⟨(hω.isOrdinal kpM).mem haω, hsk.1, hsk.2.1⟩
         ((hω.isOrdinal kpM).mem hbω) hb
       have htX : M.IsSetFunctionFromTo I t b X := by
@@ -85,7 +86,7 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
         · intro hv
           rcases (hn i).mp (hf.input_mem_of_pairMember hv) with him | him
           · have hv := hsg.symm ▸ (hg.2 i v).mpr ⟨him, hv⟩
-            obtain_dep ⟨j, w, hjw, hj, hw⟩ := (image_entries_l e he hsk.1.1 i v).mp hv
+            haveₛ⟨j, w, hjw, hj, hw⟩ := (image_entries_l e he hsk.1.1 i v).mp hv
             exact ⟨j, w, (hts j w).mpr (Or.inl hjw), hj, hw⟩
           · have hei := hN.1.eq_of_same_members i (e a) him
             subst i
@@ -95,7 +96,7 @@ theoremₛ image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
   constructor
   · intro hf
     obtain ⟨s, hs, rfl⟩ := (he S f).mp hf
-    obtain_dep ⟨n, hn, hs⟩ := (hS s).mp hs
+    haveₛ⟨n, hn, hs⟩ := (hS s).mp hs
     exact ⟨e n, (image_member_l e hi he).mpr hn, image_function_l e hi he hs⟩
   · rintro ⟨n, hn, hf⟩
     balance [lift]
@@ -123,9 +124,9 @@ theoremₛ image_finite_function_pull_l {ω A} {n f}
     (hw hw') (hn : N.mem n (e ω))
     (ff : N.IsSetFunctionFromTo J f n (e A)) :
     ∃ k s, M.mem k ω ∧ M.IsSetFunctionFromTo I s k A ∧ e k = n ∧ e s = f := by
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hM hw A
-  obtain_dep ⟨s,hs,eq⟩ := (he F f).mp ((image_fseq_l hM hN e hi he hw hw' space f).mpr ⟨n,hn,ff⟩)
-  obtain_dep ⟨k,hk,fs⟩ := (space s).mp hs
+  haveₛ⟨F,space⟩ := ZF.fseq_space_exists_l I hM hw A
+  haveₛ⟨s,hs,eq⟩ := (he F f).mp ((image_fseq_l hM hN e hi he hw hw' space f).mpr ⟨n,hn,ff⟩)
+  haveₛ⟨k,hk,fs⟩ := (space s).mp hs
   have moved := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fs
   exact_pack ⟨k,s,hk,fs,moved.2.1.eq hN.1 (eq.symm ▸ ff.2.1),eq⟩
 
@@ -154,17 +155,17 @@ theoremₛ image_num_l (hEM : Extensional M) (hEN : Extensional N)
   induction k generalizing x with
   | zero => exact fun y hy => (he x y).mp hy |>.elim fun a ha => hx a ha.1
   | succ k ih =>
-    obtain_dep ⟨a, ha, hx⟩ := hx
+    haveₛ⟨a, ha, hx⟩ := hx
     exact ⟨e a, ih ha, by balance [image_successor_l]⟩
 
 theoremₛ image_sop_l {k c i j} : Sop_d J k (e c) (e i) (e j) ↔ Sop_d I k c i j := by
   have forward {c} (h : Sop_d I k c i j) : Sop_d J k (e c) (e i) (e j) := by
-    obtain_dep ⟨a, o, ho, ha, hc⟩ := h
+    haveₛ⟨a, o, ho, ha, hc⟩ := h
     exact ⟨e a, e o, image_num_l e hi he hM.1 hN.1 ho, image_kpair_l e he ha, image_kpair_l e he hc⟩
   refine ⟨fun h => ?_, forward⟩
   obtainₛ d from sop_exists_l I hM k i j
-  obtain_dep ⟨a, o, ho, ha, hc⟩ := h
-  obtain_dep ⟨b, p, hp, hb, hd'⟩ := forward hd
+  haveₛ⟨a, o, ho, ha, hc⟩ := h
+  haveₛ⟨b, p, hp, hb, hd'⟩ := forward hd
   have hop := num_unique_l hN.1 ho hp
   have hab := kpair_unique_l N hN.1 ha hb
   subst p b
@@ -205,7 +206,7 @@ private theoremₛ image_sfm_kp_l {ω n F X} (hω : M.IsOmega ω) (hw : N.IsOmeg
       (h.2.2 (e r) (e c) ((image_entries_l e he hF.1.1 (e r) (e c)).mpr ⟨r, c, hc, rfl, rfl⟩))
   · intro h
     refine ⟨hn', ⟨(hw.isOrdinal (ZF.modelsKP hN)).mem hn', hFn.1, hFn.2.1⟩, fun r c hc => ?_⟩
-    obtain_dep ⟨i, a, hia, rfl, rfl⟩ := (image_entries_l e he hF.1.1 r c).mp hc
+    haveₛ⟨i, a, hia, rfl, rfl⟩ := (image_entries_l e he hF.1.1 r c).mp hc
     balance [Iff.mpr, image_sfm_node_l, ZF.modelsKP, (h.2.2 i a hia)]
 
 /-- 包含非标准程序的内部公式码全集在成员满嵌入下精确保持。 -/
@@ -220,22 +221,22 @@ theoremₛ image_scode_kp_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω C} (h
   haveₛ hS' := image_fseq_kp_l via [hS]
   have graph {n F} (hF : Sfm_d I ω n F) : M.IsSetFunctionFromTo I F n Q := by
     refine ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => ?_⟩
-    obtain_dep ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
+    haveₛ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
     exact ⟨c, sfm_node_kp_l I kpM hω hP hQ (hω.transitive kpM n hF.1 i hi) (hF.2.2 i c hic), hic⟩
   intro a
   constructor
   · intro ha
     obtain ⟨b, hb, rfl⟩ := (he C a).mp ha
-    obtain_dep ⟨n, F, k, ha, hF, hk⟩ := (hC b).mp hb
+    haveₛ⟨n, F, k, ha, hF, hk⟩ := (hC b).mp hb
     exact_pack ⟨e n, e F, e k, image_kpair_l e he ha,
       by balance [Iff.mpr, image_sfm_kp_l, hF.1, graph] , (image_member_l e hi he).mpr hk⟩
   · rintro ⟨n, F, k, ha, hF, hk⟩
     have hFn : N.IsSetFunctionFromTo J F n (e Q) := by
       refine ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => ?_⟩
-      obtain_dep ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
+      haveₛ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
       exact ⟨c, by balance [sfm_node_kp_l, ZF.modelsKP, hw.transitive, hF.1, hF.2.2] , hic⟩
     obtain ⟨G, hGS, rfl⟩ := (he S F).mp ((hS' F).mpr ⟨n, hF.1, hFn⟩)
-    obtain_dep ⟨m, hm, hG⟩ := (hS G).mp hGS
+    haveₛ⟨m, hm, hG⟩ := (hS G).mp hGS
     have hG' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hG
     have hmn := hG'.2.1.eq hN.1 hFn.2.1
     subst n
@@ -277,11 +278,11 @@ include hi he
 theoremₛ ground_prefix_l {ω A k} {f} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (ff : N.IsSetFunctionFromTo J f (e ω) (e A)) (hk : M.mem k ω) :
     ∃ s, M.IsSetFunctionFromTo I s k A ∧ N.IsRestrictionOf J (e s) f (e k) := by
-  obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hM hw A
-  obtain_dep ⟨s, fs, cut, _⟩ := ds_prefix_l J hN hw' ff ((image_member_l e hi he).mpr hk)
+  haveₛ⟨F, space⟩ := ZF.fseq_space_exists_l I hM hw A
+  haveₛ⟨s, fs, cut, _⟩ := ds_prefix_l J hN hw' ff ((image_member_l e hi he).mpr hk)
   have hs := (image_fseq_l hM hN e hi he hw hw' space s).mpr ⟨e k, (image_member_l e hi he).mpr hk, fs⟩
-  obtain_dep ⟨s₀, hs₀, eq⟩ := (he F s).mp hs; subst s
-  obtain_dep ⟨n, _, fn⟩ := (space s₀).mp hs₀
+  haveₛ⟨s₀, hs₀, eq⟩ := (he F s).mp hs; subst s
+  haveₛ⟨n, _, fn⟩ := (space s₀).mp hs₀
   have fn' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fn
   have eq := hi (fn'.2.1.eq hN.1 fs.2.1); subst n
   balance via []
@@ -338,7 +339,7 @@ theoremₛ image_sequence_l {f n} (seq : M.IsSequenceOfLength I f n) :
     N.IsSequenceOfLength J (e f) (e n) := by
   obtainₛ R, range := ⟪ranₛ(f)⟫ via seq.2
   have fn : M.IsSetFunctionFromTo I f n R := ⟨seq.2.1, seq.2.2, fun i hi => by
-    obtain_dep ⟨x, ix⟩ := (seq.2.2 i).mp hi
+    haveₛ⟨x, ix⟩ := (seq.2.2 i).mp hi
     exact ⟨x, (range x).mpr ⟨i, ix⟩, ix⟩⟩
   have fn' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fn
   exact ⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, seq.1] , fn'.1, fn'.2.1⟩
@@ -348,21 +349,21 @@ theoremₛ image_restriction_l {g f n} (rel : M.IsSetRelation I f) (cut : M.IsRe
   refine ⟨?_, fun x y => ?_⟩
   · intro z hz
     obtain ⟨p, hp, rfl⟩ := (he g z).mp hz
-    obtain_dep ⟨a, b, code⟩ := cut.1 p hp
+    haveₛ⟨a, b, code⟩ := cut.1 p hp
     exact ⟨e a, e b, image_kpair_l e he code⟩
   · constructor
     · intro ent
-      obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e he cut.1 x y).mp ent
+      haveₛ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e he cut.1 x y).mp ent
       exact ⟨(image_member_l e hi he).mpr ((cut.2 a b).mp ab).1,
         (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 a b f).mp ((cut.2 a b).mp ab).2⟩
     · rintro ⟨xn, ent⟩
-      obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e he rel x y).mp ent
+      haveₛ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e he rel x y).mp ent
       exact (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 a b g).mp
         ((cut.2 a b).mpr ⟨(image_member_l e hi he).mp xn, ab⟩)
 
 theoremₛ image_last_sequence_l {f x} (last : M.IsSuccessorLengthSequenceWithLast I f x) :
     N.IsSuccessorLengthSequenceWithLast J (e f) (e x) := by
-  obtain_dep ⟨i, oi, n, succ, seq, ent⟩ := last
+  haveₛ⟨i, oi, n, succ, seq, ent⟩ := last
   exact_pack ⟨e i, by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP] , e n, image_successor_l (hEN := hN.1) e hi he hM.1 succ,
     by balance [image_sequence_l] , (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i x f).mp ent⟩
 
@@ -371,13 +372,13 @@ theoremₛ image_finite_recursion_l {ω n x} {P} {Q}
     (hw : M.IsOmega ω) (hn : M.mem n ω)
     (step : ∀ f x i, M.mem i ω → M.IsSequenceOfLength I f i → P f x → Q (e f) (e x))
     (val : M.IsRecursionValue I P n x) : N.IsRecursionValue J Q (e n) (e x) := by
-  obtain_dep ⟨f, run, last⟩ := val
+  haveₛ⟨f, run, last⟩ := val
   refine ⟨e f, ⟨image_sequence_l hM hN e hi he run.1, ?_⟩, step f x n hn run.1 last⟩
   intro i hin y iy
   obtain ⟨i₀, hi₀, rfl⟩ := (he n i).mp hin
-  obtain_dep ⟨j, y₀, jy, ej, ey⟩ := (image_entries_l e he run.1.2.1.1 (e i₀) y).mp iy
+  haveₛ⟨j, y₀, jy, ej, ey⟩ := (image_entries_l e he run.1.2.1.1 (e i₀) y).mp iy
   have eq := hi ej; subst j y
-  obtain_dep ⟨g, cut, value⟩ := run.2 i₀ hi₀ y₀ jy
+  haveₛ⟨g, cut, value⟩ := run.2 i₀ hi₀ y₀ jy
   have sub := run.1.1.transitive i₀ hi₀
   exact ⟨e g, by balance [image_restriction_l, run.1.2.1.1] ,
     step g y₀ i₀ (hw.transitive (ZF.modelsKP hM) n hn i₀ hi₀)
@@ -402,8 +403,8 @@ theoremₛ image_even_l {ω n} (hw) :
     exact ⟨e k, (image_member_l e hi he).mpr hk, by balance [image_nat_add_l]⟩
   · rintro ⟨k, hk, sum⟩
     obtain ⟨k₀, hk₀, rfl⟩ := (he ω k).mp hk
-    obtain_dep ⟨s, hs, _⟩ := ZF.ordinalAddition_existsUnique hM I k₀ (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀)
-    obtain_dep ⟨t, _, unique⟩ := ZF.ordinalAddition_existsUnique hN J (e k₀)
+    haveₛ⟨s, hs, _⟩ := ZF.ordinalAddition_existsUnique hM I k₀ (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀)
+    haveₛ⟨t, _, unique⟩ := ZF.ordinalAddition_existsUnique hN J (e k₀)
       ((image_ordinal_kp_iff_l e hi he (ZF.modelsKP hM) (ZF.modelsKP hN)).mp (hw.members_areOrdinals (ZF.modelsKP hM) k₀ hk₀))
     have eq := hi ((unique (e s) (fillₛ image_nat_add_l via [])).trans (unique (e n) sum).symm)
     exact ⟨k₀, hk₀, eq ▸ hs⟩
@@ -426,7 +427,7 @@ theoremₛ image_nat_mul_l {ω a b x} (hw) (ha : M.mem a ω) (hb)
 
 theoremₛ image_nat_div_l {ω i c n r} (hw) (hc : M.mem c ω) (hn)
     (div : M.IsOrdinalDivision I i c n r) : N.IsOrdinalDivision J (e i) (e c) (e n) (e r) := by
-  obtain_dep ⟨on, rc, p, mul, sum⟩ := div
+  haveₛ⟨on, rc, p, mul, sum⟩ := div
   exact ⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP] , (image_member_l e hi he).mpr rc, e p,
     by balance [image_nat_mul_l] , by balance [image_nat_add_l, hw.transitive, ZF.modelsKP]⟩
 
@@ -454,13 +455,13 @@ theoremₛ image_fseq_recode_l {f X Y n p q} (ff : M.IsSetFunctionFromTo I f X Y
   refine ⟨fq'.1.1, fun i y => ?_⟩
   constructor
   · intro iy
-    obtain_dep ⟨j, z, jz, rfl, rfl⟩ := (image_entries_l e he fq.1.1 i y).mp iy
-    obtain_dep ⟨x, jx, xz⟩ := (h.2 j z).mp jz
+    haveₛ⟨j, z, jz, rfl, rfl⟩ := (image_entries_l e he fq.1.1 i y).mp iy
+    haveₛ⟨x, jx, xz⟩ := (h.2 j z).mp jz
     exact ⟨e x, (image_entries_l e he fp.1.1 (e j) (e x)).mpr ⟨j, x, jx, rfl, rfl⟩,
       (image_entries_l e he ff.1.1 (e x) (e z)).mpr ⟨x, z, xz, rfl, rfl⟩⟩
   · rintro ⟨x, ix, xy⟩
-    obtain_dep ⟨j, a, ja, rfl, rfl⟩ := (image_entries_l e he fp.1.1 i x).mp ix
-    obtain_dep ⟨b, z, bz, eq, rfl⟩ := (image_entries_l e he ff.1.1 (e a) y).mp xy
+    haveₛ⟨j, a, ja, rfl, rfl⟩ := (image_entries_l e he fp.1.1 i x).mp ix
+    haveₛ⟨b, z, bz, eq, rfl⟩ := (image_entries_l e he ff.1.1 (e a) y).mp xy
     have eq := hi eq; subst b
     exact (image_entries_l e he fq.1.1 (e j) (e z)).mpr ⟨j, z, (h.2 j z).mpr ⟨a, ja, bz⟩, rfl, rfl⟩
 
@@ -470,15 +471,15 @@ theoremₛ image_tree_pullback_l {ω X Y f F T S} (ff)
   constructor
   · intro hp
     obtain ⟨q, hq, rfl⟩ := (he S p).mp hp
-    obtain_dep ⟨hqF, r, hr, qr⟩ := (pull q).mp hq
-    obtain_dep ⟨n, _, fq⟩ := (space q).mp hqF
+    haveₛ⟨hqF, r, hr, qr⟩ := (pull q).mp hq
+    haveₛ⟨n, _, fq⟩ := (space q).mp hqF
     exact ⟨(image_member_l e hi he).mpr hqF, e r, (image_member_l e hi he).mpr hr,
       by balance [image_fseq_recode_l]⟩
   · rintro ⟨hp, r, hr, pr⟩
     obtain ⟨q, hq, rfl⟩ := (he F p).mp hp
     obtain ⟨s, hs, rfl⟩ := (he T r).mp hr
-    obtain_dep ⟨n, _, fq⟩ := (space q).mp hq
-    obtain_dep ⟨t, _, qt⟩ := ZF.fseq_compose_l I hM ff fq
+    haveₛ⟨n, _, fq⟩ := (space q).mp hq
+    haveₛ⟨t, _, qt⟩ := ZF.fseq_compose_l I hM ff fq
     have eq := hi ((fillₛ image_fseq_recode_l via []).unique_l J hN.1 pr)
     subst t
     exact (image_member_l e hi he).mpr ((pull q).mpr ⟨hq, s, hs, qt⟩)
@@ -516,7 +517,7 @@ theoremₛ image_follows_l {b} {ω K σ f} (rel : M.IsSetRelation I f) :
     obtainₛ g, cut' := ⟪f ↾ k⟫ using I
     have eq := cut.eq hN.1 (fillₛ image_restriction_l via [])
     subst h
-    obtain_dep ⟨l, z, lz, eq, rfl⟩ := (image_entries_l e he rel (e k) a).mp value
+    haveₛ⟨l, z, lz, eq, rfl⟩ := (image_entries_l e he rel (e k) a).mp value
     have eq := hi eq; subst l
     exact (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 g z σ).mp
       (follows k hk ((turn k).mp own) g cut' z lz)
@@ -529,12 +530,12 @@ theoremₛ image_hg_strategy_l {b} {ω X F K σ S}
   constructor
   · intro hs
     obtain ⟨t, ht, rfl⟩ := (he S s).mp hs
-    obtain_dep ⟨hf, follows⟩ := (read t).mp ht
-    obtain_dep ⟨_, _, ft⟩ := (space t).mp hf
+    haveₛ⟨hf, follows⟩ := (read t).mp ht
+    haveₛ⟨_, _, ft⟩ := (space t).mp hf
     exact ⟨(image_member_l e hi he).mpr hf, by balance [Iff.mpr, image_follows_l, ft.1.1]⟩
   · rintro ⟨hs, follows⟩
     obtain ⟨t, ht, rfl⟩ := (he F s).mp hs
-    obtain_dep ⟨_, _, ft⟩ := (space t).mp ht
+    haveₛ⟨_, _, ft⟩ := (space t).mp ht
     exact (image_member_l e hi he).mpr ((read t).mpr
       ⟨ht, (image_follows_l hM hN e hi he ft.1.1).mp follows⟩)
 
@@ -609,28 +610,28 @@ theoremₛ image_retract_l {ω A F R π}
   refine ⟨fn0_of_function_l (ZF.modelsKP hN) fn,?_,?_,?_,?_⟩
   · intro n s t hn fs st
     obtain ⟨k,hk,rfl⟩ := (he ω n).mp hn
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (entries s t).mp st
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (entries s t).mp st
     exact (typed k b).mp (retract.length k a b hk ((typed k a).mpr fs) ab)
   · intro s t u v su tv sub
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (entries s u).mp su
-    obtain_dep ⟨c,d,cd,rfl,rfl⟩ := (entries t v).mp tv
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (entries s u).mp su
+    haveₛ⟨c,d,cd,rfl,rfl⟩ := (entries t v).mp tv
     exact (image_subset_iff_l e hi he).mpr
       (retract.monotone a c b d ab cd ((image_subset_iff_l e hi he).mp sub))
   · intro s hs
     obtain ⟨a,ha,rfl⟩ := (he R s).mp hs
     exact (entry a a π).mp (retract.fixed a ha)
   · intro s r t a u sr ht endt endu
-    obtain_dep ⟨s₀,r₀,sr₀,rfl,rfl⟩ := (entries s r).mp sr
+    haveₛ⟨s₀,r₀,sr₀,rfl,rfl⟩ := (entries s r).mp sr
     obtain ⟨t₀,ht₀,rfl⟩ := (he R t).mp ht
     have htF := tree.1 t₀ ht₀
-    obtain_dep ⟨_,_,ft⟩ := (finite (e t₀)).mp ((image_member_l e hi he).mpr htF)
+    haveₛ⟨_,_,ft⟩ := (finite (e t₀)).mp ((image_member_l e hi he).mpr htF)
     have ending := endt
-    obtain_dep ⟨_,_,ending⟩ := ending
+    haveₛ⟨_,_,ending⟩ := ending
     obtain ⟨a₀,ha₀,rfl⟩ := (he A a).mp (by chaseₛ [ending.last_value])
     have et := (image_end_l hM hN e hi he hw hw' space htF
       (tree.1 r₀ (retract.function.bound_l sr₀).2)).mpr endt
-    obtain_dep ⟨n,hn,fs⟩ := (space s₀).mp (retract.function.bound_l sr₀).1
-    obtain_dep ⟨m,u₀,hm,fu,eu⟩ := fillₛ ZF.fseq_end_exists_l via []
+    haveₛ⟨n,hn,fs⟩ := (space s₀).mp (retract.function.bound_l sr₀).1
+    haveₛ⟨m,u₀,hm,fu,eu⟩ := ZF.fseq_end_exists_l via []
     have eu' := (image_end_l hM hN e hi he hw hw' space ((space u₀).mpr ⟨m,hm,fu⟩)
       (retract.function.bound_l sr₀).1).mp eu
     have eq := fseq_end_rebuild_l J hN.1 eu' endu
@@ -662,18 +663,18 @@ theoremₛ image_cons_l {z a s t} (fs : M.IsSetRelation I s) (h : Cons_d I z a s
   refine ⟨?_, fun j x => ?_⟩
   · intro q hq
     obtain ⟨p, hp, rfl⟩ := (he t q).mp hq
-    obtain_dep ⟨i, v, c⟩ := h.1 p hp
+    haveₛ⟨i, v, c⟩ := h.1 p hp
     exact ⟨e i, e v, image_kpair_l e he c⟩
   · constructor
     · intro jx
-      obtain_dep ⟨i, y, iy, rfl, rfl⟩ := (image_entries_l e he h.1 j x).mp jx
+      haveₛ⟨i, y, iy, rfl, rfl⟩ := (image_entries_l e he h.1 j x).mp jx
       rcases (h.2 i y).mp iy with ⟨rfl, rfl⟩ | ⟨k, ky, sk⟩
       · exact Or.inl ⟨rfl, rfl⟩
       · exact Or.inr ⟨e k, (image_entries_l e he fs (e k) (e y)).mpr ⟨k, y, ky, rfl, rfl⟩,
           image_successor_l (hEN := hN.1) e hi he hM.1 sk⟩
     · rintro (⟨rfl, rfl⟩ | ⟨i, ix, sj⟩)
       · exact (image_entries_l e he h.1 (e z) (e a)).mpr ⟨z, a, (h.2 z a).mpr (Or.inl ⟨rfl, rfl⟩), rfl, rfl⟩
-      · obtain_dep ⟨k, y, ky, rfl, rfl⟩ := (image_entries_l e he fs i x).mp ix
+      · haveₛ⟨k, y, ky, rfl, rfl⟩ := (image_entries_l e he fs i x).mp ix
         obtainₛ l, sl := ⟪succₛ(k)⟫
         have eq := (image_successor_l (hEN := hN.1) e hi he hM.1 sl).eq hN.1 sj
         exact eq ▸ (image_entries_l e he h.1 (e l) (e y)).mpr ⟨l, y, (h.2 l y).mpr (Or.inr ⟨k, ky, sl⟩), rfl, rfl⟩
@@ -686,11 +687,11 @@ theoremₛ image_tree_shift_l {ω X z F T S} (hw : M.IsOmega ω) (hw' : N.IsOmeg
   constructor
   · intro ht
     obtain ⟨q, hq, rfl⟩ := (he S t).mp ht
-    obtain_dep ⟨hqF, tail⟩ := (shift q).mp hq
+    haveₛ⟨hqF, tail⟩ := (shift q).mp hq
     refine ⟨(image_member_l e hi he).mpr hqF, ?_⟩
     rcases tail with rfl | ⟨a, s, hs, cs⟩
     · exact Or.inl rfl
-    · obtain_dep ⟨_, _, fs⟩ := (space s).mp (subT s hs)
+    · haveₛ⟨_, _, fs⟩ := (space s).mp (subT s hs)
       exact Or.inr ⟨e a, e s, (image_member_l e hi he).mpr hs, by balance [image_cons_l, fs.1.1]⟩
   · rintro ⟨ht, tail⟩
     obtain ⟨q, hq, rfl⟩ := (he F t).mp ht
@@ -701,8 +702,8 @@ theoremₛ image_tree_shift_l {ω X z F T S} (hw : M.IsOmega ω) (hw' : N.IsOmeg
     · rcases tail with eq | ⟨b, r, hr, cr⟩
       · exact (cons_ne_empty_l I hz cs (hi eq)).elim
       · obtain ⟨t, ht, rfl⟩ := (he T r).mp hr
-        obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-        obtain_dep ⟨m, hm, ft⟩ := (space t).mp (subT t ht)
+        haveₛ⟨n, hn, fs⟩ := (space s).mp hs
+        haveₛ⟨m, hm, ft⟩ := (space t).mp (subT t ht)
         have eq := (cons_injective_l J hN hw' hz' ((image_member_l e hi he).mpr hn) ((image_member_l e hi he).mpr hm)
           (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fs)
           (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he ft)

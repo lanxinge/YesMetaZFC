@@ -50,12 +50,12 @@ theoremₛ Tg_trace_image_d.archive_l (hKP : M.Models KP)
     (copy : Ic_archive_image_d (kp_pair_l hKP) X R B σ Y S D τ j κ) :
     Tg_archive_trace_d (kp_pair_l hKP) X R B σ w C c e a b h Y S D τ w' C' c' e' a' b' h' j κ z z' := by
   intro Z T A π L l φ U V Γ g old low
-  obtain_dep ⟨l',V',g',next,square⟩ := copy Z T A π L l φ U V Γ g old low
+  haveₛ⟨l',V',g',next,square⟩ := copy Z T A π L l φ U V Γ g old low
   refine_pack ⟨l',V',g',next,square,?_⟩
   intro w₀ q₀ γ m view H hH keepH
-  obtain_dep ⟨v,code,lower,n,t,k,u,index₀,it,ik,iu,trace,s,is,play⟩ := view
-  obtain_dep ⟨n',t',k',u',in',it',ik',iu',index,keep⟩ := move.1 n t k u trace
-  obtain_dep ⟨s',is',keep_play⟩ := move.2 s play
+  haveₛ⟨v,code,lower,n,t,k,u,index₀,it,ik,iu,trace,s,is,play⟩ := view
+  haveₛ⟨n',t',k',u',in',it',ik',iu',index,keep⟩ := move.1 n t k u trace
+  haveₛ⟨s',is',keep_play⟩ := move.2 s play
   exact_pack ⟨v,code,lower,n',t',k',u',index m index₀,(square (v 41) t t' it).mpr it',
     (square (v 15) k k' ik).mpr ik',(square (v 11) u u' iu).mpr iu',keep H hH keepH,
     s',(square (v 40) s s' is).mpr is',keep_play H hH keepH⟩
@@ -83,8 +83,8 @@ theoremₛ Tg_archive_trace_d.columns_l (I) (hE : Extensional M)
     let ρ : Env M 3 := ⟨fun i => [x,y,R].get i,fun _ => x⟩
     exact (rd_entry_sat_l hE ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
       (Formula.satisfies_orderedPairMem_iff I ρ (.bound 0) (.bound 1) (.bound 2))
-  obtain_dep ⟨s,code,model,saved,numbers,roots,l,φ,V,Γ,g,same,view⟩ := views m r hr
-  obtain_dep ⟨hi,qi,_,_,z₀,Z₀,α₀,source⟩ := links m r s hr code
+  haveₛ⟨s,code,model,saved,numbers,roots,l,φ,V,Γ,g,same,view⟩ := views m r hr
+  haveₛ⟨hi,qi,_,_,z₀,Z₀,α₀,source⟩ := links m r s hr code
   let ln : N.Domain := ⟨l,same.common.right_rank.1⟩
   let vn : N.Domain := ⟨V,same.common.right_rank.2.1⟩
   have rank := (rr_rank_native_l I mx.2.1 hX ln vn).mp same.common.right_rank
@@ -99,7 +99,7 @@ theoremₛ Tg_archive_trace_d.columns_l (I) (hE : Extensional M)
     · exact (entry l κ.val).mpr
         (trans ⟨χ,bound.ordinal.1 0⟩ ((entry χ κ.val).mp below) ln ((entry l χ).mp lt))
     · balance [eq.symm]
-  obtain_dep ⟨l',V',g',next,_,carry⟩ := move s.X s.R s.A s.π s.L l φ s.U V Γ g same low
+  haveₛ⟨l',V',g',next,_,carry⟩ := move s.X s.R s.A s.π s.L l φ s.U V Γ g same low
   exact_pack ⟨s,code,model,saved,numbers,roots,l',φ,V',Γ,g',next,
     by balance [carry]⟩
 

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.CounterHeight
 import YesMetaZFC.Model.Forcing.Collapse.ProductRealCollapse
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffImage
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原反例收益在高派生模型中的实际识别
 
@@ -31,11 +32,11 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       Jp_d (kp_pair_l (ZF.modelsKP native)) lr_payoff_m s b a c A ∧
       Det_d (kp_pair_l (ZF.modelsKP native)) w b T A := by
   -- 依次读取背景、泛型扩张与派生模型，避免一次展开整条依赖见证列。
-  obtain_dep ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,_,no,
+  haveₛ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,_,no,
     β,height,_,c,X,R,model,theory,trans,_,high,h⟩ :=
-    (fillₛ wd_counterexample_height_l via [])
-  obtain_dep ⟨w,A,Q,U,σ,a,μ,ew,ea,fa,product,name,H₀,generic,same,h⟩ := h
-  obtain_dep ⟨g, k, ground, Z, S, value, tc, w', b, s, T, a', ww, bb, ss, aa, seed, finite', ha, determined⟩ := h
+    wd_counterexample_height_l via []
+  haveₛ⟨w,A,Q,U,σ,a,μ,ew,ea,fa,product,name,H₀,generic,same,h⟩ := h
+  haveₛ⟨g, k, ground, Z, S, value, tc, w', b, s, T, a', ww, bb, ss, aa, seed, finite', ha, determined⟩ := h
   let N := smdl_structure_l I (R := R) model.1.2.1
   have hN := ZFC.models_zf_l (theory.native_l I hZF hw)
   let H : N.Domain → Prop := fun p => M.mem p.val H₀
@@ -49,12 +50,12 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
     exact (Formula.satisfies_isOmega_iff _ .newest).mp
       ((smem_formula_l I model nx (Formula.isOmega .newest) ρ).mp
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nx hZF.1 w (ew.symm ▸ hw))))
-  obtain_dep ⟨_,f,_,_,fi,ff,fixed,_⟩ := bg_extension_l hZF model trans hN (product.order_l hN) generic
+  haveₛ⟨_,f,_,_,fi,ff,fixed,_⟩ := bg_extension_l hZF model trans hN (product.order_l hN) generic
   have fw : f (k w) = Ω := (fixed w (k w) (ground w)).trans ew
   -- 规范名字的实际背景像是原测试实数族，随后的种子相等也是真实集合相等。
   have realSet : f Z = y 2 := hZF.1.eq_of_same_members _ _ (fun r =>
     (name.background_image_l hZF model trans hN clock fa product generic value f fi ff fixed r).trans (same r))
-  obtain_dep ⟨Z',value',members⟩ := name.value_l hN clock fa product g
+  haveₛ⟨Z',value',members⟩ := name.value_l hN clock fa product g
   have eqZ : Z' = Z := qval_unique_l value' value
   subst Z'
   have functions t (ht : E.mem t Z) : Fn0_d (k w) (k w) t :=
@@ -74,7 +75,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
   have ef (t : D.Domain) (x : M.Domain) : M.mem x (e t) ↔ ∃ u, D.mem u t ∧ e u = x := by
     constructor
     · intro hx
-      obtain_dep ⟨u, hu, ux⟩ := (ff t.val x).mp hx
+      haveₛ⟨u, hu, ux⟩ := (ff t.val x).mp hx
       exact ⟨⟨u, la_transitive_l S (ZF.models_kpi_l hE) tc.1 t.property hu⟩, hu, ux⟩
     · rintro ⟨u, hu, ux⟩
       exact (ff t.val x).mpr ⟨u.val, hu, ux⟩
@@ -96,15 +97,15 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       ((fillₛ la_model_delta_l .. tc.1 (KP.ord0_delta_l .newest) η).mpr
         ((KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l (M := D) (N := E) Subtype.val η) .newest).mpr ou))
     exact ⟨t,ot,fu⟩
-  obtain_dep ⟨square, cert, _, _, ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
+  haveₛ⟨square, cert, _, _, ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
   have code := ((square.codes_l hZF γ q (y 5)).mpr ⟨p,hp,pair,pc⟩).1
   have layer : Ja_d (y 1) γ V :=
     ⟨square.1.mem hγ,(rc_value_sat_l hZF.1 ..).mpr (cert.value_l γV)⟩
-  obtain_dep ⟨γ',oγ,eγ⟩ := lift (test.transitive (y 11) (owned 11) γ hγ) (square.1.mem hγ)
-  obtain_dep ⟨q',oq,eq⟩ := lift (test.transitive (y 11) (owned 11) q hq) (square.1.mem hq)
+  haveₛ⟨γ',oγ,eγ⟩ := lift (test.transitive (y 11) (owned 11) γ hγ) (square.1.mem hγ)
+  haveₛ⟨q',oq,eq⟩ := lift (test.transitive (y 11) (owned 11) q hq) (square.1.mem hq)
   have code' : Oc_pair_d I (e γ') (e q') (y 5) := eγ.symm ▸ eq.symm ▸ code
   have layer' : Ja_d (e s) (e γ') V := es.symm ▸ eγ.symm ▸ layer
-  obtain_dep ⟨c',A',present,ec,eA⟩ := jp_pull_l hD hZF e ei ef lr_payoff_closed_l oγ oq code' layer'
+  haveₛ⟨c',A',present,ec,eA⟩ := jp_pull_l hD hZF e ei ef lr_payoff_closed_l oγ oq code' layer'
     (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex) (eb.symm ▸ ep.symm ▸ eq.symm ▸ define)
   exact_pack ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,no,
     D,hD,e,ei,ef,w',b,s,T,a',c',A',eω,eb,es,ep,ec,eA,seed,finite',present,determined c' A' present⟩

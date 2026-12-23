@@ -37,8 +37,8 @@ local_alias "I" => kp_pair_l k
 
 include Z in
 private theoremₛ lr_possible_l (A R D : M.Domain) : Lr_possible_d A R D := by
-  obtain_dep ⟨P,pool⟩ := dpc_pool_l Z A R
-  obtain_dep ⟨U,α,B,F,hist⟩ := dpc_kernel_l Z P D
+  haveₛ⟨P,pool⟩ := dpc_pool_l Z A R
+  haveₛ⟨U,α,B,F,hist⟩ := dpc_kernel_l Z P D
   obtainₛ X,un := ⟪⋃U⟫
   exact ⟨P,U,α,B,F,X,pool,hist,fun p pu x xp => (un x).mpr ⟨p,pu,xp⟩,fun x h => (un x).mp h⟩
 
@@ -48,9 +48,9 @@ include hw dc
 private theoremₛ Lr_map_d.selection_l (m : Lr_map_d k ω N j Φ) (read : sel ∈ Φ)
     (an : M.mem A N) (rn : M.mem R N) (dn : M.mem D N) (sm : M.CardinalLessOrEqual I D ω) :
     ∃ X, M.mem X N ∧ ∀ x, M.mem x X ↔ ∃ S, Dpc_select_d A R D S ∧ M.mem x S := by
-  obtain_dep ⟨A',aa⟩ := m.value_l an
-  obtain_dep ⟨R',rr⟩ := m.value_l rn
-  obtain_dep ⟨D',dd⟩ := m.value_l dn
+  haveₛ⟨A',aa⟩ := m.value_l an
+  haveₛ⟨R',rr⟩ := m.value_l rn
+  haveₛ⟨D',dd⟩ := m.value_l dn
   let N₀ := rt_model_l N m.ne_l
   let l := (KPi.models_iff_l.mp m.native).1
   let a : N₀.Domain := ⟨A,an⟩
@@ -62,7 +62,7 @@ private theoremₛ Lr_map_d.selection_l (m : Lr_map_d k ω N j Φ) (read : sel �
   have low : Lr_possible_d a r d :=
     (lr_possible_sat_l l ρ .newest (.bound 1) (.bound 2)).mp (law.mpr
       ((lr_possible_sat_l k η .newest (.bound 1) (.bound 2)).mpr (lr_possible_l Z A' R' D')))
-  obtain_dep ⟨P,U,α,B,F,X,h⟩ := low
+  haveₛ⟨P,U,α,B,F,X,h⟩ := low
   let ν : Env N₀ 9 := ⟨fun i => [a,r,d,P,U,α,B,F,X].get i,fun _ => a⟩
   let ν' : Env M 9 := image_env_l (M := N₀) (N := M) Subtype.val ν
   have test := (rt_model_delta_l m.trans m.ne_l (φ := lr_selection_m .newest (.bound 1)

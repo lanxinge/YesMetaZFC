@@ -60,7 +60,7 @@ theoremₛ Tg_raw_request_d.reset_l
       (∀ i a, M.PairMember I i a D' ↔ M.PairMember I i a D ∨ i = k ∧ a = rr) ∧
       Tg_prefix_d I k' A P R₂ C₂ (b 4) (b 3) (b 20) z₂ q₂ f' ∧ Fseq_end_d I ω f' f y := by
   haveₛ reset := request.reset_checked_l via []
-  obtain_dep ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
+  haveₛ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
       θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,
       θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
       function,levels₂,entries,rowLink,_,target,certificate,embed,rootMap,composition,critical,
@@ -69,7 +69,7 @@ theoremₛ Tg_raw_request_d.reset_l
       γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
       _,_,_,_,_,_,_,_,answered⟩ := reset
   have native := ZFC.models_zf_l (certificate.native_l I hZF tree.omega)
-  obtain_dep ⟨k',D',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
+  haveₛ⟨k',D',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
     answered.input_l hZF current target.2.1 native nd ι₂ τ u
       ⟨m,d,N,R,w,η,C,L,W,r₁,q₁⟩ ⟨o,θ,Q₂,G₂,Λ₂⟩ index hw rootMap.1.2
       carrier letters restriction play input
@@ -195,30 +195,30 @@ theoremₛ Tg_raw_request_d.first_l
   intro right ground hN Nn Cn
   have native := ZFC.models_zf_l ground
   let wn : Nn.Domain := ⟨w,request.context.omega_mem⟩
-  obtain_dep ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,
+  haveₛ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,
     mx,saved,name,baseOld,_,left,zx,_,vs,code,hwold,
     l₀,V₀,Γ₀,gold,oldCommon,oldSquare,_,Δ,b,_,back,_,_,inverse,
     nc,ι,eq,issued,ν,seed,result,arity,boundEq,newEq,oldLinks,
     ε₀,reply,replyω,replyN,replyLt,replyMem,replyEmpty,
     s,t,a,play,short,size,labels,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,_,β,_,_,_,_,_,_,raw⟩ :=
-    (fillₛ request.prepare_l via [])
+    request.prepare_l via []
   have hwι : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have hwν : (ν.bound 0).val = wn := Subtype.ext ((congrArg (fun x => x.val.val) (newEq 0)).trans hwι)
   have links : ∀ i : Fin 4, ν.bound ([0,8,9,13].get i) = ι.bound ([0,24,28,25].get i) :=
     Fin.cases (newEq 0) (Fin.cases (newEq 2) (Fin.cases (newEq 3) (Fin.cases (newEq 4) (fun i => Fin.elim0 i))))
-  obtain_dep ⟨γp,Vγp,tp,parentSlice,_,_⟩ := baseOld
-  obtain_dep ⟨Xc,Kc,Rc,L,F,cN,dN,Nc,Tc,jN,κc,Uc,Dc,uc,
+  haveₛ⟨γp,Vγp,tp,parentSlice,_,_⟩ := baseOld
+  haveₛ⟨Xc,Kc,Rc,L,F,cN,dN,Nc,Tc,jN,κc,Uc,Dc,uc,
     rankX,source,hLδ,hκL,hτL,hχL,loc,card,strong,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,subtypec⟩ := raw
   let π i := (ν.bound i).val
   let src := envₛ[wn, π 3, κc, π 8, π 9, Uc, π 13, π 14, π 16, uc, π 21, π 22, π 23, π 24, π 25, π 26, π 27]
-  obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d,P,S,j,q',p,
+  haveₛ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d,P,S,j,q',p,
     factory,mp₀,Ac,Qc,Bc,ec,Dp,Γp,ts,
     collapse,domain,_,pool,present,_,_,native17,
     nativePoints,_,η',C',L',U',r',
     iw,iη,iC,_,_,_,saved',nd,ρ,σ,
     code',round,recordPoints,reflected,subtype,prior,program⟩ := subtypec.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have omegaOld : Rd_entry_d w row.w b := hwold ▸ oldLinks 0
-  obtain_dep ⟨mp,target,embed,rootMap,_,rootComp,_,θ,T₁,Q₁,G₁,E₁,Λ₁,next,extension,node,edge,move,rootEdge,
+  haveₛ⟨mp,target,embed,rootMap,_,rootComp,_,θ,T₁,Q₁,G₁,E₁,Λ₁,next,extension,node,edge,move,rootEdge,
     lf₁,levels₁,entries,critical,
     U,rankU,readU,small,l,V,Γ,g,common,restrict,endpoint,layer,Bp,fullPool,z',numbers,
     pointω,Pκ,rankK,lowSquare,bκ,κ',pointκ,edgeκ,boundκ,ordκ,γ',Vγ',tγ',iγ,iVγ,_,slice',_,omegaSlice',_,roots⟩ :=
@@ -236,7 +236,7 @@ theoremₛ Tg_raw_request_d.first_l
   have limitC : Pn.IsLimitOrdinal ⟨η',saved'.context.height⟩ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
       (by closedₛ) (fun _ : Fin 1 => (⟨η',saved'.context.height⟩ : Pn.Domain))).mp saved'.context.limit)
-  obtain_dep ⟨oldBound,regularP⟩ := tg_round_control_l hP rankC limitC fp nd ρ round
+  haveₛ⟨oldBound,regularP⟩ := tg_round_control_l hP rankC limitC fp nd ρ round
   have eqκ : κ' = (ρ.bound 15).val.val := by
     have e := back.1.1.2 (ν.bound 1).val.val bκ (vs 15) pointκ (oldLinks 2)
     exact embed.1.1.1.2 (vs 15) κ' _ (e ▸ edgeκ) (recordPoints 15)
@@ -264,11 +264,11 @@ theoremₛ Tg_raw_request_d.first_l
   have highχ : Rd_entry_d χ L.val R := boundEq ▸ hχL
   have highτ : Rd_entry_d (ι.bound 24).val.val L.val R :=
     Eq.mp (congrArg (fun x => Rd_entry_d x.val.val L.val R) (newEq 2)) hτL
-  obtain_dep ⟨Xr,Rr,wroot,Kroot,zroot,mroot,_,rootNumbers⟩ := (tree.sources o c₀ qr).objects
-  obtain_dep ⟨eX,eR⟩ := smdl_unique_l I mroot root.model
+  haveₛ⟨Xr,Rr,wroot,Kroot,zroot,mroot,_,rootNumbers⟩ := (tree.sources o c₀ qr).objects
+  haveₛ⟨eX,eR⟩ := smdl_unique_l I mroot root.model
   subst Xr Rr
   have alphabet : Rd_entry_d A₀ (ι.bound 6).val.val q := (eq 6).symm ▸ request.alphabet
-  obtain_dep ⟨ψ,ε,ζ,queries,coords,queryPlay,lowShort,lowLabels,candidate,targetQueries,candidatePoints,queryPoints,
+  haveₛ⟨ψ,ε,ζ,queries,coords,queryPlay,lowShort,lowLabels,candidate,targetQueries,candidatePoints,queryPoints,
     candidateω,queryω,finite,nodeQuery,maxQuery,scopeQuery,emptyQuery⟩ :=
     common.continue_candidate_l hZF tree.omega root mn mp right rootMap rootNumbers request.numbers numbers
       request.context saved'.context cut slice slice' roots
@@ -305,12 +305,12 @@ theoremₛ Tg_raw_request_d.first_l
     (rootComp.2 S₀ _).mpr ⟨vs 19,name vs code,recordPoints 19⟩
   have facts := seed
   simp only [tc_seed0_m] at facts
-  obtain_dep ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
+  haveₛ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l fs.transitive nc hN (ν.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)
   have before : Nn.mem (ν.bound 1).val (ν.bound 8).val := ((Formula.satisfies_conj_iff ..).mp exceedsν).1
   have targetLower x (hx : Rd_entry_d x γ' S) : Rd_entry_d x (ε.bound 3).val.val S := by
-    obtain_dep ⟨y,hy,yx⟩ := (common.pred γ γ' iγ x).mp hx
+    haveₛ⟨y,hy,yx⟩ := (common.pred γ γ' iγ x).mp hx
     have h := limitν.1.transitive (ν.bound 1).val before ⟨y,(mn.2.2.2 y γ hy).1⟩ (lower y hy)
     have h' : Rd_entry_d y (ι.bound 24).val.val R :=
       Eq.mp (congrArg (fun x => Rd_entry_d y x.val.val R) (newEq 2)) h

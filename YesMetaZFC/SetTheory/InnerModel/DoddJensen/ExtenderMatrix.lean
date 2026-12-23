@@ -32,7 +32,7 @@ structure Dj_stock_d (κ A G : M.Domain) (P : M.Domain → Prop) : Prop extends 
 
 include Z in
 theoremₛ Dj_pool_d.stock_l (p : Dj_pool_d Λ κ A G) : Dj_stock_d κ A G (fun x => M.mem x Λ) := by
-  obtain_dep ⟨_,_,oa,lev⟩ := p.1.2
+  haveₛ⟨_,_,oa,lev⟩ := p.1.2
   exact ⟨⟨p.1.1,fun _ ax => ja_separation_l Z oa lev ax,
     fun _ tx => ja_uniform_l Z oa lev p.1.1 tx⟩,p.2⟩
 
@@ -81,14 +81,14 @@ theoremₛ Dj_stock_d.matrix_l {P} {Q}
     simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l Z.1,
       rd_entry0_sat_l Z.1, binary_pred_sat_l]
     rfl
-  obtain_dep ⟨R, cr, sep⟩ := pool.sep cq ψ η (by rowₛ)
+  haveₛ⟨R, cr, sep⟩ := pool.sep cq ψ η (by rowₛ)
   refine ⟨R, full R (fun p hp => ((sep p).mp hp).1) cr, fun i ik l lk => ⟨?_, ?_⟩⟩
   · rintro ⟨p, pair, pr⟩
-    obtain_dep ⟨a, _, b, _, tag, x, _, y, _, ix, ly, val⟩ := (read p).mp ((sep p).mp pr).2
+    haveₛ⟨a, _, b, _, tag, x, _, y, _, ix, ly, val⟩ := (read p).mp ((sep p).mp pr).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
     balance via []
   · rintro ⟨x, y, ix, ly, val⟩
-    obtain_dep ⟨p, pair⟩ := I.total i l
+    haveₛ⟨p, pair⟩ := I.total i l
     exact ⟨p, pair, (sep p).mpr ⟨(sq p).mpr ⟨i, ik, l, lk, pair⟩, (read p).mpr
       ⟨i, ik, l, lk, pair, x, at' x (fn.bound_l ix).2, y, at' y (gn.bound_l ly).2, ix, ly, val⟩⟩⟩
 

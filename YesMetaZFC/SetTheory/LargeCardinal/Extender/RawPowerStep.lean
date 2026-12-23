@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawAlphabet
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际扩展器分量的幂集计数
 
@@ -59,10 +60,10 @@ theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
   let Yn := smdl_structure_l I (R := S) model.2.1
   have native := ZFC.models_zf_l ground
   let J := kp_pair_l (ZF.modelsKP native)
-  obtain_dep ⟨q,identity,_⟩ := smap_identity_l I hZF (X := Y) (c := c) hΩ
-  obtain_dep ⟨_,_,_,d,_,_,_,_,_,_,_,_,hd,_,
+  haveₛ⟨q,identity,_⟩ := smap_identity_l I hZF (X := Y) (c := c) hΩ
+  haveₛ⟨_,_,_,d,_,_,_,_,_,_,_,_,hd,_,
     D,_,t,y,_,V,G,p,C,W,dc,_,_,rt,ft,dy,_,_,ultra,_,family,quotient⟩ :=
-    (fillₛ code.read_l via [])
+    code.read_l via []
   let d' : Yn.Domain := ⟨y,by chaseₛ⟩
   have member : Yn.mem d' H := (image y).mpr ⟨d.val,(carrier d.val).mpr ⟨d.property,hd⟩,dy⟩
   have sub : Yn.MemberSubset d' H := v_transitive_l J rank d' member
@@ -79,8 +80,8 @@ theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
     (pred d.val y dy x).mpr ⟨s,((dc s).mp ((rt.2 s x).mp sx).1).2,((rt.2 s x).mp sx).2⟩
   -- 从同一实际分量产生 P 的常值代表，而非另选超幂或商模型。
   let ρ : Env Yn 0 := ⟨Fin.elim0,fun _ => d'⟩
-  obtain_dep ⟨Q,F,ff,constant⟩ := sc_constant_raw_l native.1 ρ (theory.algebra model.2.1 ρ) d' P
-  obtain_dep ⟨g,fg,read⟩ := fillₛ smdl_function_l via [native.1, ff]
+  haveₛ⟨Q,F,ff,constant⟩ := sc_constant_raw_l native.1 ρ (theory.algebra model.2.1 ρ) d' P
+  haveₛ⟨g,fg,read⟩ := smdl_function_l via [native.1, ff]
   have codes := (rc_family_native_l I model.2.1 native.1 d' ft).mp family
   have hg := (codes g).mpr ⟨fg,Q,F,ff,read⟩
   have fixed : Rs_const_d D P.val g := by
@@ -88,7 +89,7 @@ theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
     chaseₛ [ft] at s as ⟨x,hx,sx⟩
     balance [Iff.mpr, read, (constant ⟨x,hx⟩ (domain s x sx))]
   chaseₛ [quotient.map.projection] at g as ⟨A,_,gA⟩
-  obtain_dep ⟨K,members,smallK⟩ := Rp_model_d.power_count_l hZF hΩ model ext theory native
+  haveₛ⟨K,members,smallK⟩ := Rp_model_d.power_count_l hZF hΩ model ext theory native
     ω δ d' P hω infinite small power powerCarrier count ft domain ultra.base ultra.proper
       family quotient ⟨g,hg,fixed,gA⟩
   exact_pack ⟨D,t,y,V,G,p,C,W,A,g,K,quotient,ultra.base,ultra.proper,ft,family,hg,fixed,gA,members,smallK⟩
@@ -142,10 +143,10 @@ theoremₛ Er_graph_d.power_count_l
     (diagram : Di_system_d J O A p V W) (limit : Di_limit_d A p V W r C R)
     (target : Smdl_d I c' C R) (constants : Er_constants_d Y r j) (point : Rd_entry_d P.val P' j) :
     ∃ K, (∀ x, M.mem x K ↔ M.mem x C ∧ Rd_entry_d x P' R) ∧ M.CardinalLessOrEqual I K Ω := by
-  obtain_dep ⟨a₀,D₀,g₀,fg₀,fixed₀,repr₀⟩ := constants P.val P' point
-  obtain_dep ⟨F,seq,countF⟩ := ZF.fseq_countable_space_l I hZF hΩ supports
+  haveₛ⟨a₀,D₀,g₀,fg₀,fixed₀,repr₀⟩ := constants P.val P' point
+  haveₛ⟨F,seq,countF⟩ := ZF.fseq_countable_space_l I hZF hΩ supports
   obtainₛ i, hi := ⟪J ↪ F⟫ using I via (fun a ha => by
-    obtain_dep ⟨n,hn,fn,_⟩ := (graph.indices a).mp ha
+    haveₛ⟨n,hn,fn,_⟩ := (graph.indices a).mp ha
     exact (seq a).mpr ⟨n,hn,by balance [fn0_function_l]⟩)
   obtainₛ s from countF
   have countJ := ZF.exists_compositionInjection hZF I hi hs
@@ -159,16 +160,16 @@ theoremₛ Er_graph_d.power_count_l
     rfl
   refine ⟨K,members,ZFC.countable_cover_l I hZFC hΩ φ ρ countJ ?_ ?_⟩
   · intro a ha Q fibre
-    obtain_dep ⟨_,table⟩ := graph.codes
+    haveₛ⟨_,table⟩ := graph.codes
     chaseₛ [table] at a as ⟨o,_,ao⟩
-    obtain_dep ⟨D,t,d,U',G,p',C',R',Pₐ,g,Kₐ,quotient,base,_,_,_,hg,fixed,gPₐ,memberₐ,countₐ⟩ :=
+    haveₛ⟨D,t,d,U',G,p',C',R',Pₐ,g,Kₐ,quotient,base,_,_,_,hg,fixed,gPₐ,memberₐ,countₐ⟩ :=
       (graph.components a o ao).power_count_l hZF hΩ model ext theory ground nx hN U w ξ ℓ f
         ω δ α H P hω above regular strong below rank power powerCarrier count numbers finite powers
           carrier ownerClosed fk image pred closed hξ length loc
-    obtain_dep ⟨q,map,leg⟩ := graph.stage_l hZF hΩ diagram limit target ao quotient.code
+    haveₛ⟨q,map,leg⟩ := graph.stage_l hZF hΩ diagram limit target ao quotient.code
     chaseₛ [quotient.map.projection] as hPₐ : M.mem Pₐ C'
     chaseₛ [map.1] at Pₐ as ⟨E,_,PE⟩
-    obtain_dep ⟨u,pair,ur⟩ := ((leg Pₐ E).mp PE).2
+    haveₛ⟨u,pair,ur⟩ := ((leg Pₐ E).mp PE).2
     have repr : Ep_repr_d r a g E :=
       ⟨u,Pₐ,pair,quotient.map.representative_l I base gPₐ,ur⟩
     have eq := graph.constant_l hZF nx (kp_pair_l hN) hN.1 w ξ ℓ f numbers length loc diagram limit
@@ -178,16 +179,16 @@ theoremₛ Er_graph_d.power_count_l
     have fn := fn0_of_function_l (ZF.modelsKP hZF) (restriction.isSetFunctionFromTo map.1.1
       (fun x hx => ((memberₐ x).mp hx).1))
     have bound x y (xy : Rd_entry_d x y v) : M.mem y Q := by
-      obtain_dep ⟨hx,xy⟩ := (restriction.2 x y).mp xy
-      obtain_dep ⟨u,pair,uy⟩ := ((leg x y).mp xy).2
+      haveₛ⟨hx,xy⟩ := (restriction.2 x y).mp xy
+      haveₛ⟨u,pair,uy⟩ := ((leg x y).mp xy).2
       have uyK := (members y).mpr ⟨by chaseₛ,
         (map.relation_l I hZF hΩ quotient.code target xy PP).mp ((memberₐ x).mp hx).2⟩
       exact (fibre y).mpr ⟨uyK,(sat a y).mpr
         ⟨u,(graph.index u a x pair).mpr (limit.projection.bound_l uy).1,uy⟩⟩
     have onto y (hy : M.mem y Q) : ∃ x, M.mem x Kₐ ∧ Rd_entry_d x y v := by
-      obtain_dep ⟨hyK,hy⟩ := (fibre y).mp hy
-      obtain_dep ⟨u,ua,uy⟩ := (sat a y).mp hy
-      obtain_dep ⟨x,pair,stored⟩ := graph.label_l ua
+      haveₛ⟨hyK,hy⟩ := (fibre y).mp hy
+      haveₛ⟨u,ua,uy⟩ := (sat a y).mp hy
+      haveₛ⟨x,pair,stored⟩ := graph.label_l ua
       have hx := (ep_at_read_l table ao quotient.code.1).mp stored
       have xy := (leg x y).mpr ⟨hx,u,pair,uy⟩
       have hxK := (memberₐ x).mpr ⟨hx,
@@ -196,7 +197,7 @@ theoremₛ Er_graph_d.power_count_l
     exact ZF.ordinal_image_bound_l I hZF (hΩ.isOrdinal (ZF.modelsKP hZF)) countₐ
       (fn0_function_l (ZF.modelsKP hZF) (fn.retarget_l bound)) onto
   · intro E hE
-    obtain_dep ⟨u,uE⟩ := (limit.range E).mp ((members E).mp hE).1
+    haveₛ⟨u,uE⟩ := (limit.range E).mp ((members E).mp hE).1
     chaseₛ [graph.projection, (limit.projection.bound_l uE).1] at u as ⟨a,ha,ua⟩
     balance via []
 
@@ -243,10 +244,10 @@ theoremₛ Er_rank_cut_at_d.power_l
   have parent := root.map_l hZF hΩ ma fromA
   have ground := parent.native_l I hZF hΩ
   have hA := ZFC.models_zf_l ground
-  obtain_dep ⟨finite,closed,carrier,_,_,_,_,length,graph,diagram,limit,target,_,_,_,embed,_,
+  haveₛ⟨finite,closed,carrier,_,_,_,_,length,graph,diagram,limit,target,_,_,_,embed,_,
     constants,agree,_⟩ := data
   have supports := ownerCount.support_l hZF nx native δN ℓ ordinal lengthBelow length
-  obtain_dep ⟨B,C,power,members,count⟩ := parentCount.native_l hZF ma.2.1 δ
+  haveₛ⟨B,C,power,members,count⟩ := parentCount.native_l hZF ma.2.1 δ
   have closedH : Rr_closed_d I A S H.val := fun a b ha hb haH sub =>
     v_subset_mem_l (kp_pair_l (ZF.modelsKP hA)) rank
       (A := ⟨a,ha⟩) (B := ⟨b,hb⟩) haH (fun x hx => sub x.val x.property hx)
@@ -254,7 +255,7 @@ theoremₛ Er_rank_cut_at_d.power_l
     ZF.exists_powerSet native d
   intro δ' point
   chaseₛ [embed.1, B.property] at B.val as ⟨B',hB',imageB⟩
-  obtain_dep ⟨C',carrier',count'⟩ := graph.power_count_l hZFC hΩ ma parent.ext
+  haveₛ⟨C',carrier',count'⟩ := graph.power_count_l hZFC hΩ ma parent.ext
     (parent.theory_l hZF hΩ) ground nx (ZF.modelsKP native) U w ξ ℓ e
       ω δ α H B hω above regular strong below rank power members count supports numbers finite powers
         carrier closed agree.injection image agree.predecessors closedH

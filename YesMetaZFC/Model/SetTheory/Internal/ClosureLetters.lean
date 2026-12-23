@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.Elementary
 import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Descriptive.Tree.HistoryTree
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带见证位置表的有限闭包尝试
 
@@ -49,7 +50,7 @@ theoremₛ Cl_at_d.prefix_l {ω X T J K n m e u f v} (h : Cl_at_d ω X T J K m e
   have sub : M.MemberSubset n m := fun i hi => (ff.2.1 i hi).elim fun x hx => (en.bound_l (move hx.2)).1
   intro a t q p k l s r x ha ht fq pair pk hk kl hl comp rpair lx
   have comp' : Cp0_d a m X q e s := ⟨comp.1,fun i hi => by
-    obtain_dep ⟨j,hj,y,hy,ij,jy,iy⟩ := comp.2 i hi
+    haveₛ⟨j,hj,y,hy,ij,jy,iy⟩ := comp.2 i hi
     balance via []⟩
   exact h a t q p k l s r x ha ht (fq.mono_target_l sub) pair pk (sub k hk)
     (kl.elim fun p hp => ⟨p,hp.1,vu p hp.2⟩) (sub l hl) comp' rpair (move lx)
@@ -75,27 +76,27 @@ theoremₛ cl_branch_closed_l {ω X T Q D J K e u} (hw : M.IsOmega ω)
   have eN := fe.retarget_l (fun i x ix => (range x).mpr ⟨i,ix⟩)
   have sub : M.MemberSubset N X := fun x hx => ((range x).mp hx).elim fun _ h => (fe.bound_l h).2
   -- 最小原像截面把任意内部有限参数列提升为实际位置列。
-  obtain_dep ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
+  haveₛ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) eN)
     (fun x hx => ((range x).mp hx).imp fun i hi => ⟨(fe.bound_l hi).1,hi⟩)
   have fi := fn0_of_function_l (ZF.modelsKP hZF) inj.1
   refine ⟨N,range,sub,⟨ι,inj⟩,?_⟩
   rintro x ⟨m,s,t,p,hm,fs,ht,pair,px⟩
   have fs := fn0_of_function_l (ZF.modelsKP hZF) fs
-  obtain_dep ⟨q,cq⟩ := cp0_exists_l (ZF.modelsKP hZF) fs fi
-  obtain_dep ⟨v,vpair⟩ := (I).total t q
+  haveₛ⟨q,cq⟩ := cp0_exists_l (ZF.modelsKP hZF) fs fi
+  haveₛ⟨v,vpair⟩ := (I).total t q
   have vD := (tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,by balance [fn0_function_l, cq.1]⟩,vpair⟩
   chaseₛ [index] at v as ⟨k,hk,vk⟩
   chaseₛ [fu] at k as ⟨l,hl,kl⟩
   -- 全部输入位置、任务编号及指定输出位置有共同的内部自然数界。
-  obtain_dep ⟨b,hb,qb⟩ := at_index_bound_l hZF hw hm cq.1
-  obtain_dep ⟨a,ha,ba,ka⟩ := at_upper_l hZF hw hb hk
-  obtain_dep ⟨n,hn,an,ln⟩ := at_upper_l hZF hw ha hl
+  haveₛ⟨b,hb,qb⟩ := at_index_bound_l hZF hw hm cq.1
+  haveₛ⟨a,ha,ba,ka⟩ := at_upper_l hZF hw hb hk
+  haveₛ⟨n,hn,an,ln⟩ := at_upper_l hZF hw ha hl
   have bn : M.MemberSubset b n := fun i hi => (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive a an i
     ((hw.members_areOrdinals (ZF.modelsKP hZF) a ha).transitive b ba i hi)
   have kn := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive a an k ka
   have qn := qb.mono_target_l bn
-  obtain_dep ⟨f,v',node,rf,rv⟩ := branch n hn
+  haveₛ⟨f,v',node,rf,rv⟩ := branch n hn
   have comp : Cp0_d m n X q f s := ⟨fs.mono_target_l sub,fun i hi => by
     chaseₛ [fs] at i as ⟨y,hy,iy⟩
     chaseₛ [fi] at y as ⟨j,hj,yj⟩
@@ -128,7 +129,7 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     (sub : M.MemberSubset N X) (closed : Fc_closed_d I ω T K N)
     (fe : Fn0_d ω N e) (onto : M.IsSetSurjectiveOnto I e ω N) :
     ∃ u, Fn0_d ω ω u ∧ Cl_at_d ω X T J K ω e u := by
-  obtain_dep ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
+  haveₛ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) fe) onto
   have fi := fn0_of_function_l (ZF.modelsKP hZF) inj.1
   have eX := fe.mono_target_l sub
@@ -136,20 +137,20 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     ∃ t q m s p x, KPair_d(v, t, q) ∧ m ∈ ω ∧ Fn0_d(m, ω, q) ∧ Cp0_d(m, ω, X, q, e, s) ∧ KPair_d(p, t, s) ∧ Rd_entry_d(p, x, K) ∧ Rd_entry_d(x, l, ι)⟫ using I
   case value =>
     intro v hv
-    obtain_dep ⟨t, ht, q, hq, pair⟩ := (tasks v).mp hv
-    obtain_dep ⟨m, hm, fq⟩ := (space q).mp hq
+    haveₛ⟨t, ht, q, hq, pair⟩ := (tasks v).mp hv
+    haveₛ⟨m, hm, fq⟩ := (space q).mp hq
     have fq := fn0_of_function_l (ZF.modelsKP hZF) fq
-    obtain_dep ⟨s, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) fq fe
+    haveₛ⟨s, comp⟩ := cp0_exists_l (ZF.modelsKP hZF) fq fe
     have cs := cp0_mono_l sub comp
-    obtain_dep ⟨p, pp⟩ := (I).total t s
+    haveₛ⟨p, pp⟩ := (I).total t s
     have hp := (domain p).mpr ⟨t, ht, s, (params s).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) cs.1⟩, pp⟩
     chaseₛ [operations] at p as ⟨x, _, px⟩
     have hx := closed x ⟨m, s, t, p, hm, fn0_function_l (ZF.modelsKP hZF) comp.1, ht, pp, px⟩
     chaseₛ [fi] at x as ⟨l, hl, xl⟩
     refine ⟨l, hl, ⟨t, q, m, s, p, x, pair, hm, fq, cs, pp, px, xl⟩, ?_⟩
     intro l' hl'
-    obtain_dep ⟨t', q', m', s', p', x', pair', _, fq', comp', pp', px', xl'⟩ := hl'
-    obtain_dep ⟨et, eq⟩ := kpair_injective_l M pair pair'
+    haveₛ⟨t', q', m', s', p', x', pair', _, fq', comp', pp', px', xl'⟩ := hl'
+    haveₛ⟨et, eq⟩ := kpair_injective_l M pair pair'
     subst t' q'
     have em := fq'.domain_eq_l hZF.1 fq
     subst m'
@@ -160,13 +161,13 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
   classical
   by_cases inhabited : ∃ v, M.mem v D
   · obtainₛ v from inhabited
-    obtain_dep ⟨R,fr,retract⟩ := ZF.injection_retract_l I hZF index (fun _ h => h) hv
+    haveₛ⟨R,fr,retract⟩ := ZF.injection_retract_l I hZF index (fun _ h => h) hv
     have fr := fn0_of_function_l (ZF.modelsKP hZF) fr
-    obtain_dep ⟨u,compU⟩ := cp0_exists_l (ZF.modelsKP hZF) fr (fn0_of_function_l (ZF.modelsKP hZF) ff)
+    haveₛ⟨u,compU⟩ := cp0_exists_l (ZF.modelsKP hZF) fr (fn0_of_function_l (ZF.modelsKP hZF) ff)
     refine ⟨u,compU.1,fun m t q v k l s p x hm ht fq pair vk _ kl _ comp pp lx => ?_⟩
     have vl : Rd_entry_d v l F := (compU.value_l fr (fn0_of_function_l (ZF.modelsKP hZF) ff) (retract v k vk)).mp kl
-    obtain_dep ⟨t',q',m',s',p',y,pair',_,fq',comp',pp',py,yl⟩ := ((entries v l).mp vl).2
-    obtain_dep ⟨et,eq⟩ := kpair_injective_l M pair' pair
+    haveₛ⟨t',q',m',s',p',y,pair',_,fq',comp',pp',py,yl⟩ := ((entries v l).mp vl).2
+    haveₛ⟨et,eq⟩ := kpair_injective_l M pair' pair
     subst t' q'
     have em := fq'.domain_eq_l hZF.1 fq
     subst m'
@@ -174,7 +175,7 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     subst s'
     have ep := kpair_unique_l M hZF.1 pp' pp
     chaseₛ
-  · obtain_dep ⟨z,_,hz⟩ := hw.1.1
+  · haveₛ⟨z,_,hz⟩ := hw.1.1
     obtainₛ u, fu, _ := ⟪ω ↦ z⟫ using I
     refine ⟨u,by balance [fn0_of_function_l] ,fun m t q v _ _ _ _ _ hm ht fq pair _ _ _ _ _ _ _ => ?_⟩
     exact (inhabited ⟨v,(tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,by balance [fn0_function_l]⟩,pair⟩⟩).elim
@@ -209,10 +210,10 @@ theoremₛ cl_tree_exists_l {ω X T J K Y d h F}
     exact ⟨And.right,fun ⟨n,e,u,fp,de,hu,node⟩ =>
       ⟨(space p).mpr ⟨n,node.natural,by balance [fn0_function_l]⟩,n,e,u,fp,de,hu,node⟩⟩
   refine ⟨A,⟨fun p hp => ((sep p).mp hp).1,fun p hp q hq sub => ?_⟩,nodes⟩
-  obtain_dep ⟨n,e,u,_,de,hu,node⟩ := (nodes p).mp hp
-  obtain_dep ⟨m,hm,fq⟩ := (space q).mp hq
-  obtain_dep ⟨e',fe',de'⟩ := ZF.fseq_compose_l I hZF fd fq
-  obtain_dep ⟨u',fu',hu'⟩ := ZF.fseq_compose_l I hZF fh fq
+  haveₛ⟨n,e,u,_,de,hu,node⟩ := (nodes p).mp hp
+  haveₛ⟨m,hm,fq⟩ := (space q).mp hq
+  haveₛ⟨e',fe',de'⟩ := ZF.fseq_compose_l I hZF fd fq
+  haveₛ⟨u',fu',hu'⟩ := ZF.fseq_compose_l I hZF fh fq
   exact (nodes q).mpr ⟨m,e',u',by balance [fn0_of_function_l] ,de',hu',
     node.prefix_l hm (fn0_of_function_l (ZF.modelsKP hZF) fe') (fn0_of_function_l (ZF.modelsKP hZF) fu')
       (de'.mono_l I de sub) (hu'.mono_l I hu sub)⟩
@@ -226,18 +227,18 @@ theoremₛ cl_tree_closed_l {ω X T Q D J K Y d h F A f} (hw : M.IsOmega ω)
     (ff : M.IsSetFunctionFromTo I f ω Y) (branch : Branch_d F A f) :
     ∃ e u N, Fn0_d ω X e ∧ Fn0_d ω ω u ∧ Fseq_recode_d I d f e ∧ Fseq_recode_d I h f u ∧
       M.IsRangeOf I N e ∧ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω ∧ Fc_closed_d I ω T K N := by
-  obtain_dep ⟨e,fe,de⟩ := ZF.fseq_compose_l I hZF fd ff
-  obtain_dep ⟨u,fu,hu⟩ := ZF.fseq_compose_l I hZF fh ff
+  haveₛ⟨e,fe,de⟩ := ZF.fseq_compose_l I hZF fd ff
+  haveₛ⟨u,fu,hu⟩ := ZF.fseq_compose_l I hZF fh ff
   have finite n (hn : M.mem n ω) : ∃ p q, Cl_node_d ω X T J K n p q ∧
       M.IsRestrictionOf I p e n ∧ M.IsRestrictionOf I q u n := by
-    obtain_dep ⟨s,fs,cut,_⟩ := ds_prefix_l I hZF hw ff hn
+    haveₛ⟨s,fs,cut,_⟩ := ds_prefix_l I hZF hw ff hn
     have sub := (ds_restrict_iff_l I fs ff.1).mp cut
-    obtain_dep ⟨m,p,q,fm,dp,hq,node⟩ := (nodes s).mp (branch s ((space s).mpr ⟨n,hn,fs⟩) sub)
+    haveₛ⟨m,p,q,fm,dp,hq,node⟩ := (nodes s).mp (branch s ((space s).mpr ⟨n,hn,fs⟩) sub)
     have eq := fm.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fs)
     subst m
     exact ⟨p,q,node,(ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) node.enumeration) fe.1).mpr (dp.mono_l I de sub),
       (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) node.witnesses) fu.1).mpr (hq.mono_l I hu sub)⟩
-  obtain_dep ⟨N,range,sub,count,closed⟩ := fillₛ cl_branch_closed_l via
+  haveₛ⟨N,range,sub,count,closed⟩ := cl_branch_closed_l via
     [fn0_of_function_l (ZF.modelsKP hZF) fe, fn0_of_function_l (ZF.modelsKP hZF) fu]
   exact_pack ⟨e,u,N,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,de,hu,range,sub,count,closed⟩
 
@@ -247,9 +248,9 @@ theoremₛ cl_tree_branch_l {ω X T J K Y d h F A f e u}
     (run : Cl_at_d ω X T J K ω e u) : Branch_d F A f := by
   haveₛ fe := de.function_l via []
   intro p hp sub
-  obtain_dep ⟨n,hn,fp⟩ := (space p).mp hp
-  obtain_dep ⟨g,fg,dg⟩ := ZF.fseq_compose_l I hZF fd fp
-  obtain_dep ⟨v,fv,hv⟩ := ZF.fseq_compose_l I hZF fh fp
+  haveₛ⟨n,hn,fp⟩ := (space p).mp hp
+  haveₛ⟨g,fg,dg⟩ := ZF.fseq_compose_l I hZF fd fp
+  haveₛ⟨v,fv,hv⟩ := ZF.fseq_compose_l I hZF fh fp
   exact (nodes p).mpr ⟨n,g,v,by balance [fn0_of_function_l] ,dg,hv,hn,
     by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     run.prefix_l (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fg)
@@ -280,7 +281,7 @@ theoremₛ cl_pair_maps_l {X W Y} (pair : M.IsCartesianProduct I Y X W) :
       ∀ v x, Rd_entry_d v x d ↔ M.mem v Y ∧ (φ b).denote ρ v x := by
     refine_balance [ZF.exists_setFunctionFromTo_of_denote]
     · intro v hv
-      obtain_dep ⟨x,_,y,_,xy⟩ := (pair v).mp hv
+      haveₛ⟨x,_,y,_,xy⟩ := (pair v).mp hv
       cases b
       · exact ⟨y,(sat false v y).mpr ⟨x,xy⟩⟩
       · exact ⟨x,(sat true v x).mpr ⟨y,xy⟩⟩
@@ -291,13 +292,13 @@ theoremₛ cl_pair_maps_l {X W Y} (pair : M.IsCartesianProduct I Y X W) :
       · exact (kpair_injective_l M ha hc).2
       · exact (kpair_injective_l M ha hc).1
     · intro v x hv hx
-      obtain_dep ⟨a,ha,c,hc,ac⟩ := (pair v).mp hv
-      obtain_dep ⟨y,xy⟩ := (sat b v x).mp hx
+      haveₛ⟨a,ha,c,hc,ac⟩ := (pair v).mp hv
+      haveₛ⟨y,xy⟩ := (sat b v x).mp hx
       cases b
       · exact (kpair_injective_l M ac xy).2 ▸ hc
       · exact (kpair_injective_l M ac xy).1 ▸ ha
-  obtain_dep ⟨d,fd,ed⟩ := make true
-  obtain_dep ⟨h,fh,eh⟩ := make false
+  haveₛ⟨d,fd,ed⟩ := make true
+  haveₛ⟨h,fh,eh⟩ := make false
   exact ⟨d,h,fd,fh,fun v x l hv pair =>
     ⟨(ed v x).mpr ⟨hv,(sat true v x).mpr ⟨l,pair⟩⟩,(eh v l).mpr ⟨hv,(sat false v l).mpr ⟨x,pair⟩⟩⟩⟩
 
@@ -312,7 +313,7 @@ theoremₛ cl_pair_word_l {X W Y d h n e u} (pair)
     intro i hi
     chaseₛ [fe] at i as ⟨x, hx, ix⟩
     chaseₛ [fu] at i as ⟨l, hl, il⟩
-    obtain_dep ⟨v, pv⟩ := (I).total x l
+    haveₛ⟨v, pv⟩ := (I).total x l
     refine ⟨v, (pair v).mpr ⟨x, hx, l, hl, pv⟩, ⟨x, l, ix, il, pv⟩, ?_⟩
     rintro w ⟨y, k, iy, ik, pw⟩
     have ex := (fn0_function_l (ZF.modelsKP hZF) fe).1.2 i y x iy ix

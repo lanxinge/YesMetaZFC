@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Prep.MAContinuum
 import YesMetaZFC.SetTheory.FunctionRetraction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # MA 迭代的连续统上界与等式 `2^ω = e(η)`
 
@@ -92,7 +93,7 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
     obtainₛ g₁₂ from ZF.exists_compositionInjection hZF I hg₁ hg₂
     exact ZF.exists_compositionInjection hZF I hg₁₂ hg₃.1
   -- 2. 在 `E` 中取出泛型滤子集 `H_G`，构造解码满射 `Ψ : e T_sp ↠ Pow_ω`
-  obtain_dep ⟨H_G, hHG, _⟩ := Generic_d.value_set_l hZF O hG e
+  haveₛ⟨H_G, hHG, _⟩ := Generic_d.value_set_l hZF O hG e
     (fun a => (gval_check_map_l O hZF hG hb e hv a (e a)).mpr rfl)
   let eomega := e ω; let eP := e P; let eT_sp := e T_sp
   obtainₛ Ψ, hΨ_fn, hΨ_spec := ⟪T' ∈ eT_sp ↦ S ∈ Pow_ω |
@@ -111,21 +112,21 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
     exact (hPow_ω S).mpr fun n' hn => ((h n').mp hn).1
   have hΨ_surj : E.IsSetSurjectiveOnto J Ψ eT_sp Pow_ω := by
     intro X hX
-    obtain_dep ⟨τ, _, hτ⟩ := value_name_l X
+    haveₛ⟨τ, _, hτ⟩ := value_name_l X
     let ρG : Env M 4 := (((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push b).push τ
     let φG : BinarySchema 4 := {
       code := closedₛ set! (r n τ b R P) ⟪⌜ccc_good_r_m⌝ₚ(P, R, b, τ, n, r)⟫ }
     have hφG n r : φG.denote ρG n r ↔ Ccc_good_r_d I P R b τ n r :=
       readₛ ccc_good_r_sat_l I hZF.1 _ _ _ _ _ _ _
-    obtain_dep ⟨T_X, hT_fn, hT_spec⟩ := ZFC.uniformize_formula_l I hZFC φG ρG (X := ω) (Y := A_sp) (by
+    haveₛ⟨T_X, hT_fn, hT_spec⟩ := ZFC.uniformize_formula_l I hZFC φG ρG (X := ω) (Y := A_sp) (by
       intro n _
-      obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF (hG.proper b hb).1 n
+      haveₛ⟨c, hc, _, _⟩ := zf_check_l M hZF (hG.proper b hb).1 n
       letₛ A_n := ⟪q ∈ P | q ≠ P ∧ Mem_force_d(P, R, P, q, c, τ)⟫
-      obtain_dep ⟨D_n, hDn_sub, ⟨g, hg⟩, hDn_pred⟩ :=
+      haveₛ⟨D_n, hDn_sub, ⟨g, hg⟩, hDn_pred⟩ :=
         ccc_predense_l O hZFC hCcc (A := A_n) (fun q hq => ((hA_n q).mp hq).2 |> fun h => ⟨((hA_n q).mp hq).1, h.1⟩)
       by_cases hDne : ∃ q₀, M.mem q₀ D_n
       · obtainₛ q₀ from hDne
-        obtain_dep ⟨r, hrFn, hrHit⟩ := ZF.injection_retract_l I hZF hg (fun _ h => h) hq₀
+        haveₛ⟨r, hrFn, hrHit⟩ := ZF.injection_retract_l I hZF hg (fun _ h => h) hq₀
         have hrMem : M.mem r A_sp := (hA_sp r).mpr ⟨hrFn.1, hrFn.2.1, fun k hk =>
           let ⟨q, hqD, hkq⟩ := hrFn.2.2 k hk; ⟨q, (hP' q).mpr (Or.inl ((hA_n q).mp (hDn_sub q hqD)).1), hkq⟩⟩
         refine ⟨r, hrMem, (hφG n r).mpr ⟨c, hc, fun k q hkq => ?_, fun p hp ⟨a, haP, hane, haF, hpa⟩ => ?_⟩⟩
@@ -137,7 +138,7 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
         have hrMem : M.mem r A_sp := (hA_sp r).mpr hrFn
         refine ⟨r, hrMem, (hφG n r).mpr ⟨c, hc, fun k q hkq => Or.inl ((hrSpec k q).mp hkq).2,
           fun p hp ⟨a, haP, hane, haF, hpa⟩ => ?_⟩⟩
-        obtain_dep ⟨q, hqD, _⟩ := hDn_pred p hp ⟨a, (hA_n a).mpr ⟨haP, hane, haF⟩, hpa⟩
+        haveₛ⟨q, hqD, _⟩ := hDn_pred p hp ⟨a, (hA_n a).mpr ⟨haP, hane, haF⟩, hpa⟩
         exact False.elim (hDne ⟨q, hqD⟩))
     have hTX_sp : M.mem T_X T_sp := (hT_sp T_X).mpr hT_fn
     refine ⟨e T_X, (he T_sp (e T_X)).mpr ⟨T_X, hTX_sp, rfl⟩,
@@ -146,21 +147,21 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
     · intro hn'X
       obtain ⟨n, hnω, rfl⟩ := (he ω n').mp ((hPow_ω X).mp hX n' hn'X)
       chaseₛ [hT_fn] at n as ⟨r, hrA, hnr⟩
-      obtain_dep ⟨c, hc, hr_ok, hr_pred⟩ := (hφG n r).mp (hT_spec n r hnr)
-      obtain_dep ⟨p, hpG, hpm⟩ := (qval_mem_forcing_l O hZF hG (hv n c hc) hτ).mpr hn'X
+      haveₛ⟨c, hc, hr_ok, hr_pred⟩ := (hφG n r).mp (hT_spec n r hnr)
+      haveₛ⟨p, hpG, hpm⟩ := (qval_mem_forcing_l O hZF hG (hv n c hc) hτ).mpr hn'X
       have hpP := hG.proper p hpG
       letₛ D_hit := ⟪u ∈ P |
         ((∃ k q, ⟨k, q⟩[_] ∈ r ∧ q ≠ P ∧ Below_d(P, R, P, u, q)) ∨ ∀ a ∈ P,
           a ≠ P → Mem_force_d(P, R, P, a, c, τ) → ¬ Cmp_d(P, R, P, u, a))⟫ using I
-      obtain_dep ⟨u₀, hu₀G, hu₀D⟩ := hG.meets p hpG D_hit (fun u hu => by
+      haveₛ⟨u₀, hu₀G, hu₀D⟩ := hG.meets p hpG D_hit (fun u hu => by
         classical
         by_cases hex : ∃ a, M.mem a P ∧ a ≠ P ∧ Mem_force_d M P R P a c τ ∧ Cmp_d M P R P u a
-        · obtain_dep ⟨k, q, hkq, hqne, u', hwu, hwq⟩ := hr_pred u hu.1 hex
+        · haveₛ⟨k, q, hkq, hqne, u', hwu, hwq⟩ := hr_pred u hu.1 hex
           exact ⟨u', hwu, (hD_hit u').mpr ⟨hwu.1, Or.inl ⟨k, q, hkq, hqne, hwu.1, hwu.2.1, hwq⟩⟩⟩
         · exact ⟨u, below_refl_l O hu.1 hu.2.1,
             (hD_hit u).mpr ⟨hu.1, Or.inr fun a haP hane haF hua => hex ⟨a, haP, hane, haF, hua⟩⟩⟩)
       have hcmp : Cmp_d M P R P u₀ p := by
-        obtain_dep ⟨w, hwG, hwu, hwp⟩ := hG.directed u₀ p hu₀G hpG
+        haveₛ⟨w, hwG, hwu, hwp⟩ := hG.directed u₀ p hu₀G hpG
         exact ⟨w, ⟨(hG.proper w hwG).1, (hG.proper w hwG).2, hwu⟩, hwp⟩
       rcases ((hD_hit u₀).mp hu₀D).2 with ⟨k, q, hkq, hqne, hqBelow⟩ | hNo
       · rcases hr_ok k q hkq with rfl | ⟨hqP, _, _⟩
@@ -178,7 +179,7 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
       obtain ⟨n, hnω, rfl⟩ := (he ω n').mp hnω'
       chaseₛ [hT_fn] at n as ⟨r, hrA, hnr⟩
       have hr'_eq : r' = e r := by
-        obtain_dep ⟨n₁, r₁, hnr₁, hn_eq, hr_eq⟩ := (image_entries_l e he hT_fn.1.1 (e n) r').mp hnr'
+        haveₛ⟨n₁, r₁, hnr₁, hn_eq, hr_eq⟩ := (image_entries_l e he hT_fn.1.1 (e n) r').mp hnr'
         have hn₁ := hi hn_eq
         subst n₁
         have hr₁ := hT_fn.1.2 n r₁ r hnr₁ hnr
@@ -186,11 +187,11 @@ theoremₛ ma_ccc_continuum_upper_l (hZFC : M.Models ZFC)
         exact hr_eq.symm
       subst r'
       have hrFn := (hA_sp r).mp hrA
-      obtain_dep ⟨k_a, q_a, hkq_a, _, hq_eq⟩ := (image_entries_l e he hrFn.1.1 k' q').mp hkq'
-      obtain_dep ⟨q_b, hqbG, hqb_eq⟩ := (hHG q').mp hq'H
+      haveₛ⟨k_a, q_a, hkq_a, _, hq_eq⟩ := (image_entries_l e he hrFn.1.1 k' q').mp hkq'
+      haveₛ⟨q_b, hqbG, hqb_eq⟩ := (hHG q').mp hq'H
       have hqa_eq : q_a = q_b := hi (hq_eq.trans hqb_eq.symm)
       subst q_b
-      obtain_dep ⟨c, hc, hr_ok, _⟩ := (hφG n r).mp (hT_spec n r hnr)
+      haveₛ⟨c, hc, hr_ok, _⟩ := (hφG n r).mp (hT_spec n r hnr)
       rcases hr_ok k_a q_a hkq_a with rfl | ⟨_, _, hqm⟩
       · exact False.elim (hq'ne hq_eq.symm)
       · exact (qval_mem_forcing_l O hZF hG (hv n c hc) hτ).mp ⟨q_a, hqbG, hqm⟩
@@ -242,27 +243,25 @@ theoremₛ ma_decided_continuum_l (hZFC)
   let hKP := K
   let I := I_k
   have hStage_η := hIter.1.stages η D_η V_η hDη hVη
-  obtain_dep ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
+  haveₛ⟨hκInf, hηInf, hκη, _⟩ := succ_cardinal_inf_l hZF I hω hκ hη
   have he₀G : G_η e₀ := by
     obtainₛ b from hGη.inhabited
     balance [hGη.upward, hStage_η.top, (hGη.proper b hb).1, hStage_η.base]
   have he₀B : M.mem e₀ B_dec := by balance [Iff.mpr, hBdec, ZF.fn_empty_l]
   have he₀Dec : M.mem e₀ D_dec := (hDdec e₀).mpr ⟨hStage_η.base, he₀B⟩
-  obtain_dep ⟨e_η, hv_η, he_η, hi_η⟩ := check_map_l hStage_η.order hZF hGη he₀G
-  obtain_dep ⟨hE, hωE, hκHart, _, hηSucc, _⟩ :=
-    (fillₛ ccc_preserves_omega12_l via [hStage_η.order])
+  haveₛ⟨e_η, hv_η, he_η, hi_η⟩ := check_map_l hStage_η.order hZF hGη he₀G
+  haveₛ⟨hE, hωE, hκHart, _, hηSucc, _⟩ := ccc_preserves_omega12_l via [hStage_η.order]
   let E := extension_l M hZF D_η V_η D_η G_η
   let hEZF := ZFC.models_zf_l hE
   let hEKP := ZF.modelsKP hEZF
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair hEKP)
-  obtain_dep ⟨Pow_ω, hPow_ω, hLower⟩ :=
-    (fillₛ ma_decided_continuum_lower_l via [])
+  haveₛ⟨Pow_ω, hPow_ω, hLower⟩ := ma_decided_continuum_lower_l via []
   let G_dec := Pull_generic_d M F_emb G_η
   haveₛ hPull_inh := hEmb.embed.pull_inhabited_l via []
   have hGdec : Generic_d M D_dec V_dec D_dec G_dec :=
     reg_generic_l hOdec hStage_η.order hZF hEmb.embed hGη hPull_inh
   have he₀Gdec : G_dec e₀ := ⟨e₀, (hFemb e₀ e₀).mpr ⟨he₀Dec, rfl⟩, he₀G⟩
-  obtain_dep ⟨e_d, hv_d, he_d, hi_d⟩ := fillₛ check_map_l via [hGdec]
+  haveₛ⟨e_d, hv_d, he_d, hi_d⟩ := check_map_l via [hGdec]
   let E_dec := extension_l M hZF D_dec V_dec D_dec G_dec
   have hE_dec : E_dec.Models ZFC := by balance [preserves_zfc_l]
   let hEZF_dec := ZFC.models_zf_l hE_dec
@@ -274,8 +273,7 @@ theoremₛ ma_decided_continuum_l (hZFC)
     ma_ccc_continuum_upper_l hZFC hOdec hGdec he₀Gdec hω hκInf hηInf hCCCdec
       (let ⟨f_eq, hf_eq⟩ := hEq; ⟨f_eq, hf_eq.1⟩) hP_κ hPκ_η
       e_d hi_d he_d hv_d hPow_d
-  obtain_dep ⟨φ, _, φ_mem, φ_inj, φ_surj, φ_grd⟩ :=
-    (fillₛ dense_extension_iso_l via [hStage_η.order])
+  haveₛ⟨φ, _, φ_mem, φ_inj, φ_surj, φ_grd⟩ := dense_extension_iso_l via [hStage_η.order]
   have hφ_he : ∀ a y, E.mem y (φ a) ↔ ∃ c, E_dec.mem c a ∧ φ c = y := fun a y => by
     constructor
     · intro hy

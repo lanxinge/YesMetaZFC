@@ -129,7 +129,7 @@ theoremₛ check_complete {T : SetTheory} {axioms : AxiomPresentation T}
     {decoder : AxiomDecoder axioms} (codec)
     {formula : SetSentence} (h : ⊢ₘ[T] formula) :
     ∃ code, NatDecode.check decoder code formula = true := by
-  obtain_dep ⟨certificate, hChecked⟩ := ClosedProofCertificate.check_complete axioms h
+  haveₛ⟨certificate, hChecked⟩ := ClosedProofCertificate.check_complete axioms h
   have hConclusion := (ClosedProofCertificate.check_eq_true_iff certificate formula).mp hChecked
   exact ⟨encode codec certificate, hConclusion ▸ check_encode codec certificate⟩
 

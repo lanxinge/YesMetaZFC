@@ -233,7 +233,7 @@ theoremₛ kc_pred_truth_l (Z : M.Models ZF) {ω z A B f g b D T F x} (hw : M.Is
   · intro xA
     have xB := sub x xA
     have xf := (Breal x).mp xB
-    obtain_dep ⟨e,ef,nat,_⟩ := kc_nat_rows_exists_l Z hw cert xf
+    haveₛ⟨e,ef,nat,_⟩ := kc_nat_rows_exists_l Z hw cert xf
     exact_pack ⟨x,xB,xA,e,(Breal e).mpr ef,nat,(kc_real_rows_l Z hw ef xf cert nat).mpr rfl⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -28,17 +28,17 @@ theoremₛ ew_test_columns_l (hw : M.IsOmega ω) (dc : Dc_d I ω) (seq : Fseq_sp
       (∀ i a E, Rd_entry_d i a A → Rd_entry_d i E B → Eg_test_d σ a E) ∧
       ∀ e, Fn0_d ζ d e → (∀ i a E n t, Rd_entry_d i a A → Rd_entry_d i E B →
         Cp0_d n ζ d a e t → Fn0_d n ζ a → M.mem t E) → ∀ x, M.mem x X → Rd_entry_d x e R := by
-  obtain_dep ⟨x,xx⟩ := has
-  obtain_dep ⟨f,inj⟩ := size
-  obtain_dep ⟨L,fl,back⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) xx
-  obtain_dep ⟨A,B,fa,fb,rows⟩ := fillₛ ew_rows_l via [fn0_of_function_l k fl]
+  haveₛ⟨x,xx⟩ := has
+  haveₛ⟨f,inj⟩ := size
+  haveₛ⟨L,fl,back⟩ := ZF.injection_retract_l I Z inj (fun _ h => h) xx
+  haveₛ⟨A,B,fa,fb,rows⟩ := ew_rows_l via [fn0_of_function_l k fl]
   refine ⟨A,B,fa,fb,fun i a E ia ie => (rows i a E ia ie).1,fun e fe all y yx => ?_⟩
-  obtain_dep ⟨i,iw,yi⟩ := inj.1.2.2 y yx
-  obtain_dep ⟨a,_,ia⟩ := fa.2.1 i iw
-  obtain_dep ⟨E,_,ie⟩ := fb.2.1 i iw
-  obtain_dep ⟨_,v,iv,n,an,hit⟩ := rows i a E ia ie
+  haveₛ⟨i,iw,yi⟩ := inj.1.2.2 y yx
+  haveₛ⟨a,_,ia⟩ := fa.2.1 i iw
+  haveₛ⟨E,_,ie⟩ := fb.2.1 i iw
+  haveₛ⟨_,v,iv,n,an,hit⟩ := rows i a E ia ie
   obtain rfl := fl.1.2 i y v (back y i yi) iv
-  obtain_dep ⟨t,ct⟩ := cp0_exists_l k an fe
+  haveₛ⟨t,ct⟩ := cp0_exists_l k an fe
   balance [hit, all]
 
 variable (hw : M.IsOmega ω) (tn : M.TransitiveSet N) (tw : M.TransitiveSet W)
@@ -56,10 +56,10 @@ theoremₛ ew_realize_l (size yes) :
     ∃ e, Fn0_d ζ d e ∧ ∀ x, M.mem x X → Rd_entry_d x e R := by
   by_cases has : ∃ x, M.mem x X
   · have map := emb.bounded_l k tn tw
-    obtain_dep ⟨A,B,fa,fb,hit,meet⟩ := fillₛ ew_test_columns_l via [map.inject.1]
-    obtain_dep ⟨e,fe,all⟩ := fillₛ ew_assignment_l via []
+    haveₛ⟨A,B,fa,fb,hit,meet⟩ := ew_test_columns_l via [map.inject.1]
+    haveₛ⟨e,fe,all⟩ := ew_assignment_l via []
     exact ⟨e,fe,meet e fe all⟩
-  · obtain_dep ⟨z,zd⟩ := ne
+  · haveₛ⟨z,zd⟩ := ne
     obtainₛ e,fn,read := ⟪ζ ↦ z ∈ d⟫ using I
     exact ⟨e,fn0_of_function_l k fn,fun y h => (has ⟨y,h⟩).elim⟩
 

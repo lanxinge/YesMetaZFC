@@ -29,7 +29,7 @@ theoremₛ Ra_height_d.limit_l (P : M.Models KPi) (lx : Ja_value_d R η L)
     (fun x xe y yx => (height y).mpr ⟨tr x ((height x).mp xe).1 y yx,((height x).mp xe).2.mem yx⟩)
     (fun x xe => ((height x).mp xe).2)
   refine ⟨oe,ne,fun x xe => ?_⟩
-  obtain_dep ⟨s,os,xs⟩ := KP.ordinal_successor_l l (oe.mem xe)
+  haveₛ⟨s,os,xs⟩ := KP.ordinal_successor_l l (oe.mem xe)
   have sl := rd_succ_closed_l l (ja_value_closed_l P oe lx).1 ((height x).mp xe).1 xs
   exact ⟨s,(height s).mpr ⟨sl,os⟩,xs.predecessor_mem⟩
 
@@ -50,13 +50,13 @@ theoremₛ ja_compress_subset_l (oa : M.IsOrdinal a) (lx : Ja_value_d R a X)
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   let σ := envₛ[T, f]
   have read y : φ.denote σ y ↔ Ra_low_image_d y T f := readₛ ra_low_image_sat_l Z.1 _
-  obtain_dep ⟨E,ex,sep⟩ := ja_separation_l Z oa lx vx φ σ (by rowₛ)
+  haveₛ⟨E,ex,sep⟩ := ja_separation_l Z oa lx vx φ σ (by rowₛ)
   refine ⟨E,ex,fun y ey => ((sep y).mp ey).1,fun x => ⟨?_,?_⟩⟩
   · intro xt
-    obtain_dep ⟨y,yv,xy⟩ := inj.1.2.2 x (td x xt)
+    haveₛ⟨y,yv,xy⟩ := inj.1.2.2 x (td x xt)
     exact ⟨y,(sep y).mpr ⟨yv,(read y).mpr ⟨x,xt,xy⟩⟩,xy⟩
   · rintro ⟨y,ey,xy⟩
-    obtain_dep ⟨z,zt,zy⟩ := (read y).mp ((sep y).mp ey).2
+    haveₛ⟨z,zt,zy⟩ := (read y).mp ((sep y).mp ey).2
     balance [inj.2]
 
 /-- 前驱层中任意已存在的表，只要域在 Jη 内有小编号，就能完整降回 Jη。
@@ -65,7 +65,7 @@ theoremₛ Ra_first_gap_d.old_table_l (oe : M.IsOrdinal η)
     (ve : M.mem v η) (fl : M.mem f L) (inj tx td) : M.mem T L := by
   have fx := ja_value_mono_l K gap.above lev gap.level f fl
   have vx := ja_value_ordinals_l K gap.ordinal gap.level v (gap.above v ve)
-  obtain_dep ⟨E,ex,sub,read⟩ := fillₛ ja_compress_subset_l via [gap.ordinal, gap.level]
+  haveₛ⟨E,ex,sub,read⟩ := ja_compress_subset_l via [gap.ordinal, gap.level]
   exact fillₛ ja_preimage_mem_l via [gap.old ve ex (.inl sub)]
 
 include hw hs
@@ -76,7 +76,7 @@ theoremₛ Ra_first_gap_d.s1_table_l (oe) (pr : Ra_pr1_d k ω c X ρ) (high : M.
     (defT : Ra_s1_subset_d I ω c X D T) : M.mem T L := by
   have sub := ja_value_mono_l K gap.above lev gap.level
   have vx := ja_value_ordinals_l K gap.ordinal gap.level v (gap.above v ve)
-  obtain_dep ⟨E,ex,low,dec⟩ := pr.image_separation_l Z hw gap.ordinal gap.level hs
+  haveₛ⟨E,ex,low,dec⟩ := pr.image_separation_l Z hw gap.ordinal gap.level hs
     (ja_value_closed_l K gap.ordinal gap.level) (high v ve) (ja_value_trans_l K gap.level v vx) (sub f fl) inj defT
   exact fillₛ ja_preimage_mem_l via [gap.old ve ex (.inl low)]
 
@@ -90,13 +90,12 @@ theoremₛ Ra_first_gap_d.power_l {n} (ve) (nw : M.mem n ω) :
         ((M.mem T X ∧ M.MemberSubset T D) ∨
           (∃ c S ρ, Spred_d I c X R S ∧ Ra_pr1_d k ω c X ρ ∧ M.MemberSubset η ρ ∧ Ra_s1_subset_d I ω c X D T)) →
         M.mem T L := by
-  obtain_dep ⟨u,ue,lu,vu⟩ := fillₛ ja_inner_limit_l via []
+  haveₛ⟨u,ue,lu,vu⟩ := ja_inner_limit_l via []
   have ul := ((ht u).mp ue).1
-  obtain_dep ⟨E,f,el,fl,space,inj⟩ :=
-    ja_finite_into_l Z lim.1 lev hw lu ul ((ht v).mp ve).1 (lu.1.transitive v vu) nw
+  haveₛ⟨E,f,el,fl,space,inj⟩ := ja_finite_into_l Z lim.1 lev hw lu ul ((ht v).mp ve).1 (lu.1.transitive v vu) nw
   refine ⟨E,el,space,?_⟩
   intro D T dl de h
-  obtain_dep ⟨g,gl,gi⟩ := fillₛ ja_restrict_injection_l via [lim.1]
+  haveₛ⟨g,gl,gi⟩ := ja_restrict_injection_l via [lim.1]
   rcases h with ⟨tx,td⟩ | ⟨c,S,ρ,hs,pr,high,defT⟩
   · balance [gap.old_table_l, lim.1]
   · balance [gap.s1_table_l, lim.1]
@@ -109,8 +108,8 @@ theoremₛ Ra_first_gap_d.s1_generated_l (hp : Ra_p1_d k ω c X ρ p) (re : M.me
     ∃ u s W f, M.mem i u ∧ M.mem ω u ∧ M.mem ρ u ∧ M.mem u η ∧ M.IsLimitOrdinal u ∧
       M.SuccessorOf s u ∧ M.mem W Y ∧ ¬ M.mem W L ∧ Ra_s1_subset_d I ω c X ρ W ∧
       Ra_generated_d k ω R X s p ∧ M.mem f Y ∧ M.IsSetInjectionFromTo I f X u := by
-  obtain_dep ⟨u,ue,lu,iu,ru⟩ := ja_inner_limit_pair_l Z lim lev ht ie re
-  obtain_dep ⟨s,os,us⟩ := KP.ordinal_successor_l k lu.1
+  haveₛ⟨u,ue,lu,iu,ru⟩ := ja_inner_limit_pair_l Z lim lev ht ie re
+  haveₛ⟨s,os,us⟩ := KP.ordinal_successor_l k lu.1
   have tr := ja_value_trans_l K gap.level
   have inc x hx := ja_value_ordinals_l K gap.ordinal gap.level x (gap.above x hx)
   have ux := inc u ue
@@ -126,23 +125,23 @@ theoremₛ Ra_first_gap_d.s1_generated_l (hp : Ra_p1_d k ω c X ρ p) (re : M.me
   have oa := gap.ordinal
   have lx := gap.level
   have ts := os.transitive
-  obtain_dep ⟨H,B,A,j,b,core⟩ := fillₛ ra_c1_exists_l via [sx,px]
+  haveₛ⟨H,B,A,j,b,core⟩ := ra_c1_exists_l via [sx,px]
   obtain ⟨_,_,_,eq,_⟩ := fillₛ core.rel_sound_l via [rs,hp]
   subst H
   have cut : Ra_cut_d R X R := ⟨fun x h => ⟨hs.2.1 x h,h⟩,fun _ _ h => h⟩
-  obtain_dep ⟨T,β,F,seed,ob,order,hull⟩ := core.hull
+  haveₛ⟨T,β,F,seed,ob,order,hull⟩ := core.hull
   have gen : Ra_generated_d k ω R X s p := ⟨R,β,F,T,cut,ob,order,seed,hull⟩
-  obtain_dep ⟨W,out,defW⟩ := hp.1.2.1
+  haveₛ⟨W,out,defW⟩ := hp.1.2.1
   have ⟨_,sub,xy⟩ := ja_step_spec_l K gap.step
   have rx := inc ρ re
   have dx : M.MemberSubset ρ X := tr ρ rx
   haveₛ
     def' := (Ra_s1_subset_d.def_l I) via [defW]
     wy := def'.step_l via [gap.step,sub ρ rx]
-  obtain_dep ⟨d,od,ad⟩ := KP.ordinal_successor_l k gap.ordinal
-  obtain_dep ⟨V,lv⟩ := ja_value_exists_l K R d
+  haveₛ⟨d,od,ad⟩ := KP.ordinal_successor_l k gap.ordinal
+  haveₛ⟨V,lv⟩ := ja_value_exists_l K R d
   obtain rfl := ja_step_unique_l K gap.step (ja_successor_l K gap.ordinal ad gap.level lv)
-  obtain_dep ⟨f,fy,inj⟩ := gen.number_l Z hw lu ux oa lx od lv xy
+  haveₛ⟨f,fy,inj⟩ := gen.number_l Z hw lu ux oa lx od lv xy
     (fun x xs => ((us x).mp xs).imp_right (Z.1.eq_of_same_members x u))
   have wu := ordinal_down_l k (hw.isOrdinal k) lu.1 (ja_pr1_omega_l Z hw oa lx hp.1) ru
   exact ⟨u,s,W,f,iu,wu,ru,ue,lu,us,wy,fun wl => out (ja_value_mono_l K gap.above lev gap.level W wl),
@@ -167,8 +166,8 @@ theoremₛ Ra_first_gap_d.projection_l :
   haveₛ
     sub := (ja_value_mono_l K) via [gap.above,gap.level]
     rl := (cl.relation_l k) via [rel]
-  obtain_dep ⟨c,S,hs⟩ := spred_exists_l I Z ⟨i,sub i il⟩ (ja_value_trans_l K gap.level R (sub R rl))
-  obtain_dep ⟨ρ,p,hp,_⟩ := ja_p1_exists_l Z hw gap.ordinal gap.level hs (fun _ _ => Iff.rfl)
+  haveₛ⟨c,S,hs⟩ := spred_exists_l I Z ⟨i,sub i il⟩ (ja_value_trans_l K gap.level R (sub R rl))
+  haveₛ⟨ρ,p,hp,_⟩ := ja_p1_exists_l Z hw gap.ordinal gap.level hs (fun _ _ => Iff.rfl)
   refine ⟨c,S,ρ,p,hs,hp,?_⟩
   by_cases re : M.mem ρ η
   · exact .inl ⟨re,(fillₛ gap.s1_generated_l via [])⟩

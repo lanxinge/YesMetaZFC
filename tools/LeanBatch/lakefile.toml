@@ -1,0 +1,16 @@
+name = "yesLeanBatch"
+defaultTargets = ["batchBuild", "batchClient", "batchLean"]
+
+[[lean_exe]]
+name = "batchBuild"
+root = "Build"
+supportInterpreter = true
+
+[[lean_exe]]
+name = "batchClient"
+root = "Client"
+
+[[lean_exe]]
+name = "batchLean"
+root = "Worker"
+supportInterpreter = true

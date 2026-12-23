@@ -31,7 +31,7 @@ theoremₛ ft_le_read_l (hE : Extensional M) {a b X Y}
     (ha : M.IsUnionOf X a) (hb : M.IsUnionOf Y b) (h : Ft_le_d (M := M) a b) :
     M.MemberSubset Y X ∧
       ∀ z, M.mem z a → ∃ t, M.mem t b ∧ ∀ x, M.mem x t ↔ M.mem x z ∧ M.mem x Y := by
-  obtain_dep ⟨X', Y', hX, hY, sub, trace⟩ := h
+  haveₛ⟨X', Y', hX, hY, sub, trace⟩ := h
   cases hX.eq hE ha
   cases hY.eq hE hb
   balance via []
@@ -42,27 +42,27 @@ theoremₛ ft_le_refl_l {a X} (h : M.IsUnionOf X a) : Ft_le_d (M := M) a a := by
 
 theoremₛ ft_le_trans_l (hE) {a b c}
     (hab : Ft_le_d (M := M) a b) (hbc : Ft_le_d (M := M) b c) : Ft_le_d (M := M) a c := by
-  obtain_dep ⟨X, Y, ha, hb, subXY, ab⟩ := hab
-  obtain_dep ⟨Y', Z, hb', hc, subYZ, bc⟩ := hbc
+  haveₛ⟨X, Y, ha, hb, subXY, ab⟩ := hab
+  haveₛ⟨Y', Z, hb', hc, subYZ, bc⟩ := hbc
   cases hb'.eq hE hb
   refine_pack ⟨X, Z, ha, hc, fun x hx => subXY x (subYZ x hx), ?_⟩
   intro z hz
-  obtain_dep ⟨t, ht, zt⟩ := ab z hz
-  obtain_dep ⟨v, hv, tv⟩ := bc t ht
+  haveₛ⟨t, ht, zt⟩ := ab z hz
+  haveₛ⟨v, hv, tv⟩ := bc t ht
   refine ⟨v, hv, fun x => ?_⟩
   balance [tv]
 
 theoremₛ ft_le_antisymm_l (hE) ..
     (hab) (hba : Ft_le_d (M := M) b a) : a = b := by
-  obtain_dep ⟨X, Y, ha, hb, sub, ab⟩ := hab
-  obtain_dep ⟨back, ba⟩ := ft_le_read_l hE hb ha hba
+  haveₛ⟨X, Y, ha, hb, sub, ab⟩ := hab
+  haveₛ⟨back, ba⟩ := ft_le_read_l hE hb ha hba
   have eqXY : X = Y := hE.eq_of_same_members X Y (fun x => ⟨back x, sub x⟩)
   subst Y
   have subset {a b X} (h : M.IsUnionOf X a)
       (tr : ∀ z, M.mem z a → ∃ t, M.mem t b ∧ ∀ x, M.mem x t ↔ M.mem x z ∧ M.mem x X) :
       M.MemberSubset a b := by
     intro z hz
-    obtain_dep ⟨t, ht, eqn⟩ := tr z hz
+    haveₛ⟨t, ht, eqn⟩ := tr z hz
     have eqtz : t = z := hE.eq_of_same_members t z (fun x =>
       (eqn x).trans ⟨And.left, fun hx => ⟨hx, (h x).mpr ⟨z, hz, hx⟩⟩⟩)
     exact eqtz ▸ ht
@@ -92,7 +92,7 @@ theoremₛ ft_order_l (hZF) {ω V P R}
     (read : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) :
     Cond_order_d M P R P := {
   refl := fun a ha => by
-    obtain_dep ⟨_, X, _, hu, _⟩ := (hP a).mp ha
+    haveₛ⟨_, X, _, hu, _⟩ := (hP a).mp ha
     exact (read a a).mpr ⟨ha, ha, ft_le_refl_l hu⟩
   trans := fun a b c ha _ hc hab hbc => (read a c).mpr
     ⟨ha, hc, ft_le_trans_l hZF.1 ((read a b).mp hab).2.2 ((read b c).mp hbc).2.2⟩

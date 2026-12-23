@@ -67,11 +67,11 @@ theoremₛ mv_nu_atom_read_l (M Z) {D}
     constructor
     · rintro ⟨A,hA,au,r⟩
       refine ⟨⟨A,hA⟩,au,fun i hi => ?_⟩
-      obtain_dep ⟨x,hx,y,hy,s,t,p⟩ := r i.val i.property hi
+      haveₛ⟨x,hx,y,hy,s,t,p⟩ := r i.val i.property hi
       exact ⟨⟨x,hx⟩,⟨y,hy⟩,(entry i _ _).mp s,(entry i _ _).mp t,(h _ _).mp p⟩
     · rintro ⟨A,hA,r⟩
       refine ⟨A.val,A.property,hA,fun i hi ia => ?_⟩
-      obtain_dep ⟨x,y,s,t,p⟩ := r ⟨i,hi⟩ ia
+      haveₛ⟨x,y,s,t,p⟩ := r ⟨i,hi⟩ ia
       exact_pack ⟨x.val,x.property,y.val,y.property,(entry ⟨i,hi⟩ _ _).mpr s,
         (entry ⟨i,hi⟩ _ _).mpr t,(h x y).mpr p⟩
   cases b
@@ -104,13 +104,13 @@ theoremₛ mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d
   · rintro ⟨u,total,onto,atoms⟩
     refine ⟨(mv_ultrafilter_at_read_l B.pair_l M D U).mp u,⟨?_,?_,?_⟩⟩
     · intro s
-      obtain_dep ⟨x,hx,p⟩ := fillₛ total .. s.graph.property ((rep s.graph).mpr ⟨s.function,s.domain⟩)
+      haveₛ⟨x,hx,p⟩ := total .. s.graph.property ((rep s.graph).mpr ⟨s.function,s.domain⟩)
       exact ⟨⟨x,hx⟩,p⟩
     · intro x
-      obtain_dep ⟨s,hs,h,p⟩ := onto x.val x.property
+      haveₛ⟨s,hs,h,p⟩ := onto x.val x.property
       exact ⟨decode s hs h,p⟩
     · intro s t x y sx ty
-      obtain_dep ⟨a,b⟩ := atoms s.graph.val s.graph.property t.graph.val t.graph.property
+      haveₛ⟨a,b⟩ := atoms s.graph.val s.graph.property t.graph.val t.graph.property
         ((rep _).mpr ⟨s.function,s.domain⟩) ((rep _).mpr ⟨t.function,t.domain⟩)
         x.val x.property y.val y.property sx ty
       exact ⟨by balance [Subtype.ext_iff.trans, a.trans, mv_nu_atom_read_l] ,
@@ -118,10 +118,10 @@ theoremₛ mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d
   · rintro ⟨u,h⟩
     refine ⟨(mv_ultrafilter_at_read_l B.pair_l M D U).mpr u,?_,?_,?_⟩
     · intro s hs r
-      obtain_dep ⟨x,p⟩ := h.total (decode s hs r)
+      haveₛ⟨x,p⟩ := h.total (decode s hs r)
       exact ⟨x.val,x.property,p⟩
     · intro x hx
-      obtain_dep ⟨s,p⟩ := h.onto ⟨x,hx⟩
+      haveₛ⟨s,p⟩ := h.onto ⟨x,hx⟩
       exact ⟨s.graph.val,s.graph.property,(rep _).mpr ⟨s.function,s.domain⟩,p⟩
     · intro s hs t ht a b x hx y hy sx ty
       let S := decode s hs a
@@ -199,10 +199,10 @@ theoremₛ mv_support_read_l (A : M.native_l.Domain) :
     Mv_support_formula_d I M.carrier M.rel P.carrier A.val ↔ P.support_d A := by
   constructor
   · intro h t ht e he
-    obtain_dep ⟨s,hs,p,hp,k,hS,hP⟩ := h t.val t.property ht e.val e.property he
+    haveₛ⟨s,hs,p,hp,k,hS,hP⟩ := h t.val t.property ht e.val e.property he
     exact ⟨⟨s,hs⟩,⟨p,hp⟩,(mv_pair_at_read_l I M hM e _ _).mp k,hS,hP⟩
   · intro h t ht hS e he et
-    obtain_dep ⟨s,p,k,hs,hp⟩ := h ⟨t,ht⟩ hS ⟨e,he⟩ et
+    haveₛ⟨s,p,k,hs,hp⟩ := h ⟨t,ht⟩ hS ⟨e,he⟩ et
     exact_pack ⟨s.val,s.property,p.val,p.property,(mv_pair_at_read_l I M hM ⟨e,he⟩ s p).mpr k,hs,hp⟩
 
 theoremₛ mv_name_read_l (t : M.native_l.Domain) :
@@ -228,10 +228,10 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
         exact ⟨⟨x,hx⟩,h₁,h₂⟩
       · rintro ⟨x,h₁,h₂⟩
         exact ⟨x.val,x.property,h₁,h₂⟩
-    · obtain_dep ⟨y,hy,hv⟩ := t a.val a.property ((mv_name_read_l P hM a).mpr ha)
+    · haveₛ⟨y,hy,hv⟩ := t a.val a.property ((mv_name_read_l P hM a).mpr ha)
       exact ⟨⟨y,hy⟩,hv⟩
     · exact Subtype.ext (u a.val a.property x.val x.property y.val y.property hx hy)
-    · obtain_dep ⟨t,ht,hn,hv⟩ := o y.val y.property
+    · haveₛ⟨t,ht,hn,hv⟩ := o y.val y.property
       exact ⟨⟨t,ht⟩,(mv_name_read_l P hM ⟨t,ht⟩).mp hn,hv⟩
     · exact fillₛ c via [p.property, a.property, t.property, y.property, (mv_check_at_read_l I M hM p a t).mpr ht]
     · refine (fillₛ r via [t.property, x.property, y.property, (mv_name_read_l P hM t).mpr ht]).trans ⟨?_,?_⟩
@@ -239,7 +239,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
         exact ⟨⟨s,hs⟩,⟨p,hp⟩,(mv_entry_at_read_l I M hM _ _ t).mp e,hg,hv⟩
       · rintro ⟨s,p,e,hg,hv⟩
         exact_pack ⟨s.val,s.property,p.val,p.property,(mv_entry_at_read_l I M hM s p t).mpr e,hg,hv⟩
-    · obtain_dep ⟨f,hf,k,b⟩ := l S.val S.property ((mv_support_read_l P hM S).mpr hS)
+    · haveₛ⟨f,hf,k,b⟩ := l S.val S.property ((mv_support_read_l P hM S).mpr hS)
       refine ⟨⟨f,hf⟩,fun a x => ?_,fun e he => ?_⟩
       · refine (mv_entry_at_read_l I N hN a x ⟨f,hf⟩).symm.trans
           ((k a.val a.property x.val x.property).trans ⟨?_,?_⟩)
@@ -247,7 +247,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
           exact ⟨⟨t,ht⟩,a,j,v⟩
         · rintro ⟨t,a,j,v⟩
           exact ⟨t.val,t.property,a,j,v⟩
-      · obtain_dep ⟨a,ha,x,hx,hm⟩ := b e.val e.property he
+      · haveₛ⟨a,ha,x,hx,hm⟩ := b e.val e.property he
         exact ⟨⟨a,ha⟩,⟨x,hx⟩,(mv_pair_at_read_l I N hN e _ _).mp hm⟩
   · intro h
     refine_pack ⟨ext.mpr h.ext,h.ground,?_,?_,?_,?_,?_,?_,?_⟩
@@ -258,12 +258,12 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
       · rintro ⟨x,hx,h₁,h₂⟩
         exact ⟨⟨x,hx⟩,h₁,h₂⟩
     · intro t ht hn
-      obtain_dep ⟨y,hv⟩ := h.total ⟨t,ht⟩ ((mv_name_read_l P hM ⟨t,ht⟩).mp hn)
+      haveₛ⟨y,hv⟩ := h.total ⟨t,ht⟩ ((mv_name_read_l P hM ⟨t,ht⟩).mp hn)
       exact ⟨y.val,y.property,hv⟩
     · intro t ht x hx y hy e f
       exact congrArg Subtype.val (h.unique ⟨t,ht⟩ ⟨x,hx⟩ ⟨y,hy⟩ e f)
     · intro y hy
-      obtain_dep ⟨t,ht,hv⟩ := h.onto ⟨y,hy⟩
+      haveₛ⟨t,ht,hv⟩ := h.onto ⟨y,hy⟩
       exact ⟨t.val,t.property,(mv_name_read_l P hM t).mpr ht,hv⟩
     · intro p hp a ha t ht y hy g c e
       exact h.check ⟨p,hp⟩ ⟨a,ha⟩ ⟨t,ht⟩ ⟨y,hy⟩ g ((mv_check_at_read_l I M hM _ _ _).mp c) e
@@ -274,7 +274,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
       · rintro ⟨s,hs,p,hp,e,hg,hv⟩
         exact ⟨⟨s,hs⟩,⟨p,hp⟩,(mv_entry_at_read_l I M hM _ _ ⟨t,ht⟩).mp e,hg,hv⟩
     · intro S hS hs
-      obtain_dep ⟨f,k,b⟩ := h.local_graph ⟨S,hS⟩ ((mv_support_read_l P hM ⟨S,hS⟩).mp hs)
+      haveₛ⟨f,k,b⟩ := h.local_graph ⟨S,hS⟩ ((mv_support_read_l P hM ⟨S,hS⟩).mp hs)
       refine ⟨f.val,f.property,fun a ha x hx => ?_,fun e he hm => ?_⟩
       · refine (mv_entry_at_read_l I N h.ext ⟨a,ha⟩ ⟨x,hx⟩ f).trans
           ((k ⟨a,ha⟩ ⟨x,hx⟩).trans ⟨?_,?_⟩)
@@ -282,7 +282,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
           exact ⟨t.val,t.property,a,j,v⟩
         · rintro ⟨t,ht,a,j,v⟩
           exact ⟨⟨t,ht⟩,a,j,v⟩
-      · obtain_dep ⟨a,x,hp⟩ := b ⟨e,he⟩ hm
+      · haveₛ⟨a,x,hp⟩ := b ⟨e,he⟩ hm
         exact ⟨a.val,a.property,x.val,x.property,(mv_pair_at_read_l I N h.ext ⟨e,he⟩ a x).mpr hp⟩
 
 theoremₛ mv_ext_read_l (N) {G} :
@@ -294,12 +294,12 @@ theoremₛ mv_pres_read_l :
   simp only [Mv_pres_formula_d, Mv_poset_m.preserves_d, mv_generic_read_l]
   constructor
   · intro h G g
-    obtain_dep ⟨⟨d,Y,T,k,hL⟩,u⟩ := h G g
+    haveₛ⟨⟨d,Y,T,k,hL⟩,u⟩ := h G g
     let L : Mv_code_m I := ⟨d,Y,T,k⟩
     exact ⟨⟨L,(mv_ext_read_l P hM L).mp hL⟩,fun N n =>
       u N.code N.carrier N.rel N.spec ((mv_ext_read_l P hM N).mpr n)⟩
   · intro h G g
-    obtain_dep ⟨⟨L,hL⟩,u⟩ := h G g
+    haveₛ⟨⟨L,hL⟩,u⟩ := h G g
     exact ⟨⟨L.code,L.carrier,L.rel,L.spec,(mv_ext_read_l P hM L).mpr hL⟩,
       fun d Y T k n => u ⟨d,Y,T,k⟩ ((mv_ext_read_l P hM ⟨d,Y,T,k⟩).mp n)⟩
 
@@ -364,14 +364,14 @@ theoremₛ mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
       Mv_nu_closure_d B.pair_l M.carrier M.rel ∧
       Mv_obs_formula_d B.pair_l false M.carrier M.rel M.carrier M.rel ∧
       Mv_obs_formula_d B.pair_l true M.carrier M.rel M.carrier M.rel := by
-    obtain_dep ⟨X,R,z,k,i,a,b,f,s,n,c,m⟩ := h.2 M.code hM
+    haveₛ⟨X,R,z,k,i,a,b,f,s,n,c,m⟩ := h.2 M.code hM
     obtain ⟨rfl,rfl⟩ := smdl_unique_l B.pair_l M.spec z.model
     exact_pack ⟨z,k,i,a,b,f,s,n,c,m⟩
   have nu (M : B.world_m) (z : M.zfc_d B.omega) (hM : C M.code) (D U : M.native_l.Domain)
       (hU : FilterZF.Maximal_d (ℳ := M.native_l) D U) :
       ∃ q, B.ultrapower_d M M z D U q ∧ B.constant_image_d z D U q U := by
-    obtain_dep ⟨_,_,_,_,_,_,_,n,_,_⟩ := facts M hM
-    obtain_dep ⟨q,a,b⟩ := n D.val D.property U.val U.property
+    haveₛ⟨_,_,_,_,_,_,_,n,_,_⟩ := facts M hM
+    haveₛ⟨q,a,b⟩ := n D.val D.property U.val U.property
       ((mv_ultrafilter_at_read_l _ M D U).mpr hU)
     exact ⟨q,(mv_ultrapower_read_l B M M z D U q).mp a,by balance [Iff.mp, mv_constant_read_l]⟩
   refine ⟨{
@@ -386,32 +386,32 @@ theoremₛ mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
     reverse_ultrapower := fun M hM => ?_
     strong_reverse_ultrapower := fun M hM D U hU => ?_
   }, fun M hM => ⟨(facts M hM).2.1,(facts M hM).2.2.1⟩⟩
-  · obtain_dep ⟨X,R,z,_⟩ := h.2 c hc
+  · haveₛ⟨X,R,z,_⟩ := h.2 c hc
     exact ⟨⟨c,X,R,z.model⟩,rfl,z⟩
-  · obtain_dep ⟨_,_,_,k,_,_,_,_,_,_⟩ := facts M hM
+  · haveₛ⟨_,_,_,k,_,_,_,_,_,_⟩ := facts M hM
     have hC := k N.code N.carrier N.rel hN.2.2.1
       ((mv_def_read_l _ M).mpr hN.1) ((mv_defrel_read_l _ M).mpr hN.2.1)
     exact ⟨N,hC,B.iso_refl_l N⟩
-  · obtain_dep ⟨z,_,_,_,_,_,_,_,k,_⟩ := facts M hM
+  · haveₛ⟨z,_,_,_,_,_,_,_,k,_⟩ := facts M hM
     exact ⟨M,z,hM,(mv_obs_read_l B M M z false).mp k⟩
-  · obtain_dep ⟨_,_,_,_,h',_,_,_,_,_⟩ := facts M hM
+  · haveₛ⟨_,_,_,_,h',_,_,_,_,_⟩ := facts M hM
     balance via [h' N.code N.carrier N.rel q a j N.spec ((mv_emb_read_l B M N q a j).mpr hj)]
-  · obtain_dep ⟨Z,_,_,_,_,_,h',_,_,_⟩ := facts M hM
+  · haveₛ⟨Z,_,_,_,_,_,h',_,_,_⟩ := facts M hM
     have e := (B.models_l Z).1
-    obtain_dep ⟨G,c,Y,T,k,hC,h⟩ := h' D.val D.property R.val R.property z.val z.property
+    haveₛ⟨G,c,Y,T,k,hC,h⟩ := h' D.val D.property R.val R.property z.val z.property
       ((mv_set_order_read_l _ M e D R z).mpr ⟨hO,hP⟩)
     exact ⟨G,⟨c,Y,T,k⟩,hC,(mv_set_ext_read_l _ M ⟨c,Y,T,k⟩ e D R z G).mp h⟩
   · have z := (B.models_l (facts M hM).1).1
-    obtain_dep ⟨_,_,_,_,_,h',_,_,_,_⟩ := facts M hM
-    obtain_dep ⟨G,d,Y,T,k,hC,g,f⟩ := h' P.carrier P.order ((mv_poset_read_l _ M).mpr ⟨P,rfl,rfl⟩)
+    haveₛ⟨_,_,_,_,_,h',_,_,_,_⟩ := facts M hM
+    haveₛ⟨G,d,Y,T,k,hC,g,f⟩ := h' P.carrier P.order ((mv_poset_read_l _ M).mpr ⟨P,rfl,rfl⟩)
       ((mv_pres_read_l P z).mpr hp)
     exact ⟨G,⟨d,Y,T,k⟩,hC,(mv_generic_read_l B.pair_l P).mp g,(mv_ext_read_l P z ⟨d,Y,T,k⟩).mp f⟩
-  · obtain_dep ⟨z,_,_,_,_,_,_,_,_,k⟩ := facts M hM
+  · haveₛ⟨z,_,_,_,_,_,_,_,_,k⟩ := facts M hM
     exact ⟨M,z,hM,(mv_obs_read_l B M M z true).mp k⟩
   · have z := (facts M hM).1
     have Z := B.models_l z
     letₛ w := ⟪ωₛ[M.native_l]⟫
-    obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hw
+    haveₛ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z hw
     balance via [nu M z hM w U hU]
   · have z := (facts M hM).1
     balance via [nu M z hM D U hU]

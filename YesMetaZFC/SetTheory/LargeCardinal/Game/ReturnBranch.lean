@@ -34,11 +34,11 @@ theoremₛ Tg_sequence_d.return_unique_l {ω c o C γ Z A D f π P i m n : M.Dom
     (legs : ∀ i j, Rd_entry_d i j P → M.IsSetFunction I j)
     (hv : Tg_return_node_d ω (U 5) π P m i (v 0) (v 1) (v 2) (v 3) (v 4))
     (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w := by
-  obtain_dep ⟨Y, R, μ, K, η, C, L, V, q, a, row, code, num, a₀, a₁, a₂, a₃, j, i₀, i₁, i₂, i₃, hj, v₀, v₁, v₂, v₃⟩ := hv
-  obtain_dep ⟨Y', R', μ', K', η', C', L', V', q', b, row', code', num', b₀, b₁, b₂, b₃, j', i₀', i₁', i₂', i₃', hj', w₀, w₁, w₂, w₃⟩ := hw'
-  obtain_dep ⟨r, hr, cr⟩ := row
-  obtain_dep ⟨s, hs, cs⟩ := row'
-  obtain_dep ⟨_, eq⟩ := h.archive_unique_l hZF hw columns archive hr hs cr.choose_spec.1 cs.choose_spec.1
+  haveₛ⟨Y, R, μ, K, η, C, L, V, q, a, row, code, num, a₀, a₁, a₂, a₃, j, i₀, i₁, i₂, i₃, hj, v₀, v₁, v₂, v₃⟩ := hv
+  haveₛ⟨Y', R', μ', K', η', C', L', V', q', b, row', code', num', b₀, b₁, b₂, b₃, j', i₀', i₁', i₂', i₃', hj', w₀, w₁, w₂, w₃⟩ := hw'
+  haveₛ⟨r, hr, cr⟩ := row
+  haveₛ⟨s, hs, cs⟩ := row'
+  haveₛ⟨_, eq⟩ := h.archive_unique_l hZF hw columns archive hr hs cr.choose_spec.1 cs.choose_spec.1
   subst s
   have eq := rt_tuple_inj_l cr cs
   have eY : Y = Y' := congrFun eq 1
@@ -82,8 +82,8 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
   have nodes := limit.nodes
   have proper := limit.proper
   have hw := tree.tree.omega
-  obtain_dep ⟨z, hz, _, hzOdd, late⟩ := tail
-  obtain_dep ⟨J, jf, first, adjacent, above⟩ := branch.successor_sequence_l hZF hw tree.tree.diagram.order hz
+  haveₛ⟨z, hz, _, hzOdd, late⟩ := tail
+  haveₛ⟨J, jf, first, adjacent, above⟩ := branch.successor_sequence_l hZF hw tree.tree.diagram.order hz
   have unique {m n i} {v w : Fin 5 → M.Domain}
       (hv : Tg_return_node_d ω (U 5) π P m i (v 0) (v 1) (v 2) (v 3) (v 4))
       (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w := by
@@ -94,15 +94,15 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     intro i hi
     chaseₛ [jf] at i as ⟨k, hk, hik⟩
     have odd : Tg_odd_node_d (U 5) k := (above i k hik).elim (fun eq => eq ▸ hzOdd) (fun zk => (late k hk zk).1.1)
-    obtain_dep ⟨m, r, t, hr, pair⟩ := odd
-    obtain_dep ⟨n, S, s, t, g, _, _, _, _, _, _, trace⟩ := nodes m k r t hk hr pair
+    haveₛ⟨m, r, t, hr, pair⟩ := odd
+    haveₛ⟨n, S, s, t, g, _, _, _, _, _, _, trace⟩ := nodes m k r t hk hr pair
     let v : Fin 5 → M.Domain := [n, S, s, t, g].get
-    obtain_dep ⟨q, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
+    haveₛ⟨q, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
     exact ⟨q, ⟨k, hik, m, n, S, s, t, g, trace, code⟩⟩
   case unique =>
     intro i _ r s hr hs
-    obtain_dep ⟨k, hk, m, n, S, s₀, t₀, g, trace, code⟩ := hr
-    obtain_dep ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := hs
+    haveₛ⟨k, hk, m, n, S, s₀, t₀, g, trace, code⟩ := hr
+    haveₛ⟨l, hl, m', n', S', s', t', g', trace', code'⟩ := hs
     have eq := (fn0_function_l (ZF.modelsKP hZF) jf).1.2 i l k hl hk
     subst l
     let v : Fin 5 → M.Domain := [n, S, s₀, t₀, g].get
@@ -114,14 +114,14 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
   have read i r (v : Fin 5 → M.Domain) (hr : Rd_entry_d i r F) (code : Rt_tuple_d v r) :
       ∃ k m, Rd_entry_d i k J ∧ Tg_return_node_d ω (U 5) π P m k (v 0) (v 1) (v 2) (v 3) (v 4) ∧
         M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧ Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) := by
-    obtain_dep ⟨k, hk, m, n, S, s, t, g, trace, pack⟩ := ((fs i r).mp hr).2
+    haveₛ⟨k, hk, m, n, S, s, t, g, trace, pack⟩ := ((fs i r).mp hr).2
     have eq := rt_tuple_inj_l pack code
     have trace : Tg_return_node_d ω (U 5) π P m k (v 0) (v 1) (v 2) (v 3) (v 4) :=
       congrFun eq 0 ▸ congrFun eq 1 ▸ congrFun eq 2 ▸ congrFun eq 3 ▸ congrFun eq 4 ▸ trace
     have copy := trace
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, row, _⟩ := copy
-    obtain_dep ⟨r, hr, cell⟩ := row
-    obtain_dep ⟨n', S', s', t', g', hn, hS, hs, ht, hg, node, tr⟩ :=
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, row, _⟩ := copy
+    haveₛ⟨r, hr, cell⟩ := row
+    haveₛ⟨n', S', s', t', g', hn, hS, hs, ht, hg, node, tr⟩ :=
       nodes m k r cell.choose (jf.bound_l hk).2 hr cell.choose_spec.1
     let w : Fin 5 → M.Domain := [n', S', s', t', g'].get
     have eq : v = w := unique trace tr
@@ -130,17 +130,17 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     rw [eq]
     revert a; rowₛ [limit.transitive ω limit.omega_mem n' hn]
   have coded i r (hr : Rd_entry_d i r F) : ∃ v : Fin 5 → M.Domain, Rt_tuple_d v r := by
-    obtain_dep ⟨_, _, _, n, S, s, t, g, _, pack⟩ := ((fs i r).mp hr).2
+    haveₛ⟨_, _, _, n, S, s, t, g, _, pack⟩ := ((fs i r).mp hr).2
     exact ⟨_, pack⟩
   refine ⟨D', J, F, ⟨hw, limit.transitive, limit.omega_mem, jf, by balance [fn0_of_function_l] , coded, read, ?_⟩⟩
   intro i j r s v w succ hr hs code pack
-  obtain_dep ⟨x, m, hx, tr, _, _, _⟩ := read i r v hr code
-  obtain_dep ⟨y, n, hy, tr', _, _, _⟩ := read j s w hs pack
+  haveₛ⟨x, m, hx, tr, _, _, _⟩ := read i r v hr code
+  haveₛ⟨y, n, hy, tr', _, _, _⟩ := read j s w hs pack
   haveₛ pred := adjacent via []
   have zy : M.mem z y := (above i x hx).elim (fun eq => eq.symm ▸ pred.1)
     (fun zx => (hw.members_areOrdinals (ZF.modelsKP hZF) y (branch.subset y (jf.bound_l hy).2)).transitive x pred.1 z zx)
-  obtain_dep ⟨edge, prior⟩ := late y (jf.bound_l hy).2 zy
-  obtain_dep ⟨_, q, ξ, k, e, t, ℓ, Sₑ, Y, R, μ, K, η, C, L, V, c, S, l, digits, g, row, br, odd, pk, hξ⟩ := edge
+  haveₛ⟨edge, prior⟩ := late y (jf.bound_l hy).2 zy
+  haveₛ⟨_, q, ξ, k, e, t, ℓ, Sₑ, Y, R, μ, K, η, C, L, V, c, S, l, digits, g, row, br, odd, pk, hξ⟩ := edge
   have eq := pk.unique_l hZF tree.tree.diagram.order pred (branch.subset y (jf.bound_l hy).2)
   subst k
   have ne : t ≠ e := by
@@ -148,7 +148,7 @@ theoremₛ Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P} {U}
     rcases odd with ⟨_, ex, _⟩ | ⟨ne, _⟩
     · exact (prior x pk).2.1 (ex.symm ▸ hξ)
     · exact ne eq
-  obtain_dep ⟨l', S', s', t', g', l₀, S₀, s₀, t₀, g₀, _, _, _, _, step, _, _, new, old, sub, _⟩ :=
+  haveₛ⟨l', S', s', t', g', l₀, S₀, s₀, t₀, g₀, _, _, _, _, step, _, _, new, old, sub, _⟩ :=
     proper q ξ y x e t ℓ Sₑ Y R μ K η C L V c S l digits g (jf.bound_l hy).2 row br odd pk ne
   let v' : Fin 5 → M.Domain := [l₀, S₀, s₀, t₀, g₀].get
   let w' : Fin 5 → M.Domain := [l', S', s', t', g'].get
@@ -204,31 +204,31 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
     (origin : Tg_return_tree_d hZF ω c X N H π P S S' σ x) (input : Fn0_d ω A x)
     (unions : ∀ a, Tg_return_union_d hZF ω N F a (g a)) :
     ∃ Y q t u, Tg_cofinal_branch_d hZF ω Y S q ∧ Tg_graph_d I ω t ∧ Tg_graph_d I ω u ∧ Tg_join_d I ω x t u q := by
-  obtain_dep ⟨d, W, mn, map, _, treeImage, trees, plays⟩ := origin
+  haveₛ⟨d, W, mn, map, _, treeImage, trees, plays⟩ := origin
   have nat := map.natural_l hZF h.omega h.transitive xt mn mx h.omega_mem
   have compose a := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) (unions a).1) map.1.1
-  obtain_dep ⟨f₀, fn₀, graph₀⟩ := compose 0
-  obtain_dep ⟨f₁, fn₁, graph₁⟩ := compose 1
-  obtain_dep ⟨f₂, fn₂, graph₂⟩ := compose 2
+  haveₛ⟨f₀, fn₀, graph₀⟩ := compose 0
+  haveₛ⟨f₁, fn₁, graph₁⟩ := compose 1
+  haveₛ⟨f₂, fn₂, graph₂⟩ := compose 2
   let f : Fin 3 → M.Domain := [f₀, f₁, f₂].get
   have fn : ∀ a, M.IsSetFunctionFromTo I (f a) ω X := by rowₛ
   have graph : ∀ a i y, Rd_entry_d i y (f a) ↔ M.mem i ω ∧ ∃ x, Rd_entry_d i x (g a) ∧ Rd_entry_d x y σ := by rowₛ
   have front i y (iy : Rd_entry_d i y f₀) : Rd_entry_d i y x := by
-    obtain_dep ⟨hi,z,⟨p,pair,hp⟩,zy⟩ := (graph₀ i y).mp iy
-    obtain_dep ⟨j,r,v,jr,code,hp⟩ := ((unions 0).2.1 p).mp hp
-    obtain_dep ⟨k,m,_,trace,_,_,_⟩ := h.rows j r v jr code
-    obtain_dep ⟨s,is,sub⟩ := fillₛ plays via []
+    haveₛ⟨hi,z,⟨p,pair,hp⟩,zy⟩ := (graph₀ i y).mp iy
+    haveₛ⟨j,r,v,jr,code,hp⟩ := ((unions 0).2.1 p).mp hp
+    haveₛ⟨k,m,_,trace,_,_,_⟩ := h.rows j r v jr code
+    haveₛ⟨s,is,sub⟩ := plays via []
     have entry : Rd_entry_d i y s := (map.entry_l hZF h.omega h.transitive xt mn mx (nat i hi) zy is).mp ⟨p,pair,hp⟩
     exact entry.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   have fnx := fn0_function_l (ZF.modelsKP hZF) input
   have ex : f₀ = x := fn₀.1.1.eq_of_pairMember_iff hZF.1 fnx.1.1 (fun i y => ⟨front i y,fun iy => by
     chaseₛ⟩)
-  obtain_dep ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
+  haveₛ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
   refine_pack ⟨Y,q,f₁,f₂,⟨by balance [fn0_of_function_l] ,fun n hn => ?_⟩,
     ⟨fn₁.1,fn₁.2.1⟩,⟨fn₂.1,fn₂.2.1⟩,ex ▸ join⟩
-  obtain_dep ⟨z, _, p, pp, hp⟩ := (unions 2).1.2.1 n hn
-  obtain_dep ⟨i, r, v, hr, code, hp⟩ := ((unions 2).2.1 p).mp hp
-  obtain_dep ⟨k, m, _, trace, hvω, member, node⟩ := h.rows i r v hr code
+  haveₛ⟨z, _, p, pp, hp⟩ := (unions 2).1.2.1 n hn
+  haveₛ⟨i, r, v, hr, code, hp⟩ := ((unions 2).2.1 p).mp hp
+  haveₛ⟨k, m, _, trace, hvω, member, node⟩ := h.rows i r v hr code
   have nlen : M.mem n (v 0) := (node.2.2.1.2 n).mpr ⟨z,p,pp,hp⟩
   haveₛ treeEq := trees via []
   chaseₛ [map.1] at (v 2) as ⟨s, _, is⟩
@@ -245,18 +245,18 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
       Fin.cases node.1 (Fin.cases node.2.1 (Fin.cases node.2.2.1 (fun a => Fin.elim0 a))) a
     have newGraph := (map.tg_graph_l hZF h.omega h.transitive xt mn mx (nat _ hvω) coord).mp oldGraph
     intro p hp
-    obtain_dep ⟨j, y, pair⟩ := newGraph.1.1 p hp
+    haveₛ⟨j, y, pair⟩ := newGraph.1.1 p hp
     have entry : Rd_entry_d j y (w ([2,3,4].get a)) := ⟨p,pair,hp⟩
     have hj := (newGraph.2 j).mpr ⟨y,entry⟩
     have hjω := h.omega.transitive (ZF.modelsKP hZF) _ hvω j hj
-    obtain_dep ⟨x, ix⟩ := (oldGraph.2 j).mp hj
+    haveₛ⟨x, ix⟩ := (oldGraph.2 j).mp hj
     have xN := (rd_entry_transitive_l h.transitive (member ([2,3,4].get a)) ix).2
     chaseₛ [map.1] at x as ⟨y', _, iy⟩
     have iy' := (map.entry_l hZF h.omega h.transitive xt mn mx (nat j hjω) iy coord).mp ix
     have eq := newGraph.1.2 j y' y iy' entry
-    obtain_dep ⟨p', pair', hp'⟩ := (graph a j y).mpr ⟨hjω, x, ((cut.2 j x).mp ix).2, eq ▸ iy⟩
+    haveₛ⟨p', pair', hp'⟩ := (graph a j y).mpr ⟨hjω, x, ((cut.2 j x).mp ix).2, eq ▸ iy⟩
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
-  obtain_dep ⟨_, _, _, q', hq', joined⟩ := new
+  haveₛ⟨_, _, _, q', hq', joined⟩ := new
   exact_pack ⟨v 0,q',nlen,hvω,hq',joined.1,Tg_join_d.subset_l joined join fn₀.1 fn₁.1 fn₂.1
     (h.omega.transitive (ZF.modelsKP hZF) _ hvω) (sub 0) (sub 1) (sub 2)⟩
 

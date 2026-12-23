@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Reflection.WeakSkolem
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱 Skolem 图上的真正有限嵌套项
 
@@ -42,7 +43,7 @@ theoremₛ wt_num_members_l (hE : Extensional M) {n} {N}
   induction n generalizing N with
   | zero => exact ⟨fun hx => (hN x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨K, hK, hN⟩ := hN
+    haveₛ⟨K, hK, hN⟩ := hN
     constructor
     · intro hx
       rcases (hN x).mp hx with hx | hx
@@ -90,7 +91,7 @@ theoremₛ Wt_seq_d.function_l (hKP) {n : Nat} {v : Fin n → M.Domain} {s N X}
       obtainₛ i from (wt_num_members_l hKP.1 hN k).mp hk
       exact ⟨v i, (h.entries k _).mpr ⟨i, hi, rfl⟩⟩
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨i, hi, _⟩ := (h.entries k x).mp hx
+      haveₛ⟨i, hi, _⟩ := (h.entries k x).mp hx
       balance [num_lt_l hKP.1, i.isLt]
   · intro k hk
     obtainₛ i from (wt_num_members_l hKP.1 hN k).mp hk
@@ -116,12 +117,12 @@ theoremₛ Wt_seq_d.unique_l (hE) {n} {v} {s t}
   intro p
   constructor
   · intro hp
-    obtain_dep ⟨i, x, hi⟩ := h.pairs p hp
-    obtain_dep ⟨q, hq, hqt⟩ := (g.entries i x).mpr ((h.entries i x).mp ⟨p, hi, hp⟩)
+    haveₛ⟨i, x, hi⟩ := h.pairs p hp
+    haveₛ⟨q, hq, hqt⟩ := (g.entries i x).mpr ((h.entries i x).mp ⟨p, hi, hp⟩)
     balance [I.unique]
   · intro hp
-    obtain_dep ⟨i, x, hi⟩ := g.pairs p hp
-    obtain_dep ⟨q, hq, hqs⟩ := (h.entries i x).mpr ((g.entries i x).mp ⟨p, hi, hp⟩)
+    haveₛ⟨i, x, hi⟩ := g.pairs p hp
+    haveₛ⟨q, hq, hqs⟩ := (h.entries i x).mpr ((g.entries i x).mp ⟨p, hi, hp⟩)
     balance [I.unique]
 
 /-- 任意有限元数的真正嵌套项；生成元及运算标签与语法本身分离。 -/
@@ -174,8 +175,8 @@ theoremₛ wt_eval_unique_l (hE) {T K : M.Domain}
   induction t generalizing x y with
   | gen a => exact hx.trans hy.symm
   | app l n t ih =>
-    obtain_dep ⟨a, s, p, ha, hs, hp, hx⟩ := hx
-    obtain_dep ⟨b, r, q, hb, hr, hq, hy⟩ := hy
+    haveₛ⟨a, s, p, ha, hs, hp, hx⟩ := hx
+    haveₛ⟨b, r, q, hb, hr, hq, hy⟩ := hy
     have e : a = b := funext fun i => ih i (ha i) (hb i)
     subst b
     have e := hs.unique_l I hE hr
@@ -189,7 +190,7 @@ theoremₛ wt_eval_bound_l {T X D K : M.Domain} (hK : M.IsSetFunctionFromTo I K 
   cases t with
   | gen a => exact hx ▸ hv a
   | app l n t =>
-    obtain_dep ⟨_, _, _, _, _, _, hp⟩ := hx
+    haveₛ⟨_, _, _, _, _, _, hp⟩ := hx
     chaseₛ
 
 /-- 求值只读取项中实际出现的有限个生成元。 -/

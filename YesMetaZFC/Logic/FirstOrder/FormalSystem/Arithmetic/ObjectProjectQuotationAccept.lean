@@ -53,13 +53,13 @@ where
       exact ha _ _ (by table_mem)
     | 4 | 9 | 10 =>
       rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-      obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
       cases e
       exact hu _ _ _ (by table_mem) (go p x hx)
     | 5 | 6 | 7 | 8 =>
       rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-      obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
       cases e
       exact hb _ _ _ _ _ (by table_mem) (go l x hx) (go r y hy)
     | _ + 12 => cases h

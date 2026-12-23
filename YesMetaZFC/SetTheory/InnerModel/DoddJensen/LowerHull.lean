@@ -28,14 +28,14 @@ theoremₛ Dj_iterable_d.lower_hull_l (Z : M.Models ZFC) {ω μ D X U S r V}
   let I := kp_pair_l k
   let K := ZF.models_kpi_l z
   have stage := it.stage_l z
-  obtain_dep ⟨a, oa, lev⟩ := stage.level
-  obtain_dep ⟨c, A, R, src⟩ := dj_stage_model_exists_l z stage
+  haveₛ⟨a, oa, lev⟩ := stage.level
+  haveₛ⟨c, A, R, src⟩ := dj_stage_model_exists_l z stage
   have la := ja_value_trace_l K oa lev src.1
-  obtain_dep ⟨H, Y, W, j, b, core⟩ := fillₛ ra_c1_exists_l via [src.2, stage.index]
-  obtain_dep ⟨e, Q, c', R', dst, src', f⟩ := core.embedding
+  haveₛ⟨H, Y, W, j, b, core⟩ := ra_c1_exists_l via [src.2, stage.index]
+  haveₛ⟨e, Q, c', R', dst, src', f⟩ := core.embedding
   obtain ⟨rfl, rfl⟩ := spred_unique_l I z.1 src.2 src'
   obtain ⟨ob, ly, _⟩ := core.level
-  obtain_dep ⟨d, st, dd⟩ := fillₛ stage.pullback_l via [f]
+  haveₛ⟨d, st, dd⟩ := stage.pullback_l via [f]
   have my : Dj_stage_model_d I Y W e W Q :=
     ⟨ra_cut_iff_l.mpr fun x => ⟨fun hx => ⟨dst.2.1 x hx, hx⟩, And.right⟩, dst⟩
   have g := f.s0_l I

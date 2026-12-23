@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.Extensionality
 import YesMetaZFC.Model.SetTheory.Relations.SeparationSource
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系中的实际常值与恒等函数
 
@@ -44,7 +45,7 @@ theoremₛ sc_identity_raw_l {ω c Y S}
       ∀ x, Rd_entry_d x.val d.val S → Rd_entry_d x x f := by
   let N := smdl_structure_l I (R := S) model.2.1
   let ρ : Env N 0 := ⟨Fin.elim0, fun _ => d⟩
-  obtain_dep ⟨P, prod⟩ := (theory.algebra model.2.1 ρ).1.2.2.1 d d
+  haveₛ⟨P, prod⟩ := (theory.algebra model.2.1 ρ).1.2.2.1 d d
   change Formula.satisfies (((ρ.push d).push d).push P) (ri_image_m .prod (.bound 2) (.bound 1) .newest) at prod
   simp only [ri_image_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, ri_value_sat_l en, ri_guard_sat_l en,
@@ -55,19 +56,19 @@ theoremₛ sc_identity_raw_l {ω c Y S}
   let η : Env N 1 := ⟨fun _ => d, fun _ => d⟩
   have read p : φ.denote η p ↔ ∃ x, N.mem x d ∧ KPair_d N p x x := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l en]; rfl
-  obtain_dep ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c) hω
-  obtain_dep ⟨f, hf, sep⟩ := fillₛ sc_separate_raw_l via [φ, η, P]
+  haveₛ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c) hω
+  haveₛ⟨f, hf, sep⟩ := sc_separate_raw_l via [φ, η, P]
   let F : N.Domain := ⟨f, hf⟩
   have members p : N.mem p F ↔ ∃ x, N.mem x d ∧ KPair_d N p x x := by
     refine ⟨fun hp => (read p).mp ((sep p).mp hp).2, fun ⟨x, hx, pair⟩ => ?_⟩
-    obtain_dep ⟨v, hv, pv⟩ := prod.2 x hx x hx trivial
+    haveₛ⟨v, hv, pv⟩ := prod.2 x hx x hx trivial
     exact (sep p).mpr ⟨kpair_unique_l N en pv pair ▸ hv, (read p).mpr ⟨x, hx, pair⟩⟩
   have graph x y : Rd_entry_d x y F ↔ N.mem x d ∧ x = y := by
     constructor
     · rintro ⟨p, pair, hp⟩
       chaseₛ
     · rintro ⟨hx, rfl⟩
-      obtain_dep ⟨p, _, pair⟩ := prod.2 x hx x hx trivial
+      haveₛ⟨p, _, pair⟩ := prod.2 x hx x hx trivial
       exact ⟨p, pair, (members p).mpr ⟨x, hx, pair⟩⟩
   refine ⟨F, ⟨?_, fun x hx => ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩, ?_⟩,
     fun x hx => (graph x x).mpr ⟨hx, rfl⟩⟩

@@ -17,7 +17,7 @@ theoremₛ check_env_l (hZF : M.Models ZF) {n b} (hb : M.mem b B) (v : Fin n →
     ∃ ρ : Env M n, (∀ i, Check_d M b (v i) (ρ.bound i)) ∧
       ∀ t : Term n, Name_d M B (t.eval ρ) := by
   obtainₛ s from Classical.axiomOfChoice (fun i => zf_check_l M hZF hb (v i))
-  obtain_dep ⟨t, _, ht, _⟩ := zf_check_l M hZF hb b
+  haveₛ⟨t, _, ht, _⟩ := zf_check_l M hZF hb b
   refine ⟨⟨s, fun _ => t⟩, fun i => (hs i).1, ?_⟩
   intro a
   cases a with

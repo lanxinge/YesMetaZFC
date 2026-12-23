@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestQuery
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原生查询和布尔运算的有限项
 
@@ -13,8 +14,8 @@ variable {M : Structure.{u}} {ω A α X B L c R n G H p q : M.Domain}
 
 theoremₛ Ra_base_d.prefix_l (k : M.Models KP) (t : Ra_base_d X) (px : M.mem p X) (qx : M.mem q X) :
     ∃ r, M.mem r X ∧ ∀ ⦃F x u y⦄, Ra_tm_d k X F q x u → KPair_d M y p u → Ra_tm_d k X F r x y := by
-  obtain_dep ⟨a,ax,con⟩ := t.const_l k px
-  obtain_dep ⟨r,rx,pair⟩ := t.pair_l k ax qx
+  haveₛ⟨a,ax,con⟩ := t.const_l k px
+  haveₛ⟨r,rx,pair⟩ := t.pair_l k ax qx
   exact ⟨r,rx,fun _ _ _ _ h code => pair (con (h.mem_l t.trans).2.1) h code⟩
 
 variable (e : Extensional M) in
@@ -46,7 +47,7 @@ variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d B α X)
 
 include Z hw lev in
 theoremₛ ja_nat_subset_l {x} (xx : M.mem x X) : M.MemberSubset ω X := by
-  obtain_dep ⟨w,hw',nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w,hw',nat⟩ := KPi.exists_omega_l K
   obtain rfl := hw'.eq_l Z.1 hw
   exact fun i iw => ja_natural_mem_l Z lev xx ((nat i).mp iw)
 
@@ -56,29 +57,29 @@ theoremₛ Ra_grade_d.s1_l {a m F r b E} (ha : Ss1_formula_d I ω a m F r)
     (bw : M.mem b ω) (bound : Sbound_d I F b) (space : M.IsFunctionSpace I E b X) :
     ∃ p, M.mem p X ∧ ∀ s, M.mem s E → (Ra_pos_d X H p s ↔ Ssat_d I X R E F m r s) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨u,ux⟩ := t.nonempty
+  haveₛ⟨u,ux⟩ := t.nonempty
   haveₛ ax := ja_sformula_mem_l via [ha.1]
   have bx := ja_nat_subset_l Z hw lev ux b bw
-  obtain_dep ⟨id,ix,var⟩ := t.var_l k
-  obtain_dep ⟨d,dx,pad⟩ := t.prefix_l k bx ix
-  obtain_dep ⟨h,hx,code⟩ := t.prefix_l k ax dx
-  obtain_dep ⟨v,vx,pack⟩ := t.prefix_l k ux hx
-  obtain_dep ⟨j,jx,ask⟩ := fillₛ g.native_l via []
-  obtain_dep ⟨p,px,comp⟩ := t.comp_l k vx jx
+  haveₛ⟨id,ix,var⟩ := t.var_l k
+  haveₛ⟨d,dx,pad⟩ := t.prefix_l k bx ix
+  haveₛ⟨h,hx,code⟩ := t.prefix_l k ax dx
+  haveₛ⟨v,vx,pack⟩ := t.prefix_l k ux hx
+  haveₛ⟨j,jx,ask⟩ := g.native_l via []
+  haveₛ⟨p,px,comp⟩ := t.comp_l k vx jx
   refine ⟨p,px,fun s se => ?_⟩
   have sn := (space s).mp se
   have sx := rd_finite_seq_mem_l Z hw t.closed ux bw sn
-  obtain_dep ⟨w,wx,bs⟩ := t.closed.pair_l k bx sx
-  obtain_dep ⟨z,zx,aw⟩ := t.closed.pair_l k ax wx
-  obtain_dep ⟨q,qx,uz⟩ := t.closed.pair_l k ux zx
-  obtain_dep ⟨o,qo,hit,_⟩ := ask qx (show Rd_quad_d q u a b s from ⟨w,bs,z,aw,uz⟩) ha bw
+  haveₛ⟨w,wx,bs⟩ := t.closed.pair_l k bx sx
+  haveₛ⟨z,zx,aw⟩ := t.closed.pair_l k ax wx
+  haveₛ⟨q,qx,uz⟩ := t.closed.pair_l k ux zx
+  haveₛ⟨o,qo,hit,_⟩ := ask qx (show Rd_quad_d q u a b s from ⟨w,bs,z,aw,uz⟩) ha bw
   have pv := comp (pack (code (pad (var sx) bs) aw) uz) qo
   refine (g.unfold_l.2.1.pos_l Z t g.functions_l.1 pv).trans (hit.trans ?_)
   obtainₛ D,full := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
+  haveₛ⟨f,fill,ff⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
   have sub := (hw.isOrdinal k).transitive b bw
   have read x (xx : M.mem x X) : Ssk_wit_d I ω c X u a b s x ↔ Ssat_d I X R E F m r s := by
-    obtain_dep ⟨y,upd,fy⟩ := senv_update_exists_l I Z ff bw xx
+    haveₛ⟨y,upd,fy⟩ := senv_update_exists_l I Z ff bw xx
     rw [ssk_wit_decode_l I Z.1 bw sn fill upd,satisfies_decode_l I Z.1 hs.1 ha.1 full]
     apply ssat_spaces_l I Z ha.1.2.1 bound full space sub (fun _ h => h) ha.1.2.2 ((full y).mpr fy) se
     intro i z ib
@@ -92,18 +93,18 @@ theoremₛ Ra_grade_d.nor_l (px qx) :
   let φ := ra_empty_pair_m (.bound 1 : Term 2)
   have hd : φ.IsDelta0 := ra_empty_pair_delta_l _
   have cl : φ.FreeClosed := ra_empty_pair_m_freeClosed _ rfl
-  obtain_dep ⟨l,lx,test⟩ := g.test_l Z hw oa lev closed well hs (P := Ra_empty_pair_d)
+  haveₛ⟨l,lx,test⟩ := g.test_l Z hw oa lev closed well hs (P := Ra_empty_pair_d)
     (.bounded (.pure hd)) (pr_base_closed_l φ cl) (fun ρ =>
       (pr_base_sat_l I k hs t.trans ρ φ hd).trans (ra_empty_pair_sat_l Z.1 _ (.bound 1)))
-  obtain_dep ⟨a,ax,pair⟩ := t.pair_l k px qx
-  obtain_dep ⟨r,rx,comp⟩ := t.comp_l k ax lx
+  haveₛ⟨a,ax,pair⟩ := t.pair_l k px qx
+  haveₛ⟨r,rx,comp⟩ := t.comp_l k ax lx
   have fn := ra_tm_function_l Z t.trans t.closed g.functions_l.1
   have ev := g.unfold_l.2.1
   refine ⟨r,rx,fun x xx => ?_⟩
-  obtain_dep ⟨u,ux,pu,_⟩ := fn p px x xx
-  obtain_dep ⟨v,vx,qv,_⟩ := fn q qx x xx
-  obtain_dep ⟨w,wx,uv⟩ := t.closed.pair_l k ux vx
-  obtain_dep ⟨_,_,out,_⟩ := fn l lx w wx
+  haveₛ⟨u,ux,pu,_⟩ := fn p px x xx
+  haveₛ⟨v,vx,qv,_⟩ := fn q qx x xx
+  haveₛ⟨w,wx,uv⟩ := t.closed.pair_l k ux vx
+  haveₛ⟨_,_,out,_⟩ := fn l lx w wx
   rw [ev.pos_l Z t g.functions_l.1 (comp (pair pu qv uv) out),
     ← ev.pos_l Z t g.functions_l.1 out,test w wx,ra_empty_pair_l Z.1 uv,
     ev.pos_l Z t g.functions_l.1 pu,ev.pos_l Z t g.functions_l.1 qv]

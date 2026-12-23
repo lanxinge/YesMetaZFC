@@ -29,8 +29,8 @@ defₛ Dj_callable_d {l} (t : Dj_collapse_m l R η L a X N r Ξ) (G : M.Domain) 
 theoremₛ Dj_target_m.call_l {ω Y} {h : Dj_test_m k ω R η L a X Y N r} (t : Dj_target_m h)
     (pr : Ra_program_d k X h.S G) (fn : M.IsSetFunctionFromTo I G X X) : Dj_callable_d t.toDj_collapse_m G := by
   intro s x
-  obtain_dep ⟨p,px,read⟩ := pr
-  obtain_dep ⟨y,out⟩ := x.calc_l Z px
+  haveₛ⟨p,px,read⟩ := pr
+  haveₛ⟨y,out⟩ := x.calc_l Z px
   refine ⟨y,?_⟩
   intro i iv u v iu iv'
   chaseₛ [fn, (x.mem_l iu)] at u as ⟨w,_,uw⟩
@@ -42,7 +42,7 @@ theoremₛ Dj_tracks_d.apply_l (tr : Dj_tracks_d η X Ξ r t.F t.B G S)
     (call : Dj_callable_d t G) (x : Dj_val_m s) :
     ∃ y : Dj_val_m s, Rd_entry_d x.val y.val S ∧
       ∀ i, M.mem i s.v → ∀ u v, x.at_d i u → y.at_d i v → Rd_entry_d u v G := by
-  obtain_dep ⟨y,row⟩ := call x
+  haveₛ⟨y,row⟩ := call x
   have hit : x.two_d y (fun a b => Rd_entry_d a b G) := (s.win.principal_l Z s.coord).mono_l row
   exact ⟨y,tr.read_l Z hit,row⟩
 
@@ -57,15 +57,15 @@ theoremₛ Dj_pred_los_d.witness_l {n} (u : Fin n → Dj_val_m s)
   let f i := (u i).fn
   have fw i : M.mem (f i) s.W := (u i).member
   have out i : Dj_output_d t.F t.B (f i) s.ξ (σ.bound i).val := args i ▸ (u i).out
-  obtain_dep ⟨W,g,_,gw,_,pick⟩ := law.select s f fw pr hc
-  obtain_dep ⟨z,zu,gz⟩ := t.total_l Z s gw
+  haveₛ⟨W,g,_,gw,_,pick⟩ := law.select s f fw pr hc
+  haveₛ⟨z,zu,gz⟩ := t.total_l Z s gw
   let y : Dj_val_m s := ⟨g,z,gw,gz⟩
   let v : Dst.Domain := ⟨z,zu⟩
   have pos := law.sigma_l Z (.existsE pr) hc s f fw σ out
   have hit := law.sigma_l Z pr hc s (Fin.cases g f) (Fin.cases gw fw) (σ.push v) (Fin.cases gz out)
-  obtain_dep ⟨i,iv,ok,good⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) (s.win.inter_l Z pos hit)
-  obtain_dep ⟨ρ,row⟩ := s.env_l Z src iv fw
-  obtain_dep ⟨w,wx,iw⟩ := y.row_l iv
+  haveₛ⟨i,iv,ok,good⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) (s.win.inter_l Z pos hit)
+  haveₛ⟨ρ,row⟩ := s.env_l Z src iv fw
+  haveₛ⟨w,wx,iw⟩ := y.row_l iv
   let l : Src.Domain := ⟨w,wx⟩
   have some := (Formula.satisfies_exists_iff ..).mp
     ((ok ρ row).mpr ((Formula.satisfies_exists_iff ..).mpr yes))
@@ -81,7 +81,7 @@ theoremₛ pack_l : ∃ p : Dj_val_m s, KPair_d M p.val x.val y.val ∧ p.three_
   have read (w : Dst.Domain) : Formula.satisfies (σ.push w) (pr_base_m φ) ↔ KPair_d M w.val x.val y.val :=
     (pr_base_sat_l I k dst t.iso.transitive _ φ (kpair0_delta_l ..)).trans
       (kpair0_sat_l Z.1 _ .newest (.bound 1) (.bound 2))
-  obtain_dep ⟨v,vu,tag⟩ := (law.closed_l Z).1.pair_l k x.inside_l y.inside_l
+  haveₛ⟨v,vu,tag⟩ := (law.closed_l Z).1.pair_l k x.inside_l y.inside_l
   obtainₛ p from law.witness_l Z (Fin.cases x (fun _ => y)) σ (by rowₛ)
     (φ := pr_base_m φ) (.bounded (.pure (kpair0_delta_l ..)))
     (pr_base_closed_l φ (kpair0_m_freeClosed _ _ _ rfl rfl rfl)) ⟨⟨v,vu⟩,(read _).mpr tag⟩

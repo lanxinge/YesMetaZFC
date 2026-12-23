@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Analytic.NumericWitness
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.Relations.NumericBitRead
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryExtWitness
 /-! # 数字档案外延性的逐点见证 -/
@@ -41,7 +42,7 @@ theoremₛ il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have row q : M.mem q T ↔ Il_diff_pair_d D P R q := by
       exact (hT q).trans ⟨And.right,fun h => ⟨(cube q).mpr
         (h.elim fun p ⟨pP,i,iD,h,_⟩ => ⟨p,pP,i,dw i iD,h⟩),h⟩⟩
-    obtain_dep ⟨G,fg,select⟩ := an_witness_l ext sep pair ord zw cube (R := T)
+    haveₛ⟨G,fg,select⟩ := an_witness_l ext sep pair ord zw cube (R := T)
     refine ⟨G,fg,fun x y p i xD yD ne c pi => ?_⟩
     have pP := (square p).mpr ⟨x,dw x xD,y,dw y yD,c⟩
     have h : ∃ j, M.mem j D ∧ Il_diff_d R x y j := by
@@ -50,17 +51,17 @@ theoremₛ il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       apply ne (he x xD y yD fun j jD => ⟨fun jx => ?_,fun jy => ?_⟩)
       · exact Classical.byContradiction fun jy => no ⟨j,jD,.inl ⟨jx,jy⟩⟩
       · exact Classical.byContradiction fun jx => no ⟨j,jD,.inr ⟨jy,jx⟩⟩
-    obtain_dep ⟨j,jD,diff⟩ := h
-    obtain_dep ⟨q,cq⟩ := pair p j
+    haveₛ⟨j,jD,diff⟩ := h
+    haveₛ⟨q,cq⟩ := pair p j
     have pj : Rd_entry_d p j T := ⟨q,cq,(row q).mpr ⟨p,pP,j,jD,cq,x,xD,y,yD,c,diff⟩⟩
-    obtain_dep ⟨r,cr,rt⟩ := select p i pi ⟨j,dw j jD,pj⟩
+    haveₛ⟨r,cr,rt⟩ := select p i pi ⟨j,dw j jD,pj⟩
     chaseₛ
   · rintro ⟨G,fg,check⟩ x xD y yD same
     apply Classical.byContradiction
     intro ne
-    obtain_dep ⟨p,c⟩ := pair x y
+    haveₛ⟨p,c⟩ := pair x y
     chaseₛ [fg] at p as ⟨i,_,pi⟩
-    obtain_dep ⟨iD,h⟩ := check x y p i xD yD ne c pi
+    haveₛ⟨iD,h⟩ := check x y p i xD yD ne c pi
     exact h.elim (fun ⟨ix,iy⟩ => iy ((same i iD).mp ix)) (fun ⟨iy,ix⟩ => ix ((same i iD).mpr iy))
 
 end YesMetaZFC.SetTheory.Pmax
@@ -137,13 +138,13 @@ theoremₛ il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M
     have yw := dw y yD
     have jw := (wit.bound_l pj).2
     have pX := (grid.square_l p).mpr ⟨x,xw,y,yw,cp⟩
-    obtain_dep ⟨q,cq⟩ := pair j x
-    obtain_dep ⟨s,cs⟩ := pair j y
+    haveₛ⟨q,cq⟩ := pair j x
+    haveₛ⟨s,cs⟩ := pair j y
     have qX := (grid.square_l q).mpr ⟨j,jw,x,xw,cq⟩
     have sX := (grid.square_l s).mpr ⟨j,jw,y,yw,cs⟩
-    obtain_dep ⟨b,i,ci,ib⟩ := fillₛ nr_tag_value_exists_l via [(keyD j · jw)]
-    obtain_dep ⟨e,l,cl,le⟩ := fillₛ nr_tag_value_exists_l via [(keyR q · qX)]
-    obtain_dep ⟨g,n,cn,ng⟩ := fillₛ nr_tag_value_exists_l via [(keyR s · sX)]
+    haveₛ⟨b,i,ci,ib⟩ := nr_tag_value_exists_l via [(keyD j · jw)]
+    haveₛ⟨e,l,cl,le⟩ := nr_tag_value_exists_l via [(keyR q · qX)]
+    haveₛ⟨g,n,cn,ng⟩ := nr_tag_value_exists_l via [(keyR s · sX)]
     have rb : Nr_tag_value_d A k f dt j b := ⟨i,ci,ib⟩
     have re : Nr_tag_value_d A k f rt q e := ⟨l,cl,le⟩
     have rg : Nr_tag_value_d A k f rt s g := ⟨n,cn,ng⟩
@@ -156,7 +157,7 @@ theoremₛ il_ext_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M
       by rowₛ [(dom x xw).mpr xD, (dom y yw).mpr yD, (col p pX j).mpr pj]⟩
   · apply (not_congr rule).mpr
     rintro ⟨w,_,h,read⟩
-    obtain_dep ⟨xw,yw,ne,cp,cq,cs,yes,no⟩ := (guard w).mp h
+    haveₛ⟨xw,yw,ne,cp,cq,cs,yes,no⟩ := (guard w).mp h
     have dx : Nr_tag_value_d A k f dt (w 0) (w 6) := read 0
     have dy : Nr_tag_value_d A k f dt (w 1) (w 6) := read 1
     have pX := (grid.square_l (w 2)).mpr ⟨w 0,xw,w 1,yw,cp⟩

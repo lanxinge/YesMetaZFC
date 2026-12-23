@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalHornReflection
 import YesMetaZFC.Model.ZFC.Pure.PureSourceSyntaxRank
 import YesMetaZFC.Model.ZFC.Pure.PureSourceStrongInduction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原一般语法图的内部正反射
 
@@ -94,14 +95,13 @@ theoremₛ syntax_step (h𝒩)
     {input : 𝒩.Carrier .set}
     (hLower : ∀ previous, mem 𝒩 previous input → SyntaxAt 𝒩 previous) : SyntaxAt 𝒩 input := by
   intro row hr he hg
-  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
-    (fillₛ rule_cases via [value_natural h𝒩 hr])
-  obtain_dep ⟨head, hHeadNat, hValue, hChildren⟩ := fillₛ rule_ranked via []
+  haveₛ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases via [value_natural h𝒩 hr]
+  haveₛ⟨head, hHeadNat, hValue, hChildren⟩ := rule_ranked via []
   have hRank := (fillₛ rank_unique via [hValue.trans hHead.symm]).trans he
   rw [hHead]
   refine_balance [horn_rule_values, ObjectFormulaSyntax.head_variables]
   intro premise hp
-  obtain_dep ⟨child, hc, hChild, hLess⟩ := hChildren premise hp
+  haveₛ⟨child, hc, hChild, hLess⟩ := hChildren premise hp
   rw [hRank] at hLess
   rw [← hChild]
   exact hLower child.input hLess child hc rfl (hChild.symm ▸ hPremises premise hp)
@@ -126,8 +126,8 @@ theoremₛ syntax_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectFormulaSyntax.rules) root) :
     HornProv 𝒩 ObjectFormulaSyntax.rules root := by
-  obtain_dep ⟨rule, hRule, values, hv, hHead, _, _⟩ := fillₛ rule_cases via []
-  obtain_dep ⟨head, hn, he, _⟩ := fillₛ rule_ranked via []
+  haveₛ⟨rule, hRule, values, hv, hHead, _, _⟩ := rule_cases via []
+  haveₛ⟨head, hn, he, _⟩ := rule_ranked via []
   have hRoot : root = Value 𝒩 head := hHead.trans he.symm
   rw [hRoot] at hg ⊢
   balance [syntax_at_positive, input_natural, Eq.refl]

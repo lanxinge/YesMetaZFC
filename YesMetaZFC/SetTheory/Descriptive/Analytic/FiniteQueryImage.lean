@@ -47,7 +47,7 @@ theoremₛ af_forbidden_spec_image_l (ext ent j inj full)
   constructor
   · intro hs
     obtain ⟨w,hw,rfl⟩ := (full B s).mp hs
-    obtain_dep ⟨h,r,hr,bad⟩ := (spec w).mp hw
+    haveₛ⟨h,r,hr,bad⟩ := (spec w).mp hw
     exact ⟨mem.mpr h,r.image_m j,List.mem_map.mpr ⟨r,hr,rfl⟩,by balance [Iff.mp, r.reject_image_l]⟩
   · rintro ⟨hs,r,hr,bad⟩
     obtain ⟨w,hw,rfl⟩ := (full L s).mp hs

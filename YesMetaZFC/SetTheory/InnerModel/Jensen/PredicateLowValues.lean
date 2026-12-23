@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalHereditary
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateImageUnion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把一张高函数图的全部低值收回旧层
 
@@ -26,7 +27,7 @@ theoremₛ Rdg_low_d.entry_l (cut : Rdg_low_d D V f R) (fn : Fn0_d D X f) :
   constructor
   · rintro ⟨p,tag,pr⟩
     have pf := cut.1 p pr
-    obtain_dep ⟨_,_,_,yv,key⟩ := (cut.2 p pf).mp pr
+    haveₛ⟨_,_,_,yv,key⟩ := (cut.2 p pf).mp pr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag key
     balance via []
   · rintro ⟨⟨p,tag,pf⟩,yv⟩
@@ -58,13 +59,13 @@ theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn) :
     have sat p : φ.denote ρ p ↔ ∃ i, M.mem i D ∧ ∃ y, M.mem y V ∧ KPair_d M p i y := by
       simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
       rfl
-    obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z cut.ordinal cut.level fx φ ρ (by rowₛ)
+    haveₛ⟨R,rx,read⟩ := ja_separation_l Z cut.ordinal cut.level fx φ ρ (by rowₛ)
     have cap : Rdg_low_d D V f R :=
       ⟨fun p h => ((read p).mp h).1,fun p pf => (read p).trans ((and_iff_right pf).trans (sat p))⟩
     have row p (pr : M.mem p R) := (cap.2 p (cap.1 _ pr)).mp pr
     have old : M.MemberSubset R V := by
       intro p pr
-      obtain_dep ⟨i,id',y,yv,tag⟩ := row p pr
+      haveₛ⟨i,id',y,yv,tag⟩ := row p pr
       have iv := tv D dv i id'
       exact cv .opair i y i iv yv iv p (rd_opair_value_l Z.1 tag)
     let ψ : Delta0BinarySchema 1 := {
@@ -74,21 +75,21 @@ theoremₛ Ra_power_cut_d.low_values_l (dv : M.mem D V) (fx : M.mem f X) (fn) :
     have fst p i : ψ.denote η i p ↔ ∃ y, M.mem y V ∧ KPair_d M p i y := by
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
       rfl
-    obtain_dep ⟨g,gx,fg,proj⟩ := ja_uniform_l Z cut.ordinal cut.level rx dx ψ η (fun _ => vx)
+    haveₛ⟨g,gx,fg,proj⟩ := ja_uniform_l Z cut.ordinal cut.level rx dx ψ η (fun _ => vx)
       (fun p pr => (row p pr).imp fun i h => ⟨h.1,(fst p i).mpr h.2⟩)
     have inj : M.IsSetInjectionFromTo I g R D := by
       refine ⟨fn0_function_l k fg,?_⟩
       intro p q i pi qi
-      obtain_dep ⟨y,_,py⟩ := (fst p i).mp (proj p i pi)
-      obtain_dep ⟨z,_,qz⟩ := (fst q i).mp (proj q i qi)
+      haveₛ⟨y,_,py⟩ := (fst p i).mp (proj p i pi)
+      haveₛ⟨z,_,qz⟩ := (fst q i).mp (proj q i qi)
       have iy : Rd_entry_d i y f := ⟨p,py,cap.1 _ (fg.bound_l pi).1⟩
       have iz : Rd_entry_d i z f := ⟨q,qz,cap.1 _ (fg.bound_l qi).1⟩
       obtain rfl := (fn0_function_l k fn).1.2 _ _ _ iy iz
       exact I.unique py qz
-    obtain_dep ⟨T,h,_,tr,dt,hv,num'⟩ := fillₛ ja_container_l via []
+    haveₛ⟨T,h,_,tr,dt,hv,num'⟩ := ja_container_l via []
     have ix := tx V vx d ((ht d).mp db).1
-    obtain_dep ⟨v,vx',vi⟩ := ja_restrict_injection_l Z cut.ordinal cut.level (tx _ vx _ hv) dx ix num' (tr D dt)
-    obtain_dep ⟨w,wx,wi⟩ := fillₛ ja_comp_inj_l via [cut.ordinal, cut.level]
+    haveₛ⟨v,vx',vi⟩ := ja_restrict_injection_l Z cut.ordinal cut.level (tx _ vx _ hv) dx ix num' (tr D dt)
+    haveₛ⟨w,wx,wi⟩ := ja_comp_inj_l via [cut.ordinal, cut.level]
     exact ⟨R,(fillₛ cut.small_l via []),cap⟩
   · exact (KP.mem_irrefl_d k β (cut.above _ gt)).elim
 

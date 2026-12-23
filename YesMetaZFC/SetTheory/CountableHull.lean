@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部可数多值闭包
 
@@ -72,11 +73,11 @@ theoremₛ cc_hull_l .. (hA ha) : ∃ N,
     letₛ D := ⟪y ∈ X | y ∈ C ∨ ∃ x Y, x ∈ C ∧ ⟨x, Y⟩[_] ∈ F ∧ y ∈ Y⟫ using I
     refine ⟨D, (hφ C D).mpr fun y => (hD y).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
     exact h.elim ((hP C).mp hCP y) (fun ⟨x, Y, _, hxy, hy⟩ => (hP Y).mp (by chaseₛ) y hy)
-  obtain_dep ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P) total
+  haveₛ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P) total
     (fun C _ D E hD hE => hZF.1.eq_of_same_members D E (fun y => ((hφ C D).mp hD y).trans ((hφ C E).mp hE y).symm))
     (fun C D hC hD => (hP D).mpr (fun y hy => ((hφ C D).mp hD y).mp hy |>.elim ((hP C).mp hC y)
       (fun ⟨x, Y, _, hxy, hyY⟩ => (hP Y).mp (by chaseₛ) y hyY)))
-  obtain_dep ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hG ((hP A).mpr hA)
+  haveₛ⟨Q, hQ, hz, hs⟩ := iterate_l I hZF hω hG ((hP A).mpr hA)
   have step {i j C D} (hji : M.SuccessorOf j i) (hi : M.PairMember I i C Q) (hj : M.PairMember I j D Q) : Cc_step_d I F C D :=
     (hφ C D).mp ((hg C D).mp (hs i j C D hji hi hj)).2
   have count : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω := by
@@ -95,18 +96,18 @@ theoremₛ cc_hull_l .. (hA ha) : ∃ N,
   have hy : M.CardinalLessOrEqual I Y ω := surjection_bound_l I hZFC hQY (fun C hC => by
     obtainₛ i from (hY C).mp hC
     chaseₛ)
-  obtain_dep ⟨e, he, _⟩ := hω.1.1
+  haveₛ⟨e, he, _⟩ := hω.1.1
   refine ⟨N, fun x hx => (hN x).mpr ⟨A, (hY A).mpr ⟨e, hz e he⟩, hx⟩, ?_,
     countable_union_l I hZFC hω hy hN (fun C hC => ?_), ?_⟩
   · intro x hx
-    obtain_dep ⟨C, hC, hxC⟩ := (hN x).mp hx
+    haveₛ⟨C, hC, hxC⟩ := (hN x).mp hx
     obtainₛ i from (hY C).mp hC
     exact (hP C).mp (by chaseₛ) x hxC
   · balance [count, hQ.input_mem_of_pairMember] via [(hY C).mp hC]
   · intro x C hx hxC y hyC
-    obtain_dep ⟨D, hD, hxD⟩ := (hN x).mp hx
+    haveₛ⟨D, hD, hxD⟩ := (hN x).mp hx
     obtainₛ i from (hY D).mp hD
-    obtain_dep ⟨j, hji, hj⟩ := hω.1.2 i (by chaseₛ)
+    haveₛ⟨j, hji, hj⟩ := hω.1.2 i (by chaseₛ)
     chaseₛ [hQ] at j as ⟨E, _, hjE⟩
     exact (hN y).mpr ⟨E, (hY E).mpr ⟨j, hjE⟩, (step hji hi hjE y).mpr (Or.inr ⟨x, C, hxD, hxC, hyC⟩)⟩
 

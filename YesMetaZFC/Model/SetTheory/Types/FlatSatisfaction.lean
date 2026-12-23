@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.FlatPairing.Functions
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.FlatPairing.AssignmentSource
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以有限前缀为坐标的平坦真值表
 
@@ -95,7 +96,7 @@ theoremₛ ft_step_l {ω ν X R E F n b H T r c f p} (hω : M.IsOmega ω)
       balance [Iff.mp]
     · rintro ⟨x, g, hx, update, truth⟩
       haveₛ hg := update.function_l via [(hE f).mp hf]
-      obtain_dep ⟨q, _, cq⟩ := fillₛ fp_finite_rank_l via [(hp.bound_l J).1]
+      haveₛ⟨q, _, cq⟩ := fp_finite_rank_l via [(hp.bound_l J).1]
       exact_pack ⟨x, g, q, hx, update, cq, (read j hj g q ((hE g).mpr hg) cq).mpr truth⟩
 
 /-- 任意满足四条平坦方程的实际表，都等于原内部满足关系。 -/
@@ -131,7 +132,7 @@ theoremₛ ft_eval_rank_l {ω ν μ X Y R E F n b} (hω hV) (hW : V_d I μ Y) (h
       ∃ f, M.mem f E ∧ Fs_code_d J ω X f b p ∧ Ssat_d J X R E F n r f := by
     refine (val r p).trans ⟨fun h => h.2.2, ?_⟩
     intro h
-    obtain_dep ⟨hr, f, hf, cp, ht⟩ := h
+    haveₛ⟨hr, f, hf, cp, ht⟩ := h
     have hrω := (hω.isOrdinal (ZF.modelsKP hZF)).transitive n hF.1 r hr
     exact ⟨by balance [ZF.v_ordinal_mem_l, hων] , (cp.bound_l J).2, ⟨hr, f, hf, cp, ht⟩⟩
   have truth r (hr : M.mem r n) f p (hf : M.mem f E) (cp : Fs_code_d J ω X f b p) :
@@ -143,7 +144,7 @@ theoremₛ ft_eval_rank_l {ω ν μ X Y R E F n b} (hω hV) (hW : V_d I μ Y) (h
   refine ⟨T, (ZF.v_successor_l I hZF hV hW hs T).mpr (fillₛ fp_relation_rank_l via []),
     hT.1, ?_, ?_⟩
   · intro r p hp
-    obtain_dep ⟨hr, f, hf, cp, _⟩ := (read r p).mp hp
+    haveₛ⟨hr, f, hf, cp, _⟩ := (read r p).mp hp
     exact ⟨hr, f, (hE f).mp hf, cp⟩
   · intro r c f p hc hf cp
     have hr := (hF.2.1.2.2 r).mpr ⟨c, hc⟩
@@ -179,7 +180,7 @@ theoremₛ sfm_node_components_l (hZF) {ω r c k p i j}
     (hc : I.Codes c k p) (hp : I.Codes p i j) : M.mem k ω ∧ M.mem i ω ∧ M.mem j ω := by
   have read {l a b} (hs : Sop_d I l c a b) : M.mem k ω ∧ M.mem i ω ∧ M.mem j ω := by
     haveₛ ij := sfm_node_naturals_l via []
-    obtain_dep ⟨q, o, ho, hq, ht⟩ := hs
+    haveₛ⟨q, o, ho, hq, ht⟩ := hs
     obtain ⟨rfl, rfl⟩ := I.injective hc ht
     obtain ⟨rfl, rfl⟩ := I.injective hp hq
     exact ⟨num_mem_l hZF.1 hω ho, ij⟩
@@ -194,7 +195,7 @@ theoremₛ fp_program_rank_l {ω ν X n F} (hω)
   have pair {p x y} (h : (K).Codes p x y) (hx : M.mem x X) (hy : M.mem y X) :=
     ((fp_fixed_l hZF.1 hω).mp h).rank_mem_l I hZF hω hV hων hx hy
   intro p hp
-  obtain_dep ⟨r, c, code⟩ := hF.2.1.2.1.1 p hp
+  haveₛ⟨r, c, code⟩ := hF.2.1.2.1.1 p hp
   have hc : M.PairMember K r c F := ⟨p, code, hp⟩
   have hr := hω.transitive (ZF.modelsKP hZF) n hF.1 r ((hF.2.1.2.2 r).mpr ⟨c, hc⟩)
   have op {k i j} (hs : Sop_d K k c i j) : M.mem c X := by
@@ -206,7 +207,7 @@ theoremₛ fp_program_rank_l {ω ν X n F} (hω)
 /-- 包含 ω 的秩层已经容纳全部平坦程序，不要求该层为极限层。 -/
 theoremₛ fp_program_mem_l {ω μ Y n F} (hω)
     (hW : V_d I μ Y) (hωY : M.mem ω Y) (hf : Sfm_d K ω n F) : M.mem F Y := by
-  obtain_dep ⟨W, hw⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
+  haveₛ⟨W, hw⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
   exact v_subset_mem_l I hW
     (ZF.v_mem_l I hZF hw hW (ZF.v_ordinal_height_l hZF hW (hω.isOrdinal (ZF.modelsKP hZF)) hωY))
     (fp_program_rank_l I hZF hω hw (fun _ h => h) hf)
@@ -231,7 +232,7 @@ include hω hW
 
 theoremₛ fp_sop_coordinates_l {c i j} {k} (hc : M.mem c Y) (h : Sop_d K k c i j) :
     M.mem i Y ∧ M.mem j Y := by
-  obtain_dep ⟨a, o, _, ha, ht⟩ := h
+  haveₛ⟨a, o, _, ha, ht⟩ := h
   have oa := ((fp_fixed_l hZF.1 hω).mp ht).inverse_rank_l I hZF hω.1 hW hc
   exact ((fp_fixed_l hZF.1 hω).mp ha).inverse_rank_l I hZF hω.1 hW oa.2
 
@@ -332,7 +333,7 @@ theoremₛ rt_ft_eval_l (A R b F n T : (N).Domain) ..
       haveₛ rp := rt_fp_coordinates_l via [T.property]
       let r' : (N).Domain := ⟨r, rp.1⟩
       let p' : (N).Domain := ⟨p, rp.2⟩
-      obtain_dep ⟨hr, f, hf, cp⟩ := bound r' p' ((entry r' p' T).mpr hp)
+      haveₛ⟨hr, f, hf, cp⟩ := bound r' p' ((entry r' p' T).mpr hp)
       exact ⟨hr, f.val, (fn f).mp hf, (code f p').mp cp⟩
     · intro r c f p hc hf cp
       haveₛ rc := rt_fp_coordinates_l via [F.property]
@@ -346,7 +347,7 @@ theoremₛ rt_ft_eval_l (A R b F n T : (N).Domain) ..
   · rintro ⟨rel, bound, eval⟩
     refine ⟨by balance [Iff.mpr, rt_fp_relation_l] , ?_, ?_⟩
     · intro r p hp
-      obtain_dep ⟨hr, f, hf, cp⟩ := fillₛ bound .. ((entry r p T).mp hp)
+      haveₛ⟨hr, f, hf, cp⟩ := bound .. ((entry r p T).mp hp)
       let f' : (N).Domain := ⟨f, own f hf⟩
       exact ⟨hr, f', (fn f').mpr hf, (code f' p).mpr cp⟩
     · intro r c f p hc hf cp
@@ -390,9 +391,9 @@ theoremₛ ft_sat_source_l (A R F n r f : (N).Domain) {ν E}
     have eval' := (rt_ft_eval_l I hZF hω hW hωY A R b F n T hV hs hων hF).mp eval
     exact (eval'.correct_l I hZF hω hV hων hF hE hr ((hE f.val).mpr hf) code').mp ((entry r p T).mp truth)
   · intro truth
-    obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l K hZF hω hF
-    obtain_dep ⟨p, hp, code⟩ := fillₛ fp_finite_rank_l via []
-    obtain_dep ⟨T, ht, eval⟩ := ft_eval_rank_l I hZF hω hV hW hs hων hF bound hE
+    haveₛ⟨b, hb, bound⟩ := sbound_exists_l K hZF hω hF
+    haveₛ⟨p, hp, code⟩ := fp_finite_rank_l via []
+    haveₛ⟨T, ht, eval⟩ := ft_eval_rank_l I hZF hω hV hW hs hων hF bound hE
     let b' : (N).Domain := ⟨b, trans ω hωY b hb⟩
     let p' : (N).Domain := ⟨p, trans A.val A.property p hp⟩
     let T' : (N).Domain := ⟨T, ht⟩
@@ -407,7 +408,7 @@ theoremₛ ft_source_satisfaction_l (A R F n r f) {ν c a}
     (hc : Smdl_d K c A.val R.val) (ha : Sformula_d K ω a n.val F.val r.val)
     (hf) :
     Ft_sat_d J ⟨ω, hωY⟩ A R F n r f ↔ Satisfies_d K ω c a f.val := by
-  obtain_dep ⟨E, hE, _⟩ := senv_space_l K hZF ω hc.2.1
+  haveₛ⟨E, hE, _⟩ := senv_space_l K hZF ω hc.2.1
   exact (fillₛ ft_sat_source_l via [R, ha.2.1, ha.2.2]).trans
     (satisfies_decode_l K hZF.1 hc ha hE).symm
 

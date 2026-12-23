@@ -28,13 +28,13 @@ include hw ob lx step ht
 /-- 用后继对构造谓词的截取封闭性收集规范序。解释谓词只需属于后继。 -/
 theoremₛ Ra_grade_d.step_l (og : M.IsOrdinal γ) (ord : Ra_order_value_d P γ X O)
     (g : Ra_grade_d k ω H X O n G Q) : M.mem G T ∧ M.mem Q T := by
-  obtain_dep ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K P α
+  haveₛ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨Y,ly⟩ := ja_value_exists_l K P α
   obtain rfl := ja_step_unique_l K step (ja_successor_l K ob ba lx ly)
   have xt := (ja_step_spec_l K step).2.2
   have ot : M.mem O T := by
-    obtain_dep ⟨p,rec',tag⟩ := ord
-    obtain_dep ⟨V,vt,tr,pv,_⟩ := fillₛ ra_order_history_in_l via [K, ja_value_closed_l K oa ly, ja_value_trans_l K ly]
+    haveₛ⟨p,rec',tag⟩ := ord
+    haveₛ⟨V,vt,tr,pv,_⟩ := ra_order_history_in_l via [K, ja_value_closed_l K oa ly, ja_value_trans_l K ly]
     exact ja_value_trans_l K ly _ vt O (tag.mem_l M tr pv).2
   exact fillₛ g.store_l via [ja_value_trans_l K lx, (ja_value_closed_l K ob lx).1]
 
@@ -47,15 +47,15 @@ theoremₛ ja_first_test_l (on : M.IsOrdinal ν) (lu : Ja_value_d A ν U) (kx : 
     ∃ γ O n G Q E, M.IsOrdinal γ ∧ Ra_order_value_d P γ X O ∧
       Ra_degree_d k ω H X O ν U n G Q ∧ M.mem G T ∧ M.mem Q T ∧
       Ra_test_d X Q κ E ∧ M.mem E T ∧ ¬ M.mem E X := by
-  obtain_dep ⟨γ,O,og,ord⟩ := ja_order_rep_l Z ob lx
+  haveₛ⟨γ,O,og,ord⟩ := ja_order_rep_l Z ob lx
   have well := (ra_order_coherence_l K og ord).2.1
-  obtain_dep ⟨n,G,Q,d⟩ := ra_degree_exists_l Z hw ob lx amen well hs kn
+  haveₛ⟨n,G,Q,d⟩ := ra_degree_exists_l Z hw ob lx amen well hs kn
     (ja_value_trans_l K lx κ kx) (fun du => out (ux D du)) missing
-  obtain_dep ⟨E,test,absent⟩ := d.missing_l Z hw lu ob lx ux amen well hs on num
+  haveₛ⟨E,test,absent⟩ := d.missing_l Z hw lu ob lx ux amen well hs on num
   obtain ⟨gt,qt⟩ := d.1.step_l Z hw ob lx step ht og ord
   have ⟨_,sub,xt⟩ := ja_step_spec_l K step
-  obtain_dep ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨Y,ly⟩ := ja_value_exists_l K P α
+  haveₛ⟨α,oa,ba⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨Y,ly⟩ := ja_value_exists_l K P α
   obtain rfl := ja_step_unique_l K step (ja_successor_l K ob ba lx ly)
   haveₛ et := test.store_l via [sub κ kx]
   exact ⟨γ,O,n,G,Q,E,og,ord,d,gt,qt,test,et,fun ex => absent (old E ex test.sub_l)⟩

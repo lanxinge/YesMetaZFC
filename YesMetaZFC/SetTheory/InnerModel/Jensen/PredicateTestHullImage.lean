@@ -18,7 +18,7 @@ local_alias "I" => kp_pair_l k
 private theoremₛ Ra_tclosed_d.winner_l {p y} (wo : M.IsSetCodedWellOrder I P Y)
     (jump : Ra_jump_d k Y P T F) (h : Ra_tclosed_d Y F U)
     (pu : M.mem p U) (yy : M.mem y Y) (win : Ra_win_d Y P T p y) : M.mem y U := by
-  obtain_dep ⟨q,qu,z,zu,nz,t⟩ := h.2.1.tag_l k 1 pu
+  haveₛ⟨q,qu,z,zu,nz,t⟩ := h.2.1.tag_l k 1 pu
   chaseₛ [jump.1, (h.1 q qu)] at q as ⟨o,_,qo⟩
   have tag : Ra_tag_d 1 Y q p := ⟨z,h.1 z zu,nz,t⟩
   have ans := jump.choose_l (h.1 p pu) tag qo
@@ -37,7 +37,7 @@ theoremₛ Spred_s0map_d.jump_on_l (sx : Spred_d I c X A R) (sy : Spred_d I d Y 
   intro a b u v ab bu au bv
   apply f.jump_at_l Z sx sy tx ty cx h t comm ord wx wy g s ab au bv
   intro p q y _ tag yy win
-  obtain_dep ⟨_,_,_,pair⟩ := tag
+  haveₛ⟨_,_,_,pair⟩ := tag
   exact ran y (cl.winner_l Z wy s (cl.2.1.unpair_l k bu pair).2 yy win)
 
 theoremₛ Spred_s1map_d.grade_l (hw : M.IsOmega ω)
@@ -67,8 +67,8 @@ theoremₛ Spred_s1map_d.grade_l (hw : M.IsOmega ω)
     exact finish left right (f.sw_flag_l Z oa hx ob hy og hl od hp sx sy
       (left.zero_l empty) (right.zero_l empty))
   intro i _ ih l il a b r v left right cl
-  obtain_dep ⟨a',b',h₁,j₁⟩ := left.prev_l hw il
-  obtain_dep ⟨r',v',h₂,j₂⟩ := right.prev_l hw il
+  haveₛ⟨a',b',h₁,j₁⟩ := left.prev_l hw il
+  haveₛ⟨r',v',h₂,j₂⟩ := right.prev_l hw il
   have low := cl.prev_l Z t h₂.functions_l.1 h₂.unfold_l.2.1 j₂
   have ev := (fillₛ ih via []).2
   apply finish left right

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Closure
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Shift
 /-! # 平坦配对所用的自然数平移
@@ -28,7 +29,7 @@ theoremₛ fp_shift_exists_l {ω} (hω : M.IsInductive ω) (x : M.Domain) :
     ∃ y, Fp_shift_d ω x y := by
   classical
   by_cases hx : M.mem x ω
-  · obtain_dep ⟨y, hy, _⟩ := hω.2 x hx
+  · haveₛ⟨y, hy, _⟩ := hω.2 x hx
     exact ⟨y, Or.inl ⟨hx, hy⟩⟩
   · exact ⟨x, Or.inr ⟨hx, rfl⟩⟩
 
@@ -43,7 +44,7 @@ theoremₛ Fp_shift_d.unique_l (hE) {ω x y z : M.Domain}
 theoremₛ Fp_shift_d.natural_l (hE) ..
     (hω h) : M.mem y ω ↔ M.mem x ω := by
   rcases h with ⟨hx, hy⟩ | ⟨_, rfl⟩
-  · obtain_dep ⟨z, hz, hzω⟩ := hω.2 x hx
+  · haveₛ⟨z, hz, hzω⟩ := hω.2 x hx
     exact ⟨fun _ => hx, fun _ => Structure.SuccessorOf.eq hE hz hy ▸ hzω⟩
   · rfl
 
@@ -59,7 +60,7 @@ theoremₛ Fp_shift_d.not_empty_l (hE) ..
   intro empty
   rcases h with ⟨_, hy⟩ | ⟨hx, rfl⟩
   · exact empty x hy.predecessor_mem
-  · obtain_dep ⟨e, he, heω⟩ := hω.1
+  · haveₛ⟨e, he, heω⟩ := hω.1
     exact hx (hE.eq_of_same_members e y (fun z => iff_of_false (he z) (empty z)) ▸ heω)
 
 theoremₛ Fp_shift_d.injective_l (hE) {ω x u y}
@@ -130,15 +131,15 @@ theoremₛ fp_tag0_sat_l (hE) .. (ρ b ω x y)
   · rintro ⟨bound, total, zero⟩ z
     refine ⟨bound z, ?_⟩
     rintro (⟨hb, hz⟩ | ⟨a, ha, shift⟩)
-    · obtain_dep ⟨e, he, empty⟩ := zero hb
+    · haveₛ⟨e, he, empty⟩ := zero hb
       exact hE.eq_of_same_members e z (fun t => iff_of_false (empty t) (hz t)) ▸ he
-    · obtain_dep ⟨z', hz', shift'⟩ := total a ha
+    · haveₛ⟨z', hz', shift'⟩ := total a ha
       balance [shift'.unique_l]
   · intro tag
     refine ⟨fun z => (tag z).mp, fun a ha => ?_, fun hb => ?_⟩
-    · obtain_dep ⟨z, shift⟩ := fp_shift_exists_l hω a
+    · haveₛ⟨z, shift⟩ := fp_shift_exists_l hω a
       exact ⟨z, (tag z).mpr (Or.inr ⟨a, ha, shift⟩), shift⟩
-    · obtain_dep ⟨e, he, _⟩ := hω.1
+    · haveₛ⟨e, he, _⟩ := hω.1
       exact ⟨e, (tag e).mpr (Or.inl ⟨hb, he⟩), he⟩
 
 theoremₛ Fp_tag_d.unique_l (hE) {b : Bool} {ω x y z : M.Domain}
@@ -150,14 +151,14 @@ theoremₛ fp_tag_exists_l (hKP : M.Models KP) {ω} (hω : M.IsInductive ω) (b 
   let φ : Delta0BinarySchema 1 := { code := closedₛ set! (y x ω) ⟪⌜fp_shift0_m⌝ₚ(ω, x, y)⟫, delta0 := deltaₛ fp_shift0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_shift_d ω a z := readₛ fp_shift0_sat_l hKP.1 ..
-  obtain_dep ⟨Y, image⟩ := KP.d0_image_l hKP φ ρ x
+  haveₛ⟨Y, image⟩ := KP.d0_image_l hKP φ ρ x
     (fun a _ => (fp_shift_exists_l hω a).imp fun z hz => (sat a z).mpr hz)
     (fun _ _ z w hz hw => ((sat _ z).mp hz).unique_l hKP.1 ((sat _ w).mp hw))
   have spec z : M.mem z Y ↔ ∃ a, M.mem a x ∧ Fp_shift_d ω a z :=
     (image z).trans (exists_congr fun a => and_congr_right fun _ => sat a z)
   cases b
   · exact ⟨Y, fun z => (spec z).trans (by simp)⟩
-  · obtain_dep ⟨e, he, _⟩ := hω.1
+  · haveₛ⟨e, he, _⟩ := hω.1
     letₛ y := ⟪Y ∪ {e}⟫
     refine ⟨y, fun z => (hy z).trans ?_⟩
     simp only [true_and]
@@ -174,13 +175,13 @@ theoremₛ Fp_tag_d.marker_l (hE) .. {ω x y e}
 theoremₛ Fp_tag_d.injective_l (hE) {b c} {ω x y t}
     (hω) (ordinals : ∀ n, M.mem n ω → M.IsOrdinal n)
     (h : Fp_tag_d b ω x t) (k : Fp_tag_d c ω y t) : b = c ∧ x = y := by
-  obtain_dep ⟨e, he, _⟩ := hω.1
+  haveₛ⟨e, he, _⟩ := hω.1
   have bits := (h.marker_l hE hω he).symm.trans (k.marker_l hE hω he)
   have eq : b = c := by cases b <;> cases c <;> simp_all
   subst c
   have sub {u v} (hu : Fp_tag_d b ω u t) (hv : Fp_tag_d b ω v t) : M.MemberSubset u v := by
     intro a ha
-    obtain_dep ⟨z, shift⟩ := fp_shift_exists_l hω a
+    haveₛ⟨z, shift⟩ := fp_shift_exists_l hω a
     rcases (hv z).mp ((hu z).mpr (Or.inr ⟨a, ha, shift⟩)) with ⟨_, empty⟩ | ⟨a', ha', shift'⟩
     · exact (shift.not_empty_l hE hω empty).elim
     · balance [shift.injective_l]

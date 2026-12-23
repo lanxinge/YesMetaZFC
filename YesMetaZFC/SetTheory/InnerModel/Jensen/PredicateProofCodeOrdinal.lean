@@ -44,7 +44,7 @@ theoremₛ pr_si_name_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
     exact ⟨T.val, T.property, W.val, W.property,
       name.congr_l Z (fun u hu => ((ra_cut_iff_l.mp cut) u).trans (and_iff_right hu))⟩
   · rintro ⟨T, hT, W, hW, name⟩
-    obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k A T
+    haveₛ⟨D, cut⟩ := ra_cut_exists_l k A T
     have hD := cl.2 T hT D cut
     exact ⟨⟨T, hT⟩, ⟨W, hW⟩, ⟨D, hD⟩, (body _ _ _).mpr ⟨cut,
       name.congr_l Z (fun u hu => (((ra_cut_iff_l.mp cut) u).trans (and_iff_right hu)).symm)⟩⟩
@@ -60,7 +60,7 @@ theoremₛ Spred_s0map_d.si_name_l (Z)
     Ra_si_name_d A T W p x ↔ Ra_si_name_d B T' W' p' x' := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D, hd⟩ := ra_cut_exists_l k A T
+  haveₛ⟨D, hd⟩ := ra_cut_exists_l k A T
   chaseₛ [f.inject, (cl.2 T (f.inject.1.input_mem_of_pairMember tt) D hd)] at D as ⟨E, _, de⟩
   have he := (f.cut_l I k sx sy tx ty tt de).mp hd
   let η (D T W p x : M.Domain) : Env M 5 := ⟨fun i => [D,T,W,p,x].get i, fun _ => x⟩
@@ -85,7 +85,7 @@ theoremₛ pr_si_name_internal_l .. (I Z)
       ∀ {e C A R f p x}, Spred_d I e C A R → M.TransitiveSet C → Ra_closed_d A C →
         M.IsSetFunctionFromTo I f ω C → M.PairMember I v p f → M.PairMember I u x f →
         (Satisfies_d I ω e a f ↔ ∃ T, M.mem T C ∧ ∃ W, M.mem W C ∧ Ra_si_name_d A T W p x) := by
-  obtain_dep ⟨a, n, F, r, v, ha, hv, hc⟩ := pr_s1_code_l I Z hw pr_si_name_sigma1_l pr_si_name_closed_l
+  haveₛ⟨a, n, F, r, v, ha, hv, hc⟩ := pr_s1_code_l I Z hw pr_si_name_sigma1_l pr_si_name_closed_l
   refine ⟨a, n, F, r, v 0, v 1, ha, hv 0, hv 1, fun {e C A R f p x} hs tr cl hf hp hx => ?_⟩
   let y : {z // M.mem z C} := ⟨x, by chaseₛ⟩
   let q : {z // M.mem z C} := ⟨p, by chaseₛ⟩
@@ -109,7 +109,7 @@ theoremₛ ja_si_name_concrete_l (Z) {ω A B α C e R x} (hw)
   have closed := ja_value_closed_l K oa hC
   have cl : Ra_closed_d B C := ⟨closed.1, fun u hu y hy => closed.2 u hu y (ra_cut_iff_l.mpr (fun v =>
     ((ra_cut_iff_l.mp hy) v).trans (and_congr_right fun h => (same v (tr u hu v h)).symm)))⟩
-  obtain_dep ⟨p, hp, fin, ord, T, hT, W, hW, name⟩ := ra_si_name_cover_l Z hw oa hC hx
+  haveₛ⟨p, hp, fin, ord, T, hT, W, hW, name⟩ := ra_si_name_cover_l Z hw oa hC hx
   have cert := name.congr_l Z (fun u hu => same u (tr T hT u hu))
   refine ⟨p, hp, fin, ord, fun ρ eq => (pr_si_name_sat_l I Z hs tr cl ρ).trans ?_⟩
   rw [eq]

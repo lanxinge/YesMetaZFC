@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderLevel
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 扩张后重新获得带谓词初段的表示
 -/
@@ -21,9 +22,9 @@ include s pool sq full choice origin target pres
 
 theoremₛ principal_cut_l {m a b x y} (main : Dj_principal_d κ δ A G T F m)
     (ax : Rd_entry_d a x m) (by' : Rd_entry_d b y m) (cut : Ra_cut_d W a b) : Ra_cut_d V x y := by
-  obtain_dep ⟨_, f, fg, cf, _, _, _⟩ := (main.2 a x).mp ax
-  obtain_dep ⟨_, g, gg, cg, _, _, _⟩ := (main.2 b y).mp by'
-  obtain_dep ⟨ξ, xd⟩ := s.ne
+  haveₛ⟨_, f, fg, cf, _, _, _⟩ := (main.2 a x).mp ax
+  haveₛ⟨_, g, gg, cg, _, _, _⟩ := (main.2 b y).mp by'
+  haveₛ⟨ξ, xd⟩ := s.ne
   refine s.cut_l Z pool sq full choice origin target pres xd fg gg (s.const_at_l Z main xd fg cf ax)
     (s.const_at_l Z main xd gg cg by') ((s.principal_l Z xd).mono_l ?_)
   intro i ik u v iu iv
@@ -69,19 +70,18 @@ theoremₛ raise_l (cv : M.mem V Λ) (ct : M.mem T Λ) (fixed : ∀ i, M.mem i �
   have sub : M.MemberSubset A D := fun y ya => ((ran y).mp ya).elim fun _ xy =>
     (base.inject_l Z).1.output_mem_of_pairMember xy
   have crit := pres.critical_l Z s.limit.1
-  obtain_dep ⟨m, main⟩ := s.principal_map_l Z (fun x xa => (pool.stock_l Z).constant_l Z cd sub (pool.1.trans_l Z _ cd x (sub x xa)) xa)
-  obtain_dep ⟨V', cut⟩ := ra_cut_exists_l k V T
+  haveₛ⟨m, main⟩ := s.principal_map_l Z (fun x xa => (pool.stock_l Z).constant_l Z cd sub (pool.1.trans_l Z _ cd x (sub x xa)) xa)
+  haveₛ⟨V', cut⟩ := ra_cut_exists_l k V T
   haveₛ main' := s.principal_map_finite_l via []
   have small : Ra_fin_map_d k L U A W p := by
     have orig := (ra_fin_map_iff_l k).mp pres.2.2.2.2.2.2.1
     have fn := fn0_of_function_l k orig.inject.1
     have fa := fn.retarget_l (C := A) fun x y xy => (ran y).mpr ⟨x, xy⟩
     exact ⟨⟨fn0_function_l k fa, orig.inject.2⟩, orig.member, orig.transitive, orig.cut, orig.rud⟩
-  obtain_dep ⟨q, next, leg⟩ := small.comp_l Z main'
+  haveₛ⟨q, next, leg⟩ := small.comp_l Z main'
   obtainₛ A', ran' := ⟪ranₛ(q)⟫ via next.inject.1
-  obtain_dep ⟨b, ob, lt⟩ := fillₛ s.level_l via []
-  have kt := main.1.2.1 δ crit.hit
-  obtain_dep ⟨v, _, dv⟩ := kt
+  haveₛ⟨b, ob, lt⟩ := s.level_l via []
+  haveₛ⟨v, _, dv⟩ := main.1.2.1 δ crit.hit
   have eq := s.constant_subset_l Z pool sq full crit s.move (fun _ h => h) (fun _ h => h)
     (fun i ik => iff_of_true ik (crit.above i ik)) ((main.2 _ _).mp dv).2
   refine ⟨m, V', q, A', main, cut, ⟨base.level, ⟨b, ob, ja_value_trace_l K ob lt cut⟩, pres.2.2.1,

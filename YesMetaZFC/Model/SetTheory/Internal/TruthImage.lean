@@ -39,7 +39,7 @@ theoremₛ sfm_letter_function_l {M : Structure.{u}} (K : M.Models KP) {ω n F P
     (letters : M.IsCartesianProduct (kp_pair_l K) Q ω P) :
     M.IsSetFunctionFromTo (kp_pair_l K) F n Q := by
   refine ⟨h.2.1.2.1,h.2.1.2.2,fun i hi => ?_⟩
-  obtain_dep ⟨c,ic⟩ := (h.2.1.2.2 i).mp hi
+  haveₛ⟨c,ic⟩ := (h.2.1.2.2 i).mp hi
   exact ⟨c,by balance [sfm_node_kp_l, hw.transitive, h.1, h.2.2] ,ic⟩
 
 theoremₛ image_sfm_kp_l (K) (L : N.Models KP) {ω n F}
@@ -56,7 +56,7 @@ theoremₛ image_sfm_kp_l (K) (L : N.Models KP) {ω n F}
     have hn := (image_member_l e inj full).mpr h.1
     refine ⟨hn,⟨hw'.members_areOrdinals L (e n) hn,fn'.1,fn'.2.1⟩,?_⟩
     intro i c ic
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full fn.1.1 i c).mp ic
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full fn.1.1 i c).mp ic
     balance [Iff.mp, image_sfm_node_l, (h.2.2 a b ab)]
   · intro h
     have fn' := sfm_letter_function_l L hw' h product' letters'
@@ -80,7 +80,7 @@ theoremₛ image_sfm_pull_l .. {n F} (hw hw')
   letₛ Q := ⟪ω × (ω × ω as P)⟫ using I with letters
   have product' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full hP
   have letters' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full letters
-  obtain_dep ⟨m,G,_,_,mn,gF⟩ := fillₛ image_finite_function_pull_l via
+  haveₛ⟨m,G,_,_,mn,gF⟩ := image_finite_function_pull_l via
     [h.1, sfm_letter_function_l (ZF.modelsKP hN) hw' h product' letters']
   exact ⟨m,G,(image_sfm_l e inj full hM hN hw hw').mpr (mn.symm ▸ gF.symm ▸ h),mn,gF⟩
 
@@ -90,13 +90,13 @@ theoremₛ image_scode_l {ω C} (hw hw') (h : Scode_d I ω C) :
   constructor
   · intro ha
     obtain ⟨b,hb,rfl⟩ := (full C a).mp ha
-    obtain_dep ⟨n,F,k,code,program,root⟩ := (h b).mp hb
+    haveₛ⟨n,F,k,code,program,root⟩ := (h b).mp hb
     exact_pack ⟨e n,e F,e k,image_kpair_l e full code,by balance [Iff.mp, image_sfm_l] ,
       (image_member_l e inj full).mpr root⟩
   · rintro ⟨n,F,k,code,program,root⟩
-    obtain_dep ⟨m,G,pg,mn,gF⟩ := fillₛ image_sfm_pull_l via []
-    obtain_dep ⟨r,hr,rk⟩ := (full m k).mp (mn.symm ▸ root)
-    obtain_dep ⟨b,bc⟩ := (I).total G r
+    haveₛ⟨m,G,pg,mn,gF⟩ := image_sfm_pull_l via []
+    haveₛ⟨r,hr,rk⟩ := (full m k).mp (mn.symm ▸ root)
+    haveₛ⟨b,bc⟩ := (I).total G r
     have eq : e b = a := kpair_unique_l N hN.1 (image_kpair_l e full bc) (gF.symm ▸ rk.symm ▸ code)
     exact (full C a).mpr ⟨b,(h b).mpr ⟨m,G,r,bc,pg,hr⟩,eq⟩
 
@@ -133,7 +133,7 @@ theoremₛ image_sbound_l {ω b n F} (hw' : N.IsOmega (e ω))
   obtainₛ L, range := ⟪ranₛ(F)⟫ via program.2.1.2
   have fn : Fn0_d n L F := fn0_of_function_l (ZF.modelsKP hM)
     ⟨program.2.1.2.1,program.2.1.2.2,fun i hi => by
-      obtain_dep ⟨a,ia⟩ := (program.2.1.2.2 i).mp hi
+      haveₛ⟨a,ia⟩ := (program.2.1.2.2 i).mp hi
       exact ⟨a,(range a).mpr ⟨i,ia⟩,ia⟩⟩
   exact (((image_fb_program_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) ω b n L F).mp
     (fillₛ fb_program_of_l via [])).read_l hN hw').2
@@ -145,7 +145,7 @@ theoremₛ image_finite_space_l {ω b A E} (hw : M.IsOmega ω) (hw' hb) (space :
     obtain ⟨s,hs,rfl⟩ := (full E f).mp hf
     balance [image_function_l, Iff.mp, space]
   · intro ff
-    obtain_dep ⟨k,s,_,fs,kb,sf⟩ := fillₛ image_finite_function_pull_l via [(image_member_l e inj full).mpr hb, ff]
+    haveₛ⟨k,s,_,fs,kb,sf⟩ := image_finite_function_pull_l via [(image_member_l e inj full).mpr hb, ff]
     have eq := inj kb
     subst k
     exact (full E f).mpr ⟨s,(space s).mpr fs,sf⟩
@@ -157,14 +157,14 @@ theoremₛ image_finite_sat_l {ω A R E F n b r s} (hw hw' program hb bound spac
   obtainₛ L, rangeF := ⟪ranₛ(F)⟫ via program.2.1.2
   have ff : Fn0_d n L F := fn0_of_function_l (ZF.modelsKP hM)
     ⟨program.2.1.2.1,program.2.1.2.2,fun i hi => by
-      obtain_dep ⟨c,ic⟩ := (program.2.1.2.2 i).mp hi
+      haveₛ⟨c,ic⟩ := (program.2.1.2.2 i).mp hi
       exact ⟨c,(rangeF c).mpr ⟨i,ic⟩,ic⟩⟩
   haveₛ pg := fb_program_of_l via []
-  obtain_dep ⟨H,eval⟩ := seval_exists_l I hM A R E F program.2.1.1
+  haveₛ⟨H,eval⟩ := seval_exists_l I hM A R E F program.2.1.1
   obtainₛ C, rangeH := ⟪ranₛ(H)⟫ via eval.1.2
   have hf : Fn0_d n C H := fn0_of_function_l (ZF.modelsKP hM)
     ⟨eval.1.2.1,eval.1.2.2,fun i hi => by
-      obtain_dep ⟨Y,iY⟩ := (eval.1.2.2 i).mp hi
+      haveₛ⟨Y,iY⟩ := (eval.1.2.2 i).mp hi
       exact ⟨Y,(rangeH Y).mpr ⟨i,iY⟩,iY⟩⟩
   haveₛ cert := fv_eval_of_l via []
   have pg' := (image_fb_program_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) ω b n L F).mp pg
@@ -213,12 +213,12 @@ theoremₛ image_assignment_l {ω b X} {g}
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧ Senv_agree_d J (e b) g (e f) := by
   have sub := hw'.transitive (ZF.modelsKP hN) (e b) ((image_member_l e inj full).mpr hb)
   obtainₛ s₀, cut := ⟪g ↾ (e b)⟫ using J
-  obtain_dep ⟨k,s,_,fs,kb,ss⟩ := fillₛ image_finite_function_pull_l via
+  haveₛ⟨k,s,_,fs,kb,ss⟩ := image_finite_function_pull_l via
     [(image_member_l e inj full).mpr hb, cut.isSetFunctionFromTo fg sub]
   have eq := inj kb
   subst k
   obtainₛ u from ne
-  obtain_dep ⟨f,fill,fn⟩ := senv_fill_exists_l I hM (ω := ω) fs hu
+  haveₛ⟨f,fill,fn⟩ := senv_fill_exists_l I hM (ω := ω) fs hu
   have rest : M.IsRestrictionOf I s f b := ⟨fs.1.1,fun i x => ⟨fun h =>
     ⟨by chaseₛ,(fill.2 i x).mpr
       ⟨hw.transitive (ZF.modelsKP hM) b hb i (by chaseₛ),Or.inl ⟨by chaseₛ,h⟩⟩⟩,
@@ -232,7 +232,7 @@ theoremₛ image_ssat_l {ω X R E F n r f} {D}
     (hw hw') (program : Sfm_d I ω n F) (hr : M.mem r n)
     (space : M.IsFunctionSpace I E ω X) (space' : N.IsFunctionSpace J D (e ω) (e X)) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ Ssat_d J (e X) (e R) D (e F) (e n) (e r) (e f) := by
-  obtain_dep ⟨b,hb,bound⟩ := fillₛ sbound_exists_l via []
+  haveₛ⟨b,hb,bound⟩ := sbound_exists_l via []
   obtainₛ K, finiteSpace := ⟪b ⟶ X⟫ using I
   obtainₛ s, cut := ⟪f ↾ b⟫ using I
   have sub := hw.transitive (ZF.modelsKP hM) b hb
@@ -254,7 +254,7 @@ theoremₛ image_unary_truth_l {ω X R E F n r i f x} {D}
     (hw hw' program hr space space' hf hi) (hx : M.mem x X) :
     (∃ g, Senv_update_d I f i x g ∧ Ssat_d I X R E F n r g) ↔
       ∃ g, Senv_update_d J (e f) (e i) (e x) g ∧ Ssat_d J (e X) (e R) D (e F) (e n) (e r) g := by
-  obtain_dep ⟨g,update,fn⟩ := senv_update_exists_l I hM ((space f).mp hf) hi hx
+  haveₛ⟨g,update,fn⟩ := senv_update_exists_l I hM ((space f).mp hf) hi hx
   haveₛ update' := image_update_l via [ZF.modelsKP hN, (space f).mp hf]
   have truth := image_ssat_l e inj full hM hN (R := R) hw hw' program hr space space' ((space g).mpr fn)
   exact ⟨fun ⟨u,hu,ht⟩ => ⟨e g,update',truth.mp (senv_update_unique_l I hM.1 hu update ▸ ht)⟩,
@@ -263,8 +263,8 @@ theoremₛ image_unary_truth_l {ω X R E F n r i f x} {D}
 theoremₛ image_sbin_l {ω X R E F n r i j f x y} {D}
     (hw hw' program hr space space' hf hi) (hj : M.mem j ω) (hx) (hy : M.mem y X) :
     Sbin_d I X R E F n r i j f x y ↔ Sbin_d J (e X) (e R) D (e F) (e n) (e r) (e i) (e j) (e f) (e x) (e y) := by
-  obtain_dep ⟨g,ug,fg⟩ := senv_update_exists_l I hM ((space f).mp hf) hi hx
-  obtain_dep ⟨h,uh,fh⟩ := senv_update_exists_l I hM fg hj hy
+  haveₛ⟨g,ug,fg⟩ := senv_update_exists_l I hM ((space f).mp hf) hi hx
+  haveₛ⟨h,uh,fh⟩ := senv_update_exists_l I hM fg hj hy
   haveₛ ug' := image_update_l via [ZF.modelsKP hN, (space f).mp hf]
   haveₛ uh' := image_update_l via [ZF.modelsKP hN, uh]
   exact (sbin_value_l I hM.1 ug uh).trans

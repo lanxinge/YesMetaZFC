@@ -42,11 +42,11 @@ theoremₛ Spred_s1map_d.ordinal_cut_l (os : M.IsOrdinal σ) :
     exact emb.inject.1.1.2 y z x yz yx ▸ zs
   refine ⟨δ,KP.ordinal_of_transitive_l k ?_ ?_,fun y h => ((read y).mp h).1,fun _ _ h => mem h⟩
   · intro y yd v vy
-    obtain_dep ⟨yy,x,xs,yx⟩ := (read y).mp yd
-    obtain_dep ⟨u,_,vu⟩ := emb.inject.1.2.2 v (ty y yy v vy)
+    haveₛ⟨yy,x,xs,yx⟩ := (read y).mp yd
+    haveₛ⟨u,_,vu⟩ := emb.inject.1.2.2 v (ty y yy v vy)
     exact (mem vu).mpr (os.transitive x xs u ((m.mem_l k sy sx vu yx).mp vy))
   · intro y yd
-    obtain_dep ⟨_,x,xs,yx⟩ := (read y).mp yd
+    haveₛ⟨_,x,xs,yx⟩ := (read y).mp yd
     balance [m.ordinal_l, os.mem]
 
 theoremₛ Spred_s1map_d.quad_iff_l (pp : Rd_entry_d p' p j) (bb : Rd_entry_d b' b j)
@@ -72,9 +72,9 @@ theoremₛ Rth_reflect_d.table_iff_l (bs : M.mem b σ) (bb qq tt) :
     emb.mc_preimage_l Z hw ob ly oa lx sy sx (ja_value_closed_l K ob ly)
       (ja_value_closed_l K oa lx) bb qq ww (base.read_l.mp line).2.2.2
   refine ⟨fun tab => ?_,down tt⟩
-  obtain_dep ⟨W,wh,line⟩ := ref.records b bs (bij.1.1.output_mem_of_pairMember bb)
+  haveₛ⟨W,wh,line⟩ := ref.records b bs (bij.1.1.output_mem_of_pairMember bb)
     q (bij.1.1.output_mem_of_pairMember qq)
-  obtain_dep ⟨W',_,ww⟩ := bij.2 _ wh
+  haveₛ⟨W',_,ww⟩ := bij.2 _ wh
   obtain rfl := tab.unique_l k (down ww line)
   balance [bij.1.1.1.2]
 
@@ -89,26 +89,26 @@ theoremₛ Rth_reflect_d.pull_l (os) (aa : Rd_entry_d a' a j)
       ∀ z' z, Rd_entry_d z' z j → (M.mem z t ↔ Rth_cut_row_d k ω e Y δ a' p' z') := by
   have cy := ja_value_closed_l K ob ly
   have cx := ja_value_closed_l K oa lx
-  obtain_dep ⟨δ,od,dy,cut⟩ := emb.ordinal_cut_l Z ly lx sy sx os
-  obtain_dep ⟨p',_,pp⟩ := bij.2 p ref.param
+  haveₛ⟨δ,od,dy,cut⟩ := emb.ordinal_cut_l Z ly lx sy sx os
+  haveₛ⟨p',_,pp⟩ := bij.2 p ref.param
   refine ⟨δ,p',od,dy,pp,?_⟩
   intro z' z zz
   constructor
   · intro zt
-    obtain_dep ⟨b,bs,bh,q,qh,T,th,line,u,pack,row⟩ := ref.success z zt
-    obtain_dep ⟨b',_,bb⟩ := bij.2 b bh
-    obtain_dep ⟨q',qy,qq⟩ := bij.2 q qh
-    obtain_dep ⟨T',ty,tt⟩ := bij.2 T th
-    obtain_dep ⟨u',uy,uu⟩ := bij.2 u (pack.closed_l k ref.rud ref.param bh qh th)
+    haveₛ⟨b,bs,bh,q,qh,T,th,line,u,pack,row⟩ := ref.success z zt
+    haveₛ⟨b',_,bb⟩ := bij.2 b bh
+    haveₛ⟨q',qy,qq⟩ := bij.2 q qh
+    haveₛ⟨T',ty,tt⟩ := bij.2 T th
+    haveₛ⟨u',uy,uu⟩ := bij.2 u (pack.closed_l k ref.rud ref.param bh qh th)
     have small := (ref.table_iff_l Z ob ly oa lx sy sx emb hw bij base bs bb qq tt).mpr line
     exact ⟨b',(cut _ _ bb).mpr bs,q',qy,T',ty,small,u',uy,
       se_quad_l.mpr ((emb.quad_iff_l Z ly lx sy sx pp bb qq tt uu).mpr pack),
       (emb.mc_row_l Z hw ob ly oa lx sy sx cy cx aa uu zz).mpr row⟩
   · rintro ⟨b',bd,q',qy,T',ty,small,u',uy,pack,row⟩
-    obtain_dep ⟨b,_,bb⟩ := emb.inject.1.2.2 b' (dy _ bd)
-    obtain_dep ⟨q,qx,qq⟩ := emb.inject.1.2.2 q' qy
-    obtain_dep ⟨T,tx,tt⟩ := emb.inject.1.2.2 T' ty
-    obtain_dep ⟨u,_,uu⟩ := emb.inject.1.2.2 u' uy
+    haveₛ⟨b,_,bb⟩ := emb.inject.1.2.2 b' (dy _ bd)
+    haveₛ⟨q,qx,qq⟩ := emb.inject.1.2.2 q' qy
+    haveₛ⟨T,tx,tt⟩ := emb.inject.1.2.2 T' ty
+    haveₛ⟨u,_,uu⟩ := emb.inject.1.2.2 u' uy
     have bs := (cut _ _ bb).mp bd
     have line := (ref.table_iff_l Z ob ly oa lx sy sx emb hw bij base bs bb qq tt).mp small
     exact (tab z).mpr ⟨b,bs,q,qx,T,tx,line,u,

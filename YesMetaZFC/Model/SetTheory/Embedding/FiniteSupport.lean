@@ -21,14 +21,14 @@ theoremₛ scode_h_l {ω χ K P L C}
   haveₛ wK := ZF.h_ordinal_l via [Z, reg.isLimitOrdinal]
   have pK := ZFC.h_product_l CM hw reg wχ layer wK wK prod
   have lK := ZFC.h_product_l CM hw reg wχ layer wK pK ops
-  obtain_dep ⟨J,jK,space⟩ := ZFC.h_fseq_l CM hw reg wχ layer lK
+  haveₛ⟨J,jK,space⟩ := ZFC.h_fseq_l CM hw reg wχ layer lK
   refine ⟨pK,lK,ZFC.h_small_closed_l I CM hw reg wχ layer ?_ wχ (scode_countable_l I Z hw codes)⟩
   intro a aC
-  obtain_dep ⟨n,F,k,pair,program,kn⟩ := (codes a).mp aC
+  haveₛ⟨n,F,k,pair,program,kn⟩ := (codes a).mp aC
   have nw := program.1
   have kω := hw.transitive kp n nw k kn
   have seq : M.IsSetFunctionFromTo I F n L := ⟨program.2.1.2.1,program.2.1.2.2,fun r rn => by
-    obtain_dep ⟨c,rc⟩ := (program.2.1.2.2 r).mp rn
+    haveₛ⟨c,rc⟩ := (program.2.1.2.2 r).mp rn
     exact ⟨c,sfm_node_mem_l I Z hw prod ops (hw.transitive kp n nw r rn) (program.2.2 r c rc),rc⟩⟩
   balance [ZFC.h_kpair_l, (tr J jK F ((space F).mpr ⟨n,nw,seq⟩)), (tr ω wK k kω)]
 
@@ -38,20 +38,20 @@ theoremₛ scode_container_l {ω μ θ} (hw)
     ∃ P L C A, M.IsCartesianProduct I P ω ω ∧ M.IsCartesianProduct I L ω P ∧ Scode_d I ω C ∧
       M.TransitiveSet A ∧ M.CardinalLessOrEqual I A μ ∧ M.mem ω A ∧ M.mem L A ∧ M.mem C A := by
   letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫ with ops
-  obtain_dep ⟨C, codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨C, codes⟩ := scode_exists_l I Z hw
   haveₛ reg := ZFC.hartogs_regular_l via []
   have wt := (next.2 ω (hw.isOrdinal kp)).mpr inf.2
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
   obtain ⟨_, lh, ch⟩ := scode_h_l CM hw reg wt hh hP ops codes
-  obtain_dep ⟨Q, lc⟩ := I.total L C
-  obtain_dep ⟨R, wr⟩ := I.total ω Q
+  haveₛ⟨Q, lc⟩ := I.total L C
+  haveₛ⟨R, wr⟩ := I.total ω Q
   have qh := ZFC.h_kpair_l CM hw reg wt hh lc lh ch
   have rh := ZFC.h_kpair_l CM hw reg wt hh wr (ZF.h_ordinal_l I Z reg.isLimitOrdinal hh wt) qh
-  obtain_dep ⟨A, i, tc, it, _, f⟩ := (hh R).mp rh
-  obtain_dep ⟨_, g⟩ := (next.2 i (next.1.mem it)).mp it
+  haveₛ⟨A, i, tc, it, _, f⟩ := (hh R).mp rh
+  haveₛ⟨_, g⟩ := (next.2 i (next.1.mem it)).mp it
   have pair {p x y} (tag : KPair_d M p x y) (pa : M.mem p A) : M.mem x A ∧ M.mem y A := by
     have under z (e : z = x ∨ z = y) : M.mem z A := by
-      obtain_dep ⟨u, up, zu⟩ := (kpair_union_l M tag z).mpr e
+      haveₛ⟨u, up, zu⟩ := (kpair_union_l M tag z).mpr e
       exact tc.1 u (tc.1 p pa u up) z zu
     exact ⟨under x (.inl rfl), under y (.inr rfl)⟩
   obtain ⟨wa, qa⟩ := pair wr tc.2.1

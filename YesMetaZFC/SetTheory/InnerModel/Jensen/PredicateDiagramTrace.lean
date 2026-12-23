@@ -46,8 +46,8 @@ include hw tv cv vy dst diag h
 
 theoremₛ Rnm_diagram_d.low_l (wu : M.mem w U) (xv : M.mem x V)
     (name : Rnm_name_d k Y B s w x) : M.mem x U := by
-  obtain_dep ⟨a,au,zero⟩ := h.2.2.1.numeral_l k wu 0
-  obtain_dep ⟨i,iu,one⟩ := h.2.2.1.numeral_l k wu 1
+  haveₛ⟨a,au,zero⟩ := h.2.2.1.numeral_l k wu 0
+  haveₛ⟨i,iu,one⟩ := h.2.2.1.numeral_l k wu 1
   let η : Env N₀ 3 := ⟨fun j => [⟨a,h.1 _ au⟩,⟨i,h.1 _ iu⟩,⟨w,h.1 _ wu⟩].get j,fun _ => ⟨x,xv⟩⟩
   have inside : ∀ j, M.mem (η.bound j).val U := by rowₛ
   let q : Formula 1 6 := set! (p y z u v w) ⟪⌜kpair0_m⌝ₚ(y, u, z) ∧ ⌜rd_triple0_m⌝ₚ(p, v, w, y)⟫
@@ -75,8 +75,8 @@ theoremₛ Rnm_diagram_d.low_l (wu : M.mem w U) (xv : M.mem x V)
       obtain ⟨⟨code,tag⟩,out⟩ := (row u r).mp ok
       exact (Classical.byContradiction fun ne => out ((diff u.property code tag).mpr ne) : x = y.val).symm
     · intro eq
-      obtain_dep ⟨u,uv,code⟩ := cv.pair_l k (h.1 _ au) y.property
-      obtain_dep ⟨r,tag⟩ := pc_triple_exists_l k i w u
+      haveₛ⟨u,uv,code⟩ := cv.pair_l k (h.1 _ au) y.property
+      haveₛ⟨r,tag⟩ := pc_triple_exists_l k i w u
       have rv := cv .triple i w u (h.1 _ iu) (h.1 _ wu) uv r (rd_triple_value_l Z.1 tag)
       exact ⟨⟨u,uv⟩,⟨r,rv⟩,(row ..).mpr ⟨⟨code,tag⟩,fun rE => (diff uv code tag).mp rE eq.symm⟩⟩
   obtain ⟨y,yu,hit⟩ := h.witnesses_l Z hw dst tv pr cf η inside ⟨⟨x,xv⟩,(read _).mpr rfl⟩

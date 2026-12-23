@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderIndex
 import YesMetaZFC.SetTheory.Ideal.ClubBinary
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正则目标下的闭支撑构成闭无界系统
 
@@ -48,39 +49,39 @@ private theoremₛ joint_club_l :
   let ρ := envₛ[κ, j]
   have read i x y : φ.denote (ρ.push i) x y ↔ Dj_join_coords_d κ j i x y :=
     readₛ dj_join_coords_sat_l Z.1 ..
-  obtain_dep ⟨D,cd,all⟩ := oc_binary_club_l C hw wt reg φ ρ (by
+  haveₛ⟨D,cd,all⟩ := oc_binary_club_l C hw wt reg φ ρ (by
     intro i it x xt
-    obtain_dep ⟨z,p,q,zt,zp,zq⟩ := r.directed_l C hw it xt
+    haveₛ⟨z,p,q,zt,zp,zq⟩ := r.directed_l C hw it xt
     exact ⟨z,zt,(read i x z).mpr ⟨p,q,zp,zq⟩⟩)
   refine ⟨D,cd,fun α ad i x ia xa => ?_⟩
-  obtain_dep ⟨z,za,hit⟩ := all α ad i ia x xa
+  haveₛ⟨z,za,hit⟩ := all α ad i ia x xa
   balance via [(read i x z).mp hit]
 
 private theoremₛ fiber_club_l (mt : M.mem μ θ) (size : M.CardinalLessOrEqual I X μ) :
     ∃ D, Oc_club_d θ D ∧ ∀ α, M.mem α D → M.mem μ α ∧ Dj_closed_d θ j α := by
-  obtain_dep ⟨f,num⟩ := size
+  haveₛ⟨f,num⟩ := size
   let φ : BinarySchema 4 := ⟨closedₛ dj_choose_image_m (.bound 3) (.bound 4) (.bound 5)
     (.bound 2) (.bound 1) .newest⟩
   let ρ := envₛ[θ, f, j]
   have read a i y : φ.denote (ρ.push a) i y ↔ Dj_choose_image_d θ f j a i y :=
     readₛ dj_choose_image_sat_l Z.1 ..
-  obtain_dep ⟨D,cd,all⟩ := oc_binary_club_l C hw wt reg φ ρ (by
+  haveₛ⟨D,cd,all⟩ := oc_binary_club_l C hw wt reg φ ρ (by
     intro a _ i _
     by_cases hit : ∃ R S, Rd_entry_d R a f ∧ Rd_entry_d R S j ∧ ∃ y, M.mem y θ ∧ Rd_entry_d i y S
-    · obtain_dep ⟨R,S,ra,rs,y,yt,iy⟩ := hit
+    · haveₛ⟨R,S,ra,rs,y,yt,iy⟩ := hit
       refine ⟨y,yt,(read a i y).mpr (fun P Q pa pq _ => ?_)⟩
       obtain rfl := num.2 R P a ra pa
       balance [r.inject.1.1.2]
     · exact ⟨μ,mt,(read a i μ).mpr fun R S ra rs ex => (hit ⟨R,S,ra,rs,ex⟩).elim⟩)
-  obtain_dep ⟨E,ce,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal mt
-  obtain_dep ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wt reg cd ce
+  haveₛ⟨E,ce,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal mt
+  haveₛ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wt reg cd ce
   refine ⟨H,ch,fun α ah => ?_⟩
   obtain ⟨ad,ae⟩ := (both α).mp ah
   have ma := ((tail α).mp ae).2
   refine ⟨ma,fun R S i rs ia ex => ?_⟩
-  obtain_dep ⟨a,am,ra⟩ := num.1.2.2 R (r.inject.1.input_mem_of_pairMember rs)
+  haveₛ⟨a,am,ra⟩ := num.1.2.2 R (r.inject.1.input_mem_of_pairMember rs)
   have aa := (reg.isCardinal.1.mem (ch.1.1 α ah)).transitive μ ma a am
-  obtain_dep ⟨y,ya,sat⟩ := all α ad a aa i ia
+  haveₛ⟨y,ya,sat⟩ := all α ad a aa i ia
   exact ⟨y,ya,(read a i y).mp sat R S ra rs ex⟩
 
 theoremₛ club_l (mt size) (wf : Dj_long_wf_d k ω κ j θ) :
@@ -88,9 +89,9 @@ theoremₛ club_l (mt size) (wf : Dj_long_wf_d k ω κ j θ) :
     ∃ H, Oc_club_d θ H ∧ ∀ α, M.mem α H → Dj_closed_support_d k ω κ X θ Y j α := by
   have full : Dj_long_d k ω κ X θ Y j θ :=
     ⟨⟨r,fun _ h => h,⟨μ,mt⟩,r.directed_l C hw⟩,wf⟩
-  obtain_dep ⟨D,cd,joint⟩ := r.joint_club_l C hw wt reg
-  obtain_dep ⟨E,ce,closed⟩ := fillₛ r.fiber_club_l via []
-  obtain_dep ⟨H,ch,inter⟩ := oc_inter_club_l I Z hw wt reg cd ce
+  haveₛ⟨D,cd,joint⟩ := r.joint_club_l C hw wt reg
+  haveₛ⟨E,ce,closed⟩ := r.fiber_club_l via []
+  haveₛ⟨H,ch,inter⟩ := oc_inter_club_l I Z hw wt reg cd ce
   refine ⟨⟨full,reg.isCardinal.1,fun _ _ _ _ _ h => h⟩,H,ch,fun α ah => ?_⟩
   obtain ⟨ad,ae⟩ := (inter α).mp ah
   obtain ⟨ma,cl⟩ := closed α ae

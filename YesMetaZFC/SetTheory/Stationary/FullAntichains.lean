@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.FullCapture
 import YesMetaZFC.SetTheory.Stationary.CaptureCompatibility
 import YesMetaZFC.SetTheory.Stationary.FullFine
 import YesMetaZFC.Model.Forcing.CCC.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Woodin 高度下全塔反链的同时有界化
 
@@ -41,7 +42,7 @@ theoremₛ ft_generic_antichains_l {ω δ V P R A J a μ} (hw : M.IsOmega ω)
   have sat c : φ.denote ρ c ↔ Fsp_local_d I δ μ P R A c := readₛ fsp_local_sat_l I Z.1 ..
   have nz x (h : M.mem x P) : x ≠ P := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ h)
   have localize u (hu : M.mem u P) : ∃ c, M.mem c P ∧ Entry_d M c u R ∧ Fsp_local_d I δ μ P R A c := by
-    obtain_dep ⟨κ,K,c,E,U,κδ,rK,μK,hc,cu,uc,cover,ef,points⟩ := fillₛ ft_woodin_capture_l via
+    haveₛ⟨κ,K,c,E,U,κδ,rK,μK,hc,cu,uc,cover,ef,points⟩ := ft_woodin_capture_l via
       [(carrier u).mp hu, ZF.v_ordinal_mem_l I Z rank μδ]
     have μκ := ZF.v_ordinal_height_l Z rK ((v_ordinal_l I rank).mem μδ) μK
     have hcP := (carrier c).mpr hc
@@ -49,15 +50,15 @@ theoremₛ ft_generic_antichains_l {ω δ V P R A J a μ} (hw : M.IsOmega ω)
     have nκ := (v_ordinal_l I rK).transitive μ μκ n nμ
     have nU := cover n (ZF.v_ordinal_mem_l I Z rK nκ)
     chaseₛ [ef] at n as ⟨e,_,ne⟩
-    obtain_dep ⟨cut,capture⟩ := points n D e nd ne
-    obtain_dep ⟨r,hr,rb⟩ := cp
+    haveₛ⟨cut,capture⟩ := points n D e nd ne
+    haveₛ⟨r,hr,rb⟩ := cp
     have rc := ((order r c).mp hr.2.2).2.2
     have rcond := (carrier r).mp hr.1
     have ⟨_,X,T,ur,sr⟩ := rcond
-    obtain_dep ⟨q,sq,fine⟩ := fs_fine_l I Z hw sr ((ft_le_read_l Z.1 ur uc rc).1 n nU)
-    obtain_dep ⟨hq,qr⟩ := ft_stationary_refine_l I Z hw rank rcond ur (fun z hz => ((fine z).mp hz).1) sq
+    haveₛ⟨q,sq,fine⟩ := fs_fine_l I Z hw sr ((ft_le_read_l Z.1 ur uc rc).1 n nU)
+    haveₛ⟨hq,qr⟩ := ft_stationary_refine_l I Z hw rank rcond ur (fun z hz => ((fine z).mp hz).1) sq
     have legal s (se : M.mem s e) := (carrier s).mp ((anti n D nμ nd).1 s ((cut s).mp se).2).1
-    obtain_dep ⟨s,B,se,hB,_,bq,bs⟩ := ft_capture_lower_l zC hw rank rK (fun x hx => ((cut x).mp hx).1)
+    haveₛ⟨s,B,se,hB,_,bq,bs⟩ := ft_capture_lower_l zC hw rank rK (fun x hx => ((cut x).mp hx).1)
       uc cover hq (ft_le_trans_l Z.1 qr rc)
       (fun z hz w hw' cap => capture w hw' ((cap n).mpr ⟨((fine z).mp hz).2,nU⟩)) legal
     have bP := (anti n D nμ nd).1 b bd
@@ -68,12 +69,12 @@ theoremₛ ft_generic_antichains_l {ω δ V P R A J a μ} (hw : M.IsOmega ω)
     have eq := (anti n D nμ nd).2 b s bd sd
       ⟨B,⟨hBP,nz B hBP,(order B b).mpr ⟨hBP,bP.1,Bb⟩⟩,(order B s).mpr ⟨hBP,sP.1,bs⟩⟩
     exact eq.symm ▸ ((cut s).mp se).1
-  obtain_dep ⟨Q,sep⟩ := ZF.separation_exists_d Z φ ρ P
-  obtain_dep ⟨c,gc,cQ⟩ := g.meets a ga Q (by
+  haveₛ⟨Q,sep⟩ := ZF.separation_exists_d Z φ ρ P
+  haveₛ⟨c,gc,cQ⟩ := g.meets a ga Q (by
     intro u hu
-    obtain_dep ⟨c,cp,cu,loc⟩ := localize u hu.1
+    haveₛ⟨c,cp,cu,loc⟩ := localize u hu.1
     exact ⟨c,⟨cp,nz c cp,cu⟩,(sep c).mpr ⟨cp,(sat c).mpr loc⟩⟩)
-  obtain_dep ⟨κ,K,κδ,μκ,rK,loc⟩ := (sat c).mp ((sep c).mp cQ).2
+  haveₛ⟨κ,K,κδ,μκ,rK,loc⟩ := (sat c).mp ((sep c).mp cQ).2
   exact_pack ⟨κ,K,c,κδ,μκ,rK,gc,fun n D b h => loc n h D b⟩
 
 end YesMetaZFC.SetTheory.Stationary

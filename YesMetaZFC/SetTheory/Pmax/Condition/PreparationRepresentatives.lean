@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Proper.Hereditary.Correspondence
 import YesMetaZFC.SetTheory.Pmax.Hull.CofinalClosure
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationCheckedCollapse
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正则小壳迫后的临界长函数与可数传递覆盖 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -59,10 +60,10 @@ theoremₛ co_prepared_rep_force_l {ω κ χ θ H c S C : M.Domain} (hw : M.IsOm
     let E := extension_l N ZN (η.bound 5) (η.bound 6) (η.bound 7) G
     let ZE := preserves_zf_l O ZN g
     let J := kp_pair_l (ZF.modelsKP ZE)
-    obtain_dep ⟨hw,wχ,kχ,reg,tr,hC,qC,ha,cs,ct,sH,tH⟩ := (co_rep_force_data_sat_l I' CN.1 η u).mp premise
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
+    haveₛ⟨hw,wχ,kχ,reg,tr,hC,qC,ha,cs,ct,sH,tH⟩ := (co_rep_force_data_sat_l I' CN.1 η u).mp premise
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
     have get := ng_value_l O ZN g ha (hx 0)
-    obtain_dep ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev
+    haveₛ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev
       (ng_value_l O ZN g ct (hx 2))
     have wE := image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have xk : ξ.bound 1 = e (η.bound 1) := qval_unique_l (hx 1) (ev _ _ cs)
@@ -119,10 +120,10 @@ theoremₛ co_slice_ng_image_l {ω θ H c S : M.Domain} (hw lim wθ hH src)
   have named := smem_name_l CM hw lim wθ hH src.1 src.2 Q
   refine ⟨(named t).mp ct.1,fun s p => ⟨?_,?_⟩⟩
   · intro edge
-    obtain_dep ⟨sH,pH⟩ := trans_entry_l tr t.property edge
+    haveₛ⟨sH,pH⟩ := trans_entry_l tr t.property edge
     let a : L.Domain := ⟨s,sH⟩
     let b : L.Domain := ⟨p,pH⟩
-    obtain_dep ⟨sC,ns,pQ⟩ := (ct.2 a b).mp ((smem_entry_l I src.1 src.2 tr a b t).mpr edge)
+    haveₛ⟨sC,ns,pQ⟩ := (ct.2 a b).mp ((smem_entry_l I src.1 src.2 tr a b t).mpr edge)
     exact ⟨(smem_member_l I src.1 src.2 a C).mp sC,(named a).mp ns,(smem_member_l I src.1 src.2 b Q).mp pQ⟩
   · rintro ⟨sC,ns,pQ⟩
     let a : L.Domain := ⟨s,tr C.val C.property s sC⟩
@@ -151,7 +152,7 @@ theoremₛ co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z'} (hw
   intro L E w D wv tD
   let V := smdl_structure_l I (R := S) dst.1.2.1
   haveₛ kv := mh_h_kp_l via []
-  obtain_dep ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
+  haveₛ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
   have eq {x : L.Domain} {u} (h : Rd_entry_d x.val u f) : (j x).val = u :=
     map.1.1.1.2 _ _ _ (graph x) h
   have hq := eq qf
@@ -169,7 +170,7 @@ theoremₛ co_prepared_rep_collapse_l {ω κ χ θ H C N c d S T f Q' R' z'} (hw
   have b'Q := (smem_member_l I dst.1 dst.2 (j b) (j Q)).mp bj
   have bn : (j b).val ≠ (j z).val := fun h => (g.proper b bg).2
     (Pe_d.injective_l kp.1 kv.1 elem (Subtype.ext h))
-  obtain_dep ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) bQ k
+  haveₛ⟨s,cs,ns,_⟩ := check_weak_l L kp sep (fun _ _ step x => wf.induction x step) bQ k
   let ρ : Env L 3 := ⟨fun i => [b,k,s].get i,fun _ => b⟩
   let ψ := set! (b x t) ⟪⌜check_m⌝ₚ(b, x, t)⟫
   have got : Formula.satisfies (image_env_l j ρ) ψ := by transferₛ from cs via elem

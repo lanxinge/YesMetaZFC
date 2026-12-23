@@ -30,8 +30,8 @@ theoremₛ Ra_delta_map_d.internal_fixed_l (hw : M.IsOmega ω) (tn : M.Transitiv
     (wn : M.mem ω N) (map : Ra_delta_map_d k N W σ) (sn : M.mem S N)
     (tr : M.TransitiveSet S) (fn : M.mem f N) (inj : Co_inj0_d S ω f) :
     Rd_entry_d S S σ ∧ ∀ x, M.mem x S → Rd_entry_d x x σ := by
-  obtain_dep ⟨T,_,st⟩ := map.inject.1.2.2 S sn
-  obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fn
+  haveₛ⟨T,_,st⟩ := map.inject.1.2.2 S sn
+  haveₛ⟨g,_,fg⟩ := map.inject.1.2.2 f fn
   have tt : M.TransitiveSet T := by
     transferₛ from tr via map.delta using [st] reading Formula.satisfies_isTransitive_iff
   have gi : Co_inj0_d T ω g := by
@@ -39,20 +39,20 @@ theoremₛ Ra_delta_map_d.internal_fixed_l (hw : M.IsOmega ω) (tn : M.Transitiv
   have rel x y u v (xu : Rd_entry_d x u σ) (yv : Rd_entry_d y v σ) : M.mem x y ↔ M.mem u v := by
     transferₛ via map.delta using [xu,yv] reading Formula.satisfies_mem_iff
   have pre y (yt : M.mem y T) : ∃ x, Rd_entry_d x y σ := by
-    obtain_dep ⟨i,iw,yi⟩ := gi.1.2.1 y yt
+    haveₛ⟨i,iw,yi⟩ := gi.1.2.1 y yt
     haveₛ ii := map.natural_l via [tn _ wn _ iw]
     have hit : Rh_fiber_d T g i := ⟨y,yt,yi⟩
     have back : Rh_fiber_d S f i := by
       transferₛ from hit via map.delta using [st,fg,ii,rh_fiber_delta_l] reading rh_fiber_sat_l
-    obtain_dep ⟨x,xs,xi⟩ := back
-    obtain_dep ⟨z,_,xz⟩ := map.inject.1.2.2 x (tn _ sn _ xs)
+    haveₛ⟨x,xs,xi⟩ := back
+    haveₛ⟨z,_,xz⟩ := map.inject.1.2.2 x (tn _ sn _ xs)
     have zi : Rd_entry_d z i g := by
       transferₛ from xi via map.delta using [xz,ii,fg,rd_entry0_delta_l] reading rd_entry0_sat_l
     exact ⟨x,((co_inj0_iff_l k).mp gi).2 z y i zi yi ▸ xz⟩
   have fixed := (fillₛ mem_embedding_fixed_l via [map.inject]).2
   have eq : S = T := by
     refine Z.1.eq_of_same_members S T fun x => ⟨fun xs => ?_,fun xt => (rel _ _ _ _ (fixed _ xt) st).mpr xt⟩
-    obtain_dep ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ sn _ xs)
+    haveₛ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ sn _ xs)
     have yt := (rel _ _ _ _ xy st).mp xs
     exact (map.inject.2 x y y xy (fixed _ yt)).symm ▸ yt
   subst T

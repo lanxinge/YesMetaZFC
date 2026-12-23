@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.FullTowerValue
 import YesMetaZFC.SetTheory.Stationary.FullGenericNormal
 import YesMetaZFC.SetTheory.Stationary.FullGenericFine
 import YesMetaZFC.SetTheory.Stationary.FullSupportDense
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原始全塔商中的真实种子及其全部成员
 
@@ -24,7 +25,7 @@ theoremₛ ft_seed_rep_l (hZF : M.Models ZF) {G} {A X Y}
     (hA : G A) (hY : M.IsUnionOf Y A) (sub : M.MemberSubset X Y) : ∃ s : Ft_rep_m I G,
     s.condition = A ∧ s.support = Y ∧ Ft_seed_d I X s := by
   obtainₛ Q, power := ⟪𝒫(X)⟫
-  obtain_dep ⟨f, hf, graph⟩ := sp_projection_exists_l I hZF power A
+  haveₛ⟨f, hf, graph⟩ := sp_projection_exists_l I hZF power A
   refine ⟨⟨A, Y, hY, f, hf.1, hf.2.1, hA⟩, rfl, rfl, sub, ?_⟩
   exact fun a ha x => (graph a x).trans ⟨And.right, fun h => ⟨ha, h⟩⟩
 
@@ -37,7 +38,7 @@ theoremₛ Ft_seed_d.eval_l (hE : Extensional M) {G : M.Domain → Prop} {s : Ft
     have ht := (s.domain t).mpr ⟨x, edge⟩
     exact cap.comp_l seed.1 ((seed.2 t ht x).mp edge)
   · intro cap
-    obtain_dep ⟨y, t, ht, edge⟩ := s.eval_total_l I hE below hz
+    haveₛ⟨y, t, ht, edge⟩ := s.eval_total_l I hE below hz
     have ha := (s.domain t).mpr ⟨y, edge⟩
     exact ⟨t, ht, (seed.2 t ha x).mpr (ht.restrict_l seed.1 cap)⟩
 
@@ -62,11 +63,11 @@ theoremₛ ft_seed_regressive_l (hZF : M.Models ZF) {G : M.Domain → Prop} {q X
       (∀ z x, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) z x F → M.mem x X) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have bound z x (hz : M.mem z q) (hx : Ft_eval_d I r z x) : M.mem x z ∧ M.mem x X := by
-    obtain_dep ⟨v, w, hv, hw, vw⟩ := values z hz
+    haveₛ⟨v, w, hv, hw, vw⟩ := values z hz
     have eq := r.eval_unique_l I hZF.1 hv hx
     have cap := (seed.eval_l I hZF.1 below hz w).mp hw
     exact eq ▸ (cap v).mp vw
-  obtain_dep ⟨F, hf, spec⟩ := ft_eval_function_l I hZF
+  haveₛ⟨F, hf, spec⟩ := ft_eval_function_l I hZF
     (fun z hz => by
       balance via [values])
     (fun z x hz hx => (hY x).mpr ⟨z, hz, (bound z x hz hx).1⟩)
@@ -93,14 +94,14 @@ private theoremₛ ft_seed_image_member_l (hZF : M.Models ZF) {ω δ V P R : M.D
     (constant : Ft_const_d (kp_pair_l (ZF.modelsKP hZF)) x r) :
     Ft_mem_d (kp_pair_l (ZF.modelsKP hZF)) r s := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨T, hT, Ts, fine⟩ := fillₛ ft_generic_fine_l via [s.generic, s.union, seed.1 x hx]
-  obtain_dep ⟨a, ha, aT, ar⟩ := ft_generic_common_l order generic hT r.generic
+  haveₛ⟨T, hT, Ts, fine⟩ := ft_generic_fine_l via [s.generic, s.union, seed.1 x hx]
+  haveₛ⟨a, ha, aT, ar⟩ := ft_generic_common_l order generic hT r.generic
   have aS := ft_le_trans_l hZF.1 aT Ts
-  obtain_dep ⟨_, Y, _, hY, _⟩ := carrier.valid T (generic.proper T hT).1
-  obtain_dep ⟨_, _, _, hu, _⟩ := carrier.valid a (generic.proper a ha).1
+  haveₛ⟨_, Y, _, hY, _⟩ := carrier.valid T (generic.proper T hT).1
+  haveₛ⟨_, _, _, hu, _⟩ := carrier.valid a (generic.proper a ha).1
   have trace := (ft_le_read_l hZF.1 hu hY aT).2
   refine ⟨a, ha, ar, aS, fun z hz => ?_⟩
-  obtain_dep ⟨t, ht, cap⟩ := trace z hz
+  haveₛ⟨t, ht, cap⟩ := trace z hz
   have xz := ((cap x).mp (fine t ht)).1
   obtainₛ w from s.eval_total_l I hZF.1 aS hz
   have sw := (seed.eval_l I hZF.1 aS hz w).mp hw
@@ -125,19 +126,19 @@ include admissible
 private theoremₛ ft_seed_member_image_l {X} {r s} (seed : Ft_seed_d I X s)
     (member : Ft_mem_d I r s) : ∃ x, M.mem x X ∧
       Ft_image_d Z order generic x (ft_class_l Z order generic r) := by
-  obtain_dep ⟨q, hq, qr, qs, values⟩ := member
-  obtain_dep ⟨_, Y, _, hY, _⟩ := admissible.valid q (generic.proper q hq).1
-  obtain_dep ⟨F, hf, graph, reg, bound⟩ := ft_seed_regressive_l Z seed hY qs values
-  obtain_dep ⟨T, hT, Tq, x, _, constant⟩ := fillₛ ft_generic_normal_l via []
+  haveₛ⟨q, hq, qr, qs, values⟩ := member
+  haveₛ⟨_, Y, _, hY, _⟩ := admissible.valid q (generic.proper q hq).1
+  haveₛ⟨F, hf, graph, reg, bound⟩ := ft_seed_regressive_l Z seed hY qs values
+  haveₛ⟨T, hT, Tq, x, _, constant⟩ := ft_generic_normal_l via []
   have rY := (ft_le_read_l Z.1 hY r.union qr).1
   have all z (hz : M.mem z T) : Ft_eval_d I r z x := by
-    obtain_dep ⟨a, _, cap, hax⟩ := constant z hz
+    haveₛ⟨a, _, cap, hax⟩ := constant z hz
     balance [Iff.mpr, r.eval_trace_l, ((graph a x).mp hax).2]
-  obtain_dep ⟨_, YT, _, unionT, stationary⟩ := admissible.valid T (generic.proper T hT).1
+  haveₛ⟨_, YT, _, unionT, stationary⟩ := admissible.valid T (generic.proper T hT).1
   obtainₛ z from stationary.2.2.1
-  obtain_dep ⟨a, _, _, hax⟩ := constant z hz
+  haveₛ⟨a, _, _, hax⟩ := constant z hz
   have hx := bound a x hax
-  obtain_dep ⟨c, hcT, hc⟩ := ft_const_on_rep_l Z hT unionT x
+  haveₛ⟨c, hcT, hc⟩ := ft_const_on_rep_l Z hT unionT x
   have Tc : Ft_le_d (M := M) T c.condition := by rw [hcT]; exact ft_le_refl_l unionT
   have equal : Ft_eq_d I r c := ⟨T, hT, ft_le_trans_l Z.1 Tq qr, Tc,
     fun z hz => ⟨x, x, all z hz, hc.eval_l Z Tc hz, rfl⟩⟩
@@ -171,7 +172,7 @@ theoremₛ ft_seed_exists_l {A X Y} (hA : G A) (hY : M.IsUnionOf Y A)
     (sub : M.MemberSubset X Y) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,
       ft_member_d Z order generic q s ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
-  obtain_dep ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
+  haveₛ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   exact ⟨ft_class_l Z order generic s, by balance [ft_seed_exact_l]⟩
 
 /-- 所有点包含 X 时，交迹代表就是 X 的常值代表，因而其成员全为地面常值像。 -/
@@ -181,7 +182,7 @@ theoremₛ ft_full_seed_l {A X Y} (hA hY)
     ft_member_d Z order generic q p ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
   have point := fun a ha => ft_generic_point_l Z carrier generic (a := a) ha
   obtainₛ z from point A hA
-  obtain_dep ⟨s,eq,_,seed⟩ := ft_seed_rep_l I Z hA hY (fun x hx => (hY x).mpr ⟨z,hz,all z hz x hx⟩)
+  haveₛ⟨s,eq,_,seed⟩ := ft_seed_rep_l I Z hA hY (fun x hx => (hY x).mpr ⟨z,hz,all z hz x hx⟩)
   have constant : (fillₛ Ft_image_d .. X (ft_class_l Z order generic s)) :=
     ⟨s,fun z hz => (seed.2 z hz X).mpr (fun x => ⟨fun h => ⟨all z (eq ▸ hz) x h,h⟩,And.right⟩),rfl⟩
   exact (fillₛ ft_image_eq_l .. point constant image).mpr rfl ▸

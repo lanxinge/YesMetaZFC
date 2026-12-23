@@ -25,8 +25,8 @@ set_predicate Ra_layer_d / ra_layer_m (A θ X) in M using l :=
 include Z in
 theoremₛ Ra_layer_d.mono_l (hw : M.IsOmega ω) (lo : Ra_layer_d A ξ X)
     (hi : Ra_layer_d A θ Y) (sub : M.MemberSubset ξ θ) : M.MemberSubset X Y := by
-  obtain_dep ⟨a,oa,lx,hx⟩ := lo
-  obtain_dep ⟨b,ob,ly,hy⟩ := hi
+  haveₛ⟨a,oa,lx,hx⟩ := lo
+  haveₛ⟨b,ob,ly,hy⟩ := hi
   exact ja_value_mono_l K (ja_index_le_of_ordinals_l Z hw oa ob lx ly fun t tx ot =>
     ((hy t).mp (sub t ((hx t).mpr ⟨tx,ot⟩))).1) lx ly
 
@@ -35,11 +35,11 @@ include Z in
 theoremₛ ja_layer_pair_l (lim : M.IsLimitOrdinal a) (lx : Ja_value_d A a X)
     (ht : Ra_height_d θ X) (xx : M.mem x X) (yx : M.mem y X) :
     ∃ ξ T, M.mem ξ θ ∧ M.mem T X ∧ Ra_layer_d A ξ T ∧ M.mem x T ∧ M.mem y T := by
-  obtain_dep ⟨p,px,tag⟩ := (ja_value_closed_l K lim.1 lx).1.exists_l k .pair xx yx xx
-  obtain_dep ⟨b,ba,T,lt,pt⟩ := (ja_limit_l K lim lx p).mp px
+  haveₛ⟨p,px,tag⟩ := (ja_value_closed_l K lim.1 lx).1.exists_l k .pair xx yx xx
+  haveₛ⟨b,ba,T,lt,pt⟩ := (ja_limit_l K lim lx p).mp px
   have ob := lim.1.mem ba
   have tx := ja_value_mem_l K ba lt lx
-  obtain_dep ⟨ξ,ix,part⟩ := ja_ordinal_part_l Z lim.1 lx tx
+  haveₛ⟨ξ,ix,part⟩ := ja_ordinal_part_l Z lim.1 lx tx
   have ht' : Ra_height_d ξ T := part
   have oi := (ht'.nonempty_limit_l Z ob lt pt).1
   have sub := ja_value_trans_l K lt p pt
@@ -49,8 +49,8 @@ theoremₛ ja_layer_pair_l (lim : M.IsLimitOrdinal a) (lx : Ja_value_d A a X)
 include Z in
 theoremₛ Ra_layer_d.mem_l (lo hi)
     (it : M.mem ξ θ) : M.mem X Y := by
-  obtain_dep ⟨a,oa,lx,hx⟩ := lo
-  obtain_dep ⟨b,ob,ly,hy⟩ := hi
+  haveₛ⟨a,oa,lx,hx⟩ := lo
+  haveₛ⟨b,ob,ly,hy⟩ := hi
   have bad (le : M.MemberSubset b a) : False :=
     KP.mem_irrefl_d k ξ ((hx ξ).mpr ⟨ja_value_mono_l K le ly lx _ ((hy ξ).mp it).1,((hy ξ).mp it).2⟩)
   rcases KP.ordinal_trichotomy_l k oa ob with eq | ab | ba

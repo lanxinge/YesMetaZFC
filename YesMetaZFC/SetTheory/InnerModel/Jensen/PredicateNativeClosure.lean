@@ -34,7 +34,7 @@ theoremₛ Rnm_hull_d.internal_l : Rw_hull_d k ω c Y H := by
   have hy := hull.sub_l
   have vh := hull.seed_l cv vy
   have wh : M.MemberSubset ω H := fun i iw => vh _ (wv i iw)
-  obtain_dep ⟨γ,L,og,ord⟩ := ja_order_rep_l Z ob ly
+  haveₛ⟨γ,L,og,ord⟩ := ja_order_rep_l Z ob ly
   have wo := (ra_order_coherence_l K og ord).2.1
   obtain ⟨φ,pr,cf,read⟩ := fillₛ ra_sw_parameter_l via []
   refine ⟨hy,wh,ch,?_⟩

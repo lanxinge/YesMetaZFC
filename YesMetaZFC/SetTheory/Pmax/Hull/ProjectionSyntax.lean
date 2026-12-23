@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Hull.TreeFamily
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用树内各长度前缀读取内部投影 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -44,24 +45,24 @@ theoremₛ mh_branch_iff_l {ω Q F T x q} (hw : M.IsOmega ω) (space : Fseq_spac
   · rintro ⟨fq,fx,left,pre⟩
     let f := fn0_function_l kp fq
     have branch : Branch_d F T q := (tree_branch_l I Z hw space f).mpr fun n hn => by
-      obtain_dep ⟨s,st,fs,sq⟩ := pre n hn
+      haveₛ⟨s,st,fs,sq⟩ := pre n hn
       exact ⟨s,st,(ds_restrict_iff_l I (fn0_function_l kp fs) f.1).mpr sq⟩
     have push {i a} (ia : Rd_entry_d i a x) : ∃ p b, Rd_entry_d i p q ∧ KPair_d M p a b := by
       balance via [left i (fx.bound_l ia).1 a (fx.bound_l ia).2 ia]
     refine ⟨f,branch,fn0_function_l kp fx,fun i a => ⟨push,?_⟩⟩
     rintro ⟨p,b,ip,pair⟩
     chaseₛ [fx] at i as ⟨a',_,ia'⟩
-    obtain_dep ⟨p',b',ip',pair'⟩ := push ia'
+    haveₛ⟨p',b',ip',pair'⟩ := push ia'
     have eq := f.1.2 i p' p ip' ip
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
   · rintro ⟨fq,branch,left⟩
     refine ⟨fn0_of_function_l kp fq,fn0_of_function_l kp left.1,?_,?_⟩
     · intro i _ a _ ia
-      obtain_dep ⟨p,b,ip,pair⟩ := (left.2 i a).mp ia
-      obtain_dep ⟨s,sp,bs⟩ := (kpair_union_l M pair b).mpr (.inr rfl)
+      haveₛ⟨p,b,ip,pair⟩ := (left.2 i a).mp ia
+      haveₛ⟨s,sp,bs⟩ := (kpair_union_l M pair b).mpr (.inr rfl)
       exact_pack ⟨p,by chaseₛ,ip,s,sp,b,bs,pair⟩
     · intro n hn
-      obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
+      haveₛ⟨s,st,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
       have fs := rs.isSetFunctionFromTo fq (hw.transitive kp n hn)
       exact ⟨s,st,fn0_of_function_l kp fs,(ds_restrict_iff_l I fs fq.1).mp rs⟩
 
@@ -78,13 +79,13 @@ theoremₛ Mh_branch_d.hmem_l {ω θ K Q T x q} (hw)
     (lim : M.IsLimitOrdinal θ) (rank : H_d I θ K) (tK : M.mem T K)
     (h : Mh_branch_d ω Q T x q) : M.mem q K := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨C,μ,tc,μθ,size⟩ := (rank T).mp tK
+  haveₛ⟨C,μ,tc,μθ,size⟩ := (rank T).mp tK
   apply (rank q).mpr (ZF.hmem_of_subset_l I Z lim tc.1 ?_ μθ size)
   intro p hp
-  obtain_dep ⟨i,iw,a,_,pa⟩ := h.1.1 p hp
-  obtain_dep ⟨n,succ,nw⟩ := hw.1.2 i iw
-  obtain_dep ⟨s,st,fs,sub⟩ := h.2.2.2 n nw
-  obtain_dep ⟨b,_,r,rb,rs⟩ := fs.2.1 i succ.predecessor_mem
+  haveₛ⟨i,iw,a,_,pa⟩ := h.1.1 p hp
+  haveₛ⟨n,succ,nw⟩ := hw.1.2 i iw
+  haveₛ⟨s,st,fs,sub⟩ := h.2.2.2 n nw
+  haveₛ⟨b,_,r,rb,rs⟩ := fs.2.1 i succ.predecessor_mem
   have eq := (fn0_function_l kp h.1).1.2 i b a ⟨r,rb,sub r rs⟩ ⟨p,pa,hp⟩
   have rp := kpair_unique_l M Z.1 (eq ▸ rb) pa
   exact tc.1 s (tc.1 T tc.2.1 s st) p (rp ▸ rs)

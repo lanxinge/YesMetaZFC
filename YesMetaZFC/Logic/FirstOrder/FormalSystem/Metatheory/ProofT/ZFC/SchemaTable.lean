@@ -59,7 +59,7 @@ theoremₛ positive (site n) :
       (numₘ(listValue (site.table n)) : Code)) := by
   haveₛ h := ObjectRangeTable.table_accept .. (entry_mem site) n
   rw [table_eq] at h
-  obtain_dep ⟨rows, hRoot, hRows⟩ := h
+  haveₛ⟨rows, hRoot, hRows⟩ := h
   exact ObjectHorn.transport (rules program) (FirstOrder.Derives.eq_symm
     (node_evaluate intrinsic_zfc_certificate_core 1 [(entry site).tag, n, listValue (site.table n)]))
     (ObjectHorn.positive intrinsic_zfc_certificate_core

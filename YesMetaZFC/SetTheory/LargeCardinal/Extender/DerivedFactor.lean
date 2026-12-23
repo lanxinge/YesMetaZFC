@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedNormal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 导出测度在因子图下逐个支撑吻合
 
@@ -31,15 +32,15 @@ theoremₛ eg_compose_l :
     ∃ j, Ra_delta_map_d k U W j ∧ ∀ x y, Rd_entry_d x y j ↔ ∃ t, Rd_entry_d x t g ∧ Rd_entry_d t y π := by
   have fg := fn0_of_function_l k g₀.inject.1
   have fp := fn0_of_function_l k map.inject.1
-  obtain_dep ⟨j,comp⟩ := cp0_exists_l k fg fp
+  haveₛ⟨j,comp⟩ := cp0_exists_l k fg fp
   have read x y := comp.entry_l (x := x) (z := y) fg fp
   refine ⟨j,⟨⟨fn0_function_l k comp.1,?_⟩,?_⟩,read⟩
   · intro x y z xz yz
-    obtain_dep ⟨u,xu,uz⟩ := (read x z).mp xz
-    obtain_dep ⟨v,yv,vz⟩ := (read y z).mp yz
+    haveₛ⟨u,xu,uz⟩ := (read x z).mp xz
+    haveₛ⟨v,yv,vz⟩ := (read y z).mp yz
     balance [g₀.inject.2, map.inject.2]
   · intro l φ hd hc ρ η val
-    obtain_dep ⟨t,mid⟩ := Classical.axiomOfChoice (fun i => (read _ _).mp (val i))
+    haveₛ⟨t,mid⟩ := Classical.axiomOfChoice (fun i => (read _ _).mp (val i))
     let σ : Env M l := ⟨t,ρ.free⟩
     exact (g₀.delta hd hc ρ σ (fun i => (mid i).1)).trans (map.delta hd hc σ η (fun i => (mid i).2))
 
@@ -51,8 +52,8 @@ theoremₛ Es_family_d.factor_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U) (wu
       Es_family_d I j κ ζ S G ∧
       ∀ n, M.mem n ω → ∀ a, Co_inj0_d n ζ a → ∀ x y, Rd_entry_d x y g →
         (Eg_hit_d G a x ↔ Eg_hit_d F a y) := by
-  obtain_dep ⟨j,im,comp⟩ := eg_compose_l Z g₀ map
-  obtain_dep ⟨G,old⟩ := es_family_exists_l I Z hw seq j κ
+  haveₛ⟨j,im,comp⟩ := eg_compose_l Z g₀ map
+  haveₛ⟨G,old⟩ := es_family_exists_l I Z hw seq j κ
   refine ⟨j,G,im,(comp _ _).mpr ⟨d,kd,dz⟩,comp,old,?_⟩
   intro n nw a inj x y xy
   rw [old.trace_l Z seq U n nw a inj x (g₀.inject.1.input_mem_of_pairMember xy),
@@ -61,7 +62,7 @@ theoremₛ Es_family_d.factor_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U) (wu
   · haveₛ fixed := g₀.natural_l via [wu _ nw]
     transferₛ via g₀.delta using [kd,fixed,xy,eg_arity_delta_l] reading eg_arity_sat_l
   · rintro ⟨T,xt,at'⟩
-    obtain_dep ⟨v,xv,vt⟩ := (comp x T).mp xt
+    haveₛ⟨v,xv,vt⟩ := (comp x T).mp xt
     exact ⟨T,g₀.inject.1.1.2 x v y xv xy ▸ vt,at'⟩
   · rintro ⟨T,yt,at'⟩
     exact ⟨T,(comp _ _).mpr ⟨y,xy,yt⟩,at'⟩

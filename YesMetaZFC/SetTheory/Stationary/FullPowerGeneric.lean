@@ -24,11 +24,11 @@ theoremₛ ft_power_generic_l (hZFC : M.Models ZFC) {ω m V P R X A}
     (hX : M.mem X V) (power) : G A := by
   let Z := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨A', power', condition⟩ := ft_power_condition_l I Z hω limit rank hX
+  haveₛ⟨A', power', condition⟩ := ft_power_condition_l I Z hω limit rank hX
   have eq := power'.eq Z.1 power
   subst A'
   have hAP := (carrier A).mpr condition
-  obtain_dep ⟨a, Y, ha, union, sub⟩ := fillₛ ft_generic_support_l via []
+  haveₛ⟨a, Y, ha, union, sub⟩ := ft_generic_support_l via []
   have below : Ft_le_d (M := M) a A := by
     refine_pack ⟨Y, X, union, ft_power_union_l power, sub, fun z _ => ?_⟩
     obtainₛ t, cap := ⟪x ∈ z | x ∈ X⟫

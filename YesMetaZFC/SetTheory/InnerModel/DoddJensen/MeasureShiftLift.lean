@@ -42,20 +42,20 @@ theoremₛ seed_shift_l {i l f} (s : Ot_shift_d I δ i l f) :
   have ia := oa.transitive δ da i id'
   have oi := (oa.compare_eq_l Z.1 ((h.index_domain o).mpr ⟨κ,so.1⟩) ia).imp_right
     (fun t => t.resolve_right (zero i))
-  obtain_dep ⟨a,A,P,c₁,R₁,si⟩ := h.at_l ia
-  obtain_dep ⟨b,B',Q',c₂,R₂,sl⟩ := h.at_l (oa.transitive δ da l ld)
-  obtain_dep ⟨p,op⟩ := h.map_l ((h.index_domain o).mpr ⟨κ,so.1⟩) ia oi
-  obtain_dep ⟨q,iq⟩ := h.map_l ia da (.inr id')
-  obtain_dep ⟨f',u,v,r,left,right,du,dv,edges⟩ := fillₛ ot_gap_reindex_l via []
+  haveₛ⟨a,A,P,c₁,R₁,si⟩ := h.at_l ia
+  haveₛ⟨b,B',Q',c₂,R₂,sl⟩ := h.at_l (oa.transitive δ da l ld)
+  haveₛ⟨p,op⟩ := h.map_l ((h.index_domain o).mpr ⟨κ,so.1⟩) ia oi
+  haveₛ⟨q,iq⟩ := h.map_l ia da (.inr id')
+  haveₛ⟨f',u,v,r,left,right,du,dv,edges⟩ := ot_gap_reindex_l via []
   obtain rfl := s.unique_l I Z od r
-  obtain_dep ⟨g,base,fixed,seeds⟩ := h.copy_tail_l Z ux si sl top il ld left right du dv iq
-  obtain_dep ⟨_,_,_,_,src,dst,map⟩ := base.graph
+  haveₛ⟨g,base,fixed,seeds⟩ := h.copy_tail_l Z ux si sl top il ld left right du dv iq
+  haveₛ⟨_,_,_,_,src,dst,map⟩ := base.graph
   refine ⟨g, (ra_fin_map_iff_l k).mpr (map.fin_map_l k src dst base.trans base.trans), base.move, ?_, ?_⟩
   · intro y yb
-    obtain_dep ⟨x,xy⟩ := (ran y).mp yb
-    obtain_dep ⟨t,ta,xt⟩ := (h.arrow_function_l op so si).2.2 x
+    haveₛ⟨x,xy⟩ := (ran y).mp yb
+    haveₛ⟨t,ta,xt⟩ := (h.arrow_function_l op so si).2.2 x
       ((h.arrow_function_l oj so top).input_mem_of_pairMember xy)
-    obtain_dep ⟨z,_,tz⟩ := (h.arrow_function_l iq si top).2.2 t ta
+    haveₛ⟨z,_,tz⟩ := (h.arrow_function_l iq si top).2.2 t ta
     have eq := (h.arrow_function_l oj so top).1.2 x z y (h.diagram.comp o i δ p q j op iq oj x t z xt tz) xy
     balance [eq]
   · intro x y l' r' xy xl yr
@@ -67,8 +67,8 @@ theoremₛ seed_shift_l {i l f} (s : Ot_shift_d I δ i l f) :
       obtain rfl := h.index_function.2 x l' r' xp yq
       balance [h.fixed_l, si.1, h.index_lt_l]
     have le := (od.compare_eq_l Z.1 id' xd).imp_right (fun t => t.resolve_right gt)
-    obtain_dep ⟨m,mx⟩ := (left.range x).mpr ⟨oa.transitive δ da x xd,le⟩
-    obtain_dep ⟨t,_,mt⟩ := right.inject.1.2.2 m (left.inject.1.input_mem_of_pairMember mx)
+    haveₛ⟨m,mx⟩ := (left.range x).mpr ⟨oa.transitive δ da x xd,le⟩
+    haveₛ⟨t,_,mt⟩ := right.inject.1.2.2 m (left.inject.1.input_mem_of_pairMember mx)
     have md := (left.order _ _ _ _ mx du).mpr xd
     have ty := (s.map_l I).1.2 _ _ _ (edges _ _ _ md mx mt) xy
     balance [seeds]

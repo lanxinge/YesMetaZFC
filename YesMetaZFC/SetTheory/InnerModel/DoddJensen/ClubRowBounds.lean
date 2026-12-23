@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ClubRow
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureEnumeration
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正则性给出候选行与反例的两个统一界
 -/
@@ -43,20 +44,20 @@ theoremₛ dj_section_bound_l {A j} (st : Dj_stage_d κ X U)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest⟩
   let ρ : Env M 7 := ⟨fun n => [κ,Q,h,P,U,f,j].get n, fun _ => U⟩
   have read t i : φ.denote ρ t i ↔ Dj_section_d κ Q h P U f j t i := readₛ dj_section_sat_l Z.1 ..
-  obtain_dep ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := A) (Y := κ) (by
+  haveₛ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := A) (Y := κ) (by
     intro t ta
-    obtain_dep ⟨z, zx, tz⟩ := fn.2.1 t ta
-    obtain_dep ⟨r, rx, rk, pos, all⟩ := st.row_l C en sq pair qx hx zx
+    haveₛ⟨z, zx, tz⟩ := fn.2.1 t ta
+    haveₛ⟨r, rx, rk, pos, all⟩ := st.row_l C en sq pair qx hx zx
     have rp := (pow r).mpr ⟨rk, rx⟩
-    obtain_dep ⟨i, ik, ri⟩ := inj.1.2.2 r rp
+    haveₛ⟨i, ik, ri⟩ := inj.1.2.2 r rp
     refine ⟨i, ik, (read t i).mpr ⟨r, rp, ri, fun y yp => all y ((pow y).mp yp).1, ?_⟩⟩
     intro y ty
     chaseₛ)
-  obtain_dep ⟨γ, gk, bound⟩ := fillₛ ZF.ord_range_bound_l via [Z]
+  haveₛ⟨γ, gk, bound⟩ := ZF.ord_range_bound_l via [Z]
   refine ⟨γ, gk, fun x xu => ?_⟩
-  obtain_dep ⟨t, y, ty, xy⟩ := cof x (ux x xu)
-  obtain_dep ⟨i, ig, ti⟩ := bound.2.2 t (fn.bound_l ty).1
-  obtain_dep ⟨r, rp, ri, all, hit⟩ := (read t i).mp (choose t i ti)
+  haveₛ⟨t, y, ty, xy⟩ := cof x (ux x xu)
+  haveₛ⟨i, ig, ti⟩ := bound.2.2 t (fn.bound_l ty).1
+  haveₛ⟨r, rp, ri, all, hit⟩ := (read t i).mp (choose t i ti)
   balance via []
 
 /-- 对有界批次的每个错误候选只选一个反例。 -/
@@ -68,17 +69,17 @@ theoremₛ dj_bad_bound_l {γ} (gk : M.mem γ κ) (Q h U : M.Domain) :
     (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest⟩
   let ρ : Env M 6 := ⟨fun n => [κ,Q,h,P,U,f].get n, fun _ => U⟩
   have read i v : φ.denote ρ i v ↔ Dj_bad_line_d κ Q h P U f i v := readₛ dj_bad_line_sat_l Z.1 ..
-  obtain_dep ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := γ) (Y := κ) (by
+  haveₛ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := γ) (Y := κ) (by
     intro i _
     by_cases bad : ∃ r, Rd_entry_d r i f ∧ ∃ x, M.mem x P ∧ Dj_row_d κ Q h r x ∧ ¬ M.mem x U
-    · obtain_dep ⟨r, ri, x, xp, row, no⟩ := bad
-      obtain_dep ⟨v, vk, xv⟩ := inj.1.2.2 x xp
+    · haveₛ⟨r, ri, x, xp, row, no⟩ := bad
+      haveₛ⟨v, vk, xv⟩ := inj.1.2.2 x xp
       exact ⟨v, vk, (read i v).mpr fun t _ ti _ => ⟨x, xp, inj.2 r t i ri ti ▸ row, no, xv⟩⟩
     · exact ⟨γ, gk, (read i γ).mpr fun r _ ri ex => (bad ⟨r, ri, ex⟩).elim⟩)
-  obtain_dep ⟨δ, dk, bound⟩ := ZF.ord_range_bound_l I Z reg gk
+  haveₛ⟨δ, dk, bound⟩ := ZF.ord_range_bound_l I Z reg gk
     (ZF.exists_inclusionInjection Z I fun _ p => p) fg
   refine ⟨δ, dk, fun r i ri ig ex => ?_⟩
-  obtain_dep ⟨v, vd, iv⟩ := bound.2.2 i ig
+  haveₛ⟨v, vd, iv⟩ := bound.2.2 i ig
   balance via [(read i v).mp (choose i v iv) r (inj.1.input_mem_of_pairMember ri) ri ex]
 
 end YesMetaZFC.SetTheory.InnerModel

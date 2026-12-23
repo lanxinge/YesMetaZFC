@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Card.InfiniteBound
 import YesMetaZFC.SetTheory.Card.SmallBound
 import YesMetaZFC.SetTheory.Card.OrdinalImage
 import YesMetaZFC.SetTheory.KP.Kuratowski
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 极限遗传片段中的有界关系图 -/
 namespace YesMetaZFC.SetTheory.ZF
@@ -29,25 +30,25 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
   obtainₛ (point) g, gf, gg := ⟪p ∈ P ↦ t ∈ U | read(p, t)⟫ using I
   case value =>
     intro p hp
-    obtain_dep ⟨a,_,b,_,code⟩ := (prod p).mp hp
+    haveₛ⟨a,_,b,_,code⟩ := (prod p).mp hp
     have code₀ := code
-    obtain_dep ⟨s,t,_,ab,_⟩ := code
+    haveₛ⟨s,t,_,ab,_⟩ := code
     refine ⟨t, ?_, ⟨a,b,code₀,ab⟩, ?_⟩
-    · obtain_dep ⟨s,u,_,ab',pu⟩ := code₀
+    · haveₛ⟨s,u,_,ab',pu⟩ := code₀
       have eq := Z.1.eq_of_same_members u t fun x => (ab' x).trans (ab x).symm
       exact (un t).mpr ⟨p,hp,(pu t).mpr (.inr eq.symm)⟩
     · intro u hu
-      obtain_dep ⟨a',b',pu,ab'⟩ := hu
+      haveₛ⟨a',b',pu,ab'⟩ := hu
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code₀ pu
       exact Z.1.eq_of_same_members t u fun x => (ab x).trans (ab' x).symm
   have onto t (ht : M.mem t U) : ∃ p, M.mem p P ∧ M.PairMember I p t g := by
-    obtain_dep ⟨p,hp,htp⟩ := (un t).mp ht
-    obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
+    haveₛ⟨p,hp,htp⟩ := (un t).mp ht
+    haveₛ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
     have code₀ := code
-    obtain_dep ⟨s,d,sa,ab,pd⟩ := code
+    haveₛ⟨s,d,sa,ab,pd⟩ := code
     rcases (pd t).mp htp with e | e
     · subst t
-      obtain_dep ⟨q,qa⟩ := (I).total a a
+      haveₛ⟨q,qa⟩ := (I).total a a
       have hq := (prod q).mpr ⟨a,ha,a,ha,qa⟩
       have at₀ : Pair_d M s a a := fun x => (sa x).trans ⟨Or.inl,fun h => h.elim id id⟩
       exact ⟨q,hq,(gg q s).mpr ⟨hq,⟨a,a,qa,at₀⟩⟩⟩
@@ -61,8 +62,8 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
     rcases (wp x).mp hx with hv | hp
     · rcases (hV x).mp hv with hs | hu
       · balance [ws, tr]
-      · obtain_dep ⟨p,hp,xp⟩ := (un x).mp hu
-        obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
+      · haveₛ⟨p,hp,xp⟩ := (un x).mp hu
+        haveₛ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
         exact ws y (((kpair_union_l M code y).mp ⟨x,xp,hy⟩).elim (fun e => e.symm ▸ ha) (fun e => e.symm ▸ hb))
     · exact (wp y).mpr (.inl ((hV y).mpr (.inr ((un y).mpr ⟨x,hp,hy⟩))))
   exact ⟨W,wt,by balance [infinite_union_two_l] ,ws,
@@ -72,29 +73,29 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
 theoremₛ h_product_limit_l {ω θ K A B P} (hw)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K)
     (aK : M.mem A K) (bK : M.mem B K) (prod : M.IsCartesianProduct I P A B) : M.mem P K := by
-  obtain_dep ⟨T,α,t,αθ,tα⟩ := (hK A).mp aK
-  obtain_dep ⟨U,β,u,βθ,uβ⟩ := (hK B).mp bK
-  obtain_dep ⟨ν,νθ,inf,αν,βν⟩ := common_cardinal_l I Z lim.1 wθ αθ βθ
-  obtain_dep ⟨f,ff⟩ := tα
-  obtain_dep ⟨g,gg⟩ := uβ
-  obtain_dep ⟨k,kf⟩ := αν
-  obtain_dep ⟨l,lf⟩ := βν
+  haveₛ⟨T,α,t,αθ,tα⟩ := (hK A).mp aK
+  haveₛ⟨U,β,u,βθ,uβ⟩ := (hK B).mp bK
+  haveₛ⟨ν,νθ,inf,αν,βν⟩ := common_cardinal_l I Z lim.1 wθ αθ βθ
+  haveₛ⟨f,ff⟩ := tα
+  haveₛ⟨g,gg⟩ := uβ
+  haveₛ⟨k,kf⟩ := αν
+  haveₛ⟨l,lf⟩ := βν
   obtainₛ S, sp := ⟪T ∪ U⟫
   have tr : M.TransitiveSet S := fun x xs y xy => (sp y).mpr (((sp x).mp xs).elim
     (fun xt => .inl (t.1 x xt y xy)) (fun xu => .inr (u.1 x xu y xy)))
   have size := infinite_union_two_l I Z hw inf (exists_compositionInjection Z I ff kf)
     (exists_compositionInjection Z I gg lf) sp
-  obtain_dep ⟨W,wt,wν,_,rows⟩ := fillₛ h_pair_container_l via []
+  haveₛ⟨W,wt,wν,_,rows⟩ := h_pair_container_l via []
   apply (hK P).mpr (hmem_of_subset_l I Z lim wt ?_ νθ wν)
   intro p hp
-  obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
+  haveₛ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
   exact rows p a b ((sp a).mpr (.inl (t.1 A t.2.1 a ha))) ((sp b).mpr (.inr (u.1 B u.2.1 b hb))) code
 
 /-- 先在各自的传递包络内取乘积，再由遗传片段的传递性取得有序对。 -/
 theoremₛ h_kpair_limit_l {ω θ H p a b} (hw lim wθ) (hc : H_d I θ H)
     (ha : M.mem a H) (hb : M.mem b H) (code : KPair_d M p a b) : M.mem p H := by
-  obtain_dep ⟨A,α,aA,αθ,aα⟩ := (hc a).mp ha
-  obtain_dep ⟨B,β,bB,βθ,bβ⟩ := (hc b).mp hb
+  haveₛ⟨A,α,aA,αθ,aα⟩ := (hc a).mp ha
+  haveₛ⟨B,β,bB,βθ,bβ⟩ := (hc b).mp hb
   have aH := (hc A).mpr (hmem_of_subset_l I Z lim aA.1 (fun _ h => h) αθ aα)
   have bH := (hc B).mpr (hmem_of_subset_l I Z lim bB.1 (fun _ h => h) βθ bβ)
   obtainₛ P, prod := ⟪A × B⟫ using I
@@ -103,16 +104,16 @@ theoremₛ h_kpair_limit_l {ω θ H p a b} (hw lim wθ) (hc : H_d I θ H)
 
 theoremₛ h_union_limit_l {θ H A U} (lim)
     (layer : H_d I θ H) (aH : M.mem A H) (isUnion : M.IsUnionOf U A) : M.mem U H := by
-  obtain_dep ⟨T,ν,tc,νθ,size⟩ := (layer A).mp aH
+  haveₛ⟨T,ν,tc,νθ,size⟩ := (layer A).mp aH
   refine_balance [Iff.mpr, layer, hmem_of_subset_l, tc.1]
   intro x hx
-  obtain_dep ⟨b,bA,xb⟩ := (isUnion x).mp hx
+  haveₛ⟨b,bA,xb⟩ := (isUnion x).mp hx
   balance [tc.1 b, tc.1, tc.2.1]
 
 theoremₛ h_pair_limit_l {ω θ H A B P} (hw lim wθ layer aH) (bH : M.mem B H) (pair : Pair_d M P A B) : M.mem P H := by
-  obtain_dep ⟨p,tag⟩ := (I).total A B
+  haveₛ⟨p,tag⟩ := (I).total A B
   have pH := h_kpair_limit_l Z hw lim wθ layer aH bH tag
-  obtain_dep ⟨s,t,sa,ab,st⟩ := tag
+  haveₛ⟨s,t,sa,ab,st⟩ := tag
   have eq := Z.1.eq_of_same_members P t fun x => (pair x).trans (ab x).symm
   exact eq.symm ▸ h_transitive_l I Z layer p pH t ((st t).mpr (.inr rfl))
 
@@ -127,12 +128,12 @@ theoremₛ h_union_two_limit_l {ω θ H A B U} (hw lim wθ layer aH bH) (read : 
 /-- 大小有界的一族子集，共用底集的传递闭包。 -/
 theoremₛ h_subsets_family_limit_l {ω θ H A B κ} (hw lim wθ layer aH) (κθ : M.mem κ θ) (size : M.CardinalLessOrEqual I B κ)
     (sub : ∀ x, M.mem x B → M.MemberSubset x A) : M.mem B H := by
-  obtain_dep ⟨T,α,tc,αθ,tα⟩ := (layer A).mp aH
-  obtain_dep ⟨ν,νθ,inf,αν,κν⟩ := common_cardinal_l I Z lim.1 wθ αθ κθ
-  obtain_dep ⟨f,ff⟩ := tα
-  obtain_dep ⟨g,gg⟩ := size
-  obtain_dep ⟨a,aa⟩ := αν
-  obtain_dep ⟨b,bb⟩ := κν
+  haveₛ⟨T,α,tc,αθ,tα⟩ := (layer A).mp aH
+  haveₛ⟨ν,νθ,inf,αν,κν⟩ := common_cardinal_l I Z lim.1 wθ αθ κθ
+  haveₛ⟨f,ff⟩ := tα
+  haveₛ⟨g,gg⟩ := size
+  haveₛ⟨a,aa⟩ := αν
+  haveₛ⟨b,bb⟩ := κν
   obtainₛ V, read := ⟪T ∪ B⟫
   have trans : M.TransitiveSet V := fun x hx y hy => (read y).mpr (.inl (((read x).mp hx).elim
     (fun xt => tc.1 x xt y hy) (fun xb => tc.1 A tc.2.1 y (sub x xb y hy))))

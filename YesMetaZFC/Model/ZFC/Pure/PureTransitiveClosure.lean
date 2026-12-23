@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.ZFC.Pure.PureSetIterations
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递闭包的纯定义与无条件存在性
 
@@ -38,22 +39,22 @@ theoremₛ iterations_bounded (hℳ : Theory.Models ℳ theory) {sequence source
     rw [hIteration.2.2.1]
     exact hSource
   · intro input hInput hPrevious element hElement
-    obtain_dep ⟨member,hMember,hElementMember⟩ := (hIteration.2.2.2 input hInput element).mp hElement
+    haveₛ⟨member,hMember,hElementMember⟩ := (hIteration.2.2.2 input hInput element).mp hElement
     exact hLower member (hPrevious member hMember) element hElementMember
 
 /-- 任意集合都存在包含它的最小传递集。 -/
 theoremₛ exists_closure (hℳ source) : ∃ output, Closure source output := by
-  obtain_dep ⟨sequence,hSequence,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) source
+  haveₛ⟨sequence,hSequence,_⟩ := PureOmegaIteration.functional hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) source
   have hIteration := PureOmegaIteration.iterates_of_graph hℳ PureSetIterations.union_rep (PureSetIterations.union_total hℳ) hSequence
-  obtain_dep ⟨range,hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range sequence
+  haveₛ⟨range,hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range sequence
   have hRange := (PureRelationCoordinates.range_correct range sequence).mp hRange
-  obtain_dep ⟨output,hOutput⟩ := PureModel.union hℳ range
+  haveₛ⟨output,hOutput⟩ := PureModel.union hℳ range
   have hMember (element : Carrier ℳ) : membership ℳ element output ↔
       ∃ input, membership ℳ input (omega hℳ) ∧ membership ℳ element (value hℳ sequence input) := by
     rw [hOutput element]
     constructor
     · rintro ⟨member,hMember,hElement⟩
-      obtain_dep ⟨input,hPair⟩ := (hRange member).mp hMember
+      haveₛ⟨input,hPair⟩ := (hRange member).mp hMember
       have hInput := (hIteration.2.1 input).mpr ⟨member,hPair⟩
       have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
         (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
@@ -67,7 +68,7 @@ theoremₛ exists_closure (hℳ source) : ∃ output, Closure source output := b
   · intro element hElement
     exact (hMember element).mpr ⟨zero hℳ,zero_mem hℳ,hIteration.2.2.1.symm ▸ hElement⟩
   · intro member hMemberOutput element hElement
-    obtain_dep ⟨input,hInput,hMemberValue⟩ := (hMember member).mp hMemberOutput
+    haveₛ⟨input,hInput,hMemberValue⟩ := (hMember member).mp hMemberOutput
     exact (hMember element).mpr ⟨succ hℳ input,succ_mem hℳ hInput,
       (hIteration.2.2.2 input hInput element).mpr ⟨member,hMemberValue,hElement⟩⟩
   · intro lower hLower element hElement
@@ -108,7 +109,7 @@ theoremₛ graph_correct (hℳ source output) :
 theoremₛ functional (hℳ source) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
-  obtain_dep ⟨output,hOutput⟩ := exists_closure hℳ source
+  haveₛ⟨output,hOutput⟩ := exists_closure hℳ source
   exact ⟨output,by balance [Iff.mpr, graph_correct] ,
     fun other hOther => unique hℳ ((graph_correct hℳ source other).mp hOther) hOutput⟩
 

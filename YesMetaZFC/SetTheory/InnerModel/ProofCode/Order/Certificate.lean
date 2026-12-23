@@ -116,8 +116,8 @@ theoremₛ po_cert_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (F T) :
 
 theoremₛ Po_cert_d.at_l {F T h c x} (hf : Po_cert_d F T) (hx : Pc_at_d F h c x) :
     M.mem h T ∧ M.mem c T ∧ M.mem x T ∧ KP.N0_d h ∧ Po_step_d T (Pc_read_d F h) c x := by
-  obtain_dep ⟨r, hr, hx⟩ := hx
-  obtain_dep ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
+  haveₛ⟨r, hr, hx⟩ := hx
+  haveₛ⟨n, hn, d, hd, y, hy, hp, ho, hs⟩ := hf.row r hr
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hx
   balance via []
 

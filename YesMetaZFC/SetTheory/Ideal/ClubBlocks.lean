@@ -43,9 +43,9 @@ variable (club : Oc_club_d ν C) (zero : ∃ z, M.mem z C ∧ ∀ y, ¬ M.mem y 
 include club zero
 
 theoremₛ oc_block_l (xn : M.mem x ν) : ∃ a b, Oc_block_d C a b x := by
-  obtain_dep ⟨z,zc,e⟩ := zero
+  haveₛ⟨z,zc,e⟩ := zero
   obtain ⟨⟨b,top⟩,base⟩ := oc_gap_l k o club xn
-  obtain_dep ⟨a,h⟩ := base.resolve_left (fun f => e x (f z zc))
+  haveₛ⟨a,h⟩ := base.resolve_left (fun f => e x (f z zc))
   exact ⟨a,b,h.1,oc_gap_top_of_base_l k o club.1.1 xn h top,top.2.1,h.2.1⟩
 
 theoremₛ oc_block_limit_l (lim : M.IsLimitOrdinal γ) (gn : M.MemberSubset γ ν)
@@ -56,10 +56,10 @@ theoremₛ oc_block_limit_l (lim : M.IsLimitOrdinal γ) (gn : M.MemberSubset γ 
     intro no
     have next x (xg : M.mem x γ) : ∃ y, M.mem y γ ∧ M.mem x y ∧ M.mem y C :=
       Classical.byContradiction fun h => no ⟨x,xg,fun y yg xy yc => h ⟨y,yg,xy,yc⟩⟩
-    obtain_dep ⟨x,xg⟩ := lim.2.1
+    haveₛ⟨x,xg⟩ := lim.2.1
     exact na ⟨(next x xg).imp fun _ h => ⟨h.1,h.2.2⟩,next⟩
-  obtain_dep ⟨x,xg,stop⟩ := gap
-  obtain_dep ⟨a,b,ac,top,xb,ax⟩ := oc_block_l k o club zero (gn x xg)
+  haveₛ⟨x,xg,stop⟩ := gap
+  haveₛ⟨a,b,ac,top,xb,ax⟩ := oc_block_l k o club zero (gn x xg)
   refine ⟨a,b,ac,top,ax.elim (fun e => e.symm ▸ xg) (lim.1.transitive x xg a),?_⟩
   have ob := o.mem (club.1.1 b top.1)
   rcases KP.ordinal_trichotomy_l k lim.1 ob with eq | gb | bg

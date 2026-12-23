@@ -39,7 +39,7 @@ theoremₛ eg_closed_quotient_l (dc : Dc_d I ω) (ob : M.IsOrdinal b)
       ∀ {A β X}, M.IsOrdinal β → InnerModel.Ja_value_d A β X → M.MemberSubset V X →
       (∀ T, M.mem T X → M.MemberSubset T d → M.mem T V) →
       ∃ G R Y J j, Ew_source_d k ω d ζ X F ∧ En_source_d ω d ζ X F ∧
-        Ew_raw_d ω d ζ X F G R ∧ Wf_rel_d G R ∧ Wc_map_d G R Y J ∧ Ew_diag_d d ζ J j ∧
+        Ew_raw_d ω d ζ X X F G R ∧ Wf_rel_d G R ∧ Wc_map_d G R Y J ∧ Ew_diag_d d ζ J j ∧
         Ra_delta_map_d k X Y j ∧ Ra_cofinal_d Y j ∧ Eg_hull_d ω X j d ζ Y ∧
         Eg_trace_d ω d ζ X j F ∧ Rd_entry_d d ζ j ∧
         ∀ x, M.mem x V → ∀ y, Rd_entry_d x y j ↔ Rd_entry_d x y σ := by
@@ -51,23 +51,22 @@ theoremₛ eg_closed_quotient_l (dc : Dc_d I ω) (ob : M.IsOrdinal b)
     · exact fun hd hc ρ η h => full.delta hd hc ρ η fun i => ((res.2 _ _).mp (h i)).2
   have sub : M.MemberSubset π σ := by
     intro t tπ
-    obtain_dep ⟨x,y,tag⟩ := res.1 t tπ
-    obtain_dep ⟨_,s,code,mem⟩ := (res.2 x y).mp ⟨t,tag,tπ⟩
+    haveₛ⟨x,y,tag⟩ := res.1 t tπ
+    haveₛ⟨_,s,code,mem⟩ := (res.2 x y).mp ⟨t,tag,tπ⟩
     exact I.unique code tag ▸ mem
   have high := (res.2 d ζ).mpr ⟨dv,dz⟩
-  obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
-  obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq π d
+  haveₛ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
+  haveₛ⟨F,fam⟩ := es_family_exists_l I Z hw seq π d
   refine ⟨π,S,F,res,map,seq,fam,?_⟩
   intro A β X oa lx vx power
   have agree : Ra_agree_d d V X := ⟨dv,vx,small,power⟩
   have cx := (ja_value_closed_l K oa lx).1
-  obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X F
+  haveₛ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X X F
   haveₛ wf := raw.wf_l via []
-  obtain_dep ⟨Y,J,col⟩ := wc_map_exists_l Z wf
-  obtain_dep ⟨j,diag,im,co,hull,trace,move,low⟩ :=
-    raw.derived_l Z hw ob lv agree oa lx map high ne seq fam col
+  haveₛ⟨Y,J,col⟩ := wc_map_exists_l Z wf
+  haveₛ⟨j,diag,im,co,hull,trace,move,low⟩ := raw.derived_l Z hw ob lv agree oa lx map high ne seq fam col
   exact ⟨G,R,Y,J,j,fam.supports_l Z hw ob lv ne agree cx map high seq,
-    fam.normal_l Z hw ob lv agree cx map high seq,raw,wf,col,diag,im,co,hull,trace,move,
+    fam.normal_l Z hw ob lv agree cx map high seq (fun _ h => h) (fun _ _ _ h _ => h),raw,wf,col,diag,im,co,hull,trace,move,
     fun x xv y => (low x xv y).trans ((res.2 x y).trans (and_iff_right xv))⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

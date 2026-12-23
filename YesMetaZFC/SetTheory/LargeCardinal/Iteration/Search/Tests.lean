@@ -50,7 +50,7 @@ theoremₛ It_system_d.tests_l (linear : ∀ i j, M.mem i U → M.mem j U → Rd
   have arrow {x y} (xx : M.mem x X) (yx : M.mem y X) := sys.arrow_iff_l rows sub xx yx
   have early {x y i j} (xi : Rd_entry_d x i π) (yj : Rd_entry_d y j π) (ij : Rd_entry_d i j K)
       (same : Di_eq_d F x y) : Rd_entry_d x y F := by
-    obtain_dep ⟨z,zj,xz⟩ := s.total x i j xi ij
+    haveₛ⟨z,zj,xz⟩ := s.total x i j xi ij
     have zx := (s.index.bound_l zj).1
     have eq := (s.eq_at_l zj yj).mp (s.eq_trans_l ⟨z,s.identity z zx,xz⟩ same)
     exact eq ▸ xz
@@ -61,28 +61,28 @@ theoremₛ It_system_d.tests_l (linear : ∀ i j, M.mem i U → M.mem j U → Rd
       · exact ⟨y,(arrow xx yx).mpr xy,s.identity y yx⟩
       · exact ⟨x,s.identity x xx,(arrow yx xx).mpr yx'⟩
     · intro eq
-      obtain_dep ⟨i,iu,xi⟩ := s.index.2.1 _ xx
-      obtain_dep ⟨j,ju,yj⟩ := s.index.2.1 _ yx
+      haveₛ⟨i,iu,xi⟩ := s.index.2.1 _ xx
+      haveₛ⟨j,ju,yj⟩ := s.index.2.1 _ yx
       exact (linear i j iu ju).imp (fun ij => (arrow xx yx).mp (early xi yj ij eq))
         (fun ji => (arrow yx xx).mp (early yj xi ji eq.symm_l))
   · intro x y xx yx
     refine (tab.less (inc _ xx) (inc _ yx)).trans ⟨?_,?_⟩
     · rintro ⟨z,_,⟨xz,zy⟩ | ⟨yz,xz⟩⟩
       · have edge := (sys.local_iff_l rows sub (.inr yx)).mp zy
-        obtain_dep ⟨i,zi,yi⟩ := s.locality _ _ edge
+        haveₛ⟨i,zi,yi⟩ := s.locality _ _ edge
         exact ⟨i,z,y,zi,yi,(arrow xx (s.index.bound_l zi).1).mpr xz,s.identity y yx,edge⟩
       · have edge := (sys.local_iff_l rows sub (.inl xx)).mp xz
-        obtain_dep ⟨i,xi,zi⟩ := s.locality _ _ edge
+        haveₛ⟨i,xi,zi⟩ := s.locality _ _ edge
         exact ⟨i,x,z,xi,zi,s.identity x xx,(arrow yx (s.index.bound_l zi).1).mpr yz,edge⟩
     · intro rel
-      obtain_dep ⟨i,iu,xi⟩ := s.index.2.1 _ xx
-      obtain_dep ⟨j,ju,yj⟩ := s.index.2.1 _ yx
+      haveₛ⟨i,iu,xi⟩ := s.index.2.1 _ xx
+      haveₛ⟨j,ju,yj⟩ := s.index.2.1 _ yx
       rcases linear i j iu ju with ij | ji
-      · obtain_dep ⟨z,zj,xz⟩ := s.total x i j xi ij
+      · haveₛ⟨z,zj,xz⟩ := s.total x i j xi ij
         have zx := (s.index.bound_l zj).1
         have zy := (s.rel_at_l zj yj xz (s.identity _ yx)).mp rel
         exact ⟨z,inc _ zx,.inl ⟨(arrow xx zx).mp xz,(sys.local_iff_l rows sub (.inr yx)).mpr zy⟩⟩
-      · obtain_dep ⟨z,zi,yz⟩ := s.total y j i yj ji
+      · haveₛ⟨z,zi,yz⟩ := s.total y j i yj ji
         have zx := (s.index.bound_l zi).1
         have xz := (s.rel_at_l xi zi (s.identity _ xx) yz).mp rel
         exact ⟨z,inc _ zx,.inr ⟨(arrow yx zx).mp yz,(sys.local_iff_l rows sub (.inl xx)).mpr xz⟩⟩

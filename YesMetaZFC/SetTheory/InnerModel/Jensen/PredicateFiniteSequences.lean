@@ -19,12 +19,12 @@ local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 include Z in
-theoremₛ ja_fseq_space_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
-    (lv : Ja_value_d A b V) (wv : M.mem ω V) (dv : M.mem d V) :
+/-- 字母表 d 可以只包含在较早的闭集 U 中，尤其可以取 U 的全部序数。
+因此即使 b 仅比 U 的层号多一步，也能在本层收集全部有限列。 -/
+theoremₛ ja_fseq_bound_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
+    (lv : Ja_value_d A b V) (wv : M.mem ω V) (dv : M.mem d V)
+    (uv : M.mem U V) (cl : Rd_closed_d U) (xu : M.mem x U) (sub : M.MemberSubset d U) :
     ∃ S, M.mem S V ∧ Fseq_space_d I ω d S := by
-  obtain_dep ⟨a,ab,U,lu,du⟩ := (ja_limit_l K lb lv d).mp dv
-  have uv := ja_value_mem_l K ab lu lv
-  have cl := (ja_value_closed_l K (lb.1.mem ab) lu).1
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (F y B) ⟪∃ A ∈ y, ⌜fn0_m⌝ₚ(A, B, F)⟫
     delta0 := deltaₛ .existsMem _ (fn0_delta_l ..) }
@@ -32,13 +32,22 @@ theoremₛ ja_fseq_space_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
   have read t : φ.denote η t ↔ ∃ n, M.mem n ω ∧ Fn0_d n d t := by
     simp only [schema_read,φ,Formula.satisfies_existsMem_iff,fn0_sat_l Z.1]
     rfl
-  obtain_dep ⟨S,sv,cut⟩ := ja_separation_l Z lb.1 lv uv φ η (by rowₛ)
+  haveₛ⟨S,sv,cut⟩ := ja_separation_l Z ob lv uv φ η (by rowₛ)
   refine ⟨S,sv,fun t => (cut t).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,h⟩
-    obtain_dep ⟨n,nw,f⟩ := (read t).mp h
+    haveₛ⟨n,nw,f⟩ := (read t).mp h
     balance [fn0_function_l]
   · rintro ⟨n,nw,f⟩
-    exact ⟨rd_finite_seq_mem_l Z hw cl du nw (f.mono_target_l I (ja_value_trans_l K lu _ du)),
+    exact ⟨rd_finite_seq_mem_l Z hw cl xu nw (f.mono_target_l I sub),
       (read t).mpr ⟨n,nw,fn0_of_function_l k f⟩⟩
+
+include Z in
+theoremₛ ja_fseq_space_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
+    (lv : Ja_value_d A b V) (wv : M.mem ω V) (dv : M.mem d V) :
+    ∃ S, M.mem S V ∧ Fseq_space_d I ω d S := by
+  haveₛ⟨a,ab,U,lu,du⟩ := (ja_limit_l K lb lv d).mp dv
+  have uv := ja_value_mem_l K ab lu lv
+  have cl := (ja_value_closed_l K (lb.1.mem ab) lu).1
+  exact ja_fseq_bound_l Z hw lb.1 lv wv dv uv cl du (ja_value_trans_l K lu _ du)
 
 end YesMetaZFC.SetTheory.InnerModel

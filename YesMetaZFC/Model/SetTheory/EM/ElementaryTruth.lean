@@ -24,15 +24,15 @@ theoremₛ Smap_d.mc_truth_l (hw : M.IsOmega ω) (map : Smap_d I ω c d X Y j)
   have emb := map.1.1
   have px := hp.mono_target_l I (fun x hx => emb.input_mem_of_pairMember (fix x hx))
   have py := hp.mono_target_l I (fun x hx => emb.output_mem_of_pairMember (fix x hx))
-  obtain_dep ⟨k, q, hk, add, fq, head, tail⟩ := ZF.fseq_join_l I Z hw hn hm hs px
-  obtain_dep ⟨k', q', hk', add', fq', head', tail'⟩ := ZF.fseq_join_l I Z hw hn hm ht py
+  haveₛ⟨k, q, hk, add, fq, head, tail⟩ := ZF.fseq_join_l I Z hw hn hm hs px
+  haveₛ⟨k', q', hk', add', fq', head', tail'⟩ := ZF.fseq_join_l I Z hw hn hm ht py
   have om := hw.members_areOrdinals (ZF.modelsKP Z) m hm
-  obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique Z I n om
+  haveₛ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique Z I n om
   have eq := (unique k' add').trans (unique k add).symm
   subst k'
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z (ω := ω) fq (emb.input_mem_of_pairMember uu)
-  obtain_dep ⟨g, fill', fg⟩ := senv_fill_exists_l I Z (ω := ω) fq' (emb.output_mem_of_pairMember uu)
-  obtain_dep ⟨C, codes, read⟩ := map.2
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I Z (ω := ω) fq (emb.input_mem_of_pairMember uu)
+  haveₛ⟨g, fill', fg⟩ := senv_fill_exists_l I Z (ω := ω) fq' (emb.output_mem_of_pairMember uu)
+  haveₛ⟨C, codes, read⟩ := map.2
   apply (mc_truth_decode_l I Z hw hm hp hk add fq head tail fill).trans
   apply Iff.trans _ (mc_truth_decode_l I Z hw hm hp hk add fq' head' tail' fill').symm
   apply read a f g ((codes a).mpr ⟨l, F, r, ha⟩) ff fg
@@ -46,8 +46,8 @@ theoremₛ Smap_d.mc_truth_l (hw : M.IsOmega ω) (map : Smap_d I ω c d X Y j)
     · have bx := (tail.2 b x).mpr ⟨bm, i, plus, iq⟩
       have yx := emb.1.2 x y x xy (fix x (by chaseₛ))
       subst y
-      obtain_dep ⟨_, e, ed, ex⟩ := (tail'.2 b x).mp bx
-      obtain_dep ⟨_, _, unique'⟩ := ZF.ordinalAddition_existsUnique Z I n (om.mem bm)
+      haveₛ⟨_, e, ed, ex⟩ := (tail'.2 b x).mp bx
+      haveₛ⟨_, _, unique'⟩ := ZF.ordinalAddition_existsUnique Z I n (om.mem bm)
       exact (unique' e ed).trans (unique' i plus).symm ▸ ex
   · subst x
     exact .inr ⟨ik, emb.1.2 u y u xy uu⟩

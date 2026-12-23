@@ -23,7 +23,7 @@ include hw
 
 theoremₛ dj_core_stock_l (ck : Dj_core_d k ω κ) (ca : Dj_core_d k ω A) :
     ∃ G, Dj_stock_d κ A G (Dj_core_d k ω) ∧ Dj_core_d k ω G := by
-  obtain_dep ⟨G,cg,sp⟩ := dj_function_space_l Z hw ck ca
+  haveₛ⟨G,cg,sp⟩ := dj_function_space_l Z hw ck ca
   exact ⟨G,⟨⟨ck,fun _ cx => cx.sep_l Z hw,fun _ cy => ck.uniform_l C hw cy⟩,
     fun f => (sp f).trans and_comm⟩,cg⟩
 
@@ -38,17 +38,17 @@ theoremₛ Dj_stock_d.pick_l (Z : M.Models ZF) {P}
     ∃ g, M.mem g G ∧ ∀ i, M.mem i S → Dj_point_d (Fin.cases g h) φ i := by
   let ρ : Env M (n+3) := ⟨Fin.cases S (Fin.cases a (Fin.cases A h)),fun _ => a⟩
   have bound i v t (iv : Rd_entry_d i v (h t)) := (((s.read _).mp (hg t)).1.bound_l iv).2
-  obtain_dep ⟨ψ,read⟩ := dj_choice_schema_l k (S := S) (D := a) h bound φ d c
-  obtain_dep ⟨g,cg,fn,pick⟩ := s.select ca ψ ρ
+  haveₛ⟨ψ,read⟩ := dj_choice_schema_l k (S := S) (D := a) h bound φ d c
+  haveₛ⟨g,cg,fn,pick⟩ := s.select ca ψ ρ
     (Fin.cases cs (Fin.cases pa (Fin.cases ca (fun t => ((s.read _).mp (hg t)).2)))) (by
       intro i ik
       by_cases hi : M.mem i S
-      · obtain_dep ⟨v,va,w,hw',val⟩ := total i hi
+      · haveₛ⟨v,va,w,hw',val⟩ := total i hi
         balance via []
       · balance via [])
   refine ⟨g,(s.read g).mpr ⟨fn,cg⟩,fun i hi => ?_⟩
-  obtain_dep ⟨v,_,iv⟩ := fn.2.1 i (sk i hi)
-  obtain_dep ⟨_,w,row,sat⟩ := ((read v i).mp (pick i v iv)).resolve_right (fun t => t.1 hi)
+  haveₛ⟨v,_,iv⟩ := fn.2.1 i (sk i hi)
+  haveₛ⟨_,w,row,sat⟩ := ((read v i).mp (pick i v iv)).resolve_right (fun t => t.1 hi)
   exact ⟨Fin.cases v w,Fin.cases iv row,(Formula.closed_env_l _ c (by rowₛ)).mp sat⟩
 
 variable (s : Dj_stock_d κ A G (Dj_core_d k ω)) (ca : Dj_core_d k ω A)
@@ -61,17 +61,17 @@ theoremₛ Dj_stock_d.choice_l (full : ∀ x, Dj_core_d k ω x → M.MemberSubse
     s.trace_l Z ca (fun _ m => m) h hg d c
   constructor
   · intro n h hg φ d c
-    obtain_dep ⟨S,cs,read⟩ := trace h hg d c
+    haveₛ⟨S,cs,read⟩ := trace h hg d c
     exact ⟨S,full S cs (fun i hi => ((read i).mp hi).1),read⟩
   intro n h hg t ht φ d c
-  obtain_dep ⟨S,cs,read⟩ := trace h hg (.existsMem t d) ((Formula.existsMem_freeClosed ..).mpr ⟨ht,c⟩)
+  haveₛ⟨S,cs,read⟩ := trace h hg (.existsMem t d) ((Formula.existsMem_freeClosed ..).mpr ⟨ht,c⟩)
   let ψ : Formula 1 (n+1) := .conj (.mem .newest t.weaken) φ
   have cl : ψ.FreeClosed := ⟨⟨rfl,(Definitional.Term.freeSupport_weaken _).trans ht⟩,c⟩
-  obtain_dep ⟨g,gg,pick⟩ := s.pick_l Z ca κ ka s.index h hg cs
+  haveₛ⟨g,gg,pick⟩ := s.pick_l Z ca κ ka s.index h hg cs
     (fun i hi => ((read i).mp hi).1) (φ := ψ) (.conj (.mem ..) d) cl (by
       intro i hi
-      obtain_dep ⟨w,row,sat⟩ := ((read i).mp hi).2
-      obtain_dep ⟨v,vt,yes⟩ := (Formula.satisfies_existsMem_iff ..).mp sat
+      haveₛ⟨w,row,sat⟩ := ((read i).mp hi).2
+      haveₛ⟨v,vt,yes⟩ := (Formula.satisfies_existsMem_iff ..).mp sat
       let ρ : Env M n := ⟨w,fun _ => i⟩
       have tv : M.mem (t.eval ρ) A := by
         cases t with
@@ -97,10 +97,10 @@ theoremₛ Dj_stock_d.distinguish_l : Dj_distinguish_d G := by
       Formula.satisfies_mem_iff,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
   have cl : φ.FreeClosed := by closedₛ
-  obtain_dep ⟨r,rg,sel⟩ := s.pick_l Z ca κ ka s.index h hg s.index (fun _ hi => hi)
+  haveₛ⟨r,rg,sel⟩ := s.pick_l Z ca κ ka s.index h hg s.index (fun _ hi => hi)
     (φ := φ) (.imp (.iff (.mem ..) (.mem ..)) (.atom ..)) cl (by
       intro i ik
-      obtain_dep ⟨w,hw'⟩ := dj_point_coords_l fn ik
+      haveₛ⟨w,hw'⟩ := dj_point_coords_l fn ik
       have val l := ((fn l).bound_l (hw' l)).2
       by_cases eq : w 0 = w 1
       · exact ⟨κ,ka,w,hw',(read i κ w).mpr (fun _ => eq)⟩

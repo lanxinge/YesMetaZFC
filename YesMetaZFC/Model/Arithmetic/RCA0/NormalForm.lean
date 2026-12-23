@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.Arithmetic.RCA0.Collection
 import YesMetaZFC.Model.Arithmetic.RCA0.InternalOrder
 import YesMetaZFC.Model.Arithmetic.RCA0.OmegaInduction
 import YesMetaZFC.Model.Arithmetic.RCA0.Bounded
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_BoundedCollection
 /-! # Σ₁ 归纳在任意数域中收集有界矩阵的见证 -/
@@ -67,19 +68,19 @@ theoremₛ bounded_m (h : Theory.Models L ParamInd.theory_m) (φ) (hφ : Bounded
     ∃ y : D, Z2.lt_l y b ∧ φ.satisfies ((η.pushBound i).pushBound y)
   have init : cap (Z2.zero_l L) := ⟨Z2.zero_l L, fun i hi => (Internal.no_lt_zero_m hO i hi).elim⟩
   have step (n : D) (old : cap n) : cap (Z2.succ_l n) := by
-    obtain_dep ⟨b, hb⟩ := old
+    haveₛ⟨b, hb⟩ := old
     obtain ⟨c, bc, extend⟩ : ∃ c : D, Z2.le_l b c ∧
         (Z2.lt_l n K → ∃ y : D, Z2.lt_l y c ∧ φ.satisfies ((η.pushBound n).pushBound y)) := by
       by_cases hk : Z2.lt_l n K
-      · obtain_dep ⟨y, hy⟩ := hit n hk
+      · haveₛ⟨y, hy⟩ := hit n hk
         balance via [Internal.bound_m hO b y]
       · exact ⟨b, PA.le_refl_m (Fragment.robinson_m hO) b, fun hn => (hk hn).elim⟩
     refine ⟨c, fun i hi ik => ?_⟩
     rcases Internal.succ_cases_m hO hi with rfl | lt
     · exact extend ik
-    · obtain_dep ⟨y, le, hy⟩ := hb i lt ik
+    · haveₛ⟨y, le, hy⟩ := hb i lt ik
       exact ⟨y, PA.le_trans_m hO le bc, hy⟩
-  obtain_dep ⟨b, hb⟩ := Internal.induct_m h (cap_m φ) (cap_sigma_m hφ) (η.pushFree K) cap (cap_sat_m φ η K) init step K
+  haveₛ⟨b, hb⟩ := Internal.induct_m h (cap_m φ) (cap_sigma_m hφ) (η.pushFree K) cap (cap_sat_m φ η K) init step K
   exact ⟨b, fun i hi => hb i hi hi⟩
 
 /-- 原环境中有限个绑定、自由参数均以新自由槽命名，不在载体上选取代表函数。 -/
@@ -91,7 +92,7 @@ private theoremₛ slots_m {Γ Δ} (η : Env L Γ Δ) :
   | nil => exact_pack ⟨Δ, η, (fun i => nomatch i), (fun i => i), (fun i => nomatch i), fun _ => rfl⟩
   | cons s Γ ih =>
     let old : Env L Γ Δ := ⟨fun i => η.boundVal (.there i), η.freeVal⟩
-    obtain_dep ⟨Θ, ν, b, f, hb, hf⟩ := ih old
+    haveₛ⟨Θ, ν, b, f, hb, hf⟩ := ih old
     let lift : VariableRenaming (s::Γ) (s::Θ) := fun i => match i with
       | .here => .here
       | .there j => .there (b j)
@@ -103,7 +104,7 @@ theoremₛ uniform_m (h) {Γ Δ : SortContext τ}
     (p : Formula τ (N :: Γ) (N :: Δ)) (hp : Bounded_m p) (η K)
     (hit : ∀ i : D, Z2.lt_l i K → ∃ w : D, p.satisfies ((η.pushBound i).pushFree w)) :
     ∃ b : D, ∀ i : D, Z2.lt_l i K → ∃ w : D, Z2.lt_l w b ∧ p.satisfies ((η.pushBound i).pushFree w) := by
-  obtain_dep ⟨Θ, ν, b, f, eb, ef⟩ := slots_m η
+  haveₛ⟨Θ, ν, b, f, eb, ef⟩ := slots_m η
   let sb : VariableSubstitution τ (N::Γ) [N,N] Θ := fun v => match v with
     | .here => bₘ[.there .here]
     | .there v => .fvar (b v)
@@ -118,7 +119,7 @@ theoremₛ uniform_m (h) {Γ Δ : SortContext τ}
     apply Env.ext
     · intro t v; cases v with | here => rfl | there v => exact eb v
     · intro t v; cases v with | here => rfl | there v => exact ef v
-  obtain_dep ⟨a, ha⟩ := bounded_m h q (hp.subst_m sb sf) ν K (fun i hi => (hit i hi).imp (fun w hw => (eq i w).mpr hw))
+  haveₛ⟨a, ha⟩ := bounded_m h q (hp.subst_m sb sf) ν K (fun i hi => (hit i hi).imp (fun w hw => (eq i w).mpr hw))
   exact ⟨a, fun i hi => (ha i hi).imp (fun w hw => ⟨hw.1, (eq i w).mp hw.2⟩)⟩
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Collection
@@ -154,41 +155,41 @@ theoremₛ approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
     exact ⟨fun w => (Formula.satisfies_weakenFree η w φ).mp,
       fun hp => ⟨Z2.zero_l L, fun w _ => (Formula.satisfies_weakenFree η w φ).mpr hp⟩⟩
   | conj _ _ ih jh =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
-    obtain_dep ⟨q, hq, eq⟩ := jh
+    haveₛ⟨p, hp, ep⟩ := ih
+    haveₛ⟨q, hq, eq⟩ := jh
     refine ⟨.conj p q, .conj hp hq, ?_⟩
     intro L hL η
     have hO := Internal.qf_m hL
     refine ⟨fun w h => ⟨(ep L hL η).1 w h.1, (eq L hL η).1 w h.2⟩, ?_⟩
     rintro ⟨a, b⟩
-    obtain_dep ⟨i, hi⟩ := (ep L hL η).2 a
-    obtain_dep ⟨j, hj⟩ := (eq L hL η).2 b
-    obtain_dep ⟨c, ic, jc⟩ := Internal.common_m hO i j
+    haveₛ⟨i, hi⟩ := (ep L hL η).2 a
+    haveₛ⟨j, hj⟩ := (eq L hL η).2 b
+    haveₛ⟨c, ic, jc⟩ := Internal.common_m hO i j
     exact ⟨c, fun w hw => ⟨hi w (PA.le_trans_m hO ic hw), hj w (PA.le_trans_m hO jc hw)⟩⟩
   | disj _ _ ih jh =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
-    obtain_dep ⟨q, hq, eq⟩ := jh
+    haveₛ⟨p, hp, ep⟩ := ih
+    haveₛ⟨q, hq, eq⟩ := jh
     refine ⟨.disj p q, .disj hp hq, ?_⟩
     intro L hL η
     refine ⟨fun w h => h.elim (fun a => .inl ((ep L hL η).1 w a)) (fun b => .inr ((eq L hL η).1 w b)), ?_⟩
     rintro (a | b)
-    · obtain_dep ⟨i, hi⟩ := (ep L hL η).2 a; exact ⟨i, fun w hw => Or.inl (hi w hw)⟩
-    · obtain_dep ⟨i, hi⟩ := (eq L hL η).2 b; exact ⟨i, fun w hw => Or.inr (hi w hw)⟩
+    · haveₛ⟨i, hi⟩ := (ep L hL η).2 a; exact ⟨i, fun w hw => Or.inl (hi w hw)⟩
+    · haveₛ⟨i, hi⟩ := (eq L hL η).2 b; exact ⟨i, fun w hw => Or.inr (hi w hw)⟩
   | ex _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     refine ⟨ex_lt_m vₘ[.here] p, .ex _ hp, ?_⟩
     intro L hL η
     have hO := Internal.qf_m hL
     constructor
     · intro w h
-      obtain_dep ⟨x, _, hx⟩ := (Internal.ex_m _ _ _).mp h
+      haveₛ⟨x, _, hx⟩ := (Internal.ex_m _ _ _).mp h
       exact ⟨x, (ep L hL (η.pushBound x)).1 w hx⟩
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨i, hi⟩ := (ep L hL (η.pushBound x)).2 hx
-      obtain_dep ⟨b, ib, xb⟩ := Internal.bound_m hO i x
+      haveₛ⟨i, hi⟩ := (ep L hL (η.pushBound x)).2 hx
+      haveₛ⟨b, ib, xb⟩ := Internal.bound_m hO i x
       exact ⟨b, fun w hw => (Internal.ex_m _ _ _).mpr ⟨x, PA.le_trans_m hO xb hw, hi w (PA.le_trans_m hO ib hw)⟩⟩
   | all t _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     refine ⟨all_lt_m (t.weakenFree N) (ex_lt_m vₘ[.here] (p.abstractFreeTop.weakenFree N)),
       .all _ (.ex _ hp.abstract_m.weaken_m), ?_⟩
     intro L hL η
@@ -199,15 +200,15 @@ theoremₛ approximate_m {φ : Formula τ Γ Δ} (h : Positive_m φ) :
     · intro b h
       apply (Internal.all_m _ _ _).mpr
       intro i hi
-      obtain_dep ⟨w, _, hw⟩ := (Internal.ex_m _ _ _).mp ((Internal.all_m _ _ _).mp h i (by rwa [Term.eval_weakenFree]))
+      haveₛ⟨w, _, hw⟩ := (Internal.ex_m _ _ _).mp ((Internal.all_m _ _ _).mp h i (by rwa [Term.eval_weakenFree]))
       exact (ep L hL (η.pushBound i)).1 w ((eval b i w).mp hw)
     · intro h
       have hit (i : Z2.num_l L) (hi : Z2.lt_l i (t.eval η)) : ∃ w, p.satisfies ((η.pushBound i).pushFree w) := by
-        obtain_dep ⟨w, hw⟩ := (ep L hL (η.pushBound i)).2 ((Internal.all_m _ _ _).mp h i hi)
+        haveₛ⟨w, hw⟩ := (ep L hL (η.pushBound i)).2 ((Internal.all_m _ _ _).mp h i hi)
         exact ⟨w, hw w (PA.le_refl_m (Fragment.robinson_m hO) _)⟩
-      obtain_dep ⟨b, hb⟩ := fillₛ Collection.uniform_m via []
+      haveₛ⟨b, hb⟩ := Collection.uniform_m via []
       refine ⟨b, fun w hw => (Internal.all_m _ _ _).mpr (fun i hi => ?_)⟩
-      obtain_dep ⟨u, ub, hu⟩ := hb i (by rwa [Term.eval_weakenFree] at hi)
+      haveₛ⟨u, ub, hu⟩ := hb i (by rwa [Term.eval_weakenFree] at hi)
       exact (Internal.ex_m _ _ _).mpr ⟨u, PA.le_trans_m hO ub hw, (eval w i u).mpr hu⟩
 
 /-- 正存在公式可用一个数见证和有界矩阵表示。 -/
@@ -215,19 +216,19 @@ theoremₛ exists_bounded_m .. (h) :
     ∃ θ : Formula τ Γ (N :: Δ), Bounded_m θ ∧
       ∀ (L : Structure.{0,0,0,u} τ), Theory.Models L ParamInd.theory_m → ∀ η : Env L Γ Δ,
         (∃ w : Z2.num_l L, θ.satisfies (η.pushFree w)) ↔ φ.satisfies η := by
-  obtain_dep ⟨θ, hθ, e⟩ := approximate_m.{u} h
+  haveₛ⟨θ, hθ, e⟩ := approximate_m.{u} h
   refine ⟨θ, hθ, fun L hL η => ?_⟩
-  obtain_dep ⟨sound, complete⟩ := e L hL η
+  haveₛ⟨sound, complete⟩ := e L hL η
   refine ⟨fun ⟨w, h⟩ => sound w h, ?_⟩
   intro h
-  obtain_dep ⟨b, hb⟩ := complete h
+  haveₛ⟨b, hb⟩ := complete h
   exact ⟨b, hb b (PA.le_refl_m (Fragment.robinson_m (Internal.qf_m hL)) _)⟩
 
 theoremₛ internal_normal_forms_m .. (h) :
     ∃ p q : Formula τ Γ Δ, Sigma1_m p ∧ Pi1_m q ∧
       ∀ (L : Structure.{0,0,0,u} τ), Theory.Models L ParamInd.theory_m → ∀ η : Env L Γ Δ,
         (p.satisfies η ↔ φ.satisfies η) ∧ (q.satisfies η ↔ ¬φ.satisfies η) := by
-  obtain_dep ⟨θ, hθ, e⟩ := exists_bounded_m.{u} h
+  haveₛ⟨θ, hθ, e⟩ := exists_bounded_m.{u} h
   refine ⟨θ.existsFreeTop N, (Formula.neg θ).forallFreeTop N, .ex (.bounded hθ.abstract_m),
     .all (.bounded (Bounded_m.neg hθ).abstract_m), ?_⟩
   intro L hL η
@@ -240,7 +241,7 @@ theoremₛ normal_forms_m .. (h) :
     ∃ p q : Formula τ Γ Δ, Sigma1_m p ∧ Pi1_m q ∧
       ∀ (C : (Nat → Prop) → Prop) (hC : Nonempty {P // C P}) (η : Env (Z2.set_structure_l standard_m C hC) Γ Δ),
         (p.satisfies η ↔ φ.satisfies η) ∧ (q.satisfies η ↔ ¬φ.satisfies η) := by
-  obtain_dep ⟨p, q, hp, hq, e⟩ := internal_normal_forms_m.{0} h
+  haveₛ⟨p, q, hp, hq, e⟩ := internal_normal_forms_m.{0} h
   exact ⟨p, q, hp, hq, fun C hC η => e _ (omega_induction_m C hC) η⟩
 
 end YesMetaZFC.Model.Arithmetic.RCA0

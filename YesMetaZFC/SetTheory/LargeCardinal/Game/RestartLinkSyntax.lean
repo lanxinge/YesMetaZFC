@@ -61,7 +61,7 @@ theoremₛ tg_recovered_graph_l (hE : Extensional M) {C} (ct : M.TransitiveSet C
         KPair_d M p (ε.bound 9).val (ε.bound 1).val := by
   have ext := rt_model_ext_l hE ct nc
   simp only [tc_recovered0_m,tc_recovered_m,Formula.satisfies_conj_iff] at recovered
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,entry,ends⟩ := recovered
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,entry,ends⟩ := recovered
   have entry := (rt_entry_l ct nc hE _ _ _).mp ((rd_entry0_sat_l ext ..).mp entry)
   simp only [Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_disj_iff,kpair0_sat_l ext,Definitional.Term.eval_weaken] at ends
@@ -74,7 +74,7 @@ theoremₛ tg_recovered_graph_l (hE : Extensional M) {C} (ct : M.TransitiveSet C
     exact ((ends p₀).mp hp).imp_right (pair p₀).mp
   · rintro (hp | hp)
     · exact (ends ⟨p,ct _ (ε.bound 26).property p hp⟩).mpr (Or.inl hp)
-    · obtain_dep ⟨q,hq,mem⟩ := entry
+    · haveₛ⟨q,hq,mem⟩ := entry
       exact kpair_unique_l M hE hq hp ▸ mem
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -101,7 +101,7 @@ private theoremₛ tg_restart_source_l (hE : Extensional M) {Y} (yt : M.Transiti
     Formula.satisfies_subset_iff,rd_entry0_sat_l ext,Formula.satisfies_forall_iff,
     Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,
     kpair0_sat_l ext,Definitional.Term.eval_weaken] at valid
-  obtain_dep ⟨succ,real,labels,entry,graph⟩ := valid
+  haveₛ⟨succ,real,labels,entry,graph⟩ := valid
   have entry := (rt_entry_l yt ny hE (ρ.bound 1) (ρ.bound 8) (ρ.bound 6)).mp entry
   have sub {A B : (rt_model_l Y ny).Domain} (h : (rt_model_l Y ny).MemberSubset A B) : M.MemberSubset A.val B.val :=
     fun x hx => h ⟨x,yt A.val A.property x hx⟩ hx
@@ -116,7 +116,7 @@ private theoremₛ tg_restart_source_l (hE : Extensional M) {Y} (yt : M.Transiti
     exact ((graph p₀).mp hp).imp_right (pair p₀).mp
   · rintro (hp | hp)
     · exact (graph ⟨p,yt _ (ρ.bound 7).property p hp⟩).mpr (Or.inl hp)
-    · obtain_dep ⟨q,hq,mem⟩ := entry
+    · haveₛ⟨q,hq,mem⟩ := entry
       exact kpair_unique_l M hE hq hp ▸ mem
 
 private theoremₛ tg_restart_mem_l (I : kpair_convention_l.Interpretation M) (hE)
@@ -144,13 +144,13 @@ theoremₛ Tg_restart_link_d.image_l {ω c X R d Y S j} {v} {w}
     (iw : ∀ i, Rd_entry_d (w ([22,19,40,41,42].get i)) (b i) j) :
     a 0 = b 1 ∧ M.SuccessorOf (b 0) (a 1) ∧ M.MemberSubset (a 2) (b 2) ∧ M.MemberSubset (a 3) (b 3) ∧
     ∃ x, Rd_entry_d (a 1) x (b 4) ∧ ∀ p, M.mem p (b 4) ↔ M.mem p (a 4) ∨ KPair_d M p (a 1) x := by
-  obtain_dep ⟨name,x,truth⟩ := link
+  haveₛ⟨name,x,truth⟩ := link
   chaseₛ [map.1, (truth.elim fun bound _ => bound 8)] at x as ⟨y,_,hy⟩
   have moved : Rr_truth_d I Y S tg_restart_link0_m
       (fun i => [b 0,a 1,b 2,a 2,b 3,a 3,b 4,a 4,y].get i) :=
     truth.map_l I hZF hw model target.1 map tg_restart_link0_closed_l
       (by rowₛ [iw 0, iv 1, iw 2, iv 2, iw 3, iv 3, iw 4, iv 4])
-  obtain_dep ⟨succ,real,labels,entry,graph⟩ := fillₛ tg_restart_mem_l via [hZF.1]
+  haveₛ⟨succ,real,labels,entry,graph⟩ := tg_restart_mem_l via [hZF.1]
   exact_pack ⟨map.1.1.1.2 (w 19) (a 0) (b 1) (name ▸ iv 0) (iw 1),succ,real,labels,y,entry,graph⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

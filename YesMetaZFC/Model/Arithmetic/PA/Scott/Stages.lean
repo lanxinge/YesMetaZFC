@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.PA.Scott.Language
 import YesMetaZFC.Model.Arithmetic.PA.StdBit
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 集内完全理论的有限常量扩张 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Scott
@@ -27,18 +28,18 @@ private theoremₛ realize_m {k} (hS : Scott_d S) {X} (hx : S X)
     (hc : Derives.Consistent (stream_d f) (free := []) [])
     (hp : ∀ {p}, Logic.Arithmetic.PA.theory_m p → stream_d f (base_l.fm p)) :
     ∃ a : Stage S k, Theory.Models a.mdl (stream_d f) := by
-  obtain_dep ⟨r,U,hr,he,hu,_,hd,hc⟩ := fillₛ scott_stream_m .. (const_symbol_m k) hS hx f hg hf hc
-  obtain_dep ⟨M,hm⟩ := model_m (const_m k) hu
+  haveₛ⟨r,U,hr,he,hu,_,hd,hc⟩ := scott_stream_m .. (const_symbol_m k) hS hx f hg hf hc
+  haveₛ⟨M,hm⟩ := model_m (const_m k) hu
   have H : Theory.Models M (stream_d f) := fun p h => hm p (he h)
   refine ⟨⟨r,hr,M,fun i => ?_,fun p h => (base_l.true_m M p).mp (H _ (hp h))⟩,H⟩
   rw [← hc i]
   exact ⟨fun q => (hd _).resolve_right (fun hn => hm _ hn q),hm _⟩
 
 theoremₛ initial_m (hS) : Nonempty (Stage S 0) := by
-  obtain_dep ⟨X,hX⟩ := hS.inhabited_m
+  haveₛ⟨X,hX⟩ := hS.inhabited_m
   let f : Stream (dom_l (K := Fin 0)) := fun i => (pa_stream_l i).map base_l.fm
   have cover {p : Sentence signature_m} (h : Logic.Arithmetic.PA.theory_m p) : stream_d f (base_l.fm p) := by
-    obtain_dep ⟨i,hi⟩ := (pa_stream_m _).mpr h
+    haveₛ⟨i,hi⟩ := (pa_stream_m _).mpr h
     exact ⟨i,by simp [f,hi]⟩
   let M := base_expand_l standard_m (fun i : Fin 0 => i.elim0)
   have model : Theory.Models M (stream_d f) := by
@@ -51,7 +52,7 @@ theoremₛ initial_m (hS) : Nonempty (Stage S 0) := by
       exact pa_models_m _ q.property
   have val (i : Nat) : opt_l (fun p => fm_code arith_m p.val) (pa_ax_m i) = opt_l (fm_code (const_m 0)) (f i) := by
     cases e : pa_ax_m i <;> simp [f,pa_stream_l,e,opt_l,base_code_m (k := 0)]
-  obtain_dep ⟨a,_⟩ := realize_m hS hX f (pa_ax_rec_m.comp_m (.prim_m .right))
+  haveₛ⟨a,_⟩ := realize_m hS hX f (pa_ax_rec_m.comp_m (.prim_m .right))
     (fun i => (congrArg (fun j => opt_l (fun p => fm_code arith_m p.val) (pa_ax_m j))
       (snd_pair_l (Oracle.bit_l X i) i)).trans (val i))
     (fun d => d.sound model Env.empty (fun _ p => (List.not_mem_nil p).elim)) cover
@@ -125,12 +126,12 @@ private theoremₛ support_m {F : Type} {d : F → List sort_m} (f : Stream d) (
   induction l with
   | nil => exact ⟨0,by simp⟩
   | cons q l ih =>
-    obtain_dep ⟨i,hi⟩ := h q List.mem_cons_self
-    obtain_dep ⟨b,hb⟩ := ih (fun q hq => h q (List.mem_cons_of_mem _ hq))
+    haveₛ⟨i,hi⟩ := h q List.mem_cons_self
+    haveₛ⟨b,hb⟩ := ih (fun q hq => h q (List.mem_cons_of_mem _ hq))
     refine ⟨max (i+1) b,fun p hp => ?_⟩
     rcases List.mem_cons.mp hp with rfl | hp
     · exact ⟨i,Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_left _ _),hi⟩
-    · obtain_dep ⟨j,hj,e⟩ := hb p hp
+    · haveₛ⟨j,hj,e⟩ := hb p hp
       exact ⟨j,Nat.lt_of_lt_of_le hj (Nat.le_max_right _ _),e⟩
 
 private theoremₛ next_rec {k} (a p w Y) :
@@ -163,13 +164,13 @@ private theoremₛ next_consistent {k} (a p hp w Y) : Derives.Consistent (stream
   classical
   intro d
   obtain ⟨F⟩ := Derives.finiteTheorySupport d
-  obtain_dep ⟨b,hb⟩ := fillₛ support_m .. F.subset
-  obtain_dep ⟨r,_,hr⟩ := StdBit.pack_bits_m (fun i => Y i = true) b
+  haveₛ⟨b,hb⟩ := support_m .. F.subset
+  haveₛ⟨r,_,hr⟩ := StdBit.pack_bits_m (fun i => Y i = true) b
   let M := a.mdl
   obtain ⟨v,hv⟩ : ∃ v : M.Carrier s, (.existsE s w : Sentence (fin_l k)).TrueIn M →
       w.satisfies ((Env.empty (M := M)).pushBound v) := by
     by_cases e : (.existsE s w : Sentence (fin_l k)).TrueIn M
-    · obtain_dep ⟨v,hv⟩ := e
+    · haveₛ⟨v,hv⟩ := e
       exact ⟨v,fun _ => hv⟩
     · obtain ⟨v⟩ := M.nonempty s
       exact ⟨v,fun e' => (e e').elim⟩
@@ -207,7 +208,7 @@ private theoremₛ next_consistent {k} (a p hp w Y) : Derives.Consistent (stream
     · exact e
   have model : Theory.Models E (Theory.ofList F.sentences) := by
     intro q hq
-    obtain_dep ⟨i,hi,e⟩ := hb q hq
+    haveₛ⟨i,hi,e⟩ := hb q hq
     by_cases e₀ : i=0
     · have eq : wit_l w = q := by simpa [next_l,e₀] using e
       balance [eq]
@@ -225,12 +226,12 @@ private theoremₛ next_consistent {k} (a p hp w Y) : Derives.Consistent (stream
 theoremₛ extend_m {k} (hS a p hp w) {Y} (hy : S Y) :
     ∃ b : Stage S (k+2), (∀ q : Sentence (fin_l k), q.TrueIn a.mdl → ((grow_l k).fm q).TrueIn b.mdl) ∧
       (wit_l w).TrueIn b.mdl ∧ ∀ i, (signed_l (bit_sent p (real_l k) i) (Y i)).TrueIn b.mdl := by
-  obtain_dep ⟨g,hg,he⟩ := next_rec a p w Y
+  haveₛ⟨g,hg,he⟩ := next_rec a p w Y
   have hpa {f : Sentence signature_m} (h : Logic.Arithmetic.PA.theory_m f) :
       stream_d (next_l a p w Y) (base_l.fm f) := by
     rw [← incl_base_m (Nat.le_add_right k 2)]
     balance [next_old, ((base_l.true_m a.mdl f).mpr (a.pa f h))]
-  obtain_dep ⟨b,hb⟩ := realize_m hS (hS.join_m _ _ a.mem hy) (next_l a p w Y) hg he (next_consistent a p hp w Y) hpa
+  haveₛ⟨b,hb⟩ := realize_m hS (hS.join_m _ _ a.mem hy) (next_l a p w Y) hg he (next_consistent a p hp w Y) hpa
   exact ⟨b,fun q hq => hb _ (next_old a p w Y hq),hb _ ⟨0,by simp [next_l]⟩,
     fun i => hb _ ⟨2*i+1,by simp [next_l,show (2*i+1)/2=i by omega]⟩⟩
 

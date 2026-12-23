@@ -29,14 +29,14 @@ include Z in
 theoremₛ Eg_span_d.below_generator_l (hw : M.IsOmega ω) (oc : M.IsOrdinal χ)
     (high : Eg_cofinal_d ω X j d χ) (ic : M.mem i χ) (rep : Eg_span_d ω X j d χ f) :
     ∃ γ, M.mem γ χ ∧ M.mem i γ ∧ Eg_generator_d ω X j d γ ∧ Eg_span_d ω X j d γ f := by
-  obtain_dep ⟨n,nw,q,inj,h⟩ := rep
-  obtain_dep ⟨B,ran,fin,sub⟩ := eg_range_l Z hw nw inj.1
+  haveₛ⟨n,nw,q,inj,h⟩ := rep
+  haveₛ⟨B,ran,fin,sub⟩ := eg_range_l Z hw nw inj.1
   obtainₛ U,both := ⟪B ∪ {i}⟫
   haveₛ small := ZF.finite_insert_l via []
   have inside : M.MemberSubset U χ :=
     fun x hx => ((both x).mp hx).elim (sub x) (fun e => e.symm ▸ ic)
-  obtain_dep ⟨m,mu,top⟩ := ZF.finite_max_l I Z hw oc small inside ⟨i,(both i).mpr (.inr rfl)⟩
-  obtain_dep ⟨γ,gc,mg,gen⟩ := high m (inside _ mu)
+  haveₛ⟨m,mu,top⟩ := ZF.finite_max_l I Z hw oc small inside ⟨i,(both i).mpr (.inr rfl)⟩
+  haveₛ⟨γ,gc,mg,gen⟩ := high m (inside _ mu)
   have lower : M.MemberSubset U γ := fun x xu =>
     (top x xu).elim ((oc.mem gc).transitive m mg x) (fun e => e.symm ▸ mg)
   have fn := inj.1.retarget_l (C := γ) fun i x ix =>
@@ -57,7 +57,7 @@ theoremₛ Eg_bound_d.below_l (cl : M.mem χ L) (bound : Eg_bound_d ω X j d L �
   apply KP.mem_irrefl_d k χ
   apply bound χ cl
   rintro ⟨n,nw,q,_,f,_,fun',g,fg,qc⟩
-  obtain_dep ⟨D,D',_,sp,dd,_⟩ := src.spaces_l Z hw emb crit.image nw
+  haveₛ⟨D,D',_,sp,dd,_⟩ := src.spaces_l Z hw emb crit.image nw
   have fn := fun'.at_l Z.1 sp
   have lift : Fn0_d D' d' g := by
     transferₛ from fn via emb.delta using [dd,crit.image,fg,fn0_delta_l] reading fn0_sat_l
@@ -69,13 +69,13 @@ include ty cd oc high
 
 theoremₛ Eg_span_d.no_injection_l (rep ic)
     (inj : M.IsSetInjectionFromTo I f χ i) : False := by
-  obtain_dep ⟨γ,gc,ig,gen,small⟩ := fillₛ rep.below_generator_l via []
+  haveₛ⟨γ,gc,ig,gen,small⟩ := rep.below_generator_l via []
   have gd := cd γ gc
-  obtain_dep ⟨B,h⟩ := eg_hull_l Z hw src emb crit ty (crit.ordinal_image.transitive γ gd)
+  haveₛ⟨B,h⟩ := eg_hull_l Z hw src emb crit ty (crit.ordinal_image.transitive γ gd)
   have fb := (h.read f).mpr small
   chaseₛ [inj] at γ as ⟨t,ti,gt⟩
   have tb := h.low _ ((oc.mem gc).transitive i ig t ti)
-  obtain_dep ⟨D,db,fiber⟩ := h.closed.exists_l k .fiber fb tb fb
+  haveₛ⟨D,db,fiber⟩ := h.closed.exists_l k .fiber fb tb fb
   have one : M.IsSingletonOf D γ := fun x => (fiber x).trans
     ⟨fun xt => inj.2 x γ t xt gt,fun eq => eq.symm ▸ gt⟩
   have gb := h.closed.of_singleton_l db one

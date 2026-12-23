@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.SetTheory.Card.CountablePair
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部迭代条件的前缀替换
 
@@ -94,15 +95,15 @@ theoremₛ row_splice_restore_l (hE) {α a p}
   intro v
   constructor
   · intro hv
-    obtain_dep ⟨i, s, his⟩ := hp v hv
+    haveₛ⟨i, s, his⟩ := hp v hv
     classical
     by_cases hi : M.mem i α
-    · obtain_dep ⟨w, hw, hwa⟩ := (hcut i s).mpr ⟨hi, v, his, hv⟩
+    · haveₛ⟨w, hw, hwa⟩ := (hcut i s).mpr ⟨hi, v, his, hv⟩
       exact Or.inl ((kpair_unique_l M hE hw his) ▸ hwa)
     · exact Or.inr ⟨i, s, his, hv, hi⟩
   · rintro (hv | ⟨_, _, _, hv, _⟩)
-    · obtain_dep ⟨i, s, his⟩ := ha v hv
-      obtain_dep ⟨w, hw, hwp⟩ := ((hcut i s).mp ⟨v, his, hv⟩).2
+    · haveₛ⟨i, s, his⟩ := ha v hv
+      haveₛ⟨w, hw, hwp⟩ := ((hcut i s).mp ⟨v, his, hv⟩).2
       exact (kpair_unique_l M hE hw his) ▸ hwp
     · exact hv
 
@@ -115,18 +116,18 @@ theoremₛ row_splice_cut_l (hE) {α β q p r b d}
     (hrd : ∀ i s, Entry_d M i s d ↔ M.mem i β ∧ Entry_d M i s r)
     (hr : Row_splice_d M α q p r) : Row_splice_d M α q b d := by
   have mem {v i s X} (hv : KPair_d M v i s) (hs : Entry_d M i s X) : M.mem v X := by
-    obtain_dep ⟨w, hw, hwX⟩ := hs
+    haveₛ⟨w, hw, hwX⟩ := hs
     exact (kpair_unique_l M hE hw hv) ▸ hwX
   intro v
   constructor
   · intro hv
-    obtain_dep ⟨i, s, his⟩ := hd v hv
-    obtain_dep ⟨hi, hir⟩ := (hrd i s).mp ⟨v, his, hv⟩
+    haveₛ⟨i, s, his⟩ := hd v hv
+    haveₛ⟨hi, hir⟩ := (hrd i s).mp ⟨v, his, hv⟩
     rcases (row_splice_entry_l M hr i s).mp hir with hq | ⟨hp, hiα⟩
     · balance [Or.inl, mem]
     · exact Or.inr ⟨i, s, his, mem his ((hb i s).mpr ⟨hi, hp⟩), hiα⟩
   · rintro (hv | ⟨i, s, his, hv, hi⟩)
-    · obtain_dep ⟨i, s, his⟩ := hq v hv
+    · haveₛ⟨i, s, his⟩ := hq v hv
       have hqs : Entry_d M i s q := ⟨v, his, hv⟩
       exact mem his ((hrd i s).mpr ⟨hαβ i (hdom i s hqs), (row_splice_entry_l M hr i s).mpr (Or.inl hqs)⟩)
     · obtain ⟨hiβ, hp⟩ := (hb i s).mp ⟨v, his, hv⟩
@@ -139,10 +140,10 @@ theoremₛ row_splice_nested_l (hE) {α β q b p d r} (hαβ)
   have cut v i s (hv : KPair_d M v i s) : M.mem v b ↔ M.mem i β ∧ M.mem v p := by
     constructor
     · intro hvb
-      obtain_dep ⟨hi, w, hw, hwp⟩ := (hcut i s).mp ⟨v, hv, hvb⟩
+      haveₛ⟨hi, w, hw, hwp⟩ := (hcut i s).mp ⟨v, hv, hvb⟩
       exact ⟨hi, (kpair_unique_l M hE hw hv) ▸ hwp⟩
     · rintro ⟨hi, hvp⟩
-      obtain_dep ⟨w, hw, hwb⟩ := (hcut i s).mpr ⟨hi, v, hv, hvp⟩
+      haveₛ⟨w, hw, hwb⟩ := (hcut i s).mpr ⟨hi, v, hv, hvp⟩
       exact (kpair_unique_l M hE hw hv) ▸ hwb
   intro v
   rw [hr v, hd v]
@@ -183,8 +184,8 @@ theoremₛ row_append_splice_l (hE) {α t a q s p r}
 theoremₛ row_splice_supp_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF)
     {k ω α q p r} (hω : M.IsOmega ω) (hq : Row_supp_d I k ω q) (hp : Row_supp_d I k ω p)
     (h) : Row_supp_d I k ω r := by
-  obtain_dep ⟨D, hD, hd⟩ := hq
-  obtain_dep ⟨E, hE, he⟩ := hp
+  haveₛ⟨D, hD, hd⟩ := hq
+  haveₛ⟨E, hE, he⟩ := hp
   letₛ U := ⟪D ∪ E⟫
   obtainₛ F from coord_exists_l M hZF r
   have hu : Supp_size_d I k ω U := by

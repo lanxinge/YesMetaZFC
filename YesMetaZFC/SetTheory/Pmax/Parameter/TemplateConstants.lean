@@ -14,7 +14,7 @@ theoremₛ kq_pair_hmem_l {ω θ K} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal 
     (wθ : M.mem ω θ) (hK : H_d I θ K) :
     ∃ L J, M.mem L K ∧ M.mem J K ∧ M.IsCartesianProduct I L ω ω ∧ M.IsSetFunctionFromTo I J L ω ∧
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
-  obtain_dep ⟨L,J,prod,fn,table⟩ := kq_pair_table_l Z hw
+  haveₛ⟨L,J,prod,fn,table⟩ := kq_pair_table_l Z hw
   haveₛ wK := ZF.h_ordinal_l via []
   haveₛ lK := ZF.h_product_limit_l via [wθ, hK, prod]
   exact_pack ⟨L,J,lK,by balance [kq_function_hmem_l] ,prod,fn,table⟩

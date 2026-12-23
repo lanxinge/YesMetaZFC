@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全部内部 J 层的并类及其实际 Σ₁ 定义 -/
 
@@ -32,7 +33,7 @@ theoremₛ l0_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (T x) :
 theoremₛ l_witness_l (hE : Extensional M) (x) : L_d x ↔ ∃ T, L0_d T x := by
   constructor
   · rintro ⟨a, Y, ha, hx⟩
-    obtain_dep ⟨T, A, F, hf, hA, hF⟩ := (rc_value_sat_l hE jh_op_s (jh_env_l a) a Y).mp ha.2
+    haveₛ⟨T, A, F, hf, hA, hF⟩ := (rc_value_sat_l hE jh_op_s (jh_env_l a) a Y).mp ha.2
     exact_pack ⟨T, a, Y, hf.trans A hf.domain a hA, (hf.function.bound_l hF).2, ha.1, hx, A, F, hf, hA, hF⟩
   · rintro ⟨T, a, Y, _, _, ho, hx, A, F, hf, hA, hF⟩
     exact ⟨a, Y, ⟨ho, (rc_value_sat_l hE ..).mpr ⟨T, A, F, hf, hA, hF⟩⟩, hx⟩
@@ -58,20 +59,20 @@ theoremₛ l_s_sat_l (hKP ρ x y) :
   exact (exists_congr (l_s_matrix_l hKP ρ x y)).trans (l_witness_l hKP.1 x).symm
 
 theoremₛ l_transitive_l (hM : M.Models KPi) {x y} (hx : L_d x) (hy : M.mem y x) : L_d y := by
-  obtain_dep ⟨a, Y, ha, hx⟩ := hx
+  haveₛ⟨a, Y, ha, hx⟩ := hx
   exact ⟨a, Y, ha, jh_value_transitive_l hM ha.2 x hx y hy⟩
 
 theoremₛ l_layer_l (hM) {a Y : M.Domain} (ha : J_d a Y) : L_d Y := by
-  obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 ha.1
-  obtain_dep ⟨Z, hz⟩ := jh_value_exists_l hM s
+  haveₛ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 ha.1
+  haveₛ⟨Z, hz⟩ := jh_value_exists_l hM s
   exact ⟨s, Z, ⟨ho, hz⟩, jh_value_mem_l hM hs.predecessor_mem ha.2 hz⟩
 
 theoremₛ l_bound_witness_l (hM) (B : M.Domain) :
     ∃ a Y, J_d a Y ∧ ∀ T, M.mem T B → ∀ x, L0_d T x → M.mem x Y := by
-  obtain_dep ⟨a, ha, hB⟩ := KPi.ordinal_bound_l hM B
-  obtain_dep ⟨Y, hy⟩ := jh_value_exists_l hM a
+  haveₛ⟨a, ha, hB⟩ := KPi.ordinal_bound_l hM B
+  haveₛ⟨Y, hy⟩ := jh_value_exists_l hM a
   refine ⟨a, Y, ⟨ha, hy⟩, fun T hT x hx => ?_⟩
-  obtain_dep ⟨b, X, hb, _, ho, hx, A, F, hf, hA, hF⟩ := hx
+  haveₛ⟨b, X, hb, _, ho, hx, A, F, hf, hA, hF⟩ := hx
   have hX : Jh_value_d b X := (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr ⟨T, A, F, hf, hA, hF⟩
   balance [jh_value_transitive_l, jh_value_mem_l, hB]
 
@@ -80,9 +81,9 @@ theoremₛ l_bound_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) :
   let hKP := (KPi.models_iff_l.mp hM).1
   obtainₛ B from KP.s1_collection_l hKP l_s (jh_env_l X) X
     (fun x h => ⟨x, (l_s_sat_l hKP _ x x).mpr (hx x h)⟩)
-  obtain_dep ⟨a, Y, ha, hb⟩ := l_bound_witness_l hM B
+  haveₛ⟨a, Y, ha, hb⟩ := l_bound_witness_l hM B
   refine ⟨a, Y, ha, fun x hx => ?_⟩
-  obtain_dep ⟨_, _, T, hT, hw⟩ := hB x hx
+  haveₛ⟨_, _, T, hT, hw⟩ := hB x hx
   balance [hb, Iff.mp, l_s_matrix_l, jh_env_l]
 
 end YesMetaZFC.SetTheory.InnerModel

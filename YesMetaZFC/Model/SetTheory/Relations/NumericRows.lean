@@ -72,7 +72,7 @@ theoremₛ Nr_grid_d.rows_l .. (g) (n : Nat) :
     intro p
     refine (g.step n p).trans ⟨?_,?_⟩
     · rintro ⟨a,ha,q,hq,c⟩
-      obtain_dep ⟨e,he,_⟩ := (ih q).mp hq
+      haveₛ⟨e,he,_⟩ := (ih q).mp hq
       let f : Rt_env ω (n+1) := Fin.cases ⟨a,ha⟩ e
       exact ⟨f,⟨q,c,he⟩,trivial⟩
     · rintro ⟨e,⟨q,c,he⟩,_⟩
@@ -84,8 +84,8 @@ theoremₛ Nr_grid_d.row_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
   induction n with
   | zero => exact ⟨(e 0).val,g.start.symm ▸ (e 0).property,rfl⟩
   | succ n ih =>
-    obtain_dep ⟨q,hq,c⟩ := ih (fun i => e i.succ)
-    obtain_dep ⟨p,d⟩ := pair (e 0).val q
+    haveₛ⟨q,hq,c⟩ := ih (fun i => e i.succ)
+    haveₛ⟨p,d⟩ := pair (e 0).val q
     exact ⟨p,(g.step n p).mpr ⟨(e 0).val,(e 0).property,q,hq,d⟩,q,d,c⟩
 
 noncomputable defₛ Nr_op.form_m {d} (b : Nr_op) (φ ψ : Formula 1 d) : Formula 1 d :=

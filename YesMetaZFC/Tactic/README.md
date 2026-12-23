@@ -6,6 +6,9 @@
 |---|---|---|
 | 声明定义和定理、复用局部参数 | [Tactic.Slots](Slots.lean) | `defₛ`、`theoremₛ`、`slotsₛ`、`#slotsₛ` |
 | 指定存在见证、查看签名简写 | [Tactic.Slots](Slots.lean) | `exposeₛ`、`defₛ?`、`theoremₛ?` |
+| 解构存在与合取，直接使用推断结果 | [Tactic.Forward](Forward.lean) | `haveₛ⟨x, h⟩ := e`、`haveₛ⟨x, h⟩ := f via [p]` |
+| 在指定作用域缩短改写与化简证明 | [Tactic.Slim](Slim.lean) | `open scoped YesMetaZFC.Tactic.Slim` |
+| 调整同一模型的有限赋值 | [Slim.Exchange](Slim/Exchange.lean) | `open scoped YesMetaZFC.Tactic.Slim.Exchange`，再用 `simpa using h` |
 | 由证据推出局部结论 | [Tactic.Forward](Forward.lean) | `haveₛ`、`fillₛ`、`haveₛ?`、`fillₛ?` |
 | 命名局部表达式 | [Tactic.LocalAlias](LocalAlias.lean) | `local_alias "I" => ...` |
 | 从已有存在证明读出一个见证 | [Tactic.Witness.Let](Witness/Let.lean) | `obtainₛ x from e` |
@@ -33,7 +36,7 @@
 | 限制映射、恒等映射、后继与最小归纳集 | [Tactic.Witness.Standard](Witness/Standard.lean) | `⟪f ↾ X⟫`、`⟪idₛ(X)⟫`、`⟪succₛ(X)⟫`、`⟪ωₛ[M]⟫` |
 | 有限寄存器集合程序 | [DSL.SetFn](DSL/SetFn.lean) | `setfn!`、`union_for` |
 | 以上数学记号与构造的总入口 | [Tactic.DSL](DSL.lean) | `import YesMetaZFC.Tactic.DSL` |
-| 解构已有的存在与合取证据 | [Tactic.ObtainDep](ObtainDep.lean) | `obtain_dep`、`exact_pack`、`refine_pack` |
+| 直接使用底层消去器或分块构造 | [Tactic.ObtainDep](ObtainDep.lean) | `obtain_dep`、`exact_pack`、`refine_pack` |
 | 受控约化与有限查表 | [Tactic.DeepRfl](DeepRfl.lean) · [Tactic.TableMem](TableMem.lean) | `deep_rfl`、`table_mem` |
 | Hilbert 推导、变量闭合与理论包含 | [FirstOrderDerives](FirstOrderDerives.lean) · [DerivesClosure](DerivesClosure.lean) · [DeriveFreeClosed](DeriveFreeClosed.lean) · [TheoryInclusion](TheoryInclusion.lean) · [FiniteBasisModels](FiniteBasisModels.lean) | `derive_prop`、`derive_close`、`derive_free_closed`、`theory_inclusion`、`finite_basis_models` |
 | 哥德尔、Löb、Rosser 的固定点推理与一致性反驳 | [Tactic.Metatheory](Metatheory.lean) | `deriveₘ`、`deriveₘ only [h] via D` |
@@ -80,6 +83,8 @@ example : (set! (x y) ⟪∀ z ∈ x, z ∉ y⟫).FreeClosed := by
 
 - **项位置**的 `closedₛ φ` 仍将开放公式装入有限坐标模式，`closedₛ[h] φ` 可指定闭合性证据。对大型公式，直接传入已有的闭合性定理可避免重复化简整个正文。
 - **战术位置**的 `by closedₛ` 证明 `φ.FreeClosed`。它展开局部公式的 `let`，先查局部证据与已登记的闭合性定理，无法直接拼出证明时再化简。写 `by closedₛ [φ, h]` 可直接指定化简所需的定义与引理。化简时保留 `-implicitDefEqProofs`。
+
+`set_predicate` 通过 `derive_free_closed` 派生闭合性定理。`closedₛ φ` 与生成器都能复用已登记的闭合性引理，在构造子边界使用 `FreeClosed` 的递归方程。使用者无须为此打开 `Slim`。
 
 ## 从定理的参数到见证
 
@@ -160,7 +165,27 @@ example {M : Structure} {C : Definitional.Project.OrderedPairConvention}
 
 ### 从已有存在证明取见证
 
-已有 `e : ∃ x, P x` 时，`obtainₛ x from e` 同时引入 `x` 和 `hx : P x`。它按 `obtain_dep ⟨x, hx⟩ := e` 的方式搬运依赖假设。若 `hx` 已在使用，简写会报出冲突，写 `obtain_dep ⟨x, px⟩ := e` 即可指定新名字。这个写法沿用局部解构的作用域。
+已有 `e : ∃ x, P x` 时，`obtainₛ x from e` 同时引入 `x` 和 `hx : P x`。需要自己命名、跳过字段或继续拆出合取时，直接用 `haveₛ⟨…⟩`。最后一个名字接住剩余结论。依赖见证的证据按模式次序引入。
+
+```lean
+import YesMetaZFC.Tactic.Core
+
+example {α : Type} (P Q : α → Prop) (h : ∃ x, P x ∧ Q x) :
+    ∃ x, Q x ∧ P x := by
+  haveₛ⟨x, hp, hq⟩ := h
+  exact ⟨x, hq, hp⟩
+```
+
+右端可以是普通 Lean 项，也可以在最外层直接使用 `..` 或 `via`，省去 `fillₛ` 和中间名字。
+
+| 写法 | 右端的含义 | 实例 |
+|---|---|---|
+| `haveₛ⟨x, _, h⟩ := e` | 按顺序拆开 `e`，跳过第二份证据 | [见证视图](Witness/View.lean) |
+| `haveₛ⟨rows, hRoot, hRows⟩ := check_accept .. h` | 由末尾实参恢复前缀 | [模式证明](../Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/SchemaBodyDerives.lean) |
+| `haveₛ⟨X, Q, q₀, hQ, hq₀, hpq₀, hv, hs⟩ := row_cl_thread_l via [h.1]` | 必须使用 `h.1`，从局部事实配齐其他实参 | [迭代闭合性](../Model/Forcing/Iteration/Closed/Induction.lean) |
+| `haveₛ⟨f, hf, inj⟩ := idx.restrict_l via []` | 只用已有的局部事实确定应用 | [收集基](../Model/SetTheory/Source/CollectionBasis.lean) |
+
+嵌套模式可以写成 `haveₛ⟨x, ⟨hp, hq⟩⟩ := h`。对需要重写依赖假设的 `rfl` 等模式，消去器会交给 Lean 的 `obtain`。带显式命题标注的 `obtain ⟨x, hx⟩ : ∃ x, P x := …` 和分支模式可直接使用原生语法。需要先投影或加工推断结果时，保留 `(fillₛ f via [p]).1` 这样的项写法。
 
 ### 显式命名见证
 
@@ -177,7 +202,7 @@ obtainₛ S, hS := ⟪∀ x ∈ X, ∃ y ∈ S, P(x,y)⟫
 
 每行给出一种独立用法。`P` 需要已登记的模型读法或局部满足性等价式。构造器从集合实参确定模型，从关系证据及目标辨认解释。`[_]` 指示由上下文辨认有序对解释。构造图时，`using I` 指定输出图的解释，原关系优先沿用自己的解释。局部证据缺失时，原关系可沿用输出端显式指定的解释。同一模型有多个解释时，可在谓词上写 `P[I] (x, y)` 区分。函数图只留下尚未解决的存在性、单值性和陪域条件，分别标记为 `total`、`unique`、`bound`。
 
-常用载体有 `⟪𝒫(X)⟫`、`⟪⋃ X⟫`、`⟪{x,y}⟫`、`⟪X ∪ Y⟫`、`⟪X × Y⟫`、`⟪X ⟶ Y⟫` 和 `⟪ranₛ(f)⟫`。`⟪ranₛ(f)⟫ via hf, hd` 可从字段投影指定函数及定义域证据。若模型依据来自结构字段，可写 `⟪𝒫(X)⟫ via B.zf` 或 `⟪X × Y⟫ using I via B.zf`。仅有 KP 时可构造 `⟪∅[M]⟫`、`⟪X ∪ {a}⟫` 和使用 Kuratowski 编码的 `⟪X ×ₖ Y⟫`。`via` 指定分离依据，`via₀` 额外要求有界性证书。已有定理可直接返回完整结论时，保留直接调用。已经取得的见证链可用 `obtain_dep` 一次拆开。
+常用载体有 `⟪𝒫(X)⟫`、`⟪⋃ X⟫`、`⟪{x,y}⟫`、`⟪X ∪ Y⟫`、`⟪X × Y⟫`、`⟪X ⟶ Y⟫` 和 `⟪ranₛ(f)⟫`。`⟪ranₛ(f)⟫ via hf, hd` 可从字段投影指定函数及定义域证据。若模型依据来自结构字段，可写 `⟪𝒫(X)⟫ via B.zf` 或 `⟪X × Y⟫ using I via B.zf`。仅有 KP 时可构造 `⟪∅[M]⟫`、`⟪X ∪ {a}⟫` 和使用 Kuratowski 编码的 `⟪X ×ₖ Y⟫`。`via` 指定分离依据，`via₀` 额外要求有界性证书。已有定理可直接返回完整结论时，保留直接调用。已经取得的见证链可用 `haveₛ⟨…⟩` 一次拆开。
 
 `obtainₛ g, hg := ⟪f ↾ X⟫ using I` 给出限制图及其刻画。`⟪idₛ(X)⟫` 使用恒等图的存在定理，只暴露该定理给出的自双射性质。`⟪succₛ(X)⟫` 只需要 KP。`⟪ωₛ[M]⟫` 由模型上的 ZF 证据构造最小归纳集。该入口导入自然数存在性定理，构造自然数的底层证明只依赖基础载体入口。
 
@@ -233,7 +258,7 @@ obtainₛ H, fn, edge := ⟪h ∘ (g ∘ f)⟫ via hf, hg, hh
     ∃ c, Structure.PairMember I b c g ∧ Structure.PairMember I c d h
 ```
 
-若 `ad : Structure.PairMember I a d H`，可写 `obtain_dep ⟨_, b, ab, c, bc, cd⟩ := (eH a d).mp ad`。第三行特意命名了 `G`，因此 `eH` 只连接 `G` 和 `h`，`eG` 给出 `g ∘ f` 的读法。
+若 `ad : Structure.PairMember I a d H`，可写 `haveₛ⟨_, b, ab, c, bc, cd⟩ := (eH a d).mp ad`。第三行特意命名了 `G`，因此 `eH` 只连接 `G` 和 `h`，`eG` 给出 `g ∘ f` 的读法。
 
 [复合构造器](Witness/Composition.lean) 没有预设段数上限。它先筛选模型、图和编码，再核对各段的陪域和下一段的定义域。剩下多种走法时，用 `using I` 指定解释或用 `via` 逐段指定证据。复合式作为子式时，可写 `ranₛ((g ∘ f via hf, hg))`。任意两段的端点不符时，构造器不会自动插入新映射。
 
@@ -245,20 +270,20 @@ obtainₛ H, fn, edge := ⟪h ∘ (g ∘ f)⟫ via hf, hg, hh
 
 ```lean
 theoremₛ finite_subset_l {ω X Y} (hX) (hY : M.MemberSubset Y X) : Finite_d I ω Y := by
-  obtain_dep ⟨n, hn, F, hF⟩ := hX
+  haveₛ⟨n, hn, F, hF⟩ := hX
   obtainₛ G, hG := ⟪Y ↪ X⟫ using I via hY
   exact ⟨n, hn, exists_compositionInjection hZF I hG hF⟩
 ```
 
 ## 复用已有定理
 
-[ProofNodes](ProofNodes.lean) 按结论形状索引已导入的存在定理。优先使用局部完整证据，候选须重新统一全部实际参数，剩余前提只能由已有证明满足。普通分离在候选可以缩小局部构造时复用定理，必要时用 `obtain_dep` 共享外层目标。
+[ProofNodes](ProofNodes.lean) 按结论形状索引已导入的存在定理。优先使用局部完整证据，候选须重新统一全部实际参数，剩余前提只能由已有证明满足。普通分离在候选可以缩小局部构造时复用定理，必要时用 `haveₛ⟨…⟩` 共享外层目标。
 
 `balance [f, g]` 只用给定项和局部证据闭合目标。`refine_balance [f, g]` 可留下具名缺口，`balance? [f, g]` 展示可重放的证明。位置不确定时，可显式写 `f (x := a)`。
 
 ### 从实参得到局部结论
 
-`haveₛ` 的输入是一条已知定理或局部函数，结果是可在后文使用的具名事实。`fillₛ` 提供同一操作的项写法，适合接在 `obtain_dep`、`exact` 或普通 `have` 后。
+`haveₛ` 的输入是一条已知定理或局部函数，结果是可在后文使用的具名事实。`fillₛ` 提供同一操作的项写法，适合在投影、`exact` 或普通 `have` 中使用。
 
 ```lean
 import YesMetaZFC.Tactic.Core
@@ -284,7 +309,7 @@ end Paths
 - `via [a]` 指定必须用到的实参 `a`，其他前提从局部证据中寻找。`via []` 适合前提已经唯一的情形。可以直接给字段或带参数的项，如 `via [ig, sm.1, last.1]`。固定部分对象时写 `(step_l E)`。若结论不唯一，就再给一份证据，或写 `haveₛ h : E x y ∧ E y z := (step_l E) via [a]`。
 - 当实参足以唯一确定结果时，`fillₛ` 也可以直接放在投影前，例如 `have ax := (fillₛ (step_l E) via [a, b]).1` 或 `have bz := (fillₛ step_l .. a b).2`。此时没有外部期望类型，有多解时须给出额外证据或类型标注。`fillₛ?` 也支持这种位置。
 - 方括号里的各项不需要按定理的次序排列。证明齐全时检查它们和前提能否一一对应。需要从上下文取证据时，按谓词和已确定的参数查表。同一个 `haveₛ` 缩进块内的结论依次可见，局部索引可以复用。需要新种类的证据时，索引会扩展到完整的局部上下文。
-- 旧调用可以临时改为 `haveₛ? h := step_l E x y z a b`，已有的类型标注也可以保留。若只想简化证明项，可在 `obtain_dep` 的右端写 `fillₛ? f a b c`。两者只推荐能重新展开成原应用项且能缩短源码的写法。
+- 旧调用可以临时改为 `haveₛ? h := step_l E x y z a b`，已有的类型标注也可以保留。若只想简化证明项，可在解构的右端写 `fillₛ? f a b c`。两者只推荐能重新展开成原应用项且能缩短源码的写法。
 - 当前目标已经写明、还需组合多条引理时，使用 `balance`。`haveₛ` 不递归调用其他定理，也不留下待填的前提。
 
 [末模型中的三条初等映射](../SetTheory/Pmax/Condition/OrderRows.lean) 分别由三份过渡图证据确定。在 `co_strength_edge_factor_l` 的局部上下文中可以这样写。
@@ -295,6 +320,32 @@ haveₛ
   fm := diag.elementary via [if₀]
   hm := diag.elementary via [jh]
 ```
+
+### 局部启用短改写与化简
+
+导入 `Tactic.Core` 后，普通 `rw`、`simp` 和 `simpa` 保留 Lean 默认行为。用 `section` 限定启用范围。写在文件顶层则覆盖这个文件的后续证明，导入它的文件仍需自行选择。
+
+```lean
+import YesMetaZFC.Tactic.Core
+
+section
+open scoped YesMetaZFC.Tactic.Slim
+
+example {α : Type} (a b c : α) (p : a = b) (q : c = b) : a = c := by
+  rw [p, q]
+
+example {α : Type} (a b c : α) (p : a = b) (q : c = b) : a = c := by
+  simp only [q, p]
+
+example {α : Type} (P : α → Prop) (x y : α) (e : x = y) (h : P y) : P x := by
+  simpa only [e] using h
+
+end
+```
+
+- `rw` 按给定次序处理等式或等价。第一例的证明是 `p.trans q.symm`。涉及位置或出现次数的改写沿用 Lean 原有入口。
+- `simp only` 可以沿无冲突的有向等式链到达共同端点。一般化简继续使用 Lean 的规则表。`repeat rw [r]` 仅在 `r` 描述无条件、严格缩小的改写时批量处理，未覆盖的部分继续按原生规则执行。实例见 [弱回答树的语法](../SetTheory/LargeCardinal/Iteration/WeakAnswerTreeSyntax.lean)。
+- `simpa using h` 在目标和证据类型共享上下文、仅一个分量不同时，优先化简这个分量并搬运一次。仍有多个分量不一致时，两边共享本次化简的缓存。实例见 [有限序列的定义域](../Logic/FirstOrder/FormalSystem/Metatheory/ProofT/FiniteSequenceDomainSemantics.lean)。
 
 ### 从局部读法配平
 
@@ -336,7 +387,7 @@ end YesMetaZFC.SetTheory
 
 给 `chaseₛ` 写上 `as`，推出的结论就留在当前分支，原目标交给下一步。
 `chaseₛ [c] as h : P` 命名事实，`chaseₛ [c] as ⟨y, hy, e⟩ : ∃ y, Q y ∧ R y`
-按 `obtain_dep` 的模式解构见证。两种写法都可以省去方括号，推理仍需实际使用映射规律。
+按 `haveₛ⟨…⟩` 使用的元组模式解构见证。两种写法都可以省去方括号，推理仍需实际使用映射规律。
 
 若已知函数证据和输入点，`at` 可以从函数的全定义性读出存在式。沿用上一例的命名空间，
 取 `X Y Z : M.Domain`，依次取两个像点，再用交换条件得到复合边。
@@ -371,6 +422,31 @@ have same : ∀ u, Rd_entry_d (ρ.bound u).val (η.bound u).val j := by rowₛ
 ```
 
 这里的战术 `rowₛ` 与 `set_predicate` 内表示一行对象语言项的记号 `rowₛ[…]` 各有自己的语法位置。
+
+### 同一模型中的有限赋值换位
+
+`Slim.Exchange` 单独依赖 [Definitional.Project](../SetTheory/Definitional/Project.lean)。下面两个环境的前两列顺序相反，自由变量的解释相同。
+
+```lean
+import YesMetaZFC.Tactic.Slim.Exchange
+
+namespace YesMetaZFC.SetTheory
+open Definitional.Project
+open scoped YesMetaZFC.Tactic.Slim.Exchange
+
+example {M : Structure} (x y z : M.Domain)
+    (h : Formula.satisfies (⟨Fin.cases x (fun _ => y), fun _ => z⟩ : Env M 2)
+      (.mem (.bound 0) (.bound 1))) :
+    Formula.satisfies (⟨Fin.cases y (fun _ => x), fun _ => z⟩ : Env M 2)
+      (.mem (.bound 1) (.bound 0)) := by
+  simpa using h
+
+end YesMetaZFC.SetTheory
+```
+
+扩展由槽位的实际取值构造索引映射，逐列核对环境并检查重命名后的语法，再使用 `Formula.satisfies_rename`。只尝试已知宽度为 1 到 16 的环境。源端重复、找不到对应列或无法确认自由变量解释相同时，继续用已有的 `simpa`。`simpa only` 不启用这一步。与短化简一起使用时，写 `open scoped YesMetaZFC.Tactic.Slim YesMetaZFC.Tactic.Slim.Exchange`。
+
+[`Rf_small_d.index_l` 和 `Rf_small_d.of_index_l`](../Model/SetTheory/Source/CollectionBasis.lean) 展示了压栈赋值与显式三列之间的双向换位。模型发生变化时使用下一节的 `transferₛ`。
 
 ### 跨模型传输
 
@@ -477,7 +553,7 @@ constructor
 
 ## 导入层次
 
-`Core` 只依赖 Lean。`Tactic.Forward` 和 `Tactic.Balance` 共用 `Tactic.Flow.Index` 的局部事实索引。`Tactic.Balance` 导入 `Tactic.ObtainDep` 与 `Tactic.Flow`，使配平器可以直接复用分块构造。`Tactic.Transfer` 也只依赖元程序，模型层的 `ProjectBounded` 与一阶 `LevyAbsoluteness` 自动提供此语法。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。只用声明器的基础模块无需导入整套集合论。
+`Core` 只依赖 Lean。`Tactic.Forward` 直接调用 `Tactic.ObtainDep` 的消去器。`Tactic.Slim` 与其他基础战术一起编入 `ProofSearch`，可选的 `Tactic.Slim.Exchange` 留在集合论层。`Tactic.Forward` 和 `Tactic.Balance` 共用 `Tactic.Flow.Index` 的局部事实索引。`Tactic.Balance` 导入 `Tactic.ObtainDep` 与 `Tactic.Flow`，使配平器可以直接复用分块构造。`Tactic.Transfer` 也只依赖元程序，模型层的 `ProjectBounded` 与一阶 `LevyAbsoluteness` 自动提供此语法。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。只用声明器的基础模块无需导入整套集合论。
 
 [`Tactic.Chase`](Chase.lean) 汇合 `Tactic.Transfer` 和 `Tactic.Balance`，由集合函数层的 [FunctionSemantics](../Model/SetTheory/FunctionSemantics.lean) 引入。已有该依赖的数学模块直接使用 `chaseₛ`、`rowₛ`、`envₛ` 和 `transferₛ along`。只导入 `Tactic.Core` 时仍可单独使用配平与声明语法。追图引擎和传输器随 `ProofSearch` 原生编译，数学定理在各自模块中登记。
 

@@ -25,18 +25,18 @@ private theoremₛ mh_product_model_l {c X R} (src : Smem_d I c X R) (tr : M.Tra
     constructor
     · intro hx
       let y : L.Domain := ⟨x,tr p.val p.property x hx⟩
-      obtain_dep ⟨u,hu,v,hv,uv⟩ := (h y).mp ((mem y p).mpr hx)
+      haveₛ⟨u,hu,v,hv,uv⟩ := (h y).mp ((mem y p).mpr hx)
       exact ⟨u.val,(mem u a).mp hu,v.val,(mem v b).mp hv,(code y u v).mp uv⟩
     · rintro ⟨u,hu,v,hv,xuv⟩
       let s : L.Domain := ⟨u,tr a.val a.property u hu⟩
       let t : L.Domain := ⟨v,tr b.val b.property v hv⟩
-      obtain_dep ⟨y,yst⟩ := (kp_pair_l kp).total s t
+      haveₛ⟨y,yst⟩ := (kp_pair_l kp).total s t
       have eq := (I).unique ((code y s t).mp yst) xuv
       exact eq ▸ (mem y p).mp ((h y).mpr ⟨s,(mem s a).mpr hu,t,(mem t b).mpr hv,yst⟩)
   · intro h x
     constructor
     · intro hx
-      obtain_dep ⟨u,hu,v,hv,uv⟩ := (h x.val).mp ((mem x p).mp hx)
+      haveₛ⟨u,hu,v,hv,uv⟩ := (h x.val).mp ((mem x p).mp hx)
       let s : L.Domain := ⟨u,tr a.val a.property u hu⟩
       let t : L.Domain := ⟨v,tr b.val b.property v hv⟩
       exact ⟨s,(mem s a).mpr hu,t,(mem t b).mpr hv,(code x s t).mpr uv⟩

@@ -43,14 +43,14 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
-  obtain_dep ⟨d, S, d', S', hS, hS', emb⟩ := h.embedding
+  haveₛ⟨d, S, d', S', hS, hS', emb⟩ := h.embedding
   obtain ⟨ed, es⟩ := spred_unique_l I Z.1 hS hs
   obtain ⟨ed', es'⟩ := spred_unique_l I Z.1 hS' hs
   subst d
   subst S
   subst d'
   subst S'
-  obtain_dep ⟨T, β, L, ht, ob, hL, hull⟩ := h.hull
+  haveₛ⟨T, β, L, ht, ob, hL, hull⟩ := h.hull
   obtainₛ Q, mem := ⟪x ∈ C | rd_entry0_sat_l(x, x, j)⟫ via₀ k
   have fix {x} (hx : M.mem x Q) := ((mem x).mp hx).2
   have sub : M.MemberSubset Q C := fun x hx => ((mem x).mp hx).1
@@ -74,7 +74,7 @@ theoremₛ Ra_c1_d.self_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H j b}
     have h₀ := (pr_skw_read_l Z oa hC ob hL hs (fun _ _ => Iff.rfl) (ρ₀.push x')).mpr val
     have h₁ := (fillₛ emb.source via [pr_skw_closed_l, pr_skw_sigma1_l, image]).mp h₀
     have sk := ja_skw_l Z hw oa hC hs (fun _ _ => Iff.rfl) ρ₀ ha iw
-    obtain_dep ⟨z, _, unique⟩ := sk.2 ⟨x', sk.1 x' h₀⟩
+    haveₛ⟨z, _, unique⟩ := sk.2 ⟨x', sk.1 x' h₀⟩
     have eq : y = x := congrArg Subtype.val ((unique y' h₁).trans (unique x' h₀).symm)
     exact (mem x).mpr ⟨xC, eq ▸ xy⟩
   have hQ := hull.2.2 Q (fun x hx => ((ht x).mp hx).elim (low x) (fun e => e.symm ▸ pq)) fixed_closed
@@ -102,8 +102,8 @@ theoremₛ ja_empty_sound_l (Z) ..
     (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A) :
     ∃ ρ p j, Ra_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
-  obtain_dep ⟨ρ, p, hp, sub⟩ := ja_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
-  obtain_dep ⟨H, B, D, j, b, h⟩ := fillₛ hp.core_l via []
+  haveₛ⟨ρ, p, hp, sub⟩ := ja_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
+  haveₛ⟨H, B, D, j, b, h⟩ := hp.core_l via []
   have rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A ρ :=
     ⟨fun x hx => (empty x hx).elim,fun _ _ ⟨x,_,hx⟩ => (empty x hx).elim⟩
   obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := h.rel_sound_l Z hw oa hC hs hp.1.1.transitive rel (fun _ h => h) hp

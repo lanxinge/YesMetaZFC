@@ -43,22 +43,22 @@ theoremₛ lr_h_chain_l :
   have wc := lim.1.transitive μ mc ω wm
   have mw := ZF.h_ordinal_l I Z lim hh mc
   have tw := ZF.h_transitive_l I Z hh
-  obtain_dep ⟨c,S,model⟩ := spred_exists_l I Z ⟨μ,mw⟩ bw
-  obtain_dep ⟨u,E,G,T,D,K,g⟩ := ssk_exists_l I C hw c model.1.2.1
+  haveₛ⟨c,S,model⟩ := spred_exists_l I Z ⟨μ,mw⟩ bw
+  haveₛ⟨u,E,G,T,D,K,g⟩ := ssk_exists_l I C hw c model.1.2.1
   have tm := ZF.countable_product_l I Z hw (scode_countable_l I Z hw g.codes)
     (ZF.exists_inclusionInjection Z I (fun _ h => h)) g.labels
-  obtain_dep ⟨R,h⟩ := lr_approach_l C hw wm reg (lim.1.transitive μ mc) high hh aw small g.graph tm
-  obtain_dep ⟨L,club,correct⟩ := h.club_l C hw wm reg
+  haveₛ⟨R,h⟩ := lr_approach_l C hw wm reg (lim.1.transitive μ mc) high hh aw small g.graph tm
+  haveₛ⟨L,club,correct⟩ := h.club_l C hw wm reg
   refine ⟨T,K,R,L,h,club,fun i il => ?_⟩
   have im := club.1.1 i il
   obtain ⟨li,read⟩ := correct i il
-  obtain_dep ⟨H,part⟩ := h.prefix_l Z im
+  haveₛ⟨H,part⟩ := h.prefix_l Z im
   obtain ⟨trace,size,above⟩ := read H part
   have hw' := (h.small_l Z im part).1
   obtain ⟨ah,cl⟩ := h.closed_l Z im part li hw
-  obtain_dep ⟨d,Q,sub,elem⟩ := selem_of_skolem_l I Z hw model.1 g.codes hw'
+  haveₛ⟨d,Q,sub,elem⟩ := selem_of_skolem_l I Z hw model.1 g.codes hw'
     (g.point_mem_l I Z hw model.1 cl) (g.closed_l I hw' cl)
-  obtain_dep ⟨N,P,F,σ,tn,iso,emb,bij,inv,_⟩ := spred_selem_collapse_l Z hw tw model sub elem
+  haveₛ⟨N,P,F,σ,tn,iso,emb,bij,inv,_⟩ := spred_selem_collapse_l Z hw tw model sub elem
   have back : Lr_inverse_d k H N σ := ⟨tn,bij.1,bij.2,fun x y a b xa yb =>
     (iso.member a b x y ((inv a x).mp xa) ((inv b y).mp yb)).symm⟩
   haveₛ cn := spred_rud_closed_l via [Z, ra_h_closed_l C hw high hh wc B]

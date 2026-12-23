@@ -61,7 +61,7 @@ theoremₛ source_constant_l (K : M.Models KP) {X D x} (c : Rd_closed_d X)
   have read i y : Rd_entry_d i y f ↔ M.mem i D ∧ y = x := by
     constructor
     · rintro ⟨p, hp, hpf⟩
-      obtain_dep ⟨j, z, hj, hz, hp'⟩ := (hF p).mp hpf
+      haveₛ⟨j, z, hj, hz, hp'⟩ := (hF p).mp hpf
       chaseₛ
     · rintro ⟨hi, e⟩
       subst y
@@ -69,7 +69,7 @@ theoremₛ source_constant_l (K : M.Models KP) {X D x} (c : Rd_closed_d X)
       exact ⟨p, hp, (hF p).mpr ⟨i, x, hi, (sy x).mpr rfl, hp⟩⟩
   refine ⟨f, hf, ⟨?_, fun i hi => ⟨x, hx, (read i x).mpr ⟨hi, rfl⟩⟩, ?_⟩, read⟩
   · intro p hp
-    obtain_dep ⟨i, y, hi, hy, hpair⟩ := (hF p).mp hp
+    haveₛ⟨i, y, hi, hy, hpair⟩ := (hF p).mp hp
     balance via []
   · balance via []
 

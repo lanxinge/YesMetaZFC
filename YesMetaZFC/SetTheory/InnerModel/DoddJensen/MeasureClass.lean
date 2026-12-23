@@ -25,7 +25,7 @@ private theoremₛ Dj_total_d.ultra_l (h : Dj_total_d κ F U) :
   let u : N.Domain := ⟨U, h.2.1⟩
   have base := ja_model_zf_l Z F
   obtainₛ P, power := ⟪𝒫(d)⟫
-  obtain_dep ⟨a, Y, oa, lev, inside⟩ := ja_member_finite_l Z (F := F) (n := 3)
+  haveₛ⟨a, Y, oa, lev, inside⟩ := ja_member_finite_l Z (F := F) (n := 3)
     (Fin.cases κ (Fin.cases U (fun _ => P.val))) (Fin.cases h.1 (Fin.cases h.2.1 (fun _ => P.property)))
   have st := h.2.2 a Y oa lev (inside 0) (inside 1)
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) lev
@@ -37,10 +37,10 @@ private theoremₛ Dj_total_d.ultra_l (h : Dj_total_d κ F U) :
   · refine ⟨fun A au x xa => st.ultra.base.bounds A.val au x.val xa, st.ultra.base.top,
       fun A B au ab bd => st.ultra.upward A.val B.val au (sy bd) (sub bd) (sub ab), ?_⟩
     intro A B au bu
-    obtain_dep ⟨C, cu, ca, cb⟩ := fillₛ st.ultra.base.meet .. au bu
+    haveₛ⟨C, cu, ca, cb⟩ := st.ultra.base.meet .. au bu
     exact ⟨⟨C, u.property.transitive_l Z cu⟩, cu, fun x hx => ca x.val hx, fun x hx => cb x.val hx⟩
   · intro A au
-    obtain_dep ⟨x, xa⟩ := st.ultra.proper A.val au
+    haveₛ⟨x, xa⟩ := st.ultra.proper A.val au
     exact ⟨⟨x, A.property.transitive_l Z xa⟩, xa⟩
   · intro A B ad diff
     have bd : N.MemberSubset B d := fun x hx => ((diff x).mp hx).1
@@ -56,10 +56,10 @@ private theoremₛ Dj_total_d.complete_l (h) :
   intro μ mk f fn
   have ff : Fn0_d μ.val U f.val := fn0_of_function_l k
     (KP.kp_function_from_to_image_l l k Subtype.val ei (ja_full_l Z F) (fn0_function_l l fn))
-  obtain_dep ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 3)
+  haveₛ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 3)
     (Fin.cases κ (Fin.cases U (fun _ => f.val))) (Fin.cases h.1 (Fin.cases h.2.1 (fun _ => f.property)))
   have st := h.2.2 a X oa lx (hit 0) (hit 1)
-  obtain_dep ⟨B, bx, bu, read⟩ := st.complete_l Z (hit 1) (fun _ v => v) mk (hit 2) ff
+  haveₛ⟨B, bx, bu, read⟩ := st.complete_l Z (hit 1) (fun _ v => v) mk (hit 2) ff
   refine ⟨⟨B, a, X, oa, lx, bx⟩, bu, fun x => (read x.val).trans (and_congr_right fun _ => ?_)⟩
   transferₛ via (Subtype.val : N.Domain → M.Domain) using [ei, (ja_full_l Z F), Z.1, l.1] reading ed_all_sat_l
 
@@ -73,15 +73,15 @@ theoremₛ Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h) :
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
   obtainₛ w, wh := ⟪ωₛ[N]⟫
   have eq := KP.kp_omega_image_eq_l l k e ei (ja_full_l Z F) wh hw
-  obtain_dep ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 2)
+  haveₛ⟨a, X, oa, lx, hit⟩ := ja_member_finite_l Z (F := F) (n := 2)
     (Fin.cases κ (fun _ => U)) (by rowₛ [h.1, h.2.1])
   have st := h.2.2 a X oa lx (hit 0) (hit 1)
   have non : Ed_nonprincipal_d u := by
     intro x s sing su
     have xk := st.ultra.base.bounds s.val su x.val ((sing x).mpr rfl)
-    obtain_dep ⟨T, tu, tail⟩ := st.tails x.val xk
-    obtain_dep ⟨D, du, ds, dt⟩ := st.ultra.base.meet s.val T su tu
-    obtain_dep ⟨y, yd⟩ := st.ultra.proper D du
+    haveₛ⟨T, tu, tail⟩ := st.tails x.val xk
+    haveₛ⟨D, du, ds, dt⟩ := st.ultra.base.meet s.val T su tu
+    haveₛ⟨y, yd⟩ := st.ultra.proper D du
     let b : N.Domain := ⟨y, s.property.transitive_l Z (ds y yd)⟩
     have yx : y = x.val := congrArg e ((sing b).mp (ds y yd))
     exact KP.mem_irrefl_d k x.val (yx ▸ tail y (dt y yd))

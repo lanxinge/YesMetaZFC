@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureDiagram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度迭代阶段列的实际前缀
 
@@ -55,8 +56,8 @@ theoremₛ dj_prefix_exists_l (Z : M.Models ZF) (β L Q G K U : M.Domain) : ∃ 
 theoremₛ Dj_prefix_d.order_subset_l (k) {β L Q G K U l q g a u}
     (p : Dj_prefix_d β L Q G K U l q g a u) : M.MemberSubset l L := by
   intro r hr
-  obtain_dep ⟨i, j, ij⟩ := p.1 r hr
-  obtain_dep ⟨s, sj, hs⟩ := ((p.2.1 i j).mp ⟨r, ij, hr⟩).2.2
+  haveₛ⟨i, j, ij⟩ := p.1 r hr
+  haveₛ⟨s, sj, hs⟩ := ((p.2.1 i j).mp ⟨r, ij, hr⟩).2.2
   exact kpair_unique_l M k.1 sj ij ▸ hs
 
 theoremₛ Dj_prefix_d.map_l (k) {β L Q G K U l q g a u i j f}
@@ -68,7 +69,7 @@ theoremₛ Dj_prefix_d.map_l (k) {β L Q G K U l q g a u i j f}
     have ⟨hi, hj, _⟩ := (p.2.1 i j).mp ⟨r, ij, hr⟩
     balance via []
   · rintro ⟨hi, hj, r, ij, rf⟩
-    obtain_dep ⟨s, sj, hs⟩ := (p.2.1 i j).mpr ⟨hi, hj, r, ij, (hg r).mpr ⟨f, rf⟩⟩
+    haveₛ⟨s, sj, hs⟩ := (p.2.1 i j).mpr ⟨hi, hj, r, ij, (hg r).mpr ⟨f, rf⟩⟩
     exact ⟨r, ij, (p.2.2.2.1.2 r f).mpr ⟨kpair_unique_l M k.1 sj ij ▸ hs, rf⟩⟩
 
 theoremₛ Dj_prefix_d.unique_l (k) {β L Q G K U l q g a u l' q' g' a' u'}
@@ -87,8 +88,8 @@ theoremₛ Dj_prefix_d.factor_l (k) {β γ L Q G K U l q g a u l' q' g' a' u'}
     (p'.2.1 i j).trans (and_congr_right fun hi => and_congr_right fun hj =>
       ((p.2.1 i j).trans ((and_iff_right (sub i hi)).trans (and_iff_right (sub j hj)))).symm)
   have incl r (hr : M.mem r l') : M.mem r l := by
-    obtain_dep ⟨i, j, pair⟩ := p'.1 r hr
-    obtain_dep ⟨s, tag, hs⟩ := ((order i j).mp ⟨r, pair, hr⟩).2.2
+    haveₛ⟨i, j, pair⟩ := p'.1 r hr
+    haveₛ⟨s, tag, hs⟩ := ((order i j).mp ⟨r, pair, hr⟩).2.2
     exact kpair_unique_l M k.1 tag pair ▸ hs
   have restrict {T S R b d : M.Domain} (a : Dj_restr_d T b S) (a' : Dj_restr_d T d R)
       (lt : M.MemberSubset d b) : Dj_restr_d S d R :=
@@ -110,7 +111,7 @@ theoremₛ Dj_prefix_d.rel_diagram_l (k) {α β L Q G K U l q g a u}
       · rcases h.order.forward j i g with rfl | ji
         · balance via []
         · exact (KP.mem_irrefl_d k _ ((h.order.ordinal.mem hi).transitive j ji i ij)).elim
-  obtain_dep ⟨l₀, order, lin, _⟩ := it_linear_order_l k ob
+  haveₛ⟨l₀, order, lin, _⟩ := it_linear_order_l k ob
   have eq : l₀ = l := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) k.1 order.relation p.1 fun i j =>
     (lin i j).trans ((p.2.1 i j).trans (and_congr_right fun hi => and_congr_right fun hj =>
       ⟨h.order.forward i j, by balance [later, sub]⟩)).symm

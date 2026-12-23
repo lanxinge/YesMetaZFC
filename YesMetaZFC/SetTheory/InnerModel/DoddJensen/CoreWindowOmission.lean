@@ -43,34 +43,33 @@ theoremₛ Dj_window_hit_d.exclude_l {a E}
   have im := dj_core_inner_l Z ω
   have tv : M.TransitiveSet V.val := image_transitive_l e im.full w.trans
   have dst := image_smem_l e im.inj im.full l k w.model
-  obtain_dep ⟨L,fn⟩ := desc.2.1
-  obtain_dep ⟨U,u,R,sub,elem,small,vu,tu,pu,cut,gu,rh⟩ :=
-    (fillₛ hit.union_l via [ov.transitive, (hd.2 _ ov).mp vd])
-  obtain_dep ⟨N,p,j,c,Q,tr,iso,bij,inv,src,map⟩ := selem_collapse_l Z hw tv dst sub elem
+  haveₛ⟨L,fn⟩ := desc.2.1
+  haveₛ⟨U,u,R,sub,elem,small,vu,tu,pu,cut,gu,rh⟩ := hit.union_l via [ov.transitive, (hd.2 _ ov).mp vd]
+  haveₛ⟨N,p,j,c,Q,tr,iso,bij,inv,src,map⟩ := selem_collapse_l Z hw tv dst sub elem
   have mem x y a b (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) : M.mem x y ↔ M.mem a b :=
     (iso.member a b x y ((inv a x).mp xa) ((inv b y).mp yb)).symm
-  obtain_dep ⟨_,fixed⟩ := mem_embedding_fixed_l Z tr bij.1 mem ok.transitive
+  haveₛ⟨_,fixed⟩ := mem_embedding_fixed_l Z tr bij.1 mem ok.transitive
     (fun x xk => (bij.2 x ((cut x).mp xk).1).imp fun _ h => h.2)
-  obtain_dep ⟨k',kn,move⟩ := bij.2 v.val vu
+  haveₛ⟨k',kn,move⟩ := bij.2 v.val vu
   have eq : k' = κ := by
     apply Z.1.eq_of_same_members
     intro x
     constructor
     · intro xk
-      obtain_dep ⟨y,yu,xy⟩ := bij.1.1.2.2 x (tr k' kn x xk)
+      haveₛ⟨y,yu,xy⟩ := bij.1.1.2.2 x (tr k' kn x xk)
       have yk := (cut y).mpr ⟨yu,(mem _ _ _ _ xy move).mp xk⟩
       chaseₛ
     · intro xk
       balance [mem]
   subst k'
-  obtain_dep ⟨a',_,at'⟩ := bij.2 t.val tu
-  obtain_dep ⟨P',_,pp⟩ := bij.2 P.val pu
-  obtain_dep ⟨_,index⟩ := small
+  haveₛ⟨a',_,at'⟩ := bij.2 t.val tu
+  haveₛ⟨P',_,pp⟩ := bij.2 P.val pu
+  haveₛ⟨_,index⟩ := small
   apply w.exclude_l C hw left right fix (hd.1.transitive _ vd) lower bv desc rows hd src map tr
     (ZF.exists_compositionInjection Z I bij.1 index) move wk at' pp
     (fun i f edge => (bij.2 f (gu i f edge)).imp fun _ h => h.2)
   intro R'₀ S' rs relation
-  obtain_dep ⟨R',rq⟩ := rh S' (bij.1.1.output_mem_of_pairMember rs) relation
+  haveₛ⟨R',rq⟩ := rh S' (bij.1.1.output_mem_of_pairMember rs) relation
   have j' : Dj_embedding_d k ω N V.val j := ⟨tr,tv,c,Q,d.val,S.val,src,dst,map⟩
   have eq := Z.1.eq_of_same_members R'₀ R' (fun x => (j'.matrix_l Z hw move fixed rs relation x).trans
     (h.matrix_l Z hw kv point rq relation x).symm)

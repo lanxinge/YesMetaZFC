@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Universal
 import YesMetaZFC.Logic.Arithmetic.Recursive.Sets
 import YesMetaZFC.Logic.Arithmetic.BinaryWord
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Diagonal
 /-! # 递归集合的对角限制
@@ -57,7 +58,7 @@ private theoremₛ accepts_m (c : code_m) (e) :
     have h := Universal.sound_m (snd_l s) c (pair_l e (fst_l s)) (by omega)
     exact ⟨fst_l s, by omega⟩
   · rintro ⟨t, ht⟩
-    obtain_dep ⟨k, hk⟩ := Universal.complete_m c (pair_l e t)
+    haveₛ⟨k, hk⟩ := Universal.complete_m c (pair_l e t)
     exact ⟨pair_l t k, by simp only [observe_l, fst_pair_l, snd_pair_l, hk k (Nat.le_refl _), ht]⟩
 
 private theoremₛ forced_m {e s v} (h : event_l e s = v) (ok : ∀ i, event_l e i = 0 ∨ event_l e i = v) :
@@ -74,7 +75,7 @@ private theoremₛ forced_m {e s v} (h : event_l e s = v) (ok : ∀ i, event_l e
 /-- 每个递归集合都有一个坐标，树在这个坐标强制与该集合相反的方向。 -/
 theoremₛ diagonal_m {P} (hp : RecSet_d P) :
     ∃ e d, (P e ∧ verdict_l e d = 1) ∨ (¬ P e ∧ verdict_l e d = 2) := by
-  obtain_dep ⟨⟨p, h₀, ep⟩, q, h₁, eq⟩ := hp
+  haveₛ⟨⟨p, h₀, ep⟩, q, h₁, eq⟩ := hp
   obtain ⟨u, rfl⟩ := PrimitiveRecursive.complete_m h₀
   obtain ⟨v, rfl⟩ := PrimitiveRecursive.complete_m h₁
   let e := pair_l (Universal.index_l u) (Universal.index_l v)
@@ -83,12 +84,12 @@ theoremₛ diagonal_m {P} (hp : RecSet_d P) :
   have neg : (¬ P e) ↔ ∃ s, observe_l (snd_l e) e s = 2 := by
     simpa only [e, snd_pair_l] using (eq e).trans (accepts_m v e).symm
   by_cases h : P e
-  · obtain_dep ⟨s, hs⟩ := pos.mp h
+  · haveₛ⟨s, hs⟩ := pos.mp h
     have no (i : Nat) : observe_l (snd_l e) e i ≠ 2 := fun k => neg.mpr ⟨i, k⟩ h
     refine ⟨e, s+1, Or.inl ⟨h, forced_m (by simp [event_l, hs]) ?_⟩⟩
     intro i
     by_cases k : observe_l (fst_l e) e i = 2 <;> simp [event_l, k, no]
-  · obtain_dep ⟨s, hs⟩ := neg.mp h
+  · haveₛ⟨s, hs⟩ := neg.mp h
     have no (i : Nat) : observe_l (fst_l e) e i ≠ 2 := fun k => h (pos.mpr ⟨i, k⟩)
     refine ⟨e, s+1, Or.inr ⟨h, forced_m (by simp [event_l, hs, no]) ?_⟩⟩
     intro i
@@ -104,7 +105,7 @@ theoremₛ side_ce_m (b) : Ce_d (side_d b) := by
 
 theoremₛ sides_disjoint_m {e} (h : side_d true e) : ¬ side_d false e := by
   rintro ⟨k, hk⟩
-  obtain_dep ⟨j, hj⟩ := h
+  haveₛ⟨j, hj⟩ := h
   change verdict_l e k = 1 at hk
   change verdict_l e j = 2 at hj
   rcases Nat.le_total j k with le | le
@@ -113,7 +114,7 @@ theoremₛ sides_disjoint_m {e} (h : side_d true e) : ¬ side_d false e := by
 
 theoremₛ no_separator_m {P} (hp)
     (yes : ∀ e, side_d true e → P e) (no : ∀ e, side_d false e → ¬ P e) : False := by
-  obtain_dep ⟨e, k, ⟨p, h⟩ | ⟨p, h⟩⟩ := diagonal_m hp
+  haveₛ⟨e, k, ⟨p, h⟩ | ⟨p, h⟩⟩ := diagonal_m hp
   · exact no e ⟨k, h⟩ p
   · exact p (yes e ⟨k, h⟩)
 
@@ -202,7 +203,7 @@ theoremₛ path_iff_separator_m (f) :
 
 theoremₛ no_rec_path_m {P} (hp : RecSet_d P) {f}
     (hf : ∀ i, P i ↔ f i = true) (path : ∀ n, tree_d (word_l f n)) : False := by
-  obtain_dep ⟨yes, no⟩ := (path_iff_separator_m f).mp path
+  haveₛ⟨yes, no⟩ := (path_iff_separator_m f).mp path
   exact no_separator_m hp (fun i h => (hf i).mpr (yes i h)) (fun i h p => by
     have eq := (hf i).mp p
     rw [no i h] at eq

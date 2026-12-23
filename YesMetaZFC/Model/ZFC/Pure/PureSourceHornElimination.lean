@@ -17,9 +17,9 @@ theoremₛ rule_cases_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       (∀ i, mem 𝒩 (values i) (suc 𝒩 (exprValue 𝒩 values rule.head))) ∧
       (∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2)) ∧
       ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise) := by
-  obtain_dep ⟨trace, hTrace, hRoot, hClosed⟩ := hg
-  obtain_dep ⟨rule, hRule, hStep⟩ := (step_satisfies rules root trace).mp (hClosed root hRoot)
-  obtain_dep ⟨values, hBounds, hHead, hGuards, hPremises⟩ := (rule_satisfies rule root trace).mp hStep
+  haveₛ⟨trace, hTrace, hRoot, hClosed⟩ := hg
+  haveₛ⟨rule, hRule, hStep⟩ := (step_satisfies rules root trace).mp (hClosed root hRoot)
+  haveₛ⟨values, hBounds, hHead, hGuards, hPremises⟩ := (rule_satisfies rule root trace).mp hStep
   exact_pack ⟨rule, hRule, values, (fun i => member_natural h𝒩 ((omega_closed h𝒩).2 root hr) (hBounds i)),
     hHead, (fun i => hHead ▸ hBounds i), hGuards, fun premise hp => ⟨trace, hTrace, hPremises premise hp, hClosed⟩⟩
 

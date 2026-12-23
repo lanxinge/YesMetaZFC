@@ -82,16 +82,16 @@ theoremₛ ol_force_truth_l {B R z} (O : Cond_order_d M B R z) (hZF)
   let η : Env (extension_l M hZF B R z G) 3 := ⟨fun i => j ([a, α, ω].get i), fun _ => j a⟩
   constructor
   · rintro ⟨p, hp, h⟩
-    obtain_dep ⟨ρ, hρ, _⟩ := check_env_l hZF (hG.proper p hp).1 (fun i => [a, α, ω].get i)
+    haveₛ⟨ρ, hρ, _⟩ := check_env_l hZF (hG.proper p hp).1 (fun i => [a, α, ω].get i)
     have read := check_map_change_l O hZF hG hb hp j hj
     exact (forcing_closed_truth_l hZF O hG φ hc ρ η (fun i => read _ _ (hρ i))).mp
       ⟨p, hp, (ol_force_env_l hZF φ hc ρ hρ).mp h⟩
   · intro h
-    obtain_dep ⟨ρ, hρ, hn⟩ := check_env_l hZF (hG.proper b hb).1 (fun i => [a, α, ω].get i)
-    obtain_dep ⟨p, hp, hφ⟩ := (forcing_closed_truth_l hZF O hG φ hc ρ η (fun i => hj _ _ (hρ i))).mpr h
-    obtain_dep ⟨q, hq, hqp, hqb⟩ := hG.directed p b hp hb
+    haveₛ⟨ρ, hρ, hn⟩ := check_env_l hZF (hG.proper b hb).1 (fun i => [a, α, ω].get i)
+    haveₛ⟨p, hp, hφ⟩ := (forcing_closed_truth_l hZF O hG φ hc ρ η (fun i => hj _ _ (hρ i))).mpr h
+    haveₛ⟨q, hq, hqp, hqb⟩ := hG.directed p b hp hb
     have hq' := hG.proper q hq
-    obtain_dep ⟨τ, hτ, _⟩ := check_env_l hZF hq'.1 (fun i => [a, α, ω].get i)
+    haveₛ⟨τ, hτ, _⟩ := check_env_l hZF hq'.1 (fun i => [a, α, ω].get i)
     have v := (forces_regular_l O hZF φ ρ hn).1 p q (hG.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ hφ
     have hτφ := (check_forces_bases_l O hZF φ hc _ ρ τ (hG.proper b hb).1 hq'.1 hρ hτ
       ⟨hq'.1, hq'.2, hqb⟩ (O.refl q hq'.1)).mp v

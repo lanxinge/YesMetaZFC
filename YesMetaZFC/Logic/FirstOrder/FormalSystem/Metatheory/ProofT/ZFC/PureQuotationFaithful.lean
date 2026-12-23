@@ -21,17 +21,21 @@ private theoremₛ variable_injective_m {S : Type} {context : List S} {s : S}
     | here => exact Nat.noConfusion h
     | there b => balance [congrArg, ih, Nat.succ.inj]
 
+private theorem variable_node_inj {k i j : Nat}
+    (h : Tree.node k [leaf i] = .node k [leaf j]) : i = j := by
+  simpa [leaf] using h
+
 theoremₛ termTree_injective_m {bound free} :
     {s : _root_.YesMetaZFC.SetTheory.SetSort} → (a b : Term ℒ bound free s) →
       termTree_m a = termTree_m b → a = b
   | _, .app f _, _, _ => nomatch f
   | _, _, .app f _, _ => nomatch f
   | _, .bvar a, .bvar b, h => congrArg Term.bvar
-      (variable_injective_m a b (by simpa [termTree_m, leaf] using h))
+      (variable_injective_m a b (variable_node_inj h))
   | _, .fvar a, .fvar b, h => congrArg Term.fvar
-      (variable_injective_m a b (by simpa [termTree_m, leaf] using h))
-  | _, .bvar _, .fvar _, h => by simp [termTree_m] at h
-  | _, .fvar _, .bvar _, h => by simp [termTree_m] at h
+      (variable_injective_m a b (variable_node_inj h))
+  | _, .bvar _, .fvar _, h => by cases (Tree.node.inj h).1
+  | _, .fvar _, .bvar _, h => by cases (Tree.node.inj h).1
 
 theoremₛ argumentsTree_injective_m {bound free sorts : SortContext ℒ}
     (a b : Arguments ℒ bound free sorts) (h : argumentsTree_m a = argumentsTree_m b) : a = b := by
@@ -42,7 +46,6 @@ theoremₛ argumentsTree_injective_m {bound free sorts : SortContext ℒ}
     | cons b tail =>
       have h := List.cons.inj h
       rw [termTree_injective_m a b h.1, ih tail h.2]
-
 
 theoremₛ tree_injective_m {bound free} (p other : Formula ℒ bound free)
     (h : tree_m p = tree_m other) : p = other := by
@@ -94,12 +97,8 @@ theoremₛ term_source_m {bound free} :
     {s : _root_.YesMetaZFC.SetTheory.SetSort} →
     (t : Term ℒ (pureContext_m bound) (pureContext_m free) s) →
       SyntaxEncode.term (term_m t) = termTree_m t
-  | _, .bvar v => by
-    simp only [term_m, SyntaxEncode.term_bvar, termTree_m]
-    rw [variable_index_m]
-  | _, .fvar v => by
-    simp only [term_m, SyntaxEncode.term_fvar, termTree_m]
-    rw [variable_index_m]
+  | _, .bvar v => congrArg (fun i => Tree.node 0 [leaf i]) (variable_index_m v)
+  | _, .fvar v => congrArg (fun i => Tree.node 1 [leaf i]) (variable_index_m v)
   | _, .app f _ => nomatch f
 
 /-- 结构嵌入没有翻译见证；纯公式编码逐节点等于原完整 AST 编码的相应子语言。 -/

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Ground.NameComparison
 import YesMetaZFC.Model.Forcing.Ground.Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一滤子下弱名称的实际求值保持 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -16,7 +17,7 @@ include kp ext wf wn ei full
 theoremₛ weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u}}
     (val : Val_d M B (G ∘ e) t x) : Val_d N (e B) G (e t) x := by
   have lift {t : M.Domain} (h : Name_d M B t) : Name_d N (e B) (e t) := by
-    obtain_dep ⟨S,tS,hS⟩ := h
+    haveₛ⟨S,tS,hS⟩ := h
     exact ⟨e S,(full S (e t)).mpr ⟨t,tS,rfl⟩,by balance [Iff.mp, image_supp_l]⟩
   have step (t : M.Domain) (acc : Acc (Relation.TransGen M.mem) t) :
       ∀ x : SG_set.{u}, Val_d M B (G ∘ e) t x → Val_d N (e B) G (e t) x := by
@@ -24,23 +25,23 @@ theoremₛ weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set
     | intro t _ ih =>
       intro x tx
       have nt : Name_d M B t := tx.elim fun _ h => h.1.1
-      obtain_dep ⟨y,ty,_⟩ := val_exists_unique_l N wn (ground_setlike_l N) (e B) G (lift nt)
+      haveₛ⟨y,ty,_⟩ := val_exists_unique_l N wn (ground_setlike_l N) (e B) G (lift nt)
       have entry s p := image_entry_iff_l e ei full (KP.exists_pair kp) ext s p t
       have eq : y = x := by
         apply SG_set.ext
         intro z
         constructor
         · intro hz
-          obtain_dep ⟨s,p,sp,hp,sz⟩ := (val_mem_l N ty).mp hz
+          haveₛ⟨s,p,sp,hp,sz⟩ := (val_mem_l N ty).mp hz
           have rows q (hq : M.mem q t) : ∃ s p, KPair_d M q s p := by
-            obtain_dep ⟨S,tS,hS⟩ := nt
+            haveₛ⟨S,tS,hS⟩ := nt
             balance via [hS t tS q hq]
-          obtain_dep ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e full rows s p).mp sp
-          obtain_dep ⟨w,sw,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ e) (name_entry_l M nt hsp).1
+          haveₛ⟨s,p,hsp,rfl,rfl⟩ := (image_entries_l e full rows s p).mp sp
+          haveₛ⟨w,sw,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ e) (name_entry_l M nt hsp).1
           have a := ih s (entry_descent_l M hsp) w sw
           exact val_unique_l a sz ▸ (val_mem_l M tx).mpr ⟨s,p,hsp,hp,sw⟩
         · intro hz
-          obtain_dep ⟨s,p,sp,hp,sz⟩ := (val_mem_l M tx).mp hz
+          haveₛ⟨s,p,sp,hp,sz⟩ := (val_mem_l M tx).mp hz
           exact (val_mem_l N ty).mpr ⟨e s,e p,(entry s p).mp sp,hp,ih s (entry_descent_l M sp) z sz⟩
       exact eq ▸ ty
   balance [step, (wf.apply t).transGen]

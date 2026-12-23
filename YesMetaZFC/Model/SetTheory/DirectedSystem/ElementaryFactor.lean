@@ -26,8 +26,8 @@ theoremₛ di_factor_elementary_l {ω J L A p T R q c C V d Y W f}
   have fiber x y i u v (hx : Rd_entry_d x i p) (hy : Rd_entry_d y i p)
       (hxu : Rd_entry_d x u f) (hyv : Rd_entry_d y v f) :
       (x = y ↔ u = v) ∧ (Rd_entry_d x y R ↔ Rd_entry_d u v W) := by
-    obtain_dep ⟨e, X, S, stage⟩ := di_stage_exists_l hZF h hx
-    obtain_dep ⟨k, hk, spec⟩ := cone i e X S stage
+    haveₛ⟨e, X, S, stage⟩ := di_stage_exists_l hZF h hx
+    haveₛ⟨k, hk, spec⟩ := cone i e X S stage
     have hxX := (stage.2.1 x).mpr ⟨(h.index.bound_l hx).1, hx⟩
     have hyX := (stage.2.1 y).mpr ⟨(h.index.bound_l hy).1, hy⟩
     have hxk := (spec x u).mpr ⟨hxX, hxu⟩
@@ -35,20 +35,20 @@ theoremₛ di_factor_elementary_l {ω J L A p T R q c C V d Y W f}
     exact ⟨⟨fun e => hk.1.1.1.2 y u v (e ▸ hxk) hyk, fun e => hk.1.2 x y v (e ▸ hxk) hyk⟩,
       (⟨fun hr => (stage.2.2 x y).mpr ⟨hxX, hyX, hr⟩, fun hr => ((stage.2.2 x y).mp hr).2.2⟩ :
         Rd_entry_d x y R ↔ Rd_entry_d x y S).trans (hk.relation_l I hZF hω stage.1 target hxk hyk)⟩
-  obtain_dep ⟨g, hg, law, _, unique⟩ := fillₛ di_factor_embedding_l via []
+  haveₛ⟨g, hg, law, _, unique⟩ := di_factor_embedding_l via []
   obtainₛ Z from scode_exists_l I hZF hω
   letₛ E := ⟪ω ⟶ C⟫ using I
   letₛ K := ⟪ω ⟶ Y⟫ using I
   refine ⟨g, ⟨hg, Z, hZ, fun z u v hz hu hv huv => ?_⟩, law, unique⟩
-  obtain_dep ⟨n, F, r, code⟩ := (hZ z).mp hz
-  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
+  haveₛ⟨n, F, r, code⟩ := (hZ z).mp hz
+  haveₛ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
   have bω := hω.transitive (ZF.modelsKP hZF) b hb
-  obtain_dep ⟨i, e, X, S, a, stage, ha, cover⟩ := fillₛ di_finite_cover_l via [fn0_of_function_l (ZF.modelsKP hZF) hu]
-  obtain_dep ⟨s, hs, ss⟩ := fillₛ di_elementary_limit_l via []
-  obtain_dep ⟨t, ht, ts⟩ := cone i e X S stage
+  haveₛ⟨i, e, X, S, a, stage, ha, cover⟩ := di_finite_cover_l via [fn0_of_function_l (ZF.modelsKP hZF) hu]
+  haveₛ⟨s, hs, ss⟩ := di_elementary_limit_l via []
+  haveₛ⟨t, ht, ts⟩ := cone i e X S stage
   have haω := fn0_function_l (ZF.modelsKP hZF) ha
-  obtain_dep ⟨u₀, hu₀, aus⟩ := smap_assign_exists_l I hZF hs.1.1 haω
-  obtain_dep ⟨v₀, hv₀, avt⟩ := smap_assign_exists_l I hZF ht.1.1 haω
+  haveₛ⟨u₀, hu₀, aus⟩ := smap_assign_exists_l I hZF hs.1.1 haω
+  haveₛ⟨v₀, hv₀, avt⟩ := smap_assign_exists_l I hZF ht.1.1 haω
   have agree {D f g : M.Domain} (hf : M.IsSetFunctionFromTo I f ω D) (hg : M.IsSetFunctionFromTo I g ω D)
       (forward : ∀ i x, M.mem i b → Rd_entry_d i x f → Rd_entry_d i x g) : Senv_agree_d I b f g := by
     intro i x hi

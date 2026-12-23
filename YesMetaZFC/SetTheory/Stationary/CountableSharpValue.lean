@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Names.ActualValuation
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一个实际泛型在任意满成员背景中的规范名字取值 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -37,24 +38,24 @@ private theoremₛ cs_atom_table_l (z : M.Models ZF) (k : Bool) (B R b S : M.Dom
     ∃ s t, KPair_d(a, s, t) ∧ ∀ p, p ∈ d ↔ p ∈ B ∧ cs_atom_d[k] (B, R, b, p, s, t)⟫ using I
   case total =>
     intro a ha
-    obtain_dep ⟨s,_,t,_,st⟩ := (prod a).mp ha
+    haveₛ⟨s,_,t,_,st⟩ := (prod a).mp ha
     let ψ : UnarySchema 5 := { code := closedₛ cs_atom_m k (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) (.bound 5) }
     let ρ : Env M 5 := ⟨fun i => [B,R,b,s,t].get i,fun _ => B⟩
-    obtain_dep ⟨d,sep⟩ := ZF.separation_exists_d z ψ ρ B
+    haveₛ⟨d,sep⟩ := ZF.separation_exists_d z ψ ρ B
     exact ⟨d,⟨s,t,st,fun p => (sep p).trans (and_congr_right fun _ => readₛ read ..)⟩⟩
   case unique =>
     intro a _ d u hd hu
-    obtain_dep ⟨s,t,st,hs⟩ := hd
-    obtain_dep ⟨s',t',st',ht⟩ := hu
+    haveₛ⟨s,t,st,hs⟩ := hd
+    haveₛ⟨s',t',st',ht⟩ := hu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M st' st
     exact z.1.eq_of_same_members d u fun p => (hs p).trans (ht p).symm
   case bound =>
     intro a d _ h
-    obtain_dep ⟨_,_,_,read⟩ := h
+    haveₛ⟨_,_,_,read⟩ := h
     exact (pow d).mpr fun p hp => ((read p).mp hp).1
   refine_pack ⟨J,D,T,prod,by balance [fn0_of_function_l] ,?_⟩
   intro a d ad s t st
-  obtain_dep ⟨s',t',st',read⟩ := ((law a d).mp ad).2
+  haveₛ⟨s',t',st',read⟩ := ((law a d).mp ad).2
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M st' st
   exact read
 
@@ -67,8 +68,8 @@ private theoremₛ cs_accepted_atoms_l (z) (zE : E.Models ZF)
       ∀ {s t : M.Domain} {x y : (extension_l M z B R b G).Domain}, M.mem s S → M.mem t S →
         Qval_d M B R b G s x → Qval_d M B R b G t y →
           (Rd_entry_d (e s) (e t) V ↔ if k then x = y else (extension_l M z B R b G).mem x y) := by
-  obtain_dep ⟨J,D,T,prod,fn,read⟩ := cs_atom_table_l z k B R b S
-  obtain_dep ⟨V,_,law⟩ := fe_selected_relation_l zE (e S) H (e T)
+  haveₛ⟨J,D,T,prod,fn,read⟩ := cs_atom_table_l z k B R b S
+  haveₛ⟨V,_,law⟩ := fe_selected_relation_l zE (e S) H (e T)
   have eM {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ent := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   refine ⟨V,fun x y v => ⟨((law x y).mp v).1,((law x y).mp v).2.1⟩,?_⟩
@@ -76,12 +77,12 @@ private theoremₛ cs_accepted_atoms_l (z) (zE : E.Models ZF)
   have eq : Fe_selected_d H (e T) (e s) (e t) ↔ ∃ p, G p ∧ cs_atom_d k B R b p s t := by
     constructor
     · rintro ⟨a,d,p,code,ad,hp,pd⟩
-      obtain_dep ⟨a,d,ad₀,rfl,rfl⟩ := (image_entries_l e ef (fn0_function_l (ZF.modelsKP z) fn).1.1 a d).mp ad
+      haveₛ⟨a,d,ad₀,rfl,rfl⟩ := (image_entries_l e ef (fn0_function_l (ZF.modelsKP z) fn).1.1 a d).mp ad
       obtain ⟨p,pg,rfl⟩ := (hits p).mp hp
       have code₀ := (image_kpair_iff_l (ZF.modelsKP z) zE.1 e ei ef).mpr code
       exact ⟨p,pg,((read a d ad₀ s t code₀ p).mp (eM.mp pd)).2⟩
     · rintro ⟨p,pg,pp⟩
-      obtain_dep ⟨a,pair⟩ := (kp_pair_l (ZF.modelsKP z)).total s t
+      haveₛ⟨a,pair⟩ := (kp_pair_l (ZF.modelsKP z)).total s t
       chaseₛ [fn, ((prod a).mpr ⟨s,hs,t,ht,pair⟩)] at a as ⟨d,_,ad⟩
       exact_pack ⟨e a,e d,e p,image_kpair_l e ef pair,(ent _ _ _).mp ad,(hits _).mpr ⟨p,pg,rfl⟩,
         eM.mpr ((read a d ad s t pair p).mpr ⟨(gen.proper p pg).1,pp⟩)⟩
@@ -106,27 +107,27 @@ private theoremₛ cs_present_l (z zE)
   have em {x y} : E.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei ef
   have ent := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have val (s : M.Domain) (hs : M.mem s S) : ∃ x, Qval_d M B R b G s x := name_value_l ⟨S,hs,supp⟩
-  obtain_dep ⟨A,aq,eq⟩ := cs_accepted_atoms_l z zE (S := S) O g e ei ef hits true
-  obtain_dep ⟨D,_,md⟩ := cs_accepted_atoms_l z zE (S := S) O g e ei ef hits false
+  haveₛ⟨A,aq,eq⟩ := cs_accepted_atoms_l z zE (S := S) O g e ei ef hits true
+  haveₛ⟨D,_,md⟩ := cs_accepted_atoms_l z zE (S := S) O g e ei ef hits false
   have generate {x : E.Domain} (hx : E.mem x (e S)) : ∃ s, M.mem s S ∧ e s = x ∧ ∃ y, Qval_d M B R b G s y := by
     obtain ⟨s,hs,rfl⟩ := (ef S x).mp hx
     exact ⟨s,hs,rfl,val s hs⟩
   have equiv : Qt_equiv_d (e S) A := by
     constructor
     · intro a ha
-      obtain_dep ⟨s,hs,rfl,x,sx⟩ := generate ha
+      haveₛ⟨s,hs,rfl,x,sx⟩ := generate ha
       exact (eq hs hs sx sx).mpr rfl
     · intro a b ab
-      obtain_dep ⟨s,hs,rfl,x,sx⟩ := generate (aq a b ab).1
-      obtain_dep ⟨t,ht,rfl,y,ty⟩ := generate (aq (e s) b ab).2
+      haveₛ⟨s,hs,rfl,x,sx⟩ := generate (aq a b ab).1
+      haveₛ⟨t,ht,rfl,y,ty⟩ := generate (aq (e s) b ab).2
       exact (eq ht hs ty sx).mpr ((eq hs ht sx ty).mp ab).symm
     · intro a b c ab bc
-      obtain_dep ⟨s,hs,rfl,x,sx⟩ := generate (aq a b ab).1
-      obtain_dep ⟨t,ht,rfl,y,ty⟩ := generate (aq (e s) b ab).2
-      obtain_dep ⟨u,hu,rfl,w,uw⟩ := generate (aq (e t) c bc).2
+      haveₛ⟨s,hs,rfl,x,sx⟩ := generate (aq a b ab).1
+      haveₛ⟨t,ht,rfl,y,ty⟩ := generate (aq (e s) b ab).2
+      haveₛ⟨u,hu,rfl,w,uw⟩ := generate (aq (e t) c bc).2
       exact (eq hs hu sx uw).mpr (((eq hs ht sx ty).mp ab).trans ((eq ht hu ty uw).mp bc))
-  obtain_dep ⟨q,C,qt⟩ := qt_map_exists_l zE (e S) A
-  obtain_dep ⟨L,_,law⟩ := fe_quotient_relation_l zE q C D
+  haveₛ⟨q,C,qt⟩ := qt_map_exists_l zE (e S) A
+  haveₛ⟨L,_,law⟩ := fe_quotient_relation_l zE q C D
   have ker {s t x y a d} (sx : Qval_d M B R b G s x) (ty : Qval_d M B R b G t y)
       (sa : Rd_entry_d (e s) a q) (td : Rd_entry_d (e t) d q) : a = d ↔ x = y :=
     (qt.kernel_l zE.1 equiv sa td).trans
@@ -136,8 +137,8 @@ private theoremₛ cs_present_l (z zE)
     rw [law,and_iff_right (qt.function.bound_l sa).2,and_iff_right (qt.function.bound_l td).2]
     constructor
     · rintro ⟨c,f,ca,fd,cf⟩
-      obtain_dep ⟨u,hu,rfl,w,uw⟩ := generate (qt.function.bound_l ca).1
-      obtain_dep ⟨v,hv,rfl,w',vw⟩ := generate (qt.function.bound_l fd).1
+      haveₛ⟨u,hu,rfl,w,uw⟩ := generate (qt.function.bound_l ca).1
+      haveₛ⟨v,hv,rfl,w',vw⟩ := generate (qt.function.bound_l fd).1
       exact ((ker uw sx ca sa).mp rfl) ▸ ((ker vw ty fd td).mp rfl) ▸ (md hu hv uw vw).mp cf
     · intro h
       exact ⟨e s,e t,sa,td,(md (em.mp (qt.function.bound_l sa).1) (em.mp (qt.function.bound_l td).1) sx ty).mpr h⟩
@@ -147,41 +148,41 @@ private theoremₛ cs_present_l (z zE)
     intro U sub hU
     obtainₛ V, read := ⟪t ∈ (e S) | ∃ c ∈ U, rd_entry0_sat_l(t, c, q)⟫
     obtainₛ a from hU
-    obtain_dep ⟨t,ht,ta,_⟩ := representative (sub a ha)
-    obtain_dep ⟨v,hv,min⟩ := entry_min_l zE ⟨e t,(read _).mpr ⟨em.mpr ht,a,ha,ta⟩⟩
-    obtain_dep ⟨vS,c,hc,vc⟩ := (read v).mp hv
-    obtain_dep ⟨t,ht,rfl,x,tx⟩ := generate vS
+    haveₛ⟨t,ht,ta,_⟩ := representative (sub a ha)
+    haveₛ⟨v,hv,min⟩ := entry_min_l zE ⟨e t,(read _).mpr ⟨em.mpr ht,a,ha,ta⟩⟩
+    haveₛ⟨vS,c,hc,vc⟩ := (read v).mp hv
+    haveₛ⟨t,ht,rfl,x,tx⟩ := generate vS
     refine ⟨c,hc,fun a ha ac => ?_⟩
-    obtain_dep ⟨s,hs,sa,y,sy⟩ := representative (sub a ha)
-    obtain_dep ⟨u,p,up,_,uy⟩ := (qval_mem_l O z g tx).mp ((rel sy tx sa vc).mp ac)
+    haveₛ⟨s,hs,sa,y,sy⟩ := representative (sub a ha)
+    haveₛ⟨u,p,up,_,uy⟩ := (qval_mem_l O z g tx).mp ((rel sy tx sa vc).mp ac)
     have hu := (supp_entry_l M supp ht up).1
     chaseₛ [qt.function] at (e u) as ⟨d,_,ud⟩
     have same := (ker uy sy ud sa).mpr rfl
     exact min (e u) (e p) ((ent _ _ _).mp up) ((read _).mpr ⟨em.mpr hu,a,ha,same ▸ ud⟩)
   have ext : Wc_ext_d C L := by
     intro a aC d dC same
-    obtain_dep ⟨s,hs,sa,x,sx⟩ := representative aC
-    obtain_dep ⟨t,ht,td,y,ty⟩ := representative dC
+    haveₛ⟨s,hs,sa,x,sx⟩ := representative aC
+    haveₛ⟨t,ht,td,y,ty⟩ := representative dC
     apply (ker sx ty sa td).mpr
     apply (extension_ext_l O z g).eq_of_same_members
     have sub {s t x y a d} (hs : M.mem s S) (sx : Qval_d M B R b G s x) (ty : Qval_d M B R b G t y)
         (sa : Rd_entry_d (e s) a q) (td : Rd_entry_d (e t) d q)
         (same : ∀ c, E.mem c C → (Rd_entry_d c a L ↔ Rd_entry_d c d L)) : N.MemberSubset x y := by
       intro w wx
-      obtain_dep ⟨u,p,up,_,uw⟩ := (qval_mem_l O z g sx).mp wx
+      haveₛ⟨u,p,up,_,uw⟩ := (qval_mem_l O z g sx).mp wx
       have hu := (supp_entry_l M supp hs up).1
       chaseₛ [qt.function] at (e u) as ⟨c,cC,uc⟩
       balance [Iff.mp, rel, ((same c cC).mp ((rel uw sx uc sa).mpr wx))]
     exact fun w => ⟨by balance [sub] ,sub ht ty sx td sa (fun c hc => (same c hc).symm) w⟩
-  obtain_dep ⟨Y,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP zE) (ZF.separates_l zE) wf ext
-  obtain_dep ⟨F,comp⟩ := cp0_exists_l (ZF.modelsKP zE) qt.function iso.function
+  haveₛ⟨Y,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP zE) (ZF.separates_l zE) wf ext
+  haveₛ⟨F,comp⟩ := cp0_exists_l (ZF.modelsKP zE) qt.function iso.function
   have on {s y} (sy : Rd_entry_d (e s) y F) : ∃ c, Rd_entry_d (e s) c q ∧ Rd_entry_d c y f := by
     chaseₛ [qt.function, (comp.1.bound_l sy).1] at (e s) as ⟨c,_,sc⟩
     exact ⟨c,sc,(comp.value_l qt.function iso.function sc).mp sy⟩
   have out {s t x y a d} (sx : Qval_d M B R b G s x) (ty : Qval_d M B R b G t y)
       (sa : Rd_entry_d (e s) a F) (td : Rd_entry_d (e t) d F) : (a = d ↔ x = y) ∧ (E.mem a d ↔ N.mem x y) := by
-    obtain_dep ⟨c,sc,ca⟩ := on sa
-    obtain_dep ⟨b,tb,bd⟩ := on td
+    haveₛ⟨c,sc,ca⟩ := on sa
+    haveₛ⟨b,tb,bd⟩ := on td
     have ⟨cC,aY⟩ := iso.function.bound_l ca
     have ⟨bC,dY⟩ := iso.function.bound_l bd
     exact ⟨(show a = d ↔ c = b from ⟨fun eq => iso.injective c cC b bC d dY (eq ▸ ca) bd,
@@ -192,20 +193,20 @@ private theoremₛ cs_present_l (z zE)
   refine ⟨fun p hp => (comp.1.1 p hp).elim fun a h => h.2.elim fun b h => ⟨a,b,h.2⟩,?_⟩
   intro a x ax
   have aS := (comp.1.bound_l ax).1
-  obtain_dep ⟨t,ht,rfl,y,ty⟩ := generate aS
+  haveₛ⟨t,ht,rfl,y,ty⟩ := generate aS
   refine ⟨aS,fun b hb _ => (comp.1.2.1 b hb).imp (fun y h => h.2),fun v => ⟨?_,?_⟩⟩
   · intro vx
     have vY := iso.transitive x ((comp.1.bound_l ax).2) v vx
-    obtain_dep ⟨d,hd,dv⟩ := iso.onto v vY
-    obtain_dep ⟨s,hs,sd,w,sw⟩ := representative hd
+    haveₛ⟨d,hd,dv⟩ := iso.onto v vY
+    haveₛ⟨s,hs,sd,w,sw⟩ := representative hd
     have sv := (comp.value_l qt.function iso.function sd).mpr dv
-    obtain_dep ⟨u,p,up,pg,uw⟩ := (qval_mem_l O z g ty).mp ((out sw ty sv ax).2.mp vx)
+    haveₛ⟨u,p,up,pg,uw⟩ := (qval_mem_l O z g ty).mp ((out sw ty sv ax).2.mp vx)
     have hu := (supp_entry_l M supp ht up).1
     chaseₛ [comp.1] at (e u) as ⟨q,_,uq⟩
     balance via [edges.read, hits, ent]
   · rintro ⟨u,uS,ut,uv⟩
-    obtain_dep ⟨s,hs,rfl,w,sw⟩ := generate uS
-    obtain_dep ⟨_,_,p,hp,edge⟩ := (edges.read _ _).mp ut
+    haveₛ⟨s,hs,rfl,w,sw⟩ := generate uS
+    haveₛ⟨_,_,p,hp,edge⟩ := (edges.read _ _).mp ut
     obtain ⟨q,gq,rfl⟩ := (hits _).mp hp
     exact (out sw ty uv ax).2.mpr ((qval_mem_l O z g ty).mpr ⟨s,q,(ent _ _ _).mpr edge,gq,sw⟩)
 
@@ -223,7 +224,7 @@ private theoremₛ cs_graph_restrict_l (z zE e ei ef)
     constructor
     · balance via [rs.read, rt.read]
     · intro ab
-      obtain_dep ⟨aT,bT,p,ph,ap⟩ := (rt.read a b).mp ab
+      haveₛ⟨aT,bT,p,ph,ap⟩ := (rt.read a b).mp ab
       obtain ⟨s,_,rfl⟩ := (ef T a).mp aT
       obtain ⟨t,tS,rfl⟩ := (ef S b).mp bS
       obtain ⟨p,_,rfl⟩ := (hits p).mp ph
@@ -232,7 +233,7 @@ private theoremₛ cs_graph_restrict_l (z zE e ei ef)
   obtainₛ J, jr := ⟪F ↾ (e S)⟫ using I
   refine ⟨J,⟨jr.1,?_⟩,jr.2⟩
   intro a x ax
-  obtain_dep ⟨aS,ax⟩ := (jr.2 a x).mp ax
+  haveₛ⟨aS,ax⟩ := (jr.2 a x).mp ax
   have step := (big.2 a x ax).2
   refine ⟨aS,fun b bS ba => (step.1 b (subs b bS) ((edge aS).mp ba)).imp fun y by₀ => (jr.2 b y).mpr ⟨bS,by₀⟩,?_⟩
   intro y
@@ -253,8 +254,8 @@ theoremₛ cs_generic_image_l (z zE)
   let value (x : N.Domain) (y : E.Domain) := ∃ (S t : M.Domain) (R₀ F : E.Domain), Supp_d M B S ∧ M.mem t S ∧
     Qval_d M B R b G t x ∧ Nv_edges_d H (e S) R₀ ∧ Wc_graph_d (e S) R₀ F ∧ Rd_entry_d (e t) y F
   have some x : ∃ y, value x y := by
-    obtain_dep ⟨t,⟨S,tS,supp⟩,tx⟩ := value_name_l x
-    obtain_dep ⟨R,Y,F,edges,rec⟩ := nv_eval_exists_l zE H (e S)
+    haveₛ⟨t,⟨S,tS,supp⟩,tx⟩ := value_name_l x
+    haveₛ⟨R,Y,F,edges,rec⟩ := nv_eval_exists_l zE H (e S)
     chaseₛ [rec.function] at (e t) as ⟨y,_,ty⟩
     exact_pack ⟨y,S,t,R,F,supp,tS,tx,edges,rec.graph_l,ty⟩
   have read {S T : M.Domain} {t : M.Domain} {R U f F x y : E.Domain}
@@ -262,12 +263,12 @@ theoremₛ cs_generic_image_l (z zE)
       (rs : Nv_edges_d H (e S) R) (rt : Nv_edges_d H (e T) U)
       (sf : Wc_graph_d (e S) R f) (tf : Wc_graph_d (e T) U F)
       (tx : Rd_entry_d (e t) x f) (ty : Rd_entry_d (e t) y F) : x = y := by
-    obtain_dep ⟨q,qg,law⟩ := fillₛ cs_graph_restrict_l via []
+    haveₛ⟨q,qg,law⟩ := cs_graph_restrict_l via []
     have wf : Wf_rel_d (e S) R := by
       intro A _ hA
-      obtain_dep ⟨t,ht,min⟩ := entry_min_l zE hA
+      haveₛ⟨t,ht,min⟩ := entry_min_l zE hA
       exact ⟨t,ht,fun u hu ut => by
-        obtain_dep ⟨_,_,p,_,up⟩ := (rs.read u t).mp ut
+        haveₛ⟨_,_,p,_,up⟩ := (rs.read u t).mp ut
         balance [min]⟩
     exact wc_value_unique_l zE.1 (ZF.separates_l zE) wf ⟨f,sf,tx⟩ ⟨q,qg,(law _ _).mpr ⟨(sf.2 _ _ tx).1,ty⟩⟩
   have merge {S T : M.Domain} (hs : Supp_d M B S) (ht : Supp_d M B T) :
@@ -278,19 +279,19 @@ theoremₛ cs_generic_image_l (z zE)
     have tU : M.MemberSubset T U := fun a ha => (union a).mpr ⟨T,(pair T).mpr (Or.inr rfl),ha⟩
     refine ⟨U,?_,sU,tU⟩
     intro a ha b hb
-    obtain_dep ⟨w,hw,aw⟩ := (union a).mp ha
+    haveₛ⟨w,hw,aw⟩ := (union a).mp ha
     rcases (pair w).mp hw with rfl | rfl
-    · obtain_dep ⟨x,p,pair,hs,hp⟩ := hs a aw b hb
+    · haveₛ⟨x,p,pair,hs,hp⟩ := hs a aw b hb
       balance via []
-    · obtain_dep ⟨x,p,pair,ht,hp⟩ := ht a aw b hb
+    · haveₛ⟨x,p,pair,ht,hp⟩ := ht a aw b hb
       balance via []
   have compare {a b : N.Domain} {x y : E.Domain} (ax : value a x) (by₀ : value b y) :
       (x = y ↔ a = b) ∧ (E.mem x y ↔ N.mem a b) := by
-    obtain_dep ⟨S,s,R,f,hs,sS,sa,rs,sf,sx⟩ := ax
-    obtain_dep ⟨T,t,U,g',ht,tT,tb,rt,tf,ty⟩ := by₀
-    obtain_dep ⟨V,hV,sV,tV⟩ := merge hs ht
-    obtain_dep ⟨R',_,_,edges,_⟩ := nv_eval_exists_l zE H (e V)
-    obtain_dep ⟨_,F,fn,law,graph⟩ := cs_present_l z zE O g e ei ef hits hV
+    haveₛ⟨S,s,R,f,hs,sS,sa,rs,sf,sx⟩ := ax
+    haveₛ⟨T,t,U,g',ht,tT,tb,rt,tf,ty⟩ := by₀
+    haveₛ⟨V,hV,sV,tV⟩ := merge hs ht
+    haveₛ⟨R',_,_,edges,_⟩ := nv_eval_exists_l zE H (e V)
+    haveₛ⟨_,F,fn,law,graph⟩ := cs_present_l z zE O g e ei ef hits hV
     chaseₛ [fn] at (e s) as ⟨u,_,su⟩
     chaseₛ [fn] at (e t) as ⟨v,_,tv⟩
     haveₛ xu := read via [sV, graph edges]
@@ -301,12 +302,12 @@ theoremₛ cs_generic_image_l (z zE)
   have jf (a : N.Domain) x : E.mem x (j a) ↔ ∃ v, N.mem v a ∧ j v = x := by
     constructor
     · intro hx
-      obtain_dep ⟨S,t,R₀,F,supp,ht,ta,edges,graph,val⟩ := hj a
-      obtain_dep ⟨s,sS,st,sx⟩ := ((graph.2 _ _ val).2.2 x).mp hx
+      haveₛ⟨S,t,R₀,F,supp,ht,ta,edges,graph,val⟩ := hj a
+      haveₛ⟨s,sS,st,sx⟩ := ((graph.2 _ _ val).2.2 x).mp hx
       obtain ⟨u,hu,rfl⟩ := (ef S s).mp sS
-      obtain_dep ⟨_,_,p,hp,up⟩ := (edges.read _ _).mp st
+      haveₛ⟨_,_,p,hp,up⟩ := (edges.read _ _).mp st
       obtain ⟨q,gq,rfl⟩ := (hits p).mp hp
-      obtain_dep ⟨v,uv⟩ := name_value_l (R := R) (z := b) (U := G) ⟨S,hu,supp⟩
+      haveₛ⟨v,uv⟩ := name_value_l (R := R) (z := b) (U := G) ⟨S,hu,supp⟩
       have ux : value v x := ⟨S,u,R₀,F,supp,hu,uv,edges,graph,sx⟩
       exact ⟨v,(qval_mem_l O z g ta).mpr ⟨u,q,by balance [Iff.mpr, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, zE.1] ,gq,uv⟩,
         (compare (hj v) ux).1.mpr rfl⟩
@@ -315,7 +316,7 @@ theoremₛ cs_generic_image_l (z zE)
   refine ⟨j,ji,jf,?_⟩
   intro k kg a acc
   obtainₛ p from g.inhabited
-  obtain_dep ⟨k',ck,kf,_⟩ := check_map_l O z g hp
+  haveₛ⟨k',ck,kf,_⟩ := check_map_l O z g hp
   have eq : k' = k := funext fun a => (gval_check_map_l O z g hp k' ck a (k a)).mp (kg a)
   subst k'
   induction acc with

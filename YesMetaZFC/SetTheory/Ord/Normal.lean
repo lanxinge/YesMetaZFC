@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Recursion
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 序数序列极限与正规函数
 本文件形式化定义 2.17：不下降序数序列的极限，以及严格递增且在极限处连续的正规
@@ -93,8 +94,8 @@ private theoremₛ normal_image_mem_limit {ℳ : Structure.{u}}
     (hU : ℳ.IsUnionOf L range)
     {i v : ℳ.Domain} (hi : ℳ.mem i α) (hv : f i v) :
     ℳ.mem v L := by
-  obtain_dep ⟨j, hj, hij⟩ := hL.2.2 i hi
-  obtain_dep ⟨w, hw, _⟩ := hN.1.1 j (hL.1.mem hj)
+  haveₛ⟨j, hj, hij⟩ := hL.2.2 i hi
+  haveₛ⟨w, hw, _⟩ := hN.1.1 j (hL.1.mem hj)
   exact (hU v).mpr ⟨w, (hR w).mpr ⟨j, hj, hw⟩,
     hN.2.1 i j (hL.1.mem hi) (hL.1.mem hj) hij v w hv hw⟩
 /-- 正规函数把非零极限序数映到非零极限序数。 -/
@@ -102,13 +103,13 @@ theoremₛ limit_value {ℳ : Structure.{u}}
     {function : ℳ.Domain → ℳ.Domain → Prop} (hNormal : ℳ.IsNormalOrdinalFunction function)
     {α value : ℳ.Domain} (hLimit : ℳ.IsLimitOrdinal α) (hValue : function α value) :
     ℳ.IsLimitOrdinal value := by
-  obtain_dep ⟨range, hRange, hUnion⟩ := hNormal.2.2 α value ⟨hLimit, hValue⟩
+  haveₛ⟨range, hRange, hUnion⟩ := hNormal.2.2 α value ⟨hLimit, hValue⟩
   refine ⟨hNormal.1.2 α value hLimit.1 hValue, ?_, fun p hp => ?_⟩
-  · obtain_dep ⟨i, hi⟩ := hLimit.2.1
-    obtain_dep ⟨v, hv, _⟩ := hNormal.1.1 i (hLimit.1.mem hi)
+  · haveₛ⟨i, hi⟩ := hLimit.2.1
+    haveₛ⟨v, hv, _⟩ := hNormal.1.1 i (hLimit.1.mem hi)
     exact ⟨v, (fillₛ normal_image_mem_limit via [])⟩
-  · obtain_dep ⟨c, hcR, hpc⟩ := (hUnion p).mp hp
-    obtain_dep ⟨i, hi, hci⟩ := (hRange c).mp hcR
+  · haveₛ⟨c, hcR, hpc⟩ := (hUnion p).mp hp
+    haveₛ⟨i, hi, hci⟩ := (hRange c).mp hcR
     exact ⟨c, (fillₛ normal_image_mem_limit via []), hpc⟩
 /-- 复合正规函数在极限处的成员可由某个指标及其中间像的复合值控制。 -/
 private theoremₛ compose_limit_witness {ℳ : Structure.{u}}
@@ -119,14 +120,14 @@ private theoremₛ compose_limit_witness {ℳ : Structure.{u}}
     (hOL : outer innerLimit outerLimit) (hv : ℳ.mem v outerLimit) :
     ∃ i iv cv, ℳ.mem i limit ∧ inner i iv ∧ outer iv cv ∧ ℳ.mem v cv := by
   have hIL_L := hI.limit_value hL hIL
-  obtain_dep ⟨iR, hiR, hiU⟩ := hI.2.2 limit innerLimit ⟨hL, hIL⟩
-  obtain_dep ⟨oR, hoR, hoU⟩ := hO.2.2 innerLimit outerLimit ⟨hIL_L, hOL⟩
-  obtain_dep ⟨ov, hovR, hvo⟩ := (hoU v).mp hv
-  obtain_dep ⟨ii, hii, hoii⟩ := (hoR ov).mp hovR
-  obtain_dep ⟨iv, hivR, hiiv⟩ := (hiU ii).mp hii
-  obtain_dep ⟨i, hi, hiv⟩ := (hiR iv).mp hivR
+  haveₛ⟨iR, hiR, hiU⟩ := hI.2.2 limit innerLimit ⟨hL, hIL⟩
+  haveₛ⟨oR, hoR, hoU⟩ := hO.2.2 innerLimit outerLimit ⟨hIL_L, hOL⟩
+  haveₛ⟨ov, hovR, hvo⟩ := (hoU v).mp hv
+  haveₛ⟨ii, hii, hoii⟩ := (hoR ov).mp hovR
+  haveₛ⟨iv, hivR, hiiv⟩ := (hiU ii).mp hii
+  haveₛ⟨i, hi, hiv⟩ := (hiR iv).mp hivR
   have hivO := hI.1.2 i iv (hL.1.mem hi) hiv
-  obtain_dep ⟨cv, hcv, _⟩ := hO.1.1 iv hivO
+  haveₛ⟨cv, hcv, _⟩ := hO.1.1 iv hivO
   exact ⟨i, iv, cv, hi, hiv, hcv, (hO.1.2 iv cv hivO hcv).transitive ov
     (hO.2.1 ii iv (hIL_L.1.mem hii) hivO hiiv ov cv hoii hcv) v hvo⟩
 /--
@@ -145,15 +146,15 @@ theoremₛ compose_limit_union_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     (hUnion : ℳ.IsUnionOf composed range) :
     composed = outerLimit := by
   have hIL := hInner.limit_value hLimit hInnerLimit
-  obtain_dep ⟨iR, hiR, hiU⟩ := hInner.2.2 limit innerLimit ⟨hLimit, hInnerLimit⟩
-  obtain_dep ⟨oR, hoR, hoU⟩ := hOuter.2.2 innerLimit outerLimit ⟨hIL, hOuterLimit⟩
+  haveₛ⟨iR, hiR, hiU⟩ := hInner.2.2 limit innerLimit ⟨hLimit, hInnerLimit⟩
+  haveₛ⟨oR, hoR, hoU⟩ := hOuter.2.2 innerLimit outerLimit ⟨hIL, hOuterLimit⟩
   refine hExt.eq_of_same_members composed outerLimit fun v => ⟨fun hv => ?_, fun hv => ?_⟩
-  · obtain_dep ⟨cv, hcvR, hvc⟩ := (hUnion v).mp hv
-    obtain_dep ⟨i, hi, iv, hiv, hov⟩ := (hRange cv).mp hcvR
+  · haveₛ⟨cv, hcvR, hvc⟩ := (hUnion v).mp hv
+    haveₛ⟨i, hi, iv, hiv, hov⟩ := (hRange cv).mp hcvR
     exact (hoU v).mpr ⟨cv, (hoR cv).mpr
       ⟨iv, (fillₛ normal_image_mem_limit via []), hov⟩, hvc⟩
-  · obtain_dep ⟨i, iv, cv, hi, hiv, hcv, hvc⟩ :=
-      (fillₛ compose_limit_witness via [])
+  · haveₛ⟨i, iv, cv, hi, hiv, hcv, hvc⟩ :=
+      compose_limit_witness via []
     exact (hUnion v).mpr ⟨cv, (hRange cv).mpr ⟨i, hi, iv, hiv, hcv⟩, hvc⟩
 /--
 两对正规函数在极限以下逐点复合值相同，则第一对复合极限值的每个成员
@@ -179,11 +180,10 @@ theoremₛ compose_limit_member_of_pointwise_eq
           firstValue = secondValue)
     {value} (hValue : ℳ.mem value firstLimit) :
     ℳ.mem value secondLimit := by
-  obtain_dep ⟨i, fiv, fv, hi, hfiv, hfv, hvfv⟩ :=
-    (fillₛ compose_limit_witness via [])
-  obtain_dep ⟨siv, hsiv, _⟩ := hSecondInner.1.1 i (hLimit.1.mem hi)
+  haveₛ⟨i, fiv, fv, hi, hfiv, hfv, hvfv⟩ := compose_limit_witness via []
+  haveₛ⟨siv, hsiv, _⟩ := hSecondInner.1.1 i (hLimit.1.mem hi)
   have hsivO := hSecondInner.1.2 i siv (hLimit.1.mem hi) hsiv
-  obtain_dep ⟨sv, hsv, _⟩ := hSecondOuter.1.1 siv hsivO
+  haveₛ⟨sv, hsv, _⟩ := hSecondOuter.1.1 siv hsivO
   have hSIL := hSecondInner.limit_value hLimit hSecondInnerLimit
   have hsivL := hSecondInner.2.1 i limit (hLimit.1.mem hi) hLimit.1 hi siv secondInnerLimit hsiv hSecondInnerLimit
   have hsvL := hSecondOuter.2.1 siv secondInnerLimit hsivO hSIL.1 hsivL sv secondLimit hsv hSecondLimit
@@ -315,7 +315,7 @@ theoremₛ satisfies_isClassFunctionOnOrdinals_iff
     satisfies_forall_iff, satisfies_imp_iff, satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isOrdinal_iff, satisfies_related_iff, satisfies_extensionalEq_iff_eq hExt,
     Definitional.Term.eval_newest, TermVector.evalEnv_weaken]
-  constructor <;> intro h α hα <;> obtain_dep ⟨v, hv, hu⟩ := h α hα <;>
+  constructor <;> intro h α hα <;> haveₛ⟨v, hv, hu⟩ := h α hα <;>
     exact ⟨v, hv, fun o ho => (hu o ho).symm⟩
 
 set_predicate_rule isClassFunctionOnOrdinals := satisfies_isClassFunctionOnOrdinals_iff

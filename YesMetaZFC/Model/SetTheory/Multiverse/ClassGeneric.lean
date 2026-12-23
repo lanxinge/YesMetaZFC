@@ -53,22 +53,22 @@ private theoremₛ cg_family_l (V) (K : V.world_m) (count : K.countable_d V.omeg
       fun t ht ne => ⟨t,below_refl_l O ht ne,ht⟩⟩
   -- 用全条件域填入不稠密的条目，使整个公式参数积都能进入枚举。
   have dense t D (h : Cg_item_d J K.code V.omega F z o P T t D) : Dense_set_d V.model P T P D := by
-    obtain_dep ⟨_,_,A,_,_,yes,no⟩ := h
+    haveₛ⟨_,_,A,_,_,yes,no⟩ := h
     by_cases hA : Dense_set_d V.model P T P A
     · balance [yes]
     · balance [no]
   obtainₛ v, hv, vp := ⟪t ∈ X ↦ D ∈ Y | Cg_item_d(⌜K.code⌝ₛ, ⌜V.omega⌝ₛ, F, z, o, P, T, t, D)⟫ using J
   case total =>
     intro t ht
-    obtain_dep ⟨q,_,a,_,pair⟩ := (hX t).mp ht
+    haveₛ⟨q,_,a,_,pair⟩ := (hX t).mp ht
     obtainₛ A from cg_trace_l V K.code F z o q a P
     by_cases h : Dense_set_d V.model P T P A
     · exact ⟨A,⟨q,a,A,pair,hA,fun _ => rfl,fun hn => (hn h).elim⟩⟩
     · exact ⟨P,⟨q,a,A,pair,hA,fun hp => (h hp).elim,fun _ => rfl⟩⟩
   case unique =>
     intro t _ D D' h h'
-    obtain_dep ⟨q,a,A,pair,trace,yes,no⟩ := h
-    obtain_dep ⟨q',a',A',pair',trace',yes',no'⟩ := h'
+    haveₛ⟨q,a,A,pair,trace,yes,no⟩ := h
+    haveₛ⟨q',a',A',pair',trace',yes',no'⟩ := h'
     obtain ⟨rfl,rfl⟩ := J.injective pair pair'
     have eq := Z.1.eq_of_same_members A A' (fun x => (trace x).trans (trace' x).symm)
     subst A'
@@ -80,22 +80,22 @@ private theoremₛ cg_family_l (V) (K : V.world_m) (count : K.countable_d V.omeg
   have vD : V.model.IsSetFunctionFromTo J v X D := ⟨hv.1,hv.2.1,fun t ht => by
     chaseₛ [hv] at t as ⟨A,_,ta⟩
     exact ⟨A,(ran A).mpr ⟨t,ta⟩,ta⟩⟩
-  obtain_dep ⟨q,n,F₀,k,_,hq,_,_⟩ := source_compile_l J Z V.natural (.truth : Formula 1 0) trivial
+  haveₛ⟨q,n,F₀,k,_,hq,_,_⟩ := source_compile_l J Z V.natural (.truth : Formula 1 0) trivial
   obtainₛ a from K.spec.2.1
-  obtain_dep ⟨t,qt⟩ := J.total q a
+  haveₛ⟨t,qt⟩ := J.total q a
   have ht : V.model.mem t X := (hX t).mpr ⟨q,(cC q).mpr ⟨n,F₀,k,hq⟩,a,ha,qt⟩
   obtainₛ i from ZF.countable_product_l J Z V.natural (scode_countable_l J Z V.natural cC) count hX
-  obtain_dep ⟨j,hj,back⟩ := ZF.injection_retract_l J Z hi (fun _ h => h) ht
+  haveₛ⟨j,hj,back⟩ := ZF.injection_retract_l J Z hi (fun _ h => h) ht
   obtainₛ e, he, ep := ⟪v ∘ j⟫ via hj, vD
   refine_pack ⟨D,e,?_,he,?_,?_⟩
   · intro A hA
-    obtain_dep ⟨t,ta⟩ := (ran A).mp hA
+    haveₛ⟨t,ta⟩ := (ran A).mp hA
     balance [dense]
   · intro A hA
-    obtain_dep ⟨t,ta⟩ := (ran A).mp hA
+    haveₛ⟨t,ta⟩ := (ran A).mp hA
     chaseₛ [hi.1.2]
   · intro q a A hq ha trace hd
-    obtain_dep ⟨t,qt⟩ := J.total q a
+    haveₛ⟨t,qt⟩ := J.total q a
     have ht := (hX t).mpr ⟨q,hq,a,ha,qt⟩
     have row : Cg_item_d J K.code V.omega F z o P T t A := ⟨q,a,A,qt,trace,fun _ => rfl,fun hn => (hn hd).elim⟩
     balance via []
@@ -120,15 +120,15 @@ theoremₛ gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     exact (hQ x.val).trans ⟨fun ⟨t,eq,h⟩ => (show t = x from Subtype.ext eq) ▸ h,
       fun h => ⟨x,rfl,h⟩⟩
   have inK x (hx : V.model.mem x Q) : V.model.mem x K.carrier := by
-    obtain_dep ⟨t,eq,_⟩ := (hQ x).mp hx
+    haveₛ⟨t,eq,_⟩ := (hQ x).mp hx
     exact eq ▸ t.property
   have inM x (hx : B.model.mem x P.carrier) : B.model.mem x M.carrier := by
-    obtain_dep ⟨_,_,_,_,h⟩ := P.conditions
+    haveₛ⟨_,_,_,_,h⟩ := P.conditions
     exact ((h x).mp hx).1
   obtainₛ v from P.nonempty
   obtainₛ p from eo ⟨v,inM v hv⟩
   have ph : V.model.mem p.val Q := (qread p).mpr ((congrArg Subtype.val hp).symm ▸ hv)
-  obtain_dep ⟨_,R,_,Rread⟩ := gh_sg_def_rel_l hw ext P.relation K e eo em ⟨p.val,ph⟩
+  haveₛ⟨_,R,_,Rread⟩ := gh_sg_def_rel_l hw ext P.relation K e eo em ⟨p.val,ph⟩
   have pre : Preord_d V.model Q R := by
     refine ⟨fun x hx => ?_,fun x y z hx hy hz xy yz => ?_⟩
     · let a : K.native_l.Domain := ⟨x,inK x hx⟩
@@ -137,20 +137,20 @@ theoremₛ gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       let b : K.native_l.Domain := ⟨y,inK y hy⟩
       let c : K.native_l.Domain := ⟨z,inK z hz⟩
       exact (Rread a c hx hz).mpr (P.trans _ _ _ ((Rread a b hx hy).mp xy) ((Rread b c hy hz).mp yz))
-  obtain_dep ⟨T,Tread,O,_,_⟩ := preord_order_l Z pre
+  haveₛ⟨T,Tread,O,_,_⟩ := preord_order_l Z pre
   have edges (x y : K.native_l.Domain) (hx : V.model.mem x.val Q) (hy : V.model.mem y.val Q) :
       V.model.PairMember J x.val y.val T ↔ B.model.PairMember B.pair_l (e x).val (e y).val P.order :=
     (Tread _ _).trans ((and_iff_right hx).trans ((and_iff_right hy).trans (Rread x y hx hy)))
-  obtain_dep ⟨C,cC⟩ := scode_exists_l J Z V.natural
+  haveₛ⟨C,cC⟩ := scode_exists_l J Z V.natural
   letₛ F := ⟪V.omega ⟶ K.carrier⟫ using J
   obtainₛ z from num_exists_l Kp 0
   obtainₛ o from num_exists_l Kp 1
-  obtain_dep ⟨D,j,Dden,fn,onto,all⟩ := cg_family_l V K count (F := F) (z := z) (o := o) O cC
+  haveₛ⟨D,j,Dden,fn,onto,all⟩ := cg_family_l V K count (F := F) (z := z) (o := o) O cC
   have pull (A : SG_set.{u}) (ha : M.defines_d w A) (sub : B.model.MemberSubset A P.carrier)
       (dense : ∀ x, B.model.mem x P.carrier → ∃ y, B.model.mem y A ∧ B.model.PairMember B.pair_l y x P.order) :
       ∃ Y, V.model.mem Y D ∧ ∀ x : K.native_l.Domain, V.model.mem x.val Y ↔ B.model.mem (e x).val A := by
-    obtain_dep ⟨a,φ,cl,src⟩ := fillₛ gh_sg_def_source_l via []
-    obtain_dep ⟨q,l,R,r,v,hq,hv,sem⟩ := source_compile_l J Z V.natural φ cl
+    haveₛ⟨a,φ,cl,src⟩ := gh_sg_def_source_l via []
+    haveₛ⟨q,l,R,r,v,hq,hv,sem⟩ := source_compile_l J Z V.natural φ cl
     have v₀ : v 0 = z := num_unique_l Z.1 (hv 0) hz
     have v₁ : v 1 = o := num_unique_l Z.1 (hv 1) ho
     obtainₛ Y from cg_trace_l V K.code F z o q a.val Q
@@ -168,7 +168,7 @@ theoremₛ gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       refine ⟨fun ⟨f,hf,u₀,u₁,hs⟩ => (read f hf u₀ u₁).mp hs,?_⟩
       intro h
       have vi : Function.Injective v := fun i j e => Fin.ext (num_injective_l Kp (hv i) (e.symm ▸ hv j))
-      obtain_dep ⟨f,hf,rows⟩ := senv_params_l J Z hF K.spec.2.1 v (fun i => (ρ.bound i).val) vi
+      haveₛ⟨f,hf,rows⟩ := senv_params_l J Z hF K.spec.2.1 v (fun i => (ρ.bound i).val) vi
         (fun i => num_mem_l Z.1 V.natural (hv i)) (fun i => (ρ.bound i).property)
       have u₀ : V.model.PairMember J z x.val f := v₀ ▸ rows 0
       have u₁ : V.model.PairMember J o a.val f := v₁ ▸ rows 1
@@ -179,25 +179,25 @@ theoremₛ gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       refine ⟨fun x hx => ⟨((hY x).mp hx).1,fun eq => KP.mem_irrefl_d Kp Q (eq ▸ ((hY x).mp hx).1)⟩,?_⟩
       intro x hx _
       let t : K.native_l.Domain := ⟨x,inK x hx⟩
-      obtain_dep ⟨y,hy,yx⟩ := dense _ ((qread t).mp hx)
+      haveₛ⟨y,hy,yx⟩ := dense _ ((qread t).mp hx)
       obtainₛ s from eo ⟨y,inM y (sub _ hy)⟩
       have eq : (e s).val = y := congrArg (fun a : M.native_l.Domain => a.val) hs
       have sq := (qread s).mpr (eq.symm ▸ sub y hy)
       exact ⟨s.val,⟨sq,fun eq => KP.mem_irrefl_d Kp Q (eq ▸ sq),(edges s t sq hx).mpr (eq.symm ▸ yx)⟩,
         (Yread s).mpr (eq.symm ▸ hy)⟩
     exact ⟨Y,(fillₛ all via [(cC q).mpr ⟨l,R,r,hq⟩, a.property]),Yread⟩
-  obtain_dep ⟨H,pH,hH⟩ := countable_filter_l Z O V.natural dc Dden fn onto ph
+  haveₛ⟨H,pH,hH⟩ := countable_filter_l Z O V.natural dc Dden fn onto ph
   have sub : V.model.MemberSubset H Q := fun x hx => (hH.proper x hx).1
   obtainₛ G from SG_set.separation P.carrier
     (fun x => ∃ p : K.native_l.Domain, V.model.mem p.val H ∧ (e p).val = x)
   have gread (x : K.native_l.Domain) : V.model.mem x.val H ↔ (e x).val ∈ G := by
     refine ⟨fun h => (hG _).mpr ⟨(qread x).mp (sub _ h),x,h,rfl⟩,?_⟩
     rintro h
-    obtain_dep ⟨_,p,hp,eq⟩ := (hG _).mp h
+    haveₛ⟨_,p,hp,eq⟩ := (hG _).mp h
     exact (ei (Subtype.ext eq)) ▸ hp
   refine_pack ⟨Q,H,G,qread,inK,sub,⟨fun x hx => ((hG x).mp hx).1,⟨(e p).val,(gread p).mp pH⟩,?_,?_,?_⟩,gread⟩
   · intro x y xG xy
-    obtain_dep ⟨_,a,ha,rfl⟩ := (hG x).mp xG
+    haveₛ⟨_,a,ha,rfl⟩ := (hG x).mp xG
     have hy := (P.bounds _ _ xy).2
     obtainₛ b from eo ⟨y,inM y hy⟩
     have eq : (e b).val = y := congrArg (fun a : M.native_l.Domain => a.val) hb
@@ -205,15 +205,15 @@ theoremₛ gh_cg_generic_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     have ab := (edges a b (sub _ ha) bQ).mpr (eq.symm ▸ xy)
     exact eq ▸ (gread b).mp (fillₛ hH.upward .. ha bQ ab)
   · intro x y xG yG
-    obtain_dep ⟨_,a,ha,rfl⟩ := (hG x).mp xG
-    obtain_dep ⟨_,b,hb,rfl⟩ := (hG y).mp yG
-    obtain_dep ⟨t,ht,ta,tb⟩ := fillₛ hH.directed .. ha hb
+    haveₛ⟨_,a,ha,rfl⟩ := (hG x).mp xG
+    haveₛ⟨_,b,hb,rfl⟩ := (hG y).mp yG
+    haveₛ⟨t,ht,ta,tb⟩ := hH.directed .. ha hb
     let q : K.native_l.Domain := ⟨t,inK t (sub t ht)⟩
     exact ⟨(e q).val,(gread q).mp ht,(edges q a (sub _ ht) (sub _ ha)).mp ta,
       (edges q b (sub _ ht) (sub _ hb)).mp tb⟩
   · intro A ha subA den
-    obtain_dep ⟨Y,hY,Yread⟩ := pull A ha subA den
-    obtain_dep ⟨t,ht,tY⟩ := hH.meets p.val pH Y hY (fun q hq => (Dden Y hY).2 q hq.1 hq.2.1)
+    haveₛ⟨Y,hY,Yread⟩ := pull A ha subA den
+    haveₛ⟨t,ht,tY⟩ := hH.meets p.val pH Y hY (fun q hq => (Dden Y hY).2 q hq.1 hq.2.1)
     let q : K.native_l.Domain := ⟨t,inK t (sub t ht)⟩
     exact ⟨(e q).val,(gread q).mp ht,(Yread q).mp tY⟩
 

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意内部良基关系的坍塌证书
 
@@ -69,20 +70,20 @@ theoremₛ wc_graph0_sat_l (hE) .. (ρ X R F) :
     refine ⟨fun p hp => by
       balance via [pairs],?_⟩
     intro a x ax
-    obtain_dep ⟨p,pair,hp⟩ := ax
-    obtain_dep ⟨s,hs,ha⟩ := (kpair_union_l M pair a).mpr (.inl rfl)
-    obtain_dep ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
-    obtain_dep ⟨aX,pred,lo,hi⟩ := rows p hp s hs a ha t ht x hx pair
+    haveₛ⟨p,pair,hp⟩ := ax
+    haveₛ⟨s,hs,ha⟩ := (kpair_union_l M pair a).mpr (.inl rfl)
+    haveₛ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
+    haveₛ⟨aX,pred,lo,hi⟩ := rows p hp s hs a ha t ht x hx pair
     refine ⟨aX,pred,fun y => ⟨lo y,?_⟩⟩
     rintro ⟨b,bX,ba,q,bq,hq⟩
     balance via [(kpair_union_l M bq b).mpr (.inl rfl)]
   · intro h
     refine ⟨fun p hp => ?_,?_⟩
-    · obtain_dep ⟨a,x,pair⟩ := h.1 p hp
-      obtain_dep ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
+    · haveₛ⟨a,x,pair⟩ := h.1 p hp
+      haveₛ⟨t,ht,hx⟩ := (kpair_union_l M pair x).mpr (.inr rfl)
       exact_pack ⟨a,(h.2 a x ⟨p,pair,hp⟩).1,t,ht,x,hx,pair⟩
     · intro p hp s hs a ha t ht x hx pair
-      obtain_dep ⟨aX,pred,eq⟩ := h.2 a x ⟨p,pair,hp⟩
+      haveₛ⟨aX,pred,eq⟩ := h.2 a x ⟨p,pair,hp⟩
       exact ⟨aX,pred,fun y => (eq y).mp,fun q hq u hu b hb v hv y hy bq bX ba =>
         (eq y).mpr ⟨b,bX,ba,q,bq,hq⟩⟩
 
@@ -91,7 +92,7 @@ theoremₛ wf_membership_l (hZF : M.Models ZF) (X : M.Domain) : ∃ R, Wf_rel_d 
     ∀ a b, Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
   obtainₛ R, _r, hR := ⟪a, b ∈ X | a ∈ b⟫ using (kp_pair_l (ZF.modelsKP hZF))
   refine ⟨R, fun Y _ hn => ?_, hR⟩
-  obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
+  haveₛ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
   exact ⟨a, ha, fun b hb hr => hm b hb ((hR b a).mp hr).2.2⟩
 
 /-- 分离实际原公式的反例集，再消费模型内的极小元性质。 -/
@@ -106,7 +107,7 @@ theoremₛ wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
   intro a ha
   apply Classical.byContradiction
   intro hn
-  obtain_dep ⟨b, hb, hm⟩ := hw Y (fun c hc => ((hy c).mp hc).1) ⟨a, (hy a).mpr ⟨ha, hn⟩⟩
+  haveₛ⟨b, hb, hm⟩ := hw Y (fun c hc => ((hy c).mp hc).1) ⟨a, (hy a).mpr ⟨ha, hn⟩⟩
   exact ((hy b).mp hb).2 (h b ((hy b).mp hb).1 (fun c hc hcb =>
     Classical.byContradiction (fun hn => hm c ((hy c).mpr ⟨hc, hn⟩) hcb)))
 

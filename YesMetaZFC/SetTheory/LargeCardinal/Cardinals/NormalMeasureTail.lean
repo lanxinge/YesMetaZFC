@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.LargeMeasureOrder
 import YesMetaZFC.SetTheory.Card.FiniteImage
 import YesMetaZFC.SetTheory.Card.FiniteOrdinal
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正规测度下同值的两段有限尾列 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -49,11 +50,11 @@ theoremₛ nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o}
   case total =>
     intro x _
     by_cases hx : M.mem x H
-    · obtain_dep ⟨t,y,ht,tx,ty,yx⟩ := ready x hx
+    · haveₛ⟨t,y,ht,tx,ty,yx⟩ := ready x hx
       let ψ : UnarySchema 4 := { code := closedₛ set! (y S R o x) ⟪⌜nm_tail_value_m⌝ₚ(S, R, o, x, y)⟫ }
       let ρ : Env M 4 := ⟨fun i => [S,R,o,x].get i,fun _ => x⟩
       have read y : ψ.denote ρ y ↔ P x y := readₛ nm_tail_value_sat_l z.1 ..
-      obtain_dep ⟨v,_,hv,min⟩ := ZF.ordinal_min_l z ψ ρ ((hκ.mem (subH x hx)).mem yx)
+      haveₛ⟨v,_,hv,min⟩ := ZF.ordinal_min_l z ψ ρ ((hκ.mem (subH x hx)).mem yx)
         ((read y).mpr ⟨yx,t,ht,tx,ty⟩)
       exact ⟨v,(Or.inl ⟨hx,(read v).mp hv,fun w hw h => min w hw ((read w).mpr h)⟩)⟩
     · exact ⟨b₀,(Or.inr ⟨hx,rfl⟩)⟩
@@ -76,23 +77,23 @@ theoremₛ nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o}
     rcases ((read x y).mp xy).2 with h | h
     · exact h.2.1
     · exact (h.1 hx).elim
-  obtain_dep ⟨y,B,_,hB,fiber⟩ := normal H f hH (fn0_of_function_l k hf) (fun x y hx xy => (reg x y hx xy).1)
+  haveₛ⟨y,B,_,hB,fiber⟩ := normal H f hH (fn0_of_function_l k hf) (fun x y hx xy => (reg x y hx xy).1)
   obtainₛ a from hU.2.1 B hB
-  obtain_dep ⟨aH,ay⟩ := (fiber a).mp ha
-  obtain_dep ⟨ya,s,hs,os,sy⟩ := reg a y aH ay
-  obtain_dep ⟨n,hn,fs⟩ := finite s hs
+  haveₛ⟨aH,ay⟩ := (fiber a).mp ha
+  haveₛ⟨ya,s,hs,os,sy⟩ := reg a y aH ay
+  haveₛ⟨n,hn,fs⟩ := finite s hs
   obtainₛ A, range := ⟪ranₛ(s)⟫
   have fA : M.IsSetFunctionFromTo I s n A :=
     ⟨fs.1,fs.2.1,fun i hi => (fs.2.2 i hi).imp fun v hv => ⟨(range v).mpr ⟨i,hv.2⟩,hv.2⟩⟩
   have hA : Finite_d I ω A := ZF.finite_image_l I z hw
     ⟨n,hn,ZF.exists_inclusionInjection z I (source := n) (fun _ h => h)⟩ fA (fun x hx => by
-      obtain_dep ⟨i,ix⟩ := (range x).mp hx
+      haveₛ⟨i,ix⟩ := (range x).mp hx
       chaseₛ)
   have Aκ : M.MemberSubset A κ := fun x hx => ((range x).mp hx).elim fun _ h => fs.output_mem_of_pairMember h
-  obtain_dep ⟨c,hc,max⟩ := ZF.finite_max_l I z hw hκ hA Aκ ⟨a,(range a).mpr ⟨o,os⟩⟩
-  obtain_dep ⟨b,hb,cb⟩ := fillₛ nm_large_unbounded_l via [hB, Aκ c hc]
+  haveₛ⟨c,hc,max⟩ := ZF.finite_max_l I z hw hκ hA Aκ ⟨a,(range a).mpr ⟨o,os⟩⟩
+  haveₛ⟨b,hb,cb⟩ := nm_large_unbounded_l via [hB, Aκ c hc]
   obtain ⟨bH,by₀⟩ := (fiber b).mp hb
-  obtain_dep ⟨_,t,ht,ot,ty⟩ := reg b y bH by₀
+  haveₛ⟨_,t,ht,ot,ty⟩ := reg b y bH by₀
   refine_pack ⟨a,b,s,t,y,aH,bH,hs,ht,os,ot,sy,ty,ya,fun i v iv => ?_⟩
   rcases max v ((range v).mpr ⟨i,iv⟩) with h | eq
   · exact (hκ.mem (subH b bH)).transitive c cb v h

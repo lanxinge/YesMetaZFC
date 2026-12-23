@@ -21,13 +21,13 @@ theoremₛ det_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     (target : Baire_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e B)) :
     Det_d (kp_pair_l (ZF.modelsKP hM)) ω B T A ↔
       Det_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e B) (e T) (e A) := by
-  obtain_dep ⟨E,V,number,_,parity⟩ := fillₛ gs_setup_l via [space.1]
+  haveₛ⟨E,V,number,_,parity⟩ := gs_setup_l via [space.1]
   have index := number.function
   let ρ : Env M 6 := ⟨fun i => [ω,B,T,E,V,A].get i,fun _ => ω⟩
   have base := (gs_base_iff_l hM space).mpr ⟨finite,index,parity⟩
   have moved := (delta0_image_l e inj full (gs_base_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) ρ).mp
     ((gs_base_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr base)
-  obtain_dep ⟨finite',index',parity'⟩ := (gs_base_iff_l hN target).mp
+  haveₛ⟨finite',index',parity'⟩ := (gs_base_iff_l hN target).mp
     ((gs_base_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp moved)
   transferₛ via e using [(gs_det_iff_l hM space finite index parity),
     (gs_det_iff_l hN target finite' index' parity')] reading gs_det_sat_l
@@ -73,7 +73,7 @@ theoremₛ det_canonical_image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.
     (parity' : Gs_parity_d (e ω) V')
     (det : Det_d (kp_pair_l (ZF.modelsKP hM)) ω B T A) :
     Gs_det_d (e ω) (e B) T' E' V' (e A) := by
-  obtain_dep ⟨E,V,number,_,parity⟩ := fillₛ gs_setup_l via [space.1]
+  haveₛ⟨E,V,number,_,parity⟩ := gs_setup_l via [space.1]
   haveₛ actual := image_fseq_l via [space.1]
   have eqT : e T = T' := hN.1.eq_of_same_members _ _ (fun s => (actual s).trans (finite' s).symm)
   haveₛ copied := number.image_l via [space.1]

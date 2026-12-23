@@ -39,7 +39,7 @@ private theoremₛ finite_image_m (Γ : List (Sentence ℒ))
   induction Γ with
   | nil => exact ⟨.nil, (fun _ h => nomatch h), (fun _ h => nomatch h)⟩
   | cons ψ Γ ih =>
-    obtain_dep ⟨Δ, hΔ, hs⟩ := ih (fun ρ hr => hΓ ρ (List.mem_cons_of_mem ψ hr))
+    haveₛ⟨Δ, hΔ, hs⟩ := ih (fun ρ hr => hΓ ρ (List.mem_cons_of_mem ψ hr))
     rcases hΓ ψ List.mem_cons_self with h | ⟨φ, ht, e⟩
     · exact ⟨Δ, hΔ, fun ρ hr => (List.mem_cons.mp hr).elim
         (fun e => .inl (e.symm ▸ h)) (hs ρ)⟩
@@ -57,10 +57,10 @@ theoremₛ exists_elem_equiv_m (hA) :
   have hc : Derives.Consistent T (free := []) [] := by
     intro d
     obtain ⟨p⟩ := Derives.finiteTheorySupport d
-    obtain_dep ⟨Δ, hΔ, hs⟩ := finite_image_m p.sentences p.subset
+    haveₛ⟨Δ, hΔ, hs⟩ := finite_image_m p.sentences p.subset
     let φ := Formula.conjunctionList Δ
     have hφ : φ.TrueIn A := (Formula.satisfies_conjunctionList_iff Env.empty Δ).mpr hΔ
-    obtain_dep ⟨M, hM, hφ⟩ := exists_true_m hA hφ
+    haveₛ⟨M, hM, hφ⟩ := exists_true_m hA hφ
     have hΔ' := (Formula.satisfies_conjunctionList_iff Env.empty Δ).mp hφ
     exact p.derivation.semantically_entails M (fun ψ hp => (hs ψ hp).elim (hM ψ)
       (fun ⟨χ, hm, e⟩ => e.symm ▸ (pure_sentence_sat_m hM χ).mpr (hΔ' χ hm)))

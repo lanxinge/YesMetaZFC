@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedFamily
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 长测度族对任意内部有限重排的协调性
 
@@ -39,24 +40,24 @@ include Z hw ob lv agree cx
 
 theoremₛ _root_.YesMetaZFC.SetTheory.InnerModel.Ra_agree_d.powers_l : Ea_agree_d ω d V X := by
   intro n D A nw sp ad
-  obtain_dep ⟨E,ev,s⟩ := (ja_generated_source_l Z hw ob lv agree.index).space n nw
+  haveₛ⟨E,ev,s⟩ := (ja_generated_source_l Z hw ob lv agree.index).space n nw
   have dv := Z.1.eq_of_same_members E D (fun t => (s t).trans (sp t).symm) ▸ ev
   exact ⟨agree.sub A,fun h => agree.subset_l k (ja_value_closed_l K ob lv).1 cx dv h ad⟩
 
 theoremₛ _root_.YesMetaZFC.SetTheory.InnerModel.Ra_agree_d.low_function_l (nw : M.mem n ω) (sp : Ep_space_d d n D)
     (fx : M.mem f X) (fn : Fn0_d D d f) : M.mem f V := by
   have cv := (ja_value_closed_l K ob lv).1
-  obtain_dep ⟨E,ev,s⟩ := (ja_generated_source_l Z hw ob lv agree.index).space n nw
+  haveₛ⟨E,ev,s⟩ := (ja_generated_source_l Z hw ob lv agree.index).space n nw
   have dv := Z.1.eq_of_same_members E D (fun t => (s t).trans (sp t).symm) ▸ ev
-  obtain_dep ⟨Q,qv,prod⟩ := ja_prod_l k cv dv agree.index
+  haveₛ⟨Q,qv,prod⟩ := ja_prod_l k cv dv agree.index
   exact agree.subset_l k cv cx qv fx (fun p h => (prod p).mpr (fn.1 p h))
 
-variable (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d ζ π)
+variable (map : Ra_delta_map_d k V W π) (dz : Rd_entry_d d δ π)
     (fam : Es_family_d I π d ζ S F)
 include map dz fam
 
 omit agree cx in
-theoremₛ Es_family_d.compatible_l : Ec_source_d I ω d ζ V F := by
+theoremₛ Es_family_d.compatible_l (sub : M.MemberSubset ζ δ) : Ec_source_d I ω d ζ V F := by
   intro m n q a b U R A mw nw av fn ha hb ar bu ok
   have dv := map.inject.1.input_mem_of_pairMember dz
   have low := ja_generated_source_l Z hw ob lv dv
@@ -65,26 +66,28 @@ theoremₛ Es_family_d.compatible_l : Ec_source_d I ω d ζ V F := by
   have nn := map.natural_l Z hw low.transitive nw (wx n nw)
   haveₛ qv := rd_finite_seq_mem_l via [low.closed, fn0_function_l k (fn.mono_target_l (low.transitive n (wx n nw)))]
   haveₛ qq := map.positions_l via [low.transitive]
-  obtain_dep ⟨D,_,_,sp,_,_⟩ := low.spaces_l Z hw map dz mw
-  obtain_dep ⟨E,E',ev,sq,ee,sq'⟩ := low.spaces_l Z hw map dz nw
-  obtain_dep ⟨A',_,aa⟩ := map.inject.1.2.2 A av
+  haveₛ⟨D,_,_,sp,_,_⟩ := low.spaces_l Z hw map dz mw
+  haveₛ⟨E,E',ev,sq,ee,sq'⟩ := low.spaces_l Z hw map dz nw
+  haveₛ⟨A',_,aa⟩ := map.inject.1.2.2 A av
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ set! (s m n d q A) ⟪⌜eg_project_m⌝ₚ(m, n, d, q, A, s)⟫
     delta0 := deltaₛ eg_project_delta_l .. }
   let η : Env M 5 := ⟨fun i => [m,n,d,q,A].get i,fun _ => V⟩
   have sat s : φ.denote η s ↔ Eg_project_d m n d q A s := readₛ eg_project_sat_l Z.1 ..
-  obtain_dep ⟨B,bv,sep⟩ := ja_separation_l Z ob lv ev φ η (by rowₛ)
-  obtain_dep ⟨B',_,bb⟩ := map.inject.1.2.2 B bv
+  haveₛ⟨B,bv,sep⟩ := ja_separation_l Z ob lv ev φ η (by rowₛ)
+  haveₛ⟨B',_,bb⟩ := map.inject.1.2.2 B bv
   have law : Eg_preimage_d m n d q A E B := fun s se =>
     (sep s).trans ((and_iff_right se).trans (sat s))
-  have lift : Eg_preimage_d m n ζ q A' E' B' := by
+  have lift : Eg_preimage_d m n δ q A' E' B' := by
     transferₛ from law via map.delta using [mm,nn,dz,qq,aa,ee,bb,eg_preimage_delta_l] reading eg_preimage_sat_l
   have ad : M.MemberSubset A D := fun t h => (sp t).mpr (ok t h)
   have be : M.MemberSubset B E := fun s h => ((sep s).mp h).1
   refine ⟨B,fun s => (sep s).trans (and_congr (sq s) (sat s)),?_⟩
   rw [ed_filter_member_l I map.inject.1.1 (fam.filter_l Z sq ha ar) be bb,
     ed_filter_member_l I map.inject.1.1 (fam.filter_l Z sp hb.1 bu) ad aa]
-  exact (lift a ((sq' a).mpr ha)).trans
-    ⟨fun ⟨t,h,g⟩ => cp0_unique_l Z.1 fn ha g hb ▸ h,fun h => ⟨b,h,hb⟩⟩
+  have fa := ha.mono_target_l sub
+  have cp := cp0_mono_l sub hb
+  exact (lift a ((sq' a).mpr fa)).trans
+    ⟨fun ⟨t,h,g⟩ => cp0_unique_l Z.1 fn fa g cp ▸ h,fun h => ⟨b,h,cp⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -1,6 +1,7 @@
 import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornValues
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaObjectGraph
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_SchemaBodyObject
 /-! # 正文检查器到统一对象图的证书 -/
@@ -119,22 +120,22 @@ theoremₛ decode_accept (depth input) :
     exact constant_accept 1 _ (Or.inr rfl)
   | 2 | 3 | 11 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨y, hy, _⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨y, hy, _⟩ := Option.bind_eq_some_iff.mp h
     exact atom_accept _ depth l r (by simp) (Option.isSome_iff_exists.mpr ⟨x, hx⟩)
       (Option.isSome_iff_exists.mpr ⟨y, hy⟩)
   | 4 =>
     rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, _⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, _⟩ := Option.bind_eq_some_iff.mp h
     exact unary_accept 4 depth false p (by table_mem) (decode_accept depth p x hx)
   | 9 | 10 =>
     rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, _⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, _⟩ := Option.bind_eq_some_iff.mp h
     exact unary_accept _ depth true p (by table_mem) (decode_accept (depth + 1) p x hx)
   | 5 | 6 | 7 | 8 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨y, hy, _⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨y, hy, _⟩ := Option.bind_eq_some_iff.mp h
     exact binary_accept _ depth l r (by table_mem) (decode_accept depth l x hx) (decode_accept depth r y hy)
   | _ + 12 => cases h
 termination_by structural input
@@ -203,7 +204,7 @@ private theoremₛ reject_atom_matched (tag depth input) (values : Fin 3 → Nat
     [values 0, nodeValue tag [values 1, values 2]]).mp hHead).2
   have hDepth := (List.cons.inj hFields).1
   have hInput := (List.cons.inj (List.cons.inj hFields).2).1
-  obtain_dep ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
+  haveₛ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
   rw [atom_check tag depth left right hTag, Bool.and_eq_false_iff] at hBad
   rcases hBad with hBad | hBad
   · refine ⟨SchemaObjectGraph.node (n := 3) 0 [.var 0, .var 1] , List.mem_cons_self, ?_⟩
@@ -247,7 +248,7 @@ private theoremₛ reject_binary_matched (tag depth input) (values : Fin 3 → N
     [values 0, nodeValue tag [values 1, values 2]]).mp hHead).2
   have hDepth := (List.cons.inj hFields).1
   have hInput := (List.cons.inj (List.cons.inj hFields).2).1
-  obtain_dep ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
+  haveₛ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
   rw [binary_check tag depth left right hTag, Bool.and_eq_false_iff] at hBad
   rcases hBad with hBad | hBad
   · refine ⟨SchemaObjectGraph.node (n := 3) 1 [.var 0, .var 1] , List.mem_cons_self, ?_⟩

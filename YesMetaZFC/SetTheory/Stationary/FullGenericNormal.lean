@@ -27,23 +27,23 @@ theoremₛ ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
     (hq : Ft_cond_d I ω V q) (below : Ft_le_d (M := M) q A) :
     ∃ T, Ft_cond_d I ω V T ∧ M.MemberSubset T q ∧ Ft_le_d (M := M) T q ∧ Ft_constant_d I X A f T := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨hqV, Y, S, hY, stationary⟩ := hq
+  haveₛ⟨hqV, Y, S, hY, stationary⟩ := hq
   obtain ⟨sub, trace⟩ := ft_le_read_l hZF.1 hY hX below
-  obtain_dep ⟨g, hg, graph⟩ := fillₛ sp_condition_projection_l via [I]
+  haveₛ⟨g, hg, graph⟩ := sp_condition_projection_l via [I]
   obtainₛ F, hF, comp := ⟪f ∘ g⟫
   have reg z x (edge : M.PairMember I z x F) : M.mem x z := by
-    obtain_dep ⟨_, a, hza, hax⟩ := (comp z x).mp edge
+    haveₛ⟨_, a, hza, hax⟩ := (comp z x).mp edge
     exact (((graph z a).mp hza).2 x).mp (regressive a x hax) |>.1
   have target : M.IsSetFunctionFromTo I F q Y :=
     ⟨hF.1, hF.2.1, fun z hz => (hF.2.2 z hz).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩
-  obtain_dep ⟨x, T, _, hT, fiber⟩ := fillₛ fs_normal_l via []
+  haveₛ⟨x, T, _, hT, fiber⟩ := fs_normal_l via []
   have subT : M.MemberSubset T q := fun z hz => ((fiber z).mp hz).1
   obtain ⟨condition, belowT⟩ := ft_stationary_refine_l I hZF hω hV
     ⟨hqV, Y, S, hY, stationary⟩ hY subT hT
   have values z (hz : M.mem z T) : ∃ a, M.mem a A ∧ Sp_inter_d X z a ∧ M.PairMember I a x f := by
     chaseₛ
   obtainₛ z from hT.2.2.1
-  obtain_dep ⟨a, _, _, hax⟩ := values z hz
+  haveₛ⟨a, _, _, hax⟩ := values z hz
   exact_pack ⟨T, condition, subT, belowT, x, by chaseₛ, values⟩
 
 /-- 常值加强的集合由分离直接构造，供已有 Generic_d.meets 调用。 -/
@@ -71,13 +71,13 @@ theoremₛ ft_generic_normal_l (hZFC) {ω δ V P R A X f}
   have dense : Dense_d M P R P (fun T => M.mem T D) A := by
     intro q hq
     have qA := ((order q A).mp hq.2.2).2.2
-    obtain_dep ⟨T, hT, sub, below, constant⟩ :=
+    haveₛ⟨T, hT, sub, below, constant⟩ :=
       ft_constant_refine_l I hZFC hω hV hX hf regressive (carrier.valid q hq.1) qA
     have hTP := carrier.subset q T hq.1 sub hT
     exact ⟨T, ⟨hTP, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hTP),
       (order T q).mpr ⟨hTP, hq.1, below⟩⟩,
       (read T).mpr ⟨hTP, ft_le_trans_l hZF.1 below qA, constant⟩⟩
-  obtain_dep ⟨T, hT, hTD⟩ := generic.meets A hA D dense
+  haveₛ⟨T, hT, hTD⟩ := generic.meets A hA D dense
   exact ⟨T, hT, ((read T).mp hTD).2⟩
 
 end YesMetaZFC.SetTheory.Stationary

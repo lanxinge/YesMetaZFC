@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.StageRun
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_StageFrameTables
 /-! # 实际阶段前段列及其逐图并 -/
@@ -41,7 +42,7 @@ theoremₛ cl_frame_union_graph_l (kp : M.Models KP) (sep : Sep_schema_d M)
       Rd_entry_d i r D ∧ Rt_tuple_d v r ∧ M.mem x (v k) := by
   obtainₛ B, cut := ⟪x ∈ V | Cl_frame_object_d[k] (D, x)⟫ via sep
   have owned x (hx : Cl_frame_object_d k D x) : M.mem x V := by
-    obtain_dep ⟨i,r,v,ir,tag,hx⟩ := hx
+    haveₛ⟨i,r,v,ir,tag,hx⟩ := hx
     have rV := (rd_entry_transitive_l tr vd ir).2
     balance [tr, Rt_tuple_d.members_l]
   exact ⟨B,fun x => (cut x).trans ⟨fun h => h.2,fun h => ⟨owned x h,h⟩⟩⟩
@@ -56,11 +57,11 @@ theoremₛ cl_frame_union_columns_l (kp sep) {ω D V}
   let φ : BinarySchema 1 := {code := closedₛ cl_frame_fiber_union_m k (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
   have sat j F : φ.denote ρ j F ↔ Cl_frame_fiber_union_d k D j F := readₛ cl_frame_fiber_union_sat_l k kp.1 ..
-  obtain_dep ⟨B,_,bf₀,cert⟩ := uniform φ ρ ω (fun _ h => h) (fun j _ => by
+  haveₛ⟨B,_,bf₀,cert⟩ := uniform φ ρ ω (fun _ h => h) (fun j _ => by
     obtainₛ F, cut := ⟪x ∈ V | Cl_frame_fiber_d[k] (D, j, x)⟫ via sep
     refine ⟨F,(sat j F).mpr fun x => (cut x).trans ⟨fun h => h.2,?_⟩⟩
     intro hx
-    obtain_dep ⟨i,r,A,v,ir,tag,jA,xA⟩ := hx
+    haveₛ⟨i,r,A,v,ir,tag,jA,xA⟩ := hx
     have rV := (rd_entry_transitive_l tr vd ir).2
     have av := (rd_entry_transitive_l tr (Rt_tuple_d.members_l tag tr rV k) jA).2
     exact ⟨tr A av x xA,⟨i,r,A,v,ir,tag,jA,xA⟩⟩)
@@ -144,15 +145,15 @@ theoremₛ cl_frame_view_union_l
         Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Qs Gs H As L := by
   let A := {i : M.Domain // M.mem i ξ}
   let B := {j : M.Domain // M.mem j ω}
-  obtain_dep ⟨r,ir⟩ := Classical.axiomOfChoice (fun i : A => (h.frames.2 i.val).mp i.property)
+  haveₛ⟨r,ir⟩ := Classical.axiomOfChoice (fun i : A => (h.frames.2 i.val).mp i.property)
   obtainₛ v from Classical.axiomOfChoice (fun i : A => h.rows i.val (r i) (ir i))
   have load {i p : M.Domain} {w : Fin 7 → M.Domain} (ip : Rd_entry_d i p D) (tag : Rt_tuple_d w p) :
       ∃ j : A, w = v j := by
     let j : A := ⟨i,(h.frames.2 i).mpr ⟨p,ip⟩⟩
     exact ⟨j,rt_tuple_inj_l (h.frames.1.2 i p (r j) ip (ir j) ▸ tag) (hv j).1⟩
   have cover {t : M.Domain} (ht : M.mem t α) : ∃ i : A, M.mem t (v i 0) := by
-    obtain_dep ⟨i,p,w,ip,tag,tw⟩ := h.cover t ht
-    obtain_dep ⟨j,eq⟩ := load ip tag
+    haveₛ⟨i,p,w,ip,tag,tw⟩ := h.cover t ht
+    haveₛ⟨j,eq⟩ := load ip tag
     exact ⟨j,eq ▸ tw⟩
   let old (i : A) := (hv i).2.2
   have before (i l : A) (il : i = l ∨ M.mem i.val l.val) : M.MemberSubset (v i 0) (v l 0) ∧
@@ -171,16 +172,16 @@ theoremₛ cl_frame_view_union_l
     · exact .inl (.inl (Subtype.ext (K.1.eq_of_same_members _ _ eq)))
     · exact .inl (.inr il)
     · exact .inr li
-  obtain_dep ⟨T,ord,tr,_⟩ := it_linear_order_l K oa
+  haveₛ⟨T,ord,tr,_⟩ := it_linear_order_l K oa
   have lin t s (hs : M.mem s α) (ts : M.mem t s) := (tr t s).mpr ⟨oa.transitive s hs t ts,hs,.inr ts⟩
-  obtain_dep ⟨H,Hmem⟩ := cl_frame_union_graph_l K sep trV dV 4
-  obtain_dep ⟨As,Amem⟩ := cl_frame_union_graph_l K sep trV dV 5
-  obtain_dep ⟨L,Lmem⟩ := cl_frame_union_graph_l K sep trV dV 6
-  obtain_dep ⟨Qs,qf,qd,qread⟩ := cl_frame_union_columns_l K sep trV dV uniform 2
-  obtain_dep ⟨Gs,gf,gd,gread⟩ := cl_frame_union_columns_l K sep trV dV uniform 3
+  haveₛ⟨H,Hmem⟩ := cl_frame_union_graph_l K sep trV dV 4
+  haveₛ⟨As,Amem⟩ := cl_frame_union_graph_l K sep trV dV 5
+  haveₛ⟨L,Lmem⟩ := cl_frame_union_graph_l K sep trV dV 6
+  haveₛ⟨Qs,qf,qd,qread⟩ := cl_frame_union_columns_l K sep trV dV uniform 2
+  haveₛ⟨Gs,gf,gd,gread⟩ := cl_frame_union_columns_l K sep trV dV uniform 3
   -- 在证明中为条件内已经构造的列选取逐行记号。
-  obtain_dep ⟨Q,iq⟩ := Classical.axiomOfChoice (fun j : B => (qd j.val).mp j.property)
-  obtain_dep ⟨G,ig⟩ := Classical.axiomOfChoice (fun j : B => (gd j.val).mp j.property)
+  haveₛ⟨Q,iq⟩ := Classical.axiomOfChoice (fun j : B => (qd j.val).mp j.property)
+  haveₛ⟨G,ig⟩ := Classical.axiomOfChoice (fun j : B => (gd j.val).mp j.property)
   have picksQ (i : A) : ∃ f : B → M.Domain, ∀ j, Rd_entry_d j.val (f j) (v i 2) :=
     Classical.axiomOfChoice (fun j : B => ((old i).models.2 j.val).mp j.property)
   have picksG (i : A) : ∃ f : B → M.Domain, ∀ j, Rd_entry_d j.val (f j) (v i 3) :=
@@ -188,7 +189,7 @@ theoremₛ cl_frame_view_union_l
   obtain ⟨Q₀,iq₀⟩ := Classical.axiomOfChoice picksQ
   obtain ⟨G₀,ig₀⟩ := Classical.axiomOfChoice picksG
   have d (i : A) (j : B) := (old i).diagram j.val (Q₀ i j) (G₀ i j) (iq₀ i j) (ig₀ i j)
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨o,_,ow⟩ := hw.1.1
   let o₀ : B := ⟨o,ow⟩
   have tt (i : A) := (d i o₀).order
   have in_order (i : A) t s : Rd_entry_d t s (v i 1) → Rd_entry_d t s T := by
@@ -203,13 +204,13 @@ theoremₛ cl_frame_view_union_l
   have ord_mem p : M.mem p T ↔ ∃ i : A, M.mem p (v i 1) := by
     constructor
     · intro hp
-      obtain_dep ⟨t,s,tag⟩ := ord.relation p hp
+      haveₛ⟨t,s,tag⟩ := ord.relation p hp
       obtainₛ i from cover (ord.bound t s ⟨p,tag,hp⟩).2
-      obtain_dep ⟨q,hq,qp⟩ := (order_at i t s hi).mp ⟨p,tag,hp⟩
+      haveₛ⟨q,hq,qp⟩ := (order_at i t s hi).mp ⟨p,tag,hp⟩
       exact ⟨i,kpair_unique_l M K.1 hq tag ▸ qp⟩
     · rintro ⟨i,hi⟩
-      obtain_dep ⟨t,s,tag⟩ := (tt i).relation p hi
-      obtain_dep ⟨q,hq,qp⟩ := in_order i t s ⟨p,tag,hi⟩
+      haveₛ⟨t,s,tag⟩ := (tt i).relation p hi
+      haveₛ⟨q,hq,qp⟩ := in_order i t s ⟨p,tag,hi⟩
       exact kpair_unique_l M K.1 hq tag ▸ qp
   have norm (k : Fin 7) (F : M.Domain)
       (read : ∀ x, M.mem x F ↔ ∃ i p, ∃ w : Fin 7 → M.Domain, Rd_entry_d i p D ∧ Rt_tuple_d w p ∧ M.mem x (w k)) :
@@ -217,7 +218,7 @@ theoremₛ cl_frame_view_union_l
     intro x
     refine (read x).trans ⟨?_,fun ⟨i,hx⟩ => ⟨i.val,r i,v i,ir i,(hv i).1,hx⟩⟩
     rintro ⟨i,p,w,ip,tag,hx⟩
-    obtain_dep ⟨j,eq⟩ := load ip tag
+    haveₛ⟨j,eq⟩ := load ip tag
     exact ⟨j,eq ▸ hx⟩
   have fiber (k : Fin 7) (j : B) (F : M.Domain) (W : A → M.Domain)
       (fn : ∀ i, M.IsSetFunction I (v i k)) (names : ∀ i, Rd_entry_d j.val (W i) (v i k))
@@ -227,7 +228,7 @@ theoremₛ cl_frame_view_union_l
     intro x
     refine (read x).trans ⟨?_,fun ⟨i,hx⟩ => ⟨i.val,r i,W i,v i,ir i,(hv i).1,names i,hx⟩⟩
     rintro ⟨i,p,A₀,w,ip,tag,jA,hx⟩
-    obtain_dep ⟨l,eq⟩ := load ip tag
+    haveₛ⟨l,eq⟩ := load ip tag
     exact ⟨l,(fn l).2 j.val A₀ (W l) (eq ▸ jA) (names l) ▸ hx⟩
   have qmem (j : B) := fiber 2 j (Q j) (fun i => Q₀ i j) (fun i => (old i).models.1)
     (fun i => iq₀ i j) (qread j.val (Q j) (iq j))
@@ -276,10 +277,10 @@ theoremₛ cl_frame_view_union_l
     · rintro ⟨l,tf⟩
       rcases compare i l with il | li
       · balance [Iff.mp _ tf, pres]
-      · obtain_dep ⟨p,tag,pf⟩ := tf
+      · haveₛ⟨p,tag,pf⟩ := tf
         exact (pres l i (.inr li) t s f ((tt l).bound t s ⟨p,tag,(domain l p).mpr ⟨f,pf⟩⟩).2).mpr ⟨p,tag,pf⟩
     · balance via []
-  obtain_dep ⟨l_at,ld⟩ := at_arrow lmem (fun i l il => (before i l il).2.common) (fun i => (old i).common_keys.2)
+  haveₛ⟨l_at,ld⟩ := at_arrow lmem (fun i l il => (before i l il).2.common) (fun i => (old i).common_keys.2)
   have garrow (j : B) := at_arrow (gmem j)
     (fun i l il => ((before i l il).2.columns j.val _ _ _ _ (iq₀ i j) (ig₀ i j) (iq₀ l j) (ig₀ l j)).2)
     (fun i => (d i j).map_domain)
@@ -288,10 +289,10 @@ theoremₛ cl_frame_view_union_l
       (push : ∀ i l, i = l ∨ M.mem i.val l.val → ∀ x y, Rd_entry_d x y (W i) → Rd_entry_d x y (W l)) :
       M.IsSetFunction I F := by
     refine ⟨fun p hp => ?_,fun x y z xy xz => ?_⟩
-    · obtain_dep ⟨i,ip⟩ := (read p).mp hp
+    · haveₛ⟨i,ip⟩ := (read p).mp hp
       exact (fn i).1 p ip
-    · obtain_dep ⟨i,iy⟩ := (entries read x y).mp xy
-      obtain_dep ⟨l,lz⟩ := (entries read x z).mp xz
+    · haveₛ⟨i,iy⟩ := (entries read x y).mp xy
+      haveₛ⟨l,lz⟩ := (entries read x z).mp xz
       rcases compare i l with il | li
       · exact (fn l).2 x y z (push i l il x y iy) lz
       · exact (fn i).2 x y z iy (push l i (.inr li) x z lz)
@@ -314,8 +315,8 @@ theoremₛ cl_frame_view_union_l
     apply graph_fn read fn
     intro i l il p f pf
     have ip := (dom i p).mpr ⟨f,pf⟩
-    obtain_dep ⟨t,s,tag⟩ := (tt i).relation p ip
-    obtain_dep ⟨q,hq,qf⟩ := (pres i l il t s f ((tt i).bound t s ⟨p,tag,ip⟩).2).mpr ⟨p,tag,pf⟩
+    haveₛ⟨t,s,tag⟩ := (tt i).relation p ip
+    haveₛ⟨q,hq,qf⟩ := (pres i l il t s f ((tt i).bound t s ⟨p,tag,ip⟩).2).mpr ⟨p,tag,pf⟩
     exact kpair_unique_l M K.1 hq tag ▸ qf
   have lf := fn_arrow lmem (fun i => (old i).common_keys.1) (fun i => (old i).common_keys.2)
     (fun i l il => (before i l il).2.common)
@@ -326,28 +327,28 @@ theoremₛ cl_frame_view_union_l
     (fun i l il => ((before i l il).2.columns j.val _ _ _ _ (iq₀ i j) (ig₀ i j) (iq₀ l j) (ig₀ l j)).2)
   have arrow_bound {F t s f : M.Domain} (dom : M.IsDomainOf I T F) (ts : It_map_d F t s f) :
       M.mem t α ∧ M.mem s α := by
-    obtain_dep ⟨p,tag,pf⟩ := ts
+    haveₛ⟨p,tag,pf⟩ := ts
     exact ord.bound t s ⟨p,tag,(dom p).mpr ⟨f,pf⟩⟩
   have inside {F t s f : M.Domain} (dom : M.IsDomainOf I T F) (ts : It_map_d F t s f)
       (i : A) (hs : M.mem s (v i 0)) : M.mem t (v i 0) := by
-    obtain_dep ⟨p,tag,pf⟩ := ts
+    haveₛ⟨p,tag,pf⟩ := ts
     exact ((tt i).bound t s ((order_at i t s hs).mp ⟨p,tag,(dom p).mpr ⟨f,pf⟩⟩)).1
   have diag (j : B) : It_diagram_d I ω α T (Q j) (G j) := by
     have qd' := in_dom (qmem j) (fun i => (d i j).model_domain)
     have gd' := (garrow j).2
     refine_pack ⟨ord,qfn j,qd',?_,gfn j,gd',?_,?_,?_⟩
     · intro t c tc
-      obtain_dep ⟨i,ht⟩ := cover ((qd' t).mpr ⟨c,tc⟩)
+      haveₛ⟨i,ht⟩ := cover ((qd' t).mpr ⟨c,tc⟩)
       exact (d i j).models t c ((q_at j i t c ht).mp tc)
     · intro t s f c X R b Y S ts tc sb sx sy
-      obtain_dep ⟨i,hs⟩ := cover (arrow_bound gd' ts).2
+      haveₛ⟨i,hs⟩ := cover (arrow_bound gd' ts).2
       exact (d i j).elementary t s f c X R b Y S (((garrow j).1 i t s f hs).mp ts)
         ((q_at j i t c (inside gd' ts i hs)).mp tc) ((q_at j i s b hs).mp sb) sx sy
     · intro t f tf x y xy
-      obtain_dep ⟨i,ht⟩ := cover (arrow_bound gd' tf).2
+      haveₛ⟨i,ht⟩ := cover (arrow_bound gd' tf).2
       exact (d i j).identity t f (((garrow j).1 i t t f ht).mp tf) x y xy
     · intro t s u f g p tf sg tp x y z xy yz
-      obtain_dep ⟨i,hu⟩ := cover (arrow_bound gd' tp).2
+      haveₛ⟨i,hu⟩ := cover (arrow_bound gd' tp).2
       exact (d i j).comp t s u f g p (((garrow j).1 i t s f (inside gd' sg i hu)).mp tf)
         (((garrow j).1 i s u g hu).mp sg) (((garrow j).1 i t u p hu).mp tp) x y z xy yz
   have col_names {j Q' G' : M.Domain} (q : Rd_entry_d j Q' Qs) (g : Rd_entry_d j G' Gs) :
@@ -357,66 +358,66 @@ theoremₛ cl_frame_view_union_l
   have hrun : Cl_stage_column_view_d K Row ω α T Qs Gs H As L := by
     refine_pack ⟨⟨qf,qd⟩,⟨gf,gd⟩,⟨af,ad⟩,?_,?_,?_,?_,?_,?_,?_⟩
     · intro j Q' G' q g
-      obtain_dep ⟨k,_,eq,eq'⟩ := col_names q g
+      haveₛ⟨k,_,eq,eq'⟩ := col_names q g
       exact eq ▸ eq' ▸ diag k
     · intro t ht
-      obtain_dep ⟨i,ti⟩ := cover ht
-      obtain_dep ⟨δ,a,F,N,J,X,row,tk,ta,stage⟩ := (old i).stage t ti
+      haveₛ⟨i,ti⟩ := cover ht
+      haveₛ⟨δ,a,F,N,J,X,row,tk,ta,stage⟩ := (old i).stage t ti
       refine_pack ⟨δ,a,F,N,J,X,row,(height_at i t δ ti).mpr tk,(param_at i t a ti).mpr ta,?_⟩
       intro j Q' q
       let j₀ : B := ⟨j,(qd j).mpr ⟨Q',q⟩⟩
-      obtain_dep ⟨c,Y,R,jY,tc,src⟩ := stage j (Q₀ i j₀) (iq₀ i j₀)
+      haveₛ⟨c,Y,R,jY,tc,src⟩ := stage j (Q₀ i j₀) (iq₀ i j₀)
       exact_pack ⟨c,Y,R,jY,qf.2 j (Q j₀) Q' (iq j₀) q ▸ (q_at j₀ i t c ti).mpr tc,src⟩
     · intro j l Q' G' Q'' G'' q g q' g' t s f u tf tu
-      obtain_dep ⟨j₀,hj,eq,eg⟩ := col_names q g
-      obtain_dep ⟨l₀,hl,eq',eg'⟩ := col_names q' g'
+      haveₛ⟨j₀,hj,eq,eg⟩ := col_names q g
+      haveₛ⟨l₀,hl,eq',eg'⟩ := col_names q' g'
       subst j l Q' G' Q'' G''
-      obtain_dep ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 tf).2
+      haveₛ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 tf).2
       have ht := inside (garrow j₀).2 tf i hs
-      obtain_dep ⟨p,tp,read⟩ := (old i).common j₀.val l₀.val _ _ _ _ (iq₀ i j₀) (ig₀ i j₀) (iq₀ i l₀) (ig₀ i l₀)
+      haveₛ⟨p,tp,read⟩ := (old i).common j₀.val l₀.val _ _ _ _ (iq₀ i j₀) (ig₀ i j₀) (iq₀ i l₀) (ig₀ i l₀)
         t s f u (((garrow j₀).1 i t s f hs).mp tf) (((garrow l₀).1 i t s u hs).mp tu)
       exact ⟨p,(l_at i t s p hs).mpr tp,fun c X R a Y S tc ta mx my =>
         read c X R a Y S ((q_at j₀ i t c ht).mp tc) ((q_at l₀ i t a ht).mp ta) mx my⟩
     · intro j Q' t s f c X R b Y S q ts tc sb sx sy
       let j₀ : B := ⟨j,(qd j).mpr ⟨Q',q⟩⟩
       have eq := qf.2 j (Q j₀) Q' (iq j₀) q
-      obtain_dep ⟨i,hs⟩ := cover (arrow_bound ld ts).2
+      haveₛ⟨i,hs⟩ := cover (arrow_bound ld ts).2
       exact (old i).carrier j (Q₀ i j₀) t s f c X R b Y S (iq₀ i j₀) ((l_at i t s f hs).mp ts)
         ((q_at j₀ i t c (inside ld ts i hs)).mp (eq.symm ▸ tc)) ((q_at j₀ i s b hs).mp (eq.symm ▸ sb)) sx sy
     · intro j G' t s f k l g ts tk sl
       let j₀ : B := ⟨j,(gd j).mpr ⟨G',g⟩⟩
       have ts : It_map_d (G j₀) t s f := (gf.2 j (G j₀) G' (ig j₀) g).symm ▸ ts
-      obtain_dep ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 ts).2
+      haveₛ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 ts).2
       exact (old i).move j (G₀ i j₀) t s f k l (ig₀ i j₀) (((garrow j₀).1 i t s f hs).mp ts)
         ((height_at i t k (inside (garrow j₀).2 ts i hs)).mp tk) ((height_at i s l hs).mp sl)
     · intro j G' t s f k g ts tk x xk
       let j₀ : B := ⟨j,(gd j).mpr ⟨G',g⟩⟩
       have ts : It_map_d (G j₀) t s f := (gf.2 j (G j₀) G' (ig j₀) g).symm ▸ ts
-      obtain_dep ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 ts).2
+      haveₛ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 ts).2
       exact (old i).fix j (G₀ i j₀) t s f k (ig₀ i j₀) (((garrow j₀).1 i t s f hs).mp ts)
         ((height_at i t k (inside (garrow j₀).2 ts i hs)).mp tk) x xk
     · intro j G' t s f a b g ts ta sb
       let j₀ : B := ⟨j,(gd j).mpr ⟨G',g⟩⟩
       have ts : It_map_d (G j₀) t s f := (gf.2 j (G j₀) G' (ig j₀) g).symm ▸ ts
-      obtain_dep ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 ts).2
+      haveₛ⟨i,hs⟩ := cover (arrow_bound (garrow j₀).2 ts).2
       exact (old i).parameter j (G₀ i j₀) t s f a b (ig₀ i j₀) (((garrow j₀).1 i t s f hs).mp ts)
         ((param_at i t a (inside (garrow j₀).2 ts i hs)).mp ta) ((param_at i s b hs).mp sb)
   refine_pack ⟨T,Qs,Gs,H,As,L,⟨hrun,lin,⟨hf,hd⟩,⟨lf,ld⟩,?_,?_,?_⟩,?_⟩
   · intro t f tf x y xy
-    obtain_dep ⟨i,ht⟩ := cover (arrow_bound ld tf).2
+    haveₛ⟨i,ht⟩ := cover (arrow_bound ld tf).2
     exact (old i).diagonal t f ((l_at i t t f ht).mp tf) x y xy
   · intro t k tk
-    obtain_dep ⟨i,ik⟩ := (entries hmem t k).mp tk
+    haveₛ⟨i,ik⟩ := (entries hmem t k).mp tk
     exact (old i).small t k ik
   · intro t s k l ts tk sl
-    obtain_dep ⟨i,hs⟩ := cover ((hd s).mpr ⟨l,sl⟩)
+    haveₛ⟨i,hs⟩ := cover ((hd s).mpr ⟨l,sl⟩)
     exact (old i).strict t s k l ts ((height_at i t k ((tt i).ordinal.transitive s hs t ts)).mp tk) ((height_at i s l hs).mp sl)
   · intro i p ip w tag
-    obtain_dep ⟨k,eq⟩ := load ip tag
+    haveₛ⟨k,eq⟩ := load ip tag
     subst w
     refine ⟨order_at k,height_at k,param_at k,l_at k,?_⟩
     intro j q g q' g' jq jg jq' jg'
-    obtain_dep ⟨j₀,hj,eqQ,eqG⟩ := col_names jq' jg'
+    haveₛ⟨j₀,hj,eqQ,eqG⟩ := col_names jq' jg'
     subst j
     exact ((old k).models.1.2 j₀.val (Q₀ k j₀) q (iq₀ k j₀) jq) ▸
       ((old k).arrows.1.2 j₀.val (G₀ k j₀) g (ig₀ k j₀) jg) ▸ eqQ ▸ eqG ▸
@@ -439,15 +440,15 @@ theoremₛ Cl_stage_frame_chain_d.union_l {ω Ω z α E ξ D}
   have frames : Cl_stage_frame_view_d K Row ω Ω α ξ D := by
     refine ⟨h.index,h.frames,?_,h.grows,h.cover⟩
     intro i r ir
-    obtain_dep ⟨v,tag,sub,run⟩ := h.rows i r ir
+    haveₛ⟨v,tag,sub,run⟩ := h.rows i r ir
     exact ⟨v,tag,sub,⟨⟨run.models,run.arrows,run.parameters,run.diagram,run.stage,run.common,run.carrier,
       run.move,run.fix,run.parameter⟩,run.linear,run.heights,run.common_keys,run.diagonal,run.small,run.strict⟩⟩
-  obtain_dep ⟨V,tr,vd,_⟩ := ZF.tc_exists_l I Z D
+  haveₛ⟨V,tr,vd,_⟩ := ZF.tc_exists_l I Z D
   have uniform : Sc_uniform_schema_d M ω := by
     intro n φ ρ A _ total
-    obtain_dep ⟨Y,F,ff,read⟩ := ZFC.collect_choice_l I CM φ ρ A total
+    haveₛ⟨Y,F,ff,read⟩ := ZFC.collect_choice_l I CM φ ρ A total
     exact ⟨F,Y,fn0_of_function_l K ff,read⟩
-  obtain_dep ⟨T,Q,G,H,As,L,run,keep⟩ := cl_frame_view_union_l K frames hw oa (ZF.separates_l Z) uniform tr vd
+  haveₛ⟨T,Q,G,H,As,L,run,keep⟩ := cl_frame_view_union_l K frames hw oa (ZF.separates_l Z) uniform tr vd
   exact_pack ⟨T,Q,G,H,As,L,⟨⟨run.models,run.arrows,run.parameters,run.diagram,run.stage,run.common,run.carrier,
     run.move,run.fix,run.parameter⟩,run.linear,run.heights,run.common_keys,run.diagonal,run.small,run.strict⟩,keep⟩
 

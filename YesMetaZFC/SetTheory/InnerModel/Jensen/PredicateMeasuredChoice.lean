@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredRows
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 三种带失败标记的选择图
 
@@ -93,10 +94,10 @@ theoremₛ Ra_section_d.read_l (k : M.Models KP) (fn : Fn0_d W W F)
 theoremₛ Ra_return_d.unique_l (k)
     (meet : ∀ A B, M.mem A U → M.mem B U → ∃ i, M.mem i A ∧ M.mem i B) (fn)
     (a : Ra_return_d d U W F x y) (b : Ra_return_d d U W F x z) : y = z := by
-  obtain_dep ⟨_,A,au,sa⟩ := a
-  obtain_dep ⟨_,B,bu,sb⟩ := b
-  obtain_dep ⟨j,ja,jb⟩ := meet A B au bu
-  obtain_dep ⟨_,_,pair,py⟩ := ((sa j).mp ja).2
+  haveₛ⟨_,A,au,sa⟩ := a
+  haveₛ⟨_,B,bu,sb⟩ := b
+  haveₛ⟨j,ja,jb⟩ := meet A B au bu
+  haveₛ⟨_,_,pair,py⟩ := ((sa j).mp ja).2
   exact ((Ra_section_d.read_l k fn pair py).mp ((sb j).mp jb).2).symm
 
 theoremₛ Ra_qgraph_d.read_l (h : Ra_qgraph_d d U W F G) (xy : Rd_entry_d x y G) :
@@ -131,7 +132,7 @@ variable (cut : ∀ x, M.mem x Y → ∀ y, Ra_cut_d U x y → M.mem y Y)
 include cut dw dy fy
 
 theoremₛ quant_graph_l : ∃ G, M.mem G Y ∧ Ra_qgraph_d d U W F G := by
-  obtain_dep ⟨B,by',read⟩ := h.quant_table_l k cut dw dy fy
+  haveₛ⟨B,by',read⟩ := h.quant_table_l k cut dw dy fy
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (y x z) ⟪x = y ∧ y ∈ z⟫
     delta0 := deltaₛ .conj (.atom ..) (.mem ..) }
@@ -146,7 +147,7 @@ theoremₛ quant_graph_l : ∃ G, M.mem G Y ∧ Ra_qgraph_d d U W F G := by
 theoremₛ return_graph_l
     (meet fn) :
     ∃ G, M.mem G Y ∧ Ra_rgraph_d d U W F G := by
-  obtain_dep ⟨B,by',bw,read⟩ := h.return_table_l k cut dw dy fy
+  haveₛ⟨B,by',bw,read⟩ := h.return_table_l k cut dw dy fy
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ set! (x y z R) ⟪y ∈ z ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .conj (.mem ..) (rd_entry0_delta_l ..) }
@@ -154,7 +155,7 @@ theoremₛ return_graph_l
   refine h.answers_l k φ envₛ[d, B] (by rowₛ [h.subset_l k dy dw, be]) (P := Ra_return_d d U W F)
     ?_ (fun _ _ _ _ _ _ => Ra_return_d.unique_l k meet fn)
   intro x z xw zw
-  obtain_dep ⟨p,pw,pair⟩ := h.inner.pair_l k xw zw
+  haveₛ⟨p,pw,pair⟩ := h.inner.pair_l k xw zw
   simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l k.1]
   refine (Iff.trans ?_ (read pw pair))
   exact and_congr Iff.rfl ⟨fun ⟨_,h,qb⟩ => kpair_unique_l M k.1 h pair ▸ qb,fun pb => ⟨p,pair,pb⟩⟩

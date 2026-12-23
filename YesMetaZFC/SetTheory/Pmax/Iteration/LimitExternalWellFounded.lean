@@ -28,7 +28,7 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
     ∃ k c X R p g, M.mem k δ ∧ Rd_entry_d k c Q ∧ Smdl_d I c X R ∧ It_map_d G k δ p ∧
       Il_descent_d ω X R g ∧ ∀ i x, Rd_entry_d i x g ↔ M.mem i ω ∧ ∃ y, Rd_entry_d i y f ∧ Rd_entry_d x y p := by
   have δα := (diag.model_domain δ).mpr ⟨b,db⟩
-  obtain_dep ⟨_,sequence⟩ := cof.hasCofinalSequence
+  haveₛ⟨_,sequence⟩ := cof.hasCofinalSequence
   have lim : M.IsLimitOrdinal δ := sequence.isLimitOrdinal
   let ρ := envₛ[G, f, δ]
   let φ : BinarySchema 3 := {
@@ -37,17 +37,17 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
     apply (BinarySchema.read_open _ _ ρ i k).trans
     simp only [Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, il_desc_stage_sat_l Z.1]
     rfl
-  obtain_dep ⟨F,fn₀,read⟩ := ZF.ordinal_uniformize_l Z φ ρ (D := ω) lim.1
+  haveₛ⟨F,fn₀,read⟩ := ZF.ordinal_uniformize_l Z φ ρ (D := ω) lim.1
     (fun i iw => by
       chaseₛ [down.1] at i as ⟨y,yY,iy⟩
-      obtain_dep ⟨k,kδ,p,x,leg,xy⟩ := limits δ b Y S δα lim db dst y yY
+      haveₛ⟨k,kδ,p,x,leg,xy⟩ := limits δ b Y S δα lim db dst y yY
       exact ⟨k,(sat i k).mpr ⟨kδ,y,p,x,iy,leg,xy⟩⟩)
     (fun i k _ h => ((sat i k).mp h).1)
   have fn := fn0_function_l kp fn₀
   obtainₛ A, ran := ⟪ranₛ(F)⟫
-  obtain_dep ⟨k,kδ,bound⟩ := (cof.range_bounded_of_domain_mem Z I wμ fn ran).exists_bound
+  haveₛ⟨k,kδ,bound⟩ := (cof.range_bounded_of_domain_mem Z I wμ fn ran).exists_bound
   have kα := diag.order.ordinal.transitive δ δα k kδ
-  obtain_dep ⟨c,X,R,kc,src⟩ := diag.model_l Z kα
+  haveₛ⟨c,X,R,kc,src⟩ := diag.model_l Z kα
   obtain ⟨p,kp₀⟩ := diag.map_l Z (linear k δ δα kδ)
   haveₛ mp := diag.elementary via []
   obtainₛ (point) g, gg, exactVals := ⟪i ∈ ω ↦ x ∈ X | ∃ y, Rd_entry_d(i, y, f) ∧ Rd_entry_d(x, y, p)⟫ using I
@@ -56,21 +56,21 @@ theoremₛ il_limit_descent_pull_l {ω α T Q G δ μ b Y S f} (hw : M.IsOmega �
     chaseₛ [fn] at i as ⟨j,jδ,ij⟩
     have jα := diag.order.ordinal.transitive δ δα j jδ
     have jk := (bound j ((ran j).mpr ⟨i,ij⟩)).elim (fun e => e.symm ▸ diag.order.refl k kα) (linear j k kα)
-    obtain_dep ⟨y,p₀,x,iy,jp,xy⟩ := ((sat i j).mp (read i j ij)).2
-    obtain_dep ⟨a,A,U,ja,pre⟩ := diag.model_l Z jα
-    obtain_dep ⟨l,jl⟩ := diag.map_l Z jk
+    haveₛ⟨y,p₀,x,iy,jp,xy⟩ := ((sat i j).mp (read i j ij)).2
+    haveₛ⟨a,A,U,ja,pre⟩ := diag.model_l Z jα
+    haveₛ⟨l,jl⟩ := diag.map_l Z jk
     haveₛ old := diag.elementary via [jp]
     haveₛ move := diag.elementary via [jl]
     chaseₛ [diag] as ⟨x', x'y⟩ : ∃ x', Rd_entry_d x' y p
     refine ⟨x', by chaseₛ, ⟨y,iy,x'y⟩, ?_⟩
     intro x'' hx'
-    obtain_dep ⟨y',iy',xy'⟩ := hx'
+    haveₛ⟨y',iy',xy'⟩ := hx'
     have e := (fn0_function_l kp down.1).1.2 i y y' iy iy'
     balance [mp.1.2]
   refine_pack ⟨k,c,X,R,p,g,kδ,kc,src,kp₀,⟨fn0_of_function_l kp gg,?_⟩,exactVals⟩
   intro i iw j jw ij x _ y _ ix jy
-  obtain_dep ⟨_,a,ia,xa⟩ := (exactVals i x).mp ix
-  obtain_dep ⟨_,b,jb,yb⟩ := (exactVals j y).mp jy
+  haveₛ⟨_,a,ia,xa⟩ := (exactVals i x).mp ix
+  haveₛ⟨_,b,jb,yb⟩ := (exactVals j y).mp jy
   exact (mp.relation_l I Z hw src dst yb xa).mpr
     (down.2 i iw j jw ij a (down.1.bound_l ia).2 b (down.1.bound_l jb).2 ia jb)
 
@@ -91,8 +91,8 @@ theoremₛ il_limit_diagram_wf_l {ω α T Q G δ μ b Y S}
     WellFounded (smdl_structure_l I (R := S) dst.2.1).mem := by
   apply Classical.byContradiction
   intro bad
-  obtain_dep ⟨f,down⟩ := il_external_relation_descent_l Z hw (ZFC.dc_l I CM hw) wf bad
-  obtain_dep ⟨k,c,X,R,p,g,kδ,kc,src,_,desc,_⟩ := il_limit_descent_pull_l Z hw cof wμ diag linear limits db dst down
+  haveₛ⟨f,down⟩ := il_external_relation_descent_l Z hw (ZFC.dc_l I CM hw) wf bad
+  haveₛ⟨k,c,X,R,p,g,kδ,kc,src,_,desc,_⟩ := il_limit_descent_pull_l Z hw cof wμ diag linear limits db dst down
   balance [il_descent_not_wf_l Z, earlier]
 
 end YesMetaZFC.SetTheory.Pmax

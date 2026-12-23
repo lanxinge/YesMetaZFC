@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDeltaCompile
 import YesMetaZFC.Model.SetTheory.ProjectTarski
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词初等性的见证判据
 
@@ -35,7 +36,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
       (ρ : Env X n) (η : Env Y n) (eq : ∀ j, (ρ.bound j).val = (η.bound j).val)
       (hex : ∃ x : Y.Domain, Formula.satisfies (η.push x) p) :
       ∃ x : X.Domain, ∃ y : Y.Domain, x.val = y.val ∧ Formula.satisfies (η.push y) p := by
-    obtain_dep ⟨y, hy, sat⟩ := witness hp cp η
+    haveₛ⟨y, hy, sat⟩ := witness hp cp η
       (fun j => eq j ▸ (ρ.bound j).property) hex
     exact ⟨⟨y.val, hy⟩, y, rfl, sat⟩
   have term {n} (ρ : Env X n) (η : Env Y n) (eq : ∀ j, (ρ.bound j).val = (η.bound j).val)
@@ -56,7 +57,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
       let σ' : Env X n := ⟨σ.bound, σ.free⟩
       let τ' : Env Y n := ⟨τ.bound, τ.free⟩
       have read (y : Y.Domain) := pr_base_model_l k hs neC (τ'.push y) q
-      obtain_dep ⟨x, y, xy, sat⟩ := pull (.bounded (.pure dq)) (pr_base_closed_l q cq) σ' τ' e
+      haveₛ⟨x, y, xy, sat⟩ := pull (.bounded (.pure dq)) (pr_base_closed_l q cq) σ' τ' e
         (ex.imp fun y => (read y).mpr)
       exact ⟨x, y, xy, (read y).mp sat⟩
   have bounded {n} {p : Formula 1 n} (dp : Pr_delta_d p) (cp : p.FreeClosed)
@@ -89,7 +90,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
         have read v : Formula.satisfies (η.push v) q ↔ M.mem v.val (s.eval η).val ∧ ¬ Formula.satisfies (η.push v) p := by
           simp only [q, Formula.satisfies_conj_iff, pr_mem_sat_l I k hs, Formula.satisfies_neg_iff,
             Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-        obtain_dep ⟨x, v, xv, hv⟩ := pull (p := q) (.bounded (.conj (.member ..) (.neg dp)))
+        haveₛ⟨x, v, xv, hv⟩ := pull (p := q) (.bounded (.conj (.member ..) (.neg dp)))
           ⟨pr_mem_closed_l _ _ rfl (by simpa using cs), cp.2⟩ ρ η eq ⟨y, (read y).mpr ⟨hy, no⟩⟩
         obtain ⟨vs, nv⟩ := (read v).mp hv
         exact nv ((ih cp.2 (ρ.push x) (η.push v) (Fin.cases xv eq)).mp (h x (st.symm ▸ xv.symm ▸ vs)))
@@ -108,7 +109,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
         have read y : Formula.satisfies (η.push y) q ↔ M.mem y.val (s.eval η).val ∧ Formula.satisfies (η.push y) p := by
           simp only [q, Formula.satisfies_conj_iff, pr_mem_sat_l I k hs, Definitional.Term.eval_weaken,
             Definitional.Term.eval_newest]
-        obtain_dep ⟨x, y, xy, hy⟩ := pull (p := q) (.bounded (.conj (.member ..) dp))
+        haveₛ⟨x, y, xy, hy⟩ := pull (p := q) (.bounded (.conj (.member ..) dp))
           ⟨pr_mem_closed_l _ _ rfl (by simpa using cs), cp.2⟩ ρ η eq (ex.imp fun y => (read y).mpr)
         obtain ⟨ys, sat⟩ := (read y).mp hy
         exact ⟨x, st.symm ▸ xy.symm ▸ ys, (ih cp.2 (ρ.push x) (η.push y) (Fin.cases xy eq)).mpr sat⟩
@@ -123,7 +124,7 @@ theoremₛ spred_s1sub_of_witness_l (k) {c C A R d H S}
       · rintro ⟨x, hx⟩
         exact ⟨into x, (ih cp (ρ.push x) (η.push (into x)) (by rowₛ)).mp hx⟩
       · intro h
-        obtain_dep ⟨x, y, xy, hy⟩ := pull hp cp ρ η eq h
+        haveₛ⟨x, y, xy, hy⟩ := pull hp cp ρ η eq h
         exact ⟨x, (ih cp (ρ.push x) (η.push y) (Fin.cases xy eq)).mpr hy⟩
   exact ⟨fun p cp hp η ρ eq => (elementary hp cp ρ η (fun j => (eq j).symm)).symm⟩
 
@@ -146,8 +147,8 @@ theoremₛ spred_s1map_of_witness_l (Z : M.Models ZF) {ω c X A R d Y B S j}
     obtain ⟨a,aX⟩ := sx.1.2.1
     chaseₛ [f] at a as ⟨x,_,ax⟩
     exact ⟨x,(range x).mpr ⟨a,ax⟩⟩
-  obtain_dep ⟨e,T,sub⟩ := smdl_substructure_l I Z sy.1 subD neD
-  obtain_dep ⟨E,se,_⟩ := spred_sub_l I k sy sub
+  haveₛ⟨e,T,sub⟩ := smdl_substructure_l I Z sy.1 subD neD
+  haveₛ⟨E,se,_⟩ := spred_sub_l I k sy sub
   have onto : M.IsSetBijectionFromTo I j X D :=
     ⟨⟨⟨f.1.1,f.1.2.1,fun a ha => (f.1.2.2 a ha).imp fun x hx => ⟨(range x).mpr ⟨a,hx.2⟩,hx.2⟩⟩,f.2⟩,
       fun x hx => ((range x).mp hx).imp fun a ax => ⟨by chaseₛ,ax⟩⟩

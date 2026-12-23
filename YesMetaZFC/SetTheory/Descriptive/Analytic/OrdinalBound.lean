@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Analytic.ForbiddenPrefix
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限读取的解析序关系共享实际下降秩 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -71,22 +72,22 @@ private theoremₛ ab_projection_l {ω L U Q} (q : Fn0_d ω U Q)
     cases right <;> simp [ab_projection_m,schema_eval,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     all_goals rfl
-  obtain_dep ⟨H,h,edge⟩ := ZF.exists_setFunctionFromTo_of_denote Z I (ab_projection_m right) ρ
+  haveₛ⟨H,h,edge⟩ := ZF.exists_setFunctionFromTo_of_denote Z I (ab_projection_m right) ρ
     (source := ω) (target := L) (fun i iω => by
       chaseₛ [q] at i as ⟨u,uU,iu⟩
-      obtain_dep ⟨s,sL,t,tL,pair⟩ := owned u uU
+      haveₛ⟨s,sL,t,tL,pair⟩ := owned u uU
       cases right
       · exact ⟨s,(sat i s).mpr ⟨u,uU,t,tL,iu,pair⟩⟩
       · exact ⟨t,(sat i t).mpr ⟨u,uU,s,sL,iu,pair⟩⟩) (fun i iω a b h g => by
-      obtain_dep ⟨u,uU,s,_,iu,h⟩ := (sat i a).mp h
-      obtain_dep ⟨v,vU,t,_,iv,g⟩ := (sat i b).mp g
+      haveₛ⟨u,uU,s,_,iu,h⟩ := (sat i a).mp h
+      haveₛ⟨v,vU,t,_,iv,g⟩ := (sat i b).mp g
       have eq := q.2.2 i iω u uU v vU iu iv
       subst v
       cases right
       · exact (kpair_injective_l M h g).1
       · exact (kpair_injective_l M h g).2) (fun i b iω hb => by
-      obtain_dep ⟨u,uU,c,_,_,tag⟩ := (sat i b).mp hb
-      obtain_dep ⟨s,sL,t,tL,pair⟩ := owned u uU
+      haveₛ⟨u,uU,c,_,_,tag⟩ := (sat i b).mp hb
+      haveₛ⟨s,sL,t,tL,pair⟩ := owned u uU
       cases right
       · exact (kpair_injective_l M pair tag).1 ▸ sL
       · exact (kpair_injective_l M pair tag).2 ▸ tL)
@@ -111,89 +112,89 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
   let ψ : Delta0BinarySchema 2 := {
     code := closedₛ set! (u v ω L) ⟪⌜ab_step0_m⌝ₚ(ω, L, u, v)⟫
     delta0 := deltaₛ ab_step0_delta_l .. }
-  obtain_dep ⟨R,edge⟩ := rw_rel_exists_l K ψ envₛ[ω, L] U
+  haveₛ⟨R,edge⟩ := rw_rel_exists_l K ψ envₛ[ω, L] U
   have rel v u : Rd_entry_d v u R ↔ M.mem v U ∧ M.mem u U ∧ Ab_step0_d ω L u v :=
     (edge.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ab_step0_sat_l (hE := Z.1) ..)
   have wf : Wf_rel_d U R := wf_of_no_desc_l Z dc (fun Q q desc => by
     have own u (uU : M.mem u U) : ∃ s, M.mem s L ∧ ∃ t, M.mem t L ∧ KPair_d M u s t := by
       balance via [node]
-    obtain_dep ⟨S,sFn,sRead⟩ := ab_projection_l Z q own false
-    obtain_dep ⟨T,tFn,tRead⟩ := ab_projection_l Z q own true
+    haveₛ⟨S,sFn,sRead⟩ := ab_projection_l Z q own false
+    haveₛ⟨T,tFn,tRead⟩ := ab_projection_l Z q own true
     have word t (h : M.mem t L) : ∃ n, M.mem n ω ∧ Fn0_d n ω t :=
       ((words t).mp h).imp fun _ h => ⟨h.1,fn0_of_function_l K h.2⟩
     have advance {right : Bool} {D} (read : ∀ i b, Rd_entry_d i b D ↔
         ∃ u c, Rd_entry_d i u Q ∧ M.mem c L ∧ (if right then KPair_d M u c b else KPair_d M u b c)) :
         ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s D → Rd_entry_d j t D → Tb_step_d ω ω s t := by
       intro i j s t ij is jt
-      obtain_dep ⟨u,c,iu,_,tag⟩ := (read i s).mp is
-      obtain_dep ⟨v,e,jv,_,tag'⟩ := (read j t).mp jt
-      obtain_dep ⟨a,_,b,_,a',_,b',_,old,new,sa,sb⟩ := ((rel v u).mp (desc i j u v ij iu jv)).2.2
+      haveₛ⟨u,c,iu,_,tag⟩ := (read i s).mp is
+      haveₛ⟨v,e,jv,_,tag'⟩ := (read j t).mp jt
+      haveₛ⟨a,_,b,_,a',_,b',_,old,new,sa,sb⟩ := ((rel v u).mp (desc i j u v ij iu jv)).2.2
       cases right
       · exact (kpair_injective_l M old tag).1 ▸ (kpair_injective_l M new tag').1 ▸ sa
       · exact (kpair_injective_l M old tag).2 ▸ (kpair_injective_l M new tag').2 ▸ sb
     have sNext := advance (right := false) sRead
     have tNext := advance (right := true) tRead
     have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
-    obtain_dep ⟨f,ff,fs⟩ := aw_path_union_l Z.1 sep
+    haveₛ⟨f,ff,fs⟩ := aw_path_union_l Z.1 sep
       hw (hw.isOrdinal K) prod word sFn sNext
-    obtain_dep ⟨g,gg,gs⟩ := aw_path_union_l Z.1 sep
+    haveₛ⟨g,gg,gs⟩ := aw_path_union_l Z.1 sep
       hw (hw.isOrdinal K) prod word tFn tNext
     have sLen := aw_path_length_l Z.1 sep hw (hw.isOrdinal K) sFn sNext
     have tLen := aw_path_length_l Z.1 sep hw (hw.isOrdinal K) tFn tNext
     have atNode i (iw : M.mem i ω) : ∃ s t, Rd_entry_d i s S ∧ Rd_entry_d i t T ∧ Ab_word0_d ω P J one B s t := by
       chaseₛ [q] at i as ⟨u,uU,iu⟩
-      obtain_dep ⟨s,sL,t,tL,tag,pass⟩ := (node u).mp uU
+      haveₛ⟨s,sL,t,tL,tag,pass⟩ := (node u).mp uU
       exact ⟨s,t,(sRead i s).mpr ⟨u,t,iu,tL,tag⟩,(tRead i t).mpr ⟨u,s,iu,sL,tag⟩,pass⟩
     have avoid : Af_avoid_d B f := by
       intro b bB bf
-      obtain_dep ⟨m,mω,bFn⟩ := word b (forbidden b bB)
-      obtain_dep ⟨s,t,ms,mt,pass⟩ := atNode m mω
+      haveₛ⟨m,mω,bFn⟩ := word b (forbidden b bB)
+      haveₛ⟨s,t,ms,mt,pass⟩ := atNode m mω
       apply pass.1 b bB
       intro p pb
-      obtain_dep ⟨i,im,a,_,tag⟩ := bFn.1 p pb
-      obtain_dep ⟨n,nω,sF⟩ := word s (sFn.bound_l ms).2
-      obtain_dep ⟨v, _, e, cp, ep⟩ := sF.2.1 i ((sLen m s ms).1 n nω sF i im)
+      haveₛ⟨i,im,a,_,tag⟩ := bFn.1 p pb
+      haveₛ⟨n,nω,sF⟩ := word s (sFn.bound_l ms).2
+      haveₛ⟨v, _, e, cp, ep⟩ := sF.2.1 i ((sLen m s ms).1 n nω sF i im)
       have vF : Rd_entry_d i v f := ⟨e,cp,(fs e).mpr ⟨m,s,ms,ep⟩⟩
       have eq := (fn0_function_l K ff).1.2 i v a vF ⟨p,tag,bf p pb⟩
       exact kpair_unique_l M Z.1 (eq ▸ cp) tag ▸ ep
     apply no f g ff avoid gg
     intro i j a b ij ib ja
-    obtain_dep ⟨p,tag⟩ := (I).total a b
+    haveₛ⟨p,tag⟩ := (I).total a b
     have pP := (prod p).mpr ⟨a,(gg.bound_l ja).2,b,(gg.bound_l ib).2,tag⟩
     chaseₛ [coding] at p as ⟨k,kω,pk⟩
     have addr : Ab_address0_d P J a b k := ⟨p,pP,tag,pk⟩
-    obtain_dep ⟨m,mω,jm,km⟩ : ∃ m, M.mem m ω ∧ M.mem j m ∧ M.mem k m := by
+    obtain ⟨m,mω,jm,km⟩ : ∃ m, M.mem m ω ∧ M.mem j m ∧ M.mem k m := by
       rcases (hw.isOrdinal K).compare_eq_l Z.1 (gg.bound_l ja).1 kω with same | jk | kj
-      · obtain_dep ⟨m,km,mω⟩ := hw.1.2 k kω
+      · haveₛ⟨m,km,mω⟩ := hw.1.2 k kω
         exact ⟨m,mω,same.symm ▸ km.predecessor_mem,km.predecessor_mem⟩
-      · obtain_dep ⟨m,km,mω⟩ := hw.1.2 k kω
+      · haveₛ⟨m,km,mω⟩ := hw.1.2 k kω
         exact ⟨m,mω,((hw.isOrdinal K).mem mω).transitive k km.predecessor_mem j jk,km.predecessor_mem⟩
-      · obtain_dep ⟨m,jm,mω⟩ := hw.1.2 j (gg.bound_l ja).1
+      · haveₛ⟨m,jm,mω⟩ := hw.1.2 j (gg.bound_l ja).1
         exact ⟨m,mω,jm.predecessor_mem,((hw.isOrdinal K).mem mω).transitive j jm.predecessor_mem k kj⟩
-    obtain_dep ⟨s,t,ms,mt,pass⟩ := atNode m mω
-    obtain_dep ⟨n,nω,sF⟩ := word s (sFn.bound_l ms).2
-    obtain_dep ⟨l,lω,tF⟩ := word t (tFn.bound_l mt).2
+    haveₛ⟨s,t,ms,mt,pass⟩ := atNode m mω
+    haveₛ⟨n,nω,sF⟩ := word s (sFn.bound_l ms).2
+    haveₛ⟨l,lω,tF⟩ := word t (tFn.bound_l mt).2
     chaseₛ [sF, ((sLen m s ms).1 n nω sF k km)] at k as ⟨v,vω,kv⟩
     have jt := (tLen m t mt).1 l lω tF j jm
     have it := ((hw.isOrdinal K).mem lω).transitive j jt i ij.predecessor_mem
     chaseₛ [tF] at j as ⟨a',_,ja'⟩
     chaseₛ [tF] at i as ⟨b',_,ib'⟩
     have inUnion {x y} (h : Rd_entry_d x y t) : Rd_entry_d x y g := by
-      obtain_dep ⟨p,tag,hp⟩ := h
+      haveₛ⟨p,tag,hp⟩ := h
       exact ⟨p,tag,(gs p).mpr ⟨m,t,mt,hp⟩⟩
     have aa := (fn0_function_l K gg).1.2 j a' a (inUnion ja') ja
     have bb := (fn0_function_l K gg).1.2 i b' b (inUnion ib') ib
     have eq := pass.2 i (gg.bound_l ib).1 j (gg.bound_l ja).1 a (gg.bound_l ja).2 b (gg.bound_l ib).2
       k kω v vω ij (bb ▸ ib') (aa ▸ ja') addr kv
-    obtain_dep ⟨e,tag,ep⟩ := kv
+    haveₛ⟨e,tag,ep⟩ := kv
     exact ⟨k,addr,eq ▸ ⟨e,tag,(fs e).mpr ⟨m,s,ms,ep⟩⟩⟩)
   obtainₛ id, ident := ⟪idₛ(ω)⟫ using I
   have small := ZF.countable_fseq_l I Z hw ⟨id,ident.1⟩ words
   have uV : M.MemberSubset U V := fun u h => ((cut u).mp h).1
   obtainₛ i, idx := ⟪U ↪ V⟫ using I
-  obtain_dep ⟨j,jdx⟩ := ZF.countable_product_l I Z hw small small box
+  haveₛ⟨j,jdx⟩ := ZF.countable_product_l I Z hw small small box
   haveₛ size := ZF.exists_compositionInjection via []
-  obtain_dep ⟨δ,F,ord,small,fn,rank⟩ := wr_countable_l I Z hw wf size
+  haveₛ⟨δ,F,ord,small,fn,rank⟩ := wr_countable_l I Z hw wf size
   exact ⟨U,δ,F,⟨node,ord,fn0_of_function_l K fn,fun u v a b ua vb step =>
     ((rank.2.2 u a ua).2 b).mpr ⟨v,b,by chaseₛ,
       (rel v u).mpr ⟨by chaseₛ,by chaseₛ,step⟩,vb,.inl rfl⟩⟩,small⟩
@@ -211,9 +212,9 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
   have extend {s n a} (nω : M.mem n ω) (sF : Fn0_d n ω s) (aω : M.mem a ω) :
       ∃ s' n', M.mem n' ω ∧ M.SuccessorOf n' n ∧ Fn0_d n' ω s' ∧ Tb_step_d ω ω s s' ∧
         ∀ i b, Rd_entry_d i b s' ↔ Rd_entry_d i b s ∨ (i = n ∧ b = a) := by
-    obtain_dep ⟨n',sn,n'ω⟩ := hw.1.2 n nω
+    haveₛ⟨n',sn,n'ω⟩ := hw.1.2 n nω
     have fs := fn0_function_l K sF
-    obtain_dep ⟨s',seq,read⟩ := Structure.IsSequenceOfLength.exists_append K I
+    haveₛ⟨s',seq,read⟩ := Structure.IsSequenceOfLength.exists_append K I
       ⟨ow.mem nω,fs.1,fs.2.1⟩ (ow.mem n'ω) sn (value := a)
     have fS : Fn0_d n' ω s' := fn0_of_function_l K ⟨seq.2.1,seq.2.2,fun i hi => by
       rcases (sn i).mp hi with lt | eq
@@ -221,8 +222,8 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
       · exact ⟨a,aω,(read i a).mpr (.inr ⟨Z.1.eq_of_same_members i n eq,rfl⟩)⟩⟩
     have sub : M.MemberSubset s s' := by
       intro p hp
-      obtain_dep ⟨i,_,b,_,tag⟩ := sF.1 p hp
-      obtain_dep ⟨q,tag',hq⟩ := (read i b).mpr (.inl ⟨p,tag,hp⟩)
+      haveₛ⟨i,_,b,_,tag⟩ := sF.1 p hp
+      haveₛ⟨q,tag',hq⟩ := (read i b).mpr (.inl ⟨p,tag,hp⟩)
       exact kpair_unique_l M Z.1 tag' tag ▸ hq
     balance via []
   have pred {n i j} (ord : M.IsOrdinal n) (ni : M.SuccessorOf n i) (nj : M.SuccessorOf n j) : i = j := by
@@ -237,12 +238,12 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
   have pass {s t : M.Domain} (sf : M.MemberSubset s f) (gt : Good t) : Ab_word0_d ω P J one B s t := by
     refine ⟨fun b hb sub => ok b hb (fun p hp => sf p (sub p hp)),?_⟩
     intro i iw j jw a aw b bw k kw v vw ij ib ja addr kv
-    obtain_dep ⟨l,al,lf⟩ := gt i j a b ij ib ja
+    haveₛ⟨l,al,lf⟩ := gt i j a b ij ib ja
     have same : k = l := by
-      obtain_dep ⟨p,_,tag,pk⟩ := addr
-      obtain_dep ⟨q,_,tag',ql⟩ := al
+      haveₛ⟨p,_,tag,pk⟩ := addr
+      haveₛ⟨q,_,tag',ql⟩ := al
       exact coding.1.2 p k l pk ((kpair_unique_l M Z.1 tag' tag) ▸ ql)
-    obtain_dep ⟨p,tag,hp⟩ := kv
+    haveₛ⟨p,tag,hp⟩ := kv
     exact (fn0_function_l K ff).1.2 k v one ⟨p,tag,sf p hp⟩ (same.symm ▸ lf)
   have push {s t n m a u r} (nω : M.mem n ω) (mω : M.mem m ω)
       (sF : Fn0_d n ω s) (tF : Fn0_d m ω t) (sf : M.MemberSubset s f) (gt : Good t)
@@ -252,14 +253,14 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
         Fn0_d n' ω s' ∧ Fn0_d m' ω t' ∧ M.MemberSubset s' f ∧ Good t' ∧ Rd_entry_d m a t' ∧
         KPair_d M v s' t' ∧ Rd_entry_d v r' F ∧ M.mem r' r := by
     chaseₛ [ff] at n as ⟨b,bω,nb⟩
-    obtain_dep ⟨s',n',n'ω,_,sF',ss',readS⟩ := extend nω sF bω
-    obtain_dep ⟨t',m',m'ω,ms,tF',tt',readT⟩ := extend mω tF aw
+    haveₛ⟨s',n',n'ω,_,sF',ss',readS⟩ := extend nω sF bω
+    haveₛ⟨t',m',m'ω,ms,tF',tt',readT⟩ := extend mω tF aw
     have sf' : M.MemberSubset s' f := by
       intro p hp
-      obtain_dep ⟨i,_,x,_,tag⟩ := sF'.1 p hp
+      haveₛ⟨i,_,x,_,tag⟩ := sF'.1 p hp
       have ix : Rd_entry_d i x f := ((readS i x).mp ⟨p,tag,hp⟩).elim
         (fun ⟨q,pair,hq⟩ => ⟨q,pair,sf q hq⟩) (fun ⟨hi,hx⟩ => hi.symm ▸ hx.symm ▸ nb)
-      obtain_dep ⟨q,tag',hq⟩ := ix
+      haveₛ⟨q,tag',hq⟩ := ix
       exact kpair_unique_l M Z.1 tag' tag ▸ hq
     have old {i x} (im : M.mem i m) (ix : Rd_entry_d i x t') : Rd_entry_d i x t :=
       ((readT i x).mp ix).elim id (fun ⟨eq,_⟩ => (KP.mem_irrefl_d K m (eq ▸ im)).elim)
@@ -270,7 +271,7 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
         have im := (ow.mem mω).transitive j jm i ij.predecessor_mem
         balance [gt i, old]
       · balance [after, old, ij.predecessor_mem]
-    obtain_dep ⟨v,pair⟩ := (I).total s' t'
+    haveₛ⟨v,pair⟩ := (I).total s' t'
     have sL := (words s).mpr ⟨n,nω,fn0_function_l K sF⟩
     have tL := (words t).mpr ⟨m,mω,fn0_function_l K tF⟩
     have sL' := (words s').mpr ⟨n',n'ω,fn0_function_l K sF'⟩
@@ -293,20 +294,19 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
         have eq := pred (ow.mem mω) mi mj
         subst j
         chaseₛ
-      obtain_dep ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',gt',mb,pair,vr,rr⟩ :=
-        (fillₛ push via [])
+      haveₛ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',gt',mb,pair,vr,rr⟩ := push via []
       balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, (rank.function.bound_l ur).2, ih]
-  obtain_dep ⟨z,zero,zω⟩ := hw.1.1
+  haveₛ⟨z,zero,zω⟩ := hw.1.1
   have zF := fn0_of_function_l K (ds_empty_fun_l I (X := ω) zero)
   have zL := (words z).mpr ⟨z,zω,fn0_function_l K zF⟩
   have sf : M.MemberSubset z f := fun p hp => (zero p hp).elim
   have gt : Good z := fun _ _ _ _ _ ib _ => (zero _ (zF.bound_l ib).1).elim
-  obtain_dep ⟨u,tag⟩ := (I).total z z
+  haveₛ⟨u,tag⟩ := (I).total z z
   chaseₛ [rank.function, ((rank.node u).mpr ⟨z,zL,z,zL,tag,pass sf gt⟩)] at u as ⟨r,rδ,ur⟩
   have sub : M.MemberSubset β r := by
     intro x xβ
     chaseₛ [num] at x as ⟨a,aω,xa⟩
-    obtain_dep ⟨s,t,n,m,v,b,nω,mω,ms,sF,tF,sf,gt,za,pair,vb,br⟩ :=
+    haveₛ⟨s,t,n,m,v,b,nω,mω,ms,sF,tF,sf,gt,za,pair,vb,br⟩ :=
       push zω zω zF zF sf gt aω tag ur (fun i _ si _ => (zero i si.predecessor_mem).elim)
     balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, lower]
   balance [ordinal_down_l K, rank.ordinal]
@@ -340,7 +340,7 @@ theoremₛ Ab_rank_d.image_l {ω L P J one B U δ F} (h : Ab_rank_d ω L P J one
   · rintro ⟨s,sL,t,tL,tag,check⟩
     obtain ⟨s₀,_,rfl⟩ := (ef L s).mp sL
     obtain ⟨t₀,_,rfl⟩ := (ef L t).mp tL
-    obtain_dep ⟨v,st⟩ := (kp_pair_l K).total s₀ t₀
+    haveₛ⟨v,st⟩ := (kp_pair_l K).total s₀ t₀
     have eq := kpair_unique_l M Z.1 (image_kpair_l e ef st) tag
     have vU := (h.node v).mpr ((node v).mpr ⟨e s₀,sL,e t₀,tL,eq.symm ▸ tag,check⟩)
     balance [eq]
@@ -363,7 +363,7 @@ theoremₛ ab_outer_bound_l {ω L P J one B} (hw : N.IsOmega ω) (ow : M.IsOmega
       ∀ f β h, Fn0_d (e ω) (e ω) f → Af_avoid_d (e B) f → M.IsOrdinal β → Fn0_d β (e ω) h →
         (∀ x y a b, M.mem y x → Rd_entry_d y a h → Rd_entry_d x b h →
           ∃ k, Ab_address0_d (e P) (e J) a b k ∧ Rd_entry_d k (e one) f) → M.mem β (e δ) := by
-  obtain_dep ⟨U,δ,F,rank,small⟩ := fillₛ ab_rank_exists_l via []
+  haveₛ⟨U,δ,F,rank,small⟩ := ab_rank_exists_l via []
   haveₛ words' := image_fseq_l via []
   have coding' := image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e ei ef coding
   exact ⟨δ,rank.ordinal,small,fun f β h ff ok ord num order =>

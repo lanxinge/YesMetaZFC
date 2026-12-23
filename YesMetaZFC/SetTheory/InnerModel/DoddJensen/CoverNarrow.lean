@@ -61,7 +61,7 @@ theoremₛ Dj_separation_d.countable_l (hw : M.IsOmega ω)
     ∃ T L, M.CardinalLessOrEqual I T ω ∧
       (∀ X, M.mem X T → M.MemberSubset X δ ∧ Dj_core_d k ω X) ∧ Oc_separating_d ω δ L T ∧
       Dj_splitting_d k ω δ L ∧ ∀ Y, M.MemberSubset T Y → ¬ Dj_small_d k ω δ Y := by
-  obtain_dep ⟨ν, T, L, low, inf, cof, ⟨_, tn⟩, all⟩ := sep
+  haveₛ⟨ν, T, L, low, inf, cof, ⟨_, tn⟩, all⟩ := sep
   refine ⟨T, L, ?_, all⟩
   have nm : M.mem ν μ := by
     rcases low with same | lt
@@ -72,23 +72,23 @@ theoremₛ Dj_separation_d.countable_l (hw : M.IsOmega ω)
       have wm := (hμ.2 ω (hw.isOrdinal k)).mpr (ZF.exists_inclusionInjection Z I (fun _ v => v))
       balance via []
     · exact lt
-  obtain_dep ⟨_, nw⟩ := (hμ.2 ν inf.1.1).mp nm
+  haveₛ⟨_, nw⟩ := (hμ.2 ν inf.1.1).mp nm
   exact ZF.exists_compositionInjection Z I tn nw
 
 theoremₛ Dj_separation_d.unclosed_l (hd : M.IsHartogsNumber I δ μ)
     (reg : M.IsRegularCardinal I δ) (om : M.IsOrdinal μ)
     (sep) : ¬ Ca_count_bound_d I ω μ := by
-  obtain_dep ⟨ν, T, L, low, _, _, sm, _, st, _⟩ := sep
+  haveₛ⟨ν, T, L, low, _, _, sm, _, st, _⟩ := sep
   have tm : M.CardinalLessOrEqual I T μ := by
     rcases low with eq | lt
     · exact eq ▸ sm
-    obtain_dep ⟨_, tn⟩ := sm
+    haveₛ⟨_, tn⟩ := sm
     obtainₛ _, inc := ⟪ν ↪ μ⟫ using I via (om.transitive ν lt)
     exact ZF.exists_compositionInjection Z I tn inc
   intro closed
   obtainₛ F, space := ⟪ω ⟶ μ⟫ using I
-  obtain_dep ⟨_, df⟩ := st.size_l C reg tm space
-  obtain_dep ⟨_, fm⟩ := closed F space
+  haveₛ⟨_, df⟩ := st.size_l C reg tm space
+  haveₛ⟨_, fm⟩ := closed F space
   exact hd.not_cardinalLessOrEqual k (ZF.exists_compositionInjection Z I df fm)
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -34,7 +34,7 @@ theoremₛ co_woodin_mem_force_l ..
     (force : Mem_force_d M (v 0) (v 1) (v 0) (v 2) (v 3) (v 4)) :
     Name_d M (w 0) (w 3) ∧ Name_d M (w 0) (w 4) ∧
       Mem_force_d M (w 0) (w 1) (w 0) (w 2) (w 3) (w 4) := by
-  obtain_dep ⟨_,_,mx,mn,map,zx,zn⟩ := strong.models
+  haveₛ⟨_,_,mx,mn,map,zx,zn⟩ := strong.models
   let x (k : Fin 5) : {a // M.mem a X} := ⟨v k,by chaseₛ⟩
   let y (k : Fin 5) : {a // M.mem a N} := ⟨w k,by chaseₛ⟩
   let hx : Nonempty {a // M.mem a X} := ⟨x 0⟩
@@ -97,11 +97,11 @@ private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
     refine and_congr (rt_function_l tr nx Z.1 (KP.exists_pair K) pair p) (and_congr ?_ ?_)
     · constructor
       · intro h u y uy
-        obtain_dep ⟨uX,yX⟩ := rd_entry_transitive_l tr p.property uy
-        obtain_dep ⟨ξ,γ,c,hξ,hγ,hy⟩ := h ⟨u,uX⟩ ⟨y,yX⟩ ((entry _ _ p).mpr uy)
+        haveₛ⟨uX,yX⟩ := rd_entry_transitive_l tr p.property uy
+        haveₛ⟨ξ,γ,c,hξ,hγ,hy⟩ := h ⟨u,uX⟩ ⟨y,yX⟩ ((entry _ _ p).mpr uy)
         exact_pack ⟨ξ.val,γ.val,(kp _ _ _).mp c,hξ,hγ,hy⟩
       · intro h u y uy
-        obtain_dep ⟨ξ,γ,c,hξ,hγ,hy⟩ := h u.val y.val ((entry u y p).mp uy)
+        haveₛ⟨ξ,γ,c,hξ,hγ,hy⟩ := h u.val y.val ((entry u y p).mp uy)
         let ξ' : N.Domain := ⟨ξ,tr _ a.property ξ hξ⟩
         let γ' : N.Domain := ⟨γ,tr _ k.property γ hγ⟩
         exact_pack ⟨ξ',γ',(kp u ξ' γ').mpr c,hξ,hγ,hy⟩
@@ -109,13 +109,13 @@ private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
       · rintro ⟨f,inj⟩
         exact ⟨f.val,(rt_injection_l tr nx Z.1 (KP.exists_pair K) pair f p w).mp inj⟩
       · intro h
-        obtain_dep ⟨_,f,fX,inj⟩ := small p.val (tr _ p.property) h
+        haveₛ⟨_,f,fX,inj⟩ := small p.val (tr _ p.property) h
         exact ⟨⟨f,fX⟩,(rt_injection_l tr nx Z.1 (KP.exists_pair K) pair ⟨f,fX⟩ p w).mpr inj⟩
   have condMem {p} (hp : Lcoll_on_cond_d I w.val k.val a.val p) : M.mem p X := by
     apply (small p ?_ hp.2.2).1
     intro z hz
-    obtain_dep ⟨u,y,code⟩ := hp.1.1 z hz
-    obtain_dep ⟨ξ,γ,coords,hξ,hγ,hy⟩ := hp.2.1 u y ⟨z,code,hz⟩
+    haveₛ⟨u,y,code⟩ := hp.1.1 z hz
+    haveₛ⟨ξ,γ,coords,hξ,hγ,hy⟩ := hp.2.1 u y ⟨z,code,hz⟩
     have ξX := tr _ a.property ξ hξ
     exact pairMem (pairMem ξX (tr _ k.property γ hγ) coords) (tr _ ξX y hy) code
   have sub (p q : N.Domain) : N.MemberSubset q p ↔ M.MemberSubset q.val p.val :=
@@ -128,19 +128,19 @@ private theoremₛ co_rt_lcoll_l {X} (tr : M.TransitiveSet X)
     · let p' : N.Domain := ⟨p,condMem hp⟩
       exact (h.1 p').mpr ((cond p').mpr hp)
     · balance via [h.2]
-    · obtain_dep ⟨pX,qX⟩ := rd_entry_transitive_l tr R.property e
+    · haveₛ⟨pX,qX⟩ := rd_entry_transitive_l tr R.property e
       let p' : N.Domain := ⟨p,pX⟩
       let q' : N.Domain := ⟨q,qX⟩
-      obtain_dep ⟨hp,hq,hsub⟩ := (h.2.2 p' q').mp ((entry p' q' R).mpr e)
+      haveₛ⟨hp,hq,hsub⟩ := (h.2.2 p' q').mp ((entry p' q' R).mpr e)
       exact ⟨hp,hq,(sub p' q').mp hsub⟩
-    · obtain_dep ⟨hp,hq,hsub⟩ := e
+    · haveₛ⟨hp,hq,hsub⟩ := e
       let p' : N.Domain := ⟨p,tr _ B.property p hp⟩
       let q' : N.Domain := ⟨q,tr _ B.property q hq⟩
       exact (entry p' q' R).mp ((h.2.2 p' q').mpr ⟨hp,hq,(sub p' q').mpr hsub⟩)
   · intro h
     refine ⟨fun p => (h.1 p.val).trans (cond p).symm,fun z hz => ?_,fun p q => ?_⟩
-    · obtain_dep ⟨p,q,hpq⟩ := h.2.1 z.val hz
-      obtain_dep ⟨pX,qX⟩ := hpq.mem_l M tr z.property
+    · haveₛ⟨p,q,hpq⟩ := h.2.1 z.val hz
+      haveₛ⟨pX,qX⟩ := hpq.mem_l M tr z.property
       exact ⟨⟨p,pX⟩,⟨q,qX⟩,(kp z _ _).mpr hpq⟩
     · exact (entry p q R).trans ((h.2.2 p.val q.val).trans
         (and_congr_right fun _ => and_congr_right fun _ => (sub p q).symm))
@@ -163,7 +163,7 @@ theoremₛ co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R}
   let hZ := ZFC.models_zf_l CM
   let hK := ZF.modelsKP hZ
   let J := kp_pair_l hK
-  obtain_dep ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
+  haveₛ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
   have tr := v_transitive_l J rank
   have wδ := strong.critical.ordinal.transitive κ κδ ω wκ
   have ew := strong.critical.fixed ω wδ
@@ -187,10 +187,10 @@ theoremₛ co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R}
       M.mem p X ∧ ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo J f p ω := by
     intro p px size
     haveₛ pX := ZFC.h_small_closed_l via [hX]
-    obtain_dep ⟨f,inj⟩ := size
-    obtain_dep ⟨Y,yX,py,wy⟩ := v_joint_bound_l J rank pX w₀.property
+    haveₛ⟨f,inj⟩ := size
+    haveₛ⟨Y,yX,py,wy⟩ := v_joint_bound_l J rank pX w₀.property
     refine ⟨pX,f,v_relation_mem_l J rank reg.isLimitOrdinal yX (fun z hz => ?_),inj⟩
-    obtain_dep ⟨x,y,h⟩ := inj.1.1.1 z hz
+    haveₛ⟨x,y,h⟩ := inj.1.1.1 z hz
     have edge : M.PairMember J x y f := ⟨z,h,hz⟩
     exact ⟨x,py x (by chaseₛ),y,wy y (inj.1.output_mem_of_pairMember edge),h⟩
   have source : Lcoll_d (kp_pair_l (ZF.modelsKP ZX)) w₀ k₀ a₀ B₀ R₀ := by

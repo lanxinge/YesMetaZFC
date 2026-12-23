@@ -69,8 +69,8 @@ theoremₛ branch_spec (tag kind packet) (output : Tree) :
       SchemaKernelJoin.run kind count body = some output := by
   constructor
   · intro h
-    obtain_dep ⟨input, hPacket, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨⟨count, body⟩, hEnvelope, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨input, hPacket, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨⟨count, body⟩, hEnvelope, hOutput⟩ := Option.bind_eq_some_iff.mp hRest
     rw [(SchemaEnvelope.decode_eq_some_iff tag count input body).mp hEnvelope] at hPacket
     balance via []
   · rintro ⟨count, body, hPacket, hOutput⟩
@@ -89,8 +89,8 @@ theoremₛ run_of_branch (entry : Nat × SchemaTemplate.Kind) (hEntry : entry �
   · cases hFirst : runBranch 8 .separation packet with
     | none => simp [run, hFirst, h]
     | some first =>
-      obtain_dep ⟨n, body, hPacket, _⟩ := (branch_spec 8 .separation packet first).mp hFirst
-      obtain_dep ⟨m, other, hOther, _⟩ := (branch_spec 9 .collection packet output).mp h
+      haveₛ⟨n, body, hPacket, _⟩ := (branch_spec 8 .separation packet first).mp hFirst
+      haveₛ⟨m, other, hOther, _⟩ := (branch_spec 9 .collection packet output).mp h
       rw [hPacket] at hOther
       cases hOther
 

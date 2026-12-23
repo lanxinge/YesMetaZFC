@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.NumericSyntax
 import YesMetaZFC.Logic.Arithmetic.Effective.Proof
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 自由变元与束缚变元的数值变换 -/
 namespace YesMetaZFC.Logic.Arithmetic.Effective
@@ -122,7 +123,7 @@ private theoremₛ trans_agree {b f c g : List sort_m} {m a : Nat}
     · intro l A t e; exact (Nat.not_lt_zero _ e).elim
     · intro l p e; exact (Nat.not_lt_zero _ e).elim
   | succ k ih =>
-    obtain_dep ⟨ht,ha,hp⟩ := ih
+    haveₛ⟨ht,ha,hp⟩ := ih
     have l₁ (q x y : Nat) (h : node_l q (pair_l x y) < k+1) :=
       Nat.lt_of_lt_of_le (field_lt q x y).1 (Nat.le_of_lt_succ h)
     have l₂ (q x y : Nat) (h : node_l q (pair_l x y) < k+1) :=
@@ -216,7 +217,7 @@ private theoremₛ lift_none {c g} (ρ : VS (d := d) [] c g) (l)
     cases i with
     | here => exact ⟨.here,rfl,rfl⟩
     | there i =>
-      obtain_dep ⟨v,ev,e⟩ := ih i
+      haveₛ⟨v,ev,e⟩ := ih i
       refine ⟨.there v,congrArg Nat.succ ev,?_⟩
       change (lift_b ρ l i).weakenBound a = bₘ[.there v]
       rw [e]; rfl
@@ -246,7 +247,7 @@ theoremₛ trans_free_m {f g : List sort_m} (p : Formula σ [] f) (τ a)
   refine trans_agrees_m C (ρ := @VariableSubstitution.boundId σ [] g) (τ := τ) ?_ p
   constructor
   · intro l u i
-    obtain_dep ⟨v,e,ev⟩ := lift_none (@VariableSubstitution.boundId σ [] g) l i
+    haveₛ⟨v,e,ev⟩ := lift_none (@VariableSubstitution.boundId σ [] g) l i
     simp [ev,bound_l,tm_code,e]
   · intro l u i
     rw [lift_open,open_code]
@@ -306,7 +307,7 @@ theoremₛ trans_abs_m {g : List sort_m} (p : Formula σ [] (s::g)) :
     (ρ := @VariableSubstitution.abstractBound σ [] g s) (τ := @VariableSubstitution.abstractFreeTop σ [] g s) ?_ p
   constructor
   · intro l _ i
-    obtain_dep ⟨v,e,h⟩ := lift_none (@VariableSubstitution.abstractBound σ [] g s) l i
+    haveₛ⟨v,e,h⟩ := lift_none (@VariableSubstitution.abstractBound σ [] g s) l i
     simp [bound_l,e,h,tm_code]
   · intro l u i
     cases i with
@@ -324,7 +325,7 @@ theoremₛ trans_weak_m {g : List sort_m} (p : Formula σ [] g) :
   apply trans_agrees_m C
   constructor
   · intro l u i
-    obtain_dep ⟨v,e,h⟩ := lift_none (@VariableSubstitution.boundId σ [] (s::g)) l i
+    haveₛ⟨v,e,h⟩ := lift_none (@VariableSubstitution.boundId σ [] (s::g)) l i
     rw [show lift_b (fun v => .bvar (VariableRenaming.id v)) l i = .bvar v from h]
     simp [bound_l,tm_code,e]
   · intro l u i
@@ -346,7 +347,7 @@ theoremₛ trans_closed_m {g : List sort_m} (p : Sentence σ) :
   apply trans_agrees_m C
   constructor
   · intro l u i
-    obtain_dep ⟨v,e,h⟩ := lift_none (@VariableSubstitution.boundId σ [] g) l i
+    haveₛ⟨v,e,h⟩ := lift_none (@VariableSubstitution.boundId σ [] g) l i
     rw [show lift_b (fun v => .bvar (VariableRenaming.id v)) l i = .bvar v from h]
     simp [bound_l,tm_code,e]
   · intro l u i; cases i

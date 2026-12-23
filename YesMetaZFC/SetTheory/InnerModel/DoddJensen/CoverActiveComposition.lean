@@ -26,7 +26,7 @@ theoremₛ compose_l (fn : Fn0_d h.target.U h.target.U F') (gn : Fn0_d h.target.
   have gg := h.toRa_measured_m.bound_l Z mg
   constructor
   · intro x y z w xy xz yw
-    obtain_dep ⟨a,xa,az⟩ := (src.entry_l ff gg).mp xz
+    haveₛ⟨a,xa,az⟩ := (src.entry_l ff gg).mp xz
     chaseₛ [fn] at y as ⟨b,bu,yb⟩
     chaseₛ [gn] at b as ⟨c,_,bc⟩
     exact (fn0_function_l k hn).1.2 _ _ _ (dst yb bc) yw ▸
@@ -34,12 +34,12 @@ theoremₛ compose_l (fn : Fn0_d h.target.U h.target.U F') (gn : Fn0_d h.target.
   intro mn
   apply dj_tracks_l Z h.target
   intro s x z hit
-  obtain_dep ⟨y,xy,run⟩ := (left.2 mn).apply_l Z (h.call_l Z mn mf) x
+  haveₛ⟨y,xy,run⟩ := (left.2 mn).apply_l Z (h.call_l Z mn mf) x
   apply dst xy
   apply (right.2 mn).read_l Z
   refine (s.win.inter_l Z (s.win.principal_l Z s.coord) hit).mono_l ?_
   rintro i ⟨iv,call⟩ b c ib ic
-  obtain_dep ⟨a,_,ia⟩ := x.row_l iv
+  haveₛ⟨a,_,ia⟩ := x.row_l iv
   balance [src.value_l]
 
 theoremₛ pair_l (fn gn hn) (src : Ra_zip_d W F G H)
@@ -48,7 +48,7 @@ theoremₛ pair_l (fn gn hn) (src : Ra_zip_d W F G H)
   let t := h.target
   constructor
   · intro x y p q xy xp yq
-    obtain_dep ⟨a,_,b,_,xa,xb,tag⟩ := src.2 x p xp
+    haveₛ⟨a,_,b,_,xa,xb,tag⟩ := src.2 x p xp
     chaseₛ [fn] at y as ⟨u,_,yu⟩
     chaseₛ [gn] at y as ⟨v,_,yv⟩
     chaseₛ [t.map.inject, (src.1.bound_l xp).2] at p as ⟨c,_,pc⟩
@@ -60,16 +60,16 @@ theoremₛ pair_l (fn gn hn) (src : Ra_zip_d W F G H)
   intro mn
   apply dj_tracks_l Z t
   intro s x p hit
-  obtain_dep ⟨y,xy,eval⟩ := (left.2 mn).apply_l Z (h.call_l Z mn mf) x
-  obtain_dep ⟨z,xz,run⟩ := (right.2 mn).apply_l Z (h.call_l Z mn mg) x
+  haveₛ⟨y,xy,eval⟩ := (left.2 mn).apply_l Z (h.call_l Z mn mf) x
+  haveₛ⟨z,xz,run⟩ := (right.2 mn).apply_l Z (h.call_l Z mn mg) x
   refine dst xy xz ?_
-  obtain_dep ⟨i,⟨iv,call⟩,pair⟩ := s.win.realize_l Z
+  haveₛ⟨i,⟨iv,call⟩,pair⟩ := s.win.realize_l Z
     (s.win.inter_l Z (s.win.principal_l Z s.coord) hit) (p.pair_l Z y z)
-  obtain_dep ⟨w,_,iw⟩ := x.row_l iv
-  obtain_dep ⟨q,_,iq⟩ := p.row_l iv
-  obtain_dep ⟨u,_,iu⟩ := y.row_l iv
-  obtain_dep ⟨v,_,iv'⟩ := z.row_l iv
-  obtain_dep ⟨a,_,b,_,wa,wb,ab⟩ := src.2 w q (call w q iw iq)
+  haveₛ⟨w,_,iw⟩ := x.row_l iv
+  haveₛ⟨q,_,iq⟩ := p.row_l iv
+  haveₛ⟨u,_,iu⟩ := y.row_l iv
+  haveₛ⟨v,_,iv'⟩ := z.row_l iv
+  haveₛ⟨a,_,b,_,wa,wb,ab⟩ := src.2 w q (call w q iw iq)
   have au := (fn0_function_l k (h.toRa_measured_m.bound_l Z mf)).1.2 w a u wa (eval i iv w u iw iu)
   have bv := (fn0_function_l k (h.toRa_measured_m.bound_l Z mg)).1.2 w b v wb (run i iv w v iw iv')
   balance [pair]

@@ -28,12 +28,12 @@ theoremₛ rc_delayed_number_l (z : M.Models ZF) {ω V o s} (hw : M.IsOmega ω)
   let I := kp_pair_l (ZF.modelsKP z)
   let kp := ZF.modelsKP z
   let ord := hw.isOrdinal kp
-  obtain_dep ⟨f,inj⟩ := small
+  haveₛ⟨f,inj⟩ := small
   have ckω {a k} (h : Rc_clock_d ω o a k) : M.mem k ω := h.elim And.left (fun h => h.1.symm ▸ ow)
   have clock a : ∃ k, Rc_clock_d ω o a k := by
     classical
     by_cases h : ∃ k, M.mem k ω ∧ ∃ v, M.mem v ω ∧ KPair_d M a k v
-    · obtain_dep ⟨k,kw,v,vw,kv⟩ := h
+    · haveₛ⟨k,kw,v,vw,kv⟩ := h
       exact ⟨k,.inl ⟨kw,v,vw,kv⟩⟩
     · exact ⟨o,.inr ⟨rfl,h⟩⟩
   have ck_eq {a k l} (h : Rc_clock_d ω o a k) (g : Rc_clock_d ω o a l) : k = l := by
@@ -43,15 +43,15 @@ theoremₛ rc_delayed_number_l (z : M.Models ZF) {ω V o s} (hw : M.IsOmega ω)
     · exact (none ⟨l,lw,v,vw,lv⟩).elim
     · rfl
   have inject a b y (_ : M.mem a V) (_ : M.mem b V) (h : Rc_number_d I ω o s f a y) (g : Rc_number_d I ω o s f b y) : a = b := by
-    obtain_dep ⟨k,v,p,_,av,hp,hy⟩ := h
-    obtain_dep ⟨l,w,q,_,bw,hq,hy'⟩ := g
+    haveₛ⟨k,v,p,_,av,hp,hy⟩ := h
+    haveₛ⟨l,w,q,_,bw,hq,hy'⟩ := g
     have eq := (oc_pair_injective_l I z hy hy').2
     subst q
     exact inj.2 a b v av ((oc_pair_injective_l I z hp hq).2.symm ▸ bw)
   obtainₛ (point) e, ef, graph := ⟪a ∈ V ↦ y ∈ ω | Rc_number_d(ω, o, s, f, a, y)⟫ using I
   case value =>
     intro a aV
-    obtain_dep ⟨k,ck⟩ := clock a
+    haveₛ⟨k,ck⟩ := clock a
     chaseₛ [inj] at a as ⟨v,vw,av⟩
     have kw := ckω ck
     obtainₛ p from oc_pair_exists_l I z (ord.mem kw) (ord.mem vw)
@@ -59,7 +59,7 @@ theoremₛ rc_delayed_number_l (z : M.Models ZF) {ω V o s} (hw : M.IsOmega ω)
     refine ⟨y, ?_, ⟨k,v,p,ck,av,hp,hy⟩, ?_⟩
     · balance [oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember]
     · intro y' g
-      obtain_dep ⟨l,w,q,cl,aw,hq,hy'⟩ := g
+      haveₛ⟨l,w,q,cl,aw,hq,hy'⟩ := g
       have el := ck_eq ck cl
       have ew := inj.1.1.2 a v w av aw
       subst l w
@@ -72,7 +72,7 @@ theoremₛ rc_delayed_number_l (z : M.Models ZF) {ω V o s} (hw : M.IsOmega ω)
   · intro a y ay
     balance [oc_pair_left_bound_l, oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember] via [((graph a y).mp ay).2]
   · intro a y k v ay kw vw pair
-    obtain_dep ⟨l,w,p,cl,aw,hp,hy⟩ := ((graph a y).mp ay).2
+    haveₛ⟨l,w,p,cl,aw,hp,hy⟩ := ((graph a y).mp ay).2
     have eq := ck_eq (.inl ⟨kw,v,vw,pair⟩) cl
     subst l
     chaseₛ as ww : M.mem w ω
@@ -105,7 +105,7 @@ theoremₛ rc_index_exists_l (CM : M.Models ZFC) {ω V o} (hw : M.IsOmega ω)
   let z := ZFC.models_zf_l CM
   let kp := ZF.modelsKP z
   obtainₛ n from num_exists_l kp 6
-  obtain_dep ⟨E,ef,res,delay⟩ := rc_delayed_number_l z hw ow (num_mem_l z.1 hw hn) (ZFC.v_omega_countable_l CM hw r)
+  haveₛ⟨E,ef,res,delay⟩ := rc_delayed_number_l z hw ow (num_mem_l z.1 hw hn) (ZFC.v_omega_countable_l CM hw r)
   letₛ D := ⟪n ∪ (ranₛ(E) as A)⟫ with un
   exact_pack ⟨n,E,D,hn,ef,res,delay,fun i => (un i).trans (or_congr_right (hA i))⟩
 
@@ -124,20 +124,20 @@ theoremₛ Rc_index_d.graph_l {ω V n E D T : M.Domain} (h)
     (cover : ∀ x, M.mem x T ↔ M.mem x V ∨ ∃ i, s i = x) :
     ∃ S F, Wt_seq_d I s S ∧ Rc_labels_d E S F ∧ M.IsSetBijectionFromTo I F D T := by
   let kp := ZF.modelsKP z
-  obtain_dep ⟨S,ss⟩ := wt_seq_exists_l I kp s
+  haveₛ⟨S,ss⟩ := wt_seq_exists_l I kp s
   have ty i x (hx : Rd_entry_d x i E ∨ Rd_entry_d i x S) : M.mem i D ∧ M.mem x T := by
     rcases hx with hx | hx
     · exact ⟨(h.domain i).mpr (.inr ⟨x,hx⟩),(cover x).mpr (.inl (by chaseₛ [h.fixed.1]))⟩
-    · obtain_dep ⟨k,kn,eq⟩ := (ss.entries i x).mp hx
+    · haveₛ⟨k,kn,eq⟩ := (ss.entries i x).mp hx
       exact ⟨(h.domain i).mpr (.inl (num_lt_l z.1 kn h.slots k.isLt)),(cover x).mpr (.inr ⟨k,eq⟩)⟩
   have disj {i x y} (hx : Rd_entry_d x i E) (hy : Rd_entry_d i y S) : False := by
-    obtain_dep ⟨k,kn,_⟩ := (ss.entries i y).mp hy
+    haveₛ⟨k,kn,_⟩ := (ss.entries i y).mp hy
     balance [KP.mem_irrefl_d, h.reserve, num_lt_l, z.1, h.slots, k.isLt]
   obtainₛ F, fn, edges := ⟪i ∈ D ↦ x ∈ T | Rd_entry_d(x, i, E) ∨ Rd_entry_d(i, x, S)⟫ using I
   case total =>
     intro i hi
     rcases (h.domain i).mp hi with hi | ⟨a,ha⟩
-    · obtain_dep ⟨k,kn⟩ := (wt_num_members_l z.1 h.slots i).mp hi
+    · haveₛ⟨k,kn⟩ := (wt_num_members_l z.1 h.slots i).mp hi
       exact ⟨s k,(.inr ((ss.entries i _).mpr ⟨k,kn,rfl⟩))⟩
     · exact ⟨a,(.inl ha)⟩
   case unique =>
@@ -159,14 +159,14 @@ theoremₛ Rc_index_d.graph_l {ω V n E D T : M.Domain} (h)
       exact (out k (by chaseₛ [h.fixed.1])).elim
     · obtain ⟨k,_,rfl⟩ := (ss.entries i x).mp xS
       exact (out k (by chaseₛ [h.fixed.1])).elim
-    · obtain_dep ⟨k,kn,eq⟩ := (ss.entries i x).mp xS
-      obtain_dep ⟨l,ln,eq'⟩ := (ss.entries j x).mp yS
+    · haveₛ⟨k,kn,eq⟩ := (ss.entries i x).mp xS
+      haveₛ⟨l,ln,eq'⟩ := (ss.entries j x).mp yS
       have kl := inj (eq.trans eq'.symm)
       exact num_unique_l z.1 kn (kl.symm ▸ ln)
   · intro x hx
     rcases (cover x).mp hx with xV | ⟨k,rfl⟩
     · balance via [h.fixed.1.2]
-    · obtain_dep ⟨i,kn⟩ := num_exists_l kp k.val
+    · haveₛ⟨i,kn⟩ := num_exists_l kp k.val
       balance via [ss.entries, read]
 
 end YesMetaZFC.SetTheory.Descriptive

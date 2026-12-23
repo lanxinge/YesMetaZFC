@@ -21,12 +21,12 @@ theoremₛ Ra_c1_d.mark_l {ω A α c C R T p H B D j b}
     (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C)
     (hs : Spred_d I c C A R) (tr : M.TransitiveSet T) (rel : M.IsSetRelationOn I A T)
     (h : Ra_c1_d k ω A α C T p H B D j b) : D = A := by
-  obtain_dep ⟨U,cl,inc,fix⟩ := fillₛ h.fixed_rud_l via []
+  haveₛ⟨U,cl,inc,fix⟩ := h.fixed_rud_l via []
   have point x (hx : M.mem x A) : Rd_entry_d x x j := by
-    obtain_dep ⟨y,z,pair⟩ := rel.1 x hx
+    haveₛ⟨y,z,pair⟩ := rel.1 x hx
     have ⟨yt,zt⟩ := rel.2 y z ⟨x,pair,hx⟩
     exact fix x (cl .opair y z y (inc y yt) (inc z zt) (inc y yt) x (rd_opair_value_l Z.1 pair))
-  obtain_dep ⟨F,_,inv,read⟩ := h.collapse
+  haveₛ⟨F,_,inv,read⟩ := h.collapse
   apply Z.1.eq_of_same_members
   balance via [h.range.1]
 
@@ -50,7 +50,7 @@ theoremₛ Ra_c1_d.height_of_missing_l {ω A α c C R T p H B D j b ρ W a n F r
     have rc : M.mem ρ C := by
       by_cases rin : M.mem ρ B
       · exact ja_value_trans_l K hC B bc ρ rin
-      obtain_dep ⟨δ,dc,read⟩ := ja_ordinal_part_l Z oa hC bc
+      haveₛ⟨δ,dc,read⟩ := ja_ordinal_part_l Z oa hC bc
       have eq : δ = ρ := Z.1.eq_of_same_members δ ρ fun x =>
         (read x).trans ⟨fun ⟨xb,ox⟩ => by
           rcases KP.ordinal_trichotomy_l k ox oρ with e | lt | gt
@@ -59,7 +59,7 @@ theoremₛ Ra_c1_d.height_of_missing_l {ω A α c C R T p H B D j b ρ W a n F r
           · exact (rin (ja_value_trans_l K lev x xb ρ gt)).elim,
           fun xr => ⟨rb x xr,oρ.mem xr⟩⟩
       exact eq ▸ dc
-    obtain_dep ⟨u,d,S,pred,up,back⟩ := fillₛ h.truth_l via []
+    haveₛ⟨u,d,S,pred,up,back⟩ := h.truth_l via []
     have ac := (ja_value_closed_l K oa hC).2 B bc A
       ⟨fun x hx => ⟨pred.2.1 x hx,hx⟩,fun _ _ hx => hx⟩
     haveₛ sc := ja_rel_mem_l via []
@@ -76,7 +76,7 @@ theoremₛ Ra_c1_d.p1_height_l ..
     (h) :
     b = α ∧ B = C ∧ D = A := by
   have nat : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
-  obtain_dep ⟨_,_,W,no,_,a,n,F,r,i,iw,e,ew,he,ha,spec⟩ := hp.2.1
+  haveₛ⟨_,_,W,no,_,a,n,F,r,i,iw,e,ew,he,ha,spec⟩ := hp.2.1
   have emp := Structure.IsSequenceOfLength.empty I he
   have fn : M.IsSetFunctionFromTo I e e ρ := ⟨emp.2.1,emp.2.2,fun x hx => (he x hx).elim⟩
   balance [h.height_of_missing_l, hp.1.1]

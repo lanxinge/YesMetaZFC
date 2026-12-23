@@ -23,10 +23,10 @@ theoremₛ nm_tail_trace_pull_l {ω c d X R Y S π j h D D' u U a}
   · intro hB
     have Bx := tx u (by chaseₛ) B hB
     chaseₛ [ret.1] at B as ⟨B',_,BB'⟩
-    obtain_dep ⟨sub,B'',BB'',aB⟩ := (trace B').mp ((ret.member_l I Z hw src dst BB' uu).mp hB)
+    haveₛ⟨sub,B'',BB'',aB⟩ := (trace B').mp ((ret.member_l I Z hw src dst BB' uu).mp hB)
     exact ⟨(ret.subset_l Z hw tx ty src dst BB' dd).mpr sub,B'',(comp B B'').mpr ⟨Bx,B',BB',BB''⟩,aB⟩
   · rintro ⟨sub,B'',Bh,aB⟩
-    obtain_dep ⟨_,B',BB',BB''⟩ := (comp B B'').mp Bh
+    haveₛ⟨_,B',BB',BB''⟩ := (comp B B'').mp Bh
     exact (ret.member_l I Z hw src dst BB' uu).mpr ((trace B').mpr
       ⟨(ret.subset_l Z hw tx ty src dst BB' dd).mp sub,B'',BB'',aB⟩)
 
@@ -36,10 +36,10 @@ private theoremₛ nm_tail_seed_relative_l {ω c d X R Y S j D D' a U}
     (theory : Sc_theory_d I ω X R) (dd : Rd_entry_d D D' j) (ha : M.mem a D')
     (trace : Ed_filter_d I j a D U) :
     ∃ P, FilterZF.Source_d X D P ∧ FilterZF.Rel_ultra_d D P U := by
-  obtain_dep ⟨P, spec, field⟩ := fillₛ sc_source_field_l via [map.1.1.input_mem_of_pairMember dd]
+  haveₛ⟨P, spec, field⟩ := sc_source_field_l via [map.1.1.input_mem_of_pairMember dd]
   letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω X o Y o j := ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
-  obtain_dep ⟨W,wt,rel⟩ := ed_trace_ultrafilter_l I Z hw emb tx ty field (fun s hs => ((spec s).mp hs).1) dd ha
+  haveₛ⟨W,wt,rel⟩ := ed_trace_ultrafilter_l I Z hw emb tx ty field (fun s hs => ((spec s).mp hs).1) dd ha
   have eq := Z.1.eq_of_same_members W U (fun A => (wt A).trans ((Iff.intro
     (fun ⟨hA,B,ab,seed⟩ => ⟨((spec A).mp hA).2,B,ab,seed⟩)
     (fun ⟨sub,B,ab,seed⟩ => ⟨(spec A).mpr ⟨by chaseₛ,sub⟩,B,ab,seed⟩)).trans (trace A).symm))
@@ -62,7 +62,7 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
       (∀ x y, Rd_entry_d x y i ↔ M.mem x X ∧ ∃ f B, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p ∧ Rd_entry_d B y s) ∧
       ∀ y, (∃ x, Rd_entry_d x y π') ↔ ∃ f g, M.mem f X ∧ Fn0_d D X f ∧ Rd_entry_d f g π ∧ Ee_value_d j a g y := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨tr,D'',D'D'',ha,H,c₁,q,C',W',s',owned',model',iso,wf',es',graph,read'⟩ := target
+  haveₛ⟨tr,D'',D'D'',ha,H,c₁,q,C',W',s',owned',model',iso,wf',es',graph,read'⟩ := target
   chaseₛ as dx : M.mem D X
   have dy := ret.1.1.output_mem_of_pairMember dd
   have thy := theory.map_l I Z hw src.1 dst.1 ret
@@ -72,23 +72,23 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
   have uniform {c X R D : M.Domain} (tx : M.TransitiveSet X) (src : Smem_d I c X R)
       (th : Sc_theory_d I ω X R) (cl : Sc_collection_d I ω X R) (dx : M.mem D X) (od : M.IsOrdinal D) :
       Sc_uniform_d I ω X R D := by
-    obtain_dep ⟨f,hf,ff,read⟩ := sc_identity_l Z hw tx src th dx
+    haveₛ⟨f,hf,ff,read⟩ := sc_identity_l Z hw tx src th dx
     exact (sc_collection_mem_l I kp tx src).mp cl D dx ⟨D,f,dx,hf,⟨od,fun x hx => ⟨x,hx,(read x x).mpr ⟨hx,rfl⟩⟩,
       fun _ hx _ hb _ hc => ff.2.2 _ hx _ hb _ hc,
       fun x _ y _ z _ xz yz => ((read x z).mp xz).2.trans ((read y z).mp yz).2.symm⟩⟩
   haveₛ sx := uniform via [tx]
   haveₛ sy := uniform via [ty]
-  obtain_dep ⟨h,eh,hc⟩ := smap_comp_l I Z ret step
+  haveₛ⟨h,eh,hc⟩ := smap_comp_l I Z ret step
   have Dh := (hc D D'').mpr ⟨dx,D',dd,D'D''⟩
   haveₛ tr₀ := nm_tail_trace_pull_l via []
-  obtain_dep ⟨P,ps,uf⟩ := nm_tail_seed_relative_l Z hw tx ty' src next eh theory Dh ha tr₀
-  obtain_dep ⟨Q,qs,vf⟩ := fillₛ nm_tail_seed_relative_l via []
-  obtain_dep ⟨G,owned⟩ := rp_family_exists_l kp D X X
-  obtain_dep ⟨f,hf,ff,_⟩ := fillₛ sc_identity_l via [tx]
-  obtain_dep ⟨c₀,p,C,W,model⟩ := rp_model_exists_l I Z uf.base (fun f hf => ((owned f).mp hf).2)
+  haveₛ⟨P,ps,uf⟩ := nm_tail_seed_relative_l Z hw tx ty' src next eh theory Dh ha tr₀
+  haveₛ⟨Q,qs,vf⟩ := nm_tail_seed_relative_l via []
+  haveₛ⟨G,owned⟩ := rp_family_exists_l kp D X X
+  haveₛ⟨f,hf,ff,_⟩ := sc_identity_l via [tx]
+  haveₛ⟨c₀,p,C,W,model⟩ := rp_model_exists_l I Z uf.base (fun f hf => ((owned f).mp hf).2)
     ⟨f,(owned f).mpr ⟨hf,ff.mono_target_l (tx D dx)⟩⟩ R
-  obtain_dep ⟨l,el,read⟩ := fillₛ rs_constant_embedding_l via [tx]
-  obtain_dep ⟨K,u₀,fn,fr,eu,lift⟩ := rs_copy_embedding_l Z hw tx ty src dst ret theory sx sy dd ps qs uf vf
+  haveₛ⟨l,el,read⟩ := rs_constant_embedding_l via [tx]
+  haveₛ⟨K,u₀,fn,fr,eu,lift⟩ := rs_copy_embedding_l Z hw tx ty src dst ret theory sx sy dd ps qs uf vf
     (fun _ _ _ aa => ret.member_l I Z hw src dst aa uu) owned owned' model model'
   have wf := wf_of_map_l Z wf' (fn0_of_function_l kp eu.1.1)
     (fun x y a b xy xa yb => (eu.relation_l I Z hw model.code model'.code xa yb).mp xy)
@@ -98,23 +98,23 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
     exact fun z => ⟨fun h => ((src.2 z y).mp ((same z (tx x hx z h)).mp
       ((src.2 z x).mpr ⟨tx x hx z h,hx,h⟩))).2.2,fun h => ((src.2 z x).mp ((same z (tx y hy z h)).mpr
       ((src.2 z y).mpr ⟨tx y hy z h,hy,h⟩))).2.2⟩
-  obtain_dep ⟨X',s,B,b,R',tx',wc,bj,mx',es,_,inv,ei⟩ := wc_smaps_l Z hw model.code wf
+  haveₛ⟨X',s,B,b,R',tx',wc,bj,mx',es,_,inv,ei⟩ := wc_smaps_l Z hw model.code wf
     (el.extensional_l Z hw src.1 model.code ext)
-  obtain_dep ⟨i,em,im⟩ := smap_comp_l I Z el es
-  obtain_dep ⟨v,ev,vs⟩ := smap_comp_l I Z eu es'
-  obtain_dep ⟨π',er,rs⟩ := smap_comp_l I Z ei ev
+  haveₛ⟨i,em,im⟩ := smap_comp_l I Z el es
+  haveₛ⟨v,ev,vs⟩ := smap_comp_l I Z eu es'
+  haveₛ⟨π',er,rs⟩ := smap_comp_l I Z ei ev
   have cin x y : Rd_entry_d x y i ↔ M.mem x X ∧ ∃ f B, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p ∧ Rd_entry_d B y s := by
     refine (im x y).trans (and_congr_right fun hx => ?_)
-    exact ⟨fun ⟨B,xB,By⟩ => by obtain_dep ⟨_,f,hf,cf,fB⟩ := (read x B).mp xB; exact ⟨f,B,hf,cf,fB,By⟩,
+    exact ⟨fun ⟨B,xB,By⟩ => by haveₛ⟨_,f,hf,cf,fB⟩ := (read x B).mp xB; exact ⟨f,B,hf,cf,fB,By⟩,
       fun ⟨f,B,hf,cf,fB,By⟩ => ⟨B,(read x B).mpr ⟨hx,f,hf,cf,fB⟩,By⟩⟩
   refine_pack ⟨b,X',R',i,π',G,c₀,p,C,W,s,mx',tx',em,er,?_,owned,model,wf,wc,bj,cin,?_⟩
   · intro x y x' y' xy xx yy
-    obtain_dep ⟨_,f,B,hf,cf,fB,Bx⟩ := (cin x x').mp xx
-    obtain_dep ⟨f',_,ff'⟩ := ret.1.1.2.2 f ((owned f).mp hf).1
+    haveₛ⟨_,f,B,hf,cf,fB,Bx⟩ := (cin x x').mp xx
+    haveₛ⟨f',_,ff'⟩ := ret.1.1.2.2 f ((owned f).mp hf).1
     have kf := (fr f f').mpr ⟨hf,ff'⟩
-    obtain_dep ⟨B',hB',fB'⟩ := model'.map.projection.2.2 f' (fn.output_mem_of_pairMember kf)
+    haveₛ⟨B',hB',fB'⟩ := model'.map.projection.2.2 f' (fn.output_mem_of_pairMember kf)
     have cf' : Rs_const_d D' y f' := rs_constant_image_l Z hw tx ty src dst ret dd xy ff' cf
-    obtain_dep ⟨z,_,B'z⟩ := iso.function.2.1 B' hB'
+    haveₛ⟨z,_,B'z⟩ := iso.function.2.1 B' hB'
     have yz := (read' y z).mpr ⟨ret.1.1.output_mem_of_pairMember xy,f',B',fn.output_mem_of_pairMember kf,cf',fB',B'z⟩
     have B'y := step.1.1.1.2 y z y' yz yy ▸ B'z
     exact (rs x' y').mpr ⟨em.1.1.output_mem_of_pairMember xx,B,(inv B x').mpr Bx,
@@ -122,26 +122,26 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
   · intro y
     constructor
     · rintro ⟨x,xy⟩
-      obtain_dep ⟨_,B,xB,By⟩ := (rs x y).mp xy
-      obtain_dep ⟨_,A,BA,Ay⟩ := (vs B y).mp By
-      obtain_dep ⟨f,fB⟩ := (model.map.range B).mp (eu.1.1.input_mem_of_pairMember BA)
+      haveₛ⟨_,B,xB,By⟩ := (rs x y).mp xy
+      haveₛ⟨_,A,BA,Ay⟩ := (vs B y).mp By
+      haveₛ⟨f,fB⟩ := (model.map.range B).mp (eu.1.1.input_mem_of_pairMember BA)
       have hf := model.map.projection.input_mem_of_pairMember fB
-      obtain_dep ⟨g,_,fg⟩ := ret.1.1.2.2 f ((owned f).mp hf).1
+      haveₛ⟨g,_,fg⟩ := ret.1.1.2.2 f ((owned f).mp hf).1
       have kg := (fr f g).mpr ⟨hf,fg⟩
       have hg := fn.output_mem_of_pairMember kg
-      obtain_dep ⟨A',_,gA⟩ := model'.map.projection.2.2 g hg
+      haveₛ⟨A',_,gA⟩ := model'.map.projection.2.2 g hg
       have eq := eu.1.1.1.2 B A' A (lift f g B A' kg fB gA) BA
       letₛ o := ⟪∅[M]⟫ with empty
       have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
       have gs := sc_function_domain_l (thy.algebra_l I kp ty dst) ((owned' g).mp hg).1 ((owned' g).mp hg).2
-      obtain_dep ⟨v,_,ev,_⟩ := fillₛ ed_evaluation_l via []
+      haveₛ⟨v,_,ev,_⟩ := ed_evaluation_l via []
       chaseₛ
     · rintro ⟨f,g,hf,ff,fg,gy⟩
       have fG := (owned f).mpr ⟨hf,ff⟩
       have kg := (fr f g).mpr ⟨fG,fg⟩
-      obtain_dep ⟨B,hB,fB⟩ := model.map.projection.2.2 f fG
+      haveₛ⟨B,hB,fB⟩ := model.map.projection.2.2 f fG
       chaseₛ [model'.map.projection] at g as ⟨A,hA,gA⟩
-      obtain_dep ⟨x,hx,Bx⟩ := bj.1.1.2.2 B hB
+      haveₛ⟨x,hx,Bx⟩ := bj.1.1.2.2 B hB
       have Ay := (graph A y).mpr ⟨hA,g,gA,gy⟩
       exact ⟨x,(rs x y).mpr ⟨hx,B,(inv B x).mpr Bx,
         (vs B y).mpr ⟨hB,A,by balance [lift] ,Ay⟩⟩⟩

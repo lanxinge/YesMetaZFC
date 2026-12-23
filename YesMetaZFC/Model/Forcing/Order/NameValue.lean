@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.Model.Forcing.Order.GenericHullCollapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限名字检查在同一坍塌泛型中恢复完整实数图
 
@@ -34,24 +35,24 @@ theoremₛ nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w}
   let L := smdl_structure_l I (R := R) source.1.2.1
   let C := smdl_structure_l I (R := RB) h.model.1.2.1
   have small := ZFC.models_zf_l (h.theory.native_l I hZF hw)
-  obtain_dep ⟨hwB,_,_,_⟩ := fillₛ h.numbers_l via []
+  haveₛ⟨hwB,_,_,_⟩ := h.numbers_l via []
   let Ω : C.Domain := ⟨ω.val,hwB⟩
   let P₁ : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
   let V₁ : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   chaseₛ [fv] at o as ⟨a,ha,oa⟩
   chaseₛ [fw] at o as ⟨c,hc,oc⟩
   chaseₛ [fe] at a as ⟨b,hb,ab⟩
   chaseₛ [fe] at c as ⟨τ,hτ,cτ⟩
   chaseₛ [ff] at o as ⟨p₀,hp,op⟩
-  obtain_dep ⟨bP,pb,base⟩ := fillₛ run.root via []
+  haveₛ⟨bP,pb,base⟩ := run.root via []
   chaseₛ [h.collapse.function] at b as ⟨b',hb',bb⟩
   chaseₛ [h.collapse.function] at τ as ⟨τ',hτ',ττ⟩
   chaseₛ [h.collapse.function] at p₀ as ⟨p',hp',pp⟩
   let b₁ : C.Domain := ⟨b',hb'⟩
   let τ₁ : C.Domain := ⟨τ',hτ'⟩
   let p₁ : C.Domain := ⟨p',hp'⟩
-  obtain_dep ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
+  haveₛ⟨g,elem,values⟩ := h.embedding.project_l I hZF hw h.model.1 source.1
   have point (z : C.Domain) (y : M.Domain) (yz : Rd_entry_d y z.val π) : (g z).val = y :=
     h.embedding.1.1.1.2 _ _ _ (values z) ((h.inverse_entries y z.val).mpr yz)
   have gP : g P₁ = P := Subtype.ext (point P₁ P.val h.conditions)
@@ -82,9 +83,9 @@ theoremₛ nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w}
     change ∃ t, Check_d L (g b₁) (g Ω) t ∧ Fn_name_d L (g P₁) (g V₁) (g P₁) (g p₁) t t (g τ₁)
     rw [gP,gV,gΩ]
     exact (nr_base_read_l I source trans native P V ω (g b₁) (g τ₁) (g p₁)).mp (by simpa only [gb,gτ,gp] using base)
-  obtain_dep ⟨t,check,typed⟩ := (nr_base_native_l small.1 ρ).mp ((elem nr_base0_m nr_base0_closed_l ρ).mpr base₀)
-  obtain_dep ⟨k,checks,full,ki⟩ := check_map_l order small generic (b := b₁) bG
-  obtain_dep ⟨y,value⟩ := name_value_l (R := V₁) (z := P₁) (U := fun p => M.mem p.val G) typed.2.2.1
+  haveₛ⟨t,check,typed⟩ := (nr_base_native_l small.1 ρ).mp ((elem nr_base0_m nr_base0_closed_l ρ).mpr base₀)
+  haveₛ⟨k,checks,full,ki⟩ := check_map_l order small generic (b := b₁) bG
+  haveₛ⟨y,value⟩ := name_value_l (R := V₁) (z := P₁) (U := fun p => M.mem p.val G) typed.2.2.1
   have fn := fn_name_val_l order small generic typed pG (checks Ω t check) (checks Ω t check) value
   have hE := preserves_zf_l order small generic
   have ci : Function.Injective (Subtype.val : C.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq

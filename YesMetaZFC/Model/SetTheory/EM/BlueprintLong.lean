@@ -56,16 +56,16 @@ theoremₛ bl_place_exists_l {ω κ α H e S}
     (eH : M.IsSetFunctionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ) :
     ∃ f, M.IsSetFunctionFromTo I f S H ∧ Bl_place_d Z H f := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨R,β,read,order,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oa sub
+  haveₛ⟨R,β,read,order,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I oa sub
   have ob := type.isOrdinal Z I order
-  obtain_dep ⟨g,cl,onto⟩ := type
+  haveₛ⟨g,cl,onto⟩ := type
   have gf : M.IsSetFunctionFromTo I g S β :=
     ⟨cl.1,cl.2.1,fun x hx => ((cl.2.1 x).mp hx).imp fun y h => ⟨(onto y).mpr ⟨x,h⟩,h⟩⟩
   have gj : M.IsSetBijectionFromTo I g S β :=
     ⟨⟨gf,cl.isSetInjective Z I order⟩,fun y hy => ((onto y).mp hy).imp fun x hx =>
       ⟨by chaseₛ,hx⟩⟩
   obtainₛ j, bj := ⟪invₛ(g)⟫
-  obtain_dep ⟨i,ii⟩ := cnt
+  haveₛ⟨i,ii⟩ := cnt
   have small : M.CardinalLessOrEqual I β ω := ZF.exists_compositionInjection Z I bj.1 ii
   have βκ : M.mem β κ := by
     rcases Structure.IsOrdinal.trichotomy Z.1 ob oκ (KP.difference_exists_d k)
@@ -80,8 +80,8 @@ theoremₛ bl_place_exists_l {ω κ α H e S}
         (ZF.exists_inclusionInjection Z I (oκ.transitive ω wκ)) (ZF.exists_compositionInjection Z I hl hq))).elim
   obtainₛ f, ff, comp := ⟪e ∘ g⟫ via (gf.mono_target_l I (oκ.transitive β βκ)), eH
   refine ⟨f,ff,⟨S,ff⟩,fun a b x y ab ax by' => ?_⟩
-  obtain_dep ⟨_,i,ai,ix⟩ := (comp a x).mp ax
-  obtain_dep ⟨_,j,bj,jy⟩ := (comp b y).mp by'
+  haveₛ⟨_,i,ai,ix⟩ := (comp a x).mp ax
+  haveₛ⟨_,j,bj,jy⟩ := (comp b y).mp by'
   have ij := (cl.relation_iff_mem Z I order ai bj).mp
     ((read a b).mpr ⟨gf.input_mem_of_pairMember ai,gf.input_mem_of_pairMember bj,ab⟩)
   balance [inc.2, eH.input_mem_of_pairMember]
@@ -96,9 +96,9 @@ private theoremₛ bl_uses_countable_l {ω A p w n S} (hw : M.IsOmega ω)
   case unique =>
     chaseₛ
   have onto x (hx : M.mem x S) : ∃ i, M.mem i D ∧ Rd_entry_d i x f := by
-    obtain_dep ⟨i,a,ia,ap⟩ := (support x).mp hx
+    haveₛ⟨i,a,ia,ap⟩ := (support x).mp hx
     chaseₛ
-  obtain_dep ⟨g,gg⟩ := ZFC.surjection_bound_l I zC ff onto
+  haveₛ⟨g,gg⟩ := ZFC.surjection_bound_l I zC ff onto
   obtainₛ q, qq := ⟪D ↪ ω⟫ using I via (fun i hi =>
     hw.transitive (ZF.modelsKP Z) n hn i ((atD i).mp hi).1)
   balance [ZF.exists_compositionInjection Z]
@@ -112,10 +112,10 @@ theoremₛ bl_eval_exists_l (z) {ω α B A o p c X u C S T D K H f Q l w n}
     (cover : Bl_covers_d p w f) :
     ∃ x, M.mem x X ∧ Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w f x := by
   let J := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨s,sf,inst⟩ := Ep_inst_d.exists_l z abc subB word (ff.mono_target_l J subH)
+  haveₛ⟨s,sf,inst⟩ := Ep_inst_d.exists_l z abc subB word (ff.mono_target_l J subH)
     (fun i a j ia aj => by
       balance [ff.input_mem_of_pairMember] via [cover j ⟨i,a,ia,aj⟩])
-  obtain_dep ⟨a,pair⟩ := J.total l s
+  haveₛ⟨a,pair⟩ := J.total l s
   have ha := (weak.domain a).mpr ⟨l,lT,s,(weak.params s).mpr ⟨n,hn,sf⟩,pair⟩
   chaseₛ [weak.graph] at a as ⟨x,hx,ax⟩
   balance via [(weak.spec a x).mp ax, sf.1.1]
@@ -131,8 +131,8 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
       M.IsOrdinal β ∧ Fn0_d F β k ∧
       ∀ a b x y, Rd_entry_d a b R → Rd_entry_d a x k → Rd_entry_d b y k → M.mem x y := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨A,abc⟩ := bl_alphabet_l Z α B₀ o p ne
-  obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw A
+  haveₛ⟨A,abc⟩ := bl_alphabet_l Z α B₀ o p ne
+  haveₛ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw A
   obtainₛ F, terms := ⟪T × W⟫ using I
   obtainₛ R, _rel, edge := ⟪a, b ∈ F | Bl_edge_d(ω, c, X, B, o, p, H, a, b)⟫ using I
   have wf : Wf_rel_d F R := by
@@ -148,7 +148,7 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
       (hU a).trans (and_congr_right fun _ => exists_congr fun i =>
         and_congr_right fun _ => (uses i a).symm)
     have useα {n w a} (fn : M.IsSetFunctionFromTo I w n A) (ha : Bl_uses_d p w a) : M.mem a α := by
-      obtain_dep ⟨i,b,ib,ba⟩ := ha
+      haveₛ⟨i,b,ib,ba⟩ := ha
       rcases (abc.read b).mp (by chaseₛ) with ⟨v,vB,bv⟩ | ⟨v,vα,bv⟩
       · exact (ne (kpair_injective_l M bv ba).1).elim
       · chaseₛ
@@ -156,24 +156,24 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
       apply ZFC.countable_cover_l I zC hw ψ ρ (ZF.exists_inclusionInjection Z I (fun _ h => h))
       · intro i hi L hL
         chaseₛ [hh] at i as ⟨t,tF,it⟩
-        obtain_dep ⟨l,_,w,hw',tw⟩ := (terms t).mp tF
-        obtain_dep ⟨n,hn,fn⟩ := (words w).mp hw'
+        haveₛ⟨l,_,w,hw',tw⟩ := (terms t).mp tF
+        haveₛ⟨n,hn,fn⟩ := (words w).mp hw'
         refine bl_uses_countable_l zC hw (p := p) fn hn (fun a => (hL a).trans ⟨?_,?_⟩)
         · rintro ⟨_,hai⟩
-          obtain_dep ⟨v,k,s,iv,vs,us⟩ := (uses i a).mp hai
+          haveₛ⟨v,k,s,iv,vs,us⟩ := (uses i a).mp hai
           obtain rfl := (fn0_function_l kp hh).1.2 i v t iv it
-          obtain_dep ⟨_,eq⟩ := kpair_injective_l M vs tw
+          haveₛ⟨_,eq⟩ := kpair_injective_l M vs tw
           exact eq ▸ us
         · intro ha
           have read := (uses i a).mpr ⟨t,l,w,it,tw,ha⟩
           balance via []
       · balance via []
-    obtain_dep ⟨f,ff,place⟩ := bl_place_exists_l zC card.1 wκ card oa (fun a ha => ((support a).mp ha).1) cnt eH inc
+    haveₛ⟨f,ff,place⟩ := bl_place_exists_l zC card.1 wκ card oa (fun a ha => ((support a).mp ha).1) cnt eH inc
     have cover {i t l w} (it : Rd_entry_d i t h) (tw : KPair_d M t l w) : Bl_covers_d p w f := by
-      obtain_dep ⟨l',_,w',hw',tw'⟩ := (terms t).mp (hh.bound_l it).2
-      obtain_dep ⟨el,ew⟩ := kpair_injective_l M tw' tw
+      haveₛ⟨l',_,w',hw',tw'⟩ := (terms t).mp (hh.bound_l it).2
+      haveₛ⟨el,ew⟩ := kpair_injective_l M tw' tw
       subst l' w'
-      obtain_dep ⟨_,_,fn⟩ := (words w).mp hw'
+      haveₛ⟨_,_,fn⟩ := (words w).mp hw'
       intro a ha
       exact (ff.2.2 a ((support a).mpr ⟨useα fn ha,i,(hh.bound_l it).1,(uses i a).mpr ⟨t,l,w,it,tw,ha⟩⟩)).imp
         fun x hx => hx.2
@@ -181,38 +181,38 @@ theoremₛ bl_rank_l {ω κ α H e B B₀ c X C S T D K o p}
     obtainₛ (point) g, gg, rg := ⟪t ∈ F₀ ↦ x ∈ X | ∃ l w, KPair_d(t, l, w) ∧ Ep_eval_d(ω, c, X, B, o, p, l, w, f, x)⟫ using I
     case value =>
       intro t ht
-      obtain_dep ⟨i,it⟩ := (rF₀ t).mp ht
-      obtain_dep ⟨l,hl,w,hw',tw⟩ := (terms t).mp (hh.bound_l it).2
-      obtain_dep ⟨n,hn,fn⟩ := (words w).mp hw'
-      obtain_dep ⟨x, hx, ev⟩ := bl_eval_exists_l Z abc subB weak hl fn hn ff subH (cover it tw)
+      haveₛ⟨i,it⟩ := (rF₀ t).mp ht
+      haveₛ⟨l,hl,w,hw',tw⟩ := (terms t).mp (hh.bound_l it).2
+      haveₛ⟨n,hn,fn⟩ := (words w).mp hw'
+      haveₛ⟨x, hx, ev⟩ := bl_eval_exists_l Z abc subB weak hl fn hn ff subH (cover it tw)
       refine ⟨x, hx, ⟨l,w,tw,ev⟩, ?_⟩
       intro y hy
-      obtain_dep ⟨l',w',tw',hy⟩ := hy
+      haveₛ⟨l',w',tw',hy⟩ := hy
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tw' tw
       exact Ep_eval_d.unique_l Z ev hy
     have hf₀ : M.IsSetFunctionFromTo I h ω F₀ :=
       ⟨(fn0_function_l kp hh).1,(fn0_function_l kp hh).2.1,fun i hi =>
         (hh.2.1 i hi).imp fun t ht => ⟨(rF₀ t).mpr ⟨i,ht.2⟩,ht.2⟩⟩
     obtainₛ q, qf, qread := ⟪g ∘ h⟫
-    obtain_dep ⟨P,wp,readP⟩ := wf_membership_l Z X
+    haveₛ⟨P,wp,readP⟩ := wf_membership_l Z X
     refine_balance [wf_no_desc_l Z, fn0_of_function_l]
     intro i j x y ij ix jy
-    obtain_dep ⟨_,a,ia,ax⟩ := (qread i x).mp ix
-    obtain_dep ⟨_,b,jb,by'⟩ := (qread j y).mp jy
-    obtain_dep ⟨l,w,k,v,bw,av,br⟩ := ((edge b a).mp (desc i j a b ij ia jb)).2.2
-    obtain_dep ⟨l',w',bw',hy⟩ := ((rg b y).mp by').2
-    obtain_dep ⟨k',v',av',hx⟩ := ((rg a x).mp ax).2
+    haveₛ⟨_,a,ia,ax⟩ := (qread i x).mp ix
+    haveₛ⟨_,b,jb,by'⟩ := (qread j y).mp jy
+    haveₛ⟨l,w,k,v,bw,av,br⟩ := ((edge b a).mp (desc i j a b ij ia jb)).2.2
+    haveₛ⟨l',w',bw',hy⟩ := ((rg b y).mp by').2
+    haveₛ⟨k',v',av',hx⟩ := ((rg a x).mp ax).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M bw' bw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M av' av
     exact (readP y x).mpr ⟨by chaseₛ,by chaseₛ,
       (fillₛ br via [cover jb bw, cover ia av])⟩
-  obtain_dep ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l (ZF.modelsKP Z) (ZF.separates_l Z) wf
-  obtain_dep ⟨β,v,ob,vf,_,read⟩ := ZF.rk_image_l I Z tr
+  haveₛ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l (ZF.modelsKP Z) (ZF.separates_l Z) wf
+  haveₛ⟨β,v,ob,vf,_,read⟩ := ZF.rk_image_l I Z tr
   obtainₛ g, gf, values := ⟪v ∘ k⟫ via (fn0_function_l kp kf), vf
   refine_pack ⟨A,W,F,R,β,g,abc,words,terms,edge,ob,fn0_of_function_l kp gf,?_⟩
   intro a b x y ab ax by'
-  obtain_dep ⟨aF,u,au,ux⟩ := (values a x).mp ax
-  obtain_dep ⟨_,v,bv,vy⟩ := (values b y).mp by'
+  haveₛ⟨aF,u,au,ux⟩ := (values a x).mp ax
+  haveₛ⟨_,v,bv,vy⟩ := (values b y).mp by'
   exact ZF.rk_member_l I Z ((read u x).mp ux).2 ((read v y).mp vy).2
     (((kr.2 b v bv).2.2 u).mpr ⟨a,aF,ab,au⟩)
 

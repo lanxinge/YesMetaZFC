@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinTypeStep
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.OmegaClosed
 import YesMetaZFC.Model.SetTheory.Reflection.ZfcTransfer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 武丁强超幂的同一目标可数闭性 -/
 
@@ -45,8 +46,8 @@ private theoremₛ wd_factor_rank_l (Z : M.Models ZF) {N Y k}
   have all b := (sat b).mp (check_ind_l M Z φ ρ (fun y ih => (sat y).mpr (by
     intro x α β xy ra rb
     have rY := rb
-    obtain_dep ⟨V,rV,_,_⟩ := rY
-    obtain_dep ⟨_,_,_,least⟩ := ra
+    haveₛ⟨V,rV,_,_⟩ := rY
+    haveₛ⟨_,_,_,least⟩ := ra
     apply least β V rV
     intro s sx
     chaseₛ [fn, (tr x (fn.input_mem_of_pairMember xy) s sx)] at s as ⟨t,_,st⟩
@@ -65,13 +66,13 @@ private theoremₛ wd_factor_rank_l (Z : M.Models ZF) {N Y k}
 theoremₛ Wd_closed_strength_d.source {hZF : M.Models ZF} {ω κ L X R A V N S B i κ' : M.Domain}
     (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i κ') :
     ∃ c, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R := by
-  obtain_dep ⟨c, _, hc, _⟩ := h.models
+  haveₛ⟨c, _, hc, _⟩ := h.models
   exact ⟨c, hc⟩
 
 theoremₛ Wd_closed_strength_d.target {hZF} {ω κ L X R A V N S B i κ'}
     (h) :
     ∃ d, Smem_d (kp_pair_l (ZF.modelsKP hZF)) d N S := by
-  obtain_dep ⟨_, d, _, hd, _⟩ := h.models
+  haveₛ⟨_, d, _, hd, _⟩ := h.models
   exact ⟨d, hd⟩
 
 /-- 对每个谓词固定临界点，再按强度界选同一实际强超幂及其闭性。 -/
@@ -85,16 +86,16 @@ theoremₛ woodin_closed_strength_l (hZFC : M.Models ZFC) {δ}
         Wd_closed_strength_d hZF ω κ L X R A V N S B i κ' := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
-  obtain_dep ⟨ω₀, _, hω₀, hωδ, hδ, sδ, _⟩ := hd
+  haveₛ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
+  haveₛ⟨ω₀, _, hω₀, hωδ, hδ, sδ, _⟩ := hd
   have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   refine ⟨ω, X, hω, hX, fun A hA => ?_⟩
-  obtain_dep ⟨κ, hκ, family⟩ := all A hA
+  haveₛ⟨κ, hκ, family⟩ := all A hA
   refine ⟨κ, hκ, fun ν hν => ?_⟩
-  obtain_dep ⟨L, K, F, R, V, Y, j, hL, hκL, hνL, hωL, rL, sL, hV, _, source, strong⟩ := family ν hν
-  obtain_dep ⟨J, O, Z, D, p, T, U, q, c, C, W, sys, lim, model, _, _, _, _, strength, exactStrength, _, card, loc,hYX⟩ := strong
-  obtain_dep ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, emb, crit, bound, cover, _, kinj, kmem, _, _, _, _, agree,
+  haveₛ⟨L, K, F, R, V, Y, j, hL, hκL, hνL, hωL, rL, sL, hV, _, source, strong⟩ := family ν hν
+  haveₛ⟨J, O, Z, D, p, T, U, q, c, C, W, sys, lim, model, _, _, _, _, strength, exactStrength, _, card, loc,hYX⟩ := strong
+  haveₛ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, emb, crit, bound, cover, _, kinj, kmem, _, _, _, _, agree,
     ⟨u, e, hu, constants, collapse, bij, he, comp⟩, _⟩ := strength
   -- 将强性证书的同一商塌缩和求值图读作实际超幂。
   have ultra : It_ultra_d I ω κ L F b d i :=
@@ -109,7 +110,7 @@ theoremₛ woodin_closed_strength_l (hZFC : M.Models ZFC) {δ}
     (sc_v_cover_l hZF hX) (sc_regular_bound_l hZF rL hωL X)
     (fillₛ sc_v_rank_size_l via [hδ.isLimitOrdinal]) rL.isLimitOrdinal loc exactStrength hm hn
   -- 不可达源的完整理论沿同一商塌缩图传输。
-  obtain_dep ⟨a, Q, ha, zX⟩ := fillₛ zc_inaccessible_l via [hX]
+  haveₛ⟨a, Q, ha, zX⟩ := zc_inaccessible_l via [hX]
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 ha hm
   haveₛ zN := zX.map_l via [hn.1]
   have boundedN x (xN : M.mem x N) : M.mem x X := by

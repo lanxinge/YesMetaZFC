@@ -26,8 +26,8 @@ private theoremₛ co_force_below_l {B R p} (O : Cond_order_d M B R B)
     (names : ∀ t : Term n, Name_d M B (t.eval ρ))
     (sat : Formula.satisfies ξ φ) :
     ∃ r, G r ∧ Below_d M B R B r p ∧ Forces_d M B R B φ ρ r := by
-  obtain_dep ⟨q,qg,qf⟩ := (fillₛ forcing_closed_truth_l via [val]).mpr sat
-  obtain_dep ⟨r,rg,rq,rp⟩ := g.directed q p qg pg
+  haveₛ⟨q,qg,qf⟩ := (fillₛ forcing_closed_truth_l via [val]).mpr sat
+  haveₛ⟨r,rg,rq,rp⟩ := g.directed q p qg pg
   have hr := g.proper r rg
   exact ⟨r,rg,⟨hr.1,hr.2,rp⟩,(forces_regular_l O Z φ ρ names).1
     q r (g.proper q qg).1 ⟨hr.1,hr.2,rq⟩ qf⟩
@@ -57,7 +57,7 @@ private theoremₛ co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
     (co_bad_projection_sat_l (kp_pair_l (ZF.modelsKP ZE)) ZE.1 ξ
       (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr proj
   have val : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) := by rowₛ
-  obtain_dep ⟨q,qg,qp,pf⟩ := fillₛ co_force_below_l via [val]
+  haveₛ⟨q,qg,qp,pf⟩ := co_force_below_l via [val]
   let φ := set! (κ S) ⟪⌜oc_stationary_m⌝ₚ(κ, S)⟫
   have closedS : φ.FreeClosed := oc_stationary_m_freeClosed _ _ rfl rfl
   let ρS : Env M 2 := ⟨Fin.cases c (fun _ => σ),fun _ => c⟩
@@ -67,7 +67,7 @@ private theoremₛ co_bad_proj_force_l {B R p c μ s ν σ : M.Domain}
     cases a with
     | free _ => exact qval_name_l ck
     | bound i => exact Fin.cases (qval_name_l ck) (fun _ => qval_name_l vT) i
-  obtain_dep ⟨r,rg,rq,sf⟩ := co_force_below_l CM O g qg φ closedS ρS ξS (Fin.cases ck (fun _ => vT))
+  haveₛ⟨r,rg,rq,sf⟩ := co_force_below_l CM O g qg φ closedS ρS ξS (Fin.cases ck (fun _ => vT))
     namesS ((oc_stationary_sat_l ξS (.bound 0) (.bound 1)).mpr proj.2.1)
   refine ⟨r,rg,below_trans_l O (g.proper p pg).1 rq qp,
     (forces_regular_l O Z co_bad_proj_m ρ names).1 q r (g.proper q qg).1 rq pf,?_⟩
@@ -125,10 +125,10 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
     (data : Co_bad_proj_input_d I ω κ δ θ γ V Vγ B R C S b w k A p)
     {G} (g : Generic_d M C S C G) (pg) :
     Co_bad_proj_ground_d κ V Vγ B R C S b w k A p := by
-  obtain_dep ⟨hw,hκ,κδ,δθ,θγ,rθ,sθ,rγ,sγ,vθ,vγ,early,middle,empty,cw,ck,nA,pB,bad⟩ := data
+  haveₛ⟨hw,hκ,κδ,δθ,θγ,rθ,sθ,rγ,sγ,vθ,vγ,early,middle,empty,cw,ck,nA,pB,bad⟩ := data
   let O := (lcoll_on_order_l Z early).1
   let OC := (lcoll_on_order_l Z middle).1
-  obtain_dep ⟨U,gu,bδ,pγ,a,d,j,bδU,emptyδ,pγG,agree,av,dv,_,_,_,_,_,_,values,hull⟩ :=
+  haveₛ⟨U,gu,bδ,pγ,a,d,j,bδU,emptyδ,pγG,agree,av,dv,_,_,_,_,_,_,values,hull⟩ :=
     co_lcoll_bad_hull_factor_l CM hw hκ κδ δθ θγ rγ sγ vγ rθ sθ vθ early middle g
   let E := extension_l M Z B R B U
   have top_eq {z} (hz : ∀ x, ¬ M.mem x z) : z = b :=
@@ -136,7 +136,7 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
   have bδeq := top_eq emptyδ
   have pu := (agree p pB).mpr pg
   have av' := bδeq ▸ av
-  obtain_dep ⟨X,vX⟩ := name_value_l (R := R) (z := B) (U := U) nA
+  haveₛ⟨X,vX⟩ := name_value_l (R := R) (z := B) (U := U) nA
   let ξ := co_bad_row_env_l (N := E) (a ω) (a κ) X
   have read : ∀ i, Qval_d M B R B U ((co_bad_row_env_l w k A).bound i) (ξ.bound i) :=
     Fin.cases (av' ω w cw) (Fin.cases (av' κ k ck) (fun _ => vX))
@@ -144,21 +144,20 @@ private theoremₛ co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w 
   have sat := (fillₛ forcing_closed_truth_l via [co_bad_row_closed_l, read]).mp ⟨p,pu,bad₀⟩
   let ZE := preserves_zf_l O Z gu
   let IE := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨sub,neg⟩ := (co_bad_row_sat_l IE ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp sat
-  obtain_dep ⟨H,D,_,_,⟨w',k',μ,s,cw',ck',nμ,vH,vD,μV,sV,recipe,cert⟩,f,T,proj,nT⟩ :=
-    hull X A vX sub neg
+  haveₛ⟨sub,neg⟩ := (co_bad_row_sat_l IE ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp sat
+  haveₛ⟨H,D,_,_,⟨w',k',μ,s,cw',ck',nμ,vH,vD,μV,sV,recipe,cert⟩,f,T,proj,nT⟩ := hull X A vX sub neg
   have weq := check_unique_l M Z.1 (check_ind_l M Z) b ω w' w (bδeq ▸ cw') cw
   have keq := check_unique_l M Z.1 (check_ind_l M Z) b κ k' k (bδeq ▸ ck') ck
-  obtain_dep ⟨bγ,σ,ebγ,_,bg,nice,σV,vσ⟩ := nT
+  haveₛ⟨bγ,σ,ebγ,_,bg,nice,σV,vσ⟩ := nT
   have bg' := top_eq ebγ ▸ bg
   haveₛ dc := check_map_change_l via [dv, ck]
   have bsub := (fillₛ lcoll_on_sub_l via
     [ZF.modelsKP Z, rγ.isCardinal.1.transitive.memberSubset (rγ.isCardinal.1.transitive θ θγ δ δθ)]).2.2.2.2
   have eval t Y (v : Qval_d M B R B U t Y) : Qval_d M C S C G t (j Y) := by
-    obtain_dep ⟨Y',v'⟩ := name_value_l (R := S) (z := C) (U := G) (bsub t (qval_name_l v))
+    haveₛ⟨Y',v'⟩ := name_value_l (R := S) (z := C) (U := G) (bsub t (qval_name_l v))
     exact (values t Y Y' v v').symm ▸ v'
-  obtain_dep ⟨ν,nν,vf⟩ := value_name_l f
-  obtain_dep ⟨r,_,rp,pr,stat⟩ := co_bad_proj_force_l CM OC g pg dc (eval μ H vH) (eval s D vD) vf vσ proj
+  haveₛ⟨ν,nν,vf⟩ := value_name_l f
+  haveₛ⟨r,_,rp,pr,stat⟩ := co_bad_proj_force_l CM OC g pg dc (eval μ H vH) (eval s D vD) vf vσ proj
   refine_pack ⟨μ,s,ν,σ,r,nμ,qval_name_l vD,μV,sV,weq ▸ keq ▸ recipe,nν,σV,top_eq ebγ ▸ nice,rp,?_,?_,?_⟩
   · rw [bδeq,weq,keq] at cert
     let ρc : Env M 5 := ⟨Surface.sp_cons s (Surface.sp_cons w (Surface.sp_cons k

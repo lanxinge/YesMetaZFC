@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalPartition
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericIdealTrace
 import YesMetaZFC.SetTheory.Pmax.Closure.HereditaryWellOrder
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericHistoryRecovery
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际 Pmax 扩张的规范函数比较公理 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -31,13 +32,13 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
             E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) f P μ ∧ H_d (kp_pair_l (ZF.modelsKP ZE)) μ H ∧
             E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) g H μ ∧
             (∀ p, (N).mem p B → (G p ↔ Cl_end_certificate_d ZE (j w) (j k) (j z₀) (j p) μ A NS)) := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,inner,generic⟩ := fillₛ co_pmax_generic_ideal_lr_l via []
-  obtain_dep ⟨w',k',z',B',R',ew',ek',ez',ow,_,inner',outer⟩ := fillₛ co_pmax_lr_l via []
+  haveₛ⟨w,k,z₀,B,R,ew,ek,ez,inner,generic⟩ := co_pmax_generic_ideal_lr_l via []
+  haveₛ⟨w',k',z',B',R',ew',ek',ez',ow,_,inner',outer⟩ := co_pmax_lr_l via []
   have eqw : w' = w := Subtype.ext (ew'.trans ew.symm)
   have eqk : k' = k := Subtype.ext (ek'.trans ek.symm)
   have eqz : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
   subst w' k' z'
-  obtain_dep ⟨eB,eR⟩ := co_generic_poset_eq_l W inner inner'
+  haveₛ⟨eB,eR⟩ := co_generic_poset_eq_l W inner inner'
   subst B' R'
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ hx => Subtype.ext hx
@@ -46,12 +47,12 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
   have zeroN y (hy : (N).mem y z₀) : False := zero (e y) (ez ▸ mem.mpr hy)
   have hω : M.IsOmega (e w) := by simpa only [e,ew] using hw
   have hκ : M.IsHartogsNumber I (e k) (e w) := by simpa only [e,ew,ek] using hΩ
-  obtain_dep ⟨_,_,_,_,_,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨_,_,_,_,_,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
   have cover x (hx : Hmem_d I (e k) x) : ∃ a, e a = x := ((hc x).mp (show _ from ek ▸ hx)).imp fun _ h => h.1
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,inner,fun G gen => ?_⟩
   dsimp only
   let E := extension_l N W B R B G
-  obtain_dep ⟨ZE,j,A,NS,ji,jf,gv,ωE,hκE,reg,ns,roots,values,_,trace,ν,hν,capture⟩ := generic G gen
+  haveₛ⟨ZE,j,A,NS,ji,jf,gv,ωE,hκE,reg,ns,roots,values,_,trace,ν,hν,capture⟩ := generic G gen
   let kN := ZF.modelsKP W
   let kE := ZF.modelsKP ZE
   let iE := kp_pair_l kE
@@ -60,18 +61,18 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
     have wk : (N).mem w k := mem.mp (show M.mem w.val k.val by
       simpa only [ew,ek] using (fillₛ cl_omega_below_hartogs_l .. hw hΩ))
     have wE := (image_member_l j ji jf).mpr wk
-    obtain_dep ⟨p,gp⟩ := gen.inhabited
+    haveₛ⟨p,gp⟩ := gen.inhabited
     obtain ⟨S⟩ := (inner.carrier p).mp (gen.proper p gp).1
-    obtain_dep ⟨T,Q,F,H,u,Y,root⟩ := roots p gp S
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,trY,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
+    haveₛ⟨T,Q,F,H,u,Y,root⟩ := roots p gp S
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,trY,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
     have src := image_smem_l j ji jf kN kE S.src
     haveₛ map := cone.elementary .. zu root.history.first src.1
     have aΩ := (map.subset_l ZE ωE (image_transitive_l j jf S.transitive) trY src sm root.parameter ku).mp
       ((image_subset_iff_l j ji jf).mpr (cl_condition_parameter_subset_l W S))
-    obtain_dep ⟨J,jJ,tr⟩ := fillₛ trace via []
-    obtain_dep ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := fillₛ cl_generic_ulam_l via []
+    haveₛ⟨J,jJ,tr⟩ := trace via []
+    haveₛ⟨F',U,V,bp,cp,dis,family,pos,sep⟩ := cl_generic_ulam_l via []
     obtainₛ Pow, pow := ⟪𝒫(j k)⟫
-    obtain_dep ⟨μ,f,ord,fn⟩ := cl_canonical_powerset_l ZE ωE wE reg ns pow bp cp dis family pos sep (fun a => agree a U V)
+    haveₛ⟨μ,f,ord,fn⟩ := cl_canonical_powerset_l ZE ωE wE reg ns pow bp cp dis family pos sep (fun a => agree a U V)
     obtainₛ H from ZF.h_exists_l iE ZE (ord.isCardinal ZE iE)
     obtainₛ g from fillₛ cl_hsmall_wellorder_l via []
     have eqμ : ν = μ := ZE.1.eq_of_same_members _ _ fun a =>
@@ -96,29 +97,29 @@ theoremₛ co_pmax_canonical_lr_l {ω Ω Λ m B₀ K₀ z}
       (hQ : Co_generic_root_d W ZE j G A Q T' D' F' H' u' Y')
       {X : (N).Domain} {x : E.Domain} (hx : Rd_entry_d (j X) x u) :
       ∃ X', (N).mem X' Q.D ∧ Rd_entry_d (j X') x u' := by
-    obtain_dep ⟨t,arc⟩ := hP.archives q Q pq
-    obtain_dep ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf ow hω ωE hκ zeroN cover P Q gq pq hP hQ arc
-    obtain_dep ⟨y,xy,yx⟩ := (comp.2 _ _).mp hx
-    obtain_dep ⟨X₀,X',edge,_,rfl⟩ := image_entry_pull_l kN kE.1 j ji jf xy
-    obtain_dep ⟨D,tag,own,_,_⟩ := arc
+    haveₛ⟨t,arc⟩ := hP.archives q Q pq
+    haveₛ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf ow hω ωE hκ zeroN cover P Q gq pq hP hQ arc
+    haveₛ⟨y,xy,yx⟩ := (comp.2 _ _).mp hx
+    haveₛ⟨X₀,X',edge,_,rfl⟩ := image_entry_pull_l kN kE.1 j ji jf xy
+    haveₛ⟨D,tag,own,_,_⟩ := arc
     have qD : D = Q.D := congrFun (rt_tuple_inj_l tag Q.code) 0
     exact ⟨X',(rd_entry_transitive_l Q.transitive (qD ▸ own 14) edge).2,yx⟩
-  obtain_dep ⟨p,U,gp,P,uP,T₀,D₀,F₀,H₀,u₀,Y₀,hP,ua₀⟩ := values a as
-  obtain_dep ⟨q,V,gq,Q,vQ,T₁,D₁,F₁,H₁,u₁,Y₁,hQ,vb₁⟩ := values b bs.1
-  obtain_dep ⟨r,C,gr,S,cS,T₂,D₂,F₂,H₂,u₂,Y₂,hS,cc₂⟩ := values c cs.1
-  obtain_dep ⟨l,gl,L,pl,ql⟩ := hP.directed p q gp gq P Q
-  obtain_dep ⟨T₃,D₃,F₃,H₃,u₃,Y₃,hL⟩ := roots l gl L
-  obtain_dep ⟨s,gs,S',ls,rs⟩ := hL.directed l r gl gr L S
-  obtain_dep ⟨T₄,D₄,F₄,H₄,u₄,Y₄,h⟩ := roots s gs S'
-  obtain_dep ⟨U₁,_,ua₁⟩ := fillₛ lift via [pl]
-  obtain_dep ⟨V₁,_,vb₃⟩ := fillₛ lift via [ql]
-  obtain_dep ⟨U₂,uS,ua⟩ := lift L S' gs ls hL h ua₁
-  obtain_dep ⟨V₂,vS,vb⟩ := lift L S' gs ls hL h vb₃
-  obtain_dep ⟨C₂,cS',cc⟩ := fillₛ lift via [rs]
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := h.terminal
+  haveₛ⟨p,U,gp,P,uP,T₀,D₀,F₀,H₀,u₀,Y₀,hP,ua₀⟩ := values a as
+  haveₛ⟨q,V,gq,Q,vQ,T₁,D₁,F₁,H₁,u₁,Y₁,hQ,vb₁⟩ := values b bs.1
+  haveₛ⟨r,C,gr,S,cS,T₂,D₂,F₂,H₂,u₂,Y₂,hS,cc₂⟩ := values c cs.1
+  haveₛ⟨l,gl,L,pl,ql⟩ := hP.directed p q gp gq P Q
+  haveₛ⟨T₃,D₃,F₃,H₃,u₃,Y₃,hL⟩ := roots l gl L
+  haveₛ⟨s,gs,S',ls,rs⟩ := hL.directed l r gl gr L S
+  haveₛ⟨T₄,D₄,F₄,H₄,u₄,Y₄,h⟩ := roots s gs S'
+  haveₛ⟨U₁,_,ua₁⟩ := lift via [pl]
+  haveₛ⟨V₁,_,vb₃⟩ := lift via [ql]
+  haveₛ⟨U₂,uS,ua⟩ := lift L S' gs ls hL h ua₁
+  haveₛ⟨V₂,vS,vb⟩ := lift L S' gs ls hL h vb₃
+  haveₛ⟨C₂,cS',cc⟩ := lift via [rs]
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := h.terminal
   have src := image_smem_l j ji jf kN kE S'.src
   haveₛ map := cone.elementary .. zu h.history.first src.1
-  obtain_dep ⟨J,jJ,trJ⟩ := fillₛ trace via [h]
+  haveₛ⟨J,jJ,trJ⟩ := trace via [h]
   have sub {X : (N).Domain} {x : E.Domain} (xx : Rd_entry_d (j X) x u₄) (hx : E.MemberSubset x (j k)) :
       M.MemberSubset X.val S'.k.val.val :=
     (image_subset_iff_l e ei ef).mpr ((image_subset_iff_l j ji jf).mp

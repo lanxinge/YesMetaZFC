@@ -35,12 +35,12 @@ theoremₛ It_cone_d.collapse_returns_l
       ∃ Y a T f, Wc_iso_d X R Y s ∧ Smem_d I a Y T ∧ Smap_d I ω c a X Y s ∧
         Smap_d I ω a v Y V f ∧ Nm_branch_leg_d C P η i f ∧
         ∃ g, Smap_d I ω c v X V g ∧ It_comp_d l η g ∧ It_comp_d s f g := by
-    obtain_dep ⟨Y,a,T,iso,my,es⟩ := fillₛ table via []
-    obtain_dep ⟨u, bu, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (iso.bijection_l (ZF.modelsKP Z))
+    haveₛ⟨Y,a,T,iso,my,es⟩ := table via []
+    haveₛ⟨u, bu, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I (iso.bijection_l (ZF.modelsKP Z))
     have eu := smap_of_iso_l I Z hw my.1 mx bu (fun x y z w xz yw =>
       (es.relation_l I Z hw mx my.1 ((inv x z).mp xz) ((inv y w).mp yw)).symm)
-    obtain_dep ⟨g,eg,lg⟩ := it_comp_elementary_l Z (fillₛ cone.elementary via []) ret
-    obtain_dep ⟨f,ef,ug⟩ := it_comp_elementary_l Z eu eg
+    haveₛ⟨g,eg,lg⟩ := it_comp_elementary_l Z (fillₛ cone.elementary via []) ret
+    haveₛ⟨f,ef,ug⟩ := it_comp_elementary_l Z eu eg
     have spec x y : Rd_entry_d x y f ↔ ∃ a b, Rd_entry_d a x s ∧ Rd_entry_d a b l ∧ Rd_entry_d b y η :=
       (ug.2 x y).trans (exists_congr fun a => (and_congr (inv x a) (lg.2 a y)).trans
         ⟨fun ⟨ax,b,ab,by₀⟩ => ⟨b,ax,ab,by₀⟩,fun ⟨b,ax,ab,by₀⟩ => ⟨ax,b,ab,by₀⟩⟩)
@@ -48,16 +48,16 @@ theoremₛ It_cone_d.collapse_returns_l
     · chaseₛ
     · chaseₛ
   have unique i f g (hf : Nm_branch_leg_d C P η i f) (hg : Nm_branch_leg_d C P η i g) : f = g := by
-    obtain_dep ⟨rf,s,l,is,il,fs⟩ := hf
-    obtain_dep ⟨rg,t,u,it,iu,gs⟩ := hg
+    haveₛ⟨rf,s,l,is,il,fs⟩ := hf
+    haveₛ⟨rg,t,u,it,iu,gs⟩ := hg
     have st := cfn.2 i t s it is
     have lu := cone.function.2 i u l iu il
     subst t u
     exact (show M.IsSetRelation I f from rf).eq_of_pairMember_iff Z.1 rg
       (fun x y => (fs x y).trans (gs x y).symm)
   have total i (hi : M.mem i B) : ∃ f, Nm_branch_leg_d C P η i f := by
-    obtain_dep ⟨c,X,R,ic,mx⟩ := tree.model_l Z (inside i hi)
-    obtain_dep ⟨s,is⟩ := (cdom i).mp (inside i hi)
+    haveₛ⟨c,X,R,ic,mx⟩ := tree.model_l Z (inside i hi)
+    haveₛ⟨s,is⟩ := (cdom i).mp (inside i hi)
     balance [via] via [(cone.domain i).mp hi]
   letₛ (via [total]) A := ⟪i ∈ B ↦ f | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with range
   letₛ (via [total, unique, range]) F := ⟪i ∈ B ↦ f ∈ A | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with fn, spec

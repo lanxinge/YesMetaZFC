@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredTailHeight
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapowerLow
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasuredTailFibers
 /-! # 低秩值域的正规测度纤维 -/
@@ -31,22 +32,22 @@ theoremₛ nm_fibers_ground_l (hZFC : M.Models ZFC)
   have ⟨C,fn⟩ := hf
   have df : Fn0_d κ C.val f.val := by transferₛ from fn via src
   let g : Nu_rep_m I κ := ⟨f.val,(fn0_function_l (ZF.modelsKP Z) df).1,(fn0_function_l (ZF.modelsKP Z) df).2.1⟩
-  obtain_dep ⟨t,ct⟩ := nu_const_exists_l I Z (κ := κ) x.val
+  haveₛ⟨t,ct⟩ := nu_const_exists_l I Z (κ := κ) x.val
   have xp : M.mem x.val V := vV ▸ (mem x V₁).mp hx
   have BU : M.mem B.val U := uU ▸ (mem B U₁).mp hB
   have large : Nu_mem_d I U g t := ⟨B.val,BU,fun a ha => by
     let a₀ : N.Domain := ⟨a,ty B.val B.property a ha⟩
-    obtain_dep ⟨y,hy,ay⟩ := pred a₀ ((mem a₀ B).mpr ha)
+    haveₛ⟨y,hy,ay⟩ := pred a₀ ((mem a₀ B).mpr ha)
     exact ⟨y.val,x.val,(rd a₀ y f).mp ay,ct a (measure.ultra.1.1 B.val BU a ha),(mem y x).mp hy⟩⟩
-  obtain_dep ⟨y,hy,q,cq,eq⟩ := (nu_rank_pred_l Z hZFC hw wκ oκ measure.ultra measure.nonprincipal measure.complete
+  haveₛ⟨y,hy,q,cq,eq⟩ := (nu_rank_pred_l Z hZFC hw wκ oκ measure.ultra measure.nonprincipal measure.complete
     rank xp ⟨t,ct,rfl⟩ _).mp ((nu_class_member_l I measure.ultra.1 g t).mpr large)
-  obtain_dep ⟨A,hA,val⟩ := (nu_class_eq_l I measure.ultra.1 g q).mp eq.symm
+  haveₛ⟨A,hA,val⟩ := (nu_class_eq_l I measure.ultra.1 g q).mp eq.symm
   let y₀ : N.Domain := ⟨y,ty x.val x.property y hy⟩
   have Aᵤ : M.mem A U₁.val := uU.symm ▸ hA
   let A₀ : N.Domain := ⟨A,ty U₁.val U₁.property A Aᵤ⟩
   refine ⟨y₀,(mem y₀ x).mpr hy,A₀,(mem A₀ U₁).mpr Aᵤ,fun a ha => ?_⟩
   have ha' := (mem a A₀).mp ha
-  obtain_dep ⟨v,w,av,aw,eq⟩ := val a.val ha'
+  haveₛ⟨v,w,av,aw,eq⟩ := val a.val ha'
   have wy := q.function.2 a.val w y aw (cq a.val (measure.ultra.1.1 A hA a.val ha'))
   have row : Rd_entry_d a.val y f.val := (eq.trans wy) ▸ av
   balance [Iff.mpr, rd]
@@ -77,8 +78,8 @@ theoremₛ nm_fibers_use_l {c X R f x B : M.Domain} (tx src)
   have rd (a b f : N.Domain) : Rd_entry_d a b f ↔ Rd_entry_d a.val b.val f.val :=
     (rf_val_native_l I src.1.2.1 ex a b f).symm.trans (rf_val_mem_l I Z.1 tx src f.property)
   have sg := (fillₛ rf_fun_native_l .. ex D g).mp ((rf_fun_mem_l I Z.1 tx src D.property).mpr hf)
-  obtain_dep ⟨y,hy,A,hA,eq⟩ := fibers t ((mem t V).mpr hx) g sg b ((mem b U).mpr hB) (fun a ha => by
-    obtain_dep ⟨z,hz,az⟩ := pred a.val ((mem a b).mp ha)
+  haveₛ⟨y,hy,A,hA,eq⟩ := fibers t ((mem t V).mpr hx) g sg b ((mem b U).mpr hB) (fun a ha => by
+    haveₛ⟨z,hz,az⟩ := pred a.val ((mem a b).mp ha)
     let z₀ : N.Domain := ⟨z,tx t.val t.property z hz⟩
     exact ⟨z₀,(mem z₀ t).mpr hz,(rd a z₀ g).mpr az⟩)
   exact ⟨y.val,A.val,(mem y t).mp hy,(mem A U).mp hA,fun a ha => by
@@ -117,7 +118,7 @@ theoremₛ nm_seed_member_set_l {ω c d X R Y S j D D' u a f f' x x' y}
   let φ : UnarySchema 2 := {code := closedₛ set! (v x f) ⟪⌜nm_seed_pre_m⌝ₚ(x, f, v)⟫}
   let ρ := envₛ[x, f]
   have sat a : φ.denote ρ a ↔ Nm_seed_pre_d x f a := readₛ nm_seed_pre_sat_l Z.1 ..
-  obtain_dep ⟨B,hB,read⟩ := sc_separate_source_l I Z hw tx src theory φ
+  haveₛ⟨B,hB,read⟩ := sc_separate_source_l I Z hw tx src theory φ
     (deltaₛ nm_seed_pre_delta_l ..) ρ (by rowₛ)
     (map.1.1.input_mem_of_pairMember dd)
   chaseₛ [map.1] at B as ⟨B',_,BB'⟩
@@ -133,7 +134,7 @@ theoremₛ nm_seed_fiber_value_l {ω c d X R Y S j D u a f f' x x' C}
     (src : Smem_d I c X R) (dst map trace ff xx)
     (hC : M.mem C u) (fiber : ∀ v, M.mem v C → Rd_entry_d v x f) :
     Rd_entry_d a x' f' := by
-  obtain_dep ⟨_,C',cc,ac⟩ := (trace C).mp hC
+  haveₛ⟨_,C',cc,ac⟩ := (trace C).mp hC
   have fiber' : Nm_fiber_eq_d C' x' f' := by transferₛ from fiber via map using [cc, xx, ff]
   exact fiber' a ac
 
@@ -165,17 +166,17 @@ theoremₛ nm_tail_low_step_l
     M.mem y P := by
   let kp := ZF.modelsKP Z
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tw,_,_,_,_,_,_,_,_,_,_,_,_⟩ := target.frame
-  obtain_dep ⟨c₀,Y₀,R₀,c₁,Y₁,R₁,k,l₀,l₁,D,U₁,s,m₀,t₀,m₁,t₁,ek,el₀,el₁,ord,dK,uK,sa,normal,move,range,_,J₀,eJ,dd,uu,leg⟩ :=
-    fillₛ nm_target_edge_l via [lim.1, (dκ ▸ Dₛ.property)]
-  obtain_dep ⟨b,X,Rₛ,r,mX,tX,er,rr⟩ := old
-  obtain_dep ⟨π,eπ,_,pr⟩ := nm_range_factor_l Z er el₀ rr (fun z hz => (range z).mpr (inside z hz))
+  haveₛ⟨c₀,Y₀,R₀,c₁,Y₁,R₁,k,l₀,l₁,D,U₁,s,m₀,t₀,m₁,t₁,ek,el₀,el₁,ord,dK,uK,sa,normal,move,range,_,J₀,eJ,dd,uu,leg⟩ :=
+    nm_target_edge_l via [lim.1, (dκ ▸ Dₛ.property)]
+  haveₛ⟨b,X,Rₛ,r,mX,tX,er,rr⟩ := old
+  haveₛ⟨π,eπ,_,pr⟩ := nm_range_factor_l Z er el₀ rr (fun z hz => (range z).mpr (inside z hz))
   have pull z w (zw : Rd_entry_d z w l₀) (hw : M.mem w P) : ∃ v, Rd_entry_d v z π := by
     chaseₛ
   chaseₛ [eJ.1, Vₛ.property] at Vₛ.val as ⟨V₁,_,vv⟩
   have vV := leg Vₛ.val V₁ V₀ vv vf
-  obtain_dep ⟨D',dD⟩ := pull D K dK kP
-  obtain_dep ⟨u,uU'⟩ := pull U₁ U₀ uK uP
-  obtain_dep ⟨V',vV'⟩ := pull V₁ V₀ vV vP
+  haveₛ⟨D',dD⟩ := pull D K dK kP
+  haveₛ⟨u,uU'⟩ := pull U₁ U₀ uK uP
+  haveₛ⟨V',vV'⟩ := pull V₁ V₀ vV vP
   let k₀ : (smdl_structure_l I (R := R₀) m₀.1.2.1).Domain := ⟨D,el₀.1.1.input_mem_of_pairMember dK⟩
   let u₀ : (smdl_structure_l I (R := R₀) m₀.1.2.1).Domain := ⟨U₁,el₀.1.1.input_mem_of_pairMember uK⟩
   let v₀ : (smdl_structure_l I (R := R₀) m₀.1.2.1).Domain := ⟨V₁,el₀.1.1.input_mem_of_pairMember vV⟩
@@ -188,18 +189,18 @@ theoremₛ nm_tail_low_step_l
     (D' := k₀) (U' := u₀) (V' := v₀) dD uU' vV').mpr prop
   have thW := th.map_l I Z hw src.1 target.terminal.1 target.origin
   have thX := thW.pull_l I Z hw mX.1 target.terminal.1 er
-  obtain_dep ⟨_,f,fP,⟨C,cW,ff⟩,ay⟩ := (ev y).mp yQ
-  obtain_dep ⟨f₀,f₁,ff₀,ff₁⟩ := (pr f).mp fP
+  haveₛ⟨_,f,fP,⟨C,cW,ff⟩,ay⟩ := (ev y).mp yQ
+  haveₛ⟨f₀,f₁,ff₀,ff₁⟩ := (pr f).mp fP
   have sfW : Sfun_d W K f := ⟨el₀.1.1.output_mem_of_pairMember ff₁,C,cW,ff⟩
   have sf₁ := (nm_tail_sfun_l Z hw t₀ tw m₀ target.terminal el₀ dK ff₁).mpr sfW
   have sf₀ := (nm_tail_sfun_l Z hw tX t₀ mX m₀ eπ dD ff₀).mpr sf₁
-  obtain_dep ⟨x₀,x₁,xx₀,xx₁⟩ := (pr x).mp xP
+  haveₛ⟨x₀,x₁,xx₀,xx₁⟩ := (pr x).mp xP
   have xV₀ := (eπ.member_l I Z hw mX m₀ xx₀ vV').mpr
     ((el₀.member_l I Z hw m₀ target.terminal xx₁ vV).mpr xV)
-  obtain_dep ⟨tr,D₂,d₂,ad,_⟩ := normal
+  haveₛ⟨tr,D₂,d₂,ad,_⟩ := normal
   letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω Y₀ o Y₁ o k := ⟨c₀,R₀,c₁,R₁,m₀.empty_pred_l I empty,m₁.empty_pred_l I empty,ek⟩
-  obtain_dep ⟨y₁, hy₁, ⟨f₂,fk,sy⟩, _⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
+  haveₛ⟨y₁, hy₁, ⟨f₂,fk,sy⟩, _⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
   chaseₛ [el₁.1] at y₁ as ⟨z,_,yz⟩
   chaseₛ [el₁.1] at f₂ as ⟨f',_,f'f⟩
   have eq := el₀.1.1.1.2 f₁ f' f (move f₁ f₂ f' fk f'f) ff₁
@@ -209,15 +210,15 @@ theoremₛ nm_tail_low_step_l
   chaseₛ [el₁.1] at x₂ as ⟨w,_,xw⟩
   have wx := el₀.1.1.1.2 x₁ w x (move x₁ x₂ w xx₂ xw) xx₁
   have yx₁ := (el₁.member_l I Z hw m₁ target.terminal (zy ▸ yz) (wx ▸ xw)).mpr yx
-  obtain_dep ⟨h,eh,hs⟩ := smap_comp_l I Z eπ ek
+  haveₛ⟨h,eh,hs⟩ := smap_comp_l I Z eπ ek
   have dH := (hs D' D₂).mpr ⟨k₁.property,D,dD,d₂⟩
   have fH := (hs f₀ f₂).mpr ⟨sf₀.1,f₁,ff₀,fk⟩
   have xH := (hs x₀ x₂).mpr ⟨eπ.1.1.input_mem_of_pairMember xx₀,x₁,xx₀,xx₂⟩
   have tr₀ := nm_tail_trace_pull_l Z hw tX t₀ mX m₀ eπ dD uU' tr hs
-  obtain_dep ⟨B,bU,bf⟩ := nm_seed_member_set_l Z hw tX t₁ mX m₁ eh thX dH ad tr₀ fH xH sy yx₁
-  obtain_dep ⟨v,E,hv,hE,ve⟩ := nm_fibers_use_l Z tX mX propₛ sf₀ xV₀ bU bf
-  obtain_dep ⟨v',hv',vv'⟩ := eπ.1.1.2.2 v (tX x₀ (eπ.1.1.input_mem_of_pairMember xx₀) v hv)
-  obtain_dep ⟨v'',_,vv''⟩ := ek.1.1.2.2 v' hv'
+  haveₛ⟨B,bU,bf⟩ := nm_seed_member_set_l Z hw tX t₁ mX m₁ eh thX dH ad tr₀ fH xH sy yx₁
+  haveₛ⟨v,E,hv,hE,ve⟩ := nm_fibers_use_l Z tX mX propₛ sf₀ xV₀ bU bf
+  haveₛ⟨v',hv',vv'⟩ := eπ.1.1.2.2 v (tX x₀ (eπ.1.1.input_mem_of_pairMember xx₀) v hv)
+  haveₛ⟨v'',_,vv''⟩ := ek.1.1.2.2 v' hv'
   have vH := (hs v v'').mpr ⟨eπ.1.1.input_mem_of_pairMember vv',v',vv',vv''⟩
   have av'' := nm_seed_fiber_value_l Z hw tX t₁ mX m₁ eh tr₀ fH vH hE ve
   have sf₂ := (nm_tail_sfun_l Z hw t₀ t₁ m₀ m₁ ek d₂ fk).mp sf₁
@@ -242,7 +243,7 @@ theoremₛ nm_tail_predecessors_l
     (good : ∀ a P, Rd_entry_d a P F → Nm_tail_valid_d I ω ℓ d W p g F K U₀ a P) :
     ∀ i P, Rd_entry_d i P F → ∀ x, M.mem x H₀ → M.mem x V₀ → ∀ y, M.mem y P → M.mem y x → M.mem y H₀ := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨o,empty,ho,_⟩ := target.zero
+  haveₛ⟨o,empty,ho,_⟩ := target.zero
   obtain ⟨P₀,oP⟩ := (seq.2.2 o).mp (seq.1.transitive ℓ succ.predecessor_mem o ho)
   have e₀ := base o P₀ empty oP
   have start i P (iP : Rd_entry_d i P F) : M.MemberSubset H₀ P := by
@@ -264,7 +265,7 @@ theoremₛ nm_tail_predecessors_l
       · have jℓ : M.mem j ℓ := ((succ j).mp jb).elim id (fun e =>
           (it_successor_not_limit_l Z.1 (oj.mem hi) ((Z.1.eq_of_same_members j ℓ e) ▸ hs) lim).elim)
         have iℓ := lim.1.transitive j jℓ i hi
-        obtain_dep ⟨Q,iQ⟩ := (seq.2.2 i).mp (seq.1.transitive j jb i hi)
+        haveₛ⟨Q,iQ⟩ := (seq.2.2 i).mp (seq.1.transitive j jb i hi)
         chaseₛ [target.seeds] at i as ⟨a,_,av⟩
         have h := good i Q iQ
         have inside z (hz : M.mem z Q) := h.2.2.2.1.elim (fun e => (KP.mem_irrefl_d kp ℓ (e ▸ iℓ)).elim) (fun m => m z hz)
@@ -272,7 +273,7 @@ theoremₛ nm_tail_predecessors_l
         have yp := nm_tail_low_step_l Z hw lim oκ src ty target dκ uU vf small th kJ uJ av iℓ jℓ hs
           h.1 inside h.2.1 h.2.2.1 (h₀ V₀ vH) (next i j a Q P hs av iQ jP) (h₀ x xH) xV yP yx
         balance [ih i hi Q]
-      · obtain_dep ⟨i,Q,hi,iQ,yQ⟩ := (atLimit j P la jP y).mp yP
+      · haveₛ⟨i,Q,hi,iQ,yQ⟩ := (atLimit j P la jP y).mp yP
         balance [ih i hi Q]
   exact fun i P iP => all i ((seq.2.2 i).mpr ⟨P,iP⟩) P iP
 
@@ -304,7 +305,7 @@ theoremₛ nm_tail_fixed_l {ω c X R b Y S d W T N H₀ H V₀ root r i}
     have eq := Z.1.eq_of_same_members u x (fun w => ⟨fun wu => by
       chaseₛ [e.1, (tY u hu w wu)] at w as ⟨v,_,wv⟩
       have vz := (e.member_l I Z hw mY mW wv uz).mp wu
-      obtain_dep ⟨y,yv⟩ := (h₀ v).mp (keep z zH zV v ((h v).mpr ⟨w,wv⟩) vz)
+      haveₛ⟨y,yv⟩ := (h₀ v).mp (keep z zH zV v ((h v).mpr ⟨w,wv⟩) vz)
       have yx := (e₀.member_l I Z hw mX mW yv xz).mpr vz
       chaseₛ [ei.1] at y as ⟨w',_,yw'⟩
       chaseₛ [e.1] at w' as ⟨v',_,w'v'⟩

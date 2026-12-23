@@ -66,7 +66,7 @@ theoremₛ check_cover_reflect_l {b X A t s p} (hb : M.mem b B) (ht : Check_d M 
   have hsn := check_name_l M (check_range_l M hZF) hb hs
   let ρ := cover_env_l t t s
   intro x hx
-  obtain_dep ⟨v, hv, hvn, _⟩ := zf_check_l M hZF hb x
+  haveₛ⟨v, hv, hvn, _⟩ := zf_check_l M hZF hb x
   let η := ρ.push v
   have hη : ∀ a : Term 4, Name_d M B (a.eval η) := by
     intro a

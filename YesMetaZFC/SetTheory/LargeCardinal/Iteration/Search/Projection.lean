@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.Possible
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.Completion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数坍塌中分支搜索的投影
 
@@ -37,24 +38,24 @@ include tree proj ty al tn an pn en rn yn pa qn ln hn
 theoremₛ itb_branches_l :
     ∃ U, M.mem U N ∧ ∀ i, M.mem i U ↔ ∃ B, Itb_answer_d α T A p E R Y P Q L H B ∧ M.mem i B := by
   have cl := rt_rd_closed_l tr ne l k
-  obtain_dep ⟨V,vn,ys⟩ := rd_insert_closed_l k cl yn yn
-  obtain_dep ⟨W,wn,vs⟩ := rd_insert_closed_l k cl vn vn
-  obtain_dep ⟨G,gn,points⟩ := itb_possible_l k tr ne l an wn al tn pn en rn yn vn pa qn ln hn proj solve
+  haveₛ⟨V,vn,ys⟩ := rd_insert_closed_l k cl yn yn
+  haveₛ⟨W,wn,vs⟩ := rd_insert_closed_l k cl vn vn
+  haveₛ⟨G,gn,points⟩ := itb_possible_l k tr ne l an wn al tn pn en rn yn vn pa qn ln hn proj solve
   let φ : Delta0UnarySchema 6 := {
     code := closedₛ set! (i A V α p T f) ⟪⌜itb_on_m⌝ₚ(A, V, α, p, T, f, i)⟫
     delta0 := deltaₛ itb_on_delta_l .. }
   let ρ : Env M 6 := ⟨fun i => [A,V,α,p,T,G].get i,fun _ => A⟩
   have sat i : φ.denote ρ i ↔ Itb_on_d A V α p T G i := readₛ itb_on_sat_l (hE := k.1) ..
-  obtain_dep ⟨U,un,read⟩ := rt_delta_sep_l tr ne l φ ρ (by rowₛ) al
+  haveₛ⟨U,un,read⟩ := rt_delta_sep_l tr ne l φ ρ (by rowₛ) al
   refine ⟨U,un,fun i => (read i).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,hit⟩
-    obtain_dep ⟨x,xa,a,av,j,ja,xg,xj,ij⟩ := (sat i).mp hit
-    obtain_dep ⟨f,marks,xf⟩ := (points x a).mp xg
-    obtain_dep ⟨B,ans,on⟩ := marks.answer_l k tree proj (fun _ h => (ys _).mpr (.inl h))
+    haveₛ⟨x,xa,a,av,j,ja,xg,xj,ij⟩ := (sat i).mp hit
+    haveₛ⟨f,marks,xf⟩ := (points x a).mp xg
+    haveₛ⟨B,ans,on⟩ := marks.answer_l k tree proj (fun _ h => (ys _).mpr (.inl h))
     exact ⟨B,ans,(on i).mpr ⟨x,xa,a,av,j,ja,xf,xj,ij⟩⟩
   · rintro ⟨B,⟨X,D,g,trace,part⟩,ib⟩
-    obtain_dep ⟨f,marks,on⟩ := fillₛ part.marks_l via []
-    obtain_dep ⟨x,xa,a,av,j,ja,xf,xj,ij⟩ := (on i).mp ib
+    haveₛ⟨f,marks,on⟩ := part.marks_l via []
+    haveₛ⟨x,xa,a,av,j,ja,xf,xj,ij⟩ := (on i).mp ib
     exact ⟨trace.branch.subset _ ib,(sat i).mpr ⟨x,xa,a,av,j,ja,
       (points x a).mpr ⟨f,marks,xf⟩,xj,ij⟩⟩
 

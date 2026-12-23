@@ -27,7 +27,7 @@ theoremₛ models_m {ℳ : Structure.{0,0,0,u} σ} (hPA : Theory.Models ℳ Logi
     rw [Formula.TrueIn, Logic.Arithmetic.Z2.set_induction_m, Formula.satisfies_forallFreeTop]
     intro X
     apply (Z2.induction_sat_m _ _).mpr
-    obtain_dep ⟨P, θ, η, hθ⟩ := X.property
+    haveₛ⟨P, θ, η, hθ⟩ := X.property
     intro h
     exact induct_m hPA θ η X.val (fun n => (hθ n).symm) h.1 h.2
   | comprehension φ h =>

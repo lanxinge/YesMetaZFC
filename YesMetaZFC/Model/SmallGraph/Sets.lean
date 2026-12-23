@@ -55,7 +55,7 @@ theoremₛ ext {x y : SG_set.{u}} (h : ∀ z, z ∈ x ↔ z ∈ y) : x = y := by
             balance [mk_eq.mp] via [(mem_mk H _).mp hz]
           · intro b hb
             have hz := (h (mk (H.at_node b))).mpr ((mem_mk H _).mpr ⟨b, hb, rfl⟩)
-            obtain_dep ⟨a, ha, hab⟩ := (mem_mk G _).mp hz
+            haveₛ⟨a, ha, hab⟩ := (mem_mk G _).mp hz
             exact ⟨a, ha, mk_eq.mp hab.symm⟩
 
 /-- 商成员关系的良基性由当前呈现图的节点归纳推出。 -/
@@ -76,7 +76,7 @@ noncomputable def empty : SG_set.{u} := mk WF_graph.empty
 
 theoremₛ not_mem_empty (x) : ¬ x ∈ empty := by
   intro h
-  obtain_dep ⟨a, ha, _⟩ := (mem_mk WF_graph.empty x).mp h
+  haveₛ⟨a, ha, _⟩ := (mem_mk WF_graph.empty x).mp h
   exact ha
 
 /-- 每个模型集合都具有 `Type u` 中的实际成员指标族，允许重复呈现。 -/

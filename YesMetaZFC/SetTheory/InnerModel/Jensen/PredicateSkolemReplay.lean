@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限 Skolem 程序的 Σ₁ 求值证书
 
@@ -90,12 +91,12 @@ private theoremₛ ra_sp_op0_read_l {k} {A T n V R j y d} :
 private theoremₛ Ra_sp_row0_d.trace_l {k} {A B T p P R n V j}
     (h : Ra_sp_row0_d k A T p P R n V j) (same : ∀ y, M.mem y T → (M.mem y A ↔ M.mem y B)) :
     Ra_sp_row0_d k B T p P R n V j := by
-  obtain_dep ⟨tr, rT, y, yT, q, qT, t, tT, d, dT, jy, jq, tag, step⟩ := h
+  haveₛ⟨tr, rT, y, yT, q, qT, t, tT, d, dT, jy, jq, tag, step⟩ := h
   refine ⟨tr, rT, y, yT, q, qT, t, tT, d, dT, jy, jq, tag, ?_⟩
   rcases step with h | h | ⟨ht, h⟩
   · exact .inl h
   · exact .inr (.inl h)
-  · obtain_dep ⟨a, i, w, e, b, s, u, aT, iT, wT, eT, bT, sT, uT, call, arg, v, hv, cert⟩ := ra_sp_op0_read_l.mp h
+  · haveₛ⟨a, i, w, e, b, s, u, aT, iT, wT, eT, bT, sT, uT, call, arg, v, hv, cert⟩ := ra_sp_op0_read_l.mp h
     exact .inr (.inr ⟨ht, ra_sp_op0_read_l.mpr ⟨a, i, w, e, b, s, u, aT, iT, wT, eT, bT, sT, uT,
       call, arg, v, hv, (ra_sw_cert_trace_l (fun y hy => same y (tr _ (hv 1) y hy))
         (fun y hy => same y (tr _ (hv 6) y hy))).mp cert⟩⟩)
@@ -106,13 +107,13 @@ private theoremₛ Ra_sp_row0_d.exec_l (Z : M.Models ZF) {A B α β c C S L T p 
     (sub : M.MemberSubset T C) (h : Ra_sp_row0_d (ZF.modelsKP Z) B T p P R n V j) :
     ∃ y q, Rd_entry_d j y V ∧ Rd_entry_d j q P ∧ Ra_sp_exec_d (ZF.modelsKP Z) A C L p n V R j y q := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨tr, rT, y, yT, q, _, t, _, d, _, jy, jq, tag, step⟩ := h
+  haveₛ⟨tr, rT, y, yT, q, _, t, _, d, _, jy, jq, tag, step⟩ := h
   refine ⟨y, q, jy, jq, t, d, tag, ?_⟩
   rcases step with h | h | ⟨ht, h⟩
   · exact .inl h
   · exact .inr (.inl h)
-  · obtain_dep ⟨a, i, w, e, b, s, u, aT, iT, _, _, _, sT, uT, call, arg, v, hv, cert⟩ := ra_sp_op0_read_l.mp h
-    obtain_dep ⟨fw, fs, eu, low, par⟩ := arg
+  · haveₛ⟨a, i, w, e, b, s, u, aT, iT, _, _, _, sT, uT, call, arg, v, hv, cert⟩ := ra_sp_op0_read_l.mp h
+    haveₛ⟨fw, fs, eu, low, par⟩ := arg
     have val := (ra_sw_cert_value_l Z oa hC ob hL hs same (sub y yT) (sub u uT) (sub a aT)
       (sub i iT) (sub s sT)).mp ⟨v, fun l => sub _ (hv l), cert⟩
     refine .inr (.inr ⟨ht, a, i, w, e, b, s, u, call, fn0_function_l k fw,
@@ -123,8 +124,8 @@ private theoremₛ Ra_sp_row0_d.exec_l (Z : M.Models ZF) {A B α β c C S L T p 
 private theoremₛ ja_sp_enclose_l (Z) {A α C x} (oa hC) (xC : M.mem x C) (J : List M.Domain) (hJ : ∀ v ∈ J, M.mem v C) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ (∀ v ∈ J, M.mem v T) := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨T, tC, tr, _⟩ := ja_transitive_enclosure_l Z hC xC
-  obtain_dep ⟨U, uC, tu, _, h⟩ := rd_finite_enclosed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 tC tr J
+  haveₛ⟨T, tC, tr, _⟩ := ja_transitive_enclosure_l Z hC xC
+  haveₛ⟨U, uC, tu, _, h⟩ := rd_finite_enclosed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 tC tr J
     (fun v hv => ja_transitive_enclosure_l Z hC (hJ v hv))
   balance via []
 
@@ -137,11 +138,11 @@ private theoremₛ ra_sp_row0_exists_l (Z) {ω A B α β c C S L p P R n V j y q
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let tr := ja_value_trans_l K hC
-  obtain_dep ⟨t, d, tag, step⟩ := h
+  haveₛ⟨t, d, tag, step⟩ := h
   have enclose (J : List M.Domain) (hJ : ∀ z ∈ J, M.mem z C) :
       ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T ∧ M.mem y T ∧ M.mem q T ∧ M.mem t T ∧ M.mem d T ∧
         M.mem V T ∧ (∀ z ∈ J, M.mem z T) := by
-    obtain_dep ⟨T, tC, tr, mem⟩ := ja_sp_enclose_l Z oa hC vC (R :: V :: P :: J) (by simpa using ⟨rC, vC, pC, hJ⟩)
+    haveₛ⟨T, tC, tr, mem⟩ := ja_sp_enclose_l Z oa hC vC (R :: V :: P :: J) (by simpa using ⟨rC, vC, pC, hJ⟩)
     have hV := mem V (by simp)
     have yT := (rd_entry_transitive_l tr hV jy).2
     have qT := (rd_entry_transitive_l tr (mem P (by simp)) jq).2
@@ -149,23 +150,23 @@ private theoremₛ ra_sp_row0_exists_l (Z) {ω A B α β c C S L p P R n V j y q
     exact ⟨T, tC, tr, mem R (by simp), yT, qT, parts.1, parts.2, hV, fun z hz => mem z (by simp [hz])⟩
   have seed (value : ((Num_d (M := M) 0 t ∧ y = d) ∨ (Num_d (M := M) 1 t ∧ y = p))) :
       ∃ T, M.mem T C ∧ Ra_sp_row0_d k B T p P R n V j := by
-    obtain_dep ⟨T, tC, tr, rT, yT, qT, tT, dT, _, _⟩ := enclose [] (by simp)
+    haveₛ⟨T, tC, tr, rT, yT, qT, tT, dT, _, _⟩ := enclose [] (by simp)
     exact ⟨T, tC, tr, rT, y, yT, q, qT, t, tT, d, dT, jy, jq, tag, value.elim Or.inl (fun h => Or.inr (.inl h))⟩
   rcases step with h | h | h
   · balance [seed]
   · balance [seed]
-  · obtain_dep ⟨ht, a, _, _, _, i, w, e, b, s, u, call, _, _, bw, fw, fs, eu, low, par, value⟩ := h
+  · haveₛ⟨ht, a, _, _, _, i, w, e, b, s, u, call, _, _, bw, fw, fs, eu, low, par, value⟩ := h
     have slots {T} (tr : M.TransitiveSet T) (dT : M.mem d T) : M.mem a T ∧ M.mem i T ∧ M.mem w T ∧ M.mem e T := by
-      obtain_dep ⟨c, z, hc, hz, he⟩ := call
+      haveₛ⟨c, z, hc, hz, he⟩ := call
       have h := hc.mem_l M tr dT
       have g := hz.mem_l M tr h.2
       have e := he.mem_l M tr g.2
       exact ⟨h.1, g.1, e.1, e.2⟩
     have mem := slots tr (tag.mem_l M tr (rd_entry_transitive_l tr pC jq).2).2
     have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 vC bw fs
-    obtain_dep ⟨v, hv, cert⟩ := (ra_sw_cert_value_l Z oa hC ob hL hs same (rd_entry_transitive_l tr vC jy).2
+    haveₛ⟨v, hv, cert⟩ := (ra_sw_cert_value_l Z oa hC ob hL hs same (rd_entry_transitive_l tr vC jy).2
       (rd_entry_transitive_l tr vC eu).2 mem.1 mem.2.1 sC).mpr value
-    obtain_dep ⟨T, tC, tr, rT, yT, qT, tT, dT, vT, hJ⟩ := enclose (b :: s :: List.ofFn v) (by
+    haveₛ⟨T, tC, tr, rT, yT, qT, tT, dT, vT, hJ⟩ := enclose (b :: s :: List.ofFn v) (by
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
       · balance [nat]
@@ -179,7 +180,7 @@ private theoremₛ ra_sp_row0_exists_l (Z) {ω A B α β c C S L p P R n V j y q
     have arg : Ra_sp_arg0_d T n V R j b s w e u := ⟨fn0_of_function_l k fw,
       (fn0_of_function_l k fs).retarget_l (fun _ _ h => sr h), eu, (ra_sp_lt0_read_l tr rT).mpr low, by
         intro l _ z _ lz
-        obtain_dep ⟨x, lx, zx, lt⟩ := par l z lz
+        haveₛ⟨x, lx, zx, lt⟩ := par l z lz
         exact ⟨x, sr lx, lx, zx, (ra_sp_lt0_read_l tr rT).mpr lt⟩⟩
     refine ⟨T, tC, tr, rT, y, yT, q, qT, t, tT, d, dT, jy, jq, tag, .inr (.inr ⟨ht, ra_sp_op0_read_l.mpr ?_⟩)⟩
     exact ⟨a, i, w, e, b, s, u, aT, iT, wT, eT, hJ b (by simp), sT,
@@ -281,10 +282,10 @@ theoremₛ pr_sp_replay_read_l (Z) {ω A B α β c C S L ρ Y V}
     have sub := tr U.val U.property
     have fw := fn0_function_l k (fn.mono_target_l sub)
     have valid l y q (ly : Rd_entry_d l y W.val) (lq : Rd_entry_d l q P) : Ra_sp_exec_d k A C L p n W.val R l y q := by
-      obtain_dep ⟨T, tU, cert⟩ := test l (by chaseₛ)
+      haveₛ⟨T, tU, cert⟩ := test l (by chaseₛ)
       have tsub := tu T tU
       have mark z (hz : M.mem z T) := (((ra_cut_iff_l.mp cut) z).trans (and_iff_right (tsub z hz)))
-      obtain_dep ⟨y', q', ly', lq', ok⟩ := (cert.trace_l mark).exec_l Z oa hC ob hL hs same (fun z hz => sub z (tsub z hz))
+      haveₛ⟨y', q', ly', lq', ok⟩ := (cert.trace_l mark).exec_l Z oa hC ob hL hs same (fun z hz => sub z (tsub z hz))
       exact fw.1.2 l y' y ly' ly ▸ fp.1.2 l q' q lq' lq ▸ ok
     exact ra_sp_program_unique_l Z hw ob hL fp fr fw fv valid (fun l y q ly lq => (rows l y q ly lq).exec_l) ▸ jx
   · intro jx
@@ -293,16 +294,16 @@ theoremₛ pr_sp_replay_read_l (Z) {ω A B α β c C S L ρ Y V}
     let φ : BinarySchema 6 :=
       {code := closedₛ set! (T j V n R P p A) ⟪⌜ra_sp_row0_m⌝ₚ(A, T, p, P, R, n, V, j)⟫}
     have sat l T : φ.denote ξ l T ↔ Ra_sp_row0_d k B T p P R n V l := readₛ ra_sp_row0_sat_l k ..
-    obtain_dep ⟨G, fg, hg⟩ := ZF.finite_uniformize_l I Z hw nw φ ξ (Y := C) (by
+    haveₛ⟨G, fg, hg⟩ := ZF.finite_uniformize_l I Z hw nw φ ξ (Y := C) (by
       intro l ln
       chaseₛ [fv] at l as ⟨y, _, ly⟩
       chaseₛ [fp] at l as ⟨q, _, lq⟩
-      obtain_dep ⟨T, tC, cert⟩ := ra_sp_row0_exists_l Z hw oa hC ob hL hs same nat (η.bound 3).property vC
+      haveₛ⟨T, tC, cert⟩ := ra_sp_row0_exists_l Z hw oa hC ob hL hs same nat (η.bound 3).property vC
         (η.bound 2).property ly lq (rows l y q ly lq)
       balance via [])
     haveₛ gC := rd_finite_seq_mem_l via [fg]
-    obtain_dep ⟨U, uC, tu, mem⟩ := ja_sp_enclose_l Z oa hC vC [G, V] (by simpa using And.intro gC vC)
-    obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k B U
+    haveₛ⟨U, uC, tu, mem⟩ := ja_sp_enclose_l Z oa hC vC [G, V] (by simpa using And.intro gC vC)
+    haveₛ⟨D, cut⟩ := ra_cut_exists_l k B U
     have dC := (ja_value_closed_l K oa hC).2 U uC D (ra_cut_iff_l.mpr fun z => ((ra_cut_iff_l.mp cut) z).trans
       (and_congr_right fun zU => (same z (tr U uC z zU)).symm))
     have fn := (fn0_of_function_l k fv).retarget_l fun _ _ ly => (rd_entry_transitive_l tu (mem V (by simp)) ly).2

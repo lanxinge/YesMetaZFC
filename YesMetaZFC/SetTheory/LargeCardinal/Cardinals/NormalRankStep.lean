@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapowerRank
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinExtender
 import YesMetaZFC.Model.SetTheory.ReducedPower.FullEmbedding
 import YesMetaZFC.Model.SetTheory.Relations.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正规测度的内部秩尾后继 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -29,11 +30,11 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
   have constant x (hx : M.mem x X) : ∃ f, M.mem f G ∧ Rs_const_d κ x f := by
     obtainₛ f, hf, spec := ⟪κ ↦ x⟫ using I via hx
     exact ⟨f,(space f).mpr hf,fun i hi => (spec i x).mpr ⟨hi,rfl⟩⟩
-  obtain_dep ⟨b,p,C,T,model⟩ := rp_model_exists_l I Z hU.1.base_l funs
+  haveₛ⟨b,p,C,T,model⟩ := rp_model_exists_l I Z hU.1.base_l funs
     ((constant κ inκ).imp fun _ h => h.1) R
-  obtain_dep ⟨i,ei,ci⟩ := fillₛ rp_full_diagonal_l via [source.1]
+  haveₛ⟨i,ei,ci⟩ := rp_full_diagonal_l via [source.1]
   have fi := ei.1.1
-  obtain_dep ⟨R₀,wf,memR⟩ := wf_membership_l Z X
+  haveₛ⟨R₀,wf,memR⟩ := wf_membership_l Z X
   have wfX : Wf_rel_d X R := fun A sub hA => (wf A sub hA).imp fun a h =>
     ⟨h.1,fun z hz zr => h.2 z hz ((memR z a).mpr ((source.2 z a).mp zr))⟩
   have extX : Wc_ext_d X R := fun x hx y hy same => Z.1.eq_of_same_members x y (fun z =>
@@ -43,9 +44,9 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
       ((source.2 z y).mpr ⟨trans y hy z h,hy,h⟩))).2.2⟩)
   have wfC := rp_wf_l Z hw (ZFC.dc_l I hZFC hw) hU.1
     (ed_countable_l wκ hU.2.1 complete) (fun _ h => h) wfX model
-  obtain_dep ⟨Y,F,_,d,S,ty,collapse,bj,target,ef,_,_,_⟩ :=
+  haveₛ⟨Y,F,_,d,S,ty,collapse,bj,target,ef,_,_,_⟩ :=
     wc_smaps_l Z hw model.code wfC (ei.extensional_l Z hw source.1 model.code extX)
-  obtain_dep ⟨j,ej,cj⟩ := smap_comp_l I Z ei ef
+  haveₛ⟨j,ej,cj⟩ := smap_comp_l I Z ei ef
   -- 原约化幂的类与逐点定义的正规超幂使用同一代表图。
   let rep (f : M.Domain) (h : M.mem f G) : Nu_rep_m I κ :=
     ⟨f,(fn0_function_l (ZF.modelsKP Z) (funs f h)).1,(fn0_function_l (ZF.modelsKP Z) (funs f h)).2.1⟩
@@ -57,11 +58,11 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
     refine (model.relation f g B E hf hg).trans ⟨?_,?_⟩
     · rintro ⟨A,hA,h⟩
       exact ⟨A,hA,fun v hv => by
-        obtain_dep ⟨x,_,y,_,fx,gy,m⟩ := h v hv
+        haveₛ⟨x,_,y,_,fx,gy,m⟩ := h v hv
         exact ⟨x,y,fx,gy,((source.2 x y).mp m).2.2⟩⟩
     · rintro ⟨A,hA,h⟩
       exact ⟨A,hA,fun v hv => by
-        obtain_dep ⟨x,y,fx,gy,m⟩ := h v hv
+        haveₛ⟨x,y,fx,gy,m⟩ := h v hv
         have hx := (funs f (by chaseₛ [model.map.projection]) |>.bound_l fx).2
         have hy := (funs g (by chaseₛ [model.map.projection]) |>.bound_l gy).2
         exact ⟨x,hx,y,hy,fx,gy,(source.2 x y).mpr ⟨hx,hy,m⟩⟩⟩
@@ -70,27 +71,27 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
         Rd_entry_d x B i := by
     constructor
     · rintro ⟨g,gx,eq⟩
-      obtain_dep ⟨t,ht,tx⟩ := constant x hx
+      haveₛ⟨t,ht,tx⟩ := constant x hx
       chaseₛ [model.map.projection] at t as ⟨E,_,tE⟩
       have tt : Nu_const_d I x (rep t ht) := tx
       have eqt : Nu_eq_d I U (rep t ht) g := ⟨κ,hU.1.2.1,fun v hv => ⟨x,x,tt v hv,gx v hv,rfl⟩⟩
       have same := Nu_eq_d.trans_l I hU.1 eqt ((nu_class_eq_l I hU.1 _ _).mp eq)
       have EB := (rp_kernel_l I Z.1 hU.1.base_l model.map tE hf).mpr (by
-        obtain_dep ⟨A,hA,read⟩ := same
+        haveₛ⟨A,hA,read⟩ := same
         exact ⟨A,hA,fun v hv => by
-          obtain_dep ⟨a,b,va,vb,rfl⟩ := read v hv
+          haveₛ⟨a,b,va,vb,rfl⟩ := read v hv
           exact ⟨a,(funs t ht |>.bound_l va).2,va,vb⟩⟩)
       balance via []
     · intro h
-      obtain_dep ⟨_,t,ht,tx,tB⟩ := (ci x B).mp h
+      haveₛ⟨_,t,ht,tx,tB⟩ := (ci x B).mp h
       refine ⟨rep t ht,tx,(nu_class_eq_l I hU.1 _ _).mpr ?_⟩
-      obtain_dep ⟨A,hA,read⟩ := (rp_kernel_l I Z.1 hU.1.base_l model.map tB hf).mp rfl
+      haveₛ⟨A,hA,read⟩ := (rp_kernel_l I Z.1 hU.1.base_l model.map tB hf).mp rfl
       exact ⟨A,hA,fun v hv => by
         balance via [read]⟩
   have low x (hx : M.mem x X) (hxV : M.mem x V) {E} (xE : Rd_entry_d x E i) (B : M.Domain)
       (hB : M.mem B C) : Rd_entry_d B E T ↔ ∃ y, M.mem y x ∧ Rd_entry_d y B i := by
-    obtain_dep ⟨f,fB⟩ := (model.map.range B).mp hB
-    obtain_dep ⟨_,g,_,_,gE⟩ := (ci x E).mp xE
+    haveₛ⟨f,fB⟩ := (model.map.range B).mp hB
+    haveₛ⟨_,g,_,_,gE⟩ := (ci x E).mp xE
     refine (rel fB gE).trans ((nu_rank_pred_l Z hZFC hw wκ hκ hU hn complete rank hxV
       ((cls gE hx).mpr xE) _).trans ?_)
     exact exists_congr fun y => and_congr_right fun hy => cls fB (trans x hx y hy)
@@ -111,7 +112,7 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
     have eq : u = t := Z.1.eq_of_same_members _ _ (fun v => by
       refine ((collapse.2 E u Eu).2.2 v).trans ⟨?_,?_⟩
       · rintro ⟨B,hB,BE,Bv⟩
-        obtain_dep ⟨a,ha,aB⟩ := (low t ht htV tE B hB).mp BE
+        haveₛ⟨a,ha,aB⟩ := (low t ht htV tE B hB).mp BE
         have hx := trans t ht a ha
         have aa := (sat a).mp (ih a ha) hx (v_transitive_l I rank t htV a ha)
         chaseₛ
@@ -130,24 +131,24 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
   have eqv : v = κ := Z.1.eq_of_same_members _ _ (fun t => by
     refine ((collapse.2 B v Bv).2.2 t).trans ⟨?_,?_⟩
     · rintro ⟨E,hE,EB,Et⟩
-      obtain_dep ⟨f,fE⟩ := (model.map.range E).mp hE
+      haveₛ⟨f,fE⟩ := (model.map.range E).mp hE
       have edge := (rel fE sB).mp EB
       rw [eqs] at edge
-      obtain_dep ⟨a,ha,img⟩ := (nu_identity_seed_l Z hκ hU hn complete normal hs _).mp edge
+      haveₛ⟨a,ha,img⟩ := (nu_identity_seed_l Z hκ hU hn complete normal hs _).mp edge
       have hX := trans κ inκ a ha
       have aj := (cj a t).mpr ⟨hX,E,(cls fE hX).mp img,Et⟩
       have ta := ej.1.1.1.2 _ _ _ aj (fixed a hX (ZF.v_ordinal_mem_l I Z rank ha))
       exact ta.symm ▸ ha
     · intro ht
       have hX := trans κ inκ t ht
-      obtain_dep ⟨_,E,tE,Et⟩ := (cj t t).mp (fixed t hX (ZF.v_ordinal_mem_l I Z rank ht))
-      obtain_dep ⟨_,f,_,_,fE⟩ := (ci t E).mp tE
+      haveₛ⟨_,E,tE,Et⟩ := (cj t t).mp (fixed t hX (ZF.v_ordinal_mem_l I Z rank ht))
+      haveₛ⟨_,f,_,_,fE⟩ := (ci t E).mp tE
       refine ⟨E,fi.output_mem_of_pairMember tE,(rel fE sB).mpr ?_,Et⟩
       rw [eqs]
       exact (nu_identity_seed_l Z hκ hU hn complete normal hs _).mpr ⟨t,ht,(cls fE hX).mpr tE⟩)
   chaseₛ [fi] at κ as ⟨E,hE,κE⟩
   chaseₛ [bj] at E as ⟨K,_,EK⟩
-  obtain_dep ⟨_,g,_,gκ,gE⟩ := (ci κ E).mp κE
+  haveₛ⟨_,g,_,gκ,gE⟩ := (ci κ E).mp κE
   have BE : Rd_entry_d B E T := by
     apply (rel sB gE).mpr
     rw [nu_class_member_l]

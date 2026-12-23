@@ -22,7 +22,7 @@ theoremₛ smdl_formula_relation_l {c X R} (hm : Smdl_d I c X R)
   let ψ : BinarySchema 2 := {
     code := closedₛ[rr_rel_closed_l kpair_convention_l φ hc _ _ _ rfl rfl (by rowₛ)] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) (Fin.cases .newest (fun _ => .bound 1)) }
   let ρ := envₛ[X, R]
-  obtain_dep ⟨Q, hQ, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ X
+  haveₛ⟨Q, hQ, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ X
   refine ⟨Q, hQ, fun x y => ?_⟩
   apply (spec x.val y.val).trans
   apply (and_iff_right x.property).trans

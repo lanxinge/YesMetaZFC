@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.FullSyntax
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全平稳性的实际回归正规性
 
@@ -32,22 +33,22 @@ theoremₛ fs_mux_exists_l (hZF : M.Models ZF) {ω X S E L u} (hω : M.IsOmega �
     ∃ G, M.IsSetFunctionFromTo I G S X ∧
       ∀ s x, M.PairMember I s x G ↔ M.mem s S ∧ Fs_mux_d I ω L u s x := by
   have nonempty {s p a : M.Domain} (end' : Fseq_end_d I ω s p a) : ∃ z, M.mem z s := by
-    obtain_dep ⟨n, m, end'⟩ := end'
+    haveₛ⟨n, m, end'⟩ := end'
     exact end'.last_value.elim (fun z hz => ⟨z, hz.2⟩)
   obtainₛ G, hG, graph := ⟪s ∈ S ↦ x ∈ X | Fs_mux_d(ω, L, u, s, x)⟫ using I
   case total =>
     intro s hs
-    obtain_dep ⟨n, hn, fn⟩ := (hS s).mp hs
+    haveₛ⟨n, hn, fn⟩ := (hS s).mp hs
     rcases Structure.IsFiniteSequenceLastDecomposition.empty_or_decomposition_exists_unique
         hZF I hω ⟨hn, hω.members_areOrdinals (ZF.modelsKP hZF) n hn, fn.1, fn.2.1⟩ with empty | ⟨m, p, a, end', _⟩
     · refine ⟨u, (Or.inl ⟨?_, rfl⟩)⟩
       intro z hz
-      obtain_dep ⟨i, x, code⟩ := fn.1.1 z hz
+      haveₛ⟨i, x, code⟩ := fn.1.1 z hz
       exact empty i (fn.input_mem_of_pairMember ⟨z, code, hz⟩)
     · have fp := end'.prefix_restriction.isSetFunctionFromTo fn
         (fun i hi => (end'.length_successor i).mpr (Or.inl hi))
       chaseₛ [hL, (fn.output_mem_of_pairMember end'.last_value)] at a as ⟨F, hFE, haF⟩
-      obtain_dep ⟨x, _, hpx⟩ := ((hE F).mp hFE).2.2 p
+      haveₛ⟨x, _, hpx⟩ := ((hE F).mp hFE).2.2 p
         ((hS p).mpr ⟨m, end'.predecessor_mem_omega, fp⟩)
       exact ⟨x, (Or.inr ⟨p, a, F, ⟨n, m, end'⟩, haF, hpx⟩)⟩
   case unique =>
@@ -58,7 +59,7 @@ theoremₛ fs_mux_exists_l (hZF : M.Models ZF) {ω X S E L u} (hω : M.IsOmega �
       · exact (nonempty eq).elim (fun z hz => (empty z hz).elim)
     · rcases hy with ⟨empty, rfl⟩ | ⟨q, b, H, eq, hbH, hqy⟩
       · exact (nonempty ep).elim (fun z hz => (empty z hz).elim)
-      · obtain_dep ⟨e, ea⟩ := fseq_end_unique_l I hZF.1 ep eq
+      · haveₛ⟨e, ea⟩ := fseq_end_unique_l I hZF.1 ep eq
         subst q b
         have eF := hL.1.2 a F H haF hbH
         subst H
@@ -77,7 +78,7 @@ theoremₛ fs_mux_closed_l (hZF) {ω X S L u G a x F}
     (ha : M.MemberSubset a X) (hx : M.mem x a) (lookup : M.PairMember I x F L)
     (closed : Fs_closed_d I ω G a) : Fs_closed_d I ω F a := by
   intro n p y hn hp hpy
-  obtain_dep ⟨m, s, hm, hs, end'⟩ := fillₛ ZF.fseq_end_exists_l via []
+  haveₛ⟨m, s, hm, hs, end'⟩ := ZF.fseq_end_exists_l via []
   have hsX : M.IsSetFunctionFromTo I s m X :=
     ⟨hs.1, hs.2.1, fun i hi => (hs.2.2 i hi).imp (fun y hy => ⟨ha y hy.1, hy.2⟩)⟩
   have hsS := (hS s).mpr ⟨m, hm, hsX⟩
@@ -106,22 +107,22 @@ theoremₛ fs_normal_l (hZFC : M.Models ZFC) {ω X S A f} (hω)
       intro bad
       exact none ⟨F, (hE F).mpr hF, fun a ha hax closed => bad ⟨a, ha, hax, closed⟩⟩
     obtainₛ F, hF, _ := ⟪S ↦ x⟫ using I via hx
-    obtain_dep ⟨a, ha, hax, _⟩ := meets F hF
-    obtain_dep ⟨T, fiber⟩ := fs_fiber_exists_l I hZF A f x
+    haveₛ⟨a, ha, hax, _⟩ := meets F hF
+    haveₛ⟨T, fiber⟩ := fs_fiber_exists_l I hZF A f x
     apply no
     refine ⟨x, T, hx, ⟨hA.1, fun b hb => hA.2.1 b ((fiber b).mp hb).1,
       ⟨a, (fiber a).mpr ⟨ha, hax⟩⟩, ?_⟩, fiber⟩
     intro G hG
-    obtain_dep ⟨b, hb, hbx, closed⟩ := meets G hG
+    haveₛ⟨b, hb, hbx, closed⟩ := meets G hG
     exact ⟨b, (fiber b).mpr ⟨hb, hbx⟩, closed⟩
   let ρ := envₛ[f, A, ω]
   let φ : BinarySchema 3 := {
     code := closedₛ fs_avoids_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat x F : φ.denote ρ x F ↔ Fs_avoids_d I ω A f x F := readₛ fs_avoids_sat_l I hZF.1 ..
-  obtain_dep ⟨L, hL, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := E) (by
+  haveₛ⟨L, hL, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := E) (by
     balance via [])
-  obtain_dep ⟨G, hG, graph⟩ := fillₛ fs_mux_exists_l via [hA.1]
-  obtain_dep ⟨a, ha, closed⟩ := hA.2.2.2 G hG
+  haveₛ⟨G, hG, graph⟩ := fs_mux_exists_l via [hA.1]
+  haveₛ⟨a, ha, closed⟩ := hA.2.2.2 G hG
   chaseₛ [hf] at a as ⟨x, hx, hax⟩
   chaseₛ [hL] at x as ⟨F, _, hxF⟩
   exact ((sat x F).mp (select x F hxF)) a ha hax

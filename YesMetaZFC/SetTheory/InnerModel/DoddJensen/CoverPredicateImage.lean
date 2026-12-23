@@ -28,7 +28,7 @@ theoremₛ wc_below_l {t z B} (tz : Rd_entry_d t z H) (tr : M.TransitiveSet z)
     balance [below]
   refine ⟨G,tr,out,?_,?_,?_⟩
   · intro y yz
-    obtain_dep ⟨b,_,by'⟩ := iso.onto y (iso.transitive z zu y yz)
+    haveₛ⟨b,_,by'⟩ := iso.onto y (iso.transitive z zu y yz)
     have bb := (below by').mpr yz
     chaseₛ
   · intro b bb d db y yz by' dy
@@ -51,12 +51,12 @@ theoremₛ Dj_gap_principal_d.collapse_l :
   have map : Ra_delta_map_d k X U g := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro x y z xz yz
-      obtain_dep ⟨_,b,xb,bz⟩ := (read x z).mp xz
-      obtain_dep ⟨_,d,yd,dz⟩ := (read y z).mp yz
+      haveₛ⟨_,b,xb,bz⟩ := (read x z).mp xz
+      haveₛ⟨_,d,yd,dz⟩ := (read y z).mp yz
       balance [inj.2]
     · intro n φ d cl ρ σ par
-      obtain_dep ⟨t,rows⟩ := dj_fin_rows_l fun i => ((read _ _).mp (par i)).2
-      obtain_dep ⟨b,bt⟩ := q.model.2.1
+      haveₛ⟨t,rows⟩ := dj_fin_rows_l fun i => ((read _ _).mp (par i)).2
+      haveₛ⟨b,bt⟩ := q.model.2.1
       let τ : Env (smdl_structure_l I (R := S) q.model.2.1) n :=
         ⟨fun i => ⟨t i,(h.1.bound_l (rows i).1).2⟩,fun _ => ⟨b,bt⟩⟩
       exact (h.delta_l Z m q ρ τ (fun i => (rows i).1) d cl).trans
@@ -64,12 +64,12 @@ theoremₛ Dj_gap_principal_d.collapse_l :
   refine ⟨g,map,read,?_⟩
   intro v δ ve mv
   have vx := m.inside v ve
-  obtain_dep ⟨z,_,vz⟩ := fn.2.2 v vx
-  obtain_dep ⟨_,t,vt,tz⟩ := (read v z).mp vz
+  haveₛ⟨z,_,vz⟩ := fn.2.2 v vx
+  haveₛ⟨_,t,vt,tz⟩ := (read v z).mp vz
   have ov := m.limit.1.mem ve
   have oz : M.IsOrdinal z := by transferₛ from ov via map.delta using [vz] reading KP.ord0_sat_l
-  obtain_dep ⟨B,P,cut,part⟩ := h.ordinal_l Z m q ve mv vt
-  obtain_dep ⟨G,col⟩ := wc_below_l Z iso tz oz.transitive cut
+  haveₛ⟨B,P,cut,part⟩ := h.ordinal_l Z m q ve mv vt
+  haveₛ⟨G,col⟩ := wc_below_l Z iso tz oz.transitive cut
   balance [col.unique_l]
 
 /-- 每个目标元素落在一个源端小集的像里。大小按背景计算。 -/
@@ -85,10 +85,10 @@ theoremₛ Dj_gap_principal_d.cofinal_image_l {g} (m : Dj_family_d k R η L a X 
   suffices sm : Dj_small_cofinal_d k η U g from
     ⟨fun y hy => (sm y hy).elim fun B h => h.elim fun z q => ⟨B,z,q.1,q.2.1⟩,sm⟩
   intro y yu
-  obtain_dep ⟨s,st,sy⟩ := iso.onto y yu
-  obtain_dep ⟨B,t,bt,edge,small⟩ := h.cofinal_l Z m q st
+  haveₛ⟨s,st,sy⟩ := iso.onto y yu
+  haveₛ⟨B,t,bt,edge,small⟩ := h.cofinal_l Z m q st
   obtain ⟨bx,tt⟩ := h.1.bound_l bt
-  obtain_dep ⟨z,zu,tz⟩ := iso.function.2.1 t tt
+  haveₛ⟨z,zu,tz⟩ := iso.function.2.1 t tt
   exact ⟨B,z,(read _ _).mpr ⟨bx,t,bt,tz⟩,(iso.member s st t tt y yu z zu sy tz).mp edge,small⟩
 
 end YesMetaZFC.SetTheory.InnerModel

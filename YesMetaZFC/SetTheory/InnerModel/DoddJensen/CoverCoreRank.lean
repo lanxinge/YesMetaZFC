@@ -23,8 +23,8 @@ theoremₛ Dj_core_d.rank_map_l (cx : Dj_core_d k ω X) :
       ∀ x y i j, Rd_entry_d x i r → Rd_entry_d y j r → M.mem x y → M.mem i j := by
   let a : D.Domain := ⟨X, cx⟩
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l J W a
-  obtain_dep ⟨b, f, ob, fn, _, rank⟩ := ZF.rk_image_l J W tc.1
+  haveₛ⟨T, tc⟩ := ZF.tc_exists_l J W a
+  haveₛ⟨b, f, ob, fn, _, rank⟩ := ZF.rk_image_l J W tc.1
   obtainₛ r, res := ⟪f ↾ a⟫ using J via W
   have fr := res.isSetFunctionFromTo fn (tc.1 a tc.2.1)
   haveₛ raw := KP.kp_function_from_to_image_l via [k, im.inj, im.full, fr]
@@ -33,11 +33,11 @@ theoremₛ Dj_core_d.rank_map_l (cx : Dj_core_d k ω X) :
   have lift {x i} (xi : Rd_entry_d x i r.val) :
       ∃ u v : D.Domain, u.val = x ∧ v.val = i ∧ Rk_d J u v := by
     let u : D.Domain := ⟨x, cx.transitive_l Z (raw.input_mem_of_pairMember xi)⟩
-    obtain_dep ⟨v, _, uv⟩ := fr.2.2 u (raw.input_mem_of_pairMember xi)
+    haveₛ⟨v, _, uv⟩ := fr.2.2 u (raw.input_mem_of_pairMember xi)
     have vi := raw.1.2 x v.val i (KP.kp_edge_image_l l k Subtype.val im.inj im.full uv) xi
     exact ⟨u, v, rfl, vi, ((rank u v).mp ((res.2 u v).mp uv).2).2⟩
-  obtain_dep ⟨u, s, rfl, rfl, rs⟩ := lift xi
-  obtain_dep ⟨v, t, rfl, rfl, rt⟩ := lift yj
+  haveₛ⟨u, s, rfl, rfl, rs⟩ := lift xi
+  haveₛ⟨v, t, rfl, rfl, rt⟩ := lift yj
   exact ZF.rk_member_l J W rs rt xy
 
 private set_predicate Dj_rank_row_d / dj_rank_row_m (κ X α r p Y h) in M :=
@@ -56,26 +56,26 @@ theoremₛ Dj_core_power_d.descent_l {u} (ok : M.IsOrdinal κ) (cx)
     intro Y sub ne
     exact Classical.byContradiction fun none => no ⟨Y, sub, ne, fun x xy => Classical.byContradiction
       fun miss => none ⟨x, xy, fun y yy yx => miss ⟨y, yy, yx⟩⟩⟩
-  obtain_dep ⟨Y, sub, ⟨x, xy⟩, down⟩ := fail
-  obtain_dep ⟨α, r, oa, cr, fr, mono⟩ := cx.rank_map_l Z hw
+  haveₛ⟨Y, sub, ⟨x, xy⟩, down⟩ := fail
+  haveₛ⟨α, r, oa, cr, fr, mono⟩ := cx.rank_map_l Z hw
   have ck := dj_core_ordinal_l Z (ω := ω) κ ok
   have ca := dj_core_ordinal_l Z (ω := ω) α oa
-  obtain_dep ⟨P, _, space⟩ := dj_function_space_l Z hw ck ca
+  haveₛ⟨P, _, space⟩ := dj_function_space_l Z hw ck ca
   obtainₛ A, sep := ⟪h ∈ P | Dj_rank_row_d(κ, X, α, r, p, Y, h)⟫
   have read h := (sep h).trans (and_congr (space h) Iff.rfl)
   have fn {f x} (fx : Rd_entry_d f x p) := (ul.1 f).mp (by chaseₛ [ul.2.map.projection])
   have row y (yy : M.mem y Y) : ∃ f h, Rd_entry_d f y p ∧ M.mem h A ∧ Cp0_d κ X α f r h := by
-    obtain_dep ⟨f, fy⟩ := (ul.2.map.range y).mp (sub y yy)
-    obtain_dep ⟨h, ch, comp⟩ := ck.comp_l Z hw cx ca (fn fy).1 cr (fn fy).2 fr
+    haveₛ⟨f, fy⟩ := (ul.2.map.range y).mp (sub y yy)
+    haveₛ⟨h, ch, comp⟩ := ck.comp_l Z hw cx ca (fn fy).1 cr (fn fy).2 fr
     exact ⟨f, h, fy, (read h).mpr ⟨⟨ch, comp.1⟩, y, yy, f, fy, comp⟩, comp⟩
-  obtain_dep ⟨_, h, _, ha, _⟩ := row x xy
+  haveₛ⟨_, h, _, ha, _⟩ := row x xy
   refine ⟨α, oa, A, ⟨⟨h, ha, trivial⟩, fun t ta => ?_⟩, fun z za => ((read z).mp za).1.1⟩
-  obtain_dep ⟨_, y, yy, g, gy, tg⟩ := (read t).mp ta
-  obtain_dep ⟨z, zy, edge⟩ := down y yy
-  obtain_dep ⟨f, w, fz, wa, wf⟩ := row z zy
-  obtain_dep ⟨Q, qv, point⟩ := (ul.2.relation f g z y fz gy).mp edge
+  haveₛ⟨_, y, yy, g, gy, tg⟩ := (read t).mp ta
+  haveₛ⟨z, zy, edge⟩ := down y yy
+  haveₛ⟨f, w, fz, wa, wf⟩ := row z zy
+  haveₛ⟨Q, qv, point⟩ := (ul.2.relation f g z y fz gy).mp edge
   refine ⟨tg.1, w, wa, Q, vu Q qv, fun i iq => ?_⟩
-  obtain_dep ⟨x, xx, y, yx, ix, iy, xy⟩ := point i iq
+  haveₛ⟨x, xx, y, yx, ix, iy, xy⟩ := point i iq
   chaseₛ [fr] at x as ⟨a, aa, xa⟩
   chaseₛ [fr] at y as ⟨b, ba, yb⟩
   balance [wf.entry_l, tg.entry_l, src.2]

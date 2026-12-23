@@ -99,7 +99,7 @@ theoremₛ arguments_reject (bound free sorts : SetContext) (input)
     have h := ((nodeValue_eq_iff 1 1 [bound.length, free.length, sorts.length, listValue (input.map treeValue)]
       [values 0, values 1, values 2 + 1, godel_pair_value 1 (godel_pair_value (values 3) (values 4)) + 1]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
-    obtain_dep ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := forest_cons_shape input _ _ h.2.2.2
+    haveₛ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := forest_cons_shape input _ _ h.2.2.2
     cases sorts with
     | nil => exact False.elim (Nat.zero_ne_add_one _ h.2.2.1)
     | cons sort sorts =>

@@ -49,8 +49,8 @@ theoremₛ rc_atom_trace_l {ω c X R c' Y S q D t P f g}
       cases k
       · exact rel
       · exact Subtype.ext rel
-  obtain_dep ⟨B, hB, sep⟩ := fillₛ sc_separate_raw_l via [φ, ρ, d]
-  obtain_dep ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
+  haveₛ⟨B, hB, sep⟩ := sc_separate_raw_l via [φ, ρ, d]
+  haveₛ⟨A, trace⟩ := rt_trace_exists_l I hZF D t S B
   refine ⟨A, (hP A).mpr ⟨B, hB, trace⟩, fun s => (trace s).trans ?_⟩
   apply and_congr_right
   intro hs
@@ -75,8 +75,8 @@ theoremₛ rc_restrict_model_l {ω c X R c' Y S q D t P U V o G p C T}
       (∃ A, M.mem A U ∧ ∀ s, M.mem s A → Rp_atom_d I k Y S f g s) ↔
         ∃ A, M.mem A V ∧ ∀ s, M.mem s A → Rp_atom_d I k Y S f g s := by
     obtainₛ F from hG f hf
-    obtain_dep ⟨G, hG⟩ := hG g hg
-    obtain_dep ⟨A, hA, trace⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G ft domain hP hF hG k
+    haveₛ⟨G, hG⟩ := hG g hg
+    haveₛ⟨A, hA, trace⟩ := rc_atom_trace_l hZF hω ex hm theory source hq d F G ft domain hP hF hG k
     refine ⟨fun ⟨B, hB, truth⟩ => ?_, fun ⟨B, hB, truth⟩ => ⟨B, ((hv B).mp hB).2, truth⟩⟩
     have large := upward B A hB hA
       (fun s hs => (trace s).mpr ⟨hU.bounds B hB s hs, truth s hs⟩)

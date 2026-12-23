@@ -30,22 +30,22 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
     ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α ∧
       ∀ o, (∀ x, ¬ M.mem x o) → M.PairMember I o a Q := by
   obtainₛ G from hc
-  obtain_dep ⟨g, hg, hgr⟩ := injection_retract_l I hZF hG (fun _ h => h) ha
+  haveₛ⟨g, hg, hgr⟩ := injection_retract_l I hZF hG (fun _ h => h) ha
   have next x (hx : M.mem x A) : ∃ y, M.mem y A ∧ M.mem x y := (hA.2.2 x).mp (hA.2.1 x hx)
   have upper x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, M.mem y A ∧ M.mem x y ∧ M.mem z y := by
     rcases hA.1.1.compare_eq_l hZF.1 (hA.2.1 x hx) (hA.2.1 z hz) with rfl | hxz | hzx
     · balance via []
-    · obtain_dep ⟨y, hy, hzy⟩ := next z hz
+    · haveₛ⟨y, hy, hzy⟩ := next z hz
       exact ⟨y, hy, (hA.1.1.mem (hA.2.1 y hy)).transitive z hzy x hxz, hzy⟩
-    · obtain_dep ⟨y, hy, hxy⟩ := next x hx
+    · haveₛ⟨y, hy, hxy⟩ := next x hx
       exact ⟨y, hy, hxy, (hA.1.1.mem (hA.2.1 y hy)).transitive x hxy z hzx⟩
   have least x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, (M.mem y A ∧ M.mem x y ∧ M.mem z y) ∧
         ∀ w, M.mem w A ∧ M.mem x w ∧ M.mem z w → M.MemberSubset y w := by
     letₛ C := ⟪w ∈ A | x ∈ w ∧ z ∈ w⟫ with hc
     obtainₛ y from upper x z hx hz
-    obtain_dep ⟨v, hv, hm⟩ := hA.1.1.least_eq_l hZF.1 (fun w hw => hA.2.1 w ((hc w).mp hw).1)
+    haveₛ⟨v, hv, hm⟩ := hA.1.1.least_eq_l hZF.1 (fun w hw => hA.2.1 w ((hc w).mp hw).1)
       ⟨y, (hc y).mpr ⟨hy.1, hy.2⟩⟩
     refine ⟨v, ((hc v).mp hv), fun w hw => ?_⟩
     rcases hm w ((hc w).mpr ⟨hw.1, hw.2⟩) with rfl | hvw
@@ -55,19 +55,19 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
   letₛ (point) F := ⟪p ∈ (ω × A as D) ↦ y ∈ A | Cc_step_d(A, g, p, y)⟫ using I with hF, hf
   case value =>
     intro p hp
-    obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
+    haveₛ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
     chaseₛ [hg] at i as ⟨z, hz, hiz⟩
-    obtain_dep ⟨y, hy, hm⟩ := least x z hx hz
+    haveₛ⟨y, hy, hm⟩ := least x z hx hz
     refine ⟨y, hy.1, ⟨i, x, z, hp, hiz, hy, hm⟩, ?_⟩
     rintro v ⟨i', x', z', hp', hiz', hv, hm'⟩
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     obtain rfl := hg.1.2 i z z' hiz hiz'
     exact hZF.1.eq_of_same_members y v (fun t => ⟨hm v hv t, hm' y hy t⟩)
-  obtain_dep ⟨Q, hQ, root, hs⟩ := fillₛ indexed_iteration_l via []
+  haveₛ⟨Q, hQ, root, hs⟩ := indexed_iteration_l via []
   have step i j x y (hij : M.SuccessorOf j i) (hix : M.PairMember I i x Q) (hjy : M.PairMember I j y Q) :
       M.mem x y ∧ ∀ z, M.PairMember I i z g → M.mem z y := by
-    obtain_dep ⟨p, hp, hpy⟩ := fillₛ hs via []
-    obtain_dep ⟨i', x', z, hp', hiz, hy, _⟩ := ((hf p y).mp hpy).2
+    haveₛ⟨p, hp, hpy⟩ := hs via []
+    haveₛ⟨i', x', z, hp', hiz, hy, _⟩ := ((hf p y).mp hpy).2
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     exact ⟨hy.2.1, fun z' hz' => hg.1.2 i z z' hiz hz' ▸ hy.2.2⟩
   let θ : BinarySchema 0 := { code := closedₛ cc_mem_m }
@@ -85,9 +85,9 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨z, hz, hxz⟩ := (hA.2.2 x).mp hx
+    haveₛ⟨z, hz, hxz⟩ := (hA.2.2 x).mp hx
     chaseₛ [hG] at z as ⟨i, hi, hzi⟩
-    obtain_dep ⟨j, hij, hj⟩ := hω.1.2 i hi
+    haveₛ⟨j, hij, hj⟩ := hω.1.2 i hi
     chaseₛ [hQ] at i as ⟨v, _, hiv⟩
     chaseₛ [hQ] at j as ⟨y, hy, hjy⟩
     exact ⟨y, (hT y).mpr ⟨j, hjy⟩, (hA.1.1.mem (hA.2.1 y hy)).transitive z
@@ -99,7 +99,7 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
 theoremₛ cc_strict_cofinal_l (hZF) .. (hω hA hc) :
     ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α := by
   obtainₛ t from hA.1.2.1
-  obtain_dep ⟨a, ha, _⟩ := (hA.2.2 t).mp ht
+  haveₛ⟨a, ha, _⟩ := (hA.2.2 t).mp ht
   balance via [cc_strict_cofinal_from_l I hZF hω hA hc ha]
 
 /-- ω 是非零极限序数中的最小者，所以严格 ω 共尾列已经给出精确共尾度。 -/
@@ -128,12 +128,12 @@ theoremₛ cf_omega_countable_l (hZF) {ω α} (hω) :
         chaseₛ [hf] at i as ⟨y, _, hiy⟩
         exact ⟨y, (hA y).mpr ⟨i, hiy⟩, hiy⟩
       · intro y hy
-        obtain_dep ⟨i, hiy⟩ := (hA y).mp hy
+        haveₛ⟨i, hiy⟩ := (hA y).mp hy
         chaseₛ
     obtainₛ G from exists_inverseBijection hZF I hFA
     exact ⟨A, hF.range_isCofinalSubset hZF.1 hA, G, hG.1⟩
   · rintro ⟨A, hA, hc⟩
-    obtain_dep ⟨Q, _, hQ⟩ := cc_strict_cofinal_l I hZF hω hA hc
+    haveₛ⟨Q, _, hQ⟩ := cc_strict_cofinal_l I hZF hω hA hc
     exact (cf_omega_iff_l I hZF hω).mpr ⟨Q, hQ⟩
 
 end YesMetaZFC.SetTheory.ZF

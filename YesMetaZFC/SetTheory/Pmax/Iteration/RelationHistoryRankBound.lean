@@ -16,13 +16,13 @@ private theoremₛ archive_arrow_rank_l {S ω L C α Q G r p ν V}
     (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
     (wV : M.mem ω V) (cV : M.mem C V) (aV : M.mem α V) (qV : M.mem Q V) (gV : M.mem G V)
     (h : Il_history_arrow0_d kp S ω L C α Q G r p) : M.mem p V := by
-  obtain_dep ⟨i,_,j,_,c,_,X,_,R,_,d,_,Y,_,T,_,f,_,J,_,K,_,F,_,U,_,tuple,iα,jα,_,ic,jd,src,dst,rf,test⟩ := h
+  haveₛ⟨i,_,j,_,c,_,X,_,R,_,d,_,Y,_,T,_,f,_,J,_,K,_,F,_,U,_,tuple,iα,jα,_,ic,jd,src,dst,rf,test⟩ := h
   have tr := v_transitive_l I rank
   have c₀ := (rd_entry_transitive_l tr qV ic).2
   have d₀ := (rd_entry_transitive_l tr qV jd).2
-  obtain_dep ⟨xV,rV⟩ := src.1.mem_l M tr c₀
-  obtain_dep ⟨yV,tV⟩ := dst.1.mem_l M tr d₀
-  obtain_dep ⟨jV,kV,fV,uV⟩ := fillₛ test.rank_l via []
+  haveₛ⟨xV,rV⟩ := src.1.mem_l M tr c₀
+  haveₛ⟨yV,tV⟩ := dst.1.mem_l M tr d₀
+  haveₛ⟨jV,kV,fV,uV⟩ := test.rank_l via []
   apply rt_tuple_rank_l Z lim rank (v := fun k => [i,j,c,X,R,d,Y,T,f,J,K,F,U].get k) ?_ tuple
   refine Fin.cases (tr α aV i iα) (Fin.cases (tr α aV j jα) (Fin.cases c₀ (Fin.cases xV (Fin.cases rV ?_))))
   refine Fin.cases d₀ (Fin.cases yV (Fin.cases tV (Fin.cases ((rd_entry_transitive_l tr gV rf).2) ?_)))
@@ -32,7 +32,7 @@ private theoremₛ archive_arrow_rank_l {S ω L C α Q G r p ν V}
 private theoremₛ archive_successor_rank_l {S ω L C Q G z κ J H i p ν V}
     (hw lim rank wV cV qV)
     (h : Il_history_record0_d kp S ω L C Q G z κ J H i p) : M.mem p V := by
-  obtain_dep ⟨k,_,g,_,j,_,d,_,J',_,a,_,X,_,R,_,b,_,Y,_,T,_,f,_,_,_,_,_,_,ka,src,ib,_,rec⟩ := h
+  haveₛ⟨k,_,g,_,j,_,d,_,J',_,a,_,X,_,R,_,b,_,Y,_,T,_,f,_,_,_,_,_,_,ka,src,ib,_,rec⟩ := h
   have tr := v_transitive_l I rank
   have xV := (src.1.mem_l M tr (rd_entry_transitive_l tr qV ka).2).1
   have yV := (rec.target_l.1.mem_l M tr (rd_entry_transitive_l tr qV ib).2).1
@@ -63,17 +63,17 @@ theoremₛ il_history0_rank_l {ω L C P α T Q G z c X R κ J H ν μ V U₀}
     (νμ : M.mem ν μ) (lim' : M.IsLimitOrdinal μ) (rank' : V_d I μ U₀) :
     ∃ D W A U B, Il_history0_d kp U₀ ω L C α T Q G z κ J H D W A U B ∧
       M.mem D U₀ ∧ M.mem W U₀ ∧ M.mem A U₀ ∧ M.mem U U₀ ∧ M.mem B U₀ := by
-  obtain_dep ⟨S,D,W,A,U,B,rA,rB,_,_,hist,check⟩ := fillₛ il_history0_l via []
-  obtain_dep ⟨_,_,_,_,_,_,dh,sh,_⟩ := hist
+  haveₛ⟨S,D,W,A,U,B,rA,rB,_,_,hist,check⟩ := il_history0_l via []
+  haveₛ⟨_,_,_,_,_,_,dh,sh,_⟩ := hist
   have ah := dh.2
   have wSub : M.MemberSubset W V := by
     intro p hp
-    obtain_dep ⟨i,ip⟩ := (rA p).mp hp
+    haveₛ⟨i,ip⟩ := (rA p).mp hp
     have id := (sh.2.2.1.bound_l ip).1
     exact archive_successor_rank_l Z hw lim rank wV cV qV (sh.2.2.2.2 i id p hp ip)
   have uSub : M.MemberSubset U V := by
     intro p hp
-    obtain_dep ⟨r,rp⟩ := (rB p).mp hp
+    haveₛ⟨r,rp⟩ := (rB p).mp hp
     have rt := (ah.1.bound_l rp).1
     exact archive_arrow_rank_l Z hw lim rank wV cV aV qV gV (ah.2.2 r rt p hp rp)
   haveₛ low := ZF.v_mono_l via [Z, lim'.1.transitive.memberSubset νμ]

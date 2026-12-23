@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.Syntax
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Logical
 /-! # 内在 Hilbert 公理的有限证书 -/
@@ -208,20 +209,20 @@ private theoremₛ proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : a
     | zero => exact (Nat.not_lt_zero _ hk).elim
     | succ k => exact ⟨.logical_axiom h,by simp [proof_read]⟩
   | _,_,.theory_axiom hp => by
-    obtain_dep ⟨i,hi,e⟩ := ha hp
+    haveₛ⟨i,hi,e⟩ := ha hp
     refine ⟨node_l 1 i,fun k hk => ?_⟩
     cases k with
     | zero => exact (Nat.not_lt_zero _ hk).elim
     | succ k => exact ⟨.theory_axiom hi,by simp [proof_read,e]⟩
   | _,_,.modus_ponens h g => by
     obtain ⟨a,ha₁⟩ := proof_complete ha h
-    obtain_dep ⟨b,hb⟩ := proof_complete ha g
+    haveₛ⟨b,hb⟩ := proof_complete ha g
     refine ⟨node_l 2 (pair_l a b),fun k hk => ?_⟩
     cases k with
     | zero => exact (Nat.not_lt_zero _ hk).elim
     | succ k =>
-      obtain_dep ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le (field_lt 2 a b).1 (Nat.le_of_lt_succ hk))
-      obtain_dep ⟨g,hy⟩ := hb k (Nat.lt_of_lt_of_le (field_lt 2 a b).2 (Nat.le_of_lt_succ hk))
+      haveₛ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le (field_lt 2 a b).1 (Nat.le_of_lt_succ hk))
+      haveₛ⟨g,hy⟩ := hb k (Nat.lt_of_lt_of_le (field_lt 2 a b).2 (Nat.le_of_lt_succ hk))
       exact ⟨.modus_ponens h g,by simp [proof_read,hx,hy]⟩
   | _,_,.forall_generalization (sort := sort_m.num) h => by
     obtain ⟨a,ha₁⟩ := proof_complete ha h
@@ -229,7 +230,7 @@ private theoremₛ proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : a
     cases k with
     | zero => exact (Nat.not_lt_zero _ hk).elim
     | succ k =>
-      obtain_dep ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le (right_lt 3 a) (Nat.le_of_lt_succ hk))
+      haveₛ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le (right_lt 3 a) (Nat.le_of_lt_succ hk))
       exact ⟨.forall_generalization h,by simp [proof_read,hx]⟩
   | _,p,.free_strengthening (sort := sort_m.num) h => by
     obtain ⟨a,ha₁⟩ := proof_complete ha h
@@ -237,7 +238,7 @@ private theoremₛ proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : a
     cases k with
     | zero => exact (Nat.not_lt_zero _ hk).elim
     | succ k =>
-      obtain_dep ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le (field_lt 4 (fm_code C p) a).2 (Nat.le_of_lt_succ hk))
+      haveₛ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le (field_lt 4 (fm_code C p) a).2 (Nat.le_of_lt_succ hk))
       exact ⟨.free_strengthening h,by simp [proof_read,hx]⟩
   | Δ,_,.free_substitution (sourceFree := Θ) ρ (formula := p) h => by
     obtain ⟨a,ha₁⟩ := proof_complete ha h
@@ -247,7 +248,7 @@ private theoremₛ proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : a
     | zero => exact (Nat.not_lt_zero _ hk).elim
     | succ k =>
       have lt := Nat.lt_of_le_of_lt (pair_le b a).2 (field_lt 5 Θ.length (pair_l b a)).2
-      obtain_dep ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le lt (Nat.le_of_lt_succ hk))
+      haveₛ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le lt (Nat.le_of_lt_succ hk))
       refine ⟨.free_substitution ρ h,?_⟩
       simp only [proof_read,node_pos,ite_false,tag_node,data_node,fst_pair_l,snd_pair_l]
       -- 先恢复源上下文，再恢复代入。两次运输都保留搭载的推导。
@@ -284,8 +285,8 @@ theoremₛ refute_complete .. (ha)
     (h : ⊢ₘ[T] (.falsum : Sentence (sig_m d))) : ∃ n, refute C T ax n = true := by
   rcases h with ⟨p⟩
   change HilbertDerivation T [] (.falsum : Sentence (sig_m d)) at p
-  obtain_dep ⟨c,hc⟩ := proof_complete C ha p
-  obtain_dep ⟨w,hw⟩ := hc (c+1) (Nat.lt_succ_self c)
+  haveₛ⟨c,hc⟩ := proof_complete C ha p
+  haveₛ⟨w,hw⟩ := hc (c+1) (Nat.lt_succ_self c)
   exact ⟨c,by simp [refute,hw]⟩
 
 end YesMetaZFC.Logic.Arithmetic.Effective

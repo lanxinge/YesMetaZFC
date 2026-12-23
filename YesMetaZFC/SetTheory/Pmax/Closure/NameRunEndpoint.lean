@@ -51,9 +51,9 @@ theoremₛ Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domai
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   have limK : M.IsLimitOrdinal Q.k.val := by transferₛ from lim via Q.src
   have κΩ := co_critical_countable_l Z hΩ Q.transitive Q.count limK.1 Q.k.property
-  obtain_dep ⟨T₀,N₀,G₀,H,h₀,order,lin,cofinal,preserve,counted⟩ := fillₛ Q.name_run_prefinal_l via [P]
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨α,T,N,G,d,Y,S,L,j,len,h,tip,ty,sy,cone,zj,kj,legs,keep⟩ :=
+  haveₛ⟨T₀,N₀,G₀,H,h₀,order,lin,cofinal,preserve,counted⟩ := Q.name_run_prefinal_l via [P]
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨α,T,N,G,d,Y,S,L,j,len,h,tip,ty,sy,cone,zj,kj,legs,keep⟩ :=
     cl_history_prefix_endpoint_l CM hw zero hΩ.1 (.inr κΩ) limK P.iterable root h₀ cofinal
   haveₛ im := h.diagram.elementary via [h.first, P.src.1, sy.1]
   chaseₛ [im.1, P.a.property] at P.a.val as ⟨b,_,pb⟩
@@ -65,15 +65,15 @@ theoremₛ Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domai
         Smem_d I (v 11) (v 12) S ∧ M.TransitiveSet (v 12) ∧
         It_map_d G R.k.val Q.k.val f ∧ Smap_d I ω (v 11) d (v 12) Y f ∧ Rd_entry_d R.a.val b f ∧
         ∀ x, M.mem x R.k.val → Rd_entry_d x x f := by
-    obtain_dep ⟨_,_,_,_,old,last,atR,tr,src,zv,kv,ac⟩ := cl_chain_archive_read_l Z hw P R root vR
-    obtain_dep ⟨bd,read⟩ := preserve l q il lq v vR
+    haveₛ⟨_,_,_,_,old,last,atR,tr,src,zv,kv,ac⟩ := cl_chain_archive_read_l Z hw P R root vR
+    haveₛ⟨bd,read⟩ := preserve l q il lq v vR
     have rk := bd R.k.val last.predecessor_mem
     have early := read R.k.val last.predecessor_mem
     have now := keep R.k.val rk
     have endR := (now.model _).mp ((early.model _).mp atR)
     have zr := old.diagram.order.forward _ _ (old.diagram.map_bound_l Z zv)
     have zR := (now.arrows z zr _).mp ((early.arrows z zr _).mp zv)
-    obtain_dep ⟨f,rf⟩ := h.leg_l Z len.predecessor_mem (.inr rk)
+    haveₛ⟨f,rf⟩ := h.leg_l Z len.predecessor_mem (.inr rk)
     haveₛ em := h.diagram.elementary via [src.1, sy.1]
     haveₛ rm := old.diagram.elementary via [old.first, P.src.1, src.1]
     chaseₛ [em.1] at R.a.val as ⟨b',_,ab⟩
@@ -86,25 +86,25 @@ theoremₛ Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domai
   have trace {l q} (il : M.mem i.val l) (lq : Rd_entry_d l q C.val)
       (R : Co_pmax_condition_d Z ω Ω z q) {x} (xr : M.mem x R.k.val) :
       M.mem x b ↔ M.mem x R.a.val := by
-    obtain_dep ⟨v,vR,_⟩ := cl_strength_archive_l CM wf hw zero P R (view.strict il first lq P R)
-    obtain_dep ⟨V,f,_,_,sm,_,_,map,ab,fix⟩ := tail il lq R vR
+    haveₛ⟨v,vR,_⟩ := cl_strength_archive_l CM wf hw zero P R (view.strict il first lq P R)
+    haveₛ⟨V,f,_,_,sm,_,_,map,ab,fix⟩ := tail il lq R vR
     exact (Smap_d.member_l I Z hw sm sy map (fix x xr) ab).symm
   have params y : M.mem y b ↔ ∃ l q, Rd_entry_d l q C.val ∧
       ∃ R : Co_pmax_condition_d Z ω Ω z q, M.mem y R.a.val := by
     constructor
     · intro yb
-      obtain_dep ⟨l,q,il,_,lq,R,yr⟩ := view.later_l Z limK ik (sub y yb)
+      haveₛ⟨l,q,il,_,lq,R,yr⟩ := view.later_l Z limK ik (sub y yb)
       balance via []
     · rintro ⟨l,q,lq,R,yr⟩
       have lk := (view.conditions.2 l).mpr ⟨q,lq⟩
-      obtain_dep ⟨m,r,im,lm,mr,S,_⟩ := view.later_l Z limK ik lk
+      haveₛ⟨m,r,im,lm,mr,S,_⟩ := view.later_l Z limK ik lk
       have rs := view.strict lm lq mr R S
       have yk := cl_condition_parameter_subset_l Z R y yr
       have ys := (cl_condition_height_l Z S).2.2.1.transitive R.k.val (co_strength_height_strict_l Z R S rs) y yk
       balance [Iff.mpr, trace, ((fillₛ cl_strength_parameter_trace_l via []).mp yr)]
   refine_pack ⟨T₀,N₀,G₀,H,α,T,N,G,d,Y,S,L,j,b,h₀,order,lin,counted,len,h,tip,ty,sy,cone,legs,keep,zj,kj,pb,params,?_,?_⟩
   · intro l q il lq v vR t tv
-    obtain_dep ⟨bounded,read⟩ := preserve l q il lq v vR
+    haveₛ⟨bounded,read⟩ := preserve l q il lq v vR
     have old := read t tv
     have new := keep t (bounded t tv)
     exact ⟨fun d => (old.model d).trans (new.model d),fun a at' f => (old.arrows a at' f).trans (new.arrows a at' f),

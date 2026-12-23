@@ -139,7 +139,7 @@ noncomputable defₛ ordinalMultiplication_strictOrderIsomorphism
         ⟨point.2.1, point.2.2, blockValue point.2, hBlockValue point.2, point.1.1, point.1.2, hPointValue point⟩⟩
     refine strictOrderIsomorphism_of_bij forward ?_ ?_ ?_
     · intro target
-      obtain_dep ⟨index, hIndex, block, hBlock, remainder, hRemainder, hTargetValue⟩ :=
+      haveₛ⟨index, hIndex, block, hBlock, remainder, hRemainder, hTargetValue⟩ :=
         (ordinalMultiplication_mem_iff hZF 𝕀 hLeft hRight hProduct).mp target.2
       let source : ℳ.OrdinalSegment left × ℳ.OrdinalSegment right := (⟨remainder, hRemainder⟩, ⟨index, hIndex⟩)
       have hBlockEq := (Classical.choose_spec (blockExistence source.2)).2 block hBlock

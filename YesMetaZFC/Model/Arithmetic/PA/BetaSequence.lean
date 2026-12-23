@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Arithmetic.PA.BetaModuli
 import YesMetaZFC.Logic.Arithmetic.BetaSequence
 import YesMetaZFC.Model.Arithmetic.BetaPrefix
 import YesMetaZFC.Model.Arithmetic.PA.FiniteRange
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_BetaPrefix
 /-! # β 编码的前缀不变量
@@ -46,9 +47,9 @@ theoremₛ prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l �
     (hc : common_l n c) (hj : lt_l j n)
     (hH : ∃ a, H j a ∧ ∀ d, H j d → d = a) (hp : prefix_l H n c j) :
     prefix_l H n c (succ_l j) := by
-  obtain_dep ⟨b, M, hA, hB, hC⟩ := hp
-  obtain_dep ⟨a, _, ha⟩ := hH
-  obtain_dep ⟨t, q, hq⟩ := Modular.adjust_m hPA (hB j hj (le_refl_m (PA.q_models_m hPA) j))
+  haveₛ⟨b, M, hA, hB, hC⟩ := hp
+  haveₛ⟨a, _, ha⟩ := hH
+  haveₛ⟨t, q, hq⟩ := Modular.adjust_m hPA (hB j hj (le_refl_m (PA.q_models_m hPA) j))
     ((lt_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) _)) b a
   refine ⟨add_l b (mul_l M t), mul_l M (modulus_l c j), ?_, ?_, ?_⟩
   · intro i hi
@@ -75,13 +76,13 @@ theoremₛ sequence_rule_m (H n c hc)
   have hp := hI (fun _ => prefix_zero_m hPA H n c)
     (fun j h hj => prefix_succ_m hPA hc hj (hH j hj)
       (h (le_trans_m (PA.qf_models_m hPA) (le_succ_m (PA.q_models_m hPA) j) hj))) n (le_refl_m (PA.q_models_m hPA) n)
-  obtain_dep ⟨b, _, _, _, hC⟩ := hp
+  haveₛ⟨b, _, _, _, hC⟩ := hp
   have hforward (i a : num_l ℳ) (hi : lt_l i n) (ha : H i a) : graph_l b c i a := by
     obtain ⟨q, hq⟩ := hC i hi a ha
     exact ⟨q, hq, by balance [lt_trans_m, PA.qf_models_m, hB, parameter_lt_m]⟩
   refine ⟨b, fun i hi a => ⟨?_, hforward i a hi⟩⟩
   intro ha
-  obtain_dep ⟨d, hd, _⟩ := hH i hi
+  haveₛ⟨d, hd, _⟩ := hH i hi
   exact (unique_m hPA ha (hforward i d hi hd)) ▸ hd
 
 end YesMetaZFC.Model.Arithmetic.PA.Beta
@@ -130,7 +131,7 @@ theoremₛ sequence_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
       ∀ d, φ.satisfies ((η.pushFree i).pushFree d) → d = a) :
     ∃ b c, ∀ i, lt_l i n → ∀ a, graph_l b c i a ↔ φ.satisfies ((η.pushFree i).pushFree a) := by
   obtain ⟨B, hB⟩ := PA.bound_m hPA φ η n hφ
-  obtain_dep ⟨c, hBc, hc⟩ := Divisibility.bounded_m hPA n B
+  haveₛ⟨c, hBc, hc⟩ := Divisibility.bounded_m hPA n B
   obtain ⟨b, hb⟩ := sequence_rule_m hPA (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) n c hc hφ
     (fun i a hi ha => lt_trans_m (PA.qf_models_m hPA) (hB i a hi ha) hBc) (by
       intro h₀ h₁

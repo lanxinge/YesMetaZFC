@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.HistorySuccessor
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Seen
 /-! # 在较早微层内能看到的真实递归证书
@@ -42,14 +43,14 @@ theoremₛ Js_seen_d.state_l {ρ : Env M 0} {B a p : M.Domain} (h : Js_seen_d ρ
   (js_state_env_l ρ a p).mp ((S1_binary.sat_l _ ρ a p).mpr (h.2.2.2.imp fun _ h => h.2))
 theoremₛ js_seen_of_in_l (hKP) {ρ} {B a p}
     (hb : M.TransitiveSet B) (ha : M.IsOrdinal a) (h : Si_cert_d B (rc_value_s rw_op_s) ρ a p) : Js_seen_d ρ B a p := by
-  obtain_dep ⟨T, hTB, ht, hpT, hm⟩ := h
-  obtain_dep ⟨A, F, hf, haA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp hm
+  haveₛ⟨T, hTB, ht, hpT, hm⟩ := h
+  haveₛ⟨A, F, hf, haA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp hm
   exact_pack ⟨ha, by balance [hb, ht, hf.domain] , hb T hTB p hpT, T, hTB, hm⟩
 
 theoremₛ js_seen_lt_l (hM : M.Models KPi) {ρ} {a B R b p}
     (ha) (hB : Js_value_d a B R) (h : Js_seen_d ρ B b p) : M.mem b a := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨V, S, hp⟩ := js_state_pair_l hM h.state_l
+  haveₛ⟨V, S, hp⟩ := js_state_pair_l hM h.state_l
   have hv : Js_value_d b V S := ⟨p, h.state_l, hp⟩
   have ht := (js_coherence_l hM ha hB).1
   have hVB := (po_pair_bound_l ht h.2.2.1 hp).1
@@ -64,9 +65,9 @@ theoremₛ js_seen_step_in_l (hM) {ρ} {B a p q}
     (hB : Rd_closed_d B) (hb) (h : Js_seen_d ρ B a p) (hq : Rw_state_d p q) :
     Si_cert_d B rw_state_s ρ p q := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨U, R, hp⟩ := js_state_pair_l hM h.state_l
-  obtain_dep ⟨T, hTB, hm⟩ := h.2.2.2
-  obtain_dep ⟨A, F, hf, _, hap⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp hm
+  haveₛ⟨U, R, hp⟩ := js_state_pair_l hM h.state_l
+  haveₛ⟨T, hTB, hm⟩ := h.2.2.2
+  haveₛ⟨A, F, hf, _, hap⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp hm
   have hRT := (po_pair_bound_l hf.trans (hf.function.bound_l hap).2 hp).2
   exact rw_state_in_l hKP hB hb (po_pair_bound_l hb h.2.2.1 hp).1
     (js_coherence_l hM h.1 ⟨p, h.state_l, hp⟩).1 hp ⟨T, hTB, hf.trans, hRT⟩ hq ρ
@@ -124,20 +125,20 @@ theoremₛ js_limit_in_l (hM : M.Models KPi) {C a B R p} (hC : Rd_closed_d C)
   have params : ∀ i, M.mem ((ρ.push B).bound i) C ∧ M.MemberSubset ((ρ.push B).bound i) B :=
     Fin.cases ⟨hBC, fun _ h => h⟩ (fun i => Fin.elim0 i)
   -- 可见证书恰来自更小索引，因此索引过滤器恢复 a 本身。
-  obtain_dep ⟨I, hIC, hi⟩ := fillₛ rd_bounded_filter_l via [js_indices_s]
+  haveₛ⟨I, hIC, hi⟩ := rd_bounded_filter_l via [js_indices_s]
   have eq : I = a := by
     apply hKP.1.eq_of_same_members; intro b
     rw [hi b, js_indices_sat_l hKP ρ]
     exact ⟨fun ⟨_, q, _, h⟩ => js_seen_lt_l hM ha.1 level h, fun hb =>
       (find b hb).elim fun q h => ⟨h.2.1, q, h.2.2.1, h⟩⟩
   have hAC : M.mem a C := eq ▸ hIC
-  obtain_dep ⟨F, hFC, hf⟩ := fillₛ rd_bounded_filter_l via [js_rows_s]
+  haveₛ⟨F, hFC, hf⟩ := rd_bounded_filter_l via [js_rows_s]
   have fm r : M.mem r F ↔ M.mem r B ∧ ∃ b, M.mem b B ∧ ∃ q, M.mem q B ∧ KPair_d M r b q ∧ Js_seen_d ρ B b q :=
     (hf r).trans (and_congr_right fun _ => js_rows_sat_l hKP ρ B r)
   have entry b q : Rd_entry_d b q F ↔ M.mem b a ∧ Js_state_d b q := by
     constructor
     · rintro ⟨r, hr, hrF⟩
-      obtain_dep ⟨_, c, _, z, _, hz, h⟩ := (fm r).mp hrF
+      haveₛ⟨_, c, _, z, _, hz, h⟩ := (fm r).mp hrF
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hz hr
       exact ⟨js_seen_lt_l hM ha.1 level h, h.state_l⟩
     · rintro ⟨hb, hq⟩
@@ -148,13 +149,13 @@ theoremₛ js_limit_in_l (hM : M.Models KPi) {C a B R p} (hC : Rd_closed_d C)
   have fn : Fn0_d a B F := by
     refine ⟨?_, ?_, fun b _ q _ r _ hq hr => js_state_unique_l hM ((entry b q).mp hq).2 ((entry b r).mp hr).2⟩
     · intro r hrF
-      obtain_dep ⟨_, b, _, q, hq, hr, h⟩ := (fm r).mp hrF
+      haveₛ⟨_, b, _, q, hq, hr, h⟩ := (fm r).mp hrF
       exact ⟨b, js_seen_lt_l hM ha.1 level h, q, hq, hr⟩
     · intro b hb
-      obtain_dep ⟨q, h⟩ := find b hb
+      haveₛ⟨q, h⟩ := find b hb
       balance [h.2.2.1, h.state_l]
   -- 由相同的有界查询构造前段图的值域与后继像，不在 B 内调用收集。
-  obtain_dep ⟨X, hXC, hx⟩ := fillₛ rd_bounded_filter_l via [js_values_s]
+  haveₛ⟨X, hXC, hx⟩ := rd_bounded_filter_l via [js_values_s]
   have xm q : M.mem q X ↔ M.mem q B ∧ ∃ b, M.mem b B ∧ Js_seen_d ρ B b q :=
     (hx q).trans (and_congr_right fun _ => js_values_sat_l hKP ρ B q)
   have xsub q hq := ((xm q).mp hq).1
@@ -164,24 +165,24 @@ theoremₛ js_limit_in_l (hM : M.Models KPi) {C a B R p} (hC : Rd_closed_d C)
       fun ⟨b, h⟩ => let s := seen b ((entry b q).mp h).1 q ((entry b q).mp h).2; ⟨s.2.2.1, b, s.2.1, s⟩⟩
   have step x (hx : M.mem x X) q (h : Rw_state_d x q) : Si_cert_d B rw_state_s ρ x q := by
     balance [js_seen_step_in_l] via [(xm x).mp hx]
-  obtain_dep ⟨Y, hYC, hy⟩ := si_bounded_image_l hKP hC hc hBC bt hXC xsub rw_state_s ρ
+  haveₛ⟨Y, hYC, hy⟩ := si_bounded_image_l hKP hC hc hBC bt hXC xsub rw_state_s ρ
   have ysub q hq := ((hy q).mp hq).1
   have image q : M.mem q Y ↔ ∃ x, M.mem x X ∧ Rw_state_d x q := by
     constructor
     · intro hq
-      obtain_dep ⟨_, x, hx, w, _, hw⟩ := (hy q).mp hq
+      haveₛ⟨_, x, hx, w, _, hw⟩ := (hy q).mp hq
       exact ⟨x, hx, (rw_state_sat_l hKP ρ x q).mp ((rw_state_s.sat_l ρ x q).mpr ⟨w, hw⟩)⟩
     · rintro ⟨x, hx, h⟩
-      obtain_dep ⟨w, hwB, _, hqw, hw⟩ := step x hx q h
+      haveₛ⟨w, hwB, _, hqw, hw⟩ := step x hx q h
       exact (hy q).mpr ⟨bt w hwB q hqw, x, hx, w, hwB, hw⟩
   have projection i q (hq : M.mem q Y) v (hv : Rp_proj_d i q v) : M.mem v B := by
-    obtain_dep ⟨x, _, A, Q, V, S, _, _, _, hp⟩ := (image q).mp hq
+    haveₛ⟨x, _, A, Q, V, S, _, _, _, hp⟩ := (image q).mp hq
     have bounds := po_pair_bound_l bt (ysub q hq) hp
     have he := (rp_proj_pair_l hKP.1 hp i).mp hv
     rw [he]; cases i <;> first | exact bounds.1 | exact bounds.2
-  obtain_dep ⟨D, hDC, dsub, hd⟩ := rp_image_bounded_l hKP hC hc hBC bt hYC ysub false ρ (projection false)
-  obtain_dep ⟨E, hEC, esub, he⟩ := rp_image_bounded_l hKP hC hc hBC bt hYC ysub true ρ (projection true)
-  obtain_dep ⟨X', Y', hx', hy', join⟩ := (rw_op_sat_l hKP ρ F p).mp (fillₛ js_prefix_op_l via [ρ])
+  haveₛ⟨D, hDC, dsub, hd⟩ := rp_image_bounded_l hKP hC hc hBC bt hYC ysub false ρ (projection false)
+  haveₛ⟨E, hEC, esub, he⟩ := rp_image_bounded_l hKP hC hc hBC bt hYC ysub true ρ (projection true)
+  haveₛ⟨X', Y', hx', hy', join⟩ := (rw_op_sat_l hKP ρ F p).mp (fillₛ js_prefix_op_l via [ρ])
   have eq := rd_fun_unique_l hKP.1 hx' range; subst X'
   have eq := hKP.1.eq_of_same_members Y' Y (fun q => (hy' q).trans (image q).symm); subst Y'
   have coords := join.coordinates_l hpBR
@@ -189,8 +190,8 @@ theoremₛ js_limit_in_l (hM : M.Models KPi) {C a B R p} (hC : Rd_closed_d C)
   have hER := rp_image_union_l he coords.2
   have hRC := hC .union E E E hEC hEC hEC R hER
   have rsub : M.MemberSubset R B := by
-    intro x hx; obtain_dep ⟨A, hAE, hxA⟩ := (hER x).mp hx; exact bt A (esub A hAE) x hxA
-  obtain_dep ⟨T, hTC, ht, bsub, hL⟩ := rd_finite_bounded_l hKP hC hBC bt [X, Y, D, E, B, R] (by
+    intro x hx; haveₛ⟨A, hAE, hxA⟩ := (hER x).mp hx; exact bt A (esub A hAE) x hxA
+  haveₛ⟨T, hTC, ht, bsub, hL⟩ := rd_finite_bounded_l hKP hC hBC bt [X, Y, D, E, B, R] (by
     intro Z hZ; simp only [List.mem_cons, List.not_mem_nil, or_false] at hZ
     rcases hZ with h | h | h | h | h | h
     · balance [h]
@@ -204,22 +205,22 @@ theoremₛ js_limit_in_l (hM : M.Models KPi) {C a B R p} (hC : Rd_closed_d C)
     constructor
     · intro x hx
       obtainₛ q from rw_state_total_l hKP x
-      obtain_dep ⟨w, hwB, _, _, hw⟩ := step x hx q hq
+      haveₛ⟨w, hwB, _, _, hw⟩ := step x hx q hq
       balance via []
     · intro q hq; exact ((hy q).mp hq).2
   have op := rw_op_in_l hKP hC hTC ht ρ
     ⟨X, Y, D, E, B, R, hL X (by simp), hL Y (by simp), hL D (by simp), hL E (by simp),
       hL B (by simp), hL R (by simp), range, hd, he, hDU, hER, hpBR, rw_state_s.image_mono_l ρ im bsub⟩
-  obtain_dep ⟨K, hKC, hk, _, hFK⟩ := rd_bounded_enclosed_l hKP hC hBC bt hFC (fun r hr => ((fm r).mp hr).1)
+  haveₛ⟨K, hKC, hk, _, hFK⟩ := rd_bounded_enclosed_l hKP hC hBC bt hFC (fun r hr => ((fm r).mp hr).1)
   -- 所有旧限制图和计算见证都界在 B 内，最后只需有限装配。
-  obtain_dep ⟨W, hWC, cert⟩ := rc_local_cover_l hKP hC hBC bt ha.1.transitive fn
+  haveₛ⟨W, hWC, cert⟩ := rc_local_cover_l hKP hC hBC bt ha.1.transitive fn
     (rd_transitive_enclosed_l hKP hC hAC ha.1.transitive) ⟨K, hKC, hk, hFK⟩ rw_op_s ρ (by
       intro b hb q hbq
-      obtain_dep ⟨r, hi⟩ := ih b hb
+      haveₛ⟨r, hi⟩ := ih b hb
       have eq := js_state_unique_l hM ((js_state_env_l ρ b r).mp hi.sound_l) ((entry b q).mp hbq).2
       subst r
-      obtain_dep ⟨Z, hZB, _, _, hm⟩ := hi
-      obtain_dep ⟨G, hGZ, w, hwZ, fnG, ge, gw⟩ := js_witness_prefix_l hM ρ hm
+      haveₛ⟨Z, hZB, _, _, hm⟩ := hi
+      haveₛ⟨G, hGZ, w, hwZ, fnG, ge, gw⟩ := js_witness_prefix_l hM ρ hm
       refine_pack ⟨G, bt Z hZB G hGZ, w, bt Z hZB w hwZ, ⟨(fn0_function_l hKP fnG).1.1, fun c v => ?_⟩, gw⟩
       exact (ge c v).trans (and_congr_right fun hcb =>
         ⟨fun h => (entry c v).mpr ⟨ha.1.transitive b hb c hcb, h⟩, fun h => ((entry c v).mp h).2⟩))

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullFinite
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureHullElementaryUniform
 /-! # 内部统一化的实际函数见证回到旧壳
@@ -23,18 +24,18 @@ theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
   have into a (ha : M.mem a σ) := hω.transitive (ZF.modelsKP hZF) σ hσ a ha
   let p : Fin 3 → M.Domain := Fin.cases i (Fin.cases j (fun _ => t))
   let φ := set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
-  obtain_dep ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_delta_l I hZF hω hF φ (by closedₛ)
+  haveₛ⟨n₁, F₁, r₁, h₁, a₁⟩ := sfm_delta_l I hZF hω hF φ (by closedₛ)
     (rd_entry0_delta_l ..) p hσ (by rowₛ)
-  obtain_dep ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
-  obtain_dep ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_total_l I hZF hω h₂.program h₂.root (into i hi) (into j hj) (into s hs) hsi
-  obtain_dep ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_function_l I hZF hω h₃.program hσ ht hs hu hus hut
-  obtain_dep ⟨m, G, k, h₆, a₆⟩ := sfm_and_l I hZF hω h₅.program (h₅.span r₃ h₃.root) h₅.root
+  haveₛ⟨n₂, F₂, r₂, h₂, a₂⟩ := sfm_and_l I hZF hω h₁.program h₁.root (h₁.span r hr)
+  haveₛ⟨n₃, F₃, r₃, h₃, a₃⟩ := sfm_total_l I hZF hω h₂.program h₂.root (into i hi) (into j hj) (into s hs) hsi
+  haveₛ⟨n₅, F₅, r₅, h₅, a₅⟩ := sfm_function_l I hZF hω h₃.program hσ ht hs hu hus hut
+  haveₛ⟨m, G, k, h₆, a₆⟩ := sfm_and_l I hZF hω h₅.program (h₅.span r₃ h₃.root) h₅.root
   refine ⟨m, G, k, (((h₁.comp I h₂).comp I h₃).comp I h₅).comp I h₆,
     fun H R E c f D B trans model space hf hD hB => ?_⟩
   have point x y (hx : M.mem x H) (hy : M.mem y H) :
       Sbin_d I H R E F₂ n₂ r₂ i j f x y ↔ Rd_entry_d x y B ∧ Sbin_d I H R E F n r i j f x y := by
-    obtain_dep ⟨v, hv, hvf⟩ := senv_update_exists_l I hZF ((space f).mp hf) (into i hi) hx
-    obtain_dep ⟨w, hw, hwf⟩ := senv_update_exists_l I hZF hvf (into j hj) hy
+    haveₛ⟨v, hv, hvf⟩ := senv_update_exists_l I hZF ((space f).mp hf) (into i hi) hx
+    haveₛ⟨w, hw, hwf⟩ := senv_update_exists_l I hZF hvf (into j hj) hy
     let ρ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => B)), fun _ => B⟩
     have params : ∀ z, M.PairMember I (p z) (ρ.bound z) w := Fin.cases
       ((hw.2 i x).mpr (Or.inr ⟨hij, (hv.2 i x).mpr (Or.inl ⟨rfl, rfl⟩)⟩))
@@ -51,7 +52,7 @@ theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
     refine ⟨C, hC, fn, fun x y edge => ?_⟩
     have hx := trans D (((space f).mp hf).output_mem_of_pairMember hD) x (fn.bound_l edge).1
     have hy := trans C hC y (fn.bound_l edge).2
-    obtain_dep ⟨z, hz, truth⟩ := total x (fn.bound_l edge).1
+    haveₛ⟨z, hz, truth⟩ := total x (fn.bound_l edge).1
     chaseₛ
   · rintro ⟨C, hC, fn, select⟩
     refine ⟨fun x hx => ?_, ((space f).mp hf).output_mem_of_pairMember hB, C, hC, fn⟩
@@ -80,10 +81,10 @@ theoremₛ mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
   have trans := ZF.h_transitive_l I hZF hH
   have base := params.mono_target_l I sub.subset
   have hf := (space f).mpr base
-  obtain_dep ⟨s, hs, bound, his, hjs⟩ := sbound_above_l I hZF hω program hi hj
-  obtain_dep ⟨t, ts, ht⟩ := hω.1.2 s hs
-  obtain_dep ⟨u, ut, hu⟩ := hω.1.2 t ht
-  obtain_dep ⟨σ, σu, hσ⟩ := hω.1.2 u hu
+  haveₛ⟨s, hs, bound, his, hjs⟩ := sbound_above_l I hZF hω program hi hj
+  haveₛ⟨t, ts, ht⟩ := hω.1.2 s hs
+  haveₛ⟨u, ut, hu⟩ := hω.1.2 t ht
+  haveₛ⟨σ, σu, hσ⟩ := hω.1.2 u hu
   have st : M.MemberSubset s t := fun x hx => (ts x).mpr (Or.inl hx)
   have tu : M.MemberSubset t u := fun x hx => (ut x).mpr (Or.inl hx)
   have uσ : M.MemberSubset u σ := fun x hx => (σu x).mpr (Or.inl hx)
@@ -95,10 +96,10 @@ theoremₛ mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
   have hus : u ≠ s := fun eq => ir s (eq ▸ tu s ts.predecessor_mem)
   have hut : u ≠ t := fun eq => ir t (eq ▸ ut.predecessor_mem)
   have nott : ¬ M.mem t s := fun h => ir t (st t h)
-  obtain_dep ⟨m, G, k, build, read⟩ := mh_uniform_code_l I hZF hω program root hσ
+  haveₛ⟨m, G, k, build, read⟩ := mh_uniform_code_l I hZF hω program root hσ
     (uσ i (tu i (st i his))) (uσ j (tu j (st j hjs))) (uσ s (tu s ts.predecessor_mem))
     (uσ t ut.predecessor_mem) σu.predecessor_mem hij hsi hti htj hus hut
-  obtain_dep ⟨f₁, update₁, params₁⟩ := senv_update_exists_l I hZF params hs hD
+  haveₛ⟨f₁, update₁, params₁⟩ := senv_update_exists_l I hZF params hs hD
   have base₁ := params₁.mono_target_l I sub.subset
   have hf₁ := (space f₁).mpr base₁
   have fsD := (update₁.2 s D).mpr (Or.inl ⟨rfl, rfl⟩)
@@ -106,10 +107,10 @@ theoremₛ mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
   have transfer₁ x y (hx : M.mem x H) (hy : M.mem y H) :=
     sbin_agree_l I hZF (R := R) program bound root hi hj space hf hf₁ agree₁ hx hy
   have total₁ : Scollect_d I H R E F n r i j f₁ D H := fun x hx => by
-    obtain_dep ⟨y, hy, truth⟩ := total x hx
+    haveₛ⟨y, hy, truth⟩ := total x hx
     exact ⟨y, hy, by balance [Iff.mp, transfer₁, trans, sub.subset]⟩
-  obtain_dep ⟨B, C, hBH, hCH, fn, select⟩ := fillₛ h_uniform_l via [sub.subset D hD, total₁]
-  obtain_dep ⟨f₂, update₂, base₂⟩ := senv_update_exists_l I hZF base₁ ht hBH
+  haveₛ⟨B, C, hBH, hCH, fn, select⟩ := h_uniform_l via [sub.subset D hD, total₁]
+  haveₛ⟨f₂, update₂, base₂⟩ := senv_update_exists_l I hZF base₁ ht hBH
   have hf₂ := (space f₂).mpr base₂
   have fsD₂ := (update₂.2 s D).mpr (Or.inr ⟨hst, fsD⟩)
   have ftB := (update₂.2 t B).mpr (Or.inl ⟨rfl, rfl⟩)
@@ -118,13 +119,13 @@ theoremₛ mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
       (trans D (sub.subset D hD) x (fn.bound_l edge).1) (trans C hCH y (fn.bound_l edge).2)).mp (select x y edge)⟩
   obtainₛ a from (I).total G k
   have code : Sformula_d I ω a m G k := ⟨ha, build.program, build.root⟩
-  obtain_dep ⟨Codes, codes⟩ := scode_exists_l I hZF hω
-  obtain_dep ⟨B', f₃, hB'X, update₃, truth₃⟩ := stv_of_selem_l I hZF hω sub codes elem a t f₁
+  haveₛ⟨Codes, codes⟩ := scode_exists_l I hZF hω
+  haveₛ⟨B', f₃, hB'X, update₃, truth₃⟩ := stv_of_selem_l I hZF hω sub codes elem a t f₁
     ((codes a).mpr ⟨m, G, k, code⟩) ht params₁
     ⟨B, f₂, hBH, update₂, by balance [Iff.mpr, satisfies_decode_l, hZF.1, model.1]⟩
   haveₛ base₃ := update₃.function_l via [sub.subset B' hB'X]
   have hf₃ := (space f₃).mpr base₃
-  obtain_dep ⟨C', hC'H, fn', select'⟩ := (fillₛ read via
+  haveₛ⟨C', hC'H, fn', select'⟩ := (fillₛ read via
     [(update₃.2 s D).mpr (Or.inr ⟨hst, fsD⟩), (update₃.2 t B').mpr (Or.inl ⟨rfl, rfl⟩)]).mp
       ((satisfies_decode_l I hZF.1 model.1 code space).mp truth₃)
   refine ⟨B', hB'X, fn'.mono_target_l (trans C' hC'H), fun x y edge => ?_⟩
@@ -165,12 +166,12 @@ theoremₛ mh_totalize_code_l (hZF : M.Models ZF) {ω n F r j}
       M.IsFunctionSpace I E ω H → M.mem f E → M.mem i ω → M.mem x H → M.mem y H →
       (Sbin_d I H R E G m k i j f x y ↔ Sbin_d I H R E F n r i j f x y ∨
         ¬∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z) := by
-  obtain_dep ⟨m₁, G₁, k₁, b₁, read₁⟩ := fillₛ sfm_ex_l via []
-  obtain_dep ⟨m₂, G₂, k₂, b₂, read₂⟩ := sfm_neg_l I hZF hω b₁.program b₁.root
-  obtain_dep ⟨m, G, k, b₃, read₃⟩ := sfm_or_l I hZF hω b₂.program (b₂.span r (b₁.span r root)) b₂.root
+  haveₛ⟨m₁, G₁, k₁, b₁, read₁⟩ := sfm_ex_l via []
+  haveₛ⟨m₂, G₂, k₂, b₂, read₂⟩ := sfm_neg_l I hZF hω b₁.program b₁.root
+  haveₛ⟨m, G, k, b₃, read₃⟩ := sfm_or_l I hZF hω b₂.program (b₂.span r (b₁.span r root)) b₂.root
   refine ⟨m, G, k, (b₁.comp I b₂).comp I b₃, fun H R E f i x y space hf hi hx hy => ?_⟩
-  obtain_dep ⟨f₁, u₁, fn₁⟩ := senv_update_exists_l I hZF ((space f).mp hf) hi hx
-  obtain_dep ⟨f₂, u₂, fn₂⟩ := senv_update_exists_l I hZF fn₁ hj hy
+  haveₛ⟨f₁, u₁, fn₁⟩ := senv_update_exists_l I hZF ((space f).mp hf) hi hx
+  haveₛ⟨f₂, u₂, fn₂⟩ := senv_update_exists_l I hZF fn₁ hj hy
   have hf₂ := (space f₂).mpr fn₂
   have exists_iff : (∃ z h, M.mem z H ∧ Senv_update_d I f₂ j z h ∧ Ssat_d I H R E F n r h) ↔
       ∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z := by
@@ -202,7 +203,7 @@ theoremₛ mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
     (params : M.IsSetFunctionFromTo I f ω X) (hD : M.mem D X) :
     ∃ B, M.mem B X ∧ Fn0_d D H B ∧ ∀ x y, Rd_entry_d x y B →
       (∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z) → Sbin_d I H R E F n r i j f x y := by
-  obtain_dep ⟨m, G, k, build, read⟩ := mh_totalize_code_l I hZF hω program root hj
+  haveₛ⟨m, G, k, build, read⟩ := mh_totalize_code_l I hZF hω program root hj
   have hf := (space f).mpr (params.mono_target_l I sub.subset)
   have trans := ZF.h_transitive_l I hZF hH
   have total : Scollect_d I H R E G m k i j f D H := by
@@ -211,7 +212,7 @@ theoremₛ mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
     by_cases exists' : ∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z
     · balance via []
     · balance via []
-  obtain_dep ⟨B, hBX, fn, select⟩ := fillₛ mh_uniform_mem_l via [build.program, build.root]
+  haveₛ⟨B, hBX, fn, select⟩ := mh_uniform_mem_l via [build.program, build.root]
   refine ⟨B, hBX, fn, fun x y edge exists' => ?_⟩
   exact ((read H R E f i x y space hf hi (trans D (sub.subset D hD) x (fn.bound_l edge).1)
     (fn.bound_l edge).2).mp (select x y edge)).elim id (fun h => (h exists').elim)

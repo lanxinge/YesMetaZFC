@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.ZFC.Pure.PureArithmeticStage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 加乘幂的原自然数规格
 
@@ -19,14 +20,14 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 选择的空集与后继保留内部 ω 的封闭性。 -/
 theoremₛ zero_mem (hℳ : Theory.Models ℳ theory) : membership ℳ (zero hℳ) (omega hℳ) := by
-  obtain_dep ⟨empty,hEmpty,hMem⟩ := (omega_project hℳ).1.1
+  haveₛ⟨empty,hEmpty,hMem⟩ := (omega_project hℳ).1.1
   have hEqual : empty = zero hℳ := extensionality hℳ empty (zero hℳ)
     (fun element => iff_of_false (hEmpty element) (zero_spec hℳ element))
   exact hEqual ▸ hMem
 
 theoremₛ succ_mem (hℳ) {input} (hInput : membership ℳ input (omega hℳ)) :
     membership ℳ (succ hℳ input) (omega hℳ) := by
-  obtain_dep ⟨successor,hSuccessor,hMem⟩ := (omega_project hℳ).1.2 input hInput
+  haveₛ⟨successor,hSuccessor,hMem⟩ := (omega_project hℳ).1.2 input hInput
   have hEqual := _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ input)
   exact hEqual ▸ hMem
 
@@ -90,19 +91,19 @@ theoremₛ ordinal_step_value (hℳ operation)
   haveₛ hCurrentOmega := closed via []
   cases operation with
   | addition =>
-    obtain_dep ⟨previous,hPrevious,hSuccessor⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_successor_iff
+    haveₛ⟨previous,hPrevious,hSuccessor⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .addition hBase hInput hPrevious hCurrent
     subst previous
     balance [_root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq, (project_models hℳ).1, succ_project]
   | multiplication =>
-    obtain_dep ⟨previous,hPrevious,hSum⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_successor_iff
+    haveₛ⟨previous,hPrevious,hSum⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hBaseOrdinal hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .multiplication hBase hInput hPrevious hCurrent
     subst previous
     exact ordinal_unique hℳ .addition hCurrentOmega hBase hSum (arithmetic_correct hℳ .addition hCurrentOmega hBase)
   | exponentiation =>
-    obtain_dep ⟨previous,hPrevious,hProduct⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_successor_iff
+    haveₛ⟨previous,hPrevious,hProduct⟩ := (_root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_successor_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hBaseOrdinal hInputOrdinal (succ_project hℳ input)).mp hNext
     have hEqual := ordinal_unique hℳ .exponentiation hBase hInput hPrevious hCurrent
     subst previous
@@ -121,7 +122,7 @@ theoremₛ iteration_exists (hℳ operation)
       sequence (arithmetic hℳ operation left right) := by
   have hBase : membership ℳ (base operation left right) (omega hℳ) := by cases operation <;> first | exact hRight | exact hLeft
   have hLength : membership ℳ (PureArithmeticRecurrence.length operation left right) (omega hℳ) := by cases operation <;> first | exact hLeft | exact hRight
-  obtain_dep ⟨sequence,hMapping,hValues⟩ := sequence_exists hℳ operation hBase hLength
+  haveₛ⟨sequence,hMapping,hValues⟩ := sequence_exists hℳ operation hBase hLength
   have hValue {input : Carrier ℳ} (hInput : membership ℳ input (succ hℳ (PureArithmeticRecurrence.length operation left right))) :
       OrdinalValue hℳ operation (value hℳ sequence input) (base operation left right) input :=
     ((hValues input _).mp (application_member hℳ hMapping hInput)).2

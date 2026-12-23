@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramAbsoluteness
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramBuild
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词的内部 Σ₁ 公式码
 
@@ -19,14 +20,14 @@ set_predicate Ss1_formula_d / ss1_formula_m (ω a n F r) in M using I :=
   ⟪Sformula_d(ω, a, n, F, r) ∧ ∃ T U, Ss1_roots_d(F, n, T, U) ∧ r ∈ U⟫
 
 theoremₛ Sb_formula_d.sigma1_l {ω a n F r} (h : Sb_formula_d I ω a n F r) : Ss1_formula_d I ω a n F r := by
-  obtain_dep ⟨T, hT, hr⟩ := h.2
+  haveₛ⟨T, hT, hr⟩ := h.2
   exact ⟨h.1, T, T, ⟨hT, hT.1, fun _ h => .inl h⟩, hr⟩
 
 /-- 追加一个无界存在量词，保留原有界矩阵和原前缀。 -/
 theoremₛ ss1_ex_build_l (Z : M.Models ZF) {ω n F T U i q} (hw : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (h : Ss1_roots_d I F n T U) (hi : M.mem i ω) (hq : M.mem q U) :
     ∃ m G V, Sbuild_d I ω n F m G n ∧ Ss1_roots_d I G m T V ∧ M.mem n V ∧ Sb_at_d I 3 G n i q := by
-  obtain_dep ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF 3 (by decide) ⟨hi, h.2.1 q hq⟩
+  haveₛ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF 3 (by decide) ⟨hi, h.2.1 q hq⟩
   obtainₛ V, hv := ⟪U ∪ {n}⟫
   have sub x (hx : M.mem x U) := (hv x).mpr (.inl hx)
   refine ⟨m, G, V, g, ⟨h.1.extend_l I g, fun x hx => ((hv x).mp hx).elim
@@ -45,13 +46,13 @@ theoremₛ ss1_witness_close_l (Z) {ω a n F r i} (hw)
       ∀ {c C A R u b s e}, Spred_d I c C A R → M.mem u C → M.mem b ω →
         M.IsSetFunctionFromTo I s b C → M.mem e C →
         (Ssk_wit_d I ω c C u a' i s e ↔ ∃ x, M.mem x C ∧ Ssk_wit_d I ω c C u a i s x) := by
-  obtain_dep ⟨T, U, tu, rU⟩ := ha.2
-  obtain_dep ⟨m, G, V, build, roots, nV, h⟩ := ss1_ex_build_l I Z hw ha.1.2.1 tu hi rU
-  obtain_dep ⟨a', code⟩ := I.total G n
+  haveₛ⟨T, U, tu, rU⟩ := ha.2
+  haveₛ⟨m, G, V, build, roots, nV, h⟩ := ss1_ex_build_l I Z hw ha.1.2.1 tu hi rU
+  haveₛ⟨a', code⟩ := I.total G n
   have form : Sformula_d I ω a' m G n := ⟨code, build.program, build.root⟩
   refine ⟨a', m, G, n, ⟨form, T, V, roots, nV⟩, fun {c C A R u b s e} hs hu bw fn em => ?_⟩
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn hu (ω := ω)
-  obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff hi em
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn hu (ω := ω)
+  haveₛ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff hi em
   letₛ E := ⟪ω ⟶ C⟫ using I
   obtainₛ J from seval_exists_l I Z C R E G build.program.2.1.1
   obtain ⟨p, hp, op⟩ := h
@@ -68,7 +69,7 @@ theoremₛ ss1_witness_close_l (Z) {ω a n F r i} (hw)
   constructor
   · balance via []
   · rintro ⟨x, xC, hx⟩
-    obtain_dep ⟨v, uv, _⟩ := senv_update_exists_l I Z gg hi xC
+    haveₛ⟨v, uv, _⟩ := senv_update_exists_l I Z gg hi xC
     balance via []
 
 private set_predicate Ss1_up_d / ss1_up_m (X R E Y S D F n U r) in M using I :=
@@ -98,8 +99,8 @@ theoremₛ ss1_upward_l (Z) {ω c X A R d Y B S E D n F T U r f}
   · balance [Iff.mp, sb_absolute_l, h.1]
   · have fu := (hE u).mp hu
     have du := (hD u).mpr (fu.mono_target_l I sub)
-    obtain_dep ⟨hi, hq'⟩ := e.refs_l I K hF
-    obtain_dep ⟨a, ha, op⟩ := e
+    haveₛ⟨hi, hq'⟩ := e.refs_l I K hF
+    haveₛ⟨a, ha, op⟩ := e
     rw [ssat_exists_l I Z hF hH ha op hu, ssat_exists_l I Z hF hJ ha op du]
     rintro ⟨x, g, hx, hg, hxg⟩
     exact ⟨x, g, sub x hx, hg, (sat q).mp (ih q hq') hq g ((hE g).mpr (hg.function_l I fu hi hx)) hxg⟩
@@ -109,7 +110,7 @@ theoremₛ Ss1_formula_d.upward_l (Z) {ω a n F r c X A R d Y B S f}
     Satisfies_d I ω c a f → Satisfies_d I ω d a f := by
   letₛ E := ⟪ω ⟶ X⟫ using I
   letₛ D := ⟪ω ⟶ Y⟫ using I
-  obtain_dep ⟨T, U, hTU, hr⟩ := h.2
+  haveₛ⟨T, U, hTU, hr⟩ := h.2
   rw [satisfies_decode_l I Z.1 hX.1 h.1 hE, satisfies_decode_l I Z.1 hY.1 h.1 hD]
   balance [ss1_upward_l, ((hE f).mpr hf), h.1.2.1]
 

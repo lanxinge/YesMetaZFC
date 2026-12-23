@@ -42,9 +42,9 @@ theoremₛ Dj_stage_d.hulls_l {D X U} (hw : M.IsOmega ω) (st : Dj_stage_d D X U
     (sub) :
     Dj_hulls_d k ω D X U := by
   intro ρ rd p px fin op
-  obtain_dep ⟨a, oa, ly⟩ := st.level
+  haveₛ⟨a, oa, ly⟩ := st.level
   have tx := ja_value_trans_l K ly
-  obtain_dep ⟨T, b, R, H, seed, ob, ord, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly
+  haveₛ⟨T, b, R, H, seed, ob, ord, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly
     (tx ρ (tx D st.index ρ rd)) px
   exact ⟨H, ⟨b, R, T, ob, ord, seed, hull.1, hull.2.1, hull.run_l Z hw ob ord⟩,
     (fillₛ dj_hull_gen_l via [])⟩
@@ -64,9 +64,9 @@ theoremₛ Dj_hulls_d.gen_l {r p} :
   have read (rd : N.mem r D) (px : N.mem p X) (fin : Finite_d (kp_pair_l l) w p)
       (op : ∀ i, N.mem i p → N.IsOrdinal i) :
       Dj_gen1_d l w D X U r p ↔ Dj_gen1_d k w.val D.val X.val U.val r.val p.val := by
-    obtain_dep ⟨H, run, eq⟩ := seeds r rd p px fin op
-    obtain_dep ⟨a, R, T, oa, ord, seed, hull⟩ := run.read_l Z tr ne l hw
-    obtain_dep ⟨n, nw, f, inj⟩ := fin
+    haveₛ⟨H, run, eq⟩ := seeds r rd p px fin op
+    haveₛ⟨a, R, T, oa, ord, seed, hull⟩ := run.read_l Z tr ne l hw
+    haveₛ⟨n, nw, f, inj⟩ := fin
     have fin' : Finite_d I w.val p.val := ⟨n.val, nw, f.val, KP.kp_injection_image_l l k e ei full inj⟩
     have op' i (ip : M.mem i p.val) : M.IsOrdinal i := (rt_ordinal_iff_l tr ne k _).mp (op ⟨i, tr p.val p.property i ip⟩ ip)
     exact eq.trans ((show H = X ↔ H.val = X.val from ⟨congrArg e, fun eq => Subtype.ext eq⟩).trans

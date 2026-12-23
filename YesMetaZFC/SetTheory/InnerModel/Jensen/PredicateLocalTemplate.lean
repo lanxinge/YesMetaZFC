@@ -21,11 +21,11 @@ theoremₛ Rd_local_d.sigma_l (h : Rd_local_d W C) (ac : M.mem A C) (hs : Spred_
     {D}
     (read : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2, Formula.satisfies ρ φ ↔
       D (ρ.bound 0).val (ρ.bound 1).val) : ∃ F, M.mem F C ∧ Rw_rel_d D W F := by
-  obtain_dep ⟨q,dq,cq,sat⟩ := pr_trace_sigma_l I pr cl (m := 4) (Fin.cases 1 (fun _ => 0))
+  haveₛ⟨q,dq,cq,sat⟩ := pr_trace_sigma_l I pr cl (m := 4) (Fin.cases 1 (fun _ => 0))
     (.bound 2) (.bound 3) rfl rfl
   let ψ : Delta0BinarySchema 2 := { code := closedₛ[cq] q, delta0 := deltaₛ dq }
   let ρ := envₛ[W, A]
-  obtain_dep ⟨F,fc,rel⟩ := h.table_l k ψ ρ (by rowₛ [h.self_l k, h.subset_l k ac hs.2.1])
+  haveₛ⟨F,fc,rel⟩ := h.table_l k ψ ρ (by rowₛ [h.self_l k, h.subset_l k ac hs.2.1])
   refine ⟨F,fc,fun p => (rel p).trans (exists_congr fun x => and_congr_right fun xw =>
     exists_congr fun y => and_congr_right fun yw => and_congr_right fun _ => ?_)⟩
   let σ := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | x, y]
@@ -36,7 +36,7 @@ theoremₛ Rd_local_d.sigma_l (h : Rd_local_d W C) (ac : M.mem A C) (hs : Spred_
   obtain ⟨sound,complete⟩ := sat k hs h.trans σ
   refine Iff.trans ⟨sound η env,?_⟩ (read σ)
   intro yes
-  obtain_dep ⟨_,cover⟩ := complete yes
+  haveₛ⟨_,cover⟩ := complete yes
   exact cover η env fun z _ => z.property
 
 end YesMetaZFC.SetTheory.InnerModel

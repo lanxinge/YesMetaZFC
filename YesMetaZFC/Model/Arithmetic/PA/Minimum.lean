@@ -30,13 +30,13 @@ theoremₛ minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     apply hI
     · intro m hm hP
       have hm₀ := le_antisymm_m (PA.qf_models_m hPA) hm (zero_le_m (PA.qf_models_m hPA) m)
-      obtain_dep ⟨k, hk, _⟩ := h₁ m hP
+      haveₛ⟨k, hk, _⟩ := h₁ m hP
       apply not_lt_of_le_m (PA.qf_models_m hPA) (m := k) (n := m) ?_ hk
       rw [hm₀]
       balance [zero_le_m, PA.qf_models_m]
     · intro n hn m hm hP
       rcases le_cases_m (PA.qf_models_m hPA) hm with hm | hm
-      · obtain_dep ⟨k, hk, hP⟩ := h₁ m hP
+      · haveₛ⟨k, hk, hP⟩ := h₁ m hP
         have hk₁ : lt_l k (succ_l n) := hm ▸ hk
         balance [hn, Iff.mp, lt_succ_m, PA.qf_models_m]
       · balance [hn, Iff.mp, lt_succ_m, PA.qf_models_m]

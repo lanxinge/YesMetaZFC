@@ -32,26 +32,25 @@ theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω �
   refine ⟨hω, hωκ, regular, strong, fun L A X S rankL hA stationary => ?_⟩
   have unionX := stationary.union_l I hZF hω
   haveₛ hXL := ft_support_mem_l via [hZF]
-  obtain_dep ⟨ρ, W, hρ, rankW, subXW⟩ := (ZF.v_unfold_l I hZF rankL X).mp hXL
-  obtain_dep ⟨ν, hν, sizeW⟩ := fillₛ ZFC.inaccessible_level_small_l via []
-  obtain_dep ⟨μ, hμ, infiniteμ, sizeν, _⟩ := ZF.common_cardinal_l I hZF hκ hωκ hν hν
+  haveₛ⟨ρ, W, hρ, rankW, subXW⟩ := (ZF.v_unfold_l I hZF rankL X).mp hXL
+  haveₛ⟨ν, hν, sizeW⟩ := ZFC.inaccessible_level_small_l via []
+  haveₛ⟨μ, hμ, infiniteμ, sizeν, _⟩ := ZF.common_cardinal_l I hZF hκ hωκ hν hν
   obtainₛ i, hi := ⟪X ↪ W⟫ using I
   obtainₛ j from sizeW
   obtainₛ e, he := ⟪j ∘ i⟫ via hi, hj
   obtainₛ k from sizeν
   have sizeX := ZF.exists_compositionInjection hZF I he hk
-  obtain_dep ⟨T, space⟩ := ZF.fseq_space_exists_l I hZF hω L
+  haveₛ⟨T, space⟩ := ZF.fseq_space_exists_l I hZF hω L
   apply (fj_positive_test_l I hZF space ⟨ω, ZF.v_ordinal_mem_l I hZF rankL hωκ⟩).mpr
   intro F fn
   -- 四个固定参数真实进入环境及初始壳；支撑迹由原平稳条件提供。
-  obtain_dep ⟨χ, H, B, hχ, hωχ, hH, subBH, sizeB, hκB, hUB, hWB, hFB, hLH⟩ :=
-    fj_environment_l hZFC hω κ U W F L
+  haveₛ⟨χ, H, B, hχ, hωχ, hH, subBH, sizeB, hκB, hUB, hWB, hFB, hLH⟩ := fj_environment_l hZFC hω κ U W F L
   have transH := ZF.h_transitive_l I hZF hH
   have subXL := (v_transitive_l I rankL) X hXL
   have subXH : M.MemberSubset X H := fun x hx => transH L hLH x (subXL x hx)
-  obtain_dep ⟨c, R, mdl, member⟩ := smdl_membership_l I hZF ⟨κ, subBH κ hκB⟩
+  haveₛ⟨c, R, mdl, member⟩ := smdl_membership_l I hZF ⟨κ, subBH κ hκB⟩
   have model : Smem_d I c H R := ⟨mdl, member⟩
-  obtain_dep ⟨X₀, d₀, S₀, sub₀, elem₀, subB₀, size₀, a, ha, cap₀⟩ :=
+  haveₛ⟨X₀, d₀, S₀, sub₀, elem₀, subB₀, size₀, a, ha, cap₀⟩ :=
     mh_stationary_initial_l I hZFC hω infiniteμ model.1 subBH sizeB subXH (fun a ha => by
       letₛ f := ⟪a ↪ X⟫ using I via (stationary.2.1 a ha)
       obtainₛ g from sizeX
@@ -59,8 +58,8 @@ theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω �
   have base : Mc_hull_d I ω κ c H R W X₀ X₀ :=
     ⟨fun _ h => h, d₀, S₀, μ, sub₀, elem₀, hμ, size₀, fun _ => Iff.rfl⟩
   -- 每个后继实际增加一个序数，极限取并；大小结论来自链的严格递增选择图。
-  obtain_dep ⟨_, _, N, d, Q, _, subN, elemN, sub₀N, low, q, capκ, sizeq⟩ :=
-    (fillₛ mc_chain_exists_l via [subB₀ κ hκB, subB₀ U hUB, subB₀ W hWB])
+  haveₛ⟨_, _, N, d, Q, _, subN, elemN, sub₀N, low, q, capκ, sizeq⟩ :=
+    mc_chain_exists_l via [subB₀ κ hκB, subB₀ U hUB, subB₀ W hWB]
   obtainₛ Z, capZ := ⟪z ∈ N | z ∈ L⟫
   have subZ : M.MemberSubset Z L := fun x hx => ((capZ x).mp hx).2
   have trace : Sp_inter_d X Z a := by
@@ -83,7 +82,7 @@ theoremₛ nm_fully_jonsson_l {ω κ U} (hω : M.IsOmega ω) (hωκ : M.mem ω �
 /-- 原始可测性定义的直接实例；内部 ω 由其最小性唯一对齐。 -/
 theoremₛ measurable_fully_jonsson_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretation M} {ω κ : M.Domain}
     (hω) (measurable : Measurable_d J κ) : FullyJonsson_d I ω κ := by
-  obtain_dep ⟨card, ω', U, hω', above, hU, nonprincipal, complete⟩ := measurable
+  haveₛ⟨card, ω', U, hω', above, hU, nonprincipal, complete⟩ := measurable
   have eq : ω' = ω := hω'.eq_l hZF.1 hω
   subst ω'
   balance [nm_fully_jonsson_l, card.1]
@@ -122,9 +121,8 @@ theoremₛ measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J 
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem C U ∧
       (∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α) ∧
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
-  obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ :=
-    measurable_normal_l J (ZFC.models_zfdc_l hZFC) measurable
-  obtain_dep ⟨card, ω', _, hω', above, _, _, _⟩ := measurable
+  haveₛ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l J (ZFC.models_zfdc_l hZFC) measurable
+  haveₛ⟨card, ω', _, hω', above, _, _, _⟩ := measurable
   have eq : ω' = ω := hω'.eq_l Z.1 hω
   subst ω'
   balance via [(fillₛ nm_fully_jonsson_reflect_l via [card.1])]

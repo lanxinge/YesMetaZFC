@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.SetTheory.LargeCardinal.Types.OneStepDropImage
 import YesMetaZFC.SetTheory.LargeCardinal.Types.PoolRead
 import YesMetaZFC.Model.SetTheory.Types.SubtypeReflect
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对类型像证书的实际读取
 
@@ -42,7 +43,7 @@ theoremₛ ti_image_read_l (owner : Ep_source_d I ω μ K₀ Z R₀)
   have entry (a b f : Term s) (h : Formula.satisfies ρ (rd_entry0_m a b f)) : Rd_entry_d (v a) (v b) (v f) := by
     transferₛ from h via fs.transitive
   simp only [ti_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain_dep ⟨rank, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
+  haveₛ⟨rank, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
   have rank := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp rank
   have mx := smem c X R mx
   have my := smem d Y T my
@@ -52,7 +53,7 @@ theoremₛ ti_image_read_l (owner : Ep_source_d I ω μ K₀ Z R₀)
   have quality : Formula.satisfies (image_env_l (N := M) Subtype.val ρ) (ex_quality_m o κ L X F) := by
     transferₛ from quality via fs.transitive
   simp only [ex_quality_m, Formula.satisfies_conj_iff] at quality
-  obtain_dep ⟨loc, card, strong⟩ := quality
+  haveₛ⟨loc, card, strong⟩ := quality
   have loc := (ex_local_sat_l I (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val] using trans)
     (by simpa only [@eval_image_env_l N M Subtype.val] using (show ∃ a, Smem_d I a (v X) (v R) from ⟨_, mx⟩))).mp loc
@@ -61,7 +62,7 @@ theoremₛ ti_image_read_l (owner : Ep_source_d I ω μ K₀ Z R₀)
   simp only [@eval_image_env_l N M Subtype.val, hw] at loc card
   have ord := (loc.ordinals_l (ZF.modelsKP hZF) trans ⟨_, mx⟩).1
   have localCopy := loc
-  obtain_dep ⟨hωX, hκX, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
+  haveₛ⟨hωX, hκX, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have below : M.MemberSubset ω (v κ) := ord.transitive ω pre.1.2.2.1
   obtain ⟨K₁, source⟩ := owner.rank_l hZF hXZ full hδ regular hωX mx hκX ord below
@@ -103,8 +104,7 @@ theoremₛ ti_woodin_regular_l (hKP : M.Models KP) {w η C}
     M.IsRegularCardinal (kp_pair_l hKP) (δ.eval ρ).val := by
   let J := rt_pair_l fs.transitive nc hKP.1 fs.pair
   have ext := rt_model_ext_l hKP.1 fs.transitive nc
-  obtain_dep ⟨a, _, _, below, regular, strong, _⟩ :=
-    (woodin_sat_l J ext ρ δ).mp valid
+  haveₛ⟨a, _, _, below, regular, strong, _⟩ := (woodin_sat_l J ext ρ δ).mp valid
   let θ := envₛ[δ.eval ρ, a]
   have card : Formula.satisfies θ (sc_inaccessible_m (.bound 1) .newest) := by
     simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -142,10 +142,10 @@ theoremₛ ti_image_absolute_l {ω η C}
   have entry (a b f : Term s) (h : Formula.satisfies ρ (rd_entry0_m a b f)) : Rd_entry_d (v a) (v b) (v f) := by
     transferₛ from h via fs.transitive
   simp only [ti_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain_dep ⟨relative, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
+  haveₛ⟨relative, _, hLδ, hκL, hτL, quality, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := valid
   have relative := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ δ X).mp relative
   have hδη := ZF.v_ordinal_height_l hZF rankC regular.isCardinal.1 (δ.eval ρ).property
-  obtain_dep ⟨A, rankA⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
+  haveₛ⟨A, rankA⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
   haveₛ hAC := ZF.v_mem_l via [hZF]
   have eq := vr_agree_l hZF fs.transitive (X.eval ρ).property rankA (fs.transitive A hAC) relative
   have rank : V_d I (v δ) (v X) := by
@@ -158,7 +158,7 @@ theoremₛ ti_image_absolute_l {ω η C}
   have quality : Formula.satisfies (image_env_l (N := M) Subtype.val ρ) (ex_quality_m o κ L X F) := by
     transferₛ from quality via fs.transitive
   simp only [ex_quality_m, Formula.satisfies_conj_iff] at quality
-  obtain_dep ⟨loc, card, strong⟩ := quality
+  haveₛ⟨loc, card, strong⟩ := quality
   have loc := (ex_local_sat_l I (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val] using trans)
     (by simpa only [@eval_image_env_l N M Subtype.val] using (show ∃ a, Smem_d I a (v X) (v R) from ⟨_, mx⟩))).mp loc
@@ -167,7 +167,7 @@ theoremₛ ti_image_absolute_l {ω η C}
   simp only [@eval_image_env_l N M Subtype.val, hw] at loc card
   have ord := (loc.ordinals_l (ZF.modelsKP hZF) trans ⟨_, mx⟩).1
   have localCopy := loc
-  obtain_dep ⟨hωX, _, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
+  haveₛ⟨hωX, _, _, _, pre⟩ := (it_local_mem_l I ⟨_, mx⟩).mp localCopy
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have below : M.MemberSubset ω (v κ) := ord.transitive ω pre.1.2.2.1
   obtain ⟨K₁, seq⟩ := ZF.fseq_space_exists_l I hZF hω (v κ)
@@ -215,18 +215,18 @@ theoremₛ tc_image_absolute_l {ω η C}
       (tc_image_m o κ δ n U D u τ m w b z χ σ) := by
   simp only [tc_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at valid
-  obtain_dep ⟨X, K', R, L, F, c, d, Y, T, j, κ', U', D', u', core, high, pool, subtype⟩ := valid
+  haveₛ⟨X, K', R, L, F, c, d, Y, T, j, κ', U', D', u', core, high, pool, subtype⟩ := valid
   let ε := ρ.push X |>.push K' |>.push R |>.push L |>.push F |>.push c |>.push d |>.push Y
     |>.push T |>.push j |>.push κ' |>.push U' |>.push D' |>.push u'
   let a (t : Term s) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
   let t (i : Fin 14) : Term (s + 14) := .bound ⟨i.val, by omega⟩
-  obtain_dep ⟨rank, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩ :=
+  haveₛ⟨rank, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, ultra, crit, bound, limit, hU, hD, hu⟩ :=
     ti_image_absolute_l hZFC hω rankC fs nc ε (a o) (a κ) (a δ) (a τ) (a U) (a D) (a u)
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using regular) core
   simp only [ε, a, Definitional.Term.eval_weaken] at rank source hLδ hκL hτL loc card strong mx my ultra crit bound limit hU hD hu
-  obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
+  haveₛ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ε (a o) (a n) (t 2) (t 1)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)).mp pool
   simp only [ε, a, Definitional.Term.eval_weaken] at names seq product

@@ -63,11 +63,11 @@ theoremₛ smdl_function_family_l {c X R D t} (model : Smdl_d I c X R) (ext : Wc
       exact_pack ⟨B.val, B.property, f.val, f.property, (fn B f).mpr hfn,
         fun s _ x hx y hy hsx => (h s ⟨x, hx⟩ ⟨y, hy⟩ hsx).trans (value B f s ⟨x, hx⟩ ⟨y, hy⟩).symm⟩
   obtainₛ A, space := ⟪D ⟶ X⟫ using I
-  obtain_dep ⟨G, gs⟩ := ZF.separation_exists_d hZF ψ ρ A
+  haveₛ⟨G, gs⟩ := ZF.separation_exists_d hZF ψ ρ A
   have spec g := (gs g).trans (and_congr ((space g).trans
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) (sat g))
   refine ⟨G, spec, fun B f hfn => ?_⟩
-  obtain_dep ⟨g, fg, eval⟩ := fillₛ smdl_function_l via [en]
+  haveₛ⟨g, fg, eval⟩ := smdl_function_l via [en]
   balance via []
 
 end YesMetaZFC.SetTheory.Internal

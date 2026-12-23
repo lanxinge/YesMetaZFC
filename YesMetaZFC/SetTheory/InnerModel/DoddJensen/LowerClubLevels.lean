@@ -27,7 +27,7 @@ theoremₛ dj_lower_club_levels_l (Z : M.Models ZF) {κ F V}
   letₛ I := ⟪a ∈ J | ∃ x, Dj_club_wit_d(κ, F, x, a)⟫
   refine ⟨I, fun a ha => ((hI a).mp ha).2, ?_⟩
   intro x hx hx'
-  obtain_dep ⟨a, ha, read⟩ := hJ x ((hA x).mpr ⟨hx, hx'⟩)
+  haveₛ⟨a, ha, read⟩ := hJ x ((hA x).mpr ⟨hx, hx'⟩)
   have wit := (sat x a).mp read
   balance via []
 

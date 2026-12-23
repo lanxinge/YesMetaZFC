@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTerm
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界项求值的证书与单值性
 
@@ -62,7 +63,7 @@ variable {k : M.Models KP}
 
 theoremₛ Ra_line_d.mono_l (r : Ra_line_d κ J p Q h X F n c x) (fg : M.MemberSubset F G) :
     Ra_line_d κ J p Q h X G n c x := by
-  obtain_dep ⟨t, tk, a, ak, tag, val⟩ := r
+  haveₛ⟨t, tk, a, ak, tag, val⟩ := r
   refine ⟨t, tk, a, ak, tag, val.imp_right (Or.imp_right ?_)⟩
   rintro ⟨e, q, qk, i, ik, j, jk, l, lk, pack, u, ux, v, vx, w, wx, ru, rv, rw, op⟩
   balance [ru.mono_l, rv.mono_l, rw.mono_l]
@@ -73,8 +74,8 @@ private set_predicate Ra_sheet_same_d / ra_sheet_same_m (F G n) in M :=
 theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
     (fn : M.IsSetFunction (kp_pair_l k) J)
     (s : Ra_term_d κ J p Q h X c x) (t : Ra_term_d κ J p Q h X c y) : x = y := by
-  obtain_dep ⟨_, F, _, n, _, left, nx⟩ := s
-  obtain_dep ⟨_, G, _, m, _, right, my⟩ := t
+  haveₛ⟨_, F, _, n, _, left, nx⟩ := s
+  haveₛ⟨_, G, _, m, _, right, my⟩ := t
   let ρ := envₛ[F, G]
   let φ : UnarySchema 2 := {code := closedₛ set! (n F G) ⟪⌜ra_sheet_same_m⌝ₚ(F, G, n)⟫}
   have sat a : φ.denote ρ a ↔ Ra_sheet_same_d F G a := readₛ ra_sheet_same_sat_l Z.1 ..
@@ -83,11 +84,11 @@ theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
   apply (sat b).mpr
   intro i u v a bu av
   have child {j r s} (jr : Pc_read_d F b j r) (js : Pc_read_d G a j s) : r = s := by
-    obtain_dep ⟨l, lb, lr⟩ := jr
-    obtain_dep ⟨q, _, qs⟩ := js
+    haveₛ⟨l, lb, lr⟩ := jr
+    haveₛ⟨q, _, qs⟩ := js
     exact (sat l).mp (ih l lb) j r s q lr qs
-  obtain_dep ⟨r, _, d, _, tag, law⟩ := (left.at_l bu).2.2.2.2
-  obtain_dep ⟨r', _, d', _, tag', law'⟩ := (right.at_l av).2.2.2.2
+  haveₛ⟨r, _, d, _, tag, law⟩ := (left.at_l bu).2.2.2.2
+  haveₛ⟨r', _, d', _, tag', law'⟩ := (right.at_l av).2.2.2.2
   obtain ⟨rfl, rfl⟩ := pair.label_inj_l tag tag'
   rcases law with ⟨hn, e⟩ | ⟨hn, e⟩ | ⟨hn, e⟩ <;>
     rcases law' with ⟨hm, f⟩ | ⟨hm, f⟩ | ⟨hm, f⟩ <;>
@@ -98,8 +99,8 @@ theoremₛ Ra_term_d.unique_l (Z : M.Models ZF) (pair : Ra_pairing_d k κ Q h)
     · exact (Nat.zero_ne_one (num_injective_l k e f)).elim
     · exact (Nat.zero_ne_one (num_injective_l k f e)).elim
     · balance [ex.trans]
-  obtain_dep ⟨_, _, _, _, _, _, _, _, code, _, _, _, _, _, _, x₁, y₁, z₁, op⟩ := e
-  obtain_dep ⟨_, _, _, _, _, _, _, _, code', _, _, _, _, _, _, x₂, y₂, z₂, op'⟩ := f
+  haveₛ⟨_, _, _, _, _, _, _, _, code, _, _, _, _, _, _, x₁, y₁, z₁, op⟩ := e
+  haveₛ⟨_, _, _, _, _, _, _, _, code', _, _, _, _, _, _, x₂, y₂, z₂, op'⟩ := f
   obtain ⟨rfl, rfl, rfl, rfl⟩ := pair.pack_inj_l code code'
   obtain rfl := child x₁ x₂
   obtain rfl := child y₁ y₂

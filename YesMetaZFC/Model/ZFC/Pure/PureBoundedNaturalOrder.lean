@@ -27,13 +27,13 @@ theoremₛ greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound}
   obtain ⟨uppers,hUppers⟩ := PureSeparation.exists_subset hℳ upperCondition (.cons subset .nil) (omega hℳ)
   have hU (candidate : Carrier ℳ) : membership ℳ candidate uppers ↔ membership ℳ candidate (omega hℳ) ∧
       ∀ input, membership ℳ input subset → membership ℳ input candidate := hUppers candidate
-  obtain_dep ⟨least,hLeast,hMinimal⟩ := (omega_project hℳ).membershipWellOrder (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) |>.least
+  haveₛ⟨least,hLeast,hMinimal⟩ := (omega_project hℳ).membershipWellOrder (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) |>.least
     uppers (fun input hInput => ((hU input).mp hInput).1) ⟨bound,(hU bound).mpr ⟨hBound,hSubset⟩⟩
   have hLeastData := (hU least).mp hLeast
   have hLeastNonempty : ∃ input, membership ℳ input least := by
     obtain ⟨input,hInput⟩ := hNonempty
     exact ⟨input,hLeastData.2 input hInput⟩
-  obtain_dep ⟨previous,hPrevious,hSuccessor⟩ := (omega_project hℳ).exists_predecessor_of_mem_of_nonempty
+  haveₛ⟨previous,hPrevious,hSuccessor⟩ := (omega_project hℳ).exists_predecessor_of_mem_of_nonempty
     (project_modelsZF hℳ) hLeastData.1 hLeastNonempty
   have hEqual := _root_.YesMetaZFC.SetTheory.Structure.SuccessorOf.eq (project_models hℳ).1 hSuccessor (succ_project hℳ previous)
   have hPreviousLeast : membership ℳ previous least := hEqual.symm ▸ (succ_spec hℳ previous previous).mpr (Or.inr rfl)
@@ -55,7 +55,7 @@ theoremₛ greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound}
       by_cases hIn : membership ℳ input previous
       · exact hIn
       · exact False.elim (h ⟨input,hInput,hIn⟩)
-  obtain_dep ⟨witness,hWitness,hNotPrevious⟩ := hWitness
+  haveₛ⟨witness,hWitness,hNotPrevious⟩ := hWitness
   have hWitnessSucc : membership ℳ witness (succ hℳ previous) := hEqual ▸ hLeastData.2 witness hWitness
   have hWitnessEqual : witness = previous := ((succ_spec hℳ previous witness).mp hWitnessSucc).resolve_left hNotPrevious
   refine ⟨previous,hWitnessEqual ▸ hWitness,?_⟩
@@ -66,7 +66,7 @@ theoremₛ greatest_of_bounded (hℳ : Theory.Models ℳ theory) {subset bound}
 theoremₛ least_on_subset (hℳ) {carrier}
     (hSubset : ∀ input, membership ℳ input carrier → membership ℳ input (omega hℳ)) : Extremes (epsilon hℳ carrier) carrier false := by
   intro subset hSubsetCarrier hNonempty
-  obtain_dep ⟨least,hLeast,hMinimal⟩ := (omega_project hℳ).membershipWellOrder (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) |>.least
+  haveₛ⟨least,hLeast,hMinimal⟩ := (omega_project hℳ).membershipWellOrder (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) |>.least
     subset (fun input hInput => hSubset input (hSubsetCarrier input hInput)) hNonempty
   refine ⟨least,hLeast,fun input hInput hNe => ?_⟩
   apply (epsilon_correct hℳ carrier least input).mpr
@@ -82,7 +82,7 @@ theoremₛ natural_order (hℳ) {carrier bound}
   have hOmegaSubset := fun input hInput => (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) bound hBound input (hSubset input hInput)
   refine ⟨epsilon_linear hℳ ((omega_project hℳ).isOrdinal (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ))) hOmegaSubset,?_,least_on_subset hℳ hOmegaSubset⟩
   intro subset hSubsetCarrier hNonempty
-  obtain_dep ⟨greatest,hGreatest,hMaximal⟩ := greatest_of_bounded hℳ hBound
+  haveₛ⟨greatest,hGreatest,hMaximal⟩ := greatest_of_bounded hℳ hBound
     (fun input hInput => hSubset input (hSubsetCarrier input hInput)) hNonempty
   exact ⟨greatest,hGreatest,fun input hInput hNe => (epsilon_correct hℳ carrier input greatest).mpr
     ⟨hSubsetCarrier input hInput,by balance [hSubsetCarrier] ,by balance [hMaximal]⟩⟩

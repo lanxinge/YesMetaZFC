@@ -26,7 +26,7 @@ theoremₛ Tg_iteration_d.archive_low_l
     Zc_model_d I ω row.c row.X row.R ∧ Zc_model_d I ω (v 15) (v 0) (v 1) ∧
       Rd_entry_d row.w (v 2) j ∧
       ∀ g x y, M.mem g Bγ → Rd_entry_d x y j → Rd_entry_d g y (v 16) → Rd_entry_d g x row.p := by
-  obtain_dep ⟨old,pack,mx,saved,numbers,basis,_,_,_,_,_,_,view⟩ := state.request.views m r entry
+  haveₛ⟨old,pack,mx,saved,numbers,basis,_,_,_,_,_,_,view⟩ := state.request.views m r entry
   have eq := Tg_archive_row_d.eq_l (rt_tuple_inj_l pack tuple)
   subst old
   have links := state.request.links m r row entry tuple
@@ -38,8 +38,8 @@ theoremₛ Tg_iteration_d.archive_low_l
   have hx := ZFC.models_zf_l (source.native_l I hZF state.tree.omega)
   let N := smdl_structure_l I (R := row.R) mx.2.1
   obtain ⟨z₀,numbers⟩ := numbers
-  obtain_dep ⟨w,code,lower,_⟩ := view
-  obtain_dep ⟨_,α,B,z,t,height,layer,rank,limit,omega,fixed⟩ := basis
+  haveₛ⟨w,code,lower,_⟩ := view
+  haveₛ⟨_,α,B,z,t,height,layer,rank,limit,omega,fixed⟩ := basis
   let αn : N.Domain := ⟨α,height.member⟩
   let Bn : N.Domain := ⟨B,layer.member⟩
   let Ln : N.Domain := ⟨row.L,common.common.left_rank.1⟩
@@ -50,15 +50,15 @@ theoremₛ Tg_iteration_d.archive_low_l
     ((rr_truth_native_l I mx.2.1 (Formula.isLimitOrdinal .newest) (by closedₛ)
       (fun _ : Fin 1 => αn)).mp limit)
   -- 原回答中保存的域属于共同秩段，且其原生极限高度至少为 γ。
-  obtain_dep ⟨nc,ρ,pack,round,_,member,_,_,_⟩ := saved.read_l I hZF.1
+  haveₛ⟨nc,ρ,pack,round,_,member,_,_,_⟩ := saved.read_l I hZF.1
   have same : w 15 = (ρ.bound 15).val.val := congrFun (code.inj_l I hZF.1 pack) 17
   have lower : It_lower_d I γ row.X row.R (ρ.bound 15).val.val := same ▸ lower
-  obtain_dep ⟨α',z',height',below⟩ := lower
+  haveₛ⟨α',z',height',below⟩ := lower
   have eq := (fillₛ height'.unique_l .. height saved.ext).1
   subst α'
   have answer := ((tg_round0_sat_l _).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at answer
-  obtain_dep ⟨_,_,_,_,_,_,language,_⟩ := answer
+  haveₛ⟨_,_,_,_,_,_,language,_⟩ := answer
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
   have fs := saved.context.finite_l mx.2.1 hx.1
   have limit' := (rt_limit_l fs.transitive nc (ZF.modelsKP hx) (ρ.bound 15)).mp
@@ -69,7 +69,7 @@ theoremₛ Tg_iteration_d.archive_low_l
   have inside : N.mem Bn Un := (KP.v_compare_l (ZF.modelsKP hx) rankB rankU
     ((v_ordinal_l (kp_pair_l (ZF.modelsKP hx)) rankU).transitive αn bound)).2 bound
   -- 同一背景基底沿共同图交换；无需假定任一原对象码字面固定。
-  obtain_dep ⟨_,_,_,t',_,layer',_,fixed'⟩ := state.basis.anchor_l I
+  haveₛ⟨_,_,_,t',_,layer',_,fixed'⟩ := state.basis.anchor_l I
   have graph := (common.common.layer_image_l (ZF.modelsKP hZF) mx.2.1 target.ext
     layer layer' (v_transitive_l (kp_pair_l (ZF.modelsKP hx)) rankU) inside).2
   have omegaU : N.mem ⟨row.w,numbers.member⟩ Un :=
@@ -110,7 +110,7 @@ theoremₛ Tg_iteration_d.archive_transport_l
     (point : Rd_entry_d i n z) (value : Rf_val_d I row.X row.R n x q) :
     ∃ n' x', Rd_entry_d i n' (v 3) ∧ Rd_entry_d n n' j ∧ Rd_entry_d x x' j ∧
       Rf_val_d I (v 0) (v 1) n' x' s := by
-  obtain_dep ⟨source,target,omega,_⟩ := fillₛ state.archive_low_l via []
+  haveₛ⟨source,target,omega,_⟩ := state.archive_low_l via []
   have hX := ZF.modelsKP (ZFC.models_zf_l (source.native_l I hZF state.tree.omega))
   let N := smdl_structure_l I (R := row.R) source.model.2.1
   let P := smdl_structure_l I (R := v 1) target.model.2.1
@@ -128,8 +128,8 @@ theoremₛ Tg_iteration_d.archive_transport_l
   have pick (a : N.Domain) (ha : N.mem a U) : ∃ b : P.Domain, Rd_entry_d a.val b.val j := by
     chaseₛ [common.common.injection, ((common.common.carrier a.val).mpr ⟨a.property,ha⟩)] at a.val as ⟨b,hb,image⟩
     exact ⟨⟨b,hb⟩,image⟩
-  obtain_dep ⟨ni',in'⟩ := pick ni bounds.1
-  obtain_dep ⟨xi',ix'⟩ := pick xi bounds.2
+  haveₛ⟨ni',in'⟩ := pick ni bounds.1
+  haveₛ⟨xi',ix'⟩ := pick xi bounds.2
   let sn' : P.Domain := ⟨s,by chaseₛ [common.common.injection.1]⟩
   have move := rr_graph_delta_l I source.model.2.1 target.model.2.1
     ⟨q,by chaseₛ [common.common.injection.1]⟩

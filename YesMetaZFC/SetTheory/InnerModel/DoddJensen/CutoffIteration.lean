@@ -33,10 +33,10 @@ theoremₛ Dj_break_d.cutoff_iterate_l {d} {a X Q i δ H P}
   · have yx := ja_value_mem_l K lt cut.layer br.level
     have init := dj_initial_of_cut_l Z cut.limit.1 br.ordinal (br.ordinal.transitive b lt)
       cut.layer br.level cut.trace br.cut
-    obtain_dep ⟨α, L, Q', G, D', F, c, R, si, hist, last⟩ := move
+    haveₛ⟨α, L, Q', G, D', F, c, R, si, hist, last⟩ := move
     have o := ((dj_history0_iff_l k).mp hist).diagram.order.ordinal
-    obtain_dep ⟨l₀, q₀, g₀, k₀, v₀, h₀⟩ := cut.iterable α o
-    obtain_dep ⟨r, T, N, e, S, end'⟩ := ((dj_history0_iff_l k).mp h₀).at_l si.predecessor_mem
+    haveₛ⟨l₀, q₀, g₀, k₀, v₀, h₀⟩ := cut.iterable α o
+    haveₛ⟨r, T, N, e, S, end'⟩ := ((dj_history0_iff_l k).mp h₀).at_l si.predecessor_mem
     have left : Dj_iterate_d k d.val Y V i r T N := ⟨α, l₀, q₀, g₀, k₀, v₀, e, S, si, h₀, end'⟩
     have right : Dj_iterate_d k d.val X V i δ H P := ⟨α, L, Q', G, D', F, c, R, si, hist, last⟩
     obtain ⟨rfl, rfl, th, closed⟩ := left.closed_l Z init yx (fillₛ br.closed_l via []) right

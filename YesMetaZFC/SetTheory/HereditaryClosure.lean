@@ -19,18 +19,18 @@ theoremₛ h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmeg
   have total x : ∃ T, Tc_d (M := M) x T := (ZF.tc_exists_l I hZF x).elim fun T hT => ⟨T, hT⟩
   obtainₛ (via [tc_unique_l hZF.1]) C, hC, F, hF, hf := ⟪x ∈ A ↦ T | tc_sat_l(x, T)⟫ using I
   have hCμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) ha hF (fun T hT => by
-    obtain_dep ⟨x, hx, ht⟩ := (hC T).mp hT
+    haveₛ⟨x, hx, ht⟩ := (hC T).mp hT
     balance via [])
   letₛ U := ⟪⋃C⟫
   have hCt T (hT : M.mem T C) : M.TransitiveSet T := by
     balance via [(hC T).mp hT]
   have hUt : M.TransitiveSet U := by
     intro x hx y hy
-    obtain_dep ⟨T, hTC, hxT⟩ := (hU x).mp hx
+    haveₛ⟨T, hTC, hxT⟩ := (hU x).mp hx
     exact (hU y).mpr ⟨T, hTC, by balance [hCt]⟩
-  obtain_dep ⟨ν, hν, hu⟩ := small_union_l I hZFC hω hχ hωχ hμ hCμ hU (fun T hTC => by
-    obtain_dep ⟨x, hxA, hxT⟩ := (hC T).mp hTC
-    obtain_dep ⟨S, ν, hS, hν, hs⟩ := (hH x).mp (hA x hxA)
+  haveₛ⟨ν, hν, hu⟩ := small_union_l I hZFC hω hχ hωχ hμ hCμ hU (fun T hTC => by
+    haveₛ⟨x, hxA, hxT⟩ := (hC T).mp hTC
+    haveₛ⟨S, ν, hS, hν, hs⟩ := (hH x).mp (hA x hxA)
     chaseₛ)
   apply (hH A).mpr
   refine_balance [ZF.hmem_of_subset_l, hχ.isLimitOrdinal]

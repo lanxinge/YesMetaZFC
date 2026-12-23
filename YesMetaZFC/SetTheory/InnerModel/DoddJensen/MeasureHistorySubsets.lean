@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryCritical
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度迭代的低部子集保持
 
@@ -22,10 +23,10 @@ theoremₛ Dj_history_d.delta_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let Kp := ZF.models_kpi_l Z
-  obtain_dep ⟨st, P, src⟩ := h.stages i a A N c R si
-  obtain_dep ⟨en, T, dst⟩ := h.stages j b B W d S sj
-  obtain_dep ⟨_, _, hA⟩ := st.level
-  obtain_dep ⟨_, _, hB⟩ := en.level
+  haveₛ⟨st, P, src⟩ := h.stages i a A N c R si
+  haveₛ⟨en, T, dst⟩ := h.stages j b B W d S sj
+  haveₛ⟨_, _, hA⟩ := st.level
+  haveₛ⟨_, _, hB⟩ := en.level
   have move := (h.elementary_l Z).arrows i j f c A P R d B T S ij si.2.2.1 sj.2.2.1 src.2 dst.2
   balance [spred_s1_delta_l, ja_value_trans_l, src.2, dst.2]
 
@@ -55,7 +56,7 @@ private theoremₛ Dj_history_d.critical_subset_l (Z)
     (le : i = j ∨ M.mem i j) (ia : Rd_entry_d i a K) (jb : Rd_entry_d j b K) : M.MemberSubset a b := by
   rcases le with rfl | ij
   · balance [h.index_function.2]
-  · obtain_dep ⟨Y, W, d, S, sj⟩ := h.at_index_l jb
+  · haveₛ⟨Y, W, d, S, sj⟩ := h.at_index_l jb
     exact (h.stages j b Y W d S sj).1.ordinal.transitive a (h.index_lt_l Z ij ia jb)
 
 variable (e : Extensional M) in
@@ -90,35 +91,35 @@ theoremₛ Dj_history_d.subsets_l (Z)
       have hi := oα.transitive j hj i ij
       rcases (oα.mem hj).classify Z.1 with zero | ⟨l, _, jl⟩ | lim
       · exact (zero i ij).elim
-      · obtain_dep ⟨g, T, E, l₀, F, sl⟩ := h.at_l (oα.transitive j hj l jl.predecessor_mem)
-        obtain_dep ⟨e, _, next⟩ := fillₛ h.successor via []
+      · haveₛ⟨g, T, E, l₀, F, sl⟩ := h.at_l (oα.transitive j hj l jl.predecessor_mem)
+        haveₛ⟨e, _, next⟩ := h.successor via []
         have il := ((jl i).mp ij).elim Or.inr (fun eq => .inl (Z.1.eq_of_same_members i l eq))
         have inc := h.critical_subset_l Z il si.1 sl.1
         exact (old l jl.predecessor_mem i a A N c R g T E l₀ F il si sl C sub).trans
           (next.subsets_l Z (h.stages l g T E l₀ F sl).1 (fun x hx => inc x (sub x hx)))
       · constructor
         · intro hC
-          obtain_dep ⟨t, ht, it⟩ := lim.2.2 i ij
-          obtain_dep ⟨g, T, E, t₀, F, st⟩ := h.at_l (oα.transitive j hj t ht)
-          obtain_dep ⟨f, tj⟩ := h.map_l (oα.transitive j hj t ht) hj (.inr ht)
+          haveₛ⟨t, ht, it⟩ := lim.2.2 i ij
+          haveₛ⟨g, T, E, t₀, F, st⟩ := h.at_l (oα.transitive j hj t ht)
+          haveₛ⟨f, tj⟩ := h.map_l (oα.transitive j hj t ht) hj (.inr ht)
           have hCt := (old t ht i a A N c R g T E t₀ F (.inr it) si st C sub).mp hC
           exact (h.arrow_function_l tj st sj).output_mem_of_pairMember
             (h.fixed_subset_l Z tj st sj (h.index_lt_l Z it si.1 st.1) hCt sub)
         · intro hC
-          obtain_dep ⟨l, q, g, a', u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
-          obtain_dep ⟨f, fi⟩ := h.map_l hi hj (.inr ij)
-          obtain_dep ⟨_, T, src⟩ := h.stages i a A N c R si
+          haveₛ⟨l, q, g, a', u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
+          haveₛ⟨f, fi⟩ := h.map_l hi hj (.inr ij)
+          haveₛ⟨_, T, src⟩ := h.stages i a A N c R si
           let s : Dj_lim_node_m I q P := ⟨i, c, A, T, R, f,
             (pref.2.2.1.2 i c).mpr ⟨ij, si.2.2.1⟩, (legs i f).mpr ⟨ij, fi⟩, src.2⟩
-          obtain_dep ⟨t, e, C', ie, _, _, cc⟩ := access.lift s C hC
+          haveₛ⟨t, e, C', ie, _, _, cc⟩ := access.lift s C hC
           have ⟨ht, tj⟩ := (legs t.index t.map).mp t.map_in
           have ie' := ((pref.map_l k h.diagram.map_domain).mp ie).2.2
           have it := h.diagram.order.forward i t.index (h.diagram.map_bound_l ie')
-          obtain_dep ⟨g', E, _, st, stage, _⟩ := h.measured_l ((pref.2.2.1.2 _ _).mp t.code_in).2 t.stage.1
+          haveₛ⟨g', E, _, st, stage, _⟩ := h.measured_l ((pref.2.2.1.2 _ _).mp t.code_in).2 t.stage.1
           have inc := h.critical_subset_l Z it si.1 st.1
           have fn := (access.inject t).1
           have hC' := fn.input_mem_of_pairMember cc
-          obtain_dep ⟨_, _, hT⟩ := stage.level
+          haveₛ⟨_, _, hT⟩ := stage.level
           have tr := ja_value_trans_l Kp hT
           have eq : C' = C := k.1.eq_of_same_members C' C fun x => by
             constructor

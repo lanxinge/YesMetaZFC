@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.WitnessSeed
 import YesMetaZFC.SetTheory.Pmax.Parameter.BoundedMatrix
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCSourceFormula
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一 Pmax 准备扩张中的带参数见证 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -110,11 +111,11 @@ theoremₛ co_witness_move_l (Z₀ : M.Models ZF) {ω X c R Y d S f κ j J A x k
     (aa : Rd_entry_d A B f) (xx : Rd_entry_d x y f)
     {ψ} (proof : Co_witness_in_d (ZF.modelsKP Z₀) ψ X κ j J A x) :
     Co_witness_in_d (ZF.modelsKP Z₀) ψ Y k g I' B y := by
-  obtain_dep ⟨u,v,D,h,hu,hv,hD,hh,wit⟩ := proof
-  obtain_dep ⟨u',hu',uu⟩ := map.1.1.2.2 u hu
-  obtain_dep ⟨v',hv',vv⟩ := map.1.1.2.2 v hv
-  obtain_dep ⟨D',hD',DD⟩ := map.1.1.2.2 D hD
-  obtain_dep ⟨h',hh',img⟩ := map.1.1.2.2 h hh
+  haveₛ⟨u,v,D,h,hu,hv,hD,hh,wit⟩ := proof
+  haveₛ⟨u',hu',uu⟩ := map.1.1.2.2 u hu
+  haveₛ⟨v',hv',vv⟩ := map.1.1.2.2 v hv
+  haveₛ⟨D',hD',DD⟩ := map.1.1.2.2 D hD
+  haveₛ⟨h',hh',img⟩ := map.1.1.2.2 h hh
   let ρ : Env M 10 := ⟨fun i => [u,v,D,h,u,κ,j,J,A,x].get i,fun _ => u⟩
   let σ : Env M 10 := ⟨fun i => [u',v',D',h',u',k,g,I',B,y].get i,fun _ => u'⟩
   have entries : ∀ i, Rd_entry_d (ρ.bound i) (σ.bound i) f := by rowₛ
@@ -149,7 +150,7 @@ theoremₛ co_witness_prepared_l {ω Ω μ Λ A z p x} (budget : Co_family_budge
         Kh_counted_in_d q.D ω p ∧ Co_strength_at_d Z P (q.condition_l CM code) (v 23) ∧
         Co_witness_in_d kp ψ q.D q.k.val (v 23) q.J.val q.A₀ x := by
   obtainₛ b from P.parameter
-  obtain_dep ⟨B,root⟩ := P.row_l Z wf hw
+  haveₛ⟨B,root⟩ := P.row_l Z wf hw
   have wP : M.mem ω P.D := Eq.mp (congrArg (fun u => M.mem u P.D) P.omega_eq) P.w.property
   have ωP : (⟨ω,wP⟩ : (smdl_structure_l I (R := P.R) root.model.1.2.1).Domain) = P.w :=
     Subtype.ext P.omega_eq.symm
@@ -164,20 +165,20 @@ theoremₛ co_witness_prepared_l {ω Ω μ Λ A z p x} (budget : Co_family_budge
   have closed : (co_witness_matrix_m ψ).FreeClosed :=
     co_matrix_closed_l ψ _ _ _ rfl rfl (by rowₛ)
   have bounded : (co_witness_matrix_m ψ).IsDelta0 := co_matrix_delta_l ψ ..
-  obtain_dep ⟨v,s,q,hz,hk,hJ,hc,ha,proof⟩ := co_prepare_budget_l CM budget (@cert)
+  haveₛ⟨v,s,q,hz,hk,hJ,hc,ha,proof⟩ := co_prepare_budget_l CM budget (@cert)
     (fun Y κ j J A => Co_witness_in_d kp ψ Y κ j J A x)
     hw wf hΩ zero root wP P.a.property b.property param P.code
     (fun ns pow powC => by
-      obtain_dep ⟨s,e,u,y,D,f,eC,code,xu,tr,yd,inj,sat⟩ :=
+      haveₛ⟨s,e,u,y,D,f,eC,code,xu,tr,yd,inj,sat⟩ :=
         co_witness_seed_l CM hw hΩ hμ ns zero root P.count P.a.property P.iterable xP
           budget.regular budget.first_lt budget.layer pow powC budget.parameter_mem (co_witness_matrix_m ψ)
           (fun u hu => (witness _ ns u hu).imp fun y ⟨hy,sat⟩ => ⟨hy,(co_witness_matrix_sat_l Z.1 ψ u y _ A).mpr sat⟩)
       exact_pack ⟨s,e,eC,u,y,D,f,code,xu,tr,yd,inj,(co_witness_matrix_sat_l Z.1 ψ u y _ A).mp sat⟩)
     (by
       intro NS C U cD RD cC RC g e e₀ k j n Y J' A' s trU trC src dst map wU mark ee kΩ jr nNS fix keep oldNS aTrace
-      obtain_dep ⟨u,y,D,f,code,xu,trD,yd,inj,sat⟩ := mark
-      obtain_dep ⟨v,w,_,_,ve,we,xw,trv,yv,iv,truth⟩ :=
-        (fillₛ co_witness_seed_pull_l via [fix x xP, (co_witness_matrix_sat_l Z.1 ψ u y _ A).mpr sat])
+      haveₛ⟨u,y,D,f,code,xu,trD,yd,inj,sat⟩ := mark
+      haveₛ⟨v,w,_,_,ve,we,xw,trv,yv,iv,truth⟩ :=
+        co_witness_seed_pull_l via [fix x xP, (co_witness_matrix_sat_l Z.1 ψ u y _ A).mpr sat]
       have eqj := map.1.2 _ _ _ (we 23) jr
       have wk : Rd_entry_d (w 18) Ω g := s.height ▸ we 18
       have wn : Rd_entry_d (w 19) NS g := s.ns ▸ we 19
@@ -191,7 +192,7 @@ theoremₛ co_witness_prepared_l {ω Ω μ Λ A z p x} (budget : Co_family_budge
         have fixed (aReal : Fn0_d ω ω a) : a = c := map.1.1.1.2 a a c
           (map.fixed_function_l Z hw trU trC src dst wfix nat wU aU aReal (fun _ _ h => nat _ (aReal.bound_l h).2)) ac
         have actual t (h : M.mem t A) : Fn0_d ω ω t := by
-          obtain_dep ⟨_,_,_,proj⟩ := (budget.pos_eq t).mp h
+          haveₛ⟨_,_,_,proj⟩ := (budget.pos_eq t).mp h
           exact fn0_of_function_l kp proj.1
         refine (map.member_l I Z hw src dst ac (ve 3)).trans ⟨fun h => ?_,fun h => ?_⟩
         · exact (fixed ((map.function_l Z hw trU trC src dst wfix wfix ac).mpr (actual c h))).symm ▸ h
@@ -215,14 +216,14 @@ theoremₛ Co_prepared_q_d.witness_l {ω Ω A z X p s b x} {v}
       (∃ C, Tc_d y C ∧ N.CardinalLessOrEqual (kp_pair_l q.kpD) C q.k) ∧
       Co_matrix_truth_d q.J (⟨q.A₀,q.A_mem⟩ : N.Domain) ψ (Fin.cases u (fun _ => y)) := by
   let N := smdl_structure_l I (R := q.R) q.src.1.2.1
-  obtain_dep ⟨u,y,D,f,hu,hy,hD,hf,xu,tr,yd,inj,sat⟩ := h
+  haveₛ⟨u,y,D,f,hu,hy,hD,hf,xu,tr,yd,inj,sat⟩ := h
   let d : N.Domain := ⟨D,hD⟩
   let a : N.Domain := ⟨u,hu⟩
   let b : N.Domain := ⟨y,hy⟩
   let a₀ : N.Domain := ⟨q.A₀,q.A_mem⟩
   have mem (a b : N.Domain) := smem_member_l I q.src.1 q.src.2 a b
   have td : N.TransitiveSet d := fun x hx y hy => (mem y d).mpr (tr x.val ((mem x d).mp hx) y.val ((mem y x).mp hy))
-  obtain_dep ⟨C,tc⟩ := tc_within_l (Co_zf_core_d.separates_l (co_cut_core_l q.theory)) td ((mem b d).mpr yd)
+  haveₛ⟨C,tc⟩ := tc_within_l (Co_zf_core_d.separates_l (co_cut_core_l q.theory)) td ((mem b d).mpr yd)
   have injection := (co_injection_inside_l Z q.src q.transitive q.kpD hD q.k.property hf).mpr inj
   haveₛ small := co_injection_restrict_l .. (tc.2.2 d td ((mem b d).mpr yd)) injection
   have ei : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ e => Subtype.ext e

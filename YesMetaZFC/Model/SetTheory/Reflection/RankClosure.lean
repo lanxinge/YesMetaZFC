@@ -21,7 +21,7 @@ private theoremₛ rt_subset_closure_l (C : (N).Models ZFC)
     (a : (N).Domain) {y} (hy : M.MemberSubset y a.val) : M.mem y U := by
   let zn := ZFC.models_zf_l C
   let kp := ZF.modelsKP z
-  obtain_dep ⟨α,f,oa,fn,onto⟩ := ZFC.ordinal_enum_l C (kp_pair_l (ZF.modelsKP zn)) a
+  haveₛ⟨α,f,oa,fn,onto⟩ := ZFC.ordinal_enum_l C (kp_pair_l (ZF.modelsKP zn)) a
   have fn' := (rt_fn_l tr nU z.1 α a f).mp (fn0_of_function_l (ZF.modelsKP zn) fn)
   have entry := rt_entry_l tr nU z.1
   obtainₛ B, readB := ⟪i ∈ α.val | ∃ x ∈ y, rd_entry0_sat_l(i, x, ⌜f.val⌝ₛ)⟫
@@ -29,12 +29,12 @@ private theoremₛ rt_subset_closure_l (C : (N).Models ZFC)
   obtainₛ v, sv := ⟪x ∈ a | ∃ i ∈ b, rd_entry0_sat_l(i, x, f)⟫
   have eq := z.1.eq_of_same_members v.val y (fun x => ⟨fun hx => by
     let t : (N).Domain := ⟨x,tr v.val v.property x hx⟩
-    obtain_dep ⟨i,hi,ix⟩ := ((sv t).mp hx).2
-    obtain_dep ⟨w,hw,iw⟩ := ((readB i.val).mp hi).2
+    haveₛ⟨i,hi,ix⟩ := ((sv t).mp hx).2
+    haveₛ⟨w,hw,iw⟩ := ((readB i.val).mp hi).2
     exact ((fn0_function_l kp fn').1.2 i.val w x iw ((entry i t f).mp ix)) ▸ hw,
     fun hx => by
       let t : (N).Domain := ⟨x,tr a.val a.property x (hy x hx)⟩
-      obtain_dep ⟨i,hi,it⟩ := onto t (hy x hx)
+      haveₛ⟨i,hi,it⟩ := onto t (hy x hx)
       exact (sv t).mpr ⟨hy x hx,⟨i,(readB i.val).mpr ⟨hi,x,hx,(entry i t f).mp it⟩,it⟩⟩⟩)
   exact eq ▸ v.property
 
@@ -56,12 +56,12 @@ theoremₛ rt_rank_of_ordinal_subsets_l (C) {δ} (lim : M.IsLimitOrdinal δ)
     exact cert.absolute_l (ZF.modelsKP z) tr b.property all
   obtain ⟨V,rV⟩ := ZF.v_exists_l I z lim.1
   have eq := z.1.eq_of_same_members V U (fun x => ⟨fun hx => by
-    obtain_dep ⟨β,B,βδ,rB,xB⟩ := (ZF.v_limit_mem_l I z rV lim.2.2 x).mp hx
+    haveₛ⟨β,B,βδ,rB,xB⟩ := (ZF.v_limit_mem_l I z rV lim.2.2 x).mp hx
     let a : (N).Domain := ⟨β,((height β).mpr βδ).1⟩
     obtain ⟨b,br⟩ := ZF.v_exists_l J zn (rt_ordinal_l tr nU a (lim.1.mem βδ))
     have eq := ZF.v_unique_l I z rB (rank a b br)
     exact tr b.val b.property x (eq ▸ xB),fun hx => by
-      obtain_dep ⟨a,b,br,xb⟩ := ZF.v_cover_l J zn ⟨x,hx⟩
+      haveₛ⟨a,b,br,xb⟩ := ZF.v_cover_l J zn ⟨x,hx⟩
       have aδ := (height a.val).mp ⟨a.property,(rt_ordinal_iff_l tr nU (ZF.modelsKP z) a).mp (v_ordinal_l J br)⟩
       exact (ZF.v_limit_mem_l I z rV lim.2.2 x).mpr ⟨a.val,b.val,aδ,rank a b br,xb⟩⟩)
   exact eq ▸ rV

@@ -13,7 +13,7 @@ theoremₛ ja_retarget_l (Z : M.Models ZF) {U a X D Y f}
     (ne : ∃ y, M.mem y Y) (fx : M.mem f X) (fn : Fn0_d D X f) :
     ∃ g, M.mem g X ∧ Fn0_d D Y g ∧ ∀ i, M.mem i D → ∀ v, M.mem v Y → Rd_entry_d i v f → Rd_entry_d i v g := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨d, dy⟩ := ne
+  haveₛ⟨d, dy⟩ := ne
   let φ : Delta0BinarySchema 2 := {
     code := closedₛ set! (x u z R) ⟪∀ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R) → y = u⟫
     delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
@@ -22,7 +22,7 @@ theoremₛ ja_retarget_l (Z : M.Models ZF) {U a X D Y f}
     simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l Z.1,
       Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
-  obtain_dep ⟨g, gx, fg, choose⟩ := ja_uniform_l Z oa lx dx yx φ ρ (by rowₛ) (by
+  haveₛ⟨g, gx, fg, choose⟩ := ja_uniform_l Z oa lx dx yx φ ρ (by rowₛ) (by
       intro i id'
       chaseₛ [fn] at i as ⟨v, _, iv⟩
       by_cases vy : M.mem v Y

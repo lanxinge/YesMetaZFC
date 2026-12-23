@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Order.InternalState
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.Sigma1Substructure
 import YesMetaZFC.SetTheory.Collapse.Uniqueness
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Recognition
 /-! # 从有序微层重新识别原 J 层
@@ -22,8 +23,8 @@ set_predicate Jc_level_d / jc_level_m (C) in M using hKP :=
 theoremₛ jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     (h : Js_rep_d C) : Jc_level_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨b, R, hb, hr⟩ := h
-  obtain_dep ⟨a, V, ha, hCV⟩ := (js_value_constructible_l hM hb hr).1
+  haveₛ⟨b, R, hb, hr⟩ := h
+  haveₛ⟨a, V, ha, hCV⟩ := (js_value_constructible_l hM hb hr).1
   let φ : UnarySchema 0 := { code := closedₛ (.imp (KP.ord0_m .newest) <| .forallE <|
     .imp (jh_value_m (.bound 1) .newest) <| .forallE <| .forallE <| .forallE <|
       .imp (KP.ord0_m (.bound 2)) <| .imp (js_value_m (.bound 2) (.bound 1) .newest) <|
@@ -39,8 +40,8 @@ theoremₛ jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C
   intro ha V hv b D S hb hd hD hDV
   rcases js_ordinal_cases_l hKP.1 ha with he | ⟨c, hc, hs⟩ | hl
   · exact (jh_zero_l hM he hv D hDV).elim
-  · obtain_dep ⟨W, hw⟩ := jh_value_exists_l hM c
-    obtain_dep ⟨d, Q, ho, hq⟩ := jh_order_rep_l hM (ha.mem hc) hw
+  · haveₛ⟨W, hw⟩ := jh_value_exists_l hM c
+    haveₛ⟨d, Q, ho, hq⟩ := jh_order_rep_l hM (ha.mem hc) hw
     rcases KP.ordinal_trichotomy_l hKP hb ho with he | hbd | hdb
     · subst d
       have he := (js_value_unique_l hM hd hq).1
@@ -49,11 +50,11 @@ theoremₛ jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C
     · exact (sat c).mp (ih c hc) (ha.mem hc) W hw b D S hb hd hD (fillₛ js_value_mem_l via [])
     · haveₛ hWD := js_value_mem_l via []
       have sub := (fillₛ js_end_l via []).1
-      obtain_dep ⟨A, hsA, hHull⟩ := jh_successor_l hM (ha.mem hc) hs hw hv
+      haveₛ⟨A, hsA, hHull⟩ := jh_successor_l hM (ha.mem hc) hs hw hv
       have hVD := (rd_closure_spec_l hM hHull).2.2 D hD (fun x hx =>
         ((hsA x).mp hx).elim (sub x) (fun he => (hKP.1.eq_of_same_members x W he).symm ▸ hWD))
       exact (KP.mem_irrefl_d hKP D (hVD D hDV)).elim
-  · obtain_dep ⟨c, hc, W, hw, hDW⟩ := (jh_limit_l hM hl hv D).mp hDV
+  · haveₛ⟨c, hc, W, hw, hDW⟩ := (jh_limit_l hM hl hv D).mp hDV
     balance [sat, ih, ha.mem]
 
 theoremₛ jc_cut_l (hM) .. (hC) (hc : M.TransitiveSet C)
@@ -123,10 +124,10 @@ theoremₛ jc_cover_total_l (hM : M.Models KPi) {a C} (ha : M.IsOrdinal a) (h : 
   let hKP := (KPi.models_iff_l.mp hM).1
   have hc := jh_value_transitive_l hM h
   have hC := jh_value_closed_l hM ha h
-  obtain_dep ⟨b, U, R, hb, hu, hUC, hx⟩ := fillₛ js_rep_access_l via [jh_order_rep_l hM ha h, (ρ.bound 0).property]
-  obtain_dep ⟨p, hp, hpUR⟩ := hu
-  obtain_dep ⟨T, hTC, ht, hpT, hm⟩ := fillₛ js_state_in_l via [js_env_l (ρ.bound 0).val]
-  obtain_dep ⟨A, F, hf, hbA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s _ b p T).mp hm
+  haveₛ⟨b, U, R, hb, hu, hUC, hx⟩ := js_rep_access_l via [jh_order_rep_l hM ha h, (ρ.bound 0).property]
+  haveₛ⟨p, hp, hpUR⟩ := hu
+  haveₛ⟨T, hTC, ht, hpT, hm⟩ := js_state_in_l via [js_env_l (ρ.bound 0).val]
+  haveₛ⟨A, F, hf, hbA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s _ b p T).mp hm
   haveₛ bounds := po_pair_bound_l via []
   refine ⟨⟨T, hTC⟩, (UnarySchema.denote_iff jc_cover_s.toUnarySchema ρ ⟨T, hTC⟩).mpr ?_⟩
   refine_balance [Iff.mpr, rt_model_delta_l, jc_cover_s.delta0]
@@ -148,7 +149,7 @@ theoremₛ jc_cover_sound_l (hKP) {B} (hb hn)
   have hm' : jc_cover_s.toUnarySchema.denote (image_env_l (M := rt_model_l B hn) (N := M) Subtype.val ρ) T.val :=
     (UnarySchema.denote_iff jc_cover_s.toUnarySchema _ T.val).mpr
       ((Formula.closed_env_l _ jc_cover_s.code.closed (by rowₛ)).mp hm)
-  obtain_dep ⟨a, _, p, _, U, hUT, R, _, ha, hp, hw, hxU⟩ := (jc_cover_sat_l hKP _ T.val).mp hm'
+  haveₛ⟨a, _, p, _, U, hUT, R, _, ha, hp, hw, hxU⟩ := (jc_cover_sat_l hKP _ T.val).mp hm'
   have state := (js_state_env_l (js_env_l x) a p).mp ((S1_binary.sat_l _ _ a p).mpr ⟨T.val, hw⟩)
   exact_pack ⟨a, U, R, ha, ⟨p, state, hp⟩, hb T.val T.property U hUT, hxU⟩
 
@@ -174,19 +175,19 @@ theoremₛ jc_condensation_l (hM : M.Models KPi) {a U X} (ha : M.IsOrdinal a)
   let hKP := (KPi.models_iff_l.mp hM).1
   have hu := jh_value_transitive_l hM hU
   have closed := jh_value_closed_l hM ha hU
-  obtain_dep ⟨B, F, hb, hf, he⟩ := mc_collapse_l hM (s.extensional_l hKP.1 hu)
+  haveₛ⟨B, F, hb, hf, he⟩ := mc_collapse_l hM (s.extensional_l hKP.1 hu)
   have hn := hf.nonempty_l s.nonempty
   have hB := jc_rud_closed_l hKP hb hn (fun k η => hf.total_pull_l s hn (jc_rud_s k)
     (jc_rud_total_l hKP hu closed s.target_nonempty_l k) η)
   have cover := jc_cover_sound_l hKP hb hn (fun η => hf.total_pull_l s hn jc_cover_s
     (jc_cover_total_l hM ha hU s.target_nonempty_l) η)
-  obtain_dep ⟨b, h⟩ := jc_cut_l hM hB hb cover
+  haveₛ⟨b, h⟩ := jc_cut_l hM hB hb cover
   exact_pack ⟨b, B, F, h, hf, he⟩
 
 theoremₛ jc_condensation_unique_l (hM) {X b c B D F G : M.Domain}
     (hb : J_d b B) (hc : J_d c D) (hf : Mc_iso_d X B F) (hg : Mc_iso_d X D G) : b = c ∧ B = D ∧ F = G := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨eq, hfg⟩ := mc_map_unique_l hM hf.toMc_map_d hg.toMc_map_d (jh_value_transitive_l hM hb.2) (jh_value_transitive_l hM hc.2)
+  haveₛ⟨eq, hfg⟩ := mc_map_unique_l hM hf.toMc_map_d hg.toMc_map_d (jh_value_transitive_l hM hb.2) (jh_value_transitive_l hM hc.2)
   subst D
   refine ⟨?_, rfl, hfg⟩
   rcases KP.ordinal_trichotomy_l hKP hb.1 hc.1 with he | hbc | hcb

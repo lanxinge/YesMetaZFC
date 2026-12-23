@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaCompile
 import YesMetaZFC.SetTheory.Combinatorics.SequenceTree
 import YesMetaZFC.Model.SetTheory.Reflection.SkolemSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Σ₁ 式的内部查询
 
@@ -25,11 +26,11 @@ theoremₛ ra_s1_assign_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω) {d}
     have h := Structure.IsSequenceOfLength.empty I he
     exact ⟨e, e, he, ⟨h.2.1, h.2.2, fun j hj => (he j hj).elim⟩, fun j => j.elim0⟩
   | succ d ih =>
-    obtain_dep ⟨b, s, nb, hs, h⟩ := ih (fun j => v j.castSucc) (fun j => x j.castSucc)
+    haveₛ⟨b, s, nb, hs, h⟩ := ih (fun j => v j.castSucc) (fun j => x j.castSucc)
       (fun j => num j.castSucc) (fun j => inside j.castSucc)
     letₛ c := ⟪succₛ(b)⟫
     have ob := hw.members_areOrdinals k b (num_mem_l Z.1 hw nb)
-    obtain_dep ⟨t, ht, rows⟩ := Combinatorics.tr_append_l I k ob hc hs (inside (Fin.last d))
+    haveₛ⟨t, ht, rows⟩ := Combinatorics.tr_append_l I k ob hc hs (inside (Fin.last d))
     refine ⟨c, t, ⟨b, nb, hc⟩, ht, fun j => ?_⟩
     refine Fin.lastCases ((rows _ _).mpr (.inr ⟨num_unique_l Z.1 (num (Fin.last d)) nb, rfl⟩))
       (fun j => (rows _ _).mpr (.inl (h j))) j
@@ -46,16 +47,16 @@ theoremₛ pr_s1_query_l (Z) {ω c C A R H u}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let u' : {y // M.mem y C} := ⟨u, sub u hu⟩
-  obtain_dep ⟨a, n, F, r, v, ha, num, compile⟩ := pr_s1_code_l I Z hw hp cp
+  haveₛ⟨a, n, F, r, v, ha, num, compile⟩ := pr_s1_code_l I Z hw hp cp
   let x j := ((ρ.push u').bound j).val
   have inside' : ∀ j, M.mem (x j) H := Fin.cases hu inside
-  obtain_dep ⟨b, s, nb, fs, arg⟩ := fillₛ ra_s1_assign_l via []
+  haveₛ⟨b, s, nb, fs, arg⟩ := ra_s1_assign_l via []
   have bw := num_mem_l Z.1 hw nb
   have iw := num_mem_l Z.1 hw (num 0)
   have ff := fs.mono_target_l I sub
-  obtain_dep ⟨f, fill, fn⟩ := senv_fill_exists_l I Z ff u'.property (ω := ω)
+  haveₛ⟨f, fill, fn⟩ := senv_fill_exists_l I Z ff u'.property (ω := ω)
   refine ⟨a, n, F, r, v 0, b, s, ha, iw, bw, fs, fun y => ?_⟩
-  obtain_dep ⟨g, upd, hg⟩ := senv_update_exists_l I Z fn iw y.property
+  haveₛ⟨g, upd, hg⟩ := senv_update_exists_l I Z fn iw y.property
   have args : ∀ j, M.PairMember I (v j) ((ρ.push y).bound j).val g := by
     refine Fin.cases ((upd.2 _ _).mpr (.inl ⟨rfl, rfl⟩)) (fun j => ?_)
     have vw := num_mem_l Z.1 hw (num j.succ)
@@ -79,8 +80,8 @@ theoremₛ Pr_compile_d.default_read_l (Z) {ω c C A R u a n F r b s : M.Domain}
   let I := kp_pair_l k
   have bw := num_mem_l Z.1 hw nb
   have iw := num_mem_l Z.1 hw (num 0)
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn hu (ω := ω)
-  obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff iw y.property
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fn hu (ω := ω)
+  haveₛ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff iw y.property
   have args (j : Fin (d+2)) : M.PairMember I (v j) ((ρ.push y).bound j).val g := by
     refine Fin.lastCases ?_ (fun j => ?_) j
     · have eq : v (Fin.last (d+1)) = b := num_unique_l Z.1 (num (Fin.last (d+1))) nb
@@ -108,12 +109,12 @@ theoremₛ pr_s1_default_query_l (Z) {ω c C A R H u e : M.Domain}
       ∀ x : {y // M.mem y C}, Ssk_wit_d I ω c C u a i s x.val ↔ Formula.satisfies (ρ.push x) p := by
   let I := kp_pair_l (ZF.modelsKP Z)
   let e' : {y // M.mem y C} := ⟨e, sub e he⟩
-  obtain_dep ⟨a, n, F, r, v, ha, num, compile⟩ := pr_s1_code_l I Z hw hp cp
+  haveₛ⟨a, n, F, r, v, ha, num, compile⟩ := pr_s1_code_l I Z hw hp cp
   let w (j : Fin (d+1)) := v j.castSucc
   let x (j : Fin (d+1)) := ((ρ.push e').bound j.castSucc).val
   have num' (j : Fin (d+1)) : Num_d j.val (w j) := num j.castSucc
   have inside' : ∀ j, M.mem (x j) H := Fin.cases he inside
-  obtain_dep ⟨b, s, nb, fs, arg⟩ := fillₛ ra_s1_assign_l via []
+  haveₛ⟨b, s, nb, fs, arg⟩ := ra_s1_assign_l via []
   exact ⟨a, n, F, r, v 0, b, s, ha, num_mem_l Z.1 hw (num 0), num_mem_l Z.1 hw nb, fs,
     compile.default_read_l Z hw hs tr hu ha.1 num nb (fs.mono_target_l I sub) ρ (fun j => arg j.succ) last⟩
 

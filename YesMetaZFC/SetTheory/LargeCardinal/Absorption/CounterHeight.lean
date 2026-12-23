@@ -72,9 +72,9 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have hwN : N.IsOmega ω := (Formula.satisfies_isOmega_iff _ .newest).mp
     ((smem_formula_l I source nx (Formula.isOmega .newest) ρ).mp
       ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nx hZF.1 ω hw)))
-  obtain_dep ⟨ν,B₀,_,_,low,p,s,z,H,x,f,_,_,_,_,_,ρ₀,γ,T₁,Q,G,E₀,b,_,_,_,_,_,_,_,r,η,
+  haveₛ⟨ν,B₀,_,_,low,p,s,z,H,x,f,_,_,_,_,_,ρ₀,γ,T₁,Q,G,E₀,b,_,_,_,_,_,_,_,r,η,
       factor,commute,countN,theory,_,height,e,elem,values,fixed,product',name',fa',generic',same⟩ :=
-    (fillₛ ag_height_preserve_l via [])
+    ag_height_preserve_l via []
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
   have eqω : (e ω).val = ω.val := fixed ω (((source.2 ω.val B₀.val).mp (low ω (List.mem_cons.mpr (Or.inl rfl)))).2.2)
   have hw' : M.IsOmega (e ω).val := eqω.symm ▸ hw
@@ -101,11 +101,11 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have hE : E.Models ZF := preserves_zf_l (product'.order_l r.native) r.native g
   have hw'' : N'.IsOmega (e ω) := by
     transferₛ from hwN via elem reading Formula.satisfies_isOmega_iff
-  obtain_dep ⟨Z,value,_⟩ := fillₛ name'.value_l via [fa']
+  haveₛ⟨Z,value,_⟩ := name'.value_l via [fa']
   obtainₛ q from g.inhabited
-  obtain_dep ⟨k,checks,_,_⟩ := check_map_l (product'.order_l r.native) r.native g hq
+  haveₛ⟨k,checks,_,_⟩ := check_map_l (product'.order_l r.native) r.native g hq
   have ground a := (gval_check_map_l (product'.order_l r.native) r.native g hq k checks a (k a)).mpr rfl
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
   have determined := qs_derived_det_l hZFC hc r.target r.transitive (e ω) hw' (eqω.symm ▸ theory)
     target rank (eqω.symm ▸ factor) fa' product' name' binary' empty' first' image' (eqω.symm ▸ hK)
     sequence' hα rankα (eqω.symm ▸ inside) bound H' g k ground Z value S tc
@@ -151,16 +151,16 @@ theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       Lr_seed_d hD w' b s ∧ Fseq_space_d J w' w' T ∧ D.mem a' b ∧
       ∀ q B, Jp_d J lr_payoff_m s b a' q B → Det_d J w' b T B := by
   -- 一、原反例、初始源及测试壳都由原真类 Woodin 假设生成。
-  obtain_dep ⟨x,seed,data,θ,Y,dY,SY,target,rankY,_,c₀,X₀,R',π,source,certificate,_,_,_,
+  haveₛ⟨x,seed,data,θ,Y,dY,SY,target,rankY,_,c₀,X₀,R',π,source,certificate,_,_,_,
     ω,A₀,μ,δ,Z₀,o,κ,a₀,Q₀,U₀,_,eω,ea,_,_,binary,_,fa,small,woodin,rankδ,empty,first,
-    K,α,Vα,image,hK,large,rankα,inside,bound,_,_,G,_,run⟩ := fillₛ wd_counterexample_run_l via []
+    K,α,Vα,image,hK,large,rankα,inside,bound,_,_,G,_,run⟩ := wd_counterexample_run_l via []
   have hw : M.IsOmega ω.val := eω.symm ▸ seed.1.1
   have cert : Zc_model_d I ω.val c₀ X₀ R' := eω.symm ▸ certificate
   have run' : Ab_counter_run_d hZF ω.val c₀ X₀ R' dY Y SY π A₀.val Q₀.val U₀.val G x := eω.symm ▸ run
-  obtain_dep ⟨T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number,present,no,
+  haveₛ⟨T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number,present,no,
     c₁,X₁,R₁,q,η,model₁,theory₁,trans₁,count₁,_,ret,_,e,elem,_,ew,epa,_,binary',sequence',fa',
     empty',first',image',product',σ₁,name',H₀,generic,same⟩ :=
-    (fillₛ run'.limit_l via [fa])
+    run'.limit_l via [fa]
   let N := smdl_structure_l I (R := R') source.1.2.1
   let hN := ZFC.models_zf_l (cert.native_l I hZF hw)
   let hN' := ZFC.models_zf_l (theory₁.native_l I hZF hw)
@@ -176,14 +176,14 @@ theoremₛ wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       reading v_sat_l
   have small' := (em_member_l e elem μ δ).mp small
   -- 二、壳的实际序数高度是可数集合；同一次高度吸收继续使用原极限 H₀。
-  obtain_dep ⟨β,height,countβ⟩ := oh_countable_l hZF test.transitive test.count
+  haveₛ⟨β,height,countβ⟩ := oh_countable_l hZF test.transitive test.count
   have hw₁ : M.IsOmega (e ω).val := ew.symm ▸ hw
   have theory₁' : Zc_model_d I (e ω).val c₁ X₁ R₁ := ew.symm ▸ theory₁
   have ret' : Smap_d I (e ω).val c₁ dY X₁ Y η := ew.symm ▸ ret
   have count₁' : M.CardinalLessOrEqual I X₁ (e ω).val := ew.symm ▸ count₁
   have hK' : M.IsUncountableCardinal I (e ω).val K := ew.symm ▸ eω.symm ▸ hK
   have inside' : M.mem (e ω).val Vα := ew.symm ▸ eω.symm ▸ inside
-  obtain_dep ⟨c₂,X₂,R₂,_,_,model₂,theory₂,trans₂,count₂,high,_,_,_,f,_,_,fw,faeq,
+  haveₛ⟨c₂,X₂,R₂,_,_,model₂,theory₂,trans₂,count₂,high,_,_,_,f,_,_,fw,faeq,
     product₂,name₂,fa₂,generic₂,keep,g,k,ground,Z,S,value,tc,determined⟩ :=
     ag_height_det_l hZFC lr_payoff_closed_l model₁ (e ω) hw₁ theory₁' trans₁ count₁'
       target rankY ret' wd' rank' small' fa' product' name' generic binary' empty' first' image' hK'

@@ -30,7 +30,7 @@ local_alias "K" => ZF.models_kpi_l Z
 theoremₛ Dj_active_degree_d.stock_l (t : Ra_measured_m k ω d U W Y P)
     (ew : M.MemberSubset η W) (deg : Dj_active_degree_d ω η B W P n) (mn : M.SuccessorOf n m) :
     ∃ h : Dj_active_m k ω η B d U W Y P, h.n = n ∧ h.m = m := by
-  obtain_dep ⟨S,stock⟩ := ra_measured_stock_l Z W Y P m
+  haveₛ⟨S,stock⟩ := ra_measured_stock_l Z W Y P m
   exact ⟨⟨t,n,m,S,ew,deg,mn,stock⟩,rfl,rfl⟩
 
 namespace Dj_active_m
@@ -49,7 +49,7 @@ theoremₛ pool_l (v : M.Domain) : ∃ D, ∀ f, M.mem f D ↔ Fn0_d v W f ∧ M
 theoremₛ programs_l {r} (f : Fin r → M.Domain) (fa : ∀ j, M.mem (f j) h.Ξ) :
     ∃ u : Fin r → M.Domain → M.Domain, (∀ j, Ra_calc_d W P h.m (u j)) ∧
       ∀ j, ∀ ⦃i y⦄, Rd_entry_d i y (f j) → u j i = y := by
-  obtain_dep ⟨u,read⟩ := dj_fin_rows_l fun j => h.stock.program_l Z t (fa j)
+  haveₛ⟨u,read⟩ := dj_fin_rows_l fun j => h.stock.program_l Z t (fa j)
   exact ⟨u,fun j => (read j).1,fun j => (read j).2⟩
 
 variable (ve : M.mem v η)
@@ -60,7 +60,7 @@ theoremₛ admit_l (fw : M.mem f W) (fn : Fn0_d v W f) : M.mem f h.Ξ :=
 
 theoremₛ trace_of_l {J} (test : Ra_dec_d W P h.m J) :
     ∃ A, M.mem A B ∧ ∀ i, M.mem i A ↔ M.mem i v ∧ J i := by
-  obtain_dep ⟨F,mf,p,pw,eval⟩ := test
+  haveₛ⟨F,mf,p,pw,eval⟩ := test
   obtainₛ A,cut := ⟪i ∈ v | Ra_pos_d(W,F,p,i)⟫
   have vw := h.low v ve
   have ab := h.degree.low_l h.succ.predecessor_mem ve vw (.inl fun _ a => a) mf
@@ -73,23 +73,23 @@ include pool
 
 theoremₛ realize_l {u} (cu : Ra_calc_d W P h.m u) :
     ∃ f, M.mem f D ∧ ∀ i, M.mem i v → Rd_entry_d i (u i) f := by
-  obtain_dep ⟨f,fa,fn,val⟩ := h.stock.realize_l Z t (h.low v ve) cu
+  haveₛ⟨f,fa,fn,val⟩ := h.stock.realize_l Z t (h.low v ve) cu
   balance via []
 
 theoremₛ pad_l {u} (ov : M.IsOrdinal v) (uv : M.mem u v) (fa : M.mem f h.Ξ) (fn : Fn0_d u W f) :
     ∃ g, M.mem g D ∧ ∀ ⦃i z⦄, Rd_entry_d i z f → Rd_entry_d i z g := by
-  obtain_dep ⟨r,cr,read⟩ := h.stock.program_l Z t fa
-  obtain_dep ⟨g,gd,val⟩ := h.realize_l Z ve pool cr
+  haveₛ⟨r,cr,read⟩ := h.stock.program_l Z t fa
+  haveₛ⟨g,gd,val⟩ := h.realize_l Z ve pool cr
   have sub := ov.transitive u uv
   exact ⟨g,gd,fun i z iz => read iz ▸ val i (sub i (fn.bound_l iz).1)⟩
 
 theoremₛ project_l : Dj_projectable_d v W W D := by
   intro p f pw fp fd
   have vw := h.low v ve
-  obtain_dep ⟨a,ca,read⟩ := h.toRa_measured_m.apply_l Z (h.prev_l Z) vw pw (fp.mono_target_l ((h.toRa_measured_m.base_l Z).trans v vw))
+  haveₛ⟨a,ca,read⟩ := h.toRa_measured_m.apply_l Z (h.prev_l Z) vw pw (fp.mono_target_l ((h.toRa_measured_m.base_l Z).trans v vw))
   obtain ⟨fn,fa⟩ := (pool f).mp fd
-  obtain_dep ⟨u,cu,eval⟩ := h.stock.program_l Z t fa
-  obtain_dep ⟨g,gd,val⟩ := h.realize_l Z ve pool (ca.comp_l Z t cu)
+  haveₛ⟨u,cu,eval⟩ := h.stock.program_l Z t fa
+  haveₛ⟨g,gd,val⟩ := h.realize_l Z ve pool (ca.comp_l Z t cu)
   refine ⟨g,gd,((pool g).mp gd).1,fun i iv => ?_⟩
   chaseₛ
 

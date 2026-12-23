@@ -19,10 +19,9 @@ theoremₛ sg_any_build_l (Z : M.Models ZF) {ω e b n}
     (hw : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
     ∃ m G u T, Sfm_d I ω m G ∧ Sb_roots_d I G m T ∧ M.mem u T ∧ Sg_any_d I ω e b n m G u := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨z, hF, hT⟩ := sb_empty_l I k hw
+  haveₛ⟨z, hF, hT⟩ := sb_empty_l I k hw
   obtainₛ D, skip := ⟪{e}⟫
-  obtain_dep ⟨m, G, T, u, _, c, hT', _, uT, trace⟩ :=
-    sg_trace_build_l I Z (D := D) hw hb hn hF hT
+  haveₛ⟨m, G, T, u, _, c, hT', _, uT, trace⟩ := sg_trace_build_l I Z (D := D) hw hb hn hF hT
   refine ⟨m, G, u, T, c.program, hT', uT, fun X R E f x hE hf bx => ?_⟩
   exact (trace.read_l I Z hw hn c.program hE hf bx).trans (exists_congr fun i =>
     and_congr_right fun _ => and_congr (not_congr (skip i)) Iff.rfl)
@@ -38,9 +37,9 @@ theoremₛ sg_set_bounded_l (Z) {ω e n j g t}
           ∀ x, M.mem x b → (M.mem x P ↔ ∃ i, M.mem i n ∧ i ≠ e ∧ M.PairMember I i x f)) := by
   let k := ZF.modelsKP Z
   have ne {x} (hx : M.mem x t) : t ≠ x := fun eq => KP.mem_irrefl_d k t (eq.symm ▸ hx)
-  obtain_dep ⟨z, hF, hT⟩ := sb_empty_l I k hw
+  haveₛ⟨z, hF, hT⟩ := sb_empty_l I k hw
   obtainₛ D, skip := ⟪{e}⟫
-  obtain_dep ⟨m, G, U, q, _, c, hU, _, qU, test⟩ := sg_bset_build_l I Z (D := D) hw ht hn
+  haveₛ⟨m, G, U, q, _, c, hU, _, qU, test⟩ := sg_bset_build_l I Z (D := D) hw ht hn
     (hw.transitive k t ht j hj) (hw.transitive k t ht g hg) (ne hj) (ne hg) hF hT
   refine ⟨m, G, q, U, c.program, hU, qU, fun hs tr hE hf jf gf => ?_⟩
   exact (fillₛ test.read_l via [c.program]).trans

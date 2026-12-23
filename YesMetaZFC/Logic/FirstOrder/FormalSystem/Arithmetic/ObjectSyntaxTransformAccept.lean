@@ -156,7 +156,7 @@ theoremₛ term_accept (mode depth parameter) : (input : Tree) → (output : Nat
       balance [free_accept]
     | 2 =>
       rcases xs with _ | ⟨⟨i, _ | _⟩, args⟩ <;> try contradiction
-      obtain_dep ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact application_accept 1 _ _ _ _ _ _ (by table_mem) (fillₛ arguments_accept via [])
     | _ + 3 => cases h
@@ -174,8 +174,8 @@ theoremₛ arguments_accept (mode depth parameter) : (input : List Tree) → (ou
     · cases h
   | first :: rest, output, h => by
     simp only [SyntaxTransform.arguments] at h
-    obtain_dep ⟨firstOut, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨restOut, hRest, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
+    haveₛ⟨firstOut, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨restOut, hRest, hOut⟩ := Option.bind_eq_some_iff.mp hRemaining
     cases hOut
     exact accept_rule consArguments (by table_mem)
       (fun i : Fin 7 => [mode, depth, parameter, treeValue first, listValue (rest.map treeValue), firstOut, restOut][i])
@@ -222,31 +222,31 @@ theoremₛ formula_accept (mode depth parameter) : (input : Tree) → (output : 
         exact constant_accept _ _ _ _ (by table_mem) ‹mode < 4›
     | 2 =>
       rcases xs with _ | ⟨⟨i, _ | _⟩, args⟩ <;> try contradiction
-      obtain_dep ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨out, hArgs, hOut⟩ := Option.bind_eq_some_iff.mp h
       cases hOut
       exact application_accept 3 _ _ _ _ _ _ (by table_mem) (arguments_accept _ _ _ args out hArgs)
     | 3 =>
       rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-      obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain_dep ⟨y, hy, he⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨y, hy, he⟩ := Option.bind_eq_some_iff.mp h
       cases he
       exact binary_accept 3 1 _ _ _ l r x y (by table_mem)
         (term_accept _ _ _ l x hx) (term_accept _ _ _ r y hy)
     | 4 =>
       rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-      obtain_dep ⟨x, hx, he⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨x, hx, he⟩ := Option.bind_eq_some_iff.mp h
       cases he
       exact unary_accept 4 false _ _ _ p x (by table_mem) (formula_accept _ _ _ p x hx)
     | 5 | 6 | 7 | 8 =>
       rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-      obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain_dep ⟨y, hy, he⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨y, hy, he⟩ := Option.bind_eq_some_iff.mp h
       cases he
       exact binary_accept _ 3 _ _ _ l r x y (by table_mem)
         (formula_accept _ _ _ l x hx) (formula_accept _ _ _ r y hy)
     | 9 | 10 =>
       rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-      obtain_dep ⟨x, hx, he⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨x, hx, he⟩ := Option.bind_eq_some_iff.mp h
       cases he
       exact unary_accept _ true _ _ _ p x (by table_mem) (formula_accept _ _ _ p x hx)
     | _ + 11 => cases h

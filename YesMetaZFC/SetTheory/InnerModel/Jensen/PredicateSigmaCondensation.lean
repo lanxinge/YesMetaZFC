@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaWitness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCondensation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词 Jensen 弱凝聚的 Σ₁ 形式
 
@@ -41,7 +42,7 @@ theoremₛ pr_exists_cut_l (h) ..
 theoremₛ spred_s1_rud_closed_l (h) {X A Y B j}
     (ed : Spred_s1_emb_d I X A Y B j) (hx) (hy : M.TransitiveSet Y)
     (hB : Ra_closed_d B Y) : Ra_closed_d A X := by
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   let fn := hj.inject.1
   constructor
   · intro k a b c ha hb hc y hky
@@ -53,11 +54,11 @@ theoremₛ spred_s1_rud_closed_l (h) {X A Y B j}
     let φ := jc_rud_s k
     have read (r : Env M 3) t : φ.toUnarySchema.denote r t ↔ Rd_fun_d k (r.bound 0) (r.bound 1) (r.bound 2) t := by
       simp only [schema_read, φ, jc_rud_s, rd_graph_sat_l h]; rfl
-    obtain_dep ⟨v, hvY, hkv⟩ := hB.1.exists_l h k ha' hb' hc'
+    haveₛ⟨v, hvY, hkv⟩ := hB.1.exists_l h k ha' hb' hc'
     have tr := hj.source (.existsE (pr_base_m φ.code.erase)) (pr_base_closed_l _ φ.code.closed)
       (.existsE (.bounded (.pure φ.delta0))) ρ η (by rowₛ)
     have target := (pr_exists_base_l I h ht hy η φ).mpr ⟨v, hvY, by balance [Iff.mpr, read, pr_env_l]⟩
-    obtain_dep ⟨w, hwX, hkw⟩ := (pr_exists_base_l I h hs hx ρ φ).mp (tr.mpr target)
+    haveₛ⟨w, hwX, hkw⟩ := (pr_exists_base_l I h hs hx ρ φ).mp (tr.mpr target)
     exact rd_fun_unique_l h.1 ((read (pr_env_l I (hs := hs) ρ) w).mp hkw) hky ▸ hwX
   · intro x hx' v hv
     chaseₛ [fn] at x as ⟨u, hu, ex⟩
@@ -67,7 +68,7 @@ theoremₛ spred_s1_rud_closed_l (h) {X A Y B j}
     let p := class! ⟪x | ∃ y, ⌜pr_cut_m⌝ₚ(x, y)⟫
     have cl : p.FreeClosed := pr_cut_closed_l (.bound 1 : Term 2) .newest rfl rfl
     have tr := hj.source p cl (.existsE (.bounded (.cut _ _))) ρ η (fun _ => ex)
-    obtain_dep ⟨z, hz, hcut⟩ := (pr_exists_cut_l I h hs hx ρ).mp
+    haveₛ⟨z, hz, hcut⟩ := (pr_exists_cut_l I h hs hx ρ).mp
       (tr.mpr ((pr_exists_cut_l I h ht hy η).mpr ⟨w, hB.2 u hu w hw, hw⟩))
     exact ra_cut_unique_l h.1 hcut hv ▸ hz
 
@@ -76,17 +77,17 @@ theoremₛ ra_covered_level_l (Z : M.Models ZF) {A C} (hc : M.TransitiveSet C) (
     (cover : ∀ t, M.mem t C → Ra_covered_d A C t) : Ra_level_d A C := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a, oa, seen⟩ := ra_indices_l Z hc closed.1
+  haveₛ⟨a, oa, seen⟩ := ra_indices_l Z hc closed.1
   obtain ⟨Y, hy⟩ := ja_value_exists_l K A a
   have e : C = Y := by
     apply h.1.eq_of_same_members; intro t
     rw [ja_value_equation_l K hy t]
     constructor
     · intro ht
-      obtain_dep ⟨i, X, V, oi, hXC, hx, hv, htV⟩ := cover t ht
+      haveₛ⟨i, X, V, oi, hXC, hx, hv, htV⟩ := cover t ht
       exact ⟨i, (seen i).mpr ⟨oi, X, hXC, hx⟩, X, hx, V, hv, htV⟩
     · rintro ⟨i, hi, X, hx, V, hv, htV⟩
-      obtain_dep ⟨_, X', hXC, hx'⟩ := (seen i).mp hi
+      haveₛ⟨_, X', hXC, hx'⟩ := (seen i).mp hi
       have same := ja_value_unique_l K hx' hx
       have hX : M.mem X C := same ▸ hXC
       exact ja_step_le_l K (hc X hX) hX closed hv t htV
@@ -100,7 +101,7 @@ theoremₛ spred_sigma1_condensation_l (Z) {ω A B C D a j}
   have td := ja_value_trans_l K hd
   have cd := ja_value_closed_l K oa hd
   haveₛ cc := spred_s1_rud_closed_l via [ZF.modelsKP Z]
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   apply ra_covered_level_l Z hc cc
   intro x hx
   chaseₛ [hj.inject] at x as ⟨y, hy, hxy⟩
@@ -114,10 +115,10 @@ theoremₛ spred_cofinal_level_l (Z) {ω A B X Y a j}
     (hw oa) (hx : Ja_value_d A a X)
     (ty : M.TransitiveSet Y) (cy : Ra_closed_d B Y) (emb : Spred_s1_emb_d I X A Y B j)
     (cof : ∀ y, M.mem y Y → ∃ U V, M.PairMember I U V j ∧ M.mem y V) : Ra_level_d B Y := by
-  obtain_dep ⟨c, R, d, S, sx, sy, hj⟩ := emb
+  haveₛ⟨c, R, d, S, sx, sy, hj⟩ := emb
   apply ra_covered_level_l Z ty cy
   intro y hy
-  obtain_dep ⟨U, V, huv, hyV⟩ := cof y hy
+  haveₛ⟨U, V, huv, hyV⟩ := cof y hy
   chaseₛ as hU : M.mem U X
   chaseₛ as hV : M.mem V Y
   obtain ⟨ρ, hρ, cert⟩ := fillₛ pr_generation_pool_total_l via []
@@ -158,7 +159,7 @@ theoremₛ spred_sigma1_height_l (Z) {A B C D b a j}
   have td := ja_value_trans_l K hd
   have cc := ja_value_closed_l K ob hc
   have cd := ja_value_closed_l K oa hd
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   let src (x : {x // M.mem x C}) (y : {x // M.mem x C}) := envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | y, x]
   let dst (x : {x // M.mem x D}) (y : {x // M.mem x D}) := envₛ[(smdl_structure_l I (R := S) ht.1.2.1) | y, x]
   have indices i (hi : M.mem i b) k (ik : M.PairMember I i k j) : M.mem k a := by
@@ -216,9 +217,9 @@ theoremₛ ra_sigma1_hull_collapse_l (Z) {ω c d U A R X S a}
       M.IsSetBijectionFromTo J j B X ∧ (∀ x y, M.PairMember J y x j ↔ Rd_entry_d x y F) ∧
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨B, D, F, j, hb, hf, hE, bij, inv, pred⟩ :=
+  haveₛ⟨B, D, F, j, hb, hf, hE, bij, inv, pred⟩ :=
     spred_s1sub_collapse_l Z hw (ja_value_trans_l (ZF.models_kpi_l Z) hu) hm hs he
-  obtain_dep ⟨b, ob, hB⟩ := spred_sigma1_condensation_l J Z hw hb oa hu hE
+  haveₛ⟨b, ob, hB⟩ := spred_sigma1_condensation_l J Z hw hb oa hu hE
   exact ⟨B, D, F, j, b, ob, hB, by balance [spred_sigma1_height_l] , hf, hE, bij, inv, pred⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportSections
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSubstitution
 import YesMetaZFC.SetTheory.Card.FiniteOrdinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一主码的有界截面
 
@@ -34,9 +35,9 @@ theoremₛ Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n 
   have aY := rd_sformula_mem_l Z hw cl (fun j jw => low j (ωρ j jw)) ha.1
   let v₀ : Fin 4 → N.Domain := fun j => [⟨v,vY⟩,⟨a,aY⟩,⟨i,iY⟩,⟨s,sY⟩].get j
   let p : Fin 4 → M.Domain := fun j => (v₀ j).val
-  obtain_dep ⟨w,wY,tuple⟩ := rt_tuple_closed_l k cl p (fun j => (v₀ j).property)
-  obtain_dep ⟨γ,L,og,hL⟩ := ja_order_rep_l Z oa hY
-  obtain_dep ⟨P,pY,fin,small,val⟩ := gen.name_l Z hw oa hY hs og hL lim low uY wY
+  haveₛ⟨w,wY,tuple⟩ := rt_tuple_closed_l k cl p (fun j => (v₀ j).property)
+  haveₛ⟨γ,L,og,hL⟩ := ja_order_rep_l Z oa hY
+  haveₛ⟨P,pY,fin,small,val⟩ := gen.name_l Z hw oa hY hs og hL lim low uY wY
   let slots (j : Fin 4) : Term 20 := .bound ⟨12+j.succ.val,by omega⟩
   let q := rt_tuple0_m slots (.bound 12)
   let c : Formula 1 20 := pr_nv_eval_m (fun j => .bound ⟨j.val,by omega⟩) (.bound 12) (.bound 19) (.bound 18)
@@ -47,7 +48,7 @@ theoremₛ Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n 
   have da : Pr_delta_d a₀ := .conj (.pure dq) (pr_nv_eval_delta_l ..)
   have ca : a₀.FreeClosed := ⟨pr_base_closed_l _ (rt_tuple0_closed_l _ _ (fun _ => rfl) rfl),
     pr_nv_eval_closed_l _ _ _ _ (fun _ => rfl) rfl rfl rfl⟩
-  obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l da ca (pr_swt_sigma1_l.bind_l arg)
+  haveₛ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l da ca (pr_swt_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg ar pr_swt_m).mpr pr_swt_closed_l)
   let φ : Formula 1 3 := rt_exists_m 5 (rt_exists_m 12 ψ)
   have hφ : Pr_sigma1_d φ := (hψ.rt_exists_l (n := 12)).rt_exists_l (n := 5)
@@ -92,15 +93,15 @@ theoremₛ Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n 
       exact fun j => Subtype.ext (congrFun ht j)
     · intro h
       let d : Fin 5 → N.Domain := Fin.cases ⟨w,wY⟩ v₀
-      obtain_dep ⟨l,cert⟩ := (lookup d).mpr val
+      haveₛ⟨l,cert⟩ := (lookup d).mpr val
       exact ⟨d,l,(row d l).mpr ⟨⟨tuple,cert⟩,truth.mpr h⟩⟩
   -- 将有限支持写成一列，再添上一个界，供编译器恢复整个支持集合。
-  obtain_dep ⟨d,dw,len⟩ := fin
-  obtain_dep ⟨m,S,mw,_,fs⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) dw len
+  haveₛ⟨d,dw,len⟩ := fin
+  haveₛ⟨m,S,mw,_,fs⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) dw len
   have un : M.IsUnionOf ρ ρ := fun x => ⟨lim.2.2 x,fun ⟨b,br,xb⟩ => lim.1.transitive b br x xb⟩
-  obtain_dep ⟨t,tr',cap⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 ⟨d,dw,len⟩ small
-  obtain_dep ⟨b,n,G,l,j,d,form,jw,dw,md,run⟩ := pr_s1_finite_value_l I Z hw mw hφ cφ
-  obtain_dep ⟨T,fT,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem mw) md (fs.1.1.mono_target_l I small) tr'
+  haveₛ⟨t,tr',cap⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 ⟨d,dw,len⟩ small
+  haveₛ⟨b,n,G,l,j,d,form,jw,dw,md,run⟩ := pr_s1_finite_value_l I Z hw mw hφ cφ
+  haveₛ⟨T,fT,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem mw) md (fs.1.1.mono_target_l I small) tr'
   exact ⟨b,n,G,l,j,d,T,form,jw,dw,fT,fun x xY =>
     (run fs.1.1 fs.2 cap (fT.mono_target_l I low) app hs tr uY pY ⟨x,xY⟩).trans (test ⟨x,xY⟩)⟩
 
@@ -112,13 +113,13 @@ theoremₛ Ra_mc_d.bounded_section_l (Z) {ω A α e Y R ρ u Q ξ D}
       KPair_d M t j s ∧ ∀ x, M.mem x D ↔ M.mem x ξ ∧ Rd_entry_d x t Q := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨a,l,F,r,n,s,v,i,ha,nw,fs,vY,iw,cut⟩ := hD
+  haveₛ⟨a,l,F,r,n,s,v,i,ha,nw,fs,vY,iw,cut⟩ := hD
   haveₛ sY := rd_finite_seq_mem_l via [(ja_value_closed_l (ZF.models_kpi_l Z) oa hY).1]
-  obtain_dep ⟨b,m,G,l,i,n,S,hb,iw,nw,fS,read⟩ := gen.recode_l Z hw oa hY hs lim low uY vY ha iw sY
-  obtain_dep ⟨z,num⟩ := sc_num_exists_l I Z hw hb.1
+  haveₛ⟨b,m,G,l,i,n,S,hb,iw,nw,fS,read⟩ := gen.recode_l Z hw oa hY hs lim low uY vY ha iw sY
+  haveₛ⟨z,num⟩ := sc_num_exists_l I Z hw hb.1
   have zw := sc_num_natural_l I Z hw num
-  obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z ((hw.isOrdinal k).mem zw) ((hw.isOrdinal k).mem iw)
-  obtain_dep ⟨t,kt⟩ := I.total j S
+  haveₛ⟨j,idx⟩ := oc_pair_exists_l I Z ((hw.isOrdinal k).mem zw) ((hw.isOrdinal k).mem iw)
+  haveₛ⟨t,kt⟩ := I.total j S
   exact ⟨j,S,t,n,by balance [oc_pair_natural_l] ,nw,fS,kt,fun x =>
     (cut x).trans (and_congr_right fun hx => (read x (low x (sub x hx))).symm.trans
       ((code.section_l Z hw kt nw fS iw idx num hb).trans (and_iff_right (sub x hx))).symm)⟩
@@ -132,21 +133,21 @@ theoremₛ Ra_mc_d.bounded_trace_l (Z) {ω A α e Y R ρ u Q B ξ D}
       ∀ V, Ra_cut_d Q W V → Rd_fiber_d V t D := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨j,s,t,n,jw,nw,fn,kt,read⟩ :=
+  haveₛ⟨j,s,t,n,jw,nw,fn,kt,read⟩ :=
     code.bounded_section_l Z hw oa hY hs lim low uY gen (lim.1.transitive ξ lt) hD
   have jB := base j (ra_limit_omega_l Z hw lim j jw)
   have ξB := base ξ lt
   haveₛ sB := rd_finite_seq_mem_l via [fn.mono_target_l I base]
   have tB := cl .opair j s j jB sB jB t (rd_opair_value_l Z.1 kt)
-  obtain_dep ⟨T,tT,single⟩ := cl.exists_l k .pair tB tB tB
+  haveₛ⟨T,tT,single⟩ := cl.exists_l k .pair tB tB tB
   have tag y : M.mem y T ↔ y = t := (single y).trans ⟨fun h => h.elim id id,Or.inl⟩
-  obtain_dep ⟨W,wB,box⟩ := cl.exists_l k .prod ξB tT ξB
+  haveₛ⟨W,wB,box⟩ := cl.exists_l k .prod ξB tT ξB
   refine ⟨W,t,T,wB,tB,single,box,fun V cut x => (read x).trans ⟨?_,?_⟩⟩
   · rintro ⟨xξ,q,kq,qQ⟩
     exact ⟨q,kq,(ra_cut_iff_l.mp cut q).mpr ⟨(box q).mpr ⟨x,t,xξ,(tag t).mpr rfl,kq⟩,qQ⟩⟩
   · rintro ⟨q,kq,qV⟩
     obtain ⟨qW,qQ⟩ := ra_cut_iff_l.mp cut q |>.mp qV
-    obtain_dep ⟨y,z,yξ,zT,ky⟩ := (box q).mp qW
+    haveₛ⟨y,z,yξ,zT,ky⟩ := (box q).mp qW
     have eq := (kpair_injective_l M ky kq).1
     exact ⟨eq ▸ yξ,q,kq,qQ⟩
 

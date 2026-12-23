@@ -49,7 +49,7 @@ theoremₛ rk_reach_mono {r s a b} (h k) (e : a ≼ b)
 
 theoremₛ rk_good_congr {r s} (h k) (p : rk_good r) : rk_good s := by
   rintro ⟨t, ht⟩
-  obtain_dep ⟨b, hb, hr⟩ := p ⟨t, rk_lt_le ht k⟩
+  haveₛ⟨b, hb, hr⟩ := p ⟨t, rk_lt_le ht k⟩
   exact ⟨b, rk_lt_le hb h, rk_reach_mono h k (rk_refl _) hr⟩
 
 theoremₛ rk_domain_empty : rk_domain V.empty.{u} := by

@@ -25,9 +25,9 @@ theoremₛ Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Model
           (∀ a b, a ∈ b ↔ N.mem (f a) (f b)) ∧ Function.Injective f ∧ Function.Surjective f ∧
           (∀ x a, Gval_d M B R z U x a ↔ e x = f a) ∧
           ∀ y, ∃ t a, Name_d M B t ∧ Qval_d M B R z U t a ∧ f a = y := by
-  obtain_dep ⟨f,mem,inj,onto,over⟩ := iso.symm_l
+  haveₛ⟨f,mem,inj,onto,over⟩ := iso.symm_l
   obtainₛ b from generic.inhabited
-  obtain_dep ⟨i,checks,full,ii⟩ := fillₛ check_map_l via []
+  haveₛ⟨i,checks,full,ii⟩ := check_map_l via []
   let e := f ∘ i
   have covers a y : N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y := by
     obtain ⟨v,rfl⟩ := onto y
@@ -51,7 +51,7 @@ theoremₛ Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Model
     by balance [image_gset_l, inj.comp] ,f,mem,inj,onto,ground,
     fun y => by
       obtain ⟨a,eq⟩ := onto y
-      obtain_dep ⟨t,nt,ta⟩ := value_name_l a
+      haveₛ⟨t,nt,ta⟩ := value_name_l a
       balance via []⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinClosedStrength
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.SourceProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 武丁预算图的谓词编码 -/
 
@@ -17,7 +18,7 @@ theoremₛ wd_pair_mem_l (hZF : M.Models ZF) {μ V p a b}
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) μ V) (hμ : M.IsLimitOrdinal μ)
     (ha : M.mem a V) (hb : M.mem b V) (hp : KPair_d M p a b) : M.mem p V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV ha hb
+  haveₛ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV ha hb
   letₛ P := ⟪𝒫(Y)⟫
   have haP : M.mem a P := (hP a).mpr hAY
   have hbP : M.mem b P := (hP b).mpr hBY
@@ -107,7 +108,7 @@ private theoremₛ wd_budget_unique_l (hZF) {ω X A N B i z}
     (hA : ∀ a b c, Wd_budget_d A z a b → Wd_budget_d A z a c → b = c) :
     ∀ a b c, Wd_budget_d B z a b → Wd_budget_d B z a c → b = c := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨c, R, d, S, hx, hy, hi⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hi⟩ := h
   let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, by chaseₛ⟩
   let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, by chaseₛ⟩
   let φ : Formula 1 1 := .forallE (.forallE (.forallE (.imp
@@ -134,7 +135,7 @@ private theoremₛ wd_budget_unique_l (hZF) {ω X A N B i z}
     Formula.satisfies_conj_iff, wd_budget_sat_l hZF hX hx, wd_budget_sat_l hZF hN hy,
     eq hX hx, eq hN hy] at tr
   have read {a b : M.Domain} (hab : Wd_budget_d B z a b) : M.mem a N ∧ M.mem b N := by
-    obtain_dep ⟨p, q, hp, hpq, hq⟩ := hab
+    haveₛ⟨p, q, hp, hpq, hq⟩ := hab
     balance [KPair_d.mem_l, (KPair_d.mem_l M hpq hN (hy.2.1 p hp)).2]
   intro a b c hab hac
   exact tr.mp (fun a b c h => hA a.val b.val c.val h.1 h.2)
@@ -148,7 +149,7 @@ theoremₛ wd_budget_map_l (hZF) {ω X A N B i z a a' b b'}
     (hb : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) b b' i) :
     Wd_budget_d A z a b ↔ Wd_budget_d B z a' b' := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨c, R, d, S, hx, hy, hi⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hi⟩ := h
   let x : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨z, by chaseₛ⟩
   let y : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨z, by chaseₛ⟩
   let ρ : Env (smdl_structure_l I (R := R) hx.1.2.1) 3 :=
@@ -224,15 +225,15 @@ theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
         ∀ b, Wd_budget_d B z κ b ↔ b = β := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨ω, X, hω, hX, strength⟩ := woodin_closed_strength_l hZFC hd
-  obtain_dep ⟨ω₀, _, hω₀, hωδ, hδ, _, _, _⟩ := hd
+  haveₛ⟨ω, X, hω, hX, strength⟩ := woodin_closed_strength_l hZFC hd
+  haveₛ⟨ω₀, _, hω₀, hωδ, hδ, _, _, _⟩ := hd
   have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
   have hzδ := (v_ordinal_l I hX).transitive ω hωδ z hzω
-  obtain_dep ⟨A, hA, graph, other⟩ := wd_budget_predicate_l hZF hX hδ.isLimitOrdinal
+  haveₛ⟨A, hA, graph, other⟩ := wd_budget_predicate_l hZF hX hδ.isLimitOrdinal
     (ZF.v_ordinal_mem_l I hZF hX hzδ) (D := D) hf
-  obtain_dep ⟨κ, hκ, family⟩ := strength A hA
+  haveₛ⟨κ, hκ, family⟩ := strength A hA
   chaseₛ [hf] at κ as ⟨β, hβ, hκβ⟩
   have unique {L R V N S B i k} (h : Wd_closed_strength_d hZF ω κ L X R A V N S B i k) :
       ∀ a b c, Wd_budget_d B z a b → Wd_budget_d B z a c → b = c := by
@@ -252,13 +253,13 @@ theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
   · -- 在覆盖原值的窗口中，原值与其像同时是同一固定输入的目标值。
     intro a b ha hab
     chaseₛ as hbδ : M.mem b δ
-    obtain_dep ⟨L, R, V, N, S, B, i, k, _, hκL, hbL, rL, _, hV, h⟩ := family b hbδ
+    haveₛ⟨L, R, V, N, S, B, i, k, _, hκL, hbL, rL, _, hV, h⟩ := family b hbδ
     have haL := rL.isLimitOrdinal.1.transitive κ hκL a ha
     haveₛ value := read via []
     have ht := v_transitive_l I hX
     have hωκ := ed_critical_omega_l I hZF hω h.embedding ht h.transitive h.critical
     have jz := h.critical.fixed z (h.critical.ordinal.transitive ω hωκ z hzω)
-    obtain_dep ⟨_, _, _, _, _, _, hi⟩ := h.embedding
+    haveₛ⟨_, _, _, _, _, _, hi⟩ := h.embedding
     chaseₛ [hi.1, (ZF.v_ordinal_mem_l I hZF hX hbδ)] at b as ⟨b', _, jb⟩
     have hb' := (wd_budget_map_l hZF hω ht h.transitive h.embedding jz (h.critical.fixed a ha) jb).mp
       ((graph a b).mpr hab)
@@ -272,8 +273,8 @@ theoremₛ woodin_budget_l (hZFC : M.Models ZFC) {δ f}
       · exact ⟨β, hβ, Or.inl (hZF.1.eq_of_same_members ν β eq), Or.inl rfl⟩
       · exact ⟨β, hβ, Or.inr lt, Or.inl rfl⟩
       · exact ⟨ν, hν, Or.inl rfl, Or.inr gt⟩
-    obtain_dep ⟨t, ht, hνt, hβt⟩ := bound
-    obtain_dep ⟨L, R, V, N, S, B, i, k, hL, hκL, htL, rL, sL, hV, h⟩ := family t ht
+    haveₛ⟨t, ht, hνt, hβt⟩ := bound
+    haveₛ⟨L, R, V, N, S, B, i, k, hL, hκL, htL, rL, sL, hV, h⟩ := family t ht
     have lower {a} (ha : a = t ∨ M.mem a t) : M.mem a L :=
       ha.elim (fun eq => eq ▸ htL) (rL.isLimitOrdinal.1.transitive t htL a)
     have hβL := lower hβt

@@ -55,7 +55,7 @@ set_predicate Ra_tm_d / ra_tm_m (X G p x y) in M using k,k.1 :=
 
 theoremₛ Ra_tm_has_d.mono_l (sub : M.MemberSubset T U) (h : Ra_tm_has_d T p x y) :
     Ra_tm_has_d U p x y := by
-  obtain_dep ⟨w,wt,row⟩ := h
+  haveₛ⟨w,wt,row⟩ := h
   exact ⟨w,sub w wt,row⟩
 
 variable {k : M.Models KP}
@@ -73,13 +73,13 @@ theoremₛ Ra_tm_line_d.mono_l (sub) (h : Ra_tm_line_d k X G T p x y) :
 
 theoremₛ Ra_tm_d.mem_l (tr : M.TransitiveSet X) (h : Ra_tm_d k X G p x y) :
     M.mem p X ∧ M.mem x X ∧ M.mem y X := by
-  obtain_dep ⟨T,tx,_,w,wt,r,pair,code⟩ := h
+  haveₛ⟨T,tx,_,w,wt,r,pair,code⟩ := h
   balance [pair.mem_l] via [code.mem_l M tr (tr T tx w wt)]
 
 theoremₛ Ra_tm_run_d.union_l (cl : Rd_closed_d X) (tx : M.mem T X) (ux : M.mem U X)
     (ht : Ra_tm_run_d k X G T) (hu : Ra_tm_run_d k X G U) :
     ∃ V, M.mem V X ∧ Ra_tm_run_d k X G V ∧ M.MemberSubset T V ∧ M.MemberSubset U V := by
-  obtain_dep ⟨V,vx,un⟩ := cl.union_l k tx ux
+  haveₛ⟨V,vx,un⟩ := cl.union_l k tx ux
   have tv : M.MemberSubset T V := fun w h => (un w).mpr (.inl h)
   have uv : M.MemberSubset U V := fun w h => (un w).mpr (.inr h)
   refine ⟨V,vx,?_,tv,uv⟩
@@ -93,11 +93,11 @@ theoremₛ Ra_tm_run_d.append_l (cl tx) (run : Ra_tm_run_d k X G T)
     (px : M.mem p X) (xx : M.mem x X) (yx : M.mem y X)
     (line : Ra_tm_line_d k X G T p x y) : Ra_tm_d k X G p x y := by
   let I := kp_pair_l k
-  obtain_dep ⟨v,xy⟩ := I.total x y
-  obtain_dep ⟨w,pv⟩ := I.total p v
+  haveₛ⟨v,xy⟩ := I.total x y
+  haveₛ⟨w,pv⟩ := I.total p v
   have row : Rd_triple_d w p x y := ⟨v,xy,pv⟩
   have wx := cl .triple p x y px xx yx w (rd_triple_value_l k.1 row)
-  obtain_dep ⟨U,ux,add⟩ := rd_insert_closed_l k cl tx wx
+  haveₛ⟨U,ux,add⟩ := rd_insert_closed_l k cl tx wx
   have sub : M.MemberSubset T U := fun z h => (add z).mpr (.inl h)
   refine ⟨U,ux,?_,w,(add w).mpr (.inr rfl),row⟩
   rintro a ax b bx c cx ⟨s,su,code⟩

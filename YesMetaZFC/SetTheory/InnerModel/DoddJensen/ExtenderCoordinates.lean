@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderBase
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCoordinates
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 公共坐标与投影
 -/
@@ -22,7 +23,7 @@ theoremₛ Dj_frame_d.combine_l {p q ξ η} (s : Dj_frame_d k κ X δ Y j)
     (xd : M.mem ξ δ) (yd : M.mem η δ) :
     ∃ ζ, M.mem ζ δ ∧ Dj_proj_d κ j ζ ξ p ∧ Dj_proj_d κ j ζ η q := by
   have fn := s.inject.1
-  obtain_dep ⟨P, _, pp⟩ := fn.2.2 p px
+  haveₛ⟨P, _, pp⟩ := fn.2.2 p px
   chaseₛ [fn] at q as ⟨Q, _, qq⟩
   let φ := set! (w y z) ⟪∀ u ∈ w, ∀ v ∈ w, ∃ x ∈ w, ⌜rd_entry0_m⌝ₚ(x, u, y) ∧ ⌜rd_entry0_m⌝ₚ(x, v, z)⟫
   let ρ (d u v : M.Domain) : Env M 3 := ⟨Fin.cases d (Fin.cases u (fun _ => v)), fun _ => d⟩
@@ -46,9 +47,9 @@ variable {ξ η ζ p q : M.Domain}
 theoremₛ directed_l {ω} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
     (xd yd) :
     ∃ ζ p q, M.mem ζ δ ∧ Dj_proj_d κ j ζ ξ p ∧ Dj_proj_d κ j ζ η q := by
-  obtain_dep ⟨_, oa, lx⟩ := s.level
+  haveₛ⟨_, oa, lx⟩ := s.level
   have fn := (s.inject_l Z).1
-  obtain_dep ⟨p, q, px, qx, fp, fq, hit⟩ := fillₛ ja_coordinates_l via [fn.input_mem_of_pairMember s.move]
+  haveₛ⟨p, q, px, qx, fp, fq, hit⟩ := ja_coordinates_l via [fn.input_mem_of_pairMember s.move]
   balance via [(s.frame_l Z).combine_l Z px qx fp fq hit xd yd]
 
 end Dj_base_d
@@ -67,12 +68,12 @@ theoremₛ identity_l (xd) :
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
   have read i x : φ.denote ρ x i ↔ x = i := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨p, px, fp, eq⟩ := s.select φ ρ (fun i => i.elim0)
+  haveₛ⟨p, px, fp, eq⟩ := s.select φ ρ (fun i => i.elim0)
     (fun i ik => ⟨i, ik, (read i i).mpr rfl⟩)
   have id i (ik : M.mem i κ) : Rd_entry_d i i p := by
-    obtain_dep ⟨x, _, ix⟩ := fp.2.1 i ik
+    haveₛ⟨x, _, ix⟩ := fp.2.1 i ik
     exact (read i x).mp (eq i x ix) ▸ ix
-  obtain_dep ⟨P, _, pp⟩ := fn.2.2 p px
+  haveₛ⟨P, _, pp⟩ := fn.2.2 p px
   let ψ := set! (x R) ⟪∀ z ∈ x, ⌜rd_entry0_m⌝ₚ(z, z, R)⟫
   let τ (a b : M.Domain) := envₛ[a, b]
   have sat a b : Formula.satisfies (τ a b) ψ ↔ ∀ i, M.mem i a → Rd_entry_d i i b := by
@@ -91,8 +92,8 @@ theoremₛ function_l {P} (pp : Rd_entry_d p P j) (fp) : Fn0_d δ δ P := by
 
 theoremₛ comp_l (xp : Dj_proj_d κ j ξ η p) (yq : Dj_proj_d κ j η ζ q) :
     ∃ r, Dj_proj_d κ j ξ ζ r ∧ Cp0_d κ κ κ p q r := by
-  obtain_dep ⟨fp, P, pp, xy⟩ := xp
-  obtain_dep ⟨fq, Q, qq, yz⟩ := yq
+  haveₛ⟨fp, P, pp, xy⟩ := xp
+  haveₛ⟨fq, Q, qq, yz⟩ := yq
   have fn := s.inject.1
   have kx := fn.input_mem_of_pairMember s.move
   let φ : Delta0BinarySchema 3 := {
@@ -102,16 +103,16 @@ theoremₛ comp_l (xp : Dj_proj_d κ j ξ η p) (yq : Dj_proj_d κ j η ζ q) :
   have read i w : φ.denote ρ w i ↔ ∃ v, M.mem v κ ∧ Rd_entry_d i v p ∧ Rd_entry_d v w q := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨r, rx, fr, sel⟩ := s.select φ ρ (by rowₛ) (by
+  haveₛ⟨r, rx, fr, sel⟩ := s.select φ ρ (by rowₛ) (by
       intro i hi
-      obtain_dep ⟨v, vk, iv⟩ := fp.2.1 i hi
-      obtain_dep ⟨w, wk, vw⟩ := fq.2.1 v vk
+      haveₛ⟨v, vk, iv⟩ := fp.2.1 i hi
+      haveₛ⟨w, wk, vw⟩ := fq.2.1 v vk
       balance via [])
   have cr : Cp0_d κ κ κ p q r := by
     refine ⟨fr, fun i hi => ?_⟩
-    obtain_dep ⟨w, wk, iw⟩ := fr.2.1 i hi
+    haveₛ⟨w, wk, iw⟩ := fr.2.1 i hi
     balance via [(read i w).mp (sel i w iw)]
-  obtain_dep ⟨R, _, rr⟩ := fn.2.2 r rx
+  haveₛ⟨R, _, rr⟩ := fn.2.2 r rx
   let τ (a b c d : M.Domain) : Env M 4 := ⟨Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d))), fun _ => a⟩
   let ψ := cp0_m (.bound 0 : Term 4) (.bound 0) (.bound 0) (.bound 1) (.bound 2) (.bound 3)
   have sat a b c d : Formula.satisfies (τ a b c d) ψ ↔ Cp0_d a a a b c d := cp0_sat_l Z.1 ..

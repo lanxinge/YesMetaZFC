@@ -27,12 +27,12 @@ include Z hw ld lb lv ht db num cut
 theoremₛ Ra_power_cut_d.diagram_l (acc : Ra_acceptable_d k A β)
     (wv : M.mem ω V) (dv : M.mem D V) (fx : M.mem f X) (fn : Fn0_d D X f) :
     ∃ B R S, M.mem B V ∧ M.mem R V ∧ M.mem S V ∧ Rdg_data_d ω V X A D B R S f := by
-  obtain_dep ⟨C,cards⟩ := ra_card_set_l Z X
+  haveₛ⟨C,cards⟩ := ra_card_set_l Z X
   have cl := cards.closed_l Z hw cut.ordinal cut.level acc
   haveₛ agree := cut.agree_l via []
-  obtain_dep ⟨B,R,bv,rv,table⟩ := rdg_low_table_l Z cut.ordinal cut.level (ja_value_closed_l K lb.1 lv).1
+  haveₛ⟨B,R,bv,rv,table⟩ := rdg_low_table_l Z cut.ordinal cut.level (ja_value_closed_l K lb.1 lv).1
     agree cl wv dv fx fn
-  obtain_dep ⟨S,sv,low⟩ := fillₛ cut.low_values_l via []
+  haveₛ⟨S,sv,low⟩ := cut.low_values_l via []
   balance via []
 
 end
@@ -44,8 +44,8 @@ theoremₛ Rdg_data_d.image_l (hw : M.IsOmega ω)
     (wx : M.mem ω X) (dd : Rd_entry_d D D' j) (bb : Rd_entry_d B B' j)
     (rr : Rd_entry_d R R' j) (ss : Rd_entry_d S T j) (fg : Rd_entry_d f g j)
     (data : Rdg_data_d ω V X A D B R S f) : Rdg_data_d ω W Y P D' B' R' T g := by
-  obtain_dep ⟨C,cards,tab⟩ := data.table
-  obtain_dep ⟨E,next⟩ := ra_card_set_l Z Y
+  haveₛ⟨C,cards,tab⟩ := data.table
+  haveₛ⟨E,next⟩ := ra_card_set_l Z Y
   haveₛ marks := map.card_set_l via []
   haveₛ table := tab.image_l via [cards.closed_l Z hw oa lx acc]
   exact ⟨⟨E,next,table⟩,data.low.image_l Z map ends dd fg ss tab.1 table.1⟩

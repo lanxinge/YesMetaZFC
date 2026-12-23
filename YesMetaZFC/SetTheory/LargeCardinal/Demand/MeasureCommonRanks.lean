@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasurePairTree
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从同一配对树读取全部候选的下降代表 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -38,34 +39,34 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
     (oθ : M.IsOrdinal θ) (size : ¬ M.CardinalLessOrEqual I θ H) :
     ∃ V A, Rq_common_reps_d P U_t θ K₀ V A := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨R,rt,val,no⟩ := fillₛ rq_pair_tree_l via []
-  obtain_dep ⟨α,J,aθ,rank⟩ := fillₛ rq_tree_rank_bounded_l via []
+  haveₛ⟨R,rt,val,no⟩ := rq_pair_tree_l via []
+  haveₛ⟨α,J,aθ,rank⟩ := rq_tree_rank_bounded_l via []
   have a_sub := oθ.transitive.memberSubset aθ
   let ρ : Env M 6 := ⟨fun i => [α,J,R,θ,U_t,P].get i,fun _ => θ⟩
   let φ : BinarySchema 6 := {code := closedₛ set! (f t α J R θ a P) ⟪⌜rq_pair_rep_m⌝ₚ(P, a, θ, R, J, α, t, f)⟫}
   have sat t f : φ.denote ρ t f ↔ Rq_pair_rep_d P U_t θ R J α t f := readₛ rq_pair_rep_sat_l (Z := Z) Z.1 ..
-  obtain_dep ⟨V,A,fn,rf⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
-    obtain_dep ⟨tk,ne⟩ := (c.domain t).mp ht
-    obtain_dep ⟨m,mw,tf⟩ := (words t).mp (tree.1 t tk)
-    obtain_dep ⟨p,pt⟩ := ne
-    obtain_dep ⟨j,a,pr⟩ := tf.1.1 p pt
+  haveₛ⟨V,A,fn,rf⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
+    haveₛ⟨tk,ne⟩ := (c.domain t).mp ht
+    haveₛ⟨m,mw,tf⟩ := (words t).mp (tree.1 t tk)
+    haveₛ⟨p,pt⟩ := ne
+    haveₛ⟨j,a,pr⟩ := tf.1.1 p pt
     have jm := tf.input_mem_of_pairMember ⟨p,pr,pt⟩
-    obtain_dep ⟨n,nw,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨j,jm⟩
+    haveₛ⟨n,nw,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨j,jm⟩
     obtainₛ s, cut := ⟪t ↾ n⟫ using I
     have sf := cut.isSetFunctionFromTo tf (fun i hi => (suc i).mpr (.inl hi))
     obtainₛ X, xx := ⟪n ⟶ P⟫ using I
     have total v : ∃ a, Rq_pair_val_d s R J α v a := by
       classical
       by_cases h : ∃ b, M.mem b R ∧ Td_zip_d s v b
-      · obtain_dep ⟨b,br,zip⟩ := h
+      · haveₛ⟨b,br,zip⟩ := h
         chaseₛ [rank.function] at b as ⟨a,_,ba⟩
         exact ⟨a,.inl ⟨b,br,zip,ba⟩⟩
       · exact ⟨α,.inr ⟨rfl,h⟩⟩
     have uniq v a b (va : Rq_pair_val_d s R J α v a) (vb : Rq_pair_val_d s R J α v b) : a = b := by
       rcases va with ⟨c,cr,zc,ca⟩ | ⟨ea,na⟩
       · rcases vb with ⟨d,dr,zd,db⟩ | ⟨_,nb⟩
-        · obtain_dep ⟨_,_,cf⟩ := (space c).mp (rt.1 c cr)
-          obtain_dep ⟨_,_,df⟩ := (space d).mp (rt.1 d dr)
+        · haveₛ⟨_,_,cf⟩ := (space c).mp (rt.1 c cr)
+          haveₛ⟨_,_,df⟩ := (space d).mp (rt.1 d dr)
           have eq := cf.1.1.eq_of_pairMember_iff Z.1 df.1.1 (fun i p => (zc i p).trans (zd i p).symm)
           chaseₛ [rank]
         · exact (nb ⟨c,cr,zc⟩).elim
@@ -82,11 +83,11 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
       (suc : M.SuccessorOf m n) : ∃ s X, Fn0_d n U_t s ∧ M.MemberSubset s t ∧
       Rq_words_d n P X ∧ Fn0_d X θ f ∧
       ∀ v, M.mem v X → ∀ a, Rd_entry_d v a f ↔ Rq_pair_val_d s R J α v a := by
-    obtain_dep ⟨i,j,s,X,step,g,h,st,xx,ff,law⟩ := row tf
+    haveₛ⟨i,j,s,X,step,g,h,st,xx,ff,law⟩ := row tf
     have e := (fn0_function_l kp g).2.1.eq Z.1 (fn0_function_l kp ft).2.1
     subst j
     have tk := ((c.domain t).mp (by chaseₛ)).1
-    obtain_dep ⟨l,lw,lf⟩ := (words t).mp (tree.1 t tk)
+    haveₛ⟨l,lw,lf⟩ := (words t).mp (tree.1 t tk)
     have e := lf.2.1.eq Z.1 (fn0_function_l kp ft).2.1
     subst l
     have nw := hw.transitive kp m lw n suc.predecessor_mem
@@ -96,12 +97,12 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
   refine ⟨V,A,fn0_of_function_l kp fn,fun t f n m tf ft suc => ?_,?_⟩
   · balance via [read tf ft suc]
   · intro t t' f g n m l k V' tf tg ft ft' s s' mV tt nm
-    obtain_dep ⟨p,X,fp,pt,xx,ff,fl⟩ := read tf ft s
-    obtain_dep ⟨q,W,fq,qt,ww,fg,gl⟩ := read tg ft' s'
+    haveₛ⟨p,X,fp,pt,xx,ff,fl⟩ := read tf ft s
+    haveₛ⟨q,W,fq,qt,ww,fg,gl⟩ := read tg ft' s'
     have tk := ((c.domain t).mp (by chaseₛ)).1
     have tk' := ((c.domain t').mp (by chaseₛ)).1
-    obtain_dep ⟨i,iw,ti⟩ := (words t).mp (tree.1 t tk)
-    obtain_dep ⟨j,jw,tj⟩ := (words t').mp (tree.1 t' tk')
+    haveₛ⟨i,iw,ti⟩ := (words t).mp (tree.1 t tk)
+    haveₛ⟨j,jw,tj⟩ := (words t').mp (tree.1 t' tk')
     have e := ti.2.1.eq Z.1 (fn0_function_l kp ft).2.1
     have e' := tj.2.1.eq Z.1 (fn0_function_l kp ft').2.1
     subst i j
@@ -115,20 +116,20 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
       ((ds_restrict_iff_l I qf tj.1).mpr qt) sub
     have pk := tree.2 t tk p ((words p).mpr ⟨n,nw,pf⟩) pt
     have qk := tree.2 t' tk' q ((words q).mpr ⟨m,mw,qf⟩) qt
-    obtain_dep ⟨d,Y',yy,filter,proper⟩ := pool V' (by chaseₛ)
+    haveₛ⟨d,Y',yy,filter,proper⟩ := pool V' (by chaseₛ)
     have cand := ((nodes t').mp tk').2
-    obtain_dep ⟨E, U₀, Y₀, a, mu, eu, yy₀, fa, ax, law⟩ := cand.1 m V' mV
+    haveₛ⟨E, U₀, Y₀, a, mu, eu, yy₀, fa, ax, law⟩ := cand.1 m V' mV
     have e := tj.1.2 m U₀ V' mu mV
     subst U₀
-    obtain_dep ⟨v,ve⟩ := proper E eu
+    haveₛ⟨v,ve⟩ := proper E eu
     have e := (fn0_function_l kp ((yy v).mp (filter.1 E eu v ve))).2.1.eq Z.1
       (fn0_function_l kp ((yy₀ v).mp ((law v).mp ve).1)).2.1
     subst d
     have e := Z.1.eq_of_same_members Y' W fun v => (yy v).trans (ww v).symm
     subst Y'
-    obtain_dep ⟨D,dV,dom⟩ := fillₛ c.prefix_large_l via [fn0_of_function_l kp tj]
+    haveₛ⟨D,dV,dom⟩ := c.prefix_large_l via [fn0_of_function_l kp tj]
     refine ⟨D,dV,fun v vd => ?_⟩
-    obtain_dep ⟨vw,hit⟩ := (dom v).mp vd
+    haveₛ⟨vw,hit⟩ := (dom v).mp vd
     have fv := (ww v).mp vw
     have vf := fn0_function_l kp fv
     obtainₛ u, cut := ⟪v ↾ n⟫ using I
@@ -137,8 +138,8 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
     have uv := (ds_restrict_iff_l I uf vf.1).mp cut
     have uq : Rq_prefix_hit_d P U_t K₀ F q v := fun r hr rq => hit r hr (fun w h => qt w (rq w h))
     haveₛ up := uq.restrict_l via [vf.1]
-    obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z pair fp fu
-    obtain_dep ⟨d,fd,zip'⟩ := td_zip_exists_l Z pair fq fv
+    haveₛ⟨b,fb,zip⟩ := td_zip_exists_l Z pair fp fu
+    haveₛ⟨d,fd,zip'⟩ := td_zip_exists_l Z pair fq fv
     have br := (val b).mpr ⟨(space b).mpr ⟨n,nw,fn0_function_l kp fb⟩,n,nw,p,pk,u,fp,fu,zip,up⟩
     have dr := (val d).mpr ⟨(space d).mpr ⟨m,mw,fn0_function_l kp fd⟩,m,mw,q,qk,v,fq,fv,zip',uq⟩
     chaseₛ [rank.function] at b as ⟨a,aa,ba⟩

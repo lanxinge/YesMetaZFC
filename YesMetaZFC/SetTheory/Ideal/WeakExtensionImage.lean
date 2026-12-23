@@ -23,7 +23,7 @@ theoremₛ il_weak_extension_image_l (kp : M.Models KP) (kn : N.Models KP)
     letₛ z := ⟪∅[L]⟫
     exact ⟨z,name_empty_l L (KP.exists_pair k) P z hz⟩
   have lift (a : E.Domain) : Ext_l (il_weak_names_l kn wn (j B)) G a.val := by
-    obtain_dep ⟨t,tx⟩ := (ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j) a.val).mp a.property
+    haveₛ⟨t,tx⟩ := (ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j) a.val).mp a.property
     exact (ext_iff_l N wn (ground_setlike_l N) (j B) (empty kn (j B)) G a.val).mpr
       ⟨j t,by balance [weak_val_image_l, kn.1]⟩
   let k (a : E.Domain) : F.Domain := ⟨a.val,lift a⟩

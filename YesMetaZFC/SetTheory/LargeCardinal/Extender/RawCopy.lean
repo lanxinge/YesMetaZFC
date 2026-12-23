@@ -43,10 +43,10 @@ theoremₛ er_copy_measure_l
     (hA : M.mem A X) (sub : ∀ x, M.mem x X → Rd_entry_d x A R → Rd_entry_d x y R)
     (hAA : Rd_entry_d A A' π) (trace : Rt_trace_d I D t R A B) (trace' : Rt_trace_d I E t' S A' B') :
     M.mem B U ↔ M.mem B' V := by
-  obtain_dep ⟨y₀, hdy₀, subsets⟩ := agree.subsets_l I hn hnm space
+  haveₛ⟨y₀, hdy₀, subsets⟩ := agree.subsets_l I hn hnm space
   have eq := agree.injection.1.1.2 d y₀ y hdy₀ hdy
   subst y₀
-  obtain_dep ⟨a, ha, ad, hak⟩ := (subsets A hA).mp sub
+  haveₛ⟨a, ha, ad, hak⟩ := (subsets A hA).mp sub
   chaseₛ [map.1] at a as ⟨a', ha', haa⟩
   have hak' := maps n m d a a' A A' hn hnm space ha ad hak haa hAA
   let d₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨d, by chaseₛ⟩
@@ -130,9 +130,9 @@ theoremₛ Er_code_d.copy_l
         (Rd_entry_d B A j ↔ Rd_entry_d x' A j₁)) ∧
       (∀ B A, Rd_entry_d t B p → Rd_entry_d t' A q → Rd_entry_d B A j) ∧
       (M.IsSetBijectionFromTo I π X Y → ∀ A, M.mem A C' → ∃ B, M.mem B C ∧ Rd_entry_d B A j) := by
-  obtain_dep ⟨n₀, m, b, d, u, D, i, t, y, U, G, p, C, W,
+  haveₛ⟨n₀, m, b, d, u, D, i, t, y, U, G, p, C, W,
     hn, fa₀, hnm, fn, graph, space, value, dc, fi, id, rt, hdy, measure, family, quotient⟩ := code
-  obtain_dep ⟨n₁, m', b', d', u', E, i', t', y', V, H, q, C', W',
+  haveₛ⟨n₁, m', b', d', u', E, i', t', y', V, H, q, C', W',
     _, fa₁, hnm', fn', graph', space', value', ec, fi', id', rt', hdy', measure', family', quotient'⟩ := code'
   have eq := fa₀.domain_eq_l hZF.1 fa
   subst n₀
@@ -143,7 +143,7 @@ theoremₛ Er_code_d.copy_l
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨hw, digits⟩ := fillₛ numbers.omega_map_l via []
+  haveₛ⟨hw, digits⟩ := numbers.omega_map_l via []
   haveₛ hmm := digits .. hnm hnm'
   have hbb := Rr_finite_d.map_l hZF hω mx my map ext numbers numbers' fa fa' assign
     ⟨n, m, hn, fa, hnm, fn, graph⟩ ⟨n, m', hn, fa', hnm', fn', graph'⟩
@@ -183,8 +183,8 @@ theoremₛ Er_code_d.copy_l
   have eq := agree'.injection.1.1.2 d' y₂ y' hdy₂ hdy'
   have hyy : Rd_entry_d y y' π := eq ▸ hyy₂
   -- 只要求原有限幂的幂集；目标幂集由所属初等图搬运。
-  obtain_dep ⟨v, power⟩ := powers m₀ d₀ ((numbers.image m).mpr ⟨n, hn, hnm⟩) ds
-  obtain_dep ⟨v', hv', hvv⟩ := map.1.1.2.2 v.val v.property
+  haveₛ⟨v, power⟩ := powers m₀ d₀ ((numbers.image m).mpr ⟨n, hn, hnm⟩) ds
+  haveₛ⟨v', hv', hvv⟩ := map.1.1.2.2 v.val v.property
   let ρ := envₛ[d₀, v]
   let η := envₛ[d₁, ⟨v', hv'⟩]
   have power' := (Formula.satisfies_isPowerSet_iff η (.bound 1) .newest).mp
@@ -192,14 +192,14 @@ theoremₛ Er_code_d.copy_l
       (by closedₛ [Formula.isPowerSet]) ρ η
       (by rowₛ)).mp ((Formula.satisfies_isPowerSet_iff ρ (.bound 1) .newest).mpr power))
   haveₛ theory' := theory.map_l via []
-  obtain_dep ⟨P, ft, _, source, measureU⟩ := agree.measure_l I hZF hω parent theory mx.2.1 hN ξ m₀ d₀ u₀
+  haveₛ⟨P, ft, _, source, measureU⟩ := agree.measure_l I hZF hω parent theory mx.2.1 hN ξ m₀ d₀ u₀
     hn hnm space dc (fn0_function_l (ZF.modelsKP hZF) fi) id rt hdy ⟨v, power⟩ ultra measure
-  obtain_dep ⟨Q, ft', _, target, measureV⟩ := agree'.measure_l I hZF hω parent' theory' my.2.1 hN' ξ' m₁ d₁ u₁
+  haveₛ⟨Q, ft', _, target, measureV⟩ := agree'.measure_l I hZF hω parent' theory' my.2.1 hN' ξ' m₁ d₁ u₁
     hn hnm' space' ec (fn0_function_l (ZF.modelsKP hZF) fi') id' rt' hdy' ⟨⟨v', hv'⟩, power'⟩ ultra' measure'
   have dom s x (hsx : Rd_entry_d s x t) := (agree.predecessors d y hdy x).mpr
     ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
   have onto x (hx : Rd_entry_d x y R) : ∃ s, Rd_entry_d s x t := by
-    obtain_dep ⟨s, hsd, hsx⟩ := (agree.predecessors d y hdy x).mp hx
+    haveₛ⟨s, hsd, hsx⟩ := (agree.predecessors d y hdy x).mp hx
     have hs := (dc s).mpr ⟨agree.domain s (agree.injection.1.input_mem_of_pairMember hsx), hsd⟩
     exact ⟨s, (rt.2 s x).mpr ⟨hs, hsx⟩⟩
   have dom' s x (hsx : Rd_entry_d s x t') := (agree'.predecessors d' y' hdy' x).mpr
@@ -213,9 +213,9 @@ theoremₛ Er_code_d.copy_l
     (px.native_l I parent.2.1) (py.native_l I parent'.2.1) copy).mp collection
   haveₛ small₀ := small via []
   have small₁ := (copy.small_l I hZF hω parent parent' hyy).mp small₀
-  obtain_dep ⟨K, j, fK, spec, embedding, lift⟩ := fillₛ rc_copy_embedding_l via [collection.uniform_l I small₀,
+  haveₛ⟨K, j, fK, spec, embedding, lift⟩ := rc_copy_embedding_l via [collection.uniform_l I small₀,
     collection'.uniform_l I small₁, fn0_of_function_l (ZF.modelsKP hZF) ft, fn0_of_function_l (ZF.modelsKP hZF) ft']
-  obtain_dep ⟨classes, representatives⟩ := rc_copy_class_l I hZF.1 measureU.base measureV.base
+  haveₛ⟨classes, representatives⟩ := rc_copy_class_l I hZF.1 measureU.base measureV.base
     quotient.map quotient'.map fK spec embedding.1.1 lift
   have frame : Er_frame_d I ω L N T ξ.val f.val z X R k a o n m b d u D i t y U G p C W :=
     ⟨hn, fa, hnm, fn, graph, space, value, dc, fi, id, rt, hdy, measure, family, quotient⟩
@@ -230,17 +230,17 @@ theoremₛ Er_code_d.copy_l
   have ft₁ := fn0_of_function_l (ZF.modelsKP hZF) ft'
   let y₀ : (smdl_structure_l I (R := R) parent.2.1).Domain := ⟨y, copy.1.1.input_mem_of_pairMember hyy⟩
   let y₁ : (smdl_structure_l I (R := S) parent'.2.1).Domain := ⟨y', copy.1.1.output_mem_of_pairMember hyy⟩
-  obtain_dep ⟨j₀, embed₀, constants₀⟩ := rc_constant_embedding_l hZF hω parent px theory y₀
+  haveₛ⟨j₀, embed₀, constants₀⟩ := rc_constant_embedding_l hZF hω parent px theory y₀
     (collection.uniform_l I small₀) ft₀ dom source measureU
     ((rc_family_native_l I parent.2.1 (px.native_l I parent.2.1) y₀ ft₀).mp family) quotient
-  obtain_dep ⟨j₁, embed₁, constants₁⟩ := rc_constant_embedding_l hZF hω parent' py theory' y₁
+  haveₛ⟨j₁, embed₁, constants₁⟩ := rc_constant_embedding_l hZF hω parent' py theory' y₁
     (collection'.uniform_l I small₁) ft₁ dom' target measureV
     ((rc_family_native_l I parent'.2.1 (py.native_l I parent'.2.1) y₁ ft₁).mp family') quotient'
   have points₀ x B : Rd_entry_d x B j₀ ↔ M.mem x X ∧
       ∃ g, Fn0_d D X g ∧ M.mem g B ∧ Rs_const_d D x g ∧ Rd_entry_d g B p := by
     constructor
     · intro hxB
-      obtain_dep ⟨hx, g, hg, constant, gp⟩ := (constants₀ x B).mp hxB
+      haveₛ⟨hx, g, hg, constant, gp⟩ := (constants₀ x B).mp hxB
       exact_pack ⟨hx, g, quotient.map.functions g hg, quotient.map.representative_l I measureU.base gp, constant, gp⟩
     · rintro ⟨hx, g, _, _, constant, gp⟩
       exact (constants₀ x B).mpr ⟨hx, g, quotient.map.projection.input_mem_of_pairMember gp, constant, gp⟩
@@ -248,12 +248,12 @@ theoremₛ Er_code_d.copy_l
       ∃ g, Fn0_d E Y g ∧ M.mem g B ∧ Rs_const_d E x g ∧ Rd_entry_d g B q := by
     constructor
     · intro hxB
-      obtain_dep ⟨hx, g, hg, constant, gp⟩ := (constants₁ x B).mp hxB
+      haveₛ⟨hx, g, hg, constant, gp⟩ := (constants₁ x B).mp hxB
       exact_pack ⟨hx, g, quotient'.map.functions g hg, quotient'.map.representative_l I measureV.base gp, constant, gp⟩
     · rintro ⟨hx, g, _, _, constant, gp⟩
       exact (constants₁ x B).mpr ⟨hx, g, quotient'.map.projection.input_mem_of_pairMember gp, constant, gp⟩
   have coordinate B A (htB : Rd_entry_d t B p) (htA : Rd_entry_d t' A q) : Rd_entry_d B A j := by
-    obtain_dep ⟨g, hg, htg⟩ := fK.2.2 t (quotient.map.projection.input_mem_of_pairMember htB)
+    haveₛ⟨g, hg, htg⟩ := fK.2.2 t (quotient.map.projection.input_mem_of_pairMember htB)
     have eq := (((spec t g).mp htg).2.2).coordinate_l hZF hω parent parent' copy px hyy ft₁
       (quotient'.map.functions g hg) onto dom'
     exact lift t t' B A (eq ▸ htg) htB htA
@@ -261,13 +261,13 @@ theoremₛ Er_code_d.copy_l
   have ontoClasses (bj : M.IsSetBijectionFromTo I π X Y) A (hA : M.mem A C') :
       ∃ B, M.mem B C ∧ Rd_entry_d B A j := by
     have onto' x (hx : Rd_entry_d x y' S) : ∃ s, Rd_entry_d s x t' := by
-      obtain_dep ⟨s,sd,sx⟩ := (agree'.predecessors d' y' hdy' x).mp hx
+      haveₛ⟨s,sd,sx⟩ := (agree'.predecessors d' y' hdy' x).mp hx
       exact ⟨s,(rt'.2 s x).mpr ⟨(ec s).mpr
         ⟨agree'.domain s (agree'.injection.1.input_mem_of_pairMember sx),sd⟩,sx⟩⟩
-    obtain_dep ⟨P,bP,ps⟩ := fillₛ rc_copy_family_iso_l via []
-    obtain_dep ⟨g,hgA⟩ := (quotient'.map.range A).mp hA
-    obtain_dep ⟨f,hf,fg⟩ := bP.2 g (quotient'.map.projection.input_mem_of_pairMember hgA)
-    obtain_dep ⟨B,hB,hfB⟩ := quotient.map.projection.2.2 f hf
+    haveₛ⟨P,bP,ps⟩ := rc_copy_family_iso_l via []
+    haveₛ⟨g,hgA⟩ := (quotient'.map.range A).mp hA
+    haveₛ⟨f,hf,fg⟩ := bP.2 g (quotient'.map.projection.input_mem_of_pairMember hgA)
+    haveₛ⟨B,hB,hfB⟩ := quotient.map.projection.2.2 f hf
     exact ⟨B,hB,lift f g B A ((spec f g).mpr ((ps f g).mp fg)) hfB hgA⟩
   refine_pack ⟨D, E, t, t', y, y', U, V, G, H, p, q, C, C', W, W', K, j, j₀, j₁,
     by balance [fn0_of_function_l] , by balance [fn0_of_function_l] , hyy,
@@ -275,9 +275,9 @@ theoremₛ Er_code_d.copy_l
     fK, spec, embedding, lift, classes, raw_classes, representatives, embed₀, embed₁, points₀, points₁, ?_, coordinate, ontoClasses⟩
   -- 常值代表的实际复制给出两条原模型嵌入之间的交换方块。
   intro x x' B A hxx hxB
-  obtain_dep ⟨_, g, hg, constant, gp⟩ := (constants₀ x B).mp hxB
-  obtain_dep ⟨g', hg', hgg⟩ := fK.2.2 g hg
-  obtain_dep ⟨A', _, gq⟩ := quotient'.map.projection.2.2 g' hg'
+  haveₛ⟨_, g, hg, constant, gp⟩ := (constants₀ x B).mp hxB
+  haveₛ⟨g', hg', hgg⟩ := fK.2.2 g hg
+  haveₛ⟨A', _, gq⟩ := quotient'.map.projection.2.2 g' hg'
   have constant' := (((spec g g').mp hgg).2.2).constant_l hZF hω parent parent' copy px hyy hxx
     ft₀ ft₁ onto dom' constant
   have hxA := (constants₁ x' A').mpr ⟨copy.1.1.output_mem_of_pairMember hxx, g', hg', constant', gq⟩

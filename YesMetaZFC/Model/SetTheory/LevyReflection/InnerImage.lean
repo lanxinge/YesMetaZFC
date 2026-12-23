@@ -31,7 +31,7 @@ theoremₛ Smap_d.inner_rel_l (ne : Nonempty {x // M.mem x B}) {n}
       (lr_rel_m φ .newest (fun i => .bound i.succ)) := by
   have b := image_smem_l e ei ef l k dst
   let D := smdl_structure_l I (R := e S) b.1.2.1
-  obtain_dep ⟨z,zv⟩ := b.1.2.1
+  haveₛ⟨z,zv⟩ := b.1.2.1
   let σ : Env D n := ⟨fun i => ⟨e (η.bound i),by chaseₛ⟩,
     fun _ => ⟨z,zv⟩⟩
   have sat := (smem_formula_l I src ne φ ρ).trans
@@ -60,7 +60,7 @@ theoremₛ Smap_d.inner_map_l (tr : M.TransitiveSet B) (wb : M.mem (e o) B)
   let τ : Env N 0 := ⟨Fin.elim0,fun _ => V⟩
   apply (map.inner_rel_l e ei ef W Z hw tv src dst ne s.formula s.freeClosed
     ⟨Fin.elim0,f⟩ τ (fun i => i.elim0)).mpr
-  obtain_dep ⟨x,xv⟩ := dst.1.2.1
+  haveₛ⟨x,xv⟩ := dst.1.2.1
   exact (lr_rel_decode_l J dst.1 dst.2 tv s.formula s.freeClosed
     ⟨Fin.elim0,fun _ => ⟨x,xv⟩⟩ (τ.push V) .newest (fun i => .bound i.succ) rfl
     (fun i => i.elim0)).mpr ((Structure.satisfiesSentence_iff _ s).mp (mdl.2 s hs) _)

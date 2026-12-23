@@ -80,19 +80,19 @@ theoremₛ rt_base_l (hZF) {X R D t V}
   have top : Rt_trace_d I D t R d.val D := fun s => ⟨fun hs => by
     chaseₛ, And.left⟩
   have bounds A (hA : M.mem A V) : M.MemberSubset A D := by
-    obtain_dep ⟨_, _, _, tr⟩ := (spec A).mp hA
+    haveₛ⟨_, _, _, tr⟩ := (spec A).mp hA
     exact fun s hs => ((tr s).mp hs).1
   refine ⟨bounds, (spec D).mpr ⟨d.val, d.property, base.top, top⟩, ?_⟩
   intro A B hA hB
-  obtain_dep ⟨a, ha, hau, trA⟩ := (spec A).mp hA
-  obtain_dep ⟨b, hb, hbu, trB⟩ := (spec B).mp hB
-  obtain_dep ⟨c, hcu, ca, cb⟩ := base.meet ⟨a, ha⟩ ⟨b, hb⟩ hau hbu
-  obtain_dep ⟨C, trC⟩ := rt_trace_exists_l I hZF D t R c.val
+  haveₛ⟨a, ha, hau, trA⟩ := (spec A).mp hA
+  haveₛ⟨b, hb, hbu, trB⟩ := (spec B).mp hB
+  haveₛ⟨c, hcu, ca, cb⟩ := base.meet ⟨a, ha⟩ ⟨b, hb⟩ hau hbu
+  haveₛ⟨C, trC⟩ := rt_trace_exists_l I hZF D t R c.val
   have pull {a : (smdl_structure_l I (R := R) nx).Domain} {A : M.Domain}
       (trA : Rt_trace_d I D t R a.val A) (ca : (smdl_structure_l I (R := R) nx).MemberSubset c a) :
       M.MemberSubset C A := by
     rintro s hs
-    obtain_dep ⟨hsD, x, hsx, hxc⟩ := (trC s).mp hs
+    haveₛ⟨hsD, x, hsx, hxc⟩ := (trC s).mp hs
     exact (trA s).mpr ⟨hsD, x, hsx, ca ⟨x, by chaseₛ⟩ hxc⟩
   exact ⟨C, (spec C).mpr ⟨c.val, c.property, hcu, trC⟩, pull trA ca, pull trB cb⟩
 
@@ -116,13 +116,13 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
     Rel_ultra_d D P V := by
   let N := smdl_structure_l I (R := R) nx
   have bounds A (hA : M.mem A P) : M.MemberSubset A D := by
-    obtain_dep ⟨_, _, trace⟩ := (source A).mp hA
+    haveₛ⟨_, _, trace⟩ := (source A).mp hA
     exact fun s hs => ((trace s).mp hs).1
   have top : Rt_trace_d I D t R d.val D := fun s => ⟨fun hs => by
     chaseₛ, And.left⟩
   -- 任意坐标迹先在原模型内截到 d，随后才作子集比较。
   have normalize A (hA : M.mem A P) : ∃ a : N.Domain, N.MemberSubset a d ∧ Rt_trace_d I D t R a.val A := by
-    obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA
+    haveₛ⟨B, hB, trace⟩ := (source A).mp hA
     obtainₛ a, cut := ⟪z ∈ d | z ∈ ⌜(⟨B, hB⟩ : N.Domain)⌝ₛ⟫
     refine ⟨a, fun x hx => ((cut x).mp hx).1, fun s => ?_⟩
     by_cases hs : M.mem s D
@@ -135,14 +135,14 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
       (ha : Rt_trace_d I D t R a.val A) (hb : Rt_trace_d I D t R b.val B)
       (ab : M.MemberSubset A B) : N.MemberSubset a b := by
     intro x hx
-    obtain_dep ⟨s, _, hsx⟩ := onto x.val x.property (ad x hx)
+    haveₛ⟨s, _, hsx⟩ := onto x.val x.property (ad x hx)
     exact (hb.value_l I ft hsx).mp (ab s ((ha.value_l I ft hsx).mpr hx))
   have field : Field_d D P := by
     refine ⟨bounds, (source D).mpr ⟨d.val, d.property, top⟩, ?_, ?_⟩
     · intro A hA
-      obtain_dep ⟨a, _, ha⟩ := normalize A hA
+      haveₛ⟨a, _, ha⟩ := normalize A hA
       obtainₛ b, diff := ⟪z ∈ d | z ∉ a⟫
-      obtain_dep ⟨B, hb⟩ := rt_trace_exists_l I hZF D t R b.val
+      haveₛ⟨B, hb⟩ := rt_trace_exists_l I hZF D t R b.val
       refine ⟨B, (source B).mpr ⟨b.val, b.property, hb⟩, fun s => ?_⟩
       by_cases hs : M.mem s D
       · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
@@ -151,10 +151,10 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
             ((not_congr (ha.value_l I ft hsx).symm).trans (and_iff_right hs).symm)))
       · exact iff_of_false (fun h => hs ((hb s).mp h).1) (fun h => hs h.1)
     · intro A B hA hB
-      obtain_dep ⟨a, _, ha⟩ := normalize A hA
-      obtain_dep ⟨b, _, hb⟩ := normalize B hB
+      haveₛ⟨a, _, ha⟩ := normalize A hA
+      haveₛ⟨b, _, hb⟩ := normalize B hB
       obtainₛ c, inter := ⟪z ∈ a | z ∈ b⟫
-      obtain_dep ⟨C, hc⟩ := rt_trace_exists_l I hZF D t R c.val
+      haveₛ⟨C, hc⟩ := rt_trace_exists_l I hZF D t R c.val
       refine ⟨C, (source C).mpr ⟨c.val, c.property, hc⟩, fun s => ?_⟩
       by_cases hs : M.mem s D
       · chaseₛ [ft] at s as ⟨x, hx, hsx⟩
@@ -162,35 +162,35 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
           (and_congr (ha.value_l I ft hsx).symm (hb.value_l I ft hsx).symm))
       · exact iff_of_false (fun h => hs ((hc s).mp h).1) (fun h => hs (bounds A hA s h.1))
   have admissible : M.MemberSubset V P := fun A hA => by
-    obtain_dep ⟨a, _, trace⟩ := (spec A).mp hA
+    haveₛ⟨a, _, trace⟩ := (spec A).mp hA
     exact (source A).mpr ⟨a.val, a.property, trace⟩
   have base : Base_d D V := ⟨fun A hA => bounds A (admissible A hA), (spec D).mpr ⟨d,topH,top⟩, by
     intro A B hA hB
-    obtain_dep ⟨a,ha,ta⟩ := (spec A).mp hA
-    obtain_dep ⟨b,hb,tb⟩ := (spec B).mp hB
-    obtain_dep ⟨c,hc,ca,cb⟩ := meet a b ha hb
-    obtain_dep ⟨C,tc⟩ := rt_trace_exists_l I hZF D t R c.val
+    haveₛ⟨a,ha,ta⟩ := (spec A).mp hA
+    haveₛ⟨b,hb,tb⟩ := (spec B).mp hB
+    haveₛ⟨c,hc,ca,cb⟩ := meet a b ha hb
+    haveₛ⟨C,tc⟩ := rt_trace_exists_l I hZF D t R c.val
     have sub {z : N.Domain} {Z : M.Domain} (tz : Rt_trace_d I D t R z.val Z)
         (cz : N.MemberSubset c z) : M.MemberSubset C Z := fun s hs => by
-      obtain_dep ⟨hsD,x,sx,xc⟩ := (tc s).mp hs
+      haveₛ⟨hsD,x,sx,xc⟩ := (tc s).mp hs
       exact (tz s).mpr ⟨hsD,x,sx,cz ⟨x,by chaseₛ⟩ xc⟩
     exact ⟨C,(spec C).mpr ⟨c,hc,tc⟩,sub ta ca,sub tb cb⟩⟩
   refine_pack ⟨field, base, admissible, ?_, ?_, ?_⟩
   · intro A B hA hB ab
-    obtain_dep ⟨a, hau, trA⟩ := (spec A).mp hA
-    obtain_dep ⟨b, bd, trB⟩ := normalize B hB
+    haveₛ⟨a, hau, trA⟩ := (spec A).mp hA
+    haveₛ⟨b, bd, trB⟩ := normalize B hB
     exact (spec B).mpr ⟨b, by balance [up, reflect, bounded] , trB⟩
   · intro A hA
-    obtain_dep ⟨a, hau, trace⟩ := (spec A).mp hA
+    haveₛ⟨a, hau, trace⟩ := (spec A).mp hA
     obtainₛ x from proper a hau
-    obtain_dep ⟨s, _, hsx⟩ := onto x.val x.property (bounded a hau x hx)
+    haveₛ⟨s, _, hsx⟩ := onto x.val x.property (bounded a hau x hx)
     exact ⟨s, (trace.value_l I ft hsx).mpr hx⟩
   · intro A B hA hB comp
-    obtain_dep ⟨a, ad, trA⟩ := normalize A hA
-    obtain_dep ⟨b, bd, trB⟩ := normalize B hB
+    haveₛ⟨a, ad, trA⟩ := normalize A hA
+    haveₛ⟨b, bd, trB⟩ := normalize B hB
     have complement x : N.mem x b ↔ N.mem x d ∧ ¬ N.mem x a := by
       by_cases hx : N.mem x d
-      · obtain_dep ⟨s, hs, hsx⟩ := onto x.val x.property hx
+      · haveₛ⟨s, hs, hsx⟩ := onto x.val x.property hx
         exact (trB.value_l I ft hsx).symm.trans ((comp s).trans
           (and_congr (iff_of_true hs hx) (not_congr (trA.value_l I ft hsx))))
       · exact iff_of_false (fun h => hx (bd x h)) (fun h => hx h.1)
@@ -205,7 +205,7 @@ theoremₛ rt_ultra_l (hZF) {X R D t P V}
     (source) (measure : Maximal_d d u)
     (spec) :
     Rel_ultra_d D P V := by
-  obtain_dep ⟨_,power⟩ := power
+  haveₛ⟨_,power⟩ := power
   exact rt_predicate_ultra_l I hZF nx hN d ft domain onto source (fun a => (smdl_structure_l I (R := R) nx).mem a u)
     measure.1.2.1 measure.1.1 measure.1.2.2.2 measure.1.2.2.1 measure.2.1
     (fun _ _ => maximal_decides_d hN power measure)
@@ -224,15 +224,15 @@ theoremₛ rt_measure_read_l {X R D t V A} (nx)
     M.mem A V ↔ M.PairMember I a.val u.val R := by
   refine ⟨?_, fun h => (spec A).mpr ⟨a.val, a.property, h, trace⟩⟩
   intro hA
-  obtain_dep ⟨b, hb, hbu, tr⟩ := (spec A).mp hA
+  haveₛ⟨b, hb, hbu, tr⟩ := (spec A).mp hA
   let b' : (smdl_structure_l I (R := R) nx).Domain := ⟨b, hb⟩
   have eq : b' = a := ext.eq_of_same_members b' a (fun x => by
     constructor
     · intro hx
-      obtain_dep ⟨s, _, hsx⟩ := onto x.val x.property (bounded b' hbu x hx)
+      haveₛ⟨s, _, hsx⟩ := onto x.val x.property (bounded b' hbu x hx)
       exact (trace.value_l I ft hsx).mp ((tr.value_l I ft hsx).mpr hx)
     · intro hx
-      obtain_dep ⟨s, _, hsx⟩ := onto x.val x.property (sub x hx)
+      haveₛ⟨s, _, hsx⟩ := onto x.val x.property (sub x hx)
       exact (tr.value_l I ft hsx).mp ((trace.value_l I ft hsx).mpr hx))
   exact (show b = a.val from congrArg Subtype.val eq) ▸ hbu
 

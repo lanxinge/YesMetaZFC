@@ -24,14 +24,14 @@ theoremₛ nm_component_elementary_l (hZFC : M.Models ZFC)
       (∀ f g, Rd_entry_d f g K ↔ M.mem f F ∧ Cp0_d E D X t f g) ∧
       Rp_lift_d I K p q j ∧ Smap_d I ω c d C N j := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,table,push⟩ := fillₛ nm_power_project_l via []
+  haveₛ⟨t,ft,table,push⟩ := nm_power_project_l via []
   haveₛ u := nm_power_ultra_l via [v]
   haveₛ u' := nm_power_ultra_l via [w]
   have fs f := (ff f).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have gs g := (fg g).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  obtain_dep ⟨K,fk,spec⟩ := cp0_projection_l kp ft fs gs
+  haveₛ⟨K,fk,spec⟩ := cp0_projection_l kp ft fs gs
   have hk f g (h : Rd_entry_d f g K) := ((spec f g).mp h).2
-  obtain_dep ⟨j,inj,lift,_⟩ := rp_full_projection_l I Z hp (FilterZF.maximal_relative_l kp u hp)
+  haveₛ⟨j,inj,lift,_⟩ := rp_full_projection_l I Z hp (FilterZF.maximal_relative_l kp u hp)
     (FilterZF.maximal_relative_l kp u' hq) push old new (fn0_function_l kp fk) hk
   exact_pack ⟨t,K,j,table,push,fn0_function_l kp fk,spec,lift,
     rp_full_embedding_l hZFC hw source hp u u' push old new (fun f => (fs f).mpr) (fun g => (gs g).mpr)
@@ -50,19 +50,19 @@ theoremₛ nm_component_one_l
       Rp_lift_d I K p q j ∧ M.IsSetBijectionFromTo I j C N ∧ Smap_d I ω c d C N j ∧
       ∀ B E B' E', Rd_entry_d B B' j → Rd_entry_d E E' j → (Rd_entry_d B E S ↔ Rd_entry_d B' E' T) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,ft,table,push⟩ := fillₛ nm_power_one_l via [measure.ultra]
+  haveₛ⟨t,ft,table,push⟩ := nm_power_one_l via [measure.ultra]
   haveₛ u' := nm_power_ultra_l via []
   have fs f := (ff f).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have gs g := (fg g).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  obtain_dep ⟨K,fk,spec⟩ := cp0_projection_l kp push.1 fs gs
-  obtain_dep ⟨j,inj,lift,rel⟩ := rp_full_projection_l I Z hp (FilterZF.maximal_relative_l kp measure.ultra hp)
+  haveₛ⟨K,fk,spec⟩ := cp0_projection_l kp push.1 fs gs
+  haveₛ⟨j,inj,lift,rel⟩ := rp_full_projection_l I Z hp (FilterZF.maximal_relative_l kp measure.ultra hp)
     (FilterZF.maximal_relative_l kp u' hq) push old new (fn0_function_l kp fk) (fun f g h => ((spec f g).mp h).2)
   obtainₛ r, fr, inv := ⟪invₛ(t)⟫
   have all : M.IsSetSurjectiveOnto I j C N := by
     intro B hB
-    obtain_dep ⟨g,gB⟩ := (new.map.range B).mp hB
+    haveₛ⟨g,gB⟩ := (new.map.range B).mp hB
     have hg := (gs g).mp (by chaseₛ [new.map.projection])
-    obtain_dep ⟨f,comp⟩ := cp0_exists_l kp (fn0_of_function_l kp fr.1.1) hg
+    haveₛ⟨f,comp⟩ := cp0_exists_l kp (fn0_of_function_l kp fr.1.1) hg
     have rep : Cp0_d D κ X t f g := ⟨hg,fun z hz => by
       chaseₛ [push.1] at z as ⟨a,ha,za⟩
       chaseₛ [hg] at z as ⟨x,hx,zx⟩
@@ -90,15 +90,15 @@ theoremₛ nm_component_rep_l {ω κ ℓ S G X A n e D t}
     have pair i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b p := by
       refine ⟨fun ib => (read a b).mpr ⟨by chaseₛ,i,(inv a i).mpr ia,ib⟩,?_⟩
       intro ab
-      obtain_dep ⟨_,j,aj,jb⟩ := (read a b).mp ab
+      haveₛ⟨_,j,aj,jb⟩ := (read a b).mp ab
       exact index.1.2 j i a ((inv a j).mp aj) ia ▸ jb
-    obtain_dep ⟨x,_,eval⟩ := nm_eval_l Z space funs ht (fun _ h => h) fp (fun g s ts i a ia =>
+    haveₛ⟨x,_,eval⟩ := nm_eval_l Z space funs ht (fun _ h => h) fp (fun g s ts i a ia =>
       (fp.2.2 a (covers g s ts i a ia)).imp fun _ h => h.2)
     exact ⟨x,⟨p,fn0_of_function_l kp fp,pair,eval⟩⟩
   case unique =>
     intro z hz x y hx hy
-    obtain_dep ⟨p,_,read,ex⟩ := hx
-    obtain_dep ⟨r,_,read',ey⟩ := hy
+    haveₛ⟨p,_,read,ex⟩ := hx
+    haveₛ⟨r,_,read',ey⟩ := hy
     have ⟨g,s,_,ts,_⟩ := ht
     refine nm_eval_unique_l Z space funs ht (ex.change_l ts ?_) ey
     chaseₛ
@@ -127,25 +127,25 @@ theoremₛ nm_component_project_rep_l
       (fq : ∀ i a b, Rd_entry_d i a e' → (Rd_entry_d i b z ↔ Rd_entry_d a b q))
       {f s} (ts : KPair_d M t f s) i c (ic : Rd_entry_d i c s) b :
       Rd_entry_d c b p ↔ Rd_entry_d c b q := by
-    obtain_dep ⟨j,_,jc⟩ := ae.2 c (covers f s ts i c ic)
+    haveₛ⟨j,_,jc⟩ := ae.2 c (covers f s ts i c ic)
     chaseₛ [fa] at j as ⟨k,_,jk⟩
     have kc := (labels.value_l fa fb jk).mp jc
     exact (fp j c b jc).symm.trans (((tab z r zr).value_l fa ((he z).mp (fu.bound_l zr).1) jk).trans (fq k c b kc))
   have result {r y} (zr : Rd_entry_d z r u)
       (old : Nm_component_d κ A e t r y) (new : Nm_component_d κ B e' t z x) : y = x := by
-    obtain_dep ⟨p,_,fp,yp⟩ := old
-    obtain_dep ⟨q,_,fq,xq⟩ := new
+    haveₛ⟨p,_,fp,yp⟩ := old
+    haveₛ⟨q,_,fq,xq⟩ := new
     have ⟨f,s,_,ts,_⟩ := ht
     balance [nm_eval_unique_l, yp.change_l, agree]
   -- 由新坐标图的实际双射构造代表，用唯一性识别复合图。
   have forward {r q y} (zr : Rd_entry_d z r u)
       (read : ∀ i a b, Rd_entry_d i a e' → (Rd_entry_d i b z ↔ Rd_entry_d a b q))
       (old : Nm_component_d κ A e t r y) : Nm_eval_d q t y := by
-    obtain_dep ⟨p,_,fp,yp⟩ := old
+    haveₛ⟨p,_,fp,yp⟩ := old
     balance [yp.change_l, agree] via [ht]
   constructor
   · intro zx
-    obtain_dep ⟨r,zr,rx⟩ := (comp.entry_l fu ff).mp zx
+    haveₛ⟨r,zr,rx⟩ := (comp.entry_l fu ff).mp zx
     have hz := (fu.bound_l zr).1
     obtainₛ h, ih, inv := ⟪invₛ(e')⟫
     obtainₛ q, fq, read := ⟪z ∘ h⟫ via ih.1.1, (fn0_function_l kp ((he z).mp hz))
@@ -173,10 +173,10 @@ theoremₛ nm_component_rel_l {ω κ ℓ U S G X A e n D W t u f g L}
     (gu : ∀ z x, Rd_entry_d z x g ↔ M.mem z D ∧ Nm_component_d κ A e u z x) :
     Rp_rel_d I X W L f g ↔ Nm_cmp_d Z U L t u := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨B,color⟩ := nm_color_exists_l Z (κ := κ) (A := A) (e := e) (L := L) (t := t) (u := u) (S := S)
+  haveₛ⟨B,color⟩ := nm_color_exists_l Z (κ := κ) (A := A) (e := e) (L := L) (t := t) (u := u) (S := S)
   have read {z x y} (zx : Rd_entry_d z x f) (zy : Rd_entry_d z y g) : M.mem z B ↔ Rd_entry_d x y L := by
-    obtain_dep ⟨hz,p,fp,table,ev⟩ := (ft z x).mp zx
-    obtain_dep ⟨_,q,_,table',ev'⟩ := (gu z y).mp zy
+    haveₛ⟨hz,p,fp,table,ev⟩ := (ft z x).mp zx
+    haveₛ⟨_,q,_,table',ev'⟩ := (gu z y).mp zy
     have ⟨k,s,_,us,_⟩ := hu
     have same : Nm_eval_d p u y := ev'.change_l us (fun i a ia b => by
       chaseₛ)
@@ -186,7 +186,7 @@ theoremₛ nm_component_rel_l {ω κ ℓ U S G X A e n D W t u f g L}
   refine Iff.trans ?_ (fillₛ nm_cmp_color_l via []).symm
   constructor
   · rintro ⟨J,hJ,rel⟩
-    obtain_dep ⟨jd,H,hH,pos⟩ := (pow J).mp hJ
+    haveₛ⟨jd,H,hH,pos⟩ := (pow J).mp hJ
     refine ⟨H,hH,fun z fz zi => ?_⟩
     balance via [rel z (pos z fz zi), read]
   · rintro ⟨H,hH,pos⟩
@@ -225,23 +225,23 @@ theoremₛ nm_component_term_l {ω κ ℓ S G X A n e D f b}
     rcases hx with hx | hx
     · chaseₛ
     · exact hx.2.symm ▸ hb
-  obtain_dep ⟨t,te⟩ := (I).total g e
+  haveₛ⟨t,te⟩ := (I).total g e
   have term : Nm_term_d Z ω ℓ G t :=
     ⟨g,e,n,te,(funs g).mpr gg,hn,fn0_of_function_l kp (index.1.1.mono_target_l I aℓ),inc⟩
-  obtain_dep ⟨r,rr,proj⟩ := nm_component_rep_l Z space funs term index full
+  haveₛ⟨r,rr,proj⟩ := nm_component_rep_l Z space funs term index full
     (fun h s ts i a ia => by chaseₛ [(kpair_injective_l M ts te).2 ▸ ia])
   have forward z x (zx : Rd_entry_d z x r) : Rd_entry_d z x f := by
-    obtain_dep ⟨hz,p,fp,pair,h,s,w,ts,wx,spec⟩ := (proj z x).mp zx
-    obtain_dep ⟨eh,es⟩ := kpair_injective_l M ts te
+    haveₛ⟨hz,p,fp,pair,h,s,w,ts,wx,spec⟩ := (proj z x).mp zx
+    haveₛ⟨eh,es⟩ := kpair_injective_l M ts te
     subst h s
-    obtain_dep ⟨_,_,fw⟩ := (space w).mp (gg.input_mem_of_pairMember wx)
+    haveₛ⟨_,_,fw⟩ := (space w).mp (gg.input_mem_of_pairMember wx)
     have zf := fn0_function_l kp ((full z).mp hz)
     have zw := zf.1.1.eq_of_pairMember_iff Z.1 fw.1.1 (fun i y => by
       refine ⟨?_,?_⟩
       · intro iy
         chaseₛ
       · rintro h
-        obtain_dep ⟨a,ia,ay⟩ := (spec i y).mp h
+        haveₛ⟨a,ia,ay⟩ := (spec i y).mp h
         balance [pair])
     subst w
     exact (((graph z x).mp wx).2).elim id (fun h => (h.1 hz).elim)
@@ -279,7 +279,7 @@ theoremₛ nm_component_embedding_l
   let kp := ZF.modelsKP Z
   haveₛ ultra := nm_power_ultra_l via []
   have cover {t g s : M.Domain} (h : Nm_supported_d A t) (p : KPair_d M t g s) i a (ia : Rd_entry_d i a s) : M.mem a A := by
-    obtain_dep ⟨f,r,tr,h⟩ := h
+    haveₛ⟨f,r,tr,h⟩ := h
     exact h i a ((kpair_injective_l M p tr).2 ▸ ia)
   have comp {s t f g a b c d N : M.Domain} (fa : Rd_entry_d f a p) (gb : Rd_entry_d g b p)
       (sc : Rd_entry_d s c q) (td : Rd_entry_d t d q) (hs : Nm_supported_d A s) (ht : Nm_supported_d A t)
@@ -313,26 +313,26 @@ theoremₛ nm_component_embedding_l
   obtainₛ (point) j, fn, graph := ⟪a ∈ C₀ ↦ c ∈ C | Nm_component_graph_d(κ, A, e, D, p, q, a, c)⟫ using I
   case value =>
     intro a ha
-    obtain_dep ⟨f, fa⟩ := (model.map.range a).mp ha
-    obtain_dep ⟨t, g, ht, tg, read⟩ := fillₛ nm_component_term_l via
+    haveₛ⟨f, fa⟩ := (model.map.range a).mp ha
+    haveₛ⟨t, g, ht, tg, read⟩ := nm_component_term_l via
       [(ff f).mp (model.map.projection.input_mem_of_pairMember fa)]
     chaseₛ [quot.projection.function] at t as ⟨c, hc, tc⟩
     have supp : Nm_supported_d A t := ⟨g, e, tg, fun _ _ ia => by chaseₛ⟩
     refine ⟨c, hc, ⟨f, t, fa, tc, supp, read⟩, ?_⟩
     intro d hd
-    obtain_dep ⟨h, u, ha, ud, hu, eval⟩ := hd
+    haveₛ⟨h, u, ha, ud, hu, eval⟩ := hd
     balance [equal]
   have values a c : Rd_entry_d a c j ↔ Nm_component_graph_d κ A e D p q a c :=
     (graph a c).trans ⟨fun h => h.2,fun h =>
       ⟨model.map.projection.output_mem_of_pairMember h.choose_spec.choose_spec.1,h⟩⟩
   refine ⟨j,⟨fn,?_⟩,values,?_,?_⟩
   · intro a b c ac bc
-    obtain_dep ⟨f,s,fa,sc,hs,fs⟩ := (values a c).mp ac
-    obtain_dep ⟨g,t,gb,tc,ht,gt⟩ := (values b c).mp bc
+    haveₛ⟨f,s,fa,sc,hs,fs⟩ := (values a c).mp ac
+    haveₛ⟨g,t,gb,tc,ht,gt⟩ := (values b c).mp bc
     balance [equal]
   · intro a b c d ac bd
-    obtain_dep ⟨f,s,fa,sc,hs,fs⟩ := (values a c).mp ac
-    obtain_dep ⟨g,t,gb,td,ht,gt⟩ := (values b d).mp bd
+    haveₛ⟨f,s,fa,sc,hs,fs⟩ := (values a c).mp ac
+    haveₛ⟨g,t,gb,td,ht,gt⟩ := (values b d).mp bd
     refine (model.relation f g a b fa gb).trans ((comp fa gb sc td hs ht fs gt).trans
       (Iff.trans ?_ (quot.membership s t c d sc td).symm))
     have sA := (quot.projection.function.bound_l sc).1
@@ -342,7 +342,7 @@ theoremₛ nm_component_embedding_l
       exact (edge s t).mpr ⟨sA,tA,K,hK,f,v,g,w,sv,tw,
         fun p pl cs ct x y ex ey => ((mem x y).mp (read p pl cs ct x y ex ey)).2.2⟩
     · intro st
-      obtain_dep ⟨_,_,K,hK,f,v,g,w,sv,tw,read⟩ := (edge s t).mp st
+      haveₛ⟨_,_,K,hK,f,v,g,w,sv,tw,read⟩ := (edge s t).mp st
       exact_pack ⟨K,hK,f,v,g,w,sv,tw,fun p pl cs ct x y ex ey => (mem x y).mpr
         ⟨nm_eval_mem_l Z funs ((terms s).mp sA) ex,nm_eval_mem_l Z funs ((terms t).mp tA) ey,
           by balance [read]⟩⟩
@@ -350,7 +350,7 @@ theoremₛ nm_component_embedding_l
     refine ⟨fun ⟨a,ac⟩ => by
       balance via [(values a c).mp ac],?_⟩
     rintro ⟨t,tc,ht⟩
-    obtain_dep ⟨f,hf,rf⟩ := nm_component_rep_l Z space funs ((terms t).mp (quot.projection.function.bound_l tc).1)
+    haveₛ⟨f,hf,rf⟩ := nm_component_rep_l Z space funs ((terms t).mp (quot.projection.function.bound_l tc).1)
       ae full (fun _ _ ts => cover ht ts)
     chaseₛ [model.map.projection, ((ff f).mpr hf)] at f as ⟨a,_,fa⟩
     exact ⟨a,(values a c).mpr ⟨f,t,fa,tc,ht,rf⟩⟩
@@ -378,20 +378,20 @@ theoremₛ nm_component_transition_l (hZFC)
   obtainₛ i, bi, inv := ⟪invₛ(e')⟫
   obtainₛ a, af, ca := ⟪i ∘ e⟫ via (ae.1.1.mono_target_l I ab), bi.1.1
   have old_label m n (mn : Rd_entry_d m n a) : ∃ x, Rd_entry_d m x e ∧ Rd_entry_d n x e' := by
-    obtain_dep ⟨_,x,mx,xn⟩ := (ca m n).mp mn
+    haveₛ⟨_,x,mx,xn⟩ := (ca m n).mp mn
     exact ⟨x,mx,(inv x n).mp xn⟩
   have ia : M.IsIncreasingOrdinalSequence I a m := ⟨⟨⟨ie.1.1.1,af.1,af.2.1⟩,
     fun _ _ _ mn => ib.1.1.1.mem (by chaseₛ)⟩,fun i hi j hj ij x y ix jy => by
-      obtain_dep ⟨u,iu,xu⟩ := old_label i x ix
-      obtain_dep ⟨v,jv,yv⟩ := old_label j y jy
+      haveₛ⟨u,iu,xu⟩ := old_label i x ix
+      haveₛ⟨v,jv,yv⟩ := old_label j y jy
       exact (fillₛ nm_inc_reflect_l via [af.output_mem_of_pairMember ix, af.output_mem_of_pairMember jy,
         bℓ v (be.1.1.output_mem_of_pairMember yv), ie.2 i hi j hj ij u v iu jv])⟩
   have labels : Cp0_d m n ℓ a e' e := ⟨fn0_of_function_l kp (ae.1.1.mono_target_l I (fun x hx => bℓ x (ab x hx))),
     fun i hi => by
       chaseₛ⟩
-  obtain_dep ⟨u,L,j,read,push,fL,comp,lift,elem⟩ := fillₛ nm_component_elementary_l via [fn0_of_function_l kp af]
+  haveₛ⟨u,L,j,read,push,fL,comp,lift,elem⟩ := nm_component_elementary_l via [fn0_of_function_l kp af]
   refine ⟨j,elem,fun A₀ b x y aj ax by₀ => ?_⟩
-  obtain_dep ⟨f,t,fp,tx,st,table⟩ := (oldChart A₀ x).mp ax
+  haveₛ⟨f,t,fp,tx,st,table⟩ := (oldChart A₀ x).mp ax
   chaseₛ [old.map.projection] as fF : M.mem f F
   chaseₛ [fL] at f as ⟨g,hg,fg⟩
   chaseₛ [new.map.projection] at g as ⟨b',_,gb⟩
@@ -399,13 +399,13 @@ theoremₛ nm_component_transition_l (hZFC)
   subst b
   have ht := (terms t).mp (qr.bound_l tx).1
   have cover {h s} (ts : KPair_d M t h s) i a (ia : Rd_entry_d i a s) : M.mem a A := by
-    obtain_dep ⟨c,d,td,all⟩ := st
+    haveₛ⟨c,d,td,all⟩ := st
     exact all i a ((kpair_injective_l M ts td).2 ▸ ia)
   have spec := nm_component_project_rep_l Z space funs ht ae be (fn0_of_function_l kp af)
     bℓ labels he push.1 (fun z r h => ((read z r).mp h).2) (fun _ _ ts => cover ts)
     (old.map.functions f fF) ((comp f g).mp fg).2 table
   have bx := (newChart b' x).mpr ⟨g,t,gb,tx,by
-    obtain_dep ⟨h,s,ts,all⟩ := st
+    haveₛ⟨h,s,ts,all⟩ := st
     exact ⟨h,s,ts,fun i a ia => ab a (all i a ia)⟩,spec⟩
   balance [fv.2]
 
@@ -428,7 +428,7 @@ theoremₛ nm_support_one_l
       ∀ f a x v, Rd_entry_d f a p → M.mem v X → Rs_const_d κ v f → Rd_entry_d a x j →
         ∃ t g s, Rd_entry_d t x q ∧ Nm_term_d Z ω o G t ∧ KPair_d M t g s ∧ Rs_const_d S v g := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨e,fe,ids⟩ := fn0_identity_l kp n
+  haveₛ⟨e,fe,ids⟩ := fn0_identity_l kp n
   have ef := fn0_function_l kp fe
   have be : M.IsSetBijectionFromTo I e n n := ⟨⟨ef,fun i j a ia ja =>
     ((ids i a).mp ia).2.trans ((ids j a).mp ja).2.symm⟩,fun a ha => ⟨a,ha,(ids a a).mpr ⟨ha,rfl⟩⟩⟩
@@ -440,14 +440,14 @@ theoremₛ nm_support_one_l
   have hd z := (dD z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   letₛ P := ⟪𝒫(κ)⟫
   letₛ Q := ⟪𝒫(D)⟫
-  obtain_dep ⟨W,pow⟩ := nm_power_exists_l Z (n := n) (D := D) (U := U)
+  haveₛ⟨W,pow⟩ := nm_power_exists_l Z (n := n) (D := D) (U := U)
   haveₛ ultra := nm_power_ultra_l via []
   obtainₛ J, fJ := ⟪D ⟶ X⟫ using I
   obtainₛ g, fg, _ := ⟪D ↦ B⟫ using I
-  obtain_dep ⟨d',p',N',V',next⟩ := rp_model_exists_l I Z ultra.1.base_l
+  haveₛ⟨d',p',N',V',next⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((fJ f).mp hf)) ⟨g,(fJ g).mpr fg⟩ L
-  obtain_dep ⟨u,L',i,ut,table,lift,bi,_,atom⟩ := fillₛ nm_component_one_l via []
-  obtain_dep ⟨k,ik,read,rel,range⟩ := fillₛ nm_component_embedding_l via []
+  haveₛ⟨u,L',i,ut,table,lift,bi,_,atom⟩ := nm_component_one_l via []
+  haveₛ⟨k,ik,read,rel,range⟩ := nm_component_embedding_l via []
   obtainₛ j, fj, cj := ⟪k ∘ i⟫
   refine ⟨j,⟨fj,?_⟩,?_,?_,?_⟩
   · chaseₛ
@@ -456,7 +456,7 @@ theoremₛ nm_support_one_l
   · intro f a x v fa hv constant ax
     obtainₛ g, gg, vg := ⟪S ↦ v⟫ using I
     obtainₛ s, fs, _ := ⟪o ↦ o⟫ using I via (nℓ o one.predecessor_mem)
-    obtain_dep ⟨t,tgs⟩ := (I).total g s
+    haveₛ⟨t,tgs⟩ := (I).total g s
     have oω := (hw.isOrdinal kp).transitive n hn o one.predecessor_mem
     have si : M.IsIncreasingOrdinalSequence I s o := ⟨⟨⟨Structure.IsOrdinal.of_no_members empty,fs.1,fs.2.1⟩,
       fun i hi => (empty i hi).elim⟩,fun i hi => (empty i hi).elim⟩
@@ -464,10 +464,10 @@ theoremₛ nm_support_one_l
     have t₀ : Nm_term_d Z ω o G t := ⟨g,s,o,tgs,(funs g).mpr gg,oω,
       (fn0_of_function_l kp fs).retarget_l (fun i _ ia => (empty i (by chaseₛ)).elim),si⟩
     have st : Nm_supported_d n t := ⟨g,s,tgs,fun i _ ia => (empty i (by chaseₛ)).elim⟩
-    obtain_dep ⟨r,fr,spec⟩ := nm_component_rep_l Z space funs tf be hd (fun h z tz i a ia =>
+    haveₛ⟨r,fr,spec⟩ := nm_component_rep_l Z space funs tf be hd (fun h z tz i a ia =>
       (empty i (by chaseₛ [(kpair_injective_l M tgs tz).2.symm ▸ ia])).elim)
     have value z y (zy : Rd_entry_d z y r) : y = v := by
-      obtain_dep ⟨_,_,_,_,h,s,b,ts,by₀,_⟩ := (spec z y).mp zy
+      haveₛ⟨_,_,_,_,h,s,b,ts,by₀,_⟩ := (spec z y).mp zy
       exact ((vg b y).mp ((kpair_injective_l M ts tgs).1 ▸ by₀)).2
     chaseₛ [old.map.projection] as fD : M.mem f F
     have comp : Cp0_d D κ X u f r := ⟨fn0_of_function_l kp fr,fun z hz => by

@@ -17,12 +17,12 @@ include t
 
 theoremₛ identity_l (nw : M.mem n ω) :
     ∃ F, Rd_entry_d n F P ∧ ∀ x, M.mem x W → Rd_entry_d x x F := by
-  obtain_dep ⟨F,fy,id⟩ := (t.tables_l Z).id_graph_l k
+  haveₛ⟨F,fy,id⟩ := (t.tables_l Z).id_graph_l k
   exact ⟨F,t.ops.closed_l n nw F fy id.1 (.inr (.inl id)),id.2⟩
 
 theoremₛ coord_l (nw) (left : Bool) :
     ∃ F, Rd_entry_d n F P ∧ Ra_coord_graph_d left W F := by
-  obtain_dep ⟨F,fy,c⟩ := (t.tables_l Z).coord_l k left
+  haveₛ⟨F,fy,c⟩ := (t.tables_l Z).coord_l k left
   refine ⟨F,t.ops.closed_l n nw F fy c.1 (.inr (.inr ?_)),c⟩
   cases left
   · exact .inr (.inl c)
@@ -33,7 +33,7 @@ theoremₛ zip_l (nf : Rd_entry_d n F P) (ng : Rd_entry_d n G P) :
       KPair_d M p a b → Rd_entry_d x p H := by
   obtain ⟨nw,fy,f⟩ := t.ops.bound_l nf
   obtain ⟨_,gy,g⟩ := t.ops.bound_l ng
-  obtain_dep ⟨H,hy,h⟩ := (t.tables_l Z).zip_l k fy gy f g
+  haveₛ⟨H,hy,h⟩ := (t.tables_l Z).zip_l k fy gy f g
   refine ⟨H,t.ops.closed_l n nw H hy h.1 ?_,fun _ _ _ _ => h.value_l k f g⟩
   exact .inr (.inr (.inr (.inr (.inl ⟨F,fy,nf,.inr (.inr ⟨G,gy,ng,.inl h⟩)⟩))))
 
@@ -41,19 +41,19 @@ theoremₛ comp_l (nf ng) :
     ∃ H, Rd_entry_d n H P ∧ ∀ ⦃x y z⦄, Rd_entry_d x y F → Rd_entry_d y z G → Rd_entry_d x z H := by
   obtain ⟨nw,fy,f⟩ := t.ops.bound_l nf
   obtain ⟨_,gy,g⟩ := t.ops.bound_l ng
-  obtain_dep ⟨H,hy,h⟩ := (t.tables_l Z).comp_l k fy gy f g
+  haveₛ⟨H,hy,h⟩ := (t.tables_l Z).comp_l k fy gy f g
   refine ⟨H,t.ops.closed_l n nw H hy h.1 ?_,fun _ _ _ e => (h.value_l f g e).mpr⟩
   exact .inr (.inr (.inr (.inr (.inl ⟨F,fy,nf,.inr (.inr ⟨G,gy,ng,.inr h⟩)⟩))))
 
 theoremₛ quant_l (nf) : ∃ G, Rd_entry_d n G P ∧ Ra_qgraph_d d U W F G := by
   obtain ⟨nw,fy,_⟩ := t.ops.bound_l nf
-  obtain_dep ⟨G,gy,q⟩ := (t.tables_l Z).quant_graph_l k (ja_step_spec_l K t.step).1.2
+  haveₛ⟨G,gy,q⟩ := (t.tables_l Z).quant_graph_l k (ja_step_spec_l K t.step).1.2
     t.tall t.endpoint (t.enclosed_l Z nf)
   exact ⟨G,t.ops.closed_l n nw G gy q.1 (.inr (.inr (.inr (.inr (.inl ⟨F,fy,nf,.inl q⟩))))),q⟩
 
 theoremₛ return_l (nf) : ∃ G, Rd_entry_d n G P ∧ Ra_rgraph_d d U W F G := by
   obtain ⟨nw,fy,f⟩ := t.ops.bound_l nf
-  obtain_dep ⟨G,gy,r⟩ := (t.tables_l Z).return_graph_l k (ja_step_spec_l K t.step).1.2
+  haveₛ⟨G,gy,r⟩ := (t.tables_l Z).return_graph_l k (ja_step_spec_l K t.step).1.2
     t.tall t.endpoint (t.enclosed_l Z nf) t.meet f
   exact ⟨G,t.ops.closed_l n nw G gy r.1 (.inr (.inr (.inr (.inr
     (.inl ⟨F,fy,nf,.inr (.inl r)⟩))))),r⟩
@@ -62,7 +62,7 @@ theoremₛ minimum_l (nf) (mw : M.mem m ω) (nm : M.mem n m) :
     ∃ G, Rd_entry_d m G P ∧ Ra_mgraph_d W t.L F G := by
   have fy := t.mem_l Z nf
   have ly := t.order_l Z
-  obtain_dep ⟨G,gy,r⟩ := (t.tables_l Z).min_graph_l k ⟨ly,ja_transitive_enclosure_l Z t.outer ly⟩
+  haveₛ⟨G,gy,r⟩ := (t.tables_l Z).min_graph_l k ⟨ly,ja_transitive_enclosure_l Z t.outer ly⟩
     (t.well_l Z) (t.enclosed_l Z nf)
   exact ⟨G,t.ops.closed_l m mw G gy r.1 (.inr (.inr (.inr (.inr
     (.inr ⟨n,nm,.inr ⟨F,fy,nf,r⟩⟩))))),r⟩
@@ -72,21 +72,21 @@ theoremₛ curry_l (nf) :
     ∃ G, Rd_entry_d n G P ∧ ∀ ⦃p x y a b⦄, M.mem a W → M.mem b W →
       KPair_d M a p x → KPair_d M b x y → (Ra_pos_d W G a y ↔ Ra_pos_d W F p b) := by
   have nw := (t.ops.bound_l nf).1
-  obtain_dep ⟨l,nl,left⟩ := t.coord_l Z nw true
-  obtain_dep ⟨r,nr,right⟩ := t.coord_l Z nw false
-  obtain_dep ⟨i,ni,ll⟩ := t.comp_l Z nl nl
-  obtain_dep ⟨j,nj,lr⟩ := t.comp_l Z nl nr
-  obtain_dep ⟨v,nv,jr⟩ := t.zip_l Z nj nr
-  obtain_dep ⟨u,nu,iv⟩ := t.zip_l Z ni nv
-  obtain_dep ⟨G,ng,run⟩ := t.comp_l Z nu nf
+  haveₛ⟨l,nl,left⟩ := t.coord_l Z nw true
+  haveₛ⟨r,nr,right⟩ := t.coord_l Z nw false
+  haveₛ⟨i,ni,ll⟩ := t.comp_l Z nl nl
+  haveₛ⟨j,nj,lr⟩ := t.comp_l Z nl nr
+  haveₛ⟨v,nv,jr⟩ := t.zip_l Z nj nr
+  haveₛ⟨u,nu,iv⟩ := t.zip_l Z ni nv
+  haveₛ⟨G,ng,run⟩ := t.comp_l Z nu nf
   refine ⟨G,ng,?_⟩
   intro p x y a b aw bw pa xb
   have base := t.base_l Z
-  obtain_dep ⟨s,sw,ay⟩ := base.closed.pair_l k aw (xb.mem_l M base.trans bw).2
-  obtain_dep ⟨q,qw,pb⟩ := base.closed.pair_l k (pa.mem_l M base.trans aw).1 bw
+  haveₛ⟨s,sw,ay⟩ := base.closed.pair_l k aw (xb.mem_l M base.trans bw).2
+  haveₛ⟨q,qw,pb⟩ := base.closed.pair_l k (pa.mem_l M base.trans aw).1 bw
   have sa : Rd_entry_d s a l := left.value_l sw ay
   have sq := iv (ll sa (left.value_l aw pa)) (jr (lr sa (right.value_l aw pa)) (right.value_l sw ay) xb) pb
-  obtain_dep ⟨z,_,qz⟩ := (t.bound_l Z nf).2.1 q qw
+  haveₛ⟨z,_,qz⟩ := (t.bound_l Z nf).2.1 q qw
   exact (Ra_pos_d.read_l base.trans (fn0_function_l k (t.bound_l Z ng)) ay (run sq qz)).trans
     (Ra_pos_d.read_l base.trans (fn0_function_l k (t.bound_l Z nf)) pb qz).symm
 

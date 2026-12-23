@@ -37,8 +37,8 @@ theoremₛ checked_iff .. (projection test)
       ObjectProofTree.rowCheck test.checked root = true := by
   constructor
   · intro h
-    obtain_dep ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
-    obtain_dep ⟨values, _, rfl, hQueries⟩ := (rule.checked_iff root).mp h
+    haveₛ⟨rule, hRule, h⟩ := List.any_eq_true.mp h
+    haveₛ⟨values, _, rfl, hQueries⟩ := (rule.checked_iff root).mp h
     simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
     rcases hRule with rfl | rfl | rfl
     · simpa [zeroRule, Expr.eval, ObjectProofTree.rowCheck, tag, field, payload, ObjectCodeProjection.get, ObjectCodeProjection.head, godel_unpair_value] using hQueries
@@ -131,7 +131,7 @@ noncomputable def ofNodeTest {Traw Thilbert : SetTheory} {axioms : AxiomPresenta
   let checkProof (code : Nat) (formula : SetSentence) :=
     ObjectProofTree.checked test.checked code (treeValue (SyntaxEncode.formula formula))
   have hCheckSound {code : Nat} {formula : SetSentence} (h : checkProof code formula = true) : ⊢ₘ[Thilbert] formula := by
-    obtain_dep ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (ObjectProofTree.root_iff _ _ _).mp h
+    haveₛ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩ := (ObjectProofTree.root_iff _ _ _).mp h
     have hFree : field code 0 = 0 := by simpa only [hCode, ObjectProofTree.payload_free] using hZero
     have hValue : field code 1 = treeValue (SyntaxEncode.formula formula) := by
       simpa only [hCode, ObjectProofTree.payload_formula] using hFormula.symm

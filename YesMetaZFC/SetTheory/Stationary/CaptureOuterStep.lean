@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CaptureClosure
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CaptureTowers
 /-! # 外层低塔序列的实际反射资料表
@@ -48,11 +49,11 @@ theoremₛ co_package_exists_l (hZFC : M.Models ZFC) {ω δ} (hω : M.IsOmega ω
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
   have data := woodin
-  obtain_dep ⟨_,V,_,_,regular,_,rank,_⟩ := data
+  haveₛ⟨_,V,_,_,regular,_,rank,_⟩ := data
   obtainₛ U, power := ⟪𝒫(V)⟫
-  obtain_dep ⟨A,B,F,fn,ready,select⟩ := fillₛ cp_selector_exists_l via []
+  haveₛ⟨A,B,F,fn,ready,select⟩ := cp_selector_exists_l via []
   let v : Fin 5 → M.Domain := fun i => [V,U,A,B,F].get i
-  obtain_dep ⟨r,finite,read⟩ := ZF.finite_params_l J Z hω v
+  haveₛ⟨r,finite,read⟩ := ZF.finite_params_l J Z hω v
   exact_pack ⟨r,ZF.finite_countable_l J Z hω finite,v,fun i => (read (v i)).mpr ⟨i,rfl⟩,
     regular.isLimitOrdinal,rank,power,fn,ready,select⟩
 
@@ -73,13 +74,13 @@ theoremₛ co_table_exists_l (hZFC) {ω L η} (hω)
   have read i r : ψ.denote ρ i r ↔ ∃ δ, Rd_entry_d i δ η ∧ Co_package_d J ω δ r := by
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,co_package_sat_l J (ZF.modelsKP Z)]; rfl
-  obtain_dep ⟨B,T,table,choice⟩ := ZFC.collect_choice_l J hZFC ψ ρ ω (by
+  haveₛ⟨B,T,table,choice⟩ := ZFC.collect_choice_l J hZFC ψ ρ ω (by
     intro i hi
     chaseₛ [fn] at i as ⟨δ,_,edge⟩
-    obtain_dep ⟨r,package⟩ := co_package_exists_l hZFC hω (woodin i δ edge)
+    haveₛ⟨r,package⟩ := co_package_exists_l hZFC hω (woodin i δ edge)
     balance via [])
   refine ⟨B,T,table,fun i δ r eδ er => ?_⟩
-  obtain_dep ⟨δ',eδ',package⟩ := (read i r).mp (choice i r er)
+  haveₛ⟨δ',eδ',package⟩ := (read i r).mp (choice i r er)
   balance [fn.1.2]
 
 end YesMetaZFC.SetTheory.Stationary
@@ -136,22 +137,22 @@ theoremₛ co_advance_l (hZFC : M.Models ZFC) {ω χ H η L T B : M.Domain}
       Co_link_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω η v w := by
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨hn, ⟨c,R,d,S,model,sub,elem⟩, count, hw, he, hT, ha, δ, V, eδ, rank, haV⟩ := state
+  haveₛ⟨hn, ⟨c,R,d,S,model,sub,elem⟩, count, hw, he, hT, ha, δ, V, eδ, rank, haV⟩ := state
   obtainₛ identity, bijection := ⟪idₛ(ω)⟫ using J
   have naturals := ch_countable_subset_l hZFC hω regular above hH model sub elem hw hw ⟨identity,bijection.1⟩
   chaseₛ [table, hn] at (v 0) as ⟨r,_,er⟩
   have hr := mh_function_value_mem_l Z hω (ZF.h_transitive_l J Z hH) model sub elem hT (naturals _ hn)
     (fn0_of_function_l (ZF.modelsKP Z) table) er
-  obtain_dep ⟨small,q,inside,limit,rank',power,select,ready,reply⟩ := data (v 0) δ r eδ er
+  haveₛ⟨small,q,inside,limit,rank',power,select,ready,reply⟩ := data (v 0) δ r eδ er
   haveₛ all := ch_countable_subset_l via []
   have eqV := ZF.v_unique_l J Z rank' rank
   have haV' : M.mem (v 2) (q 0) := Eq.mpr (congrArg (M.mem (v 2)) eqV) haV
-  obtain_dep ⟨Y,elemY,countY,xy,keep,capture⟩ := cs_close_l hZFC hω regular above hH limit rank' select ready reply
+  haveₛ⟨Y,elemY,countY,xy,keep,capture⟩ := cs_close_l hZFC hω regular above hH limit rank' select ready reply
     ⟨c,R,d,S,model,sub,elem⟩ count hw (all _ (inside 4)) ha haV'
-  obtain_dep ⟨j,succ,hj⟩ := hω.1.2 (v 0) hn
+  haveₛ⟨j,succ,hj⟩ := hω.1.2 (v 0) hn
   chaseₛ [fn] at j as ⟨ε,_,eε⟩
   chaseₛ [table] at j as ⟨r',_,er'⟩
-  obtain_dep ⟨_,q',_,limit',rankε,_⟩ := data j ε r' eε er'
+  haveₛ⟨_,q',_,limit',rankε,_⟩ := data j ε r' eε er'
   haveₛ hδε := increasing .. succ eδ eε
   have hVV := ZF.v_mem_l J Z rank' rankε hδε
   have hUV := v_power_mem_l J rankε limit' hVV power

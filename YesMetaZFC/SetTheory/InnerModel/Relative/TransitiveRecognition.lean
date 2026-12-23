@@ -77,7 +77,7 @@ theoremₛ ja_level_class_l .. (hZF) {C α Y}
       exact ⟨o,B,⟨Structure.IsOrdinal.of_no_members ho,hB⟩,
         (ja_zero_l S hC ho hB).symm ▸ hs⟩
     · haveₛ oa := rt_ordinal_l via [ord.mem ha]
-      obtain_dep ⟨b,ob,sb⟩ := KP.ordinal_successor_l kq oa
+      haveₛ⟨b,ob,sb⟩ := KP.ordinal_successor_l kq oa
       obtainₛ B from ja_value_exists_l S hC b
       exact ⟨b,B,⟨ob,hB⟩,(ja_equation_l S hC hB x).mpr
         (Or.inr ⟨a,sb.predecessor_mem,U,u,V,v,hv⟩)⟩
@@ -105,7 +105,7 @@ theoremₛ la_model_all_l .. (hZF) {S} (ts : M.TransitiveSet S) :
     ⟨fun hy => ⟨⟨y,la_transitive_l S hM ts x.property hy⟩,hy,rfl⟩,
       fun ⟨z,hz,eq⟩ => eq ▸ hz⟩
   intro x
-  obtain_dep ⟨a,V,⟨oa,hV⟩,xV⟩ := x.property
+  haveₛ⟨a,V,⟨oa,hV⟩,xV⟩ := x.property
   let a₀ : N.Domain := ⟨a,la_ordinal_l S hM ts oa⟩
   have ord : N.IsOrdinal a₀ := by
     balance [Iff.mpr, Model.Forcing.Internal.image_ordinal_kp_iff_l, ZF.modelsKP]

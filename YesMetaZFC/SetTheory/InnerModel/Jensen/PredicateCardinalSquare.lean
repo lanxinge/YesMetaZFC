@@ -40,25 +40,25 @@ theoremₛ ra_card_square_l : Ra_cards_d X Y π ↔ Ra_cards_d U V τ := by
   constructor
   · intro keep γ γ' gg card
     have gv := bottom.inject.1.output_mem_of_pairMember gg
-    obtain_dep ⟨c,t,cc,ct,bd⟩ := fillₛ left.card_bound_l via []
-    obtain_dep ⟨c',_,move⟩ := top.inject.1.2.2 c cc.1
+    haveₛ⟨c,t,cc,ct,bd⟩ := left.card_bound_l via []
+    haveₛ⟨c',_,move⟩ := top.inject.1.2.2 c cc.1
     have high := keep move cc
-    obtain_dep ⟨t',_,edge⟩ := right.inject.1.2.2 c' high.1
+    haveₛ⟨t',_,edge⟩ := right.inject.1.2.2 c' high.1
     haveₛ tt := sq .. move ct edge
     rcases bd with rfl | gt
     · balance [bottom.inject.1.1.2, right.card_l]
     by_cases wc : M.mem ω c
-    · obtain_dep ⟨a,T,ax,la,lt,ht⟩ := cc.level_l Z hw oa lx wc
+    · haveₛ⟨a,T,ax,la,lt,ht⟩ := cc.level_l Z hw oa lx wc
       have old := ja_value_mem_l K ax lt lx
-      obtain_dep ⟨b,_,ab⟩ := top.inject.1.2.2 a (ja_value_ordinals_l K oa lx _ ax)
-      obtain_dep ⟨T',inY,img⟩ := top.inject.1.2.2 T old
-      obtain_dep ⟨_,_,_,hist,_⟩ := top.history_l Z fin (ja_value_trans_l K lx)
+      haveₛ⟨b,_,ab⟩ := top.inject.1.2.2 a (ja_value_ordinals_l K oa lx _ ax)
+      haveₛ⟨T',inY,img⟩ := top.inject.1.2.2 T old
+      haveₛ⟨_,_,_,hist,_⟩ := top.history_l Z fin (ja_value_trans_l K lx)
         (ja_value_closed_l K oa lx) la.1 lt ab img
       have lb : M.IsLimitOrdinal b := by
         transferₛ from la via top.delta using [ab,k,KP.limit0_delta_l] reading KP.limit0_sat_l
       haveₛ pool := high.pool_l via [(ra_history_sound_l Z hist).1, top.height_l k move img ht]
-      obtain_dep ⟨P,pu,tp⟩ := left.inject.1.2.2 T old
-      obtain_dep ⟨Q,qv,tq⟩ := right.inject.1.2.2 T' inY
+      haveₛ⟨P,pu,tp⟩ := left.inject.1.2.2 T old
+      haveₛ⟨Q,qv,tq⟩ := right.inject.1.2.2 T' inY
       haveₛ pq := sq .. img tp tq
       have test := pool.image_l Z ty right cv edge tq
       have lt' : M.mem γ' t' := by
@@ -78,8 +78,8 @@ theoremₛ ra_card_square_l : Ra_cards_d X Y π ↔ Ra_cards_d U V τ := by
       exact ⟨gv,(hw.isOrdinal k).mem gw,fun i ig ⟨f,_,inj⟩ =>
         ZF.finite_ordinal_not_le_l I Z hw _ gw _ ig ⟨f,(co_inj0_iff_l k).mp inj⟩⟩
   · intro keep x y xy card
-    obtain_dep ⟨u,_,xu⟩ := left.inject.1.2.2 x card.1
-    obtain_dep ⟨v,_,yv⟩ := right.inject.1.2.2 y (top.inject.1.output_mem_of_pairMember xy)
+    haveₛ⟨u,_,xu⟩ := left.inject.1.2.2 x card.1
+    haveₛ⟨v,_,yv⟩ := right.inject.1.2.2 y (top.inject.1.output_mem_of_pairMember xy)
     exact right.reflect_card_l Z ty yv (keep (sq _ _ _ _ xy xu yv) (left.card_l Z tx cu xu card))
 
 end YesMetaZFC.SetTheory.InnerModel

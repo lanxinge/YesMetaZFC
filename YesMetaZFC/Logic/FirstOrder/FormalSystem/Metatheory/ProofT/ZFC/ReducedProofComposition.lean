@@ -133,7 +133,7 @@ theoremₛ codeProof_of_node (h𝒩 shape hShape values hValues)
   let code := exprValue 𝒩 values (ObjectProofTree.payload shape)
   haveₛ hCode := expr_natural via [ObjectProofTree.payload shape]
   have hMono : Monotone (𝒩 := 𝒩) step := by balance [checked_monotone]
-  obtain_dep ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 step hMono
+  haveₛ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 step hMono
     (shape.children.map (fun i => node 𝒩 0 [values i])) (by
       intro row hr
       obtain ⟨index, hi, rfl⟩ := List.mem_map.mp hr
@@ -147,7 +147,7 @@ theoremₛ codeProof_of_node (h𝒩 shape hShape values hValues)
       obtain ⟨index, hi, rfl⟩ := List.mem_map.mp hc
       simpa [expr_node, exprValue] using! hMembers _ (List.mem_map.mpr ⟨index, hi, rfl⟩)
     · balance [ReducedProofRowConstruction.node_row]
-  obtain_dep ⟨extended, hExtendedBound, _, hNodeMember, hExtendedClosed⟩ :=
+  haveₛ⟨extended, hExtendedBound, _, hNodeMember, hExtendedClosed⟩ :=
     insert h𝒩 step hMono hTrace hNodeNatural hClosed hNodeStep
   have hRootStep : Row 𝒩 (node 𝒩 1 [code, values 1]) extended := by
     apply branch_step h𝒩 shape hShape true values hValues
@@ -161,7 +161,7 @@ theoremₛ codeProof_of_node (h𝒩 shape hShape values hValues)
       obtain rfl := List.mem_singleton.mp hc
       simpa [expr_node, exprValue, code] using! hNodeMember
     · balance [ReducedProofRowConstruction.root_row, hValues]
-  obtain_dep ⟨finalTrace, hFinalBound, _, hRootMember, hFinalClosed⟩ :=
+  haveₛ⟨finalTrace, hFinalBound, _, hRootMember, hFinalClosed⟩ :=
     insert h𝒩 step hMono hExtendedBound
       (node_natural h𝒩 1 (fields := [code, values 1]) (by simp [code, hCode, hValues 1]))
       hExtendedClosed hRootStep
@@ -177,8 +177,8 @@ theoremₛ modus_ponens_code (h𝒩)
     (hPremise : CodeProof 𝒩 premise φ) (hImplication : CodeProof 𝒩 implication (node 𝒩 7 [φ, ψ])) :
     mem 𝒩 (mpCodeOf 𝒩 premise implication ψ) (w 𝒩) ∧
       CodeProof 𝒩 (mpCodeOf 𝒩 premise implication ψ) ψ := by
-  obtain_dep ⟨left, hLeftBound, hLeftRoot, hLeftClosed⟩ := (codeProof_trace premise φ).mp hPremise
-  obtain_dep ⟨right, hRightBound, hRightRoot, hRightClosed⟩ := (codeProof_trace _ _).mp hImplication
+  haveₛ⟨left, hLeftBound, hLeftRoot, hLeftClosed⟩ := (codeProof_trace premise φ).mp hPremise
+  haveₛ⟨right, hRightBound, hRightRoot, hRightClosed⟩ := (codeProof_trace _ _).mp hImplication
   have hpHeader := root_header_code h𝒩 hp hφ (hLeftClosed _ hLeftRoot)
   have hiHeader := root_header_code h𝒩 hi (node_natural h𝒩 7 (by simp [hφ, hψ])) (hRightClosed _ hRightRoot)
   let values : Fin 4 → 𝒩.Carrier .set := fun i => [z 𝒩, ψ, premise, implication][i]

@@ -34,15 +34,15 @@ theoremₛ idf_slots_l {i j} (hw : M.IsOmega ω) (iw : M.mem i ω) (jw : M.mem j
   have ow := hw.isOrdinal k
   have both : ∃ a, M.mem a ω ∧ M.mem i a ∧ M.mem j a := by
     rcases ow.compare_eq_l Z.1 iw jw with rfl | ij | ji
-    · obtain_dep ⟨a,ia,aw⟩ := hw.1.2 i iw
+    · haveₛ⟨a,ia,aw⟩ := hw.1.2 i iw
       exact ⟨a,aw,ia.predecessor_mem,ia.predecessor_mem⟩
-    · obtain_dep ⟨a,ja,aw⟩ := hw.1.2 j jw
+    · haveₛ⟨a,ja,aw⟩ := hw.1.2 j jw
       exact ⟨a,aw,(ja i).mpr (.inl ij),ja.predecessor_mem⟩
-    · obtain_dep ⟨a,ia,aw⟩ := hw.1.2 i iw
+    · haveₛ⟨a,ia,aw⟩ := hw.1.2 i iw
       exact ⟨a,aw,ia.predecessor_mem,(ia j).mpr (.inl ji)⟩
-  obtain_dep ⟨a,aw,ia,ja⟩ := both
-  obtain_dep ⟨b,ab,bw⟩ := hw.1.2 a aw
-  obtain_dep ⟨s,bs,sw⟩ := hw.1.2 b bw
+  haveₛ⟨a,aw,ia,ja⟩ := both
+  haveₛ⟨b,ab,bw⟩ := hw.1.2 a aw
+  haveₛ⟨s,bs,sw⟩ := hw.1.2 b bw
   exact ⟨a,b,s,aw,bw,fun e => KP.mem_irrefl_d k b (e ▸ ab.predecessor_mem),sw,
     ia,ja,ab.predecessor_mem,bs.predecessor_mem⟩
 
@@ -50,14 +50,14 @@ omit Z in
 theoremₛ Idf_rel_d.unpack_l (hw) (space : M.IsFunctionSpace I E ω X)
     (h : Idf_rel_d I ω X R E Q) :
     ∃ b : Idf_base_m I, b.ω = ω ∧ b.X = X ∧ b.R = R ∧ b.E = E ∧ b.reads (fun x y => M.PairMember I x y Q) := by
-  obtain_dep ⟨n,F,t,i,j,hF,ht,hi,hj,ne,read⟩ := h
+  haveₛ⟨n,F,t,i,j,hF,ht,hi,hj,ne,read⟩ := h
   exact ⟨⟨ω,X,R,E,n,F,t,i,j,hw,space,hF,ht,hi,hj,ne⟩,rfl,rfl,rfl,rfl,read⟩
 
 /-- 原始关系由一条关系指令读取。 -/
 theoremₛ idf_rel_self_l (hw) (X R : M.Domain) (space) : Idf_rel_d I ω X R E R := by
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i iw
-  obtain_dep ⟨a,n,F,t,c,form,tc,op⟩ := sformula_rel_l I Z hw iw jw
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨j,ij,jw⟩ := hw.1.2 i iw
+  haveₛ⟨a,n,F,t,c,form,tc,op⟩ := sformula_rel_l I Z hw iw jw
   refine ⟨n,F,t,i,j,form.2.1,form.2.2,iw,jw,
     fun e => KP.mem_irrefl_d (ZF.modelsKP Z) j (e ▸ ij.predecessor_mem),?_⟩
   obtainₛ H from seval_exists_l I Z X R E F form.2.1.2.1.1
@@ -71,7 +71,7 @@ theoremₛ Idf_base_m.defines.relation_l {b : Idf_base_m I} {P : M.Domain → M.
     ∃ Q, Idf_rel_d I b.ω b.X b.R b.E Q ∧ M.IsSetRelationOn I Q b.X ∧
       ∀ x y, M.mem x b.X → M.mem y b.X → (M.PairMember I x y Q ↔ P x y) := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨i,j,s,iw,jw,ne,sw,ui,vi,ij,js⟩ := idf_slots_l Z b.omega b.left b.right
+  haveₛ⟨i,j,s,iw,jw,ne,sw,ui,vi,ij,js⟩ := idf_slots_l Z b.omega b.left b.right
   let v : Fin 2 → M.Domain := Fin.cases i (fun _ => j)
   have ow := b.omega.isOrdinal k
   have js' := (ow.mem sw).transitive j js
@@ -79,7 +79,7 @@ theoremₛ Idf_base_m.defines.relation_l {b : Idf_base_m I} {P : M.Domain → M.
   have diff {a c} (h : M.mem a c) : c ≠ a := fun e => KP.mem_irrefl_d k a (e ▸ h)
   have ok : b.slots s v := ⟨sw,js' _ (ij' _ ui),js' _ (ij' _ vi),Fin.cases
     ⟨js' _ ij,diff ui,diff vi⟩ (fun _ => ⟨js,diff (ij' _ ui),diff (ij' _ vi)⟩)⟩
-  obtain_dep ⟨n,F,t,add,read⟩ := test b.start_l ok
+  haveₛ⟨n,F,t,add,read⟩ := test b.start_l ok
   have eval f (fe : M.mem f b.E) x y (ix : M.PairMember I i x f) (jy : M.PairMember I j y f) :
       Ssat_d I b.X b.R b.E F n t f ↔ P x y := by
     let p : Fin 2 → M.Domain := Fin.cases x (fun _ => y)
@@ -92,7 +92,7 @@ theoremₛ Idf_base_m.defines.relation_l {b : Idf_base_m I} {P : M.Domain → M.
   have val x y (xx : M.mem x X) (yx : M.mem y X) : M.PairMember I x y Q ↔ P x y := by
     refine (edge x y).trans ⟨fun ⟨_,_,f,fe,ix,jy,h⟩ => (eval f fe x y ix jy).mp h,fun h => ?_⟩
     obtainₛ g,gn,gx := ⟪b.ω ↦ x⟫ using I
-    obtain_dep ⟨a,upd,an⟩ := senv_update_exists_l I Z gn jw yx
+    haveₛ⟨a,upd,an⟩ := senv_update_exists_l I Z gn jw yx
     have ix := (upd.2 i x).mpr (.inr ⟨ne,by balance via [gx,iw]⟩)
     have jy := (upd.2 j y).mpr (.inl ⟨rfl,rfl⟩)
     have ae := (b.space a).mpr an

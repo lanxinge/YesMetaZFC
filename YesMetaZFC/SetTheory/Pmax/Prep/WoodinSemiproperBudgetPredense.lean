@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperBudgetStep
 import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperFactor
 import YesMetaZFC.SetTheory.Pmax.Prep.LevyCardinals
 import YesMetaZFC.SetTheory.Continuum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # §7.3c 可闭不可达层处的 `NS` 预稠密性与上下力迫传递
 
@@ -207,17 +208,17 @@ private theorem fup_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models ZFC
       (bp_env2 c_κ σ (fun _ => c_κ)) q) : False := by
   let hNZF := ZFC.models_zf_l hNZ
   let hNKP := ZF.modelsKP hNZF
-  obtain_dep ⟨G_η, hGη, hqGη, _, _, _⟩ := countable_extension_l hNZ O_η enumN hEnumN hqp.1 hqp.2.1
+  haveₛ⟨G_η, hGη, hqGη, _, _, _⟩ := countable_extension_l hNZ O_η enumN hEnumN hqp.1 hqp.2.1
   haveₛ hSubB := lcoll_on_sub_l via []
   have hpGη : G_η p := hGη.upward q p hqGη (hSubB.1 p hpδ) hqp.2.2
   have he₀η : N.mem e₀ B_η := hSubB.1 e₀ he₀δ
   have he₀Gη : G_η e₀ := fillₛ hGη.upward via [hTopη q hqp.1]
   letₛ J_tail := ⟪z ∈ η | z ∉ δ⟫
-  obtain_dep ⟨B_tail, R_tail, hColT⟩ := lcoll_on_exists_l hNZF ω κ J_tail
-  obtain_dep ⟨G_δ, hGδ, b_δ, hbδ, e_δ, hi_δ, he_δ, hv_δ, O_T, H_tail, hHtail, _, hClT, _, _,
+  haveₛ⟨B_tail, R_tail, hColT⟩ := lcoll_on_exists_l hNZF ω κ J_tail
+  haveₛ⟨G_δ, hGδ, b_δ, hbδ, e_δ, hi_δ, he_δ, hv_δ, O_T, H_tail, hHtail, _, hClT, _, _,
       b_η, hbη, e_η, hv_η, he_η, hi_η, b_T, hbT, e_T, hv_T, he_T, hi_T,
       φ, φ_mem, _φ_inj, φ_surj, φ_grd, hAgree⟩ :=
-    (fillₛ lcoll_factor_agree_l via [hColη, hColδ, hColT])
+    lcoll_factor_agree_l via [hColη, hColδ, hColT]
   have hpGδ : G_δ p := (hAgree p hpδ).mpr hpGη
   have he₀Gδ : G_δ e₀ := (hAgree e₀ he₀δ).mpr he₀Gη
   have hv_δ₀ := check_map_change_l O_δ hNZF hGδ hbδ he₀Gδ e_δ hv_δ
@@ -277,7 +278,7 @@ theoremₛ lcoll_force_stat_up_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hNo' : ¬ Forces_d M B_η R_η B_η φStat ρM p := fun h =>
     hNo ((bp_forces_sp2_l hZFC.1 φStat hS).mpr h)
   have hpη := hSubB.1 p hpδ
-  obtain_dep ⟨q, hqp, hqNeg⟩ := bp_forces_neg_witness_l hZFC hReg hpη (fun h => KP.mem_irrefl_d hKP B_η (h ▸ hpη)) hNo'
+  haveₛ⟨q, hqp, hqNeg⟩ := bp_forces_neg_witness_l hZFC hReg hpη (fun h => KP.mem_irrefl_d hKP B_η (h ▸ hpη)) hNo'
   let ρ : Env M 13 :=
     (((((((((((((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω).push κ).push δ).push η).push e₀).push B_δ).push R_δ).push B_η).push R_η).push c_κ).push σ).push p).push q
   have hSat : Formula.satisfies ρ bp_fup_m := by
@@ -287,7 +288,7 @@ theoremₛ lcoll_force_stat_up_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   refine FirstOrderSemantics.countable_consequence_l bp_fup_m .falsum bp_fup_m_freeClosed trivial ?_ hZFC ρ hSat
   intro N hNZ enumN hEnumN ηN hPhiN
   let IN := kpair_interpretation_l N hNZ.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hNZ)))
-  obtain_dep ⟨hωN, hκN, hSubN, hOrdδN, hColδN, hColηN, O_δN, O_ηN, he₀N, he₀δN, hTopηN, hcκN,
+  haveₛ⟨hωN, hκN, hSubN, hOrdδN, hColδN, hColηN, O_δN, O_ηN, he₀N, he₀δN, hTopηN, hcκN,
     hσNiceN, hpδN, hpneN, hqpN, hForceδN, hForceNegN⟩ := (bp_fup_sat_l IN hNZ.1 ηN).mp hPhiN
   exact fup_reflect_contradict_l hNZ enumN hEnumN hωN hκN hSubN hOrdδN hColδN hColηN
     O_δN O_ηN he₀N he₀δN hTopηN hcκN hσNiceN hpδN hpneN hqpN
@@ -320,17 +321,17 @@ private theorem fdown_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models Z
   let hNKP := ZF.modelsKP hNZF
   haveₛ hSubB := lcoll_on_sub_l via []
   have hqη := hSubB.1 q hqp.1
-  obtain_dep ⟨G_η, hGη, hqGη, _, _, _⟩ := countable_extension_l hNZ O_η enumN hEnumN hqη
+  haveₛ⟨G_η, hGη, hqGη, _, _, _⟩ := countable_extension_l hNZ O_η enumN hEnumN hqη
     (fun h => KP.mem_irrefl_d hNKP B_η (h ▸ hqη))
   have hpGη : G_η p := hGη.upward q p hqGη (hSubB.1 p hpδ) (hSubB.2.2.1 p q hqp).2.2
   have he₀η : N.mem e₀ B_η := hSubB.1 e₀ he₀δ
   have he₀Gη : G_η e₀ := fillₛ hGη.upward via [hTopη q hqη]
   letₛ J_tail := ⟪z ∈ η | z ∉ δ⟫
-  obtain_dep ⟨B_tail, R_tail, hColT⟩ := lcoll_on_exists_l hNZF ω κ J_tail
-  obtain_dep ⟨G_δ, hGδ, b_δ, hbδ, e_δ, hi_δ, he_δ, hv_δ, O_T, H_tail, hHtail, _, hClT, _, _,
+  haveₛ⟨B_tail, R_tail, hColT⟩ := lcoll_on_exists_l hNZF ω κ J_tail
+  haveₛ⟨G_δ, hGδ, b_δ, hbδ, e_δ, hi_δ, he_δ, hv_δ, O_T, H_tail, hHtail, _, hClT, _, _,
       b_η, hbη, e_η, hv_η, he_η, hi_η, b_T, hbT, e_T, hv_T, he_T, hi_T,
       φ, φ_mem, _φ_inj, φ_surj, φ_grd, hAgree⟩ :=
-    (fillₛ lcoll_factor_agree_l via [hColη, hColδ, hColT])
+    lcoll_factor_agree_l via [hColη, hColδ, hColT]
   have hqGδ : G_δ q := (hAgree q hqp.1).mpr hqGη
   have he₀Gδ : G_δ e₀ := (hAgree e₀ he₀δ).mpr he₀Gη
   have hv_δ₀ := check_map_change_l O_δ hNZF hGδ hbδ he₀Gδ e_δ hv_δ
@@ -341,8 +342,7 @@ private theorem fdown_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models Z
   obtain ⟨T_δ, hTδ⟩ := name_value_l (R := R_δ) (z := B_δ) (U := G_δ) hτNameδ
   obtain ⟨S_η, hSη⟩ := name_value_l (R := R_η) (z := B_η) (U := G_η) (hSubB.2.2.2.2 σ hσNameδ)
   obtain ⟨T_η, hTη⟩ := name_value_l (R := R_η) (z := B_η) (U := G_η) (hSubB.2.2.2.2 τ hτNameδ)
-  obtain_dep ⟨Z_η, hZstat, hZS, hZT⟩ :=
-    bp_inter_of_forces_l hNZF O_η hGη (hv_η₀ κ c_κ hcκ) hSη hTη hpGη hForceη
+  haveₛ⟨Z_η, hZstat, hZS, hZT⟩ := bp_inter_of_forces_l hNZF O_η hGη (hv_η₀ κ c_κ hcκ) hSη hTη hpGη hForceη
   haveₛ hExtT := extension_ext_l via [ZFC.models_zf_l (preserves_zfc_l O_δ hNZ hGδ)]
   haveₛ _hEηZF := preserves_zf_l via [hGη]
   haveₛ _hEδZF := preserves_zf_l via [hGδ]
@@ -365,8 +365,8 @@ private theorem fdown_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models Z
     · intro hy
       obtain ⟨y₀, rfl⟩ := φ_surj y
       have hy₀ := (hW_η y₀).mp ((φ_mem y₀ W_η).mpr hy)
-      obtain_dep ⟨x, hxS, hxe⟩ := (hTrans hMatchS y₀).mp hy₀.1
-      obtain_dep ⟨x', hx', hxe'⟩ := (hTrans hMatchT y₀).mp hy₀.2
+      haveₛ⟨x, hxS, hxe⟩ := (hTrans hMatchS y₀).mp hy₀.1
+      haveₛ⟨x', hx', hxe'⟩ := (hTrans hMatchT y₀).mp hy₀.2
       exact (he_T W_δ (φ y₀)).mpr ⟨x, (hW_δ x).mpr ⟨hxS, hi_T (hxe'.trans hxe.symm) ▸ hx'⟩, hxe⟩
     · intro hy
       obtain ⟨x, hxW, rfl⟩ := (he_T W_δ y).mp hy
@@ -420,7 +420,7 @@ theoremₛ lcoll_force_inter_down_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   intro hNo
   have hNo' : ¬ Forces_d M B_δ R_δ B_δ φInter ρM p := fun h =>
     hNo ((bp_forces_sp3_l hZFC.1 φInter hI).mpr h)
-  obtain_dep ⟨q, hqp, hqNeg⟩ := fillₛ bp_forces_neg_witness_l via [hReg]
+  haveₛ⟨q, hqp, hqNeg⟩ := bp_forces_neg_witness_l via [hReg]
   let ρ : Env M 14 :=
     ((((((((((((((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω).push κ).push δ).push η).push e₀).push B_δ).push R_δ).push B_η).push R_η).push c_κ).push σ).push τ).push p).push q
   have hSat : Formula.satisfies ρ bp_fdown_m := by
@@ -430,7 +430,7 @@ theoremₛ lcoll_force_inter_down_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   refine FirstOrderSemantics.countable_consequence_l bp_fdown_m .falsum bp_fdown_m_freeClosed trivial ?_ hZFC ρ hSat
   intro N hNZ enumN hEnumN ηN hPhiN
   let IN := kpair_interpretation_l N hNZ.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hNZ)))
-  obtain_dep ⟨hωN, hκN, hSubN, hOrdδN, hColδN, hColηN, O_δN, O_ηN, he₀N, he₀δN, hTopηN, hcκN,
+  haveₛ⟨hωN, hκN, hSubN, hOrdδN, hColδN, hColηN, O_δN, O_ηN, he₀N, he₀δN, hTopηN, hcκN,
     hσNiceN, hτNiceN, hpδN, hqpN, hForceηN, hForceNegN⟩ := (bp_fdown_sat_l IN hNZ.1 ηN).mp hPhiN
   exact fdown_reflect_contradict_l hNZ enumN hEnumN hωN hκN hSubN hOrdδN hColδN hColηN
     O_δN O_ηN he₀N he₀δN hTopηN hcκN hσNiceN hτNiceN hpδN hqpN
@@ -517,28 +517,27 @@ theoremₛ ns_predense_at_closed_inacc_l {M : Structure.{u}} (hZFC : M.Models ZF
   have hSubδη : M.MemberSubset δ η := hOrdη.transitive.memberSubset hδη
   haveₛ hSubBδ := lcoll_on_sub_l via [hColδ, hColη]
   have hFnNiceδ : ∀ β τ, M.mem β δ → Entry_d M β τ F_n → Lcoll_nice_sub_d M e₀ κ B_δ τ := fun β τ hβδ hβτ => by
-    obtain_dep ⟨ξ, hξδ, hβξ⟩ := hRegδ.isLimitOrdinal.2.2 β hβδ
+    haveₛ⟨ξ, hξδ, hβξ⟩ := hRegδ.isLimitOrdinal.2.2 β hβδ
     chaseₛ [hF₀Fun] at ξ as ⟨y, _, hy⟩
     haveₛ hyδ := hF₀Closed via []
-    obtain_dep ⟨V_y, hVy⟩ := ZF.v_exists_l I hZF (hOrdδ.mem hyδ)
-    obtain_dep ⟨B_y, R_y, hColy⟩ := lcoll_on_exists_l hZF ω κ y
-    obtain_dep ⟨_, hNice_y, _⟩ := (hF₀Spec ξ y hy).2.2 n F_n β τ hnω hnFn hβξ
+    haveₛ⟨V_y, hVy⟩ := ZF.v_exists_l I hZF (hOrdδ.mem hyδ)
+    haveₛ⟨B_y, R_y, hColy⟩ := lcoll_on_exists_l hZF ω κ y
+    haveₛ⟨_, hNice_y, _⟩ := (hF₀Spec ξ y hy).2.2 n F_n β τ hnω hnFn hβξ
       ((prep_pm_iff_l hZFC.1 I F_n β τ).mpr hβτ) V_y B_y R_y hVy hColy
     exact lcoll_on_sub_nice_l hKP (lcoll_on_sub_l hKP (hOrdδ.transitive.memberSubset hyδ) hColy hColδ).1 hNice_y
-  obtain_dep ⟨A_n, hFamδ, hNameδ, _⟩ :=
-    (fillₛ lcoll_factor_nice_family_l via [])
+  haveₛ⟨A_n, hFamδ, hNameδ, _⟩ := lcoll_factor_nice_family_l via []
   refine ⟨A_n, hFamδ, hNameδ, hFnNiceδ, fun {G_δ} hGδ he₀Gδ e_δ hi_δ he_δ hv_δ A_val hAval => ?_⟩
   let E_δ := extension_l M hZF B_δ R_δ B_δ G_δ
   refine ⟨fun B_mem hB => ?_, fun S' hSubS' hStatS' => ?_⟩
-  · obtain_dep ⟨β, τ, hβδ, hβτ, hτVal⟩ :=
+  · haveₛ⟨β, τ, hβδ, hβτ, hτVal⟩ :=
       (ns_nice_fam_name_val_l O_δ hZF hGδ he₀Gδ hFamδ hAval B_mem).mp hB
     exact (fillₛ lcoll_nice_sub_val_l via [hFnNiceδ β τ hβδ hβτ]).1
-  · obtain_dep ⟨σ, hσNice, hσVδ, hσVal⟩ :=
+  · haveₛ⟨σ, hσNice, hσVδ, hσVal⟩ :=
       lcoll_nice_sub_from_ext_l hZFC hω hωδ hκ hκδ hRegδ hStrδ hVδ hColδ O_δ he₀ he₀δ hGδ he₀Gδ he₀Gδ
         e_δ hi_δ he_δ hv_δ hSubS'
     haveₛ hσNameδ := lcoll_nice_sub_name_l via []
     haveₛ hcκNameδ := check_name_l via [check_range_l M hZF]
-    obtain_dep ⟨p, hpG, hpForce⟩ := fillₛ bp_forces_of_stat_l via []
+    haveₛ⟨p, hpG, hpForce⟩ := bp_forces_of_stat_l via []
     let ρD : Env M 6 := ((((((⟨Fin.elim0, fun _ => δ⟩ : Env M 0).push δ).push F_n).push B_δ).push R_δ).push c_κ).push σ
     let φD : UnarySchema 6 := { code := closedₛ bp_dense_hit_m }
     have hDSat r : φD.denote ρD r ↔ ∃ β τ, M.mem β δ ∧ M.PairMember I β τ F_n ∧
@@ -561,16 +560,15 @@ theoremₛ ns_predense_at_closed_inacc_l {M : Structure.{u}} (hZFC : M.Models ZF
           ((forces_env_l (B := B_δ) (R := R_δ) (z := B_δ) hZFC.1 φStat
             (oc_stationary_m_freeClosed _ _ rfl rfl) ρStatM _ (Fin.cases rfl (fun _ => rfl)) q).mp
             ((forces_regular_l O_δ hZF φStat ρStatM hStatNames).1 p q (hGδ.proper p hpG).1 hqp hpForce))
-      obtain_dep ⟨ξ, hξδ, _, hDrop⟩ :=
-        (fillₛ lcoll_nice_sub_drop_l via [hqp.1])
+      haveₛ⟨ξ, hξδ, _, hDrop⟩ := lcoll_nice_sub_drop_l via [hqp.1]
       chaseₛ [hF₂Fun] at ξ as ⟨y, _, hy⟩
       haveₛ hyδ := hF₂Closed via []
       obtain ⟨V_ξ, hVξ⟩ := ZF.v_exists_l I hZF (hOrdδ.mem hξδ)
-      obtain_dep ⟨B_ξ, R_ξ, hColξ⟩ := lcoll_on_exists_l hZF ω κ ξ
-      obtain_dep ⟨hqBξ, hσVξ, hσNiceξ⟩ := fillₛ hDrop via [hColξ]
+      haveₛ⟨B_ξ, R_ξ, hColξ⟩ := lcoll_on_exists_l hZF ω κ ξ
+      haveₛ⟨hqBξ, hσVξ, hσNiceξ⟩ := hDrop via [hColξ]
       have hqForceη := lcoll_force_stat_up_l hZFC hω hκ hSubδη hOrdδ hColδ hColη O_δ O_η
         he₀ he₀δ hTopη hcκ hqp.1 hqp.2.1 hσNice hqForceFin
-      obtain_dep ⟨r, β, τ, B_y, R_y, hβy, hβτ_pm, hColy, hrBy, hrqη, hrForceη⟩ :=
+      haveₛ⟨r, β, τ, B_y, R_y, hβy, hβτ_pm, hColy, hrBy, hrqη, hrForceη⟩ :=
         (hF₂Spec ξ y hy).2.2 V_ξ B_ξ R_ξ n F_n q σ hVξ hColξ hnω hnFn hqBξ hσVξ hσNiceξ hqForceη
       have hrBδ := (lcoll_on_sub_l hKP (hOrdδ.transitive.memberSubset hyδ) hColy hColδ).1 r hrBy
       have hrneδ : r ≠ B_δ := fun h => KP.mem_irrefl_d hKP B_δ (h ▸ hrBδ)
@@ -584,15 +582,14 @@ theoremₛ ns_predense_at_closed_inacc_l {M : Structure.{u}} (hZFC : M.Models ZF
           (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) _ _ (by rowₛ) r).mp hrForceδ
       exact ⟨r, ⟨hrBδ, hrneδ, (hSubBδ.2.1 r q).mpr ⟨hrBδ, hqp.1, hrqη.2.2⟩⟩,
         (hD r).mpr ⟨hrBδ, (hDSat r).mpr ⟨β, τ, hβδ, hβτ_pm, hrForce'⟩⟩⟩
-    obtain_dep ⟨r, hrG, hrD⟩ := hGδ.meets p hpG D hDense
-    obtain_dep ⟨β, τ, hβδ, hβτ_pm, hrForce⟩ := (hDSat r).mp ((hD r).mp hrD).2
+    haveₛ⟨r, hrG, hrD⟩ := hGδ.meets p hpG D hDense
+    haveₛ⟨β, τ, hβδ, hβτ_pm, hrForce⟩ := (hDSat r).mp ((hD r).mp hrD).2
     have hβτ_ent := (prep_pm_iff_l hZFC.1 I F_n β τ).mp hβτ_pm
     obtain ⟨B_mem, hτVal⟩ := name_value_l (R := R_δ) (z := B_δ) (U := G_δ)
       (lcoll_nice_sub_name_l hZF he₀δ (fillₛ hFnNiceδ via []))
     have hBmemIn : E_δ.mem B_mem A_val :=
       (ns_nice_fam_name_val_l O_δ hZF hGδ he₀Gδ hFamδ hAval B_mem).mpr ⟨β, τ, hβδ, hβτ_ent, hτVal⟩
-    obtain_dep ⟨Z_E, hZstat, hZS, hZB⟩ :=
-      bp_inter_of_forces_l hZF O_δ hGδ (hv_δ κ c_κ hcκ) hσVal hτVal hrG hrForce
+    haveₛ⟨Z_E, hZstat, hZS, hZB⟩ := bp_inter_of_forces_l hZF O_δ hGδ (hv_δ κ c_κ hcκ) hσVal hτVal hrG hrForce
     balance via []
 
 end PredenseAtClosedInacc

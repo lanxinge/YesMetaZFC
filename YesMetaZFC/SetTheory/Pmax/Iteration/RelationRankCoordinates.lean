@@ -25,10 +25,10 @@ theoremₛ Il_real_rank0_d.wf_l (kp : M.Models KP) {D R β F : M.Domain}
     (h : Il_real_rank0_d D R β F) : Wf_rel_d D R := by
   intro A sub ne
   obtainₛ U, read := ⟪a ∈ β | ∃ x ∈ A, rd_entry0_sat_l(x, a, F)⟫ via₀ kp
-  obtain_dep ⟨x,xA⟩ := ne
+  haveₛ⟨x,xA⟩ := ne
   chaseₛ [h.1] at x as ⟨r,rβ,xr⟩
-  obtain_dep ⟨a,aU,min⟩ := KP.mem_minimal_exists_d kp ⟨r,(read r).mpr ⟨rβ,x,xA,xr⟩⟩
-  obtain_dep ⟨aβ,y,yA,ya⟩ := (read a).mp aU
+  haveₛ⟨a,aU,min⟩ := KP.mem_minimal_exists_d kp ⟨r,(read r).mpr ⟨rβ,x,xA,xr⟩⟩
+  haveₛ⟨aβ,y,yA,ya⟩ := (read a).mp aU
   refine ⟨y,yA,fun z zA zy => ?_⟩
   chaseₛ [h.1] at z as ⟨b,bβ,zb⟩
   exact min b ((read b).mpr ⟨bβ,z,zA,zb⟩) (h.2 z (sub z zA) y (sub y yA) b bβ a aβ zy zb ya)
@@ -41,9 +41,9 @@ theoremₛ il_bad_root_ranked_read_l (kp) (sep : Sep_schema_d M)
     ∃ (B K p : M.Domain) (w : Fin 22 → M.Domain),
       Wc_iso_d D R B K ∧ Rd_entry_d o p K ∧ (∀ i, Rd_entry_d (v i) (w i) K) ∧
       Rt_tuple_d w p ∧ Il_bad_cols_d kp w := by
-  obtain_dep ⟨B,K,iso⟩ := wc_iso_exists_l kp sep (rank.wf_l kp) ext
+  haveₛ⟨B,K,iso⟩ := wc_iso_exists_l kp sep (rank.wf_l kp) ext
   chaseₛ [iso.function] at o as ⟨p,_,op⟩
-  obtain_dep ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 (v i) (typed i))
+  haveₛ⟨w,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.function.2.1 (v i) (typed i))
   have edge i := (entries i).2
   balance via [(fillₛ il_bad_real_check_l via []).mp test]
 
@@ -55,11 +55,11 @@ theoremₛ Il_bad_real_d.ranked_read_l (kp sep)
     ∃ (B K p : M.Domain) (w : Fin 22 → M.Domain),
       Wc_iso_d D R B K ∧ Rd_entry_d o p K ∧ (∀ i, Rd_entry_d (v i) (w i) K) ∧
       Rc_read_d (kp_pair_l kp) ω b p ∧ Rt_tuple_d w p ∧ Il_bad_cols_d kp w := by
-  obtain_dep ⟨binary,read,oD,zero,typed,sat⟩ := test
+  haveₛ⟨binary,read,oD,zero,typed,sat⟩ := test
   have dω : M.MemberSubset D ω := by
-    obtain_dep ⟨U,rel,_,diag,_,_⟩ := read
+    haveₛ⟨U,rel,_,diag,_,_⟩ := read
     exact fun i h => (rel.2 i i ((diag i).mp h)).1
-  obtain_dep ⟨B,K,p,w,iso,op,edge,record,history⟩ := il_bad_root_ranked_read_l kp sep oD typed sat ext rank
+  haveₛ⟨B,K,p,w,iso,op,edge,record,history⟩ := il_bad_root_ranked_read_l kp sep oD typed sat ext rank
   exact_pack ⟨B,K,p,w,iso,op,edge,⟨binary,o,D,R,B,K,dω o oD,zero,read,iso,op⟩,record,history⟩
 
 variable (Z : M.Models ZF)
@@ -76,14 +76,14 @@ theoremₛ il_real_rank_exists_l {D R ν V f} (rank : V_d I ν V)
   case value =>
     intro x hx
     chaseₛ [fn] at x as ⟨v,_,xv⟩
-    obtain_dep ⟨a,ra⟩ := ZF.rk_exists_l I Z v
+    haveₛ⟨a,ra⟩ := ZF.rk_exists_l I Z v
     refine ⟨a, ?_, ⟨v,xv,ra⟩, ?_⟩
     · balance [Iff.mp, ZF.rk_mem_l, fn.output_mem_of_pairMember]
     · intro b xb
-      obtain_dep ⟨w,xw,rb⟩ := xb
+      haveₛ⟨w,xw,rb⟩ := xb
       exact rk_unique_l I Z.1 ra (fn.1.2 x w v xw xv ▸ rb)
   refine ⟨F,fn0_of_function_l kp ff,fun x _ y _ a _ b _ xy xa yb => ?_⟩
-  obtain_dep ⟨v,xv,ra⟩ := ((read x a).mp xa).2
+  haveₛ⟨v,xv,ra⟩ := ((read x a).mp xa).2
   balance [ZF.rk_member_l, rel] via [((read y b).mp yb).2]
 
 variable (ZC : M.Models ZFC)
@@ -102,14 +102,14 @@ theoremₛ il_bad_history_ranked_real_l {ω A ν V : M.Domain} (hw : M.IsOmega �
       Wc_iso_d D R B F ∧ Rd_entry_d o p F ∧ Rt_tuple_d w p ∧ Il_bad_cols_d kp' w ∧
       (∀ i, Rd_entry_d (s i) (w i) F) ∧ (∀ i, M.mem (v i) A → w i = v i) ∧
       Il_bad_real_d I' ω b D R o s ∧ Wc_ext_d D R ∧ Il_real_rank0_d D R ν g := by
-  obtain_dep ⟨p,code⟩ := rt_tuple_exists_l kp' v
+  haveₛ⟨p,code⟩ := rt_tuple_exists_l kp' v
   have pV := rt_tuple_rank_l Z' lim rank vV code
-  obtain_dep ⟨b,p',B,D,R,F,o,j,w,s,sz,sub,real,iso,op,tup,check,entry,fixed,test,inj,mem⟩ :=
-    (fillₛ il_bad_history_real_l via [v_transitive_l I' rank])
+  haveₛ⟨b,p',B,D,R,F,o,j,w,s,sz,sub,real,iso,op,tup,check,entry,fixed,test,inj,mem⟩ :=
+    il_bad_history_real_l via [v_transitive_l I' rank]
   obtainₛ f, fn, read := ⟪j ∘ F⟫ via (fn0_function_l kp' iso.function), inj.1
   have rel x y a b (xy : Rd_entry_d x y R) (xa : Rd_entry_d x a f) (yb : Rd_entry_d y b f) : M.mem a b := by
-    obtain_dep ⟨_,u,xu,ua⟩ := (read x a).mp xa
-    obtain_dep ⟨_,v,yv,vb⟩ := (read y b).mp yb
+    haveₛ⟨_,u,xu,ua⟩ := (read x a).mp xa
+    haveₛ⟨_,v,yv,vb⟩ := (read y b).mp yb
     have x' := iso.function.bound_l xu
     have y' := iso.function.bound_l yv
     exact (mem u v a b ua vb).mp ((iso.member x x'.1 y y'.1 u x'.2 v y'.2 xu yv).mp xy)
@@ -143,7 +143,7 @@ include kp
 theoremₛ Il_rank_num_d.read_l {D R E S F θ j : M.Domain}
     (num : Il_rank_num_d D R E S F) (ord : Wc_iso_d E S θ j) :
     ∃ g, Cp0_d D E θ F j g ∧ Il_real_rank0_d D R θ g := by
-  obtain_dep ⟨g,h⟩ := cp0_exists_l kp num.1 ord.function
+  haveₛ⟨g,h⟩ := cp0_exists_l kp num.1 ord.function
   refine ⟨g,h,h.1,fun x xD y yD a aθ b bθ xy xa yb => ?_⟩
   chaseₛ [num.1] at x as ⟨i,iE,xi⟩
   chaseₛ [num.1] at y as ⟨k,kE,yk⟩
@@ -155,16 +155,16 @@ theoremₛ Il_rank_num_d.read_l {D R E S F θ j : M.Domain}
 theoremₛ Il_real_rank0_d.number_l {D R E S g θ j}
     (rank : Il_real_rank0_d D R θ g) (ord) :
     ∃ F, Il_rank_num_d D R E S F ∧ Cp0_d D E θ F j g := by
-  obtain_dep ⟨k,kn,back⟩ := fn0_inverse_l kp ord.function (ord.bijection_l kp).1.2
+  haveₛ⟨k,kn,back⟩ := fn0_inverse_l kp ord.function (ord.bijection_l kp).1.2
     (fun a ha => (ord.onto a ha).imp fun _ h => h.2)
-  obtain_dep ⟨F,h⟩ := cp0_exists_l kp rank.1 kn
+  haveₛ⟨F,h⟩ := cp0_exists_l kp rank.1 kn
   have through x (xD : M.mem x D) :
       ∃ a n, M.mem a θ ∧ M.mem n E ∧ Rd_entry_d x a g ∧ Rd_entry_d x n F ∧ Rd_entry_d n a j := by
-    obtain_dep ⟨a,aθ,n,nE,xa,an,xn⟩ := h.2 x xD
+    haveₛ⟨a,aθ,n,nE,xa,an,xn⟩ := h.2 x xD
     exact_pack ⟨a,n,aθ,nE,xa,xn,(back a n).mp an⟩
   refine ⟨F,⟨h.1,fun x xD y yD n nE m mE xy xn ym => ?_⟩,⟨rank.1,?_⟩⟩
-  · obtain_dep ⟨a,i,aθ,iE,xa,xi,ia⟩ := through x xD
-    obtain_dep ⟨b,k,bθ,kE,yb,yk,kb⟩ := through y yD
+  · haveₛ⟨a,i,aθ,iE,xa,xi,ia⟩ := through x xD
+    haveₛ⟨b,k,bθ,kE,yb,yk,kb⟩ := through y yD
     have eq₀ := h.1.2.2 x xD n nE i iE xn xi
     have eq₁ := h.1.2.2 y yD m mE k kE ym yk
     exact eq₀.symm ▸ eq₁.symm ▸ (ord.member i iE k kE a aθ b bθ ia kb).mpr

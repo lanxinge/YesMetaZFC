@@ -83,7 +83,7 @@ end Prim
 
 theoremₛ Ce_d.ex_m {X} {P} (h : Ce_d X P) :
     Ce_d X (fun i => ∃ a, P (pair_l i a)) := by
-  obtain_dep ⟨v, hv, e⟩ := h
+  haveₛ⟨v, hv, e⟩ := h
   refine ⟨_, hv.comp (.pure (.pair (.pair .left (primitive_l.fst_m .right)) (primitive_l.snd_m .right))), ?_⟩
   intro i
   simp only [fst_pair_l, snd_pair_l, e]
@@ -92,8 +92,8 @@ theoremₛ Ce_d.ex_m {X} {P} (h : Ce_d X P) :
 /-- 正反两种相对证书完全判定一个谓词时，特征函数相对于同一 oracle 可计算。 -/
 theoremₛ characteristic_m {X} {P} (pos : Ce_d X P) (neg : Ce_d X (fun i => ¬ P i)) :
     ∃ f : Nat → Bool, Rec_d X (bit_l f) ∧ ∀ i, P i ↔ f i = true := by
-  obtain_dep ⟨p, hp, ep⟩ := pos
-  obtain_dep ⟨q, hq, eq⟩ := neg
+  haveₛ⟨p, hp, ep⟩ := pos
+  haveₛ⟨q, hq, eq⟩ := neg
   obtain ⟨f, e⟩ := decide_cert_m p q ep eq
   let a (z : Nat) := pair_l (fst_l (fst_l z)) (snd_l z)
   let y (z : Nat) := snd_l (fst_l z)

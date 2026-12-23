@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Truth.Definability
 import YesMetaZFC.Model.Forcing.CCC.Basic
 import YesMetaZFC.SetTheory.Collapse.RelationEvaluationExistence
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 理想商偏序、极大反链分割与泛型正规性
 
@@ -26,7 +27,7 @@ theoremₛ id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
     · rintro ⟨r, pr, hr⟩
       chaseₛ
     · rintro ⟨hp, hq, pq⟩
-      obtain_dep ⟨r, pr⟩ := (kp_pair_l hKP).total p q
+      haveₛ⟨r, pr⟩ := (kp_pair_l hKP).total p q
       exact ⟨r, pr, (hR r).mpr ⟨(hB r).mpr ⟨p, hp, q, hq, pr⟩, p, hp, q, hq, pr, pq⟩⟩
   refine_pack ⟨R, hr, ⟨fun p hp => (hr p p).mpr ⟨hp, hp, fun _ h => h⟩,
     fun p q r hp _ hr' hpq hqr => (hr p r).mpr ⟨hp, hr', fun x hx =>
@@ -95,16 +96,16 @@ theoremₛ id_generic_meets_part_l (hZF) ..
   have hSQ := (hU.proper S hUS).1
   have hdense : Dense_d M Q R Q (fun q => M.mem q EW) S := by
     intro q hqS
-    obtain_dep ⟨hqQ, hqsubS⟩ := (id_below_iff_l K hR hSQ).mp hqS
-    obtain_dep ⟨A, C, hAW, hCpos, hCA, hCq⟩ := hW.2.2.2 q ((hQ q).mp hqQ) hqsubS
+    haveₛ⟨hqQ, hqsubS⟩ := (id_below_iff_l K hR hSQ).mp hqS
+    haveₛ⟨A, C, hAW, hCpos, hCA, hCq⟩ := hW.2.2.2 q ((hQ q).mp hqQ) hqsubS
     have hCQ := (hQ C).mpr hCpos
     exact_pack ⟨C, (id_below_iff_l K hR hqQ).mpr ⟨hCQ, hCq⟩, (specEW C).mpr ⟨hCQ, A, hAW, hCA⟩⟩
-  obtain_dep ⟨q, hqU, hqEW⟩ := fillₛ hU.meets via []
-  obtain_dep ⟨hqQ, A, hAW, hqA⟩ := (specEW q).mp hqEW
+  haveₛ⟨q, hqU, hqEW⟩ := hU.meets via []
+  haveₛ⟨hqQ, A, hAW, hqA⟩ := (specEW q).mp hqEW
   have hAQ := (hQ A).mpr (hW.2.1 A hAW).1
   haveₛ hUA := hU.upward via [(hR q A).mpr ⟨hqQ, hAQ, hqA⟩]
   refine_pack ⟨A, hAW, hUA, fun B hBW hUB => ?_⟩
-  obtain_dep ⟨r, hrU, hrA, hrB⟩ := hU.directed A B hUA hUB
+  haveₛ⟨r, hrU, hrA, hrB⟩ := hU.directed A B hUA hUB
   have hrQ := (hU.proper r hrU).1
   balance [hW.unique_parent_l, Iff.mp, hQ, ((hR r B).mp hrB).2.2, ((hR r A).mp hrA).2.2]
 
@@ -115,11 +116,11 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
   classical
   constructor
   · intro hUA hUB
-    obtain_dep ⟨r, hrU, hrA, hrB⟩ := hU.directed A B hUA hUB
+    haveₛ⟨r, hrU, hrA, hrB⟩ := hU.directed A B hUA hUB
     have hrQ := (hU.proper r hrU).1
     have hre : ∀ x, ¬ M.mem x r := fun x hx =>
       ((hB x).mp (((hR r B).mp hrB).2.2 x hx)).2 (((hR r A).mp hrA).2.2 x hx)
-    obtain_dep ⟨e, he, heJ⟩ := hId.1.2.1
+    haveₛ⟨e, he, heJ⟩ := hId.1.2.1
     exact ((hQ r).mp hrQ).2 (hId.1.2.2.1 e r heJ fun x hx => False.elim (hre x hx))
   · intro hnUB
     obtainₛ p₀ from hU.inhabited
@@ -127,7 +128,7 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
     letₛ EA := ⟪C ∈ Q | (C ⊆ A ∨ C ⊆ B)⟫ via₀ hKP with specEA
     have hdense : Dense_d M Q R Q (fun C => M.mem C EA) p₀ := by
       intro q hqp₀
-      obtain_dep ⟨hqQ, _⟩ := (id_below_iff_l hKP hR hp₀Q).mp hqp₀
+      haveₛ⟨hqQ, _⟩ := (id_below_iff_l hKP hR hp₀Q).mp hqp₀
       letₛ qA := ⟪z ∈ q | z ∈ A⟫
       have hqAD : M.MemberSubset qA D := fun x hx => hAD x ((hqA x).mp hx).2
       by_cases hApos : M.mem qA J
@@ -135,7 +136,7 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
         have hqBD : M.MemberSubset qB D := fun x hx => ((hQ q).mp hqQ).1 x ((hqB x).mp hx).1
         have hnB : ¬ M.mem qB J := by
           intro hqBJ
-          obtain_dep ⟨U₀, hU₀, hU₀m⟩ := hId.1.2.2.2 qA qB hApos hqBJ
+          haveₛ⟨U₀, hU₀, hU₀m⟩ := hId.1.2.2.2 qA qB hApos hqBJ
           apply ((hQ q).mp hqQ).2
           exact hId.1.2.2.1 U₀ q hU₀ fun x hx => by
             by_cases hxA : M.mem x A
@@ -148,7 +149,7 @@ theoremₛ id_generic_decides_l (hKP) {D J Q R A B}
       · have hqAQ := (hQ qA).mpr ⟨hqAD, hApos⟩
         exact_pack ⟨qA, (id_below_iff_l hKP hR hqQ).mpr ⟨hqAQ, fun x hx => ((hqA x).mp hx).1⟩,
           (specEA qA).mpr ⟨hqAQ, Or.inl fun x hx => ((hqA x).mp hx).2⟩⟩
-    obtain_dep ⟨C, hCU, hCEA⟩ := fillₛ hU.meets via []
+    haveₛ⟨C, hCU, hCEA⟩ := hU.meets via []
     have up {X} (hXD : M.MemberSubset X D) (hCX : M.MemberSubset C X) (hCQ : M.mem C Q) : U X :=
       have hXQ : M.mem X Q := (hQ X).mpr ⟨hXD, fun hXJ => ((hQ C).mp hCQ).2 (hId.1.2.2.1 X C hXJ hCX)⟩
       hU.upward C X hCU hXQ ((hR C X).mpr ⟨hCQ, hXQ, hCX⟩)
@@ -167,19 +168,19 @@ theoremₛ id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r}
   letₛ E := ⟪B ∈ Q | ∃ b ∈ κ, ∀ a ∈ B, rd_entry0_sat_l(a, b, r)⟫ via₀ kp with sep
   have dense : Dense_d M Q R Q (fun p => M.mem p E) A := by
     intro q hq
-    obtain_dep ⟨qq, qa⟩ := (id_below_iff_l kp hR aq).mp hq
+    haveₛ⟨qq, qa⟩ := (id_below_iff_l kp hR aq).mp hq
     obtainₛ g from res0_exists_l kp r q κ
     have lift {a b} (h : Rd_entry_d a b g) : Rd_entry_d a b r := ⟨h.choose, h.choose_spec.1, hg.1 _ h.choose_spec.2⟩
     have gf : Fn0_d q κ g := ⟨hg.2.1,
       fun a ha => (hr.2.1 a (qa a ha)).imp fun b hb => ⟨hb.1, (hg.2.2 a ha b hb.1).mpr hb.2⟩,
       fun a ha b _ c _ hab hac => hr.2.2 a (qa a ha) b (hr.bound_l (lift hab)).2 c (hr.bound_l (lift hac)).2
         (lift hab) (lift hac)⟩
-    obtain_dep ⟨b, B, bκ, Bpos, fiber⟩ := hNorm q g ((hQ q).mp qq) gf (fun a b aq ab => hreg a b (qa a aq) (lift ab))
+    haveₛ⟨b, B, bκ, Bpos, fiber⟩ := hNorm q g ((hQ q).mp qq) gf (fun a b aq ab => hreg a b (qa a aq) (lift ab))
     have bq := (hQ B).mpr Bpos
     exact_pack ⟨B, (id_below_iff_l kp hR qq).mpr ⟨bq, fun a aB => ((fiber a).mp aB).1⟩,
       (sep B).mpr ⟨bq, b, bκ, fun a aB => lift ((fiber a).mp aB).2⟩⟩
-  obtain_dep ⟨B, bu, bE⟩ := hU.meets A hUA E dense
-  obtain_dep ⟨b, bκ, br⟩ := ((sep B).mp bE).2
+  haveₛ⟨B, bu, bE⟩ := hU.meets A hUA E dense
+  haveₛ⟨b, bκ, br⟩ := ((sep B).mp bE).2
   exact_pack ⟨b, B, bκ, bu, fun a aB => (hr.bound_l (br a aB)).1, br⟩
 
 theoremₛ id_generic_normal_l (hZF) {κ J Q R A r}
@@ -229,7 +230,7 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact ⟨p, hp, (hR p).mpr ⟨(hP₀ p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
   have wf : Wf_rel_d α R := by
     intro A _ h
-    obtain_dep ⟨i, hi, least⟩ := KP.mem_minimal_exists_d kp h
+    haveₛ⟨i, hi, least⟩ := KP.mem_minimal_exists_d kp h
     exact ⟨i, hi, fun j hj e => least j hj ((rel j i).mp e).2.2⟩
   letₛ P := ⟪α ×ₖ ({(∅[M] as o), ({o} as u)} as B)⟫
   have ne : o ≠ u := fun h => ho o (h.symm ▸ (hu o).mpr rfl)
@@ -259,7 +260,7 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · exact (g (keep.mp h)).elim
     · exact (h (keep.mpr g)).elim
     · rfl
-  obtain_dep ⟨G, g, step⟩ := wf_bounded_recursion_sep_l I total unique kp sep hP hK wf
+  haveₛ⟨G, g, step⟩ := wf_bounded_recursion_sep_l I total unique kp sep hP hK wf
   have mark i (hi : M.mem i α) : Rd_entry_d i u G ↔ Part_keep_d α Q f S u G i := by
     refine ⟨fun e => ?_, fun h => ?_⟩
     · exact ((read G i u).mp (step i u e)).elim And.right (fun he => (ne he.1.symm).elim)
@@ -281,22 +282,22 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
       ⟨j, oa.transitive i hi j ji, ji, ja, b, jb, c, cq, ca, cb⟩
   refine_pack ⟨W, low, (hQ S).mp hS, ?_, ?_, ?_⟩
   · intro a ha
-    obtain_dep ⟨_, i, hi, ia, ig⟩ := (sel a).mp ha
+    haveₛ⟨_, i, hi, ia, ig⟩ := (sel a).mp ha
     exact ⟨(hQ a).mp (sub a (low a ha)), ((keep ia).mp ((mark i hi).mp ig)).1⟩
   · rintro a ha b hb ⟨c, cp, ca, cb⟩
-    obtain_dep ⟨_, i, hi, ia, ig⟩ := (sel a).mp ha
-    obtain_dep ⟨_, j, hj, jb, jg⟩ := (sel b).mp hb
+    haveₛ⟨_, i, hi, ia, ig⟩ := (sel a).mp ha
+    haveₛ⟨_, j, hj, jb, jg⟩ := (sel b).mp hb
     have cq := (hQ c).mpr cp
     rcases oa.wellOrder.linear.compare i hi j hj with e | ij | ji
     · exact ff.1.2 i a b ia ((kp.1.eq_of_same_members _ _ e).symm ▸ jb)
     · exact (neq hj ij ia ig jb jg cq cb ca).elim
     · exact (neq hi ji jb jg ia ig cq ca cb).elim
   · intro b bp bs
-    obtain_dep ⟨a, ha, ab⟩ := dense b ((hQ b).mpr bp) bs
-    obtain_dep ⟨i, hi, ia⟩ := onto a ha
+    haveₛ⟨a, ha, ab⟩ := dense b ((hQ b).mpr bp) bs
+    haveₛ⟨i, hi, ia⟩ := onto a ha
     have as : M.MemberSubset a S := fun x hx => bs x (ab x hx)
     by_cases h : Part_conflict_d α Q f u G i a
-    · obtain_dep ⟨j, hj, _, jg, d, jd, c, cq, ca, cd⟩ := h
+    · haveₛ⟨j, hj, _, jg, d, jd, c, cq, ca, cd⟩ := h
       exact_pack ⟨d, c, (sel d).mpr ⟨by chaseₛ, j, hj, jd, jg⟩,
         (hQ c).mp cq, cd, fun x hx => ab x (ca x hx)⟩
     · exact_pack ⟨a, a, (sel a).mpr ⟨ha, i, hi, ia, (mark i hi).mpr ((keep ia).mpr ⟨as, h⟩)⟩,

@@ -20,7 +20,7 @@ include r
 theoremₛ map_l {A c R} (eq : A = r.D) (s : Spred_d I c r.R A R) :
     Spred_s1map_d I c R h.t.c h.t.R r.e s.1 h.t.model.1 := by
   subst A
-  obtain_dep ⟨_,_,_,_,src,dst,f⟩ := r.embedding
+  haveₛ⟨_,_,_,_,src,dst,f⟩ := r.embedding
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 s src
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 h.t.model dst
   exact f
@@ -59,7 +59,7 @@ theoremₛ minimum_l (mg : Rd_entry_d m G P) (le : M.mem m n ∨ m = n)
     have ans : Ra_answer_d W b (Ra_win_d W h.t.L F a) := src.2 _ _ ab
     have single := ans.success_l (fun _ _ => Ra_win_d.unique_l k (h.t.well_l Z)) ww win
     have wa := closed.2.1 .union b b b ba ba ba w (ra_unwrap_l single)
-    obtain_dep ⟨z,zr,zw⟩ := r.onto.2 _ wa
+    haveₛ⟨z,zr,zw⟩ := r.onto.2 _ wa
     refine ⟨z,(dst.2 x y xy z).mpr ⟨zr,(pos zw).mpr win.1,?_⟩,zw⟩
     intro v vr vz hit
     chaseₛ [m₀.inject] at v as ⟨p,pw,vp⟩
@@ -74,7 +74,7 @@ theoremₛ minimum_l (mg : Rd_entry_d m G P) (le : M.mem m n ∨ m = n)
   refine ⟨back w,?_⟩
   rintro ⟨z,zy,zw⟩
   have ok := (pos zw).mp ((dst.2 x y xy z).mp zy).2.1
-  obtain_dep ⟨v,vb⟩ := (src.read_l Z (h.t.well_l Z) ab).mpr
+  haveₛ⟨v,vb⟩ := (src.read_l Z (h.t.well_l Z) ab).mpr
     ⟨w,by chaseₛ,ok⟩
   chaseₛ
 

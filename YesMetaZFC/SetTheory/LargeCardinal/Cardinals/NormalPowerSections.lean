@@ -15,9 +15,9 @@ theoremₛ nm_last_projection_l {κ n m D E} (succ : M.SuccessorOf m n)
       (∀ z s, Rd_entry_d z s t ↔ M.mem z E ∧ Cp0_d n m κ e z s) ∧
       ∀ z s a, M.mem z E → M.mem s D → Nm_append_d Z n s a z → Rd_entry_d z s t := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨e,fn,id⟩ := fn0_identity_l kp n
+  haveₛ⟨e,fn,id⟩ := fn0_identity_l kp n
   have fe := fn.mono_target_l fun i hi => (succ i).mpr (Or.inl hi)
-  obtain_dep ⟨t,ft,read⟩ := cp0_projection_l kp fe he hd
+  haveₛ⟨t,ft,read⟩ := cp0_projection_l kp fe he hd
   exact_pack ⟨e,t,fe,id,ft,read,fun z s a hz hs app =>
     (read z s).mpr ⟨hz,by balance [nm_append_prefix_l, Iff.mp, hd]⟩⟩
 
@@ -44,13 +44,13 @@ theoremₛ nm_uncurry_l {κ n m D E X H g} (hn : M.IsOrdinal n) (hm : M.Successo
     ∃ s a h, a ∈ κ ∧ Nm_append_d(n, s, a, t) ∧ Rd_entry_d(s, h, g) ∧ Rd_entry_d(a, x, h)⟫ using I
   case value =>
     intro t ht
-    obtain_dep ⟨s,a,fs,ha,app⟩ := nm_append_split_l Z hm ((he t).mp ht)
+    haveₛ⟨s,a,fs,ha,app⟩ := nm_append_split_l Z hm ((he t).mp ht)
     chaseₛ [fg] at s as ⟨h,hh',sh⟩
     chaseₛ [((hh h).mp hh')] at a as ⟨x,_,ax⟩
     refine ⟨x, ?_, ⟨s,a,h,ha,app,sh,ax⟩, ?_⟩
     · exact ((hh h).mp (fg.output_mem_of_pairMember sh)).output_mem_of_pairMember ax
     · intro y hy
-      obtain_dep ⟨u,b,k,_,app',uk,by₀⟩ := hy
+      haveₛ⟨u,b,k,_,app',uk,by₀⟩ := hy
       obtain ⟨rfl,rfl⟩ := unique (by chaseₛ) (by chaseₛ) app app'
       have e := fg.1.2 s h k sh uk
       exact ((hh h).mp (fg.output_mem_of_pairMember sh)).1.2 a x y ax (e.symm ▸ by₀)
@@ -61,7 +61,7 @@ theoremₛ nm_uncurry_l {κ n m D E X H g} (hn : M.IsOrdinal n) (hm : M.Successo
     refine ⟨fn0_of_function_l kp fh,fun a x => ⟨?_,?_⟩⟩
     · intro ax
       chaseₛ as ha : M.mem a κ
-      obtain_dep ⟨t,app,ft⟩ := nm_append_full_l Z hn hm ((hd s).mp sd) ha
+      haveₛ⟨t,app,ft⟩ := nm_append_full_l Z hn hm ((hd s).mp sd) ha
       balance via []
     · chaseₛ
   refine ⟨fun sh => ⟨by chaseₛ,read sh⟩,?_⟩
@@ -83,19 +83,19 @@ theoremₛ nm_curry_l {κ n m D E X H f} (hn hm hd) (he : ∀ s, M.mem s E ↔ F
     obtainₛ (point) h, fh, read := ⟪a ∈ κ ↦ x ∈ X | ∃ t, Nm_append_d(n, s, a, t) ∧ Rd_entry_d(t, x, f)⟫ using I
     case value =>
       intro a ha
-      obtain_dep ⟨t,app,ft⟩ := total a ha
+      haveₛ⟨t,app,ft⟩ := total a ha
       chaseₛ [hf] at t as ⟨x,_,tx⟩
       refine ⟨x, (hf.bound_l tx).2, ⟨t,app,tx⟩, ?_⟩
       intro y hy
-      obtain_dep ⟨u,app',uy⟩ := hy
+      haveₛ⟨u,app',uy⟩ := hy
       balance [fn0_function_l, app.unique_l]
     exact ⟨h,(hh h).mpr fh,fn0_of_function_l kp fh,read⟩
   obtainₛ (via [hh, fn0_function_l kp]) g, fg, read :=
     ⟪s ∈ D ↦ h ∈ H | Nm_curry_value_d(n, κ, X, f, s, h)⟫ using I
   case unique =>
     intro s hs h h' sh sh'
-    obtain_dep ⟨fh,read⟩ := sh
-    obtain_dep ⟨fh',read'⟩ := sh'
+    haveₛ⟨fh,read⟩ := sh
+    haveₛ⟨fh',read'⟩ := sh'
     chaseₛ
   balance via []
 
@@ -115,41 +115,41 @@ theoremₛ nm_curry_atom_l (b : Bool) {ω κ U n m D E V W S X H R f g f' g'}
   let kp := ZF.modelsKP Z
   have on := hw.members_areOrdinals kp n hn
   have mn : M.mem m ω := by
-    obtain_dep ⟨j,sj,hj⟩ := hw.1.2 n hn
+    haveₛ⟨j,sj,hj⟩ := hw.1.2 n hn
     exact sj.eq Z.1 hm ▸ hj
   haveₛ old := nm_power_ultra_l via [v]
   haveₛ new := nm_power_ultra_l via [w]
   obtainₛ C, read := ⟪t ∈ E | Rp_atom_d[b] (X, R, f, g, t)⟫ using I
   have ce : M.MemberSubset C E := fun t h => ((read t).mp h).1
-  obtain_dep ⟨J,sections⟩ := nm_section_exists_l Z (κ := κ) (n := n) (R := C) (U := U) (S := S)
+  haveₛ⟨J,sections⟩ := nm_section_exists_l Z (κ := κ) (n := n) (R := C) (U := U) (S := S)
   obtainₛ B, bs := ⟪z ∈ D | z ∈ J⟫
   have bd : M.MemberSubset B D := fun s h => ((bs s).mp h).1
   have local_read {s h k : M.Domain} (sh : Rd_entry_d s h f') (sk : Rd_entry_d s k g') :
       M.mem s B ↔ ∃ A, M.mem A U ∧ ∀ a, M.mem a A → Rp_atom_d I b X R h k a := by
-    obtain_dep ⟨sd,_,fh⟩ := (cf s h).mp sh
-    obtain_dep ⟨_,_,fk⟩ := (cg s k).mp sk
-    obtain_dep ⟨L,fiber⟩ := nm_fiber_exists_l Z (κ := κ) (n := n) (s := s) (R := C)
+    haveₛ⟨sd,_,fh⟩ := (cf s h).mp sh
+    haveₛ⟨_,_,fk⟩ := (cg s k).mp sk
+    haveₛ⟨L,fiber⟩ := nm_fiber_exists_l Z (κ := κ) (n := n) (s := s) (R := C)
     have values a (ha : M.mem a κ) : M.mem a L ↔ Rp_atom_d I b X R h k a := by
-      obtain_dep ⟨t,app,ft⟩ := nm_append_full_l Z on hm ((hd s).mp sd) ha
+      haveₛ⟨t,app,ft⟩ := nm_append_full_l Z on hm ((hd s).mp sd) ha
       have reads {u w : M.Domain} (table : ∀ a x, Rd_entry_d a x u ↔
           M.mem a κ ∧ ∃ t, Nm_append_d Z n s a t ∧ Rd_entry_d t x w) x :
           Rd_entry_d a x u ↔ Rd_entry_d t x w := by
         refine ⟨?_,fun tx => (table a x).mpr ⟨ha,t,app,tx⟩⟩
         intro ax
-        obtain_dep ⟨_,q,hq,qx⟩ := (table a x).mp ax
+        haveₛ⟨_,q,hq,qx⟩ := (table a x).mp ax
         exact app.unique_l Z hq ▸ qx
       constructor
       · intro al
-        obtain_dep ⟨_,q,aq,qC⟩ := (fiber a).mp al
+        haveₛ⟨_,q,aq,qC⟩ := (fiber a).mp al
         have ht := app.unique_l Z aq
-        obtain_dep ⟨_,x,hx,y,hy,tx,ty,xy⟩ := (read t).mp (ht ▸ qC)
+        haveₛ⟨_,x,hx,y,hy,tx,ty,xy⟩ := (read t).mp (ht ▸ qC)
         exact_pack ⟨x,hx,y,hy,(reads fh x).mpr tx,(reads fk y).mpr ty,xy⟩
       · rintro ⟨x,hx,y,hy,ax,ay,xy⟩
         exact (fiber a).mpr ⟨ha,t,app,(read t).mpr ⟨(he t).mpr ft,x,hx,y,hy,(reads fh x).mp ax,(reads fk y).mp ay,xy⟩⟩
     have sl := (space s).mpr ⟨n,hn,fn0_function_l kp ((hd s).mp sd)⟩
     constructor
     · intro sb
-      obtain_dep ⟨A,hA,as⟩ := ((sections s).mp ((bs s).mp sb).2).2
+      haveₛ⟨A,hA,as⟩ := ((sections s).mp ((bs s).mp sb).2).2
       have eq := Z.1.eq_of_same_members L A (fun a => (fiber a).trans (as a).symm)
       exact ⟨L,eq ▸ hA,fun a ha => (values a ((fiber a).mp ha).1).mp ha⟩
     · rintro ⟨A,hA,as⟩
@@ -172,7 +172,7 @@ theoremₛ nm_curry_atom_l (b : Bool) {ω κ U n m D E V W S X H R f g f' g'}
   refine ⟨fun ⟨A,hA,as⟩ => (v B).mpr ⟨bd,A,hA,fun s fs si => (bs s).mpr
     ⟨(hd s).mpr (fs.mono_target_l (measure.ultra.1.1 A hA)),as s fs si⟩⟩,?_⟩
   intro h
-  obtain_dep ⟨_,A,hA,as⟩ := (v B).mp h
+  haveₛ⟨_,A,hA,as⟩ := (v B).mp h
   exact ⟨A,hA,fun s fs si => ((bs s).mp (as s fs si)).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

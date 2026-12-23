@@ -65,7 +65,7 @@ theoremₛ code_mem_double_union (relation union doubleUnion pair left right : C
     membership ℳ left doubleUnion ∧ membership ℳ right doubleUnion := by
   have hCoordinate (element : Carrier ℳ) (h : element = left ∨ element = right) :
       membership ℳ element doubleUnion := by
-    obtain_dep ⟨member, hMember, hElement⟩ := (PureKuratowski.code_union hCode element).mpr h
+    haveₛ⟨member, hMember, hElement⟩ := (PureKuratowski.code_union hCode element).mpr h
     exact (hDoubleUnion element).mpr ⟨member, (hUnion member).mpr ⟨pair, hPair, hMember⟩, hElement⟩
   balance via []
 
@@ -77,10 +77,10 @@ theoremₛ member_mem_double_union (coordinate : RelationCoordinate) (relation u
     (hMember : Member ℳ coordinate relation element) : membership ℳ element doubleUnion := by
   cases coordinate with
   | domain =>
-    obtain_dep ⟨other, pair, hCode, hPair⟩ := hMember
+    haveₛ⟨other, pair, hCode, hPair⟩ := hMember
     exact (fillₛ code_mem_double_union via []).1
   | range =>
-    obtain_dep ⟨other, pair, hCode, hPair⟩ := hMember
+    haveₛ⟨other, pair, hCode, hPair⟩ := hMember
     exact (fillₛ code_mem_double_union via []).2
 
 /-- 分离得到的坐标集不依赖所选双重并集见证。 -/

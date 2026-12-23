@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.Card.Aleph.Recursion
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
 import YesMetaZFC.Tactic.DSL.SetTheory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 良基关系的正则基数值下降秩
 
@@ -49,13 +50,13 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
   have hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
   have hwo := hω.isOrdinal (ZF.modelsKP hZF)
-  obtain_dep ⟨ζ, card, above, uncountable⟩ : ∃ ζ, M.IsCardinal I ζ ∧ M.mem η ζ ∧ M.mem ω ζ := by
+  obtain ⟨ζ, card, above, uncountable⟩ : ∃ ζ, M.IsCardinal I ζ ∧ M.mem η ζ ∧ M.mem ω ζ := by
     rcases ho.trichotomy hZF.1 hwo (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP η ω) with eq | hηω | hωη
-    · obtain_dep ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
+    · haveₛ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
       exact ⟨ζ, hc, (hZF.1.eq_of_same_members η ω eq).symm ▸ hwζ, hwζ⟩
-    · obtain_dep ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
+    · haveₛ⟨ζ, hc, hwζ⟩ := ZF.exists_cardinalAbove hZF I hwo
       exact ⟨ζ, hc, hc.1.transitive ω hwζ η hηω, hwζ⟩
-    · obtain_dep ⟨ζ, hc, hηζ⟩ := ZF.exists_cardinalAbove hZF I ho
+    · haveₛ⟨ζ, hc, hηζ⟩ := ZF.exists_cardinalAbove hZF I ho
       exact ⟨ζ, hc, hηζ, hc.1.transitive η hηζ ω hωη⟩
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ β ν,
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ, β, ⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
@@ -70,13 +71,13 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
   case total =>
     intro a ha
     obtainₛ β from (rank.2.1 a).mp ha
-    obtain_dep ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
+    haveₛ⟨ν, hν, _⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     balance via [ZF.exists_hartogsNumber hZF I ν]
   case unique =>
     rintro a _ κ μ ⟨β, ν, hβ, hν, hk⟩ ⟨γ, ξ, hγ, hξ, hm⟩
     have eq := rank.1.2 a γ β hγ hβ
     subst γ
-    obtain_dep ⟨_, _, least⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
+    haveₛ⟨_, _, least⟩ := ZF.aleph_existsUnique hZF I ζ (rank.2.2 a β hβ).1
     have eq := (least ξ hξ).trans (least ν hν).symm
     subst ξ
     exact hZF.1.eq_of_same_members κ μ fun x =>
@@ -86,12 +87,12 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
   have inf β ν (hβ : M.IsOrdinal β) (hν : M.IsAlephNumber I ζ β ν) : M.IsInfiniteCardinal I ω ν := by
     haveₛ hn := ZF.aleph_isInfiniteCardinal via [hν]
     letₛ e := ⟪ω ↪ ζ⟫ using I via (card.1.transitive.memberSubset uncountable)
-    obtain_dep ⟨f, hf⟩ := hn.2
+    haveₛ⟨f, hf⟩ := hn.2
     exact ⟨hn.1, ZF.exists_compositionInjection hZF I he hf⟩
   have below ν κ (hn : M.IsOrdinal ν) (hk : M.IsHartogsNumber I κ ν) : M.mem ν κ :=
     (hk.2 ν hn).mpr (ZF.exists_inclusionInjection hZF I (source := ν) (fun _ hx => hx))
   refine ⟨H, hf.1, hf.2.1, fun a κ hκ => ?_, fun a b κ μ hab ha hb => ?_⟩
-  · obtain_dep ⟨β, ν, hβ, hν, hk⟩ := read a κ hκ
+  · haveₛ⟨β, ν, hβ, hν, hk⟩ := read a κ hκ
     have hn := inf β ν (rank.2.2 a β hβ).1 hν
     have bζν := (ZF.aleph_isInfiniteCardinal hZF I card (rank.2.2 a β hβ).1 hν).2
     have νκ := below ν κ hn.1.1 hk
@@ -100,8 +101,8 @@ theoremₛ wr_regular_l (hZFC : M.Models ZFC) {ω A R η F} (hω : M.IsOmega ω)
       · exact eq.symm ▸ νκ
       · balance [hk.1.transitive]
     exact ⟨ZFC.hartogs_regular_l I hZFC hω hn hk, hk.1.transitive ζ ζκ η above⟩
-  · obtain_dep ⟨α, ν, hα, hν, hk⟩ := read a κ ha
-    obtain_dep ⟨β, ξ, hβ, hξ, hm⟩ := read b μ hb
+  · haveₛ⟨α, ν, hα, hν, hk⟩ := read a κ ha
+    haveₛ⟨β, ξ, hβ, hξ, hm⟩ := read b μ hb
     have αβ := ((rank.2.2 b β hβ).2 α).mpr ⟨a, α, (rank.2.1 a).mpr ⟨α, hα⟩, hab, hα, Or.inl rfl⟩
     have νξ := ZF.aleph_isIncreasingOnOrdinals hZF I card α β (rank.2.2 a α hα).1 (rank.2.2 b β hβ).1 αβ ν ξ hν hξ
     have cn := (inf α ν (rank.2.2 a α hα).1 hν).1

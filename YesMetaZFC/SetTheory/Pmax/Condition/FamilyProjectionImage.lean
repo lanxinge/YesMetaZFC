@@ -15,7 +15,7 @@ private theoremₛ co_projection_set_l {N : Structure.{u}} (ZN : N.Models ZF) {�
     (reals : Baire_d (kp_pair_l (ZF.modelsKP ZN)) ω B) :
     ∃ A, N.MemberSubset A B ∧
       ∀ x, N.mem x A ↔ Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) ω ω Q F T x := by
-  obtain_dep ⟨A,sep⟩ := tp_payoff_l ZN ω ω Q F T B
+  haveₛ⟨A,sep⟩ := tp_payoff_l ZN ω ω Q F T B
   exact ⟨A,fun x hx => ((sep x).mp hx).1,fun x =>
     (sep x).trans (and_iff_right_of_imp fun h => (reals.2 x).mpr (h.elim fun _ p => p.2.2.1))⟩
 
@@ -50,12 +50,12 @@ theoremₛ co_family_projection_image_l {ω Ω Λ A P τ}
   let Z' := preserves_zf_l O Z gen
   let K' := ZF.modelsKP Z'
   have wβ := oβ.transitive d.χ d.measure_lt ω d.omega_lt
-  obtain_dep ⟨U',pool,count,family,compl⟩ := rq_forcing_family_l CM hw d.pair d.words d.count_measures d.pool
+  haveₛ⟨U',pool,count,family,compl⟩ := rq_forcing_family_l CM hw d.pair d.words d.count_measures d.pool
     (fun T tW => ⟨d.tree T tW,d.represent T tW⟩) pow size oβ wβ τβ O gen e gb ei ef ec μκ prod pow' size'
   haveₛ hw' := image_omega_kp_l via [Z]
-  obtain_dep ⟨B',reals⟩ := baire_exists_l (kp_pair_l K') Z' hw'
-  obtain_dep ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
-  obtain_dep ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals
+  haveₛ⟨B',reals⟩ := baire_exists_l (kp_pair_l K') Z' hw'
+  haveₛ⟨A',aB,aRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Tpos) reals
+  haveₛ⟨E',eB,eRead⟩ := co_projection_set_l Z' (Q := e d.Q) (F := e d.F) (T := e d.Te) reals
   have fin (x : M.Domain) : Fn0_d ω ω x ↔ Fn0_d (e ω) (e ω) (e x) := by
     transferₛ via e
   have preserve T (tW : M.mem T d.W) (x : M.Domain) :

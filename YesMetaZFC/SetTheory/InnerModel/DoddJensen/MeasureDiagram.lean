@@ -18,9 +18,9 @@ theoremₛ dj_diagram_root_l (Z : M.Models ZF) {z D X U}
       (∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ x = y) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨T, order, _, _⟩ := it_linear_order_l k (Structure.IsOrdinal.of_no_members zero)
+  haveₛ⟨T, order, _, _⟩ := it_linear_order_l k (Structure.IsOrdinal.of_no_members zero)
   have emptyT p (hp : M.mem p T) : False := by
-    obtain_dep ⟨i, j, tag⟩ := order.relation p hp
+    haveₛ⟨i, j, tag⟩ := order.relation p hp
     exact zero i (order.bound i j ⟨p, tag, hp⟩).1
   have no {i a} (hi : Rd_entry_d i a z) : False := hi.elim fun p hp => zero p hp.2
   have noMap {i j f} (hf : It_map_d z i j f) : False := hf.elim fun _ h => no h.2
@@ -35,11 +35,11 @@ theoremₛ dj_diagram_root_l (Z : M.Models ZF) {z D X U}
     fun _ _ _ _ ic => (no ic).elim,
     fun _ _ _ _ _ _ _ _ _ _ _ _ ic => (no ic).elim,
     fun _ _ _ _ _ _ ix => (no ix).elim⟩
-  obtain_dep ⟨c, A, R, model⟩ := dj_stage_model_exists_l Z stage
+  haveₛ⟨c, A, R, model⟩ := dj_stage_model_exists_l Z stage
   have col : Dj_column_d I z z z z D X c R z model.2.1 :=
     ⟨fn, domain, fun _ _ _ _ _ _ fi => (no fi).elim,
       fun _ _ _ _ _ _ iu => (no iu).elim, fun _ _ _ ix => (no ix).elim⟩
-  obtain_dep ⟨β, L, Q, G, K, e, hb, chart, qs, ks, gs, es⟩ := dj_diagram_append_l Z old stage model.1 model.2 col
+  haveₛ⟨β, L, Q, G, K, e, hb, chart, qs, ks, gs, es⟩ := dj_diagram_append_l Z old stage model.1 model.2 col
   exact ⟨β, L, Q, G, K, c, A, R, e, hb, chart, model, (qs z c).mpr (.inr ⟨rfl, rfl⟩),
     (ks z D).mpr (.inr ⟨rfl, rfl⟩), (gs z z e).mpr (.inr ⟨rfl, .inl ⟨rfl, rfl⟩⟩), es⟩
 
@@ -55,14 +55,14 @@ theoremₛ dj_diagram_successor_l (Z) {α L Q G K ξ a X U c A R b Y V e}
       (∀ i a', Rd_entry_d i a' K' ↔ Rd_entry_d i a' K ∨ i = α ∧ a' = b) ∧
       (∀ i j' f, It_map_d G' i j' f ↔ It_finish_d α G P j i j' f) := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨st, _, _, _⟩ := dj_succ_stage_l Z stage succ
+  haveₛ⟨st, _, _, _⟩ := dj_succ_stage_l Z stage succ
   have s := succ
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, pred, _, _, _⟩ := s
+  haveₛ⟨_, _, _, _, _, _, _, _, _, pred, _, _, _⟩ := s
   have sub := fun y hy => ((pred y).mp hy).1
-  obtain_dep ⟨d, S, target⟩ := spred_exists_l (kp_pair_l k) Z ⟨b, st.index⟩ sub
+  haveₛ⟨d, S, target⟩ := spred_exists_l (kp_pair_l k) Z ⟨b, st.index⟩ sub
   have cut : Ra_cut_d V Y V := ⟨fun y hy => ⟨sub y hy, hy⟩, fun _ _ hy => hy⟩
-  obtain_dep ⟨P, col, last⟩ := fillₛ dj_successor_column_l via []
-  obtain_dep ⟨β, L', Q', G', K', j, hβ, chart, qs, ks, gs, _⟩ := fillₛ dj_diagram_append_l via []
+  haveₛ⟨P, col, last⟩ := dj_successor_column_l via []
+  haveₛ⟨β, L', Q', G', K', j, hβ, chart, qs, ks, gs, _⟩ := dj_diagram_append_l via []
   exact ⟨β, L', Q', G', K', P, d, S, j, hβ, chart, st, ⟨cut, target⟩, last, qs, ks, gs⟩
 
 theoremₛ dj_diagram_limit_l (Z) {α L Q G K b Y V P}
@@ -74,9 +74,9 @@ theoremₛ dj_diagram_limit_l (Z) {α L Q G K b Y V P}
       (∀ i c', Rd_entry_d i c' Q' ↔ Rd_entry_d i c' Q ∨ i = α ∧ c' = d) ∧
       (∀ i a', Rd_entry_d i a' K' ↔ Rd_entry_d i a' K ∨ i = α ∧ a' = b) ∧
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) := by
-  obtain_dep ⟨d, S, target, stage, col⟩ := dj_limit_column_l Z old lim.2.1 succ
+  haveₛ⟨d, S, target, stage, col⟩ := dj_limit_column_l Z old lim.2.1 succ
   have cut : Ra_cut_d V Y V := ⟨fun y hy => ⟨target.2.1 y hy, hy⟩, fun _ _ hy => hy⟩
-  obtain_dep ⟨β, L', Q', G', K', e, hβ, chart, qs, ks, gs, _⟩ := fillₛ dj_diagram_append_l via []
+  haveₛ⟨β, L', Q', G', K', e, hβ, chart, qs, ks, gs, _⟩ := dj_diagram_append_l via []
   exact ⟨β, L', Q', G', K', d, S, e, hβ, chart, stage, ⟨cut, target⟩, qs, ks, gs⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -37,7 +37,7 @@ theoremₛ numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     PureSourceFormulaConstruction.FormulaGraph (numeral 𝒩 bound.length) (z 𝒩) (formula 𝒩 values body) :=
   formula_wellFormed h𝒩 (numeralValues_natural hValues) (omega_closed h𝒩).1 (by
     intro depth i _
-    obtain_dep ⟨input, hi, hg⟩ := (hValues i).2
+    haveₛ⟨input, hi, hg⟩ := (hValues i).2
     balance [PureSourceNumeralSyntax.graph_term, numeral_natural, (omega_closed h𝒩).1,
       (hValues i).1]) body
 
@@ -81,7 +81,7 @@ theoremₛ numeral_point (h𝒩)
       | there previous =>
         have hCode := ObjectCodeInstantiation.variable_of_encode (node 𝒩) values true previous.index _
           (SyntaxTransform.freeLift_abstract (free := free) depth (.there previous))
-        obtain_dep ⟨input, hi, hg⟩ := (hValues previous.index).2
+        haveₛ⟨input, hi, hg⟩ := (hValues previous.index).2
         simpa only [PureSourceInstantiation.term, hCode, ite_true, Nat.zero_add] using!
           PureSourceNumeralSyntax.graph_transform h𝒩 (numeral_natural h𝒩 2) (numeral_natural h𝒩 depth)
             hNamed (numeral_lt h𝒩 (by decide)) hi (hValues previous.index).1 hg) 0 body

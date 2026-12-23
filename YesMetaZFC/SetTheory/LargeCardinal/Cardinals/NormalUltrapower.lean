@@ -34,13 +34,13 @@ theoremₛ Nu_rep_m.total_l .. (f) {ξ}
 
 theoremₛ Nu_eq_d.symm_l {κ U : M.Domain} {f g : Nu_rep_m I κ} (h : Nu_eq_d I U f g) :
     Nu_eq_d I U g f := by
-  obtain_dep ⟨A, hA, h⟩ := h
+  haveₛ⟨A, hA, h⟩ := h
   exact ⟨A, hA, fun ξ hξ => (h ξ hξ).elim fun x hx => hx.elim fun y hy =>
     ⟨y, x, hy.2.1, hy.1, hy.2.2.symm⟩⟩
 
 theoremₛ Nu_atom_d.flip_l {κ U : M.Domain} {R : M.Domain → M.Domain → Prop}
     {f g : Nu_rep_m I κ} (h : Nu_atom_d I U R f g) : Nu_atom_d I U (fun x y => R y x) g f := by
-  obtain_dep ⟨A, hA, h⟩ := h
+  haveₛ⟨A, hA, h⟩ := h
   exact ⟨A, hA, fun ξ hξ => (h ξ hξ).elim fun x hx => hx.elim fun y hy =>
     ⟨y, x, hy.2.1, hy.1, hy.2.2⟩⟩
 
@@ -53,17 +53,17 @@ theoremₛ nu_eq_refl_l (f) : Nu_eq_d I U f f := by
 
 theoremₛ Nu_eq_d.trans_l {f g h : Nu_rep_m I κ} (a : Nu_eq_d I U f g)
     (b : Nu_eq_d I U g h) : Nu_eq_d I U f h := by
-  obtain_dep ⟨A, hA, a⟩ := a
-  obtain_dep ⟨B, hB, b⟩ := b
-  obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
+  haveₛ⟨A, hA, a⟩ := a
+  haveₛ⟨B, hB, b⟩ := b
+  haveₛ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
   balance via [g.function]
 
 theoremₛ Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U f f') : Nu_atom_d I U R f' g := by
-  obtain_dep ⟨A, hA, a⟩ := a
-  obtain_dep ⟨B, hB, b⟩ := b
-  obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
+  haveₛ⟨A, hA, a⟩ := a
+  haveₛ⟨B, hB, b⟩ := b
+  haveₛ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
   balance via [f.function]
 
@@ -108,7 +108,7 @@ theoremₛ nu_const_atom_l (proper : FilterZF.Proper_d (ℳ := M) U)
   constructor
   · rintro ⟨A, hA, h⟩
     obtainₛ ξ from proper A hA
-    obtain_dep ⟨v, w, fv, gw, vw⟩ := h ξ hξ
+    haveₛ⟨v, w, fv, gw, vw⟩ := h ξ hξ
     exact f.function.2 ξ v x fv (hf ξ (hU.1 A hA ξ hξ)) ▸
       g.function.2 ξ w y gw (hg ξ (hU.1 A hA ξ hξ)) ▸ vw
   · exact fun h => ⟨κ, hU.2.1, fun ξ hξ => ⟨x, y, hf ξ hξ, hg ξ hξ, h⟩⟩

@@ -32,19 +32,19 @@ private theoremₛ Er_eval_d.class_l
       Er_frame_d I ω L N T ξ.val e.val z Y S k α o n m.val a.val d.val v D i t y U₀ G q C₀ W₀ ∧
       KPair_d M x α B ∧ Rd_entry_d x E r ∧ M.mem B C₀ ∧ M.mem g B ∧
       Rf_fun_d I Y S y f' ∧ Rc_graph_d I Y S t f' g := by
-  obtain_dep ⟨_, _, _, _, _, _, _, x₀, B₀, pair₀, _, hxE⟩ := fillₛ value.read_l via []
-  obtain_dep ⟨α₀, B₁, pair₁, o, _, _, hao, _, _⟩ := (system.nodes x₀).mp (limit.projection.bound_l hxE).1
+  haveₛ⟨_, _, _, _, _, _, _, x₀, B₀, pair₀, _, hxE⟩ := value.read_l via []
+  haveₛ⟨α₀, B₁, pair₁, o, _, _, hao, _, _⟩ := (system.nodes x₀).mp (limit.projection.bound_l hxE).1
   obtain ⟨eqα, eqB⟩ := kpair_injective_l M pair₁ pair₀
   subst α₀ B₁
-  obtain_dep ⟨n, m₀, a₀, d₀, v, D, i, t, y, U₀, G, q, C₀, W₀, frame⟩ := system.components α o hao
+  haveₛ⟨n, m₀, a₀, d₀, v, D, i, t, y, U₀, G, q, C₀, W₀, frame⟩ := system.components α o hao
   have data := frame
-  obtain_dep ⟨hn, fα, hnm, fn, ga, space, _, dc, _, _, rt, hdy, _, _, quotient⟩ := data
+  haveₛ⟨hn, fα, hnm, fn, ga, space, _, dc, _, _, rt, hdy, _, _, quotient⟩ := data
   -- 原支撑码确定内部长度和有限幂；代表始终在这个实际分量上读取。
   have eq := (show Rr_finite_d I ω L N T z α a₀ from ⟨n, m₀, hn, fα, hnm, fn, ga⟩).unique_l hZF numbers en code
   subst a₀
   let m₁ : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain :=
     ⟨m₀, by chaseₛ [numbers.injection.1]⟩
-  obtain_dep ⟨_, fm⟩ := (fillₛ rf_fun_native_l .. en m₁ a).mp fn
+  haveₛ⟨_, fm⟩ := (fillₛ rf_fun_native_l .. en m₁ a).mp fn
   have eq : m₀ = m.val := congrArg Subtype.val (fm.domain_eq_l en fa)
   subst m₀
   let d₁ : (smdl_structure_l I (R := T) ⟨w, numbers.member⟩).Domain := ⟨d₀, space.elim fun h _ => h 0⟩
@@ -55,8 +55,8 @@ private theoremₛ Er_eval_d.class_l
     ⟨((dc s).mp hs).1, trans d ((carrier d.val).mp (by chaseₛ)).2
       ⟨s, ((dc s).mp hs).1⟩ ((dc s).mp hs).2⟩
   have ft := fn0_of_function_l (ZF.modelsKP hZF) (rt.isSetFunctionFromTo fk.1 inside)
-  obtain_dep ⟨ff', g, graph, x, B, px, hgB, hxE⟩ := fillₛ value.function_l via []
-  obtain_dep ⟨_, table⟩ := system.codes
+  haveₛ⟨ff', g, graph, x, B, px, hgB, hxE⟩ := value.function_l via []
+  haveₛ⟨_, table⟩ := system.codes
   have hB := (ep_at_read_l table hao quotient.code.1).mp (system.at_l (limit.projection.bound_l hxE).1 px)
   balance via []
 
@@ -92,10 +92,10 @@ theoremₛ Er_eval_d.copy_node_l
     (value' : Er_eval_d I ω L' N' T' z' Γ' Y k' q' u'.val E') :
     M.mem E C ∧ ∃ x, Rd_entry_d x E q ∧
       Er_node_d I ω L N T ξ.val e.val z X R k L' N' T' ξ'.val e'.val z' Y S k' π σ q' x E' := by
-  obtain_dep ⟨o, n₀, v, D, i, t, y, U₀, G, p₀, C₀, W₀, B, x, g, frame, px, hxE, hB, hg, fn, graph⟩ :=
-    (fillₛ value.class_l via [])
-  obtain_dep ⟨o', n₁, v', D', i', t', y', U₁, G', p₁, C₁, W₁, B', x', g', frame', px', hxE', hB', hg', _, graph'⟩ :=
-    (fillₛ value'.class_l via [])
+  haveₛ⟨o, n₀, v, D, i, t, y, U₀, G, p₀, C₀, W₀, B, x, g, frame, px, hxE, hB, hg, fn, graph⟩ :=
+    value.class_l via []
+  haveₛ⟨o', n₁, v', D', i', t', y', U₁, G', p₁, C₁, W₁, B', x', g', frame', px', hxE', hB', hg', _, graph'⟩ :=
+    value'.class_l via []
   have eq := frame.2.1.domain_eq_l hZF.1 sa
   subst n₀
   have eq := frame'.2.1.domain_eq_l hZF.1 sa'

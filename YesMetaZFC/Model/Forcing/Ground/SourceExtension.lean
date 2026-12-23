@@ -46,8 +46,8 @@ theoremₛ Smem_d.extension_source_l {B T z} (O : Cond_order_d N B T z)
   haveₛ source' := image_smem_l via [ZF.modelsKP hE]
   have trans' := image_transitive_l j jf trans
   have native' := image_smdl_models_l j ji jf (ZF.modelsKP hZF) (ZF.modelsKP hE) source.1 native
-  obtain_dep ⟨F,members,filter⟩ := fillₛ generic.value_set_l via []
-  obtain_dep ⟨e,_,onto,fixed,mem⟩ := fillₛ image_smdl_iso_l via [ZF.modelsKP hE, source.1]
+  haveₛ⟨F,members,filter⟩ := generic.value_set_l via []
+  haveₛ⟨e,_,onto,fixed,mem⟩ := image_smdl_iso_l via [ZF.modelsKP hE, source.1]
   have elem : Pe_d e := fun φ _ ρ => formula_image_l e onto mem φ ρ
   have trace p : E.mem (e p).val F ↔ H p.val := by
     rw [fixed]

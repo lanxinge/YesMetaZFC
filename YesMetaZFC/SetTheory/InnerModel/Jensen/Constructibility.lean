@@ -128,13 +128,13 @@ theoremₛ l_ordinal_iff_l (hM) (a : (l_model_l hM).Domain) :
 theoremₛ l_jh_value_iff_l (hM) (a Y : (l_model_l hM).Domain) :
     Jh_value_d (M := l_model_l hM) a Y ↔ Jh_value_d (M := M) a.val Y.val := by
   refine ⟨l_jh_value_up_l hM, fun hy => ?_⟩
-  obtain_dep ⟨Z, hz⟩ := jh_value_exists_l (l_model_kpi_l hM) a
+  haveₛ⟨Z, hz⟩ := jh_value_exists_l (l_model_kpi_l hM) a
   have he : Y = Z := Subtype.ext (jh_value_unique_l hM hy (l_jh_value_up_l hM hz))
   exact he.symm ▸ hz
 
 theoremₛ l_internal_constructible_l (hM) (x : (l_model_l hM).Domain) :
     L_d (M := l_model_l hM) x := by
-  obtain_dep ⟨a, Y, ha, hx⟩ := x.property
+  haveₛ⟨a, Y, ha, hx⟩ := x.property
   let b : (l_model_l hM).Domain := ⟨a, l_ordinal_l hM ha.1⟩
   let Z : (l_model_l hM).Domain := ⟨Y, l_layer_l hM ha⟩
   exact ⟨b, Z, ⟨(l_ordinal_iff_l hM b).mpr ha.1, (l_jh_value_iff_l hM b Z).mpr ha.2⟩, hx⟩

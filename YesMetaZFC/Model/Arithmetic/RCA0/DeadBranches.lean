@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.RCA0.ScottCoding
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_SeparatorTree
 /-! # Scott 路径给出相对可枚举分离
@@ -50,14 +51,14 @@ private theoremₛ good_path_m (p q) (f : Nat → Bool) (n : Nat) :
 
 theoremₛ separates_m {F} (hS : Scott_d F) : Separates_d F := by
   intro X hx P Q hP hQ disj
-  obtain_dep ⟨p, hp, ep⟩ := hP
-  obtain_dep ⟨q, hq, eq⟩ := hQ
-  obtain_dep ⟨T, ht, eT⟩ := (good_test_m hp hq).real_m hS.toIdeal_d hx
+  haveₛ⟨p, hp, ep⟩ := hP
+  haveₛ⟨q, hq, eq⟩ := hQ
+  haveₛ⟨T, ht, eT⟩ := (good_test_m hp hq).real_m hS.toIdeal_d hx
   have word (f : Nat → Bool) (n : Nat) := (eT (bits_code_l (path_l f n))).symm.trans (good_path_m p q f n)
-  obtain_dep ⟨D, hD, path⟩ := hS.path_m T ht (by
+  haveₛ⟨D, hD, path⟩ := hS.path_m T ht (by
     intro l h k
     by_cases hk : k ≤ l.length
-    · obtain_dep ⟨f, ef⟩ := ScottCoding.list_path_m l
+    · haveₛ⟨f, ef⟩ := ScottCoding.list_path_m l
       have full := (word f l.length).mp (ef ▸ h)
       rw [congrArg (List.take k) ef, path_take f hk]
       exact (word _ _).mpr (fun i hi t ht => full i (Nat.lt_of_lt_of_le hi hk) t (Nat.lt_of_lt_of_le ht hk))
@@ -70,12 +71,12 @@ theoremₛ separates_m {F} (hS : Scott_d F) : Separates_d F := by
     cases e : f i with
     | false => rfl
     | true =>
-      obtain_dep ⟨s, _, hs⟩ := (seen i).mp e
+      haveₛ⟨s, _, hs⟩ := (seen i).mp e
       exact (disj i ((ep i).mpr ⟨s, hs⟩) ((eq i).mpr ⟨t, h⟩)).elim)
   have all (i t : Nat) := (word D (max (i+1) (t+1))).mp (path _) i (Nat.le_max_left _ _) t (Nat.le_max_right _ _)
   refine ⟨D, hD, fun i h => ?_, fun i h => ?_⟩
-  · obtain_dep ⟨t, ht⟩ := (ep i).mp h; exact (all i t).1 ht
-  · obtain_dep ⟨t, ht⟩ := (eq i).mp h; exact (all i t).2 ht
+  · haveₛ⟨t, ht⟩ := (ep i).mp h; exact (all i t).1 ht
+  · haveₛ⟨t, ht⟩ := (eq i).mp h; exact (all i t).2 ht
 
 end SeparatorTree
 end YesMetaZFC.Model.Arithmetic.RCA0
@@ -120,7 +121,7 @@ theoremₛ level_step_m (T a k) : level_d T a (k+1) ↔
 
 private theoremₛ level_pred_m {T} (tree : parent_d T) {a k} (ha : 0 < a)
     (h : level_d T a (k+1)) : level_d T a k := by
-  obtain_dep ⟨t, ht, hy⟩ := h
+  haveₛ⟨t, ht, hy⟩ := h
   let b := 2^k
   have hb : 0 < b := Nat.two_pow_pos k
   have hm : 0 < a*b := Nat.mul_pos ha hb

@@ -37,7 +37,7 @@ theoremₛ la_tc_l {x T} (hx : La_d S x) (hT : Tc_d x T) : La_d S T := by
 
 /-- 任何一个传递相对模型都包含由其内部集合重新生成的整个相对类。 -/
 theoremₛ la_seed_mono_l {T x} (hT : La_d S T) (hx : La_d T x) : La_d S x := by
-  obtain_dep ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
+  haveₛ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
   let a₀ : Nₛ.Domain := ⟨a, la_ordinal_l S K₀ tr oa⟩
   obtainₛ Y₀ from ja_value_exists_l (⟨T, hT⟩ : Nₛ.Domain) (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
   have out := ja_value_image_l Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr) hY₀
@@ -45,7 +45,7 @@ theoremₛ la_seed_mono_l {T x} (hT : La_d S T) (hx : La_d T x) : La_d S x := by
   exact la_transitive_l S K₀ tr (he ▸ Y₀.property) xy
 
 theoremₛ la_of_l_l {x} (hx : L_d x) : La_d S x := by
-  obtain_dep ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
+  haveₛ⟨a, Y, ⟨oa, hy⟩, xy⟩ := hx
   let a₀ : Nₛ.Domain := ⟨a, la_ordinal_l S K₀ tr oa⟩
   obtainₛ Y₀ from jh_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr)) a₀
   have out := hY₀.image_l (N := M) Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr)
@@ -65,7 +65,7 @@ theoremₛ la_predicate_order_l {A a C R} (hA ha)
     (h : Ra_order_value_d A a C R) : La_d S C ∧ La_d S R := by
   let A₀ : Nₛ.Domain := ⟨A, hA⟩
   let a₀ : Nₛ.Domain := ⟨a, ha⟩
-  obtain_dep ⟨C₀, R₀, h₀⟩ := ra_order_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr))
+  haveₛ⟨C₀, R₀, h₀⟩ := ra_order_value_exists_l (ZF.models_kpi_l (la_model_zf_l S Z tr))
     A₀ a₀
   have out : Ra_order_value_d A₀.val a₀.val C₀.val R₀.val := Ra_order_value_d.image_l
     (M := Nₛ) (N := M) Subtype.val (fun _ _ h => Subtype.ext h) (la_full_l S K₀ tr) h₀
@@ -78,7 +78,7 @@ theoremₛ la_cut_l {A C T} (hA) (hC : La_d S C) (cut : Ra_cut_d A C T) : La_d S
     code := closedₛ set! (x y) ⟪x ∈ y⟫
     delta0 := deltaₛ .mem _ _ }
   have sat x : φ.toUnarySchema.denote ρ x ↔ M.mem x A := readₛ Formula.satisfies_mem_iff ..
-  obtain_dep ⟨B, hB, hb⟩ := la_separation_l S K₀ tr φ ρ (fun _ => hA) hC
+  haveₛ⟨B, hB, hb⟩ := la_separation_l S K₀ tr φ ρ (fun _ => hA) hC
   have eq : B = T := ra_cut_unique_l Z.1
     (ra_cut_iff_l.mpr (fun x => (hb x).trans (and_congr_right fun _ => sat x))) cut
   exact eq ▸ hB

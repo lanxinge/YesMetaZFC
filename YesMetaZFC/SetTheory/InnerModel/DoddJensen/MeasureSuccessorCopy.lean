@@ -32,7 +32,7 @@ theoremₛ Dj_raw_d.copy_rep_l (Z : M.Models ZF)
     (dd : Rd_entry_d d D j) (fG : M.mem F G₀) (ff : Rd_entry_d F F' j) : M.mem F' G := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨W,wY,tw,fW⟩ := ja_transitive_enclosure_l Z hy ((raw₀.2.2.1 F).mp fG).1
+  haveₛ⟨W,wY,tw,fW⟩ := ja_transitive_enclosure_l Z hy ((raw₀.2.2.1 F).mp fG).1
   chaseₛ [g.inject] at W as ⟨W',w'X,ww⟩
   have hfn := ((raw₀.2.2.1 F).mp fG).2.retarget_l (fun i y iy => (rd_entry_transitive_l tw fW iy).2)
   let η (d W F : M.Domain) : Env M 3 := ⟨fun i => [d,W,F].get i,fun _ => d⟩
@@ -73,26 +73,26 @@ theoremₛ Dj_raw_d.pullback_wf_l (Z)
     refine ⟨fun uv => (edges F G).mpr ⟨by chaseₛ [m₀.map.projection] ,
       m₀.map.projection.input_mem_of_pairMember gv,u,v,fu,gv,uv⟩,?_⟩
     rintro e
-    obtain_dep ⟨x,y,fx,gy,xy⟩ := ((edges F G).mp e).2.2
+    haveₛ⟨x,y,fx,gy,xy⟩ := ((edges F G).mp e).2.2
     balance [m₀.map.projection.1.2]
   · intro F₀ F₁ u v edge fu gv
-    obtain_dep ⟨fG,gG,u₀,v₀,fq,gq,uv⟩ := (edges F₀ F₁).mp edge
-    obtain_dep ⟨_,F,fj,hf⟩ := (hqp F₀ u).mp fu
-    obtain_dep ⟨_,H,gj,hg⟩ := (hqp F₁ v).mp gv
+    haveₛ⟨fG,gG,u₀,v₀,fq,gq,uv⟩ := (edges F₀ F₁).mp edge
+    haveₛ⟨_,F,fj,hf⟩ := (hqp F₀ u).mp fu
+    haveₛ⟨_,H,gj,hg⟩ := (hqp F₁ v).mp gv
     have ff := ((jJ.2 F₀ F).mp fj).2
     have gg := ((jJ.2 F₁ H).mp gj).2
-    obtain_dep ⟨A₀,aB,large⟩ := (fillₛ m₀.relation .. fq gq).mp uv
+    haveₛ⟨A₀,aB,large⟩ := (fillₛ m₀.relation .. fq gq).mp uv
     chaseₛ [g.inject, (sy.2.1 A₀ aB)] at A₀ as ⟨A',_,aa⟩
     have aU := (sx.1.1 A' ((g.pred_l k sy sx.2 aa).mp aB)).2
     have fY := ((raw₀.2.2.1 F₀).mp fG).1
     have gY := ((raw₀.2.2.1 F₁).mp gG).1
-    obtain_dep ⟨E,eY,hE⟩ := cl.exists_l k .pair fY gY fY
-    obtain_dep ⟨W,wY,tw,eW⟩ := ja_transitive_enclosure_l Z hy eY
+    haveₛ⟨E,eY,hE⟩ := cl.exists_l k .pair fY gY fY
+    haveₛ⟨W,wY,tw,eW⟩ := ja_transitive_enclosure_l Z hy eY
     have fW := tw E eW F₀ ((hE F₀).mpr (.inl rfl))
     have gW := tw E eW F₁ ((hE F₁).mpr (.inr rfl))
     have mem : Dj_rep_mem_d A₀ W F₀ F₁ := by
       intro i hi
-      obtain_dep ⟨x,_,y,_,fx,gy,xy⟩ := large i hi
+      haveₛ⟨x,_,y,_,fx,gy,xy⟩ := large i hi
       exact ⟨x,(rd_entry_transitive_l tw fW fx).2,y,(rd_entry_transitive_l tw gW gy).2,fx,gy,((raw₀.2.1 x y).mp xy).2.2⟩
     chaseₛ [g.inject] at W as ⟨W',w'X,ww⟩
     let η (A W F H : M.Domain) : Env M 4 := ⟨fun i => [A,W,F,H].get i,fun _ => A⟩
@@ -103,7 +103,7 @@ theoremₛ Dj_raw_d.pullback_wf_l (Z)
     have tr : Dj_rep_mem_d A' W' F H := by transferₛ from mem via test
     refine (m.relation F H u v hf hg).mpr ⟨A',aU,?_⟩
     intro i hi
-    obtain_dep ⟨x,xw,y,yw,fx,hy,xy⟩ := tr i hi
+    haveₛ⟨x,xw,y,yw,fx,hy,xy⟩ := tr i hi
     chaseₛ [raw.2]
 
 /-- 若目标有实际的规范后继，源单测度层也有良基的规范后继。 -/
@@ -116,12 +116,12 @@ theoremₛ Dj_stage_d.pullback_successor_l (Z)
     ∃ δ W P l, Dj_succ_d d Y B δ W P l ∧ Dj_stage_d δ W P := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a,oa,hY⟩ := h₀.level
-  obtain_dep ⟨_,_,hX⟩ := h.level
-  obtain_dep ⟨_,_,_,_,_,_,_,raw,iso,_,_,_,_⟩ := next
-  obtain_dep ⟨_,_,_,_,_,_,raw₀⟩ := dj_ultrapower_l Z oa hY h₀.index h₀.ultra.base
+  haveₛ⟨a,oa,hY⟩ := h₀.level
+  haveₛ⟨_,_,hX⟩ := h.level
+  haveₛ⟨_,_,_,_,_,_,_,raw,iso,_,_,_,_⟩ := next
+  haveₛ⟨_,_,_,_,_,_,raw₀⟩ := dj_ultrapower_l Z oa hY h₀.index h₀.ultra.base
   haveₛ wf := raw₀.pullback_wf_l via [ja_value_trans_l K hX, iso.well_founded_l k]
-  obtain_dep ⟨δ,W,P,l,succ,stage,_⟩ := dj_succ_of_wf_l Z h₀ raw₀ wf
+  haveₛ⟨δ,W,P,l,succ,stage,_⟩ := dj_succ_of_wf_l Z h₀ raw₀ wf
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

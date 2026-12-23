@@ -29,15 +29,15 @@ theoremₛ nr_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have row p : M.mem p T ↔ Nr_pack_pair_d ω E C k V p := by
     exact (hT p).trans ⟨And.right,fun h => ⟨(product p).mpr
       (h.elim fun i ⟨iE,x,xw,k,_⟩ => ⟨i,ew i iE,x,xw,k⟩),h⟩⟩
-  obtain_dep ⟨f,fn,select⟩ := an_witness_l ext sep pair ord zw product (R := T)
+  haveₛ⟨f,fn,select⟩ := an_witness_l ext sep pair ord zw product (R := T)
   have value i c x (cC : M.mem c C) (ic : Rd_entry_d i c k) (ix : Rd_entry_d i x f) :
       Rd_entry_d c x V := by
     have iE := (ref.function.bound_l ic).1
     chaseₛ [table] at c as ⟨y,yw,cy⟩
-    obtain_dep ⟨p,cp⟩ := pair i y
+    haveₛ⟨p,cp⟩ := pair i y
     have iy : Rd_entry_d i y T := ⟨p,cp,(row p).mpr ⟨i,iE,y,yw,cp,c,cC,ic,cy⟩⟩
-    obtain_dep ⟨q,cq,hq⟩ := select i x ix ⟨y,yw,iy⟩
-    obtain_dep ⟨j,_,x',_,d,b,_,jb,bx⟩ := (row q).mp hq
+    haveₛ⟨q,cq,hq⟩ := select i x ix ⟨y,yw,iy⟩
+    haveₛ⟨j,_,x',_,d,b,_,jb,bx⟩ := (row q).mp hq
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cq d
     chaseₛ [ref]
   refine ⟨f,fn,fun i c x cC ic => ⟨?_,value i c x cC ic⟩⟩
@@ -65,18 +65,18 @@ theoremₛ nr_unpack_l (ext sep pair)
     · rintro ⟨p,cp,hp⟩
       chaseₛ
     · rintro ⟨cC,i,iE,ic,ix⟩
-      obtain_dep ⟨p,cp⟩ := pair c x
+      haveₛ⟨p,cp⟩ := pair c x
       exact ⟨p,cp,(row p).mpr ⟨c,cC,x,(fn.bound_l ix).2,cp,i,iE,ic,ix⟩⟩
   have read i c x (cC : M.mem c C) (ic : Rd_entry_d i c k) :
       Rd_entry_d c x V ↔ Rd_entry_d i x f := by
     have iE := (ref.function.bound_l ic).1
     refine ⟨fun h => ?_,fun h => (value c x).mpr ⟨cC,i,iE,ic,h⟩⟩
-    obtain_dep ⟨_,j,jE,jc,jx⟩ := (value c x).mp h
+    haveₛ⟨_,j,jE,jc,jx⟩ := (value c x).mp h
     have eq := ref.injective j jE i iE c (ref.function.bound_l ic).2 jc ic
     exact eq ▸ jx
   refine ⟨V,⟨fun p hp => (product p).mp ((hV p).mp hp).1,?_,?_⟩,read⟩
   · intro c cC
-    obtain_dep ⟨i,iE,ic⟩ := ref.onto c (sub c cC)
+    haveₛ⟨i,iE,ic⟩ := ref.onto c (sub c cC)
     chaseₛ
   · chaseₛ
 
@@ -102,17 +102,17 @@ noncomputable defₛ Nr_tag_value_d (A k f t p v : M.Domain) : Prop :=
 theoremₛ nr_tag_value_unique_l (ext : Extensional M)
     {ω E S A k f t p v w : M.Domain} (ref : Wc_iso_d E S A k) (fn : Fn0_d ω ω f)
     (hv : Nr_tag_value_d A k f t p v) (hw : Nr_tag_value_d A k f t p w) : v = w := by
-  obtain_dep ⟨i,⟨r,rA,c,ir⟩,iv⟩ := hv
-  obtain_dep ⟨j,⟨q,_,d,jq⟩,jw⟩ := hw
+  haveₛ⟨i,⟨r,rA,c,ir⟩,iv⟩ := hv
+  haveₛ⟨j,⟨q,_,d,jq⟩,jw⟩ := hw
   have eq := kpair_unique_l M ext c d
   chaseₛ [ref]
 
 theoremₛ nr_tag_value_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω E S A k f t p} (ew : M.MemberSubset E ω) (ref fn)
     (bound : ∀ r, KPair_d M r t p → M.mem r A) : ∃ v, Nr_tag_value_d A k f t p v := by
-  obtain_dep ⟨r,c⟩ := pair t p
+  haveₛ⟨r,c⟩ := pair t p
   have rA := bound r c
-  obtain_dep ⟨i,iE,ir⟩ := ref.onto r rA
+  haveₛ⟨i,iE,ir⟩ := ref.onto r rA
   balance via [fn.2.1 i (ew i iE)]
 
 noncomputable defₛ Nr_exists_pass_d (ω A X Y k t w s one f : M.Domain) : Prop :=
@@ -173,9 +173,9 @@ theoremₛ nr_exists_rule_l (ext pair)
     have failure (y z u : M.Domain) (tp : Nr_tag_value_d A k f t p y)
         (wp : Nr_tag_value_d A k f w p z) (sq : Nr_tag_value_d A k f s q u)
         (bad : (u = one ∧ y ≠ one) ∨ (y = one ∧ z = x ∧ u ≠ one)) : False := by
-      obtain_dep ⟨i,it,iy⟩ := tp
-      obtain_dep ⟨j,jw,jz⟩ := wp
-      obtain_dep ⟨l,ls,lu⟩ := sq
+      haveₛ⟨i,it,iy⟩ := tp
+      haveₛ⟨j,jw,jz⟩ := wp
+      haveₛ⟨l,ls,lu⟩ := sq
       let v : Fin 9 → M.Domain := fun r => [p,x,q,i,j,l,y,z,u].get r
       have typed : ∀ r, M.mem (v r) A := by
         have iω := (fn.bound_l iy).1
@@ -205,18 +205,18 @@ theoremₛ nr_exists_rule_l (ext pair)
       exact (List.not_mem_nil hr).elim
     constructor
     · intro sq
-      obtain_dep ⟨y,yp⟩ := fillₛ nr_tag_value_exists_l via [(key_t p · hp)]
+      haveₛ⟨y,yp⟩ := nr_tag_value_exists_l via [(key_t p · hp)]
       by_cases h : y = one
       · exact h ▸ yp
-      · obtain_dep ⟨z,zp⟩ := fillₛ nr_tag_value_exists_l via [(key_w p · hp)]
+      · haveₛ⟨z,zp⟩ := nr_tag_value_exists_l via [(key_w p · hp)]
         exact (failure y z one yp zp sq (.inl ⟨rfl,h⟩)).elim
     · intro tp wp
-      obtain_dep ⟨u,uq⟩ := fillₛ nr_tag_value_exists_l via [(key_s q · hq)]
+      haveₛ⟨u,uq⟩ := nr_tag_value_exists_l via [(key_s q · hq)]
       by_cases h : u = one
       · exact h ▸ uq
       · exact (failure one x u tp wp uq (.inr ⟨rfl,rfl,h⟩)).elim
   · rintro pass ⟨v,_,g,h⟩
-    obtain_dep ⟨hp,hx,hq,c,it,jw,ls,bad⟩ := (guard v).mp g
+    haveₛ⟨hp,hx,hq,c,it,jw,ls,bad⟩ := (guard v).mp g
     have tp : Nr_tag_value_d A k f t (v 0) (v 6) := ⟨v 3,it,h (3,6) (.head _)⟩
     have wp : Nr_tag_value_d A k f w (v 0) (v 7) := ⟨v 4,jw,h (4,7) (.tail _ (.head _))⟩
     have sq : Nr_tag_value_d A k f s (v 2) (v 8) := ⟨v 5,ls,h (5,8) (.tail _ (.tail _ (.head _)))⟩
@@ -234,7 +234,7 @@ theoremₛ nr_exists_forbidden_l (ext) (sep : Sep0_schema_d M)
     ∃ B, M.MemberSubset B L ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ Nr_exists_pass_d ω A X Y k t w s one f) := by
   let r := nr_exists_rule_m ω A X Y k t w s one
-  obtain_dep ⟨B,sub,read⟩ := af_rules_forbidden_l ext sep hw ord words [r]
+  haveₛ⟨B,sub,read⟩ := af_rules_forbidden_l ext sep hw ord words [r]
   refine ⟨B,sub,fun f fn => ?_⟩
   have single : (∀ q ∈ [r], ¬ q.reject_d f) ↔ ¬ r.reject_d f := by
     simp only [List.mem_singleton]

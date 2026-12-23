@@ -41,7 +41,7 @@ theoremₛ rd_closure_exists_l (hM : M.Models KPi) (U) : ∃ C, Rd_closure_d U C
 theoremₛ rd_closure_spec_l (hM) {U C} (hc : Rd_closure_d U C) :
     Rd_closed_d C ∧ M.MemberSubset U C ∧
       ∀ D, Rd_closed_d D → M.MemberSubset U D → M.MemberSubset C D := by
-  obtain_dep ⟨ω, hω, hc⟩ := hc
+  haveₛ⟨ω, hω, hc⟩ := hc
   have hs := rd_iter_omega_closed_l hM hω hc
   exact ⟨hs.1, hs.2, fun _ hd hu => rd_iter_le_l hM hd hu hc⟩
 

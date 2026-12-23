@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.TwoStep.Order
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Isomorphism
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Check
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Product
 /-! # 地模型积与常值二步迭代
@@ -29,7 +30,7 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
   have below {q} (hq : M.mem q Q) : Below_d M Q T Q q b :=
     ⟨hq,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hq),top q hq⟩
   have coeff {v q p} (hv : M.mem v C) (pair : KPair_d M v q p) : M.mem q Q ∧ M.mem p P := by
-    obtain_dep ⟨q',hq,p',hp,pair'⟩ := (product.pair v).mp hv
+    haveₛ⟨q',hq,p',hp,pair'⟩ := (product.pair v).mp hv
     obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair' pair
     exact ⟨eq₁ ▸ hq,eq₂ ▸ hp⟩
   have mapped {v q p s t} (hv : M.mem v C) (pair : KPair_d M v q p)
@@ -42,13 +43,13 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
   obtainₛ F, fn, graph := ⟪v ∈ C ↦ t ∈ D | ∃ q p s, KPair_d(v, q, p) ∧ Check_d(b, p, s) ∧ KPair_d(t, q, s)⟫ using I
   case total =>
     intro v hv
-    obtain_dep ⟨q,_,p,_,pair⟩ := (product.pair v).mp hv
-    obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
+    haveₛ⟨q,_,p,_,pair⟩ := (product.pair v).mp hv
+    haveₛ⟨s,check,_,_⟩ := zf_check_l M hZF hb p
     balance via [(I).total q s]
   case unique =>
     intro v _ t t' ht ht'
-    obtain_dep ⟨q,p,s,pair,check,out⟩ := ht
-    obtain_dep ⟨q',p',s',pair',check',out'⟩ := ht'
+    haveₛ⟨q,p,s,pair,check,out⟩ := ht
+    haveₛ⟨q',p',s',pair',check',out'⟩ := ht'
     obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
     subst q' p'
     have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b p s s' check check'
@@ -61,8 +62,8 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
       fn.output_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ fn.output_mem_of_pairMember vt)⟩
   refine ⟨F,fn,graph,dmap_of_order_l OD (fun v hv _ => (fn.2.2 v hv).imp fun t ht => ht.2) domain fn.1.2 ?_ ?_⟩
   · intro v v' t t' vt vt'
-    obtain_dep ⟨hv,q,p,s,pair,check,out⟩ := (graph v t).mp vt
-    obtain_dep ⟨hv',q',p',s',pair',check',out'⟩ := (graph v' t').mp vt'
+    haveₛ⟨hv,q,p,s,pair,check,out⟩ := (graph v t).mp vt
+    haveₛ⟨hv',q',p',s',pair',check',out'⟩ := (graph v' t').mp vt'
     have hq := (coeff hv pair).1
     apply (two_step_le_l step (fn.output_mem_of_pairMember vt) (fn.output_mem_of_pairMember vt') out out').trans
     constructor
@@ -70,23 +71,23 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
       exact (product.order v v').mpr ⟨hv,hv',q,p,q',p',pair,pair',qq.2.2,
         by balance [check_rel_reflect_l, below]⟩
     · intro vv
-      obtain_dep ⟨_,_,r,x,r',x',px,px',rr,xx⟩ := (product.order v v').mp vv
+      haveₛ⟨_,_,r,x,r',x',px,px',rr,xx⟩ := (product.order v v').mp vv
       obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M px pair
       obtain ⟨eq₃,eq₄⟩ := kpair_injective_l M px' pair'
       subst r x r' x'
       exact ⟨⟨hq,(below hq).2.1,rr⟩,by balance [check_rel_force_l, below]⟩
   · intro t ht _
-    obtain_dep ⟨q,s,pair,sW,hq,member⟩ := (step.conditions t).mp ht
+    haveₛ⟨q,s,pair,sW,hq,member⟩ := (step.conditions t).mp ht
     have ns : Name_d M Q s := ⟨W,sW,step.closed⟩
-    obtain_dep ⟨r,a,k,rq,ak,_,eq⟩ := member.2 q (below_refl_l O hq.1 hq.2.1)
-    obtain_dep ⟨_,p,hp,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
+    haveₛ⟨r,a,k,rq,ak,_,eq⟩ := member.2 q (below_refl_l O hq.1 hq.2.1)
+    haveₛ⟨_,p,hp,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
       (KP.exists_pair (ZF.modelsKP hZF)) name a k).mp ak
     have na := check_name_l M (check_range_l M hZF) hb check
-    obtain_dep ⟨v,out⟩ := (I).total r p
+    haveₛ⟨v,out⟩ := (I).total r p
     have hv := (product.pair v).mpr ⟨r,rq.1,p,hp,out⟩
     chaseₛ [fn] at v as ⟨t',ht',vt⟩
-    obtain_dep ⟨_,r',p',a',out',check',pair'⟩ := (graph v t').mp vt
-    obtain_dep ⟨rr,pp⟩ := kpair_injective_l M out out'
+    haveₛ⟨_,r',p',a',out',check',pair'⟩ := (graph v t').mp vt
+    haveₛ⟨rr,pp⟩ := kpair_injective_l M out out'
     subst r' p'
     have aa := check_unique_l M hZF.1 (check_ind_l M hZF) b p a a' check check'
     subst a'
@@ -142,26 +143,26 @@ theoremₛ Prod_d.extension_values_l {Q T P U C R b}
           ∀ a s t, Qval_d M C R C (Prod_generic_d hZF C j G) s a → Nmap_d M F s t →
             Curry_val_d M hZF Q T Q D H (j P) J G t (f a) := by
   have hbQ := (small.proper b hb).1
-  obtain_dep ⟨A,name,na,_⟩ := zf_check_l M hZF hbQ P
-  obtain_dep ⟨ν,relation,nν,_⟩ := zf_check_l M hZF hbQ U
+  haveₛ⟨A,name,na,_⟩ := zf_check_l M hZF hbQ P
+  haveₛ⟨ν,relation,nν,_⟩ := zf_check_l M hZF hbQ U
   have pre := check_preord_force_l O hZF hbQ name relation ⟨L.refl,L.trans⟩
     (below_refl_l O hbQ (small.proper b hb).2)
-  obtain_dep ⟨W,D,E,_,step,OD⟩ := fillₛ two_step_l via []
+  haveₛ⟨W,D,E,_,step,OD⟩ := two_step_l via []
   have compose := (two_step_compose_l O hZF small step OD hb (checks P A name) (checks U ν relation) ((generic_order_l order G).mpr generic)).1
-  obtain_dep ⟨F,_,graph,map⟩ := fillₛ product.step_map_l via []
+  haveₛ⟨F,_,graph,map⟩ := product.step_map_l via []
   have same : Pull_generic_d M F (Compose_generic_d M Q T Q D H G) = Prod_generic_d hZF C j G := by
     funext v
     apply propext
     constructor
     · rintro ⟨t,vt,_,q,s,x,pair,hq,sx,hx⟩
-      obtain_dep ⟨hv,q',p,s',out,check,pair'⟩ := (graph v t).mp vt
+      haveₛ⟨hv,q',p,s',out,check,pair'⟩ := (graph v t).mp vt
       obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
       subst q' s'
       have eq := qval_unique_l (checks p s check) sx
       exact_pack ⟨hv,q,p,out,hq,eq.symm ▸ hx⟩
     · rintro ⟨hv,q,p,pair,hq,hp⟩
-      obtain_dep ⟨t,vt⟩ := map.total v hv (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hv))
-      obtain_dep ⟨_,q',p',s,pair',check,out⟩ := (graph v t).mp vt
+      haveₛ⟨t,vt⟩ := map.total v hv (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hv))
+      haveₛ⟨_,q',p',s,pair',check,out⟩ := (graph v t).mp vt
       obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
       subst q' p'
       exact_pack ⟨t,vt,(map.domain v t vt).2.1,q,s,j p,out,hq,checks p s check,hp⟩
@@ -169,9 +170,9 @@ theoremₛ Prod_d.extension_values_l {Q T P U C R b}
   obtainₛ d from compose.inhabited
   have hit := reg.dense_hit_l hZF OD compose hd (fun q hq => map.dense q hq.1 hq.2.1)
   haveₛ productGeneric := reg_generic_l via []
-  obtain_dep ⟨e,ev,em,ei,eo,eg⟩ := reg.dense_ground_values_l hZF OP OD map.functional compose hd
+  haveₛ⟨e,ev,em,ei,eo,eg⟩ := reg.dense_ground_values_l hZF OP OD map.functional compose hd
     (fun q hq => map.dense q hq.1 hq.2.1)
-  obtain_dep ⟨f,values,mem,inj,onto⟩ := fillₛ two_step_iso_l via [checks P A name, checks U ν relation]
+  haveₛ⟨f,values,mem,inj,onto⟩ := two_step_iso_l via [checks P A name, checks U ν relation]
   have ground := curry_ground_l O hZF small step K generic compose f values inj hb j checks
   dsimp only
   rw [← same]
@@ -188,7 +189,7 @@ theoremₛ Prod_d.extension_l ..
         (Internal.extension_l (Internal.extension_l M hZF Q T Q H) (preserves_zf_l O hZF small) (j P) J (j P) G)
         (Gval_d M C R C (Prod_generic_d hZF C j G))
         (fun x => Gval_d (Internal.extension_l M hZF Q T Q H) (j P) J (j P) G (j x)) := by
-  obtain_dep ⟨g,_,_,_,_,f,fm,fi,fo,fg,_⟩ := fillₛ product.extension_values_l via []
+  haveₛ⟨g,_,_,_,_,f,fm,fi,fo,fg,_⟩ := product.extension_values_l via []
   exact_pack ⟨g,f,fm,fi,fo,fg⟩
 
 end YesMetaZFC.Model.Forcing.Internal

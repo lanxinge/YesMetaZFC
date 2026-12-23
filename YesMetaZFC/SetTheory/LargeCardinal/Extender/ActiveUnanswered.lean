@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.ActiveDomain
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 真低测试域留下一个一元反例
 
@@ -28,7 +29,7 @@ theoremₛ eg_unary_injection_l (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_d
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => i,fun _ => V⟩
   have sat y x : φ.denote η y x ↔ Rd_entry_d i x y := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨g,gv,fn,read⟩ := ja_uniform_l Z ob lv dv Dv φ η (fun _ => iv) (by
+  haveₛ⟨g,gv,fn,read⟩ := ja_uniform_l Z ob lv dv Dv φ η (fun _ => iv) (by
     intro x xd
     obtainₛ t,h,r := ⟪n ↦ x ∈ d⟫ using I
     exact ⟨t,(sp t).mpr (fn0_of_function_l k h),(sat t x).mpr ((r i x).mpr ⟨inn,rfl⟩)⟩)
@@ -47,15 +48,15 @@ theoremₛ Eg_domain_d.missing_l (hw : M.IsOmega ω) (lb : M.IsLimitOrdinal b)
       ∀ z, M.mem z X → M.IsOrdinal z → ∀ a, Co_inj0_d n z a →
         ¬ Eg_yes_d X H a x ∧ ¬ Eg_yes_d X H a y := by
   have dv := ((ht d).mp db).1
-  obtain_dep ⟨i,zero,iw⟩ := hw.1.1
-  obtain_dep ⟨n,add,nw⟩ := hw.1.2 i iw
-  obtain_dep ⟨D,Dv,sp⟩ := (ja_generated_source_l Z hw lb.1 lv dv).space n nw
-  obtain_dep ⟨g,gv,inj⟩ := eg_unary_injection_l Z lb.1 lv dv Dv
+  haveₛ⟨i,zero,iw⟩ := hw.1.1
+  haveₛ⟨n,add,nw⟩ := hw.1.2 i iw
+  haveₛ⟨D,Dv,sp⟩ := (ja_generated_source_l Z hw lb.1 lv dv).space n nw
+  haveₛ⟨g,gv,inj⟩ := eg_unary_injection_l Z lb.1 lv dv Dv
     (ja_nat_subset_l Z hw lv dv _ iw) add.predecessor_mem sp
-  obtain_dep ⟨T,f,tv,tr,wt,fv,num'⟩ := ja_container_l Z hw lb lv ht db num wv
-  obtain_dep ⟨p,pv,code⟩ := fillₛ ja_comp_inj_l via [lb.1]
-  obtain_dep ⟨x,xv,xd,out⟩ := ja_diagonal_l Z lb.1 lv tv Dv pv code
-  obtain_dep ⟨y,yv,diff⟩ := (ja_value_closed_l K lb.1 lv).1.exists_l k .diff Dv xv Dv
+  haveₛ⟨T,f,tv,tr,wt,fv,num'⟩ := ja_container_l Z hw lb lv ht db num wv
+  haveₛ⟨p,pv,code⟩ := ja_comp_inj_l via [lb.1]
+  haveₛ⟨x,xv,xd,out⟩ := ja_diagonal_l Z lb.1 lv tv Dv pv code
+  haveₛ⟨y,yv,diff⟩ := (ja_value_closed_l K lb.1 lv).1.exists_l k .diff Dv xv Dv
   refine ⟨n,D,x,y,⟨i,zero,add⟩,sp,vx _ xv,vx _ yv,xd,diff,?_⟩
   intro z zx oz a az
   exact not_or.mp (fun yes => out (tr W wt x (((h n nw D sp).2 z zx oz a az x y xd diff).1.mp yes)))
@@ -76,7 +77,7 @@ theoremₛ Eg_domain_d.total_iff_l (hw lb lv ht db num) (agree : Ra_agree_d d V 
     rcases KP.ordinal_trichotomy_l k lr.1 lb.1 with eq | lt | gt
     · exact eq
     · have wv := ja_value_mem_l K lt lw lv
-      obtain_dep ⟨n,D,x,y,one,sp,xx,_,xd,diff,no⟩ := fillₛ h.missing_l via [agree.sub]
+      haveₛ⟨n,D,x,y,one,sp,xx,_,xd,diff,no⟩ := h.missing_l via [agree.sub]
       have nw := num_mem_l Z.1 hw one
       have nx := agree.sub _ (ja_nat_subset_l Z hw lv agree.index _ nw)
       have on' := hw.members_areOrdinals k n nw

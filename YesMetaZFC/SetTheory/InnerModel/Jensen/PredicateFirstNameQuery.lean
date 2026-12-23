@@ -25,8 +25,8 @@ private theoremₛ Ra_r1_d.native_query_l (Z : M.Models ZF)
   obtainₛ z from sc_num_exists_l I Z hw ha.1
   have zw := sc_num_natural_l I Z hw hz
   obtainₛ j from oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k i iw)
-  obtain_dep ⟨t, key⟩ := I.total j s
-  obtain_dep ⟨q, tag⟩ := I.total e t
+  haveₛ⟨t, key⟩ := I.total j s
+  haveₛ⟨q, tag⟩ := I.total e t
   exact ⟨q, h.query_l Z hw er key tag bw fn iw hj hz ha⟩
 
 /-- 固定标准参数作为默认槽后，低序数实参上的相对 Σ₁ 式可由主码读回。 -/
@@ -40,9 +40,8 @@ theoremₛ Ra_r1_d.default_query_l (Z)
     ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ Formula.satisfies
       (η.push ⟨e, h.initial e ((h.height e).mp er).1⟩) φ) := by
   have sub : M.MemberSubset ρ C := fun x hx => h.initial x ((h.height x).mp hx).1
-  obtain_dep ⟨a, n, F, r, i, b, s, ha, iw, bw, fn, read⟩ :=
-    (fillₛ pr_s1_default_query_l via [])
-  obtain_dep ⟨q, qB, qr⟩ := fillₛ h.native_query_l via [iw]
+  haveₛ⟨a, n, F, r, i, b, s, ha, iw, bw, fn, read⟩ := pr_s1_default_query_l via []
+  haveₛ⟨q, qB, qr⟩ := h.native_query_l via [iw]
   exact ⟨q, qB, qr.trans (read ⟨e, sub e er⟩)⟩
 
 /-- 有限低序数集同样可作实参，实际主码行只保存它的序数枚举。 -/
@@ -56,11 +55,11 @@ theoremₛ Ra_r1_d.finite_query_l (Z)
         Env (smdl_structure_l (kp_pair_l (ZF.modelsKP Z)) (R := S) hs.1.2.1) 2) φ) := by
   let I := kp_pair_l (ZF.modelsKP Z)
   have un : M.IsUnionOf ρ ρ := fun x => ⟨lim.2.2 x, fun ⟨b, br, xb⟩ => lim.1.transitive b br x xb⟩
-  obtain_dep ⟨b, br, hb⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin sub
-  obtain_dep ⟨k, kw, le⟩ := fin
-  obtain_dep ⟨n, s, nw, _, bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) kw le
-  obtain_dep ⟨a, m, G, r, ha, read⟩ := pr_s1_finite_param_l I Z hw nw bij.1.1 bij.2 hb sp cp
-  obtain_dep ⟨q, qB, qr⟩ := h.native_query_l Z hw ha nw nw (bij.1.1.mono_target_l I sub) br
+  haveₛ⟨b, br, hb⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin sub
+  haveₛ⟨k, kw, le⟩ := fin
+  haveₛ⟨n, s, nw, _, bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) kw le
+  haveₛ⟨a, m, G, r, ha, read⟩ := pr_s1_finite_param_l I Z hw nw bij.1.1 bij.2 hb sp cp
+  haveₛ⟨q, qB, qr⟩ := h.native_query_l Z hw ha nw nw (bij.1.1.mono_target_l I sub) br
   exact ⟨q, qB, by balance [qr.trans, read, h.initial, ((h.height b).mp br).1]⟩
 
 /-- 对任意内部有限名字，主码的一条对角边判定规范 Skolem 偏函数是否有值。 -/
@@ -77,10 +76,10 @@ theoremₛ Ra_r1_d.name_dom_l (Z)
   let K := ZF.models_kpi_l Z
   have sub : M.MemberSubset ρ C := fun x hx => h.initial x ((h.height x).mp hx).1
   have fn' := fn.mono_target_l I sub
-  obtain_dep ⟨a', m, G, t, h', read⟩ := ss1_witness_close_l I Z hw ha iw
-  obtain_dep ⟨q, qB, qr⟩ := h.native_query_l Z hw h' iw bw fn er
+  haveₛ⟨a', m, G, t, h', read⟩ := ss1_witness_close_l I Z hw ha iw
+  haveₛ⟨q, qB, qr⟩ := h.native_query_l Z hw h' iw bw fn er
   haveₛ aC := ja_sformula_mem_l via [ha.1]
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have iC := ja_natural_mem_l Z hC pC ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ iw))
   haveₛ sC := rd_finite_seq_mem_l via [(ja_value_closed_l K oa hC).1, pC]
   let ρ₀ := envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | p, a, i, s]
@@ -89,7 +88,7 @@ theoremₛ Ra_r1_d.name_dom_l (Z)
     balance [pr_skw_read_l]
   refine ⟨q, qB, (qr.trans (read hs pC bw fn' (sub e er))).trans ⟨?_, ?_⟩⟩
   · rintro ⟨x, xC, hx⟩
-    obtain_dep ⟨y, hy, _⟩ := sk.2 ⟨⟨x, xC⟩, hx⟩
+    haveₛ⟨y, hy, _⟩ := sk.2 ⟨⟨x, xC⟩, hx⟩
     exact ⟨y.val, y.property, (val y).mp hy⟩
   · rintro ⟨x, xC, hx⟩
     exact ⟨x, xC, sk.1 ⟨x, xC⟩ ((val ⟨x, xC⟩).mpr hx)⟩

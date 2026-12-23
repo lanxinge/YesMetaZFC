@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱地模型的实际解释扩张中的分离与并集 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -19,7 +20,7 @@ private theoremₛ weak_val_object_l {t} {x} (h : Val_d M B U t x) : Ext_l N U x
   (ext_iff_l M wf like B empty U x).mpr ⟨t, h⟩
 
 private theoremₛ weak_elem_l {t} (ht : Name_d M B t) : ∃ x : (E).Domain, Val_d M B U t x.val := by
-  obtain_dep ⟨x, hx, _⟩ := val_exists_unique_l M wf like B U ht
+  haveₛ⟨x, hx, _⟩ := val_exists_unique_l M wf like B U ht
   exact ⟨⟨x, (fillₛ weak_val_object_l via [])⟩, hx⟩
 
 private theoremₛ weak_lift_env_l {n} (η : Env E n) :
@@ -43,8 +44,8 @@ include kp sep O g in
 theoremₛ val_separation_l : Sep_schema_d E := by
   intro n φ η A
   obtainₛ ρ from fillₛ weak_lift_env_l .. η
-  obtain_dep ⟨t, hA⟩ := fillₛ weak_val_cover_l .. A
-  obtain_dep ⟨S, htS, hS⟩ := hA.elim fun _ h => h.1.1
+  haveₛ⟨t, hA⟩ := weak_val_cover_l .. A
+  haveₛ⟨S, htS, hS⟩ := hA.elim fun _ h => h.1.1
   let δ := (((ρ.push t).push B).push R).push z
   let ψ : BinarySchema (n + 4) := {
     code := closedₛ weak_sep_row_m φ (fun i => .bound ⟨i.val + 6, by omega⟩)
@@ -56,7 +57,7 @@ theoremₛ val_separation_l : Sep_schema_d E := by
     have he : (⟨fun i => Surface.sp_cons s (fun j => ρ.bound j) i, ((δ.push s).push p).free⟩ : Env M (n + 1)) = ρ.push s :=
       congrArg (fun b => Env.mk b _) (by rowₛ)
     exact he ▸ read
-  obtain_dep ⟨q, hq, read⟩ := name_rows_l M kp sep ψ δ B S
+  haveₛ⟨q, hq, read⟩ := name_rows_l M kp sep ψ δ B S
   have hqN : Name_d M B q := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS (fun v hv => by balance via [hq])
   obtainₛ C from weak_elem_l wf like empty hqN
   refine ⟨C, fun x => ?_⟩
@@ -65,14 +66,14 @@ theoremₛ val_separation_l : Sep_schema_d E := by
       (fun t => match t with | .bound i => Fin.cases hs (fun j => hρ (.bound j)) i | .free i => hρ (.free i))
   constructor
   · intro hx
-    obtain_dep ⟨s, p, sp, hp, hs⟩ := (val_mem_l M hC).mp hx
-    obtain_dep ⟨⟨r, sr, pr⟩, forces⟩ := (sat s p).mp ((read s p).mp sp).2.2
+    haveₛ⟨s, p, sp, hp, hs⟩ := (val_mem_l M hC).mp hx
+    haveₛ⟨⟨r, sr, pr⟩, forces⟩ := (sat s p).mp ((read s p).mp sp).2.2
     exact ⟨(val_mem_l M hA).mpr ⟨s, r, sr, g.upward p r hp (supp_entry_l M hS htS sr).2 pr, hs⟩,
       (UnarySchema.denote_iff φ η x).mpr ((truth hs).2.mp ⟨p, hp, forces⟩)⟩
   · rintro ⟨hx, hφ⟩
-    obtain_dep ⟨s, p, sp, hp, hs⟩ := (val_mem_l M hA).mp hx
-    obtain_dep ⟨q, hq, f⟩ := (truth hs).2.mpr ((UnarySchema.denote_iff φ η x).mp hφ)
-    obtain_dep ⟨r, hr, rp, rq⟩ := g.directed p q hp hq
+    haveₛ⟨s, p, sp, hp, hs⟩ := (val_mem_l M hA).mp hx
+    haveₛ⟨q, hq, f⟩ := (truth hs).2.mpr ((UnarySchema.denote_iff φ η x).mp hφ)
+    haveₛ⟨r, hr, rp, rq⟩ := g.directed p q hp hq
     exact (val_mem_l M hC).mpr ⟨s, r, (read s r).mpr ⟨(supp_entry_l M hS htS sp).1, (g.proper r hr).1,
       (sat s r).mpr ⟨⟨p, sp, rp⟩, (truth hs).1.1 q r (g.proper q hq).1 ⟨(g.proper r hr).1, (g.proper r hr).2, rq⟩ f⟩⟩, hr, hs⟩
 
@@ -87,7 +88,7 @@ theoremₛ val_pair_l (a b : (E).Domain) : ∃ c : (E).Domain, Pair_d E c a b :=
   have rows := npair_entry_l M kp.1 (KP.exists_pair kp) hd
   refine ⟨c, fun x => ⟨?_, ?_⟩⟩
   · intro hx
-    obtain_dep ⟨v, p, vp, _, hv⟩ := (val_mem_l M hc).mp hx
+    haveₛ⟨v, p, vp, _, hv⟩ := (val_mem_l M hc).mp hx
     rcases ((rows v p).mp vp).2 with rfl | rfl
     · balance [Or.inl, Subtype.ext, val_unique_l]
     · balance [Or.inr, Subtype.ext, val_unique_l]
@@ -102,25 +103,25 @@ include kp sep g in
 theoremₛ val_union_l (a) : ∃ w : (E).Domain, ∀ x : (E).Domain,
     (E).mem x w ↔ ∃ y : (E).Domain, (E).mem y a ∧ (E).mem x y := by
   obtainₛ t from fillₛ weak_val_cover_l .. a
-  obtain_dep ⟨S, htS, hS⟩ := ht.elim fun _ h => h.1.1
+  haveₛ⟨S, htS, hS⟩ := ht.elim fun _ h => h.1.1
   letₛ q := ⟪v ∈ S ×ₖ B | ∃ s ∈ S, ∃ p ∈ B, kpair0_sat_l(v, s, p) ∧
     ∃ d, source_sat_l(R, t, d, p) ∧ source_sat_l(R, d, s, p)⟫
   have hqN : Name_d M B q := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) hS (fun v hv => by
-    obtain_dep ⟨⟨s, hs, p, hp, hv⟩, _⟩ := (hq v).mp hv; exact ⟨s, p, hv, hs, hp⟩)
+    haveₛ⟨⟨s, hs, p, hp, hv⟩, _⟩ := (hq v).mp hv; exact ⟨s, p, hv, hs, hp⟩)
   obtainₛ w from weak_elem_l wf like empty hqN
   refine ⟨w, fun x => ⟨?_, ?_⟩⟩
   · intro hx
-    obtain_dep ⟨s, p, ⟨v, hv, hvq⟩, hp, hs⟩ := (val_mem_l M hw).mp hx
-    obtain_dep ⟨_, s', _, p', _, hv', d, ⟨b, db, pb⟩, c, sc, pc⟩ := (hq v).mp hvq
+    haveₛ⟨s, p, ⟨v, hv, hvq⟩, hp, hs⟩ := (val_mem_l M hw).mp hx
+    haveₛ⟨_, s', _, p', _, hv', d, ⟨b, db, pb⟩, c, sc, pc⟩ := (hq v).mp hvq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    obtain_dep ⟨dS, bB⟩ := supp_entry_l M hS htS db
+    haveₛ⟨dS, bB⟩ := supp_entry_l M hS htS db
     obtainₛ y from weak_elem_l wf like empty (show Name_d M B d from ⟨S, dS, hS⟩)
     exact ⟨y, (val_mem_l M ht).mpr ⟨d, b, db, g.upward p b hp bB pb, hy⟩,
       (val_mem_l M hy).mpr ⟨s, c, sc, g.upward p c hp (supp_entry_l M hS dS sc).2 pc, hs⟩⟩
   · rintro ⟨y, hy, hx⟩
-    obtain_dep ⟨d, b, db, hb, hd⟩ := (val_mem_l M ht).mp hy
-    obtain_dep ⟨s, c, sc, hc, hs⟩ := (val_mem_l M hd).mp hx
-    obtain_dep ⟨p, hp, pb, pc⟩ := g.directed b c hb hc
+    haveₛ⟨d, b, db, hb, hd⟩ := (val_mem_l M ht).mp hy
+    haveₛ⟨s, c, sc, hc, hs⟩ := (val_mem_l M hd).mp hx
+    haveₛ⟨p, hp, pb, pc⟩ := g.directed b c hb hc
     have sS := (supp_entry_l M hS (supp_entry_l M hS htS db).1 sc).1
     have hpB := (g.proper p hp).1
     obtainₛ v from (kpair_interpretation_l M kp.1 (KP.exists_pair kp)).total s p

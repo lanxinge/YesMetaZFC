@@ -16,10 +16,10 @@ theoremₛ im_rd_closed_l {N} (k : M.Models KP) (l : N.Models KP)
     {e} (im : Im_d (M := M) (N := N) e) {H}
     (cl : Rd_closed_d H) : Rd_closed_d (e H) := by
   intro f a b c ha hb hc y val
-  obtain_dep ⟨x, xh, rfl⟩ := (im.full H a).mp ha
-  obtain_dep ⟨z, zh, rfl⟩ := (im.full H b).mp hb
-  obtain_dep ⟨w, wh, rfl⟩ := (im.full H c).mp hc
-  obtain_dep ⟨v, vh, hv⟩ := cl.exists_l l f xh zh wh
+  haveₛ⟨x, xh, rfl⟩ := (im.full H a).mp ha
+  haveₛ⟨z, zh, rfl⟩ := (im.full H b).mp hb
+  haveₛ⟨w, wh, rfl⟩ := (im.full H c).mp hc
+  haveₛ⟨v, vh, hv⟩ := cl.exists_l l f xh zh wh
   have out : Rd_fun_d f (e x) (e z) (e w) (e v) := by
     transferₛ from hv via e using [im.inj, im.full] reading rd_graph_sat_l
   exact rd_fun_unique_l k.1 out val ▸ im.mem_l.mpr vh
@@ -55,17 +55,17 @@ theoremₛ Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := fillₛ KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun a => M.mem a κ) eq) wk
-  obtain_dep ⟨τ, ht⟩ := ZF.exists_hartogsNumber W J d
+  haveₛ⟨τ, ht⟩ := ZF.exists_hartogsNumber W J d
   have card := ht.isCardinal W J
   have dt := (ht.2 d od).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
   have wt := ht.1.transitive d dt w wd
   have lim := ZF.infiniteCardinal_isLimitOrdinal W J wo (ZF.omega_cardinal_l J W wo)
     (show D.IsInfiniteCardinal J w τ from ⟨card, ZF.exists_inclusionInjection W J (ht.1.transitive w wt)⟩)
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W card
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W card
   have tr := ZF.h_transitive_l J W hh
   have small (x : D.Domain) (xh : D.mem x H) : Dj_small_d k ω κ x.val := by
-    obtain_dep ⟨α, at', _, f⟩ := ZF.hmem_size_l J W ((hh x).mp xh)
-    obtain_dep ⟨_, g⟩ := (ht.2 α (ht.1.mem at')).mp at'
+    haveₛ⟨α, at', _, f⟩ := ZF.hmem_size_l J W ((hh x).mp xh)
+    haveₛ⟨_, g⟩ := (ht.2 α (ht.1.mem at')).mp at'
     exact dj_core_small_l Z hw (a := x) (d := d) (ZF.exists_compositionInjection W J f g)
   have trans : M.TransitiveSet H.val := fun x hx y hy =>
     tr ⟨x, H.property.transitive_l Z hx⟩ hx ⟨y, (H.property.transitive_l Z hx).transitive_l Z hy⟩ hy
@@ -74,7 +74,7 @@ theoremₛ Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
     fun x hx => small ⟨x, H.property.transitive_l Z hx⟩ hx, ?_⟩
   · intro x xh y cut
     let a : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
-    obtain_dep ⟨V, hv, same⟩ := amen x (small a xh)
+    haveₛ⟨V, hv, same⟩ := amen x (small a xh)
     have eq := ra_cut_unique_l Z.1 cut same
     subst V
     let b : D.Domain := ⟨y, hv⟩
@@ -88,7 +88,7 @@ theoremₛ Dj_amen_d.closed_l (amen : Dj_amen_d k ω κ U) :
 theoremₛ Dj_amen_d.step_l {X Y} (amen) (tx : M.TransitiveSet X)
     (size : Dj_small_d k ω κ X) (step : Ja_step_d U X Y) :
     ∀ R, M.mem R Y → Dj_small_d k ω κ R := by
-  obtain_dep ⟨H, _, tr, cl, low, high⟩ := amen.closed_l C hw ok wk
+  haveₛ⟨H, _, tr, cl, low, high⟩ := amen.closed_l C hw ok wk
   have xh := high X tx size
   have sub := ja_step_le_l (ZF.models_kpi_l Z) (tr X xh) xh cl step
   balance via []

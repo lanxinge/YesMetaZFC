@@ -98,7 +98,7 @@ theoremₛ er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
   let τ₁ : Env N 1 := ⟨fun _ => ⟨Y,YX⟩,fun _ => ⟨Y,YX⟩⟩
   have nw : Nonempty {x // M.mem x w.val} := by
     obtain ⟨q⟩ := ny
-    obtain_dep ⟨p,hp,_⟩ := (Formula.satisfies_existsMem_iff ρ₁ .newest .truth).mp
+    haveₛ⟨p,hp,_⟩ := (Formula.satisfies_existsMem_iff ρ₁ .newest .truth).mp
       ((elem (Formula.existsMem .newest .truth) (by decide) ρ₁ τ₁ (fun _ => WY)).mpr
         ((Formula.satisfies_existsMem_iff τ₁ .newest .truth).mpr ⟨⟨q.val,trX Y YX q.val q.property⟩,q.property,True.intro⟩))
     exact ⟨⟨p.val,hp⟩⟩

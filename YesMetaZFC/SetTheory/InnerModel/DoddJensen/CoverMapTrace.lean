@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverElementary
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreGraphs
 import YesMetaZFC.SetTheory.HereditaryFunction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原像片段上初等图的局部可构造性
 
@@ -22,8 +23,8 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
     (ke : M.mem κ E) (kd : Rd_entry_d κ δ j) (fix : ∀ i, M.mem i κ → Rd_entry_d i i j)
     (xe : M.mem T E) (num : ∃ e, M.mem e E ∧ M.IsSetInjectionFromTo I e T κ) :
     ∃ r, Dj_core_d k ω r ∧ M.IsRestrictionOf I r j T := by
-  obtain_dep ⟨c, U, d, V, f, src, dst, res, map⟩ := elem
-  obtain_dep ⟨e, ee, inj⟩ := num
+  haveₛ⟨c, U, d, V, f, src, dst, res, map⟩ := elem
+  haveₛ⟨e, ee, inj⟩ := num
   have fn := map.1.1
   chaseₛ [fn] at T as ⟨W, wf, tw⟩
   chaseₛ [fn] at e as ⟨g, gf, eg⟩
@@ -44,21 +45,21 @@ theoremₛ Dj_elementary_d.trace_l (elem : Dj_elementary_d k ω E F j)
     rfl
   have name x y (xy : Rd_entry_d x y f) i (ik : M.mem i κ) (xi : Rd_entry_d x i e) : Rd_entry_d y i g :=
     (map.entry_l Z hw te tf src dst xy ((res.2 i i).mpr ⟨te κ ke i ik, fix i ik⟩) eg).mp xi
-  obtain_dep ⟨r, cr, pairs⟩ := (ce.transitive_l Z xe).relation_l Z hw (cf.transitive_l Z wf) φ ρ
+  haveₛ⟨r, cr, pairs⟩ := (ce.transitive_l Z xe).relation_l Z hw (cf.transitive_l Z wf) φ ρ
     (by rowₛ [ce.transitive_l Z ke, ce.transitive_l Z ee, cf.transitive_l Z gf])
   refine ⟨r, cr, ?_, fun x y => ⟨?_, ?_⟩⟩
   · intro p pr
     balance via [pairs]
   · rintro ⟨p, tag, pr⟩
-    obtain_dep ⟨_, xt, _, _, tag', val⟩ := (pairs p).mp pr
+    haveₛ⟨_, xt, _, _, tag', val⟩ := (pairs p).mp pr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
-    obtain_dep ⟨i, ik, xi, yi⟩ := (sat x y).mp val
+    haveₛ⟨i, ik, xi, yi⟩ := (sat x y).mp val
     chaseₛ [fn, (te T xe x xt)] at x as ⟨z, _, xz⟩
     chaseₛ
   · rintro ⟨xt, xj⟩
     have xy := (res.2 x y).mpr ⟨te T xe x xt, xj⟩
     chaseₛ [inj] at x as ⟨i, ik, xi⟩
-    obtain_dep ⟨p, tag⟩ := I.total x y
+    haveₛ⟨p, tag⟩ := I.total x y
     exact ⟨p, tag, (pairs p).mpr ⟨x, xt, y, (map.member_l I Z hw src dst xy tw).mp xt,
       tag, (sat x y).mpr ⟨i, ik, xi, name x y xy i ik xi⟩⟩⟩
 
@@ -77,9 +78,9 @@ theoremₛ dj_region_number_l {t d A} (wd : M.mem ω d.val) (dt : D.mem d t)
   haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have od : D.mem o d := Eq.mpr (congrArg (fun w => M.mem w d.val) eq) wd
   let x : D.Domain := ⟨T, A.property.transitive_l Z xt⟩
-  obtain_dep ⟨i, it, _, u⟩ := ZF.hmem_size_l J W ((ha x).mp xt)
-  obtain_dep ⟨_, v⟩ := (nt.2 i (nt.1.mem it)).mp it
-  obtain_dep ⟨e, inj⟩ := ZF.exists_compositionInjection W J u v
+  haveₛ⟨i, it, _, u⟩ := ZF.hmem_size_l J W ((ha x).mp xt)
+  haveₛ⟨_, v⟩ := (nt.2 i (nt.1.mem it)).mp it
+  haveₛ⟨e, inj⟩ := ZF.exists_compositionInjection W J u v
   obtainₛ P, prod := ⟪x ×ₖ d⟫ via l
   have ph := ZF.h_product_limit_l W ho lt (nt.1.transitive d dt o od) ha (A := x) xt
     (ZF.h_ordinal_l J W lt ha dt) prod

@@ -128,7 +128,7 @@ theoremₛ Tg_iteration_d.pack_l {ω c o C₀ S₀ γ Bγ A} {v} {a}
       Rt_tuple_d (Fin.addCases (m := 29) (n := 46) (motive := fun _ => M.Domain) v a) s ∧
       Tg_iteration_code_d hZF ω c o C₀ S₀ γ Bγ A s := by
   let q : Fin 75 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) v a
-  obtain_dep ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
+  haveₛ⟨s,code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) q
   exact ⟨s,code,q,code,by simpa only [q,Fin.addCases_left,Fin.addCases_right] using h⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

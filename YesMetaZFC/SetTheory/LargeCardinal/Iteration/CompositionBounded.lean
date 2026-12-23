@@ -27,15 +27,15 @@ theoremₛ it_comp0_iff_l {B f g h}
     refine ⟨?_,fun x z => ⟨?_,?_⟩⟩
     · balance via [c.1]
     · rintro ⟨p,tag,ph⟩
-      obtain_dep ⟨x₀,hx,z₀,hz,tag₀⟩ := c.1 p ph
+      haveₛ⟨x₀,hx,z₀,hz,tag₀⟩ := c.1 p ph
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag₀
       balance via [(c.2 x hx z hz).mp ⟨p, tag, ph⟩]
     · rintro ⟨y,xy,yz⟩
       balance [c.2]
   · intro c
     refine ⟨fun p hp => ?_,fun x _ z _ => (c.2 x z).trans (exists_congr fun y => ?_)⟩
-    · obtain_dep ⟨x,z,tag⟩ := c.1 p hp
-      obtain_dep ⟨y,xy,yz⟩ := (c.2 x z).mp ⟨p,tag,hp⟩
+    · haveₛ⟨x,z,tag⟩ := c.1 p hp
+      haveₛ⟨y,xy,yz⟩ := (c.2 x z).mp ⟨p,tag,hp⟩
       balance via []
     · balance via []
 
@@ -45,7 +45,7 @@ theoremₛ it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
   letₛ B := ⟪⋃(⋃P as U)⟫ with b
   refine ⟨B,fun {p x z} hp tag => ?_⟩
   have bound a (ha : a = x ∨ a = z) : M.mem a B := by
-    obtain_dep ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
+    haveₛ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
     exact (b a).mpr ⟨w,(hU w).mpr ⟨p,hp,pw⟩,wa⟩
   exact ⟨bound x (.inl rfl),bound z (.inr rfl)⟩
 

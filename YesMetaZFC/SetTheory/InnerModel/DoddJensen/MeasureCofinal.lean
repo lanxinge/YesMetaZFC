@@ -23,8 +23,8 @@ include st f map
 omit f in
 theoremₛ Ra_fin_map_d.trace_image_l {C W} (cw : Rd_entry_d C W j) :
     ∃ P Q, Ra_cut_d U C P ∧ Rd_entry_d P Q j ∧ Ra_cut_d V W Q := by
-  obtain_dep ⟨a,oa,lev⟩ := st.level
-  obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k U C
+  haveₛ⟨a,oa,lev⟩ := st.level
+  haveₛ⟨P,cut⟩ := ra_cut_exists_l k U C
   have px := (ja_value_closed_l K oa lev).2 C (by chaseₛ [map.inject.1]) P cut
   chaseₛ [map.inject] at P as ⟨Q,_,pq⟩
   exact ⟨P,Q,cut,pq,map.cut cw pq cut⟩
@@ -36,25 +36,25 @@ private theoremₛ Dj_stage_d.local_image_l {x y} (hx : M.mem x Y) (hy : M.mem y
     ∃ W P Q R, M.TransitiveSet W ∧ M.mem x W ∧ M.mem y W ∧ Ra_cut_d V W P ∧
       M.MemberSubset Q V ∧ M.MemberSubset R V ∧ Dj_local_ultra_d e W P Q ∧ Dj_local_normal_d e W P R := by
   have ey := f.inject.1.output_mem_of_pairMember de
-  obtain_dep ⟨a,oa,lx⟩ := st.level
+  haveₛ⟨a,oa,lx⟩ := st.level
   have cl := (ja_value_closed_l K oa lx).1
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨B,W,bw,tb,tw,inW⟩ := map.cover_l Z st.level co [e,x,y] (by
+  haveₛ⟨B,W,bw,tb,tw,inW⟩ := map.cover_l Z st.level co [e,x,y] (by
     intro w hw
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hw
     rcases hw with rfl | rfl | rfl <;> assumption) ⟨e,ey⟩
   have bx := f.inject.1.input_mem_of_pairMember bw
   have db := (map.member de bw).mpr (inW e (by simp))
-  obtain_dep ⟨P,P',cut,pp,cut'⟩ := map.trace_image_l Z st bw
-  obtain_dep ⟨E,step⟩ := rd_step_exists_l k B
-  obtain_dep ⟨L,last⟩ := rd_step_exists_l k E
+  haveₛ⟨P,P',cut,pp,cut'⟩ := map.trace_image_l Z st bw
+  haveₛ⟨E,step⟩ := rd_step_exists_l k B
+  haveₛ⟨L,last⟩ := rd_step_exists_l k E
   haveₛ ex := rd_step_closed_l via [k]
   haveₛ ll := rd_step_closed_l via [k, rd_step_transitive_l Z.1 tb step]
-  obtain_dep ⟨L',_,move⟩ := f.inject.1.2.2 L ll
-  obtain_dep ⟨Q,Q',cq,qq,cq'⟩ := map.trace_image_l Z st move
-  obtain_dep ⟨H,hh,fib⟩ := rt_fibers_l k cl bx tb
-  obtain_dep ⟨H',_,shift⟩ := f.inject.1.2.2 H hh
-  obtain_dep ⟨R,R',cr,rr,cr'⟩ := map.trace_image_l Z st shift
+  haveₛ⟨L',_,move⟩ := f.inject.1.2.2 L ll
+  haveₛ⟨Q,Q',cq,qq,cq'⟩ := map.trace_image_l Z st move
+  haveₛ⟨H,hh,fib⟩ := rt_fibers_l k cl bx tb
+  haveₛ⟨H',_,shift⟩ := f.inject.1.2.2 H hh
+  haveₛ⟨R,R',cr,rr,cr'⟩ := map.trace_image_l Z st shift
   haveₛ ultra := dj_local_ultra_l via [st.ultra]
   haveₛ norm := dj_local_normal_l via [k, st.ultra, st.normal]
   refine ⟨W,P',Q',R',tw,inW x (by simp),inW y (by simp),cut',
@@ -65,51 +65,51 @@ private theoremₛ Dj_stage_d.local_image_l {x y} (hx : M.mem x Y) (hy : M.mem y
 omit co in
 private theoremₛ Dj_stage_d.tail_image_l :
     ∀ x, M.mem x e → ∃ A, M.mem A V ∧ ∀ i, M.mem i A → M.mem x i := by
-  obtain_dep ⟨a,oa,lx⟩ := st.level
-  obtain_dep ⟨B,bx,tb,db⟩ := ja_transitive_enclosure_l Z lx st.index
-  obtain_dep ⟨L,ll,pool⟩ := dj_tail_pool_l k (ja_value_closed_l K oa lx).1 bx tb db
+  haveₛ⟨a,oa,lx⟩ := st.level
+  haveₛ⟨B,bx,tb,db⟩ := ja_transitive_enclosure_l Z lx st.index
+  haveₛ⟨L,ll,pool⟩ := dj_tail_pool_l k (ja_value_closed_l K oa lx).1 bx tb db
   chaseₛ [f.inject] at L as ⟨L',_,move⟩
-  obtain_dep ⟨P,Q,cut,pq,cut'⟩ := map.trace_image_l Z st move
+  haveₛ⟨P,Q,cut,pq,cut'⟩ := map.trace_image_l Z st move
   haveₛ src := dj_local_tails_l via [ja_value_trans_l K lx, st.ultra, st.tails]
   have dst : Dj_local_tails_d e Q := by
     have delta {n} (a b : Term n) : (dj_local_tails_m a b).IsDelta0 :=
       .forallMem _ (.existsMem _ (.forallMem _ (.mem ..)))
     transferₛ from src via f.delta using [de,pq,delta]
   intro x xe
-  obtain_dep ⟨A,aq,tail⟩ := dst x xe
+  haveₛ⟨A,aq,tail⟩ := dst x xe
   balance [cut'.1]
 
 theoremₛ Dj_stage_d.cofinal_l (vy : M.MemberSubset V Y) (ly : Ra_level_d V Y) : Dj_stage_d e Y V := by
   have oe : M.IsOrdinal e := by transferₛ from st.ordinal via f.delta using [de] reading KP.ord0_sat_l
   have pair {x y} (hx : M.mem x Y) (hy : M.mem y Y) := st.local_image_l Z f map de co hx hy
   have one x (xv : M.mem x V) : M.MemberSubset x e ∧ ∃ y, M.mem y x := by
-    obtain_dep ⟨_,_,_,_,_,xw,_,cut,_,_,spec,_⟩ := pair (vy _ xv) (vy _ xv)
+    haveₛ⟨_,_,_,_,_,xw,_,cut,_,_,spec,_⟩ := pair (vy _ xv) (vy _ xv)
     have ⟨sub,ne⟩ := spec.1 x (cut.2 x xw xv)
     exact ⟨sub,ne.imp fun _ h => h.1⟩
   have top : M.mem e V := by
-    obtain_dep ⟨_,_,lx⟩ := st.level
-    obtain_dep ⟨C,cx,_,dc⟩ := ja_transitive_enclosure_l Z lx st.index
-    obtain_dep ⟨W,_,cw⟩ := f.inject.1.2.2 C cx
-    obtain_dep ⟨P,Q,cut,pq,cut'⟩ := map.trace_image_l Z st cw
+    haveₛ⟨_,_,lx⟩ := st.level
+    haveₛ⟨C,cx,_,dc⟩ := ja_transitive_enclosure_l Z lx st.index
+    haveₛ⟨W,_,cw⟩ := f.inject.1.2.2 C cx
+    haveₛ⟨P,Q,cut,pq,cut'⟩ := map.trace_image_l Z st cw
     exact (cut'.1 e ((map.member de pq).mp (cut.2 D dc st.ultra.base.top))).2
   refine ⟨ly,oe,f.inject.1.output_mem_of_pairMember de,
     ⟨⟨fun x xv => (one x xv).1,top,?_⟩,fun x xv => (one x xv).2,?_,?_⟩,?_,st.tail_image_l Z f map de⟩
   · intro x y xv yv
-    obtain_dep ⟨_,_,_,_,_,xw,yw,cut,sub,_,u,_⟩ := pair (vy _ xv) (vy _ yv)
-    obtain_dep ⟨z,zq,zx,zy⟩ := u.2.1 x (cut.2 x xw xv) y (cut.2 y yw yv)
+    haveₛ⟨_,_,_,_,_,xw,yw,cut,sub,_,u,_⟩ := pair (vy _ xv) (vy _ yv)
+    haveₛ⟨z,zq,zx,zy⟩ := u.2.1 x (cut.2 x xw xv) y (cut.2 y yw yv)
     exact ⟨z,sub _ zq,zx,zy⟩
   · intro x y xv yy ye xy
-    obtain_dep ⟨_,_,_,_,_,xw,yw,cut,_,_,u,_⟩ := pair (vy _ xv) yy
+    haveₛ⟨_,_,_,_,_,xw,yw,cut,_,_,u,_⟩ := pair (vy _ xv) yy
     exact (cut.1 y (u.2.2.1 x (cut.2 x xw xv) y yw ye xy)).2
   · intro x y xx xe yy diff
-    obtain_dep ⟨_,_,_,_,_,xw,yw,cut,_,_,u,_⟩ := pair xx yy
+    haveₛ⟨_,_,_,_,_,xw,yw,cut,_,_,u,_⟩ := pair xx yy
     exact (u.2.2.2 x xw y yw xe (fun t ht => ((diff t).mp ht).1)
       (fun t ht => (diff t).trans (and_iff_right ht))).imp
       (fun h => (cut.1 x h).2) (fun h => (cut.1 y h).2)
   · intro A g av gy fn reg
-    obtain_dep ⟨W,_,_,_,tw,aw,gw,cut,_,sub,_,rule⟩ := pair (vy _ av) gy
+    haveₛ⟨W,_,_,_,tw,aw,gw,cut,_,sub,_,rule⟩ := pair (vy _ av) gy
     have localFn := fn.retarget_l (C := W) fun _ _ h => (rd_entry_transitive_l tw gw h).2
-    obtain_dep ⟨y,ye,E,er,all⟩ := rule A (cut.2 A aw av) g gw localFn fun i hi v _ iv => reg i v hi iv
+    haveₛ⟨y,ye,E,er,all⟩ := rule A (cut.2 A aw av) g gw localFn fun i hi v _ iv => reg i v hi iv
     balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -55,7 +55,7 @@ theoremₛ pr_level_at_sound_l .. (I) (Z : M.Models ZF)
     {n} (ρ a x)
     (sat : Formula.satisfies ρ (pr_level_at_m a x)) :
     M.IsOrdinal (a.eval ρ).val ∧ Ja_value_d A (a.eval ρ).val (x.eval ρ).val := by
-  obtain_dep ⟨B,F,hb,hf⟩ := (pr_level_at_cert_l I (ZF.modelsKP Z) hs hc ρ a x).mp sat
+  haveₛ⟨B,F,hb,hf⟩ := (pr_level_at_cert_l I (ZF.modelsKP Z) hs hc ρ a x).mp sat
   exact ⟨hf.1, ja_value_congr_l (ZF.models_kpi_l Z) hf.1 (ra_history_sound_l Z hf).1
     (fun t ht => ((ra_cut_iff_l.mp hb) t).trans (and_iff_right ht))⟩
 
@@ -67,7 +67,7 @@ theoremₛ pr_level_at_sat_l .. (I Z)
   let y := x.eval ρ
   refine ⟨by balance [pr_level_at_sound_l] , fun ⟨oa,hy⟩ => ?_⟩
   obtain ⟨B, hb⟩ := ra_cut_exists_l h A y.val
-  obtain_dep ⟨F, hFC, hf⟩ := ra_history_local_l Z oa hy y.property hc closed
+  haveₛ⟨F, hFC, hf⟩ := ra_history_local_l Z oa hy y.property hc closed
   exact (pr_level_at_cert_l I h hs hc ρ a x).mpr
     ⟨⟨B, closed.2 y.val y.property B hb⟩, ⟨F, hFC⟩, hb,
       ra_history_congr_l Z hf (fun t ht => (((ra_cut_iff_l.mp hb) t).trans (and_iff_right ht)).symm)⟩
@@ -101,7 +101,7 @@ theoremₛ ra_indices_l (Z) {A C}
       ⟨by balance [ra_index_mem_l] , oi, Y, hYC, hy⟩⟩)
   have ta : M.TransitiveSet a := by
     intro i hi j hj
-    obtain_dep ⟨oi, Y, hYC, hy⟩ := (spec i).mp hi
+    haveₛ⟨oi, Y, hYC, hy⟩ := (spec i).mp hi
     obtain ⟨U, hu⟩ := ja_value_exists_l K A j
     exact (spec j).mpr ⟨oi.mem hj, U, by balance [hc, ja_value_mem_l] , hu⟩
   exact ⟨a, KP.ordinal_of_transitive_l h ta (fun i hi => ((spec i).mp hi).1), spec⟩
@@ -111,17 +111,17 @@ theoremₛ ra_level_cover_l (Z) {A C} (hc) (closed : Rd_closed_d C)
     ∃ a, M.IsLimitOrdinal a ∧ Ja_value_d A a C := by
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a, oa, ha⟩ := ra_indices_l Z hc closed
+  haveₛ⟨a, oa, ha⟩ := ra_indices_l Z hc closed
   have reaches {x : M.Domain} (hx : M.mem x C) :
       ∃ i, M.mem i a ∧ ∃ Y, M.mem Y C ∧ Ja_value_d A i Y ∧ M.mem x Y := by
-    obtain_dep ⟨Y, hYC, ⟨i, oi, hy⟩, hxY⟩ := cover x hx
+    haveₛ⟨Y, hYC, ⟨i, oi, hy⟩, hxY⟩ := cover x hx
     exact ⟨i, (ha i).mpr ⟨oi, Y, hYC, hy⟩, Y, hYC, hy, hxY⟩
   have lim : M.IsLimitOrdinal a := by
     refine ⟨oa, ?_, fun i hi => ?_⟩
     · obtainₛ x from hn
       balance [reaches]
-    · obtain_dep ⟨oi, Y, hYC, hy⟩ := (ha i).mp hi
-      obtain_dep ⟨j, hj, W, _, hw, hyW⟩ := reaches hYC
+    · haveₛ⟨oi, Y, hYC, hy⟩ := (ha i).mp hi
+      haveₛ⟨j, hj, W, _, hw, hyW⟩ := reaches hYC
       exact ⟨j, hj, by balance [ra_level_lt_l, oa.mem]⟩
   obtain ⟨V, hv⟩ := ja_value_exists_l K A a
   have e := h.1.eq_of_same_members C V (fun t => by
@@ -130,7 +130,7 @@ theoremₛ ra_level_cover_l (Z) {A C} (hc) (closed : Rd_closed_d C)
     · intro ht
       balance via [reaches ht]
     · rintro ⟨i, hi, Y, hy, htY⟩
-      obtain_dep ⟨_, W, hWC, hw⟩ := (ha i).mp hi
+      haveₛ⟨_, W, hWC, hw⟩ := (ha i).mp hi
       exact hc W hWC t (ja_value_unique_l K hy hw ▸ htY))
   balance [e.symm]
 
@@ -157,7 +157,7 @@ theoremₛ spred_limit_condensation_l .. (I Z)
   have td := ja_value_trans_l K hd
   have cd := ja_value_closed_l K ha.1 hd
   haveₛ cc := spred_rud_closed_l via []
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   obtainₛ x from hs.1.2.1
   obtainₛ y from ht.1.2.1
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
@@ -169,7 +169,7 @@ theoremₛ spred_limit_condensation_l .. (I Z)
   apply eq.mpr
   refine_balance [Iff.mpr, pr_cover_sat_l]
   intro t htD
-  obtain_dep ⟨b, hb, Y, hY, htY⟩ := (ja_limit_l K ha hd t).mp htD
+  haveₛ⟨b, hb, Y, hY, htY⟩ := (ja_limit_l K ha hd t).mp htD
   exact ⟨Y, ja_value_mem_l K hb hY hd, ⟨b, ha.1.mem hb, hY⟩, htY⟩
 
 end YesMetaZFC.SetTheory.InnerModel

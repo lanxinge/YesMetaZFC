@@ -43,7 +43,7 @@ theoremₛ Sb_at_d.refs_l (K : M.Models KP) {k ω n F r i j}
 
 theoremₛ Sb_bex_d.vars_l (K) {ω n F r i j q}
     (h : Sb_bex_d I F r i j q) (hF) : M.mem i ω ∧ M.mem j ω := by
-  obtain_dep ⟨_, _, _, _, _, _, ⟨_, _, _, a, _, _, _⟩⟩ := h
+  haveₛ⟨_, _, _, _, _, _, ⟨_, _, _, a, _, _, _⟩⟩ := h
   balance [a.refs_l]
 
 theoremₛ sb_at_rel_l (Z : M.Models ZF) {ω X R E F n H r i j f x y}
@@ -68,7 +68,7 @@ theoremₛ sb_and_read_l (Z) {ω X R E F n H r p q f}
     (hF hH) (h : Sb_and_d I F r p q) (hf) :
     Ssat_d I X R E F n r f ↔ Ssat_d I X R E F n p f ∧ Ssat_d I X R E F n q f := by
   classical
-  obtain_dep ⟨a, b, ha, hb, hr⟩ := h
+  haveₛ⟨a, b, ha, hb, hr⟩ := h
   rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, sb_at_nor_l I Z hF hH hb hf]
   simp only [or_self, not_or, Classical.not_not]
 
@@ -77,7 +77,7 @@ theoremₛ sb_guard_read_l (Z) {ω c X A R E F n H r i j f x y}
     (hX : Spred_d I c X A R) (hE hf hx hy) :
     Ssat_d I X R E F n r f ↔ M.mem x y := by
   classical
-  obtain_dep ⟨p, a, b, hp, ha, hb, hr⟩ := h
+  haveₛ⟨p, a, b, hp, ha, hb, hr⟩ := h
   rw [sb_at_nor_l I Z hF hH hr hf, sb_at_nor_l I Z hF hH ha hf, (fillₛ sb_at_eq_l via []),
     (fillₛ sb_at_rel_l via [])]
   simpa only [or_self, not_or, Classical.not_not, ((hE f).mp hf).output_mem_of_pairMember hx,
@@ -90,7 +90,7 @@ theoremₛ sb_bex_read_l (Z) {ω c X A R E F n H r i j q f y}
     Ssat_d I X R E F n r f ↔
       ∃ x g, M.mem x y ∧ Senv_update_d I f i x g ∧ Ssat_d I X R E F n q g := by
   have hi := (h.vars_l I (ZF.modelsKP Z) hF).1
-  obtain_dep ⟨ne, _, b, p, ⟨e, he, hop⟩, hb, hp⟩ := h
+  haveₛ⟨ne, _, b, p, ⟨e, he, hop⟩, hb, hp⟩ := h
   rw [(fillₛ ssat_exists_l via [])]
   have read x g (hx : M.mem x X) (hg : Senv_update_d I f i x g) :
       Ssat_d I X R E F n b g ↔ M.mem x y ∧ Ssat_d I X R E F n q g := by

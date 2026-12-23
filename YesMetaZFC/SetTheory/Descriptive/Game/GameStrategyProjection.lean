@@ -71,7 +71,7 @@ theoremₛ gm_ii_empty_l (hZF) {ω A F}
     (hw empty) :
     ∃ σ, Gm_strategy_d (kp_pair_l (ZF.modelsKP hZF)) false ω A F σ ∧
       ∀ f, ¬ Fn0_d ω A f := by
-  obtain_dep ⟨e,he,heω⟩ := hw.1.1
+  haveₛ⟨e,he,heω⟩ := hw.1.1
   have fn : Fn0_d e A e := ⟨fun p hp => (he p hp).elim,
     fun s hs => (he s hs).elim,fun s hs => (he s hs).elim⟩
   refine ⟨e,⟨e,by balance [Gm_turns_d.empty_l] ,fn⟩,?_⟩
@@ -88,12 +88,12 @@ theoremₛ gm_ii_strategy_l (hZF) {ω A F : M.Domain} {P : M.Domain → Prop}
   classical
   by_cases inhabited : ∃ a, M.mem a A
   · obtainₛ a from inhabited
-    obtain_dep ⟨σ,full,property⟩ := produce a ha
+    haveₛ⟨σ,full,property⟩ := produce a ha
     obtain ⟨O,turns⟩ := gm_turns_l hZF false ω A F
-    obtain_dep ⟨τ,fn,cut⟩ := turns.restrict_l (ZF.modelsKP hZF) full
+    haveₛ⟨τ,fn,cut⟩ := turns.restrict_l (ZF.modelsKP hZF) full
     exact ⟨τ,⟨O,turns,fn⟩,fun f input follows => property f input
       ((turns.follows_l (ZF.modelsKP hZF) hw space input cut).mp follows)⟩
-  · obtain_dep ⟨σ,strategy,none⟩ := gm_ii_empty_l (F := F) hZF hw (fun a ha => inhabited ⟨a,ha⟩)
+  · haveₛ⟨σ,strategy,none⟩ := gm_ii_empty_l (F := F) hZF hw (fun a ha => inhabited ⟨a,ha⟩)
     exact ⟨σ,strategy,fun f input _ => (none f input).elim⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -119,7 +119,7 @@ theoremₛ Gm_strategy_d.totalize_l
   let I := kp_pair_l (ZF.modelsKP hZF)
   have total h (hh : M.mem h F) : ∃ v, (M.mem h O ∧ Rd_entry_d h v σ) ∨ (¬ M.mem h O ∧ v = a) := by
     by_cases ho : M.mem h O
-    · obtain_dep ⟨v, hv, hσ⟩ := (part.2.1 h ho)
+    · haveₛ⟨v, hv, hσ⟩ := (part.2.1 h ho)
       exact ⟨v, (Or.inl ⟨ho, hσ⟩)⟩
     · exact ⟨a, (Or.inr ⟨ho, rfl⟩)⟩
   have unique h (hh : M.mem h F) v w (hv : (M.mem h O ∧ Rd_entry_d h v σ) ∨ (¬ M.mem h O ∧ v = a))
@@ -168,8 +168,8 @@ theoremₛ Gm_strategy_d.to_cg_win_l
       Gm_follows_d (kp_pair_l (ZF.modelsKP hZF)) false ω σ f → ¬ P f)
     (ha : M.mem a A) :
     ∃ τ, Cg_win_d (kp_pair_l (ZF.modelsKP hZF)) false ω A F J B W τ := by
-  obtain_dep ⟨O, turnsO, part⟩ := strategy
-  obtain_dep ⟨τ, full, spec⟩ := Gm_strategy_d.totalize_l hZF part ha
+  haveₛ⟨O, turnsO, part⟩ := strategy
+  haveₛ⟨τ, full, spec⟩ := Gm_strategy_d.totalize_l hZF part ha
   refine ⟨τ, full, ?_⟩
   intro f hf follows
   have input := fn0_of_function_l (ZF.modelsKP hZF) ((functions f).mp hf)

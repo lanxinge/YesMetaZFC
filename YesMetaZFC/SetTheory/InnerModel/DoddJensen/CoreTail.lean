@@ -24,7 +24,7 @@ include tail code tc
 private theoremₛ level_l {δ P} (kd : M.mem κ δ) (reg : M.IsRegularCardinal I δ)
     (club : Oc_club_filter_d δ P) :
     ∃ a Y U, Dj_club_top_d k δ P a Y U ∧ Relative.La_d T Y ∧ Relative.La_d T U := by
-  obtain_dep ⟨a, Y, U, move, top⟩ := fillₛ tail.higher via []
+  haveₛ⟨a, Y, U, move, top⟩ := tail.higher via []
   obtain ⟨kt, bt, wt⟩ := rd_triple_mem_l code tc.1 tc.2.1
   have known {x} (hx : M.mem x T) :=
     Relative.la_transitive_l T K₀ tc.1 (Relative.la_seed_l T K₀) hx
@@ -35,18 +35,18 @@ private theoremₛ level_l {δ P} (kd : M.mem κ δ) (reg : M.IsRegularCardinal 
 include hw
 
 theoremₛ lower_l {x} (hx : Dj_lower_d k x) : Relative.La_d T x := by
-  obtain_dep ⟨δ, H, P, kd, wd, reg, hh, club, xh⟩ := dj_club_above_l Z hw tail.regular.isCardinal.1 x
-  obtain_dep ⟨_, Y, _, top, yt, _⟩ := fillₛ tail.level_l via []
+  haveₛ⟨δ, H, P, kd, wd, reg, hh, club, xh⟩ := dj_club_above_l Z hw tail.regular.isCardinal.1 x
+  haveₛ⟨_, Y, _, top, yt, _⟩ := tail.level_l via []
   exact Relative.la_transitive_l T K₀ tc.1 yt ((fillₛ top.hereditary_l via [(hh x).mp xh]).mpr hx)
 
 theoremₛ mouse_l {t} (m : Dj_mouse_code_d k ω t) : Relative.La_d T t := by
   obtainₛ A, one := ⟪{t}⟫
-  obtain_dep ⟨δ, P, kd, ⟨_, reg, club⟩, keys⟩ := dj_family_comparison_l Z hw tail.regular.isCardinal.1
+  haveₛ⟨δ, P, kd, ⟨_, reg, club⟩, keys⟩ := dj_family_comparison_l Z hw tail.regular.isCardinal.1
     (C := A) (fun u hu => ((one u).mp hu).symm ▸ m)
-  obtain_dep ⟨_, D, X, V, tx, mouse, _, a, ρ, q, _, key⟩ := keys t ((one t).mpr rfl)
-  obtain_dep ⟨c, C, S, ⟨oc, lc, cut, _, max⟩, ct, st⟩ := fillₛ tail.level_l via []
+  haveₛ⟨_, D, X, V, tx, mouse, _, a, ρ, q, _, key⟩ := keys t ((one t).mpr rfl)
+  haveₛ⟨c, C, S, ⟨oc, lc, cut, _, max⟩, ct, st⟩ := tail.level_l via []
   have ac : M.MemberSubset a c := by
-    obtain_dep ⟨oa, _, _, _, α, L, Q, G, K, H, _, _, Y, U, e, R, _, suc, rec, _, _, at', _, cy, ly⟩ := key
+    haveₛ⟨oa, _, _, _, α, L, Q, G, K, H, _, _, Y, U, e, R, _, suc, rec, _, _, at', _, cy, ly⟩ := key
     have move : Dj_iterate_d k D X V δ δ Y U := ⟨α, L, Q, G, K, H, e, R, suc, rec, at'⟩
     exact max a ⟨oa, Y, U, move.iterable_l z mouse.2.1, cy, ly, move.stage_l.index⟩
   balance [key.recover_l z hw mouse.2.2.1, tc.1]
@@ -66,8 +66,8 @@ theoremₛ dj_lower_core_alternative_l {ω} (hw : M.IsOmega ω) :
       (∀ x, Dj_lower_d k x → Relative.La_d T x) ∧ (∀ x, Dj_constructible_d k ω x → Relative.La_d T x) := by
   rcases dj_lower_zfc_or_tail_l Z hw with base | ⟨κ, F, b, B, W, tail⟩
   · exact .inl ⟨base, fun _ => dj_lower_generated_l z hw base⟩
-  · obtain_dep ⟨s, code⟩ := pc_triple_exists_l k κ B W
-    obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I z s
+  · haveₛ⟨s, code⟩ := pc_triple_exists_l k κ B W
+    haveₛ⟨T, tc⟩ := ZF.tc_exists_l I z s
     obtain ⟨_, _, cut, it, _⟩ := tail.top
     have base := (it.stage_l z).la_zfc_l z (fun x hx => (cut.1 x hx).1) code tc
     exact .inr ⟨κ, F, b, B, W, s, T, tail, code, tc, base, fun _ => tail.lower_l Z hw code tc,

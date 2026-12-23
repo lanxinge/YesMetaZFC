@@ -52,19 +52,19 @@ theoremₛ Dj_tail_level_d.trace_l (f : ∀ x, M.mem x F ↔ Dj_eventual_d ξ c 
 
 theoremₛ dj_tail_rules_l (hw : M.IsOmega ω) (no : ¬ Im_measurable_d Z) : Dj_tail_rules_d ω := by
   intro ξ c d od wd
-  obtain_dep ⟨F,f⟩ := dj_tail_filter_l Z ξ c d
+  haveₛ⟨F,f⟩ := dj_tail_filter_l Z ξ c d
   have level {a Y V} (oa : M.IsOrdinal a) (ly : Ja_value_d F a Y) (cut : Ra_cut_d F Y V) :
       Dj_tail_level_d ξ c d a Y V :=
     ⟨oa,ja_value_trace_l K oa ly cut,fun x xv => (cut.1 x xv).1,fun x xy =>
       ((ra_cut_iff_l.mp cut x).trans (and_iff_right xy)).trans (f x)⟩
   constructor
   · intro a oa
-    obtain_dep ⟨X,lx⟩ := ja_value_exists_l K F a
-    obtain_dep ⟨U,cut⟩ := ra_cut_exists_l k F X
+    haveₛ⟨X,lx⟩ := ja_value_exists_l K F a
+    haveₛ⟨U,cut⟩ := ra_cut_exists_l k F X
     balance via []
   apply Classical.byContradiction
   intro all
-  obtain_dep ⟨V,mem,trace,_⟩ := ja_union_trace_l Z F
+  haveₛ⟨V,mem,trace,_⟩ := ja_union_trace_l Z F
   have total : Dj_total_d d F V := by
     refine ⟨ja_member_ordinal_l Z F od,mem,?_⟩
     intro b Y ob ly dy vy
@@ -78,7 +78,7 @@ include Z in
 /-- 只要用同一列计算，低层带实际迹就是高层的初段。 -/
 theoremₛ Dj_tail_level_d.initial_l (low : Dj_tail_level_d ξ c d a X U)
     (high : Dj_tail_level_d ξ c d b Y V) (ab : M.MemberSubset a b) : Dj_initial_d X U Y V := by
-  obtain_dep ⟨F,f⟩ := dj_tail_filter_l Z ξ c d
+  haveₛ⟨F,f⟩ := dj_tail_filter_l Z ξ c d
   have l := low.trace_l Z f
   have h := high.trace_l Z f
   exact dj_initial_of_cut_l Z low.1 high.1 ab l.1 h.1 l.2 h.2
@@ -88,23 +88,23 @@ theoremₛ Dj_history_d.tail_level_l {D T W α L Q G R H e S}
     (lim : M.IsLimitOrdinal ξ) (tip : Dj_at_d Q R H ξ d X U e S)
     (cut : M.IsRestrictionOf I c R ξ) : ∃ a, Dj_tail_level_d ξ c d a X U := by
   have st := (h.stages _ _ _ _ _ _ tip).1
-  obtain_dep ⟨a,oa,lev⟩ := st.level
+  haveₛ⟨a,oa,lev⟩ := st.level
   have high := h.diagram.order.ordinal.transitive ξ ((h.index_domain ξ).mpr ⟨d,tip.1⟩)
   refine ⟨a,oa,lev,(h.trace_model_l Z sub tip).2.2.1,?_⟩
   intro x xx
   by_cases xd : M.MemberSubset x d
   case neg => exact iff_of_false (fun xu => xd (st.ultra.base.bounds x xu)) (fun q => xd q.1)
-  obtain_dep ⟨i,ix,tail⟩ := fillₛ h.limit_measure_tail_l via []
+  haveₛ⟨i,ix,tail⟩ := h.limit_measure_tail_l via []
   constructor
   · intro xu
     refine ⟨xd,i,ix,?_⟩
     intro j jx ji
-    obtain_dep ⟨y,jy⟩ := (h.index_domain j).mp (high j jx)
+    haveₛ⟨y,jy⟩ := (h.index_domain j).mp (high j jx)
     have le := (lim.1.compare_eq_l Z.1 ix jx).imp_right fun r => r.resolve_right ji
     exact ⟨y,(tail j y jx le jy).mp xu,(cut.2 j y).mpr ⟨jx,jy⟩⟩
   · rintro ⟨_,j,jx,yes⟩
     have meet t (tx : M.mem t ξ) (le : i = t ∨ M.mem i t) (tj : ¬ M.mem t j) : M.mem x U := by
-      obtain_dep ⟨y,yx,ty⟩ := yes t tx tj
+      haveₛ⟨y,yx,ty⟩ := yes t tx tj
       exact (tail t y tx le ((cut.2 t y).mp ty).2).mpr yx
     rcases lim.1.compare_eq_l Z.1 ix jx with eq | ij | ji
     · exact meet j jx (.inl eq) (KP.mem_irrefl_d k j)

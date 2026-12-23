@@ -35,16 +35,16 @@ theoremₛ nm_min_l (hZF : M.Models ZF) {ω κ U} (hω : M.IsOmega ω)
   letₛ G := ⟪κ ⟶ κ⟫ using I
   have space g : M.mem g G ↔ Fn0_d κ κ g := (hG g).trans
     ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
-  obtain_dep ⟨id, hid, value⟩ := fn0_identity_l (ZF.modelsKP hZF) κ
+  haveₛ⟨id, hid, value⟩ := fn0_identity_l (ZF.modelsKP hZF) κ
   have nonconst : ¬ Nm_const_d κ U id := by
     rintro ⟨β, hβ, A, hAU, hA⟩
     letₛ s := ⟪{β}⟫
     exact hn β s hs (hU.2.2.1 A s hAU
       (fun x hx => (hs x).mpr ((value x β).mp (hA x hx)).2)
       (fun x hx => (hs x).mp hx ▸ hβ))
-  obtain_dep ⟨R, hw, hR⟩ := wf_membership_l hZF κ
+  haveₛ⟨R, hw, hR⟩ := wf_membership_l hZF κ
   -- 在完整 κ^κ 上构造实际关系商，再沿商映射拉回良基性。
-  obtain_dep ⟨c, q, C, S, model⟩ := rp_model_exists_l I hZF hU.base_l
+  haveₛ⟨c, q, C, S, model⟩ := rp_model_exists_l I hZF hU.base_l
     (fun g hg => (space g).mp hg) ⟨id, (space id).mpr hid⟩ R
   have quotient := rp_wf_l hZF hω hDC hU hc (fun _ hx => hx) hw model
   obtainₛ P, _rel, relation := ⟪f, g ∈ G | Nm_less_d(κ, U, f, g)⟫ using I
@@ -52,14 +52,14 @@ theoremₛ nm_min_l (hZF : M.Models ZF) {ω κ U} (hω : M.IsOmega ω)
     (fn0_of_function_l (ZF.modelsKP hZF) model.map.projection) (by
       intro f g B D hfg hf hg
       apply (model.relation f g B D hf hg).mpr
-      obtain_dep ⟨A, hAU, ha⟩ := ((relation f g).mp hfg).2.2
+      haveₛ⟨A, hAU, ha⟩ := ((relation f g).mp hfg).2.2
       refine ⟨A, hAU, fun i hi => ?_⟩
       balance via [])
   obtainₛ B, candidate := ⟪g ∈ G | ¬ Nm_const_d(κ, U, g)⟫
   -- 非恒值函数形成内部集合，且恒等图属于它；因此可合法使用内部最小元性质。
-  obtain_dep ⟨f, hf, minimal⟩ := wellFounded B (fun g hg => ((candidate g).mp hg).1)
+  haveₛ⟨f, hf, minimal⟩ := wellFounded B (fun g hg => ((candidate g).mp hg).1)
     ⟨id, (candidate id).mpr ⟨(space id).mpr hid, nonconst⟩⟩
-  obtain_dep ⟨hfG, hf⟩ := (candidate f).mp hf
+  haveₛ⟨hfG, hf⟩ := (candidate f).mp hf
   refine ⟨f, (space f).mp hfG, hf, fun g hg hgf => ?_⟩
   apply Classical.byContradiction
   intro hgc
@@ -72,22 +72,22 @@ theoremₛ nm_min_normal_l (hZF) {κ U f V}
     (minimal : ∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g)
     (push : Ed_push_d κ κ U f V) : Nm_normal_d κ V := by
   intro A r hAV hr regressive
-  obtain_dep ⟨hAκ, P, hPU, hP⟩ := (push A).mp hAV
+  haveₛ⟨hAκ, P, hPU, hP⟩ := (push A).mp hAV
   obtainₛ g from cp0_exists_l (ZF.modelsKP hZF) hf hr
   have lower : Nm_less_d κ U g f := by
     refine ⟨P, hPU, fun i hi => ?_⟩
-    obtain_dep ⟨hiκ, x, hxA, hix⟩ := (hP i).mp hi
+    haveₛ⟨hiκ, x, hxA, hix⟩ := (hP i).mp hi
     chaseₛ [hr] at x as ⟨y, hyκ, hxy⟩
     exact_pack ⟨y, hyκ, x, hAκ x hxA, (hg.value_l hf hr hix).mpr hxy, hix,
       regressive x y hxA hxy⟩
-  obtain_dep ⟨β, hβ, B, hBU, constant⟩ := minimal g hg.1 lower
+  haveₛ⟨β, hβ, B, hBU, constant⟩ := minimal g hg.1 lower
   obtainₛ C, fiber := ⟪x ∈ A | rd_entry0_sat_l(x, β, r)⟫
   obtainₛ D from ed_pull_l hZF κ f C
-  obtain_dep ⟨E, hEU, hEB, hEP⟩ := hU.2.2.2 B P hBU hPU
+  haveₛ⟨E, hEU, hEB, hEP⟩ := hU.2.2.2 B P hBU hPU
   refine ⟨β, C, hβ, (push.member_l hZF.1 (fun x hx => hAκ x ((fiber x).mp hx).1) hD).mpr
     (hU.2.2.1 E D hEU ?_ (fun x hx => ((hD x).mp hx).1)), fiber⟩
   intro i hi
-  obtain_dep ⟨hiκ, x, hxA, hix⟩ := (hP i).mp (hEP i hi)
+  haveₛ⟨hiκ, x, hxA, hix⟩ := (hP i).mp (hEP i hi)
   exact (hD i).mpr ⟨hiκ, x, (fiber x).mpr
     ⟨hxA, by balance [Iff.mp, hg.value_l, constant, hEB]⟩, hix⟩
 
@@ -98,10 +98,10 @@ theoremₛ nm_push_nonprincipal_l ..
   intro β s hs hSV
   obtainₛ x from hV.2.1 s hSV
   have hβκ : M.mem β κ := (hs x).mp hx ▸ hV.1.1 s hSV x hx
-  obtain_dep ⟨_, B, hBU, hB⟩ := (push s).mp hSV
+  haveₛ⟨_, B, hBU, hB⟩ := (push s).mp hSV
   apply nonconst
   refine ⟨β, hβκ, B, hBU, fun i hi => ?_⟩
-  obtain_dep ⟨_, y, hy, hiy⟩ := (hB i).mp hi
+  haveₛ⟨_, y, hy, hiy⟩ := (hB i).mp hi
   balance [hs]
 
 /-- 保留原测度、最小代表和完整推前方程的正规化定理。 -/
@@ -112,8 +112,8 @@ theoremₛ nm_normalize_l (hZF) {ω κ U} (hω hDC) (hωκ : M.mem ω κ)
       (∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g) ∧
       Ed_push_d κ κ U f V ∧ FilterZF.Maximal_d (ℳ := M) κ V ∧
       Ed_nonprincipal_d V ∧ Ed_complete_d κ κ V ∧ Nm_normal_d κ V := by
-  obtain_dep ⟨f, hf, nonconst, minimal⟩ := fillₛ nm_min_l via [hU.1, ed_countable_l hωκ hU.2.1 hc]
-  obtain_dep ⟨V, push, hV⟩ := ed_push_measure_l hZF hU hf
+  haveₛ⟨f, hf, nonconst, minimal⟩ := nm_min_l via [hU.1, ed_countable_l hωκ hU.2.1 hc]
+  haveₛ⟨V, push, hV⟩ := ed_push_measure_l hZF hU hf
   exact_pack ⟨f, V, hf, nonconst, minimal, push, hV,
     by balance [nm_push_nonprincipal_l] , ed_push_complete_l hZF hU.1 hf push hc,
     by balance [nm_min_normal_l, hU.1]⟩
@@ -126,15 +126,15 @@ theoremₛ measurable_normalize_l {𝒞 : OrderedPairConvention} (I : 𝒞.Inter
       (∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g) ∧
       Ed_push_d κ κ U f V ∧ FilterZF.Maximal_d (ℳ := M) κ V ∧
       Ed_nonprincipal_d V ∧ Ed_complete_d κ κ V ∧ Nm_normal_d κ V := by
-  obtain_dep ⟨_, ω, U, hω, hωκ, hU, hn, hc⟩ := hm
-  obtain_dep ⟨f, V, proof⟩ := nm_normalize_l (ZFDC.models_zf_l hM) hω (ZFDC.dc_l hM hω) hωκ hU hn hc
+  haveₛ⟨_, ω, U, hω, hωκ, hU, hn, hc⟩ := hm
+  haveₛ⟨f, V, proof⟩ := nm_normalize_l (ZFDC.models_zf_l hM) hω (ZFDC.dc_l hM hω) hωκ hU hn hc
   balance via []
 
 /-- 上方可测基数的直接消费接口；超滤、非主、完备、正规均属于同一个 U。 -/
 theoremₛ measurable_normal_l .. (I hM) (hm) :
     ∃ U, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
-  obtain_dep ⟨ω, U, f, V, _, _, _, _, _, _, _, _, _, hV⟩ := measurable_normalize_l I hM hm
+  haveₛ⟨ω, U, f, V, _, _, _, _, _, _, _, _, _, hV⟩ := measurable_normalize_l I hM hm
   exact ⟨V, hV⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

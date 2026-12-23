@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryArchiveProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在旧数字平方上更换档案的两个固定副本 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,7 +26,7 @@ private theoremₛ il_graph_separate_l (sep : Sep0_schema_d M)
     · rintro ⟨p,c,hp⟩
       chaseₛ
     · rintro ⟨hx,hy,h⟩
-      obtain_dep ⟨p,c⟩ := pair x y
+      haveₛ⟨p,c⟩ := pair x y
       exact ⟨p,c,(row p).mpr ⟨x,hx,y,hy,c,h⟩⟩
   refine ⟨G,⟨?_,?_,?_⟩,entries⟩
   · intro p hp
@@ -54,7 +55,7 @@ theoremₛ il_rank_reindex_l (ext : Extensional M) (sep pair)
   have ht x (hx : M.mem x D) : ∃ j, M.mem j E ∧ r x j := by
     chaseₛ [rank.1] at x as ⟨i,hi,xi⟩
     chaseₛ [old.function] at i as ⟨a,ha,ia⟩
-    obtain_dep ⟨j,hj,ja⟩ := new.onto a ha
+    haveₛ⟨j,hj,ja⟩ := new.onto a ha
     exact_pack ⟨j,hj,i,hi,a,ha,xi,ia,ja⟩
   have hu x j l (hx : M.mem x D) (hj : M.mem j E) (hl : M.mem l E) :
       r x j → r x l → j = l := by
@@ -62,13 +63,13 @@ theoremₛ il_rank_reindex_l (ext : Extensional M) (sep pair)
     have im := rank.1.2.2 x hx i hi m hm xi xm
     have ab := old.function.2.2 i hi a ha b hb ia (im.symm ▸ mb)
     exact new.injective j hj l hl a ha ja (ab.symm ▸ lb)
-  obtain_dep ⟨G,hG,read⟩ := il_graph_separate_l (r := r) (D := D) (E := E) sep pair φ ρ
+  haveₛ⟨G,hG,read⟩ := il_graph_separate_l (r := r) (D := D) (E := E) sep pair φ ρ
     (fun p => readₛ il_rank_reindex_row_sat_l ext (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest)
     (fun x j p hx hj c => (square p).mpr ⟨x,dw x hx,j,ew j hj,c⟩) ht hu
   refine ⟨G,hG,fun x hx y hy j hj l hl xy xj yl => ?_⟩
-  obtain_dep ⟨i,hi,a,ha,xi,ia,ja⟩ := ((read x j).mp xj).2.2
-  obtain_dep ⟨m,hm,b,hb,ym,mb,lb⟩ := ((read y l).mp yl).2.2
+  haveₛ⟨i,hi,a,ha,xi,ia,ja⟩ := ((read x j).mp xj).2.2
+  haveₛ⟨m,hm,b,hb,ym,mb,lb⟩ := ((read y l).mp yl).2.2
   exact (new.member j hj l hl a ha b hb ja lb).mpr
     ((old.member i hi m hm a ha b hb ia mb).mp (rank.2 x hx y hy i hi m hm xy xi ym))
 
@@ -91,7 +92,7 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
   let r j x := ∃ i, M.mem i I ∧ ∃ a, M.mem a T ∧ Rd_entry_d i x F ∧ Rd_entry_d i a h ∧ Rd_entry_d j a k
   have ht j (hj : M.mem j E) : ∃ x, M.mem x D ∧ r j x := by
     chaseₛ [new.function] at j as ⟨a,ha,ja⟩
-    obtain_dep ⟨i,hi,ia⟩ := old.onto a ha
+    haveₛ⟨i,hi,ia⟩ := old.onto a ha
     chaseₛ [anchor.1] at i as ⟨x,hx,ix⟩
     exact_pack ⟨x,hx,i,hi,a,ha,ix,ia,ja⟩
   have hu j x y (hj : M.mem j E) (hx : M.mem x D) (hy : M.mem y D) :
@@ -100,7 +101,7 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
     have ab := new.function.2.2 j hj a ha b hb ja jb
     have il := old.injective i hi l hl a ha ia (ab.symm ▸ lb)
     exact anchor.1.2.2 i hi x hx y hy ix (il.symm ▸ ly)
-  obtain_dep ⟨G,hG,read⟩ := il_graph_separate_l (r := r) (D := E) (E := D) sep pair φ ρ
+  haveₛ⟨G,hG,read⟩ := il_graph_separate_l (r := r) (D := E) (E := D) sep pair φ ρ
     (fun p => readₛ il_anchor_reindex_row_sat_l ext (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest)
     (fun j x p hj hx c => (square p).mpr ⟨j,ew j hj,x,dw x hx,c⟩) ht hu
@@ -108,22 +109,22 @@ theoremₛ il_anchor_reindex_l (ext sep pair)
       Rd_entry_d j x G ↔ Rd_entry_d i x F := by
     constructor
     · intro jx
-      obtain_dep ⟨l,hl,b,hb,lx,lb,jb⟩ := ((read j x).mp jx).2.2
+      haveₛ⟨l,hl,b,hb,lx,lb,jb⟩ := ((read j x).mp jx).2.2
       chaseₛ [new, old]
     · intro ix
       exact (read j x).mpr ⟨(new.function.bound_l ja).1,(anchor.1.bound_l ix).2,
         i,(old.function.bound_l ia).1,a,(old.function.bound_l ia).2,ix,ia,ja⟩
   refine ⟨G,⟨hG,?_⟩,value⟩
   intro j hj x hx jx y hy
-  obtain_dep ⟨i,hi,a,ha,ix,ia,ja⟩ := ((read j x).mp jx).2.2
+  haveₛ⟨i,hi,a,ha,ix,ia,ja⟩ := ((read j x).mp jx).2.2
   constructor
   · intro yx
-    obtain_dep ⟨l,hl,li,ly⟩ := (anchor.2 i hi x hx ix y hy).mp yx
+    haveₛ⟨l,hl,li,ly⟩ := (anchor.2 i hi x hx ix y hy).mp yx
     chaseₛ [old.function] at l as ⟨b,hb,lb⟩
-    obtain_dep ⟨m,hm,mb⟩ := new.onto b hb
+    haveₛ⟨m,hm,mb⟩ := new.onto b hb
     exact ⟨m,hm,by balance [Iff.mpr, new.member, Iff.mp, old.member] ,by balance [Iff.mpr, value]⟩
   · rintro ⟨m,hm,mj,my⟩
-    obtain_dep ⟨l,hl,b,hb,ly,lb,mb⟩ := ((read m y).mp my).2.2
+    haveₛ⟨l,hl,b,hb,ly,lb,mb⟩ := ((read m y).mp my).2.2
     exact (anchor.2 i hi x hx ix y hy).mpr ⟨l,hl,
       by balance [Iff.mpr, old.member, Iff.mp, new.member] ,ly⟩
 
@@ -148,7 +149,7 @@ theoremₛ il_param_archive_l (ext sep pair K)
   constructor
   · rintro ⟨I₀,J₀,h₀,E₀,S₀,k₀,_,_,rank₀,ref₀,D,R,e,dw,rp,typed,bad,he,⟨F,hF⟩,H,hH,fixed⟩
     obtainₛ G from il_rank_reindex_l ext sep pair square dw iw rank₀ rank hF
-    obtain_dep ⟨U,hU,codeRead⟩ := il_anchor_reindex_l ext sep pair square dw ew ref₀ ref hH
+    haveₛ⟨U,hU,codeRead⟩ := il_anchor_reindex_l ext sep pair square dw ew ref₀ ref hH
     refine_pack ⟨D,R,e,dw,rp,typed,bad,he,⟨G,hG⟩,U,hU,?_⟩
     intro q hq
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq

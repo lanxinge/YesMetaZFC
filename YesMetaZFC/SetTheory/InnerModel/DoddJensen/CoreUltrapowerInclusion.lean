@@ -18,15 +18,15 @@ theoremₛ Im_d.dj_inclusion_l {e} (h : Im_d (M := M) (N := N) e)
     (C' : N.Models ZFC) {o x} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
     (cx : Dj_core_d (ZF.modelsKP (ZFC.models_zf_l C')) o x) : Dj_core_d k (e o) (e x) := by
   let W := ZFC.models_zf_l C'
-  obtain_dep ⟨θ, A, lim, _, basis, build⟩ := cx.support_l C' ho
+  haveₛ⟨θ, A, lim, _, basis, build⟩ := cx.support_l C' ho
   have front : Dj_front_d k (e o) (e θ) (e A) := by
     intro t ta
-    obtain_dep ⟨b, ba, rfl⟩ := (h.full A t).mp ta
+    haveₛ⟨b, ba, rfl⟩ := (h.full A t).mp ta
     refine ⟨(h.dj_short_l W Z ho hw).mp ((basis b).mp ba), fun s hs lt => ?_⟩
-    obtain_dep ⟨a, rfl⟩ := (lt.construct_l Z hw).enclosed_l Z W e h.inj h.full h.ord
+    haveₛ⟨a, rfl⟩ := (lt.construct_l Z hw).enclosed_l Z W e h.inj h.full h.ord
     exact h.mem_l.mpr ((basis a).mpr ((h.dj_short_l W Z ho hw).mpr hs))
   have ot := (KP.kp_ord_image_l (ZF.modelsKP W) k e h.inj h.full).mp lim.1
-  obtain_dep ⟨r, B, slice, b⟩ := front.core_l C hw ot
+  haveₛ⟨r, B, slice, b⟩ := front.core_l C hw ot
   exact ⟨r, B, slice, b.mono_l Z ((h.dj_construct_l W Z).mp build)⟩
 
 namespace Dj_diagram_d
@@ -38,7 +38,7 @@ local_alias "R" => ZFC.models_zf_l (u.zfc_l C hw)
 include hw u
 
 theoremₛ omega_l : Dj_jump_d P ω ω := by
-  obtain_dep ⟨X,Y,j,p,wx⟩ := u.cover (dj_core_ordinal_l Z ω (hw.isOrdinal k))
+  haveₛ⟨X,Y,j,p,wx⟩ := u.cover (dj_core_ordinal_l Z ω (hw.isOrdinal k))
   exact ⟨X,Y,j,p,(u.localMap p).omega_l Z hw wx⟩
 
 theoremₛ internal_l {w} (wo : L.IsOmega w) (x : L.Domain) :

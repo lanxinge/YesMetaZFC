@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SupportValuation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedTransfer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一个支撑上的整张真值表
 
@@ -30,27 +31,27 @@ def Ew_table_d (T P : M.Domain) (f : Fin l → M.Domain) (φ : Formula 1 l) : Pr
 
 theoremₛ Ew_true_d.table_l (hw : M.IsOmega ω) (ob : M.IsOrdinal β)
     (lx : InnerModel.Ja_value_d A β X) (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
-    (nodes : ∀ i, Ew_node_d ω d ζ X (ps i)) (yes : Ew_true_d ω d ζ F ps φ) :
+    (nodes : ∀ i, Eg_word_d ω X d ζ X (ps i)) (yes : Ew_true_d ω d ζ F ps φ) :
     ∃ n a P T, M.mem n ω ∧ Co_inj0_d n ζ a ∧ M.mem P X ∧ Eg_hit_d F a P ∧ M.mem T X ∧
-      ∃ f : Fin l → M.Domain, (∀ i, Ew_covers_d (ps i) a ∧ Ew_rep_d d ζ X (ps i) n a (f i)) ∧
+      ∃ f : Fin l → M.Domain, (∀ i, Ew_covers_d (ps i) a ∧ Ew_rep_d d ζ X X (ps i) n a (f i)) ∧
         Ew_table_d T P f φ := by
   haveₛ src := ja_generated_source_l via []
-  obtain_dep ⟨m,b,U,Q,mw,key,bu,qu,all⟩ := yes
-  obtain_dep ⟨n,a,nw,tag,ba,cov⟩ := fillₛ ew_joint_l via []
-  obtain_dep ⟨V,av⟩ := base.measures.total n a nw tag.1
-  obtain_dep ⟨P,pv,hit⟩ := fillₛ Ew_forces_d.pull_l via []
-  obtain_dep ⟨f,rep⟩ := Classical.axiomOfChoice fun i => (nodes i).represent_l Z hw src dx nw tag (cov i)
-  obtain_dep ⟨D,_,sp⟩ := src.space n nw
-  obtain_dep ⟨B,bx,tb,_⟩ := ja_transitive_enclosure_l Z lx dx
-  obtain_dep ⟨T,tx,tr,_,contain⟩ := rd_finite_enclosed_l k src.closed bx tb (List.ofFn f) (by
+  haveₛ⟨m,b,U,Q,mw,key,bu,qu,all⟩ := yes
+  haveₛ⟨n,a,nw,tag,ba,cov⟩ := ew_joint_l via []
+  haveₛ⟨V,av⟩ := base.measures.total n a nw tag.1
+  haveₛ⟨P,pv,hit⟩ := Ew_forces_d.pull_l via []
+  haveₛ⟨f,rep⟩ := ew_tuple_l fun i => (nodes i).represent_l Z hw src dx nw tag (cov i)
+  haveₛ⟨D,_,sp⟩ := src.space n nw
+  haveₛ⟨B,bx,tb,_⟩ := ja_transitive_enclosure_l Z lx dx
+  haveₛ⟨T,tx,tr,_,contain⟩ := rd_finite_enclosed_l k src.closed bx tb (List.ofFn f) (by
     intro g hg
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hg
     exact ja_transitive_enclosure_l Z lx (rep i).1)
   refine ⟨n,a,P,T,nw,tag,base.inside av pv,⟨V,av,pv⟩,tx,f,fun i => ⟨cov i,rep i⟩,?_⟩
   intro t tp
   have td := (base.measures.at_l Z.1 av tag.1 sp).base.bounds P pv t tp
-  obtain_dep ⟨e,fe,ct⟩ := ew_extend_l Z base.nonempty tag ((sp t).mp td)
-  obtain_dep ⟨v,val⟩ := Classical.axiomOfChoice fun i => ((rep i).2.1.at_l Z.1 sp).2.1 t td
+  haveₛ⟨e,fe,ct⟩ := ew_extend_l Z base.nonempty tag ((sp t).mp td)
+  haveₛ⟨v,val⟩ := ew_tuple_l fun i => ((rep i).2.1.at_l Z.1 sp).2.1 t td
   have vt i := (rd_entry_transitive_l tr
     (contain (f i) (List.mem_ofFn.mpr ⟨i,rfl⟩)) (val i).2).2
   exact ⟨v,vt,fun i => (val i).2,hit e fe t ct tp _ fun i => (rep i).2.2 e fe t ct _ (val i).2⟩

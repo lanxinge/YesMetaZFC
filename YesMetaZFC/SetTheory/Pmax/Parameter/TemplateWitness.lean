@@ -61,14 +61,14 @@ private theoremₛ kq_witness_model_l .. (src tr)
     kq_cons_model_l Z src tr,mh_projection_model_l Z src tr,smem_member_l I src.1 src.2,Kq_witness_d]
   constructor
   · intro h s sx fs
-    obtain_dep ⟨b,pack,h⟩ := h ⟨s,sx⟩ fs
+    haveₛ⟨b,pack,h⟩ := h ⟨s,sx⟩ fs
     refine ⟨b.val,b.property,pack,fun p => ?_⟩
-    obtain_dep ⟨y,yb,t,z,cons,pack',g⟩ := h p
+    haveₛ⟨y,yb,t,z,cons,pack',g⟩ := h p
     exact_pack ⟨y.val,yb,t.val,t.property,z.val,z.property,cons,pack',g⟩
   · intro h s fs
-    obtain_dep ⟨b,bx,pack,h⟩ := h s.val s.property fs
+    haveₛ⟨b,bx,pack,h⟩ := h s.val s.property fs
     refine ⟨⟨b,bx⟩,pack,fun p => ?_⟩
-    obtain_dep ⟨y,yb,t,tx,z,zx,cons,pack',g⟩ := h p
+    haveₛ⟨y,yb,t,tx,z,zx,cons,pack',g⟩ := h p
     exact_pack ⟨⟨y,tr (ρ.bound 1).val (ρ.bound 1).property y yb⟩,yb,⟨t,tx⟩,⟨z,zx⟩,cons,pack',g⟩
 
 /-- 全称见证句沿同一个工作模型初等图运输。其结论量化目标模型的全部实参数列。 -/
@@ -133,7 +133,7 @@ theoremₛ Kq_template_d.truth_l {n : Nat} {ω A B P F T s b : M.Domain} {φ : R
     (repr : Kq_template_d I ω A B P F T φ) {v : Fin n → M.Domain} (vB : ∀ i, M.mem (v i) B)
     (seq : Wt_seq_d I v s) (pack : Rs_pack_d I ω s b) :
     Tp_projection_d I ω ω P F T b ↔ Rt_truth_d A B φ v := by
-  obtain_dep ⟨t,z,ts,_,pz,truth⟩ := repr v vB
+  haveₛ⟨t,z,ts,_,pz,truth⟩ := repr v vB
   have e := ts.unique_l I Z.1 seq
   subst t
   exact (rs_pack_unique_l Z pz pack) ▸ truth
@@ -151,20 +151,19 @@ theoremₛ kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Do
   intro s _ fn
   change Fn0_d a B s at fn
   have real r (rb : M.mem r B) := fn0_of_function_l kp ((ba.2 r).mp rb)
-  obtain_dep ⟨v,vs,vB⟩ := wt_seq_decode_l I kp na (fn0_function_l kp fn)
-  obtain_dep ⟨s₀,z,s₀v,zB,pz,read⟩ := parent v vB
+  haveₛ⟨v,vs,vB⟩ := wt_seq_decode_l I kp na (fn0_function_l kp fn)
+  haveₛ⟨s₀,z,s₀v,zB,pz,read⟩ := parent v vB
   have eq := s₀v.unique_l I Z.1 vs
   subst s₀
   refine ⟨z,by balance [ZF.h_transitive_l] ,(kq_pack_iff_l Z table (fn0_function_l kp fn) real).mpr pz,?_⟩
   rintro ⟨p,_,branch⟩
-  have yes := read.mp ⟨p,(mh_branch_iff_l Z hw fs).mp branch⟩
-  obtain_dep ⟨y,yB,truth⟩ := yes
-  obtain_dep ⟨t,z,vt,zB,pz,read⟩ := child (Fin.cases y v) (Fin.cases yB vB)
+  haveₛ⟨y,yB,truth⟩ := read.mp ⟨p,(mh_branch_iff_l Z hw fs).mp branch⟩
+  haveₛ⟨t,z,vt,zB,pz,read⟩ := child (Fin.cases y v) (Fin.cases yB vB)
   haveₛ con := kq_cons_make_l via []
   have ft := fn0_function_l kp con.2.1
   have nw := num_mem_l Z.1 hw (show Num_d (n+1) b from ⟨a,na,ab⟩)
   have bθ := lim.1.transitive ω wθ b nw
-  obtain_dep ⟨g,gK,gU⟩ := (mh_projection_hmem_l Z hw lim hK uK gs).mpr (read.mpr truth)
+  haveₛ⟨g,gK,gU⟩ := (mh_projection_hmem_l Z hw lim hK uK gs).mpr (read.mpr truth)
   exact_pack ⟨y,yB,t,by balance [kq_function_hmem_l, ZF.h_ordinal_l] ,
     z,by balance [ZF.h_transitive_l] ,con,(kq_pack_iff_l Z table ft real).mpr pz,g,gK,gU⟩
 
@@ -185,12 +184,12 @@ theoremₛ kq_witness_recover_l .. {ω X c R A B C L J o a b P F T Q G U P' F' T
   intro yes
   have vC i := (reals (v i) (vX i)).mpr (fn0_of_function_l kp ((ba.2 (v i)).mp (vB i)))
   have real r (rc : M.mem r C) := (reals r (tr C cX r rc)).mp rc
-  obtain_dep ⟨s,sX,vs⟩ := fillₛ kq_sequence_mem_l via []
+  haveₛ⟨s,sX,vs⟩ := kq_sequence_mem_l via []
   have fn := vs.function_l I kp na vC
-  obtain_dep ⟨z,zX,pz,more⟩ := witness s sX (fn0_of_function_l kp fn)
+  haveₛ⟨z,zX,pz,more⟩ := witness s sX (fn0_of_function_l kp fn)
   have packed := (kq_pack_iff_l Z table fn real).mp pz
   have enters := (same z).mpr ((parent.truth_l Z vB vs packed).mpr yes)
-  obtain_dep ⟨y,yC,t,_,u,_,con,pack,f,_,hit⟩ := more (cap z zX enters)
+  haveₛ⟨y,yC,t,_,u,_,con,pack,f,_,hit⟩ := more (cap z zX enters)
   have yB := (ba.2 y).mpr (fn0_function_l kp (real y yC))
   have vt := kq_cons_read_l Z zero na vs con
   have pu := (kq_pack_iff_l Z table (fn0_function_l kp con.2.1) real).mp pack

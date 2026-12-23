@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 鼠模型顺序在每个实际集合上给出良序
 
@@ -20,7 +21,7 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
   let k := ZF.modelsKP z
   let I := kp_pair_l k
   obtainₛ o, empty := ⟪∅[M]⟫
-  obtain_dep ⟨κ,F,_,stage,keys⟩ := dj_family_comparison_l Z hw (Structure.IsOrdinal.of_no_members empty) fam
+  haveₛ⟨κ,F,_,stage,keys⟩ := dj_family_comparison_l Z hw (Structure.IsOrdinal.of_no_members empty) fam
   let φ : BinarySchema 1 := { code := closedₛ
     set! (t s ω) ⟪⌜dj_mouse_lt_m⌝ₚ(ω, s, t)⟫ }
   have sat s t : φ.denote envₛ[ω] s t ↔ Dj_mouse_lt_d k ω s t := readₛ dj_mouse_lt_sat_l k ..
@@ -33,15 +34,15 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
   · intro s hs ss
     balance [Dj_tuple_lt_d.irrefl_l, Iff.mp, read] via [keys s hs]
   · intro s hs t ht u hu st tu
-    obtain_dep ⟨x,sx⟩ := keys s hs
-    obtain_dep ⟨y,ty⟩ := keys t ht
-    obtain_dep ⟨v,uv⟩ := keys u hu
+    haveₛ⟨x,sx⟩ := keys s hs
+    haveₛ⟨y,ty⟩ := keys t ht
+    haveₛ⟨v,uv⟩ := keys u hu
     have xy := (read hs ht sx ty).mp st
     have yv := (read ht hu ty uv).mp tu
     balance [Iff.mpr, read, xy.trans_l, ty.tuple_l, uv.tuple_l]
   · intro s hs t ht
-    obtain_dep ⟨x,sx⟩ := keys s hs
-    obtain_dep ⟨y,ty⟩ := keys t ht
+    haveₛ⟨x,sx⟩ := keys s hs
+    haveₛ⟨y,ty⟩ := keys t ht
     rcases dj_tuple_compare_l z hw sx.tuple_l ty.tuple_l with rfl | xy | yx
     · exact .inl ((sx.injective_l z hw ty) ▸ fun _ => Iff.rfl)
     · exact .inr (.inl ((read hs ht sx ty).mpr xy))
@@ -52,12 +53,12 @@ theoremₛ dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C} (hw : M.IsOmega ω)
     have mem x : M.mem x A ↔ ∃ s, M.mem s B ∧ Dj_mouse_key_d k ω κ F s x :=
       hA x
     obtainₛ u from hB
-    obtain_dep ⟨x,ux⟩ := keys u (bC u hu)
-    obtain_dep ⟨y,hy,least⟩ := dj_tuple_least_l z hw ⟨x,(mem x).mpr ⟨u,hu,ux⟩⟩
+    haveₛ⟨x,ux⟩ := keys u (bC u hu)
+    haveₛ⟨y,hy,least⟩ := dj_tuple_least_l z hw ⟨x,(mem x).mpr ⟨u,hu,ux⟩⟩
       (fun t ht => ((mem t).mp ht).elim fun _ h => h.2.tuple_l)
-    obtain_dep ⟨s,hs,sy⟩ := (mem y).mp hy
+    haveₛ⟨s,hs,sy⟩ := (mem y).mp hy
     refine ⟨s,hs,fun t ht => ?_⟩
-    obtain_dep ⟨v,tv⟩ := keys t (bC t ht)
+    haveₛ⟨v,tv⟩ := keys t (bC t ht)
     rcases least v ((mem v).mpr ⟨t,ht,tv⟩) with rfl | yv
     · exact .inl ((sy.injective_l z hw tv) ▸ fun _ => Iff.rfl)
     · exact .inr ((read (bC s hs) (bC t ht) sy tv).mpr yv)

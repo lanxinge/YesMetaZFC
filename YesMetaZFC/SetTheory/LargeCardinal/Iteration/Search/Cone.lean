@@ -34,10 +34,10 @@ omit seg in
 theoremₛ Itp_leg_d.commute_l (left : Itp_leg_d U O P X q C f Y i V D g)
     (right : Itp_leg_d U O P X q C f Y j W E g') (edge : It_map_d G i j h)
     (yw : M.mem y W) (xy : Rd_entry_d x y h) (xa : Rd_entry_d x a g) : Rd_entry_d y a g' := by
-  obtain_dep ⟨_,s,sx,ix,u,su,ua⟩ := (left.read _ _).mp xa
-  obtain_dep ⟨t,jy⟩ := I.total j y
+  haveₛ⟨_,s,sx,ix,u,su,ua⟩ := (left.read _ _).mp xa
+  haveₛ⟨t,jy⟩ := I.total j y
   have tx := (sys.tags.nodes t).mpr ⟨j,y,right.index,jy,(right.source.domain _).mp yw⟩
-  obtain_dep ⟨v,_,tv⟩ := lim.projection.2.1 _ tx
+  haveₛ⟨v,_,tv⟩ := lim.projection.2.1 _ tx
   have st := (sys.arrows s t i j x y ix jy).mpr ⟨sx,tx,h,edge,xy⟩
   exact (right.read _ _).mpr ⟨yw,t,tx,jy,v,tv,lim.commute_l sys.system st su tv ▸ ua⟩
 
@@ -48,25 +48,25 @@ include diag maps cut
 theoremₛ Itp_leg_d.extend_l (left) (ay : M.mem a Y) :
     ∃ v V' D' b h y, Itp_leg_d U O P X q C f Y v V' D' b ∧ Rd_entry_d i v K ∧
       It_map_d G i v h ∧ Spred_s1_emb_d I V D V' D' h ∧ Rd_entry_d y a b := by
-  obtain_dep ⟨u,uc,ua⟩ := seg.iso.onto a ay
-  obtain_dep ⟨s,su⟩ := (lim.range u).mp uc
+  haveₛ⟨u,uc,ua⟩ := seg.iso.onto a ay
+  haveₛ⟨s,su⟩ := (lim.range u).mp uc
   have sx := (lim.projection.bound_l su).1
-  obtain_dep ⟨j,x,ju,jx,atJ⟩ := (sys.tags.nodes s).mp sx
-  obtain_dep ⟨W,E,src,_⟩ := diag.component_l k maps (cut.sub_l _ ju)
-  obtain_dep ⟨g',mid⟩ := fillₛ seg.leg_l via []
+  haveₛ⟨j,x,ju,jx,atJ⟩ := (sys.tags.nodes s).mp sx
+  haveₛ⟨W,E,src,_⟩ := diag.component_l k maps (cut.sub_l _ ju)
+  haveₛ⟨g',mid⟩ := seg.leg_l via []
   have xv := (src.domain x).mpr atJ
   have xa := (mid.read x a).mpr ⟨xv,s,sx,jx,u,su,ua⟩
-  obtain_dep ⟨v,vu,iv,jv⟩ := sys.system.order.directed i j left.index ju
-  obtain_dep ⟨V',D',dst,_⟩ := diag.component_l k maps (cut.sub_l _ vu)
-  obtain_dep ⟨b,last⟩ := seg.leg_l k sys lim vu dst
+  haveₛ⟨v,vu,iv,jv⟩ := sys.system.order.directed i j left.index ju
+  haveₛ⟨V',D',dst,_⟩ := diag.component_l k maps (cut.sub_l _ vu)
+  haveₛ⟨b,last⟩ := seg.leg_l k sys lim vu dst
   have vi := cut.sub_l _ vu
   have ii := cut.sub_l _ left.index
   have ji := cut.sub_l _ ju
-  obtain_dep ⟨h,ih⟩ := (diag.edges ii vi).mp ((cut.order i v).mp iv).2.2
-  obtain_dep ⟨t,jt⟩ := (diag.edges ji vi).mp ((cut.order j v).mp jv).2.2
+  haveₛ⟨h,ih⟩ := (diag.edges ii vi).mp ((cut.order i v).mp iv).2.2
+  haveₛ⟨t,jt⟩ := (diag.edges ji vi).mp ((cut.order j v).mp jv).2.2
   haveₛ first := maps.step_l via [left.source]
-  obtain_dep ⟨_,_,_,_,_,_,step⟩ := fillₛ maps.step_l via []
-  obtain_dep ⟨y,yv,xy⟩ := step.inject.1.2.2 x xv
+  haveₛ⟨_,_,_,_,_,_,step⟩ := maps.step_l via []
+  haveₛ⟨y,yv,xy⟩ := step.inject.1.2.2 x xv
   balance [mid.commute_l]
 
 theoremₛ Itb_segment_d.cone_l : Pl_cone_d k (Itp_legs_d U O P X q C f Y) Y Q := by
@@ -78,10 +78,9 @@ theoremₛ Itb_segment_d.cone_l : Pl_cone_d k (Itp_legs_d U O P X q C f Y) Y Q :
   · rintro _ _ _ ⟨i,leg⟩ _ _ xa
     balance [leg.predicate_l]
   · rintro V D g ⟨i,left⟩ a ay
-    obtain_dep ⟨v,V',D',b,h,y,last,_,ih,first,ya⟩ :=
-      (fillₛ left.extend_l via [])
+    haveₛ⟨v,V',D',b,h,y,last,_,ih,first,ya⟩ := left.extend_l via []
     refine ⟨V',D',b,h,y,⟨v,last⟩,first,ya,?_⟩
-    obtain_dep ⟨_,_,_,_,_,_,move⟩ := first
+    haveₛ⟨_,_,_,_,_,_,move⟩ := first
     balance [left.commute_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

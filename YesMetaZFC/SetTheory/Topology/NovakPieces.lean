@@ -77,7 +77,7 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
         M.IsSetInjectionFromTo I f E A ∧ M.mem a ν ∧ Sp_inf_d I ω Y ∧ M.MemberSubset Y B ∧
         (∀ b V, M.PairMember I b V g → a ≠ b → Fe_orth_d I ω Y V) := by
     obtain ⟨X, p, g, pp, pg, ay⟩ := data
-    obtain_dep ⟨i', X', B, ⟨pp', f, fi, xb⟩, gf, sets, ad⟩ := (view p g).mp (jr p g pg)
+    haveₛ⟨i', X', B, ⟨pp', f, fi, xb⟩, gf, sets, ad⟩ := (view p g).mp (jr p g pg)
     obtain ⟨rfl, rfl⟩ := I.injective pp pp'
     obtain ⟨A, ia, E, _, fe, _⟩ := (sat i f).mp (fr i f fi)
     exact ⟨p, g, X, B, f, A, E, pp, pg, ay, fi, xb, ia, fe, by chaseₛ,

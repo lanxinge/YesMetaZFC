@@ -224,7 +224,7 @@ theoremₛ collection (G) (R : BV_graph.{u, u} B → BV_graph.{u, u} B → B)
     (hR : ∀ H, Stable 𝔹 (R H)) : ∃ C : BV_graph.{u, u} B,
       ∀ a : G.Child G.root, 𝔹.le (𝔹.iSup (R (G.at_node a)))
         (𝔹.iSup (fun H => 𝔹.meet (bv_mem 𝔹 H C) (R (G.at_node a) H))) := by
-  obtain_dep ⟨F, hF⟩ := Classical.axiomOfChoice (fun a : G.Child G.root =>
+  haveₛ⟨F, hF⟩ := Classical.axiomOfChoice (fun a : G.Child G.root =>
     maximum 𝔹 (R (G.at_node a)) (hR (G.at_node a)))
   let C := root_sum 𝔹.toSup_order F (fun _ => 𝔹.top)
   refine ⟨C, fun a => ?_⟩

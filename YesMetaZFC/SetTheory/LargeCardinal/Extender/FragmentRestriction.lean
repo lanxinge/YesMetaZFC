@@ -43,10 +43,10 @@ theoremₛ Eg_piece_d.clip_l (piece : Eg_piece_d ω χ F W B) (sub : M.MemberSub
         M.mem p B ∧ Eg_second_d T p := by
     constructor
     · rintro ⟨n,nw,a,inj,x,xt,tag,hit⟩
-      obtain_dep ⟨z,zp,az⟩ := (kpair_union_l M tag a).mpr (.inl rfl)
+      haveₛ⟨z,zp,az⟩ := (kpair_union_l M tag a).mpr (.inl rfl)
       exact ⟨(piece p).mpr ⟨n,nw,a,inj,x,sub x xt,tag,hit⟩,z,zp,a,az,x,xt,tag⟩
     · rintro ⟨pb,_,_,a,_,x,xt,tag⟩
-      obtain_dep ⟨n,nw,c,inj,y,_,tag',hit⟩ := (piece p).mp pb
+      haveₛ⟨n,nw,c,inj,y,_,tag',hit⟩ := (piece p).mp pb
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
       exact ⟨n,nw,a,inj,x,xt,tag,hit⟩
   constructor
@@ -66,7 +66,7 @@ theoremₛ Eg_piece_d.restrict_l (oa : M.IsOrdinal α) (lx : InnerModel.Ja_value
     delta0 := deltaₛ eg_second_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Eg_second_d T p := readₛ eg_second_sat_l Z.1 ..
-  obtain_dep ⟨R,rx,read⟩ := ja_separation_l Z oa lx bx φ ρ (fun _ => tx)
+  haveₛ⟨R,rx,read⟩ := ja_separation_l Z oa lx bx φ ρ (fun _ => tx)
   exact ⟨R,rx,(piece.clip_l sub).mpr ⟨fun p h => ((read p).mp h).1,
     fun p pb => (read p).trans ((and_iff_right pb).trans (sat p))⟩⟩
 
@@ -76,9 +76,9 @@ theoremₛ Eg_piece_d.bounded_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_
     (piece) :
     ∃ γ H, M.mem γ β ∧ Ra_layer_d A γ H ∧
       ∀ T, (M.mem T W ∨ T = W) → M.MemberSubset T W → ∃ R, M.mem R H ∧ Eg_piece_d ω χ F T R := by
-  obtain_dep ⟨γ,H,gb,_,layer,wh,bh⟩ := ja_layer_pair_l Z lim lx ht wi bi
+  haveₛ⟨γ,H,gb,_,layer,wh,bh⟩ := ja_layer_pair_l Z lim lx ht wi bi
   refine ⟨γ,H,gb,layer,?_⟩
-  obtain_dep ⟨a,oa,lh,_⟩ := layer
+  haveₛ⟨a,oa,lh,_⟩ := layer
   intro T tw sub
   have th := tw.elim (ja_value_trans_l K lh W wh T) (fun eq => eq.symm ▸ wh)
   balance [piece.restrict_l]

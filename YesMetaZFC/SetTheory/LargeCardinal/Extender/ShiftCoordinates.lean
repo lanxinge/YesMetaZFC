@@ -42,12 +42,12 @@ theoremₛ ew_moved_sequence_l (res : M.IsRestrictionOf I s h ζ)
   have zw := donor.inject.1.input_mem_of_pairMember zz
   haveₛ aw := rd_finite_seq_mem_l via [fn0_function_l k (ha.mono_target_l (tw _ zw))]
   have fixed i (iw : M.mem i ω) := donor.natural_l Z hw tw iw (cl.naturals_l Z hw zw i iw)
-  obtain_dep ⟨c,_,ac⟩ := donor.inject.1.2.2 a aw
+  haveₛ⟨c,_,ac⟩ := donor.inject.1.2.2 a aw
   have fc : Fn0_d n ζ' c := by
     transferₛ from ha via donor.delta using [fixed _ nw,zz,ac,fn0_delta_l] reading fn0_sat_l
   have eq : c = b := by
     refine fc.ext_l Z.1 ab.1 fun i ni => ?_
-    obtain_dep ⟨x,_,y,_,ix,xy,iy⟩ := ab.2 i ni
+    haveₛ⟨x,_,y,_,ix,xy,iy⟩ := ab.2 i ni
     refine ⟨y,?_,iy⟩
     have ii := fixed _ (hw.transitive k n nw i ni)
     have image := ((res.2 x y).mp xy).2
@@ -61,14 +61,14 @@ theoremₛ Es_family_d.coordinates_l (tv : M.TransitiveSet V) (wv : M.MemberSubs
     (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I j d ζ S F)
     (seq' : Fseq_space_d I ω ζ' S₀) (fam' : Es_family_d I j₀ δ ζ' S₀ F') :
     ∃ s, Co_inj0_d ζ ζ' s ∧ M.IsRestrictionOf I s h ζ ∧ Ew_push_d ω ζ ζ' F F' π s := by
-  obtain_dep ⟨s,inj,res⟩ := ew_coordinates_l Z tw donor zz
+  haveₛ⟨s,inj,res⟩ := ew_coordinates_l Z tw donor zz
   refine ⟨s,inj,res,?_⟩
   intro n a b T U nw ha ab tu hit
   haveₛ hb := ew_move_inj_l via [k]
   haveₛ moved := ew_moved_sequence_l via [ha.1]
-  obtain_dep ⟨ar,P,tp,ap⟩ := (fam.trace_l Z seq V n nw a ha T
+  haveₛ⟨ar,P,tp,ap⟩ := (fam.trace_l Z seq V n nw a ha T
     (map.inject.1.input_mem_of_pairMember tu)).mp hit
-  obtain_dep ⟨Q,_,uq⟩ := right.inject.1.2.2 U (map.inject.1.output_mem_of_pairMember tu)
+  haveₛ⟨Q,_,uq⟩ := right.inject.1.2.2 U (map.inject.1.output_mem_of_pairMember tu)
   haveₛ pq := comm .. tu tp uq
   haveₛ nn := map.natural_l via [wv _ nw]
   refine ⟨U,(fam'.trace_l Z seq' Y n nw b hb U (map.inject.1.output_mem_of_pairMember tu)).mpr

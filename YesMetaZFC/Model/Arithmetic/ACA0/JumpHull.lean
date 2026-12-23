@@ -35,7 +35,7 @@ theoremₛ generated_intersection_m (stages : ∀ n, ∃ J, Jump.Iter_d X n J) :
 
 theoremₛ strictly_above_m (hF h hx) :
     ∃ J, F J ∧ Rec_d J (bit_l X) ∧ ¬ Rec_d X (bit_l J) := by
-  obtain_dep ⟨J, hj, e⟩ := ((omega_aca_iff_jump_m hF).mp h).2 X hx
+  haveₛ⟨J, hj, e⟩ := ((omega_aca_iff_jump_m hF).mp h).2 X hx
   exact ⟨J, hj, Jump.below_m e, Jump.strict_m e⟩
 
 end YesMetaZFC.Model.Arithmetic.ACA0

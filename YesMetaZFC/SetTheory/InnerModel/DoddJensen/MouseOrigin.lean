@@ -28,8 +28,8 @@ set_predicate Dj_result_d / dj_result_m (b V H s) in M using e :=
 
 theoremₛ Dj_result_d.unique_l (K : M.Models KPi) {b V H s t : M.Domain}
     (h : Dj_result_d b V H s) (g : Dj_result_d b V H t) : s = t := by
-  obtain_dep ⟨d, X, U, F, sx, tx, f, onto, rel, bd, read⟩ := h
-  obtain_dep ⟨e, B, W, G, tb, tr, j, sur, mem, be, read'⟩ := g
+  haveₛ⟨d, X, U, F, sx, tx, f, onto, rel, bd, read⟩ := h
+  haveₛ⟨e, B, W, G, tb, tr, j, sur, mem, be, read'⟩ := g
   obtain ⟨rfl, rfl⟩ := mc_map_unique_l K (show Mc_map_d H X F from ⟨f, onto, rel⟩)
     (show Mc_map_d H B G from ⟨j, sur, mem⟩) tx tr
   obtain rfl := (fn0_function_l (KPi.models_iff_l.mp K).1 f).1.2 b d e bd be
@@ -47,10 +47,10 @@ theoremₛ comp_l {d B W g r} (h : Dj_origin_d k ω b Y V ρ q s)
     (gg : Spred_s1_emb_d I Y V B W g) (bd : Rd_entry_d b d g)
     (qr : Rd_entry_d q r g) (fix : ∀ i, M.mem i ρ → Rd_entry_d i i g) :
     Dj_origin_d k ω d B W ρ r s := by
-  obtain_dep ⟨a, X, U, p, f, code, st, ux, gen, ⟨c, R, e, S, sx, sy, hf⟩, ab, pq, fixed⟩ := h
-  obtain_dep ⟨e', S', l, T, sy', sb, hg⟩ := gg
+  haveₛ⟨a, X, U, p, f, code, st, ux, gen, ⟨c, R, e, S, sx, sy, hf⟩, ab, pq, fixed⟩ := h
+  haveₛ⟨e', S', l, T, sy', sb, hg⟩ := gg
   obtain ⟨rfl, rfl⟩ := spred_unique_l I Z.1 sy sy'
-  obtain_dep ⟨j, hj, read⟩ := spred_s1_comp_l I Z hf hg
+  haveₛ⟨j, hj, read⟩ := spred_s1_comp_l I Z hf hg
   have move {x y z} (xy : Rd_entry_d x y f) (yz : Rd_entry_d y z g) :=
     (read x z).mpr ⟨by chaseₛ, y, xy, yz⟩
   exact ⟨a, X, U, p, j, code, st, ux, gen, ⟨c, R, l, T, sx, sb, hj⟩, move ab bd, move pq qr,
@@ -60,10 +60,10 @@ theoremₛ collapse_l {β L T H} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
     (h) (ob : M.IsOrdinal β) (order : Ra_order_value_d V β Y L)
     (seed : ∀ i, M.mem i T ↔ M.mem i ρ ∨ i = q) (hull : Ra_sw_hull_d k ω V Y L T H) :
     Dj_result_d b V H s := by
-  obtain_dep ⟨a, X, U, p, f, code, st, ux, gen, ⟨c, R, e, S, sx, sy, hf⟩, ab, pq, fix⟩ := h
-  obtain_dep ⟨α, oa, lx⟩ := st.level
-  obtain_dep ⟨δ, od, ly⟩ := dst.level
-  obtain_dep ⟨_, _, _, A, γ, P, D, cut, og, ord, ins, old⟩ := gen
+  haveₛ⟨a, X, U, p, f, code, st, ux, gen, ⟨c, R, e, S, sx, sy, hf⟩, ab, pq, fix⟩ := h
+  haveₛ⟨α, oa, lx⟩ := st.level
+  haveₛ⟨δ, od, ly⟩ := dst.level
+  haveₛ⟨_, _, _, A, γ, P, D, cut, og, ord, ins, old⟩ := gen
   have same : A = U := Z.1.eq_of_same_members _ _ fun x =>
     ((ra_cut_iff_l.mp cut) x).trans ⟨And.right, fun hx => ⟨ux x hx, hx⟩⟩
   subst A
@@ -76,10 +76,10 @@ theoremₛ collapse_l {β L T H} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
       rcases (ins x).mp xd with hi | rfl
       · exact .inl (hf.inject.1.1.2 x x y (fix x hi) xy ▸ hi)
       · exact .inr (hf.inject.1.1.2 _ y _ xy pq)
-  obtain_dep ⟨H', hh, image⟩ := fillₛ old.image_l via [hf]
+  haveₛ⟨H', hh, image⟩ := old.image_l via [hf]
   obtain rfl := hull.unique_l k hh
   have g := hf.s0_l I
-  obtain_dep ⟨C, F, range, iso, inv⟩ := g.range_collapse_l Z sx sy
+  haveₛ⟨C, F, range, iso, inv⟩ := g.range_collapse_l Z sx sy
   have eq : C = H := Z.1.eq_of_same_members _ _ fun y => (range y).trans
     ((exists_congr fun _ => ⟨fun h => ⟨by chaseₛ, h⟩, And.right⟩).trans (image y).symm)
   subst C
@@ -92,10 +92,10 @@ theoremₛ collapse_l {β L T H} (hw : M.IsOmega ω) (dst : Dj_stage_d b Y V)
 
 theoremₛ unique_l (hw dst h) (g : Dj_origin_d k ω b Y V ρ q t) : s = t := by
   have bounds : M.MemberSubset ρ Y ∧ M.mem q Y := by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, ⟨_, _, _, _, _, _, j⟩, _, pq, fix⟩ := h
+    haveₛ⟨_, _, _, _, _, _, _, _, _, ⟨_, _, _, _, _, _, j⟩, _, pq, fix⟩ := h
     exact ⟨fun i hi => by chaseₛ, by chaseₛ⟩
-  obtain_dep ⟨a, oa, ly⟩ := dst.level
-  obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly bounds.1 bounds.2
+  haveₛ⟨a, oa, ly⟩ := dst.level
+  haveₛ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly bounds.1 bounds.2
   exact (h.collapse_l Z hw dst ob order seed hull).unique_l K (g.collapse_l Z hw dst ob order seed hull)
 
 end Dj_origin_d

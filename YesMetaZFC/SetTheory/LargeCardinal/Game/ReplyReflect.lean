@@ -31,12 +31,12 @@ theoremₛ tg_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
   let ε := Definitional.Env.substitute ρ (fun i => [o, l, n, κ, τ, U, D, W, u, w, b, z, r, q, h,
     σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
   let s (i : Fin 7) : Term 22 := .bound (Fin.natAdd 15 i)
-  obtain_dep ⟨subset, v, drop, subtype, root, bound, height⟩ := valid
-  obtain_dep ⟨v', hv, project⟩ := td_project_source_exists_l hX hZF hω model theory
+  haveₛ⟨subset, v, drop, subtype, root, bound, height⟩ := valid
+  haveₛ⟨v', hv, project⟩ := td_project_source_exists_l hX hZF hω model theory
     (l.eval ρ).property (n.eval ρ).property (D.eval ρ).property (u.eval ρ).property
   have eq := project.unique_l I hZF.1 drop.2
   subst v'
-  obtain_dep ⟨A, hA, names⟩ := tn_names_source_l hZF hω hX model theory (l.eval ρ).property (U.eval ρ).property
+  haveₛ⟨A, hA, names⟩ := tn_names_source_l hZF hω hX model theory (l.eval ρ).property (U.eval ρ).property
   let v₀ : (N).Domain := ⟨v, hv⟩
   have sub : Formula.satisfies ε (Formula.subset (.bound 9) (.bound 7)) := by
     transferₛ from subset via hX
@@ -61,7 +61,7 @@ theoremₛ Tg_context_d.reply_l {ω κ K X R η C} (context : Tg_context_d I ω 
       (U.eval ρ).val (D.eval ρ).val (W.eval ρ).val (u.eval ρ).val (w.eval ρ).val (b.eval ρ).val
       (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val ⟨(r.eval ρ).val, (q.eval ρ).val, (h.eval ρ).val⟩) :
     Formula.satisfies ρ (tg_reply_m o l n a τ U D W u w b z r q h σ) := by
-  obtain_dep ⟨c, T, model⟩ := smdl_membership_l I hZF ⟨ω, (context.omega_l source.code)⟩
+  haveₛ⟨c, T, model⟩ := smdl_membership_l I hZF ⟨ω, (context.omega_l source.code)⟩
   exact tg_reply_reflect_l hZF source.omega (context.read_l hZF source).1.transitive model
     (source.rank_theory_l hZF context.member (context.rank_l (ZF.modelsKP hZF) source.transitive source.code) (context.limit_l (ZF.modelsKP hZF) source.transitive source.code) model) nc ρ o l n a τ U D W u w b z r q h σ valid
 
@@ -75,8 +75,8 @@ theoremₛ Tg_context_d.support_reply_l {ω μ K X R η C l n κ τ U D Q u w b 
     Tg_reply_in_d ω l n κ τ U D Q u w b z r q h σ C := by
   have fs := (context.read_l hZF source).1
   have data := reply
-  obtain_dep ⟨_, t, _, ⟨_, _, p, query, _⟩, hr, hq, hh⟩ := data
-  obtain_dep ⟨hw, hn, hl, hτ, hk, _⟩ := query.1
+  haveₛ⟨_, t, _, ⟨_, _, p, query, _⟩, hr, hq, hh⟩ := data
+  haveₛ⟨hw, hn, hl, hτ, hk, _⟩ := query.1
   have member x (hx : M.mem x U) := fs.transitive U hU x hx
   have small x (hx : M.mem x ω) := fs.transitive ω (context.omega_l source.code) x hx
   have hκη := (context.rank_l (ZF.modelsKP hZF) source.transitive source.code).ordinal_height_l hZF source.transitive context.member hκ (member κ hk)

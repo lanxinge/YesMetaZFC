@@ -77,7 +77,7 @@ private theoremₛ variable_sound (isFree : Bool) (values : Fin 3 → Nat)
 private theoremₛ application_sound (symbol : FunctionSymbol) (values)
     (hArgs : Meaning (nodeValue 1 [values 0, values 1, (signature.funcDomain symbol).length, values 2])) :
     Meaning ((applicationRule symbol).head.eval values) := by
-  obtain_dep ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
+  haveₛ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
     (signature.funcDomain symbol) (values 2) (by simp -iota)
   have h := Meaning.term _ _ (SyntaxDecode.application symbol args)
   simpa [termRow, applicationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval,
@@ -92,7 +92,7 @@ private theoremₛ cons_sound (values : Fin 5 → Nat)
     (hTail : Meaning (nodeValue 1 [values 0, values 1, values 2, values 4])) :
     Meaning (consRule.head.eval values) := by
   obtain ⟨head, hHead⟩ := extract_term hHead (ctx (values 0)) (ctx (values 1)) (values 3) (by simp)
-  obtain_dep ⟨tail, hTail⟩ := extract_arguments hTail (ctx (values 0)) (ctx (values 1))
+  haveₛ⟨tail, hTail⟩ := extract_arguments hTail (ctx (values 0)) (ctx (values 1))
     (ctx (values 2)) (values 4) (by simp)
   have h := Meaning.arguments _ _ _ (.cons head tail)
   simpa [argumentRow, consRule, ObjectTermSyntax.node, cons, Expr.eval,
@@ -109,7 +109,7 @@ private theoremₛ constant_sound (tag : Nat) (hTag : tag = 0 ∨ tag = 1) (valu
 private theoremₛ relation_sound (symbol : RelationSymbol) (values)
     (hArgs : Meaning (nodeValue 1 [values 0, values 1, (signature.relDomain symbol).length, values 2])) :
     Meaning ((relationRule symbol).head.eval values) := by
-  obtain_dep ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
+  haveₛ⟨args, hArgs⟩ := extract_arguments hArgs (ctx (values 0)) (ctx (values 1))
     (signature.relDomain symbol) (values 2) (by simp -iota)
   have h := Meaning.formula _ _ (.rel symbol args)
   simpa [formulaRow, SyntaxEncode.formula, relationRule, ObjectTermSyntax.node, rawNode, cons, Expr.eval,
@@ -215,7 +215,7 @@ theoremₛ checked_decode (bound free input) :
   · rintro ⟨formula, rfl⟩
     exact ⟨formula, by simp⟩
   · rintro ⟨formula, h⟩
-    obtain_dep ⟨tree, hTree, hFormula⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨tree, hTree, hFormula⟩ := Option.bind_eq_some_iff.mp h
     refine ⟨formula, ?_⟩
     rw [(fillₛ SyntaxDecode.formula_encode_of_decode via [])]
     balance [treeValue_of_decode]

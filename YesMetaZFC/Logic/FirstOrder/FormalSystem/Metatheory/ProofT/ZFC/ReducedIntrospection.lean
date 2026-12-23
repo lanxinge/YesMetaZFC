@@ -10,7 +10,7 @@ theoremₛ introspection (φ : SetSentence) :
     ⊢ₘ[intrinsic_zfc_theory] (.imp (provable φ) (provable (provable φ))) := by
   apply introspection_of_verification_reflection φ
   intro 𝒩 h𝒩 input hi ht
-  obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi
+  haveₛ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi
   exact ⟨named, hn, hg, by balance [InternalNumeralReflection.verification_reflection]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

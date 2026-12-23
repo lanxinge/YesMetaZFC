@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Collapse.FirstBlockCoherence
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 联合积与逐步扩张的同构保留原前缀名字 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -10,22 +11,22 @@ local_alias "ext" => Internal.extension_l
 
 private theoremₛ curry_prefix_l (hZF : M.Models ZF) {B C D x t}
     (n : Name_d M C x) (n' : Name_d M D x) (c : Curry_d M B C x t) : Curry_d M B D x t := by
-  obtain_dep ⟨S,hx,supp⟩ := n
-  obtain_dep ⟨H,hH,ht⟩ := c
+  haveₛ⟨S,hx,supp⟩ := n
+  haveₛ⟨H,hH,ht⟩ := c
   letₛ S' := ⟪a ∈ S | Name_d(D, a)⟫ with keep
   letₛ J := ⟪H ↾ S'⟫ using (kp_pair_l (ZF.modelsKP hZF)) with cut
   refine ⟨J,⟨cut.1,?_⟩,(cut.2 x t).mpr ⟨(keep x).mpr ⟨hx,n'⟩,ht⟩⟩
   intro a b ab
-  obtain_dep ⟨ha,ab'⟩ := (cut.2 a b).mp ab
-  obtain_dep ⟨haS,haD⟩ := (keep a).mp ha
-  obtain_dep ⟨deps,read⟩ := hH.2 a b ab'
+  haveₛ⟨ha,ab'⟩ := (cut.2 a b).mp ab
+  haveₛ⟨haS,haD⟩ := (keep a).mp ha
+  haveₛ⟨deps,read⟩ := hH.2 a b ab'
   have kept {u c} (uc : Entry_d M u c a) : M.mem u S' :=
     (keep u).mpr ⟨(supp_entry_l M supp haS uc).1,(name_entry_l M haD uc).1⟩
   refine ⟨fun u p up => ?_,fun v => ?_⟩
-  · obtain_dep ⟨w,uw⟩ := deps u p up
+  · haveₛ⟨w,uw⟩ := deps u p up
     exact ⟨w,(cut.2 u w).mpr ⟨kept up,uw⟩⟩
   · exact ⟨fun hv => by
-      obtain_dep ⟨u,c,w,p,s,k,uc,hc,cp,uw,hk,vk⟩ := (read v).mp hv
+      haveₛ⟨u,c,w,p,s,k,uc,hc,cp,uw,hk,vk⟩ := (read v).mp hv
       exact_pack ⟨u,c,w,p,s,k,uc,(name_entry_l M haD uc).2,cp,(cut.2 u w).mpr ⟨kept uc,uw⟩,hk,vk⟩,
      fun ⟨u,c,w,p,s,k,uc,_,cp,uw,hk,vk⟩ =>
       (read v).mpr ⟨u,c,w,p,s,k,uc,(supp_entry_l M supp haS uc).2,cp,((cut.2 u w).mp uw).2,hk,vk⟩⟩
@@ -68,32 +69,32 @@ theoremₛ Prod_d.step_prefix_l (hZF) {ω η W Q T b P R J U}
   have heights' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (j η) (j ω) (j W) :=
     image_function_l j ji jf heights
   haveₛ p' := product.ground_image_l via []
-  obtain_dep ⟨gF,D₀,F₀,edge₀,lab₀,f,fm,fi,fo,fg,fv⟩ :=
+  haveₛ⟨gF,D₀,F₀,edge₀,lab₀,f,fm,fi,fo,fg,fv⟩ :=
     joint.extension_values_l hZF O (product.order_l hZF) OJ top hg hb j checks (fun _ _ _ _ => Iff.rfl) (p'.order_l ZE) k
   refine_pack ⟨gF,f,fm,fi,fo,fg,?_⟩
   intro m C S D V hm stage short OD
   let H := fun p => M.mem p D ∧ F p
   let L := fun p => E.mem p (j C) ∧ K p
   haveₛ stage' := stage.ground_image_l via []
-  obtain_dep ⟨lk,v,vi,_,vv,_⟩ := stage'.extension_l ZE p' omega ((image_member_l j ji jf).mpr hm) heights' k
-  obtain_dep ⟨_,a,ai,_,av⟩ := fillₛ joint.prefix_extension_l via [(hg.proper b hb).1]
+  haveₛ⟨lk,v,vi,_,vv,_⟩ := stage'.extension_l ZE p' omega ((image_member_l j ji jf).mpr hm) heights' k
+  haveₛ⟨_,a,ai,_,av⟩ := joint.prefix_extension_l via [(hg.proper b hb).1]
   have subC {p} (hp : M.mem p C) : M.mem p P := ((stage.product_read_l hZF product hm).1 p).mp hp |>.1
   have subD {p} (hp : M.mem p D) : M.mem p J := by
-    obtain_dep ⟨q,hq,s,hs,pair⟩ := (short.pair p).mp hp
+    haveₛ⟨q,hq,s,hs,pair⟩ := (short.pair p).mp hp
     exact (joint.pair p).mpr ⟨q,hq,s,subC hs,pair⟩
   have same : Prod_generic_d hZF D j L = H := funext fun p => propext
     ⟨fun ⟨hp,q,s,qs,hq,_,ks⟩ => ⟨hp,subD hp,q,s,qs,hq,ks⟩,
      fun ⟨hp,_,q,s,qs,hq,ks⟩ => ⟨hp,q,s,qs,hq,(image_member_l j ji jf).mpr (short.components_l hZF hp qs).2,ks⟩⟩
-  obtain_dep ⟨_,D₁,F₁,edge₁,lab₁,e,em,ei,eo,eg,ev⟩ :=
+  haveₛ⟨_,D₁,F₁,edge₁,lab₁,e,em,ei,eo,eg,ev⟩ :=
     same ▸ short.extension_values_l hZF O (stage.order_l hZF) OD top hg hb j checks (fun _ _ _ _ => Iff.rfl) (stage'.order_l ZE) lk
   have restriction p q : Entry_d M p q F₁ ↔ M.mem p D ∧ Entry_d M p q F₀ := by
     rw [edge₁,edge₀]
     exact ⟨fun ⟨hp,h⟩ => ⟨hp,subD hp,h⟩,fun ⟨hp,_,h⟩ => ⟨hp,h⟩⟩
   have commute x : v (e x) = f (a x) := by
-    obtain_dep ⟨τ,nt,tv⟩ := value_name_l x
+    haveₛ⟨τ,nt,tv⟩ := value_name_l x
     obtain ⟨σ,ns⟩ := nmap_exists_l M hZF F₀ τ
     have n₁ := (nmap_restriction_l hZF restriction nt).mp ns
-    obtain_dep ⟨d,u,cu,du,ue⟩ := ev x τ σ tv n₁
+    haveₛ⟨d,u,cu,du,ue⟩ := ev x τ σ tv n₁
     haveₛ nσ := nmap_name_l via [n₁]
     haveₛ nσ' := nmap_name_l via [ns]
     have left : Curry_val_d M hZF Q T Q D₀ g (j P) (j R) K σ (v (e x)) :=
@@ -106,7 +107,7 @@ theoremₛ Prod_d.step_prefix_l (hZF) {ω η W Q T b P R J U}
       (x : Name_quot_l N B₀ R₀ z₀ U₀) (y : Name_quot_l N B₁ R₁ z₁ U₁) :
       (∃ τ, Qval_d N B₀ R₀ z₀ U₀ τ x ∧ Qval_d N B₁ R₁ z₁ U₁ τ y) ↔ map x = y :=
     ⟨fun ⟨τ,hτ,hy⟩ => qval_unique_l (lift x τ hτ) hy, fun eq => by
-      obtain_dep ⟨τ,_,hτ⟩ := value_name_l x; exact ⟨τ,hτ,eq ▸ lift x τ hτ⟩⟩
+      haveₛ⟨τ,_,hτ⟩ := value_name_l x; exact ⟨τ,hτ,eq ▸ lift x τ hτ⟩⟩
   exact (qval_eq a av x y).trans ((fi.eq_iff.symm.trans (by rw [commute])).trans (qval_eq v vv (e x) (f y)).symm)
 
 end YesMetaZFC.Model.Forcing.Internal

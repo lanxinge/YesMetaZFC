@@ -16,7 +16,7 @@ theoremₛ Wc_graph_d.member_l {X R F B a b x y} (h : Wc_graph_d X R F)
     (hf : Fn0_d X B F) (inj : ∀ a b y, Rd_entry_d a y F → Rd_entry_d b y F → a = b)
     (ha : Rd_entry_d a x F) (hb : Rd_entry_d b y F) : Rd_entry_d a b R ↔ M.mem x y := by
   refine ⟨fun hab => ((h.2 b y hb).2.2 x).mpr ⟨a, (hf.bound_l ha).1, hab, ha⟩, fun hxy => ?_⟩
-  obtain_dep ⟨z, _, hzb, hz⟩ := ((h.2 b y hb).2.2 x).mp hxy
+  haveₛ⟨z, _, hzb, hz⟩ := ((h.2 b y hb).2.2 x).mp hxy
   balance [inj]
 
 theoremₛ wc_value_injective_l (kp : M.Models KP) (sep : Sep_schema_d M) {X R a b y}
@@ -37,12 +37,12 @@ theoremₛ wc_value_injective_l (kp : M.Models KP) (sep : Sep_schema_d M) {X R a
   constructor
   · intro hza
     obtainₛ v from wc_value_exists_l kp sep hw hz
-    obtain_dep ⟨w, hw, hwb, hwv⟩ := (wc_value_equation_l kp.1 sep hw g v).mp
+    haveₛ⟨w, hw, hwb, hwv⟩ := (wc_value_equation_l kp.1 sep hw g v).mp
       ((wc_value_equation_l kp.1 sep hw h v).mpr ⟨z, hz, hza, hv⟩)
     exact ((sat z).mp (ih z hz hza) w v hw hv hwv).symm ▸ hwb
   · intro hzb
     obtainₛ v from wc_value_exists_l kp sep hw hz
-    obtain_dep ⟨w, hw, hwa, hwv⟩ := (wc_value_equation_l kp.1 sep hw h v).mp
+    haveₛ⟨w, hw, hwa, hwv⟩ := (wc_value_equation_l kp.1 sep hw h v).mp
       ((wc_value_equation_l kp.1 sep hw g v).mpr ⟨z, hz, hzb, hv⟩)
     balance [sat]
 
@@ -50,14 +50,14 @@ theoremₛ wc_iso_l (kp sep) .. (hw he) :
     ∃ B F, M.TransitiveSet B ∧ Wc_graph_d X R F ∧
       M.IsSetBijectionFromTo (kp_pair_l kp) F X B ∧
       ∀ a b x y, Rd_entry_d a x F → Rd_entry_d b y F → (Rd_entry_d a b R ↔ M.mem x y) := by
-  obtain_dep ⟨B, F, hf, hg, range, ht⟩ := wc_collapse_l kp sep hw
+  haveₛ⟨B, F, hf, hg, range, ht⟩ := wc_collapse_l kp sep hw
   have inj a b y (ha : Rd_entry_d a y F) (hb : Rd_entry_d b y F) :=
     wc_value_injective_l kp sep hw he (hf.bound_l ha).1 (hf.bound_l hb).1 ⟨F, hg, ha⟩ ⟨F, hg, hb⟩
   refine_pack ⟨B, F, ht, hg, ⟨⟨fn0_function_l kp hf, inj⟩,
     fun y hy => ((range y).mp hy).imp fun a ha => ⟨(hf.bound_l ha).1, ha⟩⟩, ?_⟩
   intro a b x y ha hb
   refine ⟨fun hab => ((hg.2 b y hb).2.2 x).mpr ⟨a, (hf.bound_l ha).1, hab, ha⟩, fun hxy => ?_⟩
-  obtain_dep ⟨z, _, hzb, hz⟩ := ((hg.2 b y hb).2.2 x).mp hxy
+  haveₛ⟨z, _, hzb, hz⟩ := ((hg.2 b y hb).2.2 x).mp hxy
   balance [inj]
 
 end YesMetaZFC.SetTheory

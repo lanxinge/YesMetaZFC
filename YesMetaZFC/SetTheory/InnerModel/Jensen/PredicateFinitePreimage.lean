@@ -27,9 +27,9 @@ theoremₛ Spred_s0map_d.finite_preimage_l (hw : M.IsOmega ω)
     refine ⟨⟨fn.1,fn.2.1,?_⟩,fun x y z xz yz =>
       f.inject.2 x y z ((r.2 x z).mp xz).2 ((r.2 y z).mp yz).2⟩
     intro x xf
-    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xf
+    haveₛ⟨y,_,xy⟩ := fn.2.2 x xf
     exact ⟨y,(f.mem_l k sx sy ((r.2 x y).mp xy).2 fg).mp xf,xy⟩
-  obtain_dep ⟨n,nw,_,small⟩ := fin
+  haveₛ⟨n,nw,_,small⟩ := fin
   have bound : Finite_d I ω F := ⟨n,nw,ZF.exists_compositionInjection Z I inj small⟩
   exact ⟨bound,(f.finite_image_l Z hw sx sy tx ty cl nt fg bound).2⟩
 

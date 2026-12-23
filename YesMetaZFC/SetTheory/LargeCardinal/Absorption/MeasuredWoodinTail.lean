@@ -20,14 +20,14 @@ theoremₛ nm_woodin_tail_l {ω A κ} (hw : M.IsOmega ω)
   case unique => exact fun i _ j l ij il => Structure.SuccessorOf.eq Z.1 ij il
   case bound =>
     intro i j hi ij
-    obtain_dep ⟨l,ls,hl⟩ := hw.1.2 i hi
+    haveₛ⟨l,ls,hl⟩ := hw.1.2 i hi
     exact ls.eq Z.1 ij ▸ hl
-  obtain_dep ⟨F,fF,rf⟩ := ZF.exists_compositionFunction Z I fs fn
+  haveₛ⟨F,fF,rf⟩ := ZF.exists_compositionFunction Z I fs fn
   have wc i x (ix : Rd_entry_d i x F) : Woodin_d I x := by
     balance [seq.woodin] via [(rf i x).mp ix]
   have inc i j x y (ij : M.mem i j) (ix : Rd_entry_d i x F) (jy : Rd_entry_d j y F) : M.mem x y := by
-    obtain_dep ⟨ih,k,ik,kx⟩ := (rf i x).mp ix
-    obtain_dep ⟨jh,l,jl,ly⟩ := (rf j y).mp jy
+    haveₛ⟨ih,k,ik,kx⟩ := (rf i x).mp ix
+    haveₛ⟨jh,l,jl,ly⟩ := (rf j y).mp jy
     have sk := ((read i k).mp ik).2
     have sl := ((read j l).mp jl).2
     chaseₛ as kh : M.mem k ω
@@ -37,15 +37,15 @@ theoremₛ nm_woodin_tail_l {ω A κ} (hw : M.IsOmega ω)
         (fun h => (hw.members_areOrdinals kp j jh).transitive i ij z h)
         (fun h => (Z.1.eq_of_same_members z i h).symm ▸ ij)) sl.predecessor_mem
     balance [seq.increasing]
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   chaseₛ [fs] at o as ⟨n,hn,on⟩
   have sc := ((read o n).mp on).2
-  obtain_dep ⟨α,K,V,oα,nK,_,αK,_,_,_,_⟩ := seq.successor_l I Z hw ho sc
+  haveₛ⟨α,K,V,oα,nK,_,αK,_,_,_,_⟩ := seq.successor_l I Z hw ho sc
   have wdα := seq.woodin o α oα
-  obtain_dep ⟨ω₀,V₀,hw₀,wα,_,_,rα,_⟩ := id wdα
-  obtain_dep ⟨ω₁,_,hw₁,wK,_,strong,_,_⟩ := seq.woodin n K nK
-  obtain_dep rfl := (hw₀.eq_l Z.1 hw).symm
-  obtain_dep rfl := (hw₁.eq_l Z.1 hw).symm
+  haveₛ⟨ω₀,V₀,hw₀,wα,_,_,rα,_⟩ := id wdα
+  haveₛ⟨ω₁,_,hw₁,wK,_,strong,_,_⟩ := seq.woodin n K nK
+  obtain rfl := (hw₀.eq_l Z.1 hw).symm
+  obtain rfl := (hw₁.eq_l Z.1 hw).symm
   exact_pack ⟨F,o,K,α,V₀,⟨fF.1,fF.2.1,wc,inc⟩,fF,empty,(rf o K).mpr ⟨ho,n,on,nK⟩,
     ⟨strong.1,wK⟩,wdα,rα,ZF.v_ordinal_mem_l I Z rα wα,αK⟩
 

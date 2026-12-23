@@ -36,8 +36,8 @@ theoremₛ decode_spec (depth : Nat) (input : Tree) :
     exact ⟨by simp only [Formula.FreeClosed] , rfl⟩
   | 2 | 3 | 11 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     obtain ⟨hl, rfl⟩ := term_decode_spec hx
     obtain ⟨hr, rfl⟩ := term_decode_spec hy
@@ -46,14 +46,14 @@ theoremₛ decode_spec (depth : Nat) (input : Tree) :
     · rfl
   | 4 | 9 | 10 =>
     rcases xs with _ | ⟨p, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     obtain ⟨hc, rfl⟩ := decode_spec _ p x hx
     balance via []
   | 5 | 6 | 7 | 8 =>
     rcases xs with _ | ⟨l, _ | ⟨r, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨y, hy, e⟩ := Option.bind_eq_some_iff.mp h
     cases e
     obtain ⟨hl, rfl⟩ := decode_spec depth l x hx
     obtain ⟨hr, rfl⟩ := decode_spec depth r y hy

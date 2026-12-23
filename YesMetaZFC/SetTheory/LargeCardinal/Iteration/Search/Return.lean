@@ -37,11 +37,11 @@ theoremₛ itb_search_l :
     ∃ A p h t, M.mem A N ∧ It_rows_d J O G A p h t ∧
       ∀ {Y P Q L H}, M.TransitiveSet Y → M.mem Y N → M.mem P N → M.mem Q N → M.mem L N → M.mem H N →
         ∃ W, M.mem W N ∧ ∀ i, M.mem i W ↔ ∃ B, Itb_match_d α T J O G A Y P Q L H B ∧ M.mem i B := by
-  obtain_dep ⟨A,p,h,t,E,R,an,pn,en,rn,rows,tab⟩ := itb_local_l k tr ne l jn on gn
+  haveₛ⟨A,p,h,t,E,R,an,pn,en,rn,rows,tab⟩ := itb_local_l k tr ne l jn on gn
   have proj := rows.tags.projection.mono_target_l diag.sub
   refine ⟨A,p,h,t,an,rows,?_⟩
   intro Y P Q L H ty yn pa qn ln hn
-  obtain_dep ⟨W,wn,read⟩ := itb_branches_l k tr ne l solve diag.tree proj ty
+  haveₛ⟨W,wn,read⟩ := itb_branches_l k tr ne l solve diag.tree proj ty
     al tn an pn en rn yn pa qn ln hn
   exact ⟨W,wn,fun i => (read i).trans (exists_congr fun B => and_congr
     ⟨Itb_answer_d.match_l k rows tab diag ty,Itb_match_d.answer_l k rows tab⟩ Iff.rfl)⟩
@@ -50,9 +50,9 @@ theoremₛ Itb_match_d.return_l (tags : It_tag_d J O A p t) (ty : M.TransitiveSe
     (yn : M.mem Y N) (pa : M.mem P N) (qn : M.mem Q N) (ln : M.mem L N) (hn : M.mem H N)
     (ans : Itb_match_d α T J O G A Y P Q L H B)
     (only : ∀ B', Itb_match_d α T J O G A Y P Q L H B' → B' = B) : M.mem B N := by
-  obtain_dep ⟨A',_,_,_,_,rows,all⟩ := fillₛ itb_search_l via []
+  haveₛ⟨A',_,_,_,_,rows,all⟩ := itb_search_l via []
   obtain rfl := k.1.eq_of_same_members A A' fun x => (tags.nodes x).trans (rows.tags.nodes x).symm
-  obtain_dep ⟨W,wn,read⟩ := all ty yn pa qn ln hn
+  haveₛ⟨W,wn,read⟩ := all ty yn pa qn ln hn
   have eq := k.1.eq_of_same_members W B fun i => (read i).trans
     ⟨fun h => h.elim fun C t => only C t.1 ▸ t.2,fun ib => ⟨B,ans,ib⟩⟩
   exact eq ▸ wn

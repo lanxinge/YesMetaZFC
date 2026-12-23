@@ -11,6 +11,7 @@ import YesMetaZFC.SetTheory.Descriptive.Topology.Topology
 import YesMetaZFC.Model.Forcing.Boolean.DenseMap
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 坍缩名字的内部判值反链
 
@@ -39,9 +40,9 @@ theoremₛ old_value_antichain_l (name : Fn_name_d M B R z a T w f)
     ∃ A, Ac_decide_d B R z b f p X i A := by
   letₛ E := ⟪q ∈ B | ∃ x ∈ X, Old_value_d(B, R, z, b, f, q, i, x)⟫
   haveₛ dense := old_value_dense_l via [hZF]
-  obtain_dep ⟨A, antichain, bound, maximal⟩ := antichain_dense_l hZFC O hp.1 (D := E) (by
+  haveₛ⟨A, antichain, bound, maximal⟩ := antichain_dense_l hZFC O hp.1 (D := E) (by
     intro q hq
-    obtain_dep ⟨r, hr, value⟩ := dense q (below_trans_l O ha.1 hq hp)
+    haveₛ⟨r, hr, value⟩ := dense q (below_trans_l O ha.1 hq hp)
     balance [hr.1])
   exact ⟨A, antichain, (fun q hq => ⟨(bound q hq).2, ((hE q).mp (bound q hq).1).2⟩), maximal⟩
 
@@ -54,7 +55,7 @@ theoremₛ old_value_antichains_l (name hb ha hT hw)
   let φ : BinarySchema 7 := {
     code := closedₛ set! (A i B R z b f p X) ⟪⌜ac_decide_m⌝ₚ(B, R, z, b, f, p, X, i, A)⟫ }
   have sat i A : φ.denote ρ i A ↔ Ac_decide_d B R z b f p X i A := readₛ ac_decide_sat_l hZFC.1 ..
-  obtain_dep ⟨H, fn, values⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := P) (fun i hi => by
+  haveₛ⟨H, fn, values⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := P) (fun i hi => by
     obtainₛ A from fillₛ old_value_antichain_l via [hp, hi]
     exact ⟨A, (power A).mpr (fun q hq => (hA.1.1 q hq).1), (sat i A).mpr hA⟩)
   exact ⟨P, H, power, fn, fun i A ia => (sat i A).mp (values i A ia)⟩
@@ -85,7 +86,7 @@ theoremₛ Ac_decide_d.label_l {p i A} (row : Ac_decide_d B R z b f p X i A)
       let hq' := below_trans_l O ha.1 (row.2.1 q hq).1 hp
       old_value_unique_l O hZF name ha.1 hb hq' (below_trans_l O hb hq' ha) hx.2 hy.2
   refine ⟨F, fn, graph, fun q x hq value => ?_⟩
-  obtain_dep ⟨r, hr, s, hs, sr⟩ := row.2.2 q hq
+  haveₛ⟨r, hr, s, hs, sr⟩ := row.2.2 q hq
   chaseₛ [fn] at r as ⟨y, hy, ry⟩
   have sr' : Below_d M B R z s r := ⟨hs.1, hs.2.1, sr⟩
   have sa := below_trans_l O ha.1 (below_trans_l O hp.1 hs hq) hp
@@ -121,7 +122,7 @@ theoremₛ onto_antichains_bound_l {ω μ p P H} (hω : M.IsOmega ω) (hμ : M.I
   have bound : M.CardinalLessOrEqual I X W := ZFC.cover_bound_l I hZFC φ ρ source product (by
     intro i hi Y member
     chaseₛ [rows] at i as ⟨A, _, ia⟩
-    obtain_dep ⟨F, fn, graph, cover⟩ := (decide i A ia).label_l hZF O name.1 hb ha hp
+    haveₛ⟨F, fn, graph, cover⟩ := (decide i A ia).label_l hZF O name.1 hb ha hp
     have typed : M.IsSetFunctionFromTo I F A Y := ⟨fn.1, fn.2.1, fun q hq => by
       chaseₛ [fn] at q as ⟨x, hx, qx⟩
       exact ⟨x, (member x).mpr ⟨hx, (sat i x).mpr ⟨q, ((decide i A ia).2.1 q hq).1, ((graph q x).mp qx).2.2⟩⟩, qx⟩⟩
@@ -132,7 +133,7 @@ theoremₛ onto_antichains_bound_l {ω μ p P H} (hω : M.IsOmega ω) (hμ : M.I
     obtainₛ k from sizes i A ia
     balance [ZF.exists_compositionInjection]) (by
     intro x hx
-    obtain_dep ⟨q, hq, i, hi, value⟩ := onto_old_dense_l O hZF name hb ha hT hw hx p hp
+    haveₛ⟨q, hq, i, hi, value⟩ := onto_old_dense_l O hZF name hb ha hT hw hx p hp
     balance via [])
   letₛ id := ⟪idₛ(μ)⟫ using I
   obtainₛ j from ZF.infinite_product_l I hZF hω hμ ⟨id, hid.1⟩ ⟨id, hid.1⟩ product
@@ -143,7 +144,7 @@ theoremₛ onto_antichain_unbounded_l .. (hω hμ)
     (name : Onto_name_d B R z a T w f) (hb ha hT hw hp source) (large : ¬ M.CardinalLessOrEqual I X μ) :
     ∃ A, Antichain_d M B R z A ∧ (∀ q, M.mem q A → Below_d M B R z q p) ∧ ¬ M.CardinalLessOrEqual I A μ := by
   classical
-  obtain_dep ⟨P,H,_,rows,decide⟩ := fillₛ old_value_antichains_l via [name.1, hp]
+  haveₛ⟨P,H,_,rows,decide⟩ := old_value_antichains_l via [name.1, hp]
   exact Classical.byContradiction fun no => large (by
     refine_balance [onto_antichains_bound_l]
     exact fun i A ia => Classical.byContradiction fun largeA =>
@@ -187,7 +188,7 @@ theoremₛ collapse_antichain_l {B R z a b T w f ω κ p} (O : Cond_order_d M B 
   classical
   have trans {X Y Z : M.Domain} (xy : M.CardinalLessOrEqual I X Y) (yz : M.CardinalLessOrEqual I Y Z) :
       M.CardinalLessOrEqual I X Z := by
-    obtain_dep ⟨F, fn⟩ := xy
+    haveₛ⟨F, fn⟩ := xy
     balance [ZF.exists_compositionInjection hZF] via [yz]
   have small {A} (hA : Antichain_d M B R z A) : M.CardinalLessOrEqual I A κ :=
     trans (ZF.exists_inclusionInjection hZF I (fun q hq => (hA.1 q hq).1)) size
@@ -195,17 +196,17 @@ theoremₛ collapse_antichain_l {B R z a b T w f ω κ p} (O : Cond_order_d M B 
       (large : M.CardinalLessOrEqual I κ A) :
       ∃ A F, Antichain_d M B R z A ∧ (∀ q, M.mem q A → Below_d M B R z q p) ∧ M.IsSetBijectionFromTo I F κ A := by
     balance via [ZF.equinumerous_of_cardinalLessOrEqual hZF I large (small anti)]
-  obtain_dep ⟨P, H, power, rows, decide⟩ := fillₛ old_value_antichains_l via [name.1, hp]
+  haveₛ⟨P, H, power, rows, decide⟩ := old_value_antichains_l via [name.1, hp]
   by_cases big : ∃ i A, Entry_d M i A H ∧ M.CardinalLessOrEqual I κ A
-  · obtain_dep ⟨i, A, ia, large⟩ := big
+  · haveₛ⟨i, A, ia, large⟩ := big
     exact finish (decide i A ia).1 (fun q hq => ((decide i A ia).2.1 q hq).1) large
   have noBig i A (ia : Entry_d M i A H) : ¬ M.CardinalLessOrEqual I κ A := fun large => big ⟨i, A, ia, large⟩
   letₛ id := ⟪idₛ(ω)⟫ using I
   have infω : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I hZF hω, id, hid.1⟩
-  obtain_dep ⟨S, antiS, belowS, uncountable⟩ := onto_antichain_unbounded_l hZF O hZFC hω infω name hb ha hT hw hp
+  haveₛ⟨S, antiS, belowS, uncountable⟩ := onto_antichain_unbounded_l hZF O hZFC hω infω name hb ha hT hw hp
     ⟨id, hid.1⟩ (ZF.cardinal_not_le_member_l I hZF hκ.1 hκ.2)
   have ωκ := ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive ω hκ.2)
-  obtain_dep ⟨E, enumeration⟩ := (ZF.bounded_compare_l I hZF hκ.1.1 ωκ (small antiS)).resolve_right uncountable
+  haveₛ⟨E, enumeration⟩ := (ZF.bounded_compare_l I hZF hκ.1.1 ωκ (small antiS)).resolve_right uncountable
   -- 在互不相容的锥内分别放大各行，所有选择由一个内部函数图统一。
   let ρ : Env M 5 := ⟨fun i => [B, R, z, E, H].get i, fun _ => b⟩
   let φ : BinarySchema 5 := {
@@ -213,13 +214,13 @@ theoremₛ collapse_antichain_l {B R z a b T w f ω κ p} (O : Cond_order_d M B 
   have sat i C : φ.denote ρ i C ↔ ∃ q A, Entry_d M i q E ∧ Entry_d M i A H ∧
       Antichain_d M B R z C ∧ (∀ r, M.mem r C → Below_d M B R z r q) ∧ M.CardinalLessOrEqual I A C :=
     readₛ block_choice_sat_l hZFC hZFC.1 ..
-  obtain_dep ⟨G, blocks, block⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := P) (by
+  haveₛ⟨G, blocks, block⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := P) (by
     intro i hi
     chaseₛ [enumeration] at i as ⟨q, hq, iq⟩
     chaseₛ [rows] at i as ⟨A, _, ia⟩
-    obtain_dep ⟨μ, μκ, inf, am⟩ := ZF.small_infinite_bound_l I hZF hκ (small (decide i A ia).1) (noBig i A ia)
+    haveₛ⟨μ, μκ, inf, am⟩ := ZF.small_infinite_bound_l I hZF hκ (small (decide i A ia).1) (noBig i A ia)
     have qa := below_trans_l O ha.1 (belowS q hq) hp
-    obtain_dep ⟨C, antiC, belowC, largeC⟩ := onto_antichain_unbounded_l hZF O hZFC hω inf name hb ha hT hw qa
+    haveₛ⟨C, antiC, belowC, largeC⟩ := onto_antichain_unbounded_l hZF O hZFC hω inf name hb ha hT hw qa
       inf.2 (ZF.cardinal_not_le_member_l I hZF hκ.1 μκ)
     have μκ' := ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive μ μκ)
     have mc := (ZF.bounded_compare_l I hZF hκ.1.1 μκ' (small antiC)).resolve_right largeC
@@ -231,33 +232,33 @@ theoremₛ collapse_antichain_l {B R z a b T w f ω κ p} (O : Cond_order_d M B 
      fun ⟨i, C, ic, qC⟩ => ⟨C, (hU C).mpr ⟨i, ic⟩, qC⟩⟩
   have anti : Antichain_d M B R z A := by
     refine ⟨fun q hq => ?_, fun q r hq hr compat => ?_⟩
-    · obtain_dep ⟨i, C, ic, qc⟩ := (member q).mp hq
-      obtain_dep ⟨_, _, _, _, anti, _, _⟩ := block i C ic
+    · haveₛ⟨i, C, ic, qc⟩ := (member q).mp hq
+      haveₛ⟨_, _, _, _, anti, _, _⟩ := block i C ic
       balance [anti.1]
-    · obtain_dep ⟨i, C, ic, qc⟩ := (member q).mp hq
-      obtain_dep ⟨j, D, jd, rd⟩ := (member r).mp hr
-      obtain_dep ⟨s, _, is, _, antiC, cs, _⟩ := block i C ic
-      obtain_dep ⟨t, _, jt, _, antiD, dt, _⟩ := block j D jd
+    · haveₛ⟨i, C, ic, qc⟩ := (member q).mp hq
+      haveₛ⟨j, D, jd, rd⟩ := (member r).mp hr
+      haveₛ⟨s, _, is, _, antiC, cs, _⟩ := block i C ic
+      haveₛ⟨t, _, jt, _, antiD, dt, _⟩ := block j D jd
       have hs := enumeration.1.output_mem_of_pairMember is
       have ht := enumeration.1.output_mem_of_pairMember jt
-      obtain_dep ⟨v, vq, vr⟩ := compat
+      haveₛ⟨v, vq, vr⟩ := compat
       have st := antiS.2 s t hs ht ⟨v, below_trans_l O (antiS.1 s hs).1 vq (cs q qc),
         O.trans v r t vq.1 (antiD.1 r rd).1 (antiS.1 t ht).1 vr (dt r rd).2.2⟩
       cases enumeration.2 i j s is (st.symm ▸ jt)
       cases blocks.1.2 i C D ic jd
       exact antiC.2 q r qc rd ⟨v, vq, vr⟩
   have below q (hq : M.mem q A) : Below_d M B R z q p := by
-    obtain_dep ⟨i, C, ic, qc⟩ := (member q).mp hq
-    obtain_dep ⟨s, _, is, _, _, cs, _⟩ := block i C ic
+    haveₛ⟨i, C, ic, qc⟩ := (member q).mp hq
+    haveₛ⟨s, _, is, _, _, cs, _⟩ := block i C ic
     balance [below_trans_l, cs, belowS, enumeration.1.output_mem_of_pairMember, hp.1]
   apply finish anti below
   refine Classical.byContradiction fun smallA => ?_
-  obtain_dep ⟨μ, μκ, inf, am⟩ := ZF.small_infinite_bound_l I hZF hκ (small anti) smallA
+  haveₛ⟨μ, μκ, inf, am⟩ := ZF.small_infinite_bound_l I hZF hκ (small anti) smallA
   apply ZF.cardinal_not_le_member_l I hZF hκ.1 μκ
   refine_balance [onto_antichains_bound_l hZF, inf.2]
   intro i D id
   chaseₛ [blocks, (rows.input_mem_of_pairMember id)] at i as ⟨C, _, ic⟩
-  obtain_dep ⟨_, D', _, id', _, _, dc⟩ := block i C ic
+  haveₛ⟨_, D', _, id', _, _, dc⟩ := block i C ic
   cases rows.1.2 i D' D id' id
   exact trans dc (trans (ZF.exists_inclusionInjection hZF I (fun q qc => (member q).mpr ⟨i, C, ic, qc⟩)) am)
 
@@ -267,11 +268,11 @@ theoremₛ collapse_dense_antichain_l {B R z a b T w f ω κ p D} (O hω hκ siz
       Antichain_d M B R z C ∧ (∀ c, M.mem c C → M.mem c D ∧ Below_d M B R z c p) ∧
       (∀ q, Below_d M B R z q p → ∃ c, M.mem c C ∧ Cmp_d M B R z q c) ∧
       M.IsSetBijectionFromTo I F κ C := by
-  obtain_dep ⟨A, J, anti, below, bij⟩ := fillₛ collapse_antichain_l via [hp]
-  obtain_dep ⟨C, G, antiC, bound, maximal, inj, _⟩ := fillₛ antichain_refine_l via [hp.1]
+  haveₛ⟨A, J, anti, below, bij⟩ := collapse_antichain_l via [hp]
+  haveₛ⟨C, G, antiC, bound, maximal, inj, _⟩ := antichain_refine_l via [hp.1]
   have lower := ZF.exists_compositionInjection hZF I bij.1 inj
   letₛ K := ⟪C ↪ B⟫ using I via (fun c hc => (antiC.1 c hc).1) with inc
-  obtain_dep ⟨L, lim⟩ := size
+  haveₛ⟨L, lim⟩ := size
   have upper := ZF.exists_compositionInjection hZF I inc lim
   balance via [ZF.equinumerous_of_cardinalLessOrEqual hZF I lower upper]
 
@@ -307,14 +308,14 @@ theoremₛ kr_step_l (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ
   letₛ D := ⟪c ∈ B | Kr_decide_d(B, R, z, b, f, E, n, c)⟫
   have dense : Dense_d M B R z (fun c => M.mem c D) p := by
     intro q hq
-    obtain_dep ⟨r, hr, α, hα, value⟩ := old_value_dense_l O hZF name.1 hb ha hT hw hn q (below_trans_l O ha.1 hq hp)
+    haveₛ⟨r, hr, α, hα, value⟩ := old_value_dense_l O hZF name.1 hb ha hT hw hn q (below_trans_l O ha.1 hq hp)
     chaseₛ [enum] at α as ⟨s, hs, αs⟩
     by_cases compat : Cmp_d M B R z r s
-    · obtain_dep ⟨t, ht, ts⟩ := compat
+    · haveₛ⟨t, ht, ts⟩ := compat
       exact ⟨t, below_trans_l O hq.1 ht hr, (hD t).mpr ⟨ht.1, α, s, αs,
         old_value_lower_l O hZF hb name.1.2.2.1 r t hr.1 ht value, Or.inl ts⟩⟩
     · exact ⟨r, hr, (hD r).mpr ⟨hr.1, α, s, αs, value, Or.inr compat⟩⟩
-  obtain_dep ⟨A, F, anti, bound, maximal, bij⟩ := fillₛ collapse_dense_antichain_l via [dense]
+  haveₛ⟨A, F, anti, bound, maximal, bij⟩ := collapse_dense_antichain_l via [dense]
   exact_pack ⟨A, F, anti, (fun c hc => ⟨(bound c hc).2, ((hD c).mp (bound c hc).1).2⟩), maximal, bij⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -374,16 +375,16 @@ theoremₛ kr_factory_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Con
       readₛ kr_branch_code_sat_l ..
     exact read.trans (exists_congr fun _ => exists_congr fun _ => and_congr_right fun _ =>
       ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.function, h.below, h.separate, h.maximal⟩⟩)
-  obtain_dep ⟨H, fn, values⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := S) (Y := P) (by
+  haveₛ⟨H, fn, values⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := S) (Y := P) (by
     intro s hs
-    obtain_dep ⟨n, hn, p, hp, pair⟩ := (states s).mp hs
-    obtain_dep ⟨A, F, anti, bound, maximal, bij⟩ := kr_step_l hZFC O hω hκ size name hb ha hT hw enum ((cone p).mp hp) hn
+    haveₛ⟨n, hn, p, hp, pair⟩ := (states s).mp hs
+    haveₛ⟨A, F, anti, bound, maximal, bij⟩ := kr_step_l hZFC O hω hκ size name hb ha hT hw enum ((cone p).mp hp) hn
     have typed : M.IsSetFunctionFromTo I F κ B := ⟨bij.1.1.1, bij.1.1.2.1, fun α hα => by
       chaseₛ [bij] at α as ⟨q, hq, αq⟩
       balance [anti.1]⟩
     refine ⟨F, (power F).mpr ?_, (sat s F).mpr ⟨n, p, pair, typed, ?_, ?_, ?_⟩⟩
     · intro v hv
-      obtain_dep ⟨α, q, pair⟩ := typed.1.1 v hv
+      haveₛ⟨α, q, pair⟩ := typed.1.1 v hv
       have edge : Entry_d M α q F := ⟨v, pair, hv⟩
       exact (hW v).mpr ⟨α, typed.input_mem_of_pairMember edge, q, typed.output_mem_of_pairMember edge, pair⟩
     · intro α q αq
@@ -392,11 +393,11 @@ theoremₛ kr_factory_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Con
       have eq := anti.2 q r (bij.1.1.output_mem_of_pairMember αq) (bij.1.1.output_mem_of_pairMember βr) compat
       exact bij.1.2 α β q αq (eq.symm ▸ βr)
     · intro r hr
-      obtain_dep ⟨q, hq, rq⟩ := maximal r hr
-      obtain_dep ⟨α, _, αq⟩ := bij.2 q hq
+      haveₛ⟨q, hq, rq⟩ := maximal r hr
+      haveₛ⟨α, _, αq⟩ := bij.2 q hq
       balance via [])
   refine_pack ⟨C, S, P, H, cone, states, fn, fun s F n p sf pair => ?_⟩
-  obtain_dep ⟨m, q, pair', branch⟩ := (sat s F).mp (values s F sf)
+  haveₛ⟨m, q, pair', branch⟩ := (sat s F).mp (values s F sf)
   obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
   exact branch
 
@@ -430,18 +431,18 @@ theoremₛ kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.
   letₛ (point) K := ⟪v ∈ D ↦ t ∈ S | ∃ s α, kpair_sat_l(v, s, α) ∧ kr_next_sat_l(H, s, α, t)⟫ using I with fn, values
   case value =>
     intro v hv
-    obtain_dep ⟨s, hs, α, hα, input⟩ := (inputs v).mp hv
-    obtain_dep ⟨n, hn, p, hp, pair⟩ := (states s).mp hs
+    haveₛ⟨s, hs, α, hα, input⟩ := (inputs v).mp hv
+    haveₛ⟨n, hn, p, hp, pair⟩ := (states s).mp hs
     chaseₛ [factory] at s as ⟨F, _, sF⟩
     haveₛ branch := branches .. sF pair
     chaseₛ [branch.function] at α as ⟨q, _, αq⟩
-    obtain_dep ⟨m, succ, hm⟩ := hω.1.2 n hn
-    obtain_dep ⟨t, out⟩ := (I).total m q
+    haveₛ⟨m, succ, hm⟩ := hω.1.2 n hn
+    haveₛ⟨t, out⟩ := (I).total m q
     have qa := below_trans_l O ha (branch.below α q αq).1 ((cone p).mp hp)
     refine ⟨t, (states t).mpr ⟨m, hm, q, (cone q).mpr qa, out⟩,
       ⟨s, α, input, n, p, m, F, q, pair, succ, sF, αq, out⟩, ?_⟩
     intro u hu
-    obtain_dep ⟨s', α', input', n', p', m', F', q', pair', succ', sF', αq', out'⟩ := hu
+    haveₛ⟨s', α', input', n', p', m', F', q', pair', succ', sF', αq', out'⟩ := hu
     obtain ⟨rfl, rfl⟩ := (I).injective input input'
     obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
     cases succ.eq hZF.1 succ'
@@ -458,12 +459,12 @@ theoremₛ kr_history_l (O hω ha) (hz : a ≠ z)
       Fseq_space_d I ω κ F ∧ (∀ x, ¬ M.mem x o) ∧ (I).Codes r o a ∧
       M.IsSetFunctionFromTo I π F S ∧ ∀ s t, Entry_d M s t π ↔ M.mem s F ∧
         Descriptive.Hr_eval_d hZF ω κ S K r s t := by
-  obtain_dep ⟨D,K,inputs,next,values⟩ := fillₛ kr_machine_l via []
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtain_dep ⟨o,empty,ho⟩ := hω.1.1
-  obtain_dep ⟨r,pair⟩ := (I).total o a
+  haveₛ⟨D,K,inputs,next,values⟩ := kr_machine_l via []
+  haveₛ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hω κ
+  haveₛ⟨o,empty,ho⟩ := hω.1.1
+  haveₛ⟨r,pair⟩ := (I).total o a
   obtainₛ α from hk
-  obtain_dep ⟨π,fn,graph⟩ := Descriptive.hr_eval_table_l hZF hω space inputs
+  haveₛ⟨π,fn,graph⟩ := Descriptive.hr_eval_table_l hZF hω space inputs
     (InnerModel.fn0_of_function_l (ZF.modelsKP hZF) next)
     ((states r).mpr ⟨o,ho,a,(cone a).mpr (below_refl_l O ha hz),pair⟩) hα
   exact_pack ⟨D,K,F,o,r,π,inputs,next,values,space,empty,pair,
@@ -491,17 +492,17 @@ theoremₛ kr_run_index_l {ω S H D K o r f G} (hω : M.IsOmega ω)
     balance [tr.symm, eo.symm]
   · intro n hn ih m succ t mt
     chaseₛ [run.1] at n as ⟨s,_,ns⟩
-    obtain_dep ⟨p,pair⟩ := ih s ns
-    obtain_dep ⟨α,v,_,input,vt⟩ := run.2.2 n m s t succ ns mt
-    obtain_dep ⟨_,s',α',input',i,q,j,F,u,pair',next,_,_,output⟩ := (edges v t).mp vt
+    haveₛ⟨p,pair⟩ := ih s ns
+    haveₛ⟨α,v,_,input,vt⟩ := run.2.2 n m s t succ ns mt
+    haveₛ⟨_,s',α',input',i,q,j,F,u,pair',next,_,_,output⟩ := (edges v t).mp vt
     obtain ⟨rfl,rfl⟩ := (I).injective input input'
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     exact ⟨u,(next.eq hZF.1 succ) ▸ output⟩
 
 theoremₛ Hr_eval_d.kr_index_l {ω κ S H D K o r s t a} (hω empty initial edges)
     (eval : Hr_eval_d hZF ω κ S K r s t) : ∃ n q, M.mem n ω ∧ M.IsDomainOf I n s ∧ (I).Codes t n q := by
-  obtain_dep ⟨n,f,G,hn,fn,cut,run,nt⟩ := eval
-  obtain_dep ⟨q,pair⟩ := kr_run_index_l hZF hω empty initial edges run n hn t nt
+  haveₛ⟨n,f,G,hn,fn,cut,run,nt⟩ := eval
+  haveₛ⟨q,pair⟩ := kr_run_index_l hZF hω empty initial edges run n hn t nt
   exact ⟨n,q,hn,(cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fn)
     (hω.transitive (ZF.modelsKP hZF) n hn)).2.1,pair⟩
 
@@ -532,11 +533,11 @@ theoremₛ kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Cond_o
     (name : Onto_name_d B R z a T w f) (hb : M.mem b B) (ha : Below_d M B R z a b)
     (hT : Check_d M b ω T) (hw : Check_d M b κ w) (enum : M.IsSetFunctionFromTo I E κ B) :
     ∃ F Γ, Kr_tree_d hZF B R z a b f E ω κ F Γ := by
-  obtain_dep ⟨C,S,P,H,cone,states,factory,branches⟩ := fillₛ kr_factory_l via [enum]
-  obtain_dep ⟨D,K,F,o,r,π,inputs,next,edges,space,empty,initial,fn,values⟩ :=
+  haveₛ⟨C,S,P,H,cone,states,factory,branches⟩ := kr_factory_l via [enum]
+  haveₛ⟨D,K,F,o,r,π,inputs,next,edges,space,empty,initial,fn,values⟩ :=
     kr_history_l hZF O hω ha.1 ha.2.1 ⟨ω,hκ.2⟩ cone states factory branches
   have bound {s t n q} (st : Entry_d M s t π) (pair : (I).Codes t n q) : M.mem q C := by
-    obtain_dep ⟨n', _, q', hq, pair'⟩ := (states t).mp (fn.output_mem_of_pairMember st)
+    haveₛ⟨n', _, q', hq, pair'⟩ := (states t).mp (fn.output_mem_of_pairMember st)
     obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
     exact hq
   letₛ Γ := ⟪s ∈ F ↦ q ∈ B | ∃ t n, entry_sat_l(s, t, π) ∧ kpair_sat_l(t, n, q)⟫ using I with map, graph
@@ -546,13 +547,13 @@ theoremₛ kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Cond_o
     balance via [states]
   case unique =>
     intro s _ p q hp hq
-    obtain_dep ⟨t, n, st, pair⟩ := hp
-    obtain_dep ⟨u, m, su, pair'⟩ := hq
+    haveₛ⟨t, n, st, pair⟩ := hp
+    haveₛ⟨u, m, su, pair'⟩ := hq
     cases fn.1.2 s t u st su
     balance [I.injective]
   case bound =>
     intro s q _ hq
-    obtain_dep ⟨t, n, st, pair⟩ := hq
+    haveₛ⟨t, n, st, pair⟩ := hq
     exact ((cone q).mp (bound st pair)).1
   have graph s q : Entry_d M s q Γ ↔ M.mem s F ∧ ∃ t n, Entry_d M s t π ∧ (I).Codes t n q :=
     graph s q
@@ -560,26 +561,26 @@ theoremₛ kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E} (O : Cond_o
   · intro s q sq
     balance via [(graph s q).mp sq]
   · intro e he
-    obtain_dep ⟨o',empty',ho'⟩ := hω.1.1
+    haveₛ⟨o',empty',ho'⟩ := hω.1.1
     have heω := hZF.1.eq_of_same_members e o' (fun x => iff_of_false (he x) (empty' x))
     have heF := (space e).mpr ⟨e,heω.symm ▸ ho',ds_empty_fun_l I he⟩
     chaseₛ [fn] at e as ⟨t,_,et⟩
     have tr := (((values e t).mp et).2).zero_l hZF hω he
     exact (graph e a).mpr ⟨heF,r,o,tr ▸ et,initial⟩
   · intro s q n sq sn
-    obtain_dep ⟨_,v,m,sv,pair⟩ := (graph s q).mp sq
+    haveₛ⟨_,v,m,sv,pair⟩ := (graph s q).mp sq
     have evalS := ((values s v).mp sv).2
-    obtain_dep ⟨m',q',_,domain,pair'⟩ := fillₛ Hr_eval_d.kr_index_l via []
+    haveₛ⟨m',q',_,domain,pair'⟩ := Hr_eval_d.kr_index_l via []
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have mn := domain.eq hZF.1 sn.2.1
     subst m
     chaseₛ [factory, (fn.output_mem_of_pairMember sv)] at v as ⟨J,_,vJ⟩
     haveₛ branch := branches .. vJ pair
     have forward t α u (ht : M.mem t F) (end' : Fseq_end_d I ω t s α) (tu : Entry_d M t u Γ) : Entry_d M α u J := by
-      obtain_dep ⟨_,v',m',tv',out⟩ := (graph t u).mp tu
+      haveₛ⟨_,v',m',tv',out⟩ := (graph t u).mp tu
       have evalT := ((values t v').mp tv').2
-      obtain_dep ⟨v₀,input,step⟩ := evalS.step_l hZF hω next.1 evalT end'
-      obtain_dep ⟨_,v'',α',input',i,p,j,J',u',pair',succ,vJ',αu,out'⟩ := (edges v₀ v').mp step
+      haveₛ⟨v₀,input,step⟩ := evalS.step_l hZF hω next.1 evalT end'
+      haveₛ⟨_,v'',α',input',i,p,j,J',u',pair',succ,vJ',αu,out'⟩ := (edges v₀ v').mp step
       obtain ⟨rfl,rfl⟩ := I.injective input input'
       obtain ⟨rfl,rfl⟩ := I.injective pair pair'
       exact (factory.1.2 v J' J vJ' vJ) ▸ (I.injective out' out).2 ▸ αu
@@ -636,12 +637,12 @@ theoremₛ Kr_tree_d.level_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ) :
   · intro e empty q hq
     exact_pack ⟨e, a, ds_empty_fun_l I empty, tree.root e empty, q, below_refl_l O hq.1 hq.2.1, hq.2.2⟩
   · intro n hn ih m succ q hq
-    obtain_dep ⟨s, c, sn, sc, u, uq, uc⟩ := ih q hq
-    obtain_dep ⟨J, branch, children⟩ := tree.children s c n sc sn
-    obtain_dep ⟨α, d, αd, v, vu, vd⟩ := branch.maximal u ⟨uq.1, uq.2.1, uc⟩
-    obtain_dep ⟨m', t, hm, tm, end'⟩ := fillₛ ZF.fseq_end_exists_l via [branch.function.input_mem_of_pairMember αd]
+    haveₛ⟨s, c, sn, sc, u, uq, uc⟩ := ih q hq
+    haveₛ⟨J, branch, children⟩ := tree.children s c n sc sn
+    haveₛ⟨α, d, αd, v, vu, vd⟩ := branch.maximal u ⟨uq.1, uq.2.1, uc⟩
+    haveₛ⟨m', t, hm, tm, end'⟩ := ZF.fseq_end_exists_l via [branch.function.input_mem_of_pairMember αd]
     have mm : m' = m := by
-      obtain_dep ⟨k, l, decomp⟩ := end'
+      haveₛ⟨k, l, decomp⟩ := end'
       cases decomp.source.2.2.2.eq hZF.1 tm.2.1
       cases decomp.prefix_sequence.2.2.2.eq hZF.1 sn.2.1
       exact decomp.length_successor.eq hZF.1 succ
@@ -652,12 +653,12 @@ omit O in
 theoremₛ Kr_tree_d.decision_l (tree)
     {s c n m} (sc : Entry_d M s c Γ) (sn : M.IsSetFunctionFromTo I s m κ)
     (hn succ) : Kr_decide_d B R z b f E n c := by
-  obtain_dep ⟨m', hm, sm⟩ := (tree.space s).mp (tree.function.input_mem_of_pairMember sc)
+  haveₛ⟨m', hm, sm⟩ := (tree.space s).mp (tree.function.input_mem_of_pairMember sc)
   have eq := sm.2.1.eq hZF.1 sn.2.1
   subst m'
-  obtain_dep ⟨t, α, tn, end'⟩ := fillₛ fseq_split_l via [hn, succ, sn]
+  haveₛ⟨t, α, tn, end'⟩ := fseq_split_l via [hn, succ, sn]
   chaseₛ [tree.function, ((tree.space t).mpr ⟨n, hn, tn⟩)] at t as ⟨q, _, tq⟩
-  obtain_dep ⟨J, branch, children⟩ := tree.children t q n tq tn
+  haveₛ⟨J, branch, children⟩ := tree.children t q n tq tn
   exact (branch.below α c ((children s α c (tree.function.input_mem_of_pairMember sc) end').mp sc)).2
 
 theoremₛ Kr_tree_d.dense_l (tree)
@@ -666,11 +667,11 @@ theoremₛ Kr_tree_d.dense_l (tree)
     (enum : M.IsSetFunctionFromTo I E κ B) (onto : M.IsSetSurjectiveOnto I E κ B) :
     ∀ q, Below_d M B R z q a → ∃ s c, Entry_d M s c Γ ∧ Below_d M B R z c q := by
   intro q hq
-  obtain_dep ⟨α,hα,αq⟩ := onto q hq.1
-  obtain_dep ⟨r,hr,n,hn,value⟩ := onto_old_dense_l O hZF name hb ha hT hw hα q hq
-  obtain_dep ⟨m,succ,hm⟩ := hω.1.2 n hn
-  obtain_dep ⟨s,c,sm,sc,u,ur,uc⟩ := tree.level_l hZF O hω m hm r (below_trans_l O ha.1 hr hq)
-  obtain_dep ⟨β,t,βt,decision,below | incompatible⟩ := fillₛ tree.decision_l via []
+  haveₛ⟨α,hα,αq⟩ := onto q hq.1
+  haveₛ⟨r,hr,n,hn,value⟩ := onto_old_dense_l O hZF name hb ha hT hw hα q hq
+  haveₛ⟨m,succ,hm⟩ := hω.1.2 n hn
+  haveₛ⟨s,c,sm,sc,u,ur,uc⟩ := tree.level_l hZF O hω m hm r (below_trans_l O ha.1 hr hq)
+  haveₛ⟨β,t,βt,decision,below | incompatible⟩ := tree.decision_l via []
   all_goals
     have cb := tree.below s c sc
     have ua := below_trans_l O ha.1 (below_trans_l O hq.1 ur hr) hq
@@ -700,10 +701,10 @@ include hω
 private theoremₛ prefix_end_l (space : Fseq_space_d I ω κ F) {s t u α}
     (hs : M.mem s F) (ht : M.mem t F) (hu : M.mem u F) (end' : Fseq_end_d I ω u t α)
     (su : M.MemberSubset s u) : M.MemberSubset s t ∨ s = u := by
-  obtain_dep ⟨n,hn,sn⟩ := (space s).mp hs
-  obtain_dep ⟨m,hm,tm⟩ := (space t).mp ht
-  obtain_dep ⟨l,hl,ul⟩ := (space u).mp hu
-  obtain_dep ⟨l',m',decomp⟩ := end'
+  haveₛ⟨n,hn,sn⟩ := (space s).mp hs
+  haveₛ⟨m,hm,tm⟩ := (space t).mp ht
+  haveₛ⟨l,hl,ul⟩ := (space u).mp hu
+  haveₛ⟨l',m',decomp⟩ := end'
   cases decomp.source.2.2.2.eq hZF.1 ul.2.1
   cases decomp.prefix_sequence.2.2.2.eq hZF.1 tm.2.1
   have rs := (ds_restrict_iff_l I sn ul.1).mpr su
@@ -742,9 +743,9 @@ theoremₛ Kr_tree_d.mono_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
     apply (sat u).mpr
     intro s hs sub q r sq ur
     rcases (fillₛ prefix_end_l via [tree.space, end']) with st | eq
-    · obtain_dep ⟨n, _, tn⟩ := (tree.space t).mp ht
+    · haveₛ⟨n, _, tn⟩ := (tree.space t).mp ht
       chaseₛ [tree.function] at t as ⟨c, _, tc⟩
-      obtain_dep ⟨J, branch, children⟩ := tree.children t c n tc tn
+      haveₛ⟨J, branch, children⟩ := tree.children t c n tc tn
       have rc := (branch.below α r ((children u α r hu end').mp ur)).1
       exact O.trans r c q rc.1 (tree.below t c tc).1 (tree.below s q sq).1 rc.2.2
         ((sat t).mp ih s hs st q c sq tc)
@@ -761,25 +762,25 @@ theoremₛ Kr_tree_d.level_injective_l (tree) :
     exact ⟨A, hA⟩
   · intro o empty s t _ _ fs ft _ _ _
     have no {s} (fs : M.IsSetFunctionFromTo I s o κ) x (hx : M.mem x s) : False := by
-      obtain_dep ⟨i, y, pair⟩ := fs.1.1 x hx
+      haveₛ⟨i, y, pair⟩ := fs.1.1 x hx
       exact empty i (fs.input_mem_of_pairMember ⟨x, pair, hx⟩)
     exact hZF.1.eq_of_same_members s t (fun x => iff_of_false (no fs x) (no ft x))
   · intro n hn ih m succ s t q r fs ft sq tr compat
-    obtain_dep ⟨m', succ', hm⟩ := hω.1.2 n hn
+    haveₛ⟨m', succ', hm⟩ := hω.1.2 n hn
     have hm : M.mem m ω := succ'.eq hZF.1 succ ▸ hm
-    obtain_dep ⟨u, α, un, su⟩ := fillₛ fseq_split_l via [hn, succ, fs]
-    obtain_dep ⟨v, β, vn, tv⟩ := fillₛ fseq_split_l via [hn, succ, ft]
+    haveₛ⟨u, α, un, su⟩ := fseq_split_l via [hn, succ, fs]
+    haveₛ⟨v, β, vn, tv⟩ := fseq_split_l via [hn, succ, ft]
     chaseₛ [tree.function, ((tree.space u).mpr ⟨n, hn, un⟩)] at u as ⟨c, _, uc⟩
     chaseₛ [tree.function, ((tree.space v).mpr ⟨n, hn, vn⟩)] at v as ⟨d, _, vd⟩
     have qc := tree.mono_l hZF O hω uc sq (su.subset_l I)
     have rd := tree.mono_l hZF O hω vd tr (tv.subset_l I)
-    obtain_dep ⟨w, wq, wr⟩ := compat
+    haveₛ⟨w, wq, wr⟩ := compat
     have uv := ih u v c d un vn uc vd ⟨w,
       ⟨wq.1, wq.2.1, O.trans w q c wq.1 (tree.below s q sq).1 (tree.below u c uc).1 wq.2.2 qc⟩,
       O.trans w r d wq.1 (tree.below t r tr).1 (tree.below v d vd).1 wr rd⟩
     subst v
     cases tree.function.1.2 u c d uc vd
-    obtain_dep ⟨J, branch, children⟩ := tree.children u c n uc un
+    haveₛ⟨J, branch, children⟩ := tree.children u c n uc un
     have αβ := branch.separate α β q r
       ((children s α q (tree.function.input_mem_of_pairMember sq) su).mp sq)
       ((children t β r (tree.function.input_mem_of_pairMember tr) tv).mp tr) ⟨w, wq, wr⟩
@@ -788,8 +789,8 @@ theoremₛ Kr_tree_d.level_injective_l (tree) :
 theoremₛ Kr_tree_d.compat_l (tree)
     .. (sq tr) :
     Cmp_d M B R z q r ↔ M.MemberSubset s t ∨ M.MemberSubset t s := by
-  obtain_dep ⟨n, hn, sn⟩ := (tree.space s).mp (tree.function.input_mem_of_pairMember sq)
-  obtain_dep ⟨m, hm, tm⟩ := (tree.space t).mp (tree.function.input_mem_of_pairMember tr)
+  haveₛ⟨n, hn, sn⟩ := (tree.space s).mp (tree.function.input_mem_of_pairMember sq)
+  haveₛ⟨m, hm, tm⟩ := (tree.space t).mp (tree.function.input_mem_of_pairMember tr)
   have short {s t q r n m} (sn : M.IsSetFunctionFromTo I s n κ) (tm : M.IsSetFunctionFromTo I t m κ)
       (hn : M.mem n ω) (sq : Entry_d M s q Γ) (tr : Entry_d M t r Γ)
       (nm : M.MemberSubset n m) (compat : Cmp_d M B R z q r) : M.MemberSubset s t := by
@@ -798,14 +799,14 @@ theoremₛ Kr_tree_d.compat_l (tree)
     chaseₛ [tree.function, ((tree.space u).mpr ⟨n, hn, un⟩)] at u as ⟨c, _, uc⟩
     have ut := (ds_restrict_iff_l I un tm.1).mp cut
     have rc := tree.mono_l hZF O hω uc tr ut
-    obtain_dep ⟨v, vq, vr⟩ := compat
+    haveₛ⟨v, vq, vr⟩ := compat
     exact (tree.level_injective_l hZF O hω n hn s u q c sn un sq uc
       ⟨v, vq, O.trans v r c vq.1 (tree.below t r tr).1 (tree.below u c uc).1 vr rc⟩).symm ▸ ut
   constructor
   · intro compat
     rcases omega_linear_subset_l hZF hω hn hm with nm | mn
     · balance [Or.inl, short]
-    · obtain_dep ⟨v, vq, vr⟩ := compat
+    · haveₛ⟨v, vq, vr⟩ := compat
       exact Or.inr (short tm sn hm tr sq ((hω.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive m mn)
         ⟨v, ⟨vq.1, vq.2.1, vr⟩, vq.2.2⟩)
   · rintro (st | ts)
@@ -831,13 +832,13 @@ theoremₛ kripke_map_l {B R z a b T w f ω κ} (O : Cond_order_d M B R z)
       (∀ p, M.mem p C ↔ Below_d M B R z p a) ∧ Cond_order_d M C R z ∧
       Fseq_space_d I ω κ F ∧ (∀ s t, Entry_d M s t S ↔ M.mem s F ∧ M.mem t F ∧ M.MemberSubset t s) ∧
       Cond_order_d M F S F ∧ Dmap_d F S F C R z Γ := by
-  obtain_dep ⟨J,inj⟩ := size
-  obtain_dep ⟨E,enum,retract⟩ := ZF.injection_retract_l I hZF inj (fun _ h => h) ha.1
+  haveₛ⟨J,inj⟩ := size
+  haveₛ⟨E,enum,retract⟩ := ZF.injection_retract_l I hZF inj (fun _ h => h) ha.1
   have onto : M.IsSetSurjectiveOnto I E κ B := by
     intro q hq
     chaseₛ
-  obtain_dep ⟨F,Γ,tree⟩ := kr_tree_l hZF hZFC O hω hκ ⟨J,inj⟩ name hb ha hT hw enum
-  obtain_dep ⟨S,order,source,_⟩ := subset_order_l M hZF F
+  haveₛ⟨F,Γ,tree⟩ := kr_tree_l hZF hZFC O hω hκ ⟨J,inj⟩ name hb ha hT hw enum
+  haveₛ⟨S,order,source,_⟩ := subset_order_l M hZF F
   letₛ C := ⟪p ∈ B | Below_d(B, R, z, p, a)⟫
   have cone := cone_iff_l hC
   have target : Cond_order_d M C R z := {
@@ -854,7 +855,7 @@ theoremₛ kripke_map_l {B R z a b T w f ω κ} (O : Cond_order_d M B R z)
   · intro s t q r sq tr st
     balance [tree.mono_l, ((order s t).mp st).2.2]
   · intro s t q r sq tr compat
-    obtain_dep ⟨v,vq,vr⟩ := compat
+    haveₛ⟨v,vq,vr⟩ := compat
     have compat := (tree.compat_l hZF O hω sq tr).mp ⟨v,⟨((cone v).mp vq.1).1,vq.2.1,vq.2.2⟩,vr⟩
     have hs := tree.function.input_mem_of_pairMember sq
     have ht := tree.function.input_mem_of_pairMember tr

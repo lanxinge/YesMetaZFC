@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Relations.NumericFormulaNode
 import YesMetaZFC.Model.SetTheory.Relations.NumericCertificate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 整个数字公式的一份有限局部规则 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -79,7 +80,7 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       (fun _ _ pX c => keys n h _ _ _ (tw t (.head _)) pX c) (fun a q c => ?_)).mp (pass _ (.head _))
     · constructor
       · intro yes
-        obtain_dep ⟨q,k⟩ := pair (e i.castSucc).val (e j.castSucc).val
+        haveₛ⟨q,k⟩ := pair (e i.castSucc).val (e j.castSucc).val
         exact ⟨q,k,(atom e p q ep k).mp yes⟩
       · rintro ⟨q,k,hq⟩
         exact (atom e p q ep k).mpr hq
@@ -87,7 +88,7 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
         grid.start.symm ▸ (a j.castSucc).property,c⟩
       exact ⟨rows 1 hd q qX,fun r c => keys 1 hd rt q r rtw qX c⟩
   | @neg n φ ih =>
-    obtain_dep ⟨s,c⟩ := c
+    haveₛ⟨s,c⟩ := c
     have h : n ≤ d := by omega
     have pX := (grid.rows_l n p).mpr ⟨e,ep,trivial⟩
     have sw := tw s (.tail _ (c.root_tag_l φ s))
@@ -98,7 +99,7 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
     exact (chk p pX).trans (not_congr (ih s c height (fun x hx => tw x (.tail _ hx))
       (fun r hr => pass r (.tail _ hr)) e ep))
   | @bin n b φ ψ ih jh =>
-    obtain_dep ⟨⟨s,c⟩,⟨v,a⟩⟩ := c
+    haveₛ⟨⟨s,c⟩,⟨v,a⟩⟩ := c
     have hh : n + max φ.height_l ψ.height_l ≤ d := height
     have h₁ := Nat.le_trans (Nat.add_le_add_left (Nat.le_max_left φ.height_l ψ.height_l) n) hh
     have h₂ := Nat.le_trans (Nat.add_le_add_left (Nat.le_max_right φ.height_l ψ.height_l) n) hh
@@ -120,7 +121,7 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
     · balance [imp_congr]
     · balance [iff_congr]
   | @ex n φ ih =>
-    obtain_dep ⟨⟨s,c⟩,w⟩ := c
+    haveₛ⟨⟨s,c⟩,w⟩ := c
     have hh : n + (φ.height_l+1) ≤ d := height
     have h : n ≤ d := by omega
     have h' : n+1 ≤ d := by omega
@@ -140,13 +141,13 @@ theoremₛ nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
     refine Iff.trans ?_ (nr_eval_ex_l ω _ _ φ e).symm
     constructor
     · intro pt
-      obtain_dep ⟨x,ix,hx,xw⟩ := nr_tag_value_exists_l pair ew ref ff (fun r c => keys n h w p r wt pX c)
+      haveₛ⟨x,ix,hx,xw⟩ := nr_tag_value_exists_l pair ew ref ff (fun r c => keys n h w p r wt pX c)
       have xω := (ff.bound_l xw).2
-      obtain_dep ⟨q,j⟩ := pair x p
+      haveₛ⟨q,j⟩ := pair x p
       have qX := (grid.step n q).mpr ⟨x,xω,p,pX,j⟩
       exact ⟨⟨x,xω⟩,(child ⟨x,xω⟩ j).mp ((chk p pX x xω q qX j).2 pt ⟨ix,hx,xw⟩)⟩
     · rintro ⟨x,hx⟩
-      obtain_dep ⟨q,j⟩ := pair x.val p
+      haveₛ⟨q,j⟩ := pair x.val p
       have qX := (grid.step n q).mpr ⟨x.val,x.property,p,pX,j⟩
       exact (chk p pX x.val x.property q qX j).1 ((child x j).mpr hx)
 

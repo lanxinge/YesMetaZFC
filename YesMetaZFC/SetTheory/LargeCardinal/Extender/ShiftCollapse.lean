@@ -34,7 +34,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (dd : Rd_entry_d d d' π) (sub : M.MemberSubset δ d') (inj : Co_inj0_d ζ ζ' s)
     (push : Ew_push_d ω ζ ζ' F F' π s)
 include hw ob lx base map dd sub inj push
-variable (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω δ ζ' Y F' G' R')
+variable (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
 include raw out
 variable (oa : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (dy : M.mem δ Y)
     (target : Ew_source_d k ω δ ζ' Y F') (motion : Ew_motion_d ζ ζ' δ π s G G' L)
@@ -44,8 +44,8 @@ include oa ly dy target motion col image
 theoremₛ Ew_motion_d.formula_l {l} {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed)
     (ρ η : Env M l) (par : ∀ i, Ew_pair_d J L J' (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨ps,rep⟩ := Classical.axiomOfChoice par
-  obtain_dep ⟨qs,val⟩ := Classical.axiomOfChoice rep
+  haveₛ⟨ps,rep⟩ := Classical.axiomOfChoice par
+  haveₛ⟨qs,val⟩ := Classical.axiomOfChoice rep
   have left i := (val i).1
   have right i := (val i).2.2
   have nodes i := (raw.node _).mp (col.function.bound_l (left i)).1
@@ -62,19 +62,19 @@ theoremₛ Ew_motion_d.collapse_l :
   obtainₛ τ,fn,read := ⟪x ∈ U ↦ y ∈ V | Ew_pair_d(J,L,J',x,y)⟫ using I
   case total =>
     intro x xu
-    obtain_dep ⟨p,pg,px⟩ := col.onto x xu
-    obtain_dep ⟨q,qg,pq⟩ := motion.1.2.1 p pg
-    obtain_dep ⟨y,_,qy⟩ := image.function.2.1 q qg
+    haveₛ⟨p,pg,px⟩ := col.onto x xu
+    haveₛ⟨q,qg,pq⟩ := motion.1.2.1 p pg
+    haveₛ⟨y,_,qy⟩ := image.function.2.1 q qg
     balance via []
   case bound =>
     rintro _ _ _ ⟨_,_,_,_,qy⟩
     chaseₛ [image]
   case unique =>
     rintro x _ y z ⟨p,q,px,pq,qy⟩ ⟨p',q',px',pq',qz⟩
-    have eq := raw.kernel_l Z hw ob lx dx base col px px'
+    have eq := (raw.equal_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col px px').mp rfl
     have node {u v} (uv : Rd_entry_d u v J) := (raw.node u).mp (col.function.bound_l uv).1
     have dest {u v} (uv : Rd_entry_d u v J') := (out.node u).mp (image.function.bound_l uv).1
-    exact (out.equal_l Z hw oa ly dy target image qy qz).mpr
+    exact (out.equal_l Z hw target (ew_zero_separates_l Z hw oa ly dy target) image qy qz).mpr
       (fillₛ eq.shift_l via [node px, node px', dest qy, dest qz, motion.2 pq, motion.2 pq'])
   have law : Ew_square_d J L J' τ := fun x y =>
     (read x y).trans (and_iff_right_of_imp fun ⟨_,_,px,_⟩ => (col.function.bound_l px).2)

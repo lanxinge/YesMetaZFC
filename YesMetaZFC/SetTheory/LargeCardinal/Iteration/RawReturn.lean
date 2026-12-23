@@ -51,12 +51,12 @@ theoremₛ Ic_common_d.return_cut_l
   have hN := ZF.modelsKP native
   let ln : Pn.Domain := ⟨l,common.right_rank.1⟩
   let Vn : Pn.Domain := ⟨V,common.right_rank.2.1⟩
-  obtain_dep ⟨ν,cf,uncountable⟩ := cofinal
-  obtain_dep ⟨α,β,hα,hβ,hκ,limitα,rankβ,_⟩ := common.limit_cut_l (ZF.modelsKP hZF)
+  haveₛ⟨ν,cf,uncountable⟩ := cofinal
+  haveₛ⟨α,β,hα,hβ,hκ,limitα,rankβ,_⟩ := common.limit_cut_l (ZF.modelsKP hZF)
     mn.2.1 mp.2.1 native hP w ν τ κ omega cf uncountable below point
   have rankV := (rr_rank_native_l I mp.2.1 hP ln Vn).mp common.right_rank
   have limitV := common.right_limit_native_l I hZF.1 mn mp hN hP
-  obtain_dep ⟨B,k,carrier,function,image,pred,inverse⟩ := common.reverse_native_l hZF mn hN
+  haveₛ⟨B,k,carrier,function,image,pred,inverse⟩ := common.reverse_native_l hZF mn hN
   have high : Pn.mem α Lp :=
     (loc.ordinals_l hP source.transitive source.code).2.transitive ln above α hα
   have result := loc.raw_rank_source_l hZFC hω mp.2.1 ground

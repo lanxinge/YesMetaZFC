@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Class
 /-! # 全部条件名称上的二步序
@@ -47,18 +48,18 @@ private theoremₛ named_preord_l {p} (hp : Below_d M B R z p b) :
   | bound i => exact Fin.cases hA (fun _ => hT) i
 
 theoremₛ step_named_refl_l {x} (hx : Step_named_d M B R z b A x) : Step_le_d M B R z T x x := by
-  obtain_dep ⟨p, s, hx, hs, hp, hm⟩ := hx
+  haveₛ⟨p, s, hx, hs, hp, hm⟩ := hx
   exact (step_le_iff_l hx hx).mpr ⟨below_refl_l O hp.1 hp.2.1,
     (forced_preord_l O hZF hA hT hp.1 hp.2.1 (fillₛ named_preord_l via [])).1 s hs hm⟩
 
 theoremₛ step_named_trans_l {x y z'} (hx)
     (hy : Step_named_d M B R z b A y) (hz : Step_named_d M B R z b A z')
     (hxy : Step_le_d M B R z T x y) (hyz : Step_le_d M B R z T y z') : Step_le_d M B R z T x z' := by
-  obtain_dep ⟨p, s, hx, hs, hpb, hsm⟩ := hx
-  obtain_dep ⟨q, t, hy, ht, hqb, htm⟩ := hy
-  obtain_dep ⟨r, v, hz, hv, hrb, hvm⟩ := hz
-  obtain_dep ⟨hpq, hst⟩ := (step_le_iff_l hx hy).mp hxy
-  obtain_dep ⟨hqr, htv⟩ := (step_le_iff_l hy hz).mp hyz
+  haveₛ⟨p, s, hx, hs, hpb, hsm⟩ := hx
+  haveₛ⟨q, t, hy, ht, hqb, htm⟩ := hy
+  haveₛ⟨r, v, hz, hv, hrb, hvm⟩ := hz
+  haveₛ⟨hpq, hst⟩ := (step_le_iff_l hx hy).mp hxy
+  haveₛ⟨hqr, htv⟩ := (step_le_iff_l hy hz).mp hyz
   haveₛ hpr := below_trans_l via [hrb.1]
   refine (step_le_iff_l hx hz).mpr ⟨hpr, ?_⟩
   exact (forced_preord_l O hZF hA hT hpb.1 hpb.2.1 (named_preord_l O hZF hA hT hb hP hpb)).2
@@ -130,7 +131,7 @@ theoremₛ two_step_order_l (h)
     Cond_order_d M C S C := by
   have hA : Name_d M B A := ⟨W, h.root, h.closed⟩
   have named x (hx : M.mem x C) : Step_named_d M B R z b A x := by
-    obtain_dep ⟨p, s, hx, hs, hp, hm⟩ := (h.conditions x).mp hx
+    haveₛ⟨p, s, hx, hs, hp, hm⟩ := (h.conditions x).mp hx
     exact_pack ⟨p, s, hx, ⟨W, hs, h.closed⟩, hp, hm⟩
   refine ⟨fun x hx => (h.relation x x).mpr ⟨hx, hx,
     step_named_refl_l O hZF hA hT h.base hP (named x hx)⟩, ?_, ?_⟩
@@ -160,7 +161,7 @@ theoremₛ two_step_on_l {A T b W} (hW : Supp_d M B W) (hAW : M.mem A W)
 theoremₛ two_step_l {A T b} (hA : Name_d M B A) (hT hb hP) :
     ∃ W C S, Name_pool_d M B A A W ∧ Two_step_d M B R z b A T W C S ∧ Cond_order_d M C S C := by
   obtainₛ W from name_pool_exists_l M hZF hA hA
-  obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
+  haveₛ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

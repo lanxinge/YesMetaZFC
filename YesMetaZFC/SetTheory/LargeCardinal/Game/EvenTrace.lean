@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.Subtype
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Rank
 import YesMetaZFC.Model.SetTheory.Relations.Parity
 import YesMetaZFC.Model.SetTheory.Relations.RecordImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 偶数枝上的控制与严格延长
 
@@ -48,7 +49,7 @@ variable {n : Nat} {ω c T D H Q G E B d N W P : M.Domain}
 private theoremₛ read_l {I : kpair_convention_l.Interpretation M} (h : Tg_even_trace_d I n ω D H Q G)
     {i s} {v : Fin (n+46) → M.Domain} (hs : Rd_entry_d i s H) (ps : Rt_tuple_d v s) :
     Tg_even_row_d I n ω Q G v := by
-  obtain_dep ⟨w, pw, row⟩ := h.rows i s hs
+  haveₛ⟨w, pw, row⟩ := h.rows i s hs
   exact rt_tuple_inj_l pw ps ▸ row
 
 /-- 一次识别两端记录，将同一条有限树边提到并树中。 -/
@@ -59,11 +60,11 @@ private theoremₛ step_l {I : kpair_convention_l.Interpretation M} (h)
       (∀ b : Fin 19, Rd_entry_d (v (Fin.natAdd n (b.castAdd 27))) (w (Fin.natAdd n (b.castAdd 27))) k) ∧
       Rd_entry_d (v (Fin.natAdd n 20)) z k ∧ z ≠ w (Fin.natAdd n 20) ∧
       ∀ x, M.mem x (w 0) → Rd_entry_d x z (w 1) → Rd_entry_d x (w (Fin.natAdd n 20)) (w 1) := by
-  obtain_dep ⟨v', w', pv, pw, k, z, edge, rest⟩ := fillₛ h.steps via []
+  haveₛ⟨v', w', pv, pw, k, z, edge, rest⟩ := h.steps via []
   have ev := rt_tuple_inj_l pv ps
   have ew := rt_tuple_inj_l pw pt
   subst v' w'
-  obtain_dep ⟨q, pair, p, pp, hp⟩ := edge
+  haveₛ⟨q, pair, p, pp, hp⟩ := edge
   exact ⟨k, z, ⟨q, pair, p, pp, (h.read_l ht pt).maps p hp⟩, rest⟩
 
 variable (hZF : M.Models ZF)
@@ -90,15 +91,15 @@ include h tree branch cone in
 theorem control_const_l (b : Fin 19) :
     ∃ z, M.mem z N ∧ ∀ i x, Tg_limit_value_d (7 : Fin (n+46))
       (Fin.natAdd n (b.castAdd 27)) H P i x → x = z := by
-  obtain_dep ⟨F, ff, fs⟩ := fillₛ h.limit_values_l via [b.castAdd 27]
+  haveₛ⟨F, ff, fs⟩ := h.limit_values_l via [b.castAdd 27]
   have step i j x y (succ : M.SuccessorOf j i) (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) : x = y := by
-    obtain_dep ⟨v, s, r, hs, ps, hr, hx⟩ := (fs i x).mp hx
-    obtain_dep ⟨w, t, l, ht, pt, hl, hy⟩ := (fs j y).mp hy
-    obtain_dep ⟨k, _, edge, control, _⟩ := fillₛ h.step_l via []
+    haveₛ⟨v, s, r, hs, ps, hr, hx⟩ := (fs i x).mp hx
+    haveₛ⟨w, t, l, ht, pt, hl, hy⟩ := (fs j y).mp hy
+    haveₛ⟨k, _, edge, control, _⟩ := h.step_l via []
     have row := h.read_l hs ps
     have elem := cone.elementary (v 7) r (v 15) (v 0) (v 1) hr row.node row.model
     exact elem.1.1.1.2 _ x y hx (cone.commute (v 7) (w 7) k r l edge hr hl _ _ y (control b) hy)
-  obtain_dep ⟨z, hz, all⟩ := it_constant_values_l (ZF.modelsKP hZF) tree.omega ff step
+  haveₛ⟨z, hz, all⟩ := it_constant_values_l (ZF.modelsKP hZF) tree.omega ff step
   exact ⟨z, hz, fun i x hx => all i x ((fs i x).mpr hx)⟩
 
 include h tree cone in
@@ -109,26 +110,26 @@ private theoremₛ image_l {κ K R x i}
     (same : ∀ i y, Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (18 : Fin 46)) H P i y → y = R)
     (hx : Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (20 : Fin 46)) H P i x) :
     M.mem x R ∧ ∃ Ω A α J, Cg_rank_d Ω A R α J := by
-  obtain_dep ⟨v, s, j, hs, ps, hj, hx⟩ := hx
+  haveₛ⟨v, s, j, hs, ps, hj, hx⟩ := hx
   have row := h.read_l hs ps
   have map := cone.elementary (v 7) j (v 15) (v 0) (v 1) hj row.node row.model
   have ext : Rf_ext_d I (v 0) (v 1) := by
-    obtain_dep ⟨Y, S, _, _, _, model, src, _⟩ := (tree.sources (v 7) (v 15) row.node).objects
-    obtain_dep ⟨eqY, eqS⟩ := smdl_unique_l I model row.model
+    haveₛ⟨Y, S, _, _, _, model, src, _⟩ := (tree.sources (v 7) (v 15) row.node).objects
+    haveₛ⟨eqY, eqS⟩ := smdl_unique_l I model row.model
     subst Y S
     exact src.ext
-  obtain_dep ⟨w, z, ctx, numbers⟩ := row.chart
+  haveₛ⟨w, z, ctx, numbers⟩ := row.chart
   have hw := tree.omega
   have nt := source.transitive
   have number := numbers.omega_image_mem_l I hZF hw ext row.model target nt map
-  obtain_dep ⟨_, C, _, imageC, context⟩ := ctx.map_l hZF hw row.model target.1 map number.1
+  haveₛ⟨_, C, _, imageC, context⟩ := ctx.map_l hZF hw row.model target.1 map number.1
   let nc : Nonempty {x // M.mem x C} := ⟨⟨ω, context.omega_l source.code⟩⟩
   have fs := (context.read_l hZF source).1
   let N₀ := smdl_structure_l I (R := W) target.1.2.1
   let C₀ : N₀.Domain := ⟨C, context.member⟩
   let nd : Nonempty {x : N₀.Domain // N₀.mem x C₀} :=
     ⟨⟨⟨ω, source.omega_mem⟩, (target.2 ω C).mpr ⟨source.omega_mem, context.member, context.omega_l source.code⟩⟩⟩
-  obtain_dep ⟨_, ρ, _, images, _, _, valid⟩ := map.record_image_l I hZF hw row.model target.1
+  haveₛ⟨_, ρ, _, images, _, _, valid⟩ := map.record_image_l I hZF hw row.model target.1
     (smem_ext_l I target.1 target.2 nt hZF.1) C₀ imageC (target.slice_transitive_l I C₀ fs.transitive)
       nd tg_issued0_m tg_issued0_closed_l row.record row.values
   let θ := target.slice_env_d I C₀ nd nc ρ
@@ -138,7 +139,7 @@ private theoremₛ image_l {κ K R x i}
     (rt_model_ext_l hZF.1 fs.transitive nc) θ).mp valid
   have eqR : (θ.bound 18).val = R := same i _ ⟨v, s, j, hs, ps, hj, images 18⟩
   have eqx : (θ.bound 20).val = x := map.1.1.1.2 _ _ _ (images 20) hx
-  obtain_dep ⟨α, J, _, _, rank⟩ := tg_control_rank_l (ZF.modelsKP hZF) fs.transitive nc _ issued.control
+  haveₛ⟨α, J, _, _, rank⟩ := tg_control_rank_l (ZF.modelsKP hZF) fs.transitive nc _ issued.control
   rw [← eqx, ← eqR]
   exact ⟨issued.position, _, _, α, J, rank⟩
 
@@ -148,11 +149,11 @@ private theoremₛ proper_l {i j x y} (target) (nt : M.TransitiveSet N)
     (succ hx)
     (hy : Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n (20 : Fin 46)) H P j y) :
     M.MemberSubset x y ∧ x ≠ y := by
-  obtain_dep ⟨v, s, r, hs, ps, hr, hx⟩ := hx
-  obtain_dep ⟨w, t, l, ht, pt, hl, hy⟩ := hy
+  haveₛ⟨v, s, r, hs, ps, hr, hx⟩ := hx
+  haveₛ⟨w, t, l, ht, pt, hl, hy⟩ := hy
   have old := h.read_l hs ps
   have row := h.read_l ht pt
-  obtain_dep ⟨k, z, edge, _, hz, ne, sub⟩ := fillₛ h.step_l via []
+  haveₛ⟨k, z, edge, _, hz, ne, sub⟩ := h.step_l via []
   have between := tree.diagram.elementary (v 7) (w 7) k (v 15) (v 0) (v 1) (w 15) (w 0) (w 1)
     edge old.node row.node old.model row.model
   have left := cone.elementary (v 7) r (v 15) (v 0) (v 1) hr old.node old.model
@@ -177,27 +178,27 @@ include h tree branch in
 theorem illfounded_l : ¬ It_wf_branch_d hZF ω ω T Q G B := by
   intro wf
   have hw := tree.omega
-  obtain_dep ⟨_, _, _, _, ext⟩ := it_wf_branch_extend_l hZF tree (hw.isLimitOrdinal (ZF.modelsKP hZF)) wf
-  obtain_dep ⟨_, _, _, _, _, _, d, N, W, P, _, _, _, target, nt, cone, nodes, _⟩ := ext.limit
-  obtain_dep ⟨N', W', K, target', source⟩ :=
+  haveₛ⟨_, _, _, _, ext⟩ := it_wf_branch_extend_l hZF tree (hw.isLimitOrdinal (ZF.modelsKP hZF)) wf
+  haveₛ⟨_, _, _, _, _, _, d, N, W, P, _, _, _, target, nt, cone, nodes, _⟩ := ext.limit
+  haveₛ⟨N', W', K, target', source⟩ :=
     (ext.tree.sources ω d ((nodes ω d).mpr (Or.inr ⟨rfl, rfl⟩))).mem_l hZF ⟨N, W, target, nt⟩
-  obtain_dep ⟨eqN, eqW⟩ := smdl_unique_l I target'.1 target.1
+  haveₛ⟨eqN, eqW⟩ := smdl_unique_l I target'.1 target.1
   subst N' W'
   have legs := cone.toIt_embedding_d
-  obtain_dep ⟨R, _, same⟩ := h.control_const_l hZF tree branch legs 18
-  obtain_dep ⟨F, ff, fs⟩ := h.limit_values_l hZF tree branch legs 20
+  haveₛ⟨R, _, same⟩ := h.control_const_l hZF tree branch legs 18
+  haveₛ⟨F, ff, fs⟩ := h.limit_values_l hZF tree branch legs 20
   have read i x (hx : Rd_entry_d i x F) :=
     h.image_l hZF tree legs target source same ((fs i x).mp hx)
   have fn : Fn0_d ω R F := ff.retarget_l (fun i x hx => (read i x hx).1)
-  obtain_dep ⟨e, _, he⟩ := hw.1.1
+  haveₛ⟨e, _, he⟩ := hw.1.1
   chaseₛ [ff] at e as ⟨x, _, hx⟩
-  obtain_dep ⟨_, _, α, J, rank⟩ := (read e x hx).2
+  haveₛ⟨_, _, α, J, rank⟩ := (read e x hx).2
   obtainₛ L, lf, ls := ⟪J ∘ F⟫ via (fn0_function_l (ZF.modelsKP hZF) fn), (fn0_function_l (ZF.modelsKP hZF) rank.function)
-  obtain_dep ⟨E, wf, edges⟩ := wf_membership_l hZF α
+  haveₛ⟨E, wf, edges⟩ := wf_membership_l hZF α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j a b succ ha hb
-  obtain_dep ⟨_, x, hx, xa⟩ := (ls i a).mp ha
-  obtain_dep ⟨_, y, hy, yb⟩ := (ls j b).mp hb
+  haveₛ⟨_, x, hx, xa⟩ := (ls i a).mp ha
+  haveₛ⟨_, y, hy, yb⟩ := (ls j b).mp hb
   haveₛ step := h.proper_l via [(fs i x).mp hx, (fs j y).mp hy]
   exact (edges b a).mpr ⟨by chaseₛ, by chaseₛ,
     rank.proper x y a b xa yb step.1 step.2⟩
@@ -205,9 +206,9 @@ theorem illfounded_l : ¬ It_wf_branch_d hZF ω ω T Q G B := by
 include h tree branch in
 /-- 由同一枝的实际直接极限及上面的反证得到不良基见证。 -/
 theorem limit_l (b : It_branch_d ω T B) : It_ill_branch_d hZF ω ω T Q G B := by
-  obtain_dep ⟨e, _, he⟩ := tree.omega.1.1
-  obtain_dep ⟨i, hi, _⟩ := b.cofinal e he
-  obtain_dep ⟨L, V, p, J, R, q, d, N, W, order, system, elementary, limit, model⟩ :=
+  haveₛ⟨e, _, he⟩ := tree.omega.1.1
+  haveₛ⟨i, hi, _⟩ := b.cofinal e he
+  haveₛ⟨L, V, p, J, R, q, d, N, W, order, system, elementary, limit, model⟩ :=
     it_branch_data_l hZF tree.omega tree.diagram b ⟨i, hi⟩
   exact ⟨b, L, V, p, J, R, q, d, N, W, order, system, elementary, limit, model,
     fun wf => h.illfounded_l hZF tree branch

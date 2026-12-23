@@ -39,7 +39,7 @@ theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
   case bound =>
     exact fun B C hB hC => (hP C).mpr (fun x hx => ((hC x).mp hx).elim
       ((hP B).mp hB x) (fun ⟨_, _, _, _, _, _, _, _, hx⟩ => by chaseₛ))
-  obtain_dep ⟨Q, hQ, hz, hs⟩ := ZFC.iterate_l I hZF hω hG ((hP A).mpr hA)
+  haveₛ⟨Q, hQ, hz, hs⟩ := ZFC.iterate_l I hZF hω hG ((hP A).mpr hA)
   have step i j B C (hij : M.SuccessorOf j i) (hi : M.PairMember I i B Q) (hj : M.PairMember I j C Q) :
       Fc_step_d I ω T K B C := ((hg B C).mp (hs i j B C hij hi hj)).2
   have mono := ZF.cc_increasing_of_successor_l I hZF hω hQ
@@ -48,15 +48,15 @@ theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
   have hu : Cc_union_d I Q N := fun x => (hN x).trans
     ⟨fun ⟨B, hB, hx⟩ => (hR B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
       fun ⟨i, B, hi, hx⟩ => ⟨B, (hR B).mpr ⟨i, hi⟩, hx⟩⟩
-  obtain_dep ⟨e, he, _⟩ := hω.1.1
+  haveₛ⟨e, he, _⟩ := hω.1.1
   refine_pack ⟨P, Q, N, hP, hQ, hz, step, hu,
     (fun x hx => (hu x).mpr ⟨e, A, hz e he, hx⟩), ?_, ?_, ?_⟩
   · intro x hx
-    obtain_dep ⟨i, B, hi, hx⟩ := (hu x).mp hx
+    haveₛ⟨i, B, hi, hx⟩ := (hu x).mp hx
     exact (hP B).mp (by chaseₛ) x hx
   · rintro x ⟨n, s, t, p, hn, hs, ht, hp, hx⟩
-    obtain_dep ⟨i, B, hi, hb⟩ := fillₛ ZF.cc_fseq_bound_l via []
-    obtain_dep ⟨j, hji, hjω⟩ := hω.1.2 i (by chaseₛ)
+    haveₛ⟨i, B, hi, hb⟩ := ZF.cc_fseq_bound_l via []
+    haveₛ⟨j, hji, hjω⟩ := hω.1.2 i (by chaseₛ)
     chaseₛ [hQ] at j as ⟨C, _, hj⟩
     exact (hu x).mpr ⟨j, C, hj, (step i j B C hji hi hj x).mpr (Or.inr ⟨n, s, t, p, hn, hb, ht, hp, hx⟩)⟩
   · intro B hAB hB

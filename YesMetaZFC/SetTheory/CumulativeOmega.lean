@@ -56,14 +56,14 @@ theoremₛ finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 
       · exact .inl ((qx t).mpr (fun v vt => ((ins v).mp (sub v vt)).elim id (fun e => (at₀ (e ▸ vt)).elim)))
     · rintro (tq | tw) v vt
       · exact (ins v).mpr (.inl ((qx t).mp tq v vt))
-      · obtain_dep ⟨b,bq,h⟩ := (image t).mp tw
+      · haveₛ⟨b,bq,h⟩ := (image t).mp tw
         exact (ins v).mpr ((h v).mp vt |>.imp_left ((qx b).mp bq v))
 
 /-- 极限秩层对两个已入层对象的无序对封闭。 -/
 theoremₛ v_doubleton_mem_l (z) .. (I)
     {δ V a b p} (lim : M.IsLimitOrdinal δ) (rank : V_d I δ V)
     (aV : M.mem a V) (bV : M.mem b V) (pair : ∀ x, M.mem x p ↔ x = a ∨ x = b) : M.mem p V := by
-  obtain_dep ⟨U,uV,au,bu⟩ := v_joint_bound_l I rank aV bV
+  haveₛ⟨U,uV,au,bu⟩ := v_joint_bound_l I rank aV bV
   obtainₛ P, pow := ⟪𝒫(U)⟫
   exact v_subset_mem_l I rank (fillₛ v_power_mem_l via []) fun x hx =>
     ((pair x).mp hx).elim (fun eq => eq.symm ▸ (pow a).mpr au) (fun eq => eq.symm ▸ (pow b).mpr bu)
@@ -72,7 +72,7 @@ theoremₛ v_kpair_mem_l (z) {δ V a b p}
     (lim) (rank : V_d (kp_pair_l (ZF.modelsKP z)) δ V)
     (aV bV) (pair : KPair_d M p a b) : M.mem p V := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨s,t,sa,tab,pst⟩ := pair
+  haveₛ⟨s,t,sa,tab,pst⟩ := pair
   have sV := v_doubleton_mem_l z I lim rank aV aV (fun x => (sa x).trans ⟨Or.inl,fun h => h.elim id id⟩)
   have tV := v_doubleton_mem_l z I lim rank aV bV tab
   exact v_doubleton_mem_l z I lim rank sV tV pst
@@ -114,7 +114,7 @@ theoremₛ v_omega_countable_l (CM : M.Models ZFC) {ω V} (hw : M.IsOmega ω)
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) V ω := by
   let z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨F,rec,step⟩ := rank
+  haveₛ⟨F,rec,step⟩ := rank
   obtainₛ A, range := ⟪ranₛ(F)⟫ via rec.1.2
   have fn : M.IsSetFunctionFromTo I F ω A := ⟨rec.1.2.1,rec.1.2.2,fun i hi => by
     obtain ⟨W,edge⟩ := (rec.1.2.2 i).mp hi
@@ -124,7 +124,7 @@ theoremₛ v_omega_countable_l (CM : M.Models ZFC) {ω V} (hw : M.IsOmega ω)
       obtain ⟨i,edge⟩ := (range W).mp hW
       chaseₛ)
   have next n (nw : M.mem n ω) : ∃ s, M.mem s ω ∧ M.mem n s := by
-    obtain_dep ⟨s,hs,sw⟩ := hw.1.2 n nw
+    haveₛ⟨s,hs,sw⟩ := hw.1.2 n nw
     exact ⟨s,sw,hs.predecessor_mem⟩
   have union : M.IsUnionOf V A := by
     intro x

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureLimitCode
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.LimitDiagram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度迭代图的添列
 
@@ -52,8 +53,8 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
   let I := kp_pair_l k
   have h := old.relation
   have no := KP.mem_irrefl_d k α
-  obtain_dep ⟨β, ob, hβ⟩ := KP.ordinal_successor_l k h.order.ordinal
-  obtain_dep ⟨U, ord, lin, _⟩ := it_linear_order_l k ob
+  haveₛ⟨β, ob, hβ⟩ := KP.ordinal_successor_l k h.order.ordinal
+  haveₛ⟨U, ord, lin, _⟩ := it_linear_order_l k ob
   have step i : M.mem i β ↔ M.mem i α ∨ i = α := (hβ i).trans
     (or_congr_right ⟨Z.1.eq_of_same_members i α, fun e => e ▸ fun _ => Iff.rfl⟩)
   have use i j : Rd_entry_d i j U ↔ Rd_entry_d i j L ∨ j = α ∧ (i = α ∨ M.mem i α) := by
@@ -66,12 +67,12 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
     · rintro (⟨hi, hj, ij⟩ | ⟨rfl, eq⟩)
       · balance via []
       · exact ⟨(step i).mpr eq.symm, hβ.predecessor_mem, eq⟩
-  obtain_dep ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) k I
+  haveₛ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) k I
     ⟨h.order.ordinal, h.model_function, h.model_domain⟩ ob hβ
-  obtain_dep ⟨K', kf, ks⟩ := Structure.IsSequenceOfLength.exists_append (value := b) k I
+  haveₛ⟨K', kf, ks⟩ := Structure.IsSequenceOfLength.exists_append (value := b) k I
     ⟨h.order.ordinal, old.index_function, old.index_domain⟩ ob hβ
-  obtain_dep ⟨e, eid, es⟩ := spred_s1_identity_l k target
-  obtain_dep ⟨G', gf, gd, gs⟩ := it_finish_maps_kp_l k h.order h.map_function h.map_domain (fun _ hx => hx)
+  haveₛ⟨e, eid, es⟩ := spred_s1_identity_l k target
+  haveₛ⟨G', gf, gd, gs⟩ := it_finish_maps_kp_l k h.order h.map_function h.map_domain (fun _ hx => hx)
     col.function col.domain (e := e) use ord.relation
   have before i c (hi : M.mem i α) : Rd_entry_d i c Q' ↔ Rd_entry_d i c Q :=
     (qs i c).trans ⟨fun t => t.elim id (fun he => (no (he.1 ▸ hi)).elim), Or.inl⟩
@@ -82,14 +83,14 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
   have tipK x : Rd_entry_d α x K' ↔ x = b := (ks α x).trans
     ⟨fun t => t.elim (fun hx => (no ((old.index_domain α).mpr ⟨x, hx⟩)).elim) And.right, fun eq => Or.inr ⟨rfl, eq⟩⟩
   have bound {i j f} (hf : It_map_d G i j f) : M.mem i α ∧ M.mem j α := by
-    obtain_dep ⟨r, hr, rf⟩ := hf
+    haveₛ⟨r, hr, rf⟩ := hf
     exact h.order.bound i j ⟨r, hr, (h.map_domain r).mpr ⟨f, rf⟩⟩
   have gold i j f (hj : M.mem j α) : It_map_d G' i j f ↔ It_map_d G i j f :=
     (gs i j f).trans ⟨fun t => t.elim id (fun he => (no (he.1 ▸ hj)).elim), Or.inl⟩
   have source i c X R (ic : Rd_entry_d i c Q') (s : Smdl_d I c X R) :
       ∃ a U A, Rd_entry_d i a K' ∧ Dj_stage_d a X U ∧ Ra_cut_d U X A ∧ Spred_d I c X A R := by
     rcases (qs i c).mp ic with oldc | ⟨rfl, rfl⟩
-    · obtain_dep ⟨a, U, A, ia, hx, cut, st⟩ := old.source i c X R oldc s
+    · haveₛ⟨a, U, A, ia, hx, cut, st⟩ := old.source i c X R oldc s
       balance via []
     · obtain ⟨rfl, rfl⟩ := smdl_unique_l I s target.1
       balance via []
@@ -131,8 +132,8 @@ theoremₛ dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P}
       · exact h.models i c ic
       · balance [target.1]
     · intro i j f c X R c' Y' S' hf ic jc sx sy
-      obtain_dep ⟨_, _, A, _, _, _, px⟩ := source i c X R ic sx
-      obtain_dep ⟨_, _, B, _, _, _, py⟩ := source j c' Y' S' jc sy
+      haveₛ⟨_, _, A, _, _, _, px⟩ := source i c X R ic sx
+      haveₛ⟨_, _, B, _, _, _, py⟩ := source j c' Y' S' jc sy
       haveₛ elem := typed via []
       exact ⟨elem.inject, fun x y u v => spred_s1_atoms_l I k px py elem (x := x) (y := y) (u := u) (v := v)⟩
   have critical i j f x y (hf : It_map_d G' i j f) (ix : Rd_entry_d i x K') (jy : Rd_entry_d j y K') :
@@ -158,11 +159,11 @@ theoremₛ dj_limit_column_l (Z) {α L Q G K b Y V P}
     ∃ d W, ∃ target : Spred_d I d Y V W, Dj_stage_d b Y V ∧ Dj_column_d I α Q G K b Y d W P target.1 := by
   let k := ZF.modelsKP Z
   have s := succ
-  obtain_dep ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, _, _, _, _⟩ := s
-  obtain_dep ⟨A', p', H', R', q', c', C', S', E', raw', lift⟩ := dj_jensen_limit_l Z old ne
+  haveₛ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, _, _, _, _⟩ := s
+  haveₛ⟨A', p', H', R', q', c', C', S', E', raw', lift⟩ := dj_jensen_limit_l Z old ne
   obtain ⟨_, _, _, _, eC, _, eE⟩ := raw.unique_l k raw'
   have wf := eE ▸ eC ▸ iso.well_founded_l k
-  obtain_dep ⟨Y', F', V', d, W, P', b', iso', mark, target, cone, proj, stage, elem, crit⟩ := lift wf
+  haveₛ⟨Y', F', V', d, W, P', b', iso', mark, target, cone, proj, stage, elem, crit⟩ := lift wf
   have seed : ∃ i, M.mem i α ∧ ∃ a, Rd_entry_d i a K := ne.imp fun i hi => ⟨hi, (old.index_domain i).mp hi⟩
   have s' : Dj_limit_succ_d α L Q G K b' Y' V' P' :=
     ⟨A', p', H', R', q', c', C', S', E', F', raw', iso', mark, proj, seed, crit⟩

@@ -24,10 +24,10 @@ theoremₛ Dj_history_d.base_l {D H U α L Q G K' V i n c R d S}
     (si : Dj_at_d Q K' V i κ X A c R) (sn : Dj_at_d Q K' V n δ Y B d S)
     (ij : It_map_d G i n j) :
     ∃ P T, Dj_base_d k κ X P δ Y T j := by
-  obtain_dep ⟨st, P, src⟩ := h.stages i κ X A c R si
-  obtain_dep ⟨en, T, dst⟩ := h.stages n δ Y B d S sn
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨_, _, ly⟩ := en.level
+  haveₛ⟨st, P, src⟩ := h.stages i κ X A c R si
+  haveₛ⟨en, T, dst⟩ := h.stages n δ Y B d S sn
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨_, _, ly⟩ := en.level
   have m := (h.elementary_l Z).arrows i n j c X P R d Y T S ij si.2.2.1 sn.2.2.1 src.2 dst.2
   exact ⟨P, T, ⟨a, oa, ja_value_trace_l K oa lx src.1⟩, ja_value_trans_l K ly,
     ⟨c, R, d, S, src.2, dst.2, m.s0_l I⟩, h.critical i n j κ δ ij si.1 sn.1⟩
@@ -39,7 +39,7 @@ def Dj_at_seed_d (j ξ : M.Domain) (P : M.Domain → Prop) : Prop :=
 
 theoremₛ Dj_at_seed_d.mono_l {ξ} {P Q}
     (p : Dj_at_seed_d j ξ P) (le : ∀ x, P x → Q x) : Dj_at_seed_d j ξ Q := by
-  obtain_dep ⟨U, V, uv, hit, all⟩ := p
+  haveₛ⟨U, V, uv, hit, all⟩ := p
   exact ⟨U, V, uv, hit, fun x hx => le x (all x hx)⟩
 
 namespace Dj_base_d
@@ -47,18 +47,18 @@ variable (s : Dj_base_d k κ X A δ Y B j)
 include s
 
 theoremₛ inject_l : M.IsSetInjectionFromTo I j X Y := by
-  obtain_dep ⟨_, _, _, _, _, _, m⟩ := s.graph
+  haveₛ⟨_, _, _, _, _, _, m⟩ := s.graph
   chaseₛ
 
 theoremₛ closed_l : Rd_closed_d X := by
-  obtain_dep ⟨_, oa, lx⟩ := s.level
+  haveₛ⟨_, oa, lx⟩ := s.level
   exact (ja_value_closed_l K oa lx).1
 
 theoremₛ delta_l {n} {p} (dp : p.IsDelta0) (cp : p.FreeClosed)
     (ρ η : Env M n) (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
     Formula.satisfies ρ p ↔ Formula.satisfies η p := by
-  obtain_dep ⟨_, _, _, _, sx, sy, m⟩ := s.graph
-  obtain_dep ⟨_, _, lx⟩ := s.level
+  haveₛ⟨_, _, _, _, sx, sy, m⟩ := s.graph
+  haveₛ⟨_, _, lx⟩ := s.level
   exact m.base_l I k sx sy (ja_value_trans_l K lx) s.trans dp cp ρ η par
 
 end Dj_base_d
@@ -78,7 +78,7 @@ structure Dj_frame_d (l : M.Models KP) (κ X δ Y j : M.Domain) : Prop where
     ∃ f, M.mem f X ∧ Fn0_d κ κ f ∧ ∀ i v, Rd_entry_d i v f → φ.denote ρ v i
 
 theoremₛ Dj_base_d.frame_l (s : Dj_base_d k κ X A δ Y B j) : Dj_frame_d k κ X δ Y j := by
-  obtain_dep ⟨_,oa,lx⟩ := s.level
+  haveₛ⟨_,oa,lx⟩ := s.level
   have kx := (s.inject_l Z).1.input_mem_of_pairMember s.move
   exact ⟨s.move,s.inject_l Z,s.closed_l Z,s.delta_l Z,fun _ h => ja_separation_l Z oa lx h,
     fun φ ρ => ja_uniform_l Z oa lx kx kx φ ρ⟩
@@ -93,9 +93,9 @@ theoremₛ separate_l {U V} (uv : Rd_entry_d U V j)
     ∃ P T, Rd_entry_d P T j ∧
       (∀ x, M.mem x P ↔ M.mem x U ∧ φ.denote ρ x) ∧ (∀ y, M.mem y T ↔ M.mem y V ∧ φ.denote η y) := by
   have fn := s.inject.1
-  obtain_dep ⟨P,px,read⟩ := s.sep (fn.input_mem_of_pairMember uv) φ ρ
+  haveₛ⟨P,px,read⟩ := s.sep (fn.input_mem_of_pairMember uv) φ ρ
     (fun i => fn.input_mem_of_pairMember (par i))
-  obtain_dep ⟨T,_,pt⟩ := fn.2.2 P px
+  haveₛ⟨T,_,pt⟩ := fn.2.2 P px
   exact ⟨P,T,pt,read,(delta_separates_l I s.delta φ ρ η par pt uv).mp read⟩
 
 theoremₛ principal_l {ξ} (xd : M.mem ξ δ) : Dj_at_seed_d j ξ (fun i => M.mem i κ) :=
@@ -104,10 +104,10 @@ theoremₛ principal_l {ξ} (xd : M.mem ξ δ) : Dj_at_seed_d j ξ (fun i => M.m
 theoremₛ inter_l .. {P Q}
     (p) (q : Dj_at_seed_d j ξ Q) :
     Dj_at_seed_d j ξ (fun i => P i ∧ Q i) := by
-  obtain_dep ⟨U, V, uv, xv, left⟩ := p
-  obtain_dep ⟨W, T, wt, xt, right⟩ := q
+  haveₛ⟨U, V, uv, xv, left⟩ := p
+  haveₛ⟨W, T, wt, xt, right⟩ := q
   let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ∈ y⟫, delta0 := deltaₛ .mem .. }
-  obtain_dep ⟨L, R, lr, src, dst⟩ := s.separate_l Z uv φ ⟨fun _ => W, fun _ => W⟩
+  haveₛ⟨L, R, lr, src, dst⟩ := s.separate_l Z uv φ ⟨fun _ => W, fun _ => W⟩
     ⟨fun _ => T, fun _ => T⟩ (fun _ => wt)
   refine ⟨L, R, lr, (dst ξ).mpr ⟨xv, ?_⟩, ?_⟩
   · simpa only [φ, schema_read, Formula.satisfies_mem_iff] using! xt
@@ -116,7 +116,7 @@ theoremₛ inter_l .. {P Q}
     exact ⟨left i iu, right i (by simpa only [φ, schema_read, Formula.satisfies_mem_iff] using! iw)⟩
 
 theoremₛ witness_l .. (p) : ∃ i, P i := by
-  obtain_dep ⟨U, V, uv, xv, all⟩ := p
+  haveₛ⟨U, V, uv, xv, all⟩ := p
   let φ := class! ⟪x | ∃ y ∈ x, ⊤⟫
   let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have read x : Formula.satisfies (ρ x) φ ↔ ∃ i, M.mem i x := by
@@ -124,7 +124,7 @@ theoremₛ witness_l .. (p) : ∃ i, P i := by
     rfl
   have abs := s.delta (p := φ) (.existsMem _ .truth) (by closedₛ)
     (ρ U) (ρ V) (fun _ => uv)
-  obtain_dep ⟨i, iu⟩ := (read U).mp (abs.mpr ((read V).mpr ⟨ξ, xv⟩))
+  haveₛ⟨i, iu⟩ := (read U).mp (abs.mpr ((read V).mpr ⟨ξ, xv⟩))
   balance via []
 
 end Dj_frame_d

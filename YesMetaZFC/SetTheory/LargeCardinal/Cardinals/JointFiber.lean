@@ -12,6 +12,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.SourceProjection
 import YesMetaZFC.SetTheory.Filter.Finite
 import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数个有限支撑的统一坐标列
 
@@ -42,16 +43,16 @@ theoremₛ ec_coordinates_l (hZF : M.Models ZF) {ω L S A} (hω : M.IsOmega ω)
   obtainₛ E, he, spec := ⟪p ∈ D ↦ x ∈ L | Ec_value_d(A, p, x)⟫
   case unique =>
     intro p _ x y hx hy
-    obtain_dep ⟨n, i, a, hp, hna, hix⟩ := hx
-    obtain_dep ⟨m, k, b, hp', hmb, hky⟩ := hy
+    haveₛ⟨n, i, a, hp, hna, hix⟩ := hx
+    haveₛ⟨m, k, b, hp', hmb, hky⟩ := hy
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     have e := af.1.2 n b a hmb hna
     subst b
     balance via [(hS a).mp (hA.bound_l hna).2]
   case bound =>
     intro p x _ hx
-    obtain_dep ⟨n, _, a, _, hna, hix⟩ := hx
-    obtain_dep ⟨_, _, ha⟩ := (hS a).mp (hA.bound_l hna).2
+    haveₛ⟨n, _, a, _, hna, hix⟩ := hx
+    haveₛ⟨_, _, ha⟩ := (hS a).mp (hA.bound_l hna).2
     chaseₛ
   letₛ C := ⟪ranₛ(E)⟫
   have ef : M.IsSetFunctionFromTo I E D C := ⟨he.1, he.2.1,
@@ -67,7 +68,7 @@ theoremₛ ec_coordinates_l (hZF : M.Models ZF) {ω L S A} (hω : M.IsOmega ω)
     obtainₛ p from (hC x).mp hx
     balance via [((spec p x).mp hp).2]
   · rintro ⟨n, a, i, hna, hix⟩
-    obtain_dep ⟨m, hm, ha⟩ := (hS a).mp (hA.bound_l hna).2
+    haveₛ⟨m, hm, ha⟩ := (hS a).mp (hA.bound_l hna).2
     obtainₛ p from I.total n i
     have hv : Ec_value_d A p x := ⟨n, i, a, hp, hna, hix⟩
     have hpD := (hD p).mpr ⟨(hW p).mpr ⟨n, (hA.bound_l hna).1, i,
@@ -104,12 +105,12 @@ theoremₛ ec_finite_bound_l (hZF) {ω m q} (hω)
   have fin : Finite_d I ω D := ⟨m, hm, ZF.ordinal_image_bound_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) m hm)
     ⟨id, hid.1⟩ qD (fun x hx => ((hD x).mp hx).imp fun i hi => ⟨by chaseₛ, hi⟩)⟩
   by_cases hn : ∃ x, M.mem x D
-  · obtain_dep ⟨k, hk, bound⟩ := ZF.finite_max_l I hZF hω (hω.isOrdinal (ZF.modelsKP hZF)) fin
+  · haveₛ⟨k, hk, bound⟩ := ZF.finite_max_l I hZF hω (hω.isOrdinal (ZF.modelsKP hZF)) fin
       (fun x hx => ((hD x).mp hx).elim fun _ hh => (hq.bound_l hh).2) hn
-    obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 k (((hD k).mp hk).elim fun _ hh => (hq.bound_l hh).2)
+    haveₛ⟨n, hn, hnω⟩ := hω.1.2 k (((hD k).mp hk).elim fun _ hh => (hq.bound_l hh).2)
     exact ⟨n, hnω, hq.retarget_l fun i x hix => ((bound x ((hD x).mpr ⟨i, hix⟩))).elim
       (fun hx => (hn x).mpr (Or.inl hx)) (fun e => e.symm ▸ hn.predecessor_mem)⟩
-  · obtain_dep ⟨z, _, hzω⟩ := hω.1.1
+  · haveₛ⟨z, _, hzω⟩ := hω.1.1
     exact ⟨z, hzω, hq.retarget_l fun i x hix => (hn ⟨x, (hD x).mpr ⟨i, hix⟩⟩).elim⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -133,7 +134,7 @@ theoremₛ ec_factor_l (hZF : M.Models ZF) {m n L a b} (ha : Fn0_d m L a)
   case value =>
     intro i hi
     chaseₛ [ha] at i as ⟨x, _, hix⟩
-    obtain_dep ⟨j, hjx⟩ := hc i x hix
+    haveₛ⟨j, hjx⟩ := hc i x hix
     refine ⟨j, by chaseₛ, ⟨x, hix, hjx⟩, ?_⟩
     chaseₛ
   refine ⟨q, by balance [fn0_of_function_l] , ha, fun i hi => ?_⟩
@@ -144,8 +145,8 @@ theoremₛ ec_factor_unique_l (hE : Extensional M) {m n L a b q r : M.Domain}
     (hq : Fn0_d m n q) (hr : Fn0_d m n r) (hqa : Cp0_d m n L q b a) (hra : Cp0_d m n L r b a) : q = r := by
   apply hq.ext_l hE hr
   intro i hi
-  obtain_dep ⟨j, _, x, hx, hij, hjx, hix⟩ := hqa.2 i hi
-  obtain_dep ⟨k, _, y, hy, hik, hky, hiy⟩ := hra.2 i hi
+  haveₛ⟨j, _, x, hx, hij, hjx, hix⟩ := hqa.2 i hi
+  haveₛ⟨k, _, y, hy, hik, hky, hiy⟩ := hra.2 i hi
   balance via [hqa.1.2]
 
 theoremₛ ec_prefix_l (hZF) {ω m L a f} (hω : M.IsOmega ω) (hm : M.mem m ω)
@@ -153,15 +154,15 @@ theoremₛ ec_prefix_l (hZF) {ω m L a f} (hω : M.IsOmega ω) (hm : M.mem m ω)
     (hc : ∀ i x, Rd_entry_d i x a → ∃ j, Rd_entry_d j x f) :
     ∃ n b q, M.mem n ω ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) b n L ∧
       Fn0_d m n q ∧ Cp0_d m n L q b a ∧ M.MemberSubset b f := by
-  obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF ha hf hc
-  obtain_dep ⟨n, hn, hqn⟩ := ec_finite_bound_l hZF hω hm hq
+  haveₛ⟨q, hq, hqa⟩ := ec_factor_l hZF ha hf hc
+  haveₛ⟨n, hn, hqn⟩ := ec_finite_bound_l hZF hω hm hq
   letₛ b := ⟪f ↾ n⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have bn := hb.isSetFunctionFromTo hf.1 (hω.transitive (ZF.modelsKP hZF) n hn)
   have bf := fn0_of_function_l (ZF.modelsKP hZF) bn
   refine_pack ⟨n, b, q, hn, ⟨bn, fun i j x hi hj => hf.2 i j x ((hb.2 i x).mp hi).2 ((hb.2 j x).mp hj).2⟩,
     hqn, ⟨ha, fun i hi => ?_⟩,
     (fillₛ res0_of_restriction_l .. (fn0_of_function_l (ZF.modelsKP hZF) hf.1) hb).1⟩
-  obtain_dep ⟨j, _, x, hx, hij, hjx, hix⟩ := hqa.2 i hi
+  haveₛ⟨j, _, x, hx, hij, hjx, hix⟩ := hqa.2 i hi
   chaseₛ
 
 theoremₛ ec_join_l (hZF) {ω L m n a b} (hω hm) (hn : M.mem n ω)
@@ -169,7 +170,7 @@ theoremₛ ec_join_l (hZF) {ω L m n a b} (hω hm) (hn : M.mem n ω)
       M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) c k L ∧
       Fn0_d m k q ∧ Cp0_d m k L q c a ∧ Fn0_d n k r ∧ Cp0_d n k L r c b := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨l, d, hl, _, hd, had, hbd⟩ := ZF.fseq_join_l I hZF hω hm hn
+  haveₛ⟨l, d, hl, _, hd, had, hbd⟩ := ZF.fseq_join_l I hZF hω hm hn
     (fn0_function_l (ZF.modelsKP hZF) ha) (fn0_function_l (ZF.modelsKP hZF) hb)
   letₛ D := ⟪ranₛ(d)⟫
   have dD : M.IsSetFunctionFromTo I d l D := ⟨hd.1, hd.2.1,
@@ -178,14 +179,14 @@ theoremₛ ec_join_l (hZF) {ω L m n a b} (hω hm) (hn : M.mem n ω)
   have finite := ZF.ordinal_image_bound_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) l hl)
     ⟨id, hid.1⟩ dD (fun x hx => ((hD x).mp hx).imp fun i hi => ⟨by chaseₛ, hi⟩)
   -- 只枚举两支撑的有限并集，不要求支撑字母表包含背景 ω。
-  obtain_dep ⟨k, c, hk, _, bij⟩ := fillₛ ZF.small_enumeration_l via [ZF.omega_cardinal_l I hZF hω]
+  haveₛ⟨k, c, hk, _, bij⟩ := ZF.small_enumeration_l via [ZF.omega_cardinal_l I hZF hω]
   have sub : M.MemberSubset D L := fun x hx => ((hD x).mp hx).elim fun _ hi => hd.output_mem_of_pairMember hi
   have hc : M.IsSetInjectionFromTo I c k L :=
     ⟨fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) bij.1.1).mono_target_l sub), bij.1.2⟩
   have covered i x (hix : Rd_entry_d i x d) : ∃ j, Rd_entry_d j x c :=
     (bij.2 x ((hD x).mpr ⟨i, hix⟩)).imp fun _ h => h.2
-  obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF ha hc (fun i x hi => covered i x ((had.2 i x).mp hi).2)
-  obtain_dep ⟨r, hr, hrb⟩ := ec_factor_l hZF hb hc (fun i x hi => by
+  haveₛ⟨q, hq, hqa⟩ := ec_factor_l hZF ha hc (fun i x hi => covered i x ((had.2 i x).mp hi).2)
+  haveₛ⟨r, hr, hrb⟩ := ec_factor_l hZF hb hc (fun i x hi => by
     balance [covered] via [(hbd.2 i x).mp hi])
   balance via []
 
@@ -233,22 +234,22 @@ theoremₛ ei_order_l (hZF) {ω L} (hω) :
   obtainₛ O, _rel, spec := ⟪a, b ∈ J | ∃ q, ei_map_sat_l(ω, L, a, b, q)⟫ using I
   refine ⟨J, O, hJ, ⟨?_, ?_, fun a b h => ⟨((spec a b).mp h).1, ((spec a b).mp h).2.1⟩, ?_⟩, spec⟩
   · intro a ha
-    obtain_dep ⟨m, hm, hma, inj⟩ := (hJ a).mp ha
-    obtain_dep ⟨q, hq, hc⟩ := ec_factor_l hZF hma ⟨by balance [fn0_function_l] , inj⟩
+    haveₛ⟨m, hm, hma, inj⟩ := (hJ a).mp ha
+    haveₛ⟨q, hq, hc⟩ := ec_factor_l hZF hma ⟨by balance [fn0_function_l] , inj⟩
       (fun i _ hi => ⟨i, hi⟩)
     exact (spec a a).mpr ⟨ha, ha, q, m, m, hm, hm, hq, hma, hc⟩
   · intro a b c hab hbc
-    obtain_dep ⟨ha, hb, q, m, n, hm, hn, hq, hnb, hqa⟩ := (spec a b).mp hab
-    obtain_dep ⟨_, hc, r, n', l, hn', hl, hr, hlc, hrb⟩ := (spec b c).mp hbc
+    haveₛ⟨ha, hb, q, m, n, hm, hn, hq, hnb, hqa⟩ := (spec a b).mp hab
+    haveₛ⟨_, hc, r, n', l, hn', hl, hr, hlc, hrb⟩ := (spec b c).mp hbc
     have e := hrb.1.domain_eq_l hZF.1 hnb
     subst n'
     obtainₛ s from cp0_exists_l (ZF.modelsKP hZF) hq hr
     exact (spec a c).mpr ⟨ha, hc, s, m, l, hm, hl, hs.1, hlc,
       by balance [Cp0_d.assoc_l]⟩
   · intro a b ha hb
-    obtain_dep ⟨m, hm, hma, _⟩ := (hJ a).mp ha
-    obtain_dep ⟨n, hn, hnb, _⟩ := (hJ b).mp hb
-    obtain_dep ⟨k, c, q, r, hk, hkc, hq, hqa, hr, hrb⟩ := ec_join_l hZF hω hm hn hma hnb
+    haveₛ⟨m, hm, hma, _⟩ := (hJ a).mp ha
+    haveₛ⟨n, hn, hnb, _⟩ := (hJ b).mp hb
+    haveₛ⟨k, c, q, r, hk, hkc, hq, hqa, hr, hrb⟩ := ec_join_l hZF hω hm hn hma hnb
     have hc := (hJ c).mpr ⟨k, hk, by balance [fn0_of_function_l, hkc.1] , hkc.2⟩
     exact ⟨c, hc, (spec a c).mpr ⟨ha, hc, q, m, k, hm, hk, hq,
       by balance [fn0_of_function_l, hkc.1] , hqa⟩,
@@ -275,7 +276,7 @@ structure Em_family_d (ω κ L F : M.Domain) : Prop where
 theoremₛ Em_family_d.at_l (hE : Extensional M) {ω κ L F a U n D}
     (h : Em_family_d ω κ L F) (ha : Rd_entry_d a U F) (hn : Fn0_d n L a)
     (hD : ∀ s, M.mem s D ↔ Fn0_d n κ s) : Maximal_d (ℳ := M) D U := by
-  obtain_dep ⟨m, E, _, hm, he, hu⟩ := h.measure a U ha
+  haveₛ⟨m, E, _, hm, he, hu⟩ := h.measure a U ha
   have en := hm.domain_eq_l hE hn
   subst m
   exact hE.eq_of_same_members E D (fun s => (he s).trans (hD s).symm) ▸ hu
@@ -290,8 +291,8 @@ theoremₛ es_measures_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F}
   let I := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨fun n a hn ha => (hF.2.1 a).mp ((hS a).mpr ⟨n, hn, by balance [fn0_function_l]⟩),
     hF.1.2, fun a U ha => ?_⟩
-  obtain_dep ⟨n, D, hn, hD, _, hu, _⟩ := es_family_ultra_l I hZF hω hX hδ h hY hc hL hS hSY hF ha
-  obtain_dep ⟨m, hm, hma⟩ := (hS a).mp ((hF.2.2 a U).mp ha).1
+  haveₛ⟨n, D, hn, hD, _, hu, _⟩ := es_family_ultra_l I hZF hω hX hδ h hY hc hL hS hSY hF ha
+  haveₛ⟨m, hm, hma⟩ := (hS a).mp ((hF.2.2 a U).mp ha).1
   have e := (fn0_of_function_l (ZF.modelsKP hZF) hma).domain_eq_l hZF.1 hn
   exact_pack ⟨n, D, e ▸ hm, hn, hD, hu⟩
 
@@ -320,8 +321,8 @@ theoremₛ ec_test_l (hZF) {ω κ L F m n a c U V E D}
       ∀ s, M.mem s B ↔ M.mem s D ∧ Ec_ok_d κ L a c E s := by
   classical
   by_cases refines : ∃ q, Fn0_d m n q ∧ Cp0_d m n L q c a
-  · obtain_dep ⟨q, hq, hqa⟩ := refines
-    obtain_dep ⟨B, hB, hu⟩ := hco m n q c a U V E hm hn hq hc hqa hV hU hE
+  · haveₛ⟨q, hq, hqa⟩ := refines
+    haveₛ⟨B, hB, hu⟩ := hco m n q c a U V E hm hn hq hc hqa hV hU hE
     exact ⟨B, hu.mpr hEV, fun s => (hB s).trans
       (and_congr (hD s).symm (ec_ok_iff_l hZF.1 hc hinj hq hqa).symm)⟩
   · refine ⟨D, hVD.2.1, fun s => ⟨fun hs => ⟨hs, ?_⟩, And.left⟩⟩
@@ -358,13 +359,13 @@ theoremₛ ec_meet_l (hZF : M.Models ZF) {ω κ L F S P A B n c U D}
     ∃ C, M.mem C U ∧ ∀ s, M.mem s C ↔ M.mem s D ∧ Ec_all_d κ L A B n c s := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have member i Z (hi : M.mem i n) (hz : ∃ a E, Rd_entry_d i a A ∧ Rd_entry_d i E B ∧ ∀ s, M.mem s Z ↔ M.mem s D ∧ Ec_ok_d κ L a c E s) : M.mem Z U := by
-    obtain_dep ⟨a, E, hia, hiE, hz⟩ := hz
-    obtain_dep ⟨m, hm, hma⟩ := (hS a).mp (hA.bound_l hia).2
-    obtain_dep ⟨V, haV⟩ := hF.total m a hm (fn0_of_function_l (ZF.modelsKP hZF) hma)
-    obtain_dep ⟨m', D', _, hma', hd', hv⟩ := hF.measure a V haV
+    haveₛ⟨a, E, hia, hiE, hz⟩ := hz
+    haveₛ⟨m, hm, hma⟩ := (hS a).mp (hA.bound_l hia).2
+    haveₛ⟨V, haV⟩ := hF.total m a hm (fn0_of_function_l (ZF.modelsKP hZF) hma)
+    haveₛ⟨m', D', _, hma', hd', hv⟩ := hF.measure a V haV
     have e := hma'.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hma)
     subst m'
-    obtain_dep ⟨Z', hZ', hz'⟩ := ec_test_l hZF hco hm hn (fn0_of_function_l (ZF.modelsKP hZF) hma) hc hinj
+    haveₛ⟨Z', hZ', hz'⟩ := ec_test_l hZF hco hm hn (fn0_of_function_l (ZF.modelsKP hZF) hma) hc hinj
       haV hU (fillₛ large via [])
       (fun r hr => (hd' r).mp (hv.1.1 E (fillₛ large via []) r hr)) hD hu
     exact (hZF.1.eq_of_same_members Z' Z (fun s => (hz' s).trans (hz s).symm)) ▸ hZ'
@@ -376,20 +377,20 @@ theoremₛ ec_meet_l (hZF : M.Models ZF) {ω κ L F S P A B n c U D}
     chaseₛ [hA] at i as ⟨a, _, hia⟩
     chaseₛ [hB] at i as ⟨E, _, hiE⟩
     let ψ : UnarySchema 5 := { code := closedₛ set! (s E c a L κ) ⟪⌜ec_ok_m⌝ₚ(κ, L, a, c, E, s)⟫ }
-    obtain_dep ⟨Z, hz⟩ := ZF.separation_exists_d hZF ψ
+    haveₛ⟨Z, hz⟩ := ZF.separation_exists_d hZF ψ
       { envₛ[E, c, a, L, κ] with free := fun _ => κ } D
     exact ⟨Z, ⟨a, E, hia, hiE,
       fun s => (hz s).trans (and_congr_right fun _ => readₛ ec_ok_sat_l hZF.1 _ _ _ _ _ _ _)⟩⟩
   case unique =>
     intro i _ Z W hz hw
-    obtain_dep ⟨a, E, hia, hiE, hz⟩ := hz
-    obtain_dep ⟨a', E', hia', hiE', hw⟩ := hw
+    haveₛ⟨a, E, hia, hiE, hz⟩ := hz
+    haveₛ⟨a', E', hia', hiE', hw⟩ := hw
     have e := (fn0_function_l (ZF.modelsKP hZF) hA).1.2 i a' a hia' hia
     subst a'
     have e := (fn0_function_l (ZF.modelsKP hZF) hB).1.2 i E' E hiE' hiE
     subst E'
     exact hZF.1.eq_of_same_members Z W fun s => (hz s).trans (hw s).symm
-  obtain_dep ⟨K, hKU, hk⟩ := finite_meet_l hZF hω hu.base_l n hn H (fn0_of_function_l (ZF.modelsKP hZF) hh)
+  haveₛ⟨K, hKU, hk⟩ := finite_meet_l hZF hω hu.base_l n hn H (fn0_of_function_l (ZF.modelsKP hZF) hh)
   obtainₛ C, specC := ⟪s ∈ D | Ec_all_d(κ, L, A, B, n, c, s)⟫
   refine ⟨C, hu.2.2.1 K C hKU (fun s hs => (specC s).mpr ⟨hu.1 K hKU s hs, ?_⟩)
     (fun s hs => ((specC s).mp hs).1), specC⟩
@@ -430,13 +431,13 @@ theoremₛ ec_levels_l (hZF : M.Models ZF) {ω κ L F S P A B f}
   have levels n C (hnC : Rd_entry_d n C H) := ((spec n C).mp hnC).2
   refine ⟨H, ⟨⟨Q, by balance [fn0_of_function_l]⟩, fun n C hnC s hs => ((levels n C hnC s).mp hs).1⟩,
     ⟨by balance [fn0_of_function_l, hf.1] , fun n hn => ?_⟩, levels⟩
-  obtain_dep ⟨c, hc, hcf, _⟩ := Descriptive.ds_prefix_l I hZF hω hf.1 hn
+  haveₛ⟨c, hc, hcf, _⟩ := Descriptive.ds_prefix_l I hZF hω hf.1 hn
   have sub := (Descriptive.ds_restrict_iff_l I hc hf.1.1).mp hcf
-  obtain_dep ⟨U, hcU⟩ := hF.total n c hn (fn0_of_function_l (ZF.modelsKP hZF) hc)
-  obtain_dep ⟨n', D, _, hc', hD, hu⟩ := hF.measure c U hcU
+  haveₛ⟨U, hcU⟩ := hF.total n c hn (fn0_of_function_l (ZF.modelsKP hZF) hc)
+  haveₛ⟨n', D, _, hc', hD, hu⟩ := hF.measure c U hcU
   have en := hc'.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hc)
   subst n'
-  obtain_dep ⟨C, hCU, hs⟩ := ec_meet_l hZF hω hF hco hS hA hB large hn hc'
+  haveₛ⟨C, hCU, hs⟩ := ec_meet_l hZF hω hF hco hS hA hB large hn hc'
     (fun i j x hi hj => hf.2 i j x ((hcf.2 i x).mp hi).2 ((hcf.2 j x).mp hj).2) hcU hD hu.1
   chaseₛ [hh] at n as ⟨Z, _, hnZ⟩
   have e : Z = C := by
@@ -466,15 +467,15 @@ set_predicate Ec_eval_d / ec_eval_m (ω κ L f g a r) in M :=
 theoremₛ ec_eval_exists_l (hZF : M.Models ZF) {ω κ L m f g a} (ha : Fn0_d m L a)
     (hf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f ω L) (hg : Fn0_d ω κ g)
     (cover : ∀ i x, Rd_entry_d i x a → ∃ j, Rd_entry_d j x f) : ∃ r, Ec_eval_d ω κ L f g a r := by
-  obtain_dep ⟨q, hq, hqa⟩ := fillₛ ec_factor_l via []
+  haveₛ⟨q, hq, hqa⟩ := ec_factor_l via []
   obtainₛ r from cp0_exists_l (ZF.modelsKP hZF) hq hg
   balance via []
 
 theoremₛ ec_eval_unique_l (hE : Extensional M) {ω κ L f g a r s}
     (hf : ∀ i j x, Rd_entry_d i x f → Rd_entry_d j x f → i = j) (hg)
     (hr : Ec_eval_d ω κ L f g a r) (hs : Ec_eval_d ω κ L f g a s) : r = s := by
-  obtain_dep ⟨m, q, hq, hqa, hqr⟩ := hr
-  obtain_dep ⟨n, t, ht, hta, hts⟩ := hs
+  haveₛ⟨m, q, hq, hqa, hqr⟩ := hr
+  haveₛ⟨n, t, ht, hta, hts⟩ := hs
   have e := hta.1.domain_eq_l hE hqa.1
   subst n
   have e := ec_factor_unique_l hE hf ht hq hta hqa
@@ -483,14 +484,14 @@ theoremₛ ec_eval_unique_l (hE : Extensional M) {ω κ L f g a r s}
 
 theoremₛ ec_eval_type_l (hE) {ω κ L f g a r n}
     (ha : Fn0_d n L a) (hr) : Fn0_d n κ r := by
-  obtain_dep ⟨m, _, _, hm, ht⟩ := hr
+  haveₛ⟨m, _, _, hm, ht⟩ := hr
   exact hm.1.domain_eq_l hE ha ▸ ht.1
 
 theoremₛ ec_eval_comp_l (hKP : M.Models KP) {ω κ L f g a c r s m n q}
     (hf : Fn0_d ω L f) (hg) (hc : Fn0_d n L c) (hq : Fn0_d m n q)
     (hqa : Cp0_d m n L q c a) (hrs : Cp0_d m n κ q s r) (he : Ec_eval_d ω κ L f g c s) :
     Ec_eval_d ω κ L f g a r := by
-  obtain_dep ⟨n', t, ht, htc, hts⟩ := he
+  haveₛ⟨n', t, ht, htc, hts⟩ := he
   have e := htc.1.domain_eq_l hKP.1 hc
   subst n'
   obtainₛ u from cp0_exists_l hKP hq ht
@@ -498,7 +499,7 @@ theoremₛ ec_eval_comp_l (hKP : M.Models KP) {ω κ L f g a c r s m n q}
 
 theoremₛ ec_late_bound_l (hZF) {ω i k} (hω : M.IsOmega ω)
     (hi : M.mem i ω) (hk : M.mem k ω) : ∃ n, M.mem n ω ∧ M.mem i n ∧ M.MemberSubset k n := by
-  obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 i hi
+  haveₛ⟨s, hs, hsω⟩ := hω.1.2 i hi
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare k hk s hsω with e | hks | hsk
   · exact ⟨s, hsω, hs.predecessor_mem, fun x hx => (e x).mp hx⟩
   · exact ⟨s, hsω, hs.predecessor_mem, (hω.members_areOrdinals (ZF.modelsKP hZF) s hsω).transitive k hks⟩
@@ -509,25 +510,26 @@ theoremₛ ec_levels_realize_l (hZF) {ω κ L S A B f g H}
     (hω) (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω L S) (hA : Fn0_d ω S A)
     (hf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f ω L)
     (covered : ∀ i a j x, Rd_entry_d i a A → Rd_entry_d j x a → ∃ n, Rd_entry_d n x f)
-    (fiber : Ef_fiber_d ω κ H g) (read : ∀ n C, Rd_entry_d n C H → Ec_level_d κ L A B f n C) :
+    (fiber : Ef_fiber_d ω κ H g) (read : ∀ n C, Rd_entry_d n C H → ∀ s, M.mem s C →
+      ∀ c, Fn0_d n L c → M.MemberSubset c f → Ec_all_d κ L A B n c s) :
     ∀ i a E, Rd_entry_d i a A → Rd_entry_d i E B → ∃ r, M.mem r E ∧ Ec_eval_d ω κ L f g a r := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   intro i a E hia hiE
-  obtain_dep ⟨m, hm, hma⟩ := (hS a).mp (hA.bound_l hia).2
-  obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF (fn0_of_function_l (ZF.modelsKP hZF) hma) hf (covered i a · · hia)
-  obtain_dep ⟨k, hk, hqk⟩ := ec_finite_bound_l hZF hω hm hq
-  obtain_dep ⟨n, hn, hin, hkn⟩ := ec_late_bound_l hZF hω (hA.bound_l hia).1 hk
+  haveₛ⟨m, hm, hma⟩ := (hS a).mp (hA.bound_l hia).2
+  haveₛ⟨q, hq, hqa⟩ := ec_factor_l hZF (fn0_of_function_l (ZF.modelsKP hZF) hma) hf (covered i a · · hia)
+  haveₛ⟨k, hk, hqk⟩ := ec_finite_bound_l hZF hω hm hq
+  haveₛ⟨n, hn, hin, hkn⟩ := ec_late_bound_l hZF hω (hA.bound_l hia).1 hk
   have hqn := hqk.mono_target_l hkn
-  obtain_dep ⟨c, hc, hcf, _⟩ := Descriptive.ds_prefix_l I hZF hω hf.1 hn
+  haveₛ⟨c, hc, hcf, _⟩ := Descriptive.ds_prefix_l I hZF hω hf.1 hn
   have hqc : Cp0_d m n L q c a := ⟨hqa.1, fun j hj => by
-    obtain_dep ⟨k, _, x, hx, hjk, hkx, hjx⟩ := hqa.2 j hj
+    haveₛ⟨k, _, x, hx, hjk, hkx, hjx⟩ := hqa.2 j hj
     chaseₛ⟩
-  obtain_dep ⟨Z, s, hnZ, hsZ, hs, hsg⟩ := fiber.2 n hn
-  have ok := ((read n Z hnZ s).mp hsZ).2 c (fn0_of_function_l (ZF.modelsKP hZF) hc)
+  haveₛ⟨Z, s, hnZ, hsZ, hs, hsg⟩ := fiber.2 n hn
+  have ok := read n Z hnZ s hsZ c (fn0_of_function_l (ZF.modelsKP hZF) hc)
     ((Descriptive.ds_restrict_iff_l I hc hf.1.1).mp hcf) i a E hin hia hiE
-  obtain_dep ⟨r, hrE, hsr⟩ := ok m n q hqn (fn0_of_function_l (ZF.modelsKP hZF) hc) hqc
+  haveₛ⟨r, hrE, hsr⟩ := ok m n q hqn (fn0_of_function_l (ZF.modelsKP hZF) hc) hqc
   refine_pack ⟨r, hrE, m, q, hq, hqa, hsr.1, fun j hj => ?_⟩
-  obtain_dep ⟨k, hkn, x, hx, hjk, hkx, hjx⟩ := hsr.2 j hj
+  haveₛ⟨k, hkn, x, hx, hjk, hkx, hjx⟩ := hsr.2 j hj
   exact_pack ⟨k, by balance [hω.transitive, ZF.modelsKP] , x, hx, hjk,
     hkx.elim (fun p hp => ⟨p, hp.1, hsg p hp.2⟩), hjx⟩
 
@@ -542,16 +544,17 @@ theoremₛ es_joint_fiber_l (hZF) {ω κ L F S P A B}
     ∃ f g, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f ω L ∧ Fn0_d ω κ g ∧
       (∀ i a j x, Rd_entry_d i a A → Rd_entry_d j x a → ∃ n, Rd_entry_d n x f) ∧
       ∀ i a E, Rd_entry_d i a A → Rd_entry_d i E B → ∃ r, M.mem r E ∧ Ec_eval_d ω κ L f g a r := by
-  obtain_dep ⟨C, hc, spec⟩ := ec_coordinates_l hZF hω hS hA
+  haveₛ⟨C, hc, spec⟩ := ec_coordinates_l hZF hω hS hA
   have cl : M.MemberSubset C L := fun x hx => by
-    obtain_dep ⟨i, a, j, hia, hjx⟩ := (spec x).mp hx
-    obtain_dep ⟨_, _, ha⟩ := (hS a).mp (hA.bound_l hia).2
+    haveₛ⟨i, a, j, hia, hjx⟩ := (spec x).mp hx
+    haveₛ⟨_, _, ha⟩ := (hS a).mp (hA.bound_l hia).2
     chaseₛ
-  obtain_dep ⟨f, hf, cover⟩ := fillₛ ec_cover_l via []
+  haveₛ⟨f, hf, cover⟩ := ec_cover_l via []
   have covered i a j x (hia : Rd_entry_d i a A) (hjx : Rd_entry_d j x a) : ∃ n, Rd_entry_d n x f :=
     cover x ((spec x).mpr ⟨i, a, j, hia, hjx⟩)
-  obtain_dep ⟨H, levels, fiber, read⟩ := fillₛ ec_levels_l via []
+  haveₛ⟨H, levels, fiber, read⟩ := ec_levels_l via []
   obtainₛ g from fillₛ complete via []
-  exact_pack ⟨f, g, hf, hg.1, covered, by balance [ec_levels_realize_l]⟩
+  exact_pack ⟨f, g, hf, hg.1, covered,
+    ec_levels_realize_l hZF hω hS hA hf covered hg (fun n C h s hs => ((read n C h s).mp hs).2)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

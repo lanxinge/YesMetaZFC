@@ -40,23 +40,28 @@ private theoremₛ ja_set_choice_l (oa : M.IsOrdinal a) (lev : Ja_value_d A a X)
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro D h
   have sub := tr D.val D.property
-  obtain_dep ⟨B,bx,_,pick⟩ := ja_choice_set_l Z A oa lev D.property (fun y yd => by
-    obtain_dep ⟨x,xy⟩ := h.1 ⟨y,sub y yd⟩ yd
+  haveₛ⟨B,bx,_,pick⟩ := ja_choice_set_l Z A oa lev D.property (fun y yd => by
+    haveₛ⟨x,xy⟩ := h.1 ⟨y,sub y yd⟩ yd
     exact ⟨x.val,xy⟩) (by
       rintro u ud v vd neq ⟨w,wu,wv⟩
       exact h.2 ⟨u,sub u ud⟩ ud ⟨v,sub v vd⟩ vd (fun eq => neq (congrArg Subtype.val eq))
         ⟨⟨w,tr u (sub u ud) w wu⟩,wu,wv⟩)
   refine ⟨⟨B,bx⟩,fun y yd => ?_⟩
-  obtain_dep ⟨x,q,only⟩ := pick y.val yd
+  haveₛ⟨x,q,only⟩ := pick y.val yd
   exact ⟨⟨x,tr B bx x q.1⟩,q,fun z h => Subtype.ext (only z.val h)⟩
 
-theoremₛ Ra_power_cut_d.model_l : N.Models ZFCMinus := by
-  have tr := ja_value_trans_l K lx
-  have cl := (ja_value_closed_l K lim.1 lx).1
+omit lk lim lx ht kt small s xu in
+/-- 模型公理中随取层方式而变的只有两条模式。
+无论按内部后继还是按临界点截取，选择集都由该层自身的良序提供。 -/
+theoremₛ ja_level_model_l (oa : M.IsOrdinal a) (lev : Ja_value_d A a X)
+    (wx : M.mem ω X) (sep : Sep_schema_d N)
+    (col : ∀ {n} (φ : BinarySchema n) (e : Env N n) (d : N.Domain),
+      (∀ x : N.Domain, N.mem x d → ∃ y : N.Domain, φ.denote e x y) →
+        ∃ b : N.Domain, ∀ x : N.Domain, N.mem x d → ∃ y : N.Domain, N.mem y b ∧ φ.denote e x y) :
+    N.Models ZFCMinus := by
+  have tr := ja_value_trans_l K lev
+  have cl := (ja_value_closed_l K oa lev).1
   have ext := rt_model_ext_l Z.1 tr ne
-  have wt := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lk.1
-    (hw.subset_limitOrdinal k lk) lim.1.transitive kt
-  have wx := ((ht ω).mp wt).1
   have same (x y : N.Domain) : N.SameMembers x y ↔ x.val = y.val :=
     ⟨fun p => congrArg Subtype.val (ext.eq_of_same_members x y p),
       fun eq => (show x = y from Subtype.ext eq) ▸ fun _ => Iff.rfl⟩
@@ -70,41 +75,48 @@ theoremₛ Ra_power_cut_d.model_l : N.Models ZFCMinus := by
       Formula.satisfies_extensionalEq_iff_eq ext]
     exact ext.eq_of_same_members
   | emptySet =>
-    obtain_dep ⟨z,zero,zw⟩ := hw.1.1
+    haveₛ⟨z,zero,zw⟩ := hw.1.1
     exact (Axioms.satisfies_emptySet_iff e).mpr ⟨⟨z,tr ω wx z zw⟩,fun x => zero x.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff e).mpr
     intro x y
-    obtain_dep ⟨p,px,pair⟩ := cl.exists_l k .pair x.property y.property x.property
+    haveₛ⟨p,px,pair⟩ := cl.exists_l k .pair x.property y.property x.property
     exact ⟨⟨p,px⟩,fun u => (pair u.val).trans (or_congr (same u x).symm (same u y).symm)⟩
   | union =>
     apply (Axioms.satisfies_union_iff e).mpr
     intro x
-    obtain_dep ⟨v,vx,un⟩ := cl.exists_l k .union x.property x.property x.property
+    haveₛ⟨v,vx,un⟩ := cl.exists_l k .union x.property x.property x.property
     refine ⟨⟨v,vx⟩,fun y => (un y.val).trans ?_⟩
     exact ⟨fun ⟨b,bx,yb⟩ => ⟨⟨b,tr x.val x.property b bx⟩,bx,yb⟩,
       fun ⟨b,bx,yb⟩ => ⟨b.val,bx,yb⟩⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff e).mpr
     refine ⟨⟨ω,wx⟩,?_,fun x hx => ?_⟩
-    · obtain_dep ⟨z,zero,zw⟩ := hw.1.1
+    · haveₛ⟨z,zero,zw⟩ := hw.1.1
       exact ⟨⟨z,tr ω wx z zw⟩,fun x => zero x.val,zw⟩
-    · obtain_dep ⟨v,step,vw⟩ := hw.1.2 x.val hx
+    · haveₛ⟨v,step,vw⟩ := hw.1.2 x.val hx
       refine ⟨⟨v,tr ω wx v vw⟩,fun y => (step y.val).trans (or_congr_right ?_),vw⟩
       exact ⟨fun h b => h b.val,fun h => (same y x).mp h ▸ fun _ => Iff.rfl⟩
   | foundation =>
     apply (Axioms.foundation_sat_iff_d e).mpr
     rintro x ⟨u,ux⟩
-    obtain_dep ⟨y,yx,min⟩ := KP.mem_minimal_exists_d k (set := x.val) ⟨u.val,ux⟩
+    haveₛ⟨y,yx,min⟩ := KP.mem_minimal_exists_d k (set := x.val) ⟨u.val,ux⟩
     exact ⟨⟨y,tr x.val x.property y yx⟩,yx,fun z h => min z.val h⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff e (Axioms.Schema.separationCore φ)).mpr
     intro b
-    exact (Axioms.Schema.separation_sat_iff_d _ φ).mpr (s.separation_l Z hw lim lx ht kt small xu ne φ ⟨b,e⟩)
+    exact (Axioms.Schema.separation_sat_iff_d _ φ).mpr (sep φ ⟨b,e⟩)
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff e (Axioms.Schema.collectionCore φ)).mpr
     intro b
-    exact (Axioms.Schema.collection_sat_iff_d _ φ).mpr (s.collection_l Z hw lk lim lx ht kt small xu ne φ ⟨b,e⟩)
-  | choice => exact (Structure.satisfiesSentence_iff _ _).mp (ja_set_choice_l Z ne lim.1 lx) e
+    exact (Axioms.Schema.collection_sat_iff_d _ φ).mpr (col φ ⟨b,e⟩)
+  | choice => exact (Structure.satisfiesSentence_iff _ _).mp (ja_set_choice_l Z ne oa lev) e
+
+theoremₛ Ra_power_cut_d.model_l : N.Models ZFCMinus := by
+  have wt := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lk.1
+    (hw.subset_limitOrdinal k lk) lim.1.transitive kt
+  exact ja_level_model_l Z hw ne lim.1 lx ((ht ω).mp wt).1
+    (s.separation_l Z hw lim lx ht kt small xu ne)
+    (s.collection_l Z hw lk lim lx ht kt small xu ne)
 
 end YesMetaZFC.SetTheory.InnerModel

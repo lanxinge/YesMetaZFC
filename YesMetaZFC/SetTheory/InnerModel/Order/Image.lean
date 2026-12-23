@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Order.Tuple
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Function
 /-! # 实际 rud 运算的有界最小生成参数
@@ -34,18 +35,18 @@ theoremₛ rw_fun_formula_l (hKP) {n} (ρ : Env M n) (k U p x) :
   rw [rw_fun_m, binary_pred_sat_l, rw_fun_sat_l hKP]
 
 theoremₛ rw_fun_total_l (hKP k) {U p : M.Domain} (hp : Rw_tuple_d U p) : ∃ x, Rw_fun_d k U p x := by
-  obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := hp
+  haveₛ⟨a, ha, b, hb, c, hc, hp⟩ := hp
   balance via [rd_fun_exists_l hKP k a b c]
 theoremₛ rw_fun_unique_l (hE : Extensional M) {k U p x y} (hx : Rw_fun_d (M := M) k U p x) (hy : Rw_fun_d k U p y) : x = y := by
-  obtain_dep ⟨a, _, b, _, c, _, hp, hx⟩ := hx
-  obtain_dep ⟨a', _, b', _, c', _, hq, hy⟩ := hy
+  haveₛ⟨a, _, b, _, c, _, hp, hx⟩ := hx
+  haveₛ⟨a', _, b', _, c', _, hq, hy⟩ := hy
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq hp
   balance [rd_fun_unique_l]
 
 noncomputable defₛ Rw_image_d (k) (U P Y : M.Domain) : Prop := ∀ x, M.mem x Y ↔ ∃ p, M.mem p P ∧ Rw_fun_d k U p x
 theoremₛ rw_image_exists_l (hKP k) {U P : M.Domain} (hp : Rw_domain_d U P) : ∃ Y, Rw_image_d k U P Y := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
-  obtain_dep ⟨Y, hy⟩ := KP.d0_image_l hKP (rw_fun_s k) ρ P
+  haveₛ⟨Y, hy⟩ := KP.d0_image_l hKP (rw_fun_s k) ρ P
     (fun p hpP => (rw_fun_total_l hKP k ((hp p).mp hpP)).imp (fun x hx => (rw_fun_sat_l hKP k ρ p x).mpr hx))
     (fun p _ x y hx hy => rw_fun_unique_l hKP.1 ((rw_fun_sat_l hKP k ρ p x).mp hx) ((rw_fun_sat_l hKP k ρ p y).mp hy))
   exact ⟨Y, fun x => (hy x).trans (exists_congr fun p => and_congr_right fun _ => rw_fun_sat_l hKP k ρ p x)⟩
@@ -62,7 +63,7 @@ theoremₛ rw_min_exists_l (hKP) {U R P x} {k}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp)
     (hx : ∃ p, M.mem p P ∧ Rw_fun_d k U p x) : ∃ p, Rw_min_d k U R P p x := by
   obtainₛ X, spec := ⟪p ∈ P | rw_fun_formula_l[k] (U, p, x)⟫ via₀ hKP
-  obtain_dep ⟨p, hpX, hm⟩ := rw_lex_min_l hKP hr (fun p hpX => (hp p).mp ((spec p).mp hpX).1)
+  haveₛ⟨p, hpX, hm⟩ := rw_lex_min_l hKP hr (fun p hpX => (hp p).mp ((spec p).mp hpX).1)
     (hx.imp (fun p h => (spec p).mpr h))
   refine ⟨p, ((spec p).mp hpX).1, ((spec p).mp hpX).2, fun q hq hqp hqx => ?_⟩
   rcases hm q ((spec q).mpr ⟨hq, hqx⟩) with he | he
@@ -109,8 +110,8 @@ theoremₛ rw_cmp_irrefl_l (hKP) {k U R P x}
 theoremₛ rw_cmp_trans_l (hKP) {k U R P x y z}
     (hr hp)
     (h : Rw_cmp_d k U R P x y) (g : Rw_cmp_d k U R P y z) : Rw_cmp_d k U R P x z := by
-  obtain_dep ⟨p, hpP, q, _, hx, hy, h⟩ := h
-  obtain_dep ⟨q', _, r, hrP, hy', hz, g⟩ := g
+  haveₛ⟨p, hpP, q, _, hx, hy, h⟩ := h
+  haveₛ⟨q', _, r, hrP, hy', hz, g⟩ := g
   have he := rw_min_unique_l hKP hr hp hy hy'; subst q'
   exact_pack ⟨p, hpP, r, hrP, hx, hz, rw_lex_trans_l hKP hr h g⟩
 
@@ -118,8 +119,8 @@ theoremₛ rw_cmp_compare_l (hKP) {k U R P x y}
     (hr hp)
     (hx : ∃ p, M.mem p P ∧ Rw_fun_d k U p x) (hy : ∃ p, M.mem p P ∧ Rw_fun_d k U p y) :
     x = y ∨ Rw_cmp_d k U R P x y ∨ Rw_cmp_d k U R P y x := by
-  obtain_dep ⟨p, hx⟩ := rw_min_exists_l hKP hr hp hx
-  obtain_dep ⟨q, hy⟩ := rw_min_exists_l hKP hr hp hy
+  haveₛ⟨p, hx⟩ := rw_min_exists_l hKP hr hp hx
+  haveₛ⟨q, hy⟩ := rw_min_exists_l hKP hr hp hy
   rcases rw_lex_compare_l hKP hr ((hp p).mp hx.1) ((hp q).mp hy.1) with he | he | he
   · subst q; exact Or.inl (rw_fun_unique_l hKP.1 hx.2.1 hy.2.1)
   · exact Or.inr (Or.inl ⟨p, hx.1, q, hy.1, hx, hy, he⟩)
@@ -130,18 +131,18 @@ theoremₛ rw_cmp_min_l (hKP) {k U R P Y X}
     (hy : Rw_image_d k U P Y) (hx : M.MemberSubset X Y) (hn : ∃ x, M.mem x X) : Po_min_d (Rw_cmp_d k U R P) X := by
   letₛ A := ⟪p ∈ P | ∃ x ∈ X, rw_fun_formula_l[k] (U, p, x)⟫ via₀ hKP
   have nonempty : ∃ p, M.mem p A := by
-    obtain_dep ⟨x, hxX⟩ := hn
-    obtain_dep ⟨p, hpP, hpx⟩ := (hy x).mp (hx x hxX)
+    haveₛ⟨x, hxX⟩ := hn
+    haveₛ⟨p, hpP, hpx⟩ := (hy x).mp (hx x hxX)
     exact ⟨p, (hA p).mpr ⟨hpP, x, hxX, hpx⟩⟩
-  obtain_dep ⟨p, hpA, hmin⟩ := rw_lex_min_l hKP hr (fun p hpA => (hp p).mp ((hA p).mp hpA).1) nonempty
-  obtain_dep ⟨hpP, x, hxX, hpx⟩ := (hA p).mp hpA
+  haveₛ⟨p, hpA, hmin⟩ := rw_lex_min_l hKP hr (fun p hpA => (hp p).mp ((hA p).mp hpA).1) nonempty
+  haveₛ⟨hpP, x, hxX, hpx⟩ := (hA p).mp hpA
   have hpx' : Rw_min_d k U R P p x := by
     refine ⟨hpP, hpx, fun q hq hqp hqx => ?_⟩
     rcases hmin q ((hA q).mpr ⟨hq, x, hxX, hqx⟩) with he | he
     · subst q; exact rw_lex_irrefl_l hKP hr hqp
     · balance [rw_lex_irrefl_l, rw_lex_trans_l]
   refine ⟨x, hxX, fun y hyX => ?_⟩
-  obtain_dep ⟨q, hqy⟩ := rw_min_exists_l hKP hr hp ((hy y).mp (hx y hyX))
+  haveₛ⟨q, hqy⟩ := rw_min_exists_l hKP hr hp ((hy y).mp (hx y hyX))
   rcases hmin q ((hA q).mpr ⟨hqy.1, y, hyX, hqy.2.1⟩) with he | he
   · subst q; exact Or.inl (rw_fun_unique_l hKP.1 hpx hqy.2.1)
   · exact Or.inr ⟨p, hpP, q, hqy.1, hpx', hqy, he⟩
@@ -149,7 +150,7 @@ theoremₛ rw_cmp_min_l (hKP) {k U R P Y X}
 theoremₛ rw_image_rel_exists_l (hKP k) (U R P Y : M.Domain) :
     ∃ S, Rw_rel_d (Rw_cmp_d k U R P) Y S := by
   let ρ := envₛ[U, R, P]
-  obtain_dep ⟨S, hs⟩ := rw_rel_exists_l hKP (rw_cmp_s k) ρ Y
+  haveₛ⟨S, hs⟩ := rw_rel_exists_l hKP (rw_cmp_s k) ρ Y
   have hS : Rw_rel_d (Rw_cmp_d k U R P) Y S := fun p => (hs p).trans
     (exists_congr fun x => and_congr_right fun _ => exists_congr fun y => and_congr_right fun _ =>
       and_congr_right fun _ => rw_cmp_sat_l hKP k ρ x y)

@@ -17,8 +17,8 @@ theoremₛ Iq_def_d.or_l {R : N.Domain → M.Domain → Prop} {P Q : (Fin n → 
     (h : Iq_def_d σ R P) (g : Iq_def_d σ R Q) :
     Iq_def_d σ R (fun y => P y ∨ Q y) := by
   intro d a w ca cw
-  obtain_dep ⟨p,cp,rp⟩ := h a w ca cw
-  obtain_dep ⟨q,cq,rq⟩ := g a w ca cw
+  haveₛ⟨p,cp,rp⟩ := h a w ca cw
+  haveₛ⟨q,cq,rq⟩ := g a w ca cw
   exact ⟨.disj p q,⟨cp,cq⟩,fun ρ y ha hy => or_congr (rp ρ y ha hy) (rq ρ y ha hy)⟩
 
 theoremₛ Iq_def_d.binary_l {R : N.Domain → M.Domain → Prop} {P : (Fin 2 → M.Domain) → Prop}
@@ -27,7 +27,7 @@ theoremₛ Iq_def_d.binary_l {R : N.Domain → M.Domain → Prop} {P : (Fin 2 �
       (ψ.denote σ x y ↔ P (Fin.cases u fun _ => v)) := by
   let a : Fin l → Term (l+2) := fun i => .bound i.succ.succ
   let w : Fin 2 → Term (l+2) := [.bound 1, .newest].get
-  obtain_dep ⟨q,cq,read⟩ := h a w (fun _ => rfl) (by rowₛ)
+  haveₛ⟨q,cq,read⟩ := h a w (fun _ => rfl) (by rowₛ)
   refine ⟨⟨closedₛ[cq] q⟩,fun x y u v xu yv => ?_⟩
   simp only [schema_read]
   exact read ((σ.push x).push y) (Fin.cases u fun _ => v) (fun _ => rfl) (by rowₛ)
@@ -52,7 +52,7 @@ theoremₛ Iq_read_d.predicate_l (dst : Spred_d I e X Q S) (tr : M.TransitiveSet
     intro η
     apply (pr_base_sat_l I k src tr η p (.atom ..)).trans
     exact Formula.satisfies_extensionalEq_iff_eq k.1 ..
-  obtain_dep ⟨G',law⟩ := (member.or_l (eq.and_l (mark.subst_l (fun _ => 0)))).binary_l
+  haveₛ⟨G',law⟩ := (member.or_l (eq.and_l (mark.subst_l (fun _ => 0)))).binary_l
   refine ⟨G',read.domain,read.onto,?_⟩
   intro x y u v xu yv
   exact (law x y u v xu yv).trans ((dst.2.2 u.val v.val).trans

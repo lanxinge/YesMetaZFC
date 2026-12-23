@@ -50,7 +50,7 @@ theoremₛ isSetFunctionFromTo
     ℳ.IsSetFunctionFromTo 𝕀 sequence length α := by
   have hSeq := hCofinal.isIncreasing.1.1
   refine ⟨hSeq.2.1, hSeq.2.2, fun index hIndex => ?_⟩
-  obtain_dep ⟨value, hValue⟩ := (hSeq.2.2 index).mp hIndex
+  haveₛ⟨value, hValue⟩ := (hSeq.2.2 index).mp hIndex
   exact ⟨value, hCofinal.value_mem hIndex hValue, hValue⟩
 /-- 严格递增共尾序列的函数图在其定义域上单射。 -/
 theoremₛ isSetInjectionFromTo
@@ -95,17 +95,17 @@ private theorem cofinal_composition_core_l
     ⟨⟨hInner.isIncreasing.1.1.1, hCompFun.1, hCompFun.2.1⟩,
       fun _ _ _ hv => hα.1.mem <| hCompFun.output_mem_of_pairMember hv⟩
   letₛ compRange := ⟪ranₛ(composition)⟫
-  obtain_dep ⟨outerRange, hOuterRange, hOuterUnion⟩ := hOuterLim.2.2
-  obtain_dep ⟨innerRange, hInnerRange, hInnerUnion⟩ := hInner.isLimit.2.2
+  haveₛ⟨outerRange, hOuterRange, hOuterUnion⟩ := hOuterLim.2.2
+  haveₛ⟨innerRange, hInnerRange, hInnerUnion⟩ := hInner.isLimit.2.2
   have hCompUnion : ℳ.IsUnionOf α compRange := by
     intro value
     constructor
     · intro hv
-      obtain_dep ⟨ov, hovR, hvo⟩ := (hOuterUnion value).mp hv
-      obtain_dep ⟨oi, hoiV⟩ := (hOuterRange ov).mp hovR
+      haveₛ⟨ov, hovR, hvo⟩ := (hOuterUnion value).mp hv
+      haveₛ⟨oi, hoiV⟩ := (hOuterRange ov).mp hovR
       have hoiL := hOuterFun.input_mem_of_pairMember hoiV
-      obtain_dep ⟨iv, hivR, hoii⟩ := (hInnerUnion oi).mp hoiL
-      obtain_dep ⟨ii, hiiV⟩ := (hInnerRange iv).mp hivR
+      haveₛ⟨iv, hivR, hoii⟩ := (hInnerUnion oi).mp hoiL
+      haveₛ⟨ii, hiiV⟩ := (hInnerRange iv).mp hivR
       have hiiL := hInnerFun.input_mem_of_pairMember hiiV
       have hivL := hInner.value_mem hiiL hiiV
       chaseₛ [hOuterFun] at iv as ⟨cv, hcvα, hic⟩
@@ -136,14 +136,14 @@ theoremₛ isCofinal_composition_l
     (hCompositionPairs : ∀ x z, ℳ.PairMember 𝕀 x z composition ↔
       ℳ.mem x innerLength ∧ ∃ y, ℳ.PairMember 𝕀 x y inner ∧ ℳ.PairMember 𝕀 y z outer) :
     ℳ.IsCofinalOrdinalSequence 𝕀 composition innerLength α := by
-  obtain_dep ⟨hCompOrd, hCompLim, hVal⟩ := cofinal_composition_core_l hZF 𝕀 hOuter.isLimitOrdinal
+  haveₛ⟨hCompOrd, hCompLim, hVal⟩ := cofinal_composition_core_l hZF 𝕀 hOuter.isLimitOrdinal
     hOuter.isSetFunctionFromTo hOuter.isLimit
     (fun i₁ h₁ i₂ h₂ h₁₂ v₁ v₂ hv₁ hv₂ => Or.inr <| hOuter.isIncreasing.2 i₁ h₁ i₂ h₂ h₁₂ v₁ v₂ hv₁ hv₂)
     hInner hCompositionFunction hCompositionPairs
   refine ⟨hOuter.isLimitOrdinal, ⟨hCompOrd, fun left _ right _ _ leftValue rightValue hLeftVal hRightVal => ?_⟩,
     hCompLim, hVal⟩
-  obtain_dep ⟨_, _, _, _⟩ := (hCompositionPairs left leftValue).mp hLeftVal
-  obtain_dep ⟨_, _, _, _⟩ := (hCompositionPairs right rightValue).mp hRightVal
+  haveₛ⟨_, _, _, _⟩ := (hCompositionPairs left leftValue).mp hLeftVal
+  haveₛ⟨_, _, _, _⟩ := (hCompositionPairs right rightValue).mp hRightVal
   balance [hOuter.isIncreasing.2, hInner.isIncreasing.2, hInner.value_mem]
 /-- 构造严格递增共尾列的内部复合。 -/
 theoremₛ exists_composition
@@ -172,13 +172,13 @@ theoremₛ exists_composition
         composition innerLength α := by
   letₛ composition := ⟪outer ∘ inner⟫ via hInner.isSetFunctionFromTo, hOuter.isSetFunctionFromTo
     with hCompositionFunction, hCompositionPairs
-  obtain_dep ⟨hCompOrd, hCompLim, hVal⟩ :=
+  haveₛ⟨hCompOrd, hCompLim, hVal⟩ :=
     (fillₛ Structure.IsCofinalOrdinalSequence.cofinal_composition_core_l via
       [hOuter.isLimitOrdinal, hOuter.isSetFunctionFromTo, hOuter.isLimit, hOuter.isNondecreasing.2])
   refine ⟨composition, hOuter.isLimitOrdinal,
     ⟨hCompOrd, fun left _ right _ _ leftValue rightValue hLeftVal hRightVal => ?_⟩, hCompLim, hVal⟩
-  obtain_dep ⟨_, _, _, _⟩ := (hCompositionPairs left leftValue).mp hLeftVal
-  obtain_dep ⟨_, _, _, _⟩ := (hCompositionPairs right rightValue).mp hRightVal
+  haveₛ⟨_, _, _, _⟩ := (hCompositionPairs left leftValue).mp hLeftVal
+  haveₛ⟨_, _, _, _⟩ := (hCompositionPairs right rightValue).mp hRightVal
   balance [hOuter.isNondecreasing.2, hInner.isIncreasing.2, hInner.value_mem]
 end Structure.IsCofinalNondecreasingOrdinalSequence
 namespace Structure.IsCofinality
@@ -188,9 +188,9 @@ theoremₛ idempotent
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {α κ μ : ℳ.Domain} (hκ : ℳ.IsCofinality 𝕀 κ α) (hμ : ℳ.IsCofinality 𝕀 μ κ) :
     μ = κ := by
-  obtain_dep ⟨outer, hOuter⟩ := hκ.hasCofinalSequence
-  obtain_dep ⟨inner, hInner⟩ := hμ.hasCofinalSequence
-  obtain_dep ⟨composition, hComposition⟩ := hOuter.exists_composition hZF 𝕀 hInner
+  haveₛ⟨outer, hOuter⟩ := hκ.hasCofinalSequence
+  haveₛ⟨inner, hInner⟩ := hμ.hasCofinalSequence
+  haveₛ⟨composition, hComposition⟩ := hOuter.exists_composition hZF 𝕀 hInner
   exact hμ.isCardinal.1.eq_of_eq_or_mem
     (hμ.isCardinal.eq_or_mem_of_cardinalLessOrEqual
       hZF 𝕀 hκ.isCardinal ⟨inner, hInner.isSetInjectionFromTo hZF 𝕀⟩)

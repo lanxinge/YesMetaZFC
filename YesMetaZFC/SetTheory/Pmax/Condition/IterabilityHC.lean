@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Parameter.HCSourceFormula
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCFormulaTruth
 import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperBudgetStep
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可迭代性的有限 HC 公式 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -76,11 +77,11 @@ theoremₛ co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A}
   let lim := reg.isLimitOrdinal
   obtainₛ H from ZF.h_exists_l I Z reg.isCardinal
   haveₛ wH := ZF.h_ordinal_l via [Z]
-  obtain_dep ⟨LH,CH⟩ := fillₛ co_iter_syntax_hc_l via []
+  haveₛ⟨LH,CH⟩ := co_iter_syntax_hc_l via []
   have xH := (hH X).mpr (ZF.hmem_of_subset_l I Z lim tr (fun _ h => h) wΩ count)
   have rH := ZFC.h_relation_l CM hw reg wΩ hH xH xH (R := R) (fun t ht => by
-    obtain_dep ⟨x,y,xy⟩ := src.1.2.2.1 t ht
-    obtain_dep ⟨hx,hy,_⟩ := (src.2 x y).mp ⟨t,xy,ht⟩
+    haveₛ⟨x,y,xy⟩ := src.1.2.2.1 t ht
+    haveₛ⟨hx,hy,_⟩ := (src.2 x y).mp ⟨t,xy,ht⟩
     balance via [])
   have cH := ZFC.h_kpair_l CM hw reg wΩ hH src.1.1 xH rH
   have zH := ZF.h_transitive_l I Z hH ω wH z (hw.1.1.elim fun a ⟨ha,aw⟩ =>
@@ -106,22 +107,22 @@ theoremₛ co_iterable_hc_truth_l {ω Ω z c X R κ J P L C A}
     apply Classical.byContradiction
     intro no
     have bad := (co_short_bad_iff_l CM wf hw zero hΩ).mpr no
-    obtain_dep ⟨α,T,Q,G,H₀,i,b,B,R,f,a,_,arc,small₁,small₂⟩ :=
+    haveₛ⟨α,T,Q,G,H₀,i,b,B,R,f,a,_,arc,small₁,small₂⟩ :=
       co_short_archive_hc_l CM hw hΩ hH zero src.1 tr count κX jX kx th un pair ops codes LH CH bad
     let u : Fin (10+6) → M.Domain :=
       Fin.addCases (motive := fun _ => M.Domain) (fun j : Fin 10 => [α,T,Q,G,H₀,i,b,B,R,f].get j) a
     have uH : ∀ j, M.mem (u j) H := Fin.addCases (motive := fun j => M.mem (u j) H)
       (fun j => by simpa [u] using small₁ j) (fun j => by simpa [u] using small₂ j)
-    obtain_dep ⟨U,fin,entries⟩ := ZF.finite_params_l I Z hw u
+    haveₛ⟨U,fin,entries⟩ := ZF.finite_params_l I Z hw u
     have uMem := (small U).mpr (ZFC.h_small_closed_l I CM hw reg wΩ hH (fun x hx => by
       obtain ⟨j,rfl⟩ := (entries x).mp hx
       exact uH j) wΩ (ZF.finite_countable_l I Z hw fin))
     have extra : (fun j => u (Fin.natAdd 10 j)) = a := funext fun j => Fin.addCases_right ..
     exact h ⟨U,uMem,(read U uMem).mpr ⟨u,fun j => (entries _).mpr ⟨j,rfl⟩,extra.symm ▸ arc⟩⟩
   · rintro it ⟨U,uH,truth⟩
-    obtain_dep ⟨u, inside, hist, _, root, last, mdl, desc⟩ := (read U uH).mp truth
+    haveₛ⟨u, inside, hist, _, root, last, mdl, desc⟩ := (read U uH).mp truth
     have sm := (smdl0_iff_l K).mp mdl
-    obtain_dep ⟨diag,line,steps,limits⟩ := Il_history0_d.read_l Z hw root src.1 kx pair ops codes hist
+    haveₛ⟨diag,line,steps,limits⟩ := Il_history0_d.read_l Z hw root src.1 kx pair ops codes hist
     have aΩ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hH diag.order.ordinal
       ((small _).mp (down U uH _ (inside 0)))
     have bound j (jα : M.mem j (u 0)) : j = Ω ∨ M.mem j Ω :=

@@ -20,19 +20,19 @@ theoremₛ Ra_tclosed_d.image_l (cl : Ra_tclosed_d X G V)
   have push x y (xv : M.mem x V) (xy : Rd_entry_d x y j) := (image y).mpr ⟨x,xv,xy⟩
   have pull x (xv : M.mem x V) := f.inject.1.2.2 x (cl.1 _ xv)
   refine ⟨fun y h => ?_,?_,?_⟩
-  · obtain_dep ⟨_,_,xy⟩ := (image y).mp h
+  · haveₛ⟨_,_,xy⟩ := (image y).mp h
     chaseₛ
   · intro o a b c h₁ h₂ h₃ y val
-    obtain_dep ⟨r,rv,ra⟩ := (image a).mp h₁
-    obtain_dep ⟨s,sv,sb⟩ := (image b).mp h₂
-    obtain_dep ⟨t,tv,tc⟩ := (image c).mp h₃
-    obtain_dep ⟨x,xv,hx⟩ := cl.2.1.exists_l k o rv sv tv
-    obtain_dep ⟨z,_,xz⟩ := pull x xv
+    haveₛ⟨r,rv,ra⟩ := (image a).mp h₁
+    haveₛ⟨s,sv,sb⟩ := (image b).mp h₂
+    haveₛ⟨t,tv,tc⟩ := (image c).mp h₃
+    haveₛ⟨x,xv,hx⟩ := cl.2.1.exists_l k o rv sv tv
+    haveₛ⟨z,_,xz⟩ := pull x xv
     have hz := (f.rud_l I k sx sy tx ty o ra sb tc xz).mp hx
     exact rd_fun_unique_l Z.1 hz val ▸ push x z xv xz
   · intro a aw y ay
-    obtain_dep ⟨r,rv,ra⟩ := (image a).mp aw
-    obtain_dep ⟨x,_,rx⟩ := fn.2.2 r (cl.1 _ rv)
+    haveₛ⟨r,rv,ra⟩ := (image a).mp aw
+    haveₛ⟨x,_,rx⟩ := fn.2.2 r (cl.1 _ rv)
     exact push x y (cl.2.2 _ rv _ rx) (comm _ _ _ _ ra rx ay)
 
 /-- 逆像中的闭集给出闭壳内的闭集，因而只能是整个坍塌层。 -/
@@ -50,8 +50,8 @@ theoremₛ Ra_thull_d.pull_l (cx : Rd_closed_d X)
   have uw := h.2.2.2.2 W (fun x xs => (image x).mpr ⟨x,sv x xs,fix x xs⟩)
     ((image B).mpr ⟨A,av,ab⟩) ((image q).mpr ⟨p,pv,pq⟩) cw
   intro x xx
-  obtain_dep ⟨y,yu,xy⟩ := bij.1.1.2.2 x xx
-  obtain_dep ⟨z,zv,zy⟩ := (image y).mp (uw _ yu)
+  haveₛ⟨y,yu,xy⟩ := bij.1.1.2.2 x xx
+  haveₛ⟨z,zv,zy⟩ := (image y).mp (uw _ yu)
   balance [f.inject.2]
 
 omit fn in
@@ -61,18 +61,18 @@ theoremₛ Ra_tclosed_d.preimage_l (cx) (ff : M.IsSetFunctionFromTo I F Y Y)
     Ra_tclosed_d X G V := by
   have sub : M.MemberSubset V X := by
     intro x xv
-    obtain_dep ⟨_,_,xy⟩ := (pre x).mp xv
+    haveₛ⟨_,_,xy⟩ := (pre x).mp xv
     chaseₛ
   refine ⟨sub,?_,?_⟩
   · intro o a b c av bv cv x hx
-    obtain_dep ⟨r,rw,ar⟩ := (pre a).mp av
-    obtain_dep ⟨s,sw,bs⟩ := (pre b).mp bv
-    obtain_dep ⟨t,tw,ct⟩ := (pre c).mp cv
-    obtain_dep ⟨y,_,xy⟩ := f.inject.1.2.2 x (cx o a b c (sub _ av) (sub _ bv) (sub _ cv) x hx)
+    haveₛ⟨r,rw,ar⟩ := (pre a).mp av
+    haveₛ⟨s,sw,bs⟩ := (pre b).mp bv
+    haveₛ⟨t,tw,ct⟩ := (pre c).mp cv
+    haveₛ⟨y,_,xy⟩ := f.inject.1.2.2 x (cx o a b c (sub _ av) (sub _ bv) (sub _ cv) x hx)
     exact (pre x).mpr ⟨y,cl.2.1 o r s t rw sw tw y ((f.rud_l I k sx sy tx ty o ar bs ct xy).mp hx),xy⟩
   · intro a av x ax
-    obtain_dep ⟨r,rw,ar⟩ := (pre a).mp av
-    obtain_dep ⟨y,_,ry⟩ := ff.2.2 r (cl.1 _ rw)
+    haveₛ⟨r,rw,ar⟩ := (pre a).mp av
+    haveₛ⟨y,_,ry⟩ := ff.2.2 r (cl.1 _ rw)
     exact (pre x).mpr ⟨y,cl.2.2 r rw y ry,comm a r x y ar ax ry⟩
 
 end YesMetaZFC.SetTheory.InnerModel

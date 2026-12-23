@@ -88,13 +88,13 @@ theoremₛ ra_tm_graph_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_c
     (hs : Spred_d I c X A R) (space : M.IsFunctionSpace I E ω X)
     (fn : M.IsSetFunctionFromTo I G X X) (defG : Idf_rel_d I ω X R E G) :
     ∃ H, Ra_tm_graph_d k X G H ∧ Idf_rel_d I ω X R E H := by
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := fillₛ Idf_rel_d.unpack_l via []
+  haveₛ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l via []
   have pair := ra_idf_kpair_l Z (b := b) tr hs (2 : Fin 4) 1 0
   have app := ra_idf_tm_l Z tr hs read (1 : Fin 4) 0 3
   have copy := (((pair.ex_l Z).ex_l Z).neg_l Z).and_l Z (ra_idf_eq_l Z tr hs 0 1)
   have test : b.test (Ra_tm_at_d k b.X G) := (((pair.and_l Z app).ex_l Z).ex_l Z).or_l Z copy
   have all := ra_tm_at_total_l Z tr cl fn
-  obtain_dep ⟨H,defH,hf,row⟩ := ra_idf_function_l Z test
+  haveₛ⟨H,defH,hf,row⟩ := ra_idf_function_l Z test
     (fun q qx => (all q qx).imp (fun _ h => ⟨h.1,h.2.1⟩)) (by
       balance via [])
   balance via []

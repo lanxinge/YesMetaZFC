@@ -10,6 +10,7 @@ import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全部旧全局稠密集的实际集合与幂集编码
 
@@ -33,7 +34,7 @@ theoremₛ dense_family_bound_l {Q T z D δ P}
     (power : M.IsPowerSetOf P δ) (small : M.CardinalLessOrEqual I Q δ) : M.CardinalLessOrEqual I D P := by
   obtainₛ W, sets := ⟪𝒫(Q)⟫
   obtainₛ i, fi := ⟪D ↪ W⟫ using I via (fun E hE => (sets E).mpr (fun q hq => ((family E hE).1 q hq).1))
-  obtain_dep ⟨f,ff⟩ := small
+  haveₛ⟨f,ff⟩ := small
   balance [ZF.exists_compositionInjection] via [(fillₛ ZF.power_injection_l via [])]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -80,20 +81,20 @@ theoremₛ sequence_filter_l {ω Q T D f} (O : Cond_order_d M Q T Q)
   -- 公共加强仍是原列中的实际一项，后续可将它登记回同一个初等壳。
   have generated p q (hp : M.mem p H) (hq : M.mem q H) :
       ∃ i r, Entry_d M i r f ∧ Entry_d M r p T ∧ Entry_d M r q T := by
-    obtain_dep ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
-    obtain_dep ⟨hq,j,s,js,sq⟩ := (members q).mp hq
-    obtain_dep ⟨k,t,kt,tr,ts⟩ := merge ir js
+    haveₛ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
+    haveₛ⟨hq,j,s,js,sq⟩ := (members q).mp hq
+    haveₛ⟨k,t,kt,tr,ts⟩ := merge ir js
     exact ⟨k,t,kt,
       O.trans t r p (ff.output_mem_of_pairMember kt) (ff.output_mem_of_pairMember ir) hp tr rp,
       O.trans t s q (ff.output_mem_of_pairMember kt) (ff.output_mem_of_pairMember js) hq ts sq⟩
   refine ⟨H,members,⟨?_,?_,?_,?_,?_⟩,generated⟩
   · intro p hp
     exact ⟨((members p).mp hp).1,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ ((members p).mp hp).1)⟩
-  · obtain_dep ⟨i,_,hi⟩ := hw.1.1
+  · haveₛ⟨i,_,hi⟩ := hw.1.1
     chaseₛ [ff] at i as ⟨p,_,ip⟩
     exact ⟨p,includes ip⟩
   · intro p q hp hq pq
-    obtain_dep ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
+    haveₛ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
     balance [O.trans]
   · balance via []
   · balance via []
@@ -127,10 +128,10 @@ theoremₛ countable_run_l {ω Q T X e p₀} (O : Cond_order_d M Q T Q)
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,entry_sat_l M hZF.1,dense_set_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨f,ff,zero,step⟩ := dc.parameter_l I hZF hw φ ρ ef hp₀ (by
+  haveₛ⟨f,ff,zero,step⟩ := dc.parameter_l I hZF hw φ ρ ef hp₀ (by
     intro p a hp _
     rcases Classical.em (Dense_set_d M Q T Q a) with dense | no
-    · obtain_dep ⟨q,qp,qa⟩ := dense.2 p hp (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hp))
+    · haveₛ⟨q,qp,qa⟩ := dense.2 p hp (fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hp))
       exact ⟨q,qp.1,(sat p a q).mpr ⟨qp.2.2,fun _ => qa⟩⟩
     · exact ⟨p,hp,(sat p a p).mpr ⟨O.refl p hp,fun h => (no h).elim⟩⟩)
   refine ⟨f,ff,zero,fun i j p q succ ip jq => ?_⟩
@@ -142,16 +143,16 @@ theoremₛ countable_filter_l {ω Q T D e p₀} (O hw dc)
     (dense : ∀ E, M.mem E D → Dense_set_d M Q T Q E)
     (ef : M.IsSetFunctionFromTo I e ω D) (onto : M.IsSetSurjectiveOnto I e ω D)
     (hp₀) : ∃ H, M.mem p₀ H ∧ Gset_d Q T Q D H := by
-  obtain_dep ⟨f,ff,zero,step⟩ := fillₛ countable_run_l via []
-  obtain_dep ⟨H,members,filter,_⟩ := sequence_filter_l hZF O hw ff
+  haveₛ⟨f,ff,zero,step⟩ := countable_run_l via []
+  haveₛ⟨H,members,filter,_⟩ := sequence_filter_l hZF O hw ff
     (fun i j p q succ ip jq => (step i j p q succ ip jq).1) (by
       intro E hE
-      obtain_dep ⟨i,hi,iE⟩ := onto E hE
-      obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
+      haveₛ⟨i,hi,iE⟩ := onto E hE
+      haveₛ⟨j,succ,hj⟩ := hw.1.2 i hi
       chaseₛ [ff] at i as ⟨p,_,ip⟩
       chaseₛ [ff] at j as ⟨q,_,jq⟩
       exact ⟨j,q,jq,(step i j p q succ ip jq).2 E iE (dense E hE)⟩)
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   exact ⟨H,(members p₀).mpr ⟨hp₀,o,p₀,zero o empty,O.refl p₀ hp₀⟩,filter⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -218,7 +219,7 @@ theoremₛ Gn_node_d.prefix_l {ω X Q T n m e f u e' f' u'} (h : Gn_node_d ω X 
     (hn : M.mem n ω) (en : Fn0_d n X e') (fn : Fn0_d n Q f') (un : Fn0_d n ω u')
     (ee ff uu) : Gn_node_d ω X Q T n e' f' u' := by
   have sub : M.MemberSubset n m := fun i hi => by
-    obtain_dep ⟨x,_,p,pair,hp⟩ := en.2.1 i hi
+    haveₛ⟨x,_,p,pair,hp⟩ := en.2.1 i hi
     exact (h.enumeration.bound_l ⟨p,pair,ee p hp⟩).1
   exact ⟨hn,en,fn,un,h.check.prefix_l sub ee ff uu⟩
 
@@ -232,12 +233,12 @@ theoremₛ gn_branch_run_l {ω X Q T e f u} (hw : M.IsOmega ω)
     Gn_at_d Q T ω e f u := by
   constructor
   · intro i j p q hi hj succ ip jq
-    obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
-    obtain_dep ⟨a,b,c,node,_,cut,_⟩ := branch n hn
+    haveₛ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
+    haveₛ⟨a,b,c,node,_,cut,_⟩ := branch n hn
     exact node.check.decreasing i j p q hin hjn succ ((cut.2 i p).mpr ⟨hin,ip⟩) ((cut.2 j q).mpr ⟨hjn,jq⟩)
   · intro i k D p hi hk iD ik kp dense
-    obtain_dep ⟨n,hn,hin,hkn⟩ := at_upper_l hZF hw hi hk
-    obtain_dep ⟨a,b,c,node,ce,cf,cu⟩ := branch n hn
+    haveₛ⟨n,hn,hin,hkn⟩ := at_upper_l hZF hw hi hk
+    haveₛ⟨a,b,c,node,ce,cf,cu⟩ := branch n hn
     exact node.check.hits i k D p hin hkn ((ce.2 i D).mpr ⟨hin,iD⟩)
       ((cu.2 i k).mpr ⟨hin,ik⟩) ((cf.2 k p).mpr ⟨hkn,kp⟩) dense
 
@@ -251,7 +252,7 @@ theoremₛ gn_deadline_l {ω Q T e f} (hw) (ff : M.IsSetFunctionFromTo I f ω Q)
   case unique => exact fun _ _ _ _ a b => a.eq hZF.1 b
   case bound =>
     intro i k hi hk
-    obtain_dep ⟨l,succ,hl⟩ := hw.1.2 i hi
+    haveₛ⟨l,succ,hl⟩ := hw.1.2 i hi
     exact succ.eq hZF.1 hk ▸ hl
   refine ⟨u,by balance [fn0_of_function_l] ,⟨?_,?_⟩⟩
   · balance via []
@@ -264,8 +265,8 @@ theoremₛ gn_run_exists_l {ω X Q T e p₀} (hw) (dc : Dc_d I ω)
     (O : Cond_order_d M Q T Q) (fe : M.IsSetFunctionFromTo I e ω X) (hp₀ : M.mem p₀ Q) :
     ∃ f u, Fn0_d ω Q f ∧ Fn0_d ω ω u ∧ Gn_at_d Q T ω e f u ∧
       ∀ o, (∀ x, ¬ M.mem x o) → Entry_d M o p₀ f := by
-  obtain_dep ⟨f,ff,zero,step⟩ := countable_run_l hZF O hw dc fe hp₀
-  obtain_dep ⟨u,fu,run⟩ := gn_deadline_l hZF hw ff step
+  haveₛ⟨f,ff,zero,step⟩ := countable_run_l hZF O hw dc fe hp₀
+  haveₛ⟨u,fu,run⟩ := gn_deadline_l hZF hw ff step
   exact_pack ⟨f,u,fn0_of_function_l (ZF.modelsKP hZF) ff,fu,run,zero⟩
 
 /-- 对枚举值域中的全部全局稠密集同时泛型；输出稠密族和滤子都是实际集合。 -/
@@ -276,11 +277,11 @@ theoremₛ gn_run_filter_l {ω X Q T e f u} (hw O)
       ∀ p q, M.mem p H → M.mem q H → ∃ i r, Entry_d M i r f ∧ Entry_d M r p T ∧ Entry_d M r q T := by
   have fe := fn0_function_l (ZF.modelsKP hZF) fe
   letₛ D := ⟪E ∈ (ranₛ(e) as N) | Dense_set_d(Q, T, Q, E)⟫ with members
-  obtain_dep ⟨H,filter,gen,generated⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) ff)
+  haveₛ⟨H,filter,gen,generated⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun i j p q succ ip jq => run.decreasing i j p q (ff.bound_l ip).1 (ff.bound_l jq).1 succ ip jq) (D := D) (by
       intro E hE
-      obtain_dep ⟨hE,dense⟩ := (members E).mp hE
-      obtain_dep ⟨i,iE⟩ := (hN E).mp hE
+      haveₛ⟨hE,dense⟩ := (members E).mp hE
+      haveₛ⟨i,iE⟩ := (hN E).mp hE
       chaseₛ [fu] at i as ⟨k,hk,ik⟩
       chaseₛ [ff] at k as ⟨p,_,kp⟩
       exact ⟨k,p,kp,run.hits i k E p (by chaseₛ) hk iE ik kp dense⟩)
@@ -321,9 +322,9 @@ structure Gn_tree_d (ω X Q T Z Y d h l r F A : M.Domain) : Prop where
 theoremₛ gn_tree_exists_l {ω} (hw : M.IsOmega ω) (X Q T : M.Domain) :
     ∃ Z Y d h l r F A, Gn_tree_d hZF ω X Q T Z Y d h l r F A := by
   letₛ Y := ⟪X × (Q × ω as Z)⟫ using I with outer
-  obtain_dep ⟨l,r,fl,fr,read₁⟩ := cl_pair_maps_l hZF hZ
-  obtain_dep ⟨d,h,fd,fh,read₂⟩ := cl_pair_maps_l hZF outer
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
+  haveₛ⟨l,r,fl,fr,read₁⟩ := cl_pair_maps_l hZF hZ
+  haveₛ⟨d,h,fd,fh,read₂⟩ := cl_pair_maps_l hZF outer
+  haveₛ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   obtainₛ A, sep := ⟪p ∈ F | Gn_word_d(ω, X, Q, T, Y, d, h, l, r, p)⟫
   have nodes p : M.mem p A ↔ Gn_word_d hZF ω X Q T Y d h l r p := by
     rw [sep p]
@@ -331,12 +332,12 @@ theoremₛ gn_tree_exists_l {ω} (hw : M.IsOmega ω) (X Q T : M.Domain) :
       ⟨(space p).mpr ⟨n,node.natural,by balance [fn0_function_l]⟩,n,e,b,f,u,fp,de,hb,lf,ru,node⟩⟩
   refine_pack ⟨Z,Y,d,h,l,r,F,A,hZ,outer,fd,fh,fl,fr,read₁,read₂,space,⟨fun p hp => ((sep p).mp hp).1,?_⟩,nodes⟩
   intro p hp q hq sub
-  obtain_dep ⟨_,e,b,f,u,_,de,hb,lf,ru,node⟩ := (nodes p).mp hp
-  obtain_dep ⟨n,hn,fq⟩ := (space q).mp hq
-  obtain_dep ⟨e',fe',de'⟩ := ZF.fseq_compose_l I hZF fd fq
-  obtain_dep ⟨b',fb',hb'⟩ := ZF.fseq_compose_l I hZF fh fq
-  obtain_dep ⟨f',ff',lf'⟩ := ZF.fseq_compose_l I hZF fl fb'
-  obtain_dep ⟨u',fu',ru'⟩ := ZF.fseq_compose_l I hZF fr fb'
+  haveₛ⟨_,e,b,f,u,_,de,hb,lf,ru,node⟩ := (nodes p).mp hp
+  haveₛ⟨n,hn,fq⟩ := (space q).mp hq
+  haveₛ⟨e',fe',de'⟩ := ZF.fseq_compose_l I hZF fd fq
+  haveₛ⟨b',fb',hb'⟩ := ZF.fseq_compose_l I hZF fh fq
+  haveₛ⟨f',ff',lf'⟩ := ZF.fseq_compose_l I hZF fl fb'
+  haveₛ⟨u',fu',ru'⟩ := ZF.fseq_compose_l I hZF fr fb'
   have bb := hb'.mono_l I hb sub
   exact (nodes q).mpr ⟨n,e',b',f',u',by balance [fn0_of_function_l] ,de',hb',lf',ru',
     node.prefix_l hn (fn0_of_function_l (ZF.modelsKP hZF) fe') (fn0_of_function_l (ZF.modelsKP hZF) ff')
@@ -348,16 +349,16 @@ theoremₛ Gn_tree_d.run_l {ω X Q T Z Y d h l r F A p}
     (fp : M.IsSetFunctionFromTo I p ω Y) (branch : Branch_d F A p) :
     ∃ e b f u, Fn0_d ω X e ∧ Fn0_d ω Q f ∧ Fn0_d ω ω u ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u ∧ Gn_at_d Q T ω e f u := by
-  obtain_dep ⟨e,fe,de⟩ := ZF.fseq_compose_l I hZF tree.left fp
-  obtain_dep ⟨b,fb,hb⟩ := ZF.fseq_compose_l I hZF tree.right fp
-  obtain_dep ⟨f,ff,lf⟩ := ZF.fseq_compose_l I hZF tree.condition fb
-  obtain_dep ⟨u,fu,ru⟩ := ZF.fseq_compose_l I hZF tree.witness fb
+  haveₛ⟨e,fe,de⟩ := ZF.fseq_compose_l I hZF tree.left fp
+  haveₛ⟨b,fb,hb⟩ := ZF.fseq_compose_l I hZF tree.right fp
+  haveₛ⟨f,ff,lf⟩ := ZF.fseq_compose_l I hZF tree.condition fb
+  haveₛ⟨u,fu,ru⟩ := ZF.fseq_compose_l I hZF tree.witness fb
   refine_pack ⟨e,b,f,u,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     by balance [fn0_of_function_l] ,de,hb,lf,ru,gn_branch_run_l hZF (X := X) hw ?_⟩
   intro n hn
-  obtain_dep ⟨q,fq,cut,_⟩ := ds_prefix_l I hZF hw fp hn
+  haveₛ⟨q,fq,cut,_⟩ := ds_prefix_l I hZF hw fp hn
   have sub := (ds_restrict_iff_l I fq fp.1).mp cut
-  obtain_dep ⟨m,a,b',g,v,fm,da,hb',lg,rv,node⟩ := (tree.nodes q).mp
+  haveₛ⟨m,a,b',g,v,fm,da,hb',lg,rv,node⟩ := (tree.nodes q).mp
     (branch q ((tree.sequences q).mpr ⟨n,hn,fq⟩) sub)
   have eq := fm.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) fq)
   subst m
@@ -372,19 +373,19 @@ theoremₛ Gn_tree_d.of_run_l {ω X Q T Z Y d h l r F A e f u}
     (fe : Fn0_d ω X e) (ff : Fn0_d ω Q f) (fu : Fn0_d ω ω u) (run : Gn_at_d Q T ω e f u) :
     ∃ p b, M.IsSetFunctionFromTo I p ω Y ∧ Branch_d F A p ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u := by
-  obtain_dep ⟨b,fb,lf,ru⟩ := cl_pair_word_l hZF tree.inner tree.condition tree.witness tree.inner_read ff fu
-  obtain_dep ⟨p,fp,de,hb⟩ := cl_pair_word_l hZF tree.outer tree.left tree.right tree.outer_read fe (fn0_of_function_l (ZF.modelsKP hZF) fb)
+  haveₛ⟨b,fb,lf,ru⟩ := cl_pair_word_l hZF tree.inner tree.condition tree.witness tree.inner_read ff fu
+  haveₛ⟨p,fp,de,hb⟩ := cl_pair_word_l hZF tree.outer tree.left tree.right tree.outer_read fe (fn0_of_function_l (ZF.modelsKP hZF) fb)
   refine_pack ⟨p,b,fp,?_,de,hb,lf,ru⟩
   intro q hq sub
-  obtain_dep ⟨n,hn,fq⟩ := (tree.sequences q).mp hq
-  obtain_dep ⟨a,fa,da⟩ := ZF.fseq_compose_l I hZF tree.left fq
-  obtain_dep ⟨b',fb',hb'⟩ := ZF.fseq_compose_l I hZF tree.right fq
-  obtain_dep ⟨g,fg,lg⟩ := ZF.fseq_compose_l I hZF tree.condition fb'
-  obtain_dep ⟨v,fv,rv⟩ := ZF.fseq_compose_l I hZF tree.witness fb'
+  haveₛ⟨n,hn,fq⟩ := (tree.sequences q).mp hq
+  haveₛ⟨a,fa,da⟩ := ZF.fseq_compose_l I hZF tree.left fq
+  haveₛ⟨b',fb',hb'⟩ := ZF.fseq_compose_l I hZF tree.right fq
+  haveₛ⟨g,fg,lg⟩ := ZF.fseq_compose_l I hZF tree.condition fb'
+  haveₛ⟨v,fv,rv⟩ := ZF.fseq_compose_l I hZF tree.witness fb'
   have bb := hb'.mono_l I hb sub
   have ee := da.mono_l I de sub
   have nω : M.MemberSubset n ω := fun i hi => by
-    obtain_dep ⟨x,_,s,pair,hs⟩ := (fn0_of_function_l (ZF.modelsKP hZF) fa).2.1 i hi
+    haveₛ⟨x,_,s,pair,hs⟩ := (fn0_of_function_l (ZF.modelsKP hZF) fa).2.1 i hi
     exact (fe.bound_l ⟨s,pair,ee s hs⟩).1
   exact (tree.nodes q).mpr ⟨n,a,b',g,v,by balance [fn0_of_function_l] ,da,hb',lg,rv,
     hn,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
@@ -396,8 +397,8 @@ theoremₛ Gn_tree_d.branch_exists_l {ω X Q T Z Y d h l r F A e p₀}
     ∃ p b f u, M.IsSetFunctionFromTo I p ω Y ∧ Branch_d F A p ∧ Fseq_recode_d I d p e ∧
       Fseq_recode_d I h p b ∧ Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u ∧
         ∀ o, (∀ x, ¬ M.mem x o) → Entry_d M o p₀ f := by
-  obtain_dep ⟨f,u,ff,fu,run,zero⟩ := fillₛ gn_run_exists_l via []
-  obtain_dep ⟨p,b,fp,branch,de,hb,lf,ru⟩ := tree.of_run_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fe) ff fu run
+  haveₛ⟨f,u,ff,fu,run,zero⟩ := gn_run_exists_l via []
+  haveₛ⟨p,b,fp,branch,de,hb,lf,ru⟩ := tree.of_run_l hZF (fn0_of_function_l (ZF.modelsKP hZF) fe) ff fu run
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -429,19 +430,19 @@ theoremₛ Gn_tree_d.ground_generic_l {ω c X R Z Y d h l r F A p b e f}
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   haveₛ order := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
-  obtain_dep ⟨e₀,b₀,f₀,u,fe,ff,fu,de₀,hb₀,lf₀,_,run⟩ := fillₛ tree.run_l via []
+  haveₛ⟨e₀,b₀,f₀,u,fe,ff,fu,de₀,hb₀,lf₀,_,run⟩ := tree.run_l via []
   have eq := de₀.unique_l I hZF.1 de
   subst e₀
   have eq := hb₀.unique_l I hZF.1 hb
   subst b₀
   have eq := lf₀.unique_l I hZF.1 lf
   subst f₀
-  obtain_dep ⟨V,D,H,range,dense,members,filter,_⟩ := fillₛ gn_run_filter_l via []
-  obtain_dep ⟨C,family⟩ := dense_family_l native Q T Q
+  haveₛ⟨V,D,H,range,dense,members,filter,_⟩ := gn_run_filter_l via []
+  haveₛ⟨C,family⟩ := dense_family_l native Q T Q
   have sub : M.MemberSubset C.val D := by
     intro E hE
     obtain ⟨E₀,hE₀,rfl⟩ := (full C E).mp hE
-    obtain_dep ⟨i,_,iE⟩ := onto E₀.val E₀.property
+    haveₛ⟨i,_,iE⟩ := onto E₀.val E₀.property
     exact (dense E₀.val).mpr ⟨(range E₀.val).mpr ⟨i,iE⟩,
       image_global_dense_l native hZF.1 Subtype.val inj full ((family E₀).mp hE₀)⟩
   have filter' : Gset_d Q.val T.val Q.val C.val H :=
@@ -467,15 +468,15 @@ theoremₛ gn_source_branch_l .. (hw) (dc : Dc_d I ω)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   obtain ⟨ι,fi⟩ := count
-  obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fi (fun _ h => h) p₀.property
+  haveₛ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fi (fun _ h => h) p₀.property
   have onto : M.IsSetSurjectiveOnto I e ω X := fun x hx => by
     chaseₛ
-  obtain_dep ⟨Z,Y,d,h,l,r,F,A,tree⟩ := gn_tree_exists_l hZF hw X Q.val T.val
-  obtain_dep ⟨p,b,f,u,fp,branch,de,hb,lf,ru,zero⟩ := tree.branch_exists_l hZF hw dc
+  haveₛ⟨Z,Y,d,h,l,r,F,A,tree⟩ := gn_tree_exists_l hZF hw X Q.val T.val
+  haveₛ⟨p,b,f,u,fp,branch,de,hb,lf,ru,zero⟩ := tree.branch_exists_l hZF hw dc
     (image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O) fe
     ((image_member_l Subtype.val inj full).mpr hp₀)
-  obtain_dep ⟨H,sub,contains,generic⟩ := fillₛ tree.ground_generic_l via []
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨H,sub,contains,generic⟩ := tree.ground_generic_l via []
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   exact_pack ⟨Z,Y,d,h,l,r,F,A,tree,p,b,e,f,u,H,fp,branch,de,onto,hb,lf,ru,sub,by balance [contains, zero] ,generic⟩
 
 end YesMetaZFC.Model.Forcing.Internal

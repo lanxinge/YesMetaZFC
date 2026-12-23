@@ -21,19 +21,19 @@ theoremₛ tg_query_base_rank_l {κ K X R β B} (source : Ep_source_d I ω κ K 
     (hw : p 0 = ω) (low : ∀ i : Fin 7, M.mem (p (i.castAdd 5)) B)
     (valid : Formula.satisfies ρ tg_query_base0_m) : ∀ i, M.mem (p i) B := by
   simp only [tg_query_base0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
-  obtain_dep ⟨⟨U, D, basis, pool, root, max, bound, height, node⟩, _⟩ := valid
+  haveₛ⟨⟨U, D, basis, pool, root, max, bound, height, node⟩, _⟩ := valid
   let ξ := (ρ.push U).push D
   have basis := (rt_model_delta_l fs.transitive nc
     (tq_basis_delta_l (.bound 2) (.bound 7) (.bound 8) (.bound 6) (.bound 1)) ξ).mp basis
   simp only [tq_basis_sat_l hZF.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at basis
-  obtain_dep ⟨N, E, _, _, names, seq, product⟩ :=
+  haveₛ⟨N, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ξ (.bound 2) (.bound 5) (.bound 1) (.bound 0) hw).mp pool
   have hwB : M.mem ω B := hw ▸ low 0
-  obtain_dep ⟨c, H, model⟩ := smdl_membership_l I hZF ⟨ω, hwB⟩
+  haveₛ⟨c, H, model⟩ := smdl_membership_l I hZF ⟨ω, hwB⟩
   have theory := source.rank_theory_l hZF hB rank limit model
-  obtain_dep ⟨S, hS, pair⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) (rank.transitive_l source.transitive hB) model).pair (p 0) (p 5) (low 0) (low 5)
-  obtain_dep ⟨T, hT, pair'⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) (rank.transitive_l source.transitive hB) model).pair (p 6) (p 4) (low 6) (low 4)
-  obtain_dep ⟨V, hV, sv, tv⟩ := rank.joint_bound_l source.transitive hB hS hT
+  haveₛ⟨S, hS, pair⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) (rank.transitive_l source.transitive hB) model).pair (p 0) (p 5) (low 0) (low 5)
+  haveₛ⟨T, hT, pair'⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) (rank.transitive_l source.transitive hB) model).pair (p 6) (p 4) (low 6) (low 4)
+  haveₛ⟨V, hV, sv, tv⟩ := rank.joint_bound_l source.transitive hB hS hT
   have hU : M.mem U.val B := rank.subset_mem_l source.transitive hB hV
     (source.transitive C hC U.val U.property) (fun x hx => by
       rcases (basis x).mp hx with eq | eq | eq | eq
@@ -64,7 +64,7 @@ theoremₛ Tg_anchor_d.query_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B}
     (valid : Formula.satisfies ρ tg_query_row0_m) :
     (∀ i, M.mem (p i) B) ∧ ∃ θ : Env (rt_model_l D nd) 12,
       (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ tg_query_row0_m := by
-  obtain_dep ⟨_, hB, rank, _⟩ := fillₛ anchor.read_l .. source.transitive mx
+  haveₛ⟨_, hB, rank, _⟩ := anchor.read_l .. source.transitive mx
   have base := ((tg_query_row_iff_l ρ).mp valid).1
   have all := tg_query_base_rank_l hZF nc ρ source hC fs hB rank limit hw low base
   exact ⟨all, anchor.peer_l hZF target source.omega source.transitive yt mz mx my j k iC iD fs.transitive dt
@@ -76,13 +76,13 @@ theoremₛ tg_reply_base_rank_l .. (η : Env (rt_model_l C nc) 7)
     (hw : (η.bound 0).val = ω) (low : ∀ i : Fin 4, M.mem (η.bound (i.castAdd 3)).val B)
     (valid : Formula.satisfies η tg_reply_base0_m) : ∀ i, M.mem (η.bound i).val B := by
   simp only [tg_reply_base0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
-  obtain_dep ⟨U, D, pair, pool, root, bound, height⟩ := valid
+  haveₛ⟨U, D, pair, pool, root, bound, height⟩ := valid
   let ξ := (η.push U).push D
   have pair := (rt_model_delta_l fs.transitive nc (pair0_delta_l (.bound 1) (.bound 2) (.bound 2)) ξ).mp pair
   simp only [pair0_sat_l hZF.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at pair
   have hU := rank.pair_mem_l hZF source.transitive hB limit (low 0) (low 0)
     (source.transitive C hC U.val U.property) pair
-  obtain_dep ⟨N, E, _, _, names, seq, product⟩ :=
+  haveₛ⟨N, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ξ (.bound 2) (.bound 5) (.bound 1) (.bound 0) hw).mp pool
   have hD := (source.pool_rank_l hZF hB rank limit (hw ▸ low 0) (low 3) hU ⟨N, E, names, seq, product⟩).1
   have trans := rank.transitive_l source.transitive hB D.val hD
@@ -99,7 +99,7 @@ theoremₛ Tg_anchor_d.reply_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B}
     (valid : Formula.satisfies η tg_reply_base0_m) :
     (∀ i, M.mem (η.bound i).val B) ∧ ∃ θ : Env (rt_model_l D nd) 7,
       (∀ i, (θ.bound i).val = (η.bound i).val) ∧ Formula.satisfies θ tg_reply_base0_m := by
-  obtain_dep ⟨_, hB, rank, _⟩ := fillₛ anchor.read_l .. source.transitive mx
+  haveₛ⟨_, hB, rank, _⟩ := anchor.read_l .. source.transitive mx
   have all := tg_reply_base_rank_l hZF nc η source hC fs hB rank limit hw low valid
   exact ⟨all, anchor.peer_l hZF target source.omega source.transitive yt mz mx my j k iC iD fs.transitive dt
     nc nd tg_reply_base0_m tg_reply_base0_closed_l η all valid⟩

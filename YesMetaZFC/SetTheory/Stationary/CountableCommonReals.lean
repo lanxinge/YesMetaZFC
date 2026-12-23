@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CountableRealCapture
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限前缀实数沿实际低塔滤子副本解释 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -17,13 +18,13 @@ private theoremₛ cc_compose_tables_l (z : M.Models ZF) {B Q D C T L}
     ∃ p ∈ C, rd_entry0_sat_l(b, p, T) ∧ rd_entry0_sat_l(p, q, L)⟫
   refine ⟨A, fun b q => ⟨?_, ?_⟩⟩
   · rintro ⟨d, pair, hd⟩
-    obtain_dep ⟨hd, r, s, pair', hφ⟩ := (sep d).mp hd
-    obtain_dep ⟨b', hb, q', hq, code⟩ := (prod d).mp hd
+    haveₛ⟨hd, r, s, pair', hφ⟩ := (sep d).mp hd
+    haveₛ⟨b', hb, q', hq, code⟩ := (prod d).mp hd
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     balance via []
   · rintro ⟨hb, hq, hφ⟩
-    obtain_dep ⟨d, pair⟩ := I.total b q
+    haveₛ⟨d, pair⟩ := I.total b q
     exact ⟨d, pair, (sep d).mpr ⟨(prod d).mpr ⟨b, hb, q, hq, pair⟩, b, q, pair, hφ⟩⟩
 
 variable (hZFC : M.Models ZFC)
@@ -49,16 +50,16 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
         Fn0_d (j ω) (j ω) v ∧ ∀ a b, Rd_entry_d (j a) (j b) v ↔ Rd_entry_d (l a) (l b) y := by
   let g := generic.ground_l Z z.1 e inj full pow
   let O := stage.stage.order_l Z
-  obtain_dep ⟨s,_,j₁,H₁,j₁g,hB,trace⟩ := low
+  haveₛ⟨s,_,j₁,H₁,j₁g,hB,trace⟩ := low
   let t := h.low_generic_l hZFC s
   let T := ct_order_l Z s.carrier s.order
   obtainₛ B₀, base := ⟪ω × ω⟫ using (I)
   obtainₛ A, pa := ⟪B × s.conditions⟫ using (I)
-  obtain_dep ⟨A₁,hA₁,flt⟩ := (ct_subset_tables_l Z pa (fun _ hp => hp) T t j₁ j₁g).1 H₁ hB
+  haveₛ⟨A₁,hA₁,flt⟩ := (ct_subset_tables_l Z pa (fun _ hp => hp) T t j₁ j₁g).1 H₁ hB
   have filter p : E.mem (e p) H ↔ M.mem p B ∧ ∃ q, (M.mem q s.conditions ∧ G q) ∧ Rd_entry_d p q A₁ :=
     (trace p).trans (flt p)
   obtainₛ p from g.inhabited
-  obtain_dep ⟨l₀,lc,lf,li⟩ := check_map_l O Z g hp
+  haveₛ⟨l₀,lc,lf,li⟩ := check_map_l O Z g hp
   have same : l₀ = l := funext fun v => (gval_check_map_l O Z g hp l₀ lc v (l v)).mp (ground v)
   subst l₀
   have z₀ := preserves_zf_l O Z g
@@ -66,13 +67,13 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
   have subY : (extension_l M Z C S C (fun p => E.mem (e p) H)).MemberSubset y (l B₀) := fun v hv => by
     balance via [fy.1 v hv, pairs₀]
   obtainₛ A₀, p₀ := ⟪B₀ × C⟫ using (I)
-  obtain_dep ⟨F₀,_,read₀⟩ := (ct_subset_tables_l Z p₀ (fun _ hp => hp) O g l ground).1 y subY
+  haveₛ⟨F₀,_,read₀⟩ := (ct_subset_tables_l Z p₀ (fun _ hp => hp) O g l ground).1 y subY
   obtainₛ A₂, p₂ := ⟪B₀ × s.conditions⟫ using (I)
   obtain ⟨F₁,composed⟩ := cc_compose_tables_l Z (C := C) (T := F₀) (L := A₁) p₂
   obtainₛ q from t.inhabited
-  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l T Z t hq
+  haveₛ⟨j,jc,jf,ji⟩ := check_map_l T Z t hq
   have jg d := (gval_check_map_l T Z t hq j jc d (j d)).mpr rfl
-  obtain_dep ⟨v,hv,read₁⟩ := (ct_subset_tables_l Z p₂ (fun _ h => h) T t j jg).2 F₁
+  haveₛ⟨v,hv,read₁⟩ := (ct_subset_tables_l Z p₂ (fun _ h => h) T t j jg).2 F₁
   have zv := preserves_zf_l T Z t
   have pairs₁ := image_product_l (hEN := zv.1) (hPN := KP.exists_pair (ZF.modelsKP zv)) j ji jf base
   let V := extension_l M Z s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p)
@@ -82,16 +83,16 @@ private theoremₛ cc_prefix_value_l (h : Cr_context_d hZFC ω m W P R a U K η 
     apply Iff.trans _ (read₀ d).symm
     constructor
     · rintro ⟨hd,q,hq,dq⟩
-      obtain_dep ⟨_,_,p,_,dp,pq⟩ := (composed d q).mp dq
-      obtain_dep ⟨b,pair,hb⟩ := pq
-      obtain_dep ⟨p',hp,q',_,code⟩ := (pa b).mp (hA₁ b hb)
+      haveₛ⟨_,_,p,_,dp,pq⟩ := (composed d q).mp dq
+      haveₛ⟨b,pair,hb⟩ := pq
+      haveₛ⟨p',hp,q',_,code⟩ := (pa b).mp (hA₁ b hb)
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair code
       exact ⟨hd,p,(filter p).mpr ⟨hp,q,hq,b,pair,hb⟩,dp⟩
     · rintro ⟨hd,p,hp,dp⟩
-      obtain_dep ⟨_,q,hq,pq⟩ := (filter p).mp hp
+      haveₛ⟨_,q,hq,pq⟩ := (filter p).mp hp
       exact ⟨hd,q,hq,(composed d q).mpr ⟨hd,hq.1,p,(g.proper p hp).1,dp,pq⟩⟩
   have edge a b : Rd_entry_d (j a) (j b) v ↔ Rd_entry_d (l a) (l b) y := by
-    obtain_dep ⟨d,pair⟩ := (I).total a b
+    haveₛ⟨d,pair⟩ := (I).total a b
     have jp := image_kpair_l j jf pair
     have lp := image_kpair_l l lf pair
     constructor
@@ -125,9 +126,9 @@ theoremₛ cc_prefix_real_l (h)
     (real : Fn_value_d Z k C S C ω τ (fun p => E.mem (e p) H) x) :
     ∃ s : Cr_stage_m Z ω η, ∃ σ,
       Fn_value_d Z k s.conditions s.relation s.conditions ω σ (fun p => M.mem p s.conditions ∧ G p) x := by
-  obtain_dep ⟨l,y,_,ground,fy,yr⟩ := real
-  obtain_dep ⟨s,j,v,jg,fm,edge⟩ := fillₛ cc_prefix_value_l via []
-  obtain_dep ⟨σ,_,value⟩ := value_name_l v
+  haveₛ⟨l,y,_,ground,fy,yr⟩ := real
+  haveₛ⟨s,j,v,jg,fm,edge⟩ := cc_prefix_value_l via []
+  haveₛ⟨σ,_,value⟩ := value_name_l v
   exact_pack ⟨s,σ,j,v,value,jg,fm,fun a b => (yr a b).trans
     (exists_congr fun i => exists_congr fun j => and_congr_right fun _ => and_congr_right fun _ => (edge i j).symm)⟩
 
@@ -151,19 +152,19 @@ theoremₛ cr_common_prefix_mem_l (h)
     (jf : ∀ a y, F.mem y (j a) ↔ ∃ x, E.mem x a ∧ j x = y)
     {x} (real : Fn_value_d Z (j ∘ e) C R₀ C ω τ (fun p => E.mem (e p) H) x)
     (xrel : F.IsSetRelation (kp_pair_l zF) x) : F.mem x (j A) := by
-  obtain_dep ⟨n',C',R',o',P',H',_,stage',pow,pair',g,low⟩ := (poset.conditions p).mp hp
+  haveₛ⟨n',C',R',o',P',H',_,stage',pow,pair',g,low⟩ := (poset.conditions p).mp hp
   obtain ⟨eq,rfl⟩ := kpair_injective_l E pair pair'
   obtain rfl := inj eq
   obtain ⟨rfl,rfl,rfl⟩ := stage.unique_l Z stage'
-  obtain_dep ⟨s,σ,l,y,_,ground,fn,read⟩ := fillₛ cc_prefix_real_l via []
-  obtain_dep ⟨v,hv,fv,vr⟩ := cr_rank_stage_real_l hZFC h z e inj full lim inc quot ib rank nb model td rel nd modelD
+  haveₛ⟨s,σ,l,y,_,ground,fn,read⟩ := cc_prefix_real_l via []
+  haveₛ⟨v,hv,fv,vr⟩ := cr_rank_stage_real_l hZFC h z e inj full lim inc quot ib rank nb model td rel nd modelD
     s l ground fn
   have tr := vr.background_image_l j jf (fun p hp => by
     chaseₛ)
   have vrel : F.IsSetRelation (kp_pair_l zF) (j v) := by
     intro p hp
     obtain ⟨q,hq,rfl⟩ := (jf v p).mp hp
-    obtain_dep ⟨a,_,b,_,pair⟩ := fv.1 q hq
+    haveₛ⟨a,_,b,_,pair⟩ := fv.1 q hq
     exact ⟨j a,j b,image_kpair_l j jf pair⟩
   haveₛ eq := read.unique_l via [tr]
   balance [jf]
@@ -195,25 +196,25 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
             ∃ y, N.mem y A_H ∧ Fn_read_d (j ∘ e) k y x) ∧
           ∀ y, N.mem y A_H → Fn0_d (k ω) (k ω) y ∧ ∃ x, F.mem x (j A) ∧ Fn_read_d (j ∘ e) k y x := by
   let F := extension_l E z S V S g
-  obtain_dep ⟨j,ji,jf,gnd,H,sub,full,union,restrict,accept⟩ := fillₛ cc_union_generic_l via []
+  haveₛ⟨j,ji,jf,gnd,H,sub,full,union,restrict,accept⟩ := cc_union_generic_l via []
   let G₀ : M.Domain → Prop := fun p => F.mem (j (e p)) H
   let N := extension_l M Z B T B G₀
   have zF := preserves_zf_l poset.order z gen
   have zN := preserves_zf_l (product.order_l Z) Z full
   obtainₛ p₀ from full.inhabited
-  obtain_dep ⟨k₀,kc,kf,ki⟩ := check_map_l (product.order_l Z) Z full hp₀
+  haveₛ⟨k₀,kc,kf,ki⟩ := check_map_l (product.order_l Z) Z full hp₀
   have ground a := (gval_check_map_l (product.order_l Z) Z full hp₀ k₀ kc a (k₀ a)).mpr rfl
-  obtain_dep ⟨A_H,vH,real⟩ := name.value_l Z h.omega h.heights product full
+  haveₛ⟨A_H,vH,real⟩ := name.value_l Z h.omega h.heights product full
   have above : M.mem ω m := by
-    obtain_dep ⟨o,_,ho⟩ := h.omega.1.1
+    haveₛ⟨o,_,ho⟩ := h.omega.1.1
     chaseₛ [h.heights] at o as ⟨δ,_,d⟩
-    obtain_dep ⟨w,_,hw,wd,_,_,_,_⟩ := h.woodin o δ d
+    haveₛ⟨w,_,hw,wd,_,_,_,_⟩ := h.woodin o δ d
     have eq := hw.eq_l Z.1 h.omega
     exact lim.1.transitive ρ h.below ω ((v_ordinal_l I h.boundRank).transitive δ (h.bound o δ d) ω (eq ▸ wd))
   have front {q J : E.Domain} {n C R₀ b : M.Domain} (gq : g q) (pair : KPair_d E q (e n) J)
       (stage : Fp_stage_d Z ω η n C R₀ b) :
       (fun p => M.mem p C ∧ G₀ p) = (fun p => E.mem (e p) J) := by
-    obtain_dep ⟨n',C',R',b',_,J',_,stage',_,pair',gJ,_⟩ := (poset.conditions q).mp (gen.proper q gq).1
+    haveₛ⟨n',C',R',b',_,J',_,stage',_,pair',gJ,_⟩ := (poset.conditions q).mp (gen.proper q gq).1
     obtain ⟨he,rfl⟩ := kpair_injective_l E pair' pair
     have en : n' = n := ei he
     subst n'
@@ -229,29 +230,29 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
       exact ⟨(image_member_l e ei ef).mp ty,by balance [Iff.mpr, restrict, em.mpr]⟩
   have upper y (hy : N.mem y A_H) : Fn0_d (k₀ ω) (k₀ ω) y ∧
       ∃ x, F.mem x (j A) ∧ Fn_read_d (j ∘ e) k₀ y x := by
-    obtain_dep ⟨n,C,R',b',hn,stage,k,base,τ,y₀,τ₀,τy,fy⟩ := (real y).mp hy
-    obtain_dep ⟨p,H₀,C',R₀,b₀,gp,pair,stage'⟩ := accept n hn
-    obtain_dep ⟨ec,er,eb⟩ := stage'.unique_l Z stage
+    haveₛ⟨n,C,R',b',hn,stage,k,base,τ,y₀,τ₀,τy,fy⟩ := (real y).mp hy
+    haveₛ⟨p,H₀,C',R₀,b₀,gp,pair,stage'⟩ := accept n hn
+    haveₛ⟨ec,er,eb⟩ := stage'.unique_l Z stage
     subst C' R₀ b₀
-    obtain_dep ⟨n₀,C',R₀,b₀,D₀,H₁,_,stage',pow,pair',gen₀,low⟩ := (poset.conditions p).mp (gen.proper p gp).1
-    obtain_dep ⟨en,eh⟩ := kpair_injective_l E pair' pair
+    haveₛ⟨n₀,C',R₀,b₀,D₀,H₁,_,stage',pow,pair',gen₀,low⟩ := (poset.conditions p).mp (gen.proper p gp).1
+    haveₛ⟨en,eh⟩ := kpair_injective_l E pair' pair
     have en' := ei en
     subst n₀ H₁
-    obtain_dep ⟨ec,er,eb⟩ := stage'.unique_l Z stage
+    haveₛ⟨ec,er,eb⟩ := stage'.unique_l Z stage
     subst C' R₀ b₀
     haveₛ same := front via []
     have readPrefix := cc_prefix_value_l hZFC h z e ei ef stage pow gen₀ low
     rw [← same] at readPrefix
-    obtain_dep ⟨s,l,r,base',fr,edge⟩ := readPrefix k base fy
-    obtain_dep ⟨v,vD,vfn,get⟩ := cr_rank_stage_real_l hZFC h z e ei ef lim inc quot ib rank nb model td rel
+    haveₛ⟨s,l,r,base',fr,edge⟩ := readPrefix k base fy
+    haveₛ⟨v,vD,vfn,get⟩ := cr_rank_stage_real_l hZFC h z e ei ef lim inc quot ib rank nb model td rel
       nd modelD s l base' fr
-    obtain_dep ⟨g₀,u,ui,uf,keep,gval⟩ := stage.stage.extension_l Z product h.omega hn h.heights full
+    haveₛ⟨g₀,u,ui,uf,keep,gval⟩ := stage.stage.extension_l Z product h.omega hn h.heights full
     have Z₀ := preserves_zf_l (stage.stage.order_l Z) Z g₀
     have yu : u y₀ = y := qval_unique_l (keep y₀ τ τ₀) τy
     have read : Fn_read_d e k y₀ v := fun x y => (get x y).trans
       (exists_congr fun a => exists_congr fun b => and_congr_right fun _ => and_congr_right fun _ => edge a b)
     have moved := (read.image_l (KP.exists_pair (ZF.modelsKP Z₀)) zN.1 u ui uf).background_image_l j jf
-      (fun t ht => by obtain_dep ⟨a,_,b,_,p⟩ := vfn.1 t ht; exact ⟨a,b,p⟩)
+      (fun t ht => by haveₛ⟨a,_,b,_,p⟩ := vfn.1 t ht; exact ⟨a,b,p⟩)
     have eq : u ∘ k = k₀ := funext fun a => (gval a (k a) (base a)).unique_l (product.order_l Z) Z full (ground a)
     have fu := fn0_of_function_l (ZF.modelsKP zN)
       (image_function_l u ui uf (fn0_function_l (ZF.modelsKP Z₀) fy))
@@ -265,19 +266,19 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
   constructor
   · intro hx
     obtain ⟨v,hv,rfl⟩ := (jf A x).mp hx
-    obtain_dep ⟨hvD,fn⟩ := (readA v).mp hv
-    obtain_dep ⟨a,copy⟩ := (rel.right v).mp hvD
+    haveₛ⟨hvD,fn⟩ := (readA v).mp hv
+    haveₛ⟨a,copy⟩ := (rel.right v).mp hvD
     haveₛ low := cr_rank_real_forward_l via [v_transitive_l _ rank]
-    obtain_dep ⟨q,J,n,C,R₀,b,τ,gq,pair,hn,stage,named⟩ := fillₛ cc_capture_generic_l via []
+    haveₛ⟨q,J,n,C,R₀,b,τ,gq,pair,hn,stage,named⟩ := cc_capture_generic_l via []
     have same p : E.mem (e p) J ↔ M.mem p C ∧ G₀ p := (Iff.of_eq (congrFun (front gq pair stage) p)).symm
     obtainₛ large from stage.stage.named_real_l Z product h.omega hn h.heights full same e named
-    obtain_dep ⟨k,y,vy,kg,_,read⟩ := large
+    haveₛ⟨k,y,vy,kg,_,read⟩ := large
     have eq : k = k₀ := funext fun a => (kg a).unique_l (product.order_l Z) Z full (ground a)
     subst k
     exact ⟨realF fn,y,(real y).mpr (hlarge y vy),read.background_image_l j jf (fun p hp => by
       chaseₛ)⟩
   · rintro ⟨fx,y,hy,read⟩
-    obtain_dep ⟨_,v,hv,vread⟩ := upper y hy
+    haveₛ⟨_,v,hv,vread⟩ := upper y hy
     obtain ⟨u,hu,rfl⟩ := (jf A v).mp hv
     haveₛ eq := read.unique_l via
       [(fn0_function_l (ZF.modelsKP zF) fx).1.1, (fn0_function_l (ZF.modelsKP zF) (realF ((readA u).mp hu).2)).1.1]

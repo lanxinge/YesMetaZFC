@@ -59,15 +59,15 @@ theoremₛ il_successor_l {ω κ D N c R d S P J} (hw : M.IsOmega ω)
         (∃ A h H, (∀ y, M.mem y A ↔ Rd_entry_d y m S₀) ∧ Ssub_d I b h C S₀ A H ∧
           M.IsSetBijectionFromTo I j B A ∧ Smap_d I ω a h B A j) ∧
         (∀ x v w, Rd_entry_d x v k → Rd_entry_d x w l → Rd_entry_d v w j) := by
-  obtain_dep ⟨Q,T,qD,tD,top,positive,order,O,ultra⟩ := fillₛ il_ideal_generic_l via []
+  haveₛ⟨Q,T,qD,tD,top,positive,order,O,ultra⟩ := il_ideal_generic_l via []
   refine_pack ⟨Q,T,qD,tD,top,positive,order,O,fun U g => ?_⟩
   have rel := ultra U g
   have bound p (pq : M.mem p Q) := ((powD p).mp ((positive p).mp pq).1).2
-  obtain_dep ⟨gn,F,G,a,b,p,q,B,C,R₀,S₀,j,m,hF,hG,rp,rq,ji,rows,member,⟨lm,lG,lc,lmq⟩,cover,_⟩ :=
-    (fillₛ il_successor_raw_l via [subsets Q qD])
+  haveₛ⟨gn,F,G,a,b,p,q,B,C,R₀,S₀,j,m,hF,hG,rp,rq,ji,rows,member,⟨lm,lG,lc,lmq⟩,cover,_⟩ :=
+    il_successor_raw_l via [subsets Q qD]
   have κN := trN D dN κ κD
-  obtain_dep ⟨k,ke,kr⟩ := fillₛ rs_constant_embedding_l via [rp]
-  obtain_dep ⟨l,le,lr⟩ := fillₛ rs_constant_embedding_l via [rq]
+  haveₛ⟨k,ke,kr⟩ := rs_constant_embedding_l via [rp]
+  haveₛ⟨l,le,lr⟩ := rs_constant_embedding_l via [rq]
   have losD : Il_los_d Z ω κ D c R U a p B :=
     fun _ _ _ _ _ hc space f e eval z =>
       rs_satisfies_l Z hw trD src thD uD κD powD rel hF rp space hc f e eval z
@@ -83,7 +83,7 @@ theoremₛ il_successor_l {ω κ D N c R d S P J} (hw : M.IsOmega ω)
   -- 原大商中常值小模型的成员集合带诱导关系，因子在这个实际结构上是全公式同构。
   let ξ := envₛ[m, S₀]
   let φ : UnarySchema 2 := {code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ ξ C
+  haveₛ⟨A,sep⟩ := ZF.separation_exists_d Z φ ξ C
   have cut y : M.mem y A ↔ Rd_entry_d y m S₀ :=
     (sep y).trans ((and_congr_right fun _ => rd_entry0_sat_l Z.1 (ξ.push y) .newest (.bound 1) (.bound 2)).trans
       ⟨And.right,fun e => ⟨(rq.code.2.2.2 y m e).1,e⟩⟩)
@@ -91,9 +91,9 @@ theoremₛ il_successor_l {ω κ D N c R d S P J} (hw : M.IsOmega ω)
     chaseₛ⟩
   have bij : M.IsSetBijectionFromTo I j B A := ⟨⟨fn,ji.2⟩,fun y hy => by
     chaseₛ⟩
-  obtain_dep ⟨x,xB⟩ := rp.code.2.1
+  haveₛ⟨x,xB⟩ := rp.code.2.1
   chaseₛ [fn] at x as ⟨y,yA,_⟩
-  obtain_dep ⟨h,H,sub⟩ := smdl_substructure_l I Z rq.code (fun y hy => (rq.code.2.2.2 y m ((cut y).mp hy)).1) ⟨y,yA⟩
+  haveₛ⟨h,H,sub⟩ := smdl_substructure_l I Z rq.code (fun y hy => (rq.code.2.2.2 y m ((cut y).mp hy)).1) ⟨y,yA⟩
   have iso := smap_of_iso_l I Z hw rp.code sub.target bij (fun x y x' y' xx yy =>
     (member x y x' y' xx yy).trans ((sub.relation x' y').trans
       ((and_iff_right (by chaseₛ)).trans (and_iff_right (by chaseₛ)))).symm)
@@ -101,8 +101,8 @@ theoremₛ il_successor_l {ω κ D N c R d S P J} (hw : M.IsOmega ω)
     thB,thC,ji,rows,member,md,⟨κ',P',kk,pp,rq.code,_,_,_,rfl,rfl,rfl,budget⟩,
     ⟨A,h,H,cut,sub,bij,iso⟩,?_⟩
   intro x v w xv xw
-  obtain_dep ⟨_,f,fF,fc,fv⟩ := (kr x v).mp xv
-  obtain_dep ⟨_,g,gG,gc,gw⟩ := (lr x w).mp xw
+  haveₛ⟨_,f,fF,fc,fv⟩ := (kr x v).mp xv
+  haveₛ⟨_,g,gG,gc,gw⟩ := (lr x w).mp xw
   have eq := rs_const_unique_l Z.1 ((hF f).mp fF).2 ((hG g).mp gG).2 fc gc
   balance [eq.symm]
 

@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.RawRestartLink
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawReturnReply
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawContinueFinish
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawInput
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 非空原请求的同次两步核验
 
@@ -105,7 +106,7 @@ theoremₛ Tg_raw_request_d.continue_checked_l
   have hN := ZF.modelsKP (ZFC.models_zf_l ground)
   let Nn := smdl_structure_l I (R := R) mn.2.1
   let Cn : Nn.Domain := ⟨C,request.context.member⟩
-  obtain_dep ⟨m₀,r₀,row,hm₀,index₀,stored,tuple,rowLink₀,mx,saved₀,name₀,vs₀,code₀,
+  haveₛ⟨m₀,r₀,row,hm₀,index₀,stored,tuple,rowLink₀,mx,saved₀,name₀,vs₀,code₀,
     nc,ι,ν,eq,issued,seed,result,arity,boundEq,newEq,s,t,a,oldPlay,oldGraph,oldSize,oldLabels,b,is,it,
     γ,Vγ,tγ,slice,omegaSlice,lower,L,U,rankU,small,cofinal,highχ,highτ,
     θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,tree₁,extension₁,node₁,edge₁,move₁,root₁,
@@ -118,7 +119,7 @@ theoremₛ Tg_raw_request_d.continue_checked_l
     ψ,ε,ζ,queries,coords,queryPlay,
     lowShort,lowLabels,candidate,targetQueries,candidatePoints,queryPoints,candidateω,queryω,
     finiteTarget,nodeQuery,maxQuery,scopeQuery,emptyQuery,targetLower⟩ :=
-    (fillₛ request.first_l via [])
+    request.first_l via []
   refine_pack ⟨m₀,r₀,row,hm₀,index₀,stored,tuple,rowLink₀,vs₀,code₀,
     L.val,θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,highχ,tree₁,extension₁,node₁,edge₁,move₁,root₁,
     lf₁,levels₁,entries₁,mp,certificateP,embed₁,rootMapP,rootCompP,?_⟩
@@ -128,14 +129,14 @@ theoremₛ Tg_raw_request_d.continue_checked_l
   have hP := ZF.modelsKP ownerZF
   have fp := savedP.context.finite_l mp.2.1 hP.1
   have hwι : (ι.bound 0).val.val = w := (eq 0).trans request.omega
-  obtain_dep ⟨W,νr,εr,eqr,recovered,labelDomain,πp,eqp,v₂,a₂,renewal⟩ :=
+  haveₛ⟨W,νr,εr,eqr,recovered,labelDomain,πp,eqp,v₂,a₂,renewal⟩ :=
     first.continue_renewal_l hZFC tree.omega root mn mp right rootMapP request.numbers numbersP
       request.context savedP.context cofinal small ft₁ restrict₁ nc nd ι ψ ρ σ ε ζ issued roundP
       subtype program prior₁ candidate targetQueries coords candidatePoints queryPoints candidateω queryω
       finiteTarget nodeQuery maxQuery scopeQuery emptyQuery points₅ programPoints highτ bound₁
       sliceP omegaP targetLower oldTree
   let ρ₂ := tg_round_env_d (tg_restart_env_d ρ ε εr πp v₂) a₂
-  obtain_dep ⟨seed₂,round₂,hw₂,request₂,point,shortPoint,lower₂,L₂,W₂,r₂,saved₂,code₂,above₂,base₂,
+  haveₛ⟨seed₂,round₂,hw₂,request₂,point,shortPoint,lower₂,L₂,W₂,r₂,saved₂,code₂,above₂,base₂,
       cofinal₂,name₂,X,K,R',F,c',d',Y,RY,j,κ',A',D',u',image,α,β,hα,hβ,hκ,limitα,rankβ,
       B,kback,carrierBack,injectionBack,imageBack,predBack,inverse,returned⟩ := renewal
   -- 恢复几何也取同一次 εr；旧图与新保存轮没有另选一个代表。
@@ -155,8 +156,8 @@ theoremₛ Tg_raw_request_d.continue_checked_l
   refine_pack ⟨wp,ηp,Cp,L₂.val,W₂.val,r₂,saved₂,(fun i => (ρ₂.bound i).val.val),(fun i => (ρ.bound i).val.val),
     code₂,oldPoints,restart,base₂,cofinal₂,name₂,?_⟩
   -- 同一第二 cert 只解包一次，完整回答与目标请求也各生产一次。
-  obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,Z,R₂,j₂,q₂,p₂,cert₂⟩ := returned
-  obtain_dep ⟨mt,certificateZ,embed₂,rootMapZ,rootGraph,payload₂,active₂,extend₂,
+  haveₛ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₂,Z,R₂,j₂,q₂,p₂,cert₂⟩ := returned
+  haveₛ⟨mt,certificateZ,embed₂,rootMapZ,rootGraph,payload₂,active₂,extend₂,
     l,Vc,Γc,gc,second,readW,smallW,Kκ,rankKκ,lowSquare₂,B₃,D₃,t₃,transB₃,carrier₃,ft₃,
     restrict₃,endpoint₃,layer₃,pred₃,ε₃,transport⟩ := image.return_reply_l hZF tree.omega root mp ownerZF
       savedP.context nd ρ₂ round₂ hw₂ (fun i => (ι.bound i).val.val) request₂ first ft₁ restrict₁ inverse
@@ -165,7 +166,7 @@ theoremₛ Tg_raw_request_d.continue_checked_l
   have τL : Pn.mem (ρ₂.bound 15).val L₂ := image.2.2.2.2.1
   have hQW : Pn.mem (ρ₂.bound 12).val W₂ := image.2.2.2.2.2.2.1
   have huW : Pn.mem (ρ₂.bound 11).val W₂ := by
-    obtain_dep ⟨_,_,_,_,_,rankW,_,_,_,_,_,_,_,_,_,_,_,_,_,_,reply⟩ := image
+    haveₛ⟨_,_,_,_,_,rankW,_,_,_,_,_,_,_,_,_,_,_,_,_,_,reply⟩ := image
     balance [v_subset_mem_l, kp_pair_l, reply.1]
   exact Tg_raw_reply_transport_d.continue_finish_l hZF request root cut tree hm qn mn qr prior
     tree₁ extension₁ node₁ root₁ lf₁ levels₁ (fun i μ hi => (entries₁ i μ).mpr (Or.inl hi)) critical₁
@@ -241,7 +242,7 @@ theoremₛ Tg_raw_request_d.continue_l
       Rt_tuple_d (⟨m,d,P,S,wp,ηp,Cp,L₂,W₂,r₂,q₁⟩ : Tg_raw_archive_row_d M.Domain).values_d rr ∧
       (∀ i a, M.PairMember I i a H' ↔ M.PairMember I i a H ∨ i = k ∧ a = rr) ∧
       Tg_prefix_d I k' A Z R₂ C₂ (b 4) (b 3) (b 20) z₂ q₂ f' ∧ Fseq_end_d I ω f' f y := by
-  obtain_dep ⟨m₀,r₀,row,hm₀,index₀,stored,tuple₀,link₀,vs₀,code₀,
+  haveₛ⟨m₀,r₀,row,hm₀,index₀,stored,tuple₀,link₀,vs₀,code₀,
     L₁,θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,high₁,mid,first,node₁,edge₁,move₁,root₁,
     function₁,levels₁,entries₁,_,certificate₁,embed₁,rootMap₁,composition₁,
     wp,ηp,Cp,L₂,W₂,r₂,saved,vs,us,code,oldPoints,restart,base,cofinal,name,
@@ -251,9 +252,9 @@ theoremₛ Tg_raw_request_d.continue_l
     w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,
     γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
     _,_,_,_,_,_,_,_,answered⟩ :=
-    (fillₛ request.continue_checked_l via [])
+    request.continue_checked_l via []
   have native := ZFC.models_zf_l (certificate₂.native_l I hZF tree.omega)
-  obtain_dep ⟨k',H',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
+  haveₛ⟨k',H',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
     answered.input_l hZF current target.2.1 native nd ι₂ τ u
       ⟨m,d,P,S,wp,ηp,Cp,L₂,W₂,r₂,q₁⟩ ⟨o,θ,Q₂,G₂,Λ₂⟩ index hw rootMap₂.1.2
       carrier letters restriction play input

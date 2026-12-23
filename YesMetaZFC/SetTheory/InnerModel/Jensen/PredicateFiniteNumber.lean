@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSpace
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTerm
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Jensen 层内的有限列编号
 
@@ -26,12 +27,12 @@ theoremₛ ja_inclusion_l (dc : M.mem D C) (kc : M.mem κ C) (sub : M.MemberSubs
     delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => C⟩
   have eq x y : φ.toBinarySchema.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨f,fc,fn,read⟩ := ja_uniform_l Z oa lev dc kc φ ρ (fun i => i.elim0)
+  haveₛ⟨f,fc,fn,read⟩ := ja_uniform_l Z oa lev dc kc φ ρ (fun i => i.elim0)
     (fun x hx => ⟨x,sub x hx,(eq x x).mpr rfl⟩)
   refine ⟨f,fc,⟨fn0_function_l k fn,fun x y z xz yz =>
     ((eq z x).mp (read x z xz)).symm.trans ((eq z y).mp (read y z yz))⟩,?_⟩
   intro x hx
-  obtain_dep ⟨y,_,xy⟩ := fn.2.1 x hx
+  haveₛ⟨y,_,xy⟩ := fn.2.1 x hx
   balance [eq]
 
 private set_predicate Ra_fs_label_d / ra_fs_label_m (g a κ Q h n X E f) bound in M :=
@@ -47,7 +48,7 @@ private set_predicate Ra_fs_into_d / ra_fs_into_m (n C X κ) bound in M using l,
 theoremₛ ja_finite_into_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kc)
     (xc : M.mem X C) (sub : M.MemberSubset X κ) (nw : M.mem n ω) :
     ∃ E f, M.mem E C ∧ M.mem f C ∧ M.IsFunctionSpace I E n X ∧ M.IsSetInjectionFromTo I f E κ := by
-  obtain_dep ⟨Q,h,qc,hc,sq,inj⟩ := fillₛ ja_square_into_l via [lim]
+  haveₛ⟨Q,h,qc,hc,sq,inj⟩ := ja_square_into_l via [lim]
   have pair : Ra_pairing_d k κ Q h := ⟨sq,inj⟩
   let ψ : UnarySchema 3 := ⟨closedₛ ra_fs_into_m⟩
   let σ : Env M 3 := ⟨fun j => [C,X,κ].get j,fun _ => C⟩
@@ -55,22 +56,22 @@ theoremₛ ja_finite_into_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kc)
   have step : ∀ b, M.mem b ω → ψ.denote σ b := by
     refine hw.induction _ (ZF.separation_exists_d Z ψ σ ω) ?_ ?_
     · intro e he
-      obtain_dep ⟨E,ec,space⟩ := ja_finite_space_l Z hw oa lev xc (hw.empty_mem_l Z.1 he)
+      haveₛ⟨E,ec,space⟩ := ja_finite_space_l Z hw oa lev xc (hw.empty_mem_l Z.1 he)
       have low : M.MemberSubset E κ := by
         intro g ge
         have fn := (space g).mp ge
         apply lim.1.empty_mem_of_nonempty k lim.2.1
         intro p pg
-        obtain_dep ⟨i,x,tag⟩ := fn.1.1 p pg
+        haveₛ⟨i,x,tag⟩ := fn.1.1 p pg
         exact he i (fn.input_mem_of_pairMember ⟨p,tag,pg⟩)
-      obtain_dep ⟨f,fc,hf,_⟩ := ja_inclusion_l Z oa lev ec kc low
+      haveₛ⟨f,fc,hf,_⟩ := ja_inclusion_l Z oa lev ec kc low
       exact (read e).mpr ⟨E,ec,f,fc,space,hf⟩
     · intro b bw ih s bs
-      obtain_dep ⟨E,ec,f,fc,sp,hf⟩ := (read b).mp ih
-      obtain_dep ⟨s',bs',sw⟩ := hw.1.2 b bw
+      haveₛ⟨E,ec,f,fc,sp,hf⟩ := (read b).mp ih
+      haveₛ⟨s',bs',sw⟩ := hw.1.2 b bw
       obtain rfl := bs'.eq Z.1 bs
-      obtain_dep ⟨F,gc,sg⟩ := fillₛ ja_finite_space_l via [xc,sw]
-      obtain_dep ⟨w,hw',nat⟩ := KPi.exists_omega_l K
+      haveₛ⟨F,gc,sg⟩ := ja_finite_space_l via [xc,sw]
+      haveₛ⟨w,hw',nat⟩ := KPi.exists_omega_l K
       have bc := ja_natural_mem_l Z lev xc ((nat b).mp ((hw'.eq_l Z.1 hw).symm ▸ bw))
       let φ : Delta0BinarySchema 7 := {
         code := closedₛ ra_fs_label_m
@@ -79,22 +80,22 @@ theoremₛ ja_finite_into_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kc)
       let ρ : Env M 7 := ⟨fun j => [κ,Q,h,b,X,E,f].get j,fun _ => C⟩
       have sat a g : φ.toBinarySchema.denote ρ a g ↔ Ra_fs_label_d g a κ Q h b X E f :=
         readₛ ra_fs_label_sat_l Z.1 _
-      obtain_dep ⟨r,rc,fn,val⟩ := ja_uniform_l Z oa lev gc kc φ ρ (by rowₛ) (by
+      haveₛ⟨r,rc,fn,val⟩ := ja_uniform_l Z oa lev gc kc φ ρ (by rowₛ) (by
           intro g gf
-          obtain_dep ⟨t,x,ft,hx,app⟩ := ra_fs_append_decomp_l Z bs ((sg g).mp gf)
+          haveₛ⟨t,x,ft,hx,app⟩ := ra_fs_append_decomp_l Z bs ((sg g).mp gf)
           have te := (sp t).mpr ft
-          obtain_dep ⟨i,ik,ti⟩ := hf.1.2.2 t te
-          obtain_dep ⟨a,ak,ia⟩ := pair.label_l ik (sub x hx)
+          haveₛ⟨i,ik,ti⟩ := hf.1.2.2 t te
+          haveₛ⟨a,ak,ia⟩ := pair.label_l ik (sub x hx)
           exact ⟨a,ak,(sat a g).mpr ⟨t,te,x,hx,i,ik,app,ti,ia⟩⟩)
       refine (read _).mpr ⟨F,gc,r,rc,sg,fn0_function_l k fn,?_⟩
       intro g g' a ga ga'
-      obtain_dep ⟨t,_,x,_,i,_,app,ti,l⟩ := (sat a g).mp (val g a ga)
-      obtain_dep ⟨t',_,x',_,i',_,app',ti',l'⟩ := (sat a g').mp (val g' a ga')
+      haveₛ⟨t,_,x,_,i,_,app,ti,l⟩ := (sat a g).mp (val g a ga)
+      haveₛ⟨t',_,x',_,i',_,app',ti',l'⟩ := (sat a g').mp (val g' a ga')
       obtain ⟨rfl,rfl⟩ := pair.label_inj_l l l'
       obtain rfl := hf.2 t t' i ti ti'
-      obtain_dep ⟨q,tag⟩ := I.total b x
+      haveₛ⟨q,tag⟩ := I.total b x
       exact Z.1.eq_of_same_members g g' fun p => (app.mem_l tag Z.1 p).trans (app'.mem_l tag Z.1 p).symm
-  obtain_dep ⟨E,ec,f,fc,space,hf⟩ := (read n).mp (step n nw)
+  haveₛ⟨E,ec,f,fc,space,hf⟩ := (read n).mp (step n nw)
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

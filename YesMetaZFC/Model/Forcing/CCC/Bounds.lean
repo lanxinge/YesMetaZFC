@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.SetTheory.KP.Kuratowski
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数链条件的基数界反射
 
@@ -46,7 +47,7 @@ theoremₛ value_truth_l (hZF : M.Models ZF) {U} (hU : Generic_d M B R z U)
   · rintro ⟨v, hvp, hvF⟩
     obtainₛ a from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total x y
     have hve : v = e a := kpair_unique_l E (extension_ext_l O hZF hU) hvp (image_kpair_l e he ha)
-    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
+    haveₛ⟨s, hs, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
     balance via [(qval_mem_forcing_l O hZF hU (hv a s hs) hf).mpr (hve ▸ hvF)]
 
 /-- 在实际良基弱源上，从规范有序对名直接读取真实求值图的条目。 -/
@@ -69,9 +70,9 @@ theoremₛ value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact ⟨i a,by balance [image_kpair_l] ,
       (val_mem_forcing_l O kp sep g (eval check) val).mp ⟨p,hp,forces⟩⟩
   · rintro ⟨a,c,h⟩
-    obtain_dep ⟨d,dc⟩ := (kp_pair_l kp).total x y
+    haveₛ⟨d,dc⟩ := (kp_pair_l kp).total x y
     haveₛ eq := kpair_unique_l .. SmallGraph.sg_extensional c (image_kpair_l (N := SmallGraph.sg_structure) i full dc)
-    obtain_dep ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
+    haveₛ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
     balance via [(val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)]
 
 /-- 排除碰撞的一个条件下，每个旧值的可能原像集合在地模型内可数。 -/
@@ -90,9 +91,9 @@ theoremₛ ccc_fiber_l (hZFC : M.Models ZFC) {ω}
   have hφ y q : φ.denote ρ y q ↔ Below_d M B R z q p ∧ Value_d M B R z b f q y x := by
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨g, hg, hgp⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := B) (by
+  haveₛ⟨g, hg, hgp⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := B) (by
     intro y hy
-    obtain_dep ⟨_, q, hq, hv⟩ := (hD y).mp hy
+    haveₛ⟨_, q, hq, hv⟩ := (hD y).mp hy
     balance [hq.1])
   have hgq {y q} (h : M.PairMember I y q g) := (hφ y q).mp (hgp y q h)
   have hu {y v q r} (hy : M.PairMember I y q g) (hv : M.PairMember I v r g)
@@ -100,7 +101,7 @@ theoremₛ ccc_fiber_l (hZFC : M.Models ZFC) {ω}
     classical
     apply Classical.byContradiction
     intro hyv
-    obtain_dep ⟨w, hwq, hwr⟩ := hqr
+    haveₛ⟨w, hwq, hwr⟩ := hqr
     have hqp := (hgq hy).1
     have hrp := (hgq hv).1
     refine_balance [hn w, below_trans_l]
@@ -141,8 +142,8 @@ theoremₛ ccc_set_cover_l {μ κ X A W b} {T}
     (hT : (E).MemberSubset T (e X)) (ht : (E).CardinalLessOrEqual J T (e A)) :
     ∃ Y, M.MemberSubset Y X ∧ M.CardinalLessOrEqual I Y W ∧ (E).MemberSubset T (e Y) := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨F, hf⟩ := ht
-  obtain_dep ⟨f, _, hF⟩ := value_name_l F
+  haveₛ⟨F, hf⟩ := ht
+  haveₛ⟨f, _, hF⟩ := value_name_l F
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push A).push X
   let ν : UnarySchema 7 := {
     code := closedₛ set! (p Y X f b z R B) ⟪⌜collision_m⌝ₚ(B, R, z, b, f, X, Y, p)⟫ }
@@ -153,7 +154,7 @@ theoremₛ ccc_set_cover_l {μ κ X A W b} {T}
     exact hyv (hi (hf.2 (e y) (e v) (e x)
       ((value_truth_l O hZF hU hb e he hv hF y x).mp ⟨p, hp, hxy⟩)
       ((value_truth_l O hZF hU hb e he hv hF v x).mp ⟨p, hp, hxv⟩)))
-  obtain_dep ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
+  haveₛ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
   let δ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push p
   let φ : BinarySchema 6 := {
     code := closedₛ set! (x y p f b z R B) ⟪∃ r, ⌜below_m⌝ₚ(B, R, z, r, p) ∧ ⌜value_m⌝ₚ(B, R, z, b, f, r, x, y)⟫ }
@@ -182,8 +183,8 @@ theoremₛ ccc_set_cover_l {μ κ X A W b} {T}
   obtain ⟨x, hx, rfl⟩ := (he X y).mp (hT y hy)
   chaseₛ [hf] at (e x) as ⟨v, hvA, hxv⟩
   obtain ⟨a, ha, rfl⟩ := (he A v).mp hvA
-  obtain_dep ⟨q, hq, hqv⟩ := (value_truth_l O hZF hU hb e he hv hF x a).mpr hxv
-  obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+  haveₛ⟨q, hq, hqv⟩ := (value_truth_l O hZF hU hb e he hv hF x a).mpr hxv
+  haveₛ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
   have hr' := hU.proper r hr
   exact (he Y (e x)).mpr ⟨x, (hY x).mpr ⟨hx, a, ha, (hφ a x).mpr ⟨r, ⟨hr'.1, hr'.2, hrp⟩,
     value_lower_l O b f x a q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hqv⟩⟩, rfl⟩
@@ -194,7 +195,7 @@ theoremₛ ccc_injection_bound_l {ω κ X Y W b}
     (hX : M.CardinalLessOrEqual I X κ) (hW e hi he hv)
     {F} (hf : (E).IsSetInjectionFromTo J F (e Y) (e X)) : M.CardinalLessOrEqual I Y W := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨A, _, hA, hYA⟩ := ccc_set_cover_l O hZFC hU hc hb hωκ hX hW e hi he hv
+  haveₛ⟨A, _, hA, hYA⟩ := ccc_set_cover_l O hZFC hU hc hb hωκ hX hW e hi he hv
     (show (E).MemberSubset (e Y) (e Y) from fun _ h => h) ⟨F, hf⟩
   letₛ G := ⟪Y ↪ A⟫ using I via (show M.MemberSubset Y A from
     fun y hy => (image_member_l e hi he).mp (hYA (e y) ((image_member_l e hi he).mpr hy)))
@@ -226,7 +227,7 @@ theoremₛ ccc_infinite_cardinal_l {ω κ b} (hω hc hκ hb e hi he hv) :
   refine ⟨⟨image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hκ.1.1, ?_⟩, ⟨e g, hgE⟩⟩
   intro β hβ hβκ
   obtain ⟨α, hακ, rfl⟩ := (he κ β).mp hβ
-  obtain_dep ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I (hκ.1.1.mem hακ)
+  haveₛ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I (hκ.1.1.mem hακ)
   obtainₛ f from hβκ.symm hE J
   obtainₛ j from hμ.2.symm hZF I
   have hjE := image_injection_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hj.1

@@ -48,10 +48,10 @@ theoremₛ Dj_long_wf_d.restrict_l (wf : Dj_long_wf_d k ω κ j δ) (sub : M.Mem
   obtainₛ R, _rel, test := ⟪p,q ∈ Q | Dj_ext_edge_d(κ,j,p,q)⟫ using I
   have bq : M.MemberSubset B Q := by
     intro p pb
-    obtain_dep ⟨f,fg,x,xa,tag⟩ := (prod p).mp pb
+    haveₛ⟨f,fg,x,xa,tag⟩ := (prod p).mp pb
     exact (sq p).mpr ⟨f,fg,x,sub x xa,tag⟩
   intro T tb ne
-  obtain_dep ⟨x,xt,least⟩ := wf ca ta ka sp sq test T (fun p pt => bq p (tb p pt)) ne
+  haveₛ⟨x,xt,least⟩ := wf ca ta ka sp sq test T (fun p pt => bq p (tb p pt)) ne
   exact ⟨x,xt,fun y yt yx => least y yt ((test y x).mpr
     ⟨bq y (tb y yt),bq x (tb x xt),((read y x).mp yx).2.2⟩)⟩
 
@@ -70,20 +70,19 @@ theoremₛ board_l (ca : Dj_core_d k ω A) (ta : M.TransitiveSet A) (ka : M.mem 
 
 theoremₛ read_l (b : Dj_board_d k ω κ j δ A G T F) :
     Dj_real_d k κ X θ δ Y j A G T F ∧ Dj_choice_d κ X G := by
-  obtain_dep ⟨ca,ta,ka,sp,raw⟩ := b
+  haveₛ⟨ca,ta,ka,sp,raw⟩ := b
   exact ⟨s.real_l C hw ca ta ka sp raw,(s.stock_l C hw sp).choice_l C ca ta ka
     (fun _ cx sub => s.subsets (s.inject.1.input_mem_of_pairMember s.move) cx sub)⟩
 
 theoremₛ output_l (fx : Dj_eval_d k ω κ j δ f ξ x) : Dj_core_d k ω x := by
-  obtain_dep ⟨A, G, T, F, ⟨ca,ta,ka,sp,raw⟩, fg, xd, v⟩ := fx
-  obtain_dep ⟨m,p⟩ := fillₛ s.piece_l via [hw]
+  haveₛ⟨A, G, T, F, ⟨ca,ta,ka,sp,raw⟩, fg, xd, v⟩ := fx
+  haveₛ⟨m,p⟩ := s.piece_l via [hw]
   have ct := (s.diagram_l C hw s.wf).target_l C hw p
   exact ct.transitive_l Z ((fillₛ s.real_l via [hw]).bound_l Z (x := ⟨f,ξ,fg,xd⟩) v)
 
 theoremₛ represent_l (cx : Dj_core_d k ω x) : ∃ f ξ, Dj_eval_d k ω κ j δ f ξ x := by
-  obtain_dep ⟨A,T,m,⟨ca,ta,ka,G,F,sp,raw,_⟩,xt⟩ :=
-    ((s.diagram_l C hw s.wf).equality_l C hw x).mpr cx
-  obtain_dep ⟨r,rx⟩ := (fillₛ s.real_l via [hw]).onto_l Z xt
+  haveₛ⟨A,T,m,⟨ca,ta,ka,G,F,sp,raw,_⟩,xt⟩ := ((s.diagram_l C hw s.wf).equality_l C hw x).mpr cx
+  haveₛ⟨r,rx⟩ := (fillₛ s.real_l via [hw]).onto_l Z xt
   exact ⟨r.fn,r.pt,A,G,T,F,⟨ca,ta,ka,sp,raw⟩,r.member,r.index,rx⟩
 
 end Dj_long_d

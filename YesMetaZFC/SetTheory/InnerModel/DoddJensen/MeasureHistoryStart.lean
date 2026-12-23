@@ -15,13 +15,12 @@ theoremₛ dj_history_root_l (Z : M.Models ZF) {z D X U}
       Dj_lim_diagram_d (kp_pair_l k) β L Q G K := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨β, L, Q, G, K, c, A, R, e, hβ, chart, model, zc, zd, _, _⟩ :=
-    dj_diagram_root_l Z zero stage
+  haveₛ⟨β, L, Q, G, K, c, A, R, e, hβ, chart, model, zc, zd, _, _⟩ := dj_diagram_root_l Z zero stage
   have emptyFn : M.IsSetFunction I z :=
     ⟨fun p hp => (zero p hp).elim, fun _ _ _ ⟨p, _, hp⟩ _ => (zero p hp).elim⟩
   have emptyDom : M.IsDomainOf I z z :=
     fun i => ⟨fun hi => (zero i hi).elim, fun ⟨_, p, _, hp⟩ => (zero p hp).elim⟩
-  obtain_dep ⟨V, vf, vs⟩ := Structure.IsSequenceOfLength.exists_append (value := U) k I
+  haveₛ⟨V, vf, vs⟩ := Structure.IsSequenceOfLength.exists_append (value := U) k I
     ⟨Structure.IsOrdinal.of_no_members zero, emptyFn, emptyDom⟩ chart.relation.order.ordinal hβ
   have zu := (vs z U).mpr (.inr ⟨rfl, rfl⟩)
   have stage_eq {i a Y W d S} (s : Dj_at_d Q K V i a Y W d S) :

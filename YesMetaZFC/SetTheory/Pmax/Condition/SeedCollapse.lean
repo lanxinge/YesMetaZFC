@@ -22,7 +22,7 @@ theoremₛ co_raw_archive_l {ω κ D c R P U o F π B S j}
     ∃ t, Il_rel_ultra_d I ω c D R κ U κ t P U o F π B S j := by
   let L := smdl_structure_l I (R := R) src.1.2.1
   have ext : Extensional L := smem_ext_l I src.1 src.2 tr Z.1
-  obtain_dep ⟨t,ft₀,read⟩ := fn0_identity_l kp κ
+  haveₛ⟨t,ft₀,read⟩ := fn0_identity_l kp κ
   have ft := ft₀.mono_target_l (tr κ κD)
   have trace {C A : M.Domain} (cD : M.mem C D) :
       Rt_trace_d I κ t R C A ↔ ∀ x, M.mem x A ↔ M.mem x κ ∧ M.mem x C := by
@@ -34,12 +34,12 @@ theoremₛ co_raw_archive_l {ω κ D c R P U o F π B S j}
     intro A
     constructor
     · intro h
-      obtain_dep ⟨aD,sub⟩ := (power A).mp h
+      haveₛ⟨aD,sub⟩ := (power A).mp h
       exact ⟨A,aD,(trace aD).mpr fun x => ⟨fun xa => ⟨sub x xa,xa⟩,And.right⟩⟩
     · rintro ⟨C,cD,tab⟩
       have arb := (trace cD).mp tab
       let φ : Delta0UnarySchema 1 := {code := .mem 0 1,delta0 := .mem _ _}
-      obtain_dep ⟨E,eD,inter⟩ := il_delta_separate_l Z src tr kD φ envₛ[C] (fun _ => cD) κD
+      haveₛ⟨E,eD,inter⟩ := il_delta_separate_l Z src tr kD φ envₛ[C] (fun _ => cD) κD
       have cut x : M.mem x E ↔ M.mem x κ ∧ M.mem x C :=
         (inter x).trans (and_congr_right fun _ => Iff.rfl)
       have eq := Z.1.eq_of_same_members E A (fun x => (cut x).trans (arb x).symm)
@@ -51,7 +51,7 @@ theoremₛ co_raw_archive_l {ω κ D c R P U o F π B S j}
       have ⟨aD,sub⟩ := (power A).mp (ultra.admissible A au)
       exact ⟨A,au,(trace aD).mpr fun x => ⟨fun xa => ⟨sub x xa,xa⟩,And.right⟩⟩
     · rintro ⟨C,cu,tab⟩
-      obtain_dep ⟨cD,sub⟩ := (power C).mp (ultra.admissible C cu)
+      haveₛ⟨cD,sub⟩ := (power C).mp (ultra.admissible C cu)
       have arb := (trace cD).mp tab
       exact (Z.1.eq_of_same_members C A (fun x =>
         ⟨fun xc => (arb x).mpr ⟨sub x xc,xc⟩,fun xa => ((arb x).mp xa).2⟩)) ▸ cu
@@ -65,11 +65,11 @@ theoremₛ co_raw_archive_l {ω κ D c R P U o F π B S j}
     intro g
     constructor
     · intro gF
-      obtain_dep ⟨gD,gg⟩ := (ult.representatives g).mp gF
+      haveₛ⟨gD,gg⟩ := (ult.representatives g).mp gF
       have sf := sc_function_domain_l (th.algebra_l I kp tr src) gD gg
       exact ⟨gg,g,(rf_fun_mem_l I Z.1 tr src κD).mpr sf,graph gD gg⟩
     · rintro ⟨gg,f,rf,fgg⟩
-      obtain_dep ⟨fD,C,cD,ff⟩ := (rf_fun_mem_l I Z.1 tr src κD).mp rf
+      haveₛ⟨fD,C,cD,ff⟩ := (rf_fun_mem_l I Z.1 tr src κD).mp rf
       have fv := ff.mono_target_l (tr C cD)
       have eq := Rc_graph_d.unique_l I Z.1 ft gg fv fgg (graph fD fv)
       exact (ult.representatives g).mpr ⟨eq.symm ▸ fD,gg⟩
@@ -92,30 +92,29 @@ theoremₛ co_seed_raw_successor_l {ω κ D c R P J p}
     ∃ q U t o F π B S j d, M.mem p U ∧ M.CardinalLessOrEqual I B ω ∧ Il_pos_generic_d D R κ J q U ∧
       Il_rel_ultra_d I ω c D R κ U κ t P U o F π B S j ∧
       Il_succ_d I ω c D R κ J U o B S j ∧ Co_id_class_d κ P U j S d := by
-  obtain_dep ⟨Q,U,pu,raw,ultra,norm,null⟩ :=
-    (fillₛ co_seed_ideal_l via [])
-  obtain_dep ⟨f,fD,ff,_⟩ := il_const_member_l Z src tr kD κD κD κD
-  obtain_dep ⟨F,o,π,B,S,rep,model⟩ := rp_family_model_l I Z ultra.base fD ff R
-  obtain_dep ⟨j,map,rows⟩ := fillₛ rs_constant_embedding_l via []
+  haveₛ⟨Q,U,pu,raw,ultra,norm,null⟩ := co_seed_ideal_l via []
+  haveₛ⟨f,fD,ff,_⟩ := il_const_member_l Z src tr kD κD κD κD
+  haveₛ⟨F,o,π,B,S,rep,model⟩ := rp_family_model_l I Z ultra.base fD ff R
+  haveₛ⟨j,map,rows⟩ := rs_constant_embedding_l via []
   have los : Il_los_d Z ω κ D c R U o π B :=
     fun _ _ _ _ _ hc space ha he ha' hz =>
       rs_satisfies_l Z hw tr src th unif κD power ultra rep model space hc ha he ha' hz
   let ult : Il_ult_d Z ω κ D c R U o F π B S j := ⟨rep,model,map,rows,los⟩
-  obtain_dep ⟨t,archive⟩ := fillₛ co_raw_archive_l via []
-  obtain_dep ⟨d,_,coord⟩ := fillₛ co_ult_id_class_l via []
-  obtain_dep ⟨ι,ident,read⟩ := smap_identity_l I Z (X := B) (c := o) hw
+  haveₛ⟨t,archive⟩ := co_raw_archive_l via []
+  haveₛ⟨d,_,coord⟩ := co_ult_id_class_l via []
+  haveₛ⟨ι,ident,read⟩ := smap_identity_l I Z (X := B) (c := o) hw
   have bij : M.IsSetBijectionFromTo I ι B B := ⟨ident.1,fun x hx => ⟨x,hx,(read x x).mpr ⟨hx,rfl⟩⟩⟩
   have comp : It_comp_d j ι j := by chaseₛ
   obtain ⟨g₀,gD⟩ := count
   obtainₛ inc, iF := ⟪F ↪ D⟫ using I via (fun v h => ((rep v).mp h).1)
   obtainₛ e, eF := ⟪g₀ ∘ inc⟫
-  obtain_dep ⟨a,ef,ret⟩ := ZF.injection_retract_l I Z eF (fun _ h => h) ((rep f).mpr ⟨fD,ff⟩)
+  haveₛ⟨a,ef,ret⟩ := ZF.injection_retract_l I Z eF (fun _ h => h) ((rep f).mpr ⟨fD,ff⟩)
   obtainₛ v, vf, vread := ⟪π ∘ a⟫ via ef, model.map.projection
   have onto : M.IsSetSurjectiveOnto I v ω B := by
     intro b bB
-    obtain_dep ⟨r,rb⟩ := (model.map.range b).mp bB
+    haveₛ⟨r,rb⟩ := (model.map.range b).mp bB
     chaseₛ [model.map]
-  obtain_dep ⟨w,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal Z I (hw.isOrdinal kp) vf onto
+  haveₛ⟨w,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal Z I (hw.isOrdinal kp) vf onto
   exact_pack ⟨Q,U,t,o,F,π,B,S,j,d,pu,⟨w,inj⟩,raw,archive,
     ⟨Q,κ,t,P,U,o,F,π,B,S,j,ι,raw,archive,model.code,bij,ident,comp⟩,coord⟩
 
@@ -140,7 +139,7 @@ private theoremₛ co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν}
     (comp : It_comp_d j ν k) (coord : Co_id_class_d κ P H j S d) :
     Rd_entry_d d κ ν ∧ ∃ κ', Rd_entry_d κ κ' k ∧ M.mem κ κ' ∧ (∀ x, M.mem x κ → Rd_entry_d x x k) ∧
       ∀ A y, M.mem A P → Rd_entry_d A y k → (M.mem κ y ↔ M.mem A H) := by
-  obtain_dep ⟨g,mg,cg⟩ := it_comp_elementary_l Z map iso
+  haveₛ⟨g,mg,cg⟩ := it_comp_elementary_l Z map iso
   have mk := It_comp_d.unique_l Z.1 cg comp ▸ mg
   chaseₛ [map.1] at κ as ⟨β,_,κβ⟩
   have dβ := coord.above β κβ
@@ -157,7 +156,7 @@ private theoremₛ co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν}
   have below y : M.mem y u ↔ ∃ x, M.mem x κ ∧ Rd_entry_d x y k := by
     constructor
     · intro yu
-      obtain_dep ⟨b,_,by₀⟩ := bij.2 y (trY u uY y yu)
+      haveₛ⟨b,_,by₀⟩ := bij.2 y (trY u uY y yu)
       chaseₛ [coord.below, rel, comp]
     · chaseₛ [comp, rel, coord.below]
   have fix := (mem_embedding_fixed_l Z tr mk.1
@@ -170,7 +169,7 @@ private theoremₛ co_seed_coordinates_l {ω κ D c R P H o B S j d a Y T k ν}
       chaseₛ⟩
   refine_pack ⟨eq ▸ du,κ',κk,eq ▸ uκ',fun x h => fix x (eq.symm ▸ h),?_⟩
   intro A y AP ay
-  obtain_dep ⟨b,Ab,by₀⟩ := (comp.2 A y).mp ay
+  haveₛ⟨b,Ab,by₀⟩ := (comp.2 A y).mp ay
   have read := (rel du by₀).symm.trans (coord.reads A b AP Ab)
   balance [eq]
 
@@ -186,11 +185,11 @@ theoremₛ co_succ_seed_l {ω κ D c R P H J a Y T k}
     (step : Il_succ_d I ω c D R κ J H a Y T k) :
     ∃ κ', Rd_entry_d κ κ' k ∧ M.mem κ κ' ∧ (∀ x, M.mem x κ → Rd_entry_d x x k) ∧
       M.MemberSubset H P ∧ ∀ A y, M.mem A P → Rd_entry_d A y k → (M.mem κ y ↔ M.mem A H) := by
-  obtain_dep ⟨q,E,t,A,U,o,F,p,B,S,j,ν,raw,archive,_,bij,iso,comp⟩ := step
-  obtain_dep ⟨ultra,norm,null⟩ := fillₛ co_pos_generic_props_l via []
-  obtain_dep ⟨d,_,coord⟩ := fillₛ co_ult_id_class_l via []
-  obtain_dep ⟨_,_,_,_,_,_,_,model,map,_⟩ := archive
-  obtain_dep ⟨_,κ',κk,lt,fix,reads⟩ := fillₛ co_seed_coordinates_l via [lim.1, model.code]
+  haveₛ⟨q,E,t,A,U,o,F,p,B,S,j,ν,raw,archive,_,bij,iso,comp⟩ := step
+  haveₛ⟨ultra,norm,null⟩ := co_pos_generic_props_l via []
+  haveₛ⟨d,_,coord⟩ := co_ult_id_class_l via []
+  haveₛ⟨_,_,_,_,_,_,_,model,map,_⟩ := archive
+  haveₛ⟨_,κ',κk,lt,fix,reads⟩ := co_seed_coordinates_l via [lim.1, model.code]
   exact_pack ⟨κ',κk,lt,fix,ultra.admissible,reads⟩
 
 /-- 任意实际后继的末腿像，恰由原源函数的末像在旧临界点处求值得到。
@@ -202,12 +201,11 @@ theoremₛ co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r}
     (fixed : Rd_entry_d κ κ s) (total : It_comp_d k s r) :
     ∀ y, (∃ x, Rd_entry_d x y s) ↔ ∃ f F, Sfun_d D κ f ∧ Rd_entry_d f F r ∧ Rd_entry_d κ y F := by
   have km := (step.arrow_l Z).2
-  obtain_dep ⟨q,E,t,A,U,o,G,π,B,S,j,ν,raw,archive,_,bij,iso,comp⟩ := step
-  obtain_dep ⟨ultra,norm,null⟩ := fillₛ co_pos_generic_props_l via []
-  obtain_dep ⟨d,td,coord⟩ := fillₛ co_ult_id_class_l via []
-  obtain_dep ⟨ft,bd,_,pool,hu,_,family,model,map,rows⟩ := archive
-  obtain_dep ⟨dκ,κ',kκ',_,_,_⟩ :=
-    (fillₛ co_seed_coordinates_l via [lim.1, model.code])
+  haveₛ⟨q,E,t,A,U,o,G,π,B,S,j,ν,raw,archive,_,bij,iso,comp⟩ := step
+  haveₛ⟨ultra,norm,null⟩ := co_pos_generic_props_l via []
+  haveₛ⟨d,td,coord⟩ := co_ult_id_class_l via []
+  haveₛ⟨ft,bd,_,pool,hu,_,family,model,map,rows⟩ := archive
+  haveₛ⟨dκ,κ',kκ',_,_,_⟩ := co_seed_coordinates_l via [lim.1, model.code]
   let K : (smdl_structure_l I (R := R) src.1.2.1).Domain := ⟨κ,κD⟩
   have ext := rf_ext_mem_l I Z.1 tr src
   have rf {f : M.Domain} : Rf_fun_d I D R κ f ↔ Sfun_d D κ f := rf_fun_mem_l I Z.1 tr src κD
@@ -215,7 +213,7 @@ theoremₛ co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r}
       (gz : Rd_entry_d g z π) (zx : Rd_entry_d z x ν) :
       ∃ F, Rd_entry_d f F k ∧ Rd_entry_d κ x F := by
     chaseₛ [map.1, (ff.mem_l I)] at f as ⟨v,vB,fv⟩
-    obtain_dep ⟨h,_,hc,hv⟩ := ((rows f v).mp fv).2
+    haveₛ⟨h,_,hc,hv⟩ := ((rows f v).mp fv).2
     chaseₛ [iso.1] at v as ⟨F,fY,vF⟩
     exact ⟨F,(comp.2 f F).mpr ⟨v,fv,vF⟩,(rf_val_mem_l I Z.1 trY dst fY).mp
       (rc_application_l Z hw src.1 ext th K unif ft bd pool hu family model dst.1 iso
@@ -227,25 +225,25 @@ theoremₛ co_succ_terminal_range_l {ω κ D c R P H J a Y T k b W V s r}
   intro y
   constructor
   · rintro ⟨x,xy⟩
-    obtain_dep ⟨z,zB,zx⟩ := bij.2 x (by chaseₛ)
-    obtain_dep ⟨g,gz⟩ := (model.map.range z).mp zB
+    haveₛ⟨z,zB,zx⟩ := bij.2 x (by chaseₛ)
+    haveₛ⟨g,gz⟩ := (model.map.range z).mp zB
     balance via [(family g).mp (model.map.projection.input_mem_of_pairMember gz)]
   · rintro ⟨f,Q,sf,fQ,κy⟩
     have ff := rf.mpr sf
     let u : (smdl_structure_l I (R := R) src.1.2.1).Domain := ⟨f,ff.mem_l I⟩
-    obtain_dep ⟨C,fc⟩ := (fillₛ rf_fun_native_l .. kD.1 K u).mp ff
-    obtain_dep ⟨g,fg,eval⟩ := fillₛ smdl_function_l via [kD.1, fc]
+    haveₛ⟨C,fc⟩ := (fillₛ rf_fun_native_l .. kD.1 K u).mp ff
+    haveₛ⟨g,fg,eval⟩ := smdl_function_l via [kD.1, fc]
     have graph := (fillₛ rc_graph_native_l .. kD.1 ft fg u).mpr eval
     have gG := (family g).mpr ⟨fg,f,ff,graph⟩
     chaseₛ [model.map.projection] at g as ⟨z,zB,gz⟩
     chaseₛ [iso.1] at z as ⟨x,xY,zx⟩
-    obtain_dep ⟨F,fF,κx⟩ := value ff graph gz zx
+    haveₛ⟨F,fF,κx⟩ := value ff graph gz zx
     chaseₛ [tail.1] at x as ⟨y',_,xy'⟩
-    obtain_dep ⟨Q',fQ',κy'⟩ := moved fF xy' κx
-    obtain_dep ⟨r₀,rm,comp₀⟩ := it_comp_elementary_l Z km tail
+    haveₛ⟨Q',fQ',κy'⟩ := moved fF xy' κx
+    haveₛ⟨r₀,rm,comp₀⟩ := it_comp_elementary_l Z km tail
     have rm := It_comp_d.unique_l Z.1 comp₀ total ▸ rm
     have eq := rm.1.1.1.2 f Q' Q fQ' fQ
-    obtain_dep ⟨_,C',cD,funf⟩ := sf
+    haveₛ⟨_,C',cD,funf⟩ := sf
     chaseₛ [rm.1] at C' as ⟨w,_,cw⟩
     chaseₛ [tail.1] at κ' as ⟨v,_,κ'v⟩
     have funQ := (rm.function_l Z hw tr trW src last ((total.2 κ v).mpr ⟨κ',kκ',κ'v⟩) cw fQ).mp funf
@@ -261,12 +259,12 @@ theoremₛ co_seed_collapse_l {ω κ D c R P U J q t o F π B S j d}
       Rd_entry_d κ κ' k ∧ M.mem κ κ' ∧ (∀ x, M.mem x κ → Rd_entry_d x x k) ∧
       ∀ A y, M.mem A P → Rd_entry_d A y k → (M.mem κ y ↔ M.mem A U) := by
   have proof := archive
-  obtain_dep ⟨_,_,_,_,_,_,_,model,map,_⟩ := proof
+  haveₛ⟨_,_,_,_,_,_,_,model,map,_⟩ := proof
   have ext := rf_ext_mem_l I Z.1 tr src
   have wext : Wc_ext_d B S := map.extensional_l Z hw src.1 model.code ext
-  obtain_dep ⟨Y,h,e,a,T,trY,_,bij,dst,he,inv,_,_⟩ := wc_smaps_l Z hw model.code wf wext
-  obtain_dep ⟨k,mk,comp⟩ := it_comp_elementary_l Z map he
-  obtain_dep ⟨_,κ',κk,lt,fixed,read⟩ := fillₛ co_seed_coordinates_l via [model.code]
+  haveₛ⟨Y,h,e,a,T,trY,_,bij,dst,he,inv,_,_⟩ := wc_smaps_l Z hw model.code wf wext
+  haveₛ⟨k,mk,comp⟩ := it_comp_elementary_l Z map he
+  haveₛ⟨_,κ',κk,lt,fixed,read⟩ := co_seed_coordinates_l via [model.code]
   have countY : M.CardinalLessOrEqual I Y ω := by
     balance [ZF.exists_compositionInjection, inv.1] via [count]
   have step : Il_succ_d I ω c D R κ J U a Y T k :=

@@ -29,15 +29,15 @@ include hw inf hd h
 theoremₛ Dj_failure_d.top_size_l (n : D.IsHartogsNumber J t d) : M.CardinalLessOrEqual I τ δ := by
   have cd := hd.isCardinal Z I
   have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
-  obtain_dep ⟨_, f⟩ := inf.2
+  haveₛ⟨_, f⟩ := inf.2
   obtainₛ _, g := ⟪μ ↪ δ⟫ using I via (hd.1.transitive μ md)
   have id' : M.IsInfiniteCardinal I ω δ := ⟨cd, ZF.exists_compositionInjection Z I f g⟩
-  obtain_dep ⟨χ, nc⟩ := ZF.exists_hartogsNumber Z I δ
+  haveₛ⟨χ, nc⟩ := ZF.exists_hartogsNumber Z I δ
   have dc := (nc.2 δ hd.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   rcases KP.ordinal_trichotomy_l k h.ordinal nc.1 with eq | lt | gt
   · have reg : M.IsRegularCardinal I τ := eq.symm ▸ ZFC.hartogs_regular_l I C hw id' nc
-    obtain_dep ⟨a, at', bound⟩ := (ZF.small_subset_bounded_l I Z reg h.sub (h.above_l Z inf) h.size).exists_bound
-    obtain_dep ⟨b, bx, ab⟩ := ((h.cofinal_l Z hw inf).2.2 a).mp at'
+    haveₛ⟨a, at', bound⟩ := (ZF.small_subset_bounded_l I Z reg h.sub (h.above_l Z inf) h.size).exists_bound
+    haveₛ⟨b, bx, ab⟩ := ((h.cofinal_l Z hw inf).2.2 a).mp at'
     exact ((bound b bx).elim (fun e => KP.mem_irrefl_d k a (e ▸ ab))
       (fun ba => KP.mem_irrefl_d k b ((h.ordinal.mem (h.sub b bx)).transitive a ab b ba))).elim
   · exact (nc.2 τ h.ordinal).mp lt
@@ -59,10 +59,10 @@ theoremₛ Dj_failure_d.power_size_l {P} (no : ¬ Im_measurable_d Z)
     intro x xp
     obtain ⟨xd, cx⟩ := (pow x).mp xp
     exact (ph ⟨x, cx⟩).mpr (fun i hi => xd i.val hi)
-  obtain_dep ⟨f, bij⟩ := dj_core_gch_l C hw no o d H t ho id' ph n
+  haveₛ⟨f, bij⟩ := dj_core_gch_l C hw no o d H t ho id' ph n
   obtainₛ _, inc := ⟪P ↪ H.val⟫ using I via sub
-  obtain_dep ⟨_, pt⟩ := ZF.exists_compositionInjection Z I inc (KP.kp_injection_image_l l k e im.inj im.full bij.1)
-  obtain_dep ⟨_, td⟩ := h.top_size_l C hw inf hd n
+  haveₛ⟨_, pt⟩ := ZF.exists_compositionInjection Z I inc (KP.kp_injection_image_l l k e im.inj im.full bij.1)
+  haveₛ⟨_, td⟩ := h.top_size_l C hw inf hd n
   exact ZF.exists_compositionInjection Z I pt td
 
 end YesMetaZFC.SetTheory.InnerModel

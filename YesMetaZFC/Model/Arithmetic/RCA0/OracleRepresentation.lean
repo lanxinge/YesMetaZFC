@@ -5,6 +5,7 @@ import YesMetaZFC.Model.Interpretation.RelationalEnvironment
 import YesMetaZFC.Model.Arithmetic.Z2.Pairing
 import YesMetaZFC.Model.Arithmetic.PA.StandardWalk
 import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_OracleFormula
 /-! # 带 oracle 的计算图公式
@@ -201,19 +202,19 @@ namespace Rep_d
 variable {X : Nat → Bool}
 
 private theoremₛ pair_m (hf : Rep_d X f) (hg : Rep_d X g) : Rep_d X (fun i => pair_l (f i) (g i)) := by
-  obtain_dep ⟨p, hp, ep⟩ := hf
-  obtain_dep ⟨q, hq, eq⟩ := hg
+  haveₛ⟨p, hp, ep⟩ := hf
+  haveₛ⟨q, hq, eq⟩ := hg
   exact ⟨pair_g p q, pair_pos_m hp hq, fun A h => pair_spec_m (ep A h) (eq A h)⟩
 
 private theoremₛ comp_m (hf hg) : Rep_d X (fun i => f (g i)) := by
-  obtain_dep ⟨p, hp, ep⟩ := hf
-  obtain_dep ⟨q, hq, eq⟩ := hg
+  haveₛ⟨p, hp, ep⟩ := hf
+  haveₛ⟨q, hq, eq⟩ := hg
   exact ⟨comp_g p q, comp_pos_m hp hq, fun A h => comp_spec_m (ep A h) (eq A h)⟩
 
 private theoremₛ prec_m (hf hg) :
     Rep_d X (fun i => run_l f g (fst_l i) (snd_l i)) := by
-  obtain_dep ⟨p, hp, ep⟩ := hf
-  obtain_dep ⟨q, hq, eq⟩ := hg
+  haveₛ⟨p, hp, ep⟩ := hf
+  haveₛ⟨q, hq, eq⟩ := hg
   exact ⟨prec_g p q, prec_pos_m hp hq, fun A h => prec_spec_m (ep A h) (eq A h)⟩
 
 private theoremₛ pure_m (hf : primitive_l f) : Rep_d X f := by

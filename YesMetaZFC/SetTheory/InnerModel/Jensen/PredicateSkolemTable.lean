@@ -46,7 +46,7 @@ set_predicate Ra_sw_eval_d / ra_sw_eval_m (ω A C L q x) in M using k, k.1 :=
 
 private theoremₛ Ra_sw_label_d.natural_l (Z : M.Models ZF) {ω t a i}
     (hw : M.IsOmega ω) (h : Ra_sw_label_d (ZF.modelsKP Z) ω t a i) : M.mem t ω := by
-  obtain_dep ⟨iw, z, n, F, r, ht, hz, _⟩ := h
+  haveₛ⟨iw, z, n, F, r, ht, hz, _⟩ := h
   balance [oc_pair_natural_l, sc_num_natural_l, kp_pair_l]
 
 private theoremₛ Ra_sw_eval_d.unique_l (Z) {ω A β C L q x y}
@@ -55,11 +55,11 @@ private theoremₛ Ra_sw_eval_d.unique_l (Z) {ω A β C L q x y}
     x = y := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨t, v, a, i, s, b, u, e, ht, hl, hf, _, hx⟩ := h
-  obtain_dep ⟨t', v', a', i', s', b', u', e', ht', hl', hf', _, hy⟩ := g
+  haveₛ⟨t, v, a, i, s, b, u, e, ht, hl, hf, _, hx⟩ := h
+  haveₛ⟨t', v', a', i', s', b', u', e', ht', hl', hf', _, hy⟩ := g
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M ht ht'
-  obtain_dep ⟨_, z, _, _, _, hz, ha, _⟩ := hl
-  obtain_dep ⟨_, z', _, _, _, hz', ha', _⟩ := hl'
+  haveₛ⟨_, z, _, _, _, hz, ha, _⟩ := hl
+  haveₛ⟨_, z', _, _, _, hz', ha', _⟩ := hl'
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I Z hz hz'
   have ea := sc_num_injective_l I Z hw ha ha'
   subst a'
@@ -74,8 +74,8 @@ private theoremₛ Ra_sw_eval_d.unique_l (Z) {ω A β C L q x y}
   have incl {s₀ s₁} (f₀ : M.IsSetFunctionFromTo I s₀ b C) (f₁ : M.IsSetFunctionFromTo I s₁ b C)
       (h₀ : M.MemberSubset s₀ v) (h₁ : M.MemberSubset s₁ v) : M.MemberSubset s₀ s₁ := by
     intro p hp
-    obtain_dep ⟨j, w, h⟩ := f₀.1.1 p hp
-    obtain_dep ⟨w', _, p', h', hp'⟩ := f₁.2.2 j (f₀.input_mem_of_pairMember ⟨p, h, hp⟩)
+    haveₛ⟨j, w, h⟩ := f₀.1.1 p hp
+    haveₛ⟨w', _, p', h', hp'⟩ := f₁.2.2 j (f₀.input_mem_of_pairMember ⟨p, h, hp⟩)
     have eq := fv.1.2 j w w' ⟨p, h, h₀ p hp⟩ ⟨p', h', h₁ p' hp'⟩
     exact I.unique (eq ▸ h) h' ▸ hp'
   have es := Z.1.eq_of_same_members s s' fun p => ⟨incl fs fs' sv sv' p, incl fs' fs sv' sv p⟩
@@ -92,7 +92,7 @@ theoremₛ ra_sw_table_l (Z) ..
   obtainₛ S from ZF.fseq_space_exists_l I Z hw C
   letₛ P := ⟪ω × S⟫ using I
   have bound {q x} (h : Ra_sw_eval_d k ω A C L q x) : M.mem q P ∧ M.mem x C := by
-    obtain_dep ⟨t, v, a, i, s, b, u, e, ht, hl, hs, xC, _⟩ := h
+    haveₛ⟨t, v, a, i, s, b, u, e, ht, hl, hs, xC, _⟩ := h
     exact ⟨(hP q).mpr ⟨t, hl.natural_l Z hw, v, (hS v).mpr ⟨e, hs.2.1, hs.2.2.2.1⟩, ht⟩, xC⟩
   obtainₛ D, dom := ⟪q ∈ P | ∃ x, ra_sw_eval_sat_l(ω, A, C, L, q, x)⟫
   obtainₛ G, fn, read := ⟪q ∈ D ↦ x ∈ C | ra_sw_eval_sat_l(ω, A, C, L, q, x)⟫ using I
@@ -109,12 +109,12 @@ theoremₛ ra_sw_table_value_l (Z) {ω A C L G H x} (hw)
   let I := kp_pair_l k
   constructor
   · rintro ⟨m, v, t, q, _, fv, _, hq, hx⟩
-    obtain_dep ⟨t', v', a, i, s, b, u, e, hq', hl, hs, xC, hx⟩ := (read q x).mp hx
+    haveₛ⟨t', v', a, i, s, b, u, e, hq', hl, hs, xC, hx⟩ := (read q x).mp hx
     obtain ⟨rfl, rfl⟩ := I.injective hq hq'
-    obtain_dep ⟨iw, z, n, F, r, _, _, ha⟩ := hl
+    haveₛ⟨iw, z, n, F, r, _, _, ha⟩ := hl
     obtain ⟨bw, _, _, _, fs, sub, bu⟩ := hs
     have fs' : M.IsSetFunctionFromTo I s b H := ⟨fs.1, fs.2.1, fun j hj => by
-      obtain_dep ⟨w, _, p, hp, hs⟩ := fs.2.2 j hj
+      haveₛ⟨w, _, p, hp, hs⟩ := fs.2.2 j hj
       exact ⟨w, fv.output_mem_of_pairMember ⟨p, hp, sub p hs⟩, p, hp, hs⟩⟩
     exact ⟨u, by chaseₛ, a, n, F, r, ha, i, iw, b, bw, s, fs', xC, hx⟩
   · rintro ⟨u, hu, a, n, F, r, ha, i, iw, b, bw, s, fs, xC, hx⟩
@@ -122,13 +122,13 @@ theoremₛ ra_sw_table_value_l (Z) {ω A C L G H x} (hw)
     obtainₛ z from sc_num_exists_l I Z hw ha.1
     have zw := sc_num_natural_l I Z hw hz
     obtainₛ t from oc_pair_exists_l I Z (ord zw) (ord iw)
-    obtain_dep ⟨e, he, ew⟩ := hw.1.2 b bw
-    obtain_dep ⟨v, fv, app⟩ := Combinatorics.tr_append_l I k (ord bw) he fs hu
+    haveₛ⟨e, he, ew⟩ := hw.1.2 b bw
+    haveₛ⟨v, fv, app⟩ := Combinatorics.tr_append_l I k (ord bw) he fs hu
     obtainₛ q from I.total t v
     have args : Ra_sw_args_d k ω C v s b u e := ⟨bw, ew, he, fv.mono_target_l I hH, fs.mono_target_l I hH,
       (fun p hp => by
-        obtain_dep ⟨j, w, hj⟩ := fs.1.1 p hp
-        obtain_dep ⟨p', hj', hv⟩ := (app j w).mpr (Or.inl ⟨p, hj, hp⟩)
+        haveₛ⟨j, w, hj⟩ := fs.1.1 p hp
+        haveₛ⟨p', hj', hv⟩ := (app j w).mpr (Or.inl ⟨p, hj, hp⟩)
         balance [I.unique]), (app b u).mpr (Or.inr ⟨rfl, rfl⟩)⟩
     exact ⟨e, v, t, q, ew, fv, by balance [oc_pair_natural_l] , hq,
       (read q x).mpr ⟨t, v, a, i, s, b, u, e, hq, ⟨iw, z, n, F, r, ht, hz, ha⟩, args, xC, hx⟩⟩
@@ -138,7 +138,7 @@ theoremₛ ra_sw_table_closed_l (Z) .. (hw read hH) :
   have val (x : M.Domain) := ra_sw_table_value_l Z hw (x := x) read hH
   exact ⟨fun h => ⟨hH, fun u hu a n F r hF i hi b hb s hs x hx hₓ =>
     h x ((val x).mpr ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, hs, hx, hₓ⟩)⟩, fun h x v => by
-      obtain_dep ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, hs, hx, hₓ⟩ := (val x).mp v
+      haveₛ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, hs, hx, hₓ⟩ := (val x).mp v
       balance [h.2]⟩
 
 /-- 最小规范壳是同一张偏函数图的 ω 步闭包，每一步在原模型内可读。 -/
@@ -153,9 +153,9 @@ theoremₛ Ra_sw_hull_d.chain_l (Z) {ω A β C L T H}
       (∀ i j B E, M.SuccessorOf j i → M.PairMember I i B Q → M.PairMember I j E Q → Fc_step_d I ω ω G B E) ∧
       Cc_union_d I Q H ∧ Fc_hull_d I ω C ω G T H := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨D, G, fn, read⟩ := ra_sw_table_l Z hw ob hL
+  haveₛ⟨D, G, fn, read⟩ := ra_sw_table_l Z hw ob hL
   have sub : M.MemberSubset T C := fun x hx => h.2.1.1 x (h.1 x hx)
-  obtain_dep ⟨P, Q, N, hP, hQ, zero, step, un, hull⟩ := ZF.fc_hull_chain_l I Z hw (T := ω) fn sub
+  haveₛ⟨P, Q, N, hP, hQ, zero, step, un, hull⟩ := ZF.fc_hull_chain_l I Z hw (T := ω) fn sub
   have eq : N = H := Z.1.eq_of_same_members N H fun x =>
     ⟨hull.2.2.2 H h.1 ((ra_sw_table_closed_l Z hw read h.2.1.1).mpr h.2.1) x,
       h.2.2 N hull.1 ((ra_sw_table_closed_l Z hw read hull.2.1).mp hull.2.2.1) x⟩

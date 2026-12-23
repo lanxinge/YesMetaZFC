@@ -30,8 +30,8 @@ theoremₛ Rth_table_d.club_l (at' : M.mem a θ)
     (cl : Ra_closed_d W X)
     (read : ∀ z, M.mem z X → (M.mem z t ↔ ∃ v, M.mem v X ∧ Rd_entry_d z v W)) :
     ∃ C, Ra_approach_d k κ θ X C := by
-  obtain_dep ⟨α,at'',Y,ly,ay⟩ := (ja_limit_l K lim lx _).mp ((ht a).mp at').1
-  obtain_dep ⟨U,f,ux,tr,yu,fx,fn⟩ := fillₛ ja_container_l via [ja_value_mem_l K at'' ly lx]
+  haveₛ⟨α,at'',Y,ly,ay⟩ := (ja_limit_l K lim lx _).mp ((ht a).mp at').1
+  haveₛ⟨U,f,ux,tr,yu,fx,fn⟩ := ja_container_l via [ja_value_mem_l K at'' ly lx]
   have low := tab.bounded_l Z hw (ja_value_closed_l K (lim.1.mem at'') ly).1
     (ja_nat_subset_l Z hw ly ay) (ja_value_trans_l K ly a ay)
   have sub z (zt : M.mem z t) := tr Y yu z (low z zt)
@@ -50,11 +50,11 @@ theoremₛ Rth_drop_d.positive_club_l (mn : M.mem m n) :
   have sub : M.MemberSubset θ X := fun _ h => ((ht _).mp h).1
   have amen := drop.amenable_l Z hw lim lx ht kt num idX (fun _ h _ => h)
     lim.1 lx hs mn lim.1
-  obtain_dep ⟨rt,p,px,t,tab,out⟩ := drop.missing_l Z hw lim.1 kt
-  obtain_dep ⟨e,zero,ew⟩ := hw.1.1
+  haveₛ⟨rt,p,px,t,tab,out⟩ := drop.missing_l Z hw lim.1 kt
+  haveₛ⟨e,zero,ew⟩ := hw.1.1
   have en := ((hw.isOrdinal k).mem drop.1.unfold_l.1).empty_mem_of_nonempty k ⟨m,mn⟩ zero
-  obtain_dep ⟨E,τ,first⟩ := rth_level_exists_l Z hw lim.1 c X e ew
-  obtain_dep ⟨H,base⟩ := rth_plot_l Z ω c X θ e
+  haveₛ⟨E,τ,first⟩ := rth_level_exists_l Z hw lim.1 c X e ew
+  haveₛ⟨H,base⟩ := rth_plot_l Z ω c X θ e
   haveₛ ch := base.closed_l via [first.unfold_l.2.1.2 κ (drop.2.2 _ en _ _ first)]
   have source := tab
   rcases source with ⟨empty,_⟩ | ⟨i,im,G,σ,_,prev,next⟩
@@ -62,10 +62,10 @@ theoremₛ Rth_drop_d.positive_club_l (mn : M.mem m n) :
   haveₛ high := drop.previous_l via [lim.1, lim.1, prev]
   have eq : σ = θ := Z.1.eq_of_same_members σ θ fun x => ⟨prev.unfold_l.2.1.sub_l lim.1 x,high x⟩
   subst σ
-  obtain_dep ⟨P,plot⟩ := rth_plot_l Z ω c X θ i
+  haveₛ⟨P,plot⟩ := rth_plot_l Z ω c X θ i
   haveₛ cp := plot.closed_l via [prev.unfold_l.2.1.2 κ kt]
   haveₛ cd := prev.closed_l via []
-  obtain_dep ⟨W,cw,read⟩ := next.witness_l Z lim lx (sub ρ rt) px cd ch hw ht base zero prev
+  haveₛ⟨W,cw,read⟩ := next.witness_l Z lim lx (sub ρ rt) px cd ch hw ht base zero prev
   balance [tab.club_l]
 
 end YesMetaZFC.SetTheory.InnerModel

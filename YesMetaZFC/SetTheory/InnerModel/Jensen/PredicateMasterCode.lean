@@ -22,10 +22,10 @@ theoremₛ ja_pr1_omega_l (Z : M.Models ZF) {ω A α c C ρ} (hw : M.IsOmega ω)
   let I := kp_pair_l k
   rcases KP.ordinal_trichotomy_l k hρ.1 (hw.isOrdinal k) with eq | lt | lt
   · balance via []
-  · obtain_dep ⟨D, no, a, n, F, r, b, s, u, i, ha, bw, hs, uC, iw, spec⟩ := hρ.2.1
+  · haveₛ⟨D, no, a, n, F, r, b, s, u, i, ha, bw, hs, uC, iw, spec⟩ := hρ.2.1
     have hfin : Finite_d I ω ρ := ⟨ρ, lt, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
     have sub : M.MemberSubset D ρ := fun x hx => ((spec x).mp hx).1
-    obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+    haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
     have inC x (hx : M.mem x D) := ja_natural_mem_l Z hC uC
       ((nat x).mp ((hw'.eq_l Z.1 hw).symm ▸ hw.transitive k ρ lt x (sub x hx)))
     exact (no (rd_finite_mem_l Z hw (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 uC
@@ -37,17 +37,17 @@ theoremₛ ja_pr1_limit_l (Z) .. (hw oa hC) (sub : M.MemberSubset ρ C)
     (hρ) : M.IsLimitOrdinal ρ := by
   let k := ZF.modelsKP Z
   rcases hρ.1.classify k.1 with empty | ⟨β, ob, hs⟩ | lim
-  · obtain_dep ⟨e, _, ew⟩ := hw.1.1
+  · haveₛ⟨e, _, ew⟩ := hw.1.1
     exact (empty e (ja_pr1_omega_l Z hw oa hC hρ e ew)).elim
-  · obtain_dep ⟨D, no, a, n, F, r, b, s, u, i, ha, bw, fs, uC, iw, spec⟩ := hρ.2.1
-    obtain_dep ⟨E, eC, es⟩ := hρ.separation_l Z hs.predecessor_mem ha bw fs uC iw
+  · haveₛ⟨D, no, a, n, F, r, b, s, u, i, ha, bw, fs, uC, iw, spec⟩ := hρ.2.1
+    haveₛ⟨E, eC, es⟩ := hρ.separation_l Z hs.predecessor_mem ha bw fs uC iw
     have low x : M.mem x E ↔ M.mem x D ∧ M.mem x β := (es x).trans
       ⟨fun ⟨hx, ht⟩ => ⟨(spec x).mpr ⟨hρ.1.transitive β hs.predecessor_mem x hx, ht⟩, hx⟩,
         fun ⟨hd, hx⟩ => ⟨hx, ((spec x).mp hd).2⟩⟩
     have split x (hx : M.mem x D) : M.mem x E ∨ x = β :=
       ((hs x).mp ((spec x).mp hx).1).imp (fun lt => (low x).mpr ⟨hx, lt⟩) (k.1.eq_of_same_members x β)
     by_cases bd : M.mem β D
-    · obtain_dep ⟨G, gC, gh⟩ := rd_insert_closed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 eC
+    · haveₛ⟨G, gC, gh⟩ := rd_insert_closed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 eC
         (sub β hs.predecessor_mem)
       have eq := Z.1.eq_of_same_members G D fun x => (gh x).trans
         ⟨fun h => h.elim (fun h => ((low x).mp h).1) (fun e => e.symm ▸ bd), split x⟩
@@ -81,7 +81,7 @@ theoremₛ ra_mc_exists_l (Z) {ω c C ρ p} (hw) :
   refine ⟨Q, fun q => (hQ q).trans ⟨And.right, ?_⟩⟩
   intro h
   have row := h
-  obtain_dep ⟨x, t, j, s, tag, key, hx, hs, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := row
+  haveₛ⟨x, t, j, s, tag, key, hx, hs, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := row
   have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
   exact ⟨(hT q).mpr ⟨x, hx, t, (hP t).mpr ⟨j, jw, s, (hS s).mpr hs, key⟩, tag⟩, h⟩
 
@@ -100,14 +100,14 @@ theoremₛ Ra_mc_d.section_l (Z) {ω c C ρ p Q t j s b a n F r i z x}
   let I := kp_pair_l (ZF.modelsKP Z)
   constructor
   · rintro ⟨q, tag, hq⟩
-    obtain_dep ⟨y, t', j', s', tag', key', hx, _, z', i', a', _, _, _, _, idx', num', _, ht⟩ := (h q).mp hq
+    haveₛ⟨y, t', j', s', tag', key', hx, _, z', i', a', _, _, _, _, idx', num', _, ht⟩ := (h q).mp hq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag' tag
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M key' key
     obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I Z idx' idx
     obtain rfl := sc_num_injective_l I Z hw num' num
     exact ⟨hx, ht⟩
   · rintro ⟨hx, ht⟩
-    obtain_dep ⟨q, tag⟩ := I.total x t
+    haveₛ⟨q, tag⟩ := I.total x t
     exact ⟨q, tag, (h q).mpr ⟨x, t, j, s, tag, key, hx, ⟨b, bw, hs⟩, z, i, a, n, F, r, iw, idx, num, ha, ht⟩⟩
 
 /-- 如果主码属于原层，则每个由有限投影实参定义的截面都属于原层。 -/
@@ -120,14 +120,14 @@ theoremₛ Ra_mc_d.subset_mem_l (Z) {ω A α c C ρ p Q b s a n F r i D}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1
-  obtain_dep ⟨z, num⟩ := sc_num_exists_l I Z hw ha.1
+  haveₛ⟨z, num⟩ := sc_num_exists_l I Z hw ha.1
   have zw := sc_num_natural_l I Z hw num
-  obtain_dep ⟨j, idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k i iw)
+  haveₛ⟨j, idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k i iw)
   haveₛ jw := oc_pair_natural_l via [idx]
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have jC := ja_natural_mem_l Z hC pC ((nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw))
   haveₛ sC := rd_finite_seq_mem_l via [pC, hs.mono_target_l I sub]
-  obtain_dep ⟨t, key⟩ := I.total j s
+  haveₛ⟨t, key⟩ := I.total j s
   have tC := cl .opair j s j jC sC jC t (rd_opair_value_l Z.1 key)
   exact cl .fiber Q t Q qC tC qC D (fun x => (spec x).trans (h.section_l Z hw key bw hs iw idx num ha).symm)
 
@@ -138,7 +138,7 @@ theoremₛ Ra_p1_d.master_l (Z) {ω A α c C ρ p}
   let I := kp_pair_l (ZF.modelsKP Z)
   obtainₛ Q from ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
   refine ⟨Q, hQ, fun qC => ?_⟩
-  obtain_dep ⟨_, _, D, no, pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := h.2.1
+  haveₛ⟨_, _, D, no, pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := h.2.1
   have empty := Structure.IsSequenceOfLength.empty I he
   have hs : M.IsSetFunctionFromTo I e e ρ := ⟨empty.2.1, empty.2.2, fun b hb => (he b hb).elim⟩
   balance [no, hQ.subset_mem_l]

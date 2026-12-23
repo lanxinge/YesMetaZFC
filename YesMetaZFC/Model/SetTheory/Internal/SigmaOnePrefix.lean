@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.SigmaOneProgram
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.SetTheory.Combinatorics.SequenceTree
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部有限存在前缀的语法证书
 
@@ -37,35 +38,35 @@ theoremₛ sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n} (hw : M.IsOmega ω
     apply (sat i).mp
     refine_balance [hw.induction, ZF.separation_exists_d]
     · intro z ze
-      obtain_dep ⟨l, zl, _⟩ := hw.1.2 z (num_mem_l Z.1 hw (show Num_d 0 z from ze))
+      haveₛ⟨l, zl, _⟩ := hw.1.2 z (num_mem_l Z.1 hw (show Num_d 0 z from ze))
       obtainₛ V, fv, read := ⟪l ↦ p⟫ using I via (hU.2.1 p pU)
       have zp := (read z p).mpr ⟨zl.predecessor_mem,rfl⟩
       have self : M.IsRestrictionOf I F F N := ⟨hF.2.1.2.1.1, fun i y => ⟨fun iy =>
         ⟨(hF.2.1.2.2 i).mpr ⟨y,iy⟩,iy⟩, And.right⟩⟩
       exact (sat z).mpr ⟨N,F,U,p,V,hF,hU,self,fun _ h => h,pU,l,zl,fv,zp,⟨z,ze,zp⟩,fun i hi => (ze i hi).elim⟩
     · intro i iw ih j ij
-      obtain_dep ⟨m,G,W,q,V,hG,hW,cut,span,qW,l,il,fv,iq,init,rows⟩ := (sat i).mp ih
-      obtain_dep ⟨a,G',W',g,hW',mW,op⟩ := ss1_ex_build_l I Z hw hG hW iw qW
+      haveₛ⟨m,G,W,q,V,hG,hW,cut,span,qW,l,il,fv,iq,init,rows⟩ := (sat i).mp ih
+      haveₛ⟨a,G',W',g,hW',mW,op⟩ := ss1_ex_build_l I Z hw hG hW iw qW
       have old : Sbuild_d I ω N F m G q := ⟨hG,cut,span,hW.2.1 q qW⟩
       have eq := Structure.SuccessorOf.eq Z.1 il ij
       subst l
-      obtain_dep ⟨t,it,tw⟩ := hw.1.2 i iw
+      haveₛ⟨t,it,tw⟩ := hw.1.2 i iw
       have eq := Structure.SuccessorOf.eq Z.1 it ij
       subst t
-      obtain_dep ⟨l,jl,_⟩ := hw.1.2 j tw
-      obtain_dep ⟨V',fv',read⟩ := Combinatorics.tr_append_l I k (ow.mem tw) jl (fv.mono_target_l I g.span) g.root
+      haveₛ⟨l,jl,_⟩ := hw.1.2 j tw
+      haveₛ⟨V',fv',read⟩ := Combinatorics.tr_append_l I k (ow.mem tw) jl (fv.mono_target_l I g.span) g.root
       have old_row {i x} (ix : M.PairMember I i x V) := (read i x).mpr (.inl ix)
-      obtain_dep ⟨e,ez,ep⟩ := init
+      haveₛ⟨e,ez,ep⟩ := init
       refine (sat j).mpr ⟨a,G',W',m,V',g.program,hW',(old.comp I g).cut,(old.comp I g).span,mW,
         l,jl,fv',(read j m).mpr (.inr ⟨rfl,rfl⟩),⟨e,ez,old_row ep⟩,?_⟩
       intro r rj
       rcases (ij r).mp rj with ri | eq
-      · obtain_dep ⟨s,sj,rs,x,y,rx,sy,test⟩ := rows r ri
+      · haveₛ⟨s,sj,rs,x,y,rx,sy,test⟩ := rows r ri
         balance [test.extend_l]
       · have e := Z.1.eq_of_same_members r i eq
         subst r
         balance via []
-  obtain_dep ⟨m,G,W,q,V,hG,hW,cut,span,qW,h⟩ := all n nw
+  haveₛ⟨m,G,W,q,V,hG,hW,cut,span,qW,h⟩ := all n nw
   exact ⟨m,G,W,q,V,⟨hG,cut,span,hW.2.1 q qW⟩,hW,qW,h⟩
 
 private set_predicate Sg_bind_eval_d / sg_bind_eval_m (ω X R E m F V l p i) in M using I :=
@@ -77,7 +78,7 @@ theoremₛ Sg_bind_d.read_l (Z) {ω n m F V p q} (hw nw) (hF : Sfm_d I ω m F) (
     Ssat_d I X R E F m q f ↔ ∃ g, M.mem g E ∧ Senv_tail_d I ω n f g ∧ Ssat_d I X R E F m p g := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
-  obtain_dep ⟨l,nl,fv,nq,⟨z,ze,zp⟩,rows⟩ := h
+  haveₛ⟨l,nl,fv,nq,⟨z,ze,zp⟩,rows⟩ := h
   obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   let η : Env M 9 := ⟨fun i => [p,l,V,F,m,E,R,X,ω].get i, fun _ => F⟩
   let φ : UnarySchema 9 := {code := closedₛ (sg_bind_eval_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
@@ -106,18 +107,18 @@ theoremₛ Sg_bind_d.read_l (Z) {ω n m F V p q} (hw nw) (hF : Sfm_d I ω m F) (
       have in' : M.mem i n := ((nl j).mp jl).elim
         (fun jn => (ow.mem nw).transitive j jn i ij.predecessor_mem)
         (fun eq => Z.1.eq_of_same_members j n eq ▸ ij.predecessor_mem)
-      obtain_dep ⟨s,_,is,a,b,ia,sb,op⟩ := rows i in'
+      haveₛ⟨s,_,is,a,b,ia,sb,op⟩ := rows i in'
       have eq := Structure.SuccessorOf.eq Z.1 is ij
       subst s
       have eq := fv.1.2 j b r sb jr
       subst b
-      obtain_dep ⟨c,rc,ex⟩ := op
+      haveₛ⟨c,rc,ex⟩ := op
       rw [ssat_exists_l I Z hF hH rc ex fe]
       have old := (sat i).mp ih ((nl i).mpr (.inl in')) a ia
       constructor
       · rintro ⟨x,u,xX,upd,hu⟩
         have ue := (hE u).mpr (upd.function_l I ((hE f).mp fe) iw xX)
-        obtain_dep ⟨g,ge,tail,hg⟩ := (old u ue).mp hu
+        haveₛ⟨g,ge,tail,hg⟩ := (old u ue).mp hu
         refine ⟨g,ge,fun k kw kj y => ?_,hg⟩
         have ne : k ≠ i := fun eq => kj (eq.symm ▸ ij.predecessor_mem)
         have ki : ¬ M.mem k i := fun ki => kj ((ij k).mpr (.inl ki))
@@ -125,7 +126,7 @@ theoremₛ Sg_bind_d.read_l (Z) {ω n m F V p q} (hw nw) (hF : Sfm_d I ω m F) (
           fun h => .inr ⟨ne,h⟩⟩).symm.trans (tail k kw ki y)
       · rintro ⟨g,ge,tail,hg⟩
         chaseₛ [((hE g).mp ge)] at i as ⟨x,xX,ix⟩
-        obtain_dep ⟨u,upd,fu⟩ := senv_update_exists_l I Z ((hE f).mp fe) iw xX
+        haveₛ⟨u,upd,fu⟩ := senv_update_exists_l I Z ((hE f).mp fe) iw xX
         refine ⟨x,u,xX,upd,(old u ((hE u).mpr fu)).mpr ⟨g,ge,fun k kw ki y => ?_,hg⟩⟩
         by_cases eq : k = i
         · subst k

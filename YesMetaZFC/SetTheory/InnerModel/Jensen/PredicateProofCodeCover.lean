@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeBuild
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对层内构造码的覆盖与可定义性
 
@@ -35,24 +36,24 @@ theoremₛ ra_pc_cover_l (Z : M.Models ZF) {ω A a C} (hw : M.IsOmega ω)
   intro a ih
   apply (sat a).mpr
   intro oa C hC x hx
-  obtain_dep ⟨b, hb, V, hV, Y, hY, hxY⟩ := (ja_value_equation_l K hC x).mp hx
+  haveₛ⟨b, hb, V, hV, Y, hY, hxY⟩ := (ja_value_equation_l K hC x).mp hx
   haveₛ vC := ja_value_mem_l via []
   have tr := ja_value_trans_l K hC
   have cl := ja_value_closed_l K oa hC
   obtainₛ D, memD := ⟪t ∈ C | Ra_pc_coded_d(ω, A, C, t)⟫
   have sub t (ht : M.mem t V) : M.mem t D := by
-    obtain_dep ⟨c, h⟩ := (sat b).mp (ih b hb) (oa.mem hb) V hV t ht
+    haveₛ⟨c, h⟩ := (sat b).mp (ih b hb) (oa.mem hb) V hV t ht
     exact (memD t).mpr ⟨tr V vC t ht, c, h.mono_l (tr V vC)⟩
   have vD := (memD V).mpr ⟨vC, by balance [ra_pc_leaf_local_l, oa.mem]⟩
   have closed : Ra_closed_d A D := by
     constructor
     · intro f u v w hu hv hw' t val
-      obtain_dep ⟨uC, c, hc⟩ := (memD u).mp hu
-      obtain_dep ⟨vC, d, hd⟩ := (memD v).mp hv
-      obtain_dep ⟨wC, e, he⟩ := (memD w).mp hw'
+      haveₛ⟨uC, c, hc⟩ := (memD u).mp hu
+      haveₛ⟨vC, d, hd⟩ := (memD v).mp hv
+      haveₛ⟨wC, e, he⟩ := (memD w).mp hw'
       exact (memD t).mpr ⟨by balance [cl.1] , by balance [ra_pc_apply_local_l]⟩
     · intro u hu v cut
-      obtain_dep ⟨uC, c, hc⟩ := (memD u).mp hu
+      haveₛ⟨uC, c, hc⟩ := (memD u).mp hu
       exact (memD v).mpr ⟨cl.2 u uC v cut, by balance [ra_pc_cut_local_l]⟩
   exact ((memD x).mp (ja_step_le_l K sub vD closed hY x hxY)).2
 
@@ -94,11 +95,11 @@ theoremₛ pr_pc_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
   rw [ex]
   constructor
   · rintro ⟨T, D, h⟩
-    obtain_dep ⟨cut, F, _, n, _, hf, h⟩ := (body T D).mp h
+    haveₛ⟨cut, F, _, n, _, hf, h⟩ := (body T D).mp h
     exact ⟨T.val, T.property, F, n, ra_pc_congr_l Z hf (fun x hx =>
       ((ra_cut_iff_l.mp cut) x).trans (and_iff_right hx)), h⟩
   · rintro ⟨T, ht, F, n, hf, h⟩
-    obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k A T
+    haveₛ⟨D, cut⟩ := ra_cut_exists_l k A T
     exact ⟨⟨T, ht⟩, ⟨D, cl.2 T ht D cut⟩, (body _ _).mpr ⟨cut, F, hf.graph, n, (hf.at_l h).1,
       ra_pc_congr_l Z hf (fun x hx => (((ra_cut_iff_l.mp cut) x).trans (and_iff_right hx)).symm), h⟩⟩
 

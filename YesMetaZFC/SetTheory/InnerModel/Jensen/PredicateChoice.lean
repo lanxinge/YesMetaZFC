@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderHistoryLimit
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderMacro
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层的有界见证函数
 
@@ -20,9 +21,9 @@ theoremₛ ja_bounded_order_l (Z : M.Models ZF) {A a X E} (oa : M.IsOrdinal a)
   let k := ZF.modelsKP Z
   have cl := ja_value_closed_l K oa hX
   have tx := ja_value_trans_l K hX
-  obtain_dep ⟨c, U, hU, S, oc, ⟨p, hp, tag⟩, hEU⟩ := ja_order_cover_l Z oa hX hE
+  haveₛ⟨c, U, hU, S, oc, ⟨p, hp, tag⟩, hEU⟩ := ja_order_cover_l Z oa hX hE
   have hu := ra_order_coherence_l K oc ⟨p, hp, tag⟩
-  obtain_dep ⟨T, hTX, tt, hpT, _⟩ := fillₛ ra_order_history_in_l via []
+  haveₛ⟨T, hTX, tt, hpT, _⟩ := ra_order_history_in_l via []
   have sBound : ∃ T, M.mem T X ∧ M.TransitiveSet T ∧ M.mem S T :=
     ⟨T, hTX, tt, (po_pair_bound_l tt hpT tag).2⟩
   have EU := hu.1 E hEU
@@ -34,14 +35,14 @@ theoremₛ ja_bounded_order_l (Z : M.Models ZF) {A a X E} (oa : M.IsOrdinal a)
     simp only [schema_eval, φ, rd_entry0_sat_l k.1]; rfl
   obtainₛ Q from rw_rel_exists_l k φ ρ E
   have hq := hQ.congr_l sat
-  obtain_dep ⟨Z₀, hZ₀, _, hQZ₀⟩ := rw_rel_enclosed_l k cl.1 tx φ ρ (fun _ => sBound)
+  haveₛ⟨Z₀, hZ₀, _, hQZ₀⟩ := rw_rel_enclosed_l k cl.1 tx φ ρ (fun _ => sBound)
     (ja_transitive_enclosure_l Z hX hE) hQ
   refine ⟨Q, tx Z₀ hZ₀ Q hQZ₀, hq.wellorder_l k ?_ ?_ ?_ ?_⟩
   · exact fun x hx => hu.2.1.linear.2.1.1 x (EU x hx)
   · balance [hu.2.1.linear.2.1.2]
   · exact fun x hx y hy => (hu.2.1.linear.2.2 x (EU x hx) y (EU y hy)).imp_left (k.1.eq_of_same_members x y)
   · intro D hD nonempty
-    obtain_dep ⟨x, hx, hm⟩ := hu.2.1.least D (fun y hy => EU y (hD y hy)) nonempty
+    haveₛ⟨x, hx, hm⟩ := hu.2.1.least D (fun y hy => EU y (hD y hy)) nonempty
     exact ⟨x, hx, fun y hy => (hm y hy).imp_left (k.1.eq_of_same_members x y)⟩
 
 theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
@@ -53,7 +54,7 @@ theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
       ∀ i v, Rd_entry_d i v f ↔ M.mem i D ∧ Rw_fiber_min_d (φ.toBinarySchema.denote ρ) E R v i := by
   let k := ZF.modelsKP Z
   have c := (ja_value_closed_l (ZF.models_kpi_l Z) oa hX).1
-  obtain_dep ⟨P, hP, hp⟩ := c.exists_l k .prod hD hE hD
+  haveₛ⟨P, hP, hp⟩ := c.exists_l k .prod hD hE hD
   let η := ((ρ.push R).push E).push D
   let ψ : Delta0UnarySchema (n+3) := {
     code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
@@ -67,7 +68,7 @@ theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
     change (∃ i, M.mem i D ∧ ∃ v, M.mem v E ∧ KPair_d M p i v ∧
       (rw_fiber_min_s φ).toBinarySchema.denote ((ρ.push R).push E) v i) ↔ _
     simp only [rw_fiber_min_sat_l k]
-  obtain_dep ⟨f, hf, hF⟩ := ja_separation_l Z oa hX hP ψ η (Fin.cases hD (Fin.cases hE (Fin.cases hR hρ)))
+  haveₛ⟨f, hf, hF⟩ := ja_separation_l Z oa hX hP ψ η (Fin.cases hD (Fin.cases hE (Fin.cases hR hρ)))
   have row p (hp : M.mem p f) := (sat p).mp ((hF p).mp hp).2
   have read i v : Rd_entry_d i v f ↔ M.mem i D ∧ Rw_fiber_min_d (φ.toBinarySchema.denote ρ) E R v i := by
     constructor
@@ -89,8 +90,8 @@ theoremₛ ja_bounded_choice_l (Z) {A a X D E R}
 theoremₛ ja_uniform_l (Z) .. (oa hX hD hE)
     {n} (φ ρ hρ total) :
     ∃ f, M.mem f X ∧ Fn0_d D E f ∧ ∀ i v, Rd_entry_d i v f → φ.toBinarySchema.denote ρ v i := by
-  obtain_dep ⟨R, hR, wo⟩ := ja_bounded_order_l Z oa hX hE
-  obtain_dep ⟨f, hf, fn, read⟩ := fillₛ ja_bounded_choice_l via []
+  haveₛ⟨R, hR, wo⟩ := ja_bounded_order_l Z oa hX hE
+  haveₛ⟨f, hf, fn, read⟩ := ja_bounded_choice_l via []
   exact ⟨f, hf, fn, fun i v h => ((read i v).mp h).2.2.1⟩
 
 end YesMetaZFC.SetTheory.InnerModel

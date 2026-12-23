@@ -38,24 +38,23 @@ theoremₛ Itp_leg_d.fixed_l (leg : Itp_leg_d U O P X q C f Y i V D g)
   intro t te
   apply Classical.byContradiction
   intro moved
-  obtain_dep ⟨x,xz,min⟩ := KP.mem_minimal_exists_d k (set := Z) ⟨t,(bad _).mpr ⟨te,moved⟩⟩
+  haveₛ⟨x,xz,min⟩ := KP.mem_minimal_exists_d k (set := Z) ⟨t,(bad _).mpr ⟨te,moved⟩⟩
   obtain ⟨xe,no⟩ := (bad x).mp xz
   have low y (yx : M.mem y x) : Rd_entry_d y y g :=
     Classical.byContradiction fun u => min y ((bad _).mpr ⟨tr _ xe _ yx,u⟩) yx
   have ii := sys.system.order.refl i leg.index
   have ij := cut.sub_l _ leg.index
-  obtain_dep ⟨b,ib⟩ := (diag.edges ij ij).mp ((cut.order _ _).mp ii).2.2
-  obtain_dep ⟨_,_,_,_,_,_,id'⟩ := maps.step_l k ij ij ib leg.source leg.source
-  obtain_dep ⟨a,ay,xa⟩ := leg.graph.2.1 _ (id'.inject.1.input_mem_of_pairMember (fix ii ib x xe))
+  haveₛ⟨b,ib⟩ := (diag.edges ij ij).mp ((cut.order _ _).mp ii).2.2
+  haveₛ⟨_,_,_,_,_,_,id'⟩ := maps.step_l k ij ij ib leg.source leg.source
+  haveₛ⟨a,ay,xa⟩ := leg.graph.2.1 _ (id'.inject.1.input_mem_of_pairMember (fix ii ib x xe))
   apply no
   suffices a = x from this ▸ xa
   apply k.1.eq_of_same_members a x
   intro z
   refine ⟨?_,fun zx => (leg.member_l sys lim seg (low _ zx) xa).mp zx⟩
   intro za
-  obtain_dep ⟨v,W,D',g',h,y,last,iv,ih,move,yz⟩ :=
-    (fillₛ leg.extend_l via [seg.iso.transitive _ ay _ za])
-  obtain_dep ⟨_,_,_,_,_,_,step⟩ := move
+  haveₛ⟨v,W,D',g',h,y,last,iv,ih,move,yz⟩ := leg.extend_l via [seg.iso.transitive _ ay _ za]
+  haveₛ⟨_,_,_,_,_,_,step⟩ := move
   have old u (ue : M.mem u E) w (uw : Rd_entry_d u w g) : Rd_entry_d u w g' := by
     have uu := fix iv ih u ue
     exact fillₛ leg.commute_l via [step.inject.1.output_mem_of_pairMember uu]

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHigh
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在给定定义域上作有界收集即可恢复良基坍塌
 
@@ -40,20 +41,20 @@ private theoremₛ merge_l {D} (db : M.mem D B) (sub : M.MemberSubset D X)
   have sat a F : φ.denote ρ a F ↔ Wc_graph_d X R F ∧ ∃ y, Rd_entry_d a y F := by
     simp only [schema_read, φ, Formula.satisfies_conj_iff, wc_graph0_sat_l Z.1, wc_row_sat_l Z.1]
     rfl
-  obtain_dep ⟨T, tb, cover⟩ := h db sub φ ρ (by rowₛ)
+  haveₛ⟨T, tb, cover⟩ := h db sub φ ρ (by rowₛ)
     (fun a ha => (haveRow a ha).imp fun F q => ⟨q.1, (sat a F).mpr q.2⟩)
   let ψ : Delta0UnarySchema 2 := {
     code := closedₛ set! (F R X) ⟪⌜wc_graph0_m⌝ₚ(X, R, F)⟫
     delta0 := deltaₛ wc_graph0_delta_l .. }
-  obtain_dep ⟨P, pb, sep⟩ := ja_separation_l Z oa lev tb ψ ρ (by rowₛ)
+  haveₛ⟨P, pb, sep⟩ := ja_separation_l Z oa lev tb ψ ρ (by rowₛ)
   have read F : M.mem F P ↔ M.mem F T ∧ Wc_graph_d X R F :=
     (sep F).trans (and_congr_right fun _ => readₛ wc_graph0_sat_l Z.1 ..)
-  obtain_dep ⟨F, fb, un⟩ := (ja_value_closed_l K oa lev).1.exists_l k .union pb pb pb
+  haveₛ⟨F, fb, un⟩ := (ja_value_closed_l K oa lev).1.exists_l k .union pb pb pb
   have total := wc_union_l Z.1 (ZF.separates_l Z) wf (fun G gp => ((read G).mp gp).2) un
   refine ⟨F, fb, total, ?_⟩
   intro a ad
-  obtain_dep ⟨G, gt, hg⟩ := cover a ad
-  obtain_dep ⟨graph, y, ay⟩ := (sat a G).mp hg
+  haveₛ⟨G, gt, hg⟩ := cover a ad
+  haveₛ⟨graph, y, ay⟩ := (sat a G).mp hg
   exact ⟨y, (wc_union_entry_l un a y).mpr ⟨G, (read G).mpr ⟨gt, graph⟩, ay⟩⟩
 
 private theoremₛ witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
@@ -70,18 +71,18 @@ private theoremₛ witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
     code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   have xb' := ja_value_trans_l K lev X xb x xx
-  obtain_dep ⟨D, db, sep⟩ := ja_separation_l Z oa lev xb ψ η (by rowₛ)
+  haveₛ⟨D, db, sep⟩ := ja_separation_l Z oa lev xb ψ η (by rowₛ)
   have pred t : M.mem t D ↔ M.mem t X ∧ Rd_entry_d t x R :=
     (sep t).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
-  obtain_dep ⟨F, fb, graph, total⟩ := h.merge_l Z oa lev xb rb wf db
+  haveₛ⟨F, fb, graph, total⟩ := h.merge_l Z oa lev xb rb wf db
     (fun t ht => ((pred t).mp ht).1) (fun t ht =>
       (sat t).mp (ih t ((pred t).mp ht).1 ((pred t).mp ht).2))
-  obtain_dep ⟨V, vb, ran⟩ := cl.exists_l k .range fb fb fb
+  haveₛ⟨V, vb, ran⟩ := cl.exists_l k .range fb fb fb
   let ξ := envₛ[x, F, R, X]
   let χ : Delta0UnarySchema 4 := {
     code := closedₛ set! (w y z u v) ⟪∃ x ∈ v, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜rd_entry0_m⌝ₚ(x, w, z)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  obtain_dep ⟨y, yb, val⟩ := ja_separation_l Z oa lev vb χ ξ (by rowₛ)
+  haveₛ⟨y, yb, val⟩ := ja_separation_l Z oa lev vb χ ξ (by rowₛ)
   have read t : χ.toUnarySchema.denote ξ t ↔ ∃ i, M.mem i X ∧ Rd_entry_d i x R ∧ Rd_entry_d i t F := by
     simp only [schema_read, χ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
@@ -89,14 +90,14 @@ private theoremₛ witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
     refine ⟨fun t tx e => total t ((pred t).mpr ⟨tx, e⟩), fun t => ?_⟩
     exact (val t).trans ((and_congr_right fun _ => read t).trans
       ⟨And.right, fun ⟨i, hi, ix, it⟩ => ⟨(ran t).mpr ⟨i, it⟩, i, hi, ix, it⟩⟩)
-  obtain_dep ⟨p, pair⟩ := I.total x y
+  haveₛ⟨p, pair⟩ := I.total x y
   have pb := cl .opair x y x xb' yb xb' p (rd_opair_value_l Z.1 pair)
-  obtain_dep ⟨G, gb, add⟩ := rd_insert_closed_l k cl fb pb
+  haveₛ⟨G, gb, add⟩ := rd_insert_closed_l k cl fb pb
   balance via [wc_adjoin_l (ZF.separates_l Z) wf k graph xx step pair add]
 
 theoremₛ collapse_l {T F} (fn : Fn0_d X T F) (graph : Wc_graph_d X R F)
     (onto : ∀ y, M.mem y T → ∃ x, Rd_entry_d x y F) : M.mem T B ∧ M.mem F B := by
-  obtain_dep ⟨G, gb, gg, all⟩ := h.merge_l Z oa lev xb rb wf xb (fun _ q => q)
+  haveₛ⟨G, gb, gg, all⟩ := h.merge_l Z oa lev xb rb wf xb (fun _ q => q)
     (h.witness_l Z oa lev xb rb wf)
   have eq {x u v} (xu : Rd_entry_d x u F) (xv : Rd_entry_d x v G) :=
     wc_value_unique_l Z.1 (ZF.separates_l Z) wf ⟨F, graph, xu⟩ ⟨G, gg, xv⟩
@@ -105,18 +106,18 @@ theoremₛ collapse_l {T F} (fn : Fn0_d X T F) (graph : Wc_graph_d X R F)
     intro p
     constructor
     · intro pf
-      obtain_dep ⟨x, xx, y, _, pair⟩ := fn.1 p pf
-      obtain_dep ⟨z, xz⟩ := all x xx
+      haveₛ⟨x, xx, y, _, pair⟩ := fn.1 p pf
+      haveₛ⟨z, xz⟩ := all x xx
       have yz := eq (x := x) (u := y) ⟨p, pair, pf⟩ xz
-      obtain_dep ⟨q, qz, qg⟩ := xz
+      haveₛ⟨q, qz, qg⟩ := xz
       have qp : q = p := I.unique qz (yz ▸ pair)
       exact qp ▸ qg
     · intro pg
-      obtain_dep ⟨x, y, pair⟩ := gg.1 p pg
+      haveₛ⟨x, y, pair⟩ := gg.1 p pg
       have xy : Rd_entry_d x y G := ⟨p, pair, pg⟩
       chaseₛ [fn, (gg.2 x y xy).1] at x as ⟨z, _, xz⟩
       obtain rfl := eq xz xy
-      obtain_dep ⟨q, qy, qf⟩ := xz
+      haveₛ⟨q, qy, qf⟩ := xz
       exact I.unique qy pair ▸ qf
   have fb : M.mem F B := same.symm ▸ gb
   have cl := (ja_value_closed_l K oa lev).1
@@ -139,8 +140,8 @@ include ok h sm
 theoremₛ collect_domain_l : Ra_collect_d B X := by
   intro D _ sub n φ ρ _ total
   obtainₛ _, f := ⟪D ↪ X⟫ using I via sub
-  obtain_dep ⟨_, g⟩ := sm
-  obtain_dep ⟨T, tb, _, cover⟩ := h.collect_l C ok (ZF.exists_compositionInjection Z I f g)
+  haveₛ⟨_, g⟩ := sm
+  haveₛ⟨T, tb, _, cover⟩ := h.collect_l C ok (ZF.exists_compositionInjection Z I f g)
     φ.toBinarySchema ρ total
   balance via []
 

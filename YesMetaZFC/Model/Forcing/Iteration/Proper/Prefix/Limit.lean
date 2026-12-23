@@ -28,26 +28,26 @@ theoremₛ row_cut_fusion_l {δ F H b k ω E T D V α B R N τ p J Q q}
       · exact Or.inl ((h.conditions.1.mem hγ).transitive.memberSubset he)
       · exact Or.inr ((h.conditions.1.mem hα).transitive.memberSubset he)
     rcases cmp with hαγ | hγα
-    · obtain_dep ⟨β, hβ, hγβ⟩ := hf.cofinal γ hγ
+    · haveₛ⟨β, hβ, hγβ⟩ := hf.cofinal γ hγ
       have hγβ' := (h.conditions.1.mem (hf.subset β hβ)).transitive.memberSubset hγβ
       exact ⟨β, hβ, fun i hi => hγβ' i (hαγ i hi), hγβ'⟩
-    · obtain_dep ⟨β, hβ, hαβ⟩ := hf.cofinal α hα
+    · haveₛ⟨β, hβ, hαβ⟩ := hf.cofinal α hα
       have hαβ' := (h.conditions.1.mem (hf.subset β hβ)).transitive.memberSubset hαβ
       exact ⟨β, hβ, hαβ', fun i hi => hαβ' i (hγα i hi)⟩
   intro r a v c hr hcp w t hw htr
   have hwE := (l.splice q p c w hq hpq hcp.1 hcp.2.2 hw).1
-  obtain_dep ⟨t', ht', ht'r⟩ := j.restrict r hr.1
+  haveₛ⟨t', ht', ht'r⟩ := j.restrict r hr.1
   have htE : M.mem t E := (htr.eq hZF.1 ht'r).symm ▸ ht'
   have hw' := (hLim.conditions w).mp hwE
   have ht' := (hLim.conditions t).mp htE
   refine (hLim.relation w t).mpr ⟨hwE, htE, fun γ S hS x y hx hy => ?_⟩
   have hγ := (h.relations.2.2 γ).mpr ⟨S, hS⟩
-  obtain_dep ⟨β, hβ, hαβ, hγβ⟩ := bound γ hγ
+  haveₛ⟨β, hβ, hαβ, hγβ⟩ := bound γ hγ
   obtainₛ q' from (hf.domain β).mp hβ
-  obtain_dep ⟨C, hC, _⟩ := hf.conditions β q' hq'
+  haveₛ⟨C, hC, _⟩ := hf.conditions β q' hq'
   obtainₛ U from (h.relations.2.2 β).mp (hf.subset β hβ)
   obtainₛ w', hww := ⟪w ↾ β⟫ using I
-  obtain_dep ⟨r', hr'C, hr't⟩ := ht'.2.2 β C hC
+  haveₛ⟨r', hr'C, hr't⟩ := ht'.2.2 β C hC
   have hw'C := row_lim_prefix_l I hZF.1 hw' hC hww
   have hcRow := l.rows c hcp.1
   have hsp := row_splice_cut_l hZF.1 hαβ hcRow.graph hcRow.domain hww.1 (hpre β q' hq').2 hww.2 hw
@@ -67,7 +67,7 @@ theoremₛ row_cut_total_l {α B R b δ E T D V N τ p q}
   have hrow := hbound r hr.1 hr.2.1
   have hrr : M.IsRestrictionOf I r r δ :=
     ⟨hrow.graph, fun i s => ⟨fun his => ⟨hrow.domain i s his, his⟩, And.right⟩⟩
-  obtain_dep ⟨r', hr'E, hr'r⟩ := j.restrict r hr.1
+  haveₛ⟨r', hr'E, hr'r⟩ := j.restrict r hr.1
   have hrE : M.mem r E := (hr'r.eq hZF.1 hrr) ▸ hr'E
   have hwE := (l.splice q p c w hq hpq hcp.1 hcp.2.2 hw).1
   balance [Iff.mpr, j.order, hcut]

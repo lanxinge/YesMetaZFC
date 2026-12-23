@@ -29,9 +29,9 @@ def Ew_env_d (d ζ : M.Domain) (ps : Fin l → M.Domain) (e : M.Domain) (η : En
 def Ew_true_d (ω d ζ F : M.Domain) (ps : Fin l → M.Domain) (φ : Formula 1 l) : Prop :=
   Ew_big_d ω d ζ F fun e => ∀ η : Env M l, Ew_env_d d ζ ps e η → Formula.satisfies η φ
 
-theoremₛ ew_env_l (k₀ : M.Models KP) (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
+theoremₛ ew_env_l (k₀ : M.Models KP) (nodes : ∀ i, Eg_word_d ω A d ζ X (ps i))
     (fe : Fn0_d ζ d e) : ∃ η : Env M l, Ew_env_d d ζ ps e η := by
-  obtain_dep ⟨v,h⟩ := Classical.axiomOfChoice (fun i => (nodes i).value_l k₀ fe)
+  haveₛ⟨v,h⟩ := ew_tuple_l (fun i => (nodes i).value_l k₀ fe)
   exact ⟨⟨v,fun _ => e⟩,fun i => (h i).2.1⟩
 
 theoremₛ Ew_env_d.push_l {η} (h : Ew_env_d d ζ ps e η)
@@ -40,21 +40,21 @@ theoremₛ Ew_env_d.push_l {η} (h : Ew_env_d d ζ ps e η)
 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
-    (nodes : ∀ i, Ew_node_d ω d ζ X (ps i))
+    (nodes : ∀ i, Eg_word_d ω X d ζ X (ps i))
 include hw ob lx dx base nodes
 
 theoremₛ ew_witness_l {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     (∃ T, M.TransitiveSet T ∧ M.mem d T ∧ Ew_big_d ω d ζ F (fun e =>
       ∀ η : Env M l, Ew_env_d d ζ ps e η →
         (∀ i, M.mem (η.bound i) T) ∧ ∀ x, M.mem x T → ¬ Formula.satisfies (η.push x) φ)) ∨
-    ∃ q, Ew_node_d ω d ζ X q ∧ Ew_true_d ω d ζ F (Fin.cases q ps) φ := by
+    ∃ q, Eg_word_d ω X d ζ X q ∧ Ew_true_d ω d ζ F (Fin.cases q ps) φ := by
   haveₛ src := ja_generated_source_l via []
-  obtain_dep ⟨n,a,nw,inj,f,rep⟩ := fillₛ ew_common_l via []
-  obtain_dep ⟨D,dd,sp⟩ := src.space n nw
-  obtain_dep ⟨U,au⟩ := base.measures.total n a nw inj.1
+  haveₛ⟨n,a,nw,inj,f,rep⟩ := ew_common_l via []
+  haveₛ⟨D,dd,sp⟩ := src.space n nw
+  haveₛ⟨U,au⟩ := base.measures.total n a nw inj.1
   have ultra := base.measures.at_l Z.1 au inj.1 sp
-  obtain_dep ⟨B,bx,tb,db⟩ := ja_transitive_enclosure_l Z lx dx
-  obtain_dep ⟨T,tx,tt,bt,inside⟩ := rd_finite_enclosed_l k src.closed bx tb (List.ofFn f) (by
+  haveₛ⟨B,bx,tb,db⟩ := ja_transitive_enclosure_l Z lx dx
+  haveₛ⟨T,tx,tt,bt,inside⟩ := rd_finite_enclosed_l k src.closed bx tb (List.ofFn f) (by
     intro g h
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp h
     exact ja_transitive_enclosure_l Z lx (rep i).1)
@@ -66,7 +66,7 @@ theoremₛ ew_witness_l {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
       (h : Ew_env_d d ζ ps e η) : (∀ i, M.mem (η.bound i) T) ∧
       ∀ v, ψ.denote ρ v t ↔ Formula.satisfies (η.push v) φ := by
     have out i : Rd_entry_d t (η.bound i) (f i) := by
-      obtain_dep ⟨x,_,ix⟩ := ((rep i).2.1.at_l Z.1 sp).2.1 t ((sp t).mpr comp.1)
+      haveₛ⟨x,_,ix⟩ := ((rep i).2.1.at_l Z.1 sp).2.1 t ((sp t).mpr comp.1)
       exact (nodes i).unique_l k fe ((rep i).2.2 e fe t comp x ix) (h i) ▸ ix
     have val i := (rd_entry_transitive_l tt (ft i) (out i)).2
     refine ⟨val,fun v => (test ρ v t).trans ⟨?_,?_⟩⟩
@@ -82,13 +82,13 @@ theoremₛ ew_witness_l {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
   · refine .inl ⟨T,tt,dt,n,a,U,P,nw,inj,au,pu,?_⟩
     intro e fe t comp tp η h
     exact ⟨(row fe comp η h).1,fun x xt ok => no t tp x xt (((row fe comp η h).2 x).mpr ok)⟩
-  · obtain_dep ⟨q,tag⟩ := pc_triple_exists_l k n a g
+  · haveₛ⟨q,tag⟩ := pc_triple_exists_l k n a g
     refine .inr ⟨q,⟨n,a,g,tag,nw,inj,gx,D,sp,fn.mono_target_l (src.transitive _ tx)⟩,
       n,a,U,P,nw,inj,au,pu,?_⟩
     intro e fe t comp tp σ h
     let η : Env M l := ⟨fun i => σ.bound i.succ,σ.free⟩
     have env : Ew_env_d d ζ ps e η := fun i => h i.succ
-    obtain_dep ⟨s,c,entry⟩ := (Ew_value_d.read_l tag).mp (h 0)
+    haveₛ⟨s,c,entry⟩ := (Ew_value_d.read_l tag).mp (h 0)
     obtain rfl := cp0_unique_l Z.1 inj.1 fe c comp
     have read := ((row fe comp η env).2 _).mp (yes _ tp _ entry)
     exact (Formula.closed_env_l φ hc (by rowₛ)).mp read

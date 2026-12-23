@@ -25,7 +25,7 @@ theoremₛ EnumClosed_d.ideal_m (closed : EnumClosed_d F) (nf : ∃ X, F X)
 theoremₛ enum_jump_iff_m (down : Down_d F) : EnumClosed_d F ↔ JumpClosed_d F := by
   refine ⟨fun h X hx => h X hx _ (Jump.ce_m X), ?_⟩
   intro closed X hx P hp
-  obtain_dep ⟨J, hj, eJ⟩ := closed X hx
+  haveₛ⟨J, hj, eJ⟩ := closed X hx
   obtain ⟨e, he⟩ := Jump.complete_m hp
   refine ⟨fun i => J (pair_l e i), down J _ hj ?_, fun i => (he i).trans (eJ _)⟩
   exact (Prim.bit.comp (.pure (.pair (primitive_l.const_m e) primitive_l.id_m))).rec_m
@@ -33,29 +33,29 @@ theoremₛ enum_jump_iff_m (down : Down_d F) : EnumClosed_d F ↔ JumpClosed_d F
 namespace Family_d
 
 theoremₛ congr_m (h : Family_d F P) (e : ∀ i, P i ↔ Q i) : Family_d F Q := by
-  obtain_dep ⟨X, hx, hX⟩ := h
+  haveₛ⟨X, hx, hX⟩ := h
   exact ⟨X, hx, fun i => (e i).symm.trans (hX i)⟩
 
 private theoremₛ test_m {X Y} (e : ∀ i, P i ↔ X i = true) (read : Prim Y (bit_l X)) :
     Test_d Y P := ⟨_, read, fun i => (e i).trans (by simp [bit_l])⟩
 
 theoremₛ not_m (hI : Ideal_d F) (h) : Family_d F (fun n => ¬P n) := by
-  obtain_dep ⟨X, hx, ex⟩ := h
+  haveₛ⟨X, hx, ex⟩ := h
   exact ((test_m ex Prim.bit).not_m).real_m hI hx
 
 theoremₛ pre_m (hI h) {f} (hf : primitive_l f) :
     Family_d F (fun n => P (f n)) := by
-  obtain_dep ⟨X, hx, ex⟩ := h
+  haveₛ⟨X, hx, ex⟩ := h
   exact ((test_m ex Prim.bit).pre_m (.pure hf)).real_m hI hx
 
 theoremₛ binary_m (hI h) (k : Family_d F Q)
     (op : ∀ {X}, Test_d X P → Test_d X Q → Test_d X R) : Family_d F R := by
-  obtain_dep ⟨X, hx, ex⟩ := h
-  obtain_dep ⟨Y, hy, ey⟩ := k
+  haveₛ⟨X, hx, ex⟩ := h
+  haveₛ⟨Y, hy, ey⟩ := k
   exact (op (test_m ex (Prim.join_left_m X Y)) (test_m ey (Prim.join_right_m X Y))).real_m hI (hI.join_m X Y hx hy)
 
 theoremₛ ex_m (closed h) : Family_d F (fun n => ∃ k, P (pair_l n k)) := by
-  obtain_dep ⟨X, hx, ex⟩ := h
+  haveₛ⟨X, hx, ex⟩ := h
   balance [closed, (test_m ex Prim.bit).ce_m.ex_m]
 
 end Family_d

@@ -39,16 +39,16 @@ theoremₛ It_diagram_d.membership_l (sub : M.MemberSubset J α)
     (empty : ∀ x, ¬ M.mem x P) :
     Itb_tail_d I α T J O G ∧ Itp_maps_d k J O G P := by
   have node {i c X R} (ic : Rd_entry_d i c O) (mem : Smem_d I c X R) : Itp_node_d O P i X P := by
-    obtain_dep ⟨D,m⟩ := itp_node_l k tree.model_function ic mem P
+    haveₛ⟨D,m⟩ := itp_node_l k tree.model_function ic mem P
     have eq := Z.1.eq_of_same_members D P fun x => iff_of_false (by
       intro xd
-      obtain_dep ⟨u,key⟩ := I.total i x
+      haveₛ⟨u,key⟩ := I.total i x
       exact empty u ((m.tag (m.sub x xd) key).mp xd)) (empty _)
     exact eq ▸ m
   refine ⟨(tree.atomic_l Z hw).tail_l k sub,?_⟩
   intro i j f ij jj edge
-  obtain_dep ⟨c,X,R,ic,sx⟩ := tree.model_l Z (sub _ ij)
-  obtain_dep ⟨d,Y,S,jd,sy⟩ := tree.model_l Z (sub _ jj)
+  haveₛ⟨c,X,R,ic,sx⟩ := tree.model_l Z (sub _ ij)
+  haveₛ⟨d,Y,S,jd,sy⟩ := tree.model_l Z (sub _ jj)
   haveₛ mx := models via [ic]
   haveₛ my := models via [jd]
   exact ⟨X,P,Y,P,node ic mx,node jd my,spred_s1_of_emb_l I Z hw

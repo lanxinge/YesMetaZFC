@@ -19,14 +19,14 @@ theoremₛ Dj_origin_d.short_l {Y V γ σ} (or' : M.IsOrdinal r)
     (m : Dj_mouse_code_d k ω s) (h : Dj_origin_d k ω θ Y V ρ q s)
     (step : M.SuccessorOf σ γ) (sr : M.mem σ r) (rs : M.MemberSubset ρ σ) :
     Dj_short_d k ω r s := by
-  obtain_dep ⟨d, X, U, p, _, code, st, _, gen, _⟩ := h
-  obtain_dep ⟨_, _, _, code', mouse⟩ := m
+  haveₛ⟨d, X, U, p, _, code, st, _, gen, _⟩ := h
+  haveₛ⟨_, _, _, code', mouse⟩ := m
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code code'
   have oρ := st.ordinal.mem gen.1
   rcases KP.ordinal_trichotomy_l k oρ (or'.mem sr) with eq | lt | gt
   · subst σ
     balance via []
-  · obtain_dep ⟨τ, _, next⟩ := KP.ordinal_successor_l k oρ
+  · haveₛ⟨τ, _, next⟩ := KP.ordinal_successor_l k oρ
     haveₛ low := dj_successor_le_l via [k, or'.mem sr]
     have tr := low.elim (fun eq => eq.symm ▸ sr) (or'.transitive σ sr τ)
     have td := oc_succ_in_lim_l k st.limit_l gen.1 next
@@ -41,7 +41,7 @@ theoremₛ Dj_decode_d.sound_l {κ b B W}
     Dj_short_d k ω r s ∧ ∃ Y V, M.IsOrdinal a ∧ Ja_value_d F a Y ∧ Ra_cut_d F Y V ∧
       Dj_iterable_d k θ Y V ∧ M.mem ρ θ ∧ Finite_d I ω q ∧
       (∀ i, M.mem i q → M.IsOrdinal i) ∧ Dj_origin_d k ω θ Y V ρ q s := by
-  obtain_dep ⟨pr, ⟨γ, _, σ, sr, step, rs⟩, ⟨n, nw, f, _, idx⟩, ord,
+  haveₛ⟨pr, ⟨γ, _, σ, sr, step, rs⟩, ⟨n, nw, f, _, idx⟩, ord,
     Y, ye, V, _, J, _, H, _, hist, cut, ty, qy, hc, mc⟩ := h
   have ly := (ra_history_sound_l Z hist).1
   have lev := ja_value_congr_l K hist.1 ly (fun x xy =>
@@ -60,9 +60,9 @@ theoremₛ Dj_decode_d.sound_l {κ b B W}
   have st := it.stage_l Z
   have pt := st.ordinal.transitive r rt ρ pr
   have high := ja_value_trans_l K ly θ ty
-  obtain_dep ⟨α, L, T, oa, order, seed, hull⟩ := hc.read_l Z hw hist.1 ly
+  haveₛ⟨α, L, T, oa, order, seed, hull⟩ := hc.read_l Z hw hist.1 ly
     (fun i hi => high i (st.ordinal.transitive ω wt i hi)) (fun i hi => high i (st.ordinal.transitive ρ pt i hi)) qy
-  obtain_dep ⟨result, d, X, U, code, rd⟩ := mc.result_l
+  haveₛ⟨result, d, X, U, code, rd⟩ := mc.result_l
   have fin : Finite_d I ω q := ⟨n, nw, idx.bound_l k⟩
   obtain ⟨m, orig⟩ := result.origin_l Z hw it (fun i hi => (cut.1 i hi).1) pt qy fin ord oa order seed hull code rd
   exact ⟨orig.short_l Z rr m step sr rs, Y, V, hist.1, lev, cut, it, pt, fin, ord, orig⟩
@@ -71,7 +71,7 @@ theoremₛ Dj_decode_d.sound_l {κ b B W}
 theoremₛ Dj_decode_d.congr_l {G}
     (same : ∀ Y, M.mem Y E → ∀ x, M.mem x Y → (M.mem x F ↔ M.mem x G))
     (h) : Dj_decode_d k ω θ r G E a ρ q s := by
-  obtain_dep ⟨pr, lim, idx, ord, Y, ye, V, ve, J, je, H, he, hist, cut, rest⟩ := h
+  haveₛ⟨pr, lim, idx, ord, Y, ye, V, ve, J, je, H, he, hist, cut, rest⟩ := h
   refine ⟨pr, lim, idx, ord, Y, ye, V, ve, J, je, H, he, hist, ?_, rest⟩
   exact ra_cut_iff_l.mpr fun x => ((ra_cut_iff_l.mp cut) x).trans (and_congr_right (same Y ye x))
 

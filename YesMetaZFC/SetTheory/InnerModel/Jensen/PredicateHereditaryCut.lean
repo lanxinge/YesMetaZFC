@@ -29,14 +29,13 @@ theoremₛ Ra_card_d.hereditary_cut_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal
       M.IsLimitOrdinal θ ∧ Ja_value_d A θ W ∧ Ra_height_d θ W ∧ Ra_agree_d κ W Y ∧
       M.MemberSubset W E ∧ ∀ x, M.mem x W ↔ Ra_hered_d κ E x := by
   have ky := ja_value_trans_l K ly γ card.1 κ kg
-  obtain_dep ⟨θ,kt,tg,ct,small⟩ :=
-    ja_internal_next_l Z oa ly lk.1 ky card.2.1 card.1 (card.2.2 κ kg)
-  obtain_dep ⟨_,lim,W,lw,ht,low,cut⟩ := fillₛ ct.successor_level_l via []
+  haveₛ⟨θ,kt,tg,ct,small⟩ := ja_internal_next_l Z oa ly lk.1 ky card.2.1 card.1 (card.2.2 κ kg)
+  haveₛ⟨_,lim,W,lw,ht,low,cut⟩ := ct.successor_level_l via []
   have we := ja_value_mono_l K tg lw le
   refine ⟨θ,W,kt,tg,ct,small,lim,lw,ht,(fillₛ cut.agree_l via []),we,fun x => ?_⟩
   constructor
   · intro xw
-    obtain_dep ⟨T,f,tw,tr,xt,fw,num⟩ := fillₛ ja_container_l via []
+    haveₛ⟨T,f,tw,tr,xt,fw,num⟩ := ja_container_l via []
     exact ⟨T,we _ tw,tr,xt,f,we _ fw,(co_inj0_iff_l k).mpr num⟩
   · rintro ⟨T,te,tr,xt,f,fe,num⟩
     exact (cut.hereditary_l Z hw lk lim lw ht kt low).mpr

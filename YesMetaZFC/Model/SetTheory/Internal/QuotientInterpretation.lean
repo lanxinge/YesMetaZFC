@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Source.Basic
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 通过带参数的名字域解释原一阶公式
 
@@ -47,11 +48,11 @@ private theoremₛ iq_core_l (p : Formula 0 n) (cp : p.FreeClosed)
         rw [funext ha]
         balance [h.edge, he]
   | neg p ih =>
-    obtain_dep ⟨q,cq,read⟩ := ih cp a w ca cw
+    haveₛ⟨q,cq,read⟩ := ih cp a w ca cw
     exact ⟨.neg q,cq,fun h ρ η ha he => not_congr (read h ρ η ha he)⟩
   | conj p r ih jh | disj p r ih jh | imp p r ih jh | iff p r ih jh =>
-    obtain_dep ⟨q,cq,read⟩ := ih cp.1 a w ca cw
-    obtain_dep ⟨s,cs,read'⟩ := jh cp.2 a w ca cw
+    haveₛ⟨q,cq,read⟩ := ih cp.1 a w ca cw
+    haveₛ⟨s,cs,read'⟩ := jh cp.2 a w ca cw
     first
     | exact ⟨.conj q s,⟨cq,cs⟩,fun h ρ η ha he => and_congr (read h ρ η ha he) (read' h ρ η ha he)⟩
     | exact ⟨.disj q s,⟨cq,cs⟩,fun h ρ η ha he => or_congr (read h ρ η ha he) (read' h ρ η ha he)⟩
@@ -60,7 +61,7 @@ private theoremₛ iq_core_l (p : Formula 0 n) (cp : p.FreeClosed)
   | existsE p ih | forallE p ih =>
     let e := fun i => (a i).weaken
     have ce i : (e i).freeSupport = [] := by simpa [e] using ca i
-    obtain_dep ⟨q,cq,read⟩ := ih cp e (Fin.cases .newest (fun i => (w i).weaken))
+    haveₛ⟨q,cq,read⟩ := ih cp e (Fin.cases .newest (fun i => (w i).weaken))
       ce (Fin.cases rfl (fun i => by simpa using cw i))
     let g := pred_m D e .newest
     have cg : g.FreeClosed := pred_m_freeClosed _ _ _ ce rfl
@@ -100,7 +101,7 @@ theoremₛ iq_translate_l (p : Formula 1 n) (cp : p.FreeClosed)
         Iq_read_d D E σ R → ∀ (ρ : Env M d) (η : Env N n),
           (∀ i, (a i).eval ρ = σ.bound i) → (∀ i, R ((w i).eval ρ) (η.bound i)) →
           (Formula.satisfies ρ q ↔ Formula.satisfies η p) := by
-  obtain_dep ⟨q,cq,read⟩ := iq_core_l.{u,v} D E (source_core_l p) (source_core_closed_l p cp) a w ca cw
+  haveₛ⟨q,cq,read⟩ := iq_core_l.{u,v} D E (source_core_l p) (source_core_closed_l p cp) a w ca cw
   exact ⟨q,cq,fun h ρ η ha he => (read h ρ η ha he).trans (source_core_sat_l p η)⟩
 
 variable {D E}
@@ -114,7 +115,7 @@ theoremₛ Iq_read_d.truth_l {M : Structure.{u}} {N : Structure.{v}}
         (Formula.satisfies (rt_push_d σ n x) q ↔ Formula.satisfies η p) := by
   let a : Fin k → Term (k+n) := fun i => .bound ⟨n+i.val,by omega⟩
   let w : Fin n → Term (k+n) := fun i => .bound ⟨i.val,by omega⟩
-  obtain_dep ⟨q,cq,read⟩ := iq_translate_l.{u,v} D E p cp a w (fun _ => rfl) (fun _ => rfl)
+  haveₛ⟨q,cq,read⟩ := iq_translate_l.{u,v} D E p cp a w (fun _ => rfl) (fun _ => rfl)
   refine ⟨q,cq,fun x η names => read h (rt_push_d σ n x) η (rt_push_old_l σ x) ?_⟩
   intro i
   have eq : (w i).eval (rt_push_d σ n x) = x i := rt_push_new_l σ x i

@@ -17,8 +17,8 @@ theoremₛ ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
     (e : Nat → M.Domain) (he : Function.Surjective e) :
     ∃ N₀ N₁ : SetTheory.Structure.{u}, N₀.Models (ZFC_CH kpair_convention_l) ∧
       N₁.Models (ZFC_not_CH kpair_convention_l) := by
-  obtain_dep ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
-  obtain_dep ⟨C, S, V, _, _, hnCH⟩ := not_ch_extension_l M hZFC e he
+  haveₛ⟨B, R, U, _, _, hCH⟩ := ch_extension_l M hZFC e he
+  haveₛ⟨C, S, V, _, _, hnCH⟩ := not_ch_extension_l M hZFC e he
   balance [extension_l, ZFC.models_zf_l]
 
 /-- 原 ZFC 加 CH 与加 ¬CH 都一致；实际两侧模型无需额外模型存在前提。 -/

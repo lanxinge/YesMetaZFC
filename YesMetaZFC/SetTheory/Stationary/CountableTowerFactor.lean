@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableTower
 import YesMetaZFC.SetTheory.Stationary.FullTowerLos
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数塔原始商到全塔原始商的初等因子 -/
 
@@ -25,7 +26,7 @@ noncomputable def ct_factor_l : Ft_raw_m hZF lowOrder low → Ft_raw_m hZF highO
   Quotient.lift (fun r => ft_class_l hZF highOrder high (ct_factor_rep_l hZF r)) (by
     intro r s h
     change Ft_eq_d I r s at h
-    obtain_dep ⟨a,ha,hr,hs,eq⟩ := h
+    haveₛ⟨a,ha,hr,hs,eq⟩ := h
     exact (ft_class_eq_l hZF highOrder high ..).mpr ⟨a,ha.2,hr,hs,eq⟩)
 
 theoremₛ ct_factor_class_l (r) :
@@ -35,7 +36,7 @@ theoremₛ ct_factor_class_l (r) :
 theoremₛ ct_factor_image_l {x} {q}
     (image : Ft_image_d hZF lowOrder low x q) :
     Ft_image_d hZF highOrder high x (ct_factor_l hZF lowOrder low highOrder high q) := by
-  obtain_dep ⟨r,constant,eq⟩ := image
+  haveₛ⟨r,constant,eq⟩ := image
   exact ⟨ct_factor_rep_l hZF r,constant,congrArg (ct_factor_l hZF lowOrder low highOrder high) eq⟩
 
 variable {ω δ V W : M.Domain} (hω : M.IsOmega ω)
@@ -52,13 +53,13 @@ theoremₛ ct_factor_holds_l {n} (φ : Formula 0 n) (closed : φ.FreeClosed)
   constructor
   · balance via []
   · rintro ⟨a,ha,cover,truth⟩
-    obtain_dep ⟨b,hb,cb⟩ := fillₛ ft_common_reps_l via [r]
-    obtain_dep ⟨c,hc,below,decided⟩ := fillₛ ft_generic_decides_l via
+    haveₛ⟨b,hb,cb⟩ := ft_common_reps_l via [r]
+    haveₛ⟨c,hc,below,decided⟩ := ft_generic_decides_l via
       [Ct_carrier_d.refines_l _ carrier, ft_point_schema_m φ closed, ft_parameter_env_l hKP r o]
     have cc : Ft_cover_d hZF c r := fun i => ft_le_trans_l hZF.1 below (cb i)
     rcases decided with yes | no
     · exact ⟨c,hc,cc,fun z hz => (ft_point_schema_sat_l hKP φ closed r o z).mp (yes z hz)⟩
-    · obtain_dep ⟨d,hd,hda,hdc⟩ := ft_generic_common_l highOrder high ha hc.2
+    · haveₛ⟨d,hd,hda,hdc⟩ := ft_generic_common_l highOrder high ha hc.2
       obtainₛ z from ft_generic_point_l hZF full high hd
       have notPoint : ∀ z, M.mem z c → Ft_point_d hKP (.neg φ) s o z := by
         intro z hz
@@ -74,11 +75,11 @@ private theoremₛ ct_holds_eq_l {T} (r s : Ft_rep_m I T) (o) :
   constructor
   · rintro ⟨a,ha,cover,truth⟩
     exact ⟨a,ha,cover 0,cover 1,fun z hz => by
-      obtain_dep ⟨w,values,eq⟩ := truth z hz
+      haveₛ⟨w,values,eq⟩ := truth z hz
       exact ⟨w 0,w 1,values 0,values 1,by balance [Iff.mp, st_eq_sat_l, hZF.1]⟩⟩
   · rintro ⟨a,ha,hr,hs,eq⟩
     refine ⟨a,ha,Fin.cases hr (Fin.cases hs (fun i => Fin.elim0 i)),fun z hz => ?_⟩
-    obtain_dep ⟨x,y,hx,hy,eq⟩ := eq z hz
+    haveₛ⟨x,y,hx,hy,eq⟩ := eq z hz
     let v : Fin 2 → M.Domain := [x, y].get
     let ρ : Env M 2 := ⟨v,fun _ => o⟩
     exact ⟨v,by rowₛ,

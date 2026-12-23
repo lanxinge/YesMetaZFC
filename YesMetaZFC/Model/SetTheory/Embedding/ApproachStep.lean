@@ -40,9 +40,9 @@ theoremₛ lr_approach_step_l (im : M.mem i μ) (seq : M.IsSequenceOfLength I R 
   have wc := mc _ wm
   have mw : M.MemberSubset μ W := fun x h => ZF.h_ordinal_l I Z lw hh (mc x h)
   have inside {Y} (sub : M.MemberSubset Y W) (bound : Fc_below_d I ω μ Y) : M.mem Y W := by
-    obtain_dep ⟨a,am,_,size⟩ := bound
+    haveₛ⟨a,am,_,size⟩ := bound
     exact fillₛ ZFC.h_small_closed_l via [mc _ am]
-  obtain_dep ⟨L,P,ran,_,pw,sp,seen⟩ := fillₛ ZFC.fc_small_prefix_l via []
+  haveₛ⟨L,P,ran,_,pw,sp,seen⟩ := ZFC.fc_small_prefix_l via []
   have old j B (jb : Rd_entry_d j B R) := inside (rows jb).1 (rows jb).2
   have fr : M.IsSetFunctionFromTo I R i W := ⟨seq.2.1,seq.2.2,
     fun j h => ((seq.2.2 j).mp h).imp fun B jb => ⟨old j B jb,jb⟩⟩
@@ -51,7 +51,7 @@ theoremₛ lr_approach_step_l (im : M.mem i μ) (seq : M.IsSequenceOfLength I R 
     (ZF.exists_inclusionInjection Z I (source := i) (fun _ h => h)) fr ran
   have sl := fc_below_l I Z om wm im sw
   have lw' : M.MemberSubset L W := fun B h => ((ran B).mp h).elim fun j e => old j B e
-  obtain_dep ⟨a,above⟩ := lr_above_l Z hw wm reg im sp
+  haveₛ⟨a,above⟩ := lr_above_l Z hw wm reg im sp
   have am := above.1
   have sa := fc_below_l I Z om wm am (ZF.exists_inclusionInjection Z I (source := a) (fun _ h => h))
   obtainₛ E,ea := ⟪A ∪ P⟫
@@ -71,7 +71,7 @@ theoremₛ lr_approach_step_l (im : M.mem i μ) (seq : M.IsSequenceOfLength I R 
   have xw : M.MemberSubset X W := fun x h => ((xp x).mp h).elim (vw x) (fun e => e.symm ▸ inside pw sp)
   have bw : M.MemberSubset B W := fun x h => ((br x).mp h).elim (xw x) (fun e => e.symm ▸ rw')
   have gw : M.MemberSubset G W := fun x h => ((ga x).mp h).elim (bw x) (fun e => e.symm ▸ mw _ am)
-  obtain_dep ⟨Y,gy,yw,sy,cl⟩ := ZFC.fc_small_hull_l I C hw fn tm gw sg
+  haveₛ⟨Y,gy,yw,sy,cl⟩ := ZFC.fc_small_hull_l I C hw fn tm gw sg
   have by' : M.MemberSubset B Y := fun x h => gy x ((ga x).mpr (.inl h))
   have xy : M.MemberSubset X Y := fun x h => by' x ((br x).mpr (.inl h))
   have vy : M.MemberSubset V Y := fun x h => xy x ((xp x).mpr (.inl h))

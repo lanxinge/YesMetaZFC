@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerSmallMouse
 import YesMetaZFC.SetTheory.HereditaryClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在固定正则基数上比较全部遗传小鼠模型
 
@@ -27,11 +28,10 @@ include hw in
 theoremₛ Dj_mheight_d.small_l {s a} (lim : M.IsLimitOrdinal θ)
     (wt : M.mem ω θ) (hj : H_d I θ H)
     (h : Dj_mheight_d k ω θ F s a) : Hmem_d I θ s ∧ Dj_mouse_code_d k ω s := by
-  obtain_dep ⟨_, _, _, ⟨d, X, U, ⟨q, xu, dq⟩, m, ⟨i, it, sz⟩, _⟩, _⟩ := h
-  obtain_dep ⟨_, _, lx⟩ := (m.2.1.stage_l Z).level
+  haveₛ⟨_, _, _, ⟨d, X, U, ⟨q, xu, dq⟩, m, ⟨i, it, sz⟩, _⟩, _⟩ := h
+  haveₛ⟨_, _, lx⟩ := (m.2.1.stage_l Z).level
   have tx := ja_value_trans_l K lx
-  have size := ZF.hmem_of_subset_l I Z lim tx (fun _ v => v) it sz
-  obtain_dep ⟨T, α, tc, at', sm⟩ := size
+  haveₛ⟨T, α, tc, at', sm⟩ := ZF.hmem_of_subset_l I Z lim tx (fun _ v => v) it sz
   have xT := tc.2.1
   have dT := tc.1 X xT d (m.2.1.stage_l Z).index
   have su := ZF.hmem_of_subset_l I Z lim tx m.2.2.1 it sz
@@ -44,16 +44,16 @@ include hw wt reg club
 
 private theoremₛ dj_high_keys_l {s} (hs : Hmem_d I θ s ∧ Dj_mouse_code_d k ω s) :
     ∃ v, Dj_mouse_key_d k ω θ F s v := by
-  obtain_dep ⟨⟨T, μ, tc, mt, _, inj⟩, d, X, U, code, m⟩ := hs
+  haveₛ⟨⟨T, μ, tc, mt, _, inj⟩, d, X, U, code, m⟩ := hs
   obtainₛ _, inc := ⟪X ↪ T⟫ using I via (tc.1 X (rd_triple_mem_l code tc.1 tc.2.1).2.1)
   haveₛ size := ZF.exists_compositionInjection via [Z]
-  obtain_dep ⟨a, ρ, q, data⟩ := m.regular_key_l C hw wt reg mt size club
+  haveₛ⟨a, ρ, q, data⟩ := m.regular_key_l C hw wt reg mt size club
   balance via [pc_triple_exists_l k a ρ q]
 
 theoremₛ dj_height_alternative_l :
     (∃ A, Hmem_d I θ A ∧ ∀ s, Hmem_d I θ s → Dj_mouse_code_d k ω s → Dj_mouse_construct_d A s) ∨
     ∃ b B V, Dj_strict_d k ω θ F b ∧ ∀ κ, M.mem κ θ → Dj_high_level_d k κ θ F b B V := by
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
   obtainₛ U, sep := ⟪s ∈ H | Dj_mouse_code_d(ω, s)⟫
   have read s : M.mem s U ↔ Hmem_d I θ s ∧ Dj_mouse_code_d k ω s :=
     (sep s).trans (and_congr (hh s) Iff.rfl)
@@ -61,17 +61,17 @@ theoremₛ dj_height_alternative_l :
   case neg =>
     exact .inl ⟨ω, (hh ω).mp (ZF.h_ordinal_l I Z reg.isLimitOrdinal hh wt),
       fun s sm m => (ne ⟨s, (read s).mpr ⟨sm, m⟩⟩).elim⟩
-  obtain_dep ⟨b, B, V, ob, lb, cut, it, heights, above, _⟩ :=
+  haveₛ⟨b, B, V, ob, lb, cut, it, heights, above, _⟩ :=
     dj_family_at_l C hw ⟨wt, reg, club⟩ (fun s h => dj_high_keys_l C hw wt reg club ((read s).mp h)) ne
   by_cases max : ∃ s, M.mem s U ∧ Dj_mheight_d k ω θ F s b
-  · obtain_dep ⟨s, su, sb⟩ := max
+  · haveₛ⟨s, su, sb⟩ := max
     refine .inl ⟨s, ((read s).mp su).1, fun t tm mouse => ?_⟩
-    obtain_dep ⟨a, ta, low⟩ := heights t ((read t).mpr ⟨tm, mouse⟩)
+    haveₛ⟨a, ta, low⟩ := heights t ((read t).mpr ⟨tm, mouse⟩)
     exact Classical.byContradiction fun miss => KP.mem_irrefl_d k b (low b (sb.strict_l Z hw ta miss))
   have strict : Dj_strict_d k ω θ F b := by
     intro s a sa
     have su := (read s).mpr (sa.small_l C hw reg.isLimitOrdinal wt hh)
-    obtain_dep ⟨d, sd, db⟩ := heights s su
+    haveₛ⟨d, sd, db⟩ := heights s su
     obtain rfl := sd.unique_l Z sa
     rcases KP.ordinal_trichotomy_l k (sd.level_l Z).1 ob with eq | lt | gt
     · exact (max ⟨s, su, eq ▸ sd⟩).elim
@@ -81,36 +81,36 @@ theoremₛ dj_height_alternative_l :
   · have lim : M.IsLimitOrdinal b := by
       refine ⟨ob, Classical.byContradiction fun empty =>
         ja_zero_l K (fun i hi => empty ⟨i, hi⟩) lb θ (it.stage_l Z).index, fun i ib => ?_⟩
-      obtain_dep ⟨_, a, _, sa, ia⟩ := above i ib
+      haveₛ⟨_, a, _, sa, ia⟩ := above i ib
       exact ⟨a, strict sa, ia⟩
     exact .inr ⟨b, B, V, strict, fun κ kt => ⟨⟨lim, high κ kt, lb⟩, cut, it⟩⟩
   have fail : ∃ κ, M.mem κ θ ∧ ¬ Fc_high_d I κ b := Classical.byContradiction fun no =>
     high (fun κ kt => Classical.byContradiction fun miss => no ⟨κ, kt, miss⟩)
-  obtain_dep ⟨κ, kt, low⟩ := fail
+  haveₛ⟨κ, kt, low⟩ := fail
   have bad : ∃ D, M.MemberSubset D b ∧ M.CardinalLessOrEqual I D κ ∧
       ¬ ∃ i, M.mem i b ∧ M.MemberSubset D i := by
     apply Classical.byContradiction
     intro no
     exact low (fun D db sm => Classical.byContradiction fun miss => no ⟨D, db, sm, miss⟩)
-  obtain_dep ⟨D, db, small, un⟩ := bad
+  haveₛ⟨D, db, small, un⟩ := bad
   let ψ : BinarySchema 3 := {code := closedₛ set! (s i ω θ F) ⟪⌜dj_higher_m⌝ₚ(ω, θ, F, i, s)⟫}
   let ρ : Env M 3 := ⟨fun i => [ω,θ,F].get i, fun _ => θ⟩
   have sat i s : ψ.denote ρ i s ↔ Dj_higher_d k ω θ F i s := readₛ dj_higher_sat_l k ..
-  obtain_dep ⟨f, fn, pick⟩ := ZFC.uniformize_formula_l I C ψ ρ (X := D) (Y := U) (by
+  haveₛ⟨f, fn, pick⟩ := ZFC.uniformize_formula_l I C ψ ρ (X := D) (Y := U) (by
     intro i id'
-    obtain_dep ⟨s, a, su, sa, ia⟩ := above i (db i id')
+    haveₛ⟨s, a, su, sa, ia⟩ := above i (db i id')
     exact ⟨s, su, (sat i s).mpr ⟨a, sa, ia⟩⟩)
   obtainₛ A, ran := ⟪ranₛ(f)⟫
   haveₛ size := ZF.range_size_l via [Z, reg.isCardinal.1.mem kt]
   have sub : M.MemberSubset A H := fun s sa => ((ran s).mp sa).elim fun _ is' =>
     (hh s).mpr ((read s).mp (fn.output_mem_of_pairMember is')).1
   refine .inl ⟨A, (hh A).mp (fillₛ ZFC.h_small_closed_l via []), fun t tm mouse => ?_⟩
-  obtain_dep ⟨a, ta, _⟩ := heights t ((read t).mpr ⟨tm, mouse⟩)
+  haveₛ⟨a, ta, _⟩ := heights t ((read t).mpr ⟨tm, mouse⟩)
   apply Classical.byContradiction
   intro miss
   refine un ⟨a, strict ta, fun i id' => ?_⟩
-  obtain_dep ⟨s, _, is'⟩ := fn.2.2 i id'
-  obtain_dep ⟨d, sd, ld⟩ := (sat i s).mp (pick i s is')
+  haveₛ⟨s, _, is'⟩ := fn.2.2 i id'
+  haveₛ⟨d, sd, ld⟩ := (sat i s).mp (pick i s is')
   have sa := (dj_mouse_construct_self_l Z A).transitive_l Z ((ran s).mpr ⟨i, is'⟩)
   exact (ta.level_l Z).1.transitive d (sd.strict_l Z hw ta (fun st => miss (sa.mono_l Z st))) i ld
 

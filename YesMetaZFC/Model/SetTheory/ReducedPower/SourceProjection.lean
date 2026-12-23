@@ -18,7 +18,7 @@ theoremₛ sc_pull_l (hZF : M.Models ZF) {ω c X R E t A}
     (hE : M.mem E X) (ht : M.mem t X) (hA : M.mem A X) : ∃ B, M.mem B X ∧ Pull_d E t A B := by
   let ρ := envₛ[t, A]
   let φ : UnarySchema 2 := { code := closedₛ set! (x R z) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
-  obtain_dep ⟨B, hBX, hB⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+  haveₛ⟨B, hBX, hB⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (rd_entry0_delta_l ..)) ρ (by rowₛ) hE
@@ -30,11 +30,11 @@ theoremₛ sc_equalizer_l (hZF) {ω c X R D f g}
     (hω hX hm theory)
     (hD : M.mem D X) (hf : Sfun_d X D f) (hg : M.mem g X) : ∃ A, M.mem A X ∧
       ∀ v, M.mem v A ↔ M.mem v D ∧ ∃ x, M.mem x X ∧ Rd_entry_d v x f ∧ Rd_entry_d v x g := by
-  obtain_dep ⟨hfX, C, hC, hFC⟩ := hf
+  haveₛ⟨hfX, C, hC, hFC⟩ := hf
   let ρ := envₛ[f, g, C]
   let φ : UnarySchema 3 := {
     code := closedₛ set! (x v z u) ⟪∃ y ∈ u, ⌜rd_entry0_m⌝ₚ(x, y, v) ∧ ⌜rd_entry0_m⌝ₚ(x, y, z)⟫ }
-  obtain_dep ⟨A, hAX, hA⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+  haveₛ⟨A, hAX, hA⟩ := sc_separate_source_l I hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hD

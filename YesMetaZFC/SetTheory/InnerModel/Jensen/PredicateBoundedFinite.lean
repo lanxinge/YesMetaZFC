@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Card.FiniteImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFinite
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Finite
 import YesMetaZFC.SetTheory.CumulativeOmega
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界嵌入与内部有限参数
 
@@ -40,7 +41,7 @@ theoremₛ Spred_s0map_d.nat_fixed_l (Z : M.Models ZF) {ω X A c R Y B d S j}
       have eq := num_unique_l Z.1 ((read y).mp (same.mp ((read e).mpr he))) he
       exact (sat e).mpr (eq ▸ ey)
     · intro n nw ih s ns
-      obtain_dep ⟨s',ns',sw⟩ := hw.1.2 n nw
+      haveₛ⟨s',ns',sw⟩ := hw.1.2 n nw
       have sm := Structure.SuccessorOf.eq Z.1 ns' ns ▸ sw
       chaseₛ [f.inject] at s as ⟨y,_,sy'⟩
       let ψ := KP.succ0_m (.bound 0 : Term 2) (.bound 1)
@@ -64,8 +65,8 @@ theoremₛ Spred_s0map_d.finite_image_l (Z) {ω X A c R Y B d S j P Q}
   let I := kp_pair_l k
   have nat := f.nat_fixed_l Z hw sx sy tx ty nt
   chaseₛ as pb : M.mem P X
-  obtain_dep ⟨m,mw,le⟩ := fin
-  obtain_dep ⟨n,G,nw,_,bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
+  haveₛ⟨m,mw,le⟩ := fin
+  haveₛ⟨n,G,nw,_,bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
   haveₛ gx := rd_finite_seq_mem_l via [bij.1.1.mono_target_l I (tx P pb)]
   chaseₛ [f.inject] at G as ⟨H,_,gh⟩
   let ρ (U F : M.Domain) : Env M 3 := ⟨fun l => [n,U,F].get l,fun _ => n⟩
@@ -89,13 +90,13 @@ theoremₛ Spred_s0map_d.finite_image_l (Z) {ω X A c R Y B d S j P Q}
   refine ⟨finQ,fun y => ?_⟩
   constructor
   · intro yq
-    obtain_dep ⟨i,in',iy⟩ := dst.2 y yq
+    haveₛ⟨i,in',iy⟩ := dst.2 y yq
     chaseₛ [bij] at i as ⟨x,xp,ix⟩
     chaseₛ [f.inject, (tx P pb x xp)] at x as ⟨z,_,xz⟩
     have eq := (fn0_function_l k dst.1).1.2 i z y (arrow ix xz) iy
     balance via []
   · rintro ⟨x,xp,xy⟩
-    obtain_dep ⟨i,_,ix⟩ := bij.2 x xp
+    haveₛ⟨i,_,ix⟩ := bij.2 x xp
     balance [dst.1.bound_l]
 
 /-- 有限语法数据与固定程序常数都在 Vω 中，由实际有界嵌入逐点固定。 -/
@@ -106,7 +107,7 @@ theoremₛ Spred_s0map_d.hf_fixed_l (Z) {ω X A c R Y B d S j V}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tv := v_transitive_l I rank
-  obtain_dep ⟨a,ax⟩ := sx.1.2.1
+  haveₛ⟨a,ax⟩ := sx.1.2.1
   let ρ := envₛ[V, j]
   let φ : UnarySchema 2 := {code := closedₛ set! (x y R) ⟪x ∈ y → ⌜rd_entry0_m⌝ₚ(x, x, R)⟫}
   have sat x : φ.denote ρ x ↔ (M.mem x V → Rd_entry_d x x j) := by

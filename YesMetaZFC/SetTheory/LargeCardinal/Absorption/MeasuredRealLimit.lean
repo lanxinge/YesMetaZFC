@@ -59,38 +59,38 @@ theoremₛ ab_measured_limit_compare_l
         (∀ t, (∃ x y, Rd_entry_d x y j ∧ Rd_entry_d y t η) ↔
           (∃ x y, Rd_entry_d x y j' ∧ Rd_entry_d y t η')) := by
     chaseₛ [fn] at i as ⟨p,_,ip⟩
-    obtain_dep ⟨⟨q,qp⟩,_,r,s,ps,w,⟨wr,machine,_,_⟩,_⟩ := rows i p ip
-    obtain_dep ⟨a,b,_,_,ab,ar,_⟩ := test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target qp ps
-    obtain_dep ⟨u,ua,images⟩ := test.map.tuple_preimage_l Z hw test.transitive vt test.model test.target ar wr
+    haveₛ⟨⟨q,qp⟩,_,r,s,ps,w,⟨wr,machine,_,_⟩,_⟩ := rows i p ip
+    haveₛ⟨a,b,_,_,ab,ar,_⟩ := test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target qp ps
+    haveₛ⟨u,ua,images⟩ := test.map.tuple_preimage_l Z hw test.transitive vt test.model test.target ar wr
     have ia := (low i a).mpr ⟨hi,p,q,b,ip,qp,ab⟩
     have frame := machine.queue.frame
-    obtain_dep ⟨_,fixed,point⟩ := test.model_fixed_l Z hw hω (images 0) frame.model frame.transitive frame.count
+    haveₛ⟨_,fixed,point⟩ := test.model_fixed_l Z hw hω (images 0) frame.model frame.transitive frame.count
     have eq : u 1 = w 1 := test.map.1.2 _ _ _ (images 1) fixed
-    obtain_dep ⟨_,j,ij,jπ⟩ := law i p r s w ip ps wr
-    obtain_dep ⟨j',ij'⟩ := (lim.domain i).mp hi
-    obtain_dep ⟨root,sσ,_,_⟩ := lim.rows i a u j' ia ua ij'
+    haveₛ⟨_,j,ij,jπ⟩ := law i p r s w ip ps wr
+    haveₛ⟨j',ij'⟩ := (lim.domain i).mp hi
+    haveₛ⟨root,sσ,_,_⟩ := lim.rows i a u j' ia ua ij'
     have both t : (∃ x, Rd_entry_d x t (w 3)) ↔ ∃ x y, Rd_entry_d x y (u 3) ∧ Rd_entry_d y t χ :=
       have bc := ab_measured_branch_comp_l hZFC test hw hyP uncollapse lim.returns frame.returns root sσ eq point (images 3)
       ⟨fun ⟨x, xt⟩ => let ⟨y, xy, yt⟩ := (bc.2 x t).mp xt; ⟨x, y, xy, yt⟩,
         fun ⟨x, y, xy, yt⟩ => ⟨x, (bc.2 x t).mpr ⟨y, xy, yt⟩⟩⟩
     refine ⟨j,j',ij,ij',fun t => ⟨?_,?_⟩⟩
     · rintro ⟨x,y,xy,yt⟩
-      obtain_dep ⟨a,b,ab,bt⟩ := (both t).mp ⟨x,(jπ.2 x t).mpr ⟨y,xy,yt⟩⟩
-      obtain_dep ⟨z,az,zb⟩ := (sσ.2 a b).mp ab
+      haveₛ⟨a,b,ab,bt⟩ := (both t).mp ⟨x,(jπ.2 x t).mpr ⟨y,xy,yt⟩⟩
+      haveₛ⟨z,az,zb⟩ := (sσ.2 a b).mp ab
       chaseₛ
     · rintro ⟨x,y,xy,yt⟩
-      obtain_dep ⟨b,yb,bt⟩ := (square.2 y t).mp yt
+      haveₛ⟨b,yb,bt⟩ := (square.2 y t).mp yt
       obtainₛ a from (both t).mpr ⟨x,b,(sσ.2 x b).mpr ⟨y,xy,yb⟩,bt⟩
       chaseₛ
   have same t : (∃ a, Rd_entry_d a t η) ↔ ∃ a, Rd_entry_d a t η' := by
     constructor
     · rintro ⟨a,ha⟩
-      obtain_dep ⟨i,j,x,ij,xa⟩ := cone.cover a (by chaseₛ)
-      obtain_dep ⟨f,f',if₀,_,compare⟩ := matchrow i ((cone.domain i).mpr ⟨j,ij⟩)
+      haveₛ⟨i,j,x,ij,xa⟩ := cone.cover a (by chaseₛ)
+      haveₛ⟨f,f',if₀,_,compare⟩ := matchrow i ((cone.domain i).mpr ⟨j,ij⟩)
       balance via [cone.function]
     · rintro ⟨a,ha⟩
-      obtain_dep ⟨i,j,x,ij,xa⟩ := lim.cover a (by chaseₛ)
-      obtain_dep ⟨f,f',_,if₁,compare⟩ := matchrow i ((lim.domain i).mpr ⟨j,ij⟩)
+      haveₛ⟨i,j,x,ij,xa⟩ := lim.cover a (by chaseₛ)
+      haveₛ⟨f,f',_,if₁,compare⟩ := matchrow i ((lim.domain i).mpr ⟨j,ij⟩)
       balance via [lim.function]
   letₛ A := ⟪ranₛ(η)⟫ via ret.1.1 with ra
   exact nm_range_return_unique_l Z hw mn lim.model target nt lim.transitive ret returned ra
@@ -146,34 +146,32 @@ theoremₛ ab_measured_real_limit_l
     (steps : ∀ i j p q x, M.SuccessorOf j i → Rd_entry_d i p F → Rd_entry_d j q F → Rd_entry_d j x E →
       Ab_measured_step_d Z ω p q x) :
     Ab_measured_final_d hZFC ω P C.val Y.val W₀.val π cV V cU U κ μ F B ℓ := by
-  obtain_dep ⟨H,run,graph⟩ := fillₛ ab_measured_low_run_l via []
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,common,_⟩ :=
-    run.finish_l Z test.model test.transitive (ω := ⟨ω,hω⟩) hw
-  obtain_dep ⟨_,⟨w,_⟩,B',ew,reals,_,R₁,R₂,_,d,N,R,J,σ,A,Q,G,H₀,_,_,_,lim,generic,_,same,_⟩ := common
+  haveₛ⟨H,run,graph⟩ := ab_measured_low_run_l via []
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,common,_⟩ := run.finish_l Z test.model test.transitive (ω := ⟨ω,hω⟩) hw
+  haveₛ⟨_,⟨w,_⟩,B',ew,reals,_,R₁,R₂,_,d,N,R,J,σ,A,Q,G,H₀,_,_,_,lim,generic,_,same,_⟩ := common
   change w = ω at ew
   subst w
   have eqB := Z.1.eq_of_same_members B'.val B (fun x => (reals x).trans (space x).symm)
-  obtain_dep ⟨χ,uncollapse,cut⟩ := test.restrict_l Z hw hω run.target.1 mv.1 yV sW
-  obtain_dep ⟨η,ret,comp⟩ := it_comp_elementary_l Z lim.returns uncollapse
+  haveₛ⟨χ,uncollapse,cut⟩ := test.restrict_l Z hw hω run.target.1 mv.1 yV sW
+  haveₛ⟨η,ret,comp⟩ := it_comp_elementary_l Z lim.returns uncollapse
   have rootLeg : Ab_measured_root_leg_d hZFC ω F d N A Q G η := by
     intro i p r s v empty ip ps vr av qv gv
-    obtain_dep ⟨⟨u,up⟩,_,_,r',s',ps',w,⟨wr,machine,_,_⟩,_⟩ := rows i p ip
-    obtain_dep ⟨er,es⟩ := kpair_injective_l M ps' ps
+    haveₛ⟨⟨u,up⟩,_,_,r',s',ps',w,⟨wr,machine,_,_⟩,_⟩ := rows i p ip
+    haveₛ⟨er,es⟩ := kpair_injective_l M ps' ps
     subst r' s'
     have ev := rt_tuple_inj_l wr vr
     change w = v at ev
     subst w
     have fm := machine.queue.frame
     have vt := v_transitive_l I test.rank
-    obtain_dep ⟨r₀,s₀,_,_,us,ur,_⟩ :=
-      test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target up ps
-    obtain_dep ⟨a,ra,images⟩ := test.map.tuple_preimage_l Z hw test.transitive vt test.model test.target ur vr
+    haveₛ⟨r₀,s₀,_,_,us,ur,_⟩ := test.map.kpair_preimage_l Z hw test.transitive vt test.model test.target up ps
+    haveₛ⟨a,ra,images⟩ := test.map.tuple_preimage_l Z hw test.transitive vt test.model test.target ur vr
     chaseₛ as hi : M.mem i ω
     have row₀ := (graph i r₀).mpr ⟨hi,p,u,s₀,ip,up,us⟩
-    obtain_dep ⟨q,iq⟩ := (lim.domain i).mp hi
-    obtain_dep ⟨root,square,qq,gg⟩ := lim.rows i r₀ a q row₀ ra iq
+    haveₛ⟨q,iq⟩ := (lim.domain i).mp hi
+    haveₛ⟨root,square,qq,gg⟩ := lim.rows i r₀ a q row₀ ra iq
     haveₛ aa := lim.zero_alphabet .. empty row₀ ra iq
-    obtain_dep ⟨code,fixed,points⟩ := test.model_fixed_l Z hw hω (images 0) fm.model fm.transitive fm.count
+    haveₛ⟨code,fixed,points⟩ := test.model_fixed_l Z hw hω (images 0) fm.model fm.transitive fm.count
     have e (j : Fin 26) (h : M.mem (v j) (v 1)) : a j = v j := test.map.1.2 _ _ _ (images j) (points _ h)
     have ec := test.map.1.2 _ _ _ (images 0) code
     have eX := test.map.1.2 _ _ _ (images 1) fixed
@@ -181,26 +179,25 @@ theoremₛ ab_measured_real_limit_l
     change a 1 = v 1 at eX
     have initial : It_comp_d (a 3) χ (v 3) :=
       ab_measured_branch_comp_l hZFC test hw Y.property cut lim.returns fm.returns root square eX points (images 3)
-    obtain_dep ⟨j,_,js⟩ := it_comp_elementary_l Z root ret
+    haveₛ⟨j,_,js⟩ := it_comp_elementary_l Z root ret
     have eq := (square.assoc_l comp js).unique_l Z.1 initial
     exact_pack ⟨q,ec ▸ eX ▸ root,eq ▸ js,e 4 av ▸ aa,e 5 qv ▸ qq,e 6 gv ▸ gg⟩
-  obtain_dep ⟨_,Q₁,G₁,_,d',N',R',J',η',_,cone,mn,nt,ret',law,high⟩ :=
+  haveₛ⟨_,Q₁,G₁,_,d',N',R',J',η',_,cone,mn,nt,ret',law,high⟩ :=
     ab_measured_run_limit_l hZFC hw mv rankV mt rankU regU regκ measure
       ⟨hw.isOrdinal (ZF.modelsKP Z),fn.1,fn.2.1⟩ enum (fun i p ip => (rows i p ip).2) steps
   have ⟨eN,eη⟩ := ab_measured_limit_compare_l hZFC test hw hω mv fn
-    (fun i p ip => by obtain_dep ⟨pre,x,_,row⟩ := rows i p ip; exact ⟨pre,x,row⟩) graph
+    (fun i p ip => by haveₛ⟨pre,x,_,row⟩ := rows i p ip; exact ⟨pre,x,row⟩) graph
     cone mn nt ret' (fun i p r s a ip ps ar => by
       balance via []) lim Y.property ret cut comp
   subst N' η'
-  obtain_dep ⟨c,Y₁,S₁,τ,model,trans,mem,back,restriction,nV,k,u,kk,uu,rk,nm⟩ := high
+  haveₛ⟨c,Y₁,S₁,τ,model,trans,mem,back,restriction,nV,k,u,kk,uu,rk,nm⟩ := high
   have wV := ret.1.1.output_mem_of_pairMember
     (ret.omega_l I Z hw lim.transitive (v_transitive_l I rankV) lim.model mv lim.inside.1)
   haveₛ wκ := ZF.v_ordinal_height_l via [Z, hw.isOrdinal (ZF.modelsKP Z)]
-  obtain_dep ⟨n₁,N₁,D₁,f,tail⟩ := fillₛ nm_tail_step_l via [hw, lim.model, lim.inside.1]
+  haveₛ⟨n₁,N₁,D₁,f,tail⟩ := nm_tail_step_l via [hw, lim.model, lim.inside.1]
   have ⟨β,F₀,H₁,K,U₀,b₀,P₁,S₀,r,e,W₁,dW,T₁,p,g,k₀,u₀,N₂,n₂,D₂,f₂,
     bs,seq,lH,good,mW,mP,tP,er,rr,ee,ke,ue,kr,ur,nN,hN,vr,height,mN,tN,elem,cut₂,fix⟩ := tail.1
-  obtain_dep ⟨tc,w,a,q,g,ew,ea,eq,eg,prod,name,gen,reals⟩ :=
-    (fillₛ ab_tail_reals_l via [mN])
+  haveₛ⟨tc,w,a,q,g,ew,ea,eq,eg,prod,name,gen,reals⟩ := ab_tail_reals_l via [mN]
   exact_pack ⟨H,R₁,R₂,d,N,R,J,σ,A,Q,G,H₀,η,run,graph,lim,generic,fun x => (same x).trans (eqB ▸ Iff.rfl),ret,rootLeg,
     c,Y₁,S₁,τ,model,trans,mem,back,restriction,nV,k,u,kk,uu,rk,nm,n₁,N₁,D₁,f,tail,
     n₂,N₂,D₂,f₂,mN,tN,height,elem,fix,tc,w,a,q,g,ew,ea,eq,eg,prod,name,gen,

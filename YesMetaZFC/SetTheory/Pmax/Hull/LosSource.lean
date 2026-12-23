@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
 import YesMetaZFC.Model.SetTheory.Source.Theory
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意内部公式码在遗传片段中的实际分离与有界统一化 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,7 +23,7 @@ theoremₛ mh_h_coded_theory_l {ω θ H c R} (hw : M.IsOmega ω)
   have tr := ZF.h_transitive_l I Z hH
   have closed := il_kp_rudimentary_l Z src tr (fillₛ mh_h_kp_l via [])
   refine ⟨fun E F n r i f A _ _ _ _ _ aH => ?_,(sc_algebra_mem_l I kp src tr).mpr ?_⟩
-  · obtain_dep ⟨B,sep⟩ := ssep_exists_l I Z H R E F n r i f A
+  · haveₛ⟨B,sep⟩ := ssep_exists_l I Z H R E F n r i f A
     have bH := ZF.h_subsets_l I Z lim hH aH B (fun x hx => ((sep x).mp hx).1)
     exact ⟨B,bH,by balance [Iff.mpr, ssep_relation_l]⟩
   refine ⟨?_,?_,?_,?_,?_⟩
@@ -38,10 +39,10 @@ theoremₛ mh_h_coded_theory_l {ω θ H c R} (hw : M.IsOmega ω)
       ⟨fun ⟨a,ha,b,hb,h⟩ => ⟨a,b,ha,hb,h⟩,fun ⟨a,b,ha,hb,h⟩ => ⟨a,ha,b,hb,h⟩⟩
     exact ⟨p,by balance [closed] ,hp⟩
   · intro A B R _ _ rH total
-    obtain_dep ⟨f,fn,sub⟩ := sc_choice_graph_l CM total
+    haveₛ⟨f,fn,sub⟩ := sc_choice_graph_l CM total
     exact ⟨f,ZF.h_subsets_l I Z lim hH rH f sub,fn,sub⟩
   · intro R B rH bH
-    obtain_dep ⟨P,fib⟩ := rd_fibers_exists_l kp R B
+    haveₛ⟨P,fib⟩ := rd_fibers_exists_l kp R B
     exact ⟨P,closed .fibers R B R rH bH rH P fib,fib⟩
 
 /-- 固定 κ 以下的定义域只用 cf(θ)>κ，见证选择适用于实际内部代码的满足关系。 -/
@@ -49,7 +50,7 @@ theoremₛ mh_h_coded_uniform_l {ω θ cf κ H c R} (hw)
     (hc : M.IsCofinality I cf θ) (wθ) (kθ : M.mem κ θ) (kc : M.mem κ cf)
     (hH src) :
     Sc_uniform_d I ω H R κ := by
-  obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := hc.hasCofinalSequence
   let lim := cof.1
   have kH := ZF.h_ordinal_l I Z lim hH kθ
   apply (sc_uniform_mem_l I Z.1 (ZF.h_transitive_l I Z hH) src kH).mpr
@@ -59,7 +60,7 @@ theoremₛ mh_h_coded_uniform_l {ω θ cf κ H c R} (hw)
     code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := readₛ sbin_sat_l I Z.1 ..
-  obtain_dep ⟨g,fn,select⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := H)
+  haveₛ⟨g,fn,select⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := H)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1,(read x y).mpr hy.2⟩)
   have size := ZF.exists_inclusionInjection Z I sub
   obtainₛ B, ran := ⟪ranₛ(g)⟫
@@ -86,29 +87,29 @@ theoremₛ mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J} (hw hc w�
   have ground := (sc_uniform_mem_l I Z.1 trH dst kH).mp (fillₛ mh_h_coded_uniform_l via [])
   apply (sc_uniform_mem_l I Z.1 tr src kX).mpr
   intro E F n r i j f A hE hF hr hi hj hij hf aX sub total
-  obtain_dep ⟨s,hs,hb,his,hjs⟩ := sbound_above_l I Z hw hF hi hj
-  obtain_dep ⟨t,ht,htω⟩ := hw.1.2 s hs
-  obtain_dep ⟨u,hu,huω⟩ := hw.1.2 t htω
-  obtain_dep ⟨σ,hσ,hσω⟩ := hw.1.2 u huω
+  haveₛ⟨s,hs,hb,his,hjs⟩ := sbound_above_l I Z hw hF hi hj
+  haveₛ⟨t,ht,htω⟩ := hw.1.2 s hs
+  haveₛ⟨u,hu,huω⟩ := hw.1.2 t htω
+  haveₛ⟨σ,hσ,hσω⟩ := hw.1.2 u huω
   have st : M.MemberSubset s t := fun x hx => (ht x).mpr (.inl hx)
   have tu : M.MemberSubset t u := fun x hx => (hu x).mpr (.inl hx)
   have uσ : M.MemberSubset u σ := fun x hx => (hσ x).mpr (.inl hx)
   have ir := KP.mem_irrefl_d (ZF.modelsKP Z)
   have hsi : s ≠ i := fun e => ir i (e ▸ his)
-  obtain_dep ⟨n₀,F₀,r₀,b₀,h₀⟩ := sfm_total_l I Z hw hF hr hi hj hs hsi
-  obtain_dep ⟨n₁,F₁,r₁,b₁,h₁⟩ := sfm_uniform_l I Z hw hF hr hσω
+  haveₛ⟨n₀,F₀,r₀,b₀,h₀⟩ := sfm_total_l I Z hw hF hr hi hj hs hsi
+  haveₛ⟨n₁,F₁,r₁,b₁,h₁⟩ := sfm_uniform_l I Z hw hF hr hσω
     (uσ i (tu i (st i his))) (uσ j (tu j (st j hjs))) (uσ s (tu s ht.predecessor_mem))
     (uσ t hu.predecessor_mem) hσ.predecessor_mem hij hsi
     (fun e => ir i (e ▸ st i his)) (fun e => ir j (e ▸ st j hjs)) (fun e => ir t (e ▸ ht.predecessor_mem))
     (fun e => ir s (e ▸ tu s ht.predecessor_mem)) (fun e => ir t (e ▸ hu.predecessor_mem)) hb (fun h => ir t (st t h))
-  obtain_dep ⟨f',upd,ff⟩ := senv_update_exists_l I Z ((hE f).mp hf) hs aX
+  haveₛ⟨f',upd,ff⟩ := senv_update_exists_l I Z ((hE f).mp hf) hs aX
   have fe := (hE f').mpr ff
   have sa := (upd.2 s A).mpr (.inl ⟨rfl,rfl⟩)
   have agree := upd.agree_l I (ir s)
   have htotal := (scollect_agree_l I Z hF hb hr hi hj hE hf fe agree (tr A aX) (fun _ h => h)).mp total
   chaseₛ [map.1] at A as ⟨B,bH,ab⟩
   have bk := (map.subset_l Z hw tr trH src dst ab kk).mp sub
-  obtain_dep ⟨g,gg,fg⟩ := smap_assign_exists_l I Z map.1.1 ff
+  haveₛ⟨g,gg,fg⟩ := smap_assign_exists_l I Z map.1.1 ff
   letₛ K := ⟪ω ⟶ H⟫ using I
   have ge := (hK g).mpr gg
   have sb := fg s hs A B sa ab
@@ -116,8 +117,8 @@ theoremₛ mh_collapse_coded_uniform_l {ω θ cf κ κ' H c R X d S J} (hw hc w�
   haveₛ move₁ := map.ssat_l via [Z.1, src.1, dst.1, b₁.program, b₁.root]
   have total' := (fillₛ h₀ via [hK]).mp
     (move₀.mp ((fillₛ h₀ via [hE]).mpr htotal))
-  obtain_dep ⟨W,V,wH,vH,fn,read⟩ := ground K F n r i j g B hK hF hr hi hj hij ge bH bk total'
-  obtain_dep ⟨U,T,uX,tX,fun₀,truth⟩ := (fillₛ h₁ via [hE]).mp
+  haveₛ⟨W,V,wH,vH,fn,read⟩ := ground K F n r i j g B hK hF hr hi hj hij ge bH bk total'
+  haveₛ⟨U,T,uX,tX,fun₀,truth⟩ := (fillₛ h₁ via [hE]).mp
     (move₁.mpr ((fillₛ h₁ via [hK]).mpr ⟨W,V,wH,vH,fn,read⟩))
   exact_pack ⟨U,T,uX,tX,fun₀,fun x y xy =>
     (sbin_agree_l I Z hF hb hr hi hj hE hf fe agree

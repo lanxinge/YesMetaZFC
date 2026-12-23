@@ -20,10 +20,10 @@ theoremₛ h_cover_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (x : M.Doma
   obtainₛ T from ZF.tc_exists_l I hZF a
   have hxT := hT.1 a hT.2.1 x ((ha x).mpr (Or.inl rfl))
   have hωT := hT.1 a hT.2.1 ω ((ha ω).mpr (Or.inr rfl))
-  obtain_dep ⟨γ, F, hγ, hF, hf⟩ := ordinal_enum_l hZFC I T
+  haveₛ⟨γ, F, hγ, hF, hf⟩ := ordinal_enum_l hZFC I T
   letₛ G := ⟪idₛ(γ)⟫ using I
   obtainₛ J from ZF.ordinal_image_bound_l I hZF hγ ⟨G, hG.1⟩ hF hf
-  obtain_dep ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I hγ
+  haveₛ⟨μ, hμ, _⟩ := ZF.ordinalCardinal_existsUnique hZF I hγ
   obtainₛ K from hμ.2.symm hZF I
   obtainₛ L, hL := ⟪K ∘ J⟫ via hJ, hK.1
   letₛ W := ⟪ω ↪ T⟫ using I via (hT.1 ω hωT)

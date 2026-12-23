@@ -42,7 +42,7 @@ theoremₛ pr_unique_l (hE) {B J R K L} (h : Pr_d I B J R K) (k : Pr_d I B J R L
 theoremₛ pr_mono_l {B J R Q K L} (h) (k : Pr_d I B J Q L)
     (hRQ : M.MemberSubset R Q) : M.MemberSubset K L := by
   intro x hx
-  obtain_dep ⟨hxB, y, z, hy, hz, hp, hr⟩ := (h x).mp hx
+  haveₛ⟨hxB, y, z, hy, hz, hp, hr⟩ := (h x).mp hx
   exact (k x).mpr ⟨hxB, y, z, hy, hz, hp, hRQ z hr⟩
 
 set_predicate Pstep_d / pstep_m (B J K L) in M using I :=
@@ -53,8 +53,8 @@ theoremₛ pstep_exists_l (hZF B J K) : ∃ L, Pstep_d I B J K L := by
   balance via [pr_exists_l I hZF B J C]
 
 theoremₛ pstep_unique_l (hE) {B J K L V} (h : Pstep_d I B J K L) (k : Pstep_d I B J K V) : L = V := by
-  obtain_dep ⟨C, hC, hL⟩ := h
-  obtain_dep ⟨D, hD, hV⟩ := k
+  haveₛ⟨C, hC, hL⟩ := h
+  haveₛ⟨D, hD, hV⟩ := k
   exact pr_unique_l I hE hL (cm_unique_l hE hD hC ▸ hV)
 
 end YesMetaZFC.SetTheory.Descriptive

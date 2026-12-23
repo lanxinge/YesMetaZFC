@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 保留额外公式的存在见证反射
 
@@ -40,13 +41,13 @@ theoremₛ Spred_emb_d.find_l {n} (ψ : Delta0BinarySchema n) (ρ η : Env M n)
     ∃ x y, M.mem x N ∧ M.mem y N ∧ ψ.denote ρ x y ∧
       ∃ z, Rd_entry_d x z σ ∧ Rh_holds_d W z φ := by
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
-  obtain_dep ⟨nn,ww⟩ : (∃ x, M.mem x N) ∧ (∃ y, M.mem y W) := by
-    obtain_dep ⟨_,_,_,_,src,dst,_⟩ := emb
+  obtain ⟨nn,ww⟩ : (∃ x, M.mem x N) ∧ (∃ y, M.mem y W) := by
+    haveₛ⟨_,_,_,_,src,dst,_⟩ := emb
     exact ⟨src.1.2.1,dst.1.2.1⟩
-  obtain_dep ⟨u,un⟩ := nn
-  obtain_dep ⟨v,vw⟩ := ww
+  haveₛ⟨u,un⟩ := nn
+  haveₛ⟨v,vw⟩ := ww
   have an : M.mem a W := by
-    obtain_dep ⟨_,ι,eq,_⟩ := yes
+    haveₛ⟨_,ι,eq,_⟩ := yes
     exact eq ▸ (ι.bound 0).property
   let N₀ := rt_model_l N ⟨⟨u,un⟩⟩
   let W₀ := rt_model_l W ⟨⟨v,vw⟩⟩
@@ -70,10 +71,10 @@ theoremₛ Spred_emb_d.find_l {n} (ψ : Delta0BinarySchema n) (ρ η : Env M n)
     · rw [Formula.satisfies_rename]
       exact (rh_holds_iff_l hc _ ((ζ.push a').reindex e)).mp yes
     · exact (abs W tw _ ζ η (fun _ => rfl) a' b').mpr check
-  obtain_dep ⟨x,given⟩ := (Formula.satisfies_exists_iff ..).mp (law.mpr upper)
+  haveₛ⟨x,given⟩ := (Formula.satisfies_exists_iff ..).mp (law.mpr upper)
   obtain ⟨good,more⟩ := (Formula.satisfies_conj_iff ..).mp given
-  obtain_dep ⟨y,ok⟩ := (Formula.satisfies_exists_iff ..).mp more
-  obtain_dep ⟨z,zw,xz⟩ := map.inject.1.2.2 x.val x.property
+  haveₛ⟨y,ok⟩ := (Formula.satisfies_exists_iff ..).mp more
+  haveₛ⟨z,zw,xz⟩ := map.inject.1.2.2 x.val x.property
   let z' : W₀.Domain := ⟨z,zw⟩
   rw [Formula.satisfies_rename] at good
   exact ⟨x.val,y.val,x.property,y.property,(abs N tn _ ξ ρ (fun _ => rfl) x y).mp ok,z,xz,

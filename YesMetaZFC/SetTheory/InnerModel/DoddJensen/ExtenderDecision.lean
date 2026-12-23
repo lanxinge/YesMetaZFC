@@ -23,22 +23,22 @@ variable {ξ η ζ p q : M.Domain} {P : M.Domain → M.Domain → Prop}
 /-- 关系及其相对于方块的补都由原层提供。 -/
 theoremₛ decide_l (xd : M.mem ξ δ) (yd : M.mem η δ) (mat : Dj_matrix_in_d κ X P) :
     Dj_two_d κ j ξ η P ∨ Dj_two_d κ j ξ η (fun x y => ¬ P x y) := by
-  obtain_dep ⟨E, ex, read⟩ := mat
+  haveₛ⟨E, ex, read⟩ := mat
   have fn := (s.inject).1
-  obtain_dep ⟨F, _, ef⟩ := fn.2.2 E ex
+  haveₛ⟨F, _, ef⟩ := fn.2.2 E ex
   by_cases hit : Rd_entry_d ξ η F
   · exact .inl ⟨E, F, ef, hit, fun x xk y yk => (read x xk y yk).mp⟩
   have kx := fn.input_mem_of_pairMember s.move
   have cl := s.closed
-  obtain_dep ⟨Q, qx, sq⟩ := ja_prod_l k cl kx kx
-  obtain_dep ⟨T, tx, diff⟩ := cl.exists_l k .diff qx ex qx
-  obtain_dep ⟨W, _, tw⟩ := fn.2.2 T tx
+  haveₛ⟨Q, qx, sq⟩ := ja_prod_l k cl kx kx
+  haveₛ⟨T, tx, diff⟩ := cl.exists_l k .diff qx ex qx
+  haveₛ⟨W, _, tw⟩ := fn.2.2 T tx
   have neg x (xk : M.mem x κ) y (yk : M.mem y κ) : Rd_entry_d x y T ↔ ¬ Rd_entry_d x y E := by
     constructor
     · rintro ⟨p, pair, pt⟩ ⟨q, tag, qe⟩
       exact ((diff p).mp pt).2 (I.unique tag pair ▸ qe)
     · intro no
-      obtain_dep ⟨p, pair⟩ := I.total x y
+      haveₛ⟨p, pair⟩ := I.total x y
       exact ⟨p, pair, (diff p).mpr ⟨(sq p).mpr ⟨x, xk, y, yk, pair⟩, fun pe => no ⟨p, pair, pe⟩⟩⟩
   let φ := set! (u v z) ⟪∀ x ∈ u, ∀ y ∈ u, ⌜rd_entry0_m⌝ₚ(x, y, v) ↔ ¬ ⌜rd_entry0_m⌝ₚ(x, y, z)⟫
   let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
@@ -66,11 +66,11 @@ theoremₛ test_l (zd : M.mem ζ δ) (xp : Dj_proj_d κ j ζ ξ p) (yq : Dj_proj
     balance [fn0_function_l, xp.1, yq.1]
   · intro h
     have inside {p ξ} (a : Dj_proj_d κ j ζ ξ p) : M.mem ξ δ := by
-      obtain_dep ⟨fn, _, pp, zx⟩ := a
+      haveₛ⟨fn, _, pp, zx⟩ := a
       exact ((s.function_l Z pp fn).bound_l zx).2
     apply (s.decide_l Z (inside xp) (inside yq) mat).resolve_right
     intro no
-    obtain_dep ⟨i, hi, x, y, ix, iy, miss⟩ := s.realize_l Z h (s.pull_two_l Z zd xp yq no)
+    haveₛ⟨i, hi, x, y, ix, iy, miss⟩ := s.realize_l Z h (s.pull_two_l Z zd xp yq no)
     balance [miss, hi]
 
 end Dj_frame_d

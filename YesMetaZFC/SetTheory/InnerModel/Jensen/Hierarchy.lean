@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Operator
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Jensen 的内部 J 层级
 
@@ -33,14 +34,14 @@ theoremₛ jh_value_equation_l (hM) .. (hy) (t : M.Domain) :
   have hv b X : Rc_value_d jh_op_s (jh_env_l a) b X ↔ Jh_value_d b X :=
     (rc_value_sat_l hKP.1 ..).symm.trans
       Iff.rfl
-  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM jh_op_s (jh_env_l a) (jh_op_unique_l hM _)
+  haveₛ⟨F, _, hf, he⟩ := rc_value_equation_l hM jh_op_s (jh_env_l a) (jh_op_unique_l hM _)
     ((rc_value_sat_l hKP.1 ..).mp hy)
-  obtain_dep ⟨R, P, hr, hp, hY⟩ := (jh_op_sat_l hM _ F Y).mp hf
+  haveₛ⟨R, P, hr, hp, hY⟩ := (jh_op_sat_l hM _ F Y).mp hf
   rw [hY t]
   change (∃ Z, M.mem Z P ∧ M.mem t Z) ↔ _
   constructor
   · rintro ⟨Z, hz, ht⟩
-    obtain_dep ⟨X, hx, hs⟩ := (hp Z).mp hz
+    haveₛ⟨X, hx, hs⟩ := (hp Z).mp hz
     obtainₛ b from (hr X).mp hx
     balance via []
   · rintro ⟨b, hb, X, hx, Z, hs, ht⟩
@@ -48,14 +49,14 @@ theoremₛ jh_value_equation_l (hM) .. (hy) (t : M.Domain) :
 
 theoremₛ jh_step_spec_l (hM) {X Y} (hy : Jh_step_d X Y) :
     Rd_closed_d Y ∧ M.MemberSubset X Y ∧ M.mem X Y := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
+  haveₛ⟨S, hs, hy⟩ := hy
   have hy := rd_closure_spec_l hM hy
   exact ⟨hy.1, fun t ht => hy.2.1 t ((hs t).mpr (Or.inl ht)), hy.2.1 X hs.predecessor_mem⟩
 
 theoremₛ jh_value_mono_l (hM) {a b X Y}
     (hab : M.MemberSubset a b) (hx) (hy : Jh_value_d b Y) : M.MemberSubset X Y := by
   intro t ht
-  obtain_dep ⟨c, hc, V, hv, Z, hz, ht⟩ := (jh_value_equation_l hM hx t).mp ht
+  haveₛ⟨c, hc, V, hv, Z, hz, ht⟩ := (jh_value_equation_l hM hx t).mp ht
   exact (jh_value_equation_l hM hy t).mpr ⟨c, hab c hc, V, hv, Z, hz, ht⟩
 
 theoremₛ jh_value_mem_l (hM) {a b X Y}
@@ -65,7 +66,7 @@ theoremₛ jh_value_mem_l (hM) {a b X Y}
 
 theoremₛ jh_step_transitive_l (hM) {X Y}
     (hx : M.TransitiveSet X) (hy) : M.TransitiveSet Y := by
-  obtain_dep ⟨S, hs, hy⟩ := hy
+  haveₛ⟨S, hs, hy⟩ := hy
   apply rd_closure_transitive_l hM ?_ hy
   intro a ha b hb
   apply (hs b).mpr; apply Or.inl
@@ -83,7 +84,7 @@ theoremₛ jh_value_transitive_l (hM) {a Y}
   intro b ih
   apply (hφ b).mpr
   intro V hv t ht z hz
-  obtain_dep ⟨c, hc, X, hx, Z, hs, ht⟩ := (jh_value_equation_l hM hv t).mp ht
+  haveₛ⟨c, hc, X, hx, Z, hs, ht⟩ := (jh_value_equation_l hM hv t).mp ht
   exact (jh_value_equation_l hM hv z).mpr
     ⟨c, hc, X, hx, Z, hs, jh_step_transitive_l hM ((hφ c).mp (ih c hc) X hx) hs t ht z hz⟩
 
@@ -94,7 +95,7 @@ theoremₛ jh_zero_l (hM) {a Y}
 
 theoremₛ jh_step_le_l (hM) {X A Z C} (hXA : M.MemberSubset X A)
     (hX : M.mem X A) (hz : Jh_step_d X Z) (hc : Jh_step_d A C) : M.MemberSubset Z C := by
-  obtain_dep ⟨S, hs, hz⟩ := hz
+  haveₛ⟨S, hs, hz⟩ := hz
   have hc := jh_step_spec_l hM hc
   apply (rd_closure_spec_l hM hz).2.2 C hc.1
   intro t ht
@@ -109,7 +110,7 @@ theoremₛ jh_successor_l (hM) {a s A B} (ha : M.IsOrdinal a)
     apply hKP.1.eq_of_same_members; intro t
     constructor
     · intro ht
-      obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hB t).mp ht
+      haveₛ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hB t).mp ht
       rcases (hs b).mp hb with hb | he
       · balance [jh_step_le_l, (jh_value_mono_l hM (ha.transitive b hb) hx hA),
         (jh_value_mem_l hM hb hx hA)]
@@ -125,8 +126,8 @@ theoremₛ jh_limit_l (hM) {a Y} (ha : M.IsLimitOrdinal a)
     M.mem t Y ↔ ∃ b, M.mem b a ∧ ∃ X, Jh_value_d b X ∧ M.mem t X := by
   constructor
   · intro ht
-    obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hy t).mp ht
-    obtain_dep ⟨c, hc, hbc⟩ := ha.2.2 b hb
+    haveₛ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hy t).mp ht
+    haveₛ⟨c, hc, hbc⟩ := ha.2.2 b hb
     obtain ⟨V, hv⟩ := jh_value_exists_l hM c
     exact ⟨c, hc, V, hv, (jh_value_equation_l hM hv t).mpr ⟨b, hbc, X, hx, Z, hz, ht⟩⟩
   · rintro ⟨b, hb, X, hx, ht⟩

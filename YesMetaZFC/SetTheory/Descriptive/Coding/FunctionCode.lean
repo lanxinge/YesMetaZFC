@@ -16,8 +16,8 @@ set_predicate Nv_d / nv_m (E w a v) in M using I :=
 
 theoremₛ nv_unique_l {ω T E w a v u} (he : M.IsSetFunctionFromTo I E T ω) (hw : M.IsSetFunction I w)
     (h : Nv_d I E w a v) (k : Nv_d I E w a u) : v = u := by
-  obtain_dep ⟨i, hi, hv⟩ := h
-  obtain_dep ⟨j, hj, hu⟩ := k
+  haveₛ⟨i, hi, hv⟩ := h
+  haveₛ⟨j, hj, hu⟩ := k
   chaseₛ
 
 theoremₛ nv_total_l {ω T E w a} (he)
@@ -35,7 +35,7 @@ theoremₛ nv_encode_l (hZF : M.Models ZF) {ω T E G z} (he : M.IsSetInjectionFr
       fun i hi => ((hD i).mp hi).elim fun a h => ⟨a, by chaseₛ, h⟩⟩
   obtainₛ K, hk, ek := ⟪invₛ(E)⟫
   obtainₛ P, hp, ep := ⟪G ∘ K⟫
-  obtain_dep ⟨w, ew, hw⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hp hz
+  haveₛ⟨w, ew, hw⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hp hz
   refine ⟨w, hw, fun a v ha => ⟨?_, ?_⟩⟩
   · rintro ⟨i, hai, hiv⟩
     have hi := (hD i).mpr ⟨a, hai⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.Model.Forcing.Order.NameLetters
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 查询实数与原联合枝的实际名字树
 
@@ -33,28 +34,28 @@ theoremₛ nr_tree_l {ω X Q T A F₀ A₀ de df} (hw : M.IsOmega ω)
     (fe : M.IsSetFunctionFromTo I de A X) (ff : M.IsSetFunctionFromTo I df A Q)
     (space₀ : Fseq_space_d I ω A F₀) (tree₀ : Tree_d F₀ A₀) :
     ∃ Z W H a b c d l r Y dx dh F S, Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S := by
-  obtain_dep ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,letters⟩ := nr_letters_l hZF ω A
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
+  haveₛ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,letters⟩ := nr_letters_l hZF ω A
+  haveₛ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   obtainₛ S, sep := ⟪q ∈ F | Nr_word_d(ω, X, Q, T, Y, A₀, de, df, a, b, c, d, l, r, dx, dh, q)⟫
   have nodes q : M.mem q S ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := by
     rw [sep q]
     refine ⟨And.right,fun h => ?_⟩
-    obtain_dep ⟨n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩ := h
+    haveₛ⟨n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩ := h
     exact_pack ⟨(space q).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
       n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩
   refine_pack ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,F,S,letters,fe,ff,space₀,tree₀,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
   intro q hq q' hq' sub
-  obtain_dep ⟨m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,hs,se,sf,check⟩ := (nodes q).mp hq
+  haveₛ⟨m,x,h,t,z,s,u,v,w,e,f,_,fq,cols,hs,se,sf,check⟩ := (nodes q).mp hq
   have fq := fn0_function_l (ZF.modelsKP hZF) fq
-  obtain_dep ⟨n,hn,fq'⟩ := (space q').mp hq'
-  obtain_dep ⟨x',h',t',z',s',u',v',w',cols'⟩ := letters.columns_l hZF fq'
-  obtain_dep ⟨_,_,fs',_,_,_⟩ := fillₛ cols'.functions_l via []
-  obtain_dep ⟨xx,ss,uu,vv,ww⟩ := cols'.mono_l hZF cols sub
-  obtain_dep ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF fe fs'
-  obtain_dep ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF ff fs'
+  haveₛ⟨n,hn,fq'⟩ := (space q').mp hq'
+  haveₛ⟨x',h',t',z',s',u',v',w',cols'⟩ := letters.columns_l hZF fq'
+  haveₛ⟨_,_,fs',_,_,_⟩ := cols'.functions_l via []
+  haveₛ⟨xx,ss,uu,vv,ww⟩ := cols'.mono_l hZF cols sub
+  haveₛ⟨e',_,se'⟩ := ZF.fseq_compose_l I hZF fe fs'
+  haveₛ⟨f',_,sf'⟩ := ZF.fseq_compose_l I hZF ff fs'
   have bound : M.MemberSubset n m := by
     intro i hi
-    obtain_dep ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
+    haveₛ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
   exact (nodes q').mpr ⟨n,x',h',t',z',s',u',v',w',e',f',hn,by balance [fn0_of_function_l] ,cols',
     tree₀.2 s hs s' ((space₀ s').mpr ⟨n,hn,fs'⟩) ss,se',sf',

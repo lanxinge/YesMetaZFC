@@ -50,24 +50,24 @@ private theoremₛ rwc_next_iff_l (wy : M.mem w Y) :
   have ty := ja_value_trans_l K ly
   constructor
   · intro wg
-    obtain_dep ⟨_,a,p,z,tag,t,tab,zt⟩ := (next w).mp wg
-    obtain_dep ⟨T,pos⟩ := rth_positive_exists_l Z hw c Y D θ a p
+    haveₛ⟨_,a,p,z,tag,t,tab,zt⟩ := (next w).mp wg
+    haveₛ⟨T,pos⟩ := rth_positive_exists_l Z hw c Y D θ a p
     have step : Rth_table_d k ω c Y θ m a p T := .inr ⟨n,add.predecessor_mem,D,θ,add,lev,pos⟩
     obtain rfl := tab.unique_l Z hw ot step
-    obtain_dep ⟨b,bt,q,qy,L,lly,hit,u,code,yes⟩ := (pos z).mp zt
+    haveₛ⟨b,bt,q,qy,L,lly,hit,u,code,yes⟩ := (pos z).mp zt
     obtain ⟨v,pz,av⟩ := tag
     have py := (pz.mem_l M ty (av.mem_l M ty wy).2).1
     have uy := code.closed_l k ce.1 py ((ht b).mp bt).1 qy lly
-    obtain_dep ⟨_,V,_,vy,⟨_,od,lv,_⟩,wv,uv⟩ := ja_layer_pair_l Z lb ly ht wy uy
+    haveₛ⟨_,V,_,vy,⟨_,od,lv,_⟩,wv,uv⟩ := ja_layer_pair_l Z lb ly ht wy uy
     have tv := ja_value_trans_l K lv
     have cv := (ja_value_closed_l K od lv).1
     have sub := ty V vy
     obtain ⟨aa,vv⟩ := av.mem_l M tv wv
     obtain ⟨pv,zv⟩ := pz.mem_l M tv vv
     obtain ⟨_,bv,qv,llv⟩ := code.mem_l tv uv
-    obtain_dep ⟨F,cut⟩ := ra_cut_exists_l k E V
+    haveₛ⟨F,cut⟩ := ra_cut_exists_l k E V
     have old := ((lev.entry_l Z hw ot).mp hit).2.2.2
-    obtain_dep ⟨J,mc⟩ := ra_mc_exists_l Z (c := c) (C := Y) (ρ := a) (p := u) hw
+    haveₛ⟨J,mc⟩ := ra_mc_exists_l Z (c := c) (C := Y) (ρ := a) (p := u) hw
     exact ⟨⟨V,vy⟩,⟨F,ce.2 _ vy _ cut⟩,cut,tv,cv,a,aa,p,pv,z,zv,⟨v,pz,av⟩,
       b,bv,q,qv,L,llv,u,uv,ot.mem bt,se_quad_l.mpr code,
       (prev.verify_l Z hw ot two tv cv sub cut bv qv llv lev).mp old,
@@ -77,9 +77,9 @@ private theoremₛ rwc_next_iff_l (wy : M.mem w Y) :
     have bt := (ht b).mpr ⟨sub _ bv,ob⟩
     have old := (prev.verify_l Z hw ot two tv cv sub cut bv qv llv lev).mpr test
     have row := (lev.entry_l Z hw ot).mpr ⟨bt,sub _ qv,sub _ llv,old⟩
-    obtain_dep ⟨J,mc⟩ := ra_mc_exists_l Z (c := c) (C := Y) (ρ := a) (p := u) hw
+    haveₛ⟨J,mc⟩ := ra_mc_exists_l Z (c := c) (C := Y) (ρ := a) (p := u) hw
     have yes := (mc z).mp ((master.local_l Z hw ot one cv sub cut av uv zv (.inl ⟨zero,mc⟩)).mpr hit)
-    obtain_dep ⟨T,pos⟩ := rth_positive_exists_l Z hw c Y D θ a p
+    haveₛ⟨T,pos⟩ := rth_positive_exists_l Z hw c Y D θ a p
     exact (next w).mpr ⟨wy,a,p,z,tag,T,.inr ⟨n,add.predecessor_mem,D,θ,add,lev,pos⟩,
       (pos z).mpr ⟨b,bt,q,sub _ qv,L,sub _ llv,row,u,se_quad_l.mp code,yes⟩⟩
 

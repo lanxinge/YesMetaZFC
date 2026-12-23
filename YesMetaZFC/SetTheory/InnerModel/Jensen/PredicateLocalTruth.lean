@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteWitness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSyntax
 import YesMetaZFC.Model.SetTheory.Internal.SigmaOneDirected
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层中的局部 Σ₁ 真值
 
@@ -63,7 +64,7 @@ private theoremₛ Ra_rel_d.edges_l {U B R} (h : Ra_rel_d U B R) (x y : M.Domain
     Rd_entry_d x y R ↔ M.mem x U ∧ M.mem y U ∧ (M.mem x y ∨ x = y ∧ M.mem x B) := by
   constructor
   · rintro ⟨p, hp, pr⟩
-    obtain_dep ⟨a, ha, b, hb, code, h⟩ := h.1 p pr
+    haveₛ⟨a, ha, b, hb, code, h⟩ := h.1 p pr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp code
     balance via []
   · exact fun ⟨hx, hy, h'⟩ => h.2 x hx y hy h'
@@ -71,7 +72,7 @@ private theoremₛ Ra_rel_d.edges_l {U B R} (h : Ra_rel_d U B R) (x y : M.Domain
 theoremₛ Ra_rel_d.spred_l (Z : M.Models ZF) .. (h)
     (hu : ∃ x, M.mem x U) (sub : M.MemberSubset B U) : ∃ d, Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨d, S, hs⟩ := spred_exists_l I Z hu sub
+  haveₛ⟨d, S, hs⟩ := spred_exists_l I Z hu sub
   have rel : M.IsSetRelation I R := fun p hp =>
     (h.1 p hp).elim fun x hx => hx.2.elim fun y hy => ⟨x, y, hy.2.1⟩
   have eq := rel.eq_of_pairMember_iff Z.1 hs.1.2.2.1 (fun x y => (h.edges_l x y).trans (hs.2.2 x y).symm)
@@ -80,7 +81,7 @@ theoremₛ Ra_rel_d.spred_l (Z : M.Models ZF) .. (h)
 theoremₛ ra_rel_of_spred_l (Z) {d U B R}
     (h : Spred_d (kp_pair_l (ZF.modelsKP Z)) d U B R) : Ra_rel_d U B R := by
   refine ⟨fun p hp => ?_, fun x hx y hy h' => (h.2.2 x y).mpr ⟨hx, hy, h'⟩⟩
-  obtain_dep ⟨a, b, tag⟩ := h.1.2.2.1 p hp
+  haveₛ⟨a, b, tag⟩ := h.1.2.2.1 p hp
   balance via [(h.2.2 a b).mp ⟨p, tag, hp⟩]
 
 /-- 给定载体和谓词迹都属于原层，实际编码关系也属于原层。 -/
@@ -93,9 +94,9 @@ theoremₛ ja_rel_mem_l (Z) {A α C d U B R} (oa : M.IsOrdinal α)
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
   have h := ra_rel_of_spred_l Z hs
-  obtain_dep ⟨P, pC, prod⟩ := cl.exists_l k .prod uC uC uC
-  obtain_dep ⟨V, vC, tv, pV⟩ := ja_transitive_enclosure_l Z hC pC
-  obtain_dep ⟨W, wC, tw, sub, hW⟩ := rd_finite_enclosed_l k cl vC tv [U, B] (by
+  haveₛ⟨P, pC, prod⟩ := cl.exists_l k .prod uC uC uC
+  haveₛ⟨V, vC, tv, pV⟩ := ja_transitive_enclosure_l Z hC pC
+  haveₛ⟨W, wC, tw, sub, hW⟩ := rd_finite_enclosed_l k cl vC tv [U, B] (by
     intro a ha
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
@@ -106,17 +107,17 @@ theoremₛ ja_rel_mem_l (Z) {A α C d U B R} (oa : M.IsOrdinal α)
     delta0 := deltaₛ ra_rel_pair_delta_l .. }
   let ρ := envₛ[B, U]
   have args : ∀ i, M.mem (ρ.bound i) W := by rowₛ [hW B (by simp), hW U (by simp)]
-  obtain_dep ⟨Q, qC, q⟩ := rd_separation_l k cl tr wC tw φ ρ args (sub P pV)
+  haveₛ⟨Q, qC, q⟩ := rd_separation_l k cl tr wC tw φ ρ args (sub P pV)
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_rel_pair_d U B p := by
     simp only [φ, schema_read, ra_rel_pair_sat_l Z.1]; rfl
   have eq : Q = R := by
     refine Z.1.eq_of_same_members Q R fun p => (q p).trans ⟨?_, ?_⟩
     · rintro ⟨_, hp⟩
-      obtain_dep ⟨a, ha, b, hb, tag, h'⟩ := (sat p).mp hp
-      obtain_dep ⟨r, code, hr⟩ := h.2 a ha b hb h'
+      haveₛ⟨a, ha, b, hb, tag, h'⟩ := (sat p).mp hp
+      haveₛ⟨r, code, hr⟩ := h.2 a ha b hb h'
       exact I.unique code tag ▸ hr
     · intro hp
-      obtain_dep ⟨a, ha, b, hb, tag, rel⟩ := h.1 p hp
+      haveₛ⟨a, ha, b, hb, tag, rel⟩ := h.1 p hp
       exact ⟨(prod p).mpr ⟨a, b, ha, hb, tag⟩, (sat p).mpr ⟨a, ha, b, hb, tag, rel⟩⟩
   exact eq ▸ qC
 
@@ -131,12 +132,12 @@ private theoremₛ ja_transitive_cover_l (Z) ..
   obtainₛ D, read := ⟪U ∈ C | Trans(U)⟫
   refine ⟨D, fun x => ⟨?_, fun ⟨U, hu, xu⟩ => tr U ((read U).mp hu).1 x xu⟩, read, ?_⟩
   · intro hx
-    obtain_dep ⟨U, hu, trans, xu⟩ := ja_transitive_enclosure_l Z hC hx
+    haveₛ⟨U, hu, trans, xu⟩ := ja_transitive_enclosure_l Z hC hx
     balance via []
   · intro U V hu hv
     obtain ⟨uC, tu⟩ := (read U).mp hu
     obtain ⟨vC, tv⟩ := (read V).mp hv
-    obtain_dep ⟨W, wC, un⟩ := cl.union_l k uC vC
+    haveₛ⟨W, wC, un⟩ := cl.union_l k uC vC
     exact ⟨W, (read W).mpr ⟨wC, fun a ha b hb => (un b).mpr (((un a).mp ha).elim
       (fun hu => .inl (tu a hu b hb)) (fun hv => .inr (tv a hv b hb)))⟩,
       fun a ha => (un a).mpr (.inl ha), fun a ha => (un a).mpr (.inr ha)⟩
@@ -160,8 +161,8 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
   constructor
   · rintro ⟨n, f, g, nw, sf, fill, upd, truth⟩
     have sC := rd_finite_seq_mem_l Z hw cl hu nw sf
-    obtain_dep ⟨U₀, u₀C, tu₀, u₀u⟩ := ja_transitive_enclosure_l Z hC hu
-    obtain_dep ⟨U, uC, tu, sub, inside⟩ := rd_finite_enclosed_l k cl u₀C tu₀ [s, x] (by
+    haveₛ⟨U₀, u₀C, tu₀, u₀u⟩ := ja_transitive_enclosure_l Z hC hu
+    haveₛ⟨U, uC, tu, sub, inside⟩ := rd_finite_enclosed_l k cl u₀C tu₀ [s, x] (by
       intro y h
       simp only [List.mem_cons, List.not_mem_nil, or_false] at h
       rcases h with rfl | rfl
@@ -174,8 +175,8 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
       chaseₛ [sf] at i as ⟨y, _, h⟩
       exact ⟨y, (rd_entry_transitive_l tu us h).2, h⟩⟩
     have gn := upd.function_l I (fill.function_l I fn uU) hi xU
-    obtain_dep ⟨Fam, union, fam, dir⟩ := ja_transitive_cover_l Z oa hC
-    obtain_dep ⟨V, vF, uv, e, D, S, hv, same', valid⟩ :=
+    haveₛ⟨Fam, union, fam, dir⟩ := ja_transitive_cover_l Z oa hC
+    haveₛ⟨V, vF, uv, e, D, S, hv, same', valid⟩ :=
       ha.reflect_l I Z hs union (fun U h => ((fam U).mp h).2) dir ((fam U).mpr ⟨uC, tu⟩) gn truth
     obtain ⟨vC, tv⟩ := (fam V).mp vF
     have cut : Ra_cut_d B V D := ra_cut_iff_l.mpr fun y => ⟨fun h => ⟨hv.2.1 y h, (same' y (hv.2.1 y h)).mp h⟩,
@@ -187,8 +188,8 @@ theoremₛ ja_s1_witness_local_l (Z) {ω A B α C d R u a i s x l F r}
     have vv : Ssk_wit_d I ω e V u a i s x := ⟨n, f, g, nw, fn.mono_target_l I uv, fill, upd, valid⟩
     balance [ra_rel_of_spred_l] via [(fillₛ ja_fw_local_l via [hv.1])]
   · rintro ⟨U, uC, tu, uu, xu, D, _, cut, S, W, _, _, rel, cert⟩
-    obtain_dep ⟨e, eu⟩ := rel.spred_l Z ⟨u, uu⟩ (fun y hy => ((ra_cut_iff_l.mp cut) y).mp hy |>.1)
-    obtain_dep ⟨n, f, g, nw, sf, fill, upd, p⟩ := cert.witness_l Z hw eu.1 uu hi xu
+    haveₛ⟨e, eu⟩ := rel.spred_l Z ⟨u, uu⟩ (fun y hy => ((ra_cut_iff_l.mp cut) y).mp hy |>.1)
+    haveₛ⟨n, f, g, nw, sf, fill, upd, p⟩ := cert.witness_l Z hw eu.1 uu hi xu
     have gg := upd.function_l I (fill.function_l I sf uu) hi xu
     have ev := ha.upward_l I Z eu hs tu (tr U uC)
       (fun y hy => ((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy)) gg p

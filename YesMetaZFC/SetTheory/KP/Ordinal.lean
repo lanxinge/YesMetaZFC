@@ -50,8 +50,8 @@ end KP
 
 theoremₛ KPi.ordinal_bound_l (hM : M.Models KPi) (B : M.Domain) :
     ∃ a, M.IsOrdinal a ∧ ∀ T, M.mem T B → ∀ b, M.mem b T → M.IsOrdinal b → M.mem b a := by
-  obtain_dep ⟨U, hu, hBU⟩ := KPi.transitive_cover_l hM B
-  obtain_dep ⟨a, oa, ha⟩ := KP.ordinal_part_l (KPi.models_iff_l.mp hM).1 hu
+  haveₛ⟨U, hu, hBU⟩ := KPi.transitive_cover_l hM B
+  haveₛ⟨a, oa, ha⟩ := KP.ordinal_part_l (KPi.models_iff_l.mp hM).1 hu
   exact ⟨a, oa, fun T hT b hb ho => (ha b).mpr ⟨hu T (hu B hBU T hT) b hb, ho⟩⟩
 
 theoremₛ ordinal_down_l (hKP : M.Models KP) {a b c} (ha : M.IsOrdinal a) (hc : M.IsOrdinal c)

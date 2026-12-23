@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Closed.Successor
 import YesMetaZFC.Model.Forcing.Iteration.Names.ProjectionName
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 保留指定前缀的可数闭区间
 
@@ -46,8 +47,8 @@ theoremₛ row_chain_project_l {α B R D V ω f} (k : Row_link_d I α B R D V) (
         (hP.2 r a).mpr ⟨hf.1.output_mem_of_pairMember hir, hra⟩⟩⟩
   refine ⟨g, ⟨hg, fun i a hia he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hg.output_mem_of_pairMember hia),
     fun i j a b hij hia hjb => ?_⟩, edge⟩
-  obtain_dep ⟨r, hir, har⟩ := (edge i a).mp hia
-  obtain_dep ⟨s, hjs, hbs⟩ := (edge j b).mp hjb
+  haveₛ⟨r, hir, har⟩ := (edge i a).mp hia
+  haveₛ⟨s, hjs, hbs⟩ := (edge j b).mp hjb
   exact k.mono s r b a (hf.1.output_mem_of_pairMember hjs) (hf.1.output_mem_of_pairMember hir)
     hbs har (hf.2.2 i j r s hij hir hjs)
 
@@ -63,9 +64,9 @@ theoremₛ row_cl_project_l {ω α β B R C S D V f p} (hαβ : M.MemberSubset �
     (k : Row_link_d I β C S D V) (h₁ : Row_cl_d I ω α B R C S)
     (hf) (hp : M.mem p B) (hpf : Row_chain_lower_d I α R f p) :
     ∃ a, M.mem a C ∧ M.IsRestrictionOf I p a α ∧ Row_chain_lower_d I β S f a := by
-  obtain_dep ⟨g, hg, he⟩ := row_chain_project_l hZF k hf
-  obtain_dep ⟨a, ha, hpa, hag⟩ := h₁ g p hg hp (fun i r b hir hbr => by
-    obtain_dep ⟨s, his, hrs⟩ := (he i r).mp hir
+  haveₛ⟨g, hg, he⟩ := row_chain_project_l hZF k hf
+  haveₛ⟨a, ha, hpa, hag⟩ := h₁ g p hg hp (fun i r b hir hbr => by
+    haveₛ⟨s, his, hrs⟩ := (he i r).mp hir
     balance [hpf, hbr.comp_l])
   exact ⟨a, ha, hpa, fun i r b hir hbr => hag i b ((he i b).mpr ⟨r, hir, hbr⟩)⟩
 
@@ -74,8 +75,8 @@ theoremₛ row_cl_comp_l {ω α β B R C S D V} (hαβ)
     (k : Row_link_d I β C S D V) (h₁) (h₂ : Row_cl_d I ω β C S D V) :
     Row_cl_d I ω α B R D V := by
   intro f p hf hp hpf
-  obtain_dep ⟨a, ha, hpa, hpf'⟩ := fillₛ row_cl_project_l via []
-  obtain_dep ⟨q, hq, haq, hqf⟩ := h₂ f a hf ha hpf'
+  haveₛ⟨a, ha, hpa, hpf'⟩ := row_cl_project_l via []
+  haveₛ⟨q, hq, haq, hqf⟩ := h₂ f a hf ha hpf'
   exact ⟨q, hq, hpa.comp_l haq hαβ, hqf⟩
 
 omit hZF in
@@ -87,7 +88,7 @@ theoremₛ row_cl_next_l (hZFC : M.Models ZFC) {ω α B R b A T t D V w}
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b) :
     Row_cl_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω α B R D V := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨W, C, S, hW, hs, hk⟩ := hNext
+  haveₛ⟨W, C, S, hW, hs, hk⟩ := hNext
   have hA : Name_d M B A := ⟨W, hs.root, hs.closed⟩
   have hwN := check_name_l M (check_range_l M hZF) h.base hw
   have hn : ∀ a : Term 3, Name_d M B

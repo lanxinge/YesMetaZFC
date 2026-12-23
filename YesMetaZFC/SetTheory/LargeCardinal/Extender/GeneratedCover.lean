@@ -30,15 +30,15 @@ theoremₛ eg_image_name_l (fh : Rd_entry_d f h j) (fn : Fn0_d ζ Y h) (it : Rd_
     (∃ U V, Rd_entry_d U V j ∧ M.mem y V) ∧ Eg_span_d ω X j d ζ y := by
   haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   have fx := map.inject.1.input_mem_of_pairMember fh
-  obtain_dep ⟨U,ux,ran⟩ := src.closed.exists_l k .range fx fx fx
-  obtain_dep ⟨V,_,uv⟩ := map.inject.1.2.2 U ux
+  haveₛ⟨U,ux,ran⟩ := src.closed.exists_l k .range fx fx fx
+  haveₛ⟨V,_,uv⟩ := map.inject.1.2.2 U ux
   have image : Rd_fun_d .range h h h V := by
     transferₛ from ran via map.delta using [fh,fh,fh,uv,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
   have yv := (image y).mpr ⟨i,it⟩
   have target : Fn0_d ζ V h := fn.retarget_l (fun i z iz => (image z).mpr ⟨i,iz⟩)
   have ff : Fn0_d d U f := by
     transferₛ from target via map.delta using [dz,uv,fh,fn0_delta_l] reading fn0_sat_l
-  obtain_dep ⟨n,a,g,⟨nw,inj,gx,D,sp,gg⟩,val⟩ :=
+  haveₛ⟨n,a,g,⟨nw,inj,gx,D,sp,gg⟩,val⟩ :=
     eg_single_names_l Z hw src map dz uv fx ff (fun x xu => (ran x).mp xu) yv
   exact ⟨⟨U,V,uv,yv⟩,n,nw,a,inj,g,gx,⟨D,sp,gg.mono_target_l (src.transitive U ux)⟩,val⟩
 
@@ -48,8 +48,8 @@ theoremₛ eg_cover_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
     Ra_cofinal_d Y j ∧ Eg_hull_d ω X j d ζ Y := by
   haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
   have point y (hy : M.mem y Y) : (∃ U V, Rd_entry_d U V j ∧ M.mem y V) ∧ Eg_span_d ω X j d ζ y := by
-    obtain_dep ⟨h,ht,i,iy⟩ := cover.cover _ hy
-    obtain_dep ⟨f,fh⟩ := hit h ht
+    haveₛ⟨h,ht,i,iy⟩ := cover.cover _ hy
+    haveₛ⟨f,fh⟩ := hit h ht
     exact fillₛ eg_image_name_l via [(cover.row _ ht).2]
   exact ⟨fun y hy => (point y hy).1,fun y => ⟨fun hy => (point y hy).2,
     fun val => val.mem_l Z hw src map dz ty⟩,cy,fun _ _ h => map.inject.1.output_mem_of_pairMember h,

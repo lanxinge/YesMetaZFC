@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.HistoryPool
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.PrefixCheckSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 所有原有限历史共用的实际有限检验表 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -16,11 +17,11 @@ private theoremₛ td_tuple_space_l {ω A} (hw : M.IsOmega ω)
     exact ⟨A,count,fun p => ⟨fun hp => ⟨fun _ => p,rfl,fun _ => hp⟩,fun ⟨v,h,hv⟩ =>
       (show p = v 0 from h).symm ▸ hv 0⟩⟩
   | succ n ih =>
-    obtain_dep ⟨B,cb,read⟩ := ih
+    haveₛ⟨B,cb,read⟩ := ih
     obtainₛ D, pair := ⟪A × B⟫ using I
     refine ⟨D,by balance [ZF.countable_product_l] ,fun p => (pair p).trans ⟨?_,?_⟩⟩
     · rintro ⟨a,ha,b,hb,ab⟩
-      obtain_dep ⟨v,hv,va⟩ := (read b).mp hb
+      haveₛ⟨v,hv,va⟩ := (read b).mp hb
       let w : Fin (n + 2) → M.Domain := Fin.cases a v
       refine ⟨w,⟨b,?_,?_⟩,?_⟩
       · change KPair_d M p a b
@@ -65,21 +66,21 @@ theoremₛ td_finite_tables_l {ω o A C ν} (hw)
     (c : M.CardinalLessOrEqual I C ω) : Td_finite_tables_d Z ω o A C ν := by
   obtain ⟨ζ,cζ⟩ := c
   obtainₛ id, ident := ⟪idₛ(ω)⟫ using I
-  obtain_dep ⟨F,space,τ,fτ⟩ := ZF.fseq_countable_space_l I Z hw ⟨id,ident.1⟩
-  obtain_dep ⟨D,⟨h,inj⟩,words⟩ := td_tuple_space_l Z hw ⟨id,ident.1⟩ 4
+  haveₛ⟨F,space,τ,fτ⟩ := ZF.fseq_countable_space_l I Z hw ⟨id,ident.1⟩
+  haveₛ⟨D,⟨h,inj⟩,words⟩ := td_tuple_space_l Z hw ⟨id,ident.1⟩ 4
   obtainₛ E, es := ⟪k ∈ ω | Td_link_bit_d(ζ, ν, D, h, k)⟫
   refine_pack ⟨ζ,F,τ,D,h,E,cζ,space,fτ,words,inj,fun k hk => ((es k).mp hk).1,?_,?_⟩
   · intro p k pk
     refine (es k).trans ⟨?_,fun q => ⟨by chaseₛ,⟨p,by chaseₛ,pk,q⟩⟩⟩
     intro h
-    obtain_dep ⟨p',_,p'k,q⟩ := h.2
+    haveₛ⟨p',_,p'k,q⟩ := h.2
     balance [inj.2]
   · intro S₀
     obtainₛ N, ns := ⟪k ∈ ω | Td_node_bit_d(ω, o, A, S₀, ζ, ν, τ, D, h, k)⟫
     refine ⟨N,fun k hk => ((ns k).mp hk).1,fun p k pk => (ns k).trans ⟨?_,fun q =>
       ⟨by chaseₛ,⟨p,by chaseₛ,pk,q⟩⟩⟩⟩
     intro h
-    obtain_dep ⟨p',_,p'k,q⟩ := h.2
+    haveₛ⟨p',_,p'k,q⟩ := h.2
     balance [inj.2]
 
 /-- 较长运行的节点检验只依赖含该阶段的有界历史及长度 n+1 的实词。 -/
@@ -98,7 +99,7 @@ theoremₛ td_node_query_iff_l {ω o A S C V F ζ ν τ p u σ i k n h m x x₀ 
       (hg : ∀ f, It_map_d G₀ o i f → It_map_d G₁ o i f) (hb : M.mem i B₁)
       (hd : ∀ l a, M.mem l m → Rd_entry_d l a x₂ → Rd_entry_d l a x₁)
       (h₀ : It_prefix_test_d Z ω o Q₀ G₀ B₀ A S x₁ n u) : It_prefix_test_d Z ω o Q₁ G₁ B₁ A S x₂ n u := by
-    obtain_dep ⟨i',y',m',a,X,R,w,z,k',A',S',f,pair,_,ni,su,ia,mdl,znum,mk,jf,jA,jS,ys,fn,real⟩ := h₀
+    haveₛ⟨i',y',m',a,X,R,w,z,k',A',S',f,pair,_,ni,su,ia,mdl,znum,mk,jf,jA,jS,ys,fn,real⟩ := h₀
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag pair
     have eq := su.eq Z.1 succ
     subst m'
@@ -138,7 +139,7 @@ theoremₛ td_link_query_iff_l {ω C V ζ ν p u w σ i j k l s a b T Q G E}
   have step (Q₀ G₀ Q₁ G₁ : M.Domain) (hq : ∀ c, Rd_entry_d j c Q₀ → Rd_entry_d j c Q₁)
       (hg : ∀ f, It_map_d G₀ i j f → It_map_d G₁ i j f) (link : It_prefix_link_d Z Q₀ G₀ u w) :
       It_prefix_link_d Z Q₁ G₁ u w := by
-    obtain_dep ⟨i',j',a',b',f,t,c,X,R,p,q,ij,edge,at',jc,mdl,truth⟩ := link
+    haveₛ⟨i',j',a',b',f,t,c,X,R,p,q,ij,edge,at',jc,mdl,truth⟩ := link
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M uo p
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M wo q
     exact_pack ⟨i,j,a,b,f,t,c,X,R,uo,wo,ij,hg f edge,at',hq c jc,mdl,truth⟩

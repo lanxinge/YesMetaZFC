@@ -29,12 +29,12 @@ theoremₛ club_mem_l {L D} (club : Oc_club_d δ D) (ld : Rd_entry_d L D j) :
     (ρ κ L) (ρ δ D) (by rowₛ [h.move, ld])
   have un := (sat κ L).mp (eq.mpr ((sat δ D).mpr club.2))
   have hit x (xk : M.mem x κ) : ∃ y, M.mem y κ ∧ M.mem x y ∧ M.mem y D := by
-    obtain_dep ⟨y, yl, xy⟩ := un x xk
-    obtain_dep ⟨z, yz⟩ := m.value_l (m.trans L (m.src_l ld) y yl)
+    haveₛ⟨y, yl, xy⟩ := un x xk
+    haveₛ⟨z, yz⟩ := m.value_l (m.trans L (m.src_l ld) y yl)
     have zd := (m.mem_l Z hw yz ld).mp yl
     have yk := (m.mem_l Z hw yz h.move).mpr (club.1.1 z zd)
     exact ⟨y, yk, xy, (m.unique_l yz (h.fixed y yk)) ▸ zd⟩
-  obtain_dep ⟨y, yk, _, yd⟩ := hit μ h.lower
+  haveₛ⟨y, yk, _, yd⟩ := hit μ h.lower
   exact club.1.2 κ h.upper ⟨⟨y, yk, yd⟩, hit⟩
 
 theoremₛ index_low_l {x y f b} (xy : Rd_entry_d x y j) (fe : Rd_entry_d f e j)
@@ -47,7 +47,7 @@ theoremₛ index_low_l {x y f b} (xy : Rd_entry_d x y j) (fe : Rd_entry_d f e j)
   have m := h.toLr_map_d
   have eq := m.delta_l Z hw φ (by closedₛ) (.existsMem _ (rd_entry0_delta_l ..))
     (ρ κ x f) (ρ δ y e) (by rowₛ [h.move, xy, fe])
-  obtain_dep ⟨i, ik, xi⟩ := (sat κ x f).mp (eq.mpr ((sat δ y e).mpr
+  haveₛ⟨i, ik, xi⟩ := (sat κ x f).mp (eq.mpr ((sat δ y e).mpr
     ⟨b, num.1.output_mem_of_pairMember yb, yb⟩))
   balance [num.1.1.2, m.entry_l, h.fixed]
 
@@ -59,30 +59,30 @@ theoremₛ repeat_cc_l .. (wide : Lr_wide_d ω κ)
   apply Classical.byContradiction
   intro empty
   have m := h.toLr_map_d
-  obtain_dep ⟨_, _, _, _, _, _, _, _, map, _⟩ := m.graph
+  haveₛ⟨_, _, _, _, _, _, _, _, map, _⟩ := m.graph
   have fb := fn.mono_target_l (C := B) fun x xv => h.subLevel x (va x xv)
-  obtain_dep ⟨G, fg, comp⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k fb) map.1.1
+  haveₛ⟨G, fg, comp⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k fb) map.1.1
   have image i y (iy : Rd_entry_d i y G) : M.mem κ y ∧ M.mem y P := by
-    obtain_dep ⟨_, x, ix, xy⟩ := (comp i y).mp iy
+    haveₛ⟨_, x, ix, xy⟩ := (comp i y).mp iy
     have xv := (fn.bound_l ix).2
-    obtain_dep ⟨sub, y', xy', ky⟩ := (u x).mp (vu x xv)
+    haveₛ⟨sub, y', xy', ky⟩ := (u x).mp (vu x xv)
     have law := m.delta_l Z hw (Formula.subset (.newest : Term 2) (.bound 1)) (by closedₛ)
       (.atom ..) envₛ[x, κ] envₛ[y, δ] (by rowₛ [h.move])
     simp only [Formula.satisfies_subset_iff] at law
     exact ⟨m.unique_l xy' xy ▸ ky, (pow y).mpr ⟨law.mp sub, h.target x y (va x xv) xy⟩⟩
   have fp : Fn0_d ω P G := (fn0_of_function_l k fg).retarget_l fun i y iy => (image i y iy).2
-  obtain_dep ⟨g, idx, lift⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k fp) num.1
+  haveₛ⟨g, idx, lift⟩ := ZF.exists_compositionFunction Z I (fn0_function_l k fp) num.1
   have fk : Fn0_d ω κ g := (fn0_of_function_l k idx).retarget_l (by
     intro i b ib
-    obtain_dep ⟨_, y, iy, yb⟩ := (lift i b).mp ib
+    haveₛ⟨_, y, iy, yb⟩ := (lift i b).mp ib
     balance [h.index_low_l] via [(comp i y).mp iy])
-  obtain_dep ⟨γ, gk, bound⟩ := wide g fk
+  haveₛ⟨γ, gk, bound⟩ := wide g fk
   apply rep G fp ⟨γ, gk, ?_⟩
   · refine ⟨fun i y iy => (image i y iy).1, ?_⟩
     rintro ⟨z, zk, common⟩
     apply empty
     refine ⟨z, zk, fun i x ix => ?_⟩
-    obtain_dep ⟨y, xy⟩ := m.value_l (fb.bound_l ix).2
+    haveₛ⟨y, xy⟩ := m.value_l (fb.bound_l ix).2
     balance [m.mem_l, h.fixed]
   · chaseₛ
 

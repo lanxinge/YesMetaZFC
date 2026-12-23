@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.ZFC.Pure.PureNaturalDifferenceStage
 import YesMetaZFC.SetTheory.Ord.OrderType
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原序关系与集合编码序的语义桥
 
@@ -58,7 +59,7 @@ theoremₛ range_correct (hℳ) (function output : Carrier ℳ) :
 theoremₛ value_mem (hℳ) {function source target input}
     (hMap : PureMappingDefinitions.IsMapping ℳ function source target) (hInput : membership ℳ input source) :
     membership ℳ (value hℳ function input) target := by
-  obtain_dep ⟨output,hOutput,hPair⟩ := hMap.2.2 input hInput
+  haveₛ⟨output,hOutput,hPair⟩ := hMap.2.2 input hInput
   exact (hMap.1.2 input output _ hPair (application_member hℳ hMap hInput)) ▸ hOutput
 
 theoremₛ bijection_correct (hℳ function source target) :
@@ -81,7 +82,7 @@ theoremₛ bijection_correct (hℳ function source target) :
   · rintro ⟨⟨hMap,hInject⟩,_,_,hRange⟩
     refine ⟨⟨hMap,fun first second output hFirst hSecond => hInject first second output ⟨hFirst,hSecond⟩⟩,?_⟩
     intro output hOutput
-    obtain_dep ⟨input,hPair⟩ := (range_correct hℳ function output).mp (hRange ▸ hOutput)
+    haveₛ⟨input,hPair⟩ := (range_correct hℳ function output).mp (hRange ▸ hOutput)
     exact ⟨input,(hMap.2.1 input).mpr ⟨output,hPair⟩,hPair⟩
   · rintro ⟨⟨hMap,hInject⟩,hSurject⟩
     refine ⟨⟨hMap,fun first second output h => hInject first second output h.1 h.2⟩,hMap.1,?_,?_⟩
@@ -130,7 +131,7 @@ theoremₛ linear_correct (hℳ relation carrier) :
   · rintro ⟨hRelation,hBound,⟨hIrrefl,hTrans⟩,hCompare⟩
     refine ⟨hRelation,?_,hIrrefl,fun a b c ha hb hc hab hbc => hTrans a b c ⟨ha,hb,hc⟩ ⟨hab,hbc⟩,?_⟩
     · rintro left right ⟨pair,hCode,hPair⟩
-      obtain_dep ⟨a,ha,b,hb,hAB⟩ := (hProduct pair).mp (hBound pair hPair)
+      haveₛ⟨a,ha,b,hb,hAB⟩ := (hProduct pair).mp (hBound pair hPair)
       have hEqual := PureKuratowski.code_injective hCode hAB
       balance [hEqual.1.symm, hEqual.2.symm]
     · intro left right hLeft hRight
@@ -142,7 +143,7 @@ theoremₛ linear_correct (hℳ relation carrier) :
   · rintro ⟨hRelation,hBound,hIrrefl,hTrans,hCompare⟩
     refine ⟨hRelation,?_,⟨hIrrefl,fun a b c h hEdge => hTrans a b c h.1 h.2.1 h.2.2 hEdge.1 hEdge.2⟩,?_⟩
     · intro pair hPair
-      obtain_dep ⟨left,right,hCode⟩ := hRelation pair hPair
+      haveₛ⟨left,right,hCode⟩ := hRelation pair hPair
       haveₛ hB := hBound .. ⟨pair,hCode,hPair⟩
       exact (hProduct pair).mpr ⟨left,hB.1,right,hB.2,hCode⟩
     · intro left right hMem hNo hNe
@@ -172,11 +173,11 @@ theoremₛ epsilon_correct (hℳ carrier left right) :
       membership ℳ left carrier ∧ membership ℳ right carrier ∧ membership ℳ left right := by
   constructor
   · rintro ⟨pair,hCode,hPair⟩
-    obtain_dep ⟨a,b,ha,hb,hAB,hab⟩ := (epsilon_members hℳ carrier pair).mp hPair
+    haveₛ⟨a,b,ha,hb,hAB,hab⟩ := (epsilon_members hℳ carrier pair).mp hPair
     have hEq := PureKuratowski.code_injective hCode hAB
     balance [hEq.1.symm, hEq.2.symm]
   · rintro ⟨hLeft,hRight,hEdge⟩
-    obtain_dep ⟨pair,hCode⟩ := PureKuratowski.exists_code hℳ left right
+    haveₛ⟨pair,hCode⟩ := PureKuratowski.exists_code hℳ left right
     exact ⟨pair,hCode,(epsilon_members hℳ carrier pair).mpr ⟨left,right,hLeft,hRight,hCode,hEdge⟩⟩
 
 theoremₛ epsilon_linear (hℳ) {carrier ordinal : Carrier ℳ}
@@ -228,10 +229,10 @@ theoremₛ extremes_correct (hℳ relation carrier greatest) :
     simp only [hPower,hNonempty]
     constructor
     · intro h subset hSubset hInhabited
-      obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := h subset ⟨hSubset,hInhabited⟩
+      haveₛ⟨candidate,hCandidate,hExtreme⟩ := h subset ⟨hSubset,hInhabited⟩
       exact ⟨candidate,hCandidate,fun input hInput hNe => (edge_correct hℳ _ _ _).mp (hExtreme input hInput hNe)⟩
     · intro h subset hData
-      obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := h subset hData.1 hData.2
+      haveₛ⟨candidate,hCandidate,hExtreme⟩ := h subset hData.1 hData.2
       exact ⟨candidate,hCandidate,fun input hInput hNe => (edge_correct hℳ _ _ _).mpr (hExtreme input hInput hNe)⟩
 
 theoremₛ natural_order_correct (hℳ relation carrier) :
@@ -246,7 +247,7 @@ theoremₛ well_order (hℳ) ..
   classical
   refine ⟨linear_project hℳ hLinear,?_⟩
   intro subset hSubset hNonempty
-  obtain_dep ⟨candidate,hCandidate,hExtreme⟩ := hLeast subset hSubset hNonempty
+  haveₛ⟨candidate,hCandidate,hExtreme⟩ := hLeast subset hSubset hNonempty
   refine ⟨candidate,hCandidate,fun input hInput => ?_⟩
   by_cases hEqual : candidate = input
   · exact Or.inl (hEqual ▸ (fun _ => Iff.rfl))

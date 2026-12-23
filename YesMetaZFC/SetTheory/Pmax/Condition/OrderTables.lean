@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderRows
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在加强模型内恢复完整的过渡图和泛型表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,16 +23,16 @@ private theoremₛ co_tail_support_l {J c E R} (tr : M.TransitiveSet E) (src : S
     ∃ B, M.mem B E ∧ ∀ i p d f X R, Rd_entry_d i p J → KPair_d M p d f → KPair_d M d X R →
       M.mem X B ∧ M.mem f B ∧ Co_tail_row0_d J B i X f := by
   haveₛ close := il_kp_rudimentary_l via []
-  obtain_dep ⟨U,r⟩ := rd_fun_exists_l kp .range J J J
+  haveₛ⟨U,r⟩ := rd_fun_exists_l kp .range J J J
   have uE := close .range J J J jE jE jE U r
-  obtain_dep ⟨V,vE,pairV⟩ := co_pair_bound_l kp close uE
-  obtain_dep ⟨W,wE,pairW⟩ := co_pair_bound_l kp close vE
+  haveₛ⟨V,vE,pairV⟩ := co_pair_bound_l kp close uE
+  haveₛ⟨W,wE,pairW⟩ := co_pair_bound_l kp close vE
   let u : Fin 3 → {x // M.mem x E} := fun i => [⟨U,uE⟩,⟨V,vE⟩,⟨W,wE⟩].get i
-  obtain_dep ⟨B,bE,cover⟩ := co_finite_inside_l tr src k u
+  haveₛ⟨B,bE,cover⟩ := co_finite_inside_l tr src k u
   refine ⟨B,bE,fun i p d f X R ip pf dr => ?_⟩
   have pu := (r p).mpr ⟨i,ip⟩
-  obtain_dep ⟨dv,fv⟩ := pairV p d f pu pf
-  obtain_dep ⟨xw,rw⟩ := pairW d X R dv dr
+  haveₛ⟨dv,fv⟩ := pairV p d f pu pf
+  haveₛ⟨xw,rw⟩ := pairW d X R dv dr
   exact_pack ⟨(cover 2).1 X xw,(cover 1).1 f fv,p,(cover 0).1 p pu,d,(cover 1).1 d dv,
     R,(cover 2).1 R rw,ip,pf,dr⟩
 
@@ -46,19 +47,19 @@ private theoremₛ co_tail_rows_l {ω α T N G l J c E R}
       (∀ i, M.mem i α → ∃ d X R f, Rd_entry_d i d N ∧ Smdl_d I d X R ∧ It_map_d G i l f ∧
         M.mem X B ∧ M.mem f B ∧ Co_tail_row0_d J B i X f) ∧
       ∀ i X f, Co_tail_row0_d J B i X f → ∃ d R, Rd_entry_d i d N ∧ Smdl_d I d X R ∧ It_map_d G i l f := by
-  obtain_dep ⟨B,bE,cover⟩ := co_tail_support_l Z tr src k jE
+  haveₛ⟨B,bE,cover⟩ := co_tail_support_l Z tr src k jE
   refine ⟨B,bE,?_,?_⟩
   · intro i iα
-    obtain_dep ⟨d,X,R,id,sm⟩ := diag.model_l Z iα
+    haveₛ⟨d,X,R,id,sm⟩ := diag.model_l Z iα
     haveₛ il := co_stage_last_l via [Z.1, diag.order]
     obtainₛ f from diag.map_l Z il
-    obtain_dep ⟨p,ip,pf⟩ := (read i d f).mpr ⟨iα,id,hf⟩
+    haveₛ⟨p,ip,pf⟩ := (read i d f).mpr ⟨iα,id,hf⟩
     exact_pack ⟨d,X,R,f,id,sm,hf,cover i p d f X R ip pf sm.1⟩
   · intro i X f h
-    obtain_dep ⟨p,_,d,_,R,_,ip,pf,dr⟩ := h
-    obtain_dep ⟨_,id,hf⟩ := (read i d f).mp ⟨p,ip,pf⟩
-    obtain_dep ⟨Y,S,sm⟩ := diag.models i d id
-    obtain_dep ⟨hy,hs⟩ := kpair_injective_l M sm.1 dr
+    haveₛ⟨p,_,d,_,R,_,ip,pf,dr⟩ := h
+    haveₛ⟨_,id,hf⟩ := (read i d f).mp ⟨p,ip,pf⟩
+    haveₛ⟨Y,S,sm⟩ := diag.models i d id
+    haveₛ⟨hy,hs⟩ := kpair_injective_l M sm.1 dr
     balance via []
 
 private set_predicate Co_edge_read0_d / co_edge_read0_m (α W J B r g) in M using (Extensional M) :=
@@ -82,7 +83,7 @@ theoremₛ co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R}
     (lb : Rd_entry_d l b N) (last : Smdl_d I b W S)
     (tr src k)
     (aE : M.mem α E) (tE : M.mem T E) (wE : M.mem W E) (jE read) : M.mem G E := by
-  obtain_dep ⟨B,bE,rows,decode⟩ := fillₛ co_tail_rows_l via []
+  haveₛ⟨B,bE,rows,decode⟩ := co_tail_rows_l via []
   let φ : Delta0BinarySchema 4 := {
     code := closedₛ set! (g r α W J B) ⟪⌜co_edge_read0_m⌝ₚ(α, W, J, B, r, g)⟫
     delta0 := deltaₛ co_edge_read0_delta_l .. }
@@ -93,8 +94,8 @@ theoremₛ co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R}
   · intro r g rt
     refine (spec r g).trans ⟨?_,?_⟩
     · rintro ⟨i,_,j,_,ij,X,_,Y,_,f,_,h,_,ix,jy,fn,eq⟩
-      obtain_dep ⟨d,U,id,old,if₀⟩ := decode i X f ix
-      obtain_dep ⟨e,V,je,new,jh⟩ := decode j Y h jy
+      haveₛ⟨d,U,id,old,if₀⟩ := decode i X f ix
+      haveₛ⟨e,V,je,new,jh⟩ := decode j Y h jy
       obtain ⟨g₀,rg⟩ := (diag.map_domain r).mp rt
       have edge : It_map_d G i j g₀ := ⟨r,ij,rg⟩
       haveₛ gm := diag.elementary via [edge]
@@ -103,16 +104,16 @@ theoremₛ co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R}
         chaseₛ)
       exact same.symm ▸ rg
     · intro rg
-      obtain_dep ⟨i,j,ij⟩ := diag.order.relation r rt
+      haveₛ⟨i,j,ij⟩ := diag.order.relation r rt
       obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,ij,rt⟩
-      obtain_dep ⟨d,X,U,f,id,old,if₀,xB,fB,ix⟩ := rows i iα
-      obtain_dep ⟨e,Y,V,h,je,new,jh,yB,hB,jy⟩ := rows j jα
+      haveₛ⟨d,X,U,f,id,old,if₀,xB,fB,ix⟩ := rows i iα
+      haveₛ⟨e,Y,V,h,je,new,jh,yB,hB,jy⟩ := rows j jα
       have edge : It_map_d G i j g := ⟨r,ij,rg⟩
       haveₛ gm := diag.elementary via [edge]
       have fac := co_strength_edge_factor_l Z diag edge if₀ jh id je lb old new last
       exact_pack ⟨i,iα,j,jα,ij,X,xB,Y,yB,f,fB,h,hB,ix,jy,fn0_of_function_l kp gm.1.1,fun x _ y _ => fac x y⟩
   · intro r g rt rg
-    obtain_dep ⟨i,j,ij⟩ := diag.order.relation r rt
+    haveₛ⟨i,j,ij⟩ := diag.order.relation r rt
     exact owned i j g ⟨r,ij,rg⟩
 
 private set_predicate Co_filter_values0_d / co_filter_values0_m (W X a r U) in M using (Extensional M) :=
@@ -153,8 +154,8 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
   have lα := hα.predecessor_mem
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩
   have ord := diag.order.ordinal
-  obtain_dep ⟨B,bE,rows,decode⟩ := co_tail_rows_l Z diag hα linear tr src k jE read
-  obtain_dep ⟨F,inc,trace,fixed⟩ := fillₛ co_history_regular_l via []
+  haveₛ⟨B,bE,rows,decode⟩ := co_tail_rows_l Z diag hα linear tr src k jE read
+  haveₛ⟨F,inc,trace,fixed⟩ := co_history_regular_l via []
   have top := (trace l Θ).mpr ⟨lα,j,zj,κΘ⟩
   have θord := inc.1.2 l lα Θ top
   have prep i t (iα : M.mem i α) (si : M.SuccessorOf i t) :
@@ -166,17 +167,17 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
     have il := co_stage_last_l Z.1 diag.order hα linear iα
     have tl : M.mem t l := (diag.order.forward i l il).elim
       (fun eq => eq ▸ ti) (fun lt => (ord.mem lα).transitive i lt t ti)
-    obtain_dep ⟨d,Y,V,r,td,rel,rt,yB,rB,look⟩ := rows t tα
-    obtain_dep ⟨d',Y',V',td',trY,sm⟩ := stage t tα
+    haveₛ⟨d,Y,V,r,td,rel,rt,yB,rB,look⟩ := rows t tα
+    haveₛ⟨d',Y',V',td',trY,sm⟩ := stage t tα
     have eq := diag.model_function.2 t d' d td' td
     subst d'
-    obtain_dep ⟨ey,ev⟩ := smdl_unique_l I sm.1 rel
+    haveₛ⟨ey,ev⟩ := smdl_unique_l I sm.1 rel
     subst Y' V'
-    obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα tα
+    haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα tα
     haveₛ mp := diag.elementary via [root.model.1, sm.1]
     haveₛ mr := diag.elementary via [sm.1, last.1]
     haveₛ mj := diag.elementary via [root.model.1, last.1]
-    obtain_dep ⟨a,K',P',κa,_,pP,row⟩ := root.image_l Z hw trY sm mp
+    haveₛ⟨a,K',P',κa,_,pP,row⟩ := root.image_l Z hw trY sm mp
     have af := (trace t a).mpr ⟨tα,p,zp,κa⟩
     have aΘ := inc.2 t tα l lα tl a Θ af top
     chaseₛ [diag] as aΘr : Rd_entry_d a Θ r
@@ -184,11 +185,11 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
       constructor
       · balance via []
       · intro ta
-        obtain_dep ⟨_,g,y,hg,yx⟩ := (images t x).mp ta
+        haveₛ⟨_,g,y,hg,yx⟩ := (images t x).mp ta
         have yx : Rd_entry_d y x r := (diag.map_unique_l Z hg rt) ▸ yx
         have ya := (mr.member_l I Z hw sm last yx aΘr).mpr xΘ
         chaseₛ
-    obtain_dep ⟨U,iu,sub,seed⟩ := fillₛ co_history_terminal_filter_l via [linear t i iα ti]
+    haveₛ⟨U,iu,sub,seed⟩ := co_history_terminal_filter_l via [linear t i iα ti]
     refine_pack ⟨Y,r,a,U,yB,rB,look,aΘ,cut,iu,
       fun x xu => ((row.power x).mp (sub x xu)).1,fun x xy => ⟨?_,?_⟩⟩
     · intro xu
@@ -201,7 +202,7 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
     code := closedₛ Formula.existsMem .newest (KP.succ0_m (.bound 1) .newest)
     delta0 := deltaₛ .existsMem _ (KP.succ0_delta_l ..) }
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => α⟩
-  obtain_dep ⟨D,dE,sep⟩ := il_delta_separate_l Z src tr k σ ξ (fun i => Fin.elim0 i) aE
+  haveₛ⟨D,dE,sep⟩ := il_delta_separate_l Z src tr k σ ξ (fun i => Fin.elim0 i) aE
   have ds i : M.mem i D ↔ M.mem i α ∧ ∃ t, M.SuccessorOf i t := by
     refine (sep i).trans (and_congr_right fun _ => ?_)
     have sat : σ.toUnarySchema.denote ξ i ↔ ∃ t, M.mem t i ∧ M.SuccessorOf i t := by
@@ -217,19 +218,19 @@ theoremₛ co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R
   have spec i U : φ.toBinarySchema.denote ρ i U ↔ Co_filter_read0_d W Θ A J B i U := readₛ co_filter_read0_sat_l Z.1 ..
   refine co_bounded_table_inside_l Z tr src k dE steps.1 dom φ ρ (by rowₛ) ?_ ?_
   · intro i U iD
-    obtain_dep ⟨iα,t,si⟩ := (ds i).mp iD
-    obtain_dep ⟨Y,r,a,U₀,yB,rB,look,aΘ,cut,iu,actual⟩ := prep i t iα si
+    haveₛ⟨iα,t,si⟩ := (ds i).mp iD
+    haveₛ⟨Y,r,a,U₀,yB,rB,look,aΘ,cut,iu,actual⟩ := prep i t iα si
     refine (spec i U).trans ⟨?_,fun h => (steps.1.2 i U₀ U iu h) ▸
       ⟨t,si.predecessor_mem,si,Y,yB,r,rB,look,a,aΘ,cut,actual⟩⟩
     rintro ⟨t',_,si',Y',_,r',_,look',a',a'Θ,cut',test⟩
     have te := Structure.SuccessorOf.predecessor_eq Z.1
       (ord.mem (ord.transitive i iα t si.predecessor_mem)) si si'
     subst t'
-    obtain_dep ⟨d,V,td,sm,rt⟩ := decode t Y r look
-    obtain_dep ⟨d',V',td',sm',rt'⟩ := decode t Y' r' look'
+    haveₛ⟨d,V,td,sm,rt⟩ := decode t Y r look
+    haveₛ⟨d',V',td',sm',rt'⟩ := decode t Y' r' look'
     have de := diag.model_function.2 t d' d td' td
     subst d'
-    obtain_dep ⟨ey,ev⟩ := smdl_unique_l I sm' sm
+    haveₛ⟨ey,ev⟩ := smdl_unique_l I sm' sm
     subst Y' V'
     have re := diag.map_unique_l Z rt' rt
     subst r'

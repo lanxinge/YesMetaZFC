@@ -22,7 +22,7 @@ theoremₛ Structure.IsHartogsNumber.le_card_l (Z : M.Models ZF) (n : M.IsHartog
 
 theoremₛ Structure.IsLimitCardinal.hartogs_mem_l (Z) (lim : M.IsLimitCardinal I γ)
     (lt) (n) : M.mem δ γ := by
-  obtain_dep ⟨r,rg,cr,mr⟩ := lim.2 μ lt
+  haveₛ⟨r,rg,cr,mr⟩ := lim.2 μ lt
   exact KP.ordinal_mem_transitive_of_subset_l (ZF.modelsKP Z) n.1 cr.1
     (n.le_card_l I Z cr mr) lim.1.1.transitive rg
 
@@ -32,8 +32,8 @@ theoremₛ ZFC.limit_successor_l (C : M.Models ZFC) (hw : M.IsOmega ω)
     ∃ μ δ, M.IsInfiniteCardinal I ω μ ∧ M.IsHartogsNumber I δ μ ∧
       M.mem δ γ ∧ M.mem ω δ ∧ M.IsRegularCardinal I δ ∧ M.mem a δ := by
   let Z := models_zf_l C
-  obtain_dep ⟨μ,mg,inf,am,_⟩ := ZF.common_cardinal_l I Z lim.1.1 wg ag wg
-  obtain_dep ⟨δ,n⟩ := ZF.exists_hartogsNumber Z I μ
+  haveₛ⟨μ,mg,inf,am,_⟩ := ZF.common_cardinal_l I Z lim.1.1 wg ag wg
+  haveₛ⟨δ,n⟩ := ZF.exists_hartogsNumber Z I μ
   exact ⟨μ,δ,inf,n,lim.hartogs_mem_l I Z mg n,(n.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr inf.2,
     hartogs_regular_l I C hw inf n,(n.2 a (lim.1.1.mem ag)).mpr am⟩
 

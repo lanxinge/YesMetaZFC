@@ -83,7 +83,7 @@ theoremₛ dj_hull_recovery_l : ∀ x, M.mem x B → Dj_core_d k ω x := by
     exact ⟨⟨y,V.property.transitive_l Z yv⟩,xy⟩
   intro x xb
   let u : N.Domain := ⟨x,xb⟩
-  obtain_dep ⟨y,xy⟩ := val u
+  haveₛ⟨y,xy⟩ := val u
   let ρ := envₛ[N | w, u]
   let η := envₛ[D | o, y]
   have eq := map.inner_sat_l e im.inj im.full W Z (o := o) hw tv src dst h.ne_l
@@ -93,9 +93,9 @@ theoremₛ dj_hull_recovery_l : ∀ x, M.mem x B → Dj_core_d k ω x := by
     (dj_description_sat_l p ρ .newest (.bound 1)).mp (eq.mpr
       ((dj_description_sat_l l η .newest (.bound 1)).mpr
         (dj_description_l (dj_core_zfc_l C hw) ho (dj_core_internal_l Z hw ho y))))
-  obtain_dep ⟨r,a,lim,basis,ex⟩ := desc
-  obtain_dep ⟨t,rt⟩ := val r
-  obtain_dep ⟨A,aj⟩ := val a
+  haveₛ⟨r,a,lim,basis,ex⟩ := desc
+  haveₛ⟨t,rt⟩ := val r
+  haveₛ⟨A,aj⟩ := val a
   let σ : Env N 3 := ⟨Fin.cases w (Fin.cases r (fun _ => a)),fun _ => w⟩
   let τ : Env D 3 := ⟨Fin.cases o (Fin.cases t (fun _ => A)),fun _ => o⟩
   have eq' := map.inner_sat_l e im.inj im.full W Z (o := o) hw tv src dst h.ne_l
@@ -120,7 +120,7 @@ theoremₛ dj_hull_size_l {x a} {y b}
     (Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l p) p.1 ρ .newest (.bound 1)).mp
       (eq.mpr ((Formula.satisfies_cardinalLessOrEqual_iff J W.1 η .newest (.bound 1)).mpr sm))
   have core := dj_hull_recovery_l C hw tv src dst map refl h
-  obtain_dep ⟨f,fn⟩ := low
+  haveₛ⟨f,fn⟩ := low
   exact ⟨core x u.property,f.val,core f.val f.property,
     KP.kp_injection_image_l p k Subtype.val (fun _ _ h => Subtype.ext h)
       (rt_model_full_l h.trans h.ne_l) fn⟩
@@ -132,9 +132,8 @@ theoremₛ dj_hull_layer_l (A : D.Domain) (Φ : List Lr_formula) :
       (smdl_structure_l J (R := S) m.1.2.1).Models KP ∧ Dj_hull_reflect_d V ∧
       ∀ q ∈ Φ, Lr_reflect_d q.2.val V := by
   have ho := dj_core_omega_l Z hw
-  obtain_dep ⟨θ,H,rank,lim,wt,hh,ah,reflect⟩ :=
-    ZFC.lr_hereditary_l (dj_core_zfc_l C hw) ho (queries ++ Φ) A
-  obtain_dep ⟨b,T,m⟩ := smdl_membership_l J W ⟨A,ah⟩
+  haveₛ⟨θ,H,rank,lim,wt,hh,ah,reflect⟩ := ZFC.lr_hereditary_l (dj_core_zfc_l C hw) ho (queries ++ Φ) A
+  haveₛ⟨b,T,m⟩ := smdl_membership_l J W ⟨A,ah⟩
   exact ⟨H,b,T,m,ah,v_transitive_l J rank,fun _ => ZF.h_subsets_l J W lim hh,
     mh_h_kp_l (dj_core_zfc_l C hw) ho lim wt hh m,fun q hq => reflect q (List.mem_append_left _ hq),
     fun q hq => reflect q (List.mem_append_right _ hq)⟩

@@ -58,7 +58,7 @@ theoremₛ parameters_reject (free sorts : SetContext) (input : Tree)
     have h := ((nodeValue_eq_iff 2 2 [free.length, sorts.length, treeValue input]
       [values 0, values 1 + 1, nodeValue 0 [values 2, values 3]]).mp hHead).2
     simp only [List.cons.injEq, and_true] at h
-    obtain_dep ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := treeValue_node_two h.2.2
+    haveₛ⟨head, tail, rfl, hHeadCode, hTailCode⟩ := treeValue_node_two h.2.2
     cases sorts with
     | nil => exact False.elim (Nat.zero_ne_add_one _ h.2.1)
     | cons sort sorts =>
@@ -90,7 +90,7 @@ theoremₛ envelope_reject (count input) (hBad : SyntaxParameters.decode count i
   have h := ((nodeValue_eq_iff 3 3 [count, treeValue input]
     [values 0, nodeValue 0 [nodeValue (values 1) [] , values 2]]).mp hHead).2
   simp only [List.cons.injEq, and_true] at h
-  obtain_dep ⟨contextTree, termsTree, rfl, hContext, hTermsCode⟩ := treeValue_node_two h.2
+  haveₛ⟨contextTree, termsTree, rfl, hContext, hTermsCode⟩ := treeValue_node_two h.2
   have hContext := treeValue_node_zero hContext
   subst contextTree
   refine ⟨_, List.mem_cons_self, ?_⟩

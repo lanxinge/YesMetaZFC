@@ -23,14 +23,14 @@ theoremₛ ja_cardinal_of_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     ∃ c, Ra_card_d c X ∧ (ξ = c ∨ Ra_number_d c X ξ) := by
   obtainₛ D,read := ⟪c ∈ ξ | Ra_number_d(c,X,ξ)⟫
   by_cases ne : ∃ c, M.mem c D
-  · obtain_dep ⟨c,cd,min⟩ := KP.mem_minimal_exists_d k ne
+  · haveₛ⟨c,cd,min⟩ := KP.mem_minimal_exists_d k ne
     obtain ⟨cx,num⟩ := (read c).mp cd
     have tx := ja_value_trans_l K lx
     have co := tx _ xx _ cx
     refine ⟨c,⟨co,ox.mem cx,?_⟩,.inr num⟩
     rintro i ic ⟨g,gx,gi⟩
-    obtain_dep ⟨f,fx,fi⟩ := num
-    obtain_dep ⟨h,hx,hi⟩ := fillₛ ja_comp_inj_l via [tx _ co _ ic, (co_inj0_iff_l k).mp fi, (co_inj0_iff_l k).mp gi]
+    haveₛ⟨f,fx,fi⟩ := num
+    haveₛ⟨h,hx,hi⟩ := ja_comp_inj_l via [tx _ co _ ic, (co_inj0_iff_l k).mp fi, (co_inj0_iff_l k).mp gi]
     exact min i ((read i).mpr ⟨ox.transitive c cx _ ic,h,hx,(co_inj0_iff_l k).mpr hi⟩) ic
   · exact ⟨ξ,⟨xx,ox,fun i h p => ne ⟨i,(read i).mpr ⟨h,p⟩⟩⟩,.inl rfl⟩
 
@@ -44,8 +44,8 @@ theoremₛ Ra_card_d.below_number_l (lev : Ra_level_d A X) (ox)
   rcases KP.ordinal_trichotomy_l k card.2.1 cc.2.1 with eq | lt | gt
   · exact .inl eq
   · exact .inr lt
-  obtain_dep ⟨_,oa,lx⟩ := lev
-  obtain_dep ⟨h,hx,hi⟩ := ja_restrict_injection_l Z oa lx fx card.1 cc.1
+  haveₛ⟨_,oa,lx⟩ := lev
+  haveₛ⟨h,hx,hi⟩ := ja_restrict_injection_l Z oa lx fx card.1 cc.1
     ((co_inj0_iff_l k).mp inj) (ox.transitive _ gx)
   exact (card.2.2 c gt ⟨h,hx,(co_inj0_iff_l k).mpr hi⟩).elim
 
@@ -69,8 +69,8 @@ include Z oa lx
 
 theoremₛ ja_card_bound_l (xx : M.mem x X) :
     ∃ T ξ c, M.mem T X ∧ M.mem ξ X ∧ Ra_card_bound_d X x T ξ c := by
-  obtain_dep ⟨T,tx,tr,xt⟩ := ja_transitive_enclosure_l Z lx xx
-  obtain_dep ⟨ξ,ux,ht⟩ := ja_ordinal_part_l Z oa lx tx
+  haveₛ⟨T,tx,tr,xt⟩ := ja_transitive_enclosure_l Z lx xx
+  haveₛ⟨ξ,ux,ht⟩ := ja_ordinal_part_l Z oa lx tx
   have ox := KP.ordinal_of_transitive_l k (A := ξ)
     (fun i h v vi => (ht v).mpr ⟨tr i ((ht i).mp h).1 v vi,((ht i).mp h).2.mem vi⟩)
     (fun i h => ((ht i).mp h).2)
@@ -89,19 +89,19 @@ theoremₛ Ra_card_bound_d.image_l (tx : M.TransitiveSet X)
   · transferₛ from h.ordinal via map.delta using [eq,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   · rcases h.number with rfl | ⟨f,fx,inj⟩
     · exact .inl (map.inject.1.1.2 _ _ _ eq ct)
-    obtain_dep ⟨g,gu,fg⟩ := map.inject.1.2.2 f fx
+    haveₛ⟨g,gu,fg⟩ := map.inject.1.2.2 f fx
     refine .inr ⟨g,gu,?_⟩
     transferₛ from inj via map.delta using [eq,ct,fg,co_inj0_delta_l] reading co_inj0_sat_l
 
 theoremₛ Ra_delta_map_d.card_bound_l (hw : M.IsOmega ω) (tu : M.TransitiveSet U)
     (card : Ra_card_d γ U) : ∃ c t, Ra_card_d c X ∧ Rd_entry_d c t j ∧ (γ = t ∨ M.mem γ t) := by
-  obtain_dep ⟨x,y,xy,gy⟩ := co γ card.1
-  obtain_dep ⟨T,ξ,c,tx,xx,h⟩ := ja_card_bound_l Z oa lx (map.inject.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨D,_,td⟩ := map.inject.1.2.2 T tx
-  obtain_dep ⟨η,_,eq⟩ := map.inject.1.2.2 ξ xx
-  obtain_dep ⟨t,_,ct⟩ := map.inject.1.2.2 c h.card.1
+  haveₛ⟨x,y,xy,gy⟩ := co γ card.1
+  haveₛ⟨T,ξ,c,tx,xx,h⟩ := ja_card_bound_l Z oa lx (map.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨D,_,td⟩ := map.inject.1.2.2 T tx
+  haveₛ⟨η,_,eq⟩ := map.inject.1.2.2 ξ xx
+  haveₛ⟨t,_,ct⟩ := map.inject.1.2.2 c h.card.1
   have target := h.image_l Z map co (ja_value_trans_l K lx) xy td eq ct
-  obtain_dep ⟨_,_,_,_,lev,_⟩ := map.passive_l Z hw oa lx tu co ⟨ξ,xx⟩
+  haveₛ⟨_,_,_,_,lev,_⟩ := map.passive_l Z hw oa lx tu co ⟨ξ,xx⟩
   exact ⟨c,t,h.card,ct,target.bound_l Z lev gy card⟩
 
 end YesMetaZFC.SetTheory.InnerModel

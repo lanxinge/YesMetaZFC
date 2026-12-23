@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredMachineLimit
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.TestRun
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 测试壳中高低成对的吸收运行 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -64,9 +65,9 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
         simpa only [η,Fin.cases_succ,Fin.addCases_right] using h
     obtainₛ y from h k
     exact ⟨⟨y,by chaseₛ [test.map.1.1]⟩,hy⟩
-  obtain_dep ⟨b,bs⟩ := Classical.axiomOfChoice images
+  haveₛ⟨b,bs⟩ := Classical.axiomOfChoice images
   let ρ : Env N 11 := ⟨b,fun _ => ⟨ω,hω⟩⟩
-  obtain_dep ⟨q,next,step⟩ := fillₛ old.step_l via []
+  haveₛ⟨q,next,step⟩ := old.step_l via []
   have existsNext : Formula.satisfies η ab_measured_exists_m := by
     apply (Formula.satisfies_exists_iff η _).mpr
     refine ⟨q,(Formula.satisfies_bind (env := η.push q) _ _).mpr ?_⟩
@@ -75,7 +76,7 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
       ((ab_measured_next_sat_l Z (ρ := η.push q)).mpr ⟨next,step⟩)
   have pulled := (test.formula_l Z hw ab_measured_exists_m ab_measured_exists_m_freeClosed
     (by simp [ab_measured_queries_l]) ρ η bs).mpr existsNext
-  obtain_dep ⟨q',next'⟩ := (Formula.satisfies_exists_iff ρ _).mp pulled
+  haveₛ⟨q',next'⟩ := (Formula.satisfies_exists_iff ρ _).mp pulled
   chaseₛ [test.map.1, q'.property] at q'.val as ⟨q,_,qq⟩
   have im (i : Fin 12) : Rd_entry_d ((ρ.push q').bound i).val ((η.push q).bound i) π :=
     Fin.cases qq bs i
@@ -117,18 +118,18 @@ theoremₛ ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W 
     readₛ ab_hull_row_sat_l hZFC ..
   have move i r s : φ.denote ((ρ.push i).push r) s ↔ Ab_hull_step_d hZFC ω E i r s :=
     readₛ ab_hull_step_sat_l hZFC ..
-  obtain_dep ⟨D,F,fn,first,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC A φ ρ hw ho ((row o p).mpr ⟨hp,root⟩) (by
+  haveₛ⟨D,F,fn,first,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC A φ ρ hw ho ((row o p).mpr ⟨hp,root⟩) (by
     intro i j r hi ij old
-    obtain_dep ⟨j',sc,hj⟩ := hw.1.2 i hi
+    haveₛ⟨j',sc,hj⟩ := hw.1.2 i hi
     have eq := sc.eq Z.1 ij
     subst j'
     chaseₛ [enum] at j as ⟨x,hx,jx⟩
-    obtain_dep ⟨hr,a,_,before⟩ := (row i r).mp old
-    obtain_dep ⟨s,hs,next,step⟩ := fillₛ ab_measured_hull_step_l via [((space x).mp hx).1, ((space x).mp hx).2]
+    haveₛ⟨hr,a,_,before⟩ := (row i r).mp old
+    haveₛ⟨s,hs,next,step⟩ := ab_measured_hull_step_l via [((space x).mp hx).1, ((space x).mp hx).2]
     exact ⟨s,(row j s).mpr ⟨hs,x,jx,next⟩,(move i r s).mpr ⟨j,x,ij,jx,step⟩⟩)
   refine_pack ⟨D,F,fn,first,fun i r ir => (row i r).mp (rows i r ir),?_⟩
   intro i j r s x ij ir js jx
-  obtain_dep ⟨j',x',ij',jx',step⟩ := (move i r s).mp (steps i j r s ij ir js)
+  haveₛ⟨j',x',ij',jx',step⟩ := (move i r s).mp (steps i j r s ij ir js)
   have eq := ij'.eq Z.1 ij
   chaseₛ
 
@@ -156,12 +157,12 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
   case value =>
     intro i hi
     chaseₛ [fn] at i as ⟨p,_,ip⟩
-    obtain_dep ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
-    obtain_dep ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
+    haveₛ⟨⟨q,qp⟩,_,_,r,s,ps,_⟩ := rows i p ip
+    haveₛ⟨a,b,_,_,ab,_,_⟩ := pre qp ps
     refine ⟨a, ?_, ⟨p,q,b,ip,qp,ab⟩, ?_⟩
     · chaseₛ
     · intro s' hs
-      obtain_dep ⟨p',q',b,ip',qp',qb⟩ := hs
+      haveₛ⟨p',q',b,ip',qp',qb⟩ := hs
       chaseₛ [fn.1, test.map.1]
   let N := smdl_structure_l I (R := R₀) test.model.1.2.1
   let w : N.Domain := ⟨ω,hω⟩
@@ -171,9 +172,9 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
     (space x).mp (by chaseₛ)
   have row i r x (ir : Rd_entry_d i r H) (ix : Rd_entry_d i x E) :
       Ab_relative_d P ω C.val Y.val S.val i x r := by
-    obtain_dep ⟨hi,p,q,s,ip,qp,pair⟩ := (read i r).mp ir
-    obtain_dep ⟨_,a,ia,t,u,pu,v,vr,_⟩ := rows i p ip
-    obtain_dep ⟨r',s',_,_,rs,rt,_⟩ := pre qp pu
+    haveₛ⟨hi,p,q,s,ip,qp,pair⟩ := (read i r).mp ir
+    haveₛ⟨_,a,ia,t,u,pu,v,vr,_⟩ := rows i p ip
+    haveₛ⟨r',s',_,_,rs,rt,_⟩ := pre qp pu
     have rr : r' = r := (kpair_injective_l M rs pair).1
     subst r'
     have ex := enum.1.2 i a x ia ix
@@ -190,11 +191,11 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
         ((ab_record_sat_l Z η _ _ _ _ _ _ _).mpr ⟨v,vr⟩))
   have move i j r s x (ij : M.SuccessorOf j i) (ir : Rd_entry_d i r H) (js : Rd_entry_d j s H)
       (jx : Rd_entry_d j x E) : Ab_relative_step_d P ω r s x := by
-    obtain_dep ⟨_,p,q,a,ip,qp,pair⟩ := (read i r).mp ir
-    obtain_dep ⟨_,p',q',b,jp',qp',pair'⟩ := (read j s).mp js
-    obtain_dep ⟨t,A,u,B,e,K,_,pp,pp',v,v',_,_,vr,vr',step,_⟩ := fillₛ steps via []
-    obtain_dep ⟨r',_,_,_,rs,rt,_⟩ := pre qp pp
-    obtain_dep ⟨s',_,_,_,st,su,_⟩ := pre qp' pp'
+    haveₛ⟨_,p,q,a,ip,qp,pair⟩ := (read i r).mp ir
+    haveₛ⟨_,p',q',b,jp',qp',pair'⟩ := (read j s).mp js
+    haveₛ⟨t,A,u,B,e,K,_,pp,pp',v,v',_,_,vr,vr',step,_⟩ := steps via []
+    haveₛ⟨r',_,_,_,rs,rt,_⟩ := pre qp pp
+    haveₛ⟨s',_,_,_,st,su,_⟩ := pre qp' pp'
     have er := (kpair_injective_l M rs pair).1
     have es := (kpair_injective_l M st pair').1
     subst r' s'

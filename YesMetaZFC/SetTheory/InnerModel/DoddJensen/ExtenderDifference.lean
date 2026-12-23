@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderSelection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 像内函数重标与区分不同的代表
 -/
@@ -21,14 +22,14 @@ theoremₛ Dj_base_d.distinguish_l {γ ε}
     (cy : M.mem Y Λ) (cv : M.mem V Λ)
     (ran : ∀ y, M.mem y A ↔ ∃ x, Rd_entry_d x y j) (pool : Dj_pool_d Λ κ A G) :
     Dj_distinguish_d G := by
-  obtain_dep ⟨_, _, lx⟩ := s.level
+  haveₛ⟨_, _, lx⟩ := s.level
   have tr := ja_value_trans_l K lx
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x y z) ⟪(x ∈ y ↔ x ∈ z) → y = z⟫
     delta0 := deltaₛ .imp (.iff (.mem ..) (.mem ..)) (.atom ..) }
   intro f g fg gg
   let h : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
-  obtain_dep ⟨r, rg, test⟩ := s.select_l Z ly cy cv ran pool h (by rowₛ)
+  haveₛ⟨r, rg, test⟩ := s.select_l Z ly cy cv ran pool h (by rowₛ)
     pool.1.1 (fun _ p => p) φ (by
     intro i _ a b _ par
     let x := a 0
@@ -51,7 +52,7 @@ theoremₛ Dj_base_d.distinguish_l {γ ε}
     · exact Classical.byContradiction fun no => miss ⟨z, tr y yx z zy, pull z
         fun same => (no (same.mpr zy)).elim⟩)
   refine ⟨r, rg, fun i x y z ix iy iz => ?_⟩
-  obtain_dep ⟨v, row, sat⟩ := test i (((pool.2 f).mp fg).1.bound_l ix).1
+  haveₛ⟨v, row, sat⟩ := test i (((pool.2 f).mp fg).1.bound_l ix).1
   have a : v 1 = x := (fn0_function_l k ((pool.2 f).mp fg).1).1.2 i _ _ (row 1) ix
   have b : v 2 = y := (fn0_function_l k ((pool.2 g).mp gg).1).1.2 i _ _ (row 2) iy
   have c : v 0 = z := (fn0_function_l k ((pool.2 r).mp rg).1).1.2 i _ _ (row 0) iz
@@ -75,16 +76,16 @@ theoremₛ Dj_stock_d.reindex_l {P} {T} (pool : Dj_stock_d κ A G P) (ct : P T) 
   have read i y : φ.denote ρ y i ↔ ∃ x, M.mem x κ ∧ Rd_entry_d i x p ∧ Rd_entry_d x y f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,cg,fn,pick⟩ := pool.select ct φ ρ (by rowₛ [pool.index, inside p px fp, cf]) (by
+  haveₛ⟨g,cg,fn,pick⟩ := pool.select ct φ ρ (by rowₛ [pool.index, inside p px fp, cf]) (by
       intro i ik
-      obtain_dep ⟨x,xk,ix⟩ := fp.2.1 i ik
-      obtain_dep ⟨y,ya,xy⟩ := ff.2.1 x xk
+      haveₛ⟨x,xk,ix⟩ := fp.2.1 i ik
+      haveₛ⟨y,ya,xy⟩ := ff.2.1 x xk
       balance via [])
   have type := fn.retarget_l (C := A) fun i y iy => by
-    obtain_dep ⟨_,_,_,xy⟩ := (read i y).mp (pick i y iy)
+    haveₛ⟨_,_,_,xy⟩ := (read i y).mp (pick i y iy)
     chaseₛ
   refine ⟨g,(pool.read g).mpr ⟨type,cg⟩,type,fun i ik => ?_⟩
-  obtain_dep ⟨y,ya,iy⟩ := type.2.1 i ik
+  haveₛ⟨y,ya,iy⟩ := type.2.1 i ik
   balance via [(read i y).mp (pick i y iy)]
 
 end YesMetaZFC.SetTheory.InnerModel

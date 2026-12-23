@@ -21,7 +21,7 @@ theoremₛ il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
         Rd_entry_d x a G → Rd_entry_d y b G → Rd_entry_d a b S := by
   constructor
   · rintro ⟨F,rank⟩
-    obtain_dep ⟨G,fn,select⟩ := an_witness_l ext sep pair ord zw square (R := F)
+    haveₛ⟨G,fn,select⟩ := an_witness_l ext sep pair ord zw square (R := F)
     have value x a (xD : M.mem x D) (xa : Rd_entry_d x a G) : Rd_entry_d x a F := by
       balance via [rank.1.2]
     refine ⟨G,fn,fun x a xD xa => (rank.1.bound_l (value x a xD xa)).2,?_⟩
@@ -30,7 +30,7 @@ theoremₛ il_rank_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have yb' := value y b yD yb
     balance [rank.2, (rank.1.bound_l xa').2, (rank.1.bound_l yb').2]
   · rintro ⟨G,fn,inside,down⟩
-    obtain_dep ⟨F,ff,sub⟩ := aw_prefix_l ext sep fn dw
+    haveₛ⟨F,ff,sub⟩ := aw_prefix_l ext sep fn dw
     have value x a : Rd_entry_d x a F → Rd_entry_d x a G :=
       fun ⟨p,c,h⟩ => ⟨p,c,sub p h⟩
     refine ⟨F,ff.retarget_l (fun x a h => inside x a (ff.bound_l h).1 (value x a h)),?_⟩

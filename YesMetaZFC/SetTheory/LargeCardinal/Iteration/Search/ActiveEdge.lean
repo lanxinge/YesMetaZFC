@@ -32,13 +32,13 @@ theoremₛ It_active_d.edge_l (owner : Ep_source_d I ω ω K U T) (parent : Ep_s
     (mu : Smem_d I b U T) (mx : Smem_d I c X R) (my : Smem_d I e Y S)
     (ty : M.TransitiveSet Y) (payload : It_payload_d p d L F) (active : It_active_d Z ω b c e j p) :
     Eg_edge_d k ω X Y j d L F := by
-  obtain_dep ⟨loc,agree,ultra⟩ := fillₛ active.read_l via []
+  haveₛ⟨loc,agree,ultra⟩ := active.read_l via []
   have od := (loc.ordinals_l k owner.transitive owner.code).1
   have ⟨_,dx,_,_,pre⟩ := (it_local_mem_l I owner.code).mp loc
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
-  obtain_dep ⟨_,first⟩ := owner.rebase_l dx (od.transitive ω pre.1.2.2.1)
+  haveₛ⟨_,first⟩ := owner.rebase_l dx (od.transitive ω pre.1.2.2.1)
     (sc_ordinal_small_l Z owner.omega owner.transitive mu owner.theory dx od)
-  obtain_dep ⟨_,second⟩ := fillₛ agree.subset_l.alphabet_l via [Z]
+  haveₛ⟨_,second⟩ := agree.subset_l.alphabet_l via [Z]
   exact ultra.edge_l CM second first (fun n D A hn hd sub => (agree n D A hn hd sub).symm) loc mx my
 
 end YesMetaZFC.SetTheory.LargeCardinal

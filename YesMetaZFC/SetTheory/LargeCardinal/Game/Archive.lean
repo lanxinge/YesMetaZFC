@@ -39,7 +39,7 @@ theoremₛ Tg_archive_links_d.extend_l {f f'} {H}
     (levels : ∀ i L, Rd_entry_d i L f.L → Rd_entry_d i L f'.L)
     (rows : M.MemberSubset f.H f'.H) : Tg_archive_links_d I f' H := by
   intro m r s entry code
-  obtain_dep ⟨hi,node,root,active,z,Z,α,r,⟨p,pair,hp⟩,cell⟩ := old m r s entry code
+  haveₛ⟨hi,node,root,active,z,Z,α,r,⟨p,pair,hp⟩,cell⟩ := old m r s entry code
   exact_pack ⟨grow s.i hi,models _ _ node,maps _ _ hi root,levels _ _ active,
     z,Z,α,r,⟨p,pair,rows p hp⟩,cell⟩
 

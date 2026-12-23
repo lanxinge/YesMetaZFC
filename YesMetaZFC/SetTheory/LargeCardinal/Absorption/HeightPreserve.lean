@@ -9,6 +9,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.OldProduct
 import YesMetaZFC.Model.SetTheory.Reflection.ZfcTransfer
 import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Collapse.ProductRealCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 7.23 吸收扩张的背景传递呈示与真实序数
 
@@ -39,8 +40,8 @@ theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.Is
         (∀ a t, Gval_d N (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K) a t → e t = a.val) ∧
         (∃ y, e y = x) ∧ ∀ ξ, E.IsOrdinal ξ → M.IsOrdinal (e ξ) ∧ M.mem (e ξ) r.N := by
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
-  obtain_dep ⟨_,_,_,_,_,_,K,_,_,generic,τ,C,_,_,j,_,_,checks,y,_,fn,read,_⟩ := real
-  obtain_dep ⟨_,O,hbase,top,_⟩ := r.product_data_l hZF hw source native s
+  haveₛ⟨_,_,_,_,_,_,K,_,_,generic,τ,C,_,_,j,_,_,checks,y,_,fn,read,_⟩ := real
+  haveₛ⟨_,O,hbase,top,_⟩ := r.product_data_l hZF hw source native s
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
   have hE : E.Models ZF := by balance [preserves_zf_l]
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -49,12 +50,12 @@ theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.Is
   have kpair_l {q a t} := smem_kpair_l I r.target.1 r.target.2 r.transitive q a t
   -- 积滤子取条件域与 H×K 的实际交集。
   letₛ D := ⟪H × K⟫ using I with product
-  obtain_dep ⟨F,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) (r.w 5).val D
+  haveₛ⟨F,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) (r.w 5).val D
   have accepted (q : N.Domain) : M.mem q.val F ↔ Ag_prod_d hZF r H K q := by
     rw [inter q.val]
     constructor
     · rintro ⟨hq,hD⟩
-      obtain_dep ⟨a,ha,t,ht,pair⟩ := (product q.val).mp hD
+      haveₛ⟨a,ha,t,ht,pair⟩ := (product q.val).mp hD
       have inside := trans_kpair_l r.transitive q.property pair
       exact_pack ⟨mem_l.mp hq,⟨a,inside.1⟩,⟨t,inside.2⟩,kpair_l.mpr pair,ha,ht⟩
     · rintro ⟨hq,a,t,pair,ha,ht⟩
@@ -67,20 +68,20 @@ theoremₛ Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.Is
   have background := bg_extension_l hZF r.target r.transitive r.native O coded
   dsimp only at background
   rw [predicate] at background
-  obtain_dep ⟨Y,e,trans,range,inj,full,fixed,_⟩ := background
+  haveₛ⟨Y,e,trans,range,inj,full,fixed,_⟩ := background
   obtainₛ q from generic.inhabited
   haveₛ base := generic.upward .. hq hbase (top q (generic.proper q hq).1)
   have ground a : Gval_d N (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K) a (j a) := by
-    obtain_dep ⟨t,check,_,_⟩ := zf_check_l N r.native hbase a
+    haveₛ⟨t,check,_,_⟩ := zf_check_l N r.native hbase a
     exact ⟨r.w 8,t,base,check,checks a t check⟩
   have commute a : e (j a) = a.val := fixed a (j a) (ground a)
   have eq : e y = x := read.image_eq_l (ZF.modelsKP hZF) (ZF.modelsKP hE) e inj full nf commute fn rel
-  obtain_dep ⟨k,checked,_,_,ordinals⟩ := check_map_ordinals_l O r.native generic hq
+  haveₛ⟨k,checked,_,_,ordinals⟩ := check_map_ordinals_l O r.native generic hq
   refine_pack ⟨K,F,coded,accepted,hE,Y,e,trans,fun a ha => ?_,range,inj,full,fixed,⟨y,eq⟩,?_⟩
   · have eq : e (j ⟨a,ha⟩) = a := commute ⟨a,ha⟩
     exact eq ▸ range (j ⟨a,ha⟩)
   · intro ξ ordinal
-    obtain_dep ⟨α,hα,eq⟩ := (ordinals ξ).mp ordinal
+    haveₛ⟨α,hα,eq⟩ := (ordinals ξ).mp ordinal
     have old := (gval_check_map_l O r.native generic hq k checked α (k α)).mpr rfl
     have same : e ξ = α.val := (congrArg e eq).symm.trans (fixed α (k α) old)
     exact same.symm ▸ ⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, r.native] ,α.property⟩
@@ -105,7 +106,7 @@ theoremₛ Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : 
     {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
     {r : Ag_branch_d hZF Ω z c X Q G b (fun i => (s.aux_params_l native i).val) f}
     (real : Ag_real_d hZF r H x) (code : Wo_code_d I Ω x β) : M.mem β r.N := by
-  obtain_dep ⟨K,F,_,_,hE,Y,e,_,_,_,inj,full,_,⟨y,ey⟩,ordinals⟩ :=
+  haveₛ⟨K,F,_,_,hE,Y,e,_,_,_,inj,full,_,⟨y,ey⟩,ordinals⟩ :=
     real.background_l hZF hw source native s (fn0_function_l (ZF.modelsKP hZF) code.1.1).1.1
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
@@ -113,7 +114,7 @@ theoremₛ Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : 
   have moved : M.IsOmega (e w) := by balance [image_omega_kp_l, ZF.modelsKP]
   have ew : e w = Ω := moved.eq_l hZF.1 hw
   have code' : Wo_code_d I (e w) (e y) β := ew.symm ▸ ey.symm ▸ code
-  obtain_dep ⟨α,hα,eq,_⟩ := code'.pull_type_l hE hZF e inj full hwE
+  haveₛ⟨α,hα,eq,_⟩ := code'.pull_type_l hE hZF e inj full hwE
   balance [eq]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -163,18 +164,18 @@ theoremₛ ag_height_l {Ω c X R d Y S θ π β} (hΩ : M.IsOmega Ω)
   have moved : M.IsOmega ω.val := by balance [image_omega_kp_l, smem_full_l, (ZF.modelsKP hZF)]
   have eω : ω.val = Ω := moved.eq_l hZF.1 hΩ
   have letters : N.mem ω Z := by
-    obtain_dep ⟨ω₀,_,hw₀,above,_,_,_,_⟩ := woodin
-    obtain_dep rfl := hw₀.eq_l native.1 hw
+    haveₛ⟨ω₀,_,hw₀,above,_,_,_,_⟩ := woodin
+    obtain rfl := hw₀.eq_l native.1 hw
     exact ZF.v_ordinal_mem_l J native rank above
-  obtain_dep ⟨a,_,ha⟩ := hw.1.1
-  obtain_dep ⟨p,s,z,empty,absorb⟩ := ag_absorb_l hZFC hΩ certificate source trans count targetRank target embed
+  haveₛ⟨a,_,ha⟩ := hw.1.1
+  haveₛ⟨p,s,z,empty,absorb⟩ := ag_absorb_l hZFC hΩ certificate source trans count targetRank target embed
     hw woodin rank letters ⟨a,ha⟩ small
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,H,_,_,_,_,_,_,_,sub,_,generic⟩ :=
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,H,_,_,_,_,_,_,_,sub,_,generic⟩ :=
     gn_source_branch_l hZF hΩ (ZFC.dc_l I hZFC hΩ) source trans native count p.Q p.T p.b p.small_order p.small_base
-  obtain_dep ⟨x,code⟩ := wo_code_exists_l hZF hΩ hβ countβ
+  haveₛ⟨x,code⟩ := wo_code_exists_l hZF hΩ hβ countβ
   have fx : Fn0_d Ω ω.val x := eω.symm ▸ code.1.1
-  obtain_dep ⟨f,trace,returned⟩ := absorb H x sub generic fx
-  obtain_dep ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,_,bound,returned,wf,r,σ,factor,commute,countN,smallG,real⟩ := returned
+  haveₛ⟨f,trace,returned⟩ := absorb H x sub generic fx
+  haveₛ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,_,bound,returned,wf,r,σ,factor,commute,countN,smallG,real⟩ := returned
   exact_pack ⟨p,s,z,H,x,f,empty,sub,generic,code,trace,ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,bound,returned,wf,
     r,σ,factor,commute,countN,smallG,real,real.code_height_l hZF hΩ source native s code⟩
 
@@ -235,27 +236,27 @@ theoremₛ ag_height_preserve_l {Ω c X R d Y S θ π β H₀ : M.Domain} (hΩ :
   let native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
   let J := kp_pair_l (ZF.modelsKP native)
   have wd := woodin
-  obtain_dep ⟨ω₀,_,hw₀,above,regular,strong,_,_⟩ := wd
-  obtain_dep rfl := (hw₀.eq_l native.1 hw).symm
+  haveₛ⟨ω₀,_,hw₀,above,regular,strong,_,_⟩ := wd
+  obtain rfl := (hw₀.eq_l native.1 hw).symm
   have limit := regular.isLimitOrdinal
   have hω := ZF.v_ordinal_mem_l J native rank above
   have hμ := ZF.v_ordinal_mem_l J native rank small
   have hP := product.rank_mem_l native hw rank limit hω hμ
     (fun i κ edge => ((v_ordinal_l J rank).mem small).transitive κ (fa.output_mem_of_pairMember edge))
   -- 规范名字的秩界来自实际 Vδ 模型中的统一检查名字库。
-  obtain_dep ⟨c₀,R₀,model,cert⟩ := zc_inaccessible_l (certificate.native_l I hZF hΩ) hw above regular strong rank
+  haveₛ⟨c₀,R₀,model,cert⟩ := zc_inaccessible_l (certificate.native_l I hZF hΩ) hw above regular strong rank
   have hσ := name.rank_mem_l native model rank limit (ZFC.models_zf_l (cert.native_l J native hw)) hω hP product
   have inside a : a ∈ [ω,P,σ] → (smdl_structure_l I (R := R) source.1.2.1).mem a Z
     | .head _ => hω
     | .tail _ (.head _) => hP
     | .tail _ (.tail _ (.head _)) => hσ
-  obtain_dep ⟨κ,V,small,low,bound⟩ := ZF.v_list_bound_l J native rank limit _ inside
+  haveₛ⟨κ,V,small,low,bound⟩ := ZF.v_list_bound_l J native rank limit _ inside
   -- 先选共同低秩界，再用同一次运行吸收高度代码并提升原 H₀。
-  obtain_dep ⟨p,s,z,H,x,f,empty,sub,g,code,trace,ρ,γ,T₁,Q,G,E,b,rk,lower,ordinal,tree,critical,
+  haveₛ⟨p,s,z,H,x,f,empty,sub,g,code,trace,ρ,γ,T₁,Q,G,E,b,rk,lower,ordinal,tree,critical,
       returned,wf,r,η,factor,commute,countN,_,real,height⟩ :=
     ag_height_l hZFC hΩ certificate source trans count targetRank target embed hw woodin rank small hβ countβ
-  obtain_dep ⟨rx,hV,ry,fix,_,point⟩ := r.common_rank_l hZF hΩ source trans native s hw low
-  obtain_dep ⟨e,elem,values,fixed,product',name',fa',generic',same⟩ :=
+  haveₛ⟨rx,hV,ry,fix,_,point⟩ := r.common_rank_l hZF hΩ source trans native s hw low
+  haveₛ⟨e,elem,values,fixed,product',name',fa',generic',same⟩ :=
     r.map.old_product_l hZF hΩ source trans r.target r.transitive native r.native
       rx hV ry fix point hw bound fa product name generic
   exact_pack ⟨κ,V,small,low,bound,p,s,z,H,x,f,empty,sub,g,code,trace,ρ,γ,T₁,Q,G,E,b,rk,lower,ordinal,tree,

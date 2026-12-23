@@ -21,13 +21,13 @@ theoremₛ ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν} (hω : M.IsOmega ω) 
   apply hν.induction (fun v => ∃ n, Ot_tail_d I ω n v)
   · exact letₛ D := ⟪v ∈ ν | ¬ ∃ n, Ot_tail_d(ω, n, v)⟫ using I in ⟨D, hD⟩
   · intro v hv ih
-    obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    haveₛ⟨e, he, heω⟩ := hω.1.1
     have base (hp : (∀ x, ¬ M.mem x v) ∨ M.IsLimitOrdinal v) : ∃ n, Ot_tail_d I ω n v :=
       ⟨e, heω, v, hv, hp, (ZF.ordinalAddition_zero_iff hZF I he).mpr rfl⟩
     rcases hv.classify hZF.1 with empty | ⟨u, _, next⟩ | limit
     · balance [base]
-    · obtain_dep ⟨n, hn, a, ha, ord, sum⟩ := ih u next.predecessor_mem
-      obtain_dep ⟨m, step, hm⟩ := hω.1.2 n hn
+    · haveₛ⟨n, hn, a, ha, ord, sum⟩ := ih u next.predecessor_mem
+      haveₛ⟨m, step, hm⟩ := hω.1.2 n hn
       exact ⟨m, hm, a, ha, ord, (ZF.ordinalAddition_successor_iff hZF I
         (hω.members_areOrdinals (ZF.modelsKP hZF) n hn) step).mpr ⟨u, sum, next⟩⟩
     · balance [base]
@@ -37,14 +37,14 @@ theoremₛ ZF.ot_tail_gap_l (hZF) {ω n ν μ k β} (hω)
     (low : Ot_tail_d I ω n ν) (high : Ot_tail_d I ω n μ) (lt : M.mem ν μ)
     (hk : M.mem k ω) (sum : M.IsOrdinalAddition I β ν k) : M.mem β μ := by
   let kp := ZF.modelsKP hZF
-  obtain_dep ⟨hn, a, ha, za, sa⟩ := low
-  obtain_dep ⟨_, b, hb, zb, sb⟩ := high
+  haveₛ⟨hn, a, ha, za, sa⟩ := low
+  haveₛ⟨_, b, hb, zb, sb⟩ := high
   have on := hω.members_areOrdinals kp n hn
   haveₛ om := ZF.ordinalAddition_isOrdinal via [hb]
   have ab : M.mem a b := by
     rcases KP.ordinal_trichotomy_l kp ha hb with eq | ab | ba
     · subst b
-      obtain_dep ⟨v, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I a on
+      haveₛ⟨v, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I a on
       exact (KP.mem_irrefl_d kp μ ((unique ν sa).trans (unique μ sb).symm ▸ lt)).elim
     · exact ab
     · have ma : M.mem μ a := za.elim (fun h => (h b ba).elim)

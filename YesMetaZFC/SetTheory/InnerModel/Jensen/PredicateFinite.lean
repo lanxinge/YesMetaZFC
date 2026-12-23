@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGrowth
 import YesMetaZFC.SetTheory.CountableChain
 import YesMetaZFC.SetTheory.InnerModel.Recursion.LocalExtend
 import YesMetaZFC.Model.SetTheory.Internal.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 微后继的内部有限迭代与 Jensen 宏后继
 
@@ -41,19 +42,19 @@ private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A
       balance [ra_micro_unique_l] via [ra_micro_exists_l h A U])
   have op : M.IsClassFunctionOnTransfiniteSequences I (ra_finite_op_s.denote ρ) := by
     intro s hs
-    obtain_dep ⟨Y, hy, uniq⟩ := total s hs
+    haveₛ⟨Y, hy, uniq⟩ := total s hs
     exact ⟨Y, (read s Y).mpr hy, fun W hw => uniq W ((read s W).mp hw)⟩
-  obtain_dep ⟨F, hf⟩ := fillₛ ZF.recursiveSequence_exists via [op, hw.isOrdinal h]
+  haveₛ⟨F, hf⟩ := ZF.recursiveSequence_exists via [op, hw.isOrdinal h]
   obtainₛ P, hp := ⟪ranₛ(F)⟫ via hf.1.2
   have fn : M.IsSetFunctionFromTo I F ω P := ⟨hf.1.2.1, hf.1.2.2, fun i hi => by
     obtainₛ x from (hf.1.2.2 i).mp hi
     exact ⟨x, (hp x).mpr ⟨i, hx⟩, hx⟩⟩
   refine ⟨P, F, fn, ?_, ?_⟩
   · intro e he
-    obtain_dep ⟨e', he', heω⟩ := hw.1.1
+    haveₛ⟨e', he', heω⟩ := hw.1.1
     have ee := h.1.eq_of_same_members e' e (fun t => iff_of_false (he' t) (he t)); subst e'
     obtainₛ y from (hf.1.2.2 e).mp heω
-    obtain_dep ⟨s, hs, hop⟩ := hf.2 e heω y hy
+    haveₛ⟨s, hs, hop⟩ := hf.2 e heω y hy
     have h0 : M.IsZeroLengthSequence I s := ⟨e, hf.1.restriction heω hs, he⟩
     rcases (read s y).mp hop with hz | ⟨v, hv, _⟩ | hl
     · exact hz.2 ▸ hy
@@ -61,7 +62,7 @@ private theoremₛ ra_finite_run_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) (A
     · exact (h0.not_limitLength h.1 hl).elim
   · intro i j U V hij hi hj
     have hjω := fn.input_mem_of_pairMember hj
-    obtain_dep ⟨s, hs, hop⟩ := hf.2 j hjω V hj
+    haveₛ⟨s, hs, hop⟩ := hf.2 j hjω V hj
     have prev : M.IsSuccessorLengthSequenceWithLast I s U := ⟨i, (hw.isOrdinal h).mem (by chaseₛ),
       j, hij, hf.1.restriction hjω hs, (hs.2 i U).mpr ⟨hij.predecessor_mem, hi⟩⟩
     rcases (read s V).mp hop with hz | ⟨v, hv, hV⟩ | hl
@@ -80,17 +81,17 @@ private theoremₛ ra_finite_prefix_l (Z) {ω C P F x} (hw)
   · obtainₛ S, hs := ⟪i ∈ ω | i ∈ C ∧ ∃ G ∈ C, Formula.satisfies_isRestriction_iff(G, F, i)⟫ using I
     exact ⟨S, hs⟩
   · intro e he
-    obtain_dep ⟨G, hg, hd⟩ := hc.exists_l h .diff hx hx hx
+    haveₛ⟨G, hg, hd⟩ := hc.exists_l h .diff hx hx hx
     have empty t (ht : M.mem t G) : False := ((hd t).mp ht).2 ((hd t).mp ht).1
     have eq := h.1.eq_of_same_members G e (fun t => iff_of_false (empty t) (he t))
     exact ⟨eq ▸ hg, G, hg, (fun t ht => (empty t ht).elim), fun i y =>
       iff_of_false (fun ⟨t, _, ht⟩ => empty t ht) (fun h => he i h.1)⟩
   · intro i hi ih j hj
-    obtain_dep ⟨G, hGC, hg⟩ := ih.2
+    haveₛ⟨G, hGC, hg⟩ := ih.2
     chaseₛ [hf] at i as ⟨y, _, hiy⟩
     obtainₛ p from I.total i y
     have hpC := hc .opair i y i ih.1 (range i y hiy) ih.1 p (rd_opair_value_l h.1 hp)
-    obtain_dep ⟨H, hHC, hH⟩ := rd_insert_closed_l h hc hGC hpC
+    haveₛ⟨H, hHC, hH⟩ := rd_insert_closed_l h hc hGC hpC
     refine ⟨rd_succ_closed_l h hc ih.1 hj, H, hHC, fun t ht => ?_, fun a b => ?_⟩
     · rcases (hH t).mp ht with hG | rfl
       · balance [hg.1]
@@ -114,8 +115,8 @@ theoremₛ rd_finite_seq_mem_l (Z) {ω C x n f} (hw)
     (hf : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) f n C) : M.mem f C := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨F, hF, fn⟩ := Internal.senv_fill_exists_l I Z hf hx
-  obtain_dep ⟨_, G, hG, res⟩ := ra_finite_prefix_l Z hw cl hx fn
+  haveₛ⟨F, hF, fn⟩ := Internal.senv_fill_exists_l I Z hf hx
+  haveₛ⟨_, G, hG, res⟩ := ra_finite_prefix_l Z hw cl hx fn
     (fun _ _ h => by chaseₛ) n hn
   have eq : G = f := res.1.eq_of_pairMember_iff Z.1 hf.1.1 fun i y => by
     refine (res.2 i y).trans ⟨?_, ?_⟩
@@ -143,7 +144,7 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
   let I := kp_pair_l h
   have spec := ja_step_spec_l K hy
   have ht := ja_step_trans_l K hx hy
-  obtain_dep ⟨P, F, hf, zero, succ⟩ := ra_finite_run_l Z hw A X
+  haveₛ⟨P, F, hf, zero, succ⟩ := ra_finite_run_l Z hw A X
   have inside i U (hi : Rd_entry_d i U F) : M.mem U Y ∧ M.TransitiveSet U := by
     apply hw.induction (fun b => ∀ V, Rd_entry_d b V F → M.mem V Y ∧ M.TransitiveSet V) ?_ ?_ ?_
       i (by chaseₛ) U hi
@@ -172,28 +173,28 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
     · exact ⟨i, U, hi, fun _ h => h, inc j i V U hji hj hi⟩
   have advance {i U : M.Domain} (hi : Rd_entry_d i U F) :
       ∃ j V S, Rd_entry_d j V F ∧ M.SuccessorOf S U ∧ Ra_step_d A S V := by
-    obtain_dep ⟨j, hj, hjω⟩ := hw.1.2 i (by chaseₛ)
+    haveₛ⟨j, hj, hjω⟩ := hw.1.2 i (by chaseₛ)
     chaseₛ [hf] at j as ⟨V, _, hV⟩
     balance via [(ra_micro_iff_l h).mp (succ i j U V hj hi hV)]
   have closed : Ra_closed_d A W := by
     constructor
     · intro k a b c ha hb hc t hv
-      obtain_dep ⟨i, U, hi, ha⟩ := (union a).mp ha
-      obtain_dep ⟨j, V, hj, hb⟩ := (union b).mp hb
-      obtain_dep ⟨l, D, hl, hc⟩ := (union c).mp hc
-      obtain_dep ⟨m, E, hm, hUE, hVE⟩ := merge hi hj
-      obtain_dep ⟨r, T, hR, hET, hDT⟩ := merge hm hl
-      obtain_dep ⟨s, B, S, hs, hS, hB⟩ := advance hR
+      haveₛ⟨i, U, hi, ha⟩ := (union a).mp ha
+      haveₛ⟨j, V, hj, hb⟩ := (union b).mp hb
+      haveₛ⟨l, D, hl, hc⟩ := (union c).mp hc
+      haveₛ⟨m, E, hm, hUE, hVE⟩ := merge hi hj
+      haveₛ⟨r, T, hR, hET, hDT⟩ := merge hm hl
+      haveₛ⟨s, B, S, hs, hS, hB⟩ := advance hR
       have into x (h : M.mem x T) : M.mem x S := (hS x).mpr (Or.inl h)
       exact (union t).mpr ⟨s, B, hs, (hB t).mpr (Or.inr (Or.inl ⟨k, a, b, c,
         into a (hET a (hUE a ha)), into b (hET b (hVE b hb)), into c (hDT c hc), hv⟩))⟩
     · intro a ha b hb
-      obtain_dep ⟨i, U, hi, ha⟩ := (union a).mp ha
-      obtain_dep ⟨j, V, S, hj, hs, hv⟩ := advance hi
+      haveₛ⟨i, U, hi, ha⟩ := (union a).mp ha
+      haveₛ⟨j, V, S, hj, hs, hv⟩ := advance hi
       exact (union b).mpr ⟨j, V, hj, (hv b).mpr (Or.inr (Or.inr ⟨a, (hs a).mpr (Or.inl ha), hb⟩))⟩
-  obtain_dep ⟨e, he, _⟩ := hw.1.1
+  haveₛ⟨e, he, _⟩ := hw.1.1
   have incX : M.MemberSubset X W := fun t ht => (union t).mpr ⟨e, X, zero e he, ht⟩
-  obtain_dep ⟨j, V, S, hj, hs, hv⟩ := advance (zero e he)
+  haveₛ⟨j, V, S, hj, hs, hv⟩ := advance (zero e he)
   have XW : M.mem X W := (union X).mpr ⟨j, V, hj, (hv X).mpr (Or.inl hs.predecessor_mem)⟩
   have localHist := ra_finite_prefix_l Z hw spec.1.1 spec.2.2 hf (fun i U hi => (inside i U hi).1)
   refine ⟨P, F, hf, zero, succ, inside, localHist, fun t => ?_⟩
@@ -204,9 +205,9 @@ theoremₛ ja_step_finite_l (Z) {ω A X Y} (hw)
 theoremₛ ja_natural_mem_l (Z) {A a C t n} (hx : Ja_value_d A a C)
     (ht : M.mem t C) (hn : KP.N0_d n) : M.mem n C := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨ω, hw, nat⟩ := KPi.exists_omega_l K
-  obtain_dep ⟨b, hb, U, hu, V, hv, _⟩ := (ja_value_equation_l K hx t).mp ht
-  obtain_dep ⟨_, _, _, _, _, _, loc, _⟩ := ja_step_finite_l Z hw (ja_value_trans_l K hu) hv
+  haveₛ⟨ω, hw, nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨b, hb, U, hu, V, hv, _⟩ := (ja_value_equation_l K hx t).mp ht
+  haveₛ⟨_, _, _, _, _, _, loc, _⟩ := ja_step_finite_l Z hw (ja_value_trans_l K hu) hv
   exact (ja_value_equation_l K hx n).mpr ⟨b, hb, U, hu, V, hv, (loc n ((nat n).mpr hn)).1⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -19,10 +19,10 @@ theoremₛ co_sft_hchi_l {ω χ K L C X R Y S j A B T U}
     (check : Sft_arrow_d kp ω L C X R Y S j A B T U) :
     M.mem A K ∧ M.mem B K ∧ M.mem T K ∧ M.mem U K := by
   have space {D J} (dK : M.mem D K) (f : Sft_fseq_d ω D J) : M.mem J K := by
-    obtain_dep ⟨V,vK,hV⟩ := ZFC.h_fseq_l CM hw reg wχ layer dK
+    haveₛ⟨V,vK,hV⟩ := ZFC.h_fseq_l CM hw reg wχ layer dK
     have read := (sft_fseq_iff_l Z hw).mp f
     exact (Z.1.eq_of_same_members V J fun x => (hV x).trans (read x).symm) ▸ vK
-  obtain_dep ⟨a,b,_,t,u,_,_⟩ := check
+  haveₛ⟨a,b,_,t,u,_,_⟩ := check
   have aK := space xK a
   have bK := space yK b
   exact ⟨aK,bK,by balance [ZFC.h_relation_l] ,by balance [ZFC.h_relation_l]⟩
@@ -37,11 +37,11 @@ private theoremₛ co_traces_hchi_l {ω χ K X D t R A}
   case total => balance [h.2]
   case bound =>
     intro B C BX p
-    obtain_dep ⟨C',C'A,hC'⟩ := h.2 B BX
+    haveₛ⟨C',C'A,hC'⟩ := h.2 B BX
     balance [unique]
-  obtain_dep ⟨μ,μχ,count⟩ := ZF.hmem_size_l I Z ((layer X).mp xK)
+  haveₛ⟨μ,μχ,count⟩ := ZF.hmem_size_l I Z ((layer X).mp xK)
   have onto C (CA : M.mem C A) : ∃ B, M.mem B X ∧ Rd_entry_d B C f := by
-    obtain_dep ⟨B,BX,trace⟩ := h.1 C CA
+    haveₛ⟨B,BX,trace⟩ := h.1 C CA
     exact ⟨B,BX,(read B C).mpr ⟨BX,trace⟩⟩
   exact ZFC.h_small_closed_l I CM hw reg wχ layer
     (fun C CA => ZF.h_subsets_l I Z reg.isLimitOrdinal layer dK C ((h.1 C CA).elim fun _ v => v.2.1))
@@ -51,13 +51,13 @@ private theoremₛ co_traces_hchi_l {ω χ K X D t R A}
 theoremₛ co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S}
     (hw reg wχ layer cK xK) (bK : M.mem B₀ K) (count : M.CardinalLessOrEqual I X ω)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) : M.mem p K := by
-  obtain_dep ⟨v,_,tuple,sub,_,_,gen,data,_,chart,rename,_,_⟩ := h
+  haveₛ⟨v,_,tuple,sub,_,_,gen,data,_,chart,rename,_,_⟩ := h
   let kl := reg.isLimitOrdinal
   let closed := ZF.h_transitive_l I Z layer
   have graph {D V f} (dK : M.mem D K) (vK : M.mem V K) (fn : Fn0_d D V f) : M.mem f K :=
     ZFC.h_function_l CM hw reg wχ layer dK ((fn0_function_l kp fn).mono_target_l I (closed V vK))
   have dK := ZF.h_subsets_l I Z kl layer xK (v 1) sub
-  obtain_dep ⟨ft,hft₁,hft₂,sets,ul,hul,family,raw,fj,hfj⟩ := data
+  haveₛ⟨ft,hft₁,hft₂,sets,ul,hul,family,raw,fj,hfj⟩ := data
   have m := (rp_model0_iff_l kp).mp raw
   have aK := co_traces_hchi_l CM hw reg wχ layer xK dK sets
   have uK := ZF.h_subsets_l I Z kl layer aK (v 4) (rul0_iff_l.mp ul).admissible
@@ -67,12 +67,12 @@ theoremₛ co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S
     (fun b hb => ZF.h_subsets_l I Z kl layer fK b (fun f hf => m.map.member_family_l I hb hf))
     wχ (Il_rel_data0_d.countable_l Z hw count ⟨ft,hft₁,hft₂,sets,ul,hul,family,raw,fj,hfj⟩)
   have rK := ZFC.h_relation_l CM hw reg wχ layer yK yK (R := v 9) (fun p hp => by
-    obtain_dep ⟨x,y,xy⟩ := m.code.2.2.1 p hp
-    obtain_dep ⟨hx,hy⟩ := m.code.2.2.2 x y ⟨p,xy,hp⟩
+    haveₛ⟨x,y,xy⟩ := m.code.2.2.1 p hp
+    haveₛ⟨hx,hy⟩ := m.code.2.2.2 x y ⟨p,xy,hp⟩
     balance via [])
   have codeK := ZFC.h_kpair_l CM hw reg wχ layer m.code.1 yK rK
-  obtain_dep ⟨jK,kK,tK,u₀K⟩ := fillₛ co_sft_hchi_l via [chart]
-  obtain_dep ⟨j'K,k'K,t'K,u'K⟩ := fillₛ co_sft_hchi_l via [rename]
+  haveₛ⟨jK,kK,tK,u₀K⟩ := co_sft_hchi_l via [chart]
+  haveₛ⟨j'K,k'K,t'K,u'K⟩ := co_sft_hchi_l via [rename]
   refine_balance [co_hchi_tuple_l]
   refine Fin.cases (closed X xK _ gen.1) ?_
   refine Fin.cases dK (Fin.cases (graph dK xK ft) ?_)
@@ -99,13 +99,13 @@ private theoremₛ co_history_arrow_hchi_l {ω χ K S L C α Q G r p}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
     (cK : M.mem C K) (aK : M.mem α K) (qK : M.mem Q K) (gK : M.mem G K)
     (h : Il_history_arrow0_d kp S ω L C α Q G r p) : M.mem p K := by
-  obtain_dep ⟨i,_,j,_,c,_,X,_,R,_,d,_,Y,_,V,_,f,_,J,_,F,_,T,_,U,_,tuple,iα,jα,_,ic,jd,src,dst,rf,test⟩ := h
+  haveₛ⟨i,_,j,_,c,_,X,_,R,_,d,_,Y,_,V,_,f,_,J,_,F,_,T,_,U,_,tuple,iα,jα,_,ic,jd,src,dst,rf,test⟩ := h
   let tr := ZF.h_transitive_l I Z layer
   have c₀ := (rd_entry_transitive_l tr qK ic).2
   have d₀ := (rd_entry_transitive_l tr qK jd).2
-  obtain_dep ⟨xK,rK⟩ := src.1.mem_l M tr c₀
-  obtain_dep ⟨yK,vK⟩ := dst.1.mem_l M tr d₀
-  obtain_dep ⟨jK,fK,tK,uK⟩ := fillₛ co_sft_hchi_l via []
+  haveₛ⟨xK,rK⟩ := src.1.mem_l M tr c₀
+  haveₛ⟨yK,vK⟩ := dst.1.mem_l M tr d₀
+  haveₛ⟨jK,fK,tK,uK⟩ := co_sft_hchi_l via []
   refine_balance [co_hchi_tuple_l]
   refine Fin.cases (tr α aK i iα) (Fin.cases (tr α aK j jα) (Fin.cases c₀ (Fin.cases xK (Fin.cases rK ?_))))
   refine Fin.cases d₀ (Fin.cases yK (Fin.cases vK (Fin.cases ((rd_entry_transitive_l tr gK rf).2) ?_)))
@@ -127,34 +127,34 @@ theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
       Il_history0_d kp S ω L C α T Q G z κ J H D W A U B := by
   let tr := ZF.h_transitive_l I Z layer
   let kl := reg.isLimitOrdinal
-  obtain_dep ⟨U,B,rB,fnB,arrows⟩ := il_history_arrows_collect_l CM hw diag (L := L) codes
-  obtain_dep ⟨D,W,A,S₀,dom,fnA,rA,tr₀,inc,records⟩ := fillₛ il_history_records_collect_l via []
-  obtain_dep ⟨V,tc⟩ := ZF.tc_exists_l I Z U
+  haveₛ⟨U,B,rB,fnB,arrows⟩ := il_history_arrows_collect_l CM hw diag (L := L) codes
+  haveₛ⟨D,W,A,S₀,dom,fnA,rA,tr₀,inc,records⟩ := il_history_records_collect_l via []
+  haveₛ⟨V,tc⟩ := ZF.tc_exists_l I Z U
   have test := arrows V tc.1 (tc.1 U tc.2.1)
   have codeU p (pU : M.mem p U) : M.mem p K := by
-    obtain_dep ⟨r,rp⟩ := (rB p).mp pU
+    haveₛ⟨r,rp⟩ := (rB p).mp pU
     balance [co_history_arrow_hchi_l, (test.2.2 r (fnB.input_mem_of_pairMember rp) p pU rp)]
   have codeW p (pW : M.mem p W) : M.mem p K := by
-    obtain_dep ⟨i,ip⟩ := (rA p).mp pW
-    obtain_dep ⟨k,g,j,d,J',a,X',R',b,Y,T',f,sk,_,_,_,_,ka,ma,ib,_,rec⟩ := records i p ip
+    haveₛ⟨i,ip⟩ := (rA p).mp pW
+    haveₛ⟨k,g,j,d,J',a,X',R',b,Y,T',f,sk,_,_,_,_,ka,ma,ib,_,rec⟩ := records i p ip
     have xK := (ma.1.mem_l M tr ((rd_entry_transitive_l tr qK ka).2)).1
     have yK := (rec.target_l.1.mem_l M tr ((rd_entry_transitive_l tr qK ib).2)).1
     exact fillₛ co_succ_record_hchi_l via
       [count i k a X' R' ((dom i).mp (fnA.input_mem_of_pairMember ip)).1 sk ka ((smdl0_iff_l kp).mp ma)]
   have image {D A F} (dK : M.mem D K) (fn : M.IsSetFunctionFromTo I F D A) (range : M.IsRangeOf I A F)
       (inside : M.MemberSubset A K) : M.mem A K ∧ M.mem F K := by
-    obtain_dep ⟨μ,μχ,small⟩ := ZF.hmem_size_l I Z ((layer D).mp dK)
+    haveₛ⟨μ,μχ,small⟩ := ZF.hmem_size_l I Z ((layer D).mp dK)
     have bound := ZF.ordinal_image_bound_l I Z (reg.isCardinal.1.mem μχ) small fn (fun x xA =>
       ((range x).mp xA).imp fun y yx => ⟨by chaseₛ,yx⟩)
     exact ⟨by balance [ZFC.h_small_closed_l] ,
       by balance [ZFC.h_function_l, fn.mono_target_l]⟩
   have dK := ZF.h_subsets_l I Z kl layer aK D (fun i hi => ((dom i).mp hi).1)
-  obtain_dep ⟨wK,AK⟩ := image dK fnA rA codeW
-  obtain_dep ⟨uK,BK⟩ := image tK fnB rB codeU
+  haveₛ⟨wK,AK⟩ := image dK fnA rA codeW
+  haveₛ⟨uK,BK⟩ := image tK fnB rB codeU
   let v : Fin 5 → M.Domain := fun i => [Q,G,H,W,U].get i
-  obtain_dep ⟨p,code⟩ := rt_tuple_exists_l kp v
+  haveₛ⟨p,code⟩ := rt_tuple_exists_l kp v
   have pK := co_hchi_tuple_l CM hw reg wχ layer code (by rowₛ)
-  obtain_dep ⟨S,μ,tc,μχ,small⟩ := (layer p).mp pK
+  haveₛ⟨S,μ,tc,μχ,small⟩ := (layer p).mp pK
   have sK := (layer S).mpr (ZF.hmem_of_subset_l I Z kl tc.1 (fun _ h => h) μχ small)
   have slots := Rt_tuple_d.members_l (k := 4) (v := v) code tc.1 tc.2.1
   have qS : M.mem Q S := slots 0
@@ -170,7 +170,7 @@ theoremₛ co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J}
   refine_pack ⟨S,D,W,A,U,B,sK,dK,wK,AK,uK,BK,tc.1,qS,gS,hS,?_,fun x _ y _ v _ xy xv => steps.1.2 x y v xy xv,
     ⟨il_history_core0_archive_l Z tc.1 qS gS diag linear,arrows S tc.1 uS⟩,succ,(il_input_limits0_iff_l Z).mpr limits⟩
   intro p pH
-  obtain_dep ⟨x,y,xy⟩ := steps.1.1 p pH
+  haveₛ⟨x,y,xy⟩ := steps.1.1 p pH
   have h := rd_entry_transitive_l tc.1 hS ⟨p,xy,pH⟩
   exact ⟨x,h.1,y,h.2,xy⟩
 

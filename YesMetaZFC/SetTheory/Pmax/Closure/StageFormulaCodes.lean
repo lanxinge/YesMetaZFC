@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.OrdinalRepresentatives
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际工作条件内的完整公式码集合 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,17 +26,17 @@ private theoremₛ cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q}
   let ρ : Env W 6 := ⟨fun i => [ω,B,P,f,j,ν].get i,fun _ => ω⟩
   have read p n : φ.toBinarySchema.denote ρ p n ↔ Cl_indexed_product_d ω B P f j ν p n :=
     readₛ cl_indexed_product_sat_l K.1 ..
-  obtain_dep ⟨h,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := Q) (B := ν) (by
+  haveₛ⟨h,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := Q) (B := ν) (by
     intro p hp
-    obtain_dep ⟨a,aω,b,bB,ab⟩ := (prod p).mp hp
-    obtain_dep ⟨c,cω,bc⟩ := count.1.2.2 b bB
-    obtain_dep ⟨q,ac⟩ := (kp_pair_l K).total a c
+    haveₛ⟨a,aω,b,bB,ab⟩ := (prod p).mp hp
+    haveₛ⟨c,cω,bc⟩ := count.1.2.2 b bB
+    haveₛ⟨q,ac⟩ := (kp_pair_l K).total a c
     have qP := (pair q).mpr ⟨a,sub a aω,c,cω,ac⟩
-    obtain_dep ⟨n,nν,qn⟩ := index.1.2.2 q qP
+    haveₛ⟨n,nν,qn⟩ := index.1.2.2 q qP
     exact ⟨n,nν,(read p n).mpr ⟨a,aω,b,bB,c,cω,q,qP,ab,bc,ac,qn⟩⟩) (by
     intro p _ n m pn pm
-    obtain_dep ⟨a,_,b,_,c,_,q,_,ab,bc,ac,qn⟩ := (read p n).mp pn
-    obtain_dep ⟨a',_,b',_,c',_,q',_,ab',bc',ac',qm⟩ := (read p m).mp pm
+    haveₛ⟨a,_,b,_,c,_,q,_,ab,bc,ac,qn⟩ := (read p n).mp pn
+    haveₛ⟨a',_,b',_,c',_,q',_,ab',bc',ac',qm⟩ := (read p m).mp pm
     obtain ⟨rfl,rfl⟩ := kpair_injective_l W ab ab'
     have ec := count.1.1.2 b c c' bc bc'
     subst c'
@@ -43,8 +44,8 @@ private theoremₛ cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q}
     chaseₛ)
   refine ⟨h,fn0_function_l K fn,?_⟩
   intro p p' n pn p'n
-  obtain_dep ⟨a,_,b,_,c,_,q,_,ab,bc,ac,qn⟩ := (read p n).mp ((edge p n).mp pn).2
-  obtain_dep ⟨a',_,b',_,c',_,q',_,ab',bc',ac',q'n⟩ := (read p' n).mp ((edge p' n).mp p'n).2
+  haveₛ⟨a,_,b,_,c,_,q,_,ab,bc,ac,qn⟩ := (read p n).mp ((edge p n).mp pn).2
+  haveₛ⟨a',_,b',_,c',_,q',_,ab',bc',ac',q'n⟩ := (read p' n).mp ((edge p' n).mp p'n).2
   have eq := index.2 q q' n qn q'n
   subst q'
   obtain ⟨rfl,rfl⟩ := kpair_injective_l W ac ac'
@@ -60,11 +61,11 @@ theoremₛ cl_indexed_space_l (K) {ω κ ν X P D j}
     (wν : W.MemberSubset ω ν) (sub : W.MemberSubset ν κ)
     (power : W.IsPowerSetOf P κ) : ∃ E, W.IsFunctionSpace (kp_pair_l K) E ω X := by
   obtainₛ T, t := ⟪ω ×ₖ X⟫
-  obtain_dep ⟨f,fi⟩ := count
-  obtain_dep ⟨g,gi⟩ := cl_indexed_product_l K pair wν index fi t
+  haveₛ⟨f,fi⟩ := count
+  haveₛ⟨g,gi⟩ := cl_indexed_product_l K pair wν index fi t
   have inj : W.IsSetInjectionFromTo (kp_pair_l K) g T κ :=
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l sub),gi.2⟩
-  obtain_dep ⟨B,b⟩ := co_power_of_index_l K inj power
+  haveₛ⟨B,b⟩ := co_power_of_index_l K inj power
   letₛ E := ⟪f ∈ B | Fn0_d(ω, X, f)⟫ via₀ K
   refine ⟨E,fun f => (hE f).trans ⟨fun h => fn0_function_l K h.2,fun h => ?_⟩⟩
   have fn := fn0_of_function_l K h
@@ -84,17 +85,17 @@ theoremₛ co_scode_circle_l (Z : M.Models ZF) (K)
     {ω κ P} (hw : W.IsOmega ω) (nw : M.IsOmega (e ω))
     (height : W.IsHartogsNumber (kp_pair_l K) κ ω) (power)
     (sep : Sep_schema_d W) : ∃ C, Scode_d (kp_pair_l K) ω C := by
-  obtain_dep ⟨B,j,b,ij⟩ := co_ad_nat_index_l Z K sep e ei full hw nw
+  haveₛ⟨B,j,b,ij⟩ := co_ad_nat_index_l Z K sep e ei full hw nw
   have pair := (oc_grid_read_l K.1 (KP.exists_pair K)).mp b
   letₛ D := ⟪ω ×ₖ (ω ×ₖ B as Q)⟫ with d
-  obtain_dep ⟨f,fi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij ij hQ
-  obtain_dep ⟨g,gi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij fi d
-  obtain_dep ⟨r,rf,read⟩ := fn0_identity_l K ω
+  haveₛ⟨f,fi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij ij hQ
+  haveₛ⟨g,gi⟩ := cl_indexed_product_l K pair (fun _ h => h) ij fi d
+  haveₛ⟨r,rf,read⟩ := fn0_identity_l K ω
   have wκ := (height.2 ω (hw.isOrdinal K)).mpr ⟨r,fn0_function_l K rf,fun i j n h k =>
     ((read i n).mp h).2.trans ((read j n).mp k).2.symm⟩
   have inj : W.IsSetInjectionFromTo (kp_pair_l K) g D κ :=
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l (height.1.transitive ω wκ)),gi.2⟩
-  obtain_dep ⟨U,u⟩ := co_power_of_index_l K inj power
+  haveₛ⟨U,u⟩ := co_power_of_index_l K inj power
   obtainₛ A, a := ⟪U ×ₖ ω⟫
   exact scode_collect_l (kp_pair_l K) K sep hw pair hQ d u a
 

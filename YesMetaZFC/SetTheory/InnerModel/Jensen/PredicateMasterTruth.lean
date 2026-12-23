@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNativeSupport
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMasterCode
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstNameAtoms
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSubstitution
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 主码的层内统一真值式
 
@@ -38,7 +39,7 @@ theoremₛ ra_mc_formula_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l K
   have nn x : KP.N0_d x ↔ M.mem x ω := (nat x).symm.trans (hw'.eq_l Z.1 hw ▸ Iff.rfl)
   -- 外层的七个坐标描述被查询行，内层的十九个坐标核验原生编号和语法。
   let slots (j : Fin 19) : Term 29 := .bound ⟨j.val,by omega⟩
@@ -47,7 +48,7 @@ theoremₛ ra_mc_formula_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
   let arg : Fin 5 → Term 29 := fun j => .bound (([19,28,23,24,22] : List (Fin 29)).get j)
   have dD : D.IsDelta0 := ra_mt_row_delta_l ..
   have cD : D.FreeClosed := by balance [ra_mt_row_m_freeClosed, Eq.refl]
-  obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dD) (pr_base_closed_l D cD) (pr_swt_sigma1_l.bind_l arg)
+  haveₛ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dD) (pr_base_closed_l D cD) (pr_swt_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) pr_swt_m).mpr pr_swt_closed_l)
   refine ⟨rt_exists_m 7 (rt_exists_m 19 ψ),(hψ.rt_exists_l (n := 19)).rt_exists_l (n := 7),
     by balance [Iff.mpr, rt_exists_closed_l],?_⟩
@@ -81,24 +82,24 @@ theoremₛ ra_mc_formula_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
   constructor
   · rintro ⟨a,v,h⟩
     obtain ⟨⟨xρ,kq,kt,nw,fn,ix,tr',fW,roots,rr⟩,sat⟩ := (row a v).mp h
-    obtain_dep ⟨f,num,iw,idx⟩ := ix.read_l Z hw
+    haveₛ⟨f,num,iw,idx⟩ := ix.read_l Z hw
     have hf : Ss1_formula_d I ω (a 4).val (v 10).val (v 11).val (v 12).val :=
       ⟨f, (v 17).val, (v 18).val, (ss1_roots0_read_l tr' fW).mp roots,rr⟩
     have yes := (pr_swt_read_l Z hw oa hY hs amen (ξ a) hf iw).mp sat
     exact ⟨_,_,_,_,kq,kt,xρ,⟨_,(nn _).mp nw,fn0_function_l k fn⟩,_,_,_,_,_,_,iw,idx,num,hf,yes⟩
   · intro h
-    obtain_dep ⟨x,t,j,s,kq,kt,xρ,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,yes⟩ := h
+    haveₛ⟨x,t,j,s,kq,kt,xρ,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,yes⟩ := h
     obtain ⟨xY,tY⟩ := kq.mem_l M tr q.property
     obtain ⟨jY,sY⟩ := kt.mem_l M tr tY
     have aY := rd_sformula_mem_l Z hw cl nt ha.1
     have fY := (ha.1.1.mem_l M tr aY).1
-    obtain_dep ⟨W,wY,tw,fW⟩ := ja_transitive_enclosure_l Z hY fY
-    obtain_dep ⟨U,b,X,θ,P,d,V,θ',P',H,G,c,z',j',u'Y,bY,x'Y,θY,pY,dY,vY,θ'Y,p'Y,hY',gY,cY,zY,_,ix⟩ :=
+    haveₛ⟨W,wY,tw,fW⟩ := ja_transitive_enclosure_l Z hY fY
+    haveₛ⟨U,b,X,θ,P,d,V,θ',P',H,G,c,z',j',u'Y,bY,x'Y,θY,pY,dY,vY,θ'Y,p'Y,hY',gY,cY,zY,_,ix⟩ :=
       ja_ix_exists_l Z hw oa hY nt iw ha.1
-    obtain_dep ⟨_,num',_,idx'⟩ := ix.read_l Z hw
+    haveₛ⟨_,num',_,idx'⟩ := ix.read_l Z hw
     have jj := oc_pair_unique_l I Z (sc_num_unique_l I Z num' num ▸ idx') idx
     subst j'
-    obtain_dep ⟨hf,T,E,roots,re⟩ := ha
+    haveₛ⟨hf,T,E,roots,re⟩ := ha
     let ow := hw.isOrdinal k
     have finite {B} (sub : M.MemberSubset B n) : M.mem B Y :=
       rd_finite_mem_l Z hw cl uY (ZF.finite_subset_l I Z

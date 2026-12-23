@@ -14,15 +14,15 @@ theoremₛ fs_fine_l (hZF : M.Models ZF) {ω X S A x} (hω : M.IsOmega ω)
     (hA : Fs_stationary_d I ω X S A) (hx : M.mem x X) :
     ∃ T, Fs_stationary_d I ω X S T ∧ ∀ a, M.mem a T ↔ M.mem a A ∧ M.mem x a := by
   obtainₛ T, fiber := ⟪a ∈ A | x ∈ a⟫
-  obtain_dep ⟨a, ha, hxa⟩ := (Fs_stationary_d.union_l I hZF hω hA x).mp hx
+  haveₛ⟨a, ha, hxa⟩ := (Fs_stationary_d.union_l I hZF hω hA x).mp hx
   refine ⟨T, ⟨hA.1, fun a ha => hA.2.1 a ((fiber a).mp ha).1,
     ⟨a, (fiber a).mpr ⟨ha, hxa⟩⟩, ?_⟩, fiber⟩
   intro F hF
   letₛ E := ⟪S ⟶ X⟫ using I
   obtainₛ L, hL, constant := ⟪X ↦ F⟫ using I via ((hE F).mpr hF)
-  obtain_dep ⟨G, hG, graph⟩ := fillₛ fs_mux_exists_l via [hA.1]
-  obtain_dep ⟨b, hb, closed⟩ := hA.2.2.2 G hG
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+  haveₛ⟨G, hG, graph⟩ := fs_mux_exists_l via [hA.1]
+  haveₛ⟨b, hb, closed⟩ := hA.2.2.2 G hG
+  haveₛ⟨o, ho, hoω⟩ := hω.1.1
   have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
     ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
       (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩

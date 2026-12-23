@@ -2,6 +2,7 @@ import YesMetaZFC.Tactic.DSL.SetTheory.Ordinal
 import YesMetaZFC.Model.SetTheory.OrderSemantics
 import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.SetTheory.SetConstruction
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 序数的基础定理
 本文件在纸面语义视图上证明序数的基础闭包、包含与比较定理；对象公式定义独立放在
@@ -57,12 +58,11 @@ theoremₛ mem_of_properSubset {ℳ : SetTheory.Structure.{u}} {α β : ℳ.Doma
       ℳ.mem value difference ↔ ℳ.mem value β ∧ ¬ ℳ.mem value α) :
     ℳ.mem α β := by
   classical
-  obtain_dep ⟨difference, hD⟩ := hDifference
+  haveₛ⟨difference, hD⟩ := hDifference
   have hNe : ∃ v, ℳ.mem v difference := Classical.byContradiction fun hE =>
     hProper.2 fun v => ⟨hProper.1 v, fun hv => Classical.byContradiction fun ha =>
       hE ⟨v, (hD v).2 ⟨hv, ha⟩⟩⟩
-  obtain_dep ⟨γ, hγD, hLeast⟩ :=
-    hβ.wellOrder.least difference (fun v hv => (hD v).1 hv |>.1) hNe
+  haveₛ⟨γ, hγD, hLeast⟩ := hβ.wellOrder.least difference (fun v hv => (hD v).1 hv |>.1) hNe
   have ⟨hγβ, hγNotα⟩ := (hD γ).1 hγD
   have hSame : ℳ.SameMembers α γ := fun v => ⟨fun hvα => by
     rcases hβ.wellOrder.linear.compare v (hProper.1 v hvα) γ hγβ with hS | hvγ | hγv
@@ -86,7 +86,7 @@ theoremₛ trichotomy .. {α β}
   classical
   by_cases hSame : ℳ.SameMembers α β
   · exact Or.inl hSame
-  obtain_dep ⟨inter, hI⟩ := hIntersection
+  haveₛ⟨inter, hI⟩ := hIntersection
   have hIα : ℳ.MemberSubset inter α := fun v hv => (hI v).1 hv |>.1
   have hIβ : ℳ.MemberSubset inter β := fun v hv => (hI v).1 hv |>.2
   have hIOrd := of_transitive_subset hα hIα fun m hm v hv =>
@@ -115,7 +115,7 @@ theoremₛ empty_mem_of_nonempty .. (hKP : ℳ.Models SetTheory.KP)
     hSame | hMem | hMem
   · have hEq := hKP.1.eq_of_same_members empty α hSame
     subst α
-    obtain_dep ⟨v, hv⟩ := hNonempty
+    haveₛ⟨v, hv⟩ := hNonempty
     exact (hEmpty v hv).elim
   · exact hMem
   · exact (hEmpty α hMem).elim
@@ -132,12 +132,12 @@ theoremₛ of_union .. (hKP) {union family : ℳ.Domain}
     compare := fun _ _ _ _ => by
       balance [trichotomy, memberOrd, KP.difference_exists_d, KP.intersection_exists_d, hKP.1]
   }, fun subset hSub ⟨pivot, hPiv⟩ => ?_⟩⟩
-  · obtain_dep ⟨k, hk, hmk⟩ := (hUnion m).mp hm
+  · haveₛ⟨k, hk, hmk⟩ := (hUnion m).mp hm
     exact (hUnion v).mpr ⟨k, hk, (hFamily k hk).transitive m hmk v hv⟩
-  · obtain_dep ⟨container, hCF, hPC⟩ := (hUnion pivot).mp (hSub pivot hPiv)
+  · haveₛ⟨container, hCF, hPC⟩ := (hUnion pivot).mp (hSub pivot hPiv)
     have hCO := hFamily container hCF
-    obtain_dep ⟨inter, hI⟩ := KP.intersection_exists_d hKP subset container
-    obtain_dep ⟨cand, hCI, hLeast⟩ := hCO.wellOrder.least inter
+    haveₛ⟨inter, hI⟩ := KP.intersection_exists_d hKP subset container
+    haveₛ⟨cand, hCI, hLeast⟩ := hCO.wellOrder.least inter
       (fun v hv => (hI v).mp hv |>.2) ⟨pivot, (hI pivot).mpr ⟨hPiv, hPC⟩⟩
     have hC := (hI cand).mp hCI
     refine ⟨cand, hC.1, fun v hvSub => ?_⟩
@@ -160,7 +160,7 @@ theoremₛ compare_eq_l {ℳ : SetTheory.Structure.{u}} (h : Extensional ℳ)
 theoremₛ least_eq_l {ℳ} (h) {α A} (hα) (hsub : ℳ.MemberSubset A α)
     (hne : ∃ x, ℳ.mem x A) :
     ∃ β, ℳ.mem β A ∧ ∀ γ, ℳ.mem γ A → β = γ ∨ ℳ.mem β γ := by
-  obtain_dep ⟨β, hβ, hmin⟩ := hα.wellOrder.least A hsub hne
+  haveₛ⟨β, hβ, hmin⟩ := hα.wellOrder.least A hsub hne
   exact ⟨β, hβ, fun γ hγ => (hmin γ hγ).imp_left (h.eq_of_same_members β γ)⟩
 
 end IsOrdinal

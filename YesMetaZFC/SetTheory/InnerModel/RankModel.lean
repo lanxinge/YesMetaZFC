@@ -29,10 +29,10 @@ include cl
 
 private theoremₛ bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : N.Domain) :
     ∃ Y : N.Domain, ∀ x, N.mem x Y ↔ N.mem x X ∧ φ.toUnarySchema.denote ρ x := by
-  obtain_dep ⟨U, tr, inside, _⟩ := rc.reflection_l [] (ρ.push X).bound
+  haveₛ⟨U, tr, inside, _⟩ := rc.reflection_l [] (ρ.push X).bound
   obtainₛ ω, hw := ⟪ωₛ[M]⟫
-  obtain_dep ⟨δ, V, hv, lim, uv, _⟩ := ZF.lr_closed_layer_l I Z hw [] U.val
-  obtain_dep ⟨C, cut⟩ := rc.cut δ V hv
+  haveₛ⟨δ, V, hv, lim, uv, _⟩ := ZF.lr_closed_layer_l I Z hw [] U.val
+  haveₛ⟨C, cut⟩ := rc.cut δ V hv
   have read x : M.mem x C.val ↔ M.mem x V ∧ P x := by
     refine ⟨fun h => ?_, fun ⟨xv, hx⟩ => (cut ⟨x, hx⟩).mpr xv⟩
     exact ⟨(cut ⟨x, rc.sub_trans_l C.property h⟩).mp h, rc.sub_trans_l C.property h⟩
@@ -47,7 +47,7 @@ private theoremₛ bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : 
   have tu : M.TransitiveSet U.val := fun x hx y hy =>
     tr ⟨x, rc.sub_trans_l U.property hx⟩ hx ⟨y, rc.sub_trans_l (rc.sub_trans_l U.property hx) hy⟩ hy
   let η := image_env_l (N := M) Subtype.val ρ
-  obtain_dep ⟨Y, hy, sep⟩ := rd_separation_l k closed tc ((read _).mpr ⟨uv, U.property⟩)
+  haveₛ⟨Y, hy, sep⟩ := rd_separation_l k closed tc ((read _).mpr ⟨uv, U.property⟩)
     tu φ η (fun i => inside i.succ) (X := X.val) (inside 0)
   refine ⟨⟨Y, ((read Y).mp hy).2⟩, fun x => (sep x.val).trans (and_congr_right fun _ => ?_)⟩
   have test := delta0_image_l (M := N) (N := M) Subtype.val rc.inj rc.full φ.delta0 (ρ.push x)
@@ -57,13 +57,13 @@ private theoremₛ bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : 
 
 private theoremₛ separate_l .. (φ : UnarySchema n) (ρ X) :
     ∃ Y : N.Domain, ∀ x, N.mem x Y ↔ N.mem x X ∧ φ.denote ρ x := by
-  obtain_dep ⟨U, tr, inside, close⟩ := rc.reflection_l (lr_queries_l φ.code.erase φ.code.closed) (ρ.push X).bound
+  haveₛ⟨U, tr, inside, close⟩ := rc.reflection_l (lr_queries_l φ.code.erase φ.code.closed) (ρ.push X).bound
   let w : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : Delta0UnarySchema (n+1) := {
     code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (by rowₛ)]
       lr_rel_m φ.code.erase (.bound 1) w
     delta0 := deltaₛ lr_rel_delta_l .. }
-  obtain_dep ⟨Y, cut⟩ := rc.bounded_l cl ψ (ρ.push U) X
+  haveₛ⟨Y, cut⟩ := rc.bounded_l cl ψ (ρ.push U) X
   refine ⟨Y, fun x => (cut x).trans (and_congr_right fun hx => ?_)⟩
   apply Iff.symm
   apply (UnarySchema.denote_iff φ ρ x).trans
@@ -73,11 +73,11 @@ private theoremₛ separate_l .. (φ : UnarySchema n) (ρ X) :
 
 private theoremₛ power_l (X) : ∃ B : N.Domain, N.IsPowerSetOf B X := by
   obtainₛ S, power := ⟪𝒫(X.val)⟫
-  obtain_dep ⟨r, V, rank, sv⟩ := ZF.v_cover_l I Z S
-  obtain_dep ⟨D, cut⟩ := rc.cut r V rank
+  haveₛ⟨r, V, rank, sv⟩ := ZF.v_cover_l I Z S
+  haveₛ⟨D, cut⟩ := rc.cut r V rank
   let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫, delta0 := deltaₛ .atom .. }
   let ρ : Env N 1 := ⟨fun _ => X, fun _ => X⟩
-  obtain_dep ⟨B, sep⟩ := rc.bounded_l cl φ ρ D
+  haveₛ⟨B, sep⟩ := rc.bounded_l cl φ ρ D
   have sat x : φ.toUnarySchema.denote ρ x ↔ N.MemberSubset x X := readₛ Formula.satisfies_subset_iff ..
   refine ⟨B, fun x => (sep x).trans ((and_congr Iff.rfl (sat x)).trans (and_iff_right_of_imp ?_))⟩
   intro sub
@@ -124,15 +124,15 @@ theoremₛ zf_l : N.Models ZF := by
     obtainₛ ω, hw := ⟪ωₛ[M]⟫
     have w := ord _ (hw.isOrdinal k)
     refine ⟨⟨ω, w⟩, ?_, fun x hx => ?_⟩
-    · obtain_dep ⟨o, empty, ow⟩ := hw.1.1
+    · haveₛ⟨o, empty, ow⟩ := hw.1.1
       exact ⟨⟨o, rc.sub_trans_l w ow⟩, fun x => empty x.val, ow⟩
-    · obtain_dep ⟨s, succ, sw⟩ := hw.1.2 x.val hx
+    · haveₛ⟨s, succ, sw⟩ := hw.1.2 x.val hx
       refine ⟨⟨s, rc.sub_trans_l w sw⟩, fun y => (succ y.val).trans (or_congr_right ?_), sw⟩
       exact ⟨fun h v => h v.val, fun h => (same y x).mp h ▸ fun _ => Iff.rfl⟩
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     rintro x ⟨u, ux⟩
-    obtain_dep ⟨y, yx, min⟩ := KP.mem_minimal_exists_d k (set := x.val) ⟨u.val, ux⟩
+    haveₛ⟨y, yx, min⟩ := KP.mem_minimal_exists_d k (set := x.val) ⟨u.val, ux⟩
     exact ⟨⟨y, rc.sub_trans_l x.property yx⟩, yx, fun t ht => min t.val ht⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
@@ -159,7 +159,7 @@ theoremₛ rc_model_choice_l (tr : ∀ {a b}, P a → M.mem b a → P b)
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq ext,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro A hA
-  obtain_dep ⟨C, hc, choose⟩ := choose A.val A.property
+  haveₛ⟨C, hc, choose⟩ := choose A.val A.property
     (fun a ha => by
       obtainₛ x from hA.1 ⟨a, tr A.property ha⟩ ha
       exact ⟨x.val, hx⟩)
@@ -168,7 +168,7 @@ theoremₛ rc_model_choice_l (tr : ∀ {a b}, P a → M.mem b a → P b)
       exact hA.2 ⟨a, tr A.property ha⟩ ha ⟨b, tr A.property hb⟩ hb (fun h => ne (congrArg Subtype.val h))
         ⟨⟨x, tr (tr A.property ha) hx⟩, hx, hy⟩)
   refine ⟨⟨C, hc⟩, fun a ha => ?_⟩
-  obtain_dep ⟨x, hx, unique⟩ := choose a.val ha
+  haveₛ⟨x, hx, unique⟩ := choose a.val ha
   exact ⟨⟨x, tr a.property hx.2⟩, hx, fun y hy => Subtype.ext (unique y.val hy)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

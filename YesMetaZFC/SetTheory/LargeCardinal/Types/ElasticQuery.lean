@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawRankSource
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Types.KappaCode
 import YesMetaZFC.Model.SetTheory.Internal.TupleCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弹性查询的合法名字列
 
@@ -35,19 +36,19 @@ theoremₛ ee_column_l {ω n v d e κ U N} (hω : M.IsOmega ω) (hn : M.mem n ω
   have vo := KP.successor_isOrdinal (ZF.modelsKP hZF) ho hv
   have dord := KP.successor_isOrdinal (ZF.modelsKP hZF) vo hd
   have eo := KP.successor_isOrdinal (ZF.modelsKP hZF) dord he
-  have vω : M.mem v ω := by obtain_dep ⟨v', h, hω⟩ := hω.1.2 n hn; exact Structure.SuccessorOf.eq hZF.1 h hv ▸ hω
-  have dω : M.mem d ω := by obtain_dep ⟨d', h, hω⟩ := hω.1.2 v vω; exact Structure.SuccessorOf.eq hZF.1 h hd ▸ hω
-  have eω : M.mem e ω := by obtain_dep ⟨e', h, hω⟩ := hω.1.2 d dω; exact Structure.SuccessorOf.eq hZF.1 h he ▸ hω
-  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 e eω
-  obtain_dep ⟨kw, hw⟩ := (I).total ω ω
-  obtain_dep ⟨kn, hnn⟩ := (I).total n n
-  obtain_dep ⟨kk, hk⟩ := (I).total κ κ
+  have vω : M.mem v ω := by haveₛ⟨v', h, hω⟩ := hω.1.2 n hn; exact Structure.SuccessorOf.eq hZF.1 h hv ▸ hω
+  have dω : M.mem d ω := by haveₛ⟨d', h, hω⟩ := hω.1.2 v vω; exact Structure.SuccessorOf.eq hZF.1 h hd ▸ hω
+  have eω : M.mem e ω := by haveₛ⟨e', h, hω⟩ := hω.1.2 d dω; exact Structure.SuccessorOf.eq hZF.1 h he ▸ hω
+  haveₛ⟨b, hb, hbω⟩ := hω.1.2 e eω
+  haveₛ⟨kw, hw⟩ := (I).total ω ω
+  haveₛ⟨kn, hnn⟩ := (I).total n n
+  haveₛ⟨kk, hk⟩ := (I).total κ κ
   obtainₛ f, base, graph := ⟪i ∈ n ↦ x ∈ N | x = i⟫ using I
   case bound => exact fun i x hi hx => hx.symm ▸ (names i).mpr (Or.inl hi)
-  obtain_dep ⟨f₁, h₁, old₁, end₁⟩ := fillₛ tt_column_append_l via [(names kw).mpr (Or.inr (Or.inr ⟨ω, hωU, hw⟩))]
-  obtain_dep ⟨f₂, h₂, old₂, end₂⟩ := tt_column_append_l hZF vo hd h₁ ((names kn).mpr (Or.inr (Or.inr ⟨n, hnU, hnn⟩)))
-  obtain_dep ⟨f₃, h₃, old₃, end₃⟩ := tt_column_append_l hZF dord he h₂ ((names n).mpr (Or.inr (Or.inl rfl)))
-  obtain_dep ⟨C, hC, old₄, end₄⟩ := tt_column_append_l hZF eo hb h₃ ((names kk).mpr (Or.inr (Or.inr ⟨κ, hκU, hk⟩)))
+  haveₛ⟨f₁, h₁, old₁, end₁⟩ := tt_column_append_l via [(names kw).mpr (Or.inr (Or.inr ⟨ω, hωU, hw⟩))]
+  haveₛ⟨f₂, h₂, old₂, end₂⟩ := tt_column_append_l hZF vo hd h₁ ((names kn).mpr (Or.inr (Or.inr ⟨n, hnU, hnn⟩)))
+  haveₛ⟨f₃, h₃, old₃, end₃⟩ := tt_column_append_l hZF dord he h₂ ((names n).mpr (Or.inr (Or.inl rfl)))
+  haveₛ⟨C, hC, old₄, end₄⟩ := tt_column_append_l hZF eo hb h₃ ((names kk).mpr (Or.inr (Or.inr ⟨κ, hκU, hk⟩)))
   have ne := (he n).mpr (Or.inl ((hd n).mpr (Or.inl hv.predecessor_mem)))
   have ve := (he v).mpr (Or.inl hd.predecessor_mem)
   refine_pack ⟨b, C, kw, kn, kk, hb, hbω, hC, hw, hnn, hk, ?_, ?_, ?_, ?_, end₄⟩
@@ -148,7 +149,7 @@ theoremₛ Eb_stretch_d.read_l {ω κ K L X R F c d j N S B t D v}
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d I ω κ L F c d j)
     (hB : M.mem B X) (trans : M.TransitiveSet B) (ht : M.mem t B)
     (h : Eb_stretch_d ω κ L K X B F t D v) : Et_stretch_d hZF ω κ L F X R t D v := by
-  obtain_dep ⟨A, _, Q, _, Y, _, e, _, y, _, collapse, value, cut⟩ := h
+  haveₛ⟨A, _, Q, _, Y, _, e, _, y, _, collapse, value, cut⟩ := h
   have image := ((fillₛ collapse.image_l via []).2 t y ht).mp value
   exact_pack ⟨c, d, N, S, j, y, hm, hn, ultra, image, cut⟩
 
@@ -158,14 +159,14 @@ theoremₛ Et_stretch_d.bounded_l {ω κ K L X R F V B t D v}
     (hκ : M.mem κ V) (hB : M.mem B V) (trans ht)
     (h : Et_stretch_d hZF ω κ L F X R t D v) : Eb_stretch_d ω κ L K X B F t D v := by
   have hBX := source.transitive V level.member B hB
-  obtain_dep ⟨c, d, N, S, j, y, hm, hn, ultra, image, cut⟩ := h
+  haveₛ⟨c, d, N, S, j, y, hm, hn, ultra, image, cut⟩ := h
   chaseₛ [(ultra.elementary_l hZF hm.1 hn.1).1] at B as ⟨B', _, hBB⟩
-  obtain_dep ⟨hB', A, Q, e, collapse⟩ := it_ultra_owned_image_l hZF source power family hm hn ultra
+  haveₛ⟨hB', A, Q, e, collapse⟩ := it_ultra_owned_image_l hZF source power family hm hn ultra
     hL hF hl level hκ hB trans hBB
   have value := ((fillₛ collapse.image_l via []).2 t y ht).mpr image
   have owned : M.mem A X ∧ M.mem Q X ∧ M.mem e X ∧ M.mem y X := by
-    obtain_dep ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _, _, _, _, map, _⟩ := collapse
-    obtain_dep ⟨u, _, _, _, _, _, _, _, _, _, _, huy⟩ := value
+    haveₛ⟨_, _, _, _, _, pool, _, _, _, hQ, he, _, _, _, _, map, _⟩ := collapse
+    haveₛ⟨u, _, _, _, _, _, _, _, _, _, _, huy⟩ := value
     exact ⟨pool.carrier, hQ, he, source.transitive B' hB' y (map.function.bound_l huy).2⟩
   balance via [owned]
 
@@ -204,7 +205,7 @@ theoremₛ et_stretch_sat_l {d K₀ R V c c' N S j} (ρ : Env M d) (ω κ L X F 
     (hκ : M.mem (κ.eval ρ) V) (ht : M.mem (t.eval ρ) V) :
     Formula.satisfies ρ (et_stretch_m ω κ L X F t D v) ↔
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-  obtain_dep ⟨H₀, hH₀, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 (L.eval ρ) hL
+  haveₛ⟨H₀, hH₀, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 (L.eval ρ) hL
   let w (a : Term d) := a.weaken.weaken.weaken
   have sk (K H B : M.Domain) : Formula.satisfies (((ρ.push K).push H).push B)
       (fs_space0_m (w ω) (w X) (w κ) Term.newest.weaken.weaken) ↔ K = K₀ := by
@@ -238,9 +239,9 @@ theoremₛ et_stretch_sat_l {d K₀ R V c c' N S j} (ρ : Env M d) (ω κ L X F 
     exact ((core K₀ B).mp matrix).read_l hZF source family hm hn ultra hB trans htB
   · intro stretch
     have htX := source.transitive V level.member (t.eval ρ) ht
-    obtain_dep ⟨P, hP, pair⟩ := (source.algebra_l (ZF.modelsKP hZF)).pair (t.eval ρ) (t.eval ρ) htX htX
+    haveₛ⟨P, hP, pair⟩ := (source.algebra_l (ZF.modelsKP hZF)).pair (t.eval ρ) (t.eval ρ) htX htX
     haveₛ hPV := level.hierarchy.pair_mem_l via [hZF, source.transitive, level.member]
-    obtain_dep ⟨B, hB, trans, sub⟩ := sc_rank_cover_l source.transitive level.member level.hierarchy P hPV
+    haveₛ⟨B, hB, trans, sub⟩ := sc_rank_cover_l source.transitive level.member level.hierarchy P hPV
     have htB := sub (t.eval ρ) ((pair (t.eval ρ)).mpr (Or.inl rfl))
     exact_pack ⟨K₀, source.finite.mem_l, H₀, hH₀, B, source.transitive V level.member B hB,
       rfl, rfl, trans, htB, by balance [Iff.mpr, core, stretch.bounded_l]⟩
@@ -268,12 +269,12 @@ theoremₛ et_stretch_closed_l {d K R V} (ρ : Env M d) (ω κ L X F t D v : Ter
     (hκ : M.mem (κ.eval ρ) V) (ht : M.mem (t.eval ρ) V) :
     Formula.satisfies ρ (et_stretch_m ω κ L X F t D v) ↔
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-  obtain_dep ⟨c, hm⟩ := source.code
-  obtain_dep ⟨c', j, ultra, next⟩ := it_ultra_exists_l hZF hm
+  haveₛ⟨c, hm⟩ := source.code
+  haveₛ⟨c', j, ultra, next⟩ := it_ultra_exists_l hZF hm
     (loc.closed_limit_l hZFC source source closed (fun _ _ _ _ _ _ => Iff.rfl))
-  obtain_dep ⟨N, S, _, hn, _⟩ := next.mem_l hZF (ultra.target_mem_l hZF)
+  haveₛ⟨N, S, _, hn, _⟩ := next.mem_l hZF (ultra.target_mem_l hZF)
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-  obtain_dep ⟨_, _, hL, hF, _⟩ := loc
+  haveₛ⟨_, _, hL, hF, _⟩ := loc
   balance [et_stretch_sat_l]
 
 variable {T : M.Domain} (hT : M.TransitiveSet T) (nt : Nonempty {x // M.mem x T})
@@ -330,13 +331,13 @@ theoremₛ et_quality_sat_l {d δ K R n B U Q} (ρ : Env M d) (ω κ L X F t D v
       Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (L.eval ρ) ∧
       Ex_strength_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) ∧
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-  obtain_dep ⟨c, model⟩ := source.code
+  haveₛ⟨c, model⟩ := source.code
   have read (loc : It_local_d I (ω.eval ρ) (X.eval ρ) R (κ.eval ρ) (L.eval ρ) (F.eval ρ))
       (inacc : Sc_inaccessible_d (ω.eval ρ) (X.eval ρ) (L.eval ρ)) :
       Formula.satisfies ρ (et_stretch_m ω κ L X F t D v) ↔
         Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-    obtain_dep ⟨above, regular, strong⟩ := fillₛ sc_v_inaccessible_up_l via [hX]
-    have hLX : M.mem (L.eval ρ) (X.eval ρ) := by obtain_dep ⟨_, _, h, _, _⟩ := loc; exact h
+    haveₛ⟨above, regular, strong⟩ := sc_v_inaccessible_up_l via [hX]
+    have hLX : M.mem (L.eval ρ) (X.eval ρ) := by haveₛ⟨_, _, h, _, _⟩ := loc; exact h
     have hLδ := ZF.v_ordinal_height_l hZF hX regular.isCardinal.1 hLX
     obtainₛ V from ZF.v_exists_l I hZF regular.isCardinal.1
     have hUV := tt_constants_rank_l hZF hV regular.isLimitOrdinal hκL hB constants
@@ -463,7 +464,7 @@ private theoremₛ ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀
     exact_pack ⟨L.val, F.val, B.val, U.val, D.val, v.val, hl, hk, ht, rank, constants, pool,
       by balance [Iff.mp, types] , (quality L F B U D v hk).mp he⟩
   · rintro ⟨L, F, B, U, D, v, hl, hk, ht, hb, hc, hp, hv, loc, inacc, strength, stretch⟩
-    have hf : M.mem F Z.val := by obtain_dep ⟨_, _, _, hf, _⟩ := loc; exact hf
+    have hf : M.mem F Z.val := by haveₛ⟨_, _, _, hf, _⟩ := loc; exact hf
     haveₛ hB := ZF.v_mem_l via [hZF]
     have hU := tt_constants_rank_l hZF hZ hδ hτδ hb hc
     haveₛ hD := hp.rank_mem_l via [ZF.v_ordinal_mem_l I hZF hZ hωδ]
@@ -555,8 +556,8 @@ private theoremₛ ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s
       fun _ => h⟩ : Env N₀ 4) h ↔ Ee_realized_d hZF ω κ.val δ.val n.val s c X R := by
   let ρ := (⟨Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ⟨ω, hωY⟩))), fun _ => h⟩ : Env N₀ 4).push h
   have trans := v_transitive_l I hY
-  obtain_dep ⟨B, U, hb, hu, constants⟩ := tt_constants_exists_l hZF hX hδ hκδ
-  obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n.val U
+  haveₛ⟨B, U, hb, hu, constants⟩ := tt_constants_exists_l hZF hX hδ hκδ
+  haveₛ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n.val U
   haveₛ hD := pool.rank_mem_l via [source.omega_mem]
   have types (Z t : (N₀).Domain) : Formula.satisfies ((ρ.push Z).push t)
       (tf_kappa_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest) ↔
@@ -640,7 +641,7 @@ private theoremₛ st_ee_slots_l {ω w v d e b n} (hω : M.IsOmega ω) (hb : M.m
       M.PairMember Q w ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f →
         (Satisfies_d Q ω c' a f ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c Z S) := by
   let φ := set! (x y z u v) ⟪⌜ee_realized_m⌝ₚ(v, y, z, u, x)⟫
-  obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
+  haveₛ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (ee_realized_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl)
     (Fin.cases e (Fin.cases d (Fin.cases v (fun _ => w)))) (Fin.cases he (Fin.cases hd (Fin.cases hv (fun _ => hw))))
   refine_pack ⟨a, m, G, u, form, fun hZFC ν μ X Y Z c R c' R' κ δ K S s f hV hW hs hZ hδ hωδ hκδ
@@ -664,7 +665,7 @@ private theoremₛ st_ee_slots_l {ω w v d e b n} (hω : M.IsOmega ω) (hb : M.m
   · rintro ⟨h, hh, same, truth⟩
     balance [Iff.mp, atom, graph, h.val]
   · intro truth
-    obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K₀ hZF sfn
+    haveₛ⟨h, hh, same⟩ := fn_recode_l Q K₀ hZF sfn
     haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
@@ -681,15 +682,15 @@ theoremₛ st_ee_build_l .. (hω hn) :
       (∀ i x, M.mem i n → (M.PairMember Q i x s ↔ M.PairMember Q i x f)) →
       M.PairMember Q n ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f →
         (Satisfies_d Q ω c' a f ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c Z S) := by
-  obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 n hn
-  obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 v hvω
-  obtain_dep ⟨e, he, heω⟩ := hω.1.2 d hdω
-  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 e heω
+  haveₛ⟨v, hv, hvω⟩ := hω.1.2 n hn
+  haveₛ⟨d, hd, hdω⟩ := hω.1.2 v hvω
+  haveₛ⟨e, he, heω⟩ := hω.1.2 d hdω
+  haveₛ⟨b, hb, hbω⟩ := hω.1.2 e heω
   have de := (hω.members_areOrdinals (ZF.modelsKP hZF) e heω).transitive d he.predecessor_mem
   have vd := (hω.members_areOrdinals (ZF.modelsKP hZF) d hdω).transitive v hd.predecessor_mem
   have eb := (hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive e hb.predecessor_mem
   have nb := eb n (de n (vd n hv.predecessor_mem))
-  obtain_dep ⟨a, m, G, u, form, read⟩ := st_ee_slots_l hZF hω hbω nb (eb v (de v hd.predecessor_mem))
+  haveₛ⟨a, m, G, u, form, read⟩ := st_ee_slots_l hZF hω hbω nb (eb v (de v hd.predecessor_mem))
     (eb d he.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
   balance via []
 
@@ -716,10 +717,10 @@ structure Ee_stretch_program_d (ω n v d e z : M.Domain) : Prop where
 include hZF in
 theoremₛ ee_stretch_program_l .. (hω hn) :
     ∃ v d e z, Ee_stretch_program_d ω n v d e z := by
-  obtain_dep ⟨v, d, e, a, m, G, u, hv, hd, he, form, compile⟩ := st_ee_build_l hZF hω hn
-  obtain_dep ⟨z, code⟩ := sc_num_exists_l Q hZF hω form
+  haveₛ⟨v, d, e, a, m, G, u, hv, hd, he, form, compile⟩ := st_ee_build_l hZF hω hn
+  haveₛ⟨z, code⟩ := sc_num_exists_l Q hZF hω form
   have finite {a b} (ha : M.mem a ω) (succ : M.SuccessorOf b a) : M.mem b ω := by
-    obtain_dep ⟨b', hb', hbω⟩ := hω.1.2 a ha
+    haveₛ⟨b', hb', hbω⟩ := hω.1.2 a ha
     exact Structure.SuccessorOf.eq hZF.1 hb' succ ▸ hbω
   exact_pack ⟨v, d, e, z, hn, finite hn hv, finite (finite hn hv) hd, finite (finite (finite hn hv) hd) he,
     sc_num_natural_l Q hZF hω code, hv, hd, he,
@@ -748,16 +749,16 @@ theoremₛ Ee_stretch_program_d.query_l {ω κ n U D v d e z p} (hω : M.IsOmega
       M.mem ω δ → M.mem κ δ → Ep_source_d I ω κ K X S → Smem_d I c A R → Smem_d I c' Y R' →
       Tt_realized_d I ω c' Y R' n s δ U D t → Fn0_d n A s → M.mem δ A →
         (M.mem p t ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c X S) := by
-  obtain_dep ⟨C, kw, kn, kk, pair, hw, hnn, hk, old, cw, cn, cd, ck⟩ := code
-  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
-  obtain_dep ⟨z', _, C', hC', pair'⟩ := (prod p).mp hpD
-  obtain_dep ⟨eqz, eqC⟩ := kpair_injective_l M pair' pair
+  haveₛ⟨C, kw, kn, kk, pair, hw, hnn, hk, old, cw, cn, cd, ck⟩ := code
+  haveₛ⟨N, E, names, seq, prod⟩ := pool
+  haveₛ⟨z', _, C', hC', pair'⟩ := (prod p).mp hpD
+  haveₛ⟨eqz, eqC⟩ := kpair_injective_l M pair' pair
   subst z' C'
-  obtain_dep ⟨b, hbω, cf⟩ := (seq C).mp hC'
+  haveₛ⟨b, hbω, cf⟩ := (seq C).mp hC'
   intro hZFC ν μ A Y X c R c' R' δ K S s t hA hY succ hX hδ hωδ hκδ source lower upper type tuple point
-  obtain_dep ⟨r, assign, fr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n program.finite)
+  haveₛ⟨r, assign, fr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n program.finite)
     type.tuple type.point type.constants names (fn0_of_function_l (ZF.modelsKP hZF) cf)
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr) type.point
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr) type.point
   have value i q x (hc : Rd_entry_d i q C) (val : Tn_value_d n s δ q x) : Rd_entry_d i x f :=
     (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) b hbω i (by chaseₛ),
       Or.inl ⟨by chaseₛ, (assign.2 i x).mpr ⟨q, hc, val⟩⟩⟩
@@ -783,12 +784,12 @@ theoremₛ ee_query_build_l {ω κ n B U D} (hω) (hn : M.mem n ω)
       M.mem ω δ → M.mem κ δ → Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X S → Smem_d I c A R → Smem_d I c' Y R' →
       Tt_realized_d I ω c' Y R' n s δ U D t → Fn0_d n A s → M.mem δ A →
         (M.mem p t ↔ Ee_realized_d (ZFC.models_zf_l hZFC) ω κ δ n s c X S) := by
-  obtain_dep ⟨v, d, e, z, program⟩ := ee_stretch_program_l hZF hω hn
-  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
+  haveₛ⟨v, d, e, z, program⟩ := ee_stretch_program_l hZF hω hn
+  haveₛ⟨N, E, names, seq, prod⟩ := pool
   obtain ⟨hωU, hnU⟩ := fillₛ tt_constants_finite_l via []
-  obtain_dep ⟨b, C, kw, kn, kk, _, hbω, cf, hw, hnn, hk, old, cw, cn, cd, ck⟩ :=
-    (fillₛ ee_column_l via [program.next, program.point, program.critical, (constants κ).mpr (Or.inr rfl)])
-  obtain_dep ⟨p, pair⟩ := (I).total z C
+  haveₛ⟨b, C, kw, kn, kk, _, hbω, cf, hw, hnn, hk, old, cw, cn, cd, ck⟩ :=
+    ee_column_l via [program.next, program.point, program.critical, (constants κ).mpr (Or.inr rfl)]
+  haveₛ⟨p, pair⟩ := (I).total z C
   have hpD := (prod p).mpr ⟨z, program.natural, C, (seq C).mpr ⟨b, hbω, cf⟩, pair⟩
   have code : Ee_stretch_code_d ω n κ v d e z p := ⟨C, kw, kn, kk, pair, hw, hnn, hk, old, cw, cn, cd, ck⟩
   exact_pack ⟨p, v, d, e, z, program, code, hpD, program.query_l hZF hω ⟨N, E, names, seq, prod⟩ code hpD⟩

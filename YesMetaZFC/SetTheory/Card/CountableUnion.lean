@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.Fiber
 import YesMetaZFC.SetTheory.Card.CountablePair
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 模型内部的小集合族之并
 
@@ -25,12 +26,12 @@ theoremₛ union_bound_l (hZFC : M.Models ZFC) {κ A U W}
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have hφ T j : φ.denote ρ T j ↔ M.IsSetInjectionFromTo I j T κ :=
     readₛ Formula.satisfies_isInjectionFromTo_iff I hZF.1 ((ρ.push T).push j) .newest (.bound 1) (.bound 2)
-  obtain_dep ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := K) (by
+  haveₛ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := K) (by
     intro T hT
     obtainₛ j from hc T hT
     refine ⟨j, (hK j).mpr ?_, (hφ T j).mpr hj⟩
     intro q hq
-    obtain_dep ⟨x, n, hcode⟩ := hj.1.1.1 q hq
+    haveₛ⟨x, n, hcode⟩ := hj.1.1.1 q hq
     have hxn : M.PairMember I x n j := ⟨q, hcode, hq⟩
     exact (hP q).mpr ⟨x, (hU x).mpr ⟨T, hT, by chaseₛ⟩,
       n, by chaseₛ, hcode⟩)
@@ -46,9 +47,9 @@ theoremₛ union_bound_l (hZFC : M.Models ZFC) {κ A U W}
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
-  obtain_dep ⟨H, hH, hh⟩ := uniformize_formula_l I hZFC ψ δ (X := U) (Y := W) (by
+  haveₛ⟨H, hH, hh⟩ := uniformize_formula_l I hZFC ψ δ (X := U) (Y := W) (by
     intro x hx
-    obtain_dep ⟨T, hT, hxT⟩ := (hU x).mp hx
+    haveₛ⟨T, hT, hxT⟩ := (hU x).mp hx
     chaseₛ [hf] at T as ⟨n, hn, hnT⟩
     chaseₛ [hG] at T as ⟨j, _, hTj⟩
     chaseₛ [(hg hTj)] at x as ⟨k, hk, hxk⟩
@@ -56,8 +57,8 @@ theoremₛ union_bound_l (hZFC : M.Models ZFC) {κ A U W}
     exact ⟨q, (hW q).mpr ⟨n, hn, k, hk, hq⟩, (hψ x q).mpr ⟨n, k, T, j, hq, hnT, hTj, hxk⟩⟩)
   have hinj : M.IsSetInjectionFromTo I H U W := by
     refine ⟨hH, fun x y q hx hy => ?_⟩
-    obtain_dep ⟨n, k, T, j, hq, hnT, hTj, hxj⟩ := (hψ x q).mp (hh x q hx)
-    obtain_dep ⟨m, l, V, e, hq', hmV, hVe, hye⟩ := (hψ y q).mp (hh y q hy)
+    haveₛ⟨n, k, T, j, hq, hnT, hTj, hxj⟩ := (hψ x q).mp (hh x q hx)
+    haveₛ⟨m, l, V, e, hq', hmV, hVe, hye⟩ := (hψ y q).mp (hh y q hy)
     obtain ⟨rfl, rfl⟩ := I.injective hq hq'
     have he := hf.2 T V n hnT hmV
     subst V
@@ -93,7 +94,7 @@ theoremₛ cover_bound_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
       M.CardinalLessOrEqual I D κ)
     (ht : ∀ x, M.mem x X → ∃ i, M.mem i J ∧ φ.denote ρ i x) : M.CardinalLessOrEqual I X W := by
   let hZF := models_zf_l hZFC
-  obtain_dep ⟨P, _, f, hf, he⟩ := ZF.fiber_function_l I hZF φ ρ J X
+  haveₛ⟨P, _, f, hf, he⟩ := ZF.fiber_function_l I hZF φ ρ J X
   letₛ A := ⟪ranₛ(f)⟫
   have hfun : M.IsSetFunctionFromTo I f J A := ⟨hf.1, hf.2.1, fun i hi => by
     chaseₛ [hf] at i as ⟨D, _, hiD⟩

@@ -36,13 +36,13 @@ theoremₛ measure_probe_l {m E E'} (hm : M.mem m ω) (ee : Rd_entry_d E E' f)
   have hn := hw.transitive k m hm n succ.predecessor_mem
   have src := (h.stages o κ X U c R so).1
   have dst := (h.stages j b Y W d S sj).1
-  obtain_dep ⟨β, ob, lev⟩ := src.level
-  obtain_dep ⟨_, _, lev'⟩ := dst.level
+  haveₛ⟨β, ob, lev⟩ := src.level
+  haveₛ⟨_, _, lev'⟩ := dst.level
   have tr := ja_value_trans_l (ZF.models_kpi_l z) lev
   have nk := hw.subset_limitOrdinal k src.limit_l n hn
   have fn := h.arrow_function_l oj so sj
-  obtain_dep ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev src.index hn
-  obtain_dep ⟨H, J, B, hx, jx, bx, cut, tab⟩ := ja_last_table_l z ob lev src.index
+  haveₛ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev src.index hn
+  haveₛ⟨H, J, B, hx, jx, bx, cut, tab⟩ := ja_last_table_l z ob lev src.index
     (tr κ src.index n nk) px (fn.input_mem_of_pairMember ee)
   chaseₛ [fn] at P as ⟨P', _, pp⟩
   chaseₛ [fn] at H as ⟨H', hy, hh⟩
@@ -50,12 +50,12 @@ theoremₛ measure_probe_l {m E E'} (hm : M.mem m ω) (ee : Rd_entry_d E E' f)
   chaseₛ [fn] at B as ⟨B', _, bb⟩
   have sp := (h.tuple_space_l z oj so sj hw hn space pp s).mpr (fn0_function_l k seeds.1)
   have row := h.last_table_l z oj so sj nk pp ee hh jj bb tab
-  obtain_dep ⟨D, dh, db, fiber, mark⟩ := row.2 s sp
+  haveₛ⟨D, dh, db, fiber, mark⟩ := row.2 s sp
   have dy := ja_value_trans_l (ZF.models_kpi_l z) lev' H' hy D dh
   have dw := dst.ultra.upward A D aw dy db (by
     intro a ha
     have ab := dst.ultra.base.bounds A aw a ha
-    obtain_dep ⟨t, app, _⟩ := nm_append_full_l z (hw.members_areOrdinals k n hn) succ seeds.1 ab
+    haveₛ⟨t, app, _⟩ := nm_append_full_l z (hw.members_areOrdinals k n hn) succ seeds.1 ab
     have add := ra_fs_append_of_l k (fn0_function_l k seeds.1).1.1 app.1.1 app.2
     exact (fiber a ab).mpr ⟨t, test a ha t add, add⟩)
   have sb := mark.mpr ((h.cut_image_l z oj so sj hh jj cut).2 D dh dw)
@@ -68,16 +68,16 @@ theoremₛ measure_test_l .. (hm) {r} (φ : Delta0UnarySchema r)
     (probe : Dj_probe_d z K j b W m (fun t => Fn0_d m b t → φ.toUnarySchema.denote η t)) :
     ∃ H, M.mem H U ∧ ∀ t, Fn0_d m H t → M.IsIncreasingOrdinalSequence I t m →
       φ.toUnarySchema.denote ρ t := by
-  obtain_dep ⟨src, C, sm⟩ := h.stages o κ X U c R so
-  obtain_dep ⟨dst, D, tm⟩ := h.stages j b Y W d S sj
-  obtain_dep ⟨β, ob, lev⟩ := src.level
-  obtain_dep ⟨_, _, lev'⟩ := dst.level
+  haveₛ⟨src, C, sm⟩ := h.stages o κ X U c R so
+  haveₛ⟨dst, D, tm⟩ := h.stages j b Y W d S sj
+  haveₛ⟨β, ob, lev⟩ := src.level
+  haveₛ⟨_, _, lev'⟩ := dst.level
   have tx := ja_value_trans_l (ZF.models_kpi_l z) lev
   have ty := ja_value_trans_l (ZF.models_kpi_l z) lev'
   have g := (h.elementary_l z).arrows o j f c X C R d Y D S oj so.2.2.1 sj.2.2.1 sm.2 tm.2
   have fn := g.inject.1
-  obtain_dep ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev src.index hm
-  obtain_dep ⟨E, ex, sep⟩ := ja_separation_l z ob lev px φ ρ (fun i => by chaseₛ)
+  haveₛ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev src.index hm
+  haveₛ⟨E, ex, sep⟩ := ja_separation_l z ob lev px φ ρ (fun i => by chaseₛ)
   chaseₛ [fn] at P as ⟨P', _, pp⟩
   chaseₛ [fn] at E as ⟨E', _, ee⟩
   have sp := h.tuple_space_l z oj so sj hw hm space pp
@@ -89,11 +89,11 @@ theoremₛ measure_test_l .. (hm) {r} (φ : Delta0UnarySchema r)
     · exact .inl ⟨t, seeds, take t seeds.1 test⟩
     · refine .inr ⟨n, s, A, succ, seeds, aw, fun a ha t app => ?_⟩
       have hn := hw.transitive k m hm n succ.predecessor_mem
-      obtain_dep ⟨u, add, fu⟩ := nm_append_full_l z (hw.members_areOrdinals k n hn) succ seeds.1
+      haveₛ⟨u, add, fu⟩ := nm_append_full_l z (hw.members_areOrdinals k n hn) succ seeds.1
         (dst.ultra.base.bounds A aw a ha)
       have same := (ra_fs_append_of_l k (fn0_function_l k seeds.1).1.1 add.1.1 add.2).unique_l z.1 app
       exact take t (same ▸ fu) (test a ha t app)
-  obtain_dep ⟨H, hf, all⟩ := h.measure_probe_l Z hw sample zero so sj oj hm ee hit
+  haveₛ⟨H, hf, all⟩ := h.measure_probe_l Z hw sample zero so sj oj hm ee hit
   exact ⟨H, hf, fun t ft inc => ((sep t).mp (all t ft inc)).2⟩
 
 end Dj_history_d

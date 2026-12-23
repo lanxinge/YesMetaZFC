@@ -68,19 +68,19 @@ theoremₛ Ra_chain_d.rows_l (ne : ∃ z, M.mem z θ) (bounded : ∀ p, M.mem p 
   · intro i x y ik yt xy iy
     obtain ⟨dom,all'⟩ := (read i y ik yt).mp iy
     refine (read i x ik (o.transitive y yt x xy)).mpr ⟨dom,fun p pb h => ?_⟩
-    obtain_dep ⟨j,jk,w,wt,e,yw⟩ := all' p pb h
+    haveₛ⟨j,jk,w,wt,e,yw⟩ := all' p pb h
     exact ⟨j,jk,w,wt,e,fun z zx => yw z ((o.mem yt).transitive x xy z zx)⟩
   · intro i ik
     by_cases used : ∃ p, M.mem p B ∧ Ra_has_d θ p i
-    · obtain_dep ⟨p,pb,has⟩ := used
-      obtain_dep ⟨d,dt,bd⟩ := bounded p pb
+    · haveₛ⟨p,pb,has⟩ := used
+      haveₛ⟨d,dt,bd⟩ := bounded p pb
       refine ⟨d,dt,fun id' => ?_⟩
-      obtain_dep ⟨j,jk,w,wt,e,dw⟩ := ((read i d ik dt).mp id').2 p pb has
+      haveₛ⟨j,jk,w,wt,e,dw⟩ := ((read i d ik dt).mp id').2 p pb has
       exact KP.mem_irrefl_d k w (dw w (bd j w jk wt e))
-    · obtain_dep ⟨z,zt⟩ := ne
+    · haveₛ⟨z,zt⟩ := ne
       exact ⟨z,zt,fun iz => used ((read i z ik zt).mp iz).1⟩
   · intro x xt
-    obtain_dep ⟨p,pb,i,ik,y,yt,iy,xy⟩ := t.cofinal x xt
+    haveₛ⟨p,pb,i,ik,y,yt,iy,xy⟩ := t.cofinal x xt
     balance [t.seen_l]
 
 /-- 一旦 p 的输出超过 a，所有尚未普遍达到 a 的输入都能在 p 以前核验。
@@ -94,7 +94,7 @@ theoremₛ Ra_chain_d.local_l (pb)
     refine ⟨fun h => h.imp fun y e => ⟨bd i y ik e.1 (ra_graph_mono_l ((hist q).mp qd).2 e.2),e.2⟩,
       fun h => h.imp fun y e => ⟨o.transitive v vt y e.1,e.2⟩⟩
   have up {q} (pq : M.MemberSubset p q) : Ra_reach_d κ θ q a := by
-    obtain_dep ⟨j,jk,w,wt,jw,aw⟩ := high
+    haveₛ⟨j,jk,w,wt,jw,aw⟩ := high
     exact ⟨j,jk,w,wt,ra_graph_mono_l pq jw,aw⟩
   constructor
   · rintro ⟨dom,all'⟩
@@ -108,15 +108,15 @@ theoremₛ Ra_chain_d.local_l (pb)
       · have qd := (hist q).mpr ⟨qb,qp⟩
         exact (none ⟨q,qd,(has q qd).mp qi⟩).elim
     · obtain ⟨qb,qp⟩ := (hist q).mp qd
-      obtain_dep ⟨j,jk,w,wt,jw,zw⟩ := all' q qb ((has q qd).mpr qi)
+      haveₛ⟨j,jk,w,wt,jw,zw⟩ := all' q qb ((has q qd).mpr qi)
       exact ⟨j,jk,w,bd j w jk wt (ra_graph_mono_l qp jw),jw,zw⟩
   · rintro ⟨⟨r,rd,ri⟩,all'⟩
     refine ⟨⟨r,((hist r).mp rd).1,(has r rd).mpr ri⟩,fun q qb qi => ?_⟩
     rcases t.compare p q pb qb with pq | qp
-    · obtain_dep ⟨j,jk,w,wt,jw,aw⟩ := up pq
+    · haveₛ⟨j,jk,w,wt,jw,aw⟩ := up pq
       exact ⟨j,jk,w,wt,jw,fun x xz => aw x (sub x xz)⟩
     · have qd := (hist q).mpr ⟨qb,qp⟩
-      obtain_dep ⟨j,jk,w,wv,jw,zw⟩ := all' q qd ((has q qd).mp qi)
+      haveₛ⟨j,jk,w,wv,jw,zw⟩ := all' q qd ((has q qd).mp qi)
       exact ⟨j,jk,w,o.transitive v vt w wv,jw,zw⟩
 
 end YesMetaZFC.SetTheory.InnerModel

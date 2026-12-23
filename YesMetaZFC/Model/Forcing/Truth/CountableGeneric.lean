@@ -22,11 +22,11 @@ theoremₛ countable_some_forces_l {B R z} (O : Cond_order_d M B R z)
   dsimp only
   constructor
   · rintro ⟨p,hp,pn,force⟩
-    obtain_dep ⟨U,g,pU⟩ := internal_generic_l O d onto hp pn
+    haveₛ⟨U,g,pU⟩ := internal_generic_l O d onto hp pn
     let N := fillₛ name_domain_l via []
     let E := ext_structure_l N U
     have value t (ht : Name_d M B t) : ∃ x : E.Domain, Val_d M B U t x.val := by
-      obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
+      haveₛ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
       exact ⟨⟨x,(fillₛ ext_iff_l via [U, x]).mpr ⟨t,hx⟩⟩,hx⟩
     obtainₛ b from Classical.axiomOfChoice (fun i : Fin n => value (ρ.bound i) (names (.bound i)))
     obtainₛ f from Classical.axiomOfChoice (fun i : Nat => value (ρ.free i) (names (.free i)))
@@ -36,7 +36,7 @@ theoremₛ countable_some_forces_l {B R z} (O : Cond_order_d M B R z)
       | .free i => hf i
     exact_pack ⟨U,g,η,vals,(val_formula_eval_l O kp sep g wf like empty φ fc ρ η vals).2.mp ⟨p,pU,force⟩⟩
   · rintro ⟨U,g,η,vals,truth⟩
-    obtain_dep ⟨p,pU,force⟩ := (val_formula_eval_l O kp sep g wf like empty φ fc ρ η vals).2.mpr truth
+    haveₛ⟨p,pU,force⟩ := (val_formula_eval_l O kp sep g wf like empty φ fc ρ η vals).2.mpr truth
     exact_pack ⟨p,(g.proper p pU).1,(g.proper p pU).2,force⟩
 
 end YesMetaZFC.Model.Forcing.Internal

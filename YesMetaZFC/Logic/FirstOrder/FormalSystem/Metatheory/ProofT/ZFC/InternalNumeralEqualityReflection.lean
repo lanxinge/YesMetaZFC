@@ -81,13 +81,13 @@ theoremₛ unequal (h𝒩)
       intro left hl hProperty
       apply (unequalAll_satisfies _ _).mpr
       intro right hr first second hf hs hFirst hSecond hne
-      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hf).mp hFirst
+      haveₛ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hf).mp hFirst
       rcases PureSourceNumeralSyntax.cases_graph h𝒩 hr hs hSecond with hZero | hSucc
       · rw [hZero.1] at hSecond hne
         exact nonzero_code h𝒩 ((omega_closed h𝒩).2 left hl)
           (PureSourceNumeralSyntax.next_natural h𝒩 hp) hs
           (fillₛ PureSourceNumeralSyntax.successor via [hl]) hSecond hne
-      · obtain_dep ⟨predecessor, other, hPred, ho, hRight, rfl, hOther⟩ := hSucc
+      · haveₛ⟨predecessor, other, hPred, ho, hRight, rfl, hOther⟩ := hSucc
         have hDifferent : left ≠ predecessor := by
           intro heq
           apply hne

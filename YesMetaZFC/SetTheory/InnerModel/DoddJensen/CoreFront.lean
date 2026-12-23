@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreIndex
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreAbsolute
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 小模型恢复的初段本身属于 K
 
@@ -25,11 +26,11 @@ theoremₛ Im_d.dj_short_l {e} (h : Im_d (M := M) (N := N) e)
       (h.dj_mouse1_l W Z ho hw).mp m, h.mem_l.mpr rt, (image_successor_iff_l l k.1 e ei full).mp step,
       by balance [gen.image_l]⟩
   · rintro ⟨D, X, U, γ, ρ, p, ⟨v, xu, dv⟩, m, rt, step, gen⟩
-    obtain_dep ⟨d, t, dt, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full dv
-    obtain_dep ⟨x, u, xx, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full xu
-    obtain_dep ⟨r, rfl⟩ := h.under_l rt
-    obtain_dep ⟨g, rfl⟩ := h.under_l step.predecessor_mem
-    obtain_dep ⟨q, rfl⟩ := h.under_l gen.parameter_mem_l
+    haveₛ⟨d, t, dt, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full dv
+    haveₛ⟨x, u, xx, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full xu
+    haveₛ⟨r, rfl⟩ := h.under_l rt
+    haveₛ⟨g, rfl⟩ := h.under_l step.predecessor_mem
+    haveₛ⟨q, rfl⟩ := h.under_l gen.parameter_mem_l
     exact ⟨d, x, u, g, r, q, ⟨t, xx, dt⟩, (h.dj_mouse1_l W Z ho hw).mpr m, h.mem_l.mp rt,
       (image_successor_iff_l l k.1 e ei full).mpr step, by balance [h.dj_gen_l]⟩
 
@@ -48,7 +49,7 @@ theoremₛ Im_d.dj_cut_l .. (h W) (C : M.Models ZFC) {o U r t} {A}
     (cut : Dj_cut_d (ZF.modelsKP (ZFC.models_zf_l C)) (e o) (e U) (e r) (e t) A) : ∃ a, e a = A := by
   let Z := ZFC.models_zf_l C
   let l := ZF.modelsKP W
-  obtain_dep ⟨D, sep⟩ := dj_cut_exists_l W o U r t
+  haveₛ⟨D, sep⟩ := dj_cut_exists_l W o U r t
   have test s : N.mem s D ↔ M.mem (e s) A := by
     rw [sep s, cut (e s), h.mem_l]
     refine and_congr_right fun su => and_congr (h.dj_short_l W Z ho hw) ?_
@@ -59,10 +60,10 @@ theoremₛ Im_d.dj_cut_l .. (h W) (C : M.Models ZFC) {o U r t} {A}
   refine ⟨D, Z.1.eq_of_same_members _ _ (fun x => ?_)⟩
   constructor
   · intro xd
-    obtain_dep ⟨s, sd, rfl⟩ := (h.full D x).mp xd
+    haveₛ⟨s, sd, rfl⟩ := (h.full D x).mp xd
     balance [test]
   · intro xa
-    obtain_dep ⟨s, rfl⟩ := h.under_l ((cut x).mp xa).1
+    haveₛ⟨s, rfl⟩ := h.under_l ((cut x).mp xa).1
     balance [h.mem_l.mpr]
 
 variable (C : M.Models ZFC) {ω r A : M.Domain}
@@ -92,14 +93,14 @@ theoremₛ Dj_cut_d.core_l {U t} (hw : M.IsOmega ω) (hr : M.IsOrdinal r)
 
 theoremₛ Dj_front_d.core_l (hw hr) (h : Dj_front_d k ω r A) :
     Dj_core_d k ω A := by
-  obtain_dep ⟨b, V, hv, av⟩ := ZF.v_cover_l I Z A
-  obtain_dep ⟨U, slice⟩ := dj_slice_l Z ω (v_ordinal_l I hv)
+  haveₛ⟨b, V, hv, av⟩ := ZF.v_cover_l I Z A
+  haveₛ⟨U, slice⟩ := dj_slice_l Z ω (v_ordinal_l I hv)
   have hu : Dj_core_d k ω U := ⟨b, U, slice, dj_mouse_construct_self_l Z U⟩
-  obtain_dep ⟨V', hv', read⟩ := slice
+  haveₛ⟨V', hv', read⟩ := slice
   obtain rfl := ZF.v_unique_l I Z hv hv'
   have sub : M.MemberSubset A U := fun s sa =>
     (read s).mpr ⟨by balance [v_transitive_l] , (h s sa).1.mouse_l⟩
-  obtain_dep ⟨t, tu, cut⟩ := h.index_l C hw sub (fun s su => ((read s).mp su).2)
+  haveₛ⟨t, tu, cut⟩ := h.index_l C hw sub (fun s su => ((read s).mp su).2)
   exact cut.core_l C hw hr hu tu (fun s su => ((read s).mp su).2)
 
 theoremₛ Dj_basis_d.front_l {l} (h : Dj_basis_d l ω r A) : Dj_front_d l ω r A :=

@@ -37,25 +37,25 @@ theoremₛ acc_l (ac : M.mem a C) (bc : M.mem b C) (s : Ot_shift_d I κ a b f)
   · intro h
     refine ⟨⟨b,bj,bc⟩,fun y yj => ?_⟩
     rcases oj.compare_eq_l Z.1 yj bj with eq | lt | gt
-    · obtain_dep ⟨x,xi,ax,xc⟩ := h.2 a ai
-      obtain_dep ⟨z,_,xz⟩ := fn.2.2 x (ok.transitive i (fn.input_mem_of_pairMember ij) x xi)
+    · haveₛ⟨x,xi,ax,xc⟩ := h.2 a ai
+      haveₛ⟨z,_,xz⟩ := fn.2.2 x (ok.transitive i (fn.input_mem_of_pairMember ij) x xi)
       balance [s.order_l, eq.symm, s.move_l]
     · balance via []
-    · obtain_dep ⟨x,xy⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) y yj) gt
-      obtain_dep ⟨t,ti,xt,tc⟩ := h.2 x ((s.order_l I xy ij).mpr yj)
-      obtain_dep ⟨z,_,tz⟩ := fn.2.2 t (ok.transitive i (fn.input_mem_of_pairMember ij) t ti)
+    · haveₛ⟨x,xy⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) y yj) gt
+      haveₛ⟨t,ti,xt,tc⟩ := h.2 x ((s.order_l I xy ij).mpr yj)
+      haveₛ⟨z,_,tz⟩ := fn.2.2 t (ok.transitive i (fn.input_mem_of_pairMember ij) t ti)
       balance [s.order_l]
   · intro h
     refine ⟨⟨a,ai,ac⟩,fun x xi => ?_⟩
-    obtain_dep ⟨y,_,xy⟩ := fn.2.2 x (ok.transitive i (fn.input_mem_of_pairMember ij) x xi)
+    haveₛ⟨y,_,xy⟩ := fn.2.2 x (ok.transitive i (fn.input_mem_of_pairMember ij) x xi)
     have yj := (s.order_l I xy ij).mp xi
     rcases oj.compare_eq_l Z.1 yj bj with eq | lt | gt
-    · obtain_dep ⟨z,zj,bz,zc⟩ := h.2 b bj
-      obtain_dep ⟨t,tz⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) z zj) bz
+    · haveₛ⟨z,zj,bz,zc⟩ := h.2 b bj
+      haveₛ⟨t,tz⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) z zj) bz
       balance [s.order_l, eq.symm]
     · balance [s.order_l, s.move_l]
-    · obtain_dep ⟨z,zj,yz,zc⟩ := h.2 y yj
-      obtain_dep ⟨t,tz⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) z zj)
+    · haveₛ⟨z,zj,yz,zc⟩ := h.2 y yj
+      haveₛ⟨t,tz⟩ := s.onto_l I (ok.transitive j (fn.output_mem_of_pairMember ij) z zj)
         ((oj.mem zj).transitive y yz b gt)
       balance [s.order_l]
 
@@ -68,10 +68,10 @@ theoremₛ derivative_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (reg : M.IsRegula
   refine ⟨D,read,sub,⟨⟨fun i id' => ((read i).mp id').1,?_⟩,?_⟩,?_⟩
   · intro i ik acc
     refine (read i).mpr ⟨ik,acc.1.imp fun _ h => h.imp_right (sub _),fun x xi => ?_⟩
-    obtain_dep ⟨y,yi,xy,yd⟩ := acc.2 x xi
+    haveₛ⟨y,yi,xy,yd⟩ := acc.2 x xi
     balance via []
   · intro x xk
-    obtain_dep ⟨i,ik,xi,acc,_⟩ := oc_common_acc_l I Z hw wk reg c.1.1.1 c.1.1.1 c.1.2 c.1.2 xk
+    haveₛ⟨i,ik,xi,acc,_⟩ := oc_common_acc_l I Z hw wk reg c.1.1.1 c.1.1.1 c.1.2 c.1.2 xk
     balance via []
   · intro a ad b bd f s i j ij
     have fn := s.map_l I

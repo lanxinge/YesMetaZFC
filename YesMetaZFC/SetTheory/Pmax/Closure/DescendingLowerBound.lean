@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeTerminalParameter
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeTerminalTrace
 import YesMetaZFC.SetTheory.Pmax.Closure.AbsorptionArchive
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从原下降链的实码取得实际严格下界 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -33,13 +34,13 @@ theoremₛ Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pma
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := smem_full_l I P.src P.transitive
   have pull {G : W.Domain} {a b : M.Domain} (ab : Rd_entry_d a b (e G)) := image_entry_pull_l P.kpD K.1 e ei full ab
-  obtain_dep ⟨q',P',eD,eK,eJ,ea⟩ := fillₛ h.condition_l via []
+  haveₛ⟨q',P',eD,eK,eJ,ea⟩ := h.condition_l via []
   refine_pack ⟨q',P',eD,eK,eJ,ea,?_⟩
   intro i p ip Q₀
   have iw := (dom i).mpr ⟨p,ip⟩
-  obtain_dep ⟨Y,L,v,iY,iL,record,own,vY,vL,history,_⟩ := fillₛ h.history_parameter_l via [Q₀]
-  obtain_dep ⟨j,Y₀,jY,rfl,rfl⟩ := pull iY
-  obtain_dep ⟨j',L₀,jL,ej,rfl⟩ := pull iL
+  haveₛ⟨Y,L,v,iY,iL,record,own,vY,vL,history,_⟩ := h.history_parameter_l via [Q₀]
+  haveₛ⟨j,Y₀,jY,rfl,rfl⟩ := pull iY
+  haveₛ⟨j',L₀,jL,ej,rfl⟩ := pull iL
   have trace := h.ideal_trace_l CM wω zz wf hw roots tape prod sched pos jY (ei ej ▸ jL)
   have target : Co_ns_trace0_d (e L₀) (e Y₀) (e P.J) := by transferₛ from trace via e
   refine ⟨⟨eD.symm ▸ count (e j) p ip,by simpa only [eD,eJ,ea] using history P.J.val target⟩,?_⟩
@@ -50,7 +51,7 @@ theoremₛ Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pma
     · simpa only [v',ite_eq_left eq] using P.J.property
     · simpa only [v',ite_eq_right eq] using own j
   have trace' : Co_ns_trace0_d (v 15) (v 12) P.J.val := vL.symm ▸ vY.symm ▸ target
-  obtain_dep ⟨⟨eval,len,init,tip,model,map,ideal,param,_⟩,hz,hd,ha,crit,X,R,code,src,k⟩ := record
+  haveₛ⟨⟨eval,len,init,tip,model,map,ideal,param,_⟩,hz,hd,ha,crit,X,R,code,src,k⟩ := record
   have checked : Cl_limit_record_d ω z P.k.val b.val p v' := by
     refine_pack ⟨⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩,?_,?_,?_,?_,X,R,?_,?_,?_⟩
     · simpa [v'] using eval
@@ -81,16 +82,15 @@ theoremₛ cl_descending_lower_bound_code_l {ω Ω z E}
       ∀ q (P : Co_pmax_condition_d Z ω Ω z q), M.mem b P.D →
         ∃ q', ∃ P' : Co_pmax_condition_d Z ω Ω z q', P'.D = P.D ∧ P'.J.val = P.J.val ∧
           ∀ i p, Rd_entry_d i p E → ∀ Q : Co_pmax_condition_d Z ω Ω z p, Co_pmax_lt_d Z Q P' := by
-  obtain_dep ⟨b,bin,inside⟩ := cl_descending_native_run_l CM wf hw zero hΩ chain dom step
+  haveₛ⟨b,bin,inside⟩ := cl_descending_native_run_l CM wf hw zero hΩ chain dom step
   have roots := cl_chain_condition_roots_l CM hw dom step
   refine ⟨b,bin,fun q P bP => ?_⟩
-  obtain_dep ⟨count,z₀,E₀,A₀,_,S,F,_,_,_,_,_,_,_,_,zz,eqE,prod,_,fn,pos,tape,_⟩ := inside q P bP
+  haveₛ⟨count,z₀,E₀,A₀,_,S,F,_,_,_,_,_,_,_,_,zz,eqE,prod,_,fn,pos,tape,_⟩ := inside q P bP
   have ef : M.IsSetFunction I E₀.val := eqE.symm ▸ chain
   have ed : M.IsDomainOf I ω E₀.val := eqE.symm ▸ dom
   have er i p (ip : Rd_entry_d i p E₀.val) := roots i p (eqE ▸ ip)
-  obtain_dep ⟨T,Q,G,H,As,L,U,C,D,B,a,A,N,J,V,h⟩ :=
-    (fillₛ P.tape_terminal_l via [P.omega_eq, tape])
-  obtain_dep ⟨q',P',eD,_,eJ,_,lower⟩ := h.lower_bound_l CM P.omega_eq zz wf hw ef ed er
+  haveₛ⟨T,Q,G,H,As,L,U,C,D,B,a,A,N,J,V,h⟩ := P.tape_terminal_l via [P.omega_eq, tape]
+  haveₛ⟨q',P',eD,_,eJ,_,lower⟩ := h.lower_bound_l CM P.omega_eq zz wf hw ef ed er
     (fun i p ip => count i p (eqE ▸ ip)) tape prod (fn0_function_l P.kpD fn).2.1 pos
   exact ⟨q',P',eD,eJ,fun i p ip Q => (lower i p (eqE.symm ▸ ip) Q).1⟩
 

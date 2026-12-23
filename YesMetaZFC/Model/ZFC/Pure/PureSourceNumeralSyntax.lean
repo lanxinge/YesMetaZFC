@@ -71,9 +71,9 @@ theoremₛ cases_graph (h𝒩)
     (input = z 𝒩 ∧ output = numeral 𝒩 ObjectNumeralSyntax.zeroCode) ∨
       ∃ predecessor previous, mem 𝒩 predecessor (w 𝒩) ∧ mem 𝒩 previous (w 𝒩) ∧
         input = suc 𝒩 predecessor ∧ output = next 𝒩 previous ∧ Graph 𝒩 predecessor previous := by
-  obtain_dep ⟨trace, hTrace, hRoot, hClosed⟩ := hGraph
-  obtain_dep ⟨rule, hRule, hStep⟩ := (step_satisfies _ _ _).mp (hClosed _ hRoot)
-  obtain_dep ⟨values, hBounds, hHead, _, hPremises⟩ := (rule_satisfies rule _ _).mp hStep
+  haveₛ⟨trace, hTrace, hRoot, hClosed⟩ := hGraph
+  haveₛ⟨rule, hRule, hStep⟩ := (step_satisfies _ _ _).mp (hClosed _ hRoot)
+  haveₛ⟨values, hBounds, hHead, _, hPremises⟩ := (rule_satisfies rule _ _).mp hStep
   have hNatural i := member_natural h𝒩
     ((omega_closed h𝒩).2 _ (node_natural h𝒩 0 (by simp [hInput, hOutput]))) (hBounds i)
   simp only [ObjectNumeralSyntax.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
@@ -121,7 +121,7 @@ theoremₛ successor_iff (h𝒩)
   · intro h
     rcases cases_graph h𝒩 ((omega_closed h𝒩).2 input hInput) hOutput h with h | h
     · exact False.elim (successor_ne_zero h𝒩 input h.1)
-    · obtain_dep ⟨predecessor, previous, _, hp, hInputEq, hOutputEq, hPrevious⟩ := h
+    · haveₛ⟨predecessor, previous, _, hp, hInputEq, hOutputEq, hPrevious⟩ := h
       haveₛ hEq := successor_injective via [hInputEq]
       subst predecessor
       balance via []

@@ -35,16 +35,16 @@ variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
 include hw src emb crit
 
 theoremₛ eg_constant_l (χ : M.Domain) (xy : Rd_entry_d x y j) : Eg_span_d ω X j d χ y := by
-  obtain_dep ⟨o,zero,ow⟩ := hw.1.1
+  haveₛ⟨o,zero,ow⟩ := hw.1.1
   have od := hw.subset_limitOrdinal k (crit.limit_l Z emb) _ ow
   have ox := src.transitive _ crit.source _ od
   have oo := crit.fixed _ od
   have xx := emb.inject.1.input_mem_of_pairMember xy
   have cl := src.closed
-  obtain_dep ⟨p,px,tag⟩ := cl.pair_l k ox xx
-  obtain_dep ⟨f,fx,one⟩ := cl.exists_l k .pair px px px
+  haveₛ⟨p,px,tag⟩ := cl.pair_l k ox xx
+  haveₛ⟨f,fx,one⟩ := cl.exists_l k .pair px px px
   have val : Rd_entry_d o x f := ⟨p,tag,(one p).mpr (.inl rfl)⟩
-  obtain_dep ⟨f',_,ff⟩ := emb.inject.1.2.2 f fx
+  haveₛ⟨f',_,ff⟩ := emb.inject.1.2.2 f fx
   have lifted : Rd_entry_d o y f' := by
     transferₛ from val via emb.delta using [oo,xy,ff,rd_entry0_delta_l] reading rd_entry0_sat_l
   obtainₛ D,single := ⟪{o}⟫
@@ -68,9 +68,9 @@ theoremₛ eg_constant_l (χ : M.Domain) (xy : Rd_entry_d x y j) : Eg_span_d ω 
 theoremₛ Wd_crit_d.projection_l (low : Eg_source_d ω d V) (dv : M.mem d V) (sub : M.MemberSubset V X) :
     ∃ n F, Num_d 1 n ∧ M.mem n ω ∧ M.mem F V ∧ Ep_fun_d d d n F ∧
       ∀ q y, Fn0_d n d' q → (∀ i, M.mem i n → Rd_entry_d i y q) → Ee_value_d j q F y := by
-  obtain_dep ⟨z,zero,zw⟩ := hw.1.1
-  obtain_dep ⟨n,step,nw⟩ := hw.1.2 z zw
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw emb crit.image nw
+  haveₛ⟨z,zero,zw⟩ := hw.1.1
+  haveₛ⟨n,step,nw⟩ := hw.1.2 z zw
+  haveₛ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw emb crit.image nw
   have zd := hw.subset_limitOrdinal k (crit.limit_l Z emb) _ zw
   have zz := crit.fixed _ zd
   have zv := low.transitive d dv z zd
@@ -79,14 +79,14 @@ theoremₛ Wd_crit_d.projection_l (low : Eg_source_d ω d V) (dv : M.mem d V) (s
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let e : Env M 1 := ⟨fun _ => z,fun _ => V⟩
   have sat v s : φ.toBinarySchema.denote e v s ↔ Rd_entry_d z v s := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨F,fx,fn,read⟩ := low.uniform_l Z nw sp dv φ e (fun _ => zv)
+  haveₛ⟨F,fx,fn,read⟩ := low.uniform_l Z nw sp dv φ e (fun _ => zv)
     (fun s sd => (((sp s).mp sd).2.1 z step.predecessor_mem).imp fun v h => ⟨h.1,(sat v s).mpr h.2⟩)
   have proj : Eg_coord_d z d D F := by
     intro s sd v _ zv
-    obtain_dep ⟨u,_,su⟩ := fn.2.1 s sd
+    haveₛ⟨u,_,su⟩ := fn.2.1 s sd
     have zu := (sat u s).mp (read s u su)
     exact (fn0_function_l k ((sp s).mp sd)).1.2 z u v zu zv ▸ su
-  obtain_dep ⟨F',_,ff⟩ := emb.inject.1.2.2 F (sub F fx)
+  haveₛ⟨F',_,ff⟩ := emb.inject.1.2.2 F (sub F fx)
   have target : Eg_coord_d z d' D' F' := by
     transferₛ from proj via emb.delta using [zz,crit.image,dd,ff,eg_coord_delta_l] reading eg_coord_sat_l
   refine ⟨n,F,⟨z,zero,step⟩,nw,fx,⟨D,sp,fn⟩,?_⟩
@@ -96,8 +96,7 @@ theoremₛ Wd_crit_d.projection_l (low : Eg_source_d ω d V) (dv : M.mem d V) (s
 
 theoremₛ eg_coordinate_l (cd : M.MemberSubset χ d') (yc : M.mem y χ) :
     Eg_span_d ω X j d χ y := by
-  obtain_dep ⟨n,F,⟨z,zero,step⟩,nw,fx,⟨D,sp,fn⟩,proj⟩ :=
-    crit.projection_l Z hw src emb src crit.source (fun _ h => h)
+  haveₛ⟨n,F,⟨z,zero,step⟩,nw,fx,⟨D,sp,fn⟩,proj⟩ := crit.projection_l Z hw src emb src crit.source (fun _ h => h)
   obtainₛ q,hq,at' := ⟪n ↦ y ∈ χ⟫ using I
   have single i (hi : M.mem i n) : i = z :=
     ((step i).mp hi).elim (fun h => (zero _ h).elim) (Z.1.eq_of_same_members i z)
@@ -119,10 +118,10 @@ theoremₛ eg_hull_l (ty : M.TransitiveSet Y) (cd) :
 /-- 壳中已有每个坐标时，有限列的组合和代表函数的求值也在壳中。 -/
 theoremₛ Eg_hull_d.apply_l (h : Eg_hull_d ω X j d χ B)
     (nw : M.mem n ω) (seed : Fn0_d n B q) (rep : Eg_at_d X j d n q y) : M.mem y B := by
-  obtain_dep ⟨D,D',_,sp,dd,_⟩ := src.spaces_l Z hw emb crit.image nw
-  obtain_dep ⟨f,fx,fun',f',ff,qy⟩ := rep
-  obtain_dep ⟨P,px,ran⟩ := src.closed.exists_l k .range fx fx fx
-  obtain_dep ⟨P',_,pp⟩ := emb.inject.1.2.2 P px
+  haveₛ⟨D,D',_,sp,dd,_⟩ := src.spaces_l Z hw emb crit.image nw
+  haveₛ⟨f,fx,fun',f',ff,qy⟩ := rep
+  haveₛ⟨P,px,ran⟩ := src.closed.exists_l k .range fx fx fx
+  haveₛ⟨P',_,pp⟩ := emb.inject.1.2.2 P px
   have orig := (fun'.at_l Z.1 sp).retarget_l (C := P) fun x z xz => (ran z).mpr ⟨x,xz⟩
   have dst : Fn0_d D' P' f' := by
     transferₛ from orig via emb.delta using [dd,pp,ff,fn0_delta_l] reading fn0_sat_l

@@ -37,19 +37,19 @@ theoremₛ tc_real_oa_l (z f) {ω B S} (hw : M.IsOmega ω)
   rcases path with rfl | ⟨r,hr,rfl | ⟨p,hp,h⟩⟩
   · exact hB
   · balance [base]
-  · obtain_dep ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
+  · haveₛ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
     have oi := hw.members_areOrdinals (ZF.modelsKP z) i hi
     have oj := hw.members_areOrdinals (ZF.modelsKP z) j hj
     have iB := oa_ordinal_l z f B oi
     have jB := oa_ordinal_l z f B oj
     rcases h with rfl | ⟨s,sp,rfl | ⟨y,ys,eq⟩⟩
     · exact ja_rd_oa_l z f B iB jB iB (k := .opair) (by
-        obtain_dep ⟨a,b,ha,hb,ab⟩ := ij
+        haveₛ⟨a,b,ha,hb,ab⟩ := ij
         intro t
         exact (ab t).trans ⟨fun h => h.elim (fun e => Or.inl (e.symm ▸ ha)) (fun e => Or.inr (e.symm ▸ hb)),
           fun h => h.elim (fun ht => Or.inl (ht.eq z.1 ha))
             (fun ht => Or.inr (z.1.eq_of_same_members t b fun x => (ht x).trans (hb x).symm))⟩)
-    · obtain_dep ⟨a,b,ha,hb,ab⟩ := ij
+    · haveₛ⟨a,b,ha,hb,ab⟩ := ij
       rcases (ab x).mp sp with rfl | rfl
       · exact ja_rd_oa_l z f B iB iB iB (k := .pair) (fun u => (ha u).trans
           ⟨fun h => Or.inl h,fun h => h.elim id id⟩)
@@ -69,7 +69,7 @@ theoremₛ ja_oa_l (z f) {B S α X} (o : M.IsOrdinal α) (s : Oa_d f B S)
   let k := ZF.models_kpi_l z
   have jh {Y Z : M.Domain} (y : Oa_d f B Y) (members : ∀ t, M.mem t Y → Oa_d f B t)
       (step : Jh_step_d Y Z) : ∀ t, M.mem t Z → Oa_d f B t := by
-    obtain_dep ⟨U,succ,cl⟩ := step
+    haveₛ⟨U,succ,cl⟩ := step
     obtainₛ D, read := ⟪t ∈ Z | Oa_d[f] (B, t)⟫
     have ⟨closed,sub,min⟩ := rd_closure_spec_l k cl
     have dClosed : Rd_closed_d D := by
@@ -142,7 +142,7 @@ theoremₛ ja_rt_op_l (z) {ω B S X}
   obtain ⟨hs,base⟩ := tc_real_op_l native sw.1
     (fun d hd => fn0_of_function_l (ZF.modelsKP native) ((sw.2 d).mp hd)) nTC
   refine ⟨sw,fun x => ?_⟩
-  obtain_dep ⟨a,Y,⟨ao,hY⟩,hx⟩ := constructible x
+  haveₛ⟨a,Y,⟨ao,hY⟩,hx⟩ := constructible x
   balance [ja_op_l]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

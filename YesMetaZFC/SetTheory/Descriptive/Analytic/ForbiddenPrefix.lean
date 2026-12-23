@@ -22,10 +22,10 @@ theoremₛ af_edge_entry_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     Rd_entry_d t s R ↔ M.mem s T ∧ M.mem t T ∧ Tb_step_d ω X s t := by
   constructor
   · rintro ⟨p,c,hp⟩
-    obtain_dep ⟨u,hu,v,hv,d,step⟩ := (row p).mp hp
+    haveₛ⟨u,hu,v,hv,d,step⟩ := (row p).mp hp
     chaseₛ
   · rintro ⟨hs,ht,step⟩
-    obtain_dep ⟨p,c⟩ := pair t s
+    haveₛ⟨p,c⟩ := pair t s
     exact ⟨p,c,(row p).mpr ⟨t,ht,s,hs,c,step⟩⟩
 
 /-- 在旧词空间及其平方中分离实际树与实际单步延长关系。 -/
@@ -72,7 +72,7 @@ theoremₛ af_tree_image_l {N : Structure.{v}} (ext) (ext' : Extensional N)
     constructor
     · intro hp
       obtain ⟨q,hq,rfl⟩ := (full R p).mp hp
-      obtain_dep ⟨t,ht,s,hs,c,a⟩ := (edge q).mp hq
+      haveₛ⟨t,ht,s,hs,c,a⟩ := (edge q).mp hq
       exact_pack ⟨k t,mem.mpr ht,k s,mem.mpr hs,Model.Forcing.Internal.image_kpair_l k full c,(step s t).mp a⟩
     · rintro ⟨t,ht,s,hs,c,a⟩
       obtain ⟨u,hu,rfl⟩ := (full T t).mp ht
@@ -109,37 +109,37 @@ theoremₛ af_desc_iff_l (ext sep pair)
       · rintro ⟨p,c,ph⟩
         chaseₛ
       · rintro ⟨nw,sL,fs,sf⟩
-        obtain_dep ⟨p,c⟩ := pair n s
+        haveₛ⟨p,c⟩ := pair n s
         exact ⟨p,c,(row p).mpr ⟨n,nw,s,sL,c,fs,sf⟩⟩
     refine ⟨H,⟨fun p hp => (words p).mp ((hH p).mp hp).1,?_,?_⟩,?_⟩
     · intro n nw
       balance via [aw_prefix_l ext sep ff (ord.transitive n nw)]
     · intro n _ s _ t _ ns nt
-      obtain_dep ⟨_,_,fs,sf⟩ := (read n s).mp ns
-      obtain_dep ⟨_,_,ft,tf⟩ := (read n t).mp nt
+      haveₛ⟨_,_,fs,sf⟩ := (read n s).mp ns
+      haveₛ⟨_,_,ft,tf⟩ := (read n t).mp nt
       exact ext.eq_of_same_members s t fun p =>
         ⟨aw_prefix_mono_l ext ff fs ft sf tf (fun _ h => h) p,
           aw_prefix_mono_l ext ff ft fs tf sf (fun _ h => h) p⟩
     · intro i j s t ij is jt
-      obtain_dep ⟨iw,sL,fs,sf⟩ := (read i s).mp is
-      obtain_dep ⟨jw,tL,ft,tf⟩ := (read j t).mp jt
+      haveₛ⟨iw,sL,fs,sf⟩ := (read i s).mp is
+      haveₛ⟨jw,tL,ft,tf⟩ := (read j t).mp jt
       have accept {w : M.Domain} (wL : M.mem w L) (wf : M.MemberSubset w f) : M.mem w T :=
         (tree w).mpr ⟨wL,fun b hb bw => avoid b hb (fun p hp => wf p (bw p hp))⟩
       exact (edges s t).mpr ⟨accept sL sf,accept tL tf,i,iw,j,jw,fs,ft,ij,
         aw_prefix_mono_l ext ff fs ft sf tf (fun x hx => (ij x).mpr (.inl hx))⟩
   · rintro ⟨H,path,down⟩
     have node i s (is : Rd_entry_d i s H) : M.mem s T := by
-      obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i (path.bound_l is).1
+      haveₛ⟨j,ij,jw⟩ := hw.1.2 i (path.bound_l is).1
       chaseₛ [path] at j as ⟨t,_,jt⟩
       exact ((edges s t).mp (down i j s t ij is jt)).1
     have next i j s t (ij : M.SuccessorOf j i) (is : Rd_entry_d i s H) (jt : Rd_entry_d j t H) :=
       ((edges s t).mp (down i j s t ij is jt)).2.2
     have word t (ht : M.mem t L) := (space t).mp ht
-    obtain_dep ⟨f,ff,read⟩ := aw_path_union_l ext sep hw ord letters word path next
+    haveₛ⟨f,ff,read⟩ := aw_path_union_l ext sep hw ord letters word path next
     refine ⟨f,ff,fun b hb bf => ?_⟩
-    obtain_dep ⟨n,nw,fb⟩ := word b (forbidden b hb)
+    haveₛ⟨n,nw,fb⟩ := word b (forbidden b hb)
     chaseₛ [path] at n as ⟨t,tL,nt⟩
-    obtain_dep ⟨m,mw,ft⟩ := word t tL
+    haveₛ⟨m,mw,ft⟩ := word t tL
     have tf : M.MemberSubset t f := fun p hp => (read p).mpr ⟨n,t,nt,hp⟩
     have nm := (aw_path_length_l ext sep hw ord path next n t nt).1 m mw ft
     exact ((tree t).mp (node n t nt)).2 b hb (aw_prefix_mono_l ext ff fb ft bf tf nm)

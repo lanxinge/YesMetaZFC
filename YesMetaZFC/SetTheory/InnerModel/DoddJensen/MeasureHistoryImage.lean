@@ -23,14 +23,14 @@ private theoremₛ dj_restr_image_l {G D g} (h : Dj_restr_d G D g) : Dj_restr_d 
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   refine ⟨?_, fun x y => ⟨?_, ?_⟩⟩
   · intro p hp
-    obtain_dep ⟨q, hq, rfl⟩ := (full g p).mp hp
-    obtain_dep ⟨a, b, t⟩ := h.1 q hq
+    haveₛ⟨q, hq, rfl⟩ := (full g p).mp hp
+    haveₛ⟨a, b, t⟩ := h.1 q hq
     exact ⟨e a, e b, image_kpair_l e full t⟩
   · intro xy
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full h.1 _ _).mp xy
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := (image_entries_l e full h.1 _ _).mp xy
     balance [h.2, mem.mpr, read.mp] via [(h.2 a b).mp ab]
   · rintro ⟨hx, xy⟩
-    obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
+    haveₛ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     balance [read.mp, h.2, mem.mp]
 
 private theoremₛ dj_prefix_image_l {β L Q G K U t q g a u}
@@ -42,24 +42,24 @@ private theoremₛ dj_prefix_image_l {β L Q G K U t q g a u}
   refine ⟨?_, ?_, dj_restr_image_l k l e ei full p.2.2.1, dj_restr_image_l k l e ei full p.2.2.2.1,
     dj_restr_image_l k l e ei full p.2.2.2.2.1, dj_restr_image_l k l e ei full p.2.2.2.2.2⟩
   · intro r hr
-    obtain_dep ⟨w, hw, rfl⟩ := (full t r).mp hr
-    obtain_dep ⟨i, j, tag⟩ := p.1 w hw
+    haveₛ⟨w, hw, rfl⟩ := (full t r).mp hr
+    haveₛ⟨i, j, tag⟩ := p.1 w hw
     exact ⟨e i, e j, image_kpair_l e full tag⟩
   · intro i j
     constructor
     · intro ij
-      obtain_dep ⟨x, y, xy, rfl, rfl⟩ := (image_entries_l e full p.1 _ _).mp ij
+      haveₛ⟨x, y, xy, rfl, rfl⟩ := (image_entries_l e full p.1 _ _).mp ij
       balance via [p.2]
     · balance via [p.2]
 
 theoremₛ dj_at_pull_l {Q K V} {i a X U c R}
     (at' : Dj_at_d (e Q) (e K) (e V) i a X U c R) : ∃ i₀ a₀ X₀ U₀ c₀ R₀,
     Dj_at_d Q K V i₀ a₀ X₀ U₀ c₀ R₀ ∧ e i₀ = i ∧ e a₀ = a ∧ e X₀ = X ∧ e U₀ = U ∧ e c₀ = c ∧ e R₀ = R := by
-  obtain_dep ⟨ia, iU, ic, model⟩ := at'
-  obtain_dep ⟨i₀, a₀, ia₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
-  obtain_dep ⟨_, U₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full iU
-  obtain_dep ⟨_, c₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ic
-  obtain_dep ⟨X₀, R₀, _, rfl, rfl⟩ := image_kpair_pull_l k l.1 e ei full ((smdl0_iff_l l).mp model).1
+  haveₛ⟨ia, iU, ic, model⟩ := at'
+  haveₛ⟨i₀, a₀, ia₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
+  haveₛ⟨_, U₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full iU
+  haveₛ⟨_, c₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ic
+  haveₛ⟨X₀, R₀, _, rfl, rfl⟩ := image_kpair_pull_l k l.1 e ei full ((smdl0_iff_l l).mp model).1
   have m : Smdl0_d c₀ X₀ R₀ := by transferₛ from model via e
   have read a b F : Rd_entry_d a b F ↔ Rd_entry_d (e a) (e b) (e F) :=
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b F
@@ -84,34 +84,34 @@ theoremₛ Dj_history_d.image_l {D X U α L Q G K V} (h : Dj_history_d k D X U �
     KP.kp_function_image_l k l e ei full h.measure_function, kp_domain_image_l k l e ei full h.measure_domain,
     ?_, ?_, ?_, ?_, ?_⟩
   · intro i a Y W c R s
-    obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
-    obtain_dep ⟨stage, P, pr⟩ := fillₛ h.stages .. t
-    obtain_dep ⟨β, ob, val⟩ := stage.level
+    haveₛ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
+    haveₛ⟨stage, P, pr⟩ := h.stages .. t
+    haveₛ⟨β, ob, val⟩ := stage.level
     exact ⟨by balance [Iff.mp, dj_stage_image_iff_l] , e P, by balance [dj_stage_model_image_l]⟩
   · intro i j f a b ij ia jb
-    obtain_dep ⟨i₀, j₀, f₀, t, rfl, rfl, rfl⟩ := fillₛ it_map_pull_l via []
-    obtain_dep ⟨_, a₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
+    haveₛ⟨i₀, j₀, f₀, t, rfl, rfl, rfl⟩ := it_map_pull_l via []
+    haveₛ⟨_, a₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
     balance [read.mp, h.critical, read.mpr] via [image_entry_pull_l k l.1 e ei full jb]
   · intro i a Y W c R zero s
-    obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
+    haveₛ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
     obtain ⟨hd, hx, hu⟩ := h.root i₀ a₀ Y₀ W₀ c₀ R₀ (fun x hx => zero (e x) (mem.mpr hx)) t
     balance via []
   · intro i j a Y W c R b Y' W' d S ij s t
-    obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, s₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
-    obtain_dep ⟨j₀, b₀, Y₁, W₁, d₀, S₀, t₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull t
-    obtain_dep ⟨f, hG, step⟩ := fillₛ h.successor via [(image_successor_iff_l k l.1 e ei full).mpr ij]
+    haveₛ⟨i₀, a₀, Y₀, W₀, c₀, R₀, s₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
+    haveₛ⟨j₀, b₀, Y₁, W₁, d₀, S₀, t₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull t
+    haveₛ⟨f, hG, step⟩ := h.successor via [(image_successor_iff_l k l.1 e ei full).mpr ij]
     exact ⟨e f, map.mp hG, by balance [step.image_l]⟩
   · intro j b Y W d S lim st
-    obtain_dep ⟨j₀, b₀, Y₀, W₀, d₀, S₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull st
-    obtain_dep ⟨L₀, Q₀, G₀, A₀, U₀, P₀, pre, step, leg⟩ := fillₛ h.limit ..
+    haveₛ⟨j₀, b₀, Y₀, W₀, d₀, S₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull st
+    haveₛ⟨L₀, Q₀, G₀, A₀, U₀, P₀, pre, step, leg⟩ := h.limit ..
       ((KP.kp_limit_image_l k l e ei full).mpr lim) t
     refine ⟨e L₀, e Q₀, e G₀, e A₀, e U₀, e P₀, by balance [dj_prefix_image_l] ,
       step.image_l k l e ei full, fun i f => ⟨?_, ?_⟩⟩
     · intro fi
       balance via [image_entry_pull_l k l.1 e ei full fi]
     · rintro ⟨hi, ij⟩
-      obtain_dep ⟨i₀, _, rfl⟩ := (full j₀ i).mp hi
-      obtain_dep ⟨_, _, f₀, _, _, _, rfl⟩ := fillₛ it_map_pull_l via []
+      haveₛ⟨i₀, _, rfl⟩ := (full j₀ i).mp hi
+      haveₛ⟨_, _, f₀, _, _, _, rfl⟩ := it_map_pull_l via []
       exact read.mp ((leg i₀ f₀).mpr ⟨mem.mp hi, map.mpr ij⟩)
 
 theoremₛ Dj_history_stop_d.image_l {α L Q G K V} (h : Dj_history_stop_d α L Q G K V) :
@@ -134,8 +134,8 @@ theoremₛ Dj_iterable_d.reflect_l (Z : M.Models ZF) (W : N.Models ZF) {D X U}
   apply (dj_iterable_iff_l Z stage).mpr
   rintro ⟨α, L, Q, G, K, V, history, stop⟩
   have outer := history.image_l k l e ei full
-  obtain_dep ⟨β, ob, s⟩ := KP.ordinal_successor_l l outer.diagram.order.ordinal
-  obtain_dep ⟨l₀, q, g, a, u, hp⟩ := h β ob
+  haveₛ⟨β, ob, s⟩ := KP.ordinal_successor_l l outer.diagram.order.ordinal
+  haveₛ⟨l₀, q, g, a, u, hp⟩ := h β ob
   balance [outer.stop_l, ((dj_history0_iff_l l).mp hp), stop.image_l, s.predecessor_mem]
 
 end YesMetaZFC.SetTheory.InnerModel

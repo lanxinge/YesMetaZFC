@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.Model.Forcing.Stage.Transport
 import YesMetaZFC.Model.Forcing.TwoStep.Order
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意名称后继步的部分函数条件实现
 
@@ -38,34 +39,34 @@ theoremₛ two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
   let φ : BinarySchema 2 := { code := closedₛ set! (q c t α) ⟪⌜row_code_m⌝ₚ(α, t, c, q)⟫ }
   have hφ c q : φ.denote ρ c q ↔ Row_code_d M α t c q := readₛ row_code_sat_l hZF.1 ((ρ.push c).push q) _ _ _ _
   have total c (hc : M.mem c C) : ∃ q, φ.denote ρ c q := by
-    obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
+    haveₛ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
     obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
     exact ⟨q, (hφ c q).mpr ⟨p, s, hcp, hq⟩⟩
   have unique c (_ : M.mem c C) q r (hq : φ.denote ρ c q) (hr : φ.denote ρ c r) : q = r := by
-    obtain_dep ⟨p, s, hcp, hq⟩ := (hφ c q).mp hq
-    obtain_dep ⟨p', s', hcp', hr⟩ := (hφ c r).mp hr
+    haveₛ⟨p, s, hcp, hq⟩ := (hφ c q).mp hq
+    haveₛ⟨p', s', hcp', hr⟩ := (hφ c r).mp hr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hcp'
     balance [row_append_unique_l, hZF.1]
   have inj c d q (hc : M.mem c C) (hd : M.mem d C) (hcq : φ.denote ρ c q) (hdq : φ.denote ρ d q) : c = d := by
-    obtain_dep ⟨p, s, hcp, hpq⟩ := (hφ c q).mp hcq
-    obtain_dep ⟨p', s', hdp, hp'q⟩ := (hφ d q).mp hdq
+    haveₛ⟨p, s, hcp, hpq⟩ := (hφ c q).mp hcq
+    haveₛ⟨p', s', hdp, hp'q⟩ := (hφ d q).mp hdq
     have hp := hrow p ((two_step_mem_l h hcp).mp hc).2.1.1
     have hp' := hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1
     obtain ⟨rfl, rfl⟩ := row_append_injective_l hZF.1 hα hp hp' hpq hp'q
     balance [kpair_unique_l, hZF.1]
-  obtain_dep ⟨D, V, F, hD', hF', hBij, hGraph, hV, K, hReg⟩ := fillₛ order_recode_l via [inj]
+  haveₛ⟨D, V, F, hD', hF', hBij, hGraph, hV, K, hReg⟩ := order_recode_l via [inj]
   have hD q : M.mem q D ↔ ∃ c, M.mem c C ∧ Row_code_d M α t c q :=
     (hD' q).trans (exists_congr fun c => and_congr_right fun _ => hφ c q)
   have hF c q : Entry_d M c q F ↔ M.mem c C ∧ Row_code_d M α t c q :=
     (hF' c q).trans (and_congr_right fun _ => hφ c q)
   have pre q (hq : M.mem q D) : ∃ p s, M.mem p B ∧ Row_append_d M α t p s q := by
-    obtain_dep ⟨c, hc, p, s, hcp, hpq⟩ := (hD q).mp hq
+    haveₛ⟨c, hc, p, s, hcp, hpq⟩ := (hD q).mp hq
     exact ⟨p, s, ((two_step_mem_l h hcp).mp hc).2.1.1, hpq⟩
   refine_pack ⟨D, V, F, hD, hF, hBij, hGraph, hV, K, hReg, ?_, ?_, ?_⟩
   · intro q hq
     balance [row_append_row_l, hrow] via [pre q hq]
   · intro q hq
-    obtain_dep ⟨p, s, hp, hpq⟩ := pre q hq
+    haveₛ⟨p, s, hp, hpq⟩ := pre q hq
     exact ⟨p, hp, (hrow p hp).graph, row_append_prefix_l hα (hrow p hp) hpq⟩
   · intro 𝒞 I k ω hω hs q hq
     balance [row_append_supp_l, hs] via [pre q hq]

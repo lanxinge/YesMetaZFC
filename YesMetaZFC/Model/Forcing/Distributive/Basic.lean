@@ -25,9 +25,9 @@ theoremₛ distributive_intersection_l (hZF : M.Models ZF) {B R z ω} (hD : Dist
   letₛ W := ⟪⋃({ω, B} as P)⟫
   have hw i (hi : M.mem i ω) : M.mem i W := (hW i).mpr ⟨ω, (hP ω).mpr (Or.inl rfl), hi⟩
   have hb q (hq : M.mem q B) : M.mem q W := (hW q).mpr ⟨B, (hP B).mpr (Or.inr rfl), hq⟩
-  obtain_dep ⟨H, _, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
-  obtain_dep ⟨q, hq, hi⟩ := hD H (fun i hi p hp => by
-    obtain_dep ⟨q, hq, hφ⟩ := hd i hi p hp
+  haveₛ⟨H, _, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
+  haveₛ⟨q, hq, hi⟩ := hD H (fun i hi p hp => by
+    haveₛ⟨q, hq, hφ⟩ := hd i hi p hp
     exact ⟨q, hq, (he i q).mpr ⟨hw i hi, hb q hq.1, hφ⟩⟩)
     (fun i hi p q hp hq h => (he i q).mpr
       ⟨hw i hi, hb q hq.1, by balance [hl, ((he i p).mp h).2.2]⟩) hp hn

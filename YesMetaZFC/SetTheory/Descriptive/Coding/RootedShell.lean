@@ -36,17 +36,17 @@ theoremₛ rc_real_rank_l {ω V b} (hw : M.IsOmega ω) (r : V_d I ω V)
   let ord := hw.isOrdinal kp
   have lim : M.IsLimitOrdinal ω := ⟨ord, by
     balance via [hw.1.1, hw.1.2], fun a aw => by
-      obtain_dep ⟨t,ht,tw⟩ := hw.1.2 a aw
+      haveₛ⟨t,ht,tw⟩ := hw.1.2 a aw
       exact ⟨t,tw,ht.predecessor_mem⟩⟩
   have g := fn0_function_l kp f
   refine ⟨?_,?_⟩
   · intro p pb
-    obtain_dep ⟨i,v,iv⟩ := g.1.1 p pb
+    haveₛ⟨i,v,iv⟩ := g.1.1 p pb
     have edge : Rd_entry_d i v b := ⟨p,iv,pb⟩
     balance [ZF.v_kpair_mem_l, ZF.v_ordinal_mem_l, g.input_mem_of_pairMember, g.output_mem_of_pairMember]
   · intro bV
-    obtain_dep ⟨β,W,βw,rW,sub⟩ := (ZF.v_unfold_l I z r b).mp bV
-    obtain_dep ⟨v,_,p,edge,pb⟩ := g.2.2 β βw
+    haveₛ⟨β,W,βw,rW,sub⟩ := (ZF.v_unfold_l I z r b).mp bV
+    haveₛ⟨v,_,p,edge,pb⟩ := g.2.2 β βw
     have βW := (KPair_d.mem_l M edge (v_transitive_l I rW) (sub p pb)).1
     balance [KP.mem_irrefl_d, ZF.v_ordinal_height_l, ord.mem]
 
@@ -61,7 +61,7 @@ theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
   let kp := ZF.modelsKP z
   let ord := hw.isOrdinal kp
   have lim : M.IsLimitOrdinal ω := ⟨ord,⟨o,ow⟩,fun a aw => by
-    obtain_dep ⟨t,ht,tw⟩ := hw.1.2 a aw
+    haveₛ⟨t,ht,tw⟩ := hw.1.2 a aw
     exact ⟨t,tw,ht.predecessor_mem⟩⟩
   have oV := ZF.v_ordinal_mem_l I z r ow
   have sing {x y : M.Domain} (h : M.IsSingletonOf x y) : ∀ a, M.mem a x ↔ a = y ∨ a = y :=
@@ -82,7 +82,7 @@ theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
       subst i
       exact fun x => (ht x).trans (or_comm.trans (or_congr_right ⟨fun e => congrArg some e.symm,fun e => (Option.some.inj e).symm⟩))
   have next (i : Fin 5) := (h.row i _).mpr (Or.inl rfl)
-  obtain_dep ⟨sub,out⟩ := rc_real_rank_l z hw r f
+  haveₛ⟨sub,out⟩ := rc_real_rank_l z hw r f
   have outside (i : Fin 6) : ¬ M.mem (s i) V :=
     Fin.reverseInduction (h.real ▸ out)
       (fun i ih hi => ih (v_transitive_l I r _ hi _ (next i))) i
@@ -105,7 +105,7 @@ theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
     · exact (KP.mem_irrefl_d kp (a j) (eq ▸ down lt j.isLt)).elim
     · exact Fin.ext e
     · exact (KP.mem_irrefl_d kp (a i) (eq.symm ▸ down gt i.isLt)).elim
-  obtain_dep ⟨S,set⟩ := wt_set_l kp s
+  haveₛ⟨S,set⟩ := wt_set_l kp s
   obtainₛ T, union := ⟪V ∪ S⟫
   have cover x := (union x).trans (or_congr_right (set x))
   refine_pack ⟨s,p,T,h,⟨v,hp,d,t,hd,ht,hv⟩,⟨e,w,he,hW,hj⟩,inj,outside,?_,cover⟩

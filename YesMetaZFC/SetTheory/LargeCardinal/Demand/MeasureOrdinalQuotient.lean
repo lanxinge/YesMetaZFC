@@ -26,15 +26,15 @@ private theoremₛ rq_compare_l {D θ U f g} (oθ : M.IsOrdinal θ)
     obtainₛ B, comp := ⟪z ∈ D | z ∉ A⟫
     obtainₛ P, power := ⟪𝒫(D)⟫
     exact ⟨A,B,law,comp,FilterZF.maximal_decides_d kp power ultra (fun i h => ((law i).mp h).1) comp⟩
-  obtain_dep ⟨A,A',a,b,ab⟩ := split f g
+  haveₛ⟨A,A',a,b,ab⟩ := split f g
   rcases ab with aU | bU
   · exact .inr (.inl ⟨A,aU,fun i h => ((a i).mp h).2⟩)
-  obtain_dep ⟨C,C',c,d,cd⟩ := split g f
+  haveₛ⟨C,C',c,d,cd⟩ := split g f
   rcases cd with cU | dU
   · exact .inr (.inr ⟨C,cU,fun i h => ((c i).mp h).2⟩)
-  obtain_dep ⟨E,eU,eb,ed⟩ := ultra.1.2.2.2 A' C' bU dU
+  haveₛ⟨E,eU,eb,ed⟩ := ultra.1.2.2.2 A' C' bU dU
   refine .inl ⟨E,eU,fun i h => ?_⟩
-  obtain_dep ⟨iD,na⟩ := (b i).mp (eb i h)
+  haveₛ⟨iD,na⟩ := (b i).mp (eb i h)
   have nc := ((d i).mp (ed i h)).2
   chaseₛ [ff] at i as ⟨x,xθ,ix⟩
   chaseₛ [fg] at i as ⟨y,yθ,iy⟩
@@ -62,8 +62,8 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
   obtainₛ G, space := ⟪D ⟶ θ⟫ using I
   obtain ⟨a,aθ⟩ := ne
   obtainₛ f, ff, _ := ⟪D ↦ a⟫ using I
-  obtain_dep ⟨R,well,rel⟩ := wf_membership_l Z θ
-  obtain_dep ⟨c,p,C,T,h⟩ := rp_model_exists_l I Z ultra.1.base_l
+  haveₛ⟨R,well,rel⟩ := wf_membership_l Z θ
+  haveₛ⟨c,p,C,T,h⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f h => fn0_of_function_l kp ((space f).mp h)) ⟨f,(space f).mpr ff⟩ R
   have wf := rp_wf_l Z hw dc ultra.1 complete (fun _ h => h) well h
   have lt f g : Rp_rel_d I θ U R f g ↔ ∃ A, M.mem A U ∧ ∀ i, M.mem i A → Rq_point_d θ f g i := by
@@ -78,27 +78,27 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
   have linear : M.IsSetCodedLinearOrder I T C := by
     refine ⟨h.code.2.2.1,⟨?_,?_⟩,?_⟩
     · intro B bC bb
-      obtain_dep ⟨f,fp⟩ := rep B bC
-      obtain_dep ⟨A,aU,desc⟩ := (points fp fp).mp bb
-      obtain_dep ⟨i,ia⟩ := ultra.2.1 A aU
-      obtain_dep ⟨x,xθ,y,yθ,ix,iy,xy⟩ := desc i ia
+      haveₛ⟨f,fp⟩ := rep B bC
+      haveₛ⟨A,aU,desc⟩ := (points fp fp).mp bb
+      haveₛ⟨i,ia⟩ := ultra.2.1 A aU
+      haveₛ⟨x,xθ,y,yθ,ix,iy,xy⟩ := desc i ia
       have fn := (space f).mp (by chaseₛ [h.map.projection])
       exact KP.mem_irrefl_d kp x ((fn.1.2 i y x iy ix) ▸ xy)
     · intro B bC E eC F fC be ef
-      obtain_dep ⟨f,fp⟩ := rep B bC
-      obtain_dep ⟨g,gp⟩ := rep E eC
+      haveₛ⟨f,fp⟩ := rep B bC
+      haveₛ⟨g,gp⟩ := rep E eC
       obtain ⟨h₀,hp⟩ := rep F fC
-      obtain_dep ⟨A,aU,ab⟩ := (points fp gp).mp be
-      obtain_dep ⟨B',bU,bc⟩ := (points gp hp).mp ef
-      obtain_dep ⟨L,lU,la,lb⟩ := ultra.1.2.2.2 A B' aU bU
+      haveₛ⟨A,aU,ab⟩ := (points fp gp).mp be
+      haveₛ⟨B',bU,bc⟩ := (points gp hp).mp ef
+      haveₛ⟨L,lU,la,lb⟩ := ultra.1.2.2.2 A B' aU bU
       refine (points fp hp).mpr ⟨L,lU,fun i il => ?_⟩
-      obtain_dep ⟨x,xθ,y,yθ,ix,iy,xy⟩ := ab i (la i il)
-      obtain_dep ⟨z,zθ,t,tθ,iz,it,zt⟩ := bc i (lb i il)
+      haveₛ⟨x,xθ,y,yθ,ix,iy,xy⟩ := ab i (la i il)
+      haveₛ⟨z,zθ,t,tθ,iz,it,zt⟩ := bc i (lb i il)
       chaseₛ [h.map] as eq : z = y
       exact_pack ⟨x,xθ,t,tθ,ix,it,(oθ.mem tθ).transitive y (eq ▸ zt) x xy⟩
     · intro B bC E eC
-      obtain_dep ⟨f,fp⟩ := rep B bC
-      obtain_dep ⟨g,gp⟩ := rep E eC
+      haveₛ⟨f,fp⟩ := rep B bC
+      haveₛ⟨g,gp⟩ := rep E eC
       have fn := fn0_of_function_l kp ((space f).mp (by chaseₛ [h.map.projection]))
       have gn := fn0_of_function_l kp ((space g).mp (by chaseₛ [h.map.projection]))
       rcases rq_compare_l Z oθ ultra fn gn with eq | le | gt
@@ -108,23 +108,23 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
       · exact .inr (.inr ((points gp fp).mpr gt))
   have order : M.IsSetCodedWellOrder I T C := by
     refine ⟨linear,fun A aC nonempty => ?_⟩
-    obtain_dep ⟨B,bA,least⟩ := wf A aC nonempty
+    haveₛ⟨B,bA,least⟩ := wf A aC nonempty
     refine ⟨B,bA,fun E eA => ?_⟩
     rcases linear.2.2 B (aC B bA) E (aC E eA) with eq | low | high
     · exact .inl eq
     · exact .inr low
     · exact (least E eA high).elim
-  obtain_dep ⟨δ, ⟨k,collapse,range⟩, _⟩ := ZF.wellOrderType_existsUnique Z I order
+  haveₛ⟨δ, ⟨k,collapse,range⟩, _⟩ := ZF.wellOrderType_existsUnique Z I order
   have kf : M.IsSetFunctionFromTo I k C δ :=
     ⟨collapse.1,collapse.2.1,fun B bC => ((collapse.2.1 B).mp bC).imp fun a h => ⟨(range a).mpr ⟨B,h⟩,h⟩⟩
   obtainₛ q, qf, graph := ⟪k ∘ p⟫ via h.map.projection, kf
   refine_pack ⟨G,δ,q,space,Structure.IsWellOrderType.isOrdinal Z I order ⟨k,collapse,range⟩,qf,?_,?_⟩
   · intro a ha
-    obtain_dep ⟨B,ba⟩ := (range a).mp ha
+    haveₛ⟨B,ba⟩ := (range a).mp ha
     chaseₛ [h.map]
   intro f g a b fa gb
-  obtain_dep ⟨_,B,fp,ba⟩ := (graph f a).mp fa
-  obtain_dep ⟨_,E,gp,eb⟩ := (graph g b).mp gb
+  haveₛ⟨_,B,fp,ba⟩ := (graph f a).mp fa
+  haveₛ⟨_,E,gp,eb⟩ := (graph g b).mp gb
   have kernel := rp_kernel_l I Z.1 ultra.1.base_l h.map fp gp
   refine ⟨⟨fun e => kernel.mp (collapse.isSetInjective Z I order B E b (e ▸ ba) eb),?_⟩,
     (collapse.relation_iff_mem Z I order ba eb).symm.trans (points fp gp)⟩
@@ -148,7 +148,7 @@ private theoremₛ rq_test_pull_l {D E θ U V t f g f' g'}
     (∃ A, M.mem A U ∧ ∀ i, M.mem i A → Rq_test_d b θ f g i) ↔
       ∃ B, M.mem B V ∧ ∀ i, M.mem i B → Rq_test_d b θ f' g' i := by
   obtainₛ A, ra := ⟪i ∈ D | Rq_test_d[b] (θ, f, g, i)⟫
-  obtain_dep ⟨B,pull⟩ := ed_pull_l Z E t A
+  haveₛ⟨B,pull⟩ := ed_pull_l Z E t A
   have read {i j} (ij : Rd_entry_d i j t) :
       Rq_test_d b θ f' g' i ↔ Rq_test_d b θ f g j := by
     cases b
@@ -185,8 +185,8 @@ theoremₛ Rq_ordinal_quotient_d.project_l
   let kp := ZF.modelsKP Z
   have comparison {a b x y} (ax : Rq_lift_value_d E D θ t q r a x) (by₀ : Rq_lift_value_d E D θ t q r b y) :
       (a = b ↔ x = y) ∧ (M.mem a b ↔ M.mem x y) := by
-    obtain_dep ⟨f,f',fa,fx,cf⟩ := ax
-    obtain_dep ⟨g,g',gb,gy,cg⟩ := by₀
+    haveₛ⟨f,f',fa,fx,cf⟩ := ax
+    haveₛ⟨g,g',gb,gy,cg⟩ := by₀
     have ff := fn0_of_function_l kp ((h.space f).mp (by chaseₛ [h.function]))
     have fg := fn0_of_function_l kp ((h.space g).mp (by chaseₛ [h.function]))
     haveₛ old := h.read .. fa gb
@@ -196,9 +196,9 @@ theoremₛ Rq_ordinal_quotient_d.project_l
   obtainₛ (point) j, fn, graph := ⟪a ∈ δ ↦ b ∈ γ | Rq_lift_value_d(E, D, θ, t, q, r, a, b)⟫ using I
   case value =>
     intro a ha
-    obtain_dep ⟨f,fG,fa⟩ := h.onto a ha
+    haveₛ⟨f,fG,fa⟩ := h.onto a ha
     have ff := fn0_of_function_l kp ((h.space f).mp fG)
-    obtain_dep ⟨f',cp⟩ := cp0_exists_l kp ft ff
+    haveₛ⟨f',cp⟩ := cp0_exists_l kp ft ff
     have fH := (k.space f').mpr (fn0_function_l kp cp.1)
     chaseₛ [k.function] at f' as ⟨b,_,fb⟩
     refine ⟨b, by chaseₛ [k.function] , ⟨f,f',fa,fb,cp⟩, ?_⟩
@@ -207,7 +207,7 @@ theoremₛ Rq_ordinal_quotient_d.project_l
   have law a b : Rd_entry_d a b j ↔ Rq_lift_value_d E D θ t q r a b := by
     refine (graph a b).trans ⟨fun h => h.2,?_⟩
     intro h₀
-    obtain_dep ⟨f,g,fa,gb,cp⟩ := h₀
+    haveₛ⟨f,g,fa,gb,cp⟩ := h₀
     exact ⟨by chaseₛ [h.function] ,⟨f,g,fa,gb,cp⟩⟩
   refine ⟨j,⟨fn,fun a b x ax bx => ?_⟩,law,fun a b x y ax by₀ => ?_⟩
   · exact (comparison ((law a x).mp ax) ((law b x).mp bx)).1.mpr rfl
@@ -230,14 +230,14 @@ theoremₛ rq_lift_comp_l
   constructor
   · rintro ⟨f,h,fx,hz,fh⟩
     have ff := middle fx
-    obtain_dep ⟨g,fg⟩ := cp0_exists_l kp ft ff
+    haveₛ⟨g,fg⟩ := cp0_exists_l kp ft ff
     chaseₛ [b.function, ((b.space g).mpr (fn0_function_l kp fg.1))] at g as ⟨y,_,gy⟩
-    obtain_dep ⟨h',gh'⟩ := cp0_exists_l kp fs fg.1
+    haveₛ⟨h',gh'⟩ := cp0_exists_l kp fs fg.1
     have same := cp0_unique_l Z.1 fu.1 ff (fillₛ Cp0_d.assoc_l via []) fh
     exact ⟨y,(l x y).mpr ⟨f,g,fx,gy,fg⟩,(m y z).mpr ⟨g,h,gy,hz,same ▸ gh'⟩⟩
   · rintro ⟨y,xy,yz⟩
-    obtain_dep ⟨f,g,fx,gy,fg⟩ := (l x y).mp xy
-    obtain_dep ⟨h,gh⟩ := cp0_exists_l kp fs fg.1
+    haveₛ⟨f,g,fx,gy,fg⟩ := (l x y).mp xy
+    haveₛ⟨h,gh⟩ := cp0_exists_l kp fs fg.1
     chaseₛ [c.function, ((c.space h).mpr (fn0_function_l kp gh.1))] at h as ⟨z',_,hz⟩
     have yh := (m y z').mpr ⟨g,h,gy,hz,gh⟩
     have same := jk.1.2 y z' z yh yz

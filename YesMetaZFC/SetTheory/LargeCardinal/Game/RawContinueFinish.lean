@@ -157,7 +157,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have hZ := ZF.modelsKP targetZF
   let Zn := smdl_structure_l I (R := R₂) mt.2.1
   have omegaOwner := numbersP.omega_l I (ZF.modelsKP hZF) tree.omega hP.1
-  obtain_dep ⟨η₂,C₂,iw,iη,iC,current,ne',ι₂,replyEnv,points,issued₂,eqω,ordinal₂,bound₂,belowδ,member₂,
+  haveₛ⟨η₂,C₂,iw,iη,iC,current,ne',ι₂,replyEnv,points,issued₂,eqω,ordinal₂,bound₂,belowδ,member₂,
     regular₂,replyValues,reflected,sameReply,label,domain,type,finiteL,finiteN,pointBase,belowτ,key,
     Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queryRow⟩ := transport.input_l hZF tree.omega
       mn mp mt hN ownerZF targetZF request.context saved₂.context embed₂ nc nd ι ρ₂ issued round₂
@@ -172,7 +172,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have rootContext := (rootComp.2 C₀ C₂).mpr ⟨C,slice.context,iC⟩
   have targetName := (rootComp.2 S₀ _).mpr ⟨v 7,request.name,currentPoints 7⟩
   have targetAlphabet := (rootComp.2 A₀ _).mpr ⟨v 6,request.alphabet,currentPoints 6⟩
-  obtain_dep ⟨γ₂,Vγ₂,tγ₂,ig₂,iV₂,comp₂,slice₂,highγ₂,roots₂⟩ := sliceP.continue_step_l hZF second mp mt hP hZ
+  haveₛ⟨γ₂,Vγ₂,tγ₂,ig₂,iV₂,comp₂,slice₂,highγ₂,roots₂⟩ := sliceP.continue_step_l hZF second mp mt hP hZ
     (ρ₂.bound 21).val Kκ rankKκ κL lower₂ roots₁ inverse (fun x hx y E xy => lowSquare₂ x y E hx xy)
     rootMapP.1.1.1 right.1.1 (fun x hx => ((cut.carrier x).mp hx).1) rootComp rootContext
   have ownerω : Rd_entry_d wp w₂ gc := hw₂ ▸ transport.omega
@@ -183,8 +183,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have lowerFinal x (hx : Rd_entry_d x γ₂ R₂) : Rd_entry_d x (ι₂.bound 24).val.val R₂ :=
     ordκ.transitive ⟨γ₂,slice₂.rank.1⟩ (bound₂ γ₂ highγ₂) ⟨x,(mt.2.2.2 x γ₂ hx).1⟩ hx
   have h₀ := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF tree.omega))
-  obtain_dep ⟨AZ,fA,alphabetRange,alphabetBij,alphabetRest⟩ :=
-    (fillₛ cut.alphabet_l via [h₀, rootMapZ.1.1.1])
+  haveₛ⟨AZ,fA,alphabetRange,alphabetBij,alphabetRest⟩ := cut.alphabet_l via [h₀, rootMapZ.1.1.1]
   -- 三个实际表项沿新根方块回到这次重启回答，再沿同一第二池返回。
   let queryEnv : Env (rt_model_l Cz ne') 12 :=
     ⟨fun i => [ι₂.bound 0,ι₂.bound 1,ι₂.bound 27,ι₂.bound 28,ι₂.bound 26,ι₂.bound 1,ι₂.bound 1,
@@ -250,17 +249,17 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
     (first.pred Vγ Vγp iVγ (ρ₂.bound 40).val.val).mpr ⟨s₀.val,lowShort,shortPoint⟩
   have lowK := (KP.v_compare_l hP rankGp rankKκ (fun x hx => lower₂ x.val hx)).1
   have shortBack : Rd_entry_d (ρ₂.bound 40).val.val s₀.val kback := by balance via []
-  obtain_dep ⟨sZ,_,shortEdge⟩ := embed₂.1.1.2.2 s₀.val s₀.property
+  haveₛ⟨sZ,_,shortEdge⟩ := embed₂.1.1.2.2 s₀.val s₀.property
   have shortImage : Rd_entry_d (ρ₂.bound 40).val.val sZ gc :=
     (fillₛ lowSquare₂ .. sZ (lowK _ shortLow) shortBack).mpr shortEdge
   have shortPlay := queryPlay.map_l I hZF tree.omega mn mt embed₂ iC (points 4) (points 3) (points 20) shortEdge
   -- 原轮号和原前缀只沿实际 parent 边搬运，当前模型并非第二施加的所属模型。
   have digits := (request.numbers.omega_map_l I hZF tree.omega mn mt embed₂ sourceZc.ext certificateZ.ext numbers₂).2
   have indexPoint : Rd_entry_d k (ι₂.bound 19).val.val z₂ := by
-    obtain_dep ⟨n',_,nn'⟩ := numbers₂.injection.1.2.2 k request.finite
+    haveₛ⟨n',_,nn'⟩ := numbers₂.injection.1.2.2 k request.finite
     have ni := digits k (v 19) n' request.index nn'
     exact embed₂.1.1.1.2 (v 19) n' _ ni (currentPoints 19) ▸ nn'
-  obtain_dep ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mt.2.1 hZ.1 wz
+  haveₛ⟨k',index⟩ := tg_round_index_l I (ZF.modelsKP hZF) tree.omega mt.2.1 hZ.1 wz
     (ι₂.bound 19).val numbers₂ ((numbers₂.image _).mpr ⟨k,request.finite,indexPoint⟩)
   have indexEq := numbers₂.injection.2 k' k (ι₂.bound 19).val.val index.point indexPoint
   subst k'
@@ -280,9 +279,8 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   -- 第二条原边的 parent 是原 n，owner 是第一次新结点 m；支撑恰追加新保存的 L₂。
   have parentNode := extension₁.2.2.1 n c qn
   have parentRoot := (extension₁.2.2.2.1 o n q hm.predecessor_mem).mpr request.origin
-  obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂⟩ :=
-    (fillₛ extend₂ via [extension₁.1])
-  obtain_dep ⟨Λ₂,lf₂,levels₂,entries₂⟩ := fillₛ tree₁.levels_extend_l via [extension₁.1]
+  haveₛ⟨θ₂,T₂,Q₂,G₂,E₂,tree₂,extension₂,node₂,edge₂,move₂,root₂⟩ := extend₂ via [extension₁.1]
+  haveₛ⟨Λ₂,lf₂,levels₂,entries₂⟩ := tree₁.levels_extend_l via [extension₁.1]
   have critical (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E) :
       Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q₂ G₂ E₂ :=
     extension₂.raw_critical_apply_l I (ZF.modelsKP hZF)

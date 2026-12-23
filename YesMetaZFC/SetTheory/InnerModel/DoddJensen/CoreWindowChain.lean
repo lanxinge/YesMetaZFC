@@ -48,10 +48,9 @@ theoremₛ Dj_window_model_d.chain_l :
   have qv : D.MemberSubset Q V := fun x h => ((rq x).mp h).elim (rv x) (fun eq => eq.symm ▸ pv)
   have sm := ZF.infinite_insert_l J W ho inf (ZF.infinite_insert_l J W ho inf
     (ZF.infinite_insert_l J W ho inf (ZF.exists_inclusionInjection W J (fun _ h => h)) va) ar) rq
-  obtain_dep ⟨X,hx,qx⟩ := dj_inner_hull_l C hw inf w.model qv sm
+  haveₛ⟨X,hx,qx⟩ := dj_inner_hull_l C hw inf w.model qv sm
   have sub := KP.kp_sub_image_l e im.full (w.trans F fv)
-  obtain_dep ⟨T,L,g,inc,all,⟨n,zero,nx⟩,step⟩ :=
-    dj_inner_chain_l C hw inf w.model w.subsets hx (fn.mono_target_l sub)
+  haveₛ⟨T,L,g,inc,all,⟨n,zero,nx⟩,step⟩ := dj_inner_chain_l C hw inf w.model w.subsets hx (fn.mono_target_l sub)
   refine ⟨T,⟨L,g⟩,inc,fun _ _ e' => all _ (g.output_mem_of_pairMember e'),?_,?_⟩
   · intro i Y iy
     have xy : M.MemberSubset X Y := by
@@ -67,7 +66,7 @@ theoremₛ Dj_window_model_d.chain_l :
     exact ⟨fun z zv => a ⟨z,v.property.transitive_l Z zv⟩ ((va _).mpr (.inl zv)),
       a v ((va _).mpr (.inr rfl)),r t ((ar _).mpr (.inr rfl)),q P ((rq _).mpr (.inr rfl))⟩
   intro i j f Y s edge jy
-  obtain_dep ⟨B,_,ib⟩ := g.2.2 i (fn.bound_l edge).1
+  haveₛ⟨B,_,ib⟩ := g.2.2 i (fn.bound_l edge).1
   balance [step]
 
 end YesMetaZFC.SetTheory.InnerModel

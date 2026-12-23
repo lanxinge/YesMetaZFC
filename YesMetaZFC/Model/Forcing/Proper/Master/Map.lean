@@ -24,20 +24,20 @@ theoremₛ mstr_map_l {ω χ H c J d N K P R Q S F p q} (hω : M.IsOmega ω)
   have htr := ZF.h_transitive_l I hZF hH
   have nz {a X} (ha : M.mem a X) : a ≠ X := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) X (he ▸ ha)
   refine ⟨fn.output_mem_of_pairMember hpq, nz (fn.output_mem_of_pairMember hpq), fun D hDN hD r hr => ?_⟩
-  obtain_dep ⟨E, hEN, hE⟩ := selem_rel_pull_l hZF hω hχ hH hJ hSub hElem hPN hFN hDN
+  haveₛ⟨E, hEN, hE⟩ := selem_rel_pull_l hZF hω hχ hH hJ hSub hElem hPN hFN hDN
   have hd : Dense_set_d M P R P E := by
     refine ⟨fun a ha => ⟨hE.1 a ha, nz (hE.1 a ha)⟩, fun a ha _ => ?_⟩
     chaseₛ [fn] at a as ⟨x, hx, hax⟩
-    obtain_dep ⟨y, hyx, hyD⟩ := hD.2 x hx (nz hx)
-    obtain_dep ⟨b, hb, hby⟩ := hF.2 y hyx.1
+    haveₛ⟨y, hyx, hyD⟩ := hD.2 x hx (nz hx)
+    haveₛ⟨b, hb, hby⟩ := hF.2 y hyx.1
     exact ⟨b, ⟨hb, nz hb, (hIso b a y x hby hax).mp hyx.2.2⟩,
       (hE.2 b hb).mpr ⟨y, hby, hyD⟩⟩
-  obtain_dep ⟨a, ha, har⟩ := hF.2 r hr.1
-  obtain_dep ⟨b, hbE, hbN, k, hka, hkb⟩ := hm.2.2 E hEN hd a
+  haveₛ⟨a, ha, har⟩ := hF.2 r hr.1
+  haveₛ⟨b, hbE, hbN, k, hka, hkb⟩ := hm.2.2 E hEN hd a
     ⟨ha, nz ha, (hIso a p r q har hpq).mp hr.2.2⟩
   chaseₛ [fn, (hE.1 b hbE)] at b as ⟨y, hy, hby⟩
   have hyN := selem_entry_value_l I hJ htr hZF hω hSub hElem hFN hbN fn.1.2 hby
-  obtain_dep ⟨y', hby', hy'D⟩ := (hE.2 b (hE.1 b hbE)).mp hbE
+  haveₛ⟨y', hby', hy'D⟩ := (hE.2 b (hE.1 b hbE)).mp hbE
   have he := fn.1.2 b y' y hby' hby
   chaseₛ [fn, hka.1] at k as ⟨w, hw, hkw⟩
   exact_pack ⟨y, he ▸ hy'D, hyN, w, ⟨hw, nz hw, (hIso k a w r hkw har).mpr hka.2.2⟩,

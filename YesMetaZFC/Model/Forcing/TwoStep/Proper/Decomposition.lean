@@ -28,19 +28,19 @@ theoremₛ two_step_master_first_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   have hq := ((two_step_mem_l h hvq).mp hm.1).2.1
   refine ⟨hq.1, hq.2.1, fun D hDN hD r hr => ?_⟩
-  obtain_dep ⟨F, hFN, hF⟩ := selem_fst_pull_l hZF hω hχ hH hJ hSub hElem hC hDN
+  haveₛ⟨F, hFN, hF⟩ := selem_fst_pull_l hZF hω hχ hH hJ hSub hElem hC hDN
   have hFdense : Dense_set_d M C S C F := by
     refine ⟨fun x hx => ⟨hF.1 x hx, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hF.1 x hx)⟩,
       fun x hx _ => ?_⟩
-    obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
-    obtain_dep ⟨a, hap, haD⟩ := hD.2 p hp.1 hp.2.1
-    obtain_dep ⟨y, hya, hyx⟩ := fillₛ two_step_lift_l via []
+    haveₛ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
+    haveₛ⟨a, hap, haD⟩ := hD.2 p hp.1 hp.2.1
+    haveₛ⟨y, hya, hyx⟩ := two_step_lift_l via []
     exact ⟨y, hyx, (hF.2 y hyx.1).mpr ⟨a, s, hya, haD⟩⟩
-  obtain_dep ⟨w, hwr, hwv⟩ := fillₛ two_step_lift_l via [hm.1]
-  obtain_dep ⟨x, hxF, hxN, j, hjw, hjx⟩ := hm.2.2 F hFN hFdense w hwv
-  obtain_dep ⟨p, s, hxp, hpD⟩ := (hF.2 x (hF.1 x hxF)).mp hxF
+  haveₛ⟨w, hwr, hwv⟩ := two_step_lift_l via [hm.1]
+  haveₛ⟨x, hxF, hxN, j, hjw, hjx⟩ := hm.2.2 F hFN hFdense w hwv
+  haveₛ⟨p, s, hxp, hpD⟩ := (hF.2 x (hF.1 x hxF)).mp hxF
   have hpN := (selem_kpair_coords_l I hZF hω (ZF.h_transitive_l I hZF hH) hJ hSub hElem hxN hxp).1
-  obtain_dep ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjw.1
+  haveₛ⟨a, u, hja, _, _, _⟩ := (h.conditions j).mp hjw.1
   have har := ((two_step_le_l h hjw.1 hwv.1 hja hwr).mp hjw.2.2).1
   have hap := ((two_step_le_l h hjw.1 (hF.1 x hxF) hja hxp).mp hjx).1
   balance via [hap]

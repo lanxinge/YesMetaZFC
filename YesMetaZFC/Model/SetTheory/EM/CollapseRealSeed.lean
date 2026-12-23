@@ -74,7 +74,7 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     transferₛ via tr reading pair0_sat_l
   have kpairs {a d p : M.Domain} (ha : M.mem a X) (hd : M.mem d X) (hp : M.mem p X)
       (h : KPair_d M p a d) (pa : P a) (pd : P d) : P p := by
-    obtain_dep ⟨s,t,hs,ht,hp'⟩ := h
+    haveₛ⟨s,t,hs,ht,hp'⟩ := h
     have sX := tr p hp s ((hp' s).mpr (Or.inl rfl))
     have tX := tr p hp t ((hp' t).mpr (Or.inr rfl))
     exact pair sX tX hp hp' (pair ha ha sX (fun x => (hs x).trans ⟨Or.inl,fun h => h.elim id id⟩) pa pa)
@@ -85,15 +85,15 @@ theoremₛ er_real_seed_value_l (z) {ω B S C X k : M.Domain}
     rcases path with rfl | ⟨r,hr,rfl | ⟨p,hp,rfl | ⟨q,hq,rfl | ⟨d,hd,rfl⟩⟩⟩⟩
     · exact base
     · balance [reals]
-    · obtain_dep ⟨i,hi,j,hj,ij⟩ := (realFn r hr).1 x hp
+    · haveₛ⟨i,hi,j,hj,ij⟩ := (realFn r hr).1 x hp
       exact kpairs (tr ω ωX i hi) (tr ω ωX j hj) (tr r (tr B BX r hr) x hp) ij (nat i hi) (nat j hj)
-    · obtain_dep ⟨i,hi,j,hj,s,t,hs,ht,hst⟩ := (realFn r hr).1 p hp
+    · haveₛ⟨i,hi,j,hj,s,t,hs,ht,hst⟩ := (realFn r hr).1 p hp
       have hxX := tr p (tr r (tr B BX r hr) p hp) x hq
       rcases (hst x).mp hq with rfl | rfl
       · exact pair (tr ω ωX i hi) (tr ω ωX i hi) hxX
           (fun x => (hs x).trans ⟨Or.inl,fun h => h.elim id id⟩) (nat i hi) (nat i hi)
       · balance [pair, tr, nat]
-    · obtain_dep ⟨i,hi,j,hj,ij⟩ := (realFn r hr).1 p hp
+    · haveₛ⟨i,hi,j,hj,ij⟩ := (realFn r hr).1 p hp
       exact ((kpair_union_l M ij x).mp ⟨q,hq,hd⟩).elim (fun e => nat x (e.symm ▸ hi)) (fun e => nat x (e.symm ▸ hj))
   obtain ⟨s,ts⟩ := ZF.tc_exists_l J zX b
   let e : N.Domain → M.Domain := Subtype.val

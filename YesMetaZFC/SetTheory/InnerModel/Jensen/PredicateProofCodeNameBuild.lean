@@ -22,38 +22,37 @@ theoremₛ ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x}
   let ow := hw.isOrdinal k
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
-  obtain_dep ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
   have nat b : M.mem b ω ↔ KP.N0_d b := (hw'.eq_l Z.1 hw) ▸ wnat b
   have nt b (bw : M.mem b ω) : M.mem b C := ja_natural_mem_l Z hC hx ((nat b).mp bw)
-  obtain_dep ⟨B, m, L, par, mw, lC, l, desc, _⟩ := ra_pc_param_decreasing_l Z hw oa hC hx
+  haveₛ⟨B, m, L, par, mw, lC, l, desc, _⟩ := ra_pc_param_decreasing_l Z hw oa hC hx
   have ⟨finB, ordB⟩ := par.bounds_l Z hw tr
-  obtain_dep ⟨bC, c, T, tC, F, fT, h, hT, cert, finF, root, leaves⟩ := par
+  haveₛ⟨bC, c, T, tC, F, fT, h, hT, cert, finF, root, leaves⟩ := par
   have ⟨_, cT, _, _, _⟩ := cert.at_l root
-  obtain_dep ⟨k', k'w, less⟩ := finF
-  obtain_dep ⟨n, R, nw, _, r⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) k'w less
+  haveₛ⟨k', k'w, less⟩ := finF
+  haveₛ⟨n, R, nw, _, r⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) k'w less
   have rC := rd_finite_seq_mem_l Z hw cl hx nw (r.1.1.mono_target_l I (fun p hp => tr T tC p (cert.trans F fT p hp)))
-  obtain_dep ⟨p, hp, hr⟩ := root
-  obtain_dep ⟨i, hi, ip⟩ := r.2 p hp
+  haveₛ⟨p, hp, hr⟩ := root
+  haveₛ⟨i, hi, ip⟩ := r.2 p hp
   have row : Ra_si_row_d F R i h c x := ⟨p, hp, ip, hr⟩
   have iw := ow.transitive n nw i hi
-  obtain_dep ⟨S, t, X, η, Q, tw, sf, trace⟩ := fillₛ ra_si_trace_exists_l via []
+  haveₛ⟨S, t, X, η, Q, tw, sf, trace⟩ := ra_si_trace_exists_l via []
   haveₛ sC := rd_finite_seq_mem_l via [hx, sf.mono_target_l I nt]
   obtain ⟨xC, ηC, qC⟩ := rd_nat_square_mem_l Z hw tr cl nt tw trace.2.1
   have so : M.IsOrdinalValuedSequence I S n :=
     ⟨⟨ow.mem nw, sf.1, sf.2.1⟩, fun _ _ b hb => ow.mem (by chaseₛ)⟩
-  obtain_dep ⟨z, enc⟩ := oc_seq_exists_l I Z nw so
+  haveₛ⟨z, enc⟩ := oc_seq_exists_l I Z nw so
   have zw := oc_seq_natural_l I Z hw sf enc
-  obtain_dep ⟨t₁, X₁, η₁, P₁, H, t₁C, x₁C, η₁C, p₁C, hC', seq⟩ :=
-    (fillₛ ja_nat_seq_cert_l via [nt z zw])
+  haveₛ⟨t₁, X₁, η₁, P₁, H, t₁C, x₁C, η₁C, p₁C, hC', seq⟩ := ja_nat_seq_cert_l via [nt z zw]
   letₛ D := ⟪z ∈ B | z ∈ ω⟫
   have dB : M.MemberSubset D B := fun b hb => ((hD b).mp hb).1
   have dw : M.MemberSubset D ω := fun b hb => ((hD b).mp hb).2
-  obtain_dep ⟨a, aw, bound⟩ := ZF.finite_nat_bound_l I Z hw (ZF.finite_subset_l I Z finB dB) dw
-  obtain_dep ⟨b, hb, bw⟩ := hw.1.1
-  obtain_dep ⟨e, ew, ecode⟩ := oc_quad_exists_l I Z hw zw iw aw bw
-  obtain_dep ⟨t₂, st, t₂w⟩ := hw.1.2 e ew
+  haveₛ⟨a, aw, bound⟩ := ZF.finite_nat_bound_l I Z hw (ZF.finite_subset_l I Z finB dB) dw
+  haveₛ⟨b, hb, bw⟩ := hw.1.1
+  haveₛ⟨e, ew, ecode⟩ := oc_quad_exists_l I Z hw zw iw aw bw
+  haveₛ⟨t₂, st, t₂w⟩ := hw.1.2 e ew
   obtainₛ X₂, prod := ⟪t₂ × t₂⟫ using I
-  obtain_dep ⟨η₂, P₂, sq⟩ := oc_square_exists_l Z (ow.mem t₂w) prod
+  haveₛ⟨η₂, P₂, sq⟩ := oc_square_exists_l Z (ow.mem t₂w) prod
   obtain ⟨zt, it, at', bt, unpack⟩ := fillₛ ecode.square_l via [st.predecessor_mem]
   obtain ⟨x₂C, η₂C, p₂C⟩ := rd_nat_square_mem_l Z hw tr cl nt t₂w sq
   have cap : M.MemberSubset a e := by
@@ -63,7 +62,7 @@ theoremₛ ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x}
   have above b (bB : M.mem b B) (bw : M.mem b ω) : M.mem b e :=
     cap b (bound b ((hD b).mpr ⟨bB, bw⟩))
   have ne : ¬ M.mem e B := fun h => KP.mem_irrefl_d k e (above e h ew)
-  obtain_dep ⟨p, pC, ins⟩ := rd_insert_closed_l k cl bC (nt e ew)
+  haveₛ⟨p, pC, ins⟩ := rd_insert_closed_l k cl bC (nt e ew)
   have ep := (ins e).mpr (.inr rfl)
   have sub : M.MemberSubset B p := fun b hb => (ins b).mpr (.inl hb)
   have ord_p b (hp : M.mem b p) : M.IsOrdinal b :=
@@ -77,7 +76,7 @@ theoremₛ ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x}
     ⟨S, sC⟩, ⟨L, lC⟩, ⟨R, rC⟩, ⟨t, nt t tw⟩, ⟨X, xC⟩, ⟨η, ηC⟩, ⟨Q, qC⟩,
     ⟨t₁, t₁C⟩, ⟨X₁, x₁C⟩, ⟨η₁, η₁C⟩, ⟨P₁, p₁C⟩, ⟨H, hC'⟩,
     ⟨t₂, nt t₂ t₂w⟩, ⟨X₂, x₂C⟩, ⟨η₂, η₂C⟩, ⟨P₂, p₂C⟩]
-  obtain_dep ⟨W, wC, _, _, inside⟩ := rd_finite_enclosed_l k cl tC cert.trans (Ls.map Subtype.val) (by
+  haveₛ⟨W, wC, _, _, inside⟩ := rd_finite_enclosed_l k cl tC cert.trans (Ls.map Subtype.val) (by
     intro v hv
     obtain ⟨u, _, rfl⟩ := List.mem_map.mp hv
     exact ja_transitive_enclosure_l Z hC u.property)

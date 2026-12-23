@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.Relative.Hierarchy
 import YesMetaZFC.Model.SetTheory.Sigma1Image
 import YesMetaZFC.Model.SetTheory.TransitiveImage
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递闭包的有限递归与绝对性
 
@@ -40,8 +41,8 @@ private theoremₛ tc_op_total_l (k ρ F) :
 
 private theoremₛ tc_op_det_l (k ρ) (F Y Z : M.Domain)
     (hy : tc_op_s.schema.denote ρ F Y) (hz : tc_op_s.schema.denote ρ F Z) : Y = Z := by
-  obtain_dep ⟨R, hR, B, hB, C, hC, hY⟩ := (tc_op_sat_l k ..).mp hy
-  obtain_dep ⟨R', hR', B', hB', C', hC', hZ⟩ := (tc_op_sat_l k ..).mp hz
+  haveₛ⟨R, hR, B, hB, C, hC, hY⟩ := (tc_op_sat_l k ..).mp hy
+  haveₛ⟨R', hR', B', hB', C', hC', hZ⟩ := (tc_op_sat_l k ..).mp hz
   obtain rfl := rd_fun_unique_l k.1 hR hR'
   obtain rfl := rd_fun_unique_l k.1 hB hB'
   obtain rfl := rd_fun_unique_l k.1 hC hC'
@@ -61,14 +62,14 @@ private theoremₛ tc_run_mem_l (K) {S a Y} (hY : Tc_run_d S a Y) (t : M.Domain)
     M.mem t Y ↔ M.mem t S ∨ ∃ b, M.mem b a ∧ ∃ V, Tc_run_d S b V ∧ ∃ z, M.mem z V ∧ M.mem t z := by
   let k := (KPi.models_iff_l.mp K).1
   have val i U : Tc_run_d S i U ↔ Rc_value_d tc_op_s (tc_env_l S) i U := rc_value_sat_l k.1 ..
-  obtain_dep ⟨F, _, hF, read⟩ := fillₛ rc_value_equation_l via [tc_op_det_l k _, (val a Y).mp hY]
-  obtain_dep ⟨R, hR, B, hB, C, hC, hYC⟩ := (tc_op_sat_l k ..).mp hF
+  haveₛ⟨F, _, hF, read⟩ := rc_value_equation_l via [tc_op_det_l k _, (val a Y).mp hY]
+  haveₛ⟨R, hR, B, hB, C, hC, hYC⟩ := (tc_op_sat_l k ..).mp hF
   refine (hYC t).trans (or_congr Iff.rfl ((hC t).trans ?_))
   constructor
   · rintro ⟨z, hz, tz⟩
-    obtain_dep ⟨V, hVR, hzV⟩ := (hB z).mp hz
+    haveₛ⟨V, hVR, hzV⟩ := (hB z).mp hz
     obtainₛ b from (hR V).mp hVR
-    obtain_dep ⟨ha, hV⟩ := (read b V).mp hb
+    haveₛ⟨ha, hV⟩ := (read b V).mp hb
     exact ⟨b, ha, V, (val b V).mpr hV, z, hzV, tz⟩
   · rintro ⟨b, hb, V, hV, z, hz, tz⟩
     exact ⟨z, (hB z).mpr ⟨V, (hR V).mpr ⟨b, (read b V).mpr ⟨hb, (val b V).mp hV⟩⟩, hz⟩, tz⟩
@@ -78,12 +79,12 @@ private theoremₛ tc_run_spec_l (K) {S a T x} (lim : M.IsLimitOrdinal a)
   have only t : M.mem t S ↔ t = x := (hS t).trans ⟨fun h => h.elim id id, Or.inl⟩
   refine ⟨?_, (tc_run_mem_l K hT x).mpr (.inl ((only x).mpr rfl)), ?_⟩
   · intro y hy z hz
-    obtain_dep ⟨b, hb, V, hV, hyV⟩ : ∃ b, M.mem b a ∧ ∃ V, Tc_run_d S b V ∧ M.mem y V := by
+    obtain ⟨b, hb, V, hV, hyV⟩ : ∃ b, M.mem b a ∧ ∃ V, Tc_run_d S b V ∧ M.mem y V := by
       rcases (tc_run_mem_l K hT y).mp hy with h | ⟨i, hi, U, hU, w, hw, hyw⟩
       · obtainₛ b from lim.2.1
         obtainₛ V from tc_run_exists_l K S b
         exact ⟨b, hb, V, hV, (tc_run_mem_l K hV y).mpr (.inl h)⟩
-      · obtain_dep ⟨b, hb, ib⟩ := lim.2.2 i hi
+      · haveₛ⟨b, hb, ib⟩ := lim.2.2 i hi
         obtainₛ V from tc_run_exists_l K S b
         exact ⟨b, hb, V, hV, (tc_run_mem_l K hV y).mpr (.inr ⟨i, ib, U, hU, w, hw, hyw⟩)⟩
     exact (tc_run_mem_l K hT z).mpr (.inr ⟨b, hb, V, hV, y, hyV, hz⟩)
@@ -104,9 +105,9 @@ private theoremₛ tc_run_spec_l (K) {S a T x} (lim : M.IsLimitOrdinal a)
 /-- 在 KP 加成员归纳中沿内部 ω 递归即可构造传递闭包。 -/
 theoremₛ KPi.tc_exists_l (K) (x : M.Domain) : ∃ T, Tc_d x T := by
   let k := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨w, hw, _⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw, _⟩ := KPi.exists_omega_l K
   obtainₛ S, hs := ⟪{x, x}⟫
-  obtain_dep ⟨T, ht⟩ := tc_run_exists_l K S w
+  haveₛ⟨T, ht⟩ := tc_run_exists_l K S w
   exact ⟨T, tc_run_spec_l K (hw.isLimitOrdinal k) hs ht⟩
 
 theoremₛ Tc_d.image_l (K) (L : N.Models KPi) (e : M.Domain → N.Domain)
@@ -114,7 +115,7 @@ theoremₛ Tc_d.image_l (K) (L : N.Models KPi) (e : M.Domain → N.Domain)
     {x T} (h : Tc_d x T) : Tc_d (e x) (e T) := by
   let k := (KPi.models_iff_l.mp K).1
   let l := (KPi.models_iff_l.mp L).1
-  obtain_dep ⟨w, hw, _⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw, _⟩ := KPi.exists_omega_l K
   letₛ S := ⟪{x, x}⟫
   obtainₛ V from tc_run_exists_l K S w
   obtain rfl := tc_unique_l k.1 h (tc_run_spec_l K (hw.isLimitOrdinal k) hS hV)

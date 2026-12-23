@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSpace
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFibers
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限列末坐标的谓词截面
 
@@ -37,7 +38,7 @@ theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
     ∃ W Q B, M.mem W X ∧ M.mem Q X ∧ M.mem B X ∧ Ra_cut_d U W Q ∧ Ra_last_table_d κ n P R W Q B := by
   let k := ZF.modelsKP Z
   have cl := ja_value_closed_l (ZF.models_kpi_l Z) oa lev
-  obtain_dep ⟨D, hd, prod⟩ := cl.1.exists_l k .prod hk hp hk
+  haveₛ⟨D, hd, prod⟩ := cl.1.exists_l k .prod hk hp hk
   let ρ : Env M 4 := ⟨fun i => [κ,P,R,n].get i, fun _ => κ⟩
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ set! (p y z u n) ⟪∃ x ∈ y, ∃ r ∈ z, ⌜kpair0_m⌝ₚ(p, x, r) ∧ ∃ g ∈ u,
@@ -49,29 +50,29 @@ theoremₛ ja_last_table_l (Z : M.Models ZF) {U α X κ n P R}
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l k.1, ra_fs_append_sat_l k.1]
     rfl
-  obtain_dep ⟨L, hl, sep⟩ := ja_separation_l Z oa lev hd φ ρ (by rowₛ)
+  haveₛ⟨L, hl, sep⟩ := ja_separation_l Z oa lev hd φ ρ (by rowₛ)
   have entry a s (hs : M.mem s P) : Rd_entry_d a s L ↔
       M.mem a κ ∧ ∃ t, M.mem t R ∧ Ra_fs_append_d n s t a := by
     constructor
     · rintro ⟨p, tag, pl⟩
       chaseₛ
     · rintro ⟨ak, row⟩
-      obtain_dep ⟨p, tag⟩ := (kp_pair_l k).total a s
+      haveₛ⟨p, tag⟩ := (kp_pair_l k).total a s
       exact ⟨p, tag, (sep p).mpr ⟨(prod p).mpr ⟨a, s, ak, hs, tag⟩,
         (sat p).mpr ⟨a, ak, s, hs, tag, row⟩⟩⟩
-  obtain_dep ⟨W, hw, pool⟩ := cl.1.exists_l k .fibers hl hp hl
-  obtain_dep ⟨Q, cut⟩ := ra_cut_exists_l k U W
-  obtain_dep ⟨B, hb, read⟩ := ja_measured_fibers_l Z oa lev hp hl
+  haveₛ⟨W, hw, pool⟩ := cl.1.exists_l k .fibers hl hp hl
+  haveₛ⟨Q, cut⟩ := ra_cut_exists_l k U W
+  haveₛ⟨B, hb, read⟩ := ja_measured_fibers_l Z oa lev hp hl
   refine ⟨W, Q, B, hw, cl.2 W hw Q cut, hb, cut, fun s hs => ((read s).mp hs).1, ?_⟩
   intro s hs
-  obtain_dep ⟨A, fiber⟩ := rd_fiber_exists_l k L s
+  haveₛ⟨A, fiber⟩ := rd_fiber_exists_l k L s
   have aw := (pool A).mpr ⟨s, hs, fiber⟩
   have row a := (fiber a).trans (entry a s hs)
   refine ⟨A, aw, fun a ha => ((row a).mp ha).1,
     fun a ak => (row a).trans (and_iff_right ak), ?_⟩
   constructor
   · intro sb
-    obtain_dep ⟨_, A', au, fiber'⟩ := (read s).mp sb
+    haveₛ⟨_, A', au, fiber'⟩ := (read s).mp sb
     have eq := Z.1.eq_of_same_members A' A fun a => (fiber' a).trans (fiber a).symm
     balance [cut.2]
   · balance [cut.1]

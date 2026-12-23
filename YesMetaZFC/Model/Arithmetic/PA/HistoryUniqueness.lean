@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.PA.BetaSequence
 import YesMetaZFC.Logic.Arithmetic.History
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_BetaExtension
 /-! # 内部 β 序列的单点延长
@@ -28,7 +29,7 @@ theoremₛ extend_m (b c n v : num_l ℳ) :
       (lt_l i n ∧ graph_l b c i a) ∨ (i = n ∧ a = v) := by
     simp only [φ, Formula.satisfies, lt_sat_m, graph_sat_m]
     rfl
-  obtain_dep ⟨d, e, h⟩ := sequence_m hPA φ η (succ_l n) (by
+  haveₛ⟨d, e, h⟩ := sequence_m hPA φ η (succ_l n) (by
     intro i hi
     rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hEq | hi
     · subst i
@@ -54,7 +55,7 @@ theoremₛ extend_m (b c n v : num_l ℳ) :
   · exact fun ha => Or.inl ⟨hi, ha⟩
 
 theoremₛ singleton_m (a : num_l ℳ) : ∃ b c, graph_l b c (zero_l ℳ) a := by
-  obtain_dep ⟨b, c, h, _⟩ := extend_m hPA (zero_l ℳ) (zero_l ℳ) (zero_l ℳ) a
+  haveₛ⟨b, c, h, _⟩ := extend_m hPA (zero_l ℳ) (zero_l ℳ) (zero_l ℳ) a
   exact ⟨b, c, h⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Beta
@@ -99,15 +100,15 @@ variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 include hPA
 
 theoremₛ zero_m {x a} (ha : R x a) : graph_l R S x (zero_l ℳ) a := by
-  obtain_dep ⟨b, c, hb⟩ := Beta.singleton_m hPA a
+  haveₛ⟨b, c, hb⟩ := Beta.singleton_m hPA a
   refine ⟨b, c, ⟨a, ha, hb⟩, hb, ?_⟩
   intro i hi
   exact False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
 
 theoremₛ step_m {x n y z} (h : graph_l R S x n y) (hz : S x n y z) :
     graph_l R S x (succ_l n) z := by
-  obtain_dep ⟨b, c, ⟨a, hFa, h₀⟩, hn, hS⟩ := h
-  obtain_dep ⟨d, e, hz', h⟩ := Beta.extend_m hPA b c (succ_l n) z
+  haveₛ⟨b, c, ⟨a, hFa, h₀⟩, hn, hS⟩ := h
+  haveₛ⟨d, e, hz', h⟩ := Beta.extend_m hPA b c (succ_l n) z
   have hns := (lt_succ_m (PA.qf_models_m hPA)).mpr (le_refl_m (PA.q_models_m hPA) n)
   have h₀s := (lt_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) n)
   refine ⟨d, e, ⟨a, hFa, (h _ h₀s a).mpr h₀⟩, hz', ?_⟩
@@ -115,7 +116,7 @@ theoremₛ step_m {x n y z} (h : graph_l R S x n y) (hz : S x n y z) :
   rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hEq | hin
   · subst i
     balance via []
-  · obtain_dep ⟨a, v, ha, hv, hG⟩ := hS i hin
+  · haveₛ⟨a, v, ha, hv, hG⟩ := hS i hin
     exact ⟨a, v, (h i hi a).mpr ha,
       (h (succ_l i) ((lt_succ_m (PA.qf_models_m hPA)).mpr hin) v).mpr hv, hG⟩
 
@@ -156,8 +157,8 @@ theoremₛ unique_m {R : num_l ℳ → num_l ℳ → Prop}
     (hR : ∀ x a d, R x a → R x d → a = d)
     (hS : ∀ x i a d e, S x i a d → S x i a e → d = e)
     {x n y z : num_l ℳ} (hy : graph_l R S x n y) (hz : graph_l R S x n z) : y = z := by
-  obtain_dep ⟨b, c, ⟨a, hRa, ha⟩, hy, h₁⟩ := hy
-  obtain_dep ⟨d, e, ⟨v, hRv, hv⟩, hz, h₂⟩ := hz
+  haveₛ⟨b, c, ⟨a, hRa, ha⟩, hy, h₁⟩ := hy
+  haveₛ⟨d, e, ⟨v, hRv, hv⟩, hz, h₂⟩ := hz
   let φ : OpenFormula signature_m [.num, .num, .num, .num, .num, .num] :=
     .imp (le_m vₘ[.here] vₘ[.there .here])
       (.forallE .num (.forallE .num (.imp
@@ -178,8 +179,8 @@ theoremₛ unique_m {R : num_l ℳ → num_l ℳ → Prop}
       balance [Eq.trans, Beta.unique_m, hR])
     (by
       intro i hi hin p q hp hq
-      obtain_dep ⟨r, s, hr, hs, hS₁⟩ := h₁ i hin
-      obtain_dep ⟨t, w, ht, hw, hS₂⟩ := h₂ i hin
+      haveₛ⟨r, s, hr, hs, hS₁⟩ := h₁ i hin
+      haveₛ⟨t, w, ht, hw, hS₂⟩ := h₂ i hin
       haveₛ hrt := hi via [lt_le_m (PA.qf_models_m hPA) hin]
       subst t
       balance [Eq.trans, Beta.unique_m, ((hS x i r s w hS₁ hS₂).trans (Beta.unique_m hPA hw hq))])

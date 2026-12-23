@@ -37,14 +37,14 @@ theoremₛ model_l (ne : Nonempty {x // M.mem x H}) : (rt_model_l H ne).Models K
   have sub : M.MemberSubset H B := fun x hx => ((p x).mp hx).1
   apply rt_model_admissible_l Z hw tr wh ne (p.pair_l C hw inf h)
   · intro x xh
-    obtain_dep ⟨xb, T, tb', tt, tk, xt⟩ := (p x).mp xh
-    obtain_dep ⟨U, ub, un⟩ := cl.exists_l k .union xb xb xb
+    haveₛ⟨xb, T, tb', tt, tk, xt⟩ := (p x).mp xh
+    haveₛ⟨U, ub, un⟩ := cl.exists_l k .union xb xb xb
     refine ⟨U, (p U).mpr ⟨ub, T, tb', tt, tk, ?_⟩, un⟩
     intro y uy
-    obtain_dep ⟨z, zx, yz⟩ := (un y).mp uy
+    haveₛ⟨z, zx, yz⟩ := (un y).mp uy
     balance [tt, xt]
   · intro x xh n φ ρ par
-    obtain_dep ⟨Y, yb, cut⟩ := ja_separation_l Z h.limit.1 h.level (sub x xh) φ ρ (fun i => sub _ (par i))
+    haveₛ⟨Y, yb, cut⟩ := ja_separation_l Z h.limit.1 h.level (sub x xh) φ ρ (fun i => sub _ (par i))
     exact ⟨Y, p.subset_l C xh yb (fun z hz => ((cut z).mp hz).1), cut⟩
   · intro x xh n φ ρ par
     balance [p.collect_l, sub, p.size_l, par]

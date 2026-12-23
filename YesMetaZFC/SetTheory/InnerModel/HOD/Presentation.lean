@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.InnerModel.OD.Relations
 import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Coding
 /-! # 遗传可定义集合的有界序数码
@@ -26,14 +27,14 @@ theoremₛ ob_code_bound_l {A T} (h : ∀ y, M.mem y T → Ob_d A y) :
   case total =>
     intro y hy
     obtainₛ q from (ob_code_l I hZF).mp (h y hy)
-    obtain_dep ⟨α, hα, hs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF)
+    haveₛ⟨α, hα, hs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF)
       (hq.elim fun _ h => od_eval_ordinal_l I hZF h.1)
     exact ⟨α, ⟨hα, q, hs.predecessor_mem, hq⟩⟩
   letₛ D := ⟪α ∈ C | Ord(α)⟫
   letₛ κ := ⟪⋃D⟫
   refine ⟨κ, Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hκ (fun α ha => ((hD α).mp ha).2), ?_⟩
   intro y hy
-  obtain_dep ⟨α, hαC, hα, q, hqα, hq⟩ := hC y hy
+  haveₛ⟨α, hαC, hα, q, hqα, hq⟩ := hC y hy
   balance via []
 
 /-- 实际集合解码图：源域可定义且由序数组成，值域精确覆盖给定集合。 -/
@@ -41,13 +42,13 @@ theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
     ∃ κ C F, M.IsOrdinal κ ∧ M.MemberSubset C κ ∧ Ob_d A C ∧ Fn0_d C T F ∧
       (∀ q y, Rd_entry_d q y F ↔ M.mem q C ∧ Ob_eval_d I q A y) ∧
       (∀ y, M.mem y T → ∃ q, Rd_entry_d q y F) := by
-  obtain_dep ⟨κ, hκ, cover⟩ := ob_code_bound_l hZF h
+  haveₛ⟨κ, hκ, cover⟩ := ob_code_bound_l hZF h
   let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push T
   let φ : UnarySchema 2 := {
     code := closedₛ set! (q y A) ⟪∃ x ∈ y, ⌜ob_eval_m⌝ₚ(q, A, x)⟫ }
   have sat q : φ.denote ρ q ↔ ∃ y, M.mem y T ∧ Ob_eval_d I q A y := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]; rfl
-  obtain_dep ⟨C, hCo, hc⟩ := oa_separation_l hZF false A φ ρ
+  haveₛ⟨C, hCo, hc⟩ := oa_separation_l hZF false A φ ρ
     (by rowₛ [oa_bracket_l.mpr hT, oa_bracket_l.mpr (ob_parameter_l hZF A)])
     (oa_bracket_l.mpr (ob_ordinal_l hZF A hκ))
   have hC q : M.mem q C ↔ M.mem q κ ∧ ∃ y, M.mem y T ∧ Ob_eval_d I q A y :=
@@ -57,7 +58,7 @@ theoremₛ ob_code_graph_l .. (hT : Ob_d A T) (h) :
   case total => balance via []
   case bound =>
     intro q y hq hy
-    obtain_dep ⟨z, hz, hqz⟩ := ((hC q).mp hq).2
+    haveₛ⟨z, hz, hqz⟩ := ((hC q).mp hq).2
     exact (ob_eval_unique_l I hZF hqz hy) ▸ hz
   refine_pack ⟨κ, C, F, hκ, fun q hq => ((hC q).mp hq).1, oa_bracket_l.mp hCo,
     by balance [fn0_of_function_l] , eqn, ?_⟩
@@ -85,8 +86,8 @@ theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
     ∃ κ C R T F, M.IsOrdinal κ ∧ M.MemberSubset C κ ∧
       (∀ p, M.mem p R → ∃ a b, M.mem a C ∧ M.mem b C ∧ KPair_d M p a b) ∧
       Ob_d A C ∧ Ob_d A R ∧ Fn0_d C T F ∧ Wc_graph_d C R F ∧ ∃ a, Rd_entry_d a x F := by
-  obtain_dep ⟨S, htS, hxS, hS⟩ := hx
-  obtain_dep ⟨T, ht⟩ := ZF.tc_exists_l I hZF x
+  haveₛ⟨S, htS, hxS, hS⟩ := hx
+  haveₛ⟨T, ht⟩ := ZF.tc_exists_l I hZF x
   have hT y (hy : M.mem y T) : Ob_d A y := oa_bracket_l.mp (hS y (ht.2.2 S htS hxS y hy))
   have hoT : Ob_d A T := by
     let φ : UnarySchema 1 := { code := closedₛ tc_m (.bound 1) .newest }
@@ -95,21 +96,21 @@ theoremₛ hb_presentation_l {A x} (hx : Hb_d A x) :
         simp only [schema_read, φ]
         exact (tc_sat_l _ _ _).trans
           ⟨fun hV => tc_unique_l hZF.1 hV ht, fun he => he.symm ▸ ht⟩)
-  obtain_dep ⟨κ, C, F, hκ, hCκ, hoC, fn, entry, cover⟩ := ob_code_graph_l hZF hoT hT
+  haveₛ⟨κ, C, F, hκ, hCκ, hoC, fn, entry, cover⟩ := ob_code_graph_l hZF hoT hT
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : BinarySchema 1 := {
     code := closedₛ set! (y x A) ⟪∃ u v, ⌜ob_eval_m⌝ₚ(x, A, u) ∧ ⌜ob_eval_m⌝ₚ(y, A, v) ∧ u ∈ v⟫ }
   have sat a b : φ.denote ρ a b ↔ ∃ y z, Ob_eval_d I a A y ∧ Ob_eval_d I b A z ∧ M.mem y z := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       ob_eval_sat_l I hZF.1, Formula.satisfies_mem_iff]; rfl
-  obtain_dep ⟨R, hoR, hR, rel⟩ := ob_relation_l hZF A φ ρ (fun _ => ob_parameter_l hZF A) hoC
+  haveₛ⟨R, hoR, hR, rel⟩ := ob_relation_l hZF A φ ρ (fun _ => ob_parameter_l hZF A) hoC
   have bound p (hp : M.mem p R) : ∃ a b, M.mem a C ∧ M.mem b C ∧ KPair_d M p a b := by
-    obtain_dep ⟨a, b, hab⟩ := hR.1 p hp
+    haveₛ⟨a, b, hab⟩ := hR.1 p hp
     exact ⟨a, b, (hR.2 a b ⟨p, hab, hp⟩).1, (hR.2 a b ⟨p, hab, hp⟩).2, hab⟩
   refine_pack ⟨κ, C, R, T, F, hκ, hCκ, bound, hoC, hoR, fn, ⟨?_, ?_⟩, cover x ht.2.1⟩
   · chaseₛ
   · intro a y hay
-    obtain_dep ⟨ha, hy⟩ := (entry a y).mp hay
+    haveₛ⟨ha, hy⟩ := (entry a y).mp hay
     refine ⟨ha, fun b hb _ => (fn.2.1 b hb).imp fun _ h => h.2, fun z => ?_⟩
     constructor
     · intro hz

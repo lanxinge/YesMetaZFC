@@ -78,7 +78,7 @@ theoremₛ positive {T} (C : CertificateCore T) (S : FiniteSequenceGraphSupport 
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ)
     (localTest : LocalTest T) (rules rank descending root) (h : check localTest.checked rules rank root = true) :
     ⊢ₘ[T] (condition rules localTest.condition (numₘ(root) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows, hLocal⟩ := fillₛ accepted_rows via []
+  haveₛ⟨rows, hRoot, hRows, hLocal⟩ := accepted_rows via []
   apply ObjectTrace.positive S hPower (step rules localTest.condition) ωₘ (numₘ(root))
     (rows.map (fun n => numₘ(n))) (List.mem_map.mpr ⟨root, hRoot, rfl⟩)
   · intro row hRow

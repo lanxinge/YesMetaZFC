@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.ReplyPool
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawReplyInput
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RoundNativeScope
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Subtype
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一次原重置的完整回答与查询表
 
@@ -116,7 +117,7 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
   have limitτ := (rt_limit_l fs.transitive nc hN (ρ.bound 15)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1)
   have imageData := data
-  obtain_dep ⟨rankX,source,hLδ,hκL,hτL,rW,hQW,loc,card,strong,mx,my,ultra,crit,lb,_,iU,iD,iu,_,answer⟩ := imageData
+  haveₛ⟨rankX,source,hLδ,hκL,hτL,rW,hQW,loc,card,strong,mx,my,ultra,crit,lb,_,iU,iD,iu,_,answer⟩ := imageData
   -- 命题字段直接投影；只对后续实际使用的见证块作存在消去。
   have finite := cert.1
   have hVX := cert.2.2.2.1
@@ -129,11 +130,11 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
   have core := core.2.2.2.2.2.2
   have certificate := core.1
   have rootGraph := core.2.1
-  obtain_dep ⟨Uc,rankUc,readUc,_,_,l,Vc,Dc,t,common,_,_,Pκ,rankP,lowSquare,
+  haveₛ⟨Uc,rankUc,readUc,_,_,l,Vc,Dc,t,common,_,_,Pκ,rankP,lowSquare,
     κ₀,bκ,κ',hκ₀,hbκ,hκ',_,boundκ,_,_,_,_,_,fixκ,_,_,rest⟩ := core.2.2
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨w₀,w₂,z₀,z₂,hww₀,hww₂,omegaEdge,_,newNumbers,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
-  obtain_dep ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,_,_,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨w₀,w₂,z₀,z₂,hww₀,hww₂,omegaEdge,_,newNumbers,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
+  haveₛ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,_,_,
     _,HV,_,hbHV,fullPool,predPool,commute,_⟩ := pool
   -- 两个源 V_L 由同一高度的唯一性识别；下文共同图直接使用保存轮的 W。
   have eqW := ZF.v_unique_l (kp_pair_l hN) native rankUc rW
@@ -147,14 +148,14 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
   have square (x : Nn.Domain) (E) (hx : Nn.mem x Pκ) : Rd_entry_d x.val E t ↔ Rd_entry_d x.val E j₂ :=
     lowSquare x x.val E hx ((graph x.val x.val).mpr ⟨(carrier x.val).mpr ⟨x.property,subK x hx⟩,rfl⟩)
   have hκV := ZF.v_ordinal_mem_l (kp_pair_l hN) native rankV (eκ.symm ▸ growth)
-  obtain_dep ⟨hU,hD,hu,hl,hn',_,_,labelLow,digits⟩ := tg_round_members_l native
+  haveₛ⟨hU,hD,hu,hl,hn',_,_,labelLow,digits⟩ := tg_round_members_l native
     source.omega rankC fs nc ρ (Subtype.ext ew) rankV limitτ hκV round
   have hWB : Nn.mem W B₀ := ((bc W.val).mp (by chaseₛ)).2
-  obtain_dep ⟨transB,pairB,nb₀,ψ,values,replyB⟩ := data.reply_pool_l native height rankV limitτ
+  haveₛ⟨transB,pairB,nb₀,ψ,values,replyB⟩ := data.reply_pool_l native height rankV limitτ
     (height.1.transitive L hLδ (ρ.bound 15).val hτL) hU hD hu pool hWB (digits 0) (digits 1)
     (fun i => digits i.succ.succ)
   let HVn : Pn.Domain := ⟨HV,by chaseₛ⟩
-  obtain_dep ⟨ε,replyPoints,reply⟩ := tg_reply_raw_image_l I mn.2.1 mp.2.1 hP
+  haveₛ⟨ε,replyPoints,reply⟩ := tg_reply_raw_image_l I mn.2.1 mp.2.1 hP
     B₀ HVn pairB nb₀ ψ replyB bc ft fullPool predPool
   let vals := tg_round_reply_values_d (fun i => (ρ.bound i).val) ⟨w,context.omega_mem⟩ κ₁ U₁ D₁ u₁
   have points i : Rd_entry_d (vals i).val (ε.bound i).val t₀ :=
@@ -234,7 +235,7 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
       (fun i => (ρ.bound i).val.val) (fun i => (ι.bound i).val.val) (fun i => (vals i).val) ε :=
     ⟨points,reply,linked,⟨z₂,numbers⟩,ew.symm ▸ omega,arity,cap,label,scalars⟩
   have huW : Nn.mem (ρ.bound 11).val W := by balance [v_subset_mem_l, answer.1]
-  obtain_dep ⟨η₂,C₂,iw,iη,iC,current,nd,ι₂,ε₂,issuedPoints,issued₂,eqω,ordinal,
+  haveₛ⟨η₂,C₂,iw,iη,iC,current,nd,ι₂,ε₂,issuedPoints,issued₂,eqω,ordinal,
     candidateBound,belowδ,member,regular,values₂,reflected,same,iLabel,domainView,iType,finiteL,finiteNp,
     pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language₂,queries⟩ :=
     transport.input_l hZF hω mn mn mp hN native targetZF context context embed nc nc ι ρ issued round hw ew

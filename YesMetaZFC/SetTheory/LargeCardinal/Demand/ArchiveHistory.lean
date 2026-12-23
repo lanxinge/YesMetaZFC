@@ -69,17 +69,16 @@ theoremₛ Td_archive_d.answer_l
   intro Nn J
   have hN := ZF.modelsKP native
   have data := (td_issued_sat_l J hN.1 ι).mp issued
-  obtain_dep ⟨t,j,endt,hj,succ,fn,position,clock,event⟩ :=
-    (fillₛ td_issued_answer_history_l via [])
+  haveₛ⟨t,j,endt,hj,succ,fn,position,clock,event⟩ := td_issued_answer_history_l via []
   have kept := old.mono_l I mn hN t.property
     (fun x hx hxH => endt.subset_l J (⟨x,hx⟩ : Nn.Domain) hxH)
   have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,alphabet,letter,_⟩ := seed
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,alphabet,letter,_⟩ := seed
   have letter : Rd_entry_d (ρ.bound 49).val (ρ.bound 47).val RA :=
     (Formula.satisfies_mem_iff ..).mp letter
   have alphabet := (td_alphabet_sat_l hA.1 ..).mp alphabet
-  obtain_dep ⟨_,E,_,_,enumeration⟩ := alphabetCode.enum_l hZF ma.2.1 hA
+  haveₛ⟨_,E,_,_,enumeration⟩ := alphabetCode.enum_l hZF ma.2.1 hA
     (ρ.bound 22) (ρ.bound 21) (ρ.bound 47) (ρ.bound 48) (ρ.bound 49) powerCount alphabet letter
   let s : Td_archive_row_d M.Domain := ⟨fun k => (ρ.bound k).val,i,cA,A,RA,qA,L,U,zA,d,H,E⟩
   have source : Td_archive_source_d I Ω c₀ X₀ Ar Sr D₀ s :=
@@ -92,14 +91,14 @@ theoremₛ Td_archive_d.answer_l
       (ι.bound 23) τ w := ⟨ι.bound 21,ι.bound 22,ι.bound 24,ι.bound 25,b,
         data.event.end_l endt,data.payload.1,event,pair⟩
   let η : Env Nn 8 := ⟨fun k => [ι.bound 4,ι.bound 1,ι.bound 2,ι.bound 19,t,ι.bound 23,τ,w].get k,ι.free⟩
-  obtain_dep ⟨s',point,play⟩ := real
+  haveₛ⟨s',point,play⟩ := real
   have view : Td_archive_view_d I s.v g N R (ι.bound 4).val (ι.bound 1).val (ι.bound 2).val z t.val m :=
     ⟨(ι.bound 19).val,(ι.bound 23).val,τ.val,w.val,index,keys 0,keys 1,keys 2,
       (td_trace_native_l I mn.2.1 hN η).mpr trace,s',point,
       play.mono_l I mn hN t.property (fun x hx hy => endt.subset_l J ⟨x,hx⟩ hy)⟩
-  obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) s.values_d
-  obtain_dep ⟨m',sm,hm'⟩ := hΩ.1.2 m hm
-  obtain_dep ⟨Da',seq,graph⟩ := sequence.exists_append (ZF.modelsKP hZF) I
+  haveₛ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) s.values_d
+  haveₛ⟨m',sm,hm'⟩ := hΩ.1.2 m hm
+  haveₛ⟨Da',seq,graph⟩ := sequence.exists_append (ZF.modelsKP hZF) I
     (value := r) (hΩ.members_areOrdinals (ZF.modelsKP hZF) m' hm') sm
   refine_pack ⟨t,j,m',Da',r,E,endt,hj,succ,fn,position,clock,hm',sm,seq,tuple,graph,?_⟩
   intro n r' hr
@@ -139,9 +138,9 @@ theoremₛ Td_archive_d.digit_l
     by_cases even : Gm_even_d K p.ω n
     · exact ⟨x,hx,fun _ => rfl,fun odd => (odd even).elim,
         by balance [rules.digit_l]⟩
-    · obtain_dep ⟨v,hv,value,ending⟩ := fillₛ rules.digit_strategy_l via []
+    · haveₛ⟨v,hv,value,ending⟩ := rules.digit_strategy_l via []
       exact ⟨v,hv,fun he => (even he).elim,fun _ => value,ending⟩
-  obtain_dep ⟨v,hv,even,odd,t,j,m,endt,hj,hm,sj,sm,ft,ht,clock,event⟩ := choose
+  haveₛ⟨v,hv,even,odd,t,j,m,endt,hj,hm,sj,sm,ft,ht,clock,event⟩ := choose
   exact_pack ⟨v,t,j,m,hv,even,odd,endt,hj,hm,sj,sm,ft,ht,clock,event,
     old.mono_l I mn (ZF.modelsKP native) t.property
       (fun x hx hxH => endt.subset_l K (⟨x,hx⟩ : Nn.Domain) hxH)⟩
@@ -162,8 +161,7 @@ theoremₛ Td_archive_d.aux_l
       Tg_event_d K p.c n p.e t a ∧
       Td_archive_d I Ω c₀ X₀ Ar Sr Da N R χ p.c.val p.e.val p.a.val z t.val D₀ q := by
   intro Nn K
-  obtain_dep ⟨a,t,j,ha,value,endt,hj,sj,ft,ht,clock,aux,event⟩ :=
-    (fillₛ rules.aux_l via [])
+  haveₛ⟨a,t,j,ha,value,endt,hj,sj,ft,ht,clock,aux,event⟩ := rules.aux_l via []
   exact_pack ⟨a,t,j,ha,value,endt,hj,sj,ft,ht,clock,aux,event,
     old.mono_l I mn (ZF.modelsKP native) t.property
       (fun x hx hxH => endt.subset_l K (⟨x,hx⟩ : Nn.Domain) hxH)⟩
@@ -182,14 +180,14 @@ theoremₛ Td_archive_d.select_l
   have auxiliary := data.auxiliary
   simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l (kp_pair_l hN) hN.1,td_aux_fields_sat_l native] at auxiliary
-  obtain_dep ⟨h,_,aux⟩ := auxiliary
-  obtain_dep ⟨ℓ,k,κ,u,d,q,n',m',x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
+  haveₛ⟨h,_,aux⟩ := auxiliary
+  haveₛ⟨ℓ,k,κ,u,d,q,n',m',x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
     move,_,_,_,_,_,_,_,_,_,_,_,_,fork⟩ := aux
-  obtain_dep ⟨el,ek,eκ,eu⟩ := move.unique_l data.payload.1
+  haveₛ⟨el,ek,eκ,eu⟩ := move.unique_l data.payload.1
   subst ℓ k κ u
   have earlier := (fork.resolve_left (fun h => ne h.1)).2.1
-  obtain_dep ⟨n,hn,idx⟩ := (fillₛ numbers.predecessors .. index (ι.bound 22).val).mp earlier
-  obtain_dep ⟨r,entry⟩ := (sequence.2.2 (n)).mp hn
+  haveₛ⟨n,hn,idx⟩ := (fillₛ numbers.predecessors .. index (ι.bound 22).val).mp earlier
+  haveₛ⟨r,entry⟩ := (sequence.2.2 (n)).mp hn
   exact_pack ⟨n,r,hn,idx,entry,old n r entry⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.FunctionGraph
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部函数图的有界复合与坐标重排
 
@@ -16,10 +17,10 @@ theoremₛ Fn0_d.ext_l (hE : Extensional M) {A B C F G} (hf : Fn0_d A B F) (hg :
   have sub {B F G} (hf : Fn0_d A B F)
       (he : ∀ a, M.mem a A → ∃ b, Rd_entry_d a b F ∧ Rd_entry_d a b G) : M.MemberSubset F G := by
     intro p hp
-    obtain_dep ⟨a, ha, b, hb, hpair⟩ := hf.1 p hp
-    obtain_dep ⟨c, hcF, hcG⟩ := he a ha
+    haveₛ⟨a, ha, b, hb, hpair⟩ := hf.1 p hp
+    haveₛ⟨c, hcF, hcG⟩ := he a ha
     have eq := hf.2.2 a ha c (hf.bound_l hcF).2 b hb hcF ⟨p, hpair, hp⟩
-    obtain_dep ⟨r, hr, hrG⟩ := (eq ▸ hcG : Rd_entry_d a b G)
+    haveₛ⟨r, hr, hrG⟩ := (eq ▸ hcG : Rd_entry_d a b G)
     exact kpair_unique_l M hE hr hpair ▸ hrG
   exact hE.eq_of_same_members F G (fun p => ⟨sub hf he p, sub hg (fun a ha =>
     (he a ha).imp fun _ h => h.symm) p⟩)
@@ -36,8 +37,8 @@ theoremₛ cp0_unique_l (hE) {m n K q s t v : M.Domain} (hq : Fn0_d m n q) (hs :
     (ht : Cp0_d m n K q s t) (hv : Cp0_d m n K q s v) : t = v := by
   apply ht.1.ext_l hE hv.1
   intro i hi
-  obtain_dep ⟨r, hr, x, hx, hir, hrx, hix⟩ := ht.2 i hi
-  obtain_dep ⟨r', hr', y, hy, hir', hry, hiy⟩ := hv.2 i hi
+  haveₛ⟨r, hr, x, hx, hir, hrx, hix⟩ := ht.2 i hi
+  haveₛ⟨r', hr', y, hy, hir', hry, hiy⟩ := hv.2 i hi
   chaseₛ
 
 theoremₛ cp0_mono_l {m n K L q s t} (hKL : M.MemberSubset K L) (h : Cp0_d m n K q s t) : Cp0_d m n L q s t :=
@@ -47,7 +48,7 @@ theoremₛ cp0_mono_l {m n K L q s t} (hKL : M.MemberSubset K L) (h : Cp0_d m n 
 theoremₛ Cp0_d.value_l {A B C t f g v w x : M.Domain} (h : Cp0_d A B C t f g)
     (ht : Fn0_d A B t) (hf : Fn0_d B C f) (hw : Rd_entry_d v w t) :
     Rd_entry_d v x g ↔ Rd_entry_d w x f := by
-  obtain_dep ⟨w', hw', y, hy, htw, hfy, hgy⟩ := h.2 v (ht.bound_l hw).1
+  haveₛ⟨w', hw', y, hy, htw, hfy, hgy⟩ := h.2 v (ht.bound_l hw).1
   have eq := ht.2.2 v (ht.bound_l hw).1 w' hw' w (ht.bound_l hw).2 htw hw
   subst w'
   balance [h.1.2.2, h.1.bound_l]
@@ -76,10 +77,10 @@ theoremₛ Cp0_d.assoc_l {A B C X t s u f g k : M.Domain}
 theoremₛ Cp0_d.retarget_l {A B X Y t f g : M.Domain} (h : Cp0_d A B X t f g)
     (hf : Fn0_d B Y f) : Cp0_d A B Y t f g := by
   have bound v x (hx : Rd_entry_d v x g) : M.mem x Y := by
-    obtain_dep ⟨w, _, y, hy, _, hwy, hvy⟩ := h.2 v (h.1.bound_l hx).1
+    haveₛ⟨w, _, y, hy, _, hwy, hvy⟩ := h.2 v (h.1.bound_l hx).1
     exact (h.1.2.2 v (h.1.bound_l hx).1 x (h.1.bound_l hx).2 y hy hx hvy).symm ▸ (hf.bound_l hwy).2
   refine ⟨h.1.retarget_l bound, fun v hv => ?_⟩
-  obtain_dep ⟨w, hw, x, _, hvw, hwx, hvx⟩ := h.2 v hv
+  haveₛ⟨w, hw, x, _, hvw, hwx, hvx⟩ := h.2 v hv
   balance [hf.bound_l]
 
 theoremₛ cp0_exists_l (hKP : M.Models KP) {m n K q s} (hq hs) :
@@ -93,7 +94,7 @@ theoremₛ cp0_exists_l (hKP : M.Models KP) {m n K q s} (hq hs) :
     rw [S1_binary.of_delta0_sat_l]
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]
     rfl
-  obtain_dep ⟨t, ht, hp⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ m K (fun i hi => by
+  haveₛ⟨t, ht, hp⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ m K (fun i hi => by
     chaseₛ) (fun i hi x y hx hy => by
       chaseₛ)
     (fun i _ x hx => ((sat i x).mp hx).elim fun _ hr => (hs.bound_l hr.2.2).2)
@@ -107,7 +108,7 @@ theoremₛ fn0_identity_l (hKP) (X : M.Domain) :
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
   have sat x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ x = y :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
-  obtain_dep ⟨q, fq, spec⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ X X
+  haveₛ⟨q, fq, spec⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ X X
     (fun x _ => ⟨x, (sat x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((sat x y).mp hy).symm.trans ((sat x z).mp hz))
     (fun x hx y hy => (sat x y).mp hy ▸ hx)
@@ -120,7 +121,7 @@ theoremₛ fn0_constant_l (K : M.Models KP) {A B c} (cB : M.mem c B) :
   let ρ : Env M 1 := ⟨fun _ => c,fun _ => c⟩
   have read x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ y = c :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..)
-  obtain_dep ⟨F,fn,spec⟩ := s1_function_l K (S1_binary.of_delta0 φ) ρ A B
+  haveₛ⟨F,fn,spec⟩ := s1_function_l K (S1_binary.of_delta0 φ) ρ A B
     (fun x _ => ⟨c,(read x c).mpr rfl⟩)
     (fun x _ y z hy hz => ((read x y).mp hy).trans ((read x z).mp hz).symm)
     (fun x _ y hy => ((read x y).mp hy).symm ▸ cB)
@@ -136,7 +137,7 @@ theoremₛ cp0_projection_l (hKP) {m n K q H D} (hq)
     delta0 := deltaₛ cp0_delta_l .. }
   have sat s t : (S1_binary.of_delta0 φ).schema.denote ρ s t ↔ Cp0_d m n K q s t :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ cp0_sat_l hKP.1 ..)
-  obtain_dep ⟨p, hp, hs⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ H D
+  haveₛ⟨p, hp, hs⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ H D
     (fun s hs => (cp0_exists_l hKP hq ((hH s).mp hs)).imp fun t ht => (sat s t).mpr ht)
     (fun s hs t v ht hv => cp0_unique_l hKP.1 hq ((hH s).mp hs) ((sat s t).mp ht) ((sat s v).mp hv))
     (fun s _ t ht => (hD t).mpr ((sat s t).mp ht).1)

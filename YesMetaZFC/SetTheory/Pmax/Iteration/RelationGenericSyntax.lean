@@ -81,10 +81,10 @@ theoremₛ il_pos_generic_iff_l {c X R H} (S : Smdl_d I c X R)
       Dense_d N q s q (fun z => N.mem z a) x := by
     constructor
     · intro h y hy
-      obtain_dep ⟨z,hz,zy,za⟩ := h y.val y.property ((below y x).mpr hy)
+      haveₛ⟨z,hz,zy,za⟩ := h y.val y.property ((below y x).mpr hy)
       exact ⟨⟨z,hz⟩,(below ⟨z,hz⟩ y).mp zy,za⟩
     · intro h y hy yx
-      obtain_dep ⟨z,zy,za⟩ := h ⟨y,hy⟩ ((below ⟨y,hy⟩ x).mp yx)
+      haveₛ⟨z,zy,za⟩ := h ⟨y,hy⟩ ((below ⟨y,hy⟩ x).mp yx)
       exact ⟨z.val,z.property,(below z ⟨y,hy⟩).mpr zy,za⟩
   constructor
   · rintro ⟨_,hX,pos,proper,hit,up,direct,meet⟩
@@ -92,14 +92,14 @@ theoremₛ il_pos_generic_iff_l {c X R H} (S : Smdl_d I c X R)
       (pos x.val x.property).trans (and_congr (sub x κ) Iff.rfl)
     refine ⟨hX,p,⟨fun x hx => ⟨(proper x.val hx).1,(ne x).mp (proper x.val hx).2⟩,?_,
       fun x y hx _ xy => up x.val hx y.val y.property ((le x y).mpr xy),?_,?_⟩⟩
-    · obtain_dep ⟨x,hx,_⟩ := hit
+    · haveₛ⟨x,hx,_⟩ := hit
       exact ⟨⟨x,hX x hx⟩,hx⟩
     · intro x y hx hy
-      obtain_dep ⟨z,hz,zx,zy⟩ := direct x.val hx y.val hy
+      haveₛ⟨z,hz,zx,zy⟩ := direct x.val hx y.val hy
       let w : N.Domain := ⟨z,hX z hz⟩
       exact ⟨w,hz,(le w x).mp zx,(le w y).mp zy⟩
     · intro x hx a d
-      obtain_dep ⟨z,hz,za⟩ := meet x.val hx a.val a.property ((dense x a).mpr d)
+      haveₛ⟨z,hz,za⟩ := meet x.val hx a.val a.property ((dense x a).mpr d)
       exact ⟨⟨z,hX z hz⟩,hz,za⟩
   · rintro ⟨hX,pos,g⟩
     have hit : ∃ x, M.mem x H ∧ M.mem x H := by
@@ -117,12 +117,12 @@ theoremₛ il_pos_generic_iff_l {c X R H} (S : Smdl_d I c X R)
     · intro x hx y hy
       let a : N.Domain := ⟨x,hX x hx⟩
       let b : N.Domain := ⟨y,hX y hy⟩
-      obtain_dep ⟨z,hz,zx,zy⟩ := g.directed a b hx hy
+      haveₛ⟨z,hz,zx,zy⟩ := g.directed a b hx hy
       exact ⟨z.val,hz,(le z a).mpr zx,(le z b).mpr zy⟩
     · intro x hx d hd dx
       let a : N.Domain := ⟨x,hX x hx⟩
       let b : N.Domain := ⟨d,hd⟩
-      obtain_dep ⟨z,hz,zd⟩ := g.meets a hx b ((dense a b).mp dx)
+      haveₛ⟨z,hz,zd⟩ := g.meets a hx b ((dense a b).mp dx)
       exact ⟨z.val,hz,zd⟩
 
 /-- 从实际证书恢复原模型中的商偏序，供给定后继的提升直接使用。 -/
@@ -135,8 +135,8 @@ theoremₛ il_pos_generic_read_l {c X R κ J q H} (S)
       Generic_d N a b a (fun x => M.mem x.val H) := by
   let N := smdl_structure_l I (R := R) S.2.1
   let a : N.Domain := ⟨q,h.1⟩
-  obtain_dep ⟨b,ord,_,_⟩ := id_quotient_order_l K a
-  obtain_dep ⟨hx,pos,g⟩ := (il_pos_generic_iff_l Z S ⟨κ,hk⟩ ⟨J,hj⟩ a b ord).mp h
+  haveₛ⟨b,ord,_,_⟩ := id_quotient_order_l K a
+  haveₛ⟨hx,pos,g⟩ := (il_pos_generic_iff_l Z S ⟨κ,hk⟩ ⟨J,hj⟩ a b ord).mp h
   exact_pack ⟨a,b,rfl,hx,pos,ord,g⟩
 
 end YesMetaZFC.SetTheory.Pmax

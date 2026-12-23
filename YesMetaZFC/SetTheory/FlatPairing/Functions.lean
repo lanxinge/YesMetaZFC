@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.FlatPairing.Rank
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Source
 /-! # 秩层内部的原平坦配对解释
@@ -71,13 +72,13 @@ noncomputable defₛ fp_rank_interpretation_l .. (I hZF)
   Codes p x y := Fp_pair_d ω x.val y.val p.val
   realizes := fp_rank_code_l I hZF hω hV hωX ⟨⟨ω, hωX⟩⟩
   total x y := by
-    obtain_dep ⟨p, hp⟩ := fp_pair_exists_l (ZF.modelsKP hZF) hω.1 x.val y.val
+    haveₛ⟨p, hp⟩ := fp_pair_exists_l (ZF.modelsKP hZF) hω.1 x.val y.val
     have hων := (v_ordinal_l I hV).transitive ω (ZF.v_ordinal_height_l hZF hV (hω.isOrdinal (ZF.modelsKP hZF)) hωX)
     exact ⟨⟨p, by balance [hp.rank_mem_l, x.property, y.property]⟩, hp⟩
   unique := fun hp hq => Subtype.ext (hp.unique_l hZF.1 hq)
   injective := by
     intro p x y u v hp hq
-    obtain_dep ⟨hx, hy⟩ := hp.injective_l (ZF.modelsKP hZF) hω.1 (hω.members_areOrdinals (ZF.modelsKP hZF)) hq
+    haveₛ⟨hx, hy⟩ := hp.injective_l (ZF.modelsKP hZF) hω.1 (hω.members_areOrdinals (ZF.modelsKP hZF)) hq
     exact ⟨Subtype.ext hx, Subtype.ext hy⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -101,7 +102,7 @@ include hω hV
 
 theoremₛ rt_fp_coordinates_l {a b f} (hf : M.mem f X) (h : M.PairMember K a b f) :
     M.mem a X ∧ M.mem b X := by
-  obtain_dep ⟨p, code, hp⟩ := h
+  haveₛ⟨p, code, hp⟩ := h
   exact ((fp_fixed_l hZF.1 hω).mp code).inverse_rank_l I hZF hω.1 hV
     (v_transitive_l I hV f hf p hp)
 
@@ -116,10 +117,10 @@ theoremₛ rt_fp_entry_l (a b f : (N).Domain) :
 theoremₛ rt_fp_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelation K R.val := by
   constructor
   · intro h p hp
-    obtain_dep ⟨a, b, code⟩ := h ⟨p, v_transitive_l I hV R.val R.property p hp⟩ hp
+    haveₛ⟨a, b, code⟩ := h ⟨p, v_transitive_l I hV R.val R.property p hp⟩ hp
     exact ⟨a.val, b.val, (fp_fixed_l hZF.1 hω).mpr code⟩
   · intro h p hp
-    obtain_dep ⟨a, b, code⟩ := h p.val hp
+    haveₛ⟨a, b, code⟩ := h p.val hp
     have ab := ((fp_fixed_l hZF.1 hω).mp code).inverse_rank_l I hZF hω.1 hV p.property
     exact ⟨⟨a, ab.1⟩, ⟨b, ab.2⟩, (fp_fixed_l hZF.1 hω).mp code⟩
 
@@ -144,21 +145,21 @@ theoremₛ rt_fp_function_from_l (f A B : (N).Domain) :
   · rintro ⟨hf, domain, total⟩
     refine ⟨by balance [Iff.mp, rt_fp_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
-      obtain_dep ⟨y, hxy⟩ := (domain ⟨x, trans A.val A.property x hx⟩).mp hx
+      haveₛ⟨y, hxy⟩ := (domain ⟨x, trans A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y f).mp hxy⟩
     · rintro ⟨y, hxy⟩
       haveₛ xy := rt_fp_coordinates_l via [f.property]
       exact (domain ⟨x, xy.1⟩).mpr ⟨⟨y, xy.2⟩, (entry _ _ f).mpr hxy⟩
-    · obtain_dep ⟨y, hy, hxy⟩ := total ⟨x, trans A.val A.property x hx⟩ hx
+    · haveₛ⟨y, hy, hxy⟩ := total ⟨x, trans A.val A.property x hx⟩ hx
       exact ⟨y.val, hy, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, domain, total⟩
     refine ⟨by balance [Iff.mpr, rt_fp_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
-      obtain_dep ⟨y, hxy⟩ := (domain x.val).mp hx
+      haveₛ⟨y, hxy⟩ := (domain x.val).mp hx
       exact ⟨⟨y, (fillₛ rt_fp_coordinates_l via [f.property]).2⟩, (entry _ _ f).mpr hxy⟩
     · rintro ⟨y, hxy⟩
       exact (domain x.val).mpr ⟨y.val, (entry _ _ f).mp hxy⟩
-    · obtain_dep ⟨y, hy, hxy⟩ := total x.val hx
+    · haveₛ⟨y, hy, hxy⟩ := total x.val hx
       exact ⟨⟨y, trans B.val B.property y hy⟩, hy, (entry _ _ f).mpr hxy⟩
 
 end YesMetaZFC.SetTheory.Internal

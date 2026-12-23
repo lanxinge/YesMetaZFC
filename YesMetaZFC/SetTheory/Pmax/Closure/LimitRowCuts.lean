@@ -17,20 +17,20 @@ theoremₛ Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X}
     (ef : M.IsSetFunction I E) (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) : Cl_chain_cuts_d Z δ N := by
   intro i Y iy
   have iw := (h.models.2 i).mpr ⟨Y,iy⟩
-  obtain_dep ⟨j,s,jω⟩ := hw.1.2 i iw
-  obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp jω
-  obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-  obtain_dep ⟨U,ju⟩ := (h.ideals.2 j).mp jω
-  obtain_dep ⟨yW,_,_,p,r,v,ip,hc,ar,vr,cv,vy,vl⟩ := h.link s.predecessor_mem iy il jw ju
-  obtain_dep ⟨p',P,r',v',ip',_,_,_,_,_⟩ := h.row i Y L iy il
-  obtain_dep ⟨q,Q,t,w,_,_,_,cw,ww,_⟩ := h.row j W U jw ju
+  haveₛ⟨j,s,jω⟩ := hw.1.2 i iw
+  haveₛ⟨W,jw⟩ := (h.models.2 j).mp jω
+  haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iw
+  haveₛ⟨U,ju⟩ := (h.ideals.2 j).mp jω
+  haveₛ⟨yW,_,_,p,r,v,ip,hc,ar,vr,cv,vy,vl⟩ := h.link s.predecessor_mem iy il jw ju
+  haveₛ⟨p',P,r',v',ip',_,_,_,_,_⟩ := h.row i Y L iy il
+  haveₛ⟨q,Q,t,w,_,_,_,cw,ww,_⟩ := h.row j W U jw ju
   have ep := ef.2 i p' p ip' ip
   subst p'
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨_,qroot⟩ := Q.row_l Z wf hw
-  obtain_dep ⟨hist,ha,tip,tr,src,zv,kv,_,_,eval⟩ := cl_limit_record_read_l Z hw P root cv
-  obtain_dep ⟨next,_,last,tw,sw,zw,kw,_,_,_⟩ := cl_limit_record_read_l Z hw Q qroot cw
-  obtain_dep ⟨_,_,_,work,sep',ωW',nw',height'⟩ := h.theory j W U jw ju
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨_,qroot⟩ := Q.row_l Z wf hw
+  haveₛ⟨hist,ha,tip,tr,src,zv,kv,_,_,eval⟩ := cl_limit_record_read_l Z hw P root cv
+  haveₛ⟨next,_,last,tw,sw,zw,kw,_,_,_⟩ := cl_limit_record_read_l Z hw Q qroot cw
+  haveₛ⟨_,_,_,work,sep',ωW',nw',height'⟩ := h.theory j W U jw ju
   subst Y W
   haveₛ m := next.diagram.elementary via [next.first, Q.src.1, sw.1]
   let K' := m.native_models_l Z hw Q.src.1 sw.1 Q.kpD
@@ -38,18 +38,18 @@ theoremₛ Cl_limit_row_table_d.cuts_l {ω Ω z δ a E F N J X}
   have sep : Sep_schema_d D := Co_zf_core_d.separates_l (m.native_models_l Z hw Q.src.1 sw.1 Q.circle.core)
   have choice : ∀ A, ∃ ν f, D.IsOrdinal ν ∧ D.IsSetBijectionFromTo (kp_pair_l K') f ν A :=
     co_ordinal_choice_image_l Z hw Q.src.1 sw.1 m Q.kpD K' Q.circle.choice
-  obtain_dep ⟨ωW,nw,height⟩ := fillₛ cl_condition_native_height_l via []
+  haveₛ⟨ωW,nw,height⟩ := cl_condition_native_height_l via []
   have δW := m.1.1.output_mem_of_pairMember kw
   have owned i : M.mem (v i) (w 12) := Rt_tuple_d.members_l vr tw ar i
-  obtain_dep ⟨counts,_⟩ := cl_archive_early_count_l Z wf hw zero P cv work owned hc work.kappa_mem ωW' sep' nw' height'
+  haveₛ⟨counts,_⟩ := cl_archive_early_count_l Z wf hw zero P cv work owned hc work.kappa_mem ωW' sep' nw' height'
   have owns k c A R f (kc : Rd_entry_d k c (v 3)) (_ : M.TransitiveSet A) (sm : Smem_d I c A R)
       (kf : It_map_d (v 4) k δ f) : M.mem A (w 12) ∧ M.mem f (w 12) := by
-    obtain_dep ⟨B,bB,T,_,mc,_⟩ := eval.2.1 k ((hist.diagram.model_domain k).mpr ⟨c,kc⟩) c
+    haveₛ⟨B,bB,T,_,mc,_⟩ := eval.2.1 k ((hist.diagram.model_domain k).mpr ⟨c,kc⟩) c
       (eval.1.2.1.bound_l kc).2 kc
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I sm.1 ((co_member0_iff_l K).mp mc).2.1
-    obtain_dep ⟨p,_,pf⟩ := kf
+    haveₛ⟨p,_,pf⟩ := kf
     exact ⟨tw (v 0) (owned 0) A bB,tw (v 0) (owned 0) f (eval.1.2.2.1.bound_l pf).2⟩
-  obtain_dep ⟨β,π,f,ordβ,cut,club⟩ := cl_history_canonical_cut_l Z wf hw zero P root hist ha tip tr src zv kv
+  haveₛ⟨β,π,f,ordβ,cut,club⟩ := cl_history_canonical_cut_l Z wf hw zero P root hist ha tip tr src zv kv
     sw tw K' δW ωW yW (owned 14) (owned 4) owns counts sep choice nw height
   balance via []
 
@@ -65,13 +65,13 @@ theoremₛ Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U}
       (∀ n y, Rd_entry_d n y k ↔ M.mem n δ ∧ y = δ) ∧
       (∀ x, M.mem x B ↔ M.mem x C ∧ Rd_entry_d x b T) ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d B T Θ e ∧ M.CardinalLessOrEqual I Θ ω := by
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,heights,rel,pool,model,kb,read,cut,un,ord,iso⟩ :=
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,heights,rel,pool,model,kb,read,cut,un,ord,iso⟩ :=
     cl_critical_initial_chain_l Z (hw.isOrdinal K) ⟨i,iw⟩ h.models.1 h.models.2 h.union
       (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) (by
         intro j D jd
-        obtain_dep ⟨V,jv⟩ := (h.ideals.2 j).mp ((h.models.2 j).mpr ⟨D,jd⟩)
-        obtain_dep ⟨c,R,B,src,sep,_⟩ := h.theory j D V jd jv
+        haveₛ⟨V,jv⟩ := (h.ideals.2 j).mp ((h.models.2 j).mpr ⟨D,jd⟩)
+        haveₛ⟨c,R,B,src,sep,_⟩ := h.theory j D V jd jv
         let L := smdl_structure_l I (R := R) src.model.1.2.1
         let k : L.Domain := ⟨δ,src.kappa_mem⟩
         let v : L.Domain := ⟨V,src.ideal_mem⟩
@@ -86,8 +86,8 @@ theoremₛ Cl_limit_row_table_d.initial_l {ω Ω z δ a E F N J X U}
       (fillₛ Cl_limit_row_table_d.cuts_l via []) ultra sub norm
   have support : M.MemberSubset Θ X := by
     intro x hx
-    obtain_dep ⟨θ,hθ,xt⟩ := (un x).mp hx
-    obtain_dep ⟨j,D,jd,r⟩ := (heights θ).mp hθ
+    haveₛ⟨θ,hθ,xt⟩ := (un x).mp hx
+    haveₛ⟨j,D,jd,r⟩ := (heights θ).mp hθ
     exact (h.union x).mpr ⟨j,(h.models.2 j).mpr ⟨D,jd⟩,D,jd,((r x).mp xt).1⟩
   obtainₛ f, hf := ⟪Θ ↪ X⟫ using I
   obtainₛ g from h.count
@@ -107,8 +107,8 @@ theoremₛ Cl_limit_row_table_d.critical_l {ω Ω z δ a E F N J X i Y L p}
       (∀ n y, Rd_entry_d n y k ↔ M.mem n δ ∧ y = δ) ∧
       (∀ x, M.mem x B ↔ M.mem x C ∧ Rd_entry_d x b T) ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d B T Θ e ∧ M.CardinalLessOrEqual I Θ ω := by
-  obtain_dep ⟨_,U,_,pu,sub,ultra,norm,avoid⟩ := fillₛ Cl_limit_row_table_d.seed_l via []
-  obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,rest⟩ := fillₛ Cl_limit_row_table_d.initial_l via []
+  haveₛ⟨_,U,_,pu,sub,ultra,norm,avoid⟩ := Cl_limit_row_table_d.seed_l via []
+  haveₛ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,rest⟩ := Cl_limit_row_table_d.initial_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

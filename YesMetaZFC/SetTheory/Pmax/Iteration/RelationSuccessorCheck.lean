@@ -59,7 +59,7 @@ theoremₛ il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j}
 theoremₛ Il_rel_data0_d.countable_l {ω X R κ H E t A U a F p B T j}
     (hw : M.IsOmega ω) (sizeX : M.CardinalLessOrEqual I X ω)
     (data : Il_rel_data0_d kp X R κ H E t A U a F p B T j) : M.CardinalLessOrEqual I B ω := by
-  obtain_dep ⟨ft,_,_,_,_,_,family,model,_,_⟩ := data
+  haveₛ⟨ft,_,_,_,_,_,family,model,_,_⟩ := data
   haveₛ sizeF := rc_family0_countable_l via []
   have ht := (rp_model0_iff_l kp).mp model
   exact ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) sizeF ht.map.projection
@@ -102,7 +102,7 @@ omit Z in
 theoremₛ il_comp0_iff_l (k : M.Models KP) {X B Y j i s : M.Domain} (hj : Fn0_d X B j) (hi : Fn0_d B Y i) :
     Cp0_d X B Y j i s ↔ It_comp_d j i s := by
   refine ⟨il_comp0_read_l hj hi,fun h => ?_⟩
-  obtain_dep ⟨t,ct⟩ := cp0_exists_l k hj hi
+  haveₛ⟨t,ct⟩ := cp0_exists_l k hj hi
   exact (It_comp_d.unique_l k.1 (il_comp0_read_l hj hi ct) h) ▸ ct
 
 /-- 给已经选定的实际后继档案添加全公式检验，两份箭头的表均实际构造。 -/
@@ -117,13 +117,13 @@ theoremₛ il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Dom
     (rename : Smap_d I ω (u 5) a₀ (u 8) B₀ (u 11)) (comp : It_comp_d (u 10) (u 11) j₀) :
     ∃ v : Fin 8 → M.Domain, (∀ i, M.CardinalLessOrEqual I (v i) ω) ∧
       Il_succ0_d kp ω L C X R κ J H a₀ B₀ T₀ j₀ u v := by
-  obtain_dep ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
+  haveₛ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
   have ht : Rp_model_d I (u 1) X (u 4) R (u 5) (u 6) (u 7) (u 8) (u 9) := by
     balance [Iff.mp, rp_model0_iff_l] via [data]
   haveₛ sizeB := data.countable_l via []
   haveₛ sizeY := ZF.ordinal_image_bound_l via [hw.isOrdinal kp, bij.1.1, bij.2]
-  obtain_dep ⟨J₁,K₁,T₁,U₁,j₁,k₁,t₁,u₁,chart⟩ := (smap_chart_iff_l Z hw prod ops codes src ht.code sizeX sizeB).mp map
-  obtain_dep ⟨J₂,K₂,T₂,U₂,j₂,k₂,t₂,u₂,copy⟩ := (smap_chart_iff_l Z hw prod ops codes ht.code target sizeB sizeY).mp rename
+  haveₛ⟨J₁,K₁,T₁,U₁,j₁,k₁,t₁,u₁,chart⟩ := (smap_chart_iff_l Z hw prod ops codes src ht.code sizeX sizeB).mp map
+  haveₛ⟨J₂,K₂,T₂,U₂,j₂,k₂,t₂,u₂,copy⟩ := (smap_chart_iff_l Z hw prod ops codes ht.code target sizeB sizeY).mp rename
   have fj := fn0_of_function_l kp map.1.1
   have fν := fn0_of_function_l kp bij.1.1
   let v : Fin 8 → M.Domain := fun i => [J₁,K₁,T₁,U₁,J₂,K₂,T₂,U₂].get i
@@ -133,9 +133,9 @@ theoremₛ il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Dom
 theoremₛ Il_succ0_d.read_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain}
     {u : Fin 12 → M.Domain} {v : Fin 8 → M.Domain} (hw src ext prod ops codes)
     (h : Il_succ0_d kp ω L C X R κ J H a₀ B₀ T₀ j₀ u v) : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ := by
-  obtain_dep ⟨gen,data,h₀,chart,copy,onto,comp⟩ := h
+  haveₛ⟨gen,data,h₀,chart,copy,onto,comp⟩ := h
   have md : Smdl_d I (u 5) (u 8) (u 9) := by
-    obtain_dep ⟨_,_,_,_,_,_,_,model,_,_⟩ := data
+    haveₛ⟨_,_,_,_,_,_,_,model,_,_⟩ := data
     exact ((rp_model0_iff_l kp).mp model).code
   have target := (smdl0_iff_l kp).mp h₀
   have map := chart.read_l Z hw prod ops codes src md

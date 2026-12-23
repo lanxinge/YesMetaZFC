@@ -37,8 +37,8 @@ theoremₛ Sbc_path_d.step_l {k} (tr : M.TransitiveSet U) (fu : M.mem F U)
     M.mem r m ∧ M.mem D U ∧ ((r = q ∧ Num_d 0 D) ∨
       ∃ i, M.mem i b ∧ ∃ j, M.mem j r ∧ ∃ E, M.mem E U ∧ Sb_at_d (kp_pair_l k) 3 F r i j ∧
         Rd_entry_d j E H ∧ Sbc_add_d D E i) := by
-  obtain_dep ⟨w,code,wh⟩ := row
-  obtain_dep ⟨_,rm,_,du,tag,check⟩ := path w wh
+  haveₛ⟨w,code,wh⟩ := row
+  haveₛ⟨_,rm,_,du,tag,check⟩ := path w wh
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M code tag
   refine ⟨rm,du,check.imp_right ?_⟩
   rintro ⟨i,ib,j,jr,E,eu,at',edge,add⟩
@@ -64,14 +64,14 @@ theoremₛ sbc_path_l (tr) (cl : Rd_closed_d U) (fu)
     exact ⟨B,read⟩
   intro a _ _ ih av
   have am := roots.2.1 _ av
-  obtain_dep ⟨w,aw⟩ := (form.2.1.2.2 a).mp am
+  haveₛ⟨w,aw⟩ := (form.2.1.2.2 a).mp am
   have au := (rd_entry_transitive_l tr fu aw).1
   rcases roots.2.2 a av with at' | ⟨i,j,jv,op⟩
-  · obtain_dep ⟨e,eu,diff⟩ := cl.exists_l k .diff au au au
+  · haveₛ⟨e,eu,diff⟩ := cl.exists_l k .diff au au au
     have zero : Num_d 0 e := fun x xe => ((diff x).mp xe).2 ((diff x).mp xe).1
-    obtain_dep ⟨p,tag⟩ := I.total a e
+    haveₛ⟨p,tag⟩ := I.total a e
     have pu := cl .opair a e a au eu au p (rd_opair_value_l Z.1 tag)
-    obtain_dep ⟨H,hu,one⟩ := cl.exists_l k .pair pu pu pu
+    haveₛ⟨H,hu,one⟩ := cl.exists_l k .pair pu pu pu
     refine ⟨a,at',e,H,eu,hu,?_,p,tag,(one p).mpr (.inl rfl)⟩
     intro z zh
     obtain rfl := ((one z).mp zh).elim id id
@@ -79,17 +79,17 @@ theoremₛ sbc_path_l (tr) (cl : Rd_closed_d U) (fu)
   · have jr := (op.refs_l I k form).2
     have ib : M.mem i b := op.elim fun _ h => (bound.operands_l I h.1 h.2).1
     have iu := (sb_at_vars_mem_l tr fu op).1
-    obtain_dep ⟨q,qt,E,G,eu,gu,prev,edge⟩ := ih j jr jv
-    obtain_dep ⟨D,du,ins⟩ := rd_insert_closed_l k cl eu iu
-    obtain_dep ⟨p,tag⟩ := I.total a D
+    haveₛ⟨q,qt,E,G,eu,gu,prev,edge⟩ := ih j jr jv
+    haveₛ⟨D,du,ins⟩ := rd_insert_closed_l k cl eu iu
+    haveₛ⟨p,tag⟩ := I.total a D
     have pu := cl .opair a D a au du au p (rd_opair_value_l Z.1 tag)
-    obtain_dep ⟨H,hu,add⟩ := rd_insert_closed_l k cl gu pu
+    haveₛ⟨H,hu,add⟩ := rd_insert_closed_l k cl gu pu
     have lift {j E} (h : Rd_entry_d j E G) : Rd_entry_d j E H :=
       h.elim fun w h => ⟨w,h.1,(add w).mpr (.inl h.2)⟩
     refine ⟨q,qt,D,H,du,hu,?_,p,tag,(add p).mpr (.inr rfl)⟩
     intro z zh
     rcases (add z).mp zh with zg | rfl
-    · obtain_dep ⟨s,sm,d,dU,t,body⟩ := prev z zg
+    · haveₛ⟨s,sm,d,dU,t,body⟩ := prev z zg
       refine ⟨s,sm,d,dU,t,body.imp_right ?_⟩
       rintro ⟨l,lb,v,vs,u,uu,record,h,ok⟩
       balance via []

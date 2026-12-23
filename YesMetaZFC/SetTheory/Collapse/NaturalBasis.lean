@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Collapse.Mostowski
 import YesMetaZFC.SetTheory.KP.Natural
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PairReflection
 /-! # 非传递源的有序对坐标回收
@@ -32,8 +33,8 @@ theoremₛ singleton_preimage_l {p q a z} (hp : M.IsSingletonOf p a)
 theoremₛ kpair_preimage_l {p q a b x y} (hp : KPair_d M p a b)
     (hq : KPair_d M q x y) (edge) (ne : x ≠ y) :
     M.mem a Q ∧ M.mem b Q ∧ Rd_entry_d a x F ∧ Rd_entry_d b y F := by
-  obtain_dep ⟨s,t,single,pair,outer⟩ := hp
-  obtain_dep ⟨v,w,single',pair',outer'⟩ := hq
+  haveₛ⟨s,t,single,pair,outer⟩ := hp
+  haveₛ⟨v,w,single',pair',outer'⟩ := hq
   have unique {a x y} (hx : Rd_entry_d a x F) (hy : Rd_entry_d a y F) : x = y :=
     h.function.2.2 a (h.function.bound_l hx).1 x (h.function.bound_l hx).2
       y (h.function.bound_l hy).2 hx hy
@@ -56,11 +57,11 @@ theoremₛ kpair_preimage_l {p q a b x y} (hp : KPair_d M p a b)
 /-- 原对本来就在对角线上时，非空对角像也唯一回收原坐标。 -/
 theoremₛ diagonal_preimage_l (hE : Extensional M) {p q a x} (hp : KPair_d M p a a)
     (hq : KPair_d M q x x) (edge) : Rd_entry_d a x F := by
-  obtain_dep ⟨s,t,single,pair,outer⟩ := hp
+  haveₛ⟨s,t,single,pair,outer⟩ := hp
   have eq : s = t := hE.eq_of_same_members s t fun z =>
     (single z).trans ((pair z).trans ⟨fun e => e.elim id id,Or.inl⟩).symm
   subst t
-  obtain_dep ⟨v,_,single',_,outer'⟩ := hq
+  haveₛ⟨v,_,single',_,outer'⟩ := hq
   have sv := (h.pair_preimage_l ht outer edge ((outer' v).mpr (Or.inl rfl))).elim id id
   balance [h.singleton_preimage_l, ((single' x).mpr rfl)]
 
@@ -106,12 +107,12 @@ theoremₛ mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term
 
 theoremₛ mc_nat_exists_l (hKP : M.Models KP) {ω} (hω : M.IsOmega ω) :
     ∃ z c s, Mc_nat_d ω z c s := by
-  obtain_dep ⟨z,hz,hzω⟩ := hω.1.1
+  haveₛ⟨z,hz,hzω⟩ := hω.1.1
   let δ : Delta0BinarySchema 1 := { code := closedₛ set! (y _ z) ⟪y = z⟫, delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env M 1 := ⟨fun _ => z,fun _ => z⟩
   have zero n y : (S1_binary.of_delta0 δ).schema.denote ρ n y ↔ y = z :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
-  obtain_dep ⟨c,hc,ec⟩ := s1_function_l hKP (.of_delta0 δ) ρ ω ω
+  haveₛ⟨c,hc,ec⟩ := s1_function_l hKP (.of_delta0 δ) ρ ω ω
     (fun n _ => ⟨z,(zero n z).mpr rfl⟩)
     (fun n _ a b ha hb => ((zero n a).mp ha).trans ((zero n b).mp hb).symm)
     (fun n _ y hy => ((zero n y).mp hy).symm ▸ hzω)
@@ -119,11 +120,11 @@ theoremₛ mc_nat_exists_l (hKP : M.Models KP) {ω} (hω : M.IsOmega ω) :
   let η : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
   have succ n y : (S1_binary.of_delta0 ε).schema.denote η n y ↔ M.SuccessorOf y n :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ KP.succ0_sat_l hKP.1 ..)
-  obtain_dep ⟨s,hs,es⟩ := s1_function_l hKP (.of_delta0 ε) η ω ω
+  haveₛ⟨s,hs,es⟩ := s1_function_l hKP (.of_delta0 ε) η ω ω
     (fun n hn => (hω.1.2 n hn).imp fun y hy => (succ n y).mpr hy.1)
     (fun n _ a b ha hb => Structure.SuccessorOf.eq hKP.1 ((succ n a).mp ha) ((succ n b).mp hb))
     (fun n hn y hy => by
-      obtain_dep ⟨v,hv,hvω⟩ := hω.1.2 n hn
+      haveₛ⟨v,hv,hvω⟩ := hω.1.2 n hn
       exact Structure.SuccessorOf.eq hKP.1 hv ((succ n y).mp hy) ▸ hvω)
   exact_pack ⟨z,c,s,hω,hz,hc,fun n y => (ec n y).trans (and_congr_right fun _ => zero n y),
     hs,fun n y => (es n y).trans (and_congr_right fun _ => succ n y)⟩
@@ -148,18 +149,18 @@ theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
   have lift {r R i j : M.Domain} (fr : Fn0_d ω ω r) (er : Rd_entry_d r R F)
       (ij : Rd_entry_d i j R) (ne : i ≠ j) :
       ∃ n m, Rd_entry_d n m r ∧ Rd_entry_d n i F ∧ Rd_entry_d m j F := by
-    obtain_dep ⟨q,pair,hq⟩ := ij
-    obtain_dep ⟨p,ep⟩ := h.onto q (ht R (h.function.bound_l er).2 q hq)
+    haveₛ⟨q,pair,hq⟩ := ij
+    haveₛ⟨p,ep⟩ := h.onto q (ht R (h.function.bound_l er).2 q hq)
     have hp := (h.member p r q R ep er).mpr hq
-    obtain_dep ⟨n,_,m,_,original⟩ := fr.1 p hp
+    haveₛ⟨n,_,m,_,original⟩ := fr.1 p hp
     balance via [(fillₛ h.kpair_preimage_l via [])]
   have zero : Rd_entry_d z z F := by
-    obtain_dep ⟨e,he,heω⟩ := hω.1.1
+    haveₛ⟨e,he,heω⟩ := hω.1.1
     have ez : e = z := hKP.1.eq_of_same_members e z (fun a => iff_of_false (he a) (basis.empty a))
     subst e
-    obtain_dep ⟨one,ho,hoω⟩ := hω.1.2 z heω
+    haveₛ⟨one,ho,hoω⟩ := hω.1.2 z heω
     have ne : one ≠ z := fun eq => basis.empty z (eq ▸ ho.predecessor_mem)
-    obtain_dep ⟨n,m,nm,_,em⟩ := lift basis.constant ec (hc one hoω) ne
+    haveₛ⟨n,m,nm,_,em⟩ := lift basis.constant ec (hc one hoω) ne
     exact ((basis.constant_entry n m).mp nm).2 ▸ em
   obtainₛ D, hd := ⟪n ∈ ω | rd_entry0_sat_l(n, n, F)⟫ via₀ hKP
   have all : ∀ n, M.mem n ω → Rd_entry_d n n F := hω.induction _
@@ -169,7 +170,7 @@ theoremₛ Mc_map_d.naturals_l (hKP) {Q B F ω z c s C S}
       balance [eq.symm])
     (fun n hn en v hv => by
       have ne : n ≠ v := fun eq => KP.mem_irrefl_d hKP v (eq ▸ hv.predecessor_mem)
-      obtain_dep ⟨k,l,kl,ek,el⟩ := lift basis.successor es (hs n hn v hv) ne
+      haveₛ⟨k,l,kl,ek,el⟩ := lift basis.successor es (hs n hn v hv) ne
       have hk := (basis.successor.bound_l kl).1
       have eq := h.ordinal_injective_l hKP (hω.members_areOrdinals hKP k hk) (hω.members_areOrdinals hKP n hn) ek en
       subst k

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SupportConstant
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 零次商的共尾嵌入
 
@@ -24,16 +25,16 @@ variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 variable (diag : Ew_diag_d d ζ J j)
 include diag
 
 theoremₛ Ew_raw_d.test_l (px : Rd_entry_d p x J) (uy : Rd_entry_d u y j) :
     M.mem x y ↔ Ew_big_d ω d ζ F (fun e => ∀ v, Ew_value_d d ζ p e v → M.mem v u) := by
-  obtain_dep ⟨q,qy,cq⟩ := diag uy
+  haveₛ⟨q,qy,cq⟩ := diag uy
   have nq := (raw.node _).mp (col.function.bound_l qy).1
-  rw [raw.member_l Z hw ob lx dx base col px qy,ew_cmp_iff_l]
+  rw [raw.member_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col px qy,ew_cmp_iff_l]
   exact ⟨fun yes => yes.mono_l fun e fe h v pv => h v u pv (cq e fe),
     fun yes => yes.mono_l fun e fe h v w pv qw => nq.unique_l k fe (cq e fe) qw ▸ h v pv⟩
 
@@ -42,7 +43,7 @@ theoremₛ Ew_raw_d.apply_l (px) (qy : Rd_entry_d q y J)
     (at' : Ew_big_d ω d ζ F (fun e => ∀ u v,
       Ew_value_d d ζ p e u → Ew_value_d d ζ q e v → Rd_entry_d u v f)) :
     Rd_entry_d x y g := by
-  obtain_dep ⟨r,rg,cr⟩ := diag fg
+  haveₛ⟨r,rg,cr⟩ := diag fg
   let ps : Fin 3 → M.Domain := Fin.cases p (Fin.cases q (fun _ => r))
   let η : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => g)),fun _ => g⟩
   have val : ∀ i, Rd_entry_d (ps i) (η.bound i) J := by rowₛ
@@ -59,21 +60,22 @@ theoremₛ Ew_raw_d.apply_l (px) (qy : Rd_entry_d q y J)
 omit diag in
 theoremₛ Ew_raw_d.embedding_l :
     ∃ j, Ew_diag_d d ζ J j ∧ Ra_delta_map_d k X Y j ∧ Ra_cofinal_d Y j := by
-  obtain_dep ⟨j,inj,diag⟩ := fillₛ raw.diagonal_l via []
+  haveₛ⟨j,inj,diag⟩ := raw.diagonal_l Z hw (ja_generated_source_l Z hw ob lx dx)
+    (fun _ h => h) base (ew_zero_separates_l Z hw ob lx dx base) col
   refine ⟨j,diag,⟨inj,?_⟩,?_⟩
   · intro l φ hd hc ρ η val
-    obtain_dep ⟨ps,names⟩ := Classical.axiomOfChoice (fun i => diag (val i))
+    haveₛ⟨ps,names⟩ := ew_tuple_l (fun i => diag (val i))
     have agree := raw.agree_l Z hw ob lx dx base col (ps := ps) (η := η) (fun i => (names i).1) hd hc
-    obtain_dep ⟨e,fe,sat⟩ := Ew_big_d.point_l Z base agree
+    haveₛ⟨e,fe,sat⟩ := Ew_big_d.point_l Z base agree
     exact (sat ρ (fun i => (names i).2 e fe)).symm
   · intro x xy
-    obtain_dep ⟨p,pg,px⟩ := col.onto x xy
-    obtain_dep ⟨n,a,f,tag,_,_,fx,_⟩ := (raw.node p).mp pg
-    obtain_dep ⟨U,ux,ran⟩ := (ja_value_closed_l K ob lx).1.exists_l k .range fx fx fx
-    obtain_dep ⟨V,_,uv⟩ := inj.1.2.2 U ux
+    haveₛ⟨p,pg,px⟩ := col.onto x xy
+    haveₛ⟨n,a,f,tag,_,_,fx,_⟩ := (raw.node p).mp pg
+    haveₛ⟨U,ux,ran⟩ := (ja_value_closed_l K ob lx).1.exists_l k .range fx fx fx
+    haveₛ⟨V,_,uv⟩ := inj.1.2.2 U ux
     refine ⟨U,V,uv,(raw.test_l Z hw ob lx dx base col diag px uv).mpr
       (base.all_l Z hw fun _ _ v pv => ?_)⟩
-    obtain_dep ⟨t,_,tv⟩ := (Ew_value_d.read_l tag).mp pv
+    haveₛ⟨t,_,tv⟩ := (Ew_value_d.read_l tag).mp pv
     exact (ran v).mpr ⟨t,tv⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

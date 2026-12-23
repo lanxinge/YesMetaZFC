@@ -28,8 +28,8 @@ theoremₛ il_limit_cover0_iff_l {i y G} :
   · rintro ⟨k,ki,e,eG,p,_,r,_,kr,q,_,f,_,rfe,a,af,s,_,x,_,axy⟩
     balance via []
   · rintro ⟨k,ki,f,x,⟨r,kr,e,rfe,eG⟩,⟨a,axy,af⟩⟩
-    obtain_dep ⟨p,pe,rp⟩ := (kpair_union_l M rfe r).mpr (.inl rfl)
-    obtain_dep ⟨q,qe,fq⟩ := (kpair_union_l M rfe f).mpr (.inr rfl)
+    haveₛ⟨p,pe,rp⟩ := (kpair_union_l M rfe r).mpr (.inl rfl)
+    haveₛ⟨q,qe,fq⟩ := (kpair_union_l M rfe f).mpr (.inr rfl)
     balance via [(kpair_union_l M axy x).mpr (.inl rfl)]
 
 variable (hE : Extensional M) (kp : M.Models KP) in
@@ -50,10 +50,10 @@ theoremₛ Il_input_limits0_d.read_l (kp : M.Models KP) {α Q G i a B V y}
     (h : Il_input_limits0_d α Q G) (ia : M.mem i α) (li : M.IsLimitOrdinal i)
     (iq : Rd_entry_d i a Q) (ma : Smdl_d (kp_pair_l kp) a B V) (hy : M.mem y B) :
     ∃ k, M.mem k i ∧ ∃ f x, It_map_d G k i f ∧ Rd_entry_d x y f := by
-  obtain_dep ⟨e,ei,eQ⟩ := iq
-  obtain_dep ⟨r,re,ar⟩ := (kpair_union_l M ei a).mpr (.inr rfl)
-  obtain_dep ⟨p,pa,Bp⟩ := (kpair_union_l M ma.1 B).mpr (.inl rfl)
-  obtain_dep ⟨s,sa,Vs⟩ := (kpair_union_l M ma.1 V).mpr (.inr rfl)
+  haveₛ⟨e,ei,eQ⟩ := iq
+  haveₛ⟨r,re,ar⟩ := (kpair_union_l M ei a).mpr (.inr rfl)
+  haveₛ⟨p,pa,Bp⟩ := (kpair_union_l M ma.1 B).mpr (.inl rfl)
+  haveₛ⟨s,sa,Vs⟩ := (kpair_union_l M ma.1 V).mpr (.inr rfl)
   exact il_limit_cover0_iff_l.mp (h i ia li e eQ r re a ar ei p pa B Bp s sa V Vs
     ((smdl0_iff_l kp).mpr ma) y hy)
 
@@ -108,7 +108,7 @@ theoremₛ Il_history0_d.read_l {S ω L C P α T Q G z κ J H D W A U B c X R}
     (h : Il_history0_d kp S ω L C α T Q G z κ J H D W A U B) :
     It_diagram_d I ω α T Q G ∧ (∀ k i, M.mem i α → M.mem k i → Rd_entry_d k i T) ∧
       Il_input_successors_d Z ω α Q G z κ J H ∧ Il_input_limits_d Z α Q G := by
-  obtain_dep ⟨tr,qS,gS,hS,pairs,unique,diagram,succ,lim⟩ := h
+  haveₛ⟨tr,qS,gS,hS,pairs,unique,diagram,succ,lim⟩ := h
   have fn : M.IsSetFunction I H := by
     refine ⟨fun p pH => ?_,?_⟩
     · balance via [pairs p pH]
@@ -116,7 +116,7 @@ theoremₛ Il_history0_d.read_l {S ω L C P α T Q G z κ J H D W A U B c X R}
       have l := rd_entry_transitive_l tr hS xy
       have r := rd_entry_transitive_l tr hS xv
       balance [unique x l.1, l.2, r.2]
-  obtain_dep ⟨diag,lin,_⟩ := (il_history_diagram0_iff_l Z hw tr qS gS prod ops codes).mp diagram
+  haveₛ⟨diag,lin,_⟩ := (il_history_diagram0_iff_l Z hw tr qS gS prod ops codes).mp diagram
   exact ⟨diag,lin,by balance [succ.read_l] ,(il_input_limits0_iff_l Z).mp lim⟩
 
 variable (ZC : M.Models ZFC)
@@ -140,8 +140,8 @@ theoremₛ il_history0_l {ω L C P α T Q G z c X R κ J H}
       M.CardinalLessOrEqual I' U ω ∧ Il_history0_d kp' S ω L C α T Q G z κ J H D W A U B ∧
       ∀ S', M.TransitiveSet S' → M.mem Q S' → M.mem G S' → M.mem H S' →
         M.MemberSubset W S' → M.MemberSubset U S' → Il_history0_d kp' S' ω L C α T Q G z κ J H D W A U B := by
-  obtain_dep ⟨U,B,rB,sizeB,arrows⟩ := il_history_arrows0_l ZC hw diag sizeα codes
-  obtain_dep ⟨D,W,A,rA,sizeA,succ⟩ := fillₛ il_history_successors0_l via []
+  haveₛ⟨U,B,rB,sizeB,arrows⟩ := il_history_arrows0_l ZC hw diag sizeα codes
+  haveₛ⟨D,W,A,rA,sizeA,succ⟩ := il_history_successors0_l via []
   have verify S (tr : M.TransitiveSet S) (qS : M.mem Q S) (gS : M.mem G S) (hS : M.mem H S)
       (wS : M.MemberSubset W S) (uS : M.MemberSubset U S) :
       Il_history0_d kp' S ω L C α T Q G z κ J H D W A U B := by
@@ -150,13 +150,13 @@ theoremₛ il_history0_l {ω L C P α T Q G z c X R κ J H}
     refine_pack ⟨tr,qS,gS,hS,?_,fun x _ y _ v _ xy xv => steps.1.2 x y v xy xv,hdiag,hstep,
       (il_input_limits0_iff_l Z').mpr limits⟩
     intro p pH
-    obtain_dep ⟨x,y,xy⟩ := steps.1.1 p pH
+    haveₛ⟨x,y,xy⟩ := steps.1.1 p pH
     have h := rd_entry_transitive_l tr hS ⟨p,xy,pH⟩
     exact ⟨x,h.1,y,h.2,xy⟩
   let v : Fin 5 → M.Domain := fun i => [Q,G,H,W,U].get i
-  obtain_dep ⟨p,tuple⟩ := rt_tuple_exists_l kp' v
+  haveₛ⟨p,tuple⟩ := rt_tuple_exists_l kp' v
   obtainₛ s, sing := ⟪{p}⟫
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I' Z' s
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l I' Z' s
   have pS := tc.1 s tc.2.1 p ((sing p).mpr rfl)
   have all := Rt_tuple_d.members_l (k := 4) (v := v) tuple tc.1 pS
   exact_pack ⟨S,D,W,A,U,B,rA,rB,sizeA,sizeB,verify S tc.1 (all 0) (all 1) (all 2)

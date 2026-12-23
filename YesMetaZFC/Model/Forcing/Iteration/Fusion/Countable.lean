@@ -27,7 +27,7 @@ theoremₛ row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega 
   obtainₛ (via [coord_unique_l M hZF.1]) X, hX, F, hF, hFF := ⟪p ∈ J ↦ D | Coord_d(p, D)⟫ using I
   obtainₛ f from ZFC.surjection_bound_l I hZFC hF (by
     intro D hD
-    obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
+    haveₛ⟨p, hp, hpd⟩ := (hX D).mp hD
     balance via [])
   obtainₛ g from hJ
   letₛ C := ⟪⋃X⟫
@@ -35,14 +35,14 @@ theoremₛ row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega 
     (ZF.exists_compositionInjection hZF I hf hg) hC (fun D hD => ?_)⟩
   · constructor
     · rintro hi
-      obtain_dep ⟨D, hD, hiD⟩ := (hC i).mp hi
-      obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
+      haveₛ⟨D, hD, hiD⟩ := (hC i).mp hi
+      haveₛ⟨p, hp, hpd⟩ := (hX D).mp hD
       exact ⟨p, hp, (hpd i).mp hiD⟩
     · rintro ⟨p, hp, hi⟩
       obtainₛ D from total p hp
       exact (hC i).mpr ⟨D, (hX D).mpr ⟨p, hp, hD⟩, (hD i).mpr hi⟩
-  · obtain_dep ⟨p, hp, hpd⟩ := (hX D).mp hD
-    obtain_dep ⟨E, hE, he⟩ := hS p hp
+  · haveₛ⟨p, hp, hpd⟩ := (hX D).mp hD
+    haveₛ⟨E, hE, he⟩ := hS p hp
     exact coord_unique_l M hZF.1 hE hpd ▸ he
 
 end YesMetaZFC.Model.Forcing.Internal

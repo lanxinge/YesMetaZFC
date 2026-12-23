@@ -26,16 +26,16 @@ theoremₛ ep_comparison_l (hZF) {ω X A Y B j R q c C V}
     (collapse : Ep_collapse_d hZF ω X R q c C V) (factor : Ee_factor_d hZF j Y q C V) :
     Ep_comparison_d hZF ω X R j Y q c C V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, e⟩ := h; exact e.1.1
-  obtain_dep ⟨_, b, t, N, e, inv, d, W, i, hm, ht, constants, hn, wc, bij, hd, he, bi, inverse, _, hi, is, _⟩ := collapse
-  obtain_dep ⟨g, hg, gs, rel, any⟩ := factor
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, e⟩ := h; exact e.1.1
+  haveₛ⟨_, b, t, N, e, inv, d, W, i, hm, ht, constants, hn, wc, bij, hd, he, bi, inverse, _, hi, is, _⟩ := collapse
+  haveₛ⟨g, hg, gs, rel, any⟩ := factor
   obtainₛ k, hk, ks := ⟪g ∘ inv⟫ via bi.1.1, hg.1
   have inj : M.IsSetInjectionFromTo I k N Y := ⟨hk, fun x y z hx hy => by
-    obtain_dep ⟨_, E, hxE, hEz⟩ := (ks x z).mp hx
-    obtain_dep ⟨_, H, hyH, hHz⟩ := (ks y z).mp hy
+    haveₛ⟨_, E, hxE, hEz⟩ := (ks x z).mp hx
+    haveₛ⟨_, H, hyH, hHz⟩ := (ks y z).mp hy
     exact bi.1.2 x y H (hg.2 E H z hEz hHz ▸ hxE) hyH⟩
   have constant x E y (hxE : Rd_entry_d x E t) : Rd_entry_d E y g ↔ Rd_entry_d x y j := by
-    obtain_dep ⟨u, a, D, f, Q, hQ, hf, hs, hfD, hu, huE⟩ := constants x E hxE
+    haveₛ⟨u, a, D, f, Q, hQ, hf, hs, hfD, hu, huE⟩ := constants x E hxE
     constructor
     · intro hEy
       chaseₛ [hj, (ht.1.1.input_mem_of_pairMember hxE)] at x as ⟨z, _, hxz⟩
@@ -45,14 +45,14 @@ theoremₛ ep_comparison_l (hZF) {ω X A Y B j R q c C V}
       exact ed_constant_value_l hZF hω h hX hY hQ hf hs hxy (any u a D f E z huE hu hfD hEz) ▸ hEz
   refine_pack ⟨b, d, N, W, i, k, hm, hd, hn, hi, inj, ?_, ?_, ?_, t, e, ht, constants, wc, bij, he, is⟩
   · intro x y u v hx hy
-    obtain_dep ⟨_, E, hxE, hEu⟩ := (ks x u).mp hx
-    obtain_dep ⟨_, H, hyH, hHv⟩ := (ks y v).mp hy
+    haveₛ⟨_, E, hxE, hEu⟩ := (ks x u).mp hx
+    haveₛ⟨_, H, hyH, hHv⟩ := (ks y v).mp hy
     exact (wc.member_l (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1) bij.1.2
       ((inverse E x).mp hxE) ((inverse H y).mp hyH)).symm.trans (rel E H u v hEu hHv)
   · intro y
     constructor
     · rintro ⟨z, hzy⟩
-      obtain_dep ⟨_, E, _, hEy⟩ := (ks z y).mp hzy
+      haveₛ⟨_, E, _, hEy⟩ := (ks z y).mp hzy
       balance via [gs]
     · rintro ⟨E, u, hE, hu, value⟩
       chaseₛ [bij] at E as ⟨z, hz, hEz⟩
@@ -88,7 +88,7 @@ theoremₛ ep_length_l (hZF) {ω X R j Y q c C V κ k L}
     (hL : M.IsOrdinal L) (hκL : M.mem κ L) (hLk : M.MemberSubset L k)
     (cover : ∀ α, M.mem α L → ∃ E u, M.mem E C ∧ Rd_entry_d u E q ∧ Ee_node_d j u α) :
     Ep_length_d hZF ω κ L X R j Y q c C V := by
-  obtain_dep ⟨b, d, N, W, i, e, hm, hn, ht, hi, he, rel, range, triangle, realizer⟩ := comparison
+  haveₛ⟨b, d, N, W, i, e, hm, hn, ht, hi, he, rel, range, triangle, realizer⟩ := comparison
   obtain ⟨hLN, fixed⟩ := mem_embedding_fixed_l hZF ht he rel hL.transitive (fun α hα => (range α).mpr (cover α hα))
   chaseₛ [hi.1, hc.source] at κ as ⟨κ', _, hiκ⟩
   have heκ := (triangle κ κ' k hiκ).mpr hc.image

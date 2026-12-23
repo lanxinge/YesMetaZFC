@@ -55,12 +55,12 @@ theoremₛ ra_jump_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lev : Ja_value_d
     (og : M.IsOrdinal γ) (ord : Ra_order_value_d A γ X L) (hs : Spred_d I c X A R)
     (space : M.IsFunctionSpace I E ω X) (fn : M.IsSetFunctionFromTo I H X X)
     (defH : Idf_rel_d I ω X R E H) : ∃ F, Ra_jump_d k X L H F ∧ Idf_rel_d I ω X R E F := by
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := fillₛ Idf_rel_d.unpack_l via []
+  haveₛ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l via []
   have tr := ja_value_trans_l K lev
   have wo := (ra_order_coherence_l K og ord).2.1
   have order := ra_idf_order_l Z (b := b) oa lev og ord hs
   haveₛ next := ra_idf_next_l via []
-  obtain_dep ⟨F,defF,ff,val⟩ := ra_idf_answer_l Z tr (ja_value_closed_l K oa lev).1 hs next
+  haveₛ⟨F,defF,ff,val⟩ := ra_idf_answer_l Z tr (ja_value_closed_l K oa lev).1 hs next
     (fun _ _ _ _ xx yx => Ra_next_d.unique_l k wo fn xx yx)
   exact ⟨F,⟨ff,val⟩,defF⟩
 

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFiniteSections
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Jensen 层内有限列上的逐点应用
 
@@ -59,28 +60,28 @@ theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
   let k := ZF.modelsKP Z
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) lev
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1
-  obtain_dep ⟨W, hw, tw, fw⟩ := ja_transitive_enclosure_l Z lev hf
-  obtain_dep ⟨D, hd, prod⟩ := cl.exists_l k .prod ht hw ht
+  haveₛ⟨W, hw, tw, fw⟩ := ja_transitive_enclosure_l Z lev hf
+  haveₛ⟨D, hd, prod⟩ := cl.exists_l k .prod ht hw ht
   let ρ : Env M 6 := ⟨fun i => [κ,n,P,T,W,f].get i, fun _ => κ⟩
   let φ : Delta0UnarySchema 6 := {
     code := closedₛ set! (p κ n P T W f) ⟪⌜ra_app_cell_m⌝ₚ(κ, n, P, T, W, f, p)⟫
     delta0 := deltaₛ ra_app_cell_delta_l .. }
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_app_cell_d κ n P T W f p := readₛ ra_app_cell_sat_l Z.1 ..
-  obtain_dep ⟨h, hx, sep⟩ := ja_separation_l Z oa lev hd φ ρ (by rowₛ)
+  haveₛ⟨h, hx, sep⟩ := ja_separation_l Z oa lev hd φ ρ (by rowₛ)
   have put {t x s a g} (tt : M.mem t T) (xw : M.mem x W) (ps : M.mem s P) (ak : M.mem a κ)
       (gw : M.mem g W) (app : Ra_fs_append_d n s t a) (sg : Rd_entry_d s g f)
       (val : Ra_app_value_d κ W g a x) : Rd_entry_d t x h := by
-    obtain_dep ⟨p, tag⟩ := (kp_pair_l k).total t x
+    haveₛ⟨p, tag⟩ := (kp_pair_l k).total t x
     exact ⟨p, tag, (sep p).mpr ⟨(prod p).mpr ⟨t, x, tt, xw, tag⟩,
       (sat p).mpr ⟨t, tt, x, xw, tag, s, ps, a, ak, g, gw, app, sg, val⟩⟩⟩
   refine ⟨W, h, hw, tw, fw, hx, ?_, fun s ps t tt a ak g gw x xw app sg fg ax =>
     put tt xw ps ak gw app sg (.inl ⟨fg, ax⟩)⟩
   refine ⟨?_, ?_, ?_⟩
   · intro p ph
-    obtain_dep ⟨t, x, tt, xw, tag⟩ := (prod p).mp ((sep p).mp ph).1
+    haveₛ⟨t, x, tt, xw, tag⟩ := (prod p).mp ((sep p).mp ph).1
     exact ⟨t, tt, x, tr W hw x xw, tag⟩
   · intro t tt
-    obtain_dep ⟨s, a, fs, ak, app⟩ := ra_fs_append_decomp_l Z hm ((st t).mp tt)
+    haveₛ⟨s, a, fs, ak, app⟩ := ra_fs_append_decomp_l Z hm ((st t).mp tt)
     have ps := (sp s).mpr fs
     chaseₛ [ff] at s as ⟨g, gx, sg⟩
     have gw := (rd_entry_transitive_l tw fw sg).2
@@ -89,8 +90,8 @@ theoremₛ ja_app_table_l (Z : M.Models ZF) {U α X κ n m P T f}
       exact ⟨x, tr W hw x xw, put tt xw ps ak gw app sg (.inl ⟨fg, ax⟩)⟩
     · exact ⟨g, gx, put tt gw ps ak gw app sg (.inr ⟨fg, rfl⟩)⟩
   · rintro t tt x _ y _ ⟨p, tx, ph⟩ ⟨q, ty, qh⟩
-    obtain_dep ⟨t', _, x', _, tx', s, ps, a, _, g, _, app, sg, vx⟩ := (sat p).mp ((sep p).mp ph).2
-    obtain_dep ⟨u', _, y', _, ty', u, pu, b, _, g', _, app', ug, vy⟩ := (sat q).mp ((sep q).mp qh).2
+    haveₛ⟨t', _, x', _, tx', s, ps, a, _, g, _, app, sg, vx⟩ := (sat p).mp ((sep p).mp ph).2
+    haveₛ⟨u', _, y', _, ty', u, pu, b, _, g', _, app', ug, vy⟩ := (sat q).mp ((sep q).mp qh).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tx' tx
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M ty' ty
     obtain ⟨rfl, rfl⟩ := app.split_unique_l k (fn0_of_function_l k ((sp s).mp ps))

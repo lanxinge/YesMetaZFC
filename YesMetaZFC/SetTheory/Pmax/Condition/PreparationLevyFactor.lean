@@ -29,15 +29,15 @@ theoremₛ co_lcoll_factor_over_l {ω κ δ γ B R C S} (hw : M.IsOmega ω)
         ∀ t X Y, Qval_d M B R B U t X → Qval_d M C S C G t Y → j X = Y := by
   let F := extension_l M Z C S C G
   let O := (lcoll_on_order_l Z early).1
-  obtain_dep ⟨BT,RT,J,Jread,tail⟩ := lcoll_tail_exists_l Z ω κ δ γ
-  obtain_dep ⟨U,gu,b,bu,a,ai,af,av,OT,Vt,gt,_,close,_,_,p,pg,d,dv,df,di,
+  haveₛ⟨BT,RT,J,Jread,tail⟩ := lcoll_tail_exists_l Z ω κ δ γ
+  haveₛ⟨U,gu,b,bu,a,ai,af,av,OT,Vt,gt,_,close,_,_,p,pg,d,dv,df,di,
     t,tg,k,kv,kf,ki,φ,mem,inj,onto,ground,agree⟩ := lcoll_factor_agree_l CM hw sub Jread whole early tail g
   let E := extension_l M Z B R B U
   let CE := preserves_zfc_l O CM gu
   let ZE := ZFC.models_zf_l CE
   let Tm := extension_l E ZE (a BT) (a RT) (a BT) Vt
   let ZT := ZFC.models_zf_l (preserves_zfc_l OT CE gt)
-  obtain_dep ⟨inv,right⟩ := Classical.axiomOfChoice onto
+  haveₛ⟨inv,right⟩ := Classical.axiomOfChoice onto
   have left x : inv (φ x) = x := inj (right (φ x))
   have inv_inj : Function.Injective inv := fun x y eq => (right x).symm.trans ((congrArg φ eq).trans (right y))
   have inv_onto : Function.Surjective inv := fun x => ⟨φ x,left x⟩
@@ -50,7 +50,7 @@ theoremₛ co_lcoll_factor_over_l {ω κ δ γ B R C S} (hw : M.IsOmega ω)
     exact ((ent (φ y) (k x)).symm.trans (kf x (φ y))).trans
       (exists_congr fun z => and_congr_right fun _ =>
         ⟨fun h => congrArg inv h,fun h => (right (k z)).symm.trans ((congrArg φ h).trans (right (φ y)))⟩)
-  obtain_dep ⟨_,wE,kE,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw early).1, av]
+  haveₛ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw early).1, av]
   have kept X : Oc_stationary_d (a κ) X ↔ Oc_stationary_d (d κ) (j X) := by
     have r := (fillₛ closed_stationary_l via [X]).symm.trans
       (prep_iso_stationary_l inv ent inv_onto (κ := k (a κ)) (S := k X)).symm

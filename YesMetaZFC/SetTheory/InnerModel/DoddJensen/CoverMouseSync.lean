@@ -55,23 +55,22 @@ theoremₛ Dj_prepared_d.mouse_sync_l (hw : M.IsOmega ω) (wm : M.mem ω μ) (re
     Nonempty (Dj_mouse_sync_m k ω η τ S T s n ν B p Φ E) := by
   let a : Lr_formula := ⟨3,dj_basis_layers_m .newest (.bound 1) (.bound 2),by closedₛ⟩
   let b : Lr_formula := ⟨4,dj_first_m .newest (.bound 1) (.bound 2) (.bound 3),by closedₛ⟩
-  obtain_dep ⟨Q,basis⟩ := dj_basis_exists_l C hw lim.1
+  haveₛ⟨Q,basis⟩ := dj_basis_exists_l C hw lim.1
   let F := [η,S,s,n,Q]
-  obtain_dep ⟨A,σ,u,j,P,m,_,ub,inv,all,comp,task⟩ :=
-    (fillₛ prep.sync_l via [a :: b :: Φ, F ++ E])
+  haveₛ⟨A,σ,u,j,P,m,_,ub,inv,all,comp,task⟩ := prep.sync_l via [a :: b :: Φ, F ++ E]
   have key x (hx : x ∈ F) := all x (List.mem_append_left _ hx)
-  obtain_dep ⟨θ,te⟩ := key η (by simp [F])
-  obtain_dep ⟨R,rs⟩ := key S (by simp [F])
-  obtain_dep ⟨t,ts⟩ := key s (by simp [F])
-  obtain_dep ⟨l,ln⟩ := key n (by simp [F])
-  obtain_dep ⟨D,dq⟩ := key Q (by simp [F])
+  haveₛ⟨θ,te⟩ := key η (by simp [F])
+  haveₛ⟨R,rs⟩ := key S (by simp [F])
+  haveₛ⟨t,ts⟩ := key s (by simp [F])
+  haveₛ⟨l,ln⟩ := key n (by simp [F])
+  haveₛ⟨D,dq⟩ := key Q (by simp [F])
   have early := first.pull_l C hw m (show a ∈ a :: b :: Φ from List.mem_cons_self ..)
     (show b ∈ a :: b :: Φ from List.mem_cons_of_mem _ (List.mem_cons_self ..))
     lim basis (fun x hx => (basis x).mpr (front x hx).1) te dq rs ts
   have join {x y z} (xy : Rd_entry_d x y σ) (yz : Rd_entry_d y z p) :=
     (comp x z).mpr ⟨(m.mem_l Z hw xy ub).mpr (top.src_l yz),y,xy,yz⟩
   have atP {x y} (xy : Rd_entry_d x y j) := inv.2.1.1.output_mem_of_pairMember xy
-  obtain_dep ⟨_,⟨_,O,_,res,_,sub,seq,proj⟩,got⟩ := task τ (atP (join te et)) T (atP (join rs st)) ν (atP (join ln nv))
+  haveₛ⟨_,⟨_,O,_,res,_,sub,seq,proj⟩,got⟩ := task τ (atP (join te et)) T (atP (join rs st)) ν (atP (join ln nv))
   have thin := m.small_l (Ψ := Φ) (fun _ h => List.mem_cons_of_mem a (List.mem_cons_of_mem b h))
   exact ⟨⟨A,σ,u,j,P,θ,R,t,l,O,thin,inv,fun x hx => all x (List.mem_append_right _ hx),ub,te,rs,ts,ln,
     early,join te et,join rs st,join ln nv,fun x z xz => ((comp x z).mp xz).2,res,

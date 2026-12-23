@@ -19,20 +19,20 @@ theoremₛ dj_tail_pool_l (k : M.Models KP) {X D B} (cl : Rd_closed_d X)
     (hB : M.mem B X) (tb : M.TransitiveSet B) (hDB : M.mem D B) :
     ∃ L, M.mem L X ∧ ∀ x, M.mem x D → ∃ A, M.mem A L ∧ ∀ i, M.mem i A ↔ M.mem i D ∧ M.mem x i := by
   let φ := set! (x y z) ⟪x ∈ z ∧ y ∈ x⟫
-  obtain_dep ⟨R, hR, rt⟩ := rt_delta_l k cl hB tb ⟨⟨D, hDB⟩⟩ (n := 2) φ
+  haveₛ⟨R, hR, rt⟩ := rt_delta_l k cl hB tb ⟨⟨D, hDB⟩⟩ (n := 2) φ
     (by simp [φ, Definitional.Formula.FreeClosed]) (.conj (.mem ..) (.mem ..)) id
   have read (e : Rt_env B 2) : Formula.satisfies (⟨fun i => (e (id i)).val, fun _ => (e 0).val⟩ : Env M 3) φ ↔
       M.mem (e 0).val (e 2).val ∧ M.mem (e 1).val (e 0).val := by
     simp only [φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     rfl
   have rt := Rt_table_d.congr_l rt read
-  obtain_dep ⟨P, hP, prod⟩ := cl.exists_l k .prod hB hB hB
-  obtain_dep ⟨L, hL, fib⟩ := cl.exists_l k .fibers hR hP hR
+  haveₛ⟨P, hP, prod⟩ := cl.exists_l k .prod hB hB hB
+  haveₛ⟨L, hL, fib⟩ := cl.exists_l k .fibers hR hP hR
   refine ⟨L, hL, fun x hx => ?_⟩
   have hxB := tb D hDB x hx
   let e : Rt_env B 1 := [⟨x, hxB⟩, ⟨D, hDB⟩].get
   obtainₛ q from (kp_pair_l k).total x D
-  obtain_dep ⟨A, ha⟩ := rd_fiber_exists_l k R q
+  haveₛ⟨A, ha⟩ := rd_fiber_exists_l k R q
   refine ⟨A, (fib A).mpr ⟨q, (prod q).mpr ⟨x, D, hxB, hDB, hq⟩, ha⟩, fun i => ?_⟩
   exact ((rt.fiber_l k e ⟨D, hq, rfl⟩).mp ha i).trans
     ⟨fun ⟨_, hi⟩ => hi, fun hi => ⟨tb D hDB i hi.1, hi⟩⟩
@@ -43,8 +43,8 @@ theoremₛ dj_local_tails_l {X D U L P} (tx : M.TransitiveSet X) (hL : M.mem L X
     (pool : ∀ x, M.mem x D → ∃ A, M.mem A L ∧ ∀ i, M.mem i A ↔ M.mem i D ∧ M.mem x i) :
     Dj_local_tails_d D P := by
   intro x hx
-  obtain_dep ⟨A, ha, tail⟩ := tails x hx
-  obtain_dep ⟨V, hv, spec⟩ := pool x hx
+  haveₛ⟨A, ha, tail⟩ := tails x hx
+  haveₛ⟨V, hv, spec⟩ := pool x hx
   have big := hU.upward A V ha (tx L hL V hv) (fun i hi => ((spec i).mp hi).1)
     (fun i hi => (spec i).mpr ⟨hU.base.bounds A ha i hi, tail i hi⟩)
   exact ⟨V, hp.2 V hv big, fun i hi => ((spec i).mp hi).2⟩
@@ -61,11 +61,11 @@ theoremₛ dj_real_tails_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   let K := ZF.models_kpi_l Z
   have cl := ja_value_closed_l K oa hX
   have tx := ja_value_trans_l K hX
-  obtain_dep ⟨B, hB, tb, hDB⟩ := ja_transitive_enclosure_l Z hX hD
-  obtain_dep ⟨L, hL, pool⟩ := dj_tail_pool_l k cl.1 hB tb hDB
-  obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U L
+  haveₛ⟨B, hB, tb, hDB⟩ := ja_transitive_enclosure_l Z hX hD
+  haveₛ⟨L, hL, pool⟩ := dj_tail_pool_l k cl.1 hB tb hDB
+  haveₛ⟨P, hp⟩ := ra_cut_exists_l k U L
   have hP := cl.2 L hL P hp
-  obtain_dep ⟨Q, _, hq⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
+  haveₛ⟨Q, _, hq⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF hP
   haveₛ src := dj_local_tails_l via []
   let ρ := envₛ[D, P]
   let η := envₛ[d, Q]
@@ -75,7 +75,7 @@ theoremₛ dj_real_tails_l (Z : M.Models ZF) {U a X D R c G p C T Y F V d}
   have tar : Dj_local_tails_d d Q := (dj_local_tails_sat_l η _ _).mp (tr.mp ((dj_local_tails_sat_l ρ _ _).mpr src))
   have sub := dj_real_mark_sup_l Z oa hX hD hU hG h hr hF pred hq (fun i hi => (hp.1 i hi).2)
   intro x hx
-  obtain_dep ⟨A, hA, tail⟩ := tar x hx
+  haveₛ⟨A, hA, tail⟩ := tar x hx
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

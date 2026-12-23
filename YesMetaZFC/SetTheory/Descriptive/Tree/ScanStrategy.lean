@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Descriptive.Demand.InputIteration
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 最小编号驱动的三步响应表
 
@@ -24,8 +25,8 @@ set_predicate Cg_scan_step_d / cg_scan_step_m (ω X F J σ g K h x t) in M using
 theoremₛ Cg_scan_step_d.unique_l {ω X F J σ g K h x t u}
     (fk : M.IsSetFunction I K) (fg : M.IsSetFunction I g) (fs : M.IsSetFunction I σ)
     (left : Cg_scan_step_d hZF ω X F J σ g K h x t) (right : Cg_scan_step_d hZF ω X F J σ g K h x u) : t = u := by
-  obtain_dep ⟨i, a, h₁, w, h₂, n, y, ki, ga, _, e₁, sw, _, e₂, fn, own, _, et⟩ := left
-  obtain_dep ⟨i', a', h₁', w', h₂', n', y', ki', ga', _, e₁', sw', _, e₂', fn', own', _, eu⟩ := right
+  haveₛ⟨i, a, h₁, w, h₂, n, y, ki, ga, _, e₁, sw, _, e₂, fn, own, _, et⟩ := left
+  haveₛ⟨i', a', h₁', w', h₂', n', y', ki', ga', _, e₁', sw', _, e₂', fn', own', _, eu⟩ := right
   have eq := fk.2 h i' i ki' ki; subst i'
   have eq := fg.2 i a' a ga' ga; subst a'
   have eq := fseq_end_rebuild_l I hZF.1 e₁' e₁; subst h₁'
@@ -46,19 +47,19 @@ theoremₛ cg_scan_step_exists_l {ω X F J σ g K h x} (hw : M.IsOmega ω)
   classical
   chaseₛ [fk] at h as ⟨i, hi, ki⟩
   chaseₛ [fg] at i as ⟨a, ha, ga⟩
-  obtain_dep ⟨n₀, hn₀, fh⟩ := (space h).mp hh
-  obtain_dep ⟨n₁, h₁, hn₁, fh₁, e₁⟩ := ZF.fseq_end_exists_l I hZF hw hn₀ fh ha
+  haveₛ⟨n₀, hn₀, fh⟩ := (space h).mp hh
+  haveₛ⟨n₁, h₁, hn₁, fh₁, e₁⟩ := ZF.fseq_end_exists_l I hZF hw hn₀ fh ha
   have hh₁ := (space h₁).mpr ⟨n₁, hn₁, fh₁⟩
   chaseₛ [fs] at h₁ as ⟨w, hwX, sw⟩
-  obtain_dep ⟨n₂, h₂, hn₂, fh₂, e₂⟩ := ZF.fseq_end_exists_l I hZF hw hn₁ fh₁ hwX
+  haveₛ⟨n₂, h₂, hn₂, fh₂, e₂⟩ := ZF.fseq_end_exists_l I hZF hw hn₁ fh₁ hwX
   have hh₂ := (space h₂).mpr ⟨n₂, hn₂, fh₂⟩
   have output : ∃ y, M.mem y X ∧ ((M.mem n₂ J ∧ Rd_entry_d h₂ y σ) ∨ (¬ M.mem n₂ J ∧ y = x)) := by
     by_cases hi : M.mem n₂ J
     · chaseₛ [fs] at h₂ as ⟨y, hy, sy⟩
       exact ⟨y, hy, Or.inl ⟨hi, sy⟩⟩
     · exact ⟨x, hx, Or.inr ⟨hi, rfl⟩⟩
-  obtain_dep ⟨y, hy, own⟩ := output
-  obtain_dep ⟨m, t, hm, ft, et⟩ := ZF.fseq_end_exists_l I hZF hw hn₂ fh₂ hy
+  haveₛ⟨y, hy, own⟩ := output
+  haveₛ⟨m, t, hm, ft, et⟩ := ZF.fseq_end_exists_l I hZF hw hn₂ fh₂ hy
   exact_pack ⟨t, i, a, h₁, w, h₂, n₂, y, ki, ga, hh₁, e₁, sw, hh₂, e₂,
     by balance [fn0_of_function_l] , own, (space t).mpr ⟨m, hm, ft⟩, et⟩
 
@@ -78,7 +79,7 @@ structure Cg_scanner_d (ω A X F L J σ g K D T : M.Domain) : Prop where
 theoremₛ cg_scan_table_l {ω e A X F L J σ g} (hw) (he : ∀ x, ¬ M.mem x e)
     (space) (fg : Fn0_d ω X g) (fs : Fn0_d F X σ) (sub : M.MemberSubset A X) :
     ∃ K D T, Cg_scanner_d hZF ω A X F L J σ g K D T := by
-  obtain_dep ⟨K, fk, least⟩ := cg_selector_l hZF (F := F) (L := L) (g := g) hw he
+  haveₛ⟨K, fk, least⟩ := cg_selector_l hZF (F := F) (L := L) (g := g) hw he
   obtainₛ D, prod := ⟪F × A⟫ using I
   let ρ : Env M 7 := ⟨fun i => [ω, X, F, J, σ, g, K].get i, fun _ => ω⟩
   let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ h x, ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, h, x) ∧
@@ -91,17 +92,17 @@ theoremₛ cg_scan_table_l {ω e A X F L J σ g} (hw) (he : ∀ x, ¬ M.mem x e)
   obtainₛ (point) T, fn, graph := ⟪p ∈ D ↦ t ∈ F | sat(p, t)⟫ using I
   case value =>
     intro p hp
-    obtain_dep ⟨h, hh, x, hx, pair⟩ := (prod p).mp hp
-    obtain_dep ⟨t, step⟩ := cg_scan_step_exists_l hZF hw space fk fg fs hh (sub x hx)
+    haveₛ⟨h, hh, x, hx, pair⟩ := (prod p).mp hp
+    haveₛ⟨t, step⟩ := cg_scan_step_exists_l hZF hw space fk fg fs hh (sub x hx)
     refine ⟨t, ?_, ⟨h, x, pair, step⟩, ?_⟩
-    · obtain_dep ⟨i, a, h₁, w, h₂, n, y, _, _, _, _, _, _, _, _, _, mem, _⟩ := step
+    · haveₛ⟨i, a, h₁, w, h₂, n, y, _, _, _, _, _, _, _, _, _, mem, _⟩ := step
       exact mem
     · intro u hu
-      obtain_dep ⟨h', x', pair', step'⟩ := hu
+      haveₛ⟨h', x', pair', step'⟩ := hu
       obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
       balance [step.unique_l]
   refine_pack ⟨K, D, T, space, fg, fs, sub, fk, prod, by balance [fn0_of_function_l] , least, fun h x p t pair pt => ?_⟩
-  obtain_dep ⟨h', x', pair', step⟩ := ((graph p t).mp pt).2
+  haveₛ⟨h', x', pair', step⟩ := ((graph p t).mp pt).2
   obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
   exact step
 
@@ -130,11 +131,11 @@ theoremₛ Cg_scanner_d.answer_l {ω A X F L J σ g K D T e a s n}
     ∃ y, Cg_scan_answer_d hZF ω A F T e a s y := by
   classical
   have heF := (c.space e).mpr ⟨e, num_mem_l hZF.1 hw (show Num_d 0 e from he), ds_empty_fun_l I he⟩
-  obtain_dep ⟨H, run⟩ := gi_exists_l hZF (b := false) hw c.product c.response heF ha fs.1 (fun _ _ h => by chaseₛ)
+  haveₛ⟨H, run⟩ := gi_exists_l hZF (b := false) hw c.product c.response heF ha fs.1 (fun _ _ h => by chaseₛ)
   chaseₛ [run.1] at n as ⟨h, hh, nh⟩
-  obtain_dep ⟨p, pair⟩ := (I).total h a
+  haveₛ⟨p, pair⟩ := (I).total h a
   chaseₛ [c.response, ((c.product p).mpr ⟨h, hh, a, ha, pair⟩)] at p as ⟨t, _, pt⟩
-  obtain_dep ⟨i, b, h₁, w, h₂, m, v, _, _, _, _, _, _, _, _, _, _, endt⟩ := c.step h a p t pair pt
+  haveₛ⟨i, b, h₁, w, h₂, m, v, _, _, _, _, _, _, _, _, _, _, endt⟩ := c.step h a p t pair pt
   by_cases hv : M.mem v A
   · exact_pack ⟨v, n, H, h, p, t, h₂, v, fs.2.1, run, nh, pair, pt, endt, Or.inl ⟨hv, rfl⟩⟩
   · exact_pack ⟨a, n, H, h, p, t, h₂, v, fs.2.1, run, nh, pair, pt, endt, Or.inr ⟨hv, rfl⟩⟩
@@ -142,8 +143,8 @@ theoremₛ Cg_scanner_d.answer_l {ω A X F L J σ g K D T e a s n}
 theoremₛ cg_scan_answer_unique_l {ω A F T e a s x y} (hw)
     (ft : M.IsSetFunction I T) (fs : M.IsSetFunction I s)
     (hx : Cg_scan_answer_d hZF ω A F T e a s x) (hy : Cg_scan_answer_d hZF ω A F T e a s y) : x = y := by
-  obtain_dep ⟨n, H, h, p, t, z, v, dom, run, nh, pair, pt, endt, output⟩ := hx
-  obtain_dep ⟨n', H', h', p', t', z', v', dom', run', nh', pair', pt', endt', output'⟩ := hy
+  haveₛ⟨n, H, h, p, t, z, v, dom, run, nh, pair, pt, endt, output⟩ := hx
+  haveₛ⟨n', H', h', p', t', z', v', dom', run', nh', pair', pt', endt', output'⟩ := hy
   have eq := dom'.eq hZF.1 dom; subst n'
   have eq := run.agree_l hZF hw ft fs run' (run.1.bound_l nh).1 (fun _ _ _ => Iff.rfl) h h' nh nh'
   subst h'
@@ -162,10 +163,10 @@ theoremₛ Cg_scanner_d.strategy_l {ω A X F L J σ g K D T e a S}
   obtainₛ (point) τ, fn, graph := ⟪s ∈ S ↦ y ∈ A | Cg_scan_answer_d(ω, A, F, T, e, a, s, y)⟫ using I
   case value =>
     intro s hs
-    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
+    haveₛ⟨n, hn, fs⟩ := (space s).mp hs
     obtainₛ y from fillₛ c.answer_l via []
     refine ⟨y, ?_, hy, ?_⟩
-    · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := hy
+    · haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := hy
       exact output.elim (fun h => h.2.symm ▸ h.1) (fun h => h.2.symm ▸ ha)
     · intro y' hy'
       exact cg_scan_answer_unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) c.response).1 fs.1
@@ -178,7 +179,7 @@ theoremₛ cg_scan_answer_prefix_l {ω A F T e a s f H n h p t z v y}
     (run : Gi_d hZF false ω F T e a f H) (cut : M.IsRestrictionOf I s f n)
     (nh : Rd_entry_d n h H) (pair : (I).Codes p h a) (pt : Rd_entry_d p t T)
     (endt : Fseq_end_d I ω t z v) (hv : M.mem v A) (answer : Cg_scan_answer_d hZF ω A F T e a s y) : y = v := by
-  obtain_dep ⟨n', H', h', p', t', z', v', dom', run', nh', pair', pt', endt', output⟩ := answer
+  haveₛ⟨n', H', h', p', t', z', v', dom', run', nh', pair', pt', endt', output⟩ := answer
   have eq := dom'.eq hZF.1 (cut.isDomainOf fd (hw.transitive (ZF.modelsKP hZF) n (run.1.bound_l nh).1))
   subst n'
   haveₛ eq := run.prefix_l via [(run.1.bound_l nh).1]; subst h'
@@ -197,8 +198,8 @@ theoremₛ Cg_scanner_d.history_mono_l {b} {ω A X F L O σ g K D T r a f H}
   have chain := ZF.rel_chain_l I hZF φ ⟨Fin.elim0, fun _ => H⟩ hw fn
     (fun _ _ _ _ _ _ xy yz z hz => yz z (xy z hz)) (by
       intro n m h t succ nh mt
-      obtain_dep ⟨x, q, _, pair, qt⟩ := run.2.2 n m h t succ nh mt
-      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, e₁, _, _, e₂, _, _, _, e₃⟩ := c.step h x q t pair qt
+      haveₛ⟨x, q, _, pair, qt⟩ := run.2.2 n m h t succ nh mt
+      haveₛ⟨_, _, _, _, _, _, _, _, _, _, e₁, _, _, e₂, _, _, _, e₃⟩ := c.step h x q t pair qt
       exact fun z hz => e₃.subset_l I z (e₂.subset_l I z (e₁.subset_l I z hz)))
   intro n m h t nm nh mt
   exact nm.elim (fun lt => chain n m h t lt nh mt) (fun eq => (fn.1.2 m h t (eq ▸ nh) mt) ▸ fun _ hz => hz)

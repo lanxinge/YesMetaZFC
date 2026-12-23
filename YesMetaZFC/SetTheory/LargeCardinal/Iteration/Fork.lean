@@ -27,19 +27,18 @@ theoremₛ it_short_apply_l (hZFC : M.Models ZFC)
       It_payload_d p κ L F ∧ Rd_entry_d ξ p E' := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨Y', S', K₀, code, ready⟩ := (tree.sources k d hd).mem_l hZF ⟨Y, S, parent, hY⟩
-  obtain_dep ⟨eY, eS⟩ := smdl_unique_l I code.1 parent.1
+  haveₛ⟨Y', S', K₀, code, ready⟩ := (tree.sources k d hd).mem_l hZF ⟨Y, S, parent, hY⟩
+  haveₛ⟨eY, eS⟩ := smdl_unique_l I code.1 parent.1
   subst Y' S'
-  obtain_dep ⟨K, source⟩ := ready.rebase_l hκY (ex.critical.1.transitive ω ex.uncountable)
+  haveₛ⟨K, source⟩ := ready.rebase_l hκY (ex.critical.1.transitive ω ex.uncountable)
     (sc_ordinal_small_l hZF ready.omega ready.transitive parent ready.theory hκY ex.critical.1)
-  obtain_dep ⟨b, j, ultra, next⟩ := it_ultra_exists_l hZF parent (ex.limit_l hZFC source)
-  obtain_dep ⟨X', R', _, mx, sx⟩ := (tree.sources ξ c hc).mem_l hZF ⟨X, R, owner, hX⟩
-  obtain_dep ⟨eX, eR⟩ := smdl_unique_l I mx.1 owner.1
+  haveₛ⟨b, j, ultra, next⟩ := it_ultra_exists_l hZF parent (ex.limit_l hZFC source)
+  haveₛ⟨X', R', _, mx, sx⟩ := (tree.sources ξ c hc).mem_l hZF ⟨X, R, owner, hX⟩
+  haveₛ⟨eX, eR⟩ := smdl_unique_l I mx.1 owner.1
   subst X' R'
   have family := ex.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) Y
-  obtain_dep ⟨p, payload, active⟩ := fillₛ ultra.active_l via [sx.read_source_l hZF, sx.theory, ex.coherent.source_l I Y]
-  obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ :=
-    (fillₛ it_apply_l via [hα])
+  haveₛ⟨p, payload, active⟩ := ultra.active_l via [sx.read_source_l hZF, sx.theory, ex.coherent.source_l I Y]
+  haveₛ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ := it_apply_l via [hα]
   balance via []
 
 /-! ## 迭代树后继与所属模型超幂之间的一致性
@@ -65,14 +64,14 @@ theoremₛ it_ultra_agree_l (hZFC)
     M.mem L N ∧ M.mem L N' ∧ Ea_agree_d ω L N N' := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨X₀, R₀, N₀, V₀, J, O, Z, A, p, T, B, q, b, C, W, _, e,
+  haveₛ⟨X₀, R₀, N₀, V₀, J, O, Z, A, p, T, B, q, b, C, W, _, e,
     mx₀, nx₀, hs, limit, model, wc, bij, he, _, _, _, _⟩ := u
-  obtain_dep ⟨Y₀, S₀, N₁, V₁, J', O', Z', A', p', T', B', q', b', C', W', _, e',
+  haveₛ⟨Y₀, S₀, N₁, V₁, J', O', Z', A', p', T', B', q', b', C', W', _, e',
     my₀, ny₀, hs', limit', model', wc', bij', he', _, _, _, _⟩ := v
-  obtain_dep ⟨eX, eR⟩ := smdl_unique_l I mx₀.1 mx.1
-  obtain_dep ⟨eY, eS⟩ := smdl_unique_l I my₀.1 my.1
-  obtain_dep ⟨eN, eV⟩ := smdl_unique_l I nx₀.1 nx.1
-  obtain_dep ⟨eN', eV'⟩ := smdl_unique_l I ny₀.1 ny.1
+  haveₛ⟨eX, eR⟩ := smdl_unique_l I mx₀.1 mx.1
+  haveₛ⟨eY, eS⟩ := smdl_unique_l I my₀.1 my.1
+  haveₛ⟨eN, eV⟩ := smdl_unique_l I nx₀.1 nx.1
+  haveₛ⟨eN', eV'⟩ := smdl_unique_l I ny₀.1 ny.1
   subst X₀ R₀ Y₀ S₀ N₀ V₀ N₁ V₁
   have range : M.IsRangeOf I N e := fun x => ⟨fun hx => (bij.2 x hx).imp fun _ hh => hh.2,
     fun ⟨_, hx⟩ => by chaseₛ⟩
@@ -92,24 +91,23 @@ theoremₛ it_short_apply_agree_l (hZFC)
         ∃ K K', Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω μ K N V ∧ Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω μ K' N' V' := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨β, U, Q', G', E', b, j, _, h', extension, hb, edge, ultra, _⟩ :=
-    (fillₛ it_short_apply_l via [])
-  obtain_dep ⟨X₀, R₀, K₀, code, ready⟩ := (tree.sources ξ c hc).mem_l hZF ⟨X, R, owner, hX⟩
-  obtain_dep ⟨eX, eR⟩ := smdl_unique_l I code.1 owner.1
+  haveₛ⟨β, U, Q', G', E', b, j, _, h', extension, hb, edge, ultra, _⟩ := it_short_apply_l via []
+  haveₛ⟨X₀, R₀, K₀, code, ready⟩ := (tree.sources ξ c hc).mem_l hZF ⟨X, R, owner, hX⟩
+  haveₛ⟨eX, eR⟩ := smdl_unique_l I code.1 owner.1
   subst X₀ R₀
-  obtain_dep ⟨_, hκX, _⟩ := localExt
+  haveₛ⟨_, hκX, _⟩ := localExt
   have hωκ := ex.critical.1.transitive ω ex.uncountable
-  obtain_dep ⟨K, source⟩ := ready.rebase_l hκX hωκ
+  haveₛ⟨K, source⟩ := ready.rebase_l hκX hωκ
     (sc_ordinal_small_l hZF ready.omega ready.transitive owner ready.theory hκX ex.critical.1)
-  obtain_dep ⟨b', j', ultra', ready'⟩ := it_ultra_exists_l hZF owner (ex.limit_l hZFC source)
-  obtain_dep ⟨N', V', K', code', next'⟩ := ready'.mem_l hZF (ultra'.target_mem_l hZF)
-  obtain_dep ⟨N, V, K₁, code₁, next⟩ := (h'.sources α b hb).mem_l hZF (ultra.target_mem_l hZF)
-  obtain_dep ⟨Y₀, S₀, K₂, code₂, ready₂⟩ := (tree.sources k d hd).mem_l hZF ⟨Y, S, parent, hY⟩
-  obtain_dep ⟨eY, eS⟩ := smdl_unique_l I code₂.1 parent.1
+  haveₛ⟨b', j', ultra', ready'⟩ := it_ultra_exists_l hZF owner (ex.limit_l hZFC source)
+  haveₛ⟨N', V', K', code', next'⟩ := ready'.mem_l hZF (ultra'.target_mem_l hZF)
+  haveₛ⟨N, V, K₁, code₁, next⟩ := (h'.sources α b hb).mem_l hZF (ultra.target_mem_l hZF)
+  haveₛ⟨Y₀, S₀, K₂, code₂, ready₂⟩ := (tree.sources k d hd).mem_l hZF ⟨Y, S, parent, hY⟩
+  haveₛ⟨eY, eS⟩ := smdl_unique_l I code₂.1 parent.1
   subst Y₀ S₀
   obtain ⟨K₃, source₂⟩ := ready₂.rebase_l hκY hωκ
     (sc_ordinal_small_l hZF ready₂.omega ready₂.transitive parent ready₂.theory hκY ex.critical.1)
-  obtain_dep ⟨hLN, hLN', common⟩ := it_ultra_agree_l hZFC source₂ source
+  haveₛ⟨hLN, hLN', common⟩ := it_ultra_agree_l hZFC source₂ source
     (fun n D A hn hD hA => (agree n D A hn hD hA).symm) (ex.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) Y) (ex.coherent.source_l I Y)
     ex.atoms (ex.normal.source_l Y) ex.critical.1 ex.length
     parent owner code₁ code'
@@ -119,7 +117,7 @@ theoremₛ it_short_apply_agree_l (hZFC)
   have ho := hμ.elim ex.length.mem (fun eq => eq.symm ▸ ex.length)
   have hm := hμ.elim (next.transitive L hLN μ) (fun eq => eq.symm ▸ hLN)
   have hm' := hμ.elim (next'.transitive L hLN' μ) (fun eq => eq.symm ▸ hLN')
-  obtain_dep ⟨K, hk⟩ := next.rebase_l hm hωμ (sc_ordinal_small_l hZF next.omega next.transitive code₁ next.theory hm ho)
+  haveₛ⟨K, hk⟩ := next.rebase_l hm hωμ (sc_ordinal_small_l hZF next.omega next.transitive code₁ next.theory hm ho)
   balance via [next'.rebase_l hm' hωμ (fillₛ sc_ordinal_small_l via [next'.omega, next'.transitive, next'.theory])]
 
 /-! ## 真正分叉的三结点迭代树
@@ -138,12 +136,12 @@ theoremₛ it_fork_l (hZFC) {ω κ K L F X R c}
       It_ultra_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L F c d j ∧ It_payload_d p κ L F ∧ Rd_entry_d a p E := by
   let hZF := ZFC.models_zf_l hZFC
   obtain ⟨K₀, ready⟩ := source.rebase_l source.omega_mem (fun _ h => h) (source.cardinal_small.mono_mem_l (kp_pair_l (ZF.modelsKP hZF)) code source.omega_mem source.below)
-  obtain_dep ⟨z, a, T₀, Q₀, G₀, hz, ha, root⟩ := it_root_l hZF (it_source_mem_l hZF code ready)
-  obtain_dep ⟨b, T₁, Q₁, G₁, E₁, c₁, j₁, hb, tree, pad, hc₁, hca, edge₁, _, _⟩ := it_pad_l hZF root ha
+  haveₛ⟨z, a, T₀, Q₀, G₀, hz, ha, root⟩ := it_root_l hZF (it_source_mem_l hZF code ready)
+  haveₛ⟨b, T₁, Q₁, G₁, E₁, c₁, j₁, hb, tree, pad, hc₁, hca, edge₁, _, _⟩ := it_pad_l hZF root ha
   have eq := root.diagram.model_function.2 z c₁ c hc₁ (root.root z hz)
   subst c₁
   have hcz := pad.2.2.1 z c (root.root z hz)
-  obtain_dep ⟨α, T, Q, G, E, d, j, p, result, extension, hd, edge, ultra, payload, record⟩ :=
+  haveₛ⟨α, T, Q, G, E, d, j, p, result, extension, hd, edge, ultra, payload, record⟩ :=
     it_short_apply_l hZFC tree hb hca hcz code code source.transitive source.transitive localExt (fun _ _ _ _ _ _ => Iff.rfl) source.cardinal_mem ex
   have za := (extension.2.1 z a).mpr (Or.inl (tree.diagram.map_bound_l hZF edge₁))
   have zb := result.diagram.map_bound_l hZF edge

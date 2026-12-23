@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.StandardSystem
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一标准系统中的往返同构
 
@@ -38,7 +39,7 @@ private theoremₛ agree_extend_l (K : M.Models KP) (L : N.Models KP) {w} {z}
     {a} {b}
     (h) (x : M.Domain) :
     ∃ y : N.Domain, Gh_agree_d (a.pushFree (sort := s) x) (b.pushFree (sort := s) y) := by
-  obtain_dep ⟨y, realize⟩ := gh_ssy_realize_l L hz T b (fun φ => φ.satisfies (a.pushFree x))
+  haveₛ⟨y, realize⟩ := gh_ssy_realize_l L hz T b (fun φ => φ.satisfies (a.pushFree x))
     (tr _ (gh_type_ssy_l K hw S (a.pushFree x))) (by
       intro l member
       let φ := l.foldr FirstOrder.Formula.conj .truth
@@ -62,15 +63,15 @@ private theoremₛ matched_l (l : List (M.Domain × N.Domain)) (p : M.Domain × 
   | cons a l ih =>
     rcases List.mem_cons.mp h with rfl | h
     · exact ⟨.here, rfl, rfl⟩
-    · obtain_dep ⟨i, il, ir⟩ := ih h
+    · haveₛ⟨i, il, ir⟩ := ih h
       exact ⟨.there i, il, ir⟩
 
 private theoremₛ agree_atoms_l {l}
     (h : Gh_agree_d (gh_env_m Prod.fst l) (gh_env_m Prod.snd l))
     {a b} (ha : a ∈ l) (hb : b ∈ l) :
     (a.1 = b.1 ↔ a.2 = b.2) ∧ (M.mem a.1 b.1 ↔ N.mem a.2 b.2) := by
-  obtain_dep ⟨i, im, jn⟩ := matched_l l a ha
-  obtain_dep ⟨j, jm, kn⟩ := matched_l l b hb
+  haveₛ⟨i, im, jn⟩ := matched_l l a ha
+  haveₛ⟨j, jm, kn⟩ := matched_l l b hb
   have e := h (.equal (.fvar i) (.fvar j))
   have r := h (gh_mem_m (.fvar i) (.fvar j))
   change ((gh_env_m Prod.fst l).freeVal i = (gh_env_m Prod.fst l).freeVal j ↔
@@ -93,12 +94,12 @@ theoremₛ gh_pointed_iso_l (K L) {w} {z}
   let A := {p // P p}
   have grow (q : Nat × A) : ∃ r : A, (∀ i ∈ q.2.val, i ∈ r.val) ∧
       (∃ y, (a q.1,y) ∈ r.val) ∧ (∃ x, (x,b q.1) ∈ r.val) := by
-    obtain_dep ⟨y, f⟩ := agree_extend_l K L hw hz S T (fun U => (sys U).mp) q.2.property (a q.1)
-    obtain_dep ⟨x, g⟩ := agree_extend_l L K hz hw T S (fun U => (sys U).mpr) f.symm_l (b q.1)
+    haveₛ⟨y, f⟩ := agree_extend_l K L hw hz S T (fun U => (sys U).mp) q.2.property (a q.1)
+    haveₛ⟨x, g⟩ := agree_extend_l L K hz hw T S (fun U => (sys U).mpr) f.symm_l (b q.1)
     exact ⟨⟨(x,b q.1) :: (a q.1,y) :: q.2.val, g.symm_l⟩,
       fun i hi => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hi),
       ⟨y,List.mem_cons_of_mem _ List.mem_cons_self⟩, ⟨x,List.mem_cons_self⟩⟩
-  obtain_dep ⟨F, HF⟩ := Classical.axiomOfChoice grow
+  haveₛ⟨F, HF⟩ := Classical.axiomOfChoice grow
   let p : Nat → A := Nat.rec ⟨l,h⟩ (fun n p => F (n,p))
   have chain {n m : Nat} (h : n ≤ m) {x : M.Domain × N.Domain} (hx : x ∈ (p n).val) :
       x ∈ (p m).val := by

@@ -40,7 +40,7 @@ theoremₛ bound_m {b c i a : num_l ℳ} (h : graph_l b c i a) : lt_l a (modulus
 
 theoremₛ total_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) (b c i) :
     ∃ a, graph_l b c i a := by
-  obtain_dep ⟨q, a, h⟩ := Division.exists_m hPA b (modulus_l c i)
+  haveₛ⟨q, a, h⟩ := Division.exists_m hPA b (modulus_l c i)
     (Q.nonzero_m (q_models_m hPA) _)
   exact ⟨a, q, h⟩
 

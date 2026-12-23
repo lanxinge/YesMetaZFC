@@ -11,11 +11,11 @@ theoremₛ Fseq_recode_d.comp_l {f g h p q r}
     Fseq_recode_d I h p r := by
   refine ⟨next.1,fun i z => ⟨?_,?_⟩⟩
   · intro iz
-    obtain_dep ⟨y,iy,yz⟩ := (next.2 i z).mp iz
-    obtain_dep ⟨x,ix,xy⟩ := (first.2 i y).mp iy
+    haveₛ⟨y,iy,yz⟩ := (next.2 i z).mp iz
+    haveₛ⟨x,ix,xy⟩ := (first.2 i y).mp iy
     balance [comp.2]
   · rintro ⟨x,ix,xz⟩
-    obtain_dep ⟨y,xy,yz⟩ := (comp.2 x z).mp xz
+    haveₛ⟨y,xy,yz⟩ := (comp.2 x z).mp xz
     balance [next.2, first.2]
 
 end YesMetaZFC.SetTheory

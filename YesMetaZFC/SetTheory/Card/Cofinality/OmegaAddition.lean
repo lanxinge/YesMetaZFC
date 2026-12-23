@@ -26,10 +26,10 @@ theoremₛ oa_finite_bound_l {ω δ τ n x} (hω : M.IsOmega ω) (hδ : M.IsLimi
       exact ⟨D, hD⟩
     · exact fun _ he y hy => ((ordinalAddition_zero_iff hZF I he).mp hy).symm ▸ hτ
     · intro k hk ih l hs y hy
-      obtain_dep ⟨a, ha, next⟩ :=
+      haveₛ⟨a, ha, next⟩ :=
         (ordinalAddition_successor_iff hZF I (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) hs).mp hy
       have haδ := ih a ha
-      obtain_dep ⟨c, hc, hac⟩ := hδ.2.2 a haδ
+      haveₛ⟨c, hc, hac⟩ := hδ.2.2 a haδ
       refine ordinal_down_l (modelsKP hZF) (KP.successor_isOrdinal (modelsKP hZF) (hδ.1.mem haδ) next) hδ.1
         (fun v hv => ((next v).mp hv).elim ((hδ.1.mem hc).transitive a hac v)
           (fun eq => (hZF.1.eq_of_same_members v a eq).symm ▸ hac)) hc
@@ -50,23 +50,23 @@ private theoremₛ oa_omega_range_bound_l .. (hω hδ)
       ∀ η, M.IsLimitOrdinal η → M.mem τ η → M.MemberSubset ℓ η := by
   let kp := ZF.modelsKP hZF
   have ow := hω.isOrdinal kp
-  obtain_dep ⟨ℓ, sum, _⟩ := ordinalAddition_existsUnique hZF I τ ow
+  haveₛ⟨ℓ, sum, _⟩ := ordinalAddition_existsUnique hZF I τ ow
   have limit := (ordinalAddition_isNormalOrdinalFunction hZF I (hδ.1.mem hτ)).limit_value (hω.isLimitOrdinal kp) sum
-  obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  haveₛ⟨e, he, heω⟩ := hω.1.1
   have hτℓ := (ordinalAddition_mem_iff hZF I ow sum).mpr
     (Or.inr ⟨e, heω, (ordinalAddition_zero_iff hZF I he).mpr rfl⟩)
   letₛ (point) f := ⟪i ∈ ω ↦ x ∈ δ | ordAdd(x, τ, i)⟫ using I with ff, graph
   case value =>
     intro i hi
-    obtain_dep ⟨x, hx, uniq⟩ := ordinalAddition_existsUnique hZF I τ (hω.members_areOrdinals kp i hi)
+    haveₛ⟨x, hx, uniq⟩ := ordinalAddition_existsUnique hZF I τ (hω.members_areOrdinals kp i hi)
     exact ⟨x, oa_finite_bound_l hZF I hω hδ hτ hi hx, hx, fun y hy => (uniq y hy).symm⟩
   letₛ R := ⟪ranₛ(f)⟫ with range
-  obtain_dep ⟨β, hβ, bound⟩ := (bounded f R ff range).exists_bound
-  obtain_dep ⟨T, values, union⟩ := (ordinalAddition_limit_iff hZF I (hω.isLimitOrdinal kp)).mp sum
+  haveₛ⟨β, hβ, bound⟩ := (bounded f R ff range).exists_bound
+  haveₛ⟨T, values, union⟩ := (ordinalAddition_limit_iff hZF I (hω.isLimitOrdinal kp)).mp sum
   refine_pack ⟨ℓ, sum, limit, hτℓ, ?_, ?_⟩
   · refine ordinal_down_l kp limit.1 hδ.1 (fun x hx => ?_) hβ
-    obtain_dep ⟨v, hv, hxv⟩ := (union x).mp hx
-    obtain_dep ⟨i, hi, add⟩ := (values v).mp hv
+    haveₛ⟨v, hv, hxv⟩ := (union x).mp hx
+    haveₛ⟨i, hi, add⟩ := (values v).mp hv
     have hvR := (range v).mpr ⟨i, (graph i v).mpr ⟨hi, add⟩⟩
     exact (bound v hvR).elim (fun eq => eq ▸ hxv) ((hδ.1.mem hβ).transitive v · x hxv)
   · intro η hη hτη x hx
@@ -100,7 +100,7 @@ theoremₛ oa_omega_size_l {ω τ ℓ ν} (hw)
   letₛ (point) f := ⟪i ∈ ω ↦ a ∈ ℓ | ordAdd(a, τ, i)⟫ using I with ff, read
   case value =>
     intro i hi
-    obtain_dep ⟨a, ha, uniq⟩ := ordinalAddition_existsUnique hZF I τ (ow.mem hi)
+    haveₛ⟨a, ha, uniq⟩ := ordinalAddition_existsUnique hZF I τ (ow.mem hi)
     exact ⟨a, (ordinalAddition_mem_iff hZF I ow sum).mpr (.inr ⟨i, hi, ha⟩), ha, fun b hb => (uniq b hb).symm⟩
   letₛ A := ⟪ranₛ(f)⟫ with range
   haveₛ small := oa_range_cardinal_le via [inf.1.1, inf.2]

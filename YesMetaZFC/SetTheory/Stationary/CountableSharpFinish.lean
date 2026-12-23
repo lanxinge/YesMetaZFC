@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpMeasured
 import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.SetTheory.Stationary.CountableSharpHeight
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpOuterLong
 /-! # 原蓝图在共同外扩张的任意实际序数长度上外部良基 -/
@@ -20,7 +21,7 @@ theoremₛ cr_ordinal_cover_l (z : M.Models ZF) {B T b} (O : Cond_order_d M B T 
     (e : M.Domain → (extension_l M z B T b G).Domain) (eg : ∀ a, Gval_d M B T b G a (e a)) :
     Cr_ordinal_cover_d e := by
   obtainₛ p from g.inhabited
-  obtain_dep ⟨k,ck,_,_,ord⟩ := check_map_ordinals_l O z g hp
+  haveₛ⟨k,ck,_,_,ord⟩ := check_map_ordinals_l O z g hp
   have eq : k = e := funext fun a => (gval_check_map_l O z g hp k ck a (e a)).mp (eg a)
   exact eq ▸ fun α ha => (ord α).mp ha
 
@@ -75,12 +76,12 @@ theoremₛ cr_long_outer_l (zM : M.Models ZF) (zE : E.Models ZF)
       | intro x _ ih =>
         exact fun _ => .intro _ (fun y hy => ih y.val hy y.property)
     exact ⟨fun x => lift x.val ((accK b (wf b ob)).inv x.property) x.property⟩
-  obtain_dep ⟨C,T,codes,labels,ranks⟩ := long
+  haveₛ⟨C,T,codes,labels,ranks⟩ := long
   refine ⟨C,T,codes,labels,fun γ og => ?_⟩
   obtain ⟨a,oa,rfl⟩ := ordJ γ og
   obtain ⟨b,ob,rfl⟩ := cover a oa
   have o := image_ordinal_l k ki kf zM.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP (ZFC.models_zf_l zU))) ob
-  obtain_dep ⟨types,β,oβ,r,down⟩ := ranks (k b) o
+  haveₛ⟨types,β,oβ,r,down⟩ := ranks (k b) o
   have eq := fix b (wf b ob)
   exact ⟨k b,o,eq,fun x => eq ▸ lf (k b) x,types.wf_l _
     (Subrelation.wf (fun h => down _ _ h) (InvImage.wf r (restrict β oβ)))⟩
@@ -174,11 +175,11 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e)
   let zF := preserves_zf_l poset.order z gen
   let O := product.order_l Z
   let nz := cr_models_zfc_l hZFC h
-  obtain_dep ⟨_,above,reg,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
+  haveₛ⟨_,above,reg,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
   let lim := reg.isLimitOrdinal
   have tb := v_transitive_l J rank
   have wW := ZF.v_ordinal_mem_l I Z h.rank above
-  obtain_dep ⟨j,ji,jf,jg,H,hH,gH,A_H,av,k,ki,kf,kg,l,li,lf,fix,fixAll,Asame,X,trX,keep,dX,hX,ordX,nx,zX⟩ :=
+  haveₛ⟨j,ji,jf,jg,H,hH,gH,A_H,av,k,ki,kf,kg,l,li,lf,fix,fixAll,Asame,X,trX,keep,dX,hX,ordX,nx,zX⟩ :=
     cr_common_real_model_l hZFC h z e ei ef hits inc above reg strong acc quot lo map ib rank nb model rel nd modelD readA
       tr fixed modelP trace product name bW tW poset gen
   let G₀ := fun p => F.mem (j (e p)) H
@@ -191,10 +192,10 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e)
     image_full_comp_l e j ef jf a x
   have old a (ha : M.mem a W) : F.mem (i a) X :=
     keep _ ((image_member_l j ji jf).mpr (fixed _ ((image_member_l e ei ef).mpr ha)))
-  obtain_dep ⟨c',S',src',th⟩ := fillₛ zc_inaccessible_l via [h.omega, h.rank]
+  haveₛ⟨c',S',src',th⟩ := zc_inaccessible_l via [h.omega, h.rank]
   have native := ZFC.models_zf_l (th.native_l I Z h.omega)
   haveₛ σW := name.rank_mem_l via [h.rank, native]
-  obtain_dep ⟨μ,μm,μsize⟩ := fillₛ cs_low_name_bound_l via [h.omega, h.rank]
+  haveₛ⟨μ,μm,μsize⟩ := cs_low_name_bound_l via [h.omega, h.rank]
   let σ₁ : Env M 1 := ⟨fun _ => m,fun _ => m⟩
   let σ₂ : Env (N) 1 := ⟨fun _ => t,fun _ => t⟩
   have regt : (N).IsRegularCardinal J t := (Formula.satisfies_isRegularCardinal_iff J NZ.1 σ₂ .newest).mp
@@ -205,12 +206,12 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e)
       Formula.cardinalLess,Definitional.Formula.FreeClosed]) σ₁ σ₂ (fun _ => it)).mp
       ((Formula.satisfies_isStrongLimitCardinal_iff I Z.1 σ₁ .newest).mpr strong))
   have wt := ZF.v_ordinal_height_l NZ rank (space.1.isOrdinal (ZF.modelsKP NZ)) ((rel.left w).mpr ⟨e ω,wc⟩)
-  obtain_dep ⟨ν,νt,νsize⟩ := fillₛ ZFC.inaccessible_member_small_l via [space.1, (rel.left r).mpr ⟨A,rc⟩]
+  haveₛ⟨ν,νt,νsize⟩ := ZFC.inaccessible_member_small_l via [space.1, (rel.left r).mpr ⟨A,rc⟩]
   obtain ⟨ν',νc⟩ := (rel.left ν).mp (ZF.v_ordinal_mem_l J NZ rank νt)
   have νE := (rel.ordinal_l hZFC h (ZF.modelsKP z) tb lo.transitive νc).mp (regt.1.1.mem νt)
   have νF := image_ordinal_l j ji jf z.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zF)) νE
   have νX := dX _ ((image_member_l j ji jf).mpr ((rel.right _).mpr ⟨ν,νc⟩))
-  obtain_dep ⟨ξ,ξm,μξ,βξ⟩ : ∃ ξ, M.mem ξ m ∧ (μ = ξ ∨ M.mem μ ξ) ∧ (β = ξ ∨ M.mem β ξ) := by
+  obtain ⟨ξ,ξm,μξ,βξ⟩ : ∃ ξ, M.mem ξ m ∧ (μ = ξ ∨ M.mem μ ξ) ∧ (β = ξ ∨ M.mem β ξ) := by
     rcases reg.1.1.wellOrder.linear.compare μ μm β βm with same | lt | gt
     · exact ⟨β,βm,.inl (Z.1.eq_of_same_members _ _ same),.inl rfl⟩
     · exact ⟨β,βm,.inr lt,.inl rfl⟩
@@ -222,11 +223,11 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e)
   let w₀ : (rt_model_l X nx).Domain := ⟨i ω,old ω wW⟩
   have hwF := image_omega_kp_l i ii ifull Z (ZF.modelsKP zF) h.omega
   have ξF := image_ordinal_l i ii ifull Z.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zF)) (reg.1.1.mem ξm)
-  obtain_dep ⟨δ₀,δreg,ωδ,νδ,ξδ⟩ := cs_height_above_l zX (rt_omega_l trX nx zF.1 w₀ hwF)
+  haveₛ⟨δ₀,δreg,ωδ,νδ,ξδ⟩ := cs_height_above_l zX (rt_omega_l trX nx zF.1 w₀ hwF)
     (rt_ordinal_l trX nx ν₀ νF) (rt_ordinal_l trX nx ξ₀ ξF)
   have δord := (rt_ordinal_iff_l trX nx (ZF.modelsKP zF) δ₀).mp δreg.1.1
-  obtain_dep ⟨δ',δ'P,δ'ord,eq⟩ := (ordX δ₀.val).mp ⟨δ₀.property,δord⟩
-  obtain_dep ⟨δ,δm,eδ⟩ := (ef m δ').mp ((pHeight δ').mp ⟨δ'P,δ'ord⟩)
+  haveₛ⟨δ',δ'P,δ'ord,eq⟩ := (ordX δ₀.val).mp ⟨δ₀.property,δord⟩
+  haveₛ⟨δ,δm,eδ⟩ := (ef m δ').mp ((pHeight δ').mp ⟨δ'P,δ'ord⟩)
   have valδ : j (e δ) = δ₀.val := (congrArg j eδ).trans eq
   have belowδ {a : M.Domain} (h : a = ξ ∨ M.mem a ξ) : F.mem (i a) δ₀.val :=
     h.elim (fun eq => eq.symm ▸ ξδ) (fun ha => δord.transitive (i ξ) ξδ (i a)
@@ -265,9 +266,9 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e)
   haveₛ short := cr_sharp_short_l via [bp, nspace]
   have bounds i a (edge : Entry_d M i a η) : M.MemberSubset a ρ :=
     (v_ordinal_l I h.boundRank).transitive.memberSubset (h.bound i a edge)
-  obtain_dep ⟨D_H,right,long⟩ := cr_symmetric_sharp_l hZFC name h.omega std h.heights product gH k ki kf kg h.below bounds meas av
+  haveₛ⟨D_H,right,long⟩ := cr_symmetric_sharp_l hZFC name h.omega std h.heights product gH k ki kf kg h.below bounds meas av
     δH ωH regH μH μsize
-  obtain_dep ⟨bx,eq,read⟩ := cr_common_sharp_at_l hZFC h z zF e j ji jf ii ifull product name hH gH k kg l li lf fix
+  haveₛ⟨bx,eq,read⟩ := cr_common_sharp_at_l hZFC h z zF e j ji jf ii ifull product name hH gH k kg l li lf fix
     wW bW δm acc lim src' native rel lo.transitive rank regt.isLimitOrdinal αt wc rc dc αc (ZFC.models_zf_l model) short
     trX hX dX old z₀ regX av Asame regH right
   have long' := long.congr_l _ (show ∀ a, V_H.mem a D_H ↔ F.mem (l a) (j BN) from by

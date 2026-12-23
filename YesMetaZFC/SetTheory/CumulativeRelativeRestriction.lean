@@ -15,11 +15,11 @@ theoremₛ Vr_d.of_rank_l {Z α V β W}
     (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (hv : Vr_d Z α V)
     (hW : M.mem W V) (hw : Vr_d V β W) : Vr_d Z β W := by
   have ht := hv.transitive_l hZ hV
-  obtain_dep ⟨B, F, hB, hF, cert⟩ := hw
+  haveₛ⟨B, F, hB, hF, cert⟩ := hw
   have step {δ U} (hU : M.mem U V) (eq : ∀ t, M.mem t V → Vc_step_d δ B F U t)
       t (h : M.mem t Z) : Vc_step_d δ B F U t := by
     refine ⟨fun hu => (eq t (ht U hU t hu)).mp hu, fun hs => ?_⟩
-    obtain_dep ⟨γ, hγ, T, hT, hg, sub⟩ := hs
+    haveₛ⟨γ, hγ, T, hT, hg, sub⟩ := hs
     exact (eq t (hv.subset_mem_l hZ hV (ht B hB T hT) h sub)).mpr ⟨γ, hγ, T, hT, hg, sub⟩
   refine ⟨B, F, hZ V hV B hB, hZ V hV F hF, fun t ht =>
     ⟨(cert W hW).1, (cert W hW).2.1, ?_, step hW (fun t ht => (cert t ht).2.2.2) t ht⟩⟩
@@ -32,7 +32,7 @@ theoremₛ Vr_d.rank_l (hZF : M.Models ZF) {Z α V β W}
   have ho := hw.ordinal_l hW
   haveₛ hβα := hv.ordinal_height_l via []
   have hWV := (hv.compare_l hZF hZ hV hW hw (hα.1.transitive β hβα)).2 hβα
-  obtain_dep ⟨B, F, hB, hF, cert⟩ := hw
+  haveₛ⟨B, F, hB, hF, cert⟩ := hw
   have fn := (cert W hW).2.1
   have range δ U (hu : Rd_entry_d δ U F) : M.mem U W :=
     ((cert U (hZ B hB U (fn.bound_l hu).2)).2.2.2).mpr

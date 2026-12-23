@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureDiagonal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意规范历史中的有限种子检验
 
@@ -31,18 +32,17 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
   intro j b f E E' t jb oj ee seeds
   have ord := h.diagram.order.ordinal
   obtain ⟨ho, hj⟩ := h.diagram.order.bound o j (h.diagram.map_bound_l oj)
-  obtain_dep ⟨a₀, X₀, U₀, c₀, R₀, so⟩ := h.at_l ho
+  haveₛ⟨a₀, X₀, U₀, c₀, R₀, so⟩ := h.at_l ho
   obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
-  obtain_dep ⟨T, W, d, S, sj⟩ := h.at_index_l jb
-  obtain_dep ⟨s, a, fs, inc, _, above, app⟩ :=
-    nm_append_read_l z (hw.members_areOrdinals k n hn) hm seeds.1 seeds.2.1
-  obtain_dep ⟨i, ij, ia⟩ := seeds.2.2 n a ((app.2 n a).mpr (.inr ⟨rfl,rfl⟩))
+  haveₛ⟨T, W, d, S, sj⟩ := h.at_index_l jb
+  haveₛ⟨s, a, fs, inc, _, above, app⟩ := nm_append_read_l z (hw.members_areOrdinals k n hn) hm seeds.1 seeds.2.1
+  haveₛ⟨i, ij, ia⟩ := seeds.2.2 n a ((app.2 n a).mpr (.inr ⟨rfl,rfl⟩))
   have hi := ord.transitive j hj i ij
-  obtain_dep ⟨Y, N, c, R, si⟩ := h.at_index_l ia
+  haveₛ⟨Y, N, c, R, si⟩ := h.at_index_l ia
   have fa := fs.retarget_l above
   have old : Dj_seeds_d z K i a n s := by
     refine ⟨fa, inc, fun l x lx => ?_⟩
-    obtain_dep ⟨r, rj, rx⟩ := seeds.2.2 l x ((app.2 l x).mpr (.inl lx))
+    haveₛ⟨r, rj, rx⟩ := seeds.2.2 l x ((app.2 l x).mpr (.inl lx))
     have xa := above l x lx
     rcases (ord.mem hj).compare_eq_l z.1 rj ij with rfl | ri | ir
     · exact (KP.mem_irrefl_d k a (h.index_function.2 r x a rx ia ▸ xa)).elim
@@ -50,18 +50,18 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
     · have oa := (h.stages i a Y N c R si).1.ordinal
       exact (KP.mem_irrefl_d k a (oa.transitive x xa a (h.index_lt_l z ir ia rx))).elim
   -- 分解原箭头，在末种子出现的紧邻后继读取该列。
-  obtain_dep ⟨l, _, il⟩ := KP.ordinal_successor_l k (ord.mem hi)
+  haveₛ⟨l, _, il⟩ := KP.ordinal_successor_l k (ord.mem hi)
   have lj := dj_successor_le_l k (ord.mem hi) (ord.mem hj) il ij
   have hl := lj.elim (fun e => e.symm ▸ hj) (ord.transitive j hj l)
-  obtain_dep ⟨v, A, M', e, R', sl⟩ := h.at_l hl
-  obtain_dep ⟨u, iu, next⟩ := fillₛ h.successor via []
+  haveₛ⟨v, A, M', e, R', sl⟩ := h.at_l hl
+  haveₛ⟨u, iu, next⟩ := h.successor via []
   have oi := (ord.compare_eq_l z.1 ho hi).imp_right (fun p => p.resolve_right (zero i))
-  obtain_dep ⟨p, op⟩ := h.map_l ho hi oi
-  obtain_dep ⟨q, lq⟩ := h.map_l hl hj lj
-  obtain_dep ⟨g, ig⟩ := h.map_l hi hj (.inr ij)
-  obtain_dep ⟨E₁, ep, eg⟩ := ((h.diagram.comp_graph_l op ig oj).2 E E').mp ee
-  obtain_dep ⟨E₂, eu, eq⟩ := ((h.diagram.comp_graph_l iu lq ig).2 E₁ E').mp eg
-  obtain_dep ⟨m', sm, mw⟩ := hw.1.2 n hn
+  haveₛ⟨p, op⟩ := h.map_l ho hi oi
+  haveₛ⟨q, lq⟩ := h.map_l hl hj lj
+  haveₛ⟨g, ig⟩ := h.map_l hi hj (.inr ij)
+  haveₛ⟨E₁, ep, eg⟩ := ((h.diagram.comp_graph_l op ig oj).2 E E').mp ee
+  haveₛ⟨E₂, eu, eq⟩ := ((h.diagram.comp_graph_l iu lq ig).2 E₁ E').mp eg
+  haveₛ⟨m', sm, mw⟩ := hw.1.2 n hn
   have mw := sm.eq z.1 hm ▸ mw
   have av := (dj_succ_stage_l z (h.stages i a Y N c R si).1 next).2.1
   have ov := (fillₛ h.stages .. sl).1.ordinal
@@ -70,12 +70,12 @@ private theoremₛ seed_row_next_l {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m
   have later := h.mem_iff_l lq (h.fixed_tuple_l z lq sl sj hw mw ft) eq
   -- 源层收集实际截面，连同谓词迹一起搬到第 i 层。
   have st := (fillₛ h.stages .. so).1
-  obtain_dep ⟨β, ob, lev⟩ := st.level
+  haveₛ⟨β, ob, lev⟩ := st.level
   have tr := ja_value_trans_l (ZF.models_kpi_l z) lev
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
   have fp := h.arrow_function_l op so si
-  obtain_dep ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev st.index hn
-  obtain_dep ⟨H, J, B, hx, jx, bx, cut, tab⟩ := ja_last_table_l z ob lev st.index
+  haveₛ⟨P, px, space⟩ := ja_finite_space_l z hw ob lev st.index hn
+  haveₛ⟨H, J, B, hx, jx, bx, cut, tab⟩ := ja_last_table_l z ob lev st.index
     (tr a₀ st.index n nk) px (fp.input_mem_of_pairMember ep)
   chaseₛ [fp] at P as ⟨P', _, pp⟩
   chaseₛ [fp] at H as ⟨H', hy, hh⟩
@@ -101,11 +101,11 @@ theoremₛ measure_seed_l {n j b f E E' t} (hn)
     apply (sat r).mpr
     intro j b f E E' t jb oj ee ts
     have ho := (h.diagram.order.bound o j (h.diagram.map_bound_l oj)).1
-    obtain_dep ⟨a, Y, N, c, R, so⟩ := h.at_l ho
+    haveₛ⟨a, Y, N, c, R, so⟩ := h.at_l ho
     obtain ⟨ea, ey, eu⟩ := fillₛ h.root via []
     subst a Y N
     have st := (h.stages o κ X U c R so).1
-    obtain_dep ⟨r₀, empty₀, rw₀⟩ := hw.1.1
+    haveₛ⟨r₀, empty₀, rw₀⟩ := hw.1.1
     have rw := z.1.eq_of_empty_l empty₀ empty ▸ rw₀
     have rr := h.fixed_l z oj so.1 (hw.subset_limitOrdinal k st.limit_l r rw)
     have nil {A s} (fs : Fn0_d r A s) : s = r :=

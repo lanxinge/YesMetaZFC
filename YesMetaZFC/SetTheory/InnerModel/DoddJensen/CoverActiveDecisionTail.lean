@@ -25,14 +25,14 @@ local_alias "I" => kp_pair_l k
 include Z in
 theoremₛ Dj_eventual_d.meet_l (ol : M.IsOrdinal l) (e : Dj_eventual_d l c β x) (il : M.mem i l) :
     ∃ j y, M.mem j l ∧ ¬ M.mem j i ∧ Rd_entry_d j y c ∧ M.mem y x := by
-  obtain_dep ⟨_,m,ml,tail⟩ := e
+  haveₛ⟨_,m,ml,tail⟩ := e
   have later : ∃ j, M.mem j l ∧ ¬ M.mem j i ∧ ¬ M.mem j m := by
     rcases ol.compare_eq_l Z.1 il ml with rfl | lt | gt
     · exact ⟨i,il,KP.mem_irrefl_d k i,KP.mem_irrefl_d k i⟩
     · exact ⟨m,ml,fun mi => KP.mem_irrefl_d k m ((ol.mem ml).transitive i lt m mi),KP.mem_irrefl_d k m⟩
     · exact ⟨i,il,KP.mem_irrefl_d k i,fun im => KP.mem_irrefl_d k i ((ol.mem il).transitive m gt i im)⟩
-  obtain_dep ⟨j,jl,ji,jm⟩ := later
-  obtain_dep ⟨y,yx,jy⟩ := tail j jl jm
+  haveₛ⟨j,jl,ji,jm⟩ := later
+  haveₛ⟨y,yx,jy⟩ := tail j jl jm
   balance via []
 
 namespace Dj_reduced_m
@@ -40,7 +40,7 @@ variable {h : Dj_marked_m k ω η B d X U θ T V W Y P n} (r : Dj_reduced_m h l)
 include r
 
 theoremₛ sub_l : M.MemberSubset r.D r.R := by
-  obtain_dep ⟨_,_,_,_,src,_,_⟩ := r.embedding
+  haveₛ⟨_,_,_,_,src,_,_⟩ := r.embedding
   exact src.2.1
 
 theoremₛ subset_l (xy : Rd_entry_d x y r.e) : M.MemberSubset x r.β ↔ M.MemberSubset y θ := by
@@ -56,16 +56,16 @@ theoremₛ subset_l (xy : Rd_entry_d x y r.e) : M.MemberSubset x r.β ↔ M.Memb
         (by simp [φ]; exact KP.ord0_m_freeClosed _ rfl) (ρ x) (ρ y) (fun _ => xy)).mp ((read x).mpr fun w wx => ((left w).mp (sub w wx)).2))
       exact fun w wy => (right w).mpr ⟨(h.t.base_l Z).trans _ ((r.delta_l Z).inject.1.output_mem_of_pairMember xy)
         w wy,ord w wy⟩
-    · obtain_dep ⟨u,_,wu⟩ := r.onto.1.1.2.2 w (r.trans_l Z x (r.onto.1.1.input_mem_of_pairMember xy) w wx)
+    · haveₛ⟨u,_,wu⟩ := r.onto.1.1.2.2 w (r.trans_l Z x (r.onto.1.1.input_mem_of_pairMember xy) w wx)
       exact (r.cut wu).mpr (sub u ((r.mem_l Z wu xy).mp wx))
 
 theoremₛ late_l (ya : M.mem y r.A) :
     ∃ i, M.mem i l ∧ ∀ j, M.mem j l → ¬ M.mem j i →
       ∃ A, Ra_mspan_d W P n h.s h.q h.r.N j A ∧ M.mem y A := by
-  obtain_dep ⟨i,C,il,a,yc⟩ := r.span.earlier_l Z h.t r.limit ya
+  haveₛ⟨i,C,il,a,yc⟩ := r.span.earlier_l Z h.t r.limit ya
   refine ⟨i,il,?_⟩
   intro j jl ji
-  obtain_dep ⟨A,b⟩ := h.span_l Z j
+  haveₛ⟨A,b⟩ := h.span_l Z j
   have sub := (r.limit.1.compare_eq_l Z.1 il jl).elim
     (fun e => show M.MemberSubset i j from e ▸ (fun _ h => h))
     (fun t => (r.limit.1.mem jl).transitive _ (t.resolve_right ji))
@@ -75,11 +75,11 @@ theoremₛ decision_l (xr : M.mem x r.R) (xb : M.MemberSubset x r.β) :
     ∃ i, M.mem i l ∧ ∀ j z, M.mem j l → ¬ M.mem j i → Rd_entry_d j z r.c →
       (M.mem z x ↔ M.mem x r.D) := by
   chaseₛ [r.onto] at x as ⟨y,ya,xy⟩
-  obtain_dep ⟨i,il,tail⟩ := r.late_l Z ya
+  haveₛ⟨i,il,tail⟩ := r.late_l Z ya
   refine ⟨i,il,?_⟩
   intro j z jl ji jz
-  obtain_dep ⟨A,a,yh⟩ := tail j jl ji
-  obtain_dep ⟨w,jw,zw⟩ := r.original_l Z jz
+  haveₛ⟨A,a,yh⟩ := tail j jl ji
+  haveₛ⟨w,jw,zw⟩ := r.original_l Z jz
   exact (r.mem_l Z zw xy).trans
     ((h.member_l Z a jw yh ((r.subset_l Z xy).mp xb)).symm.trans (r.pred_l Z xy).symm)
 
@@ -93,12 +93,12 @@ theoremₛ level_l : Dj_tail_level_d l r.c r.β r.b r.R r.D := by
   constructor
   · intro xd
     have sub := r.bounds_l Z xd
-    obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr sub
+    haveₛ⟨i,il,tail⟩ := r.decision_l Z xr sub
     refine ⟨sub,i,il,fun j jl ji => ?_⟩
     balance via [r.column.2]
   · intro e
-    obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr e.1
-    obtain_dep ⟨j,z,jl,ji,jz,zx⟩ := e.meet_l Z r.limit.1 il
+    haveₛ⟨i,il,tail⟩ := r.decision_l Z xr e.1
+    haveₛ⟨j,z,jl,ji,jz,zx⟩ := e.meet_l Z r.limit.1 il
     balance [tail]
 
 end Dj_reduced_m

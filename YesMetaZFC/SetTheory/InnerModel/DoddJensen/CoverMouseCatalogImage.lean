@@ -31,9 +31,9 @@ local_alias "k" => ZF.modelsKP Z
 include Z in
 theoremₛ Dj_catalog_d.code_l (hw : M.IsOmega ω) (h : Dj_catalog_d ω b A J N p C) :
     Dj_catalog_code_d ω b A J N p C := by
-  obtain_dep ⟨W,wa,L,la,H,ha,n,na,s,sa,q,qa,r,ra,v,va,t,u,pair,P,ops,span⟩ := h
-  obtain_dep ⟨E,f,op⟩ := ops.cert_l Z hw
-  obtain_dep ⟨D,g,hg⟩ := span.cert_l Z hw ops
+  haveₛ⟨W,wa,L,la,H,ha,n,na,s,sa,q,qa,r,ra,v,va,t,u,pair,P,ops,span⟩ := h
+  haveₛ⟨E,f,op⟩ := ops.cert_l Z hw
+  haveₛ⟨D,g,hg⟩ := span.cert_l Z hw ops
   exact ⟨W,wa,L,la,H,ha,n,na,s,sa,q,qa,r,ra,v,va,t,u,pair,P,E,f,D,g,op,hg⟩
 
 variable (tr : M.TransitiveSet B) (ne : Nonempty {x // M.mem x B})
@@ -46,7 +46,7 @@ theoremₛ Dj_catalog_code_d.image_l {o a T V K p C}
     (hw : M.IsOmega o.val) (col : Fn0_d o.val a.val K.val)
     (h : Dj_catalog_code_d (M := M₀) o a T V K p C) :
     Dj_catalog_d o.val a.val T.val V.val K.val p.val C.val := by
-  obtain_dep ⟨W,wa,L,la,H,ha,n,na,s,sa,q,qa,r,ra,v,va,t,u,pair,P,E,f,D,g,op,hg⟩ := h
+  haveₛ⟨W,wa,L,la,H,ha,n,na,s,sa,q,qa,r,ra,v,va,t,u,pair,P,E,f,D,g,op,hg⟩ := h
   have pr : KPair_d M p.val r.val v.val := by transferₛ from pair via tr
   have a₀ : Ra_op_cert_d o.val a.val V.val W.val T.val L.val H.val P.val E.val f.val := by
     transferₛ from op via tr using [l.1,Z.1,ra_op_cert_delta_l]
@@ -64,14 +64,14 @@ theoremₛ Dj_omega_column_d.image_l {o d X U a Y V N}
   refine ⟨h.1.image_l l k e ei full,(rt_fn_l tr ne Z.1 o a N).mp h.2.1,?_⟩
   intro i iw
   let j : M₀.Domain := ⟨i,tr o.val o.property i iw⟩
-  obtain_dep ⟨z,za,iz,T,W,run⟩ := h.2.2 j iw
+  haveₛ⟨z,za,iz,T,W,run⟩ := h.2.2 j iw
   exact ⟨z.val,za,(rt_entry_l tr ne Z.1 j z N).mp iz,T.val,W.val,run.image_l l k e ei full⟩
 
 theoremₛ Dj_enum_seq_d.image_l {o N C c} (h : Dj_enum_seq_d (M := M₀) o N C c) :
     Dj_enum_seq_d o.val N.val C.val c.val := by
   intro i iw
   let j : M₀.Domain := ⟨i,tr o.val o.property i iw⟩
-  obtain_dep ⟨z,x,f,jz,jx,hf⟩ := h j iw
+  haveₛ⟨z,x,f,jz,jx,hf⟩ := h j iw
   refine ⟨z.val,x.val,f.val,(rt_entry_l tr ne Z.1 j z N).mp jz,(rt_entry_l tr ne Z.1 j x c).mp jx,?_⟩
   transferₛ from hf via tr using [l,k,dj_trace_enum_delta_l]
 
@@ -79,7 +79,7 @@ theoremₛ Dj_projected_seq_d.image_l {o t n c} (hw)
     (h : Dj_projected_seq_d l o t n c) :
     ∃ d X U b A J N p C, Dj_mouse_at_d k t.val n.val d X U ∧ Dj_omega_column_d k o.val d X U b A J N ∧
       M.mem p A ∧ Dj_catalog_d o.val b A J N p C ∧ Dj_enum_seq_d o.val N C c.val := by
-  obtain_dep ⟨d,X,U,b,A,J,N,⟨D,T,V,tag,run⟩,col,p,pa,C,code,seq⟩ := h
+  haveₛ⟨d,X,U,b,A,J,N,⟨D,T,V,tag,run⟩,col,p,pa,C,code,seq⟩ := h
   have real := col.image_l Z tr ne l
   have m := run.image_l l k e (fun _ _ h => Subtype.ext h) (rt_model_full_l tr ne)
   exact ⟨d.val,X.val,U.val,b.val,A.val,J.val,N.val,p.val,C.val,⟨D.val,T.val,V.val,rt_triple_image_l tr ne tag,m⟩,

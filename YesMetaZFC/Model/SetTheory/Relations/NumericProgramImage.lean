@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Relations.NumericProgram
 import YesMetaZFC.SetTheory.Descriptive.Analytic.FiniteQueryImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际数字程序在两侧使用相同公式和查询位置 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -73,13 +74,13 @@ theoremₛ Nr_trace.tags_image_l (j) {n} (φ : Nr_formula n)
   induction φ generalizing t with
   | bot | dom | edge => rfl
   | neg φ ih =>
-    obtain_dep ⟨s,c⟩ := c
+    haveₛ⟨s,c⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,ih]
   | bin _ φ ψ ih jh =>
-    obtain_dep ⟨⟨s,c⟩,q,l⟩ := c
+    haveₛ⟨⟨s,c⟩,q,l⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,List.map_append,ih,jh]
   | ex φ ih =>
-    obtain_dep ⟨⟨s,c⟩,w⟩ := c
+    haveₛ⟨⟨s,c⟩,w⟩ := c
     simp only [nr_tags_l,Nr_trace.image_m,List.map_cons,ih]
 
 theoremₛ nr_program_image_l (j) (ω A k one dt rt : M.Domain)
@@ -90,17 +91,17 @@ theoremₛ nr_program_image_l (j) (ω A k one dt rt : M.Domain)
   | bot => simp only [nr_program_m,List.map_cons,List.map_nil,nr_same_image_l]; rfl
   | dom | edge => simp only [nr_program_m,List.map_cons,List.map_nil,nr_atom_image_l]; rfl
   | neg φ ih =>
-    obtain_dep ⟨s,c⟩ := c
+    haveₛ⟨s,c⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,nr_same_image_l,ih]
     congr 2
     balance [nr_list_arg_image_l]
   | bin _ φ ψ ih jh =>
-    obtain_dep ⟨⟨s,c⟩,q,l⟩ := c
+    haveₛ⟨⟨s,c⟩,q,l⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,List.map_append,nr_same_image_l,ih,jh]
     congr 2
     balance [nr_list_arg_image_l]
   | ex φ ih =>
-    obtain_dep ⟨⟨s,c⟩,w⟩ := c
+    haveₛ⟨⟨s,c⟩,w⟩ := c
     simp only [nr_program_m,Nr_trace.image_m,List.map_cons,nr_exists_image_l,ih,Function.comp_apply]
 
 end YesMetaZFC.SetTheory.Internal

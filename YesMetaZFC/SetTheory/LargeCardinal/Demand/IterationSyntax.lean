@@ -209,14 +209,14 @@ theoremₛ Td_state_d.pack_l (hZF) {g}
     {v} {a} (h : Td_state_d hZF g v a) :
     ∃ s, Rt_tuple_d (Fin.addCases (m := 19) (n := 47) (motive := fun _ => M.Domain) v a) s ∧
       Td_state_code_d hZF g s := by
-  obtain_dep ⟨s,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF)
+  haveₛ⟨s,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF)
     (Fin.addCases (m := 19) (n := 47) (motive := fun _ => M.Domain) v a)
   exact ⟨s,tuple,_,tuple,by simpa only [Fin.addCases_left,Fin.addCases_right] using h⟩
 
 theoremₛ Td_state_code_d.read_l (hZF) {g : Fin 10 → M.Domain}
     {s : M.Domain} (h : Td_state_code_d hZF g s) {v : Fin 66 → M.Domain} (tuple : Rt_tuple_d v s) :
     Td_state_d hZF g (fun i => v (i.castAdd 47)) (fun i => v (Fin.natAdd 19 i)) := by
-  obtain_dep ⟨w,pack,state⟩ := h
+  haveₛ⟨w,pack,state⟩ := h
   exact rt_tuple_inj_l pack tuple ▸ state
 
 end YesMetaZFC.SetTheory.LargeCardinal

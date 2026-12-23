@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 前驱算子的自然数矩阵
 
@@ -42,7 +43,7 @@ theoremₛ tm_link0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω B p q)
   · rintro ⟨z, e, w, cp, cq, code⟩
     have entry := (hB.2 z w).mpr code
     have zw := hB.1.2 z w entry
-    obtain_dep ⟨a, ha, he⟩ := (kpair_union_l M cp e).mpr (Or.inr rfl)
+    haveₛ⟨a, ha, he⟩ := (kpair_union_l M cp e).mpr (Or.inr rfl)
     exact_pack ⟨z, zw.1, w, zw.2, a, ha, e, he, cp, cq, entry⟩
 
 variable (hKP : M.Models KP) in
@@ -87,7 +88,7 @@ theoremₛ Smap_d.type_table_l {ω θ X R c Y S d j B}
     (hj : Smap_d I ω c d X Y j) (table : Tm_table_d I ω B) : Rd_entry_d B B j := by
   have trans := v_transitive_l I hX
   have hBX : M.mem B X := v_relation_mem_l I hX hθ hωX (fun p hp => by
-    obtain_dep ⟨z, w, code⟩ := table.1.1 p hp
+    haveₛ⟨z, w, code⟩ := table.1.1 p hp
     have zw := table.1.2 z w ⟨p, code, hp⟩
     exact ⟨z, zw.1, w, zw.2, code⟩)
   exact hj.fixed_relation_l hZF hω trans hY hm hn (fillₛ hj.omega_l via [])
@@ -97,7 +98,7 @@ theoremₛ Smap_d.type_table_l {ω θ X R c Y S d j B}
 theoremₛ Smap_d.type_minus_l {ω θ X R c Y S d j D t u D' t' u'}
     (hω hX hθ hωX hY hm hn hj) (hD : Rd_entry_d D D' j) (ht : Rd_entry_d t t' j) (hu : Rd_entry_d u u' j) :
     Tm_minus_d I ω D t u ↔ Tm_minus_d I ω D' t' u' := by
-  obtain_dep ⟨B, table⟩ := tm_table_exists_l I hZF hω
+  haveₛ⟨B, table⟩ := tm_table_exists_l I hZF hω
   have trans := v_transitive_l I hX
   haveₛ hωj := hj.omega_l via []
   haveₛ hBj := hj.type_table_l via []
@@ -154,8 +155,8 @@ theoremₛ Ts_program_d.closure_l {ω n b a z ν μ X Y c R d S s δ U N E D u}
   intro C _ column ⟨e, _, codeω, edgeω⟩ p hp r _ pair tm hr
   have fc := fn0_function_l (ZF.modelsKP hZF) column
   have hz := sc_num_natural_l Q hZF hω prog.code
-  obtain_dep ⟨t, assign, ft⟩ := fillₛ tn_assign_exists_l via [hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite]
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) ft) point
+  haveₛ⟨t, assign, ft⟩ := tn_assign_exists_l via [hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite]
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) ft) point
   have restrict := tm.sat_l hZF hω lower upper (v_transitive_l Q hY)
     (sr_top_power_l (ZF.v_successor_l Q hZF hX hY hs)) pair hz prog.length fc.2.1 assign fill
     (fn0_of_function_l (ZF.modelsKP hZF) ff)
@@ -189,7 +190,7 @@ theoremₛ Smap_d.subtype_up_l {ω θ X R c Y S d j b v z N E D u N' E' D' u'}
     (hj : Smap_d I ω c d X Y j) (hb : M.mem b ω) (hv : M.mem v ω) (hz : M.mem z ω)
     (hN : Rd_entry_d N N' j) (hE : Rd_entry_d E E' j) (hD : Rd_entry_d D D' j) (hu : Rd_entry_d u u' j) :
     Ts_up_d I ω b v z N E D u ↔ Ts_up_d I ω b v z N' E' D' u' := by
-  obtain_dep ⟨B, table⟩ := tm_table_exists_l I hZF hω
+  haveₛ⟨B, table⟩ := tm_table_exists_l I hZF hω
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hY hm hn hωX
   haveₛ hωj := hj.omega_l via []
@@ -223,7 +224,7 @@ theoremₛ Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w'}
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hZ hm hn hωX
   chaseₛ [hj.1] at U as ⟨U', _, hU⟩
-  obtain_dep ⟨N, E, N', E', names, _, _, hN, hE, _, sequences, product⟩ :=
+  haveₛ⟨N, E, N', E', names, _, _, hN, hE, _, sequences, product⟩ :=
     hj.type_frame_l hZF hω hX hθ hωX hZ hm hn prog.finite (fixed n prog.finite) hUX hU hD type.pool
   have closed := prog.closure_l hZF hω hA hY hs lower upper type tuple point constants names (E := E)
   have image := (hj.subtype_up_l hZF hω hX hθ hωX hZ hm hn prog.length
@@ -232,16 +233,16 @@ theoremₛ Smap_d.subtype_minus_l {ω θ X R c Z S d j n b a z U D u w D' u' w'}
   have pred := (hj.type_minus_l hZF hω hX hθ hωX hZ hm hn hD hu hw).mp minus
   have sub := (hj.subset_l hZF hω trans hZ hm hn hu hD).mp (fun p hp => ((type.truth p).mp hp).1)
   intro hq
-  obtain_dep ⟨hqD, r, code, hr⟩ := (pred q).mp hq
+  haveₛ⟨hqD, r, code, hr⟩ := (pred q).mp hq
   have hqZ := hZ D' (by chaseₛ) q hqD
   have hCZ := (pair.mem_l M hZ hqZ).2
-  obtain_dep ⟨z₀, _, C₀, hCE, pair₀⟩ := (product q hqZ).mp hqD
-  obtain_dep ⟨ez, eC⟩ := (I).injective pair₀ pair
+  haveₛ⟨z₀, _, C₀, hCE, pair₀⟩ := (product q hqZ).mp hqD
+  haveₛ⟨ez, eC⟩ := (I).injective pair₀ pair
   subst z₀ C₀
-  obtain_dep ⟨b₀, _, col⟩ := (sequences C hCZ).mp hCE
+  haveₛ⟨b₀, _, col⟩ := (sequences C hCZ).mp hCE
   have eqb := col.domain_eq_l hZF.1 column
   subst b₀
-  obtain_dep ⟨e, codeω, edgeω⟩ := omega
+  haveₛ⟨e, codeω, edgeω⟩ := omega
   exact image C hCE col ⟨e, (col.bound_l edgeω).2, codeω, edgeω⟩ q hqD r (sub r hr) pair code hr
 
 end YesMetaZFC.SetTheory.Internal

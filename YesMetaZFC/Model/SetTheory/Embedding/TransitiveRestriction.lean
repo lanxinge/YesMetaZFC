@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Embedding.Relative
 import YesMetaZFC.Model.SetTheory.Internal.WellFoundedSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 良基背景中初等图限制到实际传递子模型 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -16,9 +17,9 @@ theoremₛ Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀}
     (xy : Rd_entry_d X Y π) (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y)
     (src : Smem_d I c X R₀) (dst : Smem_d I d Y S₀) :
     ∃ j, Smap_d I ω c d X Y j ∧ ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
-  obtain_dep ⟨f,left,fread⟩ := rr_layer_mem_l I Z pa bt (by chaseₛ) xt
-  obtain_dep ⟨g,right,gread⟩ := rr_layer_mem_l I Z pb ut (by chaseₛ) yt
-  obtain_dep ⟨j,fn,jread⟩ := fillₛ map.layer_map_l via [pa.1, pb.1]
+  haveₛ⟨f,left,fread⟩ := rr_layer_mem_l I Z pa bt (by chaseₛ) xt
+  haveₛ⟨g,right,gread⟩ := rr_layer_mem_l I Z pb ut (by chaseₛ) yt
+  haveₛ⟨j,fn,jread⟩ := map.layer_map_l via [pa.1, pb.1]
   have graph x y : Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
     rw [jread]
     refine and_congr_right fun hx => ⟨?_,?_⟩
@@ -29,17 +30,17 @@ theoremₛ Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀}
     · intro edge
       have hy := (map.member_l I Z hw pa pb edge xy).mp hx
       exact ⟨x,y,(fread x x).mpr ⟨hx,rfl⟩,edge,(gread y y).mpr ⟨hy,rfl⟩⟩
-  obtain_dep ⟨id,idmap,idread⟩ := smap_identity_l I Z (c := b) hw
-  obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨id,idmap,idread⟩ := smap_identity_l I Z (c := b) hw
+  haveₛ⟨C,codes⟩ := scode_exists_l I Z hw
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtainₛ D, space' := ⟪ω ⟶ Y⟫ using I
   let nx : Nonempty {x // M.mem x X} := src.1.2.1.elim fun x hx => ⟨⟨x,hx⟩⟩
   let ny : Nonempty {y // M.mem y Y} := dst.1.2.1.elim fun y hy => ⟨⟨y,hy⟩⟩
   refine ⟨j,⟨fn,C,codes,fun a h k ha hh hk assign => ?_⟩,graph⟩
-  obtain_dep ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
+  haveₛ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
   have form : Sformula_d I ω a n F r := ⟨code,program,hr⟩
   rw [satisfies_decode_l I Z.1 src.1 form space, satisfies_decode_l I Z.1 dst.1 form space']
-  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := fillₛ sfm_decompile_l via []
+  haveₛ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l via []
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val h := by
     balance via [hh.2.2 (v i) (vw i)]
   obtainₛ x from Classical.axiomOfChoice vals

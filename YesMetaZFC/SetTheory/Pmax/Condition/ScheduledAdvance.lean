@@ -37,15 +37,15 @@ set_predicate Co_keeps_d / co_keeps_m (α Q G H E Q' G' H' E') in M using Z.1 :=
 theoremₛ co_enum_witness_l {ω i X E e} (ie : Rd_entry_d i e E)
     (fn : M.IsSetFunctionFromTo I e ω X) (range : M.IsRangeOf I X e) (count : M.CardinalLessOrEqual I X ω) :
     Co_enum_d Z ω i X E := by
-  obtain_dep ⟨f,inj⟩ := count
+  haveₛ⟨f,inj⟩ := count
   refine_pack ⟨e,f,ie,fn0_of_function_l kp fn,inj,?_⟩
   intro A AX
-  obtain_dep ⟨n,nA⟩ := (range A).mp AX
+  haveₛ⟨n,nA⟩ := (range A).mp AX
   chaseₛ
 
 theoremₛ co_enum_read_l {ω i X E} (h : Co_enum_d Z ω i X E) :
     M.CardinalLessOrEqual I X ω ∧ ∃ e, Rd_entry_d i e E ∧ M.IsSetFunctionFromTo I e ω X ∧ M.IsRangeOf I X e := by
-  obtain_dep ⟨e,f,ie,fn,inj,onto⟩ := h
+  haveₛ⟨e,f,ie,fn,inj,onto⟩ := h
   have read := fn0_function_l kp fn
   exact ⟨⟨f,inj⟩,e,ie,read,fun A => ⟨fun AX => (onto A AX).imp fun n h => h.2,
     fun ⟨n,nA⟩ => by chaseₛ⟩⟩
@@ -54,7 +54,7 @@ theoremₛ co_enum_read_l {ω i X E} (h : Co_enum_d Z ω i X E) :
 theoremₛ co_stage_read_l {ω Ω α T Q G E i c X R} (diag : It_diagram_d I ω α T Q G)
     (stages : Co_stages_d Z ω Ω α Q E) (iα : M.mem i α) (ic : Rd_entry_d i c Q) (src : Smem_d I c X R) :
     M.TransitiveSet X ∧ (M.mem i Ω → Co_enum_d Z ω i X E) := by
-  obtain_dep ⟨d,Y,W,id,tr,model,enum⟩ := stages i iα
+  haveₛ⟨d,Y,W,id,tr,model,enum⟩ := stages i iα
   chaseₛ [diag]
 
 theoremₛ co_stages_append_l {ω Ω α β Q Q' E E' d Y R}
@@ -65,9 +65,9 @@ theoremₛ co_stages_append_l {ω Ω α β Q Q' E E' d Y R}
     (tip : M.mem α Ω → Co_enum_d Z ω α Y E') : Co_stages_d Z ω Ω β Q' E' := by
   intro i iβ
   rcases ((hβ i).mp iβ).imp id (Z.1.eq_of_same_members i α) with iα | h
-  · obtain_dep ⟨c,X,S,ic,tr,src,row⟩ := old i iα
+  · haveₛ⟨c,X,S,ic,tr,src,row⟩ := old i iα
     refine_pack ⟨c,X,S,models i c iα ic,tr,src,fun iΩ => ?_⟩
-    obtain_dep ⟨e,f,ie,ef,inj,sur⟩ := row iΩ
+    haveₛ⟨e,f,ie,ef,inj,sur⟩ := row iΩ
     exact_pack ⟨e,f,keep i e iα ie,ef,inj,sur⟩
   · subst i
     balance via []
@@ -77,12 +77,12 @@ theoremₛ co_scheduled_root_l {ω Ω z c X R κ J P S}
     (hw : M.IsOmega ω) (zero : ∀ x, ¬ M.mem x z) (zΩ : M.mem z Ω)
     (root : Co_row_d Z ω c X R κ J P) (count) :
     ∃ α T Q G H E, M.SuccessorOf α z ∧ Co_history_d Z ω Ω z c κ J S α T Q G H E := by
-  obtain_dep ⟨z',α,T,Q,G,H,p,empty,hα,diag,linear,zc,steps,limits,_,_,_,hH⟩ :=
+  haveₛ⟨z',α,T,Q,G,H,p,empty,hα,diag,linear,zc,steps,limits,_,_,_,hH⟩ :=
     co_history_root_l Z hw root.model.1 root.kappa_mem root.ideal_mem
   have eq := Z.1.eq_of_same_members z' z fun x => iff_of_false (empty x) (zero x)
   subst z'
-  obtain_dep ⟨e,ef,range⟩ := co_stage_enum_l Z count root.kappa_mem
-  obtain_dep ⟨E,fe,er⟩ := co_table_append_l Z (α := z) (H := H) (U := e) steps.1
+  haveₛ⟨e,ef,range⟩ := co_stage_enum_l Z count root.kappa_mem
+  haveₛ⟨E,fe,er⟩ := co_table_append_l Z (α := z) (H := H) (U := e) steps.1
   have only i (iα : M.mem i α) : i = z :=
     ((hα i).mp iα).elim (fun h => (zero i h).elim) (Z.1.eq_of_same_members i z)
   refine_pack ⟨α,T,Q,G,H,E,hα,diag,linear,zc,?_,fe,?_,fun i U h => (hH i U h).elim,steps,limits,?_⟩
@@ -140,7 +140,7 @@ theoremₛ co_scheduled_advance_seed_l
       Co_keeps_d α Q G H E Q' G' H' E' ∧
       ∀ ξ, M.SuccessorOf α ξ → ∃ p k J A U, It_map_d G z ξ p ∧ Rd_entry_d κ₀ k p ∧ Rd_entry_d J₀ J p ∧
         Rd_entry_d α U H' ∧ M.mem A U ∧ policy ξ p k J A := by
-  obtain_dep ⟨diag,linear,zc,stage,ef,ebound,hbound,steps,limits,schedule⟩ := hist
+  haveₛ⟨diag,linear,zc,stage,ef,ebound,hbound,steps,limits,schedule⟩ := hist
   have oα := diag.order.ordinal
   have zα := (diag.model_domain z).mpr ⟨c₀,zc⟩
   have irrefl := KP.mem_irrefl_d kp α
@@ -173,8 +173,8 @@ theoremₛ co_scheduled_advance_seed_l
   · exact (empty z zα).elim
   · have aΩ := αΩ.elim (fun eq => (it_successor_not_limit_l Z.1 oξ sk (eq.symm ▸ limΩ)).elim) id
     have ξΩ := limΩ.1.transitive α aΩ ξ sk.predecessor_mem
-    obtain_dep ⟨d,X,R,ξd,xt,src,enum⟩ := stage ξ sk.predecessor_mem
-    obtain_dep ⟨β,T',Q',G',H',E',U,Y,a,W,g,k,k',J,p,e,A,hβ,out,lin,ss,ll,qr,gr,hread,ef',eread,
+    haveₛ⟨d,X,R,ξd,xt,src,enum⟩ := stage ξ sk.predecessor_mem
+    haveₛ⟨β,T',Q',G',H',E',U,Y,a,W,g,k,k',J,p,e,A,hβ,out,lin,ss,ll,qr,gr,hread,ef',eread,
       qa,ga,yt,dst,cy,en,range,zp,kk,jj,kg,grow,fix,selected,AU,request,trace⟩ :=
       co_history_scheduled_successor_l Z hw dc limΩ.1 aΩ iterable zero sk diag linear steps limits zc root
         ξd xt src (co_enum_read_l Z (enum ξΩ)).1 ef (fun p k J P => choose ξ d X R p k J P sk ξd)
@@ -206,14 +206,14 @@ theoremₛ co_scheduled_advance_seed_l
     intro t ht
     have eq := co_predecessor_unique_l Z oα ht sk
     balance [eq.symm]
-  · obtain_dep ⟨β,T',Q',G',d,Y,R,P,hβ,out,lin,ss,ll,qr,gr,_,ad,yt,src,_,count⟩ :=
-      (fillₛ co_history_limit_l via [limΩ.1, root.transitive, root.model])
+  · haveₛ⟨β,T',Q',G',d,Y,R,P,hβ,out,lin,ss,ll,qr,gr,_,ad,yt,src,_,count⟩ :=
+      co_history_limit_l via [limΩ.1, root.transitive, root.model]
     have needs (aΩ : M.mem α Ω) : M.CardinalLessOrEqual I Y ω := count ((hΩ.2 α oα).mp aΩ)
       (fun i c X R iα ic code => by
-        obtain_dep ⟨d,Y,W,id,_,si,_⟩ := stage i iα
+        haveₛ⟨d,Y,W,id,_,si,_⟩ := stage i iα
         have e := diag.model_function.2 i d c id ic
         subst d
-        obtain_dep ⟨ye,we⟩ := kpair_injective_l M si.1.1 code
+        haveₛ⟨ye,we⟩ := kpair_injective_l M si.1.1 code
         subst Y W
         balance [rowCount, limΩ.1.transitive])
     have hb' i U (iU : Rd_entry_d i U H) : M.mem i β ∧ ∃ k, M.SuccessorOf i k :=
@@ -224,9 +224,9 @@ theoremₛ co_scheduled_advance_seed_l
         (fun i e ie => ⟨(hβ i).mpr (.inl (ebound i e ie).1),(ebound i e ie).2⟩) hb' ad yt src
         (fun h => (irrefl (eq.symm ▸ h)).elim) (fun i h => (tip i h).elim)
       exact_pack ⟨β,T',Q',G',H,E,hβ,h.1,h.2,fun i hi => (tip i hi).elim⟩
-    · obtain_dep ⟨b,bY⟩ := src.1.2.1
-      obtain_dep ⟨e,fn,range⟩ := co_stage_enum_l Z (needs aΩ) bY
-      obtain_dep ⟨E',ef',eread⟩ := co_table_append_l Z (α := α) (H := E) (U := e) ef
+    · haveₛ⟨b,bY⟩ := src.1.2.1
+      haveₛ⟨e,fn,range⟩ := co_stage_enum_l Z (needs aΩ) bY
+      haveₛ⟨E',ef',eread⟩ := co_table_append_l Z (α := α) (H := E) (U := e) ef
       have er i e (iα : M.mem i α) : Rd_entry_d i e E' ↔ Rd_entry_d i e E :=
         (eread i e).trans ⟨fun h => h.elim And.right (fun a => (irrefl (a.1 ▸ iα)).elim),fun h => .inl ⟨iα,h⟩⟩
       have eb' i b (ib : Rd_entry_d i b E') : M.mem i β ∧ M.mem i Ω := by
@@ -247,16 +247,16 @@ theoremₛ co_scheduled_advance_l
     (hist) :
     ∃ β T' Q' G' H' E', M.SuccessorOf β α ∧ Co_history_d Z ω Ω z c₀ κ₀ J₀ S β T' Q' G' H' E' ∧
       Co_keeps_d α Q G H E Q' G' H' E' := by
-  obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep,_⟩ := co_scheduled_advance_seed_l CM (policy := fun _ _ _ _ _ => True)
+  haveₛ⟨β,T',Q',G',H',E',hβ,new,keep,_⟩ := co_scheduled_advance_seed_l CM (policy := fun _ _ _ _ _ => True)
     hw dc limΩ hΩ αΩ zero iterable root hist (by
       intro ξ d X R p k J P _ xd _ _ _ row
-      obtain_dep ⟨diag,_,_,stage,ef,ebound,_,_,_,_⟩ := hist
+      haveₛ⟨diag,_,_,stage,ef,ebound,_,_,_,_⟩ := hist
       have enums i e (ie : Rd_entry_d i e E) : M.IsSetFunction I e := by
         obtain ⟨iα,iΩ⟩ := ebound i e ie
-        obtain_dep ⟨_,_,_,_,_,_,only⟩ := stage i iα
-        obtain_dep ⟨_,f,if',fn,_⟩ := co_enum_read_l Z (only iΩ)
+        haveₛ⟨_,_,_,_,_,_,only⟩ := stage i iα
+        haveₛ⟨_,f,if',fn,_⟩ := co_enum_read_l Z (only iΩ)
         exact ef.2 i f e if' ie ▸ fn.1
-      obtain_dep ⟨A,_,AP,nJ,only⟩ := co_seed_selection_l Z diag xd row.model.1 row.power row.kappa_mem
+      haveₛ⟨A,_,AP,nJ,only⟩ := co_seed_selection_l Z diag xd row.model.1 row.power row.kappa_mem
         (row.proper_l Z) ef enums disjoint
       exact ⟨A,AP,nJ,only,True.intro⟩)
   balance via []

@@ -26,16 +26,16 @@ theoremₛ Dj_stage_d.iterable_l (Z : M.Models ZFC) {ω κ X U}
     rcases stop with ⟨i, _, _, _, _, _, succ, _⟩ | ⟨lim, _⟩
     · exact ⟨i, succ.predecessor_mem⟩
     · exact lim.2.1
-  obtain_dep ⟨o, zero, _⟩ := hw.1.1
+  haveₛ⟨o, zero, _⟩ := hw.1.1
   have ord := h.diagram.order.ordinal
   haveₛ ho := ord.empty_mem_of_nonempty via []
-  obtain_dep ⟨a, Y, W, c, R, so⟩ := h.at_l ho
+  haveₛ⟨a, Y, W, c, R, so⟩ := h.at_l ho
   obtain ⟨ea, ey, ew⟩ := fillₛ h.root via []
   subst a Y W
   rcases stop with ⟨j, b, T, N, d, S, _, sj, R', c', G', p, A, E, raw, fail⟩ |
     ⟨_, A, p, H, R', q, c', C, S, E, raw, fail⟩
   · have hj := (h.index_domain j).mpr ⟨b, sj.1⟩
-    obtain_dep ⟨f, oj⟩ := h.map_l ho hj ((ord.compare_eq_l z.1 ho hj).imp_right fun t => t.resolve_right (zero j))
+    haveₛ⟨f, oj⟩ := h.map_l ho hj ((ord.compare_eq_l z.1 ho hj).imp_right fun t => t.resolve_right (zero j))
     balance [fail, h.sample_successor_wf_l]
   · balance [fail, h.sample_limit_wf_l]
 

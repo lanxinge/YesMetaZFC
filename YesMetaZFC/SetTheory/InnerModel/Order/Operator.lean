@@ -33,8 +33,8 @@ theoremₛ rw_op_total_l (hKP ρ F) : ∃ p, rw_op_s.schema.denote ρ F p := by
 
 theoremₛ rw_op_unique_l (hKP ρ) (F p q : M.Domain)
     (h : rw_op_s.schema.denote ρ F p) (g : rw_op_s.schema.denote ρ F q) : p = q := by
-  obtain_dep ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp h
-  obtain_dep ⟨X', Y', hx', hy', hq⟩ := (rw_op_sat_l hKP ..).mp g
+  haveₛ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp h
+  haveₛ⟨X', Y', hx', hy', hq⟩ := (rw_op_sat_l hKP ..).mp g
   have he := rd_fun_unique_l hKP.1 hx hx'; subst X'
   have he := hKP.1.eq_of_same_members Y Y' (fun r => (hy r).trans (hy' r).symm); subst Y'
   balance [rw_join_unique_l hKP.1]

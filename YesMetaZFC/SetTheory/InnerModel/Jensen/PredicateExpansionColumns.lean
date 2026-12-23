@@ -96,7 +96,7 @@ theoremₛ Rwc_s1_d.tag_l (defP : Rwc_s1_d hs P) (j : Nat) :
     exact ⟨fun ⟨i,v,h,g⟩ => ⟨(η.bound 0).property,v.val,v.property,⟨i.val,i.property,h⟩,g⟩,
       fun ⟨_,v,vy,⟨i,iy,h⟩,g⟩ => ⟨⟨i,iy⟩,⟨v,vy⟩,h,g⟩⟩
   · intro w wg
-    obtain_dep ⟨_,v,_,tag,_⟩ := (cut w).mp wg
+    haveₛ⟨_,v,_,tag,_⟩ := (cut w).mp wg
     exact ⟨v,tag⟩
 
 theoremₛ Rwc_s1_d.columns_l (left right) :
@@ -104,9 +104,9 @@ theoremₛ Rwc_s1_d.columns_l (left right) :
       Rnm_tagged_d 1 Y P E ∧ Rnm_tagged_d 2 Y Q E := by
   have base : Rwc_s1_d hs B := ⟨_,.bounded (.predicate .newest),⟨rfl,rfl⟩,fun η =>
     (Formula.satisfies_mem_iff ..).trans (spred_read_l I k hs (η.bound 0).val (η.bound 0).val).1⟩
-  obtain_dep ⟨D,d,ds,r,h⟩ := base.tag_l Z hs ty 0
-  obtain_dep ⟨F,f,fs,s,g⟩ := left.tag_l Z hs ty 1
-  obtain_dep ⟨G,b,gs,t,u⟩ := right.tag_l Z hs ty 2
+  haveₛ⟨D,d,ds,r,h⟩ := base.tag_l Z hs ty 0
+  haveₛ⟨F,f,fs,s,g⟩ := left.tag_l Z hs ty 1
+  haveₛ⟨G,b,gs,t,u⟩ := right.tag_l Z hs ty 2
   obtainₛ W,both := ⟪D ∪ F⟫
   obtainₛ E,all := ⟪W ∪ G⟫
   have law x := (all x).trans (or_congr_left (both x))

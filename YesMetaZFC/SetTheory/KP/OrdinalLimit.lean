@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.KP.Finite
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱理论中的实际极限序数界 -/
 namespace YesMetaZFC.SetTheory
@@ -35,7 +36,7 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {ω a} (hw : M.IsOmega ω) (oa : M.IsOrdinal a) :
     ∃ b, M.IsLimitOrdinal b ∧ M.mem a b := by
   let I := kp_pair_l kp
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
   let ρ := envₛ[a, z]
   let φ : UnarySchema 2 := {
     code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
@@ -54,14 +55,14 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · intro e he
       have eq := kp.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))
       subst e
-      obtain_dep ⟨d,od,dz⟩ := KP.ordinal_successor_l kp (Structure.IsOrdinal.of_no_members hz)
-      obtain_dep ⟨U,oU,Ua⟩ := KP.ordinal_successor_l kp oa
-      obtain_dep ⟨F,ff,entry⟩ := (Structure.IsSequenceOfLength.empty I hz).exists_append kp I od dz (value := a)
+      haveₛ⟨d,od,dz⟩ := KP.ordinal_successor_l kp (Structure.IsOrdinal.of_no_members hz)
+      haveₛ⟨U,oU,Ua⟩ := KP.ordinal_successor_l kp oa
+      haveₛ⟨F,ff,entry⟩ := (Structure.IsSequenceOfLength.empty I hz).exists_append kp I od dz (value := a)
       have atz : Rd_entry_d z a F := (entry z a).mpr (.inr ⟨rfl,rfl⟩)
       have read i x (ix : Rd_entry_d i x F) : i = z ∧ x = a :=
         ((entry i x).mp ix).resolve_left (fun ⟨p,_,hp⟩ => hz p hp)
       have typed : M.IsSetFunctionFromTo I F d U := ⟨ff.2.1,ff.2.2,fun i hi => by
-        obtain_dep ⟨x,ix⟩ := (ff.2.2 i).mp hi
+        haveₛ⟨x,ix⟩ := (ff.2.2 i).mp hi
         exact ⟨x,(read i x ix).2.symm ▸ Ua.predecessor_mem,ix⟩⟩
       apply (stage z).mpr
       refine_pack ⟨d,U,F,a,⟨od,oU,fn0_of_function_l kp typed,atz,?_⟩,dz,Ua,atz⟩
@@ -71,17 +72,17 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
       subst i j
       exact (hz z succ.predecessor_mem).elim
     · intro n _ ih m mn
-      obtain_dep ⟨d,U,F,v,run,dn,Uv,nv⟩ := (stage n).mp ih
+      haveₛ⟨d,U,F,v,run,dn,Uv,nv⟩ := (stage n).mp ih
       have eq := Structure.SuccessorOf.eq kp.1 dn mn
       subst d
-      obtain_dep ⟨s,os,sm⟩ := KP.ordinal_successor_l kp run.1
-      obtain_dep ⟨V,oV,VU⟩ := KP.ordinal_successor_l kp run.2.1
+      haveₛ⟨s,os,sm⟩ := KP.ordinal_successor_l kp run.1
+      haveₛ⟨V,oV,VU⟩ := KP.ordinal_successor_l kp run.2.1
       have ff := fn0_function_l kp run.2.2.1
-      obtain_dep ⟨G,gg,entry⟩ := (show M.IsSequenceOfLength I F m from ⟨run.1,ff.1,ff.2.1⟩).exists_append kp I os sm
+      haveₛ⟨G,gg,entry⟩ := (show M.IsSequenceOfLength I F m from ⟨run.1,ff.1,ff.2.1⟩).exists_append kp I os sm
         (value := U)
       have mU : Rd_entry_d m U G := (entry m U).mpr (.inr ⟨rfl,rfl⟩)
       have typed : M.IsSetFunctionFromTo I G s V := ⟨gg.2.1,gg.2.2,fun i hi => by
-        obtain_dep ⟨x,ix⟩ := (gg.2.2 i).mp hi
+        haveₛ⟨x,ix⟩ := (gg.2.2 i).mp hi
         refine ⟨x,?_,ix⟩
         rcases (entry i x).mp ix with old | ⟨_,rfl⟩
         · exact (VU x).mpr (.inl (by chaseₛ))
@@ -129,7 +130,7 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
       have e := (agree n).mp ih x y ⟨d,U,F,run,nd,nx⟩ ⟨d',U',F',run',nd',ny⟩
       exact Structure.SuccessorOf.eq kp.1 sx (e.symm ▸ sy)
   have total n (hn : M.mem n ω) : ∃ v, Kp_succ_value_d a z n v := by
-    obtain_dep ⟨d,U,F,v,run,dn,_,nv⟩ := stages n hn
+    haveₛ⟨d,U,F,v,run,dn,_,nv⟩ := stages n hn
     exact_pack ⟨v,d,U,F,run,dn.predecessor_mem,nv⟩
   let ψ : S1_binary 2 := ⟨{
     code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
@@ -144,22 +145,22 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
       Formula.satisfies_mem_iff,rd_entry0_sat_l kp.1]
     rfl
   obtain ⟨B,collect⟩ := KP.s1_collection_l kp ψ ρ ω (fun n hn => by
-    obtain_dep ⟨v,d,U,F,r,nd,nv⟩ := total n hn
-    obtain_dep ⟨W,w⟩ := kp_finite_cover_l kp [d,U,F]
+    haveₛ⟨v,d,U,F,r,nd,nv⟩ := total n hn
+    haveₛ⟨W,w⟩ := kp_finite_cover_l kp [d,U,F]
     exact ⟨v,(ψ.sat_l ρ n v).mpr ⟨W,(matrix n v W).mpr
       ⟨d,(w d (by simp)).2,U,(w U (by simp)).2,F,(w F (by simp)).2,r,nd,nv⟩⟩⟩)
   have cap n (hn : M.mem n ω) v (nv : Kp_succ_value_d a z n v) : M.mem v B := by
-    obtain_dep ⟨w,wB,W,_,hW⟩ := collect n hn
-    obtain_dep ⟨d,_,U,_,F,_,r,nd,nw⟩ := (matrix n w W).mp hW
+    haveₛ⟨w,wB,W,_,hW⟩ := collect n hn
+    haveₛ⟨d,_,U,_,F,_,r,nd,nw⟩ := (matrix n w W).mp hW
     exact (uniq n hn v w nv ⟨d,U,F,r,nd,nw⟩).symm ▸ wB
   letₛ D := ⟪v ∈ B | ∃ n ∈ ω, Kp_succ_value_d(a, z, n, v)⟫ via sep
   have values v : M.mem v D ↔ ∃ n, M.mem n ω ∧ Kp_succ_value_d a z n v := by
     exact (hD v).trans
       ⟨And.right,fun ⟨n,hn,nv⟩ => ⟨cap n hn v nv,n,hn,nv⟩⟩
   have next v (vD : M.mem v D) : ∃ w, M.mem w D ∧ M.SuccessorOf w v := by
-    obtain_dep ⟨n,hn,nv⟩ := (values v).mp vD
-    obtain_dep ⟨m,mn,hm⟩ := hw.1.2 n hn
-    obtain_dep ⟨w,d,U,F,r,md,mw⟩ := total m hm
+    haveₛ⟨n,hn,nv⟩ := (values v).mp vD
+    haveₛ⟨m,mn,hm⟩ := hw.1.2 n hn
+    haveₛ⟨w,d,U,F,r,md,mw⟩ := total m hm
     have nd := r.1.transitive m md n mn.predecessor_mem
     chaseₛ [r.2.2.1] at n as ⟨x,xU,nx⟩
     have ex := uniq n hn x v ⟨d,U,F,r,nd,nx⟩ nv
@@ -167,23 +168,23 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact ⟨w,(values w).mpr ⟨m,hm,d,U,F,r,md,mw⟩,ex ▸ sw⟩
   letₛ b := ⟪⋃D⟫
   have ordD v (hv : M.mem v D) : M.IsOrdinal v := by
-    obtain_dep ⟨n,_,d,U,F,r,_,nv⟩ := (values v).mp hv
+    haveₛ⟨n,_,d,U,F,r,_,nv⟩ := (values v).mp hv
     exact r.2.1.mem (r.2.2.1.bound_l nv).2
   have ob : M.IsOrdinal b := KP.ordinal_of_transitive_l kp (fun v vb w wv => by
-    obtain_dep ⟨u,uD,vu⟩ := (hb v).mp vb
+    haveₛ⟨u,uD,vu⟩ := (hb v).mp vb
     exact (hb w).mpr ⟨u,uD,(ordD u uD).transitive v vu w wv⟩)
     (fun v vb => by
-      obtain_dep ⟨u,uD,vu⟩ := (hb v).mp vb
+      haveₛ⟨u,uD,vu⟩ := (hb v).mp vb
       exact (ordD u uD).mem vu)
-  obtain_dep ⟨v,d,U,F,r,zd,zv⟩ := total z zw
+  haveₛ⟨v,d,U,F,r,zd,zv⟩ := total z zw
   have eq := (fn0_function_l kp r.2.2.1).1.2 z v a zv r.2.2.2.1
   have aD := (values a).mpr ⟨z,zw,d,U,F,r,zd,eq ▸ zv⟩
-  obtain_dep ⟨w,wD,wa⟩ := next a aD
+  haveₛ⟨w,wD,wa⟩ := next a aD
   have ab := (hb a).mpr ⟨w,wD,wa.predecessor_mem⟩
   refine ⟨b,⟨ob,⟨a,ab⟩,?_⟩,ab⟩
   intro y hy
-  obtain_dep ⟨v,vD,yv⟩ := (hb y).mp hy
-  obtain_dep ⟨w,wD,wv⟩ := next v vD
+  haveₛ⟨v,vD,yv⟩ := (hb y).mp hy
+  haveₛ⟨w,wD,wv⟩ := next v vD
   exact ⟨v,(hb v).mpr ⟨w,wD,wv.predecessor_mem⟩,yv⟩
 
 end YesMetaZFC.SetTheory

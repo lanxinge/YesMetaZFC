@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverObstruction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 首个缺口的测度迹逃出每个 K 小集
 
@@ -42,15 +43,15 @@ theoremₛ dj_stable_step_l {F} (cf : Dj_core_d k ω F) (ok : M.IsOrdinal κ)
   let y : D.Domain := ⟨a, dj_core_ordinal_l Z a oa⟩
   let f : D.Domain := ⟨F, cf⟩
   have oy := (KP.kp_ord_image_l l k e im.inj im.full (a := y)).mpr oa
-  obtain_dep ⟨w, d, μ, wo, _, ed, inf, dm, md⟩ := dj_ordinal_size_l C hw ok wk
+  haveₛ⟨w, d, μ, wo, _, ed, inf, dm, md⟩ := dj_ordinal_size_l C hw ok wk
   have od := (KP.kp_ord_image_l l k e im.inj im.full (a := d)).mpr (ed.symm ▸ ok)
   have pf : ∀ u, D.mem u f → D.MemberSubset u d := fun u uf t tu =>
     Eq.mpr (congrArg (M.mem t.val) ed) (pred u.val uf t.val tu)
-  obtain_dep ⟨B, lb⟩ := ja_value_exists_l (ZF.models_kpi_l W) f y
+  haveₛ⟨B, lb⟩ := ja_value_exists_l (ZF.models_kpi_l W) f y
   have bx : B.val = X := ja_value_unique_l K (dj_level_image_l C (ω := ω) (F := F) (a := a) rfl rfl lb) lx
   have large : ¬ D.CardinalLessOrEqual J B μ := by
     rintro ⟨_, bm⟩
-    obtain_dep ⟨_, g⟩ := md
+    haveₛ⟨_, g⟩ := md
     have small := dj_core_small_l Z hw (a := B) (d := d) (ZF.exists_compositionInjection W J bm g)
     rw [bx, ed] at small
     balance [notSmall]
@@ -58,7 +59,7 @@ theoremₛ dj_stable_step_l {F} (cf : Dj_core_d k ω F) (ok : M.IsOrdinal κ)
     change M.mem d.val B.val
     rw [bx, ed]
     exact kx
-  obtain_dep ⟨z, T, succ, lt, stable⟩ := ja_large_step_l (dj_core_zfc_l C hw) wo inf od dm pf oy lb kb large
+  haveₛ⟨z, T, succ, lt, stable⟩ := ja_large_step_l (dj_core_zfc_l C hw) wo inf od dm pf oy lb kb large
   have out := dj_level_image_l C (ω := ω) (F := F) (a := z.val) rfl rfl lt
   have za : M.SuccessorOf z.val a := (image_successor_iff_l l Z.1 e im.inj im.full).mp succ
   haveₛ step := ja_successor_l via [K]
@@ -75,18 +76,18 @@ theoremₛ Dj_break_d.outside_l .. (cf) (fu : M.MemberSubset F U) :
   have same x (xx : M.mem x X) : M.mem x U ↔ M.mem x F :=
     ⟨fun xu => vf x (br.cut.2 x xx xu), fu x⟩
   have lx := ja_value_congr_l K br.ordinal br.level same
-  obtain_dep ⟨T, step, ct, tr, stable⟩ := dj_stable_step_l C hw wk cf br.stage.ordinal
+  haveₛ⟨T, step, ct, tr, stable⟩ := dj_stable_step_l C hw wk cf br.stage.ordinal
     (fun x xf => pred x (fu x xf)) br.ordinal lx br.stage.index br.large
   have actual : Ja_step_d U X T := by
     apply ja_step_congr_l K step
     intro t tt x xt
     exact ⟨fu x, fun xu => (same x (stable x (tr t tt x xt) (pred x xu))).mp xu⟩
-  obtain_dep ⟨Y, R, _, next, ry, _, fresh, _⟩ := br.fresh
+  haveₛ⟨Y, R, _, next, ry, _, fresh, _⟩ := br.fresh
   exact fresh (ct.transitive_l Z (ja_step_unique_l K next actual ▸ ry))
 
 theoremₛ Dj_break_d.escape_l (amen : Dj_amen_d k ω κ U) {T} (small : Dj_small_d k ω κ T) :
     ∃ x, M.mem x V ∧ ¬ M.mem x T := by
-  obtain_dep ⟨F, cf, cut⟩ := amen T small
+  haveₛ⟨F, cf, cut⟩ := amen T small
   apply Classical.byContradiction
   intro none
   apply br.outside_l C hw wk pred cf (fun x hx => (cut.1 x hx).2)

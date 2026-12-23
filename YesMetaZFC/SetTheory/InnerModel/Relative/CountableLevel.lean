@@ -14,7 +14,7 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
     (cs : M.CardinalLessOrEqual I S ω) (ca : M.CardinalLessOrEqual I α ω)
     (ψ : S1_binary 1) (lev : ψ.schema.denote (ja_env_l S) α D)
     (unique : ∀ y, ψ.schema.denote (ja_env_l S) α y → D = y) : M.CardinalLessOrEqual I D ω := by
-  obtain_dep ⟨t,cert⟩ := (S1_binary.sat_l ψ (ja_env_l S) α D).mp lev
+  haveₛ⟨t,cert⟩ := (S1_binary.sat_l ψ (ja_env_l S) α D).mp lev
   let v : Fin 4 → M.Domain := fun i => [t,D,α,S].get i
   have slots : ((((ja_env_l S).push α).push D).push t).bound = v := by rowₛ
   have old : Formula.satisfies (⟨v,fun _ => ω⟩ : Env M 4) ψ.matrix.code.erase :=
@@ -32,14 +32,14 @@ private theoremₛ ja_countable_value_l {ω S α D} (hw : M.IsOmega ω) (trS : M
       · exact (hU y).mpr (.inl hy)
     · exact (hU y).mpr (.inr hy)
   haveₛ cnt := ZF.countable_insert_l via [Z, ZF.countable_insert_l I Z hw (ZF.countable_union_two_l I Z hw cs ca hU) hP]
-  obtain_dep ⟨F,_,fv⟩ := ZF.finite_params_l I Z hw v
+  haveₛ⟨F,_,fv⟩ := ZF.finite_params_l I Z hw v
   obtainₛ p, pair := ⟪{A, F}⟫
-  obtain_dep ⟨ν,V,rank,pV⟩ := ZF.v_cover_l I Z p
+  haveₛ⟨ν,V,rank,pV⟩ := ZF.v_cover_l I Z p
   have tr := v_transitive_l I rank
   have aV := tr p pV A ((pair A).mpr (.inl rfl))
   have fV := tr p pV F ((pair F).mpr (.inr rfl))
   have vV i := tr F fV (v i) ((fv (v i)).mpr ⟨i,rfl⟩)
-  obtain_dep ⟨B,_,w,trB,small,_,inside,fixed,_,_,_,_,compare⟩ := sc_countable_params_l CM hw tr ⟨A,aV⟩ trA cnt
+  haveₛ⟨B,_,w,trB,small,_,inside,fixed,_,_,_,_,compare⟩ := sc_countable_params_l CM hw tr ⟨A,aV⟩ trA cnt
     (tr A aV) v vV
   have hα : w 2 = α := fixed 2 ((add' α).mpr (.inr rfl))
   have hS : w 3 = S := fixed 3 ((add' S).mpr (.inl ((hP S).mpr (.inr rfl))))

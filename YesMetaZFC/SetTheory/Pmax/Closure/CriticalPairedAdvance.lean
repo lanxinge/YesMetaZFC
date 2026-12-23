@@ -25,7 +25,7 @@ theoremₛ cl_ulam_restrict_l {ω Ω J D} (hw : M.IsOmega ω)
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
-  obtain_dep ⟨L,P,F,prod,pow,fn,stat,dis⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
+  haveₛ⟨L,P,F,prod,pow,fn,stat,dis⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
   obtainₛ (point) S, sf, sread := ⟪i ∈ L ↦ A ∈ P | Cl_sched_inter_d(i, A, F, D)⟫ using I
   case value =>
     intro i hi
@@ -33,22 +33,22 @@ theoremₛ cl_ulam_restrict_l {ω Ω J D} (hw : M.IsOmega ω)
     obtainₛ A from KP.intersection_exists_d K B D
     refine ⟨A, (pow A).mpr (fun x hx => (stat i B iB).1 x ((hA x).mp hx).1), ⟨B,iB,hA⟩, ?_⟩
     intro B' hB
-    obtain_dep ⟨Y,iy,hy⟩ := hB
+    haveₛ⟨Y,iy,hy⟩ := hB
     have eq := (fn0_function_l K fn).1.2 i B Y iB iy
     exact Z.1.eq_of_same_members A B' (fun x => (hA x).trans ((eq.symm ▸ hy) x).symm)
   have read i A (ia : Rd_entry_d i A S) := ((sread i A).mp ia).2
   refine_pack ⟨L,P,S,prod,pow,fn0_of_function_l K sf,?_,?_⟩
   · intro i A ia
-    obtain_dep ⟨B,iB,hA⟩ := read i A ia
+    haveₛ⟨B,iB,hA⟩ := read i A ia
     have st := stat i B iB
     refine ⟨⟨fun x hx => st.1 x ((hA x).mp hx).1,?_⟩,fun x hx => ((hA x).mp hx).2⟩
     intro E ec
-    obtain_dep ⟨H,hc,hr⟩ := oc_inter_club_l I Z hw wΩ reg club ec
-    obtain_dep ⟨x,hx,hh⟩ := st.2 H hc
+    haveₛ⟨H,hc,hr⟩ := oc_inter_club_l I Z hw wΩ reg club ec
+    haveₛ⟨x,hx,hh⟩ := st.2 H hc
     balance via []
   · intro i j A B ia jb ne x xA xB
-    obtain_dep ⟨U,iu,readA⟩ := read i A ia
-    obtain_dep ⟨W,jw,readB⟩ := read j B jb
+    haveₛ⟨U,iu,readA⟩ := read i A ia
+    haveₛ⟨W,jw,readB⟩ := read j B jb
     balance [dis, ((readA x).mp xA).1, ((readB x).mp xB).1]
 
 /-- 原根、(E1) 的规范双射和两个调度集来自同一个实际不可分辨元枚举。
@@ -72,22 +72,22 @@ theoremₛ cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS}
       M.IsCartesianProduct I L Ω ω ∧ M.IsPowerSetOf W Ω ∧ Fn0_d L W A ∧
       (∀ i U, Rd_entry_d i U A → Oc_stationary_d Ω U ∧ M.MemberSubset U D) ∧
       ∀ i j U V, Rd_entry_d i U A → Rd_entry_d j V A → i ≠ j → ∀ a, M.mem a U → ¬ M.mem a V := by
-  obtain_dep ⟨x,B,S,code,single,tc,smallS⟩ := cl_root_real_seed_l CM hw root.transitive root.model.1 size
-  obtain_dep ⟨Δ,K₀,j,θ,γ,π,C,long,_,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,club,Cread,e1,levels⟩ :=
-    (fillₛ cl_real_canonical_club_l via [rc_read_binary_l Z code])
+  haveₛ⟨x,B,S,code,single,tc,smallS⟩ := cl_root_real_seed_l CM hw root.transitive root.model.1 size
+  haveₛ⟨Δ,K₀,j,θ,γ,π,C,long,_,jb,normal,kclub,ΩΩ,succ,θγ,Ωγ,πb,club,Cread,e1,levels⟩ :=
+    cl_real_canonical_club_l via [rc_read_binary_l Z code]
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
-  obtain_dep ⟨f,ff,fr⟩ := cl_ind_next_graph_l Z hΩ.1 club
-  obtain_dep ⟨D,dc,dr,dC,apart⟩ := cl_ind_schedule_club_l Z hw wΩ reg club ff (fun i a h => ((fr i a).mp h).2)
+  haveₛ⟨f,ff,fr⟩ := cl_ind_next_graph_l Z hΩ.1 club
+  haveₛ⟨D,dc,dr,dC,apart⟩ := cl_ind_schedule_club_l Z hw wΩ reg club ff (fun i a h => ((fr i a).mp h).2)
   obtainₛ F, fs := ⟪f ↾ D⟫ using I
   have Ff := fs.isSetFunctionFromTo (fn0_function_l K ff) dc.1.1
   obtainₛ E, er := ⟪ranₛ(F)⟫
   have pair a b : Rd_entry_d a b F ↔ M.mem a D ∧ Cl_ind_next_d C a b := by
     exact (fs.2 a b).trans (and_congr_right fun ha => (fr a b).trans (and_iff_right (dc.1.1 a ha)))
   have inj a d b (ab : Rd_entry_d a b F) (db : Rd_entry_d d b F) : a = d := by
-    obtain_dep ⟨ad,h⟩ := (pair a b).mp ab
-    obtain_dep ⟨dd,k⟩ := (pair d b).mp db
+    haveₛ⟨ad,h⟩ := (pair a b).mp ab
+    haveₛ⟨dd,k⟩ := (pair d b).mp db
     rcases hΩ.1.wellOrder.linear.compare a (dc.1.1 a ad) d (dc.1.1 d dd) with eq | ad | da
     · exact Z.1.eq_of_same_members a d eq
     · exact (h.2.2 d k.2.1 (dC d dd) ad).elim
@@ -96,16 +96,16 @@ theoremₛ cl_root_paired_schedule_l {ω Ω z c X R κ J P m NS}
     ⟨⟨⟨Ff.1,Ff.2.1,fun a ha => (Ff.2.2 a ha).imp fun b hb => ⟨(er b).mpr ⟨a,hb.2⟩,hb.2⟩⟩,inj⟩,
       fun b hb => ((er b).mp hb).imp fun a ab => ⟨Ff.input_mem_of_pairMember ab,ab⟩⟩
   obtainₛ g, gb, gs := ⟪invₛ(F)⟫
-  obtain_dep ⟨L,W,A,prod,pow,af,stat,dis⟩ := cl_ulam_restrict_l CM hw hΩ ns dc
+  haveₛ⟨L,W,A,prod,pow,af,stat,dis⟩ := cl_ulam_restrict_l CM hw hΩ ns dc
   have oγ := normal.1.1.2 θ (by chaseₛ) γ θγ
   refine_pack ⟨x,B,S,Δ,j,C,γ,π,D,E,F,g,L,W,A,code,long,normal,oγ,πb,club,dc,e1,dr,fb,gb,fun a b => (gs b a).symm,pair,?_,dC,?_,?_,
     prod,pow,af,stat,dis⟩
   · chaseₛ
   · intro b be
-    obtain_dep ⟨a,_,ab⟩ := fb.2 b be
+    haveₛ⟨a,_,ab⟩ := fb.2 b be
     exact ((pair a b).mp ab).2.1
   · intro a ha
-    obtain_dep ⟨Y,lev,cut,ny,native⟩ := levels a ((Cread a).mp ha).1
+    haveₛ⟨Y,lev,cut,ny,native⟩ := levels a ((Cread a).mp ha).1
     balance [cl_root_point_l, (tc.1 B tc.2.1 x ((single x).mpr rfl)), (club.1.1 a ha), tc.1]
 
 end YesMetaZFC.SetTheory.Pmax
@@ -135,14 +135,14 @@ set_predicate Cl_pair_disjoint_d / cl_pair_disjoint_m (A B) in M :=
 private theoremₛ cl_pair_filter_disjoint_l {ω c X R κ J P q U a b}
     (row : Co_row_d Z ω c X R κ J P) (gen : Il_pos_generic_d X R κ J q U)
     (dis : Cl_pair_disjoint_d a b) (aU : M.mem a U) (bU : M.mem b U) : False := by
-  obtain_dep ⟨d,dU,da,db⟩ := gen.2.2.2.2.2.2.1 a aU b bU
+  haveₛ⟨d,dU,da,db⟩ := gen.2.2.2.2.2.2.1 a aU b bU
   have dX := gen.2.1 d dU
   have empty x (xd : M.mem x d) : False := by
     have xX := row.transitive d dX x xd
     have x_d := (row.model.2 x d).mpr ⟨xX,dX,xd⟩
     exact dis x ((row.model.2 x a).mp (da.2.2 x xX x_d)).2.2
       ((row.model.2 x b).mp (db.2.2 x xX x_d)).2.2
-  obtain_dep ⟨o,oEmpty,oJ⟩ := row.ideal.1.2.1
+  haveₛ⟨o,oEmpty,oJ⟩ := row.ideal.1.2.1
   have dJ := row.ideal.1.2.2.1 o ⟨d,dX⟩ oJ (fun x xd => (empty x.val ((row.model.2 x.val d).mp xd).2.2).elim)
   exact ((gen.2.2.1 d dX).mp ((gen.2.2.2.1 d dU).1)).2 dJ
 
@@ -166,20 +166,20 @@ theoremₛ cl_paired_advance_l
       ∀ ξ, M.SuccessorOf α ξ → ∃ U, Rd_entry_d α U H' ∧ Cl_pair_bit_d z A₀ B₀ g ξ G' H' U := by
   classical
   have old := hist
-  obtain_dep ⟨diag,lin,zc,stage,ef,eb,hi,steps,limits,_⟩ := old
+  haveₛ⟨diag,lin,zc,stage,ef,eb,hi,steps,limits,_⟩ := old
   have rows i (ia : M.mem i α) : ∃ d Y R, Rd_entry_d i d Q ∧ M.TransitiveSet Y ∧ Smem_d I d Y R := by
     balance via [stage i ia]
   have trans : Co_trans_history_d Z ω z c₀ κ₀ J₀ α T Q G H := ⟨diag,lin,zc,rows,steps,limits,hi⟩
   have enums i e (ie : Rd_entry_d i e E) : M.IsSetFunction I e := by
     obtain ⟨iα,iΩ⟩ := eb i e ie
-    obtain_dep ⟨_,_,_,_,_,_,only⟩ := stage i iα
-    obtain_dep ⟨_,f,if',fn,_⟩ := co_enum_read_l Z (only iΩ)
+    haveₛ⟨_,_,_,_,_,_,only⟩ := stage i iα
+    haveₛ⟨_,f,if',fn,_⟩ := co_enum_read_l Z (only iΩ)
     exact ef.2 i f e if' ie ▸ fn.1
   let policy (ξ p _ _ A : M.Domain) := ∀ i, Rd_entry_d ξ i g → ∃ j q V a b n,
     M.SuccessorOf j i ∧ M.mem j α ∧ It_map_d G z i q ∧ Rd_entry_d A₀ a q ∧
     Rd_entry_d B₀ b p ∧ Rd_entry_d B₁ n p ∧ Rd_entry_d j V H ∧ Cl_pair_disjoint_d b n ∧
     (M.mem a V ∧ A = b ∨ ¬ M.mem a V ∧ A = n)
-  obtain_dep ⟨β,T',Q',G',H',E',hβ,new,keep,chosen⟩ := co_scheduled_advance_seed_l CM (policy := policy)
+  haveₛ⟨β,T',Q',G',H',E',hβ,new,keep,chosen⟩ := co_scheduled_advance_seed_l CM (policy := policy)
     hw dc limΩ hΩ αΩ zero iter root hist (by
       intro ξ d X R p k J P hα ξd zp kk jJ row
       by_cases next : ∃ i, Rd_entry_d ξ i g
@@ -189,18 +189,18 @@ theoremₛ cl_paired_advance_l
         have iξ := earlier i ξ ξi
         have iα := diag.order.ordinal.transitive ξ ξα i iξ
         haveₛ m := diag.elementary via [root.model.1, row.model.1]
-        obtain_dep ⟨p',zp',kk'⟩ := (points ξ eξ).2.2.1 trans ξα
+        haveₛ⟨p',zp',kk'⟩ := (points ξ eξ).2.2.1 trans ξα
         have eq := diag.map_unique_l Z zp' zp
         have kξ := m.1.1.1.2 κ₀ k ξ kk (eq ▸ kk')
         have noReq C (req : Co_seed_request_d S₀ E G ξ k J C) : False := by
-          obtain_dep ⟨_,_,i,n,t,D,e,B,q,_,tD,kD,_,_,_,_⟩ := req
+          haveₛ⟨_,_,i,n,t,D,e,B,q,_,tD,kD,_,_,_,_⟩ := req
           exact apart ξ eξ (kept t D tD ξ (kξ ▸ kD))
-        obtain_dep ⟨j,oj,sj⟩ := KP.ordinal_successor_l K (diag.order.ordinal.mem iα)
+        haveₛ⟨j,oj,sj⟩ := KP.ordinal_successor_l K (diag.order.ordinal.mem iα)
         have ojα := ordinal_down_l K oj diag.order.ordinal (b := ξ) (fun x hx => ((sj x).mp hx).elim
           ((diag.order.ordinal.mem ξα).transitive i iξ x) (fun e => (Z.1.eq_of_same_members x i e).symm ▸ iξ)) ξα
-        obtain_dep ⟨V,jV,_⟩ := steps.2 j i ojα sj
-        obtain_dep ⟨q,zq⟩ := trans.root_leg_l Z zero iα
-        obtain_dep ⟨d',X',R',id,_,src⟩ := rows i iα
+        haveₛ⟨V,jV,_⟩ := steps.2 j i ojα sj
+        haveₛ⟨q,zq⟩ := trans.root_leg_l Z zero iα
+        haveₛ⟨d',X',R',id,_,src⟩ := rows i iα
         haveₛ mq := diag.elementary via [root.model.1, src.1]
         chaseₛ [mq.1] at A₀ as ⟨a,_,Aa⟩
         chaseₛ [m.1] at B₀ as ⟨b,bX',Bb⟩
@@ -222,30 +222,29 @@ theoremₛ cl_paired_advance_l
         by_cases h : M.mem a V
         · exact ⟨b,(pos Bb bX' bpos).1,(pos Bb bX' bpos).2,fun C req => (noReq C req).elim,captured (Or.inl ⟨h,rfl⟩)⟩
         · exact ⟨n,(pos Bn nX' b'pos).1,(pos Bn nX' b'pos).2,fun C req => (noReq C req).elim,captured (Or.inr ⟨h,rfl⟩)⟩
-      · obtain_dep ⟨A,_,AP,nJ,only⟩ := co_seed_selection_l Z diag ξd row.model.1 row.power row.kappa_mem
+      · haveₛ⟨A,_,AP,nJ,only⟩ := co_seed_selection_l Z diag ξd row.model.1 row.power row.kappa_mem
           (row.proper_l Z) ef enums dis
         exact ⟨A,AP,nJ,only,fun i h => (next ⟨i,h⟩).elim⟩)
   refine_pack ⟨β,T',Q',G',H',E',hβ,new,keep,?_⟩
   intro ξ hα
-  obtain_dep ⟨p,k,J,A,U,zp,kk,jJ,αU,AU,decision⟩ := chosen ξ hα
+  haveₛ⟨p,k,J,A,U,zp,kk,jJ,αU,AU,decision⟩ := chosen ξ hα
   refine ⟨U,αU,?_⟩
   intro i gi
-  obtain_dep ⟨j,q,V,a,b,n,ji,jα,zq,Aa,Bb,Bn,jV,bd,sign⟩ := decision i gi
+  haveₛ⟨j,q,V,a,b,n,ji,jα,zq,Aa,Bb,Bn,jV,bd,sign⟩ := decision i gi
   have ξα := hα.predecessor_mem
   have iα := diag.order.ordinal.transitive ξ ξα i (earlier i ξ gi)
-  obtain_dep ⟨d,X,R,ξd,tr,src⟩ := rows ξ ξα
+  haveₛ⟨d,X,R,ξd,tr,src⟩ := rows ξ ξα
   haveₛ m := diag.elementary via [root.model.1, src.1]
-  obtain_dep ⟨k',J',P,kk',jJ',_,row⟩ := root.image_l Z hw tr src m
+  haveₛ⟨k',J',P,kk',jJ',_,row⟩ := root.image_l Z hw tr src m
   have kEq := m.1.1.1.2 κ₀ k' k kk' kk
   have jEq := m.1.1.1.2 J₀ J' J jJ' jJ
   subst k' J'
-  obtain_dep ⟨diag',lin',_,stage',_,_,_,steps',_,_⟩ := new
-  obtain_dep ⟨d',Y,R',αd',_,src',_⟩ := stage' α hβ.predecessor_mem
+  haveₛ⟨diag',lin',_,stage',_,_,_,steps',_,_⟩ := new
+  haveₛ⟨d',Y,R',αd',_,src',_⟩ := stage' α hβ.predecessor_mem
   obtain ⟨f,ξf⟩ := diag'.map_l Z (lin' ξ α hβ.predecessor_mem ξα)
-  obtain_dep ⟨V',αV',archive⟩ := steps'.2 α ξ hβ.predecessor_mem hα
+  haveₛ⟨V',αV',archive⟩ := steps'.2 α ξ hβ.predecessor_mem hα
   have eq := steps'.1.2 α V' U αV' αU
-  haveₛ leg := archive via [(keep.2.1 z ξ p ξα).mpr zp, (keep.1 ξ ξα d).mpr ξd, src.1, src'.1]
-  obtain_dep ⟨q₀,_,_,_,_,_,_,_,_,_,_,_,filter,_⟩ := leg
+  haveₛ⟨q₀,_,_,_,_,_,_,_,_,_,_,_,filter,_⟩ := archive via [(keep.2.1 z ξ p ξα).mpr zp, (keep.1 ξ ξα d).mpr ξd, src.1, src'.1]
   have both : M.mem a V ↔ M.mem b U := by
     rcases sign with ⟨ha,Ae⟩ | ⟨na,Ae⟩
     · balance via []

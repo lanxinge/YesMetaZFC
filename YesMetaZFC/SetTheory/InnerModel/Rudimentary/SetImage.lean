@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.FamilyBound
 import YesMetaZFC.SetTheory.InnerModel.Separation.Enclosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一步扩张自身属于 rud 闭包
 
@@ -18,15 +19,15 @@ theoremₛ rd_family_image_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
       ∃ a b c, M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c z := by
   classical
   by_cases hn : Nonempty {x : M.Domain // M.mem x U}
-  · obtain_dep ⟨T, hTC, ht, ut, hb⟩ := rd_family_bound_l hKP hC hU hu
+  · haveₛ⟨T, hTC, ht, ut, hb⟩ := rd_family_bound_l hKP hC hU hu
     have hnT : Nonempty {x : M.Domain // M.mem x T} := hn.elim fun ⟨a, ha⟩ => ⟨⟨a, ut a ha⟩⟩
     let φ : Formula 1 4 := rd_member_m k (.bound 1) (.bound 2) (.bound 3) (.bound 0)
-    obtain_dep ⟨R, hRC, hR⟩ := rt_delta_l hKP hC hTC ht hnT φ
+    haveₛ⟨R, hRC, hR⟩ := rt_delta_l hKP hC hTC ht hnT φ
       (by closedₛ) (rd_member_delta_l ..) id
     have hR : Rt_table_d T (fun e => Rd_mem_d k (e 1).val (e 2).val (e 3).val (e 0).val) R :=
       hR.congr_l fun e => rd_member_sat_l hKP _ k _ _ _ _
-    obtain_dep ⟨P, hPC, hP⟩ := rt_power_l hKP hC hU 2
-    obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fibers hRC hPC hRC
+    haveₛ⟨P, hPC, hP⟩ := rt_power_l hKP hC hU 2
+    haveₛ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fibers hRC hPC hRC
     have fiber (e : Rt_env U 2) {p z} (hp : Rt_tuple_d (fun i => (e i).val) p) :
         Rd_fiber_d R p z ↔ Rd_fun_d k (e 0).val (e 1).val (e 2).val z := by
       let f : Rt_env T 2 := fun i => ⟨(e i).val, ut _ (e i).property⟩
@@ -36,13 +37,13 @@ theoremₛ rd_family_image_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     refine ⟨Y, hYC, fun z => (hY z).trans ?_⟩
     constructor
     · rintro ⟨p, hp, hz⟩
-      obtain_dep ⟨e, he, _⟩ := (hP p).mp hp
+      haveₛ⟨e, he, _⟩ := (hP p).mp hp
       exact_pack ⟨(e 0).val, (e 1).val, (e 2).val, (e 0).property, (e 1).property, (e 2).property, (fiber e he).mp hz⟩
     · rintro ⟨a, b, c, ha, hb, hc, hz⟩
       let e : Rt_env U 2 := [⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩].get
       obtainₛ p from rt_tuple_exists_l hKP (fun i => (e i).val)
       exact ⟨p, (hP p).mpr ⟨e, hp, trivial⟩, (fiber e hp).mpr hz⟩
-  · obtain_dep ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hU hU hU
+  · haveₛ⟨Y, hYC, hY⟩ := hC.exists_l hKP .diff hU hU hU
     exact ⟨Y, hYC, fun z => iff_of_false (fun hz => ((hY z).mp hz).2 ((hY z).mp hz).1)
       (fun ⟨a, _, _, ha, _⟩ => hn ⟨⟨a, ha⟩⟩)⟩
 
@@ -52,15 +53,15 @@ theoremₛ rd_step_closed_l (hKP) {C U V} (hC hU hu) (hv : Rd_step_d U V) : M.me
     induction L with
     | nil => exact ⟨U, hU, fun z => by simp⟩
     | cons k L ih =>
-      obtain_dep ⟨A, hAC, hA⟩ := ih
-      obtain_dep ⟨B, hBC, hB⟩ := rd_family_image_l hKP hC hU hu k
-      obtain_dep ⟨Y, hYC, hY⟩ := hC.union_l hKP hAC hBC
+      haveₛ⟨A, hAC, hA⟩ := ih
+      haveₛ⟨B, hBC, hB⟩ := rd_family_image_l hKP hC hU hu k
+      haveₛ⟨Y, hYC, hY⟩ := hC.union_l hKP hAC hBC
       refine ⟨Y, hYC, fun z => (hY z).trans ?_⟩
       rw [hA z, hB z]
       simp only [List.mem_cons, exists_eq_or_imp]
       exact ⟨fun h => h.elim (fun h => h.elim Or.inl (fun h => Or.inr (Or.inr h))) (fun h => Or.inr (Or.inl h)),
         fun h => h.elim (fun h => Or.inl (Or.inl h)) (fun h => h.elim Or.inr (fun h => Or.inl (Or.inr h)))⟩
-  obtain_dep ⟨Y, hYC, hY⟩ := collect rd_menu_l
+  haveₛ⟨Y, hYC, hY⟩ := collect rd_menu_l
   have hY : Rd_step_d U Y := fun z => (hY z).trans (or_congr Iff.rfl
     ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩)
   exact rd_step_unique_l hKP.1 hY hv ▸ hYC
@@ -70,8 +71,8 @@ theoremₛ rd_fun_enclosed_l (hKP) {C a b c v} (hC)
     (hb : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem b T)
     (hc : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem c T) {k} (hv : Rd_fun_d k a b c v) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem v T := by
-  obtain_dep ⟨A, hAC, hat, haA⟩ := ha
-  obtain_dep ⟨B, hBC, hbt, ab, hL⟩ := rd_finite_enclosed_l hKP hC hAC hat [b, c] (by
+  haveₛ⟨A, hAC, hat, haA⟩ := ha
+  haveₛ⟨B, hBC, hbt, ab, hL⟩ := rd_finite_enclosed_l hKP hC hAC hat [b, c] (by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     exact hx.elim (fun h => h ▸ hb) (fun h => h ▸ hc))
   obtain ⟨T, ht⟩ := rd_step_exists_l hKP B

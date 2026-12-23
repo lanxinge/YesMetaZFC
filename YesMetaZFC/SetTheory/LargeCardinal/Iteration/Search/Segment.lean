@@ -40,39 +40,39 @@ variable (k : M.Models KP) (tree : It_order_d α T) (proj : Fn0_d A α p)
 include k tree proj m
 theoremₛ Itb_marks_d.answer_l (yv : M.MemberSubset Y V) :
     ∃ B, Itb_answer_d α T A p E R Y P Q L H B ∧ ∀ i, M.mem i B ↔ Itb_on_d A V α p T f i := by
-  obtain_dep ⟨B,X,trace,on,active⟩ := m.trace_l k tree proj
+  haveₛ⟨B,X,trace,on,active⟩ := m.trace_l k tree proj
   obtainₛ D,inside := ⟪x ∈ A | ∃ a ∈ Y, rd_entry0_sat_l(x,a,f)⟫ via₀ k
   obtainₛ g,read := ⟪s ∈ f | ∃ x ∈ A, ∃ a ∈ Y, kpair0_sat_l(s,x,a)⟫ via₀ k
   have fn := fn0_function_l k m.labels
   have entry x a : Rd_entry_d x a g ↔ Rd_entry_d x a f ∧ M.mem a Y := by
     constructor
     · rintro ⟨s,key,sg⟩
-      obtain_dep ⟨sf,u,_,b,by',tag⟩ := (read s).mp sg
+      haveₛ⟨sf,u,_,b,by',tag⟩ := (read s).mp sg
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M key tag
       balance via []
     · rintro ⟨⟨s,key,sf⟩,ay⟩
       exact ⟨s,key,(read s).mpr ⟨sf,x,(m.labels.bound_l ⟨s,key,sf⟩).1,a,ay,key⟩⟩
   have dx : M.MemberSubset D X := by
     intro x xd
-    obtain_dep ⟨_,a,ay,xa⟩ := (inside x).mp xd
+    haveₛ⟨_,a,ay,xa⟩ := (inside x).mp xd
     exact (active xa).mpr (yv _ ay)
   have values : Fn0_d D Y g := by
     refine ⟨?_,?_,fun x _ a _ b _ xa xb => fn.1.2 _ _ _ ((entry _ _).mp xa).1 ((entry _ _).mp xb).1⟩
     · intro s sg
-      obtain_dep ⟨sf,x,xA,a,ay,key⟩ := (read s).mp sg
+      haveₛ⟨sf,x,xA,a,ay,key⟩ := (read s).mp sg
       exact ⟨x,(inside x).mpr ⟨xA,a,ay,s,key,sf⟩,a,ay,key⟩
     · intro x xd
-      obtain_dep ⟨_,a,ay,xa⟩ := (inside x).mp xd
+      haveₛ⟨_,a,ay,xa⟩ := (inside x).mp xd
       balance via []
   refine ⟨B,⟨X,D,g,trace,dx,values,fun b by' =>
     (m.onto b by').imp fun x xb => (entry x b).mpr ⟨xb,by'⟩,?_,?_,?_,?_,?_⟩,on⟩
   · intro x y b xx yb
-    obtain_dep ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
+    haveₛ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
     obtain ⟨yb,by'⟩ := (entry _ _).mp yb
     refine ((m.compare xa yb).2.2.2 ((active xa).mp xx) by').1.trans ?_
     chaseₛ
   · intro x y b xx yb
-    obtain_dep ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
+    haveₛ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
     obtain ⟨yb,by'⟩ := (entry _ _).mp yb
     obtain ⟨_,rel,low⟩ := (m.compare xa yb).2.2.2 ((active xa).mp xx) by'
     refine ⟨fun xy => ⟨a,(entry _ _).mpr ⟨xa,low xy⟩,rel.mp xy⟩,?_⟩
@@ -82,10 +82,10 @@ theoremₛ Itb_marks_d.answer_l (yv : M.MemberSubset Y V) :
     obtain ⟨xa,ay⟩ := (entry _ _).mp xa
     exact (m.compare xa xa).2.1.2.2 ay
   · intro x xx xl
-    obtain_dep ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
+    haveₛ⟨a,_,xa⟩ := m.labels.2.1 x (trace.names _ xx)
     exact (inside x).mpr ⟨trace.names _ xx,a,(m.compare xa xa).2.1.2.1 ((active xa).mp xx) xl,xa⟩
   · intro x a xA ay hit
-    obtain_dep ⟨b,_,xb⟩ := m.labels.2.1 x xA
+    haveₛ⟨b,_,xb⟩ := m.labels.2.1 x xA
     exact (entry _ _).mpr ⟨(m.compare xb xb).2.1.1 _ ay hit ▸ xb,ay⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

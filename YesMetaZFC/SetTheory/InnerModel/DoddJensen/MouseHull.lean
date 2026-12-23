@@ -25,7 +25,7 @@ set_predicate Dj_mouse1_d / dj_mouse1_m (ω D X U) in M using k :=
 
 theoremₛ Dj_gen1_d.parameter_mem_l {k} {ω D X U ρ p}
     (h : Dj_gen1_d k ω D X U ρ p) : M.mem p X := by
-  obtain_dep ⟨A,β,L,T,_,_,_,s,H⟩ := h.2.2.2
+  haveₛ⟨A,β,L,T,_,_,_,s,H⟩ := h.2.2.2
   balance [H.2.1.1, H.1]
 
 /-- 低于测度临界点的参数壳坍塌为实际可迭代的 Σ₁ 生成鼠模型。 -/
@@ -43,19 +43,19 @@ theoremₛ Dj_iterable_d.mouse_core_l (Z : M.Models ZF) {ω D X U c A R γ p}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a,oa,hX⟩ := stage.level
+  haveₛ⟨a,oa,hX⟩ := stage.level
   have hA := ja_value_trace_l K oa hX sx.1
   have tx := ja_value_trans_l K hA
   have og := stage.ordinal.mem gd
-  obtain_dep ⟨ρ,oρ,sρ⟩ := KP.ordinal_successor_l k og
+  haveₛ⟨ρ,oρ,sρ⟩ := KP.ordinal_successor_l k og
   have low : M.MemberSubset ρ D := fun x hx => ((sρ x).mp hx).elim (stage.ordinal.transitive γ gd x)
     (fun eq => (Z.1.eq_of_same_members x γ eq).symm ▸ gd)
-  obtain_dep ⟨H,Y,V,j,b,core⟩ := ra_c1_exists_l Z hw oa hA sx.2 oρ.transitive
+  haveₛ⟨H,Y,V,j,b,core⟩ := ra_c1_exists_l Z hw oa hA sx.2 oρ.transitive
     (fun x hx => tx D stage.index x (low x hx)) pX
   obtain ⟨ob,hY,_⟩ := core.level
   have ty := ja_value_trans_l K hY
-  obtain_dep ⟨u,e,S,β,L,T,sp,f,up,seed,oβ,order,gen⟩ := core.generated_l Z hw oa hA sx.2
-  obtain_dep ⟨d,src,dd⟩ := stage.pullback_l Z sx ob hY sp f
+  haveₛ⟨u,e,S,β,L,T,sp,f,up,seed,oβ,order,gen⟩ := core.generated_l Z hw oa hA sx.2
+  haveₛ⟨d,src,dd⟩ := stage.pullback_l Z sx ob hY sp f
   have g := f.s0_l I
   have fix x (hx : M.mem x ρ) : Rd_entry_d x x j := core.fixed x hx
   have sub : M.MemberSubset ρ d := fun x hx => (g.mem_l k sp sx.2 (fix x hx) dd).mpr (low x hx)
@@ -67,7 +67,7 @@ theoremₛ Dj_iterable_d.mouse_core_l (Z : M.Models ZF) {ω D X U c A R γ p}
   have sy : Dj_stage_model_d I Y V e V S :=
     ⟨ra_cut_iff_l.mpr fun x => ⟨fun hx => ⟨sp.2.1 x hx,hx⟩,And.right⟩,sp⟩
   haveₛ iter := it.pullback_l via []
-  obtain_dep ⟨F,iso,inv,_⟩ := core.collapse
+  haveₛ⟨F,iso,inv,_⟩ := core.collapse
   obtain ⟨finite,ord',_⟩ := fillₛ iso.ordinal_parameter_l via [(inv p u).mp up]
   have hull : Dj_gen1_d k ω d Y V ρ u := ⟨lt,finite,ord',V,β,L,T,sy.1,oβ,order,seed,gen⟩
   exact ⟨d,Y,V,j,ρ,u,e,S,sρ,⟨dj_stage0_iff_l.mpr src,iter,sp.2.1,ρ,u,hull⟩,hull,sy,f,dd,up,fix⟩

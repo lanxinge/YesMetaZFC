@@ -18,15 +18,15 @@ theoremₛ ra_sw_hull_order_l (Z : M.Models ZF) {ω A β C L T} (hw : M.IsOmega 
     ∃ H, Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D, G, fn, read⟩ := ra_sw_table_l Z hw ob hL
-  obtain_dep ⟨_, _, H, _, _, _, _, _, hull⟩ := ZF.fc_hull_chain_l I Z hw (T := ω) fn sub
+  haveₛ⟨D, G, fn, read⟩ := ra_sw_table_l Z hw ob hL
+  haveₛ⟨_, _, H, _, _, _, _, _, hull⟩ := ZF.fc_hull_chain_l I Z hw (T := ω) fn sub
   refine ⟨H, hull.1, (ra_sw_table_closed_l Z hw read hull.2.1).mp hull.2.2.1, ?_⟩
   exact fun E inc cl => hull.2.2.2 E inc ((ra_sw_table_closed_l Z hw read cl.1).mpr cl)
 
 theoremₛ ra_sw_hull_exists_l (Z) {ω A α C T} (oa : M.IsOrdinal α)
     (hw) (hC : Ja_value_d A α C) (sub) :
     ∃ β L H, M.IsOrdinal β ∧ Ra_order_value_d A β C L ∧ Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
-  obtain_dep ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa hC
+  haveₛ⟨β, L, ob, hL⟩ := ja_order_rep_l Z oa hC
   balance via [ra_sw_hull_order_l Z hw ob hL sub]
 
 theoremₛ Ra_sw_hull_d.unique_l (k : M.Models KP) {ω A C L T H J}
@@ -38,7 +38,7 @@ theoremₛ ra_sw_projectum_hull_l (Z) {ω A α C ρ p} (oa hw hC) (sub : M.Membe
     ∃ T β L H, (∀ x, M.mem x T ↔ M.mem x ρ ∨ x = p) ∧
       M.IsOrdinal β ∧ Ra_order_value_d A β C L ∧ Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H := by
   letₛ T := ⟪ρ ∪ {p}⟫
-  obtain_dep ⟨β, L, H, ob, hL, hull⟩ := ra_sw_hull_exists_l Z oa hw hC (fun x hx =>
+  haveₛ⟨β, L, H, ob, hL, hull⟩ := ra_sw_hull_exists_l Z oa hw hC (fun x hx =>
     ((hT x).mp hx).elim (sub x) (fun eq => eq.symm ▸ pC))
   balance via []
 
@@ -54,14 +54,14 @@ theoremₛ Ra_sw_closed_d.witness_l (Z) {ω A B α β c C R L H u a i s b n F r}
   let I := kp_pair_l k
   have uC := h.1 u hu
   haveₛ aC := ja_sformula_mem_l via [ha.1]
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have iC := ja_natural_mem_l Z hC uC ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ hi))
   have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 uC hb (hf.mono_target_l I h.1)
   let z : {y // M.mem y C} := ⟨u, uC⟩
   let ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 4 :=
     ⟨fun j => [z, ⟨a, aC⟩, ⟨i, iC⟩, ⟨s, sC⟩].get j, fun _ => z⟩
   have graph := ja_skw_l Z hw oa hC hs same ρ ha hi
-  obtain_dep ⟨x, hx, _⟩ := graph.2 (ex.elim fun y h => ⟨⟨y, h.1⟩, h.2⟩)
+  haveₛ⟨x, hx, _⟩ := graph.2 (ex.elim fun y h => ⟨⟨y, h.1⟩, h.2⟩)
   have val : Ra_sw_val_d k A C L u a i s x.val := by balance [Iff.mp, pr_skw_read_l, ρ.push]
   exact ⟨x.val, by balance [h.2, x.val, x.property] , graph.1 x hx⟩
 

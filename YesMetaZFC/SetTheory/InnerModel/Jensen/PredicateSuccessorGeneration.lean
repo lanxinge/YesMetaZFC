@@ -41,7 +41,7 @@ theoremₛ Ra_sw_closed_d.cuts_l (og : M.IsOrdinal γ) (ord : Ra_order_value_d A
   have read (y : N₀.Domain) :
       Formula.satisfies (η.push y) (pr_cut_m (.bound 1) .newest) ↔ Ra_cut_d A x y.val :=
     pr_cut_term_sat_l I k hs (ja_value_trans_l K lx) _ (.bound 1) .newest
-  obtain_dep ⟨y,yh,yes⟩ := h.host_witness_l Z hw oa lx og ord hs (fun _ _ => Iff.rfl) uh
+  haveₛ⟨y,yh,yes⟩ := h.host_witness_l Z hw oa lx og ord hs (fun _ _ => Iff.rfl) uh
     (.bounded (.cut ..)) (pr_cut_closed_l _ _ rfl rfl) η (fun _ => xh) ⟨⟨D,dx⟩,(read _).mpr cut⟩
   exact ra_cut_unique_l Z.1 ((read y).mp yes) cut ▸ yh
 
@@ -53,7 +53,7 @@ theoremₛ Ra_sw_closed_d.range_l (og ord)
   have tr := ja_value_trans_l K lx
   constructor
   · intro y yy
-    obtain_dep ⟨i,ir,iy⟩ := onto y yy
+    haveₛ⟨i,ir,iy⟩ := onto y yy
     have ih := sub _ ir
     have yx := (rd_entry_transitive_l tr gx iy).2
     let η := envₛ[N₀ | ⟨i,h.1 _ ih⟩, ⟨g,gx⟩]
@@ -63,7 +63,7 @@ theoremₛ Ra_sw_closed_d.range_l (og ord)
     have read (x : N₀.Domain) :
         Formula.satisfies (η.push x) (pr_base_m φ) ↔ Rd_entry_d i x.val g :=
       (pr_base_sat_l I k hs tr _ _ d).trans (rd_entry0_sat_l Z.1 _ (.bound 1) .newest (.bound 2))
-    obtain_dep ⟨z,zh,yes⟩ := h.host_witness_l Z hw oa lx og ord hs (fun _ _ => Iff.rfl) gh
+    haveₛ⟨z,zh,yes⟩ := h.host_witness_l Z hw oa lx og ord hs (fun _ _ => Iff.rfl) gh
       (.bounded (.pure d)) (pr_base_closed_l _ cφ) η (by rowₛ) ⟨⟨y,yx⟩,(read _).mpr iy⟩
     balance [fn.1.2]
   · apply h.rud_l Z hw oa lx og ord hs gh .range g g g gh gh gh Y
@@ -79,12 +79,12 @@ theoremₛ ja_step_generated_l : ∃ g, M.mem g X ∧ M.IsSetFunctionFromTo I g 
   have ⟨_,yx,yy⟩ := ja_step_spec_l K step
   have low : M.MemberSubset ρ Y := fun i ir => ((ht i).mp ir).1
   have sub : M.MemberSubset ρ X := fun i ir => yx _ (low _ ir)
-  obtain_dep ⟨a,ar⟩ := lim.2.1
-  obtain_dep ⟨t,tx,part⟩ := ja_ordinal_part_l Z oa lx yy
+  haveₛ⟨a,ar⟩ := lim.2.1
+  haveₛ⟨t,tx,part⟩ := ja_ordinal_part_l Z oa lx yy
   have rx : M.mem ρ X := Z.1.eq_of_same_members t ρ (fun i => (part i).trans (ht i).symm) ▸ tx
-  obtain_dep ⟨f,fx,inj⟩ := fillₛ ja_level_number_l via []
-  obtain_dep ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z oa lx rx yy ⟨a,low _ ar⟩ fx inj
-  obtain_dep ⟨T,γ,L,H,seed,og,ord,hull⟩ := ra_sw_projectum_hull_l Z oa hw lx sub gx
+  haveₛ⟨f,fx,inj⟩ := ja_level_number_l via []
+  haveₛ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z oa lx rx yy ⟨a,low _ ar⟩ fx inj
+  haveₛ⟨T,γ,L,H,seed,og,ord,hull⟩ := ra_sw_projectum_hull_l Z oa hw lx sub gx
   have gh := hull.1 g ((seed g).mpr (.inr rfl))
   have rh : M.MemberSubset ρ H := fun i ir => hull.1 i ((seed i).mpr (.inl ir))
   have sh := hull.2.1
@@ -94,10 +94,10 @@ theoremₛ ja_step_generated_l : ∃ g, M.mem g X ∧ M.IsSetFunctionFromTo I g 
     ob ly ht yx lim og ord seed (all _ xx)⟩
 
 theoremₛ Ra_pr1_d.step_l (proj : Ra_pr1_d k ω c X σ) : M.MemberSubset σ ρ := by
-  obtain_dep ⟨g,gx,_,_,gen⟩ := fillₛ ja_step_generated_l via []
-  obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := ρ) (p := g) hw
+  haveₛ⟨g,gx,_,_,gen⟩ := ja_step_generated_l via []
+  haveₛ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := ρ) (p := g) hw
   have low : M.MemberSubset ρ X := fun i ir => (ja_step_spec_l K step).2.1 _ ((ht i).mp ir).1
-  haveₛ absent := tab.not_mem_of_generated_l via []
-  exact fillₛ tab.projectum_le_l via []
+  haveₛ absent := tab.not_mem_of_generated_l via [ja_value_closed_l K oa lx]
+  exact fillₛ tab.projectum_le_l via [ja_value_closed_l K oa lx]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -37,12 +37,12 @@ omit crit in
 theoremₛ Eg_name_d.value_l (image : Rd_entry_d d d' j) (vx : M.MemberSubset V X) (cd : M.MemberSubset χ d')
     (cc : Rd_entry_d C c' j) (name : Eg_name_d ω V d χ C n q f) :
     ∃ y, M.mem y c' ∧ Ee_value_d j q f y ∧ ∀ z, Ee_value_d j q f z → y = z := by
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := fillₛ src.spaces_l via [name.1]
-  obtain_dep ⟨g,_,fg⟩ := emb.inject.1.2.2 f (vx f name.2.2.1)
+  haveₛ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l via [name.1]
+  haveₛ⟨g,_,fg⟩ := emb.inject.1.2.2 f (vx f name.2.2.1)
   have fn := name.2.2.2.at_l Z.1 sp
   have to' : Fn0_d D' c' g := by
     transferₛ from fn via emb.delta using [dd,cc,fg,fn0_delta_l] reading fn0_sat_l
-  obtain_dep ⟨y,yc,qy⟩ := to'.2.1 q ((sp' q).mpr (name.2.1.1.mono_target_l cd))
+  haveₛ⟨y,yc,qy⟩ := to'.2.1 q ((sp' q).mpr (name.2.1.1.mono_target_l cd))
   refine ⟨y,yc,⟨g,fg,qy⟩,?_⟩
   rintro z ⟨h,fh,qz⟩
   obtain rfl := emb.inject.1.1.2 f g h fg fh
@@ -57,7 +57,7 @@ theoremₛ Eg_hull_d.names_iff_l (ob : M.IsOrdinal b) (lv : InnerModel.Ja_value_
     have rep := (span.read y).mp (ty _ (by chaseₛ [emb.inject.1]) _ yc)
     balance via [rep.low_function_l Z hw src emb crit ty cd ol bound ob lv agree cv cc yc]
   · rintro ⟨n,q,f,name,val⟩
-    obtain_dep ⟨z,zc,_,uniq⟩ := name.value_l Z hw src emb crit.image agree.sub cd cc
+    haveₛ⟨z,zc,_,uniq⟩ := name.value_l Z hw src emb crit.image agree.sub cd cc
     balance [uniq]
 
 omit src in
@@ -70,15 +70,15 @@ theoremₛ Wd_crit_d.critical_level_l (co : Ra_cofinal_d Y j)
       Rd_entry_d D E j ∧ Ra_height_d d' E ∧ M.MemberSubset B Y ∧
       Ra_level_d B Y ∧ Ra_fin_map_d k X A Y B j ∧ InnerModel.Ja_value_d B d' E := by
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨a,D,aa,dx,ld,ht⟩ := ja_en_prefix_layer_l Z hw oa lx (crit.limit_l Z emb) crit.source
-  obtain_dep ⟨E,_,de⟩ := emb.inject.1.2.2 D dx
+  haveₛ⟨a,D,aa,dx,ld,ht⟩ := ja_en_prefix_layer_l Z hw oa lx (crit.limit_l Z emb) crit.source
+  haveₛ⟨E,_,de⟩ := emb.inject.1.2.2 D dx
   have he := emb.height_l k crit.image de ht
-  obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k A X
+  haveₛ⟨P,cut⟩ := ra_cut_exists_l k A X
   haveₛ lx' := ja_value_trace_l via [K]
   have oa' := oa.mem aa
   have ld' := ja_value_congr_l K oa' ld (B := P) (fun x h =>
     ⟨fun p => cut.2 x (tx D dx x h) p,fun p => (cut.1 x p).2⟩)
-  obtain_dep ⟨B,by',lev,⟨u,U,v,S,sx,sy,map⟩,fin⟩ := emb.active_l Z oa lx' ty co hw ⟨D,dx⟩
+  haveₛ⟨B,by',lev,⟨u,U,v,S,sx,sy,map⟩,fin⟩ := emb.active_l Z oa lx' ty co hw ⟨D,dx⟩
     (fun x h => (cut.1 x h).1)
   have cl := ja_value_closed_l K oa lx'
   have lift := map.s0_l I
@@ -87,7 +87,7 @@ theoremₛ Wd_crit_d.critical_level_l (co : Ra_cofinal_d Y j)
     rcases KP.ordinal_trichotomy_l k oa' crit.ordinal with eq | ad | da
     · exact eq
     · have lt := (lift.level_l I Z sx sy tx ty cl (crit.fixed a ad) de oa' ld').2
-      obtain_dep ⟨r,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa'
+      haveₛ⟨r,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa'
       have hd := ja_height_l Z hw oa' mul ld
       have dr := Z.1.eq_of_same_members r d (fun i => (hd i).trans (ht i).symm)
       subst r
@@ -117,12 +117,11 @@ theoremₛ Eg_hull_d.low_names_l (oa lx)
       M.MemberSubset B Y ∧ Ra_level_d B Y ∧ Ra_fin_map_d k X A Y B j ∧ InnerModel.Ja_value_d B d' E ∧
       (∀ y, M.mem y E ↔ Eg_named_d ω V j d χ D y) ∧
       (∀ y, M.mem y d' ↔ Eg_named_d ω V j d χ d y) := by
-  obtain_dep ⟨_,lim,V,lv,ht,low,cut⟩ :=
-    (fillₛ card.successor_level_l via [crit.limit_l Z emb])
+  haveₛ⟨_,lim,V,lv,ht,low,cut⟩ := card.successor_level_l via [crit.limit_l Z emb]
   haveₛ agree := cut.agree_l via []
   haveₛ base := ja_generated_source_l via [crit.source]
   have co := span.cofinal_l Z hw base emb crit.image
-  obtain_dep ⟨_,D,E,B,ld,hd,de,he,by',lev,fin,le⟩ := fillₛ crit.critical_level_l via []
+  haveₛ⟨_,D,E,B,ld,hd,de,he,by',lev,fin,le⟩ := crit.critical_level_l via []
   have dv := ja_value_mem_l K db ld lv
   exact ⟨V,D,B,E,lv,agree,ld,hd,dv,de,he,by',lev,fin,le,
     span.names_iff_l Z hw base emb crit ty cd ol bound lim.1 lv agree dv de,

@@ -14,8 +14,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ fseq_snoc_unique_l (hE : Extensional M) {Q J L m F z w}
     (hQ : M.IsSetFunction I Q) (hJ : M.IsSetFunction I J) (hL : M.IsSetFunction I L)
     (hF : M.IsSetFunction I F) (hz : Fseq_snoc_d I Q J L m F z) (hw : Fseq_snoc_d I Q J L m F w) : z = w := by
-  obtain_dep ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
-  obtain_dep ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
+  haveₛ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
+  haveₛ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
   have he := hP.eq hE hT
   subst T
   have he := hF.2 m x y hx hy
@@ -32,8 +32,8 @@ theoremₛ fseq_snoc_injective_l (hE) {Q J L A X W κ m n F G z}
     (hL : M.IsSetInjectionFromTo I L A κ) (hn : M.IsOrdinal n) (hs : M.SuccessorOf n m)
     (hF : M.IsSetFunctionFromTo I F n X) (hG : M.IsSetFunctionFromTo I G n X)
     (hz) (hw : Fseq_snoc_d I Q J L m G z) : F = G := by
-  obtain_dep ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
-  obtain_dep ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
+  haveₛ⟨P, x, hP, hx, a, b, p, ha, hb, hp, hz⟩ := hz
+  haveₛ⟨T, y, hT, hy, c, d, q, hc, hd, hq, hw⟩ := hw
   have he := hJ.2 p q z hz hw
   subst q
   obtain ⟨he, hf⟩ := I.injective hp hq
@@ -76,7 +76,7 @@ theoremₛ fseq_numbering_l (hZF) {ω κ X S W Q J H}
   · intro n hn K hK
     -- 零层只有空函数，统一编号为内部零。
     have hnω := (hH.1.2.2 n).mpr ⟨K, hK⟩
-    obtain_dep ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
+    haveₛ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
     have hd := (hH.restriction hnω hP).1.2.2
     have he F z : M.PairMember I F z K ↔ M.mem F S ∧ M.mem z κ ∧
         M.IsSetFunctionFromTo I F n X ∧ ∀ i, ¬ M.mem i z :=
@@ -98,10 +98,10 @@ theoremₛ fseq_numbering_l (hZF) {ω κ X S W Q J H}
   · intro m hm ih n hn K hK
     -- 后继层先限制到 m，再用固定的 J 合并前缀与末项编号。
     have hnω := (hH.1.2.2 n).mpr ⟨K, hK⟩
-    obtain_dep ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
+    haveₛ⟨P, hP, hStep⟩ := hH.2 n hnω K hK
     have hd := (hH.restriction hnω hP).1.2.2
     obtainₛ L from (hH.1.2.2 m).mp hm
-    obtain_dep ⟨A, hA, hInj⟩ := ih L hL
+    haveₛ⟨A, hA, hInj⟩ := ih L hL
     have hLP := (hP.2 m L).mpr ⟨hn.predecessor_mem, hL⟩
     have he F z : M.PairMember I F z K ↔ M.mem F S ∧ M.mem z κ ∧
         M.IsSetFunctionFromTo I F n X ∧ Fseq_snoc_d I Q J L m F z :=
@@ -109,7 +109,7 @@ theoremₛ fseq_numbering_l (hZF) {ω κ X S W Q J H}
         fseq_at_succ_l I hZF.1 hd (hP.isSetFunction hH.1.2.1) (hω.members_areOrdinals (ZF.modelsKP hZF) m hm) hn hLP F z)
     letₛ B := ⟪n ⟶ X⟫ using I
     have total F (hF : M.mem F B) : ∃ z, M.mem z κ ∧ M.PairMember I F z K := by
-      obtain_dep ⟨z, hz, hf⟩ := fseq_snoc_total_l I hZF hW hQ.1 hJ.1 hA hInj.1 hn ((hB F).mp hF)
+      haveₛ⟨z, hz, hf⟩ := fseq_snoc_total_l I hZF hW hQ.1 hJ.1 hA hInj.1 hn ((hB F).mp hF)
       exact ⟨z, hz, (he F z).mpr ⟨(hS F).mpr ⟨n, hnω, (hB F).mp hF⟩, hz, (hB F).mp hF, hf⟩⟩
     refine ⟨B, hB, ⟨⟨hStep.1, ?_⟩, ?_, total⟩, ?_⟩
     · intro F z w hz hw

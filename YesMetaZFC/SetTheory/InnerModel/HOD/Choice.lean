@@ -18,18 +18,18 @@ theoremₛ hod_choice_set_l (hZF : M.Models ZF) {A} (hA : Hod_d A)
     ∃ C, Hod_d C ∧ ∀ a, M.mem a A → ∃ x, (M.mem x C ∧ M.mem x a) ∧
       ∀ y, (M.mem y C ∧ M.mem y a) → y = x := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨C, hOD, hC⟩ := od_choices_exists_l hZF I (hod_od_l hA)
+  haveₛ⟨C, hOD, hC⟩ := od_choices_exists_l hZF I (hod_od_l hA)
   have hH : Hod_d C := by
-    obtain_dep ⟨T, ht, hAT, ho⟩ := hA
+    haveₛ⟨T, ht, hAT, ho⟩ := hA
     refine_balance [hod_bounded_l, ZF.modelsKP]
     intro x hx
-    obtain_dep ⟨a, ha, hp⟩ := (hC x).mp hx
+    haveₛ⟨a, ha, hp⟩ := (hC x).mp hx
     balance [ht a, ht, hp.1]
   refine ⟨C, hH, fun a ha => ?_⟩
   obtain ⟨x, hp⟩ := od_pick_exists_l I hZF ((hn a ha).imp fun x hx =>
     ⟨hx, by balance [hod_od_l, hod_transitive_l]⟩)
   refine ⟨x, ⟨(hC x).mpr ⟨a, ha, hp⟩, hp.1⟩, fun y hy => ?_⟩
-  obtain_dep ⟨b, hb, hpy⟩ := (hC y).mp hy.1
+  haveₛ⟨b, hb, hpy⟩ := (hC y).mp hy.1
   have eq : a = b := Classical.byContradiction (fun he => hd a ha b hb he ⟨y, hy.2, hpy.1⟩)
   subst b
   balance [od_pick_unique_l]
@@ -64,9 +64,9 @@ theoremₛ hod_model_choice_l (hZF) : (hod_model_l hZF).SatisfiesSentence Axioms
     intro ⟨x, hx, hy⟩
     exact hA.2 ⟨a, hod_transitive_l A.property ha⟩ ha ⟨b, hod_transitive_l A.property hb⟩ hb
       (fun h => he (congrArg Subtype.val h)) ⟨⟨x, hod_transitive_l (hod_transitive_l A.property ha) hx⟩, hx, hy⟩
-  obtain_dep ⟨C, hc, hC⟩ := hod_choice_set_l hZF A.property hn hd
+  haveₛ⟨C, hc, hC⟩ := hod_choice_set_l hZF A.property hn hd
   refine ⟨⟨C, hc⟩, fun a ha => ?_⟩
-  obtain_dep ⟨x, hx, hm⟩ := hC a.val ha
+  haveₛ⟨x, hx, hm⟩ := hC a.val ha
   exact ⟨⟨x, hod_transitive_l a.property hx.2⟩, hx, fun y hy => Subtype.ext (hm y.val hy)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

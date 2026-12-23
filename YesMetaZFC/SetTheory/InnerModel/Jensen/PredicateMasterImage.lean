@@ -44,11 +44,11 @@ theoremₛ Spred_s1map_d.mc_preimage_l (aa pp)
   chaseₛ as ax : M.mem a X
   chaseₛ as tx : M.mem T X
   have read z (zx : M.mem z X) : M.mem z T ↔ Ra_mc_row_d k ω c X a p z := by
-    obtain_dep ⟨v,_,zv⟩ := emb.inject.1.2.2 z zx
+    haveₛ⟨v,_,zv⟩ := emb.inject.1.2.2 z zx
     exact ((emb.s0_l I).mem_l k sx sy zv tt).trans ((tab v).trans
       (emb.mc_row_l Z hw oa lx ob ly sx sy cx cy aa pp zv).symm)
-  obtain_dep ⟨Q,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := p) hw
-  obtain_dep ⟨i,zero,_⟩ := hw.1.1
+  haveₛ⟨Q,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := p) hw
+  haveₛ⟨i,zero,_⟩ := hw.1.1
   have base : Rth_table_d k ω c X a i a p Q := .inl ⟨zero,mc⟩
   have sub := base.bounded_l Z hw cx.1 (ja_nat_subset_l Z hw lx ax) (tr a ax)
   intro z

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词的最小 rudimentary 闭包
 
@@ -58,8 +59,8 @@ private theoremₛ ra_iter_total_l (K A U F) :
 private theoremₛ ra_iter_det_l (K) (A U F Y Z : M.Domain)
     (hy : ra_iter_op_s.schema.denote (ra_env_l A U) F Y)
     (hz : ra_iter_op_s.schema.denote (ra_env_l A U) F Z) : Y = Z := by
-  obtain_dep ⟨R, W, H, hr, hw, hh, hy⟩ := (ra_iter_op_sat_l K A U F Y).mp hy
-  obtain_dep ⟨R', W', H', hr', hw', hh', hz⟩ := (ra_iter_op_sat_l K A U F Z).mp hz
+  haveₛ⟨R, W, H, hr, hw, hh, hy⟩ := (ra_iter_op_sat_l K A U F Y).mp hy
+  haveₛ⟨R', W', H', hr', hw', hh', hz⟩ := (ra_iter_op_sat_l K A U F Z).mp hz
   have er := rd_fun_unique_l K.1 hr hr'; subst R'
   have ew := rd_fun_unique_l K.1 hw hw'; subst W'
   have eh := K.1.eq_of_same_members H H' (fun t => (hh t).trans (hh' t).symm); subst H'
@@ -93,8 +94,8 @@ private theoremₛ ra_iter_unique_l (K : M.Models KPi) {A U a Y Z : M.Domain}
 private theoremₛ ra_iter_equation_l (K : M.Models KPi) .. (hy) :
     ∃ H, Ra_step_d A H Y ∧ ∀ t, M.mem t H ↔ M.mem t U ∨ ∃ b, M.mem b a ∧ ∃ V, Ra_iter_d A U b V ∧ M.mem t V := by
   let h := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨F, _, hs, hf⟩ := rc_value_equation_l K ra_iter_op_s (ra_env_l A U) (ra_iter_det_l h A U) hy
-  obtain_dep ⟨R, W, H, hr, hw, hh, hy⟩ := (ra_iter_op_sat_l h A U F Y).mp hs
+  haveₛ⟨F, _, hs, hf⟩ := rc_value_equation_l K ra_iter_op_s (ra_env_l A U) (ra_iter_det_l h A U) hy
+  haveₛ⟨R, W, H, hr, hw, hh, hy⟩ := (ra_iter_op_sat_l h A U F Y).mp hs
   refine ⟨H, hy, fun t => (hh t).trans (or_congr_right ?_)⟩
   rw [hw t]
   change (∃ V, M.mem V R ∧ M.mem t V) ↔ _
@@ -110,7 +111,7 @@ def Ra_closed_d (A D : M.Domain) : Prop :=
 
 private theoremₛ ra_iter_preserve_l (K : M.Models KPi) .. (hy) :
     M.TransitiveSet U → M.TransitiveSet Y := by
-  obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
+  haveₛ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪∀ u, ⌜ra_iter_m⌝ₚ(y, z, x, u) → Trans(u)⟫ }
   have hφ b : φ.denote (ra_env_l A U) b ↔ ∀ V, Ra_iter_d A U b V → M.TransitiveSet V := by
     simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -120,7 +121,7 @@ private theoremₛ ra_iter_preserve_l (K : M.Models KPi) .. (hy) :
   intro b ih
   apply (hφ b).mpr
   intro V hv
-  obtain_dep ⟨H, hs, hh⟩ := ra_iter_equation_l K hv
+  haveₛ⟨H, hs, hh⟩ := ra_iter_equation_l K hv
   apply ra_step_trans_l h ?_ hs
   intro t ht z hz
   apply (hh z).mpr
@@ -129,7 +130,7 @@ private theoremₛ ra_iter_preserve_l (K : M.Models KPi) .. (hy) :
 
 private theoremₛ ra_iter_le_l (K : M.Models KPi) {A U a Y D}
     (hd : Ra_closed_d A D) (hu : M.MemberSubset U D) (hy) : M.MemberSubset Y D := by
-  obtain_dep ⟨h, hi⟩ := KPi.models_iff_l.mp K
+  haveₛ⟨h, hi⟩ := KPi.models_iff_l.mp K
   let ρ := (ra_env_l A U).push D
   let φ : UnarySchema 3 := { code := closedₛ set! (x y z u) ⟪∀ v, ⌜ra_iter_m⌝ₚ(z, u, x, v) → v ⊆ y⟫ }
   have hφ b : φ.denote ρ b ↔ ∀ V, Ra_iter_d A U b V → M.MemberSubset V D := by
@@ -139,7 +140,7 @@ private theoremₛ ra_iter_le_l (K : M.Models KPi) {A U a Y D}
   intro b ih
   apply (hφ b).mpr
   intro V hv t ht
-  obtain_dep ⟨H, hs, hh⟩ := ra_iter_equation_l K hv
+  haveₛ⟨H, hs, hh⟩ := ra_iter_equation_l K hv
   have inc : M.MemberSubset H D := fun t ht => ((hh t).mp ht).elim (hu t)
     (fun ⟨c, hc, W, hw, ht⟩ => (hφ c).mp (ih c hc) W hw t ht)
   rcases (hs t).mp ht with ht | ⟨k, x, y, z, hx, hy, hz, ht⟩ | ⟨x, hx, ht⟩
@@ -188,19 +189,19 @@ theoremₛ ra_closure_spec_l (K : M.Models KPi) .. (hc) :
     Ra_closed_d A C ∧ M.MemberSubset U C ∧
       ∀ D, Ra_closed_d A D → M.MemberSubset U D → M.MemberSubset C D := by
   let h := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨ω, hw, hc⟩ := hc
-  obtain_dep ⟨H, hs, hh⟩ := ra_iter_equation_l K hc
+  haveₛ⟨ω, hw, hc⟩ := hc
+  haveₛ⟨H, hs, hh⟩ := ra_iter_equation_l K hc
   have part t (ht : M.mem t H) : ∃ n, M.mem n ω ∧ ∃ X, Ra_iter_d A U n X ∧ M.mem t X := by
     rcases (hh t).mp ht with ht | ht
-    · obtain_dep ⟨e, _, he⟩ := hw.1.1
+    · haveₛ⟨e, _, he⟩ := hw.1.1
       obtain ⟨X, hx⟩ := ra_iter_exists_l K A U e
-      obtain_dep ⟨W, hW, hw⟩ := ra_iter_equation_l K hx
+      haveₛ⟨W, hW, hw⟩ := ra_iter_equation_l K hx
       exact ⟨e, he, X, hx, (hW t).mpr (Or.inl ((hw t).mpr (Or.inl ht)))⟩
     · exact ht
   have mono {n m X Y : M.Domain} (hnm : M.MemberSubset n m)
       (hx : Ra_iter_d A U n X) (hy : Ra_iter_d A U m Y) : M.MemberSubset X Y := by
-    obtain_dep ⟨D, hd, hD⟩ := ra_iter_equation_l K hx
-    obtain_dep ⟨E, he, hE⟩ := ra_iter_equation_l K hy
+    haveₛ⟨D, hd, hD⟩ := ra_iter_equation_l K hx
+    haveₛ⟨E, he, hE⟩ := ra_iter_equation_l K hy
     exact ra_step_mono_l (fun t ht => (hE t).mpr (((hD t).mp ht).imp_right
       (fun ⟨b, hb, V, hv, ht⟩ => ⟨b, hnm b hb, V, hv, ht⟩))) hd he
   have merge {n m X Y : M.Domain} (hn : M.mem n ω) (hm : M.mem m ω)
@@ -214,24 +215,24 @@ theoremₛ ra_closure_spec_l (K : M.Models KPi) .. (hc) :
     · exact ⟨n, hn, X, hx, fun _ ht => ht, mono (on.transitive m hmn) hy hx⟩
   have advance {i X : M.Domain} (hi : M.mem i ω) (hx : Ra_iter_d A U i X) :
       ∃ s S V, M.mem s ω ∧ Ra_iter_d A U s S ∧ Ra_step_d A V S ∧ M.MemberSubset X V := by
-    obtain_dep ⟨s, hs, hsω⟩ := hw.1.2 i hi
+    haveₛ⟨s, hs, hsω⟩ := hw.1.2 i hi
     obtainₛ S from ra_iter_exists_l K A U s
-    obtain_dep ⟨V, hv, hV⟩ := ra_iter_equation_l K hS
+    haveₛ⟨V, hv, hV⟩ := ra_iter_equation_l K hS
     exact ⟨s, S, V, hsω, hS, hv, fun t ht => (hV t).mpr (Or.inr ⟨i, hs.predecessor_mem, X, hx, ht⟩)⟩
   have closed : Ra_closed_d A H := by
     constructor
     · intro k a b c ha hb hc t ht
-      obtain_dep ⟨i, hi, X, hx, ha⟩ := part a ha
-      obtain_dep ⟨j, hj, Y, hy, hb⟩ := part b hb
-      obtain_dep ⟨l, hl, Z, hz, hc⟩ := part c hc
-      obtain_dep ⟨n, hn, D, hd, hXD, hYD⟩ := merge hi hj hx hy
-      obtain_dep ⟨m, hm, W, hW, hDW, hZW⟩ := merge hn hl hd hz
-      obtain_dep ⟨s, S, V, hsω, hS, hV, hWV⟩ := advance hm hW
+      haveₛ⟨i, hi, X, hx, ha⟩ := part a ha
+      haveₛ⟨j, hj, Y, hy, hb⟩ := part b hb
+      haveₛ⟨l, hl, Z, hz, hc⟩ := part c hc
+      haveₛ⟨n, hn, D, hd, hXD, hYD⟩ := merge hi hj hx hy
+      haveₛ⟨m, hm, W, hW, hDW, hZW⟩ := merge hn hl hd hz
+      haveₛ⟨s, S, V, hsω, hS, hV, hWV⟩ := advance hm hW
       exact (hh t).mpr (Or.inr ⟨s, hsω, S, hS, (hV t).mpr (Or.inr (Or.inl
         ⟨k, a, b, c, hWV a (hDW a (hXD a ha)), hWV b (hDW b (hYD b hb)), hWV c (hZW c hc), ht⟩))⟩)
     · intro x hx y hy
-      obtain_dep ⟨i, hi, X, hX, hx⟩ := part x hx
-      obtain_dep ⟨s, S, V, hsω, hS, hV, hXV⟩ := advance hi hX
+      haveₛ⟨i, hi, X, hX, hx⟩ := part x hx
+      haveₛ⟨s, S, V, hsω, hS, hV, hXV⟩ := advance hi hX
       exact (hh y).mpr (Or.inr ⟨s, hsω, S, hS, (hV y).mpr (Or.inr (Or.inr ⟨x, hXV x hx, hy⟩))⟩)
   have e : C = H := h.1.eq_of_same_members C H (fun t => (hs t).trans
     ⟨fun ht => ht.elim id (fun ht => ht.elim (fun ⟨k, a, b, c, ha, hb, hc, ht⟩ =>

@@ -28,7 +28,7 @@ theoremₛ Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph 
     (hw : M.mem ω V) (hA : M.mem A V) (hk : M.mem k V) :
     Td_pending_query_d I ω A e m q V W k pp ∧
       Tg_bound_query_d I ω e n m V W pb ∧ Tg_height_query_d I ω n m V W ph := by
-  obtain_dep ⟨U,D,basis,small,pending,bound,height⟩ := base
+  haveₛ⟨U,D,basis,small,pending,bound,height⟩ := base
   have sub : M.MemberSubset U V := by
     intro x hx
     rcases (basis x).mp hx with rfl | rfl | rfl | rfl
@@ -60,10 +60,10 @@ theoremₛ Td_reply_base_d.rank_l (hZF) {ω A e k q n m pp pb ph β Z}
     (limit : M.IsLimitOrdinal β) (hwZ : M.mem ω Z) (hA : M.mem A Z) (hk : M.mem k Z)
     (hm) : M.mem pp Z ∧ M.mem pb Z ∧ M.mem ph Z := by
   let J := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨U,D,basis,pool,pending,bound,height⟩ := base
-  obtain_dep ⟨B,hB,pair⟩ := fillₛ sc_v_pair_l .. limit rank ω A hwZ hA
-  obtain_dep ⟨C,hC,pair'⟩ := fillₛ sc_v_pair_l via [rank, hk, hk]
-  obtain_dep ⟨W,hW,bw,cw⟩ := v_joint_bound_l J rank hB hC
+  haveₛ⟨U,D,basis,pool,pending,bound,height⟩ := base
+  haveₛ⟨B,hB,pair⟩ := sc_v_pair_l .. limit rank ω A hwZ hA
+  haveₛ⟨C,hC,pair'⟩ := sc_v_pair_l via [rank, hk, hk]
+  haveₛ⟨W,hW,bw,cw⟩ := v_joint_bound_l J rank hB hC
   have hU : M.mem U Z := v_subset_mem_l J rank hW (fun x hx => by
     rcases (basis x).mp hx with rfl | rfl | rfl | rfl
     exact bw _ ((pair _).mpr (Or.inl rfl))

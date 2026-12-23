@@ -75,7 +75,7 @@ theoremₛ ob_trans_l (hZF) {A B x : M.Domain} (hA : Ob_d B A) (hx : Ob_d A x) :
         ⟨fun h => ob_eval_unique_l I hZF h hq, fun he => he.symm ▸ hq⟩)
 
 theoremₛ ob_of_od_l (hZF A) {x} (hx : Od_d x) : Ob_d A x := by
-  obtain_dep ⟨n, φ, ρ, hρ, hx⟩ := (od_iff_external_l hZF).mp hx
+  haveₛ⟨n, φ, ρ, hρ, hx⟩ := (od_iff_external_l hZF).mp hx
   let ψ : BinarySchema n := {
     code := closedₛ pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) .newest }
   refine ob_source_l hZF ψ ρ hρ (fun y => ?_)
@@ -87,7 +87,7 @@ theoremₛ ob_ordinal_parameter_l (hZF) {A x} (hA : M.IsOrdinal A) :
     Ob_d A x ↔ Od_d x := by
   refine ⟨?_, ob_of_od_l hZF A⟩
   intro hx
-  obtain_dep ⟨n, φ, ρ, hρ, hdef⟩ := (ob_iff_external_l hZF).mp hx
+  haveₛ⟨n, φ, ρ, hρ, hdef⟩ := (ob_iff_external_l hZF).mp hx
   let ψ : UnarySchema (n+1) := ⟨φ.code⟩
   balance [od_of_unique_l hZF ψ, ρ.push, Fin.cases]
 

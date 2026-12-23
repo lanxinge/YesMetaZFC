@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由最小原像给有界函数像定序
 
@@ -72,9 +73,9 @@ theoremₛ rw_fiber_min_exists_l (K) .. (φ ρ)
   have sat i : ψ.toUnarySchema.denote (ρ.push x) i ↔ φ.toBinarySchema.denote ρ i x := by
     simp only [schema_read, ψ, binary_pred_sat_l]; rfl
   obtainₛ E, read := ⟪i ∈ D | sat(i)⟫ via₀ K
-  obtain_dep ⟨i, hi, hm⟩ := wo.least E (fun j hj => ((read j).mp hj).1)
+  haveₛ⟨i, hi, hm⟩ := wo.least E (fun j hj => ((read j).mp hj).1)
     (hx.imp fun j hj => (read j).mpr hj)
-  obtain_dep ⟨hiD, hix⟩ := (read i).mp hi
+  haveₛ⟨hiD, hix⟩ := (read i).mp hi
   refine ⟨i, hiD, hix, fun j hj hji hjx => ?_⟩
   rcases hm j ((read j).mpr ⟨hj, hjx⟩) with e | hij
   · have eq := K.1.eq_of_same_members i j e
@@ -98,7 +99,7 @@ theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
   let f := φ.toBinarySchema.denote ρ
   have least {E : M.Domain} (sub : M.MemberSubset E D) (ne : ∃ i, M.mem i E) :
       Po_min_d (fun i j => Rd_entry_d i j R) E := by
-    obtain_dep ⟨i, hi, h⟩ := wo.least E sub ne
+    haveₛ⟨i, hi, h⟩ := wo.least E sub ne
     exact ⟨i, hi, fun j hj => (h j hj).imp_left (K.1.eq_of_same_members i j)⟩
   have irr i (hi : M.mem i D) : ¬ Rd_entry_d i i R := wo.linear.2.1.1 i hi
   have tr {i j k} (hi : M.mem i D) (hj : M.mem j D) (hk : M.mem k D) :
@@ -110,11 +111,11 @@ theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
     rw_fiber_min_exists_l K φ ρ wo ((image x).mp hx)
   apply hS.wellorder_l K
   · intro x _ h
-    obtain_dep ⟨i, hi, j, _, hix, hjx, hij⟩ := h
+    haveₛ⟨i, hi, j, _, hix, hjx, hij⟩ := h
     exact irr i hi (rw_fiber_min_unique_l K wo hix hjx ▸ hij)
   · intro x _ y _ z _ h g
-    obtain_dep ⟨i, hi, j, hj, hix, hjy, hij⟩ := h
-    obtain_dep ⟨k, _, l, hl, hky, hlz, hkl⟩ := g
+    haveₛ⟨i, hi, j, hj, hix, hjy, hij⟩ := h
+    haveₛ⟨k, _, l, hl, hky, hlz, hkl⟩ := g
     have e := rw_fiber_min_unique_l K wo hjy hky
     subst k
     exact ⟨i, hi, l, hl, hix, hlz, by balance [tr]⟩
@@ -135,10 +136,10 @@ theoremₛ rw_fiber_order_l (K) .. (φ ρ) {D R Y S}
     obtainₛ E, read := ⟪i ∈ D | sat(i)⟫ via₀ K
     have neE : ∃ i, M.mem i E := by
       obtainₛ x from ne
-      obtain_dep ⟨i, hi, hix⟩ := (image x).mp (sub x hx)
+      haveₛ⟨i, hi, hix⟩ := (image x).mp (sub x hx)
       exact ⟨i, (read i).mpr ⟨hi, x, hx, hix⟩⟩
-    obtain_dep ⟨i, hi, hm⟩ := least (fun j hj => ((read j).mp hj).1) neE
-    obtain_dep ⟨hiD, x, hx, hix⟩ := (read i).mp hi
+    haveₛ⟨i, hi, hm⟩ := least (fun j hj => ((read j).mp hj).1) neE
+    haveₛ⟨hiD, x, hx, hix⟩ := (read i).mp hi
     have hix' : Rw_fiber_min_d f D R i x := by
       refine ⟨hiD, hix, fun j hj hji hjx => ?_⟩
       exact (hm j ((read j).mpr ⟨hj, x, hx, hjx⟩)).elim

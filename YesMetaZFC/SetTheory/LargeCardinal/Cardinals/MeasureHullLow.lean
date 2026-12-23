@@ -82,7 +82,7 @@ theoremₛ mh_eval_low_l {ω χ c d H R X S κ U A α Y J C}
   intro y
   constructor
   · rintro ⟨hyY, hyA⟩
-    obtain_dep ⟨f, hfx, hf, hfy⟩ := (eval y).mp hyY
+    haveₛ⟨f, hfx, hf, hfy⟩ := (eval y).mp hyY
     let L := smdl_structure_l I (R := R) model.1.2.1
     let N := smdl_structure_l I (R := S) sub.target.2.1
     let ρ : Env L 1 := ⟨fun _ => ⟨A, sub.subset A hA⟩, fun _ => ⟨A, sub.subset A hA⟩⟩
@@ -93,7 +93,7 @@ theoremₛ mh_eval_low_l {ω χ c d H R X S κ U A α Y J C}
       transferₛ via model
     obtainₛ a from selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
       ⟨⟨y, (hf.bound_l hfy).2⟩, (read ⟨y, (hf.bound_l hfy).2⟩).mpr hyA⟩
-    obtain_dep ⟨g, hgX, hg⟩ := fillₛ mh_cut_mem_l via [a.property, (read ⟨a.val, sub.subset a.val a.property⟩).mp ha]
+    haveₛ⟨g, hgX, hg⟩ := mh_cut_mem_l via [a.property, (read ⟨a.val, sub.subset a.val a.property⟩).mp ha]
     chaseₛ [table, ((family g).mpr ⟨hgX, hg.1⟩)] at g as ⟨b, hbA, hgb⟩
     chaseₛ [hg, hg.2] as hyb : y = b
     haveₛ hbX := mh_value_mem_l via [hZF, hg.1, values g b hgb]

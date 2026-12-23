@@ -42,14 +42,14 @@ theoremₛ ft_le_native_l (a b : (𝒩).Domain) : Ft_le_d (M := 𝒩) a b ↔ Ft
   · rintro ⟨X,Y,ux,uy,sub,all⟩
     refine_pack ⟨X.val,Y.val,(rt_union_l trans nn X a).mp ux,(rt_union_l trans nn Y b).mp uy,
       (rt_member_subset_l trans nn Y X).mp sub,fun z hz => ?_⟩
-    obtain_dep ⟨t,ht,trace⟩ := all ⟨z,trans a.val a.property z hz⟩ hz
+    haveₛ⟨t,ht,trace⟩ := all ⟨z,trans a.val a.property z hz⟩ hz
     exact ⟨t.val,ht,(cap Y _ t).mp trace⟩
   · rintro ⟨X,Y,ux,uy,sub,all⟩
     have hx := unionMem a ux
     have hy := unionMem b uy
     refine_pack ⟨⟨X,hx⟩,⟨Y,hy⟩,(rt_union_l trans nn _ a).mpr ux,(rt_union_l trans nn _ b).mpr uy,
       (rt_member_subset_l trans nn _ _).mpr sub,fun z hz => ?_⟩
-    obtain_dep ⟨t,ht,trace⟩ := all z.val hz
+    haveₛ⟨t,ht,trace⟩ := all z.val hz
     exact ⟨⟨t,trans b.val b.property t ht⟩,ht,(cap _ z _).mpr trace⟩
 
 variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)

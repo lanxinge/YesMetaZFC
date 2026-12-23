@@ -34,7 +34,7 @@ include hs tr hx witness
 theoremₛ Rnm_witnesses_d.search_l {m} (cl : Rd_closed_d X)
     (read : Rnm_tagged_d m X G B) : Rnm_search_d X H G := by
   intro d φ η inside
-  obtain_dep ⟨u,ux⟩ := hs.1.2.1
+  haveₛ⟨u,ux⟩ := hs.1.2.1
   let ξ : Env N₀ d := ⟨fun j => ⟨η.bound j,hx _ (inside j)⟩,fun _ => ⟨u,ux⟩⟩
   let tag : Formula 1 (d+4) := .conj (num0_m m (.bound 1)) (kpair0_m .newest (.bound 1) (.bound 2))
   let δ : Formula 1 (d+4) := tag.conj φ.code.erase.weaken.weaken
@@ -66,7 +66,7 @@ theoremₛ Rnm_witnesses_d.search_l {m} (cl : Rd_closed_d X)
       have ⟨zb,tag,ok⟩ := (row w t z).mp h
       exact ⟨_,w.property,(read _ w.property _ z.property ⟨_,t.property,tag⟩).mp zb,ok⟩
     · rintro ⟨w,wx,wg,ok⟩
-      obtain_dep ⟨z,zx,t,tx,num,code⟩ := cl.tag_l k m wx
+      haveₛ⟨z,zx,t,tx,num,code⟩ := cl.tag_l k m wx
       exact ⟨⟨w,wx⟩,⟨t,tx⟩,⟨z,zx⟩,(row ..).mpr
         ⟨(read w wx z zx ⟨t,tx,num,code⟩).mpr wg,⟨num,code⟩,ok⟩⟩
   rintro ⟨x,xx,h⟩
@@ -114,8 +114,7 @@ theoremₛ Rnm_search_d.edge_l (l : M.Models KP) (seek : Rnm_search_d X H G) (ih
     delta0 := deltaₛ kpair0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => i,fun _ => X⟩
   have read z q : φ.denote η z q ↔ KPair_d M q i z := readₛ kpair0_sat_l l.1 ..
-  obtain_dep ⟨z,zh,q,_,qg,h⟩ :=
-    seek φ η (fun _ => ih) ⟨y,yx,w,wx,wg,(read ..).mpr pair⟩
+  haveₛ⟨z,zh,q,_,qg,h⟩ := seek φ η (fun _ => ih) ⟨y,yx,w,wx,wg,(read ..).mpr pair⟩
   exact ⟨z,zh,q,(read ..).mp h,qg⟩
 
 omit hs tr hx witness in
@@ -126,8 +125,7 @@ theoremₛ Rnm_search_d.triple_l (l : M.Models KP) (seek ih) (jh : M.mem j H) (y
     delta0 := deltaₛ rd_triple0_delta_l .. }
   let η := envₛ[i, j]
   have read z q : φ.denote η z q ↔ Rd_triple_d q i j z := readₛ rd_triple0_sat_l l.1 ..
-  obtain_dep ⟨z,zh,q,_,qg,h⟩ :=
-    seek φ η (by rowₛ) ⟨y,yx,w,wx,wg,(read ..).mpr tag⟩
+  haveₛ⟨z,zh,q,_,qg,h⟩ := seek φ η (by rowₛ) ⟨y,yx,w,wx,wg,(read ..).mpr tag⟩
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

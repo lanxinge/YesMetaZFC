@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestSubroutine
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestLow
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestCoordinates
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 严格低级的整张操作图与求值图
 
@@ -32,16 +33,16 @@ include hw lev oa lx sub amen well hs d lim ht
 /-- 用一次二元测试判定图关系。取被截集合的传递包围，排除非序对。 -/
 theoremₛ Ra_degree_d.graph_l (mn : M.mem m n) (h : Ra_grade_d k ω P X O m S T)
     (fn : M.IsSetFunctionFromTo I F X X) (prog : Ra_program_d k X S F) : Ra_closed_d F L := by
-  obtain_dep ⟨p,px,run⟩ := prog
+  haveₛ⟨p,px,run⟩ := prog
   have base := ja_base_l K oa lx hs.1.2.1
   have cl := (ja_value_closed_l K lim.1 lev).1
-  obtain_dep ⟨v,vx,var⟩ := base.var_l k
+  haveₛ⟨v,vx,var⟩ := base.var_l k
   let φ := Formula.extensionalEq (.bound 0 : Term 2) (.bound 1)
-  obtain_dep ⟨t,tx,read⟩ := h.binary_l Z hw oa lx amen well hs px vx (φ := φ)
+  haveₛ⟨t,tx,read⟩ := h.binary_l Z hw oa lx amen well hs px vx (φ := φ)
     (.atom ..) (by simp [φ])
   refine ⟨cl,?_⟩
   intro a al W cut
-  obtain_dep ⟨U,ul,tr,au⟩ := ja_transitive_enclosure_l Z lev al
+  haveₛ⟨U,ul,tr,au⟩ := ja_transitive_enclosure_l Z lev al
   obtainₛ Q,sq := ⟪U ×ₖ U⟫
   obtainₛ D,table := ⟪w ∈ Q | Ra_pos_d(X,T,t,w)⟫
   have dl := d.product_l Z hw lev oa lx sub amen well hs lim ht ul ul sq mn h
@@ -49,7 +50,7 @@ theoremₛ Ra_degree_d.graph_l (mn : M.mem m n) (h : Ra_grade_d k ω P X O m S T
   have ux := ja_value_trans_l K lx U (sub U ul)
   have pair {i j w} (iu : M.mem i U) (ju : M.mem j U) (ij : KPair_d M w i j) :
       M.mem w D ↔ M.mem w F := by
-    obtain_dep ⟨y,_,iy⟩ := fn.2.2 i (ux i iu)
+    haveₛ⟨y,_,iy⟩ := fn.2.2 i (ux i iu)
     have hit : Ra_pos_d X T t w ↔ y = j := (read ij (run i y iy) (var (ux j ju))).trans
       (Formula.satisfies_extensionalEq_iff_eq Z.1 _ _ _)
     rw [table,and_iff_right ((sq w).mpr ⟨i,iu,j,ju,ij⟩),hit]
@@ -60,13 +61,13 @@ theoremₛ Ra_degree_d.graph_l (mn : M.mem m n) (h : Ra_grade_d k ω P X O m S T
   have eq w (wa : M.mem w a) : M.mem w F ↔ M.mem w D := by
     constructor
     · intro wf
-      obtain_dep ⟨i,j,ij⟩ := fn.1.1 w wf
+      haveₛ⟨i,j,ij⟩ := fn.1.1 w wf
       obtain ⟨iu,ju⟩ := ij.mem_l M tr (tr a au w wa)
       exact (pair iu ju ij).mpr wf
     · intro wd
-      obtain_dep ⟨i,iu,j,ju,ij⟩ := (sq w).mp ((table w).mp wd).1
+      haveₛ⟨i,iu,j,ju,ij⟩ := (sq w).mp ((table w).mp wd).1
       balance [pair]
-  obtain_dep ⟨E,el,diff⟩ := cl.exists_l k .diff al dl al
+  haveₛ⟨E,el,diff⟩ := cl.exists_l k .diff al dl al
   refine cl .diff a E a al el al W (fun w => ?_)
   refine (ra_cut_iff_l.mp cut w).trans (and_congr_right fun wa => (eq w wa).trans ?_)
   exact ⟨fun wd we => ((diff w).mp we).2 wd,fun ne => Classical.byContradiction fun no =>

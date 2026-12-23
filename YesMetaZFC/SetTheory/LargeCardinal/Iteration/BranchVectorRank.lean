@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.RelationChain
 import YesMetaZFC.SetTheory.Card.Omega
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共尾枝函数的逐点下降秩 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -52,7 +53,7 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
   have above i (hi : M.mem i ω) : ∃ j a, Rd_entry_d j a f ∧ M.mem i a := by
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨l,hl,hlo⟩ := hw.1.2 i hi
+    haveₛ⟨l,hl,hlo⟩ := hw.1.2 i hi
     have small j a (ja : Rd_entry_d j a f) : M.mem a l := by
       rcases tree.ordinal.wellOrder.linear.compare a (by chaseₛ) i hi with eq | lt | gt
       · exact (Z.1.eq_of_same_members a i eq).symm ▸ hl.predecessor_mem
@@ -66,18 +67,18 @@ theoremₛ it_cofinal_trace_l {ω T f} (hw : M.IsOmega ω) (tree : It_order_d ω
   have include₀ i a (ia : Rd_entry_d i a f) := (read a).mpr ⟨i,a,ia,tree.refl a (by chaseₛ)⟩
   refine ⟨above,B,⟨fun x hx => ((bs x).mp hx).1,?_,?_,?_⟩,include₀⟩
   · intro x y hx hy
-    obtain_dep ⟨i,a,ia,xa⟩ := (read x).mp hx
-    obtain_dep ⟨j,b,jb,yb⟩ := (read y).mp hy
+    haveₛ⟨i,a,ia,xa⟩ := (read x).mp hx
+    haveₛ⟨j,b,jb,yb⟩ := (read y).mp hy
     rcases tree.ordinal.wellOrder.linear.compare i (by chaseₛ) j (by chaseₛ) with eq | lt | gt
     · have e := Z.1.eq_of_same_members _ _ eq
       exact tree.chain x y b (ff.1.2 j a b (e ▸ ia) jb ▸ xa) yb
     · exact tree.chain x y b (tree.trans x a b xa (chain i j a b lt ia jb).2) yb
     · exact tree.chain x y a xa (tree.trans y b a yb (chain j i b a gt jb ia).2)
   · intro x y xy hy
-    obtain_dep ⟨j,b,jb,yb⟩ := (read y).mp hy
+    haveₛ⟨j,b,jb,yb⟩ := (read y).mp hy
     balance [tree.trans]
   · intro i hi
-    obtain_dep ⟨j,a,ja,lt⟩ := above i hi
+    haveₛ⟨j,a,ja,lt⟩ := above i hi
     exact ⟨a,include₀ j a ja,.inr lt⟩
 
 /-- Neeman 2.12 的实际良基关系。所有共尾枝组成一个集合，节点保存经过指定
@@ -92,10 +93,10 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
   letₛ C := ⟪u ∈ (ω × (𝒫((B × γ as D)) as K) as L) | It_vector_d(ω, γ, B, u)⟫ using I with cs
   have carrier u : M.mem u C ↔ It_vector_d ω γ B u := by
     refine (cs u).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
-    obtain_dep ⟨i,f,D',p,hi,fn,vs⟩ := h
+    haveₛ⟨i,f,D',p,hi,fn,vs⟩ := h
     refine (hL u).mpr ⟨i,hi,f,(hK f).mpr ?_,p⟩
     intro z hz
-    obtain_dep ⟨a,ha,b,hb,p⟩ := fn.1 z hz
+    haveₛ⟨a,ha,b,hb,p⟩ := fn.1 z hz
     exact (hD z).mpr ⟨a,((vs a).mp ha).1,b,hb,p⟩
   letₛ R := ⟪u, v ∈ C | It_vector_lt_d(T, B, u, v)⟫ using I with rC, rel
   have wf : Wf_rel_d C R := by
@@ -109,23 +110,23 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       balance via [(carrier u).mp hu]
     · chaseₛ
     · intro i a _ ha
-      obtain_dep ⟨u,h,iu,uh⟩ := ha
-      obtain_dep ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
+      haveₛ⟨u,h,iu,uh⟩ := ha
+      haveₛ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
       chaseₛ
     have gr i a (ia : Rd_entry_d i a g) := ((gs i a).mp ia).2
     have edge i j a b (su : M.SuccessorOf j i) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) :
         M.mem a b ∧ Rd_entry_d a b T := by
-      obtain_dep ⟨u,h,iu,uh⟩ := gr i a ia
-      obtain_dep ⟨v,k,jv,vk⟩ := gr j b jb
-      obtain_dep ⟨b',k',a',h',vk',uh',lt,ab,_⟩ := ((rel v u).mp (desc i j u v su iu jv)).2.2
+      haveₛ⟨u,h,iu,uh⟩ := gr i a ia
+      haveₛ⟨v,k,jv,vk⟩ := gr j b jb
+      haveₛ⟨b',k',a',h',vk',uh',lt,ab,_⟩ := ((rel v u).mp (desc i j u v su iu jv)).2.2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M uh' uh
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk' vk
       exact ⟨lt,ab⟩
-    obtain_dep ⟨_,b,br,on⟩ := fillₛ it_cofinal_trace_l via []
+    haveₛ⟨_,b,br,on⟩ := it_cofinal_trace_l via []
     have bB := (branches b).mpr br
     -- 沿同一条真实枝取值，把原下降列变成序数中的实际下降列。
     have row {i u a h} (iu : Rd_entry_d i u f) (uh : KPair_d M u a h) : ∃ D, Fn0_d D γ h ∧ M.mem b D := by
-      obtain_dep ⟨j,k,D,uk,hj,fn,vs⟩ := (carrier u).mp (ff.bound_l iu).2
+      haveₛ⟨j,k,D,uk,hj,fn,vs⟩ := (carrier u).mp (ff.bound_l iu).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M uk uh
       have ij := (gs i j).mpr ⟨(ff.bound_l iu).1,⟨u,k,iu,uh⟩⟩
       exact ⟨D,fn,(vs b).mpr ⟨bB,on i j ij⟩⟩
@@ -133,18 +134,18 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       ∃ u a h, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, h) ∧ Rd_entry_d(b, x, h)⟫ using I with vf, vs
     · intro i hi
       chaseₛ [ff] at i as ⟨u,hu,iu⟩
-      obtain_dep ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
+      haveₛ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
       chaseₛ
     · chaseₛ
     · chaseₛ
-    obtain_dep ⟨S,ws,ss⟩ := wf_membership_l Z γ
+    haveₛ⟨S,ws,ss⟩ := wf_membership_l Z γ
     exact wf_no_desc_l Z hw ws (fn0_of_function_l (ZF.modelsKP Z) vf) (by
       intro i j x y su ix jy
-      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := ((vs i x).mp ix).2
-      obtain_dep ⟨w,a',h',jw,wh,by'⟩ := ((vs j y).mp jy).2
-      obtain_dep ⟨a₁,k,a₀,l,wk,ul,_,_,lt⟩ := ((rel w u).mp (desc i j u w su iu jw)).2.2
+      haveₛ⟨u,a,h,iu,uh,bx⟩ := ((vs i x).mp ix).2
+      haveₛ⟨w,a',h',jw,wh,by'⟩ := ((vs j y).mp jy).2
+      haveₛ⟨a₁,k,a₀,l,wk,ul,_,_,lt⟩ := ((rel w u).mp (desc i j u w su iu jw)).2.2
       chaseₛ)
-  obtain_dep ⟨θ,F,hθ,hF,onto,rank⟩ := wr_exists_l I Z wf
+  haveₛ⟨θ,F,hθ,hF,onto,rank⟩ := wr_exists_l I Z wf
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

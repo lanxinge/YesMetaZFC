@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Proper.Hereditary.Correspondence
 import YesMetaZFC.Model.SetTheory.Source.UniformFormula
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationSliceForce
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationCheckedCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationLargeSlice
 /-! # 大遗传片段在实际小泛型下的全部名称值 -/
@@ -42,12 +43,12 @@ theoremₛ co_large_slice_generic_l {ω μ σ θ H c S Q R z b}
     obtain ⟨a,aθ,rfl⟩ := (ef θ τ).mp τθ
     haveₛ aH := ZF.h_ordinal_l via [Z]
     let v : Fin 2 → M.Domain := [Q, a].get
-    obtain_dep ⟨χ,C,χθ,reg,wχ,_,cut,entry,ord⟩ := mh_regular_cover_l CM hw lim (below wσ) strong layer src
+    haveₛ⟨χ,C,χθ,reg,wχ,_,cut,entry,ord⟩ := mh_regular_cover_l CM hw lim (below wσ) strong layer src
       v (by rowₛ)
     have ax : M.mem a χ := ord 1 (lim.1.mem aθ)
-    obtain_dep ⟨t,tc,tx⟩ := hmem_name_l O CM g hw reg wχ cut (entry 0) bg e ef ev
+    haveₛ⟨t,tc,tx⟩ := hmem_name_l O CM g hw reg wχ cut (entry 0) bg e ef ev
       ⟨A,e a,tA,(image_member_l e ei ef).mpr ax,F,hF⟩
-    obtain_dep ⟨B,ν,tB,νχ,J,hJ⟩ := (cut t).mp tc
+    haveₛ⟨B,ν,tB,νχ,J,hJ⟩ := (cut t).mp tc
     exact ⟨t,(layer t).mpr ⟨B,ν,tB,lim.1.transitive χ χθ ν νχ,J,hJ⟩,tx⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -119,7 +120,7 @@ theoremₛ co_large_slice_formula_force_l {ω μ σ θ H c S}
     (v : Fin n → (smdl_structure_l I (R := S) src.1.2.1).Domain) (small : ∀ i, M.mem (v i).val σ)
     (ψ : Formula 1 n) (ψc : ψ.FreeClosed) (valid_s : Co_large_formula_d.{u} ψ) :
     ∃ s, (∀ i, Check_d _ b (v i) (s i)) ∧ Forces_d _ Q R z ψ ⟨s,fun _ => Q⟩ b := by
-  obtain_dep ⟨_,cofinal⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cofinal⟩ := cf.hasCofinalSequence
   have lim := cofinal.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
@@ -161,14 +162,14 @@ theoremₛ co_large_slice_formula_force_l {ω μ σ θ H c S}
     let ZE := preserves_zf_l O' ZN g
     let J := kp_pair_l (ZF.modelsKP ZE)
     have parts := (Formula.satisfies_conj_iff η _ _).mp premise
-    obtain_dep ⟨hw,wσ,μσ,cf,strong,layer,qH,size,ht⟩ := (co_large_slice_data_sat_l I' CN.1 η u).mp parts.1
+    haveₛ⟨hw,wσ,μσ,cf,strong,layer,qH,size,ht⟩ := (co_large_slice_data_sat_l I' CN.1 η u).mp parts.1
     have rows i := (co_large_arg_sat_l CN.1 η (a i) (c i) (u 2) (u 4) (u 8)).mp
       ((co_large_args_sat_l η r).mp parts.2 i)
-    obtain_dep ⟨d,T,model⟩ := smdl_membership_l I' ZN (X := H₀) ⟨(u 5).eval η,qH⟩
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O' ZN g bg
+    haveₛ⟨d,T,model⟩ := smdl_membership_l I' ZN (X := H₀) ⟨(u 5).eval η,qH⟩
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l O' ZN g bg
     have get := ng_value_l O' ZN g ht (qv 0)
-    obtain_dep ⟨strong',cf',layer'⟩ := co_large_slice_generic_l CN hw wσ μσ strong cf layer model qH size O' g bg e ei ef ev get
-    obtain_dep ⟨_,cof⟩ := cf'.hasCofinalSequence
+    haveₛ⟨strong',cf',layer'⟩ := co_large_slice_generic_l CN hw wσ μσ strong cf layer model qH size O' g bg e ei ef ev get
+    haveₛ⟨_,cof⟩ := cf'.hasCofinalSequence
     have lim := cof.isLimitOrdinal
     have wσ' := (image_member_l e ei ef).mpr wσ
     have wθ : E.mem (e w) (e θ₀) := (cf'.minimal (lim.hasCofinalOrdinalSequence_self ZE J)).elim
@@ -216,9 +217,9 @@ theoremₛ co_large_slice_sentence_force_l ..
     intro E CE w σ θ Y hw wθ lim cf strong layer ny ρ _
     have sat := (Structure.satisfiesSentence_iff (rt_model_l Y ny) s).mp (valid_s E CE hw wθ lim strong layer ny) ρ.free
     exact (Formula.closed_env_l s.formula s.freeClosed (funext (fun i => Fin.elim0 i))).mp sat
-  obtain_dep ⟨_,_,forced⟩ := co_large_slice_formula_force_l CM hw wσ μσ strong cf layer src O bQ bz size
+  haveₛ⟨_,_,forced⟩ := co_large_slice_formula_force_l CM hw wσ μσ strong cf layer src O bQ bz size
     Fin.elim0 (fun i => Fin.elim0 i) s.formula s.freeClosed ok
-  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
@@ -243,7 +244,7 @@ theoremₛ co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Dom
     (g : Generic_d (smdl_structure_l I (R := T) src.1.2.1) Q R z G) (bg : G b)
     (s valid_s) :
     (ext_structure_l (il_weak_names_l kp wf Q) G).SatisfiesSentence s := by
-  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)
@@ -252,7 +253,7 @@ theoremₛ co_large_slice_sentence_collapse_l {ω μ σ θ H c S N d T j : M.Dom
   have read := co_checked_force_collapse_l Z hw src dst map kp.1 kV.1 qj rj zj bj
     s.formula s.freeClosed Fin.elim0 Fin.elim0 (fun i => Fin.elim0 i)
     ⟨Fin.elim0,fun i => Fin.elim0 i,forced⟩
-  obtain_dep ⟨e,ev,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper b bg).1 bg
+  haveₛ⟨e,ev,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper b bg).1 bg
   have sat := co_checked_force_eval_l kp sep wf O g bg s.formula s.freeClosed
     Fin.elim0 read b e ev
   refine (Structure.satisfiesSentence_iff _ s).mpr fun f => ?_

@@ -20,12 +20,12 @@ include r gap ed sub run
 
 theoremₛ Dj_regular_lift_d.shifts_l (tt : Rd_entry_d θ θ h.target.g) :
     ∃ H S, Fs_layer_d k ω θ h.target.U H S := by
-  obtain_dep ⟨e,H,S,leg,sys,act⟩ := run.shift_l Z h.omega r.uncountable r.regular sub
+  haveₛ⟨e,H,S,leg,sys,act⟩ := run.shift_l Z h.omega r.uncountable r.regular sub
   have fix := (leg.base_l Z sub).2.2.2
   have move {i l f g} (sh : Ot_shift_d I θ i l f) (fg : Rd_entry_d f g H) :
       Dj_base_d k θ T V θ T V g ∧ ∀ z, M.mem z η → Rd_entry_d z z g :=
     ⟨(act sh fg).1,fun z ze => (act sh fg).2 z z (fix _ (ed z ze))⟩
-  obtain_dep ⟨D,code⟩ := h.support_l Z sys.toFs_system_d
+  haveₛ⟨D,code⟩ := h.support_l Z sys.toFs_system_d
   -- 所有移位图及其在商上的作用由背景函数空间一次界定。
   let t := h.target
   let Q := t.U
@@ -39,28 +39,28 @@ theoremₛ Dj_regular_lift_d.shifts_l (tt : Rd_entry_d θ θ h.target.g) :
   have system : Fs_system_d k ω θ t.U E D := by
     refine ⟨code.total_l Z h gap sys.toFs_system_d,fun _ _ => code.finite_l Z h sys.toFs_system_d,?_,?_⟩
     · intro i l f sh
-      obtain_dep ⟨g,fg⟩ := sys.realize sh
+      haveₛ⟨g,fg⟩ := sys.realize sh
       obtain ⟨m,low⟩ := move sh fg
-      obtain_dep ⟨b,q⟩ := (h.shift_l Z gap m low).quotient_l Z t
+      haveₛ⟨b,q⟩ := (h.shift_l Z gap m low).quotient_l Z t
       exact ⟨b,(read f b).mpr ⟨(hC f).mpr (.inl ((hG f).mpr (sh.map_l I))),
         (hC b).mpr (.inr ((hM' b).mpr (fn0_function_l k q.1))),g,fg,q⟩⟩
     · intro i l f b sh fb
-      obtain_dep ⟨g,fg,q⟩ := unpack fb
+      haveₛ⟨g,fg,q⟩ := unpack fb
       obtain ⟨m,low⟩ := move sh fg
       balance [code.action_l, sys.action]
-  obtain_dep ⟨B₀,cb,seed⟩ := sys.seeds
-  obtain_dep ⟨B₁,cc,fixed⟩ := r.fixed
-  obtain_dep ⟨B₂,cd,both⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb cc
-  obtain_dep ⟨_,ou,lu⟩ := h.lift.level
+  haveₛ⟨B₀,cb,seed⟩ := sys.seeds
+  haveₛ⟨B₁,cc,fixed⟩ := r.fixed
+  haveₛ⟨B₂,cd,both⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb cc
+  haveₛ⟨_,ou,lu⟩ := h.lift.level
   refine ⟨E,D,system,t.iso.transitive,?_,by chaseₛ [t.map.inject.1] ,?_,B₂,cd,?_⟩
   · intro x y z xu yu pair
     exact (ja_value_closed_l K ou lu).1 .opair x y x xu yu xu z (rd_opair_value_l Z.1 pair)
   · intro i l f b sh fb φ hd hc
-    obtain_dep ⟨g,fg,q⟩ := unpack fb
+    haveₛ⟨g,fg,q⟩ := unpack fb
     obtain ⟨m,low⟩ := move sh fg
     exact (h.shift_l Z gap m low).delta_l Z t q hd hc
   · intro i l f b sh fb x y xe ye xy
-    obtain_dep ⟨g,fg,q⟩ := unpack fb
+    haveₛ⟨g,fg,q⟩ := unpack fb
     obtain ⟨m,low⟩ := move sh fg
     obtain ⟨x₀,x₁⟩ := (both x).mp xe
     obtain ⟨y₀,y₁⟩ := (both y).mp ye

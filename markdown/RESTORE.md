@@ -6,7 +6,7 @@
 
 ## 工具链
 
-工具链由根目录 [lean-toolchain](../lean-toolchain) 固定为 `leanprover/lean4:v4.36.0`。
+工具链由根目录 [lean-toolchain](../lean-toolchain) 固定为 `leanprover/lean4:v4.37.1`。
 项目无外部 Lake 包依赖；全源检查和缓存脚本需要 Python 3.11 或以上，无额外 Python 包依赖。
 
 使用 elan 时，在项目根目录运行命令，由它选择项目工具链。手动安装时，将相同版本、
@@ -48,9 +48,34 @@ Bash 中可用 `LEAN_NUM_THREADS=24 lake --wfail build` 指定本次构建的并
 lake --dir=temp --wfail build +HerbrandCollection.GapDiagram
 ```
 
-### Lean 4.36.0 迁移验证
+### 导入复用
 
-在 Windows x86-64 上，主包的 4001 个模块全部通过 `lake --wfail build`，其中 1303 个位于根入口导入图之外，包括 679 个 Pmax 模块。`HerbrandCollection` 的 4 个模块也用同一工具链构建通过。原 ZF 证明检查器的可靠性和完备性仍通过既有公理依赖断言。[公理依赖断言](../YesMetaZFC/Model/Zermelo/CheckedLift.lean#L143)
+普通 `lake build` 使用 `precompileLibrary`。检索层 `ProofSearch` 包含
+`Tactic.Core` 和 `Tactic.Chase` 及其传递依赖。库内模块按普通方式编译，
+下游通过一个共享库加载原生代码。修改这两个入口的导入后，运行
+`python scripts/lean_cache.py refresh-libs` 同步 [Lake 配置](../lakefile.toml)。
+
+同时修改一组证明时，可以选用批量前端。两条命令分别构建指定范围和整个主包。
+
+```text
+python scripts/lean_cache.py build --reuse --scope YesMetaZFC.SetTheory.Pmax.Iteration
+python scripts/lean_cache.py build --reuse
+```
+
+`--scope` 匹配完整模块名及其子模块，依赖仍由 Lake 构建。单独使用 `--scope`
+可运行普通编译。批量模式先用同一工具链构建 [LeanBatch](../tools/LeanBatch/)，
+只在当次构建内复用导入，仍由 Lake 决定模块是否过期并写入构建记录。
+相同文件头可复用导入环境，不同文件头从共同的有序前缀继续导入，各自完成环境初始化。
+进程退出后释放这些状态，不在磁盘保存环境快照。配置不兼容、导入顺序不符或产生诊断时，
+由原版 Lean 重新编译该文件。实现边界见[工程说明](ENGINEERING.md#导入复用的边界)。
+
+### 宿主公理依赖
+
+Lean 4.37.1 的[良基递归实现](https://github.com/leanprover/lean4/blob/v4.37.1/src/Init/WF.lean#L95-L130)
+使用 `Classical.choice` 取得递归图的唯一值。
+[原 ZF 证明检查器](../YesMetaZFC/Model/Zermelo/CheckedLift.lean)保留完整的宿主公理输出，
+并逐项限制直接引用 `Classical.choice` 的声明为 `WellFounded.fixF` 和
+`WellFounded.FixGraph.nonempty`。原 ZF 公理证书仍排除选择公理。
 
 ## 缓存与接口导航
 

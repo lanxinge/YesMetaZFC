@@ -14,8 +14,8 @@ variable {M : Structure.{u}}
 theoremₛ dj_const_class_unique_l (Z : M.Models ZF) {D X U G p C x B E}
     (hU : Base_d D U) (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C) (hx : M.mem x X)
     (hb : Dj_const_class_d D p x B) (he : Dj_const_class_d D p x E) : B = E := by
-  obtain_dep ⟨f, hf, fv⟩ := hb
-  obtain_dep ⟨g, hg, gv⟩ := he
+  haveₛ⟨f, hf, fv⟩ := hb
+  haveₛ⟨g, hg, gv⟩ := he
   exact (fillₛ rp_kernel_l .. Z.1 hU h hf hg).mpr
     ⟨D, hU.top, fun i hi => ⟨x, hx, fv i hi, gv i hi⟩⟩
 
@@ -34,11 +34,11 @@ theoremₛ dj_const_graph_l (Z) ..
     balance [h.projection.output_mem_of_pairMember] via [hx]
   refine ⟨j, ⟨hj, ?_⟩, spec⟩
   intro x y B hx hy
-  obtain_dep ⟨hx, f, hf, fv⟩ := (spec x B).mp hx
-  obtain_dep ⟨hy, g, hg, gv⟩ := (spec y B).mp hy
-  obtain_dep ⟨A, hA, same⟩ := (rp_kernel_l (kp_pair_l k) Z.1 hU.base h hf hg).mp rfl
+  haveₛ⟨hx, f, hf, fv⟩ := (spec x B).mp hx
+  haveₛ⟨hy, g, hg, gv⟩ := (spec y B).mp hy
+  haveₛ⟨A, hA, same⟩ := (rp_kernel_l (kp_pair_l k) Z.1 hU.base h hf hg).mp rfl
   obtainₛ i from hU.proper A hA
-  obtain_dep ⟨v, hv, hif, hig⟩ := same i hi
+  haveₛ⟨v, hv, hif, hig⟩ := same i hi
   have hiD := hU.base.bounds A hA i hi
   have fnf := h.functions f (by chaseₛ [h.projection])
   have fng := h.functions g (by chaseₛ [h.projection])

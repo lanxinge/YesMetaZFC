@@ -22,11 +22,11 @@ variable (h : Dj_host_d κ Λ)
 include Z h
 
 theoremₛ trans_l : M.TransitiveSet Λ := by
-  obtain_dep ⟨_, _, _, lx⟩ := h.2
+  haveₛ⟨_, _, _, lx⟩ := h.2
   exact ja_value_trans_l K lx
 
 theoremₛ closed_l : Rd_closed_d Λ := by
-  obtain_dep ⟨_, _, oa, lx⟩ := h.2
+  haveₛ⟨_, _, oa, lx⟩ := h.2
   exact (ja_value_closed_l K oa lx).1
 
 theoremₛ product_l (ax : M.mem A Λ) (bx : M.mem B Λ) (prod : M.IsCartesianProduct I P A B) :
@@ -42,7 +42,7 @@ theoremₛ cut_l (ax bx) (cut : Ra_cut_d A B X) : M.mem X Λ :=
 theoremₛ order_l {a} (dx : M.mem D Λ) (vx : M.mem V Λ) (oa : M.IsOrdinal a)
     (ld : Ja_value_d V a D) :
     ∃ b P, M.IsOrdinal b ∧ Ra_order_value_d V b D P ∧ M.mem P Λ := by
-  obtain_dep ⟨b,P,ob,order⟩ := ja_order_rep_l Z oa ld
+  haveₛ⟨b,P,ob,order⟩ := ja_order_rep_l Z oa ld
   exact ⟨b,P,ob,order,order.mem_l K (h.closed_l Z) (h.trans_l Z) vx dx ob⟩
 
 theoremₛ relation_l (dx) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
@@ -50,9 +50,9 @@ theoremₛ relation_l (dx) {n} (φ : Delta0BinarySchema n) (ρ : Env M n)
     ∃ R, M.mem R Λ ∧ Rw_rel_d (φ.denote ρ) D R := by
   have tr := h.trans_l Z
   have cl := h.closed_l Z
-  obtain_dep ⟨_,_,_,lev⟩ := h.2
-  obtain_dep ⟨R,rel⟩ := rw_rel_exists_l k φ ρ D
-  obtain_dep ⟨T,tl,_,rt⟩ := rw_rel_enclosed_l k cl tr φ ρ
+  haveₛ⟨_,_,_,lev⟩ := h.2
+  haveₛ⟨R,rel⟩ := rw_rel_exists_l k φ ρ D
+  haveₛ⟨T,tl,_,rt⟩ := rw_rel_enclosed_l k cl tr φ ρ
     (fun i => ja_transitive_enclosure_l Z lev (par i)) (ja_transitive_enclosure_l Z lev dx) rel
   exact ⟨R,tr T tl R rt,rel⟩
 

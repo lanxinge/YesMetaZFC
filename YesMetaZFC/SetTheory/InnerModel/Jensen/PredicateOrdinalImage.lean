@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHighOrder
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInternalSuccessor
 import YesMetaZFC.SetTheory.Ord.SubsetRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 小域像的序型在源层中
 
@@ -31,32 +32,32 @@ theoremₛ rt_collect_l (tr : M.TransitiveSet X) (ne : Nonempty {x // M.mem x X}
     rw [BinarySchema.denote_iff,BinarySchema.denote_iff]
     apply (rt_model_delta_l tr ne φ.delta0 ((η.push x).push y)).trans
     exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
-  obtain_dep ⟨T,collect⟩ := KP.collection_exists_d kp φ η d (by
+  haveₛ⟨T,collect⟩ := KP.collection_exists_d kp φ η d (by
     intro x xd
-    obtain_dep ⟨y,yx,h⟩ := total x.val xd
+    haveₛ⟨y,yx,h⟩ := total x.val xd
     exact ⟨⟨y,yx⟩,(sat x ⟨y,yx⟩).mpr h⟩)
   refine ⟨T.val,T.property,fun x xd => ?_⟩
   let v : N.Domain := ⟨x,tr D dx x xd⟩
-  obtain_dep ⟨y,yt,h⟩ := collect v xd
+  haveₛ⟨y,yt,h⟩ := collect v xd
   exact ⟨y.val,yt,(sat v y).mp h⟩
 
 /-- 初段本身不要求在本层有幂集。 -/
 theoremₛ ja_subset_rank_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
     (collect : Ra_collect_d X D) (dx : M.mem D X) (og : M.IsOrdinal γ) (sub : M.MemberSubset D γ) :
     ∃ δ r, M.mem δ X ∧ M.mem r X ∧ Or_subset_rank_d I D δ r := by
-  obtain_dep ⟨δ,r,rank⟩ := or_subset_rank_l I Z og sub
+  haveₛ⟨δ,r,rank⟩ := or_subset_rank_l I Z og sub
   have bij := rank.2.1
-  obtain_dep ⟨R,rx,mem⟩ := (ja_value_closed_l K oa lx).1.exists_l k .mem dx dx dx
+  haveₛ⟨R,rx,mem⟩ := (ja_value_closed_l K oa lx).1.exists_l k .mem dx dx dx
   have graph : Wc_graph_d D R r := by
     refine ⟨bij.1.1.1.1,fun x i xi => ?_⟩
     chaseₛ as xd : M.mem x D
     refine ⟨xd,fun y yd _ => (bij.1.1.2.1 y).mp yd,fun j => (rank.2.2 x i xi j).trans ?_⟩
     constructor
     · rintro ⟨y,yd,yx,yj⟩
-      obtain_dep ⟨p,py⟩ := I.total y x
+      haveₛ⟨p,py⟩ := I.total y x
       exact ⟨y,yd,⟨p,py,(mem p).mpr ⟨y,x,yd,xd,yx,py⟩⟩,yj⟩
     · rintro ⟨y,yd,⟨p,py,pr⟩,yj⟩
-      obtain_dep ⟨_,_,_,_,lt,tag⟩ := (mem p).mp pr
+      haveₛ⟨_,_,_,_,lt,tag⟩ := (mem p).mp pr
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M py tag
       balance via []
   have fn := fn0_of_function_l k bij.1.1

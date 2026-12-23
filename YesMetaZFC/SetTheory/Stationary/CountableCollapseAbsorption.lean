@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CountableStageCollapse
 import YesMetaZFC.Model.Forcing.Collapse.AbsorptionProduct
 import YesMetaZFC.Model.Forcing.Collapse.ProductFixedTail
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 将真实低塔扩张吸收到原前缀之上的坍缩 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -24,7 +25,7 @@ private theoremₛ ct_pair_set_l (z : M.Models ZF) (zE : E.Models ZF)
   · rintro ⟨p,hp,q,hq,pair⟩
     obtain ⟨p,gp,rfl⟩ := (hit p).mp hp
     obtain ⟨q,qB,rfl⟩ := (ef B q).mp (kB q hq)
-    obtain_dep ⟨c,pc⟩ := I₀.total p q
+    haveₛ⟨c,pc⟩ := I₀.total p q
     exact ⟨c,⟨(prod.pair c).mpr ⟨p,hQ p gp,q,qB,pc⟩,p,q,pc,gp,hq⟩,
       kpair_unique_l E zE.1 (image_kpair_l e ef pc) pair⟩
   · rintro ⟨c,⟨_,p,q,pair,gp,hq⟩,rfl⟩
@@ -75,29 +76,29 @@ theoremₛ ct_absorb_prefix_l (zE : E.Models ZF)
   let A := Em_generic_d j (fun p => E.mem (e p) K)
   let L' := extension_l L zL (j B) (j T) (j B) A
   let OB' := image_cond_order_l (ZF.modelsKP Z) zL.1 j ji jf OB
-  obtain_dep ⟨P,R',pair,OP⟩ := product_order_l Z O OB
+  haveₛ⟨P,R',pair,OP⟩ := product_order_l Z O OB
   let GP := Prod_generic_d Z P j A
-  obtain_dep ⟨gP,isoP⟩ := pair.extension_l Z O OB OP top g ha j jc (fun _ _ _ _ => Iff.rfl) OB' gK
+  haveₛ⟨gP,isoP⟩ := pair.extension_l Z O OB OP top g ha j jc (fun _ _ _ _ => Iff.rfl) OB' gK
   let LP := extension_l M Z P R' P GP
   have nz (p C : M.Domain) (hp : M.mem p C) : p ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) C (eq ▸ hp)
   have inf : M.IsInfiniteCardinal I ω κ := ⟨card.1,ZF.exists_inclusionInjection Z I (card.1.1.transitive.memberSubset card.2)⟩
   have bSize := ZF.fseq_bound_l I Z hw inf (ZF.exists_inclusionInjection Z I (fun (x : M.Domain) hx => hx)) space
   haveₛ pSize := ZF.infinite_product_l via [Z, inf, pair.pair]
-  obtain_dep ⟨d,gd⟩ := gP.inhabited
+  haveₛ⟨d,gd⟩ := gP.inhabited
   have dP := (gP.proper d gd).1
   haveₛ col := pair.right_collapses_l via [(g.proper a ha).1, fseq_psurj_l Z hw space ord ⟨ω,card.2⟩]
-  obtain_dep ⟨Γ,_,gF,isoF⟩ := kripke_generic_l h OP hw card pSize space OB ord gP gd col
+  haveₛ⟨Γ,_,gF,isoF⟩ := kripke_generic_l h OP hw card pSize space OB ord gP gd col
   let GF := Pull_generic_d M Γ GP
   let LF := extension_l M Z B T B GF
-  obtain_dep ⟨b,gb⟩ := gF.inhabited
-  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l OB Z gF gb
-  obtain_dep ⟨c,gc⟩ := gK.inhabited
-  obtain_dep ⟨l,lc,lf,li⟩ := check_map_l OB' zL gK gc
+  haveₛ⟨b,gb⟩ := gF.inhabited
+  haveₛ⟨k,kc,kf,ki⟩ := check_map_l OB Z gF gb
+  haveₛ⟨c,gc⟩ := gK.inhabited
+  haveₛ⟨l,lc,lf,li⟩ := check_map_l OB' zL gK gc
   have gl x := (gval_check_map_l OB' zL gK gc l lc x (l x)).mpr rfl
-  obtain_dep ⟨f,mem,fi,onto,base⟩ := isoF.trans_l isoP
+  haveₛ⟨f,mem,fi,onto,base⟩ := isoF.trans_l isoP
   have square x : f (k x) = l (j x) :=
     ((base x (k x)).mp ((gval_check_map_l OB Z gF gb k kc x (k x)).mpr rfl)).unique_l OB' zL gK (gl (j x))
-  obtain_dep ⟨y,eq⟩ := onto (l Y)
+  haveₛ⟨y,eq⟩ := onto (l Y)
   have read p : LF.mem (k p) y ↔ L.mem (j p) Y := by
     have bridge := mem (k p) y
     rw [square,eq] at bridge
@@ -111,7 +112,7 @@ theoremₛ ct_absorb_prefix_l (zE : E.Models ZF)
   have hs : Generic_d M C S C H' := by
     have he : H' = (fun p => L.mem (j p) Y) := funext fun p => propext (read p)
     exact he.symm ▸ gY
-  obtain_dep ⟨b',hb',u,ui,uf,uc,uw,uκ,F,U,g',fs,uo,OU,gen,k',ki',kf',fixed,
+  haveₛ⟨b',hb',u,ui,uf,uc,uw,uκ,F,U,g',fs,uo,OU,gen,k',ki',kf',fixed,
     D,_,K₁,gK₁,_,f',mem',fi',onto',base',_⟩ :=
     small_absorption_value_l h OB OC hw card hμ space ord cSize gF gb k ki kf kc y hs yC
   let V := extension_l M Z C S C H'
@@ -126,7 +127,7 @@ theoremₛ ct_absorb_prefix_l (zE : E.Models ZF)
     have eq := fixed B
     rw [← eq]
     balance [Iff.mpr, image_member_l, (gen.proper p gp).1]
-  obtain_dep ⟨fP,fPm,fPi,fPo,fPg⟩ := isoF
+  haveₛ⟨fP,fPm,fPi,fPo,fPg⟩ := isoF
   have fPg' x : Gval_d M P R' P GP x (fP (k x)) :=
     (fPg x (k x)).mp ((gval_check_map_l OB Z gF gb k kc x (k x)).mpr rfl)
   have pY : LP.MemberSubset (fP K₁) (fP (k B)) := by
@@ -144,13 +145,13 @@ theoremₛ ct_absorb_prefix_l (zE : E.Models ZF)
     intro _
     exact exists_congr fun a => exists_congr fun b => and_congr_right fun _ =>
       and_congr_right fun _ => ⟨fun hb => ⟨b,hb,rfl⟩,fun ⟨t,ht,eq⟩ => ji eq ▸ ht⟩
-  obtain_dep ⟨K',sub',read'⟩ := ct_subsets_lift_l Z zE OP gP (fP ∘ k) fPg' e ei ef hitP pY
+  haveₛ⟨K',sub',read'⟩ := ct_subsets_lift_l Z zE OP gP (fP ∘ k) fPg' e ei ef hitP pY
   have good p : E.mem (e p) K' ↔ g' (u p) := by
     apply (read' p).trans ((fPm _ _).symm.trans ?_)
     rw [← fixed p]
     constructor
     · intro hx
-      obtain_dep ⟨r,hr,eq⟩ := (gK₁ _).mp hx
+      haveₛ⟨r,hr,eq⟩ := (gK₁ _).mp hx
       exact ki' eq ▸ hr
     · intro hp
       balance via []
@@ -171,7 +172,7 @@ theoremₛ ct_absorb_prefix_l (zE : E.Models ZF)
       ⟨f',mem',fi',onto',fun a x => (base' (u a) x).trans
         (fixed a ▸ (gval_check_map_l OB Z gF gb k kc a (f' x)).symm)⟩
     exact start.trans_l ⟨f,mem,fi,onto,base⟩
-  obtain_dep ⟨v,vm,vi,vs,over⟩ := kept.symm_l
+  haveₛ⟨v,vm,vi,vs,over⟩ := kept.symm_l
   have vf x y : (extension_l V zV (u B) U (u B) g').mem y (v x) ↔ ∃ t, L'.mem t x ∧ v t = y := by
     constructor
     · intro hy
@@ -252,21 +253,21 @@ theoremₛ ct_tail_absorb_l (zE)
   let A₀ := Em_generic_d u (fun p => E.mem (e p) K)
   let J₀ := kp_pair_l (ZF.modelsKP zV)
   have nz (p C : M.Domain) (hp : M.mem p C) : p ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) C (eq ▸ hp)
-  obtain_dep ⟨b,d,D,R',J,S,F,bC,topC,tail,dD,topD,prod,OJ,map,graph⟩ := short.fixed_tail_l Z long hw hl fa nl
+  haveₛ⟨b,d,D,R',J,S,F,bC,topC,tail,dD,topD,prod,OJ,map,graph⟩ := short.fixed_tail_l Z long hw hl fa nl
   have OD := tail.order_l Z
   let od := image_cond_order_l (ZF.modelsKP Z) zV.1 u ui uf OD
   have eD : V.mem (u d) (u D) := (image_member_l u ui uf).mpr dD
   have top a (ha : V.mem a (u D)) : Entry_d V a (u d) (u R') := by
     obtain ⟨p,pD,rfl⟩ := (uf D a).mp ha
     exact (image_entry_iff_l u ui uf (KP.exists_pair (ZF.modelsKP Z)) zV.1 _ _ _).mp (topD p pD)
-  obtain_dep ⟨i,ii⟩ := size
+  haveₛ⟨i,ii⟩ := size
   obtainₛ j, jj := ⟪D ↪ P⟫ using I via (fun x hx => ((tail.conditions x).mp hx).1)
   obtainₛ f, ff := ⟪i ∘ j⟫
   have card : V.CardinalLessOrEqual J₀ (u D) (u κ) := ⟨u f,image_injection_l u ui uf ff⟩
   have cert := (fillₛ tail.last_certificate_l via [fa.1, (short.conditions b).mp bC]).image_l Z zV u ui uf
   have dp := fun eq => nz d D dD (ui eq)
-  obtain_dep ⟨a,T₀,w,f,ha,ad,hT,hw₀,name⟩ := (cert.collapse_l zV od eD dp).name_l CV od eD dp
-  obtain_dep ⟨D',B',V₀,Γ,cone,_,bs,bo,_,kmap⟩ := kripke_map_l CV od uw uκ card name ha ad hT hw₀
+  haveₛ⟨a,T₀,w,f,ha,ad,hT,hw₀,name⟩ := (cert.collapse_l zV od eD dp).name_l CV od eD dp
+  haveₛ⟨D',B',V₀,Γ,cone,_,bs,bo,_,kmap⟩ := kripke_map_l CV od uw uκ card name ha ad hT hw₀
   have eq : D' = u D := zV.1.eq_of_same_members _ _ (fun x => (cone x).trans
     ⟨And.left,fun hx => by
       obtain ⟨p,pD,rfl⟩ := (uf D x).mp hx
@@ -277,7 +278,7 @@ theoremₛ ct_tail_absorb_l (zE)
   have push : Dmap_d (u B) U (u B) (u D) (u R') (u D) Γ :=
     ⟨kmap.total,kmap.domain,kmap.functional,fun p q x y px qy pq => kmap.mono p q x y px qy ((bo p q).mpr ((uo p q).mp pq)),
       fun p q x y px qy compat => by
-        obtain_dep ⟨r,rp,rq⟩ := fillₛ kmap.compat via []
+        haveₛ⟨r,rp,rq⟩ := kmap.compat via []
         exact ⟨r,⟨rp.1,rp.2.1,(uo r p).mpr ((bo r p).mp rp.2.2)⟩,(uo r q).mpr ((bo r q).mp rq)⟩,
       kmap.dense⟩
   obtainₛ C₀, cart := ⟪B × D⟫ using I
@@ -290,10 +291,10 @@ theoremₛ ct_tail_absorb_l (zE)
     · rintro ⟨p,xy,hp⟩
       have typed := push.domain x y ⟨p,xy,hp⟩
       exact ⟨p,xy,(gΓ p).mpr ⟨hp,(cart' p).mpr ⟨x,typed.1.1,y,typed.2.1,xy⟩⟩⟩
-  obtain_dep ⟨Γ',_,readΓ⟩ := ct_subsets_lift_l Z zE (short.order_l Z) g u ug e ei ef hit
+  haveₛ⟨Γ',_,readΓ⟩ := ct_subsets_lift_l Z zE (short.order_l Z) g u ug e ei ef hit
     (x := Γ₀) (fun p hp => ((gΓ p).mp hp).2)
   have graph' p q : Entry_d E (e p) (e q) Γ' ↔ Entry_d V (u p) (u q) Γ := by
-    obtain_dep ⟨s,ps⟩ := (I).total p q
+    haveₛ⟨s,ps⟩ := (I).total p q
     have equiv : Entry_d V (u p) (u q) Γ₀ ↔ V.mem (u s) Γ₀ := by
       refine ⟨fun ⟨v,pair,hv⟩ => ?_,fun hx => ⟨u s,image_kpair_l u uf ps,hx⟩⟩
       exact kpair_unique_l V zV.1 pair (image_kpair_l u uf ps) ▸ hv
@@ -304,7 +305,7 @@ theoremₛ ct_tail_absorb_l (zE)
     constructor
     · balance via []
     · balance via []
-  obtain_dep ⟨K',sub',push'⟩ := ct_push_set_l Z zE e ei ef (F := Γ') hitK D R'
+  haveₛ⟨K',sub',push'⟩ := ct_push_set_l Z zE e ei ef (F := Γ') hitK D R'
   have ue := image_entry_iff_l u ui uf (KP.exists_pair (ZF.modelsKP Z)) zV.1
   have same : Push_generic_d (u D) (u R') Γ A₀ = Em_generic_d u (fun p => E.mem (e p) K') := by
     funext x
@@ -315,13 +316,13 @@ theoremₛ ct_tail_absorb_l (zE)
       obtain ⟨b,hb,rfl⟩ := (uf D y).mp (push.domain _ _ py).2.1
       exact ⟨a,(push' a).mpr ⟨ha,p,b,hp,hb,(graph' p b).mpr py,(ue b a R').mpr yx⟩,rfl⟩
     · rintro ⟨a,ha,rfl⟩
-      obtain_dep ⟨aD,p,b,hp,bD,pb,ba⟩ := (push' a).mp ha
+      haveₛ⟨aD,p,b,hp,bD,pb,ba⟩ := (push' a).mp ha
       exact_pack ⟨(image_member_l u ui uf).mpr aD,u p,u b,⟨p,hp,rfl⟩,(graph' p b).mp pb,(ue b a R').mp ba⟩
-  obtain_dep ⟨tailG,isoTail⟩ := fillₛ push.push_extension_l via []
+  haveₛ⟨tailG,isoTail⟩ := push.push_extension_l via []
   rw [same] at tailG isoTail
-  obtain_dep ⟨a,ga⟩ := g.inhabited
+  haveₛ⟨a,ga⟩ := g.inhabited
   haveₛ gb := g.upward via [topC a (g.proper a ga).1]
-  obtain_dep ⟨u',uc,_,_⟩ := check_map_l (short.order_l Z) Z g gb
+  haveₛ⟨u',uc,_,_⟩ := check_map_l (short.order_l Z) Z g gb
   have eq : u' = u := funext fun a => (gval_check_map_l (short.order_l Z) Z g gb u' uc a (u a)).mp (ug a)
   subst u'
   let K₀ := Em_generic_d u (fun p => E.mem (e p) K')
@@ -338,7 +339,7 @@ theoremₛ ct_tail_absorb_l (zE)
     intro _
     exact exists_congr fun a => exists_congr fun b => and_congr_right fun _ =>
       and_congr_right fun _ => ⟨fun hb => ⟨b,hb,rfl⟩,fun ⟨t,ht,eq⟩ => ui eq ▸ ht⟩
-  obtain_dep ⟨H',subH,readH⟩ := ct_push_set_l Z zE e ei ef (F := e F) hit₀ P T
+  haveₛ⟨H',subH,readH⟩ := ct_push_set_l Z zE e ei ef (F := e F) hit₀ P T
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) zE.1
   have eq : Push_generic_d P T F G₀ = (fun p => E.mem (e p) H') := by
     funext p
@@ -347,13 +348,13 @@ theoremₛ ct_tail_absorb_l (zE)
     refine and_congr_right fun _ => exists_congr fun q => exists_congr fun a => and_congr_right fun _ => ⟨?_,?_⟩
     · balance via [map.domain]
     · balance via []
-  obtain_dep ⟨p,pP,topP⟩ := long.top_l Z hw hl fa
-  obtain_dep ⟨gP,isoP⟩ := map.push_extension_l Z OJ (long.order_l Z) pP topP g₀
+  haveₛ⟨p,pP,topP⟩ := long.top_l Z hw hl fa
+  haveₛ⟨gP,isoP⟩ := map.push_extension_l Z OJ (long.order_l Z) pP topP g₀
   have bound {p q : M.Domain} (le : Fp_le_d I p q) (qC : M.mem q C)
       {p₀ t} (pJoin : Ft_join_d n p₀ t p) : Fp_le_d I p₀ q := by
     intro i x ix
     have in₀ := (((short.conditions q).mp qC).domain i).mpr ⟨x,ix⟩
-    obtain_dep ⟨y,iy,xy⟩ := le i x ix
+    haveₛ⟨y,iy,xy⟩ := le i x ix
     exact ⟨y,((pJoin.2 i y).mp iy).elim id (fun h => (h.1 in₀).elim),xy⟩
   refine ⟨H',subH,?_,eq ▸ gP,eq ▸ ((isoTail.comp_l u).trans_l (iso₀.symm_l.trans_l isoP))⟩
   intro q qC
@@ -361,20 +362,20 @@ theoremₛ ct_tail_absorb_l (zE)
   · intro gq
     obtainₛ y from tailG.inhabited
     have yD := (tailG.proper y hy).1
-    obtain_dep ⟨r,hr,yr⟩ := hy
+    haveₛ⟨r,hr,yr⟩ := hy
     have rD := (image_member_l u ui uf).mp (yr.symm ▸ yD)
-    obtain_dep ⟨v,pair⟩ := (I).total q r
+    haveₛ⟨v,pair⟩ := (I).total q r
     have vJ := (prod.pair v).mpr ⟨q,qC,r,rD,pair⟩
     have h : G₀ v := ⟨vJ,q,r,pair,gq,⟨r,hr,rfl⟩⟩
-    obtain_dep ⟨p,vp⟩ := map.total v vJ (nz v J vJ)
-    obtain_dep ⟨_,q',r',pair',jp⟩ := (graph _ _).mp vp
+    haveₛ⟨p,vp⟩ := map.total v vJ (nz v J vJ)
+    haveₛ⟨_,q',r',pair',jp⟩ := (graph _ _).mp vp
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     have pP := (map.domain _ _ vp).2.1
     exact ⟨p,Eq.mp (congrFun eq p) (show Push_generic_d P T F G₀ p from ⟨pP,v,p,h,vp,(long.order_l Z).refl p pP⟩),
       fun i x ix => ⟨x,(jp.2 i x).mpr (Or.inl ix),fun _ h => h⟩⟩
   · rintro ⟨p,hp,pq⟩
-    obtain_dep ⟨_,v,r,⟨_,q₀,t₀,pair,hq₀,_⟩,vr,rp⟩ := (Eq.mpr (congrFun eq p) hp)
-    obtain_dep ⟨_,q₁,t₁,pair',jr⟩ := (graph _ _).mp vr
+    haveₛ⟨_,v,r,⟨_,q₀,t₀,pair,hq₀,_⟩,vr,rp⟩ := (Eq.mpr (congrFun eq p) hp)
+    haveₛ⟨_,q₁,t₁,pair',jr⟩ := (graph _ _).mp vr
     obtain ⟨e₀,e₁⟩ := kpair_injective_l M pair' pair
     subst q₁ t₁
     have qq := bound ((((long.order r p).mp rp).2.2).trans_l I pq) qC jr

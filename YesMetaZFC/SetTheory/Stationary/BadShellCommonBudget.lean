@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableCompatibility
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.Card.Properties.Basic
 import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_BadShellBudget
 /-! # 由预稠密性构造实际坏壳预算 -/
@@ -33,10 +34,10 @@ theoremₛ bh_budget_window_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω β
     fs_stationary_sat_l I hE, ct_cond_sat_l I hE, ft_le_sat_l, Definitional.Term.eval_weaken]
   constructor
   · intro h K U E A S hK hU hE hA hS
-    obtain_dep ⟨b, hb, c, hc, h⟩ := h K U E A S ⟨hK, hU, hE, hA, hS⟩
+    haveₛ⟨b, hb, c, hc, h⟩ := h K U E A S ⟨hK, hU, hE, hA, hS⟩
     exact ⟨b, c, hb, hc, h⟩
   · intro h K U E A S h'
-    obtain_dep ⟨b, c, hb, hc, h⟩ := h K U E A S h'.1 h'.2.1 h'.2.2.1 h'.2.2.2.1 h'.2.2.2.2
+    haveₛ⟨b, c, hb, hc, h⟩ := h K U E A S h'.1 h'.2.1 h'.2.2.1 h'.2.2.2.1 h'.2.2.2.2
     exact ⟨b, hb, c, hc, h⟩
 
 /-- 固定底层序数，由预稠密性给平稳坏壳的共同加强留出秩窗。 -/
@@ -58,27 +59,27 @@ theoremₛ bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β}
         Ft_le_d (M := M) c A ∧ Ft_le_d (M := M) c b := by
     classical
     by_cases hs : ∃ S, Fs_stationary_d I ω U S A
-    · obtain_dep ⟨S, hs⟩ := hs
+    · haveₛ⟨S, hs⟩ := hs
       have cond : Ct_cond_d I ω V A := ⟨⟨hAV, U, S, hs.union_l I hZF hω, hs⟩,
         fun Z hZ => ((hA Z).mp hZ).2.1⟩
       balance via [predense]
     · exact ⟨a, a, ha, ha, fun S hS => (hs ⟨S, hS⟩).elim⟩
-  obtain_dep ⟨b, c, hb, hc, compatible⟩ := caseSplit
-  obtain_dep ⟨J, hJ, ab, cb⟩ := v_joint_bound_l I hV ha hb
-  obtain_dep ⟨T, hT, JT, cT⟩ := v_joint_bound_l I hV hJ hc
-  obtain_dep ⟨ξ, G, hξ, hG, TG⟩ := (ZF.v_unfold_l I hZF hV T).mp hT
+  haveₛ⟨b, c, hb, hc, compatible⟩ := caseSplit
+  haveₛ⟨J, hJ, ab, cb⟩ := v_joint_bound_l I hV ha hb
+  haveₛ⟨T, hT, JT, cT⟩ := v_joint_bound_l I hV hJ hc
+  haveₛ⟨ξ, G, hξ, hG, TG⟩ := (ZF.v_unfold_l I hZF hV T).mp hT
   have membership (x : M.Domain) (hx : M.MemberSubset x G) {γ W : M.Domain}
       (hW : V_d I γ W) (hξγ : M.mem ξ γ) : M.mem x W :=
     (ZF.v_unfold_l I hZF hW x).mpr ⟨ξ, G, hξγ, hG, hx⟩
   have above : ∃ γ, M.mem γ δ ∧ M.mem β γ ∧ M.mem ξ γ := by
     rcases hδ.1.wellOrder.linear.compare β hβ ξ hξ with eq | lt | gt
-    · obtain_dep ⟨γ, hγ, hξγ⟩ := hδ.2.2 ξ hξ
+    · haveₛ⟨γ, hγ, hξγ⟩ := hδ.2.2 ξ hξ
       exact ⟨γ, hγ, (hZF.1.eq_of_same_members β ξ eq).symm ▸ hξγ, hξγ⟩
-    · obtain_dep ⟨γ, hγ, hξγ⟩ := hδ.2.2 ξ hξ
+    · haveₛ⟨γ, hγ, hξγ⟩ := hδ.2.2 ξ hξ
       exact ⟨γ, hγ, (hδ.1.mem hγ).transitive ξ hξγ β lt, hξγ⟩
-    · obtain_dep ⟨γ, hγ, hβγ⟩ := hδ.2.2 β hβ
+    · haveₛ⟨γ, hγ, hβγ⟩ := hδ.2.2 β hβ
       exact ⟨γ, hγ, hβγ, (hδ.1.mem hγ).transitive β hβγ ξ gt⟩
-  obtain_dep ⟨γ, hγ, hβγ, hξγ⟩ := above
+  haveₛ⟨γ, hγ, hβγ, hξγ⟩ := above
   obtainₛ W from ZF.v_exists_l I hZF (hδ.1.mem hγ)
   refine_pack ⟨γ, hγ, hβγ, W, hW, membership a (fun x hx => TG x (JT x (ab x hx))) hW hξγ, ?_⟩
   intro K' U' E' A' S hK' hU' hE' hA' hS
@@ -111,9 +112,9 @@ theoremₛ bh_budget_exists_l (hZFC : M.Models ZFC) ..
       Formula.satisfies_exists_iff, v_sat_l I hZF.1, bh_budget_window_sat_l I hZF.1]
     rfl
   have total β (hβ : M.mem β δ) : ∃ γ, M.mem γ δ ∧ φ.denote ρ β γ := by
-    obtain_dep ⟨γ, hγ, h⟩ := fillₛ bh_budget_above_l via []
+    haveₛ⟨γ, hγ, h⟩ := bh_budget_above_l via []
     exact ⟨γ,hγ,(read β γ).mpr h⟩
-  obtain_dep ⟨f, hf, spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ total
+  haveₛ⟨f, hf, spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ total
   exact ⟨f, hf, fun β γ h => (read β γ).mp (spec β γ h)⟩
 
 end YesMetaZFC.SetTheory.Stationary
@@ -162,20 +163,19 @@ theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
       Formula.satisfies_orderedPairMem_iff I, v_sat_l I hZF.1, bh_budget_window_sat_l I hZF.1]
     rfl
   have total β (hβ : M.mem β δ) : ∃ γ, M.mem γ δ ∧ φ.denote ρ β γ := by
-    obtain_dep ⟨g,hg,choose⟩ := ZFC.uniformize_formula_l I hZFC ψ (θ β) (X := ω) (Y := δ) (by
+    haveₛ⟨g,hg,choose⟩ := ZFC.uniformize_formula_l I hZFC ψ (θ β) (X := ω) (Y := δ) (by
       intro n hn
       chaseₛ [hF] at n as ⟨D,_,edge⟩
-      obtain_dep ⟨ξ,hξ,win⟩ := fillₛ bh_budget_above_l via [tasks n D edge, hβ]
+      haveₛ⟨ξ,hξ,win⟩ := bh_budget_above_l via [tasks n D edge, hβ]
       balance via [])
     letₛ R := ⟪ranₛ(g)⟫
-    obtain_dep ⟨η,hη,bound⟩ :=
-      (fillₛ Structure.IsCofinality.range_bounded_of_domain_mem via [hδ]).exists_bound
-    obtain_dep ⟨γ,hγ,hηγ⟩ := lim.2.2 η hη
+    haveₛ⟨η,hη,bound⟩ := (fillₛ Structure.IsCofinality.range_bounded_of_domain_mem via [hδ]).exists_bound
+    haveₛ⟨γ,hγ,hηγ⟩ := lim.2.2 η hη
     obtainₛ W from ZF.v_exists_l I hZF (lim.1.mem hγ)
     have window n (hn : M.mem n ω) : M.mem β γ ∧ M.mem a W ∧
         ∀ D, M.PairMember I n D F → Bh_budget_window_d I ω β V D W := by
       chaseₛ [hg] at n as ⟨ξ,_,edge⟩
-      obtain_dep ⟨D,hD,hβξ,T,hT,haT,win⟩ := (single β n ξ).mp (choose n ξ edge)
+      haveₛ⟨D,hD,hβξ,T,hT,haT,win⟩ := (single β n ξ).mp (choose n ξ edge)
       have hξγ : M.mem ξ γ := by
         rcases bound ξ ((hR ξ).mpr ⟨n,edge⟩) with he | hξη
         · exact he.symm ▸ hηγ
@@ -185,12 +185,12 @@ theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
       have eq := hF.1.2 n D E hD hE
       subst E
       intro K U E B S hK hU hE hB hS
-      obtain_dep ⟨b,c,hb,hc,rest⟩ := win K U E B S hK hU hE hB hS
+      haveₛ⟨b,c,hb,hc,rest⟩ := win K U E B S hK hU hE hB hS
       exact ⟨b,c,into b hb,into c hc,rest⟩
-    obtain_dep ⟨n,_,hn⟩ := hω.1.1
+    haveₛ⟨n,_,hn⟩ := hω.1.1
     exact ⟨γ,hγ,(common β γ).mpr ⟨(window n hn).1,W,hW,(window n hn).2.1,
       fun n D edge => (window n (by chaseₛ)).2.2 D edge⟩⟩
-  obtain_dep ⟨f,hf,spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ total
+  haveₛ⟨f,hf,spec⟩ := ZFC.uniformize_formula_l I hZFC φ ρ total
   exact ⟨f,hf,fun β γ h => (common β γ).mp (spec β γ h)⟩
 
 end YesMetaZFC.SetTheory.Stationary

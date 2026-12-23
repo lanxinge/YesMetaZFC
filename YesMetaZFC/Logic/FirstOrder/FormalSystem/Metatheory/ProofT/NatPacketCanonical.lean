@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.NatPacketRoundtrip
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 版本一传输包的规范性：成功解码后精确恢复原自然数 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket
@@ -29,7 +30,7 @@ theoremₛ readBytes_inverse (code : Nat) (acc result : List Nat)
         exact ⟨[], by simpa using (Option.some.inj h).symm, hCode, by simp⟩
       · cases h
     · rename_i hLarge
-      obtain_dep ⟨bytes, hResult, hCode, hBytes⟩ := ih (code / 256)
+      haveₛ⟨bytes, hResult, hCode, hBytes⟩ := ih (code / 256)
         (Nat.div_lt_self (by omega) (by decide)) (code % 256 :: acc) h
       refine ⟨code % 256 :: bytes, ?_, ?_, ?_⟩
       · simpa [List.reverse_cons, List.append_assoc] using hResult
@@ -64,7 +65,7 @@ theoremₛ readTokens_prefix (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 2
         intro hEmpty
         rw [hEmpty, readTokens] at h
         simp [show scale * 128 ≠ 1 by omega] at h
-      obtain_dep ⟨n, rest, hBytes', hCanonical, hResult⟩ :=
+      haveₛ⟨n, rest, hBytes', hCanonical, hResult⟩ :=
         ih (fun b hb => hBytes b (List.mem_cons_of_mem _ hb)) hNonempty'
           (value + (byte - 128) * scale) (scale * 128) hScale' acc h
       have hn : 0 < n := Nat.pos_of_ne_zero (hCanonical (by omega))
@@ -84,13 +85,13 @@ theoremₛ readTokens_inverse (bytes hBytes acc result) (h : readTokens bytes 0 
     cases bytes with
     | nil => exact ⟨[], by simpa [readTokens] using (Option.some.inj h).symm, rfl⟩
     | cons byte bytes =>
-      obtain_dep ⟨n, rest, hPrefix, _, hRest⟩ :=
+      haveₛ⟨n, rest, hPrefix, _, hRest⟩ :=
         readTokens_prefix (byte :: bytes) hBytes (by simp) 0 1 (by decide) acc result h
       have hRestBytes : ∀ b ∈ rest, b < 256 := by
         intro b hb
         exact hBytes b (hPrefix ▸ List.mem_append_right _ hb)
       have hRest' : readTokens rest 0 1 (n :: acc) = some result := by simpa using hRest
-      obtain_dep ⟨tokens, hResult, hTokens⟩ := ih rest (by
+      haveₛ⟨tokens, hResult, hTokens⟩ := ih rest (by
         change rest.length < (byte :: bytes).length
         simp only [List.length_cons]
         have hLength := congrArg List.length hPrefix
@@ -113,7 +114,7 @@ theoremₛ readTree_inverse (fuel : Nat) (tokens : List Nat) (tree : Tree) (rest
       cases tokens with
       | nil => cases h
       | cons count tokens =>
-        obtain_dep ⟨⟨children, tail⟩, hForest, hResult⟩ := Option.bind_eq_some_iff.mp h
+        haveₛ⟨⟨children, tail⟩, hForest, hResult⟩ := Option.bind_eq_some_iff.mp h
         cases hResult
         obtain ⟨hTokens, hCount⟩ := fillₛ readForest_inverse via []
         rw [treeTokens, ← hCount, List.cons_append, List.cons_append, ← hTokens]
@@ -128,8 +129,8 @@ theoremₛ readForest_inverse (fuel count : Nat) (tokens) (trees : List Tree) (r
     cases fuel with
     | zero => cases h
     | succ fuel =>
-      obtain_dep ⟨⟨head, tail⟩, hHead, hTail⟩ := Option.bind_eq_some_iff.mp h
-      obtain_dep ⟨⟨children, final⟩, hChildren, hResult⟩ := Option.bind_eq_some_iff.mp hTail
+      haveₛ⟨⟨head, tail⟩, hHead, hTail⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨⟨children, final⟩, hChildren, hResult⟩ := Option.bind_eq_some_iff.mp hTail
       cases hResult
       haveₛ hHead := readTree_inverse via []
       obtain ⟨hTail, hCount⟩ := fillₛ readForest_inverse .. hChildren
@@ -142,12 +143,12 @@ end
 /-- 不仅往返合法编码：所有实际解码成功的原始自然数均是该树的规范编码。 -/
 theoremₛ encode_of_decode {code} {tree} (h : decode code = some tree) : encode tree = code := by
   unfold decode at h
-  obtain_dep ⟨bytes, hBytes, hTokens⟩ := Option.bind_eq_some_iff.mp h
-  obtain_dep ⟨tokens, hTokens, hTree⟩ := Option.bind_eq_some_iff.mp hTokens
-  obtain_dep ⟨actualBytes, hBytesEq, hCode, hBound⟩ := readBytes_inverse code [] bytes hBytes
+  haveₛ⟨bytes, hBytes, hTokens⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨tokens, hTokens, hTree⟩ := Option.bind_eq_some_iff.mp hTokens
+  haveₛ⟨actualBytes, hBytesEq, hCode, hBound⟩ := readBytes_inverse code [] bytes hBytes
   simp only [List.reverse_nil, List.nil_append] at hBytesEq
   subst actualBytes
-  obtain_dep ⟨actualTokens, hTokensEq, hPacked⟩ := readTokens_inverse bytes hBound [] tokens hTokens
+  haveₛ⟨actualTokens, hTokensEq, hPacked⟩ := readTokens_inverse bytes hBound [] tokens hTokens
   simp only [List.reverse_nil, List.nil_append] at hTokensEq
   subst actualTokens
   cases tokens with
@@ -159,7 +160,7 @@ theoremₛ encode_of_decode {code} {tree} (h : decode code = some tree) : encode
       cases version with
       | succ _ => cases hTree
       | zero =>
-        obtain_dep ⟨⟨decoded, tail⟩, hDecoded, hResult⟩ := Option.bind_eq_some_iff.mp hTree
+        haveₛ⟨⟨decoded, tail⟩, hDecoded, hResult⟩ := Option.bind_eq_some_iff.mp hTree
         change (if tail.isEmpty then some decoded else none) = some tree at hResult
         split at hResult
         · rename_i hEmpty

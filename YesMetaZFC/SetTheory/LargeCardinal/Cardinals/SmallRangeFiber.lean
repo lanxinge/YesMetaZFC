@@ -28,9 +28,9 @@ theoremₛ mf_fiber_exists_l (hZF : M.Models ZF) (κ f c : M.Domain) : ∃ E, Mf
 theoremₛ Mf_value_d.unique_l {κ U A f c d} (hU : FilterZF.IsFilter_d (ℳ := M) κ U)
     (proper : FilterZF.Proper_d (ℳ := M) U) (hf : Fn0_d κ A f)
     (h : Mf_value_d κ U f c) (k : Mf_value_d κ U f d) : c = d := by
-  obtain_dep ⟨C, hCU, hc⟩ := h
-  obtain_dep ⟨D, hDU, hd⟩ := k
-  obtain_dep ⟨E, hEU, hEC, hED⟩ := hU.2.2.2 C D hCU hDU
+  haveₛ⟨C, hCU, hc⟩ := h
+  haveₛ⟨D, hDU, hd⟩ := k
+  haveₛ⟨E, hEU, hEC, hED⟩ := hU.2.2.2 C D hCU hDU
   obtainₛ x from proper E hEU
   have hxc := ((hc x).mp (hEC x hx)).2
   have hxd := ((hd x).mp (hED x hx)).2
@@ -50,7 +50,7 @@ theoremₛ nm_small_fiber_l (hZF) {κ σ U A ν e f}
     intro none
     obtainₛ P, hp := ⟪𝒫(κ)⟫
     have total c (hcA : M.mem c A) : ∃ C, M.mem C U ∧ (∀ x, M.mem x C ↔ M.mem x κ ∧ ¬ Rd_entry_d x c f) := by
-      obtain_dep ⟨E, he⟩ := mf_fiber_exists_l hZF κ f c
+      haveₛ⟨E, he⟩ := mf_fiber_exists_l hZF κ f c
       obtainₛ C, hc := ⟪z ∈ κ | z ∉ E⟫
       have hCU := (FilterZF.maximal_decides_d (ZF.modelsKP hZF) hp hU
         (fun x hx => ((he x).mp hx).1) hc).elim
@@ -64,13 +64,13 @@ theoremₛ nm_small_fiber_l (hZF) {κ σ U A ν e f}
     obtainₛ F, hF, read := ⟪c ∈ A ↦ C ∈ U | ∀ x, x ∈ C ↔ x ∈ κ ∧ ¬ Rd_entry_d(x, c, f)⟫ using I
     case bound =>
       balance via []
-    obtain_dep ⟨B, hBU, hb⟩ := fillₛ nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hF]
+    haveₛ⟨B, hBU, hb⟩ := nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hF]
     obtainₛ x from hU.2.1 B hBU
     obtain ⟨hxκ, all⟩ := (hb x).mp hx
     chaseₛ [hf] at x as ⟨c, hcA, hxc⟩
     chaseₛ [hF] at c as ⟨C, _, hcC⟩
     exact ((((read c C).mp hcC).2 x).mp (all c C hcC)).2 hxc
-  obtain_dep ⟨c, hcA, E, hEU, he⟩ := found
+  haveₛ⟨c, hcA, E, hEU, he⟩ := found
   exact_pack ⟨c, E, hcA, hEU, he, fun d hd => hd.unique_l hU.1 hU.2.1 hf ⟨E, hEU, he⟩⟩
 
 /-- 小函数族的唯一大纤维实际收集成常值表，再取精确共同交。 -/
@@ -91,7 +91,7 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   case unique => exact fun f hf c d hc hd => hc.unique_l hU.1 hU.2.1 (function f hf) hd
   case bound =>
     intro f c hf hc
-    obtain_dep ⟨E, hEU, he⟩ := hc
+    haveₛ⟨E, hEU, he⟩ := hc
     obtainₛ x from hU.2.1 E hEU
     exact ((function f hf).bound_l ((he x).mp hx).2).2
   have fc := fn0_of_function_l (ZF.modelsKP hZF) hC
@@ -101,25 +101,25 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
   case value =>
     intro f hf
     chaseₛ [fc] at f as ⟨c, _, hfc⟩
-    obtain_dep ⟨B, hb⟩ := mf_fiber_exists_l hZF κ f c
+    haveₛ⟨B, hb⟩ := mf_fiber_exists_l hZF κ f c
     refine ⟨B, ?_, ⟨c, hfc, hb⟩, ?_⟩
-    · obtain_dep ⟨D, hDU, hd⟩ := value f c hfc
+    · haveₛ⟨D, hDU, hd⟩ := value f c hfc
       exact hZF.1.eq_of_same_members D B (fun x => (hd x).trans (hb x).symm) ▸ hDU
     · intro D hd
-      obtain_dep ⟨d, hfd, hd⟩ := hd
+      haveₛ⟨d, hfd, hd⟩ := hd
       have eq := fc.2.2 f hf d (fc.bound_l hfd).2 c (fc.bound_l hfc).2 hfd hfc
       subst d
       exact hZF.1.eq_of_same_members B D (fun x => (hb x).trans (hd x).symm)
-  obtain_dep ⟨E, hEU, he⟩ := fillₛ nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hT]
+  haveₛ⟨E, hEU, he⟩ := nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hT]
   refine_pack ⟨C, E, fc, value, hEU, fun x => (he x).trans (and_congr_right fun hxκ => ?_)⟩
   constructor
   · intro hx f c hfc
     chaseₛ [hT] at f as ⟨B, _, hfB⟩
-    obtain_dep ⟨d, hfd, hb⟩ := ((trace f B).mp hfB).2
+    haveₛ⟨d, hfd, hb⟩ := ((trace f B).mp hfB).2
     have eq := fc.2.2 f (fc.bound_l hfc).1 d (fc.bound_l hfd).2 c (fc.bound_l hfc).2 hfd hfc
     exact eq ▸ ((hb x).mp (hx f B hfB)).2
   · intro hx f B hfB
-    obtain_dep ⟨c, hfc, hb⟩ := ((trace f B).mp hfB).2
+    haveₛ⟨c, hfc, hb⟩ := ((trace f B).mp hfB).2
     exact (hb x).mpr ⟨hxκ, hx f c hfc⟩
 
 /-- 从实际源集 X 分离全部 κ→A 函数，并将 X 的小注入限制到这个真实函数族。 -/

@@ -72,7 +72,7 @@ theoremₛ omega_piece_step (a z) :
     · exact Or.inl ((omega_piece_mem a z).mpr ⟨b, h, hz⟩)
     · exact Or.inr (hz.trans (omega_piece_congr (by simp only [List.length_cons] at hb; omega)))
   · rintro (h | h)
-    · obtain_dep ⟨b, hb, hz⟩ := (omega_piece_mem a z).mp h
+    · haveₛ⟨b, hb, hz⟩ := (omega_piece_mem a z).mp h
       exact ⟨b, by simp only [List.length_cons]; omega, hz⟩
     · exact ⟨a, by simp, h⟩
 
@@ -86,7 +86,7 @@ theoremₛ infinity :
     intro z hz
     balance [Nat.not_lt_zero] via [(omega_piece_mem [] z).mp hz]
   · intro x hx
-    obtain_dep ⟨a, ha, hx⟩ := (mem_mk omega_graph x).mp hx
+    haveₛ⟨a, ha, hx⟩ := (mem_mk omega_graph x).mp hx
     cases a with
     | none => exact ha.elim
     | some a =>

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.PA.Bounded.Connectives
 import YesMetaZFC.Model.Arithmetic.PA.Overspill
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定见证界的向前与回返 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Friedman
@@ -62,16 +63,16 @@ private theoremₛ select_m (P : Nat → Prop) (k : Nat) : ∃ l : List Expr,
   induction k with
   | zero => exact ⟨([] : List Expr),by simp,fun i e => (Nat.not_lt_zero i e).elim⟩
   | succ k ih =>
-    obtain_dep ⟨l,hl,cover⟩ := ih
+    haveₛ⟨l,hl,cover⟩ := ih
     have up p (hp : p ∈ l) := And.imp (fun e => Nat.lt_trans e (Nat.lt_succ_self k)) id (hl p hp)
     by_cases e : P k ∧ ∃ p : Expr, p.code = k
-    · obtain_dep ⟨hk,p,hp⟩ := e
+    · haveₛ⟨hk,p,hp⟩ := e
       refine ⟨p::l,?_,fun i hi hP hW => ?_⟩
       · intro q hq; rcases List.mem_cons.mp hq with rfl | hq
         · exact ⟨hp.symm ▸ Nat.lt_succ_self k,hp.symm ▸ hk⟩
         · balance [up]
       · rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with lt | rfl
-        · obtain_dep ⟨q,hq,eq⟩ := cover i lt hP hW
+        · haveₛ⟨q,hq,eq⟩ := cover i lt hP hW
           exact ⟨q,List.mem_cons_of_mem _ hq,eq⟩
         · exact ⟨p,List.mem_cons_self,hp⟩
     · exact ⟨l,up,fun i hi hP hW => cover i (by
@@ -97,10 +98,10 @@ private theoremₛ collect_eval_m (h : Theory.Models A Logic.Arithmetic.PA.theor
     ∃ b, ∀ i, lt_l i n → (∃ w, Eval_d i (pair w U) O) →
       ∃ w, lt_l w b ∧ Eval_d i (pair w U) O := by
   let φ : F [s,s,s] := hit_m v₀ v₁
-  obtain_dep ⟨b,hb⟩ := collect_m h φ (Env.empty.pushFree U) n
+  haveₛ⟨b,hb⟩ := collect_m h φ (Env.empty.pushFree U) n
   refine ⟨b,fun i hi ⟨w,hw⟩ => ?_⟩
   let η : Env A [] [s,s] := (Env.empty.pushFree U).pushFree i
-  obtain_dep ⟨a,ha,hφ⟩ := hb i hi ⟨w,(hit_sat v₀ v₁ η w).mpr hw⟩
+  haveₛ⟨a,ha,hφ⟩ := hb i hi ⟨w,(hit_sat v₀ v₁ η w).mpr hw⟩
   exact ⟨a,ha,(hit_sat v₀ v₁ η a).mp hφ⟩
 
 private theoremₛ ex_idx (h)
@@ -120,15 +121,15 @@ private theoremₛ spill_m (r c B U V a)
     ∃ x, lt_l x c ∧ ∀ i : Nat,
       (∃ w, Eval_d (N i) (pair w (pair (cond r x a) U)) O) →
       ∃ w, lt_l w B ∧ Eval_d (N i) (pair w (pair (cond r a x) V)) O := by
-  obtain_dep ⟨k,hk,hs⟩ := overspill_m h (non.imp (fun _ hn i e => hn ⟨i,e⟩)) (prefix_m r) _ finite
-  obtain_dep ⟨x,hx,ht⟩ := (prefix_sat r k c B U V a).mp hs
+  haveₛ⟨k,hk,hs⟩ := overspill_m h (non.imp (fun _ hn i e => hn ⟨i,e⟩)) (prefix_m r) _ finite
+  haveₛ⟨x,hx,ht⟩ := (prefix_sat r k c B U V a).mp hs
   exact ⟨x,hx,fun i => ht (N i) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => hk j e) i)⟩
 
 theoremₛ start_m : ∃ B, Tr_d B ([] : List (num_l A)) [] := by
-  obtain_dep ⟨k,hk⟩ := non
-  obtain_dep ⟨B,hB⟩ := collect_eval_m h Z k
+  haveₛ⟨k,hk⟩ := non
+  haveₛ⟨B,hB⟩ := collect_eval_m h Z k
   refine ⟨B,fun p ⟨a,ha⟩ => ?_⟩
-  obtain_dep ⟨w,hw,hp⟩ := hB (N p.code) (Numeral.lt_nonstd_m h hk p.code) ⟨a,(correct_m h p [a] O).mpr ha⟩
+  haveₛ⟨w,hw,hp⟩ := hB (N p.code) (Numeral.lt_nonstd_m h hk p.code) ⟨a,(correct_m h p [a] O).mpr ha⟩
   exact ⟨w,hw,(correct_m h p [w] O).mp hp⟩
 
 theoremₛ forth_m {B} {u v} (H : Tr_d B u v) (x) :
@@ -136,8 +137,8 @@ theoremₛ forth_m {B} {u v} (H : Tr_d B u v) (x) :
   have finite (k : Nat) : (prefix_m false).satisfies ((params B B (stack u) (stack v) x).pushFree (N k)) := by
     apply (prefix_sat false (N k) _ _ _ _ _).mpr
     let P (i : Nat) := ∃ w, Eval_d (N i) (stack (w::x::u)) O
-    obtain_dep ⟨l,hl,cover⟩ := select_m P k
-    obtain_dep ⟨d,hd⟩ := collect_eval_m h (stack (x::u)) (N k)
+    haveₛ⟨l,hl,cover⟩ := select_m P k
+    haveₛ⟨d,hd⟩ := collect_eval_m h (stack (x::u)) (N k)
     -- 见证 w 同时界住新点和有限多条要求的见证。
     let w := succ_l (add_l x d)
     let pack (p : Expr) := Expr.ex (.var 1) (p.rename skip)
@@ -147,25 +148,25 @@ theoremₛ forth_m {B} {u v} (H : Tr_d B u v) (x) :
       refine (ex_idx h 0 (Expr.ands (l.map pack)) (w::u)).mpr ⟨x,hx,(Expr.ands_sat h _ _).mpr ?_⟩
       intro q hq
       obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
-      obtain_dep ⟨e,hp⟩ := hl p hp
-      obtain_dep ⟨a,ha,hv⟩ := hd (N p.code) ((Numeral.lt_m h _ _).mpr e) hp
+      haveₛ⟨e,hp⟩ := hl p hp
+      haveₛ⟨a,ha,hv⟩ := hd (N p.code) ((Numeral.lt_m h _ _).mpr e) hp
       have dw : lt_l d w := (lt_succ_m (PA.qf_models_m h)).mpr ⟨x,add_comm_m (PA.qf_models_m h) d x⟩
       exact (ex_idx h 1 (p.rename skip) (x::w::u)).mpr ⟨a,lt_trans_m (PA.qf_models_m h) ha dw,
         by balance [Iff.mpr, skip_sat, Iff.mp, correct_m]⟩
-    obtain_dep ⟨b,hb,ht⟩ := H ψ ⟨w,hψ⟩
-    obtain_dep ⟨y,hy,ht⟩ := (ex_idx h 0 (Expr.ands (l.map pack)) (b::v)).mp ht
+    haveₛ⟨b,hb,ht⟩ := H ψ ⟨w,hψ⟩
+    haveₛ⟨y,hy,ht⟩ := (ex_idx h 0 (Expr.ands (l.map pack)) (b::v)).mp ht
     refine ⟨y,lt_trans_m (PA.qf_models_m h) hy hb,fun i hi hp => ?_⟩
     obtain ⟨j,rfl⟩ := (Numeral.lt_value_m h k).mp hi
-    obtain_dep ⟨a,ha⟩ := hp
-    obtain_dep ⟨p,hp,ep⟩ := cover j.val j.isLt ⟨a,ha⟩ (code_m h j.val _ _ ha)
+    haveₛ⟨a,ha⟩ := hp
+    haveₛ⟨p,hp,ep⟩ := cover j.val j.isLt ⟨a,ha⟩ (code_m h j.val _ _ ha)
     have hv := (Expr.ands_sat h (l.map pack) (read (y::b::v))).mp ht (pack p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
-    obtain_dep ⟨t,htp,ht⟩ := (ex_idx h 1 (p.rename skip) (y::b::v)).mp hv
+    haveₛ⟨t,htp,ht⟩ := (ex_idx h 1 (p.rename skip) (y::b::v)).mp hv
     refine ⟨t,lt_trans_m (PA.qf_models_m h) htp hb,?_⟩
     rw [← ep]
     exact (correct_m h p (t::y::v) O).mpr ((skip_sat p v t y b).mp ht)
-  obtain_dep ⟨y,hy,hs⟩ := fillₛ spill_m via []
+  haveₛ⟨y,hy,hs⟩ := spill_m via []
   refine ⟨y,hy,fun p ⟨w,hw⟩ => ?_⟩
-  obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
+  haveₛ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
   exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩
 
 theoremₛ back_m .. (H)
@@ -174,7 +175,7 @@ theoremₛ back_m .. (H)
   have finite (k : Nat) : (prefix_m true).satisfies ((params (read u j) B (stack u) (stack v) y).pushFree (N k)) := by
     apply (prefix_sat true (N k) _ _ _ _ _).mpr
     let P (i : Nat) := ¬ ∃ w, lt_l w B ∧ Eval_d (N i) (stack (w::y::v)) O
-    obtain_dep ⟨l,hl,cover⟩ := select_m P k
+    haveₛ⟨l,hl,cover⟩ := select_m P k
     let q := Expr.ors l
     -- 若每个源候选都失败，析取式为每个候选记下一条证据；内部收集统一界住这些证据的见证。
     apply Classical.byContradiction
@@ -185,8 +186,8 @@ theoremₛ back_m .. (H)
       apply no
       refine ⟨x,hx,fun i hi hp => Classical.byContradiction fun np => ?_⟩
       obtain ⟨a,rfl⟩ := (Numeral.lt_value_m h k).mp hi
-      obtain_dep ⟨w,hw⟩ := hp
-      obtain_dep ⟨p,hp,ep⟩ := cover a.val a.isLt np (code_m h a.val _ _ hw)
+      haveₛ⟨w,hw⟩ := hp
+      haveₛ⟨p,hp,ep⟩ := cover a.val a.isLt np (code_m h a.val _ _ hw)
       exact nw ⟨w,(Expr.ors_sat h l (read (w::x::u))).mpr
         ⟨p,hp,(correct_m h p (w::x::u) O).mp (ep.symm ▸ hw)⟩⟩
     let φ : F [s,s,s] := hit_m (numeral_m q.code) (pair_m v₀ v₁)
@@ -194,23 +195,23 @@ theoremₛ back_m .. (H)
         Eval_d (N q.code) (stack (w::x::u)) O := by
       simp only [φ,hit_sat,Numeral.eval_m]
       rfl
-    obtain_dep ⟨b,hb⟩ := collect_m h φ (Env.empty.pushFree (stack u)) (read u j)
+    haveₛ⟨b,hb⟩ := collect_m h φ (Env.empty.pushFree (stack u)) (read u j)
     let ψ := Expr.all (.var (j+1)) (.ex (.var 1) (q.rename skip))
     have hψ : ψ.Sat (read (b::u)) := (all_idx h (j+1) (.ex (.var 1) (q.rename skip)) (b::u)).mpr (by
       intro x hx
-      obtain_dep ⟨w,hw,hv⟩ := hb x hx (by
-        obtain_dep ⟨w,hw⟩ := wit x hx
+      haveₛ⟨w,hw,hv⟩ := hb x hx (by
+        haveₛ⟨w,hw⟩ := wit x hx
         exact ⟨w,(sat x w).mpr ((correct_m h q (w::x::u) O).mpr hw)⟩)
       exact (ex_idx h 1 (q.rename skip) (x::b::u)).mpr ⟨w,hw,
         (skip_sat q u w x b).mpr ((correct_m h q (w::x::u) O).mp ((sat x w).mp hv))⟩)
-    obtain_dep ⟨d,hd,ht⟩ := H ψ ⟨b,hψ⟩
+    haveₛ⟨d,hd,ht⟩ := H ψ ⟨b,hψ⟩
     have hq := (all_idx h (j+1) (.ex (.var 1) (q.rename skip)) (d::v)).mp ht y hy
-    obtain_dep ⟨w,hw,ht⟩ := (ex_idx h 1 (q.rename skip) (y::d::v)).mp hq
-    obtain_dep ⟨p,hp,ht⟩ := (Expr.ors_sat h l (read (w::y::v))).mp ((skip_sat q v w y d).mp ht)
+    haveₛ⟨w,hw,ht⟩ := (ex_idx h 1 (q.rename skip) (y::d::v)).mp hq
+    haveₛ⟨p,hp,ht⟩ := (Expr.ors_sat h l (read (w::y::v))).mp ((skip_sat q v w y d).mp ht)
     exact (hl p hp).2 ⟨w,lt_trans_m (PA.qf_models_m h) hw hd,(correct_m h p (w::y::v) O).mpr ht⟩
-  obtain_dep ⟨x,hx,hs⟩ := fillₛ spill_m via []
+  haveₛ⟨x,hx,hs⟩ := spill_m via []
   refine ⟨x,hx,fun p ⟨w,hw⟩ => ?_⟩
-  obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
+  haveₛ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
   exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Friedman

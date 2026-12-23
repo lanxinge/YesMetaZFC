@@ -28,11 +28,10 @@ theoremₛ mh_rank_evaluation_l {ω χ c d H R X S κ U ρ V μ j}
     ∃ E, M.mem E U ∧ ∀ α, M.mem α E → ∃ Y, Mh_eval_d κ H X α Y ∧
       M.MemberSubset X Y ∧ M.MemberSubset Y H ∧
       ∀ y, M.mem y Y ∧ M.mem y V ↔ M.mem y X ∧ M.mem y V := by
-  obtain_dep ⟨J, C, E, family, _, table, values, hEU, common⟩ :=
-    (fillₛ nm_rank_source_fibers_l via [])
+  haveₛ⟨J, C, E, family, _, table, values, hEU, common⟩ := nm_rank_source_fibers_l via []
   refine ⟨E, hEU, fun α hαE => ?_⟩
   obtain ⟨hα, same⟩ := (common α).mp hαE
-  obtain_dep ⟨Y, eval⟩ := mh_eval_exists_l hZF κ H X α
+  haveₛ⟨Y, eval⟩ := mh_eval_exists_l hZF κ H X α
   exact ⟨Y, eval, by balance [eval.contains_l hZFC] , eval.subset_l,
     by balance [mh_eval_low_l, hU.1, hU.2.1]⟩
 
@@ -65,11 +64,11 @@ theoremₛ mh_rank_growth_l {ω χ c d H R X S κ U ρ V μ j}
       ∀ y, M.mem y Y ∧ M.mem y V ↔ M.mem y X ∧ M.mem y V := by
   have measurable : Measurable_d I κ :=
     ⟨(fillₛ ed_cardinal_l via [I, hZF]), ω, U, hω, hωκ, hU, nonprincipal, complete⟩
-  obtain_dep ⟨β, hβ, bound⟩ := mh_trace_bound_l hZF (measurable.regular_l I hZF) hμ smallX
-  obtain_dep ⟨E, hEU, evaluations⟩ := fillₛ mh_rank_evaluation_l via []
-  obtain_dep ⟨α, hαE, hβα⟩ := fillₛ nm_large_unbounded_l via [hZF, hU, hβ]
+  haveₛ⟨β, hβ, bound⟩ := mh_trace_bound_l hZF (measurable.regular_l I hZF) hμ smallX
+  haveₛ⟨E, hEU, evaluations⟩ := mh_rank_evaluation_l via []
+  haveₛ⟨α, hαE, hβα⟩ := nm_large_unbounded_l via [hZF, hU, hβ]
   have hα := hU.1.1 E hEU α hαE
-  obtain_dep ⟨Y, eval, subXY, subYH, low⟩ := evaluations α hαE
+  haveₛ⟨Y, eval, subXY, subYH, low⟩ := evaluations α hαE
   exact_pack ⟨α, Y, hα, by balance [eval.point_l] , eval, subXY, subYH,
     eval.small_l hZF hα (hκ.mem hμ) smallX,
     fun ξ hξX hξκ => (bound ξ hξX hξκ).elim (fun eq => eq.symm ▸ hβα)
@@ -83,10 +82,8 @@ theoremₛ mh_rank_extension_l ..
       M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y μ ∧ M.mem α κ ∧ M.mem α Y ∧
       (∀ ξ, M.mem ξ X → M.mem ξ κ → M.mem ξ α) ∧
       ∀ y, M.mem y Y ∧ M.mem y V ↔ M.mem y X ∧ M.mem y V := by
-  obtain_dep ⟨α, Y, hακ, hαY, eval, subXY, _, smallY, growth, low⟩ :=
-    (fillₛ mh_rank_growth_l via [])
-  obtain_dep ⟨d', S', modelY, elemY⟩ :=
-    (fillₛ mh_eval_elementary_l via [])
+  haveₛ⟨α, Y, hακ, hαY, eval, subXY, _, smallY, growth, low⟩ := mh_rank_growth_l via []
+  haveₛ⟨d', S', modelY, elemY⟩ := mh_eval_elementary_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

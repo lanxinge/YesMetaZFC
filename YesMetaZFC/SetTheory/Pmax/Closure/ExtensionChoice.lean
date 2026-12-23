@@ -25,12 +25,11 @@ theoremₛ co_pmax_zfc_lr_l {ω Ω Λ m B₀ K₀ z}
           (∀ a, Gval_d LR B R B G a (j a)) ∧ E.IsOmega (j w) ∧
           E.IsHartogsNumber (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) (j k) (j w) ∧
           ∃ r : (LR).Domain, r.val = B₀ ∧ Baire_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CE))) (j w) (j r) := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,powerset⟩ :=
-    (fillₛ co_pmax_powerset_lr_l via [])
+  haveₛ⟨w,k,z₀,B,R,ew,ek,ez,ord,powerset⟩ := co_pmax_powerset_lr_l via []
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,ord,fun G gen => ?_⟩
   dsimp only
   let E := extension_l LR W B R B G
-  obtain_dep ⟨ZE,j,P,S,μ,f,_,_,_,gv,ωE,hκE,reals,pow,seed,oμ,inj,_,all⟩ := powerset G gen
+  haveₛ⟨ZE,j,P,S,μ,f,_,_,_,gv,ωE,hκE,reals,pow,seed,oμ,inj,_,all⟩ := powerset G gen
   let K := ZF.modelsKP ZE
   let J := kp_pair_l K
   obtainₛ D, insert := ⟪P ∪ {P}⟫
@@ -44,8 +43,8 @@ theoremₛ co_pmax_zfc_lr_l {ω Ω Λ m B₀ K₀ z}
   have tcD : Tc_d P D := ⟨trans,(insert P).mpr (Or.inr rfl),fun T tT pT y hy =>
     ((insert y).mp hy).elim (fun yp => tT P pT y yp) (fun eq => eq.symm ▸ pT)⟩
   have eq := tc_unique_l ZE.1 tcD seed
-  obtain_dep ⟨ν,oν,succ⟩ := KP.ordinal_successor_l K oμ
-  obtain_dep ⟨g,ginj⟩ := ZF.insert_bound_l J ZE succ ⟨f,inj⟩ insert
+  haveₛ⟨ν,oν,succ⟩ := KP.ordinal_successor_l K oμ
+  haveₛ⟨g,ginj⟩ := ZF.insert_bound_l J ZE succ ⟨f,inj⟩ insert
   have choice : E.SatisfiesSentence Axioms.choice :=
     la_wellordered_seed_choice_l ZE seed.1 oν (eq ▸ ginj) all
   have CE : E.Models ZFC := ⟨ZE.1,fun s hs => by

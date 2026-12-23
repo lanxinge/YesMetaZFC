@@ -27,12 +27,12 @@ theoremₛ cl_ind_next_graph_l {Ω C} (o : M.IsOrdinal Ω) (club : Oc_club_d Ω 
   case total =>
     intro a ha
     let ψ : Delta0UnarySchema 1 := {code := .mem 1 0,delta0 := .mem ..}
-    obtain_dep ⟨D,hd⟩ := KP.separation_exists_d K ψ ⟨fun _ => a,fun _ => a⟩ C
+    haveₛ⟨D,hd⟩ := KP.separation_exists_d K ψ ⟨fun _ => a,fun _ => a⟩ C
     have test b : M.mem b D ↔ M.mem b C ∧ M.mem a b := hd b
-    obtain_dep ⟨c,hc,ac⟩ := club.2 a ha
-    obtain_dep ⟨b,hb,least⟩ := o.wellOrder.least D (fun b hb => club.1.1 b ((test b).mp hb).1)
+    haveₛ⟨c,hc,ac⟩ := club.2 a ha
+    haveₛ⟨b,hb,least⟩ := o.wellOrder.least D (fun b hb => club.1.1 b ((test b).mp hb).1)
       ⟨c,(test c).mpr ⟨hc,ac⟩⟩
-    obtain_dep ⟨bC,ab⟩ := (test b).mp hb
+    haveₛ⟨bC,ab⟩ := (test b).mp hb
     refine ⟨b,⟨bC,ab,fun c cb cC ac => ?_⟩⟩
     rcases least c ((test c).mpr ⟨cC,ac⟩) with eq | bc
     · exact KP.mem_irrefl_d K b ((Z.1.eq_of_same_members b c eq).symm ▸ cb)
@@ -50,22 +50,22 @@ theoremₛ cl_ind_schedule_club_l {ω Ω C f} (hw : M.IsOmega ω) (wΩ : M.mem �
       ∃ β, M.mem β Ω ∧ ∀ i y, Rd_entry_d i y g → M.mem y β := by
     let F := fn0_function_l K gf
     obtainₛ A, ran := ⟪ranₛ(g)⟫
-    obtain_dep ⟨β,bΩ,bnd⟩ := (reg.range_bounded_of_domain_mem Z I aΩ F ran).exists_bound
-    obtain_dep ⟨d,dΩ,bd⟩ := lim.2.2 β bΩ
+    haveₛ⟨β,bΩ,bnd⟩ := (reg.range_bounded_of_domain_mem Z I aΩ F ran).exists_bound
+    haveₛ⟨d,dΩ,bd⟩ := lim.2.2 β bΩ
     exact ⟨d,dΩ,fun i y iy => (bnd y ((ran y).mpr ⟨i,iy⟩)).elim (fun e => e.symm ▸ bd)
       (fun yb => (lim.1.mem dΩ).transitive β bd y yb)⟩
-  obtain_dep ⟨D,hD,spec⟩ := cl_function_club_l K (ZF.separates_l Z) hw wΩ lim (fun h r => bound h r) fn
+  haveₛ⟨D,hD,spec⟩ := cl_function_club_l K (ZF.separates_l Z) hw wΩ lim (fun h r => bound h r) fn
   have acc a : M.mem a D ↔ M.mem a Ω ∧ Oc_acc_d C a := by
     refine (spec a).trans (and_congr_right fun aΩ => ⟨?_,?_⟩)
     · rintro ⟨la,h⟩
       have co x (xa : M.mem x a) : ∃ y, M.mem y a ∧ M.mem x y ∧ M.mem y C := by
         chaseₛ [fn, (lim.1.transitive a aΩ x xa)] at x as ⟨y,_,xy⟩
         exact ⟨y,h x y xa xy,(read x y xy).2.1,(read x y xy).1⟩
-      obtain_dep ⟨x,xa⟩ := la.2.1
+      haveₛ⟨x,xa⟩ := la.2.1
       exact ⟨(co x xa).imp fun y h => ⟨h.1,h.2.2⟩,co⟩
     · intro h
       refine ⟨h.limit_l (lim.1.mem aΩ),fun x y xa xy => ?_⟩
-      obtain_dep ⟨c,ca,xc,cC⟩ := h.2 x xa
+      haveₛ⟨c,ca,xc,cC⟩ := h.2 x xa
       have yΩ := (fn.bound_l xy).2
       rcases lim.1.wellOrder.linear.compare y yΩ c (lim.1.transitive a aΩ c ca) with eq | yc | cy
       · exact (Z.1.eq_of_same_members y c eq).symm ▸ ca
@@ -73,7 +73,7 @@ theoremₛ cl_ind_schedule_club_l {ω Ω C f} (hw : M.IsOmega ω) (wΩ : M.mem �
       · exact ((read x y xy).2.2 c cy cC xc).elim
   refine ⟨D,hD,acc,fun a ha => club.1.2 a ((acc a).mp ha).1 ((acc a).mp ha).2,?_⟩
   intro a b _ ab hb
-  obtain_dep ⟨c,cb,ac,cC⟩ := ((acc b).mp hb).2.2 a (read a b ab).2.1
+  haveₛ⟨c,cb,ac,cC⟩ := ((acc b).mp hb).2.2 a (read a b ab).2.1
   exact (read a b ab).2.2 c cb cC ac
 
 end YesMetaZFC.SetTheory.Pmax

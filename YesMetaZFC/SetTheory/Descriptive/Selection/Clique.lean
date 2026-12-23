@@ -50,7 +50,7 @@ theoremₛ dpc_pool_l (A R : M.Domain) : ∃ P, Dpc_pool_d A R P := by
   obtainₛ B,pow := ⟪𝒫(A)⟫
   obtainₛ P,read := ⟪p ∈ B | Dpc_clique_d(A,R,p)⟫
   have take {p} (cl : Dpc_clique_d A R p) := (read p).mpr ⟨(pow p).mpr cl.1,cl⟩
-  obtain_dep ⟨o,empty⟩ := KP.exists_empty k
+  haveₛ⟨o,empty⟩ := KP.exists_empty k
   refine ⟨P,⟨o,take ⟨fun _ h => (empty _ h).elim,fun _ h => (empty _ h).elim⟩,fun x _ => empty x⟩,?_⟩
   intro p hp
   have cl := ((read p).mp hp).2
@@ -71,7 +71,7 @@ theoremₛ Dpc_select_d.extend_l (h : Dpc_select_d A R D S) (pool : Dpc_pool_d A
     ∃ q, M.mem q P ∧ M.MemberSubset q S ∧ M.MemberSubset p q ∧ M.mem x q := by
   have ok : Dpc_add_d R p x :=
     ⟨h.1.2 _ xs _ xs,fun _ hy => ⟨h.1.2 _ xs _ (ps _ hy),h.1.2 _ (ps _ hy) _ xs⟩⟩
-  obtain_dep ⟨q,qp,pq,xq,sub⟩ := (pool.2 p pp).2 x (h.1.1 _ xs) ok
+  haveₛ⟨q,qp,pq,xq,sub⟩ := (pool.2 p pp).2 x (h.1.1 _ xs) ok
   exact ⟨q,qp,fun y yq => (sub y yq).elim (ps y) (fun e => e.symm ▸ xs),pq,xq⟩
 
 theoremₛ Dpc_select_d.survive_l (k : M.Models KP) (h : Dpc_select_d A R D S)
@@ -81,8 +81,8 @@ theoremₛ Dpc_select_d.survive_l (k : M.Models KP) (h : Dpc_select_d A R D S)
   refine hist.greatest_l k (G := G) (fun _ hy => ((read _).mp hy).1) ?_ p ((read p).mpr ⟨pp,ps⟩)
   intro q qg d dd
   obtain ⟨qp,qs⟩ := (read q).mp qg
-  obtain_dep ⟨x,xs,xd⟩ := h.2 _ dd
-  obtain_dep ⟨r,rp,rs,qr,xr⟩ := h.extend_l pool qp qs xs
+  haveₛ⟨x,xs,xd⟩ := h.2 _ dd
+  haveₛ⟨r,rp,rs,qr,xr⟩ := h.extend_l pool qp qs xs
   exact ⟨r,(read _).mpr ⟨rp,rs⟩,qr,x,xr,xd⟩
 
 end YesMetaZFC.SetTheory.Descriptive

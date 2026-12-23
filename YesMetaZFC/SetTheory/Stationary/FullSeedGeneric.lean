@@ -27,18 +27,18 @@ theoremₛ ft_seed_generic_l {a X} (ha : M.mem a P) (union : M.IsUnionOf X a)
     have sub := (ft_le_read_l hZF.1 hY s.union bs).1
     have ba : Ft_le_d (M := M) b a := by
       refine_pack ⟨Y,X,hY,union,fun x hx => sub x (seed.1 x hx),fun z hz => ?_⟩
-      obtain_dep ⟨x,y,hx,hy,xy⟩ := values z hz
+      haveₛ⟨x,y,hx,hy,xy⟩ := values z hz
       have eq := c.eval_unique_l I hZF.1 hy (constant.eval_l hZF bc hz)
       exact ⟨x,eq ▸ xy,(seed.eval_l I hZF.1 bs hz x).mp hx⟩
     balance [generic.upward, order, generic.proper]
   · intro hG
-    obtain_dep ⟨b,hb,ba,bs⟩ := ft_generic_common_l order generic hG s.generic
-    obtain_dep ⟨d,hd,db,dc⟩ := ft_generic_common_l order generic hb c.generic
+    haveₛ⟨b,hb,ba,bs⟩ := ft_generic_common_l order generic hG s.generic
+    haveₛ⟨d,hd,db,dc⟩ := ft_generic_common_l order generic hb c.generic
     have da := ft_le_trans_l hZF.1 db ba
     have ds := ft_le_trans_l hZF.1 db bs
     obtainₛ Y, hY := ⟪⋃d⟫
     refine ⟨d,hd,ds,dc,fun z hz => ?_⟩
-    obtain_dep ⟨x,hx,cap⟩ := (ft_le_read_l hZF.1 hY union da).2 z hz
+    haveₛ⟨x,hx,cap⟩ := (ft_le_read_l hZF.1 hY union da).2 z hz
     exact ⟨x,a,(seed.eval_l I hZF.1 ds hz x).mpr cap,constant.eval_l hZF dc hz,hx⟩
 
 end YesMetaZFC.SetTheory.Stationary

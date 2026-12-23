@@ -14,6 +14,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ActivityRead
 import YesMetaZFC.Model.SetTheory.ClassChoice
 import YesMetaZFC.SetTheory.HereditaryCover
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部有限下降历史
 
@@ -31,8 +32,8 @@ set_predicate Pn_cell_d / pn_cell_m (r a X P π ι) in M :=
 
 theoremₛ Pn_cell_d.unique_l {r a X P π ι b Y N σ η : M.Domain}
     (h : Pn_cell_d r a X P π ι) (g : Pn_cell_d r b Y N σ η) : a = b ∧ X = Y ∧ P = N ∧ π = σ ∧ ι = η := by
-  obtain_dep ⟨q, hq, hr⟩ := h
-  obtain_dep ⟨q', hq', hr'⟩ := g
+  haveₛ⟨q, hq, hr⟩ := h
+  haveₛ⟨q', hq', hr'⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq hq'
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hr hr'
   balance via []
@@ -41,12 +42,12 @@ theoremₛ Pn_cell_d.unique_l {r a X P π ι b Y N σ η : M.Domain}
 theoremₛ Pn_row_d.cell_l {ω a X P π ι C} (h : Pn_row_d hZF ω a X P π ι)
     (ct : M.TransitiveSet C) (algebra : Sc_algebra_d C) (ha : M.mem a C) (hP : M.mem P C) :
     ∃ r, M.mem r C ∧ Pn_cell_d r a X P π ι := by
-  obtain_dep ⟨_, R, S, c, μ, K, _, hn, model, hp, hi, emb, _⟩ := h
+  haveₛ⟨_, R, S, c, μ, K, _, hn, model, hp, hi, emb, _⟩ := h
   have hX := sc_function_domain_mem_l hZF model.source.omega model.source.transitive hn model.source.theory hp
     (fn0_of_function_l (ZF.modelsKP hZF) emb.1.1)
-  obtain_dep ⟨t, ht, pair⟩ := algebra.kpair_l (ct P hP π hp) (ct P hP ι hi)
-  obtain_dep ⟨q, hq, triple⟩ := algebra.kpair_l ha ht
-  obtain_dep ⟨v, hv, pair'⟩ := algebra.kpair_l hP hq
+  haveₛ⟨t, ht, pair⟩ := algebra.kpair_l (ct P hP π hp) (ct P hP ι hi)
+  haveₛ⟨q, hq, triple⟩ := algebra.kpair_l ha ht
+  haveₛ⟨v, hv, pair'⟩ := algebra.kpair_l hP hq
   balance via [algebra.kpair_l (ct P hP X hX) hv]
 
 section
@@ -119,7 +120,7 @@ theoremₛ Pn_history_d.push_l {ω Q L C m H a X P π ι s}
     ∃ k G, M.SuccessorOf k m ∧ Pn_history_d hZF ω Q L C k G ∧
       ∀ i t, Rd_entry_d i t G ↔ Rd_entry_d i t H ∨ i = m ∧ t = s := by
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
-  obtain_dep ⟨G, gf, spec⟩ := it_move_push_l (ZF.modelsKP hZF) (fn0_function_l (ZF.modelsKP hZF) h.function).1
+  haveₛ⟨G, gf, spec⟩ := it_move_push_l (ZF.modelsKP hZF) (fn0_function_l (ZF.modelsKP hZF) h.function).1
     (fun t ht => ir m (h.function.bound_l ht).1)
   letₛ k := ⟪succₛ(m)⟫
   have km i : M.mem i k ↔ M.mem i m ∨ i = m := (hk i).trans
@@ -141,7 +142,7 @@ theoremₛ Pn_history_d.push_l {ω Q L C m H a X P π ι s}
     · have hi : Rd_entry_d i u H := ((spec i u).mp hi).elim id
         (fun eq => (ir m (mo.transitive j (h.function.bound_l hj).1 m (eq.1 ▸ hij))).elim)
       balance [h.past]
-    · obtain_dep ⟨rfl, rfl, rfl, rfl, rfl⟩ := hs.unique_l cv
+    · haveₛ⟨rfl, rfl, rfl, rfl, rfl⟩ := hs.unique_l cv
       have hi : Rd_entry_d i u H := ((spec i u).mp hi).elim id (fun eq => (ir j (eq.1 ▸ hij)).elim)
       balance [past]
 
@@ -157,20 +158,20 @@ theoremₛ Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P 
   refine h.push_l hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hn hm) next hq hs hC ?_
   intro i u a₀ X₀ P₀ π₀ ι₀ hi cu
   rcases (hm i).mp (h.function.bound_l hi).1 with hin | eq
-  · obtain_dep ⟨prior, below, _⟩ := fillₛ h.past via []
+  · haveₛ⟨prior, below, _⟩ := h.past via []
     rcases prior with ⟨e₁, e₂, e₃, no⟩ | ⟨k, α, β, hik, hk, hl', first, previous, exactness⟩
     · subst X₀ P₀ π₀
       exact ⟨Or.inr ⟨n, ρ, φ, Or.inr hin, hm.predecessor_mem, hl, fun ν hv => (no ν hv).elim, adjacent, strength⟩,
         Or.inr inside, fun _ => inside⟩
     · haveₛ hαρ := increasing via []
-      obtain_dep ⟨_, R, S, c, μ, K, mx, my, ready, _, _, emb, _⟩ := row
+      haveₛ⟨_, R, S, c, μ, K, mx, my, ready, _, _, emb, _⟩ := row
       have hβφ := ((my.2 β φ).mp ((emb.relation_l I hZF ready.source.omega mx.1 my.1
         previous.right_end adjacent.left_end).mp ((mx.2 α ρ).mpr
           ⟨by chaseₛ [previous.right_end] , by chaseₛ [adjacent.left_end] , hαρ⟩))).2.2
       have member := below.elim (fun eq => eq.symm ▸ inside) (fun mem => previous.target_left N mem P inside)
       exact ⟨Or.inr ⟨k, α, β, hik, (hm k).mpr (Or.inl hk), hl', first,
         (fillₛ previous.trans_l via []), (fillₛ adjacent.strength_l via [])⟩, Or.inr member, fun _ => member⟩
-  · obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := fillₛ pn_history_tip_eq_l via []
+  · haveₛ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pn_history_tip_eq_l via []
     exact ⟨Or.inr ⟨i, ρ, φ, Or.inl rfl, hm.predecessor_mem, hl, fun _ _ => rfl, adjacent, strength⟩,
       Or.inr inside, fun _ => inside⟩
 
@@ -181,18 +182,18 @@ theoremₛ Pn_history_d.pad_push_l {ω Q L C n m H r b Y N σ η}
     (hq : Rd_entry_d m b Q) (inactive : ∀ ρ, ¬ Rd_entry_d n ρ L) :
     ∃ k G, M.SuccessorOf k m ∧ Pn_history_d hZF ω Q L C k G ∧
       ∀ i t, Rd_entry_d i t G ↔ Rd_entry_d i t H ∨ i = m ∧ t = r := by
-  obtain_dep ⟨b₀, Y₀, N₀, σ₀, η₀, cell₀, hb, _⟩ := h.rows n r hr
-  obtain_dep ⟨eb, eY, eN, eσ, eη⟩ := cell₀.unique_l cell
+  haveₛ⟨b₀, Y₀, N₀, σ₀, η₀, cell₀, hb, _⟩ := h.rows n r hr
+  haveₛ⟨eb, eY, eN, eσ, eη⟩ := cell₀.unique_l cell
   subst b₀ Y₀ N₀ σ₀ η₀
   refine h.push_l hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) hn hm) row hq cell (h.function.bound_l hr).2 ?_
   intro i u a X P π ι hi cu
   rcases (hm i).mp (h.function.bound_l hi).1 with hin | eq
-  · obtain_dep ⟨prior, below, strict⟩ := fillₛ h.past via []
+  · haveₛ⟨prior, below, strict⟩ := h.past via []
     refine ⟨?_, below, strict⟩
     rcases prior with same | ⟨k,ρ,φ,hik,hk,hl,first,same⟩
     · exact Or.inl same
     · exact Or.inr ⟨k,ρ,φ,hik,(hm k).mpr (Or.inl hk),hl,first,same⟩
-  · obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := fillₛ pn_history_tip_eq_l via []
+  · haveₛ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pn_history_tip_eq_l via []
     exact ⟨Or.inl ⟨rfl,rfl,rfl,inactive⟩, Or.inl rfl, fun ⟨ρ,hρ⟩ => (inactive ρ hρ).elim⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -215,7 +216,7 @@ private theoremₛ it_local_kappa_bounds_l (hZF : M.Models ZF) {ω X R κ L F}
     (cd_x : ∃ c, Smem_d I c X R)
     (lc_x : It_local_d I ω X R κ L F) :
     M.mem ω κ ∧ M.mem κ L := by
-  obtain_dep ⟨hω, _, _, _, sat⟩ := (it_local_mem_l I cd_x).mp lc_x
+  haveₛ⟨hω, _, _, _, sat⟩ := (it_local_mem_l I cd_x).mp lc_x
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hω⟩⟩
   let J := rt_pair_l ht_x nx hZF.1 alg_x.pair
   have ext := rt_model_ext_l hZF.1 ht_x nx
@@ -242,16 +243,16 @@ theoremₛ pn_copy_step_l
     (hd : Smem_d I a D Q) (hLD : M.mem L D) :
     ∃ B k ξ, M.mem B N' ∧ Pn_row_d hZF ω a D B k ξ ∧
       Es_strength_d N L D ∧ Pn_agree_d N N' σ D B k L L' := by
-  obtain_dep ⟨target, branches, hierarchy, power, cover, small, closure⟩ := target
+  haveₛ⟨target, branches, hierarchy, power, cover, small, closure⟩ := target
   have image_lt {x y u v} (hx : Rd_entry_d x y σ) (hu : Rd_entry_d u v σ) (hxu : M.mem x u) : M.mem y v :=
     ((h₁.2 y v).mp ((hσ.relation_l I hZF owner.omega h₀.1 h₁.1 hx hu).mp
       ((h₀.2 x u).mpr ⟨by chaseₛ, by chaseₛ, hxu⟩))).2.2
   have inaccessible' := inaccessible.map_l hZF owner.omega owner.transitive owner'.transitive h₀ h₁ hσ hLσ
-  obtain_dep ⟨reg', sizes'⟩ := ocl L' inaccessible'
+  haveₛ⟨reg', sizes'⟩ := ocl L' inaccessible'
   have sizes := (hσ.rank_size_l hZF owner.omega owner.transitive owner'.transitive h₀ h₁ hLσ).mpr sizes'
   have limit := inaccessible.limit_l (ZF.modelsKP hZF) owner.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair
   have limit' := inaccessible'.limit_l (ZF.modelsKP hZF) owner'.transitive (owner'.algebra_l (ZF.modelsKP hZF)).pair
-  obtain_dep ⟨V, f, hV, hv, hf, bij⟩ := sizes.level
+  haveₛ⟨V, f, hV, hv, hf, bij⟩ := sizes.level
   have input : ∃ ρ φ, Pn_agree_d X Y π N N' σ ρ φ ∧ M.mem κ ρ := by
     rcases prior with ⟨rfl, rfl, rfl⟩ | h
     · chaseₛ [hσ.1] at V as ⟨V', hV', hVV⟩
@@ -259,19 +260,19 @@ theoremₛ pn_copy_step_l
       exact ⟨L, L', ⟨owner.transitive, owner'.transitive, owner.transitive, owner'.transitive, limit, limit',
         ⟨V, hV, hV, hv, hv, fun _ _ _ => Iff.rfl⟩, ⟨V', hV', hV', hv', hv'⟩, hLσ, hLσ⟩,
         (it_local_kappa_bounds_l hZF owner.transitive (owner.algebra_l (ZF.modelsKP hZF)) owner.code loc).2⟩
-    · obtain_dep ⟨ρ, φ, coincide, exactness⟩ := h
+    · haveₛ⟨ρ, φ, coincide, exactness⟩ := h
       exact ⟨ρ, φ, coincide, ea_critical_bound_l hZF source owner agree
         (fillₛ loc.ordinals_l .. owner.transitive owner.code).1 coincide.source_limit.1 exactness.2⟩
-  obtain_dep ⟨ρ, φ, coincide, hκρ⟩ := input
-  obtain_dep ⟨_, agree', maps⟩ := coincide.copy_l hZF source owner target owner' hκρ
+  haveₛ⟨ρ, φ, coincide, hκρ⟩ := input
+  haveₛ⟨_, agree', maps⟩ := coincide.copy_l hZF source owner target owner' hκρ
     (image_lt hκσ coincide.right_end hκρ)
-  obtain_dep ⟨W₀, hW₀, _, w₀, _, points⟩ := coincide.source_rank
+  haveₛ⟨W₀, hW₀, _, w₀, _, points⟩ := coincide.source_rank
   have hκπ := (points κ κ' (w₀.ordinal_subset_l hZF source.transitive hW₀ κ hκρ)).mpr hκσ
-  obtain_dep ⟨C, hC, _, iso⟩ := ep_transitive_code_l hZF owner (hv.transitive_l owner.transitive hV) hf bij
+  haveₛ⟨C, hC, _, iso⟩ := ep_transitive_code_l hZF owner (hv.transitive_l owner.transitive hV) hf bij
   have level : Er_level_d N L V := ⟨hV, hv, C, f, hC, hf, iso⟩
-  obtain_dep ⟨P', R', o', j', k, next', mdl', ultra', hk, hLP, hLP', fixed, endpoint, _, _, _,
+  haveₛ⟨P', R', o', j', k, next', mdl', ultra', hk, hLP, hLP', fixed, endpoint, _, _, _,
     pb, ph, pp, pc, ps, pcl, back, countable, models, ⟨KP, ready⟩, KP', ready'⟩ :=
-    (fillₛ ep_copy_successor_l via [])
+    ep_copy_successor_l via []
   have hP := ready.transitive
   have hP' := ready'.transitive
   have hj := ultra.elementary_l hZF hm.1 mdl.1
@@ -281,32 +282,32 @@ theoremₛ pn_copy_step_l
   have old_hierarchy := (sc_hierarchy_iff_l hZF source.omega source.transitive target.transitive hm hn hπ).mpr hierarchy
   have old_powers := (sc_power_iff_l hZF source.omega source.transitive target.transitive hm hn hπ).mpr power
   have next : Ep_successor_d hZF ω κ L X R F P Rₚ := by
-    obtain_dep ⟨X₀, R₂, P₀, S₀, J, O, Z, A, p, U, V, q, u, C, W, i, e,
+    haveₛ⟨X₀, R₂, P₀, S₀, J, O, Z, A, p, U, V, q, u, C, W, i, e,
       mx, nx, system, lim, model, wc, bij, he, _⟩ := ultra
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx.1 hm.1
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I nx.1 mdl.1
     exact_pack ⟨J, O, Z, A, p, U, V, q, u, C, W, o, e, system, lim, model, mdl, hP, wc, bij, he⟩
-  obtain_dep ⟨W, hWN, wN, wP, _, es, _⟩ := fillₛ loc.rank_agree_l via [
+  haveₛ⟨W, hWN, wN, wP, _, es, _⟩ := loc.rank_agree_l via [
     (sc_hierarchy_iff_l hZF source.omega source.transitive hP hm mdl hj).mp old_hierarchy,
     (sc_power_iff_l hZF source.omega source.transitive hP hm mdl hj).mp old_powers]
   have loc' := loc.map_l hZF owner.omega h₀.1 h₁.1 hσ
     (hσ.omega_l I hZF owner.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem) hκσ hLσ hFσ
   have strength' := strength.map_l hZF owner.omega owner.transitive owner'.transitive h₀ h₁ hσ owner'.theory hκσ hLσ hFσ
-  obtain_dep ⟨W', hWN', wN', wP', _, _, same⟩ := fillₛ loc'.rank_agree_l via []
+  haveₛ⟨W', hWN', wN', wP', _, _, same⟩ := loc'.rank_agree_l via []
   have copy := inaccessible'
-  obtain_dep ⟨_, _, above⟩ := copy
+  haveₛ⟨_, _, above⟩ := copy
   have hωL' : M.mem ω L' := (Formula.satisfies_mem_iff _ _ _).mp ((Formula.satisfies_conj_iff _ _ _).mp above).1
-  obtain_dep ⟨KN, ow⟩ := owner'.rebase_l (hσ.1.1.output_mem_of_pairMember hLσ) (limit'.1.transitive ω hωL')
+  haveₛ⟨KN, ow⟩ := owner'.rebase_l (hσ.1.1.output_mem_of_pairMember hLσ) (limit'.1.transitive ω hωL')
     (sc_ordinal_small_l hZF owner'.omega owner'.transitive h₁ owner'.theory (hσ.1.1.output_mem_of_pairMember hLσ) limit'.1)
   -- 给共同秩层加入支撑端点，整张限制一次回收，随后小壳保持同一端点。
-  obtain_dep ⟨C₀, f₀, _, hf₀, iso₀⟩ := wP.code
-  obtain_dep ⟨U, f, hU, hf, us, uf⟩ := sc_insert_enumeration_l hZF ready.omega hP mdl ready.theory
+  haveₛ⟨C₀, f₀, _, hf₀, iso₀⟩ := wP.code
+  haveₛ⟨U, f, hU, hf, us, uf⟩ := sc_insert_enumeration_l hZF ready.omega hP mdl ready.theory
     ready.omega_mem ready.cardinal_mem ready.below wP.member hf₀ ready.cardinal_mem (iso₀.bijection_l (ZF.modelsKP hZF))
   have wt := wP.hierarchy.transitive_l hP wP.member
   have ut : M.TransitiveSet U := fun x hx y hy => (us y).mpr (Or.inl
     (((us x).mp hx).elim (fun hx => wt x hx y hy) (fun eq => wP.hierarchy.ordinal_subset_l hZF hP wP.member y (eq ▸ hy))))
-  obtain_dep ⟨_, _, sameU, _⟩ := models U f ut hf uf
-  obtain_dep ⟨_, τ, hτ, τs⟩ := ep_copy_countable_restriction_l hZF ready ow ready'
+  haveₛ⟨_, _, sameU, _⟩ := models U f ut hf uf
+  haveₛ⟨_, τ, hτ, τs⟩ := ep_copy_countable_restriction_l hZF ready ow ready'
     (fun μ hμ => (same μ hμ).subset_l) mdl mdl' hk owner.transitive h₀ h₁ hσ hσN hηN is limit.1 hLσ
     (reg' ω hωL') fixed ut hf uf
   chaseₛ [hσ.1] at W as ⟨W₀, hW₀, hWW⟩
@@ -320,7 +321,7 @@ theoremₛ pn_copy_step_l
         ((h₀.2 x W).mpr ⟨owner.transitive W hWN x hx, hWN, hx⟩))).2.2)
     · exact Or.inr (hσ.1.1.1.2 x y L' hs hLσ)
   -- 原树的严格秩段先取复制像；内部正则性和旧域可数编号均由实际图传输。
-  obtain_dep ⟨B₀, G, hB₀, hG, cert⟩ := rank
+  haveₛ⟨B₀, G, hB₀, hG, cert⟩ := rank
   have hα := sc_function_domain_mem_l hZF ready.omega hP mdl ready.theory hG (cert D hD).2.1
   have rank : Vr_d P α D := ⟨B₀, G, hB₀, hG, cert⟩
   have dt := rank.transitive_l hP hD
@@ -328,33 +329,33 @@ theoremₛ pn_copy_step_l
   haveₛ hωα := rank.ordinal_height_l via [hZF, ready.omega.isOrdinal (ZF.modelsKP hZF)]
   have hαl := sc_omega_bound_limit_l hZF ready.omega hP mdl ready.theory ready.omega_mem hα
     (cert D hD).1 ⟨ω, hωα⟩ (regular ω hωα)
-  obtain_dep ⟨hWD, wD⟩ := rank.rank_l hZF hP hD hαl hLD wP.member wP.hierarchy
+  haveₛ⟨hWD, wD⟩ := rank.rank_l hZF hP hD hαl hLD wP.member wP.hierarchy
   have hLα := rank.ordinal_height_l hZF hP hD limit.1 hLD
   have wd := (rank.compare_l hZF hP hD wP.member wP.hierarchy ((cert D hD).1.transitive L hLα)).1
   have ud : M.MemberSubset U D := fun x hx => ((us x).mp hx).elim (wd x) (fun eq => eq ▸ hLD)
   chaseₛ [hk.1] at α as ⟨β, _, hαβ⟩
-  obtain_dep ⟨A, a', Q', r, hA, ra, regularA, hDA, modelA, rs, er⟩ :=
+  haveₛ⟨A, a', Q', r, hA, ra, regularA, hDA, modelA, rs, er⟩ :=
     ep_rank_restriction_l hZF ready ready' mdl mdl' hk hD rank regular hd hαβ
   chaseₛ as hLA : M.mem L' A
   haveₛ hLβ := ra.ordinal_height_l via [hZF, limit'.1]
-  have bo : M.IsOrdinal β := by obtain_dep ⟨_, _, _, _, cert⟩ := ra; exact (cert A hA).1
+  have bo : M.IsOrdinal β := by haveₛ⟨_, _, _, _, cert⟩ := ra; exact (cert A hA).1
   have wa := (ra.compare_l hZF hP' hA wP'.member wP'.hierarchy (bo.transitive L' hLβ)).1
-  obtain_dep ⟨hPP, ξ, hξ, pξ⟩ := fillₛ countable via []
+  haveₛ⟨hPP, ξ, hξ, pξ⟩ := countable via []
   have hDP := hP' P hPP D hD
-  obtain_dep ⟨ζ, hζ, dζ⟩ := ((fillₛ Sc_index_d.of_injection_l .. (ready.omega.isOrdinal (ZF.modelsKP hZF)) pξ).mono_l
+  haveₛ⟨ζ, hζ, dζ⟩ := ((fillₛ Sc_index_d.of_injection_l .. (ready.omega.isOrdinal (ZF.modelsKP hZF)) pξ).mono_l
     (hP D hD)).restrict_l hZF ready'.omega hP' mdl' ready'.theory hDP ready'.omega_mem hξ
   have prescribed x y (hxy : Rd_entry_d x y τ) : Rd_entry_d x y r :=
     (rs.2 x y).mpr ⟨ud x ((τs.2 x y).mp hxy).1, ((τs.2 x y).mp hxy).2⟩
-  obtain_dep ⟨B, e, T, j, s, ζ, J, hBN, hBP, bt, mb, _, _, sb, bb, bh, bp, bc, bs, bcl,
+  haveₛ⟨B, e, T, j, s, ζ, J, hBN, hBP, bt, mb, _, _, sb, bb, bh, bp, bc, bs, bcl,
     wb, _, db, hs, hζ, elem, ct, keep⟩ := ep_skolem_rank_step_l hZF ready' ow ps back pb ph pp wP'
       hA ra regularA wa hLA hDP dt hd modelA hτ hζ dζ er prescribed
-  obtain_dep ⟨Z, hZ, zB⟩ := bh L' sb.cardinal_mem limit'.1
+  haveₛ⟨Z, hZ, zB⟩ := bh L' sb.cardinal_mem limit'.1
   have eq := vr_cross_l hZF hP' bt wP'.member hZ wP'.hierarchy zB wb
     (fun A _ t ht _ => hP' B hBP t ht)
   subst Z
   have exactness : Es_strength_d N L D := by
     refine ⟨fun β hβ x hx sub => rank.subset_mem_l hP hD (dt L hLD β hβ) (es.1 β hβ x hx sub) sub, ?_⟩
-    obtain_dep ⟨x, hx, sub, missing⟩ := es.2
+    haveₛ⟨x, hx, sub, missing⟩ := es.2
     exact ⟨x, hx, sub, fun hxD => missing (hP D hD x hxD)⟩
   have kept x y (hx : M.mem x W ∨ x = L) (hxy : Rd_entry_d x y σ) : Rd_entry_d x y s := by
     have hxU := (us x).mpr hx
@@ -401,8 +402,8 @@ theoremₛ pn_cut_step_l
     (prior : (A = B ∧ Y = Z ∧ π = σ) ∨ ∃ ρ φ, Pn_agree_d A Y π B Z σ ρ φ ∧ Es_strength_d A ρ B) :
     ∃ C τ ξ L', M.mem C Z ∧ Pn_row_d hZF ω d D C τ ξ ∧ Es_strength_d B L D ∧
       Pn_agree_d B Z σ D C τ L L' := by
-  obtain_dep ⟨ta, R₂, S₂, e, μ, J, ma₀, my, sy, hp, hi, ep, ip⟩ := left
-  obtain_dep ⟨bt, R₃, S₃, f, ν, J', mb₀, mz, sz, hs, he, es, is⟩ := right
+  haveₛ⟨ta, R₂, S₂, e, μ, J, ma₀, my, sy, hp, hi, ep, ip⟩ := left
+  haveₛ⟨bt, R₃, S₃, f, ν, J', mb₀, mz, sz, hs, he, es, is⟩ := right
   obtain ⟨_, rfl⟩ := smdl_unique_l I ma₀.1 ma.1
   obtain ⟨_, rfl⟩ := smdl_unique_l I mb₀.1 mb.1
   have hκL : M.mem κ L := (it_local_kappa_bounds_l hZF owner.transitive (owner.algebra_l (ZF.modelsKP hZF)) owner.code loc).2
@@ -413,13 +414,13 @@ theoremₛ pn_cut_step_l
   have hκA : M.mem κ A := by
     rcases prior with ⟨eq, _, _⟩ | ⟨ρ, φ, common, exactness⟩
     · exact eq.symm ▸ hκB
-    · obtain_dep ⟨x, hx, sub, missing⟩ := exactness.2
+    · haveₛ⟨x, hx, sub, missing⟩ := exactness.2
       have bound := ea_critical_bound_l hZF source owner agree ko common.source_limit.1
         ⟨x, source.transitive A hA x hx, sub, fun hxN => missing
           (rb.subset_mem_l owner.transitive hB (by chaseₛ [common.right_end]) hxN sub)⟩
-      obtain_dep ⟨W, hw, _, rank, _⟩ := common.source_rank
+      haveₛ⟨W, hw, _, rank, _⟩ := common.source_rank
       exact ta W hw κ (rank.ordinal_subset_l hZF ta hw κ bound)
-  obtain_dep ⟨KB, sb⟩ := owner.rank_l hZF hB rb limit gb hωB mb hκB ko owner.below
+  haveₛ⟨KB, sb⟩ := owner.rank_l hZF hB rb limit gb hωB mb hκB ko owner.below
   have localB := loc.rank_l hZF owner hB rb limit hκB hLB hFB ⟨_, mb⟩
   haveₛ inaccessibleB := inaccessible.rank_l via [hZF, owner.transitive, (owner.algebra_l (ZF.modelsKP hZF)).pair]
   chaseₛ [es.1] at κ as ⟨κ', hκZ, ek⟩
@@ -427,8 +428,8 @@ theoremₛ pn_cut_step_l
   chaseₛ [es.1] at F as ⟨F', _, ef⟩
   have sizes := (es.rank_size_l hZF owner.omega bt sz.source.transitive mb mz el).mpr
     (sz.inaccessible L' (inaccessibleB.map_l hZF owner.omega bt sz.source.transitive mb mz es el)).2
-  obtain_dep ⟨W, q, hw, wr, hq, bij⟩ := sizes.level
-  obtain_dep ⟨U, hu, _, iso⟩ := ep_transitive_code_l hZF sb (wr.transitive_l bt hw) hq bij
+  haveₛ⟨W, q, hw, wr, hq, bij⟩ := sizes.level
+  haveₛ⟨U, hu, _, iso⟩ := ep_transitive_code_l hZF sb (wr.transitive_l bt hw) hq bij
   have level : Er_level_d B L W := ⟨hw, wr, U, q, hu, hq, iso⟩
   have ll := inaccessibleB.limit_l (ZF.modelsKP hZF) bt (sb.algebra_l (ZF.modelsKP hZF)).pair
   have exactB := strength.rank_l hZF sb owner.transitive hB rb limit hLB hFB ll hκL level
@@ -438,8 +439,8 @@ theoremₛ pn_cut_step_l
   have family := (localB.measures_l hZF sb.omega (sb.read_source_l hZF) sb.code sb.theory).transfer_l full
   have coherent := (localB.coherent_l hZF (sb.read_source_l hZF) sb.code).transfer_l hZF full
   have lo := (fillₛ loc.ordinals_l .. owner.transitive owner.code).2
-  obtain_dep ⟨la, KA, a', R', γ', V', v, S', j', sa, code, _, eαγ, hV, rv, gv, mv, edge, _, _⟩ :=
-    (fillₛ it_ultra_rank_l via [])
+  haveₛ⟨la, KA, a', R', γ', V', v, S', j', sa, code, _, eαγ, hV, rv, gv, mv, edge, _, _⟩ :=
+    it_ultra_rank_l via []
   have eq := (ultra.elementary_l hZF mx.1 mp.1).1.1.1.2 α γ' γ eαγ image
   subst γ'
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 code ma
@@ -450,24 +451,24 @@ theoremₛ pn_cut_step_l
     rcases prior with ⟨_, _, eq⟩ | ⟨ρ, φ, common, exactness⟩
     · exact eq.symm ▸ ek
     · have bound := ea_critical_bound_l hZF sa sb cut_agree ko common.source_limit.1 exactness.2
-      obtain_dep ⟨W, hw, _, rank, _, points⟩ := common.source_rank
+      haveₛ⟨W, hw, _, rank, _, points⟩ := common.source_rank
       balance [rank.ordinal_subset_l]
   have above := fun x hx => (es.ordinal_le_l hZF owner.omega bt sz.source.transitive mb mz ek ko) x (owner.below x hx)
   have ko' := es.ordinal_l hZF owner.omega bt sz.source.transitive mb mz ek ko
-  obtain_dep ⟨KZ, sz'⟩ := sz.source.rebase_l hκZ above
+  haveₛ⟨KZ, sz'⟩ := sz.source.rebase_l hκZ above
     (sc_ordinal_small_l hZF owner.omega sz.source.transitive mz sz.source.theory hκZ ko')
   chaseₛ as hκY : M.mem κ' Y
-  obtain_dep ⟨KY, sy'⟩ := sy.rebase_l hZF hκY above
+  haveₛ⟨KY, sy'⟩ := sy.rebase_l hZF hκY above
     (sc_ordinal_small_l hZF owner.omega sy.source.transitive my sy.source.theory hκY ko')
   have hωV : M.mem ω V' := by
     have emb := edge.elementary_l hZF ma.1 mv.1
     exact emb.1.1.output_mem_of_pairMember
       (emb.omega_l I hZF owner.omega ta (edge.transitive_l hZF mv.1) ma mv hωA)
   have lv := (next.rank_height_l hZF hV rv gv hωV).2
-  obtain_dep ⟨hdV, rankD⟩ := rv.rank_l hZF next.transitive hV lv
+  haveₛ⟨hdV, rankD⟩ := rv.rank_l hZF next.transitive hV lv
     (rv.ordinal_subset_l hZF next.transitive hV δ decrease) hD rd
   have regularD : Sc_regular_d V' δ := fun μ hm q hq => gd μ hm q (next.transitive V' hV q hq)
-  obtain_dep ⟨C, τ, ξ, hc, row, exactness, common⟩ := pn_copy_step_l hZFC sa sy' sb sz' cut_agree inside
+  haveₛ⟨C, τ, ξ, hc, row, exactness, common⟩ := pn_copy_step_l hZFC sa sy' sb sz' cut_agree inside
     sz.branches sz.power sz.cover sz.inaccessible ma my ep mb mz es ek el ef prior localB exactB inaccessibleB
     hp hi ip hs he is mv edge hdV rankD regularD md hLD
   balance via []
@@ -499,76 +500,76 @@ theoremₛ pn_history_active_l
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hω := nice.tree.omega
-  obtain_dep ⟨m₀, hm₀, hmω⟩ := hω.1.2 n hn
+  haveₛ⟨m₀, hm₀, hmω⟩ := hω.1.2 n hn
   have eq := hZF.1.eq_of_same_members m₀ m fun x => (hm₀ x).trans (hm x).symm
   subst m₀
-  obtain_dep ⟨k, b, a, d, j, p, κ, ρ, F, N, S, X, R, pred, hb, ha, hd, hj, hp, payload, mn, _, rawModel,
+  haveₛ⟨k, b, a, d, j, p, κ, ρ, F, N, S, X, R, pred, hb, ha, hd, hj, hp, payload, mn, _, rawModel,
     raw, strength, inaccessible, hl⟩ := nice.step_l hZF hmω hm active
-  obtain_dep ⟨N₁,S₁,mn₁,nt⟩ := cuts.models n b hb
-  obtain_dep ⟨en,es⟩ := smdl_unique_l I mn₁.1 mn.1
+  haveₛ⟨N₁,S₁,mn₁,nt⟩ := cuts.models n b hb
+  haveₛ⟨en,es⟩ := smdl_unique_l I mn₁.1 mn.1
   subst N₁ S₁
-  obtain_dep ⟨N₀, S₀, K₀, mn₀, owner₀⟩ := (nice.tree.sources n b hb).mem_l hZF
+  haveₛ⟨N₀, S₀, K₀, mn₀, owner₀⟩ := (nice.tree.sources n b hb).mem_l hZF
     ⟨N,S,mn,nt⟩
-  obtain_dep ⟨en, es⟩ := smdl_unique_l I mn₀.1 mn.1
+  haveₛ⟨en, es⟩ := smdl_unique_l I mn₀.1 mn.1
   subst N₀ S₀
-  obtain_dep ⟨X₁,R₁,mx,xt⟩ := cuts.models k a ha
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I mx.1 rawModel
+  haveₛ⟨X₁,R₁,mx,xt⟩ := cuts.models k a ha
+  haveₛ⟨ex,er⟩ := smdl_unique_l I mx.1 rawModel
   subst X₁ R₁
-  obtain_dep ⟨X₀, R₀, K₁, mx₀, parent₀⟩ := (nice.tree.sources k a ha).mem_l hZF
+  haveₛ⟨X₀, R₀, K₁, mx₀, parent₀⟩ := (nice.tree.sources k a ha).mem_l hZF
     ⟨X,R,mx,xt⟩
-  obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx₀.1 mx.1
+  haveₛ⟨ex, er⟩ := smdl_unique_l I mx₀.1 mx.1
   subst X₀ R₀
-  obtain_dep ⟨P,U,mp,pt⟩ := cuts.models m d hd
-  obtain_dep ⟨P₀,U₀,K₂,mp₀,next⟩ := (nice.tree.sources m d hd).mem_l hZF ⟨P,U,mp,pt⟩
-  obtain_dep ⟨ep,eu⟩ := smdl_unique_l I mp₀.1 mp.1
+  haveₛ⟨P,U,mp,pt⟩ := cuts.models m d hd
+  haveₛ⟨P₀,U₀,K₂,mp₀,next⟩ := (nice.tree.sources m d hd).mem_l hZF ⟨P,U,mp,pt⟩
+  haveₛ⟨ep,eu⟩ := smdl_unique_l I mp₀.1 mp.1
   subst P₀ U₀
-  obtain_dep ⟨loc,agree,ultra⟩ := fillₛ It_active_d.read_l via []
+  haveₛ⟨loc,agree,ultra⟩ := It_active_d.read_l via []
   have ko := (fillₛ loc.ordinals_l .. owner₀.transitive owner₀.code).1
   have locality := loc
-  obtain_dep ⟨_,hκ,_,_,_⟩ := locality
+  haveₛ⟨_,hκ,_,_,_⟩ := locality
   obtain ⟨K₃, owner⟩ := owner₀.rebase_l hκ
     (ko.transitive ω (it_local_kappa_bounds_l hZF owner₀.transitive (owner₀.algebra_l (ZF.modelsKP hZF)) owner₀.code loc).1)
     (sc_ordinal_small_l hZF hω owner₀.transitive mn owner₀.theory hκ ko)
   obtain ⟨K₄, parent⟩ := fillₛ agree.subset_l.alphabet_l via [hZF]
   chaseₛ [history.function, hm.predecessor_mem] at n as ⟨r, hrC, hr⟩
-  obtain_dep ⟨b', V, Z, σ, η, cell, hb', row⟩ := history.rows n r hr
+  haveₛ⟨b', V, Z, σ, η, cell, hb', row⟩ := history.rows n r hr
   chaseₛ [history.function, pred.1] at k as ⟨s, hsC, hs⟩
-  obtain_dep ⟨a', W, Y, π, ι, cell', ha', row'⟩ := history.rows k s hs
+  haveₛ⟨a', W, Y, π, ι, cell', ha', row'⟩ := history.rows k s hs
   obtainₛ β from (cuts.height_domain n).mp hn
   obtainₛ α from (cuts.height_domain k).mp (hω.transitive (ZF.modelsKP hZF) m hmω k pred.1)
   obtainₛ δ from (cuts.height_domain m).mp hmω
   obtainₛ d' from (cuts.code_domain m).mp hmω
-  obtain_dep ⟨V₀, V₁, mv₀, hV, rv, gv, hωV⟩ := cuts.ranks n b b' β N S hb hb' hβ mn
-  obtain_dep ⟨W₀, W₁, mw₀, hW, rw, gw, hωW⟩ := cuts.ranks k a a' α X R ha ha' hα mx
-  obtain_dep ⟨B, B₁, mb, hB, rb, gb, _⟩ := cuts.ranks m d d' δ P U hd hd' hδ mp
+  haveₛ⟨V₀, V₁, mv₀, hV, rv, gv, hωV⟩ := cuts.ranks n b b' β N S hb hb' hβ mn
+  haveₛ⟨W₀, W₁, mw₀, hW, rw, gw, hωW⟩ := cuts.ranks k a a' α X R ha ha' hα mx
+  haveₛ⟨B, B₁, mb, hB, rb, gb, _⟩ := cuts.ranks m d d' δ P U hd hd' hδ mp
   have row₀ := row
   have row₁ := row'
-  obtain_dep ⟨_, V₂, V₃, c₁, μ, J₀, mv, mz, sz, _⟩ := row₀
-  obtain_dep ⟨_, W₂, W₃, c₂, ν, J₁, mw, my, sy, _⟩ := row₁
-  obtain_dep ⟨ev, es⟩ := smdl_unique_l I mv₀.1 mv.1
+  haveₛ⟨_, V₂, V₃, c₁, μ, J₀, mv, mz, sz, _⟩ := row₀
+  haveₛ⟨_, W₂, W₃, c₂, ν, J₁, mw, my, sy, _⟩ := row₁
+  haveₛ⟨ev, es⟩ := smdl_unique_l I mv₀.1 mv.1
   subst V₀ V₁
-  obtain_dep ⟨ew, er⟩ := smdl_unique_l I mw₀.1 mw.1
+  haveₛ⟨ew, er⟩ := smdl_unique_l I mw₀.1 mw.1
   subst W₀ W₁
   obtain ⟨hρ, hF⟩ := fillₛ cuts.contains via []
-  obtain_dep ⟨l, sl, hlω⟩ := hω.1.2 m hmω
+  haveₛ⟨l, sl, hlω⟩ := hω.1.2 m hmω
   haveₛ hρB := cuts.next .. hm hp payload hd' mb
-  obtain_dep ⟨γ, image, decrease⟩ := fillₛ drop .. hm pred hj hp payload hα hδ
+  haveₛ⟨γ, image, decrease⟩ := drop .. hm pred hj hp payload hα hδ
   have previous : M.MemberSubset Z Y ∧
       ((W = V ∧ Y = Z ∧ π = σ) ∨ ∃ ρ φ, Pn_agree_d W Y π V Z σ ρ φ ∧ Es_strength_d W ρ V) := by
     rcases (hm k).mp pred.1 with hk | eq
     · haveₛ prior := history.past via []
       exact ⟨prior.2.1.elim (fun eq => fun x hx => eq.symm ▸ hx) (fun hz => sy.source.transitive Z hz), prior.prior_l⟩
-    · obtain_dep ⟨rfl, rfl, rfl, rfl, rfl⟩ :=
+    · haveₛ⟨rfl, rfl, rfl, rfl, rfl⟩ :=
         (pn_history_tip_eq_l hZF history hr cell hs cell' ((hZF.1.eq_of_same_members k n eq).symm ▸ fun _ => Iff.rfl)).2.2
       exact ⟨fun _ h => h, Or.inl ⟨rfl, rfl, rfl⟩⟩
-  obtain_dep ⟨B', τ, ξ, φ, hBZ, new, exactness, adjacent⟩ := pn_cut_step_l hZFC parent owner next mx mp
+  haveₛ⟨B', τ, ξ, φ, hBZ, new, exactness, adjacent⟩ := pn_cut_step_l hZFC parent owner next mx mp
     (fun n D A hn hd sub => (agree n D A hn hd sub).symm) ultra hW rw gw hωW hV rv gv hρ hF hB rb gb hρB
     mw mv mb image decrease loc strength inaccessible row' row previous.1 previous.2
   have cell₀ := cell
-  obtain_dep ⟨u, ⟨v, pv, pr⟩, _⟩ := cell₀
+  haveₛ⟨u, ⟨v, pv, pr⟩, _⟩ := cell₀
   have hZC := (pv.mem_l M ct (pr.mem_l M ct hrC).2).1
-  obtain_dep ⟨s', hs', cell''⟩ := new.cell_l hZF ct algebra (codes m d' hd') (ct Z hZC B' hBZ)
-  obtain_dep ⟨l, J, succ, result, entries⟩ := history.active_push_l hZF hm (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
+  haveₛ⟨s', hs', cell''⟩ := new.cell_l hZF ct algebra (codes m d' hd') (ct Z hZC B' hBZ)
+  haveₛ⟨l, J, succ, result, entries⟩ := history.active_push_l hZF hm (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     hr cell row hl (fun i ρ hi hρ => nice.increasing i n ρ _ hρ hl hi) new hd' cell'' hs' hBZ adjacent exactness
   exact ⟨l, J, succ, result, fun i r hr => (entries i r).mpr (Or.inl hr)⟩
 /-- 统一下一步：真实扩展器严格缩小模型，空操作保存已保持的同一秩段。 -/
@@ -583,15 +584,15 @@ theoremₛ pn_history_extend_l ..
   let hZF := ZFC.models_zf_l hZFC
   by_cases active : ∃ ρ, Rd_entry_d n ρ L
   · balance [pn_history_active_l]
-  · obtain_dep ⟨m₀, sm, hmω⟩ := nice.tree.omega.1.2 n hn
+  · haveₛ⟨m₀, sm, hmω⟩ := nice.tree.omega.1.2 n hn
     have eq := sm.eq hZF.1 hm
     subst m₀
     obtainₛ p from (nice.tree.move_domain n).mpr ⟨m, hmω, hm⟩
     have empty : ∀ x, ¬ M.mem x p := (nice.tree.move_cases_l hZF hp).elim id (fun ⟨κ, ρ, F, pay⟩ =>
       (active ⟨ρ, (nice.levels n ρ).mpr ⟨p, κ, F, hp, pay⟩⟩).elim)
     chaseₛ [history.function, hm.predecessor_mem] at n as ⟨r, _, hr⟩
-    obtain_dep ⟨a, X, P, π, ι, cell, ha, row⟩ := history.rows n r hr
-    obtain_dep ⟨l, J, sl, hist, kept⟩ := history.pad_push_l hZF hm
+    haveₛ⟨a, X, P, π, ι, cell, ha, row⟩ := history.rows n r hr
+    haveₛ⟨l, J, sl, hist, kept⟩ := history.pad_push_l hZF hm
       (nice.tree.omega.members_areOrdinals (ZF.modelsKP hZF) n hn)
       hr cell row ((fillₛ pads via [a]).mp ha) (fun ρ hρ => active ⟨ρ, hρ⟩)
     exact ⟨l, J, sl, hist, fun i r hr => (kept i r).mpr (Or.inl hr)⟩
@@ -653,22 +654,22 @@ theoremₛ it_cut_normalize_l {ω c T Q G E L A D o}
   have step i r s : φ.denote ((η.push i).push r) s ↔ It_cut_step_d E i r s :=
     readₛ it_cut_step_sat_l hZF.1 (((η.push i).push r).push s) ..
   have hoω := (nice.tree.diagram.model_domain o).mpr ⟨c, nice.tree.root o ho⟩
-  obtain_dep ⟨C, r, rf, r₀, rv, rs⟩ := ZFC.class_indexed_choice_l I hZFC B φ η hw ho ((valid o o).mpr (self o hoω)) (by
+  haveₛ⟨C, r, rf, r₀, rv, rs⟩ := ZFC.class_indexed_choice_l I hZFC B φ η hw ho ((valid o o).mpr (self o hoω)) (by
     intro i j a hi succ ha
     have hj := (hw.1.2 i hi).elim fun j' h => (h.1.eq hZF.1 succ) ▸ h.2
-    obtain_dep ⟨k, b, d, e, f, p, pred, hb, hd, he, hf, hp, data⟩ := nice.tree.steps i j hj succ
+    haveₛ⟨k, b, d, e, f, p, pred, hb, hd, he, hf, hp, data⟩ := nice.tree.steps i j hj succ
     rcases data with ⟨empty, eq, ec, ident⟩ | ⟨κ, ρ, F, _, _, _, _, pay, _⟩
     · subst k e
-      obtain_dep ⟨b₀, α, β, hb₀, hab, hα, hβ, le⟩ := (valid i a).mp ha
+      haveₛ⟨b₀, α, β, hb₀, hab, hα, hβ, le⟩ := (valid i a).mp ha
       have eq := nice.tree.diagram.model_function.2 i b₀ b hb₀ hb
       subst b₀
       obtainₛ δ from (cuts.height_domain j).mp hj
-      obtain_dep ⟨γ, image, lt⟩ := drop i j i f α δ succ pred hf hα hδ
+      haveₛ⟨γ, image, lt⟩ := drop i j i f α δ succ pred hf hα hδ
       haveₛ eq := ident via []
       subst γ
-      obtain_dep ⟨X, R, _, mx, source⟩ := actual a b hab
+      haveₛ⟨X, R, _, mx, source⟩ := actual a b hab
       obtainₛ q from (cuts.code_domain a).mp ((nice.tree.diagram.model_domain a).mpr ⟨b, hab⟩)
-      obtain_dep ⟨V, _, _, hV, rank, reg, hω⟩ := cuts.ranks a b q β X R hab hq hβ mx
+      haveₛ⟨V, _, _, hV, rank, reg, hω⟩ := cuts.ranks a b q β X R hab hq hβ mx
       have less := le.elim (fun eq => eq ▸ lt) (fun l => (fillₛ source.rank_height_l via [hZF]).2.1.transitive α l δ lt)
       exact ⟨a, (valid j a).mpr ⟨b, δ, β, he, hab, hδ, hβ, Or.inr less⟩,
         (step i a a).mpr (Or.inl ⟨rfl, p, hp, empty⟩)⟩
@@ -677,7 +678,7 @@ theoremₛ it_cut_normalize_l {ω c T Q G E L A D o}
   have rr : M.IsSetFunctionFromTo I r ω ω := ⟨rf.1, rf.2.1, by
     intro i hi
     chaseₛ [rf] at i as ⟨a, _, ha⟩
-    obtain_dep ⟨b, _, _, _, hab, _⟩ := hold i a ha
+    haveₛ⟨b, _, _, _, hab, _⟩ := hold i a ha
     exact ⟨a, (nice.tree.diagram.model_domain a).mpr ⟨b, hab⟩, ha⟩⟩
   letₛ V := ⟪ranₛ(A)⟫ via cuts.heights, cuts.height_domain with vs
   letₛ W := ⟪ranₛ(D)⟫ via cuts.codes, cuts.code_domain with ws
@@ -697,24 +698,24 @@ theoremₛ it_cut_normalize_l {ω c T Q G E L A D o}
       fun d => (ds i d).trans ⟨fun ⟨_, b, hb, hd⟩ => unique b hb ▸ hd,
       fun hd => ⟨by chaseₛ, a, ha, hd⟩⟩⟩
   have lower i a α β (ha : Rd_entry_d i a r) (hα : Rd_entry_d i α A) (hβ : Rd_entry_d a β A) : α = β ∨ M.mem α β := by
-    obtain_dep ⟨_, α₀, β₀, _, _, hα₀, hβ₀, le⟩ := hold i a ha
+    haveₛ⟨_, α₀, β₀, _, _, hα₀, hβ₀, le⟩ := hold i a ha
     exact cuts.heights.2 i α₀ α hα₀ hα ▸ cuts.heights.2 a β₀ β hβ₀ hβ ▸ le
   have cut i b d β X R (hb : Rd_entry_d i b Q) (hd : Rd_entry_d i d D') (hβ : Rd_entry_d i β A') (mx : Smem_d I b X R) :
       ∃ V S, Smem_d I d V S ∧ M.mem V X ∧ Vr_d X β V ∧ Sc_regular_d X β ∧ M.mem ω V := by
     chaseₛ [rr, (df'.input_mem_of_pairMember hd)] at i as ⟨a, _, ha⟩
-    obtain_dep ⟨b₀, _, _, hb₀, hab, _⟩ := hold i a ha
+    haveₛ⟨b₀, _, _, hb₀, hab, _⟩ := hold i a ha
     have eq := nice.tree.diagram.model_function.2 i b₀ b hb₀ hb
     exact cuts.ranks a b d β X R (eq ▸ hab) ((eq_at i a ha).2 d |>.mp hd) ((eq_at i a ha).1 β |>.mp hβ) mx
   have enlarge i d X R (hd : Rd_entry_d i d D') (mx : Smem_d I d X R) :
       ∃ e Y S, Rd_entry_d i e D ∧ Smem_d I e Y S ∧ M.MemberSubset Y X := by
     have hi := df'.input_mem_of_pairMember hd
     obtainₛ b from (nice.tree.diagram.model_domain i).mp hi
-    obtain_dep ⟨Z, T, _, mz, sz⟩ := actual i b hb
+    haveₛ⟨Z, T, _, mz, sz⟩ := actual i b hb
     obtainₛ α from (cuts.height_domain i).mp hi
     obtainₛ e from (cuts.code_domain i).mp hi
-    obtain_dep ⟨Y, S, my, hY, ry, gy, hyω⟩ := cuts.ranks i b e α Z T hb he hα mz
+    haveₛ⟨Y, S, my, hY, ry, gy, hyω⟩ := cuts.ranks i b e α Z T hb he hα mz
     chaseₛ [af'] at i as ⟨β, _, hβ⟩
-    obtain_dep ⟨X₀, R₀, mx₀, hX, rx, gx, hxω⟩ := cut i b d β Z T hb hd hβ mz
+    haveₛ⟨X₀, R₀, mx₀, hX, rx, gx, hxω⟩ := cut i b d β Z T hb hd hβ mz
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx₀.1 mx.1
     chaseₛ [rr] at i as ⟨a, _, ha⟩
     rcases lower i a α β ha hα (((eq_at i a ha).1 β).mp hβ) with eq | lt
@@ -723,11 +724,11 @@ theoremₛ it_cut_normalize_l {ω c T Q G E L A D o}
   refine_pack ⟨A', D', ⟨af'.1, af'.2.1, df'.1, df'.2.1, cuts.models, cut, ?_, ?_⟩,
     (eq_at o o r₀).1, (eq_at o o r₀).2, ?_, ?_⟩
   · intro i p κ ρ F d X R hp pay hd mx
-    obtain_dep ⟨e, Y, S, he, my, sub⟩ := enlarge i d X R hd mx
+    haveₛ⟨e, Y, S, he, my, sub⟩ := enlarge i d X R hd mx
     obtain ⟨hρ, hF⟩ := fillₛ cuts.contains via []
     balance via []
   · intro i j p κ ρ F d X R succ hp pay hd mx
-    obtain_dep ⟨e, Y, S, he, my, sub⟩ := enlarge j d X R hd mx
+    haveₛ⟨e, Y, S, he, my, sub⟩ := enlarge j d X R hd mx
     balance [sub, cuts.next]
   · intro i j p succ hp empty d
     have hj := (nice.tree.move_domain i).mp ⟨p, hp⟩ |>.elim fun j' h => (h.2.eq hZF.1 succ) ▸ h.1
@@ -736,32 +737,32 @@ theoremₛ it_cut_normalize_l {ω c T Q G E L A D o}
     rcases (step i a b).mp (fillₛ rs via []) with ⟨eq, _⟩ | ⟨_, q, κ, ρ, F, hq, pay⟩
     · exact ((eq_at i a ha).2 d).trans (eq ▸ (eq_at j b hb).2 d).symm
     · have eq := nice.tree.move_function.2 i q p hq hp
-      obtain_dep ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
+      haveₛ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
       exact (empty u ((pair u).mpr (Or.inl rfl))).elim
   · intro i j k f p κ ρ F α β succ pred hf hp pay hα hβ
     have hk := af'.input_mem_of_pairMember hα
     have hj := af'.input_mem_of_pairMember hβ
-    obtain_dep ⟨a, _, ha⟩ := rr.2.2 i (hw.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem)
-    obtain_dep ⟨b, _, hb⟩ := rr.2.2 j hj
+    haveₛ⟨a, _, ha⟩ := rr.2.2 i (hw.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem)
+    haveₛ⟨b, _, hb⟩ := rr.2.2 j hj
     have eq : b = j := by
       rcases (step i a b).mp (fillₛ rs via []) with ⟨_, q, hq, empty⟩ | ⟨sb, _⟩
       · have eq := nice.tree.move_function.2 i p q hp hq
-        obtain_dep ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
+        haveₛ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
         exact (empty u ((pair u).mpr (Or.inl rfl))).elim
       · balance [sb.eq]
     subst b
     obtainₛ α₀ from (cuts.height_domain k).mp hk
-    obtain_dep ⟨γ₀, image₀, lt⟩ := drop i j k f α₀ β succ pred hf hα₀ (((eq_at j j hb).1 β).mp hβ)
-    obtain_dep ⟨b, hbQ⟩ := (nice.tree.diagram.model_domain k).mp hk
-    obtain_dep ⟨d, hdQ⟩ := (nice.tree.diagram.model_domain j).mp hj
-    obtain_dep ⟨X, R, _, mx, sx⟩ := actual k b hbQ
-    obtain_dep ⟨Y, S, _, my, sy⟩ := actual j d hdQ
-    obtain_dep ⟨a, _, hka⟩ := rr.2.2 k hk
-    obtain_dep ⟨q, _, hq⟩ := df'.2.2 k hk
-    obtain_dep ⟨V, _, _, hV, rank, reg, hvω⟩ := cut k b q α X R hbQ hq hα mx
+    haveₛ⟨γ₀, image₀, lt⟩ := drop i j k f α₀ β succ pred hf hα₀ (((eq_at j j hb).1 β).mp hβ)
+    haveₛ⟨b, hbQ⟩ := (nice.tree.diagram.model_domain k).mp hk
+    haveₛ⟨d, hdQ⟩ := (nice.tree.diagram.model_domain j).mp hj
+    haveₛ⟨X, R, _, mx, sx⟩ := actual k b hbQ
+    haveₛ⟨Y, S, _, my, sy⟩ := actual j d hdQ
+    haveₛ⟨a, _, hka⟩ := rr.2.2 k hk
+    haveₛ⟨q, _, hq⟩ := df'.2.2 k hk
+    haveₛ⟨V, _, _, hV, rank, reg, hvω⟩ := cut k b q α X R hbQ hq hα mx
     haveₛ ord := sx.rank_height_l via [hZF]
     haveₛ em := nice.tree.diagram.elementary .. hf hbQ hdQ mx.1 my.1
-    obtain_dep ⟨γ, _, image⟩ := em.1.1.2.2 α ord.1
+    haveₛ⟨γ, _, image⟩ := em.1.1.2.2 α ord.1
     refine ⟨γ, image, ?_⟩
     rcases lower k a α₀ α hka hα₀ (((eq_at k a hka).1 α).mp hα) with eq | less
     · balance [em.1.1.1.2]
@@ -800,49 +801,49 @@ theoremₛ it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι}
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hω := nice.tree.omega
   have succ_mem {n m} (hn : M.mem n ω) (hm : M.SuccessorOf m n) : M.mem m ω := by
-    obtain_dep ⟨m', hm', h'⟩ := hω.1.2 n hn
+    haveₛ⟨m', hm', h'⟩ := hω.1.2 n hn
     exact (hZF.1.eq_of_same_members m' m (fun x => (hm' x).trans (hm x).symm)) ▸ h'
-  obtain_dep ⟨A', D', cuts', _, roots, pads, strict⟩ := fillₛ it_cut_normalize_l via []
+  haveₛ⟨A', D', cuts', _, roots, pads, strict⟩ := it_cut_normalize_l via []
   have hq' := (roots a).mpr hq
   -- 固定包络容纳原码列和初始模型；后续模型沿隶属下降，始终留在此包络。
   letₛ B := ⟪{D', P}⟫ with pair
-  obtain_dep ⟨χ, C, reg, above, hc, hBC⟩ := ZFC.h_cover_l I hZFC hω B
+  haveₛ⟨χ, C, reg, above, hc, hBC⟩ := ZFC.h_cover_l I hZFC hω B
   have ct := ZF.h_transitive_l I hZF hc
   haveₛ algebra := sc_h_algebra_l via []
   have hDC := ct B hBC D' ((pair D').mpr (Or.inl rfl))
   have hPC := ct B hBC P ((pair P).mpr (Or.inr rfl))
   have codes i b (hb : Rd_entry_d i b D') := (rd_entry_transitive_l ct hDC hb).2
-  obtain_dep ⟨r, hrC, cell⟩ := initial.cell_l hZF ct algebra (codes z a hq') hPC
+  haveₛ⟨r, hrC, cell⟩ := initial.cell_l hZF ct algebra (codes z a hq') hPC
   have hzω := (cuts'.code_domain z).mpr ⟨a, hq'⟩
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
-  obtain_dep ⟨H₀, history₀, _⟩ := pn_history_start_l hZF hz ho hq' cell initial hrC
+  haveₛ⟨o, ho, hoω⟩ := hω.1.2 z hzω
+  haveₛ⟨H₀, history₀, _⟩ := pn_history_start_l hZF hz ho hq' cell initial hrC
   obtain ⟨s₀, pair₀⟩ := I.total z H₀
   have first : Pn_state_d hZF ω D' L C s₀ := ⟨z, H₀, o, pair₀, hzω, ho, history₀⟩
-  obtain_dep ⟨S, seq⟩ := ZF.fseq_space_exists_l I hZF hω C
+  haveₛ⟨S, seq⟩ := ZF.fseq_space_exists_l I hZF hω C
   letₛ B := ⟪s ∈ (ω × S as U) | Pn_state_d(ω, D', L, C, s)⟫ using I with bs
   have state s : M.mem s B ↔ Pn_state_d hZF ω D' L C s := by
     rw [bs s]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-    obtain_dep ⟨n, H, m, pair, hn, hm, hist⟩ := h
+    haveₛ⟨n, H, m, pair, hn, hm, hist⟩ := h
     exact (hU s).mpr ⟨n, hn, H, (seq H).mpr ⟨m, succ_mem hn hm, fn0_function_l (ZF.modelsKP hZF) hist.function⟩, pair⟩
   have last_exists s (hs : M.mem s B) : ∃ P, Pn_last_d s P := by
-    obtain_dep ⟨n, H, m, pair, _, hm, hist⟩ := (state s).mp hs
+    haveₛ⟨n, H, m, pair, _, hm, hist⟩ := (state s).mp hs
     chaseₛ [hist.function, hm.predecessor_mem] at n as ⟨r, _, hr⟩
     balance via [hist.rows n r hr]
   have last_mem s P (hs : M.mem s B) (hp : Pn_last_d s P) : M.mem P C := by
-    obtain_dep ⟨n, H, m, pair, _, _, hist⟩ := (state s).mp hs
-    obtain_dep ⟨n', H', r, a, X, π, ι, pair', hr, q, path, _⟩ := hp
-    obtain_dep ⟨e, e'⟩ := kpair_injective_l M pair' pair
+    haveₛ⟨n, H, m, pair, _, _, hist⟩ := (state s).mp hs
+    haveₛ⟨n', H', r, a, X, π, ι, pair', hr, q, path, _⟩ := hp
+    haveₛ⟨e, e'⟩ := kpair_injective_l M pair' pair
     subst n' H'
-    obtain_dep ⟨v, pv, pr⟩ := path
+    haveₛ⟨v, pv, pr⟩ := path
     exact (pv.mem_l M ct (pr.mem_l M ct (hist.function.bound_l hr).2).2).1
   -- 第一层基础：所有合法历史的末模型组成一个真实集合。
   letₛ V := ⟪P ∈ C | ∃ s ∈ B, Pn_last_d(s, P)⟫ with vs
   have ps P : M.mem P V ↔ ∃ s, M.mem s B ∧ Pn_last_d s P := by
     refine (vs P).trans ?_
-    exact ⟨And.right, fun h => ⟨by obtain_dep ⟨s, hs, last⟩ := h; exact last_mem s P hs last, h⟩⟩
+    exact ⟨And.right, fun h => ⟨by haveₛ⟨s, hs, last⟩ := h; exact last_mem s P hs last, h⟩⟩
   obtain ⟨P₀, last₀⟩ := last_exists s₀ ((state s₀).mpr first)
-  obtain_dep ⟨P, hP, minP⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+  haveₛ⟨P, hP, minP⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨P₀, (ps P₀).mpr ⟨s₀, (state s₀).mpr first, last₀⟩⟩
   -- 第二层基础：固定末模型后，原高度仍是已有高度列的一个子集。
   letₛ W := ⟪ranₛ(A)⟫ via cuts.heights, cuts.height_domain with ws
@@ -851,39 +852,39 @@ theoremₛ it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι}
   have values α : M.mem α U ↔ ∃ s, M.mem s B ∧ Pn_last_d s P ∧
       ∃ n H, KPair_d M s n H ∧ Rd_entry_d n α A := by
     refine (us α).trans ?_
-    exact ⟨And.right, fun h => ⟨by obtain_dep ⟨_, _, _, n, _, _, hα⟩ := h; exact (ws α).mpr ⟨n, hα⟩, h⟩⟩
+    exact ⟨And.right, fun h => ⟨by haveₛ⟨_, _, _, n, _, _, hα⟩ := h; exact (ws α).mpr ⟨n, hα⟩, h⟩⟩
   have nonempty : ∃ α, M.mem α U := by
-    obtain_dep ⟨s, hs, last⟩ := (ps P).mp hP
-    obtain_dep ⟨n, H, _, pair, hn, _⟩ := (state s).mp hs
+    haveₛ⟨s, hs, last⟩ := (ps P).mp hP
+    haveₛ⟨n, H, _, pair, hn, _⟩ := (state s).mp hs
     obtainₛ α from (cuts.height_domain n).mp hn
     exact ⟨α, (values α).mpr ⟨s, hs, last, n, H, pair, hα⟩⟩
-  obtain_dep ⟨α, hα, minα⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) nonempty
-  obtain_dep ⟨s, hs, last, n, H, pair, height⟩ := (values α).mp hα
-  obtain_dep ⟨n₀, H₁, m, pair', hn, hm, hist⟩ := (state s).mp hs
-  obtain_dep ⟨eqn, eqH⟩ := kpair_injective_l M pair' pair
+  haveₛ⟨α, hα, minα⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) nonempty
+  haveₛ⟨s, hs, last, n, H, pair, height⟩ := (values α).mp hα
+  haveₛ⟨n₀, H₁, m, pair', hn, hm, hist⟩ := (state s).mp hs
+  haveₛ⟨eqn, eqH⟩ := kpair_injective_l M pair' pair
   subst n₀ H₁
-  obtain_dep ⟨n₀, H₁, r, a, X, π, ι, pair', hr, cell⟩ := last
-  obtain_dep ⟨eqn, eqH⟩ := kpair_injective_l M pair' pair
+  haveₛ⟨n₀, H₁, r, a, X, π, ι, pair', hr, cell⟩ := last
+  haveₛ⟨eqn, eqH⟩ := kpair_injective_l M pair' pair
   subst n₀ H₁
-  obtain_dep ⟨l, J, hl, hist', keep⟩ := fillₛ pn_history_extend_l via [nice, hist]
-  obtain_dep ⟨t, pairt⟩ := I.total m J
+  haveₛ⟨l, J, hl, hist', keep⟩ := pn_history_extend_l via [nice, hist]
+  haveₛ⟨t, pairt⟩ := I.total m J
   have ht := (state t).mpr ⟨m, J, l, pairt, succ_mem hn hm, hl, hist'⟩
   chaseₛ [hist'.function, hl.predecessor_mem] at m as ⟨q, _, hq⟩
-  obtain_dep ⟨b, Y, N, σ, η, cq, _, _⟩ := hist'.rows m q hq
+  haveₛ⟨b, Y, N, σ, η, cq, _, _⟩ := hist'.rows m q hq
   have lastt : Pn_last_d t N := ⟨m, J, q, b, Y, σ, η, pairt, hq, cq⟩
-  obtain_dep ⟨_, below, active⟩ := fillₛ hist'.past via [keep n r hr, hm.predecessor_mem]
+  haveₛ⟨_, below, active⟩ := hist'.past via [keep n r hr, hm.predecessor_mem]
   have eq := below.resolve_right (minP N ((ps N).mpr ⟨t, ht, lastt⟩))
   subst N
   have inactive ρ (hρ : Rd_entry_d n ρ L) : False := KP.mem_irrefl_d (ZF.modelsKP hZF) P (active ⟨ρ, hρ⟩)
-  obtain_dep ⟨k, b, d, e, f, p, pred, _, _, _, hf, hp, data⟩ := nice.tree.steps n m (succ_mem hn hm) hm
+  haveₛ⟨k, b, d, e, f, p, pred, _, _, _, hf, hp, data⟩ := nice.tree.steps n m (succ_mem hn hm) hm
   have pad : k = n ∧ ∀ x y, Rd_entry_d x y f → x = y := by
     rcases data with ⟨_, eq, _, ident⟩ | ⟨κ, ρ, F, _, _, _, _, pay, _⟩
     · balance via []
     · exact (inactive ρ ((nice.levels n ρ).mpr ⟨p, κ, F, hp, pay⟩)).elim
-  obtain_dep ⟨eq, ident⟩ := pad
+  haveₛ⟨eq, ident⟩ := pad
   subst k
   obtainₛ β from (cuts.height_domain m).mp (succ_mem hn hm)
-  obtain_dep ⟨γ, image, less⟩ := drop n m n f α β hm pred hf height hβ
+  haveₛ⟨γ, image, less⟩ := drop n m n f α β hm pred hf height hβ
   haveₛ eq := ident via []
   subst γ
   exact minα β ((values β).mpr ⟨t, ht, lastt, m, J, pairt, hβ⟩) less

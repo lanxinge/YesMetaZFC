@@ -38,7 +38,7 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
   have ext := rt_model_ext_l Z.1 tr nh
   let lift (A : L.Domain) (x : M.Domain) (h : M.mem x A.val) : L.Domain := ⟨x,tr A.val A.property x h⟩
   have pair x y (xH : M.mem x H) (yH : M.mem y H) : ∃ p, M.mem p H ∧ Pair_d M p x y := by
-    obtain_dep ⟨T,μ,t,_,μχ,_,sz,h⟩ := mh_param_bound_l Z hw lim wχ hH
+    haveₛ⟨T,μ,t,_,μχ,_,sz,h⟩ := mh_param_bound_l Z hw lim wχ hH
       (Fin.cases x (fun _ : Fin 1 => y)) (by rowₛ)
     letₛ p := ⟪{x, y}⟫
     exact ⟨p,(hH p).mpr (ZF.hmem_of_subset_l I Z lim t
@@ -68,16 +68,16 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
     exact ⟨f.val,(injection f A₀ w).mp hf⟩
   have denseM S (sD : M.mem S D.val) : Dense_set_d M P.val R.val P.val S := by
     let S₀ := lift D S sD
-    obtain_dep ⟨sub,ds⟩ := dense S₀ sD
+    haveₛ⟨sub,ds⟩ := dense S₀ sD
     refine ⟨fun p hp => ⟨(sub (lift S₀ p hp) hp).1,fun e => (sub (lift S₀ p hp) hp).2 (Subtype.ext e)⟩,?_⟩
     intro p hp pn
-    obtain_dep ⟨q,hq,qS⟩ := ds (lift P p hp) hp (fun e => pn (congrArg Subtype.val e))
+    haveₛ⟨q,hq,qS⟩ := ds (lift P p hp) hp (fun e => pn (congrArg Subtype.val e))
     exact ⟨q.val,⟨hq.1,fun e => hq.2.1 (Subtype.ext e),(entry ..).mp hq.2.2⟩,qS⟩
   obtainₛ p from ne
   obtain ⟨fκ,hκ⟩ := small
   have enough : ¬ M.CardinalLessOrEqual I η D.val := fun ⟨h,hh⟩ =>
     lt (ZF.exists_compositionInjection Z I hh ((injection fκ D κ).mp hκ))
-  obtain_dep ⟨F,f,hit⟩ := ma P.val R.val D.val ⟨p.val,hp⟩ orderM cccM
+  haveₛ⟨F,f,hit⟩ := ma P.val R.val D.val ⟨p.val,hp⟩ orderM cccM
     enough denseM
   have fH := ZF.h_subsets_l I Z lim hH P.property F (fun p hp => (f.1 p hp).1)
   let F₀ : L.Domain := ⟨F,fH⟩
@@ -87,10 +87,10 @@ theoremₛ co_hchi_ma_l {χ H η} (lim : M.IsLimitOrdinal χ) (hH : H_d I χ H)
   · intro p q hp hq pq
     exact f.2.2.1 p.val q.val hp hq ((entry ..).mp pq)
   · intro p q hp hq
-    obtain_dep ⟨r,hr,rp,rq⟩ := f.2.2.2 p.val q.val hp hq
+    haveₛ⟨r,hr,rp,rq⟩ := f.2.2.2 p.val q.val hp hq
     exact ⟨lift F₀ r hr,hr,(entry ..).mpr rp,(entry ..).mpr rq⟩
   · intro S hS
-    obtain_dep ⟨q,hq,qS⟩ := hit S.val hS
+    haveₛ⟨q,hq,qS⟩ := hit S.val hS
     exact ⟨lift F₀ q hq,hq,qS⟩
 
 end YesMetaZFC.SetTheory.Pmax

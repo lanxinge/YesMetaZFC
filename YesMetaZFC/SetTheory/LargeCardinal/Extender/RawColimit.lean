@@ -69,32 +69,32 @@ theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
             ∃ D' F g E, (∀ s, M.mem s D' ↔ M.mem s N ∧ Rd_entry_d s d.val T) ∧ Fn0_d D' Γ F ∧
               (∀ s v : (smdl_structure_l Kp (R := T) nx).Domain, Rd_entry_d s.val v.val F ↔ Rd_entry_d s v f') ∧
               Cp0_d D' Γ Y F k g ∧ Ep_repr_d r α g E ∧ Rd_entry_d E H₀ U' := by
-  obtain_dep ⟨L, J, O, Z, A, p, V, W, length, h, diagram⟩ :=
+  haveₛ⟨L, J, O, Z, A, p, V, W, length, h, diagram⟩ :=
     loc.code_system_l hZFC hω ex mx theory collection model hq nx hN U w ξ ℓ f
       numbers finite powers products carrier ownerClosed fk image pred closed small hξ
   have elementary := h.elementary_l hZF hω
-  obtain_dep ⟨Q, table⟩ := h.codes
+  haveₛ⟨Q, table⟩ := h.codes
   -- 空支撑只指定常值嵌入的入口；整个系统仍包含全部内部有限支撑。
-  obtain_dep ⟨a, empty, haω⟩ := hω.1.1
+  haveₛ⟨a, empty, haω⟩ := hω.1.1
   have fa : Fn0_d a L a := ⟨fun x hx => (empty x hx).elim, fun x hx => (empty x hx).elim,
     fun x hx => (empty x hx).elim⟩
   have inj i j x (hi : Rd_entry_d i x a) (_ : Rd_entry_d j x a) : i = j :=
     hi.elim fun p hp => (empty p hp.2).elim
   have ha := (h.indices a).mpr ⟨a, haω, fa, inj⟩
   chaseₛ [table] at a as ⟨o₀, _, hao⟩
-  obtain_dep ⟨C₀, W₀, i₀, D, m₀, hi₀, constants⟩ :=
+  haveₛ⟨C₀, W₀, i₀, D, m₀, hi₀, constants⟩ :=
     (h.components a o₀ hao).constant_l hZF hω ex mx theory collection model hq nx hN U w ξ ℓ f
       numbers finite powers carrier ownerClosed fk image pred closed small hξ length loc
   obtainₛ B₀ from m₀.2.1
-  obtain_dep ⟨u, pair⟩ := (Kp).total a B₀
+  haveₛ⟨u, pair⟩ := (Kp).total a B₀
   have hu := (h.nodes u).mpr ⟨a, B₀, pair, o₀, C₀, W₀, hao, m₀.1, hB₀⟩
-  obtain_dep ⟨o, r, C, U', limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
-  obtain_dep ⟨v, hv, values⟩ := h.stage_l hZF hω diagram limit mc hao m₀
-  obtain_dep ⟨i, hi, square⟩ := smap_comp_l Kp hZF hi₀ hv
-  obtain_dep ⟨q', hq', composition⟩ := smap_comp_l Kp hZF hq hi
+  haveₛ⟨o, r, C, U', limit, mc⟩ := di_model_exists_l hZF diagram ⟨u, hu⟩
+  haveₛ⟨v, hv, values⟩ := h.stage_l hZF hω diagram limit mc hao m₀
+  haveₛ⟨i, hi, square⟩ := smap_comp_l Kp hZF hi₀ hv
+  haveₛ⟨q', hq', composition⟩ := smap_comp_l Kp hZF hq hi
   have representatives x E (hxE : Rd_entry_d x E i) : ∃ B g u,
       Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g ∧ KPair_d M u a B ∧ Rd_entry_d u E r := by
-    obtain_dep ⟨_, B, hxB, hBE⟩ := (square x E).mp hxE
+    haveₛ⟨_, B, hxB, hBE⟩ := (square x E).mp hxE
     balance [via] via [(constants x B).mp hxB]
   have constants : Er_constants_d Y r i := by
     intro x E hxE
@@ -107,15 +107,15 @@ theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
     theory.map_l Kp hZF hω mx mc hq', collect, elementary, hi, hq', constants, (fun certificate => certificate.map_l hZF hω mc hq'), composition,
     a, D, empty, representatives, ?_, ?_⟩
   · intro β b H₀ E hβb hbH edge boundProducts
-    obtain_dep ⟨B, g, u, fg, hg, constant, pair, huH⟩ := representatives b H₀ hbH
+    haveₛ⟨B, g, u, fg, hg, constant, pair, huH⟩ := representatives b H₀ hbH
     exact h.bounded_l hZF hω model currentExt current nx hN U w ξ ℓ f β numbers finite powers carrier ownerClosed
       fk image pred closed hξ length boundProducts diagram limit hβb
       fg constant ⟨u, B, pair, hg, huH⟩ edge loc
   · intro β b H₀ hβb hbH α m α' d f' hα code fa space hf fn
-    obtain_dep ⟨D', F, g, E, dc, fF, graph, comp, value, bound⟩ := h.bounded_value_l hZF hω model currentExt current
+    haveₛ⟨D', F, g, E, dc, fF, graph, comp, value, bound⟩ := h.bounded_value_l hZF hω model currentExt current
       nx hN U w ξ ℓ f β numbers finite powers carrier ownerClosed fk image pred closed hξ length limit hβb
       m α' d f' hα code fa space hf fn loc
-    obtain_dep ⟨B, g₀, u, fg₀, hg₀, constant, pair, huH⟩ := representatives b H₀ hbH
+    haveₛ⟨B, g₀, u, fg₀, hg₀, constant, pair, huH⟩ := representatives b H₀ hbH
     exact_pack ⟨D', F, g, E, dc, fF, graph, comp, value,
       h.bound_mem_l hZF hω mx theory model hq nx hN U w ξ ℓ f numbers finite powers carrier ownerClosed
         fk image pred closed hξ length diagram limit (fk.1.output_mem_of_pairMember hβb)

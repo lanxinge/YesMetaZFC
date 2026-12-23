@@ -176,7 +176,7 @@ theoremₛ kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b}
     (wX : M.mem ω X) (fX : M.mem f X) (gX : M.mem g X) (index Breal) (bY : M.mem b Y) (bf valid) :
     ∃ z, (∀ x, ¬ M.mem x z) ∧ ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
       ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
   have trK := ZF.h_transitive_l I Z hK
   haveₛ wl := inverse.omega_l via []
   haveₛ wj := iterate.omega_l via []

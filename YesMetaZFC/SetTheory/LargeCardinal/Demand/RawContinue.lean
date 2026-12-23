@@ -95,7 +95,7 @@ theoremₛ td_raw_continue_l
   have ground := (root.map_l hZF tree.omega mn fromN).native_l I hZF tree.omega
   have hN := ZF.modelsKP (ZFC.models_zf_l ground)
   -- 先选真实旧行，再依次读取共同层、继续输入和第一次施加。
-  obtain_dep ⟨s,saved,selected,parent,parentRoot,
+  haveₛ⟨s,saved,selected,parent,parentRoot,
     l,V,Δ,g,common,_,_,
     τ,w,θ,_,_,_,_,_,
     ρ,_,_,_,_,coords,_,
@@ -124,7 +124,7 @@ theoremₛ td_raw_continue_l
     (congrArg Subtype.val (same 5)).symm ▸ lower x hx
   have historyBound x (hx : Rd_entry_d x lp S) : Rd_entry_d x (ε.bound 43).val S := endpoint.symm ▸ hx
   -- 第二施加只读取上述同一次输出；新奇行连同枚举在这里实际登记。
-  obtain_dep ⟨L₂,W₂,X₂,K₂,R₂,F₂,c₂,d₂,
+  haveₛ⟨L₂,W₂,X₂,K₂,R₂,F₂,c₂,d₂,
     Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image₂,_,_,
     α₂,β₂,B₂,v₂,zp,_,_,_,_,_,_,_,numsP,
     Ls₂,Js₂,Os₂,Zs₂,Ds₂,ps₂,Vs₂,Ws₂,qs₂,
@@ -144,12 +144,12 @@ theoremₛ td_raw_continue_l
         supportBelow alphabetCode oddCode depth chosen rootLow roundLetters roundTree ha sequence index treeLinks
   chaseₛ as roots : It_comp_d qN J qH
   have firstData := cert
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,payload₁,_⟩ := firstData
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,payload₁,_⟩ := firstData
   have quality₁ := it_owner_l I mn hN (ρ.bound 0) (ρ.bound 1) L F
     (ρ.bound 2) X K R' numbersρ rankX height source loc card strong
   have chosenSource := selected
-  obtain_dep ⟨r₀,k₀,_,entry₀,pack₀⟩ := chosenSource
-  obtain_dep ⟨_,_,p₀,κ₀,F₀,oldMove,oldPayload⟩ := treeLinks k₀ r₀ s entry₀ pack₀
+  haveₛ⟨r₀,k₀,_,entry₀,pack₀⟩ := chosenSource
+  haveₛ⟨_,_,p₀,κ₀,F₀,oldMove,oldPayload⟩ := treeLinks k₀ r₀ s entry₀ pack₀
   have copy₁ := ic_copy_past_l hZFC tree hm saved.model mn parent current hN
     ⟨V,common.right_rank.2.1⟩ (ρ.bound 0) (ρ.bound 1) L F β X K j (ρ.bound 2) R' cert
       numbersρ source rankX height loc quality₁ common oldMove oldPayload inverse saved.small commonP
@@ -157,8 +157,8 @@ theoremₛ td_raw_continue_l
       tree₁ ext₁ node₁ edge₁ move₁ payload₁
   have copy := copy₁.trans_l hZF copy₂
   haveₛ owned₁ := ext₁.owned_apply_l via [tree₁.move_function.2, ext₁.2.2.1 n cN current]
-  obtain_dep ⟨rank₂,source₂,_,_,_,_,_,loc₂,card₂,strong₂,_⟩ := image₂
-  obtain_dep ⟨_,height₂,_⟩ := td_round_native_l (ZF.modelsKP nativeP) ε round
+  haveₛ⟨rank₂,source₂,_,_,_,_,_,loc₂,card₂,strong₂,_⟩ := image₂
+  haveₛ⟨_,height₂,_⟩ := td_round_native_l (ZF.modelsKP nativeP) ε round
   have quality₂ := it_owner_l I mp (ZF.modelsKP nativeP) (ε.bound 19) (ε.bound 24) L₂ F₂
     (ε.bound 21) X₂ K₂ R₂ numsP rank₂ height₂ source₂ loc₂ card₂ strong₂
   haveₛ owned₂ := ext₂.owned_apply_l via [tree₂.move_function.2, ext₂.2.2.1 m cP node₁]
@@ -180,7 +180,7 @@ theoremₛ td_raw_continue_l
   -- 所有树边及新行先于输入固定；原策略随后产生实数步和下一请求。
   intro x hx
   dsimp only
-  obtain_dep ⟨b',y,t',ψ,xb,hy,even,odd,digit,aux,value,head,_,valid,increase,bound,history,
+  haveₛ⟨b',y,t',ψ,xb,hy,even,odd,digit,aux,value,head,_,valid,increase,bound,history,
     archive',rank,count,code,index'⟩ := next x hx
   exact_pack ⟨b',y,h,t',ψ,xb,hy,⟨b,ending⟩,even,odd,digit,aux,value,head,valid,index',
     (congrArg Subtype.val (head 6)).symm ▸ (roots.2 _ _).mpr ⟨_,lettersRoot,images 6⟩,

@@ -169,7 +169,7 @@ theoremₛ body_mono (hℳ) (symbols first second : Carrier ℳ)
     (hSubset output) :
     PureLeastFixedPoint.Holds body (.cons symbols .nil) first output → PureLeastFixedPoint.Holds body (.cons symbols .nil) second output := by
   intro hOutput
-  obtain_dep ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ symbols first output).mp hOutput
+  haveₛ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ symbols first output).mp hOutput
   exact (body_correct hℳ symbols second output).mpr ⟨kind,depth,length,code,hEqual,by balance [condition_mono]⟩
 
 theoremₛ condition_bounded (hℳ) {state} (kind) {symbols depth length code}
@@ -191,7 +191,7 @@ theoremₛ condition_bounded (hℳ) {state} (kind) {symbols depth length code}
 
 theoremₛ body_bounded (hℳ symbols state output)
     (hOutput : PureLeastFixedPoint.Holds body (.cons symbols .nil) state output) : membership ℳ output (ambient hℳ) := by
-  obtain_dep ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ symbols state output).mp hOutput
+  haveₛ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ symbols state output).mp hOutput
   haveₛ h := condition_bounded via []
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 

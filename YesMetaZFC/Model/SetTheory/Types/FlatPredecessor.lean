@@ -41,8 +41,8 @@ theoremₛ ft_prev_source_l (F n r f : (N).Domain) {c R a}
     exact eqc ▸ (ft_source_satisfaction_l I hZF hω hW hωY A S F n r f
       (eqA.symm ▸ hV) hs hων code.1 ha (eqA.symm ▸ hf)).mp truth
   · intro truth
-    obtain_dep ⟨b, S, hb, hS, model⟩ := fillₛ fp_model_rank_l via []
-    obtain_dep ⟨eqb, eqS⟩ := smem_unique_l K hZF.1 model hm
+    haveₛ⟨b, S, hb, hS, model⟩ := fp_model_rank_l via []
+    haveₛ⟨eqb, eqS⟩ := smem_unique_l K hZF.1 model hm
     subst b S
     let η : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l I hZF hW hs.predecessor_mem⟩
     let A : (N).Domain := ⟨X, (ZF.v_successor_l I hZF hV hW hs X).mpr (fun _ h => h)⟩

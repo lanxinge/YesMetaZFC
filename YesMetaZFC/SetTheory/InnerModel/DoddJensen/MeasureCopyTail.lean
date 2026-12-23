@@ -35,17 +35,17 @@ theoremₛ fixed_club_l {ω} (hw : M.IsOmega ω) (wn : M.mem ω n)
   have fn : M.IsSetFunctionFromTo I f n n := by
     have dom := res.isDomainOf h.index_domain sub
     refine ⟨res.isSetFunction h.index_function, dom, fun m mn => ?_⟩
-    obtain_dep ⟨x, mx⟩ := (dom m).mp mn
+    haveₛ⟨x, mx⟩ := (dom m).mp mn
     exact ⟨x, h.index_lt_l Z mn ((res.2 m x).mp mx).2 nn, mx⟩
   have ff := fn0_of_function_l k fn
-  obtain_dep ⟨E, ce, closed⟩ := fillₛ oc_fn_club_l via []
+  haveₛ⟨E, ce, closed⟩ := oc_fn_club_l via []
   refine ⟨E, ce, fun m me => ?_⟩
   obtain ⟨mn, lm, cl⟩ := (closed m).mp me
-  obtain_dep ⟨x, xn, mx⟩ := fn.2.2 m mn
+  haveₛ⟨x, xn, mx⟩ := fn.2.2 m mn
   have image := ((res.2 m x).mp mx).2
   rcases on'.compare_eq_l Z.1 mn xn with rfl | lt | gt
   · exact image
-  · obtain_dep ⟨q, y, qm, qy, my⟩ := (h.index_limit_l Z lm image m).mp lt
+  · haveₛ⟨q, y, qm, qy, my⟩ := (h.index_limit_l Z lm image m).mp lt
     have ym := cl q y qm ((res.2 q y).mpr ⟨on'.transitive m mn q qm, qy⟩)
     exact (KP.mem_irrefl_d k m ((on'.mem mn).transitive y ym m my)).elim
   · exact (nm_no_drop_l I Z on' fn (fun a b u v ab au bv =>
@@ -59,19 +59,19 @@ theoremₛ copy_tail_l {u v p} (re : Ot_reindex_d I α i α u) (re' : Ot_reindex
       (∀ x y, Rd_entry_d x y p → Rd_entry_d y y g) ∧
       ∀ m s t x y, M.mem m n → Rd_entry_d m s u → Rd_entry_d m t v →
         Rd_entry_d s x K → Rd_entry_d t y K → Rd_entry_d x y g := by
-  obtain_dep ⟨l, q, f, m, w, s, left⟩ := h.tail_l Z re si
-  obtain_dep ⟨l', q', f', m', w', t, right⟩ := h.tail_l Z re' sj
+  haveₛ⟨l, q, f, m, w, s, left⟩ := h.tail_l Z re si
+  haveₛ⟨l', q', f', m', w', t, right⟩ := h.tail_l Z re' sj
   obtain rfl := dj_copy_order_l k (s.elementary_l Z) (t.elementary_l Z)
   have hi := (h.index_domain i).mpr ⟨a, si.1⟩
   have hj := (h.index_domain j).mpr ⟨b, sj.1⟩
   have hn := (h.index_domain n).mpr ⟨r, sn.1⟩
-  obtain_dep ⟨g, leg⟩ := h.map_l hi hj (.inr ij)
-  obtain_dep ⟨p', jp⟩ := h.map_l hj hn (.inr jn)
+  haveₛ⟨g, leg⟩ := h.map_l hi hj (.inr ij)
+  haveₛ⟨p', jp⟩ := h.map_l hj hn (.inr jn)
   have src := h.trace_model_l Z ux si
   have dst := h.trace_model_l Z ux sj
   have top := (h.trace_model_l Z ux sn).2
   have h0 := (h.elementary_l Z).arrows i j g c A P R d B W S leg si.2.2.1 sj.2.2.1 src.2 dst.2
-  obtain_dep ⟨J, rec⟩ := dj_copy_record_exists_l Z s t (h.stages _ _ _ _ _ _ si).1
+  haveₛ⟨J, rec⟩ := dj_copy_record_exists_l Z s t (h.stages _ _ _ _ _ _ si).1
     (h.stages _ _ _ _ _ _ sj).1 src dst (h0.s0_l I) (h.critical _ _ _ _ _ leg si.1 sj.1)
   have copy := (dj_copy_check_iff_l Z s t).mp rec.1
   obtainₛ z, zero := ⟪∅[M]⟫
@@ -81,14 +81,14 @@ theoremₛ copy_tail_l {u v p} (re : Ot_reindex_d I α i α u) (re' : Ot_reindex
   chaseₛ [re'.inject] at z as ⟨y, _, zy⟩
   obtain rfl := re.root_l hi zero zx
   obtain rfl := re'.root_l hj zero zy
-  obtain_dep ⟨g', zg⟩ := (copy.domain z).mp hz
+  haveₛ⟨g', zg⟩ := (copy.domain z).mp hz
   obtain rfl := rec.2.1 z g' zg zero
-  obtain_dep ⟨k', nk⟩ := (copy.domain n).mp hn
+  haveₛ⟨k', nk⟩ := (copy.domain n).mp hn
   have square : Dj_copy_square_d g' p p' k' := by balance via [copy, left.maps, right.maps]
   have s₁ := (left.at_l nu).mpr sn
   have s₂ := (right.at_l nv).mpr sn
   have st := (h.stages _ _ _ _ _ _ sn).1
-  obtain_dep ⟨_, _, lev⟩ := st.level
+  haveₛ⟨_, _, lev⟩ := st.level
   have base : Dj_base_d k r T H r T H k' := ⟨st.level, ja_value_trans_l K₀ lev,
     ⟨e, F, e, F, top, top, (fillₛ copy.stages .. nk s₁.2.2.1 s₂.2.2.1 top top)⟩,
     copy.critical n k' r r nk s₁.1 s₂.1⟩
@@ -113,8 +113,8 @@ theoremₛ tail_action_l {ω L₀ u v} (hw)
   have it := on'.transitive j jn i ij
   have hi := oa.transitive n hn i it
   have hj := oa.transitive n hn j jn
-  obtain_dep ⟨p, ip⟩ := h.map_l hi hn (.inr it)
-  obtain_dep ⟨g, base, fix, seeds⟩ := fillₛ h.copy_tail_l via []
+  haveₛ⟨p, ip⟩ := h.map_l hi hn (.inr it)
+  haveₛ⟨g, base, fix, seeds⟩ := h.copy_tail_l via []
   obtainₛ z, zero := ⟪∅[M]⟫
   have zn := on'.empty_mem_of_nonempty k ⟨j, jn⟩ zero
   have za := oa.transitive n hn z zn
@@ -124,7 +124,7 @@ theoremₛ tail_action_l {ω L₀ u v} (hw)
   obtain rfl := right.root_l hj zero zj
   refine ⟨g, base, ?_, seeds z i j a b zn zi zj si.1 sj.1, ?_, ?_⟩
   · intro y yt
-    obtain_dep ⟨x, u', xu, yu⟩ := h.cofinal_l Z hw ip si sn y yt
+    haveₛ⟨x, u', xu, yu⟩ := h.cofinal_l Z hw ip si sn y yt
     balance via []
   · intro x xa xl
     exact fix x x ((h.low_rank_l Z ip si sn (.inr rfl) rk x xl).2 xa)

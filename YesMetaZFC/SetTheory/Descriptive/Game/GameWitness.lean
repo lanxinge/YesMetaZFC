@@ -22,11 +22,11 @@ structure Gs_number_d (ω T E : M.Domain) : Prop where
 
 theoremₛ gs_number_exists_l (hZF : M.Models ZF) {ω T} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω ω T) : ∃ E, Gs_number_d I ω T E := by
-  obtain_dep ⟨C,E,_,_,bij,_,codes,_⟩ := fillₛ oc_seq_tables_l via [hw.isOrdinal (ZF.modelsKP hZF)]
+  haveₛ⟨C,E,_,_,bij,_,codes,_⟩ := oc_seq_tables_l via [hw.isOrdinal (ZF.modelsKP hZF)]
   refine ⟨E,⟨⟨bij.1.1.1,bij.1.1.2.1,?_⟩,bij.1.2⟩,codes⟩
   intro s hs
   chaseₛ [bij] at s as ⟨n,_,sn⟩
-  obtain_dep ⟨k,hk,fn⟩ := (space s).mp hs
+  haveₛ⟨k,hk,fn⟩ := (space s).mp hs
   exact ⟨n,oc_seq_natural_l I hZF hw fn ((codes s n).mp sn).2,sn⟩
 
 theoremₛ Gs_number_d.unique_l (hE : Extensional M) {ω T E F}
@@ -41,7 +41,7 @@ theoremₛ Gs_number_d.image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mo
   have fn := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e ei ef number.function
   refine ⟨fn,fun s n => ⟨?_,?_⟩⟩
   · intro sn
-    obtain_dep ⟨s₀,n₀,edge,rfl,rfl⟩ := (image_entries_l e ef number.function.1.1.1 s n).mp sn
+    haveₛ⟨s₀,n₀,edge,rfl,rfl⟩ := (image_entries_l e ef number.function.1.1.1 s n).mp sn
     exact ⟨(image_member_l e ei ef).mpr ((number.codes s₀ n₀).mp edge).1,
       by balance [oc_seq_image_l, ((number.codes s₀ n₀).mp edge).2]⟩
   · rintro ⟨hs,code⟩
@@ -77,8 +77,8 @@ theoremₛ gs_decode_l (hZF : M.Models ZF) {ω T E r}
 theoremₛ gs_encode_l (hZF) {ω B T E σ} (space : Baire_d I ω B)
     (index : M.IsSetInjectionFromTo I E T ω) (strategy : M.IsSetFunctionFromTo I σ T ω) :
     ∃ r, M.mem r B ∧ Gs_decode_d I ω T E r σ := by
-  obtain_dep ⟨z,_,hz⟩ := space.1.1.1
-  obtain_dep ⟨r,real,read⟩ := fillₛ nv_encode_l via []
+  haveₛ⟨z,_,hz⟩ := space.1.1.1
+  haveₛ⟨r,real,read⟩ := nv_encode_l via []
   exact ⟨r,(space.2 r).mpr real,strategy,read⟩
 
 /-- 两份编码基础数据均由原博弈空间自动构造。 -/
@@ -86,7 +86,7 @@ theoremₛ gs_setup_l (hZF) {ω T} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω ω T) :
     ∃ E V, Gs_number_d I ω T E ∧ M.MemberSubset V ω ∧
       ∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d I ω n) := by
-  obtain_dep ⟨E,index⟩ := gs_number_exists_l I hZF hw space
+  haveₛ⟨E,index⟩ := gs_number_exists_l I hZF hw space
   obtainₛ V, read := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
   exact ⟨E,V,index,fun n hn => ((read n).mp hn).1,fun n hn => (read n).trans (and_iff_right hn)⟩
 
@@ -119,16 +119,16 @@ theoremₛ gs_space_iff_l (hZF : M.Models ZF) {ω B T}
     constructor
     · balance [h.1, fn0_function_l] via [h.1]
     · rintro ⟨n,hn,fn⟩
-      obtain_dep ⟨z,_,hz⟩ := space.1.1.1
-      obtain_dep ⟨r,fr,cut,_⟩ := ds_extend_l I hZF space.1 hn fn hz
-      obtain_dep ⟨s,hs,fs,sub⟩ := h.2 r ((space.2 r).mpr fr) n hn
+      haveₛ⟨z,_,hz⟩ := space.1.1.1
+      haveₛ⟨r,fr,cut,_⟩ := ds_extend_l I hZF space.1 hn fn hz
+      haveₛ⟨s,hs,fs,sub⟩ := h.2 r ((space.2 r).mpr fr) n hn
       have eq := ((ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) fs) fr.1).mpr sub).eq hZF.1 cut
       exact eq ▸ hs
   · intro finite
     refine ⟨fun t ht => ((finite t).mp ht).imp fun n h => ⟨h.1,by balance [fn0_of_function_l, h.2]⟩,?_⟩
     intro r hr n hn
     have fr := (space.2 r).mp hr
-    obtain_dep ⟨t,ft,cut,_⟩ := ds_prefix_l I hZF space.1 fr hn
+    haveₛ⟨t,ft,cut,_⟩ := ds_prefix_l I hZF space.1 fr hn
     exact ⟨t,(finite t).mpr ⟨n,hn,ft⟩,by balance [fn0_of_function_l] ,(ds_restrict_iff_l I ft fr.1).mp cut⟩
 
 set_predicate Gs_index_d / gs_index_m (ω T E) in M :=
@@ -161,11 +161,11 @@ theoremₛ gs_parity_iff_l (hZF) {ω V} (hw : M.IsOmega ω) :
     obtainₛ A, ha := ⟪n ∈ ω | (n ∈ V ↔ Gm_even_d(ω, n))⟫ using I
     apply hw.induction _ ⟨A,ha⟩
     · intro z hz
-      obtain_dep ⟨e,he,heω⟩ := hw.1.1
+      haveₛ⟨e,he,heω⟩ := hw.1.1
       have eq := hZF.1.eq_of_same_members e z (fun a => iff_of_false (he a) (hz a))
       exact iff_of_true (h.1 z (eq ▸ heω) hz) (gm_even_zero_l I hZF hw hz)
     · intro n hn ih m succ
-      obtain_dep ⟨v,hv,hvω⟩ := hw.1.2 n hn
+      haveₛ⟨v,hv,hvω⟩ := hw.1.2 n hn
       have hm : M.mem m ω := Structure.SuccessorOf.eq hZF.1 hv succ ▸ hvω
       exact (h.2 n hn m hm succ).trans ((not_congr ih).trans (gm_even_successor_l I hZF hw hn succ).symm)
   · intro parity
@@ -243,12 +243,12 @@ theoremₛ gs_follows_iff_l (hKP : M.Models KP) {ω T E V r σ x} (p)
   · intro h n hn play s cut a edge
     have fs := cut.isSetFunctionFromTo real (hw.transitive hKP n hn)
     have hs := (space s).mpr ⟨n,hn,fs⟩
-    obtain_dep ⟨i,_,si,ia⟩ := h n hn ((turn n hn).mp play) s hs (fn0_of_function_l hKP fs)
+    haveₛ⟨i,_,si,ia⟩ := h n hn ((turn n hn).mp play) s hs (fn0_of_function_l hKP fs)
       ((fillₛ ds_restrict_iff_l .. fs real.1).mp cut) a (by chaseₛ) edge
     exact (decode.2 s a hs).mp ⟨i,si,ia⟩
   · intro h n hn play s hs fs sub a _ edge
     have cut := (fillₛ ds_restrict_iff_l .. (fn0_function_l hKP fs) real.1).mpr sub
-    obtain_dep ⟨i,si,ia⟩ := (decode.2 s a hs).mpr (h n hn ((turn n hn).mpr play) s cut a edge)
+    haveₛ⟨i,si,ia⟩ := (decode.2 s a hs).mpr (h n hn ((turn n hn).mpr play) s cut a edge)
     chaseₛ
 
 variable (hE : Extensional M) (p : Bool) in
@@ -281,7 +281,7 @@ theoremₛ gs_det_iff_l (hZF : M.Models ZF) {ω B T E V A}
   have win p : (∃ σ, Gm_win_d I p ω B T A σ) ↔ ∃ r, M.mem r B ∧ Gs_win_d p ω B T E V A r := by
     constructor
     · rintro ⟨σ,fn,all⟩
-      obtain_dep ⟨r,real,decode⟩ := fillₛ gs_encode_l via [fn]
+      haveₛ⟨r,real,decode⟩ := gs_encode_l via [fn]
       exact ⟨r,real,fun x hx follows => all x hx
         ((gs_follows_iff_l (ZF.modelsKP hZF) p space.1 finite index.1 parity decode ((space.2 x).mp hx)).mp follows)⟩
     · rintro ⟨r,real,all⟩
@@ -309,7 +309,7 @@ theoremₛ gs_witness_l {ω B T} (space : Baire_d I ω B) (finite : Fseq_space_d
       ∀ A Q, M.TransitiveSet Q → (∀ x ∈ [ω,B,T,E,V,A], M.mem x Q) →
         (St_d Q (gs_det_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5))
           (fun i => [ω,B,T,E,V,A].get i) ↔ Det_d I ω B T A) := by
-  obtain_dep ⟨E,V,number,sub,parity⟩ := gs_setup_l I hZF space.1 finite
+  haveₛ⟨E,V,number,sub,parity⟩ := gs_setup_l I hZF space.1 finite
   have index := number.function
   refine_pack ⟨E,V,index,sub,parity,fun A Q trans inside => ?_⟩
   let ρ : Env M 6 := ⟨fun i => [ω,B,T,E,V,A].get i,fun _ => ω⟩

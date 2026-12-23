@@ -38,13 +38,13 @@ theoremₛ fp_ready_snoc_l (hE : Extensional M) {n m F F' q t p K}
   · intro ready
     refine ⟨?_,?_⟩
     · intro i s hi is
-      obtain_dep ⟨J,iJ,sJ⟩ := ready i s ((succ i).mpr (Or.inl hi)) ((cut.2 i s).mp is).2
+      haveₛ⟨J,iJ,sJ⟩ := ready i s ((succ i).mpr (Or.inl hi)) ((cut.2 i s).mp is).2
       balance [keep.2]
-    · obtain_dep ⟨J,nJ,pJ⟩ := ready n p succ.predecessor_mem last
+    · haveₛ⟨J,nJ,pJ⟩ := ready n p succ.predecessor_mem last
       balance [ff.2]
   · rintro ⟨ready,pK⟩ i s hi is
     rcases (succ i).mp hi with hi | eq
-    · obtain_dep ⟨J,iJ,sJ⟩ := ready i s hi ((cut.2 i s).mpr ⟨hi,is⟩)
+    · haveₛ⟨J,iJ,sJ⟩ := ready i s hi ((cut.2 i s).mpr ⟨hi,is⟩)
       balance [keep.2]
     · have eq := hE.eq_of_same_members i n eq
       chaseₛ
@@ -58,9 +58,9 @@ theoremₛ fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K} (hw : M.IsOmega 
   letₛ V := ⟪ranₛ(H)⟫ via seq.2 with range
   letₛ W := ⟪V ∪ {K}⟫ with insert
   have fn : M.IsSetFunctionFromTo I H n W := ⟨seq.2.1,seq.2.2,fun i hi => by
-    obtain_dep ⟨v,iv⟩ := (seq.2.2 i).mp hi
+    haveₛ⟨v,iv⟩ := (seq.2.2 i).mp hi
     exact ⟨v,(insert v).mpr (Or.inl ((range v).mpr ⟨i,iv⟩)),iv⟩⟩
-  obtain_dep ⟨m,H',hm,fn',m',n',last⟩ := fillₛ ZF.fseq_end_exists_l via [(insert K).mpr (Or.inr rfl)]
+  haveₛ⟨m,H',hm,fn',m',n',last⟩ := ZF.fseq_end_exists_l via [(insert K).mpr (Or.inr rfl)]
   have en := last.prefix_sequence.2.2.2.eq hZF.1 seq.2.2
   subst n'
   have em := last.source.2.2.2.eq hZF.1 fn'.2.1
@@ -68,7 +68,7 @@ theoremₛ fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K} (hw : M.IsOmega 
   refine_pack ⟨m,H',last.length_successor,hm,last.source.2,last.prefix_restriction,last.last_value,?_⟩
   intro i q hi iq
   rcases (last.length_successor i).mp hi with hi | eq
-  · obtain_dep ⟨J,iJ,qJ⟩ := ready i q hi iq
+  · haveₛ⟨J,iJ,qJ⟩ := ready i q hi iq
     balance [last.prefix_restriction.2]
   · have eq := hZF.1.eq_of_same_members i n eq
     subst i
@@ -99,18 +99,18 @@ private theoremₛ fp_zero_prefix_eq_l {ω A o C S} (stage : Fp_prefix_d hZF ω 
   apply hZF.1.eq_of_same_members q o
   intro v
   refine iff_of_false (fun hv => ?_) (empty v)
-  obtain_dep ⟨i, s, c⟩ := fq.function.1 v hv
+  haveₛ⟨i, s, c⟩ := fq.function.1 v hv
   exact empty i ((fq.domain i).mpr ⟨s, ⟨v, c, hv⟩⟩)
 
 theoremₛ fp_start_l {ω A U} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ P R o C S, Fp_product_d hZF ω A P R ∧ (∀ x, ¬ M.mem x o) ∧ M.mem o ω ∧
       M.IsSequenceOfLength I o o ∧ Fp_prefix_d hZF ω A o C S ∧
       Generic_d M C S C (fun q => M.mem q C ∧ Fp_ready_d I o o q) := by
-  obtain_dep ⟨P,R,product⟩ := fp_product_l hZF hw fa
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨P,R,product⟩ := fp_product_l hZF hw fa
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   have seq := Structure.IsSequenceOfLength.empty I empty
   have start : Fp_at_d I ω A o o := ⟨seq.2.1,seq.2.2,fun i s ⟨v,_,hv⟩ => (empty v hv).elim⟩
-  obtain_dep ⟨C,S,stage⟩ := product.prefix_l hZF ho
+  haveₛ⟨C,S,stage⟩ := product.prefix_l hZF ho
   have order := stage.order_l hZF
   have same q (hq : M.mem q C) : q = o := fp_zero_prefix_eq_l hZF stage empty hq
   have ready q : Fp_ready_d I o o q := fun i _ hi _ => (empty i hi).elim
@@ -123,7 +123,7 @@ theoremₛ fp_start_l {ω A U} (hw : M.IsOmega ω) (fa : M.IsSetFunctionFromTo I
     have eq := (same p hp.1).trans (same q hq.1).symm
     exact ⟨p,hp,order.refl p hp.1,eq ▸ order.refl p hp.1⟩
   · intro p hp D dense
-    obtain_dep ⟨q,hq,qD⟩ := dense p ⟨hp.1,proper p hp.1,order.refl p hp.1⟩
+    haveₛ⟨q,hq,qD⟩ := dense p ⟨hp.1,proper p hp.1,order.refl p hp.1⟩
     balance [hq.1]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -148,24 +148,24 @@ theoremₛ Fp_prefix_d.zero_comparison_l {ω A o C S Q T} (stage : Fp_prefix_d h
       Generic_d M Q T Q (fun p => M.mem p Q) ∧
       Miso_over_d (extension_l M hZF Q T Q (fun p => M.mem p Q)) (extension_l M hZF C S C H)
         (Gval_d M Q T Q (fun p => M.mem p Q)) (Gval_d M C S C H) := by
-  obtain_dep ⟨o₀,empty₀,ho₀⟩ := hw.1.1
+  haveₛ⟨o₀,empty₀,ho₀⟩ := hw.1.1
   have ho : M.mem o ω := (hZF.1.eq_of_same_members o₀ o (fun x => iff_of_false (empty₀ x) (empty x))) ▸ ho₀
   have seq := Structure.IsSequenceOfLength.empty I empty
   have hoQ : M.mem o Q := (space o).mpr ⟨o,ho,seq.2.1,seq.2.2,fun i hi => (empty i hi).elim⟩
   have hoC : M.mem o C := (stage.conditions o).mpr
     ⟨seq.2.1,seq.2.2,fun i s ⟨v,_,hv⟩ => (empty v hv).elim⟩
   have small p (hp : M.mem p Q) : p = o := by
-    obtain_dep ⟨n,_,fn⟩ := (space p).mp hp
+    haveₛ⟨n,_,fn⟩ := (space p).mp hp
     apply hZF.1.eq_of_same_members p o
     intro v
     refine iff_of_false (fun hv => ?_) (empty v)
-    obtain_dep ⟨i,x,pair⟩ := fn.1.1 v hv
+    haveₛ⟨i,x,pair⟩ := fn.1.1 v hv
     exact empty x (fn.output_mem_of_pairMember ⟨v,pair,hv⟩)
   have block p (hp : M.mem p C) : p = o := fp_zero_prefix_eq_l hZF stage empty hp
   have nzQ : o ≠ Q := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hoQ)
   have nzC : o ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ hoC)
   have O := stage.order_l hZF
-  obtain_dep ⟨v,pair⟩ := (I).total o o
+  haveₛ⟨v,pair⟩ := (I).total o o
   letₛ Γ := ⟪{v}⟫ with single
   have entries p q : Entry_d M p q Γ ↔ p = o ∧ q = o := by
     constructor
@@ -177,19 +177,19 @@ theoremₛ Fp_prefix_d.zero_comparison_l {ω A o C S Q T} (stage : Fp_prefix_d h
   have map : Dmap_d Q T Q C S C Γ := by
     refine_pack ⟨fun p hp _ => ⟨o,(entries p o).mpr ⟨small p hp,rfl⟩⟩,?_,?_,?_,?_,?_⟩
     · intro p q pq
-      obtain_dep ⟨ep,eq⟩ := (entries p q).mp pq
+      haveₛ⟨ep,eq⟩ := (entries p q).mp pq
       subst p q
       balance via []
     · intro p x y px py
       exact ((entries p x).mp px).2.trans ((entries p y).mp py).2.symm
     · intro p q x y px qy _
-      obtain_dep ⟨ep,ex⟩ := (entries p x).mp px
-      obtain_dep ⟨eq,ey⟩ := (entries q y).mp qy
+      haveₛ⟨ep,ex⟩ := (entries p x).mp px
+      haveₛ⟨eq,ey⟩ := (entries q y).mp qy
       subst p x q y
       balance [O.refl]
     · intro p q x y px qy _
-      obtain_dep ⟨ep,ex⟩ := (entries p x).mp px
-      obtain_dep ⟨eq,ey⟩ := (entries q y).mp qy
+      haveₛ⟨ep,ex⟩ := (entries p x).mp px
+      haveₛ⟨eq,ey⟩ := (entries q y).mp qy
       subst p x q y
       exact ⟨o,below_refl_l L hoQ nzQ,L.refl o hoQ⟩
     · intro q hq _
@@ -228,15 +228,15 @@ theoremₛ fp_ready_fixed_l {ω c d X R Y S π n F G q}
     Fp_ready_d I n F q ↔ Fp_ready_d I n G q := by
   constructor
   · intro ready i p hi ip
-    obtain_dep ⟨K,ik,hp⟩ := ready i p hi ip
+    haveₛ⟨K,ik,hp⟩ := ready i p hi ip
     have hk := (ik.choose_spec.1.mem_l M xt
       (xt F (by chaseₛ) _ ik.choose_spec.2)).2
     chaseₛ [map.1] at K as ⟨L,_,kl⟩
     exact ⟨L,(map.entry_l hZF hw xt yt mx my (fixed i p hi ip).1 kl fg).mp ik,
       (map.member_l I hZF hw mx my (fixed i p hi ip).2 kl).mp hp⟩
   · intro ready i p hi ip
-    obtain_dep ⟨L,il,hp⟩ := ready i p hi ip
-    obtain_dep ⟨K,ik,kl⟩ := map.value_preimage_l hZF hw xt yt mx my (fixed i p hi ip).1 fg fn il
+    haveₛ⟨L,il,hp⟩ := ready i p hi ip
+    haveₛ⟨K,ik,kl⟩ := map.value_preimage_l hZF hw xt yt mx my (fixed i p hi ip).1 fg fn il
     balance [map.member_l]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -255,7 +255,7 @@ theoremₛ Rf_hull_d.filter_project_l {ω T α V d S P c R π : M.Domain} {Φ : 
   chaseₛ [h.map.1] at C as ⟨C',hc,cc⟩
   chaseₛ [h.map.1] at U as ⟨U',_,uu⟩
   chaseₛ [h.map.1] at H as ⟨H',_,hh⟩
-  obtain_dep ⟨K,project⟩ := fp_filter_project_l (ZF.modelsKP hZF) C' U' H'
+  haveₛ⟨K,project⟩ := fp_filter_project_l (ZF.modelsKP hZF) C' U' H'
   have hk := v_subset_mem_l I h.rank hc (fun q hq => ((project q).mp hq).1)
   have tr := h.map.exists_delta_l hZF hw h.transitive (v_transitive_l I h.rank) h.model h.target (n := 3)
     (fp_filter_project_m (.bound 1) (.bound 2) (.bound 3) .newest)

@@ -12,10 +12,10 @@ variable {M : Structure.{u}} {N : Structure.{v}}
 theoremₛ Mc_iso_d.source_ext_l (k : M.Models KP) {H X F} (h : Mc_iso_d H X F)
     (tr : M.TransitiveSet X) : Mc_ext_d H := by
   intro a ha b hb same
-  obtain_dep ⟨x, hx, ax⟩ := h.function.2.1 a ha
-  obtain_dep ⟨y, hy, by'⟩ := h.function.2.1 b hb
+  haveₛ⟨x, hx, ax⟩ := h.function.2.1 a ha
+  haveₛ⟨y, hy, by'⟩ := h.function.2.1 b hb
   have eq : x = y := mc_transitive_ext_l k.1 tr x hx y hy (fun z hz => by
-    obtain_dep ⟨p, pz⟩ := h.onto z hz
+    haveₛ⟨p, pz⟩ := h.onto z hz
     exact (h.member p a z x pz ax).symm.trans
       ((same p (h.function.bound_l pz).1).trans (h.member p b z y pz by')))
   balance [h.injective]
@@ -28,12 +28,12 @@ theoremₛ Mc_map_d.image_l (k) (l : N.Models KP) (e : M.Domain → N.Domain)
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   refine ⟨by balance [fn0_of_function_l, KP.kp_function_from_to_image_l] , ?_, ?_⟩
   · intro y hy
-    obtain_dep ⟨x, hx, rfl⟩ := (full X y).mp hy
-    obtain_dep ⟨a, ax⟩ := h.onto x hx
+    haveₛ⟨x, hx, rfl⟩ := (full X y).mp hy
+    haveₛ⟨a, ax⟩ := h.onto x hx
     exact ⟨e a, by balance [KP.kp_edge_image_l]⟩
   · intro a b x y ax by'
-    obtain_dep ⟨a₀, x₀, ax₀, rfl, rfl⟩ := read ax
-    obtain_dep ⟨b₀, y₀, by₀, rfl, rfl⟩ := read by'
+    haveₛ⟨a₀, x₀, ax₀, rfl, rfl⟩ := read ax
+    haveₛ⟨b₀, y₀, by₀, rfl, rfl⟩ := read by'
     exact mem.trans ((h.member a₀ b₀ x₀ y₀ ax₀ by₀).trans mem.symm)
 
 end YesMetaZFC.SetTheory

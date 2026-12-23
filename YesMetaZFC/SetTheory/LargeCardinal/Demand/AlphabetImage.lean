@@ -69,8 +69,8 @@ theoremₛ Smap_d.demand_alphabet_unique_l
     (target : Td_alphabet_d (w 0) A B) :
     (w 1 = A) ∧ (w 2 = B) ∧
       (smdl_structure_l I (R := S) my.2.1).mem (w 3) A := by
-  obtain_dep ⟨transported, _, chosen'⟩ := fillₛ Smap_d.demand_alphabet_l via []
-  obtain_dep ⟨eqA, eqB⟩ := Td_alphabet_d.ext_l targetExt transported target
+  haveₛ⟨transported, _, chosen'⟩ := Smap_d.demand_alphabet_l via []
+  haveₛ⟨eqA, eqB⟩ := Td_alphabet_d.ext_l targetExt transported target
   balance via []
 
 /-! 初等图的总性实际产生目标四点，并保留其图成员性与不交性。

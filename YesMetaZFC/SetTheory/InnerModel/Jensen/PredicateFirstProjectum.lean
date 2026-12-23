@@ -47,7 +47,7 @@ theoremₛ Ra_pr1_d.gap_l (on : M.IsOrdinal ν) (oa : M.IsOrdinal α) (lx : Ja_v
   rcases KP.ordinal_trichotomy_l k on proj.1 with eq | lt | sn
   · exact .inr (eq ▸ fun _ h => h)
   · exact .inr (proj.1.transitive ν lt)
-  obtain_dep ⟨f,fu,fn⟩ := num σ sn
+  haveₛ⟨f,fu,fn⟩ := num σ sn
   exact (proj.no_small_injection_l Z hw oa lx hs cl gt (ux _ fu)
     ((co_inj0_iff_l k).mp fn)).elim
 
@@ -61,7 +61,7 @@ theoremₛ Ra_power_cut_d.sigma_l (ot : M.IsOrdinal θ) (kt : M.mem κ θ)
         (Ra_r1_gen_d k ω c X σ p → M.mem ν σ)) := by
   have ux := ja_value_mono_l K cut.above lu cut.level
   have tr := ja_value_trans_l K cut.level
-  obtain_dep ⟨σ,pr,sub⟩ := ra_pr1_exists_l Z hw hs tr
+  haveₛ⟨σ,pr,sub⟩ := ra_pr1_exists_l Z hw hs tr
   haveₛ zero := drop.zero_iff_l via [cut.ordinal, cut.level]
   refine ⟨σ,pr,sub,zero,pr.gap_l Z hw kn num hs cl lim.1 cut.ordinal cut.level ux,?_⟩
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
@@ -72,13 +72,13 @@ theoremₛ Ra_power_cut_d.sigma_l (ot : M.IsOrdinal θ) (kt : M.mem κ θ)
   refine ⟨fun _ du => (cut.names_bound_l Z hw lim lu ht kn num hs cl px du).resolve_left yes,small,?_⟩
   intro gen
   rcases KP.ordinal_trichotomy_l k lim.1 pr.1 with eq | lt | sn
-  · obtain_dep ⟨G,base⟩ := rth_base_l Z ω c X θ
+  · haveₛ⟨G,base⟩ := rth_base_l Z ω c X θ
     have full := pr.full_l Z hw cut.ordinal cut.level hs cl lim lu ht kn num ux kn kt base (eq ▸ kn)
     exact (yes (Ra_r1_gen_d.club_l Z hw lim lu ht kn num ux cut.old hs cut.ordinal cut.level cl
       base full ((ht κ).mp kn).1 defW miss px (eq.symm ▸ gen))).elim
   · exact lt
-  obtain_dep ⟨b,bn,bound⟩ := small σ ((ht σ).mp sn).1
-  obtain_dep ⟨a,m,F,r,i,j,s,ha,iw,jw,fn,uniq⟩ := gen b (ux b ((ht b).mp bn).1)
+  haveₛ⟨b,bn,bound⟩ := small σ ((ht σ).mp sn).1
+  haveₛ⟨a,m,F,r,i,j,s,ha,iw,jw,fn,uniq⟩ := gen b (ux b ((ht b).mp bn).1)
   exact (KP.mem_irrefl_d k b (fillₛ bound via [])).elim
 
 end YesMetaZFC.SetTheory.InnerModel

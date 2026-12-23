@@ -53,16 +53,16 @@ theoremₛ eg_sample_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
   haveₛ agree := cut.agree_l via [Z]
   have tx := ja_value_trans_l K cut.level
   have tv := ja_value_trans_l K lv
-  obtain_dep ⟨F,cover⟩ := gen.countable_cover_l Z hw ld lb lv ht db num cut rv (ZFC.dc_l I C hw) cf
-  obtain_dep ⟨T,tv',ts,all⟩ := ja_countable_layers_l Z hw lv cf
+  haveₛ⟨F,cover⟩ := gen.countable_cover_l Z hw ld lb lv ht db num cut rv (ZFC.dc_l I C hw) cf
+  haveₛ⟨T,tv',ts,all⟩ := ja_countable_layers_l Z hw lv cf
   obtainₛ B,union := ⟪F ∪ T⟫
   obtainₛ D,extra := ⟪E ∪ B⟫
   haveₛ count := ZF.countable_union_two_l via [Z, ZF.countable_union_two_l I Z hw cover.small ts union]
-  obtain_dep ⟨P',high⟩ := ra_cut_exists_l k A X
-  obtain_dep ⟨Q',low⟩ := ra_cut_exists_l k A V
+  haveₛ⟨P',high⟩ := ra_cut_exists_l k A X
+  haveₛ⟨Q',low⟩ := ra_cut_exists_l k A V
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
-  obtain_dep ⟨N,π,U,P,L,Q,L',δ,j,h,m,_,hit,_,pair⟩ :=
+  haveₛ⟨N,π,U,P,L,Q,L',δ,j,h,m,_,hit,_,pair⟩ :=
     ZFC.lr_pair_l C hw inf count [] tx (fun _ t => (high.1 _ t).1) tv (fun _ t => (low.1 _ t).1)
       agree.sub (fun _ t => t) agree.index
   obtain rfl := m.inj_l pair.second pair.segment
@@ -74,20 +74,20 @@ theoremₛ eg_sample_l (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p)
   have lower := spred_sigma1_condensation_l I Z hw pair.right_trans lb.1 (ja_value_trace_l K lb.1 lv low) old
   have map := big.bounded_l k pair.left_trans tx
   have pass : Ra_fin_map_d k U P X A j := by
-    obtain_dep ⟨_,_,_,_,s,t,f⟩ := big
+    haveₛ⟨_,_,_,_,s,t,f⟩ := big
     exact (f.s0_l.fin_map_l k s t pair.left_trans tx).congr_l Z pair.left_trans tx
       (fun _ _ => Iff.rfl) (fun x xx => ⟨fun z => (high.1 _ z).2,high.2 _ xx⟩)
   have back y (yd : M.mem y D) (yx : M.mem y X) : ∃ x, Rd_entry_d x y j := by
-    obtain_dep ⟨x,xy⟩ := hit y yd
+    haveₛ⟨x,xy⟩ := hit y yd
     exact ⟨x,(pair.left_restriction.2 x y).mpr ⟨(m.mem_l Z hw xy pair.first).mpr yx,xy⟩⟩
-  obtain_dep ⟨α,oa,lu⟩ := upper
+  haveₛ⟨α,oa,lu⟩ := upper
   obtain ⟨co,hull⟩ := eg_cover_l Z hw oa lu map pair.marked tx
     (ja_value_closed_l K cut.ordinal cut.level).1 cover (fun f hf =>
       back f ((extra f).mpr (.inr ((union f).mpr (.inl hf)))) (cover.row f hf).1)
   have cof : Ra_cofinal_d V h := by
     intro y yv
-    obtain_dep ⟨t,ht,yt⟩ := all y yv
-    obtain_dep ⟨x,xt⟩ := hit t ((extra t).mpr (.inr ((union t).mpr (.inr ht))))
+    haveₛ⟨t,ht,yt⟩ := all y yv
+    haveₛ⟨x,xt⟩ := hit t ((extra t).mpr (.inr ((union t).mpr (.inr ht))))
     exact ⟨x,t,(pair.right_restriction.2 x t).mpr ⟨(m.mem_l Z hw xt pair.second).mpr (tv' _ ht),xt⟩,yt⟩
   have res : M.IsRestrictionOf I h j L := by
     refine ⟨pair.right_restriction.1,fun x y => (pair.right_restriction.2 x y).trans ?_⟩

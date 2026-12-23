@@ -56,7 +56,7 @@ theoremₛ Expr.eq_sat {x y : Expr} {a b : num_l A} {ρ : Nat → num_l A}
 
 theoremₛ Expr.not_sat (p ρ) : p.not.Sat ρ ↔ ¬ p.Sat ρ := by
   classical
-  obtain_dep ⟨x,hx⟩ := p.total ρ
+  haveₛ⟨x,hx⟩ := p.total ρ
   let q := Expr.bin .eq p (.succ .zero)
   have hz : Expr.zero.value ρ Z := rfl
   change (Expr.bin .eq q .zero).Sat ρ ↔ ¬ p.Sat ρ
@@ -96,9 +96,9 @@ private theoremₛ or_sat (p q ρ) :
     · exact .inr hy
     · exact (nz h e).elim
   · rintro (hp|hq)
-    · obtain_dep ⟨y,hy⟩ := q.total ρ
+    · haveₛ⟨y,hy⟩ := q.total ρ
       exact ⟨O,y,hp,hy,.inl ⟨.inl rfl,rfl⟩⟩
-    · obtain_dep ⟨x,hx⟩ := p.total ρ
+    · haveₛ⟨x,hx⟩ := p.total ρ
       exact ⟨x,O,hx,hq,.inl ⟨.inr rfl,rfl⟩⟩
 
 theoremₛ Expr.ands_sat (l : List Expr) (ρ) :

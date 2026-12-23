@@ -107,7 +107,7 @@ theoremₛ Tg_raw_archive_entry_d.read_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N 
     ∃ l V Γ g, Ic_common_d I row.X row.R N S row.L l row.U V Γ g ∧
       (Rd_entry_d l χ S ∨ l = χ) ∧ Tg_root_square_d D₀ row.p p g ∧
       Tg_raw_saved_view_d I row.X row.R row.w row.U row.q g N S w C c e a b z m h := by
-  obtain_dep ⟨s,code,rest⟩ := entry
+  haveₛ⟨s,code,rest⟩ := entry
   have eq := Tg_raw_archive_row_d.eq_l (rt_tuple_inj_l code tuple)
   exact eq ▸ rest
 
@@ -139,7 +139,7 @@ theoremₛ Tg_raw_archive_links_d.extend_l {f f'} {D}
     (maps : ∀ i p, M.mem i f.n → It_map_d f.G f.o i p → It_map_d f'.G f'.o i p)
     (levels : ∀ i L, Rd_entry_d i L f.L → Rd_entry_d i L f'.L) : Tg_raw_archive_links_d I f' D := by
   intro m r s hr code
-  obtain_dep ⟨hi,node,root,level⟩ := old m r s hr code
+  haveₛ⟨hi,node,root,level⟩ := old m r s hr code
   exact ⟨grow s.i hi,models _ _ node,maps _ _ hi root,levels _ _ level⟩
 
 /-- 读取已选同一张图时，只用该图的函数性识别原事件坐标。 -/
@@ -151,7 +151,7 @@ theoremₛ Tg_raw_saved_view_d.read_l (hE : Extensional M)
     (it : M.PairMember I (v 41) t g) (iκ : M.PairMember I (v 15) κ g) (iu : M.PairMember I (v 11) u g) :
     Tg_trace_d I N S w' C c e a n h t κ u ∧
       ∃ s, M.PairMember I (v 40) s g ∧ Tg_play_d I N S C c b h s := by
-  obtain_dep ⟨p,cp,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,s,is,play⟩ := view
+  haveₛ⟨p,cp,n₀,t₀,κ₀,u₀,index₀,it₀,iκ₀,iu₀,trace,s,is,play⟩ := view
   have eq := cp.inj_l I hE code
   have pt : p 41 = v 41 := congrFun eq 43
   have pκ : p 15 = v 15 := congrFun eq 17
@@ -174,9 +174,9 @@ private theoremₛ tg_raw_view_image_l
     (square : ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j))
     (member : Rd_entry_d H C' T) (keep : ∀ x, M.mem x Y → Rd_entry_d x h' T → Rd_entry_d x H T) :
     Tg_raw_saved_view_d J X R w U q g' Y T wy C' c' e' a' b' z' m H := by
-  obtain_dep ⟨v,code,n,t,κ,u,index,it,iκ,iu,trace,s,is,play⟩ := view
-  obtain_dep ⟨n',t',κ',u',in',it',iκ',iu',index',carry⟩ := move.1 n t κ u trace
-  obtain_dep ⟨s',is',carry_play⟩ := move.2 s play
+  haveₛ⟨v,code,n,t,κ,u,index,it,iκ,iu,trace,s,is,play⟩ := view
+  haveₛ⟨n',t',κ',u',in',it',iκ',iu',index',carry⟩ := move.1 n t κ u trace
+  haveₛ⟨s',is',carry_play⟩ := move.2 s play
   exact_pack ⟨v,code,n',t',κ',u',index' m index,(square (v 41) t t' it).mpr it',
     (square (v 15) κ κ' iκ).mpr iκ',(square (v 11) u u' iu).mpr iu',carry H member keep,
     s',(square (v 40) s s' is).mpr is',by balance [carry_play]⟩
@@ -198,15 +198,14 @@ theoremₛ Tg_raw_archive_views_d.step_l
     (member : Rd_entry_d H C' S) (keep : ∀ x, M.mem x P → Rd_entry_d x h' S → Rd_entry_d x H S) :
     Tg_raw_archive_views_d J Ω S₀ X₀ R₀ γ₀ Dₛ C₀ p' D P S ν w' C' c' e' a' b' z' H := by
   intro m r entry
-  have stored := old m r entry
-  obtain_dep ⟨row,code,_⟩ := stored
-  obtain_dep ⟨model,saved,numbers,name,base,cofinal,l,W,Δ,g,common,upper,roots,view⟩ :=
+  haveₛ⟨row,code,_⟩ := old m r entry
+  haveₛ⟨model,saved,numbers,name,base,cofinal,l,W,Δ,g,common,upper,roots,view⟩ :=
     Tg_raw_archive_entry_d.read_l J (old m r entry) code
   have low : Rd_entry_d l κ.val R := upper.elim
     (fun h => (v_ordinal_l (kp_pair_l hN) rank).transitive
       ⟨χ,(mn.2.2.2 χ κ.val bound).1⟩ bound ⟨l,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',W',g',next,below',graph⟩ := fillₛ step.native_archive_step_l via []
+  haveₛ⟨l',W',g',next,below',graph⟩ := step.native_archive_step_l via []
   exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',W',Δ,g',next,Or.inl below',
     by balance [roots.comp_l, common.graph_comp_l] ,
     by balance [tg_raw_view_image_l]⟩
@@ -237,14 +236,13 @@ theoremₛ Tg_raw_archive_views_d.advance_l
       (by closedₛ) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
   have ordinal := limit.1.mem (show N₀.mem ⟨κ,(mn.2.2.2 κ μ below).1⟩ ⟨μ,first.left_rank.1⟩ from below)
   intro m r entry
-  have stored := old m r entry
-  obtain_dep ⟨row,code,_⟩ := stored
-  obtain_dep ⟨model,saved,numbers,name,base,cofinal,l₀,B,D₀,g,common,upper,roots,view⟩ :=
+  haveₛ⟨row,code,_⟩ := old m r entry
+  haveₛ⟨model,saved,numbers,name,base,cofinal,l₀,B,D₀,g,common,upper,roots,view⟩ :=
     Tg_raw_archive_entry_d.read_l J (old m r entry) code
   have low : Rd_entry_d l₀ κ R := upper.elim
     (fun h => ordinal.transitive ⟨χ,(mn.2.2.2 χ κ bound).1⟩ bound ⟨l₀,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',B',g',next,below',graph⟩ := fillₛ first.native_archive_image_l via []
+  haveₛ⟨l',B',g',next,below',graph⟩ := first.native_archive_image_l via []
   exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',B',D₀,g',next,Or.inl below',
     by balance [roots.comp_l, common.graph_comp_l] ,
     by balance [tg_raw_view_image_l]⟩

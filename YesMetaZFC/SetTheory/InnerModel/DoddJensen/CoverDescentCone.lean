@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverDescent
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreGraphs
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 沿测度一集截短下降集
 
@@ -48,15 +49,15 @@ theoremₛ dj_clip_l {d} (ck : Dj_core_d k ω κ) (cb : Dj_core_d k ω β)
     · exact (none x xb e).elim
     · exact (out y yb h).elim
     · rfl
-  obtain_dep ⟨g, cg, gg, spec⟩ := ck.graph_l Z hw cb φ ρ (by rowₛ [cb, cf, cb.transitive_l Z db]) (by
+  haveₛ⟨g, cg, gg, spec⟩ := ck.graph_l Z hw cb φ ρ (by rowₛ [cb, cf, cb.transitive_l Z db]) (by
       intro i _
       by_cases yes : ∃ y, M.mem y β ∧ Rd_entry_d i y f
-      · obtain_dep ⟨y, yb, iy⟩ := yes
+      · haveₛ⟨y, yb, iy⟩ := yes
         exact ⟨y, yb, (read i y).mpr (.inl iy)⟩
       · exact ⟨d, db, (read i d).mpr (.inr ⟨rfl, fun z zb iz => yes ⟨z, zb, iz⟩⟩)⟩)
     (fun i _ x y xb yb p q => single xb yb ((read i x).mp p) ((read i y).mp q))
   refine ⟨g, cg, gg, fun i y yb iy => ?_⟩
-  obtain_dep ⟨x, xb, ix⟩ := gg.2.1 i (fn.bound_l iy).1
+  haveₛ⟨x, xb, ix⟩ := gg.2.1 i (fn.bound_l iy).1
   exact single xb yb ((read i x).mp (spec i x ix)) (.inl iy) ▸ ix
 
 open FilterZF
@@ -67,8 +68,8 @@ theoremₛ Dj_down_d.shrink_l (ok : M.IsOrdinal κ) (ob : M.IsOrdinal β)
     (fy : M.mem f Y) (pu : M.mem P U)
     (bound : ∀ i, M.mem i P → ∃ y, M.mem y β ∧ Rd_entry_d i y f) :
     Dj_descent_d k ω κ U β := by
-  obtain_dep ⟨i, ip⟩ := proper P pu
-  obtain_dep ⟨d, db, _⟩ := bound i ip
+  haveₛ⟨i, ip⟩ := proper P pu
+  haveₛ⟨d, db, _⟩ := bound i ip
   obtainₛ B, space := ⟪κ ⟶ β⟫ using I
   obtainₛ E, sep := ⟪g ∈ B | Dj_cone_d(ω, κ, U, β, Y, g)⟫
   have read g : M.mem g E ↔ Dj_cone_d k ω κ U β Y g :=
@@ -76,20 +77,20 @@ theoremₛ Dj_down_d.shrink_l (ok : M.IsOrdinal κ) (ob : M.IsOrdinal β)
       fun p => ⟨(space g).mpr (fn0_function_l k p.2.1), p⟩⟩
   have clip {x} (xy : M.mem x Y) := dj_clip_l Z hw (dj_core_ordinal_l Z κ ok)
     (dj_core_ordinal_l Z β ob) db (core x xy) (down.2 x xy).1
-  obtain_dep ⟨r, cr, fn, keep⟩ := clip fy
+  haveₛ⟨r, cr, fn, keep⟩ := clip fy
   have re : M.mem r E := by
     refine (read r).mpr ⟨cr, fn, f, fy, P, pu, fun j jp => ?_⟩
-    obtain_dep ⟨y, yb, jy⟩ := bound j jp
+    haveₛ⟨y, yb, jy⟩ := bound j jp
     exact ⟨y, yb, jy, keep j y yb jy⟩
   refine ⟨E, ⟨⟨r, re, trivial⟩, fun x xe => ?_⟩, fun x xe => ((read x).mp xe).1⟩
-  obtain_dep ⟨_, xx, g, gy, A, au, same⟩ := (read x).mp xe
-  obtain_dep ⟨fg, h, hy, B, bu, below⟩ := down.2 g gy
-  obtain_dep ⟨L, lu, la, lb⟩ := base.meet A B au bu
-  obtain_dep ⟨s, cs, fs, old⟩ := clip hy
+  haveₛ⟨_, xx, g, gy, A, au, same⟩ := (read x).mp xe
+  haveₛ⟨fg, h, hy, B, bu, below⟩ := down.2 g gy
+  haveₛ⟨L, lu, la, lb⟩ := base.meet A B au bu
+  haveₛ⟨s, cs, fs, old⟩ := clip hy
   have step j (jl : M.mem j L) :
       ∃ a b, M.mem a β ∧ M.mem b β ∧ Rd_entry_d j a h ∧ Rd_entry_d j a s ∧ Rd_entry_d j b x ∧ M.mem a b := by
-    obtain_dep ⟨a, _, b, _, ja, jb, ab⟩ := below j (lb j jl)
-    obtain_dep ⟨b', bb, jb', bx⟩ := same j (la j jl)
+    haveₛ⟨a, _, b, _, ja, jb, ab⟩ := below j (lb j jl)
+    haveₛ⟨b', bb, jb', bx⟩ := same j (la j jl)
     have eq := (fn0_function_l k fg).1.2 j b b' jb jb'
     subst b'
     have ba := ob.transitive b bb a ab

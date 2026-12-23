@@ -19,10 +19,10 @@ include t
 theoremₛ run_l {u} (cu : Ra_calc_d W P n u) (pw : M.mem p W) :
     ∃ f : M.Domain → M.Domain, Ra_calc_d W P n f ∧ ∀ i, M.mem i W → Ra_tm_d k W t.G p (u i) (f i) := by
   have h : M.mem n ω := by
-    obtain_dep ⟨_,nf,_⟩ := cu
+    haveₛ⟨_,nf,_⟩ := cu
     exact (t.ops.bound_l nf).1
-  obtain_dep ⟨v,cv,tag⟩ := (t.constant_l Z h pw).pair_l Z t cu
-  obtain_dep ⟨f,cf,val⟩ := cv.map_l Z t (t.eval_l Z h)
+  haveₛ⟨v,cv,tag⟩ := (t.constant_l Z h pw).pair_l Z t cu
+  haveₛ⟨f,cf,val⟩ := cv.map_l Z t (t.eval_l Z h)
   exact ⟨f,cf,fun i iw => (t.base.unfold_l.2.1.2 _ _ (val i iw)).read_l pw (cu.into_l Z t iw) (tag i)⟩
 
 include nw
@@ -34,13 +34,13 @@ theoremₛ pack_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W
   | zero =>
     exact ⟨_,t.var_l Z nw,Fin.elim0,fun j => j.elim0,fun _ _ j => j.elim0⟩
   | succ r ih =>
-    obtain_dep ⟨v,cv,a,aw,values⟩ := ih (fun j => f j.succ) (fun j => cf j.succ)
-    obtain_dep ⟨u,cu,pair⟩ := (cf 0).pair_l Z t cv
-    obtain_dep ⟨l,lw,left⟩ := t.base.axis_l Z t.omega t.old t.layer
+    haveₛ⟨v,cv,a,aw,values⟩ := ih (fun j => f j.succ) (fun j => cf j.succ)
+    haveₛ⟨u,cu,pair⟩ := (cf 0).pair_l Z t cv
+    haveₛ⟨l,lw,left⟩ := t.base.axis_l Z t.omega t.old t.layer
       (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model true
-    obtain_dep ⟨s,sw,right⟩ := t.base.axis_l Z t.omega t.old t.layer
+    haveₛ⟨s,sw,right⟩ := t.base.axis_l Z t.omega t.old t.layer
       (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model false
-    obtain_dep ⟨b,rows⟩ := Classical.axiomOfChoice fun j => (t.base_l Z).comp_l k sw (aw j)
+    haveₛ⟨b,rows⟩ := Classical.axiomOfChoice fun j => (t.base_l Z).comp_l k sw (aw j)
     refine ⟨u,cu,Fin.cases l b,Fin.cases lw (fun j => (rows j).1),?_⟩
     intro i iw
     have uw := cu.into_l Z t iw
@@ -49,8 +49,8 @@ theoremₛ pack_l (f : Fin r → M.Domain → M.Domain) (cf : ∀ j, Ra_calc_d W
 theoremₛ truth_l (f cf)
     {φ} (hd : φ.IsDelta0) (hc : φ.FreeClosed) :
     Ra_dec_d W P n (fun i => Formula.satisfies (⟨fun j => f j i,fun _ => i⟩ : Env M r) φ) := by
-  obtain_dep ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
-  obtain_dep ⟨p,pw,truth⟩ := t.base.truth_l Z t.omega t.old t.layer
+  haveₛ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
+  haveₛ⟨p,pw,truth⟩ := t.base.truth_l Z t.omega t.old t.layer
     (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model a aw hd hc
   exact (cu.query_l Z t (t.eval_l Z nw) pw).congr_l fun i iw =>
     truth _ (cu.into_l Z t iw) ⟨fun j => f j i,fun _ => i⟩ (vals i iw)
@@ -62,14 +62,14 @@ theoremₛ pick_l (f cf)
       ∃ g : M.Domain → M.Domain, Ra_calc_d W P n g ∧ ∀ i, M.mem i W →
         (∃ y, M.mem y W ∧ Formula.satisfies ((ρ i).push y) φ) → Formula.satisfies ((ρ i).push (g i)) φ := by
   intro ρ
-  obtain_dep ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
-  obtain_dep ⟨p,q,pw,qw,ask⟩ := t.base.pick_l Z t.omega t.old t.layer
+  haveₛ⟨u,cu,a,aw,vals⟩ := t.pack_l Z nw f cf
+  haveₛ⟨p,q,pw,qw,ask⟩ := t.base.pick_l Z t.omega t.old t.layer
     (ja_value_closed_l K t.old t.layer) (ra_order_coherence_l K t.rank t.order).2.1 t.model a aw hd hc
-  obtain_dep ⟨g,cg,val⟩ := t.run_l Z cu qw
+  haveₛ⟨g,cg,val⟩ := t.run_l Z cu qw
   have row i iw := ask _ (cu.into_l Z t iw) (ρ i) (vals i iw)
   refine ⟨(cu.query_l Z t (t.eval_l Z nw) pw).congr_l fun i iw => (row i iw).1,g,cg,?_⟩
   intro i iw yes
-  obtain_dep ⟨y,h,good⟩ := (row i iw).2 yes
+  haveₛ⟨y,h,good⟩ := (row i iw).2 yes
   have b := t.base_l Z
   exact h.unique_l Z b.trans b.closed t.base.functions_l.1 (val i iw) ▸ good
 

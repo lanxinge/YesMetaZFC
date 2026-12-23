@@ -64,7 +64,7 @@ theoremₛ Tg_root_slice_d.back_l
       (∀ i, Rd_entry_d (ρ.bound i).val.val (θ.bound i).val.val g) ∧ Formula.satisfies ρ φ := by
   let Xn := smdl_structure_l I (R := R) mx.2.1
   let Cn : Xn.Domain := ⟨C,by chaseₛ [source.context]⟩
-  obtain_dep ⟨a,preimages⟩ := Classical.axiomOfChoice (fun i => (target.image _).mp (low i))
+  haveₛ⟨a,preimages⟩ := Classical.axiomOfChoice (fun i => (target.image _).mp (low i))
   have values i : ∃ x : (rt_model_l Cn nc).Domain,
       Rd_entry_d (a i) x.val.val j := by
     chaseₛ [source.injection] at (a i) as ⟨x,hx,ax⟩
@@ -72,7 +72,7 @@ theoremₛ Tg_root_slice_d.back_l
     have aq := target.root _ _ (preimages i).2
     have member := (right.relation_l I hZF hΩ mb my aq target.context).mpr (θ.bound i).property
     exact ⟨⟨⟨x,hx⟩,(left.relation_l I hZF hΩ mb mx ap source.context).mp member⟩,ap⟩
-  obtain_dep ⟨v,points⟩ := Classical.axiomOfChoice values
+  haveₛ⟨v,points⟩ := Classical.axiomOfChoice values
   have inhabited := nc
   obtain ⟨e⟩ := inhabited
   let ρ : Env (rt_model_l Cn nc) n := ⟨v,fun _ => e⟩
@@ -116,7 +116,7 @@ theoremₛ Tg_root_slice_d.reply_members_l
     ((rr_truth_native_l I my.2.1 (Formula.isLimitOrdinal .newest)
       (by closedₛ) (fun _ : Fin 1 => gp)).mp target.limit)
   have all := tg_reply_base_scope_l hY omega fs nd θ rank limit hw hn low valid
-  obtain_dep ⟨ψ,images,truth⟩ := source.back_l hZF target square hΩ mb mx my left right ct fs.transitive
+  haveₛ⟨ψ,images,truth⟩ := source.back_l hZF target square hΩ mb mx my left right ct fs.transitive
     nc nd tg_reply_base0_m tg_reply_base0_closed_l θ all valid
   have same (i : Fin 4) : ψ.bound (i.castAdd 3) = ρ.bound ([16,17,23,24].get i) :=
     Subtype.ext (Subtype.ext (pool.2 _ _ _ ((restrict.2 _ _).mp (images (i.castAdd 3))).2 (points i)))
@@ -172,13 +172,13 @@ theoremₛ Tg_root_slice_d.common_objects_l
     (ext.eq_of_same_members (⟨a,ha⟩ : Yn.Domain) ⟨γ',target.rank.1⟩ (fun z => by
       constructor
       · intro hz
-        obtain_dep ⟨x,hx,xz⟩ := (common.pred γ a ga z.val).mp hz
-        obtain_dep ⟨b,hb,bγ,bx⟩ := (source.endpoint.2.2 x).mp hx
+        haveₛ⟨x,hx,xz⟩ := (common.pred γ a ga z.val).mp hz
+        haveₛ⟨b,hb,bγ,bx⟩ := (source.endpoint.2.2 x).mp hx
         have bD := source.injection.1.input_mem_of_pairMember bx
         have bz := (square b bD x (source.root b x bx) z.val).mp xz
         exact (target.endpoint.2.2 z.val).mpr ⟨b,hb,bγ,current b z.val bD bz⟩
       · intro hz
-        obtain_dep ⟨b,hb,bγ,bz⟩ := (target.endpoint.2.2 z.val).mp hz
+        haveₛ⟨b,hb,bγ,bz⟩ := (target.endpoint.2.2 z.val).mp hz
         have bD := target.injection.1.input_mem_of_pairMember bz
         chaseₛ [source.injection] at b as ⟨x,_,bx⟩
         exact (common.pred γ a ga z.val).mpr ⟨x,(source.endpoint.2.2 x).mpr ⟨b,hb,bγ,bx⟩,
@@ -188,12 +188,12 @@ theoremₛ Tg_root_slice_d.common_objects_l
     (ext.eq_of_same_members (⟨B,hB⟩ : Yn.Domain) ⟨Vg',target.rank.2.1⟩ (fun z => by
       constructor
       · intro hz
-        obtain_dep ⟨x,hx,xz⟩ := (common.pred Vg B vB z.val).mp hz
-        obtain_dep ⟨b,hb,bx⟩ := (source.image x).mp hx
+        haveₛ⟨x,hx,xz⟩ := (common.pred Vg B vB z.val).mp hz
+        haveₛ⟨b,hb,bx⟩ := (source.image x).mp hx
         exact (target.image z.val).mpr ⟨b,hb,current b z.val hb
           ((square b hb x (source.root b x bx) z.val).mp xz)⟩
       · intro hz
-        obtain_dep ⟨b,hb,bz⟩ := (target.image z.val).mp hz
+        haveₛ⟨b,hb,bz⟩ := (target.image z.val).mp hz
         chaseₛ [source.injection] at b as ⟨x,_,bx⟩
         exact (common.pred Vg B vB z.val).mpr ⟨x,(source.image x).mpr ⟨b,hb,bx⟩,
           (square b hb x (source.root b x bx) z.val).mpr (target.root b z.val bz)⟩))

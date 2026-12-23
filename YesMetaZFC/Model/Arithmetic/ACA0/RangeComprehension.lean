@@ -35,7 +35,7 @@ theoremₛ relation_range_m (rule : range_m.TrueIn L) (G) {R : D → D → Prop}
     simp only [injection_m, Formula.satisfies, edge_relation_m]
     exact ⟨fun x => (total x).imp (fun y hy => (eq x y).mpr hy), fun x y z =>
       ⟨fun a b => single ((eq x y).mp a) ((eq x z).mp b), fun a b => inj ((eq x z).mp a) ((eq y z).mp b)⟩⟩
-  obtain_dep ⟨Y, hy⟩ := (Z2.comprehension_sat_m image_m η).mp (h hg)
+  haveₛ⟨Y, hy⟩ := (Z2.comprehension_sat_m image_m η).mp (h hg)
   refine ⟨Y, fun y => (hy y).trans ?_⟩
   simp only [image_m, Formula.satisfies, edge_relation_m]
   exact exists_congr (fun x => eq x y)
@@ -83,27 +83,27 @@ theoremₛ bounded_projection_m (hI : Theory.Models L ParamInd.delta_theory_m) (
   have hD := ISigma1.delta_reduct_m hI
   have hO := ISigma1.qf_m hD
   let P := Read_d φ η
-  obtain_dep ⟨G, hG⟩ := hc (graph_m φ) (graph_bound_m hφ) η
+  haveₛ⟨G, hG⟩ := hc (graph_m φ) (graph_bound_m hφ) η
   have graph (t y : D) : Edge_d G t y ↔ Output_d (L := L) P t y := by
     constructor
     · rintro ⟨z, p, hp⟩
-      obtain_dep ⟨u, v, q, hq⟩ := (graph_sat_m hO φ η z).mp ((hG z).mp hp)
+      haveₛ⟨u, v, q, hq⟩ := (graph_sat_m hO φ η z).mp ((hG z).mp hp)
       obtain ⟨rfl, rfl⟩ := PA.Pairing.injective_m hD t y u v p q
       exact hq
     · intro h
-      obtain_dep ⟨z, hz⟩ := Pairing.total_m (ℳ := M) t y
+      haveₛ⟨z, hz⟩ := Pairing.total_m (ℳ := M) t y
       exact ⟨z, hz, (hG z).mpr ((graph_sat_m hO φ η z).mpr ⟨t, y, hz, h⟩)⟩
-  obtain_dep ⟨Y, hy⟩ := relation_range_m rule G graph (output_total_m (L := L) (P := P))
+  haveₛ⟨Y, hy⟩ := relation_range_m rule G graph (output_total_m (L := L) (P := P))
     (output_functional_m (L := L) hD) (output_injective_m (L := L) hD)
   have hit (i : D) : (∃ t : D, Hit_d (L := L) P t i) ↔ ∃ x : D, P i x := by
     constructor
     · balance via []
     · intro h
-      obtain_dep ⟨x, hx, hm⟩ := fillₛ Internal.minimum_m via []
+      haveₛ⟨x, hx, hm⟩ := Internal.minimum_m via []
       balance via [Pairing.total_m (ℳ := M) i x]
   let i : OpenTerm τ [N,S] N := vₘ[.here]
   let pull : OpenFormula τ [N,S] := Logic.Arithmetic.Z2.mem_m (Logic.Arithmetic.Z2.mul_m i i) vₘ[.there .here]
-  obtain_dep ⟨X, hx⟩ := hc pull (.mem _ _) (Env.empty.pushFree Y)
+  haveₛ⟨X, hx⟩ := hc pull (.mem _ _) (Env.empty.pushFree Y)
   refine ⟨X, fun i => (hx i).trans ?_⟩
   exact (hy _).trans ((zero_tag_m hD (zero_square_m hO i)).trans (hit i))
 
@@ -111,13 +111,13 @@ theoremₛ positive_set_m (hR rule)
     (φ : OpenFormula τ (N :: Δ)) (hφ : Positive_m φ) (η) :
     ∃ X : Z2.set_l L, ∀ i : D, Z2.mem_l i X ↔ φ.satisfies (η.pushFree i) := by
   have hI : Theory.Models L ParamInd.theory_m := fun θ hθ => hR θ (ParamInd.rca_extends_m hθ)
-  obtain_dep ⟨ψ, hp, ep⟩ := exists_bounded_m.{u} hφ
+  haveₛ⟨ψ, hp, ep⟩ := exists_bounded_m.{u} hφ
   have hD : Theory.Models L ParamInd.delta_theory_m := fun θ hθ => hI θ (ParamInd.extends_delta_m hθ)
-  obtain_dep ⟨X, hx⟩ := bounded_projection_m hD (bounded_sets_m hR) rule ψ hp η
+  haveₛ⟨X, hx⟩ := bounded_projection_m hD (bounded_sets_m hR) rule ψ hp η
   exact ⟨X, fun i => (hx i).trans (ep L hI (η.pushFree i))⟩
 
 theoremₛ sigma_models_m (h : Theory.Models L RangeTheory) : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m := by
-  obtain_dep ⟨rule, hR⟩ := Theory.models_insert.mp h
+  haveₛ⟨rule, hR⟩ := Theory.models_insert.mp h
   intro θ hθ
   cases hθ with
   | base hθ => balance [hR]

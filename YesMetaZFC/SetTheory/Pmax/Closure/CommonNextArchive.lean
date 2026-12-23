@@ -33,9 +33,8 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
       (∃ f, (∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j) ∧
         ∀ c R d S, Smem_d I c Y R → Smem_d I d A S → Smap_d I ω c d Y A f) ∧
       ∃ r v, M.mem r W ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ Rd_entry_d r r' j := by
-  obtain_dep ⟨p,r,root,v,w,g,ip,rW,code,old,vy,vl,img,wβ,new,hist,same,edge,values⟩ :=
-    (fillₛ h.archive_tail_l via [])
-  obtain_dep ⟨d,S,Q,work,sep,ωW,nw,height⟩ := h.theory l W J₀ lw lJ
+  haveₛ⟨p,r,root,v,w,g,ip,rW,code,old,vy,vl,img,wβ,new,hist,same,edge,values⟩ := h.archive_tail_l via []
+  haveₛ⟨d,S,Q,work,sep,ωW,nw,height⟩ := h.theory l W J₀ lw lJ
   have lω := (h.models.2 l).mpr ⟨W,lw⟩
   have into : M.MemberSubset W X := fun x hx => (h.union x).mpr ⟨l,lω,W,lw,hx⟩
   have wa : w 17 = a' := fn.1.2 a _ _ (old.2.2.2.1 ▸ img 17) aa
@@ -51,14 +50,14 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
     ((h.common_delta_l CM hw u rel pool model raw iso read (rt_tuple0_m t .newest)
       (rt_tuple0_closed_l _ _ (fun _ => rfl) rfl) (rt_tuple0_delta_l ..)
       ρ η (Fin.cases rr img)).mp ((rt_tuple0_sat_l Z.1 ρ t .newest).mpr code))
-  obtain_dep ⟨_,_,_,p₀,_,_,ip₀,hc,_,_,_,_,_⟩ := h.link il iy iL lw lJ
+  haveₛ⟨_,_,_,p₀,_,_,ip₀,hc,_,_,_,_,_⟩ := h.link il iy iL lw lJ
   have pp := ef.2 i p₀ p ip₀ ip
   subst p₀
-  obtain_dep ⟨H,hW,f,fW,cover⟩ := hc
+  haveₛ⟨H,hW,f,fW,cover⟩ := hc
   obtain ⟨ωδ,tail⟩ := cl_work_omega_tail_l Z hw work ωW nw height into u avoid
   have ff := fn0_function_l K cover.2.2.1
   chaseₛ [cover.2.2, ff] as count : M.IsSetInjectionFromTo I f H ω
-  obtain_dep ⟨hh,hfix⟩ := cl_common_counted_fixed_l Z hw (cl_work_cover_chain_l CM hw h) (h.kp_cover_l CM hw)
+  haveₛ⟨hh,hfix⟩ := cl_common_counted_fixed_l Z hw (cl_work_cover_chain_l CM hw h) (h.kp_cover_l CM hw)
     u sub norm tail work.limit.1 ωδ (into δ work.kappa_mem) (into H hW) (into f fW) count cover.1
     rel pool model iso read
   chaseₛ [fn] at f as ⟨f',_,fimg⟩
@@ -72,8 +71,8 @@ theoremₛ Cl_limit_row_table_d.next_archive_l
       ((kc_cover_sat_l Z.1 ρ₀ ..).mpr cover))
   have tailMap : ∀ c R d S, Smem_d I c Y R → Smem_d I d A S → Smap_d I ω c d Y A g := by
     intro c R d S src dst
-    obtain_dep ⟨_,basis⟩ := root.row_l Z wf hw
-    obtain_dep ⟨_,_,tip₀,_,mem₀,_,_,_,_,_⟩ := cl_limit_record_read_l Z hw root basis old
+    haveₛ⟨_,basis⟩ := root.row_l Z wf hw
+    haveₛ⟨_,_,tip₀,_,mem₀,_,_,_,_,_⟩ := cl_limit_record_read_l Z hw root basis old
     have tip := ((same δ (.inl rfl)).model (v 11)).mp tip₀
     have tip' : Rd_entry_d β (w 11) (w 3) := wβ ▸ new.1.2.2.2.1
     obtain ⟨_,mem₁⟩ := (co_member0_iff_l K).mp new.1.2.2.2.2.1

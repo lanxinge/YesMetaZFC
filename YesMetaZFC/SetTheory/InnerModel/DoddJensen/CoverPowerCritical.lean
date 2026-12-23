@@ -46,33 +46,33 @@ theoremₛ factor_l :
     fun f fg => ((dj_power_source_l C hw reg wt hh (v := v) g.critical pow sp).2 f |>.mp fg).1
   have eb : M.MemberSubset E B := fun f fe => g.subLevel f (g.subPart f fe)
   have m := g.toLr_map_d
-  obtain_dep ⟨Y, i, up⟩ := dj_power_collapse_l C hw reg wt hh (v := v) g.critical pow ultra (by
+  haveₛ⟨Y, i, up⟩ := dj_power_collapse_l C hw reg wt hh (v := v) g.critical pow ultra (by
     intro b T c G q H L src ul
     exact ul.local_wf_l Z hw m g.move g.upper g.filter g.part (fun x xv => (cut.1 x xv).2)
       src (fun f fg => eb f (small ul.1 f fg)))
-  obtain_dep ⟨G, q, r⟩ := up.rows_l Z ultra.base
+  haveₛ⟨G, q, r⟩ := up.rows_l Z ultra.base
   have ge := small r.space
   have gb : M.MemberSubset G B := fun f fg => eb f (ge f fg)
-  obtain_dep ⟨p, s⟩ := r.factor_l Z hw m g.move g.upper g.filter pow ultra cut v.property g.smallPart g.part gb
+  haveₛ⟨p, s⟩ := r.factor_l Z hw m g.move g.upper g.filter pow ultra cut v.property g.smallPart g.part gb
   have comp x y z (xy : Rd_entry_d x y i) (xz : Rd_entry_d x z j) :=
     s.constant_l Z hw m g.move g.upper r gb xy xz
   have ke := g.sourceTrans κ g.critical
-  obtain_dep ⟨_, _, _, _, _, _, map⟩ := up.elementary
+  haveₛ⟨_, _, _, _, _, _, map⟩ := up.elementary
   have low x (xk : M.mem x κ) : ∃ y, Rd_entry_d x y i ∧ Rd_entry_d y x p := by
     chaseₛ [map.1, (ke x xk)] at x as ⟨y, _, xy⟩
     exact ⟨y, xy, comp x y x xy (g.fixed x xk)⟩
-  obtain_dep ⟨z, zk⟩ := s.seed_l Z hw m g.move g.upper r gb g.limit.1 ke
+  haveₛ⟨z, zk⟩ := s.seed_l Z hw m g.move g.upper r gb g.limit.1 ke
   obtain ⟨eqz, fix⟩ := s.fixed_l Z up.trans g.limit.1.transitive
     (fun x xk => (low x xk).imp fun _ h => h.2) zk
   refine ⟨Y, i, G, q, p, up, r, ge, s, comp, ?_, eqz ▸ zk, ?_⟩
   · intro x xk
-    obtain_dep ⟨y, xy, yx⟩ := low x xk
+    haveₛ⟨y, xy, yx⟩ := low x xk
     exact ⟨s.inject yx (fix x xk) ▸ xy, fix x xk⟩
-  obtain_dep ⟨_, yg⟩ := ZFC.surjection_bound_l I C (fn0_function_l k r.values)
+  haveₛ⟨_, yg⟩ := ZFC.surjection_bound_l I C (fn0_function_l k r.values)
     (fun y yy => (r.onto y yy).imp fun _ fy => ⟨(r.values.bound_l fy).1, fy⟩)
   obtainₛ _, inj := ⟪G ↪ B⟫ using I via gb
-  obtain_dep ⟨_, yb⟩ := ZF.exists_compositionInjection Z I yg inj
-  obtain_dep ⟨_, bm⟩ := g.size
+  haveₛ⟨_, yb⟩ := ZF.exists_compositionInjection Z I yg inj
+  haveₛ⟨_, bm⟩ := g.size
   exact ZF.exists_compositionInjection Z I yb bm
 
 /-- 局部常值嵌入确实移动 κ，且在 K 的幂集上导出最初的超滤。 -/
@@ -80,20 +80,19 @@ theoremₛ local_critical_l (hd : M.IsHartogsNumber I δ μ) :
     ∃ Y i b, Dj_up_d k ω κ E V Y i ∧ M.CardinalLessOrEqual I Y μ ∧ M.IsOrdinal b ∧
       M.mem κ b ∧ M.mem b δ ∧ Rd_entry_d κ b i ∧
       (∀ x, M.mem x κ → Rd_entry_d x x i) ∧ Ed_trace_d I i κ R V := by
-  obtain_dep ⟨Y, i, G, q, p, up, _, _, s, comp, fix, kk, size⟩ :=
-    (fillₛ g.factor_l via [])
-  obtain_dep ⟨_, _, _, _, src, dst, map⟩ := up.elementary
+  haveₛ⟨Y, i, G, q, p, up, _, _, s, comp, fix, kk, size⟩ := g.factor_l via []
+  haveₛ⟨_, _, _, _, src, dst, map⟩ := up.elementary
   chaseₛ [map.1, g.critical] at κ as ⟨b, by', kb⟩
   have ob := map.ordinal_l Z hw g.sourceTrans up.trans src dst kb g.limit.1
   have lt := (s.member kk (comp κ b δ kb g.move)).mpr g.upper
   obtainₛ _, inj := ⟪b ↪ Y⟫ using I via (up.trans b by')
-  obtain_dep ⟨r, ym⟩ := size
+  haveₛ⟨r, ym⟩ := size
   have bd := (hd.2 b ob).mpr (ZF.exists_compositionInjection Z I inj ym)
   refine ⟨Y, i, b, up, ⟨r, ym⟩, ob, lt, bd, kb, fun x xk => (fix x xk).1, ?_⟩
   obtain ⟨_, _, hh, _⟩ := fillₛ g.full_l via []
   have lim := (KP.kp_limit_image_l l k Subtype.val (dj_core_inner_l Z ω).inj
     (dj_core_inner_l Z ω).full (a := a)).mpr ((g.toLr_map_d.limit_l Z hw g.image).mpr
-      (by obtain_dep ⟨_, _, _, _, lim, _⟩ := g.slice; exact lim))
+      (by haveₛ⟨_, _, _, _, lim, _⟩ := g.slice; exact lim))
   intro x
   constructor
   · intro xv
@@ -101,11 +100,11 @@ theoremₛ local_critical_l (hd : M.IsHartogsNumber I δ μ) :
     obtain ⟨xk, cx⟩ := (pow x).mp xr
     have xe : M.mem x E := ZF.h_subsets_l J W lim hh (B := v) g.critical ⟨x, cx⟩ (fun y hy => xk y.val hy)
     chaseₛ [map.1] at x as ⟨y, _, xy⟩
-    obtain_dep ⟨_, z, xz, kz⟩ := (g.filter x).mp xu
+    haveₛ⟨_, z, xz, kz⟩ := (g.filter x).mp xu
     exact ⟨xr, y, xy, (s.member kk (comp x y z xy xz)).mpr kz⟩
   · rintro ⟨xr, y, xy, ky⟩
     chaseₛ as xe : M.mem x E
-    obtain_dep ⟨z, xz⟩ := g.toLr_map_d.value_l (g.subLevel x (g.subPart x xe))
+    haveₛ⟨z, xz⟩ := g.toLr_map_d.value_l (g.subLevel x (g.subPart x xe))
     exact cut.2 x xr ((g.filter x).mpr ⟨((pow x).mp xr).1, z, xz, (s.member kk (comp x y z xy xz)).mp ky⟩)
 
 end Dj_reduction_d

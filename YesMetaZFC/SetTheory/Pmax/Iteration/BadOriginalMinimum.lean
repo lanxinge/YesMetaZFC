@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.AuxiliaryWindowParameters
 import YesMetaZFC.Model.SetTheory.Embedding.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 四参数坏历史公式的字典序最小性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -20,10 +21,10 @@ set_predicate Il_min_original_d / il_min_original_m (γ χ η J) in M using kp :
 private theoremₛ il_ordinal_least_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {n} (φ : UnarySchema n) (ρ : Env M n) {a} (oa : M.IsOrdinal a) (ha : φ.denote ρ a) :
     ∃ b, φ.denote ρ b ∧ ∀ c, M.mem c b → ¬ φ.denote ρ c := by
-  obtain_dep ⟨A,oA,sa⟩ := KP.ordinal_successor_l kp oa
-  obtain_dep ⟨S,cut⟩ := sep φ ρ A
+  haveₛ⟨A,oA,sa⟩ := KP.ordinal_successor_l kp oa
+  haveₛ⟨S,cut⟩ := sep φ ρ A
   have bound : M.MemberSubset S A := fun b bS => ((cut b).mp bS).1
-  obtain_dep ⟨b,bS,min⟩ := oA.wellOrder.least S bound ⟨a,(cut a).mpr ⟨sa.predecessor_mem,ha⟩⟩
+  haveₛ⟨b,bS,min⟩ := oA.wellOrder.least S bound ⟨a,(cut a).mpr ⟨sa.predecessor_mem,ha⟩⟩
   refine ⟨b,((cut b).mp bS).2,fun c cb hc => ?_⟩
   have cA := oA.transitive b (bound b bS) c cb
   rcases min c ((cut c).mpr ⟨cA,hc⟩) with eq | bc
@@ -33,7 +34,7 @@ private theoremₛ il_ordinal_least_l (kp : M.Models KP) (sep : Sep_schema_d M)
 private theoremₛ il_original_ordinals_l (kp) {γ χ η J}
     (h : Il_original_bad_d kp γ χ η J) :
     M.IsOrdinal γ ∧ M.IsOrdinal χ ∧ M.IsOrdinal η := by
-  obtain_dep ⟨v, ⟨oγ,rχ,_,_,eχ,_⟩, _⟩ := h
+  haveₛ⟨v, ⟨oγ,rχ,_,_,eχ,_⟩, _⟩ := h
   exact ⟨oγ,rχ.1.1,rχ.1.1.mem eχ⟩
 
 /-- 逐坐标使用可分离的候选序数集。无需对三元组类施加集合替换或选择。 -/
@@ -46,22 +47,21 @@ theoremₛ il_min_original_exists_l (kp sep)
   have read i : φ.denote ρ i ↔ ∃ a b, Il_original_bad_d kp i a b J := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_bad_original_sat_l kp]
     rfl
-  obtain_dep ⟨i,hi,min₀⟩ := il_ordinal_least_l kp sep φ ρ (il_original_ordinals_l kp h).1 ((read γ).mpr ⟨χ,η,h⟩)
-  obtain_dep ⟨a,b,bad⟩ := (read i).mp hi
+  haveₛ⟨i,hi,min₀⟩ := il_ordinal_least_l kp sep φ ρ (il_original_ordinals_l kp h).1 ((read γ).mpr ⟨χ,η,h⟩)
+  haveₛ⟨a,b,bad⟩ := (read i).mp hi
   let σ := envₛ[i, J]
   let ψ : UnarySchema 2 := {
     code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] .existsE (il_bad_original_m (.bound 2) (.bound 1) .newest (.bound 3)) }
   have read' a : ψ.denote σ a ↔ ∃ b, Il_original_bad_d kp i a b J := by
     simp only [ψ,schema_eval,Formula.satisfies_exists_iff,il_bad_original_sat_l kp]
     rfl
-  obtain_dep ⟨a',ha,min₁⟩ := il_ordinal_least_l kp sep ψ σ (il_original_ordinals_l kp bad).2.1 ((read' a).mpr ⟨b,bad⟩)
-  obtain_dep ⟨b',bad'⟩ := (read' a').mp ha
+  haveₛ⟨a',ha,min₁⟩ := il_ordinal_least_l kp sep ψ σ (il_original_ordinals_l kp bad).2.1 ((read' a).mpr ⟨b,bad⟩)
+  haveₛ⟨b',bad'⟩ := (read' a').mp ha
   let τ : Env M 3 := ⟨fun j => [i,a',J].get j,fun _ => J⟩
   let ξ : UnarySchema 3 := {
     code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] set! (x y z u) ⟪⌜il_bad_original_m⌝ₚ(y, z, x, u)⟫ }
   have read'' b : ξ.denote τ b ↔ Il_original_bad_d kp i a' b J := readₛ il_bad_original_sat_l kp (τ.push b) ..
-  obtain_dep ⟨b₀,hb,min₂⟩ :=
-    il_ordinal_least_l kp sep ξ τ (il_original_ordinals_l kp bad').2.2 ((read'' b').mpr bad')
+  haveₛ⟨b₀,hb,min₂⟩ := il_ordinal_least_l kp sep ξ τ (il_original_ordinals_l kp bad').2.2 ((read'' b').mpr bad')
   exact_pack ⟨i,a',b₀,(read'' b₀).mp hb,fun k ki a b bad => min₀ k ki ((read k).mpr ⟨a,b,bad⟩),
     fun a ha b bad => min₁ a ha ((read' a).mpr ⟨b,bad⟩),fun b hb bad => min₂ b hb ((read'' b).mpr bad)⟩
 
@@ -84,7 +84,7 @@ theoremₛ il_window_seed_move_l {ω c X R d Y S q}
   have point i : ∃ y : B.Domain, Rd_entry_d (s i).val y.val q := by
     chaseₛ [map.1, (s i).property] at (s i).val as ⟨y,hy,sy⟩
     exact ⟨⟨y,hy⟩,sy⟩
-  obtain_dep ⟨t,tp⟩ := Classical.axiomOfChoice point
+  haveₛ⟨t,tp⟩ := Classical.axiomOfChoice point
   let ρ : Env A 14 := ⟨fun i => Fin.addCases (m := 4) (n := 10) (motive := fun _ => A.Domain) a s i,fun _ => a 0⟩
   let σ : Env B 14 := ⟨fun i => Fin.addCases (m := 4) (n := 10) (motive := fun _ => B.Domain) b t i,fun _ => b 0⟩
   let u (i : Fin 4) : Term 14 := .bound (i.castAdd 10)
@@ -161,7 +161,7 @@ theoremₛ il_min_original_tail_false_l (kp : L.Models KP) (zc : N.Models ZFC)
     Il_bad_window_d Z (j (s 0)) (j (s 3)) (j (s 4)) (j (s 5)) (j J) (j δ) (j ζ) (j (s 9)) → False := by
   dsimp only
   intro kH th un bad
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,recover⟩ :=
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,recover⟩ :=
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   have hb := recover bad
   rcases short with rfl | short

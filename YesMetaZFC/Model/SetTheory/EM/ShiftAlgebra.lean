@@ -36,14 +36,14 @@ theoremₛ form_l {P} (c : Oc_shift_d I κ C)
   exact (read x xx y yx).trans ((move ic jc s fg xu yv).trans (read u ux v vx).symm)
 
 theoremₛ flip_l (r : Fs_good_d k κ H R) : Good (fun x y => Rd_entry_d y x R) := by
-  obtain_dep ⟨C, c, hold⟩ := r
+  haveₛ⟨C, c, hold⟩ := r
   obtainₛ B, _rb, read := ⟪x,y ∈ X | rd_entry0_sat_l(y,x,R)⟫ using I
   apply sys.form_l Z c read
   intro i j f g x y u v ic jc s fg xu yv
   balance [hold]
 
 theoremₛ neg_l .. (r) : Good (fun x y => ¬ Rd_entry_d x y R) := by
-  obtain_dep ⟨C, c, hold⟩ := r
+  haveₛ⟨C, c, hold⟩ := r
   obtainₛ B, _rb, read := ⟪x,y ∈ X | ¬ rd_entry0_sat_l(x,y,R)⟫ using I
   balance [sys.form_l, not_congr, hold]
 
@@ -64,9 +64,9 @@ include sys hw wk reg
 omit sys in
 theoremₛ align_l (r : Fs_good_d l κ H R) (t : Fs_good_d l κ H T) :
     ∃ C, Oc_shift_d J κ C ∧ Fs_stable_d l κ H C R ∧ Fs_stable_d l κ H C T := by
-  obtain_dep ⟨D, d, left⟩ := r
-  obtain_dep ⟨E, e, right⟩ := t
-  obtain_dep ⟨C, c, both⟩ := oc_inter_club_l J z hw wk reg d.1 e.1
+  haveₛ⟨D, d, left⟩ := r
+  haveₛ⟨E, e, right⟩ := t
+  haveₛ⟨C, c, both⟩ := oc_inter_club_l J z hw wk reg d.1 e.1
   have low i ic := ((both i).mp ic).1
   have high i ic := ((both i).mp ic).2
   refine ⟨C,⟨c,?_⟩,fun i ic j jc => left i (low i ic) j (low j jc),
@@ -75,21 +75,21 @@ theoremₛ align_l (r : Fs_good_d l κ H R) (t : Fs_good_d l κ H T) :
   balance [d.2, e.2]
 
 theoremₛ inter_l .. (r t) : Given (fun x y => Rd_entry_d x y R ∧ Rd_entry_d x y T) := by
-  obtain_dep ⟨C, c, left, right⟩ := align_l A hw wk reg r t
+  haveₛ⟨C, c, left, right⟩ := align_l A hw wk reg r t
   obtainₛ B, _rb, read := ⟪x,y ∈ X | rd_entry0_sat_l(x,y,R) ∧ rd_entry0_sat_l(x,y,T)⟫ using J
   apply sys.form_l z c read
   balance [and_congr, left, right]
 
 theoremₛ comp_l .. (r t) :
     Given (fun x y => ∃ z, M.mem z X ∧ Rd_entry_d x z R ∧ Rd_entry_d z y T) := by
-  obtain_dep ⟨C, c, left, right⟩ := align_l A hw wk reg r t
-  obtain_dep ⟨D, der, sub, d⟩ := c.derivative_l J z hw wk reg
+  haveₛ⟨C, c, left, right⟩ := align_l A hw wk reg r t
+  haveₛ⟨D, der, sub, d⟩ := c.derivative_l J z hw wk reg
   obtainₛ B, _rb, read := ⟪x,y ∈ X | ∃ z ∈ X, rd_entry0_sat_l(x,z,R) ∧ rd_entry0_sat_l(z,y,T)⟫ using J
   apply sys.form_l z d read
   intro i j f g x y u v id' jd s fg xu yv
   refine ⟨?_,sys.reflect_l A hw wk reg c der d left right id' jd s fg xu yv⟩
   rintro ⟨z,zx,xz,zy⟩
-  obtain_dep ⟨w,wx,zw⟩ := (sys.action s fg).map.2.1 z zx
+  haveₛ⟨w,wx,zw⟩ := (sys.action s fg).map.2.1 z zx
   exact ⟨w,wx,(left _ (sub i id') _ (sub j jd) f g s fg x z u w xu zw).mp xz,
     (right _ (sub i id') _ (sub j jd) f g s fg z y w v zw yv).mp zy⟩
 

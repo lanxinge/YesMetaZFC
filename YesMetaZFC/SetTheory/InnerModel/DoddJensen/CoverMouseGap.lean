@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverMouseOrdinary
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 活动谓词中第一次出现壳外低表
 
@@ -39,10 +40,10 @@ include Z hw st
 theoremₛ Dj_stage_d.pure_step_l {z} (zero : ∀ t, ¬ M.mem t z)
     (oa : M.IsOrdinal a) (lev : Ja_value_d U a W) (step : Ja_step_d U W Y)
     (below : ¬ M.MemberSubset d W) : ∀ x, M.mem x Y → Ja_member_d z x := by
-  obtain_dep ⟨ξ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
+  haveₛ⟨ξ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
   haveₛ ox := ZF.ordinalMultiplication_isOrdinal via [hw.isOrdinal k]
-  obtain_dep ⟨H,rh⟩ := ZF.v_exists_l I Z ox
-  obtain_dep ⟨V,rv⟩ := ZF.v_exists_l I Z st.ordinal
+  haveₛ⟨H,rh⟩ := ZF.v_exists_l I Z ox
+  haveₛ⟨V,rv⟩ := ZF.v_exists_l I Z st.ordinal
   have ⟨wh,sub⟩ := ja_rank_bound_l Z hw oa mul lev rh
   have xd : M.mem ξ d := by
     rcases KP.ordinal_trichotomy_l k ox st.ordinal with eq | lt | gt
@@ -54,48 +55,48 @@ theoremₛ Dj_stage_d.pure_step_l {z} (zero : ∀ t, ¬ M.mem t z)
     fun _ h _ cut => v_subset_mem_l I rv h fun _ m => (cut.1 _ m).1⟩
   have yv := ja_step_le_l K (v_transitive_l I rv W wv) wv closed step
   have empty t (ty : M.mem t Y) (tu : M.mem t U) : False := by
-    obtain_dep ⟨b,T,bd,rank,low⟩ := (ZF.v_unfold_l I Z rv t).mp (yv t ty)
-    obtain_dep ⟨P,pu,tail⟩ := st.tails b bd
-    obtain_dep ⟨C,cu,ct,cp⟩ := st.ultra.base.meet t P tu pu
-    obtain_dep ⟨i,ic⟩ := st.ultra.proper C cu
+    haveₛ⟨b,T,bd,rank,low⟩ := (ZF.v_unfold_l I Z rv t).mp (yv t ty)
+    haveₛ⟨P,pu,tail⟩ := st.tails b bd
+    haveₛ⟨C,cu,ct,cp⟩ := st.ultra.base.meet t P tu pu
+    haveₛ⟨i,ic⟩ := st.ultra.proper C cu
     have oi := st.ordinal.mem (st.ultra.base.bounds t tu i (ct i ic))
     have ib := KP.v_ordinal_height_l k rank oi (low _ (ct i ic))
     exact KP.mem_irrefl_d k b ((st.ordinal.mem bd).transitive i ib b (tail i (cp i ic)))
-  obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨T,lt⟩ := ja_value_exists_l K U b
+  haveₛ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨T,lt⟩ := ja_value_exists_l K U b
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lev lt)
   exact fun x xy => ⟨b,Y,ob,ja_value_congr_l K ob lt fun t ty => iff_of_false (empty t ty) (zero t),xy⟩
 
 /-- 在原鼠层上取最小值，不把迭代高度的可比较性当作前提。 -/
 theoremₛ Dj_mouse_hull_d.first_table_l (g : Dj_mouse_hull_d k ω μ δ κ τ η B j A S s Φ)
     (fail : ¬ Dj_readable_d η X B) : ∃ a W Y, Dj_active_gap_d η B d X U a W Y := by
-  obtain_dep ⟨b,ob,lx⟩ := st.level
+  haveₛ⟨b,ob,lx⟩ := st.level
   have some : ∃ a, M.mem a b ∧ Dj_change_at_d η B U a := by
     apply Classical.byContradiction
     intro none
     apply fail
     intro v ve x xx low
-    obtain_dep ⟨a,ab,W,lev,Y,step,xy⟩ := (ja_value_equation_l K lx x).mp xx
+    haveₛ⟨a,ab,W,lev,Y,step,xy⟩ := (ja_value_equation_l K lx x).mp xx
     exact Classical.byContradiction fun out => none ⟨a,ab,W,Y,lev,step,v,ve,x,xy,low,out⟩
-  obtain_dep ⟨i,ib,atI⟩ := some
+  haveₛ⟨i,ib,atI⟩ := some
   let φ : UnarySchema 3 := ⟨closedₛ dj_change_at_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
   let ρ := envₛ[η, B, U]
   have read a : φ.denote ρ a ↔ Dj_change_at_d η B U a := readₛ dj_change_at_sat_l k ..
-  obtain_dep ⟨a,oa,atA,min⟩ := ZF.ordinal_min_l Z φ ρ (ob.mem ib) ((read i).mpr atI)
+  haveₛ⟨a,oa,atA,min⟩ := ZF.ordinal_min_l Z φ ρ (ob.mem ib) ((read i).mpr atI)
   have ab : M.mem a b := by
     rcases KP.ordinal_trichotomy_l k oa (ob.mem ib) with rfl | lt | gt
     · exact ib
     · balance [ob.transitive]
     · exact (min i gt ((read i).mpr atI)).elim
-  obtain_dep ⟨W,Y,lev,step,new⟩ := (read a).mp atA
+  haveₛ⟨W,Y,lev,step,new⟩ := (read a).mp atA
   refine ⟨a,W,Y,oa,lev,step,fun x xy => (ja_value_equation_l K lx x).mpr ⟨a,ab,W,lev,Y,step,xy⟩,?_,?_,new⟩
   · apply Classical.byContradiction
     intro below
-    obtain_dep ⟨z,L,zero,_,lb,_,_,pure⟩ := g.constructible
-    obtain_dep ⟨v,ve,x,xy,low,out⟩ := new
+    haveₛ⟨z,L,zero,_,lb,_,_,pure⟩ := g.constructible
+    haveₛ⟨v,ve,x,xy,low,out⟩ := new
     balance [out, g.trans, pure, st.pure_step_l]
   · intro v ve x xw low
-    obtain_dep ⟨i,ia,T,lt,P,next,xp⟩ := (ja_value_equation_l K lev x).mp xw
+    haveₛ⟨i,ia,T,lt,P,next,xp⟩ := (ja_value_equation_l K lev x).mp xw
     exact Classical.byContradiction fun out => min i ia ((read i).mpr ⟨T,P,lt,next,v,ve,x,xp,low,out⟩)
 
 end

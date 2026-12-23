@@ -60,16 +60,16 @@ theoremₛ Ra_history_d.acceptable_iff_l (hist : Ra_history_d A a X H) :
     · intro j _ step V _ jv
       exact (ra_check_iff_l k).mpr (acc i ia U V lu (ja_successor_l K (oa.mem ia) step lu (read j V jv)))
   · intro table i ia U V lu next
-    obtain_dep ⟨P,px,ip⟩ := hist.2.1.2.1 i ia
+    haveₛ⟨P,px,ip⟩ := hist.2.1.2.1 i ia
     obtain rfl := ja_value_unique_l K lu (read i P ip)
     have ok := table i ia U px ip
     have oi := oa.mem ia
-    obtain_dep ⟨j,oj,step⟩ := KP.ordinal_successor_l k oi
+    haveₛ⟨j,oj,step⟩ := KP.ordinal_successor_l k oi
     apply (ra_check_iff_l k).mp
     rcases KP.ordinal_trichotomy_l k oj oa with eq | ja | aj
     · subst j
       exact ja_step_unique_l K (ja_successor_l K oi step lu lx) next ▸ ok.1 step
-    · obtain_dep ⟨Q,qx,jq⟩ := hist.2.1.2.1 j ja
+    · haveₛ⟨Q,qx,jq⟩ := hist.2.1.2.1 j ja
       exact ja_step_unique_l K (ja_successor_l K oi step lu (read j Q jq)) next ▸ ok.2 j ja step Q qx jq
     · rcases (step a).mp aj with ai | eq
       · exact (KP.mem_irrefl_d k a (oa.transitive i ia a ai)).elim

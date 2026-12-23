@@ -26,21 +26,21 @@ def Dj_small_truth_d (p : M.Models KP) (ω X E : M.Domain) : Prop :=
 
 theoremₛ dj_small_truth_l (reg : M.IsRegularCardinal I χ) (wc : M.mem ω χ) (h : H_d I χ E)
     (xe : M.mem X E) (ne : ∃ x, M.mem x X) : Dj_small_truth_d k ω X E := by
-  obtain_dep ⟨t,nt⟩ := ZF.exists_hartogsNumber Z I ω
-  obtain_dep ⟨P,L,G,A,prod,ops,codes,tr,⟨f,inj⟩,wa,la,ga⟩ := scode_container_l C hw
+  haveₛ⟨t,nt⟩ := ZF.exists_hartogsNumber Z I ω
+  haveₛ⟨P,L,G,A,prod,ops,codes,tr,⟨f,inj⟩,wa,la,ga⟩ := scode_container_l C hw
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ nt
   have ae := (h A).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal tr (fun _ h => h) wc ⟨f,inj⟩)
   have ge := ZF.h_transitive_l I Z h A ae G ga
-  obtain_dep ⟨c,R,m⟩ := smdl_membership_l I Z ne
-  obtain_dep ⟨J,je,space⟩ := ZFC.h_fseq_l C hw reg wc h xe
-  obtain_dep ⟨T,bound,table⟩ := sft_table_l Z ω X R G J
+  haveₛ⟨c,R,m⟩ := smdl_membership_l I Z ne
+  haveₛ⟨J,je,space⟩ := ZFC.h_fseq_l C hw reg wc h xe
+  haveₛ⟨T,bound,table⟩ := sft_table_l Z ω X R G J
   have truth : Sft_truth_d k ω X R L G J T :=
     ⟨(sft_fseq_iff_l Z hw).mpr space,bound,fun _ _ _ _ _ _ _ _ _ _ prog =>
       sft_chart_l Z hw prog codes space table⟩
   refine ⟨P,L,G,A,J,T,c,R,f,prod,ops,codes,tr,inj,wa,la,ga,m,truth,ae,je,
     ZFC.h_relation_l C hw reg wc h ge je bound,ZFC.h_relation_l C hw reg wc h xe xe ?_,?_⟩
   · intro p pr
-    obtain_dep ⟨x,y,xX,yX,_,tag⟩ := (dj_membership_l Z m p).mp pr
+    haveₛ⟨x,y,xX,yX,_,tag⟩ := (dj_membership_l Z m p).mp pr
     balance via []
   exact fillₛ ZFC.h_function_l via [inj.1.mono_target_l I (ZF.h_transitive_l I Z h ω (ZF.h_transitive_l I Z h A ae ω wa))]
 
@@ -57,8 +57,8 @@ theoremₛ dj_h_truth_l {t H} (reg : D.IsRegularCardinal J t) (wt : M.mem ω t.v
   let x : D.Domain := ⟨X,H.property.transitive_l Z xh⟩
   have ho := dj_core_omega_l Z hw
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨u,ux⟩ := ne
-  obtain_dep ⟨P,L,G,A,B,T,c,R,f,prod,ops,codes,tr,inj,wa,la,ga,m,truth,ae,be,te,re,fe⟩ :=
+  haveₛ⟨u,ux⟩ := ne
+  haveₛ⟨P,L,G,A,B,T,c,R,f,prod,ops,codes,tr,inj,wa,la,ga,m,truth,ae,be,te,re,fe⟩ :=
     dj_small_truth_l (dj_core_zfc_l C hw) ho reg wt h (X := x) xh ⟨⟨u,x.property.transitive_l Z ux⟩,ux⟩
   let ρ : Env D 7 := ⟨fun i => [o,x,R,L,G,B,T].get i,fun _ => o⟩
   let φ := sft_truth_m (.newest : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)

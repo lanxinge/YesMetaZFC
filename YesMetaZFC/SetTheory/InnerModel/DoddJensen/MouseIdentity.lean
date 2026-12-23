@@ -28,9 +28,9 @@ theoremₛ dj_generator_unique_l (Z : M.Models ZF)
     (pr : Rd_entry_d p r f) (qr : Rd_entry_d q r g) : a = b ∧ X = Y ∧ U = W ∧ p = q := by
   let k := ZF.modelsKP Z
   let Kp := ZF.models_kpi_l Z
-  obtain_dep ⟨r₁,C,γ,L₁,T₁,H₁,F₁,_,pr₁,_,_,cut₁,oγ,ord₁,seed₁,hull₁,_,iso₁,inv₁⟩ :=
+  haveₛ⟨r₁,C,γ,L₁,T₁,H₁,F₁,_,pr₁,_,_,cut₁,oγ,ord₁,seed₁,hull₁,_,iso₁,inv₁⟩ :=
     h.generator_range_l Z hw ij si sj x
-  obtain_dep ⟨r₂,C',η,L₂,T₂,H₂,F₂,_,qr₂,_,_,cut₂,oη,ord₂,seed₂,hull₂,_,iso₂,inv₂⟩ :=
+  haveₛ⟨r₂,C',η,L₂,T₂,H₂,F₂,_,qr₂,_,_,cut₂,oη,ord₂,seed₂,hull₂,_,iso₂,inv₂⟩ :=
     k'.generator_range_l Z hw uv su sv y
   haveₛ eq₁ := iso₁.injective .. ((inv₁ p r₁).mpr pr₁) ((inv₁ p r).mpr pr)
   haveₛ eq₂ := iso₂.injective .. ((inv₂ q r₂).mpr qr₂) ((inv₂ q r).mpr qr)
@@ -48,8 +48,8 @@ theoremₛ dj_generator_unique_l (Z : M.Models ZF)
   have t : T₁ = T₂ := Z.1.eq_of_same_members _ _ fun z => (seed₁ z).trans (seed₂ z).symm
   subst T₂
   obtain rfl := hull₁.unique_l k hull₂
-  obtain_dep ⟨_,_,hX⟩ := (h.stages i a X U c R si).1.level
-  obtain_dep ⟨_,_,hY⟩ := (k'.stages u b Y W d S su).1.level
+  haveₛ⟨_,_,hX⟩ := (h.stages i a X U c R si).1.level
+  haveₛ⟨_,_,hY⟩ := (k'.stages u b Y W d S su).1.level
   obtain ⟨rfl,rfl⟩ := mc_map_unique_l Kp iso₁.toMc_map_d iso₂.toMc_map_d
     (ja_value_trans_l Kp hX) (ja_value_trans_l Kp hY)
   have read := fn0_function_l k iso₁.function
@@ -57,7 +57,7 @@ theoremₛ dj_generator_unique_l (Z : M.Models ZF)
   have bδ := (inv₂ b δ).mpr (k'.critical u v g b δ uv su.1 sv.1)
   have eq : U = W := Z.1.eq_of_same_members _ _ fun z => by
     have measure (zx : M.mem z X) : M.mem z U ↔ M.mem z W := by
-      obtain_dep ⟨w,zw⟩ := iso₁.onto z zx
+      haveₛ⟨w,zw⟩ := iso₁.onto z zx
       exact (h.measure_iff_l ij si sj ((inv₁ z w).mp zw)).trans
         ((agree w (hull₁.2.1.1 w (iso₁.function.bound_l zw).1)).trans
         (k'.measure_iff_l uv su sv ((inv₂ z w).mp zw)).symm)

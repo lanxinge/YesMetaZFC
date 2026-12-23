@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerFrontRow
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在低部比较层内恢复整个有界生成初段
 
@@ -23,7 +24,7 @@ include hw inf next zt regular level strict part club rt
 
 theoremₛ Dj_high_level_d.short_l (short : Dj_short_d k ω r s) :
     M.mem s H ∧ ∃ v, M.mem v B ∧ Dj_mouse_key_d k ω θ F s v := by
-  obtain_dep ⟨T, hh⟩ := ZF.h_exists_l I Z (next.isCardinal Z I)
+  haveₛ⟨T, hh⟩ := ZF.h_exists_l I Z (next.isCardinal Z I)
   have lim := (fillₛ ZFC.hartogs_regular_l via []).isLimitOrdinal
   have wt := (next.2 ω (hw.isOrdinal k)).mpr inf.2
   have high := short.mono_l (next.1.transitive r rt)
@@ -36,18 +37,18 @@ private theoremₛ dj_front_key_l (front : Dj_front_d k ω r A) :
   haveₛ reg := ZFC.hartogs_regular_l via []
   have wt := (next.2 ω (hw.isOrdinal k)).mpr inf.2
   have stage : Dj_compare_stage_d k ω θ F := ⟨zt ω wt, regular, club⟩
-  obtain_dep ⟨T, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
-  obtain_dep ⟨S, basis⟩ := dj_basis_l C hw reg.isLimitOrdinal wt hh
+  haveₛ⟨T, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
+  haveₛ⟨S, basis⟩ := dj_basis_l C hw reg.isLimitOrdinal wt hh
   have all s (h : Dj_short_d k ω r s) : M.mem s S :=
     (basis s).mpr (h.mono_l (next.1.transitive r rt))
-  obtain_dep ⟨t, hit, cut⟩ := front.index_l C hw (fun s hs => all s (front s hs).1)
+  haveₛ⟨t, hit, cut⟩ := front.index_l C hw (fun s hs => all s (front s hs).1)
     (fun s hs => ((basis s).mp hs).mouse_l)
   rcases hit with ts | rfl
   · have t' := (basis t).mp ts
-    obtain_dep ⟨_, z, zb, tz⟩ := fillₛ level.mouse_l via
+    haveₛ⟨_, z, zb, tz⟩ := level.mouse_l via
       [(hh t).mp (t'.small_l C hw reg.isLimitOrdinal wt hh), t'.mouse_l]
     have notEmpty : ¬ ∀ i, ¬ M.mem i z := by
-      obtain_dep ⟨_, _, _, ⟨u, _, x, _, _, _, tag⟩, _⟩ := tz.tuple_l
+      haveₛ⟨_, _, _, ⟨u, _, x, _, _, _, tag⟩, _⟩ := tz.tuple_l
       exact fun empty => empty x ((tag x).mpr (.inl rfl))
     refine ⟨z, zb, .inr tz.tuple_l, ?_⟩
     intro s short v sv
@@ -65,7 +66,7 @@ private theoremₛ dj_front_key_l (front : Dj_front_d k ω r A) :
       rintro (rfl | lt)
       · exact Dj_tuple_lt_d.irrefl_l k (sv.unique_l Z tz ▸ vz)
       · exact (vz.trans_l Z tz.tuple_l sv.tuple_l (cmp.mp lt)).irrefl_l k
-  · obtain_dep ⟨o, zero, ow⟩ := hw.1.1
+  · haveₛ⟨o, zero, ow⟩ := hw.1.1
     have tb := (level.iterable.stage_l Z).index
     have tr := ja_value_trans_l K level.level
     refine ⟨o, tr ω (tr θ tb ω (zt ω wt)) o ow, .inl zero, ?_⟩
@@ -79,25 +80,25 @@ theoremₛ Dj_high_level_d.front_l (front) (small : M.CardinalLessOrEqual I A κ
   have tr := ja_value_trans_l K level.level
   have high := level.toRa_high_d
   have key s := level.short_l C hw inf next zt regular strict part club (s := s) rt
-  obtain_dep ⟨z, zb, bound, read⟩ := fillₛ dj_front_key_l via []
+  haveₛ⟨z, zb, bound, read⟩ := dj_front_key_l via []
   let η : Env M 5 := ⟨fun i => [ω, θ, r, F, z].get i, fun _ => B⟩
   let φ : BinarySchema 5 := ⟨closedₛ (dj_front_row_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest)⟩
   have sat s E : φ.denote η s E ↔ Dj_front_row_d k ω θ r F z s E := readₛ dj_front_row_sat_l k ..
-  obtain_dep ⟨T, tB, tt, cover⟩ := high.collect_l C inf.1.1 small φ η (by
+  haveₛ⟨T, tB, tt, cover⟩ := high.collect_l C inf.1.1 small φ η (by
     intro s sa
     have short := (front s sa).1
-    obtain_dep ⟨sh, v, _, sv⟩ := key s short
-    obtain_dep ⟨E, eb, row⟩ := fillₛ sv.row_l via [((part s).mp sh).1, (read s short v sv).mp sa]
+    haveₛ⟨sh, v, _, sv⟩ := key s short
+    haveₛ⟨E, eb, row⟩ := sv.row_l via [((part s).mp sh).1, (read s short v sv).mp sa]
     balance via [])
-  obtain_dep ⟨G, cut⟩ := ra_cut_exists_l k F T
+  haveₛ⟨G, cut⟩ := ra_cut_exists_l k F T
   have gb := (ja_value_closed_l K level.limit.1 level.level).2 T tB G cut
   let ξ : Env M 6 := ⟨Fin.cases ω (Fin.cases θ (Fin.cases r (Fin.cases G (Fin.cases z (fun _ => T))))),
     fun _ => B⟩
   let ψ : Delta0UnarySchema 6 := {
     code := closedₛ set! (s ω θ r F z a) ⟪∃ E ∈ a, ⌜dj_front_row_m⌝ₚ(ω, θ, r, F, z, s, E)⟫
     delta0 := deltaₛ .existsMem _ (dj_front_row_delta_l ..) }
-  obtain_dep ⟨L, lb, sep⟩ := ja_separation_l Z level.limit.1 level.level tB ψ ξ
+  haveₛ⟨L, lb, sep⟩ := ja_separation_l Z level.limit.1 level.level tB ψ ξ
     (by rowₛ [tr θ tb ω (zt ω wt), tb, tr θ tb r (zt r rt), gb, zb, tB])
   have same E (et : M.mem E T) x (xe : M.mem x E) : M.mem x F ↔ M.mem x G :=
     ⟨cut.2 x (tt E et x xe), fun hx => (cut.1 x hx).2⟩
@@ -112,10 +113,10 @@ theoremₛ Dj_high_level_d.front_l (front) (small : M.CardinalLessOrEqual I A κ
       have row' := row.congr_l C (fun i hi => (same E et i hi).symm)
       obtain ⟨short, low⟩ := row'.read_l C hw level stage (next.1.mem rt) (zt r rt)
         (tr E (tr T tB E et)) bound
-      obtain_dep ⟨_, v, _, sv⟩ := key s short
+      haveₛ⟨_, v, _, sv⟩ := key s short
       exact (read s short v sv).mpr (low v sv)
     · intro sa
-      obtain_dep ⟨E, et, h⟩ := cover s sa
+      haveₛ⟨E, et, h⟩ := cover s sa
       have row := (sat s E).mp h
       exact ⟨tt E et s row.2.1, E, et, row.congr_l C (same E et)⟩
   have zb' := KP.ordinal_mem_transitive_of_subset_l k next.1 regular.isCardinal.1 zt tr tb

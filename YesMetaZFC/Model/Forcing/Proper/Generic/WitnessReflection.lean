@@ -5,6 +5,7 @@ import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.LevyReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Witness
 /-! # 主条件下的实际存在见证提升
@@ -31,13 +32,13 @@ structure Ng_witness_d {n} (φ : UnarySchema n) (ρ : Env M n) (A D : M.Domain) 
 /-- 对任意原存在公式及名称参数实际构造两件提升数据；构造时尚未指定泛型或 N。 -/
 theoremₛ ng_witness_data_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M n) :
     ∃ A D, Ng_witness_d (B := B) (R := R) (z := z) φ ρ A D := by
-  obtain_dep ⟨A, hA, hs, hc⟩ := witness_pool_l hZF φ ρ
+  haveₛ⟨A, hA, hs, hc⟩ := witness_pool_l hZF φ ρ
   let η : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let ψ : UnarySchema 1 := { code := closedₛ set! (t F) ⟪∃ x, ⌜entry_m⌝ₚ(x, t, F)⟫ }
   have hψ p : ψ.denote η p ↔ ∃ s, Entry_d M s p A := by
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨1, ψ, η, hψ⟩ B R z
+  haveₛ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨1, ψ, η, hψ⟩ B R z
   letₛ D := ⟪p ∈ B | p ≠ z ∧ pred_sat_l[χ] (δ, p)⟫
   exact_pack ⟨A, D, hA, hs, hc, fun p =>
     (hD p).trans (and_congr_right fun _ => and_congr Iff.rfl (hχ p))⟩
@@ -47,7 +48,7 @@ theoremₛ Ng_witness_d.dense_l (O : Cond_order_d M B R z) {n φ ρ A D}
   classical
   refine ⟨fun p hp => ⟨((h.decide p).mp hp).1, ((h.decide p).mp hp).2.1⟩, fun p hp hz => ?_⟩
   by_cases he : ∃ q, Below_d M B R z q p ∧ ∃ s, Entry_d M s q A
-  · obtain_dep ⟨q, hq, hs⟩ := he
+  · haveₛ⟨q, hq, hs⟩ := he
     exact ⟨q, hq, (h.decide q).mpr ⟨hq.1, hq.2.1, Or.inl hs⟩⟩
   · exact ⟨p, below_refl_l O hp hz, (h.decide p).mpr
       ⟨hp, hz, Or.inr (fun q hq hs => he ⟨q, hq, hs⟩)⟩⟩
@@ -62,20 +63,20 @@ theoremₛ Ng_witness_d.generic_l (O hZF)
     (hU : Generic_d M B R z U) (hq : U q)
     (η : Env (extension_l M hZF B R z U) n) (hρ : Env_val_d hZF ρ η)
     (he : ∃ x, φ.denote η x) : ∃ y, Ng_mem_d M B R z U N y ∧ φ.denote η y := by
-  obtain_dep ⟨p, hpN, hpD, hpU⟩ := fillₛ mstr_generic_l via [h.dense_l O]
+  haveₛ⟨p, hpN, hpD, hpU⟩ := mstr_generic_l via [h.dense_l O]
   have active : ∃ s, Entry_d M s p A := by
     rcases ((h.decide p).mp hpD).2.2 with hs | hn
     · exact hs
     · obtainₛ x from he
-      obtain_dep ⟨t, ht, htx⟩ := value_name_l (M := M) (B := B) (R := R) (z := z) (U := U) x
+      haveₛ⟨t, ht, htx⟩ := value_name_l (M := M) (B := B) (R := R) (z := z) (U := U) x
       haveₛ hρt := env_val_push_l via []
-      obtain_dep ⟨r, hr, hφ⟩ := (fillₛ forcing_truth_l via [φ.code.closed]).mpr ((UnarySchema.denote_iff φ η x).mp hx)
-      obtain_dep ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
+      haveₛ⟨r, hr, hφ⟩ := (fillₛ forcing_truth_l via [φ.code.closed]).mpr ((UnarySchema.denote_iff φ η x).mp hx)
+      haveₛ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
       have hv' := hU.proper v hv
       have hφv := (forces_regular_l O hZF φ.code.erase (ρ.push t) (fun t => qval_name_l (hρt t))).1
         r v (hU.proper r hr).1 ⟨hv'.1, hv'.2, hvr⟩ hφ
       exact (hn v ⟨hv'.1, hv'.2, hvp⟩ (h.cover v hv'.1 t ht hφv)).elim
-  obtain_dep ⟨s, hsN, hsp⟩ := fillₛ selem_entry_witness_l via []
+  haveₛ⟨s, hsN, hsp⟩ := selem_entry_witness_l via []
   obtainₛ y from name_value_l (R := R) (z := z) (U := U) (name_entry_l M h.name hsp).1
   exact ⟨y, ⟨s, hsN, hy⟩, (UnarySchema.denote_iff φ η y).mpr
     ((fillₛ forcing_truth_l via [φ.code.closed, env_val_push_l hZF hρ hy]).mp ⟨p, hpU, h.sound s p hsp⟩)⟩
@@ -178,16 +179,16 @@ theoremₛ ng_witness_reflect_l (hZF : M.Models ZF) {𝒞 : OrderedPairConventio
   let η : Env K (n+3) := ⟨fun i => ⟨δ.bound i, hd i⟩, fun _ => ⟨B, hB⟩⟩
   let χ : UnarySchema (n+4) := { code := closedₛ ng_data_m φ }
   let ψ : UnarySchema (n+3) := ⟨.existsE χ.code⟩
-  obtain_dep ⟨A, D, ha⟩ := ng_witness_data_l (B := B) (R := R) (z := z) hZF φ ρ
+  haveₛ⟨A, D, ha⟩ := ng_witness_data_l (B := B) (R := R) (z := z) hZF φ ρ
   have hex : Formula.satisfies δ (ng_exists_m φ) :=
     (Formula.satisfies_exists_iff δ _).mpr ⟨A,
       (Formula.satisfies_exists_iff (δ.push A) (ng_data_m φ)).mpr ⟨D, (ng_data_sat_l hZF.1 φ ρ B R z A D).mpr ha⟩⟩
   have hl := (lr_model_l I hS.source hT hX (ng_exists_m φ) (ng_exists_closed_l φ) hExists δ θ (fun _ => rfl)).mp hex
   have hex' : ∃ a, ψ.denote θ a := by
-    obtain_dep ⟨a, ha⟩ := (Formula.satisfies_exists_iff θ _).mp hl
+    haveₛ⟨a, ha⟩ := (Formula.satisfies_exists_iff θ _).mp hl
     refine ⟨a, (UnarySchema.denote_iff ψ θ a).mpr ?_⟩
     simpa only [ψ, χ, schema_read, Definitional.ClosedFormula.erase] using ha
-  obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω hS hN ψ θ η (fun _ => rfl) hex'
+  haveₛ⟨a, ha⟩ := selem_witness_l I hZF hω hS hN ψ θ η (fun _ => rfl) hex'
   let a' : L.Domain := ⟨a.val, hS.subset a.val a.property⟩
   obtainₛ b from selem_witness_l I hZF hω hS hN χ (θ.push a') (η.push a) (by rowₛ) ha
   let b' : L.Domain := ⟨b.val, hS.subset b.val b.property⟩

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverCutoff
 import YesMetaZFC.SetTheory.FinitaryHigh
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用 K 中的正则后继阻止小共尾族覆盖大集合
 -/
@@ -41,13 +42,13 @@ private theoremₛ dj_indices_bound_l {T} (inj : D.IsSetInjectionFromTo J G t P)
   have rb : D.IsSetInjectionFromTo J r B u := by
     refine ⟨⟨fn.1, fn.2.1, fun i hi => ?_⟩, fun i j x ix jx =>
       inj.2 i j x ((res.2 i x).mp ix).2 ((res.2 j x).mp jx).2⟩
-    obtain_dep ⟨x, xu, ix⟩ := ((sep i).mp hi).2
+    haveₛ⟨x, xu, ix⟩ := ((sep i).mp hi).2
     exact ⟨x, xu, (res.2 i x).mpr ⟨hi, ix⟩⟩
-  obtain_dep ⟨_, g⟩ := dj_small_core_l Z hw (a := u) (d := d) small
+  haveₛ⟨_, g⟩ := dj_small_core_l Z hw (a := u) (d := d) small
   have dt := (next.2 d card.1).mpr (ZF.exists_inclusionInjection W J (fun _ p => p))
   have high := Fc_high_d.of_bound_l J reg.isLimitOrdinal
     (fun _ inc => ZF.small_subset_bounded_l J W reg inc dt)
-  obtain_dep ⟨v, vt, bound⟩ := high B sub (ZF.exists_compositionInjection W J rb g)
+  haveₛ⟨v, vt, bound⟩ := high B sub (ZF.exists_compositionInjection W J rb g)
   have out := KP.kp_function_from_to_image_l l k e im.inj im.full inj.1
   refine ⟨v.val, vt, ?_⟩
   intro i x ix xt
@@ -67,10 +68,10 @@ theoremₛ dj_core_cover_small_l (om : M.IsOrdinal μ) (high : Fc_high_d I μ t.
     (size : M.CardinalLessOrEqual I A μ) (fn : Fn0_d A X f) (cof : Ra_cofinal_d X f)
     (small : ∀ y, M.mem y X → Dj_small_d k ω d.val y) (sub : M.MemberSubset P.val X) :
     Dj_small_d k ω d.val P.val := by
-  obtain_dep ⟨r, cr⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) P
+  haveₛ⟨r, cr⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) P
   by_cases rt : D.mem r t
-  · obtain_dep ⟨_, rd⟩ := (next.2 r cr.1.1).mp rt
-    obtain_dep ⟨_, pr⟩ := cr.2.symm W J
+  · haveₛ⟨_, rd⟩ := (next.2 r cr.1.1).mp rt
+    haveₛ⟨_, pr⟩ := cr.2.symm W J
     exact dj_core_small_l Z hw (a := P) (d := d) (ZF.exists_compositionInjection W J pr.1 rd)
   have tr : D.MemberSubset t r := by
     rcases KP.ordinal_trichotomy_l l next.1 cr.1.1 with eq | lt | gt
@@ -78,24 +79,24 @@ theoremₛ dj_core_cover_small_l (om : M.IsOrdinal μ) (high : Fc_high_d I μ t.
     · exact cr.1.1.transitive t lt
     · exact (rt gt).elim
   obtainₛ _, inc := ⟪t ↪ r⟫ using J via W, tr
-  obtain_dep ⟨_, rp⟩ := cr.2
-  obtain_dep ⟨G, inj⟩ := ZF.exists_compositionInjection W J inc rp.1
+  haveₛ⟨_, rp⟩ := cr.2
+  haveₛ⟨G, inj⟩ := ZF.exists_compositionInjection W J inc rp.1
   let φ : BinarySchema 2 := ⟨closedₛ dj_index_bound_m (.bound 2) (.bound 3) (.bound 1) .newest⟩
   let ρ := envₛ[f, G.val]
   have read x v : φ.denote ρ x v ↔ Dj_index_bound_d f G.val x v := readₛ dj_index_bound_sat_l Z.1 ..
-  obtain_dep ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := A) (Y := t.val) (by
+  haveₛ⟨g, fg, choose⟩ := ZFC.uniformize_formula_l I C φ ρ (X := A) (Y := t.val) (by
     intro x xa
     chaseₛ [fn] at x as ⟨T, tx, xt⟩
-    obtain_dep ⟨v, vt, bound⟩ := fillₛ dj_indices_bound_l via [inj, small T tx]
+    haveₛ⟨v, vt, bound⟩ := dj_indices_bound_l via [inj, small T tx]
     exact ⟨v, vt, (read x v).mpr (fun S xs => (fn0_function_l k fn).1.2 x T S xt xs ▸ bound)⟩)
   obtainₛ B, ran := ⟪ranₛ(g)⟫
   have bt : M.MemberSubset B t.val := fun i hi =>
     ((ran i).mp hi).elim fun _ e' => fg.output_mem_of_pairMember e'
-  obtain_dep ⟨b, bT, low⟩ := high B bt (fillₛ ZF.range_size_l via [Z])
+  haveₛ⟨b, bT, low⟩ := high B bt (fillₛ ZF.range_size_l via [Z])
   have im := dj_core_inner_l Z ω
   have fnG := KP.kp_function_from_to_image_l l k e im.inj im.full inj.1
   chaseₛ [fnG] at b as ⟨y, yp, by'⟩
-  obtain_dep ⟨x, T, xt, yt⟩ := cof y (sub y yp)
+  haveₛ⟨x, T, xt, yt⟩ := cof y (sub y yp)
   chaseₛ [fg] at x as ⟨v, _, xv⟩
   have bv := (read x v).mp (choose x v xv) T xt b y by' yt
   have ot := (KP.kp_ord_image_l l k e im.inj im.full).mp next.1

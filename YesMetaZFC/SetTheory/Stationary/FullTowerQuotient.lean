@@ -30,8 +30,8 @@ noncomputable defₛ Ft_eval_d {G} (r : Ft_rep_m I G) (z x : M.Domain) : Prop :=
 
 theoremₛ Ft_rep_m.eval_unique_l (hE : Extensional M) ..
     (r) {z x y} (hx : Ft_eval_d I r z x) (hy : Ft_eval_d I r z y) : x = y := by
-  obtain_dep ⟨s, hs, hx⟩ := hx
-  obtain_dep ⟨t, ht, hy⟩ := hy
+  haveₛ⟨s, hs, hx⟩ := hx
+  haveₛ⟨t, ht, hy⟩ := hy
   have eq := hs.unique_l hE ht
   balance [r.function.2]
 
@@ -44,10 +44,10 @@ theoremₛ Ft_rep_m.eval_trace_l .. (r) {X z t x}
 theoremₛ Ft_rep_m.eval_total_l (hE) ..
     (r) {a z} (h : Ft_le_d (M := M) a r.condition) (hz : M.mem z a) :
     ∃ x, Ft_eval_d I r z x := by
-  obtain_dep ⟨X, Y, _, hY, _, trace⟩ := h
+  haveₛ⟨X, Y, _, hY, _, trace⟩ := h
   have eq := hY.eq hE r.union
   subst Y
-  obtain_dep ⟨t, ht, cap⟩ := trace z hz
+  haveₛ⟨t, ht, cap⟩ := trace z hz
   balance via [r.domain]
 
 theoremₛ Ft_rep_m.eval_at_l (hE) ..
@@ -73,17 +73,17 @@ theoremₛ Ft_at_d.pull_l (hE) {G : M.Domain → Prop} {rel : M.Domain → M.Dom
     {a b : M.Domain} {r s : Ft_rep_m I G} (h : Ft_at_d I rel a r s)
     (hb : Ft_le_d (M := M) b a) (hr : Ft_le_d (M := M) a r.condition)
     (hs : Ft_le_d (M := M) a s.condition) : Ft_at_d I rel b r s := by
-  obtain_dep ⟨X, Y, _, hY, _, trace⟩ := hb
+  haveₛ⟨X, Y, _, hY, _, trace⟩ := hb
   have rY := (ft_le_read_l hE hY r.union hr).1
   have sY := (ft_le_read_l hE hY s.union hs).1
   intro z hz
-  obtain_dep ⟨t, ht, cap⟩ := trace z hz
-  obtain_dep ⟨x, y, hx, hy, rel⟩ := h t ht
+  haveₛ⟨t, ht, cap⟩ := trace z hz
+  haveₛ⟨x, y, hx, hy, rel⟩ := h t ht
   exact ⟨x, y, (r.eval_trace_l I rY cap).mpr hx, (s.eval_trace_l I sY cap).mpr hy, rel⟩
 
 theoremₛ Ft_atom_d.flip_l {G : M.Domain → Prop} {rel : M.Domain → M.Domain → Prop}
     {r s : Ft_rep_m I G} (h : Ft_atom_d I rel r s) : Ft_atom_d I (fun x y => rel y x) s r := by
-  obtain_dep ⟨a, ha, hr, hs, h⟩ := h
+  haveₛ⟨a, ha, hr, hs, h⟩ := h
   exact ⟨a, ha, hs, hr, fun z hz => (h z hz).elim fun x hx => hx.elim fun y hy => ⟨y, x, hy.2.1, hy.1, hy.2.2⟩⟩
 
 noncomputable defₛ Ft_const_d .. (x r) : Prop :=
@@ -105,7 +105,7 @@ variable {ω V P R : M.Domain} {G : M.Domain → Prop}
 include order generic in
 theoremₛ ft_generic_common_l {a b} (ha : G a) (hb : G b) :
     ∃ c, G c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
-  obtain_dep ⟨c, hc, hca, hcb⟩ := generic.directed a b ha hb
+  haveₛ⟨c, hc, hca, hcb⟩ := generic.directed a b ha hb
   balance via []
 
 theoremₛ ft_eq_refl_l (r : Ft_rep_m I G) : Ft_eq_d I r r := by
@@ -114,32 +114,32 @@ theoremₛ ft_eq_refl_l (r : Ft_rep_m I G) : Ft_eq_d I r r := by
   balance via [r.eval_total_l I hZF.1 hr hz]
 
 theoremₛ Ft_eq_d.symm_l {r s : Ft_rep_m I G} (h : Ft_eq_d I r s) : Ft_eq_d I s r := by
-  obtain_dep ⟨a, ha, hr, hs, h⟩ := h
+  haveₛ⟨a, ha, hr, hs, h⟩ := h
   exact ⟨a, ha, hs, hr, fun z hz => (h z hz).elim fun x hx => hx.elim fun y hy => ⟨y, x, hy.2.1, hy.1, hy.2.2.symm⟩⟩
 
 include order generic
 
 theoremₛ Ft_eq_d.trans_l {r s t} (h) (g : Ft_eq_d I s t) : Ft_eq_d I r t := by
-  obtain_dep ⟨a, ha, har, has, h⟩ := h
-  obtain_dep ⟨b, hb, hbs, hbt, g⟩ := g
-  obtain_dep ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
+  haveₛ⟨a, ha, har, has, h⟩ := h
+  haveₛ⟨b, hb, hbs, hbt, g⟩ := g
+  haveₛ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
   haveₛ h' := h.pull_l via [hZF.1]
   haveₛ g' := g.pull_l via [hZF.1]
   refine ⟨c, hc, ft_le_trans_l hZF.1 hca har, ft_le_trans_l hZF.1 hcb hbt, fun z hz => ?_⟩
-  obtain_dep ⟨x, y, hx, hy, hxy⟩ := h' z hz
-  obtain_dep ⟨y', w, hy', hw, hyw⟩ := g' z hz
+  haveₛ⟨x, y, hx, hy, hxy⟩ := h' z hz
+  haveₛ⟨y', w, hy', hw, hyw⟩ := g' z hz
   balance [hxy.trans, s.eval_unique_l, hZF.1]
 
 theoremₛ Ft_atom_d.left_l {rel : M.Domain → M.Domain → Prop} {r r' s : Ft_rep_m I G}
     (h : Ft_atom_d I rel r s) (g : Ft_eq_d I r r') : Ft_atom_d I rel r' s := by
-  obtain_dep ⟨a, ha, har, has, h⟩ := h
-  obtain_dep ⟨b, hb, hbr, hbr', g⟩ := g
-  obtain_dep ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
+  haveₛ⟨a, ha, har, has, h⟩ := h
+  haveₛ⟨b, hb, hbr, hbr', g⟩ := g
+  haveₛ⟨c, hc, hca, hcb⟩ := ft_generic_common_l order generic ha hb
   haveₛ h' := h.pull_l via [hZF.1]
   haveₛ g' := g.pull_l via [hZF.1]
   refine ⟨c, hc, ft_le_trans_l hZF.1 hcb hbr', ft_le_trans_l hZF.1 hca has, fun z hz => ?_⟩
-  obtain_dep ⟨x, y, hx, hy, hxy⟩ := h' z hz
-  obtain_dep ⟨x', w, hx', hw, hxw⟩ := g' z hz
+  haveₛ⟨x, y, hx, hy, hxy⟩ := h' z hz
+  haveₛ⟨x', w, hx', hw, hxw⟩ := g' z hz
   balance [r.eval_unique_l, hZF.1]
 
 theoremₛ Ft_atom_d.right_l {rel : M.Domain → M.Domain → Prop} {r s s' : Ft_rep_m I G}
@@ -190,7 +190,7 @@ omit order generic in
 theoremₛ Ft_const_d.eval_l {x a z : M.Domain} {r : Ft_rep_m I G}
     (h : Ft_const_d I x r) (ha : Ft_le_d (M := M) a r.condition) (hz : M.mem z a) :
     Ft_eval_d I r z x := by
-  obtain_dep ⟨y, t, cap, hty⟩ := r.eval_total_l I hZF.1 ha hz
+  haveₛ⟨y, t, cap, hty⟩ := r.eval_total_l I hZF.1 ha hz
   exact ⟨t, cap, h t ((r.domain t).mpr ⟨y, hty⟩)⟩
 
 omit order in
@@ -206,12 +206,12 @@ theoremₛ ft_const_atom_l (points : ∀ a, G a → ∃ z, M.mem z a)
   constructor
   · rintro ⟨a, ha, har, has, truth⟩
     obtainₛ z from points a ha
-    obtain_dep ⟨v, w, hv, hw, hvw⟩ := truth z hz
+    haveₛ⟨v, w, hv, hw, hvw⟩ := truth z hz
     have ex := r.eval_unique_l I hZF.1 hv (hr.eval_l hZF har hz)
     have ey := s.eval_unique_l I hZF.1 hw (hs.eval_l hZF has hz)
     balance [ex]
   · intro hxy
-    obtain_dep ⟨a, ha, har, has⟩ := ft_generic_common_l order generic r.generic s.generic
+    haveₛ⟨a, ha, har, has⟩ := ft_generic_common_l order generic r.generic s.generic
     exact ⟨a, ha, har, has, fun z hz => ⟨x, y, hr.eval_l hZF har hz, hs.eval_l hZF has hz, hxy⟩⟩
 
 /-- J 以唯一商像关系呈现，不从常值图的存在性抽取宿主函数。 -/
@@ -242,7 +242,7 @@ noncomputable def ft_structure_l : Structure.{u} where
   Domain := Ft_raw_m hZF order generic
   nonempty := by
     obtain ⟨x⟩ := M.nonempty
-    obtain_dep ⟨q, _⟩ := ft_image_total_l hZF order generic x
+    haveₛ⟨q, _⟩ := ft_image_total_l hZF order generic x
     exact ⟨q⟩
   mem := ft_member_d hZF order generic
 

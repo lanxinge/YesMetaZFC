@@ -44,7 +44,7 @@ theoremₛ ev_canjar_adjoin_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.I
   obtainₛ (point) v, hv, read := ⟪f ∈ H ↦ T ∈ X | Ev_compare_set_d(ω, f, g, T)⟫ using I
   case value =>
     intro f hf
-    obtain_dep ⟨T, ht⟩ := ev_compare_set_l I h ω f g
+    haveₛ⟨T, ht⟩ := ev_compare_set_l I h ω f g
     refine ⟨T, (cmp T).mpr ⟨f, hf, ht⟩, ht, ?_⟩
     intro U hu
     exact h.1.eq_of_same_members T U (fun i => (ht i).trans (hu i).symm)

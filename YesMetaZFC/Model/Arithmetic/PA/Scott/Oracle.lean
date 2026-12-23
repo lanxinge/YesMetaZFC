@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Ideal
 import YesMetaZFC.Model.Arithmetic.PA.StdBit
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # PA 模型中的相对递归证书 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Scott
@@ -55,7 +56,7 @@ private theoremₛ prim_m {X} {f} (hf : Oracle.Prim X f) :
       fun ρ x y => PrimitiveRecursive.graph_sat_m c ρ x y,
       fun _ _ _ _ => PrimitiveRecursive.unique_m h c, fun _ _ => PrimitiveRecursive.numeral_m h c⟩
   | bit =>
-    obtain_dep ⟨c,e⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)
+    haveₛ⟨c,e⟩ := complete_m (primitive_l.pow_two_m primitive_l.id_m)
     let p (a x : num_l A) := StdBit.read_l c x a
     let G : B := fun x y => .disj (.conj (StdBit.bit_m c x prm_m) (.equal y (numeral_m 1)))
       (.conj (.neg (StdBit.bit_m c x prm_m)) (.equal y zero_m))
@@ -74,8 +75,8 @@ private theoremₛ prim_m {X} {f} (hf : Oracle.Prim X f) :
         (StdBit.read_numeral_m h c (congrFun e) a i).trans (ha i)
       cases z : X i <;> simp [Oracle.bit_l,z,b]
   | @comp f g _ _ hf hg =>
-    obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
-    obtain_dep ⟨G,S,hG,uG,nG⟩ := hg
+    haveₛ⟨F,R,hF,uF,nF⟩ := hf
+    haveₛ⟨G,S,hG,uG,nG⟩ := hg
     refine_pack ⟨Logic.Arithmetic.PrimitiveRecursive.comp_m F G,fun a x y => ∃ v, S a x v ∧ R a v y,?_,?_,?_⟩
     · intro Γ Δ ρ x y
       unfold sat_d at hF hG
@@ -86,8 +87,8 @@ private theoremₛ prim_m {X} {f} (hf : Oracle.Prim X f) :
       balance [uF]
     · exact fun a ha i => ⟨_,nG a ha i,nF a ha (g i)⟩
   | @pair f g _ _ hf hg =>
-    obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
-    obtain_dep ⟨G,S,hG,uG,nG⟩ := hg
+    haveₛ⟨F,R,hF,uF,nF⟩ := hf
+    haveₛ⟨G,S,hG,uG,nG⟩ := hg
     refine_pack ⟨Logic.Arithmetic.PrimitiveRecursive.pair_m F G,
       fun a x y => ∃ v w, R a x v ∧ S a x w ∧ Pairing.graph_l v w y,?_,?_,?_⟩
     · intro Γ Δ ρ x y
@@ -100,8 +101,8 @@ private theoremₛ prim_m {X} {f} (hf : Oracle.Prim X f) :
       balance [Pairing.unique_m]
     · exact fun a ha i => ⟨_,_,nF a ha i,nG a ha i,Numeral.pair_m h _ _⟩
   | @prec f g _ _ hf hg =>
-    obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
-    obtain_dep ⟨G,S,hG,uG,nG⟩ := hg
+    haveₛ⟨F,R,hF,uF,nF⟩ := hf
+    haveₛ⟨G,S,hG,uG,nG⟩ := hg
     let T (a : num_l A) := PrimitiveRecursive.iteration_l (S a)
     refine_pack ⟨Logic.Arithmetic.PrimitiveRecursive.prec_m F G,
       fun a x y => ∃ v k, Pairing.graph_l v k x ∧ History.graph_l (R a) (T a) v k y,?_,?_,?_⟩
@@ -150,9 +151,9 @@ include h in
 /-- 用较早的正反证书决定标准输入，随后将这个带参数的迹重新编码成一个模型数。 -/
 theoremₛ ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y}
     (hx : ssy_d A X) (hy : Oracle.Rec_d X (Oracle.bit_l Y)) : ssy_d A Y := by
-  obtain_dep ⟨a,ha⟩ := hx
-  obtain_dep ⟨v,hv,ev⟩ := hy
-  obtain_dep ⟨G,R,hG,uG,nG⟩ := prim_m h hv
+  haveₛ⟨a,ha⟩ := hx
+  haveₛ⟨v,hv,ev⟩ := hy
+  haveₛ⟨G,R,hG,uG,nG⟩ := prim_m h hv
   have ok (i t j : Nat) : cert_d R a (N i) (N t) j ↔ v (pair_l (pair_l i j) t) = 1 := by
     let p := pair_l i j
     let q := pair_l p t
@@ -175,7 +176,7 @@ theoremₛ ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y}
       ∃ t, cert_d R a (N i) t 1 ∧ ∀ z, le_l z t → ¬ cert_d R a (N i) z 0 := by
     simp only [φ,Formula.satisfies,cert_sat G R hG,le_sat_m]
     rfl
-  obtain_dep ⟨b,hb⟩ := StdBit.std_trace_m h non φ ρ
+  haveₛ⟨b,hb⟩ := StdBit.std_trace_m h non φ ρ
   refine ⟨b,fun i => (hb i).trans ((sat i).trans ?_)⟩
   constructor
   · rintro ⟨t,ht,hs⟩
@@ -185,13 +186,13 @@ theoremₛ ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y}
       obtain ⟨j,hj⟩ := (test i 0).mpr (by simp [Oracle.bit_l,e])
       rcases le_total_m (PA.delta_models_m h) (N j) t with ht' | ht'
       · exact (hs _ ht' hj).elim
-      · obtain_dep ⟨k,ek⟩ := (Numeral.le_value_m h j).mp ht'
+      · haveₛ⟨k,ek⟩ := (Numeral.le_value_m h j).mp ht'
         have bad := (test i 1).mp ⟨k.val,ek ▸ ht⟩
         simp [Oracle.bit_l,e] at bad
   · intro e
     obtain ⟨j,hj⟩ := (test i 1).mpr (by simp [Oracle.bit_l,e])
     refine ⟨N j,hj,fun z hz hz' => ?_⟩
-    obtain_dep ⟨k,ek⟩ := (Numeral.le_value_m h j).mp hz
+    haveₛ⟨k,ek⟩ := (Numeral.le_value_m h j).mp hz
     have bad := (test i 0).mp ⟨k.val,ek ▸ hz'⟩
     simp [Oracle.bit_l,e] at bad
 

@@ -26,8 +26,8 @@ theoremₛ po_proj_sat_l (hE : Extensional M) (r) (ρ : Env M 1) (c a) :
   cases r <;> simp only [schema_eval, po_proj_s, Po_proj_d, Formula.satisfies_existsMem_iff, kpair0_sat_l hE] <;> rfl
 
 theoremₛ po_proj_unique_l (r) {T c a b : M.Domain} (ha : Po_proj_d r T c a) (hb : Po_proj_d r T c b) : a = b := by
-  obtain_dep ⟨x, _, hx⟩ := ha
-  obtain_dep ⟨y, _, hy⟩ := hb
+  haveₛ⟨x, _, hx⟩ := ha
+  haveₛ⟨y, _, hy⟩ := hb
   cases r
   · exact (kpair_injective_l M hx hy).1
   · exact (kpair_injective_l M hx hy).2
@@ -55,8 +55,8 @@ theoremₛ po_arg_sat_l (hE i ρ c a) :
   rcases hi with rfl | rfl | rfl <;> rfl
 
 theoremₛ po_arg_unique_l (i) {T c x y : M.Domain} (hx : Po_arg_d i T c x) (hy : Po_arg_d i T c y) : x = y := by
-  obtain_dep ⟨t, _, p, _, a, _, b, _, d, _, hc, hp, hx⟩ := hx
-  obtain_dep ⟨s, _, q, _, a', _, b', _, d', _, hd, hq, hy⟩ := hy
+  haveₛ⟨t, _, p, _, a, _, b, _, d, _, hc, hp, hx⟩ := hx
+  haveₛ⟨s, _, q, _, a', _, b', _, d', _, hd, hq, hy⟩ := hy
   obtain ⟨_, rfl⟩ := kpair_injective_l M hc hd
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp hq
   balance [hx.trans]
@@ -64,7 +64,7 @@ theoremₛ po_arg_unique_l (i) {T c x y : M.Domain} (hx : Po_arg_d i T c x) (hy 
 theoremₛ po_node_fields_l {T U c a b d} {k} (ht : M.TransitiveSet T) (hc : M.mem c T)
     (hn : Pc_node_d k U c a b d) :
     Pc_node_d k T c a b d ∧ ∀ i : Fin 3, Po_arg_d i T c (Fin.cases a (Fin.cases b (fun _ => d)) i) := by
-  obtain_dep ⟨t, _, p, _, hn, ⟨q, hq, hp⟩, he⟩ := hn
+  haveₛ⟨t, _, p, _, hn, ⟨q, hq, hp⟩, he⟩ := hn
   have hb := po_pair_bound_l ht hc he
   have hd := po_pair_bound_l ht hb.2 hp
   have hf := po_pair_bound_l ht hd.2 hq
@@ -93,7 +93,7 @@ theoremₛ ps_height_unfold_l .. (hh : KP.N0_d h) (hc) :
       ∃ T k a b d, Pc_node_d k T c a b d ∧
         (∃ m, M.mem m h ∧ Ps_rank_d m a) ∧ (∃ m, M.mem m h ∧ Ps_rank_d m b) ∧
           (∃ m, M.mem m h ∧ Ps_rank_d m d) := by
-  obtain_dep ⟨n, hn, hc⟩ := hc
+  haveₛ⟨n, hn, hc⟩ := hc
   have sub m (hm : M.mem m n) : M.mem m h := hn.elim (fun hn => hh.1 n hn m hm) (fun hn => hn ▸ hm)
   rcases ps_rank_unfold_l hc with hl | ⟨T, k, a, b, d, hc, ha, hb, hd⟩
   · exact Or.inl hl
@@ -107,7 +107,7 @@ theoremₛ ps_height_children_l (hKP : M.Models KP) {h p T c a b d} {k}
     hc.imp (fun m hm => ⟨((hp m).mp hm.1).imp_right (hKP.1.eq_of_same_members _ _), hm.2⟩)
   rcases ps_height_unfold_l hh hc with ⟨U, x, hc, _⟩ | ⟨U, l, x, y, z, hc, hx, hy, hz⟩
   · exact (pc_leaf_node_false_l hKP hc hn).elim
-  · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l hKP hc hn
+  · haveₛ⟨rfl, rfl, rfl, rfl⟩ := pc_node_inj_l hKP hc hn
     balance via []
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -133,7 +133,7 @@ theoremₛ po_top_min_l (hM : M.Models KPi) {X} (hv : ∀ c, M.mem c X → Ps_va
         ∃ k, ∀ c, M.mem c U → ∃ a b d, Pc_node_d k T c a b d) ∧
       ∀ c, M.mem c U → ∀ d, M.mem d X → M.mem d U ∨ Po_lt_d c d := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨T, ht, hXT⟩ := KPi.transitive_cover_l hM X
+  haveₛ⟨T, ht, hXT⟩ := KPi.transitive_cover_l hM X
   have xt := ht X hXT
   let ρ := (jh_env_l T).push T
   have proj c a := po_proj_sat_l hKP.1 false ρ c a
@@ -144,21 +144,21 @@ theoremₛ po_top_min_l (hM : M.Models KPi) {X} (hv : ∀ c, M.mem c X → Ps_va
     · exact ⟨t, (proj c t).mpr ⟨p, (po_pair_bound_l ht (xt c hc) hp).2, hp⟩,
         KPi.n0_ordinal_l hM (num_natural_l hKP.1 hn)⟩
   have unique c (_ : M.mem c X) a b ha hb := po_proj_unique_l false ((proj c a).mp ha) ((proj c b).mp hb)
-  obtain_dep ⟨t, U, hU, hUn, hm⟩ := po_minfiber_l hKP (po_proj_s false) ρ X
+  haveₛ⟨t, U, hU, hUn, hm⟩ := po_minfiber_l hKP (po_proj_s false) ρ X
     (fun c hc => (total c hc).imp (fun _ h => h.1)) unique (R := M.mem) (by
       intro Y hY
       apply po_ordinal_min_l hKP
       · intro a ha
-        obtain_dep ⟨c, hc, hca⟩ := (hY a).mp ha
-        obtain_dep ⟨b, hcb, hb⟩ := total c hc
+        haveₛ⟨c, hc, hca⟩ := (hY a).mp ha
+        haveₛ⟨b, hcb, hb⟩ := total c hc
         balance [unique]
       · obtainₛ c from hn
-        obtain_dep ⟨a, ha, _⟩ := total c hc
+        haveₛ⟨a, ha, _⟩ := total c hc
         balance via [])
   have sub c hc := ((hU c).mp hc).1
   have top {c} (hc : M.mem c U) : Po_proj_d false T c t := (proj c t).mp ((hU c).mp hc).2
   have same {c s p} (hc : M.mem c U) (hp : KPair_d M c s p) : t = s := by
-    obtain_dep ⟨q, _, hq⟩ := top hc
+    haveₛ⟨q, _, hq⟩ := top hc
     exact (kpair_injective_l M hq hp).1
   refine_pack ⟨T, U, ht, xt, sub, hUn, ?_, ?_⟩
   · obtainₛ c from hUn
@@ -175,16 +175,16 @@ theoremₛ po_top_min_l (hM : M.Models KPi) {X} (hv : ∀ c, M.mem c X → Ps_va
       · have he : Num_d 0 t := (same hc hp).symm ▸ he
         exact (Nat.ne_of_gt (pc_tag_pos_l k) (num_injective_l hKP hs he)).elim
       · have hl' := hl
-        obtain_dep ⟨s, _, p, _, ho, _, hp⟩ := hl
+        haveₛ⟨s, _, p, _, ho, _, hp⟩ := hl
         have ho : Num_d (pc_tag_l l) t := (same hc hp).symm ▸ ho
         have hk := pc_tag_inj_l (num_injective_l hKP hs ho); subst l
         balance via []
   · intro c hc d hd
-    obtain_dep ⟨s, hs, _⟩ := total d hd
+    haveₛ⟨s, hs, _⟩ := total d hd
     rcases hm d hd s hs with he | hlt
     · exact Or.inl ((hU d).mpr ⟨hd, he.symm ▸ hs⟩)
-    · obtain_dep ⟨a, ha, hp⟩ := top hc
-      obtain_dep ⟨b, hb, hq⟩ := (proj d s).mp hs
+    · haveₛ⟨a, ha, hp⟩ := top hc
+      haveₛ⟨b, hb, hq⟩ := (proj d s).mp hs
       exact Or.inr (po_close_l hM (Or.inr (Or.inl ⟨t, (po_pair_bound_l ht (xt c (sub c hc)) hp).1,
         s, (po_pair_bound_l ht (xt d hd) hq).1, a, ha, b, hb, hp, hq, hlt⟩)))
 
@@ -194,20 +194,20 @@ theoremₛ po_leaf_min_l (hM) {T X}
   let ρ := (jh_env_l T).push T
   have proj c a := po_proj_sat_l hKP.1 true ρ c a
   have total c (hc : M.mem c X) : ∃ a, (po_proj_s true).toBinarySchema.denote ρ c a := by
-    obtain_dep ⟨a, ⟨e, he, _, hp⟩, _⟩ := hl c hc
+    haveₛ⟨a, ⟨e, he, _, hp⟩, _⟩ := hl c hc
     exact ⟨a, (proj c a).mpr ⟨e, he, hp⟩⟩
   have leaf c (hc : M.mem c X) a (ha : (po_proj_s true).toBinarySchema.denote ρ c a) : Pc_leaf_d T c a ∧ M.IsOrdinal a := by
-    obtain_dep ⟨b, hb, ho⟩ := hl c hc
+    haveₛ⟨b, hb, ho⟩ := hl c hc
     have hb' := hb
-    obtain_dep ⟨e, he, _, hp⟩ := hb
+    haveₛ⟨e, he, _, hp⟩ := hb
     haveₛ heq := po_proj_unique_l .. ((proj c a).mp ha) (show Po_proj_d true T c b from ⟨e, he, hp⟩)
     exact heq.symm ▸ ⟨hb', ho⟩
-  obtain_dep ⟨a, U, hU, ⟨c, hc⟩, hm⟩ := po_minfiber_l hKP (po_proj_s true) ρ X total
+  haveₛ⟨a, U, hU, ⟨c, hc⟩, hm⟩ := po_minfiber_l hKP (po_proj_s true) ρ X total
     (fun c _ a b ha hb => po_proj_unique_l true ((proj c a).mp ha) ((proj c b).mp hb)) (R := M.mem) (by
       intro Y hY
       apply po_ordinal_min_l hKP
-      · intro a ha; obtain_dep ⟨c, hc, ha⟩ := (hY a).mp ha; exact (leaf c hc a ha).2
-      · obtainₛ c from hn; obtain_dep ⟨a, ha⟩ := total c hc; exact ⟨a, (hY a).mpr ⟨c, hc, ha⟩⟩)
+      · intro a ha; haveₛ⟨c, hc, ha⟩ := (hY a).mp ha; exact (leaf c hc a ha).2
+      · obtainₛ c from hn; haveₛ⟨a, ha⟩ := total c hc; exact ⟨a, (hY a).mpr ⟨c, hc, ha⟩⟩)
   have hca := (hU c).mp hc
   refine ⟨c, hca.1, fun d hd => ?_⟩
   obtainₛ b from total d hd

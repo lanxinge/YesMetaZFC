@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Branch
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.MapBounded
 import YesMetaZFC.SetTheory.KP.Sigma1Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在极限长度上沿共尾树枝添入新顶点 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -41,7 +42,7 @@ theoremₛ it_limit_order_l {α T B} (h : It_order_d α T)
   have sat i j : φ.toBinarySchema.denote ρ i j ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B) := by
     refine (readₛ it_limit_order_step_read_l hKP.1 .. : φ.toBinarySchema.denote ρ i j ↔ _).trans ?_
     rfl
-  obtain_dep ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
+  haveₛ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
   have us i j := ur.entry_l hKP (x := i) (y := j)
   have bound i j (hr : Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) : M.mem i β ∧ M.mem j β := by
     rcases hr with hr | ⟨rfl, rfl | hi⟩
@@ -86,15 +87,15 @@ theoremₛ it_limit_order_l {α T B} (h : It_order_d α T)
         · exact (b.chain i j hi hj).imp (fun hh => (read i j).mpr (Or.inl hh)) (fun hh => (read j i).mpr (Or.inl hh))
   · intro i j hj hs
     rcases (sc j).mp hj with hj | rfl
-    · obtain_dep ⟨k, hk, pred⟩ := h.predecessor i j hj hs
+    · haveₛ⟨k, hk, pred⟩ := h.predecessor i j hj hs
       exact ⟨k, hk, fun l => (old l j hj).trans ((pred l).trans
         (or_congr Iff.rfl (old l k (h.ordinal.transitive j hj k hk)).symm))⟩
     · exact (it_successor_not_limit_l hKP.1 (h.ordinal.mem hs.predecessor_mem) hs hl).elim
   · intro δ hδ limit i hi
     rcases (sc δ).mp hδ with hδ | rfl
-    · obtain_dep ⟨j, hj, hjδ, above⟩ := fillₛ h.cofinal via []
+    · haveₛ⟨j, hj, hjδ, above⟩ := h.cofinal via []
       balance via []
-    · obtain_dep ⟨j, hj, above⟩ := b.cofinal i hi
+    · haveₛ⟨j, hj, above⟩ := b.cofinal i hi
       exact ⟨j, b.subset j hj, (tip j).mpr (Or.inr hj), above⟩
 
 end
@@ -134,13 +135,13 @@ theoremₛ it_finish_unique_kp_l {α T G B P e i j f g}
     (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g := by
   have no : ¬ M.mem α α := fun ha => h.ordinal.wellOrder.linear.irrefl α ha ha
   have right {k f} (hf : It_map_d G k α f) : False := by
-    obtain_dep ⟨r,tag,rf⟩ := hf
+    haveₛ⟨r,tag,rf⟩ := hf
     exact no (h.bound k α ⟨r,tag,(gd r).mpr ⟨f,rf⟩⟩).2
   have tip {f} (hf : Rd_entry_d α f P) : False := no (inside α ((pd α).mpr ⟨f, hf⟩))
   rcases hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | hf⟩
   · rcases hg with hg | ⟨rfl, _⟩
-    · obtain_dep ⟨r,hr,rf⟩ := hf
-      obtain_dep ⟨s,hs,sg⟩ := hg
+    · haveₛ⟨r,hr,rf⟩ := hf
+      haveₛ⟨s,hs,sg⟩ := hg
       exact gf.2 r f g rf (kpair_unique_l M K.1 hs hr ▸ sg)
     · exact (right hf).elim
   · rcases hg with hg | ⟨_, ⟨_, eq⟩ | hg⟩
@@ -170,7 +171,7 @@ theoremₛ it_finish_maps_kp_l {α T G B P e U}
       ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f := by
   letₛ V := ⟪⋃(⋃U as U₁)⟫ with un₂
   have coord {r i j} (hr : M.mem r U) (hp : KPair_d M r i j) (x : M.Domain) (hx : x = i ∨ x = j) : M.mem x V := by
-    obtain_dep ⟨p,rp,px⟩ := (kpair_union_l M hp x).mpr hx
+    haveₛ⟨p,rp,px⟩ := (kpair_union_l M hp x).mpr hx
     exact (un₂ x).mpr ⟨p,(hU₁ p).mpr ⟨r,hr,rp⟩,px⟩
   let ρ : Env M 5 := ⟨fun i => [α,G,P,e,V].get i,fun _ => α⟩
   let φ : Delta0BinarySchema 5 := {
@@ -187,20 +188,20 @@ theoremₛ it_finish_maps_kp_l {α T G B P e U}
   have code {r i j f} (hr : M.mem r U) (hp : KPair_d M r i j) (hf : It_finish_d α G P e i j f) : ψ.schema.denote ρ r f :=
     (sat r f).mpr ⟨i,coord hr hp i (.inl rfl),j,coord hr hp j (.inr rfl),hp,hf⟩
   have total r (hr : M.mem r U) : ∃ f, ψ.schema.denote ρ r f := by
-    obtain_dep ⟨i, j, hp⟩ := rel r hr
+    haveₛ⟨i, j, hp⟩ := rel r hr
     rcases (us i j).mp ⟨r, hp, hr⟩ with hij | ⟨rfl, rfl | hi⟩
-    · obtain_dep ⟨s,hs,st⟩ := hij
-      obtain_dep ⟨f,sf⟩ := (gd s).mp st
+    · haveₛ⟨s,hs,st⟩ := hij
+      haveₛ⟨f,sf⟩ := (gd s).mp st
       exact ⟨f,code hr hp (.inl ⟨s,hs,sf⟩)⟩
     · exact ⟨e,code hr hp (.inr ⟨rfl,.inl ⟨rfl,rfl⟩⟩)⟩
     · obtainₛ f from (pd i).mp hi
       exact ⟨f,code hr hp (.inr ⟨rfl,.inr hf⟩)⟩
   have unique r f g (hf : ψ.schema.denote ρ r f) (hg : ψ.schema.denote ρ r g) : f = g := by
-    obtain_dep ⟨i,_,j,_,hp,hf⟩ := (sat r f).mp hf
-    obtain_dep ⟨i',_,j',_,hp',hg⟩ := (sat r g).mp hg
+    haveₛ⟨i,_,j,_,hp,hf⟩ := (sat r f).mp hf
+    haveₛ⟨i',_,j',_,hp',hg⟩ := (sat r g).mp hg
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     exact it_finish_unique_kp_l K h gf gd inside pf pd hf hg
-  obtain_dep ⟨H,read⟩ := KP.s1_graph_l K ψ ρ U total (fun r _ => unique r)
+  haveₛ⟨H,read⟩ := KP.s1_graph_l K ψ ρ U total (fun r _ => unique r)
   have hs r f : Rd_entry_d r f H ↔ M.mem r U ∧ ψ.schema.denote ρ r f := by
     constructor
     · rintro ⟨p,hp,pH⟩
@@ -209,24 +210,24 @@ theoremₛ it_finish_maps_kp_l {α T G B P e U}
       obtainₛ p from (I).total r f
       exact ⟨p,hp,(read p).mpr ⟨r,rU,f,rf,hp⟩⟩
   have hh : M.IsSetFunction I H := ⟨fun p pH => by
-    obtain_dep ⟨r,_,f,_,hp⟩ := (read p).mp pH
+    haveₛ⟨r,_,f,_,hp⟩ := (read p).mp pH
     exact ⟨r,f,hp⟩,fun r f g rf rg => unique r f g ((hs r f).mp rf).2 ((hs r g).mp rg).2⟩
   refine ⟨H,hh,fun r => ⟨fun rU => (total r rU).imp fun f rf => (hs r f).mpr ⟨rU,rf⟩,
     fun ⟨f,rf⟩ => ((hs r f).mp rf).1⟩,fun i j f => ⟨?_,?_⟩⟩
   · rintro ⟨r, hp, hrf⟩
-    obtain_dep ⟨i',_,j',_,hp',hf⟩ := (sat r f).mp ((hs r f).mp hrf).2
+    haveₛ⟨i',_,j',_,hp',hf⟩ := (sat r f).mp ((hs r f).mp hrf).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     exact hf
   · intro hf
-    obtain_dep ⟨r, hp⟩ := (I).total i j
+    haveₛ⟨r, hp⟩ := (I).total i j
     have hij : Rd_entry_d i j U := by
       apply (us i j).mpr
       rcases hf with hf | ⟨rfl, ⟨rfl, _⟩ | hf⟩
-      · obtain_dep ⟨s,hs,sf⟩ := hf
+      · haveₛ⟨s,hs,sf⟩ := hf
         exact Or.inl ⟨s,hs,(gd s).mpr ⟨f,sf⟩⟩
       · exact Or.inr ⟨rfl, Or.inl rfl⟩
       · exact Or.inr ⟨rfl, Or.inr ((pd i).mpr ⟨f, hf⟩)⟩
-    obtain_dep ⟨t, ht, htU⟩ := hij
+    haveₛ⟨t, ht, htU⟩ := hij
     have hr := kpair_unique_l M K.1 ht hp ▸ htU
     exact ⟨r,hp,(hs r f).mpr ⟨hr,code hr hp hf⟩⟩
 
@@ -261,19 +262,19 @@ theoremₛ it_finish_diagram_kp_l {ω α T Q G B d N W P β U C}
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
       (∀ x y, Rd_entry_d x y e ↔ M.mem x N ∧ x = y) := by
   have no : ¬ M.mem α α := fun ha => h.order.ordinal.wellOrder.linear.irrefl α ha ha
-  obtain_dep ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) K I
+  haveₛ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) K I
     ⟨h.order.ordinal, h.model_function, h.model_domain⟩ order.ordinal hβ
   have qold i c (hi : M.mem i α) : Rd_entry_d i c Q' ↔ Rd_entry_d i c Q := (qs i c).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hi)).elim), Or.inl⟩
   have qtip c : Rd_entry_d α c Q' ↔ c = d := (qs α c).trans
     ⟨fun hh => hh.elim (fun hh => (no ((h.model_domain α).mpr ⟨c, hh⟩)).elim) And.right,
       fun hh => Or.inr ⟨rfl, hh⟩⟩
-  obtain_dep ⟨e,ef,es⟩ := fn0_identity_l K N
+  haveₛ⟨e,ef,es⟩ := fn0_identity_l K N
   have he : Smap_d I ω d d N N e := smap_identity_of_graph_l I K.1 codes (fn0_function_l K ef) es
-  obtain_dep ⟨G', gf, gd, gs⟩ := it_finish_maps_kp_l K h.order h.map_function h.map_domain inside
+  haveₛ⟨G', gf, gd, gs⟩ := it_finish_maps_kp_l K h.order h.map_function h.map_domain inside
     cone.function cone.domain (e := e) us order.relation
   have bound {i j f} (hf : It_map_d G i j f) : Rd_entry_d i j T := by
-    obtain_dep ⟨r,tag,rf⟩ := hf
+    haveₛ⟨r,tag,rf⟩ := hf
     exact ⟨r,tag,(h.map_domain r).mpr ⟨f,rf⟩⟩
   have gold i j f (hj : M.mem j α) : It_map_d G' i j f ↔ It_map_d G i j f := (gs i j f).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hj)).elim), Or.inl⟩
@@ -327,7 +328,7 @@ theoremₛ it_finish_diagram_l {ω α T Q G B d N W P β U}
       (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
       (∀ x y, Rd_entry_d x y e ↔ M.mem x N ∧ x = y) := by
-  obtain_dep ⟨C, codes⟩ := scode_exists_l J hZF hω
+  haveₛ⟨C, codes⟩ := scode_exists_l J hZF hω
   balance [it_finish_diagram_kp_l]
 
 omit K in
@@ -338,8 +339,8 @@ theoremₛ it_limit_diagram_l {ω α T Q G B d N W P}
       (∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) ∧
       (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
       ∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f := by
-  obtain_dep ⟨β,U,hβ,order,read⟩ := it_limit_order_l (ZF.modelsKP hZF) h.order hl b
-  obtain_dep ⟨Q',G',e,next,qs,gs,_⟩ := fillₛ it_finish_diagram_l via [b.subset, cone.toIt_embedding_d]
+  haveₛ⟨β,U,hβ,order,read⟩ := it_limit_order_l (ZF.modelsKP hZF) h.order hl b
+  haveₛ⟨Q',G',e,next,qs,gs,_⟩ := it_finish_diagram_l via [b.subset, cone.toIt_embedding_d]
   balance via []
 
 end

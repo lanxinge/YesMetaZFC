@@ -37,7 +37,7 @@ theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
   have domain (x : N₀.Domain) (hx : N₀.mem x U) := (carrier x.val).mpr ⟨x.property, hx⟩
   have down E P (hEH : M.PairMember I E H W) (hPE : M.PairMember I P E W) : M.PairMember I P H W := by
     chaseₛ
-  obtain_dep ⟨⟨D, hD⟩, ⟨F, hF⟩, cert⟩ := rank
+  haveₛ⟨⟨D, hD⟩, ⟨F, hF⟩, cert⟩ := rank
   chaseₛ [ft] at D.val as ⟨b₀, hb₀, hDb⟩
   chaseₛ [ft] at F.val as ⟨f₀, hf₀, hFf⟩
   let b : C₀.Domain := ⟨b₀, hb₀⟩
@@ -55,7 +55,7 @@ theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
   simp only [v_sigma_m, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff]
   refine ⟨b, f, fun z => ?_⟩
   by_cases hz : M.PairMember I z.val H W
-  · obtain_dep ⟨x, hx, hxz⟩ := (image z.val).mp hz
+  · haveₛ⟨x, hx, hxz⟩ := (image z.val).mp hz
     exact read ⟨x, ((carrier x).mp hx).1⟩ ((carrier x).mp hx).2 z hxz
   · have outside (β P : C₀.Domain) (hP : M.PairMember I P.val H W) : Vc_step_d β b f P z := by
       refine iff_of_false (fun h => hz (down P.val z.val hP h)) ?_
@@ -109,21 +109,21 @@ theoremₛ rr_native_rank_l {N R Γ C W H t A B}
     ((vr_sat_l hN trans _ _ (.bound 1) .newest).mpr rank)
   refine ⟨rank', ?_, ?_⟩
   · intro E P hE hP hEB sub
-    obtain_dep ⟨x, hx, hxE⟩ := (full E).mp hEB
+    haveₛ⟨x, hx, hxE⟩ := (full E).mp hEB
     have hEH := (image E).mpr ⟨x.val, by chaseₛ, hxE⟩
-    obtain_dep ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
+    haveₛ⟨z, hz, hzP⟩ := (image P).mp (closed E P hE hP hEH sub)
     let z' : N₀.Domain := ⟨z, ((carrier z).mp hz).1⟩
     have subset : N₀.MemberSubset z' x := by
       intro y hy
       chaseₛ [ft, (domain y (trans z' ((carrier z).mp hz).2 y hy))] at y.val as ⟨Q, hQ, hyQ⟩
-      obtain_dep ⟨u, hux, huQ⟩ := (pred x.val E hxE Q).mp (sub Q hQ ((pred z P hzP Q).mpr ⟨y.val, hy, hyQ⟩))
+      haveₛ⟨u, hux, huQ⟩ := (pred x.val E hxE Q).mp (sub Q hQ ((pred z P hzP Q).mpr ⟨y.val, hy, hyQ⟩))
       have eq := ft.2 u y.val Q huQ hyQ
       subst u
       exact hux
     exact (full P).mpr ⟨z', rank.subset_mem_l trans hV hx ((carrier z).mp hz).2 subset, hzP⟩
   · intro E hE hEB
-    obtain_dep ⟨x, hx, hxE⟩ := (full E).mp hEB
-    obtain_dep ⟨μ, f, hμ, hf, index⟩ := small.mono_l ((rank.transitive_l trans hV) x hx)
+    haveₛ⟨x, hx, hxE⟩ := (full E).mp hEB
+    haveₛ⟨μ, f, hμ, hf, index⟩ := small.mono_l ((rank.transitive_l trans hV) x hx)
     chaseₛ [ft] at μ.val as ⟨m₀, hm₀, hμm⟩
     chaseₛ [ft] at f.val as ⟨f₀, hf₀, hff⟩
     let m : C₀.Domain := ⟨m₀, hm₀⟩

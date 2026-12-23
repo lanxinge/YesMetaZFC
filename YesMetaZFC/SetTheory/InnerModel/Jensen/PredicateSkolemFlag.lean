@@ -30,8 +30,8 @@ local_alias "I" => kp_pair_l k
 theoremₛ Ra_sw_query_d.unique_l {l} {y}
     (v : Ra_sw_query_d l A X L q x) (w : Ra_sw_query_d l A X L q y)
     (wo : M.IsSetCodedWellOrder (kp_pair_l l) L X) : x = y := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,p,h⟩ := v
-  obtain_dep ⟨_,_,_,_,_,_,_,_,r,g⟩ := w
+  haveₛ⟨_,_,_,_,_,_,_,_,p,h⟩ := v
+  haveₛ⟨_,_,_,_,_,_,_,_,r,g⟩ := w
   obtain ⟨rfl,rfl,rfl,rfl⟩ := p.unique_l r
   exact h.unique_l g wo
 
@@ -66,13 +66,13 @@ private theoremₛ ra_sw_query_test_l (b : Idf_base_m I) (bx : b.X = X) (br : b.
 /-- 形成实际的全函数图，连同判定其图关系的内部程序。 -/
 theoremₛ ra_sw_flag_l (hw : M.IsOmega ω) (space : M.IsFunctionSpace I E ω X) :
     ∃ G, Ra_sw_flag_d k A X L G ∧ Idf_rel_d I ω X R E G := by
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,_⟩ := Idf_rel_d.unpack_l I hw space (idf_rel_self_l I Z hw X R space)
+  haveₛ⟨b,rfl,rfl,rfl,rfl,_⟩ := Idf_rel_d.unpack_l I hw space (idf_rel_self_l I Z hw X R space)
   have one : ∀ ⦃q x y⦄, M.mem q b.X → M.mem x b.X → M.mem y b.X →
       Ra_sw_query_d k A b.X L q x → Ra_sw_query_d k A b.X L q y → x = y := by
     intro q x y _ _ _ v w
     exact v.unique_l w (ra_order_coherence_l K og ord).2.1
   have test := ra_sw_query_test_l Z oa hx og ord hs b rfl rfl
-  obtain_dep ⟨G,defG,fn,read⟩ := fillₛ ra_idf_answer_l via [ja_value_trans_l K hx, (ja_value_closed_l K oa hx).1]
+  haveₛ⟨G,defG,fn,read⟩ := ra_idf_answer_l via [ja_value_trans_l K hx, (ja_value_closed_l K oa hx).1]
   exact ⟨G,⟨fn,read⟩,defG⟩
 
 end YesMetaZFC.SetTheory.InnerModel

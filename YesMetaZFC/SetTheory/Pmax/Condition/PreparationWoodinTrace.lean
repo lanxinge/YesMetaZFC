@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationWoodinClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 主条件下两个实际名称池的精确序数迹 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -23,11 +24,11 @@ private theoremₛ co_trace_dense_l (Z : M.Models ZF) {B R z b κ k s D}
   classical
   refine ⟨fun p hp => ⟨((read p).mp hp).1,((read p).mp hp).2.1⟩,fun p pB pn => ?_⟩
   by_cases h : Mem_force_d M B R z p s k
-  · obtain_dep ⟨q,t,v,qp,tk,_,eq⟩ := h.2 p (below_refl_l O pB pn)
-    obtain_dep ⟨_,β,βκ,ct⟩ := (check_entry_l M Z.1 (check_ind_l M Z) (KP.exists_pair (ZF.modelsKP Z))
+  · haveₛ⟨q,t,v,qp,tk,_,eq⟩ := h.2 p (below_refl_l O pB pn)
+    haveₛ⟨_,β,βκ,ct⟩ := (check_entry_l M Z.1 (check_ind_l M Z) (KP.exists_pair (ZF.modelsKP Z))
       ck t v).mp tk
     exact ⟨q,qp,(read q).mpr ⟨qp.1,qp.2.1,.inl ⟨β,βκ,t,ct,eq⟩⟩⟩
-  · obtain_dep ⟨q,qp,neg⟩ := regular_neg_witness_l (regular_mem_l O s k) pB pn h
+  · haveₛ⟨q,qp,neg⟩ := regular_neg_witness_l (regular_mem_l O s k) pB pn h
     exact ⟨q,qp,(read q).mpr ⟨qp.1,qp.2.1,.inr neg⟩⟩
 
 variable (CM : M.Models ZFC)
@@ -70,32 +71,32 @@ theoremₛ co_trace_club_l {ω κ B R z b k K C}
   let ζ : UnarySchema 3 := {code := closedₛ set! (t _ x b) ⟪⌜check_m⌝ₚ(b, x, t)⟫}
   have check β t : ζ.denote ((χ.push β).push β) t ↔ Check_d M b β t :=
     readₛ check_sat_l M Z.1 _ (.bound 3) (.bound 2) .newest
-  obtain_dep ⟨C₁,c₁,h₁⟩ := ZFC.bw_club_l I CM hw club φ ρ
-  obtain_dep ⟨C₂,c₂,h₂⟩ := ZFC.bw_club_l I CM hw c₁ ψ σ
-  obtain_dep ⟨C₃,c₃,h₃⟩ := ZFC.bw_club_l I CM hw c₂ ζ χ
+  haveₛ⟨C₁,c₁,h₁⟩ := ZFC.bw_club_l I CM hw club φ ρ
+  haveₛ⟨C₂,c₂,h₂⟩ := ZFC.bw_club_l I CM hw c₁ ψ σ
+  haveₛ⟨C₃,c₃,h₃⟩ := ZFC.bw_club_l I CM hw c₂ ζ χ
   refine ⟨C₃,c₃,fun X XC => ?_⟩
   have x₂ := (h₃ X XC).1
   have x₁ := (h₂ X x₂).1
   refine ⟨(h₁ X x₁).1,?_,?_⟩
   · intro β βX βκ
-    obtain_dep ⟨t,bt,_,_⟩ := zf_check_l M Z bB β
-    obtain_dep ⟨u,uX,bu⟩ := (h₃ X XC).2 β β βX βX ⟨t,checkK β t βκ bt,(check β t).mpr bt⟩
+    haveₛ⟨t,bt,_,_⟩ := zf_check_l M Z bB β
+    haveₛ⟨u,uX,bu⟩ := (h₃ X XC).2 β β βX βX ⟨t,checkK β t βκ bt,(check β t).mpr bt⟩
     exact ⟨u,uX,(check β u).mp bu⟩
   · intro p master G g pg E e ei ef ev β s βκ sX vs
     obtainₛ D, cert := ⟪a ∈ B | a ≠ z ∧ Co_trace_decides_d(B, R, z, b, κ, k, s, a)⟫
-    obtain_dep ⟨U,uX,u⟩ := (h₁ X x₁).2 s s sX sX
+    haveₛ⟨U,uX,u⟩ := (h₁ X x₁).2 s s sX sX
       ⟨D,sets D (fun a aD => ((cert a).mp aD).1),(read s D).mpr cert⟩
-    obtain_dep ⟨q,qX,qU,qg⟩ := fillₛ mstr_generic_l via [Z, co_trace_dense_l Z O ck ((read s U).mp u)]
+    haveₛ⟨q,qX,qU,qg⟩ := mstr_generic_l via [Z, co_trace_dense_l Z O ck ((read s U).mp u)]
     rcases (((read s U).mp u q).mp qU).2.2 with yes | no
     · obtainₛ γ from yes
-      obtain_dep ⟨η,ηX,eq⟩ := (h₂ X x₂).2 s q sX qX
+      haveₛ⟨η,ηX,eq⟩ := (h₂ X x₂).2 s q sX qX
         ⟨γ,κK γ hγ.1,(choose s q γ).mpr hγ⟩
-      obtain_dep ⟨_,t,ct,qeq⟩ := (choose s q η).mp eq
+      haveₛ⟨_,t,ct,qeq⟩ := (choose s q η).mp eq
       exact (ei ((qval_eq_l O Z g vs (ev η t ct)).mp ⟨q,qg,qeq⟩)).symm ▸ ηX
     · have vk := ev κ k ck
       have mem : E.mem (e β) (e κ) := (image_member_l e ei ef).mpr βκ
-      obtain_dep ⟨r,rg,rm⟩ := (qval_mem_forcing_l O Z g vs vk).mpr mem
-      obtain_dep ⟨u,ug,uq,ur⟩ := g.directed q r qg rg
+      haveₛ⟨r,rg,rm⟩ := (qval_mem_forcing_l O Z g vs vk).mpr mem
+      haveₛ⟨u,ug,uq,ur⟩ := g.directed q r qg rg
       have hu := g.proper u ug
       exact (no u ⟨hu.1,hu.2,uq⟩ ((regular_mem_l O s k).1 r u (g.proper r rg).1 ⟨hu.1,hu.2,ur⟩ rm)).elim
 
@@ -142,34 +143,34 @@ theoremₛ co_woodin_trace_value_l
   let K₀ := ZF.modelsKP Z
   let I₀ := kp_pair_l K₀
   have tr := strong.transitive
-  obtain_dep ⟨O₀,g₀,j,_,_,_,_,matchVal,vals⟩ := rt_extension_embed_l Z O g tr ny ZE
+  haveₛ⟨O₀,g₀,j,_,_,_,_,matchVal,vals⟩ := rt_extension_embed_l Z O g tr ny ZE
     C.property U.property C.property
-  obtain_dep ⟨a₀,hv,hf,hi⟩ := check_map_l O Z g tg
+  haveₛ⟨a₀,hv,hf,hi⟩ := check_map_l O Z g tg
   have bg := (g₀.proper t tg).1
   have ground (x : E.Domain) : j (e x) = a₀ x.val := by
-    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l E ZE bg x
+    haveₛ⟨s,cs,_,_⟩ := zf_check_l E ZE bg x
     exact matchVal s (e x) (a₀ x.val) (ev x s cs) (hv x.val s.val
       ((rt_check_iff_l Z tr ny ZE (b := t) (x := x) (t := s)).mpr cs))
   have aSub : M.MemberSubset a.val k.val :=
     (rδ.isCardinal.1.mem κδ).transitive.memberSubset aκ
   have incl : D.MemberSubset X₁ Y₁ := fun z hz => by
-    obtain_dep ⟨s,sX,vs⟩ := (xread z).mp hz
+    haveₛ⟨s,sX,vs⟩ := (xread z).mp hz
     exact (yread z).mpr ⟨s,sub s sX,vs⟩
   have lower (z : D.Domain) (za : D.mem z (e a)) : D.mem z X₁ ∧ D.mem z (e k) := by
     obtain ⟨β,βα,rfl⟩ := (ef a z).mp za
     have βκ := aSub β.val βα
     have βX := (trace β.val βκ).mpr βα
-    obtain_dep ⟨s,sX,cs⟩ := checks β.val βX βκ
+    haveₛ⟨s,sX,cs⟩ := checks β.val βX βκ
     haveₛ sW := lcoll_check_v_mem_l via [rδ, rankδ, rδ.isCardinal.1.transitive _ κδ _ βκ, cs]
     haveₛ fixed := strong.low_fixed_l via []
-    obtain_dep ⟨_,_,src,dst,map,_,_⟩ := strong.models
+    haveₛ⟨_,_,src,dst,map,_,_⟩ := strong.models
     let s₀ : E.Domain := ⟨s,by chaseₛ⟩
     have sx' := (map.member_l I₀ Z hw src dst fixed image).mp ((old s).mpr ⟨sX,WH s sW⟩)
     have check₀ := (rt_check_iff_l Z tr ny ZE (b := t) (x := β) (t := s₀)).mp cs
     exact ⟨(xread (e β)).mpr ⟨s₀,sx',ev β s₀ check₀⟩,(ef k (e β)).mpr ⟨β,βκ,rfl⟩⟩
   have upper₀ (z : D.Domain) (zk : D.mem z (e k)) (zY : D.mem z Y₁) : D.mem z (e a) := by
     obtain ⟨β,βκ,rfl⟩ := (ef k z).mp zk
-    obtain_dep ⟨s,sY,vs⟩ := (yread (e β)).mp zY
+    haveₛ⟨s,sY,vs⟩ := (yread (e β)).mp zY
     have n : Name_d M C.val s.val := (rt_name_iff_l Z tr ny ZE (B := C) (t := s)).mpr (qval_name_l vs)
     have v : (fillₛ Qval_d .. s.val (a₀ β.val)) :=
       ground β ▸ vals s n _ vs

@@ -71,14 +71,14 @@ theoremₛ fs_add_recursion_l (a f b : (N).Domain) (hb : M.mem b.val ω) :
     have seq := (sq ..).mp seq
     refine ⟨seq,fun i hi x hx => ?_⟩
     have ix := rd_entry_transitive_l fs.transitive f.property hx
-    obtain_dep ⟨g,hg,hx⟩ := step ⟨i,ix.1⟩ hi ⟨x,ix.2⟩ ((ent ..).mpr hx)
+    haveₛ⟨g,hg,hx⟩ := step ⟨i,ix.1⟩ hi ⟨x,ix.2⟩ ((ent ..).mpr hx)
     have hg := (cut ..).mp hg
     have gf := hg.isSetFunctionFromTo (bound seq) (seq.1.transitive i hi)
     exact ⟨g.val,hg,(fs_add_step_l hZF hw fs nc a g ⟨x,ix.2⟩ ⟨i,ix.1⟩ (hw.transitive (ZF.modelsKP hZF) _ hb i hi)
       ⟨seq.1.mem hi,gf.1,gf.2.1⟩).mp hx⟩
   · rintro ⟨seq,step⟩
     refine ⟨(sq ..).mpr seq,fun i hi x hx => ?_⟩
-    obtain_dep ⟨g,hg,hx⟩ := step i.val hi x.val ((ent ..).mp hx)
+    haveₛ⟨g,hg,hx⟩ := step i.val hi x.val ((ent ..).mp hx)
     have gf := hg.isSetFunctionFromTo (bound seq) (seq.1.transitive i.val hi)
     have hiω := hw.transitive (ZF.modelsKP hZF) _ hb i.val hi
     let g' : (N).Domain := ⟨g,fs.functions i.val C g hiω (fun _ h => h) (fn0_of_function_l (ZF.modelsKP hZF) gf)⟩

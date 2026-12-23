@@ -35,84 +35,84 @@ theoremₛ cl_native_successor_legs_l {ω Ω z E α T Qs Gs H As L P k δ a F N 
       Smem_d I c Y R → Smem_d I d A U → Smap_d I ω c d Y A f ∧
       ∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j) :
     ∃ C D, Cl_native_incoming_d K ω α Qs Gs H As β b N' C D ∧ Rd_entry_d k j D := by
-  obtain_dep ⟨qf,qd,gf,gd,af,_,diag,⟨_,pd,packs⟩,common,carrier,mv,fx,pr,lin,hf,_,lf,ld,id₀,_,strict⟩ := run
-  obtain_dep ⟨kδ,ka,rows,atLast⟩ := old
+  haveₛ⟨qf,qd,gf,gd,af,_,diag,⟨_,pd,packs⟩,common,carrier,mv,fx,pr,lin,hf,_,lf,ld,id₀,_,strict⟩ := run
+  haveₛ⟨kδ,ka,rows,atLast⟩ := old
   change Rd_entry_d k δ H at kδ
   change Rd_entry_d k a As at ka
-  obtain_dep ⟨_,_,nf,_,_,_,_,_,union⟩ := rows.1
-  obtain_dep ⟨_,_,nf',nd',_,_,_,_,_⟩ := next.1
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨Q,oq⟩ := (qd o).mp ow
-  obtain_dep ⟨G,og⟩ := (gd o).mp ow
+  haveₛ⟨_,_,nf,_,_,_,_,_,union⟩ := rows.1
+  haveₛ⟨_,_,nf',nd',_,_,_,_,_⟩ := next.1
+  haveₛ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨Q,oq⟩ := (qd o).mp ow
+  haveₛ⟨G,og⟩ := (gd o).mp ow
   have ord := (diag o Q G oq og).order
   have le t (ht : M.mem t α) : M.mem t k ∨ t = k := ((len t).mp ht).imp id (K.1.eq_of_same_members t k)
   have toLast t (ht : M.mem t α) : Rd_entry_d t k T :=
     (le t ht).elim (lin t k len.predecessor_mem) (fun e => e.symm ▸ ord.refl k len.predecessor_mem)
-  obtain_dep ⟨D,df,dd,edges⟩ := cl_last_legs_kp_l K ord lf ld (e := j) toLast
-  obtain_dep ⟨C,cf,cd,fans⟩ := cl_successor_fans_kp_l K uniform qf qd gf gd diag toLast nf' nd'
-    (fun i A ia => by obtain_dep ⟨c,R,_,sm,_,_⟩ := next.root_fields_l K ia; exact ⟨c,R,sm⟩)
+  haveₛ⟨D,df,dd,edges⟩ := cl_last_legs_kp_l K ord lf ld (e := j) toLast
+  haveₛ⟨C,cf,cd,fans⟩ := cl_successor_fans_kp_l K uniform qf qd gf gd diag toLast nf' nd'
+    (fun i A ia => by haveₛ⟨c,R,_,sm,_,_⟩ := next.root_fields_l K ia; exact ⟨c,R,sm⟩)
     atLast sf sd (fun i Y A f c R d S iy ia if₀ sy sa => (legs i Y A f c R d S iy ia if₀ sy sa).1)
   have known {t g h} (tg : It_map_d L t k g) (th : It_map_d L t k h) : g = h := by
-    obtain_dep ⟨p,tag,pg⟩ := tg
-    obtain_dep ⟨q,tag',qh⟩ := th
+    haveₛ⟨p,tag,pg⟩ := tg
+    haveₛ⟨q,tag',qh⟩ := th
     exact lf.2 p g h pg (kpair_unique_l M K.1 tag' tag ▸ qh)
   have res {i Q G t g p c Y R : M.Domain} (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs)
       (tg : It_map_d L t k g) (tp : It_map_d G t k p) (tc : Rd_entry_d t c Q) (sm : Smdl_d I c Y R) :
       ∀ x y, Rd_entry_d x y p ↔ M.mem x Y ∧ Rd_entry_d x y g := by
-    obtain_dep ⟨g',tg',read⟩ := fillₛ common via []
+    haveₛ⟨g',tg',read⟩ := common via []
     exact known tg' tg ▸ (fillₛ read via []).1
   have kLast : Rd_entry_d k j D := by
-    obtain_dep ⟨p,tag,pt⟩ := toLast k len.predecessor_mem
-    obtain_dep ⟨g,pg⟩ := (ld p).mp pt
+    haveₛ⟨p,tag,pt⟩ := toLast k len.predecessor_mem
+    haveₛ⟨g,pg⟩ := (ld p).mp pt
     have kg : It_map_d L k k g := ⟨p,tag,pg⟩
     refine (edges k j).mpr ⟨g,kg,jfn.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain_dep ⟨i,iw,Y,iy,xY⟩ := (union x).mp (jfn.input_mem_of_pairMember xy)
-      obtain_dep ⟨Q,iq⟩ := (qd i).mp iw
-      obtain_dep ⟨G,ig⟩ := (gd i).mp iw
-      obtain_dep ⟨c,W,R,iw₀,kc,sm⟩ := atLast i Q iq
+      haveₛ⟨i,iw,Y,iy,xY⟩ := (union x).mp (jfn.input_mem_of_pairMember xy)
+      haveₛ⟨Q,iq⟩ := (qd i).mp iw
+      haveₛ⟨G,ig⟩ := (gd i).mp iw
+      haveₛ⟨c,W,R,iw₀,kc,sm⟩ := atLast i Q iq
       have eq := nf.2 i Y W iy iw₀
       subst Y
       let d := diag i Q G iq ig
-      obtain_dep ⟨f,pf⟩ := (d.map_domain p).mp pt
+      haveₛ⟨f,pf⟩ := (d.map_domain p).mp pt
       have kf : It_map_d G k k f := ⟨p,tag,pf⟩
       balance via [d]
     · balance via []
   refine ⟨C,D,⟨cd,⟨df,dd⟩,?_,?_,?_⟩,kLast⟩
   · balance via []
   · intro t h i Q G r A c Y R v th iq ig ir ia tag tc sy
-    obtain_dep ⟨g,tg,comp⟩ := (edges t h).mp th
+    haveₛ⟨g,tg,comp⟩ := (edges t h).mp th
     obtain ⟨f,if₀⟩ := (sd i).mp ((nd' i).mpr ⟨A,ia⟩)
-    obtain_dep ⟨w,tag',eq,dest,_,fan⟩ := fans i Q G r A f iq ig ir ia if₀
+    haveₛ⟨w,tag',eq,dest,_,fan⟩ := fans i Q G r A f iq ig ir ia if₀
     have eqv := rt_tuple_inj_l tag' tag
     subst w
-    obtain_dep ⟨d,W,T,iw,kd,src⟩ := atLast i Q iq
-    obtain_dep ⟨W',iw',wa⟩ := (image i A).mp ia
+    haveₛ⟨d,W,T,iw,kd,src⟩ := atLast i Q iq
+    haveₛ⟨W',iw',wa⟩ := (image i A).mp ia
     have eqW := nf.2 i W' W iw' iw
     haveₛ cW := carrier via [src.1]
     refine ⟨(comp.2 Y A).mpr ⟨W,cW,eqW ▸ wa⟩,?_⟩
     intro p tp x y
-    obtain_dep ⟨u,tu,cu⟩ := (fan t p).mp tp
+    haveₛ⟨u,tu,cu⟩ := (fan t p).mp tp
     have read := res iq ig tg tu tc sy
     have read' := (fillₛ legs .. iw ia if₀ src dest).2
     have typ := (diag i Q G iq ig).elementary t k u c Y R d W T tu tc kd sy src.1
     constructor
     · intro xy
-      obtain_dep ⟨m,xm,my⟩ := (cu.2 x y).mp xy
+      haveₛ⟨m,xm,my⟩ := (cu.2 x y).mp xy
       chaseₛ
     · rintro ⟨xY,xy⟩
-      obtain_dep ⟨m,xm,my⟩ := (comp.2 x y).mp xy
+      haveₛ⟨m,xm,my⟩ := (comp.2 x y).mp xy
       have xu := (read x m).mpr ⟨xY,xm⟩
       chaseₛ
   · intro t h ρ p th tρ tp
-    obtain_dep ⟨g,tg,comp⟩ := (edges t h).mp th
+    haveₛ⟨g,tg,comp⟩ := (edges t h).mp th
     have ht := (dd t).mpr ⟨h,th⟩
-    obtain_dep ⟨r,tr⟩ := (pd t).mp ht
-    obtain_dep ⟨v,_,_,_,_,chart⟩ := packs t r tr
-    obtain_dep ⟨c,Y,R,_,tc,src⟩ := chart o Q oq
+    haveₛ⟨r,tr⟩ := (pd t).mp ht
+    haveₛ⟨v,_,_,_,_,chart⟩ := packs t r tr
+    haveₛ⟨c,Y,R,_,tc,src⟩ := chart o Q oq
     let d := diag o Q G oq og
-    obtain_dep ⟨s,tag,st⟩ := toLast t ht
-    obtain_dep ⟨u,su⟩ := (d.map_domain s).mp st
+    haveₛ⟨s,tag,st⟩ := toLast t ht
+    haveₛ⟨u,su⟩ := (d.map_domain s).mp st
     have tu : It_map_d G t k u := ⟨s,tag,su⟩
     have read := res oq og tg tu tc src.1
     have ρδ := ((read ρ δ).mp (mv o G t k u ρ δ og tu tρ kδ)).2

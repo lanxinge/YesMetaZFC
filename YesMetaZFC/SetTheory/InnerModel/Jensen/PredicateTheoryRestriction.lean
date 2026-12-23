@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureLocal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHighHull
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalLayer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一参数下的纯理论截面
 
@@ -27,13 +28,13 @@ theoremₛ rth_scope_delta_l {n} (ω a z : Term n) : (rth_scope_m ω a z).IsDelt
 theoremₛ rth_scope_l (k : M.Models KP) (tag : Rd_triple_d z x j s) :
     Rth_scope_d ω a z ↔ M.mem x a ∧ M.mem j ω ∧ ∃ l, M.mem l ω ∧
       M.IsSetFunctionFromTo (kp_pair_l k) s l a := by
-  obtain_dep ⟨t,js,xt⟩ := tag
+  haveₛ⟨t,js,xt⟩ := tag
   constructor
   · rintro ⟨_,xa,_,_,_,_,tag,_,jw,_,_,_,_,key,l,lw,fn⟩
     chaseₛ
   · rintro ⟨xa,jw,l,lw,fn⟩
-    obtain_dep ⟨r,rz,rt⟩ := (kpair_union_l M xt t).mpr (.inr rfl)
-    obtain_dep ⟨v,vt,sv⟩ := (kpair_union_l M js s).mpr (.inr rfl)
+    haveₛ⟨r,rz,rt⟩ := (kpair_union_l M xt t).mpr (.inr rfl)
+    haveₛ⟨v,vt,sv⟩ := (kpair_union_l M js s).mpr (.inr rfl)
     exact ⟨x,xa,r,rz,t,rt,xt,j,jw,v,vt,s,sv,js,l,lw,fn0_of_function_l k fn⟩
 
 variable (Z : M.Models ZF)
@@ -49,12 +50,27 @@ theoremₛ rth_row_restrict_l (sub : M.MemberSubset a b) :
   constructor
   · rintro ⟨x,t,j,s,xt,js,xa,⟨l,lw,fn⟩,h⟩
     have code := h
-    obtain_dep ⟨_,_,_,_,_,_,iw,idx,num,_⟩ := code
+    haveₛ⟨_,_,_,_,_,_,iw,idx,num,_⟩ := code
     haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
     exact ⟨⟨x,t,j,s,xt,js,sub _ xa,⟨l,lw,fn.mono_target_l I sub⟩,h⟩,
       (rth_scope_l k ⟨t,js,xt⟩).mpr ⟨xa,jw,l,lw,fn⟩⟩
   · rintro ⟨⟨x,t,j,s,xt,js,_,_,h⟩,scope⟩
     balance via [(rth_scope_l k ⟨t,js,xt⟩).mp scope]
+
+theoremₛ Rth_positive_d.restrict_l (sub : M.MemberSubset a b)
+    (lo : Rth_positive_d k ω c X D ρ a p Q) (hi : Rth_positive_d k ω c X D ρ b p T) :
+    M.mem z Q ↔ M.mem z T ∧ Rth_scope_d ω a z := by
+  rw [lo z,hi z]
+  constructor
+  · rintro ⟨r,rs,q,qx,P,px,hit,w,tag,row⟩
+    obtain ⟨yes,scope⟩ := (rth_row_restrict_l Z hw sub).mp row
+    balance via []
+  · rintro ⟨⟨r,rs,q,qx,P,px,hit,w,tag,row⟩,scope⟩
+    exact ⟨r,rs,q,qx,P,px,hit,w,tag,(rth_row_restrict_l Z hw sub).mpr ⟨row,scope⟩⟩
+
+theoremₛ Rth_positive_d.scope_l (tab : Rth_positive_d k ω c X D ρ a p T)
+    (xt : M.mem x T) : Rth_scope_d ω a x :=
+  ((tab.restrict_l Z hw (fun _ h => h) tab).mp xt).2
 
 theoremₛ Rth_table_d.restrict_l (ot : M.IsOrdinal θ) (sub)
     (lo : Rth_table_d k ω c X θ n a p Q) (hi : Rth_table_d k ω c X θ n b p T) :
@@ -67,29 +83,18 @@ theoremₛ Rth_table_d.restrict_l (ot : M.IsOrdinal θ) (sub)
   · have eq := su.predecessor_eq Z.1 (hw.members_areOrdinals k _ g.unfold_l.1) sv
     subst j
     obtain ⟨rfl,rfl⟩ := l.unique_l Z hw ot g
-    rw [t z,u z]
-    constructor
-    · rintro ⟨r,rs,q,qx,P,px,hit,w,tag,row⟩
-      obtain ⟨yes,scope⟩ := (rth_row_restrict_l Z hw sub).mp row
-      balance via []
-    · rintro ⟨⟨r,rs,q,qx,P,px,hit,w,tag,row⟩,scope⟩
-      exact ⟨r,rs,q,qx,P,px,hit,w,tag,(rth_row_restrict_l Z hw sub).mpr ⟨row,scope⟩⟩
+    exact t.restrict_l Z hw sub u
 
 theoremₛ Rth_table_d.scope_l (tab : Rth_table_d k ω c X θ n b p T) (zb : M.mem z T)
     (tr : M.TransitiveSet Y) (ht : Ra_height_d a Y) (ob : M.IsOrdinal b)
     (zy : M.mem z Y) : Rth_scope_d ω a z := by
-  have leaf : ∃ u, Ra_mc_row_d k ω c X b u z := by
-    rcases tab with ⟨_,base⟩ | ⟨_,_,_,_,_,_,next⟩
-    · exact ⟨p,(base z).mp zb⟩
-    · obtain_dep ⟨_,_,_,_,_,_,_,u,_,row⟩ := (next z).mp zb
-      exact ⟨u,row⟩
-  obtain_dep ⟨_,x,t,j,s,xt,js,xb,⟨l,lw,fn⟩,_,_,_,_,_,_,iw,idx,num,_⟩ := leaf
+  haveₛ⟨_,x,t,j,s,xt,js,xb,⟨l,lw,fn⟩,_,_,_,_,_,_,iw,idx,num,_⟩ := tab.leaf_l zb
   obtain ⟨xy,ty⟩ := xt.mem_l M tr zy
   have sy := (js.mem_l M tr ty).2
   haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
   refine (rth_scope_l k ⟨t,js,xt⟩).mpr ⟨(ht _).mpr ⟨xy,ob.mem xb⟩,jw,l,lw,fn.1,fn.2.1,?_⟩
   intro i il
-  obtain_dep ⟨v,vb,iv⟩ := fn.2.2 i il
+  haveₛ⟨v,vb,iv⟩ := fn.2.2 i il
   exact ⟨v,(ht _).mpr ⟨(rd_entry_transitive_l tr sy iv).2,ob.mem vb⟩,iv⟩
 
 /-- 升到参数域的极限时，截面性质由真初段的整表推出。 -/
@@ -101,8 +106,8 @@ theoremₛ Rth_table_d.closed_on_l (ot)
   have cl := (ja_value_closed_l K lim.1 lu).1
   refine ⟨cl,?_⟩
   intro E eu W cut
-  obtain_dep ⟨b,Y,bn,_,⟨_,_,ly,height⟩,ey,_⟩ := fillₛ ja_layer_pair_l via []
-  obtain_dep ⟨Q,qu,low⟩ := earlier b bn
+  haveₛ⟨b,Y,bn,_,⟨_,_,ly,height⟩,ey,_⟩ := ja_layer_pair_l via []
+  haveₛ⟨Q,qu,low⟩ := earlier b bn
   have ty := ja_value_trans_l K ly
   apply (cl.with_pred_l k qu).2 E eu W
   refine ra_cut_iff_l.mpr fun z => (ra_cut_iff_l.mp cut z).trans (and_congr_right fun ze => ?_)
@@ -117,7 +122,7 @@ theoremₛ Rth_level_d.master_l (ot) (oa : M.IsOrdinal α) (lx : Ja_value_d A α
     (ux : M.MemberSubset U X) (old : ∀ W, M.mem W X → M.MemberSubset W κ → M.mem W U)
     (lev : Rth_level_d k ω c X θ n D ρ) (nr : M.MemberSubset ν ρ) (px : M.mem p X) :
     ∃ T, Rth_table_d k ω c X θ n ν p T ∧ M.MemberSubset T U ∧ Ra_closed_d T U := by
-  obtain_dep ⟨T,tab⟩ := lev.table_l Z hw ν p
+  haveₛ⟨T,tab⟩ := lev.table_l Z hw ν p
   have cl := (ja_value_closed_l K lim.1 lu).1
   have sub : M.MemberSubset ν U := fun i h => ((ht i).mp h).1
   refine ⟨T,tab,tab.bounded_l Z hw cl (ja_nat_subset_l Z hw lu (sub κ kn)) sub,?_⟩

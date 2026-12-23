@@ -35,22 +35,22 @@ theoremₛ order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
   have L : Cond_order_d M Q S Q := by
     refine ⟨?_, ?_, ?_⟩
     · intro x hx
-      obtain_dep ⟨p, hp, hpx⟩ := hF.2 x hx
+      haveₛ⟨p, hp, hpx⟩ := hF.2 x hx
       exact (ord hpx hpx).mpr (O.refl p hp)
     · intro x y z _ _ _ hxy hyz
-      obtain_dep ⟨p, q, hpx, hqy, hpq⟩ := (hs x y).mp hxy
-      obtain_dep ⟨q', r, hq'y, hrz, hq'r⟩ := (hs y z).mp hyz
+      haveₛ⟨p, q, hpx, hqy, hpq⟩ := (hs x y).mp hxy
+      haveₛ⟨q', r, hq'y, hrz, hq'r⟩ := (hs y z).mp hyz
       have he := hF.1.2 q' q y hq'y hqy
       subst q'
       balance [Iff.mpr, ord, O.trans, src]
     · intro x _ hx
-      obtain_dep ⟨p, q, _, hq, _⟩ := (hs x Q).mp hx
+      haveₛ⟨p, q, _, hq, _⟩ := (hs x Q).mp hx
       exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) Q (tgt hq))
   have cmp {p q x y} (hpx : Entry_d M p x F) (hqy : Entry_d M q y F) :
       Cmp_d M Q S Q x y ↔ Cmp_d M P R P p q := by
     constructor
     · rintro ⟨z, hzx, hzy⟩
-      obtain_dep ⟨r, hr, hrz⟩ := hF.2 z hzx.1
+      haveₛ⟨r, hr, hrz⟩ := hF.2 z hzx.1
       exact ⟨r, ⟨hr, pn hr, (ord hrz hpx).mp hzx.2.2⟩, (ord hrz hqy).mp hzy⟩
     · rintro ⟨r, hrp, hrq⟩
       chaseₛ [hF, hrp.1] at r as ⟨z, hz, hrz⟩
@@ -65,7 +65,7 @@ theoremₛ order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
     compat := fun _ _ _ _ hp hq => cmp hp hq
     reduction := ?_ }⟩
   intro x hx _
-  obtain_dep ⟨p, hp, hpx⟩ := hF.2 x hx
+  haveₛ⟨p, hp, hpx⟩ := hF.2 x hx
   exact ⟨p, hp, pn hp, fun q y hqy hqp =>
     ⟨y, ⟨tgt hqy, qn (tgt hqy), (ord hqy hpx).mpr hqp⟩, L.refl y (tgt hqy)⟩⟩
 
@@ -83,12 +83,12 @@ theoremₛ order_recode_l (hZF O) {n}
       Cond_order_d M Q S Q ∧ Reg_embed_d M P R P Q S Q F := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtainₛ Q from ZF.exists_functionalImageOn hZF φ ρ P ht hf
-  obtain_dep ⟨F, hFn, hF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ ht hf
+  haveₛ⟨F, hFn, hF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ ht hf
     (fun p x hp hx => (hQ x).mpr ⟨p, hp, hx⟩)
   have hb : M.IsSetBijectionFromTo I F P Q := by
     refine ⟨⟨hFn, fun p q x hpx hqx => ?_⟩, fun x hx => ?_⟩
     · balance [hi]
-    · obtain_dep ⟨p, hp, hpx⟩ := (hQ x).mp hx
+    · haveₛ⟨p, hp, hpx⟩ := (hQ x).mp hx
       balance via []
   balance via [order_transport_l hZF O hb]
 

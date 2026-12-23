@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Types.ContinueAbsolute
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RoundScope
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RawPool
 import YesMetaZFC.SetTheory.LargeCardinal.Types.PoolRead
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # demanding 回答的同次证书从反射秩层向上还原
 
@@ -29,26 +30,26 @@ theoremₛ td_image_absolute_l {ω η C}
         (fun i => ((σ i).eval ρ).val) L W X K R F c d Y T j κ' U' E' u' := by
   simp only [td_image_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at valid
-  obtain_dep ⟨X,K',R₀,L,F,c,d,Y,T,j,κ',U',E',u',core,queryRank,pool,reply⟩ := valid
+  haveₛ⟨X,K',R₀,L,F,c,d,Y,T,j,κ',U',E',u',core,queryRank,pool,reply⟩ := valid
   let ε := ρ.push X |>.push K' |>.push R₀ |>.push L |>.push F |>.push c |>.push d |>.push Y
     |>.push T |>.push j |>.push κ' |>.push U' |>.push E' |>.push u'
   let a (t : Term s) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
   let t (i : Fin 14) : Term (s+14) := .bound ⟨i.val,by omega⟩
-  obtain_dep ⟨rank,K₀,source,hLδ,hκL,hτL,loc,card,strong,mx,my,ultra,crit,bound,limit,hU,hE,hu⟩ :=
+  haveₛ⟨rank,K₀,source,hLδ,hκL,hτL,loc,card,strong,mx,my,ultra,crit,bound,limit,hU,hE,hu⟩ :=
     ti_image_absolute_l hZFC hω rankC fs nc ε (a o) (a κ) (a δ) (a τ) (a U) (a E) (a u)
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
       (by simpa only [ε,a,Definitional.Term.eval_weaken] using hw)
       (by simpa only [ε,a,Definitional.Term.eval_weaken] using regular) core
   simp only [ε,a,Definitional.Term.eval_weaken] at rank source hLδ hκL hτL loc card strong mx my ultra crit bound limit hU hE hu
-  obtain_dep ⟨W,rankW,hDW⟩ := queryRank
+  haveₛ⟨W,rankW,hDW⟩ := queryRank
   have rankW := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp rankW
   simp only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest] at rankW hDW
   have lo := (fillₛ loc.ordinals_l .. source.transitive source.code).2
-  obtain_dep ⟨V,rv⟩ := ZF.v_exists_l I hZF lo
+  haveₛ⟨V,rv⟩ := ZF.v_exists_l I hZF lo
   haveₛ hVC := ZF.v_mem_l via [hZF, ZF.v_ordinal_height_l hZF rankC lo L.property]
   have eq := vr_agree_l hZF fs.transitive W.property rv (fs.transitive V hVC) rankW
   have fullW : V_d I L.val W.val := by rw [eq]; exact rv
-  obtain_dep ⟨A,H,_,_,names,seq,product⟩ :=
+  haveₛ⟨A,H,_,_,names,seq,product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ε (a o) (a q) (t 2) (t 1)
       (by simpa only [ε,a,Definitional.Term.eval_weaken] using hw)).mp pool
   simp only [ε,a,Definitional.Term.eval_weaken] at names seq product
@@ -74,11 +75,11 @@ theoremₛ td_round_image_l ..
         (ρ.bound 38).val (ρ.bound 0).val (ρ.bound 3).val (ρ.bound 4).val (ρ.bound 40).val
         (ρ.bound 42).val (ρ.bound 16).val (ρ.bound 17).val (ρ.bound 18).val
         (fun i => (ρ.bound ⟨55+i.val,by omega⟩).val) L W X K R F c d Y T j κ' U' E' u' := by
-  obtain_dep ⟨seed,data⟩ := (td_round0_sat_l _).mp valid
+  haveₛ⟨seed,data⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   haveₛ regular := ti_woodin_regular_l .. rankC limitC fs nc _ (.bound 2) seed.2.2.1
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at data
-  obtain_dep ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := data
+  haveₛ⟨above,growth,_,_,_,_,language,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,image⟩ := data
   have language := language
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 0)).mp

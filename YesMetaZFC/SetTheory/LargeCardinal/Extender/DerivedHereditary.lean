@@ -45,7 +45,7 @@ theoremₛ eg_h_derived_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
         ∃ G R L J j, Ew_section_d k ω D d b V γ Q σ ζ F ρ T B G R L J j := by
   have lim := reg.isLimitOrdinal
   have oa := lim.1.mem ac
-  obtain_dep ⟨ta,_,U,lu,ht,local',old⟩ := card.successor_level_l Z hw lz oa ly zt num acc
+  haveₛ⟨ta,_,U,lu,ht,local',old⟩ := card.successor_level_l Z hw lz oa ly zt num acc
   have za := oa.transitive θ ta _ zt
   have tc := lim.1.transitive α ac _ ta
   have wa : M.MemberSubset ω α := fun i iw => oa.transitive ζ za _ (hw.subset_limitOrdinal k lz i iw)
@@ -53,8 +53,8 @@ theoremₛ eg_h_derived_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   have aW := ZF.h_ordinal_l I Z lim hh ac
   obtainₛ A',add := ⟪A ∪ {α}⟫
   have sub : M.MemberSubset A' W := fun x h => ((add x).mp h).elim (aw x) (fun e => e.symm ▸ aW)
-  obtain_dep ⟨N,D,σ,H,d,b,V,tn,cn,wn,closed,emb,bij,ah,hw',np,wd,dz,move,bt,vu,ld,db,lb,lv,hv,size⟩ :=
-    (fillₛ ra_h_omega_level_l via [ZF.infinite_insert_l I Z hw inf small add])
+  haveₛ⟨N,D,σ,H,d,b,V,tn,cn,wn,closed,emb,bij,ah,hw',np,wd,dz,move,bt,vu,ld,db,lb,lv,hv,size⟩ :=
+    ra_h_omega_level_l via [ZF.infinite_insert_l I Z hw inf small add]
   have tw := ZF.h_transitive_l I Z hh
   have e := spred_s1_of_emb_l I Z hw emb
   have map := e.bounded_l k tn tw
@@ -64,16 +64,16 @@ theoremₛ eg_h_derived_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   have zc := lim.1.transitive θ tc _ zt
   have wc := lim.1.transitive ζ zc _ wz
   haveₛ cw := ra_h_closed_l via [B]
-  obtain_dep ⟨β,_,ba⟩ := bij.2 α (ah _ ((add α).mpr (.inr rfl)))
-  obtain_dep ⟨X,lt,xy,cut⟩ := e.power_preimage_l Z tn tw cn cw move bt vu ba ta old yw
+  haveₛ⟨β,_,ba⟩ := bij.2 α (ah _ ((add α).mpr (.inr rfl)))
+  haveₛ⟨X,lt,xy,cut⟩ := e.power_preimage_l Z tn tw cn cw move bt vu ba ta old yw
   have ok : Ra_acceptable_d k D β := by
-    obtain_dep ⟨_,_,_,_,sn,sw,arrow⟩ := e
+    haveₛ⟨_,_,_,_,sn,sw,arrow⟩ := e
     haveₛ fin := arrow.s0_l.fin_map_l via [sw]
-    obtain_dep ⟨_,_,_,_,_,law⟩ := map.history_l Z fin tn cn cut.ordinal cut.level ba xy
+    haveₛ⟨_,_,_,_,_,law⟩ := map.history_l Z fin tn cn cut.ordinal cut.level ba xy
     exact law.mpr acc
   have lines f (ff : Fn0_d ω ζ f) := ZFC.h_function_l C hw reg wc hh
     (ZF.h_ordinal_l I Z lim hh wc) (fn0_function_l k (ff.mono_target_l (tw ζ (ZF.h_ordinal_l I Z lim hh zc))))
-  obtain_dep ⟨π,S,F,ρ,T,results⟩ := eg_closed_section_l Z hw (ZFC.dc_l I C hw)
+  haveₛ⟨π,S,F,ρ,T,results⟩ := eg_closed_section_l Z hw (ZFC.dc_l I C hw)
     tn tw cn.1 wn e closed lines move vu ld lb lv hv db size
   exact ⟨N,D,σ,H,d,b,V,U,β,X,π,S,F,ρ,T,tn,cn,wn,closed,emb,bij,
     fun x h => ah _ ((add x).mpr (.inl h)),hw',np,wd,dz,move,bt,vu,ld,db,lb,lv,hv,size,

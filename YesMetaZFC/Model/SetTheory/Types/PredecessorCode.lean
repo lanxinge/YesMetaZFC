@@ -88,7 +88,7 @@ theoremₛ tt_predecessor_formula_l {ω δ ν μ X Y Z c R n s U D}
         (Fin.cases δ (Fin.cases ω (fun _ => Y)))))), fun _ => h⟩ : Env M 7)
           (tf_type_local_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) ↔
         Tt_truth_d Q ω c n s δ D t) := by
-  obtain_dep ⟨h, hh, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
+  haveₛ⟨h, hh, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
   exact ⟨h, hh, agree, fun t => tf_type_rank_l hZF _ _ _ _ _ _ _ _
     hω hV hW hs hZ hδ hωδ hm hn tuple point constants pool hU hh agree⟩
 
@@ -118,7 +118,7 @@ private theoremₛ st_type_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb :
       M.PairMember Q e D f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
   let φ := set! (h t D n δ ω) ⟪⌜tf_type_m⌝ₚ(ω, δ, n, h, D, t)⟫
-  obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
+  haveₛ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
     (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w))))) (by rowₛ)
   refine_pack ⟨a, m, G, u, form, fun ν μ X Y Z c R c' R' δ U D s f z hV hW hs hZ hδ hωδ
@@ -140,7 +140,7 @@ private theoremₛ st_type_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb :
   refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv (by rowₛ)).trans ⟨?_, ?_⟩
   · chaseₛ
   · intro truth
-    obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
+    haveₛ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
@@ -158,17 +158,17 @@ theoremₛ st_type_build_l .. (hω hn) :
       M.PairMember Q n ω f → M.PairMember Q v n f → M.PairMember Q d δ f →
       M.PairMember Q e D f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
-  obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 n hn
-  obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 v hvω
-  obtain_dep ⟨e, he, heω⟩ := hω.1.2 d hdω
-  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 e heω
-  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 t htω
+  haveₛ⟨v, hv, hvω⟩ := hω.1.2 n hn
+  haveₛ⟨d, hd, hdω⟩ := hω.1.2 v hvω
+  haveₛ⟨e, he, heω⟩ := hω.1.2 d hdω
+  haveₛ⟨t, ht, htω⟩ := hω.1.2 e heω
+  haveₛ⟨b, hb, hbω⟩ := hω.1.2 t htω
   have et := (hω.members_areOrdinals (ZF.modelsKP hZF) t htω).transitive e ht.predecessor_mem
   have de := (hω.members_areOrdinals (ZF.modelsKP hZF) e heω).transitive d he.predecessor_mem
   have vd := (hω.members_areOrdinals (ZF.modelsKP hZF) d hdω).transitive v hd.predecessor_mem
   have tb := (hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive t hb.predecessor_mem
   have nb := tb n (et n (de n (vd n hv.predecessor_mem)))
-  obtain_dep ⟨a, m, G, u, form, read⟩ := st_type_slots_l hZF hω hbω nb
+  haveₛ⟨a, m, G, u, form, read⟩ := st_type_slots_l hZF hω hbω nb
     (tb v (et v (de v hd.predecessor_mem))) (tb d (et d he.predecessor_mem))
     (tb e ht.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
   balance via []

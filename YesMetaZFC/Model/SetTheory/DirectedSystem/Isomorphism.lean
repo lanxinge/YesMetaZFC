@@ -16,7 +16,7 @@ theoremₛ di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.
       (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y g) ∧
       (∀ B D u v, Rd_entry_d B u g → Rd_entry_d D v g → (Rd_entry_d B D S ↔ relation u v)) ∧
       ∀ k, Fn0_d C Y k → (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y k) → k = g := by
-  obtain_dep ⟨g, hg, law, unique⟩ := fillₛ di_factor_l via []
+  haveₛ⟨g, hg, law, unique⟩ := di_factor_l via []
   have push x B y (hx : Rd_entry_d x B q) (hy : Rd_entry_d B y g) : Rd_entry_d x y f := by
     chaseₛ [hf, (limit.projection.bound_l hx).1] at x as ⟨z, _, hxz⟩
     exact (fn0_function_l (ZF.modelsKP hZF) hg).1.2 B z y (law x B z hx hxz) hy ▸ hxz
@@ -25,7 +25,7 @@ theoremₛ di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.
         Rd_entry_d x u f ∧ Rd_entry_d y v f := by
     obtainₛ x from (limit.range B).mp (hg.bound_l hB).1
     obtainₛ y from (limit.range D).mp (hg.bound_l hD).1
-    obtain_dep ⟨i, a, b, hai, hbi, hxa, hyb⟩ := h.common_l (limit.projection.bound_l hx).1 (limit.projection.bound_l hy).1
+    haveₛ⟨i, a, b, hai, hbi, hxa, hyb⟩ := h.common_l (limit.projection.bound_l hx).1 (limit.projection.bound_l hy).1
     chaseₛ [limit.projection, (h.bound x a hxa).2] at a as ⟨E, _, haE⟩
     chaseₛ [limit.projection, (h.bound y b hyb).2] at b as ⟨H, _, hbH⟩
     have e := (limit.kernel x a B E hx haE).mpr ⟨a, hxa, h.identity a (h.bound x a hxa).2⟩
@@ -34,11 +34,11 @@ theoremₛ di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.
       push a B u (e.symm ▸ haE) hB, push b D v (d.symm ▸ hbH) hD⟩
   refine ⟨g, ⟨by balance [fn0_function_l] , ?_⟩, law, ?_, unique⟩
   · intro B D u hB hD
-    obtain_dep ⟨x, y, i, hx, hy, hxi, hyi, hxu, hyu⟩ := future B D u u hB hD
+    haveₛ⟨x, y, i, hx, hy, hxi, hyi, hxu, hyu⟩ := future B D u u hB hD
     exact (fn0_function_l (ZF.modelsKP hZF) limit.projection).1.2 x B D hx
       (((fiber x y i u u hxi hyi hxu hyu).1.mpr rfl).symm ▸ hy)
   · intro B D u v hB hD
-    obtain_dep ⟨x, y, i, hx, hy, hxi, hyi, hxu, hyv⟩ := future B D u v hB hD
+    haveₛ⟨x, y, i, hx, hy, hxi, hyi, hxu, hyv⟩ := future B D u v hB hD
     exact (limit.relation x y B D hx hy).trans ((h.rel_at_l hxi hyi
       (h.identity x (limit.projection.bound_l hx).1) (h.identity y (limit.projection.bound_l hy).1)).trans
         (fiber x y i u v hxi hyi hxu hyv).2)
@@ -60,20 +60,20 @@ theoremₛ di_copy_l (Z : M.Models ZF) {J L A p H R q C S A' p' H' R' q' C' S' f
   obtainₛ r from cp0_exists_l k ff l'.projection
   have route {x z} := hr.entry_l ff l'.projection (x := x) (z := z)
   have comm x y U V (xy : Rd_entry_d x y H) (xu : Rd_entry_d x U r) (yv : Rd_entry_d y V r) : U = V := by
-    obtain_dep ⟨u, xf, uq⟩ := route.mp xu
+    haveₛ⟨u, xf, uq⟩ := route.mp xu
     balance [l'.commute_l, move] via [route.mp yv]
   have fiber x y i U V (xi : Rd_entry_d x i p) (yi : Rd_entry_d y i p)
       (xu : Rd_entry_d x U r) (yv : Rd_entry_d y V r) :
       (x = y ↔ U = V) ∧ (Rd_entry_d x y R ↔ Rd_entry_d U V S') := by
-    obtain_dep ⟨u, xf, uq⟩ := route.mp xu
-    obtain_dep ⟨v, yf, vq⟩ := route.mp yv
+    haveₛ⟨u, xf, uq⟩ := route.mp xu
+    haveₛ⟨v, yf, vq⟩ := route.mp yv
     have ui := idx x u i xi xf
     have vi := idx y v i yi yf
     chaseₛ as same : x = y ↔ u = v
     exact ⟨same.trans (((l'.kernel u v U V uq vq).trans (t.eq_at_l ui vi)).symm),
       (atom x y i u v xi yi xf yf).trans (((l'.relation u v U V uq vq).trans
         (t.rel_at_l ui vi (t.identity u (t.index.bound_l ui).1) (t.identity v (t.index.bound_l vi).1))).symm)⟩
-  obtain_dep ⟨g, hg, law, rel, _⟩ := fillₛ di_factor_embedding_l via [hr.1]
+  haveₛ⟨g, hg, law, rel, _⟩ := di_factor_embedding_l via [hr.1]
   exact ⟨g, hg, fun x u B U xb xu uq => law x B U xb (route.mpr ⟨u, xu, uq⟩), rel⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -97,17 +97,17 @@ theoremₛ di_limit_iso_l {A p T R q C S Y V e r} (limit : Di_limit_d A p T R q 
     Di_limit_d A p T R r Y V := by
   refine_pack ⟨hr, fun y => ⟨?_, fun ⟨a, ha⟩ => (hr.bound_l ha).2⟩, ?_, ?_, rel.2, rel.1⟩
   · intro hy
-    obtain_dep ⟨x, hx, hxy⟩ := he.2 y hy
+    haveₛ⟨x, hx, hxy⟩ := he.2 y hy
     obtain ⟨a, hax⟩ := (limit.range x).mp hx
     balance [limit.projection.bound_l]
   · intro a b u v hau hbv
-    obtain_dep ⟨_, x, hax, hxu⟩ := (rs a u).mp hau
-    obtain_dep ⟨_, y, hby, hyv⟩ := (rs b v).mp hbv
+    haveₛ⟨_, x, hax, hxu⟩ := (rs a u).mp hau
+    haveₛ⟨_, y, hby, hyv⟩ := (rs b v).mp hbv
     exact (⟨fun eq => he.1.2 x y v (eq ▸ hxu) hyv,
       fun eq => he.1.1.1.2 y u v (eq ▸ hxu) hyv⟩ : u = v ↔ x = y).trans (limit.kernel a b x y hax hby)
   · intro a b u v hau hbv
-    obtain_dep ⟨_, x, hax, hxu⟩ := (rs a u).mp hau
-    obtain_dep ⟨_, y, hby, hyv⟩ := (rs b v).mp hbv
+    haveₛ⟨_, x, hax, hxu⟩ := (rs a u).mp hau
+    haveₛ⟨_, y, hby, hyv⟩ := (rs b v).mp hbv
     balance [atom, limit.relation]
 
 end YesMetaZFC.SetTheory.Internal

@@ -34,21 +34,21 @@ theoremₛ cr_lr_measured_trees_l {ω η o κ δ ζ m β}
             (Td_measured_projection_d ω H Y T' U x ↔ M.mem x B) ∧
             (Td_measured_projection_d ω H Y S' U x ↔ ¬ M.mem x B) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨A,_,_,P,τ,χ,H,Y,F,T,S,U,ba,_,power,card,hart,pair,space,tree,tree',count,pool,high,
-    ⟨K,tc,query⟩,exactness⟩ := fillₛ cr_sharp_measured_trees_l via []
-  obtain_dep ⟨L,real⟩ := ZF.fseq_space_exists_l I Z hw ω
+  haveₛ⟨A,_,_,P,τ,χ,H,Y,F,T,S,U,ba,_,power,card,hart,pair,space,tree,tree',count,pool,high,
+    ⟨K,tc,query⟩,exactness⟩ := cr_sharp_measured_trees_l via []
+  haveₛ⟨L,real⟩ := ZF.fseq_space_exists_l I Z hw ω
   refine_pack ⟨A,K,P,τ,χ,H,Y,F,L,T,S,U,ba,tc,power,card,hart,pair,space,real,tree,tree',count,pool,high,?_⟩
   intro B sub con
-  obtain_dep ⟨f,fn,lip,read⟩ := query B sub con
-  obtain_dep ⟨g,r,ev⟩ := pf_map_exists_l Z ba real fn lip
-  obtain_dep ⟨T',tr,pull⟩ := tp_prefix_pull_l Z r real space tree
-  obtain_dep ⟨S',sr,pull'⟩ := tp_prefix_pull_l Z r real space tree'
+  haveₛ⟨f,fn,lip,read⟩ := query B sub con
+  haveₛ⟨g,r,ev⟩ := pf_map_exists_l Z ba real fn lip
+  haveₛ⟨T',tr,pull⟩ := tp_prefix_pull_l Z r real space tree
+  haveₛ⟨S',sr,pull'⟩ := tp_prefix_pull_l Z r real space tree'
   refine_pack ⟨g,T',S',r,tr,sr,pull,pull',fun x fx => ?_⟩
   have xA := (ba.2 x).mpr (fn0_function_l kp fx)
   chaseₛ [fn] at x as ⟨y,yA,xy⟩
   have fy := fn0_of_function_l kp ((ba.2 y).mp yA)
   have xy₀ := ev x y xy
-  obtain_dep ⟨pos,neg,pt,ps⟩ := exactness y fy
+  haveₛ⟨pos,neg,pt,ps⟩ := exactness y fy
   have a := pos.trans (read x y xy)
   have b := neg.trans (not_congr (read x y xy))
   exact ⟨(pull.projection_l Z r hw real space pair fx fy xy₀).trans a,

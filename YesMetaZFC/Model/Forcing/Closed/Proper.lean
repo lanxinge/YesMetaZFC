@@ -20,7 +20,7 @@ include O
 /-- 任意内部可数闭偏序具有实际 club 主条件 properness。 -/
 theoremₛ closed_proper_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) : Proper_d I ω B R z := by
   intro X hBX
-  obtain_dep ⟨C₀, hC₀, _⟩ := ZFC.cc_all_l I hZFC hω X
+  haveₛ⟨C₀, hC₀, _⟩ := ZFC.cc_all_l I hZFC hω X
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : UnarySchema 5 := {
     code := closedₛ set! (q p x z R B) ⟪⌜below_m⌝ₚ(B, R, z, q, p) ∧ q ∈ x⟫ }
@@ -28,11 +28,11 @@ theoremₛ closed_proper_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) : Pro
     simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZFC.1,
       Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨C, hC, hcl⟩ := ZFC.bw_club_l I hZFC hω hC₀ φ ρ
+  haveₛ⟨C, hC, hcl⟩ := ZFC.bw_club_l I hZFC hω hC₀ φ ρ
   refine ⟨C, hC, fun N hN p hpN hp hz => closed_mstr_l O hZFC hω hc (hC.members N hN).2 hpN hp hz ?_⟩
   intro D r hDN hrN hd hr hrz
-  obtain_dep ⟨q, hqr, hqD⟩ := hd.2 r hr hrz
-  obtain_dep ⟨s, hsN, hs⟩ := (hcl N hN).2 D r hDN hrN ⟨q, hBX q hqr.1, (hφ D r q).mpr ⟨hqr, hqD⟩⟩
+  haveₛ⟨q, hqr, hqD⟩ := hd.2 r hr hrz
+  haveₛ⟨s, hsN, hs⟩ := (hcl N hN).2 D r hDN hrN ⟨q, hBX q hqr.1, (hφ D r q).mpr ⟨hqr, hqD⟩⟩
   exact ⟨s, hsN, ((hφ D r s).mp hs).2, ((hφ D r s).mp hs).1⟩
 
 end YesMetaZFC.Model.Forcing.Internal

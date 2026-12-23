@@ -50,8 +50,8 @@ theoremₛ Fs_stationary_d.union_l (hZF) .. (hω h) : M.IsUnionOf X A := by
   constructor
   · intro hx
     obtainₛ F, hF, graph := ⟪S ↦ x⟫ using I
-    obtain_dep ⟨a, ha, closed⟩ := h.2.2.2 F hF
-    obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+    haveₛ⟨a, ha, closed⟩ := h.2.2.2 F hF
+    haveₛ⟨o, ho, hoω⟩ := hω.1.1
     have empty (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
       ⟨(Structure.IsSequenceOfLength.empty I ho).2.1,
         (Structure.IsSequenceOfLength.empty I ho).2.2, fun i hi => (ho i hi).elim⟩

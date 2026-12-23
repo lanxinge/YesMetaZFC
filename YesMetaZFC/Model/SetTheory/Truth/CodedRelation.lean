@@ -26,7 +26,7 @@ theoremₛ wc_delta_denote_l {D R B F} {n} (u : M.Domain)
   obtain ⟨e,graph⟩ := Classical.axiomOfChoice total
   have onto : Function.Surjective e := by
     intro b
-    obtain_dep ⟨a,aD,ab⟩ := iso.onto b.val b.property
+    haveₛ⟨a,aD,ab⟩ := iso.onto b.val b.property
     let a₀ : H.Domain := ⟨a,aD⟩
     exact ⟨a₀,Subtype.ext ((fn0_function_l kp iso.function).1.2 _ _ _ (graph a₀) ab)⟩
   have mem (a b : H.Domain) : H.mem a b ↔ K.mem (e a) (e b) :=

@@ -23,8 +23,8 @@ noncomputable def Ct_copy_d (p : (N).Domain) (x : E.Domain) : Prop :=
 
 theoremₛ Ct_copy_d.unique_l (ZE : E.Models ZF) {p} {x y}
     (px : Ct_copy_d zC order generic e p x) (py : Ct_copy_d zC order generic e p y) : x = y := by
-  obtain_dep ⟨θ,W,jW,A,q,C,L,U,f,rW,iW,tr,qu,is,fwd,back,px⟩ := px
-  obtain_dep ⟨η,S,jS,A',q',C',L',U',f',rS,iS,ts,qu',is',fwd',back',py⟩ := py
+  haveₛ⟨θ,W,jW,A,q,C,L,U,f,rW,iW,tr,qu,is,fwd,back,px⟩ := px
+  haveₛ⟨η,S,jS,A',q',C',L',U',f',rS,iS,ts,qu',is',fwd',back',py⟩ := py
   have cmp (α β : M.Domain) (ha : M.IsOrdinal α) (hb : M.IsOrdinal β) :
       M.MemberSubset α β ∨ M.MemberSubset β α := by
     let k := ZF.modelsKP Z
@@ -70,18 +70,18 @@ theoremₛ ct_collapse_l :
   have together (p s : (N).Domain) :
       ∃ x y, Ct_copy_d zC order generic i p x ∧ Ct_copy_d zC order generic i s y ∧
         (p = s ↔ x = y) ∧ ((N).mem p s ↔ (FExt).mem x y) := by
-    obtain_dep ⟨θ,W,jW,above,reg,rW,image,hp,hs⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic p s
-    obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
+    haveₛ⟨θ,W,jW,above,reg,rW,image,hp,hs⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic p s
+    haveₛ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := ct_rank_collapse_l via []
     haveₛ tr := ct_image_transitive_l via [v_transitive_l I rW]
     have full r hr := (fw r hr).imp fun _ hy => hy.2
-    obtain_dep ⟨x,_,px⟩ := fw p hp
-    obtain_dep ⟨y,_,sy⟩ := fw s hs
+    haveₛ⟨x,_,px⟩ := fw p hp
+    haveₛ⟨y,_,sy⟩ := fw s hs
     exact_pack ⟨x,y,⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,full,bk,px⟩,
       ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,full,bk,sy⟩,
       by balance [px.equality_l] ,by balance [px.member_l]⟩
   have compare p s x y (px : Ct_copy_d zC order generic i p x) (sy : Ct_copy_d zC order generic i s y) :
       (p = s ↔ x = y) ∧ ((N).mem p s ↔ (FExt).mem x y) := by
-    obtain_dep ⟨v,w,pv,sw,h⟩ := together p s
+    haveₛ⟨v,w,pv,sw,h⟩ := together p s
     haveₛ ex := px.unique_l .. ZE pv
     haveₛ ey := sy.unique_l .. ZE sw
     exact ex ▸ ey ▸ h
@@ -89,9 +89,9 @@ theoremₛ ct_collapse_l :
   intro p x px y
   refine ⟨?_,fun ⟨s,sp,sy⟩ => (compare s p y x sy px).2.mp sp⟩
   intro yx
-  obtain_dep ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fw,bk,a,pa,ax⟩ := px
-  obtain_dep ⟨b,hb,by'⟩ := is.onto y (is.transitive x (is.function.bound_l ax).2 y yx)
-  obtain_dep ⟨s,_,sb⟩ := bk b hb
+  haveₛ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fw,bk,a,pa,ax⟩ := px
+  haveₛ⟨b,hb,by'⟩ := is.onto y (is.transitive x (is.function.bound_l ax).2 y yx)
+  haveₛ⟨s,_,sb⟩ := bk b hb
   have sp := (fillₛ sb.member_l .. qu pa).mpr
     ((is.member b hb a (is.function.bound_l ax).1 y (is.function.bound_l by').2 x
       (is.function.bound_l ax).2 by' ax).mpr yx)
@@ -123,38 +123,38 @@ theoremₛ ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
     ∃ H, Fn0_d (e T) U H ∧ ∀ x y, Rd_entry_d (e x) y H → ∃ p,
       Ft_image_d Z order generic x p ∧ Fe_collapse_d Z order generic e W q f p y := by
   let ψ := set! (z y A B) ⟪⌜fn0_m⌝ₚ(A, B, z) ∧ ∀ x ∈ A, ⌜rd_entry0_m⌝ₚ(x, y, z)⟫
-  obtain_dep ⟨B,bW,dB,tB⟩ := v_joint_bound_l I rW dW tW
+  haveₛ⟨B,bW,dB,tB⟩ := v_joint_bound_l I rW dW tW
   obtainₛ K, kFn, kLaw := ⟪x ∈ T ↦ g ∈ W | Fn0_d(D, W, g) ∧ ∀ p ∈ D, Rd_entry_d(p, x, g)⟫ using I
   case total =>
     intro x hx
-    obtain_dep ⟨g,gf,read⟩ := ZF.exists_constantFunction Z I (source := D) (v_transitive_l I rW T tW x hx)
+    haveₛ⟨g,gf,read⟩ := ZF.exists_constantFunction Z I (source := D) (v_transitive_l I rW T tW x hx)
     exact ⟨g,⟨by balance [fn0_of_function_l] ,fun p hp => (read p x).mpr ⟨hp,rfl⟩⟩⟩
   case unique =>
     chaseₛ
   case bound =>
     intro x g hx hg
-    obtain_dep ⟨fn,read⟩ := hg
+    haveₛ⟨fn,read⟩ := hg
     refine v_relation_mem_l I rW lim bW (fun p hp => ?_)
-    obtain_dep ⟨a,ha,b,hb,code⟩ := fn.1 p hp
+    haveₛ⟨a,ha,b,hb,code⟩ := fn.1 p hp
     have ab : Rd_entry_d a b g := ⟨p,code,hp⟩
     chaseₛ
   have rep x g (xg : M.PairMember I x g K) :
       ∃ r : Ft_rep_m I G, r.graph = g ∧ Fe_bounded_d Z W r ∧ Ft_const_d I x r := by
-    obtain_dep ⟨fn,read⟩ := ((kLaw x g).mp xg).2
+    haveₛ⟨fn,read⟩ := ((kLaw x g).mp xg).2
     have gf := fn0_function_l (ZF.modelsKP Z) fn
     let r : Ft_rep_m I G := ⟨D,X,un,g,gf.1,gf.2.1,gD⟩
     exact ⟨r,rfl,⟨kFn.output_mem_of_pairMember xg,fn⟩,read⟩
   have kE := (fe_fn_image_l Z.1 ZE.1 e ei ef T W K).mp (fn0_of_function_l (ZF.modelsKP Z) kFn)
   have kA : Fn0_d (e T) A (e K) := kE.retarget_l (fun {a b} ab => by
-    obtain_dep ⟨x,g,xg,rfl,rfl⟩ := (image_entries_l e ef kFn.1.1 a b).mp ab
-    obtain_dep ⟨r,rg,rb,_⟩ := rep x g xg
+    haveₛ⟨x,g,xg,rfl,rfl⟩ := (image_entries_l e ef kFn.1.1 a b).mp ab
+    haveₛ⟨r,rg,rb,_⟩ := rep x g xg
     exact (qu.representatives _).mpr ⟨r,rb,congrArg e rg⟩)
-  obtain_dep ⟨J,j⟩ := cp0_exists_l (ZF.modelsKP ZE) kA qu.function
-  obtain_dep ⟨H,h⟩ := cp0_exists_l (ZF.modelsKP ZE) j.1 is.function
+  haveₛ⟨J,j⟩ := cp0_exists_l (ZF.modelsKP ZE) kA qu.function
+  haveₛ⟨H,h⟩ := cp0_exists_l (ZF.modelsKP ZE) j.1 is.function
   refine ⟨H,h.1,fun x y xy => ?_⟩
   have hx := (image_member_l e ei ef).mp (h.1.bound_l xy).1
   chaseₛ [kFn] at x as ⟨g,_,xg⟩
-  obtain_dep ⟨r,rfl,rb,ir⟩ := rep x g xg
+  haveₛ⟨r,rfl,rb,ir⟩ := rep x g xg
   have xgE := (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZE.1 x r.graph K).mp xg
   chaseₛ [qu.function, ((qu.representatives _).mpr ⟨r,rb,rfl⟩)] at (e r.graph) as ⟨b,_,gb⟩
   exact ⟨_,⟨r,ir,rfl⟩,b,⟨r,rb,rfl,gb⟩,(h.value_l j.1 is.function ((j.value_l kA qu.function xgE).mpr gb)).mp xy⟩

@@ -50,21 +50,21 @@ theoremₛ cl_hc_core_l {W R} (ne : ∃ x, M.mem x W)
       fun ⟨hx,h⟩ => (hH x).mpr ⟨hx,(transfer hx).mpr h⟩⟩
   have sub : M.MemberSubset H W := fun x hx => ((read x).mp hx).1
   have down : Cl_initial_d H W R := ⟨sub,fun x xH y yW yx => by
-    obtain_dep ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
+    haveₛ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
     exact (read y).mpr ⟨yW,A,tr ⟨x,xW⟩ xa ⟨y,yW⟩ yx,tr,f,hf⟩⟩
   have wf := cl_initial_wf_l K (D := H) (T := R) fun x xH => by
-    obtain_dep ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
-    obtain_dep ⟨D,V,e,rd,initial,iso⟩ := small A tr ⟨f,hf⟩
+    haveₛ⟨xW,A,xa,tr,f,hf⟩ := (read x).mp xH
+    haveₛ⟨D,V,e,rd,initial,iso⟩ := small A tr ⟨f,hf⟩
     refine ⟨D,(rd x).mpr ⟨xW,xa⟩,⟨fun y yD => ?_,fun z zD y yH yz =>
       initial.2 z zD y (sub y yH) yz⟩,iso.well_founded_l K⟩
-    obtain_dep ⟨yW,ya⟩ := (rd y).mp yD
+    haveₛ⟨yW,ya⟩ := (rd y).mp yD
     exact (read y).mpr ⟨yW,A,ya,tr,f,hf⟩
   have ex : Wc_ext_d H R := by
     intro x xH y yH eq
     exact congrArg Subtype.val (ext.eq_of_same_members (⟨x,sub x xH⟩ : S.Domain) ⟨y,sub y yH⟩ fun s =>
       ⟨fun sx => (eq s.val (down.2 x xH s.val s.property sx)).mp sx,
        fun sy => (eq s.val (down.2 y yH s.val s.property sy)).mpr sy⟩)
-  obtain_dep ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) wf ex
+  haveₛ⟨Y,e,iso⟩ := wc_iso_exists_l K (ZF.separates_l Z) wf ex
   refine_pack ⟨H,Y,e,read,down,iso,fun A V f initial nested old a x ax => ?_⟩
   chaseₛ [iso.function, (nested a (old.function.bound_l ax).1)] at a as ⟨y,_,ay⟩
   have xy := cl_initial_rank_l K (ZF.separates_l Z) nested
@@ -97,7 +97,7 @@ theoremₛ cl_initial_collapse_delta_l {H W R Y e} (ne)
       exact ⟨t,zx,(fn0_function_l K iso.function).1.2 z (f t) y (fx t) zy⟩
     · rintro ⟨z,zx,eq⟩
       exact ⟨z.val,z.property,zx,eq ▸ fx z⟩
-  obtain_dep ⟨z,zh⟩ := nh
+  haveₛ⟨z,zh⟩ := nh
   let a (i : Fin n) : L.Domain := ⟨(ρ.bound i).val,(iso.function.bound_l (image i)).1⟩
   let ξ : Env L n := ⟨a,fun _ => ⟨z,zh⟩⟩
   refine (Formula.closed_env_l φ cl (ρ := ρ) (η := image_env_l into ξ)

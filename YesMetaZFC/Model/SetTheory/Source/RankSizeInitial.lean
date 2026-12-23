@@ -12,6 +12,7 @@ import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
 import YesMetaZFC.SetTheory.InaccessibleEnumeration
 import YesMetaZFC.SetTheory.Card.SmallEnumeration
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对秩层的实际初始实例与初等传输
 
@@ -61,7 +62,7 @@ theoremₛ sc_v_hierarchy_l (hZF : M.Models ZF) {δ X} (hδ : M.IsLimitOrdinal �
   let I := kp_pair_l (ZF.modelsKP hZF)
   haveₛ hαδ := ZF.v_ordinal_height_l via []
   obtainₛ V from ZF.v_exists_l I hZF ho
-  obtain_dep ⟨B, F, hB, hF, cert, _⟩ := fillₛ vr_source_l via []
+  haveₛ⟨B, F, hB, hF, cert, _⟩ := vr_source_l via []
   exact_pack ⟨V, by balance [ZF.v_mem_l] , B, F, hB, hF, fun t _ => cert t⟩
 
 theoremₛ sc_hierarchy_iff_l (hZF) {ω c d X R Y S j}
@@ -135,8 +136,8 @@ theoremₛ sc_regular_bound_l (hZF : M.Models ZF) {ω δ}
   intro f _ hf
   have fn := fn0_function_l (ZF.modelsKP hZF) hf
   obtainₛ A, ha := ⟪ranₛ(f)⟫
-  obtain_dep ⟨β, hβ, bound⟩ := (hr.range_bounded_of_domain_mem hZF I hωδ fn ha).exists_bound
-  obtain_dep ⟨γ, hγ, hβγ⟩ := hr.isLimitOrdinal.2.2 β hβ
+  haveₛ⟨β, hβ, bound⟩ := (hr.range_bounded_of_domain_mem hZF I hωδ fn ha).exists_bound
+  haveₛ⟨γ, hγ, hβγ⟩ := hr.isLimitOrdinal.2.2 β hβ
   exact ⟨γ, hγ, fun i y hy => (bound y ((ha y).mpr ⟨i, hy⟩)).elim
     (fun eq => eq.symm ▸ hβγ) ((hr.isCardinal.1.mem hγ).transitive β hβγ y)⟩
 
@@ -203,7 +204,7 @@ theoremₛ sc_power_subset_l (hZF) {ω c X R A B P} (hω hX hm)
     (hB : M.mem B X) (hP : M.mem P X) (power) (sub : M.MemberSubset B A) :
     ∃ Q, M.mem Q X ∧ Source_d X B Q := by
   let φ : UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫ }
-  obtain_dep ⟨Q, hQ, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
+  haveₛ⟨Q, hQ, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact .atom ..) envₛ[B] (fun _ => hB) hP
   refine ⟨Q, hQ, fun C => (spec C).trans ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..).trans ?_)⟩
@@ -213,11 +214,11 @@ theoremₛ sc_power_subset_l (hZF) {ω c X R A B P} (hω hX hm)
 /-- 相对幂集只收集源已有的函数；不增添外部代表元。 -/
 theoremₛ sc_function_space_l (hZF) {ω c X R D A} (hω hX hm theory) (power : Sc_power_d X)
     (hD : M.mem D X) (hA : M.mem A X) : ∃ G, M.mem G X ∧ ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D A f := by
-  obtain_dep ⟨P, hP, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product D A hD hA
-  obtain_dep ⟨B, hB, subsets⟩ := power P hP
+  haveₛ⟨P, hP, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product D A hD hA
+  haveₛ⟨B, hB, subsets⟩ := power P hP
   let ρ := envₛ[A, D]
   let φ : UnarySchema 2 := { code := closedₛ set! (F B A) ⟪⌜fn0_m⌝ₚ(A, B, F)⟫ }
-  obtain_dep ⟨G, hG, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
+  haveₛ⟨G, hG, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact fn0_delta_l ..)
     ρ (by rowₛ) hB
@@ -238,17 +239,17 @@ theoremₛ sc_power_sat_l .. (hX)
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, sub]
   constructor
   · intro h A hA
-    obtain_dep ⟨P, hp⟩ := h ⟨A, hA⟩
+    haveₛ⟨P, hp⟩ := h ⟨A, hA⟩
     exact ⟨P.val, P.property, fun B => ⟨fun hB => ⟨hX P.val P.property B hB,
       (hp ⟨B, hX P.val P.property B hB⟩).mp hB⟩, fun ⟨hB, ba⟩ => (hp ⟨B, hB⟩).mpr ba⟩⟩
   · intro h A
-    obtain_dep ⟨P, hp, spec⟩ := h A.val A.property
+    haveₛ⟨P, hp, spec⟩ := h A.val A.property
     exact ⟨⟨P, hp⟩, fun B => (spec B.val).trans (and_iff_right B.property)⟩
 
 theoremₛ sc_v_power_l (hKP : M.Models KP) {δ V} (hδ : M.IsLimitOrdinal δ)
     (hV : V_d (kp_pair_l hKP) δ V) : Sc_power_d V := by
   intro A hA
-  obtain_dep ⟨P, hp⟩ := v_power_exists_l _ hKP hV hA
+  haveₛ⟨P, hp⟩ := v_power_exists_l _ hKP hV hA
   exact ⟨P, v_power_mem_l _ hV hδ hA hp, fun B => (hp B).trans
     ⟨fun sub => ⟨v_subset_mem_l _ hV hA sub, sub⟩, And.right⟩⟩
 
@@ -269,7 +270,7 @@ theoremₛ sc_power_iff_l (hZF) {ω c d X R Y S j}
 theoremₛ Sc_power_d.rank_l {Z α V} (h : Sc_power_d Z)
     (hZ : M.TransitiveSet Z) (hV : M.mem V Z) (rank : Vr_d Z α V) (hα : M.IsLimitOrdinal α) : Sc_power_d V := by
   intro A hA
-  obtain_dep ⟨P, hP, spec⟩ := h A (hZ V hV A hA)
+  haveₛ⟨P, hP, spec⟩ := h A (hZ V hV A hA)
   have hPV := rank.subsets_mem_l hZ hV hα hA hP (fun B hB => ((spec B).mp hB).2)
   exact ⟨P, hPV, fun B => ⟨fun hB => ⟨by balance [rank.transitive_l] , ((spec B).mp hB).2⟩,
     fun ⟨hB, sub⟩ => (spec B).mpr ⟨hZ V hV B hB, sub⟩⟩⟩
@@ -308,7 +309,7 @@ theoremₛ sc_inaccessible_sat_l (hE : Extensional M) {X} (hX : M.TransitiveSet 
 /-- 内部正则性的实际共尾见证保证该序数在背景中也是极限序数。 -/
 theoremₛ Sc_inaccessible_d.limit_l (hKP : M.Models KP) {ω X κ} (hX hp)
     (h : Sc_inaccessible_d ω X κ) : M.IsLimitOrdinal κ := by
-  obtain_dep ⟨hω, hκ, h⟩ := h
+  haveₛ⟨hω, hκ, h⟩ := h
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hω⟩⟩
   let J := rt_pair_l hX nx hKP.1 hp
   simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -321,7 +322,7 @@ theoremₛ Sc_inaccessible_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ'}
     (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R) (hn : Smem_d (kp_pair_l (ZF.modelsKP hZF)) d Y S)
     (hj : Smap_d (kp_pair_l (ZF.modelsKP hZF)) ω c d X Y j) (hκ : Rd_entry_d κ κ' j)
     (h) : Sc_inaccessible_d ω Y κ' := by
-  obtain_dep ⟨hωX, hκX, h⟩ := h
+  haveₛ⟨hωX, hκX, h⟩ := h
   haveₛ hωj := hj.omega_l via []
   have hωY := hj.1.1.output_mem_of_pairMember hωj
   have hκY := hj.1.1.output_mem_of_pairMember hκ
@@ -344,12 +345,12 @@ theoremₛ sc_rank_graph_l (hZF) {δ X κ K A B f}
   have pair := sc_v_pair_l (ZF.modelsKP hZF) limit hK
   apply v_subset_mem_l I hX hKX
   intro p hp
-  obtain_dep ⟨a, b, code⟩ := hf.1.1 p hp
+  haveₛ⟨a, b, code⟩ := hf.1.1 p hp
   have ha := hA a (hf.input_mem_of_pairMember ⟨p, code, hp⟩)
   have hb := hB b (hf.output_mem_of_pairMember ⟨p, code, hp⟩)
-  obtain_dep ⟨s, hs, ps⟩ := pair a a ha ha
-  obtain_dep ⟨t, ht, pt⟩ := pair a b ha hb
-  obtain_dep ⟨q, hq, pq⟩ := pair s t hs ht
+  haveₛ⟨s, hs, ps⟩ := pair a a ha ha
+  haveₛ⟨t, ht, pt⟩ := pair a b ha hb
+  haveₛ⟨q, hq, pq⟩ := pair s t hs ht
   have cp : KPair_d M q a b := ⟨s, t, fun z => (ps z).trans ⟨fun h => h.elim id id, Or.inl⟩, pt, pq⟩
   exact kpair_unique_l M hZF.1 cp code ▸ hq
 /-- 任意包含 κ 的秩层都正确读取其不可达性；无需层高为极限。
@@ -383,9 +384,9 @@ theoremₛ sc_v_inaccessible_l (hZF) {δ X ω κ}
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
     Term.eval_bound_one_push]
   refine ⟨above, ⟨cardinal, ?_, ?_⟩, cardinal, ?_⟩
-  · obtain_dep ⟨f, cf⟩ := hr.2.1
+  · haveₛ⟨f, cf⟩ := hr.2.1
     have hf := graph (ZF.v_ordinal_subset_l I hZF hK) (ZF.v_ordinal_subset_l I hZF hK) cf.isSetFunctionFromTo
-    obtain_dep ⟨R, range, _⟩ := cf.2.2.1.2.2
+    haveₛ⟨R, range, _⟩ := cf.2.2.1.2.2
     exact ⟨⟨f, hf⟩, cf, R, v_subset_mem_l I hX hκ (cf.range_isCofinalSubset hZF.1 range).2.1, range⟩
   · rintro μ ⟨f, hf, _⟩
     exact (hr.2.2 μ.val ⟨f.val, hf⟩).imp Subtype.ext id
@@ -396,7 +397,7 @@ theoremₛ sc_v_inaccessible_l (hZF) {δ X ω κ}
       · exact (power ⟨B, ht P.val P.property B hb⟩).mp hb ⟨x, by balance [ht, P.val, P.property]⟩ hx
       · exact (power ⟨B, v_subset_mem_l I hX a.property sub⟩).mpr (fun x hx => sub x.val hx)
     have hPK := v_power_mem_l I hK hr.isLimitOrdinal (ZF.v_ordinal_mem_l I hZF hK ha) pow
-    obtain_dep ⟨⟨f, hf⟩, not_bij⟩ := hs.2 a.val ha P.val pow
+    haveₛ⟨⟨f, hf⟩, not_bij⟩ := hs.2 a.val ha P.val pow
     exact ⟨⟨⟨f, graph (kt P.val hPK) (ZF.v_ordinal_subset_l I hZF hK) hf.1⟩, hf⟩,
       fun ⟨g, hg⟩ => not_bij ⟨g.val, hg⟩⟩
 
@@ -416,7 +417,7 @@ theoremₛ Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ}
     (hX : M.TransitiveSet X) (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)
     (hV : M.mem V X) (rank : Vr_d X α V) (hα : M.IsLimitOrdinal α) (hκ : M.mem κ V)
     (h : Sc_inaccessible_d ω X κ) : Sc_inaccessible_d ω V κ := by
-  obtain_dep ⟨hωX, hκX, h⟩ := h
+  haveₛ⟨hωX, hκX, h⟩ := h
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hωX⟩⟩
   let N := rt_model_l X nx
   let J := rt_pair_l hX nx hZF.1 hp
@@ -424,14 +425,14 @@ theoremₛ Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ}
     Formula.satisfies_isRegularCardinal_iff J (rt_model_ext_l hZF.1 hX nx),
     Formula.satisfies_isStrongLimitCardinal_iff J (rt_model_ext_l hZF.1 hX nx)] at h
   change M.mem ω κ ∧ N.IsRegularCardinal J ⟨κ, hκX⟩ ∧ N.IsStrongLimitCardinal J ⟨κ, hκX⟩ at h
-  obtain_dep ⟨above, hr, hs⟩ := h
+  haveₛ⟨above, hr, hs⟩ := h
   have ht := rank.transitive_l hX hV
   have hωV := ht κ hκ ω above
   let nv : Nonempty {x // M.mem x V} := ⟨⟨ω, hωV⟩⟩
   let Q := rt_model_l V nv
   have pq : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b := by
     intro a b ha hb
-    obtain_dep ⟨p, hpx, pair⟩ := hp a b (hX V hV a ha) (hX V hV b hb)
+    haveₛ⟨p, hpx, pair⟩ := hp a b (hX V hV a ha) (hX V hV b hb)
     exact ⟨p, by balance [rank.pair_mem_l] , pair⟩
   let K := rt_pair_l ht nv hZF.1 pq
   let l (x : Q.Domain) : N.Domain := ⟨x.val, hX V hV x.val x.property⟩
@@ -444,20 +445,20 @@ theoremₛ Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ}
   change M.mem ω κ ∧ Q.IsRegularCardinal K k ∧ Q.IsStrongLimitCardinal K k
   refine ⟨above, ⟨cardinal, ?_, ?_⟩, cardinal, ?_⟩
   -- 保留原共尾图及其实际值域；较短共尾序列反向读入原源，违反原正则性。
-  · obtain_dep ⟨f, cofinal⟩ := hr.2.1
+  · haveₛ⟨f, cofinal⟩ := hr.2.1
     haveₛ cf := rt_cofinal_up_l .. (KP.exists_pair (ZF.modelsKP hZF)) hp (ZF.modelsKP hZF) f (l k) (l k) cofinal
     have ff := cf.isSetFunctionFromTo
     have hf := rank.relation_mem_l hX hV hα hκ hκ f.property (fun p hpf => by
-      obtain_dep ⟨a, b, pair⟩ := ff.1.1 p hpf
+      haveₛ⟨a, b, pair⟩ := ff.1.1 p hpf
       exact ⟨a, ff.input_mem_of_pairMember ⟨p, pair, hpf⟩, b, ff.output_mem_of_pairMember ⟨p, pair, hpf⟩, pair⟩)
-    obtain_dep ⟨R, range, _⟩ := cofinal.2.2.1.2.2
+    haveₛ⟨R, range, _⟩ := cofinal.2.2.1.2.2
     have range := (rt_range_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp R f).mp range
     have hR := rank.subset_mem_l hX hV hκ R.property (cf.range_isCofinalSubset hZF.1 range).2.1
     exact ⟨⟨f.val, hf⟩, rt_cofinal_down_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq
       ⟨f.val, hf⟩ k k ⟨R.val, hR⟩ range cf⟩
   · rintro μ ⟨f, cofinal⟩
     haveₛ cf := rt_cofinal_up_l via [KP.exists_pair (ZF.modelsKP hZF), ZF.modelsKP hZF, cofinal]
-    obtain_dep ⟨R, range, _⟩ := cofinal.2.2.1.2.2
+    haveₛ⟨R, range, _⟩ := cofinal.2.2.1.2.2
     have range := (rt_range_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq R f).mp range
     rcases hr.2.2 (l μ) ⟨l f, rt_cofinal_down_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp
       (l f) (l μ) (l k) (l R) range cf⟩ with eq | lt
@@ -473,10 +474,10 @@ theoremₛ Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ}
       · have sub' : M.MemberSubset B.val a.val := fun z hz => sub ⟨z, hX B.val B.property z hz⟩ hz
         haveₛ hB := rank.subset_mem_l via [a.property, B.property]
         exact (power ⟨B.val, hB⟩).mpr (fun z hz => sub (l z) hz)
-    obtain_dep ⟨⟨f, ff⟩, not_bij⟩ := hs.2 (l a) ha (l P) pow
+    haveₛ⟨⟨f, ff⟩, not_bij⟩ := hs.2 (l a) ha (l P) pow
     have ff := (rt_injection_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp f (l P) (l k)).mp ff
     have hf := rank.relation_mem_l hX hV hα P.property hκ f.property (fun p hpf => by
-      obtain_dep ⟨a, b, pair⟩ := ff.1.1.1 p hpf
+      haveₛ⟨a, b, pair⟩ := ff.1.1.1 p hpf
       exact ⟨a, ff.1.input_mem_of_pairMember ⟨p, pair, hpf⟩, b, ff.1.output_mem_of_pairMember ⟨p, pair, hpf⟩, pair⟩)
     refine ⟨⟨⟨f.val, hf⟩, (rt_injection_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq ⟨f.val, hf⟩ P k).mpr ff⟩, ?_⟩
     rintro ⟨g, gg⟩
@@ -487,7 +488,7 @@ theoremₛ Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ}
 theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
     (hX hp hV rank hα)
     (h : Sc_inaccessible_d ω V κ) : Sc_inaccessible_d ω X κ := by
-  obtain_dep ⟨hω, hκ, h⟩ := h
+  haveₛ⟨hω, hκ, h⟩ := h
   have ht := rank.transitive_l hX hV
   have hωX := hX V hV ω hω
   have hκX := hX V hV κ hκ
@@ -497,7 +498,7 @@ theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
   let Q := rt_model_l V nv
   have pq : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b := by
     intro a b ha hb
-    obtain_dep ⟨p, hpx, pair⟩ := hp a b (hX V hV a ha) (hX V hV b hb)
+    haveₛ⟨p, hpx, pair⟩ := hp a b (hX V hV a ha) (hX V hV b hb)
     exact ⟨p, by balance [rank.pair_mem_l] , pair⟩
   let I := rt_pair_l hX nx hZF.1 hp
   let J := rt_pair_l ht nv hZF.1 pq
@@ -507,7 +508,7 @@ theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
     Formula.satisfies_isRegularCardinal_iff J (rt_model_ext_l hZF.1 ht nv),
     Formula.satisfies_isStrongLimitCardinal_iff J (rt_model_ext_l hZF.1 ht nv)] at h
   change M.mem ω κ ∧ Q.IsRegularCardinal J k ∧ Q.IsStrongLimitCardinal J k at h
-  obtain_dep ⟨above, hr, hs⟩ := h
+  haveₛ⟨above, hr, hs⟩ := h
   have ho := (rt_ordinal_iff_l ht nv (ZF.modelsKP hZF) k).mp hr.1.1
   have cardinal : N.IsCardinal I (l k) := by
     refine ⟨by balance [rt_ordinal_l] , ?_⟩
@@ -523,8 +524,8 @@ theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
     Formula.satisfies_isStrongLimitCardinal_iff I (rt_model_ext_l hZF.1 hX nx)]
   change M.mem ω κ ∧ N.IsRegularCardinal I (l k) ∧ N.IsStrongLimitCardinal I (l k)
   refine ⟨above, ⟨cardinal, ?_, ?_⟩, cardinal, ?_⟩
-  · obtain_dep ⟨f, cf⟩ := hr.2.1
-    obtain_dep ⟨R, range, _⟩ := cf.2.2.1.2.2
+  · haveₛ⟨f, cf⟩ := hr.2.1
+    haveₛ⟨R, range, _⟩ := cf.2.2.1.2.2
     exact ⟨l f, rt_cofinal_down_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp (l f) (l k) (l k) (l R)
       ((rt_range_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq R f).mp range)
       (rt_cofinal_up_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq (ZF.modelsKP hZF) f k k cf)⟩
@@ -537,7 +538,7 @@ theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
     · have hμV := ht κ hκ μ.val gt
       have hf := rank.relation_mem_l hX hV hα hμV hκ f.property
         (fn0_of_function_l (ZF.modelsKP hZF) cf'.isSetFunctionFromTo).1
-      obtain_dep ⟨R, range, _⟩ := cf.2.2.1.2.2
+      haveₛ⟨R, range, _⟩ := cf.2.2.1.2.2
       have range := (rt_range_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp R f).mp range
       have hR := rank.subset_mem_l hX hV hκ R.property (cf'.range_isCofinalSubset hZF.1 range).2.1
       exact (hr.2.2 ⟨μ.val, hμV⟩ ⟨⟨f.val, hf⟩, rt_cofinal_down_l ht nv hZF.1
@@ -551,7 +552,7 @@ theoremₛ Sc_inaccessible_d.of_rank_l (hZF) {ω X α V κ}
     have pow : Q.IsPowerSetOf ⟨P.val, hPV⟩ ⟨a.val, haV⟩ := fun B =>
       ⟨fun hb z hz => (power (l B)).mp hb (l z) hz,
         fun sub => (power (l B)).mpr (fun z hz => sub ⟨z.val, ht B.val B.property z.val hz⟩ hz)⟩
-    obtain_dep ⟨⟨f, inj⟩, not_bij⟩ := hs.2 ⟨a.val, haV⟩ ha ⟨P.val, hPV⟩ pow
+    haveₛ⟨⟨f, inj⟩, not_bij⟩ := hs.2 ⟨a.val, haV⟩ ha ⟨P.val, hPV⟩ pow
     refine ⟨⟨l f, (rt_injection_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp (l f) P (l k)).mpr
       ((rt_injection_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pq f ⟨P.val, hPV⟩ k).mp inj)⟩, ?_⟩
     rintro ⟨g, bg⟩
@@ -575,7 +576,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ sc_v_inaccessible_read_l {η Y ω κ} (hY : V_d I η Y)
     (h : Sc_inaccessible_d ω Y κ) :
     M.mem ω κ ∧ M.IsRegularCardinal I κ ∧ M.IsStrongLimitCardinal I κ := by
-  obtain_dep ⟨hw, hk, h⟩ := h
+  haveₛ⟨hw, hk, h⟩ := h
   have ht := v_transitive_l I hY
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, hw⟩⟩
   let N := rt_model_l Y ny
@@ -591,7 +592,7 @@ theoremₛ sc_v_inaccessible_read_l {η Y ω κ} (hY : V_d I η Y)
     rt_bijection_formula_l ht ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF)),
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
     Term.eval_bound_one_push] at h
-  obtain_dep ⟨above, ⟨card, ⟨f, cf, _⟩, least⟩, _, small⟩ := h
+  haveₛ⟨above, ⟨card, ⟨f, cf, _⟩, least⟩, _, small⟩ := h
   obtainₛ K from ZF.v_exists_l I hZF cf.1.1
   have ks := ZF.v_ordinal_subset_l I hZF hK
   have graph {A B g} := @sc_rank_graph_l M hZF η Y κ K A B g hY hk cf.1 hK
@@ -610,7 +611,7 @@ theoremₛ sc_v_inaccessible_read_l {η Y ω κ} (hY : V_d I η Y)
     · exact Or.inr lt
     · have hm := ht κ hk μ gt
       have hgy := graph (fun x hx => ks x (cf.1.1.transitive μ gt x hx)) ks hg.isSetFunctionFromTo
-      obtain_dep ⟨R, range, _⟩ := hg.2.2.1.2.2
+      haveₛ⟨R, range, _⟩ := hg.2.2.1.2.2
       have hr := v_subset_mem_l I hY hk (hg.range_isCofinalSubset hZF.1 range).2.1
       exact (least ⟨μ, hm⟩ ⟨⟨g, hgy⟩, hg, R, hr, range⟩).imp (congrArg Subtype.val) id
   · intro a ha P power
@@ -620,7 +621,7 @@ theoremₛ sc_v_inaccessible_read_l {η Y ω κ} (hY : V_d I η Y)
       (ZF.v_mem_l I hZF hK hY (ZF.v_ordinal_height_l hZF hY cf.1.1 hk)) P hpk
     have pow : N.IsPowerSetOf ⟨P, hp⟩ ⟨a, hay⟩ := fun B => (power B.val).trans
       ⟨fun sub x hx => sub x.val hx, fun sub x hx => sub ⟨x, ht B.val B.property x hx⟩ hx⟩
-    obtain_dep ⟨⟨g, hg⟩, not_bij⟩ := small ⟨a, hay⟩ ha ⟨P, hp⟩ pow
+    haveₛ⟨⟨g, hg⟩, not_bij⟩ := small ⟨a, hay⟩ ha ⟨P, hp⟩ pow
     refine ⟨⟨g.val, hg⟩, fun ⟨b, hb⟩ => ?_⟩
     exact not_bij ⟨⟨b, graph (v_transitive_l I hK P hpk) ks hb.1.1⟩, hb⟩
 
@@ -642,7 +643,7 @@ theoremₛ sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ}
       M.IsRegularCardinal (kp_pair_l hKP) κ ∧
       M.IsStrongLimitCardinal (kp_pair_l hKP) κ := by
   let I := kp_pair_l hKP
-  obtain_dep ⟨hω, hκ, h⟩ := h
+  haveₛ⟨hω, hκ, h⟩ := h
   have ht := v_transitive_l I hX
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hω⟩⟩
   let N := rt_model_l X nx
@@ -653,9 +654,9 @@ theoremₛ sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ}
     Formula.satisfies_isRegularCardinal_iff J (rt_model_ext_l hKP.1 ht nx),
     Formula.satisfies_isStrongLimitCardinal_iff J (rt_model_ext_l hKP.1 ht nx)] at h
   change M.mem ω κ ∧ N.IsRegularCardinal J k ∧ N.IsStrongLimitCardinal J k at h
-  obtain_dep ⟨above, hr, hs⟩ := h
+  haveₛ⟨above, hr, hs⟩ := h
   have owned {A B f} (ha : M.mem A X) (hb : M.mem B X) (fn : Fn0_d A B f) : M.mem f X := by
-    obtain_dep ⟨U, hu, au, bu⟩ := v_joint_bound_l I hX ha hb
+    haveₛ⟨U, hu, au, bu⟩ := v_joint_bound_l I hX ha hb
     exact v_relation_mem_l I hX hδ hu (fun p hp => (fn.1 p hp).elim fun a ha =>
       ha.2.elim fun b hb => ⟨a, au a ha.1, b, bu b hb.1, hb.2⟩)
   have ho := (rt_ordinal_iff_l ht nx hKP k).mp hr.1.1
@@ -667,7 +668,7 @@ theoremₛ sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ}
     exact hr.1.2 ⟨μ, hμX⟩ hμ ⟨⟨f, hf⟩,
       (rt_bijection_l ht nx hKP.1 (KP.exists_pair hKP) hp ⟨f, hf⟩ ⟨μ, hμX⟩ k).mpr bij⟩
   refine ⟨above, ⟨cardinal, ?_, ?_⟩, cardinal, ?_⟩
-  · obtain_dep ⟨f, cf⟩ := hr.2.1
+  · haveₛ⟨f, cf⟩ := hr.2.1
     exact ⟨f.val, rt_cofinal_up_l ht nx hKP.1 (KP.exists_pair hKP) hp hKP f k k cf⟩
   · rintro μ ⟨f, cf⟩
     rcases ho.trichotomy hKP.1 cf.2.1.1.1.1 (KP.difference_exists_d hKP)
@@ -676,7 +677,7 @@ theoremₛ sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ}
     · exact Or.inr lt
     · have hμX := ht κ hκ μ gt
       have hf := owned hμX hκ (fn0_of_function_l hKP cf.isSetFunctionFromTo)
-      obtain_dep ⟨R, range, _⟩ := cf.2.2.1.2.2
+      haveₛ⟨R, range, _⟩ := cf.2.2.1.2.2
       have hR := v_subset_mem_l I hX hκ (cf.range_isCofinalSubset hKP.1 range).2.1
       exact (hr.2.2 ⟨μ, hμX⟩ ⟨⟨f, hf⟩, rt_cofinal_down_l ht nx hKP.1
         (KP.exists_pair hKP) hp ⟨f, hf⟩ ⟨μ, hμX⟩ k ⟨R, hR⟩ range cf⟩).imp
@@ -687,7 +688,7 @@ theoremₛ sc_v_inaccessible_up_l (hKP : M.Models KP) {δ X ω κ}
     have pow : N.IsPowerSetOf ⟨P, hP⟩ ⟨a, haX⟩ := fun B =>
       ⟨fun hb z hz => (power B.val).mp hb z.val hz,
         fun sub => (power B.val).mpr (fun z hz => sub ⟨z, ht B.val B.property z hz⟩ hz)⟩
-    obtain_dep ⟨⟨f, inj⟩, not_bij⟩ := hs.2 ⟨a, haX⟩ ha ⟨P, hP⟩ pow
+    haveₛ⟨⟨f, inj⟩, not_bij⟩ := hs.2 ⟨a, haX⟩ ha ⟨P, hP⟩ pow
     refine ⟨⟨f.val, (rt_injection_l ht nx hKP.1 (KP.exists_pair hKP) hp f ⟨P, hP⟩ k).mp inj⟩, ?_⟩
     rintro ⟨g, bij⟩
     have hg := owned hP hκ (fn0_of_function_l hKP bij.1.1)
@@ -728,12 +729,12 @@ theoremₛ sc_rank_size_sat_l (hKP : M.Models KP) {X} (hX : M.TransitiveSet X)
   constructor
   · rintro ⟨⟨W, f, rank, bf⟩, lower⟩
     refine ⟨⟨W.val, f.val, W.property, rank, f.property, bf⟩, fun α hα => ?_⟩
-    obtain_dep ⟨W, μ, hμ, f, rank, bf⟩ := lower ⟨α, hX (L.eval ρ).val (L.eval ρ).property α hα⟩ hα
+    haveₛ⟨W, μ, hμ, f, rank, bf⟩ := lower ⟨α, hX (L.eval ρ).val (L.eval ρ).property α hα⟩ hα
     exact_pack ⟨W.val, μ.val, f.val, W.property, rank, hμ, f.property, bf⟩
   · intro h
-    obtain_dep ⟨W, f, hW, rank, hf, bf⟩ := h.level
+    haveₛ⟨W, f, hW, rank, hf, bf⟩ := h.level
     refine ⟨⟨⟨W, hW⟩, ⟨f, hf⟩, rank, bf⟩, fun α hα => ?_⟩
-    obtain_dep ⟨W, μ, f, hW, rank, hμ, hf, bf⟩ := h.lower α.val hα
+    haveₛ⟨W, μ, f, hW, rank, hμ, hf, bf⟩ := h.lower α.val hα
     exact_pack ⟨⟨W, hW⟩, ⟨μ, hX (L.eval ρ).val (L.eval ρ).property μ hμ⟩, hμ, ⟨f, hf⟩, rank, bf⟩
 
 theoremₛ Smap_d.rank_size_l (hZF : M.Models ZF) {ω c d X R Y S j L L'}
@@ -758,12 +759,12 @@ theoremₛ Sc_rank_size_d.rank_l (hZF) {X α V L}
   have move {β μ W f} (hβ : M.mem β V) (hμ : M.mem μ V) (hW : M.mem W X) (hw : Vr_d X β W)
       (hf : M.mem f X) (bf : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f μ W) :
       M.mem W V ∧ Vr_d V β W ∧ M.mem f V := by
-    obtain_dep ⟨hW', hw'⟩ := fillₛ rank.rank_l via []
+    haveₛ⟨hW', hw'⟩ := rank.rank_l via []
     exact ⟨hW', hw', by balance [rank.relation_mem_l, (fn0_of_function_l (ZF.modelsKP hZF) bf.1.1).1]⟩
-  obtain_dep ⟨W, f, hW, hw, hf, bf⟩ := h.level
-  obtain_dep ⟨hW', hw', hf'⟩ := fillₛ move via []
+  haveₛ⟨W, f, hW, hw, hf, bf⟩ := h.level
+  haveₛ⟨hW', hw', hf'⟩ := move via []
   refine ⟨⟨W, f, hW', hw', hf', bf⟩, fun β hβ => ?_⟩
-  obtain_dep ⟨W, μ, f, hW, hw, hμ, hf, bf⟩ := h.lower β hβ
+  haveₛ⟨W, μ, f, hW, hw, hμ, hf, bf⟩ := h.lower β hβ
   balance via [move (ht L hL β hβ) (ht L hL μ hμ) hW hw hf bf]
 
 end YesMetaZFC.SetTheory.Internal
@@ -802,11 +803,11 @@ theoremₛ sc_inaccessible_closure_sat_l (hKP : M.Models KP) {X} (hX : M.Transit
   constructor
   · intro all L hL
     have copy := hL
-    obtain_dep ⟨_, hLX, _⟩ := copy
-    obtain_dep ⟨regular, sizes⟩ := all ⟨L, hLX⟩ hL
+    haveₛ⟨_, hLX, _⟩ := copy
+    haveₛ⟨regular, sizes⟩ := all ⟨L, hLX⟩ hL
     exact ⟨fun μ hμ f hf => regular ⟨μ, hX L hLX μ hμ⟩ hμ ⟨f, hf⟩, sizes⟩
   · intro all L hL
-    obtain_dep ⟨regular, sizes⟩ := all L.val hL
+    haveₛ⟨regular, sizes⟩ := all L.val hL
     exact ⟨fun μ hμ f => regular μ.val hμ f.val f.property, sizes⟩
 
 theoremₛ sc_inaccessible_closure_iff_l (hZF : M.Models ZF) {ω c d X R Y S j}
@@ -835,8 +836,8 @@ theoremₛ Sc_inaccessible_closure_d.rank_l (hZF) {ω X α V}
     (h : Sc_inaccessible_closure_d (kp_pair_l (ZF.modelsKP hZF)) ω X) :
     Sc_inaccessible_closure_d (kp_pair_l (ZF.modelsKP hZF)) ω V := by
   intro L inaccessible
-  obtain_dep ⟨regular, sizes⟩ := h L (fillₛ inaccessible.of_rank_l via [])
-  obtain_dep ⟨_, hL, _⟩ := inaccessible
+  haveₛ⟨regular, sizes⟩ := h L (fillₛ inaccessible.of_rank_l via [])
+  haveₛ⟨_, hL, _⟩ := inaccessible
   exact ⟨fun μ hμ f hf => regular μ hμ f (hX V hV f hf), by balance [sizes.rank_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -862,7 +863,7 @@ theoremₛ sc_rank_stage_l {ω c X R α V B F β W} (hω : M.IsOmega ω)
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b F := readₛ rd_entry0_sat_l hZF.1 ..
-  obtain_dep ⟨G, hG, gf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+  haveₛ⟨G, hG, gf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact rd_entry0_delta_l ..)
     ρ (fun _ => hF) hβX hB (fun a ha => (fn.2.1 a (ho.transitive β hβ a ha)).imp fun b hb => ⟨hb.1, (sat a b).mpr hb.2⟩)
@@ -880,10 +881,10 @@ theoremₛ sc_rank_stage_l {ω c X R α V B F β W} (hω : M.IsOmega ω)
 
 theoremₛ sc_rank_limit_l {ω c X R L V x} (hω hX hm theory hV) (rank : Vr_d X L V) (limit : M.IsLimitOrdinal L) (hx : M.mem x V) :
     ∃ β W, M.mem β L ∧ M.mem W X ∧ Vr_d X β W ∧ M.mem x W := by
-  obtain_dep ⟨B, F, hB, hF, cert⟩ := rank
+  haveₛ⟨B, F, hB, hF, cert⟩ := rank
   have hxX := hX V hV x hx
-  obtain_dep ⟨α, hα, U, hU, hu, sub⟩ := ((cert x hxX).2.2.2).mp hx
-  obtain_dep ⟨β, hβ, hαβ⟩ := limit.2.2 α hα
+  haveₛ⟨α, hα, U, hU, hu, sub⟩ := ((cert x hxX).2.2.2).mp hx
+  haveₛ⟨β, hβ, hαβ⟩ := limit.2.2 α hα
   chaseₛ [(cert V hV).2.1] at β as ⟨W, hW, hw⟩
   exact_pack ⟨β, W, hβ, hX B hB W hW, by balance [sc_rank_stage_l] ,
     ((cert x hxX).2.2.1 β hβ W hW hw).mpr ⟨α, hαβ, U, hU, hu, sub⟩⟩
@@ -912,7 +913,7 @@ theoremₛ sf_maximal_relative_l {ω c X R} (hω : M.IsOmega ω)
   have inter (A B : N.Domain) : ∃ C : N.Domain, ∀ x : N.Domain, N.mem x C ↔ N.mem x A ∧ N.mem x B := by
     let ρ : Env M 1 := ⟨fun _ => B.val, fun _ => B.val⟩
     let φ : UnarySchema 1 := { code := .mem 0 1 }
-    obtain_dep ⟨C, hC, hc⟩ := sc_separate_source_l I hZF hω hX hm theory φ (.mem ..) ρ (fun _ => B.property) A.property
+    haveₛ⟨C, hC, hc⟩ := sc_separate_source_l I hZF hω hX hm theory φ (.mem ..) ρ (fun _ => B.property) A.property
     exact ⟨⟨C, hC⟩, fun x => (hc x.val).trans (and_congr_right fun _ => Iff.rfl)⟩
   have adjoin (B : N.Domain) (hB : Subset_d (ℳ := N) B D) : ∃ G : N.Domain,
       IsFilter_d (ℳ := N) D G ∧ Subset_d (ℳ := N) U G ∧ N.mem B G ∧ ∀ t : N.Domain,
@@ -922,7 +923,7 @@ theoremₛ sf_maximal_relative_l {ω c X R} (hω : M.IsOmega ω)
     have sat t : φ.denote ρ t ↔ ∃ s, M.mem s U.val ∧ ∀ x, M.mem x s → M.mem x B.val → M.mem x t := by
       simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
         Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]; rfl
-    obtain_dep ⟨G, hG, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
+    haveₛ⟨G, hG, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
       (by
         simp only [schema_read, φ]
         exact .existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))) ρ (Fin.cases B.property (fun _ => U.property)) P.property
@@ -940,12 +941,12 @@ theoremₛ sf_maximal_relative_l {ω c X R} (hω : M.IsOmega ω)
       fun s hs => (k s).mpr ⟨maximal.1.1 s hs, s, hs, fun _ hx _ => hx⟩,
       (k B).mpr ⟨hB, D, maximal.1.2.1, fun _ _ hx => hx⟩, k⟩
     · intro s t hs hst ht
-      obtain_dep ⟨r, hr, h⟩ := ((k s).mp hs).2
+      haveₛ⟨r, hr, h⟩ := ((k s).mp hs).2
       exact (k t).mpr ⟨ht, r, hr, fun x hx hb => hst x (h x hx hb)⟩
     · intro s t hs ht
-      obtain_dep ⟨r, hr, h⟩ := ((k s).mp hs).2
-      obtain_dep ⟨q, hq, h'⟩ := ((k t).mp ht).2
-      obtain_dep ⟨v, hv, vr, vq⟩ := maximal.1.2.2.2 r q hr hq
+      haveₛ⟨r, hr, h⟩ := ((k s).mp hs).2
+      haveₛ⟨q, hq, h'⟩ := ((k t).mp ht).2
+      haveₛ⟨v, hv, vr, vq⟩ := maximal.1.2.2.2 r q hr hq
       obtainₛ w from inter v B
       exact ⟨w, (k w).mpr ⟨fun x hx => hB x ((hw x).mp hx).2, v, hv, fun x hx hb => (hw x).mpr ⟨hx, hb⟩⟩,
         fun x hx => h x (vr x ((hw x).mp hx).1) ((hw x).mp hx).2,
@@ -954,12 +955,12 @@ theoremₛ sf_maximal_relative_l {ω c X R} (hω : M.IsOmega ω)
       (hb : ∀ x, N.mem x B ↔ N.mem x D ∧ ¬ N.mem x A) : N.mem A U ∨ N.mem B U := by
     rcases Classical.em (N.mem B U) with h | h
     · exact Or.inr h
-    · obtain_dep ⟨G, hg, ug, ag, spec⟩ := adjoin A ha
+    · haveₛ⟨G, hg, ug, ag, spec⟩ := adjoin A ha
       exact Or.inl (maximal.2.2 G hg (adjoin_proper_d maximal.1 hb spec h) ug A ag)
   have base : Base_d (ℳ := M) D.val U.val := by
     refine ⟨fun A hA => (sub ⟨A, hX U.val U.property A hA⟩ D).mp (maximal.1.1 _ hA), maximal.1.2.1, ?_⟩
     intro A B ha hb
-    obtain_dep ⟨C, hc, ca, cb⟩ := maximal.1.2.2.2 ⟨A, hX U.val U.property A ha⟩ ⟨B, hX U.val U.property B hb⟩ ha hb
+    haveₛ⟨C, hc, ca, cb⟩ := maximal.1.2.2.2 ⟨A, hX U.val U.property A ha⟩ ⟨B, hX U.val U.property B hb⟩ ha hb
     exact ⟨C.val, hc, (sub C _).mp ca, (sub C _).mp cb⟩
   refine ⟨base, ?_, ?_, ?_⟩
   · intro A ha
@@ -988,25 +989,25 @@ theoremₛ sc_v_rank_size_l (hZFC : M.Models ZFC) {δ X ω L} (hω : M.IsOmega �
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ht := v_transitive_l I hX
-  obtain_dep ⟨above, hr, hs⟩ := sc_v_inaccessible_up_l (ZF.modelsKP hZF) hδ hX h
-  obtain_dep ⟨_, hL, _⟩ := h
+  haveₛ⟨above, hr, hs⟩ := sc_v_inaccessible_up_l (ZF.modelsKP hZF) hδ hX h
+  haveₛ⟨_, hL, _⟩ := h
   haveₛ hLδ := ZF.v_ordinal_height_l via [hr.isCardinal.1]
   have history {α W} (ha : M.mem α δ) (hw : V_d I α W) : M.mem W X ∧ Vr_d X α W := by
-    obtain_dep ⟨B, F, hB, hF, cert, _⟩ := vr_source_l hZF hX hδ ha hw
+    haveₛ⟨B, F, hB, hF, cert, _⟩ := vr_source_l hZF hX hδ ha hw
     exact_pack ⟨by balance [ZF.v_mem_l] , B, F, hB, hF, fun t _ => cert t⟩
   have owned {μ W f} (hμ : M.mem μ X) (hW : M.mem W X) (bf : M.IsSetBijectionFromTo I f μ W) : M.mem f X := by
-    obtain_dep ⟨B, hB, μb, wb⟩ := v_joint_bound_l I hX hμ hW
+    haveₛ⟨B, hB, μb, wb⟩ := v_joint_bound_l I hX hμ hW
     exact v_relation_mem_l I hX hδ hB (fun p hp => by
-      obtain_dep ⟨a, ha, b, hb, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) bf.1.1).1 p hp
+      haveₛ⟨a, ha, b, hb, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) bf.1.1).1 p hp
       exact ⟨a, μb a ha, b, wb b hb, pair⟩)
-  obtain_dep ⟨W, hw⟩ := ZF.v_exists_l I hZF hr.isCardinal.1
-  obtain_dep ⟨hW, rank⟩ := history hLδ hw
-  obtain_dep ⟨f, bf⟩ := ZFC.inaccessible_enumeration_l I hZFC hω above hr hs hw
+  haveₛ⟨W, hw⟩ := ZF.v_exists_l I hZF hr.isCardinal.1
+  haveₛ⟨hW, rank⟩ := history hLδ hw
+  haveₛ⟨f, bf⟩ := ZFC.inaccessible_enumeration_l I hZFC hω above hr hs hw
   refine ⟨⟨W, f, hW, rank, owned hL hW bf, bf⟩, fun α hα => ?_⟩
-  obtain_dep ⟨W, hw⟩ := ZF.v_exists_l I hZF (hr.isCardinal.1.mem hα)
-  obtain_dep ⟨hW, rank⟩ := history (hδ.1.transitive L hLδ α hα) hw
-  obtain_dep ⟨ξ, hξ, bound⟩ := ZFC.inaccessible_level_small_l I hZFC hω above hr hs hα hw
-  obtain_dep ⟨μ, f, hμ, _, bf⟩ := ZF.small_enumeration_l I hZF hr.isCardinal hξ bound
+  haveₛ⟨W, hw⟩ := ZF.v_exists_l I hZF (hr.isCardinal.1.mem hα)
+  haveₛ⟨hW, rank⟩ := history (hδ.1.transitive L hLδ α hα) hw
+  haveₛ⟨ξ, hξ, bound⟩ := ZFC.inaccessible_level_small_l I hZFC hω above hr hs hα hw
+  haveₛ⟨μ, f, hμ, _, bf⟩ := ZF.small_enumeration_l I hZF hr.isCardinal hξ bound
   exact_pack ⟨W, μ, f, hW, rank, hμ, by balance [owned, ht] , bf⟩
 
 theoremₛ sc_v_inaccessible_closure_l (hZFC) .. (hω hδ hX) :

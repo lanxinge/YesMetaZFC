@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.NativeNextArchive
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeNextLegs
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeSuccessorTape
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionNative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一实际条件内的完整后继步 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -75,8 +76,8 @@ theoremₛ Co_pmax_condition_d.tape_successor_l {ω Ω z q : M.Domain} (P : Co_p
   have roots₀ : ∀ i p, Rd_entry_d i p E.val → Nonempty (Co_pmax_condition_d Z ω₀.val Ω z₀.val p) :=
     fun i p ip => by simpa only [wω,zz] using roots i p ip
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l P.circle.core
-  obtain_dep ⟨B,_,power,_⟩ := P.circle.double_power
-  obtain_dep ⟨C,codes⟩ := co_scode_circle_l Z P.kpD e ei full wo hw₀ ht power sep
+  haveₛ⟨B,_,power,_⟩ := P.circle.double_power
+  haveₛ⟨C,codes⟩ := co_scode_circle_l Z P.kpD e ei full wo hw₀ ht power sep
   have lim := co_hartogs_omega_limit_l P.kpD wo ht
   have wκ := cl_omega_below_hartogs_l P.kpD wo ht
   have uniform : Sc_uniform_schema_d W ω₀ := by
@@ -87,22 +88,22 @@ theoremₛ Co_pmax_condition_d.tape_successor_l {ω Ω z q : M.Domain} (P : Co_p
   have old := state.2.2.1.2.2.1
   have rows := (cl_countable_rows_iff_l CM wf hw₀ roots₀).mp (cl_countable_rows_image_l K P.kpD e ei full old)
   have theory := rows.toCl_row_core_d.ideal_source_l CM P.kpD e ei full old
-  obtain_dep ⟨A,U,au,sub,ultra,norm,avoid,meets,choice⟩ := cl_tape_last_seed_l P.kpD sep wo len tape kr slot theory disjoint
+  haveₛ⟨A,U,au,sub,ultra,norm,avoid,meets,choice⟩ := cl_tape_last_seed_l P.kpD sep wo len tape kr slot theory disjoint
   refine_pack ⟨A,U,au,sub,ultra,norm,avoid,meets,choice,?_⟩
-  obtain_dep ⟨R,F,c,p,C,T,f,b,V,q,β,j,rel,pool,model,fb,constant,col,bβ,ord,count,vc,inj,jβ,lt,read,fix,trace,heights,columns⟩ :=
+  haveₛ⟨R,F,c,p,C,T,f,b,V,q,β,j,rel,pool,model,fb,constant,col,bβ,ord,count,vc,inj,jβ,lt,read,fix,trace,heights,columns⟩ :=
     cl_common_collapse_native_l CM P.kpD sep e ei full wf hw₀ zz₀ hΩ₀ chain rows wo old sub ultra norm avoid
   have crit : Cl_const0_d (w 0) F p (w 0) b := ⟨f,model.map.projection.input_mem_of_pairMember fb,fb,
     fun i hi => (constant i (w 0)).mpr ⟨hi,rfl⟩⟩
   have βκ := (ht.2 β ord).mpr count
   refine_pack ⟨R,F,c,p,C,T,b,V,q,β,j,rel,pool,model,crit,col,bβ,ord,βκ,vc,inj,jβ,lt,read,fix,trace,heights,?_⟩
-  obtain_dep ⟨N',J',a',nf,jf,aa,nRead,jRead,F₀,next₀,_,ambient⟩ := columns
-  obtain_dep ⟨F',_,nextCore⟩ := cl_archives_native_l CM P.kpD e ei full uniform nf jf chain hw₀ next₀.toCl_row_core_d
+  haveₛ⟨N',J',a',nf,jf,aa,nRead,jRead,F₀,next₀,_,ambient⟩ := columns
+  haveₛ⟨F',_,nextCore⟩ := cl_archives_native_l CM P.kpD e ei full uniform nf jf chain hw₀ next₀.toCl_row_core_d
   have next : Cl_limit_row_table_d CM (e ω₀) Ω (e z₀) (e β) (e a') (e E) (e F') (e N') (e J') (e V) :=
     ⟨nextCore,next₀.count⟩
-  obtain_dep ⟨g,gf⟩ := vc
+  haveₛ⟨g,gf⟩ := vc
   have injV := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair K) e ei full gf
   have nextNative := cl_countable_rows_source_l CM P.src P.transitive P.kpD next.toCl_row_core_d injV
-  obtain_dep ⟨H,hf,hd,legs⟩ := cl_native_next_legs_l Z P.kpD e ei full wf sep wo hw₀ lim P.circle.branch
+  haveₛ⟨H,hf,hd,legs⟩ := cl_native_next_legs_l Z P.kpD e ei full wf sep wo hw₀ lim P.circle.branch
     (ht.1.transitive ω₀ wκ) power codes uniform old nextNative ambient
   exact_pack ⟨N',J',a',nf,jf,aa,nRead,jRead,F',H,nextNative,next,hf,hd,legs,
     by balance [cl_tape_successor_next_l P.kpD, inj.1]⟩

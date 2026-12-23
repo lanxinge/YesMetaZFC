@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 模型内部的 Kuratowski 有序对
 
@@ -31,8 +32,8 @@ noncomputable def kpair_convention_l : OrderedPairConvention where
 
 theoremₛ kpair_unique_l (hE) {p q a b}
     (h : KPair_d M p a b) (k : KPair_d M q a b) : p = q := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := h
-  obtain_dep ⟨v, w, hv, hw, hq⟩ := k
+  haveₛ⟨s, t, hs, ht, hp⟩ := h
+  haveₛ⟨v, w, hv, hw, hq⟩ := k
   have hs : s = v := hs.eq hE hv
   have ht : t = w := hE.eq_of_same_members _ _ (fun z => (ht z).trans (hw z).symm)
   subst v; subst w
@@ -40,7 +41,7 @@ theoremₛ kpair_unique_l (hE) {p q a b}
 
 theoremₛ kpair_union_l .. (h) (z : M.Domain) :
     (∃ t, M.mem t p ∧ M.mem z t) ↔ z = a ∨ z = b := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := h
+  haveₛ⟨s, t, hs, ht, hp⟩ := h
   constructor
   · rintro ⟨v, hv, hz⟩
     rcases (hp v).mp hv with rfl | rfl
@@ -52,8 +53,8 @@ theoremₛ kpair_union_l .. (h) (z : M.Domain) :
 theoremₛ kpair_injective_l {p a b c d}
     (h) (k : KPair_d M p c d) : a = c ∧ b = d := by
   have ha : a = c := by
-    obtain_dep ⟨s, t, hs, ht, hp⟩ := h
-    obtain_dep ⟨v, w, hv, _, hq⟩ := k
+    haveₛ⟨s, t, hs, ht, hp⟩ := h
+    haveₛ⟨v, w, hv, _, hq⟩ := k
     apply (hv a).mp
     rcases (hp v).mp ((hq v).mpr (Or.inl rfl)) with rfl | rfl
     · exact (hs a).mpr rfl
@@ -84,7 +85,7 @@ noncomputable defₛ kpair_interpretation_l (hE)
 /-- 传递集合中的 Kuratowski 有序对，其两个坐标也属于该集合。 -/
 theoremₛ KPair_d.mem_l {p a b T} (h) (hT : M.TransitiveSet T) (hp : M.mem p T) :
     M.mem a T ∧ M.mem b T := by
-  obtain_dep ⟨_, t, _, ht, hpair⟩ := h
+  haveₛ⟨_, t, _, ht, hpair⟩ := h
   have htT := hT p hp t ((hpair t).mpr (Or.inr rfl))
   exact ⟨hT t htT a ((ht a).mpr (Or.inl rfl)), hT t htT b ((ht b).mpr (Or.inr rfl))⟩
 
@@ -92,7 +93,7 @@ theoremₛ KPair_d.mem_l {p a b T} (h) (hT : M.TransitiveSet T) (hp : M.mem p T)
 theoremₛ KPair_d.not_transitive_l (hirr : ∀ x, ¬ M.mem x x) ..
     (h) : ¬ M.TransitiveSet p := by
   rintro hp
-  obtain_dep ⟨s, t, hs, ht, pair⟩ := h
+  haveₛ⟨s, t, hs, ht, pair⟩ := h
   have ha := hp s ((pair s).mpr (Or.inl rfl)) a ((hs a).mpr rfl)
   rcases (pair a).mp ha with eq | eq
   · exact hirr a (eq.symm ▸ (hs a).mpr rfl)
@@ -101,7 +102,7 @@ theoremₛ KPair_d.not_transitive_l (hirr : ∀ x, ¬ M.mem x x) ..
 /-- 左坐标 a ∈ {a} ∈ (a,b) ∈ τ，严格下降由实际成员路径给出。 -/
 theoremₛ kpair_descent_l {p a b t} (h) (hp : M.mem p t) :
     Relation.TransGen M.mem a t := by
-  obtain_dep ⟨s, v, hs, _, hv⟩ := h
+  haveₛ⟨s, v, hs, _, hv⟩ := h
   exact .tail (.tail (.single ((hs a).mpr rfl)) ((hv s).mpr (Or.inl rfl))) hp
 
 end YesMetaZFC.SetTheory

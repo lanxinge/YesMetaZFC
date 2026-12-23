@@ -25,24 +25,24 @@ variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ 
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 
 theoremₛ Ew_raw_d.cardinal_test_l (acc : Ra_acceptable_d k A β)
     (px : Rd_entry_d p x J) (card : Ra_card_d x Y) :
     Ew_big_d ω d ζ F (fun e => ∀ y, Ew_value_d d ζ p e y → Ra_card_d y X) := by
-  obtain_dep ⟨j,diag,emb,co⟩ := fillₛ raw.embedding_l via []
-  obtain_dep ⟨C,src⟩ := ra_card_set_l Z X
-  obtain_dep ⟨D,dst⟩ := ra_card_set_l Z Y
+  haveₛ⟨j,diag,emb,co⟩ := raw.embedding_l via []
+  haveₛ⟨C,src⟩ := ra_card_set_l Z X
+  haveₛ⟨D,dst⟩ := ra_card_set_l Z Y
   haveₛ fin := emb.card_set_l via [col.transitive]
-  obtain_dep ⟨T,U,tu,xu⟩ := co x card.1
-  obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k C T
+  haveₛ⟨T,U,tu,xu⟩ := co x card.1
+  haveₛ⟨P,cut⟩ := ra_cut_exists_l k C T
   have tx := emb.inject.1.input_mem_of_pairMember tu
   have pi := (src.closed_l Z hw ob lx acc).2 T tx P cut
-  obtain_dep ⟨Q,_,pq⟩ := emb.inject.1.2.2 P pi
-  obtain_dep ⟨r,rq,rp⟩ := diag pq
+  haveₛ⟨Q,_,pq⟩ := emb.inject.1.2.2 P pi
+  haveₛ⟨r,rq,rp⟩ := diag pq
   have xq := (fin.cut tu pq cut).2 x xu ((dst x).mpr card)
-  have hit := (raw.member_l Z hw ob lx dx base col px rq).mp xq
+  have hit := (raw.member_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col px rq).mp xq
   exact ((ew_cmp_iff_l false).mp hit).mono_l fun e fe ok y py =>
     (src y).mp (cut.1 y (ok _ _ py (rp e fe))).2
 
@@ -59,8 +59,8 @@ theoremₛ Ew_raw_d.cardinal_of_test_l (px)
       (KP.ord0_delta_l _) (by closedₛ)).mpr
     exact big.mono_l fun _ _ h ρ env => (KP.ord0_sat_l k ρ .newest).mpr (h _ (env 0)).2.1
   · rintro i ix ⟨f,fy,inj⟩
-    obtain_dep ⟨q,qg,qi⟩ := col.onto i (col.transitive _ xy i ix)
-    obtain_dep ⟨r,rg,rf⟩ := col.onto f fy
+    haveₛ⟨q,qg,qi⟩ := col.onto i (col.transitive _ xy i ix)
+    haveₛ⟨r,rg,rf⟩ := col.onto f fy
     let φ : Formula 1 3 := set! (X W f) ⟪W ∈ X ∧ ⌜co_inj0_m⌝ₚ(X, W, f)⟫
     let η (x i f : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases i (fun _ => f)),fun _ => X⟩
     let ps : Fin 3 → M.Domain := Fin.cases p (Fin.cases q (fun _ => r))
@@ -70,10 +70,10 @@ theoremₛ Ew_raw_d.cardinal_of_test_l (px)
     have hd : φ.IsDelta0 := .conj (.mem ..) (co_inj0_delta_l ..)
     have bad := (raw.los_l Z hw ob lx dx base col (ps := ps) (η := η x i f) (by rowₛ) hd
       (by closedₛ)).mp ((read x i f).mpr ⟨ix,inj⟩)
-    obtain_dep ⟨e,fe,card,hit⟩ := big.compatible_l Z base hw bad
-    obtain_dep ⟨y,_,py,_⟩ := np.value_l k fe
-    obtain_dep ⟨u,_,qu,_⟩ := ((raw.node _).mp qg).value_l k fe
-    obtain_dep ⟨g,gx,rg',_⟩ := ((raw.node _).mp rg).value_l k fe
+    haveₛ⟨e,fe,card,hit⟩ := big.compatible_l Z base hw bad
+    haveₛ⟨y,_,py,_⟩ := np.value_l k fe
+    haveₛ⟨u,_,qu,_⟩ := ((raw.node _).mp qg).value_l k fe
+    haveₛ⟨g,gx,rg',_⟩ := ((raw.node _).mp rg).value_l k fe
     have env : Ew_env_d d ζ ps e (η y u g) := Fin.cases py (Fin.cases qu (fun _ => rg'))
     obtain ⟨uy,gi⟩ := (read y u g).mp (hit _ env)
     exact (card _ py).2.2 u uy ⟨g,gx,gi⟩

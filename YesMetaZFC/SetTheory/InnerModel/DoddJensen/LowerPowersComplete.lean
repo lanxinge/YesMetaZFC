@@ -21,10 +21,10 @@ theoremₛ rt_relative_layer_l (K : M.Models KPi) {H A T a X}
   let e : N.Domain → M.Domain := Subtype.val
   have inj : Function.Injective e := fun _ _ eq => Subtype.ext eq
   have full := rt_model_full_l tr ne
-  obtain_dep ⟨S, sc⟩ := KPi.tc_exists_l L ⟨A, ah⟩
+  haveₛ⟨S, sc⟩ := KPi.tc_exists_l L ⟨A, ah⟩
   have eq : e S = T := tc_unique_l K.1 (sc.image_l L K e inj full) tc
   let i : N.Domain := ⟨a, ih⟩
-  obtain_dep ⟨W, lw⟩ := Relative.ja_value_exists_l S L i
+  haveₛ⟨W, lw⟩ := Relative.ja_value_exists_l S L i
   have raw := Relative.ja_value_image_l e inj full lw
   have out := Eq.mp (congrArg (fun s => Relative.Ja_value_d s a W.val) eq) raw
   exact Relative.ja_value_unique_l T K out lev ▸ W.property
@@ -42,12 +42,12 @@ theoremₛ Dj_high_level_d.hereditary_l (inf : M.IsInfiniteCardinal I ω κ) (ne
     (zt : M.MemberSubset ζ θ) (regular : M.IsRegularCardinal I θ)
     (level : Dj_high_level_d k κ θ F b B U) (strict : Dj_strict_d k ω θ F b)
     (club : Oc_club_filter_d θ F) (mem : Hmem_d I ζ x) (cx : Dj_core_d k ω x) : M.mem x B := by
-  obtain_dep ⟨r, A, T, a, X, rt, _, _, front, tc, at', layer, xx, ⟨_, inj⟩, _⟩ := fillₛ cx.condense_l via []
+  haveₛ⟨r, A, T, a, X, rt, _, _, front, tc, at', layer, xx, ⟨_, inj⟩, _⟩ := cx.condense_l via []
   have ax : M.MemberSubset A X := fun s sa =>
     Relative.ja_seed_l T K layer s (tc.1 A tc.2.1 s sa)
   obtainₛ _, i := ⟪A ↪ X⟫ using I via ax
   have small := ZF.exists_compositionInjection Z I i inj
-  obtain_dep ⟨H, part⟩ := ra_part_l Z κ B
+  haveₛ⟨H, part⟩ := ra_part_l Z κ B
   have ah := level.front_l C hw inf next zt regular strict part club rt front small
   let ne : Nonempty {x // M.mem x H} := ⟨⟨A, ah⟩⟩
   have st := level.iterable.stage_l Z
@@ -75,8 +75,8 @@ local_alias "J" => kp_pair_l l
 theoremₛ Dj_cutoff_d.power_l {d} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
     (cut : Dj_cutoff_d k ω d.val U V b Y) (sub : M.MemberSubset x d.val) :
     M.mem x Y ↔ Dj_core_d k ω x := by
-  obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J d
-  obtain_dep ⟨P, F, a, B, A, club, level, big, read⟩ := fillₛ cut.club_l via []
+  haveₛ⟨t, next⟩ := ZF.exists_hartogsNumber W J d
+  haveₛ⟨P, F, a, B, A, club, level, big, read⟩ := cut.club_l via []
   have im := dj_core_inner_l Z ω
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   have eq : w.val = ω := fillₛ KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]

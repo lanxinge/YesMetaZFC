@@ -51,7 +51,7 @@ theoremₛ Oc_acc_d.not_empty_l {C α} (he : ∀ x, ¬ M.mem x α) : ¬ Oc_acc_d
 theoremₛ Oc_acc_d.not_successor_l (hKP : M.Models KP) {C α γ}
     (hα) (hs : M.SuccessorOf α γ) : ¬ Oc_acc_d C α := by
   intro h
-  obtain_dep ⟨ξ, hξα, hγξ, _⟩ := h.2 γ hs.predecessor_mem
+  haveₛ⟨ξ, hξα, hγξ, _⟩ := h.2 γ hs.predecessor_mem
   rcases (hs ξ).mp hξα with hξγ | hsame
   · balance [KP.mem_irrefl_d, ((hα.mem hs.predecessor_mem).transitive ξ hξγ γ hγξ)]
   · exact KP.mem_irrefl_d hKP γ (hKP.1.eq_of_same_members ξ γ hsame ▸ hγξ)
@@ -60,7 +60,7 @@ theoremₛ Oc_club_d.mem_of_limit_subset_l {κ C α} (hC : Oc_club_d κ C)
     (hα : M.IsLimitOrdinal α) (hακ : M.mem α κ)
     (h : ∀ β, M.mem β α → ∃ ξ, M.mem ξ α ∧ M.mem β ξ ∧ M.mem ξ C) : M.mem α C := by
   obtainₛ β from hα.2.1
-  obtain_dep ⟨ξ, hξα, _, hξC⟩ := h β hβ
+  haveₛ⟨ξ, hξα, _, hξC⟩ := h β hβ
   exact hC.1.2 α hακ ⟨⟨ξ, hξα, hξC⟩, h⟩
 
 section Transfer
@@ -106,11 +106,11 @@ theoremₛ oc_tail_club_l (hKP) {κ γ}
   refine ⟨C, ⟨⟨fun α hα => ((hC α).mp hα).1, fun α hακ ⟨⟨ξ, hξα, hξC⟩, _⟩ => ?_⟩, fun β hβ => ?_⟩, hC⟩
   · exact (hC α).mpr ⟨hακ, (hκ.1.mem hακ).transitive ξ hξα γ ((hC ξ).mp hξC).2⟩
   · rcases hκ.1.wellOrder.linear.compare β hβ γ hγ with hsame | hβγ | hγβ
-    · obtain_dep ⟨α, hακ, hβα⟩ := hκ.2.2 β hβ
+    · haveₛ⟨α, hακ, hβα⟩ := hκ.2.2 β hβ
       exact ⟨α, (hC α).mpr ⟨hακ, hKP.1.eq_of_same_members β γ hsame ▸ hβα⟩, hβα⟩
-    · obtain_dep ⟨α, hακ, hγα⟩ := hκ.2.2 γ hγ
+    · haveₛ⟨α, hακ, hγα⟩ := hκ.2.2 γ hγ
       exact ⟨α, (hC α).mpr ⟨hακ, hγα⟩, (hκ.1.mem hακ).transitive γ hγα β hβγ⟩
-    · obtain_dep ⟨α, hακ, hβα⟩ := hκ.2.2 β hβ
+    · haveₛ⟨α, hακ, hβα⟩ := hκ.2.2 β hβ
       exact ⟨α, (hC α).mpr ⟨hακ, (hκ.1.mem hακ).transitive β hβα γ hγβ⟩, hβα⟩
 
 end YesMetaZFC.SetTheory.Ideal

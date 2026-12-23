@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointPrefix
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_AlmostDisjointFamily
 /-! # 相对构造类中的完整规范几乎不交族 -/
@@ -51,24 +52,24 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
       balance via []
     · rintro ⟨c,hc,rfl⟩
       exact (ef ..).mpr ⟨d c,hc,rfl⟩
-  obtain_dep ⟨w,ow,_⟩ := KPi.exists_omega_l H
+  haveₛ⟨w,ow,_⟩ := KPi.exists_omega_l H
   let τ : Env E 1 := ⟨fun _ => w,fun _ => w⟩
   have ew : w.val = ω := by transferₛ from ((omega0_iff_l H ow).mpr rfl) via d using [omega0_iff_l K hw]
-  obtain_dep ⟨B,base⟩ := co_ad_base_exists_l Z wf k z zi zf mw ow (congrArg e ew)
+  haveₛ⟨B,base⟩ := co_ad_base_exists_l Z wf k z zi zf mw ow (congrArg e ew)
   have wz : M.IsOmega (z w) := by
     change M.IsOmega (e w.val)
     rw [ew]
     exact mw
   have bRows := co_ad_base_rows_l Z k z zi zf ow wz base
   have bfun : E.IsSetFunction (kp_pair_l k) B := by
-    obtain_dep ⟨_,_,_,_,_,fn,_,_⟩ := base
+    haveₛ⟨_,_,_,_,_,fn,_,_⟩ := base
     exact (fn0_function_l k fn).1
   let τ' : Env E 4 := ⟨fun i => [η,a₁,x₁,a₀].get i,fun _ => a₀⟩
   have oη : E.IsOrdinal η := (image_ordinal_kp_iff_l d di df k kp).mpr count.1
   have seed₀ : Co_parameter_seed0_d η a₁ x₁ a₀ :=
     by transferₛ from seed via d using [k.1] reading co_parameter_seed0_sat_l
-  obtain_dep ⟨O,order,wo⟩ := co_seed_order_l k oη seed₀
-  obtain_dep ⟨s,stag⟩ := (kp_pair_l k).total a₀ O
+  haveₛ⟨O,order,wo⟩ := co_seed_order_l k oη seed₀
+  haveₛ⟨s,stag⟩ := (kp_pair_l k).total a₀ O
   have orderL := (co_seed_order_image_l d di df k.1 kp.1 seed₀ order).2
   let ρ := co_ad_step_env_l a₀ s w η B
   have wfE : WellFounded E.mem := InvImage.wf d wfL
@@ -79,9 +80,9 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
       ∃ F G, Fn0_d α F G ∧ Rd_fun_d .range G G G F ∧ Co_ad_family0_d w F ∧
         (∀ i j y, Rd_entry_d i y G → Rd_entry_d j y G → i = j) ∧
         ∀ i y, Rd_entry_d i y G ↔ E.mem i α ∧ Rc_value_d co_ad_step_s ρ i y := by
-    obtain_dep ⟨D,G,fn,values⟩ := fillₛ rc_ord_prefix_l via [H, earlier]
+    haveₛ⟨D,G,fn,values⟩ := rc_ord_prefix_l via [H, earlier]
     haveₛ rows := co_ad_prefix_rows_l via [values]
-    obtain_dep ⟨F,ran⟩ := rd_fun_exists_l k .range G G G
+    haveₛ⟨F,ran⟩ := rd_fun_exists_l k .range G G G
     have fnF : Fn0_d α F G := fn0_of_function_l k ⟨(fn0_function_l k fn).1,(fn0_function_l k fn).2.1,fun i hi => by
       chaseₛ [fn] at i as ⟨y,_,iy⟩
       exact ⟨y,(ran y).mpr ⟨i,iy⟩,iy⟩⟩
@@ -91,13 +92,13 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
     | h α ih =>
       intro hα
       have oa := oη.mem hα
-      obtain_dep ⟨F,G,fn,ran,fam,inj,values⟩ := assemble oa (fun i hi => ih i hi (oη.transitive α hα i hi))
+      haveₛ⟨F,G,fn,ran,fam,inj,values⟩ := assemble oa (fun i hi => ih i hi (oη.transitive α hα i hi))
       suffices next : ∃ r, co_ad_step_s.schema.denote ρ G r by
         obtainₛ r from next
         exact ⟨r,by balance [rc_ord_append_l]⟩
       classical
       by_cases aw : E.mem α w
-      · obtain_dep ⟨_,_,_,_,_,baseFn,_,_⟩ := base
+      · haveₛ⟨_,_,_,_,_,baseFn,_,_⟩ := base
         chaseₛ [baseFn] at α as ⟨r,_,ar⟩
         exact ⟨r,(co_ad_step_sat_l k ..).mpr ⟨α,F,hα,oa,fn,ran,.inl ⟨aw,ar⟩⟩⟩
       · have αω : ¬ L.mem α.val ω := by
@@ -117,23 +118,23 @@ theoremₛ co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Mode
           ⟨oaL,(fn0_function_l kp fnL).1,(fn0_function_l kp fnL).2.1⟩
         have injL : ∀ i j y, Rd_entry_d i y G.val → Rd_entry_d j y G.val → i = j := by
           intro i j y iy jy
-          obtain_dep ⟨i₀,y₀,iy₀,rfl,rfl⟩ := image_entry_pull_l k kp.1 d di df iy
-          obtain_dep ⟨j₀,u,ju,rfl,eu⟩ := image_entry_pull_l k kp.1 d di df jy
+          haveₛ⟨i₀,y₀,iy₀,rfl,rfl⟩ := image_entry_pull_l k kp.1 d di df iy
+          haveₛ⟨j₀,u,ju,rfl,eu⟩ := image_entry_pull_l k kp.1 d di df jy
           exact congrArg d (inj i₀ j₀ y₀ iy₀ (di eu ▸ ju))
         have ranL : Rd_fun_d .range G.val G.val G.val F.val :=
           by transferₛ from ran via d reading rd_graph_sat_l
         have famL : Co_ad_family0_d ω F.val := by
           transferₛ from fam via d using [kp.1] reading co_ad_family0_sat_l
-        obtain_dep ⟨F',c,ran',hF',hc,count',inf⟩ := fillₛ co_ad_count_prefix_l via [count, hα, G.property]
+        haveₛ⟨F',c,ran',hF',hc,count',inf⟩ := co_ad_count_prefix_l via [count, hα, G.property]
         have FE : F' = F.val := rd_fun_unique_l kp.1 (k := .range) (x := G.val) (y := G.val) (z := G.val) ran' ranL
         subst F'
-        obtain_dep ⟨R,t,r,orel,tag,_,t₀,r₀,et,_,least⟩ :=
+        haveₛ⟨R,t,r,orel,tag,_,t₀,r₀,et,_,least⟩ :=
           co_ad_pick_countable_l K wfL sep hw count.1 aκ xκ seed hF' hc famL count' inf
         have oe := co_seed_order_unique_l kp.1 orel orderL
         have te : t₀ = s := Subtype.ext (et.trans ((kp_pair_l kp).unique (oe ▸ tag) (image_kpair_l d df stag)))
         have we : (⟨ω,la_ordinal_l S K tr (hw.isOrdinal kp)⟩ : E.Domain) = w := Subtype.ext ew.symm
         exact ⟨r₀,(co_ad_step_sat_l k ..).mpr ⟨α,F,hα,oa,fn,ran,.inr ⟨aw,we ▸ te ▸ least⟩⟩⟩
-  obtain_dep ⟨F,G,fn,_,fam,inj,values⟩ := assemble oη total
+  haveₛ⟨F,G,fn,_,fam,inj,values⟩ := assemble oη total
   exact_pack ⟨w,η,O,s,B,G,F,ew,rfl,orderL,stag,base,fn,fam,inj,values⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -200,15 +201,15 @@ private theoremₛ co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
   refine ⟨(fn0_sat_l l.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
     ((delta0_image_l e ei ef (fn0_delta_l ..) ρ).mp ((fn0_sat_l k.1 ρ ..).mpr fn)),?_⟩
   intro i iκ y yF iy
-  obtain_dep ⟨i₀,y₀,h,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iy
+  haveₛ⟨i₀,y₀,h,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iy
   balance [co_ad_value_image_l, values]
 
 /-- 将原条件内的规范族证书上传到共同背景。 -/
 theoremₛ co_ad_norm_image_l (k l e ei ef)
     {ω κ a x G} (h : Co_ad_norm_d ω κ a x G) : Co_ad_norm_d (e ω) (e κ) (e a) (e x) (e G) := by
-  obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := h
+  haveₛ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := h
   obtain ⟨s₀,o₀⟩ := fillₛ co_seed_order_image_l via [k.1, l.1]
-  obtain_dep ⟨f,h⟩ := co_ad_graph_image_l k l e ei ef fn fun i y iy =>
+  haveₛ⟨f,h⟩ := co_ad_graph_image_l k l e ei ef fn fun i y iy =>
     read i (fn.bound_l iy).1 y (fn.bound_l iy).2 iy
   exact_pack ⟨e S,e O,e s,e B,e F,s₀,o₀,image_kpair_l e ef tag,by balance [co_ad_base_image_l] ,f,h⟩
 
@@ -219,12 +220,12 @@ theoremₛ co_ad_norm_rows_l (Z : M.Models ZF) (k) (wf : WellFounded L.mem)
     (ord : L.IsOrdinal κ) (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ)
     (norm : Co_ad_norm_d ω κ a x G) : ∃ F, Fn0_d κ F G ∧ Co_ad_rows_d ω G := by
   let K : L.Models KPi := KPi.models_iff_l.mpr ⟨k,fun _ _ h v => wf.induction v h⟩
-  obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := norm
-  obtain_dep ⟨D,o,wo⟩ := co_seed_order_l k ord seed
+  haveₛ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := norm
+  haveₛ⟨D,o,wo⟩ := co_seed_order_l k ord seed
   have eq := co_seed_order_unique_l k.1 o order
   haveₛ bRows := co_ad_base_rows_l via []
   have bfun : L.IsSetFunction (kp_pair_l k) B := by
-    obtain_dep ⟨_,_,_,_,_,f,_,_⟩ := base
+    haveₛ⟨_,_,_,_,_,f,_,_⟩ := base
     exact (fn0_function_l k f).1
   have single := co_ad_step_unique_l K wf tag (co_parameter_seed_transitive_l ord aκ xκ seed)
     (eq ▸ wo) order.1 bfun (ω := ω) (κ := κ)
@@ -249,9 +250,9 @@ theoremₛ co_ad_norm_exists_l (Z) (wf : WellFounded M.mem) (K : L.Models KPi)
   have di : Function.Injective d := fun _ _ eq => Subtype.ext eq
   have df (b : E.Domain) y : L.mem y (d b) ↔ ∃ c, E.mem c b ∧ d c = y :=
     ⟨fun h => ⟨⟨y,la_transitive_l S K tr b.property h⟩,h,rfl⟩,fun ⟨c,h,eq⟩ => eq ▸ h⟩
-  obtain_dep ⟨w,η,O,s,B,G,F,ew,eη,ord,tag,base,fn,_,_,values⟩ :=
+  haveₛ⟨w,η,O,s,B,G,F,ew,eη,ord,tag,base,fn,_,_,values⟩ :=
     co_ad_family_l Z wf K e ei ef sep hw mw aκ xκ seed count
-  obtain_dep ⟨f,read⟩ := co_ad_graph_image_l k l d di df fn fun i y h => ((values i y).mp h).2
+  haveₛ⟨f,read⟩ := co_ad_graph_image_l k l d di df fn fun i y h => ((values i y).mp h).2
   have b := co_ad_base_image_l k l d di df base
   change Co_ad_base_d w.val B.val at b
   have ew' : d w = ω := ew

@@ -50,22 +50,22 @@ theoremₛ restrict_l (tx) (uv : Rd_entry_d U V f)
 theoremₛ rud_image_l (hx : M.MemberSubset H X) (cl : Rd_closed_d H)
     (im : Ev_image_d I f H J) : Rd_closed_d J := by
   intro op a b c aj bj cj v val
-  obtain_dep ⟨x,xh,xa⟩ := (im a).mp aj
-  obtain_dep ⟨y,yh,yb⟩ := (im b).mp bj
-  obtain_dep ⟨z,zh,zc⟩ := (im c).mp cj
-  obtain_dep ⟨w,wh,r⟩ := cl.exists_l k op xh yh zh
+  haveₛ⟨x,xh,xa⟩ := (im a).mp aj
+  haveₛ⟨y,yh,yb⟩ := (im b).mp bj
+  haveₛ⟨z,zh,zc⟩ := (im c).mp cj
+  haveₛ⟨w,wh,r⟩ := cl.exists_l k op xh yh zh
   chaseₛ [m.inject] at w as ⟨u,_,wu⟩
   exact (im v).mpr ⟨w,wh,rd_fun_unique_l Z.1 (m.rud op xa yb zc wu r) val ▸ wu⟩
 
 theoremₛ traces_l (lev : Ra_level_d A X) (ty) (xx : M.mem x X) :
     ∃ U V c R d S, Ra_cut_d A X U ∧ Ra_cut_d B Y V ∧
       ∃ (sx : Spred_d I c X U R) (sy : Spred_d I d Y V S), Spred_s0map_d I c R d S f sx.1 sy.1 := by
-  obtain_dep ⟨y,yy,xy⟩ := m.inject.1.2.2 x xx
-  obtain_dep ⟨U,cu⟩ := ra_cut_exists_l k A X
-  obtain_dep ⟨V,cv⟩ := ra_cut_exists_l k B Y
-  obtain_dep ⟨c,R,sx⟩ := spred_exists_l I Z ⟨x,xx⟩ (fun z hz => (cu.1 z hz).1)
-  obtain_dep ⟨d,S,sy⟩ := spred_exists_l I Z ⟨y,yy⟩ (fun z hz => (cv.1 z hz).1)
-  obtain_dep ⟨a,oa,lx⟩ := lev
+  haveₛ⟨y,yy,xy⟩ := m.inject.1.2.2 x xx
+  haveₛ⟨U,cu⟩ := ra_cut_exists_l k A X
+  haveₛ⟨V,cv⟩ := ra_cut_exists_l k B Y
+  haveₛ⟨c,R,sx⟩ := spred_exists_l I Z ⟨x,xx⟩ (fun z hz => (cu.1 z hz).1)
+  haveₛ⟨d,S,sy⟩ := spred_exists_l I Z ⟨y,yy⟩ (fun z hz => (cv.1 z hz).1)
+  haveₛ⟨a,oa,lx⟩ := lev
   have f' := m.congr_l Z (ja_value_trans_l K lx) ty
     (fun z h => ⟨cu.2 z h,fun p => (cu.1 z p).2⟩) (fun z h => ⟨cv.2 z h,fun p => (cv.1 z p).2⟩)
   exact ⟨U,V,c,R,d,S,cu,cv,sx,sy,f'.s0_l Z ⟨a,oa,ja_value_trace_l K oa lx cu⟩
@@ -78,7 +78,7 @@ theoremₛ minimum_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
     (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) f) (xy : Rd_entry_d x y f)
     (val : φ.denote ρ x) (min : ∀ z, M.mem z X → Rd_entry_d z x L → ¬ φ.denote ρ z) :
     φ.denote η y ∧ ∀ z, M.mem z Y → Rd_entry_d z y P → ¬ φ.denote η z := by
-  obtain_dep ⟨U,V,_,_,_,_,cu,cv,sx,sy,j⟩ := m.traces_l Z s.level (t.trans_l Z) (m.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨U,V,_,_,_,_,cu,cv,sx,sy,j⟩ := m.traces_l Z s.level (t.trans_l Z) (m.inject.1.input_mem_of_pairMember xy)
   obtain ⟨⟨a,oa,lx⟩,α,op,ord⟩ := s.trace_l Z cu
   obtain ⟨⟨b,ob,ly⟩,β,oq,ord'⟩ := t.trace_l Z cv
   balance [j.minimum_l]

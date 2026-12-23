@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.FlatPairing.Rank
 import YesMetaZFC.SetTheory.Descriptive.Demand.MapIteration
 import YesMetaZFC.Model.SetTheory.Internal.Theory
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Sequence
 /-! # 全部内部有限元组的平坦编码
@@ -46,11 +47,11 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
   obtainₛ (point) F, hF, val := ⟪a ∈ S ↦ b ∈ S | read(a, b)⟫ using I
   case value =>
     intro a ha
-    obtain_dep ⟨i, hi, p, hp, code⟩ := (hS a).mp ha
+    haveₛ⟨i, hi, p, hp, code⟩ := (hS a).mp ha
     chaseₛ [hf] at i as ⟨x, hx, hix⟩
-    obtain_dep ⟨j, succ, hj⟩ := hω.1.2 i hi
-    obtain_dep ⟨q, cq⟩ := I.total p x
-    obtain_dep ⟨b, cb⟩ := I.total j q
+    haveₛ⟨j, succ, hj⟩ := hω.1.2 i hi
+    haveₛ⟨q, cq⟩ := I.total p x
+    haveₛ⟨b, cb⟩ := I.total j q
     refine ⟨b, (hS b).mpr ⟨j, hj, q, closed p x q hp hx cq, cb⟩,
       ⟨i, p, j, q, x, code, succ, hix, cq, cb⟩, ?_⟩
     rintro c ⟨i', p', j', q', x', ca', sj', fx', cq', cc⟩
@@ -58,9 +59,9 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
     obtain rfl := Structure.SuccessorOf.eq hZF.1 sj' succ
     obtain rfl := hf.1.2 _ x' x fx' hix
     balance [I.unique]
-  obtain_dep ⟨z, ez, hzω⟩ := hω.1.1
-  obtain_dep ⟨a, ca⟩ := I.total z z
-  obtain_dep ⟨G, hG, zero, step⟩ := ZFC.iterate_l I hZF hω hF ((hS a).mpr ⟨z, hzω, z, hz z ez, ca⟩)
+  haveₛ⟨z, ez, hzω⟩ := hω.1.1
+  haveₛ⟨a, ca⟩ := I.total z z
+  haveₛ⟨G, hG, zero, step⟩ := ZFC.iterate_l I hZF hω hF ((hS a).mpr ⟨z, hzω, z, hz z ez, ca⟩)
   have next {i j s t} (succ : M.SuccessorOf j i) (hs : M.PairMember I i s G) (ht : M.PairMember I j t G) :=
     ((val s t).mp (step i j s t succ hs ht)).2
   let η : Env M 1 := ⟨fun _ => G, fun _ => G⟩
@@ -78,9 +79,9 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
       chaseₛ
     · intro i hi ih j succ t ht
       chaseₛ [hG] at i as ⟨s, _, hs⟩
-      obtain_dep ⟨p, cs⟩ := ih s hs
-      obtain_dep ⟨i', p', j', q, x, cs', sj, _, _, ct⟩ := next succ hs ht
-      obtain_dep ⟨ei, ep⟩ := I.injective cs' cs
+      haveₛ⟨p, cs⟩ := ih s hs
+      haveₛ⟨i', p', j', q, x, cs', sj, _, _, ct⟩ := next succ hs ht
+      haveₛ⟨ei, ep⟩ := I.injective cs' cs
       subst i'; subst p'
       exact ⟨q, Structure.SuccessorOf.eq hZF.1 sj succ ▸ ct⟩
   let χ : BinarySchema 1 := { code := closedₛ .existsE (.conj
@@ -92,12 +93,12 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
   case value =>
     intro k hk
     chaseₛ [hG] at k as ⟨s, _, hs⟩
-    obtain_dep ⟨p, cp⟩ := aligned k hk s hs
+    haveₛ⟨p, cp⟩ := aligned k hk s hs
     refine ⟨p, ?_, ⟨s, hs, cp⟩, ?_⟩
-    · obtain_dep ⟨i, _, q, hq, cq⟩ := (hS s).mp (by chaseₛ)
+    · haveₛ⟨i, _, q, hq, cq⟩ := (hS s).mp (by chaseₛ)
       balance [I.injective]
     · intro q hq
-      obtain_dep ⟨t, ht, ct⟩ := hq
+      haveₛ⟨t, ht, ct⟩ := hq
       have eq := hG.1.2 k t s ht hs
       balance [I.injective]
   refine ⟨H, hH, ?_, ?_⟩
@@ -105,12 +106,12 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
     have eq := hZF.1.eq_of_same_members z e (fun x => iff_of_false (ez x) (he x))
     balance via []
   · intro i j p q x succ hp hq hx
-    obtain_dep ⟨s, hs, cs⟩ := ((ph i p).mp hp).2
-    obtain_dep ⟨t, ht, ct⟩ := ((ph j q).mp hq).2
-    obtain_dep ⟨i', p', j', q', x', cs', _, hx', cq, ct'⟩ := next succ hs ht
-    obtain_dep ⟨ei, ep⟩ := I.injective cs' cs
+    haveₛ⟨s, hs, cs⟩ := ((ph i p).mp hp).2
+    haveₛ⟨t, ht, ct⟩ := ((ph j q).mp hq).2
+    haveₛ⟨i', p', j', q', x', cs', _, hx', cq, ct'⟩ := next succ hs ht
+    haveₛ⟨ei, ep⟩ := I.injective cs' cs
     subst i'; subst p'
-    obtain_dep ⟨ej, eq⟩ := I.injective ct' ct
+    haveₛ⟨ej, eq⟩ := I.injective ct' ct
     chaseₛ
 
 end YesMetaZFC.SetTheory
@@ -150,7 +151,7 @@ theoremₛ Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q} (hω : M
       have cq := k.2.2 i j b q y succ hb hq hy
       constructor
       · intro eq
-        obtain_dep ⟨ab, xy⟩ := I.injective cp (eq.symm ▸ cq)
+        haveₛ⟨ab, xy⟩ := I.injective cp (eq.symm ▸ cq)
         have old := (ih a b ha hb).mp ab
         intro t z ht
         rcases (succ t).mp ht with ht | ht
@@ -169,14 +170,14 @@ set_predicate Fs_code_d / fs_code_m (ω X f n p) in M using I :=
 /-- 扩大对象域保持同一条编码轨道，编码本身不改变。 -/
 theoremₛ Fs_code_d.mono_l {ω A B f n p} (h : Fs_code_d I ω A f n p)
     (sub : M.MemberSubset A B) : Fs_code_d I ω B f n p := by
-  obtain_dep ⟨H, trace, hp⟩ := h
+  haveₛ⟨H, trace, hp⟩ := h
   exact ⟨H, ⟨⟨trace.1.1, trace.1.2.1, fun i hi =>
     (trace.1.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩, trace.2⟩, hp⟩
 
 theoremₛ Fs_code_d.prefix_l (hZF) {ω X f g n p q} (hω hf hg)
     (h : Fs_code_d I ω X f n p) (k : Fs_code_d I ω X g n q) : p = q ↔ Senv_agree_d I n f g := by
-  obtain_dep ⟨H, hH, hp⟩ := h
-  obtain_dep ⟨G, hG, hq⟩ := k
+  haveₛ⟨H, hH, hp⟩ := h
+  haveₛ⟨G, hG, hq⟩ := k
   balance [hH.prefix_l, hH.1.input_mem_of_pairMember]
 
 theoremₛ Fs_code_d.bound_l {ω X f n p} (h) : M.mem n ω ∧ M.mem p X :=

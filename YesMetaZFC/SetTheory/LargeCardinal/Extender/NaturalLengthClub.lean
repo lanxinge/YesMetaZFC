@@ -28,22 +28,22 @@ theoremₛ Eg_piece_d.local_l (lim : M.IsLimitOrdinal χ) (lu : InnerModel.Ja_va
     (ht : Ra_height_d χ U) (piece : Eg_piece_d ω χ F V R) (yu : M.mem Y U) :
     ∃ δ, M.mem δ χ ∧ ∀ γ, M.mem γ χ → M.MemberSubset δ γ →
       ∀ P, Eg_piece_d ω γ F V P → ∀ p, M.mem p Y → (M.mem p R ↔ M.mem p P) := by
-  obtain_dep ⟨δ,W,dc,_,⟨_,_,lw,height⟩,yw,_⟩ := fillₛ ja_layer_pair_l via []
+  haveₛ⟨δ,W,dc,_,⟨_,_,lw,height⟩,yw,_⟩ := ja_layer_pair_l via []
   have tr := ja_value_trans_l K lw
   refine ⟨δ,dc,?_⟩
   intro γ gc dg P small p py
   constructor
   · intro pr
-    obtain_dep ⟨n,nw,a,inj,x,xv,tag,hit⟩ := (piece p).mp pr
+    haveₛ⟨n,nw,a,inj,x,xv,tag,hit⟩ := (piece p).mp pr
     have aw := (tag.mem_l M tr (tr Y yw p py)).1
     have fn := (co_inj0_iff_l k).mp inj
     refine (small p).mpr ⟨n,nw,a,(co_inj0_iff_l k).mpr ⟨⟨fn.1.1,fn.1.2.1,?_⟩,fn.2⟩,x,xv,tag,hit⟩
     intro i ni
-    obtain_dep ⟨z,zc,iz⟩ := fn.1.2.2 i ni
+    haveₛ⟨z,zc,iz⟩ := fn.1.2.2 i ni
     have zw := (rd_entry_transitive_l tr aw iz).2
     exact ⟨z,dg z ((height z).mpr ⟨zw,lim.1.mem zc⟩),iz⟩
   · intro pp
-    obtain_dep ⟨n,nw,a,inj,x,xv,tag,hit⟩ := (small p).mp pp
+    haveₛ⟨n,nw,a,inj,x,xv,tag,hit⟩ := (small p).mp pp
     have fn := (co_inj0_iff_l k).mp inj
     exact (piece p).mpr ⟨n,nw,a,(co_inj0_iff_l k).mpr
       ⟨fn.1.mono_target_l I (lim.1.transitive _ gc),fn.2⟩,x,xv,tag,hit⟩
@@ -58,8 +58,8 @@ theoremₛ Eg_piece_d.club_or_absent_l (hw : M.IsOmega ω)
         ∀ P, Eg_piece_d ω γ F V P → ¬ M.mem P X) := by
   rcases (fillₛ drop.club_or_cut_l via []) with club | ⟨zero,Y,yu,Q,cut,out⟩
   · exact .inl club
-  obtain_dep ⟨δ,dc,agree⟩ := piece.local_l Z lim lu ht yu
-  obtain_dep ⟨T,f,_,tr,yt,fu,fn⟩ := fillₛ ja_container_l via []
+  haveₛ⟨δ,dc,agree⟩ := piece.local_l Z lim lu ht yu
+  haveₛ⟨T,f,_,tr,yt,fu,fn⟩ := ja_container_l via []
   have ux := ja_value_mono_l K s.above lu s.level
   have cl := (ja_value_closed_l K s.ordinal s.level).1
   refine .inr ⟨zero,δ,dc,?_⟩

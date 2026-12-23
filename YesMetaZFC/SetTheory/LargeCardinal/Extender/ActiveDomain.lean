@@ -45,22 +45,22 @@ include hw lim lx lb lv vx dv map pass bb dd low
 private theoremₛ eg_power_image_l (nw : M.mem n ω) (sp : Ep_space_d d₀ n D') :
     M.mem D' W ∧ ∃ D, Ep_space_d d n D ∧ Rd_entry_d D D' j₀ := by
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨V',_,vv⟩ := map.inject.1.2.2 V vx
-  obtain_dep ⟨_,_,_,hist,_⟩ := map.history_l Z pass (ja_value_trans_l K lx)
+  haveₛ⟨V',_,vv⟩ := map.inject.1.2.2 V vx
+  haveₛ⟨_,_,_,hist,_⟩ := map.history_l Z pass (ja_value_trans_l K lx)
       (ja_value_closed_l K lim.1 lx) lb.1 lv bb vv
   have level := (ra_history_sound_l Z hist).1
   have dv' := (pass.member dd vv).mp dv
-  obtain_dep ⟨D,Dv,pow⟩ := ja_finite_space_l Z hw lb.1 lv dv nw
+  haveₛ⟨D,Dv,pow⟩ := ja_finite_space_l Z hw lb.1 lv dv nw
   have src : Ep_space_d d n D := fun u => (pow u).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
   haveₛ nn := map.natural_l via [tx V vx _ (ja_nat_subset_l Z hw lv dv _ nw)]
-  obtain_dep ⟨Q,_,dq⟩ := map.inject.1.2.2 D (tx V vx _ Dv)
+  haveₛ⟨Q,_,dq⟩ := map.inject.1.2.2 D (tx V vx _ Dv)
   have a : Eg_power_d V d n D := fun u _ => src u
   have bnd : Eg_power_d V' d₀ n Q := by
     transferₛ from a via map.delta using [vv,dd,nn,dq,eg_power_delta_l] reading eg_power_sat_l
   haveₛ target := bnd.space_l via [hist.1, (pass.member dq vv).mp Dv]
   obtain rfl := Z.1.eq_of_same_members Q D' fun u => (target u).trans (sp u).symm
-  obtain_dep ⟨T,tv,_,dt⟩ := ja_transitive_enclosure_l Z lv Dv
-  obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T (tx V vx _ tv)
+  haveₛ⟨T,tv,_,dt⟩ := ja_transitive_enclosure_l Z lv Dv
+  haveₛ⟨U,_,tu⟩ := map.inject.1.2.2 T (tx V vx _ tv)
   exact ⟨(low _).mpr ⟨T,tv,U,tu,(pass.member dq tu).mp dt⟩,D,src,dq⟩
 
 variable (tz : M.TransitiveSet X') (co : Ra_cofinal_d X' j₀) (cl : Ra_closed_d H X)
@@ -73,7 +73,7 @@ theoremₛ Eg_ready_d.domain_l (cw : Rd_closed_d W) : Eg_domain_d ω d₀ X' H' 
   have vz := tx V vx
   have cz := (fillₛ map.closed_l via [lim.1]).1
   intro n nw D' sp
-  obtain_dep ⟨dw,D,source,ds⟩ := fillₛ eg_power_image_l via []
+  haveₛ⟨dw,D,source,ds⟩ := eg_power_image_l via []
   haveₛ nn := map.natural_l via [vz _ (ja_nat_subset_l Z hw lv dv _ nw)]
   refine ⟨dw,?_⟩
   intro z zz oz a inj x y xd diff
@@ -82,7 +82,7 @@ theoremₛ Eg_ready_d.domain_l (cw : Rd_closed_d W) : Eg_domain_d ω d₀ X' H' 
     (low t).mpr (bound.upper_l Z lim.1 lx map co cl fin vz sub yes)
   have test (xw : M.mem x W) : Eg_yes_d X' H' a x ↔ ¬ Eg_yes_d X' H' a y := by
     have yw := cw .diff D' x D' dw xw dw y diff
-    obtain_dep ⟨T,U,tv,tu,xt,yt⟩ := low.pair_l Z map pass lx lv vx cw xw yw
+    haveₛ⟨T,U,tv,tu,xt,yt⟩ := low.pair_l Z map pass lx lv vx cw xw yw
     exact ready.image_l Z lim lx tz map co cl fin sub nw nn source ds tv tu xt yt zz oz az inj xd diff
   refine ⟨⟨fun h => h.elim high (fun g => cw .diff D' y D' dw (high g) dw x (eg_complement_back_l xd diff)),?_⟩,
     fun ⟨u,v⟩ => (test (high u)).mp u v⟩

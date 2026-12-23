@@ -27,8 +27,8 @@ private theoremₛ dj_level_compare_l (Z : M.Models ZF) {X U Y V}
     Dj_initial_d X U Y V ∨ Dj_initial_d Y V X U := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a, oa, ha⟩ := hx
-  obtain_dep ⟨b, ob, hb⟩ := hy
+  haveₛ⟨a, oa, ha⟩ := hx
+  haveₛ⟨b, ob, hb⟩ := hy
   obtainₛ P, hp := ⟪U ∪ V⟫
   have xP := ja_value_congr_l K oa ha fun t ht =>
     ⟨fun hu => (hp t).mpr (.inl hu), fun hP =>
@@ -57,25 +57,25 @@ theoremₛ dj_compare_l (Z) {D X U E Y W a} (oa : M.IsOrdinal a)
       Dj_iterate_d k D X U δ δ X' U' ∧ Dj_iterate_d k E Y W δ δ Y' W' ∧
       (Dj_initial_d X' U' Y' W' ∨ Dj_initial_d Y' W' X' U') := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨δ, α, L, Q, G, K, V, β, l, q, g, b, u, aδ, lim, sα, p, dd, sβ, r, ee, cofinal⟩ :=
+  haveₛ⟨δ, α, L, Q, G, K, V, β, l, q, g, b, u, aδ, lim, sα, p, dd, sβ, r, ee, cofinal⟩ :=
     dj_common_index_l Z oa left right
-  obtain_dep ⟨X', U', c, R, st⟩ := p.at_index_l dd
-  obtain_dep ⟨Y', W', d, S, su⟩ := r.at_index_l ee
-  obtain_dep ⟨_, _, _, _, _, _, _, _, sx, _⟩ := p.limit_access_l Z sα.predecessor_mem lim st
-  obtain_dep ⟨_, _, _, _, _, _, _, _, sy, _⟩ := r.limit_access_l Z sβ.predecessor_mem lim su
+  haveₛ⟨X', U', c, R, st⟩ := p.at_index_l dd
+  haveₛ⟨Y', W', d, S, su⟩ := r.at_index_l ee
+  haveₛ⟨_, _, _, _, _, _, _, _, sx, _⟩ := p.limit_access_l Z sα.predecessor_mem lim st
+  haveₛ⟨_, _, _, _, _, _, _, _, sy, _⟩ := r.limit_access_l Z sβ.predecessor_mem lim su
   have hx := (fillₛ p.stages .. st).1
   have hy := (fillₛ r.stages .. su).1
   have agree A (ax : M.mem A X') (ay : M.mem A Y') : M.mem A U' ↔ M.mem A W' := by
     classical
     by_cases sub : M.MemberSubset A δ
-    · obtain_dep ⟨i, hi, tx⟩ := fillₛ p.limit_measure_tail_l via []
-      obtain_dep ⟨j, hj, ty⟩ := fillₛ r.limit_measure_tail_l via []
+    · haveₛ⟨i, hi, tx⟩ := p.limit_measure_tail_l via []
+      haveₛ⟨j, hj, ty⟩ := r.limit_measure_tail_l via []
       have later : ∃ t, M.mem t δ ∧ M.mem i t ∧ M.mem j t ∧ Rd_entry_d t t K ∧ Rd_entry_d t t b := by
         rcases lim.1.compare_eq_l Z.1 hi hj with rfl | ij | ji
         · balance via []
         · exact (cofinal j hj).imp fun t ⟨ht, jt, p, r⟩ => ⟨ht, (lim.1.mem ht).transitive j jt i ij, jt, p, r⟩
         · exact (cofinal i hi).imp fun t ⟨ht, it, p, r⟩ => ⟨ht, it, (lim.1.mem ht).transitive i it j ji, p, r⟩
-      obtain_dep ⟨t, ht, it, jt, kt, bt⟩ := later
+      haveₛ⟨t, ht, it, jt, kt, bt⟩ := later
       balance [tx]
     · exact iff_of_false (fun h => sub (hx.ultra.base.bounds A h)) (fun h => sub (hy.ultra.base.bounds A h))
   exact ⟨δ, X', U', Y', W', aδ, lim,

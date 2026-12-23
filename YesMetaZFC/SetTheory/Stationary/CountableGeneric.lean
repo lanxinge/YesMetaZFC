@@ -31,9 +31,9 @@ theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
     (support : ∀ b, M.mem b D → ∀ z, M.mem z b → M.MemberSubset z U)
     (capture : ∀ X, M.mem X a → M.mem D X → Ch_capture_d D X) :
     ∃ b, M.mem b D ∧ G b := by
-  obtain_dep ⟨s,_,_,seed⟩ := ft_seed_rep_l 𝕀 Z₀ ga union (fun _ h => h)
-  obtain_dep ⟨ja,ia⟩ := ft_image_total_l Z₀ order generic a
-  obtain_dep ⟨jD,iD⟩ := ft_image_total_l Z₀ order generic D
+  haveₛ⟨s,_,_,seed⟩ := ft_seed_rep_l 𝕀 Z₀ ga union (fun _ h => h)
+  haveₛ⟨ja,ia⟩ := ft_image_total_l Z₀ order generic a
+  haveₛ⟨jD,iD⟩ := ft_image_total_l Z₀ order generic D
   let φ := set! (x D) ⟪∀ X ∈ x, D ∈ X → ⌜ch_capture_m⌝ₚ(D, X)⟫
   let ρ : Env M 2 := ⟨fun i => [a,D].get i,fun _ => a⟩
   let σ : Env N 2 := ⟨fun i => [ja,jD].get i,fun _ => ja⟩
@@ -47,13 +47,13 @@ theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
     exact target
   have hs := (fillₛ ft_seed_generic_l via [(generic.proper a ga).1, ia]).mpr ga
   have hd := (fillₛ ft_seed_exact_l via [jD]).mpr ⟨D,inside,iD⟩
-  obtain_dep ⟨q,hqD,hqS,t,ht,hit⟩ := all (ft_class_l Z₀ order generic s) hs hd
-  obtain_dep ⟨b,_,ib⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed q).mp hqS
+  haveₛ⟨q,hqD,hqS,t,ht,hit⟩ := all (ft_class_l Z₀ order generic s) hs hd
+  haveₛ⟨b,_,ib⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed q).mp hqS
   have hbD := (ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) ib iD).mp hqD
   obtainₛ B, unionB := ⟪⋃b⟫
   have sub : M.MemberSubset B U := fun x hx => ((unionB x).mp hx).elim fun z hz => support b hbD z hz.1 x hz.2
-  obtain_dep ⟨r,_,_,seedB⟩ := ft_seed_rep_l 𝕀 Z₀ ga union sub
-  obtain_dep ⟨jB,iB⟩ := ft_image_total_l Z₀ order generic B
+  haveₛ⟨r,_,_,seedB⟩ := ft_seed_rep_l 𝕀 Z₀ ga union sub
+  haveₛ⟨jB,iB⟩ := ft_image_total_l Z₀ order generic B
   let ψ : Formula 1 2 := Formula.isUnion (.bound 0) (.bound 1)
   let τ : Env M 2 := ⟨fun i => [B,b].get i,fun _ => b⟩
   let ν : Env N 2 := ⟨fun i => [jB,q].get i,fun _ => q⟩
@@ -67,13 +67,13 @@ theoremₛ ft_capture_seed_l {a U D} (ga : G a) (union : M.IsUnionOf U a)
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨y,_,iy⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed x).mp (hit.1 x hx)
+      haveₛ⟨y,_,iy⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seed x).mp (hit.1 x hx)
       have hyB := (ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) iy iB).mp ((imageUnion x).mpr (hit.2.1 x hx))
       exact (ft_seed_exact_l hZFC hω rank carrier order generic seedB x).mpr ⟨y,hyB,iy⟩
     · intro hx
-      obtain_dep ⟨y,hyB,iy⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seedB x).mp hx
+      haveₛ⟨y,hyB,iy⟩ := (ft_seed_exact_l hZFC hω rank carrier order generic seedB x).mp hx
       have hxS := (ft_seed_exact_l hZFC hω rank carrier order generic seed x).mpr ⟨y,sub y hyB,iy⟩
-      obtain_dep ⟨z,hz,hxz⟩ := (imageUnion x).mp ((ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) iy iB).mpr hyB)
+      haveₛ⟨z,hz,hxz⟩ := (imageUnion x).mp ((ft_image_member_l Z₀ order generic (fun _ hq => ft_generic_point_l Z₀ carrier generic hq) iy iB).mpr hyB)
       exact hit.2.2 z hz x hxz hxS
   exact ⟨b,hbD,(fillₛ ft_seed_generic_l .. (valid b hbD) unionB seedB ib).mp (eq ▸ ht)⟩
 
@@ -118,16 +118,16 @@ theoremₛ ct_relative_predense_l (hZF : M.Models ZF) {ω V Q S p D}
   refine ⟨A,fun q hq => ?_,read⟩
   have hqQ := (carrier q).mpr hq
   by_cases compat : Ct_compatible_d I ω V p q
-  · obtain_dep ⟨c,hc,cp,cq⟩ := compat
+  · haveₛ⟨c,hc,cp,cq⟩ := compat
     have hcQ := (carrier c).mpr hc
-    obtain_dep ⟨d,hd,hdD⟩ := dense c ⟨hcQ,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hcQ),
+    haveₛ⟨d,hd,hdD⟩ := dense c ⟨hcQ,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hcQ),
       (order c p).mpr ⟨hcQ,hp,cp⟩⟩
     have dc := ((order d c).mp hd.2.2).2.2
     have condition := (carrier d).mp hd.1
-    obtain_dep ⟨_,X,_,union,_⟩ := condition.1
+    haveₛ⟨_,X,_,union,_⟩ := condition.1
     exact_pack ⟨d,(read d).mpr ⟨hd.1,Or.inl hdD⟩,condition,d,condition,
       ft_le_trans_l hZF.1 dc cq,ft_le_refl_l union⟩
-  · obtain_dep ⟨_,X,_,union,_⟩ := hq.1
+  · haveₛ⟨_,X,_,union,_⟩ := hq.1
     exact_pack ⟨q,(read q).mpr ⟨hqQ,Or.inr compat⟩,hq,q,hq,ft_le_refl_l union,ft_le_refl_l union⟩
 
 omit I in
@@ -153,21 +153,21 @@ theoremₛ sh14_restriction_generic_l (hZFC : M.Models ZFC)
       ((power D).mpr (fun b hb => sub b ((small b).mp (valid b hb)).1.1))
       (fun b hb => (small b).mp (valid b hb)) above dense
   refine ⟨(fun p hp => ⟨hp.1,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ hp.1)⟩),?_,?_,?_,?_⟩
-  · obtain_dep ⟨p,hp,gp⟩ := hit (fun _ h => h) (ct_predense_carrier_l J small)
+  · haveₛ⟨p,hp,gp⟩ := hit (fun _ h => h) (ct_predense_carrier_l J small)
     balance via []
   · intro p q hp hq pq
     have pP := small.full_subset_l J carrier above p hp.1
     have qP := small.full_subset_l J carrier above q hq
     exact ⟨hq,generic.upward p q hp.2 qP ((order p q).mpr ⟨pP,qP,((read p q).mp pq).2.2⟩)⟩
   · intro p q hp hq
-    obtain_dep ⟨r,hr,gr,rp,rq⟩ := ct_restriction_common_l Z hω limit low small carrier above order generic hp.1 hq.1 hp.2 hq.2
+    haveₛ⟨r,hr,gr,rp,rq⟩ := ct_restriction_common_l Z hω limit low small carrier above order generic hp.1 hq.1 hp.2 hq.2
     balance [hp.1, hq.1]
   · intro p hp D dense
-    obtain_dep ⟨A,predense,member⟩ := ct_relative_predense_l J Z small read hp.1 dense
-    obtain_dep ⟨q,hqA,gq⟩ := hit (fun q hq => ((member q).mp hq).1) predense
+    haveₛ⟨A,predense,member⟩ := ct_relative_predense_l J Z small read hp.1 dense
+    haveₛ⟨q,hqA,gq⟩ := hit (fun q hq => ((member q).mp hq).1) predense
     obtain ⟨hq,hd|incompatible⟩ := (member q).mp hqA
     · balance via []
-    · obtain_dep ⟨r,hr,_,rp,rq⟩ := ct_restriction_common_l Z hω limit low small carrier above order generic hp.1 hq hp.2 gq
+    · haveₛ⟨r,hr,_,rp,rq⟩ := ct_restriction_common_l Z hω limit low small carrier above order generic hp.1 hq hp.2 gq
       exact (incompatible ⟨r,(small r).mp hr,rp,rq⟩).elim
 
 end YesMetaZFC.SetTheory.Stationary

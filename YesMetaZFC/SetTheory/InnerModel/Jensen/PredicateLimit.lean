@@ -46,12 +46,12 @@ theoremₛ Pl_cone_d.read_l {p : Formula 1 n} (h : Pr_limit_d p) : p.FreeClosed 
     · intro all
       apply (Formula.satisfies_forall_iff ..).mpr
       intro y
-      obtain_dep ⟨U,P,g,e,Q,su,ξ,u,leg',eq,args⟩ := cone.lift_l k sy cp ok sx leg ρ η par y
+      haveₛ⟨U,P,g,e,Q,su,ξ,u,leg',eq,args⟩ := cone.lift_l k sy cp ok sx leg ρ η par y
       exact (ih cp su leg' (ξ.push u) (η.push y) args).mp ((Formula.satisfies_forall_iff ..).mp (eq.mp all) u)
     · intro all
       apply (Formula.satisfies_forall_iff ..).mpr
       intro x
-      obtain_dep ⟨b,by',xb⟩ := (cone.inject leg).1.2.2 _ x.property
+      haveₛ⟨b,by',xb⟩ := (cone.inject leg).1.2.2 _ x.property
       exact (ih cp sx leg (ρ.push x) (η.push ⟨b,by'⟩) (Fin.cases xb par)).mpr
         ((Formula.satisfies_forall_iff ..).mp all ⟨b,by'⟩)
   | ex ok _ ih =>
@@ -59,12 +59,12 @@ theoremₛ Pl_cone_d.read_l {p : Formula 1 n} (h : Pr_limit_d p) : p.FreeClosed 
     constructor
     · intro yes
       obtainₛ x from (Formula.satisfies_exists_iff ..).mp yes
-      obtain_dep ⟨b,by',xb⟩ := (cone.inject leg).1.2.2 _ x.property
+      haveₛ⟨b,by',xb⟩ := (cone.inject leg).1.2.2 _ x.property
       exact (Formula.satisfies_exists_iff ..).mpr
         ⟨⟨b,by'⟩,(ih cp sx leg (ρ.push x) (η.push ⟨b,by'⟩) (Fin.cases xb par)).mp hx⟩
     · intro yes
       obtainₛ y from (Formula.satisfies_exists_iff ..).mp yes
-      obtain_dep ⟨U,P,g,e,Q,su,ξ,u,leg',eq,args⟩ := cone.lift_l k sy cp ok sx leg ρ η par y
+      haveₛ⟨U,P,g,e,Q,su,ξ,u,leg',eq,args⟩ := cone.lift_l k sy cp ok sx leg ρ η par y
       exact eq.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨u,(ih cp su leg' (ξ.push u) (η.push y) args).mpr hy⟩)
 
 theoremₛ Pl_cone_d.elementary_l (sx : Spred_d I c X A R) (leg : L X A f) :

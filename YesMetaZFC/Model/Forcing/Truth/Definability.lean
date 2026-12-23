@@ -68,8 +68,8 @@ theoremₛ dense_intro_l {P} (h : Lower_d M B R z P)
 theoremₛ dense_idem_l {P} {p}
     (h : Dense_d M B R z (Dense_d M B R z P) p) : Dense_d M B R z P p := by
   intro q hq
-  obtain_dep ⟨r, hr, hd⟩ := h q hq
-  obtain_dep ⟨s, hs, hP⟩ := hd r (below_refl_l O hr.1 hr.2.1)
+  haveₛ⟨r, hr, hd⟩ := h q hq
+  haveₛ⟨s, hs, hP⟩ := hd r (below_refl_l O hr.1 hr.2.1)
   exact ⟨s, below_trans_l O hq.1 hs hr, hP⟩
 
 /-- 原子条件的主滤子给出实际泛型实例：任意模型内稠密集都必须遇到该原子。 -/
@@ -81,7 +81,7 @@ theoremₛ generic_atom_l {a} (ha : M.mem a B) (hn : a ≠ z)
   upward p q hp hq h := ⟨hq, O.trans a p q ha hp.1 hq hp.2 h⟩
   directed p q hp hq := ⟨a, ⟨ha, O.refl a ha⟩, hp.2, hq.2⟩
   meets p hp D hd := by
-    obtain_dep ⟨q, hq, hD⟩ := hd a ⟨ha, hn, hp.2⟩
+    haveₛ⟨q, hq, hD⟩ := hd a ⟨ha, hn, hp.2⟩
     balance [hq.1]
 
 omit O in
@@ -108,7 +108,7 @@ theoremₛ eq_force_lower_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (hs : Name_d M B s) (ht : Name_d M B t) :
     Lower_d M B R z (fun p => Eq_force_d M B R z p s t) := by
   intro p q hp hq h
-  obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
+  haveₛ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
   refine_balance [Iff.mpr, eq_force_unfold_weak_l]
   exact ⟨hq.1, fun a b hab r hr' => hl a b hab r (below_trans_l O hp hr' hq),
     fun a b hab r hr' => hr a b hab r (below_trans_l O hp hr' hq)⟩
@@ -128,8 +128,8 @@ theoremₛ eq_force_dense_weak_l (kp sep)
       (pick : ∀ {r}, Eq_force_d M B R z r s t → Eq_match_d M k B R z r a b) :
       Eq_match_d M k B R z p a b := by
     intro u v huv q hq hqb
-    obtain_dep ⟨r, hr, he⟩ := h q hq
-    obtain_dep ⟨w, d, c, hv, hd, hvc, he⟩ := (pick he) u v huv r (below_refl_l O hr.1 hr.2.1)
+    haveₛ⟨r, hr, he⟩ := h q hq
+    haveₛ⟨w, d, c, hv, hd, hvc, he⟩ := (pick he) u v huv r (below_refl_l O hr.1 hr.2.1)
       (O.trans r q v hr.1 hq.1 (name_entry_l M ha huv).2 hr.2.2 hqb)
     exact_pack ⟨w, d, c, below_trans_l O hq.1 hv hr, hd, hvc, he⟩
   exact ⟨hp, hm false hs fun he => ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.1,
@@ -175,7 +175,7 @@ private theoremₛ defined_force5_l
 
 theoremₛ defined_set_sep_l (sep : Sep_schema_d M) {P} (h : Defined_d M P) (B) :
     ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p := by
-  obtain_dep ⟨n, φ, ρ, hφ⟩ := h
+  haveₛ⟨n, φ, ρ, hφ⟩ := h
   obtainₛ D from sep φ ρ B
   exact ⟨D, fun p => (hD p).trans (and_congr_right fun _ => hφ p)⟩
 
@@ -187,7 +187,7 @@ theoremₛ defined_set_l (hZF : M.Models ZF) .. (h B) :
 theoremₛ defined_decide_l (hE : Extensional M) ..
     (h) (B R z : M.Domain) :
     Defined_d M (fun p => P p ∨ Neg_d M B R z P p) := by
-  obtain_dep ⟨n, φ, ρ, hφ⟩ := h
+  haveₛ⟨n, φ, ρ, hφ⟩ := h
   let e : Fin n → Term (n + 4) := fun i => .bound ⟨i.val + 4, by omega⟩
   let η := ((ρ.push B).push R).push z
   refine ⟨n + 3, { code := closedₛ[(decide_pred_m_freeClosed φ e (.bound 3) (.bound 2) (.bound 1) (.bound 0)
@@ -216,8 +216,8 @@ theoremₛ generic_pick_sep_l (sep) (hU : Generic_d M B R z U)
     {P} (hP : Defined_d M P) {p} (hp : U p)
     (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q := by
   obtainₛ D from defined_set_sep_l M sep hP B
-  obtain_dep ⟨q, hq, hqD⟩ := hU.meets p hp D (fun q hq => by
-    obtain_dep ⟨r, hr, hP⟩ := hd q hq
+  haveₛ⟨q, hq, hqD⟩ := hU.meets p hp D (fun q hq => by
+    haveₛ⟨r, hr, hP⟩ := hd q hq
     balance [hr.1])
   balance via []
 
@@ -228,10 +228,10 @@ theoremₛ generic_decide_sep_l (O : Cond_order_d M B R z) (hE sep hU) .. (hP) :
     (∃ p, U p ∧ P p) ∨ (∃ p, U p ∧ Neg_d M B R z P p) := by
   classical
   obtainₛ p from hU.inhabited
-  obtain_dep ⟨q, hq, hd⟩ := generic_pick_sep_l sep hU (defined_decide_l M hE hP B R z) hp (by
+  haveₛ⟨q, hq, hd⟩ := generic_pick_sep_l sep hU (defined_decide_l M hE hP B R z) hp (by
     intro q hq
     by_cases h : ∃ r, Below_d M B R z r q ∧ P r
-    · obtain_dep ⟨r, hr, hP⟩ := h
+    · haveₛ⟨r, hr, hP⟩ := h
       exact ⟨r, hr, Or.inl hP⟩
     · exact ⟨q, below_refl_l O hq.1 hq.2.1, Or.inr (fun r hr hP => h ⟨r, hr, hP⟩)⟩)
   exact hd.elim (fun h => Or.inl ⟨q, hq, h⟩) (fun h => Or.inr ⟨q, hq, h⟩)
@@ -245,7 +245,7 @@ theoremₛ generic_neg_sep_l (O hE sep hU) ..
     (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p := by
   constructor
   · rintro ⟨p, hp, hn⟩ ⟨q, hq, hP⟩
-    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    haveₛ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     have hr' := hU.proper r hr
     exact hn r ⟨hr'.1, hr'.2, hrp⟩ (hl q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hP)
   · exact fun h => (generic_decide_sep_l O hE sep hU hP).elim (False.elim ∘ h) id

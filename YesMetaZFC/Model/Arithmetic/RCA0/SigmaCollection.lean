@@ -19,7 +19,7 @@ theoremₛ positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m 
   apply (collect_iff_m φ).mpr
   intro η K hit
   have hO := Internal.qf_m h
-  obtain_dep ⟨θ, hθ, e⟩ := approximate_m.{u} hφ
+  haveₛ⟨θ, hθ, e⟩ := approximate_m.{u} hφ
   let p := ex_lt_m vₘ[.here] θ
   have eq (i q : D) : p.satisfies ((η.pushBound i).pushFree q) ↔
       ∃ y : D, Z2.lt_l y q ∧ θ.satisfies (((η.pushBound i).pushBound y).pushFree q) :=
@@ -27,12 +27,12 @@ theoremₛ positive_m (h : Theory.Models L ParamInd.theory_m) (hφ : Positive_m 
   have cert (i : D) (hi : Z2.lt_l i K) : ∃ q : D, p.satisfies ((η.pushBound i).pushFree q) := by
     obtain ⟨y, hy⟩ := hit i hi
     obtain ⟨b, hb⟩ := (e L h _).2 hy
-    obtain_dep ⟨q, bq, yq⟩ := Internal.bound_m hO b y
+    haveₛ⟨q, bq, yq⟩ := Internal.bound_m hO b y
     exact ⟨q, (eq i q).mpr ⟨y, yq, hb q bq⟩⟩
   obtain ⟨B, cover⟩ := uniform_m h p (.ex _ hθ) η K cert
   refine ⟨B, fun i hi => ?_⟩
-  obtain_dep ⟨q, qB, hq⟩ := cover i hi
-  obtain_dep ⟨y, yq, hy⟩ := (eq i q).mp hq
+  haveₛ⟨q, qB, hq⟩ := cover i hi
+  haveₛ⟨y, yq, hy⟩ := (eq i q).mp hq
   have le := PA.le_trans_m hO (PA.le_succ_m (Fragment.robinson_m hO) q) qB
   exact ⟨y, PA.le_trans_m hO yq le, (e L h _).1 q hy⟩
 

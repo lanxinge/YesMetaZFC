@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Algebra
 import YesMetaZFC.Tactic.Witness.Standard
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 序数算术的比较与分解
 本文件整理序数算术值的成员分解。加法值由左侧初段和右参数索引的尾段值组成；
@@ -18,7 +19,7 @@ theoremₛ right_isOrdinal
     {ℳ : Structure.{u}} {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ}
     {sum left right : ℳ.Domain} (hSum : ℳ.IsOrdinalAddition 𝕀 sum left right) :
     ℳ.IsOrdinal right := by
-  obtain_dep ⟨sequence, hSequence, _⟩ := hSum
+  haveₛ⟨sequence, hSequence, _⟩ := hSum
   exact hSequence.1.1
 end Structure.IsOrdinalAddition
 
@@ -28,7 +29,7 @@ theoremₛ right_isOrdinal
     {ℳ : Structure.{u}} {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ}
     {product left right : ℳ.Domain} (hProduct : ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     ℳ.IsOrdinal right := by
-  obtain_dep ⟨sequence, hSequence, _⟩ := hProduct
+  haveₛ⟨sequence, hSequence, _⟩ := hProduct
   exact hSequence.1.1
 end Structure.IsOrdinalMultiplication
 
@@ -38,7 +39,7 @@ theoremₛ exponent_isOrdinal
     {ℳ : Structure.{u}} {𝒞 : OPC} {𝕀 : 𝒞.Interpretation ℳ}
     {power base exponent : ℳ.Domain} (hPower : ℳ.IsOrdinalExponentiation 𝕀 power base exponent) :
     ℳ.IsOrdinal exponent := by
-  obtain_dep ⟨sequence, hSequence, _⟩ := hPower
+  haveₛ⟨sequence, hSequence, _⟩ := hPower
   exact hSequence.1.1
 end Structure.IsOrdinalExponentiation
 
@@ -125,8 +126,8 @@ theoremₛ ordinalAddition_mem_iff
         rintro (hM | ⟨index, hIndex, _⟩)
         · exact hCurrentSumEq.symm ▸ hM
         · exact False.elim (hEmpty index hIndex)
-      · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
-        obtain_dep ⟨previousSum, hPreviousSum, hCurrentSuccessor⟩ :=
+      · haveₛ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+        haveₛ⟨previousSum, hPreviousSum, hCurrentSuccessor⟩ :=
           (ordinalAddition_successor_iff hZF 𝕀 hPredecessorOrdinal hSuccessor).mp hCurrentSum
         have hPredecessorMem : ℳ.mem predecessor current := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
         have hPreviousMembership := hPrevious predecessor hPredecessorMem previousSum hPreviousSum
@@ -146,27 +147,27 @@ theoremₛ ordinalAddition_mem_iff
                 (hPreviousMembership member).mpr <| Or.inr ⟨index, hIndexPred, hIV⟩
             · have hIndexEq := hZF.1.eq_of_same_members index predecessor hSame
               subst index
-              obtain_dep ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 left hPredecessorOrdinal
+              haveₛ⟨_, _, hUnique⟩ := ordinalAddition_existsUnique hZF 𝕀 left hPredecessorOrdinal
               have hMemberEq : member = previousSum := by
                 balance [Eq.trans, hUnique, (hUnique previousSum hPreviousSum).symm]
               subst member
               exact (hCurrentSuccessor previousSum).mpr (Or.inr fun _ => Iff.rfl)
-      · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalAddition_limit_iff hZF 𝕀 hLimit).mp hCurrentSum
+      · haveₛ⟨range, hRange, hUnion⟩ := (ordinalAddition_limit_iff hZF 𝕀 hLimit).mp hCurrentSum
         constructor
         · intro hMember
-          obtain_dep ⟨rangeValue, hRangeValue, hMemberRange⟩ := (hUnion member).mp hMember
-          obtain_dep ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
+          haveₛ⟨rangeValue, hRangeValue, hMemberRange⟩ := (hUnion member).mp hMember
+          haveₛ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
           rcases (hPrevious index hIndex rangeValue hIndexValue member).mp hMemberRange with
             hML | ⟨earlier, hEarlierIndex, hEarlierValue⟩
           · exact Or.inl hML
           · exact Or.inr ⟨earlier, by balance [hLimit.1.transitive], hEarlierValue⟩
         · rintro (hML | ⟨index, hIndex, hIV⟩)
-          · obtain_dep ⟨index, hIndex⟩ := hLimit.2.1
-            obtain_dep ⟨rangeValue, hRangeValue, _⟩ := ordinalAddition_existsUnique hZF 𝕀 left (hLimit.1.mem hIndex)
+          · haveₛ⟨index, hIndex⟩ := hLimit.2.1
+            haveₛ⟨rangeValue, hRangeValue, _⟩ := ordinalAddition_existsUnique hZF 𝕀 left (hLimit.1.mem hIndex)
             have hMemberRange := (hPrevious index hIndex rangeValue hRangeValue member).mpr (Or.inl hML)
             exact (hUnion member).mpr ⟨rangeValue, (hRange rangeValue).mpr ⟨index, hIndex, hRangeValue⟩, hMemberRange⟩
-          · obtain_dep ⟨larger, hLarger, hIndexLarger⟩ := hLimit.2.2 index hIndex
-            obtain_dep ⟨rangeValue, hRangeValue, _⟩ := ordinalAddition_existsUnique hZF 𝕀 left (hLimit.1.mem hLarger)
+          · haveₛ⟨larger, hLarger, hIndexLarger⟩ := hLimit.2.2 index hIndex
+            haveₛ⟨rangeValue, hRangeValue, _⟩ := ordinalAddition_existsUnique hZF 𝕀 left (hLimit.1.mem hLarger)
             have hMemberRange := (hPrevious larger hLarger rangeValue hRangeValue member).mpr
               (Or.inr ⟨index, hIndexLarger, hIV⟩)
             exact (hUnion member).mpr ⟨rangeValue, (hRange rangeValue).mpr ⟨larger, hLarger, hRangeValue⟩, hMemberRange⟩
@@ -284,12 +285,11 @@ theoremₛ ordinalAddition_existsUnique_rightRemainder
   have hCandidatesSubset : ℳ.MemberSubset candidates rightSuccessor :=
     fun candidate hCandidate => ((hCandidatesSemantic candidate).mp hCandidate).1
   have hCandidatesNonempty : ∃ candidate, ℳ.mem candidate candidates := by
-    obtain_dep ⟨sum, hSum, _⟩ := ordinalAddition_existsUnique hZF 𝕀 left hRight
+    haveₛ⟨sum, hSum, _⟩ := ordinalAddition_existsUnique hZF 𝕀 left hRight
     haveₛ hRightLeSum := ordinalAddition_right_eq_or_mem via []
     exact ⟨right, (hCandidatesSemantic right).mpr
       ⟨(hRightSuccessor right).mpr (Or.inr fun _ => Iff.rfl), sum, hSum, hRightLeSum⟩⟩
-  obtain_dep ⟨remainder, hRemainderCandidate, hLeast⟩ :=
-    (fillₛ hRightSuccessorOrdinal.least_eq_l via [hZF.1])
+  haveₛ⟨remainder, hRemainderCandidate, hLeast⟩ := hRightSuccessorOrdinal.least_eq_l via [hZF.1]
   have hRemainderData := (hCandidatesSemantic remainder).mp hRemainderCandidate
   rcases hRemainderData.2 with ⟨sum, hSum, hRightSum | hRightSum⟩
   · subst sum
@@ -334,8 +334,8 @@ theoremₛ ordinalMultiplication_mem_iff
         refine ⟨fun hM => False.elim (hCurrentProductEmpty member hM), ?_⟩
         rintro ⟨index, hIndex, _⟩
         exact False.elim (hEmpty index hIndex)
-      · obtain_dep ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
-        obtain_dep ⟨previousProduct, hPreviousProduct, hCurrentAddition⟩ :=
+      · haveₛ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩ := hSuccessor
+        haveₛ⟨previousProduct, hPreviousProduct, hCurrentAddition⟩ :=
           (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hPredecessorOrdinal hSuccessor).mp hCurrentProduct
         have hPredecessorMem : ℳ.mem predecessor current := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
         have hPreviousMembership := hPrevious predecessor hPredecessorMem previousProduct hPreviousProduct
@@ -347,7 +347,7 @@ theoremₛ ordinalMultiplication_mem_iff
         constructor
         · intro hMember
           rcases hCurrentMembership.mp hMember with hMemberPrevious | ⟨remainder, hRemainder, hRemainderValue⟩
-          · obtain_dep ⟨index, hIndex, block, hBlock, remainder, hRemainder, hValue⟩ :=
+          · haveₛ⟨index, hIndex, block, hBlock, remainder, hRemainder, hValue⟩ :=
               (hPreviousMembership member).mp hMemberPrevious
             exact_pack ⟨index, (hSuccessor index).mpr (Or.inl hIndex), block, hBlock, remainder, hRemainder, hValue⟩
           · balance via []
@@ -356,21 +356,21 @@ theoremₛ ordinalMultiplication_mem_iff
           · balance [hCurrentMembership.mpr]
           · have hIndexEq := hZF.1.eq_of_same_members index predecessor hSame
             subst index
-            obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hPredecessorOrdinal
+            haveₛ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hPredecessorOrdinal
             have hBlockEq : block = previousProduct := (hUnique block hBlock).trans (hUnique previousProduct hPreviousProduct).symm
             subst block
             balance [hCurrentMembership.mpr]
-      · obtain_dep ⟨range, hRange, hUnion⟩ := (ordinalMultiplication_limit_iff hZF 𝕀 hLeft hLimit).mp hCurrentProduct
+      · haveₛ⟨range, hRange, hUnion⟩ := (ordinalMultiplication_limit_iff hZF 𝕀 hLeft hLimit).mp hCurrentProduct
         constructor
         · intro hMember
-          obtain_dep ⟨rangeValue, hRangeValue, hMemberRange⟩ := (hUnion member).mp hMember
-          obtain_dep ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
-          obtain_dep ⟨earlier, hEarlierIndex, block, hBlock, remainder, hRemainder, hValue⟩ :=
+          haveₛ⟨rangeValue, hRangeValue, hMemberRange⟩ := (hUnion member).mp hMember
+          haveₛ⟨index, hIndex, hIndexValue⟩ := (hRange rangeValue).mp hRangeValue
+          haveₛ⟨earlier, hEarlierIndex, block, hBlock, remainder, hRemainder, hValue⟩ :=
             (hPrevious index hIndex rangeValue hIndexValue member).mp hMemberRange
           exact_pack ⟨earlier, by balance [hLimit.1.transitive], block, hBlock, remainder, hRemainder, hValue⟩
         · rintro ⟨index, hIndex, block, hBlock, remainder, hRemainder, hValue⟩
-          obtain_dep ⟨larger, hLarger, hIndexLarger⟩ := hLimit.2.2 index hIndex
-          obtain_dep ⟨rangeValue, hRangeValue, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left (hLimit.1.mem hLarger)
+          haveₛ⟨larger, hLarger, hIndexLarger⟩ := hLimit.2.2 index hIndex
+          haveₛ⟨rangeValue, hRangeValue, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left (hLimit.1.mem hLarger)
           have hMemberRange := (hPrevious larger hLarger rangeValue hRangeValue member).mpr
             ⟨index, hIndexLarger, block, hBlock, remainder, hRemainder, hValue⟩
           exact (hUnion member).mpr ⟨rangeValue, (hRange rangeValue).mpr ⟨larger, hLarger, hRangeValue⟩, hMemberRange⟩
@@ -404,7 +404,7 @@ theoremₛ ordinalMultiplication_block_lt_of_index_mem
   letₛ smallerSuccessor := ⟪succₛ(smallerIndex)⟫ with hSmallerSuccessor
   have hSmallerSuccessorOrdinal : ℳ.IsOrdinal smallerSuccessor := by
     balance [KP.successor_isOrdinal, ZF.modelsKP]
-  obtain_dep ⟨successorProduct, hSuccessorProduct, _⟩ :=
+  haveₛ⟨successorProduct, hSuccessorProduct, _⟩ :=
     ordinalMultiplication_existsUnique hZF 𝕀 left hSmallerSuccessorOrdinal
   have hSmallerIndexSuccessor : ℳ.mem smallerIndex smallerSuccessor :=
     (hSmallerSuccessor smallerIndex).mpr (Or.inr fun _ => Iff.rfl)
@@ -426,7 +426,7 @@ theoremₛ ordinalMultiplication_block_lt_of_index_mem
   have hSuccessorProductLeBlock : successorProduct = largerBlock ∨ ℳ.mem successorProduct largerBlock := by
     rcases hSuccessorLeLarger with hEqual | hMember
     · subst largerIndex
-      obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hSmallerSuccessorOrdinal
+      haveₛ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hSmallerSuccessorOrdinal
       exact Or.inl <| (hUnique successorProduct hSuccessorProduct).trans (hUnique largerBlock hLargerBlock).symm
     · exact Or.inr <| ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hLeft hLeftNonempty
         smallerSuccessor largerIndex hSmallerSuccessorOrdinal hLargerIndex hMember
@@ -457,7 +457,7 @@ theoremₛ ordinalMultiplication_block_values_mem_iff
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hFirstIndex hSecondIndex with
       hIndexEq | hIndexOrder | hReverse
     · subst secondIndex
-      obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hFirstIndex
+      haveₛ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hFirstIndex
       have hBlockEq : firstBlock = secondBlock := by
         balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
       subst secondBlock
@@ -473,7 +473,7 @@ theoremₛ ordinalMultiplication_block_values_mem_iff
   · rintro (hIndexOrder | ⟨hIndexEq, hRemainderOrder⟩)
     · balance [ordinalMultiplication_block_lt_of_index_mem]
     · subst secondIndex
-      obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hFirstIndex
+      haveₛ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hFirstIndex
       have hBlockEq : firstBlock = secondBlock := by
         balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
       subst secondBlock
@@ -495,7 +495,7 @@ theoremₛ ordinalMultiplication_block_coordinates_unique
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hFirstIndex hSecondIndex with
     hIndexEq | hFirstSecond | hSecondFirst
   · subst secondIndex
-    obtain_dep ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hFirstIndex
+    haveₛ⟨_, _, hUnique⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left hFirstIndex
     have hBlockEq : firstBlock = secondBlock := by
       balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
     subst secondBlock
@@ -528,8 +528,8 @@ theoremₛ ordinalDivision_existsUnique_pair
   have hCandidatesSubset : ℳ.MemberSubset candidates dividendSuccessor :=
     fun candidate hCandidate => ((hCandidatesSemantic candidate).mp hCandidate).1
   have hCandidatesNonempty : ∃ candidate, ℳ.mem candidate candidates := by
-    obtain_dep ⟨dividendBlock, hDividendBlock, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 divisor hDividend
-    obtain_dep ⟨successorProduct, hSuccessorProduct, _⟩ :=
+    haveₛ⟨dividendBlock, hDividendBlock, _⟩ := ordinalMultiplication_existsUnique hZF 𝕀 divisor hDividend
+    haveₛ⟨successorProduct, hSuccessorProduct, _⟩ :=
       ordinalMultiplication_existsUnique hZF 𝕀 divisor hDividendSuccessorOrdinal
     have hDividendBlockSuccessor := ordinalMultiplication_isIncreasingOnOrdinals hZF 𝕀 hDivisor hDivisorNonempty
       dividend dividendSuccessor hDividend hDividendSuccessorOrdinal
@@ -544,14 +544,13 @@ theoremₛ ordinalDivision_existsUnique_pair
     exact ⟨dividend, (hCandidatesSemantic dividend).mpr
       ⟨(hDividendSuccessor dividend).mpr (Or.inr fun _ => Iff.rfl),
         dividendSuccessor, hDividendSuccessor, successorProduct, hSuccessorProduct, hDividendProduct⟩⟩
-  obtain_dep ⟨quotient, hQuotientCandidate, hLeast⟩ :=
-    (fillₛ hDividendSuccessorOrdinal.least_eq_l via [hZF.1])
+  haveₛ⟨quotient, hQuotientCandidate, hLeast⟩ := hDividendSuccessorOrdinal.least_eq_l via [hZF.1]
   have hQuotientData := (hCandidatesSemantic quotient).mp hQuotientCandidate
-  obtain_dep ⟨quotientSuccessor, hQuotientSuccessor, quotientSuccessorProduct,
+  haveₛ⟨quotientSuccessor, hQuotientSuccessor, quotientSuccessorProduct,
     hQuotientSuccessorProduct, hDividendProduct⟩ := hQuotientData.2
   have hQuotientSuccessorOrdinal : ℳ.IsOrdinal quotientSuccessor := by
     balance [Structure.IsOrdinalMultiplication.right_isOrdinal]
-  obtain_dep ⟨index, hIndexSuccessor, block, hBlock, remainder, hRemainder, hDividendDecomposition⟩ :=
+  haveₛ⟨index, hIndexSuccessor, block, hBlock, remainder, hRemainder, hDividendDecomposition⟩ :=
     (ordinalMultiplication_mem_iff hZF 𝕀 hDivisor hQuotientSuccessorOrdinal hQuotientSuccessorProduct).mp hDividendProduct
   have hIndexEq : index = quotient := by
     rcases (hQuotientSuccessor index).mp hIndexSuccessor with hIndexQuotient | hSame
@@ -559,7 +558,7 @@ theoremₛ ordinalDivision_existsUnique_pair
       have hIndexOrdinal := Structure.IsOrdinalMultiplication.right_isOrdinal hBlock
       have hIndexSuccessorOrdinal : ℳ.IsOrdinal indexSuccessor := by
         balance [KP.successor_isOrdinal, ZF.modelsKP]
-      obtain_dep ⟨indexSuccessorProduct, hIndexSuccessorProduct, _⟩ :=
+      haveₛ⟨indexSuccessorProduct, hIndexSuccessorProduct, _⟩ :=
         ordinalMultiplication_existsUnique hZF 𝕀 divisor hIndexSuccessorOrdinal
       have hDividendIndexSuccessor : ℳ.mem dividend indexSuccessorProduct :=
         (ordinalMultiplication_mem_iff hZF 𝕀 hDivisor hIndexSuccessorOrdinal hIndexSuccessorProduct).mpr
@@ -593,8 +592,7 @@ theoremₛ ordinalDivision_existsUnique
           ℳ.IsOrdinalDivision 𝕀
             dividend divisor otherQuotient otherRemainder) →
           otherQuotient = quotient := by
-  obtain_dep ⟨quotient, remainder, hDivision, hUnique⟩ :=
-    (fillₛ ordinalDivision_existsUnique_pair via [𝕀, hDividend])
+  haveₛ⟨quotient, remainder, hDivision, hUnique⟩ := ordinalDivision_existsUnique_pair via [𝕀, hDividend]
   refine ⟨quotient, ⟨remainder, hDivision, fun _ hOther => (hUnique _ _ hOther).2⟩, ?_⟩
   rintro otherQuotient ⟨otherRemainder, hOther⟩
   balance [hUnique]

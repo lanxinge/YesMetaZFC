@@ -33,10 +33,10 @@ theoremₛ graph_l {a f P} (ad : D.MemberSubset a d)
   haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
   have wd : D.mem w d := Eq.mpr (congrArg (fun x => M.mem x d.val) eq) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
-  obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J d
+  haveₛ⟨t, next⟩ := ZF.exists_hartogsNumber W J d
   have dt := (next.2 d card.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
   haveₛ reg := ZFC.hartogs_regular_l via []
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W reg.isCardinal
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W reg.isCardinal
   haveₛ yh := cut.hereditary_l via []
   have dh := ZF.h_ordinal_l J W reg.isLimitOrdinal hh dt
   have incl := ZF.h_subsets_l J W reg.isLimitOrdinal hh dh
@@ -59,14 +59,14 @@ theoremₛ strong_limit_l : D.IsStrongLimitCardinal J d := by
       (pow ⟨x, P.property.transitive_l Z xp⟩).mp xp ⟨i, (P.property.transitive_l Z xp).transitive_l Z ix⟩ ix
     exact cut.iterable.no_power_l Z (fun x xv => (cut.trace.1 x xv).1) ad fy small
       (KP.kp_injection_image_l l k Subtype.val im.inj im.full inj)
-  obtain_dep ⟨a, ca, _, bij⟩ := ZFC.cardinal_rep_l J cm P
+  haveₛ⟨a, ca, _, bij⟩ := ZFC.cardinal_rep_l J cm P
   have lt : D.mem a d := by
     rcases KP.ordinal_trichotomy_l l ca.1 card.1 with eq | lt | gt
     · exact (no ⟨_, eq ▸ bij.1⟩).elim
     · exact lt
     · obtainₛ _, inc := ⟪d ↪ a⟫ using J via W, (ca.1.transitive _ gt)
       exact (no (ZF.exists_compositionInjection W J inc bij.1)).elim
-  obtain_dep ⟨_, rev⟩ := ZF.exists_inverseBijection W J bij
+  haveₛ⟨_, rev⟩ := ZF.exists_inverseBijection W J bij
   obtainₛ _, inc := ⟪a ↪ d⟫ using J via W, (card.1.transitive a lt)
   exact ⟨ZF.exists_compositionInjection W J rev.1 inc, fun eq =>
     (eq.symm W J).elim fun f h => no ⟨f, h.1⟩⟩
@@ -85,11 +85,11 @@ theoremₛ regular_l : D.IsRegularCardinal J d := by
   have fn := seq.isSetFunctionFromTo
   have fy := cut.graph_l C hw wk card (card.1.transitive a gt) card.1.transitive fn
   haveₛ g := KP.kp_function_from_to_image_l via [k, im.inj, im.full, fn]
-  obtain_dep ⟨z, zd, small⟩ := st.bounded_l Z gt fy (fn0_of_function_l k g)
+  haveₛ⟨z, zd, small⟩ := st.bounded_l Z gt fy (fn0_of_function_l k g)
   let u : D.Domain := ⟨z, d.property.transitive_l Z zd⟩
-  obtain_dep ⟨R, ran, un⟩ := seq.isLimit.2.2
-  obtain_dep ⟨y, yr, zy⟩ := (un u).mp zd
-  obtain_dep ⟨i, iy⟩ := (ran y).mp yr
+  haveₛ⟨R, ran, un⟩ := seq.isLimit.2.2
+  haveₛ⟨y, yr, zy⟩ := (un u).mp zd
+  haveₛ⟨i, iy⟩ := (ran y).mp yr
   haveₛ yz := small .. (KP.kp_edge_image_l l k Subtype.val im.inj im.full iy)
   exact KP.mem_irrefl_d k z ((st.ordinal.mem zd).transitive _ yz z zy)
 

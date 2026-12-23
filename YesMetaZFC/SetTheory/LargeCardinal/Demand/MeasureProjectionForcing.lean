@@ -35,14 +35,14 @@ theoremₛ rq_bounded_complement_l {ω P Q F T U W τ κ}
                 Td_measured_projection_d (e ω) (e P) (e Q) (e T) U' x) ∧
               (Tp_projection_d J (e ω) (e ω) (e Q') (e H) (e S) x ↔
                 ¬ Tp_projection_d J (e ω) (e ω) (e Q) (e F) (e T) x) := by
-  obtain_dep ⟨L,i,θ,C,J,Λ,Q',H,seq,index,budget,chart,_,pair',words',complements⟩ :=
+  haveₛ⟨L,i,θ,C,J,Λ,Q',H,seq,index,budget,chart,_,pair',words',complements⟩ :=
     rq_measured_complements_l Z CM hw small pow size oκ τκ wκ pool
-  obtain_dep ⟨S,tree',nodes,neg⟩ := complements Q T
+  haveₛ⟨S,tree',nodes,neg⟩ := complements Q T
   refine_pack ⟨Λ,Q',H,S,pair',words',tree',fun x hx => (neg x hx).trans (not_congr (truth x hx).symm),?_⟩
   intro B R V W' μ b O G gen
   dsimp only
   intro e gb ei ef ec μκ vp wp wsize
-  obtain_dep ⟨U',pool',_,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ vp wp wsize seq index small pool
+  haveₛ⟨U',pool',_,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ vp wp wsize seq index small pool
     chart budget pair' words'
   exact ⟨U',pool',by balance [all]⟩
 
@@ -73,14 +73,12 @@ theoremₛ rq_forcing_exists_l {ω P Q F T U J P₀ Q₀ F₀ T₀ U₀ W τ κ}
   let E := extension_l M Z B R B G
   let ZE := preserves_zf_l O Z gen
   let KE := ZF.modelsKP ZE
-  obtain_dep ⟨C,D,L,f,H,S,U',letters,words',pull,tree',small',pool',truth'⟩ :=
+  haveₛ⟨C,D,L,f,H,S,U',letters,words',pull,tree',small',pool',truth'⟩ :=
     rq_real_projection_l Z CM hw pair digits words tree small pool truth
-  obtain_dep ⟨Λ₀,V₀,H₀,S₀,p₀,w₀,t₀,neg₀,force₀⟩ :=
-    (fillₛ rq_bounded_complement_l via [pair₀])
-  obtain_dep ⟨Λ,V₁,H₁,S₁,p₁,w₁,t₁,neg₁,force₁⟩ :=
-    (fillₛ rq_bounded_complement_l via [letters.new])
-  obtain_dep ⟨_,_,exact₀⟩ := force₀ O gen e gb ei ef ec μκ vp wp wsize
-  obtain_dep ⟨_,_,exact₁⟩ := force₁ O gen e gb ei ef ec μκ vp wp wsize
+  haveₛ⟨Λ₀,V₀,H₀,S₀,p₀,w₀,t₀,neg₀,force₀⟩ := rq_bounded_complement_l via [pair₀]
+  haveₛ⟨Λ,V₁,H₁,S₁,p₁,w₁,t₁,neg₁,force₁⟩ := rq_bounded_complement_l via [letters.new]
+  haveₛ⟨_,_,exact₀⟩ := force₀ O gen e gb ei ef ec μκ vp wp wsize
+  haveₛ⟨_,_,exact₁⟩ := force₁ O gen e gb ei ef ec μκ vp wp wsize
   haveₛ wE := image_omega_kp_l via [Z]
   have agree := rq_projection_equal_image_l Z ZE e ei ef hw wE (ZFC.dc_l I CM hw)
     pair₀ p₀ letters.new p₁ words₀ w₀ words' w₁ tree₀ t₀ tree' t₁

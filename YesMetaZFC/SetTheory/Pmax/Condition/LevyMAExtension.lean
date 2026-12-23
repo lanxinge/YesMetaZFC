@@ -5,6 +5,7 @@ import YesMetaZFC.Model.Forcing.TwoStep.Top
 import YesMetaZFC.Model.Forcing.TwoStep.FactorExtension
 import YesMetaZFC.Model.Forcing.Ground.OrderCongruence
 import YesMetaZFC.Model.Forcing.Truth.ClosedReading
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_LevyMATail
 /-! # 从原 Levy 地面选择具体 MA 尾项的名称 -/
@@ -59,10 +60,10 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
     ∃ w k a t T, Check_d M b ω w ∧ Check_d M b κ k ∧ Check_d M b η a ∧ Check_d M b b t ∧
       Name_d M B a ∧ Name_d M B t ∧ Name_d M B T ∧
       Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b := by
-  obtain_dep ⟨w,cw,nw,_⟩ := zf_check_l M Z bB ω
-  obtain_dep ⟨k,ck,nk,_⟩ := zf_check_l M Z bB κ
-  obtain_dep ⟨a,ca,na,_⟩ := zf_check_l M Z bB η
-  obtain_dep ⟨t,ct,nt,_⟩ := zf_check_l M Z bB b
+  haveₛ⟨w,cw,nw,_⟩ := zf_check_l M Z bB ω
+  haveₛ⟨k,ck,nk,_⟩ := zf_check_l M Z bB κ
+  haveₛ⟨a,ca,na,_⟩ := zf_check_l M Z bB η
+  haveₛ⟨t,ct,nt,_⟩ := zf_check_l M Z bB b
   let ρ : Env M 11 := ⟨fun i => [ω,κ,η,V,B,R,b,w,k,a,t].get i,fun _ => t⟩
   let u : Fin 11 → Term 11 := .bound
   let α := co_levy_data_m u
@@ -78,16 +79,16 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
       (vx : ∀ i, Qval_d N (σ.bound 4) (σ.bound 5) (σ.bound 4) G ((names i).eval σ) (ξ.bound i)) :
       Formula.satisfies ξ φ := by
     let In := kp_pair_l (ZF.modelsKP ZN)
-    obtain_dep ⟨hw,hκ,wη,κη,reg,strong,rank,coll,empty,cw,ck,ca,ct⟩ := (co_levy_data_sat_l In CN.1 σ u).mp data
+    haveₛ⟨hw,hκ,wη,κη,reg,strong,rank,coll,empty,cw,ck,ca,ct⟩ := (co_levy_data_sat_l In CN.1 σ u).mp data
     let E := extension_l N ZN (σ.bound 4) (σ.bound 5) (σ.bound 4) G
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
     have close := (lcoll_on_closed_l CN hw coll).1
-    obtain_dep ⟨CE,wE,kE,_,aE,power,_⟩ := lcoll_cardinals_l CN hw wη hκ κη reg strong rank coll O close g bg e ei ef ev
+    haveₛ⟨CE,wE,kE,_,aE,power,_⟩ := lcoll_cardinals_l CN hw wη hκ κη reg strong rank coll O close g bg e ei ef ev
     let zE := ZFC.models_zf_l CE
     let IE := kp_pair_l (ZF.modelsKP zE)
     letₛ P := ⟪𝒫((e (σ.bound 1)))⟫ via zE
     obtainₛ T from ma_prep_rel_exists_l CE wE kE aE hP (power P hP)
-    obtain_dep ⟨O₁,_,ccc,top,_⟩ := ma_prep_rel_forcing_l CE wE kE aE hT
+    haveₛ⟨O₁,_,ccc,top,_⟩ := ma_prep_rel_forcing_l CE wE kE aE hT
     have xw : ξ.bound 0 = e (σ.bound 0) := qval_unique_l (vx 0) (ev _ _ cw)
     have xk : ξ.bound 1 = e (σ.bound 1) := qval_unique_l (vx 1) (ev _ _ ck)
     have xa : ξ.bound 2 = e (σ.bound 2) := qval_unique_l (vx 2) (ev _ _ ca)
@@ -96,10 +97,10 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
       ((ef _ _).mp h).elim (fun y hy => empty y hy.1)
     have top₀ : Top_d (e (σ.bound 2)) T (e (σ.bound 6)) := by
       have kη : E.mem (e (σ.bound 1)) (e (σ.bound 2)) := (ef _ _).mpr ⟨σ.bound 1,κη,rfl⟩
-      obtain_dep ⟨r,re,ra,_⟩ := top _ kη
+      haveₛ⟨r,re,ra,_⟩ := top _ kη
       have eq := CE.1.eq_of_same_members r (e (σ.bound 6)) (fun x => iff_of_false (re x) (eb x))
       exact ⟨eq ▸ ra,fun p hp => by
-        obtain_dep ⟨q,qe,_,pq⟩ := top p hp
+        haveₛ⟨q,qe,_,pq⟩ := top p hp
         exact (CE.1.eq_of_same_members q (e (σ.bound 6)) (fun x => iff_of_false (qe x) (eb x))) ▸ pq⟩
     refine (Formula.satisfies_exists_iff ξ _).mpr ⟨T,?_⟩
     simp only [co_ma_tail_s, schema_read]
@@ -137,7 +138,7 @@ theoremₛ co_levy_ma_tail_name_l {ω κ η V B R b} (hw : M.IsOmega ω)
     free rfl rfl rfl rfl (fun N ZN CN _ σ O _ _ _ data G g bg ξ vx => valid N CN ZN σ O data g bg ξ vx)
     Z CM ρ O ns bB bz input
   have ex' : Forces_d M B R B (.existsE co_ma_tail_s.code.erase) ζ b := env_eq ▸ ex
-  obtain_dep ⟨T,nT,_,spec⟩ := maximum_l O CM co_ma_tail_s ζ nn
+  haveₛ⟨T,nT,_,spec⟩ := maximum_l O CM co_ma_tail_s ζ nn
   exact_pack ⟨w,k,a,t,T,cw,ck,ca,ct,na,nt,nT,(spec b bB bz).mp ex'⟩
 
 /-- 同一个尾项的预序、链条件及顶条件，取二步构造直接使用的参数顺序。 -/
@@ -202,13 +203,13 @@ theoremₛ co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t} (hw : M.IsO
     ∃ ω' κ' η' : E.Domain, Gval_d M C S C U ω ω' ∧ Gval_d M C S C U κ κ' ∧ Gval_d M C S C U η η' ∧
       Co_levy_ma_result_d K ω' κ' η' := by
   let O := (lcoll_on_order_l Z coll).1
-  obtain_dep ⟨pre,_,_⟩ := co_ma_tail_structure_l Z.1 force
-  obtain_dep ⟨g₀,gb,Q,D,J,va,vt,edges,OJ,g₁,j,checks,full,inj,iso⟩ := two_step_factors_over_l O Z step L nT pre g
+  haveₛ⟨pre,_,_⟩ := co_ma_tail_structure_l Z.1 force
+  haveₛ⟨g₀,gb,Q,D,J,va,vt,edges,OJ,g₁,j,checks,full,inj,iso⟩ := two_step_factors_over_l O Z step L nT pre g
   let G := First_generic_d M B R U
   let E := extension_l M Z B R B G
   have qeq : Q = j η := qval_unique_l va (checks _ _ ca)
   subst Q
-  obtain_dep ⟨CE,wE,kE,_,aE,_,_⟩ := lcoll_cardinals_l CM hw wη hκ κη reg strong rank coll O
+  haveₛ⟨CE,wE,kE,_,aE,_,_⟩ := lcoll_cardinals_l CM hw wη hκ κη reg strong rank coll O
     (lcoll_on_closed_l CM hw coll).1 g₀ gb j inj full checks
   let zE := ZFC.models_zf_l CE
   let IE := kp_pair_l (ZF.modelsKP zE)
@@ -218,21 +219,21 @@ theoremₛ co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t} (hw : M.IsO
     (Fin.cases (checks _ _ cw) (Fin.cases (checks _ _ ck) (Fin.cases (checks _ _ ca) (fun _ => checks _ _ ct))))
   have spec := (fillₛ forcing_closed_truth_l via [O, g₀, co_ma_tail_s.code.closed, vals]).mp ⟨b,gb,force⟩
   simp only [co_ma_tail_s, schema_read] at spec
-  obtain_dep ⟨sat,_⟩ := (Formula.satisfies_conj_iff ..).mp spec
+  haveₛ⟨sat,_⟩ := (Formula.satisfies_conj_iff ..).mp spec
   have tail : Ma_prep_rel_d IE (j ω) (j κ) (j η) D := (ma_prep_rel_sat_l IE CE.1 ξ _ _ _ _).mp sat
-  obtain_dep ⟨_,_,_,top,work⟩ := ma_prep_rel_forcing_l CE wE kE aE tail
+  haveₛ⟨_,_,_,top,work⟩ := ma_prep_rel_forcing_l CE wE kE aE tail
   let H := Second_generic_d M Z B R B G U (j η) D
   have eq p q (hp : E.mem p (j η)) (hq : E.mem q (j η)) : Entry_d E p q J ↔ Entry_d E p q D :=
     (edges p q).trans ⟨fun h => h.2.2,fun h => ⟨hp,hq,h⟩⟩
   have gD : Generic_d E (j η) D (j η) H := (generic_order_l eq H).mp g₁
   have compare := iso.trans_l ((extension_order_congr_l zE (G := H) eq).comp_l j)
-  obtain_dep ⟨f,mem,_,fo,over⟩ := compare.symm_l
-  obtain_dep ⟨e,_,_,ev,CD,wD,kD,aD,power,ma⟩ := work gD
+  haveₛ⟨f,mem,_,fo,over⟩ := compare.symm_l
+  haveₛ⟨e,_,_,ev,CD,wD,kD,aD,power,ma⟩ := work gD
   have ground x : Gval_d E (j η) D (j η) H (j x) (e (j x)) := by
     obtainₛ d from gD.inhabited
-    obtain_dep ⟨p,ep,pQ,dp⟩ := top d (gD.proper d hd).1
+    haveₛ⟨p,ep,pQ,dp⟩ := top d (gD.proper d hd).1
     haveₛ hp := gD.upward via []
-    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l E zE pQ (j x)
+    haveₛ⟨s,cs,_,_⟩ := zf_check_l E zE pQ (j x)
     exact ⟨p,s,hp,cs,ev _ _ ⟨p,ep,cs⟩⟩
   let ρ := ((⟨fun _ => e (j η),fun _ => e (j η)⟩ : Env _ 1).push (e (j κ))).push (e (j ω))
   let φ := set! (ω κ η) ⟪⌜co_levy_ma_result_m⌝ₚ(ω, κ, η)⟫
@@ -251,7 +252,7 @@ theoremₛ co_levy_ma_order_extension_l {ω κ η C S} (data : Co_levy_ma_order_
     let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l O CM g)))
     ∃ w k a : E.Domain, Gval_d M C S C U ω w ∧ Gval_d M C S C U κ k ∧ Gval_d M C S C U η a ∧
       Co_levy_ma_result_d J w k a := by
-  obtain_dep ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,wη,κη,reg,strong,rank,coll,_,cw,ck,ca,ct⟩,step,nT,force⟩ := data
+  haveₛ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,wη,κη,reg,strong,rank,coll,_,cw,ck,ca,ct⟩,step,nT,force⟩ := data
   have f : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b :=
     (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (by rowₛ) b).mp force
   exact co_levy_ma_extension_l CM hw wη hκ κη reg strong rank coll cw ck ca ct step O nT f g

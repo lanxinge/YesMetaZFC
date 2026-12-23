@@ -19,10 +19,10 @@ private theoremₛ kq_sequence_image_l (e : M.Domain → E.Domain) (ei : Functio
   refine ⟨?_,fun i x => ⟨?_,?_⟩⟩
   · intro p ps
     obtain ⟨p₀,p₀s,rfl⟩ := (ef s p).mp ps
-    obtain_dep ⟨i,x,tag⟩ := ws.pairs p₀ p₀s
+    haveₛ⟨i,x,tag⟩ := ws.pairs p₀ p₀s
     exact ⟨e i,e x,image_kpair_l e ef tag⟩
   · intro ix
-    obtain_dep ⟨i₀,x₀,h,rfl,rfl⟩ := image_entry_pull_l K ZE.1 e ei ef ix
+    haveₛ⟨i₀,x₀,h,rfl,rfl⟩ := image_entry_pull_l K ZE.1 e ei ef ix
     obtain ⟨j,nj,rfl⟩ := (ws.entries i₀ x₀).mp h
     exact ⟨j,image_num_l e ei ef Z.1 ZE.1 nj,rfl⟩
   · rintro ⟨j,nj,rfl⟩
@@ -39,8 +39,8 @@ theoremₛ co_family_old_template_l (e ei ef)
     (tW : M.mem T d.W) (repr : Kq_template_d I ω A d.B d.Q d.F T φ)
     (v : Fin n → M.Domain) (vB : ∀ i, M.mem (v i) d.B) :
     Kq_value_d J (e ω) (e d.Q) (e d.F) (e T) (e ∘ v) ↔ Rt_truth_d A d.B φ v := by
-  obtain_dep ⟨s,b,ws,_,pack,read⟩ := repr v vB
-  obtain_dep ⟨a,na⟩ := num_exists_l K n
+  haveₛ⟨s,b,ws,_,pack,read⟩ := repr v vB
+  haveₛ⟨a,na⟩ := num_exists_l K n
   haveₛ ws' := kq_sequence_image_l via []
   have pack' := pack.image_l Z ZE e ei ef d.baire (ws.function_l I K na vB)
   have move : Tp_projection_d J (e ω) (e ω) (e d.Q) (e d.F) (e T) (e b) ↔

@@ -28,18 +28,18 @@ theoremₛ mv_collapse_name_l (Z : M.Models ZF) {w b} (hw : M.IsOmega w)
   letₛ B := ⟪p ∈ 𝒫((w × A as X)) | Mv_collapse_cond_d(p)⟫ using I with cond
   have bB := (cond b).mpr ⟨fun t ht => (hb t ht).elim,mv_collapse_empty_l K hw hb⟩
   have cell t (ht : M.mem t X) p (s : M.IsSingletonOf p t) : M.mem p B := by
-    obtain_dep ⟨i,hi,a,_,it⟩ := (hX t).mp ht
+    haveₛ⟨i,hi,a,_,it⟩ := (hX t).mp ht
     exact (cond p).mpr ⟨fun c hc => ((s c).mp hc).symm ▸ ht,(mv_collapse_cell_l K hw hi it s).1⟩
   obtainₛ τ, ht := ⟪t ∈ X ↦ z | mv_collapse_row_sat_l(b, t, z)⟫
   case total =>
     intro t _
-    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z bB t
+    haveₛ⟨s,cs,_,_⟩ := zf_check_l M Z bB t
     obtainₛ p, sp := ⟪{t}⟫
     balance via [I.total s p]
   case unique =>
     intro t _ z z' h h'
-    obtain_dep ⟨s,p,cs,sp,sz⟩ := h
-    obtain_dep ⟨s',p',cs',sp',sz'⟩ := h'
+    haveₛ⟨s,p,cs,sp,sz⟩ := h
+    haveₛ⟨s',p',cs',sp',sz'⟩ := h'
     have hs := check_unique_l M Z.1 (check_ind_l M Z) b t s s' cs cs'
     have hp := sp.eq Z.1 sp'
     exact I.unique sz (hs.symm ▸ hp.symm ▸ sz')
@@ -49,12 +49,12 @@ theoremₛ mv_collapse_name_l (Z : M.Models ZF) {w b} (hw : M.IsOmega w)
   have name : Name_d M B τ := by
     apply (name_unfold_l M (name_ops_l M Z) B τ).mpr
     intro z hz
-    obtain_dep ⟨t,tx,s,p,cs,sp,sz⟩ := (row z).mp hz
+    haveₛ⟨t,tx,s,p,cs,sp,sz⟩ := (row z).mp hz
     exact ⟨s,p,sz,cell t tx p sp,check_name_l M (check_range_l M Z) bB cs⟩
   refine_pack ⟨B,τ,bB,name,fun p hp => ((cond p).mp hp).2,fun s p => ?_⟩
   constructor
   · rintro ⟨z,sz,hz⟩
-    obtain_dep ⟨t,tx,s',p',cs,sp,sz'⟩ := (row z).mp hz
+    haveₛ⟨t,tx,s',p',cs,sp,sz'⟩ := (row z).mp hz
     obtain ⟨rfl,rfl⟩ := I.injective sz sz'
     balance via [(hX t).mp tx]
   · rintro ⟨i,a,t,hi,ha,it,cs,sp⟩

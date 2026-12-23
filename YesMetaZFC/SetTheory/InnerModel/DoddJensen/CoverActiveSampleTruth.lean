@@ -52,21 +52,21 @@ theoremₛ Dj_regular_lift_d.sample_tracks_l (mf : Rd_entry_d m F P) (mn : M.mem
   apply dj_tracks_l Z h.target
   intro s x y hit
   have vt := r.regular.isCardinal.1.transitive η r.low _ s.low
-  obtain_dep ⟨H,ch,all⟩ := src.simultaneous_l C h.omega r.uncountable r.regular r.club pos
+  haveₛ⟨H,ch,all⟩ := src.simultaneous_l C h.omega r.uncountable r.regular r.club pos
     vt (s.win.functions _ x.member)
-  obtain_dep ⟨D,du,read⟩ := dst x.val x.inside_l
-  obtain_dep ⟨z,zh,zd,zz⟩ := r.sample_point_l C ch (pos' _ du)
-  obtain_dep ⟨l,lw,lz,con⟩ := h.target.constant_l Z s zz
+  haveₛ⟨D,du,read⟩ := dst x.val x.inside_l
+  haveₛ⟨z,zh,zd,zz⟩ := r.sample_point_l C ch (pos' _ du)
+  haveₛ⟨l,lw,lz,con⟩ := h.target.constant_l Z s zz
   let d : Dj_val_m s := ⟨l,z,lw,lz⟩
-  obtain_dep ⟨q,tag,pack⟩ := x.pack_l Z law d
-  obtain_dep ⟨w,qw,run⟩ := tr.apply_l Z (h.call_l Z mn mf) q
+  haveₛ⟨q,tag,pack⟩ := x.pack_l Z law d
+  haveₛ⟨w,qw,run⟩ := tr.apply_l Z (h.call_l Z mn mf) q
   have check := s.win.inter_l Z pack (d.observe_l Z x w y ret)
-  obtain_dep ⟨i,⟨iv,call⟩,pair,val⟩ := s.win.realize_l Z
+  haveₛ⟨i,⟨iv,call⟩,pair,val⟩ := s.win.realize_l Z
     (s.win.inter_l Z (s.win.principal_l Z s.coord) hit) check
-  obtain_dep ⟨a,_,ia⟩ := x.row_l iv
-  obtain_dep ⟨b,_,ib⟩ := w.row_l iv
-  obtain_dep ⟨c,_,ic⟩ := y.row_l iv
-  obtain_dep ⟨p,pw,ip⟩ := q.row_l iv
+  haveₛ⟨a,_,ia⟩ := x.row_l iv
+  haveₛ⟨b,_,ib⟩ := w.row_l iv
+  haveₛ⟨c,_,ic⟩ := y.row_l iv
+  haveₛ⟨p,pw,ip⟩ := q.row_l iv
   have old := all i a ia z zh b c ⟨p,pw,pair _ _ _ ip ia (con i iv),run i iv p b ip ib⟩ (call _ _ ia ic)
   haveₛ obs := val .. (con i iv) ia ib ic old
   chaseₛ [gn, x.inside_l] at x.val as ⟨v,_,xv⟩

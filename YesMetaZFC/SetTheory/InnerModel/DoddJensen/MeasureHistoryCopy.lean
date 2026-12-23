@@ -28,7 +28,7 @@ theoremₛ Dj_lim_copy_d.append_l (k : M.Models KP)
     ∃ J', Dj_lim_copy_d k β Q₀' G₀' K₀' Q' G' K' J' ∧ Dj_restr_d J' α J ∧ Rd_entry_d α f J' := by
   let I := kp_pair_l k
   have no := KP.mem_irrefl_d k α
-  obtain_dep ⟨J',seq,js⟩ := Structure.IsSequenceOfLength.exists_append (value := f) k I
+  haveₛ⟨J',seq,js⟩ := Structure.IsSequenceOfLength.exists_append (value := f) k I
     ⟨s.relation.order.ordinal,h.function,h.domain⟩ s'.relation.order.ordinal hb
   have old {F F' z i x : M.Domain} (sp : ∀ i x, Rd_entry_d i x F' ↔ Rd_entry_d i x F ∨ i = α ∧ x = z)
       (hi : M.mem i α) : Rd_entry_d i x F' ↔ Rd_entry_d i x F :=
@@ -96,26 +96,26 @@ theoremₛ dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f
       Dj_lim_copy_d k β Q₀ G₀ K₀ Q G K J ∧ Rd_entry_d z f J := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨β₀,L₀,Q₀,G₀,K₀,U₀,hβ₀,p,sd⟩ := dj_history_root_l Z zero s
-  obtain_dep ⟨β,L,Q,G,K,U',hβ,t,td⟩ := dj_history_root_l Z zero t
+  haveₛ⟨β₀,L₀,Q₀,G₀,K₀,U₀,hβ₀,p,sd⟩ := dj_history_root_l Z zero s
+  haveₛ⟨β,L,Q,G,K,U',hβ,t,td⟩ := dj_history_root_l Z zero t
   have eq := Z.1.eq_of_same_members β₀ β fun i => (hβ₀ i).trans (hβ i).symm
   subst β₀
-  obtain_dep ⟨E,fn,_⟩ := fn0_identity_l k z
+  haveₛ⟨E,fn,_⟩ := fn0_identity_l k z
   have fe := fn0_function_l k fn
-  obtain_dep ⟨J,seq,js⟩ := Structure.IsSequenceOfLength.exists_append (value := f) k I
+  haveₛ⟨J,seq,js⟩ := Structure.IsSequenceOfLength.exists_append (value := f) k I
     ⟨Structure.IsOrdinal.of_no_members zero,fe.1,fe.2.1⟩ td.relation.order.ordinal hβ
   have tag {i j} (ij : Rd_entry_d i j J) : i = z ∧ j = f :=
     ((js i j).mp ij).elim (fun e => (zero i (by chaseₛ)).elim) id
   have read {a X U L Q G K V c A R e Y S : M.Domain}
       (h : Dj_history_d k a X U β L Q G K V) (m : Dj_stage_model_d I X U c A R)
       (ze : Rd_entry_d z e Q) (sy : Smdl_d I e Y S) : X = Y ∧ c = e ∧ R = S := by
-    obtain_dep ⟨b,W,B,at',_,my⟩ := h.measured_l ze sy
+    haveₛ⟨b,W,B,at',_,my⟩ := h.measured_l ze sy
     obtain ⟨_,rfl,rfl⟩ := fillₛ h.root via []
     obtain ⟨rfl,_,rfl⟩ := m.unique_l Z.1 my
     exact ⟨rfl,rfl,rfl⟩
   have index {a X U L Q G K V b : M.Domain} (h : Dj_history_d k a X U β L Q G K V)
       (zb : Rd_entry_d z b K) : b = a := by
-    obtain_dep ⟨b',Y,W,e,S,at'⟩ := h.at_l hβ.predecessor_mem
+    haveₛ⟨b',Y,W,e,S,at'⟩ := h.at_l hβ.predecessor_mem
     balance [Eq.trans, h.index_function.2, at'.1, (fillₛ h.root via []).1]
   refine ⟨β,L,Q₀,G₀,K₀,U₀,Q,G,K,U',J,hβ,dj_copy_order_l k sd td ▸ p,t,
     ⟨seq.2.1,seq.2.2,?_,?_,?_⟩,(js z f).mpr (.inr ⟨rfl,rfl⟩)⟩
@@ -142,24 +142,23 @@ theoremₛ dj_history_copy_successor_l (Z)
   let k := ZF.modelsKP Z
   have sd := s.elementary_l Z
   have td := t.elementary_l Z
-  obtain_dep ⟨a,X,W,c,R,sx⟩ := s.at_l pre.predecessor_mem
-  obtain_dep ⟨st,A,ms⟩ := s.stages ξ a X W c R sx
-  obtain_dep ⟨tt,B,mt⟩ := t.stages ξ b Y V d S ty
-  obtain_dep ⟨h₀,hξ⟩ := (h.domain ξ).mp pre.predecessor_mem
+  haveₛ⟨a,X,W,c,R,sx⟩ := s.at_l pre.predecessor_mem
+  haveₛ⟨st,A,ms⟩ := s.stages ξ a X W c R sx
+  haveₛ⟨tt,B,mt⟩ := t.stages ξ b Y V d S ty
+  haveₛ⟨h₀,hξ⟩ := (h.domain ξ).mp pre.predecessor_mem
   haveₛ g := h.stages .. hξ sx.2.2.1 ty.2.2.1 ms.2 mt.2
-  obtain_dep ⟨a',X',W',e₀,c₁,R₁,d₁,S₁,f,next₀,_,src,dst,cf,crit,tip,code⟩ :=
-    (fillₛ st.copy_successor_l via [h.critical ξ h₀ a b hξ sx.1 ty.1])
-  obtain_dep ⟨β₀,l₀,q₀,g₀,k₀,P₀,c₁',R₁',j₀,hβ₀,s',st',src',last₀,qs₀,ks₀,gs₀⟩ :=
-    (fillₛ dj_diagram_successor_l via [sx.1, sx.2.2.1])
-  obtain_dep ⟨β,l,q,g',k',P,d₁',S₁',j,hβ,t',tt',dst',last,qs,ks,gs⟩ :=
-    (fillₛ dj_diagram_successor_l via [ty.1, ty.2.2.1])
+  haveₛ⟨a',X',W',e₀,c₁,R₁,d₁,S₁,f,next₀,_,src,dst,cf,crit,tip,code⟩ :=
+    st.copy_successor_l via [h.critical ξ h₀ a b hξ sx.1 ty.1]
+  haveₛ⟨β₀,l₀,q₀,g₀,k₀,P₀,c₁',R₁',j₀,hβ₀,s',st',src',last₀,qs₀,ks₀,gs₀⟩ :=
+    dj_diagram_successor_l via [sx.1, sx.2.2.1]
+  haveₛ⟨β,l,q,g',k',P,d₁',S₁',j,hβ,t',tt',dst',last,qs,ks,gs⟩ := dj_diagram_successor_l via [ty.1, ty.2.2.1]
   have eq := Z.1.eq_of_same_members β₀ β fun i => (hβ₀ i).trans (hβ i).symm
   subst β₀
   obtain ⟨rfl,_,rfl⟩ := src.unique_l Z.1 src'
   obtain ⟨rfl,_,rfl⟩ := dst.unique_l Z.1 dst'
-  obtain_dep ⟨u₀,H₀⟩ := dj_history_append_l Z s hβ s' st' src' qs₀ ks₀ gs₀
+  haveₛ⟨u₀,H₀⟩ := dj_history_append_l Z s hβ s' st' src' qs₀ ks₀ gs₀
     (.inl ⟨ξ,a,X,W,c,R,e₀,pre,sx,next₀,last₀⟩)
-  obtain_dep ⟨u,H⟩ := dj_history_append_l Z t hβ t' tt' dst' qs ks gs
+  haveₛ⟨u,H⟩ := dj_history_append_l Z t hβ t' tt' dst' qs ks gs
     (.inl ⟨ξ,b,Y,V,d,S,e,pre,ty,next,last⟩)
   have leg i j p q (ij : Rd_entry_d i j J) (ip : Rd_entry_d i p P₀) (iq : Rd_entry_d i q P) :
       Dj_copy_square_d j p q f := by
@@ -168,7 +167,7 @@ theoremₛ dj_history_copy_successor_l (Z)
       ((pre i).mp hi).elim Or.inr (fun same => .inl (Z.1.eq_of_same_members i ξ same))⟩
     balance via [sd.relation.map_l, td.relation.map_l, h.square, tip,
       s'.relation.comp_graph_l, t'.relation.comp_graph_l, gs₀, gs]
-  obtain_dep ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ src.2 dst.2 cf crit qs₀ qs ks₀ ks gs₀ gs leg
+  haveₛ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ src.2 dst.2 cf crit qs₀ qs ks₀ ks gs₀ gs leg
   have sub : M.MemberSubset α β := fun i hi => (hβ i).mpr (.inl hi)
   have p₀ := H₀.compare_prefix_l Z s sub
   have p := H.compare_prefix_l Z t sub
@@ -194,22 +193,22 @@ theoremₛ dj_history_copy_limit_l (Z)
   let I := kp_pair_l k
   have sd := s.elementary_l Z
   have td := t.elementary_l Z
-  obtain_dep ⟨b₀,Y₀,V₀,P₀,c₀,R₀,c,R,f,next₀,_,sx,sy,cf,crit,code⟩ := dj_limit_copy_l Z sd td h next
-  obtain_dep ⟨β₀,l₀,q₀,g₀,k₀,c₀',R₀',e₀,hβ₀,s',s₀,src,qs₀,ks₀,gs₀⟩ := dj_diagram_limit_l Z sd lim next₀
-  obtain_dep ⟨β,l,q,g,k',c',R',e,hβ,t',t₀,dst,qs,ks,gs⟩ := dj_diagram_limit_l Z td lim next
+  haveₛ⟨b₀,Y₀,V₀,P₀,c₀,R₀,c,R,f,next₀,_,sx,sy,cf,crit,code⟩ := dj_limit_copy_l Z sd td h next
+  haveₛ⟨β₀,l₀,q₀,g₀,k₀,c₀',R₀',e₀,hβ₀,s',s₀,src,qs₀,ks₀,gs₀⟩ := dj_diagram_limit_l Z sd lim next₀
+  haveₛ⟨β,l,q,g,k',c',R',e,hβ,t',t₀,dst,qs,ks,gs⟩ := dj_diagram_limit_l Z td lim next
   have eq := Z.1.eq_of_same_members β₀ β fun i => (hβ₀ i).trans (hβ i).symm
   subst β₀
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 sx src.2
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 sy dst.2
-  obtain_dep ⟨u₀,H₀⟩ := dj_history_append_l Z s hβ s' s₀ src qs₀ ks₀ gs₀ (.inr ⟨lim,next₀⟩)
-  obtain_dep ⟨u,H⟩ := dj_history_append_l Z t hβ t' t₀ dst qs ks gs (.inr ⟨lim,next⟩)
+  haveₛ⟨u₀,H₀⟩ := dj_history_append_l Z s hβ s' s₀ src qs₀ ks₀ gs₀ (.inr ⟨lim,next₀⟩)
+  haveₛ⟨u,H⟩ := dj_history_append_l Z t hβ t' t₀ dst qs ks gs (.inr ⟨lim,next⟩)
   have leg i h₀ p q (ih : Rd_entry_d i h₀ J) (ip : Rd_entry_d i p P₀) (iq : Rd_entry_d i q P) :
       Dj_copy_square_d h₀ p q f := fun a b x y ab ax by' => (code.2 x y).mpr ⟨i,h₀,p,q,a,b,ih,ip,iq,ab,ax,by'⟩
-  obtain_dep ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ sx sy cf crit qs₀ qs ks₀ ks gs₀ gs leg
+  haveₛ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ sx sy cf crit qs₀ qs ks₀ ks gs₀ gs leg
   have legs {Q G K G' e b Y V P : M.Domain} (old : Dj_lim_diagram_d I α L Q G K)
       (add : ∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f)
       (out : Dj_limit_succ_d α L Q G K b Y V P) : Dj_copy_legs_d α G' P := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,proj,_,_⟩ := out
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,proj,_,_⟩ := out
     refine ⟨proj.1,fun i f => ⟨fun fi => ⟨(proj.2.2.1 i).mpr ⟨f,fi⟩,(add i α f).mpr (.inr ⟨rfl,.inr fi⟩)⟩,?_⟩⟩
     rintro ⟨hi,fi⟩
     rcases (add i α f).mp fi with prior | ⟨_,⟨eq,_⟩ | ip⟩
@@ -231,18 +230,18 @@ theoremₛ Dj_history_d.copy_no_stop_l (Z)
   intro stop
   have failure := stop
   have pref := long.compare_prefix_l Z t (long.diagram.order.ordinal.transitive α hb)
-  obtain_dep ⟨b,Y,W,e,S,tip⟩ := long.at_l hb
+  haveₛ⟨b,Y,W,e,S,tip⟩ := long.at_l hb
   rcases stop with ⟨i,_,_,_,_,_,pre,_,_⟩ | ⟨lim,_⟩
-  · obtain_dep ⟨a,T,N,c,R,st⟩ := t.at_l pre.predecessor_mem
+  · haveₛ⟨a,T,N,c,R,st⟩ := t.at_l pre.predecessor_mem
     have hit : Dj_at_d q Kt u i a T N c R :=
       ⟨((pref.2.2.2.2.1.2 i a).mp st.1).2,((pref.2.2.2.2.2.2 i N).mp st.2.1).2,
         ((pref.2.2.1.2 i c).mp st.2.2.1).2,st.2.2.2⟩
-    obtain_dep ⟨_,_,next⟩ := fillₛ long.successor via []
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := fillₛ dj_history_copy_successor_l via []
+    haveₛ⟨_,_,next⟩ := long.successor via []
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := dj_history_copy_successor_l via []
     balance [s.stop_l, hβ.predecessor_mem]
-  · obtain_dep ⟨l',q',g',a',u',P,pr,next,_⟩ := fillₛ long.limit via []
+  · haveₛ⟨l',q',g',a',u',P,pr,next,_⟩ := long.limit via []
     obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := pref.unique_l k pr
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := fillₛ dj_history_copy_limit_l via []
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,hβ,s',_⟩ := dj_history_copy_limit_l via []
     balance [s.stop_l, hβ.predecessor_mem]
 
 end YesMetaZFC.SetTheory.InnerModel

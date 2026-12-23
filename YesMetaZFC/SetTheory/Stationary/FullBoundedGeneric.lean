@@ -38,35 +38,34 @@ theoremₛ fe_inacc_bounded_generic_l (above : M.mem ω m) (regular : M.IsRegula
   obtainₛ D₀, readD := ⟪a ∈ D | a ∈ P⟫
   have hD₀ := v_subset_mem_l I rank hD (fun a ha => ((readD a).mp ha).1)
   have limit := regular.isLimitOrdinal
-  obtain_dep ⟨α,B₀,hα,rank₀,sub₀⟩ := (ZF.v_unfold_l I Z rank D₀).mp hD₀
-  obtain_dep ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
-  obtain_dep ⟨T,rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
+  haveₛ⟨α,B₀,hα,rank₀,sub₀⟩ := (ZF.v_unfold_l I Z rank D₀).mp hD₀
+  haveₛ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
+  haveₛ⟨T,rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
   haveₛ hT := ZF.v_mem_l via [Z, hβ]
   have transT := v_transitive_l I rankT
   have hD₀T := (ZF.v_unfold_l I Z rankT D₀).mpr ⟨α,B₀,hαβ,rank₀,sub₀⟩
-  obtain_dep ⟨k,W,hk,hW,rankW,transW,_,_⟩ := fillₛ ft_rank_model_exists_l via []
-  obtain_dep ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ :=
-    (fillₛ ft_ground_transitive_collapse_l via [])
+  haveₛ⟨k,W,hk,hW,rankW,transW,_,_⟩ := ft_rank_model_exists_l via []
+  haveₛ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ := ft_ground_transitive_collapse_l via []
   have total := (fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]).1
-  obtain_dep ⟨d,hd,copyD⟩ := total D₀ hD₀T
-  obtain_dep ⟨g,subg,readg⟩ := ft_generic_separation_l hZFC hω rank carrier order generic transT hD₀T
+  haveₛ⟨d,hd,copyD⟩ := total D₀ hD₀T
+  haveₛ⟨g,subg,readg⟩ := ft_generic_separation_l hZFC hω rank carrier order generic transT hD₀T
     (fun a ha => ((readD a).mp ha).2) seed transB mc copyD
   haveₛ hgW := v_subset_mem_l via [transW B hBW d hd]
-  obtain_dep ⟨H,hH,gH⟩ := fillₛ fe_collapse_forward_l via [quot, hgW]
+  haveₛ⟨H,hH,gH⟩ := fe_collapse_forward_l via [quot, hgW]
   have identity := fe_ground_copy_identity_l hZFC hω rank carrier order generic above regular strong hE e inj full quot iso
     hT transT hW seed hsW hBW hFW transB mc
   refine ⟨H,hH,fun y => ?_⟩
   constructor
   · intro hy
-    obtain_dep ⟨p,pg,py⟩ := (fillₛ gH.predecessors_l via [y]).mp hy
-    obtain_dep ⟨a,ha,hG,copy⟩ := (readg p).mp pg
+    haveₛ⟨p,pg,py⟩ := (fillₛ gH.predecessors_l via [y]).mp hy
+    haveₛ⟨a,ha,hG,copy⟩ := (readg p).mp pg
     exact ⟨a,((readD a).mp ha).1,hG,(identity a p y (transT D₀ hD₀T a ha) copy py).symm⟩
   · rintro ⟨a,ha,hG,rfl⟩
     have ha₀ := (readD a).mpr ⟨ha,(generic.proper a hG).1⟩
     have haT := transT D₀ hD₀T a ha₀
-    obtain_dep ⟨p,_,copy⟩ := total a haT
+    haveₛ⟨p,_,copy⟩ := total a haT
     have pg := (readg p).mpr ⟨a,ha₀,hG,copy⟩
-    obtain_dep ⟨y,_,py⟩ := fillₛ fe_collapse_forward_l via [transW g hgW p pg]
+    haveₛ⟨y,_,py⟩ := fe_collapse_forward_l via [transW g hgW p pg]
     have eq := identity a p y haT copy py
     balance [py.member_l]
 

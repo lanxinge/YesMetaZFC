@@ -19,13 +19,13 @@ theoremₛ Oc_rows_d.cofinality_l (lk : M.IsLimitOrdinal κ) (lt : M.IsLimitOrdi
     (rows : Oc_rows_d I κ θ P)
     (bd : ∀ i, M.mem i κ → ∃ z, M.mem z θ ∧ ∀ r, M.mem r i → ¬ M.PairMember I r z P)
     (a : M.IsCofinality I μ κ) (b : M.IsCofinality I ν θ) : μ = ν := by
-  obtain_dep ⟨ρ,F,rk,o,fn,read,reach⟩ := rows.sequence_l I Z lk lt.1
+  haveₛ⟨ρ,F,rk,o,fn,read,reach⟩ := rows.sequence_l I Z lk lt.1
   have eq : ρ = κ := by
     rcases KP.ordinal_trichotomy_l k o lk.1 with eq | lt' | gt
     · exact eq
-    · obtain_dep ⟨z,zt,miss⟩ := bd ρ lt'
-      obtain_dep ⟨i,x,ix,zx⟩ := reach z zt
-      obtain_dep ⟨_,r,ri,rz⟩ := (read i x ix z).mp zx
+    · haveₛ⟨z,zt,miss⟩ := bd ρ lt'
+      haveₛ⟨i,x,ix,zx⟩ := reach z zt
+      haveₛ⟨_,r,ri,rz⟩ := (read i x ix z).mp zx
       exact (miss r (o.transitive i (by chaseₛ) r ri) rz).elim
     · exact (KP.mem_irrefl_d k κ (rk κ gt)).elim
   subst ρ
@@ -38,15 +38,15 @@ theoremₛ Oc_rows_d.cofinality_l (lk : M.IsLimitOrdinal κ) (lt : M.IsLimitOrdi
       rcases lt.1.compare_eq_l Z.1 (fn.output_mem_of_pairMember ix) (fn.output_mem_of_pairMember jy) with eq | xy | yx
       · exact .inl eq
       · exact .inr xy
-      obtain_dep ⟨yt,r,ri,ry⟩ := (read _ _ ix _).mp yx
+      haveₛ⟨yt,r,ri,ry⟩ := (read _ _ ix _).mp yx
       exact (KP.mem_irrefl_d k y ((read _ _ jy _).mpr ⟨yt,r,(o.mem jk).transitive i ij r ri,ry⟩)).elim
     · intro z
       constructor
       · intro zt
-        obtain_dep ⟨i,x,ix,zx⟩ := reach z zt
+        haveₛ⟨i,x,ix,zx⟩ := reach z zt
         exact ⟨x,(ran x).mpr ⟨i,ix⟩,zx⟩
       · rintro ⟨x,xd,zx⟩
-        obtain_dep ⟨i,ix⟩ := (ran x).mp xd
+        haveₛ⟨i,ix⟩ := (ran x).mp xd
         exact lt.1.transitive _ (by chaseₛ) _ zx
   exact cof.cofinality_eq_lengthCofinality Z I a b
 

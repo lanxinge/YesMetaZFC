@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Distributive.Basic
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # ZF 中内部可数分配力迫不增加实数
 
@@ -36,16 +37,16 @@ theoremₛ no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
   have hφ n p : φ.denote ρ n p ↔ Dec_check_d M B R z b t n p :=
     readₛ dec_check_sat_l M hZF.1 ((ρ.push n).push p) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   have hd n (_ : M.mem n ω) p (_ : M.mem p B) (_ : p ≠ z) : Dense_d M B R z (φ.denote ρ n) p := by
-    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF hbB n
+    haveₛ⟨s, hs, _, _⟩ := zf_check_l M hZF hbB n
     intro q hq
     by_cases h : ∃ r, Below_d M B R z r q ∧ Mem_force_d M B R z r s t
-    · obtain_dep ⟨r, hr, hm⟩ := h
+    · haveₛ⟨r, hr, hm⟩ := h
       exact ⟨r, hr, (hφ n r).mpr ⟨s, hs, Or.inl hm⟩⟩
     · exact ⟨q, below_refl_l O hq.1 hq.2.1, (hφ n q).mpr
         ⟨s, hs, Or.inr (fun r hr hm => h ⟨r, hr, hm⟩)⟩⟩
   have hl n (_ : M.mem n ω) : Lower_d M B R z (φ.denote ρ n) := by
     intro p q hp hq h
-    obtain_dep ⟨s, hs, hm⟩ := (hφ n p).mp h
+    haveₛ⟨s, hs, hm⟩ := (hφ n p).mp h
     exact (hφ n q).mpr ⟨s, hs, hm.elim
       (fun hm => Or.inl ((regular_mem_l O s t).1 p q hp hq hm))
       (fun hm => Or.inr (neg_lower_l O _ p q hp hq hm))⟩
@@ -56,26 +57,26 @@ theoremₛ no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
       Formula.satisfies_mem_iff, dec_check_sat_l M hZF.1]
     rfl
   obtainₛ p₀ from hU.inhabited
-  obtain_dep ⟨p, hp, hdec⟩ := generic_pick_l hZF hU ⟨6, ψ, ρ.push ω, hψ⟩ hp₀ (by
+  haveₛ⟨p, hp, hdec⟩ := generic_pick_l hZF hU ⟨6, ψ, ρ.push ω, hψ⟩ hp₀ (by
     intro q hq
-    obtain_dep ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
+    haveₛ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
     exact ⟨r, hr, fun n hn => (hφ n r).mp (hd n hn)⟩)
   letₛ a := ⟪n ∈ ω | ∃ s, Check_d(b, n, s) ∧ Mem_force_d(B, R, z, p, s, t)⟫
-  obtain_dep ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a
+  haveₛ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a
   obtain ⟨y, hsy⟩ := name_value_l (R := R) (z := z) (U := U) hsn
   have heq : y = x := by
     apply (extension_ext_l O hZF hU).eq_of_same_members
     intro v
     constructor
     · intro hvy
-      obtain_dep ⟨n, r, hna, hnr, hrv⟩ := (check_val_mem_l O hZF hU hsa hsy hb).mp hvy
-      obtain_dep ⟨_, r', hnr', hm⟩ := (ha n).mp hna
+      haveₛ⟨n, r, hna, hnr, hrv⟩ := (check_val_mem_l O hZF hU hsa hsy hb).mp hvy
+      haveₛ⟨_, r', hnr', hm⟩ := (ha n).mp hna
       have hr := check_unique_l M hZF.1 (check_ind_l M hZF) b n r' r hnr' hnr
       subst r'
       exact (qval_mem_forcing_l O hZF hU hrv ht).mp ⟨p, hp, hm⟩
     · intro hvx
-      obtain_dep ⟨n, r, hnω, hnr, hrv⟩ := (check_val_mem_l O hZF hU hw hv hb).mp (hx v hvx)
-      obtain_dep ⟨r', hnr', hm⟩ := hdec n hnω
+      haveₛ⟨n, r, hnω, hnr, hrv⟩ := (check_val_mem_l O hZF hU hw hv hb).mp (hx v hvx)
+      haveₛ⟨r', hnr', hm⟩ := hdec n hnω
       have hr := check_unique_l M hZF.1 (check_ind_l M hZF) b n r' r hnr' hnr
       subst r'
       rcases hm with hm | hm

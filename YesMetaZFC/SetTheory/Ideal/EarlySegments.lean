@@ -26,17 +26,17 @@ theoremₛ Oc_slice_d.early_l {A} (hw : M.IsOmega ω) (wd : M.mem ω δ) (reg : 
     M.mem x P := by
   obtainₛ f, _rel, read := ⟪κ,i ∈ δ | ∃ y ∈ P, rd_entry0_sat_l(y,i,e) ∧
     ∀ z ∈ κ, z ∈ x ↔ z ∈ y⟫ using I
-  obtain_dep ⟨i,T,_,st,_,row⟩ := u.press_l C hw wd reg stat au (f := f) (by
+  haveₛ⟨i,T,_,st,_,row⟩ := u.press_l C hw wd reg stat au (f := f) (by
     intro κ ka
-    obtain_dep ⟨y,yp,i,ik,yi,same⟩ := early κ ka
+    haveₛ⟨y,yp,i,ik,yi,same⟩ := early κ ka
     have kd := ((u A).mp au).1 κ ka
     chaseₛ)
-  obtain_dep ⟨κ,kt,_⟩ := st.2 δ (oc_self_club_l reg.isLimitOrdinal)
-  obtain_dep ⟨_,_,y,yp,yi,_⟩ := (read κ i).mp (row κ kt)
+  haveₛ⟨κ,kt,_⟩ := st.2 δ (oc_self_club_l reg.isLimitOrdinal)
+  haveₛ⟨_,_,y,yp,yi,_⟩ := (read κ i).mp (row κ kt)
   have same z (zd : M.mem z δ) : M.mem z x ↔ M.mem z y := by
-    obtain_dep ⟨D,cd,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal zd
-    obtain_dep ⟨b,bt,bd⟩ := st.2 D cd
-    obtain_dep ⟨_,_,w,_,wi,part⟩ := (read b i).mp (row b bt)
+    haveₛ⟨D,cd,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal zd
+    haveₛ⟨b,bt,bd⟩ := st.2 D cd
+    haveₛ⟨_,_,w,_,wi,part⟩ := (read b i).mp (row b bt)
     obtain rfl := num.2 w y i wi yi
     exact part z ((tail b).mp bd).2
   have eq := Z.1.eq_of_same_members x y (fun z => ⟨fun zx => (same z (xd z zx)).mp zx,

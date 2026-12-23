@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderCoherence
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreUltrapowerEquality
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 长扩张的常值图及其类初等性
 
@@ -32,50 +33,50 @@ include p q
 
 theoremₛ compatible_l (sub : M.MemberSubset A B) :
     ∀ x y, Rd_entry_d x y m → Rd_entry_d x y n := by
-  obtain_dep ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
-  obtain_dep ⟨cb,tb,kb,H,L,hp,large,nm⟩ := q
+  haveₛ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
+  haveₛ⟨cb,tb,kb,H,L,hp,large,nm⟩ := q
   have lift := s.coherent_l C hw ca ka sub sp hp (fillₛ s.real_l via [cb])
     ta (fillₛ s.real_l via [ca])
   intro x y xy
-  obtain_dep ⟨xa,f,fg,con,ξ,xd,a,tag,ay⟩ := (main.2 x y).mp xy
+  haveₛ⟨xa,f,fg,con,ξ,xd,a,tag,ay⟩ := (main.2 x y).mp xy
   exact (nm.2 x y).mpr ⟨sub x xa,f,(hp f).mpr (((sp f).mp fg).imp_left (fun h => h.mono_target_l sub)),
     con,ξ,xd,a,tag,lift a y ay⟩
 
 theoremₛ value_l (ab : M.mem A B) : Rd_entry_d A T n := by
-  obtain_dep ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
-  obtain_dep ⟨cb,tb,kb,H,L,hp,large,nm⟩ := q
+  haveₛ⟨ca,ta,ka,G,F,sp,raw,main⟩ := p
+  haveₛ⟨cb,tb,kb,H,L,hp,large,nm⟩ := q
   have sub := tb A ab
   haveₛ low := s.real_l via [ca]
   haveₛ high := s.real_l via [cb]
   have lift := s.coherent_l C hw ca ka sub sp hp high ta low
   have into g (gg : M.mem g G) := (hp g).mpr (((sp g).mp gg).imp_left (fun h => h.mono_target_l sub))
   have copy {f ξ x} (fx : Dj_realize_d F f ξ x) : Dj_realize_d L f ξ x := by
-    obtain_dep ⟨a,t,ax⟩ := fx
+    haveₛ⟨a,t,ax⟩ := fx
     exact ⟨a,t,lift a x ax⟩
-  obtain_dep ⟨v,vr,av⟩ := nm.1.2.1 A ab
-  obtain_dep ⟨_,f,fh,con,ξ,xd,fv⟩ := (nm.2 A v).mp av
+  haveₛ⟨v,vr,av⟩ := nm.1.2.1 A ab
+  haveₛ⟨_,f,fh,con,ξ,xd,fv⟩ := (nm.2 A v).mp av
   let t : Dj_term_m H δ := ⟨f,ξ,fh,xd⟩
   have eq : v = T := by
     apply Z.1.eq_of_same_members
     intro x
     constructor
     · intro xv
-      obtain_dep ⟨u,ux⟩ := high.onto_l Z (high.trans_l Z v vr x xv)
-      obtain_dep ⟨g,gg,gx⟩ := s.clip_l C hw ca ka sub sp hp high ux (y := t) fv xv (by
+      haveₛ⟨u,ux⟩ := high.onto_l Z (high.trans_l Z v vr x xv)
+      haveₛ⟨g,gg,gx⟩ := s.clip_l C hw ca ka sub sp hp high ux (y := t) fv xv (by
         intro i a l b _ lb ab'
         exact (fn0_function_l k (high.functions _ fh)).1.2 l b A lb
           (con l ((high.functions _ fh).bound_l lb).1) ▸ ab')
       let w : Dj_term_m H δ := ⟨g,u.pt,into g gg,u.index⟩
-      obtain_dep ⟨y,yt,gy⟩ := low.value_l Z ⟨g,u.pt,gg,u.index⟩
+      haveₛ⟨y,yt,gy⟩ := low.value_l Z ⟨g,u.pt,gg,u.index⟩
       exact (high.eq_l Z (x := w) (y := w) (copy gy) gx).mpr (high.refl_l Z w) ▸ yt
     · intro xt
-      obtain_dep ⟨u,ux⟩ := low.onto_l Z xt
+      haveₛ⟨u,ux⟩ := low.onto_l Z xt
       let w : Dj_term_m H δ := ⟨u.fn,u.pt,into _ u.member,u.index⟩
       apply (high.member_l Z (x := w) (y := t) (copy ux) fv).mpr
-      obtain_dep ⟨η,p,q,yd,zp,zq⟩ := high.joint u.index xd
+      haveₛ⟨η,p,q,yd,zp,zq⟩ := high.joint u.index xd
       apply (high.test_l Z (high.sub η yd) zp zq (high.member _ _ w.member t.member)).mpr
       refine (high.principal_l Z (high.sub η yd)).mono_l (fun _ _ i l hi hl => ?_)
-      obtain_dep ⟨z,za,iz⟩ := (low.functions _ u.member).2.1 i (zp.1.bound_l hi).2
+      haveₛ⟨z,za,iz⟩ := (low.functions _ u.member).2.1 i (zp.1.bound_l hi).2
       exact ⟨z,A,iz,con l (zq.1.bound_l hl).2,za⟩
   exact eq ▸ av
 
@@ -95,9 +96,9 @@ include wf
 
 theoremₛ collapse_l (ca : Dj_core_d k ω A) (ta : M.TransitiveSet A) (ka : M.mem κ A) :
     ∃ T m, Dj_long_piece_d k ω κ j δ A T m := by
-  obtain_dep ⟨G,pool,_⟩ := dj_core_stock_l C hw (s.index_l C) ca
+  haveₛ⟨G,pool,_⟩ := dj_core_stock_l C hw (s.index_l C) ca
   letₛ R := ⟪x,y ∈ (G ×ₖ δ as B) | Dj_ext_edge_d(κ,j,x,y)⟫ using I with _rel, read
-  obtain_dep ⟨T,F,col⟩ := wc_map_exists_l Z (wf ca ta ka pool.read hB read)
+  haveₛ⟨T,F,col⟩ := wc_map_exists_l Z (wf ca ta ka pool.read hB read)
   balance via [s.piece_l C hw ca ta ka pool.read (T := T) (F := F) ⟨B,R,hB,read,col⟩]
 
 theoremₛ diagram_l : Dj_diagram_d k ω (Dj_long_piece_d k ω κ j δ) := by
@@ -107,12 +108,12 @@ theoremₛ diagram_l : Dj_diagram_d k ω (Dj_long_piece_d k ω κ j δ) := by
     let a : D.Domain := ⟨x,cx⟩
     let v : D.Domain := ⟨κ,s.index_l C⟩
     obtainₛ B, pair := ⟪{a,v}⟫ via l
-    obtain_dep ⟨A,tc⟩ := ZF.tc_exists_l J W B
+    haveₛ⟨A,tc⟩ := ZF.tc_exists_l J W B
     have im := dj_core_inner_l Z ω
     have tr := image_transitive_l e im.full tc.1
     have xa := tr B.val tc.2.1 x ((pair a).mpr (.inl rfl))
     have ka := tr B.val tc.2.1 κ ((pair v).mpr (.inr rfl))
-    obtain_dep ⟨T,m,p⟩ := s.collapse_l C hw wf A.property tr ka
+    haveₛ⟨T,m,p⟩ := s.collapse_l C hw wf A.property tr ka
     balance via []
   · let φ : BinarySchema 4 := ⟨closedₛ .existsE (.existsE (.existsE (.conj
       (dj_long_piece_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest)

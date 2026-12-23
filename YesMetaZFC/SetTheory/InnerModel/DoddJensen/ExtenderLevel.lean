@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderCut
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGenerationBox
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 扩张坍塌仍是相对 Jensen 层
 -/
@@ -18,10 +19,10 @@ theoremₛ Dj_present_d.box_family_l {L D W p g} (hw : M.IsOmega ω)
     (pool : Dj_pool_d Λ κ A G) (gg : M.mem g G) :
     ∃ h, M.mem h G ∧ ∀ i x y, Rd_entry_d i x g → Rd_entry_d i y h → Ra_box_d W x y := by
   obtain ⟨s, level, cd, cw, _, ran⟩ := pres.base_l Z
-  obtain_dep ⟨_, _, _, _, src, dst, m⟩ := s.graph
-  obtain_dep ⟨a, oa, ll⟩ := s.level
-  obtain_dep ⟨b, ob, ld⟩ := level
-  obtain_dep ⟨β, P, oβ, order, cp⟩ := pool.1.order_l Z cd cw ob ld
+  haveₛ⟨_, _, _, _, src, dst, m⟩ := s.graph
+  haveₛ⟨a, oa, ll⟩ := s.level
+  haveₛ⟨b, ob, ld⟩ := level
+  haveₛ⟨β, P, oβ, order, cp⟩ := pool.1.order_l Z cd cw ob ld
   have wo := (ra_order_coherence_l K oβ order).2.1
   obtain ⟨fg, cg⟩ := (pool.2 _).mp gg
   let φ : Delta0BinarySchema 3 := {
@@ -33,20 +34,20 @@ theoremₛ Dj_present_d.box_family_l {L D W p g} (hw : M.IsOmega ω)
       rd_entry0_sat_l Z.1, ra_box_sat_l k]
     rfl
   have sat {i x y} (ix : Rd_entry_d i x g) (val : φ.denote ρ y i) : Ra_box_d W x y := by
-    obtain_dep ⟨v, _, iv, box⟩ := (read y i).mp val
+    haveₛ⟨v, _, iv, box⟩ := (read y i).mp val
     exact (fn0_function_l k fg).1.2 i v x iv ix ▸ box
   have ex i (ik : M.mem i κ) : ∃ v, M.mem v A ∧ Rw_fiber_min_d (φ.denote ρ) D P v i := by
-    obtain_dep ⟨x, xa, ix⟩ := fg.2.1 i ik
-    obtain_dep ⟨u, ux⟩ := (ran x).mp xa
-    obtain_dep ⟨v, inA, vd, box, min⟩ := m.box_l Z hw oa ll ob ld oβ order src dst ux
+    haveₛ⟨x, xa, ix⟩ := fg.2.1 i ik
+    haveₛ⟨u, ux⟩ := (ran x).mp xa
+    haveₛ⟨v, inA, vd, box, min⟩ := m.box_l Z hw oa ll ob ld oβ order src dst ux
     exact ⟨v, (ran v).mpr inA, vd, (read v i).mpr ⟨x, m.inject.1.output_mem_of_pairMember ux, ix, box⟩,
       fun z zd zv hz => min z zd zv (sat ix hz)⟩
-  obtain_dep ⟨_,_,o,lev⟩ := pool.1.2
-  obtain_dep ⟨h, ch, fh, pick⟩ := ja_bounded_choice_l Z o lev pool.1.1 cd cp wo φ ρ
+  haveₛ⟨_,_,o,lev⟩ := pool.1.2
+  haveₛ⟨h, ch, fh, pick⟩ := ja_bounded_choice_l Z o lev pool.1.1 cd cp wo φ ρ
     (by rowₛ) (fun i ik => (ex i ik).imp fun _ q => ⟨q.2.1, q.2.2.1⟩)
   refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i _ y ix iy => sat ix ((pick i y).mp iy).2.2.1⟩
   intro i y iy
-  obtain_dep ⟨v, va, min⟩ := ex i (fh.bound_l iy).1
+  haveₛ⟨v, va, min⟩ := ex i (fh.bound_l iy).1
   balance [rw_fiber_min_unique_l]
 
 namespace Dj_extension_d
@@ -63,11 +64,11 @@ theoremₛ level_l : Ra_level_d V T := by
   haveₛ cl := s.closed_l via []
   apply ra_covered_level_l Z tr cl
   intro u ut
-  obtain_dep ⟨t, tu⟩ := s.onto_l Z ut
-  obtain_dep ⟨g, gg, box⟩ := pres.box_family_l Z s.omega pool t.member
-  obtain_dep ⟨r, rg, cut⟩ := pres.cut_family_l Z pool gg
-  obtain_dep ⟨w, wt, gw⟩ := s.value_l Z ⟨g, t.pt, gg, t.index⟩
-  obtain_dep ⟨v, _, rv⟩ := s.value_l Z ⟨r, t.pt, rg, t.index⟩
+  haveₛ⟨t, tu⟩ := s.onto_l Z ut
+  haveₛ⟨g, gg, box⟩ := pres.box_family_l Z s.omega pool t.member
+  haveₛ⟨r, rg, cut⟩ := pres.cut_family_l Z pool gg
+  haveₛ⟨w, wt, gw⟩ := s.value_l Z ⟨g, t.pt, gg, t.index⟩
+  haveₛ⟨v, _, rv⟩ := s.value_l Z ⟨r, t.pt, rg, t.index⟩
   have wv := s.cut_l Z pool sq full choice origin target pres t.index gg rg gw rv
     ((s.principal_l Z t.index).mono_l fun i _ => cut i)
   let φ := ra_box_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
@@ -76,7 +77,7 @@ theoremₛ level_l : Ra_level_d V T := by
   have test := s.los_l Z choice (φ := φ) (ra_box_delta_l ..) (ra_box_m_freeClosed _ _ _ rfl rfl rfl)
     t.pt t.index (Fin.cases r (Fin.cases t.fn (fun _ => g))) (by rowₛ [t.member])
     (ρ v u w) (Fin.cases rv (Fin.cases tu (fun _ => gw)))
-  obtain_dep ⟨i, ik, hi⟩ := s.realize_l Z (s.principal_l Z t.index) test
+  haveₛ⟨i, ik, hi⟩ := s.realize_l Z (s.principal_l Z t.index) test
   chaseₛ [(s.functions _ rg)] at i as ⟨a, _, ia⟩
   chaseₛ [(s.functions _ t.member)] at i as ⟨b, _, ib⟩
   chaseₛ [(s.functions _ gg)] at i as ⟨c, _, ic⟩

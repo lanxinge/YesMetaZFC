@@ -30,15 +30,15 @@ theoremₛ increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s}
         ∀ i ∈ n, ∀ x, rd_entry0_sat_l(i, x, s) → x ∈ Y⟫
       exact ⟨D, hD⟩
     · intro z empty
-      obtain_dep ⟨o, _, ho⟩ := hw.1.1
+      haveₛ⟨o, _, ho⟩ := hw.1.1
       chaseₛ [stages] at o as ⟨Y, _, oy⟩
       exact ⟨o, ho, Y, oy, fun i hi _ _ => (empty i hi).elim⟩
     · intro n _ ih t succ
-      obtain_dep ⟨m, hm, Y, my, bound⟩ := ih
+      haveₛ⟨m, hm, Y, my, bound⟩ := ih
       by_cases active : M.mem n k
       · chaseₛ [seq] at n as ⟨x, hx, nx⟩
-        obtain_dep ⟨q, hq, T, qt, xt⟩ := cover x hx
-        obtain_dep ⟨a, ha, ma, qa⟩ : ∃ a, M.mem a ω ∧ M.MemberSubset m a ∧ M.MemberSubset q a :=
+        haveₛ⟨q, hq, T, qt, xt⟩ := cover x hx
+        obtain ⟨a, ha, ma, qa⟩ : ∃ a, M.mem a ω ∧ M.MemberSubset m a ∧ M.MemberSubset q a :=
           match ow.compare_eq_l hZF.1 hm hq with
           | .inl eq => ⟨q, hq, fun _ h => eq ▸ h, fun _ h => h⟩
           | .inr (.inl mq) => ⟨q, hq, (hw.members_areOrdinals kp q hq).transitive m mq, fun _ h => h⟩
@@ -55,7 +55,7 @@ theoremₛ increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s}
         rcases (succ i).mp hi with hi | eq
         · balance [bound]
         · exact (active (hZF.1.eq_of_same_members i n eq ▸ (seq.bound_l ix).1)).elim
-  obtain_dep ⟨n, hn, Y, ny, bound⟩ := all k hk
+  haveₛ⟨n, hn, Y, ny, bound⟩ := all k hk
   exact ⟨n, hn, Y, ny, fun i x hi => bound i hi x⟩
 
 end YesMetaZFC.SetTheory

@@ -35,7 +35,7 @@ theoremₛ equation (hℳ) (kind : Kind) (symbols depth length code : Carrier �
   apply (body_correct hℳ symbols _ _).trans
   constructor
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
-    obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
+    haveₛ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
     exact hCondition
   · balance via []
 

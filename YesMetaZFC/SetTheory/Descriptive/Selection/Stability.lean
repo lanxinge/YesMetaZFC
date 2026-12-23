@@ -22,11 +22,11 @@ local_alias "I" => kp_pair_l k
 include Z in
 theoremₛ dpc_kernel_l (P D : M.Domain) : ∃ U α B F, Dpc_kernel_d P D U α B F := by
   obtainₛ B,pow := ⟪𝒫(P)⟫
-  obtain_dep ⟨α,bound⟩ := ZF.exists_hartogsNumber Z I B
+  haveₛ⟨α,bound⟩ := ZF.exists_hartogsNumber Z I B
   let φ : BinarySchema 2 := {code := closedₛ set! (U F P D) ⟪⌜dpc_step_m⌝ₚ(P, D, F, U)⟫}
   let ρ : Env M 2 := ⟨fun i => [P,D].get i,fun _ => D⟩
   have sat F U : φ.denote ρ F U ↔ Dpc_step_d P D F U := readₛ dpc_step_sat_l (hE := Z.1) ..
-  obtain_dep ⟨F,rec'⟩ := ZF.recursiveSequence_exists Z I ρ φ (by
+  haveₛ⟨F,rec'⟩ := ZF.recursiveSequence_exists Z I ρ φ (by
     intro H _
     obtainₛ U,stage := ⟪p ∈ P | ∀ j V, rd_entry0_sat_l(j,V,H) → Dpc_next_d(D,V,p)⟫
     exact ⟨U,(sat H U).mpr stage,fun V hv =>
@@ -34,7 +34,7 @@ theoremₛ dpc_kernel_l (P D : M.Domain) : ∃ U α B F, Dpc_kernel_d P D U α B
   have dom {i U} (iu : Rd_entry_d i U F) := (rec'.1.2.2 i).mpr ⟨U,iu⟩
   have rule {i U} (iu : Rd_entry_d i U F) (p : M.Domain) :
       M.mem p U ↔ M.mem p P ∧ ∀ j, M.mem j i → ∀ V, Rd_entry_d j V F → Dpc_next_d D V p := by
-    obtain_dep ⟨H,res,val⟩ := rec'.2 i (dom iu) U iu
+    haveₛ⟨H,res,val⟩ := rec'.2 i (dom iu) U iu
     refine (((sat H U).mp val) p).trans (and_congr_right fun _ => ⟨?_,?_⟩)
     · balance [res.2]
     · balance [res.2]
@@ -53,7 +53,7 @@ theoremₛ dpc_kernel_l (P D : M.Domain) : ∃ U α B F, Dpc_kernel_d P D U α B
     · exact eq
     · exact (no ⟨i,j,U,ij,iu,ju⟩).elim
     · exact (no ⟨j,i,U,ji,ju,iu⟩).elim
-  obtain_dep ⟨i,j,U,ij,iu,ju⟩ := repeat'
+  haveₛ⟨i,j,U,ij,iu,ju⟩ := repeat'
   exact ⟨U,α,B,F,bound.1,fn0_of_function_l k fn,sub iu,
     fun p pu => ((rule ju p).mp pu).2 i ij U iu,fun _ _ _ _ ev => keep ev,
     fun p hp prev => keep iu p hp fun t ti => prev t (bound.1.transitive _ (dom iu) _ ti)⟩

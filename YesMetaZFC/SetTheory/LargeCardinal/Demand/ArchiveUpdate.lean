@@ -12,6 +12,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.RootSquare
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RealTrace
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # demanding 原历史中的请求与回答对应
 
@@ -41,7 +42,7 @@ theoremₛ td_trace0_closed_l : td_trace0_m.FreeClosed := by closedₛ [td_trace
 theoremₛ Td_trace_d.mono_l (I : kpair_convention_l.Interpretation M) {c e a n h h' k τ w}
     (trace : Td_trace_d I c e a n h k τ w) (sub : M.MemberSubset h h') :
     Td_trace_d I c e a n h' k τ w := by
-  obtain_dep ⟨v,ℓ,κ,u,b,request,move,answer,pair⟩ := trace
+  haveₛ⟨v,ℓ,κ,u,b,request,move,answer,pair⟩ := trace
   exact_pack ⟨v,ℓ,κ,u,b,request.mono_l I sub,move,answer.mono_l I sub,pair⟩
 
 variable (I : kpair_convention_l.Interpretation M)
@@ -129,7 +130,7 @@ theoremₛ td_power_enum_l {Ω X R B} (nx : ∃ x, M.mem x X)
   obtainₛ j from fillₛ rr_cardinal_bound_l via []
   obtainₛ k from count
   haveₛ small := ZF.exists_compositionInjection via []
-  obtain_dep ⟨E,enum⟩ := td_enum_l hZF letters small z.property chosen
+  haveₛ⟨E,enum⟩ := td_enum_l hZF letters small z.property chosen
   exact ⟨A,E,letters,small,enum⟩
 
 /-- 实际子集族使用包含单射，无须另外给出编码函数。 -/
@@ -192,9 +193,8 @@ theoremₛ Td_code_d.enum_l {Ω X R} (nx hN S δ U V z)
   have values : (fun i => (v i).val) = Fin.cases S.val (fun _ => δ.val) := by rowₛ
   have truth := (rr_truth_native_l I nx (td_code_m (.bound 0) (.bound 1))
     (by closedₛ) v).mp (values.symm ▸ code)
-  obtain_dep ⟨U',V',P',alphabet',power',coding⟩ :=
-    (td_code_sat_l hN ⟨v,fun _ => S⟩ (.bound 0) (.bound 1)).mp truth
-  obtain_dep ⟨P,B,power,carrier,small⟩ := count.native_l hZF nx δ
+  haveₛ⟨U',V',P',alphabet',power',coding⟩ := (td_code_sat_l hN ⟨v,fun _ => S⟩ (.bound 0) (.bound 1)).mp truth
+  haveₛ⟨P,B,power,carrier,small⟩ := count.native_l hZF nx δ
   have eu := (alphabet'.ext_l hN.1 alphabet).1
   have ep : P' = P := hN.1.eq_of_same_members _ _
     (fun x => (power' x).trans (power x).symm)
@@ -304,7 +304,7 @@ theoremₛ Td_archive_entry_d.read_l {Ω c₀ X₀ N R χ c e a z h m r D₀ q}
     ∃ l V Δ g, Ic_common_d I s.X s.R N R s.L l s.U V Δ g ∧
       (M.PairMember I l χ R ∨ l = χ) ∧ Tg_root_square_d D₀ s.p q g ∧
         Td_archive_view_d I s.v g N R c e a z h m := by
-  obtain_dep ⟨s',code',rest⟩ := entry
+  haveₛ⟨s',code',rest⟩ := entry
   exact Td_archive_row_d.eq_l (rt_tuple_inj_l code' code) ▸ rest
 
 /-- 数字图只识别档案轮号；请求与回答从当前模型中的同一历史直接读出。 -/
@@ -316,7 +316,7 @@ theoremₛ Td_archive_view_d.read_l {cN N R g z m} {v}
     ∃ k τ w : (smdl_structure_l I (R := R) mn.2.1).Domain,
       Td_trace_d (kp_pair_l hN) c e a n h k τ w ∧
       (∀ i : Fin 3, M.PairMember I (v ([25,0,4].get i)) ([k,τ,w].get i).val g) := by
-  obtain_dep ⟨n',k,τ,w,idx,ik,iτ,iw,trace,_⟩ := view
+  haveₛ⟨n',k,τ,w,idx,ik,iτ,iw,trace,_⟩ := view
   have eq := numbers.2 m n' n.val idx index
   subst n'
   let kn := (⟨k,trace.1 5⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
@@ -332,7 +332,7 @@ theoremₛ Td_archive_d.mono_l {Ω c₀ X₀ D cN N R χ c e a z h h' D₀ q}
     (sub : ∀ x, M.mem x N → M.PairMember I x h R → M.PairMember I x h' R) :
     Td_archive_d I Ω c₀ X₀ Ar Sr D N R χ c e a z h' D₀ q := by
   intro m r hr
-  obtain_dep ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,trace,t,point,play⟩ := old m r hr
+  haveₛ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,trace,t,point,play⟩ := old m r hr
   exact_pack ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,
     by balance [trace.mono_l] ,t,point,by balance [play.mono_l]⟩
 
@@ -350,10 +350,9 @@ theoremₛ Td_archive_view_d.image_l
     (points : ∀ i : Fin 4, Rd_entry_d ([c,e,a,h].get i) ([c',e',a',h'].get i) j)
     (square : ∀ x y E, Rd_entry_d x y g → (Rd_entry_d x E g' ↔ Rd_entry_d y E j)) :
     Td_archive_view_d J v g' P S c' e' a' z' h' m := by
-  obtain_dep ⟨n,k,τ,u,index,ik,iτ,iu,trace,s,is,play⟩ := view
-  obtain_dep ⟨n',k',τ',u',index',kk,ττ,uu,moved⟩ :=
-    (fillₛ trace.image_l via [])
-  obtain_dep ⟨s',ss,played⟩ := play.image_l J hZF hΩ mn mp map
+  haveₛ⟨n,k,τ,u,index,ik,iτ,iu,trace,s,is,play⟩ := view
+  haveₛ⟨n',k',τ',u',index',kk,ττ,uu,moved⟩ := trace.image_l via []
+  haveₛ⟨s',ss,played⟩ := play.image_l J hZF hΩ mn mp map
     (Fin.cases (points 0) (Fin.cases (points 2) (Fin.cases (points 3) (fun i => Fin.elim0 i))))
   exact_pack ⟨n',k',τ',u',index',(square _ _ _ ik).mpr kk,
     (square _ _ _ iτ).mpr ττ,(square _ _ _ iu).mpr uu,moved,s',(square _ _ _ is).mpr ss,played⟩
@@ -388,7 +387,7 @@ theoremₛ Td_archive_links_d.extend_l (hZF : M.Models ZF)
     (extension : It_extension_d α ξ k T Q G E β T' Q' G' E') :
     Td_archive_links_d o Q' G' E' D := by
   intro m r s entry code
-  obtain_dep ⟨node,root,p,κ,F,move,payload⟩ := links m r s entry code
+  haveₛ⟨node,root,p,κ,F,move,payload⟩ := links m r s entry code
   have hi := (tree.diagram.model_domain s.i).mpr ⟨s.c,node⟩
   balance via [extension.2.2, extension.2.2.2, extension.2.2.2.2]
 
@@ -485,12 +484,12 @@ theoremₛ Td_archive_d.step_l
       (⟨x,hx⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain) ⟨y,hy⟩
       (fun v => same v.val v.property))
   intro m r entry
-  obtain_dep ⟨s,code,source,l,W,Δ,g,common,upper,root,view⟩ := old m r entry
+  haveₛ⟨s,code,source,l,W,Δ,g,common,upper,root,view⟩ := old m r entry
   have low : Rd_entry_d l κ.val R := upper.elim
     (fun h => (v_ordinal_l (kp_pair_l hN) rank).transitive
       ⟨χ,(mn.2.2.2 χ κ.val bound).1⟩ bound ⟨l,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',W',g',next,cap,graph⟩ := fillₛ step.native_archive_step_l via [ep.native_l I mp.2.1]
+  haveₛ⟨l',W',g',next,cap,graph⟩ := step.native_archive_step_l via [ep.native_l I mp.2.1]
   exact_pack ⟨s,code,source,l',W',Δ,g',next,Or.inl cap,
     by balance [root.comp_l, common.graph_comp_l] ,
     by balance [view.image_l]⟩
@@ -524,11 +523,11 @@ theoremₛ Td_archive_d.advance_l
       (by closedₛ) (fun _ : Fin 1 => ⟨μ,first.left_rank.1⟩)).mp first.limit)
   have ordinal := limit.1.mem (show Nn.mem ⟨κ,(mn.2.2.2 κ μ below).1⟩ ⟨μ,first.left_rank.1⟩ from below)
   intro m r entry
-  obtain_dep ⟨row,code,source,l₀,B,Dg,g,common,upper,root,view⟩ := old m r entry
+  haveₛ⟨row,code,source,l₀,B,Dg,g,common,upper,root,view⟩ := old m r entry
   have low : Rd_entry_d l₀ κ R := upper.elim
     (fun h => ordinal.transitive ⟨χ,(mn.2.2.2 χ κ bound).1⟩ bound ⟨l₀,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',B',g',next,cap,graph⟩ := fillₛ first.native_archive_image_l via [ey.native_l I my.2.1]
+  haveₛ⟨l',B',g',next,cap,graph⟩ := first.native_archive_image_l via [ey.native_l I my.2.1]
   exact_pack ⟨row,code,source,l',B',Dg,g',next,Or.inl cap,
     by balance [root.comp_l, common.graph_comp_l] ,
     by balance [view.image_l]⟩

@@ -56,22 +56,22 @@ theoremₛ Rth_base_d.read_l {l} (h : Rth_base_d l ω c X θ D) :
     Rth_at_d D a p t ↔ M.mem a θ ∧ M.mem p X ∧ M.mem t X ∧ Ra_mc_d l ω c X a p t := by
   constructor
   · rintro ⟨w,wd,tag⟩
-    obtain_dep ⟨_,aa,_,px,_,tx,code,tab⟩ := (h w).mp wd
+    haveₛ⟨_,aa,_,px,_,tx,code,tab⟩ := (h w).mp wd
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
     balance via []
   · rintro ⟨aa,px,tx,tab⟩
-    obtain_dep ⟨w,tag⟩ := pc_triple_exists_l l a p t
+    haveₛ⟨w,tag⟩ := pc_triple_exists_l l a p t
     exact ⟨w,(h w).mpr ⟨a,aa,p,px,t,tx,tag,tab⟩,tag⟩
 
 theoremₛ Rth_next_d.read_l {l} (h : Rth_next_d l ω c X θ D ρ G) :
     Rth_at_d G a p t ↔ M.mem a θ ∧ M.mem p X ∧ M.mem t X ∧ Rth_positive_d l ω c X D ρ a p t := by
   constructor
   · rintro ⟨w,wg,tag⟩
-    obtain_dep ⟨_,aa,_,px,_,tx,code,tab⟩ := (h w).mp wg
+    haveₛ⟨_,aa,_,px,_,tx,code,tab⟩ := (h w).mp wg
     obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l code
     balance via []
   · rintro ⟨aa,px,tx,tab⟩
-    obtain_dep ⟨w,tag⟩ := pc_triple_exists_l l a p t
+    haveₛ⟨w,tag⟩ := pc_triple_exists_l l a p t
     exact ⟨w,(h w).mpr ⟨a,aa,p,px,t,tx,tag,tab⟩,tag⟩
 
 theoremₛ Rth_positive_d.unique_l {l}
@@ -88,7 +88,7 @@ theoremₛ rth_project_l (ot : M.IsOrdinal θ) (X D : M.Domain) :
     ∃ ρ, Rth_project_d θ X D ρ := by
   obtainₛ B,read := ⟪a ∈ θ | ¬ Rth_full_d(X,D,a)⟫
   by_cases hit : ∃ a, M.mem a B
-  · obtain_dep ⟨ρ,h,min⟩ := KP.mem_minimal_exists_d k hit
+  · haveₛ⟨ρ,h,min⟩ := KP.mem_minimal_exists_d k hit
     obtain ⟨rt,no⟩ := (read ρ).mp h
     exact ⟨ρ,.inr ⟨rt,no⟩,fun b br => Classical.byContradiction fun bad =>
       min b ((read b).mpr ⟨ot.transitive _ rt _ br,bad⟩) br⟩

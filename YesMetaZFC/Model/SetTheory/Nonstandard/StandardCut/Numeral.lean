@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.KP.Natural
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标准数码
 
@@ -71,8 +72,8 @@ theoremₛ num_unique_l (hE) {k} {x y : M.Domain} (hx : Num_d k x) (hy : Num_d k
   induction k generalizing x y with
   | zero => exact hE.eq_of_same_members x y (fun a => ⟨fun h => (hx a h).elim, fun h => (hy a h).elim⟩)
   | succ k ih =>
-    obtain_dep ⟨a, ha, hxa⟩ := hx
-    obtain_dep ⟨b, hb, hyb⟩ := hy
+    haveₛ⟨a, ha, hxa⟩ := hx
+    haveₛ⟨b, hb, hyb⟩ := hy
     have he := ih ha hb
     subst b
     exact hE.eq_of_same_members x y (fun a => (hxa a).trans (hyb a).symm)
@@ -82,7 +83,7 @@ theoremₛ num_lt_l (hE) {k l x y} (hx) (hy : Num_d l y)
   induction l generalizing y with
   | zero => omega
   | succ l ih =>
-    obtain_dep ⟨a, ha, hya⟩ := hy
+    haveₛ⟨a, ha, hya⟩ := hy
     by_cases hk : k = l
     · subst k
       exact (num_unique_l hE ha hx) ▸ hya.predecessor_mem
@@ -100,11 +101,11 @@ theoremₛ num_injective_l (hKP) {k l} {x : M.Domain} (hk : Num_d k x) (hl : Num
 theoremₛ num_mem_l (hE) {ω k x} (hω : M.IsOmega ω) (hx) : M.mem x ω := by
   induction k generalizing x with
   | zero =>
-    obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    haveₛ⟨e, he, heω⟩ := hω.1.1
     exact num_unique_l hE (k := 0) he hx ▸ heω
   | succ k ih =>
-    obtain_dep ⟨a, ha, hxa⟩ := hx
-    obtain_dep ⟨y, hya, hyω⟩ := hω.1.2 a (ih ha)
+    haveₛ⟨a, ha, hxa⟩ := hx
+    haveₛ⟨y, hya, hyω⟩ := hω.1.2 a (ih ha)
     have he := hE.eq_of_same_members y x (fun z => (hya z).trans (hxa z).symm)
     exact he ▸ hyω
 
@@ -114,7 +115,7 @@ theoremₛ num_members_l (hE) {k} {d x}
   induction k generalizing d with
   | zero => exact ⟨fun hx => (hd x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩
   | succ k ih =>
-    obtain_dep ⟨a, ha, hs⟩ := hd
+    haveₛ⟨a, ha, hs⟩ := hd
     rw [hs x, ih ha]
     constructor
     · rintro (⟨i, hi⟩ | he)
@@ -128,7 +129,7 @@ theoremₛ num_members_l (hE) {k} {d x}
 theoremₛ num_natural_l (hE) .. (hx) : KP.N0_d x := by
   induction k generalizing x with
   | zero => exact KP.n0_empty_l hx
-  | succ k ih => obtain_dep ⟨y, hy, hs⟩ := hx; exact KP.n0_succ_l hE (ih hy) hs
+  | succ k ih => haveₛ⟨y, hy, hs⟩ := hx; exact KP.n0_succ_l hE (ih hy) hs
 
 theoremₛ num_lt_iff_l (K : M.Models KP) {i j} {a b}
     (ha : Num_d i a) (hb : Num_d j b) : M.mem a b ↔ i < j := by

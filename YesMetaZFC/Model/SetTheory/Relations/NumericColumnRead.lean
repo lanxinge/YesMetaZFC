@@ -39,16 +39,16 @@ theoremₛ nr_function_column_l (ext sep)
   have entry q (qC : M.mem q C) v : Rd_entry_d q v W ↔ Nr_tag_value_d A k f t q v := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨r,_,x,_,d,i,_,ci,h⟩ := (row p).mp hp
+      haveₛ⟨r,_,x,_,d,i,_,ci,h⟩ := (row p).mp hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
       exact ⟨i,ci,h⟩
     · rintro ⟨i,ci,h⟩
-      obtain_dep ⟨p,c⟩ := pair q v
+      haveₛ⟨p,c⟩ := pair q v
       exact ⟨p,c,(row p).mpr ⟨q,qC,v,(ff.bound_l h).2,c,i,
         ci.elim (fun _ h => (ref.function.bound_l h.2.2).1),ci,h⟩⟩
   refine ⟨W,⟨fun p hp => (prod p).mp ((hW p).mp hp).1,?_,?_⟩,entry⟩
   · intro q qC
-    obtain_dep ⟨v,h⟩ := nr_tag_value_exists_l pair ew ref ff (fun p c => keys q p qC c)
+    haveₛ⟨v,h⟩ := nr_tag_value_exists_l pair ew ref ff (fun p c => keys q p qC c)
     exact ⟨v,h.elim (fun _ h => (ff.bound_l h.2).2),(entry q qC v).mpr h⟩
   · intro q qC v _ w _ qv qw
     balance [nr_tag_value_unique_l, Iff.mp, entry]

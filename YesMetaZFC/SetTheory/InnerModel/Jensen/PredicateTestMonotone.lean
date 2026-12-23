@@ -28,8 +28,8 @@ theoremₛ Ra_extend_tm_d.refl_l (k : M.Models KP) (X G : M.Domain) : Ra_extend_
 theoremₛ Ra_extend_tm_d.comp_l (a : Ra_extend_tm_d k X G S) (b : Ra_extend_tm_d k X S U) :
     Ra_extend_tm_d k X G U := by
   intro p px
-  obtain_dep ⟨q,qx,pq⟩ := a p px
-  obtain_dep ⟨r,rx,qr⟩ := b q qx
+  haveₛ⟨q,qx,pq⟩ := a p px
+  haveₛ⟨r,rx,qr⟩ := b q qx
   exact ⟨r,rx,fun x y h => qr x y (pq x y h)⟩
 
 theoremₛ ra_unwrap_l {o} (s : M.IsSingletonOf o x) : Rd_fun_d .union o o o x := by
@@ -53,29 +53,29 @@ theoremₛ Ra_tm_graph_d.entry_l {r} (fn : M.IsSetFunctionFromTo I G X X) (h : R
 
 theoremₛ Ra_tm_graph_d.pos_l (fn h v) :
     Ra_pos_d X H p x ↔ ∃ z, M.mem z y := by
-  obtain_dep ⟨_,pair⟩ := I.total p x
+  haveₛ⟨_,pair⟩ := I.total p x
   balance [Ra_pos_d.read_l, t.trans, h.1, h.entry_l]
 
 theoremₛ Ra_copy_d.pos_l (fn h)
     (sn : M.IsSetFunctionFromTo I S X X) (s : Ra_tm_graph_d l X S T)
     (copy : Ra_copy_d l X G S p q) (px : M.mem p X) (xx : M.mem x X) :
     Ra_pos_d X H p x ↔ Ra_pos_d X T q x := by
-  obtain_dep ⟨y,_,val,_⟩ := ra_tm_function_l Z t.trans t.closed fn p px x xx
+  haveₛ⟨y,_,val,_⟩ := ra_tm_function_l Z t.trans t.closed fn p px x xx
   exact (h.pos_l Z t fn val).trans (s.pos_l Z t sn (copy x y val)).symm
 
 theoremₛ Ra_jump_d.extend_l (fn h) (jump : Ra_jump_d l X L H S) : Ra_extend_tm_d l X G S := by
   intro p px
-  obtain_dep ⟨a,ax,con⟩ := t.const_l l px
-  obtain_dep ⟨b,bx,var⟩ := t.var_l l
-  obtain_dep ⟨c,cx,pair⟩ := t.pair_l l ax bx
-  obtain_dep ⟨d,dx,call⟩ := t.dispatch_l l 0 cx
-  obtain_dep ⟨e,ex,un⟩ := t.union_l l dx
+  haveₛ⟨a,ax,con⟩ := t.const_l l px
+  haveₛ⟨b,bx,var⟩ := t.var_l l
+  haveₛ⟨c,cx,pair⟩ := t.pair_l l ax bx
+  haveₛ⟨d,dx,call⟩ := t.dispatch_l l 0 cx
+  haveₛ⟨e,ex,un⟩ := t.union_l l dx
   refine ⟨e,ex,?_⟩
   intro x y val
   obtain ⟨_,xx,yx⟩ := val.mem_l t.trans
-  obtain_dep ⟨r,rx,pr⟩ := t.closed.pair_l l px xx
-  obtain_dep ⟨q,qx,tag⟩ := t.closed.tag_l l 0 rx
-  obtain_dep ⟨o,ox,qo⟩ := jump.1.2.2 q qx
+  haveₛ⟨r,rx,pr⟩ := t.closed.pair_l l px xx
+  haveₛ⟨q,qx,tag⟩ := t.closed.tag_l l 0 rx
+  haveₛ⟨o,ox,qo⟩ := jump.1.2.2 q qx
   haveₛ ry := h.entry_l via []
   have single := (jump.eval_l rx tag qo).success_l (fun _ _ _ _ => h.1.1.2 r _ _) yx ry
   exact un (call (pair (con xx) (var xx) pr) tag ox qo) (ra_unwrap_l single)
@@ -97,9 +97,9 @@ theoremₛ Ra_grade_d.extend_l (hw : M.IsOmega ω)
   have on' := hw.members_areOrdinals l n g.unfold_l.1
   rcases KP.ordinal_trichotomy_l l on' (hw.members_areOrdinals l i iw) with e | ni | small
   · subst i
-    obtain_dep ⟨P,Q,prev,jump⟩ := a.prev_l hw ij
+    haveₛ⟨P,Q,prev,jump⟩ := a.prev_l hw ij
     exact (same prev rfl).comp_l (jump.extend_l Z t prev.functions_l.1 prev.unfold_l.2.1)
-  · obtain_dep ⟨P,Q,prev,jump⟩ := a.prev_l hw ij
+  · haveₛ⟨P,Q,prev,jump⟩ := a.prev_l hw ij
     exact (ih P Q prev ((hw.members_areOrdinals l i iw).transitive n ni)).comp_l
       (jump.extend_l Z t prev.functions_l.1 prev.unfold_l.2.1)
   · apply same a

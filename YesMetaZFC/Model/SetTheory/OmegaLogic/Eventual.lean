@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.OmegaLogic.Rank
 import YesMetaZFC.Model.SetTheory.Embedding.Reflect
 import YesMetaZFC.SetTheory.Ord.FiniteTail
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FiniteTail
 /-! # 非紧致性所用的内部有限句子
@@ -38,31 +39,31 @@ private theoremₛ ol_tail_build_l (hZF : M.Models ZF) {ω n}
     intro i hi j hj _
     have empty : Sfm_d I ω e e := ⟨num_mem_l hZF.1 hω (show Num_d 0 e from he),
       Structure.IsSequenceOfLength.empty I he, fun _ _ h => h.elim fun p hp => (he p hp.2).elim⟩
-    obtain_dep ⟨m, F, h, eq⟩ := sfm_eq_l I hZF hω empty hi hj
+    haveₛ⟨m, F, h, eq⟩ := sfm_eq_l I hZF hω empty hi hj
     exact_pack ⟨m, F, e, h.program, h.root, fun X _ R E f x y _ _ hE hf _ _ hx hy =>
       (eq X R E f x y hE hf hx hy).trans ((eq_comm).trans (ZF.ordinalAddition_zero_iff hZF I he).symm)⟩
   · intro n hn ih m hnm
     apply (read m).mpr
     intro i hi j hj ne
-    obtain_dep ⟨b, hb, hi', hj'⟩ : ∃ b, M.mem b ω ∧ (M.mem i b ∨ i = b) ∧ (M.mem j b ∨ j = b) := by
+    obtain ⟨b, hb, hi', hj'⟩ : ∃ b, M.mem b ω ∧ (M.mem i b ∨ i = b) ∧ (M.mem j b ∨ j = b) := by
       rcases w.wellOrder.linear.compare i hi j hj with e | ij | ji
       · exact ⟨j, hj, Or.inr (hZF.1.eq_of_same_members i j e), Or.inr rfl⟩
       · exact ⟨j, hj, Or.inl ij, Or.inr rfl⟩
       · exact ⟨i, hi, Or.inr rfl, Or.inl ji⟩
-    obtain_dep ⟨k, hbk, hk⟩ := hω.1.2 b hb
-    obtain_dep ⟨s, hks, hs⟩ := hω.1.2 k hk
+    haveₛ⟨k, hbk, hk⟩ := hω.1.2 b hb
+    haveₛ⟨s, hks, hs⟩ := hω.1.2 k hk
     have ik : M.mem i k := hi'.elim (fun h => (hbk i).mpr (Or.inl h)) (fun e => e.symm ▸ hbk.predecessor_mem)
     have jk : M.mem j k := hj'.elim (fun h => (hbk j).mpr (Or.inl h)) (fun e => e.symm ▸ hbk.predecessor_mem)
     have nik : i ≠ k := fun e => KP.mem_irrefl_d K k (e ▸ ik)
     have njk : j ≠ k := fun e => KP.mem_irrefl_d K k (e ▸ jk)
-    obtain_dep ⟨d, F, r, hF, hr, tail⟩ := (read n).mp ih i hi k hk nik
+    haveₛ⟨d, F, r, hF, hr, tail⟩ := (read n).mp ih i hi k hk nik
     let ψ := set! (x s) ⟪⌜KP.succ0_m⌝ₚ(s, x)⟫
     have hc : ψ.FreeClosed := KP.succ0_m_freeClosed _ _ rfl rfl
     let v : Fin 2 → M.Domain := Fin.cases k (fun _ => j)
-    obtain_dep ⟨d', F', r', b, comp⟩ := source_compile_core_l I hZF hω (source_core_l ψ)
+    haveₛ⟨d', F', r', b, comp⟩ := source_compile_core_l I hZF hω (source_core_l ψ)
       (source_core_closed_l ψ hc) v hs (by rowₛ [hks.predecessor_mem, (hks j).mpr (Or.inl jk)]) hF
-    obtain_dep ⟨d'', F'', r'', a, conj⟩ := sfm_and_l I hZF hω b.program (b.span r hr) b.root
-    obtain_dep ⟨l, G, q, ex, hex⟩ := sfm_ex_l I hZF hω a.program hk a.root
+    haveₛ⟨d'', F'', r'', a, conj⟩ := sfm_and_l I hZF hω b.program (b.span r hr) b.root
+    haveₛ⟨l, G, q, ex, hex⟩ := sfm_ex_l I hZF hω a.program hk a.root
     refine_pack ⟨l, G, q, ex.program, ex.root, fun X c R E f x y hX tr hE hf hx hy ix jy => ?_⟩
     let nx : Nonempty {x // M.mem x X} := ⟨⟨x, hx⟩⟩
     have step z g (hz : M.mem z X) (up : Senv_update_d I f k z g) :
@@ -86,7 +87,7 @@ private theoremₛ ol_tail_build_l (hZF : M.Models ZF) {ω n}
       balance via []
     · rintro ⟨z, sum, suc⟩
       have hz := tr y hy z suc.predecessor_mem
-      obtain_dep ⟨g, up, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hk hz
+      haveₛ⟨g, up, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hk hz
       balance via []
 
 noncomputable def Ol_last_d (X ℓ : M.Domain) : Prop := M.IsLimitOrdinal ℓ ∧
@@ -111,18 +112,18 @@ theoremₛ ol_tail_sentence_l (hZF) .. (hω hn) :
       M.IsFunctionSpace I E ω X → M.mem f E →
       (Satisfies_d I ω c a f ↔ ∃ x y, M.mem x X ∧ Ol_last_d X x ∧ M.mem y X ∧ M.IsOrdinalAddition I y x n) := by
   let K := ZF.modelsKP hZF
-  obtain_dep ⟨i, zi, hi⟩ := hω.1.1
-  obtain_dep ⟨j, ij, hj⟩ := hω.1.2 i hi
+  haveₛ⟨i, zi, hi⟩ := hω.1.1
+  haveₛ⟨j, ij, hj⟩ := hω.1.2 i hi
   have ne : i ≠ j := fun e => zi i (e.symm ▸ ij.predecessor_mem)
-  obtain_dep ⟨m, F, r, hF, hr, tail⟩ := ol_tail_build_l I hZF hω hn i hi j hj ne
+  haveₛ⟨m, F, r, hF, hr, tail⟩ := ol_tail_build_l I hZF hω hn i hi j hj ne
   let φ := class! ⟪x | ⌜ol_last_m⌝ₚ(x)⟫
   have hc : φ.FreeClosed := ol_last_m_freeClosed _ rfl
-  obtain_dep ⟨l, G, q, b, comp⟩ := source_compile_core_l I hZF hω (source_core_l φ)
+  haveₛ⟨l, G, q, b, comp⟩ := source_compile_core_l I hZF hω (source_core_l φ)
     (source_core_closed_l φ hc) (fun _ => i) hj (fun _ => ij.predecessor_mem) hF
-  obtain_dep ⟨v, H, k, h, both⟩ := sfm_and_l I hZF hω b.program (b.span r hr) b.root
-  obtain_dep ⟨u, J, s, hJ, exY⟩ := sfm_ex_l I hZF hω h.program hj h.root
-  obtain_dep ⟨d, L, t, hL, exX⟩ := sfm_ex_l I hZF hω hJ.program hi hJ.root
-  obtain_dep ⟨a, ca⟩ := I.total L t
+  haveₛ⟨v, H, k, h, both⟩ := sfm_and_l I hZF hω b.program (b.span r hr) b.root
+  haveₛ⟨u, J, s, hJ, exY⟩ := sfm_ex_l I hZF hω h.program hj h.root
+  haveₛ⟨d, L, t, hL, exX⟩ := sfm_ex_l I hZF hω hJ.program hi hJ.root
+  haveₛ⟨a, ca⟩ := I.total L t
   have code : Sformula_d I ω a d L t := ⟨ca, hL.program, hL.root⟩
   refine_pack ⟨a, d, L, t, code, fun X c R E f hX tr hE hf => ?_⟩
   have both_read x y g (hx : M.mem x X) (hy : M.mem y X) (hg : M.mem g E)
@@ -138,14 +139,14 @@ theoremₛ ol_tail_sentence_l (hZF) .. (hω hn) :
   constructor
   · rintro ⟨x, g, hx, up, hg⟩
     have fg := (hE g).mpr (up.function_l I ((hE f).mp hf) hi hx)
-    obtain_dep ⟨y, g', hy, up', sat⟩ := (exY X R E g fg).mp hg
+    haveₛ⟨y, g', hy, up', sat⟩ := (exY X R E g fg).mp hg
     have hgg := (hE g').mpr (up'.function_l I ((hE g).mp fg) hj hy)
     have ix := (up'.2 i x).mpr (Or.inr ⟨ne, (up.2 i x).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
     have jy := (up'.2 j y).mpr (Or.inl ⟨rfl, rfl⟩)
     balance via [(fillₛ both_read via []).mp sat]
   · rintro ⟨x, y, hx, last, hy, sum⟩
-    obtain_dep ⟨g, up, fg⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
-    obtain_dep ⟨g', up', fg'⟩ := senv_update_exists_l I hZF fg hj hy
+    haveₛ⟨g, up, fg⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
+    haveₛ⟨g', up', fg'⟩ := senv_update_exists_l I hZF fg hj hy
     have ix := (up'.2 i x).mpr (Or.inr ⟨ne, (up.2 i x).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
     have jy := (up'.2 j y).mpr (Or.inl ⟨rfl, rfl⟩)
     exact ⟨x, g, hx, up, (exY X R E g ((hE g).mpr fg)).mpr
@@ -243,7 +244,7 @@ private theoremₛ ol_omega_tail_l (hZF) {ω δ X} (hω)
   let K := ZF.modelsKP hZF
   have ow := hω.isOrdinal K
   have lim := (ZF.ordinalAddition_isNormalOrdinalFunction hZF I ow).limit_value (hω.isLimitOrdinal K) sum
-  obtain_dep ⟨z, hz, zw⟩ := hω.1.1
+  haveₛ⟨z, hz, zw⟩ := hω.1.1
   have wd := (ZF.ordinalAddition_mem_iff hZF I ow sum).mpr
     (Or.inr ⟨z, zw, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩)
   haveₛ wX := ZF.v_ordinal_mem_l via []
@@ -267,10 +268,10 @@ theoremₛ ol_event_theory_l (hZF) {ω δ} (hω sum) : ∃ C T, Scode_d I ω C �
   obtainₛ C from scode_exists_l I hZF hω
   obtainₛ T, each := ⟪a ∈ C | Ol_event_d(ω, a) ∧ Ol_sentence_d(ω, δ, a)⟫ using I
   have ow := hω.isOrdinal (ZF.modelsKP hZF)
-  obtain_dep ⟨X, hV⟩ := ZF.v_exists_l I hZF (fillₛ ZF.ordinalAddition_isOrdinal via [])
+  haveₛ⟨X, hV⟩ := ZF.v_exists_l I hZF (fillₛ ZF.ordinalAddition_isOrdinal via [])
   have ne : ∃ x, M.mem x X := ⟨ω, (fillₛ ol_omega_tail_l via []).1⟩
-  obtain_dep ⟨c, R, hX, rel⟩ := smdl_membership_l I hZF ne
-  obtain_dep ⟨E, hE, _⟩ := senv_space_l I hZF ω ne
+  haveₛ⟨c, R, hX, rel⟩ := smdl_membership_l I hZF ne
+  haveₛ⟨E, hE, _⟩ := senv_space_l I hZF ω ne
   exact ⟨C, T, hC, (ol_rank_codes_l I hZF hω hV ⟨hX, rel⟩ hE).mpr (fun a ha =>
     (ol_sentence_codes_l I hZF hω hV ⟨hX, rel⟩ hE).mp ((each a).mp ha).2.2), each⟩
 
@@ -287,21 +288,21 @@ theoremₛ ol_event_fragment_rank_l (hZF) {ω T S} (hω)
   have all := ZF.finite_ind_l I hZF hω φ ρ
     (fun E empty => (read E).mpr (fun _ => ⟨ω, ol_stage_omega_l K hω, fun a ha => (empty a ha).elim⟩))
     (fun A a B _ ih hB => (read B).mpr (fun sub => by
-      obtain_dep ⟨b, hb, hA⟩ := (read A).mp ih (fun x hx => sub x ((hB x).mpr (Or.inl hx)))
+      haveₛ⟨b, hb, hA⟩ := (read A).mp ih (fun x hx => sub x ((hB x).mpr (Or.inl hx)))
       obtainₛ c from (hT a (sub a ((hB a).mpr (Or.inr rfl)))).2
-      obtain_dep ⟨d, hd, bc, cc⟩ : ∃ d, Ol_stage_d ω d ∧ M.MemberSubset b d ∧ M.MemberSubset c d := by
+      obtain ⟨d, hd, bc, cc⟩ : ∃ d, Ol_stage_d ω d ∧ M.MemberSubset b d ∧ M.MemberSubset c d := by
         rcases ol_ord_cases_l K hb.1 hc.1.1 with e | lt | gt
         · exact ⟨c, hc.1, fun x hx => e ▸ hx, fun _ h => h⟩
         · exact ⟨c, hc.1, hc.1.1.transitive b lt, fun _ h => h⟩
         · exact ⟨b, hb, fun _ h => h, hb.1.transitive c gt⟩
       exact ⟨d, hd, fun x hx => ((hB x).mp hx).elim (fun ha => raise (hA x ha) hd bc)
         (fun e => e.symm ▸ raise hc hd cc)⟩)) S hS
-  obtain_dep ⟨b, hb, each⟩ := (read S).mp all sub
-  obtain_dep ⟨α, ord, suc⟩ := KP.ordinal_successor_l K hb.1
-  obtain_dep ⟨X, hV⟩ := ZF.v_exists_l I hZF ord
+  haveₛ⟨b, hb, each⟩ := (read S).mp all sub
+  haveₛ⟨α, ord, suc⟩ := KP.ordinal_successor_l K hb.1
+  haveₛ⟨X, hV⟩ := ZF.v_exists_l I hZF ord
   have ne : ∃ x, M.mem x X := ⟨b, ZF.v_ordinal_mem_l I hZF hV suc.predecessor_mem⟩
-  obtain_dep ⟨c, R, hX, hr⟩ := smdl_membership_l I hZF ne
-  obtain_dep ⟨E, hE, _⟩ := senv_space_l I hZF ω ne
+  haveₛ⟨c, R, hX, hr⟩ := smdl_membership_l I hZF ne
+  haveₛ⟨E, hE, _⟩ := senv_space_l I hZF ω ne
   refine_pack ⟨b, α, hb, ord, suc, (ol_rank_codes_l I hZF hω hV ⟨hX, hr⟩ hE).mpr (fun a ha => ?_)⟩
   exact (ol_sentence_codes_l I hZF hω hV ⟨hX, hr⟩ hE).mp ((each a ha).2 b α hb (fun _ h => h) suc)
 
@@ -310,20 +311,20 @@ theoremₛ ol_tail_limit_l (hZF) {ω α X} (hω) (hV : V_d I α X)
     (all : ∀ n, M.mem n ω → ∃ x y, M.mem x X ∧ Ol_last_d X x ∧ M.mem y X ∧ M.IsOrdinalAddition I y x n) :
     M.IsLimitOrdinal α := by
   let K := ZF.modelsKP hZF
-  obtain_dep ⟨z, hz, zw⟩ := hω.1.1
-  obtain_dep ⟨x, y, xX, last, _, _⟩ := all z zw
+  haveₛ⟨z, hz, zw⟩ := hω.1.1
+  haveₛ⟨x, y, xX, last, _, _⟩ := all z zw
   haveₛ xa := ZF.v_ordinal_height_l via [last.1.1]
   have oa := v_ordinal_l I hV
   rcases oa.classify hZF.1 with empty | ⟨b, ob, suc⟩ | lim
   · exact (empty x xa).elim
   · exfalso
-    obtain_dep ⟨n, hn, d, od, base, sum⟩ := ZF.ot_tail_exists_l I hZF hω oa
+    haveₛ⟨n, hn, d, od, base, sum⟩ := ZF.ot_tail_exists_l I hZF hω oa
     have on := hω.members_areOrdinals K n hn
     have da : M.mem d α := (ZF.ordinalAddition_left_eq_or_mem hZF I on sum).elim (fun e => by
       subst d
       rcases base with empty | lim
       · exact (empty x xa).elim
-      · obtain_dep ⟨c, hc, bc⟩ := lim.2.2 b suc.predecessor_mem
+      · haveₛ⟨c, hc, bc⟩ := lim.2.2 b suc.predecessor_mem
         exact (((suc c).mp hc).elim (fun cb => KP.mem_irrefl_d K b (ob.transitive c cb b bc))
           (fun eq => KP.mem_irrefl_d K b ((hZF.1.eq_of_same_members c b eq) ▸ bc))).elim) id
     have dx : d = x := by
@@ -332,12 +333,12 @@ theoremₛ ol_tail_limit_l (hZF) {ω α X} (hω) (hV : V_d I α X)
       · exact (KP.mem_irrefl_d K α (oa.transitive x xa α (fillₛ ZF.oa_finite_bound_l via [last.1]))).elim
       · exact (base.elim (fun h => h x gt) (fun h =>
           KP.mem_irrefl_d K x (last.2 d (ZF.v_ordinal_mem_l I hZF hV da) h x gt))).elim
-    obtain_dep ⟨s, t, sx, hl, tx, add⟩ := all n hn
+    haveₛ⟨s, t, sx, hl, tx, add⟩ := all n hn
     have e : s = x := hZF.1.eq_of_same_members s x (fun q =>
       ⟨last.2 s sx hl.1 q, hl.2 x xX last.1 q⟩)
     subst s
     subst d
-    obtain_dep ⟨p, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I x on
+    haveₛ⟨p, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I x on
     have eq := (unique t add).trans ((unique α sum).symm)
     exact KP.mem_irrefl_d K α (ZF.v_ordinal_height_l hZF hV oa (eq ▸ tx))
   · exact lim
@@ -364,28 +365,28 @@ theoremₛ ol_event_tail_l {N : Structure.{v}} (hZF) (hN : N.Models ZF)
   let Q := kp_pair_l K
   let J := kp_pair_l L
   have mem := @image_member_l M N e inj full
-  obtain_dep ⟨A, m', F', r', form, read⟩ := ol_tail_sentence_l J hN hw hn
+  haveₛ⟨A, m', F', r', form, read⟩ := ol_tail_sentence_l J hN hw hn
   have hC' := image_scode_l e inj full hZF hN hω hw hC
-  obtain_dep ⟨a, aC, ha⟩ := (full C A).mp ((hC' A).mpr ⟨m', F', r', form⟩)
+  haveₛ⟨a, aC, ha⟩ := (full C A).mp ((hC' A).mpr ⟨m', F', r', form⟩)
   subst A
   have on := hw.members_areOrdinals L n hn
   have ow := hw.isOrdinal L
-  obtain_dep ⟨b, sum, _⟩ := ZF.ordinalAddition_existsUnique hN J (e ω) on
-  obtain_dep ⟨d, od, eq⟩ := ords b (ZF.ordinalAddition_isOrdinal hN J ow on sum)
+  haveₛ⟨b, sum, _⟩ := ZF.ordinalAddition_existsUnique hN J (e ω) on
+  haveₛ⟨d, od, eq⟩ := ords b (ZF.ordinalAddition_isOrdinal hN J ow on sum)
   subst b
   have stage := (ol_stage_image_l K L e inj full ω d).mpr (ol_stage_add_l J hN hw hn sum)
-  obtain_dep ⟨m, F, r, code⟩ := (hC a).mp aC
+  haveₛ⟨m, F, r, code⟩ := (hC a).mp aC
   have code' : Sformula_d J (e ω) (e a) (e m) (e F) (e r) :=
     ⟨image_kpair_l e full code.1, (image_sfm_l e inj full hZF hN hω hw).mp code.2.1, mem.mpr code.2.2⟩
   have sat {α X} (hV : V_d Q α X) (wX : M.mem ω X) (last : Ol_last_d X ω) (dX : M.mem d X) :
       Ol_sentence_d Q ω α a := by
     have ne : ∃ x, M.mem x X := ⟨d, dX⟩
-    obtain_dep ⟨c, R, co, rel⟩ := smdl_membership_l Q hZF ne
-    obtain_dep ⟨E, hE, _⟩ := senv_space_l Q hZF ω ne
+    haveₛ⟨c, R, co, rel⟩ := smdl_membership_l Q hZF ne
+    haveₛ⟨E, hE, _⟩ := senv_space_l Q hZF ω ne
     have sm : Smem_d Q c X R := ⟨co, rel⟩
     haveₛ sm' := image_smem_l via []
     have tr' := image_transitive_l e full (v_transitive_l Q hV)
-    obtain_dep ⟨D, hD, _⟩ := senv_space_l J hN (e ω) sm'.1.2.1
+    haveₛ⟨D, hD, _⟩ := senv_space_l J hN (e ω) sm'.1.2.1
     have last' : Ol_last_d (e X) (e ω) := ⟨hw.isLimitOrdinal L, fun b hb lim y hy => by
       obtain ⟨x, hx, rfl⟩ := (full X b).mp hb
       have lim₀ := (image_limit_kp_iff_l e inj full K L).mpr lim
@@ -401,11 +402,11 @@ theoremₛ ol_event_tail_l {N : Structure.{v}} (hZF) (hN : N.Models ZF)
   refine ⟨e a, (mem (a := a) (b := T)).mpr ((hT a).mpr ⟨aC, ?_, ?_⟩), read⟩
   · refine ⟨d, stage, fun β α hb le suc => ?_⟩
     have oa := KP.successor_isOrdinal K hb.1 suc
-    obtain_dep ⟨X, hV⟩ := ZF.v_exists_l Q hZF oa
+    haveₛ⟨X, hV⟩ := ZF.v_exists_l Q hZF oa
     haveₛ hz := ol_stage_last_l via [hV]
     exact sat hV hz.1 hz.2 (ZF.v_ordinal_mem_l Q hZF hV (ordinal_down_l K od oa le suc.predecessor_mem))
   · have ow₀ := hω.isOrdinal K
-    obtain_dep ⟨X, hV⟩ := ZF.v_exists_l Q hZF (ZF.ordinalAddition_isOrdinal hZF Q ow₀ ow₀ limSum)
+    haveₛ⟨X, hV⟩ := ZF.v_exists_l Q hZF (ZF.ordinalAddition_isOrdinal hZF Q ow₀ ow₀ limSum)
     balance via [ol_omega_tail_l Q hZF hω limSum hV]
 
 end YesMetaZFC.SetTheory.OmegaLogic

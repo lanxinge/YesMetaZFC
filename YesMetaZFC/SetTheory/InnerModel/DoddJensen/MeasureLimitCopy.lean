@@ -40,60 +40,60 @@ theoremₛ dj_limit_copy_l (Z : M.Models ZF) {α L Q₀ G₀ K₀ Q G K J b Y V 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have old := next
-  obtain_dep ⟨A',p',H',R',q',c',C',S',E',F',raw',iso',_,_,ne',_⟩ := next
+  haveₛ⟨A',p',H',R',q',c',C',S',E',F',raw',iso',_,_,ne',_⟩ := next
   have ne : ∃ i, M.mem i α := ne'.imp fun _ h => h.1
-  obtain_dep ⟨A,p,H,R,q,c,C,S,E,raw,lift⟩ := dj_jensen_limit_l Z t ne
+  haveₛ⟨A,p,H,R,q,c,C,S,E,raw,lift⟩ := dj_jensen_limit_l Z t ne
   have wf : Wf_rel_d C E := by
     obtain ⟨_,_,_,_,rfl,_,rfl⟩ := raw.unique_l k raw'
     exact iso'.well_founded_l k
-  obtain_dep ⟨A₀,p₀,H₀,R₀,q₀,c₀,C₀,S₀,E₀,raw₀,lift₀⟩ := dj_jensen_limit_l Z s ne
-  obtain_dep ⟨g,ginj,gread,gmem⟩ := raw₀.copy_l Z s t copy raw
+  haveₛ⟨A₀,p₀,H₀,R₀,q₀,c₀,C₀,S₀,E₀,raw₀,lift₀⟩ := dj_jensen_limit_l Z s ne
+  haveₛ⟨g,ginj,gread,gmem⟩ := raw₀.copy_l Z s t copy raw
   have wf₀ := wf_of_map_l Z wf (fn0_of_function_l k ginj.1)
     (fun B D U V bd bu dv => (gmem B D U V bu dv).mp bd)
-  obtain_dep ⟨Y₀,F₀,V₀,d₀,W₀,P₀,b₀,iso₀,mark₀,dst₀,cone₀,proj₀,stage₀,elem₀,crit₀⟩ := lift₀ wf₀
-  obtain_dep ⟨Y₁,F₁,V₁,d,W,P₁,b₁,iso,mark,dst,cone,proj,_,elem,crit⟩ := lift wf
+  haveₛ⟨Y₀,F₀,V₀,d₀,W₀,P₀,b₀,iso₀,mark₀,dst₀,cone₀,proj₀,stage₀,elem₀,crit₀⟩ := lift₀ wf₀
+  haveₛ⟨Y₁,F₁,V₁,d,W,P₁,b₁,iso,mark,dst,cone,proj,_,elem,crit⟩ := lift wf
   have result₀ : Dj_limit_succ_d α L Q₀ G₀ K₀ b₀ Y₀ V₀ P₀ :=
     ⟨A₀,p₀,H₀,R₀,q₀,c₀,C₀,S₀,E₀,F₀,raw₀,iso₀,mark₀,proj₀,
       ne.imp (fun i hi => ⟨hi,(s.index_domain i).mp hi⟩),crit₀⟩
   have result : Dj_limit_succ_d α L Q G K b₁ Y₁ V₁ P₁ :=
     ⟨A,p,H,R,q,c,C,S,E,F₁,raw,iso,mark,proj,ne',crit⟩
   obtain ⟨rfl,rfl,rfl,rfl⟩ := result.unique_l Z old
-  obtain_dep ⟨f,inj,route⟩ := fillₛ dj_collapse_copy_l via []
+  haveₛ⟨f,inj,route⟩ := dj_collapse_copy_l via []
   have entry x y : Rd_entry_d x y f ↔ Dj_lim_copy_entry_d P₀ J P₁ x y := by
     constructor
     · intro xy
-      obtain_dep ⟨B,D,bx,bd,dy⟩ := (route x y).mp xy
-      obtain_dep ⟨i,a,b,h,u,v,ih,ab,ua,vb,ub,vd⟩ := (gread B D).mp bd
+      haveₛ⟨B,D,bx,bd,dy⟩ := (route x y).mp xy
+      haveₛ⟨i,a,b,h,u,v,ih,ab,ua,vb,ub,vd⟩ := (gread B D).mp bd
       have hi := (copy.domain i).mpr ⟨h,ih⟩
-      obtain_dep ⟨p,ip⟩ := (cone₀.domain i).mp hi
-      obtain_dep ⟨q,iq⟩ := (cone.domain i).mp hi
+      haveₛ⟨p,ip⟩ := (cone₀.domain i).mp hi
+      haveₛ⟨q,iq⟩ := (cone.domain i).mp hi
       exact ⟨i,h,p,q,a,b,ih,ip,iq,ab,((proj₀.2.2.2 i p ip).2 a x).mpr ⟨u,B,ua,ub,bx⟩,
         ((proj.2.2.2 i q iq).2 b y).mpr ⟨v,D,vb,vd,dy⟩⟩
     · rintro ⟨i,h,p,q,a,b,ih,ip,iq,ab,ax,by'⟩
-      obtain_dep ⟨u,B,ua,ub,bx⟩ := ((proj₀.2.2.2 i p ip).2 a x).mp ax
-      obtain_dep ⟨v,D,vb,vd,dy⟩ := ((proj.2.2.2 i q iq).2 b y).mp by'
+      haveₛ⟨u,B,ua,ub,bx⟩ := ((proj₀.2.2.2 i p ip).2 a x).mp ax
+      haveₛ⟨v,D,vb,vd,dy⟩ := ((proj.2.2.2 i q iq).2 b y).mp by'
       exact (route x y).mpr ⟨B,D,bx,(gread B D).mpr ⟨i,a,b,h,u,v,ih,ab,ua,vb,ub,vd⟩,dy⟩
   obtainₛ j from ne
-  obtain_dep ⟨a,ja⟩ := (s.index_domain j).mp hj
-  obtain_dep ⟨b,jb⟩ := (t.index_domain j).mp hj
-  obtain_dep ⟨h,jh⟩ := (copy.domain j).mp hj
-  obtain_dep ⟨p,jp⟩ := (cone₀.domain j).mp hj
-  obtain_dep ⟨q,jq⟩ := (cone.domain j).mp hj
+  haveₛ⟨a,ja⟩ := (s.index_domain j).mp hj
+  haveₛ⟨b,jb⟩ := (t.index_domain j).mp hj
+  haveₛ⟨h,jh⟩ := (copy.domain j).mp hj
+  haveₛ⟨p,jp⟩ := (cone₀.domain j).mp hj
+  haveₛ⟨q,jq⟩ := (cone.domain j).mp hj
   have critical := (entry b₀ b₁).mpr ⟨j,h,p,q,a,b,jh,jp,jq,copy.critical j h a b jh ja jb,
     crit₀ j a p ja jp,crit j b q jb jq⟩
   refine ⟨b₀,Y₀,V₀,P₀,d₀,W₀,d,W,f,result₀,stage₀,dst₀,dst,⟨inj,?_⟩,critical,inj.1.1.1,entry⟩
   intro n φ cφ dφ ρ η rep
-  obtain_dep ⟨O,hQ₀⟩ := it_model_family_l k s.relation.model_function s.relation.model_domain
-  obtain_dep ⟨i,c,X,R,_,ic,sm,x,hx⟩ := dj_lim_common_l k raw₀.1 raw₀.2.1 iso₀ hQ₀ hj s.relation.models
+  haveₛ⟨O,hQ₀⟩ := it_model_family_l k s.relation.model_function s.relation.model_domain
+  haveₛ⟨i,c,X,R,_,ic,sm,x,hx⟩ := dj_lim_common_l k raw₀.1 raw₀.2.1 iso₀ hQ₀ hj s.relation.models
     (fun k => (ρ.bound k).val) (fun k => (ρ.bound k).property)
   have hi := (hQ₀.bound_l ic).1
-  obtain_dep ⟨_,_,A,_,_,_,sx⟩ := s.source i c X R ic sm
-  obtain_dep ⟨e,ie⟩ := (t.relation.model_domain i).mp hi
-  obtain_dep ⟨T,S,smt⟩ := t.relation.models i e ie
-  obtain_dep ⟨_,_,B,_,_,_,sy⟩ := t.source i e T S ie smt
-  obtain_dep ⟨h,ih⟩ := (copy.domain i).mp hi
-  obtain_dep ⟨p,ip⟩ := (cone₀.domain i).mp hi
-  obtain_dep ⟨q,iq⟩ := (cone.domain i).mp hi
+  haveₛ⟨_,_,A,_,_,_,sx⟩ := s.source i c X R ic sm
+  haveₛ⟨e,ie⟩ := (t.relation.model_domain i).mp hi
+  haveₛ⟨T,S,smt⟩ := t.relation.models i e ie
+  haveₛ⟨_,_,B,_,_,_,sy⟩ := t.source i e T S ie smt
+  haveₛ⟨h,ih⟩ := (copy.domain i).mp hi
+  haveₛ⟨p,ip⟩ := (cone₀.domain i).mp hi
+  haveₛ⟨q,iq⟩ := (cone.domain i).mp hi
   let left : Dj_lim_node_m I Q₀ P₀ := ⟨i,c,X,A,R,p,ic,ip,sx⟩
   let right : Dj_lim_node_m I Q P₁ := ⟨i,e,T,B,S,q,ie,iq,sy⟩
   haveₛ move := copy.stages .. ih ic ie sx sy

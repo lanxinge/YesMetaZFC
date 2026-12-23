@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Descriptive.Game.GameStrategyProjection
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全部输入字母驱动的内部历史递归
 
@@ -40,21 +41,21 @@ theoremₛ hr_run_exists_l {ω A X D K r f} (hw : M.IsOmega ω)
   obtainₛ (point) L, lf, ls := ⟪q ∈ E ↦ t ∈ X | sat(q, t)⟫ using I
   case value =>
     intro q hq
-    obtain_dep ⟨i,hi,s,hs,pair⟩ := (ep q).mp hq
+    haveₛ⟨i,hi,s,hs,pair⟩ := (ep q).mp hq
     chaseₛ [ff] at i as ⟨x,hx,inp⟩
-    obtain_dep ⟨p,px⟩ := (I).total s x
+    haveₛ⟨p,px⟩ := (I).total s x
     chaseₛ [fn, ((prod p).mpr ⟨s,hs,x,hx,px⟩)] at p as ⟨t,_,ht⟩
     refine ⟨t, (fn.bound_l ht).2, ⟨i,s,x,p,pair,inp,px,ht⟩, ?_⟩
     intro u hu
-    obtain_dep ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
+    haveₛ⟨j,z,y,q',pair',inp',py,hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     have xy := (fn0_function_l (ZF.modelsKP hZF) ff).1.2 i x y inp inp'
     have pq := (I).unique px (xy.symm ▸ py)
     chaseₛ
-  obtain_dep ⟨H,hf,hz,steps⟩ := fillₛ ZF.indexed_iteration_l via []
+  haveₛ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l via []
   refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
-  obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
-  obtain_dep ⟨i',s',x,p,pair',inp,px,pt⟩ := ((ls q t).mp qt).2
+  haveₛ⟨q,pair,qt⟩ := steps i j s t succ hs ht
+  haveₛ⟨i',s',x,p,pair',inp,px,pt⟩ := ((ls q t).mp qt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
   balance via []
 
@@ -76,8 +77,8 @@ theoremₛ Hr_run_d.agree_l {ω X K r f g H G n} (hw)
         (fun eq => eq ▸ succ.predecessor_mem)
       chaseₛ [h.1] at i as ⟨u,_,hu⟩
       chaseₛ [g'.1] at i as ⟨v,_,hv⟩
-      obtain_dep ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
-      obtain_dep ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
+      haveₛ⟨x,p,inp,pair,pt⟩ := h.2.2 i j u s succ hu hs
+      haveₛ⟨y,q,inp',pair',qt⟩ := g'.2.2 i j v t succ hv ht
       have xy := ff.2 i x y inp ((same i hin y).mpr inp')
       have pq := (I).unique pair ((ih (Or.inl hin) u v hu hv).symm ▸ xy.symm ▸ pair')
       balance [kf.2]
@@ -109,8 +110,8 @@ variable {ω A Q K r s t : M.Domain}
 
 theoremₛ Hr_eval_d.unique_l (hw : M.IsOmega ω) (fk : M.IsSetFunction I K)
     {u} (h : Hr_eval_d hZF ω A Q K r s t) (h' : Hr_eval_d hZF ω A Q K r s u) : t = u := by
-  obtain_dep ⟨n,f,H,hn,ff,cut,run,nt⟩ := h
-  obtain_dep ⟨m,g,G,hm,fg,cut',run',mu⟩ := h'
+  haveₛ⟨n,f,H,hn,ff,cut,run,nt⟩ := h
+  haveₛ⟨m,g,G,hm,fg,cut',run',mu⟩ := h'
   have fs := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ff) (hw.transitive (ZF.modelsKP hZF) n hn)
   have gs := cut'.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fg) (hw.transitive (ZF.modelsKP hZF) m hm)
   have eq := gs.2.1.eq hZF.1 fs.2.1
@@ -125,10 +126,10 @@ theoremₛ hr_eval_table_l {F D a} (hw) (space : Fseq_space_d I ω A F)
   obtainₛ (point) π, ff, values := ⟪s ∈ F ↦ t ∈ Q | Hr_eval_d(ω, A, Q, K, r, s, t)⟫ using I
   case value =>
     intro s hs
-    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-    obtain_dep ⟨f, ff, cut, _⟩ := fillₛ ds_extend_l via []
+    haveₛ⟨n, hn, fs⟩ := (space s).mp hs
+    haveₛ⟨f, ff, cut, _⟩ := ds_extend_l via []
     have fg := fn0_of_function_l (ZF.modelsKP hZF) ff
-    obtain_dep ⟨H, run⟩ := fillₛ hr_run_exists_l via []
+    haveₛ⟨H, run⟩ := hr_run_exists_l via []
     chaseₛ [run.1] at n as ⟨t, ht, nt⟩
     have row : Hr_eval_d hZF ω A Q K r s t := ⟨n, f, H, hn, fg, cut, run, nt⟩
     exact ⟨t, ht, row, fun _ h => row.unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fn).1 h⟩
@@ -143,7 +144,7 @@ theoremₛ Hr_eval_d.read_l {f H n} (hw fk)
 
 theoremₛ Hr_eval_d.zero_l (hw) (empty : ∀ x, ¬ M.mem x s)
     (h) : t = r := by
-  obtain_dep ⟨n,f,H,hn,ff,cut,run,nt⟩ := h
+  haveₛ⟨n,f,H,hn,ff,cut,run,nt⟩ := h
   have fs := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ff) (hw.transitive (ZF.modelsKP hZF) n hn)
   have en i (hi : M.mem i n) : False := by
     balance [empty] via [fs.2.2 i hi]
@@ -152,8 +153,8 @@ theoremₛ Hr_eval_d.zero_l (hw) (empty : ∀ x, ¬ M.mem x s)
 theoremₛ Hr_eval_d.step_l (hw fk) {s' t' x}
     (h) (h' : Hr_eval_d hZF ω A Q K r s' t')
     (end' : Fseq_end_d I ω s' s x) : ∃ p, (I).Codes p t x ∧ Rd_entry_d p t' K := by
-  obtain_dep ⟨n,f,H,hn,ff,cut,run,nt⟩ := h'
-  obtain_dep ⟨k,m,e⟩ := end'
+  haveₛ⟨n,f,H,hn,ff,cut,run,nt⟩ := h'
+  haveₛ⟨k,m,e⟩ := end'
   have fs := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ff) (hw.transitive (ZF.modelsKP hZF) n hn)
   have eq := e.source.2.2.2.eq hZF.1 fs.2.1
   subst k
@@ -162,7 +163,7 @@ theoremₛ Hr_eval_d.step_l (hw fk) {s' t' x}
     (e.prefix_restriction.2 i y).trans ⟨fun ⟨hi,iy⟩ => ⟨hi,((cut.2 i y).mp iy).2⟩,
       fun ⟨hi,iy⟩ => ⟨hi,(cut.2 i y).mpr ⟨sub i hi,iy⟩⟩⟩⟩
   haveₛ mt := h.read_l via [e.predecessor_mem_omega]
-  obtain_dep ⟨y,p,ny,pair,value⟩ := run.2.2 m n t t' e.length_successor mt nt
+  haveₛ⟨y,p,ny,pair,value⟩ := run.2.2 m n t t' e.length_successor mt nt
   have nx := ((cut.2 m x).mp e.last_value).2
   have eq := (fn0_function_l (ZF.modelsKP hZF) ff).1.2 m y x ny nx
   exact ⟨p,eq ▸ pair,value⟩
@@ -185,7 +186,7 @@ theoremₛ history_ind_l {ω A F} (hw : M.IsOmega ω) (space : Fseq_space_d I ω
     (base : ∀ e, (∀ x, ¬ M.mem x e) → φ.denote ρ e)
     (step : ∀ s t a, M.mem s F → M.mem t F → M.mem a A → Fseq_end_d I ω t s a →
       φ.denote ρ s → φ.denote ρ t) : ∀ s, M.mem s F → φ.denote ρ s := by
-  obtain_dep ⟨B,bs⟩ := ZF.separation_exists_d hZF φ ρ F
+  haveₛ⟨B,bs⟩ := ZF.separation_exists_d hZF φ ρ F
   have all : ∀ n, M.mem n ω → ∀ s, Fn0_d n A s → M.mem s B := by
     apply hw.induction
     · obtainₛ D, ds := ⟪n ∈ ω | ∀ s, Fn0_d(n, A, s) → s ∈ B⟫
@@ -193,7 +194,7 @@ theoremₛ history_ind_l {ω A F} (hw : M.IsOmega ω) (space : Fseq_space_d I ω
     · intro e empty s fs
       have hs : ∀ x, ¬ M.mem x s := by
         intro p hp
-        obtain_dep ⟨i,a,pair⟩ := (fn0_function_l (ZF.modelsKP hZF) fs).1.1 p hp
+        haveₛ⟨i,a,pair⟩ := (fn0_function_l (ZF.modelsKP hZF) fs).1.1 p hp
         exact empty i (fs.bound_l ⟨p,pair,hp⟩).1
       have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
       exact (bs s).mpr ⟨(space s).mpr ⟨e,heω,by balance [fn0_function_l]⟩,base s hs⟩
@@ -203,7 +204,7 @@ theoremₛ history_ind_l {ω A F} (hw : M.IsOmega ω) (space : Fseq_space_d I ω
       have sub : M.MemberSubset n m := fun i hi => (succ i).mpr (Or.inl hi)
       have fs := cut.isSetFunctionFromTo ff sub
       chaseₛ [ft, succ.predecessor_mem] at n as ⟨a,ha,na⟩
-      obtain_dep ⟨j,succ',hj⟩ := hw.1.2 n hn
+      haveₛ⟨j,succ',hj⟩ := hw.1.2 n hn
       have hm : M.mem m ω := succ'.eq hZF.1 succ ▸ hj
       have hsF := (space s).mpr ⟨n,hn,fs⟩
       have htF := (space t).mpr ⟨m,hm,ff⟩
@@ -211,7 +212,7 @@ theoremₛ history_ind_l {ω A F} (hw : M.IsOmega ω) (space : Fseq_space_d I ω
         hn,succ,⟨hn,hw.members_areOrdinals (ZF.modelsKP hZF) n hn,fs.1,fs.2.1⟩,cut,na⟩
       exact (bs t).mpr ⟨htF,by balance [step, ((bs s).mp (ih s (fn0_of_function_l (ZF.modelsKP hZF) fs))).2]⟩
   intro s hs
-  obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
+  haveₛ⟨n,hn,fs⟩ := (space s).mp hs
   exact ((bs s).mp (all n hn s (fn0_of_function_l (ZF.modelsKP hZF) fs))).2
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -238,9 +239,9 @@ theoremₛ tree_correction_l {ω A F R}
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let ψ : BinarySchema 1 := { code := closedₛ step_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest }
   have sat s t : ψ.denote ρ s t ↔ Step_d I ω s t := readₛ step_sat_l I hZF.1 ..
-  obtain_dep ⟨d,fd,steps⟩ := ZFC.uniformize_formula_l I hZFC ψ ρ (by
+  haveₛ⟨d,fd,steps⟩ := ZFC.uniformize_formula_l I hZFC ψ ρ (by
     intro s hs
-    obtain_dep ⟨t,ht,st⟩ := next s hs
+    haveₛ⟨t,ht,st⟩ := next s hs
     exact ⟨t,ht,(sat s t).mpr st⟩)
   have chosen s t (st : Rd_entry_d s t d) : Step_d I ω s t := (sat s t).mp (steps s t st)
   obtainₛ D, product := ⟪R × A⟫ using I
@@ -261,14 +262,14 @@ theoremₛ tree_correction_l {ω A F R}
   obtainₛ K, fk, values := ⟪p ∈ D ↦ t ∈ R | sat(p, t)⟫ using I
   case total =>
     intro p hp
-    obtain_dep ⟨s,hs,a,_,pair⟩ := (product p).mp hp
+    haveₛ⟨s,hs,a,_,pair⟩ := (product p).mp hp
     rcases Classical.em (∃ t, M.mem t R ∧ Fseq_end_d I ω t s a) with yes | no
     · balance via []
     · chaseₛ
   case unique =>
     intro p _ t u ht hu
-    obtain_dep ⟨s,a,pair,ht⟩ := ht
-    obtain_dep ⟨s',a',pair',hu⟩ := hu
+    haveₛ⟨s,a,pair,ht⟩ := ht
+    haveₛ⟨s',a',pair',hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     rcases ht with ht | ht <;> rcases hu with hu | hu
     · exact fseq_end_rebuild_l I hZF.1 ht.2 hu.2
@@ -277,17 +278,17 @@ theoremₛ tree_correction_l {ω A F R}
     · balance [fd.1.2]
   case bound =>
     intro p t _ ht
-    obtain_dep ⟨s,_,_,ht⟩ := ht
+    haveₛ⟨s,_,_,ht⟩ := ht
     exact ht.elim And.left (fun ht => by chaseₛ)
   refine_pack ⟨D,K,product,by balance [fn0_of_function_l] ,?_,?_⟩
   · intro s a p t pair pt
-    obtain_dep ⟨s',a',pair',cases⟩ := ((values p t).mp pt).2
+    haveₛ⟨s',a',pair',cases⟩ := ((values p t).mp pt).2
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     exact cases.elim (fun ht => ⟨a,ht.2⟩) (fun ht => chosen s t ht.2)
   · intro s t a p hs ht end' pair
-    obtain_dep ⟨n,hn,ft⟩ := (space t).mp (tree.1 t ht)
+    haveₛ⟨n,hn,ft⟩ := (space t).mp (tree.1 t ht)
     have ending := end'
-    obtain_dep ⟨_,_,decomp⟩ := ending
+    haveₛ⟨_,_,decomp⟩ := ending
     have ha := ft.output_mem_of_pairMember decomp.last_value
     exact (values p t).mpr ⟨(product p).mpr ⟨s,hs,a,ha,pair⟩,⟨s,a,pair,Or.inl ⟨ht,end'⟩⟩⟩
 
@@ -319,20 +320,20 @@ theoremₛ tree_retraction_l {ω A F R e} (hw : M.IsOmega ω) (space : Fseq_spac
     (tree : Tree_d F R) (empty : ∀ x, ¬ M.mem x e) (root : M.mem e R)
     (next : ∀ s, M.mem s R → ∃ t, M.mem t R ∧ Step_d I ω s t) :
     ∃ π, Tr_retract_d I ω A F R π := by
-  obtain_dep ⟨D,K,prod,fn,step,keep⟩ := fillₛ tree_correction_l via []
+  haveₛ⟨D,K,prod,fn,step,keep⟩ := tree_correction_l via []
   have fk := (fn0_function_l (ZF.modelsKP hZF) fn).1
-  obtain_dep ⟨t,ht,a,end'⟩ := next e root
-  obtain_dep ⟨_,_,ft⟩ := (space t).mp (tree.1 t ht)
-  obtain_dep ⟨_,_,last⟩ := end'
+  haveₛ⟨t,ht,a,end'⟩ := next e root
+  haveₛ⟨_,_,ft⟩ := (space t).mp (tree.1 t ht)
+  haveₛ⟨_,_,last⟩ := end'
   have ha := ft.output_mem_of_pairMember last.last_value
-  obtain_dep ⟨π,ff,values⟩ := hr_eval_table_l hZF hw space prod fn root ha
+  haveₛ⟨π,ff,values⟩ := hr_eval_table_l hZF hw space prod fn root ha
   have path {f H} (run : Hr_run_d ω R K e f H) :
       ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H → Step_d I ω s t := by
     intro i j s t succ hs ht
     balance [step] via [run.2.2 i j s t succ hs ht]
   have typed s (hs : M.mem s R) := (space s).mp (tree.1 s hs)
   have length {n s t} (hn : M.mem n ω) (fs : Fn0_d n A s) (st : Rd_entry_d s t π) : Fn0_d n A t := by
-    obtain_dep ⟨m,f,H,hm,ft,cut,run,mt⟩ := ((values s t).mp st).2
+    haveₛ⟨m,f,H,hm,ft,cut,run,mt⟩ := ((values s t).mp st).2
     have eq := (cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ft)
       (hw.transitive (ZF.modelsKP hZF) m hm)).2.1.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fs).2.1
     subst m
@@ -340,14 +341,13 @@ theoremₛ tree_retraction_l {ω A F R e} (hw : M.IsOmega ω) (space : Fseq_spac
       (fn0_function_l (ZF.modelsKP hZF) run.1) empty run.2.1 (path run) n hn t mt)
   refine_pack ⟨π,ff,(fun n s t => length (n := n) (s := s) (t := t)),?_,?_,?_⟩
   · intro s t u v su tv sub
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp (ff.bound_l su).1
-    have eval := ((values t v).mp tv).2
-    obtain_dep ⟨m,f,H,hm,ft,cut,run,mv⟩ := eval
+    haveₛ⟨n,hn,fs⟩ := (space s).mp (ff.bound_l su).1
+    haveₛ⟨m,f,H,hm,ft,cut,run,mv⟩ := ((values t v).mp tv).2
     have tf := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ft) (hw.transitive (ZF.modelsKP hZF) m hm)
     have sf := (ds_restrict_iff_l I fs (fn0_function_l (ZF.modelsKP hZF) ft).1).mpr
       (fun p hp => (ds_restrict_iff_l I tf (fn0_function_l (ZF.modelsKP hZF) ft).1).mp cut p (sub p hp))
     haveₛ nu := Hr_eval_d.read_l via [((values s u).mp su).2]
-    obtain_dep ⟨out,fout,actual⟩ := fillₛ ds_path_run_l via
+    haveₛ⟨out,fout,actual⟩ := ds_path_run_l via
       [hZF, fn0_function_l (ZF.modelsKP hZF) run.1, run.2.1, path run]
     have nm : M.MemberSubset n m := by
       intro i hi
@@ -375,21 +375,21 @@ theoremₛ tree_retraction_l {ω A F R e} (hw : M.IsOmega ω) (space : Fseq_spac
       have hsR := tree.2 t htR s hs (end'.subset_l I)
       have ss := (sat s).mp ih hsR
       chaseₛ [ff] at t as ⟨v,_,tv⟩
-      obtain_dep ⟨p,pair,pv⟩ := (((values s s).mp ss).2.step_l hZF hw fk ((values t v).mp tv).2 end')
+      haveₛ⟨p,pair,pv⟩ := (((values s s).mp ss).2.step_l hZF hw fk ((values t v).mp tv).2 end')
       have eq := fk.2 p v t pv (fillₛ keep via [])
       exact eq ▸ tv)
     balance [tree.1]
   · intro s r t a u sr ht endt endu
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp (ff.bound_l sr).1
+    haveₛ⟨n,hn,fs⟩ := (space s).mp (ff.bound_l sr).1
     have ending := endt
-    obtain_dep ⟨_,_,decomp⟩ := ending
-    obtain_dep ⟨_,_,ft⟩ := typed t ht
+    haveₛ⟨_,_,decomp⟩ := ending
+    haveₛ⟨_,_,ft⟩ := typed t ht
     have ha := ft.output_mem_of_pairMember decomp.last_value
-    obtain_dep ⟨m,u',hm,fu,end'⟩ := ZF.fseq_end_exists_l I hZF hw hn fs ha
+    haveₛ⟨m,u',hm,fu,end'⟩ := ZF.fseq_end_exists_l I hZF hw hn fs ha
     have eq := fseq_end_rebuild_l I hZF.1 end' endu
     subst u'
     chaseₛ [ff, ((space u).mpr ⟨m,hm,fu⟩)] at u as ⟨v,_,uv⟩
-    obtain_dep ⟨p,pair,pv⟩ := (((values s r).mp sr).2.step_l hZF hw fk ((values u v).mp uv).2 endu)
+    haveₛ⟨p,pair,pv⟩ := (((values s r).mp sr).2.step_l hZF hw fk ((values u v).mp uv).2 endu)
     balance [fk.2]
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -410,9 +410,9 @@ theoremₛ Tr_retract_d.end_l (retract : Tr_retract_d I ω A F R π)
     (space : Fseq_space_d I ω A F) {s t u v a}
     (su : Rd_entry_d s u π) (tv : Rd_entry_d t v π) (end' : Fseq_end_d I ω t s a) :
     ∃ b, M.mem b A ∧ Fseq_end_d I ω v u b := by
-  obtain_dep ⟨n,hn,fs⟩ := (space s).mp (retract.function.bound_l su).1
-  obtain_dep ⟨m,hm,ft⟩ := (space t).mp (retract.function.bound_l tv).1
-  obtain_dep ⟨j,k,e⟩ := end'
+  haveₛ⟨n,hn,fs⟩ := (space s).mp (retract.function.bound_l su).1
+  haveₛ⟨m,hm,ft⟩ := (space t).mp (retract.function.bound_l tv).1
+  haveₛ⟨j,k,e⟩ := end'
   have eq := e.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
   subst k
   have eq := e.source.2.2.2.eq hZF.1 ft.2.1
@@ -434,7 +434,7 @@ theoremₛ Tr_retract_d.branch_l (retract) (hw : M.IsOmega ω)
     ∃ s, Formula.satisfies_isRestriction_iff(s, x, n) ∧ Rd_entry_d(s, t, π)⟫ using I
   case value =>
     intro n hn
-    obtain_dep ⟨s, fs, cut, _⟩ := ds_prefix_l I hZF hw ff hn
+    haveₛ⟨s, fs, cut, _⟩ := ds_prefix_l I hZF hw ff hn
     chaseₛ [retract.function, ((space s).mpr ⟨n, hn, fs⟩)] at s as ⟨t, ht, st⟩
     refine ⟨t, ht, ⟨s, cut, st⟩, ?_⟩
     rintro v ⟨s', cut', sv⟩
@@ -444,8 +444,8 @@ theoremₛ Tr_retract_d.branch_l (retract) (hw : M.IsOmega ω)
     exact ⟨(ds_empty_fun_l I (X := A) empty).1.1,fun i a => iff_of_false
       (fun ⟨p,_,hp⟩ => empty p hp) (fun hi => ez i hi.1)⟩
   have step i j u v (succ : M.SuccessorOf j i) (hu : Rd_entry_d i u H) (hv : Rd_entry_d j v H) : Step_d I ω u v := by
-    obtain_dep ⟨s,rs,su⟩ := ((values i u).mp hu).2
-    obtain_dep ⟨t,rt,tv⟩ := ((values j v).mp hv).2
+    haveₛ⟨s,rs,su⟩ := ((values i u).mp hu).2
+    haveₛ⟨t,rt,tv⟩ := ((values j v).mp hv).2
     have hi := fh.input_mem_of_pairMember hu
     have hj := fh.input_mem_of_pairMember hv
     have fs := rs.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) i hi)
@@ -455,7 +455,7 @@ theoremₛ Tr_retract_d.branch_l (retract) (hw : M.IsOmega ω)
       hi,succ,⟨hi,hw.members_areOrdinals (ZF.modelsKP hZF) i hi,fs.1,fs.2.1⟩,
       rt.trans rs (fun k hk => (succ k).mpr (Or.inl hk)),ia⟩
     balance via [(fillₛ retract.end_l via [])]
-  obtain_dep ⟨y,fy,actual⟩ := ds_path_run_l I hZF hw (fun t ht => (space t).mp (tree.1 t ht)) fh empty hz step
+  haveₛ⟨y,fy,actual⟩ := ds_path_run_l I hZF hw (fun t ht => (space t).mp (tree.1 t ht)) fh empty hz step
   refine ⟨y,by balance [fn0_of_function_l] ,?_,?_⟩
   · refine_balance [Iff.mpr, tree_branch_l]
     intro n hn
@@ -463,7 +463,7 @@ theoremₛ Tr_retract_d.branch_l (retract) (hw : M.IsOmega ω)
     exact ⟨t,ht,(ds_restrict_iff_l I (actual n t nt).1 fy.1).mpr (actual n t nt).2⟩
   · intro n hn s t rs rt
     chaseₛ [fh] at n as ⟨v,_,nv⟩
-    obtain_dep ⟨u,ru,uv⟩ := ((values n v).mp nv).2
+    haveₛ⟨u,ru,uv⟩ := ((values n v).mp nv).2
     have es := ru.eq hZF.1 rs
     have et := ((ds_restrict_iff_l I (actual n v nv).1 fy.1).mpr (actual n v nv).2).eq hZF.1 rt
     balance [es]
@@ -495,8 +495,8 @@ variable {b : Bool} {ω A F R π σ s a t : M.Domain}
 
 theoremₛ Rs_match_d.unique_l {u} (fs : M.IsSetFunction I σ)
     (h : Rs_match_d hZF b ω π σ s a t) (h' : Rs_match_d hZF b ω π σ s a u) : t = u := by
-  obtain_dep ⟨_,c,_,_,_,_,sc,ending,_⟩ := h
-  obtain_dep ⟨_,d,_,_,_,_,sd,ending',_⟩ := h'
+  haveₛ⟨_,c,_,_,_,_,sc,ending,_⟩ := h
+  haveₛ⟨_,d,_,_,_,_,sd,ending',_⟩ := h'
   exact fseq_end_rebuild_l I hZF.1 ending (fs.2 s d c sd sc ▸ ending')
 
 theoremₛ Rs_step_d.end_l (h : Rs_step_d hZF b ω π σ s a t) : Step_d I ω s t := by
@@ -527,17 +527,17 @@ theoremₛ rs_table_l (b : Bool) (hw : M.IsOmega ω) (space : Fseq_space_d I ω 
   obtainₛ K, fk, values := ⟪p ∈ D ↦ t ∈ F | sat(p, t)⟫ using I
   case total =>
     intro p hp
-    obtain_dep ⟨s,hs,a,ha,pair⟩ := (product p).mp hp
+    haveₛ⟨s,hs,a,ha,pair⟩ := (product p).mp hp
     rcases Classical.em (∃ t, Rs_match_d hZF b ω π σ s a t) with yes | no
-    · obtain_dep ⟨t,match'⟩ := yes
+    · haveₛ⟨t,match'⟩ := yes
       exact ⟨t,⟨s,a,pair,Or.inl match'⟩⟩
-    · obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-      obtain_dep ⟨_,t,_,_,end'⟩ := fillₛ ZF.fseq_end_exists_l via []
+    · haveₛ⟨n,hn,fs⟩ := (space s).mp hs
+      haveₛ⟨_,t,_,_,end'⟩ := ZF.fseq_end_exists_l via []
       exact ⟨t,⟨s,a,pair,Or.inr ⟨no,end'⟩⟩⟩
   case unique =>
     intro p _ t u ht hu
-    obtain_dep ⟨s,a,pair,ht⟩ := ht
-    obtain_dep ⟨s',a',pair',hu⟩ := hu
+    haveₛ⟨s,a,pair,ht⟩ := ht
+    haveₛ⟨s',a',pair',hu⟩ := hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     rcases ht with ht | ht <;> rcases hu with hu | hu
     · balance [ht.unique_l]
@@ -546,17 +546,17 @@ theoremₛ rs_table_l (b : Bool) (hw : M.IsOmega ω) (space : Fseq_space_d I ω 
     · exact fseq_end_rebuild_l I hZF.1 ht.2 hu.2
   case bound =>
     intro p t hp ht
-    obtain_dep ⟨s,a,pair,ht⟩ := ht
+    haveₛ⟨s,a,pair,ht⟩ := ht
     rcases ht with ⟨_,_,_,_,_,_,_,_,_,point,_⟩ | ⟨_,end'⟩
     · chaseₛ [retract]
-    · obtain_dep ⟨s',hs,a',ha,pair'⟩ := (product p).mp hp
+    · haveₛ⟨s',hs,a',ha,pair'⟩ := (product p).mp hp
       obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
-      obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-      obtain_dep ⟨m,u,hm,fu,ending⟩ := fillₛ ZF.fseq_end_exists_l via []
+      haveₛ⟨n,hn,fs⟩ := (space s).mp hs
+      haveₛ⟨m,u,hm,fu,ending⟩ := ZF.fseq_end_exists_l via []
       exact fseq_end_rebuild_l I hZF.1 ending end' ▸ (space u).mpr ⟨m,hm,fu⟩
   refine ⟨D,K,product,by balance [fn0_of_function_l] ,?_⟩
   intro s a p t pair pt
-  obtain_dep ⟨s',a',pair',step⟩ := ((values p t).mp pt).2
+  haveₛ⟨s',a',pair',step⟩ := ((values p t).mp pt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
   exact step
 
@@ -585,8 +585,8 @@ theoremₛ rs_simulation_l {b} {ω A F R π σ e a} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω A F) (tree : Tree_d F R) (retract : Tr_retract_d I ω A F R π)
     (strategy : Fn0_d F A σ) (empty : ∀ x, ¬ M.mem x e) (root : M.mem e R) (ha : M.mem a A) :
     ∃ D K H, Rs_sim_d hZF b ω A F R π σ e D K H := by
-  obtain_dep ⟨D,K,prod,fk,step⟩ := fillₛ rs_table_l via [b]
-  obtain_dep ⟨H,fh,values⟩ := fillₛ hr_eval_table_l via [tree.1 e root]
+  haveₛ⟨D,K,prod,fk,step⟩ := rs_table_l via [b]
+  haveₛ⟨H,fh,values⟩ := hr_eval_table_l via [tree.1 e root]
   refine_pack ⟨D,K,H,prod,fk,step,fh,values,?_⟩
   let ρ : Env M 3 := ⟨fun i => [R,H,π].get i,fun _ => R⟩
   let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ →
@@ -609,7 +609,7 @@ theoremₛ rs_simulation_l {b} {ω A F R π σ e a} (hw : M.IsOmega ω)
     have hrR := tree.2 t htR r hr (end'.subset_l I)
     chaseₛ [fh] at r as ⟨s,_,rs⟩
     have sr := (sat r).mp ih hrR s rs
-    obtain_dep ⟨p,pair,pu⟩ := (((values r s).mp rs).2.step_l hZF hw
+    haveₛ⟨p,pair,pu⟩ := (((values r s).mp rs).2.step_l hZF hw
       (fn0_function_l (ZF.modelsKP hZF) fk).1 ((values t u).mp tu).2 end')
     exact (step s a p u pair pu).image_l hZF retract sr htR end')
   balance [tree.1]
@@ -618,10 +618,10 @@ theoremₛ Rs_sim_d.path_l {b} {ω A F R π σ e D K H f G}
     (sim : Rs_sim_d hZF b ω A F R π σ e D K H) (hw space empty)
     (run : Hr_run_d ω F K e f G) : ∃ x, Fn0_d ω A x ∧
       ∀ n s, Rd_entry_d n s G → Fn0_d n A s ∧ M.IsRestrictionOf I s x n := by
-  obtain_dep ⟨x,fx,actual⟩ := ds_path_run_l I hZF hw (fun s hs => (space s).mp hs)
+  haveₛ⟨x,fx,actual⟩ := ds_path_run_l I hZF hw (fun s hs => (space s).mp hs)
     (fn0_function_l (ZF.modelsKP hZF) run.1) empty run.2.1 (by
       intro i j s t succ hs ht
-      obtain_dep ⟨a,p,_,pair,pt⟩ := run.2.2 i j s t succ hs ht
+      haveₛ⟨a,p,_,pair,pt⟩ := run.2.2 i j s t succ hs ht
       exact (sim.step s a p t pair pt).end_l hZF)
   exact ⟨x,by balance [fn0_of_function_l] ,fun n s ns =>
     ⟨fn0_of_function_l (ZF.modelsKP hZF) (actual n s ns).1,
@@ -654,14 +654,14 @@ theoremₛ Rs_sim_d.strategy_l {b} {ω A F R π σ e D K H}
     intro r hr
     chaseₛ [sim.function, (tree.1 r hr)] at r as ⟨s,hs,rs⟩
     chaseₛ [strategy] at s as ⟨a,ha,sa⟩
-    obtain_dep ⟨n,hn,fn⟩ := (space s).mp hs
-    obtain_dep ⟨m,q,hm,fq,ending⟩ := fillₛ ZF.fseq_end_exists_l via []
+    haveₛ⟨n,hn,fn⟩ := (space s).mp hs
+    haveₛ⟨m,q,hm,fq,ending⟩ := ZF.fseq_end_exists_l via []
     chaseₛ [retract.function, ((space q).mpr ⟨m,hm,fq⟩)] at q as ⟨t,_,qt⟩
     balance via [(fillₛ retract.end_l via [sim.image r s hr rs])]
   case unique =>
     intro r _ x y hx hy
-    obtain_dep ⟨s,a,q,t,rs,sa,ending,qt,end'⟩ := hx
-    obtain_dep ⟨s',a',q',t',rs',sa',ending',qt',end''⟩ := hy
+    haveₛ⟨s,a,q,t,rs,sa,ending,qt,end'⟩ := hx
+    haveₛ⟨s',a',q',t',rs',sa',ending',qt',end''⟩ := hy
     have eq := fh.2 r s' s rs' rs
     subst s'
     have eq := fs.2 s a' a sa' sa
@@ -673,12 +673,12 @@ theoremₛ Rs_sim_d.strategy_l {b} {ω A F R π σ e D K H}
     exact (fseq_end_unique_l I hZF.1 end' end'').2
   case bound =>
     intro r b _ hb
-    obtain_dep ⟨_,_,q,t,_,_,_,qt,_,_,ending⟩ := hb
-    obtain_dep ⟨_,_,ft⟩ := (space t).mp (tree.1 t (retract.function.bound_l qt).2)
+    haveₛ⟨_,_,q,t,_,_,_,qt,_,_,ending⟩ := hb
+    haveₛ⟨_,_,ft⟩ := (space t).mp (tree.1 t (retract.function.bound_l qt).2)
     exact ft.output_mem_of_pairMember ending.last_value
   refine ⟨τ,by balance [fn0_of_function_l] ,values,?_⟩
   intro r b rb
-  obtain_dep ⟨_,_,q,t,_,_,_,qt,end'⟩ := ((values r b).mp rb).2
+  haveₛ⟨_,_,q,t,_,_,_,qt,end'⟩ := ((values r b).mp rb).2
   chaseₛ [retract]
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -706,7 +706,7 @@ theoremₛ Rs_sim_d.follows_l {b} {ω A F R π σ e D K H τ f G}
     (input : Fn0_d ω A f) (branch : Branch_d F R f) (follows : Gm_follows_d I b ω τ f)
     (run : Hr_run_d ω F K e f G) :
     ∃ x, Fn0_d ω A x ∧ Gm_follows_d I b ω σ x ∧ Tr_path_d hZF ω π x f := by
-  obtain_dep ⟨x,fx,actual⟩ := fillₛ sim.path_l via []
+  haveₛ⟨x,fx,actual⟩ := sim.path_l via []
   have fk := (fn0_function_l (ZF.modelsKP hZF) sim.response).1
   have ff := fn0_function_l (ZF.modelsKP hZF) input
   have xf := fn0_function_l (ZF.modelsKP hZF) fx
@@ -723,25 +723,24 @@ theoremₛ Rs_sim_d.follows_l {b} {ω A F R π σ e D K H τ f G}
     chaseₛ [run.1] at n as ⟨v,_,nv⟩
     have eq := (actual n v nv).2.eq hZF.1 cut
     subst v
-    obtain_dep ⟨r,fr,rf,_⟩ := ds_prefix_l I hZF hw ff hn
-    obtain_dep ⟨hr,rs⟩ := finite hn rf nv
+    haveₛ⟨r,fr,rf,_⟩ := ds_prefix_l I hZF hw ff hn
+    haveₛ⟨hr,rs⟩ := finite hn rf nv
     chaseₛ [input] at n as ⟨c,_,nc⟩
-    obtain_dep ⟨s',a',q,t,rs',sa',endq,qt,endt⟩ := values r c (follows n hn turn r rf c nc)
+    haveₛ⟨s',a',q,t,rs',sa',endq,qt,endt⟩ := values r c (follows n hn turn r rf c nc)
     have eq := (fn0_function_l (ZF.modelsKP hZF) sim.function).1.2 r s' s rs' rs
     subst s'
     have matched : Rs_match_d hZF b ω π σ s c q :=
       ⟨n,a',r,t,(fn0_function_l (ZF.modelsKP hZF) (actual n s nv).1).2.1,turn,sa',endq,
         sim.image r s hr rs,qt,endt⟩
-    obtain_dep ⟨m,succ,hm⟩ := hw.1.2 n hn
+    haveₛ⟨m,succ,hm⟩ := hw.1.2 n hn
     chaseₛ [run.1] at m as ⟨u,_,mu⟩
-    obtain_dep ⟨c',p,nc',pair,pu⟩ := run.2.2 n m s u succ nv mu
+    haveₛ⟨c',p,nc',pair,pu⟩ := run.2.2 n m s u succ nv mu
     have eq := ff.1.2 n c' c nc' nc
     subst c'
     haveₛ step := sim.step .. pair pu
     have uq : u = q := step.elim (fun match' => match'.unique_l hZF
       (fn0_function_l (ZF.modelsKP hZF) strategy).1 matched) (fun no => (no.1 ⟨q,matched⟩).elim)
-    have endu := uq.symm ▸ endq
-    obtain_dep ⟨_,k,ending⟩ := endu
+    haveₛ⟨_,k,ending⟩ := uq.symm ▸ endq
     have eq := ending.prefix_sequence.2.2.2.eq hZF.1
       (fn0_function_l (ZF.modelsKP hZF) (actual n s nv).1).2.1
     have last : Rd_entry_d n a' u := eq ▸ ending.last_value
@@ -759,18 +758,18 @@ theoremₛ Tr_retract_d.strategy_l {b} {ω A F R π σ e a}
     (strategy : Gm_strategy_d I b ω A F σ) :
     ∃ τ, Gt_strategy_d hZF b ω A R τ ∧ ∀ f, Fn0_d ω A f → Branch_d F R f →
       Gm_follows_d I b ω τ f → ∃ x, Fn0_d ω A x ∧ Gm_follows_d I b ω σ x ∧ Tr_path_d hZF ω π x f := by
-  obtain_dep ⟨O,turns,part⟩ := strategy
-  obtain_dep ⟨σ',full,fullValues⟩ := Gm_strategy_d.totalize_l hZF (F := F) part ha
-  obtain_dep ⟨D,K,H,sim⟩ := rs_simulation_l hZF (b := b) hw space tree retract full empty root ha
-  obtain_dep ⟨υ,fn,values,legal⟩ := fillₛ sim.strategy_l via []
-  obtain_dep ⟨P,own⟩ := gm_turns_l hZF b ω A R
-  obtain_dep ⟨τ,partFn,cut⟩ := own.restrict_l (ZF.modelsKP hZF) fn
+  haveₛ⟨O,turns,part⟩ := strategy
+  haveₛ⟨σ',full,fullValues⟩ := Gm_strategy_d.totalize_l hZF (F := F) part ha
+  haveₛ⟨D,K,H,sim⟩ := rs_simulation_l hZF (b := b) hw space tree retract full empty root ha
+  haveₛ⟨υ,fn,values,legal⟩ := sim.strategy_l via []
+  haveₛ⟨P,own⟩ := gm_turns_l hZF b ω A R
+  haveₛ⟨τ,partFn,cut⟩ := own.restrict_l (ZF.modelsKP hZF) fn
   refine ⟨τ,⟨⟨P,own,partFn⟩,fun s a sa => legal s a ((cut.2 s a).mp sa).2⟩,?_⟩
   intro f ff branch follows
   have follows : Gm_follows_d I b ω υ f := fun n hn turn s rest a na =>
     ((cut.2 s a).mp (follows n hn turn s rest a na)).2
-  obtain_dep ⟨G,run⟩ := hr_run_exists_l hZF hw sim.product sim.response (tree.1 e root) ff
-  obtain_dep ⟨x,fx,played,mapped⟩ := sim.follows_l hZF hw space empty full
+  haveₛ⟨G,run⟩ := hr_run_exists_l hZF hw sim.product sim.response (tree.1 e root) ff
+  haveₛ⟨x,fx,played,mapped⟩ := sim.follows_l hZF hw space empty full
     (fun r a ra => ((values r a).mp ra).2) ff branch follows run
   refine ⟨x,fx,?_,mapped⟩
   intro n hn turn s rest a na
@@ -796,15 +795,15 @@ theoremₛ gt_battle_l {ω A F R e σ τ} (hw : M.IsOmega ω)
     (first : Gt_strategy_d hZF true ω A R σ) (second : Gt_strategy_d hZF false ω A R τ) :
     ∃ f, Fn0_d ω A f ∧ Branch_d F R f ∧ Gm_follows_d I true ω σ f ∧ Gm_follows_d I false ω τ f := by
   classical
-  obtain_dep ⟨Os,os,fs⟩ := first.strategy
-  obtain_dep ⟨Ot,ot,ft⟩ := second.strategy
+  haveₛ⟨Os,os,fs⟩ := first.strategy
+  haveₛ⟨Ot,ot,ft⟩ := second.strategy
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have fe := fn0_of_function_l (ZF.modelsKP hZF) (ds_empty_fun_l I (X := A) empty)
   chaseₛ [fs, ((os e).mpr ⟨root,e,he,fe,by balance [gm_even_zero_l]⟩)] at e as ⟨a,ha,_⟩
-  obtain_dep ⟨s,ss,sval⟩ := Gm_strategy_d.totalize_l hZF (F := F) fs ha
-  obtain_dep ⟨t,tt,tval⟩ := Gm_strategy_d.totalize_l hZF (F := F) ft ha
+  haveₛ⟨s,ss,sval⟩ := Gm_strategy_d.totalize_l hZF (F := F) fs ha
+  haveₛ⟨t,tt,tval⟩ := Gm_strategy_d.totalize_l hZF (F := F) ft ha
   obtainₛ J, turns := ⟪n ∈ ω | Gm_even_d(ω, n)⟫ using I
-  obtain_dep ⟨f,ff,left,right⟩ := cg_battle_l hZF (J := J) hw space ss tt
+  haveₛ⟨f,ff,left,right⟩ := cg_battle_l hZF (J := J) hw space ss tt
   have first_read {n h x} (hn : M.mem n ω) (hh : M.mem h R)
       (cut : M.IsRestrictionOf I h f n) (nx : Rd_entry_d n x f) (even : Gm_even_d I ω n) : Rd_entry_d h x σ := by
     have fh := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) n hn)
@@ -823,21 +822,21 @@ theoremₛ gt_battle_l {ω A F R e σ τ} (hw : M.IsOmega ω)
       exact ⟨D,sep⟩
     · intro n no h cut
       have hn x (hx : M.mem x h) : False := by
-        obtain_dep ⟨i,y,pair⟩ := cut.1 x hx
+        haveₛ⟨i,y,pair⟩ := cut.1 x hx
         exact no i ((cut.2 i y).mp ⟨x,pair,hx⟩).1
       exact (hZF.1.eq_of_same_members h e (fun x => iff_of_false (hn x) (empty x))).symm ▸ root
     · intro n hn ih m succ h cut
-      obtain_dep ⟨q,_,cq,_⟩ := ds_prefix_l I hZF hw ff hn
+      haveₛ⟨q,_,cq,_⟩ := ds_prefix_l I hZF hw ff hn
       chaseₛ [ff] at n as ⟨x,_,nx⟩
       have end' := ds_cut_end_l hZF hw ff hn succ cq cut nx
       by_cases even : Gm_even_d I ω n
-      · obtain_dep ⟨h',hh',end''⟩ := first.legal q x (first_read hn (ih q cq) cq nx even)
+      · haveₛ⟨h',hh',end''⟩ := first.legal q x (first_read hn (ih q cq) cq nx even)
         exact fseq_end_rebuild_l I hZF.1 end'' end' ▸ hh'
-      · obtain_dep ⟨h',hh',end''⟩ := second.legal q x (second_read hn (ih q cq) cq nx even)
+      · haveₛ⟨h',hh',end''⟩ := second.legal q x (second_read hn (ih q cq) cq nx even)
         exact fseq_end_rebuild_l I hZF.1 end'' end' ▸ hh'
   refine ⟨f,by balance [fn0_of_function_l] ,?_,?_,?_⟩
   · intro h hh sub
-    obtain_dep ⟨n,hn,fh⟩ := (space h).mp hh
+    haveₛ⟨n,hn,fh⟩ := (space h).mp hh
     exact all n hn h ((ds_restrict_iff_l I fh ff.1).mpr sub)
   · intro n hn even h cut x nx
     balance [first_read, all]
@@ -865,7 +864,7 @@ theoremₛ Tr_retract_d.fixed_l {ω c d X E Y H j A F R π}
     (hF : M.mem F X) (hR : M.mem R X) (hπ : M.mem π X)
     (space : Fseq_space_d I ω A F) (sub : M.MemberSubset R F) :
     Rd_entry_d F F j ∧ Rd_entry_d R R j ∧ Rd_entry_d π π j := by
-  obtain_dep ⟨fixed,finite⟩ := fillₛ map.fixed_fseq_l via []
+  haveₛ⟨fixed,finite⟩ := map.fixed_fseq_l via []
   exact ⟨fixed,by balance [map.fixed_subset_l] ,
     map.fixed_function_l hZF hw tx ty source target fixed finite hR hπ retract.function
       (fun _ t st => finite t (sub t (retract.function.bound_l st).2))⟩

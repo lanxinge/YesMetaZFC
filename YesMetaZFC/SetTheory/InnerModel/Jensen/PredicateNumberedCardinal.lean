@@ -22,22 +22,31 @@ local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
+include Z in
+/-- 把可能为后继序数的编号界扩大到同一基数以下的极限序数。 -/
+theoremₛ Ra_card_d.limit_bound_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
+    (oa : M.IsOrdinal α) (ly : Ja_value_d A α Y) (kt : M.mem κ θ)
+    (card : Ra_card_d θ Y) (num : Ra_local_size_d κ θ Y) :
+    ∃ r, M.mem ω r ∧ M.mem r θ ∧ M.IsLimitOrdinal r ∧ Ra_local_size_d r θ Y := by
+  haveₛ⟨_,U,_,lim,lu,ht⟩ := card.level_l Z hw oa ly wt
+  have ku := ((ht κ).mp kt).1
+  haveₛ⟨r,T,rt,_,⟨_,ot,lt,pt⟩,tt,wu⟩ := ja_layer_pair_l Z lim lu ht ku ((ht _).mp wt).1
+  have lr := pt.nonempty_limit_l Z ot lt tt
+  have kr := lr.1.transitive κ ((pt κ).mpr ⟨tt,card.2.1.mem kt⟩)
+  have wide : Ra_local_size_d r θ Y := by
+    intro i it
+    haveₛ⟨f,fy,inj⟩ := num i it
+    exact ⟨f,fy,(co_inj0_iff_l k).mpr
+      ⟨fn0_function_l k (inj.1.mono_target_l kr),((co_inj0_iff_l k).mp inj).2⟩⟩
+  exact ⟨r,(pt _).mpr ⟨wu,hw.isOrdinal k⟩,rt,lr,wide⟩
+
 theoremₛ Ra_card_d.numbered_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
     (oa : M.IsOrdinal α) (ly : Ja_value_d A α Y) (kt : M.mem κ θ)
     (card : Ra_card_d θ Y) (num : Ra_local_size_d κ θ Y) (acc : Ra_acceptable_d k A α) :
     M.mem θ α ∧ M.IsLimitOrdinal θ ∧ ∃ X, Ja_value_d A θ X ∧ Ra_height_d θ X ∧
       Ra_local_size_d κ θ X ∧ Ra_agree_d κ X Y := by
-  obtain_dep ⟨_,U,_,lim,lu,ht⟩ := card.level_l Z hw oa ly wt
-  have ku := ((ht κ).mp kt).1
-  obtain_dep ⟨r,T,rt,_,⟨_,ot,lt,pt⟩,tt,_⟩ := fillₛ ja_layer_pair_l via []
-  haveₛ lr := pt.nonempty_limit_l via []
-  have kr := lr.1.transitive κ ((pt κ).mpr ⟨tt,card.2.1.mem kt⟩)
-  have wide : Ra_local_size_d r θ Y := by
-    intro i it
-    obtain_dep ⟨f,fy,inj⟩ := num i it
-    exact ⟨f,fy,(co_inj0_iff_l k).mpr
-      ⟨fn0_function_l k (inj.1.mono_target_l kr),((co_inj0_iff_l k).mp inj).2⟩⟩
-  obtain_dep ⟨ta,lt,X,lx,hx,_,_⟩ := fillₛ card.successor_level_l via []
+  haveₛ⟨r,_,rt,lr,wide⟩ := card.limit_bound_l Z hw wt oa ly kt num
+  haveₛ⟨ta,lt,X,lx,hx,_,_⟩ := card.successor_level_l via []
   haveₛ local' := card.local_size_l via [ly, lx, kt]
   haveₛ cut := card.agree_l via [ly, lx, kt]
   balance [cut.agree_l]

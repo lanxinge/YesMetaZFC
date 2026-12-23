@@ -25,13 +25,13 @@ include hw
 theoremₛ Dj_long_desc_d.limit_l (r : Dj_region_map_d k ω κ X δ Y j) (oa : M.IsOrdinal α)
     (d : Dj_long_desc_d k ω κ j δ α) (first : ∀ b, M.mem b α → ¬ Dj_long_desc_d k ω κ j δ b) :
     M.IsLimitOrdinal α := by
-  obtain_dep ⟨F,T,tn,⟨L,fn⟩,rows,less⟩ := d
-  obtain_dep ⟨z,zero,zw⟩ := hw.1.1
-  obtain_dep ⟨f,_,zf⟩ := fn.2.1 z zw
-  obtain_dep ⟨ξ,xd,zx⟩ := tn.2.1 z zw
+  haveₛ⟨F,T,tn,⟨L,fn⟩,rows,less⟩ := d
+  haveₛ⟨z,zero,zw⟩ := hw.1.1
+  haveₛ⟨f,_,zf⟩ := fn.2.1 z zw
+  haveₛ⟨ξ,xd,zx⟩ := tn.2.1 z zw
   have fa := (rows z f zf).2
-  obtain_dep ⟨i,ik⟩ := r.limit.2.1
-  obtain_dep ⟨v,va,_⟩ := fa.2.1 i ik
+  haveₛ⟨i,ik⟩ := r.limit.2.1
+  haveₛ⟨v,va,_⟩ := fa.2.1 i ik
   refine ⟨oa,⟨v,va⟩,fun b ba => ?_⟩
   apply Classical.byContradiction
   intro last
@@ -46,26 +46,26 @@ theoremₛ Dj_long_desc_d.limit_l (r : Dj_region_map_d k ω κ X δ Y j) (oa : M
   case total => exact fun n nw => (hw.1.2 n nw).imp (fun _ h => h.1)
   case bound =>
     intro i l iw li
-    obtain_dep ⟨u,ui,uw⟩ := hw.1.2 i iw
+    haveₛ⟨u,ui,uw⟩ := hw.1.2 i iw
     balance [same]
   obtainₛ U,un,up := ⟪F ∘ σ⟫ via shift,(fn0_function_l k fn)
   obtainₛ S,sn,sp := ⟪T ∘ σ⟫ via shift,(fn0_function_l k tn)
   have pair {G H} (eq : ∀ n x, Rd_entry_d n x H ↔
       M.mem n ω ∧ ∃ m, Rd_entry_d n m σ ∧ Rd_entry_d m x G)
       {n m x} (mn : M.SuccessorOf m n) (nx : Rd_entry_d n x H) : Rd_entry_d m x G := by
-    obtain_dep ⟨_,l,nl,lx⟩ := (eq n x).mp nx
+    haveₛ⟨_,l,nl,lx⟩ := (eq n x).mp nx
     exact same ((next n l).mp nl).2 mn ▸ lx
   have tail : Dj_long_chain_d k ω κ j δ α U S := by
     refine ⟨fn0_of_function_l k sn,⟨L,fn0_of_function_l k un⟩,?_,?_⟩
     · intro n u nu
-      obtain_dep ⟨_,m,_,mu⟩ := (up n u).mp nu
+      haveₛ⟨_,m,_,mu⟩ := (up n u).mp nu
       exact rows m u mu
     intro n m u w a c mn nu mw na mc
-    obtain_dep ⟨l,lm,_⟩ := hw.1.2 m (un.input_mem_of_pairMember mw)
+    haveₛ⟨l,lm,_⟩ := hw.1.2 m (un.input_mem_of_pairMember mw)
     exact less m l u w a c lm (pair up mn nu) (pair up lm mw) (pair sp mn na) (pair sp lm mc)
-  obtain_dep ⟨m,mz,mw⟩ := hw.1.2 z zw
-  obtain_dep ⟨g,_,mg⟩ := fn.2.1 m mw
-  obtain_dep ⟨η,yd,my⟩ := tn.2.1 m mw
+  haveₛ⟨m,mz,mw⟩ := hw.1.2 z zw
+  haveₛ⟨g,_,mg⟩ := fn.2.1 m mw
+  haveₛ⟨η,yd,my⟩ := tn.2.1 m mw
   have zm := (next z m).mpr ⟨zw,mz⟩
   have low := (fillₛ less via []).down_l Z r.toDj_frame_d xd yd fa
     (β := α) ⟨κ,δ,r.move,xd,fa.2.1⟩ upper

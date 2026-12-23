@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Card.FiniteOrdinal
 import YesMetaZFC.Model.SetTheory.KPInduction
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限序数参数的良序
 
@@ -22,14 +23,14 @@ theoremₛ Op_lt_d.irrefl_l {p : M.Domain} : ¬ Op_lt_d p p := fun ⟨_, h, no, 
 theoremₛ Op_lt_d.asymm_l (k : M.Models KP) {p q} (ord : ∀ b, M.mem b q → M.IsOrdinal b)
     (h : Op_lt_d p q) : ¬ Op_lt_d q p := by
   rintro ⟨a, ap, aq, g⟩
-  obtain_dep ⟨b, bq, bp, f⟩ := h
+  haveₛ⟨b, bq, bp, f⟩ := h
   exact KP.mem_irrefl_d k b ((ord b bq).transitive a (f a ap aq) b (g b bq bp))
 
 theoremₛ Op_lt_d.trans_l (k) {δ p q r} (od : M.IsOrdinal δ)
     (sub : M.MemberSubset q δ) (sub' : M.MemberSubset r δ) (h) (g : Op_lt_d q r) : Op_lt_d p r := by
   classical
-  obtain_dep ⟨a, aq, ap, h⟩ := h
-  obtain_dep ⟨b, br, bq, g⟩ := g
+  haveₛ⟨a, aq, ap, h⟩ := h
+  haveₛ⟨b, br, bq, g⟩ := g
   have oa := od.mem (sub a aq)
   have ob := od.mem (sub' b br)
   rcases KP.ordinal_trichotomy_l k oa ob with rfl | ab | ba
@@ -74,7 +75,7 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
   apply (sat δ).mpr
   intro od B hne fam
   by_cases he : ∃ p, M.mem p B ∧ ∀ x, ¬ M.mem x p
-  · obtain_dep ⟨p, hp, emp⟩ := he
+  · haveₛ⟨p, hp, emp⟩ := he
     refine ⟨p, hp, fun q hq => ?_⟩
     by_cases hn : ∃ x, M.mem x q
     · obtainₛ b from hn
@@ -85,25 +86,25 @@ theoremₛ op_least_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : 𝒞
       (Classical.byContradiction fun no => he ⟨p, hp, fun x hx => no ⟨x, hx⟩⟩)
   letₛ S := ⟪i ∈ δ | Op_head_d(B, i)⟫
   obtainₛ p₀ from hne
-  obtain_dep ⟨b₀, t₀⟩ := top p₀ hp₀
-  obtain_dep ⟨a, ha, min⟩ := KP.mem_minimal_exists_d k ⟨b₀, (hS b₀).mpr ⟨(fam p₀ hp₀).2 b₀ t₀.1, p₀, hp₀, t₀⟩⟩
-  obtain_dep ⟨aδ, p₁, hp₁, t₁⟩ := (hS a).mp ha
+  haveₛ⟨b₀, t₀⟩ := top p₀ hp₀
+  haveₛ⟨a, ha, min⟩ := KP.mem_minimal_exists_d k ⟨b₀, (hS b₀).mpr ⟨(fam p₀ hp₀).2 b₀ t₀.1, p₀, hp₀, t₀⟩⟩
+  haveₛ⟨aδ, p₁, hp₁, t₁⟩ := (hS a).mp ha
   letₛ T := ⟪t ∈ 𝒫(a) | Op_tail_d(B, a, t)⟫
   have memT t : M.mem t T ↔ Op_tail_d B a t := (hT t).trans ⟨And.right, fun h => ⟨fun b hb => by
-    obtain_dep ⟨p, _, tp, r⟩ := h
+    haveₛ⟨p, _, tp, r⟩ := h
     exact (tp.2 b ((r b).mp hb).1).elim id fun e => (((r b).mp hb).2 e).elim, h⟩⟩
   obtainₛ t₁' from ZF.erase_set_l Z a p₁
   have fT t (ht : M.mem t T) : Finite_d I ω t ∧ M.MemberSubset t a := by
-    obtain_dep ⟨p, hp, _, r⟩ := (memT t).mp ht
+    haveₛ⟨p, hp, _, r⟩ := (memT t).mp ht
     exact ⟨ZF.finite_subset_l I Z (fam p hp).1 fun b hb => ((r b).mp hb).1, ((hT t).mp ht).1⟩
-  obtain_dep ⟨u, hu, least⟩ := (sat a).mp (ih a aδ) (od.mem aδ) T ⟨t₁', (memT t₁').mpr ⟨p₁, hp₁, t₁, ht₁'⟩⟩ fT
-  obtain_dep ⟨p, hp, tp, pu⟩ := (memT u).mp hu
+  haveₛ⟨u, hu, least⟩ := (sat a).mp (ih a aδ) (od.mem aδ) T ⟨t₁', (memT t₁').mpr ⟨p₁, hp₁, t₁, ht₁'⟩⟩ fT
+  haveₛ⟨p, hp, tp, pu⟩ := (memT u).mp hu
   refine ⟨p, hp, fun q hq => ?_⟩
-  obtain_dep ⟨b, tq⟩ := top q hq
+  haveₛ⟨b, tq⟩ := top q hq
   have bδ := (fam q hq).2 b tq.1
   rcases od.compare_eq_l Z.1 bδ aδ with e | ba | ab
   · subst b
-    obtain_dep ⟨w, qw⟩ := ZF.erase_set_l Z a q
+    haveₛ⟨w, qw⟩ := ZF.erase_set_l Z a q
     rcases least w ((memT w).mpr ⟨q, hq, tq, qw⟩) with rfl | ⟨i, iw, iu, low⟩
     · refine .inl (Z.1.eq_of_same_members p q fun i => ?_)
       by_cases e : i = a
@@ -134,19 +135,19 @@ theoremₛ op_decreasing_l (Z) .. (I)
       · exact .inr (.inr ((read b a).mpr ⟨hb, ha, ab⟩))
       · exact .inr (.inl ((read a b).mpr ⟨ha, hb, ba⟩))
     · intro B bP hn
-      obtain_dep ⟨a, ha, top⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z fin bP)
+      haveₛ⟨a, ha, top⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z fin bP)
         (fun b hb => sub b (bP b hb)) hn
       exact ⟨a, ha, fun b hb => (top b hb).elim (fun ba => .inr ((read a b).mpr ⟨bP a ha, bP b hb, ba⟩))
         fun e => .inl (e ▸ fun _ => Iff.rfl)⟩
-  obtain_dep ⟨n, hn, _⟩ := ZF.wellOrderType_existsUnique Z I order
+  haveₛ⟨n, hn, _⟩ := ZF.wellOrderType_existsUnique Z I order
   haveₛ on := hn.isOrdinal via []
-  obtain_dep ⟨g, hg, ran⟩ := hn
+  haveₛ⟨g, hg, ran⟩ := hn
   have funG : M.IsSetFunctionFromTo I g P n := ⟨hg.1, hg.2.1, fun a ha =>
     ((hg.2.1 a).mp ha).imp fun b ab => ⟨(ran b).mpr ⟨a, ab⟩, ab⟩⟩
   have bij : M.IsSetBijectionFromTo I g P n := ⟨⟨funG, hg.isSetInjective Z I order⟩, fun b hb =>
     ((ran b).mp hb).imp fun a ab => ⟨by chaseₛ, ab⟩⟩
-  obtain_dep ⟨f, hf, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
-  obtain_dep ⟨l, hl, p, hp⟩ := fin
+  haveₛ⟨f, hf, inv⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  haveₛ⟨l, hl, p, hp⟩ := fin
   obtainₛ q from ZF.exists_compositionInjection Z I hf.1 hp
   have nw : M.mem n ω := by
     rcases KP.ordinal_trichotomy_l k on (hw.isOrdinal k) with eq | lt | gt

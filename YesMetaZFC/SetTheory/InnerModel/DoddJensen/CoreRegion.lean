@@ -33,7 +33,7 @@ theoremₛ dj_region_l {u H} (hh : H_d J u H) :
   constructor
   · intro xh
     let y : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
-    obtain_dep ⟨T, i, tc, iu, size⟩ := (hh y).mp xh
+    haveₛ⟨T, i, tc, iu, size⟩ := (hh y).mp xh
     exact ⟨T.val, i.val, iu, (tc.image_l (ZF.models_kpi_l W) (ZF.models_kpi_l Z) Subtype.val im.inj im.full).1,
       tc.2.1, dj_core_small_l Z hw (a := T) (d := i) size⟩
   · rintro ⟨T, i, iu, tr, xt, small⟩
@@ -45,7 +45,7 @@ theoremₛ dj_region_l {u H} (hh : H_d J u H) :
 
 theoremₛ dj_region_exists_l {u} (card : D.IsCardinal J u) :
     ∃ H, Dj_core_d k ω H ∧ Dj_region_d k ω u.val H := by
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W card
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W card
   exact ⟨H.val, H.property, dj_region_l Z hw hh⟩
 
 end YesMetaZFC.SetTheory.InnerModel

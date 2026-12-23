@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerMouse
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseConstruct
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 临界点以下参数壳的坍塌可由鼠模型构造
 
@@ -28,30 +29,30 @@ private theoremₛ dj_subcollapse_l {C A Y V c R d S j H G X U F}
     chaseₛ)
   obtainₛ g, gf, graph := ⟪F ∘ r⟫ via (fn0_function_l k rh), (fn0_function_l k iso.function)
   have rows {x z} (xz : Rd_entry_d x z g) : ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z F := by
-    obtain_dep ⟨_, y, xy, yz⟩ := (graph x z).mp xz
+    haveₛ⟨_, y, xy, yz⟩ := (graph x z).mp xz
     exact ⟨y, ((res.2 x y).mp xy).2, yz⟩
   have back {y z} (yz : Rd_entry_d y z F) : ∃ x, Rd_entry_d x y j ∧ Rd_entry_d x z g := by
-    obtain_dep ⟨x, xg, xy⟩ := (im y).mp (iso.function.bound_l yz).1
+    haveₛ⟨x, xg, xy⟩ := (im y).mp (iso.function.bound_l yz).1
     exact ⟨x, xy, (graph x z).mpr ⟨xg, y, (res.2 x y).mpr ⟨xg, xy⟩, yz⟩⟩
   refine ⟨g, ⟨⟨fn0_of_function_l k gf, ?_, ?_⟩, ?_⟩, ?_⟩
   · intro z zx
-    obtain_dep ⟨y, yz⟩ := iso.onto z zx
+    haveₛ⟨y, yz⟩ := iso.onto z zx
     balance [back]
   · intro a b x y ax by'
-    obtain_dep ⟨u, au, ux⟩ := rows ax
-    obtain_dep ⟨v, bv, vy⟩ := rows by'
+    haveₛ⟨u, au, ux⟩ := rows ax
+    haveₛ⟨v, bv, vy⟩ := rows by'
     balance [m.mem_l, iso.member]
   · intro a b x ax bx
-    obtain_dep ⟨u, au, ux⟩ := rows ax
-    obtain_dep ⟨v, bv, vx⟩ := rows bx
+    haveₛ⟨u, au, ux⟩ := rows ax
+    haveₛ⟨v, bv, vx⟩ := rows bx
     balance [m.inject.2, iso.injective]
   · intro x
     refine (read x).trans ⟨?_, ?_⟩
     · rintro ⟨y, yv, yx⟩
-      obtain_dep ⟨u, uy, ux⟩ := back yx
+      haveₛ⟨u, uy, ux⟩ := back yx
       balance [m.pred_l]
     · rintro ⟨u, ua, ux⟩
-      obtain_dep ⟨y, uy, yx⟩ := rows ux
+      haveₛ⟨y, uy, yx⟩ := rows ux
       balance [m.pred_l]
 
 theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
@@ -60,18 +61,17 @@ theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
     (seed : ∀ x, M.mem x T ↔ M.mem x γ ∨ x = q) (hull : Ra_sw_hull_d k ω V Y L T H)
     (tx : M.TransitiveSet X) (iso read) :
     ∃ s, Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s X ∧ Dj_mouse_construct_d s U := by
-  obtain_dep ⟨a, C, A, j, d, V', S, c, R, mouse, ga, _, sy, sc, m, ⟨p, pq⟩, fix⟩ :=
-    it.name_core_l Z hw gb qy
+  haveₛ⟨a, C, A, j, d, V', S, c, R, mouse, ga, _, sy, sc, m, ⟨p, pq⟩, fix⟩ := it.name_core_l Z hw gb qy
   have eq : V' = V := Z.1.eq_of_same_members _ _ fun y =>
     (ra_cut_iff_l.mp sy.1 y).trans ⟨And.right, fun h => ⟨vy y h, h⟩⟩
   subst V'
   have st := mouse.2.1.stage_l Z
-  obtain_dep ⟨α, oa, lc⟩ := st.level
-  obtain_dep ⟨δ, od, ly⟩ := (it.stage_l Z).level
+  haveₛ⟨α, oa, lc⟩ := st.level
+  haveₛ⟨δ, od, ly⟩ := (it.stage_l Z).level
   have tr := ja_value_trans_l K lc
   have sub : M.MemberSubset γ C := tr γ (tr a st.index γ ga)
   chaseₛ as pc : M.mem p C
-  obtain_dep ⟨D, ν, P, G, add, on', order, small⟩ := ra_sw_projectum_hull_l Z oa hw lc sub pc
+  haveₛ⟨D, ν, P, G, add, on', order, small⟩ := ra_sw_projectum_hull_l Z oa hw lc sub pc
   have seeds y : M.mem y T ↔ ∃ x, M.mem x D ∧ Rd_entry_d x y j := by
     refine (seed y).trans ⟨?_, ?_⟩
     · rintro (lo | rfl)
@@ -81,11 +81,11 @@ theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
       rcases (add x).mp xd with lo | rfl
       · exact .inl (m.inject.1.1.2 x x y (fix x (.inl lo)) xy ▸ lo)
       · exact .inr (m.inject.1.1.2 _ y q xy pq)
-  obtain_dep ⟨H', big, im⟩ := small.image_l Z hw oa lc od ly on' order ob ord sc.2 sy.2 m seeds
+  haveₛ⟨H', big, im⟩ := small.image_l Z hw oa lc od ly on' order ob ord sc.2 sy.2 m seeds
   obtain rfl := hull.unique_l k big
-  obtain_dep ⟨g, coll, val⟩ := dj_subcollapse_l Z sc.2 sy.2 (m.s0_l I) small.2.1.1 im iso read
-  obtain_dep ⟨s, code⟩ := pc_triple_exists_l k a C A
-  obtain_dep ⟨B, tc⟩ := ZF.tc_exists_l I Z s
+  haveₛ⟨g, coll, val⟩ := dj_subcollapse_l Z sc.2 sy.2 (m.s0_l I) small.2.1.1 im iso read
+  haveₛ⟨s, code⟩ := pc_triple_exists_l k a C A
+  haveₛ⟨B, tc⟩ := ZF.tc_exists_l I Z s
   have known {x} (xb : M.mem x B) := Relative.la_transitive_l B K tc.1 (Relative.la_seed_l B K) xb
   obtain ⟨_, cb, ab⟩ := rd_triple_mem_l code tc.1 tc.2.1
   have ca := known cb
@@ -101,7 +101,7 @@ theoremₛ Dj_iterable_d.hull_collapse_l {ω b Y V γ q β L T H X U F}
   have sat x : φ.toUnarySchema.denote η x ↔ ∃ y, M.mem y A ∧ Rd_entry_d y x g := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨W, wl, cut⟩ := Relative.la_separation_l B K tc.1 φ η (by rowₛ) xl
+  haveₛ⟨W, wl, cut⟩ := Relative.la_separation_l B K tc.1 φ η (by rowₛ) xl
   have eq : W = U := Z.1.eq_of_same_members W U fun x => (cut x).trans
     ((and_congr Iff.rfl (sat x)).trans ((and_iff_right_of_imp (fun h => h.elim fun y hy =>
       (coll.function.bound_l hy.2).2)).trans (val x).symm))

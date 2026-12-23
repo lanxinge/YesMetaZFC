@@ -73,7 +73,7 @@ include ve pool
 /-- 代表的取值方程在整个新界上成立。 -/
 theoremₛ realize_l (px) :
     ∃ f, M.mem f D ∧ ∀ i, M.mem i v → ∀ y, Rd_entry_d i y f ↔ Ra_tm_d k X h.S p i y := by
-  obtain_dep ⟨g,ga,gn,val⟩ := h.extend_l Z ve px
+  haveₛ⟨g,ga,gn,val⟩ := h.extend_l Z ve px
   refine ⟨g,(pool g).mpr ⟨gn,ga⟩,fun i iv y => ⟨val i y,fun run => ?_⟩⟩
   chaseₛ [gn] at i as ⟨z,_,iz⟩
   have t := h.base_l Z
@@ -81,8 +81,8 @@ theoremₛ realize_l (px) :
 
 theoremₛ pad_l {u} (uv : M.mem u v) (fa : M.mem f h.Ξ) (fn : Fn0_d u X f) :
     ∃ g, M.mem g D ∧ ∀ ⦃i z⦄, Rd_entry_d i z f → Rd_entry_d i z g := by
-  obtain_dep ⟨_,px,read⟩ := h.term_l Z fa
-  obtain_dep ⟨g,gd,val⟩ := h.realize_l Z ve pool px
+  haveₛ⟨_,px,read⟩ := h.term_l Z fa
+  haveₛ⟨g,gd,val⟩ := h.realize_l Z ve pool px
   have sub := ((h.limit_l Z).1.mem ve).transitive u uv
   exact ⟨g,gd,fun i z iz => (val i (sub i (fn.bound_l iz).1) z).mpr (read i z iz)⟩
 
@@ -91,12 +91,12 @@ theoremₛ project_l : Dj_projectable_d v L X D := by
   have t := h.base_l Z
   have gx := ja_value_mono_l K h.above h.source h.level g gl
   have vx := h.low_l Z ve
-  obtain_dep ⟨p,px,read⟩ := h.grade.apply_l Z h.omega h.ordinal h.level h.index h.order h.model vx gx
+  haveₛ⟨p,px,read⟩ := h.grade.apply_l Z h.omega h.ordinal h.level h.index h.order h.model vx gx
     (gn.mono_target_l (t.trans _ vx))
   obtain ⟨fn,fa⟩ := (pool f).mp fd
-  obtain_dep ⟨q,qx,run⟩ := h.term_l Z fa
-  obtain_dep ⟨z,zx,comp⟩ := t.comp_l k px qx
-  obtain_dep ⟨s,sd,val⟩ := h.realize_l Z ve pool zx
+  haveₛ⟨q,qx,run⟩ := h.term_l Z fa
+  haveₛ⟨z,zx,comp⟩ := t.comp_l k px qx
+  haveₛ⟨s,sd,val⟩ := h.realize_l Z ve pool zx
   refine ⟨s,sd,((pool s).mp sd).1,fun i iv => ?_⟩
   chaseₛ
 

@@ -68,7 +68,7 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
   have power : Source_d X' ξ β := fun x =>
     ⟨fun hx => ⟨v_subset_mem_l KpN rank source.cardinal_mem ((fullPower x).mp hx), (fullPower x).mp hx⟩,
       fun hx => (fullPower x).mpr hx.2⟩
-  obtain_dep ⟨_, _, hℓ, _, _, K₀, P₀, A', Q', Z', e', _, hP, _, finite, powers, owned, es⟩ := strength
+  haveₛ⟨_, _, hℓ, _, _, K₀, P₀, A', Q', Z', e', _, hP, _, finite, powers, owned, es⟩ := strength
   have eq := hN.1.eq_of_same_members K₀ K' (fun a => (finite a).trans ((source.finite_l (ZF.modelsKP hN)) a).symm)
   subst K₀
   have eq := hN.1.eq_of_same_members P₀ β (fun a => (powers a).trans (power a).symm)
@@ -77,14 +77,14 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
   have nativeTrans : N₀.TransitiveSet β := fun x hx y hy => (power y).mpr
     ⟨source.transitive ξ source.cardinal_mem y (((power x).mp hx).2 y hy),
       actual.critical.1.transitive y (((power x).mp hx).2 y hy)⟩
-  obtain_dep ⟨D₁, Γ₁, s, v, t, _, carrier, _, _, _, _, _, _, _, ft, _, image, pred, _⟩ :=
-    (fillₛ loc.raw_present_l via [source.finite_l (ZF.modelsKP hN), source.finite.mem_l])
+  haveₛ⟨D₁, Γ₁, s, v, t, _, carrier, _, _, _, _, _, _, _, ft, _, image, pred, _⟩ :=
+    loc.raw_present_l via [source.finite_l (ZF.modelsKP hN), source.finite.mem_l]
   have copy := owned
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := copy
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := copy
   have atoms (x y : N₀.Domain) E P (hx : Rd_entry_d x.val E t) (hy : Rd_entry_d y.val P t) :
       N₀.mem x y ↔ Rd_entry_d E P W := by
     refine ⟨fun hxy => (pred y.val P hy E).mpr ⟨x.val, hxy, hx⟩, fun hEP => ?_⟩
-    obtain_dep ⟨z, hzy, hzE⟩ := (pred y.val P hy E).mp hEP
+    haveₛ⟨z, hzy, hzE⟩ := (pred y.val P hy E).mp hEP
     have eq := ft.2 z x.val E hzE hx
     subst z
     exact hzy
@@ -99,7 +99,7 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
     · rintro ⟨hE, sub⟩
       have hEH := closedH A E (by chaseₛ) hE
         ((image A).mpr ⟨α.val, by chaseₛ, hαA⟩) sub
-      obtain_dep ⟨x, hx, hxE⟩ := (image E).mp hEH
+      haveₛ⟨x, hx, hxE⟩ := (image E).mp hEH
       let x' : N₀.Domain := ⟨x, ((carrier x).mp hx).1⟩
       refine ⟨x', fun y hy => ?_, hxE⟩
       have hyZ := collapse.transitive x' ((carrier x).mp hx).2 y hy
@@ -107,13 +107,13 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
       exact (atoms y α P A hyP hαA).mpr (sub P hP ((atoms y x' P E hyP hxE).mp hy))
     · rintro ⟨x, sub, hxE⟩
       refine ⟨by chaseₛ, fun P _ hPE => ?_⟩
-      obtain_dep ⟨y, hyx, hyP⟩ := (pred x.val E hxE P).mp hPE
+      haveₛ⟨y, hyx, hyP⟩ := (pred x.val E hxE P).mp hPE
       let y' : N₀.Domain := ⟨y, ((carrier y).mp (by chaseₛ)).1⟩
       balance [Iff.mp, atoms, (sub y' hyx)]
   · intro α x hα sub
     have hxX := v_subset_mem_l KpN rank (source.transitive ℓ hℓ α hα) sub
     balance via [ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)]
-  · obtain_dep ⟨x, _, sub, missing⟩ := es.2
+  · haveₛ⟨x, _, sub, missing⟩ := es.2
     exact ⟨x, sub, fun E hxE => missing ((carrier x.val).mp (by chaseₛ)).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

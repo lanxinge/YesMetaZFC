@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.HereditaryCode
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeCommonModel
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一套序数码在实际末模型内的解码 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,8 +26,8 @@ include Z in
 private theoremₛ cl_hgrid_eq_l {κ L L' : M.Domain} (a : Oc_grid_d κ L) (b : Oc_grid_d κ L') : L = L' := by
   have sub {A B} (a : Oc_grid_d κ A) (b : Oc_grid_d κ B) : M.MemberSubset A B := by
     intro p hp
-    obtain_dep ⟨i,hi,j,hj,tag⟩ := a.1 p hp
-    obtain_dep ⟨q,hq,tag'⟩ := b.2 i hi j hj
+    haveₛ⟨i,hi,j,hj,tag⟩ := a.1 p hp
+    haveₛ⟨q,hq,tag'⟩ := b.2 i hi j hj
     exact (kpair_unique_l M Z.1 tag' tag) ▸ hq
   exact Z.1.eq_of_same_members L L' (fun p => ⟨sub a b p,sub b a p⟩)
 
@@ -34,8 +35,8 @@ include Z in
 /-- 同一个序数子集只有一个实际坍塌值。 -/
 theoremₛ cl_hvalue_unique_l {κ z B x y : M.Domain}
     (hx : Cl_hvalue_d κ z B x) (hy : Cl_hvalue_d κ z B y) : x = y := by
-  obtain_dep ⟨L,η,F,D,R,r,V,f,sq,h,iso,rx⟩ := hx
-  obtain_dep ⟨L',η',F',D',R',r',V',f',sq',h',iso',ry⟩ := hy
+  haveₛ⟨L,η,F,D,R,r,V,f,sq,h,iso,rx⟩ := hx
+  haveₛ⟨L',η',F',D',R',r',V',f',sq',h',iso',ry⟩ := hy
   have eq := cl_hgrid_eq_l Z sq.2.1 sq'.2.1
   subst L'
   have bits {i j} : Cl_hmark0_d L F B i j ↔ Cl_hmark0_d L F' B i j := cl_hmark_square_l Z sq sq'
@@ -66,7 +67,7 @@ include k in
 /-- 把解码见证外化只使用有界证书。 -/
 theoremₛ cl_hvalue_image_l {κ z B x} (h : Cl_hvalue_d κ z B x) :
     Cl_hvalue_d (e κ) (e z) (e B) (e x) := by
-  obtain_dep ⟨L,η,F,D,R,r,V,f,sq,h,iso,rx⟩ := h
+  haveₛ⟨L,η,F,D,R,r,V,f,sq,h,iso,rx⟩ := h
   let ρ : Env N 8 := ⟨fun i => [κ,z,L,F,B,D,R,r].get i,fun _ => z⟩
   let σ : Env N 4 := ⟨fun i => [D,R,V,f].get i,fun _ => z⟩
   have hr := (cl_hread_sat_l (hE := Z.1) (image_env_l e ρ)
@@ -86,7 +87,7 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
     ∃ a, e a = x ∧ Cl_hvalue_d κ z B a ∧ Cl_hsmall_d k κ a := by
   have mem {a b : N.Domain} := image_member_l e ei ef (a := a) (b := b)
   have entry := image_entry_iff_l e ei ef (KP.exists_pair k) Z.1
-  obtain_dep ⟨U,ν,G,grid,_⟩ := oc_admissible_square_l Z k sep e ei ef ord
+  haveₛ⟨U,ν,G,grid,_⟩ := oc_admissible_square_l Z k sep e ei ef ord
   have sq' := (oc_square_image_l e ei ef k K).mp grid
   have eq := cl_hgrid_eq_l Z sq'.2.1 sq.2.1
   subst L
@@ -112,20 +113,20 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
     constructor
     · intro hp
       obtain ⟨q,qR,rfl⟩ := (ef R₀ p).mp hp
-      obtain_dep ⟨qU,test⟩ := (rs q).mp qR
+      haveₛ⟨qU,test⟩ := (rs q).mp qR
       exact (read.2.2.2.1 (e q) (mem.mpr qU)).mpr ((row q).mp test)
     · intro hp
       obtain ⟨q,qU,rfl⟩ := (ef U p).mp (read.2.2.1 p hp)
       exact mem.mpr ((rs q).mpr ⟨qU,(row q).mpr ((read.2.2.2.1 (e q) (mem.mpr qU)).mp hp)⟩)
   subst R
-  obtain_dep ⟨r₀,rD,rEq⟩ := (ef D₀ r).mp read.2.2.2.2.1
+  haveₛ⟨r₀,rD,rEq⟩ := (ef D₀ r).mp read.2.2.2.2.1
   subst r
   have rh : Cl_hread_d κ z U G B D₀ R₀ r₀ := by
     refine_pack ⟨fun i hi => ((ds i).mp hi).1,fun i hi => (ds i).trans (and_iff_right hi),
       fun p hp => ((rs p).mp hp).1,fun p hp => (rs p).trans (and_iff_right hp),rD,
       (mark z r₀).mpr read.2.2.2.2.2.1,fun i hi h => ?_⟩
     exact ei (read.2.2.2.2.2.2 (e i) (mem.mpr hi) ((mark z i).mp h))
-  obtain_dep ⟨V₀,f₀,iso₀,eV,ef₀⟩ := cl_collapse_pull_l Z k sep e ei ef iso
+  haveₛ⟨V₀,f₀,iso₀,eV,ef₀⟩ := cl_collapse_pull_l Z k sep e ei ef iso
   chaseₛ [iso₀.function] at r₀ as ⟨a,aV,ra⟩
   have ex : e a = x := iso.function.2.2 (e r₀) (mem.mpr rD) (e a) (eV ▸ mem.mpr aV) x
     (iso.function.bound_l rx).2 (ef₀ ▸ (entry ..).mp ra) rx
@@ -137,7 +138,7 @@ theoremₛ cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B} (ord : N.IsOrdinal
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let τ : Env N 1 := ⟨fun _ => f₀,fun _ => z⟩
   have val b i : θ.toBinarySchema.denote τ b i ↔ Rd_entry_d i b f₀ := readₛ rd_entry0_sat_l k.1 ..
-  obtain_dep ⟨p,fn,inv⟩ := co_bounded_graph_l k θ τ (A := V₀) (B := κ) (fun b hb => by
+  haveₛ⟨p,fn,inv⟩ := co_bounded_graph_l k θ τ (A := V₀) (B := κ) (fun b hb => by
     balance via [iso₀]) (fun b hb i j hi hj =>
       iso₀.injective i (iso₀.function.bound_l ((val b i).mp hi)).1 j
         (iso₀.function.bound_l ((val b j).mp hj)).1 b hb ((val b i).mp hi) ((val b j).mp hj))

@@ -44,7 +44,7 @@ theoremₛ Ra_pr1_d.low_values_l (proj : Ra_pr1_d k ω c X σ)
   obtain ⟨ψ,hψ,cψ,test⟩ := pr_s1_guard_l (.pure dg) (pr_base_closed_l g cg) (pr.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr hc)
   let η : Env N₀ 1 := ⟨fun _ => ⟨s,sx⟩,fun _ => ⟨s,sx⟩⟩
-  obtain_dep ⟨u,n,G,r,i,b,t,ha,iw,bw,fn,query⟩ := pr_s1_query_l Z hw hs tr (fun _ h => h) sx
+  haveₛ⟨u,n,G,r,i,b,t,ha,iw,bw,fn,query⟩ := pr_s1_query_l Z hw hs tr (fun _ h => h) sx
     (p := .existsE (.existsE ψ)) (.existsE (.existsE hψ)) cψ η (fun _ => sx)
   obtainₛ F,cut := ⟪v ∈ Y | Ssk_wit_d(ω,c,X,s,u,i,t,v)⟫ using I
   have defF : Ra_s1_subset_d I ω c X Y F := ⟨u,n,G,r,b,t,s,i,ha,bw,fn,sx,iw,cut⟩
@@ -78,11 +78,11 @@ theoremₛ Rnm_hull_d.low_l {l} (cy : Rd_closed_d Y) (cv : Rd_closed_d V)
     M.mem y H ↔ M.mem y V := by
   refine ⟨?_,hull.seed_l cv (fun _ h => yx _ (vy _ h)) y⟩
   intro yh
-  obtain_dep ⟨_,w,wv,name⟩ := (hull y).mp yh
-  obtain_dep ⟨t,ty,code⟩ := cy.pair_l l (vy _ wv) yy
+  haveₛ⟨_,w,wv,name⟩ := (hull y).mp yh
+  haveₛ⟨t,ty,code⟩ := cy.pair_l l (vy _ wv) yy
   have tf := (read _).mpr ⟨ty,w,vy _ wv,y,yy,code,name.1⟩
-  obtain_dep ⟨z,zv,r,pair,rf⟩ := Rnm_search_d.edge_l l seek wv yy ty tf code
-  obtain_dep ⟨_,_,_,_,_,tag,val⟩ := (read _).mp rf
+  haveₛ⟨z,zv,r,pair,rf⟩ := Rnm_search_d.edge_l l seek wv yy ty tf code
+  haveₛ⟨_,_,_,_,_,tag,val⟩ := (read _).mp rf
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair tag
   balance [name.2]
 

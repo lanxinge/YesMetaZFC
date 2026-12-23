@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Order.State
 import YesMetaZFC.SetTheory.KP.Sigma1Matrix
 import YesMetaZFC.SetTheory.InnerModel.Separation.Witness
 import YesMetaZFC.SetTheory.InnerModel.Order.Operator
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_StateLocal
 /-! # 配对状态及其见证的局部集合界 -/
@@ -15,14 +16,14 @@ theoremₛ rw_state_local_l (hKP : M.Models KP) {C p q U R} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (hU : M.mem U C) (hu : M.TransitiveSet U) (hp : KPair_d M p U R)
     (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem R T) (h : Rw_state_d p q) :
     ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ Rw_state_cert_d B p q ∧ M.mem q B := by
-  obtain_dep ⟨A, Q, V, S, ha, hq, hw, hpair⟩ := h
+  haveₛ⟨A, Q, V, S, ha, hq, hw, hpair⟩ := h
   have he : A = U := (rp_proj_pair_l hKP.1 hp false).mp ha; subst A
   have he : Q = R := (rp_proj_pair_l hKP.1 hp true).mp hq; subst Q
-  obtain_dep ⟨W, hWC, hwt, hw, hV, hS⟩ := fillₛ rw_successor_local_l via []
+  haveₛ⟨W, hWC, hwt, hw, hV, hS⟩ := rw_successor_local_l via []
   haveₛ hUe := rd_transitive_enclosed_l via [hU]
   haveₛ hWe := rd_transitive_enclosed_l via [hWC]
   have hqe := rd_fun_enclosed_l hKP hC hV hS hV (rd_opair_value_l hKP.1 hpair)
-  obtain_dep ⟨B, hBC, hbt, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [U, R, V, S, W, q] (by
+  haveₛ⟨B, hBC, hbt, _, hb⟩ := rd_finite_enclosed_l hKP hC hU hu [U, R, V, S, W, q] (by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with h | h | h | h | h | h
     · exact h ▸ hUe
@@ -36,7 +37,7 @@ theoremₛ rw_state_local_l (hKP : M.Models KP) {C p q U R} (hC : Rd_closed_d C)
 
 theoremₛ rw_state_in_l (hKP) .. (hC hc hU hu hp hR h) (ρ : Env M 0) :
     Si_cert_d C rw_state_s ρ p q := by
-  obtain_dep ⟨B, hBC, hb, h, hq⟩ := fillₛ rw_state_local_l via []
+  haveₛ⟨B, hBC, hb, h, hq⟩ := rw_state_local_l via []
   exact ⟨B, hBC, hb, hq, (rw_state_matrix_l hKP ρ p q B).mpr h⟩
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -68,7 +69,7 @@ theoremₛ rp_image_bounded_l (hKP : M.Models KP) {C B X} (hC : Rd_closed_d C)
     (hx : M.MemberSubset X B) (i) (ρ : Env M 0)
     (hv : ∀ p, M.mem p X → ∀ v, Rp_proj_d i p v → M.mem v B) :
     ∃ D, M.mem D C ∧ M.MemberSubset D B ∧ Rp_image_d i X D := by
-  obtain_dep ⟨D, hDC, hd⟩ := fillₛ si_bounded_image_l via [S1_binary.of_delta0 (rp_proj_s i), ρ]
+  haveₛ⟨D, hDC, hd⟩ := si_bounded_image_l via [S1_binary.of_delta0 (rp_proj_s i), ρ]
   refine ⟨D, hDC, fun v h => ((hd v).mp h).1, fun v => ?_⟩
   rw [hd v]
   simp only [S1_binary.of_delta0_matrix_l, rp_proj_schema_l hKP.1]
@@ -95,29 +96,29 @@ noncomputable defₛ Rw_parts_d (ρ) (B F p : M.Domain) : Prop := ∃ X Y D E U 
 theoremₛ rw_op_read_l (hKP ρ) {T B F p}
     (ht : M.TransitiveSet T) (hB : M.mem B T)
     (h : rw_op_s.matrix.toUnarySchema.denote ((ρ.push F).push p) B) : Rw_parts_d ρ T F p := by
-  obtain_dep ⟨X, hXB, w, _, v, hvB, hX, hv⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
+  haveₛ⟨X, hXB, w, _, v, hvB, hX, hv⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
   have hvT := ht B hB v hvB
-  obtain_dep ⟨Y, hYv, w', hWv, v', hv'v, hY, hv'⟩ := (S1_binary.comp_matrix_l _ _ ρ X p v).mp hv
+  haveₛ⟨Y, hYv, w', hWv, v', hv'v, hY, hv'⟩ := (S1_binary.comp_matrix_l _ _ ρ X p v).mp hv
   have hJoinT := ht v hvT v' hv'v
-  obtain_dep ⟨U, hUv', R, hRv', a, hav', b, hbv', ha, hb, hp⟩ := (S1_binary.pair_matrix_l hKP.1 _ _ ρ Y p v').mp hv'
+  haveₛ⟨U, hUv', R, hRv', a, hav', b, hbv', ha, hb, hp⟩ := (S1_binary.pair_matrix_l hKP.1 _ _ ρ Y p v').mp hv'
   have haT := ht v' hJoinT a hav'
   have hbT := ht v' hJoinT b hbv'
-  obtain_dep ⟨D, hDa, d, _, e, _, hd, hu⟩ := (S1_binary.comp_matrix_l _ _ ρ Y U a).mp ha
-  obtain_dep ⟨E, hEb, f, _, g, _, hf, hr⟩ := (S1_binary.comp_matrix_l _ _ ρ Y R b).mp hb
+  haveₛ⟨D, hDa, d, _, e, _, hd, hu⟩ := (S1_binary.comp_matrix_l _ _ ρ Y U a).mp ha
+  haveₛ⟨E, hEb, f, _, g, _, hf, hr⟩ := (S1_binary.comp_matrix_l _ _ ρ Y R b).mp hb
   have unary k x y z (hz : (rd_unary_s k).matrix.toUnarySchema.denote ((ρ.push x).push y) z) :
       Rd_fun_d k x x x y := (rd_unary_sat_l hKP k ρ x y).mp ((S1_binary.sat_l _ ρ x y).mpr ⟨z, hz⟩)
   refine_pack ⟨X, Y, D, E, U, R, ht B hB X hXB, ht v hvT Y hYv, ht a haT D hDa, ht b hbT E hEb,
     by balance [ht] , by balance [ht] , unary _ _ _ w hX,
     rp_image_matrix_value_l hKP ρ false hd, rp_image_matrix_value_l hKP ρ true hf,
     unary _ _ _ e hu, unary _ _ _ g hr, hp, ?_⟩
-  obtain_dep ⟨h, g⟩ := (rw_state_s.image_matrix_l ρ X Y w').mp hY
+  haveₛ⟨h, g⟩ := (rw_state_s.image_matrix_l ρ X Y w').mp hY
   apply (rw_state_s.image_matrix_l ρ X Y T).mpr
   have inT z hz := ht w' (ht v hvT w' hWv) z hz
   balance via []
 
 theoremₛ rw_op_in_l (hKP) {C B F p} (hC hBC hb ρ) (h : Rw_parts_d ρ B F p) :
     Si_cert_d C rw_op_s ρ F p := by
-  obtain_dep ⟨X, Y, D, E, U, R, hX, hY, hD, hE, hU, hR, hx, hd, he, hu, hr, hp, hs⟩ := h
+  haveₛ⟨X, Y, D, E, U, R, hX, hY, hD, hE, hU, hR, hx, hd, he, hu, hr, hp, hs⟩ := h
   have enclosed x hx : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem x A := ⟨B, hBC, hb, hx⟩
   have unary k x y (hy : M.mem y B) (h : Rd_fun_d k x x x y) : Si_cert_d C (rd_unary_s k) ρ x y :=
     si_delta_l _ ρ (enclosed y hy)
@@ -130,7 +131,7 @@ theoremₛ rw_op_in_l (hKP) {C B F p} (hC hBC hb ρ) (h : Rw_parts_d ρ B F p) :
       exact ⟨z, (ha z).mpr ⟨q, hq, hz⟩, q, hb Y hY q hq,
         by balance [Iff.mpr, S1_binary.of_delta0_matrix_l, rp_proj_schema_l, hKP.1]⟩
     · intro z hz
-      obtain_dep ⟨q, hq, hz⟩ := (ha z).mp hz
+      haveₛ⟨q, hq, hz⟩ := (ha z).mp hz
       exact ⟨q, hq, q, hb Y hY q hq,
         by balance [Iff.mpr, S1_binary.of_delta0_matrix_l, rp_proj_schema_l, hKP.1]⟩
   have left : Si_cert_d C (rp_union_s false) ρ Y U := by balance [si_comp_l, projection, unary]

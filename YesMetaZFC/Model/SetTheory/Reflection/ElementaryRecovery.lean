@@ -27,11 +27,11 @@ theoremₛ rt_selem_recover_l {ω U Y c d R S} (hω : M.IsOmega ω)
   have full (a : (𝒩).Domain) x : M.mem x a.val ↔ ∃ b : (𝒩).Domain, (𝒩).mem b a ∧ b.val = x :=
     ⟨fun h => ⟨⟨x,trans a.val a.property x h⟩,h,rfl⟩,fun ⟨b,h,eq⟩ => eq ▸ h⟩
   obtainₛ u from model.1.2.1
-  obtain_dep ⟨a,Q,ma,read⟩ := smdl_membership_l J native (X := (⟨U,hU⟩ : (𝒩).Domain))
+  haveₛ⟨a,Q,ma,read⟩ := smdl_membership_l J native (X := (⟨U,hU⟩ : (𝒩).Domain))
     ⟨⟨u,trans U hU u hu⟩,hu⟩
   have ma : Smem_d J a ⟨U,hU⟩ Q := ⟨ma,read⟩
   obtainₛ y from sub.target.2.1
-  obtain_dep ⟨b,T,low⟩ := smdl_substructure_l J native (N := (⟨Y,hY⟩ : (𝒩).Domain)) ma.1
+  haveₛ⟨b,T,low⟩ := smdl_substructure_l J native (N := (⟨Y,hY⟩ : (𝒩).Domain)) ma.1
     (fun (x : (𝒩).Domain) hx => sub.subset x.val hx) ⟨⟨y,trans Y hY y hy⟩,hy⟩
   have injective : Function.Injective (fun a : (𝒩).Domain => a.val) := fun _ _ h => Subtype.ext h
   have imageA := image_smem_l (M := 𝒩) (N := M) Subtype.val injective full (ZF.modelsKP native) (ZF.modelsKP hZF) ma

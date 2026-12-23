@@ -59,7 +59,7 @@ noncomputable def Collect_d (M : Structure.{0,0,0,u} σ) (C : (num_l M → Prop)
 theoremₛ collect_of_model_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}}
     (h : Theory.Models (Z2.set_structure_l M C hC) theory_m) : Collect_d M C hC := by
   intro Δ φ hφ η
-  obtain_dep ⟨Y, e⟩ := collect_m h φ hφ η
+  haveₛ⟨Y, e⟩ := collect_m h φ hφ η
   exact (funext (fun n => propext (e n))) ▸ Y.property
 
 private noncomputable abbrev toFull_l {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} :=

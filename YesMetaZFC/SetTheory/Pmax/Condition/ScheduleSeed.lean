@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.HistoryIterability
 import YesMetaZFC.SetTheory.Pmax.Condition.UlamMatrix
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Ulam 调度在实际迭代图上选择后继种子 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -23,7 +24,7 @@ theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
     (count : M.CardinalLessOrEqual (kp_pair_l K) D ω) (aD : M.mem a D) :
     ∃ e, Fn0_d ω D e ∧ ∀ x, M.mem x D → ∃ n, M.mem n ω ∧ Rd_entry_d n x e := by
   classical
-  obtain_dep ⟨q,inj⟩ := count
+  haveₛ⟨q,inj⟩ := count
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 2)) <|
       .conj (Formula.forallMem (.bound 3) (.neg (rd_entry0_m .newest (.bound 2) (.bound 3))))
@@ -36,7 +37,7 @@ theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
       Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq K.1,
       rd_entry0_sat_l K.1]
     rfl
-  obtain_dep ⟨e,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := D) (by
+  haveₛ⟨e,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := D) (by
     intro n _
     by_cases h : ∃ x, M.mem x D ∧ Rd_entry_d x n q
     · balance via []
@@ -52,7 +53,7 @@ theoremₛ co_stage_enum_kp_l (K : M.Models KP) {ω D a}
 
 theoremₛ co_stage_enum_l {ω D a} (count : M.CardinalLessOrEqual I D ω) (aD) :
     ∃ e, M.IsSetFunctionFromTo I e ω D ∧ M.IsRangeOf I D e := by
-  obtain_dep ⟨e,fn,onto⟩ := fillₛ co_stage_enum_kp_l .. count aD
+  haveₛ⟨e,fn,onto⟩ := co_stage_enum_kp_l .. count aD
   exact ⟨e,by balance [fn0_function_l] ,fun x =>
     ⟨fun xD => (onto x xD).imp fun _ h => h.2,fun ⟨_,nx⟩ => (fn.bound_l nx).2⟩⟩
 
@@ -64,8 +65,8 @@ theoremₛ co_seed_request_unique_l {ω α T Q G S E ξ κ J A B}
       ∀ a, M.mem a C → ¬ M.mem a D)
     (ha : Co_seed_request_d S E G ξ κ J A) (hb : Co_seed_request_d S E G ξ κ J B) : A = B := by
   classical
-  obtain_dep ⟨_,_,i,n,t,C,e,X,f,tn,tC,kC,ie,nX,if',xA⟩ := ha
-  obtain_dep ⟨_,_,j,m,u,D,h,Y,g,um,uD,kD,jh,mY,jg,yB⟩ := hb
+  haveₛ⟨_,_,i,n,t,C,e,X,f,tn,tC,kC,ie,nX,if',xA⟩ := ha
+  haveₛ⟨_,_,j,m,u,D,h,Y,g,um,uD,kD,jh,mY,jg,yB⟩ := hb
   have eq := Classical.byContradiction (fun tu : t ≠ u => disjoint t u C D tC uD tu κ kC kD)
   subst u
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M tn um
@@ -91,9 +92,9 @@ theoremₛ co_seed_selection_l {ω α T Q G S E ξ κ J c D R P}
   by_cases ex : ∃ A, Co_seed_request_d S E G ξ κ J A
   · obtainₛ A from ex
     have read := hA
-    obtain_dep ⟨sub,pos,i,n,t,C,e,B,f,_,_,_,_,_,ig,ba⟩ := read
+    haveₛ⟨sub,pos,i,n,t,C,e,B,f,_,_,_,_,_,ig,ba⟩ := read
     have iα := (diag.order.bound i ξ (diag.map_bound_l Z ig)).1
-    obtain_dep ⟨a,Y,L,ia,model⟩ := diag.model_l Z iα
+    haveₛ⟨a,Y,L,ia,model⟩ := diag.model_l Z iα
     haveₛ ar := diag.elementary via []
     exact ⟨A,.inl hA,(power A).mpr ⟨by chaseₛ,sub⟩,pos,
       fun B hB => co_seed_request_unique_l Z diag ef enums disjoint hB hA⟩

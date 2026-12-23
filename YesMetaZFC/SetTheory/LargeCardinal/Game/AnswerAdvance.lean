@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawReply
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Rank
 import YesMetaZFC.SetTheory.LargeCardinal.Game.NativePlay
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用原历史位置与原表项装配规则 (7)
 
@@ -71,7 +72,7 @@ theoremₛ tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_i
       M.IsOrdinalDivision I j (ρ.bound 4) (ρ.bound 19) (ρ.bound 3) ∧
       Tg_event_d I (ρ.bound 4) (ρ.bound 19) (ρ.bound 2) t v := by
   have issued := (tg_issued_sat_l I hE ρ).mp valid
-  obtain_dep ⟨v, pair⟩ := I.total τ w
+  haveₛ⟨v, pair⟩ := I.total τ w
   have pair : KPair_d M v τ w := (kpair_sat_l M hE
     (⟨fun i => [v, τ, w].get i, fun _ => v⟩ : Env M 3) (.bound 0) (.bound 1) (.bound 2)).mp
       ((I.satisfies_code_iff ..).mpr pair)
@@ -91,7 +92,7 @@ theoremₛ tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_i
     simp only [tg_answer_fields_m, Formula.satisfies_bind]
     apply (Formula.closed_env_l tg_answer0_m tg_answer0_closed_l (ρ := _) (η := _) ?_).mp answer
     rowₛ)
-  obtain_dep ⟨t, j, result⟩ := checked
+  haveₛ⟨t, j, result⟩ := checked
   exact_pack ⟨v, t, j, pair, answer, result⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -150,7 +151,7 @@ theoremₛ tg_answer_advance_l {ω C} (fs : Fs_read_d ω C)
   have ext := rt_model_ext_l hKP.1 fs.transitive nc
   have state := (tg_issued_sat_l J ext θ).mp issued
   let χ : Env (rt_model_l C nc) 19 := ⟨fun i => θ.bound (i.castAdd 27), fun _ => θ.bound 0⟩
-  obtain_dep ⟨v, t, q, pair, _, endt, hq, _, fn, position, clock, event⟩ :=
+  haveₛ⟨v, t, q, pair, _, endt, hq, _, fn, position, clock, event⟩ :=
     tg_issued_answer_l J ext θ issued below request query reply
   have pair' := (kpair0_sat_l hKP.1 ..).mp
     ((rt_model_delta_l fs.transitive nc (kpair0_delta_l (.bound 0) (.bound 1) (.bound 2))
@@ -162,7 +163,7 @@ theoremₛ tg_answer_advance_l {ω C} (fs : Fs_read_d ω C)
   refine_pack ⟨v, t, q, pair', next, (fseq_end_sat_l J ext ..).mpr endt, trace, ?_⟩
   dsimp only
   intro x hx
-  obtain_dep ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux⟩ :=
+  haveₛ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux⟩ :=
     tg_position_next_l J ext _ next x hx
   have digit' := (fseq_end_sat_l J ext ..).mp digit
   have aux' := (fseq_end_sat_l J ext ..).mp aux
@@ -176,8 +177,8 @@ theoremₛ tg_answer_advance_l {ω C} (fs : Fs_read_d ω C)
   have succ' : (rt_model_l C nc).SuccessorOf (ε.bound 19) (θ.bound 19) := num.symm ▸ succ
   have proper : (θ.bound 20).val ≠ (ε.bound 20).val := by
     intro eq
-    obtain_dep ⟨_, m, d⟩ := endt
-    obtain_dep ⟨r, pair, hr⟩ := d.last_value
+    haveₛ⟨_, m, d⟩ := endt
+    haveₛ⟨r, pair, hr⟩ := d.last_value
     have eq : ε.bound 20 = θ.bound 20 := Subtype.ext eq.symm
     exact KP.mem_irrefl_d hKP m.val
       ((d.prefix_sequence.2.2.2 m).mpr ⟨v, r, pair, eq ▸ keep r hr⟩)

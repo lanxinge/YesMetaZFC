@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaCompile
 import YesMetaZFC.SetTheory.Combinatorics.SequenceTree
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramFinite
 import YesMetaZFC.Model.SetTheory.Internal.SeparationHull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把有限集合参数展开为序数实参列
 
@@ -27,23 +28,23 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
   induction hp generalizing σ n F T q with
   | bounded hp =>
     obtain ⟨s, read⟩ := pr_delta_src_l I k hp cp
-    obtain_dep ⟨m, G, r, U, a, hU, sub, hr, body⟩ := fillₛ sb_src_build_l via [s]
-    obtain_dep ⟨l, H, t, V, b, hV, _, ht, both⟩ := sb_and_l I Z hw a.program hU (sub q hq) hr
+    haveₛ⟨m, G, r, U, a, hU, sub, hr, body⟩ := sb_src_build_l via [s]
+    haveₛ⟨l, H, t, V, b, hV, _, ht, both⟩ := sb_and_l I Z hw a.program hU (sub q hq) hr
     refine ⟨l, H, t, V, V, a.comp I b, ⟨hV, hV.1, fun _ h => .inl h⟩, ht,
       fun {c X A R E f} hs tr hE hf ρ hρ => ?_⟩
     exact (both X R E f hf).trans (and_congr (a.sat_l I Z hF (hT.1 q hq) X R E f).symm
       ((fillₛ body.read_l via [a.program]).trans (read hs tr ρ)))
   | @existsE d p hp ih =>
-    obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
+    haveₛ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ i, M.mem (Fin.cases σ v i) τ :=
       Fin.cases hτ.predecessor_mem (fun i => (hτ (v i)).mpr (.inl (hv i)))
     have bd' : Sbound_d I F τ := fun j i l h => ⟨(hτ i).mpr (.inl (bd j i l h).1),
       (hτ l).mpr (.inl (bd j i l h).2)⟩
-    obtain_dep ⟨m, G, r, U, V, a, hUV, hr, read⟩ := ih cp (Fin.cases σ v) hτω hV hF hT hq bd'
-    obtain_dep ⟨l, H, W, b, hUW, hm, edge⟩ := ss1_ex_build_l I Z hw a.program hUV hσ hr
+    haveₛ⟨m, G, r, U, V, a, hUV, hr, read⟩ := ih cp (Fin.cases σ v) hτω hV hF hT hq bd'
+    haveₛ⟨l, H, W, b, hUW, hm, edge⟩ := ss1_ex_build_l I Z hw a.program hUV hσ hr
     refine ⟨l, H, m, U, W, a.comp I b, hUW, hm, fun {c X A R E f} hs tr hE hf ρ hρ => ?_⟩
     obtainₛ J from seval_exists_l I Z X R E H b.program.2.1.1
-    obtain_dep ⟨o, ho, op⟩ := edge
+    haveₛ⟨o, ho, op⟩ := edge
     rw [ssat_exists_l I Z b.program hJ ho op hf, Formula.satisfies_exists_iff]
     have ir := KP.mem_irrefl_d k σ
     have val {x g} (hx : M.mem x X) (hg : Senv_update_d I f σ x g) :
@@ -59,7 +60,7 @@ private theoremₛ pr_s1_guard_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω
     · rintro ⟨x, g, hx, hg, sat⟩
       balance via [(val hx hg).mp sat]
     · rintro ⟨hq, ⟨x, hx⟩, hp⟩
-      obtain_dep ⟨g, hg, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ hx
+      haveₛ⟨g, hg, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ hx
       exact ⟨x, g, hx, hg, (val hx hg).mpr ⟨hq, hp⟩⟩
 
 /-- 新公式用有限赋值列恢复集合参数。见证槽取共同界，原参数取默认值。 -/
@@ -73,27 +74,27 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
           (⟨Fin.cases ⟨P, hP⟩ (fun _ => ⟨u, hu⟩), fun _ => ⟨u, hu⟩⟩ :
             Env (smdl_structure_l I (R := R) hs.1.2.1) 2) φ := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨j, jn, jw⟩ := hw.1.2 n nw
-  obtain_dep ⟨t, tj, tw⟩ := hw.1.2 j jw
+  haveₛ⟨j, jn, jw⟩ := hw.1.2 n nw
+  haveₛ⟨t, tj, tw⟩ := hw.1.2 j jw
   have nj := jn.predecessor_mem
   have jt := tj.predecessor_mem
   have nt := (tj n).mpr (.inl nj)
   have nsub := (hw.members_areOrdinals k t tw).transitive n nt
-  obtain_dep ⟨m, G, q, T, hG, hT, hq, guard⟩ := sg_set_bounded_l I Z (e := n) hw nw tw jt nt nsub
-  obtain_dep ⟨σ, σw, bd, jσ, tσ⟩ := sbound_above_l I Z hw hG jw tw
-  obtain_dep ⟨v, V, r, U, W, a, roots, hr, test⟩ := pr_s1_guard_build_l I Z hw hp cp
+  haveₛ⟨m, G, q, T, hG, hT, hq, guard⟩ := sg_set_bounded_l I Z (e := n) hw nw tw jt nt nsub
+  haveₛ⟨σ, σw, bd, jσ, tσ⟩ := sbound_above_l I Z hw hG jw tw
+  haveₛ⟨v, V, r, U, W, a, roots, hr, test⟩ := pr_s1_guard_build_l I Z hw hp cp
     (Fin.cases j (fun _ => t)) σw (by rowₛ) hG hT hq bd
-  obtain_dep ⟨l, H, Q, d, valid, rv, edge⟩ := ss1_ex_build_l I Z hw a.program roots jw hr
-  obtain_dep ⟨a', code⟩ := I.total H v
+  haveₛ⟨l, H, Q, d, valid, rv, edge⟩ := ss1_ex_build_l I Z hw a.program roots jw hr
+  haveₛ⟨a', code⟩ := I.total H v
   have form : Sformula_d I ω a' l H v := ⟨code, d.program, d.root⟩
   refine ⟨a', l, H, v, ⟨form, U, Q, valid, rv⟩, ?_⟩
   intro c C A R u hs tr hu hP hb
   have fC := fn.mono_target_l I (tr P hP)
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fC hu (ω := ω)
-  obtain_dep ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff nw hb
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fC hu (ω := ω)
+  haveₛ⟨g, upd, gg⟩ := senv_update_exists_l I Z ff nw hb
   letₛ E := ⟪ω ⟶ C⟫ using I
   obtainₛ J from seval_exists_l I Z C R E H d.program.2.1.1
-  obtain_dep ⟨o, ho, op⟩ := edge
+  haveₛ⟨o, ho, op⟩ := edge
   rw [ssk_wit_decode_l I Z.1 nw fC fill upd, satisfies_decode_l I Z.1 hs.1 form hE,
     ssat_exists_l I Z d.program hJ ho op ((hE g).mpr gg)]
   have tw' : M.PairMember I t u f := (fill.2 t u).mpr
@@ -134,7 +135,7 @@ theoremₛ pr_s1_finite_param_l (Z) {ω P b n s} (hw) (nw : M.mem n ω)
     subst P'
     exact proof
   · intro proof
-    obtain_dep ⟨h, upd', _⟩ := senv_update_exists_l I Z gg jw hP
+    haveₛ⟨h, upd', _⟩ := senv_update_exists_l I Z gg jw hP
     exact ⟨P, h, hP, upd', (val hP upd').mpr ⟨rfl, proof⟩⟩
 
 /-- 程序只依赖枚举长度。同一程序从任意该长度的实参列恢复参数集，并核验返回值。 -/
@@ -150,9 +151,9 @@ theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
             Env (smdl_structure_l I (R := R) hs.1.2.1) 3) φ := by
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
-  obtain_dep ⟨j, jn, jw⟩ := hw.1.2 n nw
-  obtain_dep ⟨t, tj, tw⟩ := hw.1.2 j jw
-  obtain_dep ⟨d, dt, dw⟩ := hw.1.2 t tw
+  haveₛ⟨j, jn, jw⟩ := hw.1.2 n nw
+  haveₛ⟨t, tj, tw⟩ := hw.1.2 j jw
+  haveₛ⟨d, dt, dw⟩ := hw.1.2 t tw
   have nj := jn.predecessor_mem
   have jt := tj.predecessor_mem
   have td := dt.predecessor_mem
@@ -161,21 +162,21 @@ theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
   have ot := ow.mem tw
   have od := ow.mem dw
   have jd := od.transitive t td j jt
-  obtain_dep ⟨m, G, q, T, hG, hT, hq, guard⟩ := sg_set_bounded_l I Z (e := n) hw nw tw jt nt (ot.transitive n nt)
-  obtain_dep ⟨σ, σw, bd, tσ, dσ⟩ := sbound_above_l I Z hw hG tw dw
+  haveₛ⟨m, G, q, T, hG, hT, hq, guard⟩ := sg_set_bounded_l I Z (e := n) hw nw tw jt nt (ot.transitive n nt)
+  haveₛ⟨σ, σw, bd, tσ, dσ⟩ := sbound_above_l I Z hw hG tw dw
   let v : Fin 3 → M.Domain := fun z => [t, j, d].get z
   have hv : ∀ i, M.mem (v i) σ := by rowₛ [(ow.mem σw).transitive t tσ j jt]
-  obtain_dep ⟨v₁, F, r, U, W, a, roots, hr, test⟩ := fillₛ pr_s1_guard_build_l via []
-  obtain_dep ⟨l, H, Q, g, valid, rv, edge⟩ := ss1_ex_build_l I Z hw a.program roots jw hr
-  obtain_dep ⟨a', code⟩ := I.total H v₁
+  haveₛ⟨v₁, F, r, U, W, a, roots, hr, test⟩ := pr_s1_guard_build_l via []
+  haveₛ⟨l, H, Q, g, valid, rv, edge⟩ := ss1_ex_build_l I Z hw a.program roots jw hr
+  haveₛ⟨a', code⟩ := I.total H v₁
   have form : Sformula_d I ω a' l H v₁ := ⟨code, g.program, g.root⟩
   refine ⟨a', l, H, v₁, t, j, ⟨form, U, Q, valid, rv⟩, tw, jw, jn, ?_⟩
   intro P b s S c C A R u fn onto sub fs app hs tr hu hP x
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fs hu (ω := ω)
-  obtain_dep ⟨h, out, hh⟩ := senv_update_exists_l I Z ff tw x.property
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I Z fs hu (ω := ω)
+  haveₛ⟨h, out, hh⟩ := senv_update_exists_l I Z ff tw x.property
   letₛ E := ⟪ω ⟶ C⟫ using I
   obtainₛ J from seval_exists_l I Z C R E H g.program.2.1.1
-  obtain_dep ⟨o, ho, op⟩ := edge
+  haveₛ⟨o, ho, op⟩ := edge
   rw [ssk_wit_decode_l I Z.1 jw fs fill out, satisfies_decode_l I Z.1 hs.1 form hE,
     ssat_exists_l I Z g.program hJ ho op ((hE h).mpr hh)]
   have bd := (app n b).mpr (.inr ⟨rfl, rfl⟩)
@@ -217,7 +218,7 @@ theoremₛ pr_s1_finite_value_l (Z) .. (hw nw)
     subst P'
     exact pr
   · intro pr
-    obtain_dep ⟨z, upd, _⟩ := senv_update_exists_l I Z hh jw hP
+    haveₛ⟨z, upd, _⟩ := senv_update_exists_l I Z hh jw hP
     exact ⟨P, z, hP, upd, (arg hP upd).mpr ⟨rfl, pr⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

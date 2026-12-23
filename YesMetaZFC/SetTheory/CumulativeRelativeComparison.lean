@@ -16,8 +16,8 @@ theoremₛ vr_cross_l (hZF : M.Models ZF) {X Y L U V}
     (subsets : ∀ A, M.mem A U → ∀ t, M.mem t Y → M.MemberSubset t A → M.mem t X) : U = V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have ut := rx.transitive_l hX hU
-  obtain_dep ⟨B, F, hB, _, hx⟩ := rx
-  obtain_dep ⟨C, G, hC, _, hy⟩ := ry
+  haveₛ⟨B, F, hB, _, hx⟩ := rx
+  haveₛ⟨C, G, hC, _, hy⟩ := ry
   have ff := (hx U hU).2.1
   have gf := (hy V hV).2.1
   have ho := (hx U hU).1
@@ -32,12 +32,12 @@ theoremₛ vr_cross_l (hZF : M.Models ZF) {X Y L U V}
     intro x
     constructor
     · intro hxa
-      obtain_dep ⟨γ, hγ, P, _, hp, sub⟩ := (left x (hX A ha x hxa)).mp hxa
+      haveₛ⟨γ, hγ, P, _, hp, sub⟩ := (left x (hX A ha x hxa)).mp hxa
       chaseₛ [gf] at γ as ⟨Q, hQ, hq⟩
       exact (right x (inside x (low x hxa))).mpr ⟨γ, hγ, Q, hQ, hq, prev γ hγ P Q hp hq ▸ sub⟩
     · intro hxd
       have hxy := hY D hd x hxd
-      obtain_dep ⟨γ, hγ, Q, _, hq, sub⟩ := (right x hxy).mp hxd
+      haveₛ⟨γ, hγ, Q, _, hq, sub⟩ := (right x hxy).mp hxd
       chaseₛ [ff] at γ as ⟨P, hP, hp⟩
       have sub' : M.MemberSubset x P := (prev γ hγ P Q hp hq).symm ▸ sub
       exact (left x (subsets P (member γ P hp) x hxy sub')).mpr ⟨γ, hγ, P, hP, hp, sub'⟩

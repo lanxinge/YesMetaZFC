@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNamedQueries
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从低参数名字核对一张高参数理论表
 
@@ -68,7 +69,7 @@ private theoremₛ rnm_check_l (db : M.mem δ β) (lv : Ja_value_d A δ V)
       M.mem z T ↔ ∃ u, M.mem u F ∧ Rd_triple_d u b w z := by
     constructor
     · intro zt
-      obtain_dep ⟨u,tag⟩ := pc_triple_exists_l k b w z
+      haveₛ⟨u,tag⟩ := pc_triple_exists_l k b w z
       have uv := cv .triple b w z bv wv zv u (rd_triple_value_l Z.1 tag)
       have uy := vy u uv
       have up := (jobs u).mpr ⟨uy,(name.table_l tr qx (yx _ uy) tag).mpr ((tab _).mp zt)⟩
@@ -84,8 +85,8 @@ private theoremₛ rnm_check_l (db : M.mem δ β) (lv : Ja_value_d A δ V)
     have ⟨valid,unique⟩ := (domain wv).mpr ⟨q,qx,name⟩
     exact ⟨b,bv,w,wv,T,tt,tag,ob,valid,unique,line bv wv qx name tab⟩
   · rintro ⟨b,bv,w,wv,T,tt,tag,ob,valid,unique,test⟩
-    obtain_dep ⟨q,qx,name⟩ := (domain wv).mp ⟨valid,unique⟩
-    obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := b) (p := q) hw
+    haveₛ⟨q,qx,name⟩ := (domain wv).mp ⟨valid,unique⟩
+    haveₛ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := b) (p := q) hw
     have low : Rth_table_d k ω c X b i b q Q := .inl ⟨zero,tab⟩
     have all := low.bounded_l Z hw cv (ja_nat_subset_l Z hw lv rv) (tv b bv)
     have read := line bv wv qx name tab
@@ -100,15 +101,15 @@ theoremₛ Rnm_diagram_d.records_l (ce : Ra_closed_d E Y) (cp : Ra_closed_d P Y)
   obtainₛ G,read := ⟪r ∈ Y | Rnm_record_d(ω,c,X,B,Y,s,r)⟫
   refine ⟨G,⟨ce.1,?_⟩,read⟩
   intro D dy Q cap
-  obtain_dep ⟨δ,db,V,lv,dv⟩ := (ja_limit_l K lb ly D).mp dy
+  haveₛ⟨δ,db,V,lv,dv⟩ := (ja_limit_l K lb ly D).mp dy
   have vy := ja_value_mem_l K db lv ly
   have tv := ja_value_trans_l K lv
   have ty := ja_value_trans_l K ly
   have cv := (ja_value_closed_l K (lb.1.mem db) lv).1
-  obtain_dep ⟨i,iv,zero⟩ := cv.numeral_l k dv 0
-  obtain_dep ⟨j,jv,one⟩ := cv.numeral_l k dv 1
-  obtain_dep ⟨L,ec⟩ := ra_cut_exists_l k E V
-  obtain_dep ⟨F,fc⟩ := ra_cut_exists_l k P V
+  haveₛ⟨i,iv,zero⟩ := cv.numeral_l k dv 0
+  haveₛ⟨j,jv,one⟩ := cv.numeral_l k dv 1
+  haveₛ⟨L,ec⟩ := ra_cut_exists_l k E V
+  haveₛ⟨F,fc⟩ := ra_cut_exists_l k P V
   have lly := ce.2 _ vy _ ec
   have fy := cp.2 _ vy _ fc
   let φ : Delta0UnarySchema 5 := {
@@ -116,7 +117,7 @@ theoremₛ Rnm_diagram_d.records_l (ce : Ra_closed_d E Y) (cp : Ra_closed_d P Y)
     delta0 := deltaₛ rnm_check_delta_l .. }
   let η : Env M 5 := ⟨fun t => [V,L,F,i,j].get t,fun _ => Y⟩
   have sat r : φ.denote η r ↔ Rnm_check_d V L F i j r := readₛ rnm_check_sat_l k ..
-  obtain_dep ⟨W,wy,sep⟩ := ja_separation_l Z lb.1 ly dy φ η (by rowₛ [vy, lly, fy, ty _ vy _ iv, ty _ vy _ jv])
+  haveₛ⟨W,wy,sep⟩ := ja_separation_l Z lb.1 ly dy φ η (by rowₛ [vy, lly, fy, ty _ vy _ iv, ty _ vy _ jv])
   have eq : Q = W := by
     refine Z.1.eq_of_same_members Q W fun r => (ra_cut_iff_l.mp cap r).trans (Iff.trans ?_ (sep r).symm)
     refine and_congr_right fun rd => (read r).trans ((and_iff_right (ty D dy _ rd)).trans ?_)

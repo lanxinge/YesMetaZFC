@@ -40,29 +40,29 @@ theoremₛ It_active_d.collapse_l
       Ep_source_d I ω κ' K Y' S' ∧ Em_source_d ω κ' L' Y' F' ∧ Ec_source_d I ω κ' L' Y' F' ∧
       It_ultra_d I ω κ' L' F' d' b' i ∧
       ∀ x x' y y', Rd_entry_d x x' π → Rd_entry_d x y j → Rd_entry_d y y' ν → Rd_entry_d x' y' i := by
-  obtain_dep ⟨κ,ℓ,F,X₀,R₀,Y₀,S₀,payload,m₀,m₁,w,z,Γ,k,L,J,O,Z₀,A,q,V,W,r,N₀,T₀,
+  haveₛ⟨κ,ℓ,F,X₀,R₀,Y₀,S₀,payload,m₀,m₁,w,z,Γ,k,L,J,O,Z₀,A,q,V,W,r,N₀,T₀,
     loc,numbers,agreement,length,raw,diagram,limit,m₂,embed,constants⟩ := active
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I m₀ mx
+  haveₛ⟨ex,er⟩ := smdl_unique_l I m₀ mx
   subst X₀ R₀
-  obtain_dep ⟨ey,es⟩ := smdl_unique_l I m₁ my
+  haveₛ⟨ey,es⟩ := smdl_unique_l I m₁ my
   subst Y₀ S₀
-  obtain_dep ⟨en,et⟩ := smdl_unique_l I m₂ mn
+  haveₛ⟨en,et⟩ := smdl_unique_l I m₂ mn
   subst N₀ T₀
   have hw := sx.omega
-  obtain_dep ⟨Kx,owner⟩ := sx.image_mem_l Z mx mx' cx.transitive fx
-  obtain_dep ⟨_,parent⟩ := sy.image_mem_l Z my my' cy.transitive fy
-  obtain_dep ⟨Y₁,S₁,_,_,_,my₁,core,_⟩ := sy.objects
-  obtain_dep ⟨ey,es⟩ := smdl_unique_l I my₁ my
+  haveₛ⟨Kx,owner⟩ := sx.image_mem_l Z mx mx' cx.transitive fx
+  haveₛ⟨_,parent⟩ := sy.image_mem_l Z my my' cy.transitive fy
+  haveₛ⟨Y₁,S₁,_,_,_,my₁,core,_⟩ := sy.objects
+  haveₛ⟨ey,es⟩ := smdl_unique_l I my₁ my
   subst Y₁ S₁
   have localData := loc
-  obtain_dep ⟨hwX,hκ,hℓ,hF,_⟩ := localData
+  haveₛ⟨hwX,hκ,hℓ,hF,_⟩ := localData
   chaseₛ [fx.1] at κ as ⟨κ',hκ',kκ⟩
   chaseₛ [fx.1] at ℓ as ⟨ℓ',hℓ',lℓ⟩
   chaseₛ [fx.1] at F as ⟨F',hF',fF⟩
   have ext : Rf_ext_d I X R := fun x hx₀ y hy same => congrArg Subtype.val
     (hx.1.eq_of_same_members ⟨x,hx₀⟩ ⟨y,hy⟩ (fun t => same t.val t.property))
   obtain ⟨wω,digits⟩ := fillₛ numbers.omega_image_mem_l via [cx.transitive]
-  obtain_dep ⟨z',numbers',zs⟩ := rr_layer_mem_l I Z mx' cx.transitive owner.omega_mem (hw.transitive kp)
+  haveₛ⟨z',numbers',zs⟩ := rr_layer_mem_l I Z mx' cx.transitive owner.omega_mem (hw.transitive kp)
   have bx := cx.bijection_l kp
   have by₀ := cy.bijection_l kp
   have digit n m' : Rd_entry_d n m' z' ↔ ∃ m, Rd_entry_d n m z ∧ Rd_entry_d m m' σ := by
@@ -71,7 +71,7 @@ theoremₛ It_active_d.collapse_l
     · rintro ⟨m,nm,mm'⟩
       exact (zs n m').mpr ⟨numbers.injection.1.input_mem_of_pairMember nm,
         fx.1.1.1.2 m n m' (digits n m nm) mm'⟩
-  obtain_dep ⟨Γ',k',agreement',chart⟩ := agreement.conjugate_l Z hw mx my mx'.1 my'.1
+  haveₛ⟨Γ',k',agreement',chart⟩ := agreement.conjugate_l Z hw mx my mx'.1 my'.1
     fx fy bx by₀ kκ digit
   have maps : Er_maps_d I ω X R κ z k k' π σ :=
     fun _ _ _ a a' B B' _ _ _ _ _ ak aa BB => (chart a' B').mpr ⟨a,B,ak,aa,BB⟩
@@ -86,11 +86,11 @@ theoremₛ It_active_d.collapse_l
   have hωκ' : M.mem ω κ' := ((mx'.2 ω κ').mp
     (locality.read_l I mx'.1.2.1 (kp_pair_l hN') hN'.1
       ⟨ω, locality.1⟩ ⟨κ', locality.2.1⟩ ⟨ℓ', locality.2.2.1⟩ ⟨F', locality.2.2.2.1⟩).uncountable).2.2
-  obtain_dep ⟨K,source⟩ := parent.rebase_l hκY (ord.transitive ω hωκ')
+  haveₛ⟨K,source⟩ := parent.rebase_l hκY (ord.transitive ω hωκ')
     (fillₛ sc_ordinal_small_l via [cy.transitive, parent.theory])
   have family := (locality.measures_l Z hw fs ⟨c',mx'⟩ owner.theory).transfer_l agree
   have coherent := (locality.coherent_l Z fs ⟨c',mx'⟩).transfer_l Z agree
-  obtain_dep ⟨J',O',Z',A',q',V',W',r',a,B,U,system,lim,mb,_⟩ := fillₛ ep_ultrapower_l via []
+  haveₛ⟨J',O',Z',A',q',V',W',r',a,B,U,system,lim,mb,_⟩ := ep_ultrapower_l via []
   have raw' := system.toEp_graph_d.raw_l Z fs mx' owner.theory source my' hκ' hℓ' hF' numbers' zs
     agreement' identity family coherent
   have length' x : M.mem x ℓ' ↔ M.mem x X' ∧ Rd_entry_d x ℓ' R' :=
@@ -101,7 +101,7 @@ theoremₛ It_active_d.collapse_l
   have small n m D y (hn : M.mem n ω) (nm : Rd_entry_d n m z)
       (ds : Er_space_d I X R κ m D) (Dy : Rd_entry_d D y k) : Rf_small_d I Y S y := by
     chaseₛ [fx.1, (ds.elim fun h _ => h 0)] at D as ⟨D',_,DD⟩
-    obtain_dep ⟨y',hy',yy⟩ := fy.1.1.2.2 y (agreement.injection.1.output_mem_of_pairMember Dy)
+    haveₛ⟨y',hy',yy⟩ := fy.1.1.2.2 y (agreement.injection.1.output_mem_of_pairMember Dy)
     have ds' : Er_space_d I X' R' κ' n D' := Rr_truth_d.map_l I Z hw mx mx'.1 fx
       (ep_space_m_freeClosed _ _ _ rfl rfl rfl) ds (by rowₛ)
     have sp := ((er_space_mem_l I Z.1 fs mx' hκ' hn).mp ds').2
@@ -117,7 +117,7 @@ theoremₛ It_active_d.collapse_l
     by transferₛ from power via [(sc_power_sat_l cx.transitive n' η),
       (smem_formula_l I mx' n' sc_power_m η), fx]
   have hp : ∀ D : C.Domain, ∃ P, C.IsPowerSetOf P D := (sc_power_read_l ρ).mp hasPower
-  obtain_dep ⟨s,_,u,es,_,eu,_,cu,_,_,square,_,_,_,onto⟩ :=
+  haveₛ⟨s,_,u,es,_,eu,_,cu,_,_,square,_,_,_,onto⟩ :=
     raw.copy_limit_l Z hw mx mx'.1 fx hx hN'
       ⟨w,hwX⟩ ⟨κ,hκ⟩ ⟨ℓ,hℓ⟩ ⟨F,hF⟩ ⟨ω,owner.omega_mem⟩ ⟨κ',hκ'⟩ ⟨ℓ',hℓ'⟩ ⟨F',hF'⟩
       kκ lℓ fF numbers numbers' length length' loc (fun _ D _ _ => hp D) my my'.1 fy
@@ -125,7 +125,7 @@ theoremₛ It_active_d.collapse_l
   have hsb := onto bx by₀
   letₛ t := ⟪x ∈ B ↦ y ∈ N | rd_entry0_sat_l(y, x, s)⟫ using I with ht, inv_raw
   · intro x hx
-    obtain_dep ⟨y, _, hyx⟩ := hsb.2 x hx
+    haveₛ⟨y, _, hyx⟩ := hsb.2 x hx
     exact ⟨y, hyx⟩
   · intro x _ y₁ y₂ h₁ h₂
     exact hsb.1.2 y₁ y₂ x h₁ h₂
@@ -134,9 +134,9 @@ theoremₛ It_active_d.collapse_l
   obtain ⟨bt, inv⟩ := fillₛ it_iso_inverse_l via []
   have et := smap_of_iso_l I Z hw mb mn bt (fun x y x₀ y₀ h₁ h₂ =>
     (es.relation_l I Z hw mn mb ((inv x x₀).mp h₁) ((inv y y₀).mp h₂)).symm)
-  obtain_dep ⟨e,ee,ec⟩ := smap_comp_l I Z et fn
+  haveₛ⟨e,ee,ec⟩ := smap_comp_l I Z et fn
   have be : M.IsSetBijectionFromTo I e B N' := ⟨ee.1,fun y hy => by
-    obtain_dep ⟨x,hx₀,xy⟩ := cn.onto y hy
+    haveₛ⟨x,hx₀,xy⟩ := cn.onto y hy
     chaseₛ⟩
   have iso : Wc_iso_d B U N' e :=
     ⟨cn.transitive,fn0_of_function_l kp ee.1.1,be.2,fun x _ y _ z _ => be.1.2 x y z,
@@ -144,16 +144,16 @@ theoremₛ It_active_d.collapse_l
         (ee.relation_l I Z hw mb mn'.1 hx₀ hy).trans
           ⟨fun h => ((mn'.2 v w).mp h).2.2,fun h => (mn'.2 v w).mpr
             ⟨ee.1.1.output_mem_of_pairMember hx₀,ee.1.1.output_mem_of_pairMember hy,h⟩⟩⟩
-  obtain_dep ⟨i,ei,ic⟩ := smap_comp_l I Z eu ee
+  haveₛ⟨i,ei,ic⟩ := smap_comp_l I Z eu ee
   have comp : It_comp_d u e i := ⟨ei.1.1.1.1,fun x y =>
     (ic x y).trans ⟨And.right,fun h => ⟨h.elim fun v hv => eu.1.1.input_mem_of_pairMember hv.1,h⟩⟩⟩
   have ultra : It_ultra_d I ω κ' ℓ' F' d' b' i :=
     ⟨Y',S',N',T',J',O',Z',A',q',V',W',r',a,B,U,u,e,my',mn',system,lim,mb,
       iso.graph_l,be,ee,eu,(fillₛ Er_constants_d.mem_l via [Z, cu]),ei,comp⟩
-  obtain_dep ⟨p',pay',active'⟩ := fillₛ ultra.active_l via [owner.theory]
+  haveₛ⟨p',pay',active'⟩ := ultra.active_l via [owner.theory]
   refine_pack ⟨κ,ℓ,F,κ',ℓ',F',i,p',K,payload,kκ,lℓ,fF,pay',active',locality,agree,source,family,coherent,ultra,?_⟩
   intro x x' y y' xx xy yy
-  obtain_dep ⟨v,hv,yv⟩ := es.1.1.2.2 y (embed.1.1.output_mem_of_pairMember xy)
+  haveₛ⟨v,hv,yv⟩ := es.1.1.2.2 y (embed.1.1.output_mem_of_pairMember xy)
   have xv := (fillₛ square via [fn0_of_function_l kp embed.1.1, fn0_of_function_l kp eu.1.1, v]).mp yv
   exact (comp.2 x' y').mpr ⟨v,xv,(ec v y').mpr ⟨hv,y,(inv v y).mpr yv,yy⟩⟩
 

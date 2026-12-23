@@ -35,7 +35,7 @@ theoremₛ il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have row q : M.mem q T ↔ Il_anchor_pair_d E S D F P q := by
       exact (hT q).trans ⟨And.right,fun h => ⟨(cube q).mpr
         (h.elim fun p ⟨pP,j,jE,c,_⟩ => ⟨p,pP,j,ew j jE,c⟩),h⟩⟩
-    obtain_dep ⟨G,g,select⟩ := an_witness_l ext sep pair ord zw cube (R := T)
+    haveₛ⟨G,g,select⟩ := an_witness_l ext sep pair ord zw cube (R := T)
     refine ⟨h.1,?_,G,g,?_⟩
     · intro i j x y ix jy ji
       have ⟨iE,xD⟩ := h.1.bound_l ix
@@ -43,16 +43,16 @@ theoremₛ il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       balance [h.2]
     · intro i x y p j ix yD yx c pj
       have ⟨iE,xD⟩ := h.1.bound_l ix
-      obtain_dep ⟨l,lE,li,ly⟩ := (h.2 i iE x xD ix y yD).mp yx
+      haveₛ⟨l,lE,li,ly⟩ := (h.2 i iE x xD ix y yD).mp yx
       have pP := (square p).mpr ⟨i,ew i iE,y,dw y yD,c⟩
-      obtain_dep ⟨q,d⟩ := pair p l
+      haveₛ⟨q,d⟩ := pair p l
       have pl : Rd_entry_d p l T := ⟨q,d,(row q).mpr ⟨p,pP,l,lE,d,i,iE,y,yD,c,li,ly⟩⟩
-      obtain_dep ⟨r,cr,rt⟩ := select p j pj ⟨l,ew l lE,pl⟩
+      haveₛ⟨r,cr,rt⟩ := select p j pj ⟨l,ew l lE,pl⟩
       chaseₛ
   · rintro ⟨fn,preserve,G,g,check⟩
     refine ⟨fn,fun i iE x _ ix y yD => ⟨?_,?_⟩⟩
     · intro yx
-      obtain_dep ⟨p,c⟩ := pair i y
+      haveₛ⟨p,c⟩ := pair i y
       chaseₛ
     · balance [preserve] via []
 
@@ -87,8 +87,8 @@ theoremₛ il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ∃ H, Il_anchor0_d E S D R H ∧ ∀ i x, M.mem i E → (Rd_entry_d i x F ↔ Rd_entry_d i x H)) := by
   constructor
   · intro H h
-    obtain_dep ⟨typed,forward,G,g,back⟩ := (il_anchor_witness_l ext sep pair ord zw ew dw square cube).mp h
-    obtain_dep ⟨F,f,select⟩ := an_witness_l ext sep pair ord zw square (R := H)
+    haveₛ⟨typed,forward,G,g,back⟩ := (il_anchor_witness_l ext sep pair ord zw ew dw square cube).mp h
+    haveₛ⟨F,f,select⟩ := an_witness_l ext sep pair ord zw square (R := H)
     have value i x (iE : M.mem i E) : Rd_entry_d i x F ↔ Rd_entry_d i x H := by
       have to y (iy : Rd_entry_d i y F) : Rd_entry_d i y H := by
         chaseₛ
@@ -98,7 +98,7 @@ theoremₛ il_anchor_total_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · balance via []
     · balance via []
   · rintro F G f g ⟨range,forward,back⟩
-    obtain_dep ⟨H,h,sub⟩ := aw_prefix_l ext sep f ew
+    haveₛ⟨H,h,sub⟩ := aw_prefix_l ext sep f ew
     have to i x : Rd_entry_d i x H → Rd_entry_d i x F :=
       fun ⟨p,c,hp⟩ => ⟨p,c,sub p hp⟩
     have pull i x (iE : M.mem i E) (ix : Rd_entry_d i x F) : Rd_entry_d i x H := by
@@ -213,7 +213,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       apply Classical.byContradiction
       intro xD
       have xw := (map.bound_l ix).2
-      obtain_dep ⟨v,l,c,lv⟩ := nr_tag_value_exists_l pair iw ref ff (keyD x · xw)
+      haveₛ⟨v,l,c,lv⟩ := nr_tag_value_exists_l pair iw ref ff (keyD x · xw)
       have read : Nr_tag_value_d A k f dt x v := ⟨l,c,lv⟩
       let vals : List {u : M.Domain // M.mem u A} :=
         [⟨i,ωA i (ew i iE)⟩,⟨x,ωA x xw⟩,⟨v,ωA v (ff.bound_l lv).2⟩]
@@ -228,7 +228,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       have yw := (map.bound_l jy).2
       obtainₛ p from pair y x
       have pX := (grid.square_l p).mpr ⟨y,yw,x,xw,hp⟩
-      obtain_dep ⟨v,l,c,lv⟩ := nr_tag_value_exists_l pair iw ref ff (keyR p · pX)
+      haveₛ⟨v,l,c,lv⟩ := nr_tag_value_exists_l pair iw ref ff (keyR p · pX)
       have read : Nr_tag_value_d A k f rt p v := ⟨l,c,lv⟩
       let vals : List {u : M.Domain // M.mem u A} :=
         [⟨i,ωA i (ew i iE)⟩,⟨j,ωA j (ew j jE)⟩,⟨x,ωA x xw⟩,⟨y,ωA y yw⟩,
@@ -245,7 +245,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       have yω := dw y yD
       have jω := (wit.bound_l pj).2
       have pX := (grid.square_l p).mpr ⟨i,iω,y,yω,ip⟩
-      obtain_dep ⟨q,qc,qR⟩ := yx
+      haveₛ⟨q,qc,qR⟩ := yx
       have qX := (grid.square_l q).mpr ⟨y,yω,x,xω,qc⟩
       chaseₛ [map] at j as ⟨v,vω,jv⟩
       let vals : List {u : M.Domain // M.mem u A} :=
@@ -260,7 +260,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
     · subst r
       apply (not_congr r₀).mpr
       rintro ⟨v,_,h,read⟩
-      obtain_dep ⟨iE,no⟩ := (guard₀ v).mp h
+      haveₛ⟨iE,no⟩ := (guard₀ v).mp h
       have ix := (colF (v 0) (ew (v 0) iE) (v 1)).mp (read 0)
       have hbit : Nr_tag_value_d A k f dt (v 1) (v 2) := read 1
       exact no ((fillₛ nr_bit_eq_l via [(map.bound_l ix).2]).mpr (check.1 _ _ iE ix))
@@ -268,7 +268,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
       · subst r
         apply (not_congr r₁).mpr
         rintro ⟨v,_,h,read⟩
-        obtain_dep ⟨iE,jE,ji,hp,no⟩ := (guard₁ v).mp h
+        haveₛ⟨iE,jE,ji,hp,no⟩ := (guard₁ v).mp h
         have ix := (colF (v 0) (ew (v 0) iE) (v 2)).mp (read 0)
         have jy := (colF (v 1) (ew (v 1) jE) (v 3)).mp (read 1)
         have hbit : Nr_tag_value_d A k f rt (v 4) (v 5) := read 2
@@ -278,7 +278,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
         subst r
         apply (not_congr r₂).mpr
         rintro ⟨v,_,h,read⟩
-        obtain_dep ⟨iE,yω,cp,cq,yes,no⟩ := (guard₂ v).mp h
+        haveₛ⟨iE,yω,cp,cq,yes,no⟩ := (guard₂ v).mp h
         have iω := ew (v 0) iE
         have ix := (colF (v 0) iω (v 2)).mp (read 0)
         have hD : Nr_tag_value_d A k f dt (v 1) (v 7) := read 1
@@ -287,7 +287,7 @@ theoremₛ il_anchor_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair
         have pj := (colG (v 3) pX (v 5)).mp (read 3)
         have jω := (wit.bound_l pj).2
         have jv := (colF (v 5) jω (v 6)).mp (read 4)
-        obtain_dep ⟨jE,ji,jy⟩ := check.2.2 _ _ _ _ _ iE ix ((nr_bit_eq_l ext ref ff dom yω hD).mp yes)
+        haveₛ⟨jE,ji,jy⟩ := check.2.2 _ _ _ _ _ iE ix ((nr_bit_eq_l ext ref ff dom yω hD).mp yes)
           ((nr_edge_eq_l ext ref ff grid edge yω (map.bound_l ix).2 cq hR).mp yes) cp pj
         exact no ⟨jE,ji,map.2.2 _ jω _ (map.bound_l jv).2 _ yω jv jy⟩
 

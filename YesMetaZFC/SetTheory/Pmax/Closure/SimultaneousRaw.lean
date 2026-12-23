@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.LimitRowCuts
 import YesMetaZFC.SetTheory.Pmax.Closure.MemberRows
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原共同商中的实际同时后继行表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -39,23 +40,23 @@ theoremₛ Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T
     (read : ∀ n y, Rd_entry_d n y k ↔ M.mem n δ ∧ y = δ)
     (cut : ∀ x, M.mem x B ↔ M.mem x C ∧ Rd_entry_d x b T) :
     ∃ D, Cl_raw_row_table_d CM ω δ N C T P G D k b B := by
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨o,_,ow⟩ := hw.1.1
   have info i Y (iy : Rd_entry_d i Y N) : M.TransitiveSet Y ∧ M.mem δ Y ∧ M.IsOrdinal δ := by
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
-    obtain_dep ⟨_,_,_,src,_⟩ := h.theory i Y L iy il
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
+    haveₛ⟨_,_,_,src,_⟩ := h.theory i Y L iy il
     exact ⟨src.transitive,src.kappa_mem,src.limit.1⟩
   have own {i Y} (iy : Rd_entry_d i Y N) : M.mem Y X := by
     have iw := (h.models.2 i).mpr ⟨Y,iy⟩
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-    obtain_dep ⟨W,jW⟩ := (h.models.2 j).mp jw
-    obtain_dep ⟨V,jV⟩ := (h.ideals.2 j).mp jw
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iw
+    haveₛ⟨W,jW⟩ := (h.models.2 j).mp jw
+    haveₛ⟨V,jV⟩ := (h.ideals.2 j).mp jw
     exact (h.union Y).mpr ⟨j,jw,W,jW,(h.link s.predecessor_mem iy il jW jV).1⟩
   have kX : M.mem δ X := by balance via [h.models, h.union]
   have cover := cl_kp_cover_chain_l Z (hw.isOrdinal K) ⟨o,ow⟩ h.models.1 h.models.2 h.union
     (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) (fun i Y iy => by
-      obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
-      obtain_dep ⟨c,R,B,src,sep,_⟩ := h.theory i Y L iy il
+      haveₛ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
+      haveₛ⟨c,R,B,src,sep,_⟩ := h.theory i Y L iy il
       exact_pack ⟨c,R,src.transitive,src.model,src.kp,sep⟩)
   have section_l i Y (iy : Rd_entry_d i Y N) :=
     cl_member_row_l Z cover base rel pool model kX (own iy) (info i Y iy).1 ⟨δ,(info i Y iy).2.1⟩
@@ -63,27 +64,27 @@ theoremₛ Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T
     code := closedₛ set! (D i δ N P C T) ⟪⌜cl_raw_row_m⌝ₚ(δ, N, P, C, T, i, D)⟫ }
   let ρ : Env M 5 := ⟨fun i => [δ,N,P,C,T].get i,fun _ => C⟩
   have sat i S : φ.denote ρ i S ↔ Cl_raw_row_d δ N P C T i S := readₛ cl_raw_row_sat_l Z.1 ..
-  obtain_dep ⟨_,D,fn,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨g,s,A,gs,constant,read,_,_⟩ := section_l i Y iy
+  haveₛ⟨_,D,fn,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iw
+    haveₛ⟨g,s,A,gs,constant,read,_,_⟩ := section_l i Y iy
     exact ⟨A,(sat i A).mpr ⟨Y,g,s,iy,gs,constant,read⟩⟩)
   have recover i Y A (iy : Rd_entry_d i Y N) (ia : Rd_entry_d i A D) :
       ∃ g s, Rd_entry_d g s P ∧ (∀ n y, Rd_entry_d n y g ↔ M.mem n δ ∧ y = Y) ∧
         (∀ x, M.mem x A ↔ M.mem x C ∧ Rd_entry_d x s T) ∧
         Cl_initial_d A C T ∧ (∀ x, M.mem x A ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P) := by
-    obtain_dep ⟨Y',g,s,iy',gs,cg,ra⟩ := (sat i A).mp (chosen i A ia)
+    haveₛ⟨Y',g,s,iy',gs,cg,ra⟩ := (sat i A).mp (chosen i A ia)
     have ey := h.models.1.2 i Y' Y iy' iy
     subst Y'
-    obtain_dep ⟨t,d,B,td,ct,rb,init,read⟩ := section_l i Y iy
+    haveₛ⟨t,d,B,td,ct,rb,init,read⟩ := section_l i Y iy
     have gt := Z.1.eq_of_same_members g t (fun x => by
       constructor
       · intro xg
-        obtain_dep ⟨n,_,y,_,tag⟩ := (model.map.functions g (by chaseₛ [model.map.projection])).1 x xg
-        obtain_dep ⟨p,tg,pt⟩ := (ct n y).mpr ((cg n y).mp ⟨x,tag,xg⟩)
+        haveₛ⟨n,_,y,_,tag⟩ := (model.map.functions g (by chaseₛ [model.map.projection])).1 x xg
+        haveₛ⟨p,tg,pt⟩ := (ct n y).mpr ((cg n y).mp ⟨x,tag,xg⟩)
         exact kpair_unique_l M Z.1 tg tag ▸ pt
       · intro xt
-        obtain_dep ⟨n,_,y,_,tag⟩ := (model.map.functions t (by chaseₛ [model.map.projection])).1 x xt
-        obtain_dep ⟨p,tg,pg⟩ := (cg n y).mpr ((ct n y).mp ⟨x,tag,xt⟩)
+        haveₛ⟨n,_,y,_,tag⟩ := (model.map.functions t (by chaseₛ [model.map.projection])).1 x xt
+        haveₛ⟨p,tg,pg⟩ := (cg n y).mpr ((ct n y).mp ⟨x,tag,xt⟩)
         exact kpair_unique_l M Z.1 tg tag ▸ pg)
     have sd := model.map.projection.1.2 _ _ _ gs (gt.symm ▸ td)
     have ab := Z.1.eq_of_same_members A B fun x => (ra x).trans (sd.symm ▸ rb x).symm
@@ -91,28 +92,28 @@ theoremₛ Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T
   refine_pack ⟨D,⟨fn.1,fn.2.1⟩,read,fun i Y A iy ia => ?_,?_,?_⟩
   · balance via []
   · intro i j Y A B ij iy ia jb
-    obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp (by chaseₛ)
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
-    obtain_dep ⟨V,jv⟩ := (h.ideals.2 j).mp (by chaseₛ)
+    haveₛ⟨W,jw⟩ := (h.models.2 j).mp (by chaseₛ)
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
+    haveₛ⟨V,jv⟩ := (h.ideals.2 j).mp (by chaseₛ)
     have yW := (h.link ij iy il jw jv).1
-    obtain_dep ⟨g,s,gs,cg,ra,_,ma⟩ := recover i Y A iy ia
-    obtain_dep ⟨_,_,_,_,_,init,mb⟩ := recover j W B jw jb
+    haveₛ⟨g,s,gs,cg,ra,_,ma⟩ := recover i Y A iy ia
+    haveₛ⟨_,_,_,_,_,init,mb⟩ := recover j W B jw jb
     have gf : Fn0_d δ W g := (model.map.functions g (by chaseₛ [model.map.projection])).retarget_l
       (fun i y iy => ((cg i y).mp iy).2.symm ▸ yW)
     have sB := (mb s).mpr ⟨g,by chaseₛ [model.map.projection] ,gf,gs⟩
     exact_pack ⟨g,s,gs,sB,cg,fun x => (ra x).trans ⟨fun ⟨xc,xs⟩ => ⟨init.2 s sB x xc xs,xs⟩,
       fun ⟨xb,xs⟩ => ⟨init.1 x xb,xs⟩⟩⟩
   · intro i A ia
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp (by chaseₛ)
-    obtain_dep ⟨_,_,_,_,_,init,ma⟩ := recover i Y A iy ia
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp (by chaseₛ)
+    haveₛ⟨_,_,_,_,_,init,ma⟩ := recover i Y A iy ia
     have kf := model.map.functions k (by chaseₛ [model.map.projection])
     have kY := kf.retarget_l (fun n y ny => ((read n y).mp ny).2.symm ▸ (info i Y iy).2.1)
     have bA := (ma b).mpr ⟨k,model.map.projection.input_mem_of_pairMember kb,kY,kb⟩
     have spec x : M.mem x B ↔ M.mem x A ∧ Rd_entry_d x b T := (cut x).trans
       ⟨fun ⟨xc,xb⟩ => ⟨init.2 b bA x xc xb,xb⟩,fun ⟨xa,xb⟩ => ⟨init.1 x xa,xb⟩⟩
     have trans x (xb : M.mem x B) y (ya : M.mem y A) (yx : Rd_entry_d y x T) : Rd_entry_d y b T := by
-      obtain_dep ⟨f,fx⟩ := (model.map.range x).mp (init.1 x ((spec x).mp xb).1)
-      obtain_dep ⟨g,gy⟩ := (model.map.range y).mp (init.1 y ya)
+      haveₛ⟨f,fx⟩ := (model.map.range x).mp (init.1 x ((spec x).mp xb).1)
+      haveₛ⟨g,gy⟩ := (model.map.range y).mp (init.1 y ya)
       have fy := (model.relation g f y x gy fx).mp yx
       have fb := (model.relation f k x b fx kb).mp ((spec x).mp xb).2
       exact (model.relation g k y b gy kb).mpr (cl_rp_ord_trans_l Z base rel
@@ -132,9 +133,9 @@ theoremₛ Cl_limit_row_table_d.simultaneous_raw_l {ω Ω z δ a E F N J X U}
       Rp_model_d I δ X U R c G P C T ∧ Cl_raw_row_table_d CM ω δ N C T P G D k b B ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d B T Θ e ∧ M.CardinalLessOrEqual I Θ ω ∧
       WellFounded (fun x y : {x // M.mem x B} => Rd_entry_d x.val y.val T) := by
-  obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,heights,rel,pool,model,kb,read,cut,un,ord,iso,count⟩ :=
-    (fillₛ Cl_limit_row_table_d.initial_l via [])
-  obtain_dep ⟨D,rows⟩ := fillₛ Cl_limit_row_table_d.raw_rows_l via [ultra.base]
+  haveₛ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,heights,rel,pool,model,kb,read,cut,un,ord,iso,count⟩ :=
+    Cl_limit_row_table_d.initial_l via []
+  haveₛ⟨D,rows⟩ := Cl_limit_row_table_d.raw_rows_l via [ultra.base]
   exact_pack ⟨W,R,G,c,P,C,T,k,b,B,Θ,e,D,heights,rel,pool,model,rows,un,ord,iso,count,
     il_relation_external_wf_l Z wf (iso.well_founded_l K)⟩
 

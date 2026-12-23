@@ -16,7 +16,7 @@ variable {M : Structure.{u}}
 theoremₛ countable_ground_bk_l :
     ∃ M : SetTheory.Structure.{1}, Nonempty (Bk_countable M.Domain) ∧
       M.Models ZFC ∧ _root_.WellFounded M.mem := by
-  obtain_dep ⟨M, hZFC, wf, e, he⟩ := SetTheory.countable_ground_l
+  haveₛ⟨M, hZFC, wf, e, he⟩ := SetTheory.countable_ground_l
   exact ⟨M, ⟨Bk_countable.of_surjective e he⟩, hZFC, wf⟩
 
 noncomputable defₛ ext_eval_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
@@ -68,7 +68,7 @@ theoremₛ cofinal_host_sequence_l {M : Structure} (hZF0 : M.Models ZF)
     exact (ext_eval_spec_l ff _ _).1
   · intro i hi
     rcases cf.isLimit.2.2 with ⟨range, hRange, hUnion⟩
-    obtain_dep ⟨value, hvalueRange, hivalue⟩ := (hUnion i).mp hi
+    haveₛ⟨value, hvalueRange, hivalue⟩ := (hUnion i).mp hi
     obtainₛ index from (hRange value).mp hvalueRange
     chaseₛ as hindexω : M.mem index ω
     obtainₛ k from std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply index) hindexω

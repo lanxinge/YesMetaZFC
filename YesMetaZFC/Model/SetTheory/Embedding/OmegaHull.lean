@@ -26,7 +26,7 @@ theoremₛ selem_omega_hull_l (cm : M.IsCardinal I μ) (wm : M.mem ω μ)
       M.CardinalLessOrEqual I H μ ∧ ∀ f, M.IsSetFunctionFromTo I f ω H → M.mem f H := by
   have low := cm.1.transitive ω wm
   have inf : M.IsInfiniteCardinal I ω μ := ⟨cm,ZF.exists_inclusionInjection Z I low⟩
-  obtain_dep ⟨θ,ht⟩ := ZF.exists_hartogsNumber Z I ω
+  haveₛ⟨θ,ht⟩ := ZF.exists_hartogsNumber Z I ω
   have self := ZF.exists_inclusionInjection Z I (show M.MemberSubset ω ω from fun _ h => h)
   have wt := (ht.2 ω (hw.isOrdinal k)).mpr self
   have reg := ZFC.hartogs_regular_l I C hw ⟨ZF.omega_cardinal_l I Z hw,self⟩ ht
@@ -36,12 +36,12 @@ theoremₛ selem_omega_hull_l (cm : M.IsCardinal I μ) (wm : M.mem ω μ)
     · exact cm.1.transitive θ lt
     · exact (ZF.cardinal_not_le_member_l I Z cm wm ((ht.2 μ cm.1).mp gt)).elim
   obtainₛ F,space := ⟪ω ⟶ μ⟫ using I
-  obtain_dep ⟨u,L,S,T,D,K,g⟩ := ssk_exists_l I C hw c model.2.1
-  obtain_dep ⟨r,ri⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw g.codes) self g.labels
+  haveₛ⟨u,L,S,T,D,K,g⟩ := ssk_exists_l I C hw c model.2.1
+  haveₛ⟨r,ri⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw g.codes) self g.labels
   obtainₛ b,inc := ⟪ω ↪ μ⟫ using I via low
-  obtain_dep ⟨H,ah,hx,hm,cl,closed⟩ := ZFC.fc_omega_hull_l I C hw inf space (count F space)
+  haveₛ⟨H,ah,hx,hm,cl,closed⟩ := ZFC.fc_omega_hull_l I C hw inf space (count F space)
     lines ax am g.graph (ZF.exists_compositionInjection Z I ri inc) reg wt sub
-  obtain_dep ⟨d,Q,hs,elem⟩ := selem_of_skolem_l I Z hw model g.codes hx
+  haveₛ⟨d,Q,hs,elem⟩ := selem_of_skolem_l I Z hw model g.codes hx
     (g.point_mem_l I Z hw model cl) (g.closed_l I hx cl)
   balance via []
 
@@ -49,14 +49,14 @@ theoremₛ selem_power_hull_l (inf : M.IsInfiniteCardinal I ω ν) (pow : M.IsPo
     (ap : M.CardinalLessOrEqual I A P) :
     ∃ H d S, Ssub_d I c d X R H S ∧ Selem_d I ω c d ∧ M.MemberSubset A H ∧
       M.CardinalLessOrEqual I H P ∧ ∀ f, M.IsSetFunctionFromTo I f ω H → M.mem f H := by
-  obtain_dep ⟨μ,⟨cm,eq⟩,vm,count⟩ := ZFC.count_bound_l I C hw inf pow
+  haveₛ⟨μ,⟨cm,eq⟩,vm,count⟩ := ZFC.count_bound_l I C hw inf pow
   have wm := ((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim
     (fun e => e.symm ▸ vm) (cm.1.transitive ν vm ω)
-  obtain_dep ⟨_,rev⟩ := eq.symm Z I
-  obtain_dep ⟨_,inc⟩ := ap
-  obtain_dep ⟨H,d,S,hs,elem,ah,⟨_,hm⟩,closed⟩ := selem_omega_hull_l I C hw model lines ax cm wm
+  haveₛ⟨_,rev⟩ := eq.symm Z I
+  haveₛ⟨_,inc⟩ := ap
+  haveₛ⟨H,d,S,hs,elem,ah,⟨_,hm⟩,closed⟩ := selem_omega_hull_l I C hw model lines ax cm wm
     count (ZF.exists_compositionInjection Z I inc rev.1)
-  obtain_dep ⟨_,bij⟩ := eq
+  haveₛ⟨_,bij⟩ := eq
   exact ⟨H,d,S,hs,elem,ah,ZF.exists_compositionInjection Z I hm bij.1,closed⟩
 
 end YesMetaZFC.SetTheory.Internal

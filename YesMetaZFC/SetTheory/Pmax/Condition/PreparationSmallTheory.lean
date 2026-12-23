@@ -65,16 +65,16 @@ theoremₛ co_small_sentence_force_l {ω χ θ H c S C : M.Domain} (hw : M.IsOme
     let E := extension_l N ZN (η.bound 4) (η.bound 5) (η.bound 6) G
     let ZE := preserves_zf_l O ZN g
     let J := kp_pair_l (ZF.modelsKP ZE)
-    obtain_dep ⟨hw,wχ,reg,tr,hC,qC,ha,ct,tH⟩ := (co_small_force_data_sat_l I' CN.1 η u).mp premise
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
+    haveₛ⟨hw,wχ,reg,tr,hC,qC,ha,ct,tH⟩ := (co_small_force_data_sat_l I' CN.1 η u).mp premise
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l O ZN g bg
     have get := ng_value_l O ZN g ha (q 0)
-    obtain_dep ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev (ng_value_l O ZN g ct (q 1))
+    haveₛ⟨reg',layer⟩ := h_generic_l O CN g hw reg wχ hC qC bg e ei ef ev (ng_value_l O ZN g ct (q 1))
     have wE := image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have wχ' := (image_member_l e ei ef).mpr wχ
     let D := ξ.bound 1
     let Y := ξ.bound 0
     have wD := ZF.h_ordinal_l J ZE reg'.isLimitOrdinal layer wχ'
-    obtain_dep ⟨c,R,model⟩ := smdl_membership_l J ZE ⟨e (η.bound 0),wD⟩
+    haveₛ⟨c,R,model⟩ := smdl_membership_l J ZE ⟨e (η.bound 0),wD⟩
     let nD : Nonempty {x : E.Domain // E.mem x D} := ⟨⟨e (η.bound 0),wD⟩⟩
     let ζ : Env (rt_model_l D nD) 0 := ⟨Fin.elim0,fun _ => ⟨e (η.bound 0),wD⟩⟩
     have sat := (smem_formula_l J model nD s.formula ζ).mpr ((Structure.satisfiesSentence_iff _ s).mp
@@ -119,7 +119,7 @@ theoremₛ co_small_sentence_collapse_l {ω χ θ H C N c d S T f Q' R' z'} (hw 
   intro L E D tD s valid
   let V := smdl_structure_l I (R := S) dst.1.2.1
   haveₛ kv := mh_h_kp_l via []
-  obtain_dep ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
+  haveₛ⟨j,elem,graph⟩ := map.project_l I Z hw src.1 dst.1
   have eq {x : L.Domain} {u} (h : Rd_entry_d x.val u f) : (j x).val = u :=
     map.1.1.1.2 _ _ _ (graph x) h
   have b'Q := (map.member_l I Z hw src dst (graph b) (graph Q)).mp

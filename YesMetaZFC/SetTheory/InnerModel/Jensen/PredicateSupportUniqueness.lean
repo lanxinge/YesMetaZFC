@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportSections
 import YesMetaZFC.SetTheory.Collapse.Uniqueness
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一归约向下延拓的唯一性
 
@@ -33,11 +34,11 @@ private theoremₛ ra_r1_gen_range_sub_l (Z : M.Models ZF)
   let K := ZF.models_kpi_l Z
   have low₁ a (ar : M.mem a ρ) := (fn.2.2 a (low a ar)).elim fun b hb =>
     f₁.inject.1.input_mem_of_pairMember (ext₁ a b hb.2)
-  obtain_dep ⟨γ,L,og,hL⟩ := ja_order_rep_l Z oa hC
-  obtain_dep ⟨γ₁,L₁,og₁,hL₁⟩ := ja_order_rep_l Z ob₁ h₁
-  obtain_dep ⟨P,_,fin,pr,hx⟩ := gen.name_l Z hw ob₁ h₁ s₁ og₁ hL₁ lim low₁
+  haveₛ⟨γ,L,og,hL⟩ := ja_order_rep_l Z oa hC
+  haveₛ⟨γ₁,L₁,og₁,hL₁⟩ := ja_order_rep_l Z ob₁ h₁
+  haveₛ⟨P,_,fin,pr,hx⟩ := gen.name_l Z hw ob₁ h₁ s₁ og₁ hL₁ lim low₁
     (by chaseₛ) (f₁.inject.1.input_mem_of_pairMember xx)
-  obtain_dep ⟨z,_,zw⟩ := hw.1.1
+  haveₛ⟨z,_,zw⟩ := hw.1.1
   have pB := rd_finite_mem_l Z hw cl (low z (ra_limit_omega_l Z hw lim z zw)) fin (fun a ha => low a (pr a ha))
   chaseₛ [fn] at P as ⟨P',p'C,pp⟩
   have pp₁ := ext₁ P P' pp
@@ -82,8 +83,8 @@ theoremₛ ra_r1_extension_unique_l (Z)
   let K := ZF.models_kpi_l Z
   have a := f₁.s0_l I
   have b := f₂.s0_l I
-  obtain_dep ⟨D₁,F₁,ran₁,iso₁,read₁⟩ := a.range_collapse_l Z s₁ hc
-  obtain_dep ⟨D₂,F₂,ran₂,iso₂,read₂⟩ := b.range_collapse_l Z s₂ hc
+  haveₛ⟨D₁,F₁,ran₁,iso₁,read₁⟩ := a.range_collapse_l Z s₁ hc
+  haveₛ⟨D₂,F₂,ran₂,iso₂,read₂⟩ := b.range_collapse_l Z s₂ hc
   have same x : (∃ y, Rd_entry_d y x g₁) ↔ ∃ y, Rd_entry_d y x g₂ := by
     constructor
     · rintro ⟨_,hx⟩

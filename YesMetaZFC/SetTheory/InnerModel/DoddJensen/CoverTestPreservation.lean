@@ -36,8 +36,8 @@ theoremₛ grade_l (src : Ra_grade_d k ω R X h.O i G H) (dst : Ra_grade_d k ω 
   · intro e empty _ _ _ _ left right _
     exact (t.los_l Z).flag_l Z h.index h.order ob ly oβ ord (left.zero_l empty) (right.zero_l empty)
   intro j _ ih l jl g u s v left right lm
-  obtain_dep ⟨g',u',a',first⟩ := left.prev_l h.omega jl
-  obtain_dep ⟨s',v',b',second⟩ := right.prev_l h.omega jl
+  haveₛ⟨g',u',a',first⟩ := left.prev_l h.omega jl
+  haveₛ⟨s',v',b',second⟩ := right.prev_l h.omega jl
   have jm : M.mem j h.m := lm j jl.predecessor_mem
   have sub := (h.omega.members_areOrdinals k h.m h.grade.unfold_l.1).transitive j jm
   haveₛ step := ih .. a' b' sub
@@ -48,7 +48,7 @@ theoremₛ grade_l (src : Ra_grade_d k ω R X h.O i G H) (dst : Ra_grade_d k ω 
 
 /-- 再提升一级只需常值图的交换律。 -/
 theoremₛ preserve_l (target : Ra_grade_d k ω R t.U P h.n F D) : Ra_comm_d t.g h.G F := by
-  obtain_dep ⟨S,T,dst,jump⟩ := target.prev_l h.omega h.next
+  haveₛ⟨S,T,dst,jump⟩ := target.prev_l h.omega h.next
   have tr := t.grade_l Z ob ly oβ ord h.grade dst (fun _ e => e)
   have g := h.grade
   have base := h.base_l Z

@@ -26,16 +26,15 @@ theoremₛ cl_transitive_pair_limit_l
     M.mem X Y ∧
       (∀ i C g, Rd_entry_d i C A → Rd_entry_d i g P' → Rd_entry_d C X g) ∧
       ∀ i f g x y, Rd_entry_d i f P → Rd_entry_d i g P' → Rd_entry_d x y f → Rd_entry_d x y g := by
-  obtain_dep ⟨m,D,b,V,r,my,marks,cut,sub,bij,cmp,read⟩ :=
-    (fillₛ il_pair_cones_l via [])
+  haveₛ⟨m,D,b,V,r,my,marks,cut,sub,bij,cmp,read⟩ := il_pair_cones_l via []
   have Dm : D = m := Z.1.eq_of_same_members D m (fun x => (cut x).trans
     ((sy.2 x m).trans ⟨fun h => h.2.2,fun h => ⟨ty m my x h,my,h⟩⟩))
   have trD : M.TransitiveSet D := by
     obtainₛ i from ne
-    obtain_dep ⟨j,A₀,R₀,ij,sm⟩ := small.model_l Z hi
-    obtain_dep ⟨l,B₀,S₀,il,sm'⟩ := large.model_l Z hi
-    obtain_dep ⟨g,ig⟩ := (cone'.domain i).mp hi
-    obtain_dep ⟨ta,tb,sb⟩ := fillₛ rows via []
+    haveₛ⟨j,A₀,R₀,ij,sm⟩ := small.model_l Z hi
+    haveₛ⟨l,B₀,S₀,il,sm'⟩ := large.model_l Z hi
+    haveₛ⟨g,ig⟩ := (cone'.domain i).mp hi
+    haveₛ⟨ta,tb,sb⟩ := rows via []
     haveₛ em := cone'.elementary .. ig il sm'
     have move := smap_delta_l I Z hw tb ty sb sy em (n := 1)
       (Formula.forallMem .newest (Formula.subset .newest (.bound 1)))
@@ -53,7 +52,7 @@ theoremₛ cl_transitive_pair_limit_l
     have target := (sub.relation u v).trans ((and_iff_right ud).trans ((and_iff_right vd).trans
       ((sy.2 u v).trans ((and_iff_right (sub.subset u ud)).trans (and_iff_right (sub.subset v vd))))))
     exact source.symm.trans ((cmp.relation_l I Z hw cone.model sub.target xu yv).trans target)
-  obtain_dep ⟨into,fix⟩ := mem_embedding_fixed_l Z tx bij.1 rel trD (fun x hx =>
+  haveₛ⟨into,fix⟩ := mem_embedding_fixed_l Z tx bij.1 rel trD (fun x hx =>
     (bij.2 x hx).imp fun _ h => h.2)
   have DX : D = X := Z.1.eq_of_same_members D X (fun x => ⟨into x,fun xx => by
     chaseₛ⟩)
@@ -61,14 +60,14 @@ theoremₛ cl_transitive_pair_limit_l
   refine ⟨mX ▸ my,fun i C g ic ig => mX ▸ marks i C g ic ig,?_⟩
   intro i f g x y if₀ ig xy
   have hi := (cone.domain i).mpr ⟨f,if₀⟩
-  obtain_dep ⟨j,A₀,R₀,ij,sm⟩ := small.model_l Z hi
-  obtain_dep ⟨l,B₀,S₀,il,sm'⟩ := large.model_l Z hi
-  obtain_dep ⟨u,iu⟩ := (pair.factor_domain i).mp hi
+  haveₛ⟨j,A₀,R₀,ij,sm⟩ := small.model_l Z hi
+  haveₛ⟨l,B₀,S₀,il,sm'⟩ := large.model_l Z hi
+  haveₛ⟨u,iu⟩ := (pair.factor_domain i).mp hi
   haveₛ mk := names via []
   have xA := (fillₛ cone.elementary via []).1.1.input_mem_of_pairMember xy
   have xx := (idGraph i A₀ u x x mk iu).mpr ⟨xA,rfl⟩
   have embeds := (fillₛ pair.row .. mk iu ij il sm sm').2.1
-  obtain_dep ⟨b,_,xb⟩ := (fillₛ cone'.elementary via []).1.1.2.2 x
+  haveₛ⟨b,_,xb⟩ := (fillₛ cone'.elementary via []).1.1.2.2 x
     (by chaseₛ)
   have yb := (read y b).mpr ⟨i,f,g,u,x,x,if₀,ig,iu,xy,xx,xb⟩
   chaseₛ
@@ -88,14 +87,13 @@ theoremₛ cl_transitive_limit_height_l {ω α T Q G H c X R P}
       (∀ t, M.mem t β ↔ ∃ i k, Rd_entry_d i k H ∧ M.mem t k) ∧
       (∀ i k f, Rd_entry_d i k H → Rd_entry_d i f P → Rd_entry_d k β f) ∧
       ∀ i k f x, Rd_entry_d i k H → Rd_entry_d i f P → M.mem x k → Rd_entry_d x x f := by
-  obtain_dep ⟨m,B,β,e,mX,marked,below,init,bound,ord,iso,read⟩ :=
-    (fillₛ cl_limit_critical_cut_l via [])
+  haveₛ⟨m,B,β,e,mX,marked,below,init,bound,ord,iso,read⟩ := cl_limit_critical_cut_l via []
   have Bm : B = m := Z.1.eq_of_same_members B m (fun t => (below t).trans
     ((and_congr_right fun tX => (sm.2 t m).trans
       ((and_iff_right tX).trans (and_iff_right mX))).trans (and_iff_right_of_imp (tr m mX t))))
   have rel x y u v (xu : Rd_entry_d x u e) (yv : Rd_entry_d y v e) : M.mem x y ↔ M.mem u v := by
-    obtain_dep ⟨xb,ub⟩ := iso.function.bound_l xu
-    obtain_dep ⟨yb,vb⟩ := iso.function.bound_l yv
+    haveₛ⟨xb,ub⟩ := iso.function.bound_l xu
+    haveₛ⟨yb,vb⟩ := iso.function.bound_l yv
     exact ((sm.2 x y).trans ((and_iff_right (init.1 x xb)).trans
       (and_iff_right (init.1 y yb)))).symm.trans (iso.member x xb y yb u ub v vb xu yv)
   have trB : M.TransitiveSet B := by
@@ -103,16 +101,16 @@ theoremₛ cl_transitive_limit_height_l {ω α T Q G H c X R P}
     have xx := init.1 x hx
     have yX := tr x xx y yx
     exact init.2 x hx y yX ((sm.2 y x).mpr ⟨yX,xx,yx⟩)
-  obtain_dep ⟨into,point⟩ := mem_embedding_fixed_l Z trB (iso.bijection_l K).1 rel iso.transitive
+  haveₛ⟨into,point⟩ := mem_embedding_fixed_l Z trB (iso.bijection_l K).1 rel iso.transitive
     (fun x hx => (iso.onto x hx).imp fun _ h => h.2)
   have eq : B = β := Z.1.eq_of_same_members B β fun x => ⟨fun xb => by
     chaseₛ [iso.function] at x as ⟨y,yβ,xy⟩
     exact ((iso.bijection_l K).1.2 x y y xy (point y yβ)) ▸ yβ,into x⟩
   refine ⟨β,ord,bound,fun i k f ik if₀ => (Bm.symm.trans eq) ▸ marked i k f ik if₀,?_⟩
   intro i k f x ik if₀ xk
-  obtain_dep ⟨c',W,S,ic,sm'⟩ := diag.model_l Z ((dom i).mpr ⟨k,ik⟩)
-  obtain_dep ⟨W',S',tr',src'⟩ := src i c' ic
-  obtain_dep ⟨eqW,eqS⟩ := smdl_unique_l I src'.1 sm'
+  haveₛ⟨c',W,S,ic,sm'⟩ := diag.model_l Z ((dom i).mpr ⟨k,ik⟩)
+  haveₛ⟨W',S',tr',src'⟩ := src i c' ic
+  haveₛ⟨eqW,eqS⟩ := smdl_unique_l I src'.1 sm'
   subst W' S'
   have w := (fillₛ height via []).2
   chaseₛ [(cone.elementary i f c' W S if₀ ic src'.1).1, (tr' k w x xk)] at x as ⟨y,_,xy⟩

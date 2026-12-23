@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRankTrace
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRegularity
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RankTableLocal
 import YesMetaZFC.SetTheory.Ord.Code.Parity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度迭代保留临界点下的完整低部
 
@@ -21,10 +22,10 @@ theoremₛ Dj_history_d.low_rank_image_l (Z : M.Models ZF)
     (xy : Rd_entry_d x y f) (ra : M.mem r a) (rank : V_d (kp_pair_l (ZF.modelsKP Z)) r H) :
     M.mem x H ↔ M.mem y H := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨u, ou, level⟩ := (h.stages i a A N c R si).1.level
+  haveₛ⟨u, ou, level⟩ := (h.stages i a A N c R si).1.level
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) level
   have fn := h.arrow_function_l ij si sj
-  obtain_dep ⟨T, tA, E, eA, g, gA, xT, tab⟩ := ja_rank_local_l Z ou level (fn.input_mem_of_pairMember xy)
+  haveₛ⟨T, tA, E, eA, g, gA, xT, tab⟩ := ja_rank_local_l Z ou level (fn.input_mem_of_pairMember xy)
   chaseₛ [tab.2.2.1] at x as ⟨s, se, xs⟩
   chaseₛ [fn] at T as ⟨T', _, tt⟩
   chaseₛ [fn] at E as ⟨E', _, ee⟩
@@ -63,8 +64,8 @@ theoremₛ Dj_history_d.low_rank_l (Z)
     simp only [φ, schema_eval, dj_rank_row_sat_l k]; rfl
   have st := (h.stages i a A N c R si).1
   have en := (h.stages j b B W d S sj).1
-  obtain_dep ⟨_, _, lev₀⟩ := st.level
-  obtain_dep ⟨_, _, lev⟩ := en.level
+  haveₛ⟨_, _, lev₀⟩ := st.level
+  haveₛ⟨_, _, lev⟩ := en.level
   have trA := ja_value_trans_l Kp lev₀
   have trB := ja_value_trans_l Kp lev
   have fn := h.arrow_function_l ij si sj
@@ -72,7 +73,7 @@ theoremₛ Dj_history_d.low_rank_l (Z)
   intro r ih
   apply (sat r).mpr
   intro ra H rank x hx
-  obtain_dep ⟨t, E, tr, rank₀, sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
+  haveₛ⟨t, E, tr, rank₀, sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
   have ta := ra.elim (fun lt => st.ordinal.transitive r lt t tr) (fun eq => eq ▸ tr)
   have prev := (sat t).mp (ih t tr) (.inl ta) E rank₀
   have back (xB : M.mem x B) : M.mem x A := by
@@ -81,9 +82,9 @@ theoremₛ Dj_history_d.low_rank_l (Z)
     have info := prev z (sub z hz)
     balance [info.2, info.1.mpr, trB]
   have fix (xA : M.mem x A) : Rd_entry_d x x f := by
-    obtain_dep ⟨s, os, suc⟩ := KP.ordinal_successor_l k (st.ordinal.mem ta)
+    haveₛ⟨s, os, suc⟩ := KP.ordinal_successor_l k (st.ordinal.mem ta)
     have sa := oc_succ_in_lim_l k st.limit_l ta suc
-    obtain_dep ⟨F, rank₁⟩ := ZF.v_exists_l I Z os
+    haveₛ⟨F, rank₁⟩ := ZF.v_exists_l I Z os
     haveₛ small := ZF.v_successor_l via [rank₁]
     chaseₛ [fn] at x as ⟨y, _, xy⟩
     have ysub := (small y).mp ((h.low_rank_image_l Z ij si sj xy sa rank₁).mp ((small x).mpr sub))

@@ -30,15 +30,15 @@ theoremₛ Dj_reduced_m.generates_l (iw : M.mem i ω) (iz : Rd_entry_d i z r.c)
   haveₛ full := r.full_l via []
   have it := (r.column.bound_l iz).1
   have sub := t.ordinal.transitive i it
-  obtain_dep ⟨q,qr,eq⟩ := r.onto.2 h.q r.span.1.2.1
+  haveₛ⟨q,qr,eq⟩ := r.onto.2 h.q r.span.1.2.1
   let c := r.c
   obtainₛ f,res := ⟪c ↾ i⟫ using I
   have fn := res.isSetFunctionFromTo (fn0_function_l k r.column) sub
   have fw := rd_finite_seq_mem_l Z t.omega base.closed t.index iw
     (fn.mono_target_l I (fun x xb => show M.mem x W from full ▸ r.tall x xb))
-  obtain_dep ⟨p,pw,tag⟩ := base.closed.pair_l k (full ▸ qr : M.mem q W) fw
-  obtain_dep ⟨u,iu,zu⟩ := r.original_l Z iz
-  obtain_dep ⟨D,early⟩ := h.span_l Z i
+  haveₛ⟨p,pw,tag⟩ := base.closed.pair_l k (full ▸ qr : M.mem q W) fw
+  haveₛ⟨u,iu,zu⟩ := r.original_l Z iz
+  haveₛ⟨D,early⟩ := h.span_l Z i
   refine ⟨p,pw,?_⟩
   intro C sc pc cl
   obtain ⟨qc,fc⟩ := cl.unpair_l Z t h.degree pc tag
@@ -51,17 +51,17 @@ theoremₛ Dj_reduced_m.generates_l (iw : M.mem i ω) (iz : Rd_entry_d i z r.c)
   have seeds : Ra_mseeds_d h.s h.q h.r.N i A := by
     refine ⟨fun x xs => (im x).mpr ⟨x,sc _ xs,r.fixed x xs⟩,(im _).mpr ⟨q,qc,eq⟩,?_⟩
     intro j ji y jy
-    obtain_dep ⟨x,_,jx⟩ := fn.2.2 j ji
+    haveₛ⟨x,_,jx⟩ := fn.2.2 j ji
     have jc := wc _ (t.omega.transitive k i iw j ji)
     have xc := sw.apply_l Z t.omega t.old t.layer t.model t.rank t.order fc jc fn.1 jx
     exact (im _).mpr ⟨x,xc,r.point ((res.2 j x).mp jx).2 jy⟩
   have da := early.2.2 _ seeds (fillₛ r.image_l via [])
   intro x xe
   have xr := r.tall _ (r.ordinal.transitive _ (r.column.bound_l iz).2 _ (ez x xe))
-  obtain_dep ⟨y,ya,xy⟩ := r.onto.1.1.2.2 x xr
+  haveₛ⟨y,ya,xy⟩ := r.onto.1.1.2.2 x xr
   have yu := (r.mem_l Z xy zu).mp (ez x xe)
   have yd := (h.remove_l Z early iu t.ordinal (fun _ v => v) it r.span yu).mp ya
-  obtain_dep ⟨v,vc,vy⟩ := (im y).mp (da y yd)
+  haveₛ⟨v,vc,vy⟩ := (im y).mp (da y yd)
   balance [r.onto.1.2]
 
 end YesMetaZFC.SetTheory.InnerModel

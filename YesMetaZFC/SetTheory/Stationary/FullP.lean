@@ -38,11 +38,11 @@ private theoremₛ fe_ground_collapse_map_l {T} (limit : M.IsLimitOrdinal m)
     (hT : M.mem T V) (transT : M.TransitiveSet T) : ∃ J, Fn0_d (e T) U J ∧
       ∀ a, M.mem a T → ∀ x, Rd_entry_d (e a) x J ↔
         ∃ p, Ft_image_d Z order generic a p ∧ Fe_collapse_d Z order generic e V q f p x := by
-  obtain_dep ⟨H,fn,read⟩ := fillₛ fe_ground_image_map_l via []
-  obtain_dep ⟨J,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fn iso.function
+  haveₛ⟨H,fn,read⟩ := fe_ground_image_map_l via []
+  haveₛ⟨J,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fn iso.function
   refine ⟨J,comp.1,fun a ha x => ?_⟩
   chaseₛ [fn] at (e a) as ⟨D,hD,aD⟩
-  obtain_dep ⟨p,ap,pD⟩ := read a ha D aD
+  haveₛ⟨p,ap,pD⟩ := read a ha D aD
   constructor
   · exact fun ax => ⟨p,ap,D,pD,(comp.value_l fn iso.function aD).mp ax⟩
   · rintro ⟨r,ar,rx⟩
@@ -61,15 +61,15 @@ private theoremₛ fe_collapse_identity_l {X K : E.Domain} {S : M.Domain} (trans
     ∀ a p x, M.mem a S → F a p → Fe_collapse_d Z order generic e V q f p x → x = e a := by
   have equation a x (ax : Rd_entry_d a x K) y : E.mem y x ↔ ∃ b, E.mem b a ∧ Rd_entry_d b y K := by
     obtain ⟨z,hz,rfl⟩ := (full S a).mp (fn.bound_l ax).1
-    obtain_dep ⟨p,zp,px⟩ := (read z hz x).mp ax
+    haveₛ⟨p,zp,px⟩ := (read z hz x).mp ax
     constructor
     · intro yx
-      obtain_dep ⟨r,rp,ry⟩ := (fillₛ px.predecessors_l via [y]).mp yx
-      obtain_dep ⟨w,wz,wr⟩ := (pred z hz p zp r).mp rp
+      haveₛ⟨r,rp,ry⟩ := (fillₛ px.predecessors_l via [y]).mp yx
+      haveₛ⟨w,wz,wr⟩ := (pred z hz p zp r).mp rp
       exact ⟨e w,(full z _).mpr ⟨w,wz,rfl⟩,(read w (transS z hz w wz) y).mpr ⟨r,wr,ry⟩⟩
     · rintro ⟨b,bz,by'⟩
       obtain ⟨w,wz,rfl⟩ := (full z b).mp bz
-      obtain_dep ⟨r,wr,ry⟩ := (read w (transS z hz w wz) y).mp by'
+      haveₛ⟨r,wr,ry⟩ := (read w (transS z hz w wz) y).mp by'
       balance [Iff.mp, ry.member_l, ((pred z hz p zp r).mpr ⟨w,wz,wr⟩)]
   have transE : E.TransitiveSet (e S) := by
     intro a ha b hb
@@ -86,7 +86,7 @@ theoremₛ fe_ground_fixed_l .. (limit hT transT) {W} (hW)
       (N).mem r p ↔ ∃ b, M.mem b a ∧ Ft_image_d Z order generic b r) :
     ∀ a p x, M.mem a T → Ft_image_d Z order generic a p →
       Fe_collapse_d Z order generic e V q f p x → x = e a := by
-  obtain_dep ⟨J,fn,read⟩ := fillₛ fe_ground_collapse_map_l via []
+  haveₛ⟨J,fn,read⟩ := fe_ground_collapse_map_l via []
   balance [fe_collapse_identity_l]
 
 /-- 传递地面小集上的实际复合图满足完整成员递归，因而逐点恒等。 -/
@@ -100,25 +100,25 @@ theoremₛ fe_ground_copy_identity_l .. (hT transT) {W} (hW)
   obtainₛ k from ft_image_total_l Z order generic m
   have transW := (fillₛ ft_inacc_rank_model_l via []).2.1
   have pred := (fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]).2.2
-  obtain_dep ⟨S',_,sS⟩ := fillₛ fe_collapse_forward_l via [quot, hsW]
-  obtain_dep ⟨B',hB',bB⟩ := fillₛ fe_collapse_forward_l via [quot, hBW]
-  obtain_dep ⟨F',_,fF⟩ := fillₛ fe_collapse_forward_l via [quot, hFW]
+  haveₛ⟨S',_,sS⟩ := fe_collapse_forward_l via [quot, hsW]
+  haveₛ⟨B',hB',bB⟩ := fe_collapse_forward_l via [quot, hBW]
+  haveₛ⟨F',_,fF⟩ := fe_collapse_forward_l via [quot, hFW]
   have fnF := (Fe_collapse_d.function_l hZFC hω above regular strong rank carrier order generic
     quot iso hW transW hE.1 sS bB fF).mp mc.function
-  obtain_dep ⟨J,fn,readJ⟩ := fillₛ fe_ground_collapse_map_l via []
+  haveₛ⟨J,fn,readJ⟩ := fe_ground_collapse_map_l via []
   have fnJ : Fn0_d (e T) S' J := fn.retarget_l (fun {a} {y} ay => by
     obtain ⟨x,hx,rfl⟩ := (full T a).mp (fn.bound_l ay).1
-    obtain_dep ⟨p,image,py⟩ := (readJ x hx y).mp ay
+    haveₛ⟨p,image,py⟩ := (readJ x hx y).mp ay
     exact (fillₛ py.member_l via [sS]).mp
       ((fillₛ ft_seed_exact_l via [p]).mpr ⟨x,hx,image⟩))
-  obtain_dep ⟨K,compK⟩ := cp0_exists_l (ZF.modelsKP hE) fnJ fnF
+  haveₛ⟨K,compK⟩ := cp0_exists_l (ZF.modelsKP hE) fnJ fnF
   have readK x (hx : M.mem x T) y : Rd_entry_d (e x) y K ↔
       ∃ p, Ft_copy_d hZFC order generic F x p ∧ Fe_collapse_d Z order generic e V q f p y := by
     chaseₛ [fnJ, ((image_member_l e inj full).mpr hx)] at (e x) as ⟨a,_,xa⟩
-    obtain_dep ⟨r,image,ra⟩ := (readJ x hx a).mp xa
+    haveₛ⟨r,image,ra⟩ := (readJ x hx a).mp xa
     constructor
     · intro xy
-      obtain_dep ⟨p,_,py⟩ := fillₛ fe_collapse_backward_l via [hW, iso.transitive B' hB' y (compK.1.bound_l xy).2]
+      haveₛ⟨p,_,py⟩ := fe_collapse_backward_l via [hW, iso.transitive B' hB' y (compK.1.bound_l xy).2]
       have rp := (Fe_collapse_d.entry_l hZFC hω above regular strong rank carrier order generic
         quot iso hW transW hE.1 ra py fF).mpr ((compK.value_l fnJ fnF xa).mp xy)
       balance via []
@@ -131,21 +131,20 @@ theoremₛ fe_ground_copy_identity_l .. (hT transT) {W} (hW)
 
 /-- 真实种子坍塌图的全部像在最终坍塌中逐点成为地面对象。 -/
 theoremₛ fe_ground_transitive_cover_l .. (hT transT) : E.MemberSubset (e T) U := by
-  obtain_dep ⟨k,W,hk,hW,_,transW,_,_⟩ := fillₛ ft_rank_model_exists_l via []
-  obtain_dep ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ :=
-    (fillₛ ft_ground_transitive_collapse_l via [])
+  haveₛ⟨k,W,hk,hW,_,transW,_,_⟩ := ft_rank_model_exists_l via []
+  haveₛ⟨s,B,F,seed,hsW,hBW,hFW,transB,mc⟩ := ft_ground_transitive_collapse_l via []
   intro x hx
   obtain ⟨a,ha,rfl⟩ := (full T x).mp hx
-  obtain_dep ⟨p,hp,copy⟩ := (fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]).1 a ha
-  obtain_dep ⟨y,hy,value⟩ := fillₛ fe_collapse_forward_l via [transW B hBW p hp]
+  haveₛ⟨p,hp,copy⟩ := (fillₛ ft_seed_iso_copy_l via [Ft_carrier_d.refines_l _ carrier]).1 a ha
+  haveₛ⟨y,hy,value⟩ := fe_collapse_forward_l via [transW B hBW p hp]
   exact (fillₛ fe_ground_copy_identity_l via []) ▸ hy
 
 /-- 每个地面 V_m 元素的真实 check 像属于同一个已经构造的 P。 -/
 theoremₛ fe_ground_cover_l {x} (hx : M.mem x V) : E.mem (e x) U := by
   have limit := regular.isLimitOrdinal
-  obtain_dep ⟨α,B,hα,rankB,sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
-  obtain_dep ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
-  obtain_dep ⟨T,rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
+  haveₛ⟨α,B,hα,rankB,sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
+  haveₛ⟨β,hβ,hαβ⟩ := limit.2.2 α hα
+  haveₛ⟨T,rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
   have hxT := (ZF.v_unfold_l I Z rankT x).mpr ⟨α,B,hαβ,rankB,sub⟩
   exact fe_ground_transitive_cover_l hZFC hω rank carrier order generic above regular strong hE e inj full quot iso
     (ZF.v_mem_l I Z rankT rank hβ) (v_transitive_l I rankT) (e x) ((image_member_l e inj full).mpr hxT)
@@ -187,8 +186,8 @@ theoremₛ fe_extension_p_l (measurable : Measurable_d I m) :
           ∃ A q C L f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f := by
   have O := ft_order_l Z carrier order
   haveₛ fj := measurable_fully_jonsson_l via []
-  obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
-    (fillₛ fe_extension_model_l via [fj.2.1, fj.2.2.1, fj.2.2.2.1, (fillₛ ft_jonsson_measurable_l via [])])
+  haveₛ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
+    fe_extension_model_l via [fj.2.1, fj.2.2.1, fj.2.2.2.1, (fillₛ ft_jonsson_measurable_l via [])]
   haveₛ hE := preserves_zf_l via [Z]
   refine_pack ⟨e,inj,full,ground,U,iso.transitive,?_,
     by balance [fe_p_height_l] ,

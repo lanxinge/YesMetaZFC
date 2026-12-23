@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 最大集合的实际内部指令
 
@@ -29,21 +30,21 @@ set_predicate Sr_top_code_d / sr_top_code_m (b G w) in M using I :=
 
 theoremₛ Sr_top_code_d.extend_l {ω m G l H z b w}
     (h : Sr_top_code_d I b G w) (e : Sbuild_d I ω m G l H z) : Sr_top_code_d I b H w := by
-  obtain_dep ⟨i, j, a, d, f, t, u, v, hi, hj, ha, hd, hf, ht, hu, hv, hw⟩ := h
+  haveₛ⟨i, j, a, d, f, t, u, v, hi, hj, ha, hd, hf, ht, hu, hv, hw⟩ := h
   exact_pack ⟨i, j, a, d, f, t, u, v, hi, hj, ha.extend_l I e, hd.extend_l I e, hf.extend_l I e,
     ht.extend_l I e, hu.extend_l I e, hv.extend_l I e, hw.extend_l I e⟩
 
 theoremₛ sr_top_build_l (hZF : M.Models ZF) {ω b m G} (hω : M.IsOmega ω)
     (hb : M.mem b ω) (hG : Sfm_d I ω m G) : ∃ l H w, Sbuild_d I ω m G l H w ∧ Sr_top_code_d I b H w := by
-  obtain_dep ⟨i, hi, hiω⟩ := hω.1.2 b hb
-  obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hiω
-  obtain_dep ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hjω hiω
-  obtain_dep ⟨m₂, G₂, h₂, a₂⟩ := sr_rel_add_l I hZF hω h₁.program hjω hb
-  obtain_dep ⟨m₃, G₃, h₃, a₃⟩ := sr_nor_add_l I hZF hω h₂.program (h₂.span m h₁.root) (h₂.span m h₁.root)
-  obtain_dep ⟨m₄, G₄, h₄, a₄⟩ := sr_nor_add_l I hZF hω h₃.program h₃.root (h₃.span m₁ h₂.root)
-  obtain_dep ⟨m₅, G₅, h₅, a₅⟩ := sr_ex_add_l I hZF hω h₄.program hjω h₄.root
-  obtain_dep ⟨m₆, G₆, h₆, a₆⟩ := sr_ex_add_l I hZF hω h₅.program hiω h₅.root
-  obtain_dep ⟨l, H, h₇, a₇⟩ := sr_nor_add_l I hZF hω h₆.program h₆.root h₆.root
+  haveₛ⟨i, hi, hiω⟩ := hω.1.2 b hb
+  haveₛ⟨j, hj, hjω⟩ := hω.1.2 i hiω
+  haveₛ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hjω hiω
+  haveₛ⟨m₂, G₂, h₂, a₂⟩ := sr_rel_add_l I hZF hω h₁.program hjω hb
+  haveₛ⟨m₃, G₃, h₃, a₃⟩ := sr_nor_add_l I hZF hω h₂.program (h₂.span m h₁.root) (h₂.span m h₁.root)
+  haveₛ⟨m₄, G₄, h₄, a₄⟩ := sr_nor_add_l I hZF hω h₃.program h₃.root (h₃.span m₁ h₂.root)
+  haveₛ⟨m₅, G₅, h₅, a₅⟩ := sr_ex_add_l I hZF hω h₄.program hjω h₄.root
+  haveₛ⟨m₆, G₆, h₆, a₆⟩ := sr_ex_add_l I hZF hω h₅.program hiω h₅.root
+  haveₛ⟨l, H, h₇, a₇⟩ := sr_nor_add_l I hZF hω h₆.program h₆.root h₆.root
   have e₆ := h₆.comp I h₇
   have e₅ := h₅.comp I e₆
   have e₄ := h₄.comp I e₅
@@ -69,13 +70,13 @@ theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
     (hω : M.IsOmega ω) (hG : Sfm_d I ω m G) (h : Sr_top_code_d I b G w)
     (hm : Smem_d I c Y S) (hY : M.TransitiveSet Y) (hD : M.IsFunctionSpace I D ω Y)
     (hg : M.mem g D) (hx : M.PairMember I b X g) : Ssat_d I Y S D G m w g ↔ Sr_top_d Y X := by
-  obtain_dep ⟨i, j, a, d, e, t, u, v, hi, hj, ⟨ca, hca, opa⟩, hd, he, ht, hu, hv, hw⟩ := h
-  obtain_dep ⟨cd, hcd, opd⟩ := hd
-  obtain_dep ⟨ce, hce, ope⟩ := he
-  obtain_dep ⟨ct, hct, opt⟩ := ht
-  obtain_dep ⟨cu, hcu, opu⟩ := hu
-  obtain_dep ⟨cv, hcv, opv⟩ := hv
-  obtain_dep ⟨cw, hcw, opw⟩ := hw
+  haveₛ⟨i, j, a, d, e, t, u, v, hi, hj, ⟨ca, hca, opa⟩, hd, he, ht, hu, hv, hw⟩ := h
+  haveₛ⟨cd, hcd, opd⟩ := hd
+  haveₛ⟨ce, hce, ope⟩ := he
+  haveₛ⟨ct, hct, opt⟩ := ht
+  haveₛ⟨cu, hcu, opu⟩ := hu
+  haveₛ⟨cv, hcv, opv⟩ := hv
+  haveₛ⟨cw, hcw, opw⟩ := hw
   obtainₛ V from seval_exists_l I hZF Y S D G hG.2.1.1
   have refs := (hG.2.2 a ca hca).refs_l I (ZF.modelsKP hZF) opa
   have hjOrd := hω.members_areOrdinals (ZF.modelsKP hZF) j refs.1
@@ -105,8 +106,8 @@ theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
       have hg' := (hD g').mpr (ui.function_l I fn refs.2 hA)
       balance via [(ssat_exists_l I hZF hG hV hcu opu hg').mp truth]
     · rintro ⟨A, B, hA, hB, hBA, hBX⟩
-      obtain_dep ⟨g', ui, fg⟩ := senv_update_exists_l I hZF fn refs.2 hA
-      obtain_dep ⟨g'', uj, _⟩ := senv_update_exists_l I hZF fg refs.1 hB
+      haveₛ⟨g', ui, fg⟩ := senv_update_exists_l I hZF fn refs.2 hA
+      haveₛ⟨g'', uj, _⟩ := senv_update_exists_l I hZF fg refs.1 hB
       exact ⟨A, g', hA, ui, (ssat_exists_l I hZF hG hV hcu opu ((hD g').mpr fg)).mpr
         ⟨B, g'', hB, uj, (fillₛ body via []).mpr ⟨hBA, hBX⟩⟩⟩
   rw [ssat_nor_l I hZF hG hV hcw opw hg, or_self, bad]

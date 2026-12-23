@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaQuery
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptability
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstReduct
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一投影的层内基数性
 
@@ -72,17 +73,17 @@ theoremₛ Ra_pr1_d.image_separation_l (Z) {ω A B α c C R ρ κ f X D}
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l K hC
-  obtain_dep ⟨a,n,F,r,b,s,u,i,ha,bw,fn,uC,iw,spec⟩ := defD
+  haveₛ⟨a,n,F,r,b,s,u,i,ha,bw,fn,uC,iw,spec⟩ := defD
   haveₛ aC := ja_sformula_mem_l via [ha.1]
   have sC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 uC bw fn
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have iC := ja_natural_mem_l Z hC uC ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ iw))
   let p : {y // M.mem y C} := ⟨u, uC⟩
   let ρ₀ : Env (smdl_structure_l I (R := R) hs.1.2.1) 5 := ⟨fun j =>
     [p, ⟨a, aC⟩, ⟨i, iC⟩, ⟨s, sC⟩, ⟨f, fC⟩].get j, fun _ => p⟩
-  obtain_dep ⟨a', n', F', r', i', b', s', ha', iw', bw', fn', read⟩ :=
+  haveₛ⟨a', n', F', r', i', b', s', ha', iw', bw', fn', read⟩ :=
     pr_s1_query_l Z hw hs tr (fun _ h => h) uC pr_swi_sigma1_l pr_swi_closed_l ρ₀ (fun j => (ρ₀.bound j).property)
-  obtain_dep ⟨E, eC, es⟩ := hρ.separation_l Z lt ha' bw' fn' uC iw'
+  haveₛ⟨E, eC, es⟩ := hρ.separation_l Z lt ha' bw' fn' uC iw'
   have image y : M.mem y E ↔ M.mem y κ ∧ ∃ x, M.mem x D ∧ Rd_entry_d x y f := by
     refine (es y).trans (and_congr_right fun hy => ?_)
     let z : {y // M.mem y C} := ⟨y, low y hy⟩
@@ -102,7 +103,7 @@ theoremₛ Ra_pr1_d.image_separation_l (Z) {ω A B α c C R ρ κ f X D}
 theoremₛ ja_preimage_mem_l (Z) {A α C f E D} (oa hC fC) (eC : M.mem E C)
     (dec : ∀ x, M.mem x D ↔ ∃ y, M.mem y E ∧ Rd_entry_d x y f) : M.mem D C := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨T, tC, tt, ft⟩ := ja_transitive_enclosure_l Z hC fC
+  haveₛ⟨T, tC, tt, ft⟩ := ja_transitive_enclosure_l Z hC fC
   let ψ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
@@ -110,7 +111,7 @@ theoremₛ ja_preimage_mem_l (Z) {A α C f E D} (oa hC fC) (eC : M.mem E C)
   have cut x : ψ.toUnarySchema.denote η x ↔ ∃ y, M.mem y E ∧ Rd_entry_d x y f := by
     simp only [ψ, schema_read, Formula.satisfies_existsMem_iff, rd_entry0_sat_l k.1]
     rfl
-  obtain_dep ⟨U, hU, us⟩ := ja_separation_l Z oa hC tC ψ η (by rowₛ)
+  haveₛ⟨U, hU, us⟩ := ja_separation_l Z oa hC tC ψ η (by rowₛ)
   have eq : U = D := by
     apply Z.1.eq_of_same_members
     intro x
@@ -126,8 +127,8 @@ theoremₛ Ra_pr1_d.no_small_injection_l (Z) ..
   intro hf
   have tr := ja_value_trans_l K hC
   have sub : M.MemberSubset ρ C := fun x hx => (hf.1.2.2 x hx).elim fun y q => (rd_entry_transitive_l tr fC q.2).1
-  obtain_dep ⟨D,no,defD⟩ := hρ.2.1
-  obtain_dep ⟨E,eC,_,dec⟩ := hρ.image_separation_l Z hw oa hC hs amen lt
+  haveₛ⟨D,no,defD⟩ := hρ.2.1
+  haveₛ⟨E,eC,_,dec⟩ := hρ.image_separation_l Z hw oa hC hs amen lt
     (fun y hy => sub y (hρ.1.transitive κ lt y hy)) fC hf defD
   balance [no, ja_preimage_mem_l]
 
@@ -143,7 +144,7 @@ theoremₛ Ra_r1_d.small_subset_mem_l (Z) {ω A α c C R ρ p β B Q d S ξ D}
   rcases KP.ordinal_trichotomy_l k h.index.1 oa with e | ba | ab
   · have eq := ja_value_unique_l K (e ▸ h.level) hC
     exact eq.symm ▸ dC
-  · obtain_dep ⟨δ, dc, ord⟩ := ja_ordinal_part_l Z oa hC (ja_value_mem_l K ba h.level hC)
+  · haveₛ⟨δ, dc, ord⟩ := ja_ordinal_part_l Z oa hC (ja_value_mem_l K ba h.level hC)
     have eq := Z.1.eq_of_same_members δ ρ (fun x => (ord x).trans (h.height x).symm)
     exact ra_acceptable_initial_subset_l Z oa hC acc ba h.level (hρ.1.mem lt) ((h.height ξ).mp lt).1
       (eq ▸ dc) (fun x hx => ((h.height x).mp hx).1)
@@ -171,21 +172,21 @@ theoremₛ Ra_r1_d.section_trace_l (Z)
   have jB := low j (ja_pr1_omega_l Z hw oa hC hρ j (oc_pair_natural_l _ Z hw (sc_num_natural_l _ Z hw num) iw idx))
   haveₛ sB := rd_finite_seq_mem_l via [ξB, fn.mono_target_l _ low]
   have tB := cl .opair j s j jB sB jB t (rd_opair_value_l Z.1 kt)
-  obtain_dep ⟨T',t'B,pair⟩ := cl.exists_l k .pair tB tB tB
+  haveₛ⟨T',t'B,pair⟩ := cl.exists_l k .pair tB tB tB
   have eq := Z.1.eq_of_same_members T' T (fun y => (pair y).trans (or_self_iff.trans (sg y).symm))
   have tB : M.mem T B := eq ▸ t'B
-  obtain_dep ⟨D,dC,read⟩ := hρ.separation_l Z lt ha mw (fn.mono_target_l _ (fun y hy => h.initial y (low y hy))) pC iw
+  haveₛ⟨D,dC,read⟩ := hρ.separation_l Z lt ha mw (fn.mono_target_l _ (fun y hy => h.initial y (low y hy))) pC iw
   have dB := h.small_subset_mem_l Z hw oa hC hs hρ acc lt dC (fun x hx => ((read x).mp hx).1)
-  obtain_dep ⟨V,vB,prod⟩ := cl.exists_l k .prod dB tB dB
+  haveₛ⟨V,vB,prod⟩ := cl.exists_l k .prod dB tB dB
   have query x := h.code.section_l Z hw kt mw fn iw idx num ha (x := x)
   refine ⟨V,vB,ra_cut_iff_l.mpr fun q => (prod q).trans ⟨?_,?_⟩⟩
   · rintro ⟨x,y,xd,yt,tag⟩
     have ⟨xξ,truth⟩ := (read x).mp xd
-    obtain_dep ⟨q',tag',yes⟩ := (query x).mpr ⟨hρ.1.transitive ξ lt x xξ,truth⟩
+    haveₛ⟨q',tag',yes⟩ := (query x).mpr ⟨hρ.1.transitive ξ lt x xξ,truth⟩
     have eq := kpair_unique_l M Z.1 tag' ((sg y).mp yt ▸ tag)
     exact ⟨(box q).mpr ⟨x,y,xξ,yt,tag⟩,eq ▸ yes⟩
   · rintro ⟨qw,yes⟩
-    obtain_dep ⟨x,y,xξ,yt,tag⟩ := (box q).mp qw
+    haveₛ⟨x,y,xξ,yt,tag⟩ := (box q).mp qw
     have truth := ((query x).mp ⟨q,(sg y).mp yt ▸ tag,yes⟩).2
     exact ⟨x,y,(read x).mpr ⟨xξ,truth⟩,yt,tag⟩
 
@@ -200,15 +201,15 @@ theoremₛ Ra_r1_d.column_amen_l (Z) {ω A α c C R ρ p β B Q d S}
   let k := ZF.modelsKP Z
   have sg y : M.mem y U ↔ y = t := (pair y).trans or_self_iff
   by_cases ne : ∃ q, M.mem q V
-  · obtain_dep ⟨q,qV⟩ := ne
+  · haveₛ⟨q,qV⟩ := ne
     have ⟨qW,qQ⟩ := (ra_cut_iff_l.mp cut q).mp qV
-    obtain_dep ⟨x,y,hx,hy,tag⟩ := (prod q).mp qW
-    obtain_dep ⟨x',t',j,s,tag',key,xr,⟨m,mw,fn⟩,z,i,a,n,F,r,iw,idx,num,ha,truth⟩ := (h.code q).mp qQ
+    haveₛ⟨x,y,hx,hy,tag⟩ := (prod q).mp qW
+    haveₛ⟨x',t',j,s,tag',key,xr,⟨m,mw,fn⟩,z,i,a,n,F,r,iw,idx,num,ha,truth⟩ := (h.code q).mp qQ
     have eq := (kpair_injective_l M tag' ((sg y).mp hy ▸ tag)).2
-    obtain_dep ⟨D,dB,hd⟩ := h.section_trace_l Z hw oa hC hs hρ acc pC lt mw fn iw idx num ha (eq ▸ key) sg prod
+    haveₛ⟨D,dB,hd⟩ := h.section_trace_l Z hw oa hC hs hρ acc pC lt mw fn iw idx num ha (eq ▸ key) sg prod
     exact (ra_cut_unique_l Z.1 hd cut) ▸ dB
   · have ξB := ((h.height ξ).mp lt).1
-    obtain_dep ⟨E,eB,he⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) h.index.1 h.level).1.exists_l k .diff ξB ξB ξB
+    haveₛ⟨E,eB,he⟩ := (ja_value_closed_l (ZF.models_kpi_l Z) h.index.1 h.level).1.exists_l k .diff ξB ξB ξB
     have eq := Z.1.eq_of_same_members E V fun x => iff_of_false
       (fun ex => ((he x).mp ex).2 ((he x).mp ex).1) (fun vx => ne ⟨x,vx⟩)
     exact eq ▸ eB

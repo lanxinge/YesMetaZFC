@@ -38,8 +38,8 @@ theoremₛ td_node_program_l {ω e l b} (hw : M.IsOmega ω)
   letₛ E := ⟪x ∈ l | x ≠ e ∧ Descriptive.Gm_even_d(ω, x)⟫ using I
   have odd x := hO x
   have even x := hE x
-  obtain_dep ⟨a,m,G,u,form,read⟩ := td_node_build_l hZF (A := O) (B := E) hw hl hb he lb σ hs
-  obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hw form
+  haveₛ⟨a,m,G,u,form,read⟩ := td_node_build_l hZF (A := O) (B := E) hw hl hb he lb σ hs
+  haveₛ⟨z,code⟩ := sc_num_exists_l I hZF hw form
   refine ⟨z,sc_num_natural_l I hZF hw code,fun c X R f S s k model trans fn root real len => ?_⟩
   have groups g h : (Td_group_d I O l f g ∧ Td_group_d I E l f h) ↔ Td_groups_d I ω e l f g h := by
     have part (A y : M.Domain) (P : M.Domain → Prop)
@@ -67,17 +67,17 @@ theoremₛ Td_node_program_d.query_l {ω e l i j z n U D p s k}
     (program : Td_node_program_d I ω e l i j z)
     (pool : Tt_pool_d I ω n U D) (hp : M.mem p D)
     (code : Td_node_code_d n i j z p s k) : Td_node_query_d I ω e n l U D s k p := by
-  obtain_dep ⟨C,a,b,pair,sa,kb,original,si,kj⟩ := code
-  obtain_dep ⟨N,F,names,seq,prod⟩ := pool
-  obtain_dep ⟨z',hz,C',hC,cp⟩ := (prod p).mp hp
-  obtain_dep ⟨ez,eC⟩ := kpair_injective_l M cp pair
+  haveₛ⟨C,a,b,pair,sa,kb,original,si,kj⟩ := code
+  haveₛ⟨N,F,names,seq,prod⟩ := pool
+  haveₛ⟨z',hz,C',hC,cp⟩ := (prod p).mp hp
+  haveₛ⟨ez,eC⟩ := kpair_injective_l M cp pair
   subst z' C'
-  obtain_dep ⟨t,ht,column⟩ := (seq C).mp hC
+  haveₛ⟨t,ht,column⟩ := (seq C).mp hC
   refine ⟨hp,fun c X R r δ T S model trans type root => ?_⟩
   have ord := hw.members_areOrdinals (ZF.modelsKP hZF) n type.finite
-  obtain_dep ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF ord type.tuple type.point type.constants names
+  haveₛ⟨r₁,assign,fr₁⟩ := tn_assign_exists_l hZF ord type.tuple type.point type.constants names
     (fn0_of_function_l (ZF.modelsKP hZF) column)
-  obtain_dep ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
+  haveₛ⟨f,fill,ff⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fr₁) type.point
   have value x y v (xy : Rd_entry_d x y C) (yv : Tn_value_d n r δ y v) : Rd_entry_d x v f :=
     (fill.2 x v).mpr ⟨hw.transitive (ZF.modelsKP hZF) t ht x (by chaseₛ),
       Or.inl ⟨by chaseₛ,(assign.2 x v).mpr ⟨y,xy,yv⟩⟩⟩
@@ -104,16 +104,16 @@ theoremₛ td_node_query_program_l {ω e n l U D s k} (hw)
     (hn : M.mem n ω) (hl : M.mem l n) (he pool) (hs : M.mem s U) (hk : M.mem k U) :
     ∃ i j z p, M.mem i ω ∧ M.mem j ω ∧ Td_node_program_d I ω e l i j z ∧
       Td_node_code_d n i j z p s k ∧ Td_node_query_d I ω e n l U D s k p := by
-  obtain_dep ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hw hn 2
+  haveₛ⟨b,σ,hb,nb,bound,_,columns⟩ := tt_column_build_l hZF hw hn 2
   have ln := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive l hl
-  obtain_dep ⟨z,program⟩ := td_node_program_l hZF hw (hw.transitive (ZF.modelsKP hZF) n hn l hl)
+  haveₛ⟨z,program⟩ := td_node_program_l hZF hw (hw.transitive (ZF.modelsKP hZF) n hn l hl)
     hb he (fun x hx => nb x (ln x hx)) σ bound
-  obtain_dep ⟨N,F,names,seq,prod⟩ := pool
-  obtain_dep ⟨a,sa⟩ := (I).total s s
-  obtain_dep ⟨d,kd⟩ := (I).total k k
-  obtain_dep ⟨C,column,original,params⟩ := columns U N names (Fin.cases a (fun _ => d))
+  haveₛ⟨N,F,names,seq,prod⟩ := pool
+  haveₛ⟨a,sa⟩ := (I).total s s
+  haveₛ⟨d,kd⟩ := (I).total k k
+  haveₛ⟨C,column,original,params⟩ := columns U N names (Fin.cases a (fun _ => d))
     (by rowₛ [(names a).mpr (Or.inr (Or.inr ⟨s,hs,sa⟩)), (names d).mpr (Or.inr (Or.inr ⟨k,hk,kd⟩))])
-  obtain_dep ⟨p,pair⟩ := (I).total z C
+  haveₛ⟨p,pair⟩ := (I).total z C
   have hp := (prod p).mpr ⟨z,program.1,C,(seq C).mpr ⟨b,hb,column⟩,pair⟩
   have code : Td_node_code_d n (σ 0) (σ 1) z p s k := ⟨C,a,d,pair,sa,kd,original,params 0,params 1⟩
   exact_pack ⟨σ 0,σ 1,z,p,by balance [hw.transitive, ZF.modelsKP, bound] ,

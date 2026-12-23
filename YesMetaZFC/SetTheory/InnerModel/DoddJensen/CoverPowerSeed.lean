@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPowerFactor
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 因子固定临界点，恒等代表正是该序数
 -/
@@ -32,7 +33,7 @@ theoremₛ fixed_l (ty : M.TransitiveSet Y) {a} (ta : M.TransitiveSet a)
     intro b
     constructor
     · intro bz
-      obtain_dep ⟨c, _, bc⟩ := s.function.2.1 b (ty z (s.function.bound_l zx).1 b bz)
+      haveₛ⟨c, _, bc⟩ := s.function.2.1 b (ty z (s.function.bound_l zx).1 b bz)
       have cx := (s.member bc zx).mp bz
       balance [s.inject]
     · exact fun bx => (s.member (ih b bx) zx).mpr bx
@@ -41,7 +42,7 @@ theoremₛ fixed_l (ty : M.TransitiveSet Y) {a} (ta : M.TransitiveSet a)
     intro y ih
     apply (read y).mpr
     intro ya
-    obtain_dep ⟨z, zy⟩ := all y ya
+    haveₛ⟨z, zy⟩ := all y ya
     have eq := fix zy (fun b by' => (read b).mp (ih b by') (ta y ya b by'))
     exact eq ▸ zy
   balance via []
@@ -50,8 +51,8 @@ include hw h move kd r gb
 
 theoremₛ constant_l {a b x} (ax : Rd_entry_d a x i) (ab : Rd_entry_d a b j) :
     Rd_entry_d x b p := by
-  obtain_dep ⟨_, f, con, fx⟩ := (r.constant a x).mp ax
-  obtain_dep ⟨A, fa⟩ := h.value_l (gb f (r.values.bound_l fx).1)
+  haveₛ⟨_, f, con, fx⟩ := (r.constant a x).mp ax
+  haveₛ⟨A, fa⟩ := h.value_l (gb f (r.values.bound_l fx).1)
   let φ := set! (D x f) ⟪⌜rs_const_m⌝ₚ(D, x, f)⟫
   let ρ (d z u : M.Domain) := envₛ[d, z, u]
   have read d z u : Formula.satisfies (ρ d z u) φ ↔ Rs_const_d d z u := rs_const_sat_l Z.1 ..
@@ -65,12 +66,12 @@ theoremₛ seed_l (ok : M.IsOrdinal κ) (ke : M.MemberSubset κ E) :
   let a : D.Domain := ⟨κ,dj_core_ordinal_l Z κ ok⟩
   let l := ZF.modelsKP (dj_core_zf_l Z hw)
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨t,ft,id⟩ := fn0_identity_l l a
+  haveₛ⟨t,ft,id⟩ := fn0_identity_l l a
   let f := t.val
   haveₛ fn := KP.kp_function_from_to_image_l via [k, im.inj, im.full, fn0_function_l l ft]
   have fg := (r.space f).mpr ⟨t.property,(fn0_of_function_l k fn).mono_target_l ke⟩
   chaseₛ [r.values] at f as ⟨v, _, fv⟩
-  obtain_dep ⟨A, fa⟩ := h.value_l (gb f fg)
+  haveₛ⟨A, fa⟩ := h.value_l (gb f fg)
   let φ := set! (x R) ⟪∀ z ∈ x, ⌜rd_entry0_m⌝ₚ(z, z, R)⟫
   let ρ (d u : M.Domain) := envₛ[d, u]
   have read d u : Formula.satisfies (ρ d u) φ ↔ ∀ i, M.mem i d → Rd_entry_d i i u := by

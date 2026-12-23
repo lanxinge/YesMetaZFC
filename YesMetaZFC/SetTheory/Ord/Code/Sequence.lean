@@ -28,29 +28,29 @@ theoremₛ oc_seq_exists_l (hZF : M.Models ZF) {ω F n} (hn : M.mem n ω)
   balance via [oc_pair_exists_l I hZF hf.1.1 (oc_fold_ordinal_l I hZF hb)]
 
 theoremₛ oc_seq_unique_l (hZF) {ω F c d} (h : Oc_seq_d I ω F c) (g : Oc_seq_d I ω F d) : c = d := by
-  obtain_dep ⟨n, b, _, hf, hb, hc⟩ := h
-  obtain_dep ⟨m, a, _, hg, ha, hd⟩ := g
+  haveₛ⟨n, b, _, hf, hb, hc⟩ := h
+  haveₛ⟨m, a, _, hg, ha, hd⟩ := g
   have eq := hf.1.length_eq hZF.1 hg.1; subst m
   have eq := oc_fold_unique_l I hZF hf.1.2.1 hb ha; subst a
   balance [oc_pair_unique_l]
 
 theoremₛ oc_seq_injective_l (hZF) {ω F G c} (hω : M.IsOmega ω)
     (h) (g : Oc_seq_d I ω G c) : F = G := by
-  obtain_dep ⟨n, b, hn, hf, hb, hc⟩ := h
-  obtain_dep ⟨m, a, _, hg, ha, hd⟩ := g
-  obtain_dep ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hc hd
+  haveₛ⟨n, b, hn, hf, hb, hc⟩ := h
+  haveₛ⟨m, a, _, hg, ha, hd⟩ := g
+  haveₛ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hc hd
   have same := oc_fold_injective_l I hZF hω n hn F G b (oc_seq_prefix_l I hf) (oc_seq_prefix_l I hg) hb ha
   exact hf.1.2.1.1.eq_of_pairMember_iff hZF.1 hg.1.2.1.1 fun i z =>
     ⟨fun h => (same i ((hf.1.2.2 i).mpr ⟨z, h⟩) z).mp h,
       fun h => (same i ((hg.1.2.2 i).mpr ⟨z, h⟩) z).mpr h⟩
 
 theoremₛ oc_seq_ordinal_l (hZF) {ω F c} (h) : M.IsOrdinal c := by
-  obtain_dep ⟨_, _, _, _, _, hc⟩ := h
+  haveₛ⟨_, _, _, _, _, hc⟩ := h
   exact (oc_pair_types_l I hZF hc).2.2
 
 theoremₛ oc_seq_natural_l (hZF) {ω F n c} (hω)
     (hf : M.IsSetFunctionFromTo I F n ω) (h : Oc_seq_d I ω F c) : M.mem c ω := by
-  obtain_dep ⟨m, b, hm, hg, hb, hc⟩ := h
+  haveₛ⟨m, b, hm, hg, hb, hc⟩ := h
   have hbω := oc_fold_natural_l I hZF hω m hm F b (oc_seq_prefix_l I hg)
     (fun _ _ _ h => by chaseₛ) hb
   balance [oc_pair_natural_l]
@@ -70,7 +70,7 @@ theoremₛ oc_seq_tables_l (hZF) {ω a S} (hω) (ha : M.IsOrdinal a)
       (∀ F c, M.PairMember I F c E ↔ M.mem F S ∧ Oc_seq_d I ω F c) ∧
       (∀ c F, M.PairMember I c F D ↔ M.mem F S ∧ Oc_seq_d I ω F c) := by
   have total F (hF : M.mem F S) : ∃ c, Oc_seq_d I ω F c := by
-    obtain_dep ⟨n, hn, hf⟩ := (hS F).mp hF
+    haveₛ⟨n, hn, hf⟩ := (hS F).mp hF
     exact oc_seq_exists_l I hZF hn
       ⟨⟨hω.members_areOrdinals (ZF.modelsKP hZF) n hn, hf.1, hf.2.1⟩, fun _ _ _ hz => ha.mem (by chaseₛ)⟩
   letₛ (via [total, oc_seq_unique_l I hZF]) C := ⟪F ∈ S ↦ c | Oc_seq_d(ω, F, c)⟫ using I
@@ -79,9 +79,9 @@ theoremₛ oc_seq_tables_l (hZF) {ω a S} (hω) (ha : M.IsOrdinal a)
   have bij : M.IsSetBijectionFromTo I E S C := by
     refine ⟨⟨hf, fun F G c h g => oc_seq_injective_l I hZF hω
       ((he F c).mp h).2 ((he G c).mp g).2⟩, fun c hc => ?_⟩
-    obtain_dep ⟨F, hF, hc⟩ := (hC c).mp hc
+    haveₛ⟨F, hF, hc⟩ := (hC c).mp hc
     exact ⟨F, hF, (he F c).mpr ⟨hF, hc⟩⟩
-  obtain_dep ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
+  haveₛ⟨D, hd, inv⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
   exact ⟨C, E, D, fun c hc => ((hC c).mp hc).elim fun F h => oc_seq_ordinal_l I hZF h.2,
     bij, hd, he, fun c F => (inv c F).trans (he F c)⟩
 

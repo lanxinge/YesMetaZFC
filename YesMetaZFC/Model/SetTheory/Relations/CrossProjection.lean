@@ -33,7 +33,7 @@ theoremₛ rr_cross_projection_l {N R Γ Y S k D E u v}
         ∀ s r x y, Rd_entry_d s r t → Rd_entry_d s x v → Rd_entry_d r y u → Rf_val_d I Y S x y p'.val := by
   let N₀ := smdl_structure_l I (R := R) nx
   let Y₀ := smdl_structure_l I (R := S) ny
-  obtain_dep ⟨E₀, D₀, t, ec₀, dc₀, ft, graph⟩ := fillₛ smdl_graph_l via []
+  haveₛ⟨E₀, D₀, t, ec₀, dc₀, ft, graph⟩ := smdl_graph_l via []
   have eq := hZF.1.eq_of_same_members E₀ E (fun x => (ec₀ x).trans (ec x).symm)
   subst E₀
   have eq := hZF.1.eq_of_same_members D₀ D (fun x => (dc₀ x).trans (dc x).symm)

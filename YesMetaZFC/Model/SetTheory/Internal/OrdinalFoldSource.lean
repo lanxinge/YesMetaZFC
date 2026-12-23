@@ -57,7 +57,7 @@ theoremₛ rt_oc_order_l (R A a : (N).Domain) :
     constructor
     · intro hpq
       have pq := rd_entry_transitive_l hZ R.property hpq
-      obtain_dep ⟨hp, hq, lt⟩ := (h ⟨p, pq.1⟩ ⟨q, pq.2⟩).mp ((entry ..).mpr hpq)
+      haveₛ⟨hp, hq, lt⟩ := (h ⟨p, pq.1⟩ ⟨q, pq.2⟩).mp ((entry ..).mpr hpq)
       exact ⟨hp, hq, by balance [Iff.mp, rt_oc_less_l]⟩
     · rintro ⟨hp, hq, lt⟩
       exact (entry ..).mp ((h ⟨p, hZ A.val A.property p hp⟩ ⟨q, hZ A.val A.property q hq⟩).mpr
@@ -84,7 +84,7 @@ theoremₛ rt_oc_at_up_l (hKP : M.Models KP) {Z} (hZ : M.TransitiveSet Z)
     (a p c : (rt_model_l Z nz).Domain)
     (h : Oc_at_d (rt_pair_l hZ nz hKP.1 pair) a p c) :
     Oc_at_d (kp_pair_l hKP) a.val p.val c.val := by
-  obtain_dep ⟨ha, X, R, hr, hp, P, F, pred, collapse, range⟩ := h
+  haveₛ⟨ha, X, R, hr, hp, P, F, pred, collapse, range⟩ := h
   exact_pack ⟨(rt_ordinal_iff_l hZ nz hKP a).mp ha, X.val, R.val,
     (rt_oc_order_l hKP.1 (KP.exists_pair hKP) hZ nz pair ..).mp hr, hp,
     P.val, F.val, (rt_predecessor_l hKP.1 (KP.exists_pair hKP) hZ nz pair ..).mp pred,
@@ -101,16 +101,16 @@ local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
 theoremₛ rt_oc_at_down_l (a p c) (h : Oc_at_d I a.val p.val c.val) :
     Oc_at_d J a p c := by
-  obtain_dep ⟨ha, X, R, hr, hp, D, F, pred, collapse, range⟩ := h
+  haveₛ⟨ha, X, R, hr, hp, D, F, pred, collapse, range⟩ := h
   have hx := ZF.v_product_mem_l I hZF hV hδ a.property a.property hr.1
   have hR := v_relation_mem_l I hV hδ hx (fun q hq => by
-    obtain_dep ⟨x, y, code⟩ := hr.2.1.1 q hq
+    haveₛ⟨x, y, code⟩ := hr.2.1.1 q hq
     have xy := hr.2.1.2 x y ⟨q, code, hq⟩
     exact ⟨x, xy.1, y, xy.2, code⟩)
   have hD := v_subset_mem_l I hV hx (fun x hx => ((pred x).mp hx).1)
-  obtain_dep ⟨B, hB, hdB, hcB⟩ := v_joint_bound_l I hV hD c.property
+  haveₛ⟨B, hB, hdB, hcB⟩ := v_joint_bound_l I hV hD c.property
   have hF := v_relation_mem_l I hV hδ hB (fun q hq => by
-    obtain_dep ⟨x, y, code⟩ := collapse.1.1 q hq
+    haveₛ⟨x, y, code⟩ := collapse.1.1 q hq
     have entry : M.PairMember I x y F := ⟨q, code, hq⟩
     exact ⟨x, hdB x ((collapse.2.1 x).mpr ⟨y, entry⟩),
       y, hcB y ((range y).mpr ⟨x, entry⟩), code⟩)
@@ -137,17 +137,17 @@ theoremₛ rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I
     have bound : ∃ t, M.mem t δ ∧ M.mem a.val t ∧ M.mem b.val t := by
       have upper {x y} (hy : M.mem y δ) (hxy : x = y ∨ M.mem x y) :
           ∃ t, M.mem t δ ∧ M.mem x t ∧ M.mem y t := by
-        obtain_dep ⟨t, ht, hyt⟩ := hδ.2.2 y hy
+        haveₛ⟨t, ht, hyt⟩ := hδ.2.2 y hy
         exact ⟨t, ht, hxy.elim (fun e => e.symm ▸ hyt)
           (fun h => (hδ.1.mem ht).transitive y hyt x h), hyt⟩
       rcases hδ.1.wellOrder.linear.compare a.val ha b.val hb with eq | lt | gt
       · exact upper hb (Or.inl (hZF.1.eq_of_same_members _ _ eq))
       · balance [upper]
       · balance via [upper ha (Or.inr gt)]
-    obtain_dep ⟨t, ht, hat, hbt⟩ := bound
-    obtain_dep ⟨s, p, code, hc⟩ := h
+    haveₛ⟨t, ht, hat, hbt⟩ := bound
+    haveₛ⟨s, p, code, hc⟩ := h
     obtainₛ X, hx := ⟪t × t⟫ using I
-    obtain_dep ⟨R, hr, _⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I (hδ.1.mem ht) hx
+    haveₛ⟨R, hr, _⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I (hδ.1.mem ht) hx
     have hp := (hx p).mpr ⟨a.val, hat, b.val, hbt, code⟩
     have htZ := ZF.v_ordinal_mem_l I hZF hV ht
     have hpZ := T X (fillₛ ZF.v_product_mem_l via [hV, hx]) p hp
@@ -194,7 +194,7 @@ theoremₛ rt_oc_step_l (F H c : (N).Domain) :
     Oc_step_d J F H c ↔ Oc_step_d I F.val H.val c.val := by
   have read := rt_oc_read_l hZF hδ hV nz
   have own {b a} (h : Oc_read_d I F.val H.val b a) : M.mem b Z ∧ M.mem a Z := by
-    obtain_dep ⟨n, i, _, _, _, hb, ha, _⟩ := h
+    haveₛ⟨n, i, _, _, _, hb, ha, _⟩ := h
     exact ⟨(rd_entry_transitive_l T H.property hb).2, (rd_entry_transitive_l T F.property ha).2⟩
   have ex : (∃ b a, Oc_read_d J F H b a) ↔ ∃ b a, Oc_read_d I F.val H.val b a := by
     constructor
@@ -239,16 +239,16 @@ theoremₛ rt_oc_recursion_l (F H n : (N).Domain) :
   constructor
   · intro h i hi y hiy
     have iy := rd_entry_transitive_l T H.property hiy
-    obtain_dep ⟨K, hk, hs⟩ := h ⟨i, iy.1⟩ hi ⟨y, iy.2⟩ ((ent ..).mpr hiy)
+    haveₛ⟨K, hk, hs⟩ := h ⟨i, iy.1⟩ hi ⟨y, iy.2⟩ ((ent ..).mpr hiy)
     exact ⟨K.val, (cut ..).mp hk, by balance [Iff.mp, rt_oc_step_l]⟩
   · intro h i hi y hiy
-    obtain_dep ⟨K, hk, hs⟩ := h i.val hi y.val ((ent ..).mp hiy)
+    haveₛ⟨K, hk, hs⟩ := h i.val hi y.val ((ent ..).mp hiy)
     let K' : (N).Domain := ⟨K, ZF.v_restriction_mem_l I hZF hV H.property hk⟩
     exact ⟨K', (cut ..).mpr hk, by balance [Iff.mpr, rt_oc_step_l]⟩
 
 theoremₛ rt_oc_fold_up_l (F n c : (N).Domain) (h : Oc_fold_d J F n c) :
     Oc_fold_d I F.val n.val c.val := by
-  obtain_dep ⟨H, hh, hc⟩ := h
+  haveₛ⟨H, hh, hc⟩ := h
   exact ⟨H.val, (rt_oc_recursion_l hZF hδ hV nz ..).mp hh,
     (rt_oc_step_l hZF hδ hV nz ..).mp hc⟩
 
@@ -256,9 +256,9 @@ theoremₛ rt_oc_fold_down_l (ω F n c : (N).Domain) (hω : M.IsOmega ω.val)
     (hn : M.mem n.val ω.val) (hf : Oc_prefix_d I n.val F.val)
     (hv : ∀ i, M.mem i n.val → ∀ a, M.PairMember I i a F.val → M.mem a ω.val)
     (h : Oc_fold_d I F.val n.val c.val) : Oc_fold_d J F n c := by
-  obtain_dep ⟨H, hh, hc⟩ := h
+  haveₛ⟨H, hh, hc⟩ := h
   have hHZ := v_relation_mem_l I hV hδ ω.property (fun p hp => by
-    obtain_dep ⟨i, a, code⟩ := hh.1.2.1.1 p hp
+    haveₛ⟨i, a, code⟩ := hh.1.2.1.1 p hp
     have hia : M.PairMember I i a H := ⟨p, code, hp⟩
     have hi := (hh.1.2.2 i).mpr ⟨a, hia⟩
     have sub := hh.1.1.transitive i hi

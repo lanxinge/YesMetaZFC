@@ -20,21 +20,21 @@ theoremₛ cl_history_value_l {ω z c X R κ J P α T N G H l d Y S h q}
       (∀ i η, Rd_entry_d i η F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ η p) ∧
       ∀ i j η ν, (b = i ∨ M.mem b i) → M.SuccessorOf j i → M.mem j l →
         Rd_entry_d i η F → Rd_entry_d j ν F → ∃ v, M.mem v ν ∧ Rd_entry_d η v h := by
-  obtain_dep ⟨F,inc,reads,keep⟩ := co_history_regular_l Z hw a.diagram a.linear zero a.first root a.rows a.steps a.limits
-  obtain_dep ⟨b,bl,f,u,bf,uh⟩ := a.limits l d Y S lα lim ld dst.1 h hY
-  obtain_dep ⟨c₀,D,V,bc,trD,sm⟩ := a.rows b (a.diagram.order.ordinal.transitive l lα b bl)
+  haveₛ⟨F,inc,reads,keep⟩ := co_history_regular_l Z hw a.diagram a.linear zero a.first root a.rows a.steps a.limits
+  haveₛ⟨b,bl,f,u,bf,uh⟩ := a.limits l d Y S lα lim ld dst.1 h hY
+  haveₛ⟨c₀,D,V,bc,trD,sm⟩ := a.rows b (a.diagram.order.ordinal.transitive l lα b bl)
   refine_pack ⟨F,b,bl,inc,reads,?_⟩
   intro i j η ν bi sj jl iη jν
   have ij := sj.predecessor_mem
   have jα := a.diagram.order.ordinal.transitive l lα j jl
   have iα := a.diagram.order.ordinal.transitive j jα i ij
   have bj : M.mem b j := bi.elim (fun eq => eq.symm ▸ ij) ((lim.1.mem jl).transitive i ij b)
-  obtain_dep ⟨g,bg⟩ := a.leg_l Z jα (.inr bj)
-  obtain_dep ⟨t,jt⟩ := a.leg_l Z lα (.inr jl)
-  obtain_dep ⟨d',Y',S',jd,tr,md⟩ := a.rows j jα
+  haveₛ⟨g,bg⟩ := a.leg_l Z jα (.inr bj)
+  haveₛ⟨t,jt⟩ := a.leg_l Z lα (.inr jl)
+  haveₛ⟨d',Y',S',jd,tr,md⟩ := a.rows j jα
   haveₛ jtm := a.diagram.elementary via [md.1, dst.1]
-  obtain_dep ⟨v,_,vh⟩ : ∃ v, Rd_entry_d u v g ∧ Rd_entry_d v h t := by chaseₛ [a.diagram]
-  obtain_dep ⟨_,p,zp,kν⟩ := (reads j ν).mp jν
+  obtain ⟨v,_,vh⟩ : ∃ v, Rd_entry_d u v g ∧ Rd_entry_d v h t := by chaseₛ [a.diagram]
+  haveₛ⟨_,p,zp,kν⟩ := (reads j ν).mp jν
   have νl : Rd_entry_d ν l t := by chaseₛ [a.diagram, a.first, root.model.1]
   have vf := (jtm.function_l Z hw tr trY md dst νl νl vh).mpr hf
   have ην := inc.2 i iα j jα ij η ν iη jν

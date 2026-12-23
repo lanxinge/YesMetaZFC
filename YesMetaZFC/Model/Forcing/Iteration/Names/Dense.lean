@@ -155,9 +155,9 @@ theoremₛ row_prj_dense_l {α B R e D V E r Z} (h : Row_stage_d M α B R e)
   refine ⟨fun a ha => ⟨hZ.1 a ha, ((hZ.2 a (hZ.1 a ha)).mp ha).1⟩, fun p hp hpz => ?_⟩
   classical
   by_cases hc : Cmp_d M D V D p r
-  · obtain_dep ⟨v, hvp, hvr⟩ := hc
-    obtain_dep ⟨s, hsv, hsE⟩ := hE.2 v hvp.1 hvp.2.1
-    obtain_dep ⟨a, ha, has⟩ := k.restrict s hsv.1
+  · haveₛ⟨v, hvp, hvr⟩ := hc
+    haveₛ⟨s, hsv, hsE⟩ := hE.2 v hvp.1 hvp.2.1
+    haveₛ⟨a, ha, has⟩ := k.restrict s hsv.1
     have hsp := L.trans s v p hsv.1 hvp.1 (k.mem p hp) hsv.2.2 hvp.2.2
     haveₛ hap := k.mono via [hsv.1, k.mem p hp, self p hp]
     have haz : a ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ ha)
@@ -178,18 +178,18 @@ theoremₛ row_dense_prefix_l {ω χ H c J d N S α B R e D V E r a p q}
     (hm : Mstr_d M B R B N p) (hqp : Below_d M B R B q p) (hqa : Entry_d M q a R) :
     ∃ b s v, Below_d M B R B b q ∧ M.mem s N ∧ M.mem s D ∧ M.mem s E ∧ Entry_d M s r V ∧
       M.mem v B ∧ M.IsRestrictionOf I v s α ∧ Entry_d M b v R := by
-  obtain_dep ⟨⟨Z, hZN, hZ⟩, chooseN⟩ := selem_prj_set_l hZF hω hχ hH hJ hSub hElem hB hR hD hV hE hrN
+  haveₛ⟨⟨Z, hZN, hZ⟩, chooseN⟩ := selem_prj_set_l hZF hω hχ hH hJ hSub hElem hB hR hD hV hE hrN
   haveₛ hdZ := row_prj_dense_l via []
-  obtain_dep ⟨u, huZ, huN, b, hbq, hbu⟩ := hm.2.2 Z hZN hdZ q hqp
+  haveₛ⟨u, huZ, huN, b, hbq, hbu⟩ := hm.2.2 Z hZN hdZ q hqp
   have huB := hZ.1 u huZ
   rcases ((hZ.2 u huB).mp huZ).2 with hn | hw
   · have hba := h.order.trans b q a hbq.1 hqp.1 ha hbq.2.2 hqa
     obtainₛ w from row_splice_exists_l M hZF α b r
-    obtain_dep ⟨hwD, hwr, hwb⟩ := fillₛ k.splice via [hbq.1]
+    haveₛ⟨hwD, hwr, hwb⟩ := k.splice via [hbq.1]
     haveₛ hwu := L.trans via [k.mem b hbq.1, k.mem u huB, (k.order b u hbq.1 huB).mpr hbu]
     exact False.elim (hn ⟨w, ⟨hwD, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hwD)), hwu⟩, hwr⟩)
-  · obtain_dep ⟨s, hsN, hsD, hsE, hsr, hub⟩ := chooseN u huN hw
-    obtain_dep ⟨v, hv, hvs⟩ := k.restrict s hsD
+  · haveₛ⟨s, hsN, hsD, hsE, hsr, hub⟩ := chooseN u huN hw
+    haveₛ⟨v, hv, hvs⟩ := k.restrict s hsD
     exact_pack ⟨b, s, v, hbq, hsN, hsD, hsE, hsr, hv, hvs,
       h.order.trans b u v hbq.1 huB hv hbu (hub v hv (k.below s v hsD hvs))⟩
 

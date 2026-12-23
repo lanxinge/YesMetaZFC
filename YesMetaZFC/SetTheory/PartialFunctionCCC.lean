@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.PartialFunction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意坐标集上有限部分函数的可数链条件
 
@@ -45,7 +46,7 @@ include hZFC hω
 
 private theoremₛ subsingleton_countable_l {A} (hA : ∀ p q, M.mem p A → M.mem q A → p = q) :
     M.CardinalLessOrEqual I A ω := by
-  obtain_dep ⟨e, _, he⟩ := hω.1.1
+  haveₛ⟨e, _, he⟩ := hω.1.1
   obtainₛ f, hf, _edge := ⟪x ∈ A ↦ y ∈ ω | y = e⟫ using I
   exact ⟨f, hf, fun p q _ h k => hA p q (hf.input_mem_of_pairMember h) (hf.input_mem_of_pairMember k)⟩
 
@@ -69,7 +70,7 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
     by_cases hA0 : ∃ p, M.mem p A
     · obtainₛ p from hA0
       by_cases hp0 : ∃ c, M.mem c p
-      · obtain_dep ⟨s', hs', hsω⟩ := hω.1.2 n hn
+      · haveₛ⟨s', hs', hsω⟩ := hω.1.2 n hn
         have hsω : M.mem s ω := (Structure.SuccessorOf.eq hZF.1 hs hs').symm ▸ hsω
         have hpω := ZF.finite_countable_l I hZF hω ⟨s, hsω, (hA p hp).2⟩
         letₛ J := ⟪p × Y⟫ using I
@@ -85,8 +86,8 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
           rfl
         apply countable_cover_l I hZFC hω ψ δ hj
         · intro j hj D hD
-          obtain_dep ⟨c, hcp, v, _, hj⟩ := (hJ j).mp hj
-          obtain_dep ⟨x, w, hc⟩ := (hA p hp).1.1.1 c hcp
+          haveₛ⟨c, hcp, v, _, hj⟩ := (hJ j).mp hj
+          haveₛ⟨x, w, hc⟩ := (hA p hp).1.1.1 c hcp
           have hd q : M.mem q D ↔ M.mem q A ∧ M.PairMember I x v q := by
             rw [hD q]
             apply and_congr_right
@@ -100,22 +101,22 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
             · balance via []
           obtainₛ a from I.total x v
           have had q (hq : M.mem q D) : M.mem a q := by
-            obtain_dep ⟨b, hb, hbq⟩ := ((hd q).mp hq).2
+            haveₛ⟨b, hb, hbq⟩ := ((hd q).mp hq).2
             exact I.unique hb ha ▸ hbq
-          obtain_dep ⟨E, hE, g, hg⟩ := ZF.erase_family_l I hZF had
+          haveₛ⟨E, hE, g, hg⟩ := ZF.erase_family_l I hZF had
           have heq {q r t} (hr : ∀ i, M.mem i r ↔ M.mem i q ∧ i ≠ a)
               (ht : ∀ i, M.mem i t ↔ M.mem i q ∧ i ≠ a) : r = t :=
             hZF.1.eq_of_same_members r t (fun i => (hr i).trans (ht i).symm)
           have hEb : Fn_bounded_d I X Y n E := by
             constructor
             · intro r hr
-              obtain_dep ⟨q, hq, hqr⟩ := (hE r).mp hr
+              haveₛ⟨q, hq, hqr⟩ := (hE r).mp hr
               have hqA := hA q ((hd q).mp hq).1
               exact ⟨pfn_subset_l I hqA.1 (fun i hi => ((hqr i).mp hi).1),
                 ZF.delete_bound_l I hZF hs hqA.2 (had q hq) hqr⟩
             · intro r t hr ht hrt
-              obtain_dep ⟨q, hq, hqr⟩ := (hE r).mp hr
-              obtain_dep ⟨q', hq', hqt⟩ := (hE t).mp ht
+              haveₛ⟨q, hq, hqr⟩ := (hE r).mp hr
+              haveₛ⟨q', hq', hqt⟩ := (hE t).mp ht
               have hqq := hanti q q' ((hd q).mp hq).1 ((hd q').mp hq').1
                 (fillₛ agree_restore_l via
                   [(hA q ((hd q).mp hq).1).1.1, (hA q' ((hd q').mp hq').1).1.1, had q hq, had q' hq'])
@@ -127,7 +128,7 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
             by_cases hqp : q = p
             · subst q
               obtainₛ c from hp0
-              obtain_dep ⟨x, v, hcv⟩ := (hA p hp).1.1.1 c hc
+              haveₛ⟨x, v, hcv⟩ := (hA p hp).1.1.1 c hc
               exact_pack ⟨c, v, x, v, hc, ((hA p hp).1.2 x v ⟨c, hcv, hc⟩).2, hcv, c, hcv, hc⟩
             · apply Classical.byContradiction
               intro hnone
@@ -135,10 +136,10 @@ theoremₛ fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
               apply Eq.symm
               apply hanti p q hp hq
               intro x y v hpx hqv
-              obtain_dep ⟨c, hc, hcp⟩ := hpx
+              haveₛ⟨c, hc, hcp⟩ := hpx
               exact False.elim (hnone ⟨c, v, x, y, hcp, ((hA q hq).1.2 x v hqv).2, hc, hqv⟩)
-          obtain_dep ⟨c, v, x, w, hc, hv, hcx, hxv⟩ := hit
-          obtain_dep ⟨j, hj⟩ := I.total c v
+          haveₛ⟨c, v, x, w, hc, hv, hcx, hxv⟩ := hit
+          haveₛ⟨j, hj⟩ := I.total c v
           exact ⟨j, (hJ j).mpr ⟨c, hc, v, hv, hj⟩, (hψ j q).mpr ⟨c, v, x, w, hj, hcx, hxv⟩⟩
       · have he q (hq : M.mem q A) : p = q := hanti p q hp hq
           (fun _ _ _ h => False.elim (h.elim fun c hc => hp0 ⟨c, hc.2⟩))
@@ -160,7 +161,7 @@ theoremₛ fn_ccc_l (hY) {A}
     refine ⟨fun p hp => ⟨(hA p ((hD p).mp hp).1).1, (hφ n p).mp ((hD p).mp hp).2⟩,
       fun p q hp hq => ha p q ((hD p).mp hp).1 ((hD q).mp hq).1⟩
   · intro p hp
-    obtain_dep ⟨n, hn, hpn⟩ := (hA p hp).2
+    haveₛ⟨n, hn, hpn⟩ := (hA p hp).2
     balance via []
 
 end ZFC

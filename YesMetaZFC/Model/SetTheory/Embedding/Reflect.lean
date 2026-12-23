@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.TruthImage
 import YesMetaZFC.Model.SetTheory.Internal.SmallSkolemSyntax
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 成员满嵌入保持集合模型之间的完整内部初等图
 
@@ -28,17 +29,17 @@ theoremₛ image_smdl_l (hM : M.Models KP) (hN : N.Models KP) {c A R}
   refine ⟨image_kpair_l e full h.1,⟨e a,(image_member_l e inj full).mpr ha⟩,?_,?_⟩
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := (full R p).mp hp
-    obtain_dep ⟨a,b,ab⟩ := h.2.2.1 q hq
+    haveₛ⟨a,b,ab⟩ := h.2.2.1 q hq
     exact ⟨e a,e b,image_kpair_l e full ab⟩
   · intro a b ab
-    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.2.2.1 a b).mp ab
+    haveₛ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.2.2.1 a b).mp ab
     balance via [h.2.2.2, image_member_l e inj full]
 
 theoremₛ image_smem_l (hM hN) {c A R}
     (h : Smem_d (kp_pair_l hM) c A R) : Smem_d (kp_pair_l hN) (e c) (e A) (e R) := by
   refine ⟨by balance [image_smdl_l, h.1] ,fun a b => ⟨?_,?_⟩⟩
   · intro ab
-    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 a b).mp ab
+    haveₛ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 a b).mp ab
     balance via [h.2, image_member_l e inj full]
   · rintro ⟨ha,hb,mem⟩
     obtain ⟨x,hx,rfl⟩ := (full A a).mp ha
@@ -58,7 +59,7 @@ theoremₛ image_smdl_iso_l (hM hN) {c A R}
   let f : X.Domain → Y.Domain := fun a => ⟨e a.val,(image_member_l e inj full).mpr a.property⟩
   have onto : Function.Surjective f := by
     intro y
-    obtain_dep ⟨a,ha,eq⟩ := (full A y.val).mp y.property
+    haveₛ⟨a,ha,eq⟩ := (full A y.val).mp y.property
     exact ⟨⟨a,ha⟩,Subtype.ext eq⟩
   exact ⟨f,fun a b eq => Subtype.ext (inj (congrArg Subtype.val eq)),onto,fun _ => rfl,
     fun a b => image_entry_iff_l e inj full (KP.exists_pair hM) hN.1 a.val b.val R⟩
@@ -69,7 +70,7 @@ theoremₛ image_smdl_models_l (hM hN) ..
     (theory : (smdl_structure_l (kp_pair_l hM) (R := R) model.2.1).Models 𝒯) :
     (smdl_structure_l (kp_pair_l hN) (R := e R) (image_smdl_l e inj full hM hN model).2.1).Models 𝒯 := by
   let X := smdl_structure_l (kp_pair_l hM) (R := R) model.2.1
-  obtain_dep ⟨f,_,onto,_,rel⟩ := fillₛ image_smdl_iso_l via []
+  haveₛ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l via []
   refine ⟨⟨?_⟩,fun φ hφ => ?_⟩
   · intro x y same
     obtain ⟨a,rfl⟩ := onto x
@@ -96,12 +97,12 @@ theoremₛ image_smap_l {ω c d A R B S j} (hw : M.IsOmega ω) (hw' : N.IsOmega 
   haveₛ left' := image_smdl_l via [ZF.modelsKP hN, left]
   haveₛ right' := image_smdl_l via [ZF.modelsKP hN, right]
   have injection := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full map.1
-  obtain_dep ⟨C,codes,_⟩ := map.2
+  haveₛ⟨C,codes,_⟩ := map.2
   refine ⟨injection,e C,by balance [image_scode_l] ,?_⟩
   intro a f g ha hf hg assign
   obtain ⟨a₀,ha₀,rfl⟩ := (full C a).mp ha
-  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
-  obtain_dep ⟨b,hb,bound⟩ := fillₛ sbound_exists_l via []
+  haveₛ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
+  haveₛ⟨b,hb,bound⟩ := sbound_exists_l via []
   -- 运输有界程序证书，从而保留同一支撑界 b。
   have program' := (image_sfm_l e inj full hM hN hw hw').mp program
   haveₛ bound' := image_sbound_l via []
@@ -110,11 +111,11 @@ theoremₛ image_smap_l {ω c d A R B S j} (hw : M.IsOmega ω) (hw' : N.IsOmega 
   -- 只回拉实际读取的有限前缀；完整外层赋值 f、g 无须属于源。
   obtainₛ s₀, cut := ⟪f ↾ (e b)⟫ using J
   have finite := cut.isSetFunctionFromTo hf sub
-  obtain_dep ⟨b₀,s,_,fs,bb,ss⟩ := fillₛ image_finite_function_pull_l via [finite]
+  haveₛ⟨b₀,s,_,fs,bb,ss⟩ := image_finite_function_pull_l via [finite]
   have eq := inj bb
   subst b₀
   have hs := fn0_of_function_l (ZF.modelsKP hM) fs
-  obtain_dep ⟨t,comp⟩ := cp0_exists_l (ZF.modelsKP hM) hs (fn0_of_function_l (ZF.modelsKP hM) map.1.1)
+  haveₛ⟨t,comp⟩ := cp0_exists_l (ZF.modelsKP hM) hs (fn0_of_function_l (ZF.modelsKP hM) map.1.1)
   have ft := fn0_function_l (ZF.modelsKP hM) comp.1
   have ft' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full ft
   have agree : Senv_agree_d J (e b) f (e s) := by
@@ -124,7 +125,7 @@ theoremₛ image_smap_l {ω c d A R B S j} (hw : M.IsOmega ω) (hw' : N.IsOmega 
   have agree' : Senv_agree_d J (e b) g (e t) := by
     intro i x hi
     obtain ⟨k,hk,rfl⟩ := (full b i).mp hi
-    obtain_dep ⟨a,ha,y,hy,ka,ay,ky⟩ := comp.2 k hk
+    haveₛ⟨a,ha,y,hy,ka,ay,ky⟩ := comp.2 k hk
     have kf := (agree (e k) (e a) ((image_member_l e inj full).mpr hk)).mpr ((entry k a s).mp ka)
     have kg := assign (e k) (sub (e k) ((image_member_l e inj full).mpr hk)) (e a) (e y) kf ((entry a y j).mp ay)
     have kt := (entry k y t).mp ky
@@ -173,8 +174,8 @@ theoremₛ image_spred_l (hM : M.Models KP) (hN : N.Models KP) {c X A R}
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   refine ⟨by balance [image_smdl_l, h.1] ,(image_subset_iff_l e inj full).mpr h.2.1,fun x y => ⟨?_,?_⟩⟩
   · intro xy
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 x y).mp xy
-    obtain_dep ⟨ha,hb,edge⟩ := (h.2.2 a b).mp ab
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 x y).mp xy
+    haveₛ⟨ha,hb,edge⟩ := (h.2.2 a b).mp ab
     exact ⟨mem.mpr ha,mem.mpr hb,edge.elim (fun t => Or.inl (mem.mpr t))
       (fun ⟨eq,ha⟩ => Or.inr ⟨congrArg e eq,mem.mpr ha⟩)⟩
   · rintro ⟨hx,hy,edge⟩
@@ -196,7 +197,7 @@ theoremₛ reflect_smap_l {ω c d X R Y S j} (hw : M.IsOmega ω) (hw' : N.IsOmeg
   have fn : Fn0_d X Y j := by transferₛ from (fn0_of_function_l (ZF.modelsKP hN) map.1.1) via e
   have ji : M.IsSetInjectionFromTo I j X Y := ⟨by balance [fn0_function_l] ,
     fun a b z az bz => inj (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
-  obtain_dep ⟨C,codes⟩ := scode_exists_l I hM hw
+  haveₛ⟨C,codes⟩ := scode_exists_l I hM hw
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtainₛ D, spaceD := ⟪ω ⟶ Y⟫ using I
   obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J
@@ -204,7 +205,7 @@ theoremₛ reflect_smap_l {ω c d X R Y S j} (hw : M.IsOmega ω) (hw' : N.IsOmeg
   haveₛ left' := image_smdl_l via [ZF.modelsKP hN, left]
   haveₛ right' := image_smdl_l via [ZF.modelsKP hN, right]
   refine ⟨ji,C,codes,fun a f g ha hf hg assign => ?_⟩
-  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
+  haveₛ⟨n,F,r,code,program,root⟩ := (codes a).mp ha
   have hf' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full hf
   have hg' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full hg
   have assign' : Smap_assign_d J (e ω) (e j) (e f) (e g) := by
@@ -222,11 +223,11 @@ theoremₛ reflect_smap_l {ω c d X R Y S j} (hw : M.IsOmega ω) (hw' : N.IsOmeg
 
 theoremₛ reflect_spred_emb_l {ω X A Y B j} (hw hw')
     (h : Spred_emb_d J (e ω) (e X) (e A) (e Y) (e B) (e j)) : Spred_emb_d I ω X A Y B j := by
-  obtain_dep ⟨c,R,d,S,left,right,map⟩ := h
-  obtain_dep ⟨c₀,R₀,left₀⟩ := spred_exists_l I hM
+  haveₛ⟨c,R,d,S,left,right,map⟩ := h
+  haveₛ⟨c₀,R₀,left₀⟩ := spred_exists_l I hM
     (left.1.2.1.elim fun x hx => (full X x).mp hx |>.imp fun a ha => ha.1)
     ((image_subset_iff_l e inj full).mp left.2.1)
-  obtain_dep ⟨d₀,S₀,right₀⟩ := spred_exists_l I hM
+  haveₛ⟨d₀,S₀,right₀⟩ := spred_exists_l I hM
     (right.1.2.1.elim fun y hy => (full Y y).mp hy |>.imp fun a ha => ha.1)
     ((image_subset_iff_l e inj full).mp right.2.1)
   have unique {X A c R d S : N.Domain} (p : Spred_d J c X A R) (q : Spred_d J d X A S) : c = d := by

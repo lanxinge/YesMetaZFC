@@ -19,12 +19,12 @@ theoremₛ mh_regular_cover_l {ω θ K c R} (hw : M.IsOmega ω) (lim : M.IsLimit
     {n} (a : Fin n → M.Domain) (aK : ∀ i, M.mem (a i) K) :
     ∃ χ H, M.mem χ θ ∧ M.IsRegularCardinal I χ ∧ M.mem ω χ ∧ M.mem H K ∧ H_d I χ H ∧
       (∀ i, M.mem (a i) H) ∧ ∀ i, M.IsOrdinal (a i) → M.mem (a i) χ := by
-  obtain_dep ⟨T,μ,trT,_,μθ,inf,size,memT⟩ := mh_param_bound_l Z hw lim wθ hK a aK
+  haveₛ⟨T,μ,trT,_,μθ,inf,size,memT⟩ := mh_param_bound_l Z hw lim wθ hK a aK
   obtainₛ χ from ZF.exists_hartogsNumber Z I μ
   haveₛ reg := ZFC.hartogs_regular_l via []
   have wχ := (hχ.2 ω (hw.isOrdinal kp)).mpr inf.2
   obtainₛ P, pow := ⟪𝒫(μ)⟫
-  obtain_dep ⟨ν,νθ,g,gP⟩ := ZF.ordinal_small_bound_l I Z lim.1 (strong.2 μ μθ P pow)
+  haveₛ⟨ν,νθ,g,gP⟩ := ZF.ordinal_small_bound_l I Z lim.1 (strong.2 μ μθ P pow)
   have not_below (νχ : M.mem ν χ) : False := by
     obtain ⟨f,fν⟩ := (hχ.2 ν (lim.1.mem νθ)).mp νχ
     have cantor := ZF.cardinalLess_powerSet Z I pow
@@ -36,7 +36,7 @@ theoremₛ mh_regular_cover_l {ω θ K c R} (hw : M.IsOmega ω) (lim : M.IsLimit
     · exact (not_below (hχ.1.transitive θ h ν νθ)).elim
   have χK := ZF.h_ordinal_l I Z lim hK χθ
   have trK := ZF.h_transitive_l I Z hK
-  obtain_dep ⟨j,ej,_⟩ := smap_identity_l I Z (c := c) hw
+  haveₛ⟨j,ej,_⟩ := smap_identity_l I Z (c := c) hw
   let L := smdl_structure_l I (R := R) src.1.2.1
   let q : L.Domain := ⟨χ,χK⟩
   let ne : Nonempty {x // M.mem x K} := ⟨q⟩
@@ -56,7 +56,7 @@ theoremₛ mh_regular_cover_l {ω θ K c R} (hw : M.IsOmega ω) (lim : M.IsLimit
     fun i => (actual _).mpr (ZF.hmem_of_transitive_l I Z trT (memT i) μχ size),?_⟩
   intro i oi
   obtainₛ f, fi := ⟪(a i) ↪ T⟫ using I via (trT (a i) (memT i))
-  obtain_dep ⟨g,gi⟩ := size
+  haveₛ⟨g,gi⟩ := size
   exact (hχ.2 _ oi).mpr (ZF.exists_compositionInjection Z I fi gi)
 
 end YesMetaZFC.SetTheory.Pmax

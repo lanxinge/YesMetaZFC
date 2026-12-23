@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalQuotient
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.SetTheory.Ideal.Syntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原行理想的实际并 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -37,18 +38,16 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
       ∃ D U, M.MemberSubset D X ∧ (∀ a, a ∈ v → M.mem a D) ∧
         Cl_ideal_row_d K κ D U ∧ ∀ a, M.mem a D → (M.mem a J ↔ M.mem a U)) :
     Cl_union_ideal_d X κ J := by
-  obtain_dep ⟨D,U,sub,_,⟨c,R,tr,src,kp,κ₀,J₀,eq,jeq,ideal,_⟩,trace⟩ :=
-    cover [] (fun _ h => (List.not_mem_nil h).elim)
+  haveₛ⟨D,U,sub,_,⟨c,R,tr,src,kp,κ₀,J₀,eq,jeq,ideal,_⟩,trace⟩ := cover [] (fun _ h => (List.not_mem_nil h).elim)
   let L := smdl_structure_l I (R := R) src.1.2.1
   have mem (u v : L.Domain) := smem_member_l I src.1 src.2 u v
   have critical : M.mem κ D := Eq.mp (congrArg (fun x => M.mem x D) eq) κ₀.property
   refine_pack ⟨sub κ critical,?_,js,?_,?_,?_,?_,?_,?_⟩
   · intro k a b c aX bX cX y val
-    obtain_dep ⟨E,W,s,own,⟨d,R,tr',src',kp',_,_,_,_,_,_⟩,_⟩ :=
-      cover [a,b,c] (by simpa using ⟨aX,bX,cX⟩)
+    haveₛ⟨E,W,s,own,⟨d,R,tr',src',kp',_,_,_,_,_,_⟩,_⟩ := cover [a,b,c] (by simpa using ⟨aX,bX,cX⟩)
     exact s y (il_rudimentary_of_kp_l K src' tr' kp' k a b c (own a (by simp)) (own b (by simp)) (own c (by simp)) y val)
   · intro A aJ x xa
-    obtain_dep ⟨E,W,_,own,⟨d,S,tr',src',_,k,j,ek,ej,id,_⟩,read⟩ := cover [A] (by simpa using js A aJ)
+    haveₛ⟨E,W,_,own,⟨d,S,tr',src',_,k,j,ek,ej,id,_⟩,read⟩ := cover [A] (by simpa using js A aJ)
     let L' := smdl_structure_l I (R := S) src'.1.2.1
     let a : L'.Domain := ⟨A,own A (by simp)⟩
     let u : L'.Domain := ⟨x,tr' A a.property x xa⟩
@@ -57,7 +56,7 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
     have h : M.mem A j.val := ej.symm ▸ ah
     have uk := (mem' u k).mp (id.1.1 a ((mem' a j).mpr h) u ((mem' u a).mpr xa))
     exact Eq.mp (congrArg (M.mem x) ek) uk
-  · obtain_dep ⟨z,hz,zj⟩ := ideal.1.2.1
+  · haveₛ⟨z,hz,zj⟩ := ideal.1.2.1
     have zi : M.mem z.val U := Eq.mp (congrArg (M.mem z.val) jeq) ((mem z J₀).mp zj)
     refine ⟨z.val,(trace z.val z.property).mpr zi,fun x hx => ?_⟩
     let x₀ : L.Domain := ⟨x,tr z.val z.property x hx⟩
@@ -69,8 +68,7 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
       exact kj
     exact ideal.2 ((mem κ₀ J₀).mpr kj')
   · intro A B aJ bX ba
-    obtain_dep ⟨E,W,_,own,⟨d,S,tr',src',_,k,j,_,ej,id,_⟩,read⟩ :=
-      cover [A,B] (by simpa using ⟨js A aJ,bX⟩)
+    haveₛ⟨E,W,_,own,⟨d,S,tr',src',_,k,j,_,ej,id,_⟩,read⟩ := cover [A,B] (by simpa using ⟨js A aJ,bX⟩)
     let L' := smdl_structure_l I (R := S) src'.1.2.1
     let a : L'.Domain := ⟨A,own A (by simp)⟩
     let b : L'.Domain := ⟨B,own B (by simp)⟩
@@ -80,15 +78,14 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
       (fun x hx => (mem' x a).mpr (ba x.val ((mem' x b).mp hx))))
     exact (read B b.property).mpr (ej ▸ bj)
   · intro A B aJ bJ
-    obtain_dep ⟨E,W,_,own,⟨d,S,tr',src',_,k,j,_,ej,id,_⟩,read⟩ :=
-      cover [A,B] (by simpa using ⟨js A aJ,js B bJ⟩)
+    haveₛ⟨E,W,_,own,⟨d,S,tr',src',_,k,j,_,ej,id,_⟩,read⟩ := cover [A,B] (by simpa using ⟨js A aJ,js B bJ⟩)
     let L' := smdl_structure_l I (R := S) src'.1.2.1
     let a : L'.Domain := ⟨A,own A (by simp)⟩
     let b : L'.Domain := ⟨B,own B (by simp)⟩
     have mem' (v w : L'.Domain) := smem_member_l I src'.1 src'.2 v w
     have aj : M.mem A j.val := ej.symm ▸ (read A a.property).mp aJ
     have bj : M.mem B j.val := ej.symm ▸ (read B b.property).mp bJ
-    obtain_dep ⟨u,uj,un⟩ := id.1.2.2.2 a b ((mem' a j).mpr aj) ((mem' b j).mpr bj)
+    haveₛ⟨u,uj,un⟩ := id.1.2.2.2 a b ((mem' a j).mpr aj) ((mem' b j).mpr bj)
     refine ⟨u.val,(read u.val u.property).mpr (ej ▸ (mem' u j).mp uj),fun x => ⟨?_,?_⟩⟩
     · intro xu
       let v : L'.Domain := ⟨x,tr' u.val u.property x xu⟩
@@ -97,8 +94,7 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
       let v : L'.Domain := ⟨x,hx.elim (tr' A a.property x) (tr' B b.property x)⟩
       exact (mem' v u).mp ((un v).mpr (hx.imp ((mem' v a).mpr) ((mem' v b).mpr)))
   · intro A f aX fX pos fn reg
-    obtain_dep ⟨E,W,s,own,⟨d,S,tr',src',kp',k,j,ek,ej,_,normal⟩,read⟩ :=
-      cover [A,f] (by simpa using ⟨aX,fX⟩)
+    haveₛ⟨E,W,s,own,⟨d,S,tr',src',kp',k,j,ek,ej,_,normal⟩,read⟩ := cover [A,f] (by simpa using ⟨aX,fX⟩)
     let L' := smdl_structure_l I (R := S) src'.1.2.1
     let a : L'.Domain := ⟨A,own A (by simp)⟩
     let g : L'.Domain := ⟨f,own f (by simp)⟩
@@ -112,13 +108,13 @@ private theoremₛ cl_union_ideal_cover_l {X κ J} (js : M.MemberSubset J X)
       fun h => pos.2 ((read A a.property).mpr (ej ▸ (mem' a j).mp h))⟩
     have fo : Fn0_d A k.val f := ek.symm ▸ fn
     have fn' : Fn0_d a k g := by transferₛ from fo via src'
-    obtain_dep ⟨y,B,yk,bP,fiber⟩ := normal a g aP fn'
+    haveₛ⟨y,B,yk,bP,fiber⟩ := normal a g aP fn'
       (fun u v ua uv => (mem' v u).mpr (reg u.val v.val ((mem' u a).mp ua) ((edge u v g).mp uv)))
     refine_pack ⟨y.val, B.val, ek ▸ (mem' y k).mp yk,s B.val B.property, ⟨ek ▸ (image_subset_iff_l e ei full).mpr bP.1,
       fun h => bP.2 ((mem' B j).mpr (ej.symm ▸ (read B.val B.property).mp h))⟩,fun x => ⟨?_,?_⟩⟩
     · intro xb
       let u : L'.Domain := ⟨x,tr' B.val B.property x xb⟩
-      obtain_dep ⟨ua,uy⟩ := (fiber u).mp ((mem' u B).mpr xb)
+      haveₛ⟨ua,uy⟩ := (fiber u).mp ((mem' u B).mpr xb)
       exact ⟨(mem' u a).mp ua,(edge u y g).mp uy⟩
     · rintro ⟨xa,xy⟩
       let u : L'.Domain := ⟨x,tr' A a.property x xa⟩
@@ -136,22 +132,22 @@ theoremₛ cl_chain_union_ideal_l {α T G X κ}
     ∃ J, Cl_union_ideal_d X κ J ∧
       (∀ A, M.mem A J ↔ ∃ i U, Rd_entry_d i U G ∧ M.mem A U) ∧
       ∀ i D U A, Rd_entry_d i D T → Rd_entry_d i U G → M.mem A D → (M.mem A J ↔ M.mem A U) := by
-  obtain_dep ⟨Y,range⟩ := rd_fun_exists_l K .range G G G
+  haveₛ⟨Y,range⟩ := rd_fun_exists_l K .range G G G
   obtainₛ J, un := ⟪⋃Y⟫
   have read A : M.mem A J ↔ ∃ i U, Rd_entry_d i U G ∧ M.mem A U := by
     constructor
     · intro h
-      obtain_dep ⟨U,uY,au⟩ := (un A).mp h
+      haveₛ⟨U,uY,au⟩ := (un A).mp h
       balance via [range]
     · rintro ⟨i,U,iu,au⟩
       exact (un A).mpr ⟨U,(range U).mpr ⟨i,iu⟩,au⟩
   have owned {i E V A} (iE : Rd_entry_d i E T) (iv : Rd_entry_d i V G) (av : M.mem A V) : M.mem A E := by
-    obtain_dep ⟨c,R,tr,src,_,k,j,_,ej,_,_⟩ := model i E V iE iv
+    haveₛ⟨c,R,tr,src,_,k,j,_,ej,_,_⟩ := model i E V iE iv
     exact tr V (ej ▸ j.property) A av
   have trace i D U A (id : Rd_entry_d i D T) (iu : Rd_entry_d i U G) (ad : M.mem A D) :
       M.mem A J ↔ M.mem A U := by
     refine ⟨fun h => ?_,fun au => (read A).mpr ⟨i,U,iu,au⟩⟩
-    obtain_dep ⟨j,V,jv,av⟩ := (read A).mp h
+    haveₛ⟨j,V,jv,av⟩ := (read A).mp h
     have iα := (gd i).mpr ⟨U,iu⟩
     have jα := (gd j).mpr ⟨V,jv⟩
     rcases oa.wellOrder.linear.compare i iα j jα with same | ij | ji
@@ -161,13 +157,13 @@ theoremₛ cl_chain_union_ideal_l {α T G X κ}
     · balance via []
   have js : M.MemberSubset J X := by
     intro A aJ
-    obtain_dep ⟨i,U,iu,au⟩ := (read A).mp aJ
+    haveₛ⟨i,U,iu,au⟩ := (read A).mp aJ
     have iα := (gd i).mpr ⟨U,iu⟩
-    obtain_dep ⟨D,id⟩ := (dom i).mp iα
+    haveₛ⟨D,id⟩ := (dom i).mp iα
     exact (union A).mpr ⟨i,iα,D,id,owned id iu au⟩
   refine ⟨J,cl_union_ideal_cover_l K js (fun v h => ?_),read,trace⟩
-  obtain_dep ⟨i,D,iα,id,own⟩ := fillₛ cl_chain_finite_row_l via []
-  obtain_dep ⟨U,iu⟩ := (gd i).mp iα
+  haveₛ⟨i,D,iα,id,own⟩ := cl_chain_finite_row_l via []
+  haveₛ⟨U,iu⟩ := (gd i).mp iα
   exact_pack ⟨D,U,fun x xd => (union x).mpr ⟨i,iα,D,id,xd⟩,own,model i D U id iu,fun A => trace i D U A id iu⟩
 
 end YesMetaZFC.SetTheory.Pmax

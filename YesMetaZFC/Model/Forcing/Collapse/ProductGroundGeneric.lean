@@ -7,6 +7,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.Model.Forcing.Embedding.Rank
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 下一坐标块与旧前缀乘新坍缩的实际序同构
 
@@ -38,57 +39,57 @@ theoremₛ Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U}
       M.IsSetBijectionFromTo I F D J ∧
       (∀ t v, Entry_d M t v F ↔ M.mem t D ∧ ∃ q s, KPair_d M v q s ∧ Fseq_end_d I ω t q s) ∧
       Dmap_d D V D J T J F := by
-  obtain_dep ⟨J,T,product,O⟩ := product_order_l hZF (stage.order_l hZF) L
+  haveₛ⟨J,T,product,O⟩ := product_order_l hZF (stage.order_l hZF) L
   have split t (ht : M.mem t D) : ∃ q s, M.mem q C ∧ M.mem s B ∧ Fseq_end_d I ω t q s := by
-    obtain_dep ⟨q,s,fq,hs,ending⟩ := ((next.conditions t).mp ht).split_l hZF hw hn hm succ fa alphabet space
+    haveₛ⟨q,s,fq,hs,ending⟩ := ((next.conditions t).mp ht).split_l hZF hw hn hm succ fa alphabet space
     exact ⟨q,s,(stage.conditions q).mpr fq,hs,ending⟩
   have typed {t q s} (ht : M.mem t D) (ending : Fseq_end_d I ω t q s) : M.mem q C ∧ M.mem s B := by
-    obtain_dep ⟨q',s',hq,hs,ending'⟩ := split t ht
-    obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending' ending
+    haveₛ⟨q',s',hq,hs,ending'⟩ := split t ht
+    haveₛ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending' ending
     exact ⟨eq ▸ hq,es ▸ hs⟩
   have hE := hZF.1
   letₛ (point) F := ⟪t ∈ D ↦ v ∈ J | Fp_split_edge_d(ω, t, v)⟫ using I with fn, edges
   case value =>
     intro t ht
-    obtain_dep ⟨q,s,_,_,ending⟩ := split t ht
-    obtain_dep ⟨v,pair⟩ := (I).total q s
+    haveₛ⟨q,s,_,_,ending⟩ := split t ht
+    haveₛ⟨v,pair⟩ := (I).total q s
     refine ⟨v, ?_, ⟨q,s,pair,ending⟩, ?_⟩
     · exact (product.pair v).mpr ⟨q,(typed ht ending).1,s,(typed ht ending).2,pair⟩
     · intro w hw
-      obtain_dep ⟨q',s',pair',ending'⟩ := hw
-      obtain_dep ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending ending'
+      haveₛ⟨q',s',pair',ending'⟩ := hw
+      haveₛ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending ending'
       subst q' s'
       exact (I).unique pair pair'
   have bij : M.IsSetBijectionFromTo I F D J := by
     refine ⟨⟨fn,?_⟩,?_⟩
     · intro t u v tv uv
-      obtain_dep ⟨_,q,s,pair,ending⟩ := (edges t v).mp tv
-      obtain_dep ⟨_,q',s',pair',ending'⟩ := (edges u v).mp uv
-      obtain_dep ⟨eq,es⟩ := (I).injective pair pair'
+      haveₛ⟨_,q,s,pair,ending⟩ := (edges t v).mp tv
+      haveₛ⟨_,q',s',pair',ending'⟩ := (edges u v).mp uv
+      haveₛ⟨eq,es⟩ := (I).injective pair pair'
       subst q' s'
       balance [fseq_end_rebuild_l, hZF.1]
     · intro v hv
-      obtain_dep ⟨q,hq,s,hs,pair⟩ := (product.pair v).mp hv
-      obtain_dep ⟨t,ft,ending⟩ := ((stage.conditions q).mp hq).snoc_l hZF hw hn succ alphabet ((space s).mp hs)
+      haveₛ⟨q,hq,s,hs,pair⟩ := (product.pair v).mp hv
+      haveₛ⟨t,ft,ending⟩ := ((stage.conditions q).mp hq).snoc_l hZF hw hn succ alphabet ((space s).mp hs)
       have ht := (next.conditions t).mpr ft
       exact ⟨t,ht,(edges t v).mpr ⟨ht,q,s,pair,ending⟩⟩
   have mapped t u v w (tv : Entry_d M t v F) (uw : Entry_d M u w F) :
       Entry_d M v w T ↔ Entry_d M t u V := by
-    obtain_dep ⟨ht,q,s,pair,ending⟩ := (edges t v).mp tv
-    obtain_dep ⟨hu,q',s',pair',ending'⟩ := (edges u w).mp uw
+    haveₛ⟨ht,q,s,pair,ending⟩ := (edges t v).mp tv
+    haveₛ⟨hu,q',s',pair',ending'⟩ := (edges u w).mp uw
     have tq := typed ht ending
     have uq := typed hu ending'
     have le := fp_snoc_order_l hZF ((stage.conditions q).mp tq.1).domain
       ((stage.conditions q').mp uq.1).domain ending ending'
     constructor
     · intro vw
-      obtain_dep ⟨_,_,a,b,c,d,pair₀,pair₁,ac,bd⟩ := (product.order v w).mp vw
-      obtain_dep ⟨eq,es⟩ := (I).injective pair₀ pair
-      obtain_dep ⟨eq',es'⟩ := (I).injective pair₁ pair'
+      haveₛ⟨_,_,a,b,c,d,pair₀,pair₁,ac,bd⟩ := (product.order v w).mp vw
+      haveₛ⟨eq,es⟩ := (I).injective pair₀ pair
+      haveₛ⟨eq',es'⟩ := (I).injective pair₁ pair'
       subst a b c d
       exact (next.order t u).mpr ⟨ht,hu,le.mpr ⟨((stage.order q q').mp ac).2.2,((order s s').mp bd).2.2⟩⟩
     · intro tu
-      obtain_dep ⟨old,last⟩ := le.mp ((next.order t u).mp tu).2.2
+      haveₛ⟨old,last⟩ := le.mp ((next.order t u).mp tu).2.2
       exact (product.order v w).mpr ⟨fn.output_mem_of_pairMember tv,fn.output_mem_of_pairMember uw,
         q,s,q',s',pair,pair',(stage.order q q').mpr ⟨tq.1,uq.1,old⟩,(order s s').mpr ⟨tq.2,uq.2,last⟩⟩
   refine_pack ⟨J,T,F,product,O,bij,edges,dmap_of_order_l O
@@ -99,7 +100,7 @@ theoremₛ Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U}
     let ne {X x} (hx : M.mem x X) : x ≠ X := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) X (eq ▸ hx)
     balance via []
   · intro v hv _
-    obtain_dep ⟨t,_,tv⟩ := bij.2 v hv
+    haveₛ⟨t,_,tv⟩ := bij.2 v hv
     exact ⟨t,v,tv,O.refl v hv⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -142,13 +143,12 @@ theoremₛ Fp_prefix_d.successor_generic_l {ω A n m C S D V κ B U W a}
   have O := stage.order_l hZF
   have O' := next.order_l hZF
   haveₛ hE := preserves_zf_l via []
-  obtain_dep ⟨J,T,F,product,OP,bij,edges,map⟩ :=
-    (fillₛ stage.successor_map_l via [fa.1])
-  obtain_dep ⟨b,hb,top⟩ := stage.top_l hZF hw hn fa
+  haveₛ⟨J,T,F,product,OP,bij,edges,map⟩ := stage.successor_map_l via [fa.1]
+  haveₛ⟨b,hb,top⟩ := stage.top_l hZF hw hn fa
   haveₛ accepted := small.upward via [top a (small.proper a ha).1]
   have canonical := check_map_change_l O hZF small ha accepted e checks
   have bigOrder := image_cond_order_l (ZF.modelsKP hZF) hE.1 e ei ef L
-  obtain_dep ⟨generic,iso⟩ := product.extension_l hZF O L OP top small accepted e canonical
+  haveₛ⟨generic,iso⟩ := product.extension_l hZF O L OP top small accepted e canonical
     (fun _ _ _ _ => Iff.rfl) bigOrder big
   have reg := map.regular_l OP
   obtainₛ p from generic.inhabited
@@ -160,12 +160,12 @@ theoremₛ Fp_prefix_d.successor_generic_l {ω A n m C S D V κ B U W a}
     apply propext
     constructor
     · rintro ⟨v,tv,_,q,s,pair,hq,hs⟩
-      obtain_dep ⟨ht,q',s',pair',ending⟩ := (edges t v).mp tv
-      obtain_dep ⟨eq,es⟩ := (I).injective pair' pair
+      haveₛ⟨ht,q',s',pair',ending⟩ := (edges t v).mp tv
+      haveₛ⟨eq,es⟩ := (I).injective pair' pair
       subst q' s'
       balance via []
     · rintro ⟨ht,q,s,ending,hq,hs⟩
-      obtain_dep ⟨v,pair⟩ := (I).total q s
+      haveₛ⟨v,pair⟩ := (I).total q s
       have tv := (edges t v).mpr ⟨ht,q,s,pair,ending⟩
       exact_pack ⟨v,tv,bij.1.1.output_mem_of_pairMember tv,q,s,pair,hq,hs⟩
   exact ⟨same ▸ newGeneric,same ▸ newIso⟩
@@ -213,7 +213,7 @@ theoremₛ fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_
   have read {t q s} (ht : N.mem t D) (hq : N.mem q C) (ending : Fseq_end_d I ω t q s) :
       Fp_ready_d J (k m) F' (k t) ↔ Fp_ready_d J (k n) F (k q) ∧ M.mem (k s) K := by
     have ft := (next.conditions t).mp ht
-    obtain_dep ⟨m₀,n₀,data⟩ := ending
+    haveₛ⟨m₀,n₀,data⟩ := ending
     have en := data.prefix_sequence.2.2.2.eq hN.1 ((stage.conditions q).mp hq).domain
     subst n₀
     have seq : N.IsSequenceOfLength I t m :=
@@ -230,10 +230,10 @@ theoremₛ fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_
     · rintro ⟨ht,q,s,ending,⟨hq,ready⟩,hs⟩
       exact ⟨ht,(read ht hq ending).mpr ⟨ready,(accepted s).mp hs⟩⟩
     · rintro ⟨ht,ready⟩
-      obtain_dep ⟨q,s,fq,_,ending⟩ := ((next.conditions t).mp ht).split_l hN hw hn hm succ fa.1 alphabet space
+      haveₛ⟨q,s,fq,_,ending⟩ := ((next.conditions t).mp ht).split_l hN hw hn hm succ fa.1 alphabet space
       have hq := (stage.conditions q).mpr fq
       balance via [(read ht hq ending).mp ready]
-  obtain_dep ⟨Z,members⟩ := fp_ready_filter_l J hM (k m) F' (k D)
+  haveₛ⟨Z,members⟩ := fp_ready_filter_l J hM (k m) F' (k D)
   have same : Fp_follow_d hN ω D e (Em_generic_d e (fun s => M.mem (k s) K)) = (fun q => M.mem (k q) Z) := by
     funext q
     apply propext

@@ -47,7 +47,7 @@ theoremₛ below_value (h𝒩) ..
     (values hv)
     {child parent} (h : Below child parent) :
     mem 𝒩 (exprValue 𝒩 values child) (exprValue 𝒩 values parent) := by
-  obtain_dep ⟨index, body, rfl, rfl, hi⟩ := h
+  haveₛ⟨index, body, rfl, rfl, hi⟩ := h
   balance [expr_bound]
 
 /-- 只反演一条原规则；每个子行仍读取原内部轨迹。 -/
@@ -57,11 +57,11 @@ theoremₛ rule_ranked (h𝒩)
     ∃ head : Row (𝒩.Carrier .set), Natural 𝒩 head ∧ Value 𝒩 head = exprValue 𝒩 values rule.head ∧
       ∀ premise ∈ rule.premises, ∃ child : Row (𝒩.Carrier .set), Natural 𝒩 child ∧
         Value 𝒩 child = exprValue 𝒩 values premise ∧ mem 𝒩 child.input head.input := by
-  obtain_dep ⟨head, he, hChildren⟩ := ranked rule hRule
+  haveₛ⟨head, he, hChildren⟩ := ranked rule hRule
   refine ⟨head.map (exprValue 𝒩 values), by balance [map_natural] , ?_, ?_⟩
   · rw [value_map, he]
   · intro premise hp
-    obtain_dep ⟨child, hc, hd⟩ := hChildren premise hp
+    haveₛ⟨child, hc, hd⟩ := hChildren premise hp
     refine ⟨child.map (exprValue 𝒩 values), by balance [map_natural] , ?_, ?_⟩
     · rw [value_map, hc]
     · simpa only [Row.map_input] using below_value h𝒩 values hv hd

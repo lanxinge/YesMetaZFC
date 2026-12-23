@@ -25,7 +25,7 @@ variable {l : Nat} {ps : Fin l → M.Domain} {η : Env M l} {φ ψ : Formula 1 l
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 
 theoremₛ Ew_raw_d.exists_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J) (i : Fin l)
@@ -38,11 +38,11 @@ theoremₛ Ew_raw_d.exists_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J) (i 
       ∃ x, M.mem x (ρ.bound i) ∧ Formula.satisfies (ρ.push x) φ :=
     Formula.satisfies_existsMem_iff ..
   by_cases hit : Formula.satisfies η (Formula.existsMem (.bound i) φ)
-  · obtain_dep ⟨x,xi,sat⟩ := (read η).mp hit
-    obtain_dep ⟨q,_,qx⟩ := col.onto x (col.transitive _ (col.function.bound_l (val i)).2 _ xi)
-    have mem := (ew_cmp_iff_l false).mp ((raw.member_l Z hw ob lx dx base col qx (val i)).mp xi)
+  · haveₛ⟨x,xi,sat⟩ := (read η).mp hit
+    haveₛ⟨q,_,qx⟩ := col.onto x (col.transitive _ (col.function.bound_l (val i)).2 _ xi)
+    have mem := (ew_cmp_iff_l false).mp ((raw.member_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col qx (val i)).mp xi)
     refine (mem.and_l Z base hw (body q x qx)).mono_l fun e fe both ρ env => ⟨?_,fun _ => hit⟩
-    obtain_dep ⟨y,_,qy,_⟩ := (node qx).value_l k fe
+    haveₛ⟨y,_,qy,_⟩ := (node qx).value_l k fe
     exact fun _ => (read ρ).mpr ⟨y,both.1 _ _ qy (env i),(both.2 _ (env.push_l qy)).mp sat⟩
   let ψ : Formula 1 (l+1) := .conj (.mem .newest (.bound i.succ)) φ
   have split (ρ : Env M l) (x : M.Domain) :
@@ -50,20 +50,20 @@ theoremₛ Ew_raw_d.exists_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J) (i 
   rcases ew_witness_l Z hw ob lx dx base nodes (φ := ψ) (.conj (.mem ..) hd) ⟨⟨rfl,rfl⟩,hc⟩ with
       ⟨T,tr,_,no⟩ | ⟨q,nq,yes⟩
   · refine no.mono_l fun _ _ miss ρ env => ⟨fun h => (hit h).elim,fun h => ?_⟩
-    obtain_dep ⟨x,xi,sat⟩ := (read ρ).mp h
+    haveₛ⟨x,xi,sat⟩ := (read ρ).mp h
     obtain ⟨inside,empty⟩ := miss ρ env
     exact (empty x (tr _ (inside i) _ xi) ((split ρ x).mpr ⟨xi,sat⟩)).elim
-  · obtain_dep ⟨x,_,qx⟩ := col.function.2.1 q ((raw.node q).mpr nq)
+  · haveₛ⟨x,_,qx⟩ := col.function.2.1 q ((raw.node q).mpr nq)
     apply (hit ((read η).mpr ⟨x,?_,?_⟩)).elim
-    · apply (raw.member_l Z hw ob lx dx base col qx (val i)).mpr
+    · apply (raw.member_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col qx (val i)).mpr
       apply (ew_cmp_iff_l false).mpr
       refine Ew_big_d.mono_l yes fun e fe sat y z qy iz => ?_
       obtain ⟨ρ,env⟩ := ew_env_l k nodes fe
       obtain rfl := (nodes i).unique_l k fe (env i) iz
       exact ((split ρ y).mp (sat _ (env.push_l qy))).1
-    · obtain_dep ⟨e,fe,sat,eq⟩ := Ew_big_d.compatible_l Z base hw yes (body q x qx)
+    · haveₛ⟨e,fe,sat,eq⟩ := Ew_big_d.compatible_l Z base hw yes (body q x qx)
       obtain ⟨ρ,env⟩ := ew_env_l k nodes fe
-      obtain_dep ⟨y,_,qy,_⟩ := nq.value_l k fe
+      haveₛ⟨y,_,qy,_⟩ := nq.value_l k fe
       balance [env.push_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

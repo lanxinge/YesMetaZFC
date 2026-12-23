@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Step
 import YesMetaZFC.SetTheory.KP.Finite
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Successor
 /-! # Jensen 微后继 S(U)=s(U∪{U}) 的规范良序
@@ -19,7 +20,7 @@ theoremₛ rw_empty_order_l (hKP : M.Models KP) {E} (he : ∀ x, ¬ M.mem x E) :
   refine ⟨⟨fun p hp => (he p hp).elim, ⟨fun p hp => (he p hp).elim, fun p hp => (he p hp).elim⟩,
     fun p hp => (he p hp).elim⟩, ?_⟩
   intro X hx hn
-  obtain_dep ⟨x, hxx⟩ := hn
+  haveₛ⟨x, hxx⟩ := hn
   exact (he x (hx x hxx)).elim
 
 theoremₛ rw_singleton_order_l (hKP) {a Y E}
@@ -29,7 +30,7 @@ theoremₛ rw_singleton_order_l (hKP) {a Y E}
   refine ⟨⟨fun p hp => (he p hp).elim, ⟨fun x _ => empty x x, fun x _ y _ z _ h => (empty x y h).elim⟩,
     fun x hx y hy => Or.inl ((eq x hx).trans (eq y hy).symm ▸ (fun _ => Iff.rfl))⟩, ?_⟩
   intro X hx hn
-  obtain_dep ⟨x, hxx⟩ := hn
+  haveₛ⟨x, hxx⟩ := hn
   exact ⟨x, hxx, fun y hyy => Or.inl ((eq x (hx x hxx)).trans (eq y (hx y hyy)).symm ▸ (fun _ => Iff.rfl))⟩
 
 noncomputable defₛ Rw_adjoin_d (U R V S : M.Domain) : Prop := ∃ Y E,
@@ -38,44 +39,44 @@ noncomputable defₛ Rw_adjoin_d (U R V S : M.Domain) : Prop := ∃ Y E,
 theoremₛ rw_adjoin_exists_l (hKP U R) : ∃ V S, Rw_adjoin_d U R V S := by
   obtainₛ Y, hy := ⟪{U, U}⟫
   obtainₛ E, he := ⟪∅[M]⟫
-  obtain_dep ⟨V, S, hv, hs⟩ := rw_append_exists_l hKP U R Y E
+  haveₛ⟨V, S, hv, hs⟩ := rw_append_exists_l hKP U R Y E
   balance via []
 
 theoremₛ rw_adjoin_unique_l (hE : Extensional M) {U R V S V' S'} (h : Rw_adjoin_d (M := M) U R V S)
     (g : Rw_adjoin_d U R V' S') : V = V' ∧ S = S' := by
-  obtain_dep ⟨Y, E, hy, he, hv, hs⟩ := h
-  obtain_dep ⟨Y', E', hy', he', hv', hs'⟩ := g
+  haveₛ⟨Y, E, hy, he, hv, hs⟩ := h
+  haveₛ⟨Y', E', hy', he', hv', hs'⟩ := g
   have heq := hE.eq_of_same_members Y Y' (fun x => (hy x).trans (hy' x).symm); subst Y'
   have heq := hE.eq_of_same_members E E' (fun x => iff_of_false (he x) (he' x)); subst E'
   have heq := hE.eq_of_same_members V V' (fun x => (hv x).trans (hv' x).symm); subst V'
   balance [hs.unique_l]
 
 theoremₛ rw_adjoin_carrier_l (hE) .. (h) : M.SuccessorOf V U := by
-  obtain_dep ⟨Y, _, hy, _, hv, _⟩ := h
+  haveₛ⟨Y, _, hy, _, hv, _⟩ := h
   intro x
   exact (hv x).trans (or_congr_right ((hy x).trans
     ⟨fun h => (h.elim id id) ▸ (fun _ => Iff.rfl), fun h => Or.inl (hE.eq_of_same_members _ _ h)⟩))
 
 theoremₛ rw_adjoin_bound_l (hKP) .. (h) :
     ∀ x y, Rd_entry_d x y S → M.mem x V ∧ M.mem y V := by
-  obtain_dep ⟨_, _, _, _, _, hs⟩ := h
+  haveₛ⟨_, _, _, _, _, hs⟩ := h
   balance [hs.entry_l]
 
 theoremₛ rw_adjoin_correct_l (hKP) ..
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (h) :
     M.IsSetCodedWellOrder (kp_pair_l hKP) S V ∧ Rw_end_d U R V S := by
-  obtain_dep ⟨Y, E, hy, he, hv, hs⟩ := h
+  haveₛ⟨Y, E, hy, he, hv, hs⟩ := h
   exact ⟨by balance [rw_append_wellorder_l, rw_singleton_order_l] , rw_append_end_l hKP hv hs⟩
 
 noncomputable defₛ Rw_successor_d (U R V S) : Prop := ∃ A Q, Rw_adjoin_d U R A Q ∧ Rw_step_d A Q V S
 theoremₛ rw_successor_exists_l (hKP U R) : ∃ V S, Rw_successor_d U R V S := by
-  obtain_dep ⟨A, Q, ha⟩ := rw_adjoin_exists_l hKP U R
-  obtain_dep ⟨V, S, hv⟩ := rw_step_exists_l hKP A Q
+  haveₛ⟨A, Q, ha⟩ := rw_adjoin_exists_l hKP U R
+  haveₛ⟨V, S, hv⟩ := rw_step_exists_l hKP A Q
   balance via []
 theoremₛ rw_successor_unique_l (hE) {U R V S V' S'} (h : Rw_successor_d (M := M) U R V S)
     (g : Rw_successor_d U R V' S') : V = V' ∧ S = S' := by
-  obtain_dep ⟨A, Q, ha, h⟩ := h
-  obtain_dep ⟨A', Q', ha', g⟩ := g
+  haveₛ⟨A, Q, ha, h⟩ := h
+  haveₛ⟨A', Q', ha', g⟩ := g
   obtain ⟨rfl, rfl⟩ := rw_adjoin_unique_l hE ha ha'
   balance [rw_step_unique_l]
 
@@ -83,9 +84,9 @@ theoremₛ rw_successor_correct_l (hKP) {U R V S}
     (hr) (h : Rw_successor_d U R V S) :
     (∃ A, M.SuccessorOf A U ∧ Rd_step_d A V) ∧
       M.IsSetCodedWellOrder (kp_pair_l hKP) S V ∧ Rw_end_d U R V S := by
-  obtain_dep ⟨A, Q, ha, hs⟩ := h
+  haveₛ⟨A, Q, ha, hs⟩ := h
   haveₛ hA := rw_adjoin_correct_l via []
-  obtain_dep ⟨hv, hS, he⟩ := rw_step_correct_l hKP hA.1 (rw_adjoin_bound_l hKP ha) hs
+  haveₛ⟨hv, hS, he⟩ := rw_step_correct_l hKP hA.1 (rw_adjoin_bound_l hKP ha) hs
   exact ⟨⟨A, rw_adjoin_carrier_l hKP.1 ha, hv⟩, hS, rw_end_trans_l hA.2 he⟩
 
 theoremₛ rw_adjoin_transitive_l (hE) {U R A Q}
@@ -97,11 +98,11 @@ theoremₛ rw_adjoin_transitive_l (hE) {U R A Q}
 
 theoremₛ rw_successor_transitive_l (hKP) {U R V S}
     (hu) (h : Rw_successor_d U R V S) : M.TransitiveSet V := by
-  obtain_dep ⟨A, Q, ha, hs⟩ := h
+  haveₛ⟨A, Q, ha, hs⟩ := h
   balance [rd_step_transitive_l, hKP.1, rw_adjoin_transitive_l, rw_step_carrier_l]
 
 theoremₛ rw_successor_bounded_l {U R V S : M.Domain} (h : Rw_successor_d U R V S) : Rw_bound_d V S := by
-  obtain_dep ⟨A, Q, ⟨_, _, _, _, _, hq⟩, ⟨_, _, hf⟩⟩ := h
+  haveₛ⟨A, Q, ⟨_, _, _, _, _, hq⟩, ⟨_, _, hf⟩⟩ := h
   exact rw_fold_bounded_l hq.bounded_l hf
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -131,7 +132,7 @@ theoremₛ rw_domain_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (U P) :
   constructor
   · rintro ⟨h, g⟩ p
     refine ⟨h p, fun ⟨a, ha, b, hb, c, hc, hp⟩ => ?_⟩
-    obtain_dep ⟨q, hq, he⟩ := g a ha b hb c hc
+    haveₛ⟨q, hq, he⟩ := g a ha b hb c hc
     exact pn_triple_unique_l hKP.1 he hp ▸ hq
   · intro h
     refine ⟨fun p => (h p).mp, fun a ha b hb c hc => ?_⟩
@@ -153,7 +154,7 @@ theoremₛ rw_image_sat_l (hKP) .. (ρ k U P Y)
   constructor
   · rintro ⟨h, g⟩ x
     refine ⟨h x, fun ⟨p, hp, hx⟩ => ?_⟩
-    obtain_dep ⟨y, hy, he⟩ := g p hp
+    haveₛ⟨y, hy, he⟩ := g p hp
     exact rw_fun_unique_l hKP.1 he hx ▸ hy
   · intro h
     exact ⟨fun x => (h x).mp, fun p hpP => (rw_fun_total_l hKP k ((hp p).mp hpP)).elim
@@ -177,7 +178,7 @@ theoremₛ rw_table_sat_l (hKP) .. (φ : Delta0BinarySchema n) (ρ) (X S : M.Dom
   constructor
   · rintro ⟨h, g⟩ p
     refine ⟨h p, fun ⟨x, hx, y, hy, hp, hxy⟩ => ?_⟩
-    obtain_dep ⟨q, hq, hqS⟩ := g x hx y hy hxy
+    haveₛ⟨q, hq, hqS⟩ := g x hx y hy hxy
     exact kpair_unique_l M hKP.1 hq hp ▸ hqS
   · intro h
     exact ⟨fun p => (h p).mp, fun x hx y hy hxy => (h.entry_l hKP).mpr ⟨hx, hy, hxy⟩⟩

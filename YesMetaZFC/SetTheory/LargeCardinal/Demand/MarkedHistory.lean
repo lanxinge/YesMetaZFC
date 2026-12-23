@@ -33,7 +33,7 @@ structure Td_mark_tree_d (ω F L Y B D : M.Domain) : Prop where
 theoremₛ td_mark_tree_l {ω F L} (hw : M.IsOmega ω) :
     ∃ Y B D, Td_mark_tree_d Z ω F L Y B D := by
   obtainₛ Y, product := ⟪F × ω⟫ using I
-  obtain_dep ⟨B,words⟩ := ZF.fseq_space_exists_l I Z hw Y
+  haveₛ⟨B,words⟩ := ZF.fseq_space_exists_l I Z hw Y
   obtainₛ D, nodes := ⟪f ∈ B | Td_mark_word_d(L, f)⟫
   have push {f t n u : M.Domain} (sub : M.MemberSubset t f) : Rd_entry_d n u t → Rd_entry_d n u f :=
     fun ⟨p,pair,h⟩ => ⟨p,pair,sub p h⟩
@@ -51,16 +51,16 @@ theoremₛ Td_mark_tree_d.branch_iff_l {ω F L Y B D f}
   · intro branch
     have front {n m : M.Domain} (mw : M.mem m ω) (nm : M.mem n m) :
         ∃ p k, M.SuccessorOf k m ∧ M.mem p D ∧ M.IsRestrictionOf I p f k ∧ M.mem n k := by
-      obtain_dep ⟨k,su,kw⟩ := hw.1.2 m mw
-      obtain_dep ⟨p,hp,cut⟩ := (tree_branch_l I Z hw t.words ff).mp branch k kw
+      haveₛ⟨k,su,kw⟩ := hw.1.2 m mw
+      haveₛ⟨p,hp,cut⟩ := (tree_branch_l I Z hw t.words ff).mp branch k kw
       exact_pack ⟨p,k,su,hp,cut,(su n).mpr (.inl nm)⟩
     refine ⟨?_,?_⟩
     · intro n u nu
-      obtain_dep ⟨k,su,kw⟩ := hw.1.2 n (by chaseₛ)
-      obtain_dep ⟨p,hp,cut⟩ := (tree_branch_l I Z hw t.words ff).mp branch k kw
+      haveₛ⟨k,su,kw⟩ := hw.1.2 n (by chaseₛ)
+      haveₛ⟨p,hp,cut⟩ := (tree_branch_l I Z hw t.words ff).mp branch k kw
       exact (((t.nodes p).mp hp).2).1 n u ((cut.2 n u).mpr ⟨su.predecessor_mem,nu⟩)
     · intro n m u v nm nu mv
-      obtain_dep ⟨p,k,su,hp,cut,nk⟩ := front (by chaseₛ) nm
+      haveₛ⟨p,k,su,hp,cut,nk⟩ := front (by chaseₛ) nm
       exact (((t.nodes p).mp hp).2).2 n m u v nm
         ((cut.2 n u).mpr ⟨nk,nu⟩) ((cut.2 m v).mpr ⟨su.predecessor_mem,mv⟩)
   · intro all p hp sub
@@ -80,15 +80,15 @@ private theoremₛ td_mark_input_l {ω A F L Y h} (hw)
       ∀ n u p i, Rd_entry_d n u h → KPair_d M u p i → M.IsRestrictionOf I p f i := by
   have length {n u p i} (nu : Rd_entry_d n u h) (pu : KPair_d M u p i) :
       M.mem n i ∧ M.IsSetFunctionFromTo I p i A := by
-    obtain_dep ⟨a,ha,b,_,ab⟩ := (pair u).mp (by chaseₛ)
+    haveₛ⟨a,ha,b,_,ab⟩ := (pair u).mp (by chaseₛ)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab pu
-    obtain_dep ⟨p,j,s,d,up,ni,dom,_⟩ := valid.1 n u nu
+    haveₛ⟨p,j,s,d,up,ni,dom,_⟩ := valid.1 n u nu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M up pu
-    obtain_dep ⟨k,_,fn⟩ := (space p).mp ha
+    haveₛ⟨k,_,fn⟩ := (space p).mp ha
     exact ⟨ni,(fn.2.1.eq Z.1 dom) ▸ fn⟩
   have mono {n m u v p q i j} (nm : M.mem n m) (nu : Rd_entry_d n u h) (mv : Rd_entry_d m v h)
       (pu : KPair_d M u p i) (qv : KPair_d M v q j) : M.MemberSubset p q := by
-    obtain_dep ⟨a,b,c,d,_,_,ua,vc,sub,_⟩ := valid.2 n m u v nm nu mv
+    haveₛ⟨a,b,c,d,_,_,ua,vc,sub,_⟩ := valid.2 n m u v nm nu mv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ua pu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vc qv
     exact sub
@@ -98,12 +98,12 @@ private theoremₛ td_mark_input_l {ω A F L Y h} (hw)
   case value =>
     intro n hn
     chaseₛ [hh] at n as ⟨u,hu,nu⟩
-    obtain_dep ⟨p,_,i,_,pu⟩ := (pair u).mp hu
-    obtain_dep ⟨ni,fp⟩ := length nu pu
+    haveₛ⟨p,_,i,_,pu⟩ := (pair u).mp hu
+    haveₛ⟨ni,fp⟩ := length nu pu
     chaseₛ [fp] at n as ⟨x,_,nx⟩
     refine ⟨x, (length nu pu).2.output_mem_of_pairMember nx, ⟨n,u,p,i,nu,pu,nx⟩, ?_⟩
     intro y hy
-    obtain_dep ⟨m,v,q,j,mv,qv,ky⟩ := hy
+    haveₛ⟨m,v,q,j,mv,qv,ky⟩ := hy
     rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare n (hh.input_mem_of_pairMember nu)
       m (by chaseₛ) with eq | nm | mn
     · obtain rfl := Z.1.eq_of_same_members n m eq
@@ -114,12 +114,12 @@ private theoremₛ td_mark_input_l {ω A F L Y h} (hw)
     · exact (length nu pu).2.1.2 n x y nx (push (mono mn mv nu qv pu) ky)
   refine ⟨f,ff,fun n u p i nu pu => (ds_restrict_iff_l I (length nu pu).2 ff.1).mpr ?_⟩
   intro z hz
-  obtain_dep ⟨k,x,kx⟩ := (length nu pu).2.1.1 z hz
+  haveₛ⟨k,x,kx⟩ := (length nu pu).2.1.1 z hz
   have kw := hw.transitive (ZF.modelsKP Z) i
-    (by obtain_dep ⟨a,_,b,bw,pr⟩ := (pair u).mp (by chaseₛ)
+    (by haveₛ⟨a,_,b,bw,pr⟩ := (pair u).mp (by chaseₛ)
         exact (kpair_injective_l M pr pu).2 ▸ bw)
     k ((length nu pu).2.input_mem_of_pairMember ⟨z,kx,hz⟩)
-  obtain_dep ⟨z',pr,zf⟩ := (read k x).mpr ⟨kw,⟨n,u,p,i,nu,pu,⟨z,kx,hz⟩⟩⟩
+  haveₛ⟨z',pr,zf⟩ := (read k x).mpr ⟨kw,⟨n,u,p,i,nu,pu,⟨z,kx,hz⟩⟩⟩
   exact kpair_unique_l M Z.1 pr kx ▸ zf
 
 /-- 恢复的迭代枝恰为标记的树序下闭包，每一行仍读取原表的精确限制。 -/
@@ -141,43 +141,43 @@ theoremₛ Td_mark_tree_d.run_l {g} {A X D K r a F S L Y C V h}
       Td_mark_trace_d Z (g 0) L h f B (U 0) (U 1) (U 2) (U 3) := by
   have hw := choice.initial.elim fun _ h => h.2.tree.omega
   have valid := (t.branch_iff_l Z hw hh).mp path
-  obtain_dep ⟨f,ff,restrict⟩ := td_mark_input_l Z hw table.space t.alphabet hh valid
-  obtain_dep ⟨H,run⟩ := choice.run_l Z zero empty ha ff.1 (fun _ _ e => by chaseₛ)
-  obtain_dep ⟨U,union⟩ := run.union_l Z
-  obtain_dep ⟨_,v,_,fv,read⟩ := cl_pair_maps_l Z t.alphabet
-  obtain_dep ⟨j,fj,proj⟩ := ZF.fseq_compose_l I Z fv hh
+  haveₛ⟨f,ff,restrict⟩ := td_mark_input_l Z hw table.space t.alphabet hh valid
+  haveₛ⟨H,run⟩ := choice.run_l Z zero empty ha ff.1 (fun _ _ e => by chaseₛ)
+  haveₛ⟨U,union⟩ := run.union_l Z
+  haveₛ⟨_,v,_,fv,read⟩ := cl_pair_maps_l Z t.alphabet
+  haveₛ⟨j,fj,proj⟩ := ZF.fseq_compose_l I Z fv hh
   have mark {n u p i} (nu : Rd_entry_d n u h) (pu : KPair_d M u p i) : Rd_entry_d n i j :=
     (proj.2 n i).mpr ⟨u,nu,(read u p i (by chaseₛ) pu).2⟩
   have decode {n i} (ni : Rd_entry_d n i j) : ∃ u p, Rd_entry_d n u h ∧ KPair_d M u p i := by
-    obtain_dep ⟨u,nu,ui⟩ := (proj.2 n i).mp ni
-    obtain_dep ⟨p,_,k,_,pu⟩ := (t.alphabet u).mp (by chaseₛ)
+    haveₛ⟨u,nu,ui⟩ := (proj.2 n i).mp ni
+    haveₛ⟨p,_,k,_,pu⟩ := (t.alphabet u).mp (by chaseₛ)
     have eq := fv.1.2 u k i (read u p k (by chaseₛ) pu).2 ui
     exact ⟨u,p,nu,eq ▸ pu⟩
   have record {n u p i s} (nu : Rd_entry_d n u h) (pu : KPair_d M u p i) (ps : Rd_entry_d p s L) :
       ∃ v : Fin 66 → M.Domain, Rt_tuple_d v s ∧ M.mem i (v 6) ∧ Td_history_cut_d (U 0) (U 1) (U 2) (U 3) v := by
     have iw := fj.output_mem_of_pairMember (mark nu pu)
-    obtain_dep ⟨p',s',v,cut,entry,tuple,inside,exactness⟩ := fillₛ table.stage_l via
+    haveₛ⟨p',s',v,cut,entry,tuple,inside,exactness⟩ := table.stage_l via
       [(fn0_function_l (ZF.modelsKP Z) choice.function).1]
     obtain rfl := (restrict n u p i nu pu).eq Z.1 cut
     obtain rfl := table.function.1.2 p s s' ps entry
     exact ⟨v,tuple,inside,exactness⟩
   have step n m i k (su : M.SuccessorOf m n) (ni : Rd_entry_d n i j) (mk : Rd_entry_d m k j) :
       M.mem i k ∧ Rd_entry_d i k (U 0) := by
-    obtain_dep ⟨u,p,nu,pu⟩ := decode ni
-    obtain_dep ⟨v,q,mv,qv⟩ := decode mk
-    obtain_dep ⟨p',i',q',k',s,T,up,vq,_,lt,qs,coord,edge⟩ := valid.2 n m u v su.predecessor_mem nu mv
+    haveₛ⟨u,p,nu,pu⟩ := decode ni
+    haveₛ⟨v,q,mv,qv⟩ := decode mk
+    haveₛ⟨p',i',q',k',s,T,up,vq,_,lt,qs,coord,edge⟩ := valid.2 n m u v su.predecessor_mem nu mv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pu up
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M qv vq
-    obtain_dep ⟨w,tuple,inside,cut⟩ := record mv vq qs
+    haveₛ⟨w,tuple,inside,cut⟩ := record mv vq qs
     have ie := (cut.order i k inside).mpr ((coord.read_l w tuple).symm ▸ edge)
     exact ⟨lt,ie⟩
-  obtain_dep ⟨above,B,branch,include₀⟩ := it_cofinal_trace_l Z hw union.tree.diagram.order fj step
+  haveₛ⟨above,B,branch,include₀⟩ := it_cofinal_trace_l Z hw union.tree.diagram.order fj step
   refine_pack ⟨f,H,B,U,ff,run,union,branch,?_,fun n u p i s nu pu ps =>
     ⟨include₀ n i (mark nu pu),restrict n u p i nu pu,record nu pu ps⟩⟩
   intro k
   refine ⟨fun kb => ?_,fun ⟨n,u,p,i,nu,pu,ki⟩ => branch.down k i ki (include₀ n i (mark nu pu))⟩
-  obtain_dep ⟨n,i,ni,ki⟩ := above k (branch.subset k kb)
-  obtain_dep ⟨u,p,nu,pu⟩ := decode ni
+  haveₛ⟨n,i,ni,ki⟩ := above k (branch.subset k kb)
+  haveₛ⟨u,p,nu,pu⟩ := decode ni
   exact_pack ⟨n,u,p,i,nu,pu,branch.forward_l union.tree.diagram.order kb (include₀ n i ni) (.inr ki)⟩
 
 set_predicate Td_mark_splice_d / td_mark_splice_m (f J n u) in M using Z.1, I :=
@@ -200,13 +200,13 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
   case value =>
     intro n nw
     chaseₛ [code.function] at n as ⟨v, vN, nv⟩
-    obtain_dep ⟨i, iw, k, _, vk⟩ := (code.pair v).mp vN
-    obtain_dep ⟨p, fp, rp, _⟩ := ds_prefix_l I Z hw ff iw
-    obtain_dep ⟨u, up⟩ := (I).total p i
+    haveₛ⟨i, iw, k, _, vk⟩ := (code.pair v).mp vN
+    haveₛ⟨p, fp, rp, _⟩ := ds_prefix_l I Z hw ff iw
+    haveₛ⟨u, up⟩ := (I).total p i
     have mem := (table.space p).mpr ⟨i, iw, fp⟩
     refine ⟨u, (t.alphabet u).mpr ⟨p, mem, i, iw, up⟩, ⟨v, p, i, k, nv, vk, up, rp⟩, ?_⟩
     intro u' hu'
-    obtain_dep ⟨w, q, j, l, wn, wl, uq, rq⟩ := hu'
+    haveₛ⟨w, q, j, l, wn, wl, uq, rq⟩ := hu'
     obtain rfl := code.function.1.2 n v w nv wn
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M vk wl
     obtain rfl := rp.eq Z.1 rq
@@ -214,33 +214,33 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
   have read n u : Rd_entry_d n u h ↔ Td_mark_splice_d Z f J n u :=
     (entry n u).trans (
       ⟨And.right,fun v => ⟨by
-        obtain_dep ⟨_,_,_,_,nv,_⟩ := v
+        haveₛ⟨_,_,_,_,nv,_⟩ := v
         chaseₛ [code] ,v⟩⟩)
   have record {p i : M.Domain} (iw : M.mem i (g 0)) (rp : M.IsRestrictionOf I p f i) :
       ∃ s, ∃ w : Fin 66 → M.Domain, Rd_entry_d p s L ∧ Rt_tuple_d w s ∧ M.mem i (w 6) ∧
         Td_history_cut_d (U 0) (U 1) (U 2) (U 3) w := by
-    obtain_dep ⟨q,s,w,rq,qs,tuple,inside,cut⟩ := fillₛ table.stage_l via []
+    haveₛ⟨q,s,w,rq,qs,tuple,inside,cut⟩ := table.stage_l via []
     exact_pack ⟨s,w,(rq.eq Z.1 rp) ▸ qs,tuple,inside,cut⟩
   have tests {n v i k} (nv : Rd_entry_d n v J) (vk : KPair_d M v i k) :
       ∃ u b, It_prefix_decode_d ν v u ∧ KPair_d M u i b ∧ M.mem i B ∧ M.mem n i := by
-    obtain_dep ⟨u, ⟨j,l,b',vl,uj,b'l⟩, test⟩ := code.row n v nv
+    haveₛ⟨u, ⟨j,l,b',vl,uj,b'l⟩, test⟩ := code.row n v nv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk vl
-    obtain_dep ⟨j,b,m,c,X',R,w,z,d,A',S',e,ub,ib,ni,_⟩ := test
+    haveₛ⟨j,b,m,c,X',R,w,z,d,A',S',e,ub,ib,ni,_⟩ := test
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M uj ub
     balance via []
   refine_pack ⟨h,fh,(t.branch_iff_l Z hw fh).mpr ⟨?_,?_⟩,read,branch,?_,?_⟩
   · intro n u nu
-    obtain_dep ⟨v,p,i,k,nv,vk,up,rp⟩ := (read n u).mp nu
-    obtain_dep ⟨_,_,_,_,ib,ni⟩ := tests nv vk
-    obtain_dep ⟨s,w,ps,tuple,inside,_⟩ := record (branch.subset i ib) rp
+    haveₛ⟨v,p,i,k,nv,vk,up,rp⟩ := (read n u).mp nu
+    haveₛ⟨_,_,_,_,ib,ni⟩ := tests nv vk
+    haveₛ⟨s,w,ps,tuple,inside,_⟩ := record (branch.subset i ib) rp
     have dom := (rp.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) i (branch.subset i ib))).2.1
     balance via []
   · intro n m u v nm nu mv
-    obtain_dep ⟨b,p,i,k,nb,bk,up,rp⟩ := (read n u).mp nu
-    obtain_dep ⟨c,q,j,l,mc,cl,vq,rq⟩ := (read m v).mp mv
-    obtain_dep ⟨s₀,a₀,ds₀,sa₀,ib,_⟩ := tests nb bk
-    obtain_dep ⟨s₁,a₁,ds₁,sa₁,jb,_⟩ := tests mc cl
-    obtain_dep ⟨i',j',a',b',_,_,_,_,_,sa',sb',ij,_⟩ := fillₛ code.link via []
+    haveₛ⟨b,p,i,k,nb,bk,up,rp⟩ := (read n u).mp nu
+    haveₛ⟨c,q,j,l,mc,cl,vq,rq⟩ := (read m v).mp mv
+    haveₛ⟨s₀,a₀,ds₀,sa₀,ib,_⟩ := tests nb bk
+    haveₛ⟨s₁,a₁,ds₁,sa₁,jb,_⟩ := tests mc cl
+    haveₛ⟨i',j',a',b',_,_,_,_,_,sa',sb',ij,_⟩ := code.link via []
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M sa₀ sa'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M sa₁ sb'
     have iw := branch.subset i ib
@@ -248,24 +248,24 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
     have ip := rp.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) i iw)
     have jq := rq.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) j jw)
     haveₛ sub := ds_prefix_mono_l via [jq.1, (hw.isOrdinal (ZF.modelsKP Z)).mem jw |>.transitive.memberSubset ij]
-    obtain_dep ⟨s,w,qs,tuple,inside,cut⟩ := record jw rq
+    haveₛ⟨s,w,qs,tuple,inside,cut⟩ := record jw rq
     have edge := branch.forward_l union.tree.diagram.order ib jb (.inr ij)
     exact_pack ⟨p,i,q,j,s,w 7,up,vq,sub,ij,qs,⟨w,tuple,rfl⟩,(cut.order i j inside).mp edge⟩
 
   · intro k
     refine ⟨fun kb => ?_,fun ⟨n,u,p,i,nu,up,ki⟩ => ?_⟩
     · chaseₛ [fh, (branch.subset k kb)] at k as ⟨u,_,ku⟩
-      obtain_dep ⟨v,p,i,l,kv,vl,up,_⟩ := (read k u).mp ku
-      obtain_dep ⟨_,_,_,_,ib,ki⟩ := tests kv vl
+      haveₛ⟨v,p,i,l,kv,vl,up,_⟩ := (read k u).mp ku
+      haveₛ⟨_,_,_,_,ib,ki⟩ := tests kv vl
       exact_pack ⟨k,u,p,i,ku,up,branch.forward_l union.tree.diagram.order kb ib (.inr ki)⟩
-    · obtain_dep ⟨v,q,j,l,nv,vl,uq,_⟩ := (read n u).mp nu
+    · haveₛ⟨v,q,j,l,nv,vl,uq,_⟩ := (read n u).mp nu
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq
       balance [branch.down] via [tests nv vl]
   · intro n u p i s nu up ps
-    obtain_dep ⟨v,q,j,l,nv,vl,uq,rq⟩ := (read n u).mp nu
+    haveₛ⟨v,q,j,l,nv,vl,uq,rq⟩ := (read n u).mp nu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq
-    obtain_dep ⟨_,_,_,_,ib,_⟩ := tests nv vl
-    obtain_dep ⟨s',w,ps',tuple,inside,cut⟩ := record (branch.subset i ib) rq
+    haveₛ⟨_,_,_,_,ib,_⟩ := tests nv vl
+    haveₛ⟨s',w,ps',tuple,inside,cut⟩ := record (branch.subset i ib) rq
     chaseₛ [table]
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
@@ -320,10 +320,10 @@ theoremₛ Td_mark_pool_d.run_trace_l {ω o c X C V B A₀ S₀ x ν N J f H}
   have b : It_branch_d (p.g 0) (U 0) B := pool.time.symm ▸ branch
   have code' : It_prefix_codes_d Z (p.g 0) (p.g 2) (U 1) (U 2) B A₀ S₀ x ν N J := by
     simpa only [pool.time,pool.zero] using code
-  obtain_dep ⟨h,fh,path,read,exactness⟩ := pool.tree.prefix_codes_l Z pool.table
+  haveₛ⟨h,fh,path,read,exactness⟩ := pool.tree.prefix_codes_l Z pool.table
     (fn0_function_l (ZF.modelsKP Z) pool.choice.function).1 ff run union b code'
   refine ⟨h,pool.time ▸ fh,path,pool.time ▸ exactness,fun n u v q i j k nu nv up vk => ?_⟩
-  obtain_dep ⟨v',q',i',k',nv',vk',uq',_⟩ := (read n u).mp nu
+  haveₛ⟨v',q',i',k',nv',vk',uq',_⟩ := (read n u).mp nu
   chaseₛ [code]
 
 end YesMetaZFC.SetTheory.LargeCardinal

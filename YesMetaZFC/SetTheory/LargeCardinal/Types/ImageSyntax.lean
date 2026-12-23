@@ -41,7 +41,7 @@ theoremₛ ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y 
   unfold Ti_image_native_d
   constructor
   · rintro ⟨rank, source, hL, hk, ht, quality, rest⟩
-    obtain_dep ⟨loc, card, strong⟩ := ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
+    haveₛ⟨loc, card, strong⟩ := ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
       (ex_quality_sat_l hKP ρ ω κ L X F source)).mp quality
     exact_pack ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩
   · rintro ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩

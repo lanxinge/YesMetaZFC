@@ -2,6 +2,7 @@ import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.EM.FiniteTerm
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标准原公式的真实弱 Skolem 标签
 
@@ -22,7 +23,7 @@ noncomputable defₛ St_code_d {n} (ω : M.Domain) (φ : Formula 0 (n+1)) (a i :
 /-- 编译标签是实际存在的内部对象，不从存在证明中提取宿主标签函数。 -/
 theoremₛ st_code_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
     {n} (φ) (hφ : φ.FreeClosed) : ∃ a i, St_code_d I ω φ a i := by
-  obtain_dep ⟨a, l, F, r, v, ha, hv, compile⟩ := source_compile_l I hZF hω φ hφ
+  haveₛ⟨a, l, F, r, v, ha, hv, compile⟩ := source_compile_l I hZF hω φ hφ
   exact_pack ⟨a, v (Fin.last n), l, F, r, v, ha, hv, hv (Fin.last n), compile⟩
 
 /-- 输入在首 n 槽，输出在末槽；自由赋值保留为任意给定环境。 -/
@@ -56,11 +57,11 @@ theoremₛ St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Dom
     (code : St_code_d I ω φ a i) (u x : (N).Domain) (w : Fin m → (N).Domain)
     (e : FreeVarId → (N).Domain) (seq : Wt_seq_d I (fun j => (w j).val) s) :
     Ssk_wit_d I ω c X u.val a i s x.val ↔ St_pred_d φ e (St_pad_m u w) x := by
-  obtain_dep ⟨l, F, r, v, ha, hv, hi, compile⟩ := code
+  haveₛ⟨l, F, r, v, ha, hv, hi, compile⟩ := code
   obtainₛ b from num_exists_l (ZF.modelsKP hZF) m
   have hs := seq.function_l I (ZF.modelsKP hZF) hb (fun j => (w j).property)
-  obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs u.property
-  obtain_dep ⟨g, hg, hgg⟩ := senv_update_exists_l I hZF hff (num_mem_l hZF.1 hω hi) x.property
+  haveₛ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs u.property
+  haveₛ⟨g, hg, hgg⟩ := senv_update_exists_l I hZF hff (num_mem_l hZF.1 hω hi) x.property
   letₛ E := ⟪ω ⟶ X⟫ using I
   have params : ∀ j, M.PairMember I (v j) ((St_env_m e (St_pad_m u w) x).bound j).val g := by
     refine Fin.lastCases ?_ (fun j => ?_)
@@ -76,8 +77,8 @@ theoremₛ St_code_d.witness_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Dom
           (seq.entries _ _).mpr ⟨⟨j.val, hm⟩, hv j.castSucc, by simp [St_pad_m, hm]⟩⟩
       · refine Or.inr ⟨?_, by simp [St_pad_m, hm]⟩
         intro hjb
-        obtain_dep ⟨y, _, hy⟩ := hs.2.2 _ hjb
-        obtain_dep ⟨k, hk, _⟩ := (seq.entries _ y).mp hy
+        haveₛ⟨y, _, hy⟩ := hs.2.2 _ hjb
+        haveₛ⟨k, hk, _⟩ := (seq.entries _ y).mp hy
         exact hm ((num_injective_l (ZF.modelsKP hZF) (hv j.castSucc) hk).symm ▸ k.isLt)
   exact (ssk_wit_decode_l I hZF.1 (num_mem_l hZF.1 hω hb) hs hf hg).trans
     ((satisfies_decode_l I hZF.1 hM ha hE).trans

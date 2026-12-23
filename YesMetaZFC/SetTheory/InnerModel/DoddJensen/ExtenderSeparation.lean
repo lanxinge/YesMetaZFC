@@ -47,37 +47,37 @@ theoremₛ truth_l {P} (xd : M.mem ξ δ)
 
 theoremₛ reduce_l (proj : Dj_projectable_d κ X A G) (xp) :
     ∃ f, M.mem f G ∧ Cp0_d κ κ A p x.fn f := by
-  obtain_dep ⟨fp, _, pp, _⟩ := xp
+  haveₛ⟨fp, _, pp, _⟩ := xp
   exact proj p x.fn (s.inject.1.input_mem_of_pairMember pp) fp x.member
 
 theoremₛ joint_project_l (proj) : Dj_joint_d κ δ j A G := by
   intro a b ad bd
-  obtain_dep ⟨u,p,q,ud,ap,bq⟩ := s.joint ad bd
+  haveₛ⟨u,p,q,ud,ap,bq⟩ := s.joint ad bd
   have lift {p t} (h : Dj_proj_d κ j u t p) : Dj_relabel_d κ A G p := by
-    obtain_dep ⟨fp,_,pp,_⟩ := h
+    haveₛ⟨fp,_,pp,_⟩ := h
     exact fun f => proj p f (s.inject.1.input_mem_of_pairMember pp) fp
   balance via []
 
 theoremₛ ext_l (joint : Dj_joint_d κ δ j A G) (dist : Dj_distinguish_d G)
     (same : ∀ z : Dj_term_m G δ, z.test x κ j M.mem ↔ z.test y κ j M.mem) : x.test y κ j Eq := by
-  obtain_dep ⟨ξ,p,q,xd,xp,yq,left,right⟩ := joint x.index y.index
-  obtain_dep ⟨f,fg,cf⟩ := left x.fn x.member
-  obtain_dep ⟨g,gg,cg⟩ := right y.fn y.member
-  obtain_dep ⟨r, rg, witness⟩ := dist f g fg gg
+  haveₛ⟨ξ,p,q,xd,xp,yq,left,right⟩ := joint x.index y.index
+  haveₛ⟨f,fg,cf⟩ := left x.fn x.member
+  haveₛ⟨g,gg,cg⟩ := right y.fn y.member
+  haveₛ⟨r, rg, witness⟩ := dist f g fg gg
   let z : Dj_term_m G δ := ⟨r, ξ, rg, xd⟩
-  obtain_dep ⟨l, zl, id⟩ := s.identity_l Z (s.sub _ xd)
+  haveₛ⟨l, zl, id⟩ := s.identity_l Z (s.sub _ xd)
   have cr : Cp0_d κ κ A l r r := by
     have fr := s.functions _ rg
     refine ⟨fr, fun i ik => ?_⟩
-    obtain_dep ⟨u, ua, iu⟩ := fr.2.1 i ik
+    haveₛ⟨u, ua, iu⟩ := fr.2.1 i ik
     exact ⟨i, ik, u, ua, id i ik, iu, iu⟩
   have tx := s.truth_l Z (x := z) (y := x) xd zl xp (s.member _ _ rg x.member) cr cf
   have ty := s.truth_l Z (x := z) (y := y) xd zl yq (s.member _ _ rg y.member) cr cg
   have eq := s.truth_l Z (x := x) (y := y) xd xp yq (s.equal _ _ x.member y.member) cf cg
-  obtain_dep ⟨i, ik, ⟨ix, iy⟩, test⟩ := s.realize_l Z (s.principal_l Z (s.sub _ xd)) (s.inter_l Z (s.inter_l Z tx ty) eq)
-  obtain_dep ⟨u, _, iu⟩ := cf.1.2.1 i ik
-  obtain_dep ⟨v, _, iv⟩ := cg.1.2.1 i ik
-  obtain_dep ⟨w, _, iw⟩ := cr.1.2.1 i ik
+  haveₛ⟨i, ik, ⟨ix, iy⟩, test⟩ := s.realize_l Z (s.principal_l Z (s.sub _ xd)) (s.inter_l Z (s.inter_l Z tx ty) eq)
+  haveₛ⟨u, _, iu⟩ := cf.1.2.1 i ik
+  haveₛ⟨v, _, iv⟩ := cg.1.2.1 i ik
+  haveₛ⟨w, _, iw⟩ := cr.1.2.1 i ik
   exact (test u v iu iv).mp (fillₛ witness via [(ix w u iw iu).trans ((same z).trans (iy w v iw iv).symm)])
 
 end Dj_ext_d

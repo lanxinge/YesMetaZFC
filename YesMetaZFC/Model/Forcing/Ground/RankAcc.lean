@@ -55,7 +55,7 @@ theoremₛ image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e)
     induction acc with
     | intro α _ ih =>
       intro V W rV rW a ha
-      obtain_dep ⟨β,V',βα,r',sub⟩ := (ZF.v_unfold_l I z rV a).mp ha
+      haveₛ⟨β,V',βα,r',sub⟩ := (ZF.v_unfold_l I z rV a).mp ha
       have eβα := (image_member_l e ei ef).mpr βα
       obtain ⟨W',w'⟩ := ZF.v_exists_l J Z ((v_ordinal_l J rW).mem eβα)
       apply (ZF.v_unfold_l J Z rW (e a)).mpr
@@ -76,7 +76,7 @@ theoremₛ image_rank_mem_iff_l (z : M.Models ZF) (Z e ei ef)
     induction h with
     | intro α _ ih =>
       intro V W rV rW a aw
-      obtain_dep ⟨ξ,U,ξa,ru,sub⟩ := (ZF.v_unfold_l J Z rW (e a)).mp aw
+      haveₛ⟨ξ,U,ξa,ru,sub⟩ := (ZF.v_unfold_l J Z rW (e a)).mp aw
       obtain ⟨β,βa,rfl⟩ := (ef α ξ).mp ξa
       obtain ⟨T,rT⟩ := ZF.v_exists_l I z ((v_ordinal_l I rV).mem βa)
       exact (ZF.v_unfold_l I z rV a).mpr ⟨β,T,βa,rT,fun b hb =>

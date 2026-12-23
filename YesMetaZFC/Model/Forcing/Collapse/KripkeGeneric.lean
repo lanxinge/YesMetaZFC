@@ -23,9 +23,8 @@ theoremₛ kripke_generic_l {C S z a ω κ Q T} (O : Cond_order_d M C S z)
       Miso_over_d (extension_l M hZF Q T Q (Pull_generic_d M Γ H)) (extension_l M hZF C S z H)
         (Gval_d M Q T Q (Pull_generic_d M Γ H)) (Gval_d M C S z H) := by
   have pos := generic.proper a ha
-  obtain_dep ⟨b,V,w,f,hb,ab,checkV,checkW,name⟩ := collapse.name_l hZFC O pos.1 pos.2
-  obtain_dep ⟨D,F,U,Γ,cone,_,sequences,sequenceOrder,_,map⟩ :=
-    (fillₛ kripke_map_l via [])
+  haveₛ⟨b,V,w,f,hb,ab,checkV,checkW,name⟩ := collapse.name_l hZFC O pos.1 pos.2
+  haveₛ⟨D,F,U,Γ,cone,_,sequences,sequenceOrder,_,map⟩ := kripke_map_l via []
   have eq : F = Q := hZF.1.eq_of_same_members F Q (fun p => (sequences p).trans (space p).symm)
   subst F
   have same p q : Entry_d M p q U ↔ Entry_d M p q T := (sequenceOrder p q).trans (order p q).symm
@@ -34,7 +33,7 @@ theoremₛ kripke_generic_l {C S z a ω κ Q T} (O : Cond_order_d M C S z)
     · intro p q x y px qy pq
       balance [map.mono, ((same p q).mpr pq)]
     · intro p q x y px qy compat
-      obtain_dep ⟨r,rp,rq⟩ := fillₛ map.compat via []
+      haveₛ⟨r,rp,rq⟩ := map.compat via []
       exact ⟨r,⟨rp.1,rp.2.1,(same r p).mp rp.2.2⟩,(same r q).mp rq⟩
   have reg := map'.cone_regular_l O pos.1 cone
   have dense q (hq : Below_d M C S z q a) : ∃ p r, Entry_d M p r Γ ∧ Entry_d M r q S :=

@@ -8,6 +8,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.SetTheory.CumulativeRelativeClosure
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 初等嵌入保持内部名称与原力迫关系
 
@@ -114,7 +115,7 @@ theoremₛ em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ 
     | free i => balance [em_lift_value_l, (values (.free i)), hM.1, hN.1]
   have forward (ψ : Formula 1 n) (hs : ψ.FreeClosed) (h : Formula.satisfies ρ ψ) :
       Formula.satisfies (image_env_l f ρ) ψ := by
-    obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hM hU ψ hs η ρ values).mpr h
+    haveₛ⟨p, hp, forced⟩ := (forcing_truth_l O hM hU ψ hs η ρ values).mpr h
     exact (fillₛ forcing_truth_l via [hs, values']).mp
       ⟨e p, accepted p hp, by balance [Iff.mp, em_forces_l]⟩
   refine ⟨forward φ hc, fun h => Classical.byContradiction (fun no => ?_)⟩
@@ -136,10 +137,10 @@ theoremₛ em_lift_ground_l {p} (hp : U p) :
       (∀ x t, Check_d M p x t → Qval_d M P R z U t (a x)) ∧
       (∀ y t, Check_d N (e p) y t → Qval_d N (e P) (e R) (e z) V t (b y)) ∧
       ∀ x, em_lift_l hM.1 hN.1 j hj accepted (a x) = b (e x) := by
-  obtain_dep ⟨a, ha, _, _⟩ := check_map_l O hM hU hp
-  obtain_dep ⟨b, hb, _, _⟩ := check_map_l (em_order_l hM.1 hN.1 j hj O) hN hV (accepted p hp)
+  haveₛ⟨a, ha, _, _⟩ := check_map_l O hM hU hp
+  haveₛ⟨b, hb, _, _⟩ := check_map_l (em_order_l hM.1 hN.1 j hj O) hN hV (accepted p hp)
   refine ⟨a, b, ha, hb, fun x => ?_⟩
-  obtain_dep ⟨t, ht, _⟩ := zf_check_l M hM (hU.proper p hp).1 x
+  haveₛ⟨t, ht, _⟩ := zf_check_l M hM (hU.proper p hp).1 x
   exact qval_unique_l (em_lift_value_l hM.1 hN.1 j hj accepted (ha x t ht))
     (fillₛ hb .. ((em_check_l hM.1 hN.1 j hj).mp ht))
 
@@ -205,18 +206,18 @@ theoremₛ em_generic_l {P R z} {U}
     obtain ⟨b, hb, rfl⟩ := conditions q hq
     exact ⟨b, by balance [hU.upward, Iff.mpr, em_entry_l, hN.1] , rfl⟩
   · rintro p q ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    obtain_dep ⟨c, hc, ca, cb⟩ := hU.directed a b ha hb
+    haveₛ⟨c, hc, ca, cb⟩ := hU.directed a b ha hb
     exact ⟨e c, ⟨c, hc, rfl⟩, (em_entry_l hM hN.1 j hj c a R).mp ca, (em_entry_l hM hN.1 j hj c b R).mp cb⟩
   · rintro p ⟨a, ha, rfl⟩ D dense
     obtainₛ K, inter := ⟪z ∈ D | z ∈ ⌜(e P)⌝ₛ⟫
-    obtain_dep ⟨C, eq⟩ := subsets K (fun q hq => ((inter q).mp hq).2)
+    haveₛ⟨C, eq⟩ := subsets K (fun q hq => ((inter q).mp hq).2)
     have dense' : Dense_d M P R z (fun q => M.mem q C) a := by
       intro b hb
-      obtain_dep ⟨q, hq, hd⟩ := dense (e b) ((em_below_l hM hN.1 j hj P R z b a).mp hb)
+      haveₛ⟨q, hq, hd⟩ := dense (e b) ((em_below_l hM hN.1 j hj P R z b a).mp hb)
       obtain ⟨c, _, rfl⟩ := conditions q hq.1
       exact ⟨c, by balance [Iff.mpr, em_below_l, hN.1] ,
         (em_member_l j hj c C).mpr (eq.symm ▸ (inter (e c)).mpr ⟨hd, hq.1⟩)⟩
-    obtain_dep ⟨q, hq, qc⟩ := hU.meets a ha C dense'
+    haveₛ⟨q, hq, qc⟩ := hU.meets a ha C dense'
     exact ⟨e q, ⟨q, hq, rfl⟩, ((inter (e q)).mp (eq ▸ (em_member_l j hj q C).mp qc)).1⟩
 
 end Generic
@@ -276,14 +277,14 @@ theoremₛ iso_extension_l (e : M.Domain → N.Domain)
       (.mem (.bound 1) .newest) (by closedₛ) envₛ[y, x]
   have fs : Function.Surjective f := by
     intro y
-    obtain_dep ⟨t,nt,ty⟩ := value_name_l y
+    haveₛ⟨t,nt,ty⟩ := value_name_l y
     obtain ⟨s,rfl⟩ := onto t
     have ns := (em_name_l hM.1 hN.1 e elem).mpr nt
-    obtain_dep ⟨x,sx⟩ := name_value_l (R := R) (z := z) (U := G) ns
+    haveₛ⟨x,sx⟩ := name_value_l (R := R) (z := z) (U := G) ns
     exact ⟨x,by balance [qval_unique_l, em_lift_value_l, hM.1, hN.1]⟩
   have forward x y (hy : Gval_d M B R z G x y) :
       Gval_d N (e B) (e R) (e z) (Em_generic_d e G) (e x) (f y) := by
-    obtain_dep ⟨p,t,hp,check,value⟩ := hy
+    haveₛ⟨p,t,hp,check,value⟩ := hy
     exact ⟨e p,e t,accepted p hp,(em_check_l hM.1 hN.1 e elem).mp check,
       by balance [em_lift_value_l]⟩
   refine_pack ⟨moved,f,fm,fi,fs,fun x y => ⟨forward x y,fun hy => ?_⟩⟩
@@ -300,7 +301,7 @@ theoremₛ Miso_over_d.iterate_l {A : Structure.{k}} {j : A.Domain → M.Domain}
         (extension_l N hN (k B) (k R) (k z) (Em_generic_d k G))
         (fun x => Gval_d M (j B) (j R) (j z) (Em_generic_d j G) (j x))
         (fun x => Gval_d N (k B) (k R) (k z) (Em_generic_d k G) (k x)) := by
-  obtain_dep ⟨f,mem,_,onto,over⟩ := iso
+  haveₛ⟨f,mem,_,onto,over⟩ := iso
   have square x : f (j x) = k x := ((over x (j x)).mp rfl).symm
   have same : Em_generic_d f (Em_generic_d j G) = Em_generic_d k G := by
     funext y
@@ -310,7 +311,7 @@ theoremₛ Miso_over_d.iterate_l {A : Structure.{k}} {j : A.Domain → M.Domain}
       exact ⟨x,hx,(square x).symm.trans eq⟩
     · rintro ⟨x,hx,rfl⟩
       exact ⟨j x,⟨x,hx,rfl⟩,square x⟩
-  obtain_dep ⟨generic',comparison⟩ := fillₛ iso_extension_l via []
+  haveₛ⟨generic',comparison⟩ := iso_extension_l via []
   have comparison := comparison.comp_l j
   rw [square B,square R,square z,same] at generic' comparison
   exact ⟨generic',by simpa only [square] using comparison⟩
@@ -347,20 +348,20 @@ theoremₛ em_global_generic_l {P R z} {G}
     obtain ⟨b,hb,rfl⟩ := conditions q hq
     exact ⟨b,by balance [generic.upward, Iff.mpr, edge] ,rfl⟩
   · rintro p q ⟨a,ha,rfl⟩ ⟨b,hb,rfl⟩
-    obtain_dep ⟨r,hr,ra,rb⟩ := generic.directed a b ha hb
+    haveₛ⟨r,hr,ra,rb⟩ := generic.directed a b ha hb
     exact ⟨j r,⟨r,hr,rfl⟩,(edge r a R).mp ra,(edge r b R).mp rb⟩
   · rintro p ⟨a,ha,rfl⟩ D dense
-    obtain_dep ⟨E,global,read⟩ := fillₛ dense_globalize_l via [(member a P).mp (generic.proper a ha).1]
-    obtain_dep ⟨C,eq⟩ := globals E global
+    haveₛ⟨E,global,read⟩ := dense_globalize_l via [(member a P).mp (generic.proper a ha).1]
+    haveₛ⟨C,eq⟩ := globals E global
     have dense' : Dense_d M P R z (fun q => M.mem q C) a := by
       intro p hp
       have jp := (below P R z p a).mp hp
-      obtain_dep ⟨q,qp,qE⟩ := global.2 (j p) jp.1 jp.2.1
+      haveₛ⟨q,qp,qE⟩ := global.2 (j p) jp.1 jp.2.1
       obtain ⟨r,_,rfl⟩ := conditions q qp.1
       exact ⟨r,(below P R z r p).mpr qp,(member r C).mpr (eq.symm ▸ qE)⟩
-    obtain_dep ⟨q,hq,qC⟩ := generic.meets a ha C dense'
+    haveₛ⟨q,hq,qC⟩ := generic.meets a ha C dense'
     rcases ((read (j q)).mp (eq ▸ (member q C).mp qC)).2.2 with no | hit
-    · obtain_dep ⟨r,hr,rq,ra⟩ := generic.directed q a hq ha
+    · haveₛ⟨r,hr,rq,ra⟩ := generic.directed q a hq ha
       have rp := generic.proper r hr
       exact (no ⟨j r,(below P R z r q).mp ⟨rp.1,rp.2,rq⟩,(edge r a R).mp ra⟩).elim
     · exact ⟨j q,⟨q,hq,rfl⟩,hit.2⟩
@@ -420,7 +421,7 @@ theoremₛ Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V}
             ∃ t, (extension_l _ hA P Q z U).mem t x ∧ f t = y := by
   let A := smdl_structure_l I (R := R) mx.1.2.1
   let B := smdl_structure_l I (R := S) my.1.2.1
-  obtain_dep ⟨e, elem, values⟩ := map.project_l I hZF hw mx.1 my.1
+  haveₛ⟨e, elem, values⟩ := map.project_l I hZF hw mx.1 my.1
   have low := map.rank_fixed_l hZF hw xt yt mx my hκ fixed hVX rx hVY ry
   have vt := rx.transitive_l xt hVX
   have value (a : A.Domain) (ha : M.mem a.val V) : (e a).val = a.val :=
@@ -439,7 +440,7 @@ theoremₛ Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V}
     haveₛ hd := ry.subset_mem_l via [D.property]
     let C : A.Domain := ⟨D.val, xt V hVX D.val hd⟩
     exact ⟨C, Subtype.ext (value C hd)⟩
-  obtain_dep ⟨hG, f, injective, names, elementary⟩ := em_small_lift_l hA hB e elem O generic conditions subsets
+  haveₛ⟨hG, f, injective, names, elementary⟩ := em_small_lift_l hA hB e elem O generic conditions subsets
   have ai : Function.Injective (Subtype.val : A.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have bi : Function.Injective (Subtype.val : B.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have af := smem_full_l I mx xt
@@ -466,12 +467,12 @@ theoremₛ Smap_d.rank_lift_l {ω c d X R Y S j κ ℓ V}
   · intro τ hτ x vx y
     constructor
     · intro hy
-      obtain_dep ⟨a,b,ab,hb,ay⟩ := (qval_mem_l (M := B) (em_order_l hA.1 hB.1 e elem O) hB hG (names τ x vx)).mp hy
-      obtain_dep ⟨a₀,b₀,old,ea,eb⟩ := entries τ hτ a b ab
+      haveₛ⟨a,b,ab,hb,ay⟩ := (qval_mem_l (M := B) (em_order_l hA.1 hB.1 e elem O) hB hG (names τ x vx)).mp hy
+      haveₛ⟨a₀,b₀,old,ea,eb⟩ := entries τ hτ a b ab
       subst a b
-      obtain_dep ⟨b₁,hb₁,eq⟩ := hb
+      haveₛ⟨b₁,hb₁,eq⟩ := hb
       have hb₀ : U b₀ := elem.injective_l hA.1 hB.1 eq ▸ hb₁
-      obtain_dep ⟨t,vt⟩ := name_value_l (M := A) (R := Q) (z := z) (U := U)
+      haveₛ⟨t,vt⟩ := name_value_l (M := A) (R := Q) (z := z) (U := U)
         ((em_name_l (M := A) (N := B) hA.1 hB.1 e elem).mpr (qval_name_l ay))
       exact ⟨t,(qval_mem_l (M := A) O hA generic vx).mpr ⟨a₀,b₀,old,hb₀,vt⟩,qval_unique_l (names a₀ t vt) ay⟩
     · rintro ⟨t,tx,rfl⟩

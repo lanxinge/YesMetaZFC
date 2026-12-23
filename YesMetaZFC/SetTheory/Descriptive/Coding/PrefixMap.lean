@@ -47,24 +47,24 @@ theoremₛ pf_map_exists_l {ω B F f} (hB : Baire_d I ω B) (hF : Fseq_space_d I
       ⟨fun h => ((b.2 i v).mp ((a.2 i v).mpr ⟨hi,h⟩)).2,
        fun h => ((a.2 i v).mp ((b.2 i v).mpr ⟨hi,h⟩)).2⟩)
     intro p hp
-    obtain_dep ⟨i,in₀,v,_,iv⟩ := ft.1 p hp
-    obtain_dep ⟨q,iq,hq⟩ := (eq i in₀ v).mp ⟨p,iv,ty p hp⟩
+    haveₛ⟨i,in₀,v,_,iv⟩ := ft.1 p hp
+    haveₛ⟨q,iq,hq⟩ := (eq i in₀ v).mp ⟨p,iv,ty p hp⟩
     exact kpair_unique_l M z.1 iq iv ▸ hq
   obtainₛ (via [hF, fn0_function_l kp]) g, fg, graph := ⟪s ∈ F ↦ t ∈ F | Pf_link_d(ω, B, f, s, t)⟫ using I
   case total =>
     intro s hs
-    obtain_dep ⟨n,nw,fs⟩ := (hF s).mp hs
-    obtain_dep ⟨o,_,ow⟩ := hw.1.1
-    obtain_dep ⟨x,fx,sx,_⟩ := ds_extend_l I z hw nw fs ow
+    haveₛ⟨n,nw,fs⟩ := (hF s).mp hs
+    haveₛ⟨o,_,ow⟩ := hw.1.1
+    haveₛ⟨x,fx,sx,_⟩ := ds_extend_l I z hw nw fs ow
     chaseₛ [f₀, ((hB.2 x).mpr fx)] at x as ⟨y,yB,xy⟩
     have fy := (hB.2 y).mp yB
-    obtain_dep ⟨t,ft,ty,_⟩ := ds_prefix_l I z hw fy nw
+    haveₛ⟨t,ft,ty,_⟩ := ds_prefix_l I z hw fy nw
     exact ⟨t,result nw (fn0_of_function_l kp fs) (fn0_of_function_l kp ft) xy
       ((ds_restrict_iff_l I fs fx.1).mp sx) ((ds_restrict_iff_l I ft fy.1).mp ty)⟩
   case unique =>
     intro s _ t u ht hu
-    obtain_dep ⟨n,nw,fs,ft,x,_,y,_,xy,sx,ty⟩ := ht
-    obtain_dep ⟨m,_,fs',fu,x',_,y',yB,xy',sx',uy'⟩ := hu
+    haveₛ⟨n,nw,fs,ft,x,_,y,_,xy,sx,ty⟩ := ht
+    haveₛ⟨m,_,fs',fu,x',_,y',yB,xy',sx',uy'⟩ := hu
     have eq := (fn0_function_l kp fs').2.1.eq z.1 (fn0_function_l kp fs).2.1
     subst m
     have fy' := (hB.2 y').mp yB
@@ -74,19 +74,19 @@ theoremₛ pf_map_exists_l {ω B F f} (hB : Baire_d I ω B) (hF : Fseq_space_d I
   have get {s t : M.Domain} (h : Rd_entry_d s t g) := ((graph s t).mp h).2
   have eval {x y : M.Domain} (xy : Rd_entry_d x y f) : Pf_eval_d g x y := by
     intro s t st sx
-    obtain_dep ⟨n,nw,fs,ft,_,_,_,_,uv,su,tv⟩ := get st
+    haveₛ⟨n,nw,fs,ft,_,_,_,_,uv,su,tv⟩ := get st
     exact transfer nw fs ft uv xy su sx tv
   refine ⟨g,⟨fg,?_,?_⟩,fun _ _ => eval⟩
   · intro s t n st _ fs
-    obtain_dep ⟨m,_,fs',ft,_⟩ := get st
+    haveₛ⟨m,_,fs',ft,_⟩ := get st
     exact ((fn0_function_l kp fs').2.1.eq z.1 (fn0_function_l kp fs).2.1) ▸ ft
   · intro s t u v st uv su
-    obtain_dep ⟨n,_,fs,ft,_⟩ := get st
-    obtain_dep ⟨m,_,fu,fv,x,_,y,yB,xy,ux,vy⟩ := get uv
+    haveₛ⟨n,_,fs,ft,_⟩ := get st
+    haveₛ⟨m,_,fu,fv,x,_,y,yB,xy,ux,vy⟩ := get uv
     have tx := eval xy s t st (fun p hp => ux p (su p hp))
     have nm : M.MemberSubset n m := by
       intro i hi
-      obtain_dep ⟨a,_,p,ip,hp⟩ := fs.2.1 i hi
+      haveₛ⟨a,_,p,ip,hp⟩ := fs.2.1 i hi
       exact (fu.bound_l ⟨p,ip,su p hp⟩).1
     have f := ((hB.2 y).mp yB).1
     exact ds_prefix_mono_l I (fn0_function_l kp ft) (fn0_function_l kp fv).1
@@ -100,7 +100,7 @@ theoremₛ Pf_map_d.cut_l {ω F g x y n} (h : Pf_map_d I ω F g) (hw : M.IsOmega
     ∃ s t, Fn0_d n ω s ∧ Fn0_d n ω t ∧ M.MemberSubset s x ∧ M.MemberSubset t y ∧ Rd_entry_d s t g := by
   let kp := ZF.modelsKP z
   have f := fn0_function_l kp fx
-  obtain_dep ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw f nw
+  haveₛ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw f nw
   chaseₛ [h.function, ((space s).mpr ⟨n,nw,fs⟩)] at s as ⟨t,_,st⟩
   have sx := (ds_restrict_iff_l I fs f.1).mp sc
   exact_pack ⟨s,t,fn0_of_function_l kp fs,by balance [h.length, fn0_of_function_l] ,sx,ev s t st sx,st⟩
@@ -123,24 +123,24 @@ theoremₛ Pf_map_d.eval_exists_l .. (h hw space fx) : ∃ y, Fn0_d ω ω y ∧ 
   obtainₛ y, fn, graph := ⟪i ∈ ω ↦ v ∈ ω | Pf_value_row_d(F, g, x, i, v)⟫ using I
   case total =>
     intro i iw
-    obtain_dep ⟨n,in₀,nw⟩ := hw.1.2 i iw
-    obtain_dep ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw X nw
+    haveₛ⟨n,in₀,nw⟩ := hw.1.2 i iw
+    haveₛ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw X nw
     have sF := (space s).mpr ⟨n,nw,fs⟩
     chaseₛ [h.function] at s as ⟨t,tF,st⟩
     chaseₛ [(cut nw fs st), in₀.predecessor_mem] at i as ⟨a,_,ia⟩
     exact ⟨a,⟨s,sF,t,tF,(ds_restrict_iff_l I fs X.1).mp sc,st,ia⟩⟩
   case unique =>
     intro i _ a b ha hb
-    obtain_dep ⟨s,sF,t,_,sx,st,ia⟩ := ha
-    obtain_dep ⟨s',sF',t',_,sx',st',ib⟩ := hb
-    obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
-    obtain_dep ⟨n',nw',fs'⟩ := (space s').mp sF'
+    haveₛ⟨s,sF,t,_,sx,st,ia⟩ := ha
+    haveₛ⟨s',sF',t',_,sx',st',ib⟩ := hb
+    haveₛ⟨n,nw,fs⟩ := (space s).mp sF
+    haveₛ⟨n',nw',fs'⟩ := (space s').mp sF'
     have ft := fn0_function_l kp (cut nw fs st)
     have ft' := fn0_function_l kp (cut nw' fs' st')
     have compare {a b u v t t' : M.Domain} (fn : M.IsSetFunction I t') (uv : Rd_entry_d u t g)
         (uv' : Rd_entry_d v t' g) (sub : M.MemberSubset u v) (ia : Rd_entry_d i a t)
         (ib : Rd_entry_d i b t') : a = b := by
-      obtain_dep ⟨p,ip,pt⟩ := ia
+      haveₛ⟨p,ip,pt⟩ := ia
       exact fn.2 i a b ⟨p,ip,by balance [h.mono]⟩ ib
     rcases o.compare_eq_l z.1 nw nw' with eq | lt | gt
     · exact compare ft'.1 st st' (comp fs fs' sx sx' ((eq ▸ fun _ h => h))) ia ib
@@ -148,16 +148,16 @@ theoremₛ Pf_map_d.eval_exists_l .. (h hw space fx) : ∃ y, Fn0_d ω ω y ∧ 
     · exact (compare ft.1 st' st (comp fs' fs sx' sx ((o.mem nw).transitive.memberSubset gt)) ib ia).symm
   case bound =>
     intro i v _ hv
-    obtain_dep ⟨s,sF,t,_,_,st,iv⟩ := hv
-    obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
+    haveₛ⟨s,sF,t,_,_,st,iv⟩ := hv
+    haveₛ⟨n,nw,fs⟩ := (space s).mp sF
     chaseₛ
   refine ⟨y,fn0_of_function_l kp fn,fun s t st sx p pt => ?_⟩
   chaseₛ [h.function] as sF : M.mem s F
   chaseₛ [h.function] as tF : M.mem t F
-  obtain_dep ⟨n,nw,fs⟩ := (space s).mp sF
+  haveₛ⟨n,nw,fs⟩ := (space s).mp sF
   have ft := cut nw fs st
-  obtain_dep ⟨i,inn,v,_,iv⟩ := ft.1 p pt
-  obtain_dep ⟨q,iq,qy⟩ := (graph i v).mpr ⟨o.transitive n nw i inn,⟨s,sF,t,tF,sx,st,⟨p,iv,pt⟩⟩⟩
+  haveₛ⟨i,inn,v,_,iv⟩ := ft.1 p pt
+  haveₛ⟨q,iq,qy⟩ := (graph i v).mpr ⟨o.transitive n nw i inn,⟨s,sF,t,tF,sx,st,⟨p,iv,pt⟩⟩⟩
   exact kpair_unique_l M z.1 iq iv ▸ qy
 
 /-- 同一个输入在固定前缀图上至多有一个实际实数值。 -/
@@ -167,8 +167,8 @@ theoremₛ Pf_map_d.eval_unique_l {ω F g x y y'} (h hw space fx) (fy : Fn0_d ω
   have yf := fn0_function_l kp fy
   have yf' := fn0_function_l kp fy'
   have transfer (i v : M.Domain) (iw : M.mem i ω) : Rd_entry_d i v y ↔ Rd_entry_d i v y' := by
-    obtain_dep ⟨n,suc,nw⟩ := hw.1.2 i iw
-    obtain_dep ⟨s,t,_,ft,sx,ty,st⟩ := h.cut_l z hw space fx ev nw
+    haveₛ⟨n,suc,nw⟩ := hw.1.2 i iw
+    haveₛ⟨s,t,_,ft,sx,ty,st⟩ := h.cut_l z hw space fx ev nw
     have f := fn0_function_l kp ft
     have a := ((ds_restrict_iff_l I f yf.1).mpr ty).2 i v
     have b := ((ds_restrict_iff_l I f yf'.1).mpr (ev' s t st sx)).2 i v

@@ -26,8 +26,8 @@ theoremₛ ra_indexed_delta_l {n} (θ E X : Term n) : (ra_indexed_m θ E X).IsDe
 theoremₛ Ra_indexed_d.bound_l (Z : M.Models ZF) {E}
     (next : M.IsHartogsNumber (kp_pair_l k) θ κ) (small : Ra_indexed_d θ E X) :
     M.CardinalLessOrEqual (kp_pair_l k) X κ := by
-  obtain_dep ⟨a, at', g, _, index⟩ := small
-  obtain_dep ⟨_, f⟩ := index.bound_l k
+  haveₛ⟨a, at', g, _, index⟩ := small
+  haveₛ⟨_, f⟩ := index.bound_l k
   balance [ZF.exists_compositionInjection] via [(next.2 a index.ordinal).mp at']
 
 section
@@ -40,7 +40,7 @@ theoremₛ Ra_collect_d.order_l {R}
     (rb : M.mem R B) (wo : M.IsSetCodedWellOrder L R X) :
     ∃ a g, M.mem a B ∧ M.mem g B ∧ M.IsOrdinal a ∧ M.IsSetBijectionFromTo L g X a ∧
       ∀ x y i j, Rd_entry_d x i g → Rd_entry_d y j g → (Rd_entry_d x y R ↔ M.mem i j) := by
-  obtain_dep ⟨a, ⟨g, col, ran⟩, _⟩ := ZF.wellOrderType_existsUnique W L wo
+  haveₛ⟨a, ⟨g, col, ran⟩, _⟩ := ZF.wellOrderType_existsUnique W L wo
   have oa := Structure.IsWellOrderType.isOrdinal W L wo ⟨g, col, ran⟩
   have fn : M.IsSetFunctionFromTo L g X a :=
     ⟨col.1, col.2.1, fun x hx => ((col.2.1 x).mp hx).imp fun i xi => ⟨(ran i).mpr ⟨x, xi⟩, xi⟩⟩
@@ -63,11 +63,11 @@ variable (ok : M.IsOrdinal κ) (h : Ra_high_d k κ F b B) (xb : M.mem X B)
 include ok h xb sm
 
 theoremₛ index_l (next : M.IsHartogsNumber I θ κ) : Ra_indexed_d θ B X := by
-  obtain_dep ⟨R, rb, wo⟩ := ja_bounded_order_l Z h.limit.1 h.level xb
-  obtain_dep ⟨a, g, _, gb, oa, bij, _⟩ := Ra_collect_d.order_l Z h.limit.1 h.level
+  haveₛ⟨R, rb, wo⟩ := ja_bounded_order_l Z h.limit.1 h.level xb
+  haveₛ⟨a, g, _, gb, oa, bij, _⟩ := Ra_collect_d.order_l Z h.limit.1 h.level
     (h.collect_domain_l C ok sm) xb rb wo
   obtainₛ _, rev := ⟪invₛ(g)⟫ via bij
-  obtain_dep ⟨_, f⟩ := sm
+  haveₛ⟨_, f⟩ := sm
   have at' := (next.2 a oa).mpr (ZF.exists_compositionInjection Z I rev.1 f)
   exact ⟨a, at', g, gb, Sc_index_d.of_injection_l k oa bij.1⟩
 

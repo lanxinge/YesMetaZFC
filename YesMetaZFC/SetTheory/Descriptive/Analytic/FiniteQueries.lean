@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Analytic.ForbiddenPrefix
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把有限查读的失败条件分离成实际禁止词 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -47,18 +48,18 @@ private theoremₛ af_reject_prefix_l (ext) (sep : Sep0_schema_d M)
     (space : ∀ s, M.mem s L ↔ ∃ l, M.mem l ω ∧ Fn0_d l ω s)
     (fn : Fn0_d ω ω f) (bad : Af_reject_d U a φ q f) :
     ∃ s, M.mem s L ∧ M.MemberSubset s f ∧ Af_reject_d U a φ q s := by
-  obtain_dep ⟨v,vu,h,reads⟩ := bad
+  haveₛ⟨v,vu,h,reads⟩ := bad
   have bound : ∃ l, M.mem l ω ∧ ∀ r ∈ q, M.mem (v r.1) l := by
     induction q with
     | nil =>
-      obtain_dep ⟨z,_,zw⟩ := hw.1.1
+      haveₛ⟨z,_,zw⟩ := hw.1.1
       exact ⟨z,zw,fun _ h => (List.not_mem_nil h).elim⟩
     | cons r q ih =>
-      obtain_dep ⟨l,lw,b⟩ := ih (fun s hs => reads s (.tail _ hs))
+      haveₛ⟨l,lw,b⟩ := ih (fun s hs => reads s (.tail _ hs))
       have rw := (fn.bound_l (reads r (.head _))).1
       by_cases rl : M.mem (v r.1) l
       · exact ⟨l,lw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ rl) (b s)⟩
-      · obtain_dep ⟨k,sk,kw⟩ := hw.1.2 (v r.1) rw
+      · haveₛ⟨k,sk,kw⟩ := hw.1.2 (v r.1) rw
         have low : M.MemberSubset l (v r.1) := by
           rcases ord.compare_eq_l ext rw lw with eq | h | h
           · balance [eq.symm]
@@ -66,10 +67,10 @@ private theoremₛ af_reject_prefix_l (ext) (sep : Sep0_schema_d M)
           · exact (ord.mem rw).transitive l h
         exact ⟨k,kw,fun s hs => (List.mem_cons.mp hs).elim (fun eq => eq.symm ▸ sk.predecessor_mem)
           (fun hs => (sk (v s.1)).mpr (.inl (low _ (b s hs))))⟩
-  obtain_dep ⟨l,lw,low⟩ := bound
-  obtain_dep ⟨s,fs,sub⟩ := aw_prefix_l ext sep fn (ord.transitive l lw)
+  haveₛ⟨l,lw,low⟩ := bound
+  haveₛ⟨s,fs,sub⟩ := aw_prefix_l ext sep fn (ord.transitive l lw)
   refine_pack ⟨s,(space s).mpr ⟨l,lw,fs⟩,sub,v,vu,h,fun r hr => ?_⟩
-  obtain_dep ⟨x,xw,p,c,hp⟩ := fs.2.1 (v r.1) (low r hr)
+  haveₛ⟨x,xw,p,c,hp⟩ := fs.2.1 (v r.1) (low r hr)
   have a := reads r hr
   have eq := fn.2.2 (v r.1) (fn.bound_l a).1 x xw (v r.2) (fn.bound_l a).2 ⟨p,c,sub p hp⟩ a
   exact ⟨p,eq ▸ c,hp⟩
@@ -115,10 +116,10 @@ theoremₛ af_rule_forbidden_l (ext sep)
   obtainₛ B, spec := ⟪s ∈ L | read(s)⟫ via₀ sep
   refine ⟨B,spec,fun f fn => ⟨?_,?_⟩⟩
   · intro avoid bad
-    obtain_dep ⟨s,sL,sf,h⟩ := af_reject_prefix_l ext sep hw ord space fn bad
+    haveₛ⟨s,sL,sf,h⟩ := af_reject_prefix_l ext sep hw ord space fn bad
     exact avoid s ((spec s).mpr ⟨sL,h⟩) sf
   · intro pass s sB sf
-    obtain_dep ⟨v,vu,h,reads⟩ := ((spec s).mp sB).2
+    haveₛ⟨v,vu,h,reads⟩ := ((spec s).mp sB).2
     exact pass ⟨v,vu,h,fun i hi => (reads i hi).elim fun p ⟨c,hp⟩ => ⟨p,c,sf p hp⟩⟩
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
@@ -144,10 +145,10 @@ theoremₛ af_rules_avoid_l (ext sep)
     Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f := by
   constructor
   · intro avoid r hr fails
-    obtain_dep ⟨s,sL,sf,bad⟩ := af_reject_prefix_l ext sep hw ord space fn fails
+    haveₛ⟨s,sL,sf,bad⟩ := af_reject_prefix_l ext sep hw ord space fn fails
     exact avoid s ((spec s).mpr ⟨sL,r,hr,bad⟩) sf
   · intro pass s hs sf
-    obtain_dep ⟨_,r,hr,v,vu,g,reads⟩ := (spec s).mp hs
+    haveₛ⟨_,r,hr,v,vu,g,reads⟩ := (spec s).mp hs
     exact pass r hr ⟨v,vu,g,fun q hq => (reads q hq).elim fun p ⟨c,hp⟩ => ⟨p,c,sf p hp⟩⟩
 
 /-- 禁止词由词本身的有限读数决定，成员判据也适用于共用词空间的外层。 -/
@@ -157,18 +158,18 @@ theoremₛ af_rules_forbidden_exact_l (ext sep)
     ∃ B, (∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s) ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f) := by
   suffices h : ∃ B, ∀ s, M.mem s B ↔ M.mem s L ∧ ∃ r ∈ rules, r.reject_d s by
-    obtain_dep ⟨B,spec⟩ := h
+    haveₛ⟨B,spec⟩ := h
     exact ⟨B,spec,fun _ fn => af_rules_avoid_l ext sep hw ord space spec fn⟩
   induction rules with
   | nil =>
     let ρ : Env M 0 := ⟨Fin.elim0,fun _ => L⟩
     let φ : Delta0UnarySchema 0 := {code := .falsum,delta0 := .falsum}
-    obtain_dep ⟨B,hB⟩ := sep φ ρ L
+    haveₛ⟨B,hB⟩ := sep φ ρ L
     have empty s (h : M.mem s B) : False :=
       ((hB s).mp h).2
     exact ⟨B,fun s => ⟨fun hs => (empty s hs).elim,fun ⟨_,r,hr,_⟩ => (List.not_mem_nil hr).elim⟩⟩
   | cons r rs ih =>
-    obtain_dep ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
+    haveₛ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
       r.args r.guard r.closed r.bounded r.queries
     obtainₛ C from ih
     letₛ T := ⟪s ∈ L | s ∈ B ∨ s ∈ C⟫ via₀ sep
@@ -189,7 +190,7 @@ theoremₛ af_rules_forbidden_l (ext sep)
     .. (hw ord space rules) :
     ∃ B, M.MemberSubset B L ∧ ∀ f, Fn0_d ω ω f →
       (Af_avoid_d B f ↔ ∀ r ∈ rules, ¬ r.reject_d f) := by
-  obtain_dep ⟨B,mem,pass⟩ := af_rules_forbidden_exact_l ext sep hw ord space rules
+  haveₛ⟨B,mem,pass⟩ := af_rules_forbidden_exact_l ext sep hw ord space rules
   exact ⟨B,fun s hs => ((mem s).mp hs).1,pass⟩
 
 end YesMetaZFC.SetTheory.Descriptive

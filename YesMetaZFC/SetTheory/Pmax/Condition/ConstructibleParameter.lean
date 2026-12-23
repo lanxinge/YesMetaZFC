@@ -25,7 +25,7 @@ theoremₛ co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
   have readD y : M.mem y D ↔ y = κ ∨ y = a ∨ y = x := by
     constructor
     · rintro hy
-      obtain_dep ⟨z,hz,yz⟩ := (hD y).mp hy
+      haveₛ⟨z,hz,yz⟩ := (hD y).mp hy
       rcases (hr z).mp hz with rfl | rfl
       · exact ((hp y).mp yz).elim Or.inl (fun h => Or.inr (Or.inl h))
       · exact Or.inr (Or.inr (or_self_iff.mp ((hq y).mp yz)))
@@ -37,7 +37,7 @@ theoremₛ co_parameter_seed_exists_l (kp : M.Models KP) (κ a x : M.Domain) :
   refine_pack ⟨S,inclD κ ((readD κ).mpr (Or.inl rfl)),inclD a ((readD a).mpr (Or.inr (Or.inl rfl))),
     inclD x ((readD x).mpr (Or.inr (Or.inr rfl))),fun y hy => (hS y).mpr ⟨κ,(he κ).mpr (Or.inl rfl),hy⟩,?_⟩
   intro y hy
-  obtain_dep ⟨z,hz,yz⟩ := (hS y).mp hy
+  haveₛ⟨z,hz,yz⟩ := (hS y).mp hy
   exact ((he z).mp hz).elim (fun eq => Or.inl (eq ▸ yz)) (fun eq => Or.inr ((readD y).mp (eq ▸ yz)))
 
 variable (kp : M.Models KP) in
@@ -58,7 +58,7 @@ theoremₛ co_constructible_omega_image_l (kp) (kn : N.Models KP)
   refine ⟨height.1,fun α oα => ⟨?_,?_⟩⟩
   · intro hα
     obtain ⟨a,ha,rfl⟩ := (ef κ α).mp hα
-    obtain_dep ⟨f,⟨β,Y,⟨ob,layer⟩,fY⟩,inj⟩ := (h.2 a (h.1.mem ha)).mp ha
+    haveₛ⟨f,⟨β,Y,⟨ob,layer⟩,fY⟩,inj⟩ := (h.2 a (h.1.mem ha)).mp ha
     exact ⟨e f,⟨e β,e Y,⟨image_ordinal_l e ei ef kp.1 (fun _ => KP.mem_minimal_exists_d kn) ob,
       by balance [ja_value_image_l]⟩,(image_member_l e ei ef).mpr fY⟩,image_injection_l e ei ef inj⟩
   · balance via [height.2]
@@ -77,7 +77,7 @@ theoremₛ co_parameter_witness_image_l (kp kn e ei ef)
     intro y hy
     obtain ⟨b,hb,rfl⟩ := (ef s y).mp hy
     exact (ef t (e b)).mpr ⟨b,hs b hb,rfl⟩
-  obtain_dep ⟨ak,xw,S,seed,ord⟩ := h
+  haveₛ⟨ak,xw,S,seed,ord⟩ := h
   let ρ : Env M 4 := ⟨fun i => [κ,a,x,S].get i,fun _ => S⟩
   have seed' : Co_parameter_seed0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) := by
     transferₛ from seed via e

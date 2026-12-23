@@ -27,13 +27,13 @@ theoremₛ la_sw_hull_l {ω A β C L T H} (hw : M.IsOmega ω) (ob : M.IsOrdinal 
   let e : Nₛ.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
   have full := la_full_l S K₀ tr
-  obtain_dep ⟨w, hw₀, _⟩ := KPi.exists_omega_l K₁
+  haveₛ⟨w, hw₀, _⟩ := KPi.exists_omega_l K₁
   haveₛ ew := KP.kp_omega_image_eq_l via [k, ei]
   let A₀ : Nₛ.Domain := ⟨A, hA⟩
   let β₀ : Nₛ.Domain := ⟨β, la_ordinal_l S K₀ tr ob⟩
   let T₀ : Nₛ.Domain := ⟨T, hT⟩
   have ob₀ := (KP.kp_ord_image_l l k e ei full (a := β₀)).mpr ob
-  obtain_dep ⟨C₀, L₀, ord₀⟩ := ra_order_value_exists_l K₁ A₀ β₀
+  haveₛ⟨C₀, L₀, ord₀⟩ := ra_order_value_exists_l K₁ A₀ β₀
   obtain ⟨eqC, eqL⟩ := ra_order_value_unique_l K₀ (ord₀.image_l e ei full) ord
   have sub : Nₛ.MemberSubset T₀ C₀ := by
     intro x hx
@@ -59,11 +59,11 @@ theoremₛ la_mostowski_l {H X F} (hH : La_d S H)
     apply ei (iso.source_ext_l k tx a.val ha b.val hb ?_)
     intro x hx
     exact same ⟨x, la_transitive_l S K₀ tr hH hx⟩ hx
-  obtain_dep ⟨X₀, F₀, tr₀, f, _⟩ := mc_collapse_l (ZF.models_kpi_l W) ext
+  haveₛ⟨X₀, F₀, tr₀, f, _⟩ := mc_collapse_l (ZF.models_kpi_l W) ext
   have tx₀ : M.TransitiveSet X₀.val := by
     intro a ha b hb
-    obtain_dep ⟨a₀, aX, rfl⟩ := (full X₀ a).mp ha
-    obtain_dep ⟨b₀, ba, rfl⟩ := (full a₀ b).mp hb
+    haveₛ⟨a₀, aX, rfl⟩ := (full X₀ a).mp ha
+    haveₛ⟨b₀, ba, rfl⟩ := (full a₀ b).mp hb
     exact tr₀ a₀ aX b₀ ba
   obtain ⟨hx, hf⟩ := mc_map_unique_l K₀ (f.toMc_map_d.image_l l k e ei full) iso.toMc_map_d tx₀ tx
   exact ⟨hx ▸ X₀.property, hf ▸ F₀.property⟩

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.QuotientProjection
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 商条件集的实际首阶段名称
 
@@ -42,7 +43,7 @@ include hZF
 
 theoremₛ qname_exists_l {Q c} (hc : M.mem c Q) (L d P) :
     ∃ τ, Qname_d Q c L d P τ := by
-  obtain_dep ⟨W,mem,names⟩ := check_image_l hZF hc L
+  haveₛ⟨W,mem,names⟩ := check_image_l hZF hc L
   let ρ : Env M 4 := ⟨fun i => [c,L,d,P].get i,fun _ => c⟩
   let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪
     ∃ x ∈ ⌜(.bound 3 : Term 6)⌝ₛ, x ≠ ⌜(.bound 4 : Term 6)⌝ₛ ∧ (∃ a,
@@ -56,7 +57,7 @@ theoremₛ qname_exists_l {Q c} (hc : M.mem c Q) (L d P) :
       Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
     exact ⟨fun ⟨x,hx,nz,a,check,xa,qa⟩ => ⟨x,a,hx,nz,check,xa,qa⟩,
       fun ⟨x,a,hx,nz,check,xa,qa⟩ => ⟨x,hx,nz,a,check,xa,qa⟩⟩
-  obtain_dep ⟨τ,name,_,graph⟩ := name_comp_l M hZF φ ρ Q W names
+  haveₛ⟨τ,name,_,graph⟩ := name_comp_l M hZF φ ρ Q W names
   refine ⟨τ,name,fun t q => (graph t q).trans ?_⟩
   constructor
   · rintro ⟨_,hq,h⟩
@@ -73,14 +74,14 @@ theoremₛ Qname_d.force_l {Q T w c L d A P τ x a t q} (O : Cond_order_d M Q T 
   constructor
   · intro force
     have match' r (hr : Below_d M Q T w r q) : ∃ s, Below_d M Q T w s r ∧ x ≠ d ∧ M.mem s a := by
-      obtain_dep ⟨s,v,p,hs,vp,sp,eq⟩ := force.2 r hr
-      obtain_dep ⟨hp,y,b,_,nz,check',yb,pb⟩ := (name.2 v p).mp vp
+      haveₛ⟨s,v,p,hs,vp,sp,eq⟩ := force.2 r hr
+      haveₛ⟨hp,y,b,_,nz,check',yb,pb⟩ := (name.2 v p).mp vp
       haveₛ xy := check_force_reflect_l via [below_trans_l O hc hs (below_trans_l O hc hr hq)]
       subst y
       have ab := fn.1.2 x b a yb xa
       subst b
       exact ⟨s,hs,nz,ha.2.1 p s hp ⟨hs.1,hs.2.1,sp⟩ pb⟩
-    obtain_dep ⟨_,_,nz,_⟩ := match' q (below_refl_l O hq.1 hq.2.1)
+    haveₛ⟨_,_,nz,_⟩ := match' q (below_refl_l O hq.1 hq.2.1)
     exact ⟨nz,ha.2.2 q hq.1 hq.2.1 (fun r hr => (match' r hr).imp fun s hs => ⟨hs.1,hs.2.2⟩)⟩
   · rintro ⟨nz,qa⟩
     exact mem_force_entry_l O hZF hq.1 (check_name_l M (check_range_l M hZF) hc check) hq.1
@@ -97,10 +98,10 @@ theoremₛ Qname_d.value_l {Q T w c L d P τ : M.Domain} (O)
   apply (qval_mem_l O hZF generic value).trans
   constructor
   · rintro ⟨t,q,tq,hq,ty⟩
-    obtain_dep ⟨_,x,a,hx,nz,check,xa,qa⟩ := (name.2 t q).mp tq
+    haveₛ⟨_,x,a,hx,nz,check,xa,qa⟩ := (name.2 t q).mp tq
     exact_pack ⟨x,a,hx,nz,xa,⟨q,hq,qa⟩,by balance [qval_unique_l, checks]⟩
   · rintro ⟨x,a,hx,nz,xa,⟨q,hq,qa⟩,rfl⟩
-    obtain_dep ⟨t,check⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) c x
+    haveₛ⟨t,check⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) c x
     exact ⟨t,q,(name.2 t q).mpr ⟨(generic.proper q hq).1,x,a,hx,nz,check,xa,qa⟩,hq,checks x t check⟩
 
 end YesMetaZFC.Model.Forcing.Internal

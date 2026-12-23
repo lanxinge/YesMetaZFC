@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Stationary.SingleTowerOrdinals
 import YesMetaZFC.SetTheory.Stationary.CountableSharpMeasured
 import YesMetaZFC.Model.Forcing.Ground.Regularity
 import YesMetaZFC.SetTheory.Stationary.CountableSharpShortSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 好壳反证中短层 sharp 的初等运输 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -60,17 +61,17 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
         ∃ D₀ : N.Domain, ∃ B₁ : E.Domain, Ft_image_d Z order generic D D₀ ∧
           Baire_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) B₁ ∧
           Cr_sharp_club_d ZE (e ω) B₁ (e α) (π D₀) := by
-  obtain_dep ⟨B,bs⟩ := baire_exists_l I Z hw
+  haveₛ⟨B,bs⟩ := baire_exists_l I Z hw
   have bW := ZF.v_function_space_mem_l I Z rW regθ.isLimitOrdinal
     (ZF.v_ordinal_mem_l I Z rW wθ) (fun _ h => h) bs.2
-  obtain_dep ⟨μ,μθ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
+  haveₛ⟨μ,μθ,small⟩ := ZFC.inaccessible_member_small_l via []
   have wα := regα.isCardinal.1.transitive θ θα ω wθ
   have μα := regα.isCardinal.1.transitive θ θα μ μθ
-  obtain_dep ⟨t,tc⟩ := ZF.tc_exists_l I Z B
+  haveₛ⟨t,tc⟩ := ZF.tc_exists_l I Z B
   have base x (_ : La_d t x) : Fn0_d ω ω x ↔ M.mem x B :=
     ⟨fun h => (bs.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((bs.2 x).mp h)⟩
-  obtain_dep ⟨D,_,family⟩ := fillₛ cr_measured_sharp_family_l via [meas.1.1.transitive α αm μ μα]
+  haveₛ⟨D,_,family⟩ := cr_measured_sharp_family_l via [meas.1.1.transitive α αm μ μα]
   refine ⟨B,D,bs,(fillₛ family via []).1,?_⟩
   intro G generic
   let E := extension_l M Z P R P G
@@ -80,14 +81,13 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
   let ZE := ZFC.models_zf_l CE
   let ZN := ZFC.models_zf_l (fillₛ ft_models_zfc_l via [Ct_carrier_d.refines_l I carrier])
   let L := kp_pair_l (ZF.modelsKP ZN)
-  obtain_dep ⟨a,ga⟩ := generic.inhabited
-  obtain_dep ⟨e,ck,ef,ei⟩ := check_map_l O Z generic ga
+  haveₛ⟨a,ga⟩ := generic.inhabited
+  haveₛ⟨e,ck,ef,ei⟩ := check_map_l O Z generic ga
   have ground x := (gval_check_map_l O Z generic ga e ck x (e x)).mpr rfl
-  obtain_dep ⟨π,pi,pf,copies,u,iu,ωN,uE,_,_,B₀,B₁,b₀,b₁,real⟩ :=
-    (fillₛ ct_reals_l via [])
-  obtain_dep ⟨v,iv⟩ := ft_image_total_l Z order generic B
-  obtain_dep ⟨s,is⟩ := ft_image_total_l Z order generic μ
-  obtain_dep ⟨l,il⟩ := ft_image_total_l Z order generic m
+  haveₛ⟨π,pi,pf,copies,u,iu,ωN,uE,_,_,B₀,B₁,b₀,b₁,real⟩ := ct_reals_l via []
+  haveₛ⟨v,iv⟩ := ft_image_total_l Z order generic B
+  haveₛ⟨s,is⟩ := ft_image_total_l Z order generic μ
+  haveₛ⟨l,il⟩ := ft_image_total_l Z order generic m
   obtain ⟨D₀,iD⟩ := ft_image_total_l Z order generic D
   let φ := baire_m (𝒞 := kpair_convention_l) (.bound (0 : Fin 2)) (.bound 1)
   let σ := envₛ[ω, B]
@@ -97,14 +97,14 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
       φ (baire_free_l _ _ rfl rfl) σ τ (by rowₛ)).mpr ((baire_sat_l I Z.1 σ ..).mpr bs))
   have ev := baire_unique_l L ZN.1 nv (⟨ωN,b₀⟩ : Baire_d L u B₀)
   subst v
-  obtain_dep ⟨eReg,below⟩ := fillₛ ct_rank_height_bound_l via []
-  obtain_dep ⟨h,_,hE⟩ := fillₛ ct_ordinals_l via [eReg.isCardinal.1]
+  haveₛ⟨eReg,below⟩ := ct_rank_height_bound_l via []
+  haveₛ⟨h,_,hE⟩ := ct_ordinals_l via [eReg.isCardinal.1]
   have regH := image_regular_down_l ZN ZE π pi pf (hE.symm ▸ eReg)
   have em {a b : N.Domain} : E.mem (π a) (π b) ↔ N.mem a b := image_member_l π pi pf
   have esk := below μ μθ s is
   have sh : N.mem s h := em.mp (hE.symm ▸ esk)
   have uh : N.mem u h := em.mp (uE.symm ▸ hE.symm ▸ (image_member_l e ei ef).mpr wα)
-  obtain_dep ⟨_,_,bound⟩ := fillₛ ct_ordinal_dominates_l via [meas.1.1]
+  haveₛ⟨_,_,bound⟩ := ct_ordinal_dominates_l via [meas.1.1]
   have hl : N.mem h l := em.mp (hE.symm ▸ bound _ ((image_member_l e ei ef).mpr αm))
   let ψ := ct_sharp_family_m (.bound (0 : Fin 5)) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   let σ' : Env M 5 := ⟨fun i => [ω,B,μ,m,D].get i,fun _ => ω⟩

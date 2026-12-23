@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaReflection
 import YesMetaZFC.Model.SetTheory.Embedding.FiniteArrowCheck
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一张函数表中各行的有限元求值
 
@@ -47,9 +48,9 @@ theoremₛ Rdg_values_d.read_l (k : M.Models KP) (tab : Rdg_values_d d S T h D f
     ∃ p, Rd_entry_d p y f := by
   obtain ⟨tr,fh,ff,has,read⟩ := tab
   obtain ⟨id',rt⟩ := fh.bound_l ir
-  obtain_dep ⟨p,pd,tag⟩ := has i id' a as'
+  haveₛ⟨p,pd,tag⟩ := has i id' a as'
   chaseₛ [ff] at p as ⟨z,zt,pz⟩
-  obtain_dep ⟨_,_,_,_,v,_,key,iv,az⟩ := read p pd z zt pz y
+  haveₛ⟨_,_,_,_,v,_,key,iv,az⟩ := read p pd z zt pz y
     (rd_entry_transitive_l tr rt ay).2 ⟨i,id',a,as',r,rt,tag,ir,ay⟩
   chaseₛ
 
@@ -62,23 +63,23 @@ theoremₛ ja_values_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (dx : M.mem d X) (sx : M.mem S X) (hx : M.mem h X) (fh : Fn0_d d X h)
     (bx : M.mem D X) (prod : M.IsCartesianProduct I D d S) :
     ∃ T f, M.mem T X ∧ M.mem f X ∧ Fn0_d D X f ∧ Rdg_values_d d S T h D f := by
-  obtain_dep ⟨T,tx,tr,ht⟩ := ja_transitive_enclosure_l Z lx hx
+  haveₛ⟨T,tx,tr,ht⟩ := ja_transitive_enclosure_l Z lx hx
   let φ : Delta0BinarySchema 4 := {
     code := closedₛ set! (p y d S T h) ⟪⌜rdg_select_m⌝ₚ(d, S, T, h, y, p)⟫
     delta0 := deltaₛ rdg_select_delta_l .. }
   let η : Env M 4 := ⟨fun i => [d,S,T,h].get i,fun _ => X⟩
   have sat y p : φ.denote η y p ↔ Rdg_select_d d S T h y p := readₛ rdg_select_sat_l Z.1 ..
-  obtain_dep ⟨f,fx,ff,read⟩ := ja_uniform_l Z oa lx bx tx φ η (by rowₛ) (by
+  haveₛ⟨f,fx,ff,read⟩ := ja_uniform_l Z oa lx bx tx φ η (by rowₛ) (by
       intro p _
       by_cases has : ∃ y, M.mem y T ∧ Rdg_at_d d S T h p y
-      · obtain_dep ⟨y,yt,yes⟩ := has
+      · haveₛ⟨y,yt,yes⟩ := has
         exact ⟨y,yt,(sat y p).mpr (fun _ _ _ => yes)⟩
       · exact ⟨h,ht,(sat h p).mpr (fun z zt r => (has ⟨z,zt,r⟩).elim)⟩)
   refine ⟨T,f,tx,fx,ff.mono_target_l (ja_value_trans_l K lx _ tx),tr,
     fh.retarget_l (fun _ _ ir => (rd_entry_transitive_l tr ht ir).2),ff,?_,
     fun p _ y _ e => (sat _ _).mp (read p y e)⟩
   intro i hi a ha
-  obtain_dep ⟨p,tag⟩ := I.total i a
+  haveₛ⟨p,tag⟩ := I.total i a
   exact ⟨p,(prod p).mpr ⟨i,hi,a,ha,tag⟩,tag⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -19,7 +19,7 @@ local_alias "A" => Z2.set_structure_l M F hF
 
 /-- 数域相同、旧谓词逐个保留时，同一对定义仍描述同一外延。 -/
 theoremₛ map_def_m (inc : ∀ X, C X → F X) {X : num_l M → Prop} (d : Def_d B X) : Def_d A X := by
-  obtain_dep ⟨P, c, η, hc⟩ := d
+  haveₛ⟨P, c, η, hc⟩ := d
   let e := Z2.set_inclusion_l M (hC := hC) (hD := hF) inc
   refine ⟨P, c, η.map e.map, fun n => ?_⟩
   exact ⟨(ACA0.section_map_m e (fun x => ⟨x, rfl⟩) c.pos c.pos_m.arith η n).symm.trans (hc n).1,
@@ -27,16 +27,16 @@ theoremₛ map_def_m (inc : ∀ X, C X → F X) {X : num_l M → Prop} (d : Def_
 
 theoremₛ closed_m (h : Theory.Models B theory_m) .. (d) : C X := by
   have hI : Theory.Models B ParamInd.theory_m := fun θ ht => h θ (ParamInd.rca_extends_m ht)
-  obtain_dep ⟨P, c, η, hc⟩ := d
-  obtain_dep ⟨p, _, hp, _, ep⟩ := internal_normal_forms_m.{u} c.pos_m
-  obtain_dep ⟨_, q, _, hq, eq⟩ := internal_normal_forms_m.{u} c.neg_m
+  haveₛ⟨P, c, η, hc⟩ := d
+  haveₛ⟨p, _, hp, _, ep⟩ := internal_normal_forms_m.{u} c.pos_m
+  haveₛ⟨_, q, _, hq, eq⟩ := internal_normal_forms_m.{u} c.neg_m
   let ν (n : num_l M) := η.pushFree (show (B).Carrier N from n)
   have pos (n : num_l M) : p.satisfies (ν n) ↔ X n := ((ep B hI _).1).trans (hc n).1
   have neg (n : num_l M) : q.satisfies (ν n) ↔ X n :=
     ((eq B hI _).2).trans ((not_congr (hc n).2).trans Classical.not_not)
   have ax := (Automation.ModelClosure.forall_close_iff _).mp (h _ (.comprehension p q hp hq)) η
   have same := (Formula.satisfies_forallFreeTop η (Formula.iff p q)).mpr (fun n => (pos n).trans (neg n).symm)
-  obtain_dep ⟨Y, hy⟩ := (Z2.comprehension_sat_m p η).mp (ax same)
+  haveₛ⟨Y, hy⟩ := (Z2.comprehension_sat_m p η).mp (ax same)
   have e : Y.val = X := funext (fun n => propext ((hy n).trans (pos n)))
   exact e ▸ Y.property
 

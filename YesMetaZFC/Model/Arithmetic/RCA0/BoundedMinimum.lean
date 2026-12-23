@@ -36,7 +36,7 @@ theoremₛ minimum_m (h : Theory.Models L ParamInd.delta_theory_m) (φ : OpenFor
     · exact hn y lt
   have all := induct_m h p (.all _ (.neg hp.abstract_m.weaken_m)) η no ep
     (fun y hy => (no_lt_zero_m hO y hy).elim) step
-  obtain_dep ⟨x, hx⟩ := hit
+  haveₛ⟨x, hx⟩ := hit
   exact all (Z2.succ_l x) x ((PA.lt_succ_m hO).mpr (PA.le_refl_m (Fragment.robinson_m hO) x)) hx
 
 /-- 同一谓词的两个最小见证相等，唯一性只用数域的内部线序。 -/

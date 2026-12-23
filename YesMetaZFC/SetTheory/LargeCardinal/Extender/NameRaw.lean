@@ -44,10 +44,10 @@ theoremₛ eg_raw_l (fin : Ra_fin_map_d k X A Y B j)
       Eg_denote_d ω V j d χ C r.val χ ∧
       ∃ D G, Iq_read_d (N := smdl_structure_l I (R := S') dst.1.2.1) D G ((ρ.push P).push r)
         (fun p y => Eg_denote_d ω V j d χ C p.val y.val) := by
-  obtain_dep ⟨P,pe⟩ := ra_cut_exists_l k B E
-  obtain_dep ⟨a,T,big⟩ := spred_exists_l I Z ⟨χ,xe⟩ (fun x h => (pe.1 x h).1)
-  obtain_dep ⟨z,zv,part,_,_,read⟩ := fillₛ eg_passive_l via []
-  obtain_dep ⟨r,name,di⟩ := Spred_d.hereditary_interpret_l Z big
+  haveₛ⟨P,pe⟩ := ra_cut_exists_l k B E
+  haveₛ⟨a,T,big⟩ := spred_exists_l I Z ⟨χ,xe⟩ (fun x h => (pe.1 x h).1)
+  haveₛ⟨z,zv,part,_,_,read⟩ := eg_passive_l via []
+  haveₛ⟨r,name,di⟩ := Spred_d.hereditary_interpret_l Z big
     (name := fun (p : N.Domain) y => Eg_denote_d ω V j d χ C p.val y) dst te pe cut xe sel read
   balance via []
 

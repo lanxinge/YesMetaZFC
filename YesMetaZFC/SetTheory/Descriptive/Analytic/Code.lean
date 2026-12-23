@@ -17,14 +17,14 @@ set_predicate Aden_d / aden_m (ω A B J c K) in M using I :=
 theoremₛ aden_mem_l {ω A B J c K} (h : Aden_d I ω A B J c K) (x : M.Domain) :
     M.mem x K ↔ M.mem x B ∧ ∃ y z,
       M.mem y B ∧ M.mem z B ∧ Rp_d I J x y z ∧ Bsat_d I ω A A c z := by
-  obtain_dep ⟨R, hR, hK⟩ := h
+  haveₛ⟨R, hR, hK⟩ := h
   refine (hK x).trans (and_congr_right fun _ => exists_congr fun y => exists_congr fun z => ?_)
   exact and_congr_right fun _ => and_congr_right fun hz => and_congr_right fun _ =>
     (hR z).trans ⟨And.right, fun h => ⟨hz, h⟩⟩
 
 theoremₛ aden_exists_unique_l (hZF : M.Models ZF) (ω A B J c : M.Domain) :
     ∃ K, Aden_d I ω A B J c K ∧ ∀ L, Aden_d I ω A B J c L → L = K := by
-  obtain_dep ⟨R, hR, hu⟩ := bden_exists_unique_l I hZF ω A A B c
+  haveₛ⟨R, hR, hu⟩ := bden_exists_unique_l I hZF ω A A B c
   obtainₛ K from pr_exists_l I hZF B J R
   exact ⟨K, ⟨R, hR, hK⟩, fun L ⟨Q, hQ, hL⟩ => pr_unique_l I hZF.1 (hu Q hQ ▸ hL) hK⟩
 
@@ -41,16 +41,16 @@ set_predicate Coan_d / coan_m (ω A B J K) in M using I :=
 theoremₛ an_union_l (hZF) {ω A B J H} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A A H) : ∃ K, An_d I ω A B J K ∧
       ∀ x, M.mem x K ↔ ∃ i c L, M.PairMember I i c H ∧ Aden_d I ω A B J c L ∧ M.mem x L := by
-  obtain_dep ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA hH
-  obtain_dep ⟨K, hK, _⟩ := aden_exists_unique_l I hZF ω A B J c
+  haveₛ⟨c, hc, hv⟩ := bcode_union_l I hZF hω hA hH
+  haveₛ⟨K, hK, _⟩ := aden_exists_unique_l I hZF ω A B J c
   refine ⟨K, ⟨c, hc, hK⟩, fun x => ⟨?_, ?_⟩⟩
   · intro hx
-    obtain_dep ⟨hxB, y, z, hy, hz, hp, hvz⟩ := (aden_mem_l I hK x).mp hx
-    obtain_dep ⟨i, d, hid, hdz⟩ := (hv z).mp hvz
-    obtain_dep ⟨L, hL, _⟩ := aden_exists_unique_l I hZF ω A B J d
+    haveₛ⟨hxB, y, z, hy, hz, hp, hvz⟩ := (aden_mem_l I hK x).mp hx
+    haveₛ⟨i, d, hid, hdz⟩ := (hv z).mp hvz
+    haveₛ⟨L, hL, _⟩ := aden_exists_unique_l I hZF ω A B J d
     exact_pack ⟨i, d, L, hid, hL, (aden_mem_l I hL x).mpr ⟨hxB, y, z, hy, hz, hp, hdz⟩⟩
   · rintro ⟨i, d, L, hid, hL, hx⟩
-    obtain_dep ⟨hxB, y, z, hy, hz, hp, hdz⟩ := (aden_mem_l I hL x).mp hx
+    haveₛ⟨hxB, y, z, hy, hz, hp, hdz⟩ := (aden_mem_l I hL x).mp hx
     exact (aden_mem_l I hK x).mpr ⟨hxB, y, z, hy, hz, hp, (hv z).mpr ⟨i, d, hid, hdz⟩⟩
 
 /-- 内部闭树体的投影自动给出解析集的实际实例。 -/
@@ -64,7 +64,7 @@ theoremₛ an_tree_l (hZF) {ω A B J} (hω hA) (ha : M.CardinalLessOrEqual I A �
 theoremₛ coan_inter_l (hZF) {ω A B J H} (hω hA hH) : ∃ K, Coan_d I ω A B J K ∧
       ∀ x, M.mem x K ↔ M.mem x B ∧ ∀ i c L,
         M.PairMember I i c H → Aden_d I ω A B J c L → ¬ M.mem x L := by
-  obtain_dep ⟨U, hu, hv⟩ := an_union_l I hZF (B := B) (J := J) hω hA hH
+  haveₛ⟨U, hu, hv⟩ := an_union_l I hZF (B := B) (J := J) hω hA hH
   obtainₛ K from cm_exists_l (ZF.modelsKP hZF) B U
   refine ⟨K, ⟨U, hu, hK⟩, fun x => (hK x).trans (and_congr_right fun _ => ?_)⟩
   exact (not_congr (hv x)).trans ⟨fun h i c L hi hl hx => h ⟨i, c, L, hi, hl, hx⟩,

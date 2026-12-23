@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.RelationCode
 import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.TreeProjectionTransfer
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Substitution
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_HCRealIndex
 /-! # 纯实参数的自然数索引与二元关系码 -/
@@ -26,15 +27,15 @@ theoremₛ kc_natural_square_l {ω} (hw : M.IsOmega ω) :
     ∃ P J, M.IsCartesianProduct I P ω ω ∧ Oc_square_d ω P ω J := by
   have ow := hw.isOrdinal kp
   obtainₛ P, prod := ⟪ω × ω⟫ using I
-  obtain_dep ⟨η,h,sq⟩ := oc_square_exists_l Z ow prod
+  haveₛ⟨η,h,sq⟩ := oc_square_exists_l Z ow prod
   have sub : M.MemberSubset η ω := by
     intro k hk
-    obtain_dep ⟨p,hp,pk⟩ := sq.2.2.2.2.1 k hk
-    obtain_dep ⟨i,iw,j,jw,pair⟩ := (prod p).mp hp
+    haveₛ⟨p,hp,pk⟩ := sq.2.2.2.2.1 k hk
+    haveₛ⟨i,iw,j,jw,pair⟩ := (prod p).mp hp
     balance [oc_pair_natural_l, ((sq.codes_l Z i j k).mpr ⟨p,hp,pair,pk⟩).1]
   have ηeq : η = ω := Z.1.eq_of_same_members _ _ fun k => ⟨sub k,fun kw => by
-    obtain_dep ⟨i,step,iw⟩ := hw.1.2 k kw
-    obtain_dep ⟨p,pair⟩ := (I).total i i
+    haveₛ⟨i,step,iw⟩ := hw.1.2 k kw
+    haveₛ⟨p,pair⟩ := (I).total i i
     have pP := (prod p).mpr ⟨i,iw,i,iw,pair⟩
     chaseₛ [sq.2.2.2.1] at p as ⟨d,dη,pd⟩
     balance [sq.2.2.1.transitive, oc_pair_left_bound_l, ((sq.codes_l Z i i d).mpr ⟨p,pP,pair,pd⟩).1,
@@ -42,26 +43,26 @@ theoremₛ kc_natural_square_l {ω} (hw : M.IsOmega ω) :
   balance via []
 
 theoremₛ kc_index_exists_l .. (hw) : ∃ f g, Kc_index_d I ω f g := by
-  obtain_dep ⟨P,h,prod,sq⟩ := kc_natural_square_l Z hw
+  haveₛ⟨P,h,prod,sq⟩ := kc_natural_square_l Z hw
   have bij : M.IsSetBijectionFromTo I h P ω := by
     refine ⟨⟨fn0_function_l kp sq.2.2.2.1,?_⟩,sq.2.2.2.2.1⟩
     intro p q k pk qk
     have pP := (sq.2.2.2.1.bound_l pk).1
     have qP := (sq.2.2.2.1.bound_l qk).1
-    obtain_dep ⟨i,_,j,_,pij⟩ := (prod p).mp pP
-    obtain_dep ⟨a,_,b,_,qab⟩ := (prod q).mp qP
+    haveₛ⟨i,_,j,_,pij⟩ := (prod p).mp pP
+    haveₛ⟨a,_,b,_,qab⟩ := (prod q).mp qP
     obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z ((sq.codes_l Z i j k).mpr ⟨p,pP,pij,pk⟩).1
       ((sq.codes_l Z a b k).mpr ⟨q,qP,qab,qk⟩).1
     exact kpair_unique_l M Z.1 pij qab
   obtainₛ e, eb, read := ⟪invₛ(h)⟫
-  obtain_dep ⟨a,left⟩ := tp_left_l I Z prod
-  obtain_dep ⟨f,ff,fc⟩ := ZF.fseq_compose_l I Z left.1 eb.1.1
-  obtain_dep ⟨g,gg,gc⟩ := tp_right_l I Z prod eb.1.1
+  haveₛ⟨a,left⟩ := tp_left_l I Z prod
+  haveₛ⟨f,ff,fc⟩ := ZF.fseq_compose_l I Z left.1 eb.1.1
+  haveₛ⟨g,gg,gc⟩ := tp_right_l I Z prod eb.1.1
   refine ⟨f,g,fn0_of_function_l kp ff,fn0_of_function_l kp gg,fun k i j => ⟨?_,?_⟩⟩
   · rintro ⟨ki,kj⟩
-    obtain_dep ⟨p,kp₀,pi⟩ := (fc.2 k i).mp ki
-    obtain_dep ⟨pP,v,piv⟩ := (left.2 p i).mp pi
-    obtain_dep ⟨q,u,kq,quj⟩ := (gc k j).mp kj
+    haveₛ⟨p,kp₀,pi⟩ := (fc.2 k i).mp ki
+    haveₛ⟨pP,v,piv⟩ := (left.2 p i).mp pi
+    haveₛ⟨q,u,kq,quj⟩ := (gc k j).mp kj
     have eq := eb.1.1.1.2 k q p kq kp₀
     change q = p at eq
     subst q
@@ -69,7 +70,7 @@ theoremₛ kc_index_exists_l .. (hw) : ∃ f g, Kc_index_d I ω f g := by
     exact ⟨by chaseₛ,by chaseₛ,
       ((sq.codes_l Z i j k).mpr ⟨p,pP,pair,(read k p).mp kp₀⟩).1⟩
   · rintro ⟨iw,jw,code⟩
-    obtain_dep ⟨p,pP,pair,pk⟩ := (sq.codes_l Z i j k).mp ⟨code,by balance [oc_pair_natural_l]⟩
+    haveₛ⟨p,pP,pair,pk⟩ := (sq.codes_l Z i j k).mp ⟨code,by balance [oc_pair_natural_l]⟩
     have ke := (read k p).mpr pk
     exact ⟨(fc.2 k i).mpr ⟨p,ke,(left.2 p i).mpr ⟨pP,j,pair⟩⟩,(gc k j).mpr ⟨p,i,ke,pair⟩⟩
 
@@ -78,10 +79,10 @@ theoremₛ kc_digits_l {ω f i} (ff : Fn0_d ω ω f) :
     M.mem i ω ↔ ∃ p, M.mem p f ∧ ∃ t, M.mem t p ∧ M.mem i t := by
   constructor
   · intro iw
-    obtain_dep ⟨y,_,p,code,pf⟩ := ff.2.1 i iw
+    haveₛ⟨y,_,p,code,pf⟩ := ff.2.1 i iw
     balance via [(kpair_union_l M code i).mpr (.inl rfl)]
   · rintro ⟨p,pf,t,tp,it⟩
-    obtain_dep ⟨a,aw,b,bw,ab⟩ := ff.1 p pf
+    haveₛ⟨a,aw,b,bw,ab⟩ := ff.1 p pf
     exact ((kpair_union_l M ab i).mp ⟨t,tp,it⟩).elim (fun e => e.symm ▸ aw) (fun e => e.symm ▸ bw)
 
 end YesMetaZFC.SetTheory.Pmax
@@ -166,8 +167,8 @@ theoremₛ kc_bit_rows_l {f g b i j} :
   constructor
   · balance via []
   · rintro ⟨k,ki,kj,v,succ,q,pair,qb⟩
-    obtain_dep ⟨p,pair',pf⟩ := ki
-    obtain_dep ⟨t,tp,kt⟩ := (kpair_union_l M pair' k).mpr (.inl rfl)
+    haveₛ⟨p,pair',pf⟩ := ki
+    haveₛ⟨t,tp,kt⟩ := (kpair_union_l M pair' k).mpr (.inl rfl)
     balance via [(kpair_union_l M pair v).mpr (.inr rfl)]
 
 theoremₛ kc_bit_read_l {I} {ω f g b U}
@@ -204,7 +205,7 @@ theoremₛ Kc_rel_d.of_wo_l {kp} {ω f g b D R}
     (index : Kc_index_d (kp_pair_l kp) ω f g) (real)
     (h : Wo_read_d (kp_pair_l kp) ω b D R) :
     M.IsSetRelationOn (kp_pair_l kp) R D ∧ M.MemberSubset D ω ∧ Kc_rel_d f g b D R := by
-  obtain_dep ⟨U,_,read,diag,rel,edges⟩ := h
+  haveₛ⟨U,_,read,diag,rel,edges⟩ := h
   have bit := kc_bit_read_l index real read
   have carrier i := (diag i).trans (bit i i).symm
   refine ⟨⟨rel,fun i j ij => ⟨((edges i j).mp ij).1,((edges i j).mp ij).2.1⟩⟩,
@@ -218,14 +219,14 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 theoremₛ kc_relation_decode_l {ω f g b} (hw : M.IsOmega ω)
     (index : Kc_index_d I ω f g) (real) :
     ∃ D R, M.IsSetRelationOn I R D ∧ M.MemberSubset D ω ∧ Kc_rel_d f g b D R := by
-  obtain_dep ⟨D,R,h⟩ := wo_decode_l Z hw b
+  haveₛ⟨D,R,h⟩ := wo_decode_l Z hw b
   exact ⟨D,R,Kc_rel_d.of_wo_l index real h⟩
 
 /-- 任意实际可数无自环关系由同一语法读回，重用原规范二值编码。 -/
 theoremₛ kc_relation_encode_l {ω f g D R} (hw index) (sub : M.MemberSubset D ω) (rel : M.IsSetRelationOn I R D)
     (irrefl : ∀ i, M.mem i D → ¬ Rd_entry_d i i R) :
     ∃ b, Bc_binary_d ω b ∧ Kc_rel_d f g b D R := by
-  obtain_dep ⟨b,binary,h⟩ := fillₛ wo_encode_l via []
+  haveₛ⟨b,binary,h⟩ := wo_encode_l via []
   exact ⟨b,binary,(Kc_rel_d.of_wo_l index binary.1 h).2.2⟩
 
 end YesMetaZFC.SetTheory.Pmax

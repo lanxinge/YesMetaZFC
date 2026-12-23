@@ -30,20 +30,20 @@ defₛ Dj_collapse_m.projects {l} (t : Dj_collapse_m l R η L a X N r Ξ) (s u :
 
 theoremₛ Dj_collapse_m.add_l (yu : M.mem y t.U) :
     ∃ u : Dj_site_m t, ∃ p g, t.projects s u p ∧ M.mem g u.W ∧ Dj_output_d t.F t.B g u.ξ y := by
-  obtain_dep ⟨b,bd,by'⟩ := t.iso.onto y yu
-  obtain_dep ⟨z,zb⟩ := t.quotient.onto b bd
-  obtain_dep ⟨v,ve,lv,sv,zv⟩ := t.family.two_l Z s.low z.low
-  obtain_dep ⟨δ,W,w⟩ := t.family.window ve lv
+  haveₛ⟨b,bd,by'⟩ := t.iso.onto y yu
+  haveₛ⟨z,zb⟩ := t.quotient.onto b bd
+  haveₛ⟨v,ve,lv,sv,zv⟩ := t.family.two_l Z s.low z.low
+  haveₛ⟨δ,W,w⟩ := t.family.window ve lv
   have od : M.IsOrdinal δ := by transferₛ from lv.1 via w.delta using [w.move] reading KP.ord0_sat_l
   have lt : M.mem s.δ δ := by transferₛ from sv via w.delta using [s.win.move,w.move] reading Formula.satisfies_mem_iff
   have gt : M.mem z.image δ := by transferₛ from zv via w.delta using [z.move,w.move] reading Formula.satisfies_mem_iff
-  obtain_dep ⟨ξ,p,q,xd,left,right,cp,cq⟩ := w.project (od.transitive _ lt _ s.coord) (od.transitive _ gt _ z.index)
-  obtain_dep ⟨g,gw,gz,_⟩ := fillₛ t.quotient.reindex_l via [ve]
+  haveₛ⟨ξ,p,q,xd,left,right,cp,cq⟩ := w.project (od.transitive _ lt _ s.coord) (od.transitive _ gt _ z.index)
+  haveₛ⟨g,gw,gz,_⟩ := t.quotient.reindex_l via [ve]
   let u : Dj_site_m t := ⟨v,δ,W,ξ,ve,lv,w,xd⟩
   refine ⟨u,p,g,⟨left,?_⟩,gw,b,gz,by'⟩
   rintro f x fw ⟨d,fd,dx⟩
   let a := s.win.term_l Z (⟨f,s.ξ,fw,s.coord⟩ : Dj_term_m s.W s.δ) s.low
-  obtain_dep ⟨l,lw,ld,eq⟩ := t.quotient.reindex_l Z w ve lv xd (x := a) sv left cp fd
+  haveₛ⟨l,lw,ld,eq⟩ := t.quotient.reindex_l Z w ve lv xd (x := a) sv left cp fd
   exact ⟨l,lw,⟨d,ld,dx⟩,eq⟩
 
 theoremₛ Dj_collapse_m.delta_l {n} {φ} (hd : φ.IsDelta0) (cl : φ.FreeClosed)
@@ -51,8 +51,8 @@ theoremₛ Dj_collapse_m.delta_l {n} {φ} (hd : φ.IsDelta0) (cl : φ.FreeClosed
     (out : ∀ j, Dj_output_d t.F t.B (f j) s.ξ (ρ.bound j)) :
     Dj_at_seed_d r s.ξ fun i => ∀ e : Fin n → M.Domain, (∀ j, Rd_entry_d i (e j) (f j)) →
       (Formula.satisfies (⟨e,fun _ => i⟩ : Env M n) φ ↔ Formula.satisfies ρ φ) := by
-  obtain_dep ⟨b,rows⟩ := dj_fin_rows_l out
-  obtain_dep ⟨u,ud⟩ := t.quotient.model.2.1
+  haveₛ⟨b,rows⟩ := dj_fin_rows_l out
+  haveₛ⟨u,ud⟩ := t.quotient.model.2.1
   let σ : Env (smdl_structure_l I (R := t.E) t.quotient.model.2.1) n :=
     ⟨fun j => ⟨b j,(t.iso.function.bound_l (rows j).2).1⟩,fun _ => ⟨u,ud⟩⟩
   have raw := t.quotient.los_l Z t.family hd cl s.win s.low s.ξ s.coord f fw σ (fun j => (rows j).1)
@@ -66,7 +66,7 @@ theoremₛ Dj_collapse_m.projects.args_l {u : Dj_site_m t} (pr : t.projects s u 
     ∃ g : Fin n → M.Domain, (∀ j, M.mem (g j) u.W) ∧
       (∀ j, Dj_output_d t.F t.B (g j) u.ξ (b j)) ∧ ∀ i l, Rd_entry_d i l p → M.mem l s.v →
         ∀ j z, Rd_entry_d i z (g j) → Rd_entry_d l z (f j) := by
-  obtain_dep ⟨g,row⟩ := dj_fin_rows_l fun j => pr.2 (fw j) (out j)
+  haveₛ⟨g,row⟩ := dj_fin_rows_l fun j => pr.2 (fw j) (out j)
   exact ⟨g,fun j => (row j).1,fun j => (row j).2.1,fun i l il lv j => (row j).2.2 i l il lv⟩
 
 namespace Dj_collapse_m
@@ -81,13 +81,13 @@ theoremₛ tuple_l (b : Fin n → M.Domain) (inside : ∀ j, M.mem (b j) t.U) :
       ∀ j, Dj_output_d t.F t.B (f j) s.ξ (b j) := by
   induction n with
   | zero =>
-    obtain_dep ⟨_,xu⟩ := t.ne_l Z
-    obtain_dep ⟨s,_⟩ := t.onto_l Z xu
+    haveₛ⟨_,xu⟩ := t.ne_l Z
+    haveₛ⟨s,_⟩ := t.onto_l Z xu
     exact ⟨s,Fin.elim0,fun i => i.elim0,fun i => i.elim0⟩
   | succ n ih =>
-    obtain_dep ⟨s,f,fw,rows⟩ := ih (fun i => b i.succ) (fun i => inside i.succ)
-    obtain_dep ⟨u,p,g,proj,gu,gb⟩ := t.add_l Z s (inside 0)
-    obtain_dep ⟨l,lu,lb,_⟩ := proj.args_l Z t s fw rows
+    haveₛ⟨s,f,fw,rows⟩ := ih (fun i => b i.succ) (fun i => inside i.succ)
+    haveₛ⟨u,p,g,proj,gu,gb⟩ := t.add_l Z s (inside 0)
+    haveₛ⟨l,lu,lb,_⟩ := proj.args_l Z t s fw rows
     exact ⟨u,Fin.cases g l,Fin.cases gu lu,Fin.cases gb lb⟩
 
 end Dj_collapse_m

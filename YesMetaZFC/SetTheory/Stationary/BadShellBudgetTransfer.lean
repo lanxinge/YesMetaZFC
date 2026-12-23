@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinRows
 import YesMetaZFC.SetTheory.Stationary.BadShellCommonBudget
 import YesMetaZFC.SetTheory.Stationary.BadShellWindow
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际坏壳预算在带谓词强嵌入下的运输 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -156,10 +157,10 @@ private theoremₛ bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J
   have actualStat := (cw_countable_stationary_l hZF limit rank cover tr nn hω hωX ρ
     (.bound 3) (.bound 2) (.bound 1) .newest rfl U.property).mp
       ((cs_stationary_sat_l J native.1 ρ ..).mpr stat)
-  obtain_dep ⟨_,T,hT,_,budget⟩ := res
+  haveₛ⟨_,T,hT,_,budget⟩ := res
   have eq := ZF.v_unique_l I hZF hT wR
   subst T
-  obtain_dep ⟨b,c,hb,hc,hD,cb,cc,ca,cle⟩ := budget n.val D hD K.val U.val E.val B.val S.val kR actualPower actualInter actualBad actualStat.1
+  haveₛ⟨b,c,hb,hc,hD,cb,cc,ca,cle⟩ := budget n.val D hD K.val U.val E.val B.val S.val kR actualPower actualInter actualBad actualStat.1
   let b' : 𝒩.Domain := ⟨b,cb.1.1⟩
   let c' : 𝒩.Domain := ⟨c,cc.1.1⟩
   exact_pack ⟨b',c',(row b).mpr ⟨cb.1.1,hD⟩,
@@ -196,16 +197,16 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hd' := hd
-  obtain_dep ⟨ω₀,_,hω₀,hωδ,rδ,_,_,_⟩ := hd
+  haveₛ⟨ω₀,_,hω₀,hωδ,rδ,_,_,_⟩ := hd
   have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   have hδ := rδ.isLimitOrdinal
   have hωX := ZF.v_ordinal_mem_l I hZF hX hωδ
-  obtain_dep ⟨f,hf,spec⟩ := bh_common_budget_l I hZFC hω hωδ rδ hX ha fn tasks
-  obtain_dep ⟨t,ht,htω⟩ := hω.exists_ordinalOne_mem
+  haveₛ⟨f,hf,spec⟩ := bh_common_budget_l I hZFC hω hωδ rδ hX ha fn tasks
+  haveₛ⟨t,ht,htω⟩ := hω.exists_ordinalOne_mem
   have htX := (v_transitive_l I hX) ω hωX t htω
-  obtain_dep ⟨G,hG,tag⟩ := wd_rows_exists_l hZF (F := F) hX hδ htX
-  obtain_dep ⟨w,Y,z,A,κ,γ,hw,hY,hz,_,graph,other,hκ,eγ,closed,strong⟩ := woodin_budget_l hZFC hd' hf G
+  haveₛ⟨G,hG,tag⟩ := wd_rows_exists_l hZF (F := F) hX hδ htX
+  haveₛ⟨w,Y,z,A,κ,γ,hw,hY,hz,_,graph,other,hκ,eγ,closed,strong⟩ := woodin_budget_l hZFC hd' hf G
   have ew := hw.eq_l hZF.1 hω
   have eY := ZF.v_unique_l I hZF hY hX
   subst w
@@ -213,16 +214,16 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
   have γδ := hf.output_mem_of_pairMember eγ
   have edge := spec κ γ eγ
   have aκ K (hK : V_d I κ K) : M.mem a K := by
-    obtain_dep ⟨L,R,V,N,S,B,i,k,_,_,_,_,_,_,_,strong₀,_⟩ := strong ω hωδ
+    haveₛ⟨L,R,V,N,S,B,i,k,_,_,_,_,_,_,_,strong₀,_⟩ := strong ω hωδ
     have ωκ := ed_critical_omega_l I hZF hω strong₀.embedding (v_transitive_l I hX)
       strong₀.transitive strong₀.critical
-    obtain_dep ⟨e, eκ⟩ : ∃ e, M.mem e κ := by balance via []
+    obtain ⟨e, eκ⟩ : ∃ e, M.mem e κ := by balance via []
     have eδ := hδ.1.transitive κ hκ e eκ
     chaseₛ [hf] at e as ⟨v,_,hev⟩
-    obtain_dep ⟨_,W,hW,haW,_⟩ := spec e v hev
+    haveₛ⟨_,W,hW,haW,_⟩ := spec e v hev
     exact ZF.v_mono_l I hZF hW hK (strong₀.critical.ordinal.transitive v (closed e v eκ hev)) a haW
   refine_pack ⟨κ,γ,A,hκ,edge.1,γδ,aκ,fun ν hν => ?_⟩
-  obtain_dep ⟨L,R,V,N,S,B,i,k,hLδ,κL,νL,γL,rL,_,rank,h,readγ⟩ := strong ν hν
+  haveₛ⟨L,R,V,N,S,B,i,k,hLδ,κL,νL,γL,rL,_,rank,h,readγ⟩ := strong ν hν
   refine_pack ⟨L,R,V,N,S,B,i,k,hLδ,νL,γL,rL,rank,h,?_⟩
   have tx := v_transitive_l I hX
   have tn := h.transitive
@@ -231,17 +232,17 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
   have hωV := ZF.v_ordinal_mem_l I hZF rank ωL
   have htκ := h.critical.ordinal.transitive ω ωκ t htω
   have hzω : M.mem z ω := by
-    obtain_dep ⟨e,he,heω⟩ := hω.1.1
+    haveₛ⟨e,he,heω⟩ := hω.1.1
     exact (hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))) ▸ heω
   have hzκ := h.critical.ordinal.transitive ω ωκ z hzω
-  have hzt : t ≠ z := fun eq => by obtain_dep ⟨e,_,he⟩ := ht; exact hz e (eq ▸ (he e).mpr (Or.inr (fun _ => Iff.rfl)))
+  have hzt : t ≠ z := fun eq => by haveₛ⟨e,_,he⟩ := ht; exact hz e (eq ▸ (he e).mpr (Or.inr (fun _ => Iff.rfl)))
   have htV := ZF.v_ordinal_mem_l I hZF rank (rL.isLimitOrdinal.1.transitive κ κL t htκ)
   have hzX := tx ω hωX z hzω
   have jω := h.critical.fixed ω ωκ
   have jz := h.critical.fixed z hzκ
   have jt := h.critical.fixed t htκ
-  obtain_dep ⟨_,_,sx,sy,_,Zx,Zy⟩ := h.models
-  obtain_dep ⟨_,_,_,_,hx,hy,ji⟩ := h.embedding
+  haveₛ⟨_,_,sx,sy,_,Zx,Zy⟩ := h.models
+  haveₛ⟨_,_,_,_,hx,hy,ji⟩ := h.embedding
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω,hωX⟩⟩
   let ny : Nonempty {x // M.mem x N} := ⟨⟨ω,h.omega_mem⟩⟩
   have sourceZF := ZFC.models_zf_l (Zx.membership_l I hZF hω sx nx)
@@ -304,7 +305,7 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨hxK,hxD⟩ := (hE x.val).mp hx
+      haveₛ⟨hxK,hxD⟩ := (hE x.val).mp hx
       exact ⟨hxK,(read ((v_transitive_l I rank) K hKV x.val hxK)).mpr hxD⟩
     · rintro ⟨hx,ht⟩
       exact (hE x.val).mpr ⟨hx,(read ((v_transitive_l I rank) K hKV x.val hx)).mp ht⟩
@@ -315,7 +316,7 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
   have statTruth := (cs_stationary_sat_l J targetZF.1 ρ (.bound 3) (.bound 2) (.bound 1) .newest).mp
     ((cw_countable_stationary_l hZF lim rank h.cover tn ny hω hωV ρ
       (.bound 3) (.bound 2) (.bound 1) .newest rfl hUV).mpr stat)
-  obtain_dep ⟨b,c,hb,hb',hc,ca,cb⟩ := target (lift n hnV) hn κ' γ' K' W' U' E' C' T'
+  haveₛ⟨b,c,hb,hb',hc,ca,cb⟩ := target (lift n hnV) hn κ' γ' K' W' U' E' C' T'
     ((readγ γ).mpr rfl) kTruth wTruth powTruth interTruth badTruth statTruth
   have hbV := (v_transitive_l I rank) W hWV b.val hb'.1.1
   have hcV := (v_transitive_l I rank) W hWV c.val hc.1.1

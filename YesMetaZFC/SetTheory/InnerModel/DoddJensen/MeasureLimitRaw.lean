@@ -59,30 +59,30 @@ theoremₛ dj_limit_raw_l (Z : M.Models ZF) {α L Q G}
   have ord : Di_order_d α L := ⟨h.order.refl, h.order.trans, h.order.bound,
     fun i j hi hj => (linear i j hi hj).elim (fun e => ⟨j, hj, e, h.order.refl j hj⟩)
       (fun e => ⟨i, hi, h.order.refl i hi, e⟩)⟩
-  obtain_dep ⟨A, p, H, R, sys⟩ := it_rel_system_kp_l k h ord (fun _ hi => hi)
+  haveₛ⟨A, p, H, R, sys⟩ := it_rel_system_kp_l k h ord (fun _ hi => hi)
     (fun i j => ⟨fun e => ⟨(ord.bound i j e).1, (ord.bound i j e).2, e⟩, fun e => e.2.2⟩)
-  obtain_dep ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
+  haveₛ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
   have nonempty : ∃ z, M.mem z A := by
     obtainₛ i from ne
-    obtain_dep ⟨c, ic⟩ := (h.model_domain i).mp hi
-    obtain_dep ⟨X, S, mx⟩ := h.models i c ic
+    haveₛ⟨c, ic⟩ := (h.model_domain i).mp hi
+    haveₛ⟨X, S, mx⟩ := h.models i c ic
     obtainₛ x from mx.2.1
     obtain ⟨z, zi⟩ := I.total i x
     exact ⟨z, (sys.tags.nodes z).mpr ⟨i, x, hi, zi, c, X, S, ic, mx.1, hx⟩⟩
-  obtain_dep ⟨q, C, S, lim, classes⟩ := di_canonical_limit_l k sys.system
+  haveₛ⟨q, C, S, lim, classes⟩ := di_canonical_limit_l k sys.system
   obtainₛ u from nonempty
   chaseₛ [lim.projection] at u as ⟨b, hb, _⟩
   obtainₛ c from I.total C S
   have sm : Smdl_d I c C S := ⟨hc, ⟨b, hb⟩, lim.graph, lim.bounded⟩
-  obtain_dep ⟨E, mem⟩ := di_mem_exists_l k C S
+  haveₛ⟨E, mem⟩ := di_mem_exists_l k C S
   refine ⟨A, p, H, R, q, c, C, S, E, sys, lim, classes,
     (smdl0_iff_l k).mpr sm, mem, di_mem_ext_l sys.system lim mem ?_⟩
   intro i u v ui vi same
-  obtain_dep ⟨x, ux, ex⟩ := sys.tags.label_l ui
-  obtain_dep ⟨y, vy, ey⟩ := sys.tags.label_l vi
-  obtain_dep ⟨c', ic⟩ := (h.model_domain i).mp (sys.tags.projection.bound_l ui).2
-  obtain_dep ⟨X, S', sm'⟩ := h.models i c' ic
-  obtain_dep ⟨V, tx, pred⟩ := stages i c' X S' ic sm'
+  haveₛ⟨x, ux, ex⟩ := sys.tags.label_l ui
+  haveₛ⟨y, vy, ey⟩ := sys.tags.label_l vi
+  haveₛ⟨c', ic⟩ := (h.model_domain i).mp (sys.tags.projection.bound_l ui).2
+  haveₛ⟨X, S', sm'⟩ := h.models i c' ic
+  haveₛ⟨V, tx, pred⟩ := stages i c' X S' ic sm'
   have hx := (ep_at_read_l hq ic sm'.1).mp ex
   have hy := (ep_at_read_l hq ic sm'.1).mp ey
   have compare z (hz : M.mem z X) : M.mem z x ↔ M.mem z y := by

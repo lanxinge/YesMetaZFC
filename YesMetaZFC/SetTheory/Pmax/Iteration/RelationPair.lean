@@ -17,7 +17,7 @@ theoremₛ il_cut_exists_l {c N R m} (src : Smdl_d I c N R)
   have cut x : M.mem x A ↔ Rd_entry_d x m R :=
     (sep x).trans
       ⟨And.right,fun e => ⟨(src.2.2.2 x m e).1,e⟩⟩
-  obtain_dep ⟨d,S,sub⟩ := smdl_substructure_l I Z src
+  haveₛ⟨d,S,sub⟩ := smdl_substructure_l I Z src
     (fun x hx => (src.2.2.2 x m ((cut x).mp hx)).1) (nonempty.imp fun x h => (cut x).mpr h)
   balance via []
 

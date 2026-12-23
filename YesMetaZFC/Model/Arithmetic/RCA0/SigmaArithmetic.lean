@@ -30,7 +30,7 @@ private theoremₛ subst_arith_m {Γ Δ A B} (φ : Formula τ Γ Δ) (ok : arith
   | falsum | truth | rel | equal => rfl
   | neg _ ih => balance [ih]
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
-    obtain_dep ⟨a, c⟩ := Bool.and_eq_true_iff.mp ok
+    haveₛ⟨a, c⟩ := Bool.and_eq_true_iff.mp ok
     exact Bool.and_eq_true_iff.mpr ⟨ih a _ _, jh c _ _⟩
   | forallE s _ ih | existsE s _ ih => cases s with | num => balance [ih] | set => cases ok
 
@@ -66,7 +66,7 @@ private theoremₛ truth_set_m {Γ Δ} (φ ok) :
     balance [neg_m, ih, Eq.refl]
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
     rintro k rfl η
-    obtain_dep ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
+    haveₛ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
     have r := ih a k rfl η
     have t := jh b k rfl η
     first
@@ -91,12 +91,12 @@ private theoremₛ truth_set_m {Γ Δ} (φ ok) :
 
 theoremₛ comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η : Env L [] Δ) :
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n) := by
-  obtain_dep ⟨Y, hy⟩ := truth_set_m h φ.abstractFreeTop (subst_arith_m φ ok _ _) 1 rfl η
+  haveₛ⟨Y, hy⟩ := truth_set_m h φ.abstractFreeTop (subst_arith_m φ ok _ _) 1 rfl η
   let p : OpenFormula τ [N,S] := .existsE N (.conj
     (pair_m vₘ[.here] Logic.Arithmetic.Z2.zero_m bₘ[.here])
     (Logic.Arithmetic.Z2.mem_m bₘ[.here] vₘ[.there .here]))
   let ν : Env L [] [S] := Env.empty.pushFree Y
-  obtain_dep ⟨X, hx⟩ := positive_set_m h p (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _)))) ν
+  haveₛ⟨X, hx⟩ := positive_set_m h p (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _)))) ν
   refine ⟨X, fun n => (hx n).trans ?_⟩
   have read : p.satisfies (ν.pushFree n) ↔ ∃ z : D, Pairing.graph_l (ℳ := M) n (Z2.zero_l L) z ∧ Z2.mem_l z Y := by
     simp only [p, Formula.satisfies, Z2.Pairing.graph_m]; rfl
@@ -107,7 +107,7 @@ theoremₛ comprehension_m (φ : OpenFormula τ (N :: Δ)) (ok : arith_m φ) (η
   constructor
   · rintro ⟨z, hz, hY⟩; exact (bit z hz).mp hY
   · intro ht
-    obtain_dep ⟨z, hz⟩ := Pairing.total_m (ℳ := M) n (Z2.zero_l L)
+    haveₛ⟨z, hz⟩ := Pairing.total_m (ℳ := M) n (Z2.zero_l L)
     balance via []
 
 omit h in

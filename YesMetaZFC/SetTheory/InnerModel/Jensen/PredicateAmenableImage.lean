@@ -27,9 +27,9 @@ include co cl
 theoremₛ Ra_fin_map_d.unique_l (f : Ra_fin_map_d k X H Y B j)
     (g : Ra_fin_map_d k X H Y C j) (by' : M.MemberSubset B Y) (cy : M.MemberSubset C Y) : B = C := by
   have test y (yy : M.mem y Y) : M.mem y B ↔ M.mem y C := by
-    obtain_dep ⟨U,V,uv,yv⟩ := co y yy
-    obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k H U
-    obtain_dep ⟨Q,_,pq⟩ := f.inject.1.2.2 P (cl.2 U (f.inject.1.input_mem_of_pairMember uv) _ cut)
+    haveₛ⟨U,V,uv,yv⟩ := co y yy
+    haveₛ⟨P,cut⟩ := ra_cut_exists_l k H U
+    haveₛ⟨Q,_,pq⟩ := f.inject.1.2.2 P (cl.2 U (f.inject.1.input_mem_of_pairMember uv) _ cut)
     have a := f.cut uv pq cut
     have b := g.cut uv pq cut
     exact ⟨fun h => (b.1 y (a.2 y yv h)).2,fun h => (a.1 y (b.2 y yv h)).2⟩
@@ -42,11 +42,11 @@ theoremₛ Ra_delta_map_d.expansion_l (oa : M.IsOrdinal α) (lx : Ja_value_d A �
     ∃ G, M.MemberSubset G Y ∧ Ra_closed_d G Y ∧ Ra_fin_map_d k X H Y G j ∧
       Spred_s1_emb_d I X H Y G j ∧
       ∀ B, M.MemberSubset B Y → Ra_fin_map_d k X H Y B j → B = G := by
-  obtain_dep ⟨G,gy,fin⟩ := map.trace_l Z ty H
-  obtain_dep ⟨c,R,src⟩ := spred_exists_l I Z ne sub
-  obtain_dep ⟨x,xx⟩ := ne
-  obtain_dep ⟨y,yy,_⟩ := map.inject.1.2.2 x xx
-  obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z ⟨y,yy⟩ gy
+  haveₛ⟨G,gy,fin⟩ := map.trace_l Z ty H
+  haveₛ⟨c,R,src⟩ := spred_exists_l I Z ne sub
+  haveₛ⟨x,xx⟩ := ne
+  haveₛ⟨y,yy,_⟩ := map.inject.1.2.2 x xx
+  haveₛ⟨e,S,dst⟩ := spred_exists_l I Z ⟨y,yy⟩ gy
   exact ⟨G,gy,(fillₛ map.closed_l via []),fin,
     ⟨c,R,e,S,src,dst,fin.sigma1_l Z ⟨α,oa,lx⟩ cl ty co src dst⟩,
     fun B by' g => g.unique_l Z co cl fin by' gy⟩

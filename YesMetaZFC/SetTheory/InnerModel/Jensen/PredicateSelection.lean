@@ -29,11 +29,11 @@ theoremₛ ra_answer_exists_l (k : M.Models KP) (cl : Rd_closed_d X) (qx : M.mem
     (one) :
     ∃ o, M.mem o X ∧ Ra_answer_d X o P := by
   by_cases yes : ∃ x, M.mem x X ∧ P x
-  · obtain_dep ⟨x,hx,px⟩ := yes
-    obtain_dep ⟨o,ox,pair⟩ := cl.exists_l k .pair hx hx hx
+  · haveₛ⟨x,hx,px⟩ := yes
+    haveₛ⟨o,ox,pair⟩ := cl.exists_l k .pair hx hx hx
     refine ⟨o,ox,fun y => (pair y).trans ⟨?_,fun h => .inl (one h.1 hx h.2 px)⟩⟩
     rintro (rfl | rfl) <;> exact ⟨hx,px⟩
-  · obtain_dep ⟨o,ox,diff⟩ := cl.exists_l k .diff qx qx qx
+  · haveₛ⟨o,ox,diff⟩ := cl.exists_l k .diff qx qx qx
     exact ⟨o,ox,fun y => (diff y).trans (iff_of_false (fun h => h.2 h.1) (fun h => yes ⟨y,h⟩))⟩
 
 variable (Z : M.Models ZF) {b : Idf_base_m I} {c A : M.Domain}
@@ -45,17 +45,17 @@ theoremₛ ra_idf_function_l {D} (test : b.test D)
     (unique : ∀ ⦃q y z⦄, M.mem q b.X → M.mem y b.X → M.mem z b.X → D q y → D q z → y = z) :
     ∃ G, Idf_rel_d I b.ω b.X b.R b.E G ∧ M.IsSetFunctionFromTo I G b.X b.X ∧
       ∀ q y, M.PairMember I q y G → D q y := by
-  obtain_dep ⟨G,defG,rel,edge⟩ := Idf_base_m.defines.relation_l Z (P := D) test
+  haveₛ⟨G,defG,rel,edge⟩ := Idf_base_m.defines.relation_l Z (P := D) test
   have read q y (h : M.PairMember I q y G) := (edge q y (rel.2 q y h).1 (rel.2 q y h).2).mp h
   have all q (qx : M.mem q b.X) : ∃ y, M.mem y b.X ∧ M.PairMember I q y G := by
-    obtain_dep ⟨y,yx,d⟩ := total q qx
+    haveₛ⟨y,yx,d⟩ := total q qx
     exact ⟨y,yx,(edge q y qx yx).mpr d⟩
   refine ⟨G,defG,⟨⟨rel.1,?_⟩,?_,all⟩,read⟩
   · intro q y z qy qz
     balance [rel.2]
   · intro q
     refine ⟨fun qx => ?_,fun ⟨y,h⟩ => (rel.2 q y h).1⟩
-    obtain_dep ⟨y,_,h⟩ := all q qx
+    haveₛ⟨y,_,h⟩ := all q qx
     exact ⟨y,h⟩
 
 /-- 对旧程序可读的单值关系，编译并构造所有输入的带标记回答图。 -/

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverTestPredicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 高阶商的逐点 Σ₁ 真值
 
@@ -22,27 +23,27 @@ include h
 private theoremₛ exists_l {φ : Formula 1 (n+1)} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
     (ih : Truth φ) : Truth (.existsE φ) := by
   intro s f fw σ out
-  obtain_dep ⟨W,g,wl,gw,wv,select⟩ := h.select s f fw pr cl
+  haveₛ⟨W,g,wl,gw,wv,select⟩ := h.select s f fw pr cl
   by_cases yes : Formula.satisfies σ (.existsE φ)
-  · obtain_dep ⟨y,sat⟩ := (Formula.satisfies_exists_iff ..).mp yes
+  · haveₛ⟨y,sat⟩ := (Formula.satisfies_exists_iff ..).mp yes
     suffices hit : Dj_at_seed_d r s.ξ (fun i => M.mem i W) by
       refine hit.mono_l fun i iw ρ args => iff_of_true ?_ yes
       exact (Formula.satisfies_exists_iff ..).mpr ((select i (wv i iw) ρ args).1.mp iw)
     apply (s.win.dichotomy_l Z s.coord wl (P := fun i => M.mem i W)
       (fun i => ⟨fun iw => ⟨wv i iw,iw⟩,And.right⟩)).resolve_right
     intro no
-    obtain_dep ⟨u,p,l,proj,lu,ly⟩ := t.add_l Z s y.property
-    obtain_dep ⟨b,bu,rows,back⟩ := proj.args_l Z t s (b := fun j => (σ.bound j).val) fw out
+    haveₛ⟨u,p,l,proj,lu,ly⟩ := t.add_l Z s y.property
+    haveₛ⟨b,bu,rows,back⟩ := proj.args_l Z t s (b := fun j => (σ.bound j).val) fw out
     have test := ih u (Fin.cases l b) (Fin.cases lu bu) (σ.push y) (Fin.cases ly rows)
     have miss := u.win.pull_l Z u.coord proj.1 (s.win.inter_l Z (s.win.principal_l Z s.coord) no)
-    obtain_dep ⟨i,⟨j,ij,jv,jw⟩,ok⟩ := u.win.realize_l Z miss test
+    haveₛ⟨i,⟨j,ij,jv,jw⟩,ok⟩ := u.win.realize_l Z miss test
     have iv := (proj.1.1.bound_l ij).1
-    obtain_dep ⟨ρ,vals⟩ := u.env_l Z src iv bu
+    haveₛ⟨ρ,vals⟩ := u.env_l Z src iv bu
     chaseₛ [(u.win.functions _ lu)] at i as ⟨z,zx,iz⟩
     let w : Src.Domain := ⟨z,zx⟩
     have good := (ok (ρ.push w) (Fin.cases iz vals)).mpr sat
     exact jw ((select j jv ρ (fun a => back i j ij jv a _ (vals a))).1.mpr ⟨w,good⟩)
-  · obtain_dep ⟨z,zu,gz⟩ := t.total_l Z s gw
+  · haveₛ⟨z,zu,gz⟩ := t.total_l Z s gw
     let y : Dst.Domain := ⟨z,zu⟩
     have test := ih s (Fin.cases g f) (Fin.cases gw fw) (σ.push y) (Fin.cases gz out)
     refine (s.win.inter_l Z (s.win.principal_l Z s.coord) test).mono_l ?_

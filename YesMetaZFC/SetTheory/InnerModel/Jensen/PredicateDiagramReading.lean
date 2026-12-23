@@ -47,11 +47,11 @@ theoremₛ Rnm_diagram_d.answer_l (tu : M.mem t U) (au : M.mem a U) (bu : M.mem 
       Rnm_value_d l X B p a y ∧ Rnm_value_d l X B p b z := by
   constructor
   · rintro ⟨w,we,code⟩
-    obtain_dep ⟨_,_,_,_,_,_,_,tag,yes⟩ := (diag w).mp we
+    haveₛ⟨_,_,_,_,_,_,_,tag,yes⟩ := (diag w).mp we
     obtain ⟨rfl,rfl,rfl⟩ := code.unique_l tag
     exact yes
   · intro h
-    obtain_dep ⟨w,tag⟩ := pc_triple_exists_l l t a b
+    haveₛ⟨w,tag⟩ := pc_triple_exists_l l t a b
     have wu := cu .triple t a b tu au bu w (rd_triple_value_l l.1 tag)
     exact ⟨w,(diag w).mpr ⟨wu,t,ux _ tu,a,ux _ au,b,ux _ bu,tag,h⟩,tag⟩
 

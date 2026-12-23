@@ -35,7 +35,7 @@ theoremₛ Dj_reduce_card_d.graph_l {a f Q} (ob : M.IsOrdinal β)
   have pair {x y} (fn : M.IsSetFunctionFromTo I f x y)
       (xb : M.MemberSubset x β) (yb : M.MemberSubset y β) : M.MemberSubset f Q := by
     intro z zf
-    obtain_dep ⟨i, r, tag⟩ := fn.1.1 z zf
+    haveₛ⟨i, r, tag⟩ := fn.1.1 z zf
     have ir : Rd_entry_d i r f := ⟨z, tag, zf⟩
     exact (sq z).mpr ⟨i, xb _ (by chaseₛ), r, yb _ (by chaseₛ), tag⟩
   have sub := ob.transitive a ab
@@ -46,13 +46,12 @@ include hw in
 theoremₛ dj_compress_l {a f} (it : Dj_iterable_d k D X U)
     (lim : M.IsLimitOrdinal τ) (basis : Dj_basis_d k ω τ P) (bt : M.mem β τ) (ab)
     (low : Dj_lower_d k f) (inj : Dj_reduce_card_d k β a f) : Dj_compress_d k P β := by
-  obtain_dep ⟨E, Y, V, T, m, rank, fy, ft⟩ := (dj_lower_iff_l Z it).mp low
-  obtain_dep ⟨_, H, W, _, _, high, _, p, _⟩ := dj_compare_l Z (lim.1.mem bt) m m
+  haveₛ⟨E, Y, V, T, m, rank, fy, ft⟩ := (dj_lower_iff_l Z it).mp low
+  haveₛ⟨_, H, W, _, _, high, _, p, _⟩ := dj_compare_l Z (lim.1.mem bt) m m
   have fh := (p.low_rank_l Z (.inr rfl) rank f ft).mp fy
   obtainₛ Q, sq := ⟪β ×ₖ β⟫
   have sub := inj.graph_l Z (lim.1.mem bt) ab sq
-  obtain_dep ⟨s, e, L, A, short, code, be, fl⟩ :=
-    (p.iterable_l Z m).relation_mouse_l Z hw high lim bt sq sub fh
+  haveₛ⟨s, e, L, A, short, code, be, fl⟩ := (p.iterable_l Z m).relation_mouse_l Z hw high lim bt sq sub fh
   exact ⟨s, (basis s).mpr short, e, L, A, f, code, be, fl, a, ab, inj⟩
 
 variable (h : Lr_map_d k ω B j Φ)
@@ -71,7 +70,7 @@ theoremₛ dj_compress_pull_l
   have eq := h.sat_l Z hw mem ρ ξ (by rowₛ)
   have p : Dj_compress_d l a b := (dj_compress_sat_l l ρ .newest (.bound 1)).mp
     (eq.mpr ((dj_compress_sat_l k ξ .newest (.bound 1)).mpr low))
-  obtain_dep ⟨s, ss, E, Y, V, f, code, be, fy, i, ib, bad⟩ := p
+  haveₛ⟨s, ss, E, Y, V, f, code, be, fy, i, ib, bad⟩ := p
   refine ⟨s.val, ss, E.val, Y.val, V.val, f.val, rt_triple_image_l h.trans h.ne_l code, be, fy, i.val, ib,
     ?_⟩
   have full := rt_model_full_l h.trans h.ne_l
@@ -81,7 +80,7 @@ theoremₛ dj_compress_pull_l
   have g := KP.kp_function_from_to_image_l l k Subtype.val ei full (fn0_function_l l fn)
   refine .inr ⟨fn0_of_function_l k g, ?_⟩
   intro x xd
-  obtain_dep ⟨u, ui, v, vb, uv, xv⟩ := cof ⟨x, h.trans D b.property x xd⟩ xd
+  haveₛ⟨u, ui, v, vb, uv, xv⟩ := cof ⟨x, h.trans D b.property x xd⟩ xd
   exact ⟨u.val, ui, v.val, vb, KP.kp_edge_image_l l k Subtype.val ei full uv, xv⟩
 
 theoremₛ Dj_first_d.lower_regular_l
@@ -90,15 +89,15 @@ theoremₛ Dj_first_d.lower_regular_l
   refine ⟨(h.limit_l Z hw db).mp (mouse.2.1.stage_l Z).limit_l, ?_⟩
   intro a ab f low inj
   haveₛ bad := dj_compress_l via [mouse.2.1]
-  obtain_dep ⟨s, ss, E, Y, V, g, sc, de, gy, i, id', fi⟩ := fillₛ dj_compress_pull_l via []
+  haveₛ⟨s, ss, E, Y, V, g, sc, de, gy, i, id', fi⟩ := dj_compress_pull_l via []
   have st := mouse.2.1.stage_l Z
   obtainₛ Q, sq := ⟪D ×ₖ D⟫
   have sub := fi.graph_l Z st.ordinal id' sq
   have gx := (first.2.2.1 s ss).height_l.relation_l Z sc tc de sq sub gy
   rcases fi with inj | ⟨fn, cof⟩
   · balance [st.no_injection_l]
-  obtain_dep ⟨z, zd, bound⟩ := st.bounded_l Z id' gx fn
-  obtain_dep ⟨x, _, y, yd, xy, zy⟩ := cof z zd
+  haveₛ⟨z, zd, bound⟩ := st.bounded_l Z id' gx fn
+  haveₛ⟨x, _, y, yd, xy, zy⟩ := cof z zd
   exact KP.mem_irrefl_d k z ((st.ordinal.mem zd).transitive y (bound x y xy) z zy)
 
 end YesMetaZFC.SetTheory.InnerModel

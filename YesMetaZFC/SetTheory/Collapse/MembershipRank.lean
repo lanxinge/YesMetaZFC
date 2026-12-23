@@ -17,7 +17,7 @@ private theoremₛ rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
   · induction a using wf.induction generalizing b with
     | h a ih =>
       intro hb
-      obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
+      haveₛ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
       obtainₛ D, cut := ⟪x ∈ T | x = a ∨ ∃ y ∈ a, Rk_in_closure_d(x, y)⟫ via sep
       have spec x : M.mem x D ↔ x = a ∨ ∃ y, M.mem y a ∧ Rk_in_closure_d x y := by
         refine (cut x).trans ⟨And.right,fun hx => ⟨?_,hx⟩⟩
@@ -50,7 +50,7 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
   have rel x y : Rd_entry_d x y R ↔ M.mem x T ∧ M.mem y T ∧ Relation.TransGen M.mem x y := by
     constructor
     · rintro ⟨q,tag,hq⟩
-      obtain_dep ⟨x',xT,y',yT,p,ne,r⟩ := ((cut q).mp hq).2
+      haveₛ⟨x',xT,y',yT,p,ne,r⟩ := ((cut q).mp hq).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag p
       exact ⟨xT,yT,((rk_closure_path_l K sep wf y x).mp r).resolve_left ne⟩
     · rintro ⟨xT,yT,h⟩
@@ -68,7 +68,7 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
         · balance via []
         · exact ⟨x,hx,fun a ha hax => h ⟨a,ha,hax⟩⟩
     balance [minimal]
-  obtain_dep ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
+  haveₛ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
   have dec {a b ξ η} (aξ : Rd_entry_d a ξ F) (bη : Rd_entry_d b η F)
       (ab : Relation.TransGen M.mem a b) : M.mem ξ η :=
     ((graph.2 b η bη).2.2 ξ).mpr ⟨a,(fn.bound_l aξ).1,
@@ -79,8 +79,8 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
       have lower y (yβ : M.mem y β) := ((graph.2 x β xβ).2.2 y).mp yβ
       apply KP.ordinal_of_transitive_l K
       · intro y yβ z zy
-        obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
-        obtain_dep ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
+        haveₛ⟨a,_,ax,ay⟩ := lower y yβ
+        haveₛ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
         balance [dec, (((rel b a).mp ba).2.2.trans ((rel a x).mp ax).2.2)]
       · balance via []
   exact_pack ⟨θ,F,KP.ordinal_of_transitive_l K trans (fun β h =>
@@ -91,8 +91,8 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
 theoremₛ kp_membership_rank_l (K sep wf a) :
     ∃ T θ F, M.TransitiveSet T ∧ M.mem a T ∧ M.IsOrdinal θ ∧ Fn0_d T θ F ∧
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
-  obtain_dep ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
-  obtain_dep ⟨θ,F,ord,fn,_,dec⟩ := kp_set_membership_rank_l K sep wf T
+  haveₛ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
+  haveₛ⟨θ,F,ord,fn,_,dec⟩ := kp_set_membership_rank_l K sep wf T
   balance via []
 
 end YesMetaZFC.SetTheory

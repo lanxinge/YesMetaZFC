@@ -30,8 +30,8 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
   have final i f g (h : It_map_d G i α f) (h' : It_map_d G' i α g) : f = g := by
     have iγ := (fixed.order.bound i α (fixed.map_bound_l Z h)).1
     have iβ := (next.order.bound i α (next.map_bound_l Z h')).1
-    obtain_dep ⟨a,X,R,ia,mx⟩ := fixed.model_l Z iγ
-    obtain_dep ⟨b,Y,S,ab,my⟩ := fixed.model_l Z hα
+    haveₛ⟨a,X,R,ia,mx⟩ := fixed.model_l Z iγ
+    haveₛ⟨b,Y,S,ab,my⟩ := fixed.model_l Z hα
     have na := (models i a).mpr ⟨iβ,ia⟩
     have nb := (models α b).mpr ⟨succ.predecessor_mem,ab⟩
     haveₛ ef := fixed.elementary via []
@@ -39,8 +39,8 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
     have same x (hx : M.mem x X) : ∃ y, Rd_entry_d x y f ∧ Rd_entry_d x y g := by
       rcases fixed.order.forward i α (fixed.map_bound_l Z h) with eq | lt
       · chaseₛ [fixed, next]
-      · obtain_dep ⟨k,p,t,hk,pk,tk,tk'⟩ := legs i lt
-        obtain_dep ⟨d,D,U,kd,md⟩ := fixed.model_l Z ((fixed.order.bound i k (fixed.map_bound_l Z pk)).2)
+      · haveₛ⟨k,p,t,hk,pk,tk,tk'⟩ := legs i lt
+        haveₛ⟨d,D,U,kd,md⟩ := fixed.model_l Z ((fixed.order.bound i k (fixed.map_bound_l Z pk)).2)
         balance via [fixed, next]
     apply Structure.IsSetRelation.eq_of_pairMember_iff Z.1 ef.1.1.1.1 eg.1.1.1.1
     intro x y
@@ -51,7 +51,7 @@ theoremₛ il_input_arrow_align_l {ω γ T Q G α β T' Q' G'}
   intro i j f
   constructor
   · intro h
-    obtain_dep ⟨hj,ij⟩ := (order i j).mp (next.map_bound_l Z h)
+    haveₛ⟨hj,ij⟩ := (order i j).mp (next.map_bound_l Z h)
     refine ⟨hj,?_⟩
     rcases (succ j).mp hj with lt | eq
     · balance [Iff.mp, old]
@@ -117,7 +117,7 @@ theoremₛ il_input_append_limit_l {ω γ T Q G α H}
       (∀ i s, Rd_entry_d i s H' ↔ Rd_entry_d i s H ∨ i = α ∧ s = r) ∧
       ∃ d Y W, Rd_entry_d α d (v 4) ∧ Smdl_d I d Y W ∧
         ∀ y, M.mem y Y → ∃ i g x, M.mem i α ∧ It_map_d (v 5) i α g ∧ Rd_entry_d x y g := by
-  obtain_dep ⟨U,A,B,small,seq,ord,mdl,maps⟩ := pre
+  haveₛ⟨U,A,B,small,seq,ord,mdl,maps⟩ := pre
   have br : It_branch_d α U α := by
     refine ⟨fun _ h => h,?_,fun i j h _ => (small.order.bound i j h).1,fun i hi => ⟨i,hi,.inl rfl⟩⟩
     intro i j hi hj
@@ -127,11 +127,11 @@ theoremₛ il_input_append_limit_l {ω γ T Q G α H}
       exact .inl (small.order.refl i hi)
     · exact .inl ((ord i j).mpr ⟨hj,by balance [linear, fixed.order.ordinal.transitive]⟩)
     · exact .inr ((ord j i).mpr ⟨hi,by balance [linear, fixed.order.ordinal.transitive]⟩)
-  obtain_dep ⟨c,X,R,ac,mx⟩ := fixed.model_l Z ha
-  obtain_dep ⟨P,cone,legs⟩ := il_input_limit_l Z fixed linear limits ha lim ac mx
+  haveₛ⟨c,X,R,ac,mx⟩ := fixed.model_l Z ha
+  haveₛ⟨P,cone,legs⟩ := il_input_limit_l Z fixed linear limits ha lim ac mx
     (fun i x h => ((mdl i x).mp h).2) (fun i j f h => ((maps i j f).mp h).2)
-  obtain_dep ⟨H',r,v,code,s,frame,seq',out,rows,⟨e,arrows⟩,entries,d,Y,W,ad,my,cover⟩ :=
-    (fillₛ il_history_append_limit_l via [])
+  haveₛ⟨H',r,v,code,s,frame,seq',out,rows,⟨e,arrows⟩,entries,d,Y,W,ad,my,cover⟩ :=
+    il_history_append_limit_l via []
   have old i j f (hj : M.mem j α) : It_map_d (v 3) i j f ↔ It_map_d G i j f :=
     (arrows i j f).trans ⟨fun x => x.elim (fun t => ((maps i j f).mp t).2)
       (fun h => (KP.mem_irrefl_d (ZF.modelsKP Z) α (h.1 ▸ hj)).elim),
@@ -139,8 +139,8 @@ theoremₛ il_input_append_limit_l {ω γ T Q G α H}
   have shared i (hi : M.mem i α) : ∃ k g t, M.mem k α ∧
       It_map_d G i k g ∧ It_map_d G k α t ∧ It_map_d (v 3) k α t := by
     have iγ := fixed.order.ordinal.transitive α ha i hi
-    obtain_dep ⟨g,ig⟩ := fixed.map_l Z (fixed.order.refl i iγ)
-    obtain_dep ⟨t,it⟩ := fixed.map_l Z (linear i α ha hi)
+    haveₛ⟨g,ig⟩ := fixed.map_l Z (fixed.order.refl i iγ)
+    haveₛ⟨t,it⟩ := fixed.map_l Z (linear i α ha hi)
     exact_pack ⟨i,g,t,hi,ig,it,(arrows i α t).mpr (.inr ⟨rfl,.inr ((legs i t).mpr ⟨hi,it⟩)⟩)⟩
   exact_pack ⟨H',r,v,code,s,by balance [il_input_append_align_l, frame.small] ,
     entries,d,Y,W,ad,my,cover⟩
@@ -154,7 +154,7 @@ theoremₛ il_input_root_l {ω γ T Q G z d D V c N R m}
       Il_input_prefix_d Z ω T Q G (v 0) H ∧
       Rd_entry_d z d (v 2) ∧ Rd_entry_d z c (v 4) ∧ Rd_entry_d z m (v 6) ∧
       ∃ f, Rd_entry_d z f (v 7) ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ x = y := by
-  obtain_dep ⟨a,r,H,v,ha,s,code,zr,frame,seq,vd,vc,vm,f,zf,identity⟩ := fillₛ il_history_root_l via []
+  haveₛ⟨a,r,H,v,ha,s,code,zr,frame,seq,vd,vc,vm,f,zf,identity⟩ := il_history_root_l via []
   have eq := Z.1.eq_of_same_members a z fun x => iff_of_false (ha x) (hz x)
   subst a
   have one {i} (h : M.mem i (v 0)) : i = z :=
@@ -162,7 +162,7 @@ theoremₛ il_input_root_l {ω γ T Q G z d D V c N R m}
   have order i j : Rd_entry_d i j (v 1) ↔ M.mem j (v 0) ∧ Rd_entry_d i j T := by
     constructor
     · intro h
-      obtain_dep ⟨hi,hj⟩ := frame.small.order.bound i j h
+      haveₛ⟨hi,hj⟩ := frame.small.order.bound i j h
       exact ⟨hj,(one hi).symm ▸ (one hj).symm ▸ fixed.order.refl z zγ⟩
     · rintro ⟨hj,h⟩
       have ej := one hj

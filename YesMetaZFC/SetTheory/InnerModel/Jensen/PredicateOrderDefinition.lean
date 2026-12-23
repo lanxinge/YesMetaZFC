@@ -20,8 +20,8 @@ theoremₛ ja_order_read_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
       (∃ u, M.IsOrdinal u ∧ Ra_order_value_d A u T D) ∧ M.mem y T ∧ M.mem x T ∧ Rd_entry_d x y D := by
   constructor
   · intro xy
-    obtain_dep ⟨u,T,tx,D,ou,lt,yt⟩ := ja_order_cover_l Z oa lx yx
-    obtain_dep ⟨_,p,_,_,cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨u,ou,lt⟩
+    haveₛ⟨u,T,tx,D,ou,lt,yt⟩ := ja_order_cover_l Z oa lx yx
+    haveₛ⟨_,p,_,_,cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨u,ou,lt⟩
     have dx := (cert.2.2.1.mem_l M (ja_value_trans_l K lx) p.property).2
     exact ⟨T,tx,D,dx,⟨u,ou,lt⟩,yt,((fillₛ ra_order_inside_l via [K]).2 x y yt).mp xy⟩
   · rintro ⟨T,tx,D,_,⟨u,ou,lt⟩,yt,xy⟩

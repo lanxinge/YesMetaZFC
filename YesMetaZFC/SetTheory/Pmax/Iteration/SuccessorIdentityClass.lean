@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationSuccessorNormalize
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationApplication
 import YesMetaZFC.SetTheory.Ideal.QuotientOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 良基实际后继中的坐标恒等类及滤子读值 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -43,9 +44,9 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       (∀ B, M.mem B H → M.mem B X ∧ M.MemberSubset B κ) ∧
       ∀ B B', M.mem B X → M.MemberSubset B κ → Rd_entry_d B B' j₀ →
         (M.mem B H ↔ M.mem κ B') := by
-  obtain_dep ⟨q,D,u,Q,U,c',F,p,C,T,j,ν,cut,coord,gen,power,_,bij,rename,comp⟩ :=
+  haveₛ⟨q,D,u,Q,U,c',F,p,C,T,j,ν,cut,coord,gen,power,_,bij,rename,comp⟩ :=
     il_succ_normalize_l Z hw src.1 κX kp th un succ
-  obtain_dep ⟨f,domain,_,source,ultra,trace,family,model,elem,rows⟩ := power
+  haveₛ⟨f,domain,_,source,ultra,trace,family,model,elem,rows⟩ := power
   have ext : Rf_ext_d I X R := fun x hx y hy e => congrArg Subtype.val
     (kp.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun s => e s.val s.property))
   let d : (smdl_structure_l I (R := R) src.1.2.1).Domain := ⟨κ,κX⟩
@@ -70,21 +71,21 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
   have filter (B : M.Domain) : M.mem B U ↔ M.mem B H := by
     constructor
     · intro bU
-      obtain_dep ⟨A,aH,hit⟩ := (trace B).mp bU
+      haveₛ⟨A,aH,hit⟩ := (trace B).mp bU
       haveₛ e := il_identity_trace_l via [gen.2.1 A aH, subH aH]
       exact e.symm ▸ aH
     · intro bH
       exact (trace B).mpr ⟨B,bH,read_trace (gen.2.1 B bH) (subH bH)⟩
   have member B B' (bX : M.mem B X) (sub : M.MemberSubset B κ) (h : Rd_entry_d B B' j₀) :
       M.mem B H ↔ M.mem a B' := by
-    obtain_dep ⟨w,bw,wB'⟩ := (comp.2 B B').mp h
-    obtain_dep ⟨_,g,gF,const,gw⟩ := (rows B w).mp bw
+    haveₛ⟨w,bw,wB'⟩ := (comp.2 B B').mp h
+    haveₛ⟨_,g,gF,const,gw⟩ := (rows B w).mp bw
     have rel : Rp_rel_d I X U R u g ↔ M.mem B U := by
       constructor
       · rintro ⟨A,aU,holds⟩
         refine ultra.upward A B aU ((source B).mpr ⟨B,bX,read_trace bX sub⟩) ?_
         intro i iA
-        obtain_dep ⟨x,xX,y,yX,ix,iy,xy⟩ := holds i iA
+        haveₛ⟨x,xX,y,yX,ix,iy,xy⟩ := holds i iA
         have eq := ((coord i x).mp ix).2
         have yy := (fn0_function_l k (model.map.functions g gF)).1.2 i y B iy (const i (ultra.base.bounds A aU i iA))
         exact ((src.2 i B).mp (eq.symm ▸ yy ▸ xy)).2.2
@@ -104,7 +105,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
     ((src.2 i κ).trans ⟨fun h => h.2.2,fun h => ⟨trX κ κX i h,κX,h⟩⟩)
   have eD := Z.1.eq_of_same_members D κ cutκ
   have κU : M.mem κ U := eD ▸ ultra.base.top
-  obtain_dep ⟨Q₀,R₀,_,_,pos,ord,gen'⟩ := il_pos_generic_read_l Z src.1 kp κX jX gen
+  haveₛ⟨Q₀,R₀,_,_,pos,ord,gen'⟩ := il_pos_generic_read_l Z src.1 kp κX jX gen
   have map := (succ.arrow_l Z).2
   have lower i i' (iκ : M.mem i κ) (ii' : Rd_entry_d i i' j₀) : M.mem i' a := by
     let i₀ : L.Domain := ⟨i,trX κ κX i iκ⟩
@@ -113,7 +114,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       image_successor_l (hEN := Z.1) (M := L) Subtype.val (fun _ _ e => Subtype.ext e)
         (smem_full_l I src trX) kp.1 h_i
     have lh : M.mem h.val κ := by
-      obtain_dep ⟨s,sκ,is⟩ := lim.2.2 i iκ
+      haveₛ⟨s,sκ,is⟩ := lim.2.2 i iκ
       have oh := KP.successor_isOrdinal k (lim.1.mem iκ) succH
       exact ordinal_down_l k oh lim.1 (fun x xh => ((succH x).mp xh).elim
         (fun xi => (lim.1.mem sκ).transitive i is x xi)
@@ -138,11 +139,11 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       exact ((gen.2.2.1 h.val h.property).mp hh).2
         ((src.2 h.val J).mpr ⟨h.property,jX,bounded h.val lh⟩)
     have aU := (fillₛ ultra.decides via []).resolve_left hU
-    obtain_dep ⟨r,ir,ri'⟩ := (comp.2 i i').mp ii'
-    obtain_dep ⟨_,g,gF,const,gr⟩ := (rows i r).mp ir
+    haveₛ⟨r,ir,ri'⟩ := (comp.2 i i').mp ii'
+    haveₛ⟨_,g,gF,const,gr⟩ := (rows i r).mp ir
     have vlt : Rp_rel_d I X U R g u := by
       refine ⟨A.val,aU,fun x xa => ?_⟩
-      obtain_dep ⟨xD,no⟩ := (aSpec x).mp xa
+      haveₛ⟨xD,no⟩ := (aSpec x).mp xa
       have xκ := (cutκ x).mp xD
       have ix : M.mem i x := by
         rcases lim.1.wellOrder.linear.compare i iκ x xκ with eq | ix | xi
@@ -171,7 +172,7 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
           chaseₛ [map.1] at t as ⟨t',_,tt'⟩
           exact (ih t ti tκ t' tt').symm ▸ (Smap_d.member_l I Z hw src dst map tt' ii').mp ti
         · intro ti'
-          obtain_dep ⟨t₀,tκ,tt⟩ := upper t (oa.transitive i' ia t ti')
+          haveₛ⟨t₀,tκ,tt⟩ := upper t (oa.transitive i' ia t ti')
           have ti := (Smap_d.member_l I Z hw src dst map tt ii').mpr ti'
           exact ih t₀ ti tκ t tt ▸ ti
     have eq := Z.1.eq_of_same_members κ a fun t => by
@@ -180,20 +181,20 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
         chaseₛ [map.1] at t as ⟨t',_,tt'⟩
         exact (fix t tκ t' tt').symm ▸ lower t t' tκ tt'
       · intro ta
-        obtain_dep ⟨t₀,tκ,tt⟩ := upper t ta
+        haveₛ⟨t₀,tκ,tt⟩ := upper t ta
         exact fix t₀ tκ t tt ▸ tκ
     chaseₛ [gen.2, map.1.1.2]
   intro a' a'a
   have a'Y : M.mem a' Y := trY a aY a' a'a
-  obtain_dep ⟨r,rC,ra'⟩ := bij.2 a' a'Y
-  obtain_dep ⟨g,gr⟩ := (model.map.range r).mp rC
+  haveₛ⟨r,rC,ra'⟩ := bij.2 a' a'Y
+  haveₛ⟨g,gr⟩ := (model.map.range r).mp rC
   chaseₛ [model.map.projection] as gF : M.mem g F
   have rv : Rd_entry_d r v T := (rename.relation_l I Z hw model.code dst.1 ra' va).mpr
     ((dst.2 a' a).mpr ⟨a'Y,aY,a'a⟩)
-  obtain_dep ⟨A,aU,reg⟩ := (model.relation g u r v gr uv).mp rv
+  haveₛ⟨A,aU,reg⟩ := (model.relation g u r v gr uv).mp rv
   have aH := (filter A).mp aU
   let A₀ : L.Domain := ⟨A,gen.2.1 A aH⟩
-  obtain_dep ⟨_,W,g₀,gf,chart⟩ := ((rc_family_native_l I src.1.2.1 kp.1 d f).mp family g).mp gF
+  haveₛ⟨_,W,g₀,gf,chart⟩ := ((rc_family_native_l I src.1.2.1 kp.1 d f).mp family g).mp gF
   let φ : Delta0BinarySchema 1 := {code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫,delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env L 1 := ⟨fun _ => g₀,fun _ => A₀⟩
   have sat i x : (S1_binary.of_delta0 φ).schema.denote ρ i x ↔ Rd_entry_d i x g₀ :=
@@ -202,21 +203,21 @@ theoremₛ il_succ_critical_read_l {ω c X R κ J H b Y S j₀}
       Rd_entry_d i.val x.val g ∧ M.mem x.val i.val := by
     have ii := (coord i.val i.val).mpr ⟨ultra.base.bounds A aU i.val ((mem i A₀).mp iA),rfl⟩
     have ig := (chart i.val i x ii).mpr ix
-    obtain_dep ⟨s,sX,t,tX,is,it,st⟩ := reg i.val ((mem i A₀).mp iA)
+    haveₛ⟨s,sX,t,tX,is,it,st⟩ := reg i.val ((mem i A₀).mp iA)
     have xx := (fn0_function_l k (model.map.functions g gF)).1.2 i.val s x.val is ig
     have ei := ((coord i.val t).mp it).2
     exact ⟨ig,((src.2 x.val i.val).mp (xx ▸ ei.symm ▸ st)).2.2⟩
-  obtain_dep ⟨f₀,ff,edge⟩ := s1_function_l kp (.of_delta0 φ) ρ A₀ d (by
+  haveₛ⟨f₀,ff,edge⟩ := s1_function_l kp (.of_delta0 φ) ρ A₀ d (by
     intro i ii
     exact (gf.2.1 i ((mem i d).mpr (subH aH i.val ((mem i A₀).mp ii)))).imp fun x h => (sat i x).mpr h.2)
     (fun i _ x y hx hy => (fn0_function_l kp gf).1.2 i x y ((sat i x).mp hx) ((sat i y).mp hy))
     (fun i hi x h => (mem x d).mpr (lim.1.transitive i.val (subH aH i.val ((mem i A₀).mp hi))
       x.val (reads i x hi ((sat i x).mp h)).2))
-  obtain_dep ⟨i,B,iκ,bH,bA,constant⟩ := id_generic_normal_kp_l kp normal pos ord gen' aH ff (by
+  haveₛ⟨i,B,iκ,bH,bA,constant⟩ := id_generic_normal_kp_l kp normal pos ord gen' aH ff (by
     intro x y xA xy
     exact (mem y x).mpr (reads x y xA ((sat x y).mp ((edge x y).mp xy).2)).2)
-  obtain_dep ⟨r',_,ir'⟩ := elem.1.1.2.2 i.val i.property
-  obtain_dep ⟨_,h,hF,hconst,hr'⟩ := (rows i.val r').mp ir'
+  haveₛ⟨r',_,ir'⟩ := elem.1.1.2.2 i.val i.property
+  haveₛ⟨_,h,hF,hconst,hr'⟩ := (rows i.val r').mp ir'
   have bU := (filter B.val).mpr bH
   have equiv : Rp_eq_d X U g h := by
     refine ⟨B.val,bU,fun s hs => ?_⟩

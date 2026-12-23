@@ -20,7 +20,7 @@ theoremₛ Dj_stock_d.restrict_l {P} {f}
     (cq : P Q) (full : ∀ R, M.MemberSubset R Q → P R → M.mem R X) (fg : M.mem f G) :
     ∃ R, M.mem R X ∧ ∀ i, M.mem i κ → ∀ a, M.mem a κ → (Rd_entry_d i a R ↔ Rd_entry_d i a f) := by
   let φ : Delta0UnarySchema 1 := {code := closedₛ set! (x y) ⟪x ∈ y⟫,delta0 := deltaₛ .mem ..}
-  obtain_dep ⟨R,cr,read⟩ := pool.sep cq φ ⟨fun _ => f,fun _ => f⟩ (fun _ => ((pool.read f).mp fg).2)
+  haveₛ⟨R,cr,read⟩ := pool.sep cq φ ⟨fun _ => f,fun _ => f⟩ (fun _ => ((pool.read f).mp fg).2)
   have inter z : M.mem z R ↔ M.mem z Q ∧ M.mem z f := read z
   refine ⟨R, full R (fun p hp => ((inter p).mp hp).1) cr, ?_⟩
   intro i ik a ak
@@ -45,9 +45,9 @@ include s pool sq cq full close hg id
 theoremₛ ordinal_rep_l {x y : Dj_term_m G δ} {u v : M.Domain} (xu : x.value F u) (yv : y.value F v)
     (uv : M.mem u v) (low : ∀ i a l b, Rd_entry_d i a x.fn → Rd_entry_d l b y.fn → M.mem a b → M.mem a κ) :
     ∃ ξ, M.mem ξ δ ∧ Dj_realize_d F H ξ u := by
-  obtain_dep ⟨R, rx, restrict⟩ := pool.restrict_l Z sq cq full x.member
-  obtain_dep ⟨S, _, rs⟩ := (s.inject).1.2.2 R rx
-  obtain_dep ⟨E, E', ee, xy, val⟩ := (s.member_l Z xu yv).mp uv
+  haveₛ⟨R, rx, restrict⟩ := pool.restrict_l Z sq cq full x.member
+  haveₛ⟨S, _, rs⟩ := (s.inject).1.2.2 R rx
+  haveₛ⟨E, E', ee, xy, val⟩ := (s.member_l Z xu yv).mp uv
   let φ := set! (u y z) ⟪∀ x ∈ u, ∀ v ∈ u, ⌜rd_entry0_m⌝ₚ(x, v, y) → ∃ w ∈ u, ⌜rd_entry0_m⌝ₚ(x, w, z)⟫
   let ρ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
   have read a b c : Formula.satisfies (ρ a b c) φ ↔
@@ -57,19 +57,19 @@ theoremₛ ordinal_rep_l {x y : Dj_term_m G δ} {u v : M.Domain} (xu : x.value F
     rfl
   have pos := (read κ E R).mpr (by
     intro i ik l lk il
-    obtain_dep ⟨a, b, ia, lb, ab⟩ := val i ik l lk il
+    haveₛ⟨a, b, ia, lb, ab⟩ := val i ik l lk il
     haveₛ ak := low via []
     balance via [])
   have abs := s.delta (p := φ) (.forallMem _ (.forallMem _ (.imp
     (rd_entry0_delta_l ..) (.existsMem _ (rd_entry0_delta_l ..)))))
     (by closedₛ) (ρ κ E R) (ρ θ E' S) (by rowₛ [s.move, ee, rs])
-  obtain_dep ⟨ξ, xd, hit⟩ := close rs x.index
+  haveₛ⟨ξ, xd, hit⟩ := close rs x.index
     ((read θ E' S).mp (abs.mp pos) x.pt (s.sub _ x.index) y.pt (s.sub _ y.index) xy)
   let z : Dj_term_m G δ := ⟨H, ξ, hg, xd⟩
-  obtain_dep ⟨w, _, zw⟩ := s.value_l Z z
+  haveₛ⟨w, _, zw⟩ := s.value_l Z z
   have same : x.test z κ j Eq := by
     refine ⟨R, S, rs, hit, fun i ik a ak ia => ?_⟩
-    obtain_dep ⟨b, _, ab⟩ := (s.functions _ hg).2.1 a ak
+    haveₛ⟨b, _, ab⟩ := (s.functions _ hg).2.1 a ak
     exact ⟨a, b, (restrict i ik a ak).mp ia, ab, id a b ab⟩
   exact ⟨ξ, xd, ((s.eq_l Z xu zw).mpr same).symm ▸ zw⟩
 
@@ -80,15 +80,15 @@ theoremₛ coordinates_l (ok : M.IsOrdinal κ) (od : M.IsOrdinal δ) :
   case value =>
     intro i hi
     let t : Dj_term_m G δ := ⟨H, i, hg, hi⟩
-    obtain_dep ⟨x, xt, hx⟩ := s.value_l Z t
+    haveₛ⟨x, xt, hx⟩ := s.value_l Z t
     exact ⟨x, xt, hx, fun _ hy => (s.eq_l Z (x := t) (y := t) hx hy).mpr (s.refl_l Z t)⟩
   obtainₛ R, ran := ⟪ranₛ(g)⟫
   have tr : M.TransitiveSet R := by
     intro v vr u uv
-    obtain_dep ⟨i, iv⟩ := (ran v).mp vr
+    haveₛ⟨i, iv⟩ := (ran v).mp vr
     obtain ⟨hi, hv⟩ := (spec i v).mp iv
-    obtain_dep ⟨x, xu⟩ := s.onto_l Z (s.trans_l Z _ (fn.output_mem_of_pairMember iv) _ uv)
-    obtain_dep ⟨ξ, xd, val⟩ := s.ordinal_rep_l Z pool sq cq full close hg id xu (y := ⟨H, i, hg, hi⟩) hv uv (by
+    haveₛ⟨x, xu⟩ := s.onto_l Z (s.trans_l Z _ (fn.output_mem_of_pairMember iv) _ uv)
+    haveₛ⟨ξ, xd, val⟩ := s.ordinal_rep_l Z pool sq cq full close hg id xu (y := ⟨H, i, hg, hi⟩) hv uv (by
       intro _ a l b _ lb ab
       have lk := ((s.functions _ hg).bound_l lb).1
       exact ok.transitive b (id l b lb ▸ lk) a ab)
@@ -101,7 +101,7 @@ theoremₛ coordinates_l (ok : M.IsOrdinal κ) (od : M.IsOrdinal δ) :
     obtain ⟨hl, hv⟩ := (spec l v).mp lv
     exact (s.id_order_l Z hg id hi hl hu hv).symm
   intro ξ xd
-  obtain_dep ⟨v, _, xv⟩ := fn.2.2 ξ xd
+  haveₛ⟨v, _, xv⟩ := fn.2.2 ξ xd
   have eq := mc_fixed_transitive_l K od.transitive (fun _ h => h) xd (col.canonical_l K tr xv)
   balance [eq.symm]
 

@@ -66,40 +66,40 @@ theoremₛ preserve_l (mf) (low : M.mem m h.n ∨ m = h.n) :
       (fun e => show M.mem l n from e ▸ li)
   rcases rule with rfl | id | left | right | ⟨A,at',a,op⟩ | ⟨l,li,old⟩
   · exact ⟨u.H,u.eval_l Z iw,h.evaluator_l Z u eq i⟩
-  · obtain_dep ⟨G,ig,defG⟩ := u.identity_l Z iw
+  · haveₛ⟨G,ig,defG⟩ := u.identity_l Z iw
     obtain ⟨comm,tr⟩ := p.identity_l Z id ⟨u.bound_l Z ig,defG⟩
     balance via []
-  · obtain_dep ⟨G,ig,defG⟩ := u.coord_l Z iw true
+  · haveₛ⟨G,ig,defG⟩ := u.coord_l Z iw true
     obtain ⟨comm,tr⟩ := p.coordinate_l Z left defG
     balance via []
-  · obtain_dep ⟨G,ig,defG⟩ := u.coord_l Z iw false
+  · haveₛ⟨G,ig,defG⟩ := u.coord_l Z iw false
     obtain ⟨comm,tr⟩ := p.coordinate_l Z right defG
     balance via []
   · obtain ⟨ia,good⟩ := (read i A).mp a
-    obtain_dep ⟨A',ia',same⟩ := good le
+    haveₛ⟨A',ia',same⟩ := good le
     have fn := t.bound_l Z ia
     have fn' := u.bound_l Z ia'
     have at₂ := u.mem_l Z ia'
     rcases op with q | ret | ⟨B,_,bb,op⟩
-    · obtain_dep ⟨G,ig,q'⟩ := u.quant_l Z ia'
+    · haveₛ⟨G,ig,q'⟩ := u.quant_l Z ia'
       exact ⟨G,ig,(fillₛ r.sample_l via
         [q.1, q'.1, q.sample_l Z st wt (yt _ at') fn b.trans, q'.sample_l Z st' (u.inside_l Z) at₂ fn' b'.trans])⟩
-    · obtain_dep ⟨G,ig,r'⟩ := u.return_l Z ia'
+    · haveₛ⟨G,ig,r'⟩ := u.return_l Z ia'
       exact ⟨G,ig,(fillₛ r.sample_l via [ret.1, r'.1, ret.sample_l Z st wt (yt _ at') fn b.closed h.tall,
         r'.sample_l Z st' (u.inside_l Z) at₂ fn' b'.closed u.tall])⟩
     · obtain ⟨ib,right⟩ := (read i B).mp bb
-      obtain_dep ⟨B',ib',second⟩ := right le
+      haveₛ⟨B',ib',second⟩ := right le
       rcases op with zip | comp
-      · obtain_dep ⟨G,ig,zip'⟩ := u.zip_l Z ia' ib'
+      · haveₛ⟨G,ig,zip'⟩ := u.zip_l Z ia' ib'
         exact ⟨G,ig,h.pair_l Z ia ib same second fn' (u.bound_l Z ib') (u.bound_l Z ig) zip zip'⟩
-      · obtain_dep ⟨G,ig,comp'⟩ := u.comp_l Z ia' ib'
+      · haveₛ⟨G,ig,comp'⟩ := u.comp_l Z ia' ib'
         exact ⟨G,ig,h.compose_l Z ia ib same second fn' (u.bound_l Z ib') (u.bound_l Z ig) comp comp'⟩
   · rcases old with lift | ⟨A,_,a,min⟩
-    · obtain_dep ⟨G,lg,comm,tr⟩ := ((read l f).mp lift).2 (.inl (prev li))
+    · haveₛ⟨G,lg,comm,tr⟩ := ((read l f).mp lift).2 (.inl (prev li))
       exact ⟨G,u.ops.lift_l lg iw li,comm,fun _ => tr (prev li)⟩
     · obtain ⟨la,good⟩ := (read l A).mp a
-      obtain_dep ⟨A',la',same⟩ := good (.inl (prev li))
-      obtain_dep ⟨G,ig,min'⟩ := u.minimum_l Z la' iw li
+      haveₛ⟨A',la',same⟩ := good (.inl (prev li))
+      haveₛ⟨G,ig,min'⟩ := u.minimum_l Z la' iw li
       exact ⟨G,ig,h.minimum_l Z u eq (prev li) la la' same min min'⟩
 
 end Dj_regular_lift_d

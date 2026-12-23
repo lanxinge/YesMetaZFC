@@ -93,13 +93,13 @@ theoremₛ Tg_saved_code_d.inj_l (I hE)
     {Y R ω V ω' V' q} {v w}
     (a : Tg_saved_code_d Y R ω V q v) (b : Tg_saved_code_d Y R ω' V' q w) :
     (Fin.cases ω (Fin.cases V v) : Fin 56 → M.Domain) = Fin.cases ω' (Fin.cases V' w) := by
-  obtain_dep ⟨ext, a⟩ := (tg_saved_code_read_l I hE).mp a
+  haveₛ⟨ext, a⟩ := (tg_saved_code_read_l I hE).mp a
   balance [a.inj_l, ((tg_saved_code_read_l I hE).mp b).2]
 
 theoremₛ Tg_saved_code_d.values_l (I hE)
     {Y R ω V q} {v} (h : Tg_saved_code_d Y R ω V q v) :
     ∀ i, M.mem (v i) Y := by
-  obtain_dep ⟨m, _⟩ := ((tg_saved_code_read_l I hE).mp h).2
+  haveₛ⟨m, _⟩ := ((tg_saved_code_read_l I hE).mp h).2
   exact fun i => m i.succ.succ.succ
 
 end YesMetaZFC.SetTheory.LargeCardinal

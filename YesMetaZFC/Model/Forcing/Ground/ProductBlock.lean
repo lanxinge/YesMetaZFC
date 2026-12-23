@@ -32,11 +32,11 @@ theoremₛ image_fp_at_l {ω A n p} :
     refine ⟨⟨?_,?_⟩,fun i => ⟨?_,?_⟩,?_⟩
     · intro v hv
       obtain ⟨q,hq,rfl⟩ := (full p v).mp hv
-      obtain_dep ⟨i,s,pair⟩ := block.function.1 q hq
+      haveₛ⟨i,s,pair⟩ := block.function.1 q hq
       exact ⟨e i,e s,image_kpair_l e full pair⟩
     · intro i s t is it
-      obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
-      obtain_dep ⟨i₁,t₀,it₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full it
+      haveₛ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
+      haveₛ⟨i₁,t₀,it₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full it
       have eqi := inj eq
       subst i₁
       exact congrArg e (block.function.2 i₀ s₀ t₀ is₀ it₀)
@@ -45,29 +45,29 @@ theoremₛ image_fp_at_l {ω A n p} :
       obtain ⟨s,is⟩ := (block.domain i₀).mp hi₀
       exact ⟨e s,(edge i₀ s p).mp is⟩
     · rintro ⟨s,is⟩
-      obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
+      haveₛ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
       balance [Iff.mpr, image_member_l, ((block.domain i₀).mpr ⟨s₀,is₀⟩)]
     · intro i s is
-      obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
-      obtain_dep ⟨κ,m,ia,hm,fs⟩ := block.coordinates i₀ s₀ is₀
+      haveₛ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
+      haveₛ⟨κ,m,ia,hm,fs⟩ := block.coordinates i₀ s₀ is₀
       exact ⟨e κ,e m,(edge i₀ κ A).mp ia,(image_member_l e inj full).mpr hm,
         by balance [Iff.mp, fp_function_image_l]⟩
   · intro block
     refine ⟨⟨?_,?_⟩,fun i => ⟨?_,?_⟩,?_⟩
     · intro v hv
-      obtain_dep ⟨i,s,pair⟩ := block.function.1 (e v) ((image_member_l e inj full).mpr hv)
+      haveₛ⟨i,s,pair⟩ := block.function.1 (e v) ((image_member_l e inj full).mpr hv)
       balance via [image_kpair_pull_l hM hN.1 e inj full pair]
     · intro i s t is it
       exact inj (block.function.2 (e i) (e s) (e t) ((edge i s p).mp is) ((edge i t p).mp it))
     · intro hi
       obtain ⟨s,is⟩ := (block.domain (e i)).mp ((image_member_l e inj full).mpr hi)
-      obtain_dep ⟨i₀,s₀,is₀,eq,_⟩ := image_entry_pull_l hM hN.1 e inj full is
+      haveₛ⟨i₀,s₀,is₀,eq,_⟩ := image_entry_pull_l hM hN.1 e inj full is
       exact ⟨s₀,inj eq ▸ is₀⟩
     · rintro ⟨s,is⟩
       balance [Iff.mp, image_member_l, ((block.domain (e i)).mpr ⟨e s,(edge i s p).mp is⟩)]
     · intro i s is
-      obtain_dep ⟨κ,m,ia,hm,fs⟩ := fillₛ block.coordinates .. ((edge i s p).mp is)
-      obtain_dep ⟨i₀,κ₀,ia₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full ia
+      haveₛ⟨κ,m,ia,hm,fs⟩ := block.coordinates .. ((edge i s p).mp is)
+      haveₛ⟨i₀,κ₀,ia₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full ia
       obtain ⟨m₀,hm₀,rfl⟩ := (full ω m).mp hm
       exact ⟨κ₀,m₀,inj eq ▸ ia₀,hm₀,by balance [Iff.mpr, fp_function_image_l]⟩
 
@@ -76,13 +76,13 @@ theoremₛ image_fp_le_l {p q} :
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
   constructor
   · intro le i s is
-    obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
-    obtain_dep ⟨t,it,sub⟩ := le i₀ s₀ is₀
+    haveₛ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
+    haveₛ⟨t,it,sub⟩ := le i₀ s₀ is₀
     refine ⟨e t,(edge i₀ t p).mp it,fun y hy => ?_⟩
     balance via [(full s₀ y).mp hy]
   · intro le i s is
-    obtain_dep ⟨t,it,sub⟩ := le (e i) (e s) ((edge i s q).mp is)
-    obtain_dep ⟨i₀,t₀,it₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full it
+    haveₛ⟨t,it,sub⟩ := le (e i) (e s) ((edge i s q).mp is)
+    haveₛ⟨i₀,t₀,it₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full it
     exact ⟨t₀,inj eq ▸ it₀,fun x hx =>
       (image_member_l e inj full).mp (sub (e x) ((image_member_l e inj full).mpr hx))⟩
 

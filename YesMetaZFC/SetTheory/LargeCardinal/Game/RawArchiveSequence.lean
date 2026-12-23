@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameBranch
 import YesMetaZFC.SetTheory.LargeCardinal.Game.EvenTrace
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameStage
 import YesMetaZFC.SetTheory.LargeCardinal.Game.ArchiveChain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一锥目标中的原继续边
 
@@ -36,7 +37,7 @@ theoremₛ Tg_raw_archive_step_d.image_l {ω d N W j p q}
     a 1 = b 1 ∧ M.SuccessorOf (b 0) (a 0) ∧
     (∀ i : Fin 3, M.MemberSubset (a ([2,3,4].get i)) (b ([2,3,4].get i))) ∧
     ∃ x, Rd_entry_d (a 0) x (b 4) ∧ ∀ r, M.mem r (b 4) ↔ M.mem r (a 4) ∨ KPair_d M r (a 0) x := by
-  obtain_dep ⟨v',w',cv',cw',u,images,link⟩ := step
+  haveₛ⟨v',w',cv',cw',u,images,link⟩ := step
   have ev : v' = v := funext fun i => congrFun (cv'.inj_l I hZF.1 cv) i.succ.succ
   subst v'
   have ew : w' = w := funext fun i => congrFun (cw'.inj_l I hZF.1 cw) i.succ.succ
@@ -49,8 +50,7 @@ theoremₛ Tg_raw_archive_step_d.image_l {ω d N W j p q}
     chaseₛ [right.1] at (u i) as ⟨y,_,hy⟩
     have eq := left.2 _ y (a' i) (square _ _ _ (images i) hy) (old i)
     exact eq ▸ hy
-  obtain_dep ⟨name,succ,real,labels,x,entry,graph⟩ :=
-    (fillₛ link.image_l via [])
+  haveₛ⟨name,succ,real,labels,x,entry,graph⟩ := link.image_l via []
   have recovery : M.MemberSubset (a 4) (b 4) := fun r hr => (graph r).mpr (Or.inl hr)
   exact_pack ⟨name,succ,by rowₛ,x,entry,graph⟩
 
@@ -75,16 +75,16 @@ theoremₛ Tg_raw_iteration_run_d.archive_stage_l
     (entry : Rd_entry_d m p (U 5)) (tuple : Rt_tuple_d row.values_d p)
     (hs : Rd_entry_d m s H) (code : Rt_tuple_d v s) : row.i = v 6 := by
   have hm := (u.archive.2.2 m).mpr ⟨p,entry⟩
-  obtain_dep ⟨j,succ,hj⟩ := u.tree.omega.1.2 m hm
+  haveₛ⟨j,succ,hj⟩ := u.tree.omega.1.2 m hm
   chaseₛ [h.recursion.1] at j as ⟨t,_,ht⟩
-  obtain_dep ⟨_,_,v',w,ps,pt,next⟩ := fillₛ h.steps via []
+  haveₛ⟨_,_,v',w,ps,pt,next⟩ := h.steps via []
   have eq : v' = v := rt_tuple_inj_l ps code
   subst v'
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,new,q,index,pack,_,entries⟩ := next
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,new,q,index,pack,_,entries⟩ := next
   have added : Rd_entry_d (v 18) q (w 13) := (entries (v 18) q).mpr (Or.inr ⟨rfl,rfl⟩)
   have number : v 18 = m := (h.rows m s hs).2.read_l v code
   have global : Rd_entry_d m q (U 5) := by
-    obtain_dep ⟨b,pair,hb⟩ := added
+    haveₛ⟨b,pair,hb⟩ := added
     exact number ▸ (show Rd_entry_d (v 18) q (U 5) from ⟨b,pair,(u.columns 5 b).mpr ⟨w,j,t,ht,pt,hb⟩⟩)
   have eq := u.archive.2.1.2 m q p global entry
   subst q
@@ -100,11 +100,11 @@ theoremₛ Tg_raw_iteration_run_d.archive_order_l
     (cp : Rt_tuple_d left.values_d p) (cq : Rt_tuple_d right.values_d q) (mn : M.mem m n) : M.mem left.i right.i := by
   have hn := (u.archive.2.2 n).mpr ⟨q,hq⟩
   chaseₛ [h.recursion.1] at n as ⟨s,_,hs⟩
-  obtain_dep ⟨v,code,state⟩ := (h.rows n s hs).1
+  haveₛ⟨v,code,state⟩ := (h.rows n s hs).1
   have number : v 18 = n := (h.rows n s hs).2.read_l v code
-  obtain_dep ⟨p',entry⟩ := (state.request.sequence.2.2 m).mp (number.symm ▸ mn)
+  haveₛ⟨p',entry⟩ := (state.request.sequence.2.2 m).mp (number.symm ▸ mn)
   have global : Rd_entry_d m p' (U 5) := by
-    obtain_dep ⟨b,pair,hb⟩ := entry
+    haveₛ⟨b,pair,hb⟩ := entry
     exact ⟨b,pair,(u.columns 5 b).mpr ⟨v,n,s,hs,code,hb⟩⟩
   have eq := u.archive.2.1.2 m p' p global hp
   subst p'
@@ -204,14 +204,14 @@ theoremₛ Tg_raw_iteration_run_d.archive_image_unique_l
     (hv : Tg_raw_archive_image_d (U 5) P m i v) (hw : Tg_raw_archive_image_d (U 5) P n i w) : v = w := by
   have hv₀ := hv
   have hw₀ := hw
-  obtain_dep ⟨p,left,hp,cp,left_i,_⟩ := hv
-  obtain_dep ⟨q,right,hq,cq,right_i,_⟩ := hw
-  obtain_dep ⟨eq,_⟩ := fillₛ h.archive_unique_l via [left_i.trans right_i.symm]
+  haveₛ⟨p,left,hp,cp,left_i,_⟩ := hv
+  haveₛ⟨q,right,hq,cq,right_i,_⟩ := hw
+  haveₛ⟨eq,_⟩ := h.archive_unique_l via [left_i.trans right_i.symm]
   subst n
   have legs (i j) (hj : Rd_entry_d i j P) :
       ∀ x y z, Rd_entry_d x y j → Rd_entry_d x z j → y = z := by
     have hi := branch.subset i ((cone.domain i).mpr ⟨j,hj⟩)
-    obtain_dep ⟨c,X,R,node,model⟩ := u.tree.diagram.model_l hZF hi
+    haveₛ⟨c,X,R,node,model⟩ := u.tree.diagram.model_l hZF hi
     exact (fillₛ cone.elementary via []).1.1.1.2
   exact (Tg_raw_archive_image_d.unique_l I hZF.1 u.archive.2.1.2 cone.function.2 legs hv₀ hw₀).2
 
@@ -230,12 +230,12 @@ theoremₛ Tg_raw_iteration_run_d.archive_growth_l
     v 1 = w 1 ∧ M.SuccessorOf (w 0) (v 0) ∧
     (∀ i : Fin 3, M.MemberSubset (v ([2,3,4].get i)) (w ([2,3,4].get i))) ∧
     ∃ x, Rd_entry_d (v 0) x (w 4) ∧ ∀ s, M.mem s (w 4) ↔ M.mem s (v 4) ∨ KPair_d M s (v 0) x := by
-  obtain_dep ⟨old_node,old_model,_⟩ := fillₛ h.archive_read_l via [old_tuple]
-  obtain_dep ⟨new_node,new_model,_⟩ := fillₛ h.archive_read_l via [new_tuple]
+  haveₛ⟨old_node,old_model,_⟩ := h.archive_read_l via [old_tuple]
+  haveₛ⟨new_node,new_model,_⟩ := h.archive_read_l via [new_tuple]
   have step₀ := step
-  obtain_dep ⟨a,b,ca,cb,_⟩ := step
-  obtain_dep ⟨_,l,hl,iv⟩ := fillₛ hv.read_l via [I, hZF.1, u.archive.2.1.2]
-  obtain_dep ⟨_,k,hk,iw⟩ := fillₛ hw.read_l via [I, hZF.1, u.archive.2.1.2]
+  haveₛ⟨a,b,ca,cb,_⟩ := step
+  haveₛ⟨_,l,hl,iv⟩ := hv.read_l via [I, hZF.1, u.archive.2.1.2]
+  haveₛ⟨_,k,hk,iw⟩ := hw.read_l via [I, hZF.1, u.archive.2.1.2]
   haveₛ between := u.tree.diagram.elementary via []
   haveₛ left := cone.elementary via [hl]
   haveₛ right := cone.elementary via [hk]
@@ -267,7 +267,7 @@ theoremₛ Tg_raw_iteration_run_d.node_l
     .. (u)
     {i s} (v : Fin 66 → M.Domain) (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) :
     Rd_entry_d (v 7) (v 15) (U 1) := by
-  obtain_dep ⟨p,pair,hp⟩ := (h.read_l hZF v hs code).node
+  haveₛ⟨p,pair,hp⟩ := (h.read_l hZF v hs code).node
   exact ⟨p,pair,(u.columns 1 p).mpr ⟨v,i,s,hs,code,hp⟩⟩
 
 /-- 直接从每轮请求和同一条延伸边提取偶数枝所需的坐标。 -/
@@ -277,14 +277,14 @@ private theoremₛ Tg_raw_iteration_run_d.even_trace_l
     Tg_even_trace_d I 20 ω X H (U 1) (U 2) := by
   refine ⟨h.recursion.1, ?_, ?_⟩
   · intro i s hs
-    obtain_dep ⟨v, ps, row⟩ := (h.rows i s hs).1
+    haveₛ⟨v, ps, row⟩ := (h.rows i s hs).1
     have q := row.request
     exact ⟨v, ps, row.finite, h.node_l hZF u v hs ps,
       fun p hp => (u.columns 2 p).mpr ⟨v, i, s, hs, ps, hp⟩,
       row.model, ⟨_, _, q.context, q.numbers⟩, q.record, q.values⟩
   · intro i j s t succ hs ht
-    obtain_dep ⟨_, _, v, w, ps, pt, _, _, _, _, _, k, _, _, _, edge, control, ⟨z, hz, ne, sub⟩,
-      _⟩ := fillₛ h.steps via []
+    haveₛ⟨_, _, v, w, ps, pt, _, _, _, _, _, k, _, _, _, edge, control, ⟨z, hz, ne, sub⟩,
+      _⟩ := h.steps via []
     exact ⟨v, w, ps, pt, k, z, edge, control, hz, ne, fun x _ => sub x⟩
 
 theoremₛ Tg_raw_iteration_run_d.limit_values_l
@@ -316,7 +316,7 @@ theoremₛ Tg_raw_iteration_run_d.even_limit_l
     .. (u) : ∃ B,
     It_ill_branch_d hZF ω ω (U 0) (U 1) (U 2) B ∧
       ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 66) H (U 0) x := by
-  obtain_dep ⟨B, branch, values⟩ := h.even_branch_l hZF u
+  haveₛ⟨B, branch, values⟩ := h.even_branch_l hZF u
   exact ⟨B, (h.even_trace_l hZF u).limit_l hZF u.tree values branch, values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -357,36 +357,34 @@ theoremₛ Tg_raw_iteration_run_d.late_odd_l
     (first : Rd_entry_d e s₀ H) (code₀ : Rt_tuple_d v₀ s₀) (hy : M.mem y ω)
     (outside : ¬ M.mem y (v₀ 6)) (not_even : ¬ M.mem y B) :
     Tg_odd_node_d (U 5) y ∧ Tg_raw_iteration_odd_d hZF H (U 5) (U 0) (U 2) B y := by
-  obtain_dep ⟨l,k,t,s,w,v,succ,ht,ct,hs,code,old,hyv⟩ :=
-    (h.frames_l hZF).first_l hZF v₀ empty first code₀ hy outside
-  obtain_dep ⟨_, _, step⟩ := fillₛ h.steps via []
-  haveₛ next := step.read_l via []
-  obtain_dep ⟨a,T,Q,G,E,j,_,e₁,e₂,_,_,_,_,_,_,_,_,row,r,index,rc,parent,entries⟩ := next
+  haveₛ⟨l,k,t,s,w,v,succ,ht,ct,hs,code,old,hyv⟩ := (h.frames_l hZF).first_l hZF v₀ empty first code₀ hy outside
+  haveₛ⟨_, _, step⟩ := h.steps via []
+  haveₛ⟨a,T,Q,G,E,j,_,e₁,e₂,_,_,_,_,_,_,_,_,row,r,index,rc,parent,entries⟩ := step.read_l via []
   have index : row.i = w 6 := index
   have state := h.read_l hZF w ht ct
   have inside (b : Fin 6) {i j} (entry : Rd_entry_d i j (v ⟨8+b.val,by omega⟩)) : Rd_entry_d i j (U b) := by
-    obtain_dep ⟨p,pair,hp⟩ := entry
+    haveₛ⟨p,pair,hp⟩ := entry
     exact ⟨p,pair,(u.columns b p).mpr ⟨v,k,s,hs,code,hp⟩⟩
   have ha : M.mem a (w 6) := by
-    obtain_dep ⟨_,_,choice⟩ := parent
+    haveₛ⟨_,_,choice⟩ := parent
     rcases choice with ⟨_,eq,_⟩ | ⟨_,l,r,old,_,_,entry,pack,eq,_⟩
     · exact eq.symm ▸ state.successor.predecessor_mem
     · have links := state.request.links l r old entry pack
       exact eq ▸ (state.tree.diagram.model_domain old.i).mpr ⟨old.c,links.2.1⟩
   have ve : M.mem (v 7) B :=
     (even _).mpr ⟨v, k, s, hs, code, u.tree.diagram.order.refl _ (h.read_l hZF v hs code).finite⟩
-  obtain_dep ⟨eq, pred, lift⟩ := e₁.odd_stage_l hZF.1 (S := U 0) (L := U 2) e₂
+  haveₛ⟨eq, pred, lift⟩ := e₁.odd_stage_l hZF.1 (S := U 0) (L := U 2) e₂
     state.tree.diagram.order ha old hyv (fun e => not_even (e.symm ▸ ve))
     (fun i => u.restriction l t w ht ct i _ ha) (fun i => u.restriction k s v hs code i _)
     (fun h => inside 2 h)
   subst y
   have parent : Tg_raw_iteration_parent_d hZF (fun i => w (i.castAdd 46))
       (fun i => w (Fin.natAdd 20 i)) a (U 2) row := by
-    obtain_dep ⟨j,edge,choice⟩ := parent
+    haveₛ⟨j,edge,choice⟩ := parent
     exact ⟨j,lift edge,choice⟩
   have entry := inside 5 ((entries (w 18) r).mpr (Or.inr ⟨rfl,rfl⟩))
   have node : Tg_odd_node_d (U 5) (w 6) := by
-    obtain_dep ⟨tail,pair,_⟩ := rc
+    haveₛ⟨tail,pair,_⟩ := rc
     have pair : KPair_d M r row.i tail := pair
     exact ⟨w 18,r,tail,entry,index ▸ pair⟩
   exact_pack ⟨node,l,t,w,ht,ct,rfl,a,row,r,index,entry,rc,parent,pred,
@@ -400,18 +398,17 @@ theoremₛ Tg_raw_iteration_run_d.odd_tail_l
     (even)
     (branch : It_branch_d ω (U 0) b) (ne : b ≠ B) :
     Tg_odd_cofinal_d ω b (U 5) ∧ Tg_raw_archive_tail_d I (U 5) (U 0) (U 2) B b := by
-  obtain_dep ⟨e, empty, he⟩ := u.tree.omega.1.1
+  haveₛ⟨e, empty, he⟩ := u.tree.omega.1.1
   chaseₛ [h.recursion.1] at e as ⟨s₀, _, first⟩
-  obtain_dep ⟨v₀, code₀, _⟩ := (h.rows e s₀ first).1
+  haveₛ⟨v₀, code₀, _⟩ := (h.rows e s₀ first).1
   have finite := ((h.frames_l hZF).read_l hZF v₀ first code₀).finite
-  obtain_dep ⟨cofinal, z, hz, zn, node, later⟩ := branch.odd_segment_l hZF.1 u.tree.diagram.order
+  haveₛ⟨cofinal, z, hz, zn, node, later⟩ := branch.odd_segment_l hZF.1 u.tree.diagram.order
     even_branch ne finite (fun _ => h.late_odd_l hZF u even empty first code₀) (fun _ h => h.1)
   refine ⟨cofinal, z, hz, zn, node, ?_⟩
   intro y hy zy
-  obtain_dep ⟨⟨_, n, s, v, hs, code, yv, k, row, r, index, entry, rc, parent, pred, ev⟩, prior⟩ :=
-    later y hy zy
-  obtain_dep ⟨kb, kn, ze⟩ := prior k pred
-  obtain_dep ⟨j, edge, choice⟩ := parent
+  haveₛ⟨⟨_, n, s, v, hs, code, yv, k, row, r, index, entry, rc, parent, pred, ev⟩, prior⟩ := later y hy zy
+  haveₛ⟨kb, kn, ze⟩ := prior k pred
+  haveₛ⟨j, edge, choice⟩ := parent
   have edge : It_map_d (U 2) k y j := by
     have edge : It_map_d (U 2) k (v 6) j := edge
     exact yv.symm ▸ edge
@@ -419,7 +416,7 @@ theoremₛ Tg_raw_iteration_run_d.odd_tail_l
   · have eq : k = v 7 := eq
     exact (kn (eq.symm ▸ ev)).elim
   · have old_entry : Rd_entry_d l t (U 5) := by
-      obtain_dep ⟨p,pair,hp⟩ := old_entry
+      haveₛ⟨p,pair,hp⟩ := old_entry
       exact ⟨p,pair,(u.columns 5 p).mpr ⟨v,n,s,hs,code,hp⟩⟩
     exact_pack ⟨v 18,r,row,entry,rc,index,l,t,old,j,lt,old_entry,pack,
       eq.symm ▸ pred,eq.symm ▸ kb,eq.symm ▸ kn,eq.symm ▸ ze,eq.symm ▸ edge,step⟩
@@ -429,10 +426,10 @@ theoremₛ Tg_raw_archive_tail_d.cofinal_l (hE : Extensional M)
     {J} {ω D T G B b}
     (tail : Tg_raw_archive_tail_d J D T G B b) (ordinal : M.IsOrdinal ω)
     (branch : It_branch_d ω T b) : Tg_odd_cofinal_d ω b D := by
-  obtain_dep ⟨z, hz, _, node, later⟩ := tail
+  haveₛ⟨z, hz, _, node, later⟩ := tail
   apply branch.cofinal_of_tail_l hE ordinal hz node
   intro y hy zy
-  obtain_dep ⟨m, r, row, entry, ⟨t, pair, _⟩, index, _⟩ := later y hy zy
+  haveₛ⟨m, r, row, entry, ⟨t, pair, _⟩, index, _⟩ := later y hy zy
   have pair : KPair_d M r row.i t := pair
   exact ⟨m, r, t, entry, index ▸ pair⟩
 
@@ -443,7 +440,7 @@ theoremₛ Tg_raw_iteration_run_d.wf_tail_l
     {b} (wf : It_wf_branch_d hZF ω ω (U 0) (U 1) (U 2) b) :
     ∃ B, It_ill_branch_d hZF ω ω (U 0) (U 1) (U 2) B ∧
       Tg_odd_cofinal_d ω b (U 5) ∧ Tg_raw_archive_tail_d I (U 5) (U 0) (U 2) B b := by
-  obtain_dep ⟨B,ill,even⟩ := h.even_limit_l hZF u
+  haveₛ⟨B,ill,even⟩ := h.even_limit_l hZF u
   have ne : b ≠ B := fun eq => h.even_illfounded_l hZF u even (eq ▸ wf)
   balance [h.odd_tail_l, ill.1, wf.1]
 
@@ -481,17 +478,16 @@ theoremₛ Tg_raw_iteration_run_d.archive_sequence_l
     (cone : It_embedding_d I ω b (U 1) (U 2) d N W P)
     (target : Smem_d I d N W) (nt : M.TransitiveSet N) :
     ∃ L J F, Tg_raw_archive_sequence_d I ω N (U 5) P b L J F := by
-  obtain_dep ⟨z, hz, _, _, late⟩ := tail
+  haveₛ⟨z, hz, _, _, late⟩ := tail
   have chain := branch.archive_chain_l hZF u.tree.omega u.tree.diagram.order hz nt
     (Tg_raw_archive_image_d (U 5) P) (fun hv hw => h.archive_image_unique_l hZF u branch cone hv hw)
   -- 尾段给出的旧行确实在当前节点的直接前驱上。
-  obtain_dep ⟨L, J, F, nodes, jf, images, equations⟩ := chain (by
+  haveₛ⟨L, J, F, nodes, jf, images, equations⟩ := chain (by
     intro x y hy zy pred
-    obtain_dep ⟨n, q, row, entry, tuple, idx, m, p, old, j, _, prior, pack, pk, kb, _, _, edge, step⟩ :=
-      late y hy zy
+    haveₛ⟨n, q, row, entry, tuple, idx, m, p, old, j, _, prior, pack, pk, kb, _, _, edge, step⟩ := late y hy zy
     have eq := pk.unique_l hZF u.tree.diagram.order pred (branch.subset y hy)
-    obtain_dep ⟨v, finite, members, node, left⟩ := fillₛ h.archive_images_l via []
-    obtain_dep ⟨w, _, _, _, right⟩ := h.archive_images_l hZF u cone target nt row entry tuple (idx.symm ▸ hy)
+    haveₛ⟨v, finite, members, node, left⟩ := h.archive_images_l via []
+    haveₛ⟨w, _, _, _, right⟩ := h.archive_images_l hZF u cone target nt row entry tuple (idx.symm ▸ hy)
     have grow := h.archive_growth_l hZF u cone target nt old row prior entry pack tuple
       (idx.symm ▸ edge) step left right
     exact ⟨m, n, v, w, eq ▸ left, idx ▸ right, finite, members, node, grow⟩) (by

@@ -45,8 +45,8 @@ theoremₛ nr_layout_exists_l (ext : Extensional M) {ω} (hw : M.IsOmega ω) (or
     | zero =>
       balance via [hw.1.1]
     | succ k ih =>
-      obtain_dep ⟨x,xw,hx⟩ := ih
-      obtain_dep ⟨y,sy,yw⟩ := hw.1.2 x xw
+      haveₛ⟨x,xw,hx⟩ := ih
+      haveₛ⟨y,sy,yw⟩ := hw.1.2 x xw
       exact ⟨y,yw,x,hx,sy⟩
   obtainₛ g from Classical.axiomOfChoice numbers
   have inj : Function.Injective g := by

@@ -48,7 +48,7 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
       Rr_truth_d I (n := 1) N S₀ (ch_capture_m (.bound 1) .newest) (Fin.cases Y (fun _ => E)) ∧
       Rr_truth_d I (n := 3) N S₀ (ch_end_m (.bound 3) (.bound 2) (.bound 1) .newest)
         (Fin.cases Y (Fin.cases Z' (Fin.cases P (fun _ => K')))) := by
-  obtain_dep ⟨c₀,d₀,mv,mn,map,_,_⟩ := strong.models
+  haveₛ⟨c₀,d₀,mv,mn,map,_,_⟩ := strong.models
   have vt := v_transitive_l I rank
   have ku : M.MemberSubset K U := fun x hx => (power x).mpr (v_transitive_l I rankK x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => ku y ((power x).mp hx y hy)
@@ -60,13 +60,13 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
   have zu : M.MemberSubset Z U := fun x hx => ((trace x).mp hx).2
   haveₛ hZV := v_subset_mem_l via [zu]
   -- 可数像逐点回到 X；只用属于 X 的限制图 q，无须整个嵌入图属于 X。
-  obtain_dep ⟨j,ji⟩ := smallX
+  haveₛ⟨j,ji⟩ := smallX
   have small {A} (ax : M.MemberSubset A X) : M.CardinalLessOrEqual I A ω := by
     obtainₛ k, ki := ⟪A ↪ X⟫ using I
     balance [ZF.exists_compositionInjection ZF₀]
   chaseₛ [map.1] at Z as ⟨Z',hZ'N,imageZ⟩
   chaseₛ [map.1] at K as ⟨K',hK'N,imageK⟩
-  obtain_dep ⟨β,P,hβ,rankP,countZ',lowTrace,bound⟩ := strong.bounded_low_trace_l ZF₀ hω rank limit
+  haveₛ⟨β,P,hβ,rankP,countZ',lowTrace,bound⟩ := strong.bounded_low_trace_l ZF₀ hω rank limit
     rankV limitL hκL rankK imageK hZV (small zx) imageZ
   have images := (strong.countable_image_l ZF₀ hω rank limit hZV (small zx) imageZ).2
   have zU : M.MemberSubset Z' U' := fun y hy => ((images y).mp hy).elim fun x hx =>
@@ -74,11 +74,11 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
   have qf := restrict.isSetFunctionFromTo map.1.1 (vt U hUV)
   have zX : M.MemberSubset Z' X := by
     intro y hy
-    obtain_dep ⟨x,hx,xy⟩ := (images y).mp hy
+    haveₛ⟨x,hx,xy⟩ := (images y).mp hy
     exact mh_function_value_mem_l ZF₀ hω (ZF.h_transitive_l I ZF₀ hH) model sub elem hqX (zx x hx)
       (fn0_of_function_l (ZF.modelsKP ZF₀) qf) ((restrict.2 x y).mpr ⟨zu x hx,xy⟩)
-  obtain_dep ⟨Y,a,W,g,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,internal,capture⟩ :=
-    (fillₛ ch_target_capture_l via [map.1.1.output_mem_of_pairMember imageU, small hit.1])
+  haveₛ⟨Y,a,W,g,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,internal,capture⟩ :=
+    ch_target_capture_l via [map.1.1.output_mem_of_pairMember imageU, small hit.1]
   have pk := v_transitive_l I rankK P (ZF.v_mem_l I ZF₀ rankP rankK hβ)
   -- 像种子 ⊆ Y ⊆ X 与保护秩界给出两边包含，随后用 Δ₀ 绝对性读入 N。
   have endTrace : Ch_end_d K' P Z' Y := by

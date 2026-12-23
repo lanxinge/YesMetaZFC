@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Density
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 地模型稠密集在第二阶段的名称像
 
@@ -32,9 +33,9 @@ theoremₛ two_step_projection_dense_l (h : Two_step_d M B R z b A T W C S) (L :
     (hd : Dense_d M C S C (fun y => M.mem y D) x) :
     Dense_d M B R z (Proj_below_d M C S D x) p := by
   intro q hq
-  obtain_dep ⟨y, hyq, hyx⟩ := fillₛ two_step_lift_l via []
-  obtain_dep ⟨v, hvy, hvD⟩ := hd y hyx
-  obtain_dep ⟨r, t, hvr, _, _, _⟩ := (h.conditions v).mp hvy.1
+  haveₛ⟨y, hyq, hyx⟩ := two_step_lift_l via []
+  haveₛ⟨v, hvy, hvD⟩ := hd y hyx
+  haveₛ⟨r, t, hvr, _, _, _⟩ := (h.conditions v).mp hvy.1
   have hrq := ((two_step_le_l h hvy.1 hyx.1 hvr hyq).mp hvy.2.2).1
   exact_pack ⟨r, hrq, v, t, hvy.1, hvD, hvr, L.trans v y x hvy.1 hyx.1 hx hvy.2.2 hyx.2.2⟩
 
@@ -52,7 +53,7 @@ theoremₛ two_step_image_l (h D) :
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M hZF.1]
     rfl
-  obtain_dep ⟨f, hf, _, hfE⟩ := name_comp_l M hZF φ ρ B W (fun s hs => ⟨W, hs, h.closed⟩)
+  haveₛ⟨f, hf, _, hfE⟩ := name_comp_l M hZF φ ρ B W (fun s hs => ⟨W, hs, h.closed⟩)
   obtainₛ F from name_value_l (R := R) (z := z) (U := U) hf
   refine ⟨F, fun a => ?_⟩
   constructor
@@ -72,19 +73,19 @@ theoremₛ two_step_image_dense_l (h L)
     (hd) : Stage_dense_d E Q J F a := by
   have hb := hU.upward p b hp h.base ((two_step_mem_l h hxp).mp hx).2.1.2.2
   rintro v ⟨hv, hva⟩
-  obtain_dep ⟨y, q, t, hy, hq, hyq, ht⟩ := (fillₛ two_step_fiber_l via [v]).mp hv
-  obtain_dep ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
+  haveₛ⟨y, q, t, hy, hq, hyq, ht⟩ := (fillₛ two_step_fiber_l via [v]).mp hv
+  haveₛ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
   have hr' := hU.proper r hr
-  obtain_dep ⟨d, hdU, hdr, hts⟩ := fillₛ rel_force_below_l via [hr, hva]
+  haveₛ⟨d, hdU, hdr, hts⟩ := rel_force_below_l via [hr, hva]
   have hdq := below_trans_l O (hU.proper q hq).1 hdr ⟨hr'.1, hr'.2, hrq⟩
   have hdp := below_trans_l O (hU.proper p hp).1 hdr ⟨hr'.1, hr'.2, hrp⟩
-  obtain_dep ⟨w, hwd, hwy⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hy hyq hdq
+  haveₛ⟨w, hwd, hwy⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hy hyq hdq
   have hwx : Below_d M C S C w x := ⟨hwy.1, hwy.2.1, (two_step_le_l h hwy.1 hx hwd hxp).mpr ⟨hdp, hts⟩⟩
   have hdw := dense_lower_l L (fun y => M.mem y D) x w hx hwx hd
-  obtain_dep ⟨k, hk, u, c, huC, huD, huk, huw⟩ := generic_pick_l hZF hU
+  haveₛ⟨k, hk, u, c, huC, huD, huk, huw⟩ := generic_pick_l hZF hU
     (proj_below_defined_l M hZF.1 C S D w) hdU (fillₛ two_step_projection_dense_l via [qval_name_l hT, hwy.1])
-  obtain_dep ⟨hcW, _, hcm⟩ := (two_step_mem_l h huk).mp huC
-  obtain_dep ⟨e, hce⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B c from ⟨W, hcW, h.closed⟩)
+  haveₛ⟨hcW, _, hcm⟩ := (two_step_mem_l h huk).mp huC
+  haveₛ⟨e, hce⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B c from ⟨W, hcW, h.closed⟩)
   have heQ := (qval_mem_forcing_l O hZF hU hce hA).mp ⟨k, hk, hcm⟩
   have hev := (rel_force_truth_l O hZF hU hce ht hT).mp
     ⟨k, hk, ((two_step_le_l h huC hwy.1 huk hwd).mp huw).2⟩

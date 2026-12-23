@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.CCC.Bounds
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.Model.Forcing.Extension.Generic
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Presentation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一次添加任意参数量的 Cohen 实数
 
@@ -34,7 +35,7 @@ theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCarte
   let hZF := ZFC.models_zf_l hZFC
   haveₛ hE := preserves_zfc_l via []
   let hEZF := ZFC.models_zf_l hE
-  obtain_dep ⟨F, hF, hf⟩ := generic_function_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hEZF)) O hZF hU hb
+  haveₛ⟨F, hF, hf⟩ := generic_function_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hEZF)) O hZF hU hb
     (fun hp => ((hB _).mp (hU.proper _ hp).1).1) (fun p q h => ((hR p q).mp h).2.2)
     (fun _ ha => fn_input_l O hZF hU hω hB hR ⟨o, (hY o).mpr (Or.inl rfl)⟩ ha) e hi he hv
   have edge {p a v} (hp : U p) (h : Entry_d M a v p) : Entry_d E (e a) (e v) F :=
@@ -46,12 +47,12 @@ theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCarte
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l E hE.1, entry_sat_l E hE.1]
     rfl
-  obtain_dep ⟨A, hA, H, hH, hrow⟩ := ZF.fiber_function_l J hEZF φ δ (e κ) (e ω)
+  haveₛ⟨A, hA, H, hH, hrow⟩ := ZF.fiber_function_l J hEZF φ δ (e κ) (e ω)
   have row {i r n a} (hr : Entry_d E (e i) r H) (hn : M.mem n ω) (ha : KPair_d M a i n) :
       e n ∈ r ↔ Entry_d E (e a) (e l) F := by
     constructor
     · intro hnr
-      obtain_dep ⟨v, hv, hvF⟩ := (hφ (e i) (e n)).mp (((hrow (e i) r).mp hr).2 (e n) |>.mp hnr).2
+      haveₛ⟨v, hv, hvF⟩ := (hφ (e i) (e n)).mp (((hrow (e i) r).mp hr).2 (e n) |>.mp hnr).2
       exact kpair_unique_l E hE.1 hv (image_kpair_l e he ha) ▸ hvF
     · intro haF
       exact (((hrow (e i) r).mp hr).2 (e n)).mpr ⟨(image_member_l e hi he).mpr hn,
@@ -63,11 +64,11 @@ theoremₛ cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCarte
     classical
     by_cases hij : i = j
     · exact congrArg e hij
-    · obtain_dep ⟨p, hp, n, a, c, hn, ha, hc, hao, hcl⟩ := rows_split_l hZFC hU hω hP hY hB hR hiκ hjκ hij
+    · haveₛ⟨p, hp, n, a, c, hn, ha, hc, hao, hcl⟩ := rows_split_l hZFC hU hω hP hY hB hR hiκ hjκ hij
       have hnR := (row hyr hn hc).mpr (edge hp hcl)
       exact False.elim (hol (hi (hF.1.2 (e a) (e o) (e l) (edge hp hao) ((row hxr hn ha).mp hnR))))
   · intro i hiκ r hr a heq
-    obtain_dep ⟨p, hp, n, c, hn, hc, hd⟩ := fillₛ row_diagonal_l via [a]
+    haveₛ⟨p, hp, n, c, hn, hc, hd⟩ := row_diagonal_l via [a]
     rcases hd with ⟨hna, hco⟩ | ⟨hna, hcl⟩
     · have hnR : e n ∈ r := heq.symm ▸ (image_member_l e hi he).mpr hna
       exact hol (hi (hF.1.2 (e c) (e o) (e l) (edge hp hco) ((row hr hn hc).mp hnR)))
@@ -95,11 +96,11 @@ theoremₛ cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models Z
       ∀ U, ∀ hU : Generic_d M B R B U, Cohen_result_d O hZFC hU ω κ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨ω, o, l, Y, P, hω, ho, hl, hY, hP, hB, hGraph, hR⟩ := h
-  obtain_dep ⟨o', ho', hoω⟩ := hω.1.1
+  haveₛ⟨ω, o, l, Y, P, hω, ho, hl, hY, hP, hB, hGraph, hR⟩ := h
+  haveₛ⟨o', ho', hoω⟩ := hω.1.1
   have he : o' = o := hZF.1.eq_of_same_members _ _ (fun x => iff_of_false (ho' x) (ho x))
   subst o'
-  obtain_dep ⟨l', hl', hlω⟩ := hω.1.2 o hoω
+  haveₛ⟨l', hl', hlω⟩ := hω.1.2 o hoω
   have he : l' = l := hZF.1.eq_of_same_members _ _ (fun x => (hl' x).trans (hl x).symm)
   subst l'
   have hol : o ≠ l := fun h => ho o (h.symm ▸ hl.predecessor_mem)
@@ -113,10 +114,10 @@ theoremₛ cohen_spec_forcing_l (M : SetTheory.Structure.{u}) (hZFC : M.Models Z
   refine_pack ⟨ω, hω, O, ⟨o, hoB, fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) B (h ▸ hoB)⟩,
     hc, fun U hU => ⟨preserves_zfc_l O hZFC hU, ?_⟩⟩
   obtainₛ b from hU.inhabited
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have hE := preserves_zf_l O hZF hU
   haveₛ hωE := image_omega_kp_l via [ZF.modelsKP hE]
-  obtain_dep ⟨A, H, hA, hH, hnew⟩ := fillₛ cohen_family_l via []
+  haveₛ⟨A, H, hA, hH, hnew⟩ := cohen_family_l via []
   exact_pack ⟨b, hb, e, hi, he, hv, hωE, fun μ hμ => ccc_infinite_cardinal_l O hZFC hU hω hc hμ hb e hi he hv,
     A, H, hA, hH, hnew⟩
 
@@ -128,7 +129,7 @@ theoremₛ cohen_forcing_l (M : SetTheory.Structure.{u}) (hZFC) (κ : M.Domain) 
       ∀ U, ∀ hU : Generic_d M B R B U, Cohen_result_d O hZFC hU ω κ := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨B, R, h⟩ := cohen_spec_exists_l I hZF κ
+  haveₛ⟨B, R, h⟩ := cohen_spec_exists_l I hZF κ
   balance via [cohen_spec_forcing_l M hZFC h]
 
 /-- 可数地模型上，添加量 κ 是唯一额外数学参数；偏序、泛型和实数族自动生成。 -/
@@ -137,8 +138,8 @@ theoremₛ cohen_extension_l (M : SetTheory.Structure.{u}) (hZFC κ)
     ∃ ω B R U, M.IsOmega ω ∧ ∃ O : Cond_order_d M B R B, ∃ hU : Generic_d M B R B U,
       Ccc_d M (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω B R B ∧
         Cohen_result_d O hZFC hU ω κ := by
-  obtain_dep ⟨ω, B, R, hω, O, ⟨p, hp, hn⟩, hc, h⟩ := cohen_forcing_l M hZFC κ
-  obtain_dep ⟨U, hU, _⟩ := internal_generic_l O e he hp hn
+  haveₛ⟨ω, B, R, hω, O, ⟨p, hp, hn⟩, hc, h⟩ := cohen_forcing_l M hZFC κ
+  haveₛ⟨U, hU, _⟩ := internal_generic_l O e he hp hn
   exact_pack ⟨ω, B, R, U, hω, O, hU, hc, h U hU⟩
 
 end YesMetaZFC.Model.Forcing.Internal

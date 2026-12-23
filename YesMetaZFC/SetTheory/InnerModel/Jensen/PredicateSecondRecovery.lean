@@ -35,13 +35,12 @@ theoremₛ Rth_reflect_d.recover_l (on : M.IsOrdinal ν) (sub : M.MemberSubset �
     (nh : M.MemberSubset N H)
     (bn : M.mem b ν) (bound : ∀ y, M.mem y ν → M.mem y H → M.mem y b)
     (ref : Rth_reflect_d k ω c A X D σ a p t H) : M.mem t X := by
-  obtain_dep ⟨γ,L,og,ord,sw⟩ := ref.skolem
-  obtain_dep ⟨d,S,incl⟩ := smdl_substructure_l I Z hs.1 ref.sub ⟨p,ref.param⟩
+  haveₛ⟨γ,L,og,ord,sw⟩ := ref.skolem
+  haveₛ⟨d,S,incl⟩ := smdl_substructure_l I Z hs.1 ref.sub ⟨p,ref.param⟩
   have elem := sw.elementary_l Z hw oa lx og ord hs (fun _ _ => Iff.rfl) ref.param incl
-  obtain_dep ⟨Y,B,F,j,β,ob,ly,ba,iso,emb,bij,inv,pred⟩ :=
-    (fillₛ ra_sigma1_hull_collapse_l via [])
+  haveₛ⟨Y,B,F,j,β,ob,ly,ba,iso,emb,bij,inv,pred⟩ := ra_sigma1_hull_collapse_l via []
   have fix y (yn : M.mem y N) : Rd_entry_d y y j := by
-    obtain_dep ⟨v,_,yv⟩ := iso.function.2.1 y (nh y yn)
+    haveₛ⟨v,_,yv⟩ := iso.function.2.1 y (nh y yn)
     have canonical := iso.toMc_map_d.canonical_l K (ja_value_trans_l K ly) yv
     haveₛ eq := mc_fixed_transitive_l via [K]
     exact (inv y y).mpr (eq.symm ▸ yv)
@@ -52,7 +51,7 @@ theoremₛ Rth_reflect_d.recover_l (on : M.IsOrdinal ν) (sub : M.MemberSubset �
       exact bij.1.2 y x y (fix y (tr A mark y ya)) xx ▸ ya
     · exact fun xa => ⟨x,xa,(inv x x).mp (fix x (tr A mark x xa))⟩
   subst B
-  obtain_dep ⟨e,S',c',R',sy,sx',f⟩ := emb
+  haveₛ⟨e,S',c',R',sy,sx',f⟩ := emb
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs sx'
   have lt : M.mem β α := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
@@ -64,7 +63,7 @@ theoremₛ Rth_reflect_d.recover_l (on : M.IsOrdinal ν) (sub : M.MemberSubset �
       exact (KP.mem_irrefl_d k b (bound b bn (bij.1.1.output_mem_of_pairMember bb))).elim
     · exact lt
     · exact (KP.mem_irrefl_d k α (ba _ gt)).elim
-  obtain_dep ⟨δ,p',od,dy,pp,read⟩ := fillₛ ref.pull_l via [f, fix a an]
+  haveₛ⟨δ,p',od,dy,pp,read⟩ := ref.pull_l via [f, fix a an]
   have ny : M.MemberSubset N Y := fun x h => f.inject.1.input_mem_of_pairMember (fix x h)
   apply ja_inner_second_l Z hw ob ly sy oa lx (ja_value_mem_l K lt ly lx)
     (ja_value_trans_l K lx _ nx _ mark) od dy (ny _ an) (f.inject.1.input_mem_of_pairMember pp) nx ny
@@ -82,14 +81,14 @@ theoremₛ Rth_positive_d.recover_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d
     (ns : M.mem ν σ) (st : M.MemberSubset σ θ) (au : M.mem A U)
     (an : M.mem a ν) (px : M.mem p X) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ M.mem t X := by
-  obtain_dep ⟨O,ou,pair⟩ := (ja_value_closed_l K lim.1 lu).1.pair_l k ((hu _).mp kn).1 au
+  haveₛ⟨O,ou,pair⟩ := (ja_value_closed_l K lim.1 lu).1.pair_l k ((hu _).mp kn).1 au
   rcases tab.hull_l Z hw lim lu hu kn num cut lb ht oa lx hs proj yx power sx gen ns st base an px ou with
     club | ⟨H,N,b,nu,tr,on',aN,tn,nh,bn,bound,ref⟩
   · exact .inl club
   have ux : M.MemberSubset U X := fun x h => yx _ (ja_value_mono_l K cut.above lu cut.level x h)
   have small : Ra_local_size_d κ ν X := by
     intro i h
-    obtain_dep ⟨f,fu,inj⟩ := num i h
+    haveₛ⟨f,fu,inj⟩ := num i h
     exact ⟨f,ux _ fu,inj⟩
   obtain ⟨kN,mark⟩ := pair.mem_l M tr on'
   exact .inr (ref.recover_l Z hw oa lx hs proj.1 base tab lim.1 (fun i h => ux _ ((hu i).mp h).1)

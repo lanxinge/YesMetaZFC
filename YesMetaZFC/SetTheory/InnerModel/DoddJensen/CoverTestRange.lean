@@ -25,26 +25,26 @@ theoremₛ Dj_envelope_d.test_l (ca : Dj_core_d k ω A)
     (oα : M.IsOrdinal α) (ord : Ra_order_value_d A α Y L)
     (grade : Ra_grade_d k ω A Y L n F T) (v : Dj_envelope_d k ω μ Y V) :
     ∃ U, Dj_envelope_d k ω μ Y U ∧ M.MemberSubset V U ∧ Ra_tclosed_d Y F U := by
-  obtain_dep ⟨b',ob',bb⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨W,lw⟩ := ja_value_exists_l K A b'
+  haveₛ⟨b',ob',bb⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨W,lw⟩ := ja_value_exists_l K A b'
   haveₛ step := ja_successor_l via [K]
   have yw := (ja_step_spec_l K step).2.1
   have cut := ra_cut_iff_l.mpr fun x => (and_iff_right_of_imp (sy.2.1 x)).symm
   have fw := (grade.mem_l Z hw ob ly sy step cut oα ord).1
   have cw := ca.jensen_l Z hw ob' lw
   have seed : Dj_envelope_d k ω μ W V := ⟨v.core,v.size,fun x xv => yw x (v.sub x xv)⟩
-  obtain_dep ⟨D,small,vd,fd⟩ := seed.insert_l Z hw inf cw fw
-  obtain_dep ⟨β,Q,oβ,order⟩ := ja_order_rep_l Z ob' lw
-  obtain_dep ⟨H,h,hull⟩ := fillₛ small.hull_l via []
+  haveₛ⟨D,small,vd,fd⟩ := seed.insert_l Z hw inf cw fw
+  haveₛ⟨β,Q,oβ,order⟩ := ja_order_rep_l Z ob' lw
+  haveₛ⟨H,h,hull⟩ := small.hull_l via []
   have fh := hull.1 F fd
   have closed := hull.2.1
-  obtain_dep ⟨e,P,sw⟩ := spred_exists_l I Z ⟨F,fw⟩ (fun y ya => yw y (sy.2.1 y ya))
+  haveₛ⟨e,P,sw⟩ := spred_exists_l I Z ⟨F,fw⟩ (fun y ya => yw y (sy.2.1 y ya))
   obtainₛ U,read := ⟪x ∈ H | x ∈ Y⟫
   have sub : M.MemberSubset U Y := fun x xu => ((read x).mp xu).2
   have cy := ca.jensen_l Z hw ob ly
   have cu := cy.cut_l Z hw h.core (ra_cut_iff_l.mpr read)
   obtainₛ _,inj := ⟪U ↪ H⟫ using I via (show M.MemberSubset U H from fun x xu => ((read x).mp xu).1)
-  obtain_dep ⟨_,smallH⟩ := h.size
+  haveₛ⟨_,smallH⟩ := h.size
   have size : M.CardinalLessOrEqual I U μ := ZF.exists_compositionInjection Z I inj smallH
   refine ⟨U,⟨cu,size,sub⟩,fun x xv => (read x).mpr ⟨hull.1 _ (vd x xv),v.sub x xv⟩,⟨sub,?_,?_⟩⟩
   · have ch := closed.rud_l Z hw ob' lw oβ order sw fh
@@ -68,12 +68,12 @@ theoremₛ Dj_hit_d.test_generated_l (oe : M.IsOrdinal η) (ue : M.mem u η) (us
     (hit : Dj_hit_d k ω μ j u) : Dj_hit_d k ω μ j η := by
   have cy := ca.jensen_l Z hw ob ly
   have fn := f.inject.1
-  obtain_dep ⟨D,small,cover⟩ := hit.boundary_l Z hw inf cy (oe.transitive u ue) us gen.1 fn agree
+  haveₛ⟨D,small,cover⟩ := hit.boundary_l Z hw inf cy (oe.transitive u ue) us gen.1 fn agree
   chaseₛ [fn, gen.2.1] at A as ⟨r,ry,ar⟩
   chaseₛ [fn, gen.2.2.1] at p as ⟨q,qy,pq⟩
-  obtain_dep ⟨B,sb,db,rb⟩ := small.insert_l Z hw inf cy ry
-  obtain_dep ⟨V,sv,bv,qv⟩ := sb.insert_l Z hw inf cy qy
-  obtain_dep ⟨U,bound,vu,cl⟩ := fillₛ sv.test_l via []
+  haveₛ⟨B,sb,db,rb⟩ := small.insert_l Z hw inf cy ry
+  haveₛ⟨V,sv,bv,qv⟩ := sb.insert_l Z hw inf cy qy
+  haveₛ⟨U,bound,vu,cl⟩ := sv.test_l via []
   refine ⟨U,bound.core,bound.size,?_⟩
   -- 逆像含有所有种子，因而覆盖源层。
   obtainₛ W,read := ⟪x ∈ X | ∃ y ∈ U, rd_entry0_sat_l(x,y,g)⟫
@@ -83,7 +83,7 @@ theoremₛ Dj_hit_d.test_generated_l (oe : M.IsOrdinal η) (ue : M.mem u η) (us
     comm (ja_value_closed_l K oa lx).1 grade.functions_l.1 pre
   have sw : M.MemberSubset s W := by
     intro x xs
-    obtain_dep ⟨y,yd,xy⟩ := cover x xs
+    haveₛ⟨y,yd,xy⟩ := cover x xs
     exact (pre x).mpr ⟨y,vu _ (bv _ (db _ yd)),xy⟩
   have all := gen.2.2.2.2 W sw ((pre A).mpr ⟨r,vu _ (bv _ rb),ar⟩) ((pre p).mpr ⟨q,vu _ qv,pq⟩) closed
   chaseₛ

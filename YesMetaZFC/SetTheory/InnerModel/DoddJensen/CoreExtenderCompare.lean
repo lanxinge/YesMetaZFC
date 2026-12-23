@@ -32,9 +32,9 @@ theoremₛ expand_l {B H R L} (a : Dj_board_d k ω κ j δ A G T F)
     M.mem f H ∧ Dj_realize_d L f ξ x := by
   have p := (s.read_l C hw a).1
   have q := (s.read_l C hw b).1
-  obtain_dep ⟨ca,ta,ka,sp,_⟩ := a
+  haveₛ⟨ca,ta,ka,sp,_⟩ := a
   have hp := b.2.2.2.1
-  obtain_dep ⟨z,tag,zx⟩ := fx
+  haveₛ⟨z,tag,zx⟩ := fx
   exact ⟨(hp f).mpr (((sp f).mp fg).imp_left fun fn => fn.mono_target_l sub),
     z,tag,(fillₛ s.coherent_l via [hw])⟩
 
@@ -44,12 +44,12 @@ include fx gy
 theoremₛ compare_l :
     (x = y ↔ Dj_two_d κ j ξ η (Dj_apply_d f g Eq)) ∧
     (M.mem x y ↔ Dj_two_d κ j ξ η (Dj_apply_d f g M.mem)) := by
-  obtain_dep ⟨A,G,T,F,a,fg,xd,v⟩ := fx
-  obtain_dep ⟨B,H,R,L,b,gh,yd,w⟩ := gy
+  haveₛ⟨A,G,T,F,a,fg,xd,v⟩ := fx
+  haveₛ⟨B,H,R,L,b,gh,yd,w⟩ := gy
   let d : D.Domain := ⟨A,a.1⟩
   let u : D.Domain := ⟨B,b.1⟩
   obtainₛ P, pair := ⟪{d,u}⟫ via l
-  obtain_dep ⟨E,Q,m,⟨ce,te,ke,S,p,hp,raw,_⟩,pe⟩ := (s.diagram_l C hw s.wf).cover P.property
+  haveₛ⟨E,Q,m,⟨ce,te,ke,S,p,hp,raw,_⟩,pe⟩ := (s.diagram_l C hw s.wf).cover P.property
   have c : Dj_board_d k ω κ j δ E S Q p := ⟨ce,te,ke,hp,raw⟩
   obtain ⟨fs,fv⟩ := s.expand_l C hw a c (te A (te P.val pe A ((pair d).mpr (.inl rfl)))) fg v
   obtain ⟨gs,gw⟩ := s.expand_l C hw b c (te B (te P.val pe B ((pair u).mpr (.inr rfl)))) gh w
@@ -64,17 +64,17 @@ theoremₛ unique_l (other : Dj_eval_d k ω κ j δ f ξ y) : x = y :=
 
 omit gy in
 theoremₛ in_board_l (a fg) : Dj_realize_d F f ξ x := by
-  obtain_dep ⟨_,_,_,_,_,_,xd,_⟩ := show Dj_eval_d k ω κ j δ f ξ x from fx
-  obtain_dep ⟨u,_,fu⟩ := (s.read_l C hw a).1.value_l Z ⟨f,ξ,fg,xd⟩
+  haveₛ⟨_,_,_,_,_,_,xd,_⟩ := show Dj_eval_d k ω κ j δ f ξ x from fx
+  haveₛ⟨u,_,fu⟩ := (s.read_l C hw a).1.value_l Z ⟨f,ξ,fg,xd⟩
   exact (s.unique_l C hw fx (y := u) ⟨A,G,T,F,a,fg,xd,fu⟩).symm ▸ fu
 
 omit fx gy in
 theoremₛ switch_l {α} (fx' : Dj_eval_d k ω κ j α f ξ x)
     (xd : M.mem ξ δ) : ∃ y, Dj_eval_d k ω κ j δ f ξ y := by
-  obtain_dep ⟨A,G,T,F,a,fg,_,_⟩ := fx'
-  obtain_dep ⟨H,R,L,b⟩ := s.board_l C hw a.1 a.2.1 a.2.2.1
+  haveₛ⟨A,G,T,F,a,fg,_,_⟩ := fx'
+  haveₛ⟨H,R,L,b⟩ := s.board_l C hw a.1 a.2.1 a.2.2.1
   have fh := (b.2.2.2.1 f).mpr ((a.2.2.2.1 f).mp fg)
-  obtain_dep ⟨y,_,fy⟩ := (s.read_l C hw b).1.value_l Z ⟨f,ξ,fh,xd⟩
+  haveₛ⟨y,_,fy⟩ := (s.read_l C hw b).1.value_l Z ⟨f,ξ,fh,xd⟩
   exact ⟨y,A,H,R,L,b,fh,xd,fy⟩
 
 end Dj_long_d
@@ -82,7 +82,7 @@ end Dj_long_d
 variable {p : M.Models KP} in
 omit hw in
 theoremₛ Dj_eval_d.index_l (v : Dj_eval_d p ω κ j δ f ξ x) : M.mem ξ δ := by
-  obtain_dep ⟨_,_,_,_,_,_,hit,_⟩ := v
+  haveₛ⟨_,_,_,_,_,_,hit,_⟩ := v
   exact hit
 
 end YesMetaZFC.SetTheory.InnerModel

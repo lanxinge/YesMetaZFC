@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpNSCompare
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一个 NS 原始商中的真实短项模型和规范函数 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -46,10 +47,10 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
               (∀ q, N.mem q L' ↔ ∃ x : {a // M.mem a X}, M.mem x.val L ∧ q = (e x).val) ∧
               ∀ q r, Rd_entry_d q r t' ↔ ∃ i b : {a // M.mem a X},
                 Rd_entry_d i.val b.val t ∧ q = (e i).val ∧ r = (e b).val := by
-  obtain_dep ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X₀,_,sharp,jb,normal,club,ΩΩ,succ,θγ,Ωγ,p,sum,ll,θℓ,γη,ℓη,short,ℓΩ,windows,small,initial,⟨C,cC,Cread⟩,_⟩ :=
-    (fillₛ cl_real_next_l via [wf.apply ω])
+  haveₛ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X₀,_,sharp,jb,normal,club,ΩΩ,succ,θγ,Ωγ,p,sum,ll,θℓ,γη,ℓη,short,ℓΩ,windows,small,initial,⟨C,cC,Cread⟩,_⟩ :=
+    cl_real_next_l via [wf.apply ω]
   have blueprint := short
-  obtain_dep ⟨X,L,t,d,R',J',lev,tr,cut,sz,lt,ti,ts,src,bp,ind,nx,modelX⟩ := short
+  haveₛ⟨X,L,t,d,R',J',lev,tr,cut,sz,lt,ti,ts,src,bp,ind,nx,modelX⟩ := short
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
@@ -60,23 +61,22 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   have ΩX := ((cut Ω).mp (oη.transitive γ γη Ω Ωγ)).1
   have γX := ((cut γ).mp γη).1
   have xsz := sz Ω inf ℓΩ
-  obtain_dep ⟨hU,s,f,g,native,diag,fr,gr,⟨c,ic,next⟩,os,seed,subsets,of,og,H,ht,hr,hm⟩ :=
-    (fillₛ cl_ns_raw_functions_l via [])
+  haveₛ⟨hU,s,f,g,native,diag,fr,gr,⟨c,ic,next⟩,os,seed,subsets,of,og,H,ht,hr,hm⟩ := cl_ns_raw_functions_l via []
   have charts : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f := by
-    obtain_dep ⟨d,R₀,e,H₀,_,src,_,smallB,win⟩ := windows
-    obtain_dep ⟨V,vv,chart⟩ := win ℓ (by chaseₛ) ll
-    obtain_dep ⟨b,P,g,θb,pp,bj,gm⟩ := chart θ θℓ γ θγ
+    haveₛ⟨d,R₀,e,H₀,_,src,_,smallB,win⟩ := windows
+    haveₛ⟨V,vv,chart⟩ := win ℓ (by chaseₛ) ll
+    haveₛ⟨b,P,g,θb,pp,bj,gm⟩ := chart θ θℓ γ θγ
     have raw := cl_ns_em_window_l CM hU hw reg wΩ meas.1.1 (by chaseₛ)
       jb normal small Cread diag fr win src smallB ((std_omega_acc_iff_l K hw).mp (wf.apply ω)) sum
       (by chaseₛ) θℓ succ ⟨os,seed⟩ ns pos order gen
     exact_pack ⟨X₀,d,R₀,e,H₀,V,b,P,g,src,θb,vv,pp,bj,gm,raw⟩
   let N := nu_pred_structure_l I hU Z
   let nZ := ZFC.models_zf_l native
-  obtain_dep ⟨_,ft,fl,fm⟩ := fillₛ cl_ns_em_cut_l via
+  haveₛ⟨_,ft,fl,fm⟩ := cl_ns_em_cut_l via
     [(std_omega_acc_iff_l K hw).mp (wf.apply ω), jb.1.1.input_mem_of_pairMember ℓη]
   have eqfg := cl_cut_eq_l nZ.1 wf of.transitive og.transitive fl hr ft
     (fun x hx => (ht x hx).imp fun _ h => h.2) fm hm
-  obtain_dep ⟨T,tT,e,ei,eo,em,recover⟩ := cl_ns_transitive_cover_l CM hU subsets tr xsz (InvImage.wf Subtype.val wf)
+  haveₛ⟨T,tT,e,ei,eo,em,recover⟩ := cl_ns_transitive_cover_l CM hU subsets tr xsz (InvImage.wf Subtype.val wf)
   have image (a : M.Domain) (ha : M.mem a X) (oa : M.IsOrdinal a) :
       ∀ q, N.mem q (e ⟨a,ha⟩).val ↔ ∃ x, ∃ hx : M.mem x a, q = (e ⟨x,tr a ha x hx⟩).val := by
     intro q
@@ -107,7 +107,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   have eqΩ := index ΩX hΩ.1 _ os (Nu_pred_image_d I hU) seed (fun x _ => nu_pred_image_total_l I hU Z x)
     (fun _ _ _ _ h k => nu_pred_image_member_l I hU h k)
   have eqγ := index γX oγ _ og H hr (fun x hx => (ht x hx).imp fun _ h => h.2) hm
-  obtain_dep ⟨L',Lread⟩ := recover L
+  haveₛ⟨L',Lread⟩ := recover L
   have inL {i a} (hi : M.mem i ℓ) (ia : Rd_entry_d i a j) : M.mem a L :=
     lt.1.1.output_mem_of_pairMember ((ts.2 i a).mpr ⟨hi,ia⟩)
   have into {a} (ha : M.mem a L) : M.mem a K₀ := by
@@ -115,7 +115,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   have nextL : Cl_ind_next_d L Ω γ := by
     refine ⟨inL θℓ θγ,Ωγ,?_⟩
     intro b bγ bL Ωb
-    obtain_dep ⟨i,_,ib⟩ := lt.2 b bL
+    haveₛ⟨i,_,ib⟩ := lt.2 b bL
     have ij := ((ts.2 i b).mp ib).2
     chaseₛ as iκ : M.mem i κ
     chaseₛ as Ωκ : M.mem Ω κ
@@ -142,7 +142,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
   have trace a (ha : M.mem a Ω) : M.mem a L ↔ M.mem a C := by
     refine ⟨fun h => (Cread a).mpr ⟨into h,ha⟩,fun h => ?_⟩
     have aK := ((Cread a).mp h).1
-    obtain_dep ⟨i,iΩ,ia⟩ := (initial a aK).mp ha
+    haveₛ⟨i,iΩ,ia⟩ := (initial a aK).mp ha
     exact inL (ti.1.1.1.transitive θ θℓ i ((succ i).mpr (Or.inl iΩ))) ia
   have fixed {a : M.Domain} (ha : M.mem a Ω) {q : N.Domain} (aq : Nu_pred_image_d I hU a q) :
       (e ⟨a,tr Ω ΩX a ha⟩).val = q := by
@@ -150,12 +150,12 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     have slice r : N.mem r q ↔ ∃ b, M.mem b a ∧ Nu_pred_image_d I hU b r := by
       refine ⟨?_,fun ⟨b,hb,br⟩ => (nu_pred_image_member_l I hU br aq).mpr hb⟩
       intro rq
-      obtain_dep ⟨b,_,br⟩ := (seed r).mp (os.transitive q ((seed q).mpr ⟨a,ha,aq⟩) r rq)
+      haveₛ⟨b,_,br⟩ := (seed r).mp (os.transitive q ((seed q).mpr ⟨a,ha,aq⟩) r rq)
       exact ⟨b,(nu_pred_image_member_l I hU br aq).mp rq,br⟩
     exact index (tr Ω ΩX a ha) (hΩ.1.mem ha) q oq (Nu_pred_image_d I hU) slice
       (fun b _ => nu_pred_image_total_l I hU Z b) (fun _ _ _ _ h k => nu_pred_image_member_l I hU h k)
   have compare q (hq : N.mem q (nu_pred_class_l I hU s)) : N.mem q L' ↔ N.mem q c := by
-    obtain_dep ⟨a,ha,aq⟩ := (seed q).mp hq
+    haveₛ⟨a,ha,aq⟩ := (seed q).mp hq
     refine ((Lread q).trans ?_).trans ((trace a ha).trans (nu_pred_image_member_l I hU aq ic).symm)
     refine ⟨?_,fun h => ⟨⟨a,tr Ω ΩX a ha⟩,h,(fixed ha aq).symm⟩⟩
     rintro ⟨b,hb,bq⟩
@@ -176,7 +176,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
       · exact (lower gt).elim
     exact fun x hx => ((cut x).mp (le x hx)).1
   have entries {i b : M.Domain} (ib : Rd_entry_d i b t) : M.mem i X ∧ M.mem b X := by
-    obtain_dep ⟨hi,ij⟩ := (ts.2 i b).mp ib
+    haveₛ⟨hi,ij⟩ := (ts.2 i b).mp ib
     exact ⟨ℓX i hi,((cut b).mp (normal.1.2 i (jb.1.1.input_mem_of_pairMember ij) ℓ ℓκ hi b η ij ℓη)).1⟩
   let nT : Nonempty {a // N.mem a T} := ⟨e ⟨Ω,ΩX⟩⟩
   let kx := ZF.modelsKP (ZFC.models_zf_l modelX)
@@ -196,13 +196,13 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
       (fun x y => e x = y) (fun p => ⟨e p,rfl⟩) eo
       (fun {_ _ _ _} h g => h ▸ g ▸ (em _ _).symm) φ (kpair0_m_freeClosed _ _ _ rfl rfl rfl) ρ σ
       (fun _ => rfl)).trans dr)
-  obtain_dep ⟨t',tread⟩ := recover t
+  haveₛ⟨t',tread⟩ := recover t
   have actual q r : Rd_entry_d q r t' ↔ ∃ i b : {a // M.mem a X},
       Rd_entry_d i.val b.val t ∧ q = (e i).val ∧ r = (e b).val := by
     constructor
     · rintro ⟨p,pair,pt⟩
       obtain ⟨i,hi,rfl⟩ := (tread p).mp pt
-      obtain_dep ⟨a,b,ab⟩ := lt.1.1.1.1 i.val hi
+      haveₛ⟨a,b,ab⟩ := lt.1.1.1.1 i.val hi
       have abt : Rd_entry_d a b t := ⟨i.val,ab,hi⟩
       let j : {a // M.mem a X} := ⟨a,(entries abt).1⟩
       let k : {a // M.mem a X} := ⟨b,(entries abt).2⟩
@@ -217,12 +217,12 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
     refine ⟨⟨⟨⟨?_,?_⟩,?_,?_⟩,?_⟩,?_⟩
     · intro q hq
       obtain ⟨p,hp,rfl⟩ := (tread q).mp hq
-      obtain_dep ⟨i,b,ib⟩ := lt.1.1.1.1 p.val hp
+      haveₛ⟨i,b,ib⟩ := lt.1.1.1.1 p.val hp
       have both := entries (show Rd_entry_d i b t from ⟨p.val,ib,hp⟩)
       exact ⟨_,_,(pairMove p ⟨i,both.1⟩ ⟨b,both.2⟩).mp ib⟩
     · intro q r v qr qv
-      obtain_dep ⟨i,b,ib,qi,rb⟩ := (actual q r).mp qr
-      obtain_dep ⟨j,k,jk,qj,vk⟩ := (actual q v).mp qv
+      haveₛ⟨i,b,ib,qi,rb⟩ := (actual q r).mp qr
+      haveₛ⟨j,k,jk,qj,vk⟩ := (actual q v).mp qv
       have eij := ei (Subtype.ext (qi.symm.trans qj))
       have ebk := lt.1.1.1.2 i.val b.val k.val ib ((congrArg Subtype.val eij).symm ▸ jk)
       exact rb.trans ((congrArg (fun x => (e x).val) (Subtype.ext ebk)).trans vk.symm)
@@ -233,7 +233,7 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
         chaseₛ [lt] at i.val as ⟨b,_,ib⟩
         exact ⟨_,(actual _ _).mpr ⟨i,⟨b,(entries ib).2⟩,ib,rfl,rfl⟩⟩
       · rintro ⟨r,qr⟩
-        obtain_dep ⟨i,_,ir,iq,_⟩ := (actual q r).mp qr
+        haveₛ⟨i,_,ir,iq,_⟩ := (actual q r).mp qr
         exact (ℓread q).mpr ⟨i,lt.1.1.input_mem_of_pairMember ir,iq⟩
     · intro q hq
       obtain ⟨i,hi,rfl⟩ := (ℓread q).mp hq
@@ -241,14 +241,14 @@ theoremₛ cl_ns_short_read_l {ω Ω x B S κ J Q R} {U}
       let p : {a // M.mem a X} := ⟨b,(entries ib).2⟩
       exact ⟨(e p).val,(Lread _).mpr ⟨p,hb,rfl⟩,(actual _ _).mpr ⟨i,p,ib,rfl,rfl⟩⟩
     · intro q r v qv rv
-      obtain_dep ⟨i,b,ib,qi,vb⟩ := (actual q v).mp qv
-      obtain_dep ⟨j,k,jk,rj,vk⟩ := (actual r v).mp rv
+      haveₛ⟨i,b,ib,qi,vb⟩ := (actual q v).mp qv
+      haveₛ⟨j,k,jk,rj,vk⟩ := (actual r v).mp rv
       have ebk := ei (Subtype.ext (vb.symm.trans vk))
       have eij := lt.1.2 i.val j.val b.val ib ((congrArg Subtype.val ebk).symm ▸ jk)
       exact qi.trans ((congrArg (fun x => (e x).val) (Subtype.ext eij)).trans rj.symm)
     · intro r hr
       obtain ⟨b,hb,rfl⟩ := (Lread r).mp hr
-      obtain_dep ⟨i,hi,ib⟩ := lt.2 b.val hb
+      haveₛ⟨i,hi,ib⟩ := lt.2 b.val hb
       let p : {a // M.mem a X} := ⟨i,(entries ib).1⟩
       exact ⟨(e p).val,(ℓread _).mpr ⟨p,hi,rfl⟩,(actual _ _).mpr ⟨p,b,ib,rfl,rfl⟩⟩
   exact_pack ⟨Δ,K₀,j,θ,γ,π,ℓ,η,X,C,sharp,p,sum,succ,θγ,ΩΩ,ℓη,blueprint,lev,tr,xsz,cC,Cread,

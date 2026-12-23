@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateApproachability
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界矩形已在旧层时的短 club
 
@@ -33,7 +34,7 @@ theoremₛ ra_row_cut_l (oi : M.IsOrdinal i) (un : Oc_row_union_d I θ P i a)
     constructor
     · intro zy
       have za := sub z zy
-      obtain_dep ⟨r,rj,rz⟩ := (all z za).mp zy
+      haveₛ⟨r,rj,rz⟩ := (all z za).mp zy
       exact ⟨((un z).mp za).1,r,rj,(read r z (oi.transitive j ji r rj) za).mp rz⟩
     · rintro ⟨zt,r,rj,rz⟩
       have ri := oi.transitive j ji r rj
@@ -41,7 +42,7 @@ theoremₛ ra_row_cut_l (oi : M.IsOrdinal i) (un : Oc_row_union_d I θ P i a)
       balance via []
   · rintro ⟨j,ji,u⟩
     refine ⟨fun z zy => ?_,j,ji,fun z za => ?_⟩
-    · obtain_dep ⟨zt,r,rj,rz⟩ := (u z).mp zy
+    · haveₛ⟨zt,r,rj,rz⟩ := (u z).mp zy
       exact (un z).mpr ⟨zt,r,oi.transitive j ji r rj,rz⟩
     · exact (u z).trans ((and_iff_right ((un z).mp za).1).trans
         (exists_congr fun r => and_congr_right fun rj => (read r z (oi.transitive j ji r rj) za).symm))
@@ -51,17 +52,17 @@ theoremₛ ja_rows_approach_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (ht
     (old : ∀ i a, M.mem i κ → M.mem a θ → ∃ R, M.mem R X ∧
       ∀ r z, M.mem r i → M.mem z a → (Rd_entry_d r z R ↔ Rd_entry_d r z P)) :
     ∃ C, Ra_approach_d k κ θ X C := by
-  obtain_dep ⟨C,club,short,cut⟩ := rows.club_l I Z lk ot
+  haveₛ⟨C,club,short,cut⟩ := rows.club_l I Z lk ot
   refine ⟨C,club,short,fun ξ xt => ?_⟩
-  obtain_dep ⟨i,a,ik,at',un,window⟩ := cut ξ xt
-  obtain_dep ⟨R,rx,read⟩ := old i a ik at'
+  haveₛ⟨i,a,ik,at',un,window⟩ := cut ξ xt
+  haveₛ⟨R,rx,read⟩ := old i a ik at'
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (y R i a) ⟪⌜ra_row_cut_m⌝ₚ(R, i, a, y)⟫
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.forallMem _
       (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))) }
   let ρ : Env M 3 := ⟨fun j => [R,i,a].get j,fun _ => X⟩
   have sat y : φ.toUnarySchema.denote ρ y ↔ Ra_row_cut_d R i a y := readₛ ra_row_cut_sat_l Z.1 ..
-  obtain_dep ⟨D,dx,sep⟩ := ja_separation_l Z oa lx ((ht ξ).mp xt).1 φ ρ
+  haveₛ⟨D,dx,sep⟩ := ja_separation_l Z oa lx ((ht ξ).mp xt).1 φ ρ
     (by rowₛ [rx, ((ht i).mp (sub i ik)).1, ((ht a).mp at').1])
   refine ⟨D,dx,fun y => (sep y).trans ?_⟩
   have test := (sat y).trans ((ra_row_cut_l Z (lk.1.mem ik) un read).trans (window y).symm)

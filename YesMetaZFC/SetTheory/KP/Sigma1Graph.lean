@@ -27,8 +27,8 @@ theoremₛ s1_graph_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) 
     obtainₛ p from (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total x y
     exact ⟨p, (sat x p).mpr ⟨y, hy, hp⟩⟩) (by
       intro x hx p q hp hq
-      obtain_dep ⟨y, hy, hp⟩ := (sat x p).mp hp
-      obtain_dep ⟨z, hz, hq⟩ := (sat x q).mp hq
+      haveₛ⟨y, hy, hp⟩ := (sat x p).mp hp
+      haveₛ⟨z, hz, hq⟩ := (sat x q).mp hq
       have he := hu x hx y z hy hz; subst z
       balance [kpair_unique_l, hKP.1])
   exact ⟨F, fun p => (hf p).trans (exists_congr fun x => and_congr_right fun _ => sat x p)⟩

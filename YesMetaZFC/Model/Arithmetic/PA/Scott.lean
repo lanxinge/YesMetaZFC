@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Arithmetic.PA.Scott.Stages
 import YesMetaZFC.Model.Arithmetic.PA.Scott.Witness
 import YesMetaZFC.Model.Arithmetic.PA.Scott.StandardSystem
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Scott 定理与可数标准系统 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Scott
@@ -39,8 +40,8 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
       (∃ e : Nat → num_l A, Function.Surjective e) ∧ (∃ a : num_l A, ¬ Numeral.Std_d a) ∧
       ∀ X, ssy_d A X ↔ S X := by
   classical
-  obtain_dep ⟨E,hE⟩ := hc
-  obtain_dep ⟨p,hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
+  haveₛ⟨E,hE⟩ := hc
+  haveₛ⟨p,hp⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m (primitive_l.pow_two_m primitive_l.id_m)
   -- 偶数常量用作存在见证，奇数常量编码 Scott 集枚举中的实数。
   let next (n : Nat) (a : Stage S (2*n)) := extend_m hS a p (congrFun hp) (body_l n) (E n).property
   let a : ∀ n, Stage S (2*n) := Nat.rec (motive := fun n => Stage S (2*n))
@@ -57,14 +58,14 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
     induction hn with
     | refl => exact hq
     | @step m _ ih =>
-      obtain_dep ⟨r,hr,e⟩ := ih
+      haveₛ⟨r,hr,e⟩ := ih
       exact ⟨(grow_l (2*m)).fm r,(step m).1 r hr,(incl_all_m _ r).trans e⟩
   have cover (l : List (Sentence (lang Nat))) (h : ∀ q ∈ l, T q) : ∃ n, ∀ q ∈ l, B n q := by
     induction l with
     | nil => exact ⟨0,by simp⟩
     | cons q l ih =>
-      obtain_dep ⟨n,hn⟩ := h q List.mem_cons_self
-      obtain_dep ⟨m,hm⟩ := ih (fun r hr => h r (List.mem_cons_of_mem _ hr))
+      haveₛ⟨n,hn⟩ := h q List.mem_cons_self
+      haveₛ⟨m,hm⟩ := ih (fun r hr => h r (List.mem_cons_of_mem _ hr))
       refine ⟨max n m,fun r hr => ?_⟩
       rcases List.mem_cons.mp hr with rfl | hr
       · balance [grow, Nat.le_max_left]
@@ -72,7 +73,7 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
   have con : Derives.Consistent T (free := []) [] := by
     intro d
     obtain ⟨F⟩ := Derives.finiteTheorySupport d
-    obtain_dep ⟨n,hn⟩ := cover F.sentences F.subset
+    haveₛ⟨n,hn⟩ := cover F.sentences F.subset
     let U := expand_l (a n).mdl id (fun _ => zero_l (base_l.red (a n).mdl))
     have model : Theory.Models U (Theory.ofList F.sentences) := by
       intro q hq
@@ -81,10 +82,10 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
       have eq : (all_l (2*n)).red U = (a n).mdl := expand_all_m _ _
       exact eq.symm ▸ hr
     exact F.derivation.sound model Env.empty (fun _ e => (List.not_mem_nil e).elim)
-  obtain_dep ⟨M,hM⟩ := model_m nat_sym con
+  haveₛ⟨M,hM⟩ := model_m nat_sym con
   have W : witnesses_d M := by
     intro q hq
-    obtain_dep ⟨r,hr⟩ := formula_bound q (Nat.lt_succ_self (fm_code nat_sym q))
+    haveₛ⟨r,hr⟩ := formula_bound q (Nat.lt_succ_self (fm_code nat_sym q))
     let n := pair_l (fm_code nat_sym q+1) (fm_code (const_m (fm_code nat_sym q+1)) r)
     let j := all_l (2*(n+1))
     let N := j.red M
@@ -135,7 +136,7 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
       apply hS.down_m (a n).code X (a n).mem
       exact e ▸ Oracle.query_m (a n).code (bit_code_m (const_m (2*n)) (fun _ => rfl) p k)
     · intro hX
-      obtain_dep ⟨n,hn⟩ := hE ⟨X,hX⟩
+      haveₛ⟨n,hn⟩ := hE ⟨X,hX⟩
       refine ⟨C (2*n+1),fun i => ?_⟩
       have t := (stage (n+1) _).mpr ((step n).2.2 i)
       have v := bit (n := n+1) (real_l (2*n)) i
@@ -145,7 +146,7 @@ theoremₛ scott_realize_m {S} (hS : Scott_d S) (hc : countable_d S) :
       · exact fun b => t (v.mpr b)
       · exact v.mp t
   have one : S (fun _ => true) := hS.down_m (E 0).val _ (E 0).property (Oracle.pure_m _ (Rec_d.const_m 1))
-  obtain_dep ⟨b,hb⟩ := (ssy (fun _ => true)).mpr one
+  haveₛ⟨b,hb⟩ := (ssy (fun _ => true)).mpr one
   have non : ¬ Numeral.Std_d b := by
     rintro ⟨n,rfl⟩
     have h := (StdBit.numeral_bit_m ha n n).mp ((hb n).mpr rfl)
@@ -166,7 +167,7 @@ theoremₛ scott_iff_m (S) : Scott_d S ∧ countable_d S ↔
   let c (i : Nat) (k : Nat) := decide (StdBit.bit_d (f i) k)
   refine ⟨fun i => ⟨c i,(e _).mp ⟨f i,fun j => by simp [c]⟩⟩,?_⟩
   rintro ⟨X,hX⟩
-  obtain_dep ⟨a,ha⟩ := (e X).mpr hX
+  haveₛ⟨a,ha⟩ := (e X).mpr hX
   obtain ⟨i,rfl⟩ := hf a
   refine ⟨i,Subtype.ext (funext fun j => Bool.eq_iff_iff.mpr ?_)⟩
   simpa [c] using ha j

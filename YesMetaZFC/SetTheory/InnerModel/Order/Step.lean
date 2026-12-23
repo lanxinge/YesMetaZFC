@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Relation
 import YesMetaZFC.SetTheory.InnerModel.Order.Image
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Step
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Append
 /-! # 保留旧序并追加新对象
@@ -46,7 +47,7 @@ theoremₛ rw_append_exists_l (hKP : M.Models KP) (V R Y S : M.Domain) :
     ∃ W T, M.IsUnionOfTwo W V Y ∧ Rw_rel_d (Rw_append_d V R S) W T := by
   obtainₛ W, hw := ⟪V ∪ Y⟫
   let ρ := envₛ[V, R, S]
-  obtain_dep ⟨T, ht⟩ := rw_rel_exists_l hKP rw_append_s ρ W
+  haveₛ⟨T, ht⟩ := rw_rel_exists_l hKP rw_append_s ρ W
   exact ⟨W, T, hw, fun p => (ht p).trans (exists_congr fun x => and_congr_right fun _ =>
     exists_congr fun y => and_congr_right fun _ => and_congr_right fun _ => rw_append_sat_l hKP.1 ρ x y)⟩
 
@@ -72,7 +73,7 @@ theoremₛ rw_append_wellorder_l (hKP) ..
     by_cases hxV : M.mem x V
     · refine Or.inl ⟨hxV, ?_⟩
       by_cases hzV : M.mem z V
-      · obtain_dep ⟨hyV, hyz⟩ := (rw_append_old_l hzV).mp g
+      · haveₛ⟨hyV, hyz⟩ := (rw_append_old_l hzV).mp g
         exact Or.inr (hr.linear.2.1.2 x hxV y hyV z hzV ((rw_append_old_l hyV).mp h).2 hyz)
       · exact Or.inl hzV
     · obtain ⟨hyV, hxy⟩ : ¬ M.mem y V ∧ Rd_entry_d x y S :=
@@ -91,15 +92,15 @@ theoremₛ rw_append_wellorder_l (hKP) ..
   · intro X hx hn
     obtainₛ A, ha := ⟪z ∈ X | z ∈ V⟫
     by_cases hA : ∃ a, M.mem a A
-    · obtain_dep ⟨a, haA, hm⟩ := hr.least A (fun a haA => ((ha a).mp haA).2) hA
-      obtain_dep ⟨haX, haV⟩ := (ha a).mp haA
+    · haveₛ⟨a, haA, hm⟩ := hr.least A (fun a haA => ((ha a).mp haA).2) hA
+      haveₛ⟨haX, haV⟩ := (ha a).mp haA
       refine ⟨a, haX, fun b hbX => ?_⟩
       by_cases hbV : M.mem b V
       · exact (hm b ((ha b).mpr ⟨hbX, hbV⟩)).elim (fun he => Or.inl (hKP.1.eq_of_same_members _ _ he))
           (fun he => Or.inr (Or.inl ⟨haV, Or.inr he⟩))
       · exact Or.inr (Or.inl ⟨haV, Or.inl hbV⟩)
     · have outside x hxX : ¬ M.mem x V := fun hxV => hA ⟨x, (ha x).mpr ⟨hxX, hxV⟩⟩
-      obtain_dep ⟨a, haX, hm⟩ := hs.least X (fun x hxX => fresh (hx x hxX) (outside x hxX)) hn
+      haveₛ⟨a, haX, hm⟩ := hs.least X (fun x hxX => fresh (hx x hxX) (outside x hxX)) hn
       exact ⟨a, haX, fun b hbX => (hm b hbX).elim (fun he => Or.inl (hKP.1.eq_of_same_members _ _ he))
         (fun he => Or.inr (Or.inr ⟨outside a haX, outside b hbX, he⟩))⟩
 
@@ -123,15 +124,15 @@ noncomputable defₛ Rw_add_d (k : Rd_sym) (U R P V S W T : M.Domain) : Prop := 
 
 theoremₛ rw_add_exists_l (hKP : M.Models KP) (k) {U R P V S : M.Domain} (hp : Rw_domain_d U P) :
     ∃ W T, Rw_add_d k U R P V S W T := by
-  obtain_dep ⟨Y, hy⟩ := rw_image_exists_l hKP k hp
-  obtain_dep ⟨Q, hq⟩ := rw_image_rel_exists_l hKP k U R P Y
-  obtain_dep ⟨W, T, hw, ht⟩ := rw_append_exists_l hKP V S Y Q
+  haveₛ⟨Y, hy⟩ := rw_image_exists_l hKP k hp
+  haveₛ⟨Q, hq⟩ := rw_image_rel_exists_l hKP k U R P Y
+  haveₛ⟨W, T, hw, ht⟩ := rw_append_exists_l hKP V S Y Q
   balance via []
 
 theoremₛ rw_add_unique_l (hE : Extensional M) {k U R P V S W T W' T'}
     (h : Rw_add_d (M := M) k U R P V S W T) (g : Rw_add_d k U R P V S W' T') : W = W' ∧ T = T' := by
-  obtain_dep ⟨Y, Q, hy, hq, hw, ht⟩ := h
-  obtain_dep ⟨Y', Q', hy', hq', hw', ht'⟩ := g
+  haveₛ⟨Y, Q, hy, hq, hw, ht⟩ := h
+  haveₛ⟨Y', Q', hy', hq', hw', ht'⟩ := g
   have he := hE.eq_of_same_members Y Y' (fun x => (hy x).trans (hy' x).symm); subst Y'
   have he := hq.unique_l hE hq'; subst Q'
   have he := hE.eq_of_same_members W W' (fun x => (hw x).trans (hw' x).symm); subst W'
@@ -139,19 +140,19 @@ theoremₛ rw_add_unique_l (hE : Extensional M) {k U R P V S W T W' T'}
 
 theoremₛ rw_add_mem_l .. (h) (x : M.Domain) :
     M.mem x W ↔ M.mem x V ∨ ∃ p, M.mem p P ∧ Rw_fun_d k U p x := by
-  obtain_dep ⟨Y, _, hy, _, hw, _⟩ := h
+  haveₛ⟨Y, _, hy, _, hw, _⟩ := h
   exact (hw x).trans (or_congr Iff.rfl (hy x))
 
 theoremₛ rw_add_bound_l (hKP) .. (h) :
     ∀ x y, Rd_entry_d x y T → M.mem x W ∧ M.mem y W := by
-  obtain_dep ⟨_, _, _, _, _, ht⟩ := h
+  haveₛ⟨_, _, _, _, _, ht⟩ := h
   balance [ht.entry_l]
 
 theoremₛ rw_add_correct_l (hKP) ..
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp)
     (hs : M.IsSetCodedWellOrder (kp_pair_l hKP) S V) (h) :
     M.IsSetCodedWellOrder (kp_pair_l hKP) T W ∧ Rw_end_d V S W T := by
-  obtain_dep ⟨Y, Q, hy, hq, hw, ht⟩ := h
+  haveₛ⟨Y, Q, hy, hq, hw, ht⟩ := h
   exact ⟨by balance [rw_append_wellorder_l, rw_image_wellorder_l] , rw_append_end_l hKP hw ht⟩
 
 noncomputable defₛ Rw_fold_d (L : List Rd_sym) (U R P V S W T) : Prop := match L with
@@ -163,8 +164,8 @@ theoremₛ rw_fold_exists_l (hKP L) {U R P} (hp V S) :
   induction L generalizing V S with
   | nil => exact ⟨V, S, rfl, rfl⟩
   | cons k L ih =>
-    obtain_dep ⟨A, Q, ha⟩ := rw_add_exists_l hKP k (R := R) (V := V) (S := S) hp
-    obtain_dep ⟨W, T, ht⟩ := ih A Q
+    haveₛ⟨A, Q, ha⟩ := rw_add_exists_l hKP k (R := R) (V := V) (S := S) hp
+    haveₛ⟨W, T, ht⟩ := ih A Q
     exact_pack ⟨W, T, A, Q, ha, ht⟩
 
 theoremₛ rw_fold_unique_l (hE) {L U R P V S W T W' T'}
@@ -172,8 +173,8 @@ theoremₛ rw_fold_unique_l (hE) {L U R P V S W T W' T'}
   induction L generalizing V S with
   | nil => exact ⟨h.1.trans g.1.symm, h.2.trans g.2.symm⟩
   | cons k L ih =>
-    obtain_dep ⟨A, Q, ha, h⟩ := h
-    obtain_dep ⟨A', Q', ha', g⟩ := g
+    haveₛ⟨A, Q, ha, h⟩ := h
+    haveₛ⟨A', Q', ha', g⟩ := g
     obtain ⟨rfl, rfl⟩ := rw_add_unique_l hE ha ha'
     exact ih h g
 
@@ -182,7 +183,7 @@ theoremₛ rw_fold_mem_l {L U R P V S W T} (h x) :
   induction L generalizing V S with
   | nil => rw [h.1]; simp only [List.not_mem_nil, false_and, exists_false, or_false]
   | cons k L ih =>
-    obtain_dep ⟨A, Q, ha, h⟩ := h
+    haveₛ⟨A, Q, ha, h⟩ := h
     rw [ih h, rw_add_mem_l ha x]
     constructor
     · rintro ((hx | hx) | ⟨j, hj, hx⟩)
@@ -202,9 +203,9 @@ theoremₛ rw_fold_correct_l (hKP) {L U R P V S W T}
   induction L generalizing V S with
   | nil => obtain ⟨rfl, rfl⟩ := h; exact ⟨hs, rw_end_refl_l hb⟩
   | cons k L ih =>
-    obtain_dep ⟨A, Q, ha, h⟩ := h
+    haveₛ⟨A, Q, ha, h⟩ := h
     haveₛ hA := rw_add_correct_l via []
-    obtain_dep ⟨hw, he⟩ := ih hA.1 (rw_add_bound_l hKP ha) h
+    haveₛ⟨hw, he⟩ := ih hA.1 (rw_add_bound_l hKP ha) h
     exact ⟨hw, rw_end_trans_l hA.2 he⟩
 
 noncomputable defₛ Rw_step_d (U R V S) : Prop := ∃ P, Rw_domain_d U P ∧ Rw_fold_d rd_menu_l U R P U R V S
@@ -214,21 +215,21 @@ theoremₛ rw_fold_bounded_l {L} {U R P V S W T}
   induction L generalizing V S with
   | nil => exact h.1.symm ▸ h.2.symm ▸ hb
   | cons k L ih =>
-    obtain_dep ⟨A, Q, ⟨Y, Z, _, _, _, hq⟩, hf⟩ := h
+    haveₛ⟨A, Q, ⟨Y, Z, _, _, _, hq⟩, hf⟩ := h
     exact ih hq.bounded_l hf
 theoremₛ rw_step_exists_l (hKP U R) : ∃ V S, Rw_step_d U R V S := by
-  obtain_dep ⟨P, hp⟩ := rd_triples_exists_l hKP U U U
-  obtain_dep ⟨V, S, hs⟩ := rw_fold_exists_l hKP rd_menu_l (R := R) hp U R
+  haveₛ⟨P, hp⟩ := rd_triples_exists_l hKP U U U
+  haveₛ⟨V, S, hs⟩ := rw_fold_exists_l hKP rd_menu_l (R := R) hp U R
   exact ⟨V, S, P, hp, hs⟩
 theoremₛ rw_step_unique_l (hE) {U R V S V' S'} (h : Rw_step_d (M := M) U R V S)
     (g : Rw_step_d U R V' S') : V = V' ∧ S = S' := by
-  obtain_dep ⟨P, hp, h⟩ := h
-  obtain_dep ⟨Q, hq, g⟩ := g
+  haveₛ⟨P, hp, h⟩ := h
+  haveₛ⟨Q, hq, g⟩ := g
   have he := hE.eq_of_same_members P Q (fun p => (hp p).trans (hq p).symm); subst Q
   balance [rw_fold_unique_l]
 
 theoremₛ rw_step_carrier_l (hKP) {U R V S} (h) : Rd_step_d U V := by
-  obtain_dep ⟨P, hp, h⟩ := h
+  haveₛ⟨P, hp, h⟩ := h
   intro x
   rw [rw_fold_mem_l h x]
   apply or_congr Iff.rfl
@@ -236,7 +237,7 @@ theoremₛ rw_step_carrier_l (hKP) {U R V S} (h) : Rd_step_d U V := by
   · balance via []
   · rintro ⟨k, a, b, c, ha, hb, hc, hx⟩
     obtainₛ q from (kp_pair_l hKP).total b c
-    obtain_dep ⟨p, hp'⟩ := (kp_pair_l hKP).total a q
+    haveₛ⟨p, hp'⟩ := (kp_pair_l hKP).total a q
     have ht : Rd_triple_d p a b c := ⟨q, hq, hp'⟩
     exact_pack ⟨k, rd_menu_mem_l k, p, (hp p).mpr ⟨a, ha, b, hb, c, hc, ht⟩, a, ha, b, hb, c, hc, ht, hx⟩
 
@@ -244,7 +245,7 @@ theoremₛ rw_step_correct_l (hKP) {U R V S}
     (hr)
     (hb : ∀ x y, Rd_entry_d x y R → M.mem x U ∧ M.mem y U) (h) :
     Rd_step_d U V ∧ M.IsSetCodedWellOrder (kp_pair_l hKP) S V ∧ Rw_end_d U R V S := by
-  obtain_dep ⟨P, hp, hf⟩ := h
+  haveₛ⟨P, hp, hf⟩ := h
   exact ⟨rw_step_carrier_l hKP ⟨P, hp, hf⟩, by balance [rw_fold_correct_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

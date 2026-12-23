@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 极限累积层中的实际幂集封闭
 
@@ -38,10 +39,10 @@ private theoremₛ v_history_l {δ V} (hV : V_d I δ V) :
     ∃ F, M.IsDomainOf I δ F ∧
       (∀ α W, M.PairMember I α W F → ∀ x, M.mem x W ↔
         ∃ β, M.mem β α ∧ ∃ Y, M.PairMember I β Y F ∧ M.MemberSubset x Y) ∧ V_step_d I F V := by
-  obtain_dep ⟨F, hf, root⟩ := hV
+  haveₛ⟨F, hf, root⟩ := hV
   refine ⟨F, hf.1.2.2, ?_, root⟩
   intro α W hα x
-  obtain_dep ⟨G, rest, step⟩ := hf.2 α ((hf.1.2.2 α).mpr ⟨W, hα⟩) W hα
+  haveₛ⟨G, rest, step⟩ := hf.2 α ((hf.1.2.2 α).mpr ⟨W, hα⟩) W hα
   exact (step x).trans ⟨fun ⟨β, Y, hβ, sub⟩ =>
     ⟨β, ((rest.2 β Y).mp hβ).1, Y, ((rest.2 β Y).mp hβ).2, sub⟩,
     fun ⟨β, hβ, Y, hy, sub⟩ => ⟨β, Y, (rest.2 β Y).mpr ⟨hβ, hy⟩, sub⟩⟩
@@ -51,14 +52,14 @@ theoremₛ KP.v_ordinal_subset_l (hKP : M.Models KP) {α V}
     (hV : V_d (InnerModel.kp_pair_l hKP) α V) : M.MemberSubset α V := by
   classical
   let J := InnerModel.kp_pair_l hKP
-  obtain_dep ⟨F, dom, step, root⟩ := v_history_l J hV
+  haveₛ⟨F, dom, step, root⟩ := v_history_l J hV
   have bound β W (hβW : M.PairMember J β W F) : M.mem W V :=
     (root W).mpr ⟨β, W, hβW, fun _ h => h⟩
   obtainₛ B, bad := ⟪β ∈ α | ∃ W ∈ V, InnerModel.rd_entry0_sat_l(β, W, F) ∧ ¬ (β ⊆ W)⟫ via₀ hKP
   have empty : ¬ ∃ β, M.mem β B := by
     intro nonempty
-    obtain_dep ⟨β, hβ, minimal⟩ := KP.mem_minimal_exists_d hKP nonempty
-    obtain_dep ⟨hβα, W, _, hβW, fail⟩ := (bad β).mp hβ
+    haveₛ⟨β, hβ, minimal⟩ := KP.mem_minimal_exists_d hKP nonempty
+    haveₛ⟨hβα, W, _, hβW, fail⟩ := (bad β).mp hβ
     apply fail
     intro γ hγβ
     have hγα := (v_ordinal_l J hV).transitive β hβα γ hγβ
@@ -78,8 +79,8 @@ theoremₛ KP.v_ordinal_subset_l (hKP : M.Models KP) {α V}
 /-- 已有层值对其成员的实际子集封闭，不需要任何模型公理。 -/
 theoremₛ v_subset_mem_l {δ V A B} (hV)
     (hA : M.mem A V) (sub : M.MemberSubset B A) : M.mem B V := by
-  obtain_dep ⟨F, _, root⟩ := hV
-  obtain_dep ⟨α, W, hα, aw⟩ := (root A).mp hA
+  haveₛ⟨F, _, root⟩ := hV
+  haveₛ⟨α, W, hα, aw⟩ := (root A).mp hA
   exact (root B).mpr ⟨α, W, hα, fun x hx => aw x (sub x hx)⟩
 
 /-- 秩层已包含其成员的全部实际子集；一次 KP 分离即可构造完整幂集。 -/
@@ -91,24 +92,24 @@ theoremₛ v_power_exists_l (hKP) {δ V x}
 /-- 给定幂集的全部成员落在下一历史层中，故幂集本身仍属于极限层。 -/
 theoremₛ v_power_mem_l {δ V x P} (hV)
     (hδ : M.IsLimitOrdinal δ) (hx) (hP : M.IsPowerSetOf P x) : M.mem P V := by
-  obtain_dep ⟨F, dom, step, root⟩ := v_history_l I hV
-  obtain_dep ⟨β, W, hβW, xw⟩ := (root x).mp hx
-  obtain_dep ⟨γ, hγ, hβγ⟩ := hδ.2.2 β ((dom β).mpr ⟨W, hβW⟩)
+  haveₛ⟨F, dom, step, root⟩ := v_history_l I hV
+  haveₛ⟨β, W, hβW, xw⟩ := (root x).mp hx
+  haveₛ⟨γ, hγ, hβγ⟩ := hδ.2.2 β ((dom β).mpr ⟨W, hβW⟩)
   obtain ⟨Q, hγQ⟩ := (dom γ).mp hγ
   exact (root P).mpr ⟨γ, Q, hγQ, fun s hs => (step γ Q hγQ s).mpr
     ⟨β, hβγ, W, hβW, fun y hy => xw y ((hP s).mp hs y hy)⟩⟩
 
 /-- 两个坐标界直接在同一历史中比较，不调用层级唯一性。 -/
 theoremₛ v_joint_bound_l {δ V x y} (hV hx) (hy : M.mem y V) : ∃ R, M.mem R V ∧ M.MemberSubset x R ∧ M.MemberSubset y R := by
-  obtain_dep ⟨F, dom, step, root⟩ := v_history_l I hV
-  obtain_dep ⟨α, P, hαP, xp⟩ := (root x).mp hx
-  obtain_dep ⟨β, Q, hβQ, yq⟩ := (root y).mp hy
+  haveₛ⟨F, dom, step, root⟩ := v_history_l I hV
+  haveₛ⟨α, P, hαP, xp⟩ := (root x).mp hx
+  haveₛ⟨β, Q, hβQ, yq⟩ := (root y).mp hy
   have member γ R (hr : M.PairMember I γ R F) : M.mem R V :=
     (root R).mpr ⟨γ, R, hr, fun _ h => h⟩
   have mono α β P Q (hp : M.PairMember I α P F) (hq : M.PairMember I β Q F)
       (ab : M.MemberSubset α β) : M.MemberSubset P Q := by
     intro z hz
-    obtain_dep ⟨γ, hγ, R, hr, sub⟩ := (step α P hp z).mp hz
+    haveₛ⟨γ, hγ, R, hr, sub⟩ := (step α P hp z).mp hz
     exact (step β Q hq z).mpr ⟨γ, ab γ hγ, R, hr, sub⟩
   rcases (v_ordinal_l I hV).wellOrder.linear.compare α ((dom α).mpr ⟨P, hαP⟩)
     β ((dom β).mpr ⟨Q, hβQ⟩) with eq | lt | gt
@@ -122,11 +123,11 @@ theoremₛ v_joint_bound_l {δ V x y} (hV hx) (hy : M.mem y V) : ∃ R, M.mem R 
 private theoremₛ v_relation_data_l {δ V Y} (hV hδ) (hY : M.mem Y V) :
     ∃ R, M.mem R V ∧ M.MemberSubset R V ∧ ∀ F,
       (∀ p, M.mem p F → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) → M.mem F R := by
-  obtain_dep ⟨G, dom, step, root⟩ := v_history_l I hV
-  obtain_dep ⟨β, P, hβP, yp⟩ := (root Y).mp hY
-  obtain_dep ⟨γ, hγ, hβγ⟩ := hδ.2.2 β ((dom β).mpr ⟨P, hβP⟩)
-  obtain_dep ⟨η, hη, hγη⟩ := hδ.2.2 γ hγ
-  obtain_dep ⟨ε, hε, hηε⟩ := hδ.2.2 η hη
+  haveₛ⟨G, dom, step, root⟩ := v_history_l I hV
+  haveₛ⟨β, P, hβP, yp⟩ := (root Y).mp hY
+  haveₛ⟨γ, hγ, hβγ⟩ := hδ.2.2 β ((dom β).mpr ⟨P, hβP⟩)
+  haveₛ⟨η, hη, hγη⟩ := hδ.2.2 γ hγ
+  haveₛ⟨ε, hε, hηε⟩ := hδ.2.2 η hη
   obtain ⟨Q, hγQ⟩ := (dom γ).mp hγ
   obtain ⟨T, hηT⟩ := (dom η).mp hη
   obtain ⟨R, hεR⟩ := (dom ε).mp hε
@@ -135,7 +136,7 @@ private theoremₛ v_relation_data_l {δ V Y} (hV hδ) (hY : M.mem Y V) :
     balance via [(step ε R hεR x).mp hx, root]
   · intro F bound
     refine (step ε R hεR F).mpr ⟨η, hηε, T, hηT, fun p hp => ?_⟩
-    obtain_dep ⟨a, ha, b, hb, s, t, hs, ht, pair⟩ := bound p hp
+    haveₛ⟨a, ha, b, hb, s, t, hs, ht, pair⟩ := bound p hp
     have hsQ := (step γ Q hγQ s).mpr ⟨β, hβγ, P, hβP, fun x hx => (hs x).mp hx ▸ yp a ha⟩
     have htQ := (step γ Q hγQ t).mpr ⟨β, hβγ, P, hβP,
       fun x hx => ((ht x).mp hx).elim (fun eq => eq ▸ yp a ha) (fun eq => eq ▸ yp b hb)⟩
@@ -153,15 +154,15 @@ theoremₛ v_relation_mem_l {δ V Y F} (hV hδ hY)
 
 theoremₛ v_relations_mem_l {δ V Y T} (hV hδ hY)
     (bound : ∀ f, M.mem f T → ∀ p, M.mem p f → ∃ a, M.mem a Y ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b) : M.mem T V := by
-  obtain_dep ⟨R, hr, _, cover⟩ := v_relation_data_l I hV hδ hY
+  haveₛ⟨R, hr, _, cover⟩ := v_relation_data_l I hV hδ hY
   exact v_subset_mem_l I hV hr (fun f hf => cover f (bound f hf))
 
 /-- 已有极限历史统一界定全部函数图；KP 分离构造实际函数空间。 -/
 theoremₛ v_fspace_exists_l (hKP) {δ V D A}
     (hV hδ) (hD : M.mem D V) (hA) :
     ∃ G, M.mem G V ∧ ∀ f, M.mem f G ↔ InnerModel.Fn0_d D A f := by
-  obtain_dep ⟨Y, hY, dy, ay⟩ := v_joint_bound_l I hV hD hA
-  obtain_dep ⟨R, hR, cover⟩ := v_relation_cover_l I hV hδ hY
+  haveₛ⟨Y, hY, dy, ay⟩ := v_joint_bound_l I hV hD hA
+  haveₛ⟨R, hR, cover⟩ := v_relation_cover_l I hV hδ hY
   obtainₛ G, spec := ⟪f ∈ R | InnerModel.Fn0_d(D, A, f)⟫ via₀ hKP
   refine ⟨G, v_subset_mem_l I hV hR (fun f hf => ((spec f).mp hf).1), fun f =>
     (spec f).trans (⟨And.right, fun hf => ⟨?_, hf⟩⟩)⟩
@@ -173,13 +174,13 @@ theoremₛ ZF.v_function_space_mem_l (hZF) {δ V D Y G} (hV hδ hY) (hD : M.Memb
   apply v_relations_mem_l I hV hδ hY
   intro f hf p hp
   have hf := (hG f).mp hf
-  obtain_dep ⟨a, b, hab⟩ := hf.1.1 p hp
+  haveₛ⟨a, b, hab⟩ := hf.1.1 p hp
   exact ⟨a, hD a (hf.input_mem_of_pairMember ⟨p, hab, hp⟩), b,
     hf.output_mem_of_pairMember ⟨p, hab, hp⟩, hab⟩
 
 theoremₛ ZF.v_product_mem_l (hZF) {δ V A B P} (hV hδ hA) (hB : M.mem B V)
     (hP : M.IsCartesianProduct (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) P A B) : M.mem P V := by
-  obtain_dep ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV hA hB
+  haveₛ⟨Y, hY, hAY, hBY⟩ := v_joint_bound_l I hV hA hB
   exact v_relation_mem_l I hV hδ hY fun p hp =>
     (hP p).mp hp |>.elim fun a ha => ha.2.elim fun b hb => ⟨a, hAY a ha.1, b, hBY b hb.1, hb.2⟩
 
@@ -188,9 +189,9 @@ theoremₛ ZF.v_domain_mem_l (hZF) {δ V D F} (hV)
     (hF : M.mem F V)
     (hD : M.IsDomainOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) D F) :
     M.mem D V := by
-  obtain_dep ⟨β, W, hβ, hW, sub⟩ := (v_unfold_l I hZF hV F).mp hF
+  haveₛ⟨β, W, hβ, hW, sub⟩ := (v_unfold_l I hZF hV F).mp hF
   refine (v_unfold_l I hZF hV D).mpr ⟨β, W, hβ, hW, fun x hx => ?_⟩
-  obtain_dep ⟨y, p, code, hp⟩ := (hD x).mp hx
+  haveₛ⟨y, p, code, hp⟩ := (hD x).mp hx
   exact (code.mem_l M (v_transitive_l I hW) (sub p hp)).1
 
 theoremₛ ZF.v_restriction_mem_l (hZF) {δ V D F H} (hV hF)
@@ -198,31 +199,31 @@ theoremₛ ZF.v_restriction_mem_l (hZF) {δ V D F H} (hV hF)
     M.mem H V := by
   apply v_subset_mem_l I hV hF
   intro p hp
-  obtain_dep ⟨x, y, code⟩ := hH.1 p hp
-  obtain_dep ⟨q, hq, hqF⟩ := ((hH.2 x y).mp ⟨p, code, hp⟩).2
+  haveₛ⟨x, y, code⟩ := hH.1 p hp
+  haveₛ⟨q, hq, hqF⟩ := ((hH.2 x y).mp ⟨p, code, hp⟩).2
   exact kpair_unique_l M hZF.1 hq code ▸ hqF
 
 theoremₛ ZF.v_fseq_mem_l (hZF) {δ V ω A J} (hV hδ) (hω : M.IsOmega ω) (hωV : M.mem ω V) (hA)
     (hJ : Fseq_space_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω A J) : M.mem J V := by
-  obtain_dep ⟨Y, hY, hωY, hAY⟩ := v_joint_bound_l I hV hωV hA
+  haveₛ⟨Y, hY, hωY, hAY⟩ := v_joint_bound_l I hV hωV hA
   apply v_relations_mem_l I hV hδ hY
   intro f hf p hp
-  obtain_dep ⟨n, hn, fn⟩ := (hJ f).mp hf
-  obtain_dep ⟨a, b, code⟩ := fn.1.1 p hp
+  haveₛ⟨n, hn, fn⟩ := (hJ f).mp hf
+  haveₛ⟨a, b, code⟩ := fn.1.1 p hp
   exact ⟨a, hωY a (hω.transitive (ZF.modelsKP hZF) n hn a (fn.input_mem_of_pairMember ⟨p, code, hp⟩)),
     b, hAY b (fn.output_mem_of_pairMember ⟨p, code, hp⟩), code⟩
 
 theoremₛ ZF.v_fibers_mem_l (hZF) {δ V R B T} (hV hδ) (hR : M.mem R V) (hT : InnerModel.Rd_fun_d .fibers R B R T) : M.mem T V := by
-  obtain_dep ⟨β, Y, hβ, hy, hRY⟩ := (v_unfold_l I hZF hV R).mp hR
+  haveₛ⟨β, Y, hβ, hy, hRY⟩ := (v_unfold_l I hZF hV R).mp hR
   have ht := v_transitive_l I hy
   obtainₛ P, hp := ⟪𝒫(Y)⟫
   apply v_subset_mem_l I hV (v_power_mem_l I hV hδ (v_mem_l I hZF hy hV hβ) hp)
   intro t h
-  obtain_dep ⟨b, _, fiber⟩ := (hT t).mp h
+  haveₛ⟨b, _, fiber⟩ := (hT t).mp h
   apply (hp t).mpr
   intro x hx
-  obtain_dep ⟨p, code, hpr⟩ := (fiber x).mp hx
-  obtain_dep ⟨s, hs, hxs⟩ := (kpair_union_l M code x).mpr (Or.inl rfl)
+  haveₛ⟨p, code, hpr⟩ := (fiber x).mp hx
+  haveₛ⟨s, hs, hxs⟩ := (kpair_union_l M code x).mpr (Or.inl rfl)
   balance [ht s, ht, hRY]
 
 end YesMetaZFC.SetTheory

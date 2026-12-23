@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.Parameters
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawReply
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.Setup
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # demanding 类型游戏的增长与继续规则
 
@@ -328,11 +329,11 @@ theoremₛ td_step_read_l {p} {i n r h v}
     (hn : M.mem n p.ω) (div : M.IsOrdinalDivision I i p.c n r) :
     Td_step_d hZF p i h v ↔
       (r = p.e ∧ Td_aux_d hZF p n h v) ∨ (r = p.a ∧ Td_answer_d hZF p n h v) ∨ (r = p.b ∧ M.mem v p.A) := by
-  obtain_dep ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I hi hc nonzero
-  obtain_dep ⟨en, er⟩ := unique n r div
+  haveₛ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I hi hc nonzero
+  haveₛ⟨en, er⟩ := unique n r div
   refine ⟨?_, fun h => ⟨n, r, hn, div, h⟩⟩
   rintro ⟨n', r', _, d', rule⟩
-  obtain_dep ⟨en', er'⟩ := unique n' r' d'
+  haveₛ⟨en', er'⟩ := unique n' r' d'
   exact (en'.trans en.symm) ▸ (er'.trans er.symm) ▸ rule
 
 set_predicate Td_check_fields_d / td_check_fields_m (p:12 X f) in M
@@ -358,7 +359,7 @@ theoremₛ td_check_sat_l .. (ρ p) (X f : Term d) :
 theoremₛ Td_check_d.end_l {p} {X i h t a}
     (check : Td_check_d hZF p X t) (fn : Fn0_d i X h) (endt : Fseq_end_d I p.ω t h a) :
     Td_step_d hZF p i h a := by
-  obtain_dep ⟨m, i', d⟩ := endt
+  haveₛ⟨m, i', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   subst i'
   rcases check with empty | ⟨k, j, h', a', _, succ, ft, rest, value, step⟩
@@ -375,7 +376,7 @@ theoremₛ td_check_end_l .. {X i j h t a}
     (hj : M.mem j p.ω) (succ : M.SuccessorOf j i) (fn : Fn0_d j X t)
     (fh : Fn0_d i X h) (endt) (step : Td_step_d hZF p i h a) :
     Td_check_d hZF p X t := by
-  obtain_dep ⟨m, i', d⟩ := endt
+  haveₛ⟨m, i', d⟩ := endt
   have eq := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   subst i'
   exact Or.inr ⟨i, j, h, a, hj, succ, fn, d.prefix_restriction, d.last_value, step⟩
@@ -386,14 +387,14 @@ noncomputable def Td_histories_d (p : Tg_params_d M.Domain) (X F L : M.Domain) :
 /-- 全体历史与逐步合法集合均存在于原模型中；原公式只使用十二个固定参数。 -/
 theoremₛ td_histories_l (p : Tg_params_d M.Domain) {X} (hω : M.IsOmega p.ω) :
     ∃ F L, Td_histories_d hZF p X F L := by
-  obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hω X
+  haveₛ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hω X
   let ρ := envₛ[X, p.Q, p.P, p.E, p.ν, p.S, p.A, p.δ, p.c, p.b, p.a, p.e, p.ω]
   let q : Tg_params_d (Term 14) := ⟨.bound 13, .bound 12, .bound 11, .bound 10, .bound 9, .bound 8,
     .bound 7, .bound 6, .bound 5, .bound 4, .bound 3, .bound 2⟩
   let φ : UnarySchema 13 := {
     code := closedₛ[by
       exact td_check_closed_l q _ _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl rfl] td_check_m q (.bound 1) .newest }
-  obtain_dep ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
+  haveₛ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨F, L, space, fun f => (sep f).trans (and_congr Iff.rfl ?_)⟩
   apply (UnarySchema.read_open _ _ ρ f).trans
   balance [td_check_sat_l]

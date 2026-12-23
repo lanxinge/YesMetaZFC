@@ -47,7 +47,7 @@ theoremₛ spred_s1_identity_l (k) {c X A R}
     (s : Spred_d (kp_pair_l k) c X A R) :
     ∃ f, Spred_s1map_d (kp_pair_l k) c R c R f s.1 s.1 ∧
       ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ x = y := by
-  obtain_dep ⟨f, fn, graph⟩ := fn0_identity_l k X
+  haveₛ⟨f, fn, graph⟩ := fn0_identity_l k X
   refine ⟨f, ⟨⟨fn0_function_l k fn, ?_⟩, ?_⟩, graph⟩
   · intro x y z xz yz
     exact ((graph x z).mp xz).2.trans ((graph y z).mp yz).2.symm

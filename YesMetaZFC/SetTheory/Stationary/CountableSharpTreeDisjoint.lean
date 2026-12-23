@@ -45,18 +45,18 @@ private theoremₛ tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D}
       fun h => ⟨h.1,fun i a => (h.2 i a).trans (read i a).symm⟩⟩
   constructor
   · rintro ⟨w,fw,bw⟩
-    obtain_dep ⟨p,fp,wp'⟩ := ZF.fseq_compose_l I z fd' fw
-    obtain_dep ⟨q,fq,wq'⟩ := ZF.fseq_compose_l I z fe' fw
+    haveₛ⟨p,fp,wp'⟩ := ZF.fseq_compose_l I z fd' fw
+    haveₛ⟨q,fq,wq'⟩ := ZF.fseq_compose_l I z fe' fw
     have wp := (recode dr fw).mp wp'
     have wq := (recode er fw).mp wq'
-    obtain_dep ⟨x,fx,px⟩ := ZF.fseq_compose_l I z left.1 fp
-    obtain_dep ⟨y,fy,qy⟩ := ZF.fseq_compose_l I z right.1 fq
+    haveₛ⟨x,fx,px⟩ := ZF.fseq_compose_l I z left.1 fp
+    haveₛ⟨y,fy,qy⟩ := ZF.fseq_compose_l I z right.1 fq
     have eq : y = x := by
       apply Classical.byContradiction
       intro ne
-      obtain_dep ⟨i,a,b,hi,ia,ib,ab⟩ := ds_differ_l I z.1 fy fx ne
+      haveₛ⟨i,a,b,hi,ia,ib,ab⟩ := ds_differ_l I z.1 fy fx ne
       chaseₛ [fw] at i as ⟨u,hu,iu⟩
-      obtain_dep ⟨_,p',q',c,up,uq,pc,qc⟩ := (sync u).mp hu
+      haveₛ⟨_,p',q',c,up,uq,pc,qc⟩ := (sync u).mp hu
       have cy := (qy.2 i c).mpr ⟨q',(wq.2 i q').mpr ⟨u,iu,uq⟩,qc⟩
       have cx := (px.2 i c).mpr ⟨p',(wp.2 i p').mpr ⟨u,iu,up⟩,pc⟩
       exact ab ((fy.1.2 i a c ia cy).trans (fx.1.2 i b c ib cx).symm)
@@ -69,11 +69,11 @@ private theoremₛ tp_sync_branch_l {ω A Y Z C B d e l r d' e' F K L T S U V D}
     have fx := px.1
     have px := (left.projection_l I z fp).mpr px
     have qx := (right.projection_l I z fq).mpr qx
-    obtain_dep ⟨w,fw,wp,wq⟩ := cl_pair_word_l z prod fd fe read
+    haveₛ⟨w,fw,wp,wq⟩ := cl_pair_word_l z prod fd fe read
       (fn0_of_function_l (ZF.modelsKP z) fp) (fn0_of_function_l (ZF.modelsKP z) fq)
     have fwB : M.IsSetFunctionFromTo I w ω B := ⟨fw.1,fw.2.1,fun i hi => by
       chaseₛ [fw] at i as ⟨u,hu,iu⟩
-      obtain_dep ⟨p',_,q',_,pair⟩ := (prod u).mp hu
+      haveₛ⟨p',_,q',_,pair⟩ := (prod u).mp hu
       have ⟨up,uq⟩ := read u p' q' hu pair
       chaseₛ [left.1] at p' as ⟨a,_,pa⟩
       chaseₛ [right.1] at q' as ⟨b,_,qb⟩
@@ -96,25 +96,25 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
     ∀ x, Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (j ω) (j A) (j Y) (j K) (j T) x →
       ¬ Tp_projection_d (kp_pair_l (ZF.modelsKP ZN)) (j ω) (j A) (j Z) (j L) (j S) x := by
   obtainₛ C, prod := ⟪Y × Z⟫ using I
-  obtain_dep ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l z prod
-  obtain_dep ⟨l,left⟩ := tp_left_l I z pair
-  obtain_dep ⟨r,right⟩ := tp_left_l I z pair'
-  obtain_dep ⟨B,sync⟩ := tp_sync_l z C d e l r
+  haveₛ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l z prod
+  haveₛ⟨l,left⟩ := tp_left_l I z pair
+  haveₛ⟨r,right⟩ := tp_left_l I z pair'
+  haveₛ⟨B,sync⟩ := tp_sync_l z C d e l r
   have sub : M.MemberSubset B C := fun a ha => ((sync a).mp ha).1
   obtainₛ d', dr := ⟪d ↾ B⟫ using I
   obtainₛ e', er := ⟪e ↾ B⟫ using I
   have fd' := dr.isSetFunctionFromTo fd sub
   have fe' := er.isSetFunctionFromTo fe sub
-  obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I z hw B
-  obtain_dep ⟨U,pu⟩ := tr_pull_exists_l I z d' F T
-  obtain_dep ⟨V,pv⟩ := tr_pull_exists_l I z e' F S
-  obtain_dep ⟨D,inter⟩ := tree_inter_exists_l z U V
+  haveₛ⟨F,space⟩ := ZF.fseq_space_exists_l I z hw B
+  haveₛ⟨U,pu⟩ := tr_pull_exists_l I z d' F T
+  haveₛ⟨V,pv⟩ := tr_pull_exists_l I z e' F S
+  haveₛ⟨D,inter⟩ := tree_inter_exists_l z U V
   have dt := tree_inter_l (fillₛ pu.tree_l via []) (fillₛ pv.tree_l via []) inter
   have no w (fw : M.IsSetFunctionFromTo I w ω B) : ¬ Branch_d F D w := by
     intro bw
-    obtain_dep ⟨x,hx,hx'⟩ := (fillₛ tp_sync_branch_l via []).mp ⟨w,fw,bw⟩
+    haveₛ⟨x,hx,hx'⟩ := (fillₛ tp_sync_branch_l via []).mp ⟨w,fw,bw⟩
     balance [disjoint]
-  obtain_dep ⟨α,H,rank⟩ := fillₛ tree_rank_l via []
+  haveₛ⟨α,H,rank⟩ := tree_rank_l via []
   let J := kp_pair_l (ZF.modelsKP ZN)
   have mem {a b : M.Domain} := image_member_l j ji jf (a := a) (b := b)
   have ent := image_entry_iff_l j ji jf (KP.exists_pair (ZF.modelsKP z)) ZN.1
@@ -124,7 +124,7 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
   have read' w p q (hw : N.mem w (j C)) (h : KPair_d N w p q) :
       Rd_entry_d w p (j d) ∧ Rd_entry_d w q (j e) := by
     obtain ⟨w₀,hw₀,rfl⟩ := (jf C w).mp hw
-    obtain_dep ⟨p₀,_,q₀,_,hpq⟩ := (prod w₀).mp hw₀
+    haveₛ⟨p₀,_,q₀,_,hpq⟩ := (prod w₀).mp hw₀
     obtain ⟨rfl,rfl⟩ := kpair_injective_l N (image_kpair_l j jf hpq) h
     exact ⟨(ent _ _ _).mp (read w₀ p₀ q₀ hw₀ hpq).1,(ent _ _ _).mp (read w₀ p₀ q₀ hw₀ hpq).2⟩
   have sync' : tp_sync_d (j C) (j d) (j e) (j l) (j r) (j B) := by
@@ -132,7 +132,7 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
     constructor
     · intro hw
       obtain ⟨w₀,hw₀,rfl⟩ := (jf B w).mp hw
-      obtain_dep ⟨hc,p,q,a,hp,hq,ha,hb⟩ := (sync w₀).mp hw₀
+      haveₛ⟨hc,p,q,a,hp,hq,ha,hb⟩ := (sync w₀).mp hw₀
       exact_pack ⟨mem.mpr hc,j p,j q,j a,(ent _ _ _).mp hp,(ent _ _ _).mp hq,(ent _ _ _).mp ha,(ent _ _ _).mp hb⟩
     · rintro ⟨hw,p,q,a,hp,hq,ha,hb⟩
       obtain ⟨w₀,hw₀,rfl⟩ := (jf C w).mp hw
@@ -156,7 +156,7 @@ theoremₛ tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
     (image_restriction_l z ZN j ji jf fd.1.1 dr) (image_restriction_l z ZN j ji jf fe.1.1 er)
     (image_tree_pullback_l z ZN j ji jf fd' space pu) (image_tree_pullback_l z ZN j ji jf fe' space pv) inter'
   intro x hx hx'
-  obtain_dep ⟨w,fw,bw⟩ := criterion.mpr ⟨x,hx,hx'⟩
+  haveₛ⟨w,fw,bw⟩ := criterion.mpr ⟨x,hx,hx'⟩
   exact (fillₛ image_tree_rank_l via []).no_branch_l ZN hw' space' (image_tree_l j ji jf dt) fw bw
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureCopyQuotient
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTraceDelta
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度规范后继的复制嵌入
 
@@ -36,12 +37,12 @@ theoremₛ Dj_succ_copy_d.unique_l (Z : M.Models ZF) {d Y B Y' D X U X' j q q' :
   let k := ZF.modelsKP Z
   have rep {d X U Y p F q H : M.Domain} (a : Dj_succ_rep_d d X U Y p F) (b : Dj_succ_rep_d d X U Y q H) :
       p = q ∧ F = H := by
-    obtain_dep ⟨_,_,_,_,_,a,ia⟩ := a
-    obtain_dep ⟨_,_,_,_,_,b,ib⟩ := b
+    haveₛ⟨_,_,_,_,_,a,ia⟩ := a
+    haveₛ⟨_,_,_,_,_,b,ib⟩ := b
     obtain ⟨_,_,_,rfl,rfl,rfl⟩ := a.unique_l k b
     exact ⟨rfl,ia.graph_unique_l Z ib⟩
-  obtain_dep ⟨p₀,F₀,p,F,s₀,s,rs,es⟩ := s
-  obtain_dep ⟨q₀,H₀,q₁,H,t₀,t,rt,et⟩ := t
+  haveₛ⟨p₀,F₀,p,F,s₀,s,rs,es⟩ := s
+  haveₛ⟨q₀,H₀,q₁,H,t₀,t,rt,et⟩ := t
   obtain ⟨rfl,rfl⟩ := rep s₀ t₀
   obtain ⟨rfl,rfl⟩ := rep s t
   exact (show M.IsSetRelation (kp_pair_l k) q from rs).eq_of_pairMember_iff Z.1 rt
@@ -58,20 +59,20 @@ theoremₛ dj_collapse_copy_l (Z) {C₀ R₀ Y F₀ C R X F p}
   obtainₛ E, inv, readE := ⟪invₛ(F₀)⟫ via (iso₀.bijection_l k)
   have fnE := fn0_of_function_l k inv.1.1
   have fnp := fn0_of_function_l k copy.1
-  obtain_dep ⟨J,cJ⟩ := cp0_exists_l k fnE fnp
-  obtain_dep ⟨q,cq⟩ := cp0_exists_l k cJ.1 iso.function
+  haveₛ⟨J,cJ⟩ := cp0_exists_l k fnE fnp
+  haveₛ⟨q,cq⟩ := cp0_exists_l k cJ.1 iso.function
   have route x y : Rd_entry_d x y q ↔
       ∃ u v, Rd_entry_d u x F₀ ∧ Rd_entry_d u v p ∧ Rd_entry_d v y F := by
     refine (cq.entry_l cJ.1 iso.function).trans ⟨?_,?_⟩
     · rintro ⟨v,xv,vy⟩
-      obtain_dep ⟨u,xu,uv⟩ := (cJ.entry_l fnE fnp).mp xv
+      haveₛ⟨u,xu,uv⟩ := (cJ.entry_l fnE fnp).mp xv
       balance via []
     · rintro ⟨u,v,ux,uv,vy⟩
       balance [cJ.entry_l]
   refine ⟨q,⟨fn0_function_l k cq.1,?_⟩,route⟩
   intro x y z xz yz
-  obtain_dep ⟨u,v,ux,uv,vz⟩ := (route x z).mp xz
-  obtain_dep ⟨s,t,sy,st,tz⟩ := (route y z).mp yz
+  haveₛ⟨u,v,ux,uv,vz⟩ := (route x z).mp xz
+  haveₛ⟨s,t,sy,st,tz⟩ := (route y z).mp yz
   have eu := copy.2 u s t ((iso.bijection_l k).1.2 v t z vz tz ▸ uv) st
   chaseₛ
 
@@ -92,16 +93,16 @@ theoremₛ Dj_succ_d.copy_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a,oa,hY⟩ := h₀.level
-  obtain_dep ⟨b,ob,hX⟩ := h.level
+  haveₛ⟨a,oa,hY⟩ := h₀.level
+  haveₛ⟨b,ob,hX⟩ := h.level
   have ty := ja_value_trans_l K hY
   have tx := ja_value_trans_l K hX
-  obtain_dep ⟨r₀,G₀,c₀,p₀,C₀,T₀,F₀,raw₀,iso₀,pred₀,fn₀,crit₀,const₀⟩ := next₀
-  obtain_dep ⟨r,G,c₁,p,C,T,F,raw,iso,pred,fn,crit,const⟩ := next
+  haveₛ⟨r₀,G₀,c₀,p₀,C₀,T₀,F₀,raw₀,iso₀,pred₀,fn₀,crit₀,const₀⟩ := next₀
+  haveₛ⟨r,G,c₁,p,C,T,F,raw,iso,pred,fn,crit,const⟩ := next
   have m₀ := (rp_model0_iff_l k).mp raw₀.2.2.2
   have m := (rp_model0_iff_l k).mp raw.2.2.2
-  obtain_dep ⟨hQ,injQ,qrep,_⟩ := fillₛ raw₀.copy_l via [h₀.ultra, h.ultra]
-  obtain_dep ⟨q,inj,route⟩ := fillₛ dj_collapse_copy_l via []
+  haveₛ⟨hQ,injQ,qrep,_⟩ := raw₀.copy_l via [h₀.ultra, h.ultra]
+  haveₛ⟨q,inj,route⟩ := dj_collapse_copy_l via []
   have code : Dj_succ_copy_d d Y B Y' D X U X' j q := by
     refine ⟨p₀,F₀,p,F,⟨r₀,c₀,G₀,C₀,T₀,raw₀,iso₀⟩,⟨r,c₁,G,C,T,raw,iso⟩,inj.1.1.1,fun x y => ?_⟩
     refine (route x y).trans ⟨?_,?_⟩
@@ -111,7 +112,7 @@ theoremₛ Dj_succ_d.copy_l (Z)
       balance via []
   have copies {f f' x y} (rep : Dj_real_rep_d p₀ F₀ f x) (ff : Rd_entry_d f f' j) (xy : Rd_entry_d x y q) :
       Dj_real_rep_d p F f' y := by
-    obtain_dep ⟨s,fs,hsx⟩ := rep
+    haveₛ⟨s,fs,hsx⟩ := rep
     chaseₛ [m₀.map.projection] as fG : M.mem f G₀
     chaseₛ [m.map.projection, (raw₀.copy_rep_l Z raw hY tx sy.2 sx.2 g dd fG ff)] at f' as ⟨v,_,fv⟩
     chaseₛ [iso.function] at v as ⟨z,_,vz⟩
@@ -121,7 +122,7 @@ theoremₛ Dj_succ_d.copy_l (Z)
   -- 常值代表搬运后仍为对应参数的常值代表。
   have square : Dj_copy_square_d j i₀ i q := by
     intro x y z w xy xz yw
-    obtain_dep ⟨s,⟨f,fs,point⟩,sz⟩ := ((const₀ x z).mp xz).2
+    haveₛ⟨s,⟨f,fs,point⟩,sz⟩ := ((const₀ x z).mp xz).2
     chaseₛ [m₀.map.projection] as fG : M.mem f G₀
     chaseₛ [g.inject, ((raw₀.2.2.1 f).mp fG).1] at f as ⟨f',_,ff⟩
     chaseₛ [m.map.projection, (raw₀.copy_rep_l Z raw hY tx sy.2 sx.2 g dd fG ff)] at f' as ⟨v,_,fv⟩
@@ -150,7 +151,7 @@ theoremₛ Dj_succ_d.copy_l (Z)
   refine ⟨q,⟨inj,?_⟩,by balance [square] ,square,code⟩
   intro n φ cφ dφ ρ η rep
   -- 两边的常值界及其谓词迹也是同一复制图上的参数。
-  obtain_dep ⟨L,l,lY,tl,_,_,tl',ll,inside⟩ := dj_real_cofinal_l Z oa hY h₀.index h₀.ultra raw₀.2.2.1
+  haveₛ⟨L,l,lY,tl,_,_,tl',ll,inside⟩ := dj_real_cofinal_l Z oa hY h₀.index h₀.ultra raw₀.2.2.1
     m₀ raw₀.2.1 iso₀ (fun j => (ρ.bound j).val) (fun j => (ρ.bound j).property)
   chaseₛ [g.inject] at L as ⟨L',l'X,lL⟩
   chaseₛ [(fn0_function_l k fn)] at L' as ⟨l',_,lL'⟩
@@ -178,7 +179,7 @@ theoremₛ Dj_succ_d.copy_l (Z)
   chaseₛ [(fn0_function_l k fn₀)] at J as ⟨v,_,jv⟩
   chaseₛ [(fn0_function_l k fn)] at J' as ⟨v',_,jv'⟩
   have qv := square J J' v v' jJ jv jv'
-  obtain_dep ⟨ψ,dψ,cψ,read⟩ := pr_trace_delta_l I dφ cφ (m := n+1) Fin.succ .newest rfl
+  haveₛ⟨ψ,dψ,cψ,read⟩ := pr_trace_delta_l I dφ cφ (m := n+1) Fin.succ .newest rfl
   let ρ' : Env M (n+1) := ⟨Fin.cases v (fun u => (ρ.bound u).val),fun _ => v⟩
   let η' : Env M (n+1) := ⟨Fin.cases v' (fun u => (η.bound u).val),fun _ => v'⟩
   have left := read k sy' iso₀.transitive tl' ρ ρ' (fun u => ⟨rfl,inside u⟩)
@@ -202,26 +203,26 @@ theoremₛ Dj_stage_d.copy_successor_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a,oa,hY⟩ := h₀.level
-  obtain_dep ⟨_,_,hX⟩ := h.level
+  haveₛ⟨a,oa,hY⟩ := h₀.level
+  haveₛ⟨_,_,hX⟩ := h.level
   have tx := ja_value_trans_l K hX
-  obtain_dep ⟨r₀,G₀,c₀,p₀,C₀,T₀,raw₀⟩ := dj_ultrapower_l Z oa hY h₀.index h₀.ultra.base
+  haveₛ⟨r₀,G₀,c₀,p₀,C₀,T₀,raw₀⟩ := dj_ultrapower_l Z oa hY h₀.index h₀.ultra.base
   have wf : Wf_rel_d C₀ T₀ := by
-    obtain_dep ⟨_,_,_,_,_,_,_,raw,iso,_,_,_,_⟩ := next
-    obtain_dep ⟨q,inj,_,mem⟩ := fillₛ raw₀.copy_l via [h₀.ultra, h.ultra]
+    haveₛ⟨_,_,_,_,_,_,_,raw,iso,_,_,_,_⟩ := next
+    haveₛ⟨q,inj,_,mem⟩ := raw₀.copy_l via [h₀.ultra, h.ultra]
     exact wf_of_map_l Z (iso.well_founded_l k) (fn0_of_function_l k inj.1)
       (fun x y u v xy xu yv => (mem x y u v xu yv).mp xy)
-  obtain_dep ⟨δ,Y',B',i₀,next₀,stage₀,_⟩ := dj_succ_of_wf_l Z h₀ raw₀ wf
+  haveₛ⟨δ,Y',B',i₀,next₀,stage₀,_⟩ := dj_succ_of_wf_l Z h₀ raw₀ wf
   have sub₀ : M.MemberSubset B' Y' := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,mark,_,_,_⟩ := next₀
+    haveₛ⟨_,_,_,_,_,_,_,_,_,mark,_,_,_⟩ := next₀
     exact fun y hy => ((mark y).mp hy).1
   have sub : M.MemberSubset U' X' := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,mark,_,_,_⟩ := next
+    haveₛ⟨_,_,_,_,_,_,_,_,_,mark,_,_,_⟩ := next
     exact fun y hy => ((mark y).mp hy).1
   have stage := (dj_succ_stage_l Z h next).1
-  obtain_dep ⟨e',V',sy'⟩ := spred_exists_l I Z ⟨δ,stage₀.index⟩ sub₀
-  obtain_dep ⟨c',R',sx'⟩ := spred_exists_l I Z ⟨Δ,stage.index⟩ sub
-  obtain_dep ⟨q,arrow,crit,square,code⟩ := fillₛ next₀.copy_l via []
+  haveₛ⟨e',V',sy'⟩ := spred_exists_l I Z ⟨δ,stage₀.index⟩ sub₀
+  haveₛ⟨c',R',sx'⟩ := spred_exists_l I Z ⟨Δ,stage.index⟩ sub
+  haveₛ⟨q,arrow,crit,square,code⟩ := next₀.copy_l via []
   exact ⟨δ,Y',B',i₀,e',V',c',R',q,next₀,stage₀,⟨⟨fun x hx => ⟨sub₀ x hx,hx⟩,fun _ _ hx => hx⟩,sy'⟩,
     ⟨⟨fun x hx => ⟨sub x hx,hx⟩,fun _ _ hx => hx⟩,sx'⟩,arrow,crit,square,code⟩
 

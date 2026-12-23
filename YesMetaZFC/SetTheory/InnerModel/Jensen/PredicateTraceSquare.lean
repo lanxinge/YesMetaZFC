@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinalImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 交换方块中的谓词截面
 
@@ -29,15 +30,15 @@ theoremₛ Ra_delta_map_d.trace_square_l (lx : Ra_level_d L X) (cl : Ra_closed_d
     transferₛ from tr via bottom.delta using [xu] reading Formula.satisfies_isTransitive_iff
   · intro x y u v xu yv cut
     have xx := bottom.inject.1.input_mem_of_pairMember xu
-    obtain_dep ⟨D,E,de,_,te,all⟩ := left.cover_l Z lx co [x] (by simpa using xx) ⟨x,xx⟩
+    haveₛ⟨D,E,de,_,te,all⟩ := left.cover_l Z lx co [x] (by simpa using xx) ⟨x,xx⟩
     have dx := left.inject.1.input_mem_of_pairMember de
-    obtain_dep ⟨R,cap⟩ := ra_cut_exists_l k A D
+    haveₛ⟨R,cap⟩ := ra_cut_exists_l k A D
     have rx := cl.2 D dx R cap
-    obtain_dep ⟨D',_,dd⟩ := top.inject.1.2.2 D dx
-    obtain_dep ⟨R',_,rr⟩ := top.inject.1.2.2 R rx
-    obtain_dep ⟨S,_,rs⟩ := left.inject.1.2.2 R rx
-    obtain_dep ⟨E',_,de'⟩ := right.inject.1.2.2 D' (top.inject.1.output_mem_of_pairMember dd)
-    obtain_dep ⟨S',_,rs'⟩ := right.inject.1.2.2 R' (top.inject.1.output_mem_of_pairMember rr)
+    haveₛ⟨D',_,dd⟩ := top.inject.1.2.2 D dx
+    haveₛ⟨R',_,rr⟩ := top.inject.1.2.2 R rx
+    haveₛ⟨S,_,rs⟩ := left.inject.1.2.2 R rx
+    haveₛ⟨E',_,de'⟩ := right.inject.1.2.2 D' (top.inject.1.output_mem_of_pairMember dd)
+    haveₛ⟨S',_,rs'⟩ := right.inject.1.2.2 R' (top.inject.1.output_mem_of_pairMember rr)
     haveₛ ee := sq .. dd de de'
     haveₛ ss := sq .. rr rs rs'
     have old := left.cut de rs cap

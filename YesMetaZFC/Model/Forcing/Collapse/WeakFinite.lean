@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # KP 加幂集中的有限初段坍缩 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -23,7 +24,7 @@ theoremₛ wfc_order_l {ω X}
     (power : ∀ A, ∃ P, M.IsPowerSetOf P A) (hw : M.IsOmega ω) :
     ∃ B R, Fseq_space_d I ω X B ∧ Cond_order_d M B R B ∧
       ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p := by
-  obtain_dep ⟨B, space⟩ := KP.fseq_space_exists_l kp power hw X
+  haveₛ⟨B, space⟩ := KP.fseq_space_exists_l kp power hw X
   let ψ : Delta0BinarySchema 0 := {
     code := closedₛ wfc_sub_m (.bound 1) .newest
     delta0 := deltaₛ .atom .. }
@@ -63,7 +64,7 @@ theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
       Rd_entry_d i y p ∨ (¬ M.mem i n ∧ y = x) := by
     have sat : φ.toBinarySchema.denote ρ i y ↔ Wfc_fill_d n p x i y := readₛ wfc_fill_sat_l kp.1 ..
     simpa only [Wfc_fill_d] using (S1_binary.of_delta0_sat_l φ ρ i y).trans sat
-  obtain_dep ⟨q, g, edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ m X
+  haveₛ⟨q, g, edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ m X
     (fun i _ => by
       classical
       by_cases hi : M.mem i n
@@ -77,8 +78,8 @@ theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
       · balance [ey.trans])
     (fun i _ y h => ((read i y).mp h).elim (fun h => (fn.bound_l h).2) (fun h => h.2.symm ▸ xX))
   refine ⟨q, g, fun a ha => ?_, fun i hm hn => (edge i x).mpr ⟨hm, (read i x).mpr (.inr ⟨hn, rfl⟩)⟩⟩
-  obtain_dep ⟨i, hi, y, _, pair⟩ := fn.1 a ha
-  obtain_dep ⟨b, hb, bq⟩ := (edge i y).mpr ⟨nm i hi, (read i y).mpr (.inl ⟨a, pair, ha⟩)⟩
+  haveₛ⟨i, hi, y, _, pair⟩ := fn.1 a ha
+  haveₛ⟨b, hb, bq⟩ := (edge i y).mpr ⟨nm i hi, (read i y).mpr (.inl ⟨a, pair, ha⟩)⟩
   exact (kpair_unique_l M kp.1 hb pair) ▸ bq
 
 section
@@ -96,24 +97,24 @@ include hw space order
 private theoremₛ wfc_extend_input_l (inh : ∃ x, M.mem x X) {i p}
     (hi : M.mem i ω) (hp) : ∃ q, Below_d M B R B q p ∧ ∃ x, Rd_entry_d i x q := by
   classical
-  obtain_dep ⟨n,hn,fn⟩ := (space p).mp hp
+  haveₛ⟨n,hn,fn⟩ := (space p).mp hp
   by_cases h : M.mem i n
   · exact ⟨p,wfc_below_l kp order hp hp (fun _ h => h),(fn.2.2 i h).imp fun _ h => h.2⟩
-  · obtain_dep ⟨x,xX⟩ := inh
-    obtain_dep ⟨j,s,hj⟩ := hw.1.2 i hi
+  · haveₛ⟨x,xX⟩ := inh
+    haveₛ⟨j,s,hj⟩ := hw.1.2 i hi
     have nj : M.MemberSubset n j := by
       rcases (hw.isOrdinal kp).wellOrder.linear.compare n hn i hi with eq | lt | gt
       · exact fun a ha => (s a).mpr (.inl ((eq a).mp ha))
       · exact fun a ha => (s a).mpr (.inl ((hw.members_areOrdinals kp i hi).transitive n lt a ha))
       · exact (h gt).elim
-    obtain_dep ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn) nj xX
+    haveₛ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn) nj xX
     exact ⟨q,(fillₛ wfc_below_l via [(space q).mpr ⟨j,hj,fn0_function_l kp f⟩]),x,fill i s.predecessor_mem h⟩
 
 private theoremₛ wfc_extend_output_l {x p} (hx : M.mem x X) (hp) :
     ∃ q, Below_d M B R B q p ∧ ∃ i, Rd_entry_d i x q := by
-  obtain_dep ⟨n,hn,fn⟩ := (space p).mp hp
-  obtain_dep ⟨j,s,hj⟩ := hw.1.2 n hn
-  obtain_dep ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn)
+  haveₛ⟨n,hn,fn⟩ := (space p).mp hp
+  haveₛ⟨j,s,hj⟩ := hw.1.2 n hn
+  haveₛ⟨q,f,pq,fill⟩ := wfc_fill_l kp (fn0_of_function_l kp fn)
     (fun i hi => (s i).mpr (.inl hi)) hx
   exact ⟨q,(fillₛ wfc_below_l via [(space q).mpr ⟨j,hj,fn0_function_l kp f⟩]),
     n,fill n s.predecessor_mem (KP.mem_irrefl_d kp n)⟩
@@ -125,7 +126,7 @@ theoremₛ wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) 
   obtainₛ p from g.inhabited
   have pick {P : M.Domain → Prop} (D : M.Domain) (hD : ∀ q, M.mem q D ↔ M.mem q B ∧ P q)
       (dense : ∀ q, Below_d M B R B q p → ∃ r, Below_d M B R B r q ∧ P r) : ∃ q, G q ∧ P q := by
-    obtain_dep ⟨q, hq, hqD⟩ := g.meets p hp D fun q hq =>
+    haveₛ⟨q, hq, hqD⟩ := g.meets p hp D fun q hq =>
       (dense q hq).elim fun r ⟨hr, hrP⟩ => ⟨r, hr, (hD r).mpr ⟨hr.1, hrP⟩⟩
     exact ⟨q, hq, ((hD q).mp hqD).2⟩
   refine ⟨fun i hi => ?_, fun x hx => ?_⟩
@@ -165,18 +166,18 @@ theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext) (wf : Wel
           fun a ha => (zero a ha).elim⟩
         exact ⟨n,p,fun a x ax => (zero a (p.bound_l ax).1).elim⟩
       · have sub k (hk : M.mem k i) := (s k).mpr (.inl hk)
-        obtain_dep ⟨q,qq,read⟩ := ih i s.predecessor_mem iw f (fun k hk => values k (sub k hk))
-        obtain_dep ⟨y,yX,iy⟩ := values i s.predecessor_mem
+        haveₛ⟨q,qq,read⟩ := ih i s.predecessor_mem iw f (fun k hk => values k (sub k hk))
+        haveₛ⟨y,yX,iy⟩ := values i s.predecessor_mem
         obtain ⟨x,xX,rfl⟩ := (full X y).mp yX
-        obtain_dep ⟨r,fr,qr,fill⟩ := wfc_fill_l kp qq sub xX
+        haveₛ⟨r,fr,qr,fill⟩ := wfc_fill_l kp qq sub xX
         refine ⟨r,fr,fun j z jz => ?_⟩
         rcases (s j).mp (fr.bound_l jz).1 with ji | same
-        · obtain_dep ⟨v,_,u,c,hu⟩ := qq.2.1 j ji
+        · haveₛ⟨v,_,u,c,hu⟩ := qq.2.1 j ji
           exact (fn0_function_l kp fr).1.2 j v z ⟨u,c,qr u hu⟩ jz ▸ read j v ⟨u,c,hu⟩
         · have eq := kp.1.eq_of_same_members j i same
           subst j
           exact (fn0_function_l kp fr).1.2 i x z (fill i s.predecessor_mem (KP.mem_irrefl_d kp i)) jz ▸ iy
-  obtain_dep ⟨p,pp,read⟩ := pull n hn f (fun j hj => fn.2.1 (e j) (mem.mpr hj))
+  haveₛ⟨p,pp,read⟩ := pull n hn f (fun j hj => fn.2.1 (e j) (mem.mpr hj))
   exact ⟨p,pp,(fillₛ image_fn0_weak_l via []).ext_l ext fn (fun a ha => by
     chaseₛ)⟩
 
@@ -189,10 +190,10 @@ theoremₛ image_fseq_weak_l {ω X B : M.Domain} {N : Structure.{v}} (ext)
   have mem {a b} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full
   refine fun f => ⟨fun hf => ?_, fun ⟨n, nw, fn⟩ => ?_⟩
   · obtain ⟨p,hp,rfl⟩ := (full B f).mp hf
-    obtain_dep ⟨n,nw,fn⟩ := (hspace p).mp hp
+    haveₛ⟨n,nw,fn⟩ := (hspace p).mp hp
     exact ⟨e n,mem.mpr nw,(fillₛ image_fn0_weak_l via [fn0_of_function_l kp fn])⟩
   · obtain ⟨i,iw,rfl⟩ := (full ω n).mp nw
-    obtain_dep ⟨p,pp,eq⟩ := fillₛ image_finite_function_weak_pull_l via [iw, fn]
+    haveₛ⟨p,pp,eq⟩ := image_finite_function_weak_pull_l via [iw, fn]
     exact (full B f).mpr ⟨p,(hspace p).mpr ⟨i,iw,fn0_function_l kp pp⟩,eq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

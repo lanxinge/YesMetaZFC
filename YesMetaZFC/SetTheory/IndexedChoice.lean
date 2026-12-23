@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.IndexedIteration
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 沿内部 ω 的带指标依赖选择
 
@@ -33,15 +34,15 @@ theoremₛ indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (
     simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, pred_sat_l M, henv]
     rfl
-  obtain_dep ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ ρ (X := D) (Y := X) (by
+  haveₛ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ ρ (X := D) (Y := X) (by
     intro p hp
-    obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
-    obtain_dep ⟨y, hy, hxy⟩ := ht i x hi hx
+    haveₛ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp
+    haveₛ⟨y, hy, hxy⟩ := ht i x hi hx
     exact ⟨y, hy, (hψ p y).mpr ⟨i, x, hp, hxy⟩⟩)
-  obtain_dep ⟨F, hF, hz, hs⟩ := fillₛ ZF.indexed_iteration_l via []
+  haveₛ⟨F, hF, hz, hs⟩ := ZF.indexed_iteration_l via []
   refine ⟨F, hF, hz, fun i j x y hij hix hjy => ?_⟩
-  obtain_dep ⟨p, hp, hpy⟩ := fillₛ hs via []
-  obtain_dep ⟨i', x', hp', hxy⟩ := (hψ p y).mp (hk p y hpy)
+  haveₛ⟨p, hp, hpy⟩ := hs via []
+  haveₛ⟨i', x', hp', hxy⟩ := (hψ p y).mp (hk p y hpy)
   obtain ⟨rfl, rfl⟩ := I.injective hp hp'
   exact hxy
 

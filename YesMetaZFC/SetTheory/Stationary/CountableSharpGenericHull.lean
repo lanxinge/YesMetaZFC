@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinInitial
 import YesMetaZFC.Model.Forcing.Order.SubsetSyntax
 import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
 import YesMetaZFC.Model.SetTheory.Embedding.ElementaryTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpTreeRankSyntax
 /-! # 每个正条件的覆盖公式及其传递源检验 -/
@@ -27,11 +28,11 @@ theoremₛ cr_force_cover_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P Q w Y
   rw [cr_force_cover_read_l hE,Cr_force_cover_fields_d,Cr_force_cover_d]
   constructor
   · intro h b hb ne
-    obtain_dep ⟨τ,h0,h1,h2,h3,h4,force⟩ := h b hb ne
+    haveₛ⟨τ,h0,h1,h2,h3,h4,force⟩ := h b hb ne
     exact ⟨τ,fun i => Fin.cases h0 (Fin.cases h1 (Fin.cases h2 (Fin.cases h3
       (Fin.cases h4 (fun k => Fin.elim0 k))))) i,force⟩
   · intro h b hb ne
-    obtain_dep ⟨τ,check,force⟩ := h b hb ne
+    haveₛ⟨τ,check,force⟩ := h b hb ne
     exact_pack ⟨τ,check 0,check 1,check 2,check 3,check 4,force⟩
 
 noncomputable def cr_force_cover_m : Formula 1 7 :=
@@ -95,7 +96,7 @@ theoremₛ Cr_force_cover_d.pull_l {X c R}
   have sat : Formula.satisfies ρ cr_rank_cover_input_m := (cr_rank_cover_input_sat_l Z ρ).mpr
     ⟨src,tr,hw,cert,w.property,P.property,Q.property,H.property,Y.property,F.property,T.property,S.property,
       pair,space,pos,neg,O,cover⟩
-  obtain_dep ⟨A,elem,params,ext,e,onto⟩ := FirstOrderSemantics.countable_parameters_l M Z.1 ρ.bound
+  haveₛ⟨A,elem,params,ext,e,onto⟩ := FirstOrderSemantics.countable_parameters_l M Z.1 ρ.bound
   let B := FirstOrderSemantics.reduct A.structure_m
   let CB := (FirstOrderSemantics.submodel_models_l A elem CM.1 ZFC).mpr CM
   let ZB := ZFC.models_zf_l CB
@@ -104,7 +105,7 @@ theoremₛ Cr_force_cover_d.pull_l {X c R}
   have move (φ : Formula 1 11) (hc : φ.FreeClosed) : Formula.satisfies η φ ↔ Formula.satisfies ρ φ := by
     exact (FirstOrderSemantics.submodel_formula_l A elem Z.1 ext φ hc η).trans
       (Formula.closed_env_l φ hc rfl)
-  obtain_dep ⟨src',tr',hw',cert',hwX,pX,qX,hX,yX,fX,tX,sX,pair',space',pos',neg',O',cover'⟩ :=
+  haveₛ⟨src',tr',hw',cert',hwX,pX,qX,hX,yX,fX,tX,sX,pair',space',pos',neg',O',cover'⟩ :=
     (cr_rank_cover_input_sat_l ZB η).mp ((move _ cr_rank_cover_input_m_freeClosed).mpr sat)
   let N := smdl_structure_l J (R := η.bound 2) src'.1.2.1
   let w' : N.Domain := ⟨η.bound 3,hwX⟩
@@ -213,20 +214,20 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
     (Fin.cases rank.order_mem (Fin.cases rank.witness_mem (Fin.cases rank.letters_mem
       (Fin.cases rank.words_mem (Fin.cases rank.positive_mem (Fin.cases rank.negative_mem
         (Fin.cases hη (Fin.cases hζ (fun i => Fin.elim0 i))))))))))
-  obtain_dep ⟨B,finite,read⟩ := ZF.finite_params_l I Z hw s
+  haveₛ⟨B,finite,read⟩ := ZF.finite_params_l I Z hw s
   have low : M.MemberSubset B W := fun x hx => by
     obtain ⟨i,rfl⟩ := (read x).mp hx
     exact own i
-  obtain_dep ⟨U,_,_,X,π,j,d,E,_,seed,_,_,tX,collapse,small,inverse,src,map⟩ :=
+  haveₛ⟨U,_,_,X,π,j,d,E,_,seed,_,_,tX,collapse,small,inverse,src,map⟩ :=
     selem_hull_collapse_l CM hw tr rank.source low (ZF.finite_countable_l I Z hw finite)
   have cert := rank.theory.pull_l Z hw src.1 map
   let N := smdl_structure_l I (R := E) src.1.2.1
   have total (i : Fin 10) : ∃ a : N.Domain, Rd_entry_d a.val (s i) j := by
     chaseₛ [collapse.function, (seed (s i) ((read (s i)).mpr ⟨i,rfl⟩))] at (s i) as ⟨x,hx,edge⟩
     exact ⟨⟨x,hx⟩,(inverse _ _).mpr edge⟩
-  obtain_dep ⟨a,read_a⟩ := Classical.axiomOfChoice total
+  haveₛ⟨a,read_a⟩ := Classical.axiomOfChoice total
   have ZN := ZFC.models_zf_l (cert.native_l I Z hw)
-  obtain_dep ⟨u,hu,_⟩ := KPi.exists_omega_l (ZF.models_kpi_l ZN)
+  haveₛ⟨u,hu,_⟩ := KPi.exists_omega_l (ZF.models_kpi_l ZN)
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I src tX
   have wo := image_omega_kp_l Subtype.val ni nf ZN (ZF.modelsKP Z) hu
@@ -321,7 +322,7 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
   have ψc : ψ.FreeClosed := by balance [cr_hull_trees_m_freeClosed, Eq.refl]
   have source := (cr_hull_trees_sat_l ZK ξ₀ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr
     ⟨pairK,wordsK,tree t pos,tree z neg,no⟩
-  obtain_dep ⟨pairN,wordsN,posN,negN,noN⟩ :=
+  haveₛ⟨pairN,wordsN,posN,negN,noN⟩ :=
     (cr_hull_trees_sat_l ZN ρ₀ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp
       ((smap_source_l I Z hw src.1 rank.source.1 map ψ ψc ρ₀ ξ₀ edges₀).mpr source)
   have ON : Cond_order_d N (a 1) (a 2) (a 1) :=
@@ -334,7 +335,7 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
   · intro G g
     let ZG := preserves_zf_l ON ZN g
     obtainₛ p from g.inhabited
-    obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l ON ZN g hp
+    haveₛ⟨k,kc,kf,ki⟩ := check_map_l ON ZN g hp
     have kv x := (gval_check_map_l ON ZN g hp k kc x (k x)).mpr rfl
     have wG := image_omega_kp_l k ki kf ZN (ZF.modelsKP ZG) hwN
     have no := tp_disjoint_image_l ZN ZG k ki kf hwN wG (ZFC.dc_l J (cert.native_l I Z hw) hwN)
@@ -342,12 +343,12 @@ theoremₛ Cr_rank_cover_d.hull_l {κ W c R ω P Q H Y F T S η ζ}
     have total := cover.truth_l (cert.native_l I Z hw) ON g k kv
     exact ⟨k,kv,fun x hx => ⟨no x,fun hn => (total x hx).resolve_right hn⟩⟩
   -- 用该源的实际可数枚举同时遇到小坍缩的全部源内稠密集。
-  · obtain_dep ⟨B,bs⟩ := ZF.fseq_space_exists_l J ZN hwN (a 8)
-    obtain_dep ⟨U,ord,O,_⟩ := subset_order_l N ZN B
-    obtain_dep ⟨o,empty,ow⟩ := hwN.1.1
+  · haveₛ⟨B,bs⟩ := ZF.fseq_space_exists_l J ZN hwN (a 8)
+    haveₛ⟨U,ord,O,_⟩ := subset_order_l N ZN B
+    haveₛ⟨o,empty,ow⟩ := hwN.1.1
     have fo : N.IsSetFunctionFromTo J o o (a 8) := ⟨(Structure.IsSequenceOfLength.empty J empty).2.1,
       (Structure.IsSequenceOfLength.empty J empty).2.2,fun i hi => (empty i hi).elim⟩
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,h,_,_,_,_,_,_,_,sub,_,gen⟩ :=
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,h,_,_,_,_,_,_,_,sub,_,gen⟩ :=
       gn_source_branch_l Z hw (ZFC.dc_l I CM hw) src tX ZN small B U o O ((bs o).mpr ⟨o,ow,fo⟩)
     exact_pack ⟨B,U,h,bs,ord,O,sub,gen⟩
 

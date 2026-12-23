@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.Observation
 import YesMetaZFC.Model.SetTheory.Multiverse.StandardSystem
 import YesMetaZFC.Model.SetTheory.DependentChoice
 import YesMetaZFC.Model.SetTheory.ProjectEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 集合码的标准系统
 
@@ -56,17 +57,17 @@ theoremₛ gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Mode
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,mv_succ_at_sat_l B.pair_l]
     exact ⟨fun ⟨hb,s⟩ => ⟨hb,(mv_succ_at_read_l B.pair_l K a ⟨b,hb⟩).mp s⟩,
       fun ⟨hb,s⟩ => ⟨hb,(mv_succ_at_read_l B.pair_l K a ⟨b,hb⟩).mpr s⟩⟩
-  obtain_dep ⟨g,hg,edge⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l
+  haveₛ⟨g,hg,edge⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l
     (source := K.carrier) (target := K.carrier) φ ρ (fun a ha => by
       obtainₛ b, s := ⟪succₛ((⟨a,ha⟩ : K.native_l.Domain))⟫
       exact ⟨b.val,(read ⟨a,ha⟩ b.val).mpr ⟨b.property,s⟩⟩) (by
         intro a ha b c hb hc
-        obtain_dep ⟨hb,s⟩ := (read ⟨a,ha⟩ b).mp hb
-        obtain_dep ⟨hc,t⟩ := (read ⟨a,ha⟩ c).mp hc
+        haveₛ⟨hb,s⟩ := (read ⟨a,ha⟩ b).mp hb
+        haveₛ⟨hc,t⟩ := (read ⟨a,ha⟩ c).mp hc
         exact congrArg Subtype.val (Z.1.eq_of_same_members ⟨b,hb⟩ ⟨c,hc⟩ (fun x => (s x).trans (t x).symm)))
     (fun a b ha h => ((read ⟨a,ha⟩ b).mp h).1)
   obtainₛ o from num_exists_l Z 0
-  obtain_dep ⟨f,hf,z,s⟩ := ZFC.iterate_l B.pair_l B.zf B.natural hg o.property
+  haveₛ⟨f,hf,z,s⟩ := ZFC.iterate_l B.pair_l B.zf B.natural hg o.property
   refine ⟨f,hf,?_⟩
   intro n
   induction n with
@@ -75,7 +76,7 @@ theoremₛ gh_num_graph_l (B : Mv_bg_m.{u}) (K : B.world_m) (Z : K.native_l.Mode
     exact Subtype.ext (hf.1.2 i o.val x.val (z i hi) hx) ▸ ho
   | succ n ih =>
     rintro j y ⟨i,ni,ji⟩ jy
-    obtain_dep ⟨x,hx,ix⟩ := hf.2.2 i (num_mem_l B.zf.1 B.natural ni)
+    haveₛ⟨x,hx,ix⟩ := hf.2.2 i (num_mem_l B.zf.1 B.natural ni)
     let t : K.native_l.Domain := ⟨x,hx⟩
     exact ⟨t,ih i t ni ix,((read t y.val).mp ((edge x y.val).mp (fillₛ s via [])).2).2⟩
 
@@ -92,11 +93,11 @@ theoremₛ gh_coded_ssy_l (B) (ns : ¬ Omega_std_d B.omega)
   classical
   let I := B.pair_l
   let W := ZF.modelsKP B.zf
-  obtain_dep ⟨g,hg,numeral⟩ := gh_num_graph_l B K Z
+  haveₛ⟨g,hg,numeral⟩ := gh_num_graph_l B K Z
   obtainₛ v from Classical.axiomOfChoice (num_exists_l W)
   have trace (a : K.native_l.Domain) {n i} (hi : Num_d n i) :
       Mv_trace_pull_d I K.carrier K.rel g a.val i ↔ Mv_trace_d a n := by
-    obtain_dep ⟨x,hx,ix⟩ := hg.2.2 i (num_mem_l W.1 B.natural hi)
+    haveₛ⟨x,hx,ix⟩ := hg.2.2 i (num_mem_l W.1 B.natural hi)
     let t : K.native_l.Domain := ⟨x,hx⟩
     have nt := numeral n i t hi ix
     constructor
@@ -127,16 +128,16 @@ theoremₛ gh_coded_ssy_l (B) (ns : ¬ Omega_std_d B.omega)
       exact ⟨s,hs⟩
     have bit (n : Nat) {i} (ni : Num_d n i) : B.model.mem i a ↔ P n := by
       exact ⟨fun h => (ha n).mp ⟨i,ni,h⟩,fun p => by
-        obtain_dep ⟨j,nj,hj⟩ := (ha n).mpr p
+        haveₛ⟨j,nj,hj⟩ := (ha n).mpr p
         exact num_unique_l W.1 nj ni ▸ hj⟩
     have finite n : U (v n) := by
       obtainₛ x from gh_trace_finite_l Z ((List.range n).filter (fun k => decide (P k)))
       refine ⟨x.val,x.property,fun i hi => ?_⟩
-      obtain_dep ⟨k,nk⟩ := (num_members_l W.1 (hv n)).mp hi
+      haveₛ⟨k,nk⟩ := (num_members_l W.1 (hv n)).mp hi
       exact (bit k.val nk).trans (((trace x nk).trans
         ((hx k.val).trans (by simp [k.isLt]))).symm)
-    obtain_dep ⟨d,nd⟩ := omega_nonstd_l ns
-    obtain_dep ⟨n,nn,_,x,hx,e⟩ := ((std_spill_of_sep_l W B.natural ns sep).mp (by
+    haveₛ⟨d,nd⟩ := omega_nonstd_l ns
+    haveₛ⟨n,nn,_,x,hx,e⟩ := ((std_spill_of_sep_l W B.natural ns sep).mp (by
       rintro i ⟨n,ni⟩
       refine ⟨⟨v (n+1),num_mem_l W.1 B.natural (hv (n+1))⟩,⟨n+1,hv (n+1)⟩,
         num_lt_l W.1 ni (hv (n+1)) (Nat.lt_succ_self _),finite (n+1)⟩)) d nd

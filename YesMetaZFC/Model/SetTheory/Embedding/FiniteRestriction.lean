@@ -29,8 +29,8 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ sft_truth_exists_l (hw : M.IsOmega ω) (X R L : M.Domain) (codes : Scode_d I ω C) :
     ∃ J T, Sft_truth_d k ω X R L C J T := by
-  obtain_dep ⟨J, space⟩ := ZF.fseq_space_exists_l I Z hw X
-  obtain_dep ⟨T, bound, table⟩ := sft_table_l Z ω X R C J
+  haveₛ⟨J, space⟩ := ZF.fseq_space_exists_l I Z hw X
+  haveₛ⟨T, bound, table⟩ := sft_table_l Z ω X R C J
   exact ⟨J, T, (sft_fseq_iff_l Z hw).mpr space, bound,
     fun _ _ _ _ _ _ _ _ _ _ prog => sft_chart_l Z hw prog codes space table⟩
 
@@ -53,7 +53,7 @@ private theoremₛ sft_tuple_l {b f p q} (inj : M.IsSetInjectionFromTo I g B D)
     (xy) (res : M.IsRestrictionOf I f g X)
     (bb : Rd_entry_d b b g) (fix : ∀ i, M.mem i b → Rd_entry_d i i g)
     (pb : M.mem p B) (fn : Fn0_d b X p) (comp : Cp0_d b X Y p f q) : Rd_entry_d p q g := by
-  obtain_dep ⟨t, _, pt⟩ := inj.1.2.2 p pb
+  haveₛ⟨t, _, pt⟩ := inj.1.2.2 p pb
   let ρ (A a : M.Domain) : Env M 3 := ⟨Fin.cases b (Fin.cases A (fun _ => a)), fun _ => b⟩
   let φ := fn0_m (.newest : Term 3) (.bound 1) (.bound 2)
   have sat A a : Formula.satisfies (ρ A a) φ ↔ Fn0_d b A a := fn0_sat_l Z.1 ..
@@ -63,7 +63,7 @@ private theoremₛ sft_tuple_l {b f p q} (inj : M.IsSetInjectionFromTo I g B D)
   have tq : t = q := by
     apply ft.ext_l Z.1 comp.1
     intro i hi
-    obtain_dep ⟨a, _, y, _, ia, ay, iy⟩ := comp.2 i hi
+    haveₛ⟨a, _, y, _, ia, ay, iy⟩ := comp.2 i hi
     let ξ (x y F : M.Domain) : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => F)), fun _ => x⟩
     let ψ := rd_entry0_m (.newest : Term 3) (.bound 1) (.bound 2)
     have at' x y F : Formula.satisfies (ξ x y F) ψ ↔ Rd_entry_d x y F := rd_entry0_sat_l Z.1 ..

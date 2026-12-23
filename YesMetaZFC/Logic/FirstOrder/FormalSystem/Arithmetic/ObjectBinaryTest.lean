@@ -43,7 +43,7 @@ private theoremₛ positive .. (C : CertificateCore T)
     (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (test) (root : Nat) (h : checked test root = true) :
     Derives T [] (template test (numₘ(root) : Code)) := by
-  obtain_dep ⟨hShape, hTest⟩ := Bool.and_eq_true_iff.mp h
+  haveₛ⟨hShape, hTest⟩ := Bool.and_eq_true_iff.mp h
   have hShape := of_decide_eq_true hShape
   let values : Fin 2 → Nat := fun i => field root i.val
   have hMatrix : ⊢ₘ[T] (matrix test (numₘ(root)) (numₘ(values 0)) (numₘ(values 1) : Code)) := by

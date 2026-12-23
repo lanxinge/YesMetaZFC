@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.EM.RelativeWitness
 import YesMetaZFC.Model.SetTheory.EM.Realization
 import YesMetaZFC.SetTheory.Definitional.Project.PureLift
 import YesMetaZFC.Model.SetTheory.EM.StandardDecode
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RealizationComparison
 /-! # 外部嵌套项在实际内部平坦项域中的同值实现 -/
@@ -31,7 +32,7 @@ theoremₛ bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T�
   let N₀ := smdl_structure_l I (R := R) source.1.2.1
   let N := rt_model_l X nx
   let u : N.Domain := ⟨B,weak.point⟩
-  obtain_dep ⟨b,r,_,cover,_,t,_,et,_⟩ := wt_common_parameters_l z.1 ord s.val s.val
+  haveₛ⟨b,r,_,cover,_,t,_,et,_⟩ := wt_common_parameters_l z.1 ord s.val s.val
   let d := b.length + r.length
   let m := d + n
   let a (i : Fin d) := bp_seed_l (wt_parameter_gen_l b r i)
@@ -66,15 +67,15 @@ theoremₛ bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T�
   have fc : φ.FreeClosed := source_core_closed_l φ₀
     ⟨pred_m_freeClosed ψ q .newest (fun _ => rfl) rfl,
       pure_raise_closed_l _ (st_term_closed_l I t v .newest out (fun _ => rfl) rfl rfl)⟩
-  obtain_dep ⟨f,i,code⟩ := st_code_exists_l I z hw φ fc
+  haveₛ⟨f,i,code⟩ := st_code_exists_l I z hw φ fc
   obtain ⟨p₀,fp⟩ := wt_seq_exists_l I kp (fun j => (ps j).val)
-  obtain_dep ⟨k,nk⟩ := num_exists_l kp m
+  haveₛ⟨k,nk⟩ := num_exists_l kp m
   have fs := fp.function_l I kp nk (fun j => (pv j).elim (bv _) (lv _))
   have hP := (flat.params p₀).mpr ⟨k,num_mem_l z.1 hw nk,fs⟩
   have iω : M.mem i ω := by
     balance via [code, num_mem_l z.1]
   have fC : M.mem f C₀ := (flat.codes f).mpr (by
-    obtain_dep ⟨l,G,k,_,hf,_,_,_⟩ := code
+    haveₛ⟨l,G,k,_,hf,_,_,_⟩ := code
     balance via [])
   have ext := smem_ext_l I source.1 source.2 tr z.1
   have read (y : N.Domain) :
@@ -114,7 +115,7 @@ theoremₛ bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T�
     Subtype.ext (wt_eval_unique_l I z.1 weak.graph.1 a (St_realize_m I t) ((read y).mp hy) prev)⟩
   have pad := st_pad_self_l u₀ (ps : Fin m → N₀.Domain)
   have val := (code.unique_l I z hw source.1 u₀ x₀ ps (fun _ => u₀) fp).mpr (pad.symm ▸ su)
-  obtain_dep ⟨l,fl⟩ := I.total f i
+  haveₛ⟨l,fl⟩ := I.total f i
   obtain ⟨t₀,lt⟩ := I.total l p₀
   have ht := (flat.domain t₀).mpr ⟨l,(flat.labels l).mpr ⟨f,fC,i,iω,fl⟩,p₀,hP,lt⟩
   refine_pack ⟨t₀,(flat.values t₀ x).mpr ⟨ht,f,i,l,p₀,fl,lt,Or.inl val⟩,l,p₀,lt,?_⟩
@@ -169,17 +170,17 @@ private theoremₛ st_value_app_l {ω c X R u C S T D K : M.Domain}
       (p : Fin n → N.Domain) (x : N.Domain),
       (∀ i, Wt_eval_d I K seed (St_realize_m I (t i)) (p i).val) →
       St_value_d φ (fun _ => d) p d x → Wt_eval_d I K seed (St_realize_m I (.app l n t)) x.val := by
-  obtain_dep ⟨⟨d,ψ,fc,l,raw⟩,arity,same⟩ := fillₛ st_label_exists_l via []
+  haveₛ⟨⟨d,ψ,fc,l,raw⟩,arity,same⟩ := st_label_exists_l via []
   change d = n at arity
   subst d
   change HEq ψ φ at same
   cases same
-  obtain_dep ⟨a,i,li,code⟩ := raw
+  haveₛ⟨a,i,li,code⟩ := raw
   refine ⟨⟨n,φ,fc,l,a,i,li,code⟩,?_⟩
   intro seed t p x values value
-  obtain_dep ⟨s,seq⟩ := wt_seq_exists_l I (ZF.modelsKP z) (fun j => (p j).val)
+  haveₛ⟨s,seq⟩ := wt_seq_exists_l I (ZF.modelsKP z) (fun j => (p j).val)
   obtainₛ k from num_exists_l (ZF.modelsKP z) n
-  obtain_dep ⟨q,lq⟩ := I.total l.val s
+  haveₛ⟨q,lq⟩ := I.total l.val s
   have hs := (weak.params s).mpr ⟨k,num_mem_l z.1 hw hk,seq.function_l I (ZF.modelsKP z) hk
     (fun j => (p j).property)⟩
   have hq := (weak.domain q).mpr ⟨l.val,l.property,s,hs,lq⟩
@@ -208,16 +209,16 @@ private theoremₛ st_wsk_template_l {ω c X R B a i n l F k : M.Domain} {m r : 
     else if hj : M.mem j n then .bound (Classical.choose ((wt_num_members_l z.1 nm j).mp hj)).castSucc.castSucc
     else .bound (Fin.last m).castSucc
   have vc j : (v j).freeSupport = [] := by by_cases h : j = i <;> by_cases b : M.mem j n <;> simp [v,h,b]
-  obtain_dep ⟨φ,fc,read⟩ := ssat_standard_l I z form.2.1 form.2.2 kr v vc
-  obtain_dep ⟨E,H,_,hE,hH,_,_,_,_⟩ := smdl_table_l I z source.1 form
+  haveₛ⟨φ,fc,read⟩ := ssat_standard_l I z form.2.1 form.2.2 kr v vc
+  haveₛ⟨E,H,_,hE,hH,_,_,_,_⟩ := smdl_table_l I z source.1 form
   have decode := read source.1 (smem_ext_l I source.1 source.2 tr z.1) hE hH
   refine ⟨φ,fc,?_⟩
   intro p s seq
   let w : Fin (m+1) → N.Domain := Fin.lastCases u p
   have fs := seq.function_l I kp nm (fun j => (p j).property)
-  obtain_dep ⟨f,hf,ff⟩ := senv_fill_exists_l I z (ω := ω) fs hB
+  haveₛ⟨f,hf,ff⟩ := senv_fill_exists_l I z (ω := ω) fs hB
   have pred (y : N.Domain) : Ssk_wit_d I ω c X B a i s y.val ↔ St_pred_d φ (fun _ => u) w y := by
-    obtain_dep ⟨g,hg,fg⟩ := senv_update_exists_l I z ff hi y.property
+    haveₛ⟨g,hg,fg⟩ := senv_update_exists_l I z ff hi y.property
     let ρ := St_env_m (fun _ => u) w y
     refine (ssk_wit_decode_l I z.1 (num_mem_l z.1 hw nm) fs hf hg).trans ((satisfies_decode_l I z.1 source.1 form hE).trans
       (decode ρ g ((hE g).mpr fg) ?_))
@@ -263,9 +264,9 @@ theoremₛ st_wsk_term_l {ω c X R B a i n l F k C S T D K : M.Domain} {m r : Na
       Wt_eval_d I K ρ (St_realize_m I (.app t (m+1) (Fin.lastCases (.app d 0 Fin.elim0) fun j => .gen (b j)))) x := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let u : N.Domain := ⟨B,weak.point⟩
-  obtain_dep ⟨φ,fc,read⟩ := fillₛ st_wsk_template_l via [weak.point, form, nm]
-  obtain_dep ⟨d,dval⟩ := st_value_app_l z hw source.1 weak (G := G) (φ := (.falsum : Formula 0 1)) True.intro
-  obtain_dep ⟨t,tval⟩ := st_value_app_l z hw source.1 weak (G := G) fc
+  haveₛ⟨φ,fc,read⟩ := st_wsk_template_l via [weak.point, form, nm]
+  haveₛ⟨d,dval⟩ := st_value_app_l z hw source.1 weak (G := G) (φ := (.falsum : Formula 0 1)) True.intro
+  haveₛ⟨t,tval⟩ := st_value_app_l z hw source.1 weak (G := G) fc
   refine ⟨d,t,?_⟩
   intro ρ b bX s x hx seq vx
   let p : Fin m → N.Domain := fun j => ⟨ρ (b j),bX j⟩
@@ -290,18 +291,18 @@ theoremₛ bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F}
   classical
   let G := {y // M.mem y B} ⊕ {y // M.mem y κ}
   let seed : G → M.Domain := bp_seed_l
-  obtain_dep ⟨ht,a,i,l,s,la,ts,vx⟩ := (flat.values t x).mp tx
-  obtain_dep ⟨l',hl,s',hs,ts'⟩ := (flat.domain t).mp ht
-  obtain_dep ⟨hl',hs'⟩ := I.injective ts ts'
+  haveₛ⟨ht,a,i,l,s,la,ts,vx⟩ := (flat.values t x).mp tx
+  haveₛ⟨l',hl,s',hs,ts'⟩ := (flat.domain t).mp ht
+  haveₛ⟨hl',hs'⟩ := I.injective ts ts'
   subst l' s'
-  obtain_dep ⟨a',ha,i',hi,la'⟩ := (flat.labels l).mp hl
-  obtain_dep ⟨ha',hi'⟩ := I.injective la la'
+  haveₛ⟨a',ha,i',hi,la'⟩ := (flat.labels l).mp hl
+  haveₛ⟨ha',hi'⟩ := I.injective la la'
   subst a' i'
-  obtain_dep ⟨n,hn,fs⟩ := (flat.params s).mp hs
-  obtain_dep ⟨m,nm⟩ := standard n hn
-  obtain_dep ⟨a₀,F₀,k,pr⟩ := (flat.codes a).mp ha
+  haveₛ⟨n,hn,fs⟩ := (flat.params s).mp hs
+  haveₛ⟨m,nm⟩ := standard n hn
+  haveₛ⟨a₀,F₀,k,pr⟩ := (flat.codes a).mp ha
   obtain ⟨k₀,nk⟩ := standard k (hw.transitive (ZF.modelsKP z) a₀ pr.2.1.1 k pr.2.2)
-  obtain_dep ⟨p,seq,hp⟩ := wt_seq_decode_l I (ZF.modelsKP z) nm fs
+  haveₛ⟨p,seq,hp⟩ := wt_seq_decode_l I (ZF.modelsKP z) nm fs
   obtain ⟨b,vb⟩ := wt_collect_l (fun j : Fin m => show ∃ b : G, seed b = p j ∧
       (∀ a, a ∈ (Wt_term_m.gen b : Wt_term_m G (St_label_m I ω T)).ord_support → M.mem a.val L) from by
     rcases seeds _ (hp j) with h | h
@@ -310,13 +311,13 @@ theoremₛ bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F}
       intro a ha
       have e : a = ⟨p j,sub _ h⟩ := List.mem_singleton.mp ha
       exact e.symm ▸ h)
-  obtain_dep ⟨d,l',v⟩ := st_wsk_term_l z (G := G) hw source tr weak pr hi nm nk
+  haveₛ⟨d,l',v⟩ := st_wsk_term_l z (G := G) hw source tr weak pr hi nm nk
   have eq : seed ∘ b = p := funext (fun j => (vb j).1)
   let args : Fin (m+1) → Wt_term_m G (St_label_m I ω T) := Fin.lastCases (.app d 0 Fin.elim0) (fun j => .gen (b j))
   refine ⟨⟨.app l' (m+1) args,?_⟩,v seed b (fun j => (vb j).1.symm ▸ flat.subset _ (hp j))
     (by chaseₛ [flat.graph]) (eq.symm ▸ seq) vx⟩
   intro a ha
-  obtain_dep ⟨l,hl,al⟩ := List.mem_flatten.mp (show a ∈ (List.ofFn fun i => (args i).ord_support).flatten from ha)
+  haveₛ⟨l,hl,al⟩ := List.mem_flatten.mp (show a ∈ (List.ofFn fun i => (args i).ord_support).flatten from ha)
   obtain ⟨j,rfl⟩ := List.mem_ofFn.mp hl
   have hj := al
   revert hj

@@ -22,18 +22,16 @@ theoremₛ co_strength_history_common_l {ω Ω z p q r}
       M.mem j Q.D ∧ M.mem j R.D ∧ M.mem Y Q.D ∧ M.mem Y R.D ∧
       Rd_entry_d P.k.val Q.k.val j ∧ Rd_entry_d P.a.val Q.a.val j ∧ Rd_entry_d P.J.val J' j ∧
       Co_ns_trace0_d J' Y Q.J.val ∧ Co_ns_trace0_d J' Y R.J.val := by
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨α,T,B,K,U,l,d,Y,S,j,J',last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace⟩ := pq.2
-  obtain_dep ⟨β,T',B',K',U',l',d',Y',S',j',J'',last',diag',lin',zc',steps',limits',ld',tr',sm',zj',jR,yR,ab',jJ',trace'⟩ := pr.2
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨α,T,B,K,U,l,d,Y,S,j,J',last,diag,lin,zc,steps,limits,ld,tr,sm,zj,jQ,yQ,ab,jJ,trace⟩ := pq.2
+  haveₛ⟨β,T',B',K',U',l',d',Y',S',j',J'',last',diag',lin',zc',steps',limits',ld',tr',sm',zj',jR,yR,ab',jJ',trace'⟩ := pr.2
   haveₛ k₀ := co_strength_last_height_l via [jJ]
   haveₛ k₁ := co_strength_last_height_l via [jJ']
-  obtain_dep ⟨N,G,H,t,first,id,zl,rows,succ,lim,shape⟩ :=
-    (fillₛ co_strength_normalize_l via [diag])
-  obtain_dep ⟨N',G',H',t',first',id',zl',rows',succ',lim',shape'⟩ :=
-    (fillₛ co_strength_normalize_l via [diag'])
+  haveₛ⟨N,G,H,t,first,id,zl,rows,succ,lim,shape⟩ := co_strength_normalize_l via [diag]
+  haveₛ⟨N',G',H',t',first',id',zl',rows',succ',lim',shape'⟩ := co_strength_normalize_l via [diag']
   have a : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T N G H := ⟨t,lin,first,rows,succ,lim,shape⟩
   have b : Co_trans_history_d Z ω z P.c P.k.val P.J.val β T' N' G' H' := ⟨t',lin',first',rows',succ',lim',shape'⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,rfl,_,rfl⟩ := co_history_unique_l Z wf hw zero P root a b
+  haveₛ⟨_,_,_,_,_,_,_,rfl,_,rfl⟩ := co_history_unique_l Z wf hw zero P root a b
     last last' id id' sm sm' tr tr' zl zl' k₀ (hk.symm ▸ k₁) ab (ha.symm ▸ ab')
   balance via [t]
 

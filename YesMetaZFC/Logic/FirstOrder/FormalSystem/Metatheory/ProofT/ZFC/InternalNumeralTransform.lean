@@ -78,7 +78,7 @@ theoremₛ graph_transform (h𝒩)
       intro input hi hProperty
       apply (invariantAt_satisfies _ _ _ _ _).mpr
       intro output ho hg
-      obtain_dep ⟨previous, hv, hPrevious, rfl⟩ := (successor_iff h𝒩 hi ho).mp hg
+      haveₛ⟨previous, hv, hPrevious, rfl⟩ := (successor_iff h𝒩 hi ho).mp hg
       exact successor_transform h𝒩 hm hd hp hv hSmall
         ((invariantAt_satisfies _ _ _ _ _).mp hProperty previous hv hPrevious))
   exact (invariantAt_satisfies _ _ _ _ _).mp (hAll input hi) output ho hGraph

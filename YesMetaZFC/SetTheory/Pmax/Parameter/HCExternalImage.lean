@@ -21,11 +21,11 @@ theoremₛ Kc_index_d.image_l {ω f g} (hw : M.IsOmega ω) (h : Kc_index_d I ω 
   intro k i j
   constructor
   · rintro ⟨ki,kj⟩
-    obtain_dep ⟨k₀,i₀,ki₀,rfl,rfl⟩ := image_entry_pull_l K ZE.1 e ei ef ki
-    obtain_dep ⟨k₁,j₀,kj₀,hk,rfl⟩ := image_entry_pull_l K ZE.1 e ei ef kj
+    haveₛ⟨k₀,i₀,ki₀,rfl,rfl⟩ := image_entry_pull_l K ZE.1 e ei ef ki
+    haveₛ⟨k₁,j₀,kj₀,hk,rfl⟩ := image_entry_pull_l K ZE.1 e ei ef kj
     have eq := ei hk
     subst k₁
-    obtain_dep ⟨iw,jw,c⟩ := (h.read k₀ i₀ j₀).mp ⟨ki₀,kj₀⟩
+    haveₛ⟨iw,jw,c⟩ := (h.read k₀ i₀ j₀).mp ⟨ki₀,kj₀⟩
     exact ⟨mem.mpr iw,mem.mpr jw,by balance [oc_pair_image_l]⟩
   · rintro ⟨iw,jw,c⟩
     obtain ⟨i₀,iw₀,rfl⟩ := (ef ω i).mp iw
@@ -33,7 +33,7 @@ theoremₛ Kc_index_d.image_l {ω f g} (hw : M.IsOmega ω) (h : Kc_index_d I ω 
     have ow := hw.isOrdinal K
     obtain ⟨k₀,cd⟩ := oc_pair_exists_l I Z (ow.mem iw₀) (ow.mem jw₀)
     have eq := oc_pair_unique_l J ZE c (oc_pair_image_l Z ZE e ei ef cd)
-    obtain_dep ⟨ki,kj⟩ := (h.read k₀ i₀ j₀).mpr ⟨iw₀,jw₀,cd⟩
+    haveₛ⟨ki,kj⟩ := (h.read k₀ i₀ j₀).mpr ⟨iw₀,jw₀,cd⟩
     exact eq.symm ▸ ⟨(ent k₀ i₀ f).mp ki,(ent k₀ j₀ g).mp kj⟩
 
 include Z ZE ei ef in

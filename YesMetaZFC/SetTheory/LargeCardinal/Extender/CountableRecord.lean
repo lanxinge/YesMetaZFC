@@ -38,7 +38,7 @@ theoremₛ Ew_source_d.finite_l (hw : M.IsOmega ω) (base : Ew_source_d k ω d �
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 variable (diag : Ew_diag_d d ζ J j) (fin : Ra_fin_map_d k X P Y Q j)
     (co : Ra_cofinal_d Y j) (cl : Ra_closed_d P X)

@@ -16,15 +16,15 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Tg_setup_d.level_reset_l {p} {X n h a ℓ κ u}
     (setup : Tg_setup_d hZFC p X) (aux : Tg_aux_d hZF p n h a) (data : Tg_aux_data_d a ℓ p.e κ u) :
     Tg_level_d hZF p.ω p.e p.δ p.S p.a κ u p.ν p.e := by
-  obtain_dep ⟨ℓ₀, t, κ₀, u₀, k, l, N, x, s, B, U, D, r₀, m, b₀, q, f, C, V, W, g₀, g₁, g₂, g₃,
+  haveₛ⟨ℓ₀, t, κ₀, u₀, k, l, N, x, s, B, U, D, r₀, m, b₀, q, f, C, V, W, g₀, g₁, g₂, g₃,
     parsed, hk, ft, hl, hN, _, _, request, query, _, _, _, _, _, branch⟩ := aux
-  obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := parsed.unique_l data
+  haveₛ⟨rfl, rfl, rfl, rfl⟩ := parsed.unique_l data
   have eq : k = p.e := hZF.1.eq_of_same_members k p.e (fun i => iff_of_false
     (fun hi => (ft.2.1 i hi).elim fun y hy => hy.2.elim fun z hz => setup.empty z hz.2) (setup.empty i)); subst k
   have eq := hl.eq hZF.1 setup.one; subst l
-  obtain_dep ⟨η, Y, c, R, r, height, rank, model, full, first, last⟩ :=
+  haveₛ⟨η, Y, c, R, r, height, rank, model, full, first, last⟩ :=
     branch.elim And.right (fun no => (no.1 rfl).elim)
-  obtain_dep ⟨l, N', hl, hN', target, _⟩ := setup.queries.read_l hZFC hk request query
+  haveₛ⟨l, N', hl, hN', target, _⟩ := setup.queries.read_l hZFC hk request query
   have eq := hl.eq hZF.1 setup.one; subst l
   have eq := hN'.eq hZF.1 hN; subst N'
   refine_pack ⟨η, Y, c, R, N, B, U, D, r, height, rank, model, hN, target.rank, target.constants, full, first, last, ?_⟩
@@ -44,30 +44,30 @@ theoremₛ Tg_setup_d.level_reply_l .. {X n h h₁ a b ℓ t κ u k l α g}
       V_d I η Y ∧ Smem_d I d Y H ∧ Tt_realized_d I p.ω d Y H N r p.δ V D w ∧
       Rd_entry_d p.e p.S r ∧ Rd_entry_d l β r ∧ Sg_set_d I p.e l r g ∧
       Tg_bound_d I p.δ p.S β ∧ Tg_height_d β η ∧ M.mem β α := by
-  obtain_dep ⟨hc, _⟩ := tg_clock_l hZF setup.omega setup.empty setup.one setup.two setup.three hn
-  obtain_dep ⟨ℓ₀, t₀, κ₀, u₀, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+  haveₛ⟨hc, _⟩ := tg_clock_l hZF setup.omega setup.empty setup.one setup.two setup.three hn
+  haveₛ⟨ℓ₀, t₀, κ₀, u₀, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
     parsed, hκ, _, _, _, _, _, requestκ, _⟩ := aux
-  obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := parsed.unique_l data
-  obtain_dep ⟨a', ℓ', t', κ', u', τ, w, k', l', N, B, U, D, g₀, g₁, g₂, g₃, C, V, W, r₀, m, q₀, f, j, b₀, z,
+  haveₛ⟨rfl, rfl, rfl, rfl⟩ := parsed.unique_l data
+  haveₛ⟨a', ℓ', t', κ', u', τ, w, k', l', N, B, U, D, g₀, g₁, g₂, g₃, C, V, W, r₀, m, q₀, f, j, b₀, z,
     s₀, s₁, s₂, s₃, s₄, s₅, s₆, event', parsed, pair, ft', hl', hN, ee, hτ, request, query, code, reply⟩ := answer
   have eq := event'.unique_l hZF (setup.omega.members_areOrdinals (ZF.modelsKP hZF) p.c hc) fh₁ event; subst a'
-  obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := parsed.unique_l data
+  haveₛ⟨rfl, rfl, rfl, rfl⟩ := parsed.unique_l data
   have eq := ft'.domain_eq_l hZF.1 ft; subst k'
   have eq := hl'.eq hZF.1 hl; subst l'
-  obtain_dep ⟨μ, A, c, R, N', B', U', P, r, height, rank, model, hN', hB', constants, full, first, last, set⟩ := level
+  haveₛ⟨μ, A, c, R, N', B', U', P, r, height, rank, model, hN', hB', constants, full, first, last, set⟩ := level
   have eq := hN'.eq hZF.1 hN; subst N'
   have hlω := setup.omega.transitive (ZF.modelsKP hZF) N full.finite l hN.predecessor_mem
   have source := setup.elastic.elim fun _ table => table.read_l hZFC hκ hlω requestκ.1 ee
   have eq := ZF.v_unique_l I hZF hB' source.rank; subst B'
   have eq := hZF.1.eq_of_same_members U' U (fun x => (constants x).trans (source.constants x).symm); subst U'
-  obtain_dep ⟨l', N', hl', hN', target, _⟩ := setup.queries.read_l hZFC hτ request query
+  haveₛ⟨l', N', hl', hN', target, _⟩ := setup.queries.read_l hZFC hτ request query
   have eq := hl'.eq hZF.1 hl; subst l'
   have eq := hN'.eq hZF.1 hN; subst N'
-  obtain_dep ⟨H₀, _, programs, _⟩ := setup.programs
-  obtain_dep ⟨v, program⟩ := programs.read_l hZFC code
+  haveₛ⟨H₀, _, programs, _⟩ := setup.programs
+  haveₛ⟨v, program⟩ := programs.read_l hZFC code
   have hel := (setup.omega.members_areOrdinals (ZF.modelsKP hZF) l hlω).empty_mem_of_nonempty
     (ZF.modelsKP hZF) ⟨k, hl.predecessor_mem⟩ setup.empty
-  obtain_dep ⟨η, Y, d, H, r', β, hY, lower, real, root', last', set', bound, gap, below⟩ :=
+  haveₛ⟨η, Y, d, H, r', β, hY, lower, real, root', last', set', bound, gap, below⟩ :=
     reply.descend_l hZF setup.omega setup.empty hel program source target rank height model full first root notOrd set labels
   exact_pack ⟨τ, C, V, W, w, N, ⟨r₀, q₀, f⟩, η, Y, d, H, r', β, pair, hτ, hN, target,
     by balance via []⟩

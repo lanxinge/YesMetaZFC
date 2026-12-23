@@ -19,7 +19,7 @@ theoremₛ cl_collapse_pair_l {W R D Y e} (ne : ∃ x, M.mem x W)
   let S := smdl_structure_l I (R := R) ne
   have pd := (iso.function.bound_l pq).1
   have coord (z : S.Domain) (hz : z = x ∨ z = y) : M.mem z.val D := by
-    obtain_dep ⟨r,rp,zr⟩ := (kpair_union_l S pair z).mpr hz
+    haveₛ⟨r,rp,zr⟩ := (kpair_union_l S pair z).mpr hz
     exact init.2 r.val (init.2 p.val pd r.val r.property rp) z.val z.property zr
   chaseₛ [iso.function] at x.val as ⟨a,_,xa⟩
   chaseₛ [iso.function] at y.val as ⟨b,_,yb⟩
@@ -41,9 +41,9 @@ theoremₛ cl_collapse_entries_l {W R D Y e A} (ne ext init iso)
   intro x y
   constructor
   · rintro ⟨p,tag,pa⟩
-    obtain_dep ⟨q,qa,qp⟩ := (fillₛ cl_collapse_members_l via [p]).mp pa
-    obtain_dep ⟨u,v,uv⟩ := typed q qa
-    obtain_dep ⟨x',y',ux,vy,xy⟩ := fillₛ cl_collapse_pair_l via []
+    haveₛ⟨q,qa,qp⟩ := (fillₛ cl_collapse_members_l via [p]).mp pa
+    haveₛ⟨u,v,uv⟩ := typed q qa
+    haveₛ⟨x',y',ux,vy,xy⟩ := cl_collapse_pair_l via []
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag xy
     balance via []
   · rintro ⟨u,v,ux,vy,uv⟩
@@ -78,13 +78,13 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
     ∃ T N G H, Co_trans_history_d Z ω z c κ J β T N G H ∧ Cl_prefix_tables_d Z ne w e N G H := by
   let L := smdl_structure_l I (R := R) ne
   have ia := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
-  obtain_dep ⟨b,t,n,g,h,cut,pre⟩ := cl_archive_cut_l kp cert.1 ia
-  obtain_dep ⟨bd,td,nd,gd,hd⟩ := scope.tables b t n g h cut
-  obtain_dep ⟨B',_,bb⟩ := scope.iso.function.2.1 _ bd
-  obtain_dep ⟨T,_,tt⟩ := scope.iso.function.2.1 _ td
-  obtain_dep ⟨N,_,nn⟩ := scope.iso.function.2.1 _ nd
-  obtain_dep ⟨G,_,gg⟩ := scope.iso.function.2.1 _ gd
-  obtain_dep ⟨H,_,hh⟩ := scope.iso.function.2.1 _ hd
+  haveₛ⟨b,t,n,g,h,cut,pre⟩ := cl_archive_cut_l kp cert.1 ia
+  haveₛ⟨bd,td,nd,gd,hd⟩ := scope.tables b t n g h cut
+  haveₛ⟨B',_,bb⟩ := scope.iso.function.2.1 _ bd
+  haveₛ⟨T,_,tt⟩ := scope.iso.function.2.1 _ td
+  haveₛ⟨N,_,nn⟩ := scope.iso.function.2.1 _ nd
+  haveₛ⟨G,_,gg⟩ := scope.iso.function.2.1 _ gd
+  haveₛ⟨H,_,hh⟩ := scope.iso.function.2.1 _ hd
   let ρ : Env L 9 := ⟨fun i => [b,w 10,t,n,g,h,w 6,w 7,w 8].get i,fun _ => b⟩
   let η : Env M 9 := ⟨fun i => [B',β,T,N,G,H,z,κ,J].get i,fun _ => B'⟩
   let φ := co_history_eval0_m (.bound (0 : Fin 9)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
@@ -118,18 +118,18 @@ theoremₛ Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Doma
   · intro i j f
     constructor
     · rintro ⟨p,tag,pf⟩
-      obtain_dep ⟨q,u,qp,uf,qu⟩ := (arrows p f).mp pf
-      obtain_dep ⟨k,l,qtag⟩ := ordered (pre.1.2.2.1.bound_l qu).1
-      obtain_dep ⟨i',j',ki,lj,tag'⟩ := cl_collapse_pair_l Z ne kp.1 scope.initial scope.iso qtag qp
+      haveₛ⟨q,u,qp,uf,qu⟩ := (arrows p f).mp pf
+      haveₛ⟨k,l,qtag⟩ := ordered (pre.1.2.2.1.bound_l qu).1
+      haveₛ⟨i',j',ki,lj,tag'⟩ := cl_collapse_pair_l Z ne kp.1 scope.initial scope.iso qtag qp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
       obtain ⟨lβ,kl⟩ := (cut.arrow_read ..).mp (it_map0_iff_l.mpr ⟨q,qtag,qu⟩)
       exact_pack ⟨k,l,u,lβ,kl,ki,lj,uf⟩
     · rintro ⟨k,l,u,lβ,kl,ki,lj,uf⟩
-      obtain_dep ⟨q,qtag,qu⟩ := it_map0_iff_l.mp ((cut.arrow_read ..).mpr ⟨lβ,kl⟩)
+      haveₛ⟨q,qtag,qu⟩ := it_map0_iff_l.mp ((cut.arrow_read ..).mpr ⟨lβ,kl⟩)
       have qt := (pre.1.2.2.1.bound_l qu).1
       have qd := scope.initial.2 t.val td q.val q.property qt
       chaseₛ [scope.iso.function] at q.val as ⟨p,_,qp⟩
-      obtain_dep ⟨i',j',ki',lj',tag⟩ := cl_collapse_pair_l Z ne kp.1 scope.initial scope.iso qtag qp
+      haveₛ⟨i',j',ki',lj',tag⟩ := cl_collapse_pair_l Z ne kp.1 scope.initial scope.iso qtag qp
       let fn := fn0_function_l K scope.iso.function
       have eqi := fn.1.2 k.val i' i ki' ki
       have eqj := fn.1.2 l.val j' j lj' lj

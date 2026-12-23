@@ -17,6 +17,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Target
 import YesMetaZFC.Model.Forcing.Collapse.ProductTruthPrefix
 import YesMetaZFC.Tactic.Transfer
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 返回嵌入控制极限及其泛型扩张的序数高度
 
@@ -33,7 +34,7 @@ private theoremₛ ab_seq_fn_to_l {N : Structure.{u}} (hN : N.Models ZF) {w a : 
     ∃ W, N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hN)) a w W := by
   letₛ W := ⟪ranₛ(a)⟫ using (kp_pair_l (ZF.modelsKP hN)) via fn, dom with range
   exact ⟨W, fn, dom, fun i hi => by
-    obtain_dep ⟨z, iz⟩ := (dom i).mp hi
+    haveₛ⟨z, iz⟩ := (dom i).mp hi
     exact ⟨z, (range z).mpr ⟨i, iz⟩, iz⟩⟩
 
 variable {M : Structure.{u}} (hZF : M.Models ZF)
@@ -51,7 +52,7 @@ private theoremₛ ab_leg_proj_l {ω c₀ d P₀ X R₀ R₁ f}
       Pe_d e ∧ (∀ x, Rd_entry_d x.val (e x).val f) ∧
       e ⟨ω, hω₀⟩ = ⟨ω, hω₁⟩ ∧ e p₀ = ⟨Q, hQ⟩ ∧ e t₀ = ⟨T, hT⟩ ∧
       ∀ q, (smdl_structure_l I (R := R₀) bm.1.2.1).mem q ⟨ω, hω₀⟩ → (e q).val = q.val := by
-  obtain_dep ⟨e, elem, values⟩ := leg.project_l I hZF hΩ bm.1 lm.1
+  haveₛ⟨e, elem, values⟩ := leg.project_l I hZF hΩ bm.1 lm.1
   exact ⟨e, elem, values,
     Subtype.ext (leg.1.1.1.2 _ _ _ (values ⟨ω, hω₀⟩) (fillₛ leg.omega_l via [])),
     Subtype.ext (leg.1.1.1.2 _ _ _ (values p₀) pQ),
@@ -101,10 +102,10 @@ theoremₛ Ab_limit_d.extension_height_l {ω cY Y S θ F C U d X V J σ A Q T H}
   have g : Generic_d L q t q G :=
     ((lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) q t q H).mp generic).2
   obtainₛ b from g.inhabited
-  obtain_dep ⟨e,checks,full,inj,ordinals⟩ := check_map_ordinals_l O hL g hb
+  haveₛ⟨e,checks,full,inj,ordinals⟩ := check_map_ordinals_l O hL g hb
   refine ⟨e,inj,fun a => (gval_check_map_l O hL g hb e checks a (e a)).mpr rfl,full,?_⟩
   intro ξ hξ
-  obtain_dep ⟨α,hα,eq⟩ := (ordinals ξ).mp hξ
+  haveₛ⟨α,hα,eq⟩ := (ordinals ξ).mp hξ
   have li : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have ordinal :=
     (image_ordinal_kp_iff_l (M := L) (N := M) Subtype.val li (smem_full_l I lim.model lim.transitive) (ZF.modelsKP hL) (ZF.modelsKP hZF)).mp hα
@@ -130,7 +131,7 @@ theoremₛ Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     ∀ j r (v : Fin 26 → M.Domain), Rd_entry_d j r F → Rt_tuple_d v r → M.mem b j →
       ∃ Z, Rd_entry_d p Z (v 17) ∧ Rd_entry_d Z E (v 3) := by
   have index {i r} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) : v 14 = i := by
-    obtain_dep ⟨w,wr,timing⟩ := run.timing_l hZF.1 model trans ir
+    haveₛ⟨w,wr,timing⟩ := run.timing_l hZF.1 model trans ir
     exact rt_tuple_inj_l wr vr ▸ timing.index
   have hl := ((fillₛ run.queues via []).birth.enumeration.function.bound_l enumerated).1
   let ρ : Env M 4 := ⟨fun k => [F,b,p,E].get k,fun _ => F⟩
@@ -142,22 +143,22 @@ theoremₛ Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     intro j ih
     apply (read j).mpr
     intro r B σ jr cB cσ bj
-    obtain_dep ⟨v,vr,_,ret,_⟩ := run.columns_l hZF.1 model trans jr
+    haveₛ⟨v,vr,_,ret,_⟩ := run.columns_l hZF.1 model trans jr
     have coord {k : Fin 26} {x : M.Domain} (cx : Rt_coord_d k r x) : v k = x :=
       (congrFun (rt_tuple_inj_l vr cx.choose_spec.1) k).trans cx.choose_spec.2
     have eB : v 17 = B := coord cB
     have eσ : v 3 = σ := coord cσ
-    obtain_dep ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
+    haveₛ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
     chaseₛ [run.function] at i as ⟨s,_,is⟩
-    obtain_dep ⟨w,ws,_,oldReturn,_⟩ := run.columns_l hZF.1 model trans is
-    obtain_dep ⟨f,edge,_,_,_,_,_,_,table⟩ := fillₛ run.step_links_l via [hZF.1]
+    haveₛ⟨w,ws,_,oldReturn,_⟩ := run.columns_l hZF.1 model trans is
+    haveₛ⟨f,edge,_,_,_,_,_,_,table⟩ := run.step_links_l via [hZF.1]
     haveₛ keep := run.keep_l via [hZF.1]
     have hist := run.histories j r v jr vr
     have square := hist.returns.comp_l hZF hist.diagram (fun _ h => h) edge (keep.2.2 i (w 3) oldReturn) ret
     have input : ∃ Z, ((M.mem (v₀ 14) (w 14) ∧ Rd_entry_d p Z (w 17)) ∨
         (v₀ 14 = w 14 ∧ Rd_entry_d l Z (w 16))) ∧ Rd_entry_d Z E (w 3) := by
       rcases (succ b).mp bj with bi | eq
-      · obtain_dep ⟨Z,pZ,ZE⟩ := (read i).mp (ih i succ.predecessor_mem) s (w 17) (w 3) is
+      · haveₛ⟨Z,pZ,ZE⟩ := (read i).mp (ih i succ.predecessor_mem) s (w 17) (w 3) is
           ⟨w,ws,rfl⟩ ⟨w,ws,rfl⟩ bi
         exact ⟨Z,Or.inl ⟨(index start tuple₀).symm ▸ (index is ws).symm ▸ bi,pZ⟩,ZE⟩
       · have eq := hZF.1.eq_of_same_members b i eq
@@ -165,8 +166,8 @@ theoremₛ Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
         have ew := rt_tuple_inj_l ws (sr.symm ▸ tuple₀)
         exact ⟨D,Or.inr ⟨congrFun ew 14 |>.symm,congrFun ew 16 |>.symm ▸ enumerated⟩,
           congrFun ew 3 |>.symm ▸ returned⟩
-    obtain_dep ⟨Z,value,ZE⟩ := input
-    obtain_dep ⟨Z',ZZ',Z'E⟩ := (square.2 Z E).mp ZE
+    haveₛ⟨Z,value,ZE⟩ := input
+    haveₛ⟨Z',ZZ',Z'E⟩ := (square.2 Z E).mp ZE
     exact ⟨Z',eB ▸ (table p Z').mpr ⟨v₀ 14,l,Z,pair,hl,value,ZZ'⟩,eσ ▸ Z'E⟩) j
   exact fun j r v jr vr bj => (read j).mp (all j) r (v 17) (v 3) jr ⟨v,vr,rfl⟩ ⟨v,vr,rfl⟩ bj
 
@@ -181,29 +182,29 @@ theoremₛ Ab_run_d.dense_hit_l ..
       M.mem (v 21) (v 19) ∧ M.mem (v 21) (v 11) := by
   haveₛ source := run.queues via []
   have hD := (source.birth.family.members D).mpr ⟨inside,dense⟩
-  obtain_dep ⟨l,hl,enumerated⟩ := source.birth.enumeration.onto D inside
+  haveₛ⟨l,hl,enumerated⟩ := source.birth.enumeration.onto D inside
     ((source.frame.model.2 D (v₀ 15)).mpr ⟨inside,source.birth.family.inside,hD⟩)
   have hb := source.birth.history.natural
-  obtain_dep ⟨k,code⟩ := oc_pair_exists_l I hZF (hΩ.members_areOrdinals (ZF.modelsKP hZF) _ hb)
+  haveₛ⟨k,code⟩ := oc_pair_exists_l I hZF (hΩ.members_areOrdinals (ZF.modelsKP hZF) _ hb)
     (hΩ.members_areOrdinals (ZF.modelsKP hZF) _ hl)
   haveₛ hk := oc_pair_natural_l via []
-  obtain_dep ⟨p,pair⟩ := (I).total (v₀ 14) l
+  haveₛ⟨p,pair⟩ := (I).total (v₀ 14) l
   chaseₛ [source.frame.returns.1, inside] at D as ⟨E,_,returned⟩
-  obtain_dep ⟨j,r,v,jr,vr,cursor,finished,hit,accepted⟩ := run.fair_l hZF model trans hΩ k hk
+  haveₛ⟨j,r,v,jr,vr,cursor,finished,hit,accepted⟩ := run.fair_l hZF model trans hΩ k hk
   have state := run.queues j r v jr vr
   have kt : M.mem k (v 14) := cursor ▸ (state.done finished).1
   haveₛ bt := ordinal_down_l via [ZF.modelsKP hZF, hΩ.members_areOrdinals (ZF.modelsKP hZF) _ hb,
     hΩ.members_areOrdinals (ZF.modelsKP hZF) _ state.birth.history.natural, (fillₛ oc_pair_left_bound_l via [])]
-  obtain_dep ⟨a,ar,old⟩ := run.timing_l hZF.1 model trans start
-  obtain_dep ⟨w,wr,now⟩ := run.timing_l hZF.1 model trans jr
+  haveₛ⟨a,ar,old⟩ := run.timing_l hZF.1 model trans start
+  haveₛ⟨w,wr,now⟩ := run.timing_l hZF.1 model trans jr
   have ib := rt_tuple_inj_l ar tuple₀ ▸ old.index
   have ij := rt_tuple_inj_l wr vr ▸ now.index
   have bj : M.mem b j := ib ▸ ij ▸ bt
-  obtain_dep ⟨Z,pZ,ZE⟩ := run.birth_l hZF model trans hΩ start tuple₀ pair enumerated returned j r v jr vr bj
+  haveₛ⟨Z,pZ,ZE⟩ := run.birth_l hZF model trans hΩ start tuple₀ pair enumerated returned j r v jr vr bj
   have selected := state.pick (v₀ 14) l p hb hl (cursor.symm ▸ code) pair
   have picked : Rd_entry_d p (v 19) (v 17) := selected.elim And.right
     (fun h => (KP.mem_irrefl_d (ZF.modelsKP hZF) _ (h.1 ▸ bt)).elim)
-  obtain_dep ⟨C,_,table⟩ := state.birth.history.table
+  haveₛ⟨C,_,table⟩ := state.birth.history.table
   have eq := (fn0_function_l (ZF.modelsKP hZF) table).1.2 p Z (v 19) pZ picked
   exact_pack ⟨j,r,v,E,bj,jr,vr,returned,eq ▸ ZE,finished,hit,accepted⟩
 
@@ -244,10 +245,10 @@ theoremₛ Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) mo
   have order := lim.product.order_l hL
   -- 每个原生成元都有同一极限腿给出的真实原像。
   have pull z (gen : Ab_gen_d F z) : ∃ p, M.mem p X ∧ M.mem p Q ∧ Rd_entry_d p z σ := by
-    obtain_dep ⟨i,r,v,a,ir,vr,ha,az⟩ := gen.read_l
-    obtain_dep ⟨j,ij⟩ := (lim.domain i).mp (run.function.bound_l ir).1
-    obtain_dep ⟨leg,square,_,_⟩ := lim.rows i r _ j ir vr ij
-    obtain_dep ⟨p,ap,pz⟩ := (square.2 a z).mp az
+    haveₛ⟨i,r,v,a,ir,vr,ha,az⟩ := gen.read_l
+    haveₛ⟨j,ij⟩ := (lim.domain i).mp (run.function.bound_l ir).1
+    haveₛ⟨leg,square,_,_⟩ := lim.rows i r _ j ir vr ij
+    haveₛ⟨p,ap,pz⟩ := (square.2 a z).mp az
     haveₛ pc := run.returned_condition_l via [lim.omega]
     exact ⟨p,by chaseₛ,
       (lim.returns.member_l I hZF lim.omega lim.model run.target pz lim.product_image).mpr pc,pz⟩
@@ -258,38 +259,38 @@ theoremₛ Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) mo
     have ep : p.val = Q := congrArg Subtype.val eq
     exact KP.mem_irrefl_d (ZF.modelsKP hZF) Q (ep ▸ sub p.val hp)
   have inhabited : ∃ p : L.Domain, M.mem p.val H := by
-    obtain_dep ⟨z,gen,hz⟩ := filter.inhabited
-    obtain_dep ⟨p,hp,pQ,pz⟩ := pull z gen
+    haveₛ⟨z,gen,hz⟩ := filter.inhabited
+    haveₛ⟨p,hp,pQ,pz⟩ := pull z gen
     exact ⟨⟨p,hp⟩,(members p).mpr ⟨pQ,z,pz,hz⟩⟩
   have upward (p r : L.Domain) (hp : M.mem p.val H) (hr : L.mem r q) (pr : Entry_d L p r t) : M.mem r.val H := by
-    obtain_dep ⟨_,z,pz,hz⟩ := (members p.val).mp hp
+    haveₛ⟨_,z,pz,hz⟩ := (members p.val).mp hp
     chaseₛ [lim.returns.1, r.property] at r.val as ⟨w,_,rw⟩
     have wC := (lim.returns.member_l I hZF lim.omega lim.model run.target rw lim.product_image).mp (lmem.mpr hr)
     have zw := (lim.returns.entry_l hZF lim.omega lim.transitive run.transitive lim.model run.target pz rw lim.order_image).mp ((lent p r t).mp pr)
     exact (members r.val).mpr ⟨lmem.mpr hr,w,rw,filter.upward z w hz wC zw⟩
   have directed (p r : L.Domain) (hp : M.mem p.val H) (hr : M.mem r.val H) :
       ∃ s : L.Domain, M.mem s.val H ∧ Entry_d L s p t ∧ Entry_d L s r t := by
-    obtain_dep ⟨_,z,pz,hz⟩ := (members p.val).mp hp
-    obtain_dep ⟨_,w,rw,hw₀⟩ := (members r.val).mp hr
-    obtain_dep ⟨a,gen,ha,az,aw⟩ := filter.directed z w hz hw₀
-    obtain_dep ⟨s,hs,sQ,sa⟩ := pull a gen
+    haveₛ⟨_,z,pz,hz⟩ := (members p.val).mp hp
+    haveₛ⟨_,w,rw,hw₀⟩ := (members r.val).mp hr
+    haveₛ⟨a,gen,ha,az,aw⟩ := filter.directed z w hz hw₀
+    haveₛ⟨s,hs,sQ,sa⟩ := pull a gen
     let s₀ : L.Domain := ⟨s,hs⟩
     exact ⟨s₀,(members s).mpr ⟨sQ,a,sa,ha⟩,
       (lent s₀ p t).mpr ((lim.returns.entry_l hZF lim.omega lim.transitive run.transitive lim.model run.target sa pz lim.order_image).mpr az),
       (lent s₀ r t).mpr ((lim.returns.entry_l hZF lim.omega lim.transitive run.transitive lim.model run.target sa rw lim.order_image).mpr aw)⟩
   -- 极限的任意全局稠密参数先回收到真实出生行，再反射其全乘积稠密性。
   have hits (D : L.Domain) (dense : Dense_set_d L q t q D) : ∃ p : L.Domain, M.mem p.val H ∧ L.mem p D := by
-    obtain_dep ⟨i,j,x,ij,xD⟩ := lim.cover D.val D.property
+    haveₛ⟨i,j,x,ij,xD⟩ := lim.cover D.val D.property
     chaseₛ [run.function, ((lim.domain i).mpr ⟨j,ij⟩)] at i as ⟨r,_,ir⟩
-    obtain_dep ⟨v,vr,_⟩ := fillₛ run.columns_l via [hZF.1]
+    haveₛ⟨v,vr,_⟩ := run.columns_l via [hZF.1]
     have data := (run.queues _ _ _ ir vr).frame
-    obtain_dep ⟨leg,square,pP,uU⟩ := lim.rows i r _ j ir vr ij
+    haveₛ⟨leg,square,pP,uU⟩ := lim.rows i r _ j ir vr ij
     let B := smdl_structure_l I (R := (v 2)) data.model.1.2.1
     have hB := ZFC.models_zf_l (data.theory.native_l I hZF lim.omega)
     let p₀ : B.Domain := ⟨(v 5),data.inside.2.2.1⟩
     let u₀ : B.Domain := ⟨(v 6),data.inside.2.2.2.1⟩
     let D₀ : B.Domain := ⟨x,leg.1.1.input_mem_of_pairMember xD⟩
-    obtain_dep ⟨e,elem,values⟩ := leg.project_l I hZF lim.omega data.model.1 lim.model.1
+    haveₛ⟨e,elem,values⟩ := leg.project_l I hZF lim.omega data.model.1 lim.model.1
     have ep : e p₀ = q := Subtype.ext (leg.1.1.1.2 _ _ _ (values p₀) pP)
     have eu : e u₀ = t := Subtype.ext (leg.1.1.1.2 _ _ _ (values u₀) uU)
     have eD : e D₀ = D := Subtype.ext (leg.1.1.1.2 _ _ _ (values D₀) xD)
@@ -297,10 +298,10 @@ theoremₛ Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) mo
     have dense₀ : Dense_set_d B p₀ u₀ p₀ D₀ := by
       transferₛ from dense' via elem reading dense_set_sat_l
     have denseM := (data.model.dense_code_l I hZF.1 data.transitive (ZF.modelsKP hB) p₀ u₀ p₀ D₀).mpr dense₀
-    obtain_dep ⟨k,s,w,E,_,ks,ws,xE,DE,_,hit,accepted⟩ := run.dense_hit_l hZF model trans lim.omega
+    haveₛ⟨k,s,w,E,_,ks,ws,xE,DE,_,hit,accepted⟩ := run.dense_hit_l hZF model trans lim.omega
       ir vr D₀.property denseM
     have imageD : Rd_entry_d D.val E σ := by
-      obtain_dep ⟨y,xy,yE⟩ := (square.2 x E).mp xE
+      haveₛ⟨y,xy,yE⟩ := (square.2 x E).mp xE
       exact leg.1.1.1.2 _ _ _ xy xD ▸ yE
     have state := run.queues k s w ks ws
     chaseₛ [state.frame.returns.1, state.task.condition_inside] at (w 21) as ⟨z,_,az⟩
@@ -308,17 +309,17 @@ theoremₛ Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) mo
     have gen : Ab_gen_d F z := ⟨k,s,w 11,w 3,w 21,ks,⟨w,ws,rfl⟩,⟨w,ws,rfl⟩,accepted,az⟩
     have zC := run.returned_condition_l hZF lim.omega ctx ks ws accepted az
     have zH := (filter.members z).mpr ⟨zC,z,gen,ctx.order.refl z zC⟩
-    obtain_dep ⟨p,hp,pQ,pz⟩ := pull z gen
+    haveₛ⟨p,hp,pQ,pz⟩ := pull z gen
     let p' : L.Domain := ⟨p,hp⟩
     exact ⟨p',(members p).mpr ⟨pQ,z,pz,zH⟩,lmem.mp
       ((lim.returns.member_l I hZF lim.omega lim.model run.target pz imageD).mpr zE)⟩
   have generic : Generic_d L q t q (fun p => M.mem p.val H) := by
     refine ⟨proper,inhabited,upward,directed,?_⟩
     intro p hp D dense
-    obtain_dep ⟨E,global,description⟩ := dense_globalize_l hL order (proper p hp).1 dense
-    obtain_dep ⟨a,ha,aE⟩ := hits E global
+    haveₛ⟨E,global,description⟩ := dense_globalize_l hL order (proper p hp).1 dense
+    haveₛ⟨a,ha,aE⟩ := hits E global
     rcases ((description a).mp aE).2.2 with no | hit
-    · obtain_dep ⟨s,hs,sa,sp⟩ := directed a p ha hp
+    · haveₛ⟨s,hs,sa,sp⟩ := directed a p ha hp
       exact (no ⟨s,⟨(proper s hs).1,(proper s hs).2,sa⟩,sp⟩).elim
     · exact ⟨a,ha,hit.2⟩
   exact ⟨H,(lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) q t q H).mpr ⟨sub,generic⟩,members⟩
@@ -331,12 +332,12 @@ theoremₛ Ab_run_d.generic_l ..
     (system : Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val ω.val T₀ Q₀ G₀ cY.val Y.val S.val U₀)
     (records : ∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r → Wi_keep_d (v 23) (v 24) (v 25) Q₀ G₀ U₀) :
     Ab_generic_d hZF P ω.val cY.val Y.val F := by
-  obtain_dep ⟨C,U,ctx⟩ := fillₛ run.return_order_l via []
+  haveₛ⟨C,U,ctx⟩ := run.return_order_l via []
   obtain ⟨H₀,filter⟩ := fillₛ run.filter_l via []
-  obtain_dep ⟨d,X,V,J,σ,A,Q,T,lim⟩ := fillₛ run.limit_l via []
-  obtain_dep ⟨H,generic,values⟩ := fillₛ lim.generic_l via []
-  obtain_dep ⟨B,Z,hB,hZ,space,seed⟩ := run.seed
-  obtain_dep ⟨θ,hθ,bound⟩ := run.height
+  haveₛ⟨d,X,V,J,σ,A,Q,T,lim⟩ := run.limit_l via []
+  haveₛ⟨H,generic,values⟩ := lim.generic_l via []
+  haveₛ⟨B,Z,hB,hZ,space,seed⟩ := run.seed
+  haveₛ⟨θ,hθ,bound⟩ := run.height
   exact_pack ⟨C.val,U.val,H₀,d,X,V,J,σ,A,Q,T,H,ctx,filter,lim,generic,values,B,Z,θ,trans Y.val Y.property B hB,trans Y.val Y.property Z hZ,hB,hZ,space,seed,hθ,bound,
     lim.height_l hZF run.target run.transitive bound,
     (fillₛ lim.extension_height_l via [run.target, run.transitive])⟩
@@ -359,7 +360,7 @@ theoremₛ Ab_limit_d.condition_l {P ω cY Y S C U F d X V J σ A Q T H H₀ i r
     (hq : M.mem q (v 11)) (image : Rd_entry_d q q' j) : M.mem q' H := by
   have frame := (run.queues i r v ir vr).frame
   have hp := (frame.filter_data_l hZF lim.omega).1 q hq
-  obtain_dep ⟨leg,square,pQ,_⟩ := lim.rows i r v j ir vr ij
+  haveₛ⟨leg,square,pQ,_⟩ := lim.rows i r v j ir vr ij
   have qQ := (leg.member_l I hZF lim.omega frame.model lim.model image pQ).mp hp
   chaseₛ [lim.returns.1] at q' as ⟨z,_,qz⟩
   have old := (square.2 q z).mpr ⟨q',image,qz⟩
@@ -393,14 +394,14 @@ theoremₛ Ab_run_d.prefix_filter_l {ω cY Y S : (smdl_structure_l I (R := R) mo
   let m : L.Domain := ⟨(v 7).val,data.inside.2.2.2.2.1⟩
   let b : L.Domain := ⟨(v 8).val,data.inside.2.2.2.2.2.1⟩
   let s : L.Domain := ⟨(v 9).val,data.inside.2.2.2.2.2.2.1⟩
-  obtain_dep ⟨_,_,product,large⟩ := (ab_kernel_read_l I data.model data.transitive hL w a p t m b s).mp data.kernel
+  haveₛ⟨_,_,product,large⟩ := (ab_kernel_read_l I data.model data.transitive hL w a p t m b s).mp data.kernel
   have hm : L.mem m w := (data.model.2 m.val w.val).mpr ⟨m.property,w.property,
     data.index⟩
   have sub' : L.MemberSubset n m := fun x hx => (data.model.2 x.val m.val).mpr
     ⟨x.property,m.property,sub x.val ((data.model.2 x.val n.val).mp hx).2.2⟩
-  obtain_dep ⟨K,proj,gK⟩ := Model.Forcing.Internal.Smem_d.prefix_project_l hZF data.model data.transitive hL
+  haveₛ⟨K,proj,gK⟩ := Model.Forcing.Internal.Smem_d.prefix_project_l hZF data.model data.transitive hL
     hn hm sub' product stage large data.generic
-  obtain_dep ⟨K₀,hK₀,proj₀⟩ := fillₛ run.projects ..
+  haveₛ⟨K₀,hK₀,proj₀⟩ := run.projects ..
     (trans (v 1).val (v 1).property B.val B.property) (v 6).property (v 11).property
   exact ⟨K₀,hK₀,proj₀,proj.unique_l hZF.1 proj₀ ▸ gK⟩
 
@@ -438,7 +439,7 @@ theoremₛ Ab_limit_d.prefix_generic_l {ω cY Y F C U d X V J σ A Q T H : M.Dom
     ∃ K, Fp_filter_project_d B.val T H K ∧ Gset_d B.val S.val B.val X K := by
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
   have hL := ZFC.models_zf_l (lim.theory.native_l I hZF lim.omega)
-  obtain_dep ⟨W, fa⟩ := ab_seq_fn_to_l hL lim.alphabet.function lim.alphabet.domain
+  haveₛ⟨W, fa⟩ := ab_seq_fn_to_l hL lim.alphabet.function lim.alphabet.domain
   exact Model.Forcing.Internal.Smem_d.product_project_l hZF lim.model lim.transitive hL
     lim.clock hn fa lim.product stage generic
 
@@ -448,12 +449,12 @@ theoremₛ Ab_limit_d.prefix_values_l {ω cY Y F C U d X V J σ A Q T H B}
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
   have hL := ZFC.models_zf_l (lim.theory.native_l I hZF lim.omega)
   intro n hn
-  obtain_dep ⟨C,S,stage⟩ := lim.product.prefix_l hL hn
-  obtain_dep ⟨K,projection,gK⟩ := lim.prefix_generic_l hZF generic hn stage
-  obtain_dep ⟨j,ground,all⟩ := real_values_background_l hZF lim.model lim.transitive hL
+  haveₛ⟨C,S,stage⟩ := lim.product.prefix_l hL hn
+  haveₛ⟨K,projection,gK⟩ := lim.prefix_generic_l hZF generic hn stage
+  haveₛ⟨j,ground,all⟩ := real_values_background_l hZF lim.model lim.transitive hL
     (ω := (⟨ω,lim.inside.1⟩ : L.Domain)) (stage.order_l hL) gK
   refine_pack ⟨C,S,K,stage,projection,gK,j,ground,fun y hy => ?_⟩
-  obtain_dep ⟨x,real,code,read⟩ := all y hy
+  haveₛ⟨x,real,code,read⟩ := all y hy
   exact ⟨x,inside x ⟨real,n,C,S,⟨ω,lim.inside.1⟩,K,hn,stage,projection,code⟩,read⟩
 
 theoremₛ Ab_limit_d.stage_real_l {P ω cY Y S C U F d X V J σ A Q T H H₀ x}
@@ -461,7 +462,7 @@ theoremₛ Ab_limit_d.stage_real_l {P ω cY Y S C U F d X V J σ A Q T H H₀ x}
     (real : Ab_stage_real_d ω F x) : Ab_limit_real_d hZF lim H x := by
   let L := smdl_structure_l I (R := V) lim.model.1.2.1
   have hL := ZFC.models_zf_l (lim.theory.native_l I hZF lim.omega)
-  obtain_dep ⟨fx,i,r,v,E,ir,vr,hE,code⟩ := real
+  haveₛ⟨fx,i,r,v,E,ir,vr,hE,code⟩ := real
   have data := (run.queues i r v ir vr).frame
   let B := smdl_structure_l I (R := (v 2)) data.model.1.2.1
   have hB := ZFC.models_zf_l (data.theory.native_l I hZF lim.omega)
@@ -473,10 +474,10 @@ theoremₛ Ab_limit_d.stage_real_l {P ω cY Y S C U F d X V J σ A Q T H H₀ x}
   let b : B.Domain := ⟨(v 8),data.inside.2.2.2.2.2.1⟩
   let s : B.Domain := ⟨(v 9),data.inside.2.2.2.2.2.2.1⟩
   let E₀ : B.Domain := ⟨E,hE⟩
-  obtain_dep ⟨_,_,product,stage⟩ := (ab_kernel_read_l I data.model data.transitive hB ω₀ a p t n b s).mp data.kernel
-  obtain_dep ⟨j,ij⟩ := (lim.domain i).mp (run.function.bound_l ir).1
-  obtain_dep ⟨leg,_,pQ,tT⟩ := lim.rows i r _ j ir vr ij
-  obtain_dep ⟨e, elem, values, ew, ep, et, fixed⟩ := ab_leg_proj_l hZF lim.omega
+  haveₛ⟨_,_,product,stage⟩ := (ab_kernel_read_l I data.model data.transitive hB ω₀ a p t n b s).mp data.kernel
+  haveₛ⟨j,ij⟩ := (lim.domain i).mp (run.function.bound_l ir).1
+  haveₛ⟨leg,_,pQ,tT⟩ := lim.rows i r _ j ir vr ij
+  haveₛ⟨e, elem, values, ew, ep, et, fixed⟩ := ab_leg_proj_l hZF lim.omega
     data.transitive lim.transitive data.model lim.model data.inside.1 lim.inside.1 leg p t pQ tT
   have li : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have lf := smem_full_l I lim.model lim.transitive
@@ -489,7 +490,7 @@ theoremₛ Ab_limit_d.stage_real_l {P ω cY Y S C U F d X V J σ A Q T H H₀ x}
   rw [ew,ep,et] at product'
   rw [ew] at stage'
   have canonical := stage'.rebase_l hL product' lim.product hn
-  obtain_dep ⟨K,projection,gK⟩ := fillₛ lim.prefix_generic_l via [canonical]
+  haveₛ⟨K,projection,gK⟩ := lim.prefix_generic_l via [canonical]
   have accepted (q : B.Domain) (hq : M.mem q.val (v 11)) : M.mem (e q).val K := by
     have qb : B.mem q b := (data.model.2 q.val b.val).mpr ⟨q.property,b.property,(data.generic.proper q.val hq).1⟩
     have qH := lim.condition_l hZF run ctx filter members ir vr ij hq (values q)
@@ -528,26 +529,26 @@ theoremₛ Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R
   have hL := ZFC.models_zf_l (lim.theory.native_l I hZF lim.omega)
   have li : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have lf := smem_full_l I lim.model lim.transitive
-  obtain_dep ⟨fx,n,B,S',E,K,hn,stage,projection,code⟩ := real
-  obtain_dep ⟨K',projection',gK'⟩ := lim.prefix_generic_l hZF generic hn stage
+  haveₛ⟨fx,n,B,S',E,K,hn,stage,projection,code⟩ := real
+  haveₛ⟨K',projection',gK'⟩ := lim.prefix_generic_l hZF generic hn stage
   have gK : Gset_d B.val S'.val B.val X K := (projection'.unique_l hZF.1 projection) ▸ gK'
   have g := ((lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) B S' B K).mp gK).2
-  obtain_dep ⟨τ,k,y,value,ground,fy,read⟩ :=
+  haveₛ⟨τ,k,y,value,ground,fy,read⟩ :=
     ((fn_bg_read_l I hZF.1 lim.model lim.transitive hL.1 B S' B ⟨ω.val,lim.inside.1⟩ E K x).mp code).real_value_l
       (ZF.modelsKP hZF) hL Subtype.val li lf (stage.order_l hL) g fx
   -- 一份记录同时携带偏序参数和名字；内部任意长度 n 均可指定为回收下界。
   let w : Fin 3 → L.Domain := fun i => [B,S',τ].get i
-  obtain_dep ⟨z,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hL) w
+  haveₛ⟨z,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hL) w
   have hnM : M.mem n.val ω.val := (image_member_l (M := L) (N := M) Subtype.val li lf).mpr hn
-  obtain_dep ⟨i,j,z₀,above,ij,zz⟩ := fillₛ lim.cover_after via [z.property]
+  haveₛ⟨i,j,z₀,above,ij,zz⟩ := lim.cover_after via [z.property]
   chaseₛ [run.function, ((lim.domain i).mpr ⟨j,ij⟩)] at i as ⟨r,_,ir⟩
-  obtain_dep ⟨w,wr,_,_,successor⟩ := fillₛ run.columns_l via [hZF.1]
+  haveₛ⟨w,wr,_,_,successor⟩ := run.columns_l via [hZF.1]
   have owned := Internal.Rt_tuple_d.members_l wr trans (run.function.bound_l ir).2
   let v (k : Fin 26) : N.Domain := ⟨w k,owned k⟩
   have vr : Rt_tuple_d (fun k => (v k).val) r := wr
   have data := (run.queues _ _ _ ir vr).frame
-  obtain_dep ⟨leg,_,pQ,tT⟩ := lim.rows i r _ j ir vr ij
-  obtain_dep ⟨v₀,_,images⟩ := leg.tuple_preimage_l hZF lim.omega data.transitive lim.transitive data.model lim.model
+  haveₛ⟨leg,_,pQ,tT⟩ := lim.rows i r _ j ir vr ij
+  haveₛ⟨v₀,_,images⟩ := leg.tuple_preimage_l hZF lim.omega data.transitive lim.transitive data.model lim.model
     zz (tuple.image_l Subtype.val lf)
   let D := smdl_structure_l I (R := (v 2).val) data.model.1.2.1
   have hD := ZFC.models_zf_l (data.theory.native_l I hZF lim.omega)
@@ -562,14 +563,14 @@ theoremₛ Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R
   let n₀ : D.Domain := ⟨n.val,data.transitive ω.val ω₀.property n.val hnM⟩
   have di : Function.Injective (Subtype.val : D.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have df := smem_full_l I data.model data.transitive
-  obtain_dep ⟨e, elem, values, ew, ep, et, fixed⟩ := ab_leg_proj_l hZF lim.omega
+  haveₛ⟨e, elem, values, ew, ep, et, fixed⟩ := ab_leg_proj_l hZF lim.omega
     data.transitive lim.transitive data.model lim.model data.inside.1 lim.inside.1 leg p t pQ tT
   have eb : e b = B := Subtype.ext (leg.1.1.1.2 _ _ _ (values b) (images 0))
   have es : e s = S' := Subtype.ext (leg.1.1.1.2 _ _ _ (values s) (images 1))
   have eτ : e τ₀ = τ := Subtype.ext (leg.1.1.1.2 _ _ _ (values τ₀) (images 2))
   have en : e n₀ = n := Subtype.ext (leg.1.1.1.2 _ _ _ (values n₀)
     (leg.natural_l hZF lim.omega data.transitive lim.transitive data.model lim.model data.inside.1 n.val hnM))
-  obtain_dep ⟨_,_,product,_⟩ := (ab_kernel_read_l I data.model data.transitive hD ω₀ a p t m
+  haveₛ⟨_,_,product,_⟩ := (ab_kernel_read_l I data.model data.transitive hD ω₀ a p t m
     ⟨(v 8).val,data.inside.2.2.2.2.2.1⟩ ⟨(v 9).val,data.inside.2.2.2.2.2.2.1⟩).mp data.kernel
   have movedProduct := fp_product_image_l hD hL e elem product
   rw [ew,ep,et] at movedProduct
@@ -582,13 +583,13 @@ theoremₛ Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R
     (fun lt => (successor n.val).mpr (Or.inl lt))
   have hm : M.mem (v 7).val ω.val := data.index
   have sub := (lim.omega.members_areOrdinals (ZF.modelsKP hZF) (v 7).val hm).transitive n.val nm
-  obtain_dep ⟨K₀,hK₀,proj₀,g₀⟩ := run.prefix_filter_l hZF model trans lim.omega data hn₀ sub oldStage
+  haveₛ⟨K₀,hK₀,proj₀,g₀⟩ := run.prefix_filter_l hZF model trans lim.omega data hn₀ sub oldStage
   have oldGeneric := ((data.model.generic_code_l I hZF.1 data.transitive (ZF.modelsKP hD) b s b K₀).mp g₀).2
   have newGeneric : Generic_d L (e b) (e s) (e b) (fun q => M.mem q.val K) :=
     eb.symm ▸ es.symm ▸ g
   -- 投影中的每个旧条件由原长前缀接受条件加强；同一极限泛型接受其像。
   have accepted (q : D.Domain) (hq : M.mem q.val K₀) : M.mem (e q).val K := by
-    obtain_dep ⟨qb,u,hu,uq⟩ := (proj₀ q.val).mp hq
+    haveₛ⟨qb,u,hu,uq⟩ := (proj₀ q.val).mp hq
     have gm := data.generic
     let u₀ : D.Domain := ⟨u,data.transitive (v 8).val data.inside.2.2.2.2.2.1 u (gm.proper u hu).1⟩
     have uH := lim.condition_l hZF run ctx filter members ir vr ij hu (values u₀)
@@ -660,19 +661,19 @@ theoremₛ Ab_limit_d.real_name_l {ω cY Y F C U d X V J σ A Q T H B}
   let a : L.Domain := ⟨A,lim.inside.2.1⟩
   let q : L.Domain := ⟨Q,lim.inside.2.2.1⟩
   let t : L.Domain := ⟨T,lim.inside.2.2.2⟩
-  obtain_dep ⟨W, fa⟩ := ab_seq_fn_to_l hL lim.alphabet.function lim.alphabet.domain
+  haveₛ⟨W, fa⟩ := ab_seq_fn_to_l hL lim.alphabet.function lim.alphabet.domain
   have g := ((lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) q t q H).mp generic).2
-  obtain_dep ⟨r,name⟩ := rp_name_exists_l hL lim.clock fa lim.product
-  obtain_dep ⟨Z,value,members⟩ := name.value_l hL lim.clock fa lim.product g
-  obtain_dep ⟨j,ground,forward,backward⟩ :=
+  haveₛ⟨r,name⟩ := rp_name_exists_l hL lim.clock fa lim.product
+  haveₛ⟨Z,value,members⟩ := name.value_l hL lim.clock fa lim.product g
+  haveₛ⟨j,ground,forward,backward⟩ :=
     rp_background_l hZF lim.model lim.transitive hL lim.clock fa lim.product generic
   refine_pack ⟨r,name,fun _ _ _ _ tail image hp => name.tail_eq_l hL lim.product tail image hp,
     name.decision_l hL lim.clock lim.alphabet.function lim.product,Z,value,members,j,ground,?_,?_⟩
   · intro y hy
-    obtain_dep ⟨fy,x,⟨real,read⟩,unique⟩ := forward y ((members y).mp hy)
+    haveₛ⟨fy,x,⟨real,read⟩,unique⟩ := forward y ((members y).mp hy)
     exact ⟨fy,x,⟨(same x).mp real,read⟩,fun z hz => unique z ⟨(same z).mpr hz.1,hz.2⟩⟩
   · intro x hx
-    obtain_dep ⟨y,⟨real,read⟩,unique⟩ := backward x ((same x).mpr hx)
+    haveₛ⟨y,⟨real,read⟩,unique⟩ := backward x ((same x).mpr hx)
     exact ⟨y,⟨(members y).mpr real,read⟩,fun z hz => unique z ⟨(members z).mp hz.1,hz.2⟩⟩
 
 /-! ## 实际吸收扩张的派生 Jensen 层识别
@@ -726,8 +727,8 @@ theoremₛ Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
   have O := lim.product.order_l hL
   have g := ((lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) q t q H).mp generic).2
   have hE := preserves_zf_l O hL g
-  obtain_dep ⟨r,name,_,_,Z,value,_,j,ground,forward,backward⟩ := names
-  obtain_dep ⟨_,e,_,_,ei,ef,fixed,_⟩ := bg_extension_l hZF lim.model lim.transitive hL O generic
+  haveₛ⟨r,name,_,_,Z,value,_,j,ground,forward,backward⟩ := names
+  haveₛ⟨_,e,_,_,ei,ef,fixed,_⟩ := bg_extension_l hZF lim.model lim.transitive hL O generic
   have commute a : e (j a) = a.val := fixed a (j a) (ground a)
   have lf := smem_full_l I lim.model lim.transitive
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -745,15 +746,15 @@ theoremₛ Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨y,hy,ey⟩ := (ef Z x).mp hx
-      obtain_dep ⟨fy,z,⟨hz,read⟩,_⟩ := forward y hy
+      haveₛ⟨y,hy,ey⟩ := (ef Z x).mp hx
+      haveₛ⟨fy,z,⟨hz,read⟩,_⟩ := forward y hy
       exact ((realEq fy (testReal hz) read).symm.trans ey) ▸ hz
     · intro hx
-      obtain_dep ⟨y,⟨hy,read⟩,_⟩ := backward x hx
+      haveₛ⟨y,⟨hy,read⟩,_⟩ := backward x hx
       exact (ef Z x).mpr ⟨y,hy,realEq (forward y hy).1 (testReal hx) read⟩
   obtainₛ b from baire_nonempty_l (kp_pair_l (ZF.modelsKP native)) native space
   have hbM := (image_member_l (M := N) (N := M) Subtype.val ni nf).mpr hb
-  obtain_dep ⟨y,⟨hy,_⟩,_⟩ := backward b.val hbM
+  haveₛ⟨y,⟨hy,_⟩,_⟩ := backward b.val hbM
   have transW : E.TransitiveSet (j w) := by
     intro a ha b hb
     apply (image_member_l e ei ef).mp
@@ -761,7 +762,7 @@ theoremₛ Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
     rw [commute] at ha'
     have out := (lim.omega.transitive (ZF.modelsKP hZF)) (e a) ha' (e b) ((image_member_l e ei ef).mpr hb)
     exact (commute w).symm ▸ out
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
   obtain ⟨S₀,tc₀⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP native)) native B
   have tcImage := Relative.real_tc_image_l (ZF.modelsKP hE) hZF.1 e ei ef transW
     (fun y hy => (forward y hy).1) ⟨y,hy⟩ tc
@@ -773,14 +774,14 @@ theoremₛ Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
   have layers ξ (ordinal : E.IsOrdinal ξ) : ∃ α : N.Domain, ∃ W : E.Domain, ∃ W₀ : N.Domain,
       N.IsOrdinal α ∧ M.mem α.val θ ∧ e ξ = α.val ∧
       Relative.Ja_d S ξ W ∧ Relative.Ja_d S₀ α W₀ ∧ e W = W₀.val := by
-    obtain_dep ⟨k,_,base,_,ordinals⟩ := height
-    obtain_dep ⟨α,_,kα,owned,bound⟩ := ordinals ξ ordinal
+    haveₛ⟨k,_,base,_,ordinals⟩ := height
+    haveₛ⟨α,_,kα,owned,bound⟩ := ordinals ξ ordinal
     have index : e ξ = α.val := kα ▸ fixed α (k α) (base α)
     let α₀ : N.Domain := ⟨α.val,inside α.val owned⟩
     have ordM : M.IsOrdinal α.val := index ▸ (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP hE) (ZF.modelsKP hZF)).mp ordinal
     have ordN : N.IsOrdinal α₀ :=
       (image_ordinal_kp_iff_l (M := N) (N := M) Subtype.val ni nf (ZF.modelsKP native) (ZF.modelsKP hZF)).mpr ordM
-    obtain_dep ⟨W, W₀, layer, layer₀, common⟩ := Relative.ja_common_layer_l
+    haveₛ⟨W, W₀, layer, layer₀, common⟩ := Relative.ja_common_layer_l
       (ZF.models_kpi_l hE) (ZF.models_kpi_l native) (ZF.models_kpi_l hZF)
       e ei ef (Subtype.val : N.Domain → M.Domain) ni nf seedEq index ordinal ordN
     exact ⟨α₀, W, W₀, ordN, bound, index, layer, layer₀, common⟩
@@ -790,7 +791,7 @@ theoremₛ Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
     (Relative.la_transitive_l S (ZF.models_kpi_l hE) tc.1 (Relative.la_seed_l S (ZF.models_kpi_l hE)) tc.2.1)
     ⟨space,tc₀⟩ e ei ef realSet (by
       intro ξ ordinal
-      obtain_dep ⟨α,W,W₀,_,_,_,layer,layer₀,common⟩ := layers ξ ordinal
+      haveₛ⟨α,W,W₀,_,_,_,layer,layer₀,common⟩ := layers ξ ordinal
       exact_pack ⟨α,W,W₀,layer,layer₀,common⟩)
 
 /-! ## 原吸收运行中的 8.6 及共同层真值上传
@@ -842,13 +843,13 @@ theoremₛ Ab_limit_d.truth_l
   let b : N.Domain := ⟨v 8,data.inside.2.2.2.2.2.1⟩
   let s : N.Domain := ⟨v 9,data.inside.2.2.2.2.2.2⟩
   let G : L.Domain → Prop := fun p => M.mem p.val H
-  obtain_dep ⟨clock,alphabet,product,stage⟩ := (ab_kernel_read_l I data.model data.transitive hN w a p t m b s).mp data.kernel
+  haveₛ⟨clock,alphabet,product,stage⟩ := (ab_kernel_read_l I data.model data.transitive hN w a p t m b s).mp data.kernel
   have hm : N.mem m w := (data.model.2 m.val w.val).mpr ⟨m.property,w.property,
     frame.index⟩
-  obtain_dep ⟨W, fa⟩ := ab_seq_fn_to_l hN alphabet.function alphabet.domain
-  obtain_dep ⟨j,ij⟩ := (lim.domain i).mp (run.function.bound_l ir).1
-  obtain_dep ⟨leg,_,pQ,tT⟩ := lim.rows i r _ j ir vr ij
-  obtain_dep ⟨e, elem, values, ew, ep, et, fixed⟩ := ab_leg_proj_l hZF lim.omega
+  haveₛ⟨W, fa⟩ := ab_seq_fn_to_l hN alphabet.function alphabet.domain
+  haveₛ⟨j,ij⟩ := (lim.domain i).mp (run.function.bound_l ir).1
+  haveₛ⟨leg,_,pQ,tT⟩ := lim.rows i r _ j ir vr ij
+  haveₛ⟨e, elem, values, ew, ep, et, fixed⟩ := ab_leg_proj_l hZF lim.omega
     data.transitive lim.transitive data.model lim.model data.inside.1 lim.inside.1 leg p t pQ tT
   have accept (q : N.Domain) (hq : M.mem q.val (v 11)) : G (e q) :=
     lim.condition_l hZF run ctx filter members ir vr ij hq (values q)
@@ -866,14 +867,14 @@ theoremₛ Ab_limit_d.truth_l
         ∃ hE : E.Models KPi, Relative.La_transport_d I model native hE S' Z B f := by
     dsimp only [E]
     rw [ep,et,ew]
-    obtain_dep ⟨r',Z,S',_,name,value,tc,_,f,fi,ff,base,_,_,_,hE,transport⟩ := jensen
+    haveₛ⟨r',Z,S',_,name,value,tc,_,f,fi,ff,base,_,_,_,hE,transport⟩ := jensen
     exact_pack ⟨r',Z,S',name,value,tc,f,fi,ff,base,hE,transport⟩
-  obtain_dep ⟨r',Z,S',name,value,tc,f,fi,ff,base,hE,transport⟩ := pack
+  haveₛ⟨r',Z,S',name,value,tc,f,fi,ff,base,hE,transport⟩ := pack
   intro n φ hc x truth
-  obtain_dep ⟨y, images, moved⟩ := truth.transfer_l hN hL (ZF.modelsKP hZF) e elem Subtype.val
+  haveₛ⟨y, images, moved⟩ := truth.transfer_l hN hL (ZF.modelsKP hZF) e elem Subtype.val
     (fun _ _ eq => Subtype.ext eq) (smem_full_l I data.model data.transitive) Subtype.val
     clock fa product stage hm g accept (congrArg Subtype.val ew) fixed product' name value f fi ff base hc
-  obtain_dep ⟨b',bB,z,params,final⟩ := transport.truth_l I model native tc hc moved
+  haveₛ⟨b',bB,z,params,final⟩ := transport.truth_l I model native tc hc moved
   exact ⟨b',bB,z,fun k => (params k).trans (images k),final⟩
 
 end
@@ -906,12 +907,12 @@ theoremₛ Ab_run_d.common_l {c P R : M.Domain} (model : Smem_d I c P R) (trans 
     (records : ∀ i r (v : Fin 26 → M.Domain), Rd_entry_d i r F → Rt_tuple_d v r →
       Wi_keep_d (v 23) (v 24) (v 25) Q₀ G₀ U₀) :
     Ab_common_d hZF run.target P ω.val F := by
-  obtain_dep ⟨o,_,ho⟩ := hΩ.1.1
+  haveₛ⟨o,_,ho⟩ := hΩ.1.1
   chaseₛ [run.function] at o as ⟨r₀,_,first⟩
-  obtain_dep ⟨v₀,vr₀,_⟩ := run.columns_l hZF.1 model trans first
+  haveₛ⟨v₀,vr₀,_⟩ := run.columns_l hZF.1 model trans first
   have frame := (run.queues o r₀ v₀ first vr₀).frame
-  obtain_dep ⟨native,hwY⟩ := frame.target_l hZF hΩ run.target run.transitive
-  obtain_dep ⟨B,_,hB,_,space,_⟩ := run.seed
+  haveₛ⟨native,hwY⟩ := frame.target_l hZF hΩ run.target run.transitive
+  haveₛ⟨B,_,hB,_,space,_⟩ := run.seed
   let N := smdl_structure_l I (R := S.val) run.target.1.2.1
   let Ω : N.Domain := ⟨ω.val,hwY⟩
   let b : N.Domain := ⟨B,hB⟩
@@ -928,12 +929,12 @@ theoremₛ Ab_run_d.common_l {c P R : M.Domain} (model : Smem_d I c P R) (trans 
     exact (smem_member_l I run.target.1 run.target.2 x b).trans ((space x.val).trans
       ((and_iff_right hx).trans ((smem_fn0_l I hZF.1 run.target run.transitive Ω Ω x).symm.trans
         ⟨fn0_function_l (ZF.modelsKP native),fn0_of_function_l (ZF.modelsKP native)⟩)))
-  obtain_dep ⟨C,U,ctx⟩ := run.return_order_l hZF model trans hΩ
+  haveₛ⟨C,U,ctx⟩ := run.return_order_l hZF model trans hΩ
   obtain ⟨H₀,filter⟩ := run.filter_l hZF model trans hΩ ctx
-  obtain_dep ⟨d,X,V,J,σ,A,Q,T,lim⟩ := run.limit_l hZF model trans hΩ ctx system records
-  obtain_dep ⟨H,generic,members⟩ := lim.generic_l hZF model trans run ctx filter
+  haveₛ⟨d,X,V,J,σ,A,Q,T,lim⟩ := run.limit_l hZF model trans hΩ ctx system records
+  haveₛ⟨H,generic,members⟩ := lim.generic_l hZF model trans run ctx filter
   have same := lim.reals_l hZF model trans space run ctx filter generic members
-  obtain_dep ⟨θ,hθ,bound⟩ := run.height
+  haveₛ⟨θ,hθ,bound⟩ := run.height
   have height := lim.extension_height_l hZF run.target run.transitive bound generic
   have names := lim.real_name_l hZF generic same
   have common := lim.jensen_l hZF run.target native run.transitive (fun _ h => h) nativeSpace generic names height
@@ -968,7 +969,7 @@ theoremₛ Ab_common_d.upload_l {c P R : M.Domain} (model trans)
     (common : Ab_common_d hZF target P ω.val F) : Ab_upload_d hZF model ω hw F := by
   rcases common with ⟨native,Ω,B,eω,space,common⟩
   rcases common with ⟨θ,C,U,H₀,d,X,V,J,σ,A,Q,T,H,_,_,_,lim,_,_,_,_,_,_,_,jensen,truth⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,seed,_⟩ := jensen
+  haveₛ⟨_,_,_,_,_,_,_,seed,_⟩ := jensen
   let N := smdl_structure_l I (R := S.val) target.1.2.1
   let L := smdl_structure_l I (R := R) model.1.2.1
   let e : N.Domain → L.Domain := fun a => ⟨a.val,trans Y.val Y.property a.val a.property⟩
@@ -986,11 +987,11 @@ theoremₛ Ab_common_d.upload_l {c P R : M.Domain} (model trans)
   have output : Ab_upload_d hZF model (e Ω) lim.omega F := by
     refine ⟨e B,(show Rb_reals_d P Ω.val B.val from eω.symm ▸ space),?_⟩
     intro i r v ir vr
-    obtain_dep ⟨data,all⟩ := truth i r v ir vr
+    haveₛ⟨data,all⟩ := truth i r v ir vr
     refine ⟨data,?_⟩
     dsimp only
     intro n φ hc x accepted
-    obtain_dep ⟨b,bB,y,images,old⟩ := all φ hc x accepted
+    haveₛ⟨b,bB,y,images,old⟩ := all φ hc x accepted
     have decoded := Relative.lr_truth_decode_l native seed.1 hc bB old
     exact ⟨fun k => e (y k).val,images,
       Relative.Dr_truth_d.formula_image_l (ZF.modelsKP native) ext e inj full
@@ -1019,7 +1020,7 @@ theoremₛ Ab_run_d.finish_l {c P R} (model trans)
         Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ v 18 = k ∧ v 7 = v 20 ∧
         M.mem (v 21) (v 19) ∧ M.mem (v 21) (v 11)) ∧
       Ab_common_d hZF run.target P ω.val F ∧ Ab_upload_d hZF model ω hΩ F := by
-  obtain_dep ⟨D,H,T,Q,G,U,hist,diagram,trace,keep,cert⟩ := ab_outer_history_l hZF model trans hΩ run
+  haveₛ⟨D,H,T,Q,G,U,hist,diagram,trace,keep,cert⟩ := ab_outer_history_l hZF model trans hΩ run
   have common := run.common_l hZF model trans hΩ diagram
     (fun i r v ir vr => keep i (v 22) (v 23) (v 24) (v 25) (trace i r v ir vr))
   exact_pack ⟨D, H, T, Q, G, U, hist, diagram, trace, keep, cert, run.fair_l hZF model trans hΩ,

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Parameter.TemplateNumberEdgeRule
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.PrefixPullbackProjection
 import YesMetaZFC.SetTheory.Descriptive.Analytic.ForbiddenPrefix
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_TemplateNumberTree
 /-! # 禁止词的两列检查树及其实际投影 -/
@@ -25,27 +26,27 @@ private theoremₛ kq_zip_chart_l {ω Q N d h x f w}
     (zip : Td_zip_d x f w) (fd : M.IsSetFunctionFromTo I d Q ω) (fh : M.IsSetFunctionFromTo I h Q ω)
     (chart : ∀ q a b i, M.mem q Q → KPair_d M q a b → Np_d I N a b i → Rd_entry_d q i d ∧ Rd_entry_d q b h) :
     ∃ p, Fn0_d ω ω p ∧ Rp_d I N x f p ∧ Fseq_recode_d I d w p ∧ Fseq_recode_d I h w f := by
-  obtain_dep ⟨p,fp,rec⟩ := ZF.fseq_compose_l I Z fd (fn0_function_l K fw)
+  haveₛ⟨p,fp,rec⟩ := ZF.fseq_compose_l I Z fd (fn0_function_l K fw)
   have typed {k a b q : M.Domain} (ka : Rd_entry_d k a x) (kb : Rd_entry_d k b f)
       (qab : KPair_d M q a b) := (fw.bound_l ((zip k q).mpr ⟨a,b,ka,kb,qab⟩)).2
   have rp : Rp_d I N x f p := by
     refine ⟨fp.1.1,fun k i => (rec.2 k i).trans ⟨?_,?_⟩⟩
     · rintro ⟨q,kq,qi⟩
-      obtain_dep ⟨a,b,ka,kb,qab⟩ := (zip k q).mp kq
-      obtain_dep ⟨j,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
+      haveₛ⟨a,b,ka,kb,qab⟩ := (zip k q).mp kq
+      haveₛ⟨j,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
       chaseₛ
     · rintro ⟨a,b,ka,kb,h⟩
-      obtain_dep ⟨q,qab⟩ := (I).total a b
+      haveₛ⟨q,qab⟩ := (I).total a b
       exact ⟨q,(zip k q).mpr ⟨a,b,ka,kb,qab⟩,(chart q a b i (typed ka kb qab) qab h).1⟩
   refine_pack ⟨p,fn0_of_function_l K fp,rp,rec,(fn0_function_l K ff).1.1,fun k b => ⟨?_,?_⟩⟩
   · intro kb
     chaseₛ [fx] at k as ⟨a,aw,ka⟩
-    obtain_dep ⟨q,qab⟩ := (I).total a b
-    obtain_dep ⟨i,_,h⟩ := np_total_l I digits aw (ff.bound_l kb).2
+    haveₛ⟨q,qab⟩ := (I).total a b
+    haveₛ⟨i,_,h⟩ := np_total_l I digits aw (ff.bound_l kb).2
     exact ⟨q,(zip k q).mpr ⟨a,b,ka,kb,qab⟩,(chart q a b i (typed ka kb qab) qab h).2⟩
   · rintro ⟨q,kq,qb⟩
-    obtain_dep ⟨a,b',ka,kb,qab⟩ := (zip k q).mp kq
-    obtain_dep ⟨i,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
+    haveₛ⟨a,b',ka,kb,qab⟩ := (zip k q).mp kq
+    haveₛ⟨i,_,h⟩ := np_total_l I digits (fx.bound_l ka).2 (ff.bound_l kb).2
     balance [fh.1.2]
 
 private theoremₛ kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S₁ T N d h x}
@@ -68,11 +69,11 @@ private theoremₛ kq_checked_projection_l {ω Q F C B₀ B₁ T₀ T₁ S₀ S�
       ((p₁.branch_l I Z hw fd words reals (fn0_function_l K fw) rec).trans (kq_avoid_branch_l nodes₁ sub₁)))
   refine (tp_zip_branch_l Z prod fx).trans ⟨?_,?_⟩
   · rintro ⟨f,w,ff,fw,zip,br⟩
-    obtain_dep ⟨p,fp,rp,rec,col⟩ := fillₛ kq_zip_chart_l via []
+    haveₛ⟨p,fp,rp,rec,col⟩ := kq_zip_chart_l via []
     balance via []
   · rintro ⟨f,p,ff,fp,rp,hf,hp⟩
-    obtain_dep ⟨w,fw,zip⟩ := td_zip_exists_l Z prod fx ff
-    obtain_dep ⟨q,fq,rq,rec,col⟩ := fillₛ kq_zip_chart_l via []
+    haveₛ⟨w,fw,zip⟩ := td_zip_exists_l Z prod fx ff
+    haveₛ⟨q,fq,rq,rec,col⟩ := kq_zip_chart_l via []
     have eq := rp_unique_l I Z.1 rq rp
     balance via []
 
@@ -88,15 +89,15 @@ theoremₛ kq_checked_tree_l {ω N C B₀ B₁} (hw digits reals sub₀ sub₁) 
               Rp_d (kp_pair_l (ZF.modelsKP ZE)) (e N) x f p ∧ Af_avoid_d (e B₀) f ∧ Af_avoid_d (e B₁) p) := by
   have sep : Sep0_schema_d M := Sep_schema_d.bounded_l (ZF.separates_l Z)
   obtainₛ Q, prod := ⟪ω × ω⟫ using I
-  obtain_dep ⟨F,words⟩ := ZF.fseq_space_exists_l I Z hw Q
-  obtain_dep ⟨d,fd,rd⟩ := np_encode_function_l Z digits prod
-  obtain_dep ⟨g,h,fg,fh,rh⟩ := cl_pair_maps_l Z prod
+  haveₛ⟨F,words⟩ := ZF.fseq_space_exists_l I Z hw Q
+  haveₛ⟨d,fd,rd⟩ := np_encode_function_l Z digits prod
+  haveₛ⟨g,h,fg,fh,rh⟩ := cl_pair_maps_l Z prod
   obtainₛ C₂, square := ⟪C ×ₖ C⟫
-  obtain_dep ⟨T₀,R₀,n₀,ht₀,e₀⟩ := af_tree_exists_l Z.1 sep (ω := ω) (X := ω) (B := B₀) square
-  obtain_dep ⟨T₁,R₁,n₁,ht₁,e₁⟩ := af_tree_exists_l Z.1 sep (ω := ω) (X := ω) (B := B₁) square
+  haveₛ⟨T₀,R₀,n₀,ht₀,e₀⟩ := af_tree_exists_l Z.1 sep (ω := ω) (X := ω) (B := B₀) square
+  haveₛ⟨T₁,R₁,n₁,ht₁,e₁⟩ := af_tree_exists_l Z.1 sep (ω := ω) (X := ω) (B := B₁) square
   obtain ⟨S₀,p₀⟩ := tr_pull_exists_l I Z h F T₀
   obtain ⟨S₁,p₁⟩ := tr_pull_exists_l I Z d F T₁
-  obtain_dep ⟨T,meet⟩ := tree_inter_exists_l Z S₀ S₁
+  haveₛ⟨T,meet⟩ := tree_inter_exists_l Z S₀ S₁
   refine_pack ⟨Q,F,T,prod,words,by balance [tree_inter_l, p₀.tree_l, p₁.tree_l] ,?_⟩
   intro E ZE e ei ef hw' x fx
   let KE := ZF.modelsKP ZE
@@ -110,9 +111,9 @@ theoremₛ kq_checked_tree_l {ω N C B₀ B₁} (hw digits reals sub₀ sub₁) 
   have chart q a b i (qQ : E.mem q (e Q)) (ab : KPair_d E q a b) (v : Np_d J (e N) a b i) :
       Rd_entry_d q i (e d) ∧ Rd_entry_d q b (e h) := by
     obtain ⟨q₀,hq,rfl⟩ := (ef Q q).mp qQ
-    obtain_dep ⟨a₀,aw,b₀,bw,code⟩ := (prod q₀).mp hq
+    haveₛ⟨a₀,aw,b₀,bw,code⟩ := (prod q₀).mp hq
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E ab (image_kpair_l e ef code)
-    obtain_dep ⟨i₀, iw, p, pc, pi⟩ := np_total_l I digits aw bw
+    haveₛ⟨i₀, iw, p, pc, pi⟩ := np_total_l I digits aw bw
     have lift : Np_d J (e N) (e a₀) (e b₀) (e i₀) := ⟨e p,image_kpair_l e ef pc,(en p i₀ N).mp pi⟩
     have eq := np_unique_l J ds v lift
     exact ⟨eq.symm ▸ (en q₀ i₀ d).mp ((rd q₀ i₀).mpr ⟨hq,a₀,b₀,aw,bw,⟨p,pc,pi⟩,code⟩),
@@ -147,7 +148,7 @@ private theoremₛ kq_tuple_image_l {E : Structure.{u}} (e : M.Domain → E.Doma
   induction n generalizing q with
   | zero => exact congrArg e (show q = w 0 from h)
   | succ n ih =>
-    obtain_dep ⟨p,c,r⟩ := h
+    haveₛ⟨p,c,r⟩ := h
     exact ⟨e p,image_kpair_l e full c,ih r⟩
 
 /-- 在地面构造一棵实际检查树。在外部，整枝的存在恰好等于原有界公式
@@ -167,17 +168,17 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
   obtain ⟨p⟩ := kq_num_program_l Z c hw ψ
   have tw i : M.mem (c.tag i) ω := c.numeric _ ((c.cover _).mpr (.inr ⟨i,rfl⟩))
   let w : Rt_env ω n := Fin.lastCases ⟨p.zero,p.zw⟩ (fun i => ⟨c.tag i,tw i⟩)
-  obtain_dep ⟨row,rowX,wr⟩ := p.grid.row_exists_l (I).total w
-  obtain_dep ⟨G,H,slot⟩ := kq_query_tables_l Z hw digits c.tag
+  haveₛ⟨row,rowX,wr⟩ := p.grid.row_exists_l (I).total w
+  haveₛ⟨G,H,slot⟩ := kq_query_tables_l Z hw digits c.tag
   obtainₛ L, prod := ⟪ω × ω⟫ using I
   let d₀ := kq_domain_rule_m ω c.V c.H p.dt c.D p.one
   let r₀ := kq_root_rule_m ω c.V c.H p.root row p.one
   let e₁ := kq_edge_rule_m ω c.D c.V c.H G H L N p.rt p.zero p.one
   have restricted q := (space q).trans (exists_congr fun l => and_congr_right fun _ =>
     ⟨fn0_of_function_l K,fn0_function_l K⟩)
-  obtain_dep ⟨B₀,s₀,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord restricted (p.rules_m ++ [d₀,r₀])
-  obtain_dep ⟨B₁,s₁,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord restricted [e₁]
-  obtain_dep ⟨Q,F,T,pair,words,tree,proj⟩ := kq_checked_tree_l Z hw digits space
+  haveₛ⟨B₀,s₀,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord restricted (p.rules_m ++ [d₀,r₀])
+  haveₛ⟨B₁,s₁,_⟩ := af_rules_forbidden_exact_l Z.1 sep hw ord restricted [e₁]
+  haveₛ⟨Q,F,T,pair,words,tree,proj⟩ := kq_checked_tree_l Z hw digits space
     (fun a h => ((s₀ a).mp h).1) (fun a h => ((s₁ a).mp h).1)
   refine_pack ⟨Q,F,T,pair,words,tree,?_⟩
   intro E ZE e ei ef hω v x raw free
@@ -230,7 +231,7 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
           (Nr_trace.root_tag_l ψ p'.root p'.tags)))) (p'.rows n _ rowX') h))))
   let link a b : Prop := Kq_old_link_d (e c.V) (e c.H) a b ∨
     ∃ i, b = t i ∧ Kq_slot_link_d (e c.V) (e c.H) (v i) a
-  obtain_dep ⟨g,gF,tables,readSlot⟩ := slot E ZE e ei ef
+  haveₛ⟨g,gF,tables,readSlot⟩ := slot E ZE e ei ef
   have prod' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair KE) e ei ef prod
   have digits' := kq_digits_image_l Z ZE e ei ef digits
   have fx := raw.real_l.1
@@ -251,7 +252,7 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
       balance [kq_expected_read_l, readSlot, fh.1]
     refine basic.trans ⟨?_,?_⟩
     · intro h a b aD bD q code
-      obtain_dep ⟨i,iw,s⟩ := kq_sample_exists_l (V := e c.V) (H := e c.H) (a := a) p'.zw
+      haveₛ⟨i,iw,s⟩ := kq_sample_exists_l (V := e c.V) (H := e c.H) (a := a) p'.zw
       chaseₛ
     · balance via []
   have from_edge {R f : E.Domain} (er : Nr_bits_read_d (e c.V) (e c.H) f p'.one (p'.X 1) p'.rt R)
@@ -262,22 +263,22 @@ theoremₛ kq_bounded_tree_l {ω N C} (hw : M.IsOmega ω) (digits : Npair_d I ω
       fun h => ⟨q,code,(er q qX).mp h⟩⟩
   refine (fillₛ proj via []).trans ⟨?_,?_⟩
   · rintro ⟨f,y,ff,fy,fp,a₀,a₁⟩
-    obtain_dep ⟨pass,db,root⟩ := (check₀ ff).mp a₀
-    obtain_dep ⟨D,R,dw,db',er,ev⟩ := fillₛ p'.read_l via []
+    haveₛ⟨pass,db,root⟩ := (check₀ ff).mp a₀
+    haveₛ⟨D,R,dw,db',er,ev⟩ := p'.read_l via []
     have eq : D = e c.D := ZE.1.eq_of_same_members _ _ fun a => ⟨fun h =>
       (db a (dw a h)).mp ((db' a (dw a h)).mpr h),fun h => (db' a (sub a h)).mp ((db a (sub a h)).mpr h)⟩
     have value := (ψread dw).mp (ev.mp root)
     subst D
     have pairs a b (aD : E.mem a (e c.D)) (bD : E.mem b (e c.D)) : Rd_entry_d a b R ↔ link a b := by
-      obtain_dep ⟨q,c⟩ := (J).total a b
+      haveₛ⟨q,c⟩ := (J).total a b
       exact (from_edge er (sub a aD) (sub b bD) c).trans ((check₁ ff fy fp).mp a₁ a b aD bD q c)
     balance [Iff.mp _ value, c.truth_l]
   · intro truth
-    obtain_dep ⟨R,_,read⟩ := kq_number_graph_l ZE (V := e c.V) (H := e c.H) (D := e c.D) t v
+    haveₛ⟨R,_,read⟩ := kq_number_graph_l ZE (V := e c.V) (H := e c.H) (D := e c.D) t v
     have truth' := (c.truth_l Z ZE e ei ef hw hω v fv (fun a b ha hb =>
       (read a b).trans (and_iff_right ha |>.trans (and_iff_right hb))) φ closed bounded free).mpr truth
-    obtain_dep ⟨f,ff,pass,root,db,er⟩ := fillₛ p'.cert_l via [(ψread sub).mpr truth']
-    obtain_dep ⟨y,fy,fp⟩ := rp_exists_l J ZE digits' (fn0_function_l KE fx) (fn0_function_l KE ff)
+    haveₛ⟨f,ff,pass,root,db,er⟩ := p'.cert_l via [(ψread sub).mpr truth']
+    haveₛ⟨y,fy,fp⟩ := rp_exists_l J ZE digits' (fn0_function_l KE fx) (fn0_function_l KE ff)
     refine_pack ⟨f,y,ff,fn0_of_function_l KE fy,fp,(check₀ ff).mpr ⟨pass,db,root⟩,
       (check₁ ff (fn0_of_function_l KE fy) fp).mpr ?_⟩
     intro a b aD bD q code

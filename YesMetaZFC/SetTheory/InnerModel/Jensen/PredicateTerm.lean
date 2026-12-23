@@ -43,29 +43,29 @@ variable {k : M.Models KP} {i j l t a x y z v : M.Domain}
 
 theoremₛ Ra_pairing_d.label_l (s : Ra_pairing_d k κ Q h) (ik : M.mem i κ) (jk : M.mem j κ) :
     ∃ a, M.mem a κ ∧ Ra_label_d Q h i j a := by
-  obtain_dep ⟨p, pair⟩ := (kp_pair_l k).total i j
+  haveₛ⟨p, pair⟩ := (kp_pair_l k).total i j
   have pq := (s.square p).mpr ⟨i, ik, j, jk, pair⟩
   balance via [s.inj.1.2.2 p pq]
 
 theoremₛ Ra_pairing_d.pack_l (s)
     (tk : M.mem t κ) (ik jk) (lk : M.mem l κ) :
     ∃ a, M.mem a κ ∧ Ra_pack_d κ Q h t i j l a := by
-  obtain_dep ⟨b, bk, ti⟩ := s.label_l tk ik
-  obtain_dep ⟨d, dk, jl⟩ := s.label_l jk lk
-  obtain_dep ⟨a, ak, bd⟩ := s.label_l bk dk
+  haveₛ⟨b, bk, ti⟩ := s.label_l tk ik
+  haveₛ⟨d, dk, jl⟩ := s.label_l jk lk
+  haveₛ⟨a, ak, bd⟩ := s.label_l bk dk
   balance via []
 
 theoremₛ Ra_pairing_d.label_inj_l {i' j'} (s)
     (u : Ra_label_d Q h i j a) (v : Ra_label_d Q h i' j' a) : i = i' ∧ j = j' := by
-  obtain_dep ⟨p, _, px, pa⟩ := u
-  obtain_dep ⟨q, _, qx, qa⟩ := v
+  haveₛ⟨p, _, px, pa⟩ := u
+  haveₛ⟨q, _, qx, qa⟩ := v
   chaseₛ [s.inj]
 
 theoremₛ Ra_pairing_d.pack_inj_l {t' i' j' l'} (s)
     (u : Ra_pack_d κ Q h t i j l a) (v : Ra_pack_d κ Q h t' i' j' l' a) :
     t = t' ∧ i = i' ∧ j = j' ∧ l = l' := by
-  obtain_dep ⟨_, _, _, _, ti, jl, bd⟩ := u
-  obtain_dep ⟨_, _, _, _, ti', jl', bd'⟩ := v
+  haveₛ⟨_, _, _, _, ti, jl, bd⟩ := u
+  haveₛ⟨_, _, _, _, ti', jl', bd'⟩ := v
   obtain ⟨rfl, rfl⟩ := s.label_inj_l bd bd'
   balance via [s.label_inj_l]
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Kuratowski
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.KP.Kuratowski
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Syntax
 /-! # Jensen 有限基及保持传递性的一步运算
@@ -166,17 +167,17 @@ theorem rd_entry0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x y R : Term n)
 
 theorem rd_entry_bound_l {R S T x y : M.Domain} (hS : M.IsUnionOf S R) (hT : M.IsUnionOf T S)
     (h : Rd_entry_d x y R) : M.mem x T ∧ M.mem y T := by
-  obtain_dep ⟨p, hp, hpR⟩ := h
+  haveₛ⟨p, hp, hpR⟩ := h
   have bound z (hz : z = x ∨ z = y) : M.mem z T := by
-    obtain_dep ⟨q, hq, hz⟩ := (kpair_union_l M hp z).mpr hz
+    haveₛ⟨q, hq, hz⟩ := (kpair_union_l M hp z).mpr hz
     exact (hT z).mpr ⟨q, (hS q).mpr ⟨p, hpR, hq⟩, hz⟩
   balance via []
 
 theorem rd_entry_transitive_l {T F a b : M.Domain} (hT : M.TransitiveSet T) (hF : M.mem F T)
     (h : Rd_entry_d a b F) : M.mem a T ∧ M.mem b T := by
-  obtain_dep ⟨p, hp, hpf⟩ := h
+  haveₛ⟨p, hp, hpf⟩ := h
   have lift z (hz : z = a ∨ z = b) : M.mem z T := by
-    obtain_dep ⟨s, hs, hz⟩ := (kpair_union_l M hp z).mpr hz
+    haveₛ⟨s, hs, hz⟩ := (kpair_union_l M hp z).mpr hz
     balance [hT, (hT p (hT F hF p hpf) s hs)]
   balance via []
 
@@ -214,12 +215,12 @@ theorem rd_fiber0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R y D : Term n)
     exact ⟨fun x => (h x).mp, fun p hp _ _ x _ hx => (h x).mpr ⟨p, hx, hp⟩⟩
 
 theorem rd_fiber_exists_l (hKP : M.Models KP) (R y : M.Domain) : ∃ D, Rd_fiber_d R y D := by
-  obtain_dep ⟨S, hS⟩ := KP.exists_union hKP R
-  obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
+  haveₛ⟨S, hS⟩ := KP.exists_union hKP R
+  haveₛ⟨T, hT⟩ := KP.exists_union hKP S
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨D, hD⟩ := KP.separation_exists_d hKP φ envₛ[y, R] T
+  haveₛ⟨D, hD⟩ := KP.separation_exists_d hKP φ envₛ[y, R] T
   refine ⟨D, fun x => (hD x).trans ?_⟩
   simp only [schema_eval, φ, rd_entry0_sat_l hKP.1]
   exact ⟨And.right, fun h => ⟨(rd_entry_bound_l hS hT h).1, h⟩⟩
@@ -241,8 +242,8 @@ theorem rd_fibers_exists_l (hKP : M.Models KP) (R Y : M.Domain) :
 
 theorem rd_triples_exists_l (hKP : M.Models KP) (A B C : M.Domain) :
     ∃ W, ∀ t, M.mem t W ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b B ∧ ∃ c, M.mem c C ∧ Rd_triple_d t a b c := by
-  obtain_dep ⟨P, hP⟩ := KP.kprod_exists_l hKP B C
-  obtain_dep ⟨W, hW⟩ := KP.kprod_exists_l hKP A P
+  haveₛ⟨P, hP⟩ := KP.kprod_exists_l hKP B C
+  haveₛ⟨W, hW⟩ := KP.kprod_exists_l hKP A P
   refine ⟨W, fun t => (hW t).trans ?_⟩
   constructor
   · rintro ⟨a, ha, p, hp, ht⟩
@@ -252,10 +253,10 @@ theorem rd_triples_exists_l (hKP : M.Models KP) (A B C : M.Domain) :
 
 private theorem mixed_exists_l (hKP : M.Models KP) (k : Bool) (X R z : M.Domain) :
     ∃ W, Rd_fun_d (if k then .last else .mid) X R z W := by
-  obtain_dep ⟨S, hS⟩ := KP.exists_union hKP R
-  obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
-  obtain_dep ⟨U, hU⟩ := KP.exists_unionOfTwo hKP X T
-  obtain_dep ⟨B, hB⟩ := rd_triples_exists_l hKP U U U
+  haveₛ⟨S, hS⟩ := KP.exists_union hKP R
+  haveₛ⟨T, hT⟩ := KP.exists_union hKP S
+  haveₛ⟨U, hU⟩ := KP.exists_unionOfTwo hKP X T
+  haveₛ⟨B, hB⟩ := rd_triples_exists_l hKP U U U
   let ρ : Env M 3 := ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push U
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
@@ -268,7 +269,7 @@ private theorem mixed_exists_l (hKP : M.Models KP) (k : Bool) (X R z : M.Domain)
       (if k then M.mem c X ∧ Rd_entry_d a b R else M.mem b X ∧ Rd_entry_d a c R) ∧ Rd_triple_d t a b c := by
     cases k <;> simp only [schema_eval, φ, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1, rd_triple0_sat_l hKP.1] <;> rfl
-  obtain_dep ⟨W, hW⟩ := KP.separation_exists_d hKP φ ρ B
+  haveₛ⟨W, hW⟩ := KP.separation_exists_d hKP φ ρ B
   refine ⟨W, fun t => (hW t).trans ?_⟩
   change (M.mem t B ∧ φ.toUnarySchema.denote ρ t) ↔ _
   rw [hφ t]
@@ -283,19 +284,19 @@ private theorem mixed_exists_l (hKP : M.Models KP) (k : Bool) (X R z : M.Domain)
       And.intro ((hB t).mpr ⟨a, ha, b, hb, c, hc, ht⟩) ⟨a, ha, b, hb, c, hc, h, ht⟩
     cases k with
     | false =>
-      obtain_dep ⟨a, b, c, hb, hr, ht⟩ := h
+      haveₛ⟨a, b, c, hb, hr, ht⟩ := h
       have ha := rd_entry_bound_l hS hT hr
       exact pack a b c ((hU a).mpr (Or.inr ha.1)) ((hU b).mpr (Or.inl hb))
         ((hU c).mpr (Or.inr ha.2)) ⟨hb, hr⟩ ht
     | true =>
-      obtain_dep ⟨a, b, c, hc, hr, ht⟩ := h
+      haveₛ⟨a, b, c, hc, hr, ht⟩ := h
       have ha := rd_entry_bound_l hS hT hr
       exact pack a b c ((hU a).mpr (Or.inr ha.1)) ((hU b).mpr (Or.inr ha.2))
         ((hU c).mpr (Or.inl hc)) ⟨hc, hr⟩ ht
 
 theorem rd_opair_value_l (hE : Extensional M) {p x y z : M.Domain} (h : KPair_d M p x y) :
     Rd_fun_d .opair x y z p := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := h
+  haveₛ⟨s, t, hs, ht, hp⟩ := h
   intro v
   refine (hp v).trans (or_congr ?_ ?_)
   · exact ⟨fun h => h.symm ▸ hs, fun hv => hv.eq hE hs⟩
@@ -303,7 +304,7 @@ theorem rd_opair_value_l (hE : Extensional M) {p x y z : M.Domain} (h : KPair_d 
 
 theorem rd_triple_value_l (hE : Extensional M) {p x y z : M.Domain} (h : Rd_triple_d p x y z) :
     Rd_fun_d .triple x y z p := by
-  obtain_dep ⟨q, hq, hp⟩ := h
+  haveₛ⟨q, hq, hp⟩ := h
   intro t
   refine (rd_opair_value_l (z := z) hE hp t).trans (or_congr Iff.rfl ?_)
   exact ⟨fun ht => ⟨q, hq, ht⟩, fun ⟨r, hr, ht⟩ => (kpair_unique_l M hE hr hq) ▸ ht⟩
@@ -322,15 +323,15 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
   | pair => balance [KP.exists_pair]
   | diff => balance [KP.difference_exists_d]
   | prod =>
-    obtain_dep ⟨w, hw⟩ := KP.kprod_exists_l hKP x y
+    haveₛ⟨w, hw⟩ := KP.kprod_exists_l hKP x y
     exact ⟨w, fun t => (hw t).trans ⟨fun ⟨a, ha, b, hb, ht⟩ => ⟨a, b, ha, hb, ht⟩,
       fun ⟨a, b, ha, hb, ht⟩ => ⟨a, ha, b, hb, ht⟩⟩⟩
   | mid => balance [mixed_exists_l hKP false]
   | last => balance [mixed_exists_l hKP true]
   | union => balance [KP.exists_union]
   | range =>
-    obtain_dep ⟨S, hS⟩ := KP.exists_union hKP x
-    obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
+    haveₛ⟨S, hS⟩ := KP.exists_union hKP x
+    haveₛ⟨T, hT⟩ := KP.exists_union hKP S
     let ρ : Env M 2 := (⟨fun _ => x, fun _ => x⟩ : Env M 1).push T
     let φ : Delta0UnarySchema 2 := {
       code := closedₛ set! (y z R) ⟪∃ x ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
@@ -338,14 +339,14 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     have hφ t : φ.toUnarySchema.denote ρ t ↔ ∃ a, M.mem a T ∧ Rd_entry_d a t x := by
       simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
       rfl
-    obtain_dep ⟨w, hw⟩ := KP.separation_exists_d hKP φ ρ T
+    haveₛ⟨w, hw⟩ := KP.separation_exists_d hKP φ ρ T
     refine ⟨w, fun t => (hw t).trans ?_⟩
     change (M.mem t T ∧ φ.toUnarySchema.denote ρ t) ↔ _
     rw [hφ t]
     exact ⟨fun ⟨_, a, _, h⟩ => ⟨a, h⟩, fun ⟨a, h⟩ =>
       ⟨(rd_entry_bound_l hS hT h).2, a, (rd_entry_bound_l hS hT h).1, h⟩⟩
   | mem =>
-    obtain_dep ⟨B, hB⟩ := KP.kprod_exists_l hKP x x
+    haveₛ⟨B, hB⟩ := KP.kprod_exists_l hKP x x
     let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
     let φ : Delta0UnarySchema 1 := {
       code := closedₛ set! (p z) ⟪∃ x ∈ z, ∃ y ∈ z, x ∈ y ∧ ⌜kpair0_m⌝ₚ(p, x, y)⟫
@@ -355,7 +356,7 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
       simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, kpair0_sat_l hKP.1]
       rfl
-    obtain_dep ⟨w, hw⟩ := KP.separation_exists_d hKP φ ρ B
+    haveₛ⟨w, hw⟩ := KP.separation_exists_d hKP φ ρ B
     refine ⟨w, fun t => (hw t).trans ?_⟩
     change (M.mem t B ∧ φ.toUnarySchema.denote ρ t) ↔ _
     rw [hφ t]
@@ -364,12 +365,12 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
   | fibers => balance [rd_fibers_exists_l]
   | opair => exact (I.total x y).imp (fun p hp => rd_opair_value_l hKP.1 hp)
   | triple =>
-    obtain_dep ⟨q, hq⟩ := I.total y z
-    obtain_dep ⟨p, hp⟩ := I.total x q
+    haveₛ⟨q, hq⟩ := I.total y z
+    haveₛ⟨p, hp⟩ := I.total x q
     exact ⟨p, rd_triple_value_l hKP.1 ⟨q, hq, hp⟩⟩
   | adj =>
-    obtain_dep ⟨q, hq⟩ := I.total y z
-    obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP x q
+    haveₛ⟨q, hq⟩ := I.total y z
+    haveₛ⟨p, hp⟩ := KP.exists_pair hKP x q
     exact ⟨p, rd_adj_value_l hKP.1 hq hp⟩
   | fiber => balance [rd_fiber_exists_l]
 

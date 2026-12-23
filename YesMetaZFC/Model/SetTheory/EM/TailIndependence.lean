@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.EM.TailRegression
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapowerSeed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标准项在相隔尾列上的回归独立性 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -171,18 +172,18 @@ theoremₛ st_tail_independent_l (z : M.Models ZF) {ω κ U H c X R B u}
       (iv : ∀ i j, i < j → M.mem (v i) (v j)) (cross : ∀ i j, M.mem (h i) (v j)) :
       ∃ y : N.Domain, M.mem y.val (v 0) ∧ value v hv y :=
     reg.elim (move a v ha hv ia iv hₐ cross) (move b v hb hv ib iv hb₀ cross)
-  obtain_dep ⟨δ,hδ,bd⟩ := ti_head_bound_l h (fun i => HK _ (hh i)) ih ⟨a 0,HK _ (ha 0)⟩
-  obtain_dep ⟨J,hJ,tail⟩ := fillₛ nu_tail_l via []
+  haveₛ⟨δ,hδ,bd⟩ := ti_head_bound_l h (fun i => HK _ (hh i)) ih ⟨a 0,HK _ (ha 0)⟩
+  haveₛ⟨J,hJ,tail⟩ := nu_tail_l via []
   obtainₛ L, inter := ⟪z ∈ H | z ∈ J⟫
   haveₛ hL := FilterZF.inter_mem_d via [hU.1]
   have LH x (hx : M.mem x L) := ((inter x).mp hx).1
   have above (v : Fin (n+1) → M.Domain) (hv : ∀ i, M.mem (v i) L) i j : M.mem (h i) (v j) := by
     have lt := ((tail _).mp ((inter _).mp (hv j)).2).2
     exact (bd i).elim (fun e => e.symm ▸ lt) (fun e => (ord.mem (HK _ (LH _ (hv j)))).transitive δ lt _ e)
-  obtain_dep ⟨v,w,y,hv,hw',hy,iv,iw,vw,vval,wval⟩ :=
+  haveₛ⟨v,w,y,hv,hw',hy,iv,iw,vw,vval,wval⟩ :=
     st_separated_values_l z hw ord src tr sub hU nc cp nm hL φ cl pv px (by
       intro v hv iv
-      obtain_dep ⟨y,hy,q⟩ := regAll v (fun i => LH _ (hv i)) iv (above v hv)
+      haveₛ⟨y,hy,q⟩ := regAll v (fun i => LH _ (hv i)) iv (above v hv)
       exact ⟨y.val,hy,q⟩)
   let join (v w : Fin (n+1) → M.Domain) : Fin (r+((n+1)+(n+1))) → M.Domain :=
     Fin.addCases h (Fin.addCases v w)
@@ -241,9 +242,9 @@ theoremₛ ti_earlier_tuple_l (z) {κ H e β} (ord)
     ∃ a : Fin (n+1) → M.Domain, (∀ k, M.mem (a k) H) ∧
       (∀ k, ∃ ξ, M.mem ξ β ∧ Rd_entry_d ξ (a k) e) ∧ (∀ k l, k < l → M.mem (a k) (a l)) ∧
       (∀ k l, M.mem (h k) (a l)) ∧ ∀ k l, M.mem (a k) (b l) := by
-  obtain_dep ⟨δ,hδ,bd⟩ := ti_head_bound_l i hi oi lim.2.1
-  obtain_dep ⟨s,hs,ds⟩ := lim.2.2 δ hδ
-  obtain_dep ⟨f,fs,inβ,inc⟩ := em_tail_exists_l (fun x hx => lim.1.mem hx) lim.2.2 n hs
+  haveₛ⟨δ,hδ,bd⟩ := ti_head_bound_l i hi oi lim.2.1
+  haveₛ⟨s,hs,ds⟩ := lim.2.2 δ hδ
+  haveₛ⟨f,fs,inβ,inc⟩ := em_tail_exists_l (fun x hx => lim.1.mem hx) lim.2.2 n hs
   have fκ k := ord.transitive β hβ _ (inβ k)
   obtainₛ a from wt_collect_l (fun k => enum.2.2 (f k) (fκ k))
   have head k l : M.mem (i k) (f l) := by

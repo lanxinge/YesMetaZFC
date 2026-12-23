@@ -34,15 +34,15 @@ set_predicate Dj_mouse_lt_d / dj_mouse_lt_m (ω s t) in M using k, k.1 :=
 
 theoremₛ Dj_mouse_key_d.tuple_l {k : M.Models KP} {ω κ F s x : M.Domain}
     (m : Dj_mouse_key_d k ω κ F s x) : Dj_key_tuple_d k ω x := by
-  obtain_dep ⟨D,X,U,_,mouse,_,a,ρ,p,code,h⟩ := m
-  obtain_dep ⟨oa,fin,ord,_,_,_,_,_,_,_,_,_,_,_,_,_,std,_⟩ := h
+  haveₛ⟨D,X,U,_,mouse,_,a,ρ,p,code,h⟩ := m
+  haveₛ⟨oa,fin,ord,_,_,_,_,_,_,_,_,_,_,_,_,_,std,_⟩ := h
   have st := dj_stage0_iff_l.mp mouse.1
   exact ⟨a,ρ,p,code,oa,st.ordinal.mem std.1.1,fin,ord⟩
 
 theoremₛ Dj_mouse_key_d.unique_l (Z : M.Models ZF) {ω κ F s x y}
     (mx : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F s x) (my : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F s y) : x = y := by
-  obtain_dep ⟨D,X,U,sx,_,_,a,ρ,p,tx,kx⟩ := mx
-  obtain_dep ⟨E,Y,V,sy,_,_,b,σ,q,ty,ky⟩ := my
+  haveₛ⟨D,X,U,sx,_,_,a,ρ,p,tx,kx⟩ := mx
+  haveₛ⟨E,Y,V,sy,_,_,b,σ,q,ty,ky⟩ := my
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l sx sy
   obtain ⟨rfl,rfl,rfl⟩ := kx.unique_l Z ky
   balance [rd_fun_unique_l, rd_triple_value_l, Z.1]
@@ -50,8 +50,8 @@ theoremₛ Dj_mouse_key_d.unique_l (Z : M.Models ZF) {ω κ F s x y}
 theoremₛ Dj_mouse_key_d.injective_l (Z) {ω κ F s t x}
     (hw : M.IsOmega ω) (mx)
     (my : Dj_mouse_key_d (ZF.modelsKP Z) ω κ F t x) : s = t := by
-  obtain_dep ⟨D,X,U,sx,m,_,a,ρ,p,tx,kx⟩ := mx
-  obtain_dep ⟨E,Y,V,sy,n,_,b,σ,q,ty,ky⟩ := my
+  haveₛ⟨D,X,U,sx,m,_,a,ρ,p,tx,kx⟩ := mx
+  haveₛ⟨E,Y,V,sy,n,_,b,σ,q,ty,ky⟩ := my
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l tx ty
   obtain ⟨rfl,rfl,rfl⟩ := dj_key_injective_l Z hw m.2.2.1 n.2.2.1 kx ky
   balance [rd_fun_unique_l, rd_triple_value_l, Z.1]
@@ -60,10 +60,10 @@ theoremₛ dj_mouse_key_lt_stable_l (Z) {ω ℓ κ F P s t x y x' y'}
     (ℓκ : M.mem ℓ κ) (sx : Dj_mouse_key_d (ZF.modelsKP Z) ω ℓ F s x) (ty : Dj_mouse_key_d (ZF.modelsKP Z) ω ℓ F t y)
     (sx' : Dj_mouse_key_d (ZF.modelsKP Z) ω κ P s x') (ty' : Dj_mouse_key_d (ZF.modelsKP Z) ω κ P t y') :
     Dj_tuple_lt_d x y ↔ Dj_tuple_lt_d x' y' := by
-  obtain_dep ⟨D,X,U,h,_,_,a,ρ,p,w,k⟩ := sx
-  obtain_dep ⟨E,Y,V,h',_,_,b,σ,q,v,k'⟩ := ty
-  obtain_dep ⟨D',X',U',h₁,_,_,a',ρ',p',w',k₁⟩ := sx'
-  obtain_dep ⟨E',Y',V',h₂,_,_,b',σ',q',v',k₂⟩ := ty'
+  haveₛ⟨D,X,U,h,_,_,a,ρ,p,w,k⟩ := sx
+  haveₛ⟨E,Y,V,h',_,_,b,σ,q,v,k'⟩ := ty
+  haveₛ⟨D',X',U',h₁,_,_,a',ρ',p',w',k₁⟩ := sx'
+  haveₛ⟨E',Y',V',h₂,_,_,b',σ',q',v',k₂⟩ := ty'
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l h h₁
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l h' h₂
   exact (dj_tuple_lt_read_l w v).trans ((dj_key_lt_stable_l Z ℓκ k k' k₁ k₂).trans (dj_tuple_lt_read_l w' v').symm)
@@ -93,35 +93,35 @@ theoremₛ dj_family_comparison_l (Z : M.Models ZFC) {ω δ C} (hw) (od : M.IsOr
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨T,tr,cT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l z) C
-  obtain_dep ⟨ν,cardν⟩ := ZFC.cardinal_rep_l I Z T
+  haveₛ⟨T,tr,cT⟩ := KPi.transitive_cover_l (ZF.models_kpi_l z) C
+  haveₛ⟨ν,cardν⟩ := ZFC.cardinal_rep_l I Z T
   letₛ η := ⟪⋃(({ν, ω} as A) ∪ {δ} as B)⟫
   have oω := hw.isOrdinal k
   have oη := Structure.IsOrdinal.of_union k hη (fun x hx => by
     rcases (hB x).mp hx with hxA | rfl
     · exact ((hA x).mp hxA).elim (fun e => e.symm ▸ cardν.1.1) (fun e => e.symm ▸ oω)
     · exact od)
-  obtain_dep ⟨μ,cm,ημ⟩ := ZF.exists_cardinalAbove z I oη
+  haveₛ⟨μ,cm,ημ⟩ := ZF.exists_cardinalAbove z I oη
   have small x (ox : M.IsOrdinal x) (xB : M.mem x B) : M.mem x μ :=
     ordinal_down_l k ox cm.1 (fun y yx => (hη y).mpr ⟨x,xB,yx⟩) ημ
   have ωμ := small ω oω ((hB ω).mpr (.inl ((hA ω).mpr (.inr rfl))))
   have νμ := small ν cardν.1.1 ((hB ν).mpr (.inl ((hA ν).mpr (.inl rfl))))
   have δμ := small δ od ((hB δ).mpr (.inr rfl))
-  obtain_dep ⟨κ,sc,_⟩ := ZF.cardinalSuccessor_existsUnique (predecessor := μ) z I cm.1
+  haveₛ⟨κ,sc,_⟩ := ZF.cardinalSuccessor_existsUnique (predecessor := μ) z I cm.1
   have reg := ZFC.cardinal_succ_regular_l I Z hw ⟨cm,ZF.exists_inclusionInjection z I (cm.1.transitive ω ωμ)⟩ sc
   have ωκ := sc.1.1.transitive μ sc.2.1 ω ωμ
   have νκ := sc.1.1.transitive μ sc.2.1 ν νμ
   obtainₛ F from oc_club_filter_exists_l z κ
-  obtain_dep ⟨i,fi⟩ := cardν.2.symm z I
+  haveₛ⟨i,fi⟩ := cardν.2.symm z I
   refine ⟨κ,F,sc.1.1.transitive μ sc.2.1 δ δμ,⟨ωκ,reg,hF⟩,?_⟩
   intro s sC
-  obtain_dep ⟨D,X,U,x,m⟩ := fam s sC
+  haveₛ⟨D,X,U,x,m⟩ := fam s sC
   have xT := (rd_triple_mem_l x tr (tr C cT s sC)).2.1
   obtainₛ j, fj := ⟪X ↪ T⟫ using I via (tr X xT)
   have size : M.CardinalLessOrEqual I X ν := ZF.exists_compositionInjection z I fj fi.1
-  obtain_dep ⟨a,ρ,p,h⟩ := fillₛ m.regular_key_l via []
-  obtain_dep ⟨l,lp⟩ := I.total ρ p
-  obtain_dep ⟨r,ar⟩ := I.total a l
+  haveₛ⟨a,ρ,p,h⟩ := m.regular_key_l via []
+  haveₛ⟨l,lp⟩ := I.total ρ p
+  haveₛ⟨r,ar⟩ := I.total a l
   exact ⟨r,D,X,U,x,m,⟨ν,νκ,size⟩,a,ρ,p,⟨l,lp,ar⟩,h⟩
 
 end YesMetaZFC.SetTheory.InnerModel

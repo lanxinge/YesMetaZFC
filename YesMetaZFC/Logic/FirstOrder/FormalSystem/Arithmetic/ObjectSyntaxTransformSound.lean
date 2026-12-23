@@ -119,8 +119,8 @@ private theoremₛ rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : F
   · exact ⟨.node 0 [] , by simp, ite_eq_left hGuards⟩
   · exact ⟨.node 1 [] , by simp, ite_eq_left hGuards⟩
   · simpa [Meaning] using application_sound 3 _ _ _ _ _ _ (Or.inr rfl) hPremises
-  · obtain_dep ⟨left, hLeft, hLeftRun⟩ := hPremises.1
-    obtain_dep ⟨right, hRight, hRightRun⟩ := hPremises.2
+  · haveₛ⟨left, hLeft, hLeftRun⟩ := hPremises.1
+    haveₛ⟨right, hRight, hRightRun⟩ := hPremises.2
     exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] ,
       by balance [read_m, Eq.refl]⟩
   · exact fillₛ unary_sound .. (Or.inl ⟨rfl, rfl⟩) hPremises

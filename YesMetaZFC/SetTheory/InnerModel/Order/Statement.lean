@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InitialSigma1
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Definitional.Project.GlobalOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Global
 /-! # 逐层 Jensen 序的全局序律与 Δ₁ 判定
@@ -21,7 +22,7 @@ theoremₛ js_less_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (x y : Term 
   rw [js_less_m, binary_pred_sat_l, js_less_sat_l hKP]
 
 theoremₛ js_domain_l (hM : M.Models KPi) {x y : M.Domain} (h : Js_lt_d x y) : L_d x ∧ L_d y := by
-  obtain_dep ⟨a, U, R, ha, hu, hx, hy, _⟩ := h
+  haveₛ⟨a, U, R, ha, hu, hx, hy, _⟩ := h
   have hU := (js_value_constructible_l hM ha hu).1
   exact ⟨l_transitive_l hM hU hx, l_transitive_l hM hU hy⟩
 
@@ -30,24 +31,24 @@ theoremₛ js_irrefl_l (hM) (x : M.Domain) : ¬ Js_lt_d x x := by
   exact (js_coherence_l hM ha hu).2.1.linear.2.1.1 x hx hxx
 
 theoremₛ js_trans_l (hM) {x y z : M.Domain} (hxy : Js_lt_d x y) (hyz : Js_lt_d y z) : Js_lt_d x z := by
-  obtain_dep ⟨a, U, R, ha, hu, hy, hz, hyz⟩ := hyz
+  haveₛ⟨a, U, R, ha, hu, hy, hz, hyz⟩ := hyz
   haveₛ hx := js_less_initial_l via []
   exact (js_less_at_l hM ha hu hx hz).mpr ((js_coherence_l hM ha hu).2.1.linear.2.1.2 x hx y hy z hz
     ((js_less_at_l hM ha hu hx hy).mp hxy) hyz)
 
 theoremₛ js_compare_l (hM) {x y : M.Domain} (hx : L_d x) (hy : L_d y) :
     x = y ∨ Js_lt_d x y ∨ Js_lt_d y x := by
-  obtain_dep ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (n := 2) (Fin.cases x (fun _ => y)) (by rowₛ)
-  obtain_dep ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
+  haveₛ⟨a, U, ha, hU⟩ := l_finite_bound_l hM (n := 2) (Fin.cases x (fun _ => y)) (by rowₛ)
+  haveₛ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
   exact (ho.linear.2.2 x (hU 0) y (hU 1)).elim
     (fun he => Or.inl ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members x y he))
     (fun h => Or.inr (h.imp ((hr x y (hU 0) (hU 1)).mpr) ((hr y x (hU 1) (hU 0)).mpr)))
 
 theoremₛ js_min_l (hM) {X} (hX : ∀ x, M.mem x X → L_d x)
     (hn : ∃ x, M.mem x X) : Po_min_d Js_lt_d X := by
-  obtain_dep ⟨a, U, ha, hU⟩ := l_bound_l hM hX
-  obtain_dep ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
-  obtain_dep ⟨x, hx, hm⟩ := ho.least X hU hn
+  haveₛ⟨a, U, ha, hU⟩ := l_bound_l hM hX
+  haveₛ⟨R, ho, hr, _⟩ := jh_local_wellorder_l hM ha.1 ha.2
+  haveₛ⟨x, hx, hm⟩ := ho.least X hU hn
   exact ⟨x, hx, fun y hy => (hm y hy).elim
     (fun he => Or.inl ((KPi.models_iff_l.mp hM).1.1.eq_of_same_members x y he))
     (fun h => Or.inr ((hr x y (hU x hx) (hU y hy)).mpr h))⟩
@@ -132,7 +133,7 @@ theoremₛ js_initial_l_absolute_l (hM) (x I : (l_model_l hM).Domain) :
     (js_initial_sat_l hM _ x.val I.val).mp
       (l_sigma1_up_l hM js_initial_s (js_env_l x) ((js_initial_sat_l (l_model_kpi_l hM) _ x I).mpr h))
   refine ⟨up I, fun hi => ?_⟩
-  obtain_dep ⟨K, _, hk⟩ := js_initial_exists_l (l_model_kpi_l hM) (l_internal_constructible_l hM x)
+  haveₛ⟨K, _, hk⟩ := js_initial_exists_l (l_model_kpi_l hM) (l_internal_constructible_l hM x)
   have eq : I = K := Subtype.ext (js_initial_unique_l (KPi.models_iff_l.mp hM).1.1 hi (up K hk))
   subst I
   exact hk
@@ -204,13 +205,13 @@ theoremₛ jh_order_model_l (hM) {a C} (ha : M.IsOrdinal a) (h : Jh_value_d a C)
     exact (js_compare_l hM (all x) (all y)).elim (fun he => Or.inl (Subtype.ext he))
       (fun h => Or.inr (h.imp (denote x y).mpr (denote y x).mpr))
   · intro X hX
-    obtain_dep ⟨m, hm, hmin⟩ := js_min_l hM (X := X.val)
+    haveₛ⟨m, hm, hmin⟩ := js_min_l hM (X := X.val)
       (fun y hy => ⟨a, C, ⟨ha, h⟩, ht X.val X.property y hy⟩) (hX.elim fun x hx => ⟨x.val, hx⟩)
     let x : (rt_model_l C hn).Domain := ⟨m, ht X.val X.property m hm⟩
     exact ⟨x, hm, fun y hy => (hmin y.val hy).elim (fun he => Or.inl (Subtype.ext he))
       (fun hxy => Or.inr ((denote x y).mpr hxy))⟩
   · intro x
-    obtain_dep ⟨I, hIC, hi⟩ := jh_initial_in_l hM ha h x.property
+    haveₛ⟨I, hIC, hi⟩ := jh_initial_in_l hM ha h x.property
     exact ⟨⟨I, hIC⟩, fun y => (hi.2 y.val).trans (denote y x).symm⟩
 
 end YesMetaZFC.SetTheory.InnerModel

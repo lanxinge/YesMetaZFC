@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRankCut
 import YesMetaZFC.Model.SetTheory.LevyReflection.Relativization
 import YesMetaZFC.Model.SetTheory.ProjectBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有实际秩切片的可定义传递类
 
@@ -41,7 +42,7 @@ theoremₛ ja_rank_class_l (Z F) :
       readₛ ja_member_sat_l (ZF.modelsKP Z) ..
     exact read.trans ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, fun ⟨y, eq⟩ => eq ▸ y.property⟩
   · intro r V rank
-    obtain_dep ⟨D, hd, cut⟩ := ja_member_rank_cut_l Z F rank
+    haveₛ⟨D, hd, cut⟩ := ja_member_rank_cut_l Z F rank
     exact ⟨⟨D, hd⟩, fun x => (cut x.val).trans (and_iff_left x.property)⟩
 
 namespace Rc_def_d
@@ -130,7 +131,7 @@ private theoremₛ queries_l (Φ : Lr_family) :
       have val x : Formula.satisfies (η.push (e x)) q ↔ φ.denote ρ x :=
         (read _ (ρ.push x) rfl (by rowₛ)).trans (UnarySchema.denote_iff φ ρ x).symm
       obtainₛ x from ex
-      obtain_dep ⟨y, yv, hy⟩ := close ⟨n+1, ψ⟩ (List.mem_cons_self ..) η
+      haveₛ⟨y, yv, hy⟩ := close ⟨n+1, ψ⟩ (List.mem_cons_self ..) η
         (Fin.cases av (fun i => (cut _).mp (inside i))) ⟨e x, (sat _).mpr ⟨⟨x, rfl⟩, (val x).mpr hx⟩⟩
       obtain ⟨⟨t, rfl⟩, test⟩ := (sat y).mp hy
       exact ⟨t, (cut t).mpr yv, (val t).mp test⟩
@@ -143,11 +144,11 @@ theoremₛ reflection_l (Φ) {n} (v : Fin n → N.Domain) :
   let I := kp_pair_l k
   obtainₛ ω, hw := ⟪ωₛ[M]⟫
   obtain ⟨Ψ, lift⟩ := h.queries_l Φ
-  obtain_dep ⟨P, all⟩ := kp_finite_cover_l k (A :: List.ofFn (fun i => e (v i)))
-  obtain_dep ⟨r, V, rank, _, pv, close⟩ := ZF.lr_closed_layer_l I Z hw Ψ P
+  haveₛ⟨P, all⟩ := kp_finite_cover_l k (A :: List.ofFn (fun i => e (v i)))
+  haveₛ⟨r, V, rank, _, pv, close⟩ := ZF.lr_closed_layer_l I Z hw Ψ P
   have tr := v_transitive_l I rank
   have av := tr P pv A (all A (List.mem_cons_self ..)).2
-  obtain_dep ⟨U, cut⟩ := h.cut r V rank
+  haveₛ⟨U, cut⟩ := h.cut r V rank
   refine ⟨U, fun x xu y yx => (cut y).mpr (tr _ ((cut x).mp xu) _ ((h.full x _).mpr ⟨y, yx, rfl⟩)),
     fun i => (cut _).mpr (tr P pv _ (all _ ?_).2), by balance [lift]⟩
   exact List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
@@ -168,16 +169,16 @@ theoremₛ collection_l {n} (φ : BinarySchema n) (ρ : Env N n) (X : N.Domain)
   have val x y : Formula.satisfies ((η.push (e x)).push (e y)) q ↔ φ.denote ρ x y :=
     (read _ ((ρ.push x).push y) rfl (by rowₛ)).trans
       (BinarySchema.denote_iff φ ρ x y).symm
-  obtain_dep ⟨B, pool⟩ := ZF.collection_exists_d Z ψ η (e X) (by
+  haveₛ⟨B, pool⟩ := ZF.collection_exists_d Z ψ η (e X) (by
     intro a ha
-    obtain_dep ⟨x, hx, rfl⟩ := (h.full X a).mp ha
+    haveₛ⟨x, hx, rfl⟩ := (h.full X a).mp ha
     obtainₛ y from total x hx
     exact ⟨e y, (sat _ _).mpr ⟨⟨y, rfl⟩, (val x y).mpr hy⟩⟩)
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨r, V, rank, bv⟩ := ZF.v_cover_l I Z B
-  obtain_dep ⟨Y, cut⟩ := h.cut r V rank
+  haveₛ⟨r, V, rank, bv⟩ := ZF.v_cover_l I Z B
+  haveₛ⟨Y, cut⟩ := h.cut r V rank
   refine ⟨Y, fun x hx => ?_⟩
-  obtain_dep ⟨b, bb, test⟩ := pool (e x) ((h.full X _).mpr ⟨x, hx, rfl⟩)
+  haveₛ⟨b, bb, test⟩ := pool (e x) ((h.full X _).mpr ⟨x, hx, rfl⟩)
   obtain ⟨⟨y, rfl⟩, ok⟩ := (sat _ _).mp test
   exact ⟨y, (cut y).mpr (v_transitive_l I rank B bv _ bb), (val x y).mp ok⟩
 

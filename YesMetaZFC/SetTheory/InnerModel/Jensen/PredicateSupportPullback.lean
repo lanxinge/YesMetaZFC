@@ -45,14 +45,14 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
   have tr₀ := ja_value_trans_l K₀ h₀
   have cl₀ := (ja_value_closed_l K₀ ob h₀).1
   have nat x (hx : M.mem x ω) := ((ht₀ x).mp (ra_limit_omega_l Z hw lim₀ x hx)).1
-  obtain_dep ⟨N₀,names⟩ := ra_nq_domain_l Z ω ρ₀ B₀ Q₀ (v .eq)
-  obtain_dep ⟨E₀,equality⟩ := ra_nq_equal_l Z B₀ Q₀ N₀ (v .eq)
+  haveₛ⟨N₀,names⟩ := ra_nq_domain_l Z ω ρ₀ B₀ Q₀ (v .eq)
+  haveₛ⟨E₀,equality⟩ := ra_nq_equal_l Z B₀ Q₀ N₀ (v .eq)
   obtainₛ j₀, restrict := ⟪j ↾ N₀⟫ using I
   have image P P' : Rd_entry_d P P' j₀ ↔ M.mem P N₀ ∧ Rd_entry_d P P' j := restrict.2 P P'
   have name_image {P P'} (pp : Rd_entry_d P P' j₀) : M.mem P' N := by
-    obtain_dep ⟨pn,entry⟩ := (image P P').mp pp
-    obtain_dep ⟨_,fin,small,test⟩ := (names P).mp pn
-    obtain_dep ⟨fin',small'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht entry fin small
+    haveₛ⟨pn,entry⟩ := (image P P').mp pp
+    haveₛ⟨_,fin,small,test⟩ := (names P).mp pn
+    haveₛ⟨fin',small'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht entry fin small
     have diag := h.pullback_query_l Z hw ob h₀ ht₀ lim₀ ht tr s₀ s₁ f entry entry fin fin small small .eq true
     exact (h.names P').mpr ⟨by chaseₛ,fin',small',diag.mp test⟩
   have rfn : M.IsSetFunctionFromTo I j₀ N₀ N := by
@@ -60,15 +60,15 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     refine ⟨⟨restrict.1, fun P x y px py => f.inject.1.1.2 P x y ((image P x).mp px).2 ((image P y).mp py).2⟩,
       fun P => ⟨fun pn => (total P pn).imp fun y hy => (image P y).mpr ⟨pn,hy.2⟩,fun ⟨y,py⟩ => ((image P y).mp py).1⟩,?_⟩
     intro P pn
-    obtain_dep ⟨y,_,py⟩ := total P pn
+    haveₛ⟨y,_,py⟩ := total P pn
     have qy := (image P y).mpr ⟨pn,py⟩
     exact ⟨y,name_image qy,qy⟩
   have rinj : M.IsSetInjectionFromTo I j₀ N₀ N := ⟨rfn,fun P O x px ox => f.inject.2 P O x ((image P x).mp px).2 ((image O x).mp ox).2⟩
   have read {P O P' O'} (pp : Rd_entry_d P P' j₀) (oo : Rd_entry_d O O' j₀) (o : Pr_name_atom) :
       Ra_nr_d k true B₀ Q₀ P O (v o) ↔ Ra_nr_d k true B Q P' O' (v o) := by
-    obtain_dep ⟨pn,p⟩ := (image P P').mp pp
-    obtain_dep ⟨on,t⟩ := (image O O').mp oo
-    obtain_dep ⟨_,pf,pr,_⟩ := (names P).mp pn
+    haveₛ⟨pn,p⟩ := (image P P').mp pp
+    haveₛ⟨on,t⟩ := (image O O').mp oo
+    haveₛ⟨_,pf,pr,_⟩ := (names P).mp pn
     balance [h.pullback_query_l] via [(names O).mp on]
   have eq {P O P' O'} (pp : Rd_entry_d P P' j₀) (oo : Rd_entry_d O O' j₀) : Rd_entry_d P O E₀ ↔ Rd_entry_d P' O' E :=
     ((equality P O).trans ((and_iff_right (by chaseₛ)).trans (and_iff_right (by chaseₛ)))).trans
@@ -79,19 +79,19 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     · intro P O po
       balance via [rfn.2, h.equivalence]
     · intro P O T po ot
-      obtain_dep ⟨pn,on,_⟩ := (equality P O).mp po
+      haveₛ⟨pn,on,_⟩ := (equality P O).mp po
       have tn := ((equality O T).mp ot).2.1
       chaseₛ [rfn] at P as ⟨P',_,pp⟩
       chaseₛ [rfn] at O as ⟨O',_,oo⟩
       chaseₛ [rfn] at T as ⟨T',_,tt⟩
       balance [h.equivalence.trans]
-  obtain_dep ⟨q₀,X₀,classes⟩ := qt_map_exists_l Z N₀ E₀
+  haveₛ⟨q₀,X₀,classes⟩ := qt_map_exists_l Z N₀ E₀
   obtainₛ l, fl, proj := ⟪q ∘ j₀⟫ via rfn, (fn0_function_l k h.classes.function)
   have agree {P O Y V} (py : Rd_entry_d P Y l) (ov : Rd_entry_d O V l) : Y = V ↔ Rd_entry_d P O E₀ := by
-    obtain_dep ⟨_,P',pp,py'⟩ := (proj P Y).mp py
-    obtain_dep ⟨_,O',oo,ov'⟩ := (proj O V).mp ov
+    haveₛ⟨_,P',pp,py'⟩ := (proj P Y).mp py
+    haveₛ⟨_,O',oo,ov'⟩ := (proj O V).mp ov
     exact (h.classes.kernel_l Z.1 h.equivalence py' ov').trans (eq pp oo).symm
-  obtain_dep ⟨g₀,fg,commute,_⟩ := qt_descend_l Z classes.function (fun U hu => (classes.range U).mp hu) (fn0_of_function_l k fl)
+  haveₛ⟨g₀,fg,commute,_⟩ := qt_descend_l Z classes.function (fun U hu => (classes.range U).mp hu) (fn0_of_function_l k fl)
     (fun P O U x y pu ou px oy => (agree px oy).mpr ((classes.kernel_l Z.1 eqv pu ou).mp rfl))
   let gf := fn0_function_l k fg
   have rep {U V P} (pu : Rd_entry_d P U q₀) (uv : Rd_entry_d U V g₀) : ∃ P', Rd_entry_d P P' j₀ ∧ Rd_entry_d P' V q := by
@@ -99,20 +99,20 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     have eq := gf.1.2 U W V (commute P U W pu pw) uv
     exact ((proj P V).mp (eq ▸ pw)).2
   have inj {U V W} (uw : Rd_entry_d U W g₀) (vw : Rd_entry_d V W g₀) : U = V := by
-    obtain_dep ⟨P,pu⟩ := (classes.range U).mp (fg.bound_l uw).1
-    obtain_dep ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vw).1
-    obtain_dep ⟨P',pp,pw⟩ := rep pu uw
-    obtain_dep ⟨O',oo,ow⟩ := rep ov vw
+    haveₛ⟨P,pu⟩ := (classes.range U).mp (fg.bound_l uw).1
+    haveₛ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vw).1
+    haveₛ⟨P',pp,pw⟩ := rep pu uw
+    haveₛ⟨O',oo,ow⟩ := rep ov vw
     balance [Iff.mpr, classes.kernel_l, Z.1, ((eq pp oo).mpr ((h.classes.kernel_l Z.1 h.equivalence pw ow).mp rfl))]
-  obtain_dep ⟨S₀,rel,edges⟩ := ra_nq_edges_l Z N₀ q₀ B₀ Q₀ X₀ (v .mem) (v .mark)
+  haveₛ⟨S₀,rel,edges⟩ := ra_nq_edges_l Z N₀ q₀ B₀ Q₀ X₀ (v .mem) (v .mark)
   refine ⟨N₀,E₀,q₀,X₀,S₀,j₀,g₀,names,equality,eqv,classes,rinj,image,⟨gf,fun _ _ _ => inj⟩,rel,edges,?_,?_⟩
   · chaseₛ
   intro U V U' V' uu vv
   have eqClass : U = V ↔ U' = V' := ⟨fun e => gf.1.2 V U' V' (e ▸ uu) vv,fun e => inj (e ▸ uu) vv⟩
   have edge_at {P O} (pu : Rd_entry_d P U q₀) (ov : Rd_entry_d O V q₀) :
       Rd_entry_d U' V' S ↔ Ra_nr_d k true B₀ Q₀ P O (v .mem) ∨ U = V ∧ Ra_nr_d k true B₀ Q₀ P P (v .mark) := by
-    obtain_dep ⟨P',pp,pu'⟩ := rep pu uu
-    obtain_dep ⟨O',oo,ov'⟩ := rep ov vv
+    haveₛ⟨P',pp,pu'⟩ := rep pu uu
+    haveₛ⟨O',oo,ov'⟩ := rep ov vv
     chaseₛ [h.values] at U' as ⟨x,_,ux⟩
     chaseₛ [h.values] at V' as ⟨y,_,vy⟩
     have valEq : U' = V' ↔ x = y := ⟨fun e => h.values.1.1.1.2 V' x y (e ▸ ux) vy,
@@ -122,8 +122,8 @@ theoremₛ Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
   refine (edges U V).trans ⟨?_,?_⟩
   · balance [Iff.mpr, edge_at] via []
   · intro edge
-    obtain_dep ⟨P,pu⟩ := (classes.range U).mp (fg.bound_l uu).1
-    obtain_dep ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vv).1
+    haveₛ⟨P,pu⟩ := (classes.range U).mp (fg.bound_l uu).1
+    haveₛ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vv).1
     exact ⟨(fg.bound_l uu).1,(fg.bound_l vv).1,P,(classes.function.bound_l pu).1,O,(classes.function.bound_l ov).1,pu,ov,
       (edge_at pu ov).mp edge⟩
 
@@ -142,13 +142,13 @@ theoremₛ Ra_nq_pull_d.wf_l (Z)
     intro uv
     have mem := pull.relation.2 U V uv.1
     exact ⟨mem.1,mem.2,uv⟩
-  obtain_dep ⟨R,wf,mem⟩ := wf_membership_l Z H
+  haveₛ⟨R,wf,mem⟩ := wf_membership_l Z H
   obtainₛ p, fn, image := ⟪g ∘ g₀⟫ via pull.classMap.1, h.values.1.1
   refine ⟨L,wf_of_map_l Z wf (fn0_of_function_l k fn) ?_,read⟩
   intro U V x y uv ux vy
-  obtain_dep ⟨_,U',uu,ux'⟩ := (image U x).mp ux
-  obtain_dep ⟨_,V',vv,vy'⟩ := (image V y).mp vy
-  obtain_dep ⟨edge,ne⟩ := (read U V).mp uv
+  haveₛ⟨_,U',uu,ux'⟩ := (image U x).mp ux
+  haveₛ⟨_,V',vv,vy'⟩ := (image V y).mp vy
+  haveₛ⟨edge,ne⟩ := (read U V).mp uv
   have notEq : x ≠ y := fun e => ne (pull.classMap.2 U V V' ((h.values.1.2 U' V' y (e ▸ ux') vy') ▸ uu) vv)
   have step := (h.atoms ux' vy').mp ((pull.atoms uu vv).mp edge)
   exact (mem x y).mpr ⟨by chaseₛ,by chaseₛ,step.elim id (fun e => (notEq e.1).elim)⟩

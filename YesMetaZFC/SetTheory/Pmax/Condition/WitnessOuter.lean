@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.ConditionAbsolute
 import YesMetaZFC.SetTheory.Pmax.Condition.WitnessPrepared
 import YesMetaZFC.SetTheory.Pmax.Condition.WitnessGround
 import YesMetaZFC.Model.Forcing.Ground.Ordinals
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # W3：实际外部小泛型扩张中的见证加强 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -54,8 +55,7 @@ theoremₛ co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x}
   let CE := preserves_zfc_l O CM gen
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨ν,A',d',hν,_,_,proj,_,truth⟩ :=
-    (fillₛ co_family_budget_image_l via [])
+  haveₛ⟨ν,A',d',hν,_,_,proj,_,truth⟩ := co_family_budget_image_l via []
   have hw' := d'.baire.1
   haveₛ wf' := extension_wellFounded_l via [(gen.proper b gb).1, ef]
   obtainₛ g, id := ⟪idₛ(ω)⟫ using I
@@ -64,12 +64,12 @@ theoremₛ co_witness_outer_l {ω Ω Λ A V W τ Y W' ρ B R b z p x}
   have wν := (hν.2 (e ω) (hw'.isOrdinal (ZF.modelsKP ZE))).mpr ⟨g',id'.1⟩
   have hc : Kh_counted_d ω = Hmem_d I Ω := funext fun a => propext (kc_cover_hmem_l Z (x := a) hΩ wΩ)
   have hc' : Kh_counted_d (e ω) = Hmem_d J ν := funext fun a => propext (kc_cover_hmem_l ZE (x := a) hν wν)
-  obtain_dep ⟨P',same,cp,_,kp',jp,ap⟩ := co_condition_hc_image_l e ei ef CM CE wf wf' hw hw' hΩ hν zero P
+  haveₛ⟨P',same,cp,_,kp',jp,ap⟩ := co_condition_hc_image_l e ei ef CM CE wf wf' hw hw' hΩ hν zero P
     (fun v h => hc.symm ▸ hc'.symm ▸ truth 7 co_iterable_hc_m v (hc ▸ h))
   have xP' : E.mem (e x) P'.D := same.symm ▸ (image_member_l e ei ef).mpr xP
   have z' y : ¬ E.mem y (e z) := fun h => (ef z y).mp h |>.elim fun a ha => zero a ha.1
   obtainₛ μ from ZF.exists_hartogsNumber ZE J ν
-  obtain_dep ⟨q,s,a,v,Q,code,hz,hk,hJ,hc,ha,small,lt,proof⟩ :=
+  haveₛ⟨q,s,a,v,Q,code,hz,hk,hJ,hc,ha,small,lt,proof⟩ :=
     co_witness_prepared_l CE d' hw' wf' hν hμ z' P' xP' ψ (fun _ ns => witness hν hμ proj ns)
   exact_pack ⟨ν,A',P',hν,same,cp,kp',jp,ap,proj,truth,q,s,a,v,Q,code,
     hz,hk.trans kp',hJ.trans jp,hc.trans cp,ha.trans ap,small,lt,proof⟩
@@ -102,7 +102,7 @@ theoremₛ co_witness_outer_reflect_l {ω Ω Λ A V W τ Y W' ρ B R b z p x S L
   let ZE := preserves_zf_l O Z gen
   let K₀ := ZF.modelsKP ZE
   let J := kp_pair_l K₀
-  obtain_dep ⟨ν,A',P',hν,same,cp,kp',jp,ap,_,truth,q,s,a,v,Q,code,hz,hk,hJ,hc,ha,_,_,proof⟩ :=
+  haveₛ⟨ν,A',P',hν,same,cp,kp',jp,ap,_,truth,q,s,a,v,Q,code,hz,hk,hJ,hc,ha,_,_,proof⟩ :=
     co_witness_outer_l CM d wf hw hΩ zero P xP ψ ad rank bV rV oβ pow size τβ prod pow' size' ρβ
       O gen e gb ei ef ec witness
   haveₛ wf' := extension_wellFounded_l via [(gen.proper b gb).1, ef]
@@ -139,12 +139,12 @@ theoremₛ co_witness_outer_ground_l ..
         Kh_counted_in_d Q.D ω p ∧ Co_strength_at_d Z P (Q.condition_l CM code) j ∧
         Co_witness_in_d K ψ Q.D Q.k.val j Q.J.val Q.A₀ x := by
   letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as S)⟫ with letters
-  obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨C,codes⟩ := scode_exists_l I Z hw
   let u := co_rw_source_l ω z p x P.c P.k.val P.J.val P.a.val S L C
   have own := co_rw_source_hc_l CM hw hΩ zero P xP hS letters codes
   have put := co_witness_outer_reflect_l CM d wf hw hΩ zero P xP ψ hS letters codes
     ad rank bV rV oβ pow size τβ prod pow' size' ρβ O gen e gb ei ef ec witness
-  obtain_dep ⟨w,h⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ u rfl zero own hS letters codes).mp put
+  haveₛ⟨w,h⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ u rfl zero own hS letters codes).mp put
   exact co_witness_ground_prepare_l CM d wf hw hΩ zero P xP hS letters codes ψ h
 
 end YesMetaZFC.SetTheory.Pmax

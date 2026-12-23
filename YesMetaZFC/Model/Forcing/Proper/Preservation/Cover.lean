@@ -25,22 +25,22 @@ private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function
     (hb : M.mem b B) (hp : Below_d M B R z p b) (hu : Check_d M b X u) (hw : Check_d M b ω w)
     (hf : Inj_name_d M B R z p t w f) : ∃ q, Below_d M B R z q p ∧ Old_cover_d I ω B R z b X t u q := by
   letₛ P := ⟪{X, ω}⟫
-  obtain_dep ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b P
+  haveₛ⟨T, J, hT, hJ, hc⟩ := check_cover_l hZF b P
   obtainₛ u' from hc X (hT.1 P hT.2.1 X ((hP X).mpr (Or.inl rfl)))
   obtainₛ w' from hc ω (hT.1 P hT.2.1 ω ((hP ω).mpr (Or.inr rfl)))
   have heu := check_unique_l M hZF.1 (check_ind_l M hZF) b X u' u ⟨J, hJ, hu'⟩ hu
   have hew := check_unique_l M hZF.1 (check_ind_l M hZF) b ω w' w ⟨J, hJ, hw'⟩ hw
   subst u' w'
   let a : Fin 7 → M.Domain := [B, R, z, J, X, ω, f].get
-  obtain_dep ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω a
-  obtain_dep ⟨χ, H, c, S, N, d, K, q, hχ, hωχ, hH, hM, hSub, hElem, hAN, hn, hqp, hm, hg⟩ :=
+  haveₛ⟨A, ha, hA⟩ := ZF.finite_params_l I hZF hω a
+  haveₛ⟨χ, H, c, S, N, d, K, q, hχ, hωχ, hH, hM, hSub, hElem, hAN, hn, hqp, hm, hg⟩ :=
     ng_hchi_hull_l O hZFC hω hPr (ZF.finite_countable_l I hZF hω ha) hp.1 hp.2.1
   have memN i : M.mem (a i) N := hAN _ ((hA _).mpr ⟨i, rfl⟩)
   letₛ Y := ⟪z ∈ N | z ∈ X⟫
   obtainₛ g, hgN := ⟪Y ↪ N⟫ using I via (fun x hx => ((hY x).mp hx).1)
   obtainₛ j from hn
   have hCount := ZF.exists_compositionInjection hZF I hgN hj
-  obtain_dep ⟨s, hs, hsn, _⟩ := zf_check_l M hZF hb Y
+  haveₛ⟨s, hs, hsn, _⟩ := zf_check_l M hZF hb Y
   refine_pack ⟨q, hqp, Y, s, (fun x hx => ((hY x).mp hx).2), hCount, hs, ?_⟩
   let ρ := cover_env_l t u s
   have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [check_name_l M (check_range_l M hZF) hb hu, hf.1]
@@ -51,8 +51,8 @@ private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function
   let E := extension_l M hZF B R z U
   let I' := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   have hE := preserves_zf_l O hZF hU
-  obtain_dep ⟨_, H', Z, ω', c', S', d', K', _, _, _, _, _, _, hZ, hω', htr', _, hM', hSub', hElem'⟩ := hg U hU hq
-  obtain_dep ⟨e, hv, he, _⟩ := check_map_l O hZF hU hbU
+  haveₛ⟨_, H', Z, ω', c', S', d', K', _, _, _, _, _, _, hZ, hω', htr', _, hM', hSub', hElem'⟩ := hg U hU hq
+  haveₛ⟨e, hv, he, _⟩ := check_map_l O hZF hU hbU
   obtainₛ F from name_value_l (R := R) (z := z) (U := U) hf.2.2.1
   haveₛ hinj := inj_name_val_l via [hZF, hf, hη 2, hv ω w hw]
   have hFN : F ∈ Z := (hZ F).mpr ⟨f, memN 6, hF⟩
@@ -61,7 +61,7 @@ private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function
   have fn i s t (hs : Entry_d M i s J) (ht : Entry_d M i t J) : s = t :=
     check_unique_l M hZF.1 (check_ind_l M hZF) b i s t ⟨J, hJ, hs⟩ ⟨J, hJ, ht⟩
   have hωZ i (hiω : M.mem i ω) : e i ∈ Z := by
-    obtain_dep ⟨v, hiv⟩ := (hJ.2 ω w hw').1 i hiω
+    haveₛ⟨v, hiv⟩ := (hJ.2 ω w hw').1 i hiω
     have hvN := selem_entry_value_l I hM.2 htr hZF hω hSub hElem (memN 3) (hωN i hiω) fn hiv
     exact (hZ (e i)).mpr ⟨v, hvN, hv i v ⟨J, hJ, hiv⟩⟩
   have hXe : e X = η.bound 1 := qval_unique_l (hv X u hu) (hη 1)
@@ -71,9 +71,9 @@ private theoremₛ countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function
   intro x hx hxX
   chaseₛ [hinj, hx] at x as ⟨v, hvω, hxv⟩
   obtain ⟨i, hiω, rfl⟩ := (he ω v).mp hvω
-  obtain_dep ⟨y, hyZ, hyi⟩ := selem_entry_witness_l I' hM'.2 htr' hE hω' hSub' hElem' hFN (hωZ i hiω) ⟨x, hxv⟩
+  haveₛ⟨y, hyZ, hyi⟩ := selem_entry_witness_l I' hM'.2 htr' hE hω' hSub' hElem' hFN (hωZ i hiω) ⟨x, hxv⟩
   have hxZ : x ∈ Z := by balance [hinj.2 y] ▸ hyZ
-  obtain_dep ⟨a, haN, haX, hax⟩ := (ng_ground_trace_l hZFC hω hχ hωχ hH hM.2 hSub hElem O hU
+  haveₛ⟨a, haN, haX, hax⟩ := (ng_ground_trace_l hZFC hω hχ hωχ hH hM.2 hSub hElem O hU
     (memN 0) (memN 1) (memN 2) (memN 3) (memN 4) hJ hu' hbU hm hq e hv x).mp
       ⟨(hZ x).mp hxZ, hXe.symm ▸ hxX⟩
   exact hYe ▸ (he Y x).mpr ⟨a, (hY a).mpr ⟨haN, haX⟩, hax⟩
@@ -110,7 +110,7 @@ theoremₛ proper_name_cover_l .. (hω hPr hb hp hu hw hf) : ∃ q, Below_d M B 
   apply (result M hZFC ρ).mp
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun V hV e he η hs => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨O, hω, hPr, hb, hp, hu, hw, hf⟩)
-  obtain_dep ⟨O', hω', hPr', hb', hp', hu', hw', hf'⟩ := (raw V hV η).mp hs
+  haveₛ⟨O', hω', hPr', hb', hp', hu', hw', hf'⟩ := (raw V hV η).mp hs
   exact (result V hV η).mpr (fillₛ countable_cover_l via [hu', hf'])
 
 theoremₛ proper_cover_dense_l .. (hω hPr hb hp hu hw hf) : Dense_d M B R z (Old_cover_d I ω B R z b X t u) p := by

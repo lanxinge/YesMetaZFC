@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共尾有限框架中的首次出现阶段
 
@@ -29,11 +30,11 @@ theoremₛ It_frames_d.first_l (hZF : M.Models ZF) {n} {idx}
     (ss k).trans (⟨And.right,fun ⟨s,m,hs,rest⟩ =>
       ⟨(h.function.bound_l hs).1,s,m,hs,rest⟩⟩)
   chaseₛ [h.function] at y as ⟨s₁,_,h₁⟩
-  obtain_dep ⟨v₁,p₁,frame⟩ := h.rows y s₁ h₁
-  obtain_dep ⟨j,hj,least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
+  haveₛ⟨v₁,p₁,frame⟩ := h.rows y s₁ h₁
+  haveₛ⟨j,hj,least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨y,(stages y).mpr ⟨s₁,v₁ (idx 6),h₁,⟨v₁,p₁,rfl⟩,frame.span⟩⟩
-  obtain_dep ⟨t,m,ht,coord,hym⟩ := (stages j).mp hj
-  obtain_dep ⟨w,pt,_⟩ := h.rows j t ht
+  haveₛ⟨t,m,ht,coord,hym⟩ := (stages j).mp hj
+  haveₛ⟨w,pt,_⟩ := h.rows j t ht
   have hyw : M.mem y (w (idx 6)) := (coord.read_l w pt).symm ▸ hym
   have nonempty : ∃ x, M.mem x j := by
     apply Classical.byContradiction
@@ -43,9 +44,9 @@ theoremₛ It_frames_d.first_l (hZF : M.Models ZF) {n} {idx}
     have eq := (fn0_function_l (ZF.modelsKP hZF) h.function).1.2 e t s₀ ht first
     subst t
     exact outside (congrFun (rt_tuple_inj_l pt code₀) (idx 6) ▸ hyw)
-  obtain_dep ⟨i,hi,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.function.bound_l ht).1 nonempty
+  haveₛ⟨i,hi,succ⟩ := hw.exists_predecessor_of_mem_of_nonempty hZF (h.function.bound_l ht).1 nonempty
   chaseₛ [h.function] at i as ⟨s,_,hs⟩
-  obtain_dep ⟨v,ps,_⟩ := h.rows i s hs
+  haveₛ⟨v,ps,_⟩ := h.rows i s hs
   exact_pack ⟨i,j,s,t,v,w,succ,hs,ps,ht,pt,fun hyv =>
     least i ((stages i).mpr ⟨s,v (idx 6),hs,⟨v,ps,rfl⟩,hyv⟩) succ.predecessor_mem,hyw⟩
 
@@ -72,7 +73,7 @@ theoremₛ It_extension_d.odd_stage_l (hE : Extensional M)
     rw [last i new, second.2.1, first.2.1, prev]
     simp only [ne, absent, false_and, or_false, false_or, true_and]
   · intro i j edge
-    obtain_dep ⟨p, pair, entry⟩ := (second.2.2.2.1 i α j hα).mpr edge
+    haveₛ⟨p, pair, entry⟩ := (second.2.2.2.1 i α j hα).mpr edge
     exact ⟨p, pair, maps entry⟩
 
 /-- 一条共尾枝从 z 起的每个节点都有奇数档案，则这些档案本身共尾。 -/
@@ -81,7 +82,7 @@ theoremₛ It_branch_d.cofinal_of_tail_l (hE) {ω T b D z}
     (node : Tg_odd_node_d D z) (later : ∀ y, M.mem y b → M.mem z y → Tg_odd_node_d D y) :
     Tg_odd_cofinal_d ω b D := by
   intro i hi
-  obtain_dep ⟨y, hy, iy⟩ := branch.cofinal i hi
+  haveₛ⟨y, hy, iy⟩ := branch.cofinal i hi
   rcases ord.wellOrder.linear.compare z (branch.subset z hz) y (branch.subset y hy) with eq | zy | yz
   · have eq := hE.eq_of_same_members z y eq
     balance via []
@@ -98,7 +99,7 @@ theoremₛ It_branch_d.odd_segment_l (hE) {ω T b B D α : M.Domain}
     Tg_odd_cofinal_d ω b D ∧ ∃ z, M.mem z b ∧ ¬ M.mem z B ∧ Tg_odd_node_d D z ∧
       ∀ y, M.mem y b → M.mem z y → P y ∧
         ∀ k, It_pred_d T k y → M.mem k b ∧ ¬ M.mem k B ∧ (z = k ∨ M.mem z k) := by
-  obtain_dep ⟨z, hz, _, zn, out⟩ := fillₛ branch.separate_l via []
+  haveₛ⟨z, hz, _, zn, out⟩ := branch.separate_l via []
   have ord := order.ordinal
   have start := node z (late z (branch.subset z hz) out zn)
   have rest y (hy : M.mem y b) (zy : M.mem z y) : P y :=
@@ -119,7 +120,7 @@ theoremₛ it_constant_values_l (hKP : M.Models KP) {ω N F}
     (hw : M.IsOmega ω) (ff : Fn0_d ω N F)
     (step : ∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x F → Rd_entry_d j y F → x = y) :
     ∃ z, M.mem z N ∧ ∀ i x, Rd_entry_d i x F → x = z := by
-  obtain_dep ⟨e, he, heω⟩ := hw.1.1
+  haveₛ⟨e, he, heω⟩ := hw.1.1
   chaseₛ [ff] at e as ⟨z, hz, first⟩
   have all : ∀ i, M.mem i ω → Rd_entry_d i z F := by
     apply hw.induction
@@ -128,7 +129,7 @@ theoremₛ it_constant_values_l (hKP : M.Models KP) {ω N F}
     · intro i hi
       exact hKP.1.eq_of_same_members e i (fun t => iff_of_false (he t) (hi t)) ▸ first
     · intro i hi ih j succ
-      obtain_dep ⟨j', succ', hj'⟩ := hw.1.2 i hi
+      haveₛ⟨j', succ', hj'⟩ := hw.1.2 i hi
       chaseₛ [ff, (succ'.eq hKP.1 succ ▸ hj')] at j as ⟨x, _, hx⟩
       balance [step]
   exact ⟨z, hz, fun i x hx => (fn0_function_l hKP ff).1.2 i x z hx (all i (ff.bound_l hx).1)⟩

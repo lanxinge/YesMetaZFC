@@ -49,12 +49,12 @@ theoremₛ Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G 
     simp only [φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_existsMem_iff, eb_node_sat_l hZF.1, eb_space_sat_l hZF.1, fn0_sat_l hZF.1, kpair0_sat_l hZF.1] at tr
     have read := tr.mp ⟨fun u hu => (pool.nodes u).mp hu, fun a ha f hf n hn D hd h => by
-      obtain_dep ⟨u, pair⟩ := (I).total a f
+      haveₛ⟨u, pair⟩ := (I).total a f
       exact ⟨u, (pool.nodes u).mpr ⟨a, ha, f, hf, pair, n, hn, D, hd, h⟩, pair⟩⟩
     intro u
     refine ⟨read.1 u, ?_⟩
     rintro ⟨a, ha, f, hf, pair, n, hn, D, hd, ff, space, gf⟩
-    obtain_dep ⟨v, hv, pair'⟩ := read.2 a ha f hf n hn D hd ⟨ff, space, gf⟩
+    haveₛ⟨v, hv, pair'⟩ := read.2 a ha f hf n hn D hd ⟨ff, space, gf⟩
     exact kpair_unique_l M hZF.1 pair' pair ▸ hv
 
 /-- 全部节点、原测度关系与递归求值方程一同传输，保留给定求值图的实际像。 -/
@@ -63,7 +63,7 @@ theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A
     (theory : Sc_theory_d I ω Y S) (hωX hκ hL hK hB) (hF : Rd_entry_d F F' σ) (hA)
     (hQ : Rd_entry_d Q Q' σ) (hZ : Rd_entry_d Z Z' σ) (he : Rd_entry_d e e' σ)
     (collapse : Eb_collapse_d ω κ L K X B F A Q Z e) : Eb_collapse_d ω κ' L' K' Y B' F' A' Q' Z' e' := by
-  obtain_dep ⟨J, P, G, U, V, pool, indices, hU, hV, _, _, range, membership, shape, edges, wc, member⟩ := collapse
+  haveₛ⟨J, P, G, U, V, pool, indices, hU, hV, _, _, range, membership, shape, edges, wc, member⟩ := collapse
   chaseₛ [hσ.1, pool.indices] at J as ⟨J', _, hJ⟩
   chaseₛ [hσ.1, pool.powers] at P as ⟨P', _, hP⟩
   chaseₛ [hσ.1, pool.functions] at G as ⟨G', _, hG⟩
@@ -100,8 +100,8 @@ theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A
     have read := tr.mp (fun u hu v hv => (edges u v).trans ⟨fun h => h.2.2, fun h => ⟨hu, hv, h⟩⟩)
     intro u v
     refine ⟨fun h => ?_, fun ⟨hu, hv, h⟩ => (read u hu v hv).mpr h⟩
-    obtain_dep ⟨p, pair, hp⟩ := h
-    obtain_dep ⟨a, ha, b, hb, pair'⟩ := shape' p hp
+    haveₛ⟨p, pair, hp⟩ := h
+    haveₛ⟨a, ha, b, hb, pair'⟩ := shape' p hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨ha, hb, (read a ha b hb).mp ⟨p, pair, hp⟩⟩
   · -- 重复代表也完整反映成员关系；此条款随原求值图一起传输。

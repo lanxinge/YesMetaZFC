@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverActiveInvariant
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在代表函数上施行移位
 
@@ -37,8 +38,8 @@ local_alias "Rep" => Dj_gap_term_m η W Ξ j
 theoremₛ Dj_collapse_m.output_eq_l (t : Dj_collapse_m k R η L a W N j Ξ)
     {p q : Rep} (px : Dj_output_d t.F t.B p.fn p.pt x) (qy : Dj_output_d t.F t.B q.fn q.pt y) :
     x = y ↔ p.test q Eq := by
-  obtain_dep ⟨c,pc,cx⟩ := px
-  obtain_dep ⟨d,qd,dy⟩ := qy
+  haveₛ⟨c,pc,cx⟩ := px
+  haveₛ⟨d,qd,dy⟩ := qy
   rw [← t.quotient.equal pc qd]
   chaseₛ [t.iso]
 
@@ -51,7 +52,7 @@ theoremₛ Dj_on_reps_d.pack_l {p q : Rep} (dom : p.dom = q.dom) (pt : p.pt = q.
 theoremₛ Dj_on_reps_d.unpack_l (h : Dj_on_reps_d η W Ξ j F B g x y) :
     ∃ p q : Rep, p.dom = q.dom ∧ p.pt = q.pt ∧ Rd_entry_d p.fn q.fn g ∧
       Dj_output_d F B p.fn p.pt x ∧ Dj_output_d F B q.fn q.pt y := by
-  obtain_dep ⟨v,ve,δ,vd,ξ,xd,f,fa,u,ua,fn,un,fu,fx,uy⟩ := h
+  haveₛ⟨v,ve,δ,vd,ξ,xd,f,fa,u,ua,fn,un,fu,fx,uy⟩ := h
   exact ⟨⟨v,δ,f,ξ,ve,vd,xd,fa,fn⟩,⟨v,δ,u,ξ,ve,vd,xd,ua,un⟩,rfl,rfl,fu,fx,uy⟩
 
 namespace Dj_shift_base_d
@@ -74,13 +75,13 @@ theoremₛ point_l .. (ie fn) (un : Fn0_d v W u)
 theoremₛ test_l (oe : M.IsOrdinal η) {p q s t : Rep}
     (pt : p.pt = s.pt) (qt : q.pt = t.pt) (ps : Rd_entry_d p.fn s.fn g) (qt' : Rd_entry_d q.fn t.fn g)
     (hit : p.test q Eq) : s.test t Eq := by
-  obtain_dep ⟨A,B,ab,edge,read⟩ := hit
+  haveₛ⟨A,B,ab,edge,read⟩ := hit
   refine ⟨A,B,ab,pt ▸ qt ▸ edge,?_⟩
   intro i l il
-  obtain_dep ⟨x,_,ix,lx,rfl⟩ := read il
+  haveₛ⟨x,_,ix,lx,rfl⟩ := read il
   have ie := oe.transitive p.dom p.low i (p.graph.bound_l ix).1
   have le := oe.transitive q.dom q.low l (q.graph.bound_l lx).1
-  obtain_dep ⟨y,_,xy⟩ := e.inject.1.2.2 x (e.sub x (p.graph.bound_l ix).2)
+  haveₛ⟨y,_,xy⟩ := e.inject.1.2.2 x (e.sub x (p.graph.bound_l ix).2)
   exact ⟨y,y,(e.row_l Z ie ps xy).mp ix,(e.row_l Z le qt' xy).mp lx,rfl⟩
 
 theoremₛ quotient_l (t) :
@@ -91,24 +92,24 @@ theoremₛ quotient_l (t) :
   obtainₛ b,rel,read := ⟪x,y ∈ U | Dj_on_reps_d(η,W,Ξ,j,F,B,g,x,y)⟫ using I
   have graph x y : Rd_entry_d x y b ↔ Dj_on_reps_d η W Ξ j F B g x y := by
     refine (read x y).trans ⟨fun q => q.2.2,fun h => ?_⟩
-    obtain_dep ⟨_,_,_,_,_,⟨_,_,cx⟩,⟨_,_,dy⟩⟩ := h.unpack_l
+    haveₛ⟨_,_,_,_,_,⟨_,_,cx⟩,⟨_,_,dy⟩⟩ := h.unpack_l
     exact ⟨(t.iso.function.bound_l cx).2,(t.iso.function.bound_l dy).2,h⟩
   refine ⟨b,⟨?_,?_,?_⟩,graph⟩
   · intro p pb
-    obtain_dep ⟨x,y,tag⟩ := rel.1 p pb
+    haveₛ⟨x,y,tag⟩ := rel.1 p pb
     obtain ⟨xu,yu⟩ := rel.2 x y ⟨p,tag,pb⟩
     balance via []
   · intro x xu
-    obtain_dep ⟨s,f,fw,fx⟩ := t.onto_l Z xu
+    haveₛ⟨s,f,fw,fx⟩ := t.onto_l Z xu
     obtain ⟨fn,fa⟩ := (s.win.pool f).mp fw
-    obtain_dep ⟨u,_,fu⟩ := e.inject.1.2.2 f (e.stock f fa)
+    haveₛ⟨u,_,fu⟩ := e.inject.1.2.2 f (e.stock f fa)
     have un := e.fn_l Z s.low fn fu
     have ua := e.image s.low fa fn fu
-    obtain_dep ⟨y,yu,uy⟩ := t.total_l Z s ((s.win.pool u).mpr ⟨un,ua⟩)
+    haveₛ⟨y,yu,uy⟩ := t.total_l Z s ((s.win.pool u).mpr ⟨un,ua⟩)
     exact ⟨y,yu,(graph x y).mpr ⟨s.v,s.low,s.δ,s.win.move,s.ξ,s.coord,f,fa,u,ua,fn,un,fu,fx,uy⟩⟩
   · intro x _ y _ z _ xy xz
-    obtain_dep ⟨p,s,_,ps,move,px,sy⟩ := ((graph x y).mp xy).unpack_l
-    obtain_dep ⟨q,u,_,qu,move',qx,uz⟩ := ((graph x z).mp xz).unpack_l
+    haveₛ⟨p,s,_,ps,move,px,sy⟩ := ((graph x y).mp xy).unpack_l
+    haveₛ⟨q,u,_,qu,move',qx,uz⟩ := ((graph x z).mp xz).unpack_l
     exact (t.output_eq_l Z (p := s) (q := u) sy uz).mpr (e.test_l Z t.family.limit.1 ps qu move move'
       ((t.output_eq_l Z (p := p) (q := q) px qx).mp rfl))
 

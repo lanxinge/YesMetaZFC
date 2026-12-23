@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
 import YesMetaZFC.SetTheory.FinitaryHigh
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 高共尾度的 Jensen 层对小定义域作收集
 
@@ -34,27 +35,27 @@ theoremₛ bound_l (small : M.CardinalLessOrEqual I X κ) (sub : M.MemberSubset 
   let φ : BinarySchema 1 := ⟨closedₛ ra_entry_level_m (.bound 2) (.bound 1) .newest⟩
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have sat x c : φ.denote ρ x c ↔ Ra_entry_level_d F x c := readₛ ra_entry_level_sat_l ..
-  obtain_dep ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ (X := X) (Y := b) (by
+  haveₛ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ (X := X) (Y := b) (by
     intro x hx
     exact ((ja_limit_l K h.limit h.level x).mp (sub x hx)).imp fun c q => ⟨q.1, (sat x c).mpr q.2⟩)
   obtainₛ D, ran := ⟪ranₛ(f)⟫
   haveₛ dk := ZF.range_size_l via [Z]
-  obtain_dep ⟨c, cb, dc⟩ := h.high D
+  haveₛ⟨c, cb, dc⟩ := h.high D
     (fun i hi => ((ran i).mp hi).elim fun _ e => by chaseₛ) dk
-  obtain_dep ⟨T, lt⟩ := ja_value_exists_l K F c
+  haveₛ⟨T, lt⟩ := ja_value_exists_l K F c
   refine ⟨c, T, cb, lt, ?_⟩
   intro x hx
   chaseₛ [fn] at x as ⟨i, _, xi⟩
-  obtain_dep ⟨L, ll, xl⟩ := (sat x i).mp (sel x i xi)
+  haveₛ⟨L, ll, xl⟩ := (sat x i).mp (sel x i xi)
   exact ja_value_mono_l K ((h.limit.1.mem cb).transitive i (dc i ((ran i).mpr ⟨x, xi⟩))) ll lt x xl
 
 theoremₛ collect_l (small) {n} (φ : BinarySchema n) (ρ : Env M n)
     (total : ∀ x, M.mem x X → ∃ y, M.mem y B ∧ φ.denote ρ x y) :
     ∃ T, M.mem T B ∧ M.TransitiveSet T ∧ ∀ x, M.mem x X → ∃ y, M.mem y T ∧ φ.denote ρ x y := by
-  obtain_dep ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ total
+  haveₛ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ total
   obtainₛ D, ran := ⟪ranₛ(f)⟫
   haveₛ dk := ZF.range_size_l via [Z]
-  obtain_dep ⟨c, T, cb, lt, dt⟩ := h.bound_l C ok dk
+  haveₛ⟨c, T, cb, lt, dt⟩ := h.bound_l C ok dk
     (fun i hi => ((ran i).mp hi).elim fun _ e => by chaseₛ)
   refine ⟨T, ja_value_mem_l K cb lt h.level, ja_value_trans_l K lt, ?_⟩
   intro x hx
@@ -71,9 +72,9 @@ theoremₛ uniform_l (xb : M.mem X B) (small)
   have sat x y : ψ.denote ρ x y ↔ φ.toBinarySchema.denote ρ y x := by
     simp only [schema_read, ψ, binary_pred_sat_l]
     rfl
-  obtain_dep ⟨T, tb, _, cover⟩ := h.collect_l C ok small ψ ρ (fun x hx =>
+  haveₛ⟨T, tb, _, cover⟩ := h.collect_l C ok small ψ ρ (fun x hx =>
     (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  obtain_dep ⟨f, fb, fn, read⟩ := ja_uniform_l Z h.limit.1 h.level xb tb φ ρ par (fun x hx =>
+  haveₛ⟨f, fb, fn, read⟩ := ja_uniform_l Z h.limit.1 h.level xb tb φ ρ par (fun x hx =>
     (cover x hx).imp fun y hy => ⟨hy.1, (sat x y).mp hy.2⟩)
   balance via []
 

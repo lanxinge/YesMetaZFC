@@ -24,16 +24,16 @@ theoremₛ co_pmax_max_l {ω Ω Λ m B₀ K₀ ξ V B R z} {A₀}
     (O : Cond_order_d M B R B)
     (force : Some_check_forces_d B R B (co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3))
       (fun i : Fin 4 => [ω,d.Q,d.F,d.Tpos].get i)) : Co_pmax_max_d CM ω Ω z B₀ A₀ ψ := by
-  obtain_dep ⟨_,U,_,_,reg,_,hU,_⟩ := d.woodin
+  haveₛ⟨_,U,_,_,reg,_,hU,_⟩ := d.woodin
   haveₛ up := ZF.v_mono_l via [Z, reg.isCardinal.1.transitive.memberSubset ξη]
   have bu := up B bV
   have ru := up R rV
-  obtain_dep ⟨W,τ,Y,W',ρ,oβ,pow,size,τβ,prod,pow',size',ρβ⟩ := d.forcing_names_l CM hw hΛ hU bu
+  haveₛ⟨W,τ,Y,W',ρ,oβ,pow,size,τβ,prod,pow',size',ρβ⟩ := d.forcing_names_l CM hw hΛ hU bu
   let φ : Formula 1 4 := co_w2_m ψ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
   let a : Fin 4 → M.Domain := fun i => [ω,d.Q,d.F,d.Tpos].get i
   have closed : φ.FreeClosed := by balance [co_w2_m_freeClosed, Eq.refl]
-  obtain_dep ⟨q,qB,qn,b,p,bb,pB,qb,qp,t,names,tf⟩ := force
-  obtain_dep ⟨ν,checks,_⟩ := check_env_l Z qB a
+  haveₛ⟨q,qB,qn,b,p,bb,pB,qb,qp,t,names,tf⟩ := force
+  haveₛ⟨ν,checks,_⟩ := check_env_l Z qB a
   let ρ₀ : Env M 4 := ⟨t,fun _ => B⟩
   let ρ₁ : Env M 4 := ⟨ν.bound,fun _ => B⟩
   have regular := forces_closed_regular_l O Z φ closed ρ₀ (fun i => check_name_l M (check_range_l M Z) bb (names i))

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSlice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Dodd–Jensen 的 L{鼠模型} 满足 ZFC
 
@@ -33,15 +34,15 @@ theoremₛ dj_core_of_single_l (hx : Dj_constructible_d k ω x) : Dj_core_d k ω
   rcases hx with h | ⟨s, m, h⟩
   · obtainₛ r, empty := ⟪∅[M]⟫
     balance [dj_mouse_construct_of_l_l] via [dj_slice_l Z ω (Structure.IsOrdinal.of_no_members empty)]
-  · obtain_dep ⟨r, V, vr, sv⟩ := ZF.v_cover_l I Z s
-    obtain_dep ⟨A, a⟩ := dj_slice_l Z ω (v_ordinal_l I vr)
+  · haveₛ⟨r, V, vr, sv⟩ := ZF.v_cover_l I Z s
+    haveₛ⟨A, a⟩ := dj_slice_l Z ω (v_ordinal_l I vr)
     refine ⟨r, A, a, Dj_mouse_construct_d.mono_l Z (s := s) ?_ h⟩
-    obtain_dep ⟨B, vb, read⟩ := a
+    haveₛ⟨B, vb, read⟩ := a
     obtain rfl := ZF.v_unique_l I Z vr vb
     exact (dj_mouse_construct_self_l Z A).transitive_l Z ((read s).mpr ⟨sv, m⟩)
 
 theoremₛ Dj_core_d.transitive_l (hx : Dj_core_d k ω x) (yx : M.mem y x) : Dj_core_d k ω y := by
-  obtain_dep ⟨r, A, a, h⟩ := hx
+  haveₛ⟨r, A, a, h⟩ := hx
   exact ⟨r, A, a, h.transitive_l Z yx⟩
 
 theoremₛ dj_core_ordinal_l (a : M.Domain) (oa : M.IsOrdinal a) : Dj_core_d k ω a :=
@@ -56,22 +57,22 @@ theoremₛ dj_core_bound_l (hw : M.IsOmega ω) (X : M.Domain) :
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := ⟨closedₛ dj_core_m (.bound 1) .newest⟩
   have sat x : φ.denote ρ x ↔ Dj_core_d k ω x := readₛ dj_core_sat_l k ..
-  obtain_dep ⟨B, sep⟩ := ZF.separation_exists_d Z φ ρ X
+  haveₛ⟨B, sep⟩ := ZF.separation_exists_d Z φ ρ X
   obtainₛ (via [sat, sep]) D, bound := ⟪∀ x ∈ B, ∃ r ∈ D, ∃ A, Dj_slice_d(ω, r, A) ∧ Dj_mouse_construct_d(A, x)⟫
-  obtain_dep ⟨T, tr, dt⟩ := KPi.transitive_cover_l K₀ D
-  obtain_dep ⟨b, ob, ord⟩ := KP.ordinal_part_l k tr
-  obtain_dep ⟨U, u⟩ := dj_slice_l Z ω ob
+  haveₛ⟨T, tr, dt⟩ := KPi.transitive_cover_l K₀ D
+  haveₛ⟨b, ob, ord⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨U, u⟩ := dj_slice_l Z ω ob
   refine ⟨b, U, u, fun x xx hx => ?_⟩
-  obtain_dep ⟨r, rd, h⟩ := bound x ((sep x).mpr ⟨xx, (sat x).mpr hx⟩)
-  obtain_dep ⟨A, a, ha⟩ := h
+  haveₛ⟨r, rd, h⟩ := bound x ((sep x).mpr ⟨xx, (sat x).mpr hx⟩)
+  haveₛ⟨A, a, ha⟩ := h
   have o : M.IsOrdinal r := a.elim fun _ h => v_ordinal_l I h.1
   have rb := (ord r).mpr ⟨tr D dt r rd, o⟩
   exact (a.initial_l Z hw u (ob.transitive r rb)).mono_l Z ha
 
 theoremₛ dj_core_rank_l {V} (hw) (rank : V_d I r V) :
     ∃ D, Dj_core_d k ω D ∧ ∀ x, M.mem x D ↔ M.mem x V ∧ Dj_core_d k ω x := by
-  obtain_dep ⟨b, B, sb, all⟩ := dj_core_bound_l Z hw V
-  obtain_dep ⟨D, db, read⟩ := dj_generator_rank_cut_l Z B rank
+  haveₛ⟨b, B, sb, all⟩ := dj_core_bound_l Z hw V
+  haveₛ⟨D, db, read⟩ := dj_generator_rank_cut_l Z B rank
   exact ⟨D, ⟨b, B, sb, db⟩, fun x => (read x).trans (and_congr_right fun xv =>
     ⟨fun hx => ⟨b, B, sb, hx⟩, all x xv⟩)⟩
 
@@ -89,8 +90,8 @@ theoremₛ Dj_slice_d.stage_l (hw : M.IsOmega ω) (a : Dj_slice_d k ω r A) (ne 
     ∃ κ F b Y W t, Dj_compare_stage_d k ω κ F ∧ M.IsOrdinal b ∧ Ja_value_d F b Y ∧
       Ra_cut_d F Y W ∧ Dj_iterable_d k κ Y W ∧ Rd_triple_d t κ Y W ∧
       Dj_mouse_construct_d A t ∧ Dj_mouse_construct_d t A := by
-  obtain_dep ⟨V, vr, read⟩ := a
-  obtain_dep ⟨κ, F, b, Y, W, t, _, st, ob, ly, cut, it, code, ta, all⟩ :=
+  haveₛ⟨V, vr, read⟩ := a
+  haveₛ⟨κ, F, b, Y, W, t, _, st, ob, ly, cut, it, code, ta, all⟩ :=
     dj_family_join_l C hw (v_ordinal_l I vr) (fun s hs => ((read s).mp hs).2) ne
   exact ⟨κ, F, b, Y, W, t, st, ob, ly, cut, it, code, ta,
     Dj_slice_d.collect_l z hw ⟨V, vr, read⟩ all⟩
@@ -102,8 +103,8 @@ theoremₛ Dj_slice_d.zfc_l (hw a) (tc : Tc_d A T) :
   change (fillₛ rc_model_l via [z]).Models ZFC
   have sy x := Dj_mouse_construct_d.seed_iff_l z (x := x) tc
   by_cases ne : ∃ s, M.mem s A
-  · obtain_dep ⟨κ, F, b, Y, W, t, _, _, _, cut, it, code, ta, at'⟩ := a.stage_l C hw ne
-    obtain_dep ⟨S, sc⟩ := ZF.tc_exists_l I z t
+  · haveₛ⟨κ, F, b, Y, W, t, _, _, _, cut, it, code, ta, at'⟩ := a.stage_l C hw ne
+    haveₛ⟨S, sc⟩ := ZF.tc_exists_l I z t
     have eq := rc_model_congr_l z ord (P := Relative.La_d T) (Q := Relative.La_d S)
       (fun _ => Relative.la_ordinal_l S K₀ sc.1) (fun x => (sy x).symm.trans
         (Iff.trans ⟨at'.mono_l z, ta.mono_l z⟩ (Dj_mouse_construct_d.seed_iff_l z sc)))
@@ -136,16 +137,16 @@ theoremₛ dj_core_class_l (hw : M.IsOmega ω) : ∃ χ, Rc_def_d (N := N) Z Sub
     have sat : χ.denote ⟨fun _ => ω, fun _ => ω⟩ x ↔ Dj_core_d k ω x := readₛ dj_core_sat_l k ..
     exact sat.trans ⟨fun h => ⟨⟨x, h⟩, rfl⟩, fun ⟨y, eq⟩ => eq ▸ y.property⟩
   · intro r V rank
-    obtain_dep ⟨D, hd, read⟩ := dj_core_rank_l Z hw rank
+    haveₛ⟨D, hd, read⟩ := dj_core_rank_l Z hw rank
     exact ⟨⟨D, hd⟩, fun x => (read x.val).trans (and_iff_left x.property)⟩
 
 theoremₛ dj_core_zf_l (hw) : N.Models ZF := by
-  obtain_dep ⟨_, rc⟩ := dj_core_class_l Z hw
+  haveₛ⟨_, rc⟩ := dj_core_class_l Z hw
   refine_balance [Rc_def_d.zf_l]
   intro g a b c ha hb hc y val
   letₛ X := ⟪({a, b} as P) ∪ {c}⟫ with ins
-  obtain_dep ⟨r, A, h, all⟩ := dj_core_bound_l Z hw X
-  obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I Z A
+  haveₛ⟨r, A, h, all⟩ := dj_core_bound_l Z hw X
+  haveₛ⟨T, tc⟩ := ZF.tc_exists_l I Z A
   have lift x hx h := (Dj_mouse_construct_d.seed_iff_l Z tc).mp (all x hx h)
   have ta := lift a ((ins a).mpr (.inl ((hP a).mpr (.inl rfl)))) ha
   have tb := lift b ((ins b).mpr (.inl ((hP b).mpr (.inr rfl)))) hb
@@ -171,18 +172,18 @@ theoremₛ dj_core_zfc_l (C : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
     let N := Relative.la_model_l T K
     let a : N.Domain := ⟨X, xt⟩
     have full := Relative.la_full_l T K tc.1
-    obtain_dep ⟨D, pick⟩ := ZFC.choice_set_l (h.zfc_l C hw tc) a (by
+    haveₛ⟨D, pick⟩ := ZFC.choice_set_l (h.zfc_l C hw tc) a (by
       intro b hb
       obtainₛ x from hn b.val hb
       exact ((full b x).mp hx).imp fun _ q => q.1) (by
       rintro b hb c hc ne ⟨x, xb, xc⟩
       exact hd b.val hb c.val hc (fun e => ne (Subtype.ext e)) ⟨x.val, xb, xc⟩)
     refine ⟨D.val, ⟨r, A, h, T, tc, D.property⟩, fun b hb => ?_⟩
-    obtain_dep ⟨u, ua, rfl⟩ := (full a b).mp hb
-    obtain_dep ⟨x, hx, unique⟩ := pick u ua
+    haveₛ⟨u, ua, rfl⟩ := (full a b).mp hb
+    haveₛ⟨x, hx, unique⟩ := pick u ua
     refine ⟨x.val, hx, ?_⟩
     rintro y ⟨yd, yu⟩
-    obtain_dep ⟨v, vu, rfl⟩ := (full u y).mp yu
+    haveₛ⟨v, vu, rfl⟩ := (full u y).mp yu
     exact congrArg Subtype.val (unique v ⟨yd, vu⟩)
 
 end YesMetaZFC.SetTheory.InnerModel

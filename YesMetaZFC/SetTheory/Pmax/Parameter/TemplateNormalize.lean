@@ -23,39 +23,39 @@ theoremₛ kq_zero_graph_l {ω o F} (ow : M.mem o ω) (space : Fseq_space_d I ω
   obtainₛ g, fn, graph := ⟪r ∈ F ↦ t ∈ F | ∃ n ∈ ω, Kq_zero_word_d(ω, o, n, r, t)⟫ using I
   case total =>
     intro r rF
-    obtain_dep ⟨n,nw,fr⟩ := (space r).mp rF
-    obtain_dep ⟨t,ft,h⟩ := ZF.exists_constantFunction Z I (source := n) ow
+    haveₛ⟨n,nw,fr⟩ := (space r).mp rF
+    haveₛ⟨t,ft,h⟩ := ZF.exists_constantFunction Z I (source := n) ow
     exact ⟨t,⟨n,nw,fn0_of_function_l K fr,fn0_of_function_l K ft,
       fun k kn => (h k o).mpr ⟨kn,rfl⟩⟩⟩
   case unique =>
     intro r _ t t' h h'
-    obtain_dep ⟨n,_,fr,ft,read⟩ := h
-    obtain_dep ⟨m,_,fr',ft',read'⟩ := h'
+    haveₛ⟨n,_,fr,ft,read⟩ := h
+    haveₛ⟨m,_,fr',ft',read'⟩ := h'
     chaseₛ
   case bound =>
     intro r t _ h
-    obtain_dep ⟨n,nw,_,ft,_⟩ := h
+    haveₛ⟨n,nw,_,ft,_⟩ := h
     exact (space t).mpr ⟨n,nw,fn0_function_l K ft⟩
   have read r t n (rt : Rd_entry_d r t g) (_ : M.mem n ω) (fr : Fn0_d n ω r) :
       Kq_zero_word_d ω o n r t := by
-    obtain_dep ⟨m,_,cert⟩ := ((graph r t).mp rt).2
+    haveₛ⟨m,_,cert⟩ := ((graph r t).mp rt).2
     have eq := (fn0_function_l K cert.1).2.1.eq Z.1 (fn0_function_l K fr).2.1
     exact eq ▸ cert
   refine ⟨g,⟨fn,fun r t n rt nw fr => (read r t n rt nw fr).2.1,?_⟩,read⟩
   intro r t r' t' rt rt' inc
-  obtain_dep ⟨n,nw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rt)
-  obtain_dep ⟨m,mw,fr'⟩ := (space r').mp (fn.input_mem_of_pairMember rt')
-  obtain_dep ⟨_,ft,h⟩ := read r t n rt nw (fn0_of_function_l K fr)
-  obtain_dep ⟨_,_,h'⟩ := fillₛ read via [fn0_of_function_l K fr']
+  haveₛ⟨n,nw,fr⟩ := (space r).mp (fn.input_mem_of_pairMember rt)
+  haveₛ⟨m,mw,fr'⟩ := (space r').mp (fn.input_mem_of_pairMember rt')
+  haveₛ⟨_,ft,h⟩ := read r t n rt nw (fn0_of_function_l K fr)
+  haveₛ⟨_,_,h'⟩ := read via [fn0_of_function_l K fr']
   intro p pt
-  obtain_dep ⟨k,kn,a,_,code⟩ := ft.1 p pt
+  haveₛ⟨k,kn,a,_,code⟩ := ft.1 p pt
   have ka : Rd_entry_d k a t := ⟨p,code,pt⟩
   have km : M.mem k m := by
-    obtain_dep ⟨b, _, q, tag, qr⟩ := fr.2.2 k kn
+    haveₛ⟨b, _, q, tag, qr⟩ := fr.2.2 k kn
     exact fr'.input_mem_of_pairMember ⟨q,tag,inc q qr⟩
   have eq := (fn0_function_l K ft).1.2 k a o ka (h k kn)
   subst a
-  obtain_dep ⟨q,tag,qt⟩ := h' k km
+  haveₛ⟨q,tag,qt⟩ := h' k km
   exact kpair_unique_l M Z.1 tag code ▸ qt
 
 theoremₛ kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
@@ -66,7 +66,7 @@ theoremₛ kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
     Pf_map_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) (e F) (e g) ∧
       ∀ r t n, Rd_entry_d r t (e g) → E.mem n (e ω) → Fn0_d n (e ω) r → Kq_zero_word_d (e ω) (e o) n r t := by
   refine ⟨by balance [pf_map_image_l] ,fun r t n rt nw fr => ?_⟩
-  obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 r t).mp rt
+  haveₛ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   haveₛ h := read .. rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
   transferₛ from h via e
@@ -76,19 +76,19 @@ theoremₛ kq_zero_eval_l {ω o F g r s z : M.Domain} {w : Fin 0 → M.Domain} (
     (zero : Num_d 0 o) (space map read)
     (ws : Wt_seq_d I w s) (pack : Rs_pack_d I ω s z) : Pf_eval_d g r z := by
   intro u v uv _ p pv
-  obtain_dep ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [map.function])
-  obtain_dep ⟨_,fv,all⟩ := read u v n uv nw (fn0_of_function_l K fu)
-  obtain_dep ⟨k,kn,d,_,tag⟩ := fv.1 p pv
+  haveₛ⟨n,nw,fu⟩ := (space u).mp (by chaseₛ [map.function])
+  haveₛ⟨_,fv,all⟩ := read u v n uv nw (fn0_of_function_l K fu)
+  haveₛ⟨k,kn,d,_,tag⟩ := fv.1 p pv
   have eq := (fn0_function_l K fv).1.2 k d o ⟨p,tag,pv⟩ (all k kn)
   subst d
   chaseₛ [pack.1.1, ((hw.isOrdinal K).transitive n nw k kn)] at k as ⟨a,_,ka⟩
   have ko : Rd_entry_d k o z := by
     rcases pack.1.2 k a ka with empty | succ
     · exact (Z.1.eq_of_same_members a o (fun x => iff_of_false (empty x) (zero x))) ▸ ka
-    · obtain_dep ⟨_,i,_,j,_,_,x,_,_,ix,_,_⟩ := (pack.2 k).mp ⟨a,succ,ka⟩
-      obtain_dep ⟨l,_,_⟩ := (ws.entries i x).mp ix
+    · haveₛ⟨_,i,_,j,_,_,x,_,_,ix,_,_⟩ := (pack.2 k).mp ⟨a,succ,ka⟩
+      haveₛ⟨l,_,_⟩ := (ws.entries i x).mp ix
       exact Fin.elim0 l
-  obtain_dep ⟨q,code,qz⟩ := ko
+  haveₛ⟨q,code,qz⟩ := ko
   exact kpair_unique_l M Z.1 code tag ▸ qz
 
 end YesMetaZFC.SetTheory.Pmax
@@ -117,7 +117,7 @@ theoremₛ Kq_raw_d.real_l {ω N : M.Domain} {J : kpair_convention_l.Interpretat
   induction n generalizing r with
   | zero => exact ⟨h,fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨fr,h₀,x,hx,_⟩ := h
+    haveₛ⟨fr,h₀,x,hx,_⟩ := h
     exact ⟨fr,Fin.cases (motive := fun i => Fn0_d ω ω (v i)) h₀ (ih hx).2⟩
 
 theoremₛ kq_raw_decode_l {ω N r} (digits : Npair_d I ω N) (fr : Fn0_d ω ω r) (n : Nat) :
@@ -125,7 +125,7 @@ theoremₛ kq_raw_decode_l {ω N r} (digits : Npair_d I ω N) (fr : Fn0_d ω ω 
   induction n generalizing r with
   | zero => exact ⟨Fin.elim0,fr⟩
   | succ n ih =>
-    obtain_dep ⟨x,y,fx,fy,pair⟩ := rp_decode_l I Z digits (fn0_function_l K fr)
+    haveₛ⟨x,y,fx,fy,pair⟩ := rp_decode_l I Z digits (fn0_function_l K fr)
     obtainₛ v from ih (fn0_of_function_l K fx)
     refine_pack ⟨Fin.cases y v,fr,?_,x,?_,?_⟩
     · exact fn0_of_function_l K fy
@@ -141,7 +141,7 @@ theoremₛ kq_raw_encode_l .. (digits)
     exact ⟨r,fn0_of_function_l K fn.1.1⟩
   | succ n ih =>
     obtainₛ x from ih (fun i => v i.succ) (fun i => hv i.succ)
-    obtain_dep ⟨r,fr,pr⟩ := rp_exists_l I Z digits (fn0_function_l K hx.real_l.1) (fn0_function_l K (hv 0))
+    haveₛ⟨r,fr,pr⟩ := rp_exists_l I Z digits (fn0_function_l K hx.real_l.1) (fn0_function_l K (hv 0))
     exact_pack ⟨r,fn0_of_function_l K fr,hv 0,x,hx,pr⟩
 
 /-- 对给定元数在地面构造一张实际有限图。它的字面像把每个新输入
@@ -159,51 +159,51 @@ theoremₛ kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : 
           ∃ s b, Wt_seq_d (kp_pair_l (ZF.modelsKP ZE)) v s ∧ E.mem b B ∧
             Rs_pack_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) s b ∧ Pf_eval_d (e g) r b := by
   have ow := num_mem_l Z.1 hw zero
-  obtain_dep ⟨j,hj,readj⟩ := kq_join_graph_l Z (N := N) hw ow table space
+  haveₛ⟨j,hj,readj⟩ := kq_join_graph_l Z (N := N) hw ow table space
   induction n with
   | zero =>
-    obtain_dep ⟨g,hg,read⟩ := kq_zero_graph_l Z ow space
+    haveₛ⟨g,hg,read⟩ := kq_zero_graph_l Z ow space
     refine ⟨g,hg,?_⟩
     intro E ZE e ei ef B ba v r raw
     let K' := ZF.modelsKP ZE
     let I' := kp_pair_l K'
     have zero' : Num_d 0 (e o) := fun x h => by
-      obtain_dep ⟨a,ha,_⟩ := (ef o x).mp h
+      haveₛ⟨a,ha,_⟩ := (ef o x).mp h
       exact zero a ha
     haveₛ space' := image_fseq_l via [ba.1]
-    obtain_dep ⟨map',read'⟩ := fillₛ kq_zero_graph_image_l via []
-    obtain_dep ⟨s,ws⟩ := wt_seq_exists_l I' K' v
-    obtain_dep ⟨b,bB,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 zero')
+    haveₛ⟨map',read'⟩ := kq_zero_graph_image_l via []
+    haveₛ⟨s,ws⟩ := wt_seq_exists_l I' K' v
+    haveₛ⟨b,bB,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 zero')
       (ws.function_l I' K' zero' (fun i => Fin.elim0 i))
     exact_pack ⟨s,b,ws,bB,pack,by balance [kq_zero_eval_l, ba.1]⟩
   | succ n ih =>
-    obtain_dep ⟨g,hg,eval⟩ := ih
-    obtain_dep ⟨h,hm,read⟩ := kq_norm_step_graph_l Z prod digits space hg hj
+    haveₛ⟨g,hg,eval⟩ := ih
+    haveₛ⟨h,hm,read⟩ := kq_norm_step_graph_l Z prod digits space hg hj
     refine ⟨h,hm,?_⟩
     intro E ZE e ei ef B ba v r raw
     let K' := ZF.modelsKP ZE
     let I' := kp_pair_l K'
     have zero' : Num_d 0 (e o) := fun x h => by
-      obtain_dep ⟨a,ha,_⟩ := (ef o x).mp h
+      haveₛ⟨a,ha,_⟩ := (ef o x).mp h
       exact zero a ha
     have prod' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair K') e ei ef prod
     haveₛ digits' := kq_digits_image_l via []
     have table' := kq_pair_table_image_l Z ZE e ei ef hw prod fnJ table
     haveₛ space' := image_fseq_l via [ba.1]
-    obtain_dep ⟨map',read'⟩ := fillₛ kq_norm_step_image_l via []
-    obtain_dep ⟨j',jr'⟩ := fillₛ kq_join_graph_image_l via []
-    obtain_dep ⟨fr,fy,x,rx,pair⟩ := raw
-    obtain_dep ⟨s,b,ws,bB,pack,ev⟩ := eval E ZE e ei ef ba (fun i => v i.succ) x rx
-    obtain_dep ⟨a,na⟩ := num_exists_l K' n
+    haveₛ⟨map',read'⟩ := kq_norm_step_image_l via []
+    haveₛ⟨j',jr'⟩ := kq_join_graph_image_l via []
+    haveₛ⟨fr,fy,x,rx,pair⟩ := raw
+    haveₛ⟨s,b,ws,bB,pack,ev⟩ := eval E ZE e ei ef ba (fun i => v i.succ) x rx
+    haveₛ⟨a,na⟩ := num_exists_l K' n
     have fS := ws.function_l I' K' na (fun i => (ba.2 (v i.succ)).mpr (fn0_function_l K' (rx.real_l.2 i)))
     have yB := (ba.2 (v 0)).mpr (fn0_function_l K' fy)
-    obtain_dep ⟨c,t,cw,ac,fT,cons⟩ := cons_exists_l I' ZE ba.1 zero' yB (num_mem_l ZE.1 ba.1 na) fS
+    haveₛ⟨c,t,cw,ac,fT,cons⟩ := cons_exists_l I' ZE ba.1 zero' yB (num_mem_l ZE.1 ba.1 na) fS
     have wt := kq_cons_read_l ZE zero' na ws
       ⟨fn0_of_function_l K' fS,fn0_of_function_l K' fT,ac,yB,(cons.2 (e o) (v 0)).mpr (.inl ⟨rfl,rfl⟩),
         fun i _ j _ ij x _ ix => (cons.2 j x).mpr (.inr ⟨i,ix,ij⟩)⟩
     have eq : Fin.cases (v 0) (fun i => v i.succ) = v := by rowₛ
-    obtain_dep ⟨z,zB,joined,_⟩ := rs_pack_exists_l ZE ba cw fT
-    obtain_dep ⟨q,fq,pq⟩ := rp_exists_l I' ZE digits' (fn0_function_l K' pack.1.1) (fn0_function_l K' fy)
+    haveₛ⟨z,zB,joined,_⟩ := rs_pack_exists_l ZE ba cw fT
+    haveₛ⟨q,fq,pq⟩ := rp_exists_l I' ZE digits' (fn0_function_l K' pack.1.1) (fn0_function_l K' fy)
     have ev' := kq_join_eval_l ZE ba.1 zero' prod' digits' table' space' j' jr'
       (fn0_of_function_l K' fq) fy pq cons pack joined
     exact_pack ⟨t,z,eq ▸ wt,zB,joined,by balance [kq_norm_step_eval_l]⟩

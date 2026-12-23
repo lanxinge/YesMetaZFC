@@ -44,18 +44,18 @@ theoremₛ ZFC.lr_pair_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ
       (∀ y, M.mem y A → ∃ x, Rd_entry_d x y j) ∧ Lr_sections_d k ω j ∧
       Lr_pair_d k ω μ X P Y Q E ζ j U D V B T δ f g := by
   let L₀ := [X,P,Y,Q,E,ζ]
-  obtain_dep ⟨N,j,m,small,_,hit,sec⟩ := ZFC.lr_predicates_l CM hw inf size L₀ Φ
-  obtain_dep ⟨U,ux⟩ := hit X (.inr (by simp [L₀]))
-  obtain_dep ⟨D,dp⟩ := hit P (.inr (by simp [L₀]))
-  obtain_dep ⟨V,vy⟩ := hit Y (.inr (by simp [L₀]))
-  obtain_dep ⟨B,bq⟩ := hit Q (.inr (by simp [L₀]))
-  obtain_dep ⟨T,te⟩ := hit E (.inr (by simp [L₀]))
-  obtain_dep ⟨δ,dz⟩ := hit ζ (.inr (by simp [L₀]))
-  obtain_dep ⟨f,fr,fe⟩ := sec ux dp ⟨ζ,ex _ ze⟩ px
-  obtain_dep ⟨g,gr,ge⟩ := sec vy bq ⟨ζ,ey _ ze⟩ qy
+  haveₛ⟨N,j,m,small,_,hit,sec⟩ := ZFC.lr_predicates_l CM hw inf size L₀ Φ
+  haveₛ⟨U,ux⟩ := hit X (.inr (by simp [L₀]))
+  haveₛ⟨D,dp⟩ := hit P (.inr (by simp [L₀]))
+  haveₛ⟨V,vy⟩ := hit Y (.inr (by simp [L₀]))
+  haveₛ⟨B,bq⟩ := hit Q (.inr (by simp [L₀]))
+  haveₛ⟨T,te⟩ := hit E (.inr (by simp [L₀]))
+  haveₛ⟨δ,dz⟩ := hit ζ (.inr (by simp [L₀]))
+  haveₛ⟨f,fr,fe⟩ := sec ux dp ⟨ζ,ex _ ze⟩ px
+  haveₛ⟨g,gr,ge⟩ := sec vy bq ⟨ζ,ey _ ze⟩ qy
   have delta {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed) := m.delta_l Z hw φ hc hd
   have bounded {Z₀ W₀} (zw : Rd_entry_d Z₀ W₀ j) : M.CardinalLessOrEqual I Z₀ μ := by
-    obtain_dep ⟨_,inj⟩ := small
+    haveₛ⟨_,inj⟩ := small
     obtainₛ r,sub := ⟪Z₀ ↪ N⟫ using I via (m.trans _ (m.src_l zw))
     exact ZF.exists_compositionInjection Z I sub inj
   refine ⟨N,j,U,D,V,B,T,δ,f,g,m,small,fun y h => hit y (.inl h),sec,ux,vy,dp,bq,te,dz,?_,?_,
@@ -64,7 +64,7 @@ theoremₛ ZFC.lr_pair_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ
   · transferₛ from tx via delta using [ux] reading Formula.satisfies_isTransitive_iff
   · transferₛ from ty via delta using [vy] reading Formula.satisfies_isTransitive_iff
   · intro x xt
-    obtain_dep ⟨y,xy⟩ := m.value_l (m.trans _ (m.src_l te) _ xt)
+    haveₛ⟨y,xy⟩ := m.value_l (m.trans _ (m.src_l te) _ xt)
     have ye := (m.mem_l Z hw xy te).mp xt
     balance [fr.2, m.mem_l]
 

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.ConditionTheory
 import YesMetaZFC.SetTheory.Pmax.Hull.BranchCode
 import YesMetaZFC.Model.SetTheory.Source.SeparationCode
 import YesMetaZFC.Model.SetTheory.Source.RelativeCollectionCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 ZFC° 公理的一阶条件检验 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -101,7 +102,7 @@ theoremₛ co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ}
   haveₛ branch := mb_branch_code_iff_l via []
   constructor
   · rintro ⟨base,hs,hb⟩
-    obtain_dep ⟨b,choice,power⟩ := sat.mp base
+    haveₛ⟨b,choice,power⟩ := sat.mp base
     exact ⟨(co_fixed_core_l ext ρ (sep.mp hs)).mp b,choice,power,branch.mp hb⟩
   · intro h
     have hs : Sep_schema_d L := Co_zf_core_d.separates_l h.core
@@ -121,7 +122,7 @@ theoremₛ co_circle_code_kp_l .. (hw src tr kX) (code : Co_circle_code_d Z ω X
   have pair a b (aX : M.mem a X) (bX : M.mem b X) : ∃ p, M.mem p X ∧ Pair_d M p a b := by
     let a₀ : L.Domain := ⟨a,aX⟩
     let b₀ : L.Domain := ⟨b,bX⟩
-    obtain_dep ⟨p,pair⟩ := (Axioms.satisfies_pairing_iff ρ.free).mp (core.2 _ .pairing ρ.free) a₀ b₀
+    haveₛ⟨p,pair⟩ := (Axioms.satisfies_pairing_iff ρ.free).mp (core.2 _ .pairing ρ.free) a₀ b₀
     refine ⟨p.val,p.property,fun x => ⟨fun xp => ?_,fun h => ?_⟩⟩
     · let x₀ : L.Domain := ⟨x,tr p.val p.property x xp⟩
       exact ((pair x₀).mp ((mem x₀ p).mpr xp)).elim (fun h => .inl (congrArg Subtype.val (ext.eq_of_same_members _ _ h)))
@@ -131,10 +132,10 @@ theoremₛ co_circle_code_kp_l .. (hw src tr kX) (code : Co_circle_code_d Z ω X
       · exact (mem b₀ p).mp ((pair b₀).mpr (.inr (fun _ => Iff.rfl)))
   have union a (aX : M.mem a X) : ∃ p, M.mem p X ∧ M.IsUnionOf p a := by
     let a₀ : L.Domain := ⟨a,aX⟩
-    obtain_dep ⟨p,union⟩ := (Axioms.satisfies_union_iff ρ.free).mp (core.2 _ .union ρ.free) a₀
+    haveₛ⟨p,union⟩ := (Axioms.satisfies_union_iff ρ.free).mp (core.2 _ .union ρ.free) a₀
     refine ⟨p.val,p.property,fun x => ⟨fun xp => ?_,fun ⟨y,ya,xy⟩ => ?_⟩⟩
     · let x₀ : L.Domain := ⟨x,tr p.val p.property x xp⟩
-      obtain_dep ⟨y,ya,xy⟩ := (union x₀).mp ((mem x₀ p).mpr xp)
+      haveₛ⟨y,ya,xy⟩ := (union x₀).mp ((mem x₀ p).mpr xp)
       exact ⟨y.val,(mem y a₀).mp ya,(mem x₀ y).mp xy⟩
     · let y₀ : L.Domain := ⟨y,tr a aX y ya⟩
       let x₀ : L.Domain := ⟨x,by balance [tr]⟩
@@ -181,7 +182,7 @@ theoremₛ co_native_models_image_l {𝒯} (ext : Extensional N) (h : M.Models �
 private theoremₛ co_branch_image_l (ext : Extensional M) (ext' : Extensional N)
     {κ} (branch : Mb_branch_schema_d M κ) : Mb_branch_schema_d N (f κ) := by
   intro n T R H η
-  obtain_dep ⟨g,eg⟩ := Classical.axiomOfChoice onto
+  haveₛ⟨g,eg⟩ := Classical.axiomOfChoice onto
   let ρ : Env M n := ⟨fun i => g (η.bound i),fun i => g (η.free i)⟩
   let φ := mb_class_branch_m T R H (fun i => .bound i.succ) (.bound (0 : Fin (n + 1)))
   have source : Formula.satisfies (ρ.push κ) φ :=
@@ -200,7 +201,7 @@ theoremₛ co_circle_image_l (p : M.Models KP) (q : N.Models KP)
   let ρ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
   have old := (co_circle_fixed_sat_l (kp_pair_l p) p.1 ρ .newest).mpr ⟨h.choice,h.double_power⟩
   have new := (formula_image_l f onto rel (co_circle_fixed_m .newest) ρ).mp old
-  obtain_dep ⟨choice,pow⟩ := (co_circle_fixed_sat_l (kp_pair_l q) q.1 (image_env_l f ρ) .newest).mp new
+  haveₛ⟨choice,pow⟩ := (co_circle_fixed_sat_l (kp_pair_l q) q.1 (image_env_l f ρ) .newest).mp new
   exact ⟨co_native_models_image_l f onto rel q.1 h.core,choice,pow,co_branch_image_l f onto rel p.1 q.1 h.branch⟩
 
 end

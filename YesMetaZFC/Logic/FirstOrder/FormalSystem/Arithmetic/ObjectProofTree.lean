@@ -76,7 +76,7 @@ theoremₛ branch_mem (shape) (h : shape ∈ shapes) (root) : branch shape root 
 
 theoremₛ descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
-  obtain_dep ⟨shape, _, hRule⟩ := List.mem_flatMap.mp hRule
+  haveₛ⟨shape, _, hRule⟩ := List.mem_flatMap.mp hRule
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl
   · obtain ⟨i, _, rfl⟩ := List.mem_map.mp hPremise

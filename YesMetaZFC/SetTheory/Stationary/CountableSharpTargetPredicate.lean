@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpPredicate
 import YesMetaZFC.Model.Forcing.Ground.AtomicImage
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinLowImage
 import YesMetaZFC.Model.Forcing.Truth.PredicateEvaluation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一实际小泛型下强目标的秩与谓词 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -92,13 +93,13 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   let ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   have w := wd
-  obtain_dep ⟨_,_,_,_,rδ,sδ,_,_⟩ := w
+  haveₛ⟨_,_,_,_,rδ,sδ,_,_⟩ := w
   have eg a := (gval_check_map_l O Z g gb e ec a (e a)).mpr rfl
-  obtain_dep ⟨H,hits,_⟩ := g.value_set_l Z O e eg
-  obtain_dep ⟨D,κ,sub,θκ,κδ,⟨σ,σA,ground⟩,family⟩ := fillₛ cr_woodin_predicate_l via [A]
+  haveₛ⟨H,hits,_⟩ := g.value_set_l Z O e eg
+  haveₛ⟨D,κ,sub,θκ,κδ,⟨σ,σA,ground⟩,family⟩ := cr_woodin_predicate_l via [A]
   refine_pack ⟨D,κ,sub,θκ,κδ,fun ν νδ => ?_⟩
-  obtain_dep ⟨L,R,V,N,S,B,i,k,Lδ,κL,νL,rL,sL,rV,strong,names,read⟩ := family ν νδ
-  obtain_dep ⟨c,d,mX,mN,map,zX,zN⟩ := strong.models
+  haveₛ⟨L,R,V,N,S,B,i,k,Lδ,κL,νL,rL,sL,rV,strong,names,read⟩ := family ν νδ
+  haveₛ⟨c,d,mX,mN,map,zX,zN⟩ := strong.models
   let N₀ := smdl_structure_l I (R := S) mN.1.2.1
   let ZN := ZFC.models_zf_l (zN.native_l I Z hw)
   have θL := rL.isCardinal.1.transitive κ κL θ θκ
@@ -109,32 +110,32 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   have ni : Function.Injective (Subtype.val : N₀.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I mN strong.transitive
   have ON : Cond_order_d N₀ Q' T' z' := image_cond_order_reflect_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf O
-  obtain_dep ⟨Y,F,j,Yt,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z mN strong.transitive ZN ON g e ei ef eg
+  haveₛ⟨Y,F,j,Yt,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z mN strong.transitive ZN ON g e ei ef eg
   have nName {t : M.Domain} (tV : M.mem t V) (nt : Name_d M Q t) :
       Name_d N₀ Q' ⟨t,strong.cover t tV⟩ := by
-    obtain_dep ⟨P,pV,tP,pS⟩ := np_small_support_l Z rV rL.isLimitOrdinal tV nt
+    haveₛ⟨P,pV,tP,pS⟩ := np_small_support_l Z rV rL.isLimitOrdinal tV nt
     let P' : N₀.Domain := ⟨P,strong.cover P pV⟩
     exact ⟨P',(image_member_l Subtype.val ni nf).mp tP,
       (image_supp_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf).mpr pS⟩
   have into {t : M.Domain} (tV : M.mem t V) {x : E.Domain} (tx : Qval_d M Q T z G t x) :
       E.mem x Y ∧ Entry_d E (e t) x F := by
     let t' : N₀.Domain := ⟨t,strong.cover t tV⟩
-    obtain_dep ⟨y,ty⟩ := name_value_l (R := T') (z := z') (U := G ∘ Subtype.val) (nName tV (qval_name_l tx))
+    haveₛ⟨y,ty⟩ := name_value_l (R := T') (z := z') (U := G ∘ Subtype.val) (nName tV (qval_name_l tx))
     have yx := qval_unique_l (vals t' y ty) tx
     exact ⟨(jY x).mpr ⟨y,yx⟩,(table t x).mpr ⟨t',y,rfl,ty,tx,yx⟩⟩
   have ord {a} (oa : M.IsOrdinal a) := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z g) oa
-  obtain_dep ⟨W,rW⟩ := ZF.v_exists_l J ZE (ord rL.isCardinal.1)
+  haveₛ⟨W,rW⟩ := ZF.v_exists_l J ZE (ord rL.isCardinal.1)
   have window x (xW : E.mem x W) : E.mem x Y :=
     (names W rW x xW).elim fun _ h => (into h.1 h.2).1
   have reads x : E.mem x Y ↔ ∃ t, M.mem t N ∧ Qval_d M Q T z G t x ∧ Entry_d E (e t) x F := by
     constructor
     · intro hx
       obtain ⟨y,rfl⟩ := (jY x).mp hx
-      obtain_dep ⟨t,_,ty⟩ := value_name_l y
+      haveₛ⟨t,_,ty⟩ := value_name_l y
       have eval := vals t y ty
       exact ⟨t.val,t.property,eval,(table _ _).mpr ⟨t,y,rfl,ty,eval,rfl⟩⟩
     · rintro ⟨t,_,_,edge⟩
-      obtain_dep ⟨_,y,_,_,_,yx⟩ := (table _ _).mp edge
+      haveₛ⟨_,y,_,_,_,yx⟩ := (table _ _).mp edge
       exact (jY x).mpr ⟨y,yx⟩
   have high U (rU : V_d J (e δ) U) x (hx : E.mem x Y) : E.mem x U := by
     balance [name_value_rank_l, strong.bounded] via [(reads x).mp hx]
@@ -146,8 +147,8 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     let a' : N₀.Domain := ⟨a,aN⟩
     let b' : N₀.Domain := ⟨b,by balance [strong.cover, v_transitive_l, low, (g.proper b gb).1]⟩
     have bQ : N₀.mem b' Q' := (image_member_l Subtype.val ni nf).mp (g.proper b gb).1
-    obtain_dep ⟨t,ct,nt,_⟩ := zf_check_l N₀ ZN bQ a'
-    obtain_dep ⟨y,ty⟩ := name_value_l (R := T') (z := z') (U := G ∘ Subtype.val) nt
+    haveₛ⟨t,ct,nt,_⟩ := zf_check_l N₀ ZN bQ a'
+    haveₛ⟨y,ty⟩ := name_value_l (R := T') (z := z') (U := G ∘ Subtype.val) nt
     have ct' := image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 ct
     exact (jY _).mpr ⟨y,by balance [qval_unique_l, vals, ec, t.val]⟩
   obtainₛ U, spec := ⟪x ∈ Y | ∃ t p a d, p ∈ H ∧ a ∈ ⌜e B⌝ₛ ∧
@@ -159,17 +160,17 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     constructor
     · rintro ⟨t,p,a,d,pH,aB,pair₁,pair₂,edge⟩
       obtain ⟨a,ha,rfl⟩ := (ef B a).mp aB
-      obtain_dep ⟨w,d,wd,ew,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZE.1 e ei ef pair₁
+      haveₛ⟨w,d,wd,ew,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZE.1 e ei ef pair₁
       have ew' := ei ew
       subst w
-      obtain_dep ⟨t,p,tp,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZE.1 e ei ef pair₂
-      obtain_dep ⟨q,gq,qp⟩ := (hits _).mp pH
+      haveₛ⟨t,p,tp,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZE.1 e ei ef pair₂
+      haveₛ⟨q,gq,qp⟩ := (hits _).mp pH
       exact_pack ⟨t,p,edge,ei qp ▸ gq,a,d,ha,wd,tp⟩
     · rintro ⟨t,p,edge,gp,a,d,aB,ad,dp⟩
       exact_pack ⟨e t,e p,e a,e d,(hits _).mpr ⟨p,gp,rfl⟩,(image_member_l e ei ef).mpr aB,
         image_kpair_l e ef ad,image_kpair_l e ef dp,edge⟩
   have pred := strong.embedding
-  obtain_dep ⟨a,C,a',C',s,s',j'⟩ := pred
+  haveₛ⟨a,C,a',C',s,s',j'⟩ := pred
   have Xtr := v_transitive_l I rank
   let M₁ := smdl_structure_l I (R := C) s.1.2.1
   let N₁ := smdl_structure_l I (R := C') s'.1.2.1
@@ -207,8 +208,8 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   have congr := (cr_pred_congr_sat_l Z strong.transitive s' w' Q' T' z').mp (tr.mp
     ((cr_pred_congr_sat_l Z Xtr s w Q₁ T₁ z₁).mpr (by
       intro a b p q hit qp eq na nb
-      obtain_dep ⟨_,na₀,force⟩ := (fillₛ ground .. a.property p.property).mp hit
-      obtain_dep ⟨H,bH,HS⟩ := nb
+      haveₛ⟨_,na₀,force⟩ := (fillₛ ground .. a.property p.property).mp hit
+      haveₛ⟨H,bH,HS⟩ := nb
       have nb₀ : Name_d M Q b.val := ⟨H.val,bH,(image_supp_l K Z.1 Subtype.val i₁ f₁).mp HS⟩
       haveₛ eq' := image_eq_force_l via [K, Z.1, i₁, eq]
       have qp' : Below_d M Q T z q.val p.val :=
@@ -223,13 +224,13 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       E.mem x U ↔ ∃ p, G p ∧ Wd_budget_d B ω s₀ p := by
     constructor
     · intro ux
-      obtain_dep ⟨_,t,p,tx,gp,hit⟩ := (uspec x).mp ux
-      obtain_dep ⟨a,u,at₀,au,_,ux⟩ := (table t x).mp tx
-      obtain_dep ⟨b,v,bs₀,bv,_,vx⟩ := (table s₀ x).mp bs
-      obtain_dep ⟨d,gd,ed⟩ := (qval_eq_l ON ZN GN au bv).mpr (ji (ux.trans vx.symm))
+      haveₛ⟨_,t,p,tx,gp,hit⟩ := (uspec x).mp ux
+      haveₛ⟨a,u,at₀,au,_,ux⟩ := (table t x).mp tx
+      haveₛ⟨b,v,bs₀,bv,_,vx⟩ := (table s₀ x).mp bs
+      haveₛ⟨d,gd,ed⟩ := (qval_eq_l ON ZN GN au bv).mpr (ji (ux.trans vx.symm))
       let p' : N₀.Domain := ⟨p,strong.transitive Q Q'.property p (g.proper p gp).1⟩
       have gp' : (G ∘ Subtype.val) p' := gp
-      obtain_dep ⟨q,gq,qd,qp⟩ := GN.directed d p' gd gp'
+      haveₛ⟨q,gq,qd,qp⟩ := GN.directed d p' gd gp'
       have qd' : Below_d N₀ Q' T' z' q d := ⟨(GN.proper q gq).1,(GN.proper q gq).2,qd⟩
       have qp' : Below_d N₀ Q' T' z' q p' := ⟨(GN.proper q gq).1,(GN.proper q gq).2,qp⟩
       have aq := eq_force_lower_l ON ZN (qval_name_l au) (qval_name_l bv) d q ed.1 qd' ed
@@ -241,10 +242,10 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       have bq := congr a b p' q (at₀.symm ▸ hit) trBelow trEq (trName (qval_name_l au)) (trName (qval_name_l bv))
       exact ⟨q.val,gq,bs₀ ▸ bq⟩
     · rintro ⟨p,gp,h⟩
-      obtain_dep ⟨_,u,_,_,_,ux⟩ := (table s₀ x).mp bs
+      haveₛ⟨_,u,_,_,_,ux⟩ := (table s₀ x).mp bs
       exact (uspec x).mpr ⟨(jY x).mpr ⟨u,ux⟩,s₀,p,bs,gp,h⟩
   have win x (xW : E.mem x W) : E.mem x A ↔ E.mem x U := by
-    obtain_dep ⟨s,sV,sx⟩ := names W rW x xW
+    haveₛ⟨s,sV,sx⟩ := names W rW x xW
     exact (read s sV x sx).trans (predValue (into sV sx).2).symm
   refine_pack ⟨L,V,R,N,S,B,i,k,Lδ,κL,νL,rL,sL,rV,strong,W,Y,U,F,rW,Yt,window,high,allord,uspec,win,reads,?_⟩
   let M₀ := smdl_structure_l I (R := R) mX.1.2.1
@@ -257,16 +258,16 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
   have OM : Cond_order_d M₀ Q₀ T₀ z₀' := image_cond_order_reflect_l (ZF.modelsKP ZM) Z.1 Subtype.val mi mf O
   have GM : Generic_d M₀ Q₀ T₀ z₀' (G ∘ Subtype.val) := g.ground_pull_l (ZF.modelsKP ZM) Z.1 Subtype.val mi mf
   have ωδ := rδ.isCardinal.1.transitive κ κδ ω ωκ
-  obtain_dep ⟨X',F',rank',j₀,j₀i,j₀X,j₀f,vals₀,eval₀,table₀⟩ :=
+  haveₛ⟨X',F',rank',j₀,j₀i,j₀X,j₀f,vals₀,eval₀,table₀⟩ :=
     rank_extension_l CM mX hw ωδ rδ sδ rank ZM OM g gb e ei ef ec
-  obtain_dep ⟨h,he,hmap⟩ := map.project_l I Z hw mX.1 mN.1
+  haveₛ⟨h,he,hmap⟩ := map.project_l I Z hw mX.1 mN.1
   have fixedH (t : M₀.Domain) (tV : M.mem t.val Vκ) : (h t).val = t.val :=
     map.1.1.1.2 t.val (h t).val t.val (hmap t) (fixed t.val tV)
   have move (p : M₀.Domain) (hp : (G ∘ Subtype.val) p) : (G ∘ Subtype.val) (h p) := by
     change G (h p).val
     rw [fixedH p (v_transitive_l I rκ Q (lo Q q₀) p.val (g.proper p.val hp).1)]
     exact hp
-  obtain_dep ⟨l,li,le,lv,_⟩ := em_lift_same_l ZM ZN h he
+  haveₛ⟨l,li,le,lv,_⟩ := em_lift_same_l ZM ZN h he
     (Subtype.ext (fixedH Q₀ (lo Q q₀))) (Subtype.ext (fixedH T₀ (lo T t₀)))
     (Subtype.ext (fixedH z₀' (lo z z₀))) OM GM GN move
   let E₀ := extension_l M₀ ZM Q₀ T₀ z₀' (G ∘ Subtype.val)
@@ -280,26 +281,26 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1]
     rfl
   have compose (a : E₀.Domain) : φ.denote ρ (j₀ a) (j (l a)) := by
-    obtain_dep ⟨t,_,ta⟩ := value_name_l a
+    haveₛ⟨t,_,ta⟩ := value_name_l a
     have ht := vals₀ t a ta
     have hy := lv t a ta
     exact (sat _ _).mpr ⟨e t.val,e (h t).val,(table₀ _ _).mpr ⟨t.property,ht⟩,
       (image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZE.1 _ _ _).mp (hmap t),
       (table _ _).mpr ⟨h t,l a,rfl,hy,vals _ _ hy,rfl⟩⟩
   have unique (a : E₀.Domain) (y : E.Domain) (xy : φ.denote ρ (j₀ a) y) : y = j (l a) := by
-    obtain_dep ⟨t,s,ta,ts,sy⟩ := (sat _ _).mp xy
-    obtain_dep ⟨t,s,ts',rfl,rfl⟩ := image_entry_pull_l (ZF.modelsKP Z) ZE.1 e ei ef ts
-    obtain_dep ⟨tX,tx⟩ := (table₀ t _).mp ta
+    haveₛ⟨t,s,ta,ts,sy⟩ := (sat _ _).mp xy
+    haveₛ⟨t,s,ts',rfl,rfl⟩ := image_entry_pull_l (ZF.modelsKP Z) ZE.1 e ei ef ts
+    haveₛ⟨tX,tx⟩ := (table₀ t _).mp ta
     let b : M₀.Domain := ⟨t,tX⟩
-    obtain_dep ⟨d,bd,eq⟩ := eval₀ t tX _ tx
+    haveₛ⟨d,bd,eq⟩ := eval₀ t tX _ tx
     have da := j₀i eq
     subst d
     have hs : (h b).val = s := map.1.1.1.2 t (h b).val s (hmap b) ts'
-    obtain_dep ⟨c,u,cu,cv,_,uy⟩ := (table s y).mp sy
+    haveₛ⟨c,u,cu,cv,_,uy⟩ := (table s y).mp sy
     have hc : c = h b := Subtype.ext (cu.trans hs.symm)
     subst c
     exact uy.symm.trans (congrArg j (qval_unique_l cv (lv b a bd)))
-  obtain_dep ⟨J',fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := X') (target := Y)
+  haveₛ⟨J',fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := X') (target := Y)
     (fun x hx => by
       obtain ⟨a,rfl⟩ := (j₀X x).mp hx
       exact ⟨j (l a),compose a⟩)
@@ -320,8 +321,8 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     have eq : (h x).val = a' := map.1.1.1.2 a (h x).val a' (hmap x) ab
     let p : M₀.Domain := ⟨b,Xtr Q Q₀.property b (g.proper b gb).1⟩
     have pQ : M₀.mem p Q₀ := (image_member_l Subtype.val mi mf).mp (g.proper b gb).1
-    obtain_dep ⟨t,ct,nt,_⟩ := zf_check_l M₀ ZM pQ x
-    obtain_dep ⟨u,tu⟩ := name_value_l (R := T₀) (z := z₀') (U := G ∘ Subtype.val) nt
+    haveₛ⟨t,ct,nt,_⟩ := zf_check_l M₀ ZM pQ x
+    haveₛ⟨u,tu⟩ := name_value_l (R := T₀) (z := z₀') (U := G ∘ Subtype.val) nt
     have ta := (image_check_l Subtype.val mi mf (ZF.modelsKP ZM) Z.1 ct)
     have hp := fixedH p (v_transitive_l I rκ Q (lo Q q₀) p.val (g.proper b gb).1)
     have tb : Check_d M (h p).val (h x).val (h t).val :=
@@ -340,7 +341,7 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     obtain ⟨a,rfl⟩ := (j₀X x).mp (fn.input_mem_of_pairMember xy)
     have same := unique a y ((graph _ _).mp xy).2
     subst y
-    obtain_dep ⟨t,_,tu⟩ := value_name_l a
+    haveₛ⟨t,_,tu⟩ := value_name_l a
     have tv := lv t a tu
     have hit := (table _ _).mpr ⟨h t,l a,rfl,tv,vals _ _ tv,rfl⟩
     have σt := vals₀ t a tu
@@ -371,20 +372,20 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       · balance via []
     have GN₂ : Generic_d N₂ Q' T' z' (G ∘ Subtype.val) :=
       g.ground_pull_l (ZF.modelsKP ZN₂) Z.1 Subtype.val ni f₂
-    obtain_dep ⟨u,ui,ue,uv,us⟩ := @em_lift_same_l M₂ M₀ ZM₂ ZM id m₂ Q₀ T₀ z₀' Q₀ T₀ z₀'
+    haveₛ⟨u,ui,ue,uv,us⟩ := @em_lift_same_l M₂ M₀ ZM₂ ZM id m₂ Q₀ T₀ z₀' Q₀ T₀ z₀'
       rfl rfl rfl OM₂ _ _ GM₂ GM (fun _ h => h)
-    obtain_dep ⟨v,vi,ve,vv,vs⟩ := @em_lift_same_l N₂ N₀ ZN₂ ZN id n₂ Q' T' z' Q' T' z'
+    haveₛ⟨v,vi,ve,vv,vs⟩ := @em_lift_same_l N₂ N₀ ZN₂ ZN id n₂ Q' T' z' Q' T' z'
       rfl rfl rfl ON₂ _ _ GN₂ GN (fun _ h => h)
     have hpure : @Pe_d M₂ N₂ h := fun φ hc ρ =>
       (m₂ φ hc ρ).trans ((he φ hc (⟨ρ.bound,ρ.free⟩ : Env M₀ _)).trans
         (jN φ hc (image_env_l h (⟨ρ.bound,ρ.free⟩ : Env M₀ _))))
-    obtain_dep ⟨l₂,_,le₂,lv₂,_⟩ := @em_lift_same_l M₂ N₂ ZM₂ ZN₂ h hpure Q₀ T₀ z₀' Q' T' z'
+    haveₛ⟨l₂,_,le₂,lv₂,_⟩ := @em_lift_same_l M₂ N₂ ZM₂ ZN₂ h hpure Q₀ T₀ z₀' Q' T' z'
       (Subtype.ext (fixedH Q₀ (lo Q q₀))) (Subtype.ext (fixedH T₀ (lo T t₀)))
       (Subtype.ext (fixedH z₀' (lo z z₀))) OM₂ _ _ GM₂ GN₂ move
     let L₀ := extension_l M₂ ZM₂ Q₀ T₀ z₀' (G ∘ Subtype.val)
     let L₁ := extension_l N₂ ZN₂ Q' T' z' (G ∘ Subtype.val)
     have commute (x : L₀.Domain) : l (u x) = v (l₂ x) := by
-      obtain_dep ⟨t,_,tx⟩ := value_name_l x
+      haveₛ⟨t,_,tx⟩ := value_name_l x
       exact qval_unique_l (lv t (u x) (uv t x tx)) (fillₛ vv .. (lv₂ t x tx))
     let P₀ : L₀.Domain → Prop := fun a => E.mem (j₀ (u a)) A
     let P₁ : L₁.Domain → Prop := fun a => E.mem (j (v a)) U
@@ -446,12 +447,12 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     let c : L₁.Domain → E₃.Domain := fun a => ⟨j (v a),(jY _).mpr ⟨v a,rfl⟩⟩
     have bo : Function.Surjective b := by
       intro a
-      obtain_dep ⟨t,eq⟩ := (j₀X a.val).mp a.property
+      haveₛ⟨t,eq⟩ := (j₀X a.val).mp a.property
       obtain ⟨s,rfl⟩ := us (fun a => ⟨a,rfl⟩) t
       exact ⟨s,Subtype.ext eq⟩
     have co : Function.Surjective c := by
       intro a
-      obtain_dep ⟨t,eq⟩ := (jY a.val).mp a.property
+      haveₛ⟨t,eq⟩ := (jY a.val).mp a.property
       obtain ⟨s,rfl⟩ := vs (fun a => ⟨a,rfl⟩) t
       exact ⟨s,Subtype.ext eq⟩
     have member₀ (x y : L₀.Domain) : L₀.mem x y ↔ E₀.mem (u x) (u y) :=
@@ -461,18 +462,18 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
     have bm (x y : L₀.Domain) : L₀.mem x y ↔ E₂.mem (b x) (b y) := by
       refine (member₀ x y).trans ⟨fun h => (j₀f (u y) (j₀ (u x))).mpr ⟨u x,h,rfl⟩,?_⟩
       intro h
-      obtain_dep ⟨t,ty,eq⟩ := (j₀f (u y) (j₀ (u x))).mp h
+      haveₛ⟨t,ty,eq⟩ := (j₀f (u y) (j₀ (u x))).mp h
       have e : t = u x := j₀i eq
       exact e ▸ ty
     have cm (x y : L₁.Domain) : L₁.mem x y ↔ E₃.mem (c x) (c y) := by
       refine (member₁ x y).trans ⟨fun h => (jf (v y) (j (v x))).mpr ⟨v x,h,rfl⟩,?_⟩
       intro h
-      obtain_dep ⟨t,ty,eq⟩ := (jf (v y) (j (v x))).mp h
+      haveₛ⟨t,ty,eq⟩ := (jf (v y) (j (v x))).mp h
       have e : t = v x := ji eq
       exact e ▸ ty
     have bi : Function.Injective b := fun x y eq => ui (j₀i (congrArg Subtype.val eq))
     have ci : Function.Injective c := fun x y eq => vi (ji (congrArg Subtype.val eq))
-    obtain_dep ⟨back,backEq⟩ := Classical.axiomOfChoice bo
+    haveₛ⟨back,backEq⟩ := Classical.axiomOfChoice bo
     have graph₀ (a : L₀.Domain) : Entry_d E (b a).val (c (l₂ a)).val J' := by
       change Entry_d E (j₀ (u a)) (j (v (l₂ a))) J'
       exact commute a ▸ edge (u a)

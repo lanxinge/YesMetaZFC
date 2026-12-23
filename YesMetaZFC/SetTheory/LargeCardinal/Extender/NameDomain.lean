@@ -38,10 +38,10 @@ theoremₛ eg_word_at_delta_l {m} (ω V d C p ξ q : Term m) :
 include Z in
 theoremₛ eg_support_bound_l (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
     (nw : M.mem n ω) (inj : Co_inj0_d n χ q) : ∃ ξ, M.mem ξ χ ∧ Co_inj0_d n ξ q := by
-  obtain_dep ⟨B,ran,fin,sub⟩ := eg_range_l Z hw nw inj.1
+  haveₛ⟨B,ran,fin,sub⟩ := eg_range_l Z hw nw inj.1
   have join : M.IsUnionOf χ χ := fun t =>
     ⟨lc.2.2 t,fun ⟨s,sc,ts⟩ => lc.1.transitive s sc t ts⟩
-  obtain_dep ⟨ξ,ic,old⟩ := fillₛ ZF.finite_union_bound_l via [lc.1, lc.2.1]
+  haveₛ⟨ξ,ic,old⟩ := ZF.finite_union_bound_l via [lc.1, lc.2.1]
   have fn := inj.1.retarget_l (C := ξ) fun i x ix => old x ((ran x).mpr ⟨i,ix⟩)
   exact ⟨ξ,ic,(co_inj0_iff_l k).mpr ⟨fn0_function_l k fn,((co_inj0_iff_l k).mp inj).2⟩⟩
 
@@ -58,7 +58,7 @@ theoremₛ eg_support_mem_l (nw) (inj : Co_inj0_d n χ q) (wc : M.MemberSubset �
 
 theoremₛ Eg_word_d.mem_l (lc) (vw : M.MemberSubset V W)
     (word : Eg_word_d ω V d χ C p) : M.mem p W := by
-  obtain_dep ⟨n,q,f,tag,nw,inj,fv,_⟩ := word
+  haveₛ⟨n,q,f,tag,nw,inj,fv,_⟩ := word
   have wc := hw.subset_limitOrdinal k lc
   exact cw .triple n q f ((ht n).mp (wc n nw)).1 (fillₛ eg_support_mem_l via [])
     (vw _ fv) p (rd_triple_value_l Z.1 tag)
@@ -68,11 +68,11 @@ theoremₛ eg_word_iff_l (lc) (ob : M.IsOrdinal b)
     Eg_word_d ω V d χ C p ↔ ∃ ξ q, M.mem ξ W ∧ M.mem q W ∧ Eg_word_at_d ω V d C p ξ q := by
   constructor
   · rintro ⟨n,q,f,tag,nw,inj,fv,fn⟩
-    obtain_dep ⟨ξ,ic,small⟩ := eg_support_bound_l Z hw lc nw inj
+    haveₛ⟨ξ,ic,small⟩ := eg_support_bound_l Z hw lc nw inj
     exact ⟨ξ,q,((ht ξ).mp ic).1,(fillₛ eg_support_mem_l via [hw.subset_limitOrdinal k lc]),
       lc.1.mem ic,n,nw,f,fv,tag,(eg_code_iff_l Z hw ob lv dv).mpr ⟨nw,small,fv,fn⟩⟩
   · rintro ⟨ξ,q,iw,_,oi,n,nw,f,fv,tag,code⟩
-    obtain_dep ⟨_,inj,_,fn⟩ := (eg_code_iff_l Z hw ob lv dv).mp code
+    haveₛ⟨_,inj,_,fn⟩ := (eg_code_iff_l Z hw ob lv dv).mp code
     exact ⟨n,q,f,tag,nw,eg_support_mono_l k inj (lc.1.transitive ξ ((ht ξ).mpr ⟨iw,oi⟩)),fv,fn⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -22,7 +22,6 @@ variable {ρ σ τ γ₀ Y₀ S₀ W₀ D₀ U₀ A₀ X₀ V₀ H₀ d₀ b₀ 
 variable {π κ ν θ τ' h' L' N' ι G' T₀ α' δ' C' R' p' q' : M.Domain}
 variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ C₀ C₁ r₁ e₀ e₁ G₀ G₁ J₀ J₁ : M.Domain}
 
-abbrev Ew_node_d (ω d ζ X p : M.Domain) := Eg_word_d ω X d ζ X p
 
 set_predicate Ew_value_d / ew_value_m (d ζ p e x) in M using (Extensional M) :=
   ⟪∃ n a f t, rd_triple0_sat_l(p,n,a,f) ∧ Cp0_d(n,ζ,d,a,e,t) ∧ rd_entry0_sat_l(t,x,f)⟫
@@ -39,15 +38,16 @@ theoremₛ ew_cmp_iff_l (o : Bool) :
       ∀ x y, Ew_value_d d ζ p e x → Ew_value_d d ζ q e y → if o then x = y else M.mem x y) := by
   cases o <;> exact Iff.rfl
 
-structure Ew_raw_d (ω d ζ X F G R : M.Domain) : Prop where
-  node : ∀ p, M.mem p G ↔ Ew_node_d ω d ζ X p
+/-- A 给出允许的代表函数，X 是值域。零次取 A = X。 -/
+structure Ew_raw_d (ω d ζ A X F G R : M.Domain) : Prop where
+  node : ∀ p, M.mem p G ↔ Eg_word_d ω A d ζ X p
   edge : ∀ p q, Rd_entry_d p q R ↔ M.mem p G ∧ M.mem q G ∧ Ew_cmp_d false ω d ζ F p q
 
 include Z in
-theoremₛ ew_raw_l (hw : M.IsOmega ω) (d ζ X F : M.Domain) :
-    ∃ G R, Ew_raw_d ω d ζ X F G R := by
-  obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
-  letₛ G := ⟪p ∈ (ω ×ₖ (S ×ₖ X as T) as B) | Eg_word_d(ω,X,d,ζ,X,p)⟫ with cut
+theoremₛ ew_raw_l (hw : M.IsOmega ω) (d ζ A X F : M.Domain) :
+    ∃ G R, Ew_raw_d ω d ζ A X F G R := by
+  haveₛ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
+  letₛ G := ⟪p ∈ (ω ×ₖ (S ×ₖ A as T) as B) | Eg_word_d(ω,A,d,ζ,X,p)⟫ with cut
   obtainₛ R,rel,edge := ⟪p,q ∈ G | ew_cmp_sat_l[false] (ω,d,ζ,F,p,q)⟫ using I
   refine ⟨G,R,fun p => (cut p).trans (and_iff_right_of_imp ?_),edge⟩
   rintro ⟨n,a,f,⟨u,af,nu⟩,nw,inj,fx,_⟩
@@ -61,29 +61,29 @@ theoremₛ Ew_value_d.read_l (code : Rd_triple_d p n a f) :
   obtain ⟨rfl,rfl,rfl⟩ := code.unique_l c
   exact ⟨t,g,h⟩
 
-theoremₛ Ew_node_d.value_l (l : M.Models KP) (node : Ew_node_d ω d ζ X p) (fe : Fn0_d ζ d e) :
+theoremₛ Eg_word_d.value_l (l : M.Models KP) (node : Eg_word_d ω A d ζ X p) (fe : Fn0_d ζ d e) :
     ∃ x, M.mem x X ∧ Ew_value_d d ζ p e x ∧ ∀ y, Ew_value_d d ζ p e y → x = y := by
-  obtain_dep ⟨n,a,f,code,_,inj,_,D,sp,fn⟩ := node
-  obtain_dep ⟨t,comp⟩ := cp0_exists_l l inj.1 fe
+  haveₛ⟨n,a,f,code,_,inj,_,D,sp,fn⟩ := node
+  haveₛ⟨t,comp⟩ := cp0_exists_l l inj.1 fe
   chaseₛ [fn, ((sp t).mpr comp.1)] at t as ⟨x,xx,tx⟩
   refine ⟨x,xx,(Ew_value_d.read_l code).mpr ⟨t,comp,tx⟩,?_⟩
   intro y h
-  obtain_dep ⟨u,comp',uy⟩ := (Ew_value_d.read_l code).mp h
+  haveₛ⟨u,comp',uy⟩ := (Ew_value_d.read_l code).mp h
   obtain rfl := cp0_unique_l l.1 inj.1 fe comp comp'
   chaseₛ
 
-theoremₛ Ew_node_d.unique_l (l node fe)
+theoremₛ Eg_word_d.unique_l (l node fe)
     (h : Ew_value_d d ζ p e x) (g : Ew_value_d d ζ p e y) : x = y := by
-  obtain_dep ⟨v,_,_,same⟩ := node.value_l l fe
+  haveₛ⟨v,_,_,same⟩ := node.value_l l fe
   balance [same]
 
-theoremₛ Ew_node_d.congr_l (mid : Ew_node_d ω d ζ X q)
+theoremₛ Eg_word_d.congr_l (mid : Eg_word_d ω A d ζ X q)
     (eq : Ew_cmp_d true ω d ζ F q r) (base : Ew_source_d k ω d ζ X F) (hw)
     (h : Ew_cmp_d false ω d ζ F p q) : Ew_cmp_d false ω d ζ F p r := by
   apply (ew_cmp_iff_l false).mpr
   have e := ((ew_cmp_iff_l true).mp eq).and_l Z base hw ((ew_cmp_iff_l false).mp h)
   refine e.mono_l fun u hu h x z px rz => ?_
-  obtain_dep ⟨y,_,qy,_⟩ := mid.value_l k hu
+  haveₛ⟨y,_,qy,_⟩ := mid.value_l k hu
   exact h.1 y z qy rz ▸ h.2 x y px qy
 
 end YesMetaZFC.SetTheory.LargeCardinal

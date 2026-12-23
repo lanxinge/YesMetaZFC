@@ -124,7 +124,7 @@ theoremₛ iteration_change_step (h𝒩)
   refine ⟨hIteration.1, hIteration.2.1, ?_, hIteration.2.2.2⟩
   intro input hInput
   have hIn := (PureNaturalInduction.succ_spec (PureZFCModels.reduct_models h𝒩) length input).mpr (Or.inl hInput)
-  obtain_dep ⟨current, hCurrent, hGraph⟩ := hIteration.1.2.2 input hIn
+  haveₛ⟨current, hCurrent, hGraph⟩ := hIteration.1.2.2 input hIn
   have hEqual := hIteration.1.1.2 input _ current
     (PureNaturalInduction.application_member (PureZFCModels.reduct_models h𝒩) hIteration.1 hIn) hGraph
   have hNatural : mem 𝒩 (PureNaturalInduction.value (PureZFCModels.reduct_models h𝒩) sequence input) (w 𝒩) := by
@@ -140,8 +140,8 @@ theoremₛ arithmetic_agrees_of_step (h𝒩 operation)
   have hCanonical := PureZFCModels.models (PureZFCModels.reduct_models h𝒩)
   have hLeft' : mem (canonical h𝒩) left (w (canonical h𝒩)) := omega_agrees h𝒩 ▸ hLeft
   have hRight' : mem (canonical h𝒩) right (w (canonical h𝒩)) := omega_agrees h𝒩 ▸ hRight
-  obtain_dep ⟨_, first, hFirst⟩ := specification h𝒩 operation hLeft hRight
-  obtain_dep ⟨_, second, hSecond⟩ := specification hCanonical operation hLeft' hRight'
+  haveₛ⟨_, first, hFirst⟩ := specification h𝒩 operation hLeft hRight
+  haveₛ⟨_, second, hSecond⟩ := specification hCanonical operation hLeft' hRight'
   have hLength : mem 𝒩 (PureArithmeticRecurrence.length (ℳ := PureProjectEmbedding.reduct 𝒩) operation left right) (w 𝒩) := by
     cases operation
     · exact hLeft

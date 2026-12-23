@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Tuple
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界关系的实际集合表及良序接口 -/
 
@@ -14,8 +15,8 @@ noncomputable def Rw_bound_d (U R : M.Domain) : Prop :=
   ∀ p, M.mem p R → ∃ x, M.mem x U ∧ ∃ y, M.mem y U ∧ KPair_d M p x y
 theoremₛ Rw_bound_d.entry_l {U R} (h : Rw_bound_d U R) {x y} (he : Rd_entry_d x y R) :
     M.mem x U ∧ M.mem y U := by
-  obtain_dep ⟨p, hp, hpR⟩ := he
-  obtain_dep ⟨a, ha, b, hb, hq⟩ := h p hpR
+  haveₛ⟨p, hp, hpR⟩ := he
+  haveₛ⟨a, ha, b, hb, hq⟩ := h p hpR
   chaseₛ
 theoremₛ Rw_rel_d.bounded_l {r : M.Domain → M.Domain → Prop} {U R} (h : Rw_rel_d r U R) : Rw_bound_d U R := by
   intro p hp
@@ -41,7 +42,7 @@ theoremₛ rw_slice_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) (X p : M.D
 theoremₛ rw_rel_exists_l (hKP : M.Models KP) .. (φ ρ X) :
     ∃ S, Rw_rel_d (φ.toBinarySchema.denote ρ) X S := by
   obtainₛ P, hp := ⟪X ×ₖ X⟫
-  obtain_dep ⟨S, hs⟩ := KP.separation_exists_d hKP (rw_slice_s φ) (ρ.push X) P
+  haveₛ⟨S, hs⟩ := KP.separation_exists_d hKP (rw_slice_s φ) (ρ.push X) P
   refine ⟨S, fun p => ?_⟩
   rw [hs p, rw_slice_sat_l hKP.1]
   balance via []
@@ -57,7 +58,7 @@ theoremₛ rw_rel_sep_l (K : M.Models KP) (sep : Sep_schema_d M) .. (φ : Binary
     simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l K.1,binary_pred_sat_l]
     rfl
   obtainₛ P, prod := ⟪X ×ₖ X⟫
-  obtain_dep ⟨S,read⟩ := sep ψ (ρ.push X) P
+  haveₛ⟨S,read⟩ := sep ψ (ρ.push X) P
   exact ⟨S,fun p => (read p).trans ((and_congr_right fun _ => sat p).trans
     ⟨And.right,fun ⟨x,hx,y,hy,tag,xy⟩ => ⟨(prod p).mpr ⟨x,hx,y,hy,tag⟩,x,hx,y,hy,tag,xy⟩⟩)⟩
 
@@ -65,7 +66,7 @@ theoremₛ Rw_rel_d.entry_l (hKP) {r} {X S x y} (hs : Rw_rel_d r X S) :
     Rd_entry_d x y S ↔ M.mem x X ∧ M.mem y X ∧ r x y := by
   constructor
   · rintro ⟨p, hp, hpS⟩
-    obtain_dep ⟨a, ha, b, hb, he, h⟩ := (hs p).mp hpS
+    haveₛ⟨a, ha, b, hb, he, h⟩ := (hs p).mp hpS
     chaseₛ
   · rintro ⟨hx, hy, h⟩
     obtainₛ p from (kp_pair_l hKP).total x y
@@ -89,7 +90,7 @@ theoremₛ Rw_rel_d.wellorder_l (hKP) ..
     exact (hc x hx y hy).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl))) (fun h =>
       h.elim (fun h => Or.inr (Or.inl ((entry x y).mpr ⟨hx, hy, h⟩))) (fun h => Or.inr (Or.inr ((entry y x).mpr ⟨hy, hx, h⟩))))
   · intro Y hy hn
-    obtain_dep ⟨x, hx, h⟩ := hm Y hy hn
+    haveₛ⟨x, hx, h⟩ := hm Y hy hn
     exact ⟨x, hx, fun y hyy => (h y hyy).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl)))
       (fun he => Or.inr ((entry x y).mpr ⟨hy x hx, hy y hyy, he⟩))⟩
 

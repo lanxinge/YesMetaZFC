@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderPlacement
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseRelation
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverAmenability
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以最大可迭代层承载原层的全部扩张
 -/
@@ -35,10 +36,10 @@ include d
 theoremₛ low_l {R} (hw : M.IsOmega ω) (sq : M.IsCartesianProduct I Q κ κ)
     (rl : M.mem R Λ) (sub : M.MemberSubset R κ ∨ M.MemberSubset R Q) :
     Dj_core_d k ω R := by
-  obtain_dep ⟨_,_,_,_,⟨_,_,_,it,_⟩,_⟩ := d.maximum
-  obtain_dep ⟨b,B,P,m,_,rb,_⟩ := sub.elim
+  haveₛ⟨_,_,_,_,⟨_,_,_,it,_⟩,_⟩ := d.maximum
+  haveₛ⟨b,B,P,m,_,rb,_⟩ := sub.elim
     (it.ordinal_subset_mouse_l Z hw d.index rl) (fun h => it.relation_gen_l Z hw d.index sq h rl)
-  obtain_dep ⟨s,code⟩ := pc_triple_exists_l k b B P
+  haveₛ⟨s,code⟩ := pc_triple_exists_l k b B P
   exact dj_core_of_single_l Z (.inr ⟨s,⟨b,B,P,code,m⟩,
     (Dj_mouse_construct_d.coordinates_l Z code).2.1.transitive_l Z rb⟩)
 
@@ -46,13 +47,13 @@ theoremₛ low_l {R} (hw : M.IsOmega ω) (sq : M.IsCartesianProduct I Q κ κ)
 theoremₛ projection_l {p} (px : M.mem p X) (fn : Fn0_d κ κ p) : M.mem p Λ := by
   obtain ⟨s,_,_,fix⟩ := d.leg.base_l Z d.orig
   chaseₛ [(s.inject_l Z), px] at p as ⟨P,py,pp⟩
-  obtain_dep ⟨_,_,oa,lev⟩ := d.host.2
+  haveₛ⟨_,_,oa,lev⟩ := d.host.2
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
   have read x y : φ.denote ρ y x ↔ Rd_entry_d x y P := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨r,rl,fr,pick⟩ := ja_uniform_l Z oa lev d.host.1 d.host.1 φ ρ
+  haveₛ⟨r,rl,fr,pick⟩ := ja_uniform_l Z oa lev d.host.1 d.host.1 φ ρ
     (fun _ => d.host.trans_l Z Y d.range P py) (by
       intro x xk
       chaseₛ [fn] at x as ⟨y,yk,xy⟩
@@ -74,11 +75,11 @@ local_alias "J" => kp_pair_l l
 theoremₛ Dj_iterable_d.ambient_l (hw : M.IsOmega ω) (it : Dj_iterable_d l κ X U)
     (ux : M.MemberSubset U X) (no : ¬ Im_measurable_d z) :
     ∃ δ Y V j Λ, Dj_ambient_d l ω κ X U δ Y V j Λ := by
-  obtain_dep ⟨δ,H,F,kd,wd,reg,hh,club,xh⟩ := dj_club_above_l C hw (it.stage_l z).ordinal X
-  obtain_dep ⟨μ,md,sm⟩ := ZF.hmem_size_l J z ((hh X).mp xh)
-  obtain_dep ⟨Y,V,p,_,cut,a,oa,ly⟩ := fillₛ it.regular_iterate_l via []
+  haveₛ⟨δ,H,F,kd,wd,reg,hh,club,xh⟩ := dj_club_above_l C hw (it.stage_l z).ordinal X
+  haveₛ⟨μ,md,sm⟩ := ZF.hmem_size_l J z ((hh X).mp xh)
+  haveₛ⟨Y,V,p,_,cut,a,oa,ly⟩ := it.regular_iterate_l via []
   rcases (fillₛ dj_club_top_or_measurable_l via []) with ⟨b,Λ,W,top⟩ | ⟨cm,_,d,_,meas⟩
-  · obtain_dep ⟨j,S,T,leg,sys,root⟩ := p.shift_l z hw wd reg ux
+  · haveₛ⟨j,S,T,leg,sys,root⟩ := p.shift_l z hw wd reg ux
     obtain ⟨_,yl,vl⟩ := fillₛ top.place_l via []
     have kl := ja_value_trans_l (ZF.models_kpi_l z) top.2.1 Y yl κ (sys.trans δ sys.index κ kd)
     exact ⟨δ,Y,V,j,Λ,⟨kl,F,b,top.1,top.2.1⟩,leg,ux,yl,vl,kd,wd,reg,

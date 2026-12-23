@@ -14,9 +14,9 @@ theoremₛ Dj_first_d.strict_l {l} {d θ F s x y a ρ p b σ q}
     (ss : M.mem s S) (sk : Dj_mouse_key_d l ω θ F s x) (tk : Dj_mouse_key_d l ω θ F t y)
     (sx : Rd_triple_d x a ρ p) (ty : Rd_triple_d y b σ q) : M.mem a b := by
   have oa := sk.tuple_l
-  obtain_dep ⟨_, _, _, code, ord, _⟩ := oa
+  haveₛ⟨_, _, _, code, ord, _⟩ := oa
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l sx code
-  obtain_dep ⟨_, _, _, code, ord', _⟩ := tk.tuple_l
+  haveₛ⟨_, _, _, code, ord', _⟩ := tk.tuple_l
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l ty code
   have no (le : M.MemberSubset b a) := first.2.1 (span.closed ss (first.1.mono_l de)
     ⟨θ, F, y, x, b, σ, q, a, ρ, p, tk, sk, ty, sx, le⟩)
@@ -40,16 +40,16 @@ theoremₛ Dj_hered_d.ordinal_l {d v} {α}
     (next : D.IsHartogsNumber J d v) (small : Dj_hered_d k ω d.val t)
     (seen : ∀ T, M.TransitiveSet T → M.mem t T → M.mem α T) (oa : M.IsOrdinal α) :
     M.mem α d.val := by
-  obtain_dep ⟨T, i, id', tr, tt, ct⟩ := small
+  haveₛ⟨T, i, id', tr, tt, ct⟩ := small
   let B : D.Domain := ⟨T, ct.1⟩
   let b : D.Domain := ⟨i, d.property.transitive_l Z id'⟩
   let a : D.Domain := ⟨α, dj_core_ordinal_l Z α oa⟩
   have im := dj_core_inner_l Z ω
   have oa' := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := a)).mpr oa
   obtainₛ _, f := ⟪a ↪ B⟫ using J via W, (fun x hx => tr α (seen T tr tt) x.val hx)
-  obtain_dep ⟨_, g⟩ := dj_small_core_l Z hw (a := B) (d := b) ct
-  obtain_dep ⟨_, q⟩ := (next.2 b (next.1.mem id')).mp id'
-  obtain_dep ⟨_, fg⟩ := ZF.exists_compositionInjection W J f g
+  haveₛ⟨_, g⟩ := dj_small_core_l Z hw (a := B) (d := b) ct
+  haveₛ⟨_, q⟩ := (next.2 b (next.1.mem id')).mp id'
+  haveₛ⟨_, fg⟩ := ZF.exists_compositionInjection W J f g
   exact (next.2 a oa').mpr (ZF.exists_compositionInjection W J fg q)
 
 variable (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
@@ -60,7 +60,7 @@ theoremₛ Dj_lift_d.fixed_mice_l (wv : M.mem ω v.val) (vt : M.mem v.val τ) (c
     (fix : Dj_fixed_d k ω v.val j A) (basis : Dj_basis_d k ω τ P) (sp : Rd_entry_d S P j)
     (m : Dj_short_d k ω v.val t) : M.mem t S := by
   have tt := (fix t (m.hered_l C hw wv cv)).2
-  obtain_dep ⟨_, _, _, _, lim, _, _⟩ := h.slice
+  haveₛ⟨_, _, _, _, lim, _, _⟩ := h.slice
   exact (h.toLr_map_d.mem_l Z hw tt sp).mpr ((basis t).mpr (m.mono_l (lim.1.transitive _ vt)))
 
 theoremₛ Dj_lift_d.first_bounds_l .. {w} (wv vt cv next fix basis sp)
@@ -72,7 +72,7 @@ theoremₛ Dj_lift_d.first_bounds_l .. {w} (wv vt cv next fix basis sp)
   have im := dj_core_inner_l Z ω
   have od := (KP.kp_ord_image_l l k Subtype.val im.inj im.full).mp next.1
   have low := (first.1.mono_l wd).hered_l C hw (od.transitive _ vd ω wv) (next.isCardinal W J)
-  obtain_dep ⟨D₀, X, V, tag, m⟩ := first.1.mouse_l
+  haveₛ⟨D₀, X, V, tag, m⟩ := first.1.mouse_l
   have st := m.2.1.stage_l Z
   letₛ o := ⟪ωₛ[D]⟫ via W
   have eq : o.val = ω := fillₛ KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
@@ -85,11 +85,11 @@ theoremₛ Dj_lift_d.first_bounds_l .. {w} (wv vt cv next fix basis sp)
     rcases KP.ordinal_trichotomy_l k lim.1 or' with eq | lt | gt
     · balance [eq]
     · exact or'.transitive _ lt
-    obtain_dep ⟨σ, _, step⟩ := KP.ordinal_successor_l k or'
+    haveₛ⟨σ, _, step⟩ := KP.ordinal_successor_l k or'
     have gen := g.enlarge_l K st (fun i hi => (step i).mpr (.inl hi)) (oc_succ_in_lim_l k st.limit_l g.1 step)
     exact (first.2.1 (h.fixed_mice_l C hw wv vt cv fix basis sp
       ⟨D₀, X, V, ρ, σ, p, tag, m, oc_succ_in_lim_l k lim gt step, step, gen⟩)).elim
-  obtain_dep ⟨ρ, p, gen⟩ := m.2.2.2
+  haveₛ⟨ρ, p, gen⟩ := m.2.2.2
   exact ⟨low, D₀, X, V, tag, m, ordinal_down_l k lim.1 st.ordinal (high ρ p gen) gen.1,
     low.ordinal_l C hw next (fun _ tr ht => (rd_triple_mem_l tag tr ht).1) st.ordinal, high⟩
 

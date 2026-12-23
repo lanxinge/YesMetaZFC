@@ -24,12 +24,12 @@ theoremₛ smdl0_iff_l {c X R} : Smdl0_d c X R ↔ Smdl_d I c X R := by
     refine ⟨code,ne.imp (fun _ h => h.1),fun p hp => ?_,?_⟩
     · balance via [rule p hp]
     · rintro x y ⟨p,p₀,hp⟩
-      obtain_dep ⟨a,ha,b,hb,p₁⟩ := rule p hp
+      haveₛ⟨a,ha,b,hb,p₁⟩ := rule p hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M p₀ p₁
       exact ⟨ha,hb⟩
   · rintro ⟨code,ne,rel,ty⟩
     refine ⟨code,ne.imp (fun _ h => ⟨h,trivial⟩),fun p hp => ?_⟩
-    obtain_dep ⟨x,y,p₀⟩ := rel p hp
+    haveₛ⟨x,y,p₀⟩ := rel p hp
     have h := ty x y ⟨p,p₀,hp⟩
     exact ⟨x,h.1,y,h.2,p₀⟩
 
@@ -59,8 +59,8 @@ theoremₛ rp_map0_iff_l {D Q U G p C} : Rp_map0_d D Q U G p C ↔ Rp_map_d I D 
   constructor
   · rintro ⟨fs,fn,ran,classes⟩
     have cls {f B} (h : Rd_entry_d f B p) : Rp_class_d Q U G f B := by
-      obtain_dep ⟨fG,BC⟩ := fn.bound_l h
-      obtain_dep ⟨sub,read⟩ := classes f fG B BC h
+      haveₛ⟨fG,BC⟩ := fn.bound_l h
+      haveₛ⟨sub,read⟩ := classes f fG B BC h
       exact fun g => ⟨fun hg => ⟨sub g hg,(read g (sub g hg)).mp hg⟩,
         fun ⟨hg,e⟩ => (read g hg).mpr e⟩
     refine ⟨fs,fn0_function_l kp fn,fun B => ⟨fun h => (ran B h).imp fun _ h => h.2,

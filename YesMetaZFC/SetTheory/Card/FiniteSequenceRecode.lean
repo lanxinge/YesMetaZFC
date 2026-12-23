@@ -19,8 +19,8 @@ set_predicate Fseq_recode_d / fseq_recode_m (f p q) in M using I :=
 theoremₛ Fseq_recode_d.unique_l (hE : Extensional M) {f p q r}
     (hq : Fseq_recode_d I f p q) (hr : Fseq_recode_d I f p r) : q = r := by
   have sub {q r} (hq : Fseq_recode_d I f p q) (hr : Fseq_recode_d I f p r) z (hz : M.mem z q) : M.mem z r := by
-    obtain_dep ⟨i, y, c⟩ := hq.1 z hz
-    obtain_dep ⟨v, cv, hv⟩ := (hr.2 i y).mpr ((hq.2 i y).mp ⟨z, c, hz⟩)
+    haveₛ⟨i, y, c⟩ := hq.1 z hz
+    haveₛ⟨v, cv, hv⟩ := (hr.2 i y).mpr ((hq.2 i y).mp ⟨z, c, hz⟩)
     exact I.unique cv c ▸ hv
   exact hE.eq_of_same_members q r fun z => ⟨sub hq hr z, sub hr hq z⟩
 
@@ -35,15 +35,15 @@ theoremₛ ZF.fseq_compose_l (hZF : M.Models ZF) {f X Y n p}
 theoremₛ Fseq_recode_d.function_l (hZF) {f X Y n p q}
     (ff fp)
     (h : Fseq_recode_d I f p q) : M.IsSetFunctionFromTo I q n Y := by
-  obtain_dep ⟨r, fr, hr⟩ := ZF.fseq_compose_l I hZF ff fp
+  haveₛ⟨r, fr, hr⟩ := ZF.fseq_compose_l I hZF ff fp
   exact hr.unique_l I hZF.1 h ▸ fr
 
 theoremₛ Fseq_recode_d.mono_l {f p q r s} (pr : Fseq_recode_d I f p r)
     (qs : Fseq_recode_d I f q s) (sub : M.MemberSubset p q) : M.MemberSubset r s := by
   intro z hz
-  obtain_dep ⟨i, y, c⟩ := pr.1 z hz
-  obtain_dep ⟨x, ⟨v, cv, hv⟩, xy⟩ := (pr.2 i y).mp ⟨z, c, hz⟩
-  obtain_dep ⟨w, cw, hw⟩ := (qs.2 i y).mpr ⟨x, ⟨v, cv, sub v hv⟩, xy⟩
+  haveₛ⟨i, y, c⟩ := pr.1 z hz
+  haveₛ⟨x, ⟨v, cv, hv⟩, xy⟩ := (pr.2 i y).mp ⟨z, c, hz⟩
+  haveₛ⟨w, cw, hw⟩ := (qs.2 i y).mpr ⟨x, ⟨v, cv, sub v hv⟩, xy⟩
   balance [I.unique]
 
 theoremₛ Fseq_recode_d.subset_l {f X Y n p q r s}
@@ -52,13 +52,13 @@ theoremₛ Fseq_recode_d.subset_l {f X Y n p q r s}
   constructor
   · balance [pr.mono_l]
   · intro sub z hz
-    obtain_dep ⟨i, x, c⟩ := fp.1.1 z hz
+    haveₛ⟨i, x, c⟩ := fp.1.1 z hz
     have ix : M.PairMember I i x p := ⟨z, c, hz⟩
     chaseₛ [hf] at x as ⟨y, _, xy⟩
-    obtain_dep ⟨v, cv, hv⟩ := (pr.2 i y).mpr ⟨x, ix, xy⟩
-    obtain_dep ⟨x', ix', x'y⟩ := (qs.2 i y).mp ⟨v, cv, sub v hv⟩
+    haveₛ⟨v, cv, hv⟩ := (pr.2 i y).mpr ⟨x, ix, xy⟩
+    haveₛ⟨x', ix', x'y⟩ := (qs.2 i y).mp ⟨v, cv, sub v hv⟩
     have eq := hf.2 x' x y x'y xy; subst x'
-    obtain_dep ⟨w, cw, hw⟩ := ix'
+    haveₛ⟨w, cw, hw⟩ := ix'
     balance [I.unique]
 
 /-- 每个字母双射自动给出全部内部有限序列的实际双射和逐项复合图。 -/
@@ -71,18 +71,18 @@ theoremₛ ZF.fseq_recode_l (hZF) {ω X Y A B f} (hw : M.IsOmega ω)
   obtainₛ (point) F, fn, gr := ⟪p ∈ A ↦ q ∈ B | Fseq_recode_d(f, p, q)⟫ using I
   case value =>
     intro p hp
-    obtain_dep ⟨n, hn, fp⟩ := (sa p).mp hp
-    obtain_dep ⟨q, fr, pq⟩ := compose fp
+    haveₛ⟨n, hn, fp⟩ := (sa p).mp hp
+    haveₛ⟨q, fr, pq⟩ := compose fp
     exact ⟨q, (sb q).mpr ⟨n, hn, fr⟩, pq, fun _ hr => pq.unique_l I hZF.1 hr⟩
   have order p q r s (pr : M.PairMember I p r F) (qs : M.PairMember I q s F) :
       M.MemberSubset p q ↔ M.MemberSubset r s := by
-    obtain_dep ⟨n, _, fp⟩ := (sa p).mp ((gr p r).mp pr).1
+    haveₛ⟨n, _, fp⟩ := (sa p).mp ((gr p r).mp pr).1
     exact ((gr p r).mp pr).2.subset_l I hf.1 fp ((gr q s).mp qs).2
   refine ⟨F, ⟨⟨fn, fun p q r pr qr => ?_⟩, fun q hq => ?_⟩, gr, order⟩
   · exact hZF.1.eq_of_same_members p q fun z =>
       ⟨(order p q r r pr qr).mpr (fun _ h => h) z, (order q p r r qr pr).mpr (fun _ h => h) z⟩
-  · obtain_dep ⟨n, hn, fq⟩ := (sb q).mp hq
-    obtain_dep ⟨p, fp, lift⟩ := ZF.fseq_lift_l I hZF hw hf.2 hn fq
+  · haveₛ⟨n, hn, fq⟩ := (sb q).mp hq
+    haveₛ⟨p, fp, lift⟩ := ZF.fseq_lift_l I hZF hw hf.2 hn fq
     have pq : Fseq_recode_d I f p q := ⟨fq.1.1, fun i y => ⟨fun iy => by
       chaseₛ, fun ⟨x, ix, xy⟩ => by
       chaseₛ⟩⟩

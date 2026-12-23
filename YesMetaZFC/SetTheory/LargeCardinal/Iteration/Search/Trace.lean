@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.Labels
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从有效标记恢复共尾分支
 
@@ -52,7 +53,7 @@ theoremₛ Itb_marks_d.trace_l :
     exact (fn0_function_l k m.labels).1.2 _ _ _ xb xa ▸ bv
   have active {x i} (xi : Rd_entry_d x i p) : M.mem x X ↔ M.mem i B := by
     obtain ⟨xx,ia⟩ := proj.bound_l xi
-    obtain_dep ⟨a,_,xa⟩ := m.labels.2.1 _ xx
+    haveₛ⟨a,_,xa⟩ := m.labels.2.1 _ xx
     rw [valid xa,read]
     refine ⟨fun av => ⟨x,xx,a,av,i,ia,xa,xi,tree.refl _ ia⟩,?_⟩
     rintro ⟨y,_,b,bv,j,ja,yb,yj,ij⟩
@@ -61,19 +62,19 @@ theoremₛ Itb_marks_d.trace_l :
   refine ⟨B,X,⟨⟨fun _ h => ((cut _).mp h).1,?_,?_,?_⟩,
     fun _ h => ((act _).mp h).1,fun {_ _} => active,?_⟩,read,fun {_ _} => valid⟩
   · intro i j ib jb
-    obtain_dep ⟨x,_,a,av,u,ua,xa,xu,iu⟩ := (read _).mp ib
-    obtain_dep ⟨y,_,b,bv,v,va,yb,yv,jv⟩ := (read _).mp jb
+    haveₛ⟨x,_,a,av,u,ua,xa,xu,iu⟩ := (read _).mp ib
+    haveₛ⟨y,_,b,bv,v,va,yb,yv,jv⟩ := (read _).mp jb
     rcases ((m.compare xa yb).2.2.1 u ua v va xu yv bv).2 av with uv | vu
     · balance [tree.chain, tree.trans]
     · balance [tree.chain, tree.trans]
   · intro i j ij jb
-    obtain_dep ⟨x,xa,a,av,t,ta,xf,xt,jt⟩ := (read _).mp jb
+    haveₛ⟨x,xa,a,av,t,ta,xf,xt,jt⟩ := (read _).mp jb
     exact (read _).mpr ⟨x,xa,a,av,t,ta,xf,xt,tree.trans _ _ _ ij jt⟩
   · intro i ia
-    obtain_dep ⟨x,a,j,xa,av,xj,le⟩ := co i ia
+    haveₛ⟨x,a,j,xa,av,xj,le⟩ := co i ia
     chaseₛ [active, valid]
   · intro i ia
-    obtain_dep ⟨x,a,j,xa,av,xj,le⟩ := co i ia
+    haveₛ⟨x,a,j,xa,av,xj,le⟩ := co i ia
     chaseₛ [valid]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -23,14 +23,14 @@ theoremₛ dj_real_level_l (Z : M.Models ZF) {U a X D R c G p C T Y F V A j}
     Ra_level_d V Y ∧ Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω, hw, _⟩ := KPi.exists_omega_l K
   have ha := ja_value_congr_l K oa hX (fun x hx =>
     (((ra_cut_iff_l.mp cut) x).trans (and_iff_right hx)).symm)
   have emb := dj_real_sigma_emb_l Z oa hX hD hU hG h hr hF pred cut hj (fun x y hxy => ((graph x y).mp hxy).2)
   refine ⟨spred_cofinal_level_l I Z hw oa ha hF.transitive
     (fillₛ dj_real_ra_closed_l via []) emb ?_, emb⟩
   intro y hy
-  obtain_dep ⟨B, W, hB, _, _, _, _, bw, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF
+  haveₛ⟨B, W, hB, _, _, _, _, bw, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF
     (fun _ : Fin 1 => y) (fun _ => hy)
   exact ⟨B, W, (graph B W).mpr ⟨hB, bw⟩, all 0⟩
 
@@ -52,10 +52,10 @@ theoremₛ dj_jensen_successor_l (Z) ..
       (∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Dj_real_const_d D p F x y) ∧
       (∀ b, M.MemberSubset b D → (M.mem b X ↔ M.mem b Y)) ∧
       (∀ b y, Rd_entry_d b y j → M.MemberSubset b D → (M.mem b U ↔ M.mem D y)) := by
-  obtain_dep ⟨a, oa, hX⟩ := s.level
-  obtain_dep ⟨Y, F, V, d, j, iso, pred, _, od, dd, ultra, normal, tails, hj, jd, graph, fixed, subsets, reads⟩ :=
+  haveₛ⟨a, oa, hX⟩ := s.level
+  haveₛ⟨Y, F, V, d, j, iso, pred, _, od, dd, ultra, normal, tails, hj, jd, graph, fixed, subsets, reads⟩ :=
     dj_measure_successor_l Z oa hX s.ordinal s.index s.ultra s.normal s.tails hG h hr wf
-  obtain_dep ⟨A, cut⟩ := ra_cut_exists_l (ZF.modelsKP Z) U X
+  haveₛ⟨A, cut⟩ := ra_cut_exists_l (ZF.modelsKP Z) U X
   have ⟨level, emb⟩ := fillₛ dj_real_level_l via [s.index, s.ultra]
   exact ⟨Y, F, V, d, j, A, ⟨level, od, by chaseₛ, ultra, normal, tails⟩,
     iso, pred, cut, emb, jd, dd, fixed, graph, subsets, reads⟩

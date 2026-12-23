@@ -29,7 +29,7 @@ theoremₛ collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   obtain ⟨b, hb⟩ := bound_m h ψ ρ n (by
     intro i _
     by_cases w : ∃ x, φ.satisfies ((ρ.pushFree i).pushFree x)
-    · obtain_dep ⟨a, ha, am⟩ := fillₛ minimum_m via [w]
+    · haveₛ⟨a, ha, am⟩ := minimum_m via [w]
       refine ⟨a, (sat i a).mpr (.inl ⟨ha,am⟩), fun c hc => ?_⟩
       rcases (sat i c).mp hc with ⟨hc,cm⟩ | ⟨_,e⟩
       · balance [minimum_unique_m]
@@ -37,7 +37,7 @@ theoremₛ collect_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     · refine ⟨zero_l A, (sat i _).mpr (.inr ⟨rfl,w⟩), fun c hc => ?_⟩
       exact ((sat i c).mp hc).elim (fun ⟨hc,_⟩ => (w ⟨c,hc⟩).elim) And.left)
   refine ⟨b, fun i hi w => ?_⟩
-  obtain_dep ⟨a, ha, am⟩ := fillₛ minimum_m via [w]
+  haveₛ⟨a, ha, am⟩ := minimum_m via [w]
   balance via []
 
 namespace Beta
@@ -56,7 +56,7 @@ theoremₛ characteristic_m (h)
         (¬ φ.satisfies (ρ.pushFree i) ∧ a = zero_l A) := by
     simp only [ψ, p, Formula.satisfies, Formula.satisfies_weakenFree]
     rfl
-  obtain_dep ⟨b,c,hc⟩ := sequence_m h ψ ρ n (by
+  haveₛ⟨b,c,hc⟩ := sequence_m h ψ ρ n (by
     intro i _
     by_cases p : φ.satisfies (ρ.pushFree i)
     · exact ⟨_, (sat i _).mpr (.inl ⟨p,rfl⟩), fun a ha =>

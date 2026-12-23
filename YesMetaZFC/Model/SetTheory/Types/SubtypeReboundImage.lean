@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Source.ClosureSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 子类型查询的定义域参数更换
 
@@ -45,7 +46,7 @@ theoremₛ Ts_program_d.rebound_l {ω n b a z η Y c R s δ U N E D t}
   letₛ V := ⟪B ∪ ({τ, τ} as p)⟫
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ :=
     (hV x).trans (or_congr Iff.rfl ((hp x).trans ⟨fun h => h.elim id id, Or.inl⟩))
-  obtain_dep ⟨Q, pool⟩ := tt_pool_exists_l I hZF hω m V
+  haveₛ⟨Q, pool⟩ := tt_pool_exists_l I hZF hω m V
   have cq := col.query_l names ⟨hw, hωsub m hm, hωsub n prog.finite, hτU, hκU, hωU⟩ pair
   have cq' := col'.query_l names ⟨hw, hωsub m hm, hωsub n prog.finite, hτU, hξU, hωU⟩ pair'
   exact (cq.read_l hZF hω prog hY model type hκ hτ hτκ hm hB constants pool).trans
@@ -75,7 +76,7 @@ theoremₛ Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D'}
   have trans := v_transitive_l I hX
   have fixed := hj.natural_l hZF hω trans hY hm hn hωX
   haveₛ hw := hj.omega_l via []
-  obtain_dep ⟨N, E, N', E', names, seq, prod, hN, hE, _⟩ :=
+  haveₛ⟨N, E, N', E', names, seq, prod, hN, hE, _⟩ :=
     hj.type_frame_l hZF hω hX hθ hωX hY hm hn hnω (fixed n hnω) hUX hU hD pool
   have names' := smap_delta_l I hZF hω trans hY hm hn hj (n := 3)
     (tn_names0_m (.bound 2) (.bound 1) .newest) (by closedₛ) (tn_names0_delta_l ..)
@@ -142,20 +143,20 @@ theoremₛ Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' 
     (hκ : M.IsLimitOrdinal κ) (hξ : M.IsLimitOrdinal ξ) (hτ : M.IsLimitOrdinal τ)
     (hτξ : M.mem τ ξ) (hξU : M.mem ξ U') (hmm : M.mem m ω)
     (subtype : Ts_subtype_d ω n κ τ m V w b σ z t') : Ts_subtype_d ω n ξ τ m U' w b σ z t' := by
-  obtain_dep ⟨N, E, N', E', names, seq, prod, hN, hE, names', seq', prod'⟩ :=
-    (fillₛ hj.type_full_l via [prog.finite, type.pool])
+  haveₛ⟨N, E, N', E', names, seq, prod, hN, hE, names', seq', prod'⟩ :=
+    hj.type_full_l via [prog.finite, type.pool]
   have full : Tt_pool_d I ω n U' D' := ⟨N', E', names', seq', prod'⟩
   have closed := prog.rebound_l hZF hω hA model type names hωU nat (E := E)
   have image := (hj.rebound_l hZF hω (v_transitive_l I hX) hY hm hn hωX prog.finite prog.length
     (sc_num_natural_l I hZF hω prog.code) (fun i => hω.transitive (ZF.modelsKP hZF) b prog.length (σ i) (prog.slots i)) hU hN hE hD ht).mp closed
   have sub := (hj.subset_l hZF hω (v_transitive_l I hX) hY hm hn ht hD).mp
     (fun p hp => ((type.truth p).mp hp).1)
-  obtain_dep ⟨hτκ, nm, q, code, hq⟩ := subtype
+  haveₛ⟨hτκ, nm, q, code, hq⟩ := subtype
   haveₛ code' := code.pool_l .. (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite) full (sub q hq)
-  obtain_dep ⟨q', hq', query⟩ := prog.query_exists_l hZF full
+  haveₛ⟨q', hq', query⟩ := prog.query_exists_l hZF full
     ⟨code'.constants.1, code'.constants.2.1, code'.constants.2.2.1, code'.constants.2.2.2.1, hξU, code'.constants.2.2.2.2.2⟩
-  obtain_dep ⟨C, col, cq⟩ := code'.column_l hZF.1 names'
-  obtain_dep ⟨C', col', cq'⟩ := query.column_l hZF.1 names'
+  haveₛ⟨C, col, cq⟩ := code'.column_l hZF.1 names'
+  haveₛ⟨C', col', cq'⟩ := query.column_l hZF.1 names'
   have truth := image κ code'.constants.2.2.2.2.1 ξ hξU τ code'.constants.2.2.2.1 m hmm w code'.constants.1
     ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C ((seq' C).mpr ⟨b, prog.length, by balance [fn0_function_l, col.1]⟩) col
     C' ((seq' C').mpr ⟨b, prog.length, by balance [fn0_function_l, col'.1]⟩) col' q (sub q hq) q' hq' cq cq'

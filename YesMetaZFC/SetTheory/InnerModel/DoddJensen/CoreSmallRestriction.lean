@@ -19,9 +19,9 @@ include hw te th src dst map xy a b
 
 theoremₛ Dj_small_truth_d.restrict_l (truth : Dj_small_truth_d k ω X E) :
     ∃ f, M.IsRestrictionOf I f q X ∧ Smap_d I ω c d X Y f := by
-  obtain_dep ⟨P,L,G,A,J,T,_,_,g,prod,ops,codes,tr,inj,wa,la,ga,m,chart,ae,je,et,re,ge⟩ := truth
+  haveₛ⟨P,L,G,A,J,T,_,_,g,prod,ops,codes,tr,inj,wa,la,ga,m,chart,ae,je,et,re,ge⟩ := truth
   obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 a m
-  obtain_dep ⟨_,fix,_⟩ := fillₛ map.countable_fixed_l via [te A ae ω wa]
+  haveₛ⟨_,fix,_⟩ := map.countable_fixed_l via [te A ae ω wa]
   chaseₛ [map.1] at J as ⟨K,_,jk⟩
   chaseₛ [map.1] at T as ⟨U,_,tu⟩
   chaseₛ [map.1] at R as ⟨D,_,rd'⟩

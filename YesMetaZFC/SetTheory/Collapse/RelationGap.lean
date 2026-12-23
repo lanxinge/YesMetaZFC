@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.Card.CountablePair
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数良基关系的双层秩界
 
@@ -18,8 +19,8 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
       ∀ a α β, M.PairMember I a α L → M.PairMember I a β H →
         M.mem α β ∧ ∀ b γ, M.mem b T → Rd_entry_d b a R → M.PairMember I b γ H → M.mem γ α := by
   classical
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.2 z hzω
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨o, ho, hoω⟩ := hω.1.2 z hzω
   have ne : z ≠ o := fun e => hz z (e ▸ ho.predecessor_mem)
   obtainₛ D, hd := ⟪{z, o}⟫
   have tags i : M.mem i D ↔ i = z ∨ i = o := hd i
@@ -37,7 +38,7 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
       ((i = o ∧ j = z ∧ Rd_entry_d a b R) ∨ (a = b ∧ i = z ∧ j = o)) := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, rd_entry_sat_l hZF.1]; rfl
-  obtain_dep ⟨Q, _, eqn⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ X
+  haveₛ⟨Q, _, eqn⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ X
   have edge {p q a b i j} (pp : I.Codes p a i) (qq : I.Codes q b j) :
       Rd_entry_d p q Q ↔ M.mem p X ∧ M.mem q X ∧
         ((i = o ∧ j = z ∧ Rd_entry_d a b R) ∨ (a = b ∧ i = z ∧ j = o)) := by
@@ -53,23 +54,23 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     intro Y sub hn
     obtainₛ C, ec := ⟪a ∈ T |
       ∃ i p, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, i) ∧ p ∈ Y⟫ using I
-    obtain_dep ⟨p, hpY⟩ := hn
-    obtain_dep ⟨a, ha, i, _, pp⟩ := (hx p).mp (sub p hpY)
-    obtain_dep ⟨a, haC, least⟩ := hw C (fun a h => ((ec a).mp h).1) ⟨a, (ec a).mpr ⟨ha, i, p, pp, hpY⟩⟩
-    obtain_dep ⟨ha, i, p, pp, hpY⟩ := (ec a).mp haC
+    haveₛ⟨p, hpY⟩ := hn
+    haveₛ⟨a, ha, i, _, pp⟩ := (hx p).mp (sub p hpY)
+    haveₛ⟨a, haC, least⟩ := hw C (fun a h => ((ec a).mp h).1) ⟨a, (ec a).mpr ⟨ha, i, p, pp, hpY⟩⟩
+    haveₛ⟨ha, i, p, pp, hpY⟩ := (ec a).mp haC
     obtain ⟨p₀, pz⟩ := I.total a z
     by_cases h₀ : M.mem p₀ Y
     · refine ⟨p₀, h₀, fun q hq e => ?_⟩
-      obtain_dep ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
+      haveₛ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
       rcases ((edge qq pz).mp e).2.2 with ⟨_, _, hba⟩ | ⟨_, _, hzo⟩
       · exact least b ((ec b).mpr ⟨hb, j, q, qq, hq⟩) hba
       · exact ne hzo
     · refine ⟨p, hpY, fun q hq e => ?_⟩
-      obtain_dep ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
+      haveₛ⟨b, hb, j, _, qq⟩ := (hx q).mp (sub q hq)
       rcases ((edge qq pp).mp e).2.2 with ⟨_, hi, _⟩ | ⟨hba, hj, _⟩
       · exact h₀ (I.unique (hi ▸ pp) pz ▸ hpY)
       · exact h₀ (I.unique (hba ▸ hj ▸ qq) pz ▸ hq)
-  obtain_dep ⟨κ, F, hk, hkω, hf, hr⟩ := wr_countable_l I hZF hω wf count
+  haveₛ⟨κ, F, hk, hkω, hf, hr⟩ := wr_countable_l I hZF hω wf count
   have below {p q α β} (hp : M.mem p X) (he : Rd_entry_d p q Q)
       (hpa : M.PairMember I p α F) (hqb : M.PairMember I q β F) : M.mem α β :=
     ((hr.2.2 q β hqb).2 α).mpr ⟨p, α, hp, he, hpa, Or.inl rfl⟩
@@ -83,23 +84,23 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     obtainₛ (point) H, hh, eh := ⟪a ∈ T ↦ α ∈ κ | ep(a, α)⟫ using I
     case value =>
       intro a ha
-      obtain_dep ⟨p, pp⟩ := I.total a i
+      haveₛ⟨p, pp⟩ := I.total a i
       chaseₛ [hf] at p as ⟨α, _, hpa⟩
       refine ⟨α, by chaseₛ, ⟨p, pp, hpa⟩, ?_⟩
       intro β hb
-      obtain_dep ⟨q, qq, hqb⟩ := hb
+      haveₛ⟨q, qq, hqb⟩ := hb
       balance [hf.1.2, I.unique]
     exact ⟨H, hh, eh⟩
-  obtain_dep ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
-  obtain_dep ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))
+  haveₛ⟨L, hl, el⟩ := select z ((tags z).mpr (Or.inl rfl))
+  haveₛ⟨H, hh, eh⟩ := select o ((tags o).mpr (Or.inr rfl))
   refine_pack ⟨κ, L, H, hk, hkω, hl, hh, fun a α β ha hb => ?_⟩
-  obtain_dep ⟨_, p, pp, hpa⟩ := (el a α).mp ha
-  obtain_dep ⟨_, q, qq, hqb⟩ := (eh a β).mp hb
+  haveₛ⟨_, p, pp, hpa⟩ := (el a α).mp ha
+  haveₛ⟨_, q, qq, hqb⟩ := (eh a β).mp hb
   chaseₛ as px : M.mem p X
   chaseₛ as qx : M.mem q X
   refine ⟨below px ((edge pp qq).mpr ⟨px, qx, Or.inr ⟨rfl, rfl, rfl⟩⟩) hpa hqb, ?_⟩
   intro b γ _ hba hc
-  obtain_dep ⟨_, r, rr, hrg⟩ := (eh b γ).mp hc
+  haveₛ⟨_, r, rr, hrg⟩ := (eh b γ).mp hc
   chaseₛ
 
 end YesMetaZFC.SetTheory

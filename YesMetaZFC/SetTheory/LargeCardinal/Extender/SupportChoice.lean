@@ -39,9 +39,9 @@ theoremₛ ew_select_l (dx : M.mem D X) (tx : M.mem T X) (dt : M.mem d T) (u : S
   have sat s : ψ.denote (η.push T) s ↔ ∃ v, M.mem v T ∧ φ.denote η v s := by
     simp only [ψ,schema_read,Formula.satisfies_existsMem_iff,binary_pred_sat_l]
     rfl
-  obtain_dep ⟨P,px,cut⟩ := ja_separation_l Z ob lx dx ψ (η.push T) (Fin.cases tx par)
+  haveₛ⟨P,px,cut⟩ := ja_separation_l Z ob lx dx ψ (η.push T) (Fin.cases tx par)
   have sub s (h : M.mem s P) := ((cut s).mp h).1
-  obtain_dep ⟨Q,qx,diff⟩ := (ja_value_closed_l K ob lx).1.exists_l k .diff dx px dx
+  haveₛ⟨Q,qx,diff⟩ := (ja_value_closed_l K ob lx).1.exists_l k .diff dx px dx
   rcases u.decides P Q px sub qx diff with yes | no
   · let χ : Delta0BinarySchema (l+1) := {
       code := closedₛ .imp (.mem .newest (.bound 2))
@@ -50,10 +50,10 @@ theoremₛ ew_select_l (dx : M.mem D X) (tx : M.mem T X) (dt : M.mem d T) (u : S
     have read v s : χ.denote (η.push P) v s ↔ (M.mem s P → φ.denote η v s) := by
       simp only [χ,schema_read,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,binary_pred_sat_l]
       rfl
-    obtain_dep ⟨g,gx,fn,val⟩ := ja_uniform_l Z ob lx dx tx χ (η.push P) (Fin.cases px par) (by
+    haveₛ⟨g,gx,fn,val⟩ := ja_uniform_l Z ob lx dx tx χ (η.push P) (Fin.cases px par) (by
       intro s _
       by_cases sp : M.mem s P
-      · obtain_dep ⟨v,vt,h⟩ := (sat s).mp ((cut s).mp sp).2
+      · haveₛ⟨v,vt,h⟩ := (sat s).mp ((cut s).mp sp).2
         exact ⟨v,vt,(read v s).mpr (fun _ => h)⟩
       · exact ⟨d,dt,(read d s).mpr (fun h => (sp h).elim)⟩)
     exact .inr ⟨P,g,yes,gx,fn,fun s sp v sv => (read v s).mp (val s v sv) sp⟩

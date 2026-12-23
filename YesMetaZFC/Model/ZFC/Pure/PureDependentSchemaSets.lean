@@ -54,13 +54,13 @@ theoremₛ constructor_witness (𝒩 : Structure.{0,0,0,x} S) (kind) (code : �
     ∃ args : Values 𝒩.Carrier (parameters kind), code = (constructor kind).eval (templateEnv args) := by
   cases kind with
   | specialization =>
-    obtain_dep ⟨b, _, r, _, _, e⟩ := h
+    haveₛ⟨b, _, r, _, _, e⟩ := h
     exact ⟨.cons b (.cons r .nil), e⟩
   | vacuousQuantifier =>
-    obtain_dep ⟨a, _, b, _, _, e⟩ := h
+    haveₛ⟨a, _, b, _, _, e⟩ := h
     exact ⟨.cons a (.cons b .nil), e⟩
   | equalitySubstitution =>
-    obtain_dep ⟨i, t, b, r, _, e⟩ := h
+    haveₛ⟨i, t, b, r, _, e⟩ := h
     exact ⟨.cons i (.cons t (.cons b (.cons r .nil))), e⟩
 
 theoremₛ condition_bounded (hℳ kind) (code : Carrier ℳ)

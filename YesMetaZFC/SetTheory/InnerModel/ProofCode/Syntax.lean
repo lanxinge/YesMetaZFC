@@ -42,36 +42,36 @@ theoremₛ pc_node_sat_l (hE : Extensional M) .. (ρ : Env M n) (T k c a b d) :
   balance [pc_node_read_l]
 
 theoremₛ pc_leaf_inj_l {T U c a b : M.Domain} (h : Pc_leaf_d T c a) (g : Pc_leaf_d U c b) : a = b := by
-  obtain_dep ⟨_, _, _, hc⟩ := h
-  obtain_dep ⟨_, _, _, hd⟩ := g
+  haveₛ⟨_, _, _, hc⟩ := h
+  haveₛ⟨_, _, _, hd⟩ := g
   chaseₛ
 
 theoremₛ pc_node_inj_l (hKP : M.Models KP) {T U k l c a b d x y z}
     (h : Pc_node_d (M := M) k T c a b d) (g : Pc_node_d l U c x y z) : k = l ∧ a = x ∧ b = y ∧ d = z := by
-  obtain_dep ⟨t, _, v, _, ht, hv, hc⟩ := h
-  obtain_dep ⟨s, _, w, _, hs, hw, hd⟩ := g
-  obtain_dep ⟨he, hf⟩ := kpair_injective_l M hc hd; subst s; subst w
+  haveₛ⟨t, _, v, _, ht, hv, hc⟩ := h
+  haveₛ⟨s, _, w, _, hs, hw, hd⟩ := g
+  haveₛ⟨he, hf⟩ := kpair_injective_l M hc hd; subst s; subst w
   exact ⟨pc_tag_inj_l (num_injective_l hKP ht hs), pc_triple_inj_l hv hw⟩
 
 theoremₛ pc_leaf_node_false_l (hKP) {T U c a k x y z}
     (h) (g : Pc_node_d k U c x y z) : False := by
-  obtain_dep ⟨e, _, he, hc⟩ := h
-  obtain_dep ⟨t, _, v, _, ht, _, hg⟩ := g
+  haveₛ⟨e, _, he, hc⟩ := h
+  haveₛ⟨t, _, v, _, ht, _, hg⟩ := g
   have hh := (kpair_injective_l M hc hg).1; subst t
   have he := num_injective_l hKP he ht
   exact Nat.ne_of_gt (pc_tag_pos_l k) he.symm
 
 theoremₛ pc_leaf_unique_l (hE) {T U c d a : M.Domain}
     (hc : Pc_leaf_d T c a) (hd : Pc_leaf_d U d a) : c = d := by
-  obtain_dep ⟨e, _, he, hc⟩ := hc
-  obtain_dep ⟨f, _, hf, hd⟩ := hd
+  haveₛ⟨e, _, he, hc⟩ := hc
+  haveₛ⟨f, _, hf, hd⟩ := hd
   have he := num_unique_l hE he hf; subst f
   balance [kpair_unique_l]
 
 theoremₛ pc_node_unique_l (hE) {T U k c d a b e}
     (hc : Pc_node_d (M := M) k T c a b e) (hd : Pc_node_d k U d a b e) : c = d := by
-  obtain_dep ⟨t, _, p, _, ht, ⟨q, hq, hp⟩, hc⟩ := hc
-  obtain_dep ⟨s, _, r, _, hs, ⟨v, hv, hr⟩, hd⟩ := hd
+  haveₛ⟨t, _, p, _, ht, ⟨q, hq, hp⟩, hc⟩ := hc
+  haveₛ⟨s, _, r, _, hs, ⟨v, hv, hr⟩, hd⟩ := hd
   have h := num_unique_l hE ht hs; subst s
   have h := kpair_unique_l M hE hq hv; subst v
   have h := kpair_unique_l M hE hp hr; subst r

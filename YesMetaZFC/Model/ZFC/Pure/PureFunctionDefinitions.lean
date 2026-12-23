@@ -144,7 +144,7 @@ theoremₛ exists_output .. (hM)
   cases primitive with
   | emptySet =>
     cases args
-    obtain_dep ⟨output, hOutput⟩ := PureModel.empty hM
+    haveₛ⟨output, hOutput⟩ := PureModel.empty hM
     refine ⟨output, (comprehension_correct emptyBody .nil output).mpr ?_⟩
     intro element
     exact ⟨fun h => hOutput element h, False.elim⟩
@@ -155,17 +155,17 @@ theoremₛ exists_output .. (hM)
   | union =>
     cases args with | cons input tail =>
     cases tail
-    obtain_dep ⟨output, hOutput⟩ := PureModel.union hM input
+    haveₛ⟨output, hOutput⟩ := PureModel.union hM input
     exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
   | powerSet =>
     cases args with | cons input tail =>
     cases tail
-    obtain_dep ⟨output, hOutput⟩ := PureModel.power hM input
+    haveₛ⟨output, hOutput⟩ := PureModel.power hM input
     exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
   | successor =>
     cases args with | cons input tail =>
     cases tail
-    obtain_dep ⟨output, hOutput⟩ := PureModel.successor hM input
+    haveₛ⟨output, hOutput⟩ := PureModel.successor hM input
     exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
 
 /-- 六种实际基础函数对任意参数都有唯一输出，不依赖支撑理论的一致性或模型。 -/
@@ -173,7 +173,7 @@ theoremₛ functional {M} (hM)
     {symbol} (primitive args) :
     ∃ output : Carrier M, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain_dep ⟨output, hOutput⟩ := exists_output hM primitive args
+  haveₛ⟨output, hOutput⟩ := exists_output hM primitive args
   refine ⟨output, hOutput, ?_⟩
   intro other hOther
   cases primitive <;> exact comprehension_unique hM _ args other output hOther hOutput

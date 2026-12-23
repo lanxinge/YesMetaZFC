@@ -35,7 +35,7 @@ theoremₛ dj_table_domain_exists_l (η B X : M.Domain) : ∃ L, Dj_table_domain
 
 theoremₛ Dj_low_table_d.down_l {y} (oe : M.IsOrdinal η) (low : Dj_low_table_d η x)
     (yx : M.mem y x) : Dj_low_table_d η y := by
-  obtain_dep ⟨v,ve,sub⟩ := low
+  haveₛ⟨v,ve,sub⟩ := low
   exact ⟨v,ve,fun p py q qp => (oe.mem ve).transitive q (sub y yx p py q qp)⟩
 
 theoremₛ dj_low_ordinal_l (oe) (ve : M.mem v η) : Dj_low_table_d η v := by
@@ -46,12 +46,12 @@ theoremₛ dj_low_relation_l (ve) (sq : M.IsCartesianProduct I Q v v)
     (sub : M.MemberSubset x Q) : Dj_low_table_d η x := by
   refine ⟨v,ve,?_⟩
   intro p px q qp a aq
-  obtain_dep ⟨i,iv,l,lv,tag⟩ := (sq p).mp (sub p px)
+  haveₛ⟨i,iv,l,lv,tag⟩ := (sq p).mp (sub p px)
   exact ((kpair_union_l M tag a).mp ⟨q,qp,aq⟩).elim (fun e => e.symm ▸ iv) (fun e => e.symm ▸ lv)
 
 theoremₛ Dj_low_table_d.rank_l (lim : M.IsLimitOrdinal d) (ed : M.MemberSubset η d)
     (rank : V_d I d V) (low) : M.mem x V := by
-  obtain_dep ⟨v,ve,sub⟩ := low
+  haveₛ⟨v,ve,sub⟩ := low
   letₛ Q := ⟪𝒫((𝒫(v) as P))⟫ with sq
   haveₛ pv := v_power_mem_l via [ZF.v_ordinal_mem_l I Z rank (ed v ve)]
   exact v_subset_mem_l I rank (fillₛ v_power_mem_l via [])

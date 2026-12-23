@@ -10,6 +10,7 @@ import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.Model.SetTheory.Truth.SetTruthReals
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 J 并类、统一层界与有界分离 -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -29,17 +30,17 @@ theoremₛ la_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (S x : Term d) :
 
 theoremₛ la_transitive_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {x y}
     (hx : La_d S x) (hy : M.mem y x) : La_d S y := by
-  obtain_dep ⟨a, Y, ha, hx⟩ := hx
+  haveₛ⟨a, Y, ha, hx⟩ := hx
   exact ⟨a, Y, ha, by balance [ja_transitive_l, ha.2]⟩
 
 theoremₛ la_layer_l (hM) {a Y} (ha : Ja_d S a Y) : La_d S Y := by
-  obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 ha.1
-  obtain_dep ⟨Z, hz⟩ := ja_value_exists_l S hM s
+  haveₛ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 ha.1
+  haveₛ⟨Z, hz⟩ := ja_value_exists_l S hM s
   exact ⟨s, Z, ⟨ho, hz⟩, ja_mem_l S hM hs.predecessor_mem ha.2 hz⟩
 
 theoremₛ la_seed_l (hM) : La_d S S := by
   obtainₛ e from KP.exists_empty (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨Y, hy⟩ := ja_value_exists_l S hM e
+  haveₛ⟨Y, hy⟩ := ja_value_exists_l S hM e
   have h : La_d S Y := la_layer_l S hM (a := e) (Y := Y) ⟨Structure.IsOrdinal.of_no_members he, hy⟩
   have hY : Y = S := by balance [ja_zero_l]
   balance [Eq.mp, congrArg, La_d]
@@ -78,7 +79,7 @@ noncomputable def la_s : S1_binary 1 where
 theoremₛ la_witness_l (hE : Extensional M) (x) : La_d S x ↔ ∃ T, La0_d S T x := by
   constructor
   · rintro ⟨a, Y, ha, hx⟩
-    obtain_dep ⟨T, A, F, hf, hA, hF⟩ := (rc_value_sat_l hE ja_op_s (ja_env_l S) a Y).mp ha.2
+    haveₛ⟨T, A, F, hf, hA, hF⟩ := (rc_value_sat_l hE ja_op_s (ja_env_l S) a Y).mp ha.2
     exact_pack ⟨T, a, Y, hf.trans A hf.domain a hA, (hf.function.bound_l hF).2, ha.1, hx, A, F, hf, hA, hF⟩
   · rintro ⟨T, a, Y, _, _, ho, hx, A, F, hf, hA, hF⟩
     exact ⟨a, Y, ⟨ho, (rc_value_sat_l hE ..).mpr ⟨T, A, F, hf, hA, hF⟩⟩, hx⟩
@@ -92,13 +93,13 @@ theoremₛ la_bound_l (hM) {X} (hx : ∀ x, M.mem x X → La_d S x) :
     balance [la0_sat_l]
   obtainₛ B from KP.s1_collection_l hKP la_s (ja_env_l S) X (by
     intro x hxX
-    obtain_dep ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp (hx x hxX)
+    haveₛ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp (hx x hxX)
     exact ⟨x, (S1_binary.sat_l la_s _ x x).mpr ⟨T, (read x x T).mpr ht⟩⟩)
-  obtain_dep ⟨a, ha, hb⟩ := KPi.ordinal_bound_l hM B
-  obtain_dep ⟨Y, hy⟩ := ja_value_exists_l S hM a
+  haveₛ⟨a, ha, hb⟩ := KPi.ordinal_bound_l hM B
+  haveₛ⟨Y, hy⟩ := ja_value_exists_l S hM a
   refine ⟨a, Y, ⟨ha, hy⟩, fun x hx => ?_⟩
-  obtain_dep ⟨w, _, T, hT, ht⟩ := hB x hx
-  obtain_dep ⟨b, U, hbT, _, ho, hxU, A, F, hf, hA, hF⟩ := (read x w T).mp ht
+  haveₛ⟨w, _, T, hT, ht⟩ := hB x hx
+  haveₛ⟨b, U, hbT, _, ho, hxU, A, F, hf, hA, hF⟩ := (read x w T).mp ht
   have hU : Ja_value_d S b U := (rc_value_sat_l hKP.1 ..).mpr ⟨T, A, F, hf, hA, hF⟩
   exact ja_mono_l S hM (ha.transitive b (hb T hT b hbT ho)) hU hy x hxU
 
@@ -108,12 +109,12 @@ theoremₛ la_finite_bound_l (hM) {n} (e : Fin n → M.Domain) (he : ∀ i, La_d
   induction n with
   | zero =>
     letₛ a := ⟪∅[M]⟫
-    obtain_dep ⟨U, hu⟩ := ja_value_exists_l S hM a
+    haveₛ⟨U, hu⟩ := ja_value_exists_l S hM a
     exact ⟨a, U, ⟨Structure.IsOrdinal.of_no_members ha, hu⟩, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨a, U, ha, hU⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
+    haveₛ⟨a, U, ha, hU⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
     obtainₛ T, ht := ⟪U ∪ {e 0}⟫
-    obtain_dep ⟨b, V, hb, hv⟩ := la_bound_l S hM (X := T) (fun x hx => ((ht x).mp hx).elim
+    haveₛ⟨b, V, hb, hv⟩ := la_bound_l S hM (X := T) (fun x hx => ((ht x).mp hx).elim
       (fun hx => ⟨a, U, ha, hx⟩) (fun hx => hx.symm ▸ he 0))
     exact ⟨b, V, hb, Fin.cases (hv _ ((ht _).mpr (Or.inr rfl)))
       (fun i => hv _ ((ht _).mpr (Or.inl (hU i))))⟩
@@ -121,11 +122,11 @@ theoremₛ la_finite_bound_l (hM) {n} (e : Fin n → M.Domain) (he : ∀ i, La_d
 theoremₛ la_separation_l (hM hS) {n} (φ : Delta0UnarySchema n)
     (ρ : Env M n) (hρ : ∀ i, La_d S (ρ.bound i)) {X} (hX : La_d S X) :
     ∃ Y, La_d S Y ∧ ∀ x, M.mem x Y ↔ M.mem x X ∧ φ.toUnarySchema.denote ρ x := by
-  obtain_dep ⟨a, U, ha, hU⟩ := la_finite_bound_l S hM (ρ.push X).bound (Fin.cases hX hρ)
-  obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l ((KPi.models_iff_l.mp hM).1) ha.1
-  obtain_dep ⟨C, hc⟩ := ja_value_exists_l S hM s
+  haveₛ⟨a, U, ha, hU⟩ := la_finite_bound_l S hM (ρ.push X).bound (Fin.cases hX hρ)
+  haveₛ⟨s, ho, hs⟩ := KP.ordinal_successor_l ((KPi.models_iff_l.mp hM).1) ha.1
+  haveₛ⟨C, hc⟩ := ja_value_exists_l S hM s
   have hstep := jh_step_spec_l hM (ja_successor_l S hM ha.1 hs ha.2 hc)
-  obtain_dep ⟨Y, hy, hY⟩ := rd_separation_l ((KPi.models_iff_l.mp hM).1) hstep.1 (ja_transitive_l S hM hS hc)
+  haveₛ⟨Y, hy, hY⟩ := rd_separation_l ((KPi.models_iff_l.mp hM).1) hstep.1 (ja_transitive_l S hM hS hc)
     hstep.2.2 (ja_transitive_l S hM hS ha.2) φ ρ (fun i => hU i.succ) (hU 0)
   exact ⟨Y, ⟨s, C, ⟨ho, hc⟩, hy⟩, hY⟩
 
@@ -138,9 +139,9 @@ theoremₛ la_ordinal_l (hM hS) {a} (ha : M.IsOrdinal a) : La_d S a := by
   intro b ih
   apply (hφ b).mpr
   intro hb
-  obtain_dep ⟨c, U, hc, hU⟩ := la_bound_l S hM (fun x hx => (hφ x).mp (ih x hx) (hb.mem hx))
+  haveₛ⟨c, U, hc, hU⟩ := la_bound_l S hM (fun x hx => (hφ x).mp (ih x hx) (hb.mem hx))
   let ψ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
-  obtain_dep ⟨D, hd, hD'⟩ := la_separation_l S hM hS ψ (jh_env_l a) (fun i => Fin.elim0 i) (la_layer_l S hM hc)
+  haveₛ⟨D, hd, hD'⟩ := la_separation_l S hM hS ψ (jh_env_l a) (fun i => Fin.elim0 i) (la_layer_l S hM hc)
   have hD x : M.mem x D ↔ M.mem x U ∧ M.IsOrdinal x :=
     (hD' x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have ht : M.TransitiveSet D := fun x hx y hy => (hD y).mpr
@@ -182,9 +183,9 @@ theoremₛ la_model_delta_l (hM hS) {n} {φ} (hφ : φ.IsDelta0)
 theoremₛ la_closed_l (hM) (k : Rd_sym) {a b c t}
     (ha : La_d S a) (hb : La_d S b) (hc : La_d S c) (ht : Rd_fun_d k a b c t) : La_d S t := by
   let e : Fin 3 → M.Domain := [a, b, c].get
-  obtain_dep ⟨i, U, hi, hU⟩ := la_finite_bound_l S hM e (by rowₛ)
-  obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l ((KPi.models_iff_l.mp hM).1) hi.1
-  obtain_dep ⟨V, hv⟩ := ja_value_exists_l S hM s
+  haveₛ⟨i, U, hi, hU⟩ := la_finite_bound_l S hM e (by rowₛ)
+  haveₛ⟨s, ho, hs⟩ := KP.ordinal_successor_l ((KPi.models_iff_l.mp hM).1) hi.1
+  haveₛ⟨V, hv⟩ := ja_value_exists_l S hM s
   have h := jh_step_spec_l hM (ja_successor_l S hM hi.1 hs hi.2 hv)
   exact ⟨s, V, ⟨ho, hv⟩, h.1 k a b c (h.2.1 a (hU 0)) (h.2.1 b (hU 1)) (h.2.1 c (hU 2)) t ht⟩
 
@@ -192,7 +193,7 @@ theoremₛ la_model_separation_l (hM hS) .. (φ : Delta0UnarySchema n)
     (ρ) (X : (la_model_l S hM).Domain) :
     ∃ Y : (la_model_l S hM).Domain, ∀ x,
       M.mem x.val Y.val ↔ M.mem x.val X.val ∧ φ.toUnarySchema.denote ρ x := by
-  obtain_dep ⟨Y, hy, hY⟩ := la_separation_l S hM hS φ (image_env_l (M := la_model_l S hM) (N := M) Subtype.val ρ)
+  haveₛ⟨Y, hy, hY⟩ := la_separation_l S hM hS φ (image_env_l (M := la_model_l S hM) (N := M) Subtype.val ρ)
     (fun i => by exact (ρ.bound i).property) X.property
   refine ⟨⟨Y, hy⟩, fun x => (hY x.val).trans (and_congr_right fun _ => ?_)⟩
   have h := la_model_delta_l S hM hS φ.delta0 (ρ.push x)
@@ -308,38 +309,38 @@ theoremₛ ja_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V) (hSV : M.me
     (ha c).mpr ⟨ht b ((ha b).mp hb).1 c hcb, ((ha b).mp hb).2.mem hcb⟩
   have hoa := KP.ordinal_of_transitive_l hKP hta (fun b hb => ((ha b).mp hb).2)
   have hs b (hb : M.mem b a) : ∃ s, M.mem s a ∧ M.mem b s := by
-    obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l hKP ((ha b).mp hb).2
+    haveₛ⟨s, ho, hs⟩ := KP.ordinal_successor_l hKP ((ha b).mp hb).2
     let ρ := rd_seed_env_l b
-    obtain_dep ⟨t, htV, hp⟩ := hc ⟨1, ja_succ_s⟩ (by simp [ja_cut_queries_l]) ρ
+    haveₛ⟨t, htV, hp⟩ := hc ⟨1, ja_succ_s⟩ (by simp [ja_cut_queries_l]) ρ
       (fun _ => ((ha b).mp hb).1) ⟨s, (KP.succ0_sat_l hKP.1 (ρ.push s) .newest (.bound 1)).mpr hs⟩
     have hts := (KP.succ0_sat_l hKP.1 (ρ.push t) .newest (.bound 1)).mp hp
     change M.SuccessorOf t b at hts
     have eq := Structure.SuccessorOf.eq hKP.1 hts hs
     exact ⟨t, (ha t).mpr ⟨htV, eq.symm ▸ ho⟩, hts.predecessor_mem⟩
-  obtain_dep ⟨e, hem, heV⟩ := he
+  haveₛ⟨e, hem, heV⟩ := he
   have hl : M.IsLimitOrdinal a := ⟨hoa, ⟨e, (ha e).mpr ⟨heV, Structure.IsOrdinal.of_no_members hem⟩⟩, hs⟩
   have stage b (hb : M.mem b V) : ∃ Y, M.mem Y V ∧ Ja_value_d S b Y := by
-    obtain_dep ⟨Y, hy⟩ := ja_value_exists_l S hM b
+    haveₛ⟨Y, hy⟩ := ja_value_exists_l S hM b
     let ρ := (ja_env_l S).push b
     have read U : ja_stage_s.denote ρ U ↔ Ja_value_d S b U := by
       simp only [ja_stage_s, schema_read]
       exact ja_value_sat_l (ρ.push U) (.bound 2) (.bound 1) .newest
-    obtain_dep ⟨Z, hz, hp⟩ := hc ⟨2, ja_stage_s⟩ (by simp [ja_cut_queries_l]) ρ
+    haveₛ⟨Z, hz, hp⟩ := hc ⟨2, ja_stage_s⟩ (by simp [ja_cut_queries_l]) ρ
       (Fin.cases hb (fun _ => hSV)) ⟨Y, (read Y).mpr hy⟩
     exact ⟨Z, hz, (read Z).mp hp⟩
-  obtain_dep ⟨U, hu⟩ := ja_value_exists_l S hM a
+  haveₛ⟨U, hu⟩ := ja_value_exists_l S hM a
   refine ⟨a, U, ⟨hoa, hu⟩, fun x => ?_⟩
   constructor
   · intro hx
-    obtain_dep ⟨b, hb, Y, hy, hx⟩ := (ja_limit_l S hM hl hu x).mp hx
-    obtain_dep ⟨Z, hz, hp⟩ := stage b ((ha b).mp hb).1
+    haveₛ⟨b, hb, Y, hy, hx⟩ := (ja_limit_l S hM hl hu x).mp hx
+    haveₛ⟨Z, hz, hp⟩ := stage b ((ha b).mp hb).1
     have hyV : M.mem Y V := (ja_value_unique_l S hM hy hp).symm ▸ hz
     exact ⟨ht Y hyV x hx, b, Y, ⟨((ha b).mp hb).2, hy⟩, hx⟩
   · rintro ⟨hxV, b, Y, hb, hxY⟩
     let ρ := (ja_env_l S).push x
-    obtain_dep ⟨c, hcV, hp⟩ := hc ⟨2, ja_index_query_s⟩ (by simp [ja_cut_queries_l]) ρ
+    haveₛ⟨c, hcV, hp⟩ := hc ⟨2, ja_index_query_s⟩ (by simp [ja_cut_queries_l]) ρ
       (Fin.cases hxV (fun _ => hSV)) ⟨b, (ja_index_sat_l hKP (ja_env_l S) x b).mpr ⟨Y, hb, hxY⟩⟩
-    obtain_dep ⟨Z, hz, hx⟩ := (ja_index_sat_l hKP (ja_env_l S) x c).mp hp
+    haveₛ⟨Z, hz, hx⟩ := (ja_index_sat_l hKP (ja_env_l S) x c).mp hp
     exact (ja_limit_l S hM hl hu x).mpr ⟨c, (ha c).mpr ⟨hcV, hz.1⟩, Z, hz.2, hx⟩
 
 noncomputable defₛ ja_query_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
@@ -369,19 +370,19 @@ theoremₛ ja_closed_layer_l (hZF : M.Models ZF) (hS Φ)
   let N := la_model_l S hM
   letₛ ω := ⟪ωₛ[M]⟫
   letₛ e := ⟪∅[M]⟫
-  obtain_dep ⟨P, hp⟩ := kp_finite_cover_l hKP [A.val, S, e]
-  obtain_dep ⟨_, V, hv, _, hpV, hc⟩ := ZF.lr_closed_layer_l (kp_pair_l hKP) hZF hω
+  haveₛ⟨P, hp⟩ := kp_finite_cover_l hKP [A.val, S, e]
+  haveₛ⟨_, V, hv, _, hpV, hc⟩ := ZF.lr_closed_layer_l (kp_pair_l hKP) hZF hω
     (ja_cut_queries_l ++ ja_queries_l Φ) P
   have ht := v_transitive_l (kp_pair_l hKP) hv
   have hSV := ht P hpV S (hp S (by simp)).2
-  obtain_dep ⟨a, U, ha, hcut⟩ := ja_cut_l S hM ht hSV
+  haveₛ⟨a, U, ha, hcut⟩ := ja_cut_l S hM ht hSV
     ⟨e, he, ht P hpV e (hp e (by simp)).2⟩ (fun q hq => hc q (List.mem_append_left _ hq))
   let W : N.Domain := ⟨U, la_layer_l S hM ha⟩
   refine ⟨a, W, ha, (hcut A.val).mpr ⟨ht P hpV A.val (hp A.val (by simp)).2, A.property⟩, ?_⟩
   intro q hq ρ hρ hx
   let η := (image_env_l (M := N) (N := M) Subtype.val ρ).push S
-  obtain_dep ⟨x, hx⟩ := hx
-  obtain_dep ⟨y, hyV, hy⟩ := hc ⟨q.1+1, ja_query_s q.2⟩
+  haveₛ⟨x, hx⟩ := hx
+  haveₛ⟨y, hyV, hy⟩ := hc ⟨q.1+1, ja_query_s q.2⟩
     (List.mem_append_right _ (List.mem_map.mpr ⟨q, hq, rfl⟩)) η
     (Fin.cases hSV (fun i => ((hcut _).mp (hρ i)).1))
     ⟨x.val, (ja_query_sat_l S hM hS q.2 ρ x).mpr hx⟩
@@ -405,10 +406,10 @@ theoremₛ la_full_separation_l {n} (φ : UnarySchema n) (ρ : Env Nₛ n) (X : 
     ∃ Y : (Nₛ).Domain, ∀ x, (Nₛ).mem x Y ↔ (Nₛ).mem x X ∧ φ.denote ρ x := by
   -- 有限反射把全公式化为真实层上的有界公式，再调用 rud 闭包中的分离。
   let hM := ZF.models_kpi_l hZF
-  obtain_dep ⟨b, T, hb, hT⟩ := la_finite_bound_l S (ZF.models_kpi_l hZF) (fun i => ((ρ.push X).bound i).val)
+  haveₛ⟨b, T, hb, hT⟩ := la_finite_bound_l S (ZF.models_kpi_l hZF) (fun i => ((ρ.push X).bound i).val)
     (fun i => ((ρ.push X).bound i).property)
   let A : (Nₛ).Domain := ⟨T, la_layer_l S hM hb⟩
-  obtain_dep ⟨a, U, ha, hAU, hc⟩ := ja_closed_layer_l S hZF hS (lr_queries_l φ.code.erase φ.code.closed) A
+  haveₛ⟨a, U, ha, hAU, hc⟩ := ja_closed_layer_l S hZF hS (lr_queries_l φ.code.erase φ.code.closed) A
   have ht : (Nₛ).TransitiveSet U := fun x hx y hy => ja_transitive_l S hM hS ha.2 x.val hx y.val hy
   have hX : (Nₛ).mem X U := ja_transitive_l S hM hS ha.2 T hAU X.val (hT 0)
   have hρ i : (Nₛ).mem (ρ.bound i) U := ja_transitive_l S hM hS ha.2 T hAU _ (hT i.succ)
@@ -421,13 +422,13 @@ theoremₛ la_full_separation_l {n} (φ : UnarySchema n) (ρ : Env Nₛ n) (X : 
     apply (UnarySchema.denote_iff φ ρ x).trans
     exact lr_reflect_core_l φ.code.erase φ.code.closed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
       rfl (by rowₛ) (Fin.cases (ht X hX x hx) hρ)
-  obtain_dep ⟨Y, hy⟩ := fillₛ la_model_separation_l .. hS ψ (ρ.push U) X
+  haveₛ⟨Y, hy⟩ := la_model_separation_l .. hS ψ (ρ.push U) X
   exact ⟨Y, fun x => (hy x).trans (and_congr_right fun hx => (tr x hx).symm)⟩
 
 omit hS in
 theoremₛ la_trace_l (B : M.Domain) : ∃ D, ∀ x, M.mem x D ↔ M.mem x B ∧ La_d S x := by
   let φ : UnarySchema 1 := { code := closedₛ la_m (.bound 1) .newest }
-  obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d hZF φ (ja_env_l S) B
+  haveₛ⟨D, hd⟩ := ZF.separation_exists_d hZF φ (ja_env_l S) B
   exact ⟨D, fun x => (hd x).trans (and_congr_right fun _ => readₛ la_sat_l (ZF.modelsKP hZF) _ _ _)⟩
 
 theoremₛ la_full_collection_l .. (φ : BinarySchema n) (ρ X)
@@ -452,10 +453,10 @@ theoremₛ la_full_collection_l .. (φ : BinarySchema n) (ρ X)
     let z : (Nₛ).Domain := ⟨x, la_transitive_l S (ZF.models_kpi_l hZF) hS X.property hx⟩
     obtainₛ y from ht z hx
     exact ⟨y.val, (sat x y.val).mpr ⟨y.property, (tr z y).mpr hy⟩⟩)
-  obtain_dep ⟨D, hd⟩ := la_trace_l S hZF B
-  obtain_dep ⟨a, Y, ha, hy⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
+  haveₛ⟨D, hd⟩ := la_trace_l S hZF B
+  haveₛ⟨a, Y, ha, hy⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
   refine ⟨⟨Y, la_layer_l S (ZF.models_kpi_l hZF) ha⟩, fun x hx => ?_⟩
-  obtain_dep ⟨y, hyB, hp⟩ := hB x.val hx
+  haveₛ⟨y, hyB, hp⟩ := hB x.val hx
   obtain ⟨hyL, hyφ⟩ := (sat x.val y).mp hp
   exact ⟨⟨y, hyL⟩, hy y ((hd y).mpr ⟨hyB, hyL⟩), (tr x ⟨y, hyL⟩).mp hyφ⟩
 
@@ -465,11 +466,11 @@ theoremₛ la_model_power_l (X) : ∃ P : (Nₛ).Domain, (Nₛ).IsPowerSetOf P X
     ⟨fun h y hy => h ⟨y, la_transitive_l S (ZF.models_kpi_l hZF) hS x.property hy⟩ hy,
       fun h y hy => h y.val hy⟩
   obtainₛ P, hp := ⟪𝒫(X.val)⟫
-  obtain_dep ⟨D, hd⟩ := la_trace_l S hZF P
-  obtain_dep ⟨a, U, ha, hu⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
+  haveₛ⟨D, hd⟩ := la_trace_l S hZF P
+  haveₛ⟨a, U, ha, hu⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
   let W : (Nₛ).Domain := ⟨U, la_layer_l S (ZF.models_kpi_l hZF) ha⟩
   let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫, delta0 := deltaₛ .atom _ _ _ }
-  obtain_dep ⟨Q, hq⟩ := la_model_separation_l S (ZF.models_kpi_l hZF) hS φ (rd_seed_env_l (M := Nₛ) X) W
+  haveₛ⟨Q, hq⟩ := la_model_separation_l S (ZF.models_kpi_l hZF) hS φ (rd_seed_env_l (M := Nₛ) X) W
   have hq' (x : (Nₛ).Domain) : (Nₛ).mem x Q ↔ (Nₛ).mem x W ∧ (Nₛ).MemberSubset x X :=
     (hq x).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff _ _ _)
   exact ⟨Q, fun x => (hq' x).trans ⟨And.right,
@@ -524,16 +525,16 @@ theoremₛ la_model_zf_l : (la_model_l S (ZF.models_kpi_l hZF)).Models ZF := by
     letₛ ω := ⟪ωₛ[M]⟫
     have hL := la_ordinal_l S (ZF.models_kpi_l hZF) hS (hω.isOrdinal (ZF.modelsKP hZF))
     refine ⟨⟨ω, hL⟩, ?_, fun x hx => ?_⟩
-    · obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    · haveₛ⟨e, he, heω⟩ := hω.1.1
       exact ⟨⟨e, by balance [la_transitive_l]⟩, fun z => he z.val, heω⟩
-    · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
+    · haveₛ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
       refine ⟨⟨s, by balance [la_transitive_l]⟩, fun z => (hs z.val).trans (or_congr_right ?_), hsω⟩
       exact ⟨fun h v => h v.val, fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro x hx
     obtainₛ z from hx
-    obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨z.val, hz⟩
+    haveₛ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨z.val, hz⟩
     exact ⟨⟨a, la_transitive_l S hM hS x.property ha⟩, ha, fun z hz => hm z.val hz⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
@@ -578,20 +579,20 @@ theoremₛ la_omega_l {ω} (hω : M.IsOmega ω) :
       fun h => (show a = b from Subtype.ext h) ▸ (fun _ => Iff.rfl)⟩
   have hL := la_ordinal_l S (ZF.models_kpi_l hZF) hS (hω.isOrdinal (ZF.modelsKP hZF))
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  · haveₛ⟨e, he, heω⟩ := hω.1.1
     exact ⟨⟨e, by balance [la_transitive_l]⟩, fun z => he z.val, heω⟩
   · intro x hx
-    obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
+    haveₛ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
     exact ⟨⟨s, by balance [la_transitive_l]⟩,
       fun z => (hs z.val).trans (or_congr_right
         ⟨fun h v => h v.val, fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩), hsω⟩
   · intro T hT x hx
     apply hω.2 T.val (show M.IsInductive T.val from ?_) x.val hx
     refine ⟨?_, fun a ha => ?_⟩
-    · obtain_dep ⟨e, he, heT⟩ := hT.1
+    · haveₛ⟨e, he, heT⟩ := hT.1
       exact ⟨e.val, fun z hz => he ⟨z, la_transitive_l S hM hS e.property hz⟩ hz, heT⟩
     · let a' : (Nₛ).Domain := ⟨a, la_transitive_l S hM hS T.property ha⟩
-      obtain_dep ⟨s, hs, hsT⟩ := hT.2 a' ha
+      haveₛ⟨s, hs, hsT⟩ := hT.2 a' ha
       refine ⟨s.val, fun z => ⟨fun hz => ?_, fun hz => ?_⟩, hsT⟩
       · let z' : (Nₛ).Domain := ⟨z, la_transitive_l S hM hS s.property hz⟩
         exact ((hs z').mp hz).imp_right (fun h => by
@@ -697,16 +698,16 @@ theoremₛ lr_model_eq_l .. (h) :
   balance [lift]
 
 theoremₛ lr_model_zf_l : (lr_model_l hZF).Models ZF := by
-  obtain_dep ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
+  haveₛ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
   rw [lr_model_eq_l hZF h]
   balance [la_model_zf_l, h.2.1]
 
 theoremₛ lr_transitive_l {x y} (hx) (hy : M.mem y x) : Lr_d hZF y := by
-  obtain_dep ⟨ω, B, S, h, hx⟩ := hx
+  haveₛ⟨ω, B, S, h, hx⟩ := hx
   exact ⟨ω, B, S, h, la_transitive_l S (ZF.models_kpi_l hZF) h.2.1 hx hy⟩
 
 theoremₛ lr_ordinal_l {a} (ha : M.IsOrdinal a) : Lr_d hZF a := by
-  obtain_dep ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
+  haveₛ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
   exact ⟨ω, B, S, h, la_ordinal_l S (ZF.models_kpi_l hZF) h.2.1 ha⟩
 
 /-- 模型的包含映射保持全部原实数，不仅保持已选的外部标准序列。 -/
@@ -743,8 +744,8 @@ theoremₛ ja_common_layer_l {D : Structure} (hM : M.Models KPi) (hN : N.Models 
     {S α : M.Domain} {T β : N.Domain} (seed : e S = f T) (index : e α = f β)
     (oa : M.IsOrdinal α) (ob : N.IsOrdinal β) :
     ∃ U V, Ja_d S α U ∧ Ja_d T β V ∧ e U = f V := by
-  obtain_dep ⟨U,hu⟩ := ja_value_exists_l S hM α
-  obtain_dep ⟨V,hv⟩ := ja_value_exists_l T hN β
+  haveₛ⟨U,hu⟩ := ja_value_exists_l S hM α
+  haveₛ⟨V,hv⟩ := ja_value_exists_l T hN β
   have image := ja_value_image_l e ei ef hu
   rw [seed,index] at image
   exact ⟨U,V,⟨oa,hu⟩,⟨ob,hv⟩,by balance [ja_value_unique_l, f, ja_value_image_l]⟩
@@ -783,7 +784,7 @@ theoremₛ lr_layer_upload_l {ω B S α}
     · rintro ⟨b,hb,rfl⟩
       exact (full a.val (e b)).mpr ⟨b.val,hb,rfl⟩
   intro n φ ρ truth
-  obtain_dep ⟨y,hy,matrix⟩ := truth
+  haveₛ⟨y,hy,matrix⟩ := truth
   obtain ⟨y₀,hy₀,rfl⟩ := (full Z y).mp hy
   have belongs : Lr_d native y₀ := (lr_iff_l native seed y₀).mpr ⟨α,Z,⟨ordinal,hZ⟩,hy₀⟩
   let y₁ : L.Domain := ⟨y₀,belongs⟩
@@ -807,7 +808,7 @@ noncomputable def Lr_upload_d (ω B : (smdl_structure_l I (R := R) model.1.2.1).
 theoremₛ lr_upload_l {ω B}
     (space : Descriptive.Baire_d (kp_pair_l (ZF.modelsKP native)) ω B) :
     Lr_upload_d hM model native ω B := by
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP native)) native B
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP native)) native B
   exact ⟨S,⟨space,tc⟩,fun α ordinal => lr_layer_upload_l hM model trans native ⟨space,tc⟩ ordinal⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
@@ -829,9 +830,9 @@ theoremₛ rf_seed_l {D B U V S} (trans : M.TransitiveSet D)
     (un' : ∀ x, M.mem x V ↔ ∃ y, M.mem y U ∧ M.mem x y)
     (seed : ∀ x, M.mem x S ↔ x = B ∨ M.mem x B ∨ M.mem x U ∨ M.mem x V ∨ M.mem x D) : Tc_d B S := by
   have below {x y} (hx : M.mem x V) (hy : M.mem y x) : M.mem y D := by
-    obtain_dep ⟨p,hp,xp⟩ := (un' x).mp hx
-    obtain_dep ⟨r,hr,pr⟩ := (un p).mp hp
-    obtain_dep ⟨a,ha,b,hb,pair⟩ := (reals r hr).1 p pr
+    haveₛ⟨p,hp,xp⟩ := (un' x).mp hx
+    haveₛ⟨r,hr,pr⟩ := (un p).mp hp
+    haveₛ⟨a,ha,b,hb,pair⟩ := (reals r hr).1 p pr
     exact ((kpair_union_l M pair y).mp ⟨x,xp,hy⟩).elim (fun eq => eq ▸ ha) (fun eq => eq ▸ hb)
   refine ⟨?_,(seed B).mpr (Or.inl rfl),?_⟩
   · intro x hx y hy
@@ -854,8 +855,8 @@ theoremₛ rf_seed_l {D B U V S} (trans : M.TransitiveSet D)
     · balance [usub]
     · balance [vsub]
     · obtainₛ r from ne
-      obtain_dep ⟨y,_,p,pair,pr⟩ := (reals r hr).2.1 x hx
-      obtain_dep ⟨v,vp,xv⟩ := (kpair_union_l M pair x).mpr (Or.inl rfl)
+      haveₛ⟨y,_,p,pair,pr⟩ := (reals r hr).2.1 x hx
+      haveₛ⟨v,vp,xv⟩ := (kpair_union_l M pair x).mpr (Or.inl rfl)
       exact hA v (vsub v ((un' v).mpr ⟨p,(un p).mpr ⟨r,hr,pr⟩,vp⟩)) x xv
 
 theoremₛ rf_seed_exists_l (hM : M.Models KP) (D B : M.Domain) :
@@ -900,7 +901,7 @@ theoremₛ rf_seed0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D B S) :
 
 /-- 有限层检查准确等价于原最小传递闭包，背景仅需 KP。 -/
 theoremₛ rf_seed0_iff_l (hKP) {D B S} (trans reals ne) : Rf_seed0_d D B S ↔ Tc_d B S := by
-  obtain_dep ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hKP D B
+  haveₛ⟨U,V,T,un,un',seed⟩ := rf_seed_exists_l hKP D B
   haveₛ tc := rf_seed_l via []
   have two x : M.mem x V ↔ ∃ r, M.mem r B ∧ ∃ p, M.mem p r ∧ M.mem x p := by
     rw [un' x]
@@ -958,16 +959,16 @@ theoremₛ la_common_transport_l (trans : M.TransitiveSet P) (hD)
   have nf := smem_full_l I model trans
   -- 对象所在的实际层决定其背景像属于 L(ℝ)，不要求层间初等。
   have image (a : K.Domain) : ∃ b : N.Domain, Lr_d native b ∧ b.val = e a.val := by
-    obtain_dep ⟨ξ,U,hu,ha⟩ := a.property
-    obtain_dep ⟨α,W,W₀,hw,hw₀,eq⟩ := layers ξ hu.1
+    haveₛ⟨ξ,U,hu,ha⟩ := a.property
+    haveₛ⟨α,W,W₀,hw,hw₀,eq⟩ := layers ξ hu.1
     have same : U = W := ja_value_unique_l S hD hu.2 hw.2
     have out : M.mem (e a.val) W₀.val := eq ▸ (ef W (e a.val)).mpr ⟨a.val,same ▸ ha,rfl⟩
-    obtain_dep ⟨b,hb,eb⟩ := (nf W₀ (e a.val)).mp out
+    haveₛ⟨b,hb,eb⟩ := (nf W₀ (e a.val)).mp out
     exact ⟨b,(lr_iff_l native seed b).mpr ⟨α,W₀,hw₀,hb⟩,eb⟩
   have inside (a : K.Domain) : M.mem (e a.val) P :=
     (image a).elim fun b hb => hb.2 ▸ b.property
   have belongs (a : K.Domain) : Lr_d native (⟨e a.val,inside a⟩ : N.Domain) := by
-    obtain_dep ⟨b,hb,eq⟩ := image a
+    haveₛ⟨b,hb,eq⟩ := image a
     exact (show b = ⟨e a.val,inside a⟩ from Subtype.ext eq) ▸ hb
   let j : K.Domain → L.Domain := fun a => ⟨⟨e a.val,inside a⟩,belongs a⟩
   have ji : Function.Injective j := fun a b eq =>
@@ -976,7 +977,7 @@ theoremₛ la_common_transport_l (trans : M.TransitiveSet P) (hD)
     constructor
     · intro hy
       have hy' : M.mem y.val.val (e a.val) := (smem_member_l I model.1 model.2 y.val (j a).val).mp hy
-      obtain_dep ⟨b,hb,eq⟩ := (ef a.val y.val.val).mp hy'
+      haveₛ⟨b,hb,eq⟩ := (ef a.val y.val.val).mp hy'
       exact ⟨⟨b,la_transitive_l S hD s a.property hb⟩,hb,Subtype.ext (Subtype.ext eq)⟩
     · rintro ⟨b,hb,rfl⟩
       exact (smem_member_l I model.1 model.2 (j b).val (j a).val).mpr
@@ -1033,7 +1034,7 @@ theoremₛ dr_model_l (hM : M.Models KPi) {B S} (tc : Tc_d B S)
     exact_pack ⟨b,rfl,y,fun _ => rfl,real,q,(fun a ha => sub a.val ha),
       by balance [Iff.mpr _ sat, st_image_l, Subtype.val]⟩
   · rintro ⟨b,eq,y,images,truth⟩
-    obtain_dep ⟨reals,q,sub,sat⟩ := truth
+    haveₛ⟨reals,q,sub,sat⟩ := truth
     refine_pack ⟨fun i => ?_,S,tc,q.val,q.property,?_,?_⟩
     · have hi : M.mem (y i).val b.val := reals i
       simpa only [eq,images] using hi
@@ -1055,8 +1056,8 @@ theoremₛ La_transport_d.truth_l {hD : D.Models KPi} {S Z : D.Domain}
     ∃ b : (lr_model_l native).Domain, b.val = B ∧
     ∃ y : Fin n → (lr_model_l native).Domain,
       (∀ i, (y i).val.val = e (x i)) ∧ Sr_truth_d b φ y := by
-  obtain_dep ⟨b,bZ,j,jB,values,_,_,move⟩ := transport
-  obtain_dep ⟨b',bZ',y,images,old⟩ := (dr_model_l hD tc φ hc x).mp truth
+  haveₛ⟨b,bZ,j,jB,values,_,_,move⟩ := transport
+  haveₛ⟨b',bZ',y,images,old⟩ := (dr_model_l hD tc φ hc x).mp truth
   have eq : b' = b := Subtype.ext (bZ'.trans bZ.symm)
   subst b'
   exact ⟨j b,jB,(fun i => j (y i)),fun i => (values (y i)).trans (congrArg e (images i)),move φ hc y old⟩

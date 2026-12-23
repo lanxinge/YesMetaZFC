@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderCone
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在一个坐标上有界就能截短整条下降链
 
@@ -34,7 +35,7 @@ variable (r : Dj_frame_d k κ X δ Y j) (chain : Dj_long_chain_d k ω κ j δ α
 include r chain zero of' ox ob bound
 
 theoremₛ clip_l (ok : M.IsOrdinal κ) : Dj_long_desc_d k ω κ j δ β := by
-  obtain_dep ⟨tn,⟨L,fn⟩,rows,step⟩ := chain
+  haveₛ⟨tn,⟨L,fn⟩,rows,step⟩ := chain
   have all n (nw : M.mem n ω) : ∀ u x, Rd_entry_d n u F → Rd_entry_d n x T → Dj_term_bound_d j x u β := by
     apply hw.induction (fun n => ∀ u x, Rd_entry_d n u F → Rd_entry_d n x T → Dj_term_bound_d j x u β)
       ?_ ?_ ?_ n nw
@@ -45,36 +46,36 @@ theoremₛ clip_l (ok : M.IsOrdinal κ) : Dj_long_desc_d k ω κ j δ β := by
       obtain rfl := Z.1.eq_of_same_members a o (fun y => iff_of_false (empty y) (zero y))
       chaseₛ
     · intro i iw ih l li v y lv ly
-      obtain_dep ⟨u,_,iu⟩ := fn.2.1 i iw
-      obtain_dep ⟨x,_,ix⟩ := tn.2.1 i iw
+      haveₛ⟨u,_,iu⟩ := fn.2.1 i iw
+      haveₛ⟨x,_,ix⟩ := tn.2.1 i iw
       exact (fillₛ step via []).down_l Z r (tn.bound_l ix).2 (tn.bound_l ly).2
         (rows i u iu).2 (ih u x iu ix) ob.transitive
   have ne : ∃ d, M.mem d β := by
-    obtain_dep ⟨i,h⟩ := r.witness_l Z (P := fun i => ∃ y, M.mem y β ∧ Rd_entry_d i y f) bound
+    haveₛ⟨i,h⟩ := r.witness_l Z (P := fun i => ∃ y, M.mem y β ∧ Rd_entry_d i y f) bound
     exact h.imp fun _ t => t.1
-  obtain_dep ⟨d,db⟩ := ne
+  haveₛ⟨d,db⟩ := ne
   have ck := dj_core_ordinal_l Z (ω := ω) κ ok
   have cb := dj_core_ordinal_l Z (ω := ω) β ob
-  obtain_dep ⟨G,_,sp⟩ := dj_function_space_l Z hw ck cb
+  haveₛ⟨G,_,sp⟩ := dj_function_space_l Z hw ck cb
   let φ : BinarySchema 3 := ⟨closedₛ dj_clip_row_m (.bound 2) (.bound 3)
     (.bound 4) (.bound 1) .newest⟩
   let ρ := envₛ[κ, β, F]
   have read i g : φ.denote ρ i g ↔ Dj_clip_row_d κ β F i g := readₛ dj_clip_row_sat_l Z.1 ..
-  obtain_dep ⟨W,wn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := ω) (Y := G) (by
+  haveₛ⟨W,wn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := ω) (Y := G) (by
     intro i iw
-    obtain_dep ⟨u,_,iu⟩ := fn.2.1 i iw
+    haveₛ⟨u,_,iu⟩ := fn.2.1 i iw
     obtain ⟨cu,fu⟩ := rows i u iu
-    obtain_dep ⟨g,cg,gn,same⟩ := dj_clip_l Z hw ck cb db cu fu
+    haveₛ⟨g,cg,gn,same⟩ := dj_clip_l Z hw ck cb db cu fu
     exact ⟨g,(sp g).mpr ⟨cg,gn⟩,(read i g).mpr ⟨u,iu,fun l _ y yb ly => same l y yb ly⟩⟩)
   refine ⟨W,T,tn,⟨G,fn0_of_function_l k wn⟩,fun i v iv => (sp v).mp
     (wn.output_mem_of_pairMember iv),?_⟩
   intro i l u v x y li iu lv ix ly
-  obtain_dep ⟨a,ia,left⟩ := (read i u).mp (pick i u iu)
-  obtain_dep ⟨b,lb,right⟩ := (read l v).mp (pick l v lv)
-  obtain_dep ⟨R,S,rs,yx,lt⟩ := (fillₛ step via []).cut_l Z r
+  haveₛ⟨a,ia,left⟩ := (read i u).mp (pick i u iu)
+  haveₛ⟨b,lb,right⟩ := (read l v).mp (pick l v lv)
+  haveₛ⟨R,S,rs,yx,lt⟩ := (fillₛ step via []).cut_l Z r
     (tn.bound_l ix).2 (tn.bound_l ly).2 (rows i a ia).2 (all i (fn.bound_l ia).1 a x ia ix)
   refine ⟨R,S,rs,yx,fun t tk q qk tq => ?_⟩
-  obtain_dep ⟨w,z,tw,qz,wz,zb⟩ := lt t tk q qk tq
+  haveₛ⟨w,z,tw,qz,wz,zb⟩ := lt t tk q qk tq
   exact ⟨w,z,right t tk w (ob.transitive z zb w wz) tw,left q qk z zb qz,wz⟩
 
 end Dj_long_chain_d

@@ -42,7 +42,7 @@ theoremₛ Dj_lift_d.well_l {S R T f G V : M.Domain} {a r : D.Domain}
   constructor
   · rintro B' sub ⟨x, xb⟩
     have bv := v_subset_mem_l I rank av (KP.kp_sub_image_l e im.full sub)
-    obtain_dep ⟨y, yb, min⟩ := wf B'.val ((read B'.val bv).mpr B'.property)
+    haveₛ⟨y, yb, min⟩ := wf B'.val ((read B'.val bv).mpr B'.property)
       (KP.kp_sub_image_l e im.full sub) x.val xb
     exact ⟨⟨y, B'.property.transitive_l Z yb⟩, yb, fun z zb zy =>
       min z.val zb (KP.kp_edge_image_l l k e im.inj im.full zy)⟩

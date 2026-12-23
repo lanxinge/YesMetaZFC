@@ -20,7 +20,7 @@ theoremₛ co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w �
   let Z := ZFC.models_zf_l CE
   let I := kp_pair_l (ZF.modelsKP Z)
   let L := rt_model_l Y ny
-  obtain_dep ⟨c,R,p⟩ := smdl_membership_l I Z (ny.elim fun a => ⟨a.val,a.property⟩)
+  haveₛ⟨c,R,p⟩ := smdl_membership_l I Z (ny.elim fun a => ⟨a.val,a.property⟩)
   let S := smdl_structure_l I (R := R) p.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have read (s : Sentence) (h : S.SatisfiesSentence s) : L.SatisfiesSentence s :=
@@ -96,7 +96,7 @@ theoremₛ co_large_slice_theory_collapse_l {ω μ σ θ H c S N d T j : M.Domai
       ((Formula.satisfies_forallClosure_iff ρ.free (Axioms.Schema.separationCore φ)).mp
         ((Structure.satisfiesSentence_iff E _).mp sat ρ.free) ρ.bound) A
   · obtainₛ a from g.inhabited
-    obtain_dep ⟨e,_,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper a ha).1 ha
+    haveₛ⟨e,_,_,_⟩ := il_weak_ground_image_l kp sep wf (g.proper a ha).1 ha
     have sat := (Structure.satisfiesSentence_iff E co_large_power_s).mp
       (send co_large_power_s (fun F CF _ _ _ hw wa lim strong layer ny =>
         (co_large_native_theory_l F CF hw wa lim strong layer ny).2.2.2)) (fun _ => e b)

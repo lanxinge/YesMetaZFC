@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateInternalCardinal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalModel
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部后继基数的宏指标
 
@@ -37,12 +38,12 @@ theoremₛ Ra_power_cut_d.fixed_height_l : a = θ := by
   · exact eq
   · have au := inc a ((ht a).mp at').1
     have ku := inc κ ((ht κ).mp kt).1
-    obtain_dep ⟨η,eu,part⟩ := ja_ordinal_part_l Z cut.ordinal cut.level xu
+    haveₛ⟨η,eu,part⟩ := ja_ordinal_part_l Z cut.ordinal cut.level xu
     have tu : M.mem θ U := Z.1.eq_of_same_members η θ (fun x => (part x).trans (ht x).symm) ▸ eu
-    obtain_dep ⟨h,hx,inj⟩ := small a at'
-    obtain_dep ⟨g,gu,fn,onto,_⟩ := ja_retract_l Z cut.ordinal cut.level ku au la.2.1
+    haveₛ⟨h,hx,inj⟩ := small a at'
+    haveₛ⟨g,gu,fn,onto,_⟩ := ja_retract_l Z cut.ordinal cut.level ku au la.2.1
       (inc _ hx) ((co_inj0_iff_l k).mp inj)
-    obtain_dep ⟨F,fu,hist⟩ := ra_history_local_l Z la.1 lx xu (ja_value_trans_l K cut.level)
+    haveₛ⟨F,fu,hist⟩ := ra_history_local_l Z la.1 lx xu (ja_value_trans_l K cut.level)
       (ja_value_closed_l K cut.ordinal cut.level)
     have read := (ra_history_sound_l Z hist).2
     let φ : Delta0BinarySchema 5 := {
@@ -51,22 +52,22 @@ theoremₛ Ra_power_cut_d.fixed_height_l : a = θ := by
         (.conj (rd_entry0_delta_l ..) (.forallMem _ (.iff (.mem ..) (.mem ..)))))) }
     let e : Env M 5 := ⟨fun i => [θ,X,a,F,g].get i,fun _ => X⟩
     have sat r j : φ.toBinarySchema.denote e r j ↔ Ra_ord_row_d θ X a F g r j := readₛ ra_ord_row_sat_l Z.1 ..
-    obtain_dep ⟨G,Gu,ranks,row⟩ := ja_uniform_l Z cut.ordinal cut.level ku tu φ e (by rowₛ) (by
+    haveₛ⟨G,Gu,ranks,row⟩ := ja_uniform_l Z cut.ordinal cut.level ku tu φ e (by rowₛ) (by
         intro j jk
-        obtain_dep ⟨i,ia,ji⟩ := fn.2.2 j jk
-        obtain_dep ⟨B,bx,ib⟩ := hist.2.1.2.1 i ia
-        obtain_dep ⟨r,rx,pr⟩ := ja_ordinal_part_l Z la.1 lx bx
+        haveₛ⟨i,ia,ji⟩ := fn.2.2 j jk
+        haveₛ⟨B,bx,ib⟩ := hist.2.1.2.1 i ia
+        haveₛ⟨r,rx,pr⟩ := ja_ordinal_part_l Z la.1 lx bx
         have tb := ja_value_trans_l K (read i B ib)
         have ord := KP.ordinal_of_transitive_l k (A := r)
           (fun x xr y yx => (pr y).mpr ⟨tb x ((pr x).mp xr).1 y yx,((pr x).mp xr).2.mem yx⟩)
           (fun x xr => ((pr x).mp xr).2)
         exact ⟨r,(ht r).mpr ⟨rx,ord⟩,(sat r j).mpr ⟨i,ia,B,bx,ji,ib,
           fun x xt => (pr x).trans (and_iff_left (lim.1.mem xt))⟩⟩)
-    obtain_dep ⟨d,dt,bd⟩ := fillₛ cut.bounded_l via [la.1, (fn0_function_l k ranks).1]
-    obtain_dep ⟨i,ia,T,lt,dt'⟩ := (ja_limit_l K la lx d).mp ((ht d).mp dt).1
-    obtain_dep ⟨j,jk,ji⟩ := onto i ia
-    obtain_dep ⟨r,rt,jr⟩ := ranks.2.1 j jk
-    obtain_dep ⟨i',_,B,_,ji',ib,pr⟩ := (sat r j).mp (row j r jr)
+    haveₛ⟨d,dt,bd⟩ := cut.bounded_l via [la.1, (fn0_function_l k ranks).1]
+    haveₛ⟨i,ia,T,lt,dt'⟩ := (ja_limit_l K la lx d).mp ((ht d).mp dt).1
+    haveₛ⟨j,jk,ji⟩ := onto i ia
+    haveₛ⟨r,rt,jr⟩ := ranks.2.1 j jk
+    haveₛ⟨i',_,B,_,ji',ib,pr⟩ := (sat r j).mp (row j r jr)
     obtain rfl := fn.1.2 j i i' ji ji'
     obtain rfl := ja_value_unique_l K lt (read i B ib)
     exact (KP.mem_irrefl_d k d ((lim.1.mem dt).transitive r (bd j r jk rt jr) d ((pr d dt).mpr dt'))).elim
@@ -83,7 +84,7 @@ theoremₛ Ra_card_d.successor_level_l (acc : Ra_acceptable_d k A c) :
   have wt := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lk.1
     (hw.subset_limitOrdinal k lk) card.2.1.transitive kt
   haveₛ lim := card.limit_l via []
-  obtain_dep ⟨a,X,ac,la,lx,ht⟩ := card.level_l Z hw oc lu wt
+  haveₛ⟨a,X,ac,la,lx,ht⟩ := card.level_l Z hw oc lu wt
   haveₛ cut := card.agree_l via [lu, lx, kt]
   haveₛ sx := card.local_size_l via []
   haveₛ eq := cut.fixed_height_l via [ja_value_mem_l K ac lx lu]
@@ -96,7 +97,7 @@ theoremₛ Ra_card_d.successor_model_l (acc) :
       (∃ ne, (rt_model_l X ne).Models ZFCMinus) ∧
       ∀ x, M.mem x X ↔ ∃ T, M.mem T U ∧ M.TransitiveSet T ∧ M.mem x T ∧
         ∃ g, M.mem g U ∧ M.IsSetInjectionFromTo I g T κ := by
-  obtain_dep ⟨tc,lim,X,lx,ht,small,cut⟩ := fillₛ card.successor_level_l via []
+  haveₛ⟨tc,lim,X,lx,ht,small,cut⟩ := card.successor_level_l via []
   have xu := ja_value_mem_l K tc lx lu
   have ne : Nonempty {x // M.mem x X} := ⟨⟨κ,((ht κ).mp kt).1⟩⟩
   exact ⟨X,lx,ht,xu,⟨ne,cut.model_l Z hw lk lim lx ht kt small xu ne⟩,

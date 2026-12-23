@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Card.CantorBernstein
 import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Semantics
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 良序的序型
 本文件为集合编码良序建立 Mostowski 坍缩所需的对象语言谓词与纸面语义。最终得到的
@@ -288,9 +289,9 @@ theoremₛ induction
   intro current hCurrent
   apply Classical.byContradiction
   intro hNot
-  obtain_dep ⟨c, hc⟩ := hCounterexamples
+  haveₛ⟨c, hc⟩ := hCounterexamples
   have hSub : ℳ.MemberSubset c carrier := fun v hv => ((hc v).mp hv).1
-  obtain_dep ⟨least, hLeastMem, hLeast⟩ := hOrder.least c hSub ⟨current, (hc current).mpr ⟨hCurrent, hNot⟩⟩
+  haveₛ⟨least, hLeastMem, hLeast⟩ := hOrder.least c hSub ⟨current, (hc current).mpr ⟨hCurrent, hNot⟩⟩
   have hL := (hc least).mp hLeastMem
   refine hL.2 (hProgressive least hL.1 fun p hpC hpl => Classical.byContradiction fun hp => ?_)
   rcases hLeast p ((hc p).mpr ⟨hpC, hp⟩) with hSame | hlp
@@ -335,7 +336,7 @@ theoremₛ exists_wellOrderPredecessorSet
       ℳ.IsPredecessorSet 𝕀
         predecessors relation carrier current := by
   let η := env2 ℳ relation current
-  obtain_dep ⟨p, hp⟩ := separation_exists_d hZF (Definitional.Project.UnarySchema.wellOrderPredecessorMembership 𝒞) η carrier
+  haveₛ⟨p, hp⟩ := separation_exists_d hZF (Definitional.Project.UnarySchema.wellOrderPredecessorMembership 𝒞) η carrier
   exact ⟨p, fun v => (hp v).trans (and_congr_right fun _ =>
     Definitional.Project.Formula.satisfies_wellOrderPredecessorMembership_iff 𝕀 η v)⟩
 end ZF
@@ -374,8 +375,8 @@ theoremₛ collapseValue_of_pairMember
         function relation carrier domain) (hCurrent : ℳ.mem current domain) (hValue : ℳ.PairMember 𝕀 current value function) :
     ℳ.IsWellOrderCollapseValue 𝕀
       relation carrier current value := by
-  obtain_dep ⟨preds, hPreds⟩ := ZF.exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
-  obtain_dep ⟨rest, hRest⟩ := ZF.exists_restriction hZF 𝕀 function preds
+  haveₛ⟨preds, hPreds⟩ := ZF.exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
+  haveₛ⟨rest, hRest⟩ := ZF.exists_restriction hZF 𝕀 function preds
   refine ⟨preds, rest, hPreds, (fillₛ hFunction.restriction via []), fun m => ?_⟩
   rw [hFunction.2.2.2 current hCurrent value hValue m]
   refine ⟨fun ⟨p, hpD, hpc, hpm⟩ => ⟨p, (hRest.2 p m).mpr ⟨(hPreds p).mpr ⟨hFunction.2.2.1.1 p hpD, hpc⟩, hpm⟩⟩,
@@ -400,7 +401,7 @@ theoremₛ eq_of_collapseValue_unique
       (hg : ℳ.IsWellOrderCollapseFunction 𝕀 g relation carrier domain)
       {c v : ℳ.Domain} (hp : ℳ.PairMember 𝕀 c v f) : ℳ.PairMember 𝕀 c v g := by
     have hc := (hf.2.1 c).mpr ⟨v, hp⟩
-    obtain_dep ⟨s, hs⟩ := (hg.2.1 c).mp hc
+    haveₛ⟨s, hs⟩ := (hg.2.1 c).mp hc
     have heq := hUnique c hc v s (hf.collapseValue_of_pairMember hZF 𝕀 hOrder hc hp)
       (hg.collapseValue_of_pairMember hZF 𝕀 hOrder hc hs)
     exact heq ▸ hs
@@ -467,41 +468,40 @@ theoremₛ exists_wellOrderCollapseFunction
         Definitional.Project.Formula.denote_wellOrderCollapseValue_iff 𝕀 hZF.1 env x _)
   have hGraphTotal : ∀ current, ℳ.mem current domain → ∃ pair, (valueSchema.functionGraph 𝒞).denote env current pair := by
     intro c hc
-    obtain_dep ⟨v, hv, _⟩ := hValues c hc
-    obtain_dep ⟨p, hp⟩ := 𝕀.total c v
+    haveₛ⟨v, hv, _⟩ := hValues c hc
+    haveₛ⟨p, hp⟩ := 𝕀.total c v
     exact ⟨p, (hGraph c p).mpr ⟨v, hv, hp⟩⟩
   have hGraphUnique : ∀ current, ℳ.mem current domain →
       ∀ first second, (valueSchema.functionGraph 𝒞).denote env current first →
         (valueSchema.functionGraph 𝒞).denote env current second → first = second := by
     intro c hc p₁ p₂ h₁ h₂
-    obtain_dep ⟨v₁, hv₁, hc₁⟩ := (hGraph c p₁).mp h₁
-    obtain_dep ⟨v₂, hv₂, hc₂⟩ := (hGraph c p₂).mp h₂
-    obtain_dep ⟨_, _, hU⟩ := hValues c hc
+    haveₛ⟨v₁, hv₁, hc₁⟩ := (hGraph c p₁).mp h₁
+    haveₛ⟨v₂, hv₂, hc₂⟩ := (hGraph c p₂).mp h₂
+    haveₛ⟨_, _, hU⟩ := hValues c hc
     exact 𝕀.unique ((hU v₁ hv₁).symm ▸ hc₁) ((hU v₂ hv₂).symm ▸ hc₂)
-  obtain_dep ⟨function, hFunctionMembers⟩ :=
-    (fillₛ exists_functionalImageOn via [hGraphTotal])
+  haveₛ⟨function, hFunctionMembers⟩ := exists_functionalImageOn via [hGraphTotal]
   have hPairMember (c v : ℳ.Domain) :
       ℳ.PairMember 𝕀 c v function ↔ ℳ.mem c domain ∧ ℳ.IsWellOrderCollapseValue 𝕀 relation carrier c v := by
     constructor
     · rintro ⟨p, hCode, hp⟩
-      obtain_dep ⟨s, hs, hg⟩ := (hFunctionMembers p).mp hp
-      obtain_dep ⟨o, ho, hc⟩ := (hGraph s p).mp hg
-      obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hCode hc
+      haveₛ⟨s, hs, hg⟩ := (hFunctionMembers p).mp hp
+      haveₛ⟨o, ho, hc⟩ := (hGraph s p).mp hg
+      haveₛ⟨rfl, rfl⟩ := 𝕀.injective hCode hc
       exact ⟨hs, ho⟩
     · rintro ⟨hc, hv⟩
-      obtain_dep ⟨p, hCode⟩ := 𝕀.total c v
+      haveₛ⟨p, hCode⟩ := 𝕀.total c v
       exact ⟨p, hCode, (hFunctionMembers p).mpr ⟨c, hc, (hGraph c p).mpr ⟨v, hv, hCode⟩⟩⟩
   have hRel : ℳ.IsSetRelation 𝕀 function := fun p hp => by
     balance [via] via [(hFunctionMembers p).mp hp]
   have hFn : ℳ.IsSetFunction 𝕀 function := ⟨hRel, fun c v₁ v₂ h₁ h₂ => by
-    obtain_dep ⟨hc, hv₁⟩ := (hPairMember c v₁).mp h₁
-    obtain_dep ⟨_, _, hU⟩ := hValues c hc
+    haveₛ⟨hc, hv₁⟩ := (hPairMember c v₁).mp h₁
+    haveₛ⟨_, _, hU⟩ := hValues c hc
     balance [hU]⟩
   have hDom : ℳ.IsDomainOf 𝕀 domain function := fun c =>
     ⟨fun hc => let ⟨v, hv, _⟩ := hValues c hc; ⟨v, (hPairMember c v).mpr ⟨hc, hv⟩⟩,
      fun ⟨_, hv⟩ => ((hPairMember c _).mp hv).1⟩
   refine ⟨function, hFn, hDom, hInitial, fun c hc v hv m => ?_⟩
-  obtain_dep ⟨preds, prior, hPreds, hPrior, hRange⟩ := ((hPairMember c v).mp hv).2
+  haveₛ⟨preds, prior, hPreds, hPrior, hRange⟩ := ((hPairMember c v).mp hv).2
   rw [hRange m]
   constructor
   · rintro ⟨p, hpm⟩
@@ -511,8 +511,8 @@ theoremₛ exists_wellOrderCollapseFunction
     exact ⟨p, hpD, hpd.2, (hPairMember p m).mpr ⟨hpD, (fillₛ hPrior.collapseValue_of_pairMember via [])⟩⟩
   · rintro ⟨p, hpD, hpc, hpm⟩
     have hpP := (hPreds p).mpr ⟨hInitial.1 p hpD, hpc⟩
-    obtain_dep ⟨pv, hpv⟩ := (hPrior.2.1 p).mp hpP
-    obtain_dep ⟨_, _, hU⟩ := hValues p hpD
+    haveₛ⟨pv, hpv⟩ := (hPrior.2.1 p).mp hpP
+    haveₛ⟨_, _, hU⟩ := hValues p hpD
     have heq := (hU m ((hPairMember p m).mp hpm).2).trans
       (hU pv (fillₛ hPrior.collapseValue_of_pairMember via [])).symm
     balance via []
@@ -586,20 +586,20 @@ theoremₛ wellOrderCollapseValue_existsUnique
     ∃ value, ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current value ∧
       ∀ other, ℳ.IsWellOrderCollapseValue 𝕀 relation carrier current other → other = value
   apply hOrder.induction hZF.1 property
-  · obtain_dep ⟨c, hc⟩ := separation_exists_d hZF
+  · haveₛ⟨c, hc⟩ := separation_exists_d hZF
       (Definitional.Project.UnarySchema.wellOrderCollapseValueExistsUnique 𝒞).neg η carrier
     exact ⟨c, fun x => (hc x).trans (by
       simp only [Definitional.Project.UnarySchema.denote_neg, property,
         Definitional.Project.Formula.satisfies_wellOrderCollapseValueExistsUnique_iff 𝕀 hZF.1 η x]
       rfl)⟩
   · intro current hCurrent hPrevious
-    obtain_dep ⟨preds, hPreds⟩ := exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
+    haveₛ⟨preds, hPreds⟩ := exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
     have hPV : ∀ p, ℳ.mem p preds → property p := fun p hp =>
       let d := (hPreds p).mp hp; hPrevious p d.1 d.2
-    obtain_dep ⟨fn, hFn⟩ := fillₛ exists_wellOrderCollapseFunction via [hPreds.isInitialSegment hOrder hCurrent]
-    obtain_dep ⟨v, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
+    haveₛ⟨fn, hFn⟩ := exists_wellOrderCollapseFunction via [hPreds.isInitialSegment hOrder hCurrent]
+    haveₛ⟨v, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
     refine ⟨v, ⟨preds, fn, hPreds, hFn, hRange⟩, fun other ⟨op, of, hop, hof, hor⟩ => ?_⟩
-    obtain_dep rfl := hop.eq hZF.1 hPreds
+    obtain rfl := hop.eq hZF.1 hPreds
     exact wellOrderCollapseRange_eq hZF 𝕀 hOrder hFn hof hRange hor fun p hp s₁ s₂ hs₁ hs₂ =>
       let ⟨_, _, hU⟩ := hPV p hp; (hU s₁ hs₁).trans (hU s₂ hs₂).symm
 /-- 每个集合编码良序都有唯一的规范坍缩序型。 -/
@@ -611,9 +611,9 @@ theoremₛ wellOrderType_existsUnique
           ℳ.IsWellOrderType 𝕀 relation carrier other →
             other = ordinal := by
   have hValues := wellOrderCollapseValue_existsUnique hZF 𝕀 hOrder
-  obtain_dep ⟨fn, hFn⟩ := fillₛ exists_wellOrderCollapseFunction via
+  haveₛ⟨fn, hFn⟩ := exists_wellOrderCollapseFunction via
     [Structure.IsRelationInitialSegment.refl 𝕀 relation carrier]
-  obtain_dep ⟨ord, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
+  haveₛ⟨ord, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
   refine ⟨ord, ⟨fn, hFn, hRange⟩, fun other ⟨of, hof, hor⟩ =>
     wellOrderCollapseRange_eq hZF 𝕀 hOrder hFn hof hRange hor fun c hc s₁ s₂ hs₁ hs₂ =>
       let ⟨_, _, hU⟩ := hValues c hc; (hU s₁ hs₁).trans (hU s₂ hs₂).symm⟩
@@ -627,61 +627,61 @@ theoremₛ equinumerous
       ℳ.IsSetCodedWellOrder 𝕀 relation carrier) (hType :
       ℳ.IsWellOrderType 𝕀 relation carrier ordinal) :
     ℳ.Equinumerous 𝕀 carrier ordinal := by
-  obtain_dep ⟨fn, hFn, hRange⟩ := hType
+  haveₛ⟨fn, hFn, hRange⟩ := hType
   refine ⟨fn, ⟨⟨⟨hFn.1, hFn.2.1, fun i hi => ?_⟩, hFn.isSetInjective hZF 𝕀 hOrder⟩, fun o ho => ?_⟩⟩
-  · obtain_dep ⟨o, ho⟩ := (hFn.2.1 i).mp hi
+  · haveₛ⟨o, ho⟩ := (hFn.2.1 i).mp hi
     exact ⟨o, (hRange o).mpr ⟨i, ho⟩, ho⟩
-  · obtain_dep ⟨i, hi⟩ := (hRange o).mp ho
+  · haveₛ⟨i, hi⟩ := (hRange o).mp ho
     balance [hFn.2.1]
 /-- 良序的规范坍缩值域是序数。 -/
 theoremₛ isOrdinal
     .. (hZF 𝕀) {relation carrier ordinal} (hOrder hType) :
     ℳ.IsOrdinal ordinal := by
-  obtain_dep ⟨fn, hFn, hRange⟩ := hType
+  haveₛ⟨fn, hFn, hRange⟩ := hType
   have inv {y} (hy : ℳ.mem y ordinal) : ∃ x, ℳ.mem x carrier ∧ ℳ.PairMember 𝕀 x y fn := by
-    obtain_dep ⟨x, hxy⟩ := (hRange y).mp hy
+    haveₛ⟨x, hxy⟩ := (hRange y).mp hy
     exact ⟨x, (hFn.2.1 x).mpr ⟨y, hxy⟩, hxy⟩
   have mem_or_eq {a b x y} (hax : ℳ.PairMember 𝕀 a x fn) (hby : ℳ.PairMember 𝕀 b y fn)
       (hCmp : ℳ.SameMembers a b ∨ ℳ.PairMember 𝕀 a b relation) :
       ℳ.SameMembers x y ∨ ℳ.mem x y := by
     rcases hCmp with hSame | hlt
-    · obtain_dep rfl := hZF.1.eq_of_same_members a b hSame
+    · obtain rfl := hZF.1.eq_of_same_members a b hSame
       have heq := hFn.1.2 a x y hax hby
       exact .inl fun _ => by simp [heq]
     · exact .inr ((hFn.relation_iff_mem hZF 𝕀 hOrder hax hby).mp hlt)
   have hTrans : ℳ.TransitiveSet ordinal := fun y hy m hm => by
-    obtain_dep ⟨c, hc, hcy⟩ := inv hy
-    obtain_dep ⟨p, _, _, hpm⟩ := (hFn.2.2.2 c hc y hcy m).mp hm
+    haveₛ⟨c, hc, hcy⟩ := inv hy
+    haveₛ⟨p, _, _, hpm⟩ := (hFn.2.2.2 c hc y hcy m).mp hm
     exact (hRange m).mpr ⟨p, hpm⟩
   refine ⟨hTrans, ⟨{
     irrefl := fun v _ h => KP.mem_irrefl_d (ZF.modelsKP hZF) v h
     trans := fun l hl m hm r hr hlm hmr => by
-      obtain_dep ⟨a, ha, hal⟩ := inv hl
-      obtain_dep ⟨b, hb, hbm⟩ := inv hm
-      obtain_dep ⟨c, hc, hcr⟩ := inv hr
+      haveₛ⟨a, ha, hal⟩ := inv hl
+      haveₛ⟨b, hb, hbm⟩ := inv hm
+      haveₛ⟨c, hc, hcr⟩ := inv hr
       haveₛ rel := hOrder.trans via
         [(hFn.relation_iff_mem hZF 𝕀 hOrder hal hbm).mpr hlm, (hFn.relation_iff_mem hZF 𝕀 hOrder hbm hcr).mpr hmr]
       balance [hFn.relation_iff_mem]
     compare := fun l hl r hr => by
-      obtain_dep ⟨a, ha, hal⟩ := inv hl
-      obtain_dep ⟨b, hb, hbr⟩ := inv hr
+      haveₛ⟨a, ha, hal⟩ := inv hl
+      haveₛ⟨b, hb, hbr⟩ := inv hr
       rcases hOrder.compare ha hb with hSame | hlt | hgt
       · exact (mem_or_eq hal hbr (.inl hSame)).elim Or.inl (fun h => .inr (.inl h))
       · exact .inr (.inl ((hFn.relation_iff_mem hZF 𝕀 hOrder hal hbr).mp hlt))
       · exact .inr (.inr ((hFn.relation_iff_mem hZF 𝕀 hOrder hbr hal).mp hgt))
   }, fun subset hSub ⟨v, hv⟩ => ?_⟩⟩
   let η := env2 ℳ fn subset
-  obtain_dep ⟨pre, hPre⟩ := ZF.separation_exists_d hZF
+  haveₛ⟨pre, hPre⟩ := ZF.separation_exists_d hZF
     (Definitional.Project.UnarySchema.wellOrderRangePreimageMembership 𝒞) η carrier
   have hPreIff x : ℳ.mem x pre ↔ ℳ.mem x carrier ∧ ∃ o, ℳ.mem o subset ∧ ℳ.PairMember 𝕀 x o fn :=
     (hPre x).trans (and_congr_right fun _ =>
       Definitional.Project.Formula.satisfies_wellOrderRangePreimageMembership_iff 𝕀 η x)
-  obtain_dep ⟨vIn, _, hvIn⟩ := inv (hSub v hv)
-  obtain_dep ⟨la, hla, hMin⟩ := hOrder.least pre (fun x hx => ((hPreIff x).mp hx).1)
+  haveₛ⟨vIn, _, hvIn⟩ := inv (hSub v hv)
+  haveₛ⟨la, hla, hMin⟩ := hOrder.least pre (fun x hx => ((hPreIff x).mp hx).1)
     ⟨vIn, (hPreIff vIn).mpr ⟨(hFn.2.1 vIn).mpr ⟨v, hvIn⟩, v, hv, hvIn⟩⟩
-  obtain_dep ⟨_, lv, hlvS, hlv⟩ := (hPreIff la).mp hla
+  haveₛ⟨_, lv, hlvS, hlv⟩ := (hPreIff la).mp hla
   refine ⟨lv, hlvS, fun ov hov => ?_⟩
-  obtain_dep ⟨oa, _, hoa⟩ := inv (hSub ov hov)
+  haveₛ⟨oa, _, hoa⟩ := inv (hSub ov hov)
   have hCmp := hMin oa ((hPreIff oa).mpr ⟨(hFn.2.1 oa).mpr ⟨ov, hoa⟩, ov, hov, hoa⟩)
   balance [mem_or_eq]
 end Structure.IsWellOrderType
@@ -700,16 +700,16 @@ theoremₛ exists_wellOrderRealization_of_ordinalInjection
         ℳ.IsSetRelationOn 𝕀 relation carrier ∧
           ℳ.IsSetCodedWellOrder 𝕀 relation carrier ∧
             ℳ.IsWellOrderType 𝕀 relation carrier α := by
-  obtain_dep ⟨carrier, hCR⟩ := exists_range_of_setFunction hZF 𝕀 hInjection.1.1 hInjection.1.2.1
+  haveₛ⟨carrier, hCR⟩ := exists_range_of_setFunction hZF 𝕀 hInjection.1.1 hInjection.1.2.1
   have hCSub : ℳ.MemberSubset carrier source := fun o ho =>
     let ⟨_, hp⟩ := (hCR o).mp ho; hInjection.1.output_mem_of_pairMember hp
   have hBij : ℳ.IsSetBijectionFromTo 𝕀 function α carrier :=
     ⟨⟨⟨hInjection.1.1, hInjection.1.2.1, fun i hi =>
         let ⟨o, _, hp⟩ := hInjection.1.2.2 i hi; ⟨o, (hCR o).mpr ⟨i, hp⟩, hp⟩⟩, hInjection.2⟩,
      fun o ho => let ⟨i, hp⟩ := (hCR o).mp ho; ⟨i, by chaseₛ, hp⟩⟩
-  obtain_dep ⟨inv, hInv, _⟩ := exists_inverseBijectionWithPairs hZF 𝕀 hBij
+  haveₛ⟨inv, hInv, _⟩ := exists_inverseBijectionWithPairs hZF 𝕀 hBij
   let η := env1 ℳ inv
-  obtain_dep ⟨rel, hRelOn, hRelP⟩ :=
+  haveₛ⟨rel, hRelOn, hRelP⟩ :=
     exists_setRelationOn_of_denote hZF 𝕀 (Definitional.Project.BinarySchema.transportedOrdinalMembership 𝒞) η carrier
   have hRel a b : ℳ.PairMember 𝕀 a b rel ↔ ℳ.mem a carrier ∧ ℳ.mem b carrier ∧
       ∃ oa ob, ℳ.PairMember 𝕀 a oa inv ∧ ℳ.PairMember 𝕀 b ob inv ∧ ℳ.mem oa ob :=
@@ -720,12 +720,12 @@ theoremₛ exists_wellOrderRealization_of_ordinalInjection
   have hOrder : ℳ.IsSetCodedWellOrder 𝕀 rel carrier := by
     refine ⟨⟨hRelOn.1, ⟨⟨fun v _ hv => ?_, fun a ha b hb c hc hab hbc => ?_⟩, fun a ha b hb => ?_⟩⟩,
       fun subset hSub ⟨sel, hSel⟩ => ?_⟩
-    · obtain_dep ⟨_, _, oa, ob, ha, hb, hm⟩ := (hRel v v).mp hv
-      obtain_dep rfl := hInv.1.1.1.2 v oa ob ha hb
+    · haveₛ⟨_, _, oa, ob, ha, hb, hm⟩ := (hRel v v).mp hv
+      obtain rfl := hInv.1.1.1.2 v oa ob ha hb
       exact hα.wellOrder.linear.irrefl oa (by chaseₛ) hm
-    · obtain_dep ⟨_, _, oa, ob1, ha1, hb1, hm1⟩ := (hRel a b).mp hab
-      obtain_dep ⟨_, _, ob2, oc, hb2, hc1, hm2⟩ := (hRel b c).mp hbc
-      obtain_dep rfl := hInv.1.1.1.2 b ob1 ob2 hb1 hb2
+    · haveₛ⟨_, _, oa, ob1, ha1, hb1, hm1⟩ := (hRel a b).mp hab
+      haveₛ⟨_, _, ob2, oc, hb2, hc1, hm2⟩ := (hRel b c).mp hbc
+      obtain rfl := hInv.1.1.1.2 b ob1 ob2 hb1 hb2
       balance [hα.wellOrder.linear.trans]
     · chaseₛ [hInv] at a as ⟨oa, hoa, ha1⟩
       chaseₛ [hInv] at b as ⟨ob, hob, hb1⟩
@@ -733,14 +733,14 @@ theoremₛ exists_wellOrderRealization_of_ordinalInjection
       · exact .inl (same_of_eq ha1 hb1)
       · exact .inr (.inl ((hRel a b).mpr ⟨ha, hb, oa, ob, ha1, hb1, hlt⟩))
       · exact .inr (.inr ((hRel b a).mpr ⟨hb, ha, ob, oa, hb1, ha1, hgt⟩))
-    · obtain_dep ⟨rest, hRest⟩ := exists_restriction hZF 𝕀 inv subset
+    · haveₛ⟨rest, hRest⟩ := exists_restriction hZF 𝕀 inv subset
       have hRF := hRest.isSetFunctionFromTo hInv.1.1 hSub
-      obtain_dep ⟨img, hImgR⟩ := exists_range_of_setFunction hZF 𝕀 hRF.1 hRF.2.1
+      haveₛ⟨img, hImgR⟩ := exists_range_of_setFunction hZF 𝕀 hRF.1 hRF.2.1
       chaseₛ [hRF] at sel as ⟨so, _, hsp⟩
-      obtain_dep ⟨lo, hlo, hLeast⟩ := hα.least_eq_l hZF.1
+      haveₛ⟨lo, hlo, hLeast⟩ := hα.least_eq_l hZF.1
         (fun o ho => let ⟨_, hp⟩ := (hImgR o).mp ho; hRF.output_mem_of_pairMember hp)
         ⟨so, (hImgR so).mpr ⟨sel, hsp⟩⟩
-      obtain_dep ⟨l, hlR⟩ := (hImgR lo).mp hlo
+      haveₛ⟨l, hlR⟩ := (hImgR lo).mp hlo
       have hl : ℳ.PairMember 𝕀 l lo inv := ((hRest.2 l lo).mp hlR).2
       refine ⟨l, by chaseₛ, fun o ho => ?_⟩
       chaseₛ [hRF] at o as ⟨oo, _, hoR⟩
@@ -753,7 +753,7 @@ theoremₛ exists_wellOrderRealization_of_ordinalInjection
   have hCollapse : ℳ.IsWellOrderCollapseFunction 𝕀 inv rel carrier carrier := by
     refine ⟨hInv.1.1.1, hInv.1.1.2.1, Structure.IsRelationInitialSegment.refl 𝕀 rel carrier,
       fun c hc v hcv m => ⟨fun hm => ?_, fun ⟨p, _, hpc, hpv⟩ => ?_⟩⟩
-    · obtain_dep ⟨p, hp, hpv⟩ := hInv.2 m (hα.transitive v (by chaseₛ) m hm)
+    · haveₛ⟨p, hp, hpv⟩ := hInv.2 m (hα.transitive v (by chaseₛ) m hm)
       balance via []
     · chaseₛ
   balance via []

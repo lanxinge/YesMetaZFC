@@ -34,7 +34,7 @@ theoremₛ ja_src_table_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     ∃ D, M.mem D X ∧ Sbc_sheet_d k U D p := by
   let slots (j : Fin 5) : Term 7 := .bound ⟨j.val,by omega⟩
   let arg (i : Fin 3) := slots ([2,3,4].get i)
-  obtain_dep ⟨φ,cφ,dφ,read⟩ := sb_code_check_l k (.bound 6 : Term 7) (slots 0) (slots 1) arg
+  haveₛ⟨φ,cφ,dφ,read⟩ := sb_code_check_l k (.bound 6 : Term 7) (slots 0) (slots 1) arg
     rfl rfl rfl (fun _ => rfl) p
   let ψ : Delta0UnarySchema 1 := {
     code := Definitional.ClosedFormula.of_open (rt_bexists_m 5 (.bound 1) (.conj (rt_tuple0_m slots (.bound 5)) φ))
@@ -57,18 +57,18 @@ theoremₛ ja_src_table_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     dsimp only
     rw [aeq,eq 0,eq 1,show (fun j => (slots j).eval σ) = v from funext eq]
     rfl
-  obtain_dep ⟨D,dx,cut⟩ := ja_separation_l Z oa lx ux ψ η (fun _ => ux)
+  haveₛ⟨D,dx,cut⟩ := ja_separation_l Z oa lx ux ψ η (fun _ => ux)
   refine ⟨D,dx,?_⟩
   intro F r i j b fu ru iu ju bu
   let v : Fin 5 → M.Domain := fun h => [F,r,i,j,b].get h
   constructor
   · rintro ⟨z,zd,tag⟩
-    obtain_dep ⟨w,_,code,ok⟩ := (val z).mp ((cut z).mp zd).2
+    haveₛ⟨w,_,code,ok⟩ := (val z).mp ((cut z).mp zd).2
     obtain rfl := rt_tuple_inj_l tag code
     exact ok
   · intro ok
     have inside : ∀ i, M.mem (v i) U := by rowₛ
-    obtain_dep ⟨z,tag⟩ := rt_tuple_exists_l k v
+    haveₛ⟨z,tag⟩ := rt_tuple_exists_l k v
     exact ⟨z,(cut z).mpr ⟨rd_tuple_mem_l k cl tag inside,(val z).mpr ⟨v,inside,tag,ok⟩⟩,tag⟩
 
 end YesMetaZFC.SetTheory.InnerModel

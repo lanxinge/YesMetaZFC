@@ -38,7 +38,7 @@ theoremₛ Dj_lower_regular_d.inject_l {b d c} (reg)
     (db : D.mem d b) (bc : D.mem b c) (next : D.IsHartogsNumber J c d) :
     ∃ f, Dj_core_d k ω f ∧ ¬ Dj_lower_d k f ∧ M.IsSetInjectionFromTo (kp_pair_l k) f b.val d.val := by
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨f, inj⟩ := (next.2 b (next.1.mem bc)).mp bc
+  haveₛ⟨f, inj⟩ := (next.2 b (next.1.mem bc)).mp bc
   haveₛ raw := KP.kp_injection_image_l via [k, im.inj, im.full, inj]
   exact ⟨f.val, f.property, fun lf => reg.2 d.val db f.val lf (.inl raw), raw⟩
 
@@ -83,12 +83,12 @@ theoremₛ Dj_lift_d.missing_l {Q R} {d c}
     · exact h.height.transitive d.val lt
     · exact (ed gt).elim
   have wk := h.limit.1.transitive μ h.lower ω wm
-  obtain_dep ⟨s, first⟩ := h.first_l C hw span wk cv next de sq miss
-  obtain_dep ⟨low, D₀, X, V, tag, m, kd, lt, gen⟩ := h.first_bounds_l C hw wk
+  haveₛ⟨s, first⟩ := h.first_l C hw span wk cv next de sq miss
+  haveₛ⟨low, D₀, X, V, tag, m, kd, lt, gen⟩ := h.first_bounds_l C hw wk
     ((fail.limit_l Z hw inf).1.transitive δ (fail.successor_below_l C hw inf hd) κ h.upper)
     cv next fix basis sp (fun _ p => p) first
   have g := h.toLr_map_d
-  obtain_dep ⟨β, db⟩ := g.value_l (g.trans η (g.src_l h.image) D₀ (de D₀ lt))
+  haveₛ⟨β, db⟩ := g.value_l (g.trans η (g.src_l h.image) D₀ (de D₀ lt))
   have bt := (g.mem_l Z hw db h.image).mp (de D₀ lt)
   have big := (g.mem_l Z hw h.move db).mp kd
   have reg := first.lower_regular_l Z hw g mem (fail.limit_l Z hw inf) basis bt sp db tag m

@@ -33,7 +33,7 @@ theoremₛ ct_order_l (hZF) {ω V Q R}
     (read : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b) :
     Cond_order_d M Q R Q := {
   refl := fun a ha => by
-    obtain_dep ⟨_,X,_,union,_⟩ := ((carrier a).mp ha).1
+    haveₛ⟨_,X,_,union,_⟩ := ((carrier a).mp ha).1
     exact (read a a).mpr ⟨ha,ha,ft_le_refl_l union⟩
   trans := fun a b c ha _ hc ab bc => (read a c).mpr
     ⟨ha,hc,ft_le_trans_l hZF.1 ((read a b).mp ab).2.2 ((read b c).mp bc).2.2⟩
@@ -63,7 +63,7 @@ theoremₛ ct_countable_power_l (hZFC : M.Models ZFC) {ω δ V X}
     (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V) (hx : M.mem X V) :
     ∃ a, Ct_cond_d I ω V a ∧ ∀ z, M.mem z a ↔ M.MemberSubset z X ∧ M.CardinalLessOrEqual I z ω := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨S,a,read,stationary⟩ := cs_all_exists_l I hZFC hω X
+  haveₛ⟨S,a,read,stationary⟩ := cs_all_exists_l I hZFC hω X
   obtainₛ Q, power := ⟪𝒫(X)⟫
   have ha := v_subset_mem_l I rank (fillₛ v_power_mem_l via [])
     (fun z hz => (power z).mpr ((read z).mp hz).1)
@@ -79,9 +79,9 @@ theoremₛ ct_rank_exists_l (hZFC) {ω δ V}
   have hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨Q,carrier⟩ := ct_carrier_exists_l I hZF ω V
-  obtain_dep ⟨R,read,order,_⟩ := ct_order_exists_l hZF carrier
+  haveₛ⟨R,read,order,_⟩ := ct_order_exists_l hZF carrier
   obtainₛ α from limit.2.1
-  obtain_dep ⟨a,cond,_⟩ := ct_countable_power_l I hZFC hω limit rank (ZF.v_ordinal_mem_l I hZF rank hα)
+  haveₛ⟨a,cond,_⟩ := ct_countable_power_l I hZFC hω limit rank (ZF.v_ordinal_mem_l I hZF rank hα)
   exact_pack ⟨Q,R,carrier,read,order,a,(carrier a).mpr cond⟩
 
 /-- 空支撑上的唯一点给出可数塔的最大条件。 -/
@@ -93,10 +93,10 @@ theoremₛ ct_top_l (hZFC) {ω δ V Q R}
   let Z := ZFC.models_zf_l hZFC
   let k := ZF.modelsKP Z
   let J := kp_pair_l k
-  obtain_dep ⟨o,hO,_⟩ := hw.1.1
+  haveₛ⟨o,hO,_⟩ := hw.1.1
   obtainₛ α from limit.2.1
   have osv : M.mem o V := v_subset_mem_l J rank (ZF.v_ordinal_mem_l J Z rank hα) (fun x hx => (hO x hx).elim)
-  obtain_dep ⟨b,cond,law⟩ := ct_countable_power_l J hZFC hw limit rank osv
+  haveₛ⟨b,cond,law⟩ := ct_countable_power_l J hZFC hw limit rank osv
   have hb := (carrier b).mpr cond
   have bo : M.IsUnionOf o b := by
     intro x
@@ -104,7 +104,7 @@ theoremₛ ct_top_l (hZFC) {ω δ V Q R}
   have ob : M.mem o b := (law o).mpr ⟨fun _ h => h,
     ZF.exists_inclusionInjection Z J (fun x hx => (hO x hx).elim)⟩
   exact ⟨b,hb,fun q hq => by
-    obtain_dep ⟨⟨_,Y,_,union,_⟩,_⟩ := (carrier q).mp hq
+    haveₛ⟨⟨_,Y,_,union,_⟩,_⟩ := (carrier q).mp hq
     exact (order q b).mpr ⟨hq,hb,Y,o,union,bo,fun x hx => (hO x hx).elim,
       fun z _ => ⟨o,ob,fun x => ⟨fun hx => (hO x hx).elim,And.right⟩⟩⟩⟩
 

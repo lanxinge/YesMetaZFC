@@ -36,28 +36,28 @@ theoremₛ reg_l : D.IsRegularCardinal J r := by
   have st := p.stage_l
   apply Dj_lift_d.core_regular_l Z hw st.limit_l
   intro α f ar cf fn un
-  obtain_dep ⟨R, rank⟩ := ZF.v_exists_l I Z st.ordinal
+  haveₛ⟨R, rank⟩ := ZF.v_exists_l I Z st.ordinal
   have small : M.MemberSubset f R := by
     intro z zf
-    obtain_dep ⟨x, y, tag⟩ := fn.1.1 z zf
+    haveₛ⟨x, y, tag⟩ := fn.1.1 z zf
     have xy : Rd_entry_d x y f := ⟨z, tag, zf⟩
     have xr := st.ordinal.transitive α ar x (by chaseₛ)
     exact ZF.v_kpair_mem_l Z st.limit_l rank (ZF.v_ordinal_mem_l I Z rank xr)
       (ZF.v_ordinal_mem_l I Z rank (by chaseₛ)) tag
   haveₛ ft := out.read_l via []
-  obtain_dep ⟨z, zr, bd⟩ := st.bounded_l Z ar ft (fn0_of_function_l k fn)
-  obtain_dep ⟨x, _, y, _, xy, zy⟩ := un z zr
+  haveₛ⟨z, zr, bd⟩ := st.bounded_l Z ar ft (fn0_of_function_l k fn)
+  haveₛ⟨x, _, y, _, xy, zy⟩ := un z zr
   exact KP.mem_irrefl_d k z ((st.ordinal.mem zr).transitive y (bd _ _ xy) z zy)
 
 theoremₛ stage_cut_l {t} (next : D.IsHartogsNumber J t r) :
     M.mem ω r.val ∧ Dj_cutoff_d k ω r.val P P t.val T := by
   have cr := (fillₛ out.reg_l via []).isCardinal
-  obtain_dep ⟨f, leg⟩ := p.leg_l Z
+  haveₛ⟨f, leg⟩ := p.leg_l Z
   obtain ⟨base, pt, _, fix⟩ := leg.base_l Z (fun x xv => (cut.trace.1 x xv).1)
-  obtain_dep ⟨_, _, _, _, src, dst, emb⟩ := base.graph
+  haveₛ⟨_, _, _, _, src, dst, emb⟩ := base.graph
   have wr := (emb.mem_l k src dst (fix ω wk) base.move).mp wk
   have it := p.iterable_l Z cut.iterable
-  obtain_dep ⟨a', oa, lt⟩ := p.stage_l.level
+  haveₛ⟨a', oa, lt⟩ := p.stage_l.level
   have lim := p.limit_level_l Z hw (fun x xv => (cut.trace.1 x xv).1) cut.limit (cut.level_l C) oa lt
   have en := (p.enumerable_l Z hw (cut.enumerable_l C hw wk card)).1
   have dest : Dj_cutoff_d k ω r.val P P a' T := by
@@ -69,7 +69,7 @@ theoremₛ stage_cut_l {t} (next : D.IsHartogsNumber J t r) :
       intro no
       have pa : M.MemberSubset P A := fun x xp => Classical.byContradiction fun nx => no ⟨x, xp, nx⟩
       obtainₛ H, pow := ⟪𝒫(r)⟫ via W
-      obtain_dep ⟨B, rank⟩ := ZF.v_exists_l I Z p.stage_l.ordinal
+      haveₛ⟨B, rank⟩ := ZF.v_exists_l I Z p.stage_l.ordinal
       have all x (xh : M.mem x H.val) : M.MemberSubset x r.val ∧ M.mem x T := by
         have cx := H.property.transitive_l Z xh
         have sub : M.MemberSubset x r.val := fun y yx => (pow ⟨x, cx⟩).mp xh ⟨y, cx.transitive_l Z yx⟩ yx
@@ -102,7 +102,7 @@ theoremₛ small_cof_l {μ} {u}
     have cx := L.property.transitive_l Z xl
     exact (dest.power_l C hw wr cr (x := x) (fun y yx =>
       (pow ⟨x, cx⟩).mp xl ⟨y, cx.transitive_l Z yx⟩ yx)).mpr cx
-  obtain_dep ⟨en, f, fn, cof⟩ := p.enumerable_l Z hw (cut.enumerable_l C hw wk card)
+  haveₛ⟨en, f, fn, cof⟩ := p.enumerable_l Z hw (cut.enumerable_l C hw wk card)
   have sm := dj_core_cover_small_l C hw (P := L) cr wr next om high size fn cof
     (fun _ => dest.iterable.small_member_l C hw wr en) sub
   have bad := ZF.cardinalLess_powerSet W J pow
@@ -115,11 +115,11 @@ theoremₛ cardinal_l .. (om size)
     D.IsRegularCardinal J r ∧ D.IsStrongLimitCardinal J r ∧
     (∀ u : D.Domain, D.IsHartogsNumber J u r → ¬ Fc_high_d I μ u.val) ∧
     ∃ B A, Dj_iterate_d k d.val Y V r.val r.val B A := by
-  obtain_dep ⟨α, L, Q', G, R, H, step, rec, row⟩ := cut.iterable.cardinal_fixed_l C hw wr cr mr size
-  obtain_dep ⟨B, A, c, S, loc⟩ := ((dj_history0_iff_l k).mp rec).at_index_l row
+  haveₛ⟨α, L, Q', G, R, H, step, rec, row⟩ := cut.iterable.cardinal_fixed_l C hw wr cr mr size
+  haveₛ⟨B, A, c, S, loc⟩ := ((dj_history0_iff_l k).mp rec).at_index_l row
   have it : Dj_iterate_d k d.val Y V r.val r.val B A := ⟨α, L, Q', G, R, H, c, S, step, rec, loc⟩
-  obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
-  obtain_dep ⟨E, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
+  haveₛ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
+  haveₛ⟨E, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   balance [out.small_cof_l] via [(fillₛ out.stage_l via [])]
 
 end Dj_outer_d

@@ -17,7 +17,7 @@ theoremₛ ZFC.regular_below_l (C : M.Models ZFC) (hw : M.IsOmega ω)
     (cm : M.IsCardinal I μ) (wm : M.mem ω μ) (sing : ¬ M.IsRegularCardinal I μ)
     (am : M.mem a μ) : ∃ r, M.mem r μ ∧ M.mem ω r ∧ M.IsRegularCardinal I r ∧ M.mem a r := by
   let Z := ZFC.models_zf_l C
-  obtain_dep ⟨v,vm,inf,av,_⟩ := ZF.common_cardinal_l I Z cm.1 wm am wm
+  haveₛ⟨v,vm,inf,av,_⟩ := ZF.common_cardinal_l I Z cm.1 wm am wm
   obtainₛ r from ZF.exists_hartogsNumber Z I v
   haveₛ reg := ZFC.hartogs_regular_l via []
   refine ⟨r,?_,(hr.2 ω (hw.isOrdinal (ZF.modelsKP Z))).mpr inf.2,reg,(hr.2 a (cm.1.mem am)).mpr av⟩
@@ -29,12 +29,12 @@ theoremₛ ZFC.regular_below_l (C : M.Models ZFC) (hw : M.IsOmega ω)
 theoremₛ ZF.short_cofinal_l (Z : M.Models ZF) (cm) (lim : M.IsLimitOrdinal μ)
     (sing) :
     ∃ a D, M.mem a μ ∧ M.IsCofinalSubset D μ ∧ M.CardinalLessOrEqual I D a := by
-  obtain_dep ⟨a,cf⟩ := ZF.cofinality_exists_l I Z lim
-  obtain_dep ⟨g,cg⟩ := cf.hasCofinalSequence
+  haveₛ⟨a,cf⟩ := ZF.cofinality_exists_l I Z lim
+  haveₛ⟨g,cg⟩ := cf.hasCofinalSequence
   have size : M.CardinalLessOrEqual I a μ := ⟨g,cg.isSetInjectionFromTo Z I⟩
   have am := (cf.isCardinal.eq_or_mem_of_cardinalLessOrEqual Z I cm size).resolve_left
     (fun e => sing (show M.IsCofinality I μ μ from e ▸ cf))
-  obtain_dep ⟨D,ran,_⟩ := cg.isLimit.2.2
+  haveₛ⟨D,ran,_⟩ := cg.isLimit.2.2
   exact ⟨a,D,am,cg.range_isCofinalSubset Z.1 ran,
     ZF.range_size_l I Z cf.isCardinal.1 (ZF.exists_inclusionInjection Z I (fun _ h => h))
       cg.isSetFunctionFromTo ran⟩
@@ -54,13 +54,13 @@ theoremₛ dj_piece_l (inj : M.IsSetInjectionFromTo J f X μ) (a : M.Domain) :
   refine ⟨B,sub,⟨p,⟨fn.1,fn.2.1,?_⟩,fun x y i xi yi =>
     inj.2 x y i ((part.2 x i).mp xi).2 ((part.2 y i).mp yi).2⟩,?_⟩
   · intro x xb
-    obtain_dep ⟨_,i,ia,xi⟩ := (cut x).mp xb
+    haveₛ⟨_,i,ia,xi⟩ := (cut x).mp xb
     chaseₛ
   · chaseₛ
 
 theoremₛ Dj_small_d.enlarge_l {k} (h : Dj_small_d k ω ν X)
     (le : M.MemberSubset ν μ) : Dj_small_d k ω μ X := by
-  obtain_dep ⟨cx,g,cg,inj⟩ := h
+  haveₛ⟨cx,g,cg,inj⟩ := h
   exact ⟨cx,g,cg,inj.1.mono_target_l J le,inj.2⟩
 
 end InnerModel

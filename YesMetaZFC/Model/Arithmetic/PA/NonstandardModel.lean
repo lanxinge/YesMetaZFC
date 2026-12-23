@@ -32,7 +32,7 @@ private theoremₛ finite_outside_m {M : Structure.{0,0,0,u} σ} (inj : Function
 theoremₛ countable_nonstandard_m .. (inj) :
     ∃ B : Structure.{0,0,0,0} σ, (∃ E : Nat → num_l B, Function.Surjective E) ∧
       (∀ φ : Sentence σ, φ.TrueIn B ↔ φ.TrueIn M) ∧ ∃ b : num_l B, ¬ Numeral.Std_d b := by
-  obtain_dep ⟨B, enum, truth, b, hb⟩ := fillₛ Types.realize_m .. (finite_outside_m inj)
+  haveₛ⟨B, enum, truth, b, hb⟩ := Types.realize_m .. (finite_outside_m inj)
   exact ⟨B, enum, truth, b, fun ⟨n, en⟩ => (outside_sat_m B n b).mp (hb _ ⟨n, rfl⟩) en⟩
 
 /-- 数码嵌入只使用 Robinson 算术。 -/
@@ -51,7 +51,7 @@ theoremₛ true_arithmetic_model_m :
     ∃ (B : Structure.{0,0,0,0} σ) (hB : Theory.Models B Logic.Arithmetic.PA.theory_m),
       (∃ E : Nat → num_l B, Function.Surjective E) ∧ (numeral_embed_l (q_models_m hB)).Elementary_m ∧
       ∃ b : num_l B, ∀ n, lt_l (Numeral.value_l n) b := by
-  obtain_dep ⟨B, enum, truth, b, nb⟩ := countable_nonstandard_m (M := standard_m)
+  haveₛ⟨B, enum, truth, b, nb⟩ := countable_nonstandard_m (M := standard_m)
     (fun _ _ e => Numeral.injective_m Arithmetic.q_models_m e)
   have hB : Theory.Models B Logic.Arithmetic.PA.theory_m := fun φ h => (truth φ).mpr (pa_models_m φ h)
   refine_pack ⟨B, hB, enum, ?_, b, Numeral.lt_nonstd_m hB nb⟩

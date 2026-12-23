@@ -68,11 +68,10 @@ theoremₛ ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCard
     V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   obtainₛ w from ft_image_total_l Z order generic ω
-  obtain_dep ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ :=
-    (fillₛ ft_inacc_data_l via [])
+  haveₛ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ := ft_inacc_data_l via []
   haveₛ hWB := ZF.v_ordinal_mem_l via [NZ]
   let nb : Nonempty {x // (N).mem x B} := ⟨⟨w, hWB⟩⟩
-  obtain_dep ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
+  haveₛ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
   exact ⟨targetRank, v_transitive_l NI targetRank, nb, (fillₛ theory.membership_l via [NZ, nb])⟩
 
 theoremₛ ft_rank_model_l (measurable : Measurable_d I m)
@@ -81,7 +80,7 @@ theoremₛ ft_rank_model_l (measurable : Measurable_d I m)
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   have regular := measurable.regular_l I Z
   have strong := measurable.strong_limit_l I hZFC
-  obtain_dep ⟨_,w,_,hw,above,_,_,_⟩ := measurable
+  haveₛ⟨_,w,_,hw,above,_,_,_⟩ := measurable
   have eq : w = ω := hw.eq_l Z.1 hω
   exact ft_inacc_rank_model_l hZFC hω rank carrier order generic (eq ▸ above) regular strong hk hB
 

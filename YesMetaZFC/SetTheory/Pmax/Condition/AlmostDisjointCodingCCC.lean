@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointCodingDense
 import YesMetaZFC.SetTheory.Ord.Code.Admissible
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限实数干的内部可数性与编码偏序的 CCC -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -15,11 +16,11 @@ private theoremₛ co_list_least_l {A : Type u} {P : A → Prop} {r : A → A �
   classical
   induction L with
   | nil =>
-    obtain_dep ⟨a,ha,_⟩ := ne
+    haveₛ⟨a,ha,_⟩ := ne
     exact (List.not_mem_nil ha).elim
   | cons a L ih =>
     by_cases h : ∃ b ∈ L, P b
-    · obtain_dep ⟨b,bL,bP,bl⟩ := ih h
+    · haveₛ⟨b,bL,bP,bl⟩ := ih h
       have choose_b (ba : P a → b = a ∨ r b a) :
           ∃ z ∈ a :: L, P z ∧ ∀ w ∈ a :: L, P w → z = w ∨ r z w := by
         refine ⟨b,List.mem_cons_of_mem _ bL,bP,fun w hw wP => ?_⟩
@@ -35,7 +36,7 @@ private theoremₛ co_list_least_l {A : Type u} {P : A → Prop} {r : A → A �
           · exact .inr ((bl w hw wP).elim (fun e => e ▸ ab) (trans a b w aP bP wP ab))
         · exact choose_b (fun _ => .inr ba)
       · exact choose_b (fun ha => (aP ha).elim)
-    · obtain_dep ⟨b,hb,bP⟩ := ne
+    · haveₛ⟨b,hb,bP⟩ := ne
       have eq := (List.mem_cons.mp hb).resolve_right (fun bL => h ⟨b,bL,bP⟩)
       subst b
       exact ⟨a,List.mem_cons_self ..,bP,fun w hw wP =>
@@ -51,7 +52,7 @@ include K in
 theoremₛ co_stem_lt_bound_l {ω n s t} (hw : M.IsOmega ω) (nw : M.mem n ω)
     (sw : M.MemberSubset s ω) (tn : M.MemberSubset t n) (lt : Co_stem_lt0_d ω s t) : M.MemberSubset s n := by
   have ow := hw.isOrdinal K
-  obtain_dep ⟨a,aT,_,agree⟩ := lt
+  haveₛ⟨a,aT,_,agree⟩ := lt
   have an := tn a aT
   intro b bs
   have bw := sw b bs
@@ -72,18 +73,18 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
     code := closedₛ set! (t s ω) ⟪⌜co_stem_lt0_m⌝ₚ(ω, s, t)⟫
     delta0 := deltaₛ co_stem_lt0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  obtain_dep ⟨R,rel⟩ := rw_rel_exists_l K φ ρ S
+  haveₛ⟨R,rel⟩ := rw_rel_exists_l K φ ρ S
   have read s t (sS : M.mem s S) (tS : M.mem t S) : Rd_entry_d s t R ↔ Co_stem_lt0_d ω s t :=
     (rel.entry_l K).trans ((and_iff_right sS).trans ((and_iff_right tS).trans
       (co_stem_lt0_sat_l ((ρ.push s).push t) (.bound 2) (.bound 1) .newest)))
   have ow := hw.isOrdinal K
   have sub {s} (sS : M.mem s S) : M.MemberSubset s ω := by
-    obtain_dep ⟨n,nw,h⟩ := (space s).mp sS
+    haveₛ⟨n,nw,h⟩ := (space s).mp sS
     exact fun a ha => ow.transitive n nw a (h a ha)
   have trans s t u (sS : M.mem s S) (tS : M.mem t S) (uS : M.mem u S)
       (h : Co_stem_lt0_d ω s t) (g : Co_stem_lt0_d ω t u) : Co_stem_lt0_d ω s u := by
-    obtain_dep ⟨a,aT,an,h⟩ := h
-    obtain_dep ⟨b,bU,bn,g⟩ := g
+    haveₛ⟨a,aT,an,h⟩ := h
+    haveₛ⟨b,bU,bn,g⟩ := g
     have aw := sub tS a aT
     have bw := sub uS b bU
     rcases ow.wellOrder.linear.compare a aw b bw with eq | ab | ba
@@ -97,8 +98,8 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
     classical
     by_cases e : s = t
     · exact .inl e
-    obtain_dep ⟨n,nw,bs⟩ := (space s).mp sS
-    obtain_dep ⟨m,mw,bt⟩ := (space t).mp tS
+    haveₛ⟨n,nw,bs⟩ := (space s).mp sS
+    haveₛ⟨m,mw,bt⟩ := (space t).mp tS
     obtainₛ L from kp_natural_list_l K wf hw n nw
     obtainₛ Q from kp_natural_list_l K wf hw m mw
     have pList a (h : ¬ (M.mem a s ↔ M.mem a t)) : a ∈ L ++ Q := by
@@ -121,7 +122,7 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
         · balance [ow.transitive, Iff.mpr, hL]
         · balance [ow.transitive, Iff.mpr, hQ]
       exact no ⟨a,pList a h,aw,h⟩
-    obtain_dep ⟨a,aL,ha,largest⟩ := co_list_least_l (P := P) (r := fun u v => M.mem v u)
+    haveₛ⟨a,aL,ha,largest⟩ := co_list_least_l (P := P) (r := fun u v => M.mem v u)
       (fun u v hu hv => by
         rcases ow.wellOrder.linear.compare u hu.1 v hv.1 with eq | uv | vu
         · exact .inl (K.1.eq_of_same_members u v eq)
@@ -142,7 +143,7 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
   · intro p pR
     balance via [rel]
   · intro s sS ss
-    obtain_dep ⟨a,h,n,_⟩ := (read s s sS sS).mp ss
+    haveₛ⟨a,h,n,_⟩ := (read s s sS sS).mp ss
     exact n h
   · balance via []
   · intro s sS t tS
@@ -152,10 +153,10 @@ theoremₛ co_stem_well_l (wf : WellFounded M.mem) {ω S} (hw)
     · exact .inr (.inl ((read s t sS tS).mpr st))
     · exact .inr (.inr ((read t s tS sS).mpr ts))
   · intro A AS ⟨s,sA⟩
-    obtain_dep ⟨n,nw,sn⟩ := (space s).mp (AS s sA)
+    haveₛ⟨n,nw,sn⟩ := (space s).mp (AS s sA)
     obtainₛ L from kp_natural_list_l K wf hw n nw
     obtainₛ Q from kp_subset_list_l K L
-    obtain_dep ⟨t,tQ,tA,min⟩ := co_list_least_l (P := fun v => M.mem v A) (r := Co_stem_lt0_d ω)
+    haveₛ⟨t,tQ,tA,min⟩ := co_list_least_l (P := fun v => M.mem v A) (r := Co_stem_lt0_d ω)
       (fun a b aA bA => cmp a b (AS a aA) (AS b bA))
       (fun a b c aA bA cA => trans a b c (AS a aA) (AS b bA) (AS c cA))
       Q ⟨s,(hQ s).mpr (fun a as' => (hL a).mp (sn a as')),sA⟩
@@ -184,11 +185,11 @@ theoremₛ co_stem_count_l (sep : Sep_schema_d M) (wf) {ω κ V}
     refine (hS s).trans ⟨fun h => h.2,?_⟩
     rintro ⟨n,nw,sn⟩
     exact ⟨(pow s).mpr (fun a ha => wκ a (ow.transitive n nw a (sn a ha))),⟨n,nw,sn⟩⟩
-  obtain_dep ⟨R,wo,read⟩ := co_stem_well_l K wf hw space
-  obtain_dep ⟨δ,C,oδ,bj,cmp⟩ := wc_wellorder_l K sep wo
+  haveₛ⟨R,wo,read⟩ := co_stem_well_l K wf hw space
+  haveₛ⟨δ,C,oδ,bj,cmp⟩ := wc_wellorder_l K sep wo
   have output {s c} (sc : Rd_entry_d s c C) : M.mem c ω := by
     chaseₛ as sS : M.mem s S
-    obtain_dep ⟨n,nw,sn⟩ := (space s).mp sS
+    haveₛ⟨n,nw,sn⟩ := (space s).mp sS
     obtainₛ L from kp_natural_list_l K wf hw n nw
     obtainₛ Q from kp_subset_list_l K L
     have qS q (hq : q ∈ Q) : M.mem q S :=
@@ -198,12 +199,12 @@ theoremₛ co_stem_count_l (sep : Sep_schema_d M) (wf) {ω κ V}
       (fun q _ a b qa qb => bj.1.1.1.2 q a b qa qb)
     have all v (vc : M.mem v c) : v ∈ A := by
       have vδ := oδ.transitive c (by chaseₛ) v vc
-      obtain_dep ⟨t,tS,tv⟩ := bj.2 v vδ
+      haveₛ⟨t,tS,tv⟩ := bj.2 v vδ
       have ts := (read t s tS sS).mp ((cmp t s v c tv sc).mpr vc)
-      obtain_dep ⟨m,mw,tm⟩ := (space t).mp tS
+      haveₛ⟨m,mw,tm⟩ := (space t).mp tS
       have tn := co_stem_lt_bound_l K hw nw (fun a aT => ow.transitive m mw a (tm a aT)) sn ts
       exact (hA v).mpr ⟨t,(hQ t).mpr (fun a aT => (hL a).mp (tn a aT)),tv⟩
-    obtain_dep ⟨b,bw,bound⟩ := kp_list_omega_bound_l K hw A
+    haveₛ⟨b,bw,bound⟩ := kp_list_omega_bound_l K hw A
     have notB : ¬ M.mem b c := fun bc => KP.mem_irrefl_d K b (bound b (all b bc) bw)
     rcases (oδ.mem (by chaseₛ)).trichotomy K.1 ow (KP.difference_exists_d K)
         (KP.intersection_exists_d K c ω) with eq | cw | wc
@@ -223,7 +224,7 @@ theoremₛ co_stem_color0_delta_l {d} (S V C p n : Term d) : (co_stem_color0_m S
 theoremₛ co_code_ccc_l {ω κ B V Y Z P R}
     (O : Co_code_poset_d K ω κ B Y Z P R) (sep wf hw wκ pow) :
     Ccc_d M (kp_pair_l K) ω P R P := by
-  obtain_dep ⟨S,C,space,code⟩ := co_stem_count_l K sep wf hw wκ pow
+  haveₛ⟨S,C,space,code⟩ := co_stem_count_l K sep wf hw wκ pow
   intro A ant
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ set! (n p S V C) ⟪⌜co_stem_color0_m⌝ₚ(S, V, C, p, n)⟫
@@ -233,24 +234,24 @@ theoremₛ co_code_ccc_l {ω κ B V Y Z P R}
   have sat p n : ψ.schema.denote ρ p n ↔ Co_stem_color0_d S V C p n :=
     (S1_binary.of_delta0_sat_l φ ρ p n).trans (readₛ co_stem_color0_sat_l (hE := K.1) ..)
   have total p (pA : M.mem p A) : ∃ n, ψ.schema.denote ρ p n := by
-    obtain_dep ⟨s,F,tag,c⟩ := (O.point p).mp (ant.1 p pA).1
+    haveₛ⟨s,F,tag,c⟩ := (O.point p).mp (ant.1 p pA).1
     obtainₛ L from kp_finite_list_l K wf hw c.2.1
-    obtain_dep ⟨n,nw,h⟩ := kp_list_omega_bound_l K hw L
+    haveₛ⟨n,nw,h⟩ := kp_list_omega_bound_l K hw L
     have sS := (space s).mpr ⟨n,nw,fun a as' => h a ((hL a).mp as') (c.1 a as')⟩
     chaseₛ [code] at s as ⟨j,_,sj⟩
     exact ⟨j,(sat p j).mpr ⟨s,sS,F,(pow F).mpr (fun i hi => (c.2.2.1 i hi).1),tag,sj⟩⟩
-  obtain_dep ⟨H,fn,edge⟩ := s1_function_l K ψ ρ A ω total (by
+  haveₛ⟨H,fn,edge⟩ := s1_function_l K ψ ρ A ω total (by
     intro p _ n m pn pm
-    obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp pn
-    obtain_dep ⟨t,_,G,_,tag',tm⟩ := (sat p m).mp pm
+    haveₛ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp pn
+    haveₛ⟨t,_,G,_,tag',tm⟩ := (sat p m).mp pm
     chaseₛ) (by
     intro p _ n h
-    obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp h
+    haveₛ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp h
     chaseₛ)
   refine ⟨H,fn0_function_l K fn,?_⟩
   intro p q n pn qn
-  obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp ((edge p n).mp pn).2
-  obtain_dep ⟨t,_,G,_,tag',tn⟩ := (sat q n).mp ((edge q n).mp qn).2
+  haveₛ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp ((edge p n).mp pn).2
+  haveₛ⟨t,_,G,_,tag',tn⟩ := (sat q n).mp ((edge q n).mp qn).2
   have e := code.2 s t n sn tn
   subst t
   have pA := (fn.bound_l pn).1

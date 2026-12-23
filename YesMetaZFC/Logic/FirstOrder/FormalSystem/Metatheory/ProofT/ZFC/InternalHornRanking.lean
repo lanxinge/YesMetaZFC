@@ -2,6 +2,7 @@ import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectHornRanking
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.InternalHornReflection
 import YesMetaZFC.Model.ZFC.Pure.PureSourceStrongInduction
 import YesMetaZFC.Model.ZFC.Pure.PureSourceSyntaxRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 Horn 图的分层内部强归纳
 
@@ -86,7 +87,7 @@ theoremₛ ranked_frame_values (h𝒩 plan) {n} (values : Fin n → 𝒩.Carrier
       (∀ i, mem 𝒩 (fields i) (w 𝒩)) ∧
       exprValue 𝒩 values expr = node 𝒩 (frame expr).1 (List.ofFn fields) ∧
       exprValue 𝒩 values (rankExpr plan expr) = fields (plan.slot (frame expr).1) := by
-  obtain_dep ⟨terms, he⟩ := list_values_of_length (frame expr).2 hw.2.1
+  haveₛ⟨terms, he⟩ := list_values_of_length (frame expr).2 hw.2.1
   refine ⟨fun i => exprValue 𝒩 values (terms i), fun i => PureSourceHorn.expr_natural h𝒩 hv _, ?_, ?_⟩
   · calc
       exprValue 𝒩 values expr = exprValue 𝒩 values (.node (.literal (frame expr).1) (frame expr).2) := congrArg _ hw.2.2
@@ -132,13 +133,13 @@ theoremₛ horn_ranked_positive (h𝒩 rules plan)
           intro tag ht hPhase fields hf hInput hGraph
           have hFields : ∀ v ∈ List.ofFn fields, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hf i
-          obtain_dep ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hPremises⟩ :=
-            (fillₛ rule_cases_bounds via [node_natural h𝒩 tag hFields])
+          haveₛ⟨rule, hRule, values, hv, hHead, hBounds, hGuards, hPremises⟩ :=
+            rule_cases_bounds via [node_natural h𝒩 tag hFields]
           have hShape := hShapes rule hRule
-          obtain_dep ⟨head, hh, hValue, hRank⟩ := fillₛ ranked_frame_values via [hShape.1]
+          haveₛ⟨head, hh, hValue, hRank⟩ := ranked_frame_values via [hShape.1]
           have hHeadFields : ∀ v ∈ List.ofFn head, mem 𝒩 v (w 𝒩) := by
             intro v hv; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact hh i
-          obtain_dep ⟨hTag, hList⟩ := fillₛ PureSourceCodingInversion.node_injective via [hHead.trans hValue]
+          haveₛ⟨hTag, hList⟩ := PureSourceCodingInversion.node_injective via [hHead.trans hValue]
           subst tag
           have hRankInput : exprValue 𝒩 values (rankExpr plan rule.head) = input := by
             rw [hRank]
@@ -150,7 +151,7 @@ theoremₛ horn_ranked_positive (h𝒩 rules plan)
           rw [hHead]
           refine_balance [horn_rule_bounded_values]
           intro premise hp
-          obtain_dep ⟨child, hc, hChild, hChildRank⟩ := fillₛ ranked_frame_values via [hShape.2 premise hp]
+          haveₛ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values via [hShape.2 premise hp]
           rw [hChild]
           have hGraphChild := hChild ▸ hPremises premise hp
           rcases hDecrease rule hRule values hv hBounds hGuards hPremises premise hp with hPhaseLess | ⟨hPhaseEq, hLess⟩
@@ -161,8 +162,8 @@ theoremₛ horn_ranked_positive (h𝒩 rules plan)
               (frame premise).1 (hShape.2 premise hp).1 (hPhaseEq.trans hPhase) child hc rfl hGraphChild
       intro input hi
       balance [Iff.mp, rankedAt_satisfies, hAll]
-  obtain_dep ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
-  obtain_dep ⟨fields, hf, hValue, _⟩ := fillₛ ranked_frame_values via [(hShapes rule hRule).1]
+  haveₛ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
+  haveₛ⟨fields, hf, hValue, _⟩ := ranked_frame_values via [(hShapes rule hRule).1]
   rw [he.trans hValue] at hg ⊢
   balance [hPhases, plan.phase, hf, plan.slot, (hShapes rule hRule).1.1, Eq.refl]
 

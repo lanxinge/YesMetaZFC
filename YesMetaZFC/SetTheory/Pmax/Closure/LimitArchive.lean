@@ -47,7 +47,7 @@ theoremₛ cl_limit_archive_history_l
   let N := smdl_structure_l I (R := R) dst.2.1
   let g := map.1.1
   obtain ⟨w,img⟩ := Classical.axiomOfChoice (fun n => by
-    obtain_dep ⟨x,xX,edge⟩ := g.2.2 (v n) (own n)
+    haveₛ⟨x,xX,edge⟩ := g.2.2 (v n) (own n)
     exact (show ∃ u : N.Domain, Rd_entry_d (v n) u.val f from ⟨⟨x,xX⟩,edge⟩))
   let u : Fin 19 → L.Domain := fun n => ⟨v n,own n⟩
   let ρ : Env L 19 := ⟨u,fun _ => u 0⟩
@@ -66,7 +66,7 @@ theoremₛ cl_limit_archive_history_l
   chaseₛ [g] at ω as ⟨ω',_,wo⟩
   have ow : Rd_entry_d ω o.val f :=
     ((crit.bijection_l K).1.2 ω' o.val ω (ordNames ω ω' ωδ wo) oe) ▸ wo
-  obtain_dep ⟨z₀,empty,z₀ω⟩ := hw.1.1
+  haveₛ⟨z₀,empty,z₀ω⟩ := hw.1.1
   have zω := (Z.1.eq_of_same_members z₀ z (fun x => iff_of_false (empty x) (zero x))) ▸ z₀ω
   have zd : M.mem z δ := work.limit.1.transitive ω ωδ z zω
   have vz : v 6 = z := cert.2.1
@@ -88,20 +88,20 @@ theoremₛ cl_limit_archive_history_l
     transferₛ from nativeCount along f using [work.model.1, kp.1, work.kp.1]
   have cb x : M.mem x B ↔ M.mem x X ∧ Rd_entry_d x (w 10).val R :=
     (below x).trans (and_congr_right fun _ => wm.symm ▸ Iff.rfl)
-  obtain_dep ⟨D,Y,σ,scope⟩ := cl_prefix_scope_l Z dst.2.1 w kp o core check counted initial (crit.well_founded_l K)
+  haveₛ⟨D,Y,σ,scope⟩ := cl_prefix_scope_l Z dst.2.1 w kp o core check counted initial (crit.well_founded_l K)
     (fun x => ⟨fun h => (cb x.val).mpr ⟨x.property,h⟩,fun h => ((cb x.val).mp h).2⟩)
-  obtain_dep ⟨_,βe,_,blim,_,_⟩ := fillₛ scope.length_read_l via []
-  obtain_dep ⟨_,keepCrit⟩ := fillₛ cl_collapse_section_l via [scope.initial, scope.iso, scope.height_mem]
+  haveₛ⟨_,βe,_,blim,_,_⟩ := scope.length_read_l via []
+  haveₛ⟨_,keepCrit⟩ := cl_collapse_section_l via [scope.initial, scope.iso, scope.height_mem]
   have rootCoords : v 7 = root.k.val ∧ v 8 = root.J.val ∧ v 9 = root.c ∧ v 16 = root.a.val := by
-    obtain_dep ⟨_,_,_,_,_,A,S,code,chart,ht⟩ := cert
+    haveₛ⟨_,_,_,_,_,A,S,code,chart,ht⟩ := cert
     have eq := rt_tuple_inj_l code root.code
     have eqA : A = root.D := congrFun eq 0
-    obtain_dep ⟨_,mem⟩ := (co_member0_iff_l K).mp chart
+    haveₛ⟨_,mem⟩ := (co_member0_iff_l K).mp chart
     exact ⟨cl_upper_height_unique_l Z (eqA ▸ ht) (cl_condition_height_l Z root),
       congrFun eq 1,(smem_unique_l I Z.1 (eqA ▸ mem) root.src).1,congrFun eq 2⟩
-  obtain_dep ⟨κr,Jr,cr,ar⟩ := rootCoords
+  haveₛ⟨κr,Jr,cr,ar⟩ := rootCoords
   have cW : M.mem root.c W := cr ▸ own 9
-  obtain_dep ⟨aW,rW⟩ := root.src.1.1.mem_l M work.transitive cW
+  haveₛ⟨aW,rW⟩ := root.src.1.1.mem_l M work.transitive cW
   chaseₛ [g] at root.D as ⟨A,aX,aA⟩
   chaseₛ [g] at root.R as ⟨R',rX,rR⟩
   let A' : N.Domain := ⟨A,aX⟩
@@ -117,14 +117,14 @@ theoremₛ cl_limit_archive_history_l
       ρ₃ η₃ (by rowₛ [img 9])).mp
       ((smem_delta_image_l I work.model work.transitive (co_member0_delta_l ..) ρ₃).mpr
         (chartRead.mpr srcChart)))
-  obtain_dep ⟨g₀,gW,ig⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
-  obtain_dep ⟨C₀,E₀,ic,cut,rootIso,rootValues⟩ := cl_limit_counted_section_l Z hw work.model work.transitive dst map work.kp kp
+  haveₛ⟨g₀,gW,ig⟩ := co_hc_root_count_l Z root work.model work.transitive work.kp ωW hc
+  haveₛ⟨C₀,E₀,ic,cut,rootIso,rootValues⟩ := cl_limit_counted_section_l Z hw work.model work.transitive dst map work.kp kp
     aA ow root.transitive gW ig initial crit oe
     (fun n x hn nx => ordNames n x (work.limit.1.transitive ω ωδ n hn) nx)
   have first : Rd_entry_d (w 6) (w 9) (w 3) := check.2.2.1
   have aD := (fillₛ scope.chart via [chart']).2.1
   obtain ⟨aσ,keep⟩ := fillₛ cl_collapse_section_l via [scope.initial, scope.iso, aD]
-  obtain_dep ⟨d₀,Y₀,S₀,dσ,aσ',_,_,sm,_⟩ := scope.chart_read_l Z kp start first chart'
+  haveₛ⟨d₀,Y₀,S₀,dσ,aσ',_,_,sm,_⟩ := scope.chart_read_l Z kp start first chart'
   have eq := (fn0_function_l K scope.iso.function).1.2 A'.val Y₀ root.D aσ' aσ
   have dc := (smem_unique_l I Z.1 (eq ▸ sm) root.src).1
   have kσ := keep _ _ ((rootValues (w 7).val root.k.val).mpr ⟨root.k.property,κr ▸ img 7⟩)
@@ -140,11 +140,10 @@ theoremₛ cl_limit_archive_history_l
       ρ₄ η₄ (by rowₛ [img 7, img 10, img 14])).mp
       ((smem_delta_image_l I work.model work.transitive (rd_entry0_delta_l ..) ρ₄).mpr
         (readHeight.mpr (vδ.symm ▸ (show Rd_entry_d (v 7) δ (v 14) from cert.2.2.2.2.1)))))
-  obtain_dep ⟨_,basis⟩ := root.row_l Z wf hw
+  haveₛ⟨_,basis⟩ := root.row_l Z wf hw
   have zσ := keepCrit _ _ zE
-  obtain_dep ⟨T₀,N₀,G₀,H₀,hist,pre⟩ := scope.prefix_l Z kp check hw basis start βe zσ kσ Jσ (dc ▸ dσ)
-  obtain_dep ⟨d',S',F,cut,cone,table⟩ :=
-    scope.terminal_cone_l Z kp check hw βe blim rlim hist pre (wy.symm ▸ carrier)
+  haveₛ⟨T₀,N₀,G₀,H₀,hist,pre⟩ := scope.prefix_l Z kp check hw basis start βe zσ kσ Jσ (dc ▸ dσ)
+  haveₛ⟨d',S',F,cut,cone,table⟩ := scope.terminal_cone_l Z kp check hw βe blim rlim hist pre (wy.symm ▸ carrier)
   exact_pack ⟨w,D,Y,σ,T₀,N₀,G₀,H₀,d',S',F,img,check,blim,hist,scope,zσ,kσ,Jσ,aσ,stepHeight,pre,cut,cone,table⟩
 
 end YesMetaZFC.SetTheory.Pmax

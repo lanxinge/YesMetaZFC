@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.HOD.Relative
 import YesMetaZFC.SetTheory.InnerModel.OD.Separation
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Relativization
 /-! # 原公式在两种遗传参数类中的统一相对化 -/
@@ -117,9 +118,9 @@ theoremₛ ha_union_l (hZF) {k A X} (hX : Ha_d (M := M) k A X) :
 
 theoremₛ ha_kpair_l (hZF) {k} {A a b p}
     (ha : Ha_d k A a) (hb : Ha_d k A b) (pair : KPair_d M p a b) : Ha_d k A p := by
-  obtain_dep ⟨s,hs,ss⟩ := ha_pair_l hZF ha ha
-  obtain_dep ⟨t,ht,tt⟩ := ha_pair_l hZF ha hb
-  obtain_dep ⟨q,hq,qq⟩ := ha_pair_l hZF hs ht
+  haveₛ⟨s,hs,ss⟩ := ha_pair_l hZF ha ha
+  haveₛ⟨t,ht,tt⟩ := ha_pair_l hZF ha hb
+  haveₛ⟨q,hq,qq⟩ := ha_pair_l hZF hs ht
   have same : q = p := kpair_unique_l M hZF.1
     ⟨s,t,fun z => (ss z).trans ⟨fun h => h.elim id id,Or.inl⟩,tt,qq⟩ pair
   exact same ▸ hq
@@ -134,7 +135,7 @@ theoremₛ ha_tc_closed_l (hZF) .. {A x S}
       exact (tc_sat_l _ _ _).trans
         ⟨fun h => tc_unique_l hZF.1 h tc,fun eq => eq.symm ▸ tc⟩)
   refine_balance [ha_of_members_l]
-  obtain_dep ⟨T,trans,inside,all⟩ := hx
+  haveₛ⟨T,trans,inside,all⟩ := hx
   exact fun y hy => ⟨T,trans,by balance [tc.2.2] ,all⟩
 
 theoremₛ ha_power_l (hZF) .. (hX) :
@@ -147,7 +148,7 @@ theoremₛ ha_power_l (hZF) .. (hX) :
       exact (Formula.satisfies_isPowerSet_iff _ _ _).trans
         ⟨fun hq => hZF.1.eq_of_same_members Q P (fun z => (hq z).trans (hp z).symm), fun he => he.symm ▸ hp⟩)
   let ψ : UnarySchema 1 := { code := closedₛ ha_m k (.bound 1) .newest }
-  obtain_dep ⟨S, hs, hS'⟩ := oa_separation_l hZF k A ψ ⟨fun _ => A, fun _ => A⟩ (fun _ => oa_parameter_l hZF k A) ho
+  haveₛ⟨S, hs, hS'⟩ := oa_separation_l hZF k A ψ ⟨fun _ => A, fun _ => A⟩ (fun _ => oa_parameter_l hZF k A) ho
   have hS z : M.mem z S ↔ M.MemberSubset z X ∧ Ha_d k A z :=
     (hS' z).trans (and_congr (hp z) (readₛ ha_sat_l hZF.1 _ _ _ _))
   exact ⟨S, ha_of_members_l hZF hs (fun z hz => ((hS z).mp hz).2), hS⟩
@@ -174,7 +175,7 @@ theoremₛ ha_model_separation_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : UnarySchema (n+1) := {
     code := closedₛ[ha_rel_closed_l k _ φ.code.closed _ _ rfl (by rowₛ)] ha_rel_m k φ.code.erase (.bound 1) e }
-  obtain_dep ⟨Y, hy, hY⟩ := oa_separation_l hZF k A ψ η
+  haveₛ⟨Y, hy, hY⟩ := oa_separation_l hZF k A ψ η
     (Fin.cases (oa_parameter_l hZF k A) (fun i => ha_oa_l (ρ.bound i).property)) (ha_oa_l X.property)
   have hHY : Ha_d k A Y := ha_of_members_l hZF hy (fun x hx => ha_trans_l X.property ((hY x).mp hx).1)
   refine ⟨⟨Y, hHY⟩, fun x => (hY x.val).trans (and_congr_right fun _ => ?_)⟩
@@ -207,10 +208,10 @@ theoremₛ ha_model_collection_l (hZF k A) .. (φ : BinarySchema n)
     obtainₛ y from ht z hx
     exact ⟨y.val, (sat x y.val).mpr ⟨y.property, (tr z y).mpr hy⟩⟩)
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨a, V, hv, hBV⟩ := ZF.v_cover_l I hZF B
-  obtain_dep ⟨S, hs, hS⟩ := ha_cut_l hZF k A hv
+  haveₛ⟨a, V, hv, hBV⟩ := ZF.v_cover_l I hZF B
+  haveₛ⟨S, hs, hS⟩ := ha_cut_l hZF k A hv
   refine ⟨⟨S, hs⟩, fun x hx => ?_⟩
-  obtain_dep ⟨y, hyB, hy⟩ := hB x.val hx
+  haveₛ⟨y, hyB, hy⟩ := hB x.val hx
   obtain ⟨hyH, hyφ⟩ := (sat x.val y).mp hy
   exact ⟨⟨y, hyH⟩, (hS y).mpr ⟨by balance [v_transitive_l] , hyH⟩,
     (tr x ⟨y, hyH⟩).mp hyφ⟩

@@ -20,7 +20,7 @@ theoremₛ oc_add_omega_cf_l (Z : M.Models ZF) {ω a b} (hw : M.IsOmega ω)
   obtainₛ (point) f, ff, read := ⟪n ∈ ω ↦ x ∈ R | Formula.satisfies_isOrdinalAddition_iff(x, a, n)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨x, hx, uniq⟩ := ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)
+    haveₛ⟨x, hx, uniq⟩ := ZF.ordinalAddition_existsUnique Z I a (wo.mem nw)
     exact ⟨x, (r x).mpr ⟨n,nw,hx⟩, hx, fun y hy => (uniq y hy).symm⟩
   have rr : M.IsRangeOf I R f := fun x => (r x).trans (exists_congr fun n => (read n x).symm)
   have ord : M.IsOrdinalValuedSequence I f ω := ⟨⟨wo,ff.1,ff.2.1⟩,fun n nw x nx =>

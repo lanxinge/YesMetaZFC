@@ -13,31 +13,31 @@ variable {M : Structure.{u}} {ω c X θ A B D F G H P Q R S T U V W : M.Domain}
 variable {a b p q r s t u v w x y z i j m n α β γ δ η κ ξ ρ σ τ ν : M.Domain}
 variable {C E L N d f g h l : M.Domain}
 
-def Sbc_match_d (o : Bool) (b V d f g : M.Domain) : Prop :=
+def Sbc_match_d (decode : M.Domain → M.Domain → M.Domain → Prop) (b V d f g : M.Domain) : Prop :=
   ∀ ⦃i j y u⦄, M.mem i b → Rd_entry_d i j V → Rd_entry_d j y g → Rd_entry_d d u g →
-    ∀ x, Rd_entry_d i x f ↔ Sbc_decode_d o x y u
+    ∀ x, Rd_entry_d i x f ↔ decode x y u
 
 variable (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-variable {o : Bool}
+variable {decode : M.Domain → M.Domain → M.Domain → Prop}
 
 theoremₛ Sbc_match_d.keep_l (hw : M.IsOmega ω) (bw : M.mem b ω) (dw : M.mem d ω)
-    (slots : Sbc_slots_d b d V) (match' : Sbc_match_d o b V d f g)
+    (slots : Sbc_slots_d b d V) (match' : Sbc_match_d decode b V d f g)
     (fn : M.IsSetFunctionFromTo I f ω X) (gn : M.IsSetFunctionFromTo I g ω X)
     (hn : M.IsSetFunctionFromTo I h ω X) (tail : Senv_tail_d I ω b g h) :
-    Sbc_inputs_d o D V d b h ↔ Sbc_keep_d b D f h := by
+    Sbc_inputs_d decode D V d b h ↔ Sbc_keep_d b D f h := by
   have ow := hw.isOrdinal k
   have db : ¬ M.mem d b := fun x => KP.mem_irrefl_d k _ (slots.1 d x)
   constructor
   · intro check i ib no x
-    obtain_dep ⟨j,jd,ij⟩ := ((co_inj0_iff_l k).mp slots.2.1).1.2.2 i ib
+    haveₛ⟨j,jd,ij⟩ := ((co_inj0_iff_l k).mp slots.2.1).1.2.2 i ib
     have jw := ow.transitive _ dw _ jd
-    obtain_dep ⟨y,_,jy⟩ := gn.2.2 j jw
-    obtain_dep ⟨u,_,du⟩ := gn.2.2 d dw
-    obtain_dep ⟨w,_,iw⟩ := hn.2.2 i (ow.transitive _ bw i ib)
+    haveₛ⟨y,_,jy⟩ := gn.2.2 j jw
+    haveₛ⟨u,_,du⟩ := gn.2.2 d dw
+    haveₛ⟨w,_,iw⟩ := hn.2.2 i (ow.transitive _ bw i ib)
     have good := check i ib no j jd ij w y u iw
       ((tail j jw (slots.fresh_l ij).2.2 y).mp jy) ((tail d dw db u).mp du)
     have out := (match' ib ij jy du w).mpr good
@@ -51,7 +51,7 @@ theoremₛ Sbc_match_d.keep_l (hw : M.IsOmega ω) (bw : M.mem b ω) (dw : M.mem 
 theoremₛ sbc_path_translate_l {φ}
     (hw) (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
     (tu : M.TransitiveSet U) (wu : M.MemberSubset ω U)
-    (sheet : Sbc_sheet_d k U C φ) (spec : Sbc_reader_d φ X A o)
+    (sheet : Sbc_sheet_d k U C φ) (spec : Sbc_reader_d φ X A decode)
     (bw dw slots)
     (form : Sfm_d I ω m F) (bound : Sbound_d I F b) (fu : M.mem F U)
     (path : Sbc_path_d k U b m F q H) (edge : Rd_entry_d r D H) (qm : M.mem q m)
@@ -71,7 +71,7 @@ theoremₛ sbc_path_translate_l {φ}
   rw [path.read_l Z tu fu form bound space edge fe,bind.read_l I Z hw bw add.program space ge]
   constructor
   · rintro ⟨h,he,keep,yes⟩
-    obtain_dep ⟨y,yn,agree,tail⟩ := senv_patch_l I Z gn ((space h).mp he) ((hw.isOrdinal k).transitive _ bw)
+    haveₛ⟨y,yn,agree,tail⟩ := senv_patch_l I Z gn ((space h).mp he) ((hw.isOrdinal k).transitive _ bw)
     have ye := (space y).mpr yn
     refine ⟨y,ye,tail,(read ye tail).mpr ⟨?_,?_⟩⟩
     · exact (ssat_agree_l I Z form bound space qm he ye agree).mp yes

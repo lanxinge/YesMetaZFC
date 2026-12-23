@@ -34,9 +34,9 @@ theoremₛ ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e}
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   let lim := reg.isLimitOrdinal
-  obtain_dep ⟨R,γ,relation,well,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal z I ord sub
+  haveₛ⟨R,γ,relation,well,type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal z I ord sub
   have γo := type.isOrdinal z I well
-  obtain_dep ⟨g,coll,range⟩ := type
+  haveₛ⟨g,coll,range⟩ := type
   have fg : M.IsSetFunctionFromTo I g O γ := ⟨coll.1,coll.2.1,fun x hx =>
     ((coll.2.1 x).mp hx).imp fun y xy => ⟨(range y).mpr ⟨x,xy⟩,xy⟩⟩
   have bg : M.IsSetBijectionFromTo I g O γ := ⟨⟨fg,coll.isSetInjective z I well⟩,fun y hy =>
@@ -51,20 +51,20 @@ theoremₛ ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e}
   have fi : M.IsIncreasingOrdinalSequence I f δ := ⟨⟨⟨lim.1,ff.1,ff.2.1⟩,
     fun _ _ _ h => γo.mem (by chaseₛ)⟩,by
     intro i hi j hj ij a b ia jb
-    obtain_dep ⟨x,ix,xa⟩ := (comp i a).mp ia
-    obtain_dep ⟨y,jy,yb⟩ := (comp j b).mp jb
+    haveₛ⟨x,ix,xa⟩ := (comp i a).mp ia
+    haveₛ⟨y,jy,yb⟩ := (comp j b).mp jb
     balance [inc.2]⟩
   have noDrop := nm_no_drop_l I z lim.1 ff (fun i j a b ij ia jb =>
     fi.2 i (ff.input_mem_of_pairMember ia) j (ff.input_mem_of_pairMember jb) ij a b ia jb)
   have cut {i b c} (il : M.IsLimitOrdinal i) (ib : Rd_entry_d i b e) (bc : Rd_entry_d b c g) : M.mem c δ := by
-    obtain_dep ⟨P,μ,hμ,ps,smallP⟩ := small i b il ib
+    haveₛ⟨P,μ,hμ,ps,smallP⟩ := small i b il ib
     obtainₛ v, vg := ⟪g ↾ P⟫ using I
     have vP := vg.isSetFunctionFromTo fg (fun x hx => ((ps x).mp hx).1)
     have vc : M.IsSetFunctionFromTo I v P c := ⟨vP.1,vP.2.1,fun x hx =>
       (vP.2.2 x hx).imp fun y hy => ⟨(read ((vg.2 x y).mp hy.2).2 bc).mp ((ps x).mp hx).2,hy.2⟩⟩
     have onto : M.IsSetSurjectiveOnto I v P c := by
       intro y hy
-      obtain_dep ⟨x,hx,xy⟩ := bg.2 y (γo.transitive c (by chaseₛ) y hy)
+      haveₛ⟨x,hx,xy⟩ := bg.2 y (γo.transitive c (by chaseₛ) y hy)
       have xp := (ps x).mpr ⟨hx,(read xy bc).mpr hy⟩
       exact ⟨x,xp,(vg.2 x y).mpr ⟨xp,xy⟩⟩
     haveₛ sz := ZF.ordinal_image_bound_l via [lim.1.mem hμ, vc]
@@ -73,7 +73,7 @@ theoremₛ ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e}
     · exact (ZF.cardinal_not_le_member_l I z reg.1 hμ (z.1.eq_of_same_members c δ eq ▸ sz)).elim
     · exact lt
     · obtainₛ i, ii := ⟪δ ↪ c⟫ using I via ((γo.mem (fg.output_mem_of_pairMember bc)).transitive δ gt)
-      obtain_dep ⟨j,ji⟩ := sz
+      haveₛ⟨j,ji⟩ := sz
       exact (ZF.cardinal_not_le_member_l I z reg.1 hμ (ZF.exists_compositionInjection z I ii ji)).elim
   have eq : γ = δ := by
     rcases Structure.IsOrdinal.trichotomy z.1 γo lim.1 (KP.difference_exists_d kp)
@@ -81,10 +81,10 @@ theoremₛ ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e}
     · exact z.1.eq_of_same_members γ δ eq
     · chaseₛ [ff] at γ as ⟨x,xx,edge⟩
       exact (noDrop γ x edge xx).elim
-    · obtain_dep ⟨x,xO,xδ⟩ := bg.2 δ gt
-      obtain_dep ⟨i,y,iy,xy⟩ := cofinal x xO
+    · haveₛ⟨x,xO,xδ⟩ := bg.2 δ gt
+      haveₛ⟨i,y,iy,xy⟩ := cofinal x xO
       chaseₛ as iδ : M.mem i δ
-      obtain_dep ⟨j,_,jl,ij,jδ,_⟩ := ZF.oa_omega_bound_l z I hw lim reg above iδ
+      haveₛ⟨j,_,jl,ij,jδ,_⟩ := ZF.oa_omega_bound_l z I hw lim reg above iδ
       chaseₛ [en] at j as ⟨b,bO,jb⟩
       chaseₛ [fg] at b as ⟨c,_,bc⟩
       have yb := inc.2 i iδ j jδ ij y b iy jb
@@ -107,20 +107,20 @@ theoremₛ ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e}
     fun a ha => ((cs a).mp ha).imp fun i ia => ⟨by chaseₛ,ia⟩⟩
   have normal : M.IsNormalOrdinalSequence I f δ := ⟨fi,fi.1,by
     intro β hβ c ⟨bl,βc⟩
-    obtain_dep ⟨b,βb,bc⟩ := (comp β c).mp βc
+    haveₛ⟨b,βb,bc⟩ := (comp β c).mp βc
     obtainₛ r, rf := ⟪f ↾ β⟫ using I
     have fr := rf.isSetFunctionFromTo ff (lim.1.transitive β hβ)
     obtainₛ A, ar := ⟪ranₛ(r)⟫
     refine ⟨r,A,rf,ar,fun a => ⟨?_,?_⟩⟩
     · intro ac
-      obtain_dep ⟨x,xO,xa⟩ := bg.2 a (lim.1.transitive c (by chaseₛ) a ac)
-      obtain_dep ⟨i,y,hi,iy,xy⟩ := fillₛ gap via [(read xa bc).mpr ac]
+      haveₛ⟨x,xO,xa⟩ := bg.2 a (lim.1.transitive c (by chaseₛ) a ac)
+      haveₛ⟨i,y,hi,iy,xy⟩ := gap via [(read xa bc).mpr ac]
       chaseₛ as yO : M.mem y O
       chaseₛ [fg] at y as ⟨d,_,yd⟩
       exact ⟨d,(ar d).mpr ⟨i,(rf.2 i d).mpr ⟨hi,(comp i d).mpr ⟨y,iy,yd⟩⟩⟩,(read xa yd).mp xy⟩
     · rintro ⟨d,hd,ad⟩
-      obtain_dep ⟨i,id⟩ := (ar d).mp hd
-      obtain_dep ⟨hi,fd⟩ := (rf.2 i d).mp id
+      haveₛ⟨i,id⟩ := (ar d).mp hd
+      haveₛ⟨hi,fd⟩ := (rf.2 i d).mp id
       exact (lim.1.mem (by chaseₛ)).transitive d
         (fi.2 i (by chaseₛ) β hβ hi d c fd βc) a ad⟩
   exact_pack ⟨R,g,f,C,relation,⟨g,coll,range⟩,bg,fun _ _ _ _ => read,comp,bij,normal,by balance [oc_enum_club_l]⟩
@@ -192,7 +192,7 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
   have lim : M.IsLimitOrdinal κ := ⟨ord,(measure.ultra.2.1 H large).imp fun y hy => subH y hy,
     fun i hi => (nm_large_unbounded_l z ord measure.ultra measure.nonprincipal measure.complete large i hi).imp
       fun y hy => ⟨subH y hy.1,hy.2⟩⟩
-  obtain_dep ⟨C',T',A,o,p,W,codes,labels,alphabet,words,hom⟩ := ready
+  haveₛ⟨C',T',A,o,p,W,codes,labels,alphabet,words,hom⟩ := ready
   have eC := scode_unique_l I z.1 codes terms.codes
   subst C'
   have eT := z.1.eq_of_same_members T' T (fun t => (labels t).trans (terms.labels t).symm)
@@ -200,7 +200,7 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
   have stage {α} (αo : M.IsOrdinal α) (ακ : M.MemberSubset α κ) := terms.prefix_l z hw αo ακ seeds en.1.1 inc
   have certificate : Ep_ready_d I ω κ c X B u H :=
     ⟨C,T,A,o,p,W,terms.codes,terms.labels,alphabet,words,hom⟩
-  obtain_dep ⟨L,V₀,P₀,D₀,f₀,E,initial,res,eb,ei,union,part,read⟩ := stage reg.1.1 δκ
+  haveₛ⟨L,V₀,P₀,D₀,f₀,E,initial,res,eb,ei,union,part,read⟩ := stage reg.1.1 δκ
   obtainₛ Y, range := ⟪ranₛ(f₀)⟫ via part.graph
   obtainₛ O, os := ⟪z ∈ κ | z ∈ Y⟫
   have ospec x : M.mem x O ↔ M.mem x κ ∧ ∃ t, Rd_entry_d t x f₀ := (os x).trans (and_congr_right fun _ => range x)
@@ -214,21 +214,21 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
       (read : ∀ t x, Rd_entry_d t x fₐ → Rd_entry_d t x f)
       (hx : M.mem x κ) (tx : Rd_entry_d t x fₐ) :
       ∃ i y, M.mem i α ∧ Rd_entry_d i y Eₐ ∧ M.mem x y := by
-    obtain_dep ⟨l,s,F,i,code,hi,_,Fs,supp⟩ := part.support_l z hw αl ea (part.graph.input_mem_of_pairMember tx)
+    haveₛ⟨l,s,F,i,code,hi,_,Fs,supp⟩ := part.support_l z hw αl ea (part.graph.input_mem_of_pairMember tx)
     chaseₛ [ea] at i as ⟨y,_,iy⟩
     have ie := ((res.2 i y).mp iy).2
     refine ⟨i,y,hi,iy,terms.ordinal_bound_l z hw lim measure large alphabet words hom seeds en inc ie hx (read t x tx) ?_⟩
     intro l' s' j b a code' jb ab nb
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
-    obtain_dep ⟨l',_,s',hs,q⟩ := (part.domain t).mp (by chaseₛ [part.graph])
+    haveₛ⟨l',_,s',hs,q⟩ := (part.domain t).mp (by chaseₛ [part.graph])
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M code q
-    obtain_dep ⟨n,_,fn⟩ := (part.params s).mp hs
+    haveₛ⟨n,_,fn⟩ := (part.params s).mp hs
     have bL := ((union b).mp (by chaseₛ)).resolve_left nb
-    obtain_dep ⟨k,_,kb⟩ := ea.2 b bL
+    haveₛ⟨k,_,kb⟩ := ea.2 b bL
     chaseₛ
   have cofinal x (hx : M.mem x O) : ∃ i y, Rd_entry_d i y E ∧ M.mem x y := by
-    obtain_dep ⟨hx,t,tx⟩ := (ospec x).mp hx
-    obtain_dep ⟨i,y,_,iy,xy⟩ := bound_stage reg.isLimitOrdinal eb res union part (fun t x h => ((read t x).mp h).1) hx tx
+    haveₛ⟨hx,t,tx⟩ := (ospec x).mp hx
+    haveₛ⟨i,y,_,iy,xy⟩ := bound_stage reg.isLimitOrdinal eb res union part (fun t x h => ((read t x).mp h).1) hx tx
     exact ⟨i,y,iy,xy⟩
   have short β b (bl : M.IsLimitOrdinal β) (βb : Rd_entry_d β b E) :
       ∃ L' V' P' D' f' E', Bp_initial_d I e β L' ∧ M.IsRestrictionOf I E' e β ∧
@@ -238,18 +238,18 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
     chaseₛ as βδ : M.mem β δ
     have βκ := δκ β βδ
     have βe := ((res.2 β b).mp βb).2
-    obtain_dep ⟨L',V',P',D',f',E',cut,res',eb',_,union',part',read'⟩ := stage bl.1 (ord.transitive β βκ)
+    haveₛ⟨L',V',P',D',f',E',cut,res',eb',_,union',part',read'⟩ := stage bl.1 (ord.transitive β βκ)
     have exactCut := terms.limit_ordinal_cut_l z hw lim bl βe measure large certificate seeds en inc cut union' part' read'
     refine_pack ⟨L',V',P',D',f',E',cut,res',eb',union',part',fun t x h => ((read' t x).mp h).1,fun x => ?_⟩
     refine ⟨?_,fun ⟨hx,xb⟩ => ?_⟩
     · intro hx
       have xb := ((exactCut x).mp hx).1
-      obtain_dep ⟨xκ,t,tx⟩ := hx
-      obtain_dep ⟨full,l,s,ls,params⟩ := (read' t x).mp tx
+      haveₛ⟨xκ,t,tx⟩ := hx
+      haveₛ⟨full,l,s,ls,params⟩ := (read' t x).mp tx
       have inSeed i y (iy : Rd_entry_d i y s) : M.mem y V₀ := by
         refine (union y).mpr (((union' y).mp (params i y iy)).imp_right ?_)
         intro hy
-        obtain_dep ⟨j,hj,jy⟩ := (cut y).mp hy
+        haveₛ⟨j,hj,jy⟩ := (cut y).mp hy
         exact (initial y).mpr ⟨j,reg.1.1.transitive β βδ j hj,jy⟩
       balance via []
     · balance via []
@@ -258,47 +258,47 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
       ∀ ν, M.IsInfiniteCardinal I ω ν → M.CardinalLessOrEqual I B ν → M.CardinalLessOrEqual I β ν →
         ∃ P, (∀ x, M.mem x P ↔ M.mem x O ∧ M.mem x b) ∧ M.CardinalLessOrEqual I P ν := by
     chaseₛ as βδ : M.mem β δ
-    obtain_dep ⟨_,_,_,_,f',_,_,res',eb',union',part',read',exactCut⟩ := short β b bl βb
+    haveₛ⟨_,_,_,_,f',_,_,res',eb',union',part',read',exactCut⟩ := short β b bl βb
     have capture x (hx : M.mem x O) (xb : M.mem x b) : ∃ t, Rd_entry_d t x f' := by
       exact ((exactCut x).mpr ⟨hx,xb⟩).2
     refine ⟨?_,?_⟩
     · intro x hx xb
-      obtain_dep ⟨t,tx⟩ := capture x hx xb
-      obtain_dep ⟨i,y,hi,iy,xy⟩ := fillₛ bound_stage via [((ospec x).mp hx).1]
+      haveₛ⟨t,tx⟩ := capture x hx xb
+      haveₛ⟨i,y,hi,iy,xy⟩ := bound_stage via [((ospec x).mp hx).1]
       exact ⟨i,y,hi,(res.2 i y).mpr ⟨reg.1.1.transitive β βδ i hi,((res'.2 i y).mp iy).2⟩,xy⟩
     · intro ν inf bν aν
-      obtain_dep ⟨i,ii⟩ := bν
-      obtain_dep ⟨k,kk⟩ := aν
-      obtain_dep ⟨v,iv,_⟩ := ZF.exists_inverseBijectionWithPairs z I eb'
+      haveₛ⟨i,ii⟩ := bν
+      haveₛ⟨k,kk⟩ := aν
+      haveₛ⟨v,iv,_⟩ := ZF.exists_inverseBijectionWithPairs z I eb'
       have szV := ZF.infinite_union_two_l I z hw inf ⟨i,ii⟩
         (ZF.exists_compositionInjection z I iv.1 kk) union'
       obtainₛ Y', yr := ⟪ranₛ(f')⟫ via part'.graph
       obtainₛ P, ps := ⟪z ∈ O | z ∈ b⟫
       obtainₛ l, ll := ⟪P ↪ Y'⟫ using I via (fun x hx =>
         (yr x).mpr (capture x ((ps x).mp hx).1 ((ps x).mp hx).2))
-      obtain_dep ⟨m,mm⟩ := fillₛ part'.range_bound_l via []
+      haveₛ⟨m,mm⟩ := part'.range_bound_l via []
       exact ⟨P,ps,ZF.exists_compositionInjection z I ll mm⟩
   have small β b (bl : M.IsLimitOrdinal β) (βb : Rd_entry_d β b E) :
       ∃ P ν, M.mem ν δ ∧ (∀ x, M.mem x P ↔ M.mem x O ∧ M.mem x b) ∧ M.CardinalLessOrEqual I P ν := by
-    obtain_dep ⟨ν,hν,inf,bν,aν⟩ := ZF.common_cardinal_l I z reg.1.1 above hμ (eb.1.1.input_mem_of_pairMember βb)
-    obtain_dep ⟨i,ii⟩ := bound
-    obtain_dep ⟨l,ll⟩ := bν
+    haveₛ⟨ν,hν,inf,bν,aν⟩ := ZF.common_cardinal_l I z reg.1.1 above hμ (eb.1.1.input_mem_of_pairMember βb)
+    haveₛ⟨i,ii⟩ := bound
+    haveₛ⟨l,ll⟩ := bν
     balance via [(before β b bl βb).2 ν inf (ZF.exists_compositionInjection z I ii ll) aν]
-  obtain_dep ⟨F,g,j,K,Fread,type,bg,iso,comp,bj,normal,club⟩ := ep_ordinal_height_l z hw above reg ord
+  haveₛ⟨F,g,j,K,Fread,type,bg,iso,comp,bj,normal,club⟩ := ep_ordinal_height_l z hw above reg ord
     (fun x hx => ((ospec x).mp hx).1) eO ei cofinal (fun β b bl βb => (before β b bl βb).1) small
   refine_pack ⟨L,V₀,P₀,D₀,f₀,O,E,F,g,j,K,initial,res,union,part,ospec,Fread,type,bg,iso,comp,bj,normal,club,?_,?_⟩
   · intro β b bl βb
     balance via [short β b bl βb]
   intro β a ν bl βa inf bν aν
-  obtain_dep ⟨b,βb,ba⟩ := (comp β a).mp βa
-  obtain_dep ⟨P,ps,sz⟩ := (before β b bl βb).2 ν inf bν aν
+  haveₛ⟨b,βb,ba⟩ := (comp β a).mp βa
+  haveₛ⟨P,ps,sz⟩ := (before β b bl βb).2 ν inf bν aν
   obtainₛ v, vr := ⟪g ↾ P⟫ using I
   have vf := vr.isSetFunctionFromTo bg.1.1 (fun x hx => ((ps x).mp hx).1)
   have vfa : M.IsSetFunctionFromTo I v P a := ⟨vf.1,vf.2.1,fun x hx => (vf.2.2 x hx).imp fun y hy =>
     ⟨(iso x b y a ((vr.2 x y).mp hy.2).2 ba).mp ((ps x).mp hx).2,hy.2⟩⟩
   have onto : M.IsSetSurjectiveOnto I v P a := by
     intro y hy
-    obtain_dep ⟨x,hx,xy⟩ := bg.2 y (reg.1.1.transitive a (by chaseₛ) y hy)
+    haveₛ⟨x,hx,xy⟩ := bg.2 y (reg.1.1.transitive a (by chaseₛ) y hy)
     have px := (ps x).mpr ⟨hx,(iso x b y a xy ba).mpr hy⟩
     exact ⟨x,px,(vr.2 x y).mpr ⟨px,xy⟩⟩
   balance [ZF.ordinal_image_bound_l, inf.1.1]
@@ -313,13 +313,13 @@ theoremₛ ep_height_l (z)
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   obtainₛ V, seeds := ⟪B ∪ H⟫
-  obtain_dep ⟨C,T,P,D,f,terms⟩ := et_flat_exists_l I z hw c hu
+  haveₛ⟨C,T,P,D,f,terms⟩ := et_flat_exists_l I z hw c hu
     (fun x hx => ((seeds x).mp hx).elim (base x) (fun hx => sub x (measure.ultra.1.1 H large x hx)))
-  obtain_dep ⟨L,V₀,P₀,D₀,f₀,O,E,F,g,j,K,init,res,small,part,read,rel,type,bg,iso,comp,bj,normal,club,short,budget⟩ :=
+  haveₛ⟨L,V₀,P₀,D₀,f₀,O,E,F,g,j,K,init,res,small,part,read,rel,type,bg,iso,comp,bj,normal,club,short,budget⟩ :=
     terms.ordinal_height_l z hw ord above reg δκ hμ bound source tr measure large ready seeds en inc
   have fn := fn0_of_function_l kp part.graph
-  obtain_dep ⟨S,q,Q,v,P₁,quotient⟩ := et_quotient_exists_l z fn R
-  obtain_dep ⟨Y,_,yr,onto⟩ := quotient.range_l z fn
+  haveₛ⟨S,q,Q,v,P₁,quotient⟩ := et_quotient_exists_l z fn R
+  haveₛ⟨Y,_,yr,onto⟩ := quotient.range_l z fn
   have exactOrd x (hx : M.mem x X) (ox : M.IsOrdinal x) : M.mem x κ := by
     rcases Structure.IsOrdinal.trichotomy z.1 ox ord (KP.difference_exists_d kp)
         (KP.intersection_exists_d kp x κ) with eq | lt | gt
@@ -331,13 +331,13 @@ theoremₛ ep_height_l (z)
   · intro x
     constructor
     · intro hx
-      obtain_dep ⟨hx,t,tx⟩ := (read x).mp hx
-      obtain_dep ⟨a,_,ax⟩ := onto x ((yr x).mpr ⟨t,tx⟩)
+      haveₛ⟨hx,t,tx⟩ := (read x).mp hx
+      haveₛ⟨a,_,ax⟩ := onto x ((yr x).mpr ⟨t,tx⟩)
       exact ⟨ord.mem hx,a,ax⟩
     · rintro ⟨ox,a,ax⟩
       chaseₛ [quotient.classes, quotient]
   · intro β b bl βb
-    obtain_dep ⟨L',V',P',D',f',E',init',eb',union',part',cut⟩ := short β b bl βb
+    haveₛ⟨L',V',P',D',f',E',init',eb',union',part',cut⟩ := short β b bl βb
     refine_pack ⟨L',V',P',D',f',E',init',eb',union',part',fun x => ?_⟩
     exact (and_congr_left fun ⟨t,tx⟩ => ⟨exactOrd x (by chaseₛ [part'.graph]),ord.mem⟩).trans (cut x)
 
@@ -356,11 +356,11 @@ theoremₛ bp_measurable_height_l (hM : M.Models ZFDC) {𝒞 : OrderedPairConven
       Ep_height_d I ω δ e c X B u R K₀ := by
   let z := ZFDC.models_zf_l hM
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨ν,hν,inf,μν,_⟩ := ZF.common_cardinal_l I z reg.1.1 above hμ hμ
-  obtain_dep ⟨a,ia⟩ := small
-  obtain_dep ⟨b,ib⟩ := μν
+  haveₛ⟨ν,hν,inf,μν,_⟩ := ZF.common_cardinal_l I z reg.1.1 above hμ hμ
+  haveₛ⟨a,ia⟩ := small
+  haveₛ⟨b,ib⟩ := μν
   have bound := ZF.exists_compositionInjection z I ia ib
-  obtain_dep ⟨U,H,e,_,_,_,_,_,J,_,_,d,measure,large,en,inc,_,_,bp,ready⟩ :=
+  haveₛ⟨U,H,e,_,_,_,_,_,J,_,_,d,measure,large,en,inc,_,_,bp,ready⟩ :=
     bp_measurable_ready_l hM K hw meas (meas.1.1.transitive δ hδ ν hν)
       (c := c) (X := X) (u := u) inf bound
   obtain ⟨K₀,height⟩ := ep_height_l z hw meas.1.1 above reg (meas.1.1.transitive δ hδ)

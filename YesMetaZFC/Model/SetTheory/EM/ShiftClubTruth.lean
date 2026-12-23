@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.EM.ShiftLayer
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RelationMicro
 import YesMetaZFC.SetTheory.Ideal.Nonstationary
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可编码集在临界点列上的成员真值
 -/
@@ -25,23 +26,23 @@ theoremₛ entry_l : Good (fun i a => M.mem i (h.π a)) := by
   refine ((h.old.flip_l alg).comp_l alg h.member).congr_l ?_
   intro i ix a _
   exact ⟨fun ⟨_,_,eq,hit⟩ => eq ▸ hit, fun hit => by
-    obtain_dep ⟨t,tx,ti⟩ := h.onto i (h.sub i ix)
+    haveₛ⟨t,tx,ti⟩ := h.onto i (h.sub i ix)
     balance via []⟩
 
 /-- 一旦越过参数支撑，两点之间的移位不改变成员关系。 -/
 theoremₛ homogeneous_l (xx : M.mem x D) :
     ∃ B, Oc_club_d κ B ∧ ∀ i j, M.mem i B → M.mem j B → (M.mem i x ↔ M.mem j x) := by
-  obtain_dep ⟨a, ax, rfl⟩ := h.onto x xx
-  obtain_dep ⟨R, ⟨C,c,hold⟩, read⟩ := s.entry_l A hw wk reg h
-  obtain_dep ⟨E, e, move⟩ := s.seeds
-  obtain_dep ⟨T, t, fix⟩ := s.toFs_system_d.fixed_l Z hw reg.isLimitOrdinal ax
-  obtain_dep ⟨L, ll, both⟩ := oc_inter_club_l I Z hw wk reg c.1 e
-  obtain_dep ⟨B, bb, all⟩ := oc_inter_club_l I Z hw wk reg ll t.1
+  haveₛ⟨a, ax, rfl⟩ := h.onto x xx
+  haveₛ⟨R, ⟨C,c,hold⟩, read⟩ := s.entry_l A hw wk reg h
+  haveₛ⟨E, e, move⟩ := s.seeds
+  haveₛ⟨T, t, fix⟩ := s.toFs_system_d.fixed_l Z hw reg.isLimitOrdinal ax
+  haveₛ⟨L, ll, both⟩ := oc_inter_club_l I Z hw wk reg c.1 e
+  haveₛ⟨B, bb, all⟩ := oc_inter_club_l I Z hw wk reg ll t.1
   have step {i j} (ib : M.mem i B) (jb : M.mem j B) (ij : M.mem i j) : M.mem i (h.π a) ↔ M.mem j (h.π a) := by
     obtain ⟨il,it⟩ := (all i).mp ib
     obtain ⟨ic,ie⟩ := (both i).mp il
     obtain ⟨jc,je⟩ := (both j).mp ((all j).mp jb).1
-    obtain_dep ⟨f,g,sh,fg,_⟩ := s.toFs_system_d.move_l Z reg ij (bb.1.1 j jb)
+    haveₛ⟨f,g,sh,fg,_⟩ := s.toFs_system_d.move_l Z reg ij (bb.1.1 j jb)
     have carry := hold i ic j jc f g sh fg i a j a (move sh fg ie je (sh.move_l I)) (fix it sh fg)
     have inside v vb := s.trans κ s.index v (bb.1.1 v vb)
     exact (read i (inside i ib) a ax).symm.trans (carry.trans (read j (inside j jb) a ax))
@@ -52,18 +53,18 @@ theoremₛ homogeneous_l (xx : M.mem x D) :
   · balance [step]
 
 theoremₛ stationary_l {F} (club : Oc_club_filter_d κ F) (xx) (stat : Oc_stationary_d κ x) : M.mem x F := by
-  obtain_dep ⟨B, bb, same⟩ := s.homogeneous_l A hw wk reg h xx
-  obtain_dep ⟨i, ix, ib⟩ := stat.2 B bb
+  haveₛ⟨B, bb, same⟩ := s.homogeneous_l A hw wk reg h xx
+  haveₛ⟨i, ix, ib⟩ := stat.2 B bb
   exact (club x).mpr ⟨stat.1, B, bb, fun j jb => (same i j ib jb).mp ix⟩
 
 /-- 可编码的两个标签经移位相互对应时，其截面在共同的尾部同时取真。 -/
 theoremₛ trace_l {F} (club) : Good (fun a _ => M.mem (h.π a) F) := by
-  obtain_dep ⟨r, rx, rk⟩ := h.onto κ (h.sub κ s.index)
+  haveₛ⟨r, rx, rk⟩ := h.onto κ (h.sub κ s.index)
   have sub : Good (fun a _ => M.MemberSubset (h.π a) κ) :=
     ((h.incl_l alg).post_l alg (alg.const_l Z rx)).congr_l fun _ _ _ _ => by rw [rk]
-  obtain_dep ⟨R,hr,member⟩ := s.entry_l A hw wk reg h
-  obtain_dep ⟨T,ht,small⟩ := sub
-  obtain_dep ⟨C,c,left,right⟩ := Fs_system_d.align_l A hw wk reg hr ht
+  haveₛ⟨R,hr,member⟩ := s.entry_l A hw wk reg h
+  haveₛ⟨T,ht,small⟩ := sub
+  haveₛ⟨C,c,left,right⟩ := Fs_system_d.align_l A hw wk reg hr ht
   obtainₛ B, _rb, read := ⟪a,b ∈ X | ∃ v ∈ F, rd_entry0_sat_l(a,v,⌜h.e⌝ₛ)⟫ using I
   have spec a b : Rd_entry_d a b B ↔ M.mem a X ∧ M.mem b X ∧ M.mem (h.π a) F := by
     refine (read a b).trans (and_congr_right fun ax => and_congr_right fun _ => ?_)
@@ -75,9 +76,9 @@ theoremₛ trace_l {F} (club) : Good (fun a _ => M.mem (h.π a) F) := by
   obtain ⟨bx,vx⟩ := m.map.bound_l bv
   have low : M.MemberSubset (h.π a) κ ↔ M.MemberSubset (h.π u) κ :=
     (small a ax b bx).symm.trans ((right i ic j jc f g sh fg a b u v au bv).trans (small u ux v vx))
-  obtain_dep ⟨L, cl, fixed⟩ := oc_fixed_club_l A hw wk reg
-  obtain_dep ⟨E, ce, seeds⟩ := s.seeds
-  obtain_dep ⟨W, cw, meet⟩ := oc_inter_club_l I Z hw wk reg cl ce
+  haveₛ⟨L, cl, fixed⟩ := oc_fixed_club_l A hw wk reg
+  haveₛ⟨E, ce, seeds⟩ := s.seeds
+  haveₛ⟨W, cw, meet⟩ := oc_inter_club_l I Z hw wk reg cl ce
   have agree t (tw : M.mem t W) (jt : M.mem j t) : M.mem t (h.π a) ↔ M.mem t (h.π u) := by
     have tk := cw.1.1 t tw
     have tx := s.trans κ s.index t tk
@@ -87,10 +88,10 @@ theoremₛ trace_l {F} (club) : Good (fun a _ => M.mem (h.π a) F) := by
       ((left i ic j jc f g sh fg t a t u tg au).trans (member t tx u ux))
   have tail {x y} (low : M.MemberSubset x κ → M.MemberSubset y κ)
       (eq : ∀ t, M.mem t W → M.mem j t → M.mem t x → M.mem t y) (xf : M.mem x F) : M.mem y F := by
-    obtain_dep ⟨xk, P, cp, px⟩ := (club x).mp xf
-    obtain_dep ⟨Q,cq,both⟩ := oc_inter_club_l I Z hw wk reg cw cp
-    obtain_dep ⟨J,cc,after⟩ := oc_tail_club_l k reg.isLimitOrdinal sh.2.1
-    obtain_dep ⟨N,cn,on'⟩ := oc_inter_club_l I Z hw wk reg cq cc
+    haveₛ⟨xk, P, cp, px⟩ := (club x).mp xf
+    haveₛ⟨Q,cq,both⟩ := oc_inter_club_l I Z hw wk reg cw cp
+    haveₛ⟨J,cc,after⟩ := oc_tail_club_l k reg.isLimitOrdinal sh.2.1
+    haveₛ⟨N,cn,on'⟩ := oc_inter_club_l I Z hw wk reg cq cc
     refine (club y).mpr ⟨low xk,N,cn,fun t tn => ?_⟩
     obtain ⟨tq,tj⟩ := (on' t).mp tn
     obtain ⟨tw,tp⟩ := (both t).mp tq

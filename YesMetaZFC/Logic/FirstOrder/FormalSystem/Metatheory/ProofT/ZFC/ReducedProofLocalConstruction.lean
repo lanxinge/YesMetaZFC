@@ -80,7 +80,7 @@ theoremₛ header_projection (h𝒩)
     (hHeader : Header code conclusion) :
     Holds (queryTest .projection).condition (node 𝒩 2 [code, z 𝒩, z 𝒩]) ∧
       Holds (queryTest .projection).condition (node 𝒩 2 [code, numeral 𝒩 1, conclusion]) := by
-  obtain_dep ⟨tag, tail, hTail, rfl⟩ := hHeader
+  haveₛ⟨tag, tail, hTail, rfl⟩ := hHeader
   have hFields : ∀ value ∈ z 𝒩 :: conclusion :: tail, mem 𝒩 value (w 𝒩) := by
     intro value hv
     rcases List.mem_cons.mp hv with rfl | hv

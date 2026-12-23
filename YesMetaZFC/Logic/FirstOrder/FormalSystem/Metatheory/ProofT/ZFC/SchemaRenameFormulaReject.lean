@@ -197,8 +197,8 @@ private theoremₛ reject_atom_matched (tag table cutoff input output)
     [values 0, values 1, nodeValue tag [values 2, values 3] , nodeValue tag [values 4, values 5]]).mp hHead).2
   simp only [List.cons.injEq, and_true] at hFields
   rcases hFields with ⟨hTable, hCutoff, hInput, hOutput⟩
-  obtain_dep ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
-  obtain_dep ⟨leftOut, rightOut, rfl, hLeftOut, hRightOut⟩ := treeValue_node_two hOutput
+  haveₛ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
+  haveₛ⟨leftOut, rightOut, rfl, hLeftOut, hRightOut⟩ := treeValue_node_two hOutput
   by_cases hLeftRun : SchemaRename.term (lifted cutoff table) left = some leftOut
   · refine ⟨SchemaObjectGraph.node (n := 6) 3 [.var 0, .var 1, .var 3, .var 5] ,
       List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩
@@ -223,8 +223,8 @@ private theoremₛ reject_binary_matched (tag table cutoff input output values) 
     [values 0, values 1, nodeValue tag [values 2, values 3] , nodeValue tag [values 4, values 5]]).mp hHead).2
   simp only [List.cons.injEq, and_true] at hFields
   rcases hFields with ⟨hTable, hCutoff, hInput, hOutput⟩
-  obtain_dep ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
-  obtain_dep ⟨leftOut, rightOut, rfl, hLeftOut, hRightOut⟩ := treeValue_node_two hOutput
+  haveₛ⟨left, right, rfl, hLeft, hRight⟩ := treeValue_node_two hInput
+  haveₛ⟨leftOut, rightOut, rfl, hLeftOut, hRightOut⟩ := treeValue_node_two hOutput
   by_cases hLeftRun : SchemaRename.formula (lifted cutoff table) left = some leftOut
   · refine ⟨SchemaObjectGraph.node (n := 6) 2 [.var 0, .var 1, .var 3, .var 5] ,
       List.mem_cons_of_mem _ List.mem_cons_self, ?_⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemReplay
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstCore
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstNameRecovery
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一核的有限序数名字
 
@@ -91,12 +92,12 @@ private theoremₛ pr_sp_name_read_l (Z : M.Models ZF) {ω A B α C c S T W z}
     exact ev ▸ (run a).mp ⟨b, hv⟩
   · intro hv
     have zC := tr T tC z code.output_l.2
-    obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k B T
+    haveₛ⟨D, cut⟩ := ra_cut_exists_l k B T
     have dC := (ja_value_closed_l K oa hC).2 T tC D (ra_cut_iff_l.mpr (fun y =>
       ((ra_cut_iff_l.mp cut) y).trans (and_congr_right fun hy => (same y (tr T tC y hy)).symm)))
     let a : Fin 8 → {y // M.mem y C} := fun j => [v 0,v 1,v 2,v 3,⟨z,zC⟩,⟨T,tC⟩,⟨W,wC⟩,⟨D,dC⟩].get j
     have va : f a = v := by rowₛ
-    obtain_dep ⟨b, hr⟩ := (run a).mpr (va.symm ▸ hv)
+    haveₛ⟨b, hr⟩ := (run a).mpr (va.symm ▸ hv)
     exact ⟨a, b, (desc a b).mpr ⟨cut, code.congr_l Z (fun y hy =>
       (((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy)).symm), va.symm ▸ data⟩, hr⟩
 
@@ -105,8 +106,8 @@ theoremₛ ra_limit_omega_l (Z) {ω ρ} (hw) (lim : M.IsLimitOrdinal ρ) : M.Mem
   rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) lim.1 with eq | lt | gt
   · balance [eq]
   · exact lim.1.transitive ω lt
-  · obtain_dep ⟨n,_,ns⟩ := hw.exists_predecessor_of_mem_of_nonempty Z gt lim.2.1
-    obtain_dep ⟨b,br,nb⟩ := lim.2.2 n ns.predecessor_mem
+  · haveₛ⟨n,_,ns⟩ := hw.exists_predecessor_of_mem_of_nonempty Z gt lim.2.1
+    haveₛ⟨b,br,nb⟩ := lim.2.2 n ns.predecessor_mem
     exact (((ns b).mp br).elim (fun bn => KP.mem_irrefl_d k n ((lim.1.mem ns.predecessor_mem).transitive b bn n nb))
       (fun eq => KP.mem_irrefl_d k n (Z.1.eq_of_same_members b n eq ▸ nb))).elim
 
@@ -129,13 +130,13 @@ theoremₛ Ra_sw_hull_d.ordinal_name_l (Z) {ω A B' α c C S ρ p β B T γ L H 
   have cl := (ja_value_closed_l K ob hB).1
   have nt := ra_limit_omega_l Z hw lim
   have nat y (yw : M.mem y ω) := ((height y).mp (nt y yw)).1
-  obtain_dep ⟨n, F, E, i, V, nw, fB, eB, fn, er, fv, ix, rows⟩ :=
+  haveₛ⟨n, F, E, i, V, nw, fB, eB, fn, er, fv, ix, rows⟩ :=
     hull.program_l Z hw og hL cl (fun y hy => ((height y).mp hy).1) nat seed xH
   have iw := hw.transitive k n nw i (by chaseₛ)
   let v : Fin 4 → {y // M.mem y B} := fun j => [⟨n,nat n nw⟩,⟨F,fB⟩,⟨E,eB⟩,⟨i,nat i iw⟩].get j
-  obtain_dep ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
+  haveₛ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
   have zB := rd_tuple_mem_l k cl data (fun j => (v j).property)
-  obtain_dep ⟨P, pB, fin, ord, U, uB, W, wB, code⟩ := ra_si_name_cover_l Z hw ob hB zB
+  haveₛ⟨P, pB, fin, ord, U, uB, W, wB, code⟩ := ra_si_name_cover_l Z hw ob hB zB
   refine ⟨P, pB, fin, fun y hy => (height y).mpr ⟨tB P pB y hy, ord y hy⟩, fun η eq pe => ?_⟩
   let w (j : Fin 4) : {y // M.mem y C} := ⟨(v j).val, bc _ (v j).property⟩
   have nam := code.congr_l Z (fun y hy => same y (bc y (tB U uB y hy)))
@@ -157,14 +158,14 @@ theoremₛ Ra_sw_hull_d.ordinal_def_l (Z) {ω A B' α c C S ρ p β B T γ L H x
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
   have pc := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))
   have sub : M.MemberSubset ρ C := fun y hy => bc y ((height y).mp hy).1
-  obtain_dep ⟨P, pB, fin, small, defn⟩ := fillₛ hull.ordinal_name_l via []
+  haveₛ⟨P, pB, fin, small, defn⟩ := hull.ordinal_name_l via []
   have un : M.IsUnionOf ρ ρ := fun x => ⟨lim.2.2 x, fun ⟨b, br, xb⟩ => lim.1.transitive b br x xb⟩
-  obtain_dep ⟨u, ur, bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
-  obtain_dep ⟨m, mw, le⟩ := fin
-  obtain_dep ⟨n, s, nw, _, fn⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  obtain_dep ⟨a, l, F, r, i, e, ha, iw, ew, en, read⟩ := pr_s1_finite_value_l I Z hw nw
+  haveₛ⟨u, ur, bound⟩ := ZF.finite_union_bound_l I Z hw lim.1 un lim.2.1 fin small
+  haveₛ⟨m, mw, le⟩ := fin
+  haveₛ⟨n, s, nw, _, fn⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
+  haveₛ⟨a, l, F, r, i, e, ha, iw, ew, en, read⟩ := pr_s1_finite_value_l I Z hw nw
     pr_sp_name_sigma1_l pr_sp_name_closed_l
-  obtain_dep ⟨V,fv,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) en (fn.1.1.mono_target_l I small) ur
+  haveₛ⟨V,fv,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) en (fn.1.1.mono_target_l I small) ur
   have w (y : {t // M.mem t C}) : Ssk_wit_d I ω c C p a i V y.val ↔ y.val = x :=
     (read fn.1.1 fn.2 bound (fv.mono_target_l I sub) app hs tr pc (bc P pB) y).trans (defn _ rfl rfl)
   exact ⟨a,l,F,r,i,e,V,ha,iw,ew,fv,fun y yc => w ⟨y,yc⟩⟩
@@ -188,7 +189,7 @@ theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ 
   case mpr =>
     rintro ⟨a, n, F, r, i, e, s, ha, iw, ew, fn, val⟩
     have cert := val
-    obtain_dep ⟨w, wC, _, _, _, _, _, _, pair⟩ := cert
+    haveₛ⟨w, wC, _, _, _, _, _, _, pair⟩ := cert
     have xc := (pair.mem_l M tr wC).1
     have sub : M.MemberSubset ρ H := fun y hy => hull.1 y ((seed y).mpr (.inl hy))
     balance [hull.2.1.2, fn.mono_target_l]
@@ -197,15 +198,15 @@ theoremₛ Ra_r1_d.hull_native_l (Z) {ω A B' α c C S ρ p β B Q d R T H x γ 
   have xc := hull.2.1.1 x xH
   have sub : M.MemberSubset ρ C := fun y hy => h.initial y ((h.height y).mp hy).1
   haveₛ lim := ja_pr1_limit_l via []
-  obtain_dep ⟨a,l,F,r,i,e,V,ha,iw,ew,fv,uniq⟩ :=
-    (fillₛ hull.ordinal_def_l via [hs, h.index.1, h.level, h.height, h.initial, hL, xH])
+  haveₛ⟨a,l,F,r,i,e,V,ha,iw,ew,fv,uniq⟩ :=
+    hull.ordinal_def_l via [hs, h.index.1, h.level, h.height, h.initial, hL, xH]
   have w (y : {t // M.mem t C}) := uniq y.val y.property
   have aC := ja_sformula_mem_l Z hw oa hC pc ha.1
   have vC := rd_finite_seq_mem_l Z hw (ja_value_closed_l K oa hC).1 pc ew (fv.mono_target_l I sub)
   have iC := sub i (ja_pr1_omega_l Z hw oa hC hρ i iw)
   let η := envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | p, a, i, V]
   have sk := ja_skw_l Z hw oa hC hs same η ha iw
-  obtain_dep ⟨y, sat, _⟩ := sk.2 ⟨⟨x, xc⟩, (w ⟨x, xc⟩).mpr rfl⟩
+  haveₛ⟨y, sat, _⟩ := sk.2 ⟨⟨x, xc⟩, (w ⟨x, xc⟩).mpr rfl⟩
   have eq := (w y).mp (sk.1 y sat)
   have val := (fillₛ pr_skw_read_l via [η.push y]).mp sat
   exact ⟨a, l, F, r, i, e, V, ha, iw, ew, fv, eq ▸ val⟩
@@ -217,12 +218,12 @@ theoremₛ Ra_r1_d.hull_atom_l (Z) {ω A B' α c C S ρ p β B Q d R H X D j b x
     (hρ h)
     (hH : Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H X D j b) (xH) (yH : M.mem y H)
     (o : Pr_name_atom) : ∃ q, M.mem q B ∧ (Rd_entry_d q q R ↔ o.read_d B' x y) := by
-  obtain_dep ⟨_, γ, L, seed, og, hL, hull⟩ := hH.hull
+  haveₛ⟨_, γ, L, seed, og, hL, hull⟩ := hH.hull
   have pc := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))
   have wo := (ra_order_coherence_l (ZF.models_kpi_l Z) og hL).2.1
-  obtain_dep ⟨a, _, _, _, i, e, s, ha, iw, ew, fs, vx⟩ := (h.hull_native_l Z hw oa hC hs same hρ og hL seed hull).mp xH
-  obtain_dep ⟨a', _, _, _, i', e', s', ha', iw', ew', fs', vy⟩ := (h.hull_native_l Z hw oa hC hs same hρ og hL seed hull).mp yH
-  obtain_dep ⟨q, qB, diag⟩ := h.name_atom_l Z hw oa hC hs same hρ og hL pc ha iw ew fs ha' iw' ew' fs' o
+  haveₛ⟨a, _, _, _, i, e, s, ha, iw, ew, fs, vx⟩ := (h.hull_native_l Z hw oa hC hs same hρ og hL seed hull).mp xH
+  haveₛ⟨a', _, _, _, i', e', s', ha', iw', ew', fs', vy⟩ := (h.hull_native_l Z hw oa hC hs same hρ og hL seed hull).mp yH
+  haveₛ⟨q, qB, diag⟩ := h.name_atom_l Z hw oa hC hs same hρ og hL pc ha iw ew fs ha' iw' ew' fs' o
   exact ⟨q, qB, diag.trans ⟨fun ⟨z, w, _, _, vz, vw, hm⟩ =>
     vz.unique_l vx wo ▸ vw.unique_l vy wo ▸ hm,
     fun hm => ⟨x, y, hull.2.1.1 x xH, hull.2.1.1 y yH, vx, vy, hm⟩⟩⟩

@@ -69,7 +69,7 @@ theoremₛ Bv_hit_d.read_l {B R z b τ U V a} (value : Bv_hit_d B R z b τ U V)
 
 theoremₛ Bv_hit_d.regular_l .. (value)
     (O : Cond_order_d M B R z) (hb : M.mem b B) (name : Name_d M B τ) : Ropen_d B R z V := by
-  obtain_dep ⟨a,check,na,_⟩ := zf_check_l M hZF hb U
+  haveₛ⟨a,check,na,_⟩ := zf_check_l M hZF hb U
   let ρ := envₛ[τ, a]
   have names : ∀ t : Term 2, Name_d M B (t.eval ρ) := by
     intro t; cases t with
@@ -90,7 +90,7 @@ theoremₛ Bv_hit_d.value_l {B R z b τ U V : M.Domain} (value O) {G : M.Domain 
     (full : ∀ a y, (extension_l M hZF B R z G).mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a)) :
     (∃ p, G p ∧ M.mem p V) ↔ ∃ q, M.mem q U ∧ (extension_l M hZF B R z G).mem (j q) H := by
-  obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 U
+  haveₛ⟨a,check,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 U
   let ρ := envₛ[τ, a]
   let η := envₛ[H, j U]
   have values : Env_val_d hZF ρ η := by
@@ -108,7 +108,7 @@ theoremₛ bv_hit_graph_l (B R z b τ K : M.Domain) : ∃ P F, M.IsPowerSetOf P 
   letₛ (point) F := ⟪U ∈ K ↦ V ∈ (𝒫(B) as P) | Bv_hit_d(B, R, z, b, τ, U, V)⟫ using I with fn, values
   case value =>
     intro U _
-    obtain_dep ⟨V, hv⟩ := bv_hit_exists_l hZF B R z b τ U
+    haveₛ⟨V, hv⟩ := bv_hit_exists_l hZF B R z b τ U
     refine ⟨V, (hP V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
     intro W hw
     exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
@@ -156,13 +156,13 @@ theoremₛ nh_exists_l {B R z b p Q T w 𝒟 τ} (O : Cond_order_d M B R z)
     (small : Cond_order_d M Q T w) (hb : M.mem b B) (hp : M.mem p B) (hz : p ≠ z)
     (pb : Entry_d M p b R) (power : M.IsPowerSetOf 𝒟 Q) (name : Gn_d B R z b Q T w 𝒟 τ p) :
     ∃ K S e C L V d F, Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F := by
-  obtain_dep ⟨K,S,e,family,empty,order,source⟩ := ropen_completion_l hZF small
-  obtain_dep ⟨J,V,d,largeFamily,largeEmpty,largeOrder,large⟩ := ropen_completion_l hZF O
-  obtain_dep ⟨C,cone,point,minimal⟩ := ropen_condition_l hZF O hp hz
-  obtain_dep ⟨L,interval⟩ := BooleanZF.bi_exists_l I hZF J V C ((largeFamily C).mpr cone)
+  haveₛ⟨K,S,e,family,empty,order,source⟩ := ropen_completion_l hZF small
+  haveₛ⟨J,V,d,largeFamily,largeEmpty,largeOrder,large⟩ := ropen_completion_l hZF O
+  haveₛ⟨C,cone,point,minimal⟩ := ropen_condition_l hZF O hp hz
+  haveₛ⟨L,interval⟩ := BooleanZF.bi_exists_l I hZF J V C ((largeFamily C).mpr cone)
   have target := interval.complete_l I large
-  obtain_dep ⟨P,projection,project⟩ := interval.project_l I hZF large.toBoolean_d
-  obtain_dep ⟨_,F₀,_,fn₀,graph₀⟩ := bv_hit_graph_l hZF B R z b τ K
+  haveₛ⟨P,projection,project⟩ := interval.project_l I hZF large.toBoolean_d
+  haveₛ⟨_,F₀,_,fn₀,graph₀⟩ := bv_hit_graph_l hZF B R z b τ K
   have fn₀ : M.IsSetFunctionFromTo I F₀ K J := ⟨fn₀.1,fn₀.2.1,fun U hU => by
     chaseₛ [fn₀] at U as ⟨W,_,uw⟩
     exact ⟨W,(largeFamily W).mpr (((graph₀ U W).mp uw).2.regular_l hZF O hb name.1),uw⟩⟩
@@ -176,7 +176,7 @@ theoremₛ nh_exists_l {B R z b p Q T w 𝒟 τ} (O : Cond_order_d M B R z)
   · intro X Y hx hy
     balance [largeOrder]
   · intro U X ux
-    obtain_dep ⟨_,W,uw,wx⟩ := (compose U X).mp ux
+    haveₛ⟨_,W,uw,wx⟩ := (compose U X).mp ux
     exact ⟨W,((graph₀ U W).mp uw).2,ropen_meet_values_l hZF largeFamily largeOrder large.toBoolean_d
       (by chaseₛ) interval.bound ((project W X).mp wx).2⟩
 

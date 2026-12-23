@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderHistory
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHistoryLocal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对有序微层的极限历史
 
@@ -43,14 +44,14 @@ private theoremₛ ra_order_seen_congr_l (k : M.Models KP) (ρ η : Env M 1) {B 
 private theoremₛ ra_order_seen_of_in_l (k ρ) {B a p}
     (tb) (oa : M.IsOrdinal a) (h : Si_cert_d B (rc_value_s ra_order_op_s) ρ a p) :
     Ra_order_seen_d (ρ.bound 0) B a p := by
-  obtain_dep ⟨T, hT, tt, hpT, hm⟩ := h
-  obtain_dep ⟨D, _, c, ha, _⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ a p T).mp hm
+  haveₛ⟨T, hT, tt, hpT, hm⟩ := h
+  haveₛ⟨D, _, c, ha, _⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ a p T).mp hm
   exact ⟨oa, tb T hT a (tt D c.domain a ha), tb T hT p hpT, T, hT, (ra_order_wit_read_l ρ a p T).mpr hm⟩
 
 private theoremₛ ra_order_seen_state_l (k ρ) {B a p}
     (h : Ra_order_seen_d (ρ.bound 0) B a p) : Ra_order_rec_d (ρ.bound 0) a p := by
-  obtain_dep ⟨T, _, hm⟩ := h.2.2.2
-  obtain_dep ⟨D, F, c, ha, hp⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ a p T).mp
+  haveₛ⟨T, _, hm⟩ := h.2.2.2
+  haveₛ⟨D, F, c, ha, hp⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ a p T).mp
     ((ra_order_wit_read_l ρ a p T).mp hm)
   exact (ra_order_rec_read_l k ρ a p).mp ⟨T, D, F, c, ha, hp⟩
 
@@ -59,7 +60,7 @@ private theoremₛ ra_order_seen_lt_l (K : M.Models KPi) (ρ) {a B R b p}
     (seen : Ra_order_seen_d (ρ.bound 0) B b p) : M.mem b a := by
   let k := (KPi.models_iff_l.mp K).1
   have state := ra_order_seen_state_l k ρ seen
-  obtain_dep ⟨U, S, tag⟩ := ra_order_rec_pair_l K state
+  haveₛ⟨U, S, tag⟩ := ra_order_rec_pair_l K state
   have tb := (ra_order_coherence_l K oa h).1
   have hu := (po_pair_bound_l tb seen.2.2.1 tag).1
   have v : Ra_order_value_d (ρ.bound 0) b U S := ⟨p, state, tag⟩
@@ -108,7 +109,7 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
       ∃ q, M.mem q B ∧ Ra_order_seen_d P B b q := by
     simp only [schema_read, ra_order_indices_s, Formula.satisfies_existsMem_iff, ra_order_seen_sat_l k]
     rfl
-  obtain_dep ⟨I, hI, hi⟩ := fillₛ rd_bounded_filter_l via [cl.1, ra_order_indices_s, params]
+  haveₛ⟨I, hI, hi⟩ := rd_bounded_filter_l via [cl.1, ra_order_indices_s, params]
   have e : I = a := by
     apply k.1.eq_of_same_members
     intro b
@@ -122,49 +123,49 @@ theoremₛ ra_order_limit_in_l (K ρ) {C a B R p}
       kpair0_sat_l k.1, ra_order_seen_sat_l k]
     exact exists_congr fun b => and_congr_right fun _ => exists_congr fun q =>
       and_congr_right fun _ => and_congr_right fun _ => trace b q
-  obtain_dep ⟨F, hF, hf⟩ := fillₛ rd_bounded_filter_l via [cl.1, ra_order_rows_s, params]
+  haveₛ⟨F, hF, hf⟩ := rd_bounded_filter_l via [cl.1, ra_order_rows_s, params]
   have row z := (hf z).trans (and_congr_right fun _ => rowSat z)
   have entry b q : Rd_entry_d b q F ↔ M.mem b a ∧ Ra_order_rec_d (ρ.bound 0) b q := by
     constructor
     · rintro ⟨z, tag, hz⟩
-      obtain_dep ⟨_, i, _, r, _, tag', hs⟩ := (row z).mp hz
+      haveₛ⟨_, i, _, r, _, tag', hs⟩ := (row z).mp hz
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag' tag
       exact ⟨ra_order_seen_lt_l K ρ oa.1 lev hs, ra_order_seen_state_l k ρ hs⟩
     · rintro ⟨hb, hq⟩
       have h := see b hb q hq
-      obtain_dep ⟨z, tag⟩ := (kp_pair_l k).total b q
+      haveₛ⟨z, tag⟩ := (kp_pair_l k).total b q
       exact ⟨z, tag, (row z).mpr ⟨cb.1 .opair b q b h.2.1 h.2.2.1 h.2.1 z (rd_opair_value_l k.1 tag),
         b, h.2.1, q, h.2.2.1, tag, h⟩⟩
   have fn : Fn0_d a B F := by
     refine ⟨?_, ?_, fun i _ q _ r _ hq hr => ra_order_rec_unique_l K ((entry i q).mp hq).2 ((entry i r).mp hr).2⟩
     · balance via []
     · intro i hi
-      obtain_dep ⟨q, h⟩ := find i hi
+      haveₛ⟨q, h⟩ := find i hi
       exact ⟨q, h.2.2.1, (entry i q).mpr ⟨hi, ra_order_seen_state_l k ρ h⟩⟩
   have op := ra_order_op_in_l k ρ cl tc hB tb hF (fillₛ ra_order_prefix_op_l via []) (by
     intro x hx
-    obtain_dep ⟨b, he⟩ := hx
-    obtain_dep ⟨hb, hx⟩ := (entry b x).mp he
-    obtain_dep ⟨U, S, tag⟩ := ra_order_rec_pair_l K hx
+    haveₛ⟨b, he⟩ := hx
+    haveₛ⟨hb, hx⟩ := (entry b x).mp he
+    haveₛ⟨U, S, tag⟩ := ra_order_rec_pair_l K hx
     have xu := see b hb x hx
-    obtain_dep ⟨T, hT, hm⟩ := xu.2.2.2
-    obtain_dep ⟨D, G, c, _, hxG⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ b x T).mp ((ra_order_wit_read_l ρ b x T).mp hm)
+    haveₛ⟨T, hT, hm⟩ := xu.2.2.2
+    haveₛ⟨D, G, c, _, hxG⟩ := (rc_matrix_sat_l k.1 ra_order_op_s ρ b x T).mp ((ra_order_wit_read_l ρ b x T).mp hm)
     have rBound := po_pair_bound_l c.trans (c.function.bound_l hxG).2 tag
     have hu := (ra_order_coherence_l K (oa.1.mem hb) ⟨x, hx, tag⟩).1
     obtainₛ q from ra_order_state_total_l k (ρ.bound 0) x
-    obtain_dep ⟨N, hN, _, hqN, mat⟩ := ra_order_state_in_l k ρ cb tb (po_pair_bound_l tb xu.2.2.1 tag).1
+    haveₛ⟨N, hN, _, hqN, mat⟩ := ra_order_state_in_l k ρ cb tb (po_pair_bound_l tb xu.2.2.1 tag).1
       hu tag ⟨T, hT, c.trans, rBound.2⟩ hq
     exact ⟨q, N, tb N hN q hqN, hN, mat⟩) (fun x ⟨i, hx⟩ => (fn.bound_l hx).2)
-  obtain_dep ⟨L, hL, tl, _, hFL⟩ := rd_bounded_enclosed_l k cl.1 hB tb hF (fun z hz => ((row z).mp hz).1)
-  obtain_dep ⟨T, hT, c⟩ := rc_local_cover_l k cl.1 hB tb oa.1.transitive fn
+  haveₛ⟨L, hL, tl, _, hFL⟩ := rd_bounded_enclosed_l k cl.1 hB tb hF (fun z hz => ((row z).mp hz).1)
+  haveₛ⟨T, hT, c⟩ := rc_local_cover_l k cl.1 hB tb oa.1.transitive fn
     (rd_transitive_enclosed_l k cl.1 haC oa.1.transitive) ⟨L, hL, tl, hFL⟩ ra_order_op_s ρ (by
       intro b hb q hq
-      obtain_dep ⟨r, h⟩ := prev b hb
+      haveₛ⟨r, h⟩ := prev b hb
       have state := ra_order_seen_state_l k ρ (ra_order_seen_of_in_l k ρ tb (oa.1.mem hb) h)
-      obtain_dep ⟨N, hN, _, _, mat⟩ := h
+      haveₛ⟨N, hN, _, _, mat⟩ := h
       have e := ra_order_rec_unique_l K state ((entry b q).mp hq).2
       subst r
-      obtain_dep ⟨G, hG, w, hw, fnG, ge, gw⟩ := ra_order_witness_prefix_l K ρ mat
+      haveₛ⟨G, hG, w, hw, fnG, ge, gw⟩ := ra_order_witness_prefix_l K ρ mat
       refine ⟨G, tb N hN G hG, w, tb N hN w hw, ⟨(fn0_function_l k fnG).1.1, fun i v => ?_⟩, gw⟩
       exact (ge i v).trans (and_congr_right fun hi =>
         ⟨fun h => (entry i v).mpr ⟨oa.1.transitive b hb i hi, h⟩, fun h => ((entry i v).mp h).2⟩))
@@ -197,13 +198,13 @@ theoremₛ ra_order_history_in_l (K) {A C a U R p}
   · have e' := k.1.eq_of_same_members U b (fun t => iff_of_false ((ra_order_zero_l K e lev).1 t) (e t))
     exact ra_order_empty_in_l K ρ cl tc (e' ▸ hU) e hp
   · obtainₛ q from ra_order_rec_exists_l K A c
-    obtain_dep ⟨V, S, qtag⟩ := ra_order_rec_pair_l K hq
+    haveₛ⟨V, S, qtag⟩ := ra_order_rec_pair_l K hq
     have hV := tc U hU V (ra_order_mem_l K ob hs.predecessor_mem ⟨q, hq, qtag⟩ lev)
     have old := (sat c).mp (ih c hs.predecessor_mem) oc C V S q hq qtag hV tc cl
     balance [ra_order_successor_in_l]
   · refine ra_order_limit_in_l K ρ cl tc hU lim hp tag fun c hc => ?_
     obtainₛ q from ra_order_rec_exists_l K A c
-    obtain_dep ⟨V, S, qtag⟩ := ra_order_rec_pair_l K hq
+    haveₛ⟨V, S, qtag⟩ := ra_order_rec_pair_l K hq
     have hV := ra_order_mem_l K ob hc ⟨q, hq, qtag⟩ lev
     exact ⟨q, (sat c).mp (ih c hc) (ob.mem hc) U V S q hq qtag hV
       (ra_order_coherence_l K ob lev).1 (ra_order_limit_closed_l K lim lev)⟩

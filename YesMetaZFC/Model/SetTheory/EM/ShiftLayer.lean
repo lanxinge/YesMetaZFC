@@ -26,15 +26,15 @@ theoremₛ Fs_system_d.fixed_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ)
     (s : Fs_system_d k ω κ X H S) (xx : M.mem x X) :
     ∃ D, Oc_shift_d I κ D ∧ ∀ ⦃a b f g⦄, M.mem a D → Ot_shift_d I κ a b f →
       Rd_entry_d f g H → Rd_entry_d x x g := by
-  obtain_dep ⟨p, xp⟩ := s.total x xx
+  haveₛ⟨p, xp⟩ := s.total x xx
   obtain ⟨_, fin, sub⟩ := s.finite xp
-  obtain_dep ⟨d, dk, top⟩ : ∃ d, M.mem d κ ∧ ∀ i, M.mem i p → M.mem i d ∨ i = d := by
+  obtain ⟨d, dk, top⟩ : ∃ d, M.mem d κ ∧ ∀ i, M.mem i p → M.mem i d ∨ i = d := by
     by_cases ne : ∃ i, M.mem i p
-    · obtain_dep ⟨d, dp, top⟩ := fillₛ ZF.finite_max_l via [lim.1]
+    · haveₛ⟨d, dp, top⟩ := ZF.finite_max_l via [lim.1]
       balance via []
-    · obtain_dep ⟨d, dk⟩ := lim.2.1
+    · haveₛ⟨d, dk⟩ := lim.2.1
       exact ⟨d,dk,fun i ip => (ne ⟨i,ip⟩).elim⟩
-  obtain_dep ⟨D,c,read⟩ := oc_tail_club_l k lim dk
+  haveₛ⟨D,c,read⟩ := oc_tail_club_l k lim dk
   refine ⟨D,⟨c,?_⟩,?_⟩
   · intro a ad b _ f h i j ij
     have fn := h.map_l I
@@ -53,13 +53,13 @@ theoremₛ bounded_l (hw lim) {d} (dx : M.mem d X)
     (P : M.Domain → M.Domain → M.Domain → Prop)
     (read : ∀ ρ : Env M 3, Formula.satisfies ρ φ ↔ P (ρ.bound 2) (ρ.bound 1) (ρ.bound 0)) :
     Rj_rel_d X (Fs_good_d k κ H) (P d) := by
-  obtain_dep ⟨C,c,fix⟩ := s.toFs_system_d.fixed_l Z hw lim dx
+  haveₛ⟨C,c,fix⟩ := s.toFs_system_d.fixed_l Z hw lim dx
   let ψ : BinarySchema 1 := ⟨closedₛ[cp] φ⟩
   let ρ : Env M 1 := ⟨fun _ => d,fun _ => d⟩
   have sat x y : ψ.denote ρ x y ↔ P d x y := by
     simp only [ψ, schema_eval]
     exact read ((ρ.push x).push y)
-  obtain_dep ⟨R,_,spec⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ X
+  haveₛ⟨R,_,spec⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ X
   have row x y : Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ P d x y :=
     (spec x y).trans (and_congr Iff.rfl (and_congr Iff.rfl (sat x y)))
   apply s.toFs_system_d.form_l Z c row

@@ -23,22 +23,22 @@ include hZF
 theoremₛ jt_params_l {ω X Q T B} (hw : M.IsOmega ω) (hQ : M.mem Q X) (hT : M.mem T X)
     (fb : Fn0_d ω X B) : ∃ C, Jt_params_d ω X Q T C ∧
       ∀ i x, Rd_entry_d i x B → ∃ k, Rd_entry_d k x C := by
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨B',fb',first⟩ := cons_omega_l I hZF hw empty hT (fn0_function_l (ZF.modelsKP hZF) fb)
-  obtain_dep ⟨C,fc,second⟩ := cons_omega_l I hZF hw empty hQ fb'
-  obtain_dep ⟨one,succ,_⟩ := hw.1.2 o ho
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨B',fb',first⟩ := cons_omega_l I hZF hw empty hT (fn0_function_l (ZF.modelsKP hZF) fb)
+  haveₛ⟨C,fc,second⟩ := cons_omega_l I hZF hw empty hQ fb'
+  haveₛ⟨one,succ,_⟩ := hw.1.2 o ho
   refine ⟨C,⟨by balance [fn0_of_function_l] ,⟨o,(second.2 o Q).mpr (Or.inl ⟨rfl,rfl⟩)⟩,
     ⟨one,(second.2 one T).mpr (Or.inr ⟨o,(first.2 o T).mpr (Or.inl ⟨rfl,rfl⟩),succ⟩)⟩⟩,?_⟩
   intro i x ix
-  obtain_dep ⟨j,next,hj⟩ := hw.1.2 i (fb.bound_l ix).1
-  obtain_dep ⟨k,next',_⟩ := hw.1.2 j hj
+  haveₛ⟨j,next,hj⟩ := hw.1.2 i (fb.bound_l ix).1
+  haveₛ⟨k,next',_⟩ := hw.1.2 j hj
   balance [second.2, first.2]
 
 /-- 有限指定参数和原无限参数列一同登记，随后加入偏序的两项参数。 -/
 theoremₛ jt_params_finite_l .. (hw hQ hT fb) {n} (s : Fin n → M.Domain) (inside : ∀ i, M.mem (s i) X) :
     ∃ C, Jt_params_d ω X Q T C ∧ (∀ i, ∃ k, Rd_entry_d k (s i) C) ∧
       ∀ i x, Rd_entry_d i x B → ∃ k, Rd_entry_d k x C := by
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   have prepend : ∀ n (s : Fin n → M.Domain), (∀ i, M.mem (s i) X) →
       ∃ C, Fn0_d ω X C ∧ (∀ i, ∃ k, Rd_entry_d k (s i) C) ∧
         ∀ i x, Rd_entry_d i x B → ∃ k, Rd_entry_d k x C := by
@@ -47,16 +47,16 @@ theoremₛ jt_params_finite_l .. (hw hQ hT fb) {n} (s : Fin n → M.Domain) (ins
     | zero => exact fun _ _ => ⟨B,fb,(fun i => Fin.elim0 i),fun i _ ix => ⟨i,ix⟩⟩
     | succ n ih =>
       intro s inside
-      obtain_dep ⟨C,fc,points,old⟩ := ih (fun i => s i.succ) (fun i => inside i.succ)
-      obtain_dep ⟨D,fd,cons⟩ := cons_omega_l I hZF hw empty (inside 0) (fn0_function_l (ZF.modelsKP hZF) fc)
+      haveₛ⟨C,fc,points,old⟩ := ih (fun i => s i.succ) (fun i => inside i.succ)
+      haveₛ⟨D,fd,cons⟩ := cons_omega_l I hZF hw empty (inside 0) (fn0_function_l (ZF.modelsKP hZF) fc)
       have next {i x} (ix : Rd_entry_d i x C) : ∃ k, Rd_entry_d k x D := by
-        obtain_dep ⟨k,succ,_⟩ := hw.1.2 i (fc.bound_l ix).1
+        haveₛ⟨k,succ,_⟩ := hw.1.2 i (fc.bound_l ix).1
         exact ⟨k,(cons.2 k x).mpr (Or.inr ⟨i,ix,succ⟩)⟩
       exact ⟨D,by balance [fn0_of_function_l] ,
         Fin.cases ⟨o,(cons.2 o (s 0)).mpr (Or.inl ⟨rfl,rfl⟩)⟩ (fun i => (points i).elim fun _ edge => next edge),
         fun i x ix => (old i x ix).elim fun _ edge => next edge⟩
-  obtain_dep ⟨D,fd,points,old⟩ := prepend n s inside
-  obtain_dep ⟨C,params,cover⟩ := jt_params_l hZF hw hQ hT fd
+  haveₛ⟨D,fd,points,old⟩ := prepend n s inside
+  haveₛ⟨C,params,cover⟩ := jt_params_l hZF hw hQ hT fd
   exact ⟨C,params,fun i => (points i).elim fun k edge => cover k (s i) edge,
     fun i x ix => (old i x ix).elim fun k edge => cover k x edge⟩
 

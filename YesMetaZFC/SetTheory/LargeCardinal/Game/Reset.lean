@@ -26,11 +26,11 @@ theoremₛ tg_reset_type_l {ω e l n ν η X δ U D S}
   have oe := ol.mem hl.predecessor_mem
   have zero := tg_graph_empty_l I he
   have empty : M.IsSetFunctionFromTo I e e X := ⟨zero.1, zero.2, fun i hi => (he i hi).elim⟩
-  obtain_dep ⟨r₀, fn₀, _, first⟩ := tt_column_append_l hZF oe hl empty hS
-  obtain_dep ⟨r, fn, keep, last⟩ := tt_column_append_l hZF ol hln fn₀ (ZF.v_ordinal_mem_l I hZF hX hη.predecessor_mem)
+  haveₛ⟨r₀, fn₀, _, first⟩ := tt_column_append_l hZF oe hl empty hS
+  haveₛ⟨r, fn, keep, last⟩ := tt_column_append_l hZF ol hln fn₀ (ZF.v_ordinal_mem_l I hZF hX hη.predecessor_mem)
   have rS := (keep e S hl.predecessor_mem).mpr first
-  obtain_dep ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨δ, point⟩
-  obtain_dep ⟨T, truth, _⟩ := tt_truth_exists_l I hZF ω c n r δ D
+  haveₛ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨δ, point⟩
+  haveₛ⟨T, truth, _⟩ := tt_truth_exists_l I hZF ω c n r δ D
   have type : Tt_realized_d I ω c X R n r δ U D T :=
     ⟨model.1, hn, by balance [fn0_of_function_l] , point, constants, pool, truth⟩
   have set : Sg_set_d I e l r e := by
@@ -39,9 +39,9 @@ theoremₛ tg_reset_type_l {ω e l n ν η X δ U D S}
     rintro ⟨i, hi, ne, _⟩
     exact ((hl i).mp hi).elim (he i) (fun eq => ne (hZF.1.eq_of_same_members i e eq))
   have trans := v_transitive_l I hX
-  obtain_dep ⟨q₀, hq₀, nodeRead⟩ := fillₛ tt_node_query_l via [hln.predecessor_mem, hl.predecessor_mem]
-  obtain_dep ⟨q₁, hq₁, rootRead⟩ := fillₛ tt_root_query_l via [on.transitive l hln.predecessor_mem e hl.predecessor_mem]
-  obtain_dep ⟨q₂, hq₂, maxRead⟩ := tt_max_query_l hZF hω hln.predecessor_mem pool
+  haveₛ⟨q₀, hq₀, nodeRead⟩ := tt_node_query_l via [hln.predecessor_mem, hl.predecessor_mem]
+  haveₛ⟨q₁, hq₁, rootRead⟩ := tt_root_query_l via [on.transitive l hln.predecessor_mem e hl.predecessor_mem]
+  haveₛ⟨q₂, hq₂, maxRead⟩ := tt_max_query_l hZF hω hln.predecessor_mem pool
   refine_pack ⟨c, R, r, T, q₀, q₁, q₂, model, type, rS, last, ⟨hq₀, nodeRead⟩, ?_, ⟨hq₁, rootRead⟩, ?_, ⟨hq₂, maxRead⟩, ?_⟩
   · exact (nodeRead c X R r δ T S model trans type rS).mpr
       ⟨e, constants e heU, set, (tg_node_empty_l I hZF.1 he).mpr root⟩

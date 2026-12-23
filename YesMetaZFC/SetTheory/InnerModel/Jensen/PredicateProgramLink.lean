@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredHull
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestHullImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 运算图在目标闭集上的交换
 
@@ -34,10 +35,10 @@ theoremₛ comp_l (hf : Fn0_d X X F) (hg : Fn0_d X X G) (ht : Fn0_d X X T)
     (dst : ∀ ⦃x a z⦄, Rd_entry_d x a H → Rd_entry_d a z J → Rd_entry_d x z V) :
     Ra_link_d j U T V := by
   intro x y u v xy yu xu yv
-  obtain_dep ⟨a,ax,xa⟩ := hf.2.1 x (ht.bound_l xu).1
-  obtain_dep ⟨b,by',yb⟩ := hf'.2.1 y (ht'.bound_l yv).1
-  obtain_dep ⟨z,_,az⟩ := hg.2.1 a ax
-  obtain_dep ⟨w,_,bw⟩ := hg'.2.1 b by'
+  haveₛ⟨a,ax,xa⟩ := hf.2.1 x (ht.bound_l xu).1
+  haveₛ⟨b,by',yb⟩ := hf'.2.1 y (ht'.bound_l yv).1
+  haveₛ⟨z,_,az⟩ := hg.2.1 a ax
+  haveₛ⟨w,_,bw⟩ := hg'.2.1 b by'
   obtain rfl := (fn0_function_l k ht).1.2 x z u (src xa az) xu
   obtain rfl := (fn0_function_l k ht').1.2 y w v (dst yb bw) yv
   balance [right, left, keep]
@@ -52,18 +53,18 @@ include sx sy f tx ty
 theoremₛ coord_link_l {left} (src : Ra_coord_graph_d left X F) (dst : Ra_coord_graph_d left Y G) :
     Ra_link_d j U F G := by
   intro x a y b xa _ xy ab
-  obtain_dep ⟨v,_,yv⟩ := f.inject.1.2.2 y (src.1.bound_l xy).2
+  haveₛ⟨v,_,yv⟩ := f.inject.1.2.2 y (src.1.bound_l xy).2
   suffices v = b from this ▸ yv
   apply Ra_coord_d.unique_l _ (dst.2 _ _ ab)
   rcases src.2 _ _ xy with ⟨z,zx,pair⟩ | ⟨bad,rfl⟩
-  · obtain_dep ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
+  · haveₛ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
     refine .inl ⟨w,wy,?_⟩
     cases left
     · exact (f.kpair_l k sx sy tx ty zw yv xa).mp pair
     · exact (f.kpair_l k sx sy tx ty yv zw xa).mp pair
   · refine .inr ⟨?_,f.inject.1.1.2 _ _ _ yv xa⟩
     rintro ⟨_,_,tag⟩
-    obtain_dep ⟨_,_,_,_,pair⟩ := fillₛ f.kpair_preimage_l via []
+    haveₛ⟨_,_,_,_,pair⟩ := f.kpair_preimage_l via []
     exact bad ⟨_,_,pair⟩
 
 theoremₛ zip_link_l (cx : Rd_closed_d X) (cy : Rd_closed_d Y)
@@ -74,15 +75,15 @@ theoremₛ zip_link_l (cx : Rd_closed_d X) (cy : Rd_closed_d Y)
     (dst : ∀ ⦃x a b p⦄, Rd_entry_d x a H → Rd_entry_d x b J → KPair_d M p a b → Rd_entry_d x p V) :
     Ra_link_d j U T V := by
   intro x y u v xy yu xu yv
-  obtain_dep ⟨a,ax,xa⟩ := hf.2.1 x (ht.bound_l xu).1
-  obtain_dep ⟨b,bx,xb⟩ := hg.2.1 x (ht.bound_l xu).1
-  obtain_dep ⟨z,zy,yz⟩ := hf'.2.1 y (ht'.bound_l yv).1
-  obtain_dep ⟨w,wy,yw⟩ := hg'.2.1 y (ht'.bound_l yv).1
-  obtain_dep ⟨p,px,ab⟩ := cx.pair_l k ax bx
-  obtain_dep ⟨q,_,zw⟩ := cy.pair_l k zy wy
+  haveₛ⟨a,ax,xa⟩ := hf.2.1 x (ht.bound_l xu).1
+  haveₛ⟨b,bx,xb⟩ := hg.2.1 x (ht.bound_l xu).1
+  haveₛ⟨z,zy,yz⟩ := hf'.2.1 y (ht'.bound_l yv).1
+  haveₛ⟨w,wy,yw⟩ := hg'.2.1 y (ht'.bound_l yv).1
+  haveₛ⟨p,px,ab⟩ := cx.pair_l k ax bx
+  haveₛ⟨q,_,zw⟩ := cy.pair_l k zy wy
   obtain rfl := (fn0_function_l k ht).1.2 x p u (src xa xb ab) xu
   obtain rfl := (fn0_function_l k ht').1.2 y q v (dst yz yw zw) yv
-  obtain_dep ⟨r,_,pr⟩ := f.inject.1.2.2 _ px
+  haveₛ⟨r,_,pr⟩ := f.inject.1.2.2 _ px
   have rw := (f.kpair_l k sx sy tx ty (left _ _ _ _ xy yu xa yz) (right _ _ _ _ xy yu xb yw) pr).mp ab
   balance [kpair_unique_l]
 
@@ -98,18 +99,18 @@ theoremₛ answer_link_l {D E} (cl : Rd_closed_d U)
     left ((src z).mp zu).1 ((src w).mp wu).1 ((src z).mp zu).2 ((src w).mp wu).2
   have pull b (bv : M.mem b v) : ∃ a, M.mem a u ∧ Rd_entry_d a b j := by
     obtain ⟨by',eb⟩ := (dst b).mp bv
-    obtain_dep ⟨a,ab⟩ := ran b (cl.of_singleton_l vu (dst.success_l right by' eb))
+    haveₛ⟨a,ab⟩ := ran b (cl.of_singleton_l vu (dst.success_l right by' eb))
     exact ⟨a,(src a).mpr ⟨f.inject.1.input_mem_of_pairMember ab,back ab eb⟩,ab⟩
-  obtain_dep ⟨w,_,uw⟩ := f.inject.1.2.2 u ux
+  haveₛ⟨w,_,uw⟩ := f.inject.1.2.2 u ux
   suffices v = w from this.symm ▸ uw
   apply Z.1.eq_of_same_members
   intro b
   rw [f.subsingleton_l k sx sy tx ty uw one b]
   refine ⟨pull b,?_⟩
   rintro ⟨a,au,ab⟩
-  obtain_dep ⟨z,zy,hit⟩ := some a ((src a).mp au).1 ((src a).mp au).2
+  haveₛ⟨z,zy,hit⟩ := some a ((src a).mp au).1 ((src a).mp au).2
   have zv := (dst z).mpr ⟨zy,hit⟩
-  obtain_dep ⟨a',au',az⟩ := pull z zv
+  haveₛ⟨a',au',az⟩ := pull z zv
   obtain rfl := one a' a au' au
   balance [f.inject.1.1.2]
 
@@ -129,10 +130,10 @@ theoremₛ min_link_l (cx) (cu : Rd_closed_d U)
   · intro a b ab win
     refine ⟨(pos ab).mpr win.1,?_⟩
     intro z zx za hit
-    obtain_dep ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
+    haveₛ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
     exact win.2 w wy ((ord zw ab).mp za) ((pos zw).mp hit)
   · intro a ax win
-    obtain_dep ⟨b,by',ab⟩ := f.inject.1.2.2 a ax
+    haveₛ⟨b,by',ab⟩ := f.inject.1.2.2 a ax
     exact (ra_win_iff_l Z wy).mpr ⟨b,by',(pos ab).mp win.1⟩
 
 end Spred_s0map_d

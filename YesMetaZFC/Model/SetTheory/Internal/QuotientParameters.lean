@@ -22,13 +22,13 @@ theoremₛ sq_initial_l (bw : M.mem b ω) (ff : M.IsSetFunctionFromTo I f ω X)
   · obtainₛ A,read := ⟪i ∈ ω | ∃ g ∈ D, Sq_match_d(i,J,f,g)⟫ using I
     exact ⟨A,read⟩
   · intro z zero
-    obtain_dep ⟨p,py⟩ := ne
+    haveₛ⟨p,py⟩ := ne
     obtainₛ g,fg,_eq := ⟪ω ↦ p ∈ Y⟫ using I
     exact ⟨g,(space g).mpr fg,fun j jz => (zero j jz).elim⟩
   · rintro i iw ⟨g,gd,match'⟩ t step
-    obtain_dep ⟨x,xx,ix⟩ := ff.2.2 i iw
-    obtain_dep ⟨p,py,px⟩ := onto x xx
-    obtain_dep ⟨u,upd,fu⟩ := senv_update_exists_l I Z ((space g).mp gd) iw py
+    haveₛ⟨x,xx,ix⟩ := ff.2.2 i iw
+    haveₛ⟨p,py,px⟩ := onto x xx
+    haveₛ⟨u,upd,fu⟩ := senv_update_exists_l I Z ((space g).mp gd) iw py
     refine ⟨u,(space u).mpr fu,?_⟩
     intro j jt y q jy jq
     rcases (step j).mp jt with ji | eq
@@ -46,9 +46,9 @@ theoremₛ sq_parameters_l (bw) (gd : M.mem g D)
   induction l with
   | zero => exact ⟨b,g,bw,(fun _ h => h),gd,(fun _ _ _ => Iff.rfl),Fin.elim0,fun i => i.elim0⟩
   | succ l ih =>
-    obtain_dep ⟨s,h,sw,bs,hd,old,v,par⟩ := ih (fun i => p i.succ) (fun i => py i.succ)
-    obtain_dep ⟨t,st,tw⟩ := hw.1.2 s sw
-    obtain_dep ⟨u,upd,fn⟩ := senv_update_exists_l I Z ((space h).mp hd) sw (py 0)
+    haveₛ⟨s,h,sw,bs,hd,old,v,par⟩ := ih (fun i => p i.succ) (fun i => py i.succ)
+    haveₛ⟨t,st,tw⟩ := hw.1.2 s sw
+    haveₛ⟨u,upd,fn⟩ := senv_update_exists_l I Z ((space h).mp hd) sw (py 0)
     have ne {i} (hi : M.mem i s) : i ≠ s := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) s (eq ▸ hi)
     refine ⟨t,u,tw,fun i hi => (st i).mpr (.inl (bs i hi)),(space u).mpr fn,?_,Fin.cases s v,?_⟩
     · intro i x ib

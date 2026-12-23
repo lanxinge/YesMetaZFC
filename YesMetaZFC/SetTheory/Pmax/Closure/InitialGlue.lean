@@ -13,9 +13,9 @@ noncomputable def Cl_initial_d (A D T : M.Domain) : Prop :=
 theoremₛ cl_initial_wf_l (K : M.Models KP) {D T}
     (cover : ∀ x, M.mem x D → ∃ A, M.mem x A ∧ Cl_initial_d A D T ∧ Wf_rel_d A T) : Wf_rel_d D T := by
   rintro U sub ⟨x,xU⟩
-  obtain_dep ⟨A,xA,initial,wf⟩ := cover x (sub x xU)
+  haveₛ⟨A,xA,initial,wf⟩ := cover x (sub x xU)
   obtainₛ B, cap := ⟪z ∈ U | z ∈ A⟫
-  obtain_dep ⟨y,yB,min⟩ := wf B (fun z zB => ((cap z).mp zB).2) ⟨x,(cap x).mpr ⟨xU,xA⟩⟩
+  haveₛ⟨y,yB,min⟩ := wf B (fun z zB => ((cap z).mp zB).2) ⟨x,(cap x).mpr ⟨xU,xA⟩⟩
   obtain ⟨yU,yA⟩ := (cap y).mp yB
   exact ⟨y,yU,fun z zU zy => min z ((cap z).mpr ⟨zU,by balance [initial.2, sub]⟩) zy⟩
 
@@ -29,10 +29,10 @@ theoremₛ cl_initial_union_l (K) (sep : Sep_schema_d M) {D T W Θ}
     ∃ J, Wc_iso_d D T Θ J ∧ ∀ A θ F, Cl_initial_d A D T → Wc_iso_d A T θ F →
       ∀ x a, Rd_entry_d x a F → Rd_entry_d x a J := by
   have wf := cl_initial_wf_l K (D := D) (T := T) fun x xD => by
-    obtain_dep ⟨A,θ,F,xA,_,initial,iso⟩ := cover x xD
+    haveₛ⟨A,θ,F,xA,_,initial,iso⟩ := cover x xD
     balance [iso.well_founded_l]
   have irr x (xD : M.mem x D) (xx : Rd_entry_d x x T) : False := by
-    obtain_dep ⟨A,θ,F,xA,_,_,iso⟩ := cover x xD
+    haveₛ⟨A,θ,F,xA,_,_,iso⟩ := cover x xD
     chaseₛ [iso.function] at x as ⟨a,aθ,xa⟩
     balance [KP.mem_irrefl_d, Iff.mp, iso.member]
   have ext : Wc_ext_d D T := by
@@ -41,7 +41,7 @@ theoremₛ cl_initial_union_l (K) (sep : Sep_schema_d M) {D T W Θ}
     · exact eq
     · exact (irr x xD ((same x xD).mpr xy)).elim
     · exact (irr y yD ((same y yD).mp yx)).elim
-  obtain_dep ⟨B,J,iso⟩ := wc_iso_exists_l K sep wf ext
+  haveₛ⟨B,J,iso⟩ := wc_iso_exists_l K sep wf ext
   have keeps {A θ F} (init : Cl_initial_d A D T) (h : Wc_iso_d A T θ F) {x a} (xa : Rd_entry_d x a F) :
       Rd_entry_d x a J := by
     have xA := (h.function.bound_l xa).1
@@ -50,15 +50,15 @@ theoremₛ cl_initial_union_l (K) (sep : Sep_schema_d M) {D T W Θ}
   have eq : B = Θ := K.1.eq_of_same_members B Θ fun a => by
     constructor
     · intro aB
-      obtain_dep ⟨x,xD,xa⟩ := iso.onto a aB
-      obtain_dep ⟨A,θ,F,xA,θW,initial,h⟩ := cover x xD
+      haveₛ⟨x,xD,xa⟩ := iso.onto a aB
+      haveₛ⟨A,θ,F,xA,θW,initial,h⟩ := cover x xD
       chaseₛ [h.function] at x as ⟨b,bθ,xb⟩
       have e := (fn0_function_l K iso.function).1.2 x b a (keeps initial h xb) xa
       exact (un a).mpr ⟨θ,θW,e ▸ bθ⟩
     · intro aΘ
-      obtain_dep ⟨θ,θW,aθ⟩ := (un a).mp aΘ
-      obtain_dep ⟨A,F,initial,h⟩ := all θ θW
-      obtain_dep ⟨x,_,xa⟩ := h.onto a aθ
+      haveₛ⟨θ,θW,aθ⟩ := (un a).mp aΘ
+      haveₛ⟨A,F,initial,h⟩ := all θ θW
+      haveₛ⟨x,_,xa⟩ := h.onto a aθ
       chaseₛ [iso]
   balance via []
 

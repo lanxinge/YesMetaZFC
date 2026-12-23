@@ -24,8 +24,8 @@ theoremₛ ct_old_ordinal_count_l {ω δ V Q R α} (hw : M.IsOmega ω) (hω : M.
       (e α) (e ω) := by
   have av := ZF.v_ordinal_mem_l I Z rank hα
   have wv := ZF.v_ordinal_mem_l I Z rank hω
-  obtain_dep ⟨Y,yV,ay,wy⟩ := v_joint_bound_l I rank av wv
-  obtain_dep ⟨A,X,gA,union,cover⟩ := fillₛ ct_generic_support_l via [carrier, gen, yV]
+  haveₛ⟨Y,yV,ay,wy⟩ := v_joint_bound_l I rank av wv
+  haveₛ⟨A,X,gA,union,cover⟩ := ct_generic_support_l via [carrier, gen, yV]
   let O := ct_order_l Z carrier order
   let ZE := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP ZE)

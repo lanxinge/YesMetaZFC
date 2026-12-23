@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpAbsoluteness
 import YesMetaZFC.Model.Forcing.Boolean.NameQuotient
 import YesMetaZFC.Model.Forcing.Boolean.QuotientBasisMap
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 好壳反例中实际小泛型的中间商 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -38,8 +39,8 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
         Dense_set_d E D U D A ∧ E.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP ZE)) A (k κ) ∧
         Miso_over_d (ext E ZE D U D L) (ext M z P R P G)
           (fun a => Gval_d E D U D L (k a)) (Gval_d M P R P G) := by
-  obtain_dep ⟨p,𝒟,K,S,e,C,L,V,d,F,hp,nh,_⟩ := gn_value_complete_l z O OQ g gb ty i ii ifull ic small bound
-  obtain_dep ⟨H,h,filter,A,J,_,_,_,_,_,_,B,_,_,c,hc,k,ki,kf,kc,D,read,_,_,_,Γ,fn,basis,tr,ξ,ν,_,_,_,
+  haveₛ⟨p,𝒟,K,S,e,C,L,V,d,F,hp,nh,_⟩ := gn_value_complete_l z O OQ g gb ty i ii ifull ic small bound
+  haveₛ⟨H,h,filter,A,J,_,_,_,_,_,_,B,_,_,c,hc,k,ki,kf,kc,D,read,_,_,_,Γ,fn,basis,tr,ξ,ν,_,_,_,
     b',W,C',S',U,_,_,_,edge,OU,hU,_,_,_,_,_,_,_,iso⟩ := nh.quotient_l z g hp
   have eq : H = (fun q => (ext M z P R P G).mem (i q) Y) := by
     funext q
@@ -49,7 +50,7 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
     · rintro ⟨t,ct,hit⟩
       balance [Iff.mp, qval_mem_forcing_l, ic]
     · intro hq
-      obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 q
+      haveₛ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 q
       exact ⟨t,ct,(qval_mem_forcing_l O z g (ic q t ct) ty).mpr hq⟩
   subst H
   let E := ext M z Q T Q (fun q => (ext M z P R P G).mem (i q) Y)
@@ -62,9 +63,9 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have below a (ha : M.mem a L) : Entry_d M a C V :=
     (nh.localOrder a C ha cL).mpr ((nh.localFamily a).mp ha).2
   obtainₛ x from hU.inhabited
-  obtain_dep ⟨a,ha,ha0,eq,good⟩ := (read x).mp (hU.proper x hx).1
+  haveₛ⟨a,ha,ha0,eq,good⟩ := (read x).mp (hU.proper x hx).1
   have cD : E.mem (k C) D := (read _).mpr ⟨C,cL,cne,rfl,fun u y hu hit uy => by
-    obtain_dep ⟨r,hr,hy⟩ := good u y hu hit uy
+    haveₛ⟨r,hr,hy⟩ := good u y hu hit uy
     exact ⟨r,⟨hr.1,hr.2.1,nh.target.order.trans r a C hr.1 ha cL hr.2.2 (below a ha)⟩,hy⟩⟩
   have entry := image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP z)) ZE.1
   have top y (hy : E.mem y D) : Entry_d E y (k C) U := by
@@ -74,7 +75,7 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have subC {a} (ha : M.mem a C) : M.mem a P := (nh.cone.1 a ha).1
   have OC : Preord_d M C R :=
     ⟨fun a ha => O.refl a (subC ha),fun a b c ha hb hc => O.trans a b c (subC ha) (subC hb) (subC hc)⟩
-  obtain_dep ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := fillₛ quotient_basis_l via [D]
+  haveₛ⟨B₀,U₀,F₀,basis₀,_,mapFn⟩ := quotient_basis_l via [D]
   haveₛ map := basis₀.map_l via [nh.cone, nh.localFamily, nh.localOrder]
   obtainₛ A₀, ran := ⟪ranₛ(F₀)⟫
   have sub : E.MemberSubset A₀ D := fun a ha => by
@@ -82,12 +83,12 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have dense : Dense_set_d E D U D A₀ :=
     ⟨fun a ha => ⟨sub a ha,fun eq => KP.mem_irrefl_d (ZF.modelsKP ZE) D (eq ▸ sub a ha)⟩,
       fun a ha ne => by
-        obtain_dep ⟨p,q,pq,qa⟩ := map.dense a ha ne
+        haveₛ⟨p,q,pq,qa⟩ := map.dense a ha ne
         exact ⟨q,⟨(map.domain p q pq).2.1,(map.domain p q pq).2.2,qa⟩,(ran q).mpr ⟨p,pq⟩⟩⟩
   have f : E.IsSetFunctionFromTo J₀ F₀ B₀ A₀ :=
     ⟨mapFn.1,mapFn.2.1,fun a ha => (mapFn.2.2 a ha).imp fun q h => ⟨(ran q).mpr ⟨a,h.2⟩,h.2⟩⟩
   have sur : E.IsSetSurjectiveOnto J₀ F₀ B₀ A₀ := fun a ha => by
-    obtain_dep ⟨p,pa⟩ := (ran a).mp ha
+    haveₛ⟨p,pa⟩ := (ran a).mp ha
     chaseₛ
   have sm := basis₀.size_l z ZE ki kf (fun p hp => (nh.cone.1 p hp).1) size
   haveₛ ord := image_ordinal_l via [z.1, internal_foundation_l OQ z small]
@@ -134,13 +135,12 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   let ZF₀ := preserves_zf_l O Z g
   let ZCE := preserves_zfc_l OQ zC small
   let ZE := ZFC.models_zf_l ZCE
-  obtain_dep ⟨c,hc,k,ki,kf,kc,_,D,U,t,A,L,OU,hU,ht,top,dense,sz,iso⟩ :=
-    (fillₛ cr_shell_quotient_l via [card.1.1, small])
+  haveₛ⟨c,hc,k,ki,kf,kc,_,D,U,t,A,L,OU,hU,ht,top,dense,sz,iso⟩ := cr_shell_quotient_l via [card.1.1, small]
   let V := ext E ZE D U D L
   let ZV := preserves_zf_l OU ZE hU
-  obtain_dep ⟨e,ec,ef,ei⟩ := check_map_l OU ZE hU ht
+  haveₛ⟨e,ec,ef,ei⟩ := check_map_l OU ZE hU ht
   have eg x := (gval_check_map_l OU ZE hU ht e ec x (e x)).mpr rfl
-  obtain_dep ⟨f,fm,fi,fo,fg⟩ := iso
+  haveₛ⟨f,fm,fi,fo,fg⟩ := iso
   have base a : f (e (k a)) = i a :=
     ((fg a _).mp (eg (k a))).unique_l O Z g ((gval_check_map_l O Z g gb i ic a (i a)).mpr rfl)
   have ff a x : F.mem x (f a) ↔ ∃ b, V.mem b a ∧ f b = x := by

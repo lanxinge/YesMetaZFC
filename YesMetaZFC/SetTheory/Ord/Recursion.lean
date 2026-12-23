@@ -106,8 +106,8 @@ theoremₛ exists_append .. (hKP : ℳ.Models SetTheory.KP)
         ∀ input output,
           ℳ.PairMember 𝕀 input output appended ↔
             ℳ.PairMember 𝕀 input output sequence ∨ (input = length ∧ output = value) := by
-  obtain_dep ⟨lastPair, hLastPair⟩ := 𝕀.total length value
-  obtain_dep ⟨appended, hAppended⟩ := KP.exists_insert hKP sequence lastPair
+  haveₛ⟨lastPair, hLastPair⟩ := 𝕀.total length value
+  haveₛ⟨appended, hAppended⟩ := KP.exists_insert hKP sequence lastPair
   have hPairMember (input output : ℳ.Domain) :
       ℳ.PairMember 𝕀 input output appended ↔
         ℳ.PairMember 𝕀 input output sequence ∨ (input = length ∧ output = value) :=
@@ -200,9 +200,9 @@ private theoremₛ seq_eq_core {ℳ : Structure.{u}}
   have tr {a b} (ha : S a α) (hb : S b α) i v (hv : ℳ.PairMember 𝕀 i v a) :
       ℳ.PairMember 𝕀 i v b := by
     have hi : ℳ.mem i α := ((hSeq ha).2.2 i).mpr ⟨v, hv⟩
-    obtain_dep ⟨w, hw⟩ := ((hSeq hb).2.2 i).mp hi
-    obtain_dep ⟨ra, hra, hoa⟩ := hObey ha i hi v hv
-    obtain_dep ⟨rb, hrb, hob⟩ := hObey hb i hi w hw
+    haveₛ⟨w, hw⟩ := ((hSeq hb).2.2 i).mp hi
+    haveₛ⟨ra, hra, hoa⟩ := hObey ha i hi v hv
+    haveₛ⟨rb, hrb, hob⟩ := hObey hb i hi w hw
     have hRa := hRestr ha hi hra
     have hRb := hRestr hb hi hrb
     have hEq := hPrev i hi ra rb hRa hRb
@@ -297,7 +297,7 @@ theoremₛ recursionValue_of_pairMember ..
     (hSequence hIndex)
     (hValue : ℳ.PairMember 𝕀 index value sequence) :
     ℳ.IsRecursionValueIn 𝕀 operator index value target := by
-  obtain_dep ⟨restricted, hRestriction, hOperator⟩ := hSequence.2 index hIndex value hValue
+  haveₛ⟨restricted, hRestriction, hOperator⟩ := hSequence.2 index hIndex value hValue
   chaseₛ [hSequence.1.2] at index as ⟨selected, hSelectedTarget, hSelected⟩
   have hValueEq := hSequence.1.2.1.2 index value selected hValue hSelected
   subst selected
@@ -559,7 +559,7 @@ theoremₛ satisfies_isClassFunctionOnSequencesInBelow_iff
     satisfies_isSequenceInBelow_iff 𝕀 hExt,
     satisfies_related_iff, satisfies_extensionalEq_iff_eq hExt,
     Term.eval_weaken, Term.eval_newest, TermVector.evalEnv_weaken]
-  constructor <;> intro h s hs <;> obtain_dep ⟨v, hv, hu⟩ := h s hs <;>
+  constructor <;> intro h s hs <;> haveₛ⟨v, hv, hu⟩ := h s hs <;>
     exact ⟨v, hv, fun o ho => (hu o ho).symm⟩
 
 set_predicate_rule isClassFunctionOnSequencesInBelow := satisfies_isClassFunctionOnSequencesInBelow_iff
@@ -605,7 +605,7 @@ theoremₛ recursiveSequenceIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models Se
           hW.elim (fun e => Or.inr (e ▸ ha)) fun hc' => Or.inr (hBound.transitive α ha c hc'))
         hOperator hf hs hPrev)
     left right hLeft hRight
-  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceInUniqueness 𝒞).neg (env.push target) α
+  haveₛ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceInUniqueness 𝒞).neg (env.push target) α
   exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
     Definitional.Project.Formula.satisfies_recursiveSequenceInUniqueness_iff 𝕀 hZF.1 env operator target v⟩
 /-- ZF 中，固定目标集内的递归值在每个严格小于上界的序数处唯一。 -/
@@ -615,13 +615,13 @@ theoremₛ recursionValueIn_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env)
     (hFirst : ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α first target)
     (hSecond : ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α second target) :
     first = second := by
-  obtain_dep ⟨s₁, hs₁, ho₁, _⟩ := hFirst
-  obtain_dep ⟨s₂, hs₂, ho₂, _⟩ := hSecond
+  haveₛ⟨s₁, hs₁, ho₁, _⟩ := hFirst
+  haveₛ⟨s₂, hs₂, ho₂, _⟩ := hSecond
   have hSeqEq := recursiveSequenceIn_unique hZF 𝕀 env operator hBound (Or.inr hOrdinalBound)
     (fun H hH x y hx hy => (hOperator H hH).elim fun _ hh => (hh.2 x hx).trans (hh.2 y hy).symm)
     hs₁ hs₂
   subst s₂
-  obtain_dep ⟨_, _, hu⟩ := hOperator s₁ ⟨hBound, α, hOrdinalBound, hs₁.1⟩
+  haveₛ⟨_, _, hu⟩ := hOperator s₁ ⟨hBound, α, hOrdinalBound, hs₁.1⟩
   balance [hu]
 /-- ZF 中，函数式递归算子在任意给定序数长度上的递归序列唯一。 -/
 theoremₛ recursiveSequence_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (operator)
@@ -636,7 +636,7 @@ theoremₛ recursiveSequence_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env
     ?_ (fun c _ hPrev f s hf hs =>
       Structure.IsRecursiveSequence.eq_of_predecessor_uniqueness hZF.1 hOperator hf hs hPrev)
     left right hLeft hRight
-  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceUniqueness 𝒞).neg env α
+  haveₛ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceUniqueness 𝒞).neg env α
   exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
     Definitional.Project.Formula.satisfies_recursiveSequenceUniqueness_iff 𝕀 hZF.1 env operator v⟩
 /-- ZF 中，超限递归关系在每个序数处至多有一个值。 -/
@@ -645,11 +645,11 @@ theoremₛ recursionValue_unique .. (hZF) {𝒞} (𝕀) {parameterCount} (env) (
     (hFirst : ℳ.IsRecursionValue 𝕀 (operator.denote env) α first)
     (hSecond : ℳ.IsRecursionValue 𝕀 (operator.denote env) α second) :
     first = second := by
-  obtain_dep ⟨s₁, hs₁, ho₁⟩ := hFirst
-  obtain_dep ⟨s₂, hs₂, ho₂⟩ := hSecond
+  haveₛ⟨s₁, hs₁, ho₁⟩ := hFirst
+  haveₛ⟨s₂, hs₂, ho₂⟩ := hSecond
   have hSeqEq := recursiveSequence_unique hZF 𝕀 env operator hOperator hs₁ hs₂
   subst s₂
-  obtain_dep ⟨_, _, hu⟩ := hOperator s₁ ⟨α, hs₁.1⟩
+  haveₛ⟨_, _, hu⟩ := hOperator s₁ ⟨α, hs₁.1⟩
   balance [hu]
 
 /-- 按既定唯一递归值构造当前长度的递归序列并导出其成员读法。 -/
@@ -673,17 +673,17 @@ private theoremₛ recursiveSequence_build_core .. (hZF)
     ⟨p, (hG i p).mpr ⟨v, hv, hp⟩⟩
   have hUnique : ∀ i, ℳ.mem i α → ∀ a b, G.denote η i a → G.denote η i b → a = b :=
     fun i hi a b ha hb => by
-      obtain_dep ⟨va, hva, hca⟩ := (hG i a).mp ha
-      obtain_dep ⟨vb, hvb, hcb⟩ := (hG i b).mp hb
+      haveₛ⟨va, hva, hca⟩ := (hG i a).mp ha
+      haveₛ⟨vb, hvb, hcb⟩ := (hG i b).mp hb
       have hEq := hV_unique i hi va vb hva hvb
       subst vb
       exact 𝕀.unique hca hcb
-  obtain_dep ⟨seq, hSeqMem⟩ := fillₛ exists_functionalImageOn via []
+  haveₛ⟨seq, hSeqMem⟩ := exists_functionalImageOn via []
   have hPM (i v : ℳ.Domain) : ℳ.PairMember 𝕀 i v seq ↔ ℳ.mem i α ∧ V i v :=
     ⟨fun ⟨p, hpc, hpm⟩ => by
-       obtain_dep ⟨s, hs, hg⟩ := (hSeqMem p).mp hpm
-       obtain_dep ⟨o, ho, hgc⟩ := (hG s p).mp hg
-       obtain_dep ⟨rfl, rfl⟩ := 𝕀.injective hpc hgc
+       haveₛ⟨s, hs, hg⟩ := (hSeqMem p).mp hpm
+       haveₛ⟨o, ho, hgc⟩ := (hG s p).mp hg
+       haveₛ⟨rfl, rfl⟩ := 𝕀.injective hpc hgc
        exact ⟨hs, ho⟩,
      fun ⟨hi, hv⟩ =>
        let ⟨p, hp⟩ := 𝕀.total i v
@@ -699,12 +699,12 @@ private theoremₛ recursiveSequence_build_core .. (hZF)
     ⟨fun hi => let ⟨v, hv⟩ := hV_total i hi; ⟨v, (hPM i v).mpr ⟨hi, hv⟩⟩,
      fun ⟨v, hv⟩ => ((hPM i v).mp hv).1⟩
   have hRec : ℳ.ObeysRecursion 𝕀 op seq α := fun i hi v hv => by
-    obtain_dep ⟨prior, hP, hOp⟩ := hV_elim i v ((hPM i v).mp hv).2
+    haveₛ⟨prior, hP, hOp⟩ := hV_elim i v ((hPM i v).mp hv).2
     haveₛ hPS := hP_seq .. hP
     refine ⟨prior, ⟨hPS.2.1.1, fun x y => ⟨fun hxy => ?_, fun ⟨hx, hxy⟩ => ?_⟩⟩, hOp⟩
     · have hx : ℳ.mem x i := (hPS.2.2 x).mpr ⟨y, hxy⟩
       exact ⟨hx, (hPM x y).mpr ⟨hα.transitive i hi x hx, (fillₛ hP_val via [])⟩⟩
-    · obtain_dep ⟨py, hpy⟩ := (hPS.2.2 x).mp hx
+    · haveₛ⟨py, hpy⟩ := (hPS.2.2 x).mp hx
       have hEq := hV_unique x (hα.transitive i hi x hx) py y
         (hP_val prior i x py hP hx hpy) ((hPM x y).mp hxy).2
       exact hEq ▸ hpy
@@ -726,15 +726,15 @@ theoremₛ recursiveSequenceIn_of_predecessors .. (hZF)
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence current target := by
   have hIB {i : ℳ.Domain} (hi : ℳ.mem i current) : ℳ.mem i bound :=
     hCurrentWithin.elim (fun e => e ▸ hi) fun h => hBound.transitive current h i hi
-  obtain_dep ⟨seq, hRec, hPM⟩ := recursiveSequence_build_core hZF 𝕀
+  haveₛ⟨seq, hRec, hPM⟩ := recursiveSequence_build_core hZF 𝕀
     (operator.recursionGraphPairIn 𝒞) (env.push target) (operator.denote env)
     (fun s i => ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) s i target)
     (fun i v => ℳ.IsRecursionValueIn 𝕀 (operator.denote env) i v target) hCurrent
     (fun i p => Definitional.Project.Formula.denote_recursionGraphPairIn_iff 𝕀 hZF.1 env operator target i p)
     (fun i hi => by
-      obtain_dep ⟨p, hp⟩ := hPrevious i hi
+      haveₛ⟨p, hp⟩ := hPrevious i hi
       have hBelow : ℳ.IsSequenceInBelow 𝕀 p bound target := ⟨hBound, i, hIB hi, hp.1⟩
-      obtain_dep ⟨v, hv, _⟩ := hOperator p hBelow
+      haveₛ⟨v, hv, _⟩ := hOperator p hBelow
       exact ⟨v, p, hp, hv, hMaps p v hBelow hv⟩)
     (fun i hi a b ha hb => recursionValueIn_unique hZF 𝕀 env operator hBound (hIB hi) hOperator ha hb)
     (fun _ _ ⟨p, hp, ho, _⟩ => ⟨p, hp, ho⟩)
@@ -758,7 +758,7 @@ theoremₛ recursiveSequenceIn_exists .. (hZF) {𝒞} (𝕀) {parameterCount} (e
       (hOrdinalWithin.elim (fun e => e ▸ hW) fun ha =>
         hW.elim (fun e => Or.inr (e ▸ ha)) fun hc' => Or.inr (hBound.transitive α ha c hc'))
       hOperator hMaps hPrev)
-  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceInExistence 𝒞).neg (env.push target) α
+  haveₛ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceInExistence 𝒞).neg (env.push target) α
   exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
     Definitional.Project.Formula.satisfies_recursiveSequenceInExistence_iff 𝕀 hZF.1 env operator target v⟩
 /--
@@ -792,8 +792,8 @@ theoremₛ recursiveSequence_of_predecessors .. (hZF) {𝒞} (𝕀) {parameterCo
     (ℳ.IsRecursionValue 𝕀 (operator.denote env)) hα
     (fun i p => Definitional.Project.Formula.denote_recursionGraphPair_iff 𝕀 hZF.1 env operator i p)
     (fun i hi => by
-      obtain_dep ⟨p, hp⟩ := hPrevious i hi
-      obtain_dep ⟨v, hv, _⟩ := hOperator p ⟨i, hp.1⟩
+      haveₛ⟨p, hp⟩ := hPrevious i hi
+      haveₛ⟨v, hv, _⟩ := hOperator p ⟨i, hp.1⟩
       balance via [])
     (fun _ _ _ _ => recursionValue_unique hZF 𝕀 env operator hOperator)
     (fun _ _ hv => hv) (fun _ _ hp => hp.1)
@@ -806,7 +806,7 @@ theoremₛ recursiveSequence_exists .. (hZF) {𝒞} (𝕀) {parameterCount} (env
       ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α := by
   refine hα.induction (fun c => ∃ s, ℳ.IsRecursiveSequence 𝕀 (operator.denote env) s c)
     ?_ (fun c hc hPrev => recursiveSequence_of_predecessors hZF 𝕀 env operator hOperator hc hPrev)
-  obtain_dep ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceExistence 𝒞).neg env α
+  haveₛ⟨C, hC⟩ := separation_exists_d hZF (operator.recursiveSequenceExistence 𝒞).neg env α
   exact ⟨C, fun v => (hC v).trans <| and_congr_right fun _ => not_congr <|
     Definitional.Project.Formula.satisfies_recursiveSequenceExistence_iff 𝕀 hZF.1 env operator v⟩
 /-- ZF 中，超限递归关系在每个序数处都有值。 -/

@@ -17,17 +17,16 @@ theoremₛ oc_pair_natural_l (hZF : M.Models ZF) {ω a b c} (hω : M.IsOmega ω)
     (ha : M.mem a ω) (hb : M.mem b ω) (h : Oc_pair_d I a b c) : M.mem c ω := by
   let kp := ZF.modelsKP hZF
   let ow := hω.isOrdinal kp
-  obtain_dep ⟨t, p, hp, hc⟩ := h
+  haveₛ⟨t, p, hp, hc⟩ := h
   letₛ X := ⟪ω × ω⟫ using I
-  obtain_dep ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
+  haveₛ⟨R, hr, ho⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ow hX
   have hpX := (hX p).mpr ⟨a, ha, b, hb, hp⟩
   haveₛ hv := oc_at_value_l via []
-  obtain_dep ⟨P, hP, he⟩ := hv.predecessorSet_equinumerous hZF I ho
-  obtain_dep ⟨x, y, m, s, W, _, hx, hy, hm, hs, hW, hPW⟩ :=
-    hr.predecessorSet_boundedByMaximumSquare hZF ow hpX hP
-  obtain_dep ⟨s', hs', hsω⟩ := hω.1.2 m (hm.mem hx hy)
+  haveₛ⟨P, hP, he⟩ := hv.predecessorSet_equinumerous hZF I ho
+  haveₛ⟨x, y, m, s, W, _, hx, hy, hm, hs, hW, hPW⟩ := hr.predecessorSet_boundedByMaximumSquare hZF ow hpX hP
+  haveₛ⟨s', hs', hsω⟩ := hω.1.2 m (hm.mem hx hy)
   have eq := Structure.SuccessorOf.eq hZF.1 hs hs'; subst s'
-  obtain_dep ⟨n, hn, J, hJ⟩ := fillₛ ZF.cartesianSquare_bounded_in_omega via []
+  haveₛ⟨n, hn, J, hJ⟩ := ZF.cartesianSquare_bounded_in_omega via []
   obtainₛ F from he.symm hZF I
   letₛ G := ⟪P ↪ W⟫ using I
   obtainₛ H from ZF.exists_compositionInjection hZF I hG hJ

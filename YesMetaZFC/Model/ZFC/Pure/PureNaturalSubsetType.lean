@@ -89,9 +89,9 @@ theoremₛ exists_body (hℳ) ..
     ∃ output, body.satisfies (templateEnv (.cons output (.cons subset .nil))) := by
   classical
   by_cases hBounded : Bounded hℳ subset
-  · obtain_dep ⟨bound,hBound,hUpper⟩ := hBounded
+  · haveₛ⟨bound,hBound,hUpper⟩ := hBounded
     haveₛ hOrder := PureBoundedNaturalOrder.natural_order via []
-    obtain_dep ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
+    haveₛ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
     exact ⟨output,(body_correct hℳ subset output).mpr ⟨hSubset,(succ_spec hℳ (omega hℳ) output).mpr (Or.inl hOutput),
       fun _ => ⟨hOutput,hIso⟩,fun hNo => False.elim (hNo ⟨bound,hBound,hUpper⟩)⟩⟩
   · exact ⟨omega hℳ,(body_correct hℳ subset (omega hℳ)).mpr ⟨hSubset,(succ_spec hℳ (omega hℳ) _).mpr (Or.inr rfl),
@@ -106,8 +106,8 @@ theoremₛ functional (hℳ subset) :
   have hF := (body_correct hℳ subset first).mp hFirst
   have hS := (body_correct hℳ subset second).mp hSecond
   by_cases hBounded : Bounded hℳ subset
-  · obtain_dep ⟨hFirst,f,hFIso⟩ := hF.2.2.1 hBounded
-    obtain_dep ⟨hSecond,g,hGIso⟩ := hS.2.2.1 hBounded
+  · haveₛ⟨hFirst,f,hFIso⟩ := hF.2.2.1 hBounded
+    haveₛ⟨hSecond,g,hGIso⟩ := hS.2.2.1 hBounded
     exact natural_type_unique hℳ (epsilon_linear hℳ ((omega_project hℳ).isOrdinal (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ))) hF.1)
       (PureBoundedNaturalOrder.least_on_subset hℳ hF.1) hFirst hSecond hFIso hGIso
   · balance [Eq.trans, hF.2.2.2, (hS.2.2.2 hBounded).symm]

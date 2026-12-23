@@ -30,10 +30,10 @@ theoremₛ range_l : ∃ E, Oc_club_d r.β E ∧ M.IsRangeOf I E r.c := by
     intro x
     constructor
     · intro xb
-      obtain_dep ⟨i,y,_,iy,xy⟩ := r.cofinal_l Z xb
+      haveₛ⟨i,y,_,iy,xy⟩ := r.cofinal_l Z xb
       exact ⟨y,(ran y).mpr ⟨i,iy⟩,xy⟩
     · rintro ⟨y,ye,xy⟩
-      obtain_dep ⟨_,iy⟩ := (ran y).mp ye
+      haveₛ⟨_,iy⟩ := (ran y).mp ye
       exact r.ordinal.transitive _ (r.column.bound_l iy).2 _ xy
   have cont : M.IsContinuousOrdinalSequence I c l := by
     refine ⟨ord,?_⟩
@@ -44,38 +44,38 @@ theoremₛ range_l : ∃ E, Oc_club_d r.β E ∧ M.IsRangeOf I E r.c := by
     intro w
     constructor
     · intro wx
-      obtain_dep ⟨j,y,ji,jy,wy⟩ := r.cont_l Z h.1 h.2 wx
+      haveₛ⟨j,y,ji,jy,wy⟩ := r.cont_l Z h.1 h.2 wx
       exact ⟨y,(rd y).mpr ⟨j,(cut.2 j y).mpr ⟨ji,jy⟩⟩,wy⟩
     · rintro ⟨y,yd,wy⟩
-      obtain_dep ⟨j,jg⟩ := (rd y).mp yd
+      haveₛ⟨j,jg⟩ := (rd y).mp yd
       obtain ⟨ji,jy⟩ := (cut.2 j y).mp jg
       exact (r.ordinal.mem (r.column.bound_l h.2).2).transitive _ (r.inc_l Z ji jy h.2) _ wy
   exact ⟨E,oc_normal_range_club_l I Z cof cont ran,ran⟩
 
 theoremₛ club_read_l (reg : M.IsRegularCardinal I r.β) (club : Oc_club_filter_d r.β F) (A : M.Domain) :
     Dj_tail_read_d l r.c r.β F A := by
-  obtain_dep ⟨E,ce,ran⟩ := r.range_l Z
+  haveₛ⟨E,ce,ran⟩ := r.range_l Z
   have above {i j x y} (ix : Rd_entry_d i x r.c) (jy : Rd_entry_d j y r.c) (xy : M.mem x y) :
       ¬ M.mem j i := fun ji => KP.mem_irrefl_d k y
     ((r.ordinal.mem (r.column.bound_l jy).2).transitive x xy y (r.inc_l Z ji jy ix))
   constructor
   · intro x i xf il
-    obtain_dep ⟨z,_,iz⟩ := r.column.2.1 i il
-    obtain_dep ⟨_,D,cd,dx⟩ := (club x).mp xf
-    obtain_dep ⟨C,cc,both⟩ := oc_inter_club_l I Z h.t.omega (r.omega_l Z) reg ce cd
-    obtain_dep ⟨y,yc,zy⟩ := cc.2 z (r.column.bound_l iz).2
+    haveₛ⟨z,_,iz⟩ := r.column.2.1 i il
+    haveₛ⟨_,D,cd,dx⟩ := (club x).mp xf
+    haveₛ⟨C,cc,both⟩ := oc_inter_club_l I Z h.t.omega (r.omega_l Z) reg ce cd
+    haveₛ⟨y,yc,zy⟩ := cc.2 z (r.column.bound_l iz).2
     obtain ⟨ye,yd⟩ := (both y).mp yc
-    obtain_dep ⟨j,jy⟩ := (ran y).mp ye
+    haveₛ⟨j,jy⟩ := (ran y).mp ye
     balance [r.column.bound_l]
   · rintro x _ ⟨sub,i,il,tail⟩
-    obtain_dep ⟨z,zb,iz⟩ := r.column.2.1 i il
-    obtain_dep ⟨D,cd,cut⟩ := oc_tail_club_l k (r.limit_l Z) zb
-    obtain_dep ⟨C,cc,both⟩ := oc_inter_club_l I Z h.t.omega (r.omega_l Z) reg ce cd
+    haveₛ⟨z,zb,iz⟩ := r.column.2.1 i il
+    haveₛ⟨D,cd,cut⟩ := oc_tail_club_l k (r.limit_l Z) zb
+    haveₛ⟨C,cc,both⟩ := oc_inter_club_l I Z h.t.omega (r.omega_l Z) reg ce cd
     refine (club x).mpr ⟨sub,C,cc,?_⟩
     intro y yc
     obtain ⟨ye,yd⟩ := (both y).mp yc
-    obtain_dep ⟨j,jy⟩ := (ran y).mp ye
-    obtain_dep ⟨v,vx,jv⟩ := tail j (r.column.bound_l jy).1 (above iz jy ((cut y).mp yd).2)
+    haveₛ⟨j,jy⟩ := (ran y).mp ye
+    haveₛ⟨v,vx,jv⟩ := tail j (r.column.bound_l jy).1 (above iz jy ((cut y).mp yd).2)
     exact (fn0_function_l k r.column).1.2 _ _ _ jv jy ▸ vx
 
 theoremₛ trace_l (bound : ∀ x, M.mem x F → M.MemberSubset x r.β)
@@ -83,8 +83,8 @@ theoremₛ trace_l (bound : ∀ x, M.mem x F → M.MemberSubset x r.β)
   have agree x (xr : M.mem x r.R) : M.mem x r.D ↔ M.mem x F := by
     refine ⟨fun xd => read.accept xr (((r.level_l Z).2.2.2 x xr).mp xd),?_⟩
     intro xf
-    obtain_dep ⟨i,il,tail⟩ := r.decision_l Z xr (bound x xf)
-    obtain_dep ⟨j,z,jl,ji,jz,zx⟩ := read.meet xf il
+    haveₛ⟨i,il,tail⟩ := r.decision_l Z xr (bound x xf)
+    haveₛ⟨j,z,jl,ji,jz,zx⟩ := read.meet xf il
     exact (tail j z jl ji jz).mp zx
   exact ⟨ja_value_congr_l K r.index r.layer agree,fun x xd =>
     ⟨r.sub_l Z _ xd,(agree x (r.sub_l Z _ xd)).mp xd⟩,fun x xr => (agree x xr).mpr⟩

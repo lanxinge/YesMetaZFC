@@ -43,13 +43,13 @@ theoremₛ Rth_positive_d.section_l (tab : Rth_positive_d k ω c X D ρ ν p Q)
     Rd_entry_d x t Q ↔ M.mem x ν ∧ Rth_solve_d k ω c X D ρ p a i s x := by
   constructor
   · rintro ⟨w,tag,hit⟩
-    obtain_dep ⟨b,br,q,qx,T,tx,line,u,pack,row⟩ := (tab w).mp hit
-    obtain_dep ⟨E,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := ν) (p := u) hw
+    haveₛ⟨b,br,q,qx,T,tx,line,u,pack,row⟩ := (tab w).mp hit
+    haveₛ⟨E,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := ν) (p := u) hw
     have ok := (mc.section_l Z hw key mw fn iw idx code ha).mp ⟨w,tag,(mc w).mpr row⟩
     exact ⟨ok.1,b,br,q,qx,T,tx,line,u,se_quad_l.mpr pack,ok.2⟩
   · rintro ⟨xn,b,br,q,qx,T,tx,line,u,pack,yes⟩
-    obtain_dep ⟨E,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := ν) (p := u) hw
-    obtain_dep ⟨w,tag,we⟩ := (mc.section_l Z hw key mw fn iw idx code ha).mpr ⟨xn,yes⟩
+    haveₛ⟨E,mc⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := ν) (p := u) hw
+    haveₛ⟨w,tag,we⟩ := (mc.section_l Z hw key mw fn iw idx code ha).mpr ⟨xn,yes⟩
     exact ⟨w,tag,(tab w).mpr ⟨b,br,q,qx,T,tx,line,u,se_quad_l.mp pack,(mc w).mp we⟩⟩
 
 theoremₛ Rth_positive_d.bound_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν U)
@@ -62,19 +62,19 @@ theoremₛ Rth_positive_d.bound_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
   · exact .inl yes
   refine .inr fun d dn => ?_
-  obtain_dep ⟨δ,δn,V,lv,dv⟩ := (ja_limit_l K lim lu d).mp ((ht d).mp dn).1
+  haveₛ⟨δ,δn,V,lv,dv⟩ := (ja_limit_l K lim lu d).mp ((ht d).mp dn).1
   have vu := ja_value_mem_l K δn lv lu
   have cv := (ja_value_closed_l K (lim.1.mem δn) lv).1
   have wv := ja_nat_subset_l Z hw lv dv
-  obtain_dep ⟨b,bn,bound⟩ := (fillₛ cut.column_bound_l via []).resolve_left yes
+  haveₛ⟨b,bn,bound⟩ := (fillₛ cut.column_bound_l via []).resolve_left yes
   refine ⟨b,bn,?_⟩
   intro y yn a n F r i m s ha iw mw fn uniq
-  obtain_dep ⟨z,code⟩ := sc_num_exists_l I Z hw ha.1
+  haveₛ⟨z,code⟩ := sc_num_exists_l I Z hw ha.1
   haveₛ zw := sc_num_natural_l via []
-  obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k _ zw) (hw.members_areOrdinals k _ iw)
+  haveₛ⟨j,idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k _ zw) (hw.members_areOrdinals k _ iw)
   haveₛ jw := oc_pair_natural_l via []
   haveₛ sv := rd_finite_seq_mem_l via [fn.mono_target_l I (ja_value_trans_l K lv _ dv)]
-  obtain_dep ⟨t,tv,key⟩ := cv.pair_l k (wv _ jw) sv
+  haveₛ⟨t,tv,key⟩ := cv.pair_l k (wv _ jw) sv
   have line x := tab.section_l Z (x := x) hw key mw (fn.mono_target_l I (lim.1.transitive _ dn)) iw idx code ha
   refine bound t tv y yn ((line y).mpr ⟨yn,(uniq y yn).mpr rfl⟩) ?_
   intro x _ h

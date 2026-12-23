@@ -91,14 +91,14 @@ private theoremₛ Ra_si_list_d.unique_l (Z : M.Models ZF) {m n B L G}
   obtainₛ U, inv, iu := ⟪invₛ(G)⟫
   obtainₛ V, fn, comp := ⟪U ∘ L⟫
   have values {i q : M.Domain} (iv : Rd_entry_d i q V) : ∃ a, Rd_entry_d i a L ∧ Rd_entry_d q a G := by
-    obtain_dep ⟨_, a, ia, aq⟩ := (comp i q).mp iv
+    haveₛ⟨_, a, ia, aq⟩ := (comp i q).mp iv
     exact ⟨a, ia, (iu a q).mp aq⟩
   have mc : Mc_map_d m n V := by
     refine ⟨fn0_of_function_l k fn, ?_, ?_⟩
     · chaseₛ
     · intro i j q r iv jv
-      obtain_dep ⟨a, ia, qa⟩ := values iv
-      obtain_dep ⟨b, jb, rb⟩ := values jv
+      haveₛ⟨a, ia, qa⟩ := values iv
+      haveₛ⟨b, jb, rb⟩ := values jv
       balance [h.desc_l, g.desc_l]
   have fixed {i q : M.Domain} (iv : Rd_entry_d i q V) : i = q :=
     mc_fixed_transitive_l K om.transitive (fun _ h => h) (fn.input_mem_of_pairMember iv) (mc.canonical_l K on.transitive iv)
@@ -124,12 +124,12 @@ private theoremₛ Ra_si_head_d.unique_l (Z) {p e B f D : M.Domain}
 
 private theoremₛ Ra_si_number_d.decode_l (Z) {W e z i} (h : Ra_si_number_d W e z i) :
     ∃ a b, Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) z i a b e := by
-  obtain_dep ⟨t, _, X, _, η, _, P, _, _, sq, _, zt, it, a, ha, b, hb, _, h⟩ := h
+  haveₛ⟨t, _, X, _, η, _, P, _, _, sq, _, zt, it, a, ha, b, hb, _, h⟩ := h
   exact ⟨a, b, by balance [sq.quad_l]⟩
 
 private theoremₛ Ra_si_seq_d.decode_l (Z) {ω W S z}
     (hw : M.IsOmega ω) (h : Ra_si_seq_d W S z) : Oc_seq_d (kp_pair_l (ZF.modelsKP Z)) ω S z := by
-  obtain_dep ⟨t, _, X, _, η, _, P, _, H, _, h⟩ := h
+  haveₛ⟨t, _, X, _, η, _, P, _, H, _, h⟩ := h
   exact (h.sound_l Z hw).1
 
 /-- 一个有限序数参数在同一谓词下确定一个值，所有核验见证都允许改变。 -/
@@ -138,13 +138,13 @@ theoremₛ ra_si_name_unique_l (Z) {ω A T U W V p x y : M.Domain} (hw)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨e, _, B, _, z, _, i, _, n, _, m, _, S, _, L, _, F, _, R, _, t, _, X, _, η, _, Q, _, h, _, c, _,
+  haveₛ⟨e, _, B, _, z, _, i, _, n, _, m, _, S, _, L, _, F, _, R, _, t, _, X, _, η, _, Q, _, h, _, c, _,
     head, num, seq, mn, hi, ls, trace, row⟩ := hx
-  obtain_dep ⟨e', _, B', _, z', _, i', _, n', _, m', _, S', _, L', _, F', _, R', _, t', _, X', _, η', _, Q', _, h', _, c', _,
+  haveₛ⟨e', _, B', _, z', _, i', _, n', _, m', _, S', _, L', _, F', _, R', _, t', _, X', _, η', _, Q', _, h', _, c', _,
     head', num', seq', mn', hi', ls', trace', row'⟩ := hy
   obtain ⟨rfl, rfl⟩ := head.unique_l Z head'
-  obtain_dep ⟨a, b, enc⟩ := num.decode_l Z
-  obtain_dep ⟨a', b', enc'⟩ := num'.decode_l Z
+  haveₛ⟨a, b, enc⟩ := num.decode_l Z
+  haveₛ⟨a', b', enc'⟩ := num'.decode_l Z
   obtain ⟨rfl, rfl, _, _⟩ := enc.injective_l I Z enc'
   have eq := oc_seq_injective_l I Z hw (seq.decode_l Z hw) (seq'.decode_l Z hw)
   subst S'
@@ -155,7 +155,7 @@ theoremₛ ra_si_name_unique_l (Z) {ω A T U W V p x y : M.Domain} (hw)
 
 theoremₛ Ra_si_name_d.congr_l (Z) {A B T W p x} (h : Ra_si_name_d A T W p x)
     (same : ∀ u, M.mem u T → (M.mem u A ↔ M.mem u B)) : Ra_si_name_d B T W p x := by
-  obtain_dep ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
+  haveₛ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
     head, num, seq, mn, in', ls, trace, row⟩ := h
   exact ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
     head, num, seq, mn, in', ls, ⟨ra_pc_congr_l Z trace.1 same, trace.2⟩, row⟩
@@ -163,7 +163,7 @@ theoremₛ Ra_si_name_d.congr_l (Z) {A B T W p x} (h : Ra_si_name_d A T W p x)
 /-- 被命名对象属于原推导的传递界。 -/
 theoremₛ Ra_si_name_d.output_l {A T W p x} (h) :
     M.TransitiveSet T ∧ M.mem x T := by
-  obtain_dep ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
+  haveₛ⟨e, ep, D, dW, z, hz, i, hi, n, hn, m, hm, S, hs, L, hl, F, hf, R, hr, t, ht, X, hx, η, hη, Q, hQ, g, hg, c, hc,
     head, num, seq, mn, in', ls, trace, row⟩ := h
   balance [trace.1.trans, trace.1.at_l, row.pc_l]
 

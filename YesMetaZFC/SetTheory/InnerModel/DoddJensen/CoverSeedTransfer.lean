@@ -37,10 +37,10 @@ theoremₛ Dj_lift_d.seed_transfer_l {t E F : D.Domain}
   subst η
   have wt := h.height.transitive κ h.above ω wk
   have it := h.height.transitive κ h.above i fixed.1
-  obtain_dep ⟨L, reg, lv⟩ := fixed.2.1.level_l C hw wt ct it (hd.1.transitive _ (h.below_l Z hd))
+  haveₛ⟨L, reg, lv⟩ := fixed.2.1.level_l C hw wt ct it (hd.1.transitive _ (h.below_l Z hd))
   have eq : L = E.val := Z.1.eq_of_same_members _ _ fun x => (reg x).trans (dj_region_l Z hw he x).symm
   subst L
-  obtain_dep ⟨N, en, ly⟩ := lr_relative_l Z hw h.toLr_map_d read fixed.2.2.1 h.image lv
+  haveₛ⟨N, en, ly⟩ := lr_relative_l Z hw h.toLr_map_d read fixed.2.2.1 h.image lv
   have nf : N = F.val := h.toLr_map_d.unique_l en ef
   exact ⟨lv, Eq.mp (congrArg (fun z => Relative.Ja_value_d T τ z) nf) ly⟩
 

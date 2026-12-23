@@ -57,7 +57,7 @@ theoremₛ tg_round_control_l (hKP) ..
     (rank limit fs nc)
     (ρ : Env (rt_model_l C nc) 54) (valid : Formula.satisfies ρ tg_round0_m) :
     M.mem (ρ.bound 15).val (ρ.bound 18).val ∧ M.IsRegularCardinal (kp_pair_l hKP) (ρ.bound 18).val := by
-  obtain_dep ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp valid
+  haveₛ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp valid
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
   exact ⟨data.2.2.1, by balance [ti_woodin_regular_l, seed.2.2.2.1]⟩
@@ -86,7 +86,7 @@ theoremₛ Tg_record_d.map_l
       Rd_entry_d κ' δ' S ∧ Rd_entry_d χ δ' S ∧ Rd_entry_d χ C' S ∧
       Rr_truth_d I Y S (Formula.isRegularCardinal kpair_convention_l .newest) (fun _ : Fin 1 => δ') := by
   chaseₛ [map.1, h.context.omega_mem] at w as ⟨w', _, hw'⟩
-  obtain_dep ⟨η', C', hη, hC, context⟩ := h.context.map_l hZF hΩ mx my map hw'
+  haveₛ⟨η', C', hη, hC, context⟩ := h.context.map_l hZF hΩ mx my map hw'
   let N := smdl_structure_l I (R := S) my.2.1
   let D : N.Domain := ⟨C', context.member⟩
   let a : N.Domain := ⟨η', context.height⟩
@@ -112,21 +112,21 @@ theoremₛ Tg_record_d.map_l
       (by closedₛ) (fun _ : Fin 1 => t)).mpr
       ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l hY) hY.1 _ .newest).mpr ht)
   rcases h.data with ⟨v, record, tuple, hw, hk, hd⟩ | ⟨v, record, tuple, hw, hk, hd⟩
-  · obtain_dep ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
+  · haveₛ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
       D hC fs.transitive nd tg_issued0_m tg_issued0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
     have ek := map.1.1.1.2 κ (ρ.bound 24).val.val κ' (hk ▸ images 24) hκ
-    obtain_dep ⟨lt, rt⟩ := fillₛ tg_issued_control_l via [rank, valid]
+    haveₛ⟨lt, rt⟩ := tg_issued_control_l via [rank, valid]
     have low := below (ρ.bound 24).val (ρ.bound 5).val ek lt rt.isCardinal.1
     exact_pack ⟨w', η', C', (ρ.bound 5).val.val, s.val, hw', hη, hC, hd ▸ images 5, hrs,
       ⟨context, Or.inl ⟨_, saved, values, ew, ek, rfl⟩⟩,
       ek ▸ lt, low, fs.transitive (ρ.bound 5).val (ρ.bound 5).property b low,
       by balance [regular]⟩
-  · obtain_dep ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
+  · haveₛ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
       D hC fs.transitive nd tg_saved_record0_m tg_saved_record0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
     have ek := map.1.1.1.2 κ (ρ.bound 17).val.val κ' (hk ▸ images 17) hκ
-    obtain_dep ⟨lt, rt⟩ := fillₛ tgr_saved_l via [rank, valid]
+    haveₛ⟨lt, rt⟩ := tgr_saved_l via [rank, valid]
     have low := below (ρ.bound 17).val (ρ.bound 20).val ek lt rt.isCardinal.1
     exact_pack ⟨w', η', C', (ρ.bound 20).val.val, s.val, hw', hη, hC, hd ▸ images 20, hrs,
       ⟨context, Or.inr ⟨_, saved, values, ew, ek, rfl⟩⟩,

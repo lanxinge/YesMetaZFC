@@ -42,19 +42,19 @@ theoremₛ Eg_hull_d.indexed_floor_l :
   haveₛ src := ja_generated_source_l via [crit.source]
   have co := span.cofinal_l Z hw src emb crit.image
   haveₛ ay := emb.acceptable_l via []
-  obtain_dep ⟨_,_,U,lu,hu,low,same⟩ := fillₛ card.numbered_l via []
+  haveₛ⟨_,_,U,lu,hu,low,same⟩ := card.numbered_l via []
   obtain rfl := ja_value_unique_l K lx lu
   haveₛ cd := bound.below_l via []
   have target := emb.card_l Z src.transitive co crit.image
-    (crit.card_l Z emb ob lx (fun _ h => h) crit.source)
+    (crit.card_l Z emb (fun _ h => h) crit.source)
   have bd : M.MemberSubset β d' := by
     rcases KP.ordinal_trichotomy_l k ob crit.ordinal_image with eq | lt | gt
     · balance [eq]
     · exact crit.ordinal_image.transitive _ lt
     · exact (target.2.2 χ cd (small _ gt)).elim
-  obtain_dep ⟨C,lc⟩ := ja_value_exists_l K A d
-  obtain_dep ⟨E,_,ce⟩ := emb.inject.1.2.2 C (ja_value_mem_l K db lc lx)
-  obtain_dep ⟨_,_,_,hist,_⟩ := emb.history_l Z fin (ja_value_trans_l K lx)
+  haveₛ⟨C,lc⟩ := ja_value_exists_l K A d
+  haveₛ⟨E,_,ce⟩ := emb.inject.1.2.2 C (ja_value_mem_l K db lc lx)
+  haveₛ⟨_,_,_,hist,_⟩ := emb.history_l Z fin (ja_value_trans_l K lx)
       (ja_value_closed_l K ob lx) crit.ordinal lc crit.image ce
   exact ⟨lim,hu,bd,low,same,C,E,lc,ce,ja_value_mono_l K bd lx (ra_history_sound_l Z hist).1⟩
 
@@ -64,9 +64,8 @@ theoremₛ Wd_crit_d.test_level_l (ob : M.IsOrdinal β) (hx : Ra_height_d β X) 
       M.IsLimitOrdinal b ∧ InnerModel.Ja_value_d A b V ∧ Ra_height_d b V ∧
       Ra_local_size_d d b V ∧ Ra_agree_d d V X := by
   have oc := ob.mem cb
-  obtain_dep ⟨b,db,bc,bcx,size⟩ :=
-    ja_internal_next_l Z ob lx crit.ordinal crit.source oc ((hx χ).mp cb).1 gap
-  obtain_dep ⟨_,lb,V,lv,hv,num,s⟩ := fillₛ bcx.successor_level_l via [crit.limit_l Z emb]
+  haveₛ⟨b,db,bc,bcx,size⟩ := ja_internal_next_l Z ob lx crit.ordinal crit.source oc ((hx χ).mp cb).1 gap
+  haveₛ⟨_,lb,V,lv,hv,num,s⟩ := bcx.successor_level_l via [crit.limit_l Z emb]
   balance [s.agree_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

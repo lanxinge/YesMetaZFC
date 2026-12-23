@@ -9,6 +9,7 @@ import YesMetaZFC.SetTheory.KP.TransitiveInduction
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同低层实现图的有界公式保持
 
@@ -175,19 +176,19 @@ theoremₛ Rr_layer_d.ordinal_l (hE) {Γ Y R H k}
   let N := smdl_structure_l I (R := R) ⟨H, layer.member⟩
   have trans : N.TransitiveSet ⟨H, layer.member⟩ := by
     intro x hx y hy
-    obtain_dep ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
-    obtain_dep ⟨m, hm, hmy⟩ := (layer.predecessors n x.val hnx y.val).mp hy
+    haveₛ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
+    haveₛ⟨m, hm, hmy⟩ := (layer.predecessors n x.val hnx y.val).mp hy
     exact (layer.image y.val).mpr ⟨m, hΓ.transitive n hn m hm, hmy⟩
   have members (x : N.Domain) (hx : N.mem x ⟨H, layer.member⟩) : N.TransitiveSet x := by
-    obtain_dep ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
+    haveₛ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
     intro y hy z hz
-    obtain_dep ⟨m, hm, hmy⟩ := (layer.predecessors n x.val hnx y.val).mp hy
-    obtain_dep ⟨l, hl, hlz⟩ := (layer.predecessors m y.val hmy z.val).mp hz
+    haveₛ⟨m, hm, hmy⟩ := (layer.predecessors n x.val hnx y.val).mp hy
+    haveₛ⟨l, hl, hlz⟩ := (layer.predecessors m y.val hmy z.val).mp hz
     exact (layer.predecessors n x.val hnx z.val).mpr ⟨l, (hΓ.mem hn).transitive m hm l hl, hlz⟩
   have compare (x : N.Domain) (hx : N.mem x ⟨H, layer.member⟩)
       (y : N.Domain) (hy : N.mem y ⟨H, layer.member⟩) : N.SameMembers x y ∨ N.mem x y ∨ N.mem y x := by
-    obtain_dep ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
-    obtain_dep ⟨m, hm, hmy⟩ := (layer.image y.val).mp hy
+    haveₛ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
+    haveₛ⟨m, hm, hmy⟩ := (layer.image y.val).mp hy
     rcases hΓ.wellOrder.linear.compare n hn m hm with eq | lt | gt
     · have eq := hE.eq_of_same_members n m eq
       subst m
@@ -214,7 +215,7 @@ theoremₛ Rr_layer_d.restrict_l (hZF : M.Models ZF) {Γ Y S H k B b}
     apply (h.predecessors B b image z).trans
     chaseₛ
   · intro x z hx w
-    obtain_dep ⟨hxB, hxz⟩ := (ht.2 x z).mp hx
+    haveₛ⟨hxB, hxz⟩ := (ht.2 x z).mp hx
     apply (h.predecessors x z hxz w).trans
     exact exists_congr fun y => and_congr_right fun hy =>
       ⟨fun e => (ht.2 y w).mpr ⟨trans x hxB y hy, e⟩, fun e => ((ht.2 y w).mp e).2⟩
@@ -237,7 +238,7 @@ theoremₛ Rr_layer_d.image_l {Γ X R H z D Y S t K}
       (h.injection.1.2.2 a ha).imp fun x hx => ⟨inside a x hx.2, hx.2⟩⟩
   have fz' := fn0_of_function_l hKP fz
   have ft' := fn0_of_function_l hKP ft.1
-  obtain_dep ⟨q, comp⟩ := cp0_exists_l hKP fz' ft'
+  haveₛ⟨q, comp⟩ := cp0_exists_l hKP fz' ft'
   have fq := fn0_function_l hKP comp.1
   have graph a y : M.PairMember Kp a y q ↔ ∃ x, M.PairMember Kp a x z ∧ M.PairMember Kp x y t := by
     constructor
@@ -248,8 +249,8 @@ theoremₛ Rr_layer_d.image_l {Γ X R H z D Y S t K}
       balance [comp.value_l]
   have injective : M.IsSetInjective Kp q := by
     intro a b y ha hb
-    obtain_dep ⟨x, hx, hxy⟩ := (graph a y).mp ha
-    obtain_dep ⟨v, hv, hvy⟩ := (graph b y).mp hb
+    haveₛ⟨x, hx, hxy⟩ := (graph a y).mp ha
+    haveₛ⟨v, hv, hvy⟩ := (graph b y).mp hb
     exact h.injection.2 a b x hx (ft.2 v x y hvy hxy ▸ hv)
   refine ⟨q, ⟨h.transitive, by chaseₛ, ⟨fq, injective⟩, ?_, ?_⟩, graph⟩
   · balance via [h.image, graph]
@@ -300,7 +301,7 @@ theoremₛ Rr_layer_d.relative_l .. (h)
       (rt_model_l Γ nc).MemberSubset x y ↔ (smdl_structure_l I (R := S) ⟨H, h.member⟩).MemberSubset v w := by
     constructor
     · intro hs z hz
-      obtain_dep ⟨b, hb, hbk⟩ := (fillₛ h.predecessors .. hx z.val).mp hz
+      haveₛ⟨b, hb, hbk⟩ := (fillₛ h.predecessors .. hx z.val).mp hz
       exact (mem ⟨b, h.transitive x.val x.property b hb⟩ y z w hbk hy).mp
         (hs ⟨b, h.transitive x.val x.property b hb⟩ hb)
     · intro hs z hz
@@ -346,14 +347,14 @@ theoremₛ Rr_layer_d.relative_l .. (h)
       · rintro ⟨y, hy, truth⟩
         change M.PairMember I y.val (T.eval η).val S at hy
         rw [hT] at hy
-        obtain_dep ⟨x, hx, hxy⟩ := (h.image y.val).mp hy
+        haveₛ⟨x, hx, hxy⟩ := (h.image y.val).mp hy
         exact ⟨⟨x, hx⟩, (next ⟨x, hx⟩ y hxy).mpr truth⟩
     | rw [lr_rel_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff]
       constructor
       · intro truth y hy
         change M.PairMember I y.val (T.eval η).val S at hy
         rw [hT] at hy
-        obtain_dep ⟨x, hx, hxy⟩ := (h.image y.val).mp hy
+        haveₛ⟨x, hx, hxy⟩ := (h.image y.val).mp hy
         balance [Iff.mp, next, (truth ⟨x, hx⟩)]
       · intro truth x
         chaseₛ [h.injection, x.property] at x.val as ⟨y, hy, hxy⟩
@@ -392,8 +393,8 @@ theoremₛ rf_full_overlap_l {X R D E N S f g}
   apply Classical.byContradiction
   intro ne
   chaseₛ as bx : M.mem x B
-  obtain_dep ⟨a,ha,minimal⟩ := wf B (fun x hx => ((bad x).mp hx).1) ⟨x,bx⟩
-  obtain_dep ⟨_,b,c,hb,hc,ab,ac,neq⟩ := (bad a).mp ha
+  haveₛ⟨a,ha,minimal⟩ := wf B (fun x hx => ((bad x).mp hx).1) ⟨x,bx⟩
+  haveₛ⟨_,b,c,hb,hc,ab,ac,neq⟩ := (bad a).mp ha
   have same {v p q : M.Domain} (va : Rd_entry_d v a R)
       (vp : Rd_entry_d v p f) (vq : Rd_entry_d v q g) : p = q := by
     apply Classical.byContradiction
@@ -442,11 +443,11 @@ theoremₛ Rr_layer_d.unique_l {Γ X R H V k t}
     intro v _
     constructor
     · intro hv
-      obtain_dep ⟨s, hs, hsv⟩ := (a.predecessors x y hxy v).mp hv
+      haveₛ⟨s, hs, hsv⟩ := (a.predecessors x y hxy v).mp hv
       chaseₛ [b.injection, (a.transitive x hx s hs)] at s as ⟨w, hw, hsw⟩
       balance via [read, b.predecessors]
     · intro hv
-      obtain_dep ⟨s, hs, hsv⟩ := (b.predecessors x z hxz v).mp hv
+      haveₛ⟨s, hs, hsv⟩ := (b.predecessors x z hxz v).mp hv
       chaseₛ [a.injection, (a.transitive x hx s hs)] at s as ⟨w, hw, hsw⟩
       balance via [read, a.predecessors])
   have graph x y : Rd_entry_d x y k ↔ Rd_entry_d x y t := by
@@ -478,7 +479,7 @@ theoremₛ Rr_layer_d.mem_l {Γ c X R H k} (a)
     intro z
     constructor
     · intro hz
-      obtain_dep ⟨s, hs, hsz⟩ := (a.predecessors x y hxy z).mp ((model.2 z y).mpr ⟨trans y hy z hz, hy, hz⟩)
+      haveₛ⟨s, hs, hsz⟩ := (a.predecessors x y hxy z).mp ((model.2 z y).mpr ⟨trans y hy z hz, hy, hz⟩)
       exact ((read s).mp (ih s hs) z (by chaseₛ [a.injection.1]) hsz).symm ▸ hs
     · intro hz
       chaseₛ [a.injection, (a.transitive x hx z hz)] at z as ⟨s, hs, hzs⟩
@@ -491,7 +492,7 @@ theoremₛ Rr_layer_d.mem_l {Γ c X R H k} (a)
       balance via [a.injection.1.2, eq]
   refine ⟨hKP.1.eq_of_same_members H Γ (fun x => ⟨?_, ?_⟩), graph⟩
   · intro hx
-    obtain_dep ⟨y, hy, hyx⟩ := (a.image x).mp ((model.2 x H).mpr ⟨trans H a.member x hx, a.member, hx⟩)
+    haveₛ⟨y, hy, hyx⟩ := (a.image x).mp ((model.2 x H).mpr ⟨trans H a.member x hx, a.member, hx⟩)
     exact ((graph y x).mp hyx).2.symm ▸ hy
   · intro hx
     exact ((model.2 x H).mp ((a.image x).mpr ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩)).2.2
@@ -527,7 +528,7 @@ theoremₛ Rr_layer_d.successor_l (hM : Extensional M) {Γ Y R w z n m}
       have eq : x = a := Subtype.ext (layer.injection.1.1.2 n x.val a.val hsx hna)
       exact Or.inr (by rw [eq]; exact fun _ => Iff.rfl)
   · rintro (hx | eq)
-    · obtain_dep ⟨s, hs, hsx⟩ := (layer.predecessors n a.val hna x.val).mp hx
+    · haveₛ⟨s, hs, hsx⟩ := (layer.predecessors n a.val hna x.val).mp hx
       exact ⟨s, (step s).mpr (Or.inl hs), hsx⟩
     · have eq := ext.eq_of_same_members x a eq
       subst x
@@ -543,12 +544,12 @@ theoremₛ Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z} (hω : M.IsOmega 
       ∀ x : N.Domain, ¬ N.mem x a := fun x hx =>
     ((layer.predecessors e a.val hea x.val).mp hx).elim fun y hy => he y hy.1
   have ind : N.IsInductive ⟨w, layer.member⟩ := by
-    obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    haveₛ⟨e, he, heω⟩ := hω.1.1
     chaseₛ [layer.injection] at e as ⟨a, ha, hea⟩
     refine ⟨⟨⟨a, ha⟩, empty ⟨a, ha⟩ hea he, (layer.image a).mpr ⟨e, heω, hea⟩⟩, ?_⟩
     intro a haw
-    obtain_dep ⟨n, hn, hna⟩ := (layer.image a.val).mp haw
-    obtain_dep ⟨m, step, hm⟩ := hω.1.2 n hn
+    haveₛ⟨n, hn, hna⟩ := (layer.image a.val).mp haw
+    haveₛ⟨m, step, hm⟩ := hω.1.2 n hn
     chaseₛ [layer.injection] at m as ⟨b, hb, hmb⟩
     exact ⟨⟨b, hb⟩, layer.successor_l I hKP.1 ext a ⟨b, hb⟩ hna hmb step,
       (layer.image b).mpr ⟨m, hm, hmb⟩⟩
@@ -571,7 +572,7 @@ theoremₛ Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z} (hω : M.IsOmega 
       apply (read e).mpr
       intro a _ hea
       let a₀ : N.Domain := ⟨a, layer.injection.1.output_mem_of_pairMember hea⟩
-      obtain_dep ⟨b, hb, hbA⟩ := hA.1
+      haveₛ⟨b, hb, hbA⟩ := hA.1
       have eq := ext.eq_of_same_members a₀ b (fun x => iff_of_false (empty a₀ hea he x) (hb x))
       exact show N.mem a₀ A from eq.symm ▸ hbA
     · intro n hn ih m step
@@ -580,10 +581,10 @@ theoremₛ Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z} (hω : M.IsOmega 
       chaseₛ [layer.injection] at n as ⟨a, ha, hna⟩
       let a₀ : N.Domain := ⟨a, ha⟩
       let b₀ : N.Domain := ⟨b, layer.injection.1.output_mem_of_pairMember hmb⟩
-      obtain_dep ⟨c, hc, hcA⟩ := hA.2 a₀ ((read n).mp ih a ha hna)
+      haveₛ⟨c, hc, hcA⟩ := hA.2 a₀ ((read n).mp ih a ha hna)
       have eq := (layer.successor_l I hKP.1 ext a₀ b₀ hna hmb step).eq ext hc
       exact show N.mem b₀ A from eq.symm ▸ hcA
-  obtain_dep ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
+  haveₛ⟨n, hn, hnx⟩ := (layer.image x.val).mp hx
   exact (read n).mp (all n hn) x.val x.property hnx
 
 /-- 实际自然数层确定原地模型 ω 的像，不把对象码等同于背景 ω。 -/
@@ -633,12 +634,12 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
   have all n (hn : M.mem n Ω) : ψ.denote ρ n := by
     refine_balance [hΩ.induction, ZF.separation_exists_d]
     · intro e he
-      obtain_dep ⟨e₀, he₀, heΩ⟩ := hΩ.1.1
+      haveₛ⟨e₀, he₀, heΩ⟩ := hΩ.1.1
       have eq := hZF.1.eq_of_same_members e₀ e (fun x => iff_of_false (he₀ x) (he x))
       subst e₀
       chaseₛ [numbers.injection] at e as ⟨b, hb, heb⟩
-      obtain_dep ⟨a, ha, _⟩ := natural.1.1
-      obtain_dep ⟨y, hy, hay⟩ := map.1.1.2.2 a.val a.property
+      haveₛ⟨a, ha, _⟩ := natural.1.1
+      haveₛ⟨y, hy, hay⟩ := map.1.1.2.2 a.val a.property
       have empty : ∀ z : B.Domain, ¬ B.mem z ⟨y, hy⟩ := by
         transferₛ from ha along q reading Formula.satisfies_isEmpty_iff
       have eq : y = b := congrArg Subtype.val (ey.eq_of_same_members ⟨y, hy⟩ ⟨b, hb⟩
@@ -646,34 +647,34 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
           ((numbers.predecessors e b heb x.val).mp h).elim fun z hz => he z hz.1)))
       exact ⟨a.val, a.property, (read e a.val).mpr ⟨b, hb, heb, eq ▸ hay⟩⟩
     · intro n hn ih m step
-      obtain_dep ⟨x, hx, hnx⟩ := ih
-      obtain_dep ⟨y, hy, hny, hxy⟩ := (read n x).mp hnx
+      haveₛ⟨x, hx, hnx⟩ := ih
+      haveₛ⟨y, hy, hny, hxy⟩ := (read n x).mp hnx
       have inw : A.mem ⟨x, hx⟩ ⟨w, hw⟩ :=
         (map.relation_l I hZF hΩ mx my hxy image).mpr ((numbers.image y).mpr ⟨n, hn, hny⟩)
-      obtain_dep ⟨a, ha, _⟩ := natural.1.2 ⟨x, hx⟩ inw
-      obtain_dep ⟨b, hb, hab⟩ := map.1.1.2.2 a.val a.property
+      haveₛ⟨a, ha, _⟩ := natural.1.2 ⟨x, hx⟩ inw
+      haveₛ⟨b, hb, hab⟩ := map.1.1.2.2 a.val a.property
       let ρ₁ := envₛ[a, ⟨x, hx⟩]
       let η₁ := envₛ[B | b, y]
       have valid : Formula.satisfies ρ₁ (Formula.isSuccessor .newest (.bound 1)) := by
         balance [Iff.mpr, Formula.satisfies_isSuccessor_iff]
       have next : B.SuccessorOf ⟨b, hb⟩ ⟨y, hy⟩ := by
         transferₛ from valid via map reading Formula.satisfies_isSuccessor_iff
-      obtain_dep ⟨m₀, sm, hmΩ⟩ := hΩ.1.2 n hn
+      haveₛ⟨m₀, sm, hmΩ⟩ := hΩ.1.2 n hn
       have eq := sm.eq hZF.1 step
       subst m₀
-      obtain_dep ⟨b', hb', hmb⟩ := numbers.injection.1.2.2 m hmΩ
+      haveₛ⟨b', hb', hmb⟩ := numbers.injection.1.2.2 m hmΩ
       have eq : b = b' := congrArg Subtype.val
         (next.eq ey (numbers.successor_l I hZF.1 ey ⟨y, hy⟩ ⟨b', hb'⟩ hny hmb step))
       exact ⟨a.val, a.property, (read m a.val).mpr ⟨b', hb', hmb, eq ▸ hab⟩⟩
   obtainₛ (point) z, fn, spec := ⟪n ∈ Ω ↦ x ∈ X | read(n, x)⟫ using I
   case value =>
     intro n hn
-    obtain_dep ⟨x, hx, h⟩ := all n hn
+    haveₛ⟨x, hx, h⟩ := all n hn
     have pair := (read n x).mp h
     refine ⟨x, hx, pair, ?_⟩
     intro x' hx'
-    obtain_dep ⟨y, _, hny, hxy⟩ := pair
-    obtain_dep ⟨y', _, hny', hx'y'⟩ := hx'
+    haveₛ⟨y, _, hny, hxy⟩ := pair
+    haveₛ⟨y', _, hny', hx'y'⟩ := hx'
     have eq := numbers.injection.1.1.2 n y y' hny hny'
     exact map.1.2 x x' y hxy (eq.symm ▸ hx'y')
   have graph n x : M.PairMember I n x z ↔ ∃ y, M.PairMember I n y t ∧ M.PairMember I x y q := by
@@ -683,29 +684,29 @@ theoremₛ Rr_layer_d.omega_pull_l (hZF) {Ω c X R d Y S q w v t}
         ⟨y, by chaseₛ, hny, hxy⟩⟩⟩
   refine ⟨z, ⟨numbers.transitive, hw, ⟨fn, ?_⟩, ?_, ?_⟩, graph⟩
   · intro n m x hnx hmx
-    obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
-    obtain_dep ⟨y', hmy, hxy'⟩ := (graph m x).mp hmx
+    haveₛ⟨y, hny, hxy⟩ := (graph n x).mp hnx
+    haveₛ⟨y', hmy, hxy'⟩ := (graph m x).mp hmx
     have eq := map.1.1.1.2 x y y' hxy hxy'
     exact numbers.injection.2 n m y hny (eq.symm ▸ hmy)
   · intro x
     constructor
     · intro hx
-      obtain_dep ⟨y, _, hxy⟩ := map.1.1.2.2 x (mx.2.2.2 x w hx).1
-      obtain_dep ⟨n, hn, hny⟩ := (numbers.image y).mp ((map.relation_l I hZF hΩ mx my hxy image).mp hx)
+      haveₛ⟨y, _, hxy⟩ := map.1.1.2.2 x (mx.2.2.2 x w hx).1
+      haveₛ⟨n, hn, hny⟩ := (numbers.image y).mp ((map.relation_l I hZF hΩ mx my hxy image).mp hx)
       exact ⟨n, hn, (graph n x).mpr ⟨y, hny, hxy⟩⟩
     · rintro ⟨n, hn, hnx⟩
-      obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
+      haveₛ⟨y, hny, hxy⟩ := (graph n x).mp hnx
       balance [Iff.mpr, map.relation_l, ((numbers.image y).mpr ⟨n, hn, hny⟩)]
   · intro n x hnx a
-    obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
+    haveₛ⟨y, hny, hxy⟩ := (graph n x).mp hnx
     constructor
     · intro ha
-      obtain_dep ⟨b, _, hab⟩ := map.1.1.2.2 a (mx.2.2.2 a x ha).1
-      obtain_dep ⟨m, hm, hmb⟩ := (numbers.predecessors n y hny b).mp
+      haveₛ⟨b, _, hab⟩ := map.1.1.2.2 a (mx.2.2.2 a x ha).1
+      haveₛ⟨m, hm, hmb⟩ := (numbers.predecessors n y hny b).mp
         ((map.relation_l I hZF hΩ mx my hab hxy).mp ha)
       exact ⟨m, hm, (graph m a).mpr ⟨b, hmb, hab⟩⟩
     · rintro ⟨m, hm, hma⟩
-      obtain_dep ⟨b, hmb, hab⟩ := (graph m a).mp hma
+      haveₛ⟨b, hmb, hab⟩ := (graph m a).mp hma
       balance [Iff.mpr, map.relation_l, ((numbers.predecessors n y hny b).mpr ⟨m, hm, hmb⟩)]
 
 /-- 只有在实际传递隶属模型中，完整数字坐标才逐点还原为背景恒等图。 -/
@@ -737,7 +738,7 @@ theoremₛ Rr_layer_d.omega_mem_l (hKP) {Ω c X R w z}
     · intro n hn ih m step
       apply (read m).mpr
       intro a ha hma
-      obtain_dep ⟨b, hb, hnb⟩ := layer.injection.1.2.2 n hn
+      haveₛ⟨b, hb, hnb⟩ := layer.injection.1.2.2 n hn
       have eq := (read n).mp ih b hb hnb
       subst b
       have next := layer.successor_l I hKP.1 ext (⟨n, hb⟩ : N.Domain) ⟨a, ha⟩ hnb hma step
@@ -753,11 +754,11 @@ theoremₛ Rr_layer_d.omega_mem_l (hKP) {Ω c X R w z}
       exact ⟨hn, (read n).mp (all n hn) x (layer.injection.1.output_mem_of_pairMember hnx) hnx⟩
     · rintro ⟨hn, eq⟩
       subst x
-      obtain_dep ⟨a, ha, hna⟩ := layer.injection.1.2.2 n hn
+      haveₛ⟨a, ha, hna⟩ := layer.injection.1.2.2 n hn
       exact (read n).mp (all n hn) a ha hna ▸ hna
   refine ⟨hKP.1.eq_of_same_members w Ω (fun x => ⟨?_, ?_⟩), graph⟩
   · intro hx
-    obtain_dep ⟨n, hn, hnx⟩ := (layer.image x).mp ((model.2 x w).mpr ⟨trans w layer.member x hx, layer.member, hx⟩)
+    haveₛ⟨n, hn, hnx⟩ := (layer.image x).mp ((model.2 x w).mpr ⟨trans w layer.member x hx, layer.member, hx⟩)
     exact ((graph n x).mp hnx).2.symm ▸ hn
   · intro hx
     exact ((model.2 x w).mp ((layer.image x).mpr ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩)).2.2
@@ -792,8 +793,8 @@ theoremₛ Rr_layer_d.omega_unique_l (hKP) {ω X R w v z t}
     · intro n hn ih m step
       apply (read m).mpr
       intro x hx y hy hmx hmy
-      obtain_dep ⟨p, hp, hnp⟩ := a.injection.1.2.2 n hn
-      obtain_dep ⟨q, hq, hnq⟩ := b.injection.1.2.2 n hn
+      haveₛ⟨p, hp, hnp⟩ := a.injection.1.2.2 n hn
+      haveₛ⟨q, hq, hnq⟩ := b.injection.1.2.2 n hn
       have eq := (read n).mp ih p hp q hq hnp hnq
       subst q
       have left := a.successor_l I hKP.1 en (⟨p, hp⟩ : N.Domain) ⟨x, hx⟩ hnp hmx step
@@ -803,11 +804,11 @@ theoremₛ Rr_layer_d.omega_unique_l (hKP) {ω X R w v z t}
     constructor
     · intro hnx
       chaseₛ [a.injection.1] as hn : M.mem n ω
-      obtain_dep ⟨y, hy, hny⟩ := b.injection.1.2.2 n hn
+      haveₛ⟨y, hy, hny⟩ := b.injection.1.2.2 n hn
       exact ((read n).mp (all n hn) x (a.injection.1.output_mem_of_pairMember hnx) y hy hnx hny).symm ▸ hny
     · intro hnx
       chaseₛ [b.injection.1] as hn : M.mem n ω
-      obtain_dep ⟨y, hy, hny⟩ := a.injection.1.2.2 n hn
+      haveₛ⟨y, hy, hny⟩ := a.injection.1.2.2 n hn
       exact (read n).mp (all n hn) y hy x (b.injection.1.output_mem_of_pairMember hnx) hny hnx ▸ hny
   have eq := a.injection.1.1.1.eq_of_pairMember_iff hKP.1 b.injection.1.1.1 graph
   subst t
@@ -823,18 +824,18 @@ theoremₛ Rr_layer_d.omega_map_l (hZF) {ω c X R d Y S q w v z t}
   let A := smdl_structure_l I (R := R) mx.2.1
   let B := smdl_structure_l I (R := S) my.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨v₀, hv₀, image⟩ := map.1.1.2.2 w source.member
+  haveₛ⟨v₀, hv₀, image⟩ := map.1.1.2.2 w source.member
   have natural : B.IsOmega ⟨v₀, hv₀⟩ := by
     transferₛ from (source.omega_l I (ZF.modelsKP hZF) hω (ext.native_l I mx.2.1))
       via map reading Formula.satisfies_isOmega_iff
   have native := target.omega_l I (ZF.modelsKP hZF) hω ey
   have eq : v₀ = v := congrArg Subtype.val (natural.eq_l ey native)
   have hw : M.PairMember I w v q := eq ▸ image
-  obtain_dep ⟨s, pulled, graph⟩ := target.omega_pull_l I hZF hω mx my map hw ext'
+  haveₛ⟨s, pulled, graph⟩ := target.omega_pull_l I hZF hω mx my map hw ext'
   have eq := (source.omega_unique_l I (ZF.modelsKP hZF) hω pulled ext).2
   subst s
   refine ⟨hw, fun n x y hnx hny => ?_⟩
-  obtain_dep ⟨y', hny', hxy⟩ := (graph n x).mp hnx
+  haveₛ⟨y', hny', hxy⟩ := (graph n x).mp hnx
   exact target.injection.1.1.2 n y' y hny' hny ▸ hxy
 
 /-- 完整数字坐标在实际传递隶属像中逐点还原为背景自然数。 -/
@@ -850,7 +851,7 @@ theoremₛ Rr_layer_d.omega_image_mem_l (hZF) {Ω c X R d Y S q w z}
       (by closedₛ [Formula.isOmega, Formula.isInductive])
       (fun _ => ⟨w, numbers.member⟩)).mpr ((Formula.satisfies_isOmega_iff ρ .newest).mpr
         (numbers.omega_l I (ZF.modelsKP hZF) hΩ (ext.native_l I mx.2.1)))
-  obtain_dep ⟨v, hv, image⟩ := map.1.1.2.2 w numbers.member
+  haveₛ⟨v, hv, image⟩ := map.1.1.2.2 w numbers.member
   have ordinal := (numbers.ordinal_l I hZF.1 (hΩ.isOrdinal (ZF.modelsKP hZF))).map_l I hZF hΩ
     mx my.1 map (by closedₛ) (fun _ => image)
   have ov : M.IsOrdinal v := (KP.ord0_sat_l (ZF.modelsKP hZF) (⟨fun _ => v, fun _ => v⟩ : Env M 1) .newest).mp
@@ -874,12 +875,12 @@ theoremₛ Rr_layer_d.omega_image_mem_l (hZF) {Ω c X R d Y S q w z}
       have nw := rt_omega_l trans ny hZF.1 ⟨Ω, hw⟩ hΩ
       exact congrArg Subtype.val (nv.eq_l (rt_model_ext_l hZF.1 trans ny) nw)
   subst v
-  obtain_dep ⟨t, target, identity⟩ := rr_layer_mem_l I hZF my trans hv (hΩ.transitive (ZF.modelsKP hZF))
-  obtain_dep ⟨s, source, graph⟩ := target.omega_pull_l I hZF hΩ mx my.1 map image (rf_ext_mem_l I hZF.1 trans my)
+  haveₛ⟨t, target, identity⟩ := rr_layer_mem_l I hZF my trans hv (hΩ.transitive (ZF.modelsKP hZF))
+  haveₛ⟨s, source, graph⟩ := target.omega_pull_l I hZF hΩ mx my.1 map image (rf_ext_mem_l I hZF.1 trans my)
   have eq := (numbers.omega_unique_l I (ZF.modelsKP hZF) hΩ source ext).2
   subst s
   refine ⟨image, fun n x hnx => ?_⟩
-  obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
+  haveₛ⟨y, hny, hxy⟩ := (graph n x).mp hnx
   exact ((identity n y).mp hny).2.symm ▸ hxy
 
 end YesMetaZFC.SetTheory.Internal
@@ -944,7 +945,7 @@ theoremₛ Rr_layer_d.even_l {Ω X R w z m}
     · intro k hk ih l succ
       apply (read l).mpr
       intro b hb hlb
-      obtain_dep ⟨a,ha,hka⟩ := layer.injection.1.2.2 k hk
+      haveₛ⟨a,ha,hka⟩ := layer.injection.1.2.2 k hk
       have step := layer.successor_l I hZF.1 hN.1 ⟨a,ha⟩ ⟨b,hb⟩ hka hlb succ
       have prior := ((read k).mp ih a ha hka).trans (native ⟨a,ha⟩)
       have member : N.mem ⟨a,ha⟩ ⟨w,layer.member⟩ := (layer.image a).mpr ⟨k,hk,hka⟩

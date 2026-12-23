@@ -34,7 +34,7 @@ theoremₛ Es_family_d.lift_trace_l (hw : M.IsOmega ω) (ob : M.IsOrdinal b)
   · rintro ⟨ar,E,te,ae⟩
     exact ⟨ar,E,((res.2 T E).mp te).2,ae⟩
   · rintro ⟨ar,E,te,ae⟩
-    obtain_dep ⟨D,_,sp⟩ := src.space n nw
+    haveₛ⟨D,_,sp⟩ := src.space n nw
     have tv := (powers n D T nw sp (fun y h => (sp y).mpr (ar y h))).mpr tx
     exact ⟨ar,E,(res.2 T E).mpr ⟨tv,te⟩,ae⟩
 
@@ -42,7 +42,7 @@ structure Ew_restored_d (l : M.Models KP) (ω A X V₀ d₀ d g X₀ A₀ σ : M
     extends Ew_extension_d l A X V₀ d₀ g X₀ A₀ σ where
   generates : Eg_hull_d ω X₀ σ d₀ d X
   quotient : ∃ S F G R J, Fseq_space_d (kp_pair_l l) ω d S ∧ Es_family_d (kp_pair_l l) g d₀ d S F ∧
-    Ew_source_d l ω d₀ d X₀ F ∧ Ew_raw_d ω d₀ d X₀ F G R ∧ Wc_map_d G R X J ∧
+    Ew_source_d l ω d₀ d X₀ F ∧ Ew_raw_d ω d₀ d X₀ X₀ F G R ∧ Wc_map_d G R X J ∧
     Ew_diag_d d₀ d J σ ∧ ∀ p x, Rd_entry_d p x J ↔ Eg_denote_d ω X₀ σ d₀ d X₀ p x
 
 variable (hw : M.IsOmega ω) (sample : Ew_sample_d k ω A X V d U P L Q δ j r)
@@ -61,19 +61,19 @@ theoremₛ Ew_sample_d.restore_l (sub : ∀ x y, Rd_entry_d x y r → ∃ u, Rd_
     transferₛ from ld via sample.low_map.delta using [sample.low_index,k,KP.limit0_delta_l] reading KP.limit0_sat_l
   have local' : M.IsLimitOrdinal d₀ := by
     transferₛ from ld via donor.delta using [dd,k,KP.limit0_delta_l] reading KP.limit0_sat_l
-  obtain_dep ⟨X₀,A₀,σ,j₀,ext,left,_,_,step,comp⟩ := fillₛ sample.extend_l via [low.2.1]
-  obtain_dep ⟨α,oa,lu⟩ := sample.level
-  obtain_dep ⟨β,ob,lx⟩ := ext.level
+  haveₛ⟨X₀,A₀,σ,j₀,ext,left,_,_,step,comp⟩ := sample.extend_l via [low.2.1]
+  haveₛ⟨α,oa,lu⟩ := sample.level
+  haveₛ⟨β,ob,lx⟩ := ext.level
   haveₛ src := ja_generated_source_l via [sample.agree.sub _ sample.agree.index]
   haveₛ dst := ja_generated_source_l via [ext.agree.sub _ ext.agree.index]
   have high := ((ext.restriction.2 d₀ d).mp dd).2
   have hull := sample.hull.factor_l Z hw src left step dst tx ext.map high comp
-  obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw d
-  obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq g d₀
+  haveₛ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw d
+  haveₛ⟨F,fam⟩ := es_family_exists_l I Z hw seq g d₀
   haveₛ base := fam.supports_l via [local'.2.1, ext.agree, dst.closed]
   haveₛ trace := fam.lift_trace_l via [ext.agree, dst.closed, ext.restriction]
-  obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d₀ d X₀ F
-  obtain_dep ⟨J,col,diag,read⟩ := raw.recover_l Z hw ob lx ext.map high tx hull base trace
+  haveₛ⟨G,R,raw⟩ := ew_raw_l Z hw d₀ d X₀ X₀ F
+  haveₛ⟨J,col,diag,read⟩ := raw.recover_l Z hw ob lx ext.map tx hull high (fun _ h => h) base trace
   exact ⟨X₀,A₀,σ,⟨ext,hull,S,F,G,R,J,seq,fam,base,raw,col,diag,read⟩,
     fun x y xy => ((comp x y).mp xy).imp fun _ h => h.2⟩
 

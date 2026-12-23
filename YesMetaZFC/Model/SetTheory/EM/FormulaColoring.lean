@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.Tactic.DSL.SetTheory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全部内部公式及有限参数的实际二色族
 
@@ -25,8 +26,8 @@ set_predicate Mc_task_d / mc_task_m (j a n p) in M using I :=
 
 theoremₛ Mc_task_d.unique_l {j a n p b m q} (h : Mc_task_d I j a n p)
     (g : Mc_task_d I j b m q) : a = b ∧ n = m ∧ p = q := by
-  obtain_dep ⟨t, ht, hj⟩ := h
-  obtain_dep ⟨v, hv, hg⟩ := g
+  haveₛ⟨t, ht, hj⟩ := h
+  haveₛ⟨v, hv, hg⟩ := g
   obtain ⟨rfl, rfl⟩ := I.injective hj hg
   balance via [I.injective]
 
@@ -74,8 +75,8 @@ theoremₛ mc_join_unique_l (hZF) {n m k X s p q r}
     rcases (ZF.ordinalAddition_mem_iff hZF I hm hk).mp (hq.input_mem_of_pairMember hix) with hi | ⟨j, hj, hij⟩
     · balance [hsr.2, hsq.2]
     · have hjx := (hpq.2 j x).mpr ⟨hj, i, hij, hix⟩
-      obtain_dep ⟨_, l, hlj, hlx⟩ := (hpr.2 j x).mp hjx
-      obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
+      haveₛ⟨_, l, hlj, hlx⟩ := (hpr.2 j x).mp hjx
+      haveₛ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
       exact ((unique l hlj).trans (unique i hij).symm) ▸ hlx
   chaseₛ
 
@@ -91,7 +92,7 @@ theoremₛ mc_truth_decode_l (hZF) {ω c X B u n a p s m k q f}
     have he := hp'.2.1.eq hZF.1 hp.2.1
     subst m'
     have hmo := hω.members_areOrdinals (ZF.modelsKP hZF) m hm
-    obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n hmo
+    haveₛ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n hmo
     have he := (unique k' hadd').trans (unique k hadd).symm
     subst k'
     have he := mc_join_unique_l I hZF hmo hadd hq' hq hs' hs ht' ht
@@ -106,11 +107,11 @@ theoremₛ mc_truth_env_l (hZF) {ω κ c X B u n m p s}
     (hn : M.mem n ω) (hm : M.mem m ω) (hs : M.IsSetFunctionFromTo I s n κ)
     (hp) : ∃ f, M.IsSetFunctionFromTo I f ω X ∧
       ∀ a, Mc_truth_d I ω c X B u n a p s ↔ Satisfies_d I ω c a f := by
-  obtain_dep ⟨k, q, hk, hadd, hq, hsq, hpq⟩ :=
+  haveₛ⟨k, q, hk, hadd, hq, hsq, hpq⟩ :=
     ZF.fseq_join_l I hZF hω hn hm
       ⟨hs.1, hs.2.1, fun i hi => (hs.2.2 i hi).imp fun x hx => ⟨hκ x hx.1, hx.2⟩⟩
       ⟨hp.1, hp.2.1, fun i hi => (hp.2.2 i hi).imp fun x hx => ⟨hB x hx.1, hx.2⟩⟩
-  obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hq hu
+  haveₛ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hq hu
   exact ⟨f, hff, fun _ => mc_truth_decode_l I hZF hω hm hp hk hadd hq hsq hpq hf⟩
 
 /-- 齐化消费者使用的全部载体及两张实际函数图，采用同一个内部 Kuratowski 编码。 -/
@@ -145,7 +146,7 @@ theoremₛ mc_family_exists_l {ω} (hω : M.IsOmega ω) (κ c X B u : M.Domain) 
   letₛ J := ⟪(C × ω as T) × Q⟫ using I
   have task j (hj : M.mem j J) : ∃ a n p,
       M.mem a C ∧ M.mem n ω ∧ M.mem p Q ∧ Mc_task_d I j a n p := by
-    obtain_dep ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
+    haveₛ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
     balance via [(hT t).mp ht]
   let I₀ := I
   letₛ (point via [task, Mc_task_d.unique_l I]) A := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
@@ -172,8 +173,8 @@ theoremₛ Mc_family_d.index_l {ω κ c X B u C Q S P T J A F a n p}
 theoremₛ Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
     (h)
     (hj : M.mem j J) (ht : Mc_task_d I j a n p) : M.mem a C ∧ M.mem n ω ∧ M.mem p Q := by
-  obtain_dep ⟨t, htT, q, hq, hjq⟩ := (h.domain j).mp hj
-  obtain_dep ⟨b, hb, m, hm, htm⟩ := (h.labels t).mp htT
+  haveₛ⟨t, htT, q, hq, hjq⟩ := (h.domain j).mp hj
+  haveₛ⟨b, hb, m, hm, htm⟩ := (h.labels t).mp htT
   obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I ⟨t, htm, hjq⟩
   balance via []
 
@@ -181,7 +182,7 @@ theoremₛ Mc_family_d.task_l {ω κ c X B u C Q S P T J A F j a n p}
 theoremₛ Mc_family_d.read_l {ω κ c X B u C Q S P T J A F j a n p D s}
     (h ht) (hjD : Rd_entry_d j D F) (hs : M.IsSetFunctionFromTo I s n κ) :
     M.mem s D ↔ Mc_truth_d I ω c X B u n a p s := by
-  obtain_dep ⟨hj, color⟩ := (h.color_spec j D).mp hjD
+  haveₛ⟨hj, color⟩ := (h.color_spec j D).mp hjD
   have hn := (h.task_l hZF hj ht).2.1
   rw [color s]
   constructor

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureEvaluator
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 核验矩阵的逐点语义
 
@@ -26,15 +27,15 @@ def Rth_branch_d (l : M.Models KP) (X F s t p w b q T : M.Domain) : Prop :=
 
 theoremₛ rth_op_mem_l {d} (tr : M.TransitiveSet X) (wx : M.mem w X)
     (op : Sop_d (kp_pair_l l) d w i j) : M.mem i X ∧ M.mem j X := by
-  obtain_dep ⟨v,_,_,pair,tag⟩ := op
+  haveₛ⟨v,_,_,pair,tag⟩ := op
   balance [pair.mem_l, tag.mem_l]
 
 theoremₛ rth_arg_eq_l (l : M.Models KP) (h : Rth_arg_d p F s t) (g : Rth_arg_d q F s t) : p = q := by
-  obtain_dep ⟨_,_,_,_,nz,z⟩ := h
-  obtain_dep ⟨_,_,_,_,ne,e⟩ := g
+  haveₛ⟨_,_,_,_,nz,z⟩ := h
+  haveₛ⟨_,_,_,_,ne,e⟩ := g
   obtain rfl := num_unique_l l.1 nz ne
-  obtain_dep ⟨a,st,b,fa,code⟩ := se_quad_l.mp z
-  obtain_dep ⟨c,st',d,fc,code'⟩ := se_quad_l.mp e
+  haveₛ⟨a,st,b,fa,code⟩ := se_quad_l.mp z
+  haveₛ⟨c,st',d,fc,code'⟩ := se_quad_l.mp e
   obtain rfl := (kp_pair_l l).unique st st'
   obtain rfl := (kp_pair_l l).unique fa fc
   exact (kp_pair_l l).unique code code'
@@ -127,10 +128,10 @@ theoremₛ rth_next_read_l (cl : Rd_closed_d X) (rx : M.MemberSubset ρ X)
   · rintro ⟨b,br,q,qx,T,tx,hit,u,tag,h⟩
     exact ((eval br qx tx tag).mp h).imp_right fun yes => ⟨b,br,q,qx,T,tx,hit,yes⟩
   · rintro (atom | ⟨b,br,q,qx,T,tx,hit,branch⟩)
-    · obtain_dep ⟨T,tx,hit⟩ := prev.2 ω wr p px
-      obtain_dep ⟨u,tag⟩ := rd_quad_exists_l l p ω p T
+    · haveₛ⟨T,tx,hit⟩ := prev.2 ω wr p px
+      haveₛ⟨u,tag⟩ := rd_quad_exists_l l p ω p T
       balance via []
-    · obtain_dep ⟨u,tag⟩ := rd_quad_exists_l l p b q T
+    · haveₛ⟨u,tag⟩ := rd_quad_exists_l l p b q T
       balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

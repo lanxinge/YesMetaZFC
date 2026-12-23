@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Ord.Code.Pair
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.Code.Natural
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Fold
 /-! # 序数列的模型内部折叠递归
@@ -45,8 +46,8 @@ end
 theoremₛ oc_read_unique_l (hE) {F H a b x y}
     (hf : M.IsSetFunction I F) (hh : M.IsSetFunction I H)
     (h : Oc_read_d I F H b a) (g : Oc_read_d I F H y x) : b = y ∧ a = x := by
-  obtain_dep ⟨n, i, hn, hs, hi, hb, ha, _⟩ := h
-  obtain_dep ⟨m, j, hm, ht, _, hy, hx, _⟩ := g
+  haveₛ⟨n, i, hn, hs, hi, hb, ha, _⟩ := h
+  haveₛ⟨m, j, hm, ht, _, hy, hx, _⟩ := g
   have eq := hn.eq hE hm; subst m
   have eq := hs.predecessor_eq hE hi ht; subst j
   balance [hh.2, hf.2]
@@ -55,11 +56,11 @@ theoremₛ oc_step_total_l (hZF : M.Models ZF) .. (hf) :
     M.IsClassFunctionOnTransfiniteSequences I (Oc_step_d I F) := by
   classical
   intro H hH
-  obtain_dep ⟨n, _, hh, _⟩ := hH
+  haveₛ⟨n, _, hh, _⟩ := hH
   by_cases hr : ∃ b a, Oc_read_d I F H b a
-  · obtain_dep ⟨b, a, hba⟩ := hr
+  · haveₛ⟨b, a, hba⟩ := hr
     have ho := hba
-    obtain_dep ⟨_, _, _, _, _, _, _, hb, ha⟩ := ho
+    haveₛ⟨_, _, _, _, _, _, _, hb, ha⟩ := ho
     obtainₛ c from oc_pair_exists_l I hZF hb ha
     refine ⟨c, Or.inl ⟨b, a, hba, hc⟩, fun d hd => ?_⟩
     rcases hd with ⟨y, x, hyx, hd⟩ | ⟨hn, _⟩
@@ -88,14 +89,14 @@ theoremₛ oc_fold_unique_l (hZF) {F n c d} (hf)
     (by simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using g)
 
 theoremₛ oc_fold_ordinal_l (hZF) {F n c} (h) : M.IsOrdinal c := by
-  obtain_dep ⟨_, _, h⟩ := h
+  haveₛ⟨_, _, h⟩ := h
   exact h.elim (fun ⟨_, _, _, hc⟩ => (oc_pair_types_l I hZF hc).2.2)
     (fun h => Structure.IsOrdinal.of_no_members h.2)
 
 theoremₛ oc_fold_zero_l {F e c} (he : ∀ z, ¬ M.mem z e) (h : Oc_fold_d I F e c) : ∀ z, ¬ M.mem z c := by
-  obtain_dep ⟨H, hh, h⟩ := h
+  haveₛ⟨H, hh, h⟩ := h
   rcases h with ⟨b, a, hr, _⟩ | h
-  · obtain_dep ⟨n, i, _, _, _, hib, _⟩ := hr
+  · haveₛ⟨n, i, _, _, _, hib, _⟩ := hr
     exact (he i ((hh.1.2.2 i).mpr ⟨b, hib⟩)).elim
   · exact h.2
 
@@ -103,7 +104,7 @@ theoremₛ oc_fold_zero_l {F e c} (he : ∀ z, ¬ M.mem z e) (h : Oc_fold_d I F 
 theoremₛ oc_fold_succ_l (hZF) {F n s c a} (hf)
     (hs : M.SuccessorOf s n) (ha : M.IsOrdinal a) (hna : M.PairMember I n a F)
     (h : Oc_fold_d I F s c) : ∃ b, Oc_fold_d I F n b ∧ Oc_pair_d I b a c := by
-  obtain_dep ⟨H, hh, hc⟩ := h
+  haveₛ⟨H, hh, hc⟩ := h
   obtainₛ b from (hh.1.2.2 n).mp hs.predecessor_mem
   have hbn : Oc_fold_d I F n b := hh.recursionValue_of_pairMember hs.predecessor_mem hb
   have hr : Oc_read_d I F H b a := ⟨s, n, hh.1.2.2, hs, hh.1.1.mem hs.predecessor_mem,
@@ -145,17 +146,17 @@ theoremₛ oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
         Oc_fold_d(G, n, c) → ∀ i ∈ n, ∀ a, ⟨i, a⟩[_] ∈ F ↔ ⟨i, a⟩[_] ∈ G⟫ using I in ⟨D, hD⟩
   · exact fun _ he _ _ _ _ _ _ _ i hi _ => (he i hi).elim
   · intro n _ ih s hs F G c hf hg hc hd
-    obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
-    obtain_dep ⟨b, hb, hgb⟩ := hg.2 n hs.predecessor_mem
-    obtain_dep ⟨u, hu, huc⟩ := fillₛ oc_fold_succ_l via [hf.1]
-    obtain_dep ⟨v, hv, hvc⟩ := fillₛ oc_fold_succ_l via [hg.1]
+    haveₛ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
+    haveₛ⟨b, hb, hgb⟩ := hg.2 n hs.predecessor_mem
+    haveₛ⟨u, hu, huc⟩ := oc_fold_succ_l via [hf.1]
+    haveₛ⟨v, hv, hvc⟩ := oc_fold_succ_l via [hg.1]
     obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF huc hvc
     have sub : M.MemberSubset n s := fun i hi => (hs i).mpr (Or.inl hi)
     have same := ih F G u (hf.mono_l I sub) (hg.mono_l I sub) hu hv
     intro i hi z
     rcases (hs i).mp hi with hin | he
     · balance [same]
-    · obtain_dep rfl := (hZF.1.eq_of_same_members i n he).symm
+    · obtain rfl := (hZF.1.eq_of_same_members i n he).symm
       balance [hf.1.2, hg.1.2]
 
 theoremₛ oc_fold_natural_l (hZF) .. (hω) :
@@ -168,8 +169,8 @@ theoremₛ oc_fold_natural_l (hZF) .. (hω) :
         a ∈ ω) → Oc_fold_d(F, n, c) → c ∈ ω⟫ using I in ⟨D, hD⟩
   · balance [hω.empty_mem_l, hZF.1, oc_fold_zero_l]
   · intro n _ ih s hs F c hf hv hc
-    obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
-    obtain_dep ⟨b, hb, hbc⟩ := fillₛ oc_fold_succ_l via [hf.1]
+    haveₛ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
+    haveₛ⟨b, hb, hbc⟩ := oc_fold_succ_l via [hf.1]
     have sub : M.MemberSubset n s := fun i hi => (hs i).mpr (Or.inl hi)
     exact oc_pair_natural_l I hZF hω (ih F b (hf.mono_l I sub) (fun i hi => hv i (sub i hi)) hb)
       (hv n hs.predecessor_mem a hfa) hbc

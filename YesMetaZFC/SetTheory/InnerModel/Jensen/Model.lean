@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Separation
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Collection
 /-! # J 类内的 Δ₀ 收集
@@ -25,12 +26,12 @@ theoremₛ l_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n) (�
     rfl
   obtainₛ B from KP.s1_collection_l hKP ψ ρ X (by
     intro x hx
-    obtain_dep ⟨y, hy, hp⟩ := ht x hx
+    haveₛ⟨y, hy, hp⟩ := ht x hx
     obtainₛ T from (l_witness_l hKP.1 y).mp hy
     exact ⟨y, (ψ.sat_l ρ x y).mpr ⟨T, (hψ x y T).mpr ⟨hp, hT⟩⟩⟩)
-  obtain_dep ⟨a, Y, ha, hy⟩ := l_bound_witness_l hM B
+  haveₛ⟨a, Y, ha, hy⟩ := l_bound_witness_l hM B
   refine ⟨Y, l_layer_l hM ha, fun x hx => ?_⟩
-  obtain_dep ⟨y, _, T, hT, hp⟩ := hB x hx
+  haveₛ⟨y, _, T, hT, hp⟩ := hB x hx
   have hp := (hψ x y T).mp hp
   balance [hp.2, hp.1]
 
@@ -67,8 +68,8 @@ theoremₛ l_closed_l (hM) (k : Rd_sym) {a b c t : M.Domain}
     (ha : L_d a) (hb : L_d b) (hc : L_d c) (ht : Rd_fun_d k a b c t) : L_d t := by
   let e : Fin 3 → M.Domain := [a, b, c].get
   have he : ∀ i, L_d (e i) := by rowₛ
-  obtain_dep ⟨i, U, hi, hU⟩ := l_finite_bound_l hM e he
-  obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 hi.1
+  haveₛ⟨i, U, hi, hU⟩ := l_finite_bound_l hM e he
+  haveₛ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 hi.1
   obtain ⟨V, hv⟩ := jh_value_exists_l hM s
   have h := jh_step_spec_l hM (jh_successor_l hM hi.1 hs hi.2 hv)
   exact ⟨s, V, ⟨ho, hv⟩, h.1 k a b c (h.2.1 a (hU 0)) (h.2.1 b (hU 1)) (h.2.1 c (hU 2)) t ht⟩
@@ -77,7 +78,7 @@ theoremₛ l_model_separation_l (hM) .. (φ : Delta0UnarySchema n)
     (ρ) (X : (l_model_l hM).Domain) :
     ∃ Y : (l_model_l hM).Domain, ∀ x, (l_model_l hM).mem x Y ↔
       (l_model_l hM).mem x X ∧ φ.toUnarySchema.denote ρ x := by
-  obtain_dep ⟨Y, hy, hY⟩ := l_separation_l (M := M) hM φ (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ)
+  haveₛ⟨Y, hy, hY⟩ := l_separation_l (M := M) hM φ (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ)
     (fun i => by exact (ρ.bound i).property) X.property
   refine ⟨⟨Y, hy⟩, fun x => (hY x.val).trans (and_congr_right fun _ => ?_)⟩
   symm
@@ -96,13 +97,13 @@ theoremₛ l_model_collection_l (hM) .. (φ : Delta0BinarySchema n)
     rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val (ρ.push x) y,
       image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ x] at h
     simpa only [BinarySchema.denote_iff] using h
-  obtain_dep ⟨Y, hy, hY⟩ := l_collection_l (M := M) hM φ (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) X.val (by
+  haveₛ⟨Y, hy, hY⟩ := l_collection_l (M := M) hM φ (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) X.val (by
     intro x hx
     let z : (l_model_l hM).Domain := ⟨x, l_transitive_l hM X.property hx⟩
     obtain ⟨y, hp⟩ := ht z hx
     exact ⟨y.val, y.property, (tr z y).mp hp⟩)
   refine ⟨⟨Y, hy⟩, fun x hx => ?_⟩
-  obtain_dep ⟨y, hyY, hp⟩ := hY x.val hx
+  haveₛ⟨y, hyY, hp⟩ := hY x.val hx
   let z : (l_model_l hM).Domain := ⟨y, l_transitive_l hM hy hyY⟩
   exact ⟨z, hyY, (tr x z).mpr hp⟩
 
@@ -143,18 +144,18 @@ theoremₛ l_model_kp_l (hM) : (l_model_l hM).Models KP := by
     apply (Axioms.foundation_sat_iff_d f).mpr
     intro x hx
     obtainₛ z from hx
-    obtain_dep ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP ⟨z.val, hz⟩
+    haveₛ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP ⟨z.val, hz⟩
     exact ⟨⟨a, l_transitive_l hM x.property ha⟩, ha, fun z hz => hm z.val hz⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
-    obtain_dep ⟨ω, hω, hn⟩ := KPi.exists_omega_l hM
+    haveₛ⟨ω, hω, hn⟩ := KPi.exists_omega_l hM
     have ht : M.TransitiveSet ω := fun a ha b hb => (hn b).mpr (((hn a).mp ha).mem_l hb)
     have ho := KP.ordinal_of_transitive_l hKP ht (fun a ha => KPi.n0_ordinal_l hM ((hn a).mp ha))
     have hL := l_ordinal_l hM ho
     refine ⟨⟨ω, hL⟩, ?_, fun x hx => ?_⟩
-    · obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    · haveₛ⟨e, he, heω⟩ := hω.1.1
       exact ⟨⟨e, l_transitive_l hM hL heω⟩, fun z => he z.val, heω⟩
-    · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
+    · haveₛ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
       refine ⟨⟨s, l_transitive_l hM hL hsω⟩, fun z => (hs z.val).trans (or_congr_right ?_), hsω⟩
       exact ⟨fun h v => h v.val, fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩
   | separation φ =>

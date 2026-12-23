@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.LevyReflection.Step
 import YesMetaZFC.SetTheory.CumulativeUnion
 import YesMetaZFC.SetTheory.CountableChain
 import YesMetaZFC.SetTheory.CumulativeFunction
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Chain
 /-! # 反射增长步的模型内 ω 递归
@@ -38,11 +39,11 @@ theoremₛ ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ) (A :
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   have ht := zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences hZF I (fun x => x = A)
     (Lr_next_d I Φ) ⟨A, rfl, fun _ h => h⟩ (fun X => by
-      obtain_dep ⟨Y, hy⟩ := lr_next_exists_l I hZF hω Φ X
+      haveₛ⟨Y, hy⟩ := lr_next_exists_l I hZF hω Φ X
       exact ⟨Y, hy, fun Z hz => hz.unique_l I hZF hy⟩)
   have hop : M.IsClassFunctionOnTransfiniteSequences I ((lr_iter_s (𝒞 := 𝒞) Φ).denote ρ) := by
     intro s hs
-    obtain_dep ⟨x, hx, hu⟩ := ht s hs
+    haveₛ⟨x, hx, hu⟩ := ht s hs
     exact ⟨x, (lr_iter_sat_l I hZF.1 Φ ρ s x).mpr hx,
       fun y hy => hu y ((lr_iter_sat_l I hZF.1 Φ ρ s y).mp hy)⟩
   obtainₛ Q from fillₛ recursiveSequence_exists via [hop, hω.isOrdinal (ZF.modelsKP hZF)]
@@ -51,11 +52,11 @@ theoremₛ ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ) (A :
   · obtainₛ x from (hQ.1.2.2 i).mp hi
     exact ⟨x, (hP x).mpr ⟨i, hx⟩, hx⟩
   · intro e he
-    obtain_dep ⟨e', he', heω⟩ := hω.1.1
+    haveₛ⟨e', he', heω⟩ := hω.1.1
     have heq := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he x))
     subst e'
     obtainₛ x from (hQ.1.2.2 e).mp heω
-    obtain_dep ⟨s, hs, hsx⟩ := hQ.2 e heω x hx
+    haveₛ⟨s, hs, hsx⟩ := hQ.2 e heω x hx
     have hs0 : M.IsZeroLengthSequence I s := ⟨e, hQ.1.restriction heω hs, he⟩
     rcases (lr_iter_sat_l I hZF.1 Φ ρ s x).mp hsx with hz | ⟨y, hy, _⟩ | hl
     · have hxA : x = A := hz.2
@@ -64,7 +65,7 @@ theoremₛ ZF.lr_chain_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (Φ) (A :
     · exact (hs0.not_limitLength hZF.1 hl).elim
   · intro i j X Y hij hi hj
     have hjω := (hQ.1.2.2 j).mpr ⟨Y, hj⟩
-    obtain_dep ⟨s, hs, hsy⟩ := hQ.2 j hjω Y hj
+    haveₛ⟨s, hs, hsy⟩ := hQ.2 j hjω Y hj
     have hsl : M.IsSuccessorLengthSequenceWithLast I s X :=
       ⟨i, hQ.1.1.mem ((hQ.1.2.2 i).mpr ⟨X, hi⟩), j, hij, hQ.1.restriction hjω hs,
         (hs.2 i X).mpr ⟨hij.predecessor_mem, hi⟩⟩
@@ -97,28 +98,28 @@ theoremₛ lr_params_bound_l (hZF : M.Models ZF) {ω P Q X} (hω : M.IsOmega ω)
   have hinj : Function.Injective k := fun i j hij => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hk i) (hij.symm ▸ hk j))
   letₛ E := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨f, hf, he⟩ := senv_params_l I hZF hE hX k v hinj (fun i => num_mem_l hZF.1 hω (hk i)) hv
+  haveₛ⟨f, hf, he⟩ := senv_params_l I hZF hE hX k v hinj (fun i => num_mem_l hZF.1 hω (hk i)) hv
   letₛ g := ⟪f ↾ d⟫ using I
   have hdω := num_mem_l hZF.1 hω hd
   have hgX := hg.isSetFunctionFromTo ((hE f).mp hf) (hω.transitive (ZF.modelsKP hZF) d hdω)
-  obtain_dep ⟨j, Y, hj, hy⟩ := fillₛ ZF.cc_fseq_bound_l via []
+  haveₛ⟨j, Y, hj, hy⟩ := ZF.cc_fseq_bound_l via []
   exact ⟨j, Y, hj, fun i => hy.output_mem_of_pairMember
     ((hg.2 (k i) (v i)).mpr ⟨num_lt_l hZF.1 (hk i) hd i.isLt, he i⟩)⟩
 
 /-- 任意有限见证族都有任意高的实际 V 层，对其中全部参数统一闭合。 -/
 theoremₛ ZF.lr_closed_layer_l (hZF) .. (hω)
     (Φ : Lr_family) (A : M.Domain) : ∃ α X, V_d I α X ∧ M.IsLimitOrdinal α ∧ M.mem A X ∧ Lr_step_d Φ X X := by
-  obtain_dep ⟨β, B, hB, hAB⟩ := v_cover_l I hZF A
-  obtain_dep ⟨P, Q, hQ, hz, hs⟩ := lr_chain_l I hZF hω Φ B
+  haveₛ⟨β, B, hB, hAB⟩ := v_cover_l I hZF A
+  haveₛ⟨P, Q, hQ, hz, hs⟩ := lr_chain_l I hZF hω Φ B
   have ascend {i j Y Z} (hij : M.SuccessorOf j i) (hi : M.PairMember I i Y Q)
       (hj : M.PairMember I j Z Q) : M.MemberSubset Y Z := by
-    obtain_dep ⟨⟨α, hZ⟩, hyZ, _⟩ := (fillₛ hs via []).cover_l I hZF
+    haveₛ⟨⟨α, hZ⟩, hyZ, _⟩ := (fillₛ hs via []).cover_l I hZF
     exact v_transitive_l I hZ Y hyZ
   have inc := cc_increasing_of_successor_l I hZF hω hQ (fun _ _ _ _ => ascend)
   have layers {i Y} (hi : M.PairMember I i Y Q) : ∃ α, V_d I α Y := by
     classical
     by_cases he : ∃ j, M.mem j i
-    · obtain_dep ⟨j, hjω, hij⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF (by chaseₛ) he
+    · haveₛ⟨j, hjω, hij⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF (by chaseₛ) he
       chaseₛ [hQ] at j as ⟨Z, _, hj⟩
       exact ((fillₛ hs via []).cover_l I hZF).1
     · have h0 : ∀ x, ¬ M.mem x i := fun x hx => he ⟨x, hx⟩
@@ -128,22 +129,22 @@ theoremₛ ZF.lr_closed_layer_l (hZF) .. (hω)
     ⟨fun ⟨Y, hY, hx⟩ => (hC Y).mp hY |>.elim fun i hi => ⟨i, Y, hi, hx⟩,
       fun ⟨i, Y, hi, hx⟩ => ⟨Y, (hC Y).mpr ⟨i, hi⟩, hx⟩⟩
   obtain ⟨α, hV⟩ := v_union_l I hZF hX (fun Y hY => (hC Y).mp hY |>.elim fun _ hi => layers hi)
-  obtain_dep ⟨e, he, _⟩ := hω.1.1
+  haveₛ⟨e, he, _⟩ := hω.1.1
   have hAX := (hu A).mpr ⟨e, B, hz e he, hAB⟩
   have limit : M.IsLimitOrdinal α := by
-    obtain_dep ⟨β, _, hβ, _⟩ := (v_unfold_l I hZF hV A).mp hAX
+    haveₛ⟨β, _, hβ, _⟩ := (v_unfold_l I hZF hV A).mp hAX
     refine ⟨v_ordinal_l I hV, ⟨β, hβ⟩, fun γ hγ => ?_⟩
-    obtain_dep ⟨i, Y, hi, hγY⟩ := (hu γ).mp (v_ordinal_mem_l I hZF hV hγ)
-    obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (by chaseₛ)
+    haveₛ⟨i, Y, hi, hγY⟩ := (hu γ).mp (v_ordinal_mem_l I hZF hV hγ)
+    haveₛ⟨j, hij, hjω⟩ := hω.1.2 i (by chaseₛ)
     chaseₛ [hQ] at j as ⟨Z, _, hj⟩
     have hYX := (hu Y).mpr ⟨j, Z, hj, ((fillₛ hs via []).cover_l I hZF).2.1⟩
-    obtain_dep ⟨δ, W, hδ, hW, sub⟩ := (v_unfold_l I hZF hV Y).mp hYX
+    haveₛ⟨δ, W, hδ, hW, sub⟩ := (v_unfold_l I hZF hV Y).mp hYX
     exact ⟨δ, hδ, v_ordinal_height_l hZF hW ((v_ordinal_l I hV).mem hγ) (sub γ hγY)⟩
   refine_pack ⟨α, X, hV, limit, hAX, fun q hq ρ hρ hx => ?_⟩
-  obtain_dep ⟨i, Y, hi, hy⟩ := lr_params_bound_l I hZF hω hQ inc hu ⟨A, hAX⟩ ρ.bound hρ
-  obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (by chaseₛ)
+  haveₛ⟨i, Y, hi, hy⟩ := lr_params_bound_l I hZF hω hQ inc hu ⟨A, hAX⟩ ρ.bound hρ
+  haveₛ⟨j, hij, hjω⟩ := hω.1.2 i (by chaseₛ)
   chaseₛ [hQ] at j as ⟨Z, _, hj⟩
-  obtain_dep ⟨x, hxZ, hx⟩ := ((fillₛ hs via []).cover_l I hZF).2.2 q hq ρ hy hx
+  haveₛ⟨x, hxZ, hx⟩ := ((fillₛ hs via []).cover_l I hZF).2.2 q hq ρ hy hx
   exact ⟨x, (hu x).mpr ⟨j, Z, hj, hxZ⟩, hx⟩
 
 end YesMetaZFC.SetTheory

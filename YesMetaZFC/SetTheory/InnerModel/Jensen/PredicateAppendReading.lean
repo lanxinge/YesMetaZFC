@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAppend
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 接行后继内部读回原结构
 
@@ -48,7 +49,7 @@ theoremₛ Ra_append_d.row_l (l : M.Models KP) (xx) :
     · exact (out (tag.mem_l M tr ux).1).elim
     · chaseₛ
   · intro h
-    obtain_dep ⟨p,pair⟩ := (kp_pair_l l).total δ x
+    haveₛ⟨p,pair⟩ := (kp_pair_l l).total δ x
     exact ⟨p,pair,(app p).mpr (.inr ⟨x,xx,pair,h⟩)⟩
 
 variable (tags : ∀ p, M.mem p H → ∃ x, M.mem x X ∧ (Ra_tag_d 0 X p x ∨ Ra_tag_d 1 X p x))
@@ -57,18 +58,18 @@ include tags
 private theoremₛ Ra_append_d.read_l (l) : M.mem p H ↔ Ra_readback_d X P δ p := by
   constructor
   · intro ph
-    obtain_dep ⟨x,xx,tag⟩ := tags p ph
+    haveₛ⟨x,xx,tag⟩ := tags p ph
     exact ⟨x,xx,tag.imp (fun h => ⟨h,(app.old_l tr out xx).mpr ⟨p,ph,h⟩⟩)
       (fun h => ⟨h,(app.row_l tr out l xx).mpr ⟨p,ph,h⟩⟩)⟩
   · rintro ⟨x,xx,⟨tg,xp⟩ | ⟨tg,xp⟩⟩
-    · obtain_dep ⟨q,qh,t⟩ := (app.old_l tr out xx).mp xp
-      obtain_dep ⟨i,_,ni,ix⟩ := t
-      obtain_dep ⟨j,_,nj,jx⟩ := tg
+    · haveₛ⟨q,qh,t⟩ := (app.old_l tr out xx).mp xp
+      haveₛ⟨i,_,ni,ix⟩ := t
+      haveₛ⟨j,_,nj,jx⟩ := tg
       obtain rfl := num_unique_l l.1 ni nj
       exact (kp_pair_l l).unique ix jx ▸ qh
-    · obtain_dep ⟨q,qh,t⟩ := (app.row_l tr out l xx).mp xp
-      obtain_dep ⟨i,_,ni,ix⟩ := t
-      obtain_dep ⟨j,_,nj,jx⟩ := tg
+    · haveₛ⟨q,qh,t⟩ := (app.row_l tr out l xx).mp xp
+      haveₛ⟨i,_,ni,ix⟩ := t
+      haveₛ⟨j,_,nj,jx⟩ := tg
       obtain rfl := num_unique_l l.1 ni nj
       exact (kp_pair_l l).unique ix jx ▸ qh
 
@@ -76,15 +77,15 @@ omit tr in
 include Z in
 theoremₛ Ra_append_d.mem_l (oa : M.IsOrdinal a) (lx : Ja_value_d P a X) (ht : Ra_height_d δ X)
     (hx : M.MemberSubset H X) (next : Ja_step_d P X Y) : M.mem H Y := by
-  obtain_dep ⟨b,ob,step⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨V,lv⟩ := ja_value_exists_l K P b
+  haveₛ⟨b,ob,step⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨V,lv⟩ := ja_value_exists_l K P b
   obtain rfl := ja_step_unique_l K next (ja_successor_l K oa step lx lv)
   have ⟨cl,_,xy⟩ := ja_step_spec_l K next
-  obtain_dep ⟨i,iy,part⟩ := ja_ordinal_part_l Z ob lv xy
+  haveₛ⟨i,iy,part⟩ := ja_ordinal_part_l Z ob lv xy
   have dy : M.mem δ Y := Z.1.eq_of_same_members i δ (fun t => (part t).trans (ht t).symm) ▸ iy
-  obtain_dep ⟨B,by',single⟩ := cl.1.exists_l k .pair dy dy dy
-  obtain_dep ⟨D,dy',prod⟩ := cl.1.exists_l k .prod by' xy xy
-  obtain_dep ⟨T,ty,both⟩ := cl.1.union_l k xy dy'
+  haveₛ⟨B,by',single⟩ := cl.1.exists_l k .pair dy dy dy
+  haveₛ⟨D,dy',prod⟩ := cl.1.exists_l k .prod by' xy xy
+  haveₛ⟨T,ty,both⟩ := cl.1.union_l k xy dy'
   have sub : M.MemberSubset P T := by
     intro p hp
     apply (both p).mpr
@@ -97,7 +98,7 @@ theoremₛ Ra_append_d.mem_l (oa : M.IsOrdinal a) (lx : Ja_value_d P a X) (ht : 
     delta0 := deltaₛ ra_readback_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [X,P,δ].get i,fun _ => X⟩
   have sat t : φ.toUnarySchema.denote ρ t ↔ Ra_readback_d X P δ t := readₛ ra_readback_sat_l Z.1 ..
-  obtain_dep ⟨W,wy,sep⟩ := ja_separation_l Z ob lv xy φ ρ (by rowₛ)
+  haveₛ⟨W,wy,sep⟩ := ja_separation_l Z ob lv xy φ ρ (by rowₛ)
   have eq : W = H := Z.1.eq_of_same_members W H fun t => (sep t).trans
     ((and_congr_right fun _ => (sat t).trans (app.read_l (ja_value_trans_l K lx) out tags k).symm).trans
       ⟨And.right,fun h => ⟨hx t h,h⟩⟩)
@@ -110,8 +111,8 @@ theoremₛ Ra_append_d.def_iff_l (hw : M.IsOmega ω) (oa lx ht)
     M.mem W Y ↔ Ra_def_subset_d I ω c X D W := by
   refine ⟨fun wy => app.def_l Z hw oa lx ht hs next wy wd dx,?_⟩
   have hy := app.mem_l Z out tags oa lx ht hs.2.1 next
-  obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨V,lv⟩ := ja_value_exists_l K P b
+  haveₛ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨V,lv⟩ := ja_value_exists_l K P b
   obtain rfl := ja_step_unique_l K next (ja_successor_l K oa ab lx lv)
   have xy := (ja_step_spec_l K next).2.2
   haveₛ ry := ja_rel_mem_l via []

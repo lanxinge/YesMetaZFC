@@ -47,20 +47,20 @@ theoremₛ Ew_tables_d.reflect_l (tx : M.TransitiveSet X)
   have tw := ZF.h_transitive_l I Z hh
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
   have small : M.CardinalLessOrEqual I U' ω := by
-    obtain_dep ⟨_,inj⟩ := pair.size
+    haveₛ⟨_,inj⟩ := pair.size
     have un := (pair.code.members_l pair.transitive).2.2.1
     obtainₛ v,inc := ⟪U' ↪ N₀⟫ using I via (pair.transitive U' un)
     exact ZF.exists_compositionInjection Z I inc inj
-  obtain_dep ⟨E,s,copy,_⟩ := fillₛ tables.second.copy_l via [Z, hw, ZFC.dc_l I C hw]
-  obtain_dep ⟨G,gw,check⟩ := fillₛ pair.witness_l via
+  haveₛ⟨E,s,copy,_⟩ := tables.second.copy_l via [Z, hw, ZFC.dc_l I C hw]
+  haveₛ⟨G,gw,check⟩ := pair.witness_l via
     [map.inject.1.output_mem_of_pairMember yy, map.inject.1.output_mem_of_pairMember tables.domain]
-  obtain_dep ⟨N',z,X',A',U₁,B₂,T₁,δ',p',h,E',s',left,ok,up,point,hit⟩ :=
+  haveₛ⟨N',z,X',A',U₁,B₂,T₁,δ',p',h,E',s',left,ok,up,point,hit⟩ :=
     check.reflect_l Z hw tn tw wn emb yy pp step tables.domain tables.pairs tables.relation tables.values
       vv hc good gw
-  obtain_dep ⟨v,_,fin,keep,sync⟩ := hit.evaluate_l Z hw tables.first
-  obtain_dep ⟨x,_,dx,dv⟩ := sync δ' left.point
+  haveₛ⟨v,_,fin,keep,sync⟩ := hit.evaluate_l Z hw tables.first
+  haveₛ⟨x,_,dx,dv⟩ := sync δ' left.point
   have eq : x = d := by
-    obtain_dep ⟨_,_,_,_,_,_,m⟩ := up
+    haveₛ⟨_,_,_,_,_,_,m⟩ := up
     exact m.1.1.1.2 _ _ _ dx point
   exact ⟨N',z,X',A',U₁,B₂,T₁,δ',p',h,v,left,ok,up,fin.delta_l Z left.second tx
     ⟨δ',fin.inject.1.input_mem_of_pairMember dv⟩,fin,keep,point,eq ▸ dv,sync⟩

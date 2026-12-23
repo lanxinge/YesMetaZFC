@@ -34,9 +34,9 @@ private theoremₛ td_sync_columns_l {ω A H Y w x q h k d e c b}
     balance [read]
   · rintro ⟨na,nu,nl⟩
     chaseₛ [fw] at n as ⟨p,py,np⟩
-    obtain_dep ⟨a',_,v,vH,pv⟩ := (letters p).mp py
-    obtain_dep ⟨u',_,l',_,vl⟩ := (aux v).mp vH
-    obtain_dep ⟨na',nu',nl'⟩ := read np pv vl
+    haveₛ⟨a',_,v,vH,pv⟩ := (letters p).mp py
+    haveₛ⟨u',_,l',_,vl⟩ := (aux v).mp vH
+    haveₛ⟨na',nu',nl'⟩ := read np pv vl
     obtain rfl := fx.1.2 n a a' na na'
     obtain rfl := fh.1.2 n u u' nu nu'
     obtain rfl := fk.1.2 n l l' nl nl'
@@ -47,12 +47,12 @@ theoremₛ Td_sync_tree_d.split_l {ω H Y F T w}
     {μ} {p}
     (t : Td_sync_tree_d Z ω μ p H Y F T) (fw) :
     ∃ x h k, Td_sync_columns_d Z ω μ.Y w x h k := by
-  obtain_dep ⟨d,e,fd,fe,rw⟩ := cl_pair_maps_l Z t.alphabet
-  obtain_dep ⟨c,b,fc,fb,rq⟩ := cl_pair_maps_l Z t.aux
-  obtain_dep ⟨x,fx,dx⟩ := ZF.fseq_compose_l I Z fd fw
-  obtain_dep ⟨q,fq,eq⟩ := ZF.fseq_compose_l I Z fe fw
-  obtain_dep ⟨h,fh,ch⟩ := ZF.fseq_compose_l I Z fc fq
-  obtain_dep ⟨k,fk,bk⟩ := ZF.fseq_compose_l I Z fb fq
+  haveₛ⟨d,e,fd,fe,rw⟩ := cl_pair_maps_l Z t.alphabet
+  haveₛ⟨c,b,fc,fb,rq⟩ := cl_pair_maps_l Z t.aux
+  haveₛ⟨x,fx,dx⟩ := ZF.fseq_compose_l I Z fd fw
+  haveₛ⟨q,fq,eq⟩ := ZF.fseq_compose_l I Z fe fw
+  haveₛ⟨h,fh,ch⟩ := ZF.fseq_compose_l I Z fc fq
+  haveₛ⟨k,fk,bk⟩ := ZF.fseq_compose_l I Z fb fq
   exact ⟨x,h,k,(fillₛ td_sync_columns_l via [t.aux, t.alphabet])⟩
 
 /-- 逆向把同长的三列配成一张实际图。 -/
@@ -61,11 +61,11 @@ theoremₛ Td_sync_tree_d.join_l {ω H Y F T x h k}
     (t fx)
     (fh : M.IsSetFunctionFromTo I h ω μ.Y) (fk) :
     ∃ w, M.IsSetFunctionFromTo I w ω Y ∧ Td_sync_columns_d Z ω μ.Y w x h k := by
-  obtain_dep ⟨c,b,fc,fb,rq⟩ := cl_pair_maps_l Z t.aux
-  obtain_dep ⟨d,e,fd,fe,rw⟩ := cl_pair_maps_l Z t.alphabet
+  haveₛ⟨c,b,fc,fb,rq⟩ := cl_pair_maps_l Z t.aux
+  haveₛ⟨d,e,fd,fe,rw⟩ := cl_pair_maps_l Z t.alphabet
   have fn {D E F} (h : M.IsSetFunctionFromTo I F D E) := fn0_of_function_l (ZF.modelsKP Z) h
-  obtain_dep ⟨q,fq,ch,bk⟩ := cl_pair_word_l Z t.aux fc fb rq (fn fh) (fn fk)
-  obtain_dep ⟨w,fw,dx,eq⟩ := cl_pair_word_l Z t.alphabet fd fe rw (fn fx) (fn fq)
+  haveₛ⟨q,fq,ch,bk⟩ := cl_pair_word_l Z t.aux fc fb rq (fn fh) (fn fk)
+  haveₛ⟨w,fw,dx,eq⟩ := cl_pair_word_l Z t.alphabet fd fe rw (fn fx) (fn fq)
   exact ⟨w,fw,(fillₛ td_sync_columns_l via [t.aux, t.alphabet])⟩
 
 /-- 任何同步整枝的第二列都是原标记历史树的整枝。 -/
@@ -79,11 +79,11 @@ theoremₛ Td_sync_columns_d.mark_branch_l {ω A F L B T w x h k ζ τ J N E}
     exact ⟨a,l,(c.rows n a u l).mpr ⟨na,nu,nl⟩⟩
   refine (t.branch_iff_l Z hw c.mark).mpr ⟨?_,?_⟩
   · intro n u nu
-    obtain_dep ⟨a,l,h⟩ := row nu
+    haveₛ⟨a,l,h⟩ := row nu
     balance [path.1]
   · intro n m u v nm nu mv
-    obtain_dep ⟨a,k,h⟩ := row nu
-    obtain_dep ⟨b,l,g⟩ := row mv
+    haveₛ⟨a,k,h⟩ := row nu
+    haveₛ⟨b,l,g⟩ := row mv
     balance [path.2]
 
 /-- 同步查询使用的实词，恰是第一列在 n+1 上的限制。 -/
@@ -97,9 +97,9 @@ theoremₛ Td_sync_columns_d.real_iff_l {ω A w x h k n y m}
     have fy' := fn0_function_l (ZF.modelsKP Z) fy
     apply (ds_restrict_iff_l I fy' c.real.1).mpr
     intro z hz
-    obtain_dep ⟨j,a,pair⟩ := fy'.1.1 z hz
-    obtain_dep ⟨u,l,e⟩ := read j a ⟨z,pair,hz⟩
-    obtain_dep ⟨v,pair',vx⟩ := ((c.rows j a u l).mp e).1
+    haveₛ⟨j,a,pair⟩ := fy'.1.1 z hz
+    haveₛ⟨u,l,e⟩ := read j a ⟨z,pair,hz⟩
+    haveₛ⟨v,pair',vx⟩ := ((c.rows j a u l).mp e).1
     exact kpair_unique_l M Z.1 pair' pair ▸ vx
   · intro cut
     refine ⟨m,su,fn0_of_function_l (ZF.modelsKP Z)

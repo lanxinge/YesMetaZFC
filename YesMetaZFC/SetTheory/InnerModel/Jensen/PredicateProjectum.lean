@@ -30,18 +30,18 @@ private theoremₛ ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ} (hw : M.Is
     Ra_s1_subset_d (kp_pair_l (ZF.modelsKP Z)) ω c X δ δ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨e, he, heω⟩ := hw.1.1
+  haveₛ⟨e, he, heω⟩ := hw.1.1
   obtainₛ u from h.1.2.1
   have emp := Structure.IsSequenceOfLength.empty I he
   have fe : M.IsSetFunctionFromTo I e e X := ⟨emp.2.1, emp.2.2, fun i hi => (he i hi).elim⟩
-  obtain_dep ⟨f, hf, ff⟩ := senv_fill_exists_l I Z fe hu
-  obtain_dep ⟨a, n, F, r, b, eq⟩ := sb_eq_formula_l I Z hw heω heω
+  haveₛ⟨f, hf, ff⟩ := senv_fill_exists_l I Z fe hu
+  haveₛ⟨a, n, F, r, b, eq⟩ := sb_eq_formula_l I Z hw heω heω
   have hF := b.1.2.1
   letₛ E := ⟪ω ⟶ X⟫ using I
   obtainₛ H from seval_exists_l I Z X R E F hF.2.1.1
   refine ⟨a, n, F, r, e, e, u, e, b.sigma1_l I, heω, fe, hu, heω, fun x => ⟨?_, And.left⟩⟩
   intro hx
-  obtain_dep ⟨g, hg, gg⟩ := senv_update_exists_l I Z ff heω (sub x hx)
+  haveₛ⟨g, hg, gg⟩ := senv_update_exists_l I Z ff heω (sub x hx)
   have p := (hg.2 e x).mpr (.inl ⟨rfl, rfl⟩)
   have t := (fillₛ sb_at_eq_l via [hF, (hE g).mpr gg]).mpr rfl
   exact ⟨hx, by balance [Iff.mpr, ssk_wit_decode_l, Z.1, satisfies_decode_l, h.1, b.1]⟩
@@ -50,13 +50,13 @@ private theoremₛ ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ} (hw : M.Is
 theoremₛ ra_pr1_exists_l (Z) .. (hw h) (tr : M.TransitiveSet X) :
     ∃ ρ, Ra_pr1_d (ZF.modelsKP Z) ω c X ρ ∧ M.MemberSubset ρ X := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
   have subδ x (hx : M.mem x δ) := ((memδ x).mp hx).1
   have no : ¬ M.mem δ X := fun hx => KP.mem_irrefl_d k δ ((memδ δ).mpr ⟨hx, od⟩)
   have fails : Ra_s1_missing_d k ω c X δ := ⟨δ, no, ra_s1_full_cut_l Z hw h subδ⟩
-  obtain_dep ⟨a, oa, sa⟩ := KP.ordinal_successor_l k od
+  haveₛ⟨a, oa, sa⟩ := KP.ordinal_successor_l k od
   obtainₛ D, memD := ⟪x ∈ a | Ra_s1_missing_d(ω, c, X, x)⟫
-  obtain_dep ⟨ρ, hρ, min⟩ := KP.mem_minimal_exists_d k ⟨δ, (memD δ).mpr ⟨sa.predecessor_mem, fails⟩⟩
+  haveₛ⟨ρ, hρ, min⟩ := KP.mem_minimal_exists_d k ⟨δ, (memD δ).mpr ⟨sa.predecessor_mem, fails⟩⟩
   have ⟨ρa, miss⟩ := (memD ρ).mp hρ
   refine ⟨ρ, ⟨oa.mem ρa, miss, fun β hβ bad =>
     min β ((memD β).mpr ⟨oa.transitive ρ ρa β hβ, bad⟩) hβ⟩, ?_⟩

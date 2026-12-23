@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.RCA0.OmegaClassification
 import YesMetaZFC.Logic.Arithmetic.RCA0.Cantor
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CantorCover
 /-! # Cantor 空间的基本柱覆盖
@@ -44,23 +45,23 @@ theoremₛ compact_of_scott_m {F} (hS : Scott_d F) : Compact_d F := by
   intro C hc cover
   apply Classical.byContradiction
   intro none
-  obtain_dep ⟨T, ht, eT⟩ := (safe_test_m C).real_m hS.toIdeal_d hc
+  haveₛ⟨T, ht, eT⟩ := (safe_test_m C).real_m hS.toIdeal_d hc
   have word (f : Nat → Bool) (n : Nat) := (eT (bits_code_l (path_l f n))).symm.trans (safe_word_m C f n)
-  obtain_dep ⟨r, hr, path⟩ := hS.path_m T ht (by
+  haveₛ⟨r, hr, path⟩ := hS.path_m T ht (by
     intro l h k
     by_cases hk : k ≤ l.length
-    · obtain_dep ⟨f, ef⟩ := list_path_m l
+    · haveₛ⟨f, ef⟩ := list_path_m l
       have ok := (word f l.length).mp (ef ▸ h)
       rw [congrArg (List.take k) ef, path_take f hk]
       exact (word _ _).mpr (fun j hj m hm => ok j (Nat.lt_of_lt_of_le hj hk) m (Nat.le_trans hm hk))
     · rwa [List.take_of_length_le (by omega)]) (by
     intro n
     have miss : ¬∀ f, F f → ∃ j < n, Hit_d C f j := fun h => none ⟨n, h⟩
-    obtain_dep ⟨f, fail⟩ := Classical.not_forall.mp miss
+    haveₛ⟨f, fail⟩ := Classical.not_forall.mp miss
     refine ⟨path_l f n, path_length _ _, (word f n).mpr ?_⟩
     intro j hj k _ cj eq
     exact fail (fun _ => ⟨j, hj, cj, k, eq⟩))
-  obtain_dep ⟨j, cj, k, eq⟩ := cover r hr
+  haveₛ⟨j, cj, k, eq⟩ := cover r hr
   let d := max (j+1) k
   exact (word r d).mp (path d) j (Nat.le_max_left _ _) k (Nat.le_max_right _ _) cj eq
 
@@ -68,10 +69,10 @@ theoremₛ compact_of_scott_m {F} (hS : Scott_d F) : Compact_d F := by
 private theoremₛ extend_word_m {F} (hI : Ideal_d F) (l : List Bool) :
     ∃ f, F f ∧ path_l f l.length = l := by
   let c := bits_code_l l
-  obtain_dep ⟨X, hx⟩ := hI.inhabited_m
+  haveₛ⟨X, hx⟩ := hI.inhabited_m
   have test : Test_d X (fun i => entry_l (snd_l c) i = 1) :=
     Test_d.eq_m (primitive_l.entry_m (primitive_l.const_m _) primitive_l.id_m) (primitive_l.const_m 1)
-  obtain_dep ⟨f, hf, e⟩ := test.real_m hI hx
+  haveₛ⟨f, hf, e⟩ := test.real_m hI hx
   have eq : f = (fun i => decide (entry_l (snd_l c) i=1)) :=
     funext (fun i => Bool.eq_iff_iff.mpr (by simpa only [decide_eq_true_eq] using (e i).symm))
   have len : fst_l c = l.length := by simp [c, bits_code_l]
@@ -87,16 +88,16 @@ theoremₛ scott_of_compact_m .. (hI) (compact : Compact_d F) : Scott_d F := by
   let G (j : Nat) := T (packed_l (snd_l j))
   have gF : F G := hI.down_m T _ ht (query_m T (packed_rec_m.comp_m (.prim_m .right)))
   have read : Test_d G (fun j => G j=true) := ⟨_, Prim.bit, fun i => by simp [bit_l]⟩
-  obtain_dep ⟨C, hc, eC⟩ := read.not_m.real_m hI gF
+  haveₛ⟨C, hc, eC⟩ := read.not_m.real_m hI gF
   obtain ⟨n, sub⟩ := compact C hc (by
     intro f hf
     have miss : ¬∀ k, T (bits_code_l (path_l f k))=true := fun h => no ⟨f, hf, h⟩
-    obtain_dep ⟨k, bad⟩ := Classical.not_forall.mp miss
+    haveₛ⟨k, bad⟩ := Classical.not_forall.mp miss
     let j := pair_l 0 (word_l f k)
     exact ⟨j, (eC j).mp (by simpa only [j, G, snd_pair_l, packed_word_m] using bad), k, snd_pair_l _ _⟩)
-  obtain_dep ⟨l, hl, tree⟩ := levels n
-  obtain_dep ⟨f, hf, ef⟩ := extend_word_m hI l
-  obtain_dep ⟨j, hj, cj, k, eq⟩ := sub f hf
+  haveₛ⟨l, hl, tree⟩ := levels n
+  haveₛ⟨f, hf, ef⟩ := extend_word_m hI l
+  haveₛ⟨j, hj, cj, k, eq⟩ := sub f hf
   have s : snd_l j ≤ j := by
     simpa only [pair_unpair_l] using (pair_le (fst_l j) (snd_l j)).2
   have wk : word_l f k < n := Nat.lt_of_le_of_lt (eq ▸ s) hj
@@ -164,7 +165,7 @@ private theoremₛ over_sets_m (η : Env (omega_l hF) [] Δ) {p : OpenFormula τ
   rw [Formula.satisfies_forallFreeTop]
   refine ⟨fun h f hf => (law (real_set_l hF f hf) f (fun _ => Iff.rfl)).mp (h _), ?_⟩
   intro h B
-  obtain_dep ⟨f, hf, ef⟩ := B.property
+  haveₛ⟨f, hf, ef⟩ := B.property
   balance [Iff.mpr, law, h]
 
 private theoremₛ cover_sat_m (η : Env (omega_l hF) [] [S]) {Z}
@@ -195,7 +196,7 @@ theoremₛ omega_wkl_compact_iff_m : Theory.Models (omega_l hF) Logic.Arithmetic
     have hs := (omega_wkl_iff_m hF).mp hw
     exact Theory.models_insert.mpr ⟨(compact_iff_m hF).mpr (compact_of_scott_m hs), ideal_models_m hs.toIdeal_d⟩
   · intro hc
-    obtain_dep ⟨bar, hr⟩ := Theory.models_insert.mp hc
+    haveₛ⟨bar, hr⟩ := Theory.models_insert.mp hc
     exact (omega_wkl_iff_m hF).mpr (scott_of_compact_m ((omega_rca_iff_m hF).mp hr) ((compact_iff_m hF).mp bar))
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Cantor

@@ -28,34 +28,34 @@ theoremₛ bh_woodin_common_reflect_l {ω δ V A J a} (hω : M.IsOmega ω)
         ∀ Z, Bh_elem_d I ω U Z → M.CardinalLessOrEqual I Z ω → M.mem κ Z → M.mem E Z →
           Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
   classical
-  obtain_dep ⟨κ,γ,A₀,hκ,_,hγ,ak,family⟩ := bh_woodin_budget_l hZFC hω hd rank ha fn tasks
-  obtain_dep ⟨L,R,W,N,S,B₀,i,κ',_,hκL,hγL,regular,rankW,strong,budget⟩ := family κ hκ
-  obtain_dep ⟨_,_,_,_,regularδ,_,_,_⟩ := hd
+  haveₛ⟨κ,γ,A₀,hκ,_,hγ,ak,family⟩ := bh_woodin_budget_l hZFC hω hd rank ha fn tasks
+  haveₛ⟨L,R,W,N,S,B₀,i,κ',_,hκL,hγL,regular,rankW,strong,budget⟩ := family κ hκ
+  haveₛ⟨_,_,_,_,regularδ,_,_,_⟩ := hd
   have limit := regularδ.isLimitOrdinal
   have limitL := regular.isLimitOrdinal
   haveₛ measurable := strong.measurable_l via []
-  obtain_dep ⟨K,rankK⟩ := ZF.v_exists_l I Z₀ strong.critical.ordinal
+  haveₛ⟨K,rankK⟩ := ZF.v_exists_l I Z₀ strong.critical.ordinal
   obtainₛ U, power := ⟪𝒫(K)⟫
   refine_pack ⟨κ,K,U,hκ,measurable,rankK,ak K rankK,power,?_⟩
   intro n D hD
-  obtain_dep ⟨E,inter⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) D K
+  haveₛ⟨E,inter⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) D K
   have subE : M.MemberSubset E K := fun x hx => ((inter x).mp hx).1
   have vt := v_transitive_l I rank
   have hwκ := ed_critical_omega_l I Z₀ hω strong.embedding vt strong.transitive strong.critical
   have hwL := limitL.1.transitive κ hκL ω hwκ
-  obtain_dep ⟨C,T,_,_,bad,space,_,_⟩ := fillₛ bh_strong_window_l via [strong]
+  haveₛ⟨C,T,_,_,bad,space,_,_⟩ := bh_strong_window_l via [strong]
   have notStationary : ¬ Fs_stationary_d I ω U T C := by
     intro stationary
-    obtain_dep ⟨_,_,_,_,map,_,_⟩ := strong.models
+    haveₛ⟨_,_,_,_,map,_,_⟩ := strong.models
     haveₛ hKV := ZF.v_mem_l via [Z₀, hκ]
     haveₛ hUV := v_power_mem_l via []
     haveₛ hEV := v_subset_mem_l via []
     chaseₛ [map.1] at K as ⟨K',_,ik⟩
     chaseₛ [map.1] at U as ⟨U',_,iu⟩
     chaseₛ [map.1] at E as ⟨E',_,ie⟩
-    obtain_dep ⟨P,rankP⟩ := ZF.v_exists_l I Z₀ (limit.1.mem hγ)
+    haveₛ⟨P,rankP⟩ := ZF.v_exists_l I Z₀ (limit.1.mem hγ)
     have coverK := strong.image_cover_l Z₀ hω rank limit rankW rankK ik
-    obtain_dep ⟨b,c,_,hbE,hb,hc,ca,cb⟩ := budget n D hD K U E C T P K' E' rankK power inter bad
+    haveₛ⟨b,c,_,hbE,hb,hc,ca,cb⟩ := budget n D hD K U E C T P K' E' rankK power inter bad
       ⟨stationary,fun z hz => ((bad z).mp hz).2.1⟩ rankP ik ie coverK
     have into : M.MemberSubset P V := vt P (ZF.v_mem_l I Z₀ rankP rank hγ)
     have bV : Ct_cond_d I ω V b := ⟨⟨into b hb.1.1,hb.1.2⟩,hb.2⟩
@@ -71,9 +71,9 @@ theoremₛ bh_woodin_common_reflect_l {ω δ V A J a} (hω : M.IsOmega ω)
       apply Classical.byContradiction
       intro none
       exact no ⟨F,fn,fun Z hz closed => none ⟨Z,hz,closed⟩⟩
-    obtain_dep ⟨Z,hZ,_⟩ := all F₀ fn₀
+    haveₛ⟨Z,hZ,_⟩ := all F₀ fn₀
     exact notStationary ⟨space,fun Z hz => ((bad Z).mp hz).1.subset_l I,⟨Z,hZ⟩,all⟩
-  obtain_dep ⟨F,fn,avoid⟩ := avoiding
+  haveₛ⟨F,fn,avoid⟩ := avoiding
   refine_pack ⟨E,C,T,F,inter,bad,space,fn,avoid,?_⟩
   intro Z elem small hk he closed
   apply Classical.byContradiction
@@ -91,11 +91,11 @@ theoremₛ bh_woodin_reflect_l {ω δ V D a} (hω hd rank ha)
         Fs_closed_d I ω F Z → Bh_extension_d I ω κ K U E Z := by
   letₛ J := ⟪{D}⟫
   obtainₛ A, fn, read := ⟪ω ↦ D⟫ using I via ((hJ D).mpr rfl)
-  obtain_dep ⟨κ,K,U,hκ,measurable,rankK,ak,power,reflect⟩ :=
+  haveₛ⟨κ,K,U,hκ,measurable,rankK,ak,power,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn (fun n E edge => by
       balance via [])
-  obtain_dep ⟨n,_,hn⟩ := hω.1.1
-  obtain_dep ⟨E,C,T,F,inter,bad,space,club,avoid,extension⟩ := reflect n D ((read n D).mpr ⟨hn,rfl⟩)
+  haveₛ⟨n,_,hn⟩ := hω.1.1
+  haveₛ⟨E,C,T,F,inter,bad,space,club,avoid,extension⟩ := reflect n D ((read n D).mpr ⟨hn,rfl⟩)
   balance via []
 
 end YesMetaZFC.SetTheory.Stationary

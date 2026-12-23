@@ -36,8 +36,7 @@ theoremₛ Eg_hull_d.indexed_fragments_l (hw : M.IsOmega ω) (oy : M.IsOrdinal �
         (Eg_hit_d F a x ↔ ∃ ξ γ, Eg_star_d ω A A d b χ β F ξ γ a x) := by
   have ob := card.2.1
   have oc := ob.mem cb
-  obtain_dep ⟨ba,lim,W,lw,ht,low,cut⟩ :=
-    (fillₛ card.successor_level_l via [high.limit_l oc dc])
+  haveₛ⟨ba,lim,W,lw,ht,low,cut⟩ := card.successor_level_l via [high.limit_l oc dc]
   obtain rfl := ja_value_unique_l K lx lw
   haveₛ same := cut.agree_l via []
   haveₛ base := ja_generated_source_l via [crit.source]
@@ -46,11 +45,10 @@ theoremₛ Eg_hull_d.indexed_fragments_l (hw : M.IsOmega ω) (oy : M.IsOrdinal �
     refine ⟨same.index,oc,?_⟩
     rintro i ic ⟨f,fx,num⟩
     exact cy.2.2 i ic ⟨f,same.sub _ fx,num⟩
-  obtain_dep ⟨b,db,_,bc,size⟩ :=
-    ja_internal_next_l Z ob lx crit.ordinal crit.source oc cx.1 (cx.2.2 d dc)
+  haveₛ⟨b,db,_,bc,size⟩ := ja_internal_next_l Z ob lx crit.ordinal crit.source oc cx.1 (cx.2.2 d dc)
   have ax : Ra_acceptable_d k A β := fun i ib => acc i (oy.transitive β ba i ib)
   have gap := crit.natural_above_l Z emb hw ob lx ax db bc size oc dc high
-  obtain_dep ⟨_,lb,V,lv,hv,loc,s⟩ := fillₛ bc.successor_level_l via [crit.limit_l Z emb]
+  haveₛ⟨_,lb,V,lv,hv,loc,s⟩ := bc.successor_level_l via [crit.limit_l Z emb]
   haveₛ agree := s.agree_l via []
   refine ⟨cx,same,low,b,V,db,gap,bc,size,lb,lv,hv,agree,?_,?_⟩
   · exact fun z zb _ tv => trace.piece_l Z emb crit hw lim lx oy ly same ((ht z).mp zb).1

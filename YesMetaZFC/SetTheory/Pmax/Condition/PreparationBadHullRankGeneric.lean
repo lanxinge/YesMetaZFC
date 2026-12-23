@@ -31,7 +31,7 @@ private theoremₛ co_image_card_iff_l {A B} :
   have prod : N.IsCartesianProduct J (e P) (e A) (e B) := image_product_l e inj full hP
   have gP : N.MemberSubset g (e P) := by
     intro q hq
-    obtain_dep ⟨a,b,h⟩ := gg.1.1.1 q hq
+    haveₛ⟨a,b,h⟩ := gg.1.1.1 q hq
     exact (prod q).mpr ⟨a,gg.1.input_mem_of_pairMember ⟨q,h,hq⟩,
       b,gg.1.output_mem_of_pairMember ⟨q,h,hq⟩,h⟩
   obtain ⟨f,rfl⟩ := powers P g gP
@@ -40,7 +40,7 @@ private theoremₛ co_image_card_iff_l {A B} :
   refine ⟨f,⟨⟨?_,fun a b c ab ac => inj (gg.1.1.2 _ _ _ ((edge a b).mp ab) ((edge a c).mp ac))⟩,?_,?_⟩,
     fun a b c ac bc => inj (gg.2 _ _ _ ((edge a c).mp ac) ((edge b c).mp bc))⟩
   · intro p hp
-    obtain_dep ⟨a,b,ab⟩ := (gg.1.1.1 (e p) (mem.mpr hp))
+    haveₛ⟨a,b,ab⟩ := (gg.1.1.1 (e p) (mem.mpr hp))
     have ent : N.PairMember J a b (e f) := ⟨e p,ab,mem.mpr hp⟩
     obtain ⟨x,_,rfl⟩ := (full A a).mp (by chaseₛ)
     obtain ⟨y,_,rfl⟩ := (full B b).mp (by chaseₛ)
@@ -87,12 +87,12 @@ private theoremₛ co_image_hull_exists_iff_l {ω κ c H R A X}
       by balance [Iff.mp, co_image_capture_iff_l]⟩
   · rintro ⟨Y,yH,cnt,xy,tr,⟨d,S,ss,el⟩,cap⟩
     obtain ⟨U,rfl⟩ := powers H Y yH
-    obtain_dep ⟨x,xU⟩ := ss.target.2.1
-    obtain_dep ⟨u,uU,_⟩ := (full U x).mp xU
-    obtain_dep ⟨c₀,R₀,sub₀⟩ := smdl_substructure_l I Z src.1 (sub.mp yH) ⟨u,uU⟩
+    haveₛ⟨x,xU⟩ := ss.target.2.1
+    haveₛ⟨u,uU,_⟩ := (full U x).mp xU
+    haveₛ⟨c₀,R₀,sub₀⟩ := smdl_substructure_l I Z src.1 (sub.mp yH) ⟨u,uU⟩
     haveₛ src' := image_smem_l via [KN, src]
     haveₛ sub₀' := image_ssub_l via [KN, sub₀]
-    obtain_dep ⟨ceq,_⟩ := smem_unique_l J ZN.1 (smem_sub_l J src' sub₀') (smem_sub_l J src' ss)
+    haveₛ⟨ceq,_⟩ := smem_unique_l J ZN.1 (smem_sub_l J src' sub₀') (smem_sub_l J src' ss)
     exact_pack ⟨U,sub.mp yH,by balance [Iff.mpr, co_image_card_iff_l] ,sub.mp xy,(trace U).mpr tr,
       ⟨c₀,R₀,sub₀,(fillₛ image_selem_iff_l via []).mpr (ceq.symm ▸ el)⟩,
       by balance [Iff.mpr, co_image_capture_iff_l]⟩
@@ -107,10 +107,10 @@ theoremₛ co_bad_hull_image_iff_l {ω κ H A X}
   constructor
   · intro neg c R sm bad
     obtainₛ x from sm.1.2.1
-    obtain_dep ⟨u,hu,_⟩ := (full H x).mp hx
-    obtain_dep ⟨c₀,R₀,ms,rel⟩ := smdl_membership_l I Z ⟨u,hu⟩
+    haveₛ⟨u,hu,_⟩ := (full H x).mp hx
+    haveₛ⟨c₀,R₀,ms,rel⟩ := smdl_membership_l I Z ⟨u,hu⟩
     have src : Smem_d I c₀ H R₀ := ⟨ms,rel⟩
-    obtain_dep ⟨ceq,Req⟩ := smem_unique_l J ZN.1 (image_smem_l e inj full K KN src) sm
+    haveₛ⟨ceq,Req⟩ := smem_unique_l J ZN.1 (image_smem_l e inj full K KN src) sm
     exact neg c₀ R₀ src ((co_image_hull_exists_iff_l Z ZN e inj full powers hw hwN src).mpr
       (ceq.symm ▸ Req.symm ▸ bad))
   · intro neg c R sm bad
@@ -170,10 +170,10 @@ theoremₛ co_bad_rank_generic_l {ω χ W B R z b} (hw : M.IsOmega ω)
           (Co_bad_catalog_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O₀ ZW g₀))) a k H A D ↔
            Co_bad_catalog_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j a) (j k) (j H) (j A) (j D)) := by
   intro N B₀ R₀ z₀ G₀ F E
-  obtain_dep ⟨O₀,g₀,j,inj,_,full,ran,_,vals⟩ := fillₛ rt_extension_embed_l via [Z, g, ZW]
+  haveₛ⟨O₀,g₀,j,inj,_,full,ran,_,vals⟩ := rt_extension_embed_l via [Z, g, ZW]
   let ZF₀ := preserves_zf_l O₀ ZW g₀
   let ZE := preserves_zf_l O Z g
-  obtain_dep ⟨e,hv,he,hi⟩ := check_map_l O Z g bg
+  haveₛ⟨e,hv,he,hi⟩ := check_map_l O Z g bg
   obtainₛ H₀ from ng_set_l O Z g W
   have ⟨reg,hH⟩ := h_generic_l O CM g hw rχ wχ hered bW bg e hi he hv hH₀
   have powers : ∀ a x, E.MemberSubset x (j a) → ∃ y, j y = x := fun a x sub =>

@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Pmax.Hull.BranchSyntax
 import YesMetaZFC.SetTheory.Pmax.Hull.CofinalClosure
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MaximalChain
 /-! # 对实际节点集凭其良序枚举构造极大链 -/
@@ -40,7 +41,7 @@ include CM in
 theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   classical
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨τ,e,oτ,ef,es⟩ := ZFC.ordinal_enum_l CM I A
+  haveₛ⟨τ,e,oτ,ef,es⟩ := ZFC.ordinal_enum_l CM I A
   letₛ t := ⟪succₛ((∅[M] as o))⟫ with succ
   have ne : o ≠ t := fun e => ho o (e.symm ▸ succ.predecessor_mem)
   obtainₛ F, flags := ⟪{o, t}⟫
@@ -49,7 +50,7 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   have sat g v : φ.denote ρ g v ↔ Mb_step_d e R o t g v := readₛ mb_step_sat_l Z.1 ..
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) τ F := by
     intro g v _ h
-    obtain_dep ⟨_,_,_,_,hit | miss⟩ := (sat g v).mp h
+    haveₛ⟨_,_,_,_,hit | miss⟩ := (sat g v).mp h
     · balance [flags]
     · balance [flags]
   have functional : M.IsClassFunctionOnSequencesInBelow I (φ.denote ρ) τ F := by
@@ -60,21 +61,21 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
       exact ⟨eq,ef.1.2 i b a (eq ▸ jb) ia⟩
     by_cases ok : Mb_check_d e R t g i a
     · refine ⟨t,(sat g t).mpr ⟨i,a,fn.2.1,ia,.inl ⟨rfl,ok⟩⟩,fun v hv => ?_⟩
-      obtain_dep ⟨j,b,d,jb,h⟩ := (sat g v).mp hv
+      haveₛ⟨j,b,d,jb,h⟩ := (sat g v).mp hv
       obtain ⟨rfl,rfl⟩ := fixed d jb
       exact h.elim And.left (fun h => (h.2 ok).elim)
     · refine ⟨o,(sat g o).mpr ⟨i,a,fn.2.1,ia,.inr ⟨rfl,ok⟩⟩,fun v hv => ?_⟩
-      obtain_dep ⟨j,b,d,jb,h⟩ := (sat g v).mp hv
+      haveₛ⟨j,b,d,jb,h⟩ := (sat g v).mp hv
       obtain ⟨rfl,rfl⟩ := fixed d jb
       exact h.elim (fun h => (ok h.2).elim) And.left
-  obtain_dep ⟨G,run⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ oτ oτ (.inl rfl) functional into
+  haveₛ⟨G,run⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ oτ oτ (.inl rfl) functional into
   have fn := run.1.2
   have law {i a} (ia : Rd_entry_d i a e) : Rd_entry_d i t G ↔
       ∀ j, M.mem j i → ∀ b, Rd_entry_d j t G → Rd_entry_d j b e → Mb_comp_d a b R := by
     chaseₛ as it : M.mem i τ
     chaseₛ [fn] at i as ⟨v,_,iv⟩
-    obtain_dep ⟨g,rest,body⟩ := run.2 i it v iv
-    obtain_dep ⟨j,b,d,jb,step⟩ := (sat g v).mp body
+    haveₛ⟨g,rest,body⟩ := run.2 i it v iv
+    haveₛ⟨j,b,d,jb,step⟩ := (sat g v).mp body
     have fg := rest.isSetFunctionFromTo fn (oτ.transitive.memberSubset it)
     have ej := Z.1.eq_of_same_members j i fun u => (d u).trans (fg.2.1 u).symm
     subst j
@@ -93,8 +94,8 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   obtainₛ B, row := ⟪a ∈ A | ∃ i, Rd_entry_d(i, a, e) ∧ Rd_entry_d(i, t, G)⟫
   refine ⟨B,fun a ha => ((row a).mp ha).1,?_,?_⟩
   · intro a ha b hb
-    obtain_dep ⟨_,i,ia,it⟩ := (row a).mp ha
-    obtain_dep ⟨_,j,jb,jt⟩ := (row b).mp hb
+    haveₛ⟨_,i,ia,it⟩ := (row a).mp ha
+    haveₛ⟨_,j,jb,jt⟩ := (row b).mp hb
     chaseₛ as ii : M.mem i τ
     chaseₛ as jj : M.mem j τ
     rcases oτ.wellOrder.linear.compare i ii j jj with eq | ij | ji
@@ -103,7 +104,7 @@ theoremₛ mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
     · exact ((law jb).mp jt i ij a it ia).symm_l
     · balance [law]
   · intro a aa h
-    obtain_dep ⟨i,_,ia⟩ := es a aa
+    haveₛ⟨i,_,ia⟩ := es a aa
     have it := (law ia).mpr fun j _ b jt jb => h b ((row b).mpr ⟨by chaseₛ,j,jb,jt⟩)
     balance via []
 
@@ -136,7 +137,7 @@ theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
     simp only [schema_read, φ]
     exact lr_rel_decode_l I src.1 src.2 tr T.code.erase T.code.closed (ρ.push x) (η.push x.val) (.bound 1) i rfl
       (by rowₛ)
-  obtain_dep ⟨A,sep⟩ := ZF.separation_exists_d Z φ η K
+  haveₛ⟨A,sep⟩ := ZF.separation_exists_d Z φ η K
   have sub : M.MemberSubset A K := fun x h => ((sep x).mp h).1
   have node (x : L.Domain) : M.mem x.val A ↔ T.denote ρ x :=
     (sep x.val).trans ((and_iff_right x.property).trans (tRead x))
@@ -148,7 +149,7 @@ theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
     simp only [schema_read, ψ]
     exact lr_rel_decode_l I src.1 src.2 tr P.code.erase P.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val) (.bound 2) j rfl
       (by rowₛ)
-  obtain_dep ⟨R₀,_,rel⟩ := ZF.exists_setRelationOn_of_denote Z I (ψ R) η A
+  haveₛ⟨R₀,_,rel⟩ := ZF.exists_setRelationOn_of_denote Z I (ψ R) η A
   have edge (x y : L.Domain) (hx : M.mem x.val A) (hy : M.mem y.val A) :
       Rd_entry_d x.val y.val R₀ ↔ R.denote ρ x y :=
     (rel x.val y.val).trans ((and_iff_right hx).trans ((and_iff_right hy).trans (read R x y)))
@@ -156,12 +157,12 @@ theoremₛ mb_h_branch_l {ω θ cf K c S} (hw : M.IsOmega ω)
       Mb_comp_d x.val y.val R₀ ↔ Mb_class_comp_d R ρ x y :=
     or_congr ⟨fun h => Subtype.ext h,congrArg (fun z : L.Domain => z.val)⟩
       (or_congr (edge x y hx hy) (edge y x hy hx))
-  obtain_dep ⟨f,ff,levels₀⟩ := ZFC.uniformize_formula_l I CM (ψ H) η (X := A) (Y := κ.val) (by
+  haveₛ⟨f,ff,levels₀⟩ := ZFC.uniformize_formula_l I CM (ψ H) η (X := A) (Y := κ.val) (by
     intro x xA
     let a : L.Domain := ⟨x,sub x xA⟩
-    obtain_dep ⟨i,ik,ih⟩ := levels.1 a ((node a).mp xA)
+    haveₛ⟨i,ik,ih⟩ := levels.1 a ((node a).mp xA)
     exact ⟨i.val,(smem_member_l I src.1 src.2 i κ).mp ik,(read H a i).mpr ih⟩)
-  obtain_dep ⟨B,chain⟩ := mb_chain_exists_l CM (A := A) (R := R₀)
+  haveₛ⟨B,chain⟩ := mb_chain_exists_l CM (A := A) (R := R₀)
   obtainₛ g, cut := ⟪f ↾ B⟫ using I
   have gf := cut.isSetFunctionFromTo ff chain.1
   have gi : M.IsSetInjectionFromTo I g B κ.val := by
@@ -206,7 +207,7 @@ theoremₛ mb_collapse_branch_l {ω θ cf K c R N d S j κ κ'} (hw hc wθ) (kθ
   change Mb_branch_schema_d N₀ u
   have extN := smem_ext_l I src.1 src.2 trN Z.1
   have extK := smem_ext_l I dst.1 dst.2 (ZF.h_transitive_l I Z hK) Z.1
-  obtain_dep ⟨f,elem,read⟩ := map.project_l I Z hw src.1 dst.1
+  haveₛ⟨f,elem,read⟩ := map.project_l I Z hw src.1 dst.1
   have uv : f u = v := Subtype.ext (map.1.1.1.2 κ' (f u).val κ (read u) kk)
   have ground : Mb_branch_schema_d K₀ v := by balance [mb_h_branch_l]
   intro n T R H ρ premise

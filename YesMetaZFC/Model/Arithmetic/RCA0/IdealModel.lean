@@ -28,13 +28,13 @@ private theoremₛ pre_m {s} {f : Nat → (𝒩).Carrier s} (h : Value_d X s f)
     {g : Nat → Nat} (hg : primitive_l g) : Value_d X s (fun i => f (g i)) := by
   cases s with
   | num => exact primitive_l.comp h hg
-  | set => obtain_dep ⟨Y, hY, e⟩ := h; exact ⟨Y, hY, fun i => e (g i)⟩
+  | set => haveₛ⟨Y, hY, e⟩ := h; exact ⟨Y, hY, fun i => e (g i)⟩
 
 private theoremₛ transport_m {Y : Nat → Bool} {s} {f : Nat → (𝒩).Carrier s}
     (h : Value_d Y s f) (hy : Prim X (bit_l Y)) : Value_d X s f := by
   cases s with
   | num => exact h
-  | set => obtain_dep ⟨Z, hZ, e⟩ := h; exact ⟨Z, hZ.transport_m hy, e⟩
+  | set => haveₛ⟨Z, hZ, e⟩ := h; exact ⟨Z, hZ.transport_m hy, e⟩
 
 variable {Γ Δ : SortContext τ}
 
@@ -76,7 +76,7 @@ theoremₛ bounded_rec_m {φ} (h : Bounded_m φ)
     intro i
     exact Nat.not_lt.trans ((Z2.le_sat_m (η i) s t).trans (le_nat_m (C := C) (hC := hC) _ _)).symm
   | mem t A =>
-    obtain_dep ⟨Y, hY, e⟩ := term_rec_m η hv A
+    haveₛ⟨Y, hY, e⟩ := term_rec_m η hv A
     refine ⟨_, hY.comp (.pure (term_rec_m η hv t)), fun i => ?_⟩
     change (A.eval (η i)).val _ ↔ bit_l Y _ = 1
     exact (e i (t.eval (η i))).trans (by simp [bit_l])
@@ -120,10 +120,10 @@ private theoremₛ params_m {S} (hs : Ideal_d S)
     ∃ X, S X ∧ ∀ {s} (i : Variable Δ s), Value_d X s (fun _ => v i) := by
   induction Δ with
   | nil =>
-    obtain_dep ⟨Y, hY⟩ := hs.inhabited_m
+    haveₛ⟨Y, hY⟩ := hs.inhabited_m
     exact ⟨Y, hY, fun i => nomatch i⟩
   | cons s Δ ih =>
-    obtain_dep ⟨Y, hY, e⟩ := ih (fun i => v (.there i))
+    haveₛ⟨Y, hY, e⟩ := ih (fun i => v (.there i))
     cases s with
     | num =>
       refine ⟨Y, hY, ?_⟩
@@ -132,7 +132,7 @@ private theoremₛ params_m {S} (hs : Ideal_d S)
       | here => exact primitive_l.const_m _
       | there i => exact e i
     | set =>
-      obtain_dep ⟨Z, hZ, ez⟩ := inc _ (v .here).property
+      haveₛ⟨Z, hZ, ez⟩ := inc _ (v .here).property
       refine ⟨join_l Z Y, hs.join_m _ _ hZ hY, ?_⟩
       intro t i
       cases i with
@@ -142,7 +142,7 @@ private theoremₛ params_m {S} (hs : Ideal_d S)
 /-- 混合参数由一个 oracle 固定，另开的数变量可继续用作输入。 -/
 theoremₛ section_m {F} (hI : Ideal_d F) (inc : ∀ P, C P → Family_d F P)
     (η : Env 𝒩 [] Δ) : ∃ X, F X ∧ Env_d X (fun n => η.pushFree (show Z2.num_l 𝒩 from n)) := by
-  obtain_dep ⟨X, hx, fix⟩ := params_m hI inc η.freeVal
+  haveₛ⟨X, hx, fix⟩ := params_m hI inc η.freeVal
   refine ⟨X, hx, (fun v => nomatch v), ?_⟩
   intro s v
   cases v with
@@ -154,7 +154,7 @@ theoremₛ prefix_parameters_m {F} (hI inc η) :
     ∃ X, F X ∧ ∀ {q : Bool} {φ : OpenFormula τ (N :: Δ)}, Prefix_m q φ →
       Ce_d X (fun n => if q then φ.satisfies (η.pushFree (show Z2.num_l 𝒩 from n))
         else ¬φ.satisfies (η.pushFree (show Z2.num_l 𝒩 from n))) := by
-  obtain_dep ⟨X, hx, hv⟩ := section_m hI inc η
+  haveₛ⟨X, hx, hv⟩ := section_m hI inc η
   exact ⟨X, hx, fun h => prefix_ce_m h _ hv⟩
 
 end YesMetaZFC.Model.Arithmetic.RCA0.OracleEnv
@@ -199,11 +199,11 @@ theoremₛ family_models_m {S} (hs : Ideal_d S)
     intro η he
     have e := (Formula.satisfies_forallFreeTop η (Formula.iff φ ψ)).mp he
     let ν (n : Nat) := η.pushFree (show (𝒩).Carrier N from n)
-    obtain_dep ⟨X, hx, cert⟩ := OracleEnv.prefix_parameters_m hs (fun p => (hc p).mp) η
+    haveₛ⟨X, hx, cert⟩ := OracleEnv.prefix_parameters_m hs (fun p => (hc p).mp) η
     have pos : Ce_d X (fun n => φ.satisfies (ν n)) := cert hp
     have neg : Ce_d X (fun n => ¬ ψ.satisfies (ν n)) := cert hq
     apply (Z2.comprehension_sat_m φ η).mpr
-    obtain_dep ⟨Y, hY, eq⟩ := characteristic_m pos (neg.congr_m (fun n => not_congr (e n).symm))
+    haveₛ⟨Y, hY, eq⟩ := characteristic_m pos (neg.congr_m (fun n => not_congr (e n).symm))
     exact ⟨⟨_, (hc _).mpr ⟨Y, hs.down_m X Y hx hY, eq⟩⟩, fun _ => Iff.rfl⟩
 
 theoremₛ ideal_models_m .. (hs) :

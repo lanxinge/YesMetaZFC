@@ -85,7 +85,7 @@ theoremₛ order (h𝒩)
       intro right hr hProperty
       apply (orderAll_satisfies _ _).mpr
       intro left hl first hf hFirst second hs hSecond
-      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hr hs).mp hSecond
+      haveₛ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hr hs).mp hSecond
       have ih := (orderAll_satisfies _ _).mp hProperty left hl first hf hFirst previous hp hPrevious
       constructor
       · intro h

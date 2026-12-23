@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSmallFamily
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptability
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Tuple
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层内的有限运算保持编号界
 
@@ -26,9 +27,9 @@ include s
 
 theoremₛ cuts_l : ∃ R, Ra_small_d k κ X R ∧ ∀ y, M.mem y R ↔ Ra_value_d A D y := by
   have cl := ja_value_closed_l K oa lx
-  obtain_dep ⟨T,tx,tr,dt⟩ := ja_transitive_enclosure_l Z lx s.1
-  obtain_dep ⟨P,px,p⟩ := ra_cut_family_l k cl tx tr
-  obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k A T
+  haveₛ⟨T,tx,tr,dt⟩ := ja_transitive_enclosure_l Z lx s.1
+  haveₛ⟨P,px,p⟩ := ra_cut_family_l k cl tx tr
+  haveₛ⟨V,cut⟩ := ra_cut_exists_l k A T
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (x y A) ⟪⌜ra_cut_m⌝ₚ(A, x, y)⟫
     delta0 := deltaₛ ra_cut_delta_l .. }
@@ -38,17 +39,17 @@ theoremₛ cuts_l : ∃ R, Ra_small_d k κ X R ∧ ∀ y, M.mem y R ↔ Ra_value
     rw [ra_cut_iff_l,ra_cut_iff_l]
     exact forall_congr' fun t => iff_congr Iff.rfl (and_congr_right fun xt =>
       ((ra_cut_iff_l.mp cut t).trans (and_iff_right (tr x (tr D dt x xd) t xt))).symm)
-  obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx s.1 px φ e (fun _ => cl.2 T tx V cut) (by
+  haveₛ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx s.1 px φ e (fun _ => cl.2 T tx V cut) (by
     intro x xd
-    obtain_dep ⟨y,c⟩ := ra_cut_exists_l k A x
+    haveₛ⟨y,c⟩ := ra_cut_exists_l k A x
     exact ⟨y,(p y).mpr ⟨x,tr D dt x xd,c⟩,(sat y x).mpr ((same x xd y).mp c)⟩)
-  obtain_dep ⟨R,r,small⟩ := fillₛ s.image_l via []
+  haveₛ⟨R,r,small⟩ := s.image_l via []
   have good {x y} (xy : Rd_entry_d x y f) :=
     (same x (fn.bound_l xy).1 y).mpr ((sat y x).mp (read x y xy))
   refine ⟨R,small,fun y => (r y).trans (Iff.symm ?_)⟩
   constructor
   · rintro ⟨x,xd,h⟩
-    obtain_dep ⟨v,_,xv⟩ := fn.2.1 x xd
+    haveₛ⟨v,_,xv⟩ := fn.2.1 x xd
     exact ⟨x,ra_cut_unique_l Z.1 (good xv) h ▸ xv⟩
   · rintro ⟨x,xy⟩
     exact ⟨x,(fn.bound_l xy).1,good xy⟩
@@ -58,21 +59,21 @@ include hw lim
 
 theoremₛ product_l (t : Ra_small_d k κ X B) :
     ∃ Q, M.IsCartesianProduct I Q D B ∧ Ra_small_d k κ X Q := by
-  obtain_dep ⟨U,u,both⟩ := fillₛ s.union_l via [t]
-  obtain_dep ⟨L,sq,_,_,fx,inj⟩ := fillₛ both.square_l via []
-  obtain_dep ⟨Q,qx,q⟩ := ja_prod_l k (ja_value_closed_l K oa lx).1 s.1 t.1
+  haveₛ⟨U,u,both⟩ := s.union_l via [t]
+  haveₛ⟨L,sq,_,_,fx,inj⟩ := both.square_l via []
+  haveₛ⟨Q,qx,q⟩ := ja_prod_l k (ja_value_closed_l K oa lx).1 s.1 t.1
   refine ⟨Q,q,qx,ja_restrict_injection_l Z oa lx fx qx kx inj ?_⟩
   intro p pq
-  obtain_dep ⟨x,xd,y,yb,tag⟩ := (q p).mp pq
+  haveₛ⟨x,xd,y,yb,tag⟩ := (q p).mp pq
   exact (sq p).mpr ⟨x,(u x).mpr (.inl xd),y,(u y).mpr (.inr yb),tag⟩
 
 theoremₛ operation_l (op : Rd_sym) :
     ∃ R, Ra_small_d k κ X R ∧ ∀ y, M.mem y R ↔
       ∃ u v w, M.mem u D ∧ M.mem v D ∧ M.mem w D ∧ Rd_fun_d op u v w y := by
-  obtain_dep ⟨Q,sq,q⟩ := fillₛ s.square_l via []
-  obtain_dep ⟨B,prod,b⟩ := fillₛ s.product_l via [q]
-  obtain_dep ⟨T,tx,tr,dt⟩ := ja_transitive_enclosure_l Z lx s.1
-  obtain_dep ⟨E,ex,vals⟩ := rd_family_image_l k (ja_value_closed_l K oa lx).1 tx tr op
+  haveₛ⟨Q,sq,q⟩ := s.square_l via []
+  haveₛ⟨B,prod,b⟩ := s.product_l via [q]
+  haveₛ⟨T,tx,tr,dt⟩ := ja_transitive_enclosure_l Z lx s.1
+  haveₛ⟨E,ex,vals⟩ := rd_family_image_l k (ja_value_closed_l K oa lx).1 tx tr op
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
       (.conj (rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest)
@@ -84,23 +85,23 @@ theoremₛ operation_l (op : Rd_sym) :
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_triple0_sat_l Z.1,rd_graph_sat_l k]
     rfl
-  obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx b.1 ex φ e (fun _ => s.1) (by
+  haveₛ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx b.1 ex φ e (fun _ => s.1) (by
     intro p pb
-    obtain_dep ⟨u,ud,r,rq,ur⟩ := (prod p).mp pb
-    obtain_dep ⟨v,vd,w,wd,vw⟩ := (sq r).mp rq
-    obtain_dep ⟨y,op'⟩ := rd_fun_exists_l k op u v w
+    haveₛ⟨u,ud,r,rq,ur⟩ := (prod p).mp pb
+    haveₛ⟨v,vd,w,wd,vw⟩ := (sq r).mp rq
+    haveₛ⟨y,op'⟩ := rd_fun_exists_l k op u v w
     exact ⟨y,(vals y).mpr ⟨u,v,w,tr D dt _ ud,tr D dt _ vd,tr D dt _ wd,op'⟩,
       (sat y p).mpr ⟨u,ud,v,vd,w,wd,⟨r,vw,ur⟩,op'⟩⟩)
-  obtain_dep ⟨R,ran,sm⟩ := fillₛ b.image_l via []
+  haveₛ⟨R,ran,sm⟩ := b.image_l via []
   refine ⟨R,sm,fun y => (ran y).trans ⟨?_,?_⟩⟩
   · rintro ⟨p,py⟩
-    obtain_dep ⟨u,ud,v,vd,w,wd,_,val⟩ := (sat y p).mp (read p y py)
+    haveₛ⟨u,ud,v,vd,w,wd,_,val⟩ := (sat y p).mp (read p y py)
     balance via []
   · rintro ⟨u,v,w,ud,vd,wd,val⟩
-    obtain_dep ⟨r,vw⟩ := I.total v w
-    obtain_dep ⟨p,ur⟩ := I.total u r
-    obtain_dep ⟨z,_,pz⟩ := fn.2.1 p ((prod p).mpr ⟨u,ud,r,(sq r).mpr ⟨v,vd,w,wd,vw⟩,ur⟩)
-    obtain_dep ⟨u',_,v',_,w',_,tag,op'⟩ := (sat z p).mp (read p z pz)
+    haveₛ⟨r,vw⟩ := I.total v w
+    haveₛ⟨p,ur⟩ := I.total u r
+    haveₛ⟨z,_,pz⟩ := fn.2.1 p ((prod p).mpr ⟨u,ud,r,(sq r).mpr ⟨v,vd,w,wd,vw⟩,ur⟩)
+    haveₛ⟨u',_,v',_,w',_,tag,op'⟩ := (sat z p).mp (read p z pz)
     have src : Rd_triple_d p u v w := ⟨r,vw,ur⟩
     obtain ⟨rfl,rfl,rfl⟩ := src.unique_l tag
     exact ⟨p,rd_fun_unique_l Z.1 op' val ▸ pz⟩
@@ -112,15 +113,15 @@ theoremₛ step_l : ∃ R, Ra_small_d k κ X R ∧ Ra_step_d A D R := by
     induction L with
     | nil => exact ⟨D,s,fun _ => by simp⟩
     | cons op L ih =>
-      obtain_dep ⟨T,t,read⟩ := ih
-      obtain_dep ⟨R,r,val⟩ := fillₛ s.operation_l via [op]
-      obtain_dep ⟨U,un,sm⟩ := fillₛ t.union_l via [r]
+      haveₛ⟨T,t,read⟩ := ih
+      haveₛ⟨R,r,val⟩ := s.operation_l via [op]
+      haveₛ⟨U,un,sm⟩ := t.union_l via [r]
       refine ⟨U,sm,fun y => (un y).trans ?_⟩
       simp only [read y,val y,List.mem_cons,exists_eq_or_imp,or_assoc]
       exact or_congr_right or_comm
-  obtain_dep ⟨T,t,read⟩ := collect rd_menu_l
-  obtain_dep ⟨R,r,val⟩ := s.cuts_l Z oa lx kx
-  obtain_dep ⟨U,un,sm⟩ := fillₛ t.union_l via [r]
+  haveₛ⟨T,t,read⟩ := collect rd_menu_l
+  haveₛ⟨R,r,val⟩ := s.cuts_l Z oa lx kx
+  haveₛ⟨U,un,sm⟩ := t.union_l via [r]
   have spec y : M.mem y T ↔ M.mem y D ∨ Rd_value_d D y := (read y).trans (or_congr_right
     ⟨fun ⟨op,_,e⟩ => ⟨op,e⟩,fun ⟨op,e⟩ => ⟨op,rd_menu_mem_l op,e⟩⟩)
   exact ⟨U,sm,fun y => (un y).trans ((or_congr (spec y) (val y)).trans or_assoc)⟩

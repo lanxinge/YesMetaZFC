@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Ideal.CountableClubTrace
 import YesMetaZFC.SetTheory.BinaryWitnessClub
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationBadProjection
 import YesMetaZFC.Model.Forcing.Proper.Generic.Evaluation
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationMaster
 /-! # 从平稳迹提取地面可数壳和 Lévy 主条件 -/
@@ -29,17 +30,17 @@ theoremₛ co_lcoll_compatible_union_l {ω κ J B R A}
   have funu : M.IsSetFunction I u := by
     refine ⟨?_,?_⟩
     · intro a au
-      obtain_dep ⟨p,pA,ap⟩ := (hu a).mp au
+      haveₛ⟨p,pA,ap⟩ := (hu a).mp au
       exact (fields pA).1.1 a ap
     · rintro x y z ⟨a,axy,au⟩ ⟨b,bxz,bu⟩
-      obtain_dep ⟨p,pA,ap⟩ := (hu a).mp au
-      obtain_dep ⟨q,qA,bq⟩ := (hu b).mp bu
-      obtain_dep ⟨t,tp,tq⟩ := comp p q pA qA
+      haveₛ⟨p,pA,ap⟩ := (hu a).mp au
+      haveₛ⟨q,qA,bq⟩ := (hu b).mp bu
+      haveₛ⟨t,tp,tq⟩ := comp p q pA qA
       have ha := ((col.2.2 t p).mp tp.2.2).2.2 a ap
       have bt := ((col.2.2 t q).mp tq.2.2).2.2 b bq
       exact ((col.1 t).mp tp.1).1.2 x y z ⟨a,axy,ha⟩ ⟨b,bxz,bt⟩
   have uB : M.mem u B := (col.1 u).mpr ⟨funu,fun x y ⟨a,axy,au⟩ => by
-    obtain_dep ⟨p,pA,ap⟩ := (hu a).mp au
+    haveₛ⟨p,pA,ap⟩ := (hu a).mp au
     exact (fields pA).2.1 x y ⟨a,axy,ap⟩,count⟩
   refine ⟨u,hu,uB,fun p pA => ⟨uB,fun e => KP.mem_irrefl_d K B (e ▸ uB),?_⟩⟩
   exact (col.2.2 u p).mpr ⟨uB,sub p pA,fun x xp => (hu x).mpr ⟨p,pA,xp⟩⟩
@@ -52,10 +53,10 @@ theoremₛ co_lcoll_master_extend_l {ω κ J B R A s}
     ∃ r, Below_d M B R B r s ∧ ∀ p, M.mem p A → Below_d M B R B r p := by
   letₛ T := ⟪A ∪ {s}⟫
   have tg p (hp : M.mem p T) : G p := ((hT p).mp hp).elim (all p) (fun eq => eq ▸ sg)
-  obtain_dep ⟨r,_,_,lower⟩ := co_lcoll_compatible_union_l CM hw col
+  haveₛ⟨r,_,_,lower⟩ := co_lcoll_compatible_union_l CM hw col
     (ZF.countable_insert_l I Z hw small hT) (fun p h => (g.proper p (tg p h)).1) (by
       intro p q hp hq
-      obtain_dep ⟨t,ht,tp,tq⟩ := g.directed p q (tg p hp) (tg q hq)
+      haveₛ⟨t,ht,tp,tq⟩ := g.directed p q (tg p hp) (tg q hq)
       have tB := g.proper t ht
       exact ⟨t,⟨tB.1,tB.2,tp⟩,⟨tB.1,tB.2,tq⟩⟩)
   exact ⟨r,lower s ((hT s).mpr (.inr rfl)),fun p hp => lower p ((hT p).mpr (.inl hp))⟩
@@ -83,30 +84,30 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
   let ZE := ZFC.models_zf_l CE
   let IE := kp_pair_l (ZF.modelsKP ZE)
   have em {a d} : E.mem (e a) (e d) ↔ M.mem a d := image_member_l e ei ef
-  obtain_dep ⟨_,wE,kE,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw col).1, ev]
-  obtain_dep ⟨U,ug,_⟩ := g.value_set_l Z O e (fun a => (gval_check_map_l O Z g bg e ev a (e a)).mpr rfl)
+  haveₛ⟨_,wE,kE,_,_⟩ := lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw col).1, ev]
+  haveₛ⟨U,ug,_⟩ := g.value_set_l Z O e (fun a => (gval_check_map_l O Z g bg e ev a (e a)).mpr rfl)
   obtainₛ v, hv := ⟪{e q}⟫
-  obtain_dep ⟨o,eo,_⟩ := wE.1.1
+  haveₛ⟨o,eo,_⟩ := wE.1.1
   have empty : E.CardinalLessOrEqual IE o (e ω) :=
     ZF.exists_inclusionInjection ZE IE (fun x hx => (eo x hx).elim)
   have smallv := ZF.countable_insert_l IE ZE wE empty
     (fun x => (hv x).trans ⟨Or.inr,fun h => h.elim (fun hx => (eo x hx).elim) id⟩)
   have vH : E.MemberSubset v (e H) := fun x h => ((hv x).mp h).symm ▸ em.mpr (BH q (g.proper q qg).1)
-  obtain_dep ⟨C₁,c₁,c₁read⟩ := cc_club_above_l IE ZE wE club vH smallv
+  haveₛ⟨C₁,c₁,c₁read⟩ := cc_club_above_l IE ZE wE club vH smallv
   let ρ : Env E 1 := ⟨fun _ => U,fun _ => U⟩
   let φ : UnarySchema 3 := {code := .conj (.mem 0 2) (.mem 0 3)}
   have read D a p : φ.denote ((ρ.push D).push a) p ↔ E.mem p D ∧ E.mem p U := Iff.rfl
-  obtain_dep ⟨C₂,c₂,meet⟩ := ZFC.bw_club_l IE CE wE c₁ φ ρ
+  haveₛ⟨C₂,c₂,meet⟩ := ZFC.bw_club_l IE CE wE c₁ φ ρ
   have κH' : E.MemberSubset (e κ) (e H) := fun x h => by
     balance via [(ef κ x).mp h]
-  obtain_dep ⟨F,C₀,fF,c₀,_,tr⟩ := cc_trace_club_l IE CE wE kE κH' c₂
-  obtain_dep ⟨a,as,ac⟩ := stat.2 C₀ c₀
+  haveₛ⟨F,C₀,fF,c₀,_,tr⟩ := cc_trace_club_l IE CE wE kE κH' c₂
+  haveₛ⟨a,as,ac⟩ := stat.2 C₀ c₀
   obtain ⟨α,ακ,rfl⟩ := (ef κ a).mp (stat.1 a as)
   chaseₛ [fF] at (e α) as ⟨Y,yC,ay⟩
   have hits := (meet Y yC).2
   obtain ⟨yC₀,vY⟩ := (c₁read Y).mp (meet Y yC).1
   have yq := vY (e q) ((hv (e q)).mpr rfl)
-  obtain_dep ⟨X,xH,small,eq⟩ := no_new_countable_l O Z g hw (lcoll_on_closed_l CM hw col).2.1 bg e ev ef
+  haveₛ⟨X,xH,small,eq⟩ := no_new_countable_l O Z g hw (lcoll_on_closed_l CM hw col).2.1 bg e ev ef
     (c₂.members Y yC).1 (c₂.members Y yC).2
   subst Y
   have trace β (hβ : M.mem β κ) : M.mem β X ↔ M.mem β α :=
@@ -115,9 +116,9 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
   have ysub : E.MemberSubset Y (e X) := fun x hx => ((inter x).mp hx).1
   have countY : E.CardinalLessOrEqual IE Y (e ω) := by
     obtainₛ _, hf := ⟪Y ↪ (e X)⟫ using IE via ysub
-    obtain_dep ⟨_,hi⟩ := small
+    haveₛ⟨_,hi⟩ := small
     balance [ZF.exists_compositionInjection, (image_injection_l e ei ef hi)]
-  obtain_dep ⟨A,_,smallA,aeq⟩ := fillₛ no_new_countable_l via [(lcoll_on_closed_l CM hw col).2.1, countY]
+  haveₛ⟨A,_,smallA,aeq⟩ := no_new_countable_l via [(lcoll_on_closed_l CM hw col).2.1, countY]
   have exactA p : M.mem p A ↔ M.mem p X ∧ G p := by
     have ge : E.mem (e p) U ↔ G p := (ug (e p)).trans
       ⟨fun ⟨r,hr,rp⟩ => ei rp ▸ hr,fun h => ⟨p,h,rfl⟩⟩
@@ -126,21 +127,21 @@ theoremₛ co_lcoll_stationary_master_l {ω κ J B R b q H}
   have qX := em.mp yq
   refine_pack ⟨α,X,A,ακ,as,xH,small,yC₀,qX,trace,exactA,smallA,?_⟩
   intro s sg
-  obtain_dep ⟨r,rs,lower⟩ := co_lcoll_master_extend_l CM hw col g smallA
+  haveₛ⟨r,rs,lower⟩ := co_lcoll_master_extend_l CM hw col g smallA
     (fun p h => ((exactA p).mp h).2) sg
   have rq := lower q ((exactA q).mpr ⟨qX,qg⟩)
   refine ⟨r,rs,rq,⟨rs.1,rs.2.1,?_⟩,lower⟩
   intro D dX dense t tr
   have univ : ∃ p, M.mem p D ∧ G p := by
-    obtain_dep ⟨p,pg,pD⟩ := g.meets q qg D (fun _ h => dense.2 _ h.1 h.2.1)
+    haveₛ⟨p,pg,pD⟩ := g.meets q qg D (fun _ h => dense.2 _ h.1 h.2.1)
     exact ⟨p,pD,pg⟩
   have ex : ∃ x, E.mem x (e H) ∧ φ.denote ((ρ.push (e D)).push (e q)) x := by
-    obtain_dep ⟨p,pD,pg⟩ := univ
+    haveₛ⟨p,pD,pg⟩ := univ
     exact ⟨e p,em.mpr (BH p (g.proper p pg).1),(read _ _ _).mpr ⟨em.mpr pD,(ug _).mpr ⟨p,pg,rfl⟩⟩⟩
-  obtain_dep ⟨x,xX,hx⟩ := fillₛ hits .. (em.mpr dX) yq ex
+  haveₛ⟨x,xX,hx⟩ := hits .. (em.mpr dX) yq ex
   obtain ⟨p,pX,rfl⟩ := (ef X x).mp xX
-  obtain_dep ⟨pD,pU⟩ := (read _ _ _).mp hx
-  obtain_dep ⟨p',p'g,ep⟩ := (ug _).mp pU
+  haveₛ⟨pD,pU⟩ := (read _ _ _).mp hx
+  haveₛ⟨p',p'g,ep⟩ := (ug _).mp pU
   have pg : G p := ei ep ▸ p'g
   have rp := lower p ((exactA p).mpr ⟨pX,pg⟩)
   exact_pack ⟨p,em.mp pD,pX,t,below_refl_l O tr.1 tr.2.1,
@@ -181,21 +182,21 @@ theoremₛ co_pool_trace_club_l (CM : M.Models ZFC) {ω κ K H F f C}
     readₛ co_pool_index_sat_l Z.1 (((ρ.push s).push s).push ξ) (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest
   have ψread ξ s : ψ.denote ((ρ.push ξ).push ξ) s ↔ Co_pool_index_d κ F f s ξ :=
     readₛ co_pool_index_sat_l Z.1 (((ρ.push ξ).push ξ).push s) (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2)
-  obtain_dep ⟨C₀,c₀,lookup⟩ := ZFC.bw_club_l I CM hw club φ ρ
-  obtain_dep ⟨C₁,c₁,lift⟩ := ZFC.bw_club_l I CM hw c₀ ψ ρ
+  haveₛ⟨C₀,c₀,lookup⟩ := ZFC.bw_club_l I CM hw club φ ρ
+  haveₛ⟨C₁,c₁,lift⟩ := ZFC.bw_club_l I CM hw c₀ ψ ρ
   refine ⟨C₁,c₁,fun X hX => ⟨(lookup X (lift X hX).1).1,fun x => ?_⟩⟩
   constructor
   · rintro ⟨s,sX,sx⟩
-    obtain_dep ⟨ξ,hξ,ξx⟩ := bij.2 x (bound s x sx).2
-    obtain_dep ⟨ξ',ξ'X,h⟩ := (lookup X (lift X hX).1).2 s s sX sX
+    haveₛ⟨ξ,hξ,ξx⟩ := bij.2 x (bound s x sx).2
+    haveₛ⟨ξ',ξ'X,h⟩ := (lookup X (lift X hX).1).2 s s sX sX
       ⟨ξ,κK ξ hξ,(φread s ξ).mpr ⟨hξ,x,sx,ξx⟩⟩
-    obtain_dep ⟨hξ',y,sy,ξ'y⟩ := (φread s ξ').mp h
+    haveₛ⟨hξ',y,sy,ξ'y⟩ := (φread s ξ').mp h
     chaseₛ
   · rintro ⟨ξ,hξ,ξX,ξx⟩
-    obtain_dep ⟨s,sx⟩ := onto x (by chaseₛ)
-    obtain_dep ⟨s',s'X,h⟩ := (lift X hX).2 ξ ξ ξX ξX
+    haveₛ⟨s,sx⟩ := onto x (by chaseₛ)
+    haveₛ⟨s',s'X,h⟩ := (lift X hX).2 ξ ξ ξX ξX
       ⟨s,(bound s x sx).1,(ψread ξ s).mpr ⟨hξ,x,sx,ξx⟩⟩
-    obtain_dep ⟨_,y,s'y,ξy⟩ := (ψread ξ s').mp h
+    haveₛ⟨_,y,s'y,ξy⟩ := (ψread ξ s').mp h
     chaseₛ
 
 variable (CM : M.Models ZFC)
@@ -231,8 +232,8 @@ theoremₛ co_lcoll_pool_graph_l {ω κ δ γ B R P Q V b μ}
   let E := extension_l M Z P Q P G
   let O := (lcoll_on_order_l Z whole).1
   have incl := lcoll_on_sub_l (ZF.modelsKP Z) sub early whole
-  obtain_dep ⟨S,spec⟩ := ng_source_exists_l M Z B V
-  obtain_dep ⟨F,pair,edges⟩ := ng_graph_l O Z g (incl.1 b bB)
+  haveₛ⟨S,spec⟩ := ng_source_exists_l M Z B V
+  haveₛ⟨F,pair,edges⟩ := ng_graph_l O Z g (incl.1 b bB)
     (fun s hs => incl.2.2.2.2 s ((spec s).mp hs).2) e ev
   have read s x : Rd_entry_d s x F ↔ ∃ t, M.mem t V ∧ Name_d M B t ∧ e t = s ∧ Qval_d M P Q P G t x :=
     (edges s x).trans (exists_congr fun t => (and_congr (spec t) Iff.rfl).trans and_assoc)
@@ -268,22 +269,21 @@ theoremₛ co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K}
   let CE := preserves_zfc_l O CM g
   let ZE := ZFC.models_zf_l CE
   have em {a y} : E.mem (e a) (e y) ↔ M.mem a y := image_member_l e ei ef
-  obtain_dep ⟨_,wE,_,_,_⟩ := fillₛ lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw whole).1, ev]
-  obtain_dep ⟨F,pair,read,range⟩ := fillₛ co_lcoll_pool_graph_l via []
+  haveₛ⟨_,wE,_,_,_⟩ := lcoll_on_preserves_omega1_stationary_l via [hκ, (lcoll_on_closed_l CM hw whole).1, ev]
+  haveₛ⟨F,pair,read,range⟩ := co_lcoll_pool_graph_l via []
   have funF : E.IsSetFunction (kp_pair_l (ZF.modelsKP ZE)) F := ⟨pair,fun s x y ex ey => by
-    obtain_dep ⟨t,_,_,et,tx⟩ := (read s x).mp ex
-    obtain_dep ⟨u,_,_,eu,uy⟩ := (read s y).mp ey
+    haveₛ⟨t,_,_,et,tx⟩ := (read s x).mp ex
+    haveₛ⟨u,_,_,eu,uy⟩ := (read s y).mp ey
     have eq := ei (eu.trans et.symm)
     exact qval_unique_l tx (eq ▸ uy)⟩
-  obtain_dep ⟨C₁,c₁,exactPool⟩ := co_pool_trace_club_l CE wE club proj.1 funF
+  haveₛ⟨C₁,c₁,exactPool⟩ := co_pool_trace_club_l CE wE club proj.1 funF
     (fun s x ent => by
-      obtain_dep ⟨t,tV,_,rfl,_⟩ := (read s x).mp ent
+      haveₛ⟨t,tV,_,rfl,_⟩ := (read s x).mp ent
       balance [em.mpr])
     (fun x hx => (range x).mp hx)
     (fun ξ hξ => by obtain ⟨a,ak,rfl⟩ := (ef κ ξ).mp hξ; exact em.mpr (κK a ak))
-  obtain_dep ⟨α,X,A,ακ,αS,xK,cnt,Xc,qX,trace,readA,cntA,master⟩ :=
-    (fillₛ co_lcoll_stationary_master_l via [bg, qg, c₁])
-  obtain_dep ⟨_,Bad,bD,hit⟩ := (proj.2.2 (e α)).mp (inT (e α) αS)
+  haveₛ⟨α,X,A,ακ,αS,xK,cnt,Xc,qX,trace,readA,cntA,master⟩ := co_lcoll_stationary_master_l via [bg, qg, c₁]
+  haveₛ⟨_,Bad,bD,hit⟩ := (proj.2.2 (e α)).mp (inT (e α) αS)
   obtainₛ X₀, read₀ := ⟪z ∈ X | z ∈ V⟫
   have cnt₀ : M.CardinalLessOrEqual I X₀ ω := by
     obtainₛ _, a := ⟪X₀ ↪ X⟫ using I via (fun x hx => ((read₀ x).mp hx).1)

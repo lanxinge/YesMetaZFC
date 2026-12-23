@@ -34,7 +34,7 @@ structure Rq_proj_letters_d (ω P Q J C R V f : M.Domain) : Prop where
 theoremₛ rq_proj_letters_l {ω P Q J}
     (old : M.IsCartesianProduct I Q ω P) (Jω : Npair_d I ω J) :
     ∃ C R V f, Rq_proj_letters_d Z ω P Q J C R V f := by
-  obtain_dep ⟨C,codes,digits⟩ := Jω
+  haveₛ⟨C,codes,digits⟩ := Jω
   obtainₛ R, support := ⟪ω × P⟫ using I
   obtainₛ V, new := ⟪ω × R⟫ using I
   have decode {u v} (h : Rq_proj_letter_d ω P C J R u v) :
@@ -50,24 +50,24 @@ theoremₛ rq_proj_letters_l {ω P Q J}
     ⟪u ∈ Q ↦ v ∈ V | Rq_proj_letter_d(ω, P, C, J, R, u, v)⟫ using I
   case total =>
     intro u h
-    obtain_dep ⟨d,dw,c,cp,dc⟩ := (old u).mp h
-    obtain_dep ⟨s,sC,sd⟩ := digits.2 d dw
-    obtain_dep ⟨a,aw,b,bw,ab⟩ := (codes s).mp sC
-    obtain_dep ⟨r,bc⟩ := (I).total b c
-    obtain_dep ⟨v,ar⟩ := (I).total a r
+    haveₛ⟨d,dw,c,cp,dc⟩ := (old u).mp h
+    haveₛ⟨s,sC,sd⟩ := digits.2 d dw
+    haveₛ⟨a,aw,b,bw,ab⟩ := (codes s).mp sC
+    haveₛ⟨r,bc⟩ := (I).total b c
+    haveₛ⟨v,ar⟩ := (I).total a r
     exact ⟨v,(build aw bw cp ab sd dc bc ar)⟩
   case unique =>
     intro u _ v w hv hw
-    obtain_dep ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode hv
-    obtain_dep ⟨a',b',c',d',s',r',_,_,_,ab',sd',dc',bc',ar'⟩ := decode hw
+    haveₛ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode hv
+    haveₛ⟨a',b',c',d',s',r',_,_,_,ab',sd',dc',bc',ar'⟩ := decode hw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M dc dc'
     obtain rfl := digits.1.2 s s' d sd sd'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab ab'
     exact kpair_unique_l M Z.1 ar ((kpair_unique_l M Z.1 bc' bc) ▸ ar')
   have inj : M.IsSetInjective I f := by
     intro u u' v uv u'v
-    obtain_dep ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode ((edges u v).mp uv).2
-    obtain_dep ⟨a',b',c',d',s',r',_,_,_,ab',sd',dc',bc',ar'⟩ := decode ((edges u' v).mp u'v).2
+    haveₛ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode ((edges u v).mp uv).2
+    haveₛ⟨a',b',c',d',s',r',_,_,_,ab',sd',dc',bc',ar'⟩ := decode ((edges u' v).mp u'v).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ar ar'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M bc bc'
     obtain rfl := kpair_unique_l M Z.1 ab ab'
@@ -75,11 +75,11 @@ theoremₛ rq_proj_letters_l {ω P Q J}
     balance [kpair_unique_l, Z.1]
   have sur : M.IsSetSurjectiveOnto I f Q V := by
     intro v vV
-    obtain_dep ⟨a,aw,r,rR,ar⟩ := (new v).mp vV
-    obtain_dep ⟨b,bw,c,cp,bc⟩ := (support r).mp rR
-    obtain_dep ⟨s,ab⟩ := (I).total a b
+    haveₛ⟨a,aw,r,rR,ar⟩ := (new v).mp vV
+    haveₛ⟨b,bw,c,cp,bc⟩ := (support r).mp rR
+    haveₛ⟨s,ab⟩ := (I).total a b
     chaseₛ [digits, ((codes s).mpr ⟨a,aw,b,bw,ab⟩)] at s as ⟨d,dw,sd⟩
-    obtain_dep ⟨u,dc⟩ := (I).total d c
+    haveₛ⟨u,dc⟩ := (I).total d c
     have uQ := (old u).mpr ⟨d,dw,c,cp,dc⟩
     exact ⟨u,uQ,(edges u v).mpr ⟨uQ,build aw bw cp ab sd dc bc ar⟩⟩
   exact_pack ⟨C,R,V,f,old,codes,digits,support,new,⟨⟨fn,inj⟩,sur⟩,edges⟩
@@ -92,23 +92,23 @@ theoremₛ Rq_proj_letters_d.zip_l {ω P Q J C R V f n x y d c u r v}
   intro i q
   constructor
   · intro iq
-    obtain_dep ⟨p,ip,pq⟩ := (rec.2 i q).mp iq
-    obtain_dep ⟨_,a,_,b,_,e,_,c₀,_,s,_,r₀,_,ab,se,ec,bc,ar⟩ := (h.read p q).mp pq
-    obtain_dep ⟨e',c',ie,ic,ec'⟩ := (old i p).mp ip
+    haveₛ⟨p,ip,pq⟩ := (rec.2 i q).mp iq
+    haveₛ⟨_,a,_,b,_,e,_,c₀,_,s,_,r₀,_,ab,se,ec,bc,ar⟩ := (h.read p q).mp pq
+    haveₛ⟨e',c',ie,ic,ec'⟩ := (old i p).mp ip
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ec ec'
-    obtain_dep ⟨a', b', ia, ib, s', as, ss⟩ := (pair.2 i e).mp ie
+    haveₛ⟨a', b', ia, ib, s', as, ss⟩ := (pair.2 i e).mp ie
     obtain rfl := h.digits.1.2 s s' e se ss
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab as
     exact ⟨a,r₀,ia,(tag i r₀).mpr ⟨b,c₀,ib,ic,bc⟩,ar⟩
   · rintro ⟨a,r₀,ia,ir,ar⟩
-    obtain_dep ⟨b,c₀,ib,ic,bc⟩ := (tag i r₀).mp ir
-    obtain_dep ⟨s,ab⟩ := (I).total a b
+    haveₛ⟨b,c₀,ib,ic,bc⟩ := (tag i r₀).mp ir
+    haveₛ⟨s,ab⟩ := (I).total a b
     have aw := (fx.bound_l ia).2
     have bw := (fy.bound_l ib).2
     have cp := (fc.bound_l ic).2
     have sc := (h.codes s).mpr ⟨a,aw,b,bw,ab⟩
     chaseₛ [h.digits] at s as ⟨e,ew,se⟩
-    obtain_dep ⟨p,ec⟩ := (I).total e c₀
+    haveₛ⟨p,ec⟩ := (I).total e c₀
     have ip := (old i p).mpr ⟨e,c₀,(pair.2 i e).mpr ⟨a,b,ia,ib,s,ab,se⟩,ic,ec⟩
     exact (rec.2 i q).mpr ⟨p,ip,(h.read p q).mpr ⟨(fu.bound_l ip).2,a,aw,b,bw,e,ew,c₀,cp,s,sc,
       r₀,(h.support r₀).mpr ⟨b,bw,c₀,cp,bc⟩,ab,se,ec,bc,ar⟩⟩
@@ -128,7 +128,7 @@ theoremₛ Rq_proj_letters_d.image_l {N : Structure.{v}} (ZN : N.Models ZF)
   have bij {F X Y} (g : M.IsSetBijectionFromTo I F X Y) : N.IsSetBijectionFromTo JN (e F) (e X) (e Y) := by
     refine ⟨image_injection_l (hEN := ZN.1) (hPN := KP.exists_pair H) e ei ef g.1,fun p hp => ?_⟩
     obtain ⟨y,hy,rfl⟩ := (ef Y p).mp hp
-    obtain_dep ⟨x,hx,xy⟩ := g.2 y hy
+    haveₛ⟨x,hx,xy⟩ := g.2 y hy
     exact ⟨e x,em.mpr hx,(entry x y F).mp xy⟩
   have new := product h.new
   have seq := bij h.bij
@@ -143,7 +143,7 @@ theoremₛ Rq_proj_letters_d.image_l {N : Structure.{v}} (ZN : N.Models ZF)
   · rintro ⟨uQ,hv⟩
     obtain ⟨x,xQ,rfl⟩ := (ef Q u).mp uQ
     have yV : N.mem v (e V) := by
-      obtain_dep ⟨a,aw,b,bw,d,dw,c,cp,s,sC,r,rR,p₁,p₂,p₃,p₄,p₅⟩ := hv
+      haveₛ⟨a,aw,b,bw,d,dw,c,cp,s,sC,r,rR,p₁,p₂,p₃,p₄,p₅⟩ := hv
       exact (new v).mpr ⟨a,aw,r,rR,p₅⟩
     obtain ⟨y,_,rfl⟩ := (ef V v).mp yV
     exact (entry x y f).mp ((h.read x y).mpr ⟨xQ,(truth x y).mpr hv⟩)

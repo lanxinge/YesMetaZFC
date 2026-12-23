@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTrace
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.SetImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词 Jensen 微后继的局部性
 
@@ -31,10 +32,10 @@ theoremₛ ra_cut_family_l (h) {A C U} (hc : Ra_closed_d A C)
     ∃ P, M.mem P C ∧ ∀ y, M.mem y P ↔ Ra_value_d A U y := by
   obtain ⟨B, hb⟩ := ra_cut_exists_l h A U
   have hBC := hc.2 U hU B hb
-  obtain_dep ⟨R, hRC, hr⟩ := hc.1.exists_l h .mem hU hU hU
-  obtain_dep ⟨Q, hQC, hq⟩ := hc.1.exists_l h .prod hBC hU hU
-  obtain_dep ⟨D, hDC, hd⟩ := hc.1.exists_l h .diff hRC hQC hRC
-  obtain_dep ⟨S, hSC, hs⟩ := hc.1.exists_l h .diff hRC hDC hRC
+  haveₛ⟨R, hRC, hr⟩ := hc.1.exists_l h .mem hU hU hU
+  haveₛ⟨Q, hQC, hq⟩ := hc.1.exists_l h .prod hBC hU hU
+  haveₛ⟨D, hDC, hd⟩ := hc.1.exists_l h .diff hRC hQC hRC
+  haveₛ⟨S, hSC, hs⟩ := hc.1.exists_l h .diff hRC hDC hRC
   have pick p : M.mem p S ↔ M.mem p R ∧ M.mem p Q := by
     classical
     have hd' : M.mem p D ↔ M.mem p R ∧ ¬ M.mem p Q := hd p
@@ -46,9 +47,9 @@ theoremₛ ra_cut_family_l (h) {A C U} (hc : Ra_closed_d A C)
     refine (pick p).trans ?_
     constructor
     · intro e
-      obtain_dep ⟨v, w, hv, hw, hvw, hpair⟩ := (hr p).mp e.1
+      haveₛ⟨v, w, hv, hw, hvw, hpair⟩ := (hr p).mp e.1
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hpair hp
-      obtain_dep ⟨v, w, hvB, _, hpair⟩ := (hq p).mp e.2
+      haveₛ⟨v, w, hvB, _, hpair⟩ := (hq p).mp e.2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hpair hp
       balance [hb.1]
     · rintro ⟨hz, hx, hzx, hza⟩
@@ -61,14 +62,14 @@ theoremₛ ra_cut_family_l (h) {A C U} (hc : Ra_closed_d A C)
     · rintro ⟨hz, ha⟩
       obtainₛ p from (kp_pair_l h).total z x
       exact ⟨p, hp, (pr hp).mpr ⟨hu x hx z hz, hx, hz, ha⟩⟩
-  obtain_dep ⟨P, hPC, hp⟩ := hc.1.exists_l h .fibers hSC hU hSC
+  haveₛ⟨P, hPC, hp⟩ := hc.1.exists_l h .fibers hSC hU hSC
   exact ⟨P, hPC, fun y => (hp y).trans (exists_congr fun x => and_congr_right fun hx =>
     (forall_congr' fun z => iff_congr Iff.rfl (fiber hx z)).trans ra_cut_iff_l.symm)⟩
 
 theoremₛ ra_step_closed_l (h) {A C U Y} (hc hU hu) (hy : Ra_step_d A U Y) : M.mem Y C := by
   obtain ⟨V, hv⟩ := rd_step_exists_l h U
-  obtain_dep ⟨P, hpC, hp⟩ := ra_cut_family_l h hc hU hu
-  obtain_dep ⟨W, hwC, hw⟩ := hc.1.union_l h (rd_step_closed_l h hc.1 hU hu hv) hpC
+  haveₛ⟨P, hpC, hp⟩ := ra_cut_family_l h hc hU hu
+  haveₛ⟨W, hwC, hw⟩ := hc.1.union_l h (rd_step_closed_l h hc.1 hU hu hv) hpC
   have e : W = Y := h.1.eq_of_same_members W Y (fun t => (hw t).trans
     ((or_congr (hv t) (hp t)).trans (or_assoc.trans (hy t).symm)))
   exact e ▸ hwC
@@ -95,14 +96,14 @@ theoremₛ ra_micro_exists_l (h) (A X : M.Domain) : ∃ Y, Ra_micro_d A X Y := b
 
 theoremₛ ra_micro_unique_l (h) {A X Y Z : M.Domain}
     (hy : Ra_micro_d A X Y) (hz : Ra_micro_d A X Z) : Y = Z := by
-  obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
-  obtain_dep ⟨T, ht, hz⟩ := (ra_micro_iff_l h).mp hz
+  haveₛ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
+  haveₛ⟨T, ht, hz⟩ := (ra_micro_iff_l h).mp hz
   have e := Structure.SuccessorOf.eq h.1 hs ht; subst T
   exact h.1.eq_of_same_members Y Z (fun t => (hy t).trans (hz t).symm)
 
 theoremₛ ra_micro_spec_l (h) {A X Y} (hy) :
     M.MemberSubset X Y ∧ M.mem X Y := by
-  obtain_dep ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
+  haveₛ⟨S, hs, hy⟩ := (ra_micro_iff_l h).mp hy
   exact ⟨fun t ht => (hy t).mpr (Or.inl ((hs t).mpr (Or.inl ht))),
     (hy X).mpr (Or.inl hs.predecessor_mem)⟩
 

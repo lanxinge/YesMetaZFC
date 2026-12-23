@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
 import YesMetaZFC.Model.Forcing.Extension.Generic
 import YesMetaZFC.Model.SetTheory.ProjectReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意地模型的力迫公式可数反射
 
@@ -24,7 +25,7 @@ theoremₛ countable_forcing_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n
         (∀ φ : Formula 1 n, φ.FreeClosed → (Forces_d M B R z φ ρ p ↔ Forces_d N B' R' z' φ η p')) ∧
         ∃ e : Nat → N.Domain, Function.Surjective e := by
   let σ := fenv_l ρ B R z p
-  obtain_dep ⟨A, hA, ha, hE, e, he⟩ := FirstOrderSemantics.countable_parameters_l M hZF.1 σ.bound
+  haveₛ⟨A, hA, ha, hE, e, he⟩ := FirstOrderSemantics.countable_parameters_l M hZF.1 σ.bound
   let N := FirstOrderSemantics.reduct A.structure_m
   have theory (T : SetTheory.Theory) (hM : M.Models T) : N.Models T :=
     (FirstOrderSemantics.submodel_models_l A hA hZF.1 T).mpr hM
@@ -87,10 +88,10 @@ private theoremₛ generic_counterexample_l (hZF : M.Models ZF) {n} (φ : Formul
       Cond_order_d N C S w ∧ Generic_d N C S w U ∧
       (∀ T : SetTheory.Theory, M.Models T → N.Models T) ∧
       ∃ η : Env (extension_l N hN C S w U) n, ¬ Formula.satisfies η φ := by
-  obtain_dep ⟨N, C, S, w, q, σ, hN, hTheory, hq, hqw, L, hσ, hφN, e, he⟩ := fillₛ countable_forcing_l via []
+  haveₛ⟨N, C, S, w, q, σ, hN, hTheory, hq, hqw, L, hσ, hφN, e, he⟩ := countable_forcing_l via []
   have hnN : ¬ Forces_d N C S w φ σ q := fun h => hn ((hφN φ hφ).mpr h)
-  obtain_dep ⟨r, hr, hneg⟩ := regular_neg_witness_l (forces_regular_l L hN φ σ hσ) hq hqw hnN
-  obtain_dep ⟨U, hU, hrU⟩ := internal_generic_l L e he hr.1 hr.2.1
+  haveₛ⟨r, hr, hneg⟩ := regular_neg_witness_l (forces_regular_l L hN φ σ hσ) hq hqw hnN
+  haveₛ⟨U, hU, hrU⟩ := internal_generic_l L e he hr.1 hr.2.1
   let E := extension_l N hN C S w U
   let η : Env E n := qenv_l hN σ hσ
   have hη : Env_val_d hN σ η := qenv_val_l hN σ hσ
@@ -103,7 +104,7 @@ private theoremₛ generic_counterexample_l (hZF : M.Models ZF) {n} (φ : Formul
 /-- 失败的力迫产生实际 ZF 反模型，只要求源模型满足原 ZF。 -/
 theoremₛ forcing_zf_countermodel_l (hZF) .. (φ hφ ρ hρ) (hp hz hn) :
     ∃ N : SetTheory.Structure.{u}, N.Models ZF ∧ ∃ η : Env N n, ¬ Formula.satisfies η φ := by
-  obtain_dep ⟨N, C, S, w, U, hN, L, hU, _, η, hη⟩ := fillₛ generic_counterexample_l via []
+  haveₛ⟨N, C, S, w, U, hN, L, hU, _, η, hη⟩ := generic_counterexample_l via []
   exact ⟨extension_l N hN C S w U, preserves_zf_l L hN hU, η, hη⟩
 
 theoremₛ forces_zf_valid_l (hZF) .. (φ hφ)
@@ -112,7 +113,7 @@ theoremₛ forces_zf_valid_l (hZF) .. (φ hφ)
     Forces_d M B R z φ ρ p := by
   apply Classical.byContradiction
   intro hn
-  obtain_dep ⟨N, hN, η, hη⟩ := fillₛ forcing_zf_countermodel_l via []
+  haveₛ⟨N, hN, η, hη⟩ := forcing_zf_countermodel_l via []
   balance [hη, h]
 
 /-- 全部原 ZF 公理和模式在每个正条件上被迫使，不消费原选择公理。 -/
@@ -133,8 +134,7 @@ include hZFC
 theoremₛ forcing_countermodel_l .. (φ hφ)
     (ρ : Env M n) (hρ) (hp hz hn) :
     ∃ N : SetTheory.Structure.{u}, N.Models ZFC ∧ ∃ η : Env N n, ¬ Formula.satisfies η φ := by
-  obtain_dep ⟨N, C, S, w, U, hN, L, hU, hTheory, η, hη⟩ :=
-    (fillₛ generic_counterexample_l via [ZFC.models_zf_l hZFC])
+  haveₛ⟨N, C, S, w, U, hN, L, hU, hTheory, η, hη⟩ := generic_counterexample_l via [ZFC.models_zf_l hZFC]
   exact ⟨extension_l N hN C S w U, by balance [preserves_zfc_l, hTheory] , η, hη⟩
 
 /-- 原 ZFC 的任何实际语义后果在任意地模型的每个正条件上被力迫。 -/
@@ -144,7 +144,7 @@ theoremₛ forces_valid_l {n} (φ hφ)
     Forces_d M B R z φ ρ p := by
   apply Classical.byContradiction
   intro hn
-  obtain_dep ⟨N, hN, η, hη⟩ := fillₛ forcing_countermodel_l via []
+  haveₛ⟨N, hN, η, hη⟩ := forcing_countermodel_l via []
   balance [hη, h]
 
 /-- 原 ZFC 的全部公理与模式具有统一的全局力迫证书。 -/
@@ -191,8 +191,8 @@ theoremₛ forces_countable_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     | bound i => exact hρ i
   have hnσ : ¬ Forces_d M B R z φ σ p :=
     fun h => hn ((forces_env_l hZF.1 φ hφ ρ σ (fun _ => rfl) p).mpr h)
-  obtain_dep ⟨r, hr, hneg⟩ := regular_neg_witness_l (forces_regular_l O hZF φ σ hσ) hp hz hnσ
-  obtain_dep ⟨U, hU, hrU⟩ := internal_generic_l O e he hr.1 hr.2.1
+  haveₛ⟨r, hr, hneg⟩ := regular_neg_witness_l (forces_regular_l O hZF φ σ hσ) hp hz hnσ
+  haveₛ⟨U, hU, hrU⟩ := internal_generic_l O e he hr.1 hr.2.1
   let η := qenv_l (R := R) (z := z) (U := U) hZF σ hσ
   have hv := qenv_val_l (R := R) (z := z) (U := U) hZF σ hσ
   have hnot := (Formula.satisfies_neg_iff η φ).mp
@@ -211,7 +211,7 @@ theoremₛ source_of_generics_theory_l {Γ} {n} (α β : Formula 1 n) (hα : α.
     (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
     (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
     Formula.satisfies ρ β := by
-  obtain_dep ⟨N, hE, hTheory, η, tr, e, he⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
+  haveₛ⟨N, hE, hTheory, η, tr, e, he⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
   have hN := (hTheory ZF).mpr hZF
   have L : Cond_order_d N (B.eval η) (R.eval η) (z.eval η) :=
     (cond_order_sat_l hE η B R z).mp ((tr _ (cond_order_m_freeClosed _ _ _ hB hR hz)).mp
@@ -223,7 +223,7 @@ theoremₛ source_of_generics_theory_l {Γ} {n} (α β : Formula 1 n) (hα : α.
   have heq : p.eval ρ = z.eval ρ ↔ p.eval η = z.eval η := by
     have hh := tr (Formula.extensionalEq p z) ((Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨hp, hz⟩)
     simpa only [Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_extensionalEq_iff_eq hE] using hh
-  obtain_dep ⟨U, hU, hpU⟩ := internal_generic_l L e he hpos' (fun hh => hne (heq.mpr hh))
+  haveₛ⟨U, hU, hpU⟩ := internal_generic_l L e he hpos' (fun hh => hne (heq.mpr hh))
   exact (tr β hβ).mpr (fillₛ valid via [(hTheory Γ).mpr hΓ, (tr α hα).mp hraw])
 
 /-- 若每个被接受的正条件泛型都给出原模型中的见证，有限参数反射消去泛型存在前提。 -/
@@ -255,7 +255,7 @@ theoremₛ forces_of_countable_generics_l .. {n k} (φ hφ)
     Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (p.eval ρ) := by
   apply Classical.byContradiction
   intro hfail
-  obtain_dep ⟨N, hE, hTheory, η, tr, f, hf⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
+  haveₛ⟨N, hE, hTheory, η, tr, f, hf⟩ := FirstOrderSemantics.countable_env_l M hZF.1 ρ
   have hN := (hTheory ZF).mpr hZF
   have L : Cond_order_d N (B.eval η) (R.eval η) (z.eval η) :=
     (cond_order_sat_l hE η B R z).mp ((tr _ (cond_order_m_freeClosed _ _ _ hB hR hz)).mp
@@ -287,8 +287,8 @@ theoremₛ forces_of_countable_generics_l .. {n k} (φ hφ)
     | bound i => exact names i
   have hnδ : ¬ Forces_d N (B.eval η) (R.eval η) (z.eval η) φ δ (p.eval η) :=
     fun hh => hnσ ((forces_env_l hE φ hφ σ δ (fun _ => rfl) _).mpr hh)
-  obtain_dep ⟨r, hr, hneg⟩ := fillₛ regular_neg_witness_l via [forces_regular_l L hN φ δ hδ]
-  obtain_dep ⟨U, hU, hrU⟩ := internal_generic_l L f hf hr.1 hr.2.1
+  haveₛ⟨r, hr, hneg⟩ := regular_neg_witness_l via [forces_regular_l L hN φ δ hδ]
+  haveₛ⟨U, hU, hrU⟩ := internal_generic_l L f hf hr.1 hr.2.1
   haveₛ hpU := hU.upward via [hr.2.2]
   let E := extension_l N hN (B.eval η) (R.eval η) (z.eval η) U
   let ξ : Env E n := qenv_l hN δ hδ

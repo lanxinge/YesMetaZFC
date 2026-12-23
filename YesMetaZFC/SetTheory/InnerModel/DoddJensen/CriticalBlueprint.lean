@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalStationary
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalIndiscernibles
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一张内部蓝图在 K 与背景中的解释
 
@@ -56,34 +57,33 @@ theoremₛ blueprint_l :
   have wv := reg.isCardinal.1.transitive μ mv ω wm
   have ov : D.mem o v := Eq.mpr (congrArg (fun w => M.mem w v.val) eq) wv
   have av := ZF.v_mem_l J W ar vr rv
-  obtain_dep ⟨c, S, model⟩ := smdl_membership_l J W ⟨A, av⟩
+  haveₛ⟨c, S, model⟩ := smdl_membership_l J W ⟨A, av⟩
   have m : Smem_d J c R S := model
-  obtain_dep ⟨H, stat, ind, E₀, c₀, sub⟩ :=
-    out.stationary_l C hw wk card cut mv wv size reg ho vr av c A
-  obtain_dep ⟨C₀, Q₀, L, P, G, T, α, F, fam⟩ := mc_family_exists_l W ho v c R A A
-  obtain_dep ⟨N, bp⟩ := bp_exists_l J W o c R A A H T
+  haveₛ⟨H, stat, ind, E₀, c₀, sub⟩ := out.stationary_l C hw wk card cut mv wv size reg ho vr av c A
+  haveₛ⟨C₀, Q₀, L, P, G, T, α, F, fam⟩ := mc_family_exists_l W ho v c R A A
+  haveₛ⟨N, bp⟩ := bp_exists_l J W o c R A A H T
   have rg := (fillₛ out.cardinal_l via [reg.isCardinal.1.mem mv, reg.isCardinal]).1
   have big : ¬ D.CardinalLessOrEqual J H o := by
     intro sm
-    obtain_dep ⟨a, av', bd⟩ := (ZF.small_subset_bounded_l J W rg stat.1 ov sm).exists_bound
-    obtain_dep ⟨B, cb, tail⟩ := oc_tail_club_l l rg.isLimitOrdinal av'
-    obtain_dep ⟨x, xh, xb⟩ := stat.2 B cb
+    haveₛ⟨a, av', bd⟩ := (ZF.small_subset_bounded_l J W rg stat.1 ov sm).exists_bound
+    haveₛ⟨B, cb, tail⟩ := oc_tail_club_l l rg.isLimitOrdinal av'
+    haveₛ⟨x, xh, xb⟩ := stat.2 B cb
     have ax := ((tail x).mp xb).2
     exact KP.mem_irrefl_d l x ((bd x xh).elim (fun eq => eq.symm ▸ ax)
       ((rg.isCardinal.1.mem (stat.1 x xh)).transitive a ax x))
-  obtain_dep ⟨δ, g, card', od, fn, inc⟩ := dj_uncountable_seq_l W ho rg.isCardinal.1 stat.1 big
+  haveₛ⟨δ, g, card', od, fn, inc⟩ := dj_uncountable_seq_l W ho rg.isCardinal.1 stat.1 big
   obtain ⟨outer, fixed⟩ := bp_full_image_l W Z Subtype.val im.inj im.full ho wo m.1
     (v_transitive_l J vr A av) av rg.isCardinal.1 stat.1
     (fun x hx => ZF.v_ordinal_mem_l J W vr (stat.1 x hx)) fam bp ind fn inc (card'.1.transitive o od)
   rw [eq] at outer fixed
-  obtain_dep ⟨E₁, c₁, high, shifts⟩ := out.shifts_l C hw wk card cut wm size reg vr mr rv lr ar
+  haveₛ⟨E₁, c₁, high, shifts⟩ := out.shifts_l C hw wk card cut wm size reg vr mr rv lr ar
     (fillₛ image_smem_l .. im.inj im.full l k m)
-  obtain_dep ⟨E, ce, both⟩ := oc_inter_club_l I Z hw wv reg c₀ c₁
+  haveₛ⟨E, ce, both⟩ := oc_inter_club_l I Z hw wv reg c₀ c₁
   have keep x xe := ((both x).mp xe).2
   refine ⟨c, S, H, T, N, m, stat, ind, bp, ⟨C₀, Q₀, L, P, G, α, F, fam⟩, fixed, outer,
     E, ce, fun x xe => sub x ((both x).mp xe).1, fun i ie => high i (keep i ie), ?_⟩
   intro x y xe ye xy
-  obtain_dep ⟨f, map, move, aa, fix, outside⟩ := shifts x y (keep x xe) (keep y ye) xy
+  haveₛ⟨f, map, move, aa, fix, outside⟩ := shifts x y (keep x xe) (keep y ye) xy
   exact ⟨f, map, move, aa, fix, fun z ze => outside z (keep z ze)⟩
 
 end Dj_outer_d
@@ -109,17 +109,17 @@ theoremₛ Dj_cutoff_d.alternative_l {μ} {d} (wk : M.mem ω d.val) (card : D.Is
   intro none
   have out : Dj_outer_d k ω d.val Y V := by
     intro θ T P lim p cp
-    obtain_dep ⟨_,oa,lev⟩ := p.stage_l.level
+    haveₛ⟨_,oa,lev⟩ := p.stage_l.level
     exact none ⟨θ,T,P,lim,p,cp.jensen_l Z hw oa lev,cp⟩
-  obtain_dep ⟨ρ,B,F,mr,wr,reg,_,club,_⟩ := dj_club_above_l C hw om Y
+  haveₛ⟨ρ,B,F,mr,wr,reg,_,club,_⟩ := dj_club_above_l C hw om Y
   let r : D.Domain := ⟨ρ,dj_core_ordinal_l Z ρ reg.isCardinal.1⟩
-  obtain_dep ⟨t,nt⟩ := ZF.exists_hartogsNumber W J r
+  haveₛ⟨t,nt⟩ := ZF.exists_hartogsNumber W J r
   have measurable := ((cut.iterable.diagonal_l C hw size mr wr reg nt club
     (cut.enumerable_l C hw wk card)).resolve_left (by
       rintro ⟨θ,T,P,_,lim,p,ct,cp⟩
       exact none ⟨θ,T,P,lim,p,ct,cp⟩)).1
   refine ⟨measurable,out.universe_l C hw wk card cut,fun q mq cq => ?_⟩
-  obtain_dep ⟨rq,sq,co,_,_,p⟩ := fillₛ out.cardinal_l via [cq.1.transitive μ mq ω wm]
+  haveₛ⟨rq,sq,co,_,_,p⟩ := out.cardinal_l via [cq.1.transitive μ mq ω wm]
   refine ⟨rq,sq,co,fun L vl => ⟨fun φ cl => out.reflect_l C hw wk card cut p vl φ cl,?_⟩⟩
   balance [out.blueprint_l]
 

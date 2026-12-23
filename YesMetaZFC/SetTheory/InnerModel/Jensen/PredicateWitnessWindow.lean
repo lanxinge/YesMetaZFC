@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSmallChoice
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGraphChain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有序初段上的全部见证记录
 
@@ -49,7 +50,7 @@ theoremₛ Ra_report_d.mono_l (wo : M.IsSetCodedWellOrder I L U)
     (su : M.mem s U) (tu : M.mem t U) (st : Ra_prior_d L s t)
     (p' : Ra_report_d U H L s p) (q' : Ra_report_d U H L t q) : M.MemberSubset p q := by
   intro x xp
-  obtain_dep ⟨w,wu,wh,ws,v,wx⟩ := (p' x).mp xp
+  haveₛ⟨w,wu,wh,ws,v,wx⟩ := (p' x).mp xp
   refine (q' x).mpr ⟨w,wu,wh,?_,v,wx⟩
   rcases st with eq | st
   · exact eq ▸ ws
@@ -63,8 +64,8 @@ theoremₛ ja_witness_window_l (tu) :
     ∃ D, M.mem D U ∧
       (∀ p, M.mem p D ↔ ∃ s, M.mem s U ∧ Ra_prior_d L s t ∧ Ra_report_d U H L s p) ∧
       ∃ p, M.mem p D ∧ Ra_report_d U H L t p := by
-  obtain_dep ⟨V,R,vu,ru,tv,tr,_,end'⟩ := fillₛ ja_order_window_l via []
-  obtain_dep ⟨T,cut⟩ := ra_cut_exists_l k H V
+  haveₛ⟨V,R,vu,ru,tv,tr,_,end'⟩ := ja_order_window_l via []
+  haveₛ⟨T,cut⟩ := ra_cut_exists_l k H V
   have th := ra_cut_iff_l.mp cut
   have tu' := cl.2 V vu T cut
   let φ : Delta0UnarySchema 2 := {
@@ -72,35 +73,35 @@ theoremₛ ja_witness_window_l (tu) :
     delta0 := deltaₛ ra_prior_delta_l .. }
   let e := envₛ[R, t]
   have sat s : φ.denote e s ↔ Ra_prior_d R s t := readₛ ra_prior_sat_l Z.1 ..
-  obtain_dep ⟨J,ju,seg⟩ := ja_separation_l Z oc lu vu φ e (by rowₛ)
+  haveₛ⟨J,ju,seg⟩ := ja_separation_l Z oc lu vu φ e (by rowₛ)
   have upto s : M.mem s J ↔ Ra_prior_d L s t :=
     (seg s).trans ((and_congr_right fun _ => sat s).trans (Ra_prior_d.local_l end' tv).symm)
-  obtain_dep ⟨P,pu,sq⟩ := cl.1.exists_l k .prod vu vu vu
+  haveₛ⟨P,pu,sq⟩ := cl.1.exists_l k .prod vu vu vu
   let ψ : Delta0UnarySchema 3 := {
     code := closedₛ set! (d V T R) ⟪⌜ra_window_m⌝ₚ(V, T, R, d)⟫
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (ra_prior_delta_l ..) (.existsMem _ (kpair0_delta_l ..)))))) }
   let σ : Env M 3 := ⟨fun j => [V,T,R].get j,fun _ => V⟩
   have read d : ψ.denote σ d ↔ Ra_window_d V T R d := readₛ ra_window_sat_l Z.1 ..
-  obtain_dep ⟨G,gu,table⟩ := ja_separation_l Z oc lu pu ψ σ (by rowₛ)
+  haveₛ⟨G,gu,table⟩ := ja_separation_l Z oc lu pu ψ σ (by rowₛ)
   have fiber s (sv : M.mem s V) p : Rd_fiber_d G s p ↔ Ra_report_d U H L s p := by
     apply forall_congr'
     intro q
     apply iff_congr Iff.rfl
     constructor
     · rintro ⟨d,tag,dg⟩
-      obtain_dep ⟨_,_,_,_,ds,w,wt,ws,v,_,wv⟩ := (read d).mp ((table d).mp dg).2
+      haveₛ⟨_,_,_,_,ds,w,wt,ws,v,_,wv⟩ := (read d).mp ((table d).mp dg).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag ds
       obtain ⟨wv',wh⟩ := (th w).mp wt
       exact ⟨w,end'.1 _ wv',wh,(Ra_prior_d.local_l end' sv).mpr ⟨wv',ws⟩,v,wv⟩
     · rintro ⟨w,_,wh,ws,v,tag⟩
       obtain ⟨wv,loc⟩ := (Ra_prior_d.local_l end' sv).mp ws
       obtain ⟨qv,vv⟩ := po_pair_bound_l tr wv tag
-      obtain_dep ⟨d,ds⟩ := I.total q s
+      haveₛ⟨d,ds⟩ := I.total q s
       exact ⟨d,ds,(table d).mpr ⟨(sq d).mpr ⟨q,s,qv,sv,ds⟩,
         (read d).mpr ⟨q,qv,s,sv,ds,w,(th w).mpr ⟨wv,wh⟩,loc,v,vv,tag⟩⟩⟩
-  obtain_dep ⟨D,du,all'⟩ := cl.1.exists_l k .fibers gu ju gu
-  obtain_dep ⟨p,_,last⟩ := cl.1.exists_l k .fiber gu tu gu
+  haveₛ⟨D,du,all'⟩ := cl.1.exists_l k .fibers gu ju gu
+  haveₛ⟨p,_,last⟩ := cl.1.exists_l k .fiber gu tu gu
   refine ⟨D,du,fun q => (all' q).trans ⟨?_,?_⟩,
     p,(all' p).mpr ⟨t,(upto t).mpr (.inl rfl),last⟩,(fiber t tv p).mp last⟩
   · rintro ⟨s,sj,hs⟩

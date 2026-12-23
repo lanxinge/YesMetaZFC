@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgramBuild
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界源码的内部编译
 
@@ -132,7 +133,7 @@ theoremₛ Sb_code_d.read_l (Z : M.Models ZF) {ω n F r} {d} {p} {v}
     constructor
     · balance via []
     · rintro ⟨x,hx,sat⟩
-      obtain_dep ⟨a,ha,_⟩ := senv_update_exists_l I Z ((hE f).mp hf) tw (cut x hx)
+      haveₛ⟨a,ha,_⟩ := senv_update_exists_l I Z ((hE f).mp hf) tw (cut x hx)
       balance via []
 
 /-- 对任意已有程序追加一个有界源码，真值等价对全部传递谓词结构成立。 -/
@@ -144,37 +145,37 @@ theoremₛ sb_src_build_l (Z) .. (hw : M.IsOmega ω) {d}
   let K := ZF.modelsKP Z
   induction p generalizing σ n F T with
   | top =>
-    obtain_dep ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide) hσ hσ
+    haveₛ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide) hσ hσ
     exact ⟨m,G,n,U,g,hU,sub,hn,σ,e⟩
   | eq i j =>
-    obtain_dep ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide)
+    haveₛ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide)
       (hw.transitive K σ hσ _ (hv i)) (hw.transitive K σ hσ _ (hv j))
     exact ⟨m,G,n,U,g,hU,sub,hn,e⟩
   | mem i j =>
-    obtain_dep ⟨m, G, r, U, g, hU, sub, hr, e⟩ := sb_guard_build_l I Z hw hF hT
+    haveₛ⟨m, G, r, U, g, hU, sub, hr, e⟩ := sb_guard_build_l I Z hw hF hT
       (hw.transitive K σ hσ _ (hv i)) (hw.transitive K σ hσ _ (hv j))
     exact ⟨m,G,r,U,g,hU,sub,hr,e⟩
   | pred i =>
     have hi := hw.transitive K σ hσ _ (hv i)
-    obtain_dep ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 0 (by decide) hi hi
+    haveₛ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 0 (by decide) hi hi
     exact ⟨m,G,n,U,g,hU,sub,hn,e⟩
   | neg p ih =>
-    obtain_dep ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih v hσ hv hF hT
-    obtain_dep ⟨l, H, V, b, hV, su, hm, e⟩ := sb_nor_build_l I Z hw g.program hU hr hr
+    haveₛ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih v hσ hv hF hT
+    haveₛ⟨l, H, V, b, hV, su, hm, e⟩ := sb_nor_build_l I Z hw g.program hU hr hr
     exact ⟨l,H,m,V,g.comp I b,hV,fun i hi => su i (sub i hi),hm,r,e,hp.extend_l I b⟩
   | nor p q ih jh =>
-    obtain_dep ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih v hσ hv hF hT
-    obtain_dep ⟨l, H, s, V, b, hV, su, hs, hq⟩ := jh v hσ hv g.program hU
-    obtain_dep ⟨o, J, W, e, hW, sw, hl, op⟩ := sb_nor_build_l I Z hw b.program hV (su r hr) hs
+    haveₛ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih v hσ hv hF hT
+    haveₛ⟨l, H, s, V, b, hV, su, hs, hq⟩ := jh v hσ hv g.program hU
+    haveₛ⟨o, J, W, e, hW, sw, hl, op⟩ := sb_nor_build_l I Z hw b.program hV (su r hr) hs
     exact ⟨o,J,l,W,(g.comp I b).comp I e,hW,fun i hi => sw i (su i (sub i hi)),hl,
       r,s,op,hp.extend_l I (b.comp I e),hq.extend_l I e⟩
   | ex i p ih =>
-    obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
+    haveₛ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ j, M.mem (Fin.cases σ v j) τ :=
       Fin.cases hτ.predecessor_mem (fun j => (hτ (v j)).mpr (.inl (hv j)))
     have ne j : v j ≠ σ := fun eq => KP.mem_irrefl_d K σ (eq ▸ hv j)
-    obtain_dep ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih (Fin.cases σ v) hτω hV hF hT
-    obtain_dep ⟨l, H, s, V, b, hV, su, hs, e⟩ := sb_bex_build_l I Z hw g.program hU hr hσ
+    haveₛ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih (Fin.cases σ v) hτω hV hF hT
+    haveₛ⟨l, H, s, V, b, hV, su, hs, e⟩ := sb_bex_build_l I Z hw g.program hU hr hσ
       (hw.transitive K σ hσ _ (hv i)) (ne i).symm
     exact ⟨l,H,s,V,g.comp I b,hV,fun j hj => su j (sub j hj),hs,σ,r,ne,e,hp.extend_l I b⟩
 

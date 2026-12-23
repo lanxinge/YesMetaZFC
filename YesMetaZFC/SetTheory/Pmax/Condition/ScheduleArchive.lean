@@ -40,16 +40,16 @@ theoremₛ co_history_scheduled_successor_l
       policy p k J A ∧ M.mem A U ∧
       (∀ B, Co_seed_request_d S E G ξ k J B → M.mem B U) ∧
       ∀ B y, M.mem B X → M.MemberSubset B k → Rd_entry_d B y g → (M.mem k y ↔ M.mem B U) := by
-  obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero ξ hα.predecessor_mem)
+  haveₛ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z zero ξ hα.predecessor_mem)
   haveₛ map := diag.elementary via [root.model.1, src.1]
-  obtain_dep ⟨k,J,P,kk,jj,_,row⟩ := fillₛ root.image_l via []
-  obtain_dep ⟨A,Ap,Aj,only,selected⟩ := fillₛ choose via []
-  obtain_dep ⟨β,T',Q',G',H',U,Y,a,W,g,k',hβ,out,lin,ss,ll,qr,gr,hr,qa,ga,AU,yt,tgt,cy,kg,grow,fix,read⟩ :=
+  haveₛ⟨k,J,P,kk,jj,_,row⟩ := root.image_l via []
+  haveₛ⟨A,Ap,Aj,only,selected⟩ := choose via []
+  haveₛ⟨β,T',Q',G',H',U,Y,a,W,g,k',hβ,out,lin,ss,ll,qr,gr,hr,qa,ga,AU,yt,tgt,cy,kg,grow,fix,read⟩ :=
     (fillₛ co_history_seed_successor_l via
       [row.kp, row.power_mem, row.limit, row.bounded, row.theory, row.uniform, row.power, row.ideal, row.normal])
-  obtain_dep ⟨b,bY⟩ := tgt.1.2.1
-  obtain_dep ⟨e,en,onto⟩ := co_stage_enum_l Z cy bY
-  obtain_dep ⟨E',ef',er⟩ := co_table_append_l Z (α := α) (U := e) ef
+  haveₛ⟨b,bY⟩ := tgt.1.2.1
+  haveₛ⟨e,en,onto⟩ := co_stage_enum_l Z cy bY
+  haveₛ⟨E',ef',er⟩ := co_table_append_l Z (α := α) (U := e) ef
   exact_pack ⟨β,T',Q',G',H',E',U,Y,a,W,g,k,k',J,p,e,A,hβ,out,lin,ss,ll,qr,gr,hr,ef',er,qa,ga,yt,tgt,cy,en,onto,
     zp,kk,jj,kg,grow,fix,selected,AU,fun B hB => (only B hB).symm ▸ AU,
     fun B y BX sub By => read B y ((row.power B).mpr ⟨BX,sub⟩) By⟩
@@ -108,20 +108,20 @@ theoremₛ co_scheduled_append_l {ω α β T T' Q Q' G G' z κ₀ J₀ H H' E E'
   intro i ξ iβ sk p a J c X R g zp ka jJ ξc src ig
   rcases ((hβ i).mp iβ).imp id (Z.1.eq_of_same_members i α) with iα | eq
   · have ξα := diag.order.ordinal.transitive i iα ξ sk.predecessor_mem
-    obtain_dep ⟨U,b,iU,ab,lt,fix,request,trace⟩ := old i ξ iα sk p a J c X R g
+    haveₛ⟨U,b,iU,ab,lt,fix,request,trace⟩ := old i ξ iα sk p a J c X R g
       ((arrows z ξ p ξα).mp zp) ka jJ ((modelRows ξ c ξα).mp ξc) src ((arrows ξ i g iα).mp ig)
     exact_pack ⟨U,b,filters i U iα iU,ab,lt,fix,
       fun A hA => request A ((co_seed_request_prefix_l Z diag ξα arrows enums).mp hA),trace⟩
   · subst i
-    obtain_dep ⟨q,b,K,d,Y,W,f,zq,kb,jK,ξd,dst,if',archive⟩ := tip ξ sk
+    haveₛ⟨q,b,K,d,Y,W,f,zq,kb,jK,ξd,dst,if',archive⟩ := tip ξ sk
     have ξα := sk.predecessor_mem
     have eq := diag.map_unique_l Z zq ((arrows z ξ p ξα).mp zp)
     subst q
     have id := out.model_function.2 ξ d c ((modelRows ξ d ξα).mpr ξd) ξc
     subst d
-    obtain_dep ⟨eY,eW⟩ := smdl_unique_l I dst.1 src.1
+    haveₛ⟨eY,eW⟩ := smdl_unique_l I dst.1 src.1
     subst Y W
-    obtain_dep ⟨c₀,X₀,R₀,zc,root⟩ := out.model_l Z (out.order.bound z ξ (out.map_bound_l Z zp)).1
+    haveₛ⟨c₀,X₀,R₀,zc,root⟩ := out.model_l Z (out.order.bound z ξ (out.map_bound_l Z zp)).1
     chaseₛ [out]
 
 /-- 将已兑现的这一任务写成新历史上的证书，允许用旧前缀查找其种子。 -/

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CaptureState
 import YesMetaZFC.SetTheory.Stationary.CaptureFairness
 import YesMetaZFC.SetTheory.Stationary.CaptureUnion
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CaptureSequence
 /-! # 捕获状态的内部依赖选择序列
@@ -55,18 +56,18 @@ include hω regular above hH in
 /-- 状态并非额外大类；每个四元组的真实集合码都属于同一个 Hχ。 -/
 theoremₛ cs_code_mem_l {v : Fin 4 → M.Domain} {r : M.Domain}
     (state : Cs_state_d 𝕀 ω V H F v) (tuple : Rt_tuple_d v r) : M.mem r H := by
-  obtain_dep ⟨elementary,count,hw,_,ha,_,table,_⟩ := state
+  haveₛ⟨elementary,count,hw,_,ha,_,table,_⟩ := state
   have sub := elementary.subset_l 𝕀
   have trans := ZF.h_transitive_l 𝕀 Z₀ hH
   haveₛ hX := ZFC.h_small_closed_l via []
   have hωH := sub ω hw
   have hd := trans ω hωH (v 0) table.1
-  obtain_dep ⟨P,product,fn⟩ := table.2
+  haveₛ⟨P,product,fn⟩ := table.2
   have hP := ZFC.h_product_l hZFC hω regular above hH hd hωH product
   have fnH : M.IsSetFunctionFromTo 𝕀 (v 3) P H :=
     ⟨fn.1,fn.2.1,fun p hp => (fn.2.2 p hp).imp fun y hy => ⟨sub y hy.1,hy.2⟩⟩
   haveₛ hJ := ZFC.h_function_l via []
-  obtain_dep ⟨q,pair₀,t,pair₁,u,pair₂,last⟩ := tuple
+  haveₛ⟨q,pair₀,t,pair₁,u,pair₂,last⟩ := tuple
   have hu : M.mem u H := last ▸ hJ
   exact ZFC.h_kpair_l hZFC hω regular above hH pair₀ hd
     (ZFC.h_kpair_l hZFC hω regular above hH pair₁ hX
@@ -93,17 +94,17 @@ theoremₛ cs_sequence_l
   let η : Env M 2 := ⟨fun i => [ω,V].get i,fun _ => ω⟩
   have edge r s : ψ.denote η r s ↔ ∃ v w : Fin 4 → M.Domain,
       Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Cs_link_d 𝕀 ω V v w := readₛ cs_edge_sat_l 𝕀 Z₀.1 ..
-  obtain_dep ⟨T,step,total⟩ := ZFC.uniformize_formula_l 𝕀 hZFC ψ η (X := Q) (Y := Q) (by
+  haveₛ⟨T,step,total⟩ := ZFC.uniformize_formula_l 𝕀 hZFC ψ η (X := Q) (Y := Q) (by
     intro r hr
-    obtain_dep ⟨v,tuple,state⟩ := (code r).mp hr
-    obtain_dep ⟨w,state',link⟩ := fillₛ cs_advance_l via [state]
-    obtain_dep ⟨s,tuple'⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) w
+    haveₛ⟨v,tuple,state⟩ := (code r).mp hr
+    haveₛ⟨w,state',link⟩ := cs_advance_l via [state]
+    haveₛ⟨s,tuple'⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) w
     balance via [])
   obtain ⟨r₀,tuple₀⟩ := rt_tuple_exists_l (ZF.modelsKP Z₀) v₀
-  obtain_dep ⟨g,graph,zero,next⟩ := ZFC.iterate_l 𝕀 Z₀ hω step ((code r₀).mpr ⟨v₀,tuple₀,initial⟩)
+  haveₛ⟨g,graph,zero,next⟩ := ZFC.iterate_l 𝕀 Z₀ hω step ((code r₀).mpr ⟨v₀,tuple₀,initial⟩)
   refine_pack ⟨Q,g,r₀,tuple₀,graph,zero,fun _ _ h => (code _).mp (graph.output_mem_of_pairMember h),?_⟩
   intro i j r s v w succ hr hs vr ws
-  obtain_dep ⟨v',w',vr',ws',link⟩ := (edge r s).mp (total r s (next i j r s succ hr hs))
+  haveₛ⟨v',w',vr',ws',link⟩ := (edge r s).mp (total r s (next i j r s succ hr hs))
   obtain rfl := rt_tuple_inj_l vr' vr
   obtain rfl := rt_tuple_inj_l ws' ws
   exact link
@@ -134,22 +135,22 @@ theoremₛ cs_union_l {ω V H F g Q} (hω : M.IsOmega ω)
       Bh_elem_d 𝕀 ω H Y ∧ M.CardinalLessOrEqual 𝕀 Y ω := by
   have state {i r} {v : Fin 4 → M.Domain} (hr : Rd_entry_d i r g) (tuple : Rt_tuple_d v r) :
       Cs_state_d 𝕀 ω V H F v := by
-    obtain_dep ⟨w,pack,data⟩ := run.state i r hr
+    haveₛ⟨w,pack,data⟩ := run.state i r hr
     exact rt_tuple_inj_l pack tuple ▸ data
   obtainₛ P, power := ⟪𝒫(H)⟫
-  obtain_dep ⟨E,fn₀,entry⟩ := rt_coordinate_l Z₀ (1 : Fin 4) (fn0_of_function_l (ZF.modelsKP Z₀) run.function)
+  haveₛ⟨E,fn₀,entry⟩ := rt_coordinate_l Z₀ (1 : Fin 4) (fn0_of_function_l (ZF.modelsKP Z₀) run.function)
     (fun i r hr => (run.state i r hr).imp fun v h => h.1)
     (fun i r v hr tuple => (power (v 1)).mpr ((state hr tuple).1.subset_l 𝕀))
   have decode {i X} (edge : Rd_entry_d i X E) : ∃ r, ∃ v : Fin 4 → M.Domain,
       Rd_entry_d i r g ∧ Rt_tuple_d v r ∧ v 1 = X := by
     balance via [entry]
-  obtain_dep ⟨A,Y,range,union,elem,count⟩ := bh_chain_union_l 𝕀 hZFC hω (fn0_function_l (ZF.modelsKP Z₀) fn₀) (by
+  haveₛ⟨A,Y,range,union,elem,count⟩ := bh_chain_union_l 𝕀 hZFC hω (fn0_function_l (ZF.modelsKP Z₀) fn₀) (by
     intro i X edge
-    obtain_dep ⟨r,v,hr,pack,rfl⟩ := decode edge
+    haveₛ⟨r,v,hr,pack,rfl⟩ := decode edge
     exact ⟨(state hr pack).1,(state hr pack).2.1⟩) (by
       intro i j X W ij hi hj
-      obtain_dep ⟨r,v,hr,vr,rfl⟩ := decode hi
-      obtain_dep ⟨s,w,hs,ws,rfl⟩ := decode hj
+      haveₛ⟨r,v,hr,vr,rfl⟩ := decode hi
+      haveₛ⟨s,w,hs,ws,rfl⟩ := decode hj
       exact (run.keep_l 𝕀 Z₀ hω ij hr hs vr ws).2.1)
   refine_pack ⟨A,Y,union,fun X => (range X).trans ?_,elem,count⟩
   constructor
@@ -169,9 +170,8 @@ theoremₛ cs_close_l {ω χ H δ V A B F X a}
     ∃ Y, Bh_elem_d 𝕀 ω H Y ∧ M.CardinalLessOrEqual 𝕀 Y ω ∧ M.MemberSubset X Y ∧
       (∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X)) ∧
       ∀ D, M.mem D Y → M.MemberSubset D V → Ct_predense_d 𝕀 ω V D → Ch_capture_d D Y := by
-  obtain_dep ⟨o,v,empty,depth,hX,ha',initial⟩ := fillₛ cs_start_l via [elementary, hF, haV]
-  obtain_dep ⟨Q,g,r₀,tuple₀,fn₀,zero,states,links⟩ :=
-    (fillₛ cs_sequence_l via [])
+  haveₛ⟨o,v,empty,depth,hX,ha',initial⟩ := cs_start_l via [elementary, hF, haV]
+  haveₛ⟨Q,g,r₀,tuple₀,fn₀,zero,states,links⟩ := cs_sequence_l via []
   have run : Cs_run_d 𝕀 ω V H F g Q := ⟨fn₀,states,links,by
     intro i r w hi hr pack
     have eq := Z₀.1.eq_of_same_members i o (fun x => ⟨fun h => (hi x h).elim,fun h => (empty x h).elim⟩)
@@ -179,15 +179,15 @@ theoremₛ cs_close_l {ω χ H δ V A B F X a}
     have eq := fn₀.1.2 o r r₀ hr (zero o empty)
     subst r
     exact rt_tuple_inj_l tuple₀ pack ▸ depth⟩
-  obtain_dep ⟨C,Y,union,read,elem,count⟩ := cs_union_l hZFC hω run
+  haveₛ⟨C,Y,union,read,elem,count⟩ := cs_union_l hZFC hω run
   have initialKeep := run.protect_l 𝕀 Z₀ hω union read (zero o empty) tuple₀
   refine_pack ⟨Y,elem,count,hX ▸ initialKeep.1,ha' ▸ hX ▸ initialKeep.2,?_⟩
   intro D hDY hDV dense
-  obtain_dep ⟨W,hW,hDW⟩ := (union D).mp hDY
-  obtain_dep ⟨i,r,v,hr,pack,rfl⟩ := (read W).mp hW
-  obtain_dep ⟨_,_,j,_,t,_,w,_,_,_,_,ht,_,tw,done⟩ := run.hit_l 𝕀 Z₀ hω hr pack hDW hDV dense
-  obtain_dep ⟨into,trace⟩ := fillₛ run.protect_l via [Z₀]
-  obtain_dep ⟨b,hbD,hbW,_,bound,s,hs,hit⟩ := done
+  haveₛ⟨W,hW,hDW⟩ := (union D).mp hDY
+  haveₛ⟨i,r,v,hr,pack,rfl⟩ := (read W).mp hW
+  haveₛ⟨_,_,j,_,t,_,w,_,_,_,_,ht,_,tw,done⟩ := run.hit_l 𝕀 Z₀ hω hr pack hDW hDV dense
+  haveₛ⟨into,trace⟩ := run.protect_l via [Z₀]
+  haveₛ⟨b,hbD,hbW,_,bound,s,hs,hit⟩ := done
   exact_pack ⟨b,hbD,into b hbW,s,hs,fun x hx => into x (hit.1 x hx),hit.2.1,
     fun z hz x hx hxY => hit.2.2 z hz x hx ((trace x (bound z hz x hx)).mp hxY)⟩
 

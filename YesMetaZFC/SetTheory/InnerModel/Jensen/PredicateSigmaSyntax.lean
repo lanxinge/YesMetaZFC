@@ -72,7 +72,7 @@ theoremₛ Spred_s0map_d.sigma1_forward_l {X Y c R d S j : M.Domain}
     balance [Iff.mp _ h, f.source]
   | existsE _ ih =>
     intro cp ρ η rep h
-    obtain_dep ⟨x, hx'⟩ := (Formula.satisfies_exists_iff ..).mp h
+    haveₛ⟨x, hx'⟩ := (Formula.satisfies_exists_iff ..).mp h
     chaseₛ [f.inject, x.property] at x.val as ⟨y, hy', xy⟩
     exact (Formula.satisfies_exists_iff ..).mpr
       ⟨⟨y, hy'⟩, ih cp (ρ.push x) (η.push ⟨y,hy'⟩) (Fin.cases xy rep) hx'⟩
@@ -89,7 +89,7 @@ structure Spred_s1sub_d {X R Y S c d : M.Domain} (sub : Ssub_d I c d X R Y S) : 
 
 theoremₛ spred_s1_of_emb_l (Z : M.Models ZF) {ω X A Y B j} (hw : M.IsOmega ω)
     (he : Spred_emb_d I ω X A Y B j) : Spred_s1_emb_d I X A Y B j := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := he
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := he
   exact ⟨c, R, d, S, hx, hy, hj.1, fun p hp _ ρ η same => smap_source_l I Z hw hx.1 hy.1 hj p hp ρ η same⟩
 
 theoremₛ spred_s1sub_of_selem_l (Z) {ω X R Y S c d} (hw)
@@ -125,10 +125,10 @@ theoremₛ spred_s1sub_collapse_l (Z) {ω c d U A R X S} (hw)
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let h := ZF.modelsKP Z
   let I := kp_pair_l h
-  obtain_dep ⟨B, F, hb, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l Z)
+  haveₛ⟨B, F, hb, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l Z)
     ((spred_s1sub_membership_l I h hm hs he).extensional_l Z.1 hu)
   obtain ⟨C, hc, cut⟩ := spred_sub_l I h hm hs
-  obtain_dep ⟨D, e, T, j, hd, hj, bij, inv, hD⟩ := mc_spred_inverse_l Z hw hc hf
+  haveₛ⟨D, e, T, j, hd, hj, bij, inv, hD⟩ := mc_spred_inverse_l Z hw hc hf
   have preserve : Spred_s1map_d I e T c R j hd.1 hm.1 := by
     refine ⟨⟨hj.1.1.mono_target_l I hs.subset, hj.1.2⟩, fun p hp qs ρ η same => ?_⟩
     have params i : M.mem (η.bound i).val X := hj.1.1.output_mem_of_pairMember (same i)

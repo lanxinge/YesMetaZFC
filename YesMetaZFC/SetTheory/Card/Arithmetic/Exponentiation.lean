@@ -33,7 +33,7 @@ private theoremₛ equinumerous_powerSet .. (hZF)
     (hp : ℳ.IsCardinalExponentiation 𝕀 p κb κe)
     (hps : ℳ.IsCardinalOf 𝕀 p ps) :
     ℳ.Equinumerous 𝕀 sp ps := by
-  obtain_dep ⟨b', e', sp', hb', he', hsp', hp'⟩ := hp
+  haveₛ⟨b', e', sp', hb', he', hsp', hp'⟩ := hp
   haveₛ h1 := ZF.equinumerous_functionSpace via [rep_equinumerous hZF 𝕀 he he', rep_equinumerous hZF 𝕀 hb hb']
   balance [h1.trans, rep_equinumerous]
 
@@ -64,8 +64,8 @@ theoremₛ eq .. (hZF)
       ℳ.IsCardinalExponentiation 𝕀 first base exponent) (hSecond :
       ℳ.IsCardinalExponentiation 𝕀 second base exponent) :
     first = second := by
-  obtain_dep ⟨b₁, e₁, s₁, hb₁, he₁, hs₁, h₁⟩ := hFirst
-  obtain_dep ⟨b₂, e₂, s₂, hb₂, he₂, hs₂, h₂⟩ := hSecond
+  haveₛ⟨b₁, e₁, s₁, hb₁, he₁, hs₁, h₁⟩ := hFirst
+  haveₛ⟨b₂, e₂, s₂, hb₂, he₂, hs₂, h₂⟩ := hSecond
   exact eq_of_space_equinumerous hZF 𝕀 h₁ h₂ <|
     (fillₛ ZF.equinumerous_functionSpace via [rep_equinumerous hZF 𝕀 he₁ he₂, rep_equinumerous hZF 𝕀 hb₁ hb₂])
 
@@ -84,9 +84,9 @@ theoremₛ multiplicative_base .. (hZF)
       ℳ.IsCardinalMultiplication 𝕀
         rightPower firstPower secondPower) :
     leftPower = rightPower := by
-  obtain_dep ⟨bs₁, bs₂, bpSet, hbs₁, hbs₂, hbpSet, hbp⟩ := hBaseProduct
-  obtain_dep ⟨lbSet, es, lSp, hlbSet, hes, hlSp, hlCard⟩ := hLeftPower
-  obtain_dep ⟨pSet₁, pSet₂, rProd, hpSet₁, hpSet₂, hrProd, hrCard⟩ := hRightPower
+  haveₛ⟨bs₁, bs₂, bpSet, hbs₁, hbs₂, hbpSet, hbp⟩ := hBaseProduct
+  haveₛ⟨lbSet, es, lSp, hlbSet, hes, hlSp, hlCard⟩ := hLeftPower
+  haveₛ⟨pSet₁, pSet₂, rProd, hpSet₁, hpSet₂, hrProd, hrCard⟩ := hRightPower
   letₛ normL := ⟪es ⟶ bpSet⟫ using 𝕀
   letₛ normR := ⟪(es ⟶ bs₁ as norm₁) × (es ⟶ bs₂ as norm₂)⟫ using 𝕀
   haveₛ hL := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hlbSet hbp]
@@ -110,9 +110,9 @@ theoremₛ additive_exponent .. (hZF)
       ℳ.IsCardinalExponentiation 𝕀
         secondPower base secondExponent) (hRightPower) :
     leftPower = rightPower := by
-  obtain_dep ⟨es₁, es₂, eUnion, hes₁, hes₂, hDisj, heUnion, heSum⟩ := hExponentSum
-  obtain_dep ⟨bSet, esSum, lSp, hbSet, hesSum, hlSp, hlCard⟩ := hLeftPower
-  obtain_dep ⟨pSet₁, pSet₂, rProd, hpSet₁, hpSet₂, hrProd, hrCard⟩ := hRightPower
+  haveₛ⟨es₁, es₂, eUnion, hes₁, hes₂, hDisj, heUnion, heSum⟩ := hExponentSum
+  haveₛ⟨bSet, esSum, lSp, hbSet, hesSum, hlSp, hlCard⟩ := hLeftPower
+  haveₛ⟨pSet₁, pSet₂, rProd, hpSet₁, hpSet₂, hrProd, hrCard⟩ := hRightPower
   letₛ normL := ⟪eUnion ⟶ bSet⟫ using 𝕀
   letₛ normR := ⟪(es₁ ⟶ bSet as norm₁) × (es₂ ⟶ bSet as norm₂)⟫ using 𝕀
   haveₛ hL := ZF.equinumerous_functionSpace via
@@ -137,10 +137,10 @@ theoremₛ iterated_exponent .. (hZF)
       ℳ.IsCardinalExponentiation 𝕀
         rightPower base exponentProduct) :
     leftPower = rightPower := by
-  obtain_dep ⟨bSet, es₁, inSp, hbSet, hes₁, hinSp, hinCard⟩ := hInnerPower
-  obtain_dep ⟨lbSet, es₂, lSp, hlbSet, hes₂, hlSp, hlCard⟩ := hLeftPower
-  obtain_dep ⟨es₁', es₂', epSet, hes₁', hes₂', hepSet, hepCard⟩ := hExponentProduct
-  obtain_dep ⟨rbSet, rExp, rSp, hrbSet, hrExp, hrSp, hrCard⟩ := hRightPower
+  haveₛ⟨bSet, es₁, inSp, hbSet, hes₁, hinSp, hinCard⟩ := hInnerPower
+  haveₛ⟨lbSet, es₂, lSp, hlbSet, hes₂, hlSp, hlCard⟩ := hLeftPower
+  haveₛ⟨es₁', es₂', epSet, hes₁', hes₂', hepSet, hepCard⟩ := hExponentProduct
+  haveₛ⟨rbSet, rExp, rSp, hrbSet, hrExp, hrSp, hrCard⟩ := hRightPower
   letₛ normL := ⟪es₂ ⟶ inSp⟫ using 𝕀
   letₛ normR := ⟪(es₁ × es₂ as normP) ⟶ bSet⟫ using 𝕀
   haveₛ hL := ZF.equinumerous_functionSpace via
@@ -164,17 +164,17 @@ theoremₛ monotone_base .. (hZF)
       ℳ.IsCardinalExponentiation 𝕀
         secondPower secondBase exponent) :
     ℳ.CardinalLessOrEqual 𝕀 firstPower secondPower := by
-  obtain_dep ⟨bs₁, es₁, sp₁, hbs₁, hes₁, hsp₁, hp₁⟩ := hFirst
-  obtain_dep ⟨bs₂, es₂, sp₂, hbs₂, hes₂, hsp₂, hp₂⟩ := hSecond
-  obtain_dep ⟨domMap, hDom⟩ := rep_equinumerous hZF 𝕀 hes₁ hes₂
+  haveₛ⟨bs₁, es₁, sp₁, hbs₁, hes₁, hsp₁, hp₁⟩ := hFirst
+  haveₛ⟨bs₂, es₂, sp₂, hbs₂, hes₂, hsp₂, hp₂⟩ := hSecond
+  haveₛ⟨domMap, hDom⟩ := rep_equinumerous hZF 𝕀 hes₁ hes₂
   obtainₛ f₁ from hbs₁.2.symm hZF 𝕀
   obtainₛ bi from hBase
   obtainₛ f₂ from hbs₂.2
   letₛ baseMap := ⟪f₂ ∘ bi ∘ f₁⟫ using 𝕀
   haveₛ hBaseInj := comp3_inj via [hf₁.1, hf₂.1]
-  obtain_dep ⟨spInj, hSpInj⟩ := fillₛ ZF.exists_functionSpaceTransportInjection via []
-  obtain_dep ⟨p₁, hpMap₁⟩ := hp₁.2
-  obtain_dep ⟨p₂, hpMap₂⟩ := hp₂.2.symm hZF 𝕀
+  haveₛ⟨spInj, hSpInj⟩ := ZF.exists_functionSpaceTransportInjection via []
+  haveₛ⟨p₁, hpMap₁⟩ := hp₁.2
+  haveₛ⟨p₂, hpMap₂⟩ := hp₂.2.symm hZF 𝕀
   letₛ toSecond := ⟪p₂ ∘ spInj ∘ p₁⟫ using 𝕀
   exact ⟨toSecond, (fillₛ comp3_inj via [hpMap₁.1, hpMap₂.1])⟩
 
@@ -189,15 +189,15 @@ theoremₛ monotone_exponent_of_nonempty .. (hZF)
       ℳ.IsCardinalExponentiation 𝕀
         secondPower base secondExponent) :
     ℳ.CardinalLessOrEqual 𝕀 firstPower secondPower := by
-  obtain_dep ⟨bs₁, es₁, sp₁, hbs₁, hes₁, hsp₁, hp₁⟩ := hFirst
-  obtain_dep ⟨bs₂, es₂, sp₂, hbs₂, hes₂, hsp₂, hp₂⟩ := hSecond
+  haveₛ⟨bs₁, es₁, sp₁, hbs₁, hes₁, hsp₁, hp₁⟩ := hFirst
+  haveₛ⟨bs₂, es₂, sp₂, hbs₂, hes₂, hsp₂, hp₂⟩ := hSecond
   have hes₁Nonempty := nonempty_of_equinumerous hes₁.2 hFirstExponentNonempty
   obtainₛ f₁ from hes₁.2.symm hZF 𝕀
   obtainₛ ei from hExponent
   obtainₛ f₂ from hes₂.2
   letₛ domMap := ⟪f₂ ∘ ei ∘ f₁⟫ using 𝕀
   haveₛ hDomInj := comp3_inj via [hf₁.1, hf₂.1]
-  obtain_dep ⟨baseMap, hBaseMap⟩ := rep_equinumerous hZF 𝕀 hbs₁ hbs₂
+  haveₛ⟨baseMap, hBaseMap⟩ := rep_equinumerous hZF 𝕀 hbs₁ hbs₂
   have hSpaceInjection : ∃ map, ℳ.IsSetInjectionFromTo 𝕀 map sp₁ sp₂ := by
     classical
     by_cases hNonempty : ∃ value, ℳ.mem value bs₂
@@ -210,9 +210,9 @@ theoremₛ monotone_exponent_of_nonempty .. (hZF)
       have hSub : ℳ.MemberSubset sp₁ sp₂ := fun f hf => (hEmpty f hf).elim
       letₛ map := ⟪sp₁ ↪ sp₂⟫ using 𝕀
       balance via []
-  obtain_dep ⟨spInj, hSpInj⟩ := hSpaceInjection
-  obtain_dep ⟨p₁, hpMap₁⟩ := hp₁.2
-  obtain_dep ⟨p₂, hpMap₂⟩ := hp₂.2.symm hZF 𝕀
+  haveₛ⟨spInj, hSpInj⟩ := hSpaceInjection
+  haveₛ⟨p₁, hpMap₁⟩ := hp₁.2
+  haveₛ⟨p₂, hpMap₂⟩ := hp₂.2.symm hZF 𝕀
   letₛ toSecond := ⟪p₂ ∘ spInj ∘ p₁⟫ using 𝕀
   exact ⟨toSecond, (fillₛ comp3_inj via [hpMap₁.1, hpMap₂.1])⟩
 
@@ -223,7 +223,7 @@ theoremₛ zero_exponent .. (hZF)
     (hOne : ℳ.IsCardinalOf 𝕀 one oneSet) (hOneSet : ℳ.IsSingletonOf oneSet oneValue) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power base zero) :
     power = one := by
-  obtain_dep ⟨_, es, sp, _, he, hsp, hRes⟩ := hPower
+  haveₛ⟨_, es, sp, _, he, hsp, hRes⟩ := hPower
   have hesEmpty : ∀ x, ¬ ℳ.mem x es := fun x hx =>
     let ⟨_, hy⟩ := nonempty_of_equinumerous (rep_equinumerous hZF 𝕀 he hZero) ⟨x, hx⟩
     hZeroSet _ hy
@@ -236,7 +236,7 @@ theoremₛ one_base .. (hZF)
     {power exponent one oneSet oneValue} (hOne hOneSet) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power one exponent) :
     power = one := by
-  obtain_dep ⟨bs, es, sp, hb, _, hsp, hRes⟩ := hPower
+  haveₛ⟨bs, es, sp, hb, _, hsp, hRes⟩ := hPower
   letₛ normSp := ⟪es ⟶ oneSet⟫ using 𝕀
   haveₛ h1 := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hb hOne]
   balance [eq_of_space_equinumerous, ZF.equinumerous_functionSpaceIntoSingleton, h1.trans]
@@ -247,7 +247,7 @@ theoremₛ zero_base_of_nonempty_exponent .. (hZF)
     {power exponent zero zeroSet} (hExponentNonempty : ∃ value, ℳ.mem value exponent) (hZero hZeroSet) (hPower :
       ℳ.IsCardinalExponentiation 𝕀 power zero exponent) :
     power = zero := by
-  obtain_dep ⟨bs, es, sp, hb, he, hsp, hRes⟩ := hPower
+  haveₛ⟨bs, es, sp, hb, he, hsp, hRes⟩ := hPower
   have hesNonempty := nonempty_of_equinumerous he.2 hExponentNonempty
   letₛ normSp := ⟪es ⟶ zeroSet⟫ using 𝕀
   haveₛ h1 := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hb hZero]

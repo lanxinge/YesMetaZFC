@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Truth.PredicateSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PredicateRead
 /-! # 从集合地面结构分离实际的力迫截面 -/
@@ -96,13 +97,13 @@ theoremₛ pf_eval_congr_l {P S} {a}
   refine ⟨⟨fun p q hp hq hS => (e q hq.1).mp (h.1.1 p q hp hq ((e p hp).mpr hS)),?_⟩,?_⟩
   · intro p hp nz d
     exact (e p hp).mp (h.1.2 p hp nz (fun q hq => by
-      obtain_dep ⟨r,hr,rs⟩ := d q hq
+      haveₛ⟨r,hr,rs⟩ := d q hq
       balance [hr.1]))
   · exact (exists_congr fun p => and_congr_right fun gp => (e p (g.proper p gp).1).symm).trans h.2
 
 theoremₛ pf_defined_guard_l (Z : M.Models ZF) .. (h : Defined_d M P)
     (e) : Defined_d M (fun p => M.mem p Q ∧ S p) := by
-  obtain_dep ⟨D,ds⟩ := defined_set_l M Z h Q
+  haveₛ⟨D,ds⟩ := defined_set_l M Z h Q
   refine ⟨1, { code := closedₛ (.mem (.bound 0) (.bound 1)) }, ⟨fun _ => D, fun _ => D⟩, fun p => ?_⟩
   exact Iff.trans (readₛ (Formula.satisfies_mem_iff _ (.bound 0) (.bound 1)))
     ((ds p).trans (and_congr_right (e p)))
@@ -122,13 +123,13 @@ theoremₛ pf_eval_all_l (O : Cond_order_d M Q T z) (Z g)
     · intro a
       apply Classical.byContradiction
       intro no
-      obtain_dep ⟨p,gp,hn⟩ := (generic_decide_l O Z g defAll).elim
+      haveₛ⟨p,gp,hn⟩ := (generic_decide_l O Z g defAll).elim
         (fun ⟨p,gp,hp⟩ => False.elim (no ⟨p,gp,hp.2⟩)) id
-      obtain_dep ⟨q,gq,_,x,counter⟩ := generic_pick_l Z g defCounter gp fun q hq =>
+      haveₛ⟨q,gq,_,x,counter⟩ := generic_pick_l Z g defCounter gp fun q hq =>
         Classical.byContradiction fun nd => hn q hq ⟨hq.1, fun x => (h x).1.2 q hq.1 hq.2.1 fun r hr =>
           Classical.byContradiction fun nx => nd ⟨r,hr,hr.1,x,fun s hs ps => nx ⟨s,hs,ps⟩⟩⟩
-      obtain_dep ⟨r,gr,px⟩ := (h x).2.mpr (a x)
-      obtain_dep ⟨s,gs,sq,sr⟩ := g.directed q r gq gr
+      haveₛ⟨r,gr,px⟩ := (h x).2.mpr (a x)
+      haveₛ⟨s,gs,sq,sr⟩ := g.directed q r gq gr
       have hs := g.proper s gs
       exact counter s ⟨hs.1,hs.2,sq⟩ ((h x).1.1 r s (g.proper r gr).1 ⟨hs.1,hs.2,sr⟩ px)
 
@@ -191,7 +192,7 @@ private theoremₛ pf_publish_l {P} {P'} {a}
     let p' := native p hp
     refine (same p' hp).mp (val.1.2 p' hp (fun e => nz (congrArg Subtype.val e)) ?_)
     intro q hq
-    obtain_dep ⟨r,hr,hP⟩ := dense q.val ((read p' q).mp hq)
+    haveₛ⟨r,hr,hP⟩ := dense q.val ((read p' q).mp hq)
     let r' := native r hr.1
     exact ⟨r',(read q r').mpr hr,(same r' hr.1).mpr hP⟩
   · exact ⟨fun ⟨p,hp,h⟩ => val.2.mp ⟨native p (g.proper p hp).1,hp,
@@ -259,7 +260,7 @@ private theoremₛ pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.Free
   have defAll := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_all_closed_l _ fc) ρ) spec
   have defCounter := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_some_closed_l _ (pf_neg_closed_l _ fc)) ρ) counter
   have e (t : K) : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ (ρ.push t.val)) (∀ x, Qval_d N Q T z (G ∘ Subtype.val) t.val x → a x) := by
-    obtain_dep ⟨x,tx⟩ := @name_value_l N Q T z (G ∘ Subtype.val) t.val t.property
+    haveₛ⟨x,tx⟩ := @name_value_l N Q T z (G ∘ Subtype.val) t.val t.property
     exact eval_congr_l (h t.val x tx) ⟨fun hx y ty => qval_unique_l tx ty ▸ hx,fun h => h x tx⟩
   have vals := pf_eval_congr_l g (fun p hp => (spec p hp).symm) (fillₛ pf_eval_all_l via [e])
   exact eval_congr_l vals ⟨fun h x => (value_name_l x).elim fun t ht => h ⟨t,ht.1⟩ x ht.2,fun h _ x _ => h x⟩

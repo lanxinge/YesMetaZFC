@@ -173,12 +173,12 @@ theoremₛ predicate_full_iff (H : SecondOrder.Henkin.Structure.{u, v, w, x, z} 
         ∃ r, ∀ a, H.relInterp ss r a ↔ p a := by
   constructor
   · intro h ss p
-    obtain_dep ⟨r, hr⟩ := h (fun ρ => p (valuesOfAssignment ρ.freeVal))
+    haveₛ⟨r, hr⟩ := h (fun ρ => p (valuesOfAssignment ρ.freeVal))
     refine ⟨r, fun a => ?_⟩
     have k := congrArg (fun q => q (templateEnv a)) hr
     simpa only [predicate_domain, templateEnv, values_assignment] using Iff.of_eq k
   · intro h ss p
-    obtain_dep ⟨r, hr⟩ := h ss (fun a => p (templateEnv a))
+    haveₛ⟨r, hr⟩ := h ss (fun a => p (templateEnv a))
     refine ⟨r, ?_⟩
     funext ρ
     apply propext

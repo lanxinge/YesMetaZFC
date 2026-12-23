@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.StageRowSyntax
 import YesMetaZFC.SetTheory.Pmax.Closure.StageRun
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同时前段的完整内部检验及可解读的阶段证书表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -73,10 +74,10 @@ theoremₛ Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E}
   let ρ : Env M 6 := ⟨fun i => [ω,z,E,Qs,H,As].get i,fun _ => z⟩
   have sat t r : φ.denote ρ t r ↔ Cl_stage_package_entry_d K₀ ω z E Qs H As t r :=
     readₛ cl_stage_package_entry_sat_l K₀ ..
-  obtain_dep ⟨_,S,fn,read⟩ := ZFC.collect_choice_l I₀ CM φ ρ α (fun t ht => by
-    obtain_dep ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
+  haveₛ⟨_,S,fn,read⟩ := ZFC.collect_choice_l I₀ CM φ ρ α (fun t ht => by
+    haveₛ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
     let v : Fin 6 → M.Domain := fun i => [δ,a,F,N,J,X].get i
-    obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K₀ v
+    haveₛ⟨r,tag⟩ := rt_tuple_exists_l K₀ v
     exact ⟨r,(sat t r).mpr ⟨v,tag,tk,ta,by balance [Iff.mpr, cl_countable_rows_iff_l] ,charts⟩⟩)
   exact ⟨S,fn.1,fn.2.1,fun t r tr => (sat t r).mp (read t r tr)⟩
 
@@ -85,18 +86,18 @@ theoremₛ cl_stage_run_native_read_l {ω Ω z E α T Qs Gs H As L S}
     (wf hw roots)
     (native : Cl_stage_run_native_d K₀ ω Ω z E α T Qs Gs H As L S) :
     Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E := by
-  obtain_dep ⟨qf,qd,gf,gd,af,ad,diag,⟨_,sd,packages⟩,common,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := native
+  haveₛ⟨qf,qd,gf,gd,af,ad,diag,⟨_,sd,packages⟩,common,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := native
   refine_pack ⟨⟨⟨qf,qd⟩,⟨gf,gd⟩,⟨af,ad⟩,diag,?_,common,carrier,move,fix,param⟩,lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩
   intro t ht
-  obtain_dep ⟨r,tr⟩ := (sd t).mp ht
-  obtain_dep ⟨v,_,tk,ta,table,charts⟩ := packages t r tr
+  haveₛ⟨r,tr⟩ := (sd t).mp ht
+  haveₛ⟨v,_,tk,ta,table,charts⟩ := packages t r tr
   exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,by balance [Iff.mp, cl_countable_rows_iff_l] ,tk,ta,charts⟩
 
 theoremₛ Cl_stage_run_d.native_l {ω Ω z E α T Qs Gs H As L}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)
     (wf hw roots) :
     ∃ S, Cl_stage_run_native_d K₀ ω Ω z E α T Qs Gs H As L S := by
-  obtain_dep ⟨S,cert⟩ := h.toCl_stage_columns_d.packages_l CM wf hw roots
+  haveₛ⟨S,cert⟩ := h.toCl_stage_columns_d.packages_l CM wf hw roots
   exact_pack ⟨S,h.models.1,h.models.2,h.arrows.1,h.arrows.2,h.parameters.1,h.parameters.2,h.diagram,cert,h.common,h.carrier,
     h.move,h.fix,h.parameter,h.linear,h.heights.1,h.heights.2,h.common_keys.1,h.common_keys.2,h.diagonal,h.small,h.strict⟩
 
@@ -107,7 +108,7 @@ theoremₛ Cl_stage_run_d.package_l {ω Ω z E α T Qs Gs H As L t δ a F N J X}
     (roots)
     (tk : Rd_entry_d t δ H) (ta : Rd_entry_d t a As) (p : Cl_limit_row_table_d CM ω Ω z δ a E F N J X) :
     Cl_stage_package_d K₀ ω z E Qs H As t (fun j : Fin 6 => [δ,a,F,N,J,X].get j) := by
-  obtain_dep ⟨k,b,F',N',J',X',old,hk,hb,chart⟩ := h.stage t ((h.heights.2 t).mpr ⟨δ,tk⟩)
+  haveₛ⟨k,b,F',N',J',X',old,hk,hb,chart⟩ := h.stage t ((h.heights.2 t).mpr ⟨δ,tk⟩)
   have eq := h.heights.1.2 t k δ hk tk
   have eq' := h.parameters.1.2 t b a hb ta
   subst k b

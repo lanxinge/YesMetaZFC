@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedFiberTable
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasurePush
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际逐坐标配对及有限标签图 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -23,15 +24,15 @@ theoremₛ td_zip_of_recode_l {n X Y P f g t a b}
   intro i p
   constructor
   · intro ip
-    obtain_dep ⟨x,_,y,_,pxy⟩ := (pair p).mp (by chaseₛ)
-    obtain_dep ⟨px,py⟩ := read p x y (by chaseₛ) pxy
+    haveₛ⟨x,_,y,_,pxy⟩ := (pair p).mp (by chaseₛ)
+    haveₛ⟨px,py⟩ := read p x y (by chaseₛ) pxy
     exact ⟨x,y,(bt.2 i x).mpr ⟨p,ip,px⟩,(ba.2 i y).mpr ⟨p,ip,py⟩,pxy⟩
   · rintro ⟨x,y,ix,iy,pair₀⟩
-    obtain_dep ⟨q,iq,qx⟩ := (bt.2 i x).mp ix
-    obtain_dep ⟨s,is,sy⟩ := (ba.2 i y).mp iy
+    haveₛ⟨q,iq,qx⟩ := (bt.2 i x).mp ix
+    haveₛ⟨s,is,sy⟩ := (ba.2 i y).mp iy
     have eq := fb.1.2 i s q is iq
-    obtain_dep ⟨u,_,v,_,pair₁⟩ := (pair q).mp (by chaseₛ)
-    obtain_dep ⟨qu,qv⟩ := read q u v (by chaseₛ) pair₁
+    haveₛ⟨u,_,v,_,pair₁⟩ := (pair q).mp (by chaseₛ)
+    haveₛ⟨qu,qv⟩ := read q u v (by chaseₛ) pair₁
     have xu := ff.1.2 q u x qu qx
     have vy := fg.1.2 q v y qv (eq ▸ sy)
     exact kpair_unique_l M Z.1 (vy ▸ xu ▸ pair₁) pair₀ ▸ iq
@@ -40,8 +41,8 @@ theoremₛ td_zip_of_recode_l {n X Y P f g t a b}
 theoremₛ td_zip_exists_l {n X Y P t a}
     (pair) (ft : Fn0_d n X t) (fa : Fn0_d n Y a) :
     ∃ b, Fn0_d n P b ∧ Td_zip_d t a b := by
-  obtain_dep ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z pair
-  obtain_dep ⟨b,fb,bt,ba⟩ := fillₛ cl_pair_word_l via []
+  haveₛ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z pair
+  haveₛ⟨b,fb,bt,ba⟩ := cl_pair_word_l via []
   exact ⟨b,by balance [fn0_of_function_l] ,by balance [td_zip_of_recode_l]⟩
 
 theoremₛ Td_zip_d.restrict_l {k t a b t' a' b'}
@@ -51,11 +52,11 @@ theoremₛ Td_zip_d.restrict_l {k t a b t' a' b'}
   intro i w
   constructor
   · intro iw
-    obtain_dep ⟨ik,iw⟩ := (b₀.2 i w).mp iw
-    obtain_dep ⟨x,y,ix,iy,xy⟩ := (p i w).mp iw
+    haveₛ⟨ik,iw⟩ := (b₀.2 i w).mp iw
+    haveₛ⟨x,y,ix,iy,xy⟩ := (p i w).mp iw
     balance [t₀.2, a₀.2]
   · rintro ⟨x,y,ix,iy,xy⟩
-    obtain_dep ⟨ik,ix⟩ := (t₀.2 i x).mp ix
+    haveₛ⟨ik,ix⟩ := (t₀.2 i x).mp ix
     exact (b₀.2 i w).mpr ⟨ik,(p i w).mpr ⟨x,y,ix,((a₀.2 i y).mp iy).2,xy⟩⟩
 
 include Z in
@@ -71,27 +72,27 @@ theoremₛ Td_zip_d.subset_l {n X Y P t a b s u v}
   · intro bv
     constructor
     · intro w hw
-      obtain_dep ⟨i,hi,x,hx,iw⟩ := ft.1 w hw
+      haveₛ⟨i,hi,x,hx,iw⟩ := ft.1 w hw
       chaseₛ [fa] at i as ⟨y,_,iy⟩
-      obtain_dep ⟨z,pxy⟩ := (I).total x y
+      haveₛ⟨z,pxy⟩ := (I).total x y
       have zv := push bv ((p i z).mpr ⟨x,y,⟨w,iw,hw⟩,iy,pxy⟩)
-      obtain_dep ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
+      haveₛ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
       obtain rfl := (kpair_injective_l M pxy p').1
-      obtain_dep ⟨w',pw',ww'⟩ := ix'
+      haveₛ⟨w',pw',ww'⟩ := ix'
       exact kpair_unique_l M Z.1 pw' iw ▸ ww'
     · intro w hw
-      obtain_dep ⟨i,hi,y,hy,iw⟩ := fa.1 w hw
+      haveₛ⟨i,hi,y,hy,iw⟩ := fa.1 w hw
       chaseₛ [ft] at i as ⟨x,_,ix⟩
-      obtain_dep ⟨z,pxy⟩ := (I).total x y
+      haveₛ⟨z,pxy⟩ := (I).total x y
       have zv := push bv ((p i z).mpr ⟨x,y,ix,⟨w,iw,hw⟩,pxy⟩)
-      obtain_dep ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
+      haveₛ⟨x',y',ix',iy',p'⟩ := (q i z).mp zv
       obtain rfl := (kpair_injective_l M pxy p').2
-      obtain_dep ⟨w',pw',ww'⟩ := iy'
+      haveₛ⟨w',pw',ww'⟩ := iy'
       exact kpair_unique_l M Z.1 pw' iw ▸ ww'
   · rintro ⟨ts,au⟩ r hr
-    obtain_dep ⟨i,_,z,_,pr⟩ := fb.1 r hr
-    obtain_dep ⟨x,y,ix,iy,pxy⟩ := (p i z).mp ⟨r,pr,hr⟩
-    obtain_dep ⟨r',pr',hr'⟩ := (q i z).mpr ⟨x,y,push ts ix,push au iy,pxy⟩
+    haveₛ⟨i,_,z,_,pr⟩ := fb.1 r hr
+    haveₛ⟨x,y,ix,iy,pxy⟩ := (p i z).mp ⟨r,pr,hr⟩
+    haveₛ⟨r',pr',hr'⟩ := (q i z).mpr ⟨x,y,push ts ix,push au iy,pxy⟩
     exact kpair_unique_l M Z.1 pr' pr ▸ hr'
 
 set_predicate Td_tag_map_d / td_tag_map_m (t n P X Y f) in M :=
@@ -107,8 +108,8 @@ theoremₛ td_tag_map_l {n A B P X Y t}
     ⟪a ∈ X ↦ b ∈ Y | Fn0_d(n, P, b) ∧ Td_zip_d(t, a, b)⟫ using I
   case unique =>
     intro a ha b c hb hc
-    obtain_dep ⟨fb,ab⟩ := hb
-    obtain_dep ⟨fc,ac⟩ := hc
+    haveₛ⟨fb,ab⟩ := hb
+    haveₛ⟨fc,ac⟩ := hc
     exact (fn0_function_l kp fb).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fc).1.1
       (fun i x => (ab i x).trans (ac i x).symm)
   exact ⟨f,read,fn0_of_function_l kp ff⟩
@@ -129,8 +130,8 @@ theoremₛ Td_tag_map_d.project_l
       (M.mem D V ↔ M.mem E V') := by
   let kp := ZF.modelsKP Z
   intro D dY
-  obtain_dep ⟨C,pull⟩ := ed_pull_l Z X f D
-  obtain_dep ⟨B₀,law,forward⟩ := project C (fun x hx => ((pull x).mp hx).1)
+  haveₛ⟨C,pull⟩ := ed_pull_l Z X f D
+  haveₛ⟨B₀,law,forward⟩ := project C (fun x hx => ((pull x).mp hx).1)
   obtainₛ E, read := ⟪y ∈ Y' | ∃ r ∈ D, r ⊆ y⟫
   have nm : M.MemberSubset n m := fun i hi => by
     chaseₛ [ft] at i as ⟨x,_,ix⟩
@@ -144,18 +145,18 @@ theoremₛ Td_tag_map_d.project_l
     constructor
     · rintro ⟨r,hr,rx⟩
       chaseₛ [b.2] at x as ⟨u,_,ru⟩
-      obtain_dep ⟨y,dy,ry⟩ := (pull r).mp hr |>.2
+      haveₛ⟨y,dy,ry⟩ := (pull r).mp hr |>.2
       have fy := (words r).mp ((pull r).mp hr).1
       have uy := ((Td_zip_d.subset_l Z ft (fn0_of_function_l kp fy)
         ((a.1 r y).mp ry).2.1 ((a.1 r y).mp ry).2.2 ((b.1 x u).mp ru).2.2).mpr ⟨ts,rx⟩)
       exact ⟨u,(read u).mpr ⟨(tagged' u).mpr (fn0_function_l kp ((b.1 x u).mp ru).2.1),y,dy,uy⟩,ru⟩
     · rintro ⟨u,ue,xu⟩
-      obtain_dep ⟨_,y,yD,yu⟩ := (read u).mp ue
+      haveₛ⟨_,y,yD,yu⟩ := (read u).mp ue
       obtainₛ r, rx := ⟪x ↾ n⟫ using I
       have fr := rx.isSetFunctionFromTo fx nm
       have rX := (words r).mpr fr
       chaseₛ [a.2] at r as ⟨v,_,rv⟩
-      obtain_dep ⟨_,fv,zv⟩ := (a.1 r v).mp rv
+      haveₛ⟨_,fv,zv⟩ := (a.1 r v).mp rv
       have vz := (Td_zip_d.subset_l Z ft (fn0_of_function_l kp fr) fv zv ((b.1 x u).mp xu).2.2).mpr
         ⟨ts,(ds_restrict_iff_l I fr fx.1).mp rx⟩
       have fy := (tagged y).mp (dY y yD)

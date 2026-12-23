@@ -45,9 +45,9 @@ theoremₛ cl_chain_condition_roots_l {ω Ω z E}
       ∃ (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q), Co_pmax_lt_d Z P Q) :
     ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
   intro i p ip
-  obtain_dep ⟨j,s,jw⟩ := hw.1.2 i ((dom i).mpr ⟨p,ip⟩)
-  obtain_dep ⟨q,jq⟩ := (dom j).mp jw
-  obtain_dep ⟨P,_,_⟩ := step s ip jq
+  haveₛ⟨j,s,jw⟩ := hw.1.2 i ((dom i).mpr ⟨p,ip⟩)
+  haveₛ⟨q,jq⟩ := (dom j).mp jw
+  haveₛ⟨P,_,_⟩ := step s ip jq
   exact ⟨P⟩
 
 theoremₛ Cl_row_core_d.native_table_l {ω Ω z δ a E F N J X}
@@ -55,12 +55,12 @@ theoremₛ Cl_row_core_d.native_table_l {ω Ω z δ a E F N J X}
   refine_pack ⟨h.archives.1,h.archives.2,h.models.1,h.models.2,h.ideals.1,h.ideals.2,?_,?_,h.union⟩
   · intro i r ir
     have iw := (h.archives.2 i).mpr ⟨r,ir⟩
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-    obtain_dep ⟨p,_,s,v,ip,is,tag,check,hy,hl⟩ := h.row i Y L iy il
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iw
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iw
+    haveₛ⟨p,_,s,v,ip,is,tag,check,hy,hl⟩ := h.row i Y L iy il
     exact_pack ⟨p,v,ip,h.archives.1.2 i s r is ir ▸ tag,check,hy.symm ▸ iy,hl.symm ▸ il⟩
   · intro i j Y W L U ij iy il jw ju
-    obtain_dep ⟨yW,trace,⟨f,fW,inj⟩,p,r,v,ip,⟨T,tW,g,gW,c⟩,rW,tag,check,vy,vL⟩ := h.link ij iy il jw ju
+    haveₛ⟨yW,trace,⟨f,fW,inj⟩,p,r,v,ip,⟨T,tW,g,gW,c⟩,rW,tag,check,vy,vL⟩ := h.link ij iy il jw ju
     exact_pack ⟨yW,trace,⟨f,fW,(co_inj0_iff_l K).mpr inj⟩,p,r,rW,T,tW,g,gW,v,ip,c,tag,check,vy,vL⟩
 
 theoremₛ Cl_limit_row_table_d.native_table_l {ω Ω z δ a E F N J X}
@@ -79,23 +79,23 @@ theoremₛ cl_stage_rows_iff_l {ω Ω z δ a E F N J X}
         ∃ p, ∃ _ : Co_pmax_condition_d Z ω Ω z p, ∃ r, ∃ v : Fin 19 → M.Domain,
           Rd_entry_d i p E ∧ Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧
             v 12 = Y ∧ v 15 = L := by
-      obtain_dep ⟨r,ir⟩ := (fd i).mp ((nd i).mpr ⟨Y,iy⟩)
-      obtain_dep ⟨p,v,ip,tag,check,iv,il₀⟩ := valid i r ir
+      haveₛ⟨r,ir⟩ := (fd i).mp ((nd i).mpr ⟨Y,iy⟩)
+      haveₛ⟨p,v,ip,tag,check,iv,il₀⟩ := valid i r ir
       obtain ⟨P⟩ := roots i p ip
       exact_pack ⟨p,P,r,v,ip,ir,tag,check,nf.2 i _ _ iv iy,jf.2 i _ _ il₀ il⟩
     refine_pack ⟨⟨ff,fd⟩,⟨nf,nd⟩,⟨jf,jd⟩,?_,row,?_,?_,union,?_⟩
     · balance via [valid]
     · intro i Y L iy il
-      obtain_dep ⟨p,P,_,v,_,_,_,check,hy,hl⟩ := row i Y L iy il
+      haveₛ⟨p,P,_,v,_,_,_,check,hy,hl⟩ := row i Y L iy il
       exact hy ▸ hl ▸ cl_limit_record_theory_l Z wf hw P check
     · intro i j Y W L U ij iy il jw ju
-      obtain_dep ⟨yW,trace,⟨f,fW,inj⟩,p,r,rW,T,tW,g,gW,v,ip,c,tag,record,vy,vL⟩ := fillₛ links via []
+      haveₛ⟨yW,trace,⟨f,fW,inj⟩,p,r,rW,T,tW,g,gW,v,ip,c,tag,record,vy,vL⟩ := links via []
       exact_pack ⟨yW,trace,⟨f,fW,(co_inj0_iff_l K).mp inj⟩,p,r,v,ip,⟨T,tW,g,gW,c⟩,rW,tag,record,vy,vL⟩
     · intro x hx y yx
-      obtain_dep ⟨i,iw,Y,iy,xY⟩ := (union x).mp hx
-      obtain_dep ⟨L,iL⟩ := (jd i).mp iw
-      obtain_dep ⟨p,P,_,v,_,_,_,check,hy,hL⟩ := row i Y L iy iL
-      obtain_dep ⟨_,_,_,src,_⟩ := cl_limit_record_theory_l Z wf hw P check
+      haveₛ⟨i,iw,Y,iy,xY⟩ := (union x).mp hx
+      haveₛ⟨L,iL⟩ := (jd i).mp iw
+      haveₛ⟨p,P,_,v,_,_,_,check,hy,hL⟩ := row i Y L iy iL
+      haveₛ⟨_,_,_,src,_⟩ := cl_limit_record_theory_l Z wf hw P check
       have tr : M.TransitiveSet Y := hy ▸ src.transitive
       exact (union y).mpr ⟨i,iw,Y,iy,tr x xY y yx⟩
   · exact fun h => h.native_table_l CM
@@ -113,12 +113,12 @@ theoremₛ Cl_row_core_d.columns_unique_l {ω Ω z δ a E F N J X F' N' J' X'}
     N = N' ∧ J = J' ∧ X = X' := by
   have match_at {i Y V L U : M.Domain} (iy : Rd_entry_d i Y N) (iv : Rd_entry_d i V N')
       (il : Rd_entry_d i L J) (iu : Rd_entry_d i U J') : Y = V ∧ L = U := by
-    obtain_dep ⟨p,P,_,v,ip,_,_,cv,vy,vl⟩ := h.row i Y L iy il
-    obtain_dep ⟨q,_,_,w,iq,_,_,cw,wv,wu⟩ := k.row i V U iv iu
+    haveₛ⟨p,P,_,v,ip,_,_,cv,vy,vl⟩ := h.row i Y L iy il
+    haveₛ⟨q,_,_,w,iq,_,_,cw,wv,wu⟩ := k.row i V U iv iu
     have eq := ef.2 i q p iq ip
     subst q
-    obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-    obtain_dep ⟨_,_,_,_,_,_,ey,_,_,el⟩ := cl_limit_record_eq_l Z wf hw zero P root cv cw
+    haveₛ⟨_,root⟩ := P.row_l Z wf hw
+    haveₛ⟨_,_,_,_,_,_,ey,_,_,el⟩ := cl_limit_record_eq_l Z wf hw zero P root cv cw
     exact ⟨vy.symm.trans (ey.trans wv),vl.symm.trans (el.trans wu)⟩
   have carrier i Y : Rd_entry_d i Y N ↔ Rd_entry_d i Y N' := by
     constructor

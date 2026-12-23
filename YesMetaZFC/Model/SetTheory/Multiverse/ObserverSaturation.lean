@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Multiverse.Observation
 import YesMetaZFC.Model.SetTheory.Nonstandard.Arithmetic.ProgramGraph
 import YesMetaZFC.Model.SetTheory.Multiverse.TruthCorrect
 import YesMetaZFC.Model.SetTheory.Multiverse.Saturation
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_ObserverNumbers
 /-! # 原始递归图在任意 ZFC 观察者中的标准读法 -/
@@ -30,7 +31,7 @@ theoremₛ primitive_graph_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   have eq : w = B.omega := B.zf.1.eq_of_same_members w B.omega fun x =>
     ⟨hw.2 B.omega B.natural.1 x, B.natural.2 w hw.1 x⟩
   obtain ⟨c, rfl⟩ := Logic.Arithmetic.PrimitiveRecursive.complete_m pf
-  obtain_dep ⟨G, g, hG⟩ := program_graph_m h c
+  haveₛ⟨G, g, hG⟩ := program_graph_m h c
   have kg : B.model.IsSetFunctionFromTo B.pair_l G w w := g
   refine ⟨G, eq ▸ kg, fun i x y nx ny => ?_⟩
   have ex := (PureStandardCut.std_num_iff_m h i).mp nx
@@ -89,7 +90,7 @@ private theoremₛ prefix_overflow_l (Z : H.Models ZF) {g : Fin 4 → H.Domain} 
     apply prefix_m_freeClosed
     all_goals first | rfl | intro j; rfl
   obtainₛ K, sep := ⟪x ∈ ω | Prefix_d(g, X, R, E, z, a, b, G, x)⟫ using I
-  obtain_dep ⟨d, hd, nd⟩ := std_overspill_l Z.1 hw hn (fun d h => (sep d).mpr
+  haveₛ⟨d, hd, nd⟩ := std_overspill_l Z.1 hw hn (fun d h => (sep d).mpr
     ⟨h.elim fun i ni => num_mem_l Z.1 hw ni, (std d h)⟩)
   exact ⟨d, ((sep d).mp hd).1, nd, ((sep d).mp hd).2⟩
 
@@ -103,36 +104,36 @@ theoremₛ observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   let K := ZF.modelsKP zp
   let enc {Γ Δ : SortContext ℒ} := @formula_encode ℒ pure_symbols_l Γ Δ
   intro Δ η p recursive finite
-  obtain_dep ⟨v, num⟩ := Classical.axiomOfChoice (num_exists_l K)
-  obtain_dep ⟨g, decoder⟩ := decode_exists_l B Z num
-  obtain_dep ⟨E, space, _⟩ := senv_space_l I zp B.omega M.spec.2.1
-  obtain_dep ⟨a, ha, freed⟩ := assign_exists_l zp B.natural num space η.freeVal
-  obtain_dep ⟨b, hb, bound⟩ := assign_exists_l zp B.natural num space η.boundVal
+  haveₛ⟨v, num⟩ := Classical.axiomOfChoice (num_exists_l K)
+  haveₛ⟨g, decoder⟩ := decode_exists_l B Z num
+  haveₛ⟨E, space, _⟩ := senv_space_l I zp B.omega M.spec.2.1
+  haveₛ⟨a, ha, freed⟩ := assign_exists_l zp B.natural num space η.freeVal
+  haveₛ⟨b, hb, bound⟩ := assign_exists_l zp B.natural num space η.boundVal
   have fa := (space a).mp ha
-  obtain_dep ⟨check, pc, accept⟩ := recursive.1
+  haveₛ⟨check, pc, accept⟩ := recursive.1
   let pick (n : Nat) := if check n = 1 then fst_l n else enc (.truth : OpenFormula ℒ (.set :: Δ))
   have pr : primitive_l pick := GhSyntax.pr_if_l pc (.const_m 1) .left (.const_m _)
-  obtain_dep ⟨G, fg, edge⟩ := primitive_graph_l B Z pr
+  haveₛ⟨G, fg, edge⟩ := primitive_graph_l B Z pr
   have select (j : Nat) : ∃ φ : OpenFormula ℒ (.set :: Δ), (p φ ∨ φ = .truth) ∧ pick j = enc φ := by
     by_cases h : check j = 1
-    · obtain_dep ⟨φ, hp, eq⟩ := (accept (fst_l j)).mpr ⟨snd_l j,
+    · haveₛ⟨φ, hp, eq⟩ := (accept (fst_l j)).mpr ⟨snd_l j,
         (Arithmetic.NatPairing.pair_unpair_l j).symm ▸ h⟩
       exact ⟨φ, .inl hp, by simpa only [pick, h, ite_true] using eq.symm⟩
     · exact ⟨.truth, .inr rfl, by simp [pick, h]⟩
-  obtain_dep ⟨s, read⟩ := Classical.axiomOfChoice select
+  haveₛ⟨s, read⟩ := Classical.axiomOfChoice select
   have standard d (std : Std_d d) : Prefix_d I g M.carrier M.rel E (v 0) a b G d := by
-    obtain_dep ⟨n, dn⟩ := std
+    haveₛ⟨n, dn⟩ := std
     have eq := num_unique_l zp.1 dn (num n)
     subst d
     let l := ((List.range n).map s).filter (fun φ => decide (p φ))
     have good : ∀ φ ∈ l, p φ := fun φ h => of_decide_eq_true (List.mem_filter.mp h).2
-    obtain_dep ⟨x, all⟩ := finite l good
-    obtain_dep ⟨f, hf, cons⟩ := cons_omega_l I zp B.natural (num 0) x.property fa
+    haveₛ⟨x, all⟩ := finite l good
+    haveₛ⟨f, hf, cons⟩ := cons_omega_l I zp B.natural (num 0) x.property fa
     have em := (space f).mpr hf
     have fr : Assigned_d M v (η.pushFree x).freeVal f := by balance [assign_push_l, B.natural]
     refine_pack ⟨x.val, x.property, f, em, cons, ?_⟩
     intro i hi j ij
-    obtain_dep ⟨k, ki⟩ := (num_members_l zp.1 (num n)).mp hi
+    haveₛ⟨k, ki⟩ := (num_members_l zp.1 (num n)).mp hi
     have iv := num_unique_l zp.1 ki (num k.val)
     subst i
     have jv := fg.1.2 _ _ _ ij (edge k.val _ _ (num _) (num _))
@@ -142,7 +143,7 @@ theoremₛ observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     · exact all _ (List.mem_filter.mpr ⟨List.mem_map_of_mem (List.mem_range.mpr k.isLt), decide_eq_true h⟩)
     · rw [eq]
       trivial
-  obtain_dep ⟨d, hd, nd, x, hx, f, hf, cons, all⟩ := prefix_overflow_l I zp B.natural hn standard
+  haveₛ⟨d, hd, nd, x, hx, f, hf, cons, all⟩ := prefix_overflow_l I zp B.natural hn standard
   let y : (native_l M).Carrier .set := ⟨x, hx⟩
   have fr : Assigned_d M v (η.pushFree y).freeVal f := by balance [assign_push_l, B.natural]
   refine ⟨y, fun φ hφ => ?_⟩

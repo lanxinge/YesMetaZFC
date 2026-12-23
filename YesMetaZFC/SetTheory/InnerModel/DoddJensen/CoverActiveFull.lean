@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverActiveOmission
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全长生成壳坍塌到原层
 
@@ -30,12 +31,12 @@ theoremₛ full_l : r.R = W := by
       ((ra_cut_iff_l.mp cut x).trans (and_iff_right (wt x xw)))
   rcases KP.ordinal_trichotomy_l k r.index h.t.old with eq | lt | gt
   · exact ja_value_unique_l K (eq ▸ lr) lw
-  · obtain_dep ⟨D,step⟩ := ja_step_exists_l K L r.R
+  · haveₛ⟨D,step⟩ := ja_step_exists_l K L r.R
     have meet A B (al : M.mem A L) (bl : M.mem B L) : ∃ i, M.mem i A ∧ M.mem i B := by
-      obtain_dep ⟨_,E,ce,ea⟩ := (filter A).mp al
-      obtain_dep ⟨_,H,ch,hb⟩ := (filter B).mp bl
-      obtain_dep ⟨J,cj,both⟩ := oc_inter_club_l I Z h.t.omega (r.omega_l Z) reg ce ch
-      obtain_dep ⟨i,ij,_⟩ := cj.2 ω (r.omega_l Z)
+      haveₛ⟨_,E,ce,ea⟩ := (filter A).mp al
+      haveₛ⟨_,H,ch,hb⟩ := (filter B).mp bl
+      haveₛ⟨J,cj,both⟩ := oc_inter_club_l I Z h.t.omega (r.omega_l Z) reg ce ch
+      haveₛ⟨i,ij,_⟩ := cj.2 ω (r.omega_l Z)
       obtain ⟨ie,ih⟩ := (both i).mp ij
       exact ⟨i,ea _ ie,hb _ ih⟩
     haveₛ xd := r.successor_l via [r.club_read_l Z reg filter D]
@@ -71,21 +72,21 @@ theoremₛ image_l (cl : Ra_mclosed_d W P n C)
   have take x (xc : M.mem x C) := map.inject.1.2.2 x (sub x xc)
   refine ⟨?_,?_,?_⟩
   · intro y ya
-    obtain_dep ⟨_,_,xy⟩ := (im _).mp ya
+    haveₛ⟨_,_,xy⟩ := (im _).mp ya
     chaseₛ [map.inject]
   · intro o a b c aa ba ca y val
-    obtain_dep ⟨s,sc,sa⟩ := (im a).mp aa
-    obtain_dep ⟨t,tc,tb⟩ := (im b).mp ba
-    obtain_dep ⟨p,pc,pc'⟩ := (im c).mp ca
-    obtain_dep ⟨x,xc,v⟩ := cl.2.1.exists_l k o sc tc pc
-    obtain_dep ⟨z,_,xz⟩ := take x xc
-    obtain_dep ⟨_,_,_,_,src,dst,f⟩ := r.embedding
+    haveₛ⟨s,sc,sa⟩ := (im a).mp aa
+    haveₛ⟨t,tc,tb⟩ := (im b).mp ba
+    haveₛ⟨p,pc,pc'⟩ := (im c).mp ca
+    haveₛ⟨x,xc,v⟩ := cl.2.1.exists_l k o sc tc pc
+    haveₛ⟨z,_,xz⟩ := take x xc
+    haveₛ⟨_,_,_,_,src,dst,f⟩ := r.embedding
     have vz := ((f.s0_l I).rud_l I k src dst (r.trans_l Z) (h.t.base_l Z).trans o sa tb pc' xz).mp v
     exact (im y).mpr ⟨x,xc,rd_fun_unique_l Z.1 vz val ▸ xz⟩
   · intro F nf a aa y ay
-    obtain_dep ⟨x,xc,xa⟩ := (im a).mp aa
-    obtain_dep ⟨G,ng,comm⟩ := r.self_l Z club cut nf (.inr rfl)
-    obtain_dep ⟨z,_,xz⟩ := (h.t.bound_l Z ng).2.1 x (cl.1 _ xc)
+    haveₛ⟨x,xc,xa⟩ := (im a).mp aa
+    haveₛ⟨G,ng,comm⟩ := r.self_l Z club cut nf (.inr rfl)
+    haveₛ⟨z,_,xz⟩ := (h.t.bound_l Z ng).2.1 x (cl.1 _ xc)
     exact (im y).mpr ⟨z,cl.2.2 _ ng x xc _ xz,comm x a z y xa xz ay⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Dj_reduced_m

@@ -35,34 +35,34 @@ theoremₛ ew_assignment_l (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A)
     ∃ e, Fn0_d ζ d e ∧ ∀ i a E n t, Rd_entry_d i a A → Rd_entry_d i E B →
       Cp0_d n ζ d a e t → Fn0_d n ζ a → M.mem t E := by
   have map := emb.bounded_l k tn tw
-  obtain_dep ⟨x,xd⟩ := ne
-  obtain_dep ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ (map.inject.1.input_mem_of_pairMember dz) x xd)
+  haveₛ⟨x,xd⟩ := ne
+  haveₛ⟨y,_,xy⟩ := map.inject.1.2.2 x (tn _ (map.inject.1.input_mem_of_pairMember dz) x xd)
   have yz : M.mem y ζ := by
     transferₛ from xd via map.delta using [xy,dz] reading Formula.satisfies_mem_iff
-  obtain_dep ⟨C,sub,size,cover⟩ := ew_used_l Z hw seq fa
-  obtain_dep ⟨h,f,fh,ff,back⟩ := ew_number_l Z hw ⟨y,yz⟩ sub size
-  obtain_dep ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw ω
-  obtain_dep ⟨Q,fq,read⟩ := fillₛ ew_positions_l via []
+  haveₛ⟨C,sub,size,cover⟩ := ew_used_l Z hw seq fa
+  haveₛ⟨h,f,fh,ff,back⟩ := ew_number_l Z hw ⟨y,yz⟩ sub size
+  haveₛ⟨T,space⟩ := ZF.fseq_space_exists_l I Z hw ω
+  haveₛ⟨Q,fq,read⟩ := ew_positions_l via []
   have bn := closed B (fb.retarget_l (by
     intro i E ie
-    obtain_dep ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
-    obtain_dep ⟨_,eu,_⟩ := hit i a E ia ie
+    haveₛ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
+    haveₛ⟨_,eu,_⟩ := hit i a E ia ie
     chaseₛ [map.inject]))
   have qn := closed Q (fq.retarget_l (by
     intro i q iq
-    obtain_dep ⟨n,nw,fn⟩ := (space q).mp (fq.bound_l iq).2
+    haveₛ⟨n,nw,fn⟩ := (space q).mp (fq.bound_l iq).2
     exact rd_finite_seq_mem_l Z hw cl wn nw (fn.mono_target_l I (tn _ wn))))
-  obtain_dep ⟨g,_,fg,found⟩ := ew_reflect_l Z hw tn tw cl wn emb dz bn qn fb fq (lines f ff) ff (by
+  haveₛ⟨g,_,fg,found⟩ := ew_reflect_l Z hw tn tw cl wn emb dz bn qn fb fq (lines f ff) ff (by
     intro i E q ie iq
-    obtain_dep ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
-    obtain_dep ⟨E',ee,ae⟩ := hit i a E ia ie
-    obtain_dep ⟨n,nw,aq,qa⟩ := read i a q ia iq
+    haveₛ⟨a,_,ia⟩ := fa.2.1 i (fb.bound_l ie).1
+    haveₛ⟨E',ee,ae⟩ := hit i a E ia ie
+    haveₛ⟨n,nw,aq,qa⟩ := read i a q ia iq
     balance [aq.1])
   obtainₛ e from cp0_exists_l k fh fg
   refine ⟨e,he.1,?_⟩
   intro i a E n t ia ie at' an
-  obtain_dep ⟨q,_,iq⟩ := fq.2.1 i (fa.bound_l ia).1
-  obtain_dep ⟨l,ql,u,ue,qu⟩ := found i E q ie iq
+  haveₛ⟨q,_,iq⟩ := fq.2.1 i (fa.bound_l ia).1
+  haveₛ⟨l,ql,u,ue,qu⟩ := found i E q ie iq
   exact cp0_unique_l Z.1 an he.1 (fillₛ read.evaluate_l via []) at' ▸ ue
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryElementarity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度迭代的临界点
 
@@ -21,10 +22,10 @@ theoremₛ Dj_history_d.mem_iff_l {k} {D X U α L Q G K V i j f x y u v}
     (xu : Rd_entry_d x u f) (yv : Rd_entry_d y v f) : M.mem x y ↔ M.mem u v := by
   let I := kp_pair_l k
   have ⟨hi, hj⟩ := h.diagram.order.bound i j (h.diagram.map_bound_l ij)
-  obtain_dep ⟨c, X, R, ic, sx⟩ := h.diagram.model_l hi
-  obtain_dep ⟨d, Y, S, jd, sy⟩ := h.diagram.model_l hj
-  obtain_dep ⟨_, _, _, _, _, src⟩ := h.measured_l ic sx
-  obtain_dep ⟨_, _, _, _, _, dst⟩ := h.measured_l jd sy
+  haveₛ⟨c, X, R, ic, sx⟩ := h.diagram.model_l hi
+  haveₛ⟨d, Y, S, jd, sy⟩ := h.diagram.model_l hj
+  haveₛ⟨_, _, _, _, _, src⟩ := h.measured_l ic sx
+  haveₛ⟨_, _, _, _, _, dst⟩ := h.measured_l jd sy
   haveₛ rel := h.diagram.relation via []
   have eq : x = y ↔ u = v := by balance via []
   have source := (spred_read_l I k src.2 x y).2.trans
@@ -54,11 +55,11 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
   intro x ih
   apply (read x).mpr
   intro i a f ia fi hx
-  obtain_dep ⟨c, T, R, ic, sm⟩ := h.diagram.model_l ((h.index_domain i).mpr ⟨a, ia⟩)
-  obtain_dep ⟨a', N, A, si, st, src⟩ := h.measured_l ic sm
+  haveₛ⟨c, T, R, ic, sm⟩ := h.diagram.model_l ((h.index_domain i).mpr ⟨a, ia⟩)
+  haveₛ⟨a', N, A, si, st, src⟩ := h.measured_l ic sm
   have ea := h.index_function.2 i a' a si.1 ia
   subst a'
-  obtain_dep ⟨_, _, ht⟩ := st.level
+  haveₛ⟨_, _, ht⟩ := st.level
   have tt := ja_value_trans_l (ZF.models_kpi_l Z) ht
   let s : Dj_lim_node_m I Q P := ⟨i, c, T, A, R, f, ic, fi, src.2⟩
   have fn := (access.inject s).1
@@ -68,7 +69,7 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
   intro y
   constructor
   · intro hy
-    obtain_dep ⟨t, g, z, ig, inj, comp, zy⟩ := access.lift s y (tr w hw y hy)
+    haveₛ⟨t, g, z, ig, inj, comp, zy⟩ := access.lift s y (tr w hw y hy)
     have htg := (h.diagram.order.bound i t.index (h.diagram.map_bound_l ig)).2
     have xx := fixed t.index htg i a g ia ig x hx
     have fn' := (access.inject t).1
@@ -76,7 +77,7 @@ private theoremₛ dj_lim_fixed_l (Z : M.Models ZF) {D X U α L Q G K V Y W P}
     have ev := fn.1.2 x v w (comp x x v xx xv) xw
     have xw' : Rd_entry_d x w t.map := ev ▸ xv
     have zx := ((access.atoms t z x y w zy xw').1).mpr hy
-    obtain_dep ⟨b, _, _, sj, st', _⟩ := h.measured_l t.code_in t.stage.1
+    haveₛ⟨b, _, _, sj, st', _⟩ := h.measured_l t.code_in t.stage.1
     have ab := h.critical i t.index g a b ig ia sj.1
     have xb := (h.mem_iff_l ig xx ab).mp hx
     have zz := (read z).mp (ih z zx) t.index b t.map sj.1 t.map_in (st'.ordinal.transitive x xb z zx)
@@ -99,31 +100,31 @@ theoremₛ Dj_history_d.fixed_l (Z) {D X U α L Q G K V i j a f x}
     apply (read j).mpr
     intro hj i a f ia ij x hx
     rcases h.diagram.order.forward i j (h.diagram.map_bound_l ij) with rfl | lt
-    · obtain_dep ⟨Y, W, c, R, s⟩ := h.at_index_l ia
+    · haveₛ⟨Y, W, c, R, s⟩ := h.at_index_l ia
       have sm := (smdl0_iff_l k).mp s.2.2.2
-      obtain_dep ⟨st, _, _⟩ := h.stages i a Y W c R s
-      obtain_dep ⟨_, _, ht⟩ := st.level
+      haveₛ⟨st, _, _⟩ := h.stages i a Y W c R s
+      haveₛ⟨_, _, ht⟩ := st.level
       have tr := ja_value_trans_l (ZF.models_kpi_l Z) ht
       have fn := (fillₛ h.diagram.relation via [s.2.2.1, s.2.2.1]).1.1
       chaseₛ [fn, (tr a st.index x hx)] at x as ⟨y, _, xy⟩
       balance [h.diagram.identity]
-    · obtain_dep ⟨b, Y, W, d, S, sj⟩ := h.at_l hj
+    · haveₛ⟨b, Y, W, d, S, sj⟩ := h.at_l hj
       rcases (oα.mem hj).classify Z.1 with zero | ⟨l, _, jl⟩ | lim
       · exact (zero i lt).elim
       · have hl := oα.transitive j hj l jl.predecessor_mem
-        obtain_dep ⟨g, ig⟩ := h.map_l (oα.transitive j hj i lt) hl
+        haveₛ⟨g, ig⟩ := h.map_l (oα.transitive j hj i lt) hl
           (((jl i).mp lt).elim Or.inr (fun eq => .inl (Z.1.eq_of_same_members i l eq)))
-        obtain_dep ⟨a', T, N, c, R, sl⟩ := h.at_l hl
-        obtain_dep ⟨e, ej, next⟩ := fillₛ h.successor via []
+        haveₛ⟨a', T, N, c, R, sl⟩ := h.at_l hl
+        haveₛ⟨e, ej, next⟩ := h.successor via []
         have xx := (read l).mp (ih l jl.predecessor_mem) hl i a g ia ig x hx
         haveₛ ab := h.critical via [sl.1]
         have hx' := (h.mem_iff_l ig xx ab).mp hx
         have last := (dj_succ_stage_l Z (h.stages l a' T N c R sl).1 next).2.2.1 x hx'
         balance [h.diagram.comp]
-      · obtain_dep ⟨l, q, g, a', u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
+      · haveₛ⟨l, q, g, a', u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
         have old := h.prefix_l lim.1 (oα.transitive j hj) pref
-        obtain_dep ⟨st, _, _⟩ := h.stages j b Y W d S sj
-        obtain_dep ⟨_, _, ht⟩ := st.level
+        haveₛ⟨st, _, _⟩ := h.stages j b Y W d S sj
+        haveₛ⟨_, _, ht⟩ := st.level
         have tt := ja_value_trans_l (ZF.models_kpi_l Z) ht
         have earlier t (ht : M.mem t j) : Dj_row_fixed_d g a' t := by
           intro i b f ib fi x hx
@@ -152,14 +153,14 @@ theoremₛ Dj_history_d.index_lt_l (Z) {D X U α L Q G K V i j a b}
   have hj := (h.index_domain j).mpr ⟨b, jb⟩
   have oα := h.diagram.order.ordinal
   have oi := oα.mem hi
-  obtain_dep ⟨l, _, sl⟩ := KP.ordinal_successor_l k oi
+  haveₛ⟨l, _, sl⟩ := KP.ordinal_successor_l k oi
   have lj := dj_successor_le_l k oi (oα.mem hj) sl ij
   have hl := lj.elim (fun e => e.symm ▸ hj) (oα.transitive j hj l)
-  obtain_dep ⟨T, N, c, R, si⟩ := h.at_index_l ia
-  obtain_dep ⟨a', Y, W, d, S, sk⟩ := h.at_l hl
-  obtain_dep ⟨f, _, next⟩ := h.successor i l a T N c R a' Y W d S sl si sk
+  haveₛ⟨T, N, c, R, si⟩ := h.at_index_l ia
+  haveₛ⟨a', Y, W, d, S, sk⟩ := h.at_l hl
+  haveₛ⟨f, _, next⟩ := h.successor i l a T N c R a' Y W d S sl si sk
   have ha := (dj_succ_stage_l Z (h.stages i a T N c R si).1 next).2.1
-  obtain_dep ⟨g, gj⟩ := h.map_l hl hj lj
+  haveₛ⟨g, gj⟩ := h.map_l hl hj lj
   balance [Iff.mp _ ha, h.mem_iff_l, h.fixed_l, sk.1, h.critical]
 
 /-- 极限临界点是此前所有临界点的并。 -/
@@ -171,23 +172,23 @@ theoremₛ Dj_history_d.index_limit_l (Z) ..
   let I := kp_pair_l k
   have hj := (h.index_domain j).mpr ⟨b, jb⟩
   have sub := h.diagram.order.ordinal.transitive j hj
-  obtain_dep ⟨Y, W, d, S, sj⟩ := h.at_index_l jb
-  obtain_dep ⟨st, _, _⟩ := h.stages j b Y W d S sj
-  obtain_dep ⟨_, _, ht⟩ := st.level
+  haveₛ⟨Y, W, d, S, sj⟩ := h.at_index_l jb
+  haveₛ⟨st, _, _⟩ := h.stages j b Y W d S sj
+  haveₛ⟨_, _, ht⟩ := st.level
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) ht
-  obtain_dep ⟨l, q, g, a, u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
+  haveₛ⟨l, q, g, a, u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
   have old := h.prefix_l lim.1 sub pref
   obtainₛ i from lim.2.1
-  obtain_dep ⟨f, ij⟩ := h.map_l (sub i hi) hj (.inr hi)
-  obtain_dep ⟨c, T, R, ic, sm⟩ := old.diagram.model_l hi
-  obtain_dep ⟨_, _, A, _, _, src⟩ := old.measured_l ic sm
+  haveₛ⟨f, ij⟩ := h.map_l (sub i hi) hj (.inr hi)
+  haveₛ⟨c, T, R, ic, sm⟩ := old.diagram.model_l hi
+  haveₛ⟨_, _, A, _, _, src⟩ := old.measured_l ic sm
   let s : Dj_lim_node_m I q P := ⟨i, c, T, A, R, f, ic, (legs i f).mpr ⟨hi, ij⟩, src.2⟩
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨t, _, y, _, _, _, yx⟩ := access.lift s x (tr b st.index x hx)
+    haveₛ⟨t, _, y, _, _, _, yx⟩ := access.lift s x (tr b st.index x hx)
     have ⟨ht, tj⟩ := (legs t.index t.map).mp t.map_in
-    obtain_dep ⟨b', _, _, ti, _, _⟩ := old.measured_l t.code_in t.stage.1
+    haveₛ⟨b', _, _, ti, _, _⟩ := old.measured_l t.code_in t.stage.1
     have tb := ((pref.2.2.2.2.1.2 t.index b').mp ti.1).2
     haveₛ ab := h.critical via []
     have ya := ((access.atoms t y b' x b yx ab).1).mpr hx

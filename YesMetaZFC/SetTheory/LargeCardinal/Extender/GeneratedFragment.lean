@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.GeneratedMeasure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 导出扩张子的有界片段
 
@@ -50,10 +51,10 @@ private theoremₛ eg_lookup_l (fn : Fn0_d d U h) (onto : ∀ x, M.mem x U → �
     transferₛ from tx via emb.delta using [crit.fixed t td,xy,hg,rd_entry0_delta_l] reading rd_entry0_sat_l
   constructor
   · rintro ⟨t,td,y,_,tx,ty,ay⟩
-    obtain_dep ⟨z,_,xz⟩ := emb.inject.1.2.2 x xx
+    haveₛ⟨z,_,xz⟩ := emb.inject.1.2.2 x xx
     exact ⟨z,xz,(fn0_function_l k lift).1.2 t y z ty (read td tx xz) ▸ ay⟩
   · rintro ⟨y,xy,ay⟩
-    obtain_dep ⟨t,tx⟩ := onto x xu
+    haveₛ⟨t,tx⟩ := onto x xu
     have td := (fn.bound_l tx).1
     have ty := read td tx xy
     exact ⟨t,td,y,(lift.bound_l ty).2,tx,ty,ay⟩
@@ -77,34 +78,34 @@ theoremₛ Eg_trace_d.piece_l (vx : M.MemberSubset V X) (small : Ra_enumerable_d
     (KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
       (hw.subset_limitOrdinal k (crit.limit_l Z emb)) crit.ordinal_image.transitive (crit.moves_l Z emb))
   -- 所有有限支撑同属一个更早的 rud 闭层 H。
-  obtain_dep ⟨r,rb,H,lh,ch⟩ := (ja_limit_l K lim lx z).mp zx
+  haveₛ⟨r,rb,H,lh,ch⟩ := (ja_limit_l K lim lx z).mp zx
   have hx := ja_value_mem_l K rb lh lx
   have ha {n a} (nw : M.mem n ω) (inj : Co_inj0_d n z a) : M.mem a H :=
     rd_finite_seq_mem_l Z hw (ja_value_closed_l K (lim.1.mem rb) lh).1 ch nw
       (fn0_function_l k (inj.1.mono_target_l (ja_value_trans_l K lh _ ch)))
   have wide {n a} (inj : Co_inj0_d n z a) : Co_inj0_d n L a := (co_inj0_iff_l k).mpr
     ⟨fn0_function_l k (inj.1.mono_target_l cl),((co_inj0_iff_l k).mp inj).2⟩
-  obtain_dep ⟨U,h,uv,tr,tu,hv,fn,onto⟩ := small T tv
-  obtain_dep ⟨g,gy,hg⟩ := emb.inject.1.2.2 h (vx h hv)
-  obtain_dep ⟨E,ey,ue⟩ := emb.inject.1.2.2 U (vx U uv)
+  haveₛ⟨U,h,uv,tr,tu,hv,fn,onto⟩ := small T tv
+  haveₛ⟨g,gy,hg⟩ := emb.inject.1.2.2 h (vx h hv)
+  haveₛ⟨E,ey,ue⟩ := emb.inject.1.2.2 U (vx U uv)
   have read {n a x} (nw : M.mem n ω) (inj : Co_inj0_d n z a) (xt : M.mem x T) :
       Eg_hit_d F a x ↔ Eg_arity_d d n x ∧ Eg_lookup_d d h g E a x := by
     have xx := tx _ (vx T tv) _ xt
     exact (trace n nw a (wide inj) x xx).trans
       (and_congr_right fun _ => (eg_lookup_l Z emb crit fn onto hg ue xx (tr T tu x xt)).symm)
-  obtain_dep ⟨Q,qx,prod⟩ := ja_prod_l k cx hx (vx _ tv)
+  haveₛ⟨Q,qx,prod⟩ := ja_prod_l k cx hx (vx _ tv)
   let φ : Delta0UnarySchema 8 := {
     code := closedₛ set! (p ω d χ H T h g E) ⟪⌜eg_section_m⌝ₚ(ω, d, χ, H, T, h, g, E, p)⟫
     delta0 := deltaₛ eg_section_delta_l .. }
   let ρ : Env M 8 := ⟨fun i => [ω,d,z,H,T,h,g,E].get i,fun _ => X⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Eg_section_d ω d z H T h g E p :=
     readₛ eg_section_sat_l Z.1 ..
-  obtain_dep ⟨P,py,sep⟩ := ja_separation_l Z oy ly (xy _ qx) φ ρ (by rowₛ)
+  haveₛ⟨P,py,sep⟩ := ja_separation_l Z oy ly (xy _ qx) φ ρ (by rowₛ)
   refine ⟨P,same.subset_l k cx cy qx py (fun p h => ((sep p).mp h).1),fun p => ?_⟩
   apply (sep p).trans
   constructor
   · rintro ⟨_,hp⟩
-    obtain_dep ⟨a,_,x,xt,tag,n,nw,inj,hit⟩ := (sat p).mp hp
+    haveₛ⟨a,_,x,xt,tag,n,nw,inj,hit⟩ := (sat p).mp hp
     balance via []
   · rintro ⟨n,nw,a,inj,x,xt,tag,hit⟩
     have ah := ha nw inj

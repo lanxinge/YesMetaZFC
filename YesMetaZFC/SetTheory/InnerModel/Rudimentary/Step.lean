@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Jensen 有限基的一步集合扩张 -/
 
@@ -67,12 +68,12 @@ theoremₛ rd_image_exists_l (hKP k U) :
     rfl
   obtainₛ V from KP.d0_image_l hKP φ ρ P (by
     intro p hp
-    obtain_dep ⟨a, ha, b, hb, c, hc, hp⟩ := (hP p).mp hp
+    haveₛ⟨a, ha, b, hb, c, hc, hp⟩ := (hP p).mp hp
     obtainₛ t from rd_fun_exists_l hKP k a b c
     balance via []) (by
     intro p _ s t hs ht
-    obtain_dep ⟨a, _, b, _, c, _, ⟨q, hq, hp⟩, hs⟩ := (hφ p s).mp hs
-    obtain_dep ⟨d, _, e, _, f, _, ⟨r, hr, hp'⟩, ht⟩ := (hφ p t).mp ht
+    haveₛ⟨a, _, b, _, c, _, ⟨q, hq, hp⟩, hs⟩ := (hφ p s).mp hs
+    haveₛ⟨d, _, e, _, f, _, ⟨r, hr, hp'⟩, ht⟩ := (hφ p t).mp ht
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hr
     balance [rd_fun_unique_l hKP.1])
@@ -151,7 +152,7 @@ theoremₛ rd_step_sat_l (hKP) {n} (ρ U V) :
   · rintro ⟨h, g, f⟩ t
     refine ⟨g t, fun ht => ht.elim (h t) ?_⟩
     rintro ⟨k, a, b, c, ha, hb, hc, ht⟩
-    obtain_dep ⟨w, hw, hf⟩ := f k a ha b hb c hc
+    haveₛ⟨w, hw, hf⟩ := f k a ha b hb c hc
     exact (rd_fun_unique_l hKP.1 hf ht) ▸ hw
   · intro h
     refine ⟨fun t ht => (h t).mpr (Or.inl ht), fun t => (h t).mp, fun k a ha b hb c hc => ?_⟩
@@ -165,7 +166,7 @@ theoremₛ rd_step_transitive_l (hE) ..
       (hw : Rd_fun_d k a b c w) := (h w).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, hw⟩)
   have coords {p a b : M.Domain} (hp : M.mem p U) (h : KPair_d M p a b) : M.mem a U ∧ M.mem b U := by
     have lift t (ht : t = a ∨ t = b) : M.mem t U := by
-      obtain_dep ⟨s, hs, ht⟩ := (kpair_union_l M h t).mpr ht
+      haveₛ⟨s, hs, ht⟩ := (kpair_union_l M h t).mpr ht
       balance [hU s, hU]
     exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
   have entry {R a b : M.Domain} (hR : M.mem R U) (h : Rd_entry_d a b R) : M.mem a U ∧ M.mem b U := by
@@ -181,17 +182,17 @@ theoremₛ rd_step_transitive_l (hE) ..
   cases k with
   | pair => exact hw.elim (fun h => h.symm ▸ old ha) (fun h => h.symm ▸ old hb)
   | diff => balance [old, hU, hw.1]
-  | prod => obtain_dep ⟨x, y, hx, hy, hp⟩ := hw; exact pair (hU a ha x hx) (hU b hb y hy) hp
+  | prod => haveₛ⟨x, y, hx, hy, hp⟩ := hw; exact pair (hU a ha x hx) (hU b hb y hy) hp
   | mid =>
-    obtain_dep ⟨x, y, z, hy, hp, ht⟩ := hw
+    haveₛ⟨x, y, z, hy, hp, ht⟩ := hw
     balance [triple, (entry hb hp).1, hU, (entry hb hp).2]
   | last =>
-    obtain_dep ⟨x, y, z, hz, hp, ht⟩ := hw
+    haveₛ⟨x, y, z, hz, hp, ht⟩ := hw
     balance [triple, (entry hb hp).1, (entry hb hp).2, hU]
-  | union => obtain_dep ⟨x, hx, hw⟩ := hw; exact old (hU x (hU a ha x hx) w hw)
-  | range => obtain_dep ⟨x, hp⟩ := hw; exact old (entry ha hp).2
-  | mem => obtain_dep ⟨x, y, hx, hy, _, hp⟩ := hw; exact pair (hU a ha x hx) (hU a ha y hy) hp
-  | fibers => obtain_dep ⟨y, hy, hw⟩ := hw; exact gen .fiber a y a w ha (hU b hb y hy) ha hw
+  | union => haveₛ⟨x, hx, hw⟩ := hw; exact old (hU x (hU a ha x hx) w hw)
+  | range => haveₛ⟨x, hp⟩ := hw; exact old (entry ha hp).2
+  | mem => haveₛ⟨x, y, hx, hy, _, hp⟩ := hw; exact pair (hU a ha x hx) (hU a ha y hy) hp
+  | fibers => haveₛ⟨y, hy, hw⟩ := hw; exact gen .fiber a y a w ha (hU b hb y hy) ha hw
   | opair =>
     rcases hw with hw | hw
     · exact gen .pair a a a w ha ha ha (fun t => (hw t).trans ⟨Or.inl, fun h => h.elim id id⟩)

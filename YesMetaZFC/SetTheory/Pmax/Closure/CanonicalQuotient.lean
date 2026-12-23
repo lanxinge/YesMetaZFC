@@ -26,11 +26,11 @@ theoremₛ cl_chain_finite_row_l (K₀ : M.Models KP) {α T X} (oa : M.IsOrdinal
   induction v with
   | nil =>
     obtainₛ i from ne
-    obtain_dep ⟨D,id⟩ := (dom i).mp hi
+    haveₛ⟨D,id⟩ := (dom i).mp hi
     exact ⟨i,D,hi,id,fun a no => (List.not_mem_nil no).elim⟩
   | cons x xs ih =>
-    obtain_dep ⟨i,D,hi,id,read⟩ := ih (fun a h₀ => h a (List.mem_cons.mpr (.inr h₀)))
-    obtain_dep ⟨j,hj,E,je,xe⟩ := (union x).mp (h x (List.mem_cons.mpr (.inl rfl)))
+    haveₛ⟨i,D,hi,id,read⟩ := ih (fun a h₀ => h a (List.mem_cons.mpr (.inr h₀)))
+    haveₛ⟨j,hj,E,je,xe⟩ := (union x).mp (h x (List.mem_cons.mpr (.inl rfl)))
     rcases oa.wellOrder.linear.compare i hi j hj with eq | ij | ji
     · have e := K₀.1.eq_of_same_members i j eq
       have d := fn.2 i E D (e.symm ▸ je) id
@@ -47,8 +47,8 @@ theoremₛ cl_kp_cover_chain_l .. (oa ne)
       (smdl_structure_l I (R := R) src.1.2.1).Models KP ∧ Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1)) :
     Cl_kp_cover_d Z X := by
   intro v h
-  obtain_dep ⟨i,D,hi,id,read⟩ := fillₛ cl_chain_finite_row_l via [dom]
-  obtain_dep ⟨c,R,tr,src,k,sep⟩ := model i D id
+  haveₛ⟨i,D,hi,id,read⟩ := cl_chain_finite_row_l via [dom]
+  haveₛ⟨c,R,tr,src,k,sep⟩ := model i D id
   exact_pack ⟨D,c,R,fun x hx => (union x).mpr ⟨i,hi,D,id,hx⟩,read,tr,src,k,sep⟩
 
 noncomputable def Cl_normal_d (X κ U : M.Domain) : Prop :=
@@ -64,8 +64,8 @@ set_predicate Cl_canonical_d / cl_canonical_m (β p f) in M using K', K'.1 :=
 theoremₛ cl_canonical_cover_l {X κ β p} (cover : Cl_kp_cover_d Z X)
     (kX : M.mem κ X) (bX : M.mem β X) (pX : M.mem p X) (o : M.IsOrdinal β) :
     ∃ f, M.mem f X ∧ Fn0_d κ X f ∧ Cl_canonical_d β p f := by
-  obtain_dep ⟨D,c,R,sub,own,tr,src,k,sep⟩ := cover [κ,β,p] (by simpa using ⟨kX,bX,pX⟩)
-  obtain_dep ⟨f,fD,fn,read⟩ := cl_canonical_inside_l Z src tr k sep
+  haveₛ⟨D,c,R,sub,own,tr,src,k,sep⟩ := cover [κ,β,p] (by simpa using ⟨kX,bX,pX⟩)
+  haveₛ⟨f,fD,fn,read⟩ := cl_canonical_inside_l Z src tr k sep
     (own κ (by simp)) (own β (by simp)) (own p (by simp)) o
   exact ⟨f,sub f fD,fn.mono_target_l sub,fun i θ h => ((read i θ).mp h).2⟩
 
@@ -77,8 +77,8 @@ theoremₛ cl_canonical_unique_l {X κ β p f g : M.Domain}
   intro i iκ
   chaseₛ [hf] at i as ⟨x,_,ix⟩
   chaseₛ [hg] at i as ⟨y,_,iy⟩
-  obtain_dep ⟨A,R,F,a⟩ := cf i x ix
-  obtain_dep ⟨B,S,G,b⟩ := cg i y iy
+  haveₛ⟨A,R,F,a⟩ := cf i x ix
+  haveₛ⟨B,S,G,b⟩ := cg i y iy
   exact ⟨x,ix,(cl_slice_unique_l K (ZF.separates_l Z) a b).symm ▸ iy⟩
 
 /-- 尾集上较小分界点进入同一实际截面，其序位严格小于大截面的序型。 -/
@@ -88,13 +88,13 @@ theoremₛ cl_canonical_less_l {X κ U R β γ p f g n}
     (o : M.IsOrdinal γ) (bγ : M.mem β γ) (nκ : M.mem n κ) (nb : Rd_entry_d n β p)
     (hf hg cf) (cg : Cl_canonical_d γ p g) :
     Rp_rel_d I X U R f g := by
-  obtain_dep ⟨A,aU,read⟩ := tail n nκ
+  haveₛ⟨A,aU,read⟩ := tail n nκ
   refine ⟨A,aU,fun i ia => ?_⟩
   have iκ := base.bounds A aU i ia
   chaseₛ [hf] at i as ⟨x,xX,ix⟩
   chaseₛ [hg] at i as ⟨y,yX,iy⟩
-  obtain_dep ⟨S,T,F,s⟩ := cf i x ix
-  obtain_dep ⟨B,V,G,t⟩ := cg i y iy
+  haveₛ⟨S,T,F,s⟩ := cf i x ix
+  haveₛ⟨B,V,G,t⟩ := cg i y iy
   have bB := t.carrier_l.mpr ⟨bγ,n,read i ia,nb⟩
   chaseₛ [t.2.2.2.function] at β as ⟨v,vy,bv⟩
   have e := cl_slice_point_l K (ZF.separates_l Z) o s t bv
@@ -107,26 +107,26 @@ theoremₛ cl_canonical_predecessor_l {X κ U R γ p h g}
     (ok : M.IsOrdinal κ) (o kX) (gX : M.mem γ X) (pX) (hX : M.mem h X)
     (pf : Fn0_d κ γ p) (hf : Fn0_d κ X h) (cg) (lt : Rp_rel_d I X U R h g) :
     ∃ β f, M.mem β γ ∧ M.mem f X ∧ Fn0_d κ X f ∧ Cl_canonical_d β p f ∧ Rp_eq_d X U h f := by
-  obtain_dep ⟨C,cU,below⟩ := lt
+  haveₛ⟨C,cU,below⟩ := lt
   have cX := inSource C cU
-  obtain_dep ⟨D,c,S,sub,own,tr,src,k,sep⟩ := cover [κ,γ,p,h,C] (by simpa using ⟨kX,gX,pX,hX,cX⟩)
-  obtain_dep ⟨r,rD,rf,reg,wit⟩ := cl_regressive_inside_l Z src tr k sep
+  haveₛ⟨D,c,S,sub,own,tr,src,k,sep⟩ := cover [κ,γ,p,h,C] (by simpa using ⟨kX,gX,pX,hX,cX⟩)
+  haveₛ⟨r,rD,rf,reg,wit⟩ := cl_regressive_inside_l Z src tr k sep
     (own κ (by simp)) (own γ (by simp)) (own p (by simp)) (own h (by simp)) (own C (by simp))
     ok o (base.bounds C cU) (fn0_function_l K pf).1 (fn0_function_l K hf).1 (by
       intro i ic
-      obtain_dep ⟨x,_,y,_,ix,iy,xy⟩ := below i ic
+      haveₛ⟨x,_,y,_,ix,iy,xy⟩ := below i ic
       exact ⟨x,y,ix,cg i y iy,((cl_mem_graph_l K rel).mp xy).2.2⟩)
-  obtain_dep ⟨n,nκ,B,bU,bc,hit⟩ := normal C r cU (sub r rD) rf reg
+  haveₛ⟨n,nκ,B,bU,bc,hit⟩ := normal C r cU (sub r rD) rf reg
   chaseₛ [pf] at n as ⟨β,bγ,nb⟩
   have bD := tr γ (own γ (by simp)) β bγ
-  obtain_dep ⟨f,fD,fn,read⟩ := cl_canonical_inside_l Z src tr k sep (own κ (by simp)) bD (own p (by simp)) (o.mem bγ)
+  haveₛ⟨f,fD,fn,read⟩ := cl_canonical_inside_l Z src tr k sep (own κ (by simp)) bD (own p (by simp)) (o.mem bγ)
   refine_pack ⟨β,f,bγ,sub f fD,fn.mono_target_l sub,fun i θ q => ((read i θ).mp q).2,B,bU,?_⟩
   intro i ib
   have iκ := base.bounds B bU i ib
   chaseₛ [hf] at i as ⟨x,xX,ix⟩
   chaseₛ [fn] at i as ⟨y,_,iy⟩
-  obtain_dep ⟨A,T,F,s⟩ := ((read i y).mp iy).2
-  obtain_dep ⟨D,V,θ,G,u,bx⟩ := wit i n x β (hit i ib) ix nb
+  haveₛ⟨A,T,F,s⟩ := ((read i y).mp iy).2
+  haveₛ⟨D,V,θ,G,u,bx⟩ := wit i n x β (hit i ib) ix nb
   exact ⟨x,xX,ix,cl_slice_point_l K (ZF.separates_l Z) o s u bx ▸ iy⟩
 
 end YesMetaZFC.SetTheory.Pmax

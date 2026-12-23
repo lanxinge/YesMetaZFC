@@ -36,25 +36,24 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
   have cu := ja_value_closed_l K lim.1 lu
   have ku := ((ht κ).mp kn).1
   have au := cu.relation_l k ((ht i).mp inn).1 rel
-  obtain_dep ⟨q,qu,tag⟩ := cu.1.pair_l k ku au
-  obtain_dep ⟨N,nu,tn,qn⟩ := ja_transitive_enclosure_l Z lu qu
+  haveₛ⟨q,qu,tag⟩ := cu.1.pair_l k ku au
+  haveₛ⟨N,nu,tn,qn⟩ := ja_transitive_enclosure_l Z lu qu
   obtain ⟨kn',an⟩ := tag.mem_l M tn qn
   have nx := ja_value_trans_l K lx _ (ux _ nu)
-  obtain_dep ⟨W,wt,wk,out⟩ := first.fresh
+  haveₛ⟨W,wt,wk,out⟩ := first.fresh
   have wu : ¬ M.mem W U := fun h => out (ux _ h)
-  obtain_dep ⟨c₀,R₀,σ,p,src,hp,sx,ns⟩ :=
-    (fillₛ first.relation_l via [((ht i).mp inn).1]).resolve_left no
-  obtain_dep ⟨τ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
+  haveₛ⟨c₀,R₀,σ,p,src,hp,sx,ns⟩ := (fillₛ first.relation_l via [((ht i).mp inn).1]).resolve_left no
+  haveₛ⟨τ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
   haveₛ hx := ja_height_l via []
   have nt := (hx ν).mpr ⟨sx _ ns,lim.1⟩
   have defW := ra_def_of_step_l Z hw oa lx first.step src wt wk (ja_value_trans_l K lx _ (ux _ ku))
   have initial : Rwc_bad_d k ω A X N κ W ν α :=
     ⟨X,τ,A,c₀,R₀,⟨oa,lx,hx,nt,fun _ _ _ h _ => h⟩,
       ⟨src,ja_value_closed_l K oa lx,defW,κ,ux _ ku,rw_cond_base_l Z hw oa lx src tn nx an κ⟩,.inr rfl⟩
-  obtain_dep ⟨a,_,step⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨a,_,step⟩ := KP.ordinal_successor_l k oa
   obtainₛ F,read := ⟪b ∈ a | Rwc_bad_d(ω,A,X,N,κ,W,ν,b)⟫
-  obtain_dep ⟨β,bf,min⟩ := KP.mem_minimal_exists_d k ⟨α,(read _).mpr ⟨step.predecessor_mem,initial⟩⟩
-  obtain_dep ⟨ba',Y,θ,B,c,R,stage,model,form⟩ := (read β).mp bf
+  haveₛ⟨β,bf,min⟩ := KP.mem_minimal_exists_d k ⟨α,(read _).mpr ⟨step.predecessor_mem,initial⟩⟩
+  haveₛ⟨ba',Y,θ,B,c,R,stage,model,form⟩ := (read β).mp bf
   have ba : M.MemberSubset β α := ((step _).mp ba').elim (oa.transitive β)
     (fun eq x h => (eq x).mp h)
   have ob := stage.1
@@ -69,7 +68,7 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
     · balance [model.reduce_l]
     have eq := form.resolve_left lb
     subst B
-    obtain_dep ⟨σ,pr,sub⟩ := ra_pr1_exists_l Z hw model.1 (ja_value_trans_l K ly)
+    haveₛ⟨σ,pr,sub⟩ := ra_pr1_exists_l Z hw model.1 (ja_value_trans_l K ly)
     rcases KP.ordinal_trichotomy_l k pr.1 ot with eq | lt | gt
     · subst σ
       have wt := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lim.1
@@ -77,8 +76,8 @@ theoremₛ Ra_first_power_d.club_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
       exact (lb (fillₛ pr.top_limit_l via [model.1])).elim
     · balance via []
     · exact (KP.mem_irrefl_d k θ ((height θ).mpr ⟨sub _ gt,ot⟩)).elim
-  obtain_dep ⟨E,e,S,σ,good,pr,lt⟩ := smaller
-  obtain_dep ⟨γ,gb,bad⟩ := (fillₛ good.descend_l via [first.toRa_power_cut_d]).resolve_left no
+  haveₛ⟨E,e,S,σ,good,pr,lt⟩ := smaller
+  haveₛ⟨γ,gb,bad⟩ := (fillₛ good.descend_l via [first.toRa_power_cut_d]).resolve_left no
   exact min γ ((read γ).mpr ⟨(step γ).mpr (.inl (ba γ gb)),bad⟩) gb
 
 end YesMetaZFC.SetTheory.InnerModel

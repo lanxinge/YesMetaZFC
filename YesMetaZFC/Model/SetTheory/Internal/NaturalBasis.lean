@@ -50,7 +50,7 @@ theoremₛ rt_nat_out_l (w z c s) (hw : M.IsOmega w.val)
       exact ⟨nb,(rt_successor_l ht hn hE b a).mp
         ((h.successor_entry a b).mp ((rt_entry_l ht hn hE a b s).mpr ny)).2⟩
     · rintro ⟨nb,succ⟩
-      obtain_dep ⟨v,hv,vb⟩ := hw.1.2 n nb
+      haveₛ⟨v,hv,vb⟩ := hw.1.2 n nb
       have yb : M.mem y w.val := Structure.SuccessorOf.eq hE hv succ ▸ vb
       let a : (rt_model_l Q hn).Domain := ⟨n,ht w.val w.property n nb⟩
       let b : (rt_model_l Q hn).Domain := ⟨y,ht w.val w.property y yb⟩

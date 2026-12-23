@@ -50,7 +50,7 @@ theoremₛ eg_code_iff_l : Eg_code_d ω V d χ C n q f ↔ Eg_name_d ω V d χ C
   · rintro ⟨nw,inj,fv,D,Dv,loc,fn⟩
     exact ⟨nw,inj,fv,D,(fillₛ loc.space_l via []),fn⟩
   · rintro ⟨nw,inj,fv,fn⟩
-    obtain_dep ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv dv nw
+    haveₛ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv dv nw
     have sp : Ep_space_d d n D := fun s => (space s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
     exact ⟨nw,inj,fv,D,Dv,fun s _ => sp s,fn.at_l Z.1 sp⟩
 
@@ -58,7 +58,7 @@ omit dv in
 /-- 所有合法测试对象都已经属于低层，与选取的支撑无关。 -/
 theoremₛ Eg_arity_d.low_l (cx : Rd_closed_d X) (agree : Ra_agree_d d V X)
     (mw : M.mem m ω) (xx : M.mem x X) (ar : Eg_arity_d d m x) : M.mem x V := by
-  obtain_dep ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv agree.index mw
+  haveₛ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv agree.index mw
   exact agree.subset_l k (ja_value_closed_l K ob lv).1 cx Dv xx
     fun s h => (space s).mpr (fn0_function_l k (ar s h))
 
@@ -69,7 +69,7 @@ theoremₛ Eg_name_d.belongs_l (vx : M.MemberSubset V X) (cv : M.mem C V)
     (name : Eg_name_d ω V d χ C n q f) (val : Ee_value_d j q f a)
     (xv : M.mem x V) (xz : Rd_entry_d x z j) :
     M.mem a z ↔ Eg_ask_d V d C R n q f x := by
-  obtain_dep ⟨D,P,Dv,sp,pv,inv,query⟩ := fillₛ name.inverse_l via []
+  haveₛ⟨D,P,Dv,sp,pv,inv,query⟩ := name.inverse_l via []
   apply query.trans
   refine ⟨fun h => ⟨D,Dv,fun s _ => sp s,P,pv,inv,h⟩,?_⟩
   rintro ⟨E,ev,loc,Q,_,test,qr⟩
@@ -84,7 +84,7 @@ theoremₛ Eg_name_d.belongs_l (vx : M.MemberSubset V X) (cv : M.mem C V)
 theoremₛ Eg_name_d.ask_iff_l (vx cv emb trace cl piece name val mw) (inj : Co_inj0_d m L a) (xv ar) :
     Eg_hit_d F a x ↔ Eg_ask_d V d C R n q f x := by
   have xx := vx _ xv
-  obtain_dep ⟨z,_,xz⟩ := emb.inject.1.2.2 x xx
+  haveₛ⟨z,_,xz⟩ := emb.inject.1.2.2 x xx
   have hit : Eg_hit_d F a x ↔ M.mem a z := (trace m mw a inj x xx).trans
     ⟨fun ⟨_,y,xy,ay⟩ => emb.inject.1.1.2 x y z xy xz ▸ ay,fun h => ⟨ar,z,xz,h⟩⟩
   balance [hit.trans, name.belongs_l]

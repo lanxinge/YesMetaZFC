@@ -49,27 +49,26 @@ theoremₛ il_input_rows_countable_l {ω α T Q G z c X R κ J H}
       chaseₛ [diag]
     · have jk := step.predecessor_mem
       have kα := diag.order.ordinal.transitive j jα k jk
-      obtain_dep ⟨b,D,W,kb,mid⟩ := diag.model_l Z kα
-      obtain_dep ⟨p,zp⟩ := diag.map_l Z (il_root_edge_l C diag.order linear hz empty kα)
+      haveₛ⟨b,D,W,kb,mid⟩ := diag.model_l Z kα
+      haveₛ⟨p,zp⟩ := diag.map_l Z (il_root_edge_l C diag.order linear hz empty kα)
       haveₛ mp := diag.elementary via []
       chaseₛ [mp.1] at κ as ⟨κ',_,κp⟩
       chaseₛ [mp.1] at J as ⟨J',_,Jp⟩
-      obtain_dep ⟨f,kf⟩ := diag.map_l Z (linear k j jα jk)
-      obtain_dep ⟨U,_,h⟩ := steps.2 j k jα step
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,power,_,bij,_,_⟩ :=
-        (fillₛ h .. zp κp Jp kb mid ja dst kf)
+      haveₛ⟨f,kf⟩ := diag.map_l Z (linear k j jα jk)
+      haveₛ⟨U,_,h⟩ := steps.2 j k jα step
+      haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,power,_,bij,_,_⟩ := h .. zp κp Jp kb mid ja dst kf
       have localKP := mp.native_models_l Z hw src mid kX
-      obtain_dep ⟨data,_⟩ := (il_rel_data0_iff_l Z mid localKP.1).mpr power
+      haveₛ⟨data,_⟩ := (il_rel_data0_iff_l Z mid localKP.1).mpr power
       exact ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp)
         (data.countable_l Z hw (ih k jk b D W kb mid)) bij.1.1 bij.2
-    · obtain_dep ⟨P,cone,_⟩ := il_input_limit_l Z diag linear limits jα lim ja dst
+    · haveₛ⟨P,cone,_⟩ := il_input_limit_l Z diag linear limits jα lim ja dst
         (fun _ _ h => h) (fun _ _ _ h => h)
       have sub := diag.order.ordinal.transitive.memberSubset jα
       obtainₛ f, fi := ⟪j ↪ α⟫ using I via sub
-      obtain_dep ⟨g,gi⟩ := sizeα
+      haveₛ⟨g,gi⟩ := sizeα
       have size := ZF.exists_compositionInjection Z I fi gi
       exact cone.countable_l C hw diag sub size (fun k b D W kj kb pair => by
-        obtain_dep ⟨D',W',mb⟩ := diag.models k b kb
+        haveₛ⟨D',W',mb⟩ := diag.models k b kb
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair mb.1
         exact ih k kj b D W kb mb)
 

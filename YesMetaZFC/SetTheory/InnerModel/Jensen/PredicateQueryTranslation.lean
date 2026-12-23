@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateQueryNumber
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低层中可核验的理论条目变换
 
@@ -17,10 +18,10 @@ variable {e e' x' y' f' g' u' v' p' q' t' r' : M.Domain}
 variable {j' a' : M.Domain}
 
 variable (k : M.Models KP) in
-set_predicate Sbc_change_d / sbc_change_m (U ω C b V d i j j') in M using k,k.1 :=
+set_predicate Sbc_change_d / sbc_change_m (U ω C b V d i i' j j') in M using k,k.1 :=
   ⟪∃ a ∈ U, ∃ m ∈ ω, ∃ F ∈ U, ∃ r ∈ m,
     ∃ a' ∈ U, ∃ n ∈ ω, ∃ G ∈ U, ∃ r' ∈ n,
-      Sbc_index_d(U,j,i,a,m,F,r) ∧ Sbc_index_d(U,j',i,a',n,G,r') ∧
+      Sbc_index_d(U,j,i,a,m,F,r) ∧ Sbc_index_d(U,j',i',a',n,G,r') ∧
       Sbc_translation_d(U,ω,C,b,V,d,m,F,r,n,G,r')⟫
 
 variable (k : M.Models KP) in
@@ -29,10 +30,10 @@ set_predicate Sbc_move_d / sbc_move_m (U ω C α κ f e z z') in M using k,k.1 :
     ∃ b ∈ ω, ∃ V ∈ U, ∃ d ∈ ω, ∃ i ∈ b,
       rd_triple0_sat_l(z,x,j,s) ∧ rd_triple0_sat_l(z',e,j',t) ∧ fn0_sat_l(l,α,s) ∧
       Sbc_slots_d(b,d,V) ∧ Sbc_word_d(α,κ,f,e,l,s,i,x,b,V,d,t) ∧
-      Sbc_change_d(U,ω,C,b,V,d,i,j,j')⟫
+      Sbc_change_d(U,ω,C,b,V,d,i,i,j,j')⟫
 
-theoremₛ sbc_change_delta_l {n} (U ω C b V d i j j' : Term n) :
-    (sbc_change_m U ω C b V d i j j').IsDelta0 := by
+theoremₛ sbc_change_delta_l {n} (U ω C b V d i i' j j' : Term n) :
+    (sbc_change_m U ω C b V d i i' j j').IsDelta0 := by
   repeat apply Formula.IsDelta0.existsMem
   exact .conj (sbc_index_delta_l ..) (.conj (sbc_index_delta_l ..) (sbc_translation_delta_l ..))
 
@@ -54,11 +55,11 @@ include hw wu sheet fn mark
 
 theoremₛ Sbc_move_d.read_l (tu : M.TransitiveSet U)
     (tr : M.TransitiveSet X) (hs : Spred_d I c X A R)
-    (spec : Sbc_reader_d φ X A o) (ax : M.MemberSubset α X) (kx : M.MemberSubset κ X)
+    (spec : Sbc_reader_d φ X A (Sbc_decode_d o)) (ax : M.MemberSubset α X) (kx : M.MemberSubset κ X)
     (move : Sbc_move_d k U ω C α κ f e z z')
     (ux : M.mem u X) (vx : M.mem v X) (param : Sbc_param_d o u v f e) :
     Ra_mc_row_d k ω c X α u z ↔ Ra_mc_row_d k ω c X κ v z' := by
-  obtain_dep ⟨x,xa,j,_,s,_,l,lw,j',_,t,_,b,_,V,_,d,dw,i,ib,tag,key,ss,slots,word,
+  haveₛ⟨x,xa,j,_,s,_,l,lw,j',_,t,_,b,_,V,_,d,dw,i,ib,tag,key,ss,slots,word,
     a,_,m,_,F,fu,r,_,a',_,n,_,G,gu,r',_,old,new,trans⟩ := move
   have sn := fn0_function_l k ss
   chaseₛ as ek : M.mem e κ
@@ -74,26 +75,26 @@ theoremₛ sbc_move_l (oa : M.IsOrdinal η) (lu : Ja_value_d B η U)
     ∃ z', M.mem z' U ∧ Sbc_move_d k U ω C α κ f e z z' := by
   have tu := ja_value_trans_l K lu
   have cl := (ja_value_closed_l K oa lu).1
-  obtain_dep ⟨x,w,j,s,xw,js,xa,⟨l,lw,sn⟩,v,i,a,m,F,r,iw,idx,num,ha,_⟩ := hit
+  haveₛ⟨x,w,j,s,xw,js,xa,⟨l,lw,sn⟩,v,i,a,m,F,r,iw,idx,num,ha,_⟩ := hit
   haveₛ jw := oc_pair_natural_l via [sc_num_natural_l I Z hw num]
   haveₛ su := rd_finite_seq_mem_l via [au x xa, sn.mono_target_l I au]
   haveₛ aU := rd_sformula_mem_l via [ha.1]
   have fu := (ha.1.1.mem_l M tu aU).1
   haveₛ old := sbc_index_l via []
-  obtain_dep ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.1.2.1 iw iw
-  obtain_dep ⟨d,V,dw,slots⟩ := sbc_slots_l Z hw bw
+  haveₛ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.1.2.1 iw iw
+  haveₛ⟨d,V,dw,slots⟩ := sbc_slots_l Z hw bw
   haveₛ vu := rd_finite_seq_mem_l via [(fn0_function_l k slots.2.1.1).mono_target_l I (tu d (wu d dw))]
-  obtain_dep ⟨a',n,G,r',ha',trans⟩ := fillₛ sbc_translation_l via []
+  haveₛ⟨a',n,G,r',ha',trans⟩ := sbc_translation_l via []
   haveₛ aU' := rd_sformula_mem_l via [ha'.1]
   have gu := (ha'.1.1.mem_l M tu aU').1
-  obtain_dep ⟨v',num'⟩ := sc_num_exists_l I Z hw ha'.1
+  haveₛ⟨v',num'⟩ := sc_num_exists_l I Z hw ha'.1
   have vw := sc_num_natural_l I Z hw num'
-  obtain_dep ⟨j',idx'⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k _ vw) (hw.members_areOrdinals k _ iw)
+  haveₛ⟨j',idx'⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k _ vw) (hw.members_areOrdinals k _ iw)
   haveₛ jw' := oc_pair_natural_l via []
   haveₛ new := sbc_index_l via [ha']
-  obtain_dep ⟨t,word⟩ := fillₛ sbc_word_l via [fn.1, i]
+  haveₛ⟨t,word⟩ := sbc_word_l via [fn.1, i]
   haveₛ tx := rd_finite_seq_mem_l via [fu, (fn0_function_l k word.1).mono_target_l I ku]
-  obtain_dep ⟨z',key⟩ := pc_triple_exists_l k e j' t
+  haveₛ⟨z',key⟩ := pc_triple_exists_l k e j' t
   have zu := cl .triple e j' t (ku e (fn.1.output_mem_of_pairMember mark)) (wu j' jw') tx z' (rd_triple_value_l Z.1 key)
   exact ⟨z',zu,x,xa,j,jw,s,su,l,lw,j',jw',t,tx,b,bw,V,vu,d,dw,i,ib,⟨w,js,xw⟩,key,fn0_of_function_l k sn,
     slots,word,a,aU,m,ha.1.2.1.1,F,fu,r,ha.1.2.2,a',aU',n,ha'.1.2.1.1,G,gu,r',ha'.1.2.2,old,new,trans⟩

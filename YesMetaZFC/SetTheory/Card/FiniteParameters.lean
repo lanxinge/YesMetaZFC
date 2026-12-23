@@ -19,7 +19,7 @@ theoremₛ finite_params_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {n} (v 
     exact ⟨A, finite_empty_l I hZF hω hA, fun x =>
       ⟨fun hx => (hA x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩⟩
   | succ n ih =>
-    obtain_dep ⟨A, ha, hA⟩ := ih (fun i => v i.succ)
+    haveₛ⟨A, ha, hA⟩ := ih (fun i => v i.succ)
     obtainₛ B, hB := ⟪A ∪ {v 0}⟫
     refine ⟨B, by balance [finite_insert_l] , fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)

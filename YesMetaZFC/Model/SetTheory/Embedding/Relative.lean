@@ -59,9 +59,9 @@ theoremₛ smap_numeric_peer_l {ω b B R w z x X S y Y T π σ C₀ C D}
       exact ⟨w, eq.symm ▸ jn.1, eq'.symm ▸ kn.1⟩
     · chaseₛ [numbers.injection] at (ρ.bound i).val as ⟨a, _, hna⟩
       exact ⟨a, jn.2 _ _ hna, (same i) ▸ kn.2 _ _ hna⟩
-  obtain_dep ⟨v, images⟩ := Classical.axiomOfChoice values
-  obtain_dep ⟨f, left, cf⟩ := fillₛ rr_layer_mem_l via [j.1.1.output_mem_of_pairMember iC]
-  obtain_dep ⟨g, right, dg⟩ := fillₛ rr_layer_mem_l via [k.1.1.output_mem_of_pairMember iD]
+  haveₛ⟨v, images⟩ := Classical.axiomOfChoice values
+  haveₛ⟨f, left, cf⟩ := rr_layer_mem_l via [j.1.1.output_mem_of_pairMember iC]
+  haveₛ⟨g, right, dg⟩ := rr_layer_mem_l via [k.1.1.output_mem_of_pairMember iD]
   exact smap_peer_l hZF hω mb mx.1 my.1 j k left right iC iD nc nd φ hc ρ η v
     (fun i => (ρ.bound i).val) (fun i => (η.bound i).val)
     (fun i => (images i).1) (fun i => (images i).2)
@@ -106,7 +106,7 @@ theoremₛ Smap_d.relative_image_l {ω b B R u U S π C V H K f g}
     chaseₛ [hj.1] at x as ⟨y, hy, hxy⟩
     have inK : Rd_entry_d y K S := (hj.relation_l I hZF hω mb mu hxy hHK).mp
       ((left.image x).mpr ⟨(ρ.bound i).val, (ρ.bound i).property, hix⟩)
-    obtain_dep ⟨z, hz, hzy⟩ := (right.image y).mp inK
+    haveₛ⟨z, hz, hzy⟩ := (right.image y).mp inK
     exact ⟨(⟨x, hx⟩, ⟨y, hy⟩, ⟨z, hz⟩), hix, hxy, hzy⟩
   obtainₛ v from Classical.axiomOfChoice values
   have inhabited := nv

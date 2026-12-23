@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NameRunLR
 import YesMetaZFC.SetTheory.Pmax.Closure.NameArchiveRead
 import YesMetaZFC.SetTheory.Pmax.Closure.NameCoverCertificate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在原 L(ℝ) 中分离名称覆盖的实际稠密集 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -27,10 +28,9 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
     ∃ V U D : (N).Domain, Co_name_tables_d W B R B τ k V U ∧
       (∀ q, (N).mem q D ↔ (N).mem q B ∧ Cl_name_pick0_d w z₀ B V U q) ∧
       ∀ p, (N).mem p B → Dense_d N B R B (fun q => (N).mem q D) p := by
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
   have zw : M.mem z ω := (Z.1.eq_of_same_members o z (fun t => iff_of_false (empty t) (zero t))) ▸ ow
-  obtain_dep ⟨V,U,A,H,o,i,f,g,tables,_,sub,hH,ow,iw,index,codes,run⟩ :=
-    (fillₛ co_pmax_name_run_lr_l via [])
+  haveₛ⟨V,U,A,H,o,i,f,g,tables,_,sub,hH,ow,iw,index,codes,run⟩ := co_pmax_name_run_lr_l via []
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
@@ -38,18 +38,18 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
   have rd := image_entry_iff_l e ei ef (KP.exists_pair L) Z.1
   have extend p (hp : (N).mem p B) :
       ∃ s, Below_d N B R B s p ∧ Cl_name_pick0_d w z₀ B V U s := by
-    obtain_dep ⟨P,q,a,x,v,Q,_,_,fields⟩ := run p hp
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,C,_,Y₀,D,_,_,_,Dneg,properties⟩ := fields
-    obtain_dep ⟨_,_,_,_,_,_, _,_,_, _,_,_,_,_, _,_,_,_, _,range,_,_,pos,neg,compl,
+    haveₛ⟨P,q,a,x,v,Q,_,_,fields⟩ := run p hp
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,C,_,Y₀,D,_,_,_,Dneg,properties⟩ := fields
+    haveₛ⟨_,_,_,_,_,_, _,_,_, _,_,_,_,_, _,_,_,_, _,range,_,_,pos,neg,compl,
       q',P',_,eD,eκ,eJ,_,_,s,X,es,eX,sp,S,xD,family⟩ := properties
     cases ew
     cases ek
     cases ez
     cases es
-    obtain_dep ⟨sD,sc,_,sk,sJ,sa⟩ := co_condition_coords_image_l W CM e ei ef S P'
+    haveₛ⟨sD,sc,_,sk,sJ,sa⟩ := co_condition_coords_image_l W CM e ei ef S P'
     have sκ : e S.k.val = Q.k.val := sk.trans eκ
     have dS : M.mem D.val (e S.D) := (sD.trans eD).symm ▸ D.property
-    obtain_dep ⟨b,bS,eb⟩ := (ef S.D D.val).mp dS
+    haveₛ⟨b,bS,eb⟩ := (ef S.D D.val).mp dS
     have sb : (N).mem s B := (ord.carrier s).mpr ⟨S⟩
     refine ⟨s,⟨sb,fun eq => KP.mem_irrefl_d L B (eq ▸ sb),sp⟩,
       (cl_name_pick0_iff_l W S).mpr ⟨X,b,cl_name_cover0_iff_l.mpr ⟨xD,bS,?_,family,?_⟩⟩⟩
@@ -60,7 +60,7 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
       obtain ⟨R'⟩ := (outer.carrier r.val).mp (mem.mpr rB)
       have atR' := (cl_chain_archive_image_l K L e ei ef).mp atR
       rw [sc,sk,sJ,sa] at atR'
-      obtain_dep ⟨_,_,X',b',xt,bt,check⟩ :=
+      haveₛ⟨_,_,X',b',xt,bt,check⟩ :=
         Q.archive_name_read_l CM P' R' eD eJ wf hw hΩ zero zw ow hH baire sub index
           (fun p a => (codes p a).1) (fun p a => (codes p a).2.1)
           C.property Y₀.property D.property Dneg.property range pos neg compl atR'
@@ -70,25 +70,25 @@ theoremₛ co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z}
       have bt' : Rd_entry_d (e b) b' (e (t 14)) := by
         change Rd_entry_d b.val b' (e (t 14))
         rwa [eb]
-      obtain_dep ⟨x₁,X₁,xt₁,ex₁,eX₁⟩ := image_entry_pull_l L K.1 e ei ef xt'
-      obtain_dep ⟨b₁,b₂,bt₂,eb₁,eb₂⟩ := image_entry_pull_l L K.1 e ei ef bt'
+      haveₛ⟨x₁,X₁,xt₁,ex₁,eX₁⟩ := image_entry_pull_l L K.1 e ei ef xt'
+      haveₛ⟨b₁,b₂,bt₂,eb₁,eb₂⟩ := image_entry_pull_l L K.1 e ei ef bt'
       have source y (yX : M.mem y (e X)) : Kh_counted_in_d Q.D w.val y ∧ Rd_entry_d y y R.val := by
         obtain ⟨a,aX,rfl⟩ := (ef X y).mp yX
-        obtain_dep ⟨aB,cnt,_⟩ := family a aX
+        haveₛ⟨aB,cnt,_⟩ := family a aX
         exact ⟨sD.trans eD ▸ (kh_counted_image_l W.1 Z.1 e ei ef).mp cnt,(rd a a R).mp (ord.order.refl a aB)⟩
       have qualify := Q.archive_name_qualify_l CM P' R' eD eJ wf hw hΩ zero zw iw hH baire sub index
         (fun p a => (codes p a).2.2) source atR' xt'
       refine_pack ⟨X₁,b₂,ei ex₁ ▸ xt₁,ei eb₁ ▸ bt₂,fun a ax => ?_,?_⟩
       · balance [mem.mp, outer.relation.2, mem.mpr]
       · apply (cl_name_marker_bits0_image_l W.1 Z.1 e ei ef).mpr
-        obtain_dep ⟨_,row⟩ := P'.row_l Z wf hw
+        haveₛ⟨_,row⟩ := P'.row_l Z wf hw
         have height := (cl_chain_archive_read_l Z hw P' R' row atR').2.1
         rw [height,eX₁,eb₂]
         exact check
   have modelZF : (N).Models ZF := W
   obtainₛ D, cut := ⟪q ∈ B | Cl_name_pick0_d(w, z₀, B, V, U, q)⟫ via modelZF
   refine_pack ⟨V,U,D,tables,cut,fun p _ q qp => ?_⟩
-  obtain_dep ⟨r,rq,cert⟩ := extend q qp.1
+  haveₛ⟨r,rq,cert⟩ := extend q qp.1
   balance [rq.1]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -43,15 +43,15 @@ theoremₛ Dj_lift_d.seed_agree_l {v d} (wd : M.mem ω d.val) (cd : D.IsCardinal
   have g := h.toLr_map_d
   have od := (dj_core_inner_l Z ω)
   have ord := (KP.kp_ord_image_l l k Subtype.val od.inj od.full).mp cd.1
-  obtain_dep ⟨_, _, _, _, lim, dt, _⟩ := h.slice
+  haveₛ⟨_, _, _, _, lim, dt, _⟩ := h.slice
   have sub : M.MemberSubset d.val δ := fun a ad => (lim.1.mem dt).transitive η et a (de a ad)
-  obtain_dep ⟨H, region, lh⟩ := fixed.2.1.level_l C hw wd cd (ord.transitive κ kd i fixed.1) sub
-  obtain_dep ⟨L, ll⟩ := Relative.ja_value_exists_l T K η
-  obtain_dep ⟨N, ln, _, cn⟩ := h.seed_map_l Z hw read fixed.2.2.1 fixed.2.1.2.1.1 ll
+  haveₛ⟨H, region, lh⟩ := fixed.2.1.level_l C hw wd cd (ord.transitive κ kd i fixed.1) sub
+  haveₛ⟨L, ll⟩ := Relative.ja_value_exists_l T K η
+  haveₛ⟨N, ln, _, cn⟩ := h.seed_map_l Z hw read fixed.2.2.1 fixed.2.1.2.1.1 ll
   intro x cx loc
   have xh := (region x).mpr (fillₛ dj_bounded_hered_l via [])
   have xl := Relative.ja_mono_l T K de lh ll x xh
-  obtain_dep ⟨y, xy⟩ := g.value_l (g.trans _ (g.src_l ln) x xl)
+  haveₛ⟨y, xy⟩ := g.value_l (g.trans _ (g.src_l ln) x xl)
   exact h.low_code_l Z hw (de v.val vd) sq loc xy (cn.transitive_l Z ((g.mem_l Z hw xy ln).mp xl))
 
 theoremₛ Dj_lift_d.local_gap_l {v d u}
@@ -71,7 +71,7 @@ theoremₛ Dj_lift_d.local_gap_l {v d u}
     have ed : M.mem η d.val := by
       have bad (de : M.MemberSubset d.val η) : False := by
         haveₛ agree := h.seed_agree_l via [od.transitive _ vd ω wv, nd.isCardinal W J]
-        obtain_dep ⟨x, cx, loc, out⟩ := miss
+        haveₛ⟨x, cx, loc, out⟩ := miss
         exact out (agree x cx loc)
       rcases KP.ordinal_trichotomy_l k od h.height with eq | lt | gt
       · exact (bad (eq ▸ fun _ p => p)).elim

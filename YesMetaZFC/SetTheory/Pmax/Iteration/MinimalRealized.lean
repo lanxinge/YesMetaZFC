@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.SourceTransfer
 import YesMetaZFC.Model.SetTheory.Internal.MemberCut
 import YesMetaZFC.SetTheory.Pmax.Iteration.MinimalLiftedTail
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRecursion
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MinimalEarlierBad
 /-! # 大史较早失败与原根最小性矛盾 -/
@@ -56,31 +57,31 @@ theoremₛ il_min_earlier_bad_false_l
     · rintro ⟨a,ax,eq⟩
       exact ⟨j a,(jfull x (j a)).mpr ⟨a,ax,rfl⟩,eq⟩
   have fi := ei.comp ji
-  obtain_dep ⟨δ,shortL,δi⟩ := (full γ i).mp short
-  obtain_dep ⟨t,tseed,_⟩ := minimum.1
+  haveₛ⟨δ,shortL,δi⟩ := (full γ i).mp short
+  haveₛ⟨t,tseed,_⟩ := minimum.1
   have oδ := tseed.1.mem shortL
   haveₛ srcF := image_smem_l via [K']
   let L' := smdl_structure_l I' (R := e R) srcF.1.2.1
   have kpF := image_smdl_models_l e ei ef K K' src.1 kp
   have trF := image_transitive_l e ef trN
   haveₛ hwF := il_aux_omega_image_l via [K, W.1]
-  obtain_dep ⟨g,_,gonto,ge,grel⟩ := image_smdl_iso_l e ei ef K K' src.1
+  haveₛ⟨g,_,gonto,ge,grel⟩ := image_smdl_iso_l e ei ef K K' src.1
   let σ : Env L 0 := ⟨Fin.elim0,fun _ => γ⟩
   have rankF : Il_local_rank_d (M := L') := by transferₛ from rank via g
   have diag := lift.1
   have zc := lift.2.2.1.1
   have hi := (diag.model_domain i).mpr ⟨b,ib⟩
-  obtain_dep ⟨p,zp⟩ := il_root_map_l W diag linear hz ((diag.model_domain (e z)).mpr ⟨e c,zc⟩) hi
+  haveₛ⟨p,zp⟩ := il_root_map_l W diag linear hz ((diag.model_domain (e z)).mpr ⟨e c,zc⟩) hi
   have mem {x y} : F.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei ef
-  obtain_dep ⟨_,steps⟩ := il_lifted_filters_l CF lift hH
-  obtain_dep ⟨η',a,ηa,oη',window⟩ := il_diagram_bad_window_l W hwF hz diag zc steps lift.2.2.2.2 linear
+  haveₛ⟨_,steps⟩ := il_lifted_filters_l CF lift hH
+  haveₛ⟨η',a,ηa,oη',window⟩ := il_diagram_bad_window_l W hwF hz diag zc steps lift.2.2.2.2 linear
     (mem.mpr κ.property) (mem.mpr J.property) srcF.1 kpF rankF zp ib dst bad
   obtain ⟨η,rfl⟩ := gonto η'
   have oη : L.IsOrdinal η := by transferₛ from oη' via g reading Formula.satisfies_isOrdinal_iff
-  obtain_dep ⟨χ,P,s,seed,wEq,kEq,budget,root,kpE,th,un⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
+  haveₛ⟨χ,P,s,seed,wEq,kEq,budget,root,kpE,th,un⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
     wω δ κ η J oδ oκ oη ideal.1 points
-  obtain_dep ⟨w,_,_,_,_,_,_,trE,kE,_,_⟩ := fillₛ il_window_seed_image_l via [Z, weak.power, seed]
-  obtain_dep ⟨w',_,_,_,endα,empty,rootF,_,kEF,jEF,ηEF⟩ := il_window_seed_image_l kp W weak.power wfL f fi full seed
+  haveₛ⟨w,_,_,_,_,_,_,trE,kE,_,_⟩ := il_window_seed_image_l via [Z, weak.power, seed]
+  haveₛ⟨w',_,_,_,endα,empty,rootF,_,kEF,jEF,ηEF⟩ := il_window_seed_image_l kp W weak.power wfL f fi full seed
   have wEq' : f (s 0) = e ω := congrArg e wEq
   have zEq : f (s 4) = e z := W.1.eq_of_same_members _ _ fun x => iff_of_false (empty x) (hz x)
   have kEF' := image_smdl_models_l e ei ef K K' root.1 kpE
@@ -90,7 +91,7 @@ theoremₛ il_min_earlier_bad_false_l
   have uNF := image_sc_uniform_l e ei ef Z W hw hwF src trN κ.property uN
   have pE : M.mem P.val (s 7).val := (smem_member_l I src.1 src.2 P (s 7)).mp budget.2.2.1
   have mF : F.mem (f (s 7)) (e N) := mem.mpr (s 7).property
-  obtain_dep ⟨sub,cut⟩ := smem_cut_l K' srcF trF mF rootF
+  haveₛ⟨sub,cut⟩ := smem_cut_l K' srcF trF mF rootF
   let ξ := envₛ[κ, s 7, P]
   have bd : Il_budget_d (g (ξ.bound 0)) (g (ξ.bound 1)) (g (ξ.bound 2)) := by transferₛ from budget via g
   let ψ := envₛ[κ, J]
@@ -125,7 +126,7 @@ theoremₛ il_min_earlier_bad_false_l
   have min' := il_min_original_iso_l kp kpF g gonto grel a₁ minimum
   have seedG := il_window_seed_iso_l kp kpF g gonto grel a₀ s seed
   have data := seedG
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rootG,_⟩ := data
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,rootG,_⟩ := data
   have weakF : Mh_weak_ground_d kpF := weak.transfer_l σ (image_env_l g σ)
     (fun φ _ => (formula_image_l g gonto grel φ σ).mp)
   let jF (x : L'.Domain) : F.Domain := x.val
@@ -195,13 +196,13 @@ theoremₛ il_min_realized_false_l {ω N c R}
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf j wf)
-  obtain_dep ⟨w,_,_,_,_,_,root,trD,kD,jD,_⟩ := fillₛ il_window_seed_image_l via [Z, weak.power]
+  haveₛ⟨w,_,_,_,_,_,root,trD,kD,jD,_⟩ := il_window_seed_image_l via [Z, weak.power]
   have cert := seed
-  obtain_dep ⟨_,_,_,_,_,_,_,_,oκ,union,_,_,_,_,_,_,_,_,rootL,P,bd⟩ := cert
+  haveₛ⟨_,_,_,_,_,_,_,_,oκ,union,_,_,_,_,_,_,_,_,rootL,P,bd⟩ := cert
   have eqκ : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (union x).trans ((il_ideal_union_l ideal.1 points) x).symm)
   have eqω : (s 0).val = ω := w.eq_l Z.1 hw
   have wEq : s 0 = ⟨ω,wN⟩ := Subtype.ext eqω
-  obtain_dep ⟨_,kpD,thD,uD⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed rootL
+  haveₛ⟨_,kpD,thD,uD⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed rootL
   have hwF := il_aux_omega_image_l K wf W.1 e ei ef hw
   have wF : F.IsOmega (e (s 0).val) := congrArg e eqω ▸ hwF
   have srcF := image_smem_l e ei ef K K' src
@@ -211,7 +212,7 @@ theoremₛ il_min_realized_false_l {ω N c R}
   have mem {x y} : F.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei ef
   let f (x : L.Domain) : L'.Domain := ⟨e x.val,mem.mpr x.property⟩
   have fs : Function.Surjective f := fun x => by
-    obtain_dep ⟨y,hy,eq⟩ := (ef N x.val).mp x.property
+    haveₛ⟨y,hy,eq⟩ := (ef N x.val).mp x.property
     exact ⟨⟨y,hy⟩,Subtype.ext eq⟩
   have fr (x y : L.Domain) : L.mem x y ↔ L'.mem (f x) (f y) := image_entry_iff_l e ei ef (KP.exists_pair K) W.1 x.val y.val R
   have kL := image_smdl_models_l e ei ef K K' src.1 kp
@@ -233,24 +234,24 @@ theoremₛ il_min_realized_false_l {ω N c R}
   let τ : Env L 3 := envₛ[⟨ω,wN⟩, κ, a 3]
   have prec' : Id_precipitous_d (f ⟨ω,wN⟩) (f κ) (f (a 3)) :=
     by transferₛ from prec via f using [kL.1] reading id_precipitous_sat_l
-  obtain_dep ⟨T,Q,G,H,b,Y,S,l,y,g,small,linear,zα,hz,start,steps,limits,endα,leg,last,dst,ey,down⟩ := bad
+  haveₛ⟨T,Q,G,H,b,Y,S,l,y,g,small,linear,zα,hz,start,steps,limits,endα,leg,last,dst,ey,down⟩ := bad
   let w := e (s 0).val
   have mF : F.mem (e (s 7).val) (e N) := (f (s 7)).property
-  obtain_dep ⟨sub,cut⟩ := smem_cut_l K' srcF trF mF rootF
+  haveₛ⟨sub,cut⟩ := smem_cut_l K' srcF trF mF rootF
   have id₀ : Id_ideal_d (f (s 5)) (f (a 3)) := eqκ.symm ▸ id'
   have thN₀ : Sc_theory_d I' w (e N) (e R) := by simpa only [w,eqω] using thN'
   have uN₀ : Sc_uniform_d I' w (e N) (e R) (e (s 5).val) := by
     simpa only [w,eqω,eqκ] using uN'
-  obtain_dep ⟨_,Q',G',B,F₀,_,lift⟩ := il_history_lift_l CF wF small linear hz start steps limits sub mF cut
+  haveₛ⟨_,Q',G',B,F₀,_,lift⟩ := il_history_lift_l CF wF small linear hz start steps limits sub mF cut
     (mem.mpr kD) (mem.mpr jD) (f P).property kD' kL thD' thN₀ uD' uN₀ bd' id₀
   let v : Fin 8 → F.Domain := fun i => [e (s 3).val,T,Q,G,Q',G',B,F₀].get i
   have lg : It_diagram_d I' w (e (s 3).val) T Q' G' := lift.1
   have pair : Il_pair_rows_d I' (e (s 3).val) Q G Q' G' B F₀ := lift.2.1
   let γ := e (a 0).val
-  obtain_dep ⟨b',Y',S',last',dst'⟩ := lg.model_l W endα.predecessor_mem
-  obtain_dep ⟨m,mv⟩ := (pair.marker_domain γ).mp endα.predecessor_mem
-  obtain_dep ⟨p,pv⟩ := (pair.factor_domain γ).mp endα.predecessor_mem
-  obtain_dep ⟨_,fn,_,rel⟩ := fillₛ pair.row .. mv pv last last' dst dst'
+  haveₛ⟨b',Y',S',last',dst'⟩ := lg.model_l W endα.predecessor_mem
+  haveₛ⟨m,mv⟩ := (pair.marker_domain γ).mp endα.predecessor_mem
+  haveₛ⟨p,pv⟩ := (pair.factor_domain γ).mp endα.predecessor_mem
+  haveₛ⟨_,fn,_,rel⟩ := pair.row .. mv pv last last' dst dst'
   have bad' : ¬ WellFounded (smdl_structure_l I' (R := S') dst'.2.1).mem := by
     intro good
     let X := smdl_structure_l I' (R := S) dst.2.1
@@ -258,14 +259,14 @@ theoremₛ il_min_realized_false_l {ω N c R}
     have values (x : X.Domain) : ∃ y : X'.Domain, Rd_entry_d x.val y.val p := by
       chaseₛ [fn, x.property] at x.val as ⟨y,hy,xy⟩
       exact ⟨⟨y,hy⟩,xy⟩
-    obtain_dep ⟨v,vp⟩ := Classical.axiomOfChoice values
+    haveₛ⟨v,vp⟩ := Classical.axiomOfChoice values
     exact il_descent0_not_wf_l W wF dst down
       (Subrelation.wf (fun {x y} xy => (rel x.val y.val _ _ (vp x) (vp y)).mp xy) (InvImage.wf v good))
   have goodRoot : WellFounded L'.mem := Subrelation.wf
     (fun h => (smem_member_l I' srcF.1 srcF.2 _ _).mp h) (InvImage.wf Subtype.val wfF)
   have wω₀ : L'.IsOmega (f (s 0)) := wEq.symm ▸ wω'
   have prec₀ : Id_precipitous_d (f (s 0)) (f (s 5)) (f (a 3)) := wEq.symm ▸ eqκ.symm ▸ prec'
-  obtain_dep ⟨i,b₀,X,V,mi,le,ib,li,bi,earlier⟩ := il_lifted_select_bad_limit_l W wfF wF lift srcF.1 kL
+  haveₛ⟨i,b₀,X,V,mi,le,ib,li,bi,earlier⟩ := il_lifted_select_bad_limit_l W wfF wF lift srcF.1 kL
     weak' thN₀ rank' wω₀ id₀ prec₀ hz goodRoot last' dst' bad'
   rcases le with eq | lt
   · subst i

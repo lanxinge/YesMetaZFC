@@ -94,7 +94,7 @@ theoremₛ tarski_extension_l ..
         (exists_strict_extension_of_not_maximal_l G.val G.property.1 hMax))
       exact (Classical.choose_spec
         (exists_strict_extension_of_not_maximal_l G.val G.property.1 hMax)).2.1
-  obtain_dep ⟨M, _, hFix, _⟩ := R.stage_max f hf
+  haveₛ⟨M, _, hFix, _⟩ := R.stage_max f hf
   have hMax : Maximal_l M.val :=
     Classical.byContradiction fun hNotMax => by
     let hStrict := exists_strict_extension_of_not_maximal_l M.val M.property.1 hNotMax

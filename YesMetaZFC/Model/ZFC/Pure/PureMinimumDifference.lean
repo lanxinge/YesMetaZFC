@@ -166,7 +166,7 @@ noncomputable def differenceCondition : Formula S [] [s,s,s] :=
 theoremₛ difference_set_exists {ℳ} (hℳ carrier first second) :
     ∃ subset, ∀ input, membership ℳ input subset ↔ membership ℳ input carrier ∧
       value (PureSequenceStage.expansion hℳ).model first input ≠ value (PureSequenceStage.expansion hℳ).model second input := by
-  obtain_dep ⟨subset, hSubset⟩ := PureSeparation.exists_subset hℳ
+  haveₛ⟨subset, hSubset⟩ := PureSeparation.exists_subset hℳ
     (openFormula PureSequenceStage.interpretation differenceCondition) (.cons first (.cons second .nil)) carrier
   refine ⟨subset, fun input => (hSubset input).trans (and_congr Iff.rfl ?_)⟩
   exact fillₛ openFormula_correct ..
@@ -181,9 +181,9 @@ theoremₛ exists_of_guard {ℳ : Structure.{0,0,0,x} ℒ} (hℳ)
     (hNe) :
     ∃ output, MinimumDifference (PureSequenceStage.expansion hℳ).model relation carrier first second output := by
   classical
-  obtain_dep ⟨input, hInput, hDifferent⟩ := difference_exists hℳ
+  haveₛ⟨input, hInput, hDifferent⟩ := difference_exists hℳ
     ((mapping_correct hℳ first carrier target).mp hFirst) ((mapping_correct hℳ second carrier target).mp hSecond) hNe
-  obtain_dep ⟨subset, hSubset⟩ := difference_set_exists hℳ carrier first second
+  haveₛ⟨subset, hSubset⟩ := difference_set_exists hℳ carrier first second
   have hNonempty : subset ≠ (PureSequenceStage.expansion hℳ).function .emptySet .nil := by
     intro hEmpty
     have hGraph := ((PureSequenceStage.realizes hℳ).function .emptySet .nil _).mpr rfl
@@ -223,7 +223,7 @@ theoremₛ agrees {ℳ} (hℳ)
     graph.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil)))))) ↔
       specification.satisfies (templateEnv (.cons output (.cons relation (.cons carrier (.cons first (.cons second .nil))))) :
         Env (PureSequenceStage.expansion hℳ).model [] [s,s,s,s,s]) := by
-  obtain_dep ⟨witness, hWitness⟩ := exists_of_guard hℳ hOrder hFirst hSecond hNe
+  haveₛ⟨witness, hWitness⟩ := exists_of_guard hℳ hOrder hFirst hSecond hNe
   have hLinear := ((PureSequenceStage.round_one_definition_correct hℳ .isWellOrder
     (.cons relation (.cons carrier .nil))).mp hOrder).1
   exact (fillₛ PureRelationFunctions.totalized_agrees ..

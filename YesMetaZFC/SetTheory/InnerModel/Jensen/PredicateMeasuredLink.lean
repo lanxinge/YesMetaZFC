@@ -37,13 +37,13 @@ theoremₛ test_link_l {i} (xy : Rd_entry_d x y j) (yu : M.mem y U)
     (ii : Rd_entry_d i i j) (iu : M.mem i U) :
     (Ra_pos_d X F x i ↔ Ra_pos_d Y G y i) ∧
       ∀ z w, Rd_entry_d z w j → (Ra_section_d X F x i z ↔ Ra_section_d Y G y i w) := by
-  obtain_dep ⟨p,px,xi⟩ := cx.pair_l k (f.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨p,px,xi⟩ := cx.pair_l k (f.inject.1.input_mem_of_pairMember xy)
     (f.inject.1.input_mem_of_pairMember ii)
-  obtain_dep ⟨q,qy,pq⟩ := f.inject.1.2.2 p px
+  haveₛ⟨q,qy,pq⟩ := f.inject.1.2.2 p px
   have yi := (f.kpair_l k sx sy tx ty xy ii pq).mp xi
   have qu := cu .opair y i y yu iu yu q (rd_opair_value_l Z.1 yi)
-  obtain_dep ⟨a,_,pa⟩ := hf.2.1 p px
-  obtain_dep ⟨b,_,qb⟩ := hg.2.1 q qy
+  haveₛ⟨a,_,pa⟩ := hf.2.1 p px
+  haveₛ⟨b,_,qb⟩ := hg.2.1 q qy
   have ab := link p q a b pq qu pa qb
   refine ⟨(Ra_pos_d.read_l tx (fn0_function_l k hf) xi pa).trans
     ((f.nonempty_l k sx sy tx ty ab).trans (Ra_pos_d.read_l ty (fn0_function_l k hg) yi qb).symm),?_⟩
@@ -107,7 +107,7 @@ theoremₛ return_link_l (tt)
     (fun _ _ _ _ => Ra_return_d.unique_l k meet hf) (fun _ _ _ _ => Ra_return_d.unique_l k meet hg)
     (fun _ _ zw => (agree zw).mpr)
   intro z zx ret
-  obtain_dep ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
+  haveₛ⟨w,wy,zw⟩ := f.inject.1.2.2 z zx
   balance via []
 
 end Spred_s0map_d

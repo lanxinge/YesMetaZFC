@@ -94,8 +94,7 @@ theoremₛ axiom_check_collision (certificate : ZFCAxiomCertificate)
   · exact intrinsic_zfc_nat_check_encode _
   · apply Bool.eq_false_iff.mpr
     intro hChecked
-    obtain_dep ⟨decoded, hDecoded, hConclusion⟩ :=
-      (intrinsic_zfc_nat_check_eq_true_iff _ _).mp hChecked
+    haveₛ⟨decoded, hDecoded, hConclusion⟩ := (intrinsic_zfc_nat_check_eq_true_iff _ _).mp hChecked
     rw [intrinsic_zfc_nat_decode_encode] at hDecoded
     cases Option.some.inj hDecoded
     exact hDifferent hConclusion

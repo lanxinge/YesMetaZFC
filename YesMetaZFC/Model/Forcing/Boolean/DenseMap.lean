@@ -28,8 +28,8 @@ theoremₛ dmap_of_order_l {P R z Q S w F} (L : Cond_order_d M Q S w)
     Dmap_d P R z Q S w F := by
   refine_pack ⟨total,domain,functional,(fun p q x y px qy => (order p q x y px qy).mpr),?_,dense⟩
   intro p q x y px qy cmp
-  obtain_dep ⟨r,hr,ry⟩ := cmp
-  obtain_dep ⟨s,t,st,tr⟩ := dense r hr.1 hr.2.1
+  haveₛ⟨r,hr,ry⟩ := cmp
+  haveₛ⟨s,t,st,tr⟩ := dense r hr.1 hr.2.1
   have hs := domain s t st
   exact ⟨s,⟨hs.1.1,hs.1.2,by balance [Iff.mp, order, L.trans, hs.2.1, hr.1, (domain p x px).2.1, hr.2.2]⟩,
     by balance [Iff.mp, order, L.trans, hs.2.1, hr.1, (domain q y qy).2.1]⟩
@@ -37,10 +37,10 @@ theoremₛ dmap_of_order_l {P R z Q S w F} (L : Cond_order_d M Q S w)
 theoremₛ Dmap_d.lower_l {P R z Q S w F p x q} (h : Dmap_d P R z Q S w F)
     (L) (px : Entry_d M p x F) (qx : Below_d M Q S w q x) :
     ∃ s y, Below_d M P R z s p ∧ Entry_d M s y F ∧ Below_d M Q S w y q := by
-  obtain_dep ⟨r,v,rv,vq⟩ := h.dense q qx.1 qx.2.1
+  haveₛ⟨r,v,rv,vq⟩ := h.dense q qx.1 qx.2.1
   have hv := (h.domain r v rv).2
   have vx := L.trans v q x hv.1 qx.1 (h.domain p x px).2.1 vq qx.2.2
-  obtain_dep ⟨s,sr,sp⟩ := h.compat r p v x rv px ⟨v,below_refl_l L hv.1 hv.2,vx⟩
+  haveₛ⟨s,sr,sp⟩ := h.compat r p v x rv px ⟨v,below_refl_l L hv.1 hv.2,vx⟩
   obtain ⟨y,sy⟩ := h.total s sr.1 sr.2.1
   have hy := (h.domain s y sy).2
   exact_pack ⟨s,y,⟨sr.1,sr.2.1,sp⟩,sy,hy.1,hy.2,

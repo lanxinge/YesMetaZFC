@@ -28,8 +28,8 @@ set_predicate Dj_block_mem_d / dj_block_mem_m (ω μ U i x) in M using k :=
 theoremₛ Dj_block_d.unique_l (Z : M.Models ZF) {X Y}
     (a : Dj_block_d (ZF.modelsKP Z) ω μ U i X) (b : Dj_block_d (ZF.modelsKP Z) ω μ U i Y) :
     X = Y := by
-  obtain_dep ⟨r, α, t, A, T, c, front, tc, lx, _⟩ := a
-  obtain_dep ⟨_, _, _, B, S, d, front', sc, ly, _⟩ := b
+  haveₛ⟨r, α, t, A, T, c, front, tc, lx, _⟩ := a
+  haveₛ⟨_, _, _, B, S, d, front', sc, ly, _⟩ := b
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l c d
   have eq := Z.1.eq_of_same_members A B fun s => (front s).trans (front' s).symm
   subst B
@@ -48,8 +48,8 @@ theoremₛ Dj_front_d.index_l (hw : M.IsOmega ω) (front : Dj_front_d k ω r A)
   obtainₛ D, read := ⟪s ∈ U | Dj_short_d(ω, r, s)⟫
   obtainₛ E, diff := ⟪z ∈ D | z ∉ A⟫
   by_cases ne : ∃ s, M.mem s E
-  · obtain_dep ⟨R, wo, rel⟩ := dj_mouse_wellorder_l C hw fam
-    obtain_dep ⟨t, te, min⟩ := wo.least E (fun s se => ((read s).mp ((diff s).mp se).1).1) ne
+  · haveₛ⟨R, wo, rel⟩ := dj_mouse_wellorder_l C hw fam
+    haveₛ⟨t, te, min⟩ := wo.least E (fun s se => ((read s).mp ((diff s).mp se).1).1) ne
     obtain ⟨td, nt⟩ := (diff t).mp te
     obtain ⟨tu, ht⟩ := (read t).mp td
     refine ⟨t, .inl tu, fun s => ⟨?_, ?_⟩⟩
@@ -70,13 +70,13 @@ theoremₛ dj_block_bound_l {κ D} (mk : M.mem μ κ) (ok : M.IsOrdinal κ)
     (all : ∀ x, M.mem x D → Dj_block_mem_d k ω μ U i x) : M.CardinalLessOrEqual I D κ := by
   classical
   by_cases ne : ∃ x, M.mem x D
-  · obtain_dep ⟨x, xd⟩ := ne
-    obtain_dep ⟨Y, block, _⟩ := all x xd
+  · haveₛ⟨x, xd⟩ := ne
+    haveₛ⟨Y, block, _⟩ := all x xd
     have sub : M.MemberSubset D Y := by
       intro y yd
-      obtain_dep ⟨W, b, yw⟩ := all y yd
+      haveₛ⟨W, b, yw⟩ := all y yd
       exact b.unique_l Z block ▸ yw
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, f, fi⟩ := block
+    haveₛ⟨_, _, _, _, _, _, _, _, _, f, fi⟩ := block
     obtainₛ _, inc := ⟪D ↪ Y⟫ using I via sub
     obtainₛ _, g := ⟪μ ↪ κ⟫ using I via (ok.transitive μ mk)
     balance [ZF.exists_compositionInjection Z] via [ZF.exists_compositionInjection Z I fi g]

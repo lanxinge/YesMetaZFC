@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.SetTheory.InaccessibleHierarchy
 import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.SetTheory.HereditaryAlgebra
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Lévy 坍缩的阶段单调性、`V_δ` 封闭性与名字分解一致性
 
@@ -33,9 +34,9 @@ theoremₛ lcoll_on_unique_l {M : Structure.{u}} (hZF : M.Models ZF)
       (ha : Lcoll_on_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω κ J B₁ Ra)
       (hb : Lcoll_on_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω κ J B₁ Rb)
       {v} (hv : M.mem v Ra) : M.mem v Rb := by
-    obtain_dep ⟨p, q, hKv⟩ := ha.2.1 v hv
-    obtain_dep ⟨hp, hq, hqp⟩ := (ha.2.2 p q).mp ⟨v, hKv, hv⟩
-    obtain_dep ⟨v', hKv', hv'Rb⟩ := (hb.2.2 p q).mpr ⟨hp, hq, hqp⟩
+    haveₛ⟨p, q, hKv⟩ := ha.2.1 v hv
+    haveₛ⟨hp, hq, hqp⟩ := (ha.2.2 p q).mp ⟨v, hKv, hv⟩
+    haveₛ⟨v', hKv', hv'Rb⟩ := (hb.2.2 p q).mpr ⟨hp, hq, hqp⟩
     exact (kpair_unique_l M hZF.1 hKv hKv') ▸ hv'Rb
   exact ⟨rfl, hZF.1.eq_of_same_members R₁ R₂ fun _ => ⟨hSide h1 h2, hSide h2 h1⟩⟩
 
@@ -58,9 +59,9 @@ theoremₛ lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
     (∀ S, Supp_d M B₁ S → Supp_d M B₂ S) ∧
     (∀ σ, Name_d M B₁ σ → Name_d M B₂ σ) := by
   have hBB : M.MemberSubset B₁ B₂ := fun p hp => by
-    obtain_dep ⟨hf, hdom, hcnt⟩ := (h1.1 p).mp hp
+    haveₛ⟨hf, hdom, hcnt⟩ := (h1.1 p).mp hp
     refine (h2.1 p).mpr ⟨hf, fun u y huy => ?_, hcnt⟩
-    obtain_dep ⟨ξ, γ, hKu, hξ, hγ, hy⟩ := hdom u y huy
+    haveₛ⟨ξ, γ, hKu, hξ, hγ, hy⟩ := hdom u y huy
     balance via []
   have hER : ∀ p q, Entry_d M p q R₁ ↔ M.mem p B₁ ∧ M.mem q B₁ ∧ Entry_d M p q R₂ := fun p q =>
     ⟨fun h => let ⟨hp, hq, hqp⟩ := (h1.2.2 p q).mp h; ⟨hp, hq, (h2.2.2 p q).mpr ⟨hBB p hp, hBB q hq, hqp⟩⟩,
@@ -68,7 +69,7 @@ theoremₛ lcoll_on_sub_l {M : Structure.{u}} (hKP : M.Models KP)
   have hBel : ∀ p q, Below_d M B₁ R₁ B₁ q p → Below_d M B₂ R₂ B₂ q p := fun p q ⟨hq, _, hEnt⟩ =>
     ⟨hBB q hq, fun hEq => KP.mem_irrefl_d hKP B₂ (hEq ▸ hBB q hq), ((hER q p).mp hEnt).2.2⟩
   have hSup : ∀ S, Supp_d M B₁ S → Supp_d M B₂ S := fun S hS t ht p hp => by
-    obtain_dep ⟨s, b, hKp, hs, hb⟩ := hS t ht p hp
+    haveₛ⟨s, b, hKp, hs, hb⟩ := hS t ht p hp
     balance via []
   exact ⟨hBB, hER, hBel, hSup, fun σ ⟨S, hσS, hS⟩ => ⟨S, hσS, hSup S hS⟩⟩
 
@@ -77,7 +78,7 @@ theoremₛ lcoll_on_sub_nice_l .. (hKP)
     {e₀ κ B₁ B₂ τ} (hSubB : M.MemberSubset B₁ B₂)
     (hNice : Lcoll_nice_sub_d M e₀ κ B₁ τ) :
     Lcoll_nice_sub_d M e₀ κ B₂ τ := fun w hw => by
-  obtain_dep ⟨α, s, q, hα, hs, hqB₁, _, hKp⟩ := hNice w hw
+  haveₛ⟨α, s, q, hα, hs, hqB₁, _, hKp⟩ := hNice w hw
   have hqB₂ := hSubB q hqB₁
   exact_pack ⟨α, s, q, hα, hs, hqB₂, fun hEq => KP.mem_irrefl_d hKP B₂ (hEq ▸ hqB₂), hKp⟩
 
@@ -106,11 +107,11 @@ theoremₛ lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hHδ := ZFC.inaccessible_hereditary_l I hZFC hω hωδ hReg hStr hVδ
   have hPart1 : ∀ J B_J R_J, M.MemberSubset J δ → Lcoll_on_d I ω κ J B_J R_J →
       M.MemberSubset B_J V_δ := fun J B_J _ hJδ hCol p hp => by
-    obtain_dep ⟨hf, hdom, hcnt⟩ := (hCol.1 p).mp hp
+    haveₛ⟨hf, hdom, hcnt⟩ := (hCol.1 p).mp hp
     refine ZFC.h_small_closed_l I hZFC hω hReg hωδ hHδ (fun w hw => ?_) hωδ hcnt
-    obtain_dep ⟨u, y, hCode⟩ := hf.1 w hw
+    haveₛ⟨u, y, hCode⟩ := hf.1 w hw
     have hKw := (prep_kpair_iff_l hZF.1 I w u y).mp hCode
-    obtain_dep ⟨ξ, γ, hKu, hξ, hγ, hy⟩ := hdom u y ⟨w, hCode, hw⟩
+    haveₛ⟨ξ, γ, hKu, hξ, hγ, hy⟩ := hdom u y ⟨w, hCode, hw⟩
     have hξδ : M.mem ξ δ := hJδ ξ hξ
     have hγδ : M.mem γ δ := hReg.isCardinal.1.transitive κ hκδ γ hγ
     have hyδ : M.mem y δ := hReg.isCardinal.1.transitive ξ hξδ y hy
@@ -120,7 +121,7 @@ theoremₛ lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hκV : M.mem κ V_δ := by balance [ZF.v_ordinal_mem_l]
   letₛ U_α := ⟪⋃α⟫
   have hUα_sub : M.MemberSubset U_α α := fun y hy => by
-    obtain_dep ⟨ξ, hξα, hyξ⟩ := (hU_α y).mp hy
+    haveₛ⟨ξ, hξα, hyξ⟩ := (hU_α y).mp hy
     exact (hReg.isCardinal.1.mem hαδ).transitive ξ hξα y hyξ
   have hUαV : M.mem U_α V_δ := by balance [v_subset_mem_l]
   letₛ P_prod := ⟪𝒫(((α × κ as AxK) × U_α as Prod))⟫ using I
@@ -128,10 +129,10 @@ theoremₛ lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hProdV : M.mem Prod V_δ := by balance [ZFC.h_product_l]
   have hPprodV : M.mem P_prod V_δ := by balance [v_power_mem_l, hReg.isLimitOrdinal]
   have hBV : M.mem B_J V_δ := v_subset_mem_l I hVδ hPprodV fun p hp => (hP_prod p).mpr fun w hw => by
-    obtain_dep ⟨hf, hdom, _⟩ := (hCol.1 p).mp hp
-    obtain_dep ⟨u, y, hCode⟩ := hf.1 w hw
+    haveₛ⟨hf, hdom, _⟩ := (hCol.1 p).mp hp
+    haveₛ⟨u, y, hCode⟩ := hf.1 w hw
     have hKw := (prep_kpair_iff_l hZF.1 I w u y).mp hCode
-    obtain_dep ⟨ξ, γ, hKu, hξJ, hγ, hy⟩ := hdom u y ⟨w, hCode, hw⟩
+    haveₛ⟨ξ, γ, hKu, hξJ, hγ, hy⟩ := hdom u y ⟨w, hCode, hw⟩
     have hξα : M.mem ξ α := hJα ξ hξJ
     have huAxK : M.mem u AxK := (hAxK u).mpr ⟨ξ, hξα, γ, hγ, (prep_kpair_iff_l hZF.1 I u ξ γ).mpr hKu⟩
     have hyU : M.mem y U_α := (hU_α y).mpr ⟨ξ, hξα, hy⟩
@@ -139,8 +140,8 @@ theoremₛ lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   letₛ BxB := ⟪B_J × B_J⟫ using I
   have hBxBV : M.mem BxB V_δ := by balance [ZFC.h_product_l]
   have hRV : M.mem R_J V_δ := v_subset_mem_l I hVδ hBxBV fun v hv => by
-    obtain_dep ⟨p, q, hKv⟩ := hCol.2.1 v hv
-    obtain_dep ⟨hp, hq, _⟩ := (hCol.2.2 p q).mp ⟨v, hKv, hv⟩
+    haveₛ⟨p, q, hKv⟩ := hCol.2.1 v hv
+    haveₛ⟨hp, hq, _⟩ := (hCol.2.2 p q).mp ⟨v, hKv, hv⟩
     exact (hBxB v).mpr ⟨p, hp, q, hq, (prep_kpair_iff_l hZF.1 I v p q).mpr hKv⟩
   balance via []
 
@@ -163,7 +164,7 @@ private theoremₛ fac_entry_map_l {M₁ M₂ : Structure.{u}}
     (hf : ∀ a y, M₂.mem y (f a) ↔ ∃ x, M₁.mem x a ∧ f x = y)
     {a b F : M₁.Domain} (hEnt : Entry_d M₁ a b F) :
     Entry_d M₂ (f a) (f b) (f F) := by
-  obtain_dep ⟨p, hKp, hpF⟩ := hEnt
+  haveₛ⟨p, hKp, hpF⟩ := hEnt
   have hKp' : KPair_d M₂ (f p) (f a) (f b) := by transferₛ from hKp via f
   exact ⟨f p, hKp', (hf F (f p)).mpr ⟨p, hpF, rfl⟩⟩
 
@@ -210,10 +211,10 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have _ := hφInj
   have hbδB : M.mem b_δ B_δ := (hGδ.proper b_δ hbδ).1
   have hbαB : M.mem b_α B_α := (hGα.proper b_α hbα).1
-  obtain_dep ⟨_, _, _, hSubSup, hSubNm⟩ := lcoll_on_sub_l hKP hSub hColα hColδ
-  obtain_dep ⟨S, hσS, hS⟩ := hσ
-  obtain_dep ⟨V_δ, _, hVδ_spec⟩ := support_values_l (O := O_δ) hZF hGδ hbδB (hSubSup S hS) e_δ hv_δ
-  obtain_dep ⟨V_α, hPairs_α, hVα_spec⟩ := support_values_l (O := O_α) hZF hGα hbαB hS e_α hv_α
+  haveₛ⟨_, _, _, hSubSup, hSubNm⟩ := lcoll_on_sub_l hKP hSub hColα hColδ
+  haveₛ⟨S, hσS, hS⟩ := hσ
+  haveₛ⟨V_δ, _, hVδ_spec⟩ := support_values_l (O := O_δ) hZF hGδ hbδB (hSubSup S hS) e_δ hv_δ
+  haveₛ⟨V_α, hPairs_α, hVα_spec⟩ := support_values_l (O := O_α) hZF hGα hbαB hS e_α hv_α
   let W₁ : E_T.Domain := φ V_δ
   let W₂ : E_T.Domain := e_T V_α
   let e_comb : M.Domain → E_T.Domain := fun x => e_T (e_α x)
@@ -232,7 +233,7 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hEntδ : Entry_d E_δ (e_δ t) u₀ V_δ := by
       have h' : Entry_d E_T (φ (e_δ t)) (φ u₀) (φ V_δ) := (hGrd t).symm ▸ hu₁
       transferₛ from h' via φ
-    obtain_dep ⟨s, _, hsEq, hqs⟩ := (hVδ_spec (e_δ t) u₀).mp hEntδ
+    haveₛ⟨s, _, hsEq, hqs⟩ := (hVδ_spec (e_δ t) u₀).mp hEntδ
     exact ⟨u₀, (hi_comb ((hGrd s).symm.trans (congrArg φ hsEq |>.trans (hGrd t)))) ▸ hqs, rfl⟩
   have hW₂_of t (ht : M.mem t S) {u} (hu : Qval_d M B_α R_α B_α G_α t u) :
       Entry_d E_T (e_comb t) (e_T u) W₂ :=
@@ -240,14 +241,14 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       ((hVα_spec (e_α t) u).mpr ⟨t, ht, rfl, hu⟩)
   have hW₂_to t (_ : M.mem t S) {u₂} (hu₂ : Entry_d E_T (e_comb t) u₂ W₂) :
       ∃ y₂, Qval_d M B_α R_α B_α G_α t y₂ ∧ e_T y₂ = u₂ := by
-    obtain_dep ⟨q, hKq, hqW₂⟩ := hu₂
+    haveₛ⟨q, hKq, hqW₂⟩ := hu₂
     obtain ⟨q₀, hq₀V, rfl⟩ := (he_T V_α q).mp hqW₂
-    obtain_dep ⟨a, b, hKq₀⟩ := hPairs_α q₀ hq₀V
+    haveₛ⟨a, b, hKq₀⟩ := hPairs_α q₀ hq₀V
     have hKe : KPair_d E_T (e_T q₀) (e_T a) (e_T b) := by transferₛ from hKq₀ via e_T
-    obtain_dep ⟨hEa, hEb⟩ := kpair_injective_l E_T hKq hKe
+    haveₛ⟨hEa, hEb⟩ := kpair_injective_l E_T hKq hKe
     have ha : e_α t = a := hi_T hEa
     subst a
-    obtain_dep ⟨s, _, hsEq, hqs⟩ := (hVα_spec (e_α t) b).mp ⟨q₀, hKq₀, hq₀V⟩
+    haveₛ⟨s, _, hsEq, hqs⟩ := (hVα_spec (e_α t) b).mp ⟨q₀, hKq₀, hq₀V⟩
     exact ⟨b, (hi_α hsEq) ▸ hqs, hEb.symm⟩
   let ρInd : Env E_T 3 := ((⟨Fin.elim0, fun _ => e_comb S⟩ : Env E_T 0).push W₂).push W₁ |>.push (e_comb S)
   let φInd : UnarySchema 3 := { code := closedₛ fac_ind_m }
@@ -261,7 +262,7 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨y₂, hy₂, rfl⟩ := hW₂_to t htS hEnt₂
     refine hET_ZF.1.eq_of_same_members (φ y₁) (e_T y₂) fun w => ⟨fun hw => ?_, fun hw => ?_⟩
     · obtain ⟨w₀, rfl⟩ := hφSurj w
-      obtain_dep ⟨s, p, hEnt_spt, hpGδ, hsw₀⟩ := (qval_mem_l O_δ hZF hGδ hy₁).mp ((hφMem w₀ y₁).mpr hw)
+      haveₛ⟨s, p, hEnt_spt, hpGδ, hsw₀⟩ := (qval_mem_l O_δ hZF hGδ hy₁).mp ((hφMem w₀ y₁).mpr hw)
       obtain ⟨hsS, hpBα⟩ := fillₛ supp_entry_l via []
       obtainₛ s_val from name_value_l (R := R_α) (z := B_α) (U := G_α) (⟨S, hsS, hS⟩ : Name_d M B_α s)
       haveₛ hSubEnt := fac_entry_map_l via [hZF.1, hET_ZF.1]
@@ -270,7 +271,7 @@ theoremₛ lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       exact hSubEq ▸ (he_T y₂ (e_T s_val)).mpr
         ⟨s_val, (qval_mem_l O_α hZF hGα hy₂).mpr ⟨s, p, hEnt_spt, (hAgree p hpBα).mpr hpGδ, hs_val⟩, rfl⟩
     · obtain ⟨w₀, hw₀y₂, rfl⟩ := (he_T y₂ w).mp hw
-      obtain_dep ⟨s, p, hEnt_spt, hpGα, hsw₀⟩ := (qval_mem_l O_α hZF hGα hy₂).mp hw₀y₂
+      haveₛ⟨s, p, hEnt_spt, hpGα, hsw₀⟩ := (qval_mem_l O_α hZF hGα hy₂).mp hw₀y₂
       obtain ⟨hsS, hpBα⟩ := fillₛ supp_entry_l via []
       obtainₛ s_val from name_value_l (R := R_δ) (z := B_δ) (U := G_δ)
         (hSubNm s ⟨S, hsS, hS⟩ : Name_d M B_δ s)
@@ -328,7 +329,7 @@ theoremₛ lcoll_factor_nice_family_l .. (hZFC)
     exact (hφMem (e_δ η) y_δ).mpr (hEq ▸ hGrd η ▸ (he_T y_α (e_T (e_α η))).mpr ⟨e_α η, hη, rfl⟩)
   · intro hη
     have hηT : E_T.mem (e_T (e_α η)) (e_T y_α) := hEq ▸ (hGrd η) ▸ (hφMem (e_δ η) y_δ).mp hη
-    obtain_dep ⟨w, hw, hwe⟩ := (he_T y_α (e_T (e_α η))).mp hηT
+    haveₛ⟨w, hw, hwe⟩ := (he_T y_α (e_T (e_α η))).mp hηT
     exact (hi_T hwe) ▸ hw
 
 end FactorNameAgreement

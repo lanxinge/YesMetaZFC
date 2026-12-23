@@ -19,8 +19,8 @@ theoremₛ selem_hull_bound_l (hZFC : M.Models ZFC) {ω κ c X R A} (hω : M.IsO
     (hκ : M.IsInfiniteCardinal I ω κ)
     (hM : Smdl_d I c X R) (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A κ) :
     ∃ N d S, Ssub_d I c d X R N S ∧ M.MemberSubset A N ∧ M.CardinalLessOrEqual I N κ ∧ Selem_d I ω c d := by
-  obtain_dep ⟨u, C, S, T, D, K, N, hK, hN, hn, hu, hc⟩ := fillₛ ssk_hull_bound_l via []
-  obtain_dep ⟨d, Q, hQ, he⟩ := selem_of_skolem_l I (ZFC.models_zf_l hZFC) hω hM hK.codes hN.2.1 hu hc
+  haveₛ⟨u, C, S, T, D, K, N, hK, hN, hn, hu, hc⟩ := ssk_hull_bound_l via []
+  haveₛ⟨d, Q, hQ, he⟩ := selem_of_skolem_l I (ZFC.models_zf_l hZFC) hω hM hK.codes hN.2.1 hu hc
   exact_pack ⟨N, d, Q, hQ, hN.1, hn, he⟩
 
 /-- 可数内部初等子模型是 κ=ω 的直接实例。 -/
@@ -42,8 +42,8 @@ theoremₛ selem_hull_collapse_l (hZFC) {ω c U R A} (hω)
       Smem_d I e B T ∧ Smap_d I ω e c B U j := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨X, d, S, hs, hAX, hx, he⟩ := selem_hull_l I hZFC hω hm.1 hA ha
-  obtain_dep ⟨B, F, j, e, T, hB, hf, hj, hp, ht, hk⟩ := fillₛ selem_collapse_l via []
+  haveₛ⟨X, d, S, hs, hAX, hx, he⟩ := selem_hull_l I hZFC hω hm.1 hA ha
+  haveₛ⟨B, F, j, e, T, hB, hf, hj, hp, ht, hk⟩ := selem_collapse_l via []
   obtainₛ v from hx
   exact_pack ⟨X, d, S, B, F, j, e, T, hs, hAX, ⟨v, hv⟩, he, hB, hf,
     ZF.exists_compositionInjection hZF I hj.1 hv, hp, ht, hk⟩
@@ -66,11 +66,11 @@ theoremₛ selem_club_hull_l (hZFC : M.Models ZFC) {ω c X R C A} (hω : M.IsOme
     (ha : M.CardinalLessOrEqual I A ω) : ∃ N d S,
       Ssub_d I c d X R N S ∧ Selem_d I ω c d ∧ M.MemberSubset A N ∧ M.mem N C := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨u, L, S, T, D, K, hK⟩ := ssk_exists_l I hZFC hω c hM.2.1
+  haveₛ⟨u, L, S, T, D, K, hK⟩ := ssk_exists_l I hZFC hω c hM.2.1
   letₛ J := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hK.codes) ⟨J, hJ.1⟩ hK.labels
-  obtain_dep ⟨N, hN, hAN, hc⟩ := fillₛ ZFC.fc_club_hull_l via [hK.params, hK.domain, hK.graph]
-  obtain_dep ⟨d, Q, hQ, he⟩ := selem_of_skolem_l I hZF hω hM hK.codes (hC.members N hN).1
+  haveₛ⟨N, hN, hAN, hc⟩ := ZFC.fc_club_hull_l via [hK.params, hK.domain, hK.graph]
+  haveₛ⟨d, Q, hQ, he⟩ := selem_of_skolem_l I hZF hω hM hK.codes (hC.members N hN).1
     (hK.point_mem_l I hZF hω hM hc) (hK.closed_l I (hC.members N hN).1 hc)
   balance via []
 
@@ -93,13 +93,13 @@ theoremₛ selem_trace_club_l (hZFC : M.Models ZFC) {ω c H R A X} (hω : M.IsOm
       ∀ Y, M.mem Y C → ∃ N d S, Ssub_d I c d H R N S ∧ Selem_d I ω c d ∧
         M.MemberSubset A N ∧ M.CardinalLessOrEqual I N ω ∧ ∀ x, M.mem x Y ↔ M.mem x N ∧ M.mem x X := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨u, V, S, T, D, K, hK⟩ := ssk_exists_l I hZFC hω c hM.2.1
+  haveₛ⟨u, V, S, T, D, K, hK⟩ := ssk_exists_l I hZFC hω c hM.2.1
   letₛ f := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hK.codes) ⟨f, hf.1⟩ hK.labels
-  obtain_dep ⟨C, hC, hc⟩ := ZFC.fc_trace_club_l I hZFC hω hK.params hK.domain hK.graph ht hA ha hX
+  haveₛ⟨C, hC, hc⟩ := ZFC.fc_trace_club_l I hZFC hω hK.params hK.domain hK.graph ht hA ha hX
   refine ⟨C, hC, fun Y hY => ?_⟩
-  obtain_dep ⟨N, hn, hCount, he⟩ := (hc Y).mp hY
-  obtain_dep ⟨d, S', hSub, hElem⟩ := selem_of_skolem_l I hZF hω hM hK.codes hn.2.2.1
+  haveₛ⟨N, hn, hCount, he⟩ := (hc Y).mp hY
+  haveₛ⟨d, S', hSub, hElem⟩ := selem_of_skolem_l I hZF hω hM hK.codes hn.2.2.1
     (hK.point_mem_l I hZF hω hM hn.2.2.2.1) (hK.closed_l I hn.2.2.1 hn.2.2.2.1)
   balance via [hn]
 

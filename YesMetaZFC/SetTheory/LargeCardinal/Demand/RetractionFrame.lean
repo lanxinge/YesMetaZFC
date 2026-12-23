@@ -63,8 +63,8 @@ theoremₛ td_retraction_frame_l {ω A F₀ R π S U V z one a}
     (separated : Td_separated_d S) (empty : ∀ x, ¬ M.mem x z) (succ : M.SuccessorOf one z) :
     ∃ P Y F₁ F₂ F T W, Td_frame_d hZF (fun i => [ω,A,U,V,P,Y,F₀,F₁,F₂,F,π,S,T,one,W].get i) ∧
       Td_tree_d I ω A W ∧ Td_separated_d W := by
-  obtain_dep ⟨P,Y,F,T,W,pair,triple,space,tree,pull,inverse,fill,_,target,letters,disjoint⟩ :=
-    (fillₛ td_retraction_tree_l via [])
+  haveₛ⟨P,Y,F,T,W,pair,triple,space,tree,pull,inverse,fill,_,target,letters,disjoint⟩ :=
+    td_retraction_tree_l via []
   obtain ⟨F₁,left⟩ := ZF.fseq_space_exists_l I hZF hw U
   obtain ⟨F₂,right⟩ := ZF.fseq_space_exists_l I hZF hw V
   exact_pack ⟨P,Y,F₁,F₂,F,T,W,⟨hw,pair,triple,inputs,left,right,space,tree,inverse,alphabet,letters,pull,fill⟩,target,disjoint⟩

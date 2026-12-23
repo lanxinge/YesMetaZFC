@@ -128,8 +128,8 @@ theoremₛ atomic_reflection (h𝒩)
     .. (env values hv membership) {left right}
     (hl hr) :
     FormulaReflects env values (atomicBody membership left right) := by
-  obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
-  obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
+  haveₛ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
+  haveₛ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
   have transfer := atomic_transport h𝒩 env values hv membership
   cases membership with
   | false =>

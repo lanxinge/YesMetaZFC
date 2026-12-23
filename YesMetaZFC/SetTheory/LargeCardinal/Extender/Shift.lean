@@ -26,7 +26,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (dd : Rd_entry_d d d' π) (sub : M.MemberSubset δ d') (inj : Co_inj0_d ζ ζ' s)
     (push : Ew_push_d ω ζ ζ' F F' π s)
 include hw ob lx base map dd sub inj push
-variable (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω δ ζ' Y F' G' R')
+variable (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
 include raw out
 variable (oa : M.IsOrdinal α) (ly : InnerModel.Ja_value_d B α Y) (dy : M.mem δ Y)
     (target : Ew_source_d k ω δ ζ' Y F')
@@ -40,12 +40,12 @@ theoremₛ Ew_raw_d.shift_to_l (im : Wc_map_d G' R' V J') (new : Ew_diag_d δ ζ
   have dx := map.inject.1.input_mem_of_pairMember dd
   haveₛ src := ja_generated_source_l via [lx]
   haveₛ dst := ja_generated_source_l via [ly]
-  obtain_dep ⟨L,m⟩ := fillₛ raw.motion_l via []
+  haveₛ⟨L,m⟩ := raw.motion_l via []
   have low := wf_of_map_l Z (im.well_founded_l k) m.1 fun _ _ _ _ =>
     m.relation_l Z hw ob lx base map dd sub inj push raw out
-  obtain_dep ⟨U,J,col⟩ := wc_map_exists_l Z low
-  obtain_dep ⟨j,old,f,co⟩ := fillₛ raw.embedding_l via []
-  obtain_dep ⟨τ,lift,sq⟩ := fillₛ m.collapse_l via []
+  haveₛ⟨U,J,col⟩ := wc_map_exists_l Z low
+  haveₛ⟨j,old,f,co⟩ := raw.embedding_l via []
+  haveₛ⟨τ,lift,sq⟩ := m.collapse_l via []
   exact ⟨U,J,j,L,τ,col,old,f,co,m,sq,lift,
     fun _ _ _ _ => sq.diagonal_l Z hw src base.nonempty map dd sub raw out oa ly dy target m col im old new⟩
 
@@ -56,9 +56,9 @@ theoremₛ Ew_raw_d.shift_l (wf : Wf_rel_d G' R') :
       Ew_diag_d δ ζ' J' j₀ ∧ Ra_delta_map_d k Y V j₀ ∧ Ra_cofinal_d V j₀ ∧
       Ew_motion_d ζ ζ' δ π s G G' L ∧ Ew_square_d J L J' τ ∧ Ra_delta_map_d k U V τ ∧
       ∀ x y u v, Rd_entry_d x y π → Rd_entry_d x u j → Rd_entry_d y v j₀ → Rd_entry_d u v τ := by
-  obtain_dep ⟨V,J',im⟩ := wc_map_exists_l Z wf
-  obtain_dep ⟨j₀,new,g,co'⟩ := fillₛ out.embedding_l via []
-  obtain_dep ⟨U,J,j,L,τ,col,old,f,co,m,sq,lift,comm⟩ :=
+  haveₛ⟨V,J',im⟩ := wc_map_exists_l Z wf
+  haveₛ⟨j₀,new,g,co'⟩ := out.embedding_l via []
+  haveₛ⟨U,J,j,L,τ,col,old,f,co,m,sq,lift,comm⟩ :=
     raw.shift_to_l Z hw ob lx base map dd sub inj push out oa ly dy target im new
   exact ⟨col.well_founded_l k,U,V,J,J',j,j₀,L,τ,col,im,old,f,co,new,g,co',m,sq,lift,comm⟩
 

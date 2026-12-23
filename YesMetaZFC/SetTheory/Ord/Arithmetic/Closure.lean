@@ -44,7 +44,7 @@ private theorem ordinalClassFunction_of_arithmetic
       · balance [hZero]
       · have hPredMem : ℳ.mem predecessor α := (hSucc predecessor).mpr (Or.inr fun _ => Iff.rfl)
         exact hSuccStep hPredOrd hSucc (fun prev hPrev => hPrevious predecessor hPredMem prev hPrev) hValue
-      · obtain_dep ⟨range, hRange, hUnion⟩ := hLimitStep hLimit hValue
+      · haveₛ⟨range, hRange, hUnion⟩ := hLimitStep hLimit hValue
         refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
         intro member hMember
         balance via [(hRange member).mp hMember]
@@ -64,7 +64,7 @@ theoremₛ ordinalAddition_isOrdinalClassFunction
     (ordinalAddition_isClassFunctionOnOrdinals hZF 𝕀 left)
     (fun hE hV => by simpa [(ordinalAddition_zero_iff hZF 𝕀 hE).mp hV] using hLeft)
     (fun hPred hS hPrev hV => by
-      obtain_dep ⟨prev, hPV, hVS⟩ := (ordinalAddition_successor_iff hZF 𝕀 hPred hS).mp hV
+      haveₛ⟨prev, hPV, hVS⟩ := (ordinalAddition_successor_iff hZF 𝕀 hPred hS).mp hV
       balance [KP.successor_isOrdinal, ZF.modelsKP, hPrev])
     (fun hL hV => (ordinalAddition_limit_iff hZF 𝕀 hL).mp hV)
 /-- 两个序数的序数加法值仍是序数。 -/
@@ -86,7 +86,7 @@ theoremₛ ordinalMultiplication_isOrdinalClassFunction
     (ordinalMultiplication_isClassFunctionOnOrdinals hZF 𝕀 left)
     (fun hE hV => Structure.IsOrdinal.of_no_members ((ordinalMultiplication_zero_iff hZF 𝕀 hLeft hE).mp hV))
     (fun hPred hS hPrev hV => by
-      obtain_dep ⟨prev, hPV, hVA⟩ := (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hPred hS).mp hV
+      haveₛ⟨prev, hPV, hVA⟩ := (ordinalMultiplication_successor_iff hZF 𝕀 hLeft hPred hS).mp hV
       balance [ordinalAddition_isOrdinal, hPrev])
     (fun hL hV => (ordinalMultiplication_limit_iff hZF 𝕀 hLeft hL).mp hV)
 /-- 两个序数的序数乘法值仍是序数。 -/
@@ -112,7 +112,7 @@ theoremₛ ordinalExponentiation_isOrdinalClassFunction
     (fun hE hV => KP.ordinalOne_isOrdinal (ZF.modelsKP hZF)
       ((ordinalExponentiation_zero_iff hZF 𝕀 hBase hE).mp hV))
     (fun hPred hS hPrev hV => by
-      obtain_dep ⟨prev, hPV, hVM⟩ := (ordinalExponentiation_successor_iff hZF 𝕀 hBase hPred hS).mp hV
+      haveₛ⟨prev, hPV, hVM⟩ := (ordinalExponentiation_successor_iff hZF 𝕀 hBase hPred hS).mp hV
       balance [ordinalMultiplication_isOrdinal, hPrev])
     (fun hL hV => (ordinalExponentiation_limit_iff hZF 𝕀 hBase hL).mp hV)
 /-- 序数底数与序数指数的幂仍是序数。 -/

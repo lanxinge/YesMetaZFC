@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Separation.Atomic
 import YesMetaZFC.Model.SetTheory.ProjectBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 Project 公式的集合内真值表
 
@@ -48,7 +49,7 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
   case truth m =>
     simpa only [Formula.satisfies_truth_iff] using rt_power_l hKP hC hU n
   case falsum m =>
-    obtain_dep ⟨R, hRC, hR⟩ := rt_power_l hKP hC hU n
+    haveₛ⟨R, hRC, hR⟩ := rt_power_l hKP hC hU n
     simpa only [Formula.satisfies_falsum_iff, not_true_eq_false] using rt_neg_l hKP hC hU hRC hR
   case mem m x y =>
     obtain ⟨i, rfl⟩ := rt_term_l x hφ.1
@@ -62,7 +63,7 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
       simpa only [Formula.satisfies_atom_subset_iff, hi, hj, Term.eval_bound] using!
         rt_subset_l hKP hC hU (f i) (f j)
     | extensionalEq =>
-      obtain_dep ⟨R, hRC, hR⟩ := rt_eq_l hKP hC hU hu (f i) (f j)
+      haveₛ⟨R, hRC, hR⟩ := rt_eq_l hKP hC hU hu (f i) (f j)
       refine ⟨R, hRC, hR.congr_l fun e => ?_⟩
       simp only [Formula.satisfies_atom_extensionalEq_iff, hi, hj, Term.eval_bound]
       change (e (f i) = e (f j)) ↔ ∀ z : (rt_model_l U hn).Domain,
@@ -71,28 +72,28 @@ theoremₛ rt_formula_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C) (hU : M.m
   case neg φ ih =>
     balance [rt_neg_l] via [ih hφ f]
   case conj φ ψ ih jh =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ.1 f
-    obtain_dep ⟨S, hSC, hS⟩ := jh hφ.2 f
+    haveₛ⟨R, hRC, hR⟩ := ih hφ.1 f
+    haveₛ⟨S, hSC, hS⟩ := jh hφ.2 f
     simpa only [Formula.satisfies_conj_iff] using rt_and_l hKP hC hRC hSC hR hS
   case disj φ ψ ih jh =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ.1 f
-    obtain_dep ⟨S, hSC, hS⟩ := jh hφ.2 f
+    haveₛ⟨R, hRC, hR⟩ := ih hφ.1 f
+    haveₛ⟨S, hSC, hS⟩ := jh hφ.2 f
     simpa only [Formula.satisfies_disj_iff] using rt_or_l hKP hC hRC hSC hR hS
   case imp φ ψ ih jh =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ.1 f
-    obtain_dep ⟨S, hSC, hS⟩ := jh hφ.2 f
+    haveₛ⟨R, hRC, hR⟩ := ih hφ.1 f
+    haveₛ⟨S, hSC, hS⟩ := jh hφ.2 f
     simpa only [Formula.satisfies_imp_iff] using rt_imp_l hKP hC hU hRC hSC hR hS
   case iff φ ψ ih jh =>
     balance [rt_iff_l] via [ih hφ.1 f, jh hφ.2 f]
   case forallE φ ih =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
-    obtain_dep ⟨S, hSC, hS⟩ := fillₛ rt_forall_l via []
+    haveₛ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
+    haveₛ⟨S, hSC, hS⟩ := rt_forall_l via []
     refine ⟨S, hSC, hS.congr_l fun e => ?_⟩
     rw [Formula.satisfies_forall_iff]
     balance [forall_congr', rt_env_push_l]
   case existsE φ ih =>
-    obtain_dep ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
-    obtain_dep ⟨S, hSC, hS⟩ := rt_exists_l hKP hC hRC hR
+    haveₛ⟨R, hRC, hR⟩ := ih hφ (Fin.cases 0 (fun i => (f i).succ))
+    haveₛ⟨S, hSC, hS⟩ := rt_exists_l hKP hC hRC hR
     refine ⟨S, hSC, hS.congr_l fun e => ?_⟩
     rw [Formula.satisfies_exists_iff]
     balance [exists_congr, rt_env_push_l]
@@ -108,7 +109,7 @@ theoremₛ rt_delta_l (hKP) .. (hC hU hu hn)
     {m n} (φ hφ) (hd : φ.IsDelta0) (f) :
     ∃ R, M.mem R C ∧ Rt_table_d U
       (fun e => Formula.satisfies (⟨fun i => (e (f i)).val, fun _ => (e 0).val⟩ : Env M m) φ) R := by
-  obtain_dep ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ hφ f
+  haveₛ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ hφ f
   exact ⟨R, hRC, hR.congr_l fun e => by transferₛ via hu⟩
 
 end YesMetaZFC.SetTheory.InnerModel

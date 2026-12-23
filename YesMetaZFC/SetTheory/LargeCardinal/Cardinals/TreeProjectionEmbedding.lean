@@ -17,20 +17,20 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
     (wX : M.mem ω X) (aa : Rd_entry_d A A' j) (tt : Rd_entry_d T T' j)
     (space : Fseq_space_d I ω A F) (space' : Fseq_space_d I ω A' F')
     (p : Tp_projection_d I ω ω A F T x) : Tp_projection_d I ω ω A' F' T' x := by
-  obtain_dep ⟨q,fq,branch,proj⟩ := p
+  haveₛ⟨q,fq,branch,proj⟩ := p
   have nat := map.natural_l Z hw tx ty src dst wX
   obtainₛ f, cut := ⟪j ↾ A⟫ using I
   have typed := cut.isSetFunctionFromTo map.1.1 (tx A (by chaseₛ))
   have into {u v} (uv : Rd_entry_d u v f) : M.mem v A' := by
-    obtain_dep ⟨ha,h⟩ := (cut.2 u v).mp uv
+    haveₛ⟨ha,h⟩ := (cut.2 u v).mp uv
     exact (map.member_l I Z hw src dst h aa).mp ha
   have fn : M.IsSetFunctionFromTo I f A A' :=
     fn0_function_l (ZF.modelsKP Z) ((fn0_of_function_l (ZF.modelsKP Z) typed).retarget_l (fun _ _ => into))
-  obtain_dep ⟨q',fq',rec⟩ := ZF.fseq_compose_l I Z fn fq
+  haveₛ⟨q',fq',rec⟩ := ZF.fseq_compose_l I Z fn fq
   refine ⟨q',fq',?_,proj.1,?_⟩
   · refine_balance [Iff.mpr, tree_branch_l]
     intro n hn
-    obtain_dep ⟨s,hs,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
+    haveₛ⟨s,hs,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
     chaseₛ [map.1, (tx T (map.1.1.input_mem_of_pairMember tt) s hs)] at s as ⟨t,_,st⟩
     have small := hw.transitive (ZF.modelsKP Z) n hn
     have fs := rs.isSetFunctionFromTo fq small
@@ -38,22 +38,22 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
       (fn0_of_function_l (ZF.modelsKP Z) fs))
     refine ⟨t,(map.member_l I Z hw src dst st tt).mp hs,(ds_restrict_iff_l I ft fq'.1).mpr ?_⟩
     intro p hp
-    obtain_dep ⟨i,v,code⟩ := ft.1.1 p hp
+    haveₛ⟨i,v,code⟩ := ft.1.1 p hp
     have iv : Rd_entry_d i v t := ⟨p,code,hp⟩
     chaseₛ as hi : M.mem i n
     chaseₛ [fs] at i as ⟨u,hu,iu⟩
     chaseₛ [fn] at u as ⟨v',_,uv'⟩
     have iv' := (map.entry_l Z hw tx ty src dst (nat i (small i hi)) ((cut.2 u v').mp uv').2 st).mp iu
     have eq := ft.1.2 i v' v iv' iv
-    obtain_dep ⟨p',code',hp'⟩ := (rec.2 i v).mpr ⟨u,((rs.2 i u).mp iu).2,eq ▸ uv'⟩
+    haveₛ⟨p',code',hp'⟩ := (rec.2 i v).mpr ⟨u,((rs.2 i u).mp iu).2,eq ▸ uv'⟩
     exact kpair_unique_l M Z.1 code' code ▸ hp'
   · intro i a
     have push {a} (ia : Rd_entry_d i a x) : ∃ v b, Rd_entry_d i v q' ∧ KPair_d M v a b := by
-      obtain_dep ⟨u,b,iu,pair⟩ := (proj.2 i a).mp ia
+      haveₛ⟨u,b,iu,pair⟩ := (proj.2 i a).mp ia
       chaseₛ as ua : M.mem u A
       have uX := tx A (by chaseₛ) u ua
       have bX : M.mem b X := by
-        obtain_dep ⟨_,t,_,tb,ht⟩ := pair
+        haveₛ⟨_,t,_,tb,ht⟩ := pair
         exact tx t (tx u uX t ((ht t).mpr (.inr rfl))) b ((tb b).mpr (.inr rfl))
       chaseₛ [map.1] at b as ⟨b',_,bb⟩
       chaseₛ [fn] at u as ⟨v,_,uv⟩
@@ -62,7 +62,7 @@ theoremₛ Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x}
     refine ⟨push,?_⟩
     rintro ⟨v,b,iv,pair⟩
     chaseₛ [proj.1] at i as ⟨a',_,ia'⟩
-    obtain_dep ⟨v',b',iv',pair'⟩ := push ia'
+    haveₛ⟨v',b',iv',pair'⟩ := push ia'
     have eq := fq'.1.2 i v' v iv' iv
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
 
@@ -95,7 +95,7 @@ theoremₛ Tp_chart_d.external_l .. (src) (tr : M.TransitiveSet X)
   let J := kp_pair_l (ZF.modelsKP ZN)
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src tr
-  obtain_dep ⟨wn,pair,words,tree⟩ := chart
+  haveₛ⟨wn,pair,words,tree⟩ := chart
   refine ⟨by balance [image_fseq_l] ,fun x fx => ?_⟩
   have fn := fn0_function_l (ZF.modelsKP ZN) ((smem_fn0_l I Z.1 src tr w w x).mpr fx)
   exact ⟨by balance [Tp_projection_d.image_l] ,

@@ -13,8 +13,8 @@ theoremₛ nm_club_sample_l (Z : M.Models ZFC) {ω κ F}
     (hw : M.IsOmega ω) (wκ : M.mem ω κ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) κ)
     (club : Oc_club_filter_d κ F) : Nm_sample_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω κ F := by
   intro P fn
-  obtain_dep ⟨C, hC, meet⟩ := fillₛ oc_filter_small_inter_l via []
-  obtain_dep ⟨e, he, inc⟩ := oc_club_increasing_l (ZFC.models_zf_l Z) reg hC
+  haveₛ⟨C, hC, meet⟩ := oc_filter_small_inter_l via []
+  haveₛ⟨e, he, inc⟩ := oc_club_increasing_l (ZFC.models_zf_l Z) reg hC
   exact ⟨C, κ, e, hC.1.1, reg.isCardinal, wκ, he, inc, meet⟩
 
 /-- 对每个商类同时选择一个支撑项，把隶属沿实际选择图回拉。 -/
@@ -29,10 +29,10 @@ theoremₛ nm_labeled_wf_l (Z) {ω κ ℓ F X C E}
   let z := ZFC.models_zf_l Z
   let k := ZF.modelsKP z
   let I := kp_pair_l k
-  obtain_dep ⟨_, f, fn, pick⟩ := ZFC.collect_choice_l I Z φ ρ C total
+  haveₛ⟨_, f, fn, pick⟩ := ZFC.collect_choice_l I Z φ ρ C total
   obtainₛ A, ran := ⟪ranₛ(f)⟫
   have fa := (fn0_of_function_l k fn).retarget_l (C := A) (fun x t xt => (ran t).mpr ⟨x, xt⟩)
-  obtain_dep ⟨R, edge⟩ := nm_edge_relation_l z (A := A) (U := F)
+  haveₛ⟨R, edge⟩ := nm_edge_relation_l z (A := A) (U := F)
   have wf := nm_support_relation_wf_l Z hw oℓ (A := A) (X := X) (R := R)
     (fun t ht => ((ran t).mp ht).elim fun x xt => arity x t (pick x t xt))
     (fun t u tu => ((edge t u).mp tu).2.2) sample
@@ -49,7 +49,7 @@ theoremₛ nm_club_support_wf_l (Z) {ω κ ℓ F S G X}
       (∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H F ∧ Nm_edge_d z H t u) ∧
       Wf_rel_d A R := by
   let z := ZFC.models_zf_l Z
-  obtain_dep ⟨A, R, terms, edge⟩ := nm_support_edges_l z (ℓ := ℓ) (U := F) (G := G) hw
+  haveₛ⟨A, R, terms, edge⟩ := nm_support_edges_l z (ℓ := ℓ) (U := F) (G := G) hw
   exact ⟨A, R, terms, edge, nm_support_relation_wf_l Z hw oℓ
     (fun t ht => ((terms t).mp ht).arity_l z space funs) (fun t u h => ((edge t u).mp h).2.2) (nm_club_sample_l Z hw wκ reg club)⟩
 

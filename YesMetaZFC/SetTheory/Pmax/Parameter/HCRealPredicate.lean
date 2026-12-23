@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCRealObject
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 直接将实数图与坍塌的根作比较 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -35,7 +36,7 @@ include Z in
 theoremₛ kc_nat_value_l {ω z f g b e D T F x} (hw : M.IsOmega ω) (ef : Fn0_d ω ω e)
     (cert : Kc_iso_d ω z f g b D T F x) (rows : Kc_nat_rows_d ω f g b e) {n i a}
     (ni : Rd_entry_d n i e) (ia : Rd_entry_d i a F) : a = n := by
-  obtain_dep ⟨R,wf,mems⟩ := wf_membership_l Z ω
+  haveₛ⟨R,wf,mems⟩ := wf_membership_l Z ω
   let ρ : Env M 2 := ⟨fun i => [e,F].get i,fun _ => ω⟩
   let φ : UnarySchema 2 := {code := closedₛ set! (x v z) ⟪∀ u y, ⌜rd_entry0_m⌝ₚ(x, u, v) →
     ⌜rd_entry0_m⌝ₚ(u, y, z) → y = x⟫}
@@ -51,7 +52,7 @@ theoremₛ kc_nat_value_l {ω z f g b e D T F x} (hw : M.IsOmega ω) (ef : Fn0_d
     intro d
     constructor
     · intro da
-      obtain_dep ⟨j,jw,jd,ji⟩ := cert.child_l ia da
+      haveₛ⟨j,jw,jd,ji⟩ := cert.child_l ia da
       chaseₛ
     · intro dn
       have dw := hw.transitive kp n nw d dn
@@ -70,12 +71,12 @@ theoremₛ kc_nat_rows_exists_l {ω z f g b D T F r} (hw)
   have tr := cert.2.2.2.1
   have rT := (cert.fn_l.bound_l cert.root_l).2
   have nat n (nw : M.mem n ω) : M.mem n T := by
-    obtain_dep ⟨j,_,p,pair,pr⟩ := rf.2.1 n nw
+    haveₛ⟨j,_,p,pair,pr⟩ := rf.2.1 n nw
     balance via [(kpair_union_l M pair n).mpr (.inl rfl)]
   obtainₛ (point) e, fn, row := ⟪n ∈ ω ↦ i ∈ ω | Rd_entry_d(i, n, F)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨i, hi, h⟩ := cert.2.2.2.2.2.1 n (nat n nw)
+    haveₛ⟨i, hi, h⟩ := cert.2.2.2.2.2.1 n (nat n nw)
     exact ⟨i, cert.1 i hi, h, fun _ b => cert.inj_l h b⟩
   refine ⟨e,fn0_of_function_l kp fn,?_,row⟩
   intro n nw i iw ni
@@ -97,7 +98,7 @@ private theoremₛ kc_two_l {ω z f g b D T F x i j k a c p}
   · intro h d
     refine ⟨?_,?_⟩
     · intro dp
-      obtain_dep ⟨l,lw,ld,lk⟩ := cert.child_l kp₀ dp
+      haveₛ⟨l,lw,ld,lk⟩ := cert.child_l kp₀ dp
       rcases (h l lw).mp lk with rfl | rfl
       · exact .inl (fn.1.2 _ d a ld ia)
       · exact .inr (fn.1.2 _ d c ld jc)
@@ -121,7 +122,7 @@ theoremₛ kc_pair_row_l {ω z f g b e D T F x n m k p} (hw ef cert rows)
     (nw : M.mem n ω) (mw : M.mem m ω) (kp₀) :
     Kc_pair_row_d ω f g b e n m k ↔ KPair_d M p n m := by
   have val {q i} (qi : Rd_entry_d q i e) : Rd_entry_d i q F := by
-    obtain_dep ⟨qw,iw⟩ := ef.bound_l qi
+    haveₛ⟨qw,iw⟩ := ef.bound_l qi
     chaseₛ [cert.fn_l, ((cert.2.1 i iw).mpr (rows q qw i iw qi).1)] at i as ⟨a,_,ia⟩
     haveₛ eq := kc_nat_value_l via []
     exact eq ▸ ia
@@ -137,8 +138,8 @@ theoremₛ kc_pair_row_l {ω z f g b e D T F x n m k p} (hw ef cert rows)
   · rintro ⟨a,c,an,ac,pac⟩
     chaseₛ [ef] at n as ⟨i,iw,ni⟩
     chaseₛ [ef] at m as ⟨j,jw,mj⟩
-    obtain_dep ⟨s,sw,sa,_⟩ := cert.child_l kp₀ ((pac a).mpr (.inl rfl))
-    obtain_dep ⟨t,tw,tc,_⟩ := cert.child_l kp₀ ((pac c).mpr (.inr rfl))
+    haveₛ⟨s,sw,sa,_⟩ := cert.child_l kp₀ ((pac a).mpr (.inl rfl))
+    haveₛ⟨t,tw,tc,_⟩ := cert.child_l kp₀ ((pac c).mpr (.inr rfl))
     exact_pack ⟨i,iw,j,jw,ni,mj,s,sw,t,tw,
       (kc_two_l Z cert (val ni) (val ni) sa).mpr (fun d => (an d).trans ⟨Or.inl,fun h => h.elim id id⟩),
       by balance [Iff.mpr, kc_two_l, val] ,by balance [Iff.mpr, kc_two_l]⟩
@@ -153,12 +154,12 @@ theoremₛ kc_real_rows_l {ω z f g b e D T F x r} (hw ef rf) (cert : Kc_iso_d �
     intro p
     constructor
     · intro px
-      obtain_dep ⟨k,kw,kp₀,kz⟩ := cert.child_l cert.root_l px
-      obtain_dep ⟨n, nw, m, mw, ⟨q,qn,qr⟩, row⟩ := h.1 k kw kz
+      haveₛ⟨k,kw,kp₀,kz⟩ := cert.child_l cert.root_l px
+      haveₛ⟨n, nw, m, mw, ⟨q,qn,qr⟩, row⟩ := h.1 k kw kz
       exact (kpair_unique_l M Z.1 qn ((kc_pair_row_l Z hw ef cert rows nw mw kp₀).mp row)) ▸ qr
     · intro pr
-      obtain_dep ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
-      obtain_dep ⟨k,kw,kz,row⟩ := h.2 n nw m mw ⟨p,pair,pr⟩
+      haveₛ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
+      haveₛ⟨k,kw,kz,row⟩ := h.2 n nw m mw ⟨p,pair,pr⟩
       chaseₛ [cert.fn_l, ((cert.2.1 k kw).mpr kz.1)] at k as ⟨q,_,kq⟩
       exact (kpair_unique_l M Z.1 ((kc_pair_row_l Z hw ef cert rows nw mw kq).mp row) pair) ▸
         (cert.edge_l kq cert.root_l).mp kz
@@ -167,10 +168,10 @@ theoremₛ kc_real_rows_l {ω z f g b e D T F x r} (hw ef rf) (cert : Kc_iso_d �
     · intro k kw kz
       chaseₛ [cert.fn_l, ((cert.2.1 k kw).mpr kz.1)] at k as ⟨p,_,kp₀⟩
       have pr := (cert.edge_l kp₀ cert.root_l).mp kz
-      obtain_dep ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
+      haveₛ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
       exact_pack ⟨n,nw,m,mw,⟨p,pair,pr⟩,by balance [Iff.mpr, kc_pair_row_l]⟩
     · rintro n nw m mw ⟨p,pair,pr⟩
-      obtain_dep ⟨k,kw,kp₀,kz⟩ := cert.child_l cert.root_l pr
+      haveₛ⟨k,kw,kp₀,kz⟩ := cert.child_l cert.root_l pr
       exact ⟨k,kw,kz,by balance [Iff.mpr, kc_pair_row_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

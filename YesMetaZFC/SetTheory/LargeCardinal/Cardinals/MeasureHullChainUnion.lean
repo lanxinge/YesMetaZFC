@@ -16,10 +16,10 @@ theoremₛ mh_skolem_closed_l (hZF : M.Models ZF) {ω c H u C N}
     (hNH : M.MemberSubset N H) (hu : M.mem u N) (tv : Stv_d I ω c H C N) :
     Ssk_closed_d I ω c H u C N := by
   intro a i n s ha hi hn hs existsWitness
-  obtain_dep ⟨f, fill, hf⟩ := senv_fill_exists_l I hZF hs hu
+  haveₛ⟨f, fill, hf⟩ := senv_fill_exists_l I hZF hs hu
   have hsH := hs.mono_target_l I hNH
-  obtain_dep ⟨x, hx, witness⟩ := existsWitness
-  obtain_dep ⟨g, update, _⟩ := senv_update_exists_l I hZF (hf.mono_target_l I hNH) hi hx
+  haveₛ⟨x, hx, witness⟩ := existsWitness
+  haveₛ⟨g, update, _⟩ := senv_update_exists_l I hZF (hf.mono_target_l I hNH) hi hx
   have truth := (ssk_wit_decode_l I hZF.1 hn hsH fill update).mp witness
   balance via [tv a i f ha hi hf ⟨x, g, hx, update, truth⟩]
 
@@ -33,22 +33,22 @@ theoremₛ mh_elementary_union_l (hZF) {ω c H R D N}
     ∃ d S, Ssub_d I c d H R N S ∧ Selem_d I ω c d := by
   obtain ⟨C, codes⟩ := scode_exists_l I hZF hω
   obtain ⟨A₀, ha₀⟩ := hne
-  obtain_dep ⟨d₀, S₀, sub₀, _⟩ := stages A₀ ha₀
+  haveₛ⟨d₀, S₀, sub₀, _⟩ := stages A₀ ha₀
   obtain ⟨u, hu₀⟩ := sub₀.target.2.1
   have huN := (union u).mpr ⟨A₀, ha₀, hu₀⟩
   have hNH : M.MemberSubset N H := by
     intro x hx
-    obtain_dep ⟨A, ha, hxA⟩ := (union x).mp hx
-    obtain_dep ⟨d, S, sub, _⟩ := stages A ha
+    haveₛ⟨A, ha, hxA⟩ := (union x).mp hx
+    haveₛ⟨d, S, sub, _⟩ := stages A ha
     balance [sub.subset]
   refine_balance [selem_of_skolem_l]
   intro a i n s ha hi hn hs witness
-  obtain_dep ⟨A, hAD, hsA⟩ := ZF.fc_directed_fseq_l I hZF hω ⟨A₀, ha₀⟩ union directed n hn s hs
-  obtain_dep ⟨B, hBD, hAB, hA₀B⟩ := directed A A₀ hAD ha₀
-  obtain_dep ⟨d, S, sub, elem⟩ := stages B hBD
+  haveₛ⟨A, hAD, hsA⟩ := ZF.fc_directed_fseq_l I hZF hω ⟨A₀, ha₀⟩ union directed n hn s hs
+  haveₛ⟨B, hBD, hAB, hA₀B⟩ := directed A A₀ hAD ha₀
+  haveₛ⟨d, S, sub, elem⟩ := stages B hBD
   haveₛ tv := stv_of_selem_l via []
   haveₛ closed := mh_skolem_closed_l via [sub.subset, hA₀B u hu₀]
-  obtain_dep ⟨x, hxB, hx⟩ := closed a i n s ha hi hn (hsA.mono_target_l I hAB) witness
+  haveₛ⟨x, hxB, hx⟩ := closed a i n s ha hi hn (hsA.mono_target_l I hAB) witness
   exact ⟨x, (union x).mpr ⟨B, hBD, hxB⟩, hx⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

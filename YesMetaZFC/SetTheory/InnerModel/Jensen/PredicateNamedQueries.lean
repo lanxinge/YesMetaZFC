@@ -89,7 +89,7 @@ theoremₛ Ra_pr1_d.jobs_l (proj : Ra_pr1_d k ω c X σ)
     ∃ H, Ra_closed_d H Y ∧ ∀ x, M.mem x H ↔ M.mem x Y ∧ Rnm_job_d k ω c X B s o a p x := by
   let η : Env N₀ 3 := ⟨fun i => [⟨s,sx⟩,⟨a,ax⟩,⟨p,px⟩].get i,fun _ => ⟨p,px⟩⟩
   obtain ⟨φ,pr,cf,read⟩ := fillₛ rnm_job_formula_l via [o]
-  obtain_dep ⟨u,n,F,r,i,b,v,ha,iw,bw,fn,query⟩ :=
+  haveₛ⟨u,n,F,r,i,b,v,ha,iw,bw,fn,query⟩ :=
     pr_s1_query_l Z hw hs (ja_value_trans_l K lx) (fun _ h => h) px pr cf η (fun j => (η.bound j).property)
   obtainₛ H,cut := ⟪x ∈ Y | Ssk_wit_d(ω,c,X,p,u,i,v,x)⟫ using I
   have defH : Ra_s1_subset_d I ω c X Y H := ⟨u,n,F,r,b,v,p,i,ha,bw,fn,px,iw,cut⟩

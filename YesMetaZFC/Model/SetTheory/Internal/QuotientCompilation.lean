@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.QuotientInstructions
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRudimentary
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意内部公式的名字翻译
 
@@ -39,33 +40,33 @@ theoremₛ sq_compile_l (equal : BinarySchema l)
   let ρ : Env M 13 := ⟨fun i => [ω,X,R,E,Y,S,D,J,b,s,h,n,F].get i,fun _ => X⟩
   have sat t : φ.denote ρ t ↔ Sq_compile_d I ω X R E Y S D J b s h n F t :=
     readₛ sq_compile_sat_l I Z.1 ..
-  obtain_dep ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
+  haveₛ⟨T,ev⟩ := seval_exists_l I Z X R E F prog.2.1.1
   apply (sat r).mp (sfm_induction_l I Z prog φ ρ ?_ rn)
   intro r hr ih
   apply (sat r).mpr
-  obtain_dep ⟨a,ra⟩ := (prog.2.1.2.2 r).mp hr
+  haveₛ⟨a,ra⟩ := (prog.2.1.2.2 r).mp hr
   rcases prog.2.2 r a ra with
     ⟨i,j,code,iw,jw⟩ | ⟨i,j,code,iw,jw⟩ | ⟨i,j,code,ir,jr⟩ | ⟨i,j,code,_,jr⟩
   · obtain ⟨ib,jb⟩ := bound.operands_l I ra code
     intro m G base
-    obtain_dep ⟨m',H,t,ext,row⟩ := sq_binary_l I Z hw sy space sw par G₀ (bs _ ib) (bs _ jb) base
+    haveₛ⟨m',H,t,ext,row⟩ := sq_binary_l I Z hw sy space sw par G₀ (bs _ ib) (bs _ jb) base
     refine ⟨m',H,t,ext,fun f fe g gd rel keep => ?_⟩
-    obtain_dep ⟨x,xx,ix⟩ := ((old f).mp fe).2.2 i iw
-    obtain_dep ⟨y,yx,jy⟩ := ((old f).mp fe).2.2 j jw
-    obtain_dep ⟨p,py,ip⟩ := ((space g).mp gd).2.2 i iw
-    obtain_dep ⟨q,qy,jq⟩ := ((space g).mp gd).2.2 j jw
+    haveₛ⟨x,xx,ix⟩ := ((old f).mp fe).2.2 i iw
+    haveₛ⟨y,yx,jy⟩ := ((old f).mp fe).2.2 j jw
+    haveₛ⟨p,py,ip⟩ := ((space g).mp gd).2.2 i iw
+    haveₛ⟨q,qy,jq⟩ := ((space g).mp gd).2.2 j jw
     have edge := read.edge (x := ⟨p,py⟩) (y := ⟨q,qy⟩) (u := ⟨x,xx⟩) (v := ⟨y,yx⟩)
       (rel i ib x p ix ip) (rel j jb y q jy jq)
     exact (row g gd keep ⟨p,py⟩ ⟨q,qy⟩ ip jq).trans
       (edge.trans (fillₛ ssat_rel_l via []).symm)
   · obtain ⟨ib,jb⟩ := bound.operands_l I ra code
     intro m G base
-    obtain_dep ⟨m',H,t,ext,row⟩ := sq_binary_l I Z hw sy space sw par equal (bs _ ib) (bs _ jb) base
+    haveₛ⟨m',H,t,ext,row⟩ := sq_binary_l I Z hw sy space sw par equal (bs _ ib) (bs _ jb) base
     refine ⟨m',H,t,ext,fun f fe g gd rel keep => ?_⟩
-    obtain_dep ⟨x,xx,ix⟩ := ((old f).mp fe).2.2 i iw
-    obtain_dep ⟨y,yx,jy⟩ := ((old f).mp fe).2.2 j jw
-    obtain_dep ⟨p,py,ip⟩ := ((space g).mp gd).2.2 i iw
-    obtain_dep ⟨q,qy,jq⟩ := ((space g).mp gd).2.2 j jw
+    haveₛ⟨x,xx,ix⟩ := ((old f).mp fe).2.2 i iw
+    haveₛ⟨y,yx,jy⟩ := ((old f).mp fe).2.2 j jw
+    haveₛ⟨p,py,ip⟩ := ((space g).mp gd).2.2 i iw
+    haveₛ⟨q,qy,jq⟩ := ((space g).mp gd).2.2 j jw
     have same := eq ⟨p,py⟩ ⟨q,qy⟩ ⟨x,xx⟩ ⟨y,yx⟩ (rel i ib x p ix ip) (rel j jb y q jy jq)
     exact (row g gd keep ⟨p,py⟩ ⟨q,qy⟩ ip jq).trans
       (same.trans (fillₛ ssat_eq_l via []).symm)
@@ -81,7 +82,7 @@ theoremₛ sq_equality_l {P} (kp : M.Models KP) (tr : M.TransitiveSet X) (model 
   let φ := set! (x y) ⟪y = x⟫
   let a : Fin l → Term (l+2) := fun i => .bound i.succ.succ
   let w : Fin 2 → Term (l+2) := Fin.cases .newest (fun _ => .bound 1)
-  obtain_dep ⟨f,cf,test⟩ := iq_translate_l.{u,u} D₀ G₀ (pr_base_m φ) (pr_base_closed_l _ (by simp [φ]))
+  haveₛ⟨f,cf,test⟩ := iq_translate_l.{u,u} D₀ G₀ (pr_base_m φ) (pr_base_closed_l _ (by simp [φ]))
     a w (fun _ => rfl) (by rowₛ)
   refine ⟨⟨closedₛ[cf] f⟩,fun p q x y px qy => ?_⟩
   let η := envₛ[y, x]

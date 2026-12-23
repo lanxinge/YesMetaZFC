@@ -24,7 +24,7 @@ private theoremₛ empty_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : T
     {parameters : SortContext ℒ} (args : Values ℳ.Carrier parameters) :
     ∃ output, emptyGraph.satisfies (templateEnv (.cons output args)) ∧
       ∀ other, emptyGraph.satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain_dep ⟨output, hEmpty⟩ := PureModel.empty hℳ
+  haveₛ⟨output, hEmpty⟩ := PureModel.empty hℳ
   have hGraph : emptyGraph.satisfies (templateEnv (.cons output args)) :=
     (PureFunctionDefinitions.comprehension_correct .falsum args output).mpr
       (fun element => ⟨hEmpty element, False.elim⟩)

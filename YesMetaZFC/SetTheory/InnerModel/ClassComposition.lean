@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.TransitiveClass
 import YesMetaZFC.SetTheory.InnerModel.RankAbsolute
 import YesMetaZFC.SetTheory.InnerModel.RankClass
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可定义内模型的复合
 
@@ -19,7 +20,7 @@ def Im_class_d (Z : M.Models ZF) (e : N.Domain → M.Domain) : Prop :=
   (∀ a, M.IsOrdinal a → ∃ x, e x = a) ∧ ∃ A χ, Rc_def_d (N := N) Z e A χ
 
 theoremₛ Im_class_d.inner_l (h : Im_class_d (N := N) Z e) : Im_d (M := M) (N := N) e := by
-  obtain_dep ⟨ord, _, _, defn⟩ := h
+  haveₛ⟨ord, _, _, defn⟩ := h
   exact ⟨defn.inj, defn.full, ord⟩
 
 theoremₛ ja_class_l (Z : M.Models ZF) (F : M.Domain) :
@@ -32,9 +33,9 @@ theoremₛ Im_class_d.comp_l (h) (g : Im_class_d (N := P) W f)
   let l := ZF.modelsKP W
   let I := kp_pair_l k
   have j := h.inner_l.comp_l g.inner_l l k
-  obtain_dep ⟨_, A, χ, a⟩ := h
-  obtain_dep ⟨_, B, ψ, b⟩ := g
-  obtain_dep ⟨p, pair⟩ := I.total A (e B)
+  haveₛ⟨_, A, χ, a⟩ := h
+  haveₛ⟨_, B, ψ, b⟩ := g
+  haveₛ⟨p, pair⟩ := I.total A (e B)
   let w : Fin 2 → Term 4 := [.bound 2, .newest].get
   obtain ⟨r, cr, read⟩ := a.relative_l ψ.code.erase ψ.code.closed (.bound 1) w rfl (by rowₛ)
   let guard : Formula 1 4 := pred_m χ (fun _ => .bound 1) (.bound 2)
@@ -59,16 +60,16 @@ theoremₛ Im_class_d.comp_l (h) (g : Im_class_d (N := P) W f)
     constructor
     · rintro ⟨u, v, uv, ok, hr⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M (show KPair_d M p u v from uv) pair
-      obtain_dep ⟨y, eq⟩ := guard'.mp ok
-      obtain_dep ⟨z, fz⟩ := (val y eq).mp hr
+      haveₛ⟨y, eq⟩ := guard'.mp ok
+      haveₛ⟨z, fz⟩ := (val y eq).mp hr
       exact ⟨z, (congrArg e fz).trans eq⟩
     · rintro ⟨z, rfl⟩
       exact ⟨A, e B, pair, guard'.mpr ⟨f z, rfl⟩, (val (f z) rfl).mpr ⟨z, rfl⟩⟩
   · intro α X hx
     have oa := v_ordinal_l I hx
-    obtain_dep ⟨d, rfl⟩ := j.ord α oa
+    haveₛ⟨d, rfl⟩ := j.ord α oa
     have od := (KP.kp_ord_image_l (ZF.modelsKP V) k (e ∘ f) j.inj j.full).mpr oa
-    obtain_dep ⟨Y, hy⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP V)) V od
+    haveₛ⟨Y, hy⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP V)) V od
     exact ⟨Y, rk_image_mem_l V Z (e ∘ f) j.inj j.full hy hx⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -28,45 +28,45 @@ theoremₛ Tg_sequence_d.archive_play_l {ω c o C γ Z A D H X R f : M.Domain} {
     Tg_archive_play_d ω (U 5) (U 2) o X Z f := by
   have hw := tree.tree.omega
   intro m i Y R' μ K η C' L V q v row code
-  obtain_dep ⟨r,⟨p,pair,hp⟩,cell⟩ := row
-  obtain_dep ⟨w,k,t,kt,pack,hp⟩ := (columns 5 p).mp hp
+  haveₛ⟨r,⟨p,pair,hp⟩,cell⟩ := row
+  haveₛ⟨w,k,t,kt,pack,hp⟩ := (columns 5 p).mp hp
   have run := (h.read_l hZF kt pack).1
   have localRow : Tg_past_at_d (w 13) m i Y R' μ K η C' L V q := ⟨r,⟨p,pair,hp⟩,cell⟩
-  obtain_dep ⟨v',code',low,_⟩ := run.play m i Y R' μ K η C' L V q localRow
+  haveₛ⟨v',code',low,_⟩ := run.play m i Y R' μ K η C' L V q localRow
   have ev : v' 40 = v 40 := congrFun (code'.inj_l I hZF.1 code) 42
-  obtain_dep ⟨⟨j,leg,_,anchor⟩,_⟩ := run.roots m i Y R' μ K η C' L V q localRow
+  haveₛ⟨⟨j,leg,_,anchor⟩,_⟩ := run.roots m i Y R' μ K η C' L V q localRow
   have global : It_map_d (U 2) o i j := by
-    obtain_dep ⟨a,ap,b,bp,hb⟩ := leg
+    haveₛ⟨a,ap,b,bp,hb⟩ := leg
     exact ⟨a,ap,b,bp,(columns 2 b).mpr ⟨w,k,t,kt,pack,hb⟩⟩
-  obtain_dep ⟨d,⟨z,zp,hz⟩,my⟩ := run.links m i Y R' μ K η C' L V q localRow
+  haveₛ⟨d,⟨z,zp,hz⟩,my⟩ := run.links m i Y R' μ K η C' L V q localRow
   have node : Rd_entry_d i d (U 1) := ⟨z,zp,(columns 1 z).mpr ⟨w,k,t,kt,pack,hz⟩⟩
   have source := (run.past.read_l hZF localRow).1.source
   have fixed := (fillₛ anchor.read_l .. source.transitive my).2.2.2 (v 40) (ev ▸ low)
   haveₛ map := tree.tree.diagram.elementary via [mx.1, my.1]
   refine_pack ⟨map.1.1.input_mem_of_pairMember fixed,ev ▸ low,?_,j,global,fixed⟩
-  obtain_dep ⟨hn,_,node⟩ := (run.past.read_l hZF localRow).2.1.node_l hZF hw my source.transitive code
+  haveₛ⟨hn,_,node⟩ := (run.past.read_l hZF localRow).2.1.node_l hZF hw my source.transitive code
   intro a ha
-  obtain_dep ⟨l,x,px⟩ := node.1.1.1 a ha
+  haveₛ⟨l,x,px⟩ := node.1.1.1 a ha
   have lx : Rd_entry_d l x (v 40) := ⟨a,px,ha⟩
   have hl := hw.transitive (ZF.modelsKP hZF) _ hn l ((node.1.2 l).mpr ⟨x,lx⟩)
   chaseₛ [h.function] at l as ⟨b,_,lb⟩
-  obtain_dep ⟨n,nl,w',pack',run',num⟩ := h.rows l b lb
-  obtain_dep ⟨z,d,u,zd,cp,keep,keep'⟩ := h.merge_l hZF hw kt lb pack pack'
+  haveₛ⟨n,nl,w',pack',run',num⟩ := h.rows l b lb
+  haveₛ⟨z,d,u,zd,cp,keep,keep'⟩ := h.merge_l hZF hw kt lb pack pack'
   have later := (h.read_l hZF zd cp).1
   have row' : Tg_past_at_d (u 13) m i Y R' μ K η C' L V q :=
     ⟨r,⟨p,pair,keep.2.2.1 5 p hp⟩,cell⟩
-  obtain_dep ⟨v',cv,_,trace⟩ := later.play m i Y R' μ K η C' L V q row'
+  haveₛ⟨v',cv,_,trace⟩ := later.play m i Y R' μ K η C' L V q row'
   have ev : v' 40 = v 40 := congrFun (cv.inj_l I hZF.1 code) 42
   have trace := ev ▸ trace
-  obtain_dep ⟨b',p',pp,hp'⟩ := (run'.past.sequence.2.2 l).mp (num.symm ▸ nl.predecessor_mem)
+  haveₛ⟨b',p',pp,hp'⟩ := (run'.past.sequence.2.2 l).mp (num.symm ▸ nl.predecessor_mem)
   have lu : M.mem l (u 37) := (later.past.sequence.2.2 l).mpr ⟨b',p',pp,keep'.2.2.1 5 p' hp'⟩
-  obtain_dep ⟨n',s,ns,real,cut⟩ := played z d zd
-  obtain_dep ⟨n'',ns',u',cp',_,num'⟩ := h.rows z d zd
+  haveₛ⟨n',s,ns,real,cut⟩ := played z d zd
+  haveₛ⟨n'',ns',u',cp',_,num'⟩ := h.rows z d zd
   have un : u 37 = n' := (congrFun (rt_tuple_inj_l cp cp') 37).trans (num'.trans (ns'.eq hZF.1 ns))
   chaseₛ [(real.function_l I)] at l as ⟨y,_,ly⟩
   have real := real.read_l I cp
   let nc : Nonempty {x // M.mem x (u 5)} := ⟨⟨ω,(later.context.omega_l later.source.source.code)⟩⟩
-  obtain_dep ⟨nd,σ,eq,valid⟩ := later.read_l hZF
+  haveₛ⟨nd,σ,eq,valid⟩ := later.read_l hZF
   let ρ := later.model.slice_env_d I ⟨u 5, later.context.member⟩ nd nc σ
   have valid : Formula.satisfies ρ tg_issued0_m :=
     (later.model.slice_formula_l I ⟨u 5, later.context.member⟩
@@ -76,7 +76,7 @@ theoremₛ Tg_sequence_d.archive_play_l {ω c o C γ Z A D H X R f : M.Domain} {
   have xy := Tg_play_d.entry_eq_l I hZF.1 later.model later.source.source.transitive later.context.member fs.transitive nc J ρ valid
     ((eq 4).symm ▸ (eq 3).symm ▸ (eq 20).symm ▸ trace)
     ((eq 4).symm ▸ (eq 3).symm ▸ (eq 20).symm ▸ real.2) lx ly
-  obtain_dep ⟨a',pa,haf⟩ := ((cut.2 l y).mp ly).2
+  haveₛ⟨a',pa,haf⟩ := ((cut.2 l y).mp ly).2
   exact kpair_unique_l M hZF.1 pa (xy ▸ px) ▸ haf
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -103,7 +103,7 @@ theoremₛ Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f}
     (root : Rd_entry_d o c Q) (memS : M.mem S X) (preimage : ∃ a, Rd_entry_d a S π)
     (names : Tg_root_tree_d ω H G o S) (plays : Tg_archive_play_d ω H G o X Z f) :
     ∃ S' σ, Tg_return_tree_d hZF ω c X N H π P S S' σ f := by
-  obtain_dep ⟨B, Rₐ, a, U, Rᵤ, u, Q₀, G₀, c₀, X₀, R₀, π₀, d, W, σ,
+  haveₛ⟨B, Rₐ, a, U, Rᵤ, u, Q₀, G₀, c₀, X₀, R₀, π₀, d, W, σ,
     bt, ut, hwB, mb, mu, hj, hQ, hG, mx₀, hcc, hXX, restrict,
     small, mn, cone, hs, ⟨r, hr, factor⟩⟩ := limit
   obtain ⟨S₀, iS⟩ := preimage
@@ -114,23 +114,23 @@ theoremₛ Tg_return_model_d.tree_l {ω o c X Z T Q G b H π N P S f}
   haveₛ leg := cone.elementary via [mx₀.1]
   chaseₛ [leg.1] at S₀ as ⟨S', hS', image⟩
   have rootImage := (restrict.2 S₀ S).mpr ⟨hS₀, iS⟩
-  obtain_dep ⟨S'', value, iS''⟩ := (factor.2 S₀ S).mp rootImage
+  haveₛ⟨S'', value, iS''⟩ := (factor.2 S₀ S).mp rootImage
   have eq := leg.1.1.1.2 S₀ S'' S' value image
   subst S''
   refine_pack ⟨S', σ, d, W, mn, hs, hS', iS'', ?_, ?_⟩
   · intro m i n T' s t g trace
-    obtain_dep ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, _, a', _, _, _, j, ia, _, _, _, hjP, iv, _⟩ := trace
-    obtain_dep ⟨f, hf, treeImage⟩ := names m i Y R μ K η C L V q (v 19) (v 22) (v 40) (v 41) (v 42) row ⟨v, code, rfl, rfl, rfl, rfl, rfl⟩
+    haveₛ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, _, a', _, _, _, j, ia, _, _, _, hjP, iv, _⟩ := trace
+    haveₛ⟨f, hf, treeImage⟩ := names m i Y R μ K η C L V q (v 19) (v 22) (v 40) (v 41) (v 42) row ⟨v, code, rfl, rfl, rfl, rfl, rfl⟩
     exact (it_cone_pull_entry_l hZF hw bt ut mb mu hj hwB hG small diagram cone
       hf iS ia treeImage hr hjP image iv).symm
   · intro m i n T' s t g trace
-    obtain_dep ⟨Y,R,μ,K,η,C,L,V,q,v,row,code,_,_,a',_,_,j,_,ia,_,_,hjP,_,iv,_⟩ := trace
-    obtain_dep ⟨mem,_,sub,f,hf,fixed⟩ := plays m i Y R μ K η C L V q v row code
+    haveₛ⟨Y,R,μ,K,η,C,L,V,q,v,row,code,_,_,a',_,_,j,_,ia,_,_,hjP,_,iv,_⟩ := trace
+    haveₛ⟨mem,_,sub,f,hf,fixed⟩ := plays m i Y R μ K η C L V q v row code
     have own := (hj.member_l I hZF hw mb mu ia hXX).mpr mem
     chaseₛ [leg.1] at a' as ⟨s₀,_,value⟩
     have eq := it_cone_pull_entry_l hZF hw bt ut mb mu hj hwB hG small diagram cone
       hf ia ia fixed hr hjP value iv
-    obtain_dep ⟨z,hz,iz⟩ := (factor.2 a' (v 40)).mp ((restrict.2 a' (v 40)).mpr ⟨own,ia⟩)
+    haveₛ⟨z,hz,iz⟩ := (factor.2 a' (v 40)).mp ((restrict.2 a' (v 40)).mpr ⟨own,ia⟩)
     have zs := leg.1.1.1.2 a' z s₀ hz value
     exact ⟨v 40,eq ▸ zs ▸ iz,sub⟩
 

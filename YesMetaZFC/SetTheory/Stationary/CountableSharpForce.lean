@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpPrefix
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 消去比较用全乘积泛型的存在前提 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -64,17 +65,16 @@ theoremₛ cr_small_top_generic_l {ω η P R W o κ Q T b σ δ r}
   haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have fa' : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (i η) (i ω) (i W) := image_function_l i ii ifull fa
   haveₛ p' := p.ground_image_l via []
-  obtain_dep ⟨o',empty',ho'⟩ := hw.1.1
+  haveₛ⟨o',empty',ho'⟩ := hw.1.1
   have ho : M.mem o ω := (Z.1.eq_of_same_members o' o fun x => iff_of_false (empty' x) (empty x)) ▸ ho'
-  obtain_dep ⟨one,succ,h₁⟩ := hw.1.2 o ho
-  obtain_dep ⟨G,h,f,fi,fo,ff,fg,real⟩ :=
-    (fillₛ cr_small_common_l via [])
+  haveₛ⟨one,succ,h₁⟩ := hw.1.2 o ho
+  haveₛ⟨G,h,f,fi,fo,ff,fg,real⟩ := cr_small_common_l via []
   let OP := p.order_l Z
   let OY := p'.order_l ZE
   obtainₛ a from h.inhabited
   obtainₛ d from k.inhabited
-  obtain_dep ⟨l,lc,_,_⟩ := check_map_l OP Z h ha
-  obtain_dep ⟨l',lc',_,_⟩ := check_map_l OY ZE k hd
+  haveₛ⟨l,lc,_,_⟩ := check_map_l OP Z h ha
+  haveₛ⟨l',lc',_,_⟩ := check_map_l OY ZE k hd
   have lg x := (gval_check_map_l OP Z h ha l lc x (l x)).mpr rfl
   have lg' x := (gval_check_map_l OY ZE k hd l' lc' x (l' x)).mpr rfl
   have eq x : f (l x) = l' (i x) := ((fg x (l x)).mp (lg x)).unique_l OY ZE k (lg' (i x))
@@ -167,19 +167,19 @@ theoremₛ cr_small_top_l {ω η P R W o κ Q T b σ δ r}
       cr_names_m (.bound 10) (.bound 11) (.bound 10) (.bound 12) (fun _ => rfl) rfl rfl rfl rfl
       (by
         intro N zN cN enum υ ON _ hbN _ context H h hbh Ξ values
-        obtain_dep ⟨l,onto⟩ := enum
-        obtain_dep ⟨hwN,fn,emptyN,rowN,cardN,sizeN,pN,nameN,topN,ch,truthN⟩ :=
+        haveₛ⟨l,onto⟩ := enum
+        haveₛ⟨hwN,fn,emptyN,rowN,cardN,sizeN,pN,nameN,topN,ch,truthN⟩ :=
           (cr_small_input_sat_l zN s υ).mp context
         let a := υ.bound
         let E := ext N zN (a 10) (a 11) (a 10) H
         let zE := preserves_zf_l ON zN h
-        obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l ON zN h hbh
+        haveₛ⟨j,jc,jf,ji⟩ := check_map_l ON zN h hbh
         have hwE : E.IsOmega (j (a 0)) := by balance [image_omega_kp_l, ZF.modelsKP]
         have pE := pN.ground_image_l zN zE j ji jf hwN hwE fn
-        obtain_dep ⟨l',onto'⟩ := extension_countable_l zN (B := a 10) (R := a 11) (z := a 10) (G := H) l onto
+        haveₛ⟨l',onto'⟩ := extension_countable_l zN (B := a 10) (R := a 11) (z := a 10) (G := H) l onto
         have pos := (image_member_l j ji jf).mpr (pN.empty_top_l zN hwN emptyN).1
         have ne : j (a 3) ≠ j (a 5) := fun eq => KP.mem_irrefl_d (ZF.modelsKP zE) _ (eq ▸ pos)
-        obtain_dep ⟨K,k,_⟩ := internal_generic_l (pE.order_l zE) l' onto' pos ne
+        haveₛ⟨K,k,_⟩ := internal_generic_l (pE.order_l zE) l' onto' pos ne
         let ζ : Env E 6 := ⟨fun m => j ((cr_checked_m m).eval υ),fun _ => j (a 12)⟩
         have equal : ζ.bound = Ξ.bound := funext fun m => qval_unique_l (jc _ _ (ch m)) (values m)
         apply (Formula.closed_env_l _ (cr_small_output_closed_l s) equal).mp
@@ -194,7 +194,7 @@ theoremₛ cr_small_top_l {ω η P R W o κ Q T b σ δ r}
       Z zC ρ O Hnames hbQ (g.proper b hb).2 raw
     let ξ : Env (ext M Z Q T Q S) 6 := ⟨fun j => i ((cr_checked_m j).eval ρ),fun _ => i b⟩
     have hvalues (j : Fin 6) : Qval_d M Q T Q S ((cr_names_m j).eval ρ) (ξ.bound j) := by
-      obtain_dep ⟨l,lc,_,_⟩ := check_map_l O Z g hb
+      haveₛ⟨l,lc,_,_⟩ := check_map_l O Z g hb
       have eq := (gval_check_map_l O Z g hb l lc _ _).mp (ig ((cr_checked_m j).eval ρ))
       change Qval_d M Q T Q S ((cr_names_m j).eval ρ) (i ((cr_checked_m j).eval ρ))
       exact eq ▸ lc _ _ (facts j)

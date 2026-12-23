@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDeltaCompile
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeCover
 import YesMetaZFC.Model.SetTheory.Internal.SigmaOneProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Σ₁ 公式的内部编译
 
@@ -37,19 +38,19 @@ private theoremₛ pr_s1_build_l (Z) {ω} (hw : M.IsOmega ω) {d}
   induction hp generalizing σ n F T with
   | bounded hp =>
     obtainₛ q from pr_delta_src_l I (ZF.modelsKP Z) hp hc
-    obtain_dep ⟨m, G, r, U, g, hU, _, hr, h⟩ := fillₛ sb_src_build_l via [q]
+    haveₛ⟨m, G, r, U, g, hU, _, hr, h⟩ := sb_src_build_l via [q]
     exact ⟨m, G, r, U, U, g, ⟨hU, hU.1, fun _ h => .inl h⟩, hr,
       fun hs tr hE hf ρ hρ => (h.read_l I Z g.program hs tr hE hf _ hρ).trans (hq hs tr ρ)⟩
   | @existsE d p hp ih =>
-    obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
+    haveₛ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ i, M.mem (Fin.cases σ v i) τ :=
       Fin.cases hτ.predecessor_mem (fun i => (hτ (v i)).mpr (.inl (hv i)))
     have ne i : v i ≠ σ := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) σ (eq ▸ hv i)
-    obtain_dep ⟨m, G, r, U, V, g, hUV, hr, h⟩ := ih hc (Fin.cases σ v) hτω hV hF hT
-    obtain_dep ⟨l, H, W, b, hUW, hm, e⟩ := ss1_ex_build_l I Z hw g.program hUV hσ hr
+    haveₛ⟨m, G, r, U, V, g, hUV, hr, h⟩ := ih hc (Fin.cases σ v) hτω hV hF hT
+    haveₛ⟨l, H, W, b, hUW, hm, e⟩ := ss1_ex_build_l I Z hw g.program hUV hσ hr
     refine ⟨l, H, m, U, W, g.comp I b, hUW, hm, fun {c X A R E f} hs tr hE hf ρ hρ => ?_⟩
     obtainₛ J from seval_exists_l I Z X R E H b.program.2.1.1
-    obtain_dep ⟨o, ho, op⟩ := e
+    haveₛ⟨o, ho, op⟩ := e
     rw [ssat_exists_l I Z b.program hJ ho op hf, Formula.satisfies_exists_iff]
     have read {x a} (hx : M.mem x X) (ha : Senv_update_d I f σ x a) :
         Ssat_d I X R E H l r a ↔ Formula.satisfies (ρ.push ⟨x, hx⟩) p := by
@@ -61,7 +62,7 @@ private theoremₛ pr_s1_build_l (Z) {ω} (hw : M.IsOmega ω) {d}
     · rintro ⟨x, a, hx, ha, sat⟩
       exact ⟨⟨x, hx⟩, (read hx ha).mp sat⟩
     · rintro ⟨x, sat⟩
-      obtain_dep ⟨a, ha, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ x.property
+      haveₛ⟨a, ha, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ x.property
       exact ⟨x.val, a, x.property, ha, (read x.property ha).mpr sat⟩
 
 private theoremₛ pr_num_slots_l (K : M.Models KP) (d : Nat) : ∃ v : Fin d → M.Domain, ∀ i, Num_d i.val (v i) := by
@@ -81,9 +82,9 @@ theoremₛ pr_delta_code_l (Z) .. (hw) (hp : Pr_delta_d p) (hc) :
   let K := ZF.modelsKP Z
   obtainₛ v from pr_num_slots_l K d
   obtainₛ σ from num_exists_l K d
-  obtain_dep ⟨z, hF, hT⟩ := sb_empty_l I K hw
+  haveₛ⟨z, hF, hT⟩ := sb_empty_l I K hw
   obtainₛ q from pr_delta_src_l I K hp hc
-  obtain_dep ⟨m, G, r, U, g, hU, _, hr, h⟩ := sb_src_build_l I Z hw q v (num_mem_l Z.1 hw hσ)
+  haveₛ⟨m, G, r, U, g, hU, _, hr, h⟩ := sb_src_build_l I Z hw q v (num_mem_l Z.1 hw hσ)
     (fun i => num_lt_l Z.1 (hv i) hσ i.isLt) hF hT
   exact ⟨m,G,r,U,v,g.program,hU,hr,hv,fun hs tr hE hf ρ args => (h.read_l I Z g.program hs tr hE hf _ args).trans (hq hs tr ρ)⟩
 
@@ -94,8 +95,8 @@ theoremₛ pr_s1_code_l (Z) .. (hw) (hp : Pr_sigma1_d p) (hc) :
   let K := ZF.modelsKP Z
   obtainₛ v from pr_num_slots_l K d
   obtainₛ σ from num_exists_l K d
-  obtain_dep ⟨o, hF, hT⟩ := sb_empty_l I K hw
-  obtain_dep ⟨n, F, r, U, V, g, hUV, hr, h⟩ := pr_s1_build_l I Z hw hp hc v (num_mem_l Z.1 hw hσ)
+  haveₛ⟨o, hF, hT⟩ := sb_empty_l I K hw
+  haveₛ⟨n, F, r, U, V, g, hUV, hr, h⟩ := pr_s1_build_l I Z hw hp hc v (num_mem_l Z.1 hw hσ)
     (fun i => num_lt_l Z.1 (hv i) hσ i.isLt) hF hT
   obtainₛ a from I.total F r
   exact_pack ⟨a, n, F, r, v, ⟨⟨ha, g.program, g.root⟩, U, V, hUV, hr⟩, hv, h⟩
@@ -106,7 +107,7 @@ theoremₛ pr_pc_internal_l (Z) .. (hw) :
       ∀ {s C A R f b x}, Spred_d I s C A R → M.TransitiveSet C → Ra_closed_d A C →
         M.IsSetFunctionFromTo I f ω C → M.PairMember I v b f → M.PairMember I u x f →
         (Satisfies_d I ω s a f ↔ ∃ T, M.mem T C ∧ ∃ G k, Ra_pc_cert_d A G T ∧ Pc_at_d G k b x) := by
-  obtain_dep ⟨a, n, F, r, v, ha, hv, h⟩ := pr_s1_code_l I Z hw pr_pc_sigma1_l pr_pc_closed_l
+  haveₛ⟨a, n, F, r, v, ha, hv, h⟩ := pr_s1_code_l I Z hw pr_pc_sigma1_l pr_pc_closed_l
   refine ⟨a, n, F, r, v 0, v 1, ha, hv 0, hv 1, fun {s C A R f b x} hs tr cl hf hb hx => ?_⟩
   let y : {z // M.mem z C} := ⟨x, by chaseₛ⟩
   let z : {z // M.mem z C} := ⟨b, by chaseₛ⟩

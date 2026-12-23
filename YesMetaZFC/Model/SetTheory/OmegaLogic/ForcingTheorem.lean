@@ -23,7 +23,7 @@ private theoremₛ ol_list_rank_l (Z : M.Models ZF) (s : List M.Domain) :
       letₛ B := ⟪A ∪ {y}⟫
       exact ⟨B,fun x hx => (hB x).mpr (((List.mem_cons.mp hx).elim Or.inr (fun h => Or.inl (hA x h))))⟩
   obtainₛ A from cover s
-  obtain_dep ⟨α,X,rX,aX⟩ := ZF.v_cover_l I Z A
+  haveₛ⟨α,X,rX,aX⟩ := ZF.v_cover_l I Z A
   exact ⟨α,X,rX,fun x hx => v_transitive_l I rX A aX x (hA x hx)⟩
 
 variable (C : M.Models ZFC)
@@ -37,24 +37,24 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   classical
   apply Classical.byContradiction
   intro fail
-  obtain_dep ⟨B,R,v,L,H,h,b,hb,j,jc,α,oα,hT,ha⟩ := ol_invalid_generic_l Z d onto fail
-  obtain_dep ⟨i,ic,ifull,inj⟩ := check_map_l L Z h hb
+  haveₛ⟨B,R,v,L,H,h,b,hb,j,jc,α,oα,hT,ha⟩ := ol_invalid_generic_l Z d onto fail
+  haveₛ⟨i,ic,ifull,inj⟩ := check_map_l L Z h hb
   have eq x : j x = i x := by
     balance [qval_unique_l, jc, ic] via [zf_check_l M Z (h.proper b hb).1 x]
   simp only [eq] at hT ha
-  obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z (hw.isOrdinal (ZF.modelsKP Z))
+  haveₛ⟨K,rK⟩ := ZF.v_exists_l I Z (hw.isOrdinal (ZF.modelsKP Z))
   obtainₛ S, pow := ⟪𝒫(K)⟫
   -- 原扩张的代码集就是地面代码集的规范像，故理论中的每个代码属于 Vω。
   have tK : M.MemberSubset T K := by
     let ZH := preserves_zf_l L Z h
     haveₛ hwH := image_omega_kp_l via [Z, ZF.modelsKP ZH]
-    obtain_dep ⟨F,cF⟩ := scode_exists_l I Z hw
-    obtain_dep ⟨_,_,_,_,_,_,_,_,U,_,_,cU,sub,_⟩ := hT
+    haveₛ⟨F,cF⟩ := scode_exists_l I Z hw
+    haveₛ⟨_,_,_,_,_,_,_,_,U,_,_,cU,sub,_⟩ := hT
     have eu := scode_unique_l _ ZH.1 cU (image_scode_l Z ZH i inj ifull hw hwH cF)
     intro x hx
     have xF := (image_member_l i inj ifull).mp (eu ▸ sub (i x) ((image_member_l i inj ifull).mpr hx))
     balance [sformula_finite_rank_l Z] via [(cF x).mp xF]
-  obtain_dep ⟨_,_,_,aCode⟩ := code
+  haveₛ⟨_,_,_,aCode⟩ := code
   have aK := sformula_finite_rank_l Z hw rK aCode
   have trK := v_transitive_l I rK
   have trS : M.TransitiveSet S := fun x hx y hy => (pow y).mpr (trK y ((pow x).mp hx y hy))
@@ -62,14 +62,14 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   have sT := (pow T).mpr tK
   have sa := (pow a).mpr (trK a aK)
   -- 反例在内层不可达高度 κ 处读出，外层 Woodin 高度 δ 用来构造全塔。
-  obtain_dep ⟨β,Y,rY,hy⟩ := ol_list_rank_l Z [ω,T,a,α,B,R,v,Q]
-  obtain_dep ⟨δ,βδ,wd⟩ := cof β (v_ordinal_l I rY)
-  obtain_dep ⟨κ,βκ,κδ,ωκ,rκ,sκ⟩ := woodin_inaccessible_above_l I C hw wd βδ
+  haveₛ⟨β,Y,rY,hy⟩ := ol_list_rank_l Z [ω,T,a,α,B,R,v,Q]
+  haveₛ⟨δ,βδ,wd⟩ := cof β (v_ordinal_l I rY)
+  haveₛ⟨κ,βκ,κδ,ωκ,rκ,sκ⟩ := woodin_inaccessible_above_l I C hw wd βδ
   have ⟨w,_,ow,wδ,regular,strong,_,_⟩ := wd
   have wω := ow.eq_l Z.1 hw
   have ωδ : M.mem ω δ := wω ▸ wδ
-  obtain_dep ⟨X,rX⟩ := ZF.v_exists_l I Z rκ.isCardinal.1
-  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z regular.isCardinal.1
+  haveₛ⟨X,rX⟩ := ZF.v_exists_l I Z rκ.isCardinal.1
+  haveₛ⟨V,rV⟩ := ZF.v_exists_l I Z regular.isCardinal.1
   have below x (hx : M.mem x Y) := ZF.v_mono_l I Z rY rX (rκ.isCardinal.1.transitive.memberSubset βκ) x hx
   have large x (hx : M.mem x X) := ZF.v_mono_l I Z rX rV (regular.isCardinal.1.transitive.memberSubset κδ) x hx
   have tX := below T (hy T (by simp))
@@ -77,33 +77,33 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
   have bad := ol_local_counterexample_l C hw ωκ rκ sκ rX tX aX (below α (hy α (by simp)))
     (below B (hy B (by simp))) (below R (hy R (by simp))) (below v (hy v (by simp))) oα L h hb i inj ifull ic ⟨hT,ha⟩
   clear hT ha eq
-  obtain_dep ⟨P,U,car,order,OP,_⟩ := ft_exists_l Z ω V
+  haveₛ⟨P,U,car,order,OP,_⟩ := ft_exists_l Z ω V
   have kv := ZF.v_mem_l I Z rK rV ωδ
   haveₛ sv := v_power_mem_l via [regular.isLimitOrdinal]
-  obtain_dep ⟨c,cpick,absorb⟩ := ft_absorb_l C hw regular.isLimitOrdinal rV (ZF.v_ordinal_mem_l I Z rV ωδ) car order O
+  haveₛ⟨c,cpick,absorb⟩ := ft_absorb_l C hw regular.isLimitOrdinal rV (ZF.v_ordinal_mem_l I Z rV ωδ) car order O
     (large Q (below Q (hy Q (by simp)))) kv (ZFC.v_omega_countable_l C hw rK)
-  obtain_dep ⟨G,g,gc⟩ := internal_generic_l OP d onto cpick (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ cpick))
-  obtain_dep ⟨pred,part⟩ := absorb g gc
-  obtain_dep ⟨e,ei,ef,eg,W,_,_,limW,rankW,_,_,_,_,_,A,q,F,S₀,f,quot,iso⟩ := fillₛ fe_woodin_p_l via []
+  haveₛ⟨G,g,gc⟩ := internal_generic_l OP d onto cpick (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ cpick))
+  haveₛ⟨pred,part⟩ := absorb g gc
+  haveₛ⟨e,ei,ef,eg,W,_,_,limW,rankW,_,_,_,_,_,A,q,F,S₀,f,quot,iso⟩ := fe_woodin_p_l via []
   let E := extension_l M Z P U P G
   let CE := preserves_zfc_l OP C g
   let ZE := ZFC.models_zf_l CE
   let IE := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨J,img⟩ := Classical.axiomOfChoice (ft_image_total_l Z order g)
+  haveₛ⟨J,img⟩ := Classical.axiomOfChoice (ft_image_total_l Z order g)
   have Jmem {x y} : M.mem x y ↔ (ft_structure_l Z order g).mem (J x) (J y) :=
     (ft_image_member_l Z order g (fun _ => ft_generic_point_l Z car g) (img x) (img y)).symm
   have lift {x} (xV : M.mem x V) := fe_collapse_forward_l C hw ωδ regular strong rV car order g quot iso
     (img V) (Jmem.mp xV)
   have fix x (hx : M.mem x S) : Fe_collapse_d Z order g e V q f (J x) (e x) := by
-    obtain_dep ⟨y,_,xy⟩ := lift (v_transitive_l I rV S sv x hx)
+    haveₛ⟨y,_,xy⟩ := lift (v_transitive_l I rV S sv x hx)
     have eq := fe_ground_fixed_l C hw rV car order g ZE e ei ef quot iso regular.isLimitOrdinal sv trS (img V)
       (fun z hz p im => pred z ((pow z).mp hz) p im) x (J x) y hx (img x) xy
     exact eq ▸ xy
-  obtain_dep ⟨k,_,ck⟩ := lift (ZF.v_ordinal_mem_l I Z rV κδ)
-  obtain_dep ⟨X',_,cX⟩ := lift (ZF.v_mem_l I Z rX rV κδ)
+  haveₛ⟨k,_,ck⟩ := lift (ZF.v_ordinal_mem_l I Z rV κδ)
+  haveₛ⟨X',_,cX⟩ := lift (ZF.v_mem_l I Z rX rV κδ)
   have ⟨_,_,regδ,_,rδ⟩ := ft_inacc_data_l C hw rV car order g ωδ regular strong rV (img ω) (img δ) (img V)
   have ⟨_,ab,rg,st,rr⟩ := ft_inacc_data_l C hw rV car order g ωκ rκ sκ rX (img ω) (img κ) (img X)
-  obtain_dep ⟨above,reg,str,rX'⟩ := fe_inaccessible_cut_l C hw ωδ regular strong rV car order g ZE quot iso
+  haveₛ⟨above,reg,str,rX'⟩ := fe_inaccessible_cut_l C hw ωδ regular strong rV car order g ZE quot iso
     limW rankW (img V) rδ regδ.isLimitOrdinal (fix ω sω) ck cX ab rg st rr
   have hω' := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
   -- 相对化后的反例公式有界，沿塔嵌入及坍塌传输；三个句法参数由坍塌固定。
@@ -112,24 +112,24 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
       (ol_cut_env_l X ω T a) (ol_cut_env_l (J X) (J ω) (J T) (J a)) (by rowₛ [img a, img T, img ω, img X])).mpr bad
     exact (fe_collapse_delta_l C hw ωδ regular strong rV car order g quot iso (img V) (v_transitive_l _ rδ)
       ol_cut_body_m ol_cut_body_closed_l (lr_rel_delta_l ..) _ _ (by rowₛ [fix a sa, fix T sT, fix ω sω])).mp raw
-  obtain_dep ⟨dE,ontoE⟩ := extension_countable_l Z (B := P) (R := U) (z := P) (G := G) d onto
+  haveₛ⟨dE,ontoE⟩ := extension_countable_l Z (B := P) (R := U) (z := P) (G := G) d onto
   haveₛ failE := ol_local_counterexample_up_l via [((fix T sT).member_l Z order g quot iso cX).mp (Jmem.mp tX),
     ((fix a sa).member_l Z order g quot iso cX).mp (Jmem.mp aX)]
   -- 塔扩张是先取原偏序泛型再取商泛型得到的同一个扩张。
-  obtain_dep ⟨H',h',ph',b',hb',j',jc',Q',D',K',O',g',comparison⟩ := part hp nz
+  haveₛ⟨H',h',ph',b',hb',j',jc',Q',D',K',O',g',comparison⟩ := part hp nz
   let Z' := preserves_zf_l O Z h'
   let Z'' := preserves_zf_l O' Z' g'
   have first := (ol_valid_sat_l (kp_pair_l (ZF.modelsKP Z')) Z'.1 _ (.bound 2) (.bound 1) .newest).mp
     ((ol_force_truth_l O Z h' hb' j' jc' ol_valid_body_m ol_valid_body_closed_l ω T a).mp ⟨p,ph',forced⟩)
   obtainₛ c' from g'.inhabited
-  obtain_dep ⟨k',kc',_,_⟩ := check_map_l O' Z' g' hc'
+  haveₛ⟨k',kc',_,_⟩ := check_map_l O' Z' g' hc'
   haveₛ second := ol_valid_extension_l via []
   have vE : Ol_valid_d IE (e ω) (e T) (e a) := (ol_valid_sat_l IE ZE.1 _ (.bound 2) (.bound 1) .newest).mp
     ((comparison.formula_l e (k' ∘ j') eg
       (fun x => (gval_check_map_l O' Z' g' hc' k' kc' (j' x) (k' (j' x))).mpr rfl)
       (fun _ _ _ h₁ h₂ => h₁.unique_l O' Z' g' h₂) ol_valid_body_m (fun i => [a,T,ω].get i) a).mpr
       ((ol_valid_sat_l (kp_pair_l (ZF.modelsKP Z'')) Z''.1 _ (.bound 2) (.bound 1) .newest).mpr second))
-  obtain_dep ⟨P₀,R₀,z₀,O₀,G₀,g₀,p₀,h₀,j₀,c₀,α₀,o₀,t₀,a₀⟩ := failE
+  haveₛ⟨P₀,R₀,z₀,O₀,G₀,g₀,p₀,h₀,j₀,c₀,α₀,o₀,t₀,a₀⟩ := failE
   exact a₀ (ol_valid_generic_l ZE dE ontoE vE O₀ g₀ h₀ j₀ c₀ α₀ o₀ t₀)
 
 private theoremₛ ol_force_valid_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p ω T a : Term n) :
@@ -155,7 +155,7 @@ end
 theoremₛ ol_from_forces_l (cof) {ω T a B R z p} (hw code) (O : Cond_order_d M B R z)
     (hp : M.mem p B) (nz) (forced : Ol_force_d ol_valid_body_m B R z p ω T a) : Ol_valid_d I ω T a := by
   let ρ : Env M 7 := ⟨fun i => [a,T,ω,p,z,R,B].get i,fun _ => a⟩
-  obtain_dep ⟨N,ext,theory,η,transfer,d,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
+  haveₛ⟨N,ext,theory,η,transfer,d,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
   have CN := (theory ZFC).mpr C
   let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CN))
   have ax : M.Models (fun s => s = Axioms.woodin_proper) :=
@@ -165,7 +165,7 @@ theoremₛ ol_from_forces_l (cof) {ω T a B R z p} (hw code) (O : Cond_order_d M
   have fc : (ol_force_input_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 7)).FreeClosed := by
     balance [ol_force_input_m_freeClosed, Eq.refl]
   have tr := transfer _ fc
-  obtain_dep ⟨w,c,L,m,n,f⟩ := (ol_force_input_sat_l J ext η (.bound 6) (.bound 5) (.bound 4) (.bound 3)
+  haveₛ⟨w,c,L,m,n,f⟩ := (ol_force_input_sat_l J ext η (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest).mp (tr.mp (read.mpr ⟨hw,code,O,hp,nz,forced⟩))
   have valid := ol_from_forces_countable_l CN d onto wd w c L m n f
   exact (ol_valid_sat_l I Z.1 ρ (.bound 2) (.bound 1) .newest).mp
@@ -179,7 +179,7 @@ theoremₛ ol_forcing_l (cof) {ω T a B R z} (hw code O)
     (jc : ∀ x t, Check_d M b x t → Qval_d M B R z G t (j x)) :
     Ol_valid_d I ω T a ↔ Ol_valid_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j T) (j a) := by
   refine ⟨fun h => ol_valid_extension_l Z h O g gb j jc,fun h => ?_⟩
-  obtain_dep ⟨p,gp,force⟩ := (ol_force_truth_l O Z g gb j jc ol_valid_body_m ol_valid_body_closed_l ω T a).mpr
+  haveₛ⟨p,gp,force⟩ := (ol_force_truth_l O Z g gb j jc ol_valid_body_m ol_valid_body_closed_l ω T a).mpr
     ((ol_valid_sat_l _ (extension_ext_l O Z g) _ (.bound 2) (.bound 1) .newest).mpr h)
   balance [ol_from_forces_l, (g.proper p gp).1, (g.proper p gp).2]
 

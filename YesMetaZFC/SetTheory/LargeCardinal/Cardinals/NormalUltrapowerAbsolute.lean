@@ -25,19 +25,19 @@ include hω hωκ hκ hn complete normal rank power copy target
 
 theoremₛ nu_power_forward_l {A} (hA : M.mem A P) :
     ∃ q, (N).mem q Q ∧ Nu_copy_d hZFC hU A q := by
-  obtain_dep ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
+  haveₛ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
   refine ⟨q, (target q).mpr (fun v hv => ?_), hc⟩
-  obtain_dep ⟨x, hx, image⟩ := (hc v).mp hv
+  haveₛ⟨x, hx, image⟩ := (hc v).mp hv
   exact (copy v).mpr ⟨x, ((power A).mp hA) x hx, image⟩
 
 omit hω hωκ hκ hn complete normal rank in
 theoremₛ nu_power_backward_l {q} (hq : (N).mem q Q) :
     ∃ A, M.mem A P ∧ Nu_copy_d hZFC hU A q := by
-  obtain_dep ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
+  haveₛ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
   refine ⟨A, (power A).mpr sub, fun v => ?_⟩
   constructor
   · intro hv
-    obtain_dep ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
+    haveₛ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
     exact ⟨x, (read x v hx image).mp hv, image⟩
   · rintro ⟨x, hx, image⟩
     exact (read x v (sub x hx) image).mpr hx
@@ -68,18 +68,18 @@ theoremₛ nu_power_pure_truth_l {n} (φ : Formula 0 n) (hφ : φ.FreeClosed)
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨q, hq, xq⟩ := fillₛ nu_power_forward_l via [x.property]
+      haveₛ⟨q, hq, xq⟩ := nu_power_forward_l via [x.property]
       exact ⟨⟨q, hq⟩, (ih hφ (ρ.push x) (η.push ⟨q, hq⟩) (Fin.cases xq images)).mp hx⟩
     · rintro ⟨q, hq⟩
-      obtain_dep ⟨x, hx, xq⟩ := fillₛ nu_power_backward_l via [q.property]
+      haveₛ⟨x, hx, xq⟩ := nu_power_backward_l via [q.property]
       exact ⟨⟨x, hx⟩, (ih hφ (ρ.push ⟨x, hx⟩) (η.push q) (Fin.cases xq images)).mpr hq⟩
   case forallE φ ih =>
     constructor
     · intro all q
-      obtain_dep ⟨x, hx, xq⟩ := fillₛ nu_power_backward_l via [q.property]
+      haveₛ⟨x, hx, xq⟩ := nu_power_backward_l via [q.property]
       balance [Iff.mp, ih, η.push, Fin.cases, (all ⟨x, hx⟩)]
     · intro all x
-      obtain_dep ⟨q, hq, xq⟩ := fillₛ nu_power_forward_l via [x.property]
+      haveₛ⟨q, hq, xq⟩ := nu_power_forward_l via [x.property]
       balance [Iff.mpr, ih, η.push, Fin.cases, (all ⟨q, hq⟩)]
 
 theoremₛ nu_power_truth_l .. (φ : Formula 1 n) (hφ : φ.FreeClosed)
@@ -108,7 +108,7 @@ theoremₛ nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdi
     (bounds : ∀ i, M.MemberSubset (ρ.bound i) V)
     (images : ∀ i, Nu_copy_d hZFC hU (ρ.bound i) (η.bound i)) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨B, copy, _⟩ := fillₛ nu_rank_transitive_copy_l via []
+  haveₛ⟨B, copy, _⟩ := nu_rank_transitive_copy_l via []
   let A : Structure := {
     Domain := {p : M.Domain × (N).Domain // M.MemberSubset p.1 V ∧ Nu_copy_d hZFC hU p.1 p.2}
     nonempty := ⟨⟨(V, B), (fun _ h => h), copy⟩⟩
@@ -127,7 +127,7 @@ theoremₛ nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdi
     constructor
     · intro hx
       have hxV := a.property.1 x hx
-      obtain_dep ⟨q, image⟩ := nu_image_total_l I hU.1 Z x
+      haveₛ⟨q, image⟩ := nu_image_total_l I hU.1 Z x
       have c : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hxV image
       exact ⟨⟨(x, q), (v_transitive_l I rank) x hxV, c⟩, hx, rfl⟩
     · rintro ⟨b, h, eq⟩
@@ -135,7 +135,7 @@ theoremₛ nu_delta_l (hω : M.IsOmega ω) (hωκ : M.mem ω κ) (hκ : M.IsOrdi
   have gp a q : (N).mem q (g a) ↔ ∃ b : A.Domain, A.mem b a ∧ g b = q := by
     constructor
     · intro h
-      obtain_dep ⟨x, hx, image⟩ := (a.property.2 q).mp h
+      haveₛ⟨x, hx, image⟩ := (a.property.2 q).mp h
       have hxV := a.property.1 x hx
       have c : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hxV image
       exact ⟨⟨(x, q), (v_transitive_l I rank) x hxV, c⟩, hx, rfl⟩

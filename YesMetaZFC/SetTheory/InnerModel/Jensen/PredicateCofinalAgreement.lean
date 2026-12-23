@@ -27,10 +27,10 @@ theoremₛ ra_onto_part_delta_l {n} (d T f : Term n) : (ra_onto_part_m d T f).Is
 theoremₛ Ra_enumerable_d.image_l (map : Ra_delta_map_d k X Y j) (co : Ra_cofinal_d Y j)
     (dx : Rd_entry_d d θ j) (sz : Ra_enumerable_d d X) : Ra_enumerable_d θ Y := by
   intro y yy
-  obtain_dep ⟨x,z,xz,yz⟩ := co y yy
-  obtain_dep ⟨T,f,tx,tr,xt,fx,fn,onto⟩ := sz x (map.inject.1.input_mem_of_pairMember xz)
-  obtain_dep ⟨U,uy,tu⟩ := map.inject.1.2.2 T tx
-  obtain_dep ⟨g,gy,fg⟩ := map.inject.1.2.2 f fx
+  haveₛ⟨x,z,xz,yz⟩ := co y yy
+  haveₛ⟨T,f,tx,tr,xt,fx,fn,onto⟩ := sz x (map.inject.1.input_mem_of_pairMember xz)
+  haveₛ⟨U,uy,tu⟩ := map.inject.1.2.2 T tx
+  haveₛ⟨g,gy,fg⟩ := map.inject.1.2.2 f fx
   have ut : M.TransitiveSet U := by
     transferₛ from tr via map.delta using [tu] reading Formula.satisfies_isTransitive_iff
   have zu : M.mem z U := by
@@ -48,13 +48,13 @@ theoremₛ Ra_agree_d.pull_l (tr : M.TransitiveSet V₀) (small : Ra_enumerable_
   have lift {x y} (xy : Rd_entry_d x y g) := ((res.2 x y).mp xy).2
   refine ⟨low.inject.1.input_mem_of_pairMember dd,?_,small,?_⟩
   · intro x xv
-    obtain_dep ⟨y,_,xy⟩ := low.inject.1.2.2 x xv
+    haveₛ⟨y,_,xy⟩ := low.inject.1.2.2 x xv
     balance [map.inject.1.input_mem_of_pairMember]
   · intro x xx xd
-    obtain_dep ⟨y,yx,xy⟩ := map.inject.1.2.2 x xx
+    haveₛ⟨y,yx,xy⟩ := map.inject.1.2.2 x xx
     have yd : M.MemberSubset y d := by
       transferₛ from xd via map.delta using [xy,lift dd] reading Formula.satisfies_subset_iff
-    obtain_dep ⟨u,v,uv,yv⟩ := co y (agree.power y yx yd)
+    haveₛ⟨u,v,uv,yv⟩ := co y (agree.power y yx yd)
     apply tr u (low.inject.1.input_mem_of_pairMember uv)
     transferₛ from yv via map.delta using [xy,lift uv] reading Formula.satisfies_mem_iff
 

@@ -41,15 +41,15 @@ theoremₛ Dj_omega_column_d.unique_l {a B V L} (h : Dj_omega_column_d k ω d X 
   obtain ⟨rfl,rfl,rfl⟩ := h.1.unique_l Z g.1
   refine ⟨rfl,rfl,rfl,h.2.1.ext_l Z.1 g.2.1 ?_⟩
   intro i iw
-  obtain_dep ⟨x,_,ix,_,_,r⟩ := h.2.2 i iw
-  obtain_dep ⟨y,_,iy,_,_,s⟩ := g.2.2 i iw
+  haveₛ⟨x,_,ix,_,_,r⟩ := h.2.2 i iw
+  haveₛ⟨y,_,iy,_,_,s⟩ := g.2.2 i iw
   exact ⟨y,(r.unique_l Z s).1 ▸ ix,iy⟩
 
 include Z in
 theoremₛ Dj_catalog_d.unique_l (h : Dj_catalog_d ω b A J N p C)
     (g : Dj_catalog_d ω b A J N p D) : C = D := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,a,b,t,_,f,c⟩ := h
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,a',b',t',_,f',d⟩ := g
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,a,b,t,_,f,c⟩ := h
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,a',b',t',_,f',d⟩ := g
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M t t'
   obtain ⟨rfl,rfl,rfl⟩ := a.unique_l a'
   obtain ⟨rfl,rfl,rfl⟩ := b.unique_l b'
@@ -63,11 +63,11 @@ theoremₛ dj_catalog_pack_l {W L H n s q P}
     (na : M.mem n A) (sa : M.mem s A) (qa : M.mem q A)
     (ops : Ra_finite_ops_d ω b J W A L H P) (h : Ra_mspan_d W P n s q N ω C) :
     ∃ p, M.mem p A ∧ Dj_catalog_d ω b A J N p C := by
-  obtain_dep ⟨u,ua,lh⟩ := cl.pair_l k la ha
-  obtain_dep ⟨r,ra,wu⟩ := cl.pair_l k wa ua
-  obtain_dep ⟨t,ta,sq⟩ := cl.pair_l k sa qa
-  obtain_dep ⟨v,va,nt⟩ := cl.pair_l k na ta
-  obtain_dep ⟨p,pa,rv⟩ := cl.pair_l k ra va
+  haveₛ⟨u,ua,lh⟩ := cl.pair_l k la ha
+  haveₛ⟨r,ra,wu⟩ := cl.pair_l k wa ua
+  haveₛ⟨t,ta,sq⟩ := cl.pair_l k sa qa
+  haveₛ⟨v,va,nt⟩ := cl.pair_l k na ta
+  haveₛ⟨p,pa,rv⟩ := cl.pair_l k ra va
   exact ⟨p,pa,W,wa,L,la,H,ha,n,na,s,sa,q,qa,r,ra,v,va,⟨u,lh,wu⟩,⟨t,sq,nt⟩,rv,P,ops,h⟩
 
 end YesMetaZFC.SetTheory.InnerModel

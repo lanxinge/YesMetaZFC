@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.TruthTable
 import YesMetaZFC.Model.SetTheory.Multiverse.Code
 import YesMetaZFC.Model.SetTheory.ProjectSoundness
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_TruthAssignments
 /-! # 内部函数读取标准有限赋值 -/
@@ -26,7 +27,7 @@ theoremₛ assign_push_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
   cases i with
   | here => exact (cons.2 _ _).mpr (.inl ⟨rfl, rfl⟩)
   | there j =>
-    obtain_dep ⟨n, nn, succ⟩ := num (j.index+1)
+    haveₛ⟨n, nn, succ⟩ := num (j.index+1)
     have eq := num_unique_l Z.1 nn (num j.index)
     subst n
     exact (Cons_d.successor_l I Z hw (num 0) (num_mem_l Z.1 hw (num j.index)) succ cons).mpr (h j)
@@ -41,8 +42,8 @@ theoremₛ assign_exists_l (Z) {ω : H.Domain} (hw)
     obtainₛ f, ff, _ := ⟪ω ↦ x⟫ using I
     exact ⟨f, (space f).mpr ff, fun i => nomatch i⟩
   | cons s Γ ih =>
-    obtain_dep ⟨b, hb, read⟩ := ih (fun i => a (.there i))
-    obtain_dep ⟨g, fg, cons⟩ := cons_omega_l I Z hw (num 0) (a .here).property ((space b).mp hb)
+    haveₛ⟨b, hb, read⟩ := ih (fun i => a (.there i))
+    haveₛ⟨g, fg, cons⟩ := cons_omega_l I Z hw (num 0) (a .here).property ((space b).mp hb)
     have more : Assigned_d M v (Assignment.push (a .here) (fun i => a (.there i))) g := by
       balance [assign_push_l]
     refine ⟨g, (space g).mpr fg, ?_⟩
@@ -134,9 +135,9 @@ private theoremₛ tracks_step_l (Z : H.Models ZF) (D : Decode_d I g v)
         (Test_d I k g M.carrier M.rel E (v 0) f (v (GhSyntax.left (enc φ)))
           (v (GhSyntax.right (enc φ))) A B b ↔ φ.satisfies ⟨a, p⟩)) :
     Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := by
-  obtain_dep ⟨A, B, good⟩ := child
+  haveₛ⟨A, B, good⟩ := child
   refine ⟨by balance [row_exists_l] , fun S hs b hb a ab => ?_⟩
-  obtain_dep ⟨A, B, child, eq⟩ := (row_step_l Z D tag hk).mp hs
+  haveₛ⟨A, B, child, eq⟩ := (row_step_l Z D tag hk).mp hs
   exact (eq b hb).trans (read A B child b hb a ab)
 
 private theoremₛ tracks_leaf_l (Z D)
@@ -159,11 +160,11 @@ private theoremₛ tracks_bool_l (Z D)
       (v (enc α)) (v (enc β)) A B s ↔ F (H.mem s A) (H.mem s B))
     (sem : ∀ η : FirstOrder.Env N Γ Δ, φ.satisfies η ↔ F (α.satisfies η) (β.satisfies η)) :
     Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := by
-  obtain_dep ⟨A, ha⟩ := a.1
-  obtain_dep ⟨B, hb⟩ := b.1
+  haveₛ⟨A, ha⟩ := a.1
+  haveₛ⟨B, hb⟩ := b.1
   refine tracks_step_l Z D tag hk ⟨A, B, .inr ⟨lh.symm ▸ ha, rh.symm ▸ hb⟩⟩ ?_
   intro C D h s hs ρ reads
-  obtain_dep ⟨c, d⟩ := h.resolve_left hn
+  haveₛ⟨c, d⟩ := h.resolve_left hn
   have ca := propext (a.2 C (lh ▸ c) s hs ρ reads)
   have cb := propext (b.2 D (rh ▸ d) s hs ρ reads)
   rw [lh, rh, test, ca, cb]
@@ -249,7 +250,7 @@ theoremₛ formula_rows_l (Z D) (hw : H.IsOmega ω)
       ∀ x : (N).Carrier .set, φ.satisfies ((FirstOrder.Env.mk a p).pushBound x)
     constructor
     · intro h x
-      obtain_dep ⟨c, fc, hc⟩ := cons_omega_l I Z hw (D.numeral 0) x.property ((space b).mp hb)
+      haveₛ⟨c, fc, hc⟩ := cons_omega_l I Z hw (D.numeral 0) x.property ((space b).mp hb)
       have ce := (space c).mpr fc
       balance [Iff.mp, hφ.2, assign_push_l, D.numeral, (h x.val x.property c ce hc)]
     · intro h x hx c ce hc
@@ -271,7 +272,7 @@ theoremₛ formula_rows_l (Z D) (hw : H.IsOmega ω)
       let a' : (N).Carrier .set := ⟨x,hx⟩
       exact ⟨a', by balance [Iff.mp, hφ.2, assign_push_l, D.numeral]⟩
     · rintro ⟨x, h⟩
-      obtain_dep ⟨c, fc, hc⟩ := cons_omega_l I Z hw (D.numeral 0) x.property ((space b).mp hb)
+      haveₛ⟨c, fc, hc⟩ := cons_omega_l I Z hw (D.numeral 0) x.property ((space b).mp hb)
       have ce := (space c).mpr fc
       exact_pack ⟨x.val, x.property, c, ce, hc, by balance [Iff.mpr, hφ.2, assign_push_l, D.numeral]⟩
 
@@ -284,7 +285,7 @@ theoremₛ truth_read_l (Z D hw space) {b} (hb : H.mem b E) (hf)
   · rintro ⟨S, h, bs⟩
     balance [Iff.mp, rows.2, a.boundVal]
   · intro h
-    obtain_dep ⟨S, hs⟩ := rows.1
+    haveₛ⟨S, hs⟩ := rows.1
     exact ⟨S, hs, (rows.2 S hs b hb a.boundVal br).mpr h⟩
 
 end YesMetaZFC.SetTheory.Multiverse.GhTruth

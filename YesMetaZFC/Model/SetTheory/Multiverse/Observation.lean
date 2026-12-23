@@ -63,9 +63,9 @@ theoremₛ countability_bound_l {N M} {z}
     (h : B.observes_d N M z (fun V K => K.countable_d V.omega)) :
     ∃ w : N.native_l.Domain, N.native_l.IsOmega w ∧
       ∃ e : M.native_l.Domain → {k // N.native_l.mem k w}, Function.Injective e := by
-  obtain_dep ⟨w, hw, K, ⟨X, f, carrier, bij, _⟩, g, inj⟩ := h
+  haveₛ⟨w, hw, K, ⟨X, f, carrier, bij, _⟩, g, inj⟩ := h
   have pre (a : M.native_l.Domain) : ∃ x : K.native_l.Domain, B.model.PairMember B.pair_l x.val.val a.val f := by
-    obtain_dep ⟨x, hx, xa⟩ := bij.2 a.val a.property
+    haveₛ⟨x, hx, xa⟩ := bij.2 a.val a.property
     obtain ⟨p, rfl, hp⟩ := (carrier x).mp hx
     exact ⟨⟨p, hp⟩, xa⟩
   obtainₛ p from Classical.axiomOfChoice pre

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Erasure
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Table
 /-! # 合法码集合上的完整 Σ₁ 求值表
@@ -44,8 +45,8 @@ theoremₛ pc_table_sat_l (hM : M.Models KPi) (ρ C F)
     obtainₛ p from (kp_pair_l hKP).total c x
     exact ⟨p, (pc_named_sat_l hKP ρ c p).mpr ⟨x, hx, hp⟩⟩
   · intro c _ p q hp hq
-    obtain_dep ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
-    obtain_dep ⟨y, hy, hq⟩ := (pc_named_sat_l hKP ρ c q).mp hq
+    haveₛ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
+    haveₛ⟨y, hy, hq⟩ := (pc_named_sat_l hKP ρ c q).mp hq
     have he := pc_eval_unique_l hM hx hy; subst y
     balance [kpair_unique_l, hKP.1]
 
@@ -59,8 +60,8 @@ theoremₛ pc_table_exists_l (hM C hc) :
     obtainₛ p from (kp_pair_l hKP).total c x
     exact ⟨p, (pc_named_sat_l hKP ρ c p).mpr ⟨x, hx, hp⟩⟩) (by
     intro c _ p q hp hq
-    obtain_dep ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
-    obtain_dep ⟨y, hy, hq⟩ := (pc_named_sat_l hKP ρ c q).mp hq
+    haveₛ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
+    haveₛ⟨y, hy, hq⟩ := (pc_named_sat_l hKP ρ c q).mp hq
     have he := pc_eval_unique_l hM hx hy; subst y
     balance [kpair_unique_l, hKP.1])
   exact ⟨F, fun p => (hf p).trans (exists_congr fun c => and_congr_right fun _ => pc_named_sat_l hKP ρ c p)⟩
@@ -69,7 +70,7 @@ theoremₛ Pc_table_d.entry_l {C F c x} (hf : Pc_table_d C F) :
     Rd_entry_d c x F ↔ M.mem c C ∧ Pc_eval_d c x := by
   constructor
   · rintro ⟨p, hp, hpf⟩
-    obtain_dep ⟨d, hd, y, hy, hg⟩ := (hf p).mp hpf
+    haveₛ⟨d, hd, y, hy, hg⟩ := (hf p).mp hpf
     chaseₛ
   · rintro ⟨hc, n, T, G, hg, r, hr, p, hp, hrc⟩
     exact ⟨p, hp, (hf p).mpr ⟨c, hc, x, ⟨n, T, G, hg, r, hr, p, hp, hrc⟩, hp⟩⟩
@@ -128,26 +129,26 @@ theoremₛ pc_set_cover_l (hM : M.Models KPi) (X : M.Domain) (hx : ∀ x, M.mem 
     rfl
   letₛ C := ⟪c ∈ B | hδ(c)⟫ via₀ hKP
   have source c (hc : M.mem c C) : ∃ x, M.mem x X ∧ Pc_eval_d c x := by
-    obtain_dep ⟨x, hx, w, _, hw⟩ := ((hC c).mp hc).2
+    haveₛ⟨x, hx, w, _, hw⟩ := ((hC c).mp hc).2
     exact ⟨x, hx, (pc_code_sat_l hKP η x c).mp ((pc_code_s.sat_l η x c).mpr ⟨w, hw⟩)⟩
   have onto x (hx : M.mem x X) : ∃ c, M.mem c C ∧ Pc_eval_d c x := by
-    obtain_dep ⟨c, hc, w, hwB, hw⟩ := hb x hx
+    haveₛ⟨c, hc, w, hwB, hw⟩ := hb x hx
     exact ⟨c, (hC c).mpr ⟨hc, ⟨x, hx, w, hwB, hw⟩⟩,
       (pc_code_sat_l hKP η x c).mp ((pc_code_s.sat_l η x c).mpr ⟨w, hw⟩)⟩
-  obtain_dep ⟨F, hf⟩ := pc_table_exists_l hM C (fun c hc => (source c hc).elim fun _ h => pc_eval_valid_l hKP h.2)
+  haveₛ⟨F, hf⟩ := pc_table_exists_l hM C (fun c hc => (source c hc).elim fun _ h => pc_eval_valid_l hKP h.2)
   have bound {c x} (hc : M.mem c C) (he : Pc_eval_d c x) : M.mem x X := by
-    obtain_dep ⟨y, hy, h⟩ := source c hc
+    haveₛ⟨y, hy, h⟩ := source c hc
     exact pc_eval_unique_l hM h he ▸ hy
   refine ⟨C, F, hf, ⟨?_, ?_, ?_⟩, fun x hx => ?_⟩
   · intro p hp
-    obtain_dep ⟨c, hc, x, hx, hp⟩ := (hf p).mp hp
+    haveₛ⟨c, hc, x, hx, hp⟩ := (hf p).mp hp
     balance via []
   · intro c hc
-    obtain_dep ⟨x, hx, h⟩ := source c hc
+    haveₛ⟨x, hx, h⟩ := source c hc
     balance [hf.entry_l.mpr]
   · intro c _ x _ y _ hx hy
     exact pc_eval_unique_l hM (hf.entry_l.mp hx).2 (hf.entry_l.mp hy).2
-  · obtain_dep ⟨c, hc, he⟩ := onto x hx
+  · haveₛ⟨c, hc, he⟩ := onto x hx
     balance [hf.entry_l.mpr]
 
 end YesMetaZFC.SetTheory.InnerModel

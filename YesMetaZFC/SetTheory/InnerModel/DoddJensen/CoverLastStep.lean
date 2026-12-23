@@ -42,17 +42,16 @@ private theoremₛ last_l {P} (pow : Dj_lower_power_d k κ P) (sm : Dj_small_d k
     Dj_last_d k ω κ U a X V := by
   have amen := h.amen_l Z hw u sq agree
   have pred x (xu : M.mem x U) := ((u x).mp xu).1
-  obtain_dep ⟨x, xv, miss⟩ := br.escape_l C hw wk pred amen sm
+  haveₛ⟨x, xv, miss⟩ := br.escape_l C hw wk pred amen sm
   have xk := br.stage.ultra.base.bounds x xv
   have xx := (br.cut.1 x xv).1
   have out : ¬ Dj_lower_d k x := fun lx => miss ((pow x).mpr ⟨xk, lx⟩)
-  obtain_dep ⟨⟨r, kr, gen⟩, b, Y, step, ly, next, xy⟩ :=
-    (fillₛ br.nonlower_l via [])
+  haveₛ⟨⟨r, kr, gen⟩, b, Y, step, ly, next, xy⟩ := br.nonlower_l via []
   have ba := step.predecessor_mem
   have ob := br.ordinal.mem ba
   have sy : Dj_small_d k ω κ Y := by
     by_cases ky : M.mem κ Y
-    · obtain_dep ⟨F, cf, cut⟩ := amen P sm
+    · haveₛ⟨F, cf, cut⟩ := amen P sm
       have fu z (zf : M.mem z F) := (cut.1 z zf).2
       have same z (zy : M.mem z Y) : M.mem z U ↔ M.mem z F := by
         refine ⟨fun zu => cut.2 z ((pow z).mpr ⟨pred z zu, ?_⟩) zu, fu z⟩
@@ -60,7 +59,7 @@ private theoremₛ last_l {P} (pow : Dj_lower_power_d k κ P) (sm : Dj_small_d k
       haveₛ lf := ja_value_congr_l via [K]
       apply Classical.byContradiction
       intro large
-      obtain_dep ⟨T, jump, _, tr, stable⟩ := dj_stable_step_l C hw wk cf h.limit.1
+      haveₛ⟨T, jump, _, tr, stable⟩ := dj_stable_step_l C hw wk cf h.limit.1
         (fun z zf => pred z (fu z zf)) ob lf ky large
       have actual : Ja_step_d U Y T := by
         apply ja_step_congr_l K jump

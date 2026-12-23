@@ -29,7 +29,7 @@ theoremₛ Tr_shift_d.tree_l {ω X z F T S} (hw : M.IsOmega ω) (hz : ∀ x, ¬ 
   · exact Or.inl (hZF.1.eq_of_same_members q _ fun x => iff_of_false (fun hx => hz x (sub x hx)) (hz x))
   · rcases (fillₛ cons_cases_l via []) with eq | ⟨b, r, _, hr, cr⟩
     · exact Or.inl eq
-    · obtain_dep ⟨n, hn, fr⟩ := (space r).mp hr
+    · haveₛ⟨n, hn, fr⟩ := (space r).mp hr
       have rs := ((fillₛ cons_subset_l via [cr, cs]).mp sub).2
       exact Or.inr ⟨b, r, tree.2 s hs r hr rs, cr⟩
 
@@ -38,18 +38,18 @@ theoremₛ Tr_shift_d.branch_l {ω X z F T S a f g} (hw hz)
     (shift) (cons : Cons_d I z a f g) : Branch_d F S g ↔ Branch_d F T f := by
   constructor
   · intro branch s hs sf
-    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-    obtain_dep ⟨k, t, hk, _, ft, ct⟩ := fillₛ cons_exists_l via []
+    haveₛ⟨n, hn, fs⟩ := (space s).mp hs
+    haveₛ⟨k, t, hk, _, ft, ct⟩ := cons_exists_l via []
     have tg := (fillₛ cons_subset_l via [ct, cons]).mpr ⟨rfl, sf⟩
     rcases ((shift t).mp (branch t ((space t).mpr ⟨k, hk, ft⟩) tg)).2 with eq | ⟨b, r, hr, cr⟩
     · exact (cons_ne_empty_l I hz ct eq).elim
-    · obtain_dep ⟨m, hm, fr⟩ := (space r).mp (subT r hr)
+    · haveₛ⟨m, hm, fr⟩ := (space r).mp (subT r hr)
       exact ((cons_injective_l I hZF hw hz hn hm fs fr ct cr).2).symm ▸ hr
   · intro branch t ht tg
     refine (shift t).mpr ⟨ht, ?_⟩
     rcases (fillₛ cons_cases_l via []) with eq | ⟨b, s, _, hs, cs⟩
     · exact Or.inl eq
-    · obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
+    · haveₛ⟨n, hn, fs⟩ := (space s).mp hs
       exact Or.inr ⟨b, s, branch s hs ((fillₛ cons_subset_l via [cs, cons]).mp tg).2, cs⟩
 
 end YesMetaZFC.SetTheory.Descriptive

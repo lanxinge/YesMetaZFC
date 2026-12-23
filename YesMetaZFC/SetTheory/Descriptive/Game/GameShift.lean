@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Ord.NaturalPrime
 import YesMetaZFC.SetTheory.Descriptive.Coding.SequenceCons
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 自然数博弈、策略与获胜
 
@@ -46,7 +47,7 @@ set_predicate Det_d / det_m (ω B T A) in M using I :=
 /-- 两个常值收益集合具有实际内部获胜策略；策略空间并非额外存在性前提。 -/
 theoremₛ gm_trivial_l (hZF : M.Models ZF) {ω B T e} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) :
     (∃ σ, Gm_win_d I true ω B T B σ) ∧ ∃ τ, Gm_win_d I false ω B T e τ := by
-  obtain_dep ⟨z, _, hz⟩ := hω.1.1
+  haveₛ⟨z, _, hz⟩ := hω.1.1
   obtainₛ σ, hσ, _ := ⟪T ↦ z⟫ using I via hz
   exact ⟨⟨σ, hσ, fun _ hx _ => hx⟩, ⟨σ, hσ, fun x _ _ => he x⟩⟩
 
@@ -118,16 +119,16 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 include hZF
 
 theoremₛ gm_even_zero_l {ω z} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) : Gm_even_d I ω z := by
-  obtain_dep ⟨e, he, heω⟩ := hw.1.1
+  haveₛ⟨e, he, heω⟩ := hw.1.1
   have eq := hZF.1.eq_of_same_members e z fun x => iff_of_false (he x) (hz x)
   exact ⟨z, eq ▸ heω, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩
 
 theoremₛ gm_even_successor_l {ω n m} (hw) (hn : M.mem n ω)
     (sm : M.SuccessorOf m n) : Gm_even_d I ω m ↔ ¬ Gm_even_d I ω n := by
-  obtain_dep ⟨z, hz, hzω⟩ := hw.1.1
-  obtain_dep ⟨o, so, ho⟩ := hw.1.2 z hzω
-  obtain_dep ⟨t, st, ht⟩ := hw.1.2 o ho
-  obtain_dep ⟨m', sm', hm'⟩ := hw.1.2 n hn
+  haveₛ⟨z, hz, hzω⟩ := hw.1.1
+  haveₛ⟨o, so, ho⟩ := hw.1.2 z hzω
+  haveₛ⟨t, st, ht⟩ := hw.1.2 o ho
+  haveₛ⟨m', sm', hm'⟩ := hw.1.2 n hn
   have hm := sm'.eq hZF.1 sm ▸ hm'
   have ot := hw.members_areOrdinals (ZF.modelsKP hZF) t ht
   have oo := hw.members_areOrdinals (ZF.modelsKP hZF) o ho
@@ -136,13 +137,13 @@ theoremₛ gm_even_successor_l {ω n m} (hw) (hn : M.mem n ω)
   -- 自然数乘法交换律把除二的乘积与博弈所用的 k+k 对齐。
   have twice {k v} (hk : M.mem k ω) : M.IsOrdinalMultiplication I v t k ↔ M.IsOrdinalAddition I v k k := by
     have read {v} (mul : M.IsOrdinalMultiplication I v t k) : M.IsOrdinalAddition I v k k := by
-      obtain_dep ⟨r, kr, _⟩ := ZF.ordinalMultiplication_existsUnique hZF I k ot
+      haveₛ⟨r, kr, _⟩ := ZF.ordinalMultiplication_existsUnique hZF I k ot
       have eq := Structure.natural_mul_comm hZF I hw ht hk mul kr; subst r
-      obtain_dep ⟨p, kp, add⟩ := (ZF.ordinalMultiplication_successor_iff hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) k hk) oo st).mp kr
+      haveₛ⟨p, kp, add⟩ := (ZF.ordinalMultiplication_successor_iff hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) k hk) oo st).mp kr
       exact ZF.ordinalMultiplication_one_right hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) k hk) ⟨z, hz, so⟩ kp ▸ add
     refine ⟨read, fun add => ?_⟩
-    obtain_dep ⟨p, mul, _⟩ := ZF.ordinalMultiplication_existsUnique hZF I t (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
-    obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I k (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
+    haveₛ⟨p, mul, _⟩ := ZF.ordinalMultiplication_existsUnique hZF I t (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
+    haveₛ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I k (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
     exact (unique p (read mul)).trans (unique v add).symm ▸ mul
   -- 商余唯一性给出“偶数当且仅当余数为零”；后继只交换两个余数。
   have rem {i q r} (hi : M.mem i ω) (div : M.IsOrdinalDivision I i t q r) : Gm_even_d I ω i ↔ r = z := by
@@ -150,26 +151,26 @@ theoremₛ gm_even_successor_l {ω n m} (hw) (hn : M.mem n ω)
     · rintro ⟨k, hk, add⟩
       have dz : M.IsOrdinalDivision I i t k z := ⟨hw.members_areOrdinals (ZF.modelsKP hZF) k hk, zt, i,
         (twice hk).mpr add, (ZF.ordinalAddition_zero_iff hZF I hz).mpr rfl⟩
-      obtain_dep ⟨_, _, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) i hi) ot ⟨o, st.predecessor_mem⟩
+      haveₛ⟨_, _, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) i hi) ot ⟨o, st.predecessor_mem⟩
       balance [unique]
     · intro eq; subst r
       have hq := Structure.nat_div_quotient_mem_omega hZF I hw hi ht ⟨o, st.predecessor_mem⟩ div
-      obtain_dep ⟨_, _, p, mul, add⟩ := div
+      haveₛ⟨_, _, p, mul, add⟩ := div
       exact ⟨q, hq, (ZF.ordinalAddition_zero_iff hZF I hz).mp add |>.symm ▸ (twice hq).mp mul⟩
-  obtain_dep ⟨q, r, div, _⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) ot ⟨o, st.predecessor_mem⟩
+  haveₛ⟨q, r, div, _⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) ot ⟨o, st.predecessor_mem⟩
   have cases : r = z ∨ r = o := ((st r).mp div.2.1).elim
     (fun h => ((so r).mp h).elim (fun h => (hz r h).elim) (fun h => Or.inl (hZF.1.eq_of_same_members r z h)))
     (fun h => Or.inr (hZF.1.eq_of_same_members r o h))
   rcases cases with rfl | rfl
   · have d := div
-    obtain_dep ⟨oq, _, p, mul, add⟩ := d
+    haveₛ⟨oq, _, p, mul, add⟩ := d
     have next : M.IsOrdinalDivision I m t q o := ⟨oq, st.predecessor_mem, p, mul,
       (ZF.ordinalAddition_successor_iff hZF I (Structure.IsOrdinal.of_no_members hz) so).mpr ⟨n, add, sm⟩⟩
     exact ⟨fun even => (oz ((rem hm next).mp even)).elim, fun no => (no ((rem hn div).mpr rfl)).elim⟩
   · have hq := Structure.nat_div_quotient_mem_omega hZF I hw hn ht ⟨_, st.predecessor_mem⟩ div
-    obtain_dep ⟨q', sq, hq'⟩ := hw.1.2 q hq
+    haveₛ⟨q', sq, hq'⟩ := hw.1.2 q hq
     have d := div
-    obtain_dep ⟨oq, _, p, mul, add⟩ := d
+    haveₛ⟨oq, _, p, mul, add⟩ := d
     have next : M.IsOrdinalDivision I m t q' z := ⟨hw.members_areOrdinals (ZF.modelsKP hZF) q' hq', zt, m,
       (ZF.ordinalMultiplication_successor_iff hZF I ot oq sq).mpr ⟨p, mul,
         (ZF.ordinalAddition_successor_iff hZF I oo st).mpr ⟨n, add, sm⟩⟩,
@@ -203,10 +204,10 @@ theoremₛ gm_shift_l {ω A F z a σ} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem 
   obtainₛ (point) C, fc, graph := ⟪s ∈ F ↦ t ∈ F | Cons_d(z, a, s, t)⟫ using I
   case value =>
     intro s hs
-    obtain_dep ⟨n, hn, fs⟩ := (space s).mp hs
-    obtain_dep ⟨_, t, _, _, _, ct⟩ := fillₛ cons_exists_l via []
+    haveₛ⟨n, hn, fs⟩ := (space s).mp hs
+    haveₛ⟨_, t, _, _, _, ct⟩ := cons_exists_l via []
     refine ⟨t, ?_, ct, ?_⟩
-    · obtain_dep ⟨k, hk, _, ft⟩ := fillₛ cons_type_l via []
+    · haveₛ⟨k, hk, _, ft⟩ := cons_type_l via []
       exact (space t).mpr ⟨k, hk, ft⟩
     · balance [cons_unique_l, hZF.1]
   obtainₛ τ, fτ, values := ⟪σ ∘ C⟫
@@ -223,7 +224,7 @@ theoremₛ gm_shift_follows_l {b} {ω A F z a σ τ f g}
   rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz hj with eq | ⟨i, hi, sj⟩
   · subst j
     have eq : s = z := hZF.1.eq_of_same_members s z fun q => iff_of_false (fun hq => by
-      obtain_dep ⟨i, x, c⟩ := cut.1 q hq
+      haveₛ⟨i, x, c⟩ := cut.1 q hq
       exact hz i ((cut.2 i x).mp ⟨q, c, hq⟩).1) (hz q)
     subst s
     have ev : v = a := ((cons.2 z v).mp jv).elim And.right (fun ⟨i, _, sz⟩ => (hz i sz.predecessor_mem).elim)
@@ -231,14 +232,14 @@ theoremₛ gm_shift_follows_l {b} {ω A F z a σ τ f g}
     cases b
     · exact (turn (gm_even_zero_l I hZF hw hz)).elim
     · exact first rfl
-  · obtain_dep ⟨r, fr, rf, _⟩ := ds_prefix_l I hZF hw ff hi
-    obtain_dep ⟨k, t, _, sk, ft, ct⟩ := fillₛ cons_exists_l via []
+  · haveₛ⟨r, fr, rf, _⟩ := ds_prefix_l I hZF hw ff hi
+    haveₛ⟨k, t, _, sk, ft, ct⟩ := cons_exists_l via []
     have eq := sk.eq hZF.1 sj; subst k
     have tg := (fillₛ cons_subset_l via [ct, cons]).mpr ⟨rfl, (ds_restrict_iff_l I fr ff.1).mp rf⟩
     have eq := ((ds_restrict_iff_l I ft fg.1).mpr tg).eq hZF.1 cut; subst s
     have rv := follow i hi ((gm_turn_successor_l I hZF b hw hi sj).mp turn) r rf v
       ((cons.successor_l I hZF hw hz hi sj).mp jv)
-    obtain_dep ⟨_, u, cu, uv⟩ := (values r v).mp rv
+    haveₛ⟨_, u, cu, uv⟩ := (values r v).mp rv
     exact cons_unique_l I hZF.1 cu ct ▸ uv
 
 end YesMetaZFC.SetTheory.Descriptive

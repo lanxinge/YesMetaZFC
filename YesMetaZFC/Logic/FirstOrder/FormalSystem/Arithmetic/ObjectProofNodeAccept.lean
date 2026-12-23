@@ -1,6 +1,7 @@
 import YesMetaZFC.Tactic.TableMem
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Arithmetic.ObjectProofNode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ProofTreeReplay
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 局部对象模式到实际 Hilbert 核检查的可靠连接 -/
 namespace YesMetaZFC.Automation.ObjectProofNode
@@ -39,18 +40,18 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
       ∃ certificate, NatPacket.encode (codec.encode certificate) = packet ∧
         fcode(axioms.sentence certificate) = output)
     (root : Nat) (h : checked axiomChecked root = true) : ProofTreeCode.localCheck decoder root = true := by
-  obtain_dep ⟨shape, hShape, values, _, rfl, hQueries⟩ := (checked_iff axiomChecked root).mp h
+  haveₛ⟨shape, hShape, values, _, rfl, hQueries⟩ := (checked_iff axiomChecked root).mp h
   simp only [shapes, List.mem_cons, List.not_mem_nil, or_false] at hShape
   rcases hShape with rfl | rfl | rfl | rfl | rfl | rfl
   all_goals dsimp only [logicalShape, theoryShape, mpShape, forallShape, strengtheningShape, substitutionShape] at values hQueries ⊢
   all_goals simp only [List.forall_mem_cons, List.not_mem_nil, forall_false, implies_true, and_true, queryChecked,
     node, formula, projection, transform, Expr.node_eval, Expr.eval, List.map_cons, List.map_nil,
     ObjectProjection.checked_field_iff] at hQueries ⊢
-  · obtain_dep ⟨formula, certificate, hCertificate, hFormula⟩ := (ObjectLogicalAxiom.checked_number_iff _ _ _).mp hQueries
+  · haveₛ⟨formula, certificate, hCertificate, hFormula⟩ := (ObjectLogicalAxiom.checked_number_iff _ _ _).mp hQueries
     rw [← hCertificate, ← hFormula]
     simpa only [ProofTreeCode.encode, ctx, List.length_replicate] using ProofTreeCode.localCheck_encode codec (.logical_axiom certificate)
-  · obtain_dep ⟨_, hPacket⟩ := hQueries
-    obtain_dep ⟨certificate, hCertificate, hFormula⟩ := hAxiom _ _ hPacket
+  · haveₛ⟨_, hPacket⟩ := hQueries
+    haveₛ⟨certificate, hCertificate, hFormula⟩ := hAxiom _ _ hPacket
     rw [← hCertificate, ← hFormula]
     simpa only [ProofTreeCode.encode, ctx, List.length_replicate, SyntaxCodeRenaming.fromSentence]
       using ProofTreeCode.localCheck_encode codec (ProofCertificate.theory_axiom (free := ctx (values 0)) certificate)
@@ -59,9 +60,9 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     unfold ProofTreeCode.localCheck ProofTreeCode.localRun
     rw [field_node, get_zero]
     dsimp only
-  · obtain_dep ⟨hConclusion, hPremise, hPLength, hPValue, hQLength, hQValue⟩ := hQueries
-    obtain_dep ⟨conclusion, hConclusion⟩ := (formula_iff _ _).mp hConclusion
-    obtain_dep ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
+  · haveₛ⟨hConclusion, hPremise, hPLength, hPValue, hQLength, hQValue⟩ := hQueries
+    haveₛ⟨conclusion, hConclusion⟩ := (formula_iff _ _).mp hConclusion
+    haveₛ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
     have hP := header_of_value (ctx (values 0)) (values 2) premise (by simpa using hPLength) (hPremise.trans hPValue.symm)
     have hQ := header_of_value (ctx (values 0)) (values 3) (.imp premise conclusion) (by simpa using hQLength)
       (by simpa [SyntaxEncode.formula, hPremise, hConclusion] using hQValue.symm)
@@ -70,8 +71,8 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     simp only [List.length_replicate] at hRoot
     rw [hRoot]
     simp [hP, hQ]
-  · obtain_dep ⟨hPremise, hLength, hValue, hTransform⟩ := hQueries
-    obtain_dep ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
+  · haveₛ⟨hPremise, hLength, hValue, hTransform⟩ := hQueries
+    haveₛ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
     have hP := header_of_value (ctx (values 0 + 1)) (values 2) premise (by simpa using hLength) (hPremise.trans hValue.symm)
     have hOutput := (ObjectSyntaxTransform.checked_abstractTop premise (values 1)).mp (by rwa [hPremise])
     rw [← hOutput]
@@ -79,8 +80,8 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     simp only [List.length_replicate, Formula.forallFreeTop, SyntaxEncode.formula, treeValue_node, List.map_cons, List.map_nil] at hRoot
     rw [hRoot]
     simp [← List.replicate_succ, hP, Formula.forallFreeTop]
-  · obtain_dep ⟨hConclusion, hLength, hValue, hTransform⟩ := hQueries
-    obtain_dep ⟨conclusion, hConclusion⟩ := (formula_iff _ _).mp hConclusion
+  · haveₛ⟨hConclusion, hLength, hValue, hTransform⟩ := hQueries
+    haveₛ⟨conclusion, hConclusion⟩ := (formula_iff _ _).mp hConclusion
     have hOutput := (ObjectSyntaxTransform.checked_weakenFree conclusion (values 3)).mp (by rwa [hConclusion])
     have hP := header_of_value (.set :: ctx (values 0)) (values 2) (conclusion.weakenFree SetSort.set)
       (by simpa using hLength) (hOutput.trans hValue.symm)
@@ -89,9 +90,9 @@ theoremₛ checked_sound {T : SetTheory} {axioms : AxiomPresentation T} {decoder
     simp only [List.length_replicate] at hRoot
     rw [hRoot]
     simp [hP]
-  · obtain_dep ⟨hPremise, hArgs, hLength, hValue, hTransform⟩ := hQueries
-    obtain_dep ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
-    obtain_dep ⟨args, hArgs⟩ := (arguments_iff _ _ _).mp hArgs
+  · haveₛ⟨hPremise, hArgs, hLength, hValue, hTransform⟩ := hQueries
+    haveₛ⟨premise, hPremise⟩ := (formula_iff _ _).mp hPremise
+    haveₛ⟨args, hArgs⟩ := (arguments_iff _ _ _).mp hArgs
     have hP := header_of_value (ctx (values 2)) (values 4) premise (by simpa using hLength) (hPremise.trans hValue.symm)
     have hOutput := (ObjectSyntaxTransform.checked_substituteFree premise (SyntaxDecode.substitution args) (values 1)).mp
       (by simpa only [ObjectSyntaxTransform.checked, SyntaxCodeRenaming.substitutionArguments_substitution, hArgs, hPremise] using hTransform)

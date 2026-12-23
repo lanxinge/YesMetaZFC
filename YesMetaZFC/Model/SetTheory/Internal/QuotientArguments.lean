@@ -28,8 +28,8 @@ theoremₛ params_l (y : Fin n → N.Domain) : ∃ x : Fin n → M.Domain, ∀ i
 theoremₛ binary_l (φ : BinarySchema n) (η : Env N n) :
     ∃ (ψ : BinarySchema (k+n)) (ρ : Env M (k+n)), ∀ x y a b, R x a → R y b →
       (ψ.denote ρ x y ↔ φ.denote η a b) := by
-  obtain_dep ⟨w,par⟩ := h.params_l η.bound
-  obtain_dep ⟨q,cq,read⟩ := h.truth_l φ.code.erase φ.code.closed
+  haveₛ⟨w,par⟩ := h.params_l η.bound
+  haveₛ⟨q,cq,read⟩ := h.truth_l φ.code.erase φ.code.closed
   refine ⟨⟨closedₛ[cq] q⟩,rt_push_d σ n w,fun x y a b xa yb => ?_⟩
   simp only [schema_read]
   apply Iff.trans _ (BinarySchema.denote_iff φ η a b).symm

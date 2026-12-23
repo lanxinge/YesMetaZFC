@@ -192,8 +192,8 @@ theoremₛ rel_force_below_l .. (hU)
     (hs : Qval_d M B R z U s x) (ht : Qval_d M B R z U t y) (hT : Qval_d M B R z U T D)
     (h : Entry_d (extension_l M hZF B R z U) x y D) :
     ∃ q, U q ∧ Below_d M B R z q p ∧ Rel_force_d M B R z T q s t := by
-  obtain_dep ⟨r, hr, h⟩ := (rel_force_truth_l O hZF hU hs ht hT).mpr h
-  obtain_dep ⟨q, hq, hqp, hqr⟩ := hU.directed p r hp hr
+  haveₛ⟨r, hr, h⟩ := (rel_force_truth_l O hZF hU hs ht hT).mpr h
+  haveₛ⟨q, hq, hqp, hqr⟩ := hU.directed p r hp hr
   have hq' := hU.proper q hq
   exact ⟨q, hq, ⟨hq'.1, hq'.2, hqp⟩,
     (rel_force_regular_l O hZF (qval_name_l hT) (qval_name_l hs) (qval_name_l ht)).1 r q

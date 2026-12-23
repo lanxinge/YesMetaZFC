@@ -22,14 +22,14 @@ variable {α β η χ μ l m u' v' w' E E' B B' C J L Q s T c' r : M.Domain}
 variable {U W : M.Domain}
 
 include Z in
-private theoremₛ eg_window_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_value_d A β X)
+theoremₛ eg_window_l (lim : M.IsLimitOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (wx : M.mem w X) (xx : M.mem x X) (yx : M.mem y X) (zx : M.mem z X) :
     ∃ i U, M.mem i β ∧ InnerModel.Ja_value_d A i U ∧ M.mem w U ∧ M.mem x U ∧ M.mem y U ∧ M.mem z U := by
   have cl := (ja_value_closed_l K lim.1 lx).1
-  obtain_dep ⟨p,px,wx'⟩ := cl.pair_l k wx xx
-  obtain_dep ⟨q,qx,yz⟩ := cl.pair_l k yx zx
-  obtain_dep ⟨u,ux,pq⟩ := cl.pair_l k px qx
-  obtain_dep ⟨i,ib,U,lu,uu⟩ := (ja_limit_l K lim lx u).mp ux
+  haveₛ⟨p,px,wx'⟩ := cl.pair_l k wx xx
+  haveₛ⟨q,qx,yz⟩ := cl.pair_l k yx zx
+  haveₛ⟨u,ux,pq⟩ := cl.pair_l k px qx
+  haveₛ⟨i,ib,U,lu,uu⟩ := (ja_limit_l K lim lx u).mp ux
   have tr := ja_value_trans_l K lu
   obtain ⟨pu,qu⟩ := po_pair_bound_l tr uu pq
   obtain ⟨wu,xu⟩ := po_pair_bound_l tr pu wx'
@@ -49,24 +49,22 @@ theoremₛ Eg_hull_d.occurrence_l (hw : M.IsOmega ω)
       ∀ W R, M.MemberSubset U W → Eg_piece_d ω χ F W R → ¬ M.mem R B := by
   have src := ja_generated_source_l Z hw lim.1 lx crit.source
   have low := ja_generated_source_l Z hw lb.1 lv agree.index
-  obtain_dep ⟨m,f,one,mw,fv,⟨D,sp,fn⟩,proj⟩ := fillₛ crit.projection_l via [agree.index, agree.sub]
+  haveₛ⟨m,f,one,mw,fv,⟨D,sp,fn⟩,proj⟩ := crit.projection_l via [agree.index, agree.sub]
   have fun' : Ep_fun_d d C m f := ⟨D,sp,fn.mono_target_l dc⟩
-  obtain_dep ⟨h,h',hb,lh,bh,vh,wh,ch⟩ := eg_window_l Z lim lx bx vx wx cx
+  haveₛ⟨h,h',hb,lh,bh,vh,wh,ch⟩ := eg_window_l Z lim lx bx vx wx cx
   have hx := ja_value_mem_l K hb lh lx
   have th := ja_value_trans_l K lh
   have close := (ja_value_closed_l K (lim.1.mem hb) lh).1
-  obtain_dep ⟨x,xx,_,diag⟩ := eg_diagonal_l Z lim.1 lx small wx crit.source cx (agree.sub _ cv)
-    hx (src.transitive _ wx _ mw) (agree.sub _ fv)
-  obtain_dep ⟨n,a,g,⟨nw,inj,gv,gn⟩,val⟩ :=
-    (fillₛ span.names_iff_l via [lb.1, x]).mp (xe _ xx)
-  obtain_dep ⟨i,U,ib,lu,du,cu,fu,gu⟩ := eg_window_l Z lb lv agree.index cv fv gv
+  haveₛ⟨x,xx,_,diag⟩ := eg_diagonal_l Z lim.1 lx small wx crit.source cx hx (src.transitive _ wx _ mw) (agree.sub _ fv)
+  haveₛ⟨n,a,g,⟨nw,inj,gv,gn⟩,val⟩ := (fillₛ span.names_iff_l via [lb.1, x]).mp (xe _ xx)
+  haveₛ⟨i,U,ib,lu,du,cu,fu,gu⟩ := eg_window_l Z lb lv agree.index cv fv gv
   refine ⟨i,U,ib,lu,fun W R uw piece rb => ?_⟩
   have uv := ja_value_mem_l K ib lu lv
   haveₛ ah := rd_finite_seq_mem_l via [fn0_function_l k (inj.1.mono_target_l (th _ ch))]
-  obtain_dep ⟨w,hh,read⟩ := eg_replay_l Z th close wh (th _ vh _ uv) (th _ bh _ rb) nw ah gu d χ C m f
+  haveₛ⟨w,hh,read⟩ := eg_replay_l Z th close wh (th _ vh _ uv) (th _ bh _ rb) nw ah gu cu d χ m f
   have name : Eg_name_d ω U d χ C n a g := ⟨nw,inj,gu,gn⟩
   exact diag w hh fun y yc => (read y).trans
-    (piece.decode_l Z hw (lb.1.mem ib) lu du cu (src.transitive _ (agree.sub U uv))
-      src emb crit cd cl trace th close ch one mw fu fun' proj name val uw yc)
+    (piece.decode_l Z false hw (lb.1.mem ib) lu du cu (src.transitive _ (agree.sub U uv))
+      src emb crit cd cl trace close (th _ ch) one mw fu fun' proj name val uw yc)
 
 end YesMetaZFC.SetTheory.LargeCardinal

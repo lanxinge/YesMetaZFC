@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalAlignment
 import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalInside
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原历史的共同 club 与规范序型 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -21,7 +22,7 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
   obtainₛ θ, height := ⟪x ∈ Y | Ord(x)⟫ via₀ K
   have trans : M.TransitiveSet θ := fun x xθ y yx =>
     (height y).mpr ⟨trY x ((height x).mp xθ).1 y yx,((height x).mp xθ).2.mem yx⟩
-  obtain_dep ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
+  haveₛ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
   have ord {x y} (xy : Rd_entry_d x y f) : M.IsOrdinal x ↔ M.IsOrdinal y := by
     transferₛ via map
   let ψ : Delta0BinarySchema 1 := {
@@ -29,7 +30,7 @@ private theoremₛ cl_aligned_slice_type_l {ω i β p d Y S b W V f}
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : ψ.toBinarySchema.denote η y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨r,rf,read⟩ := co_bounded_graph_l K ψ η (A := A) (B := θ) (fun y yA => by
+  haveₛ⟨r,rf,read⟩ := co_bounded_graph_l K ψ η (A := A) (B := θ) (fun y yA => by
     obtain ⟨yβ,v⟩ := slice.carrier_l.mp yA
     chaseₛ)
     (fun y _ x t xy ty => map.1.2 x t y ((sat y x).mp xy) ((sat y t).mp ty))
@@ -76,17 +77,17 @@ theoremₛ cl_history_common_club_inside_l
         ∃ θ, (∀ x, M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x) ∧ Cl_otp_d i β p θ := by
   dsimp only
   intro sep choice hw' wκ height
-  obtain_dep ⟨D,df,read,_,fix⟩ := fillₛ cl_history_critical_inside_l via []
-  obtain_dep ⟨C,cE,club,agree⟩ := cl_history_filtration_club_inside_l Z hw zero root a hα lim lb trW last zj κl
+  haveₛ⟨D,df,read,_,fix⟩ := cl_history_critical_inside_l via []
+  haveₛ⟨C,cE,club,agree⟩ := cl_history_filtration_club_inside_l Z hw zero root a hα lim lb trW last zj κl
     trE srcE kE wE jE ωE lE pE own count βW pf onto sep choice hw' wκ height D df
   have oβ : M.IsOrdinal β := KP.ordinal_of_transitive_l K
     (fun y yβ x xy => (βW x).mpr ⟨trW y ((βW y).mp yβ).1 x xy,((βW y).mp yβ).2.mem xy⟩)
     (fun y yβ => ((βW y).mp yβ).2)
   refine ⟨C,cE,club,fun i hi => ?_⟩
   have il := club.1.1 i hi
-  obtain_dep ⟨li,closed,align⟩ := agree i hi
+  haveₛ⟨li,closed,align⟩ := agree i hi
   refine ⟨((read i i).mp (fix i il li closed)).2,align,fun d Y S id trY row => ?_⟩
-  obtain_dep ⟨f,it⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
+  haveₛ⟨f,it⟩ := a.leg_l Z hα.predecessor_mem (.inr il)
   refine cl_aligned_slice_type_l Z hw trY trW row last
     (fillₛ a.diagram.elementary via [row.1, last.1]) oβ βW (fun y yβ => ?_)
   chaseₛ [a.diagram]

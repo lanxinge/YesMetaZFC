@@ -44,8 +44,8 @@ theoremₛ il_source_theory_l (wf : WellFounded M.mem) {ω N c R} (hw : M.IsOmeg
   obtainₛ x from src.1.2.1
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩
   have h := (Structure.satisfiesSentence_iff L il_local_s).mp (theory.2 _ .local_axiom) ρ.free
-  obtain_dep ⟨rk,rest⟩ := (Formula.satisfies_conj_iff ρ ..).mp h
-  obtain_dep ⟨cov,en⟩ := (Formula.satisfies_conj_iff ρ ..).mp rest
+  haveₛ⟨rk,rest⟩ := (Formula.satisfies_conj_iff ρ ..).mp h
+  haveₛ⟨cov,en⟩ := (Formula.satisfies_conj_iff ρ ..).mp rest
   have pow : ∀ A, ∃ P, L.IsPowerSetOf P A := by
     have h := (Structure.satisfiesSentence_iff L il_power_s).mp (theory.2 _ .power) ρ.free
     simpa only [il_power_s,sc_power_m,Formula.satisfies_forall_iff,Formula.satisfies_exists_iff,

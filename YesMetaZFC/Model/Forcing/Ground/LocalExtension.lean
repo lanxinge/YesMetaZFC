@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Ground.BackgroundExtension
 import YesMetaZFC.Model.Forcing.Ground.NameComparison
 import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.Model.Forcing.Embedding.Rank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 地面传递集合模型的泛型扩张在全扩张中的实际呈示 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -35,9 +36,9 @@ theoremₛ em_lift_same_l .. {N} (ZM : M.Models ZF) (ZN : N.Models ZF)
     fun φ hc ρ => em_lift_elementary_l ZM ZN e ee _same _O _g _h φ hc ρ,
     fun _ _ => em_lift_value_l ZM.1 ZN.1 e ee _same,?_⟩
   intro onto y
-  obtain_dep ⟨t,nt,ty⟩ := value_name_l y
+  haveₛ⟨t,nt,ty⟩ := value_name_l y
   obtain ⟨s,rfl⟩ := onto t
-  obtain_dep ⟨x,sx⟩ := name_value_l (R := T) (z := z) (U := G) ((em_name_l ZM.1 ZN.1 e ee).mpr nt)
+  haveₛ⟨x,sx⟩ := name_value_l (R := T) (z := z) (U := G) ((em_name_l ZM.1 ZN.1 e ee).mpr nt)
   exact ⟨x,by balance [qval_unique_l, em_lift_value_l, ZM.1, ZN.1]⟩
 
 variable {M : Structure.{u}} (Z : M.Models ZF) {c X R : M.Domain}
@@ -80,14 +81,14 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
   let ZE := preserves_zf_l OM Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   haveₛ gN := g.ground_pull_l via [ZF.modelsKP ZN, Z.1, fi]
-  obtain_dep ⟨s',tr',ZN',H,code,p,read,onto,ep,hits,g',_⟩ := Smem_d.extension_source_l Z s tr ZN O g e ei ef eg
+  haveₛ⟨s',tr',ZN',H,code,p,read,onto,ep,hits,g',_⟩ := Smem_d.extension_source_l Z s tr ZN O g e ei ef eg
   let N' := smdl_structure_l J (R := e R) s'.1.2.1
   let U : N'.Domain → Prop := fun a => E.mem a.val H
   let L' := extension_l N' ZN' (p Q) (p T) (p z) U
   have O' := em_order_l ZN.1 ZN'.1 p ep O
   have code' : Gset_d (p Q).val (p T).val (p z).val (e X) H := by simpa only [read] using code
-  obtain_dep ⟨A,q,C,S,cert⟩ := bg_quotient_l ZE s' tr' ZN' O' code'
-  obtain_dep ⟨Y,F,Yt,_,bij,k,ki,kY,kf,keep⟩ := fillₛ bg_quot_collapse_l via [O', cert]
+  haveₛ⟨A,q,C,S,cert⟩ := bg_quotient_l ZE s' tr' ZN' O' code'
+  haveₛ⟨Y,F,Yt,_,bij,k,ki,kY,kf,keep⟩ := bg_quot_collapse_l via [O', cert]
   obtainₛ V, vfn, edges := ⟪F ∘ q⟫ via (fn0_function_l (ZF.modelsKP ZE) cert.function), bij.1.1
   have accepted a (ha : (G ∘ Subtype.val) a) : U (p a) := (hits a).mpr ha
   let l : L.Domain → L'.Domain := em_lift_l ZN.1 ZN'.1 p ep accepted
@@ -96,9 +97,9 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
       Qval_d N' (p Q) (p T) (p z) U (p a) (l x) := em_lift_value_l ZN.1 ZN'.1 p ep accepted ax
   have ls : Function.Surjective l := by
     intro y
-    obtain_dep ⟨t,nt,ty⟩ := value_name_l y
+    haveₛ⟨t,nt,ty⟩ := value_name_l y
     obtain ⟨a,rfl⟩ := onto t
-    obtain_dep ⟨x,ax⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val)
+    haveₛ⟨x,ax⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val)
       ((em_name_l ZN.1 ZN'.1 p ep).mpr nt)
     exact ⟨x,qval_unique_l (values ax) ty⟩
   have lm (x y : L.Domain) : L.mem x y ↔ L'.mem (l x) (l y) := by
@@ -113,18 +114,18 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
     · rintro ⟨b,ba,by'⟩
       exact ⟨l b,(lm b a).mp ba,by'⟩
   have nameM {a : (N).Domain} (na : Name_d N Q a) : Name_d M Q.val a.val := by
-    obtain_dep ⟨S,ha,hS⟩ := na
+    haveₛ⟨S,ha,hS⟩ := na
     exact ⟨S.val,(image_member_l Subtype.val fi f).mpr ha,(image_supp_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f).mp hS⟩
   have readV t x : Entry_d E (e t) x V ↔ ∃ a : (N).Domain, ∃ y : L.Domain,
       a.val = t ∧ Qval_d N Q T z (G ∘ Subtype.val) a y ∧ k (l y) = x := by
     constructor
     · intro tx
-      obtain_dep ⟨tA,d,td,dx⟩ := (edges (e t) x).mp tx
+      haveₛ⟨tA,d,td,dx⟩ := (edges (e t) x).mp tx
       let a' : N'.Domain := ⟨e t,cert.inside _ tA⟩
-      obtain_dep ⟨a,pa⟩ := onto a'
+      haveₛ⟨a,pa⟩ := onto a'
       have at₀ : a.val = t := ei ((read a).symm.trans (congrArg Subtype.val pa))
       have na := (em_name_l ZN.1 ZN'.1 p ep).mpr (pa.symm ▸ (cert.names a').mp tA)
-      obtain_dep ⟨y,ay⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) na
+      haveₛ⟨y,ay⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) na
       have out := bij.1.1.1.2 d (k (l y)) x (keep (p a) _ d (values ay) (pa.symm ▸ td)) dx
       balance via []
     · rintro ⟨a,y,rfl,ay,yx⟩
@@ -135,14 +136,14 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
   obtainₛ S, readS := ⟪a ∈ X | Name_d(⌜Q.val⌝ₛ, a)⟫
   have supp : Supp_d M Q.val S := by
     intro a ha v hv
-    obtain_dep ⟨aX,W,aW,ws⟩ := (readS a).mp ha
-    obtain_dep ⟨t,b,pair,tW,bQ⟩ := ws a aW v hv
+    haveₛ⟨aX,W,aW,ws⟩ := (readS a).mp ha
+    haveₛ⟨t,b,pair,tW,bQ⟩ := ws a aW v hv
     exact ⟨t,b,pair,(readS t).mpr ⟨(rd_entry_transitive_l tr aX ⟨v,pair,hv⟩).1,W,tW,ws⟩,bQ⟩
-  obtain_dep ⟨b,gb⟩ := g.inhabited
-  obtain_dep ⟨d,checks,_,_⟩ := check_map_l OM Z g gb
+  haveₛ⟨b,gb⟩ := g.inhabited
+  haveₛ⟨d,checks,_,_⟩ := check_map_l OM Z g gb
   have eq : d = e := funext fun a => (gval_check_map_l OM Z g gb d checks a (e a)).mp (eg a)
   subst d
-  obtain_dep ⟨W,_,wv⟩ := fillₛ support_values_l via [g, (g.proper b gb).1]
+  haveₛ⟨W,_,wv⟩ := support_values_l via [g, (g.proper b gb).1]
   obtainₛ K, bad := ⟪t ∈ (e X) | Lg_bad_d(V, W, t)⟫
   have next {a : (N).Domain} {y : L.Domain} {x : E.Domain}
       (ay : Qval_d N Q T z (G ∘ Subtype.val) a y) (ax : Qval_d M Q.val T.val z.val G a.val x)
@@ -153,11 +154,11 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
       (readV _ _).mpr ⟨a,y,rfl,ay,rfl⟩,(wv _ _).mpr ⟨a.val,(readS _).mpr ⟨a.property,qval_name_l ax⟩,rfl,ax⟩,ne⟩)
   have empty t : ¬ E.mem t K := by
     intro ht
-    obtain_dep ⟨u,hu,least⟩ := entry_min_l ZE ⟨t,ht⟩
-    obtain_dep ⟨ux,y,x,uy,uv,ne⟩ := (bad u).mp hu
+    haveₛ⟨u,hu,least⟩ := entry_min_l ZE ⟨t,ht⟩
+    haveₛ⟨ux,y,x,uy,uv,ne⟩ := (bad u).mp hu
     obtain ⟨a,_,rfl⟩ := (ef X u).mp ux
-    obtain_dep ⟨a',v,aa,ay,rfl⟩ := (readV a y).mp uy
-    obtain_dep ⟨w,_,wa,ax⟩ := (wv _ _).mp uv
+    haveₛ⟨a',v,aa,ay,rfl⟩ := (readV a y).mp uy
+    haveₛ⟨w,_,wa,ax⟩ := (wv _ _).mp uv
     have eq := ei (wa.trans (congrArg e aa).symm)
     subst w
     have old := image_entry_iff_l Subtype.val fi f (KP.exists_pair (ZF.modelsKP ZN)) Z.1
@@ -167,30 +168,30 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
     apply ne (ZE.1.eq_of_same_members _ _ (fun w => ?_))
     constructor
     · intro hw
-      obtain_dep ⟨r,rv,rw⟩ := (js v w).mp hw
-      obtain_dep ⟨s,p,sp,gp,sr⟩ := (qval_mem_l O ZN gN ay).mp rv
-      obtain_dep ⟨q,sq⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l sr))
+      haveₛ⟨r,rv,rw⟩ := (js v w).mp hw
+      haveₛ⟨s,p,sp,gp,sr⟩ := (qval_mem_l O ZN gN ay).mp rv
+      haveₛ⟨q,sq⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l sr))
       have eq := (next sr sq (outside sp)).symm.trans rw
       exact eq ▸ (qval_mem_l OM Z g ax).mpr ⟨s.val,p.val,(old s p a').mp sp,gp,sq⟩
     · intro hw
-      obtain_dep ⟨s,p,sp,gp,sw⟩ := (qval_mem_l OM Z g ax).mp hw
-      obtain_dep ⟨sX,pX⟩ := rd_entry_transitive_l tr a'.property sp
+      haveₛ⟨s,p,sp,gp,sw⟩ := (qval_mem_l OM Z g ax).mp hw
+      haveₛ⟨sX,pX⟩ := rd_entry_transitive_l tr a'.property sp
       let s' : (N).Domain := ⟨s,sX⟩
       let p' : (N).Domain := ⟨p,pX⟩
       have sp' := (old s' p' a').mpr sp
-      obtain_dep ⟨r,sr⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) (name_entry_l N (qval_name_l ay) sp').1
+      haveₛ⟨r,sr⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) (name_entry_l N (qval_name_l ay) sp').1
       exact (js v w).mpr ⟨r,(qval_mem_l O ZN gN ay).mpr ⟨s',p',sp',gp,sr⟩,next sr sw (outside sp')⟩
   have eval a y (ay : Qval_d N Q T z (G ∘ Subtype.val) a y) : Qval_d M Q.val T.val z.val G a.val (k (l y)) := by
-    obtain_dep ⟨x,ax⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l ay))
+    haveₛ⟨x,ax⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l ay))
     exact (next ay ax (empty (e a.val))).symm ▸ ax
   refine_pack ⟨Y,V,k ∘ l,Yt,ki.comp li,?_,js,eval,fun t x => (readV t x).trans ⟨?_,?_⟩⟩
   · intro x
     constructor
     · intro hx
-      obtain_dep ⟨d,_,dx⟩ := bij.2 x hx
-      obtain_dep ⟨t,tq⟩ := cert.onto d (by chaseₛ)
+      haveₛ⟨d,_,dx⟩ := bij.2 x hx
+      haveₛ⟨t,tq⟩ := cert.onto d (by chaseₛ)
       let t' : N'.Domain := ⟨t,cert.inside t (cert.function.bound_l tq).1⟩
-      obtain_dep ⟨y,ty⟩ := name_value_l (R := p T) (z := p z) (U := U)
+      haveₛ⟨y,ty⟩ := name_value_l (R := p T) (z := p z) (U := U)
         ((cert.names t').mp (cert.function.bound_l tq).1)
       obtain ⟨a,rfl⟩ := ls y
       exact ⟨a,bij.1.1.1.2 d (k (l a)) x (keep t' _ d ty tq) dx⟩

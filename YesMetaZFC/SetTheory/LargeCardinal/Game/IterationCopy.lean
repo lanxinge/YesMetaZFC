@@ -12,6 +12,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.FrameUnion
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyOriginalResult
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyTree
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyNice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 选中旧档案后的两次复制与下一有限状态
 
@@ -42,11 +43,11 @@ theoremₛ Tg_prepared_d.iteration_l
     ∃ w b, Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A w b ∧ Tg_iteration_next_d hZF ω c₀ x v w a b := by
   have low : M.PairMember I (v 14) (ι.bound 24).val.val (v 1) :=
     Eq.mpr (congrArg (fun z => M.PairMember I (v 14) z (v 1)) (eq 24)) h.request.below
-  obtain_dep ⟨p,old_code,_,l₀,φ,V,Γ,t,same,_,_,D,k,_,_,_,_,_,_,nd,θ,_,_,_,_,y,_,_,ζ,_,_,_,_,ε,_,_,_,_,_,_,_,ν,_,_,_,_,_,new_eq,_,_,_,αc,βc,_,_,_,_,_,_,_,Xc,Kc,jc,Lc,Fc,ec,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,R₁,j₁,q₁,p₁,D₁,t₁,w₁,η₁,C₁,restored,nc₁,ρ₁,θ₁,record_points,
+  haveₛ⟨p,old_code,_,l₀,φ,V,Γ,t,same,_,_,D,k,_,_,_,_,_,_,nd,θ,_,_,_,_,y,_,_,ζ,_,_,_,_,ε,_,_,_,_,_,_,_,ν,_,_,_,_,_,new_eq,_,_,_,αc,βc,_,_,_,_,_,_,_,Xc,Kc,jc,Lc,Fc,ec,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,R₁,j₁,q₁,p₁,D₁,t₁,w₁,η₁,C₁,restored,nc₁,ρ₁,θ₁,record_points,
     θ₂,T₁,Q₁,G₁,E₁,Λ₁,H₁,ST₁,QT₁,GT₁,Y₁,u₁,B₁,β₁,σ₁,χ₁,κ₁,w₂,η₂,C₂,δ₂,r₂,_,_,mid,first,_,_,_,_,edge₁,_,_,history₁,rows₁,codes₁,maps₁,
     _,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,φ₁,U₁,V₂,Γ₁,k₁,adjacent,_,_,model₁,context₁,nc₂,ε₂,_,_,_,_,_,ψ,ζ₂,_,_,_,_,_,_,_,_,W,ν₂,_,_,_,εr,_,_,ρr,old_eq,_,πp,_,x₂,_,a₂,_,_,Lr,Wr,qr,_,new_code,restart_link,_,X₂,K₂,R₂,F₂,c₂,d₂,Y₂,S₂,j₂,κ₂,U₂,D₂,u₂,_,α₂,β₂,_,_,_,_,_,Γ₂,k₂,z₂,_,_,_,_,_,_,_,Ls₂,Js₂,Os₂,Zs₂,Ds₂,ps₂,Vs₂,Ws₂,qs₂,d₃,P₃,R₃,j₃,q₃,p₃,_,_,_,_,_,
     θ₃,T₃,Q₃,G₃,E₃,Λ₃,tree₃,second,qn₃,edge₃,_,_,_,_,critical,lf₃,levels₃,_,A₃,Qp₃,Bp₃,ep₃,D₃,B₃,t₃,_,_,_,_,_,Y₃,u₃,C₃,β₃,σ₃,H₃,ST₃,QT₃,GT₃,χ₃,U₃,V₃,Γ₃,k₃,φ₃,history₃,rows₃,codes₃,maps₃,last,bound₃,_,_,ready⟩ := prepared
-  obtain_dep ⟨ne,l,r,hl,point,entry,code⟩ := choice
+  haveₛ⟨ne,l,r,hl,point,entry,code⟩ := choice
   have below : M.PairMember I (v 14) (ν.bound 8).val.val (v 1) :=
     Eq.mpr (congrArg (fun z => M.PairMember I (v 14) z (v 1))
       (congrArg (fun z => z.val.val) (new_eq 2))) low
@@ -117,12 +118,12 @@ theoremₛ Tg_archive_views_d.continue_l
   let J := rt_pair_l fs.transitive nc hN.1 fs.pair
   have ext := rt_model_ext_l hN.1 fs.transitive nc
   -- 非空标签的真实规则 (6) 给出较早轮号，不另加选中旧行的假设。
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fork,_⟩ := tg_issued_query_l J ext ι issued
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fork,_⟩ := tg_issued_query_l J ext ι issued
   have earlier : Nn.mem (ι.bound 22).val (ι.bound 19).val :=
     ((Formula.satisfies_conj_iff ..).mp (fork ne)).1
-  obtain_dep ⟨l,r,hl,point,entry⟩ := index.select D seq (ι.bound 22).val.val earlier
-  obtain_dep ⟨s,code,mx,saved,⟨zx,nx⟩,basis,l₀,φ₀,V₀,Γ₀,g₀,prior,view⟩ := views l r entry
-  obtain_dep ⟨hi,qi,oldRoot,active,z,Z,α,ai⟩ := links l r s entry code
+  haveₛ⟨l,r,hl,point,entry⟩ := index.select D seq (ι.bound 22).val.val earlier
+  haveₛ⟨s,code,mx,saved,⟨zx,nx⟩,basis,l₀,φ₀,V₀,Γ₀,g₀,prior,view⟩ := views l r entry
+  haveₛ⟨hi,qi,oldRoot,active,z,Z,α,ai⟩ := links l r s entry code
   have left := tree.diagram.elementary o s.i s.p c₀ X₀ R₀ s.c s.X s.R oldRoot qr qi root.model mx
   -- 当前严格候选界同时给出 χ 的反射层所属及继续核所需 δ 界。
   let χn : Nn.Domain := ⟨χ,bound.ordinal.1 0⟩
@@ -186,11 +187,11 @@ private theoremₛ tg_request_prepare_l
           a.i a.c a.X a.R a.w a.η a.C a.L a.U a.q a.p a.A a.π o n Q G Λ H
           mn hN state.context nc ι tree.omega)) := by
   intro right ground hN
-  obtain_dep ⟨nc,ι,eq,issued,index⟩ := state.read_l I (ZF.modelsKP hZF) hN.1
+  haveₛ⟨nc,ι,eq,issued,index⟩ := state.read_l I (ZF.modelsKP hZF) hN.1
   have hw : (ι.bound 0).val.val = w := (eq 0).trans state.omega
   have lower : It_lower_d I γ N R (ι.bound 24).val.val := (eq 24).symm ▸ state.lower
   have below : Rd_entry_d χ (ι.bound 24).val.val R := (eq 24).symm ▸ state.below
-  obtain_dep ⟨p,hp,name⟩ := state.name
+  haveₛ⟨p,hp,name⟩ := state.name
   have rootEq := tree.diagram.map_unique_l hZF hp origin
   have name : Rd_entry_d S₀ (v 7) q := rootEq ▸ name
   have treeName : Rd_entry_d S₀ (ι.bound 7).val.val q :=
@@ -207,7 +208,7 @@ private theoremₛ tg_request_prepare_l
     have views : Tg_archive_views_d I ω γ Bγ C₀ D N R B σ w C (ι.bound 4).val.val
         (ι.bound 1).val.val (ι.bound 2).val.val (ι.bound 3).val.val z (ι.bound 20).val.val := by
       simpa only [eq] using state.views
-    obtain_dep ⟨l,s,a,hl,point,entry,code,link,prepared⟩ := views.continue_l hZFC root numbers hist tree
+    haveₛ⟨l,s,a,hl,point,entry,code,link,prepared⟩ := views.continue_l hZFC root numbers hist tree
       hn hm lf levels an qn mn qr origin basis.1 state.context (basis.anchor_l I) bound nc ι
       issued hw treeName letters distinct index state.sequence state.links state.names below
     exact Or.inr ⟨ne,l,s,a,hl,(eq 22) ▸ point,entry,code,link,prepared⟩
@@ -220,7 +221,7 @@ theoremₛ Tg_iteration_d.advance_l
     (h : Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A v a)
     (letters : M.mem A Bγ) (hx : M.mem x A) :
     ∃ w b, Tg_iteration_d hZF ω c₀ o C₀ S₀ γ Bγ A w b ∧ Tg_iteration_next_d hZF ω c₀ x v w a b := by
-  obtain_dep ⟨nc,ι,eq,_,_,branches⟩ := tg_request_prepare_l hZFC root numbers h.tree h.history
+  haveₛ⟨nc,ι,eq,_,_,branches⟩ := tg_request_prepare_l hZFC root numbers h.tree h.history
     h.finite h.successor h.levels_function h.levels h.row h.node h.model h.root_node h.root_map
     h.basis h.bound ⟨A,letters,h.alphabet⟩ h.request
   rcases branches with ⟨_,reset⟩ | ⟨ne,l,s,old,hl,point,entry,code,_,prepared⟩
@@ -255,7 +256,7 @@ theoremₛ Tg_iteration_edge_d.read_l {ω c x s t : M.Domain} {v w : Fin 75 → 
     (h : Tg_iteration_edge_d hZF ω c x s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
     Tg_iteration_next_d hZF ω c x (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
       (fun i => v (Fin.natAdd 29 i)) (fun i => w (Fin.natAdd 29 i)) := by
-  obtain_dep ⟨a,b,pa,pb,next⟩ := h
+  haveₛ⟨a,b,pa,pb,next⟩ := h
   exact (rt_tuple_inj_l pa ps) ▸ (rt_tuple_inj_l pb pt) ▸ next
 
 variable (hZFC : M.Models ZFC)
@@ -268,10 +269,10 @@ theoremₛ Tg_iteration_code_d.advance_l
     (letters : M.mem A Bγ) (hx : M.mem x A) : ∃ t,
       Tg_iteration_code_d (ZFC.models_zf_l hZFC) ω c o C₀ S₀ γ Bγ A t ∧
       Tg_iteration_edge_d (ZFC.models_zf_l hZFC) ω c x s t := by
-  obtain_dep ⟨v,code,state⟩ := h
-  obtain_dep ⟨w,b,next,edge⟩ := fillₛ state.advance_l via []
+  haveₛ⟨v,code,state⟩ := h
+  haveₛ⟨w,b,next,edge⟩ := state.advance_l via []
   let q : Fin 75 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) w b
-  obtain_dep ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP (ZFC.models_zf_l hZFC)) q
+  haveₛ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP (ZFC.models_zf_l hZFC)) q
   refine_pack ⟨t,⟨q,tuple,?_⟩,v,q,code,tuple,?_⟩
   · simpa only [q,Fin.addCases_left,Fin.addCases_right] using next
   · simpa only [q,Fin.addCases_left,Fin.addCases_right] using edge
@@ -314,13 +315,13 @@ theoremₛ Tg_iteration_code_d.choice_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ
     readₛ tg_iteration_code_sat_l hZF ..
   have action s x t : φ.denote ((ρ.push s).push x) t ↔ Tg_iteration_edge_d hZF ω c x s t :=
     readₛ tg_iteration_edge_sat_l hZF ..
-  obtain_dep ⟨X,D,K,member,product,function,steps⟩ := ZFC.class_response_l I hZFC V φ ρ (a := r) hw (by
+  haveₛ⟨X,D,K,member,product,function,steps⟩ := ZFC.class_response_l I hZFC V φ ρ (a := r) hw (by
     intro s x hs hx
-    obtain_dep ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root numbers letters hx
+    haveₛ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root numbers letters hx
     exact ⟨t,(valid t).mpr next,(action s x t).mpr edge⟩)
   refine ⟨X,D,K,⟨initial,member,product,by balance [fn0_of_function_l] ,?_⟩⟩
   intro s x t p state pair entry
-  obtain_dep ⟨next,edge⟩ := steps s x t p pair entry ((valid s).mpr state)
+  haveₛ⟨next,edge⟩ := steps s x t p pair entry ((valid s).mpr state)
   exact ⟨(valid t).mp next,(action s x t).mp edge⟩
 
 /-- 已实现的共同有限状态直接产生全输入响应表。 -/
@@ -330,8 +331,8 @@ theoremₛ Tg_iteration_d.choice_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ Bγ 
     (h : Tg_iteration_d hZF ω c o C₀ S₀ γ Bγ A v a) (letters) :
     ∃ r X D K, Rt_tuple_d (Fin.addCases (m := 29) (n := 46) (motive := fun _ => M.Domain) v a) r ∧
       Tg_iteration_choice_d hZF ω c o C₀ S₀ γ Bγ A r X D K := by
-  obtain_dep ⟨r,code,initial⟩ := h.pack_l hZF
-  obtain_dep ⟨X,D,K,choice⟩ := fillₛ initial.choice_l via []
+  haveₛ⟨r,code,initial⟩ := h.pack_l hZF
+  haveₛ⟨X,D,K,choice⟩ := initial.choice_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -358,9 +359,9 @@ structure Tg_iteration_run_d (ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain) 
 private theoremₛ tg_iteration_edge_index_l {ω c x s t i j}
     (edge : Tg_iteration_edge_d hZF ω c x s t) (old : Rt_coord_d (27 : Fin 75) s i)
     (succ : M.SuccessorOf j i) : Rt_coord_d (27 : Fin 75) t j := by
-  obtain_dep ⟨v,w,ps,pt,next⟩ := edge
+  haveₛ⟨v,w,ps,pt,next⟩ := edge
   have index : v 27 = i := old.read_l v ps
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,step,_⟩ := next
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,step,_⟩ := next
   have step : M.SuccessorOf (w 27) i := index ▸ step
   exact ⟨w,pt,step.eq hZF.1 succ⟩
 
@@ -383,13 +384,13 @@ theoremₛ Tg_iteration_choice_d.validate_l {ω c o C₀ S₀ γ Bγ A r X D K a
       exact ⟨sr.symm ▸ h.initial,sr.symm ▸ zo.symm ▸ zero⟩
     · intro i hi ih j succ t ht
       chaseₛ [run.1] at i as ⟨s,_,hs⟩
-      obtain_dep ⟨x,p,_,pair,entry⟩ := run.2.2 i j s t succ hs ht
-      obtain_dep ⟨next,edge⟩ := h.step s x t p (ih s hs).1 pair entry
+      haveₛ⟨x,p,_,pair,entry⟩ := run.2.2 i j s t succ hs ht
+      haveₛ⟨next,edge⟩ := h.step s x t p (ih s hs).1 pair entry
       exact ⟨next,tg_iteration_edge_index_l hZF edge (ih s hs).2 succ⟩
   have rows n s (hs : Rd_entry_d n s H) := all n (run.1.bound_l hs).1 s hs
   refine ⟨run,rows,?_⟩
   intro i j s t succ hs ht
-  obtain_dep ⟨x,p,input,pair,entry⟩ := run.2.2 i j s t succ hs ht
+  haveₛ⟨x,p,input,pair,entry⟩ := run.2.2 i j s t succ hs ht
   exact ⟨x,input,(h.step s x t p (rows i s hs).1 pair entry).2⟩
 
 theoremₛ Tg_iteration_choice_d.run_l {ω c o C₀ S₀ γ Bγ A r X D K a f}
@@ -397,7 +398,7 @@ theoremₛ Tg_iteration_choice_d.run_l {ω c o C₀ S₀ γ Bγ A r X D K a f}
     (ha : M.mem a A) (ff : M.IsSetFunction I f) (range : ∀ i x, Rd_entry_d i x f → M.mem x A) :
     ∃ H, Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
-  obtain_dep ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha ff range
+  haveₛ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha ff range
   balance [h.validate_l]
 
 variable (hZFC : M.Models ZFC)
@@ -413,7 +414,7 @@ theoremₛ Tg_iteration_d.recursion_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ B
     ∃ r X D K, Tg_iteration_choice_d hZ ω c o C₀ S₀ γ Bγ A r X D K ∧
       Rt_tuple_d (Fin.addCases (m := 29) (n := 46) (motive := fun _ => M.Domain) v u) r ∧
       ∀ f, Fn0_d ω A f → ∃ H, Tg_iteration_run_d hZ ω c o C₀ S₀ γ Bγ A X K r a f H := by
-  obtain_dep ⟨r,X,D,K,code,choice⟩ := fillₛ initial.choice_l via []
+  haveₛ⟨r,X,D,K,code,choice⟩ := initial.choice_l via []
   have index : Rt_coord_d (27 : Fin 75) r o := ⟨_,code,
     (Fin.addCases_left (m := 29) (n := 46) (motive := fun _ => M.Domain) (left := v) (right := u) 27).trans zero⟩
   refine_pack ⟨r,X,D,K,choice,code,fun f ff => ?_⟩
@@ -435,7 +436,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Tg_iteration_code_d.play_l {ω c o C₀ S₀ γ Bγ A r f}
     (h : Tg_iteration_code_d hZF ω c o C₀ S₀ γ Bγ A r) (play : Rt_coord_d (28 : Fin 75) r f) :
     ∃ n, Rt_coord_d (27 : Fin 75) r n ∧ Fn0_d n A f := by
-  obtain_dep ⟨v,code,state⟩ := h
+  haveₛ⟨v,code,state⟩ := h
   exact ⟨v 27,⟨v,code,rfl⟩,(play.read_l v code) ▸ state.play.1⟩
 
 /-- 完整后继中的前缀追加给出实际末项，并沿原轮号读取偶数落子规则。 -/
@@ -445,12 +446,12 @@ theoremₛ Tg_iteration_edge_d.last_l {ω c o C₀ S₀ γ Bγ A x s t n}
     ∃ m f g y, Rt_coord_d (27 : Fin 75) t m ∧ Rt_coord_d (28 : Fin 75) s f ∧
       Rt_coord_d (28 : Fin 75) t g ∧ M.SuccessorOf m n ∧ Fseq_end_d I ω g f y ∧
       Rd_entry_d n y g ∧ (Gm_even_d I ω n → y = x) := by
-  obtain_dep ⟨v,w,ps,pt,next⟩ := edge
+  haveₛ⟨v,w,ps,pt,next⟩ := edge
   have current : Rt_coord_d (28 : Fin 75) s (v 28) := ⟨v,ps,rfl⟩
-  obtain_dep ⟨n',num,fn⟩ := old.play_l hZF current
+  haveₛ⟨n',num,fn⟩ := old.play_l hZF current
   have fn : Fn0_d n A (v 28) := num.unique_l index ▸ fn
   have vn : v 27 = n := index.read_l v ps
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, succ, y, ⟨l,k,last⟩, even, _⟩ := next
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, succ, y, ⟨l,k,last⟩, even, _⟩ := next
   have kn := last.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   exact_pack ⟨w 27,v 28,w 28,y,⟨w,pt,rfl⟩,current,⟨w,pt,rfl⟩,vn ▸ succ,
     ⟨l,k,last⟩,kn ▸ last.last_value,vn ▸ even⟩
@@ -480,22 +481,22 @@ theoremₛ Tg_iteration_choice_d.response_l {ω c o C₀ S₀ γ Bγ A r X D K a
     (zero : Rt_coord_d (27 : Fin 75) r o) (empty : ∀ z, ¬ M.mem z o)
     (ha : M.mem a A) (hn : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n A) :
     ∃ y, Tg_iteration_response_d hZF ω X K r a s y := by
-  obtain_dep ⟨H,run⟩ := h.run_l hZF zero empty ha fs.1 (fun _ _ hi => by chaseₛ)
+  haveₛ⟨H,run⟩ := h.run_l hZF zero empty ha fs.1 (fun _ _ hi => by chaseₛ)
   chaseₛ [run.recursion.1] at n as ⟨u,hu,nu⟩
-  obtain_dep ⟨p,pair⟩ := (I).total u a
+  haveₛ⟨p,pair⟩ := (I).total u a
   chaseₛ [h.function, ((h.product p).mpr ⟨u,hu,a,ha,pair⟩)] at p as ⟨t,_,pt⟩
   have state := run.rows n u nu
-  obtain_dep ⟨_,edge⟩ := h.step u a t p state.1 pair pt
-  obtain_dep ⟨_,_,q,y,_,_,coord,_,_,last,_⟩ := edge.last_l hZF state.1 state.2
+  haveₛ⟨_,edge⟩ := h.step u a t p state.1 pair pt
+  haveₛ⟨_,_,q,y,_,_,coord,_,_,last,_⟩ := edge.last_l hZF state.1 state.2
   exact_pack ⟨y,n,H,u,p,t,q,fs.2.1,run.recursion,nu,pair,pt,coord,last⟩
 
 theoremₛ Tg_iteration_choice_d.response_bound_l {ω c o C₀ S₀ γ Bγ A r X D K a s y}
     (h zero empty)
     (answer : Tg_iteration_response_d hZF ω X K r a s y) : M.mem y A := by
-  obtain_dep ⟨n,H,u,p,t,q,_,run,nu,pair,pt,coord,last⟩ := answer
+  haveₛ⟨n,H,u,p,t,q,_,run,nu,pair,pt,coord,last⟩ := answer
   have state := (fillₛ h.validate_l via []).rows n u nu
   have next := (h.step u a t p state.1 pair pt).1
-  obtain_dep ⟨_,_,fn⟩ := next.play_l hZF coord
+  haveₛ⟨_,_,fn⟩ := next.play_l hZF coord
   chaseₛ
 
 theoremₛ Tg_iteration_choice_d.response_unique_l {ω c o C₀ S₀ γ Bγ A r X D K a s x y}
@@ -503,8 +504,8 @@ theoremₛ Tg_iteration_choice_d.response_unique_l {ω c o C₀ S₀ γ Bγ A r 
     (fs : M.IsSetFunction I s) (hx : Tg_iteration_response_d hZF ω X K r a s x)
     (hy : Tg_iteration_response_d hZF ω X K r a s y) : x = y := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
-  obtain_dep ⟨n,H,u,p,t,q,dom,run,nu,pair,pt,coord,last⟩ := hx
-  obtain_dep ⟨n',H',u',p',t',q',dom',run',nu',pair',pt',coord',last'⟩ := hy
+  haveₛ⟨n,H,u,p,t,q,dom,run,nu,pair,pt,coord,last⟩ := hx
+  haveₛ⟨n',H',u',p',t',q',dom',run',nu',pair',pt',coord',last'⟩ := hy
   have nn := dom'.eq hZF.1 dom
   subst n'
   have fk := (fn0_function_l (ZF.modelsKP hZF) h.function).1
@@ -514,7 +515,7 @@ theoremₛ Tg_iteration_choice_d.response_unique_l {ω c o C₀ S₀ γ Bγ A r 
   have qq := coord.unique_l (tt.symm ▸ coord')
   have state := (fillₛ h.validate_l via [run]).rows n u nu
   have next := (h.step u a t p state.1 pair pt).1
-  obtain_dep ⟨_,_,fn⟩ := next.play_l hZF coord
+  haveₛ⟨_,_,fn⟩ := next.play_l hZF coord
   chaseₛ
 
 theoremₛ Tg_iteration_choice_d.strategy_l {ω c o C₀ S₀ γ Bγ A r X D K a F}
@@ -523,7 +524,7 @@ theoremₛ Tg_iteration_choice_d.strategy_l {ω c o C₀ S₀ γ Bγ A r X D K a
   obtainₛ (point) σ, fn, values := ⟪s ∈ F ↦ y ∈ A | Tg_iteration_response_d(ω, X, K, r, a, s, y)⟫ using I
   case value =>
     intro s hs
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
+    haveₛ⟨n,hn,fs⟩ := (space s).mp hs
     obtainₛ y from fillₛ h.response_l via []
     refine ⟨y, ?_, hy, ?_⟩
     · balance [h.response_bound_l]
@@ -562,17 +563,17 @@ theoremₛ Tg_iteration_next_d.keep_l {ω c o C₀ S₀ γ Bγ A x : M.Domain} {
     (step : Tg_iteration_next_d hZF ω c x (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
       (fun i => v (Fin.natAdd 29 i)) (fun i => w (Fin.natAdd 29 i))) :
     Tg_tree_keep_d (fun i => v (i.castAdd 61)) (fun i => w (i.castAdd 61)) := by
-  obtain_dep ⟨k,T,Q,G,E,j,mid,e,e',even,_,_,_,_,_,_,y,_,_,row,r,_,_,_,past⟩ := step
-  obtain_dep ⟨order,t,q,gmap,move⟩ := h.tree.extension_keep_l hZF e
-  obtain_dep ⟨order',t',q',gmap',move'⟩ := mid.extension_keep_l hZF e'
+  haveₛ⟨k,T,Q,G,E,j,mid,e,e',even,_,_,_,_,_,_,y,_,_,row,r,_,_,_,past⟩ := step
+  haveₛ⟨order,t,q,gmap,move⟩ := h.tree.extension_keep_l hZF e
+  haveₛ⟨order',t',q',gmap',move'⟩ := mid.extension_keep_l hZF e'
   have sub {a b : M.Domain} (s : M.SuccessorOf b a) : M.MemberSubset a b := fun x hx => (s x).mpr (Or.inl hx)
   have moves : M.MemberSubset (v 11) (w 11) := fun x hx => move' x (move x hx)
   have levels := it_levels_subset_l hZF.1 h.levels_function.1
     (fun i l => (h.levels i l).mp) (fun i l => (g.levels i l).mpr) moves
   have archive : M.MemberSubset (v 13) (w 13) := by
     intro p hp
-    obtain_dep ⟨i,s,pair⟩ := h.request.sequence.2.1.1 p hp
-    obtain_dep ⟨p',pair',hp'⟩ := (past i s).mpr (Or.inl ⟨p,pair,hp⟩)
+    haveₛ⟨i,s,pair⟩ := h.request.sequence.2.1.1 p hp
+    haveₛ⟨p',pair',hp'⟩ := (past i s).mpr (Or.inl ⟨p,pair,hp⟩)
     exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
   have keep (a : Fin 6) : M.MemberSubset (v ⟨8+a.val,by omega⟩) (w ⟨8+a.val,by omega⟩) := by
     refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun i => Fin.elim0 i)))))) a
@@ -593,31 +594,31 @@ variable {ω c o C₀ S₀ γ Bγ A X K r a f H : M.Domain}
 theoremₛ Tg_iteration_run_d.read_l (h : Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H)
     (v : Fin 75 → M.Domain) {i s} (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) :
     Tg_iteration_d hZF ω c o C₀ S₀ γ Bγ A (fun j => v (j.castAdd 46)) (fun j => v (Fin.natAdd 29 j)) := by
-  obtain_dep ⟨w,pack,state⟩ := (h.rows i s hs).1
+  haveₛ⟨w,pack,state⟩ := (h.rows i s hs).1
   exact rt_tuple_inj_l pack code ▸ state
 
 /-- 外部轮号严格小于当轮原树长度；归纳覆盖模型内部的全部自然数。 -/
 theoremₛ Tg_iteration_run_d.span_l (h)
     {i s m} (hs) (coord : Rt_coord_d (6 : Fin 75) s m) : M.mem i m := by
   have hw : M.IsOmega ω := by
-    obtain_dep ⟨v,code,_⟩ := coord
+    haveₛ⟨v,code,_⟩ := coord
     exact (h.read_l hZF v hs code).tree.omega
   have all : ∀ n, M.mem n ω → ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 75) s m → M.mem n m := by
     apply hw.induction
     · obtainₛ B, bs := ⟪n ∈ ω | ∀ s m, rd_entry0_sat_l(n, s, H) → rt_coord_sat_l[74, 6] (s, m) → n ∈ m⟫
       exact ⟨B,bs⟩
     · intro z hz s m hs coord
-      obtain_dep ⟨v,code,eq⟩ := coord
+      haveₛ⟨v,code,eq⟩ := coord
       haveₛ state := h.read_l via []
       exact eq ▸ state.tree.diagram.order.ordinal.empty_mem_of_nonempty (ZF.modelsKP hZF)
         ⟨v 7,state.successor.predecessor_mem⟩ hz
     · intro n hn ih j succ t m ht coord
       chaseₛ [h.recursion.1] at n as ⟨s,_,hs⟩
-      obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := fillₛ h.steps via []
+      haveₛ⟨x,_,v,w,ps,pt,step⟩ := h.steps via []
       have old := h.read_l hZF v hs ps
       have bound := ih s (v 6) hs ⟨v,ps,rfl⟩
       have eq := coord.read_l w pt
-      obtain_dep ⟨_,_,_,_,_,_,mid,e,e',_⟩ := step
+      haveₛ⟨_,_,_,_,_,_,mid,e,e',_⟩ := step
       have sub : M.MemberSubset j (v 6) := by
         intro z hz
         rcases (succ z).mp hz with hz | eq
@@ -638,18 +639,18 @@ theoremₛ Tg_iteration_run_d.frames_l (h) :
   have read {i s} {v : Fin 75 → M.Domain} (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) := h.read_l hZF v hs code
   have hw : M.IsOmega ω := by
     letₛ z := ⟪∅[M]⟫
-    obtain_dep ⟨_,_,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
+    haveₛ⟨_,_,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
     exact state.tree.omega
   refine ⟨h.recursion.1,?_,?_⟩
   · intro i s hs
-    obtain_dep ⟨v,code,state⟩ := (h.rows i s hs).1
-    obtain_dep ⟨m,succ,hm⟩ := hw.1.2 (v 7) state.finite
+    haveₛ⟨v,code,state⟩ := (h.rows i s hs).1
+    haveₛ⟨m,succ,hm⟩ := hw.1.2 (v 7) state.finite
     have finite : M.mem (v 6) ω := succ.eq hZF.1 state.successor ▸ hm
     exact_pack ⟨v,code,state.tree,finite,h.span_l hZF hs ⟨v,code,rfl⟩,
       state.levels_function,state.levels,state.request.sequence.2.1⟩
   · have next (i j s t) (succ : M.SuccessorOf j i) (hs : Rd_entry_d i s H) (ht : Rd_entry_d j t H) :
         Tg_run_keep_d (fun i : Fin 14 => i.castAdd 61) s t := by
-      obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := fillₛ h.steps via []
+      haveₛ⟨x,_,v,w,ps,pt,step⟩ := h.steps via []
       exact ⟨v,w,ps,pt,by balance [step.keep_l, read]⟩
     balance [Tg_run_keep_d.merge_l, h.recursion.1]
 
@@ -659,9 +660,8 @@ theoremₛ Tg_iteration_run_d.critical_bound_l
     (models : ∀ x, M.mem x Q ↔ Tg_run_value_d (9 : Fin 75) H x)
     (moves : ∀ x, M.mem x E ↔ Tg_run_value_d (11 : Fin 75) H x) : It_critical_bound_d I γ Q E := by
   rintro i p κ L F ⟨q,pair,hq⟩ payload
-  obtain_dep ⟨v,n,s,hs,code,hq⟩ := (moves q).mp hq
-  obtain_dep ⟨a,X,R,⟨r,hp,hr⟩,model,lower⟩ :=
-    (h.read_l hZF v hs code).critical i p κ L F ⟨q,pair,hq⟩ payload
+  haveₛ⟨v,n,s,hs,code,hq⟩ := (moves q).mp hq
+  haveₛ⟨a,X,R,⟨r,hp,hr⟩,model,lower⟩ := (h.read_l hZF v hs code).critical i p κ L F ⟨q,pair,hq⟩ payload
   exact_pack ⟨a,X,R,⟨r,hp,(models r).mpr ⟨v,n,s,hs,code,hr⟩⟩,model,lower⟩
 
 /-- 同一原运行的六张并列给出ω长原树、支撑列与完整档案序列。 -/
@@ -670,22 +670,22 @@ theoremₛ Tg_iteration_run_d.union_l
     Tg_iteration_union_d hZF ω c γ H U := by
   have frames := h.frames_l hZF
   letₛ z := ⟪∅[M]⟫
-  obtain_dep ⟨v,code,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
+  haveₛ⟨v,code,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
   have hw := state.tree.omega
-  obtain_dep ⟨U,tree,lf,levels,archive,columns⟩ := frames.union_l hZF hw
+  haveₛ⟨U,tree,lf,levels,archive,columns⟩ := frames.union_l hZF hw
   refine ⟨U,⟨tree,by balance [h.critical_bound_l, columns] ,lf,levels,
     ⟨hw.isOrdinal (ZF.modelsKP hZF),archive,?_⟩,columns,?_⟩⟩
   · intro i
     constructor
     · intro hi
-      obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
+      haveₛ⟨j,succ,hj⟩ := hw.1.2 i hi
       chaseₛ [h.recursion.1] at j as ⟨s,_,hs⟩
-      obtain_dep ⟨v,code,state⟩ := (h.rows j s hs).1
+      haveₛ⟨v,code,state⟩ := (h.rows j s hs).1
       have index := (h.rows j s hs).2.read_l v code
-      obtain_dep ⟨t,p,pair,hp⟩ := (state.request.sequence.2.2 i).mp (index.symm ▸ succ.predecessor_mem)
+      haveₛ⟨t,p,pair,hp⟩ := (state.request.sequence.2.2 i).mp (index.symm ▸ succ.predecessor_mem)
       exact ⟨t,p,pair,(columns 5 p).mpr ⟨v,j,s,hs,code,hp⟩⟩
     · rintro ⟨t,p,pair,hp⟩
-      obtain_dep ⟨v,j,s,hs,code,hp⟩ := (columns 5 p).mp hp
+      haveₛ⟨v,j,s,hs,code,hp⟩ := (columns 5 p).mp hp
       have state := h.read_l hZF v hs code
       exact (hw.isOrdinal (ZF.modelsKP hZF)).transitive (v 27) state.request.finite i
         ((state.request.sequence.2.2 i).mpr ⟨t,p,pair,hp⟩)
@@ -712,16 +712,16 @@ theoremₛ Tg_iteration_run_d.archive_stage_l
     (entry : Rd_entry_d m p (U 5)) (tuple : Rt_tuple_d row.values_d p)
     (hs : Rd_entry_d m s H) (code : Rt_tuple_d v s) : row.i = v 6 := by
   have hm := (u.archive.2.2 m).mpr ⟨p,entry⟩
-  obtain_dep ⟨j,succ,hj⟩ := u.tree.omega.1.2 m hm
+  haveₛ⟨j,succ,hj⟩ := u.tree.omega.1.2 m hm
   chaseₛ [h.recursion.1] at j as ⟨t,_,ht⟩
-  obtain_dep ⟨_,_,v',w,ps,pt,next⟩ := fillₛ h.steps via []
+  haveₛ⟨_,_,v',w,ps,pt,next⟩ := h.steps via []
   have eq : v' = v := rt_tuple_inj_l ps code
   subst v'
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,new,q,index,pack,_,entries⟩ := next
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,new,q,index,pack,_,entries⟩ := next
   have added : Rd_entry_d (v 27) q (w 13) := (entries (v 27) q).mpr (Or.inr ⟨rfl,rfl⟩)
   have number : v 27 = m := (h.rows m s hs).2.read_l v code
   have global : Rd_entry_d m q (U 5) := by
-    obtain_dep ⟨b,pair,hb⟩ := added
+    haveₛ⟨b,pair,hb⟩ := added
     exact number ▸ (show Rd_entry_d (v 27) q (U 5) from ⟨b,pair,(u.columns 5 b).mpr ⟨w,j,t,ht,pt,hb⟩⟩)
   have eq := u.archive.2.1.2 m q p global entry
   subst q
@@ -737,11 +737,11 @@ theoremₛ Tg_iteration_run_d.archive_order_l
     (cp : Rt_tuple_d left.values_d p) (cq : Rt_tuple_d right.values_d q) (mn : M.mem m n) : M.mem left.i right.i := by
   have hn := (u.archive.2.2 n).mpr ⟨q,hq⟩
   chaseₛ [h.recursion.1] at n as ⟨s,_,hs⟩
-  obtain_dep ⟨v,code,state⟩ := (h.rows n s hs).1
+  haveₛ⟨v,code,state⟩ := (h.rows n s hs).1
   have number : v 27 = n := (h.rows n s hs).2.read_l v code
-  obtain_dep ⟨p',entry⟩ := (state.request.sequence.2.2 m).mp (number.symm ▸ mn)
+  haveₛ⟨p',entry⟩ := (state.request.sequence.2.2 m).mp (number.symm ▸ mn)
   have global : Rd_entry_d m p' (U 5) := by
-    obtain_dep ⟨b,pair,hb⟩ := entry
+    haveₛ⟨b,pair,hb⟩ := entry
     exact ⟨b,pair,(u.columns 5 b).mpr ⟨v,n,s,hs,code,hb⟩⟩
   have eq := u.archive.2.1.2 m p' p global hp
   subst p'
@@ -794,11 +794,11 @@ theoremₛ Tg_iteration_run_d.original_history_l
     Ic_history_d hZF ω (U 0) (U 1) (U 2) (U 3) (U 4) (v 6) (v 20) (v 21) (v 22) (v 23) := by
   haveₛ state := h.read_l via []
   have keep (b : Fin 6) {i j} (hj : Rd_entry_d i j (v ⟨8+b.val,by omega⟩)) : Rd_entry_d i j (U b) := by
-    obtain_dep ⟨p,pair,hp⟩ := hj
+    haveₛ⟨p,pair,hp⟩ := hj
     exact ⟨p,pair,(u.columns b p).mpr ⟨v,_,s,hs,code,hp⟩⟩
   have order := u.restriction i s v hs code
   have maps j k g (hk : M.mem k (v 6)) (hg : It_map_d (U 2) j k g) : It_map_d (v 10) j k g := by
-    obtain_dep ⟨g',r,pair,hr⟩ := state.tree.diagram.map_l hZF
+    haveₛ⟨g',r,pair,hr⟩ := state.tree.diagram.map_l hZF
       ((order j k hk).mp (u.tree.diagram.map_bound_l hZF hg))
     have eq := u.tree.diagram.map_unique_l hZF ⟨r,pair,keep 2 hr⟩ hg
     exact eq ▸ ⟨r,pair,hr⟩
@@ -820,7 +820,7 @@ theoremₛ Tg_iteration_run_d.original_history_l
   have levels j ρ (hj : M.mem j (v 7)) : Rd_entry_d j ρ (U 4) ↔ Rd_entry_d j ρ (v 12) := by
     constructor
     · intro hρ
-      obtain_dep ⟨p,κ,F,hp,pay⟩ := (u.levels j ρ).mp hρ
+      haveₛ⟨p,κ,F,hp,pay⟩ := (u.levels j ρ).mp hρ
       exact (state.levels j ρ).mpr ⟨p,κ,F,moves j p hj hp,pay⟩
     · exact keep 4
   exact state.history.original_prefix_l hZF state.successor order
@@ -846,19 +846,19 @@ theoremₛ Tg_iteration_run_d.copy_history_l
   case total =>
     intro n hn
     chaseₛ [h.recursion.1] at n as ⟨s,_,hs⟩
-    obtain_dep ⟨v,code,_⟩ := (h.rows n s hs).1
-    obtain_dep ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 20) (v 21) (v 22) (v 23)
+    haveₛ⟨v,code,_⟩ := (h.rows n s hs).1
+    haveₛ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 20) (v 21) (v 22) (v 23)
     exact ⟨t,⟨v,s,hs,code,quad⟩⟩
   case unique =>
     intro n _ t t' ht ht'
-    obtain_dep ⟨v,s,hs,code,quad⟩ := ht
-    obtain_dep ⟨w,s',hs',code',quad'⟩ := ht'
+    haveₛ⟨v,s,hs,code,quad⟩ := ht
+    haveₛ⟨w,s',hs',code',quad'⟩ := ht'
     have eq := (fn0_function_l (ZF.modelsKP hZF) h.recursion.1).1.2 n s' s hs' hs
     subst s'
     have eq : w = v := rt_tuple_inj_l code' code
     subst w
-    obtain_dep ⟨p,hp,q,hq,pack⟩ := quad
-    obtain_dep ⟨p',hp',q',hq',pack'⟩ := quad'
+    haveₛ⟨p,hp,q,hq,pack⟩ := quad
+    haveₛ⟨p',hp',q',hq',pack'⟩ := quad'
     have eq := kpair_unique_l M hZF.1 hp' hp
     subst p'
     have eq := kpair_unique_l M hZF.1 hq' hq
@@ -866,25 +866,25 @@ theoremₛ Tg_iteration_run_d.copy_history_l
     balance [kpair_unique_l, hZF.1]
   have valid n t (ht : Rd_entry_d n t F) : ∃ m J S Qw Gw, M.mem m ω ∧ M.mem n m ∧
       Rd_quad_d t J S Qw Gw ∧ Ic_history_d hZF ω (U 0) (U 1) (U 2) (U 3) (U 4) m J S Qw Gw := by
-    obtain_dep ⟨_,v,s,hs,code,quad⟩ := (entries n t).mp ht
+    haveₛ⟨_,v,s,hs,code,quad⟩ := (entries n t).mp ht
     have state := h.read_l hZF v hs code
-    obtain_dep ⟨m,succ,hm⟩ := u.tree.omega.1.2 (v 7) state.finite
+    haveₛ⟨m,succ,hm⟩ := u.tree.omega.1.2 (v 7) state.finite
     exact_pack ⟨v 6,v 20,v 21,v 22,v 23,succ.eq hZF.1 state.successor ▸ hm,
       h.span_l hZF hs ⟨v,code,rfl⟩,quad,by balance [h.original_history_l]⟩
   have chain i j s t (succ : M.SuccessorOf j i) (hs : Rd_entry_d i s F) (ht : Rd_entry_d j t F) : Ic_extend_d s t := by
-    obtain_dep ⟨_,v,p,hp,ps,sq⟩ := (entries i s).mp hs
-    obtain_dep ⟨_,w,q,hq,pt,tq⟩ := (entries j t).mp ht
-    obtain_dep ⟨_,_,v',w',ps',pt',step⟩ := fillₛ h.steps via []
+    haveₛ⟨_,v,p,hp,ps,sq⟩ := (entries i s).mp hs
+    haveₛ⟨_,w,q,hq,pt,tq⟩ := (entries j t).mp ht
+    haveₛ⟨_,_,v',w',ps',pt',step⟩ := h.steps via []
     have eq : v' = v := rt_tuple_inj_l ps' ps
     subst v'
     have eq : w' = w := rt_tuple_inj_l pt' pt
     subst w'
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,hh,hq,hg,_⟩ := step
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,hh,hq,hg,_⟩ := step
     exact_pack ⟨v 20,v 21,v 22,v 23,w 20,w 21,w 22,w 23,sq,tq,hh,hq,hg⟩
-  obtain_dep ⟨J,Qw,Gw,hist,kept⟩ := fillₛ ic_sequence_union_l via
+  haveₛ⟨J,Qw,Gw,hist,kept⟩ := ic_sequence_union_l via
     [u.tree.omega, u.tree.diagram, fn0_of_function_l (ZF.modelsKP hZF) fn]
   refine ⟨J,Qw,Gw,hist,fun i s v hs code => ?_⟩
-  obtain_dep ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 20) (v 21) (v 22) (v 23)
+  haveₛ⟨t,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 20) (v 21) (v 22) (v 23)
   have ht : Rd_entry_d i t F := (entries i t).mpr ⟨(h.recursion.1.bound_l hs).1,v,s,hs,code,quad⟩
   balance [kept]
 
@@ -893,12 +893,12 @@ theoremₛ Tg_iteration_run_d.copy_l
     (h)
     .. (u) (empty : ∀ x, ¬ M.mem x o) :
     ∃ W, Tg_iteration_copy_d hZF ω c o H U W := by
-  obtain_dep ⟨J,Qw,Gw,hist,kept⟩ := h.copy_history_l hZF u
-  obtain_dep ⟨b,N,B,π,z,Z,α,first,hb,_,row⟩ := hist.at_l hZF
+  haveₛ⟨J,Qw,Gw,hist,kept⟩ := h.copy_history_l hZF u
+  haveₛ⟨b,N,B,π,z,Z,α,first,hb,_,row⟩ := hist.at_l hZF
     (num_mem_l hZF.1 u.tree.omega (show Num_d 0 o from empty))
   have eq := u.tree.diagram.model_function.2 o b c hb (u.tree.root o empty)
   subst b
-  obtain_dep ⟨Ew,Lw,nice,ops⟩ := fillₛ hist.nice_l via [u.tree, u.levels]
+  haveₛ⟨Ew,Lw,nice,ops⟩ := hist.nice_l via [u.tree, u.levels]
   exact_pack ⟨(fun i => [J,Qw,Gw,Ew,Lw,z].get i),hist,nice,⟨N,B,π,Z,α,first,row⟩,ops,kept⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

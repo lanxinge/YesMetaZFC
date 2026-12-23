@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
 import YesMetaZFC.SetTheory.CumulativeRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递集上的秩函数证书
 
@@ -37,7 +38,7 @@ theoremₛ Rk_label_d.unique_l (k : M.Models KP) {D f x r s}
   have sub {a b : M.Domain} (ob : M.IsOrdinal b) (ha : Rk_label_d D f x a) (hb : Rk_label_d D f x b) :
       M.MemberSubset a b := by
     intro u hu
-    obtain_dep ⟨y, hy, v, hv, yv, h⟩ := ha.2 u hu
+    haveₛ⟨y, hy, v, hv, yv, h⟩ := ha.2 u hu
     have vb := hb.1 y hy v hv yv
     exact h.elim (ob.transitive v vb u) (fun eq => eq.symm ▸ vb)
   exact k.1.eq_of_same_members r s (fun x => ⟨sub p hr hs x, sub o hs hr x⟩)
@@ -66,13 +67,13 @@ theoremₛ Rk_table_d.rank_mem_l (Z : M.Models ZF) {T D f x r b V}
   have ob := v_ordinal_l I bv
   constructor
   · intro hx
-    obtain_dep ⟨β, W, βb, w, hx⟩ := (ZF.v_unfold_l I Z bv x).mp hx
+    haveₛ⟨β, W, βb, w, hx⟩ := (ZF.v_unfold_l I Z bv x).mp hx
     refine ordinal_down_l k (h.2.1.mem rd) ob (fun u hu => ?_) βb
-    obtain_dep ⟨y, hy, s, _, ys, l⟩ := lab.2 u hu
+    haveₛ⟨y, hy, s, _, ys, l⟩ := lab.2 u hu
     have sb := ((sat y).mp (ih y hy) s β W ys w).mp (hx y hy)
     exact l.elim ((ob.mem βb).transitive s sb u) (fun eq => eq.symm ▸ sb)
   · intro rb
-    obtain_dep ⟨W, w⟩ := ZF.v_exists_l I Z (h.2.1.mem rd)
+    haveₛ⟨W, w⟩ := ZF.v_exists_l I Z (h.2.1.mem rd)
     refine (ZF.v_unfold_l I Z bv x).mpr ⟨r, W, rb, w, fun y hy => ?_⟩
     chaseₛ [h.2.2.1, (h.1 x xt y hy)] at y as ⟨s, sd, ys⟩
     exact ((sat y).mp (ih y hy) s r W ys w).mpr (lab.1 y hy s sd ys)
@@ -87,9 +88,9 @@ theoremₛ Rk_table_d.agrees_l (Z) {T U D E f g x r s}
   have os := h'.2.1.mem (h'.2.2.1.bound_l xs).2
   rcases KP.ordinal_trichotomy_l k or os with eq | lt | gt
   · exact eq
-  · obtain_dep ⟨W, w⟩ := ZF.v_exists_l I Z os
+  · haveₛ⟨W, w⟩ := ZF.v_exists_l I Z os
     exact (KP.mem_irrefl_d k s ((h'.rank_mem_l Z xs w).mp ((h.rank_mem_l Z xr w).mpr lt))).elim
-  · obtain_dep ⟨W, w⟩ := ZF.v_exists_l I Z or
+  · haveₛ⟨W, w⟩ := ZF.v_exists_l I Z or
     exact (KP.mem_irrefl_d k r ((h.rank_mem_l Z xr w).mp ((h'.rank_mem_l Z xs w).mpr gt))).elim
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RankTable
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.HereditaryDepth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在 Jensen 层内扩张秩表
 
@@ -24,7 +25,7 @@ private theoremₛ rk_label_exists_l (Z : M.Models ZF) {T D f x E}
   have rd : M.MemberSubset r D := fun a ha => ((read a).mp ha).1
   have or : M.IsOrdinal r := h.2.1.of_transitive_subset rd (by
     intro a ar b ba
-    obtain_dep ⟨ad, y, hy, s, sd, ys, l⟩ := (read a).mp ar
+    haveₛ⟨ad, y, hy, s, sd, ys, l⟩ := (read a).mp ar
     have bs : M.mem b s := l.elim ((h.2.1.mem sd).transitive a · b ba) (fun eq => eq ▸ ba)
     exact (read b).mpr ⟨h.2.1.transitive s sd b bs, y, hy, s, sd, ys, .inl bs⟩)
   have re : M.mem r E := by
@@ -48,9 +49,9 @@ theoremₛ Rk_table_d.extend_l (Z) {P a C T D f Y}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1
-  obtain_dep ⟨E, oe, suc⟩ := KP.ordinal_successor_l k h.2.1
+  haveₛ⟨E, oe, suc⟩ := KP.ordinal_successor_l k h.2.1
   haveₛ eC := rd_succ_closed_l via []
-  obtain_dep ⟨B, bC, prod⟩ := cl.exists_l k .prod hY eC hY
+  haveₛ⟨B, bC, prod⟩ := cl.exists_l k .prod hY eC hY
   let ρ := envₛ[Y, E, D, f]
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ set! (p Y E D f) ⟪⌜rk_pair_m⌝ₚ(Y, E, D, f, p)⟫
@@ -58,20 +59,20 @@ theoremₛ Rk_table_d.extend_l (Z) {P a C T D f Y}
   have sat p : φ.toUnarySchema.denote ρ p ↔ Rk_pair_d Y E D f p := by
     simp only [φ, schema_eval, rk_pair_sat_l Z.1]; rfl
   have few : ∀ i, M.mem (ρ.bound i) C := by rowₛ
-  obtain_dep ⟨g, gC, read⟩ := ja_separation_l Z oa lev bC φ ρ few
+  haveₛ⟨g, gC, read⟩ := ja_separation_l Z oa lev bC φ ρ few
   have entry x r : Rd_entry_d x r g ↔ M.mem x Y ∧ M.mem r E ∧ Rk_label_d D f x r := by
     constructor
     · rintro ⟨p, pair, pg⟩
-      obtain_dep ⟨x', hx, r', hr, pair', lab⟩ := (sat p).mp ((read p).mp pg).2
+      haveₛ⟨x', hx, r', hr, pair', lab⟩ := (sat p).mp ((read p).mp pg).2
       chaseₛ
     · rintro ⟨hx, hr, lab⟩
-      obtain_dep ⟨p, pair⟩ := I.total x r
+      haveₛ⟨p, pair⟩ := I.total x r
       exact ⟨p, pair, (read p).mpr ⟨(prod p).mpr ⟨x, r, hx, hr, pair⟩,
         (sat p).mpr ⟨x, hx, r, hr, pair, lab⟩⟩⟩
   have fn : Fn0_d Y E g := by
     refine ⟨fun p pg => ?_, fun x hx => ?_, fun x _ r hr s hs xr xs => ?_⟩
     · balance via [(sat p).mp ((read p).mp pg).2]
-    · obtain_dep ⟨r, hr, lr⟩ := rk_label_exists_l (x := x) Z h suc
+    · haveₛ⟨r, hr, lr⟩ := rk_label_exists_l (x := x) Z h suc
       balance via []
     · exact (((entry x r).mp xr).2.2).unique_l k (oe.mem hr) (oe.mem hs) ((entry x s).mp xs).2.2
   have keep {x r : M.Domain} (xr : Rd_entry_d x r f) : Rd_entry_d x r g := by
@@ -85,7 +86,7 @@ theoremₛ Rk_table_d.extend_l (Z) {P a C T D f Y}
     have e := fn.2.2 y (ty y (down x hx y hy)) s se u ((suc u).mpr (.inl ud)) ys (keep yu)
     balance [e.symm, lab.1]
   · intro b br
-    obtain_dep ⟨y, hy, s, sd, ys, l⟩ := lab.2 b br
+    haveₛ⟨y, hy, s, sd, ys, l⟩ := lab.2 b br
     balance via []
 
 /-- 通过相继的幂集迹覆盖有限成员深度，并在每一步延长秩表。 -/
@@ -99,11 +100,11 @@ theoremₛ Rk_table_d.extend_depth_l (Z) ..
     induction m with
     | zero => exact ⟨T, D, f, hT, hD, hf, h, fun x => ⟨fun hx => ⟨ty x hx, hx⟩, And.right⟩⟩
     | succ m ih =>
-      obtain_dep ⟨S, E, g, sC, eC, gC, tab, read⟩ := ih
+      haveₛ⟨S, E, g, sC, eC, gC, tab, read⟩ := ih
       let ψ : Delta0UnarySchema 1 := {
         code := closedₛ set! (x y) ⟪x ⊆ y⟫
         delta0 := deltaₛ .atom .. }
-      obtain_dep ⟨B, bC, pick⟩ := ja_separation_l Z oa lev hY ψ envₛ[S] (fun _ => sC)
+      haveₛ⟨B, bC, pick⟩ := ja_separation_l Z oa lev hY ψ envₛ[S] (fun _ => sC)
       have spec x : M.mem x B ↔ M.mem x Y ∧ M.MemberSubset x S := by
         simp only [pick x, ψ, schema_eval, Formula.satisfies_subset_iff]; rfl
       have next x : M.mem x B ↔ M.mem x Y ∧ Rd_depth_d T (m + 1) x :=
@@ -111,9 +112,9 @@ theoremₛ Rk_table_d.extend_depth_l (Z) ..
           fun h u hu => (read u).mpr ⟨tr x hx u hu, h u hu⟩⟩)
       have inc : M.MemberSubset S B := fun x hx => (next x).mpr
         ⟨((read x).mp hx).1, Rd_depth_d.mono_l h.1 (Nat.le_succ m) ((read x).mp hx).2⟩
-      obtain_dep ⟨F, g', fC, g'C, tab'⟩ := tab.extend_l Z oa lev eC gC bC inc (fun x hx => ((spec x).mp hx).2)
+      haveₛ⟨F, g', fC, g'C, tab'⟩ := tab.extend_l Z oa lev eC gC bC inc (fun x hx => ((spec x).mp hx).2)
       balance via []
-  obtain_dep ⟨S, E, g, _, eC, gC, tab, read⟩ := levels n
+  haveₛ⟨S, E, g, _, eC, gC, tab, read⟩ := levels n
   have eq := Z.1.eq_of_same_members S Y (fun x => (read x).trans (and_iff_left_of_imp (depth x)))
   balance via []
 

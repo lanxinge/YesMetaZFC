@@ -50,31 +50,31 @@ theoremₛ bq_collapse_def_l
     | inr a => exact hκX a.val a.property
   have total (s : Γ.Domain) := wt_value_total_l I kp hw weak bp_seed_l gs (π s)
   have ff := fn0_of_function_l kp flat.graph
-  obtain_dep ⟨Y,vf,range,onto⟩ := quo.range_l z ff
+  haveₛ⟨Y,vf,range,onto⟩ := quo.range_l z ff
   obtain ⟨s⟩ := Γ.nonempty
-  obtain_dep ⟨x,hx,sx⟩ := total s
+  haveₛ⟨x,hx,sx⟩ := total s
   have in_range (s : Γ.Domain) {x} (sx : (fillₛ Wt_value_d .. (π s) x)) : ∃ t, Rd_entry_d t x f₀ := by
-    obtain_dep ⟨p,e⟩ := Quotient.exists_rep s
+    haveₛ⟨p,e⟩ := Quotient.exists_rep s
     exact forward p x (show (fillₛ Wt_value_d .. (π (Quotient.mk _ p)) x) from e.symm ▸ sx)
-  obtain_dep ⟨a,ha,ax⟩ := onto x ((range x).mpr (in_range s sx))
+  haveₛ⟨a,ha,ax⟩ := onto x ((range x).mpr (in_range s sx))
   let U : Structure.{u} := ⟨{a // M.mem a Q₀},⟨⟨a,ha⟩⟩,fun a b => Rd_entry_d a.val b.val R₀⟩
   let J (s : Γ.Domain) (a : U.Domain) := ∃ x, (fillₛ Wt_value_d .. (π s) x) ∧ Rd_entry_d a.val x v
   have left (s : Γ.Domain) : ∃ a, J s a := by
-    obtain_dep ⟨x,_,sx⟩ := total s
-    obtain_dep ⟨a,ha,ax⟩ := onto x ((range x).mpr (in_range s sx))
+    haveₛ⟨x,_,sx⟩ := total s
+    haveₛ⟨a,ha,ax⟩ := onto x ((range x).mpr (in_range s sx))
     exact ⟨⟨a,ha⟩,x,sx,ax⟩
   have right (a : U.Domain) : ∃ s, J s a := by
     chaseₛ [vf, a.property] at a.val as ⟨x,xy,ax⟩
-    obtain_dep ⟨t,tx⟩ := (range x).mp xy
-    obtain_dep ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun x hx => (seeds x).mp hx) lκ standard tx
+    haveₛ⟨t,tx⟩ := (range x).mp xy
+    haveₛ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun x hx => (seeds x).mp hx) lκ standard tx
     exact ⟨Quotient.mk _ s,x,sx,ax⟩
   have single {s : Γ.Domain} {a b : U.Domain} (sa : J s a) (sb : J s b) : a = b := by
-    obtain_dep ⟨x,sx,ax⟩ := sa
-    obtain_dep ⟨y,sy,by₀⟩ := sb
+    haveₛ⟨x,sx,ax⟩ := sa
+    haveₛ⟨y,sy,by₀⟩ := sb
     exact Subtype.ext (quo.injective _ _ x ax (wt_value_unique_l I z.1 weak.graph.1 bp_seed_l (π s) sy sx ▸ by₀))
   have mem {s t : Γ.Domain} {a b : U.Domain} (sa : J s a) (tb : J t b) : Γ.mem s t ↔ U.mem a b := by
-    obtain_dep ⟨x,sx,ax⟩ := sa
-    obtain_dep ⟨y,ty,by₀⟩ := tb
+    haveₛ⟨x,sx,ax⟩ := sa
+    haveₛ⟨y,ty,by₀⟩ := tb
     refine (fillₛ bq_member_value_l .. s t).trans ?_
     exact ⟨fun ⟨x',y',sx',ty',edge⟩ => (quo.atoms _ _ _ _ ax by₀).mpr
       (wt_value_unique_l I z.1 weak.graph.1 bp_seed_l (π s) sx' sx ▸
@@ -85,9 +85,9 @@ theoremₛ bq_collapse_def_l
     congrArg Subtype.val (model.1.eq_of_same_members (⟨a,ha⟩ : U.Domain) (⟨b,hb⟩ : U.Domain) (fun x => h x.val x.property))
   have wf : Wf_rel_d X R := by
     intro Y _ hn
-    obtain_dep ⟨a,ha,min⟩ := KP.mem_minimal_exists_d kp hn
+    haveₛ⟨a,ha,min⟩ := KP.mem_minimal_exists_d kp hn
     exact ⟨a,ha,fun b hb ba => min b hb ((source.2 b a).mp ba).2.2⟩
-  obtain_dep ⟨C,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP z) (ZF.separates_l z) (quo.wf_l z wf) eq
+  haveₛ⟨C,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP z) (ZF.separates_l z) (quo.wf_l z wf) eq
   obtainₛ g, gf, gspec := ⟪invₛ(f)⟫ via (iso.bijection_l kp)
   obtainₛ k, kf, ks := ⟪v ∘ g⟫ via gf.1.1, (fn0_function_l kp quo.values)
   have chart a x : Rd_entry_d a x k ↔ ∃ q, Rd_entry_d q a f ∧ Rd_entry_d q x v :=
@@ -95,12 +95,12 @@ theoremₛ bq_collapse_def_l
       fun ⟨q,qa,qx⟩ => ⟨(iso.function.bound_l qa).2,q,(gspec a q).mpr qa,qx⟩⟩
   have ki : M.IsSetInjectionFromTo I k C X := ⟨kf,by
     intro a b x ax bx
-    obtain_dep ⟨q,qa,qx⟩ := (chart a x).mp ax
-    obtain_dep ⟨q',qb,q'x⟩ := (chart b x).mp bx
+    haveₛ⟨q,qa,qx⟩ := (chart a x).mp ax
+    haveₛ⟨q',qb,q'x⟩ := (chart b x).mp bx
     balance [fn0_function_l, quo.injective]⟩
   have km a b x y (ax : Rd_entry_d a x k) (by₀ : Rd_entry_d b y k) : M.mem a b ↔ M.mem x y := by
-    obtain_dep ⟨q,qa,qx⟩ := (chart a x).mp ax
-    obtain_dep ⟨p,pb,py⟩ := (chart b y).mp by₀
+    haveₛ⟨q,qa,qx⟩ := (chart a x).mp ax
+    haveₛ⟨p,pb,py⟩ := (chart b y).mp by₀
     exact (iso.member q (iso.function.bound_l qa).1 p (iso.function.bound_l pb).1 a (iso.function.bound_l qa).2
       b (iso.function.bound_l pb).2 qa pb).symm.trans ((quo.atoms _ _ _ _ qx py).trans
       ((source.2 x y).trans ⟨fun h => h.2.2,fun h => ⟨(quo.values.bound_l qx).2,(quo.values.bound_l py).2,h⟩⟩))
@@ -116,13 +116,13 @@ theoremₛ bq_collapse_def_l
       (fun {a _ _} h h' => Subtype.ext ((fn0_function_l kp iso.function).1.2 a.val _ _ h h')) model,?_⟩
   · chaseₛ
   · intro n φ closed ρ τ h
-    obtain_dep ⟨a,ha⟩ := wt_collect_l fun i => (chart _ _).mp (h i)
+    haveₛ⟨a,ha⟩ := wt_collect_l fun i => (chart _ _).mp (h i)
     let σ : Env U n := ⟨fun i => ⟨a i,(iso.function.bound_l (ha i).1).1⟩,fun _ => ⟨_,(quo.values.bound_l ax).1⟩⟩
     obtainₛ s from wt_collect_l fun i => right (σ.bound i)
     obtain ⟨s₀⟩ := Γ.nonempty
     let η : Env Γ n := ⟨s,fun _ => s₀⟩
     have values i : Wt_value_d I K bp_seed_l (π (η.bound i)) (τ.bound i).val := by
-      obtain_dep ⟨x,sx,ax⟩ := hs i
+      haveₛ⟨x,sx,ax⟩ := hs i
       exact (fn0_function_l kp quo.values).1.2 (a i) x _ ax (ha i).2 ▸ sx
     exact (pc_formula_l V lV rV (fun {_ _ _ _} => mV) φ closed σ ρ (fun i => (ha i).1)).symm.trans
       ((pc_formula_l J left right (fun {_ _ _ _} => mem) φ closed η σ hs).symm.trans (elem.2 φ closed η τ values))

@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Arithmetic.ACA0.Tree
 import YesMetaZFC.Model.Arithmetic.ACA0.Rules
 import YesMetaZFC.Model.Arithmetic.ACA0.Expansion
 import YesMetaZFC.Model.Arithmetic.Z2.Completeness
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # ACA₀ 推出弱 König 引理
 
@@ -30,18 +31,18 @@ theoremₛ unbounded_child_m (hPA : Theory.Models M PA₀) {T : Z2.set_l 𝒩} {
     by_cases hs : Z2.mem_l s T
     · have hn : ¬ ∀ k, ∃ z, PA.Walk.walk_l (ℳ := M) (fun _ => Edge_d T) s k z :=
         fun h => dead ⟨hs, h⟩
-      obtain_dep ⟨k, hk⟩ := Classical.not_forall.mp hn
+      haveₛ⟨k, hk⟩ := Classical.not_forall.mp hn
       exact ⟨k, fun z _ hz => hk ⟨z, hz⟩⟩
     · exact ⟨zero_l M, fun _ h _ => hs h⟩
-  obtain_dep ⟨l, hl⟩ := bound (left_l a) (fun h => bad (.inl h))
-  obtain_dep ⟨r, hr⟩ := bound (right_l a) (fun h => bad (.inr h))
+  haveₛ⟨l, hl⟩ := bound (left_l a) (fun h => bad (.inl h))
+  haveₛ⟨r, hr⟩ := bound (right_l a) (fun h => bad (.inr h))
   let n := add_l (ℳ := M) l r
-  obtain_dep ⟨y, hy⟩ := ha.2 (succ_l (ℳ := M) n)
-  obtain_dep ⟨z, hz, tail⟩ := PA.Walk.tail_m hPA hy
+  haveₛ⟨y, hy⟩ := ha.2 (succ_l (ℳ := M) n)
+  haveₛ⟨z, hz, tail⟩ := PA.Walk.tail_m hPA hy
   rcases hz.2 with e | e <;> subst z
-  · obtain_dep ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) l n from ⟨r, rfl⟩)
+  · haveₛ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) l n from ⟨r, rfl⟩)
     exact hl w hz.1 hw
-  · obtain_dep ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) r n from ⟨l, PA.add_comm_m (PA.qf_models_m hPA) r l⟩)
+  · haveₛ⟨w, hw⟩ := PA.Walk.prefix_m hPA tail (show le_l (ℳ := M) r n from ⟨l, PA.add_comm_m (PA.qf_models_m hPA) r l⟩)
     exact hr w hz.1 hw
 
 private theoremₛ reachable_m (hA : Theory.Models 𝒩 theory_m) (T : Z2.set_l 𝒩)
@@ -93,10 +94,10 @@ theoremₛ path_exists_m (hA T hr) : ∃ B : Z2.set_l 𝒩, Path_d T B := by
       rwa [unique_node_m hPA hv ha] at hl
     · balance via []
   refine ⟨B, hr.1, fun n => ?_⟩
-  obtain_dep ⟨y, ⟨b, c, h₀, hy, hs⟩, _⟩ := reachable_m hA T hr n
+  haveₛ⟨y, ⟨b, c, h₀, hy, hs⟩, _⟩ := reachable_m hA T hr n
   refine_pack ⟨y, b, c, h₀, hy, ?_⟩
   intro i hi
-  obtain_dep ⟨a, d, ha, hd, h⟩ := hs i hi
+  haveₛ⟨a, d, ha, hd, h⟩ := hs i hi
   have hp : PA.Walk.walk_l (ℳ := M) (Choose_d T) (root_l 𝒩) i a :=
     ⟨b, c, h₀, ha, fun j hj => hs j (PA.lt_trans_m (PA.qf_models_m hPA) hj hi)⟩
   refine_pack ⟨a, d, ha, hd, h.1, ?_⟩

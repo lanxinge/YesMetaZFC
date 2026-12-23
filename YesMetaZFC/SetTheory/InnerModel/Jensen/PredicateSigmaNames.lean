@@ -75,9 +75,9 @@ theoremₛ rnm_program_name_l (cu : Rd_closed_d U) (wu : M.MemberSubset ω U)
   haveₛ au := rd_sformula_mem_l via [ha.1]
   have iu := wu i iw
   haveₛ su := rd_finite_seq_mem_l via [fn.mono_target_l I vu]
-  obtain_dep ⟨q,code⟩ := pc_triple_exists_l k a i s
+  haveₛ⟨q,code⟩ := pc_triple_exists_l k a i s
   have qu := cu .triple a i s au iu su q (rd_triple_value_l Z.1 code)
-  obtain_dep ⟨w,wu',t,tu,num,pair⟩ := cu.tag_l k 1 qu
+  haveₛ⟨w,wu',t,tu,num,pair⟩ := cu.tag_l k 1 qu
   have tag : Ra_tag_d 1 X w q := ⟨t,ux _ tu,num,pair⟩
   have same z (zx : M.mem z X) :=
     (Rnm_value_d.program_l Z hw oa lx hs cl px zx ha iw (ux _ su) tag code (ux _ qu)).trans (yes z zx)
@@ -87,7 +87,7 @@ theoremₛ rnm_program_name_l (cu : Rd_closed_d U) (wu : M.MemberSubset ω U)
 theoremₛ Ra_r1_gen_d.names_l (cu wu)
     (vu : M.MemberSubset ν U) (ux px) (gen : Ra_r1_gen_d k ω c X ν p) (yx) :
     ∃ w, M.mem w U ∧ Rnm_name_d k X B p w y := by
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,yes⟩ := gen y yx
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,yes⟩ := gen y yx
   balance [rnm_program_name_l]
 
 end YesMetaZFC.SetTheory.InnerModel

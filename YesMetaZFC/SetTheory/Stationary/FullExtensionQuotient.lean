@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.FullExtensionData
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 扩张内的实际有界塔商
 
@@ -49,15 +50,15 @@ theoremₛ fe_quotient_exists_l (hE : E.Models ZF)
     (generic : Generic_d M P R P G) {H}
     (hH : ∀ y, E.mem y H ↔ ∃ a, G a ∧ e a = y) (V : M.Domain) :
     ∃ A q C L, Fe_quotient_d hZF (G := G) e V A q C L := by
-  obtain_dep ⟨A,allowed⟩ := fe_allowed_exists_l hE (e V) (e V) H
-  obtain_dep ⟨W₁,Q₁,T₁,table₁⟩ := fe_table_exists_l hZF true V P V
-  obtain_dep ⟨W₀,Q₀,T₀,table₀⟩ := fe_table_exists_l hZF false V P V
-  obtain_dep ⟨S,srel,sread⟩ := fe_selected_relation_l hE A H (e T₁)
-  obtain_dep ⟨B,brel,bread⟩ := fe_selected_relation_l hE A H (e T₀)
+  haveₛ⟨A,allowed⟩ := fe_allowed_exists_l hE (e V) (e V) H
+  haveₛ⟨W₁,Q₁,T₁,table₁⟩ := fe_table_exists_l hZF true V P V
+  haveₛ⟨W₀,Q₀,T₀,table₀⟩ := fe_table_exists_l hZF false V P V
+  haveₛ⟨S,srel,sread⟩ := fe_selected_relation_l hE A H (e T₁)
+  haveₛ⟨B,brel,bread⟩ := fe_selected_relation_l hE A H (e T₀)
   have reps x : E.mem x A ↔ ∃ r : Ft_rep_m I G, Fe_bounded_d hZF V r ∧ e r.graph = x := by
     constructor
     · intro hx
-      obtain_dep ⟨r,hr,fr,eq⟩ := fillₛ fe_allowed_rep_l via [hE.1]
+      haveₛ⟨r,hr,fr,eq⟩ := fe_allowed_rep_l via [hE.1]
       balance via []
     · rintro ⟨r,hr,rfl⟩
       exact (fillₛ fe_allowed_read_l via [hZF.1, hE.1, r.graph]).mpr
@@ -85,14 +86,14 @@ theoremₛ fe_quotient_exists_l (hE : E.Models ZF)
       obtain ⟨t,ht,rfl⟩ := (reps z).mp ((sread _ z).mp yz).2.1
       exact (eqread r t hr ht).mpr (((eqread r s hr hs).mp xy).trans_l hZF order generic
         ((eqread s t hs ht).mp yz))
-  obtain_dep ⟨q,C,quot⟩ := qt_map_exists_l hE A S
+  haveₛ⟨q,C,quot⟩ := qt_map_exists_l hE A S
   have kernel (r s : Ft_rep_m I G) (hr : Fe_bounded_d hZF V r) (hs : Fe_bounded_d hZF V s)
       {D F} (rd : Rd_entry_d (e r.graph) D q) (sf : Rd_entry_d (e s.graph) F q) :
       D = F ↔ Ft_eq_d I r s := (quot.kernel_l hE.1 equiv rd sf).trans (eqread r s hr hs)
-  obtain_dep ⟨L,lrel,lread⟩ := fe_quotient_relation_l hE q C B
+  haveₛ⟨L,lrel,lread⟩ := fe_quotient_relation_l hE q C B
   refine_pack ⟨A,q,C,L,reps,quot.function,quot.range,?_,fun r s D F hr hs rd sf => kernel r s hr hs rd sf,?_⟩
   · intro z hz
-    obtain_dep ⟨D,F,code⟩ := lrel.1 z hz
+    haveₛ⟨D,F,code⟩ := lrel.1 z hz
     balance via [lrel.2 D F ⟨z,code,hz⟩]
   · intro r s D F hr hs rd sf
     change Rd_entry_d D F L ↔ _
@@ -115,9 +116,9 @@ theoremₛ fe_extension_quotient_l (O : Cond_order_d M P R P)
       (∀ a, Gval_d M P R P G a (e a)) ∧
       ∃ A q C L, Fe_quotient_d hZF (G := G) e V A q C L := by
   obtainₛ b from generic.inhabited
-  obtain_dep ⟨e,checks,full,inj⟩ := fillₛ check_map_l via []
+  haveₛ⟨e,checks,full,inj⟩ := check_map_l via []
   have ground a := (gval_check_map_l O hZF generic hb e checks a (e a)).mpr rfl
-  obtain_dep ⟨H,hH,_⟩ := generic.value_set_l hZF O e ground
+  haveₛ⟨H,hH,_⟩ := generic.value_set_l hZF O e ground
   haveₛ hE := preserves_zf_l via []
   exact ⟨e, inj, full, ground, by balance [fe_quotient_exists_l]⟩
 

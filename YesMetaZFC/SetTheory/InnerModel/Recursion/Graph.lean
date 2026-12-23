@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部递归证书中的有界函数图与限制 -/
 
@@ -23,8 +24,8 @@ noncomputable defₛ kp_pair_l (hKP : M.Models KP) : kpair_convention_l.Interpre
 
 theoremₛ Fn0_d.bound_l {A B F a b} (h : Fn0_d A B F) (ha : Rd_entry_d a b F) :
     M.mem a A ∧ M.mem b B := by
-  obtain_dep ⟨p, hp, hpf⟩ := ha
-  obtain_dep ⟨x, hx, y, hy, hxy⟩ := h.1 p hpf
+  haveₛ⟨p, hp, hpf⟩ := ha
+  haveₛ⟨x, hx, y, hy, hxy⟩ := h.1 p hpf
   chaseₛ
 
 theoremₛ fn0_function_l (hKP) .. (h) :
@@ -39,7 +40,7 @@ theoremₛ fn0_of_function_l (hKP) {A B F}
     (h : M.IsSetFunctionFromTo (kp_pair_l hKP) F A B) : Fn0_d A B F := by
   refine ⟨?_, h.2.2, fun a _ b _ c _ => h.1.2 a b c⟩
   intro p hp
-  obtain_dep ⟨a, b, hab⟩ := h.1.1 p hp
+  haveₛ⟨a, b, hab⟩ := h.1.1 p hp
   have he : M.PairMember (kp_pair_l hKP) a b F := ⟨p, hab, hp⟩
   exact ⟨a, by chaseₛ, b, by chaseₛ, hab⟩
 
@@ -75,7 +76,7 @@ theoremₛ res0_restriction_l (hKP) {R F X Y A}
   refine ⟨fun p hp => (h.2.1 p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, b, hb.2⟩, fun a b => ?_⟩
   constructor
   · rintro ⟨p, hp, hpr⟩
-    obtain_dep ⟨x, hx, y, _, hxy⟩ := h.2.1 p hpr
+    haveₛ⟨x, hx, y, _, hxy⟩ := h.2.1 p hpr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hxy
     exact ⟨hx, p, hp, h.1 p hpr⟩
   · chaseₛ [h.2]
@@ -89,7 +90,7 @@ theoremₛ res0_exists_l (hKP) (F A Y : M.Domain) :
   have hφ p : φ.toUnarySchema.denote ρ p ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b := by
     simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]
     rfl
-  obtain_dep ⟨R, hR⟩ := KP.separation_exists_d hKP φ ρ F
+  haveₛ⟨R, hR⟩ := KP.separation_exists_d hKP φ ρ F
   have hr p : M.mem p R ↔ M.mem p F ∧ ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b :=
     (hR p).trans (and_congr_right fun _ => hφ p)
   refine ⟨R, fun p hp => ((hr p).mp hp).1, fun p hp => ((hr p).mp hp).2, fun a ha b hb => ?_⟩
@@ -99,12 +100,12 @@ theoremₛ res0_exists_l (hKP) (F A Y : M.Domain) :
 theoremₛ res0_of_restriction_l (hKP) {R F X Y A}
     (hF) (h : M.IsRestrictionOf (kp_pair_l hKP) R F A) : Res0_d R F A Y := by
   have row p (hp : M.mem p R) : ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b := by
-    obtain_dep ⟨a, b, hab⟩ := h.1 p hp
+    haveₛ⟨a, b, hab⟩ := h.1 p hp
     have hh := (h.2 a b).mp ⟨p, hab, hp⟩
     exact ⟨a, hh.1, b, (hF.bound_l hh.2).2, hab⟩
   refine ⟨fun p hp => ?_, row, fun a ha b _ => (h.2 a b).trans ⟨And.right, fun h => ⟨ha, h⟩⟩⟩
-  obtain_dep ⟨a, _, b, _, hab⟩ := row p hp
-  obtain_dep ⟨q, hq, hqf⟩ := ((h.2 a b).mp ⟨p, hab, hp⟩).2
+  haveₛ⟨a, _, b, _, hab⟩ := row p hp
+  haveₛ⟨q, hq, hqf⟩ := ((h.2 a b).mp ⟨p, hab, hp⟩).2
   exact (kpair_unique_l M hKP.1 hq hab) ▸ hqf
 
 end YesMetaZFC.SetTheory.InnerModel

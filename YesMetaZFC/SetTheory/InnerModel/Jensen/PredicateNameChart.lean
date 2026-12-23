@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNameLanguage
 import YesMetaZFC.Model.SetTheory.Internal.DefinableRange
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用原层对象给传递集命名
 
@@ -47,8 +48,8 @@ theoremₛ ra_chart_range_l (fn)
     Ra_chart_d I ω X R E C := by
   refine ⟨?_,fun x h => inc x (sub x h),g,L,pres,zero⟩
   intro y yc x xy
-  obtain_dep ⟨p,_,py⟩ := pres.2.1 y yc
-  obtain_dep ⟨_,_,sx,_⟩ := (cuts p y py x).mp xy
+  haveₛ⟨p,_,py⟩ := pres.2.1 y yc
+  haveₛ⟨_,_,sx,_⟩ := (cuts p y py x).mp xy
   balance [inc]
 
 include Z
@@ -58,8 +59,7 @@ theoremₛ ra_named_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev : Ja_va
     (hs : Spred_d I c X U R) (space : M.IsFunctionSpace I E ω X) :
     ∃ B, Ra_chart_d I ω X R E B ∧ M.mem X B ∧ M.mem U B := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,_⟩ :=
-    Idf_rel_d.unpack_l I hw space (idf_rel_self_l I Z hw X R space)
+  haveₛ⟨b,rfl,rfl,rfl,rfl,_⟩ := Idf_rel_d.unpack_l I hw space (idf_rel_self_l I Z hw X R space)
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) lev
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa lev).1
   let D := b.X
@@ -81,9 +81,9 @@ theoremₛ ra_named_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev : Ja_va
   have edge : ∀ ⦃s t u v⦄, M.PairMember I s u f → M.PairMember I t v f → (M.mem s t ↔ M.mem u v) := by
     intro s t u v su tv
     rw [ident su,ident tv]
-  obtain_dep ⟨C,g,L,pres,cuts⟩ := idf_range_l Z tr fn onto edge d h
+  haveₛ⟨C,g,L,pres,cuts⟩ := idf_range_l Z tr fn onto edge d h
   have zero p (px : M.mem p D) x (xx : M.mem x D) (tag : Ra_tag_d 0 D p x) : M.PairMember I p x g := by
-    obtain_dep ⟨y,_,py⟩ := pres.1.2.2 p px
+    haveₛ⟨y,_,py⟩ := pres.1.2.2 p px
     have eq : y = x := by
       apply ra_cut_copy_l Z fn onto (cuts p y py) (tr x xx)
       intro s u su
@@ -93,14 +93,14 @@ theoremₛ ra_named_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev : Ja_va
     exact eq ▸ py
   have inc : M.MemberSubset D C := by
     intro x xx
-    obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 0 xx
+    haveₛ⟨p,px,tag⟩ := cl.tag_l k 0 xx
     exact pres.1.output_mem_of_pairMember (zero p px x xx tag)
-  obtain_dep ⟨t,tx⟩ := hs.1.2.1
+  haveₛ⟨t,tx⟩ := hs.1.2.1
   refine ⟨C,ra_chart_range_l fn pres cuts (fun _ h => h) inc zero,?_,?_⟩
-  · obtain_dep ⟨p,px,hp⟩ := cl.numeral_l k tx 0
-    obtain_dep ⟨y,yc,py⟩ := pres.1.2.2 p px
+  · haveₛ⟨p,px,hp⟩ := cl.numeral_l k tx 0
+    haveₛ⟨y,yc,py⟩ := pres.1.2.2 p px
     have none {n v} (tag : Ra_tag_d n D p v) : False := by
-      obtain_dep ⟨_,_,_,pair⟩ := tag
+      haveₛ⟨_,_,_,pair⟩ := tag
       exact pair.not_transitive_l M (KP.mem_irrefl_d k) (fun u pu => (hp u pu).elim)
     have eq : y = D := by
       apply ra_cut_copy_l Z fn onto (cuts p y py) (fun _ h => h)
@@ -108,8 +108,8 @@ theoremₛ ra_named_base_l (hw : M.IsOmega ω) (oa : M.IsOrdinal a) (lev : Ja_va
         fun _ => ⟨fun _ _ t => (none t).elim,fun _ _ t => (none t).elim⟩⟩
     change M.mem D C
     exact eq ▸ yc
-  · obtain_dep ⟨p,px,tag⟩ := cl.tag_l k 1 tx
-    obtain_dep ⟨y,yc,py⟩ := pres.1.2.2 p px
+  · haveₛ⟨p,px,tag⟩ := cl.tag_l k 1 tx
+    haveₛ⟨y,yc,py⟩ := pres.1.2.2 p px
     have eq : y = U := by
       apply ra_cut_copy_l Z fn onto (cuts p y py) hs.2.1
       intro s u su

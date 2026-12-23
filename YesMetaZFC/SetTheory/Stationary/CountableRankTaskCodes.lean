@@ -31,16 +31,16 @@ theoremₛ cr_task_tc_countable_l {ω B J x} (hw : M.IsOmega ω)
     ZFC.h_function_l hZFC hw reg wκ hH wH
       ⟨((space.2 r).mp hr).1,((space.2 r).mp hr).2.1,fun i hi =>
         (((space.2 r).mp hr).2.2 i hi).imp fun n hn => ⟨trans ω wH n hn.1,hn.2⟩⟩
-  obtain_dep ⟨C,Q,T,hC,hQ,hT,hJ⟩ := tasks
-  obtain_dep ⟨a,ha,p,hp,hx⟩ := (hJ x).mp hx
-  obtain_dep ⟨c,hc,i,hi,ha⟩ := (hT a).mp ha
-  obtain_dep ⟨n,hn,hp⟩ := (hQ p).mp hp
+  haveₛ⟨C,Q,T,hC,hQ,hT,hJ⟩ := tasks
+  haveₛ⟨a,ha,p,hp,hx⟩ := (hJ x).mp hx
+  haveₛ⟨c,hc,i,hi,ha⟩ := (hT a).mp ha
+  haveₛ⟨n,hn,hp⟩ := (hQ p).mp hp
   have pH := ZFC.h_function_l hZFC hw reg wκ hH (trans ω wH n hn)
     ⟨hp.1,hp.2.1,fun j hj => (hp.2.2 j hj).imp fun r hr => ⟨real r hr.1,hr.2⟩⟩
-  obtain_dep ⟨l,F,k,cF,hF,hk⟩ := (hC c).mp hc
+  haveₛ⟨l,F,k,cF,hF,hk⟩ := (hC c).mp hc
   have num {i : M.Domain} (hi : M.mem i ω) : M.mem i H := trans ω wH i hi
   have op {s b i j} (hb : Sop_d I s b i j) (hi : M.mem i ω) (hj : M.mem j ω) : M.mem b H := by
-    obtain_dep ⟨a,o,ho,ha,hb⟩ := hb
+    haveₛ⟨a,o,ho,ha,hb⟩ := hb
     balance [pair, (pair ha (num hi) (num hj)), num, num_mem_l, Z.1]
   have program := seq hF.1
     (show Fn0_d l H F from by
@@ -56,14 +56,14 @@ theoremₛ cr_task_tc_countable_l {ω B J x} (hw : M.IsOmega ω)
       have dom := hF.2.1.2.2
       refine ⟨?_,?_,fun j _ b _ a _ => hf.2 j b a⟩
       · intro b hb
-        obtain_dep ⟨j,a,jb⟩ := hf.1 b hb
+        haveₛ⟨j,a,jb⟩ := hf.1 b hb
         have hj := (dom j).mpr ⟨a,⟨b,jb,hb⟩⟩
         exact ⟨j,hj,a,val j a hj ⟨b,jb,hb⟩,jb⟩
       · intro j hj
-        obtain_dep ⟨a,ha⟩ := (dom j).mp hj
+        haveₛ⟨a,ha⟩ := (dom j).mp hj
         balance via [])
   have cH := pair cF program (num (hw.transitive (ZF.modelsKP Z) l hF.1 k hk))
-  obtain_dep ⟨S,μ,tc,μκ,bound⟩ := (hH x).mp (pair hx (pair ha cH (num hi)) pH)
+  haveₛ⟨S,μ,tc,μκ,bound⟩ := (hH x).mp (pair hx (pair ha cH (num hi)) pH)
   obtainₛ f from bound
   obtainₛ g from (hκ.2 μ (hκ.1.mem μκ)).mp μκ
   exact ⟨S,tc,ZF.exists_compositionInjection Z I hf hg⟩
@@ -80,7 +80,7 @@ theoremₛ cr_countable_image_l {w p} (iw : Cr_image_d hZFC h ω w)
     {u} (ip : Cr_image_d hZFC h u p) (size : M.CardinalLessOrEqual I u ω) :
     ∀ r, (N).mem r p ↔ ∃ v, M.mem v u ∧ Cr_image_d hZFC h v r := by
   obtainₛ f from size
-  obtain_dep ⟨q,iq⟩ := cr_image_total_l hZFC h f
+  haveₛ⟨q,iq⟩ := cr_image_total_l hZFC h f
   let σ : Env M 3 := ⟨fun i => [f,u,ω].get i,fun _ => ω⟩
   let τ : Env (N) 3 := ⟨fun i => [q,p,w].get i,fun _ => w⟩
   have maps : ∀ i, Cr_image_d hZFC h (σ.bound i) (τ.bound i) := by
@@ -94,8 +94,8 @@ theoremₛ cr_countable_image_l {w p} (iw : Cr_image_d hZFC h ω w)
   intro r
   refine ⟨?_,fun ⟨v,hv,iv⟩ => (cr_image_member_l hZFC h iv ip).mpr hv⟩
   intro hr
-  obtain_dep ⟨s,sw,rs⟩ := ft.1.2.2 r hr
-  obtain_dep ⟨n,_,in'⟩ := nums s sw
+  haveₛ⟨s,sw,rs⟩ := ft.1.2.2 r hr
+  haveₛ⟨n,_,in'⟩ := nums s sw
   let σ' : Env M 3 := ⟨fun i => [u,n,f].get i,fun _ => ω⟩
   let τ' : Env (N) 3 := ⟨fun i => [p,s,q].get i,fun _ => w⟩
   have maps' : ∀ i, Cr_image_d hZFC h (σ'.bound i) (τ'.bound i) := by
@@ -105,8 +105,8 @@ theoremₛ cr_countable_image_l {w p} (iw : Cr_image_d hZFC h ω w)
     ⟨rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩
   have hit := (cr_ground_elementary_l hZFC h ψ hψ σ' τ' maps').mpr
     ((Formula.satisfies_existsMem_iff τ' _ _).mpr ⟨r,hr,(rd_entry0_sat_l NZ.1 ..).mpr rs⟩)
-  obtain_dep ⟨v,hv,vs⟩ := (Formula.satisfies_existsMem_iff σ' _ _).mp hit
-  obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h v
+  haveₛ⟨v,hv,vs⟩ := (Formula.satisfies_existsMem_iff σ' _ _).mp hit
+  haveₛ⟨t,it⟩ := cr_image_total_l hZFC h v
   have mv := (cr_ground_elementary_l hZFC h (rd_entry0_m .newest (.bound 2) (.bound 3))
     (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (σ'.push v) (τ'.push t) (Fin.cases it maps')).mp vs
   have ts : Rd_entry_d t s q := by balance [Iff.mp, rd_entry0_sat_l, NZ.1, τ'.push]
@@ -124,9 +124,9 @@ theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     (size : M.CardinalLessOrEqual I T ω) {p} (ip) :
     Cr_rank_copy_d hZFC h e q j F p (e u) := by
   have nums r (hr : (N).mem r w) : ∃ n, M.mem n ω ∧ Cr_image_d hZFC h n r := by
-    obtain_dep ⟨x,rx⟩ := (rel.left r).mp (tb w ((rel.left w).mpr ⟨_,wc⟩) r hr)
-    obtain_dep ⟨n,hn,ex⟩ := (ef ω x).mp ((rel.compare r w x _ rx wc).2.mp hr)
-    obtain_dep ⟨v,iv⟩ := cr_image_total_l hZFC h n
+    haveₛ⟨x,rx⟩ := (rel.left r).mp (tb w ((rel.left w).mpr ⟨_,wc⟩) r hr)
+    haveₛ⟨n,hn,ex⟩ := (ef ω x).mp ((rel.compare r w x _ rx wc).2.mp hr)
+    haveₛ⟨v,iv⟩ := cr_image_total_l hZFC h n
     haveₛ nv := cr_rank_omega_point_l via []
     have rig := (rel.compare v r _ x nv rx).1.mpr ex
     exact ⟨n,hn,rig ▸ iv⟩
@@ -135,7 +135,7 @@ theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     induction av with
     | intro v _ ih =>
       intro hv hW r ir
-      obtain_dep ⟨x,rx⟩ := (rel.left r).mp ((cr_image_member_l hZFC h ir ib).mpr hW)
+      haveₛ⟨x,rx⟩ := (rel.left r).mp ((cr_image_member_l hZFC h ir ib).mpr hW)
       letₛ f := ⟪v ↪ T⟫ using I via (tc.1 v hv)
       obtainₛ g from size
       have small := ZF.exists_compositionInjection Z I hf hg
@@ -143,13 +143,13 @@ theoremₛ cr_rank_hc_fixed_l (z : E.Models ZF) (e : M.Domain → E.Domain)
       have eq := z.1.eq_of_same_members x (e v) fun y => by
         constructor
         · intro hy
-          obtain_dep ⟨s,sy⟩ := (rel.right y).mp (td x ((rel.right x).mpr ⟨r,rx⟩) y hy)
-          obtain_dep ⟨a,ha,ia⟩ := (members s).mp ((rel.compare s r y x sy rx).2.mpr hy)
+          haveₛ⟨s,sy⟩ := (rel.right y).mp (td x ((rel.right x).mpr ⟨r,rx⟩) y hy)
+          haveₛ⟨a,ha,ia⟩ := (members s).mp ((rel.compare s r y x sy rx).2.mpr hy)
           haveₛ sa := ih via [tc.1 v hv a ha, v_transitive_l I h.rank v hW a ha]
           balance [ef, rel.compare, e]
         · intro hy
           obtain ⟨a,ha,rfl⟩ := (ef v y).mp hy
-          obtain_dep ⟨s,is⟩ := cr_image_total_l hZFC h a
+          haveₛ⟨s,is⟩ := cr_image_total_l hZFC h a
           haveₛ sa := ih via [tc.1 v hv a ha, v_transitive_l I h.rank v hW a ha]
           balance [rel.compare]
       exact eq ▸ rx
@@ -161,11 +161,11 @@ theoremₛ cr_rank_ground_trace_l (z e ei ef lim above) (acc : Acc M.mem W)
     {b w r d} (ib tb td rel wc) (dc : Cr_rank_copy_d hZFC h e q j F d BN)
     {Jg dg} (ground : Cr_ground_blueprint_d hZFC h w r d Jg dg) :
     ∀ u, M.mem u Jg → (M.mem u dg ↔ E.mem (e u) BN) := by
-  obtain_dep ⟨iw,_,id,hJ,_,B,_,_,_,_,_,hb,_,_,_,tasks,_⟩ := ground
+  haveₛ⟨iw,_,id,hJ,_,B,_,_,_,_,_,hb,_,_,_,tasks,_⟩ := ground
   intro u hu
   have hW := v_transitive_l I h.rank Jg hJ u hu
-  obtain_dep ⟨T,tc,size⟩ := cr_task_tc_countable_l hZFC h.omega hb tasks hu
-  obtain_dep ⟨p,ip⟩ := cr_image_total_l hZFC h u
+  haveₛ⟨T,tc,size⟩ := cr_task_tc_countable_l hZFC h.omega hb tasks hu
+  haveₛ⟨p,ip⟩ := cr_image_total_l hZFC h u
   haveₛ fixed := cr_rank_hc_fixed_l via [acc.inv hW]
   exact (cr_image_member_l hZFC h ip id).symm.trans (rel.compare _ _ _ _ fixed dc).2
 

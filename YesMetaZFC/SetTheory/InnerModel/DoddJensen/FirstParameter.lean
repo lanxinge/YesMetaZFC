@@ -34,19 +34,19 @@ theoremₛ ja_dj_p1_exists_l (Z : M.Models ZF) {ω A B α C c R}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) hC
-  obtain_dep ⟨ρ, pr, sub⟩ := ra_pr1_exists_l Z hw hs tr
+  haveₛ⟨ρ, pr, sub⟩ := ra_pr1_exists_l Z hw hs tr
   have fail := pr.2.1
-  obtain_dep ⟨D, no, hD⟩ := fail
-  obtain_dep ⟨p, fin, ord, hp⟩ := fillₛ ja_s1_one_param_l via []
-  obtain_dep ⟨pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := hp
+  haveₛ⟨D, no, hD⟩ := fail
+  haveₛ⟨p, fin, ord, hp⟩ := ja_s1_one_param_l via []
+  haveₛ⟨pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := hp
   have emp := Structure.IsSequenceOfLength.empty I he
   have fe : M.IsSetFunctionFromTo I e e ρ := ⟨emp.2.1, emp.2.2, fun j hj => (he j hj).elim⟩
   have witness : Dj_p1_candidate_d k ω c C ρ p := ⟨pC, fin, ord, D, no, a, n, F, r, i, iw, e, ew, e, ha, fe, spec⟩
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
   letₛ Q := ⟪q ∈ C | Dj_p1_candidate_d(ω, c, C, ρ, q)⟫
   have mem q : M.mem q Q ↔ Dj_p1_candidate_d k ω c C ρ q :=
     (hQ q).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩
-  obtain_dep ⟨p₁, pQ, least⟩ := op_least_l Z I hw od ⟨p, (mem p).mpr witness⟩ (fun q hq => by
+  haveₛ⟨p₁, pQ, least⟩ := op_least_l Z I hw od ⟨p, (mem p).mpr witness⟩ (fun q hq => by
     have w := (mem q).mp hq
     exact ⟨w.2.1, fun y hy => (memδ y).mpr ⟨tr q w.1 y hy, w.2.2.1 y hy⟩⟩)
   exact ⟨ρ, p₁, ⟨pr, (mem p₁).mp pQ, fun q hq => least q ((mem q).mpr hq)⟩, sub⟩
@@ -62,7 +62,7 @@ theoremₛ Dj_p1_d.unique_l (Z) {ω c C ρ σ p q} (tr : M.TransitiveSet C)
   · exact eq
   rcases g.2.2 p h.2.1 with eq | qp
   · exact eq.symm
-  obtain_dep ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ, od, memδ⟩ := KP.ordinal_part_l k tr
   have sub {p} (hp : Dj_p1_candidate_d k ω c C ρ p) : M.MemberSubset p δ :=
     fun b hb => (memδ b).mpr ⟨tr p hp.1 b hb, hp.2.2.1 b hb⟩
   exact (Op_lt_d.irrefl_l (pq.trans_l k od (sub g.2.1) (sub h.2.1) qp)).elim
@@ -71,9 +71,9 @@ theoremₛ Dj_p1_d.unique_l (Z) {ω c C ρ σ p q} (tr : M.TransitiveSet C)
 theoremₛ Dj_stage_d.p1_l (Z) {ω D X U} (hw) (h : Dj_stage_d D X U) :
     ∃ c A R ρ p, Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧
       Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧ M.MemberSubset ρ X := by
-  obtain_dep ⟨α, oa, hX⟩ := h.level
-  obtain_dep ⟨c, A, R, model⟩ := dj_stage_model_exists_l Z h
-  obtain_dep ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hX model.2
+  haveₛ⟨α, oa, hX⟩ := h.level
+  haveₛ⟨c, A, R, model⟩ := dj_stage_model_exists_l Z h
+  haveₛ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hX model.2
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
   balance via []
 
@@ -83,7 +83,7 @@ theoremₛ Dj_p1_d.master_l (Z) {ω A α c C ρ p}
     ∃ Q, Ra_mc_d (ZF.modelsKP Z) ω c C ρ p Q ∧ ¬ M.mem Q C := by
   obtainₛ Q from ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
   refine ⟨Q, hQ, fun qC => ?_⟩
-  obtain_dep ⟨pC, _, _, D, no, a, n, F, r, i, iw, b, bw, s, ha, hs, spec⟩ := h.2.1
+  haveₛ⟨pC, _, _, D, no, a, n, F, r, i, iw, b, bw, s, ha, hs, spec⟩ := h.2.1
   balance [no, hQ.subset_mem_l]
 
 /-- 实际单测度阶段的第一主码及其缺失性。 -/
@@ -91,8 +91,8 @@ theoremₛ Dj_stage_d.master_l (Z) {ω D X U} (hw h) :
     ∃ c A R ρ p Q, Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧
       Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧ M.MemberSubset ρ X ∧
       Ra_mc_d (ZF.modelsKP Z) ω c X ρ p Q ∧ ¬ M.mem Q X := by
-  obtain_dep ⟨α, oa, hX⟩ := h.level
-  obtain_dep ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
+  haveₛ⟨α, oa, hX⟩ := h.level
+  haveₛ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
   balance via [hp.master_l Z hw oa hX sub]
 
 /-- 单测度阶段沿自身的谓词迹生成并坍塌第一规范 Skolem 壳。 -/
@@ -100,8 +100,8 @@ theoremₛ Dj_stage_d.core_l (Z) {ω D X U} (hw h) :
     ∃ α c A R ρ p H B E j b, M.IsOrdinal α ∧ Ja_value_d A α X ∧
       Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧ Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧
       Ra_c1_d (ZF.modelsKP Z) ω A α X ρ p H B E j b := by
-  obtain_dep ⟨α, oa, hX⟩ := h.level
-  obtain_dep ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
+  haveₛ⟨α, oa, hX⟩ := h.level
+  haveₛ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
   have hX' := ja_value_congr_l (ZF.models_kpi_l Z) oa hX
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
   balance via [ra_c1_exists_l Z hw oa hX' model.2 hp.1.1.transitive sub hp.2.1.1]
@@ -111,12 +111,12 @@ theoremₛ Dj_stage_d.reduct_l (Z) {ω D X U} (hw h) :
     ∃ α c A R ρ p β B Q d S, M.IsOrdinal α ∧ Ja_value_d A α X ∧
       Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R ∧ Dj_p1_d (ZF.modelsKP Z) ω c X ρ p ∧
       Ra_r1_d (ZF.modelsKP Z) ω A α c X ρ p β B Q d S ∧ ¬ M.mem Q X := by
-  obtain_dep ⟨α, oa, hX⟩ := h.level
-  obtain_dep ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
+  haveₛ⟨α, oa, hX⟩ := h.level
+  haveₛ⟨c, A, R, ρ, p, model, hp, sub⟩ := h.p1_l Z hw
   have hX' := ja_value_congr_l (ZF.models_kpi_l Z) oa hX
     (fun x hx => (((ra_cut_iff_l.mp model.1) x).trans (and_iff_right hx)).symm)
-  obtain_dep ⟨Q, hQ, no⟩ := fillₛ hp.master_l via []
-  obtain_dep ⟨β, B, d, S, hR⟩ := ra_r1_exists_l Z hw oa hX' sub hp.1 hQ
+  haveₛ⟨Q, hQ, no⟩ := hp.master_l via []
+  haveₛ⟨β, B, d, S, hR⟩ := ra_r1_exists_l Z hw oa hX' sub hp.1 hQ
   balance via []
 
 /-- 可接受的单测度阶段自身给出第一主码、归约载体和向下延拓所需的列截面。 -/
@@ -128,7 +128,7 @@ theoremₛ Dj_stage_d.acceptable_reduct_l (Z) {ω D X U a}
       Dj_p1_d k ω c X ρ p ∧ Ra_r1_d k ω A a c X ρ p β B Q d S ∧ ¬ M.mem Q X ∧ Ra_column_amen_d B Q ρ := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨α,c,A,R,ρ,p,β,B,Q,d,S,oα,hA,model,hp,red,no⟩ := h.reduct_l Z hw
+  haveₛ⟨α,c,A,R,ρ,p,β,B,Q,d,S,oα,hA,model,hp,red,no⟩ := h.reduct_l Z hw
   have same x (hx : M.mem x X) := ((ra_cut_iff_l.mp model.1 x).trans (and_iff_right hx)).symm
   haveₛ hA' := ja_value_congr_l via []
   have eq : a = α := by
@@ -151,13 +151,13 @@ theoremₛ Dj_p1_d.rel_sound_l (Z) {ω A α c C R ρ T p H B D j b}
     b = α ∧ B = C ∧ D = A ∧ H = C ∧ (∀ x, M.mem x C → Rd_entry_d x x j) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨_, fin, ord, W, no, a, n, F, r, i, iw, e, ew, s, ha, fn, spec⟩ := hp.2.1
+  haveₛ⟨_, fin, ord, W, no, a, n, F, r, i, iw, e, ew, s, ha, fn, spec⟩ := hp.2.1
   have nt : M.MemberSubset ω T := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hp.1 x hx)
   obtain ⟨be,ce,de⟩ := fillₛ h.height_of_missing_l via [hp.1.1]
   subst B
   subst D
   have pp : Rd_entry_d p p j := by
-    obtain_dep ⟨u, d, S, hS, up, fu, ou, le, read⟩ := fillₛ h.parameter_preimage_l via []
+    haveₛ⟨u, d, S, hS, up, fu, ou, le, read⟩ := h.parameter_preimage_l via []
     rcases le with rfl | lt
     · exact up
     obtain ⟨dc, sr⟩ := spred_unique_l I Z.1 hS hs
@@ -176,8 +176,8 @@ theoremₛ ja_dj_empty_sound_l (Z) {ω A α c C R}
     (hw oa hC hs) (empty : ∀ x, ¬ M.mem x A) :
     ∃ ρ p j, Dj_p1_d (ZF.modelsKP Z) ω c C ρ p ∧ Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p C C A j α ∧
       (∀ x, M.mem x C → Rd_entry_d x x j) := by
-  obtain_dep ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
-  obtain_dep ⟨H, B, D, j, b, h⟩ := fillₛ ra_c1_exists_l via [hp.1.1.transitive, hp.2.1.1]
+  haveₛ⟨ρ, p, hp, sub⟩ := ja_dj_p1_exists_l Z hw oa hC hs (fun _ _ => Iff.rfl)
+  haveₛ⟨H, B, D, j, b, h⟩ := ra_c1_exists_l via [hp.1.1.transitive, hp.2.1.1]
   have rel : M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) A ρ :=
     ⟨fun x hx => (empty x hx).elim,fun _ _ ⟨x,_,hx⟩ => (empty x hx).elim⟩
   obtain ⟨rfl, rfl, rfl, rfl, fix⟩ := hp.rel_sound_l Z hw oa hC hs hp.1.1.transitive rel (fun _ h => h) h

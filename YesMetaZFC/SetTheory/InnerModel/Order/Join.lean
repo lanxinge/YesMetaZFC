@@ -50,7 +50,7 @@ theoremₛ rp_union_exists_l (hKP i X) : ∃ U, Rp_union_d i X U := by
   refine ⟨U, fun x => (hu x).trans ?_⟩
   constructor
   · rintro ⟨A, hA, hx⟩
-    obtain_dep ⟨p, hp, ha⟩ := (hd A).mp hA
+    haveₛ⟨p, hp, ha⟩ := (hd A).mp hA
     exact ⟨p, hp, A, (rp_proj_schema_l hKP.1 ρ i p A).mp ha, hx⟩
   · rintro ⟨p, hp, A, ha, hx⟩
     exact ⟨A, (hd A).mpr ⟨p, hp, (rp_proj_schema_l hKP.1 ρ i p A).mpr ha⟩, hx⟩
@@ -82,15 +82,15 @@ theoremₛ rw_join_exists_l (hKP X) : ∃ p, Rw_join_d X p := by
   obtain ⟨R, hr⟩ := rp_union_exists_l hKP true X
   balance via [(kp_pair_l hKP).total U R]
 theoremₛ rw_join_unique_l (hE) {X p q} (h : Rw_join_d (M := M) X p) (g : Rw_join_d X q) : p = q := by
-  obtain_dep ⟨U, R, hu, hr, hp⟩ := h
-  obtain_dep ⟨V, S, hv, hs, hq⟩ := g
+  haveₛ⟨U, R, hu, hr, hp⟩ := h
+  haveₛ⟨V, S, hv, hs, hq⟩ := g
   have he := rp_union_unique_l hE hu hv; subst V
   have he := rp_union_unique_l hE hr hs; subst S
   balance [kpair_unique_l]
 
 theoremₛ Rw_join_d.coordinates_l {X p U R} (h) (hp : KPair_d M p U R) :
     Rp_union_d false X U ∧ Rp_union_d true X R := by
-  obtain_dep ⟨A, B, ha, hb, hp'⟩ := h
+  haveₛ⟨A, B, ha, hb, hp'⟩ := h
   chaseₛ
 
 theoremₛ rw_join_entry_l {X R} (h : Rp_union_d true X R) (x y : M.Domain) :

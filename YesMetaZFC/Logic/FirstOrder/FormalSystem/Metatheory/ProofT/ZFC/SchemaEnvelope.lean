@@ -141,7 +141,7 @@ theoremₛ negative (tag input) (h : check tag input = false) :
     ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition tag (numₘ(treeValue input) : Code)) := by
   apply CodePattern.negative intrinsic_zfc_certificate_core
   intro count _ bodyCode _ hEq
-  obtain_dep ⟨body, hShape, _⟩ := (value_iff tag input count bodyCode).mp hEq
+  haveₛ⟨body, hShape, _⟩ := (value_iff tag input count bodyCode).mp hEq
   have hTrue := (check_eq_true_iff tag input).mpr ⟨count, body, hShape⟩
   rw [h] at hTrue
   contradiction
@@ -208,8 +208,8 @@ theoremₛ decode_shape_m {input} {c}
     | cases xs <;> cases h <;> rfl
     | rcases xs with _ | ⟨x, _ | ⟨body, _ | rest⟩⟩ <;> try contradiction
   all_goals
-    obtain_dep ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨schema, hSchema, hResult⟩ := Option.bind_eq_some_iff.mp hBody
+    haveₛ⟨count, hCount, hBody⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨schema, hSchema, hResult⟩ := Option.bind_eq_some_iff.mp hBody
     cases hResult
     rw [scalar_shape hCount]
     exact ⟨body, rfl, hSchema⟩

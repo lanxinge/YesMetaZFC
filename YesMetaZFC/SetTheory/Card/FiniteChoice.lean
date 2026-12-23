@@ -28,11 +28,11 @@ theoremₛ ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n} (hw : M.IsOmega ω)
       have e := Structure.IsSequenceOfLength.empty I hz
       exact ⟨z, ⟨e.2.1, e.2.2, fun j hj => (hz j hj).elim⟩, fun p hp => (hz p hp).elim⟩
     · intro j jw ih l jl h
-      obtain_dep ⟨F, fn, sub⟩ := ih (fun i hi => h i ((jl i).mpr (.inl hi)))
-      obtain_dep ⟨y, hy, jy⟩ := h j jl.predecessor_mem
-      obtain_dep ⟨G, gn, app⟩ := Combinatorics.tr_append_l I k (hw.members_areOrdinals k j jw) jl fn hy
+      haveₛ⟨F, fn, sub⟩ := ih (fun i hi => h i ((jl i).mpr (.inl hi)))
+      haveₛ⟨y, hy, jy⟩ := h j jl.predecessor_mem
+      haveₛ⟨G, gn, app⟩ := Combinatorics.tr_append_l I k (hw.members_areOrdinals k j jw) jl fn hy
       refine ⟨G, gn, fun p hp => ?_⟩
-      obtain_dep ⟨i, x, tag⟩ := gn.1.1 p hp
+      haveₛ⟨i, x, tag⟩ := gn.1.1 p hp
       rcases (app i x).mp ⟨p, tag, hp⟩ with ⟨q, tag', hq⟩ | ⟨rfl, rfl⟩
       · balance [I.unique]
       · obtain ⟨q, tag', hq⟩ := jy
@@ -45,10 +45,10 @@ theoremₛ ZF.finite_uniformize_l (Z) {ω n Y} (hw nw) {m} (φ : BinarySchema m)
     ∃ G, M.IsSetFunctionFromTo I G n Y ∧
       ∀ i y, M.PairMember I i y G → φ.denote ρ i y := by
   obtainₛ V, hv := ⟪n ∪ Y⟫
-  obtain_dep ⟨R, _, spec⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ V
-  obtain_dep ⟨G, fn, sub⟩ := ZF.finite_choice_l I Z hw nw (R := R) (Y := Y) (by
+  haveₛ⟨R, _, spec⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ V
+  haveₛ⟨G, fn, sub⟩ := ZF.finite_choice_l I Z hw nw (R := R) (Y := Y) (by
     intro i hi
-    obtain_dep ⟨y, hy, read⟩ := h i hi
+    haveₛ⟨y, hy, read⟩ := h i hi
     exact ⟨y, hy, (spec i y).mpr ⟨(hv i).mpr (.inl hi), (hv y).mpr (.inr hy), read⟩⟩)
   exact ⟨G, fn, fun i y ⟨p, tag, hp⟩ => ((spec i y).mp ⟨p, tag, sub p hp⟩).2.2⟩
 

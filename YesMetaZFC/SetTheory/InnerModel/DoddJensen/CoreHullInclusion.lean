@@ -41,14 +41,14 @@ include reg vt hh h sm
 theoremₛ Dj_hull_code_d.mem_l : M.mem U H.val := by
   let u : D.Domain := ⟨U,h.carrier⟩
   have tr : D.TransitiveSet u := fun x hx y hy => h.trans x.val hx y.val hy
-  obtain_dep ⟨cx,p,cp,inj⟩ := sm
-  obtain_dep ⟨q,cq,comp⟩ := h.carrier.comp_l Z hw cx v.property h.backward cp
+  haveₛ⟨cx,p,cp,inj⟩ := sm
+  haveₛ⟨q,cq,comp⟩ := h.carrier.comp_l Z hw cx v.property h.backward cp
     (fn0_of_function_l k h.inverse.1.1) (fn0_of_function_l k inj.1)
   have low : Dj_small_d k ω v.val U := by
     refine ⟨h.carrier,q,cq,fn0_function_l k comp.1,fun x y z xz yz => ?_⟩
     have val {x y} := comp.entry_l (x := x) (z := y) (fn0_of_function_l k h.inverse.1.1) (fn0_of_function_l k inj.1)
-    obtain_dep ⟨a,xa,az⟩ := val.mp xz
-    obtain_dep ⟨b,yb,bz⟩ := val.mp yz
+    haveₛ⟨a,xa,az⟩ := val.mp xz
+    haveₛ⟨b,yb,bz⟩ := val.mp yz
     exact h.inverse.1.2 x y b (inj.2 a b z az bz ▸ xa) yb
   exact (hh u).mpr (ZF.hmem_of_subset_l J W reg.isLimitOrdinal tr (fun _ h => h) vt
     (dj_small_core_l Z hw (d := v) (a := u) low))
@@ -58,7 +58,7 @@ theoremₛ Dj_hull_code_d.inclusion_l (h' : Dj_hull_code_d k ω Y V d T g j)
     (sn : Dj_small_d k ω v.val Y) (sub : M.MemberSubset X Y) :
     ∃ r, M.mem r H.val ∧ Dj_hull_incl_d k X Y r ∧ Fn0_d U T r := by
   have xi := (fn0_of_function_l k h.inverse.1.1).mono_target_l sub
-  obtain_dep ⟨r,cr,comp⟩ := h.carrier.comp_l Z hw sn.1 h'.carrier h.backward h'.forward xi h'.collapse.function
+  haveₛ⟨r,cr,comp⟩ := h.carrier.comp_l Z hw sn.1 h'.carrier h.backward h'.forward xi h'.collapse.function
   haveₛ uh := h.mem_l via []
   haveₛ th := h'.mem_l via []
   have fn := dj_function_read_l Z hw (a := ⟨U,h.carrier⟩) (b := ⟨T,h'.carrier⟩) (h := ⟨r,cr⟩) comp.1

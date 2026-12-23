@@ -42,12 +42,12 @@ theoremₛ kq_cons_read_l .. {v} {o a b B s x t}
     Wt_seq_d I (Fin.cases x v) t := by
   have nb : Num_d (n+1) b := ⟨a,na,data.2.2.1⟩
   have ft := fn0_function_l kp data.2.1
-  obtain_dep ⟨w,wt,_⟩ := wt_seq_decode_l I kp nb ft
+  haveₛ⟨w,wt,_⟩ := wt_seq_decode_l I kp nb ft
   have eq : w = Fin.cases x v := by
     funext l
     refine Fin.cases ?_ (fun k => ?_) l
     · exact ft.1.2 o (w 0) x ((wt.entries o (w 0)).mpr ⟨0,no,rfl⟩) data.2.2.2.2.1
-    · obtain_dep ⟨i,ni⟩ := num_exists_l kp k.val
+    · haveₛ⟨i,ni⟩ := num_exists_l kp k.val
       obtainₛ j, ij := ⟪succₛ(i)⟫
       have nj : Num_d k.succ.val j := ⟨i,ni,ij⟩
       have iv := (hs.entries i (v k)).mpr ⟨k,ni,rfl⟩
@@ -63,7 +63,7 @@ theoremₛ kq_function_hmem_l {ω θ K A B f} (hw : M.IsOmega ω) (lim : M.IsLim
   obtainₛ P, prod := ⟪A × B⟫ using I
   apply ZF.h_subsets_l I Z lim hK (ZF.h_product_limit_l Z hw lim wθ hK aK bK prod) f
   intro p pf
-  obtain_dep ⟨a,b,ab⟩ := fn.1.1 p pf
+  haveₛ⟨a,b,ab⟩ := fn.1.1 p pf
   exact (prod p).mpr ⟨a,fn.input_mem_of_pairMember ⟨p,ab,pf⟩,b,fn.output_mem_of_pairMember ⟨p,ab,pf⟩,ab⟩
 
 /-- 目标内部 KP 只做有限配对和有限并，构造实际实参数图。 -/
@@ -76,18 +76,18 @@ theoremₛ kq_sequence_mem_l {X c R} (src : Smem_d I c X R) (tr : M.TransitiveSe
   have full := smem_full_l I src tr
   have inj : Function.Injective e := fun _ _ h => Subtype.ext h
   let w (i : Fin n) : L.Domain := ⟨v i,inside i⟩
-  obtain_dep ⟨s,seq⟩ := wt_seq_exists_l (kp_pair_l kX) kX w
+  haveₛ⟨s,seq⟩ := wt_seq_exists_l (kp_pair_l kX) kX w
   refine ⟨s.val,s.property,?_,fun i x => ⟨?_,?_⟩⟩
   · intro p ps
     obtain ⟨p',hp',rfl⟩ := (full s p).mp ps
-    obtain_dep ⟨i,x,code⟩ := seq.pairs p' hp'
+    haveₛ⟨i,x,code⟩ := seq.pairs p' hp'
     exact ⟨i.val,x.val,image_kpair_l e full code⟩
   · intro ix
-    obtain_dep ⟨i',x',edge,rfl,rfl⟩ := image_entry_pull_l kX Z.1 e inj full ix
+    haveₛ⟨i',x',edge,rfl,rfl⟩ := image_entry_pull_l kX Z.1 e inj full ix
     obtain ⟨j,jnum,rfl⟩ := (seq.entries i' x').mp edge
     exact ⟨j,image_num_l e inj full kX.1 Z.1 jnum,rfl⟩
   · rintro ⟨j,jnum,rfl⟩
-    obtain_dep ⟨i',num⟩ := num_exists_l kX j.val
+    haveₛ⟨i',num⟩ := num_exists_l kX j.val
     have eq := num_unique_l Z.1 (image_num_l e inj full kX.1 Z.1 num) jnum
     exact eq ▸ (image_entry_iff_l e inj full (KP.exists_pair kX) Z.1 i' (w j) s).mp
       ((seq.entries i' (w j)).mpr ⟨j,num,rfl⟩)

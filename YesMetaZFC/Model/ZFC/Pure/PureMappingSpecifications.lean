@@ -27,9 +27,9 @@ theoremₛ mapping_ext (hℳ : Theory.Models ℳ theory)
           PureKuratowski.PairMember ℳ input value right) :
       ∀ pair, membership ℳ pair left → membership ℳ pair right := by
     intro pair hPair
-    obtain_dep ⟨input, output, hCode⟩ := hLeft.1.1 pair hPair
+    haveₛ⟨input, output, hCode⟩ := hLeft.1.1 pair hPair
     have hMember : PureKuratowski.PairMember ℳ input output left := ⟨pair, hCode, hPair⟩
-    obtain_dep ⟨value, hValueLeft, other, hOtherCode, hOther⟩ :=
+    haveₛ⟨value, hValueLeft, other, hOtherCode, hOther⟩ :=
       hCommon input ((hLeft.2.1 input).mpr ⟨output, hMember⟩)
     have hEqual := hLeft.1.2 input output value hMember hValueLeft
     subst value
@@ -47,7 +47,7 @@ theoremₛ code_mem_double_power (ambient power doublePower pair left right : Ca
       ∀ element, membership ℳ element subset → membership ℳ element power)
     (hLeft : membership ℳ left ambient) (hRight : membership ℳ right ambient)
     (hCode : PureKuratowski.Code ℳ pair left right) : membership ℳ pair doublePower := by
-  obtain_dep ⟨single, unordered, hSingle, hUnordered, hPair⟩ := hCode
+  haveₛ⟨single, unordered, hSingle, hUnordered, hPair⟩ := hCode
   apply (hDoublePower pair).mpr
   intro member hMember
   rcases (hPair member).mp hMember with rfl | rfl
@@ -90,10 +90,10 @@ theoremₛ mapping_subset_product (function source target product : Carrier ℳ)
     (hMapping : IsMapping ℳ function source target) :
     ∀ pair, membership ℳ pair function → membership ℳ pair product := by
   intro pair hPair
-  obtain_dep ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
+  haveₛ⟨input, output, hCode⟩ := hMapping.1.1 pair hPair
   have hMember : PureKuratowski.PairMember ℳ input output function := ⟨pair, hCode, hPair⟩
   have hInput := (hMapping.2.1 input).mpr ⟨output, hMember⟩
-  obtain_dep ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
+  haveₛ⟨value, hValue, hGraph⟩ := hMapping.2.2 input hInput
   have hOutput : membership ℳ output target := (hMapping.1.2 input value output hGraph hMember) ▸ hValue
   exact ((cartesian_correct product source target).mp hProduct pair).mpr
     ⟨input, hInput, output, hOutput, hCode⟩

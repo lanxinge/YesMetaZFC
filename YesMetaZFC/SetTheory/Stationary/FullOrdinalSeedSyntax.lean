@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
 import YesMetaZFC.SetTheory.Collapse.Uniqueness
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.LargeMeasureOrder
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 序数交迹的实际序型
 
@@ -37,17 +38,17 @@ set_predicate Fo_type_d / fo_type_m (X α) in M :=
 
 theoremₛ Fo_type_d.unique_l (hZF : M.Models ZF) {X α β}
     (h : Fo_type_d (M := M) X α) (k : Fo_type_d X β) : α = β := by
-  obtain_dep ⟨ha, f, hf⟩ := h
-  obtain_dep ⟨hb, g, hg⟩ := k
+  haveₛ⟨ha, f, hf⟩ := h
+  haveₛ⟨hb, g, hg⟩ := k
   exact (mc_map_unique_l (ZF.models_kpi_l hZF) hf.toMc_map_d hg.toMc_map_d ha.transitive hb.transitive).1
 
 /-- 任意实际序数子集都有真实成员同构到其序型。 -/
 theoremₛ fo_type_exists_l (hZF) {β X} (hβ : M.IsOrdinal β)
     (sub : M.MemberSubset X β) : ∃ α, Fo_type_d X α := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨R, α, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hβ sub
+  haveₛ⟨R, α, relation, order, type⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hβ sub
   haveₛ ordinal := type.isOrdinal via []
-  obtain_dep ⟨f, collapse, range⟩ := type
+  haveₛ⟨f, collapse, range⟩ := type
   have fn : M.IsSetFunctionFromTo I f X α := ⟨collapse.1, collapse.2.1,
     fun x hx => ((collapse.2.1 x).mp hx).imp fun y hxy => ⟨(range y).mpr ⟨x, hxy⟩, hxy⟩⟩
   refine ⟨α, ordinal, f, ⟨by balance [fn0_of_function_l] ,
@@ -61,7 +62,7 @@ theoremₛ fo_type_exists_l (hZF) {β X} (hβ : M.IsOrdinal β)
 theoremₛ Fo_type_d.bound_l (hZF) {β X α}
     (hβ sub) (type : Fo_type_d X α) : α = β ∨ M.mem α β := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨ha, f, iso⟩ := type
+  haveₛ⟨ha, f, iso⟩ := type
   obtainₛ g, bij, inverse := ⟪invₛ(f)⟫ via (iso.bijection_l (ZF.modelsKP hZF))
   have inc i j x y (hij : M.mem i j) (hix : M.PairMember I i x g) (hjy : M.PairMember I j y g) :
       M.mem x y := (iso.member x y i j ((inverse i x).mp hix) ((inverse j y).mp hjy)).mpr hij
@@ -80,7 +81,7 @@ theoremₛ Fo_type_d.cardinal_l (hZF) {κ X α}
   let I := kp_pair_l (ZF.modelsKP hZF)
   rcases type.bound_l hZF hκ.1 sub with eq | lt
   · exact eq
-  · obtain_dep ⟨_, f, iso⟩ := type
+  · haveₛ⟨_, f, iso⟩ := type
     have eqsize : M.Equinumerous I X α := ⟨f, by balance [iso.bijection_l]⟩
     exact (hκ.2 α lt ((eqsize.symm hZF I).trans hZF I size)).elim
 
@@ -94,13 +95,13 @@ theoremₛ fo_iso_predecessors_l (hZF) {X B F a y Y}
   have base := (iso.bijection_l (ZF.modelsKP hZF)).1.1
   have fn := rest.isSetFunctionFromTo base sub
   have bound x z (h : M.PairMember I x z f) : M.mem z y := by
-    obtain_dep ⟨hx, hxz⟩ := (rest.2 x z).mp h
+    haveₛ⟨hx, hxz⟩ := (rest.2 x z).mp h
     exact (iso.member x a z y hxz edge).mp ((cut x).mp hx).2
   have ff : M.IsSetFunctionFromTo I f Y y := ⟨fn.1, fn.2.1,
     fun x hx => (fn.2.2 x hx).imp fun z hz => ⟨bound x z hz.2, hz.2⟩⟩
   refine ⟨f, ⟨by balance [fn0_of_function_l] , ?_, ?_⟩, ?_⟩
   · intro z hz
-    obtain_dep ⟨x, hxz⟩ := iso.onto z (trans y (iso.function.bound_l edge).2 z hz)
+    haveₛ⟨x, hxz⟩ := iso.onto z (trans y (iso.function.bound_l edge).2 z hz)
     have hx := (cut x).mpr ⟨(iso.function.bound_l hxz).1, by balance [Iff.mpr, iso.member]⟩
     chaseₛ
   · intro p q v w hp hq
@@ -113,8 +114,8 @@ set_predicate Fo_trace_d / fo_trace_m (β z α) in M :=
 
 theoremₛ Fo_trace_d.unique_l (hZF) {β z α γ}
     (h : Fo_trace_d (M := M) β z α) (k : Fo_trace_d β z γ) : α = γ := by
-  obtain_dep ⟨X, hx, ha⟩ := h
-  obtain_dep ⟨Y, hy, hb⟩ := k
+  haveₛ⟨X, hx, ha⟩ := h
+  haveₛ⟨Y, hy, hb⟩ := k
   cases hx.unique_l hZF.1 hy
   balance [ha.unique_l]
 
@@ -133,13 +134,13 @@ theoremₛ fo_trace_function_l (hZF) .. (hβ) (A : M.Domain) :
   obtainₛ f, hf, graph := ⟪z ∈ A ↦ α ∈ B | Fo_trace_d(β, z, α)⟫ using I
   case total =>
     intro z _
-    obtain_dep ⟨X, cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) β z
+    haveₛ⟨X, cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) β z
     obtain ⟨α, type⟩ := fo_type_exists_l hZF hβ (fun x hx => ((cap x).mp hx).2)
     balance via []
   case unique => exact fun z _ α γ ha hg => ha.unique_l hZF hg
   case bound =>
     intro z α _ ha
-    obtain_dep ⟨X, cap, type⟩ := ha
+    haveₛ⟨X, cap, type⟩ := ha
     rcases type.bound_l hZF hβ (fun x hx => ((cap x).mp hx).2) with eq | lt
     · exact (hb α).mpr (.inr (eq ▸ fun _ => Iff.rfl))
     · exact (hb α).mpr (.inl lt)

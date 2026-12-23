@@ -22,15 +22,15 @@ theoremₛ tp_certificate_l {b} {ω A Γ Y F T H J σ} (hw : M.IsOmega ω)
     (strategy : Fn0_d H A σ)
     (avoid : ∀ x, M.IsSetFunctionFromTo I x ω A → Cg_follows_d I b ω J σ x → ¬ Tp_projection_d I ω A Y F T x) :
     Tp_certificate_d hZF b ω A Y F T H J σ := by
-  obtain_dep ⟨d, left⟩ := tp_left_l I hZF pair
-  obtain_dep ⟨K, control⟩ := hg_strategy_exists_l hZF b ω H J σ
-  obtain_dep ⟨C, filter⟩ := tp_filter_l I hZF d F T K
+  haveₛ⟨d, left⟩ := tp_left_l I hZF pair
+  haveₛ⟨K, control⟩ := hg_strategy_exists_l hZF b ω H J σ
+  haveₛ⟨C, filter⟩ := tp_filter_l I hZF d F T K
   haveₛ treeC := filter.tree_l via [hg_strategy_tree_l hZF hw hist control]
-  obtain_dep ⟨α, R, rank⟩ := tree_rank_l hZF hw dc space treeC (by
+  haveₛ⟨α, R, rank⟩ := tree_rank_l hZF hw dc space treeC (by
     intro q fq branch
-    obtain_dep ⟨x, fx, qx⟩ := ZF.fseq_compose_l I hZF left.1 fq
+    haveₛ⟨x, fx, qx⟩ := ZF.fseq_compose_l I hZF left.1 fq
     have proj := (left.projection_l I hZF fq).mp qx
-    obtain_dep ⟨bt, bk⟩ := (fillₛ filter.branch_l via []).mp branch
+    haveₛ⟨bt, bk⟩ := (fillₛ filter.branch_l via []).mp branch
     exact avoid x fx ((fillₛ hg_strategy_branch_l via []).mp bk) ⟨q, fq, bt, proj⟩)
   balance via []
 
@@ -38,7 +38,7 @@ theoremₛ Tp_certificate_d.avoid_l {b} {ω A Y F T H J σ x} (hw space tree his
     (cert : Tp_certificate_d hZF b ω A Y F T H J σ)
     (fx : M.IsSetFunctionFromTo I x ω A) (follows : Cg_follows_d I b ω J σ x) :
     ¬ Tp_projection_d I ω A Y F T x := by
-  obtain_dep ⟨_, d, K, C, α, R, left, control, filter, rank⟩ := cert
+  haveₛ⟨_, d, K, C, α, R, left, control, filter, rank⟩ := cert
   rintro ⟨q, fq, branch, proj⟩
   haveₛ treeC := filter.tree_l via [hg_strategy_tree_l hZF hw hist control]
   exact rank.no_branch_l hZF hw space treeC fq ((fillₛ filter.branch_l via []).mpr
@@ -51,7 +51,7 @@ include hi he
 theoremₛ Tp_certificate_d.image_l ..
     (space hist cert) :
     Tp_certificate_d hN b (e ω) (e A) (e Y) (e F) (e T) (e H) (e J) (e σ) := by
-  obtain_dep ⟨strategy, d, K, C, α, R, left, control, filter, rank⟩ := cert
+  haveₛ⟨strategy, d, K, C, α, R, left, control, filter, rank⟩ := cert
   exact_pack ⟨fn0_of_function_l (ZF.modelsKP hN)
     (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he
       (fn0_function_l (ZF.modelsKP hZF) strategy)),

@@ -6,6 +6,8 @@ import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+import YesMetaZFC.Tactic.Slim.Exchange
+open scoped YesMetaZFC.Tactic.Slim YesMetaZFC.Tactic.Slim.Exchange
 
 /-! # 源内单射图的限制证书
 
@@ -55,7 +57,7 @@ theoremₛ Sc_index_d.bound_l (hKP) {μ A f} (h : Sc_index_d μ A f) :
   have sat a b : (S1_binary.of_delta0 φ).schema.denote ρ a b ↔ M.mem b μ ∧ Rd_entry_d a b f := by
     rw [S1_binary.of_delta0_sat_l]
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
-  obtain_dep ⟨g, hg, spec⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ A μ
+  haveₛ⟨g, hg, spec⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ A μ
     (fun a ha => (h.total a ha).imp fun b hb => (sat a b).mpr hb)
     (fun a ha b c hb hc => h.functional a ha b ((sat a b).mp hb).1 c ((sat a c).mp hc).1
       ((sat a b).mp hb).2 ((sat a c).mp hc).2)
@@ -75,7 +77,7 @@ set_predicate Sc_small_check_d / sc_small_m (A) in M using hKP satisfies sc_smal
   ⟪∃ μ f, sc_index_sat_l(μ, A, f)⟫
 
 theoremₛ Sc_small_d.mono_l {X A B} (h : Sc_small_d X A) (hBA : M.MemberSubset B A) : Sc_small_d X B := by
-  obtain_dep ⟨μ, f, hμ, hf, idx⟩ := h
+  haveₛ⟨μ, f, hμ, hf, idx⟩ := h
   exact ⟨μ, f, hμ, hf, idx.mono_l hBA⟩
 
 theoremₛ sc_small_sat_l (hKP) {X} (hX : M.TransitiveSet X)
@@ -96,7 +98,7 @@ theoremₛ sc_h_small_l (hZFC : M.Models ZFC) {ω χ X A} (hω : M.IsOmega ω)
     (hX : H_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ X) (hA : M.mem A X) : Sc_small_d X A := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨μ, hμ, f, hf⟩ := ZF.hmem_size_l I hZF ((hX A).mp hA)
+  haveₛ⟨μ, hμ, f, hf⟩ := ZF.hmem_size_l I hZF ((hX A).mp hA)
   have hμX := ZF.h_ordinal_l I hZF hχ.isLimitOrdinal hX hμ
   exact ⟨μ, f, hμX, ZFC.h_function_l hZFC hω hχ hωχ hX hA
     ⟨hf.1.1, hf.1.2.1, fun a ha => (hf.1.2.2 a ha).imp fun b hb =>
@@ -114,47 +116,47 @@ theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (
   let ρ := envₛ[q, e, A]
   have sat b y : φ.denote ρ b y ↔ ∃ a, M.mem a A ∧ Rd_entry_d a b q ∧ Rd_entry_d a y e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
+  haveₛ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hB hμ
     (fun b hb => by
-      obtain_dep ⟨a, ha, hab⟩ := onto b hb
-      obtain_dep ⟨y, hy, hay⟩ := idx.total a ha
+      haveₛ⟨a, ha, hab⟩ := onto b hb
+      haveₛ⟨y, hy, hay⟩ := idx.total a ha
       balance via [])
   refine ⟨f, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨by balance [fn0_function_l] , ?_⟩⟩
   intro b c y hb hc
-  obtain_dep ⟨a, ha, hab, hay⟩ := (sat b y).mp (select b y hb)
-  obtain_dep ⟨d, hd, hdc, hdy⟩ := (sat c y).mp (select c y hc)
+  haveₛ⟨a, ha, hab, hay⟩ := (sat b y).mp (select b y hb)
+  haveₛ⟨d, hd, hdc, hdy⟩ := (sat c y).mp (select c y hc)
   have eq := idx.injective a ha d hd y (hfn.bound_l hb).2 hay hdy
   chaseₛ
 
 theoremₛ sc_small_image_l (hZF) .. (hω hX hm theory hA hB hq) (small : Sc_small_d X A)
     (fn onto) : Sc_small_d X B := by
-  obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
+  haveₛ⟨μ, e, hμ, he, idx⟩ := small
   balance via [(fillₛ sc_index_image_l via [])]
 
 /-- 小性的回拉只用源内单射，无须字母表本身是序数。 -/
 theoremₛ sc_small_pull_l (hZF) {ω c X R A B p} (hω hX hm theory hA hB) (hp : M.mem p X) (small : Sc_small_d X B)
     (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) p A B) : Sc_small_d X A := by
-  obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
+  haveₛ⟨μ, e, hμ, he, idx⟩ := small
   let φ : BinarySchema 3 := {
     code := closedₛ set! (y x z u v) ⟪∃ w ∈ v, ⌜rd_entry0_m⌝ₚ(x, w, z) ∧ ⌜rd_entry0_m⌝ₚ(w, y, u)⟫ }
   let ρ := envₛ[p, e, B]
   have sat a y : φ.denote ρ a y ↔ ∃ b, M.mem b B ∧ Rd_entry_d a b p ∧ Rd_entry_d b y e := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
+  haveₛ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hA hμ
     (fun a ha => by
       chaseₛ [inj] at a as ⟨b, hb, hab⟩
-      obtain_dep ⟨y, hy, hby⟩ := idx.total b hb
+      haveₛ⟨y, hy, hby⟩ := idx.total b hb
       balance via [])
   refine ⟨μ, f, hμ, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨by balance [fn0_function_l] , ?_⟩⟩
   intro a c y ha hc
-  obtain_dep ⟨b, hb, hab, hby⟩ := (sat a y).mp (select a y ha)
-  obtain_dep ⟨d, hd, hcd, hdy⟩ := (sat c y).mp (select c y hc)
+  haveₛ⟨b, hb, hab, hby⟩ := (sat a y).mp (select a y ha)
+  haveₛ⟨d, hd, hcd, hdy⟩ := (sat c y).mp (select c y hc)
   have eq := idx.injective b hb d hd y (hfn.bound_l ha).2 hby hdy
   chaseₛ
 
@@ -164,7 +166,7 @@ theoremₛ Sc_index_d.restrict_l (hZF) {ω c X R μ A e} (hω hX hm theory hA) (
   let φ : BinarySchema 1 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
   have sat x y : φ.denote ρ x y ↔ Rd_entry_d x y e := readₛ rd_entry0_sat_l hZF.1 ..
-  obtain_dep ⟨f, hf, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+  haveₛ⟨f, hf, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact rd_entry0_delta_l ..) ρ
     (fun _ => he) hA hμ (fun x hx => (idx.total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
@@ -174,8 +176,8 @@ theoremₛ Sc_index_d.restrict_l (hZF) {ω c X R μ A e} (hω hX hm theory hA) (
 
 /-- 任意源内小集合可用一个包含 ω 的源内序数编号。 -/
 theoremₛ sc_infinite_index_l (hZF) {ω c X R A} (hω hX hm theory) (hωX : M.mem ω X) (hA small) : ∃ μ f, M.mem μ X ∧ M.mem f X ∧ M.MemberSubset ω μ ∧ Sc_index_d μ A f := by
-  obtain_dep ⟨μ, e, hμ, he, idx⟩ := small
-  obtain_dep ⟨f, hf, inj⟩ := fillₛ idx.restrict_l via []
+  haveₛ⟨μ, e, hμ, he, idx⟩ := small
+  haveₛ⟨f, hf, inj⟩ := idx.restrict_l via []
   rcases idx.ordinal.trichotomy hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) (KP.difference_exists_d (ZF.modelsKP hZF))
     (KP.intersection_exists_d (ZF.modelsKP hZF) μ ω) with eq | lt | gt
   · exact_pack ⟨μ, e, hμ, he, fun x hx => (eq x).mpr hx, idx⟩
@@ -207,16 +209,16 @@ theoremₛ sc_graph_numbering_l {ω c Z R μ A B ι j}
   have sat p i : φ.denote ρ p i ↔ ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y ∧ Rd_entry_d x i ι := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨η, hηZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
+  haveₛ⟨η, hηZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (by rowₛ) hjZ hμZ (fun p hp => by
-      obtain_dep ⟨x, hx, y, hy, hpair⟩ := hj.1 p hp
+      haveₛ⟨x, hx, y, hy, hpair⟩ := hj.1 p hp
       chaseₛ)
   refine ⟨η, hηZ, by balance [fn0_function_l] , fun p q i hpi hqi => ?_⟩
-  obtain_dep ⟨x, _, y, _, hp, hxi⟩ := (sat p i).mp (select p i hpi)
-  obtain_dep ⟨z, _, v, _, hq, hzi⟩ := (sat q i).mp (select q i hqi)
+  haveₛ⟨x, _, y, _, hp, hxi⟩ := (sat p i).mp (select p i hpi)
+  haveₛ⟨z, _, v, _, hq, hzi⟩ := (sat q i).mp (select q i hqi)
   have eq := hι.2 x z i hxi hzi
   subst z
   have eq := (fn0_function_l (ZF.modelsKP hZF) hj).1.2 x y v
@@ -229,7 +231,7 @@ theoremₛ sc_domain_numbering_l {ω c Z R μ A B η j}
     (hηZ : M.mem η Z) (hjZ) (hη : M.IsSetInjectionFromTo I η j μ) (hj) :
     M.mem A Z ∧ ∃ ι, M.mem ι Z ∧ M.IsSetInjectionFromTo I ι A μ := by
   haveₛ hA := sc_function_domain_mem_l via []
-  obtain_dep ⟨C, hC, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hZ hm).envelope_l hjZ
+  haveₛ⟨C, hC, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hZ hm).envelope_l hjZ
   have fn := hj.retarget_l (fun x y hxy => (coords x y hxy).2)
   let ρ := envₛ[j, C, η]
   let φ : BinarySchema 3 := {
@@ -237,12 +239,12 @@ theoremₛ sc_domain_numbering_l {ω c Z R μ A B η j}
   have sat x i : φ.denote ρ x i ↔ ∃ p, M.mem p j ∧ ∃ y, M.mem y C ∧ KPair_d M p x y ∧ Rd_entry_d p i η := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨ι, hιZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
+  haveₛ⟨ι, hιZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (by rowₛ) hA hμZ (fun x hx => by
-      obtain_dep ⟨y, hy, p, hp, hpj⟩ := fn.2.1 x hx
+      haveₛ⟨y, hy, p, hp, hpj⟩ := fn.2.1 x hx
       chaseₛ)
   refine ⟨hA, ι, hιZ, by balance [fn0_function_l] , fun x z i hxi hzi => ?_⟩
   chaseₛ
@@ -275,7 +277,7 @@ theoremₛ rf_small_native_l {X R} (nx : ∃ x, M.mem x X)
 /-- 同一编号限制到任意原关系子集；此步不使用外延性或模型公理。 -/
 theoremₛ Rf_small_d.mono_l {X R A B} (h : Rf_small_d I X R A) (hB : M.mem B X)
     (sub : ∀ x, M.mem x X → M.PairMember I x B R → M.PairMember I x A R) : Rf_small_d I X R B := by
-  obtain_dep ⟨hA, valid⟩ := h
+  haveₛ⟨hA, valid⟩ := h
   refine ⟨hB, ?_⟩
   simp only [sc_small_m, sc_index_m, sc_total0_m, KP.ord0_m, rd_entry0_m, kpair0_m, pair0_m,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
@@ -284,7 +286,7 @@ theoremₛ Rf_small_d.mono_l {X R A B} (h : Rf_small_d I X R A) (hB : M.mem B X)
     Definitional.Term.eval, Definitional.Term.newest,
     Definitional.Term.weaken, Definitional.Term.rename, Definitional.Term.bind,
     Function.comp_def, Env.push, fin_cases] at valid ⊢
-  obtain_dep ⟨μ, e, ord, total, functional, injective⟩ := valid
+  haveₛ⟨μ, e, ord, total, functional, injective⟩ := valid
   have incl (x : (smdl_structure_l I (R := R) ⟨A, hA⟩).Domain) := sub x.val x.property
   exact_pack ⟨μ, e, ord, fun x hx => total x (incl x hx),
     fun x hx => functional x (incl x hx), fun x hx y hy => injective x (incl x hx) y (incl y hy)⟩
@@ -309,7 +311,7 @@ theoremₛ sc_ordinal_small_l (hZF : M.Models ZF) {ω c X R A} (hω : M.IsOmega 
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R) (hA)
     (ho : M.IsOrdinal A) : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) X R A := by
   apply (fillₛ rf_small_mem_l via [ZF.modelsKP hZF]).mpr
-  obtain_dep ⟨f, hf, fn, graph⟩ := fillₛ sc_identity_l via []
+  haveₛ⟨f, hf, fn, graph⟩ := sc_identity_l via []
   exact ⟨A, f, hA, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) ho
     ⟨by balance [fn0_function_l] ,
       fun a b y ha hb => ((graph a y).mp ha).2.trans ((graph b y).mp hb).2.symm⟩⟩
@@ -319,19 +321,13 @@ theoremₛ Rf_small_d.index_l {Y S} (ny : ∃ y, M.mem y Y)
     ∃ μ e : (smdl_structure_l I (R := S) ny).Domain,
       Formula.satisfies (⟨Fin.cases μ (Fin.cases d (fun _ => e)), fun _ => d⟩ :
         Env (smdl_structure_l I (R := S) ny) 3) (sc_index_m .newest (.bound 1) (.bound 2)) := by
-  obtain_dep ⟨_, valid⟩ := h
+  haveₛ⟨_, valid⟩ := h
   change Formula.satisfies (⟨fun _ => d, fun _ => d⟩ : Env (smdl_structure_l I (R := S) ny) 1)
     (sc_small_m .newest) at valid
   simp only [sc_small_m, Formula.satisfies_exists_iff] at valid
-  obtain_dep ⟨μ, e, index⟩ := valid
+  haveₛ⟨μ, e, index⟩ := valid
   refine ⟨μ, e, ?_⟩
-  simpa [sc_index_m, sc_total0_m, KP.ord0_m, rd_entry0_m, kpair0_m, pair0_m, Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval, Definitional.Term.newest,
-    Definitional.Term.weaken, Definitional.Term.rename, Definitional.Term.bind,
-    Function.comp_def, Env.push, fin_cases, Fin.cases, Fin.induction, Fin.induction.go] using index
+  simpa using index
 
 /-- 已有编号图给出小性；只调换同一有限赋值的槽位。 -/
 theoremₛ Rf_small_d.of_index_l {X R} (nx)
@@ -342,13 +338,7 @@ theoremₛ Rf_small_d.of_index_l {X R} (nx)
   apply (rf_small_native_l I nx A).mpr
   simp only [sc_small_m, Formula.satisfies_exists_iff]
   refine ⟨μ, e, ?_⟩
-  simpa [sc_index_m, sc_total0_m, KP.ord0_m, rd_entry0_m, kpair0_m, pair0_m, Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval, Definitional.Term.newest,
-    Definitional.Term.weaken, Definitional.Term.rename, Definitional.Term.bind,
-    Function.comp_def, Env.push, fin_cases, Fin.cases, Fin.induction, Fin.induction.go] using index
+  simpa using index
 
 /-- 完整初等图直接保持小性，目标可以是未坍塌的关系模型。 -/
 theoremₛ Smap_d.small_l (hZF) {ω c d X R Y S j A B}
@@ -408,7 +398,7 @@ theoremₛ Sc_collection_d.uniform_l {ω X R D} (h : Sc_collection_d I ω X R)
     (small : Rf_small_d I X R D) : Sc_uniform_d I ω X R D := by
   let nx : ∃ x, M.mem x X := ⟨D, small.mem_l⟩
   let d : (smdl_structure_l I (R := R) nx).Domain := ⟨D, small.mem_l⟩
-  obtain_dep ⟨μ, e, index⟩ := small.index_l I nx d
+  haveₛ⟨μ, e, index⟩ := small.index_l I nx d
   balance [h]
 
 /-- 见证函数仍由原证书提供；这里只在实际隶属码中逐项读回。 -/
@@ -428,7 +418,7 @@ theoremₛ sc_uniform_mem_l (h : Extensional M) {ω c X R D}
     transferₛ via hm
   constructor
   · intro u E F n r i j f A hE hF hr hi hj hij hf hA sub total
-    obtain_dep ⟨B, C, fb, select⟩ := u hm.1.2.1 E F n r i j f A hE hF hr hi hj hij hf hA
+    haveₛ⟨B, C, fb, select⟩ := u hm.1.2.1 E F n r i j f A hE hF hr hi hj hij hf hA
       (fun x hx ha => (hm.2 x D).mpr ⟨hx, hD, sub x ((hm.2 x A).mp ha).2.2⟩)
       (fun x _ ha => total x ((hm.2 x A).mp ha).2.2)
     have fb := (fn ⟨A, hA⟩ C B).mp fb
@@ -438,7 +428,7 @@ theoremₛ sc_uniform_mem_l (h : Extensional M) {ω c X R D}
     exact select x₀ y₀ ((entry x₀ y₀ B).mpr hxy)
   · intro u nx E F n r i j f A hE hF hr hi hj hij hf hA sub total
     have member x (hx : M.mem x A) := (hm.2 x A).mpr ⟨ht A hA x hx, hA, hx⟩
-    obtain_dep ⟨B, C, hB, hC, fb, select⟩ := u E F n r i j f A hE hF hr hi hj hij hf hA
+    haveₛ⟨B, C, hB, hC, fb, select⟩ := u E F n r i j f A hE hF hr hi hj hij hf hA
       (fun x hx => ((hm.2 x D).mp (sub x (ht A hA x hx) (member x hx))).2.2)
       (fun x hx => total x (ht A hA x hx) (member x hx))
     exact ⟨⟨B, hB⟩, ⟨C, hC⟩, (fn ⟨A, hA⟩ ⟨C, hC⟩ ⟨B, hB⟩).mpr fb,

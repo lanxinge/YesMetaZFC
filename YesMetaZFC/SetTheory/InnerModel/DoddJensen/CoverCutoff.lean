@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverEscape
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用整段测度迹确定最早的极限层
 
@@ -37,7 +38,7 @@ theoremₛ Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T} (hw : M.IsOmega ω)
   let t : D.Domain := ⟨T, ct⟩
   have sub : D.MemberSubset t y := fun x hx => ty x.val hx
   obtainₛ _, f := ⟪t ↪ y⟫ using J via sub
-  obtain_dep ⟨_, g⟩ := dj_small_core_l Z hw (a := y) (d := d) sm
+  haveₛ⟨_, g⟩ := dj_small_core_l Z hw (a := y) (d := d) sm
   balance [dj_core_small_l (a := t) (d := d), ZF.exists_compositionInjection]
 
 private set_predicate Dj_has_trace_d / dj_has_trace_m (U V b) in M :=
@@ -53,11 +54,10 @@ theoremₛ Dj_iterable_d.small_segment_l {p} (px : M.mem p X)
     (rel : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
     ∃ c T, M.IsOrdinal c ∧ Ja_value_d U c T ∧ Dj_small_d k ω κ T ∧ M.mem κ T ∧ M.mem p T := by
   have lev := ja_value_trace_l K oa lx tr
-  obtain_dep ⟨b, Y, T, ob, ba, ly, cut, ky, py, _, _, gen⟩ :=
-    it.critical_segment_l Z hw oa lev sq px rel
+  haveₛ⟨b, Y, T, ob, ba, ly, cut, ky, py, _, _, gen⟩ := it.critical_segment_l Z hw oa lev sq px rel
   have part := it.initial_l Z ⟨b, a, ob, oa, ba, ly, lev, cut⟩ ky
   have gen' : Ra_generated_d k ω T Y κ p := by
-    obtain_dep ⟨P, β, L, E, cp, oβ, ord, seed, hull⟩ := gen
+    haveₛ⟨P, β, L, E, cp, oβ, ord, seed, hull⟩ := gen
     have eq := ra_cut_unique_l Z.1 cp cut
     subst P
     exact ⟨T, β, L, E, ⟨fun i hi => ⟨(cut.1 i hi).1, hi⟩, fun _ _ hi => hi⟩, oβ, ord, seed, hull⟩
@@ -76,8 +76,8 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
   let φ : UnarySchema 2 := ⟨closedₛ dj_has_trace_m (.bound 2) (.bound 1) .newest⟩
   have read i : φ.denote ρ i ↔ Dj_has_trace_d U V i := readₛ dj_has_trace_sat_l ..
   have top := (read a).mpr ⟨X, lx, fun x hx => (tr.1 x hx).1⟩
-  obtain_dep ⟨b, ob, has, first⟩ := ZF.ordinal_min_l Z φ ρ oa top
-  obtain_dep ⟨Y, ly, vy⟩ := (read b).mp has
+  haveₛ⟨b, ob, has, first⟩ := ZF.ordinal_min_l Z φ ρ oa top
+  haveₛ⟨Y, ly, vy⟩ := (read b).mp has
   have ba : M.MemberSubset b a := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
     · balance [eq]
@@ -86,27 +86,26 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
   have st := it.stage_l Z
   have earlier p (px : M.mem p X) (kind : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
       ∃ c T, M.mem c b ∧ Ja_value_d U c T ∧ Dj_small_d k ω κ T ∧ M.mem κ T ∧ M.mem p T := by
-    obtain_dep ⟨c,T,oc,lt,small,kt,pt⟩ := fillₛ it.small_segment_l via []
+    haveₛ⟨c,T,oc,lt,small,kt,pt⟩ := it.small_segment_l via []
     have cb : M.mem c b := by
-      obtain_dep ⟨x, xv, nx⟩ := esc T small
+      haveₛ⟨x, xv, nx⟩ := esc T small
       rcases KP.ordinal_trichotomy_l k oc ob with eq | lt' | gt
       · exact (nx (ja_value_unique_l K ly (eq ▸ lt) ▸ vy x xv)).elim
       · exact lt'
       · exact (nx (ja_value_mono_l K (oc.transitive b gt) ly lt x (vy x xv))).elim
     balance via []
   have later c (cb : M.mem c b) : ∃ d T, M.mem d b ∧ M.mem c d ∧ Ja_value_d U d T ∧ Dj_small_d k ω κ T := by
-    obtain_dep ⟨S, ls⟩ := ja_value_exists_l K U c
+    haveₛ⟨S, ls⟩ := ja_value_exists_l K U c
     have miss : ∃ x, M.mem x V ∧ ¬ M.mem x S := Classical.byContradiction fun no =>
       first c cb ((read c).mpr ⟨S, ls, fun x xv => Classical.byContradiction fun ns => no ⟨x, xv, ns⟩⟩)
-    obtain_dep ⟨x, xv, ns⟩ := miss
-    obtain_dep ⟨d, T, db, lt, small, _, xt⟩ :=
-      earlier x (tr.1 x xv).1 (.inl (st.ultra.base.bounds x xv))
+    haveₛ⟨x, xv, ns⟩ := miss
+    haveₛ⟨d, T, db, lt, small, _, xt⟩ := earlier x (tr.1 x xv).1 (.inl (st.ultra.base.bounds x xv))
     refine ⟨d, T, db, ?_, lt, small⟩
     rcases ob.compare_eq_l Z.1 cb db with eq | cd | dc
     · exact (ns (ja_value_unique_l K (eq ▸ ls) lt ▸ xt)).elim
     · exact cd
     · exact (ns (ja_value_mono_l K ((ob.mem cb).transitive d dc) lt ls x xt)).elim
-  obtain_dep ⟨i, P, ib, lp, _, kp, _⟩ := earlier κ st.index (.inl (fun _ h => h))
+  haveₛ⟨i, P, ib, lp, _, kp, _⟩ := earlier κ st.index (.inl (fun _ h => h))
   have lim : M.IsLimitOrdinal b := by
     refine ⟨ob, ⟨i, ib⟩, ?_⟩
     intro c cb
@@ -120,11 +119,11 @@ theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, 
   haveₛ smallIt := it.initial_l via [Z]
   refine ⟨b, Y, ba, ⟨lim, ly, cut, smallIt, ?_, esc⟩, ?_⟩
   · intro c cb S ls
-    obtain_dep ⟨d, T, _, cd, lt, small⟩ := later c cb
+    haveₛ⟨d, T, _, cd, lt, small⟩ := later c cb
     have sd := ja_value_mem_l K cd ls lt
     exact small.sub_l Z hw st.ordinal (small.1.transitive_l Z sd) (ja_value_trans_l K lt S sd)
   · intro p px kind
-    obtain_dep ⟨c, T, cb, lt, _, _, pt⟩ := earlier p px kind
+    haveₛ⟨c, T, cb, lt, _, _, pt⟩ := earlier p px kind
     exact ja_value_mono_l K (ob.transitive c cb) lt ly p pt
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -18,9 +18,9 @@ set_predicate Or_subset_rank_d / or_subset_rank_m (C τ r) in M using I :=
 /-- 成员关系的坍缩给出序数子集的规范秩。 -/
 theoremₛ or_subset_rank_l (Z : M.Models ZF) {γ C} (go : M.IsOrdinal γ) (sub : M.MemberSubset C γ) :
     ∃ τ r, Or_subset_rank_d I C τ r := by
-  obtain_dep ⟨R, τ, read, well, hτ⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I go sub
+  haveₛ⟨R, τ, read, well, hτ⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal Z I go sub
   have to := hτ.isOrdinal Z I well
-  obtain_dep ⟨r, rc, rr⟩ := hτ
+  haveₛ⟨r, rc, rr⟩ := hτ
   have rb : M.IsSetBijectionFromTo I r C τ := ⟨⟨⟨rc.1, rc.2.1, fun a ac =>
     ((rc.2.1 a).mp ac).imp fun i ai => ⟨(rr i).mpr ⟨a, ai⟩, ai⟩⟩, rc.isSetInjective Z I well⟩,
     fun i hi => ((rr i).mp hi).imp fun a ai => ⟨(rc.2.1 a).mpr ⟨i, ai⟩, ai⟩⟩
@@ -42,9 +42,9 @@ theoremₛ or_subset_rank_restrict_l (Z) {β C D τ σ r s a i j}
   apply Classical.byContradiction
   intro ne
   chaseₛ [hs.2.1.1.1] as ad : M.mem a D
-  obtain_dep ⟨b, bU, least⟩ := bo.least_eq_l Z.1 (fun v hv => ((hU v).mp hv).1)
+  haveₛ⟨b, bU, least⟩ := bo.least_eq_l Z.1 (fun v hv => ((hU v).mp hv).1)
     ⟨a, (hU a).mpr ⟨((cut a).mp ad).2, i, j, ar, as', ne⟩⟩
-  obtain_dep ⟨bβ, k, l, bk, bl, kl⟩ := (hU b).mp bU
+  haveₛ⟨bβ, k, l, bk, bl, kl⟩ := (hU b).mp bU
   have transfer {v k l} (vb : M.mem v b) (vr : M.PairMember I v k r) (vs : M.PairMember I v l s) : k = l :=
     Classical.byContradiction fun ne => (least v ((hU v).mpr ⟨bo.transitive b bβ v vb, k, l, vr, vs, ne⟩)).elim
       (fun eq => KP.mem_irrefl_d kp b (eq ▸ vb))
@@ -67,9 +67,9 @@ theoremₛ or_subset_rank_below_l (Z) {γ C τ r} (go sub) (rank : Or_subset_ran
   letₛ U := ⟪x ∈ C | Or_rank_above_d(r, x)⟫ using I
   have no : ¬ ∃ x, M.mem x U := by
     intro ne
-    obtain_dep ⟨a, au, least⟩ := go.least_eq_l Z.1 (fun x hx => sub x ((hU x).mp hx).1) ne
-    obtain_dep ⟨ac, i, ai, ha⟩ := (hU a).mp au
-    obtain_dep ⟨b, bc, ba, br⟩ := (rank.2.2 a i ai a).mp ha
+    haveₛ⟨a, au, least⟩ := go.least_eq_l Z.1 (fun x hx => sub x ((hU x).mp hx).1) ne
+    haveₛ⟨ac, i, ai, ha⟩ := (hU a).mp au
+    haveₛ⟨b, bc, ba, br⟩ := (rank.2.2 a i ai a).mp ha
     exact (least b ((hU b).mpr ⟨bc, a, br, ba⟩)).elim
       (fun e => KP.mem_irrefl_d kp a (e.symm ▸ ba))
       (fun h => KP.mem_irrefl_d kp a ((go.mem (sub a ac)).transitive b ba a h))
@@ -78,7 +78,7 @@ theoremₛ or_subset_rank_below_l (Z) {γ C τ r} (go sub) (rank : Or_subset_ran
       (go.mem (sub a (by chaseₛ)))).elim Or.inl fun h =>
       Or.inr (h.resolve_right fun h => no ⟨a, (hU a).mpr ⟨by chaseₛ, i, ai, h⟩⟩)
   exact ⟨le, fun i hi => by
-    obtain_dep ⟨a, ac, ai⟩ := rank.2.1.2 i hi
+    haveₛ⟨a, ac, ai⟩ := rank.2.1.2 i hi
     exact (le a i ai).elim (fun e => e.symm ▸ sub a ac) (go.transitive a (sub a ac) i)⟩
 end YesMetaZFC.SetTheory
 

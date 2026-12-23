@@ -30,7 +30,7 @@ theoremₛ co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Do
   constructor
   · intro aj
     obtain ⟨a,ha,rfl⟩ := (ef J₀ A).mp aj
-    obtain_dep ⟨ay,aj⟩ := (co_ns_trace0_iff_l.mp trace (e a)).mp (mem.mpr ha)
+    haveₛ⟨ay,aj⟩ := (co_ns_trace0_iff_l.mp trace (e a)).mp (mem.mpr ha)
     have aP := bound a (mem.mp aj)
     exact ⟨ay,(nonstat ((sub a).mpr ((power a).mp aP))).mpr ((old (e a) (mem.mpr aP)).mp aj)⟩
   · rintro ⟨ay,aj⟩
@@ -127,7 +127,7 @@ theoremₛ co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : 
   have height : E.IsHartogsNumber (kpair_interpretation_l E ext pair) (e (v 0)) (e (v 1)) :=
     (hartogs_sat_l (kpair_interpretation_l E ext pair) ext η (.bound 0) (.bound 1)).mp κ
   have trace : Co_old_ns_d (e (v 0)) (e (v 2)) (e (v 3)) := (co_old_ns_sat_l η (.bound 0) (.bound 2) (.bound 3)).mp old
-  obtain_dep ⟨J,nJ⟩ := il_weak_ns_l k sep powerL wf (A := v 0) O g pg (e (v 0)) (ev (v 0))
+  haveₛ⟨J,nJ⟩ := il_weak_ns_l k sep powerL wf (A := v 0) O g pg (e (v 0)) (ev (v 0))
   exact_pack ⟨(Formula.satisfies_isOmega_iff η (.bound 1)).mp ωS,pair,height,J,nJ,
     fun Y J₀ h => co_prepared_trace_l e ei ef powers.1 powers.2 h trace nJ⟩
 

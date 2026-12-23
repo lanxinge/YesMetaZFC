@@ -41,14 +41,14 @@ theoremₛ numeral (number : Nat) : Natural h𝒩 (numₘ(number) : SetTerm boun
 
 theoremₛ successor {term : SetTerm bound free} (h : Natural h𝒩 term) : Natural h𝒩 (Sₘ(term)) := by
   intro env other hEnv
-  obtain_dep ⟨hNat, hEq⟩ := h env other hEnv
+  haveₛ⟨hNat, hEq⟩ := h env other hEnv
   exact ⟨(omega_closed h𝒩).2 _ hNat, (successor_agrees h𝒩 _).trans (congrArg (suc (canonical h𝒩)) hEq)⟩
 
 theoremₛ pairing {left right : SetTerm bound free} (hLeft : Natural h𝒩 left) (hRight : Natural h𝒩 right) :
     Natural h𝒩 (godel_pairₘ(left, right)) := by
   intro env other hEnv
-  obtain_dep ⟨hl, el⟩ := hLeft env other hEnv
-  obtain_dep ⟨hr, er⟩ := hRight env other hEnv
+  haveₛ⟨hl, el⟩ := hLeft env other hEnv
+  haveₛ⟨hr, er⟩ := hRight env other hEnv
   refine ⟨(PureSourceCoding.pairing_spec h𝒩 hl hr).1, ?_⟩
   change pair 𝒩 _ _ = pair (canonical h𝒩) _ _
   rw [PureSourceCoding.pairing_agrees h𝒩 hl hr, el, er]
@@ -56,8 +56,8 @@ theoremₛ pairing {left right : SetTerm bound free} (hLeft : Natural h𝒩 left
 theoremₛ exponentiation .. (hLeft hRight) :
     Natural h𝒩 (left ^ₘ right) := by
   intro env other hEnv
-  obtain_dep ⟨hl, el⟩ := hLeft env other hEnv
-  obtain_dep ⟨hr, er⟩ := hRight env other hEnv
+  haveₛ⟨hl, el⟩ := hLeft env other hEnv
+  haveₛ⟨hr, er⟩ := hRight env other hEnv
   refine ⟨(PureSourceArithmetic.specification h𝒩 .exponentiation hl hr).1, ?_⟩
   change power 𝒩 _ _ = power (canonical h𝒩) _ _
   rw [PureSourceArithmetic.exponentiation_agrees h𝒩 hl hr, el, er]

@@ -75,7 +75,7 @@ theoremₛ ra_win_iff_l (wo : M.IsSetCodedWellOrder I L X) :
   refine ⟨fun ⟨x,xx,h⟩ => ⟨x,xx,h.1⟩,?_⟩
   rintro ⟨x,xx,yes⟩
   obtainₛ D,read := ⟪y ∈ X | Ra_pos_d(X,H,p,y)⟫
-  obtain_dep ⟨y,yd,min⟩ := wo.least D (fun t h => ((read t).mp h).1) ⟨x,(read x).mpr ⟨xx,yes⟩⟩
+  haveₛ⟨y,yd,min⟩ := wo.least D (fun t h => ((read t).mp h).1) ⟨x,(read x).mpr ⟨xx,yes⟩⟩
   obtain ⟨yx,py⟩ := (read y).mp yd
   refine ⟨y,yx,py,fun z zx zy pz => ?_⟩
   rcases (min z ((read z).mpr ⟨zx,pz⟩)).imp_left (Z.1.eq_of_same_members y z) with rfl | yz

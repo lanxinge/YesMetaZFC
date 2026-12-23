@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.BranchDepth
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.Card.CountableUnion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共用响应表的实际可数有限历史族 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -28,15 +29,15 @@ theoremₛ td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F}
   obtainₛ S, range, L, fn, values := ⟪f ∈ F ↦ s | Td_history_eval_d(ω, X, K, r, a, f, s)⟫ using I
   case total =>
     intro f hf
-    obtain_dep ⟨n, hn, fn⟩ := (space f).mp hf
-    obtain_dep ⟨H, run⟩ := gi_exists_l Z (b := true) hw prod response root ha fn.1
+    haveₛ⟨n, hn, fn⟩ := (space f).mp hf
+    haveₛ⟨H, run⟩ := gi_exists_l Z (b := true) hw prod response root ha fn.1
       (fun _ _ e => by chaseₛ)
     balance via [run.1.2.1 n hn, fn.2.1]
   case unique =>
     intro f hf s t hs ht
-    obtain_dep ⟨_, _, fn⟩ := (space f).mp hf
-    obtain_dep ⟨n, H, hn, dom, run, ns⟩ := hs
-    obtain_dep ⟨m, J, _, dom', run', mt⟩ := ht
+    haveₛ⟨_, _, fn⟩ := (space f).mp hf
+    haveₛ⟨n, H, hn, dom, run, ns⟩ := hs
+    haveₛ⟨m, J, _, dom', run', mt⟩ := ht
     have eq := dom.eq Z.1 dom'
     subst m
     exact run.agree_l Z hw (fn0_function_l (ZF.modelsKP Z) response).1 fn.1 run' hn
@@ -56,7 +57,7 @@ theoremₛ Td_history_table_d.prefix_l {ω X K r a A F S L f H n s p}
   have hn := (run.1.bound_l ns).1
   have fn := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) n hn)
   chaseₛ [table.function, ((table.space p).mpr ⟨n,hn,fn⟩)] at p as ⟨t,_,pt⟩
-  obtain_dep ⟨m,J,_,dom,run',mt⟩ := ((table.values p t).mp pt).2
+  haveₛ⟨m,J,_,dom,run',mt⟩ := ((table.values p t).mp pt).2
   have eq := dom.eq Z.1 fn.2.1
   subst m
   balance [run.prefix_l]
@@ -80,16 +81,16 @@ theoremₛ Td_history_table_d.stage_l {g} {X K r a A F S L f H n}
     ∃ p s, ∃ v : Fin 66 → M.Domain, M.IsRestrictionOf I p f n ∧ Rd_entry_d p s L ∧ Rt_tuple_d v s ∧
       M.mem n (v 6) ∧ Td_history_cut_d (U 0) (U 1) (U 2) (U 3) v := by
   have hw := run.omega_l Z
-  obtain_dep ⟨p,_,cut,_⟩ := ds_prefix_l I Z hw ff nw
+  haveₛ⟨p,_,cut,_⟩ := ds_prefix_l I Z hw ff nw
   chaseₛ [run.recursion.1] at n as ⟨s,_,ns⟩
-  obtain_dep ⟨v,tuple,st⟩ := (run.rows n s ns).1
+  haveₛ⟨v,tuple,st⟩ := (run.rows n s ns).1
   haveₛ h := table.prefix_l via [run.recursion]
   have entry {i a} (k : Fin 6) (e : Rd_entry_d i a (v (td_frame_idx_d ⟨8+k.val,by omega⟩))) :=
     u.entry_l Z ns tuple k e
   refine_pack ⟨p,s,v,cut,h,tuple,run.span_l Z ns ⟨v,tuple,rfl⟩,⟨by balance [u.restriction] ,?_,?_,?_⟩⟩
   · intro i c hi
     refine ⟨fun ic => ?_,fun ic => entry 1 ic⟩
-    obtain_dep ⟨b,ib⟩ := (st.tree.diagram.model_domain i).mp hi
+    haveₛ⟨b,ib⟩ := (st.tree.diagram.model_domain i).mp hi
     exact u.tree.diagram.model_function.2 i b c (entry 1 ib) ic ▸ ib
   · intro i j a hj
     have lift {b} : It_map_d (v 9) i j b → It_map_d (U 2) i j b := fun ⟨p,pair,pa⟩ => ⟨p,pair,entry 2 pa⟩
@@ -99,7 +100,7 @@ theoremₛ Td_history_table_d.stage_l {g} {X K r a A F S L f H n}
     exact u.tree.diagram.map_unique_l Z (lift hb) ha ▸ hb
   · intro i j b hj succ
     refine ⟨fun ib => ?_,fun ib => entry 3 ib⟩
-    obtain_dep ⟨c,ic⟩ := (st.tree.move_domain i).mpr ⟨j,hj,succ⟩
+    haveₛ⟨c,ic⟩ := (st.tree.move_domain i).mpr ⟨j,hj,succ⟩
     exact u.tree.move_function.2 i c b (entry 3 ic) ib ▸ ic
 
 private theoremₛ td_tuple_member_l {V p : M.Domain} (tr : M.TransitiveSet V) (hp : M.mem p V)
@@ -110,9 +111,9 @@ private theoremₛ td_tuple_member_l {V p : M.Domain} (tr : M.TransitiveSet V) (
     have eq : i = 0 := by omega
     exact eq.symm ▸ (show M.mem (a 0) V from (show p = a 0 from h) ▸ hp)
   | succ n ih =>
-    obtain_dep ⟨q,pair,tail⟩ := h
+    haveₛ⟨q,pair,tail⟩ := h
     have inside x (hx : x = a 0 ∨ x = q) : M.mem x V := by
-      obtain_dep ⟨u,up,xu⟩ := (kpair_union_l M pair x).mpr hx
+      haveₛ⟨u,up,xu⟩ := (kpair_union_l M pair x).mpr hx
       balance [tr u, tr]
     exact Fin.cases (inside _ (.inl rfl)) (ih (inside _ (.inr rfl)) tail)
 
@@ -135,7 +136,7 @@ theoremₛ Td_history_pool_d.cover_l {ω S V X c T Q G E}
     (hist : Td_finite_history_d ω S T Q G E) :
     ∀ i a Y R, Rd_entry_d i a Q → KPair_d M a Y R → M.MemberSubset Y V := by
   intro i a Y R ia pair x hx
-  obtain_dep ⟨s,v,hs,tp,iv,cut⟩ := hist i ((tree.diagram.model_domain i).mpr ⟨a,ia⟩)
+  haveₛ⟨s,v,hs,tp,iv,cut⟩ := hist i ((tree.diagram.model_domain i).mpr ⟨a,ia⟩)
   exact (pool.objects x).mpr ⟨s,hs,i,v 8,⟨v,tp,rfl⟩,a,Y,R,(cut.models i a iv).mp ia,pair,hx⟩
 
 /-- 所有有限运行中出现的源对象合成一个实际集合。根可数时它统一可数。 -/
@@ -147,12 +148,12 @@ theoremₛ Td_choice_d.history_models_l (CM) {g} {A r X D K a F S L}
       (M.CardinalLessOrEqual I A (g 0) → M.CardinalLessOrEqual I (g 3) (g 0) → M.CardinalLessOrEqual I V (g 0)) := by
   have hw := h.initial.elim fun _ h => h.2.tree.omega
   have state s (hs : M.mem s S) : Td_state_code_d Z g s := by
-    obtain_dep ⟨f,_,fs⟩ := table.onto s hs
-    obtain_dep ⟨n,H,_,_,run,ns⟩ := ((table.values f s).mp fs).2
+    haveₛ⟨f,_,fs⟩ := table.onto s hs
+    haveₛ⟨n,H,_,_,run,ns⟩ := ((table.values f s).mp fs).2
     exact ((fillₛ h.validate_l via []).rows n s ns).1
-  obtain_dep ⟨U,tr,sU⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) S
+  haveₛ⟨U,tr,sU⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) S
   have inside s i x (hs : M.mem s S) (hx : Td_state_model_d s i x) : M.mem x U := by
-    obtain_dep ⟨Q,⟨v,t,eq⟩,c,Y,R,ic,pair,xy⟩ := hx
+    haveₛ⟨Q,⟨v,t,eq⟩,c,Y,R,ic,pair,xy⟩ := hx
     have qU := eq ▸ td_tuple_member_l tr (tr S sU s hs) t (8 : Fin 66)
     have cU := (rd_entry_transitive_l tr qU ic).2
     balance [tr] via [(kpair_union_l M pair Y).mpr (.inl rfl)]
@@ -168,35 +169,35 @@ theoremₛ Td_choice_d.history_models_l (CM) {g} {A r X D K a F S L}
   have read p x : ψ.denote η p x ↔ Td_pool_entry_d p x := readₛ td_pool_entry_sat_l Z ..
   apply ZFC.countable_cover_l I CM hw ψ η countJ (X := V)
   · intro p hp C fibers
-    obtain_dep ⟨s,hs,i,iw,pair⟩ := (prod p).mp hp
-    obtain_dep ⟨v,t,valid⟩ := state s hs
+    haveₛ⟨s,hs,i,iw,pair⟩ := (prod p).mp hp
+    haveₛ⟨v,t,valid⟩ := state s hs
     have desc x : ψ.denote η p x ↔ Ep_at_d (v 8) i x := by
       refine (read p x).trans ⟨?_,fun h => ⟨s,i,pair,v 8,⟨v,t,rfl⟩,h⟩⟩
       rintro ⟨s',i',pair',Q,coord,h⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
       exact (coord.read_l v t).symm ▸ h
     by_cases hi : M.mem i (v 6)
-    · obtain_dep ⟨c,Y,R,ic,mdl⟩ := valid.tree.diagram.model_l Z hi
-      obtain_dep ⟨U,fQ⟩ := valid.tree.diagram.family_l Z
+    · haveₛ⟨c,Y,R,ic,mdl⟩ := valid.tree.diagram.model_l Z hi
+      haveₛ⟨U,fQ⟩ := valid.tree.diagram.family_l Z
       have eq : C = Y := Z.1.eq_of_same_members C Y fun x => (fibers x).trans ⟨fun h =>
         (ep_at_read_l fQ ic mdl.1).mp ((desc x).mp h.2),fun xy => by
           have hx := (ep_at_read_l fQ ic mdl.1).mpr xy
           exact ⟨(mem x).mpr ⟨s,hs,i,v 8,⟨v,t,rfl⟩,hx⟩,(desc x).mpr hx⟩⟩
       have short : M.MemberSubset (v 6) (g 0) := fun _ h => (hw.isOrdinal (ZF.modelsKP Z)).transitive
-        (v 6) (by obtain_dep ⟨m,hm,mw⟩ := hw.1.2 (v 5) valid.finite; exact hm.eq Z.1 valid.successor ▸ mw) _ h
+        (v 6) (by haveₛ⟨m,hm,mw⟩ := hw.1.2 (v 5) valid.finite; exact hm.eq Z.1 valid.successor ▸ mw) _ h
       exact eq.symm ▸ it_countable_l Z valid.tree short root xω i c Y R ic mdl.1
     · exact ZF.exists_inclusionInjection Z I (source := C) (target := g 0) (fun x hx => by
-        obtain_dep ⟨c,_,_,ic,_,_⟩ := (desc x).mp ((fibers x).mp hx).2
+        haveₛ⟨c,_,_,ic,_,_⟩ := (desc x).mp ((fibers x).mp hx).2
         exact (hi ((valid.tree.diagram.model_domain i).mpr ⟨c,ic⟩)).elim)
   · intro x hx
-    obtain_dep ⟨s,hs,i,Q,coord,here⟩ := (mem x).mp hx
-    obtain_dep ⟨v,t,valid⟩ := state s hs
+    haveₛ⟨s,hs,i,Q,coord,here⟩ := (mem x).mp hx
+    haveₛ⟨v,t,valid⟩ := state s hs
     have ei := coord.read_l v t
-    obtain_dep ⟨c,_,_,ic,_,_⟩ := ei.symm ▸ here
+    haveₛ⟨c,_,_,ic,_,_⟩ := ei.symm ▸ here
     have iω := (hw.isOrdinal (ZF.modelsKP Z)).transitive (v 6)
-      (by obtain_dep ⟨m,hm,mw⟩ := hw.1.2 (v 5) valid.finite; exact hm.eq Z.1 valid.successor ▸ mw) i
+      (by haveₛ⟨m,hm,mw⟩ := hw.1.2 (v 5) valid.finite; exact hm.eq Z.1 valid.successor ▸ mw) i
       ((valid.tree.diagram.model_domain i).mpr ⟨c,ic⟩)
-    obtain_dep ⟨p,pair⟩ := (I).total s i
+    haveₛ⟨p,pair⟩ := (I).total s i
     exact ⟨p,(prod p).mpr ⟨s,hs,i,iω,pair⟩,(read p x).mpr ⟨s,i,pair,Q,coord,here⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

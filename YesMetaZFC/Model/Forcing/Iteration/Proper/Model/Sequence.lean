@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Proper.Elementary.Restriction
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Cofinal
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Support
 /-! # 内部初等模型中的条件支撑
@@ -60,7 +61,7 @@ theoremₛ selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
     apply (UnarySchema.read_open _ _ ρ a).trans
     exact (coord_sat_l L (smem_ext_l I hSub.source hT htr hZF.1) _ _ _).trans
       (smem_coord_l I hSub.source hT htr _ a)
-  obtain_dep ⟨U, μ, hU, hμ, hu⟩ := (hH p).mp (hSub.subset p hp)
+  haveₛ⟨U, μ, hU, hμ, hu⟩ := (hH p).mp (hSub.subset p hp)
   have hDH := (hH D).mpr (ZF.hmem_of_subset_l I hZF hχ hU.1 (fun i hi => by
     obtainₛ s from (hD i).mp hi
     exact (trans_entry_l hU.1 hU.2.1 hs).1) hμ hu)
@@ -83,7 +84,7 @@ theoremₛ row_supp_subset_model_l (hZFC : M.Models ZFC) {ω χ H c T d N S p}
     ∀ i s, Entry_d M i s p → M.mem i N := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨D, hD, hd⟩ := hs
+  haveₛ⟨D, hD, hd⟩ := hs
   have hDN := selem_coord_l hZF hω hχ.isLimitOrdinal hH hT hSub hElem hp hD
   have hDN' := selem_countable_subset_l I hT hZFC hω hχ hωχ hH hSub hElem hωN hDN hd
   exact fun i s his => hDN' i ((hD i).mpr ⟨s, his⟩)
@@ -118,7 +119,7 @@ theoremₛ mstr_dense_sequence_l (hZF : M.Models ZF) {ω N D V}
   letₛ f := ⟪C ↪ N⟫ using I via (fun X hX => ((mem X).mp hX).1)
   obtainₛ g from hN
   obtainₛ h, hh := ⟪g ∘ f⟫ via hf, hg
-  obtain_dep ⟨E, hE, he⟩ := ZF.injection_retract_l I hZF hh (fun _ h => h) hDC
+  haveₛ⟨E, hE, he⟩ := ZF.injection_retract_l I hZF hh (fun _ h => h) hDC
   refine ⟨E, hE.mono_target_l I (fun X hX => ((mem X).mp hX).1),
     fun _ _ hi => ((mem _).mp (hE.output_mem_of_pairMember hi)).2, fun X hXN hX => ?_⟩
   chaseₛ [hh] at X as ⟨i, hi, hXi⟩
@@ -143,8 +144,8 @@ theoremₛ row_model_sequence_l {ω χ H c T d N S β α D V}
       (∀ i X, Entry_d M i X E → Dense_set_d M D V D X) ∧
       (∀ X, M.mem X N → Dense_set_d M D V D X → ∃ i, M.mem i ω ∧ Entry_d M i X E) ∧
       ∀ p, M.mem p N → Row_d M β p → Row_supp_d I true ω p → Row_d M γ p := by
-  obtain_dep ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩ := fillₛ selem_cofinal_sequence_l via [hZF, ZF.h_transitive_l I hZF hH]
-  obtain_dep ⟨E, hE, hd, he⟩ := mstr_dense_sequence_l hZF hN hD L
+  haveₛ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩ := selem_cofinal_sequence_l via [hZF, ZF.h_transitive_l I hZF hH]
+  haveₛ⟨E, hE, hd, he⟩ := mstr_dense_sequence_l hZF hN hD L
   refine_pack ⟨A, γ, F, E, hA, hγ, hγβ, hF, hc, hα, hE, hd, he, fun p hp hr hs => ?_⟩
   exact ⟨hr.graph, hr.functional, fun i s his => hγ.2.1 i ((hA i).mpr
     ⟨by balance [row_supp_subset_model_l] , hr.domain i s his⟩)⟩

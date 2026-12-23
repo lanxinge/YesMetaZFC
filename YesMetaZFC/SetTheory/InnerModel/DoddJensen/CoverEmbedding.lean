@@ -46,9 +46,9 @@ theoremₛ Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ
   constructor
   · intro a ae
     have ab := m.trans η eb a ae
-    obtain_dep ⟨b, mv⟩ := m.value_l ab
+    haveₛ⟨b, mv⟩ := m.value_l ab
     have bt := (m.mem_l Z hw mv et).mp ae
-    obtain_dep ⟨_, _, _, _, _, _, _, _, map, _⟩ := m.graph
+    haveₛ⟨_, _, _, _, _, _, _, _, map, _⟩ := m.graph
     obtainₛ f, part := ⟪j ↾ a⟫ using I
     have fn := part.isSetFunctionFromTo map.1.1 (m.trans a ab)
     obtainₛ R, ran := ⟪ranₛ(f)⟫
@@ -60,16 +60,16 @@ theoremₛ Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ
     have funR : M.IsSetFunctionFromTo I f a R :=
       ⟨fn.1, fn.2.1, fun x hx => ((fn.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
     obtainₛ _, inc := ⟪a ↪ B⟫ using I via (m.trans a ab)
-    obtain_dep ⟨_, inj⟩ := g.size
+    haveₛ⟨_, inj⟩ := g.size
     have size := ZF.ordinal_image_bound_l I Z om (ZF.exists_compositionInjection Z I inc inj) funR
       (fun y hy => ((ran y).mp hy).imp fun x r => ⟨fn.input_mem_of_pairMember r, r⟩)
-    obtain_dep ⟨Y, hy, ry, low⟩ := h.prior b bt R rb size
+    haveₛ⟨Y, hy, ry, low⟩ := h.prior b bt R rb size
     exact ⟨Y, hy, low, fun x hx y xy => ry y ((read y).mpr ⟨x, hx, xy⟩)⟩
   · rintro ⟨Y, hy, size, inc⟩
     apply h.bad
     refine ⟨Y, hy, ?_, size⟩
     intro y yx
-    obtain_dep ⟨x, xy⟩ := cover y yx
+    haveₛ⟨x, xy⟩ := cover y yx
     balance [inc, m.mem_l, h.sub]
 
 theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
@@ -84,12 +84,12 @@ theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
   let z := ZFC.models_zf_l C
   let l := ZF.modelsKP z
   let J := kp_pair_l l
-  obtain_dep ⟨r, or', sr⟩ := KP.ordinal_successor_l l h.ordinal
-  obtain_dep ⟨P, rank'⟩ := ZF.v_exists_l J z h.ordinal
-  obtain_dep ⟨V, rank⟩ := ZF.v_exists_l J z or'
+  haveₛ⟨r, or', sr⟩ := KP.ordinal_successor_l l h.ordinal
+  haveₛ⟨P, rank'⟩ := ZF.v_exists_l J z h.ordinal
+  haveₛ⟨V, rank⟩ := ZF.v_exists_l J z or'
   have tv := ZF.v_ordinal_mem_l J z rank sr.predecessor_mem
   have big := ZF.v_mono_l J z rank' rank (or'.transitive _ sr.predecessor_mem)
-  obtain_dep ⟨T, ht, read⟩ := dj_core_rank_l z hw rank
+  haveₛ⟨T, ht, read⟩ := dj_core_rank_l z hw rank
   have slice x xp := (read x).trans (and_iff_right (big x xp))
   have tt := (read τ).mpr ⟨tv, dj_core_ordinal_l z τ h.ordinal⟩
   have tr : M.TransitiveSet T := by
@@ -98,25 +98,25 @@ theoremₛ Dj_failure_d.hull_l (C : M.Models ZFC) {E} (hw)
     exact (read b).mpr ⟨by balance [v_transitive_l] , ac.transitive_l z hb⟩
   obtainₛ F, merge := ⟪X ∪ E⟫
   have fm := ZF.infinite_union_two_l J z hw inf h.size extra merge
-  obtain_dep ⟨H, ch, hh⟩ := dj_region_exists_l z hw (h.cardinal_l z hw inf.1.1)
+  haveₛ⟨H, ch, hh⟩ := dj_region_exists_l z hw (h.cardinal_l z hw inf.1.1)
   obtainₛ M₀, add₀ := ⟪F ∪ {H}⟫
   haveₛ sm := ZF.infinite_insert_l via [fm]
   obtainₛ Y, add := ⟪M₀ ∪ {T}⟫
   obtainₛ W, add' := ⟪Y ∪ {τ}⟫
   haveₛ size := ZF.infinite_insert_l via [ZF.infinite_insert_l J z hw inf sm add]
-  obtain_dep ⟨B,j,κ,g,prepared,hit⟩ := dj_cover_hull_l C hw inf hd size Φ
+  haveₛ⟨B,j,κ,g,prepared,hit⟩ := dj_cover_hull_l C hw inf hd size Φ
   have m := g.toLr_map_d
-  obtain_dep ⟨η, et⟩ := hit τ ((add' τ).mpr (.inr rfl))
-  obtain_dep ⟨A, at'⟩ := hit T ((add' T).mpr (.inl ((add T).mpr (.inr rfl))))
+  haveₛ⟨η, et⟩ := hit τ ((add' τ).mpr (.inr rfl))
+  haveₛ⟨A, at'⟩ := hit T ((add' T).mpr (.inl ((add T).mpr (.inr rfl))))
   have part y (ym : M.mem y M₀) := hit y ((add' y).mpr (.inl ((add y).mpr (.inl ym))))
-  obtain_dep ⟨S, sh⟩ := part H ((add₀ H).mpr (.inr rfl))
+  haveₛ⟨S, sh⟩ := part H ((add₀ H).mpr (.inr rfl))
   have both y (yf : M.mem y F) := part y ((add₀ y).mpr (.inl yf))
   have cover y (yx : M.mem y X) := both y ((merge y).mpr (.inl yx))
   have incl := m.trans A (m.src_l at')
   have ta : M.TransitiveSet A := by
     intro a aa b ba
-    obtain_dep ⟨x, ax⟩ := m.value_l (incl a aa)
-    obtain_dep ⟨y, by'⟩ := m.value_l (m.trans a (incl a aa) b ba)
+    haveₛ⟨x, ax⟩ := m.value_l (incl a aa)
+    haveₛ⟨y, by'⟩ := m.value_l (m.trans a (incl a aa) b ba)
     balance [Iff.mpr, m.mem_l, (tr x ((m.mem_l z hw ax at').mp aa) y ((m.mem_l z hw by' ax).mp ba))]
   have oe := (m.limit_l z hw et).mpr (h.limit_l z hw inf)
   haveₛ low := h.range_l via [inf.1.1]

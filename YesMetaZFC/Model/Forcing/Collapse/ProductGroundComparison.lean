@@ -8,6 +8,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 条件坐标的满射坍缩证书
 
@@ -85,18 +86,18 @@ theoremₛ Csurj_d.value_l {B R z i X Y} (h : Csurj_d hZF B R z i X Y)
     exact generic_pick_l hZF generic ⟨2, ⟨closedₛ csurj_pick_m k (.bound 1) (.bound 2) .newest⟩, ρ,
       fun p => (readₛ (csurj_pick_sat_l k hZF.1 (ρ.push p) (.bound 1) (.bound 2) .newest) : _ ↔ Csurj_pick_d k i a p)⟩
       hb (fun p hp => dense p hp.1 hp.2.1)
-  obtain_dep ⟨f,fn,graph⟩ := generic_coordinate_l hZF O generic hb
+  haveₛ⟨f,fn,graph⟩ := generic_coordinate_l hZF O generic hb
     (fun p hp => h.blocks p (generic.proper p hp).1) (fun p hp => h.rows p (generic.proper p hp).1)
     (fun p hp => h.function p (generic.proper p hp).1) h.order (fun x hx => pick true x (h.input x hx)) j inj full checks
   refine ⟨f,fn,fun y hy => ?_⟩
   obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
-  obtain_dep ⟨p,hp,s,x,is,xa⟩ := pick false a (h.output a ha)
+  haveₛ⟨p,hp,s,x,is,xa⟩ := pick false a (h.output a ha)
   exact ⟨j x,(image_member_l j inj full).mpr ((h.function p (generic.proper p hp).1 s is).2 x a xa).1,
     (graph (j x) (j a)).mpr ⟨p,hp,s,x,a,is,xa,rfl,rfl⟩⟩
 
 theoremₛ Csurj_d.collapse_l {B R z i X Y a} (h O) (ha : M.mem a B) (nz : a ≠ z) : Collapses_d B R z a X Y := by
-  obtain_dep ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
-  obtain_dep ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
+  haveₛ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
+  haveₛ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
   let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   let ρ : Env M 9 := ⟨fun k => [B,R,z,i,X,Y,a,T,w].get k,fun _ => w⟩
   let e : Fin 2 → Term 9 := Fin.cases (.bound 7) (fun _ => .bound 8)
@@ -104,9 +105,9 @@ theoremₛ Csurj_d.collapse_l {B R z i X Y a} (h O) (ha : M.mem a B) (nz : a ≠
   have force := forces_of_generics_l φ coll_surj_s.code.closed csurj_raw_m csurj_raw_m_freeClosed
     e (.bound 0) (.bound 1) (.bound 2) (.bound 6)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
-      obtain_dep ⟨⟨hb₀,hr₀,hf₀,ho₀,hi₀,ho₁⟩,checkT,checkW⟩ := (csurj_raw_sat_l N hN η).mp hraw
-      obtain_dep ⟨j,checks,full,inj⟩ := fillₛ check_map_l via []
-      obtain_dep ⟨f,fn,onto⟩ := Csurj_d.value_l hN ⟨hb₀,hr₀,hf₀,ho₀,hi₀,ho₁⟩ L generic accepted j inj full checks
+      haveₛ⟨⟨hb₀,hr₀,hf₀,ho₀,hi₀,ho₁⟩,checkT,checkW⟩ := (csurj_raw_sat_l N hN η).mp hraw
+      haveₛ⟨j,checks,full,inj⟩ := check_map_l via []
+      haveₛ⟨f,fn,onto⟩ := Csurj_d.value_l hN ⟨hb₀,hr₀,hf₀,ho₀,hi₀,ho₁⟩ L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
       have eqW := qval_unique_l (checks _ _ checkW) (values 1)
       exact (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr
@@ -136,14 +137,14 @@ theoremₛ Fp_prefix_d.bound_l {ω A n C S κ} (stage : Fp_prefix_d hZF ω A n C
     (hw : M.IsOmega ω) (hn : M.mem n ω) (hκ : M.IsInfiniteCardinal I ω κ)
     (bound : ∀ i α, M.mem i n → Entry_d M i α A → M.MemberSubset α κ) :
     M.CardinalLessOrEqual I C κ := by
-  obtain_dep ⟨V,rows⟩ := ZF.fseq_space_exists_l I hZF hw κ
-  obtain_dep ⟨W,blocks⟩ := ZF.fseq_space_exists_l I hZF hw V
+  haveₛ⟨V,rows⟩ := ZF.fseq_space_exists_l I hZF hw κ
+  haveₛ⟨W,blocks⟩ := ZF.fseq_space_exists_l I hZF hw V
   have sub : M.MemberSubset C W := by
     intro p hp
     have fp := (stage.conditions p).mp hp
     refine (blocks p).mpr ⟨n,hn,fp.function,fp.domain,fun i hi => ?_⟩
-    obtain_dep ⟨s,is⟩ := (fp.domain i).mp hi
-    obtain_dep ⟨α,m,ia,hm,fs⟩ := fp.coordinates i s is
+    haveₛ⟨s,is⟩ := (fp.domain i).mp hi
+    haveₛ⟨α,m,ia,hm,fs⟩ := fp.coordinates i s is
     refine ⟨s,(rows s).mpr ⟨m,hm,fs.1,fs.2.1,fun j hj => ?_⟩,is⟩
     chaseₛ [fs] at j as ⟨x,hx,jx⟩
     exact ⟨x,by balance [bound],jx⟩
@@ -156,18 +157,18 @@ theoremₛ Fp_prefix_d.last_certificate_l {ω A n m C S κ} (stage : Fp_prefix_d
     (hw hn) (hm : M.mem m ω) (succ : M.SuccessorOf m n)
     (fa : M.IsSetFunction I A) (alphabet : Entry_d M n κ A) (inh : ∃ x, M.mem x κ) :
     Csurj_d hZF C S C n ω κ := by
-  obtain_dep ⟨B,R,space,_,order⟩ := fseq_collapse_order_l hZF hw κ
+  haveₛ⟨B,R,space,_,order⟩ := fseq_collapse_order_l hZF hw κ
   have row p (hp : M.mem p C) s (ns : Entry_d M n s p) : M.mem s B := by
-    obtain_dep ⟨α,k,na,hk,fs⟩ := ((stage.conditions p).mp hp).coordinates n s ns
+    haveₛ⟨α,k,na,hk,fs⟩ := ((stage.conditions p).mp hp).coordinates n s ns
     cases fa.2 n α κ na alphabet
     exact (space s).mpr ⟨k,hk,fs⟩
   have extend p (hp : M.mem p C) s (ns : Entry_d M n s p) t (ht : M.mem t B)
       (st : M.MemberSubset s t) : ∃ q, Below_d M C S C q p ∧ Entry_d M n t q := by
     have fp := (stage.conditions p).mp hp
-    obtain_dep ⟨q,s',fq,_,end₀⟩ := fillₛ fp.split_l via []
+    haveₛ⟨q,s',fq,_,end₀⟩ := fp.split_l via []
     have ns' := (end₀.entries_l I hZF.1 fq.domain n s').mpr (Or.inr ⟨rfl,rfl⟩)
     cases fp.function.2 n s' s ns' ns
-    obtain_dep ⟨r,fr,end₁⟩ := fillₛ fq.snoc_l via [(space t).mp ht]
+    haveₛ⟨r,fr,end₁⟩ := fq.snoc_l via [(space t).mp ht]
     have hr := (stage.conditions r).mpr fr
     exact ⟨r,⟨hr,mem_ne_self_l hZF hr,(stage.order r p).mpr ⟨hr,hp,
       (fp_snoc_order_l hZF fq.domain fq.domain end₁ end₀).mpr ⟨Fp_le_d.refl_l I q,st⟩⟩⟩,
@@ -175,18 +176,18 @@ theoremₛ Fp_prefix_d.last_certificate_l {ω A n m C S κ} (stage : Fp_prefix_d
   have step {p} (hp : M.mem p C) {Q : M.Domain → M.Domain → Prop}
       (ext : ∀ s, M.mem s B → ∃ t, Below_d M B R B t s ∧ ∃ y, Q y t) :
       ∃ q, Below_d M C S C q p ∧ ∃ s y, Entry_d M n s q ∧ Q y s := by
-    obtain_dep ⟨s,ns⟩ := (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem
-    obtain_dep ⟨t,ts,y,ht⟩ := ext s (row p hp s ns)
-    obtain_dep ⟨q,hq,nq⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
+    haveₛ⟨s,ns⟩ := (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem
+    haveₛ⟨t,ts,y,ht⟩ := ext s (row p hp s ns)
+    haveₛ⟨q,hq,nq⟩ := extend p hp s ns t ts.1 ((order t s).mp ts.2.2).2.2
     exact ⟨q,hq,t,y,nq,ht⟩
   refine_pack ⟨fun p hp => ((stage.conditions p).mp hp).function,
     fun p hp => (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem,?_,?_,?_,?_⟩
   · intro p hp s ns
-    obtain_dep ⟨k,hk,fs⟩ := (space s).mp (row p hp s ns)
+    haveₛ⟨k,hk,fs⟩ := (space s).mp (row p hp s ns)
     exact ⟨fs.1,fun a x ax => ⟨by balance [hw.transitive, ZF.modelsKP, fs.input_mem_of_pairMember] ,
       fs.output_mem_of_pairMember ax⟩⟩
   · intro p q pq s t ns nt
-    obtain_dep ⟨r,nr,tr⟩ := ((stage.order p q).mp pq).2.2 n t nt
+    haveₛ⟨r,nr,tr⟩ := ((stage.order p q).mp pq).2.2 n t nt
     exact ((stage.conditions p).mp ((stage.order p q).mp pq).1).function.2 n r s nr ns ▸ tr
   · intro a ha p hp _; exact step hp fun s => fseq_input_extend_l hZF hw space order inh ha
   · intro x hx p hp _; exact step hp fun s => fseq_output_extend_l hZF hw space order hx
@@ -263,14 +264,14 @@ theoremₛ fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
       Generic_d N Q T Q (fun p => M.mem (k p) K) ∧
       Miso_over_d (extension_l N hZF Q T Q (fun p => M.mem (k p) K)) (extension_l N hZF C S C H)
         (Gval_d N Q T Q (fun p => M.mem (k p) K)) (Gval_d N C S C H) := by
-  obtain_dep ⟨a,Γ,ha,reg,small,iso⟩ := fillₛ stage.comparison_l via []
+  haveₛ⟨a,Γ,ha,reg,small,iso⟩ := stage.comparison_l via []
   letₛ K := ⟪p ∈ (k Q) | ∃ q, entry_sat_l(p, q, ⌜k Γ⌝ₛ) ∧ fp_ready_sat_l(⌜k m⌝ₛ, F, q)⟫ using J with members
   have read p : M.mem (k p) K ↔ Pull_generic_d N Γ H p := by
     refine (members (k p)).trans ⟨fun ⟨_,q,⟨v,pair,vg⟩,ready⟩ => ?_, fun ⟨q,pq,hq,ready⟩ =>
       ⟨(image_member_l k ki kf).mpr (reg.domain p q pq).1,k q,
         (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP hZF)) hM.1 p q Γ).mp pq,ready⟩⟩
-    obtain_dep ⟨w,wg,eq⟩ := (kf Γ v).mp vg
-    obtain_dep ⟨a,b,ab,ap,bq⟩ := image_kpair_pull_l (ZF.modelsKP hZF) hM.1 k ki kf (eq.symm ▸ pair)
+    haveₛ⟨w,wg,eq⟩ := (kf Γ v).mp vg
+    haveₛ⟨a,b,ab,ap,bq⟩ := image_kpair_pull_l (ZF.modelsKP hZF) hM.1 k ki kf (eq.symm ▸ pair)
     cases ki ap
     exact ⟨b,⟨w,ab,wg⟩,(reg.domain p b ⟨w,ab,wg⟩).2.2.1,bq.symm ▸ ready⟩
   have same : Pull_generic_d N Γ H = (fun p => M.mem (k p) K) := funext fun p => propext (read p).symm

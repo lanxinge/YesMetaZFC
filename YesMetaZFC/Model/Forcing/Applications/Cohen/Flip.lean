@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Presentation
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Automorphism.RealSetName
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FlipSyntax
 /-! # 指定坐标集上的 Cohen 位翻转
@@ -69,8 +70,8 @@ theoremₛ cflip_pair_symm_l (h : Cflip_pair_d S o l v w) : Cflip_pair_d S o l w
 
 theoremₛ cflip_pair_unique_l (hE : Extensional M)
     (h : Cflip_pair_d S o l v w) (k : Cflip_pair_d S o l v t) : w = t := by
-  obtain_dep ⟨a, b, c, hv, hw, h⟩ := h
-  obtain_dep ⟨a', b', d, hv', ht, k⟩ := k
+  haveₛ⟨a, b, c, hv, hw, h⟩ := h
+  haveₛ⟨a', b', d, hv', ht, k⟩ := k
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
   exact kpair_unique_l M hE ((cflip_val_unique_l h k) ▸ hw) ht
 
@@ -83,7 +84,7 @@ theoremₛ cflip_entry_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a
     Entry_d M a c q ↔ ∃ b, Entry_d M a b p ∧ Cflip_val_d S o l a b c := by
   constructor
   · rintro ⟨v, hv, hvq⟩
-    obtain_dep ⟨w, hwp, a', b, c', hw, hv', hh⟩ := (h.2 v).mp hvq
+    haveₛ⟨w, hwp, a', b, c', hw, hv', hh⟩ := (h.2 v).mp hvq
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
     balance via []
   · rintro ⟨b, ⟨w, hw, hwp⟩, hh⟩
@@ -114,23 +115,23 @@ theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Do
   letₛ (via [cflip_pair_unique_l hZF.1]) q := ⟪v ∈ p ↦ w | Cflip_pair_d(S, o, l, v, w)⟫
   case total =>
     intro v hv
-    obtain_dep ⟨a, b, hvab⟩ := hp.1.1.1 v hv
-    obtain_dep ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.1.2 a b ⟨v, hvab, hv⟩).2 S a
+    haveₛ⟨a, b, hvab⟩ := hp.1.1.1 v hv
+    haveₛ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.1.2 a b ⟨v, hvab, hv⟩).2 S a
     balance via [(I).total a c]
   have he v : M.mem v q ↔ ∃ w, M.mem w p ∧ Cflip_pair_d S o l w v :=
     hq v
   have hc : Cflip_d S o l p q := ⟨fun v hv => by
-    obtain_dep ⟨w, _, a, b, c, _, hv, _⟩ := (he v).mp hv
+    haveₛ⟨w, _, a, b, c, _, hv, _⟩ := (he v).mp hv
     balance via [] , he⟩
   have hqf : Pfn_d I X Y q := by
     refine ⟨⟨hc.1, ?_⟩, ?_⟩
     · intro a b c hab hac
-      obtain_dep ⟨d, had, hdb⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hc a b).mp hab
-      obtain_dep ⟨e, hae, hec⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hc a c).mp hac
+      haveₛ⟨d, had, hdb⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hc a b).mp hab
+      haveₛ⟨e, hae, hec⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hc a c).mp hac
       have hd := hp.1.1.2 a d e had hae
       exact cflip_val_unique_l hdb (hd ▸ hec)
     · intro a b hab
-      obtain_dep ⟨c, hac, hcb⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hc a b).mp hab
+      haveₛ⟨c, hac, hcb⟩ := (cflip_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hc a b).mp hab
       exact ⟨(hp.1.2 a c hac).1, cflip_val_target_l hY (hp.1.2 a c hac).2 hcb⟩
   let η := ρ.push p
   let ψ : BinarySchema 4 := {
@@ -141,13 +142,13 @@ theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Do
     rfl
   obtainₛ J from ZF.exists_setInjectionFromTo_of_denote hZF I ψ η (source := q) (target := p)
     (fun w hw => by
-      obtain_dep ⟨v, hv, hvw⟩ := (he w).mp hw
+      haveₛ⟨v, hv, hvw⟩ := (he w).mp hw
       exact ⟨v, (hψ w v).mpr ⟨hv, cflip_pair_symm_l hvw⟩⟩)
     (fun w _ v t hv ht => cflip_pair_unique_l hZF.1 ((hψ w v).mp hv).2 ((hψ w t).mp ht).2)
     (fun w v _ hv => ((hψ w v).mp hv).1)
     (fun w t v _ _ hw ht => cflip_pair_unique_l hZF.1
       (cflip_pair_symm_l ((hψ w v).mp hw).2) (cflip_pair_symm_l ((hψ t v).mp ht).2))
-  obtain_dep ⟨n, hn, H, hH⟩ := hp.2
+  haveₛ⟨n, hn, H, hH⟩ := hp.2
   exact_pack ⟨q, hc, hqf, n, hn, ZF.exists_compositionInjection hZF I hJ hH⟩
 
 /-- 两次翻转恢复原集合，证明不将内部有限性换成外部有限性。 -/
@@ -155,20 +156,20 @@ theoremₛ cflip_inverse_l (hY) (hp : Pfn_d I X Y p)
     (h : Cflip_d S o l p q) : Cflip_d S o l q p := by
   refine ⟨hp.1.1, fun v => ⟨?_, ?_⟩⟩
   · intro hv
-    obtain_dep ⟨a, b, hvab⟩ := hp.1.1 v hv
-    obtain_dep ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.2 a b ⟨v, hvab, hv⟩).2 S a
+    haveₛ⟨a, b, hvab⟩ := hp.1.1 v hv
+    haveₛ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.2 a b ⟨v, hvab, hv⟩).2 S a
     obtainₛ w from (I).total a c
     have hh : Cflip_pair_d S o l v w := ⟨a, b, c, hvab, hw, hc⟩
     exact ⟨w, (h.2 w).mpr ⟨v, hv, hh⟩, cflip_pair_symm_l hh⟩
   · rintro ⟨w, hw, hwv⟩
-    obtain_dep ⟨t, ht, htw⟩ := (h.2 w).mp hw
+    haveₛ⟨t, ht, htw⟩ := (h.2 w).mp hw
     exact cflip_pair_unique_l hZF.1 (cflip_pair_symm_l htw) hwv ▸ ht
 
 omit hZF in
 theoremₛ cflip_mono_l {r t} (h) (k : Cflip_d S o l r t)
     (hp : M.MemberSubset p r) : M.MemberSubset q t := by
   intro v hv
-  obtain_dep ⟨w, hw, hwv⟩ := (h.2 v).mp hv
+  haveₛ⟨w, hw, hwv⟩ := (h.2 v).mp hv
   balance [k.2]
 
 omit hZF in
@@ -183,12 +184,12 @@ theoremₛ fn_flip_l {B R} (hY)
     (S : M.Domain) : ∃ F, Aut_d M B R B F ∧
       ∀ p q, Entry_d M p q F ↔ M.mem p B ∧ Cflip_d S o l p q := by
   have ht p (hp : M.mem p B) : ∃ q, M.mem q B ∧ Cflip_d S o l p q := by
-    obtain_dep ⟨q, hq, hqf⟩ := cflip_exists_l hZF hY ((hB p).mp hp) S
+    haveₛ⟨q, hq, hqf⟩ := cflip_exists_l hZF hY ((hB p).mp hp) S
     exact ⟨q, (hB q).mpr hqf, hq⟩
   obtainₛ (via [cflip_unique_l hZF.1]) F, hF, he := ⟪p ∈ B ↦ q ∈ B | Cflip_d(S, o, l, p, q)⟫ using I
   case bound =>
     intro p q hp hq
-    obtain_dep ⟨r, hr, hpr⟩ := ht p hp
+    haveₛ⟨r, hr, hpr⟩ := ht p hp
     exact cflip_unique_l hZF.1 hpr hq ▸ hr
   have dom {p q} (hpq : Entry_d M p q F) : M.mem p B ∧ M.mem q B :=
     ⟨hF.input_mem_of_pairMember hpq, hF.output_mem_of_pairMember hpq⟩
@@ -198,7 +199,7 @@ theoremₛ fn_flip_l {B R} (hY)
   · intro p q r hpr hqr
     balance [cflip_unique_l, inv, hZF.1]
   · intro q hq
-    obtain_dep ⟨p, hp, hqp⟩ := ht q hq
+    haveₛ⟨p, hp, hqp⟩ := ht q hq
     exact ⟨p, hp, (he p q).mpr ⟨hp, cflip_inverse_l hZF hY ((hB q).mp hq).1 hqp⟩⟩
   · intro p q s t hps hqt
     rw [hR p q, hR s t]
@@ -212,8 +213,8 @@ theoremₛ fn_flip_l {B R} (hY)
 theoremₛ cohen_flip_l {κ B R} (h : Cohen_spec_d I κ B R) (S : M.Domain) :
     ∃ o l F, (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf l o ∧ Aut_d M B R B F ∧
       Entry_d M o o F ∧ ∀ p q, Entry_d M p q F ↔ M.mem p B ∧ Cflip_d S o l p q := by
-  obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, _, hB, _, hR⟩ := h
-  obtain_dep ⟨F, hF, hf⟩ := fn_flip_l hZF hY hB hR S
+  haveₛ⟨ω, o, l, Y, X, hω, ho, hl, hY, _, hB, _, hR⟩ := h
+  haveₛ⟨F, hF, hf⟩ := fn_flip_l hZF hY hB hR S
   exact_pack ⟨o, l, F, ho, hl, hF, (hf o o).mpr ⟨(hB o).mpr (ZF.fn_empty_l I hZF hω ho),
     cflip_empty_l ho S o l⟩, hf⟩
 

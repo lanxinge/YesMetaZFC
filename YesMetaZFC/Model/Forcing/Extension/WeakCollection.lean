@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Extension.WeakOperations
 import YesMetaZFC.Model.Forcing.Truth.BoundedTruth
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱泛型扩张中的实际有界收集 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -40,7 +41,7 @@ private theoremₛ fb_supp_union_l {Q X Y Z} (x : Supp_d M Q X) (y : Supp_d M Q 
   intro t ht p hp
   have add {A} (hA : Supp_d M Q A) (htA : M.mem t A) (wrap : ∀ s, M.mem s A → M.mem s Z) :
       ∃ s b, KPair_d M p s b ∧ M.mem s Z ∧ M.mem b Q := by
-    obtain_dep ⟨s, r, c, hs, hr⟩ := hA t htA p hp
+    haveₛ⟨s, r, c, hs, hr⟩ := hA t htA p hp
     exact ⟨s, r, c, wrap s hs, hr⟩
   exact ((z t).mp ht).elim
     (fun htX => add x htX fun s hs => (z s).mpr (.inl hs))
@@ -51,11 +52,11 @@ private theoremₛ fb_finite_support_l (kp : M.Models KP) {B t} (ht : Name_d M B
     ∃ D, Supp_d M B D ∧ M.mem t D ∧ ∀ i, M.mem (a i) D := by
   induction n with
   | zero =>
-    obtain_dep ⟨D, dt, supp⟩ := ht
+    haveₛ⟨D, dt, supp⟩ := ht
     exact ⟨D, supp, dt, fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨X, sX, tX, aX⟩ := ih (fun i => a i.succ) (fun i => hs i.succ)
-    obtain_dep ⟨Y, aY, sY⟩ := hs 0
+    haveₛ⟨X, sX, tX, aX⟩ := ih (fun i => a i.succ) (fun i => hs i.succ)
+    haveₛ⟨Y, aY, sY⟩ := hs 0
     letₛ D := ⟪X ∪ Y⟫
     exact ⟨D, fb_supp_union_l sX sY hD, (hD t).mpr (.inl tX),
       Fin.cases ((hD (a 0)).mpr (.inr aY)) (fun i => (hD (a i.succ)).mpr (.inl (aX i)))⟩
@@ -73,10 +74,10 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     (total : ∀ x, (E).mem x A → ∃ y, φ.toBinarySchema.denote η x y) :
     ∃ C : (E).Domain, ∀ x, (E).mem x A → ∃ y, (E).mem y C ∧ φ.toBinarySchema.denote η x y := by
   have read x := ext_iff_l M wf like B empty U x
-  obtain_dep ⟨t, tA⟩ := (read A.val).mp A.property
+  haveₛ⟨t, tA⟩ := (read A.val).mp A.property
   have nt : Name_d M B t := tA.elim fun _ h => h.1.1
   obtainₛ a from Classical.axiomOfChoice fun i : Fin n => (read (η.bound i).val).mp (η.bound i).property
-  obtain_dep ⟨D, sD, tD, aD⟩ := fb_finite_support_l kp nt a (fun i => (ha i).elim fun _ h => h.1.1)
+  haveₛ⟨D, sD, tD, aD⟩ := fb_finite_support_l kp nt a (fun i => (ha i).elim fun _ h => h.1.1)
   let ρ : Env M n := ⟨a, fun _ => t⟩
   let η₀ : Env E n := ⟨η.bound, fun _ => A⟩
   letₛ L := ⟪x ∈ (D ×ₖ B as P₀) | ∃ W, ∃ s ∈ D, ∃ p ∈ B, ∃ q ∈ W,
@@ -89,19 +90,19 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   letₛ J := ⟪⋃K⟫
   have sJ : Supp_d M B J := by
     intro s hs p hp
-    obtain_dep ⟨S, kS, sS⟩ := (hJ s).mp hs
+    haveₛ⟨S, kS, sS⟩ := (hJ s).mp hs
     have supp := (fb_support_iff_l M).mp ((hK S).mp kS).2
-    obtain_dep ⟨w, b, c, hw, hb⟩ := supp s sS p hp
+    haveₛ⟨w, b, c, hw, hb⟩ := supp s sS p hp
     exact ⟨w, b, c, (hJ w).mpr ⟨S, kS, hw⟩, hb⟩
   obtainₛ b from g.inhabited
   letₛ τ := ⟪J ×ₖ ({b} as I)⟫
   have nτ : Name_d M B τ := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) sJ (fun p hp => by
-    obtain_dep ⟨w, jw, c, ic, tag⟩ := (hτ p).mp hp
+    haveₛ⟨w, jw, c, ic, tag⟩ := (hτ p).mp hp
     exact ⟨w, c, tag, jw, ((hI c).mp ic).symm ▸ (g.proper b hb).1⟩)
-  obtain_dep ⟨A', vA', _⟩ := val_exists_unique_l M wf like B U nτ
+  haveₛ⟨A', vA', _⟩ := val_exists_unique_l M wf like B U nτ
   let A₁ : (E).Domain := ⟨A', (read A').mpr ⟨τ, vA'⟩⟩
   refine ⟨A₁, fun x hx => ?_⟩
-  obtain_dep ⟨s, _, sp, _, sx⟩ := (val_mem_l M tA).mp hx
+  haveₛ⟨s, _, sp, _, sx⟩ := (val_mem_l M tA).mp hx
   have sIn := (supp_entry_l M sD tD sp).1
   have truthEnv {w : M.Domain} {y : (E).Domain} (wy : Val_d M B U w y.val) :
       Val_env_d (fun t (x : (E).Domain) => Val_d M B U t x.val) ((ρ.push s).push w) ((η₀.push x).push y)
@@ -119,37 +120,37 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
       φ.code.erase φ.toBinarySchema.code.closed φ.delta0 _ _
       (fun | .bound i => Fin.cases wS (Fin.cases (sub s sIn) (fun i => sub _ (aD i))) i | .free _ => by balance [sub])
       (truthEnv wy)
-  obtain_dep ⟨y, xy⟩ := total x hx
-  obtain_dep ⟨w, wy⟩ := (read y.val).mp y.property
-  obtain_dep ⟨S, wS, sS⟩ := wy.elim fun _ h => h.1.1
+  haveₛ⟨y, xy⟩ := total x hx
+  haveₛ⟨w, wy⟩ := (read y.val).mp y.property
+  haveₛ⟨S, wS, sS⟩ := wy.elim fun _ h => h.1.1
   letₛ T := ⟪D ∪ S⟫
   have sT := fb_supp_union_l sD sS hT
   have sub : M.MemberSubset D T := fun d hd => (hT d).mpr (.inl hd)
   have wT : M.mem w T := (hT w).mpr (.inr wS)
-  obtain_dep ⟨F, f⟩ := fb_eq_table_exists_l M kp sep (R := R) (z := z) sT
+  haveₛ⟨F, f⟩ := fb_eq_table_exists_l M kp sep (R := R) (z := z) sT
   haveₛ ev := evaluate via [(fb_support_iff_l M).mpr sT]
-  obtain_dep ⟨r, hr, force⟩ := ev.2.mpr ((readTruth y).mp xy)
+  haveₛ⟨r, hr, force⟩ := ev.2.mpr ((readTruth y).mp xy)
   let I₀ := kpair_interpretation_l M kp.1 (KP.exists_pair kp)
   letₛ Gq := ⟪q ∈ B | ∃ Z ∈ C, fb_cert_sat_l[φ.toBinarySchema] (ρ, B, R, z, D, s, q, Z)⟫ via sep
-  obtain_dep ⟨q, hq, hqGq⟩ := g.meets r hr Gq (by
+  haveₛ⟨q, hq, hqGq⟩ := g.meets r hr Gq (by
     intro p hp
     have pForce := ev.1.1 r p (g.proper r hr).1 hp force
     letₛ Z := ⟪(({w, T} as W₁) ∪ {F} as W₂) ∪ {p}⟫
-    obtain_dep ⟨x, tag⟩ := I₀.total s p
+    haveₛ⟨x, tag⟩ := I₀.total s p
     have xL := (hL x).mpr ⟨(hP₀ x).mpr ⟨s, sIn, p, hp.1, tag⟩, Z, s, sIn, p, hp.1, p, (hZ p).mpr (.inr rfl), tag,
       below_refl_l O hp.1 hp.2.1, w, (hZ w).mpr (.inl ((hW₂ w).mpr (.inl ((hW₁ w).mpr (.inl rfl))))),
       T, (hZ T).mpr (.inl ((hW₂ T).mpr (.inl ((hW₁ T).mpr (.inr rfl))))),
       F, (hZ F).mpr (.inl ((hW₂ F).mpr (.inr rfl))), wT, sub, (fb_support_iff_l M).mpr sT, f,
       (fb_cons_env_eq_l ρ s w).symm ▸ pForce⟩
-    obtain_dep ⟨Z, zC, s', _, p', _, q, _, tag', qp, cert⟩ := hC x xL
+    haveₛ⟨Z, zC, s', _, p', _, q, _, tag', qp, cert⟩ := hC x xL
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
     exact ⟨q, qp, (hGq q).mpr ⟨qp.1, Z, zC, cert⟩⟩)
-  obtain_dep ⟨_, Z, zC, w, _, S, sZ, F, _, wS, sub, hS, hF, h⟩ := (hGq q).mp hqGq
+  haveₛ⟨_, Z, zC, w, _, S, sZ, F, _, wS, sub, hS, hF, h⟩ := (hGq q).mp hqGq
   have sK := (hK S).mpr ⟨(hW S).mpr ⟨Z, zC, sZ⟩, hS⟩
   have wJ := (hJ w).mpr ⟨S, sK, wS⟩
-  obtain_dep ⟨v, wv, _⟩ := val_exists_unique_l M wf like B U ⟨S, wS, (fb_support_iff_l M).mp hS⟩
+  haveₛ⟨v, wv, _⟩ := val_exists_unique_l M wf like B U ⟨S, wS, (fb_support_iff_l M).mp hS⟩
   let y : (E).Domain := ⟨v, (read v).mpr ⟨w, wv⟩⟩
-  obtain_dep ⟨c, tag⟩ := I₀.total w b
+  haveₛ⟨c, tag⟩ := I₀.total w b
   exact ⟨y, (val_mem_l M vA').mpr ⟨w, b, ⟨c, tag, (hτ c).mpr ⟨w, wJ, b, (hI b).mpr rfl, tag⟩⟩, hb, wv⟩,
     (readTruth y).mpr ((evaluate wS sub hS hF wv).2.mp ⟨q, hq, fb_cons_env_eq_l ρ s w ▸ h⟩)⟩
 

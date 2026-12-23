@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRealization
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一步超幂保存 rudimentary 闭包和谓词可容性
 
@@ -15,13 +16,13 @@ theoremₛ dj_real_mark_l (Z : M.Models ZF) {D X U G p C T Y F V f y}
     (hU : Sf_ultra_d X D U) (h : Rp_map_d (kp_pair_l (ZF.modelsKP Z)) D X U G p C)
     (hF : Wc_iso_d C T Y F) (pred : Dj_collapse_pred_d U p F Y V) (rep : Dj_real_rep_d p F f y) :
     M.mem y V ↔ Dj_mark_rep_d U f := by
-  obtain_dep ⟨q, hq, hqy⟩ := rep
+  haveₛ⟨q, hq, hqy⟩ := rep
   exact (dj_collapse_mark_l hF pred hqy).trans (dj_mark_class_rep_l Z hU.base h hq)
 
 theoremₛ dj_real_const_mark_l (Z) {D X U G p C T Y F V x y}
     (hU h hF pred)
     (hx : M.mem x X) (rep : Dj_real_const_d D p F x y) : M.mem y V ↔ M.mem x U := by
-  obtain_dep ⟨q, hq, hqy⟩ := rep
+  haveₛ⟨q, hq, hqy⟩ := rep
   exact (dj_collapse_mark_l hF pred hqy).trans (dj_mark_const_l Z hU h hx hq)
 
 /-- 在常值界内，测度谓词与原层谓词迹的常值像一致。 -/
@@ -33,9 +34,9 @@ theoremₛ dj_real_trace_l (Z) {U a X D R c G p C T Y F V B W P Q y}
     (hB : Dj_real_const_d D p F B W) (hP : Dj_real_const_d D p F P Q)
     (cut : Ra_cut_d U B P) (hy : M.mem y W) : M.mem y V ↔ M.mem y Q := by
   have hB' := hB
-  obtain_dep ⟨s, _, hsw⟩ := hB'
+  haveₛ⟨s, _, hsw⟩ := hB'
   have hyY := hF.transitive W (hF.function.bound_l hsw).2 y hy
-  obtain_dep ⟨f, hf, rep⟩ := dj_real_rep_exists_l Z h.map hF hyY
+  haveₛ⟨f, hf, rep⟩ := dj_real_rep_exists_l Z h.map hF hyY
   haveₛ mark := dj_real_mark_l via [h.map]
   have bound := (fillₛ dj_real_mem_const_l via [h, hB]).mp hy
   haveₛ right := dj_real_mem_const_l via [h, hP]
@@ -43,11 +44,11 @@ theoremₛ dj_real_trace_l (Z) {U a X D R c G p C T Y F V B W P Q y}
   rw [right]
   constructor
   · rintro ⟨A, hA, ha⟩
-    obtain_dep ⟨J, hJ, hj⟩ := bound
-    obtain_dep ⟨E, hE, eA, ej⟩ := hU.base.meet A J hA hJ
+    haveₛ⟨J, hJ, hj⟩ := bound
+    haveₛ⟨E, hE, eA, ej⟩ := hU.base.meet A J hA hJ
     refine ⟨E, hE, fun i hi => ?_⟩
-    obtain_dep ⟨x, hx, hix⟩ := ha i (eA i hi)
-    obtain_dep ⟨v, hv, hiv⟩ := hj i (ej i hi)
+    haveₛ⟨x, hx, hix⟩ := ha i (eA i hi)
+    haveₛ⟨v, hv, hiv⟩ := hj i (ej i hi)
     chaseₛ as eq : x = v
     exact ⟨v, (ra_cut_iff_l.mp cut v).mpr ⟨hv, eq ▸ hx⟩, hiv⟩
   · rintro ⟨A, hA, ha⟩
@@ -61,10 +62,10 @@ theoremₛ dj_real_mark_sup_l (Z) {U a X D R c G p C T Y F V P Q}
     (sub : M.MemberSubset P U) : M.MemberSubset Q V := by
   intro y hy
   have hQ : M.mem Q Y := by
-    obtain_dep ⟨q, _, hq⟩ := hP
+    haveₛ⟨q, _, hq⟩ := hP
     exact (hF.function.bound_l hq).2
-  obtain_dep ⟨f, _, rep⟩ := dj_real_rep_exists_l Z h.map hF (hF.transitive Q hQ y hy)
-  obtain_dep ⟨A, hA, val⟩ := (fillₛ dj_real_mem_const_l via []).mp hy
+  haveₛ⟨f, _, rep⟩ := dj_real_rep_exists_l Z h.map hF (hF.transitive Q hQ y hy)
+  haveₛ⟨A, hA, val⟩ := (fillₛ dj_real_mem_const_l via []).mp hy
   exact (fillₛ dj_real_mark_l via [h.map]).mpr
     ⟨A, hA, fun i hi => (val i hi).imp fun t ht => ⟨sub t ht.1, ht.2⟩⟩
 
@@ -85,10 +86,10 @@ theoremₛ dj_real_rud_closed_l (Z) {U a X D R c G p C T Y F}
   have cl := (ja_value_closed_l K oa hX).1
   intro op x y z hx hy hz w hw
   let ξ : Fin 3 → M.Domain := [x, y, z].get
-  obtain_dep ⟨B, W, hB, tb, _, _, _, mark, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ (by rowₛ)
-  obtain_dep ⟨E, he⟩ := rd_step_exists_l k B
+  haveₛ⟨B, W, hB, tb, _, _, _, mark, all⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ (by rowₛ)
+  haveₛ⟨E, he⟩ := rd_step_exists_l k B
   haveₛ hE := rd_step_closed_l via []
-  obtain_dep ⟨Q, hQ, em⟩ := dj_real_const_exists_l Z cl hD hG h.map hF hE
+  haveₛ⟨Q, hQ, em⟩ := dj_real_const_exists_l Z cl hD hG h.map hF hE
   let ρ := envₛ[B, E]
   let η := envₛ[W, Q]
   let φ : Formula 1 2 := dj_rud_pool_m op (.bound 0) (.bound 1)
@@ -100,7 +101,7 @@ theoremₛ dj_real_rud_closed_l (Z) {U a X D R c G p C T Y F}
     exact ⟨v, (he v).mpr (Or.inr ⟨op, x, y, z, hx, hy, hz, hv⟩), hv⟩
   have tr := dj_real_const_delta_l Z oa hX hD hU hG h hr hF (dj_rud_pool_delta_l op (.bound 0) (.bound 1))
     (dj_rud_pool_m_freeClosed op _ _ rfl rfl) ρ η (by rowₛ) (by rowₛ)
-  obtain_dep ⟨v, hv, hv'⟩ := ((sat η).mp (tr.mp ((sat ρ).mpr src)))
+  haveₛ⟨v, hv, hv'⟩ := ((sat η).mp (tr.mp ((sat ρ).mpr src)))
     x (all 0) y (all 1) z (all 2)
   exact rd_fun_unique_l Z.1 hv' hw ▸ hF.transitive Q hQ v hv
 
@@ -114,14 +115,13 @@ theoremₛ dj_real_ra_closed_l (Z) {U a X D R c G p C T Y F V}
   refine ⟨ry, ?_⟩
   intro x hx z hz
   let ξ : Fin 1 → M.Domain := fun _ => x
-  obtain_dep ⟨B, W, hB, _, _, _, tw, constB, inside⟩ :=
-    dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ (fun _ => hx)
-  obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k U B
-  obtain_dep ⟨Q, hQ, constP⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF (cl.2 B hB P hp)
+  haveₛ⟨B, W, hB, _, _, _, tw, constB, inside⟩ := dj_real_cofinal_l Z oa hX hD hU hG h hr hF ξ (fun _ => hx)
+  haveₛ⟨P, hp⟩ := ra_cut_exists_l k U B
+  haveₛ⟨Q, hQ, constP⟩ := dj_real_const_exists_l Z cl.1 hD hG h.map hF (cl.2 B hB P hp)
   have same t (ht : M.mem t x) : M.mem t V ↔ M.mem t Q :=
     dj_real_trace_l Z oa hX hD hU hG h hr hF pred constB constP hp (tw x (inside 0) t ht)
-  obtain_dep ⟨L, hL, hspec⟩ := ry.exists_l k .diff hx hQ hx
-  obtain_dep ⟨M₀, hm, hmem⟩ := ry.exists_l k .diff hx hL hx
+  haveₛ⟨L, hL, hspec⟩ := ry.exists_l k .diff hx hQ hx
+  haveₛ⟨M₀, hm, hmem⟩ := ry.exists_l k .diff hx hL hx
   have e : M₀ = z := Z.1.eq_of_same_members _ _ fun t => by
     classical
     have a : M.mem t M₀ ↔ M.mem t x ∧ ¬ M.mem t L := hmem t

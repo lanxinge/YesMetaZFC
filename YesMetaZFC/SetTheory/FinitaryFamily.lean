@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.FinitaryHullSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部可数运算族的统一有限元闭包
 
@@ -34,22 +35,22 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
   obtainₛ (point) L, hL, hl := ⟪x ∈ E ↦ y ∈ H | hφ(x, y)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨l, hlW, s, hs, hxl⟩ := (hE x).mp hx
-    obtain_dep ⟨K, hKO, t, ht, hli⟩ := (hW l).mp hlW
+    haveₛ⟨l, hlW, s, hs, hxl⟩ := (hE x).mp hx
+    haveₛ⟨K, hKO, t, ht, hli⟩ := (hW l).mp hlW
     obtainₛ p from I.total t s
     chaseₛ [(ho K hKO), ((hD p).mpr ⟨t, ht, s, hs, hp⟩)] at p as ⟨y, _, hpy⟩
     refine ⟨y, ?_, ⟨l, s, K, t, p, hxl, hli, hp, hpy⟩, ?_⟩
     · chaseₛ
     · intro z hz
-      obtain_dep ⟨l', s', K', t', p', hxl', hli', hp', hpz⟩ := hz
+      haveₛ⟨l', s', K', t', p', hxl', hli', hp', hpz⟩ := hz
       obtain ⟨rfl, rfl⟩ := I.injective hxl hxl'
       obtain ⟨rfl, rfl⟩ := I.injective hli hli'
       have hep := I.unique hp hp'
       balance via []
   refine_pack ⟨W, E, L, hW, hE, hL, hCount, fun N => ⟨?_, ?_⟩⟩
   · intro hc K hKO x hx
-    obtain_dep ⟨n, s, t, p, hn, hsN, ht, hp, hpx⟩ := hx
-    obtain_dep ⟨t', _, s', hs, hp'⟩ := (hD p).mp ((ho K hKO).input_mem_of_pairMember hpx)
+    haveₛ⟨n, s, t, p, hn, hsN, ht, hp, hpx⟩ := hx
+    haveₛ⟨t', _, s', hs, hp'⟩ := (hD p).mp ((ho K hKO).input_mem_of_pairMember hpx)
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     obtain ⟨l, hlit⟩ := I.total K t
     obtain ⟨v, hvl⟩ := I.total l s
@@ -58,9 +59,9 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
       ⟨l, s, K, t, p, hvl, hlit, hp, hpx⟩⟩
     exact hc x ⟨n, s, l, v, hn, hsN, hlW, hvl, hvx⟩
   · intro hc x hx
-    obtain_dep ⟨n, s, l, v, hn, hsN, hlW, hvl, hvx⟩ := hx
-    obtain_dep ⟨K, hKO, t, ht, hlit⟩ := (hW l).mp hlW
-    obtain_dep ⟨l', s', K', t', p, hvl', hlit', hp, hpx⟩ := ((hl v x).mp hvx).2
+    haveₛ⟨n, s, l, v, hn, hsN, hlW, hvl, hvx⟩ := hx
+    haveₛ⟨K, hKO, t, ht, hlit⟩ := (hW l).mp hlW
+    haveₛ⟨l', s', K', t', p, hvl', hlit', hp, hpx⟩ := ((hl v x).mp hvx).2
     obtain ⟨rfl, rfl⟩ := I.injective hvl hvl'
     obtain ⟨rfl, rfl⟩ := I.injective hlit hlit'
     exact hc K hKO x ⟨n, s, t, p, hn, hsN, ht, hp, hpx⟩

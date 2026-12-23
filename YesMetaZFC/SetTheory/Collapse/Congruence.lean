@@ -43,7 +43,7 @@ theoremₛ mc_op_sat_l (hE) (ρ : Env M 1) (F Y) :
   (S1_binary.of_delta0_sat_l _ ρ F Y).trans (mc_op_formula_l hE ((ρ.push F).push Y) (.bound 2) (.bound 1) .newest)
 
 theoremₛ mc_op_exists_l (hKP : M.Models KP) (X F) : ∃ Y, Mc_op_d X F Y := by
-  obtain_dep ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
+  haveₛ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
   obtainₛ Y, hy := ⟪y ∈ R | ∃ x ∈ X, rd_entry0_sat_l(x, y, F)⟫ via₀ hKP
   exact ⟨Y, fun y => (hy y).trans (⟨And.right, fun ⟨x, hx, he⟩ => ⟨(hr y).mpr ⟨x, he⟩, x, hx, he⟩⟩)⟩
 
@@ -76,7 +76,7 @@ theoremₛ mc_value_unique_l (hM) {X x y z : M.Domain} (h : Mc_value_d X x y) (g
 theoremₛ mc_value_equation_l (hM) {X a Y} (h : Mc_value_d X a Y) (y) :
     M.mem y Y ↔ ∃ x, M.mem x a ∧ M.mem x X ∧ Mc_value_d X x y := by
   let hE := (KPi.models_iff_l.mp hM).1.1
-  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM mc_op_s (mc_env_l X)
+  haveₛ⟨F, _, hf, he⟩ := rc_value_equation_l hM mc_op_s (mc_env_l X)
     (fun _ _ _ h g => mc_op_unique_l hE ((mc_op_sat_l hE ..).mp h) ((mc_op_sat_l hE ..).mp g)) h
   rw [(mc_op_sat_l hE _ F Y).mp hf y]
   exact ⟨fun ⟨x, hx, hp⟩ => ⟨x, ((he x y).mp hp).1, hx, ((he x y).mp hp).2⟩,
@@ -142,12 +142,12 @@ theoremₛ mc_value_kernel_l (hM : M.Models KPi) {X a b y} (hc : Mc_congr_d X)
   constructor
   · intro hza
     obtainₛ v from mc_value_exists_l hM X z
-    obtain_dep ⟨w,hwb,hw,hwv⟩ := (mc_value_equation_l hM g v).mp
+    haveₛ⟨w,hwb,hw,hwv⟩ := (mc_value_equation_l hM g v).mp
       ((mc_value_equation_l hM h v).mpr ⟨z,hza,hz,hv⟩)
     exact (hc z hz w hw ((sat z).mp (ih z hza) w v hz hw hv hwv) b hb).mpr hwb
   · intro hzb
     obtainₛ v from mc_value_exists_l hM X z
-    obtain_dep ⟨w,hwa,hw,hwv⟩ := (mc_value_equation_l hM h v).mp
+    haveₛ⟨w,hwa,hw,hwv⟩ := (mc_value_equation_l hM h v).mp
       ((mc_value_equation_l hM g v).mpr ⟨z,hzb,hz,hv⟩)
     exact (hc w hw z hz ((sat w).mp (ih w hwa) z v hw hz hwv hv) a ha).mp hwa
 

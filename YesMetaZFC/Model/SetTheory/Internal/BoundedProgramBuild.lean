@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.BoundedProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界公式的实际指令构造 -/
 
@@ -19,12 +20,12 @@ theoremₛ Sb_at_d.extend_l {k ω n F m G s r i j} (h : Sb_at_d I k F r i j)
 
 theoremₛ Sb_and_d.extend_l {ω n F m G s r p q} (h : Sb_and_d I F r p q)
     (g) : Sb_and_d I G r p q := by
-  obtain_dep ⟨a, b, ha, hb, hr⟩ := h
+  haveₛ⟨a, b, ha, hb, hr⟩ := h
   exact ⟨a, b, ha.extend_l I g, hb.extend_l I g, hr.extend_l I g⟩
 
 theoremₛ Sb_guard_d.extend_l {ω n F m G s r i j} (h : Sb_guard_d I F r i j)
     (g) : Sb_guard_d I G r i j := by
-  obtain_dep ⟨p, a, b, hp, ha, hb, hr⟩ := h
+  haveₛ⟨p, a, b, hp, ha, hb, hr⟩ := h
   exact ⟨p, a, b, hp.extend_l I g, ha.extend_l I g, hb.extend_l I g, hr.extend_l I g⟩
 
 theoremₛ Sb_bex_d.extend_l {ω n F m G s r i j q} (h : Sb_bex_d I F r i j q)
@@ -80,7 +81,7 @@ theoremₛ sb_atom_build_l (Z) {ω n F T i j} (hw hF)
       M.mem n U ∧ Sb_at_d I k G n i j := by
   have kind : k = 0 ∨ k = 1 := by omega
   have ref : Sref_d k ω n i j := by rcases kind with rfl | rfl <;> exact ⟨hi, hj⟩
-  obtain_dep ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF k (by omega) ref
+  haveₛ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF k (by omega) ref
   have node : Sb_node_d I G T n := by
     rcases kind with rfl | rfl
     · exact .inl ⟨i, j, e⟩
@@ -90,13 +91,13 @@ theoremₛ sb_atom_build_l (Z) {ω n F T i j} (hw hF)
 theoremₛ sb_nor_build_l (Z) {ω n F T p q} (hw hF hT) (hp : M.mem p T) (hq : M.mem q T) :
     ∃ m G U, Sbuild_d I ω n F m G n ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem n U ∧ Sb_at_d I 2 G n p q := by
-  obtain_dep ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF 2 (by decide) ⟨hT.1 p hp, hT.1 q hq⟩
+  haveₛ⟨m, G, g, e⟩ := sb_at_append_l I Z hw hF 2 (by decide) ⟨hT.1 p hp, hT.1 q hq⟩
   balance via [sb_mark_l I (ZF.modelsKP Z) hT g (.inr (.inr (.inl ⟨p, hp, q, hq, e⟩)))]
 
 theoremₛ sb_not_l (Z) .. (hw hF hT hp) :
     ∃ m G U, Sbuild_d I ω n F m G n ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem n U ∧
       ∀ X R E f, M.mem f E → (Ssat_d I X R E G m n f ↔ ¬ Ssat_d I X R E F n p f) := by
-  obtain_dep ⟨m, G, U, a, hU, sub, hr, op⟩ := fillₛ sb_nor_build_l via []
+  haveₛ⟨m, G, U, a, hU, sub, hr, op⟩ := sb_nor_build_l via []
   refine ⟨m, G, U, a, hU, sub, hr, fun X R E f hf => ?_⟩
   obtainₛ J from seval_exists_l I Z X R E G a.program.2.1.1
   rw [sb_at_nor_l I Z a.program hJ op hf, or_self, ← a.sat_l I Z hF (hT.1 p hp) X R E f]
@@ -104,8 +105,8 @@ theoremₛ sb_not_l (Z) .. (hw hF hT hp) :
 theoremₛ sb_or_l (Z) .. (hw hF hT hp hq) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem r U ∧
       ∀ X R E f, M.mem f E → (Ssat_d I X R E G m r f ↔ Ssat_d I X R E F n p f ∨ Ssat_d I X R E F n q f) := by
-  obtain_dep ⟨m, G, U, a, hU, sub, hr, op⟩ := sb_nor_build_l I Z hw hF hT hp hq
-  obtain_dep ⟨l, H, V, b, hV, sub', hr', read⟩ := sb_not_l I Z hw a.program hU hr
+  haveₛ⟨m, G, U, a, hU, sub, hr, op⟩ := sb_nor_build_l I Z hw hF hT hp hq
+  haveₛ⟨l, H, V, b, hV, sub', hr', read⟩ := sb_not_l I Z hw a.program hU hr
   refine ⟨l, H, m, V, a.comp I b, hV, fun x hx => sub' x (sub x hx), hr', fun X R E f hf => ?_⟩
   obtainₛ J from seval_exists_l I Z X R E G a.program.2.1.1
   rw [read X R E f hf, sb_at_nor_l I Z a.program hJ op hf,
@@ -115,16 +116,16 @@ theoremₛ sb_or_l (Z) .. (hw hF hT hp hq) :
 theoremₛ sb_and_cert_l (Z) .. (hw hF hT hp hq) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem r U ∧ Sb_and_d I G r p q := by
-  obtain_dep ⟨m, G, U, a, hU, sub, hr, hp'⟩ := sb_nor_build_l I Z hw hF hT hp hp
-  obtain_dep ⟨l, H, V, b, hV, sub', hr', hq'⟩ := sb_nor_build_l I Z hw a.program hU (sub q hq) (sub q hq)
-  obtain_dep ⟨s, J, W, d, hW, sub'', hs, op⟩ := sb_nor_build_l I Z hw b.program hV (sub' n hr) hr'
+  haveₛ⟨m, G, U, a, hU, sub, hr, hp'⟩ := sb_nor_build_l I Z hw hF hT hp hp
+  haveₛ⟨l, H, V, b, hV, sub', hr', hq'⟩ := sb_nor_build_l I Z hw a.program hU (sub q hq) (sub q hq)
+  haveₛ⟨s, J, W, d, hW, sub'', hs, op⟩ := sb_nor_build_l I Z hw b.program hV (sub' n hr) hr'
   exact ⟨s, J, l, W, (a.comp I b).comp I d, hW, fun x hx => sub'' x (sub' x (sub x hx)), hs,
     n, m, hp'.extend_l I (b.comp I d), hq'.extend_l I d, op⟩
 
 theoremₛ sb_and_l (Z) .. (hw hF hT hp hq) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem r U ∧
       ∀ X R E f, M.mem f E → (Ssat_d I X R E G m r f ↔ Ssat_d I X R E F n p f ∧ Ssat_d I X R E F n q f) := by
-  obtain_dep ⟨m, G, r, U, g, hU, sub, hr, op⟩ := sb_and_cert_l I Z hw hF hT hp hq
+  haveₛ⟨m, G, r, U, g, hU, sub, hr, op⟩ := sb_and_cert_l I Z hw hF hT hp hq
   refine ⟨m, G, r, U, g, hU, sub, hr, fun X R E f hf => ?_⟩
   obtainₛ Y from seval_exists_l I Z X R E G g.program.2.1.1
   exact (sb_and_read_l I Z g.program hY op hf).trans
@@ -133,10 +134,10 @@ theoremₛ sb_and_l (Z) .. (hw hF hT hp hq) :
 theoremₛ sb_iff_l (Z) .. (hw hF hT hp hq) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧ M.mem r U ∧
       ∀ X R E f, M.mem f E → (Ssat_d I X R E G m r f ↔ (Ssat_d I X R E F n p f ↔ Ssat_d I X R E F n q f)) := by
-  obtain_dep ⟨m, G, r, U, a, hU, sub, hr, both⟩ := sb_and_l I Z hw hF hT hp hq
-  obtain_dep ⟨l, H, s, V, b, hV, sub', hs, either⟩ := sb_or_l I Z hw a.program hU (sub p hp) (sub q hq)
-  obtain_dep ⟨j, J, W, d, hW, sub'', hj, neither⟩ := sb_not_l I Z hw b.program hV hs
-  obtain_dep ⟨t, S, z, Q, g, hQ, sq, hz, read⟩ := sb_or_l I Z hw d.program hW (sub'' r (sub' r hr)) hj
+  haveₛ⟨m, G, r, U, a, hU, sub, hr, both⟩ := sb_and_l I Z hw hF hT hp hq
+  haveₛ⟨l, H, s, V, b, hV, sub', hs, either⟩ := sb_or_l I Z hw a.program hU (sub p hp) (sub q hq)
+  haveₛ⟨j, J, W, d, hW, sub'', hj, neither⟩ := sb_not_l I Z hw b.program hV hs
+  haveₛ⟨t, S, z, Q, g, hQ, sq, hz, read⟩ := sb_or_l I Z hw d.program hW (sub'' r (sub' r hr)) hj
   refine ⟨t, S, z, Q, ((a.comp I b).comp I d).comp I g, hQ,
     fun x hx => sq x (sub'' x (sub' x (sub x hx))), hz, fun X R E f hf => ?_⟩
   rw [read X R E f hf, ← (b.comp I d).sat_l I Z a.program a.root X R E f, both X R E f hf,
@@ -151,19 +152,19 @@ theoremₛ sb_iff_l (Z) .. (hw hF hT hp hq) :
 theoremₛ sb_guard_build_l (Z) .. (hw hF hT hi hj) : ∃ m G r U,
     Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem r U ∧ Sb_guard_d I G r i j := by
-  obtain_dep ⟨a, A, P, h, hP, s, hnP, hn⟩ := sb_atom_build_l I Z hw hF hT 0 (by decide) hi hj
-  obtain_dep ⟨b, B, Q, g, hQ, t, haQ, ha⟩ := fillₛ sb_nor_build_l via [h.program]
-  obtain_dep ⟨c, C, V, v, hV, sub, hbV, hb⟩ := sb_atom_build_l I Z hw g.program hQ 1 (by decide) hi hj
-  obtain_dep ⟨m, G, U, w, hU, u, hcU, hc⟩ := sb_nor_build_l I Z hw v.program hV (sub a haQ) hbV
+  haveₛ⟨a, A, P, h, hP, s, hnP, hn⟩ := sb_atom_build_l I Z hw hF hT 0 (by decide) hi hj
+  haveₛ⟨b, B, Q, g, hQ, t, haQ, ha⟩ := sb_nor_build_l via [h.program]
+  haveₛ⟨c, C, V, v, hV, sub, hbV, hb⟩ := sb_atom_build_l I Z hw g.program hQ 1 (by decide) hi hj
+  haveₛ⟨m, G, U, w, hU, u, hcU, hc⟩ := sb_nor_build_l I Z hw v.program hV (sub a haQ) hbV
   exact ⟨m, G, c, U, ((h.comp I g).comp I v).comp I w, hU,
     fun x hx => u x (sub x (t x (s x hx))), hcU, n, a, b,
     hn.extend_l I ((g.comp I v).comp I w), ha.extend_l I (v.comp I w), hb.extend_l I w, hc⟩
 
 private theoremₛ sb_and_build_l (Z) {ω n F p q} (hw hF)
     (hp : M.mem p n) (hq : M.mem q n) : ∃ m G r, Sbuild_d I ω n F m G r ∧ Sb_and_d I G r p q := by
-  obtain_dep ⟨a, A, h, hn⟩ := sb_at_append_l I Z hw hF 2 (by decide) ⟨hp, hp⟩
-  obtain_dep ⟨b, B, g, ha⟩ := sb_at_append_l I Z hw h.program 2 (by decide) ⟨h.span q hq, h.span q hq⟩
-  obtain_dep ⟨m, G, v, hb⟩ := sb_at_append_l I Z hw g.program 2 (by decide) ⟨g.span n h.root, g.root⟩
+  haveₛ⟨a, A, h, hn⟩ := sb_at_append_l I Z hw hF 2 (by decide) ⟨hp, hp⟩
+  haveₛ⟨b, B, g, ha⟩ := sb_at_append_l I Z hw h.program 2 (by decide) ⟨h.span q hq, h.span q hq⟩
+  haveₛ⟨m, G, v, hb⟩ := sb_at_append_l I Z hw g.program 2 (by decide) ⟨g.span n h.root, g.root⟩
   exact ⟨m, G, b, (h.comp I g).comp I v, n, a, hn.extend_l I (g.comp I v), ha.extend_l I v, hb⟩
 
 /-- 追加一个有界存在式，保留旧公式行并给出新的实际标记集。 -/
@@ -171,9 +172,9 @@ theoremₛ sb_bex_build_l (Z) {ω n F T i j q} (hw hF hT) (hq : M.mem q T)
     (hi hj) (ne : i ≠ j) : ∃ m G r U,
       Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
         M.mem r U ∧ Sb_bex_d I G r i j q := by
-  obtain_dep ⟨a, A, p, _, h, _, _, _, hp⟩ := sb_guard_build_l I Z hw hF hT hi hj
-  obtain_dep ⟨b, B, s, g, hs⟩ := sb_and_build_l I Z hw h.program h.root (h.span q (hT.1 q hq))
-  obtain_dep ⟨m, G, v, hb⟩ := sb_at_append_l I Z hw g.program 3 (by decide) ⟨hi, g.root⟩
+  haveₛ⟨a, A, p, _, h, _, _, _, hp⟩ := sb_guard_build_l I Z hw hF hT hi hj
+  haveₛ⟨b, B, s, g, hs⟩ := sb_and_build_l I Z hw h.program h.root (h.span q (hT.1 q hq))
+  haveₛ⟨m, G, v, hb⟩ := sb_at_append_l I Z hw g.program 3 (by decide) ⟨hi, g.root⟩
   have w := (h.comp I g).comp I v
   have bex : Sb_bex_d I G b i j q :=
     ⟨ne, (h.comp I g).span q (hT.1 q hq), s, p, hb, hs.extend_l I v, hp.extend_l I (g.comp I v)⟩
@@ -187,9 +188,9 @@ theoremₛ sb_ball_l (Z) {ω n F T i j q} (hw hF hT) (hq : M.mem q T)
         M.mem f E → M.PairMember I j y f →
         (Ssat_d I X R E G m r f ↔
           ∀ x, M.mem x y → ∀ g, Senv_update_d I f i x g → Ssat_d I X R E F n q g) := by
-  obtain_dep ⟨m, G, U, a, hU, sub, hr, no⟩ := sb_not_l I Z hw hF hT hq
-  obtain_dep ⟨l, H, s, V, b, hV, sub', hs, op⟩ := fillₛ sb_bex_build_l via [a.program]
-  obtain_dep ⟨t, S, Q, d, hQ, sub'', ht, read⟩ := sb_not_l I Z hw b.program hV hs
+  haveₛ⟨m, G, U, a, hU, sub, hr, no⟩ := sb_not_l I Z hw hF hT hq
+  haveₛ⟨l, H, s, V, b, hV, sub', hs, op⟩ := sb_bex_build_l via [a.program]
+  haveₛ⟨t, S, Q, d, hQ, sub'', ht, read⟩ := sb_not_l I Z hw b.program hV hs
   refine ⟨t, S, l, Q, (a.comp I b).comp I d, hQ, fun x hx => sub'' x (sub' x (sub x hx)), ht,
     fun {c X A R E f y} model tr hE hf hy => ?_⟩
   have fn := (hE f).mp hf
@@ -210,7 +211,7 @@ theoremₛ sb_eq_formula_l (Z) .. (hw hi hj) :
   letₛ o := ⟪∅[M]⟫
   have hF : Sfm_d I ω o o := ⟨num_mem_l Z.1 hw (show Num_d 0 o from ho),
     Structure.IsSequenceOfLength.empty I ho, fun _ _ h => h.elim fun p hp => (ho p hp.2).elim⟩
-  obtain_dep ⟨n, F, T, h, hT, _, hoT, e⟩ := sb_atom_build_l I Z hw hF
+  haveₛ⟨n, F, T, h, hT, _, hoT, e⟩ := sb_atom_build_l I Z hw hF
     (T := o) ⟨fun x hx => (ho x hx).elim, fun x hx => (ho x hx).elim⟩ 1 (by decide) hi hj
   obtainₛ a from I.total F o
   exact ⟨a, n, F, o, ⟨⟨ha, h.program, h.root⟩, T, hT, hoT⟩, e⟩

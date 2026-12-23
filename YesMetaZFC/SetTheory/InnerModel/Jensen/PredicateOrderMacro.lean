@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderCoherence
 import YesMetaZFC.SetTheory.InnerModel.Order.HistoryLocal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 宏层的有序微层识别
 
@@ -33,8 +34,8 @@ private theoremₛ ra_order_next_l (K : M.Models KPi) {A C b U R}
     ∃ d V S, M.IsOrdinal d ∧ M.mem b d ∧ Ra_order_value_d A d V S ∧ M.mem V C ∧ Ra_micro_d A U V := by
   let k := (KPi.models_iff_l.mp K).1
   have p := ra_order_coherence_l K ob h
-  obtain_dep ⟨d, od, hs⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨V, S, hV⟩ := ra_order_value_exists_l K A d
+  haveₛ⟨d, od, hs⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨V, S, hV⟩ := ra_order_value_exists_l K A d
   have step := (ra_order_step_correct_l k p.2.1 (ra_order_successor_l K ob hs h hV)).1
   exact ⟨d, V, S, od, hs.predecessor_mem, hV, ra_micro_closed_l k c hU p.1 step, step⟩
 
@@ -47,11 +48,11 @@ private theoremₛ ra_order_cut_l (Z : M.Models ZF) ..
   have hD U : M.mem U D ↔ M.mem U C ∧ Ra_order_rep_d A U :=
     hd U
   obtainₛ L, hl := ⟪U ∈ D ↦ b | Ord(b) ∧ ∃ R, Ra_order_value_d(A, b, U, R)⟫
-  case total => exact fun U h => by obtain_dep ⟨b, R, ob, hr⟩ := ((hD U).mp h).2; exact ⟨b, ⟨ob, R, hr⟩⟩
+  case total => exact fun U h => by haveₛ⟨b, R, ob, hr⟩ := ((hD U).mp h).2; exact ⟨b, ⟨ob, R, hr⟩⟩
   case unique =>
     intro U _ b d hb hd
-    obtain_dep ⟨ob, R, h⟩ := hb
-    obtain_dep ⟨od, S, g⟩ := hd
+    haveₛ⟨ob, R, h⟩ := hb
+    haveₛ⟨od, S, g⟩ := hd
     rcases KP.ordinal_trichotomy_l k ob od with e | hbd | hdb
     · exact e
     · exact (KP.mem_irrefl_d k U (ra_order_mem_l K od hbd h g)).elim
@@ -60,20 +61,20 @@ private theoremₛ ra_order_cut_l (Z : M.Models ZF) ..
     rw [hl b]
     constructor
     · rintro ⟨U, hU, hb⟩
-      obtain_dep ⟨ob, R, h⟩ := hb
+      haveₛ⟨ob, R, h⟩ := hb
       balance via []
     · rintro ⟨ob, U, R, hU, h⟩
       exact ⟨U, (hD U).mpr ⟨hU, b, R, ob, h⟩, ⟨ob, R, h⟩⟩
   have tL : M.TransitiveSet L := by
     intro b hb a hab
-    obtain_dep ⟨ob, V, S, hV, hv⟩ := (ix b).mp hb
-    obtain_dep ⟨U, R, hu⟩ := ra_order_value_exists_l K A a
+    haveₛ⟨ob, V, S, hV, hv⟩ := (ix b).mp hb
+    haveₛ⟨U, R, hu⟩ := ra_order_value_exists_l K A a
     exact (ix a).mpr ⟨ob.mem hab, U, R, by balance [tc, ra_order_mem_l] , hu⟩
   have oL := KP.ordinal_of_transitive_l k tL (fun b hb => ((ix b).mp hb).1)
-  obtain_dep ⟨W, T, hW⟩ := ra_order_value_exists_l K A L
+  haveₛ⟨W, T, hW⟩ := ra_order_value_exists_l K A L
   have ext b (hb : M.mem b L) : ∃ d, M.mem d L ∧ M.mem b d := by
-    obtain_dep ⟨ob, U, R, hU, h⟩ := (ix b).mp hb
-    obtain_dep ⟨d, V, S, od, hbd, hV, hVC, _⟩ := ra_order_next_l K c ob h hU
+    haveₛ⟨ob, U, R, hU, h⟩ := (ix b).mp hb
+    haveₛ⟨d, V, S, od, hbd, hV, hVC, _⟩ := ra_order_next_l K c ob h hU
     exact ⟨d, (ix d).mpr ⟨od, V, S, hVC, hV⟩, hbd⟩
   have e : C = W := by
     classical
@@ -83,13 +84,13 @@ private theoremₛ ra_order_cut_l (Z : M.Models ZF) ..
     · rw [ra_order_limit_l K ⟨oL, ne, ext⟩ hW x]
       constructor
       · intro hx
-        obtain_dep ⟨b, U, hU, R, ob, h, hxU⟩ := cover x hx
+        haveₛ⟨b, U, hU, R, ob, h, hxU⟩ := cover x hx
         balance via []
       · rintro ⟨b, hb, U, R, h, hxU⟩
-        obtain_dep ⟨_, V, S, hV, hv⟩ := (ix b).mp hb
+        haveₛ⟨_, V, S, hV, hv⟩ := (ix b).mp hb
         exact tc V hV x ((ra_order_value_unique_l K h hv).1 ▸ hxU)
     · refine iff_of_false (fun hx => ?_) ((ra_order_zero_l K (fun b hb => ne ⟨b, hb⟩) hW).1 x)
-      obtain_dep ⟨b, U, hU, R, ob, h, _⟩ := cover x hx
+      haveₛ⟨b, U, hU, R, ob, h, _⟩ := cover x hx
       exact ne ⟨b, (ix b).mpr ⟨ob, U, R, hU, h⟩⟩
   exact ⟨L, T, oL, e.symm ▸ hW⟩
 
@@ -97,8 +98,8 @@ private theoremₛ ra_order_macro_step_l (Z) {A U C : M.Domain}
     (seed : Ra_order_rep_d A U) (h : Ja_step_d A U C) : Ra_order_rep_d A C := by
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
-  obtain_dep ⟨b, R, ob, hU⟩ := seed
-  obtain_dep ⟨c, _, hUC⟩ := ja_step_spec_l K h
+  haveₛ⟨b, R, ob, hU⟩ := seed
+  haveₛ⟨c, _, hUC⟩ := ja_step_spec_l K h
   have tc := ja_step_trans_l K (ra_order_coherence_l K ob hU).1 h
   obtainₛ D, dm := ⟪x ∈ C | Ra_order_access_d(A, C, x)⟫
   have stages (L : List M.Domain) (hL : ∀ x ∈ L, Ra_order_access_d A C x) :
@@ -106,8 +107,8 @@ private theoremₛ ra_order_macro_step_l (Z) {A U C : M.Domain}
     induction L with
     | nil => exact ⟨b, U, R, ob, hU, hUC, fun _ hx => (List.not_mem_nil hx).elim⟩
     | cons x L ih =>
-      obtain_dep ⟨d, V, S, od, hV, hVC, inside⟩ := ih (fun x hx => hL x (List.mem_cons_of_mem _ hx))
-      obtain_dep ⟨e, W, hWC, T, oe, hW, hx⟩ := hL x (List.mem_cons_self ..)
+      haveₛ⟨d, V, S, od, hV, hVC, inside⟩ := ih (fun x hx => hL x (List.mem_cons_of_mem _ hx))
+      haveₛ⟨e, W, hWC, T, oe, hW, hx⟩ := hL x (List.mem_cons_self ..)
       rcases KP.ordinal_trichotomy_l k od oe with same | hde | hed
       · subst e
         have e := (ra_order_value_unique_l K hV hW).1
@@ -122,27 +123,27 @@ private theoremₛ ra_order_macro_step_l (Z) {A U C : M.Domain}
   have dc : Ra_closed_d A D := by
     constructor
     · intro f x y z hx hy hz v hval
-      obtain_dep ⟨d, V, S, od, hV, hVC, hL⟩ := stages [x, y, z] (by
+      haveₛ⟨d, V, S, od, hV, hVC, hL⟩ := stages [x, y, z] (by
         intro w hw
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
         rcases hw with e | e | e
         · balance [e.symm]
         · balance [e.symm]
         · balance [e.symm])
-      obtain_dep ⟨e, W, T, oe, _, hW, hWC, step⟩ := ra_order_next_l K c od hV hVC
-      obtain_dep ⟨B, hB, hw⟩ := (ra_micro_iff_l k).mp step
+      haveₛ⟨e, W, T, oe, _, hW, hWC, step⟩ := ra_order_next_l K c od hV hVC
+      haveₛ⟨B, hB, hw⟩ := (ra_micro_iff_l k).mp step
       have inp w hw := (hB w).mpr (Or.inl (hL w hw))
       have hv := (hw v).mpr (Or.inr (Or.inl ⟨f, x, y, z, inp x (by simp), inp y (by simp), inp z (by simp), hval⟩))
       exact (dm v).mpr ⟨tc W hWC v hv, e, W, hWC, T, oe, hW, hv⟩
     · intro x hx v hcut
-      obtain_dep ⟨d, V, hVC, S, od, hV, hxV⟩ := ((dm x).mp hx).2
-      obtain_dep ⟨e, W, T, oe, _, hW, hWC, step⟩ := ra_order_next_l K c od hV hVC
-      obtain_dep ⟨B, hB, hw⟩ := (ra_micro_iff_l k).mp step
+      haveₛ⟨d, V, hVC, S, od, hV, hxV⟩ := ((dm x).mp hx).2
+      haveₛ⟨e, W, T, oe, _, hW, hWC, step⟩ := ra_order_next_l K c od hV hVC
+      haveₛ⟨B, hB, hw⟩ := (ra_micro_iff_l k).mp step
       have hv := (hw v).mpr (Or.inr (Or.inr ⟨x, (hB x).mpr (Or.inl hxV), hcut⟩))
       exact (dm v).mpr ⟨tc W hWC v hv, e, W, hWC, T, oe, hW, hv⟩
-  obtain_dep ⟨d, V, S, od, _, hV, hVC, step⟩ := ra_order_next_l K c ob hU hUC
-  obtain_dep ⟨B, hB, hv⟩ := (ra_micro_iff_l k).mp step
-  obtain_dep ⟨B', hB', close⟩ := h
+  haveₛ⟨d, V, S, od, _, hV, hVC, step⟩ := ra_order_next_l K c ob hU hUC
+  haveₛ⟨B, hB, hv⟩ := (ra_micro_iff_l k).mp step
+  haveₛ⟨B', hB', close⟩ := h
   have e := Structure.SuccessorOf.eq k.1 hB' hB
   subst B'
   have subD : M.MemberSubset B D := by
@@ -167,7 +168,7 @@ theoremₛ ja_order_rep_l (Z) {A a C} (oa : M.IsOrdinal a)
   apply (sat b).mpr
   intro ob V hV
   rcases js_ordinal_cases_l k.1 ob with e | ⟨c, hc, hs⟩ | lim
-  · obtain_dep ⟨W, T, hW⟩ := ra_order_value_exists_l K A b
+  · haveₛ⟨W, T, hW⟩ := ra_order_value_exists_l K A b
     have q := k.1.eq_of_same_members W V (fun x =>
       iff_of_false ((ra_order_zero_l K e hW).1 x) (ja_zero_l K e hV x))
     exact ⟨b, T, ob, q ▸ hW⟩
@@ -175,7 +176,7 @@ theoremₛ ja_order_rep_l (Z) {A a C} (oa : M.IsOrdinal a)
     balance [ra_order_macro_step_l, ((sat c).mp (ih c hc) (ob.mem hc) U hU), ja_successor_l, ob.mem]
   · refine_balance [ra_order_cut_l, ja_value_closed_l, ja_value_trans_l]
     intro x hx
-    obtain_dep ⟨c, hc, U, hU, hxU⟩ := (ja_limit_l K lim hV x).mp hx
+    haveₛ⟨c, hc, U, hU, hxU⟩ := (ja_limit_l K lim hV x).mp hx
     balance [ja_value_mem_l] via [(sat c).mp (ih c hc) (ob.mem hc) U hU]
 
 /-- 每个层内元素都已出现在属于原层的有序微层中。 -/
@@ -183,17 +184,17 @@ theoremₛ ja_order_cover_l (Z) {A a C x} (oa)
     (hC : Ja_value_d A a C) (hx : M.mem x C) : Ra_order_access_d A C x := by
   let K := ZF.models_kpi_l Z
   let k := ZF.modelsKP Z
-  obtain_dep ⟨b, R, ob, h⟩ := ja_order_rep_l Z oa hC
+  haveₛ⟨b, R, ob, h⟩ := ja_order_rep_l Z oa hC
   have lim : M.IsLimitOrdinal b := by
     rcases ob.classify k.1 with e | ⟨d, od, hs⟩ | lim
     · exact (((ra_order_zero_l K e h).1 x) hx).elim
-    · obtain_dep ⟨U, S, hu⟩ := ra_order_value_exists_l K A d
+    · haveₛ⟨U, S, hu⟩ := ra_order_value_exists_l K A d
       have uC := ra_order_mem_l K ob hs.predecessor_mem hu h
       have p := ra_order_coherence_l K od hu
       have step := (ra_order_step_correct_l k p.2.1 (ra_order_successor_l K od hs hu h)).1
       exact (KP.mem_irrefl_d k C (ra_micro_closed_l k (ja_value_closed_l K oa hC) uC p.1 step)).elim
     · exact lim
-  obtain_dep ⟨d, db, U, S, hu, xu⟩ := (ra_order_limit_l K lim h x).mp hx
+  haveₛ⟨d, db, U, S, hu, xu⟩ := (ra_order_limit_l K lim h x).mp hx
   exact ⟨d, U, ra_order_mem_l K ob db hu h, S, ob.mem db, hu, xu⟩
 
 /-- 属于原层的微层及其良序是原层规范良序的初段。 -/

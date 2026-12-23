@@ -39,7 +39,7 @@ theoremₛ dj_power_wf_l (cc : Dj_cc_d ω κ V) : Dj_power_wf_d k ω κ V := by
   intro X u R c G q Y S _ src ul
   have wf : Wf_rel_d X R := by
     intro T _ ne
-    obtain_dep ⟨x, xt, min⟩ := KP.mem_minimal_exists_d k ne
+    haveₛ⟨x, xt, min⟩ := KP.mem_minimal_exists_d k ne
     exact ⟨x, xt, fun y yt yx => min y yt ((src.2 y x).mp yx).2.2⟩
   exact rp_wf_of_countable_inter_l C hw wf ul.2 cc
 

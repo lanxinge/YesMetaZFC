@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.DescendingHistory
 import YesMetaZFC.SetTheory.Pmax.Closure.CommonUltrafilter
 import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.SetTheory.CountableClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原下降链极限档案的实际行表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -31,7 +32,7 @@ local_alias "I" => kp_pair_l K
 theoremₛ cl_limit_record_root_height_l {ω Ω z δ a p : M.Domain}
     (P : Co_pmax_condition_d Z ω Ω z p) {v : Fin 19 → M.Domain}
     (h : Cl_limit_record_d ω z δ a p v) : v 7 = P.k.val := by
-  obtain_dep ⟨_,_,_,_,_,D,S,code,_,height⟩ := h
+  haveₛ⟨_,_,_,_,_,D,S,code,_,height⟩ := h
   have eq := rt_tuple_inj_l code P.code
   have hd : D = P.D := congrFun eq 0
   exact cl_upper_height_unique_l Z (hd ▸ height) (cl_condition_height_l Z P)
@@ -45,21 +46,21 @@ theoremₛ cl_limit_record_read_l {ω Ω z δ a p P₀} (hw : M.IsOmega ω)
       Smem_d I (v 11) (v 12) (v 13) ∧ It_map_d (v 4) z δ (v 14) ∧
       Rd_entry_d P.k.val δ (v 14) ∧ Rd_entry_d P.a.val a (v 14) ∧ Rd_entry_d P.J.val (v 15) (v 14) ∧
       Co_history_eval0_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) z P.k.val P.J.val := by
-  obtain_dep ⟨cert,hz,hl,hb,kj,D,S,code,chart,height⟩ := h
+  haveₛ⟨cert,hz,hl,hb,kj,D,S,code,chart,height⟩ := h
   change v 6 = z at hz
   have eq := rt_tuple_inj_l code P.code
   have hd : D = P.D := congrFun eq 0
   have hJ : v 8 = P.J.val := congrFun eq 1
   have ha : v 16 = P.a.val := congrFun eq 2
-  obtain_dep ⟨_,src⟩ := (co_member0_iff_l K).mp chart
+  haveₛ⟨_,src⟩ := (co_member0_iff_l K).mp chart
   have hc : v 9 = P.c := (smem_unique_l I Z.1 (hd ▸ src) P.src).1
   have hκ : v 7 = P.k.val := cl_upper_height_unique_l Z (hd ▸ height) (cl_condition_height_l Z P)
-  obtain_dep ⟨hist,last,init,tip,sm,arrow,ij,ab,_⟩ := cert
+  haveₛ⟨hist,last,init,tip,sm,arrow,ij,ab,_⟩ := cert
   have history : Co_history_eval0_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) z P.k.val P.J.val := by
     change Co_history_eval0_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) at hist
     simpa only [hz,hκ,hJ] using hist
   have init' : Rd_entry_d z P.c (v 3) := hz ▸ hc ▸ (show Rd_entry_d (v 6) (v 9) (v 3) from init)
-  obtain_dep ⟨tr,terminal⟩ := (co_member0_iff_l K).mp sm
+  haveₛ⟨tr,terminal⟩ := (co_member0_iff_l K).mp sm
   exact_pack ⟨by balance [co_history_eval_transitive_l] ,
     hl ▸ (show M.SuccessorOf (v 1) (v 10) from last),hl ▸ (show Rd_entry_d (v 10) (v 11) (v 3) from tip),
     tr,terminal,hz ▸ hl ▸ it_map0_iff_l.mp arrow,hκ ▸ (show Rd_entry_d (v 7) δ (v 14) from kj),
@@ -74,8 +75,8 @@ private theoremₛ cl_limit_record_identify_l {ω Ω z δ a p P₀ α T N G H d 
     (kw : Rd_entry_d P.k.val δ f) (aw : Rd_entry_d P.a.val a f) (jw : Rd_entry_d P.J.val J f) :
     v 1 = α ∧ v 2 = T ∧ v 3 = N ∧ v 4 = G ∧ v 5 = H ∧
       v 11 = d ∧ v 12 = W ∧ v 13 = U ∧ v 14 = f ∧ v 15 = J := by
-  obtain_dep ⟨lv,sv,ev,tv,mv,zv,kv,av,jv,_⟩ := cl_limit_record_read_l Z hw P root h
-  obtain_dep ⟨h₁,_,h₂,h₃,h₄,h₅,h₁₁,h₁₂,h₁₃,h₁₄⟩ := co_history_unique_l Z wf hw zero P root lv lw
+  haveₛ⟨lv,sv,ev,tv,mv,zv,kv,av,jv,_⟩ := cl_limit_record_read_l Z hw P root h
+  haveₛ⟨h₁,_,h₂,h₃,h₄,h₅,h₁₁,h₁₂,h₁₃,h₁₄⟩ := co_history_unique_l Z wf hw zero P root lv lw
     sv sw ev ew mv mw tv tw zv zw kv kw av aw
   haveₛ m := lv.diagram.elementary via [lv.first, P.src.1, mv.1]
   chaseₛ
@@ -103,10 +104,10 @@ theoremₛ cl_limit_record_theory_l {ω Ω z δ a p : M.Domain}
       let W := smdl_structure_l I (R := R) src.model.1.2.1
       Sep_schema_d W ∧ ∃ wY : M.mem ω (v 12), W.IsOmega ⟨ω,wY⟩ ∧
         W.IsHartogsNumber (kp_pair_l src.kp) ⟨δ,src.kappa_mem⟩ ⟨ω,wY⟩ := by
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-  obtain_dep ⟨hist,_,tip,tr,src,zv,kv,_,jv,_⟩ := fillₛ cl_limit_record_read_l via []
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨hist,_,tip,tr,src,zv,kv,_,jv,_⟩ := cl_limit_record_read_l via []
   haveₛ map := hist.diagram.elementary via [hist.first, P.src.1, src.1]
-  obtain_dep ⟨κ,L,B,kk,jj,_,row⟩ := fillₛ root.image_l via []
+  haveₛ⟨κ,L,B,kk,jj,_,row⟩ := root.image_l via []
   have eκ := map.1.1.1.2 _ _ _ kk kv
   have eJ := map.1.1.1.2 _ _ _ jj jv
   subst κ L
@@ -132,14 +133,14 @@ theoremₛ cl_descending_limit_records_l {ω Ω z E}
       ∀ i r, Rd_entry_d i r F → Cl_initial_archive_d ω z δ a E i r := by
   have row i (iw : M.mem i ω) : ∃ j p q, Rd_entry_d i p E ∧ Rd_entry_d j q E ∧ M.SuccessorOf j i ∧
       Nonempty (Co_pmax_condition_d Z ω Ω z p) ∧ Nonempty (Co_pmax_condition_d Z ω Ω z q) := by
-    obtain_dep ⟨p,ip⟩ := (dom i).mp iw
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨q,jq⟩ := (dom j).mp jw
-    obtain_dep ⟨P,Q,_⟩ := step s ip jq
+    haveₛ⟨p,ip⟩ := (dom i).mp iw
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨q,jq⟩ := (dom j).mp jw
+    haveₛ⟨P,Q,_⟩ := step s ip jq
     exact_pack ⟨j,p,q,ip,jq,s,⟨P⟩,⟨Q⟩⟩
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨j,p,q,ip,jq,s,⟨P⟩,⟨Q⟩⟩ := row i iw
-  obtain_dep ⟨δ,a,α,T,N,G,H,d,Y,S,f,β,T',N',G',H',b,W,U,g,lim,bound,ha,hb,hist,next,
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨j,p,q,ip,jq,s,⟨P⟩,⟨Q⟩⟩ := row i iw
+  haveₛ⟨δ,a,α,T,N,G,H,d,Y,S,f,β,T',N',G',H',b,W,U,g,lim,bound,ha,hb,hist,next,
     yd,ty,sy,zf,wb,tw,sv,zg,kf,kg,ap,aq,readκ,reada,inside⟩ :=
     cl_descending_archive_l CM wf hw zero hΩ P Q chain dom ip jq s.predecessor_mem step
   let φ : BinarySchema 5 := {
@@ -147,24 +148,24 @@ theoremₛ cl_descending_limit_records_l {ω Ω z E}
   let ρ : Env M 5 := ⟨fun i => [ω,z,δ,a,E].get i,fun _ => E⟩
   have sat i r : φ.denote ρ i r ↔ Cl_initial_archive_d ω z δ a E i r := readₛ cl_initial_archive_sat_l K ..
   have wj {j q} (jq : Rd_entry_d j q E) := (dom j).mpr ⟨q,jq⟩
-  obtain_dep ⟨A,F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
-    obtain_dep ⟨j,p,q,ip,jq,s,⟨P⟩,⟨Q⟩⟩ := row i iw
-    obtain_dep ⟨δ',a',α,T,N,G,H,d,Y,S,f,β,T',N',G',H',b,W,U,g,lim,bound,ha,hb,hist,next,
+  haveₛ⟨A,F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
+    haveₛ⟨j,p,q,ip,jq,s,⟨P⟩,⟨Q⟩⟩ := row i iw
+    haveₛ⟨δ',a',α,T,N,G,H,d,Y,S,f,β,T',N',G',H',b,W,U,g,lim,bound,ha,hb,hist,next,
       yd,ty,sy,zf,wb,tw,sv,zg,kf,kg,ap,aq,κ',a'',inside⟩ :=
       cl_descending_archive_l CM wf hw zero hΩ P Q chain dom ip jq s.predecessor_mem step
     have hκ := Z.1.eq_of_same_members δ' δ (fun x => (κ' x).trans (readκ x).symm)
     have ha := Z.1.eq_of_same_members a' a (fun x => (a'' x).trans (reada x).symm)
     subst δ' a'
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,jU,_,r,v,rW,code,cert,_⟩ := inside
-    obtain_dep ⟨k,q',s',jq',kq',sk,⟨Q'⟩,⟨S'⟩⟩ := row j (wj jq)
-    obtain_dep ⟨η,c,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,ηκ,ca,comp⟩ :=
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,jU,_,r,v,rW,code,cert,_⟩ := inside
+    haveₛ⟨k,q',s',jq',kq',sk,⟨Q'⟩,⟨S'⟩⟩ := row j (wj jq)
+    haveₛ⟨η,c,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,ηκ,ca,comp⟩ :=
       cl_descending_archive_l CM wf hw zero hΩ Q' S' chain dom jq' kq' sk.predecessor_mem step
     have ηδ := Z.1.eq_of_same_members η δ (fun x => (ηκ x).trans (readκ x).symm)
     have ea := Z.1.eq_of_same_members c a (fun x => (ca x).trans (reada x).symm)
     subst η c
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,w,_,_,cert',_⟩ := comp
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,w,_,_,cert',_⟩ := comp
     have eq := chain.2 j q' q jq' jq
-    obtain_dep ⟨_,base⟩ := Q.row_l Z wf hw
+    haveₛ⟨_,base⟩ := Q.row_l Z wf hw
     have ⟨_,_,_,_,_,_,wy,_,_,_⟩ :=
       cl_limit_record_identify_l Z wf hw zero Q base (eq ▸ cert') next hb wb tw sv zg kg aq jU
     exact ⟨r,(sat i r).mpr ⟨⟨p,v,ip,code,cert⟩,j,wj jq,s.predecessor_mem,q,W,jq,rW,w,eq ▸ cert',wy⟩⟩)
@@ -174,22 +175,22 @@ theoremₛ cl_descending_limit_records_l {ω Ω z E}
 theoremₛ cl_record_column_l {ω A F} (fn : M.IsSetFunctionFromTo I F ω A)
     (records : ∀ i r, Rd_entry_d i r F → ∃ v : Fin 19 → M.Domain, Rt_tuple_d v r) (k : Fin 19) :
     ∃ C, M.IsSetFunction I C ∧ M.IsDomainOf I ω C ∧ ∀ i y, Rd_entry_d i y C ↔ Cl_record_column_d k F i y := by
-  obtain_dep ⟨B,tr,ab,_⟩ := ZF.tc_exists_l I Z A
+  haveₛ⟨B,tr,ab,_⟩ := ZF.tc_exists_l I Z A
   obtainₛ C, cf, cr := ⟪i ∈ ω ↦ y ∈ B | Cl_record_column_d[k] (F, i, y)⟫ using I
   case total =>
     intro i iw
     chaseₛ [fn] at i as ⟨r,_,ir⟩
-    obtain_dep ⟨v,vr⟩ := records i r ir
+    haveₛ⟨v,vr⟩ := records i r ir
     exact ⟨v k,⟨r,v,ir,vr,rfl⟩⟩
   case unique =>
     intro i _ x y hx hy
-    obtain_dep ⟨r,v,ir,vr,vx⟩ := hx
-    obtain_dep ⟨s,w,is,ws,wy⟩ := hy
+    haveₛ⟨r,v,ir,vr,vx⟩ := hx
+    haveₛ⟨s,w,is,ws,wy⟩ := hy
     have eq := fn.1.2 i r s ir is
     exact vx.symm.trans ((congrFun (rt_tuple_inj_l vr (eq.symm ▸ ws)) k).trans wy)
   case bound =>
     intro i y _ iy
-    obtain_dep ⟨r,v,ir,vr,vy⟩ := iy
+    haveₛ⟨r,v,ir,vr,vy⟩ := iy
     exact vy ▸ Rt_tuple_d.members_l (show Rt_tuple_d v r from vr) tr (tr A ab r (by chaseₛ)) k
   exact ⟨C,cf.1,cf.2.1,fun i y => (cr i y).trans ⟨fun h => h.2,
     fun ⟨r,v,ir,vr,vy⟩ => ⟨by chaseₛ,⟨r,v,ir,vr,vy⟩⟩⟩⟩
@@ -229,51 +230,51 @@ theoremₛ cl_descending_limit_table_l ..
       (∀ x, M.mem x δ ↔ ∃ i p, Rd_entry_d i p E ∧ ∃ P : Co_pmax_condition_d Z ω Ω z p, M.mem x P.k.val) ∧
       (∀ x, M.mem x a ↔ ∃ i p, Rd_entry_d i p E ∧ ∃ P : Co_pmax_condition_d Z ω Ω z p, M.mem x P.a.val) ∧
       (∀ i r, Rd_entry_d i r F → M.mem r X) := by
-  obtain_dep ⟨δ,a,F,A,lim,bound,fn,readκ,reada,archive⟩ := cl_descending_limit_records_l CM wf hw zero hΩ chain dom step
+  haveₛ⟨δ,a,F,A,lim,bound,fn,readκ,reada,archive⟩ := cl_descending_limit_records_l CM wf hw zero hΩ chain dom step
   have cert i r (ir : Rd_entry_d i r F) := (archive i r ir).1
   have records i r (ir : Rd_entry_d i r F) : ∃ v : Fin 19 → M.Domain, Rt_tuple_d v r := by
     balance via [cert i r ir]
-  obtain_dep ⟨N,nf,nd,nr⟩ := cl_record_column_l CM fn records 12
-  obtain_dep ⟨J,jf,jd,jr⟩ := cl_record_column_l CM fn records 15
+  haveₛ⟨N,nf,nd,nr⟩ := cl_record_column_l CM fn records 12
+  haveₛ⟨J,jf,jd,jr⟩ := cl_record_column_l CM fn records 15
   have rows i Y L (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) :
       ∃ p, ∃ P : Co_pmax_condition_d Z ω Ω z p, ∃ r, ∃ v : Fin 19 → M.Domain,
         Rd_entry_d i p E ∧ Rd_entry_d i r F ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧
         v 12 = Y ∧ v 15 = L := by
-    obtain_dep ⟨r,v,ir,vr,vy⟩ := (nr i Y).mp iy
-    obtain_dep ⟨s,w,is,ws,wl⟩ := (jr i L).mp il
+    haveₛ⟨r,v,ir,vr,vy⟩ := (nr i Y).mp iy
+    haveₛ⟨s,w,is,ws,wl⟩ := (jr i L).mp il
     have rs := fn.1.2 i r s ir is
     have vw := rt_tuple_inj_l vr (rs.symm ▸ ws)
-    obtain_dep ⟨p,u,ip,ur,h⟩ := cert i r ir
+    haveₛ⟨p,u,ip,ur,h⟩ := cert i r ir
     have uv : u = v := rt_tuple_inj_l ur vr
-    obtain_dep ⟨k,si,kw⟩ := hw.1.2 i ((dom i).mpr ⟨p,ip⟩)
-    obtain_dep ⟨q,kq⟩ := (dom k).mp kw
-    obtain_dep ⟨P,_,_⟩ := step si ip kq
+    haveₛ⟨k,si,kw⟩ := hw.1.2 i ((dom i).mpr ⟨p,ip⟩)
+    haveₛ⟨q,kq⟩ := (dom k).mp kw
+    haveₛ⟨P,_,_⟩ := step si ip kq
     exact_pack ⟨p,P,r,v,ip,ir,vr,uv ▸ h,vy,(congrFun vw 15).trans wl⟩
   have theory i Y L (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J) : ∃ c R B,
       ∃ source : Co_row_d Z ω c Y R δ L B,
         let W := smdl_structure_l I (R := R) source.model.1.2.1
         Sep_schema_d W ∧ ∃ wY : M.mem ω Y, W.IsOmega ⟨ω,wY⟩ ∧
           W.IsHartogsNumber (kp_pair_l source.kp) ⟨δ,source.kappa_mem⟩ ⟨ω,wY⟩ := by
-    obtain_dep ⟨p,P,r,v,_,_,_,cert,hy,hj⟩ := rows i Y L iy il
+    haveₛ⟨p,P,r,v,_,_,_,cert,hy,hj⟩ := rows i Y L iy il
     exact hy ▸ hj ▸ cl_limit_record_theory_l Z wf hw P cert
   have links {i j Y W L U} (ij : M.mem i j) (iy : Rd_entry_d i Y N) (il : Rd_entry_d i L J)
       (jw : Rd_entry_d j W N) (ju : Rd_entry_d j U J) : M.mem Y W ∧ Co_ns_trace0_d L Y U ∧
       (∃ f, M.mem f W ∧ M.IsSetInjectionFromTo I f Y δ) ∧
       ∃ p r, ∃ v : Fin 19 → M.Domain, Rd_entry_d i p E ∧ Kh_counted_in_d W ω p ∧ M.mem r W ∧
         Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ v 12 = Y ∧ v 15 = L := by
-    obtain_dep ⟨p,P,r,v,ip,_,_,cv,vy,vl⟩ := rows i Y L iy il
-    obtain_dep ⟨q,Q,s,w,jq,_,_,cw,ww,wu⟩ := rows j W U jw ju
-    obtain_dep ⟨δ',a',α,T,N₀,G,H,d,Y',S,f,β,T',N',G',H',b,W',V,g,_,_,ha,hb,hist,next,
+    haveₛ⟨p,P,r,v,ip,_,_,cv,vy,vl⟩ := rows i Y L iy il
+    haveₛ⟨q,Q,s,w,jq,_,_,cw,ww,wu⟩ := rows j W U jw ju
+    haveₛ⟨δ',a',α,T,N₀,G,H,d,Y',S,f,β,T',N',G',H',b,W',V,g,_,_,ha,hb,hist,next,
       yd,ty,sy,zf,wb,tw,sv,zg,kf,kg,ap,aq,κ',a'',inside⟩ :=
       cl_descending_archive_l CM wf hw zero hΩ P Q chain dom ip jq ij step
     have hκ := Z.1.eq_of_same_members δ' δ (fun x => (κ' x).trans (readκ x).symm)
     have hp := Z.1.eq_of_same_members a' a (fun x => (a'' x).trans (reada x).symm)
     subst δ' a'
-    obtain_dep ⟨_,_,size,count,_,_,_,_,_,_,yW,_,_,K₀,K₁,kf',kg',trace,r',v',rW,vr,cr,_,_,_,_,_,v'Y,_,v'K⟩ := inside
-    obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
-    obtain_dep ⟨_,root'⟩ := Q.row_l Z wf hw
-    obtain_dep ⟨_,_,_,_,_,_,eY,_,_,eL⟩ := cl_limit_record_eq_l Z wf hw zero P root cv cr
-    obtain_dep ⟨_,_,_,_,_,_,eW,_,_,eU⟩ := fillₛ cl_limit_record_identify_l via [next]
+    haveₛ⟨_,_,size,count,_,_,_,_,_,_,yW,_,_,K₀,K₁,kf',kg',trace,r',v',rW,vr,cr,_,_,_,_,_,v'Y,_,v'K⟩ := inside
+    haveₛ⟨_,root⟩ := P.row_l Z wf hw
+    haveₛ⟨_,root'⟩ := Q.row_l Z wf hw
+    haveₛ⟨_,_,_,_,_,_,eY,_,_,eL⟩ := cl_limit_record_eq_l Z wf hw zero P root cv cr
+    haveₛ⟨_,_,_,_,_,_,eW,_,_,eU⟩ := cl_limit_record_identify_l via [next]
     have ey := v'Y.symm.trans (eY.symm.trans vy)
     have el := v'K.symm.trans (eL.symm.trans vl)
     have ew := eW.symm.trans ww
@@ -281,38 +282,38 @@ theoremₛ cl_descending_limit_table_l ..
     exact_pack ⟨ey ▸ ew ▸ yW,ey ▸ el ▸ eu ▸ trace,ey ▸ ew ▸ size,
       p,r',v',ip,ew ▸ count,ew ▸ rW,vr,cr,v'Y.trans ey,v'K.trans el⟩
   have small i Y (iy : Rd_entry_d i Y N) : M.CardinalLessOrEqual I Y ω := by
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i ((nd i).mpr ⟨Y,iy⟩)
-    obtain_dep ⟨L,il⟩ := (jd i).mp ((nd i).mpr ⟨Y,iy⟩)
-    obtain_dep ⟨W,jW⟩ := (nd j).mp jw
-    obtain_dep ⟨U,jU⟩ := (jd j).mp jw
-    obtain_dep ⟨_,_,⟨f,_,hf⟩,_⟩ := links s.predecessor_mem iy il jW jU
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i ((nd i).mpr ⟨Y,iy⟩)
+    haveₛ⟨L,il⟩ := (jd i).mp ((nd i).mpr ⟨Y,iy⟩)
+    haveₛ⟨W,jW⟩ := (nd j).mp jw
+    haveₛ⟨U,jU⟩ := (jd j).mp jw
+    haveₛ⟨_,_,⟨f,_,hf⟩,_⟩ := links s.predecessor_mem iy il jW jU
     balance [ZF.exists_compositionInjection Z] via [(hΩ.2 δ lim.1).mp bound]
-  obtain_dep ⟨B,ran⟩ := rd_fun_exists_l K .range N N N
+  haveₛ⟨B,ran⟩ := rd_fun_exists_l K .range N N N
   obtainₛ X, un := ⟪⋃B⟫
   have u x : M.mem x X ↔ ∃ i Y, Rd_entry_d i Y N ∧ M.mem x Y := (un x).trans
-    ⟨fun ⟨Y,yb,xy⟩ => by obtain_dep ⟨i,iy⟩ := (ran Y).mp yb; exact ⟨i,Y,iy,xy⟩,
+    ⟨fun ⟨Y,yb,xy⟩ => by haveₛ⟨i,iy⟩ := (ran Y).mp yb; exact ⟨i,Y,iy,xy⟩,
       fun ⟨i,Y,iy,xy⟩ => ⟨Y,(ran Y).mpr ⟨i,iy⟩,xy⟩⟩
   have nB : M.IsSetFunctionFromTo I N ω B := ⟨nf,nd,fun i iw => by
-    obtain_dep ⟨Y,iy⟩ := (nd i).mp iw
+    haveₛ⟨Y,iy⟩ := (nd i).mp iw
     exact ⟨Y,(ran Y).mpr ⟨i,iy⟩,iy⟩⟩
   have cx := ZFC.cc_union_countable_l I CM hw nB u (fun Y yB => by
-    obtain_dep ⟨i,iy⟩ := (ran Y).mp yB
+    haveₛ⟨i,iy⟩ := (ran Y).mp yB
     balance [small])
   have tr : M.TransitiveSet X := by
     intro x xx y yx
-    obtain_dep ⟨i,Y,iy,xy⟩ := (u x).mp xx
-    obtain_dep ⟨L,il⟩ := (jd i).mp ((nd i).mpr ⟨Y,iy⟩)
-    obtain_dep ⟨_,_,_,src,_⟩ := theory i Y L iy il
+    haveₛ⟨i,Y,iy,xy⟩ := (u x).mp xx
+    haveₛ⟨L,il⟩ := (jd i).mp ((nd i).mpr ⟨Y,iy⟩)
+    haveₛ⟨_,_,_,src,_⟩ := theory i Y L iy il
     exact (u y).mpr ⟨i,Y,iy,src.transitive x xy y yx⟩
   exact_pack ⟨δ,a,F,N,J,X,lim,bound,⟨⟨⟨fn.1,fn.2.1⟩,⟨nf,nd⟩,⟨jf,jd⟩,cert,rows,theory,links,
     fun x => (u x).trans ⟨fun ⟨i,Y,iy,xy⟩ => ⟨i,(nd i).mpr ⟨Y,iy⟩,Y,iy,xy⟩,
       fun ⟨i,_,Y,iy,xy⟩ => ⟨i,Y,iy,xy⟩⟩,tr⟩,cx⟩,readκ,reada,fun i r ir => by
-    obtain_dep ⟨j,jω,_,q,W,jq,rW,w,cw,wy⟩ := (archive i r ir).2
-    obtain_dep ⟨Y,jY⟩ := (nd j).mp jω
-    obtain_dep ⟨U,jU⟩ := (jd j).mp jω
-    obtain_dep ⟨q',Q,_,v,jq',_,_,cv,vy,_⟩ := rows j Y U jY jU
+    haveₛ⟨j,jω,_,q,W,jq,rW,w,cw,wy⟩ := (archive i r ir).2
+    haveₛ⟨Y,jY⟩ := (nd j).mp jω
+    haveₛ⟨U,jU⟩ := (jd j).mp jω
+    haveₛ⟨q',Q,_,v,jq',_,_,cv,vy,_⟩ := rows j Y U jY jU
     have eq := chain.2 j q q' jq jq'
-    obtain_dep ⟨_,base⟩ := Q.row_l Z wf hw
+    haveₛ⟨_,base⟩ := Q.row_l Z wf hw
     have ⟨_,_,_,_,_,_,e,_,_,_⟩ := cl_limit_record_eq_l Z wf hw zero Q base (eq ▸ cw) cv
     exact (u r).mpr ⟨j,Y,jY,(wy.symm.trans (e.trans vy)) ▸ rW⟩⟩
 
@@ -320,15 +321,15 @@ theoremₛ cl_descending_limit_table_l ..
 theoremₛ Cl_limit_row_table_d.nested_l {ω Ω z δ a E F N J X i j Y W}
     (h : Cl_limit_row_table_d CM ω Ω z δ a E F N J X)
     (ij : M.mem i j) (iy : Rd_entry_d i Y N) (jw : Rd_entry_d j W N) : M.MemberSubset Y W := by
-  obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
-  obtain_dep ⟨U,ju⟩ := (h.ideals.2 j).mp ((h.models.2 j).mpr ⟨W,jw⟩)
-  obtain_dep ⟨_,_,_,src,_⟩ := h.theory j W U jw ju
+  haveₛ⟨L,il⟩ := (h.ideals.2 i).mp ((h.models.2 i).mpr ⟨Y,iy⟩)
+  haveₛ⟨U,ju⟩ := (h.ideals.2 j).mp ((h.models.2 j).mpr ⟨W,jw⟩)
+  haveₛ⟨_,_,_,src,_⟩ := h.theory j W U jw ju
   exact src.transitive Y (h.link ij iy il jw ju).1
 
 theoremₛ Cl_limit_row_table_d.compatible_l {ω Ω z δ a E F N J X i j Y L U A}
     (h ij iy) (il : Rd_entry_d i L J) (ju : Rd_entry_d j U J)
     (ay : M.mem A Y) : M.mem A L ↔ M.mem A U := by
-  obtain_dep ⟨W,jw⟩ := (h.models.2 j).mp ((h.ideals.2 j).mpr ⟨U,ju⟩)
+  haveₛ⟨W,jw⟩ := (h.models.2 j).mp ((h.ideals.2 j).mpr ⟨U,ju⟩)
   have tr := (h.link ij iy il jw ju).2.1
   balance [tr.1, tr.2]
 
@@ -341,7 +342,7 @@ theoremₛ Cl_limit_row_table_d.seed_l {ω Ω z δ a E F N J X i Y L p} (hw h iy
     (fun _ _ _ _ => Cl_limit_row_table_d.nested_l CM h) ?_
     (fun _ _ _ _ _ ij iy il ju _ => Cl_limit_row_table_d.compatible_l CM h ij iy il ju) iy il py positive
   · intro i Y L iy il
-    obtain_dep ⟨c,R,B,src,_⟩ := h.theory i Y L iy il
+    haveₛ⟨c,R,B,src,_⟩ := h.theory i Y L iy il
     exact_pack ⟨c,R,src.transitive,src.model,src.kp,⟨δ,src.kappa_mem⟩,⟨L,src.ideal_mem⟩,rfl,rfl,src.ideal,src.normal⟩
 
 end YesMetaZFC.SetTheory.Pmax

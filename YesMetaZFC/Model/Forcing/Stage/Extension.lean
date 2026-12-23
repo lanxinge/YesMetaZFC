@@ -27,18 +27,18 @@ theoremₛ stage_value_eq_l {x y s t} {a b : (E).Domain} {c d : (N).Domain}
   haveₛ hG := reg_generic_l via []
   constructor
   · intro hab
-    obtain_dep ⟨p, ⟨q, hpq, hq⟩, he⟩ := (qval_eq_l O hZF hG hx hy).mpr hab
+    haveₛ⟨p, ⟨q, hpq, hq⟩, he⟩ := (qval_eq_l O hZF hG hx hy).mpr hab
     exact (qval_eq_l L hZF hV hc hd).mp
       ⟨q, hq, by balance [nmap_eq_push_l, qval_name_l]⟩
   · intro hcd
     apply Classical.byContradiction
     intro hab
-    obtain_dep ⟨q, hq, he⟩ := (qval_eq_l L hZF hV hc hd).mpr hcd
-    obtain_dep ⟨p, hp, hn⟩ := (generic_decide_l O hZF hG (eq_force_defined_l M hZF.1 P R z x y)).elim
+    haveₛ⟨q, hq, he⟩ := (qval_eq_l L hZF hV hc hd).mpr hcd
+    haveₛ⟨p, hp, hn⟩ := (generic_decide_l O hZF hG (eq_force_defined_l M hZF.1 P R z x y)).elim
       (fun hh => False.elim (hab ((qval_eq_l O hZF hG hx hy).mp hh))) id
-    obtain_dep ⟨v, hpv, hv⟩ := hp
+    haveₛ⟨v, hpv, hv⟩ := hp
     have hn := (nmap_neg_eq_l O L hZF h (qval_name_l hx) (qval_name_l hy) hs ht hpv).mp hn
-    obtain_dep ⟨r, hr, hrv, hrq⟩ := hV.directed v q hv hq
+    haveₛ⟨r, hr, hrv, hrq⟩ := hV.directed v q hv hq
     have hr' := hV.proper r hr
     exact hn r ⟨hr'.1, hr'.2, hrv⟩
       (eq_force_lower_l L hZF (qval_name_l hc) (qval_name_l hd) q r he.1 ⟨hr'.1, hr'.2, hrq⟩ he)
@@ -51,36 +51,36 @@ theoremₛ stage_extension_l :
   have hG := reg_generic_l O L hZF h hV inhabited
   have hall (a : (E).Domain) : ∃ b : (N).Domain, ∃ s t,
       Qval_d M P R z G s a ∧ Nmap_d M F s t ∧ Qval_d M Q S w V t b := by
-    obtain_dep ⟨s, _, hs⟩ := value_name_l a
-    obtain_dep ⟨t, ht, htN, _⟩ := stage_nmap_l hZF h s
+    haveₛ⟨s, _, hs⟩ := value_name_l a
+    haveₛ⟨t, ht, htN, _⟩ := stage_nmap_l hZF h s
     balance via [name_value_l (R := S) (z := w) (U := V) htN]
-  obtain_dep ⟨e, he⟩ := Classical.axiomOfChoice hall
+  haveₛ⟨e, he⟩ := Classical.axiomOfChoice hall
   have hv a s t (hs : Qval_d M P R z G s a) (ht : Nmap_d M F s t) : Qval_d M Q S w V t (e a) := by
-    obtain_dep ⟨u, v, hu, huv, hv⟩ := he a
+    haveₛ⟨u, v, hu, huv, hv⟩ := he a
     have htN := nmap_name_l M hZF (fun b c hc => (h.domain b c hc).2.2.1) ht
     obtainₛ b from name_value_l (R := S) (z := w) (U := V) htN
     have heq := (stage_value_eq_l O L hZF h hV inhabited hu hs huv ht hv hb).mp rfl
     exact heq.symm ▸ hb
   refine ⟨e, hv, ?_, ?_⟩
   · intro a y
-    obtain_dep ⟨s, t, hs, hst, ht⟩ := he a
+    haveₛ⟨s, t, hs, hst, ht⟩ := he a
     constructor
     · intro hy
-      obtain_dep ⟨u, b, hub, hb, huy⟩ := (qval_mem_l L hZF hV ht).mp hy
-      obtain_dep ⟨c, p, hcp, hcu, hpb⟩ :=
+      haveₛ⟨u, b, hub, hb, huy⟩ := (qval_mem_l L hZF hV ht).mp hy
+      haveₛ⟨c, p, hcp, hcu, hpb⟩ :=
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hst u b).mp hub
       obtainₛ x from name_value_l (R := R) (z := z) (U := G) (name_entry_l M (qval_name_l hs) hcp).1
       exact ⟨x, (qval_mem_l O hZF hG hs).mpr ⟨c, p, hcp, ⟨b, hpb, hb⟩, hx⟩,
         by balance [qval_unique_l, hv]⟩
     · rintro ⟨c, hca, rfl⟩
-      obtain_dep ⟨u, p, hup, ⟨b, hpb, hb⟩, huc⟩ := (qval_mem_l O hZF hG hs).mp hca
-      obtain_dep ⟨v, huv⟩ := nmap_exists_l M hZF F u
+      haveₛ⟨u, p, hup, ⟨b, hpb, hb⟩, huc⟩ := (qval_mem_l O hZF hG hs).mp hca
+      haveₛ⟨v, huv⟩ := nmap_exists_l M hZF F u
       have hvb := (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hst v b).mpr
         ⟨u, p, hup, huv, hpb⟩
       exact (qval_mem_l L hZF hV ht).mpr ⟨v, b, hvb, hb, hv c u v huc huv⟩
   · intro a b hab
-    obtain_dep ⟨s, t, hs, hst, ht⟩ := he a
-    obtain_dep ⟨u, v, hu, huv, hv⟩ := he b
+    haveₛ⟨s, t, hs, hst, ht⟩ := he a
+    haveₛ⟨u, v, hu, huv, hv⟩ := he b
     balance [Iff.mpr _ hab, stage_value_eq_l]
 
 end YesMetaZFC.Model.Forcing.Internal

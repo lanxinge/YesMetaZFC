@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHistory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 宏层前缀在闭包内的集合化
 
@@ -17,7 +18,7 @@ theoremₛ ra_index_mem_l (K : M.Models KPi) {A a Y C}
   let h := (KPi.models_iff_l.mp K).1
   have ty := ja_value_trans_l K hy
   let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
-  obtain_dep ⟨D, hDC, hD⟩ := rd_bounded_filter_l h closed hc hYC ty φ (jh_env_l a) (fun i => i.elim0)
+  haveₛ⟨D, hDC, hD⟩ := rd_bounded_filter_l h closed hc hYC ty φ (jh_env_l a) (fun i => i.elim0)
   have spec t : M.mem t D ↔ M.mem t Y ∧ M.IsOrdinal t :=
     (hD t).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l h _ _)
   have od := KP.ordinal_of_transitive_l h (A := D) (fun t ht z hz =>
@@ -49,7 +50,7 @@ theoremₛ ra_closed_sem_l (h : M.Models KP) {n} (ρ : Env M n) (A C : Term n) :
   constructor
   · rintro ⟨hr, hc⟩
     exact ⟨hr, fun x hx y hy => by
-      obtain_dep ⟨z, hz, hc⟩ := hc x hx
+      haveₛ⟨z, hz, hc⟩ := hc x hx
       exact ra_cut_unique_l h.1 hc hy ▸ hz⟩
   · intro hc
     refine ⟨hc.1, fun x hx => ?_⟩
@@ -84,20 +85,20 @@ private theoremₛ ra_local_limit_l (Z : M.Models ZF) ..
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (ra_history_delta_l ..)))) }
   have sat p : φ.toUnarySchema.denote ρ p ↔ Ra_seen_d B a Y p := by
     simp only [schema_eval, φ, ra_seen_sat_l h]; rfl
-  obtain_dep ⟨F, hFC, hF⟩ := rd_bounded_filter_l h closed.1 hc hYC ty φ ρ
+  haveₛ⟨F, hFC, hF⟩ := rd_bounded_filter_l h closed.1 hc hYC ty φ ρ
     (Fin.cases ⟨bC, fun x hx => (hb.1 x hx).1⟩ (Fin.cases ⟨aC, aY⟩ (fun _ => ⟨hYC, fun _ ht => ht⟩)))
   have read p : M.mem p F ↔ M.mem p Y ∧ Ra_seen_d B a Y p :=
     (hF p).trans (and_congr_right fun _ => sat p)
   have entry i U : Rd_entry_d i U F ↔ M.mem i a ∧ Ja_value_d A i U := by
     constructor
     · rintro ⟨p, hp, hpf⟩
-      obtain_dep ⟨_, j, hj, V, hVY, hv, G, _, hg⟩ := (read p).mp hpf
+      haveₛ⟨_, j, hj, V, hVY, hv, G, _, hg⟩ := (read p).mp hpf
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hv
       exact ⟨hj, ja_value_congr_l K (oa.mem hj) (ra_history_sound_l Z hg).1
         (fun t ht => (same t (ty U hVY t ht)).symm)⟩
     · rintro ⟨hi, hu⟩
       haveₛ hUY := ja_value_mem_l via []
-      obtain_dep ⟨G, hG, hGh⟩ := prev i hi U hu
+      haveₛ⟨G, hG, hGh⟩ := prev i hi U hu
       obtainₛ p from (kp_pair_l h).total i U
       have hpY := (ja_value_closed_l K oa hy).1 .opair i U i (aY i hi) hUY (aY i hi) p (rd_opair_value_l h.1 hp)
       exact ⟨p, hp, (read p).mpr ⟨hpY, i, hi, U, hUY, hp, G, hG,
@@ -122,7 +123,7 @@ private theoremₛ ra_local_successor_l (Z) {A a b Y U C G}
   have bC := hc Y hYC b bY
   have hUC := hc Y hYC U hUY
   have hpC := closed .opair b U b bC hUC bC p (rd_opair_value_l h.1 hp)
-  obtain_dep ⟨F, hFC, hF⟩ := rd_insert_closed_l h closed hGC hpC
+  haveₛ⟨F, hFC, hF⟩ := rd_insert_closed_l h closed hGC hpC
   have prev := (ra_history_sound_l Z hg).2
   have entry i W : Rd_entry_d i W F ↔ M.mem i a ∧ Ja_value_d A i W := by
     rw [rd_entry_insert_l hF hp]
@@ -139,7 +140,7 @@ private theoremₛ ra_local_successor_l (Z) {A a b Y U C G}
   have fn : Fn0_d a Y F := by
     refine ⟨fun q hq => ?_, fun i hi => ?_, fun i _ U _ V _ hu hv => ?_⟩
     · rcases (hF q).mp hq with hG | rfl
-      · obtain_dep ⟨i, hi, V, _, hp⟩ := hg.2.1.1 q hG
+      · haveₛ⟨i, hi, V, _, hp⟩ := hg.2.1.1 q hG
         have e := (entry i V).mp ⟨q, hp, hq⟩
         exact ⟨i, e.1, V, ja_value_mem_l K e.1 e.2 hy, hp⟩
       · exact ⟨b, hs.predecessor_mem, U, hUY, hp⟩
@@ -170,7 +171,7 @@ theoremₛ ra_history_local_l (Z) .. (oa hy hYC hc) (closed : Ra_closed_d A C) :
     exact ⟨Y, hYC, ra_history_intro_l Z oa fn (fun i _ hi => (he i (fn.bound_l hi).1).elim) hy⟩
   · obtain ⟨U, hu⟩ := ja_value_exists_l K A b
     have hUC := hc Y hYC U (ja_value_mem_l K hs.predecessor_mem hu hy)
-    obtain_dep ⟨G, hGC, hg⟩ := (sat b).mp (ih b hs.predecessor_mem) ob U C hu hUC hc closed
+    haveₛ⟨G, hGC, hg⟩ := (sat b).mp (ih b hs.predecessor_mem) ob U C hu hUC hc closed
     balance [ra_local_successor_l, closed.1]
   · exact ra_local_limit_l Z oa hy hYC hc closed (fun i hi U hu =>
       (sat i).mp (ih i hi) (oa.mem hi) U Y hu (ja_value_mem_l K hi hu hy)

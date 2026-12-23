@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.Tactic.Witness
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原模型内的累积层级
 
@@ -32,18 +33,18 @@ theoremₛ v_step_unique_l (hE : Extensional M) {F V W} (hV : V_step_d I F V) (h
 theoremₛ v_ordinal_l {α V} (h : V_d I α V) : M.IsOrdinal α := h.elim fun _ hF => hF.1.1.1
 
 theoremₛ v_empty_l {e V} (he : ∀ x, ¬ M.mem x e) (hV : V_d I e V) : ∀ x, ¬ M.mem x V := by
-  obtain_dep ⟨F, hF, hv⟩ := hV
+  haveₛ⟨F, hF, hv⟩ := hV
   intro x hx
-  obtain_dep ⟨β, W, hβ, _⟩ := (hv x).mp hx
+  haveₛ⟨β, W, hβ, _⟩ := (hv x).mp hx
   exact he β ((hF.1.2.2 β).mpr ⟨W, hβ⟩)
 
 /-- 同一历史中的较早层成员仍由原根方程覆盖，故层值直接传递。 -/
 theoremₛ v_transitive_l {α V} (hV : V_d I α V) : M.TransitiveSet V := by
-  obtain_dep ⟨F, hf, root⟩ := hV
+  haveₛ⟨F, hf, root⟩ := hV
   intro x hx y hy
-  obtain_dep ⟨β, W, hβW, xw⟩ := (root x).mp hx
-  obtain_dep ⟨G, rest, step⟩ := hf.2 β ((hf.1.2.2 β).mpr ⟨W, hβW⟩) W hβW
-  obtain_dep ⟨γ, U, hγU, yu⟩ := (step y).mp (xw y hy)
+  haveₛ⟨β, W, hβW, xw⟩ := (root x).mp hx
+  haveₛ⟨G, rest, step⟩ := hf.2 β ((hf.1.2.2 β).mpr ⟨W, hβW⟩) W hβW
+  haveₛ⟨γ, U, hγU, yu⟩ := (step y).mp (xw y hy)
   exact (root y).mpr ⟨γ, U, ((rest.2 γ U).mp hγU).2, yu⟩
 
 namespace ZF
@@ -83,7 +84,7 @@ theoremₛ v_unique_l (hZF) {α V W} (hV) (hW : V_d I α W) : V = W := by
 /-- 层级成员由较早层的子集刻画；所有较早层都由实际递归值关系给出。 -/
 theoremₛ v_unfold_l (hZF) {α V} (hV) x :
     M.mem x V ↔ ∃ β W, M.mem β α ∧ V_d I β W ∧ M.MemberSubset x W := by
-  obtain_dep ⟨F, hF, hv⟩ := hV
+  haveₛ⟨F, hF, hv⟩ := hV
   refine (hv x).trans ⟨?_, ?_⟩
   · rintro ⟨β, W, hβ, hx⟩
     have hβα := (hF.1.2.2 β).mpr ⟨W, hβ⟩
@@ -97,7 +98,7 @@ theoremₛ v_unfold_l (hZF) {α V} (hV) x :
 theoremₛ v_mono_l (hZF) {α β V W} (hV) (hW : V_d I β W)
     (hαβ : M.MemberSubset α β) : M.MemberSubset V W := by
   intro x hx
-  obtain_dep ⟨γ, U, hγ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
+  haveₛ⟨γ, U, hγ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
   exact (v_unfold_l I hZF hW x).mpr ⟨γ, U, hαβ γ hγ, hU, hxU⟩
 
 theoremₛ v_mem_l (hZF) {α β V W} (hV) (hW : V_d I β W)
@@ -110,7 +111,7 @@ theoremₛ v_successor_l (hZF) {α β V W} (hV) (hW : V_d I β W)
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨γ, U, hγ, hU, hxU⟩ := (v_unfold_l I hZF hW x).mp hx
+    haveₛ⟨γ, U, hγ, hU, hxU⟩ := (v_unfold_l I hZF hW x).mp hx
     have hγα : M.MemberSubset γ α := by
       rcases (hβ γ).mp hγ with hγ | hγ
       · exact (v_ordinal_l I hV).transitive.memberSubset hγ
@@ -125,8 +126,8 @@ theoremₛ v_limit_mem_l (hZF) {α V} (hV)
     M.mem x V ↔ ∃ β W, M.mem β α ∧ V_d I β W ∧ M.mem x W := by
   constructor
   · intro hx
-    obtain_dep ⟨β, W, hβ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp hx
-    obtain_dep ⟨γ, hγ, hβγ⟩ := hlim β hβ
+    haveₛ⟨β, W, hβ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp hx
+    haveₛ⟨γ, hγ, hβγ⟩ := hlim β hβ
     obtainₛ U from v_exists_l I hZF ((v_ordinal_l I hV).mem hγ)
     exact ⟨γ, U, hγ, hU, (v_unfold_l I hZF hU x).mpr ⟨β, W, hβγ, hW, hxW⟩⟩
   · rintro ⟨β, W, hβ, hW, hx⟩
@@ -143,8 +144,8 @@ theoremₛ v_list_bound_l (hZF) {δ Z} (rank : V_d I δ Z)
     obtainₛ V from v_exists_l I hZF (limit.1.mem hκ)
     exact ⟨κ,V,hκ,hV,by simp⟩
   | cons x xs ih =>
-    obtain_dep ⟨κ,V,hκ,hV,bound⟩ := ih (fun a ha => inside a (by simp [ha]))
-    obtain_dep ⟨β,W,hβ,hW,hx⟩ := (v_limit_mem_l I hZF rank limit.2.2 x).mp (inside x (by simp))
+    haveₛ⟨κ,V,hκ,hV,bound⟩ := ih (fun a ha => inside a (by simp [ha]))
+    haveₛ⟨β,W,hβ,hW,hx⟩ := (v_limit_mem_l I hZF rank limit.2.2 x).mp (inside x (by simp))
     have join {α U} (hα : M.mem α δ) (hU : V_d I α U)
         (left : M.MemberSubset W U) (right : M.MemberSubset V U) :
         ∃ κ V, M.mem κ δ ∧ V_d I κ V ∧ ∀ a, a ∈ x :: xs → M.mem a V :=

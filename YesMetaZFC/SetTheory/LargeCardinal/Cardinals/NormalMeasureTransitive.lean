@@ -23,7 +23,7 @@ theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
     refine ⟨fun a ha => (sub a k).mpr (h.ultra.1.1 a.val ha),h.ultra.1.2.1,
       fun a b ha ab bk => h.ultra.1.2.2.1 a.val b.val ha ((sub a b).mp ab) ((sub b k).mp bk),?_⟩
     intro a b ha hb
-    obtain_dep ⟨s,hs,sa,sb⟩ := h.ultra.1.2.2.2 a.val b.val ha hb
+    haveₛ⟨s,hs,sa,sb⟩ := h.ultra.1.2.2.2 a.val b.val ha hb
     let t : N.Domain := ⟨s,tr U hU s hs⟩
     exact ⟨t,hs,(sub t a).mpr sa,(sub t b).mpr sb⟩
   have proper : FilterZF.Proper_d (ℳ := N) u := fun a ha => by
@@ -41,7 +41,7 @@ theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
       · intro x y hx hy
         let x' : N.Domain := ⟨x,tr G.val G.property x hx⟩
         let y' : N.Domain := ⟨y,tr G.val G.property y hy⟩
-        obtain_dep ⟨s,hs,sx,sy⟩ := filt.2.2.2 x' y' hx hy
+        haveₛ⟨s,hs,sx,sy⟩ := filt.2.2.2 x' y' hx hy
         exact ⟨s.val,hs,(sub s x').mp sx,(sub s y').mp sy⟩
     have proper' : FilterZF.Proper_d (ℳ := M) G.val := fun x hx => by
       obtainₛ y from prop ⟨x,tr G.val G.property x hx⟩ hx
@@ -57,7 +57,7 @@ theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
     · intro e
       exact e.symm ▸ (sg a).mpr rfl
   · intro ν hν F fn
-    obtain_dep ⟨r,hr,eq⟩ := h.complete ν.val hν F.val ((rt_fn_l tr nb hE ν u F).mp fn)
+    haveₛ⟨r,hr,eq⟩ := h.complete ν.val hν F.val ((rt_fn_l tr nb hE ν u F).mp fn)
     refine ⟨⟨r,tr U hU r hr⟩,hr,fun x => (eq x.val).trans (and_congr_right fun _ => ?_)⟩
     exact ⟨fun p i hi a ha edge => p i.val hi a.val ha ((rt_entry_l tr nb hE i a F).mp edge),
       fun p i hi a ha edge =>
@@ -65,7 +65,7 @@ theoremₛ nm_measure_transitive_l (hE : Extensional M) {B κ U}
           ((rt_entry_l tr nb hE ⟨i,tr ν.val ν.property i hi⟩ ⟨a,tr U hU a ha⟩ F).mpr edge)⟩
   · intro A f hA fn reg
     have ff := (rt_fn_l tr nb hE k k f).mp fn
-    obtain_dep ⟨b,S,hb,hS,fiber⟩ := h.normal A.val f.val hA ff (fun x y hx xy => by
+    haveₛ⟨b,S,hb,hS,fiber⟩ := h.normal A.val f.val hA ff (fun x y hx xy => by
       let x' : N.Domain := ⟨x,tr A.val A.property x hx⟩
       let y' : N.Domain := ⟨y,tr κ hκ y (ff.bound_l xy).2⟩
       exact reg x' y' hx ((rt_entry_l tr nb hE x' y' f).mpr xy))
@@ -104,7 +104,7 @@ theoremₛ nm_base_trans_l {Y y K : M.Domain} (ty : M.TransitiveSet Y) (dst : Sm
     exact sub a k (base.bounds a ((mem a u).mpr hA))
   · let a : (smdl_structure_l I (R := K) dst.1.2.1).Domain := ⟨A,ty u.val u.property A hA⟩
     let b : (smdl_structure_l I (R := K) dst.1.2.1).Domain := ⟨B,ty u.val u.property B hB⟩
-    obtain_dep ⟨D,hD,da,db⟩ := base.meet a b ((mem a u).mpr hA) ((mem b u).mpr hB)
+    haveₛ⟨D,hD,da,db⟩ := base.meet a b ((mem a u).mpr hA) ((mem b u).mpr hB)
     exact ⟨D.val,(mem D u).mp hD,sub D a da,sub D b db⟩
 
 end Base

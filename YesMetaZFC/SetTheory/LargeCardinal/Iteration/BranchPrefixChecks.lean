@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.TreeProjectionTransfer
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同枝上各有限初段的实际共尾代表表 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -46,30 +47,30 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
     ∃ C L, It_prefix_schedule_d Z ω B P q S C L := by
   let ord := diagram.order.ordinal
   have later a b (aw : M.mem a ω) (bw : M.mem b ω) : ∃ i, M.mem i B ∧ M.mem a i ∧ M.mem b i := by
-    obtain_dep ⟨j,ha,hb⟩ := branch.front_directed_l Z diagram.order a b aw bw
-    obtain_dep ⟨m,succ,mw⟩ := hw.1.2 j (branch.subset j ha.2.1)
-    obtain_dep ⟨i,hi,mi⟩ := branch.cofinal m mw
+    haveₛ⟨j,ha,hb⟩ := branch.front_directed_l Z diagram.order a b aw bw
+    haveₛ⟨m,succ,mw⟩ := hw.1.2 j (branch.subset j ha.2.1)
+    haveₛ⟨i,hi,mi⟩ := branch.cofinal m mw
     have ji : M.mem j i := mi.elim (fun e => e ▸ succ.predecessor_mem)
       (fun lt => (ord.mem (branch.subset i hi)).transitive m lt j succ.predecessor_mem)
     have step t (h : t = j ∨ M.mem t j) : M.mem t i :=
       h.elim (fun e => e.symm ▸ ji) (fun lt => (ord.mem (branch.subset i hi)).transitive j ji t lt)
     exact ⟨i,hi,step a ha.2.2,step b hb.2.2⟩
-  obtain_dep ⟨D,td,pD⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) P
+  haveₛ⟨D,td,pD⟩ := KPi.transitive_cover_l (ZF.models_kpi_l Z) P
   letₛ C := ⟪B × D⟫ using I with prod
   letₛ E := ⟪ω × C⟫ using I with ext
   have pick n t (nw : M.mem n ω) (tw : M.mem t ω) : ∃ u i v, M.mem u C ∧ KPair_d M u i v ∧ M.mem t i ∧
       It_prefix_owner_d Z B P q S n u := by
-    obtain_dep ⟨m,succ,mw⟩ := hw.1.2 n nw
-    obtain_dep ⟨s,hs,cut⟩ := (tree_branch_l I Z hw space fq).mp path m mw
-    obtain_dep ⟨j,g,a,jg,as⟩ := cone.cover s (tr S sN s hs)
+    haveₛ⟨m,succ,mw⟩ := hw.1.2 n nw
+    haveₛ⟨s,hs,cut⟩ := (tree_branch_l I Z hw space fq).mp path m mw
+    haveₛ⟨j,g,a,jg,as⟩ := cone.cover s (tr S sN s hs)
     have jb := (cone.domain j).mpr ⟨g,jg⟩
-    obtain_dep ⟨l,lb,nl,tl⟩ := later n t nw tw
-    obtain_dep ⟨i,ib,li,ji⟩ := later l j (branch.subset l lb) (branch.subset j jb)
-    obtain_dep ⟨h,jh⟩ := diagram.map_l Z (branch.forward_l diagram.order jb ib (.inr ji))
-    obtain_dep ⟨g',ig⟩ := (cone.domain i).mp ib
-    obtain_dep ⟨v,_,vs⟩ := ((cone.toIt_embedding_d.comp_l Z diagram branch.subset jh jg ig).2 a s).mp as
+    haveₛ⟨l,lb,nl,tl⟩ := later n t nw tw
+    haveₛ⟨i,ib,li,ji⟩ := later l j (branch.subset l lb) (branch.subset j jb)
+    haveₛ⟨h,jh⟩ := diagram.map_l Z (branch.forward_l diagram.order jb ib (.inr ji))
+    haveₛ⟨g',ig⟩ := (cone.domain i).mp ib
+    haveₛ⟨v,_,vs⟩ := ((cone.toIt_embedding_d.comp_l Z diagram branch.subset jh jg ig).2 a s).mp as
     have vD := (rd_entry_transitive_l td (rd_entry_transitive_l td pD ig).2 vs).1
-    obtain_dep ⟨u,uv⟩ := (I).total i v
+    haveₛ⟨u,uv⟩ := (I).total i v
     have ni := (ord.mem (branch.subset i ib)).transitive l li n nl
     have ti := (ord.mem (branch.subset i ib)).transitive l li t tl
     exact_pack ⟨u,i,v,(prod u).mpr ⟨i,ib,v,vD,uv⟩,uv,ti,i,v,m,s,g',uv,ib,ni,succ,hs,cut,ig,vs⟩
@@ -77,17 +78,17 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
   let η : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   letₛ R := ⟪t, t' ∈ H | It_owner_next_d(t, t')⟫ using I with _rel, rel
   have total t (ht : M.mem t H) : ∃ t', M.mem t' H ∧ Rd_entry_d t t' R := by
-    obtain_dep ⟨n,u,nu,nw,i,a,_,_,_,iu,ib,_,_,_,_,_,_⟩ := ((state t).mp ht).2
-    obtain_dep ⟨m,succ,mw⟩ := hw.1.2 n nw
-    obtain_dep ⟨v,j,b,vC,jb,ij,owner⟩ := pick m i mw (branch.subset i ib)
-    obtain_dep ⟨t',mv⟩ := (I).total m v
+    haveₛ⟨n,u,nu,nw,i,a,_,_,_,iu,ib,_,_,_,_,_,_⟩ := ((state t).mp ht).2
+    haveₛ⟨m,succ,mw⟩ := hw.1.2 n nw
+    haveₛ⟨v,j,b,vC,jb,ij,owner⟩ := pick m i mw (branch.subset i ib)
+    haveₛ⟨t',mv⟩ := (I).total m v
     have ht' := (state t').mpr ⟨(ext t').mpr ⟨m,mw,v,vC,mv⟩,m,v,mv,mw,owner⟩
     exact ⟨t',ht',(rel t t').mpr ⟨ht,ht',⟨n,m,u,v,i,j,a,b,nu,mv,iu,jb,succ,ij⟩⟩⟩
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
-  obtain_dep ⟨u,_,_,uC,_,_,uown⟩ := pick o o ow ow
-  obtain_dep ⟨t,ot⟩ := (I).total o u
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨u,_,_,uC,_,_,uown⟩ := pick o o ow ow
+  haveₛ⟨t,ot⟩ := (I).total o u
   have tH := (state t).mpr ⟨(ext t).mpr ⟨o,ow,u,uC,ot⟩,o,u,ot,ow,uown⟩
-  obtain_dep ⟨L,fL,first,step⟩ := ZFC.dependent_choice_l I CM hw tH total
+  haveₛ⟨L,fL,first,step⟩ := ZFC.dependent_choice_l I CM hw tH total
   have idx : ∀ n, M.mem n ω → It_owner_index_d L n := by
     letₛ V := ⟪n ∈ ω | It_owner_index_d(L, n)⟫ with sep
     refine hw.induction (It_owner_index_d L) ⟨V, sep⟩ ?_ ?_
@@ -97,45 +98,43 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
       exact ⟨u,(fL.1.2 o t s (first o empty) es) ▸ ot⟩
     · intro n nw ih m succ b mb
       chaseₛ [fL] at n as ⟨a,_,na⟩
-      obtain_dep ⟨u,nu⟩ := ih a na
-      obtain_dep ⟨n',m',u',v,i,j,x,y,nu',mv,_,_,su',_⟩ :=
-        ((rel a b).mp (step n m a b succ na mb)).2.2
+      haveₛ⟨u,nu⟩ := ih a na
+      haveₛ⟨n',m',u',v,i,j,x,y,nu',mv,_,_,su',_⟩ := ((rel a b).mp (step n m a b succ na mb)).2.2
       obtain ⟨rfl,_⟩ := kpair_injective_l M nu nu'
       exact ⟨v, (succ.eq Z.1 su').symm ▸ mv⟩
-  obtain_dep ⟨_,r,_,fr,coords⟩ := cl_pair_maps_l Z ext
+  haveₛ⟨_,r,_,fr,coords⟩ := cl_pair_maps_l Z ext
   have fE : M.IsSetFunctionFromTo I L ω E := ⟨fL.1,fL.2.1,fun n hn => by
     chaseₛ⟩
-  obtain_dep ⟨L',fL',rec⟩ := ZF.fseq_compose_l I Z fr fE
+  haveₛ⟨L',fL',rec⟩ := ZF.fseq_compose_l I Z fr fE
   have decode n u (nu : Rd_entry_d n u L') : ∃ t, Rd_entry_d n t L ∧ KPair_d M t n u := by
-    obtain_dep ⟨t,nt,tu⟩ := (rec.2 n u).mp nu
-    obtain_dep ⟨v,nv⟩ := idx n (by chaseₛ) t nt
+    haveₛ⟨t,nt,tu⟩ := (rec.2 n u).mp nu
+    haveₛ⟨v,nv⟩ := idx n (by chaseₛ) t nt
     chaseₛ
   have owner n u (nu : Rd_entry_d n u L') : It_prefix_owner_d Z B P q S n u := by
-    obtain_dep ⟨t,nt,nu'⟩ := decode n u nu
-    obtain_dep ⟨m,v,mv,_,own⟩ := ((state t).mp (by chaseₛ)).2
+    haveₛ⟨t,nt,nu'⟩ := decode n u nu
+    haveₛ⟨m,v,mv,_,own⟩ := ((state t).mp (by chaseₛ)).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M mv nu'
     exact own
   let θ : BinarySchema 0 := { code := closedₛ it_owner_lt_m (.bound 1) .newest }
   have lt u v : θ.denote η u v ↔ It_owner_lt_d u v := readₛ it_owner_lt_sat_l Z ..
   have trans u v w (_ : M.mem u C) (_ : M.mem v C) (hwC : M.mem w C)
       (uv : θ.denote η u v) (vw : θ.denote η v w) : θ.denote η u w := by
-    obtain_dep ⟨i,j,a,b,ua,vb,ij⟩ := (lt u v).mp uv
-    obtain_dep ⟨j',k,b',c,vb',wc,jk⟩ := (lt v w).mp vw
+    haveₛ⟨i,j,a,b,ua,vb,ij⟩ := (lt u v).mp uv
+    haveₛ⟨j',k,b',c,vb',wc,jk⟩ := (lt v w).mp vw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vb vb'
-    obtain_dep ⟨k',kb,c',_,wc'⟩ := (prod w).mp hwC
+    haveₛ⟨k',kb,c',_,wc'⟩ := (prod w).mp hwC
     have eq := (kpair_injective_l M wc' wc).1
     exact (lt u w).mpr ⟨i,k,a,c,ua,wc,(ord.mem (branch.subset k (eq ▸ kb))).transitive j jk i ij⟩
   have adjacent n m u v (su : M.SuccessorOf m n) (nu : Rd_entry_d n u L') (mv : Rd_entry_d m v L') :
       θ.denote η u v := by
-    obtain_dep ⟨a,na,nu'⟩ := decode n u nu
-    obtain_dep ⟨b,mb,mv'⟩ := decode m v mv
-    obtain_dep ⟨n',m',u',v',i,j,x,y,nu'',mv'',ux,vy,_,ij⟩ :=
-      ((rel a b).mp (step n m a b su na mb)).2.2
+    haveₛ⟨a,na,nu'⟩ := decode n u nu
+    haveₛ⟨b,mb,mv'⟩ := decode m v mv
+    haveₛ⟨n',m',u',v',i,j,x,y,nu'',mv'',ux,vy,_,ij⟩ := ((rel a b).mp (step n m a b su na mb)).2.2
     obtain ⟨_,rfl⟩ := kpair_injective_l M nu' nu''
     obtain ⟨_,rfl⟩ := kpair_injective_l M mv' mv''
     exact (lt u v).mpr ⟨i,j,x,y,ux,vy,ij⟩
   refine ⟨C,L',fL',owner,fun n m u v i j a b nm nu mv ua vb => ?_⟩
-  obtain_dep ⟨i',j',a',b',ua',vb',ij⟩ := (lt u v).mp (ZF.rel_chain_l I Z θ η hw fL' trans adjacent n m u v nm nu mv)
+  haveₛ⟨i',j',a',b',ua',vb',ij⟩ := (lt u v).mp (ZF.rel_chain_l I Z θ η hw fL' trans adjacent n m u v nm nu mv)
   chaseₛ
 
 /-! ## 共尾代表表的有限树节点检验 -/
@@ -152,7 +151,7 @@ theoremₛ it_prefix_digit_iff_l {s i a} :
     It_prefix_digit_d s i a ↔ ∃ v b, Rd_entry_d i v s ∧ KPair_d M v a b := by
   refine ⟨fun ⟨p,hp,r,_,v,_,iv,t,_,b,_,code⟩ => ⟨v,b,⟨p,iv,hp⟩,code⟩,?_⟩
   rintro ⟨v,b,⟨p,iv,hp⟩,code⟩
-  obtain_dep ⟨r,hr,vr⟩ := (kpair_union_l M iv v).mpr (.inr rfl)
+  haveₛ⟨r,hr,vr⟩ := (kpair_union_l M iv v).mpr (.inr rfl)
   balance via [(kpair_union_l M code b).mpr (.inr rfl)]
 
 private theoremₛ it_prefix_pull_truth3_l {ω a d N W X R g x₀ x₁ x₂ y₀ y₁ y₂}
@@ -183,17 +182,17 @@ theoremₛ It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S 
     (table : It_prefix_schedule_d Z ω B P q S C L) (row : Rd_entry_d n u L) :
     It_prefix_test_d Z ω o Q G B A₀ S₀ x n u := by
   let hw := tree.omega
-  obtain_dep ⟨i,v,m,s,g,uv,ib,ni,su,hs,rs,ig,vs⟩ := table.owner n u row
+  haveₛ⟨i,v,m,s,g,uv,ib,ni,su,hs,rs,ig,vs⟩ := table.owner n u row
   obtainₛ a from (tree.diagram.model_domain i).mp (branch.subset i ib)
-  obtain_dep ⟨X,R,w,K,z,src,core,numbers⟩ := (tree.sources i a ha).objects
+  haveₛ⟨X,R,w,K,z,src,core,numbers⟩ := (tree.sources i a ha).objects
   haveₛ leg := cone.elementary .. ig ha src
   haveₛ num := numbers.omega_image_mem_l via [core.ext]
   obtainₛ j from tree.diagram.map_l Z (tree.diagram.order.root_l Z empty i (branch.subset i ib))
   have cmp := cone.toIt_embedding_d.comp_l Z tree.diagram branch.subset hj root ig
-  obtain_dep ⟨Aᵢ,jA,gA⟩ := (cmp.2 A₀ A).mp ea
-  obtain_dep ⟨Sᵢ,jS,gS⟩ := (cmp.2 S₀ S).mp es
+  haveₛ⟨Aᵢ,jA,gA⟩ := (cmp.2 A₀ A).mp ea
+  haveₛ⟨Sᵢ,jS,gS⟩ := (cmp.2 S₀ S).mp es
   have mw : M.mem m ω := by
-    obtain_dep ⟨k,hk,kw⟩ := hw.1.2 n (by chaseₛ [table.function])
+    haveₛ⟨k,hk,kw⟩ := hw.1.2 n (by chaseₛ [table.function])
     exact (hk.eq Z.1 su) ▸ kw
   chaseₛ [numbers.injection] at m as ⟨k,_,mk⟩
   have mem := (leg.relation_l I Z hw src dst.1 vs gS).mpr
@@ -205,7 +204,7 @@ theoremₛ It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S 
       (fn0_m_freeClosed _ _ _ rfl rfl rfl) (fn0_delta_l ..) (num.2 m k mk) gA vs
       ((fn0_sat_l Z.1 _ (.bound 0 : Term 3) (.bound 1) (.bound 2)).mpr before)
   · intro l a l' a' lm la ll aa
-    obtain_dep ⟨y,b,ly,ab⟩ := (proj.2 l a).mp la
+    haveₛ⟨y,b,ly,ab⟩ := (proj.2 l a).mp la
     have before := (it_prefix_digit_iff_l (s := s) (i := l) (a := a)).mpr ⟨y,b,(rs.2 l y).mpr ⟨lm,ly⟩,ab⟩
     exact it_prefix_pull_truth3_l Z hw src dst tr leg (it_prefix_digit_m (.bound 0 : Term 3) (.bound 1) (.bound 2))
       (it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl) (it_prefix_digit_delta_l ..) vs (num.2 l l' ll) (num.2 a a' aa)
@@ -220,17 +219,17 @@ noncomputable def It_prefix_link_d (Q G u v : M.Domain) : Prop :=
 theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u v}
     (hw diagram branch cone dst tr fq table)
     (nm : M.mem n m) (nu : Rd_entry_d n u L) (mv : Rd_entry_d m v L) : It_prefix_link_d Z Q G u v := by
-  obtain_dep ⟨i,a,k,s,g,ua,ib,_,su,_,rs,ig,as⟩ := table.owner n u nu
-  obtain_dep ⟨j,b,l,s',g',vb,jb,_,sv,_,rt,jg,bt⟩ := table.owner m v mv
+  haveₛ⟨i,a,k,s,g,ua,ib,_,su,_,rs,ig,as⟩ := table.owner n u nu
+  haveₛ⟨j,b,l,s',g',vb,jb,_,sv,_,rt,jg,bt⟩ := table.owner m v mv
   haveₛ ij := table.increasing via []
   obtainₛ f from diagram.map_l Z (branch.forward_l diagram.order ib jb (.inr ij))
-  obtain_dep ⟨t,at',ts⟩ := ((cone.toIt_embedding_d.comp_l Z diagram branch.subset hf ig jg).2 a s).mp as
-  obtain_dep ⟨c,X,R,jc,mdl⟩ := diagram.model_l Z (branch.subset j jb)
+  haveₛ⟨t,at',ts⟩ := ((cone.toIt_embedding_d.comp_l Z diagram branch.subset hf ig jg).2 a s).mp as
+  haveₛ⟨c,X,R,jc,mdl⟩ := diagram.model_l Z (branch.subset j jb)
   haveₛ leg := cone.elementary via []
   chaseₛ [table.function] as wn : M.mem n ω
   chaseₛ [table.function] as wm : M.mem m ω
   have wk : M.mem k ω := by
-    obtain_dep ⟨k',hk,hkw⟩ := hw.1.2 n wn
+    haveₛ⟨k',hk,hkw⟩ := hw.1.2 n wn
     exact hk.eq Z.1 su ▸ hkw
   have kl : M.MemberSubset k l := fun h hh => (sv h).mpr (.inl (((su h).mp hh).elim
     (fun hn => (diagram.order.ordinal.mem wm).transitive n nm h hn)
@@ -238,9 +237,9 @@ theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u
   have sub : M.MemberSubset s s' := by
     intro p hp
     have fs := rs.isSetFunctionFromTo fq (hw.transitive (ZF.modelsKP Z) k wk)
-    obtain_dep ⟨h,w,pair⟩ := fs.1.1 p hp
-    obtain_dep ⟨hk,hq⟩ := (rs.2 h w).mp ⟨p,pair,hp⟩
-    obtain_dep ⟨p',pair',hp'⟩ := (rt.2 h w).mpr ⟨kl h hk,hq⟩
+    haveₛ⟨h,w,pair⟩ := fs.1.1 p hp
+    haveₛ⟨hk,hq⟩ := (rs.2 h w).mp ⟨p,pair,hp⟩
+    haveₛ⟨p',pair',hp'⟩ := (rt.2 h w).mpr ⟨kl h hk,hq⟩
     exact kpair_unique_l M Z.1 pair' pair ▸ hp'
   let φ := Formula.subset (.bound 0 : Term 2) (.bound 1)
   have truth := (rr_truth_mem_l I tr dst φ (.atom _ _ _) (fun k => [s,s'].get k)).mpr
@@ -258,11 +257,11 @@ structure It_prefix_tests_d (ω o Q G B A₀ S₀ x C L : M.Domain) : Prop where
 theoremₛ Tp_projection_d.prefix_tests_l (CM) {ω o c T Q G E B d N W P A F S A₀ S₀ e x}
     (tree empty branch cone dst tr root ea es space) (proj : Tp_projection_d I ω ω A F S x) :
     ∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L := by
-  obtain_dep ⟨q,fq,path,coord⟩ := proj
+  haveₛ⟨q,fq,path,coord⟩ := proj
   have oc := tree.root o empty
-  obtain_dep ⟨X,R,_,_,_,mdl,_,_⟩ := (tree.sources o c oc).objects
+  haveₛ⟨X,R,_,_,_,mdl,_,_⟩ := (tree.sources o c oc).objects
   have sN := (fillₛ cone.elementary via []).1.1.output_mem_of_pairMember es
-  obtain_dep ⟨C,L,tab⟩ := fillₛ cone.prefix_schedule_l via [tree.omega, tree.diagram]
+  haveₛ⟨C,L,tab⟩ := cone.prefix_schedule_l via [tree.omega, tree.diagram]
   exact ⟨C,L,tab.function,fun _ _ => tab.row_truth_l Z tree empty branch cone dst tr root ea es fq coord,
     fun _ _ _ _ => tab.compatible_l Z tree.omega tree.diagram branch cone dst tr fq⟩
 

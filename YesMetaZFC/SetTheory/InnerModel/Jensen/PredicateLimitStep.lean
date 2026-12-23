@@ -67,12 +67,12 @@ theoremₛ Pl_cone_d.lift_l {p} (cp : p.FreeClosed) (ok : Pr_sigma1_d p)
       ∃ ξ : Env (smdl_structure_l I (R := Q) su.1.2.1) n, ∃ u : {x // M.mem x U},
         L U P g ∧ (Formula.satisfies ρ p ↔ Formula.satisfies ξ p) ∧
         ∀ i, Rd_entry_d ((ξ.push u).bound i).val ((η.push y).bound i).val g := by
-  obtain_dep ⟨U,P,g,j,t,leg',⟨c',R',e,Q,sx',su,h⟩,ty,comm⟩ := cone.later leg _ y.property
+  haveₛ⟨U,P,g,j,t,leg',⟨c',R',e,Q,sx',su,h⟩,ty,comm⟩ := cone.later leg _ y.property
   obtain ⟨rfl,rfl⟩ := spred_unique_l I k.1 sx sx'
   let D := smdl_structure_l I (R := Q) su.1.2.1
   let u : D.Domain := ⟨t,(cone.inject leg').1.input_mem_of_pairMember ty⟩
   have choose i : ∃ a : D.Domain, Rd_entry_d (ρ.bound i).val a.val j := by
-    obtain_dep ⟨v,vu,iv⟩ := h.inject.1.2.2 _ (ρ.bound i).property
+    haveₛ⟨v,vu,iv⟩ := h.inject.1.2.2 _ (ρ.bound i).property
     exact ⟨⟨v,vu⟩,iv⟩
   obtain ⟨w,move⟩ := Classical.axiomOfChoice choose
   let ξ : Env D n := ⟨w,fun _ => u⟩

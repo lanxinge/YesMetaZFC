@@ -128,8 +128,8 @@ theoremₛ binary_term_evaluation (h𝒩)
   · rw [termAt_eval]; exact hp.1
   · intro result ho hResult
     rw [termAt_eval] at hResult
-    obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
-    obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
+    haveₛ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
+    haveₛ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
     exact compose_proof h𝒩 env values hv operation left right hl.1 hr.1 hp.1 hf hFirst hs hSecond ho hResult
       (hl.2 first hf hFirst) (hr.2 second hs hSecond) (hp.2 first second result hf hFirst hs hSecond ho hResult)
 

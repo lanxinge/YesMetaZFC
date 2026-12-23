@@ -24,9 +24,9 @@ theoremₛ ra_hull_collapse_l (Z : M.Models ZFC) {ω κ U A T} (hw : M.IsOmega �
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let z := ZFC.models_zf_l Z
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨c, R, hm⟩ := spred_exists_l I z hn ha
-  obtain_dep ⟨X, d, S, sub, seed, size, elem⟩ := selem_hull_bound_l I Z hw hκ hm.1 ht hs
-  obtain_dep ⟨B, D, F, j, hb, hf, he, hj, inv, pred⟩ := fillₛ spred_selem_collapse_l via []
+  haveₛ⟨c, R, hm⟩ := spred_exists_l I z hn ha
+  haveₛ⟨X, d, S, sub, seed, size, elem⟩ := selem_hull_bound_l I Z hw hκ hm.1 ht hs
+  haveₛ⟨B, D, F, j, hb, hf, he, hj, inv, pred⟩ := spred_selem_collapse_l via []
   obtainₛ g from size
   exact ⟨X, B, D, F, j, seed, sub.subset, ZF.exists_compositionInjection z I hj.1 hg,
     hb, by balance [spred_rud_closed_l] , hf, he, inv, pred⟩
@@ -43,12 +43,12 @@ theoremₛ jp_hull_collapse_l (Z) {ω κ a U T : M.Domain} (hw hκ)
   let z := ZFC.models_zf_l Z
   let h := ZF.modelsKP z
   let K := ZF.models_kpi_l z
-  obtain_dep ⟨P, hv, hp⟩ := hv
+  haveₛ⟨P, hv, hp⟩ := hv
   obtain ⟨A, ha⟩ := ra_cut_exists_l h P U
   have trace x : M.mem x A ↔ M.mem x U ∧ φ.denote ρ x :=
     ((ra_cut_iff_l.mp ha) x).trans (and_congr_right (hp x))
   haveₛ hA := ja_value_trace_l via []
-  obtain_dep ⟨X, B, D, F, j, seed, sub, size, hb, closed, hf, he, inv, pred⟩ :=
+  haveₛ⟨X, B, D, F, j, seed, sub, size, hb, closed, hf, he, inv, pred⟩ :=
     ra_hull_collapse_l Z hw hκ (ja_value_trans_l K hA) hn (ja_value_closed_l K oa hA) (fun x hx => (ha.1 x hx).1) ht hs
   have level := spred_condensation_l (kp_pair_l h) z hw hb oa hA he
   refine ⟨A, X, B, D, F, j, trace, seed, sub, size, hb, closed, level, hf, he, inv, fun y => ?_⟩

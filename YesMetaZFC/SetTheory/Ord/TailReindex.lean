@@ -36,17 +36,17 @@ theoremₛ ot_reindex_exists_l (Z : M.Models ZF) (I : 𝒞.Interpretation M) {α
       · exact .inr (.inl ((rel x y).mpr ⟨hx, hy, xy⟩))
       · exact .inr (.inr ((rel y x).mpr ⟨hy, hx, yx⟩))
     · intro C hC hn
-      obtain_dep ⟨x, hx, least⟩ := oa.least_eq_l Z.1 (fun y hy => sub y (hC y hy)) hn
+      haveₛ⟨x, hx, least⟩ := oa.least_eq_l Z.1 (fun y hy => sub y (hC y hy)) hn
       exact ⟨x, hx, fun y hy => (least y hy).elim (fun e => .inl (e ▸ fun _ => Iff.rfl))
         fun xy => .inr ((rel x y).mpr ⟨hC x hx, hC y hy, xy⟩)⟩
-  obtain_dep ⟨β, hβ, _⟩ := ZF.wellOrderType_existsUnique Z I order
+  haveₛ⟨β, hβ, _⟩ := ZF.wellOrderType_existsUnique Z I order
   haveₛ ob := hβ.isOrdinal via []
-  obtain_dep ⟨g, hg, ran⟩ := hβ
+  haveₛ⟨g, hg, ran⟩ := hβ
   have fn : M.IsSetFunctionFromTo I g B β :=
     ⟨hg.1, hg.2.1, fun x hx => ((hg.2.1 x).mp hx).imp fun i xi => ⟨(ran i).mpr ⟨x, xi⟩, xi⟩⟩
   have bij : M.IsSetBijectionFromTo I g B β :=
     ⟨⟨fn, hg.isSetInjective Z I order⟩, fun i hi => ((ran i).mp hi).imp fun x xi => ⟨by chaseₛ, xi⟩⟩
-  obtain_dep ⟨f, hf, rev⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
+  haveₛ⟨f, hf, rev⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
   have range x : (∃ i, M.PairMember I i x f) ↔ M.mem x B :=
     ⟨fun ⟨i, ix⟩ => by chaseₛ, fun hx => (hf.2 x hx).imp fun _ h => h.2⟩
   have ff : M.IsSetFunctionFromTo I f β α :=
@@ -61,7 +61,7 @@ theoremₛ Ot_reindex_d.root_l {I : 𝒞.Interpretation M} {α δ β f z x : M.D
     (zx : M.PairMember I z x f) : δ = x := by
   rcases ((h.range x).mp ⟨z,zx⟩).2 with eq | lt
   · exact eq
-  · obtain_dep ⟨i,iδ⟩ := (h.range δ).mpr ⟨δα,.inl rfl⟩
+  · haveₛ⟨i,iδ⟩ := (h.range δ).mpr ⟨δα,.inl rfl⟩
     exact (zero i ((h.order i z δ x iδ zx).mpr lt)).elim
 
 theoremₛ Ot_reindex_d.successor_l (Z) {I} {α δ β f i j x y}
@@ -77,7 +77,7 @@ theoremₛ Ot_reindex_d.successor_l (Z) {I} {α δ β f i j x y}
     · exact .inr (e ▸ fun _ => Iff.rfl)
     · exact .inl tx
     · have δt : M.mem δ t := ((h.range x).mp ⟨i,ix⟩).2.elim (fun e => e.symm ▸ xt) ((oy.mem ty).transitive x xt δ)
-      obtain_dep ⟨l,lt⟩ := (h.range t).mpr ⟨oa.transitive y yα t ty,.inr δt⟩
+      haveₛ⟨l,lt⟩ := (h.range t).mpr ⟨oa.transitive y yα t ty,.inr δt⟩
       have il := (h.order i l x t ix lt).mpr xt
       rcases (s l).mp ((h.order l j t y lt jy).mpr ty) with li | e
       · exact (KP.mem_irrefl_d (ZF.modelsKP Z) l ((h.ordinal.mem (by chaseₛ [h.inject.1])).transitive i il l li)).elim
@@ -99,7 +99,7 @@ theoremₛ Ot_reindex_d.limit_l (k : M.Models KP) {I} {α δ β f j y}
   have above x (xy : M.mem x y) : ∃ l b, M.mem l j ∧ M.PairMember I l b f ∧ M.mem x b := by
     have move {l} (hl : M.mem l j) (lx : M.PairMember I l x f) :
         ∃ v b, M.mem v j ∧ M.PairMember I v b f ∧ M.mem x b := by
-      obtain_dep ⟨v,hv,lv⟩ := lim.2.2 l hl
+      haveₛ⟨v,hv,lv⟩ := lim.2.2 l hl
       chaseₛ [h.inject] at v as ⟨b,_,vb⟩
       exact ⟨v,b,hv,vb,by balance [Iff.mp, h.order]⟩
     rcases oy.compare_eq_l k.1 xy ay with eq | xa | ax

@@ -1,10 +1,12 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.TupleValue
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.BoundedRepresentative
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.SetCode
 
-/-! # 源拥有扩展器时的支撑迹
+/-! # 跨作用段的支撑迹
 
 把待测有限列与集合代表放到共同有限支撑上，用原测度的一条有界关系
-判定成员资格。全部参数属于源时，分离得到支撑范围内的实际迹。
+判定成员资格。把有界代表搬到所属模型后，分离得到支撑范围内的实际迹。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
@@ -25,8 +27,8 @@ theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀
     (hd : Ep_space_d κ n D) (hE : Ep_space_d κ m E) (hfX : M.mem f X) (ff : Fn0_d D B f)
     (identity : ∀ s x, Rd_entry_d s x ι ↔ M.mem s E ∧ x = s) (value : Ep_value_d q e a f H) :
     Eb_edge_d ω κ L B J K U₀ R₀ F t ι a f ↔ M.mem t H := by
-  obtain_dep ⟨b, code⟩ := source.code
-  obtain_dep ⟨H₀, fv, hH₀⟩ := value
+  haveₛ⟨b, code⟩ := source.code
+  haveₛ⟨H₀, fv, hH₀⟩ := value
   have fx := ff.retarget_l (fun s x hsx => (rd_entry_transitive_l source.transitive hfX hsx).2)
   have finite x k (hk : M.mem k ω) (hx : Fn0_d k κ x) : M.mem x K :=
     ((source.finite_l (ZF.modelsKP hZF)) x).mpr ⟨k, hk, by balance [fn0_function_l]⟩
@@ -35,16 +37,16 @@ theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀
     have em := hct.1.domain_eq_l hZF.1 ht
     have en := hca.1.domain_eq_l hZF.1 ha
     subst m' n'
-    obtain_dep ⟨D₀, _, hcD⟩ := source.space_l hZF hl
-    obtain_dep ⟨g, _, _, pg, gv⟩ := ep_repr_reindex_l hZF source family system limit hn hl hv hcJ hc hca hd hcD hfX fx fv
-    obtain_dep ⟨k, hkX, fk, ks⟩ := source.projection_l hZF hm hl hr hE hcD
-    obtain_dep ⟨E₀, kv, hE₀⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
+    haveₛ⟨D₀, _, hcD⟩ := source.space_l hZF hl
+    haveₛ⟨g, _, _, pg, gv⟩ := ep_repr_reindex_l hZF source family system limit hn hl hv hcJ hc hca hd hcD hfX fx fv
+    haveₛ⟨k, hkX, fk, ks⟩ := source.projection_l hZF hm hl hr hE hcD
+    haveₛ⟨E₀, kv, hE₀⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
       hcJ hl hm hc hr hct hcD hE hkX fk (fun s x hsx => ((ks s x).mp hsx).2)
     haveₛ ultra := family.at_l via [hZF.1]
     have raw : Rd_entry_d E₀ H₀ W := by
       apply (ep_repr_atoms_l hZF family system limit hcU kv gv).2.mpr
       refine ⟨P, hPU, fun s hs => ?_⟩
-      obtain_dep ⟨u, _, v', _, x, _, y, _, ru, vv, ux, vy, xy⟩ := point s hs
+      haveₛ⟨u, _, v', _, x, _, y, _, ru, vv, ux, vy, xy⟩ := point s hs
       have eq := ((identity u x).mp ux).2
       subst x
       have sd := ultra.base.bounds P hPU s hs
@@ -55,26 +57,26 @@ theoremₛ eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀
         (code.2 u y).mpr ⟨huX, hyX, ((relation u y).mp xy).2.2⟩⟩
     exact ((target.2 t H).mp ((he.relation_l I hZF source.omega model target.1 hE₀ hH₀).mp raw)).2.2
   · intro member
-    obtain_dep ⟨l, c₀, r, v, hl, hc, hr, hct, hv, hca⟩ := ec_join_l hZF source.omega hm hn ht ha
+    haveₛ⟨l, c₀, r, v, hl, hc, hr, hct, hv, hca⟩ := ec_join_l hZF source.omega hm hn ht ha
     have hc' := fn0_of_function_l (ZF.modelsKP hZF) hc.1
     have hcJ := (system.indices c₀).mpr ⟨l, hl, hc', hc.2⟩
-    obtain_dep ⟨D₀, _, hcD⟩ := source.space_l hZF hl
-    obtain_dep ⟨g, _, _, pg, gv⟩ := ep_repr_reindex_l hZF source family system limit hn hl hv hcJ hc' hca hd hcD hfX fx fv
-    obtain_dep ⟨k, hkX, fk, ks⟩ := source.projection_l hZF hm hl hr hE hcD
-    obtain_dep ⟨E₀, kv, hE₀⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
+    haveₛ⟨D₀, _, hcD⟩ := source.space_l hZF hl
+    haveₛ⟨g, _, _, pg, gv⟩ := ep_repr_reindex_l hZF source family system limit hn hl hv hcJ hc' hca hd hcD hfX fx fv
+    haveₛ⟨k, hkX, fk, ks⟩ := source.projection_l hZF hm hl hr hE hcD
+    haveₛ⟨E₀, kv, hE₀⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN target he fixed
       hcJ hl hm hc' hr hct hcD hE hkX fk (fun s x hsx => ((ks s x).mp hsx).2)
     have raw := (he.relation_l I hZF source.omega model target.1 hE₀ hH₀).mpr ((target.2 t H).mpr
       ⟨by chaseₛ, by chaseₛ, member⟩)
-    obtain_dep ⟨U, hcU⟩ := family.total l c₀ hl hc'
+    haveₛ⟨U, hcU⟩ := family.total l c₀ hl hc'
     haveₛ ultra := family.at_l via [hZF.1]
-    obtain_dep ⟨P, hPU, point⟩ := (ep_repr_atoms_l hZF family system limit hcU kv gv).2.mp raw
+    haveₛ⟨P, hPU, point⟩ := (ep_repr_atoms_l hZF family system limit hcU kv gv).2.mp raw
     have lk i (hi : M.mem i l) : M.mem i κ := source.below i (source.omega.transitive (ZF.modelsKP hZF) l hl i hi)
     refine_pack ⟨c₀, hcJ, U, measures c₀ U hcU, hcU, P, hPU, m, hm, n, hn, l, hl,
       r, finite r m hm (hr.mono_target_l lk), v, finite v n hn (hv.mono_target_l lk), hr, hv, hc', hct, hca, fun s hs => ?_⟩
     have sf := (hcD s).mp (ultra.base.bounds P hPU s hs)
-    obtain_dep ⟨x, _, y, _, sx, sy, xy⟩ := point s hs
+    haveₛ⟨x, _, y, _, sx, sy, xy⟩ := point s hs
     have ru := ((ks s x).mp sx).2
-    obtain_dep ⟨v', vv⟩ := cp0_exists_l (ZF.modelsKP hZF) hv sf
+    haveₛ⟨v', vv⟩ := cp0_exists_l (ZF.modelsKP hZF) hv sf
     have vy := (pg.2.2 s v' sf vv y).mp sy
     have hx := kb x (finite x m hm ru.1)
     have hy := (ff.bound_l vy).2
@@ -86,7 +88,7 @@ theoremₛ Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n 
     (source family coherent system limit model hN target he fixed hn hm ha hd) (hE hfX value)
     (trace : Eb_trace_d ω κ L K Y F m D E a f B) :
     ∀ t, M.mem t B ↔ Fn0_d m L t ∧ M.mem t H := by
-  obtain_dep ⟨B₀, J₀, U₀, R₀, ι, T₀, _, _, _, _, _, _, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
+  haveₛ⟨B₀, J₀, U₀, R₀, ι, T₀, _, _, _, _, _, _, kb, indices, range, rel, fb, fi, ids, seq, sub, spec⟩ := trace
   have eq : J₀ = J := hZF.1.eq_of_same_members J₀ J fun a => (indices a).trans (system.indices a).symm
   subst J₀
   have identity s x : Rd_entry_d s x ι ↔ M.mem s E ∧ x = s :=
@@ -98,25 +100,36 @@ theoremₛ Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n 
       hn hm ha ht hd hE hfX fb identity value
   balance via []
 
-/-- 一个源内代表的完整有限 L 幂迹由源内有界分离计算。 -/
-theoremₛ ep_source_trace_l ..
-    (source family coherent)
-    (hL : M.mem L X) (hF : M.mem F X)
-    (system limit model hN target he fixed hn hm ha hd hE hfX) (ff : Fn0_d D X f) (value) :
-    ∃ B', M.mem B' X ∧ ∀ t, M.mem t B' ↔ Fn0_d m L t ∧ M.mem t H := by
-  obtain_dep ⟨B, hB, trace⟩ := eb_trace_l hZF source hL hF system.indices
-    (value.elim fun _ h => h.1.index_l hZF system limit) hm hE hfX ff
-  exact ⟨B, hB, by balance [trace.read_l]⟩
+/-- 只要代表函数也在所属模型中，就能在那里计算整张迹。
+不要求该模型自己的超幂良基。 -/
+theoremₛ ep_source_trace_l {ω κ K K' L X R Y R' F J O Z A p T S q c C W d N V e n m D E a f H}
+    (source family coherent) (owner : Ep_source_d I ω κ K' Y R')
+    (hL : M.mem L Y) (hF : M.mem F Y)
+    (system limit model hN target he fixed hn hm ha hd hE hfX) (hfY : M.mem f Y)
+    (ff : Fn0_d D X f) (value) :
+    ∃ B, M.mem B Y ∧ ∀ t, M.mem t B ↔ Fn0_d m L t ∧ M.mem t H := by
+  have eq := hZF.1.eq_of_same_members K' K fun x =>
+    (owner.finite_l (ZF.modelsKP hZF) x).trans (source.finite_l (ZF.modelsKP hZF) x).symm
+  subst K'
+  have fn := ff.retarget_l (fun _ _ e => (rd_entry_transitive_l owner.transitive hfY e).2)
+  haveₛ⟨B,by',trace⟩ := eb_trace_l hZF owner hL hF system.indices
+    (value.elim fun _ h => h.1.index_l hZF system limit) hm hE hfY fn
+  exact ⟨B,by',trace.read_l hZFC source family coherent system limit model hN target he fixed
+    hn hm ha hd hE hfX value⟩
 
-/-- 自身源拥有扩展器时，超幂中支撑范围内的子集仍属于原源。 -/
-theoremₛ ep_set_source_l {ω κ K L X R F J O Z A p T S q c C W d N V e m B}
-    (source family coherent hL hF system limit model hN target he)
-    (range : M.IsRangeOf I N e) (fixed hm) (hB : M.mem B N) (bound : ∀ t, M.mem t B → Fn0_d m L t) : M.mem B X := by
-  obtain_dep ⟨H, hHB⟩ := (range B).mp hB
-  obtain_dep ⟨n, a, D, f, hn, _, ha, hd, hf, ff, value⟩ := ep_repr_surjective_l hZF family system limit (he.1.1.input_mem_of_pairMember hHB)
-  obtain_dep ⟨E, _, hE⟩ := source.space_l hZF hm
-  obtain_dep ⟨B', hB', read⟩ := ep_source_trace_l hZFC source family coherent hL hF system limit model hN target he fixed
-    hn hm ha hd hE hf ff ⟨H, value, hHB⟩
-  exact hZF.1.eq_of_same_members B' B (fun t => (read t).trans ⟨And.right, fun ht => ⟨bound t ht, ht⟩⟩) ▸ hB'
+/-- 有限 L 幂子集可由有界集值函数表示。其图只需单向的有限幂子集包含即可搬运。 -/
+theoremₛ ep_set_source_l {ω κ K K' L X R Y R' F J O Z A p T S q c C W d N V e m B}
+    (source family coherent owner) (subsets : Ea_subset_d ω κ X Y)
+    (hL hF system limit model hN target he)
+    (range : M.IsRangeOf I N e) (fixed hm) (hB : M.mem B N)
+    (bound : ∀ t, M.mem t B → Fn0_d m L t) : M.mem B Y := by
+  haveₛ⟨E,_,hE⟩ := source.space_l hZF hm
+  haveₛ⟨_,n,a,D,f,hn,_,ha,hd,hf,ff,small,value⟩ :=
+    ep_bounded_repr_l hZFC source family coherent system limit model hN target he range fixed hm hE hB bound
+  have fy := subsets.set_function_l hZF source owner hn hm hd hE hf ff small
+  haveₛ⟨B',by',read⟩ := ep_source_trace_l hZFC source family coherent owner hL hF
+    system limit model hN target he fixed hn hm ha hd hE hf fy ff value
+  exact hZF.1.eq_of_same_members B' B (fun t => (read t).trans
+    ⟨And.right,fun ht => ⟨bound t ht,ht⟩⟩) ▸ by'
 
 end YesMetaZFC.SetTheory.LargeCardinal

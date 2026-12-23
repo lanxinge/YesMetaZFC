@@ -25,15 +25,15 @@ include hw od ot g wd next
 
 theoremₛ index_l {T} (te : M.mem T E) :
     ∃ e, M.mem e E ∧ M.IsSetInjectionFromTo I e T κ := by
-  obtain_dep ⟨_, _, _, _, lim, dt, _⟩ := g.slice
+  haveₛ⟨_, _, _, _, lim, dt, _⟩ := g.slice
   have m := g.toLr_map_d
-  obtain_dep ⟨Y, ty⟩ := m.value_l (g.subLevel T (g.subPart T te))
+  haveₛ⟨Y, ty⟩ := m.value_l (g.subLevel T (g.subPart T te))
   have yf := (m.mem_l Z hw ty g.part).mp te
-  obtain_dep ⟨R, hr⟩ := ZF.h_exists_l J W (next.isCardinal W J)
+  haveₛ⟨R, hr⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   have eq : F = R.val := Z.1.eq_of_same_members _ _ fun x =>
     (g.targetPart x).trans (dj_region_l Z hw hr x).symm
   have yr : M.mem Y R.val := eq ▸ yf
-  obtain_dep ⟨e, er, inj⟩ := dj_region_number_l Z hw (d := d) (t := t) wd dt lim next hr yr
+  haveₛ⟨e, er, inj⟩ := dj_region_number_l Z hw (d := d) (t := t) wd dt lim next hr yr
   exact dj_pull_number_l Z hw m g.part g.move ty ⟨e, eq.symm ▸ er, inj⟩
 
 theoremₛ trace_l .. (te) :

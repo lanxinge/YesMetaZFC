@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.QuotientCompilation
 import YesMetaZFC.Model.SetTheory.Internal.QuotientParameters
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 将实际实参代入内部译文
 
@@ -33,14 +34,14 @@ theoremₛ Sq_compile_d.apply_l {v : Fin 2 → M.Domain} (π : Env V 2)
         ∀ f' g, Senv_update_d I f i x f' → M.mem g D → Senv_agree_d I s h g → M.PairMember I s x g →
           (Ssat_d I Y S D G m t g ↔ Ssat_d I X R E F n r f') := by
   have iw := hw.transitive (ZF.modelsKP Z) s sw i (bs i ib)
-  obtain_dep ⟨a,sa,aw⟩ := hw.1.2 s sw
-  obtain_dep ⟨m₀,G₀,t₀,h₀,correct⟩ := body n F prog
+  haveₛ⟨a,sa,aw⟩ := hw.1.2 s sw
+  haveₛ⟨m₀,G₀,t₀,h₀,correct⟩ := body n F prog
   let w : Fin 4 → M.Domain := Fin.cases i (Fin.cases s v)
   have slots : ∀ u, M.mem (w u) a := Fin.cases ((sa i).mpr (.inl (bs i ib)))
     (Fin.cases sa.predecessor_mem (fun u => (sa _).mpr (.inl (par u).1)))
-  obtain_dep ⟨m₁,G₁,t₁,h₁,col⟩ := fillₛ sfm_template_l via [h₀.program, φ.code.closed]
-  obtain_dep ⟨m₂,G₂,t₂,h₂,and'⟩ := sfm_and_l I Z hw h₁.program h₁.root (h₁.span _ h₀.root)
-  obtain_dep ⟨m₃,G₃,t₃,h₃,ex⟩ := sfm_ex_l I Z hw h₂.program iw h₂.root
+  haveₛ⟨m₁,G₁,t₁,h₁,col⟩ := sfm_template_l via [h₀.program, φ.code.closed]
+  haveₛ⟨m₂,G₂,t₂,h₂,and'⟩ := sfm_and_l I Z hw h₁.program h₁.root (h₁.span _ h₀.root)
+  haveₛ⟨m₃,G₃,t₃,h₃,ex⟩ := sfm_ex_l I Z hw h₂.program iw h₂.root
   refine ⟨m₃,G₃,t₃,h₃.program,h₃.root,?_⟩
   intro x xx xy exists' name f' g uf gd agree sx
   have rel := fh.congr_l I (h := g) fun j y jb => agree j y (bs j jb)
@@ -64,8 +65,8 @@ theoremₛ Sq_compile_d.apply_l {v : Fin 2 → M.Domain} (π : Env V 2)
   · rintro ⟨p,g',py,ug,holds⟩
     exact ((eq py ug).mp holds).2
   · intro holds
-    obtain_dep ⟨p,ok⟩ := exists'
-    obtain_dep ⟨g',ug,_⟩ := senv_update_exists_l I Z ((space g).mp gd) iw p.property
+    haveₛ⟨p,ok⟩ := exists'
+    haveₛ⟨g',ug,_⟩ := senv_update_exists_l I Z ((space g).mp gd) iw p.property
     exact ⟨p.val,g',p.property,ug,(eq p.property ug).mpr ⟨ok,holds⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

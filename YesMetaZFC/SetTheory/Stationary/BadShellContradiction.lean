@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.BadShellWindow
 import YesMetaZFC.SetTheory.Stationary.CountableCompatibleInitial
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonEnvironment
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一初等图中的坏壳反证
 
@@ -23,7 +24,7 @@ theoremₛ bh_bad_image_l {ω δ κ L V R A V₀ N S B i κ' K U E Z K' U' E' Z'
     Rr_truth_d I (n := 5) N S
       (bh_bad_m (𝒞 := kpair_convention_l) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
       (Fin.cases Z' (Fin.cases E' (Fin.cases U' (Fin.cases K' (Fin.cases κ' (fun _ => ω)))))) := by
-  obtain_dep ⟨c,d,mv,mn,map,zv,_⟩ := strong.models
+  haveₛ⟨c,d,mv,mn,map,zv,_⟩ := strong.models
   have vt := v_transitive_l I rank
   have hwκ := ed_critical_omega_l I hZF hω strong.embedding vt strong.transitive strong.critical
   have hwV := vt κ strong.critical.source ω hwκ
@@ -81,10 +82,9 @@ theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀
     (target : Smem_d I e U' T) (skolem : Ssk_d I ω e U' u C Q D F G)
     (hDX : M.mem D X) (hGX : M.mem G X) (hbU : M.mem b U') (hbX : M.mem b X)
     (htb : M.mem t b) (hit : Ch_hit_d b X t) (hbE : M.mem b E') : False := by
-  obtain_dep ⟨_,_,mv,mn,map,_,zn⟩ := strong.models
+  haveₛ⟨_,_,mv,mn,map,_,zn⟩ := strong.models
   chaseₛ as hEN : M.mem E' N
-  obtain_dep ⟨Z',K',β,P,Y,a,W,g,iz,ik,hβ,rankP,sy,ey,zy,_,hYN,hgN,gi,hbY,hitY,ending,_,_,_⟩ :=
-    (fillₛ ch_target_end_l via [])
+  haveₛ⟨Z',K',β,P,Y,a,W,g,iz,ik,hβ,rankP,sy,ey,zy,_,hYN,hgN,gi,hbY,hitY,ending,_,_,_⟩ := ch_target_end_l via []
   haveₛ badImage := bh_bad_image_l via [strong]
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,strong.omega_mem⟩⟩
   let 𝒩 := rt_model_l N nn
@@ -108,7 +108,7 @@ theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀
   have inside : Bh_bad_d J w k v u' e' z := read.mp badImage
   apply inside.2.2.2.2
   -- 原生目标中重新取得成员结构码；所有公式的初等性已由 ST8 证明。
-  obtain_dep ⟨c',R',d',S',my,subY,elemY,_,_⟩ := rt_selem_recover_l Z₀ strong.transitive nn native
+  haveₛ⟨c',R',d',S',my,subY,elemY,_,_⟩ := rt_selem_recover_l Z₀ strong.transitive nn native
     hω strong.omega_mem u'.property hYN target sy ey
   have ey' : Bh_elem_d J w u' y := ⟨c',R',d',S',my,subY,elemY⟩
   let f : (𝒩).Domain := ⟨g,hgN⟩
@@ -140,7 +140,7 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
     (bad : Bh_badset_d I ω κ K U E A) (stationary : Fs_stationary_d I ω U F A)
     (hbE) (hb : Ct_cond_d I ω V b) : ¬ Ct_compatible_d I ω V A b := by
   rintro ⟨p,hp,pa,pb⟩
-  obtain_dep ⟨_,_,mv,mn,map,_,_⟩ := strong.models
+  haveₛ⟨_,_,mv,mn,map,_,_⟩ := strong.models
   have vt := v_transitive_l I rank
   have hkδ := ZF.v_ordinal_height_l Z₀ rank strong.critical.ordinal strong.critical.source
   haveₛ hKV := ZF.v_mem_l via [Z₀, hkδ]
@@ -152,10 +152,10 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
   chaseₛ [map.1] at K as ⟨K',_,ik⟩
   have hKU := (power K).mpr (fun _ h => h)
   have hK'U' := (map.member_l I Z₀ hω mv mn ik imageU).mp hKU
-  obtain_dep ⟨e,T,mt,rt⟩ := smdl_membership_l I Z₀ ⟨K',hK'U'⟩
+  haveₛ⟨e,T,mt,rt⟩ := smdl_membership_l I Z₀ ⟨K',hK'U'⟩
   have target : Smem_d I e U' T := ⟨mt,rt⟩
-  obtain_dep ⟨u,C,Q,D,F₀,G,skolem⟩ := ssk_exists_l I hZFC hω e mt.2.1
-  obtain_dep ⟨χ,H,B,regular,above,hH,bh,smallB,hwB,hqB,hDB,hGB,hVH⟩ := fj_environment_l hZFC hω ω q D G V
+  haveₛ⟨u,C,Q,D,F₀,G,skolem⟩ := ssk_exists_l I hZFC hω e mt.2.1
+  haveₛ⟨χ,H,B,regular,above,hH,bh,smallB,hwB,hqB,hDB,hGB,hVH⟩ := fj_environment_l hZFC hω ω q D G V
   have ht := ZF.h_transitive_l I Z₀ hH
   letₛ B₂ := ⟪(B ∪ {A} as B₁) ∪ {b}⟫ with addb
   have old : M.MemberSubset B B₂ := fun x hx => (addb x).mpr (Or.inl ((hB₁ x).mpr (Or.inl hx)))
@@ -165,9 +165,9 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
   have b₂H : M.MemberSubset B₂ H := fun x hx => ((addb x).mp hx).elim
     (fun h => ((hB₁ x).mp h).elim (bh x) (fun eq => eq ▸ ht V hVH A hAV))
     (fun eq => eq ▸ ht V hVH b hb.1.1)
-  obtain_dep ⟨c,R',mh,mr⟩ := smdl_membership_l I Z₀ ⟨ω,bh ω hwB⟩
+  haveₛ⟨c,R',mh,mr⟩ := smdl_membership_l I Z₀ ⟨ω,bh ω hwB⟩
   have model : Smem_d I c H R' := ⟨mh,mr⟩
-  obtain_dep ⟨X,d,S',Z,t,sx,ex,bx,count,_,hbX,hZA,hitA,htb,hitb⟩ :=
+  haveₛ⟨X,d,S',Z,t,sx,ex,bx,count,_,hbX,hZA,hitA,htb,hitb⟩ :=
     ch_compatible_initial_l I hZFC hω limit rank ha hb hp.1 pa pb model.1 (ht V hVH) b₂H smallB₂ haB₂ hbB₂
   have union := stationary.union_l I Z₀ hω
   have trace : Sp_inter_d U X Z := fun x => ⟨fun hx => ⟨hitA.1 x hx,(union x).mpr (hitA.2.1 x hx)⟩,

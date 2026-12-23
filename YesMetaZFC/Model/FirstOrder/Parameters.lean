@@ -15,7 +15,7 @@ theoremₛ merge_m {P} (η : Env M [] P) (ν : Env M [] Q) :
   | nil => exact_pack ⟨Q, ν, VariableRenaming.empty, VariableRenaming.id, (fun v => nomatch v), fun _ => rfl⟩
   | cons s P ih =>
     let η' : Env M [] P := ⟨η.boundVal, fun v => η.freeVal (.there v)⟩
-    obtain_dep ⟨R, a, i, j, hi, hj⟩ := ih η'
+    haveₛ⟨R, a, i, j, hi, hj⟩ := ih η'
     refine_pack ⟨s :: R, a.pushFree (η.freeVal .here), VariableRenaming.lift i, fun v => .there (j v), ?_, fun v => hj v⟩
     intro t v; cases v with | here => rfl | there v => exact hi v
 

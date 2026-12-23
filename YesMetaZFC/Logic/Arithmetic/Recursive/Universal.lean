@@ -82,8 +82,8 @@ private theoremₛ bind_m {f : Nat → Nat} {g : Nat → Nat → Nat} {a b : Nat
     rcases h.1 k with e | e
     · exact .inl (by simp [bind_l, e])
     · simpa [bind_l, e] using j.1 k
-  · obtain_dep ⟨m, hm⟩ := h.2
-    obtain_dep ⟨n, hn⟩ := j.2
+  · haveₛ⟨m, hm⟩ := h.2
+    haveₛ⟨n, hn⟩ := j.2
     exact ⟨max m n, fun k hk => by simp [bind_l, hm k (Nat.le_trans (Nat.le_max_left _ _) hk),
       hn k (Nat.le_trans (Nat.le_max_right _ _) hk)]⟩
 
@@ -96,7 +96,7 @@ private theoremₛ delay_m (c x a)
     · change sim_l (k+1) (index_l c) x = 0 ∨ sim_l (k+1) (index_l c) x = a+1
       rw [layer_m]
       exact h.1 k
-  · obtain_dep ⟨b, hb⟩ := h.2
+  · haveₛ⟨b, hb⟩ := h.2
     refine ⟨b+1, fun k hk => ?_⟩
     cases k with
     | zero => omega

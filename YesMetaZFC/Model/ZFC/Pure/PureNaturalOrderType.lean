@@ -43,7 +43,7 @@ theoremₛ exists_body (hℳ) {relation carrier : Carrier ℳ}
     (hNatural : (E hℳ).relation .isNaturalDiscreteLinearOrder (.cons relation (.cons carrier .nil))) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons relation (.cons carrier .nil)))) := by
   have hOrder := (natural_order_correct hℳ relation carrier).mp hNatural
-  obtain_dep ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
+  haveₛ⟨output,hOutput,hIso⟩ := natural_type_exists hℳ hOrder.1 hOrder.2.2 hOrder.2.1
   exact ⟨output,(body_correct hℳ relation carrier output).mpr ⟨hNatural,(specification_correct hℳ hOrder.1 output).mpr ⟨hOutput,hIso⟩⟩⟩
 
 theoremₛ functional (hℳ relation carrier) :
@@ -54,8 +54,8 @@ theoremₛ functional (hℳ relation carrier) :
   have hF := (body_correct hℳ relation carrier first).mp hFirst
   have hS := (body_correct hℳ relation carrier second).mp hSecond
   have hOrder := (natural_order_correct hℳ relation carrier).mp hF.1
-  obtain_dep ⟨hFirst,f,hFIso⟩ := (specification_correct hℳ hOrder.1 first).mp hF.2
-  obtain_dep ⟨hSecond,g,hGIso⟩ := (specification_correct hℳ hOrder.1 second).mp hS.2
+  haveₛ⟨hFirst,f,hFIso⟩ := (specification_correct hℳ hOrder.1 first).mp hF.2
+  haveₛ⟨hSecond,g,hGIso⟩ := (specification_correct hℳ hOrder.1 second).mp hS.2
   balance [natural_type_unique, hOrder.1, hOrder.2.2]
 
 theoremₛ agrees (hℳ) ..

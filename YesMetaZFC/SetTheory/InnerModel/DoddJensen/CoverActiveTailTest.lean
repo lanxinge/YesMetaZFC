@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverActiveNormal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 沿坍塌列判定 Q 和 R 的图
 
@@ -24,7 +25,7 @@ include t nf
 
 theoremₛ Ra_measured_m.section_l (xw : M.mem x W) (zd : M.mem z d) :
     ∃ w, M.mem w W ∧ Ra_section_d W F x z w := by
-  obtain_dep ⟨p,pw,xz⟩ := (t.base_l Z).closed.pair_l k xw (t.tall z zd)
+  haveₛ⟨p,pw,xz⟩ := (t.base_l Z).closed.pair_l k xw (t.tall z zd)
   balance via [(t.bound_l Z nf).2.1 p pw]
 
 private theoremₛ Ra_measured_m.positive_set_l (xw) :
@@ -34,7 +35,7 @@ private theoremₛ Ra_measured_m.positive_set_l (xw) :
     delta0 := deltaₛ ra_pos_delta_l .. }
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases F (fun _ => x)),fun _ => W⟩
   have sat i : φ.denote ρ i ↔ Ra_pos_d W F x i := readₛ ra_pos_sat_l Z.1 ..
-  obtain_dep ⟨A,ay,cut⟩ := ja_separation_l Z t.next t.outer t.endpoint φ ρ
+  haveₛ⟨A,ay,cut⟩ := ja_separation_l Z t.next t.outer t.endpoint φ ρ
     (Fin.cases (t.inside_l Z) (Fin.cases (t.mem_l Z nf) (fun _ => (ja_step_spec_l K t.step).2.1 x xw)))
   exact ⟨A,ay,fun i => (cut i).trans (and_congr Iff.rfl (sat i))⟩
 
@@ -46,7 +47,7 @@ private theoremₛ Ra_measured_m.fiber_set_l (xw) (yw : M.mem y W) :
   let ρ : Env M 4 := ⟨Fin.cases W (Fin.cases F (Fin.cases x (fun _ => y))),fun _ => W⟩
   have sat i : φ.denote ρ i ↔ Ra_section_d W F x i y := readₛ ra_section_sat_l Z.1 ..
   have sub := (ja_step_spec_l K t.step).2.1
-  obtain_dep ⟨A,ay,cut⟩ := ja_separation_l Z t.next t.outer t.endpoint φ ρ
+  haveₛ⟨A,ay,cut⟩ := ja_separation_l Z t.next t.outer t.endpoint φ ρ
     (Fin.cases (t.inside_l Z) (Fin.cases (t.mem_l Z nf) (Fin.cases (sub _ xw) (fun _ => sub _ yw))))
   exact ⟨A,ay,fun i => (cut i).trans (and_congr Iff.rfl (sat i))⟩
 
@@ -56,34 +57,34 @@ include col read xw
 
 theoremₛ quant_l (q : Ra_qgraph_d d U W F G) (ans : Dj_late_answer_d false l c W F x y) :
     Rd_entry_d x y G := by
-  obtain_dep ⟨u,_,xu⟩ := q.1.2.1 x xw
-  obtain_dep ⟨i,il,tail⟩ := ans
+  haveₛ⟨u,_,xu⟩ := q.1.2.1 x xw
+  haveₛ⟨i,il,tail⟩ := ans
   have fn := fn0_function_l k (t.bound_l Z nf)
   have eq : u = y := by
     apply Z.1.eq_of_same_members
     intro a
     refine (q.2 x u xu a).trans ⟨?_,?_⟩
     · rintro ⟨_,rfl,A,au,test⟩
-      obtain_dep ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
-      obtain_dep ⟨w,_,v⟩ := t.section_l Z nf xw (col.bound_l jz).2
+      haveₛ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
+      haveₛ⟨w,_,v⟩ := t.section_l Z nf xw (col.bound_l jz).2
       have hit := tail jl ji jz v
-      obtain_dep ⟨_,_,tag,pw⟩ := v
-      obtain_dep ⟨b,bw⟩ := (Ra_pos_d.read_l (t.base_l Z).trans fn tag pw).mp ((test z).mp za).2
+      haveₛ⟨_,_,tag,pw⟩ := v
+      haveₛ⟨b,bw⟩ := (Ra_pos_d.read_l (t.base_l Z).trans fn tag pw).mp ((test z).mp za).2
       exact ((hit.resolve_right (fun f => f.1 b bw)).2 _).mpr (.inl rfl)
     · intro ay
       have yes {j z} (jl : M.mem j l) (ji : ¬ M.mem j i) (jz : Rd_entry_d j z c) :
           a = x ∧ Ra_pos_d W F x z := by
-        obtain_dep ⟨w,_,v⟩ := t.section_l Z nf xw (col.bound_l jz).2
+        haveₛ⟨w,_,v⟩ := t.section_l Z nf xw (col.bound_l jz).2
         have hit := (tail jl ji jz v).resolve_right (fun f => f.2 a ay)
-        obtain_dep ⟨_,_,tag,pw⟩ := v
+        haveₛ⟨_,_,tag,pw⟩ := v
         refine ⟨((hit.2 a).mp ay).elim id id,(Ra_pos_d.read_l (t.base_l Z).trans fn tag pw).mpr ?_⟩
         exact Classical.byContradiction fun no => hit.1 fun b bw => no ⟨b,bw⟩
-      obtain_dep ⟨z,_,iz⟩ := col.2.1 i il
+      haveₛ⟨z,_,iz⟩ := col.2.1 i il
       have ax := (yes il (KP.mem_irrefl_d k i) iz).1
-      obtain_dep ⟨A,at',test⟩ := t.positive_set_l Z nf xw
+      haveₛ⟨A,at',test⟩ := t.positive_set_l Z nf xw
       refine ⟨ax.symm ▸ xw,ax,A,read.accept at' ⟨fun z za => ((test z).mp za).1,i,il,?_⟩,test⟩
       intro j jl ji
-      obtain_dep ⟨w,wd,jw⟩ := col.2.1 j jl
+      haveₛ⟨w,wd,jw⟩ := col.2.1 j jl
       balance via []
   exact eq ▸ xu
 
@@ -92,22 +93,22 @@ theoremₛ return_l (ol : M.IsOrdinal l)
     (cof : ∀ a, M.mem a d → ∃ j z, M.mem j l ∧ Rd_entry_d j z c ∧ M.mem a z)
     (g : Ra_rgraph_d d U W F G) (ans : Dj_late_answer_d true l c W F x y) : Rd_entry_d x y G := by
   chaseₛ [g.1, xw] at x as ⟨u,_,xu⟩
-  obtain_dep ⟨i,il,tail⟩ := ans
+  haveₛ⟨i,il,tail⟩ := ans
   have eq : u = y := by
     apply Z.1.eq_of_same_members
     intro a
     refine (g.2 x u xu a).trans ⟨?_,?_⟩
     · rintro ⟨_,ad,A,au,test⟩
-      obtain_dep ⟨m,v,ml,mv,av⟩ := cof a ad
+      haveₛ⟨m,v,ml,mv,av⟩ := cof a ad
       have both : ∃ j z, M.mem j l ∧ ¬ M.mem j i ∧ ¬ M.mem j m ∧ Rd_entry_d j z c ∧ M.mem z A := by
         rcases ol.compare_eq_l Z.1 il ml with rfl | lt | gt
-        · obtain_dep ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
+        · haveₛ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
           balance via []
-        · obtain_dep ⟨j,z,jl,jm,jz,za⟩ := read.meet au ml
+        · haveₛ⟨j,z,jl,jm,jz,za⟩ := read.meet au ml
           exact ⟨j,z,jl,fun ji => jm ((ol.mem ml).transitive _ lt _ ji),jm,jz,za⟩
-        · obtain_dep ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
+        · haveₛ⟨j,z,jl,ji,jz,za⟩ := read.meet au il
           exact ⟨j,z,jl,ji,fun jm => ji ((ol.mem il).transitive _ gt _ jm),jz,za⟩
-      obtain_dep ⟨j,z,jl,ji,jm,jz,za⟩ := both
+      haveₛ⟨j,z,jl,ji,jm,jz,za⟩ := both
       have az : M.mem a z := by
         rcases ol.compare_eq_l Z.1 ml jl with rfl | lt | gt
         · chaseₛ
@@ -118,13 +119,13 @@ theoremₛ return_l (ol : M.IsOrdinal l)
     · intro ay
       have yes {j z} (jl : M.mem j l) (ji : ¬ M.mem j i) (jz : Rd_entry_d j z c) :
           M.mem a z ∧ Ra_section_d W F x z a := by
-        obtain_dep ⟨w,_,v⟩ := t.section_l Z nf xw (col.bound_l jz).2
+        haveₛ⟨w,_,v⟩ := t.section_l Z nf xw (col.bound_l jz).2
         have hit := (tail jl ji jz v).resolve_right (fun f => f.2 a ay)
         obtain rfl := ((hit.2 a).mp ay).elim id id
         exact ⟨hit.1,v⟩
       chaseₛ [col] at i as ⟨z,zd,iz⟩
       have ad := t.ordinal.transitive z zd a (yes il (KP.mem_irrefl_d k i) iz).1
-      obtain_dep ⟨A,at',test⟩ := t.fiber_set_l Z nf xw (t.tall _ ad)
+      haveₛ⟨A,at',test⟩ := t.fiber_set_l Z nf xw (t.tall _ ad)
       refine ⟨t.tall _ ad,ad,A,read.accept at' ⟨fun z za => ((test z).mp za).1,i,il,?_⟩,test⟩
       intro j jl ji
       chaseₛ [col] at j as ⟨w,wd,jw⟩

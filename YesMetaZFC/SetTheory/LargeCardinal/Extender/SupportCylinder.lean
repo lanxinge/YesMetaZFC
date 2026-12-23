@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SupportNames
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 与旧测度分量逐项核对
 
@@ -32,13 +33,13 @@ theoremₛ Ew_source_d.cylinder_l (cl : Rd_closed_d X) (nw : M.mem n ω)
   · rintro ⟨U,au,tu⟩
     exact ⟨n,a,U,T,nw,inj,au,tu,fun _ fe _ c h _ g => cp0_unique_l Z.1 inj.1 fe c g ▸ h⟩
   · intro large
-    obtain_dep ⟨U,au⟩ := base.measures.total n a nw inj.1
-    obtain_dep ⟨Q,qx,diff⟩ := cl.exists_l k .diff dx tx dx
+    haveₛ⟨U,au⟩ := base.measures.total n a nw inj.1
+    haveₛ⟨Q,qx,diff⟩ := cl.exists_l k .diff dx tx dx
     rcases (base.measures.at_l Z.1 au inj.1 sp).decides T Q tx sub qx diff with yes | no
     · balance via []
     · have miss : Ew_big_d ω d ζ F (fun e => ∃ t, Cp0_d n ζ d a e t ∧ ¬ M.mem t T) :=
         ⟨n,a,U,Q,nw,inj,au,no,fun _ _ t c h => ⟨t,c,((diff t).mp h).2⟩⟩
-      obtain_dep ⟨_,_,all,t,c,neg⟩ := large.compatible_l Z base hw miss
+      haveₛ⟨_,_,all,t,c,neg⟩ := large.compatible_l Z base hw miss
       exact (neg (all t c)).elim
 
 theoremₛ Eg_check_d.raw_l {o} (cl) (ob : M.IsOrdinal β)
@@ -47,7 +48,7 @@ theoremₛ Eg_check_d.raw_l {o} (cl) (ob : M.IsOrdinal β)
     (p₀ : Rd_triple_d p m a f) (q₀ : Rd_triple_d q n b g) (tv : M.mem T V)
     (check : Eg_check_d o ω V d ζ C m a f n b g c T) :
     Eg_hit_d F c T ↔ Ew_cmp_d o ω d ζ F p q := by
-  obtain_dep ⟨l,lw,inj,r,_,s,_,fr,fs,ca,cb,D,dv',hD,E,ev,hE,G,gv,hG,truth⟩ := check
+  haveₛ⟨l,lw,inj,r,_,s,_,fr,fs,ca,cb,D,dv',hD,E,ev,hE,G,gv,hG,truth⟩ := check
   haveₛ sp := hD.space_l via [left.1]
   haveₛ sq := hE.space_l via [right.1]
   haveₛ sc := hG.space_l via []
@@ -56,19 +57,19 @@ theoremₛ Eg_check_d.raw_l {o} (cl) (ob : M.IsOrdinal β)
   rw [base.cylinder_l Z hw cl lw inj (vx _ gv) sc (vx _ tv) truth.1,ew_cmp_iff_l]
   constructor
   · refine fun yes => yes.mono_l fun e fe h x y px qy => ?_
-    obtain_dep ⟨t,ct⟩ := cp0_exists_l k inj.1 fe
-    obtain_dep ⟨u,ru⟩ := cp0_exists_l k fr ct.1
-    obtain_dep ⟨v,sv⟩ := cp0_exists_l k fs ct.1
-    obtain_dep ⟨u',cu,ux⟩ := (Ew_value_d.read_l p₀).mp px
-    obtain_dep ⟨v',cv,vy⟩ := (Ew_value_d.read_l q₀).mp qy
+    haveₛ⟨t,ct⟩ := cp0_exists_l k inj.1 fe
+    haveₛ⟨u,ru⟩ := cp0_exists_l k fr ct.1
+    haveₛ⟨v,sv⟩ := cp0_exists_l k fs ct.1
+    haveₛ⟨u',cu,ux⟩ := (Ew_value_d.read_l p₀).mp px
+    haveₛ⟨v',cv,vy⟩ := (Ew_value_d.read_l q₀).mp qy
     obtain rfl := cp0_unique_l Z.1 ca.1 fe (Cp0_d.assoc_l inj.1 fr ca fe ct ru) cu
     obtain rfl := cp0_unique_l Z.1 cb.1 fe (Cp0_d.assoc_l inj.1 fs cb fe ct sv) cv
     balance [truth.read_l, ct.1]
   · refine fun yes => yes.mono_l fun e fe h t ct => ?_
-    obtain_dep ⟨u,ru⟩ := cp0_exists_l k fr ct.1
-    obtain_dep ⟨v,sv⟩ := cp0_exists_l k fs ct.1
-    obtain_dep ⟨x,_,ux⟩ := fn.2.1 u ((sp u).mpr ru.1)
-    obtain_dep ⟨y,_,vy⟩ := gn.2.1 v ((sq v).mpr sv.1)
+    haveₛ⟨u,ru⟩ := cp0_exists_l k fr ct.1
+    haveₛ⟨v,sv⟩ := cp0_exists_l k fs ct.1
+    haveₛ⟨x,_,ux⟩ := fn.2.1 u ((sp u).mpr ru.1)
+    haveₛ⟨y,_,vy⟩ := gn.2.1 v ((sq v).mpr sv.1)
     exact (fillₛ truth.read_l via [k, ct.1]).mpr
       (h x y ((Ew_value_d.read_l p₀).mpr ⟨u,Cp0_d.assoc_l inj.1 fr ca fe ct ru,ux⟩)
         ((Ew_value_d.read_l q₀).mpr ⟨v,Cp0_d.assoc_l inj.1 fs cb fe ct sv,vy⟩))

@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.Forcing.Names.ActualValuation
 import YesMetaZFC.Model.Forcing.Names.SequenceForcing
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可定义类力迫的实际名字求值
 
@@ -27,11 +28,11 @@ theoremₛ cv_supp_image_l {M : Structure.{u}} {N : Structure.{v}} (K : M.Models
   · intro supp t ht z hz
     obtain ⟨t₀,ht₀,rfl⟩ := (full S t).mp ht
     obtain ⟨z₀,hz₀,rfl⟩ := (full t₀ z).mp hz
-    obtain_dep ⟨s,p,pair,hs,hp⟩ := supp t₀ ht₀ z₀ hz₀
+    haveₛ⟨s,p,pair,hs,hp⟩ := supp t₀ ht₀ z₀ hz₀
     exact ⟨e s,e p,image_kpair_l e full pair,mem.mpr hs,(h p).mp hp⟩
   · intro supp t ht z hz
-    obtain_dep ⟨s,p,pair,hs,hp⟩ := supp (e t) (mem.mpr ht) (e z) (mem.mpr hz)
-    obtain_dep ⟨s₀,p₀,code,rfl,rfl⟩ := fillₛ image_kpair_pull_l via []
+    haveₛ⟨s,p,pair,hs,hp⟩ := supp (e t) (mem.mpr ht) (e z) (mem.mpr hz)
+    haveₛ⟨s₀,p₀,code,rfl,rfl⟩ := image_kpair_pull_l via []
     balance [mem.mp]
 
 noncomputable defₛ Cv_name_d {V : Mv_bg_m.{u}} (K : V.world_m) (P : V.model.Domain) (t : K.native_l.Domain) : Prop :=
@@ -90,9 +91,9 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
       ⟨fun ⟨S,hS,tS,hs⟩ => ⟨⟨S,hS⟩,tS,hs⟩,fun ⟨S,tS,hs⟩ => ⟨S.val,S.property,tS,hs⟩⟩))
   have from_set {B t : K.native_l.Domain} (sub : ∀ b, K.native_l.mem b B → V.model.mem b.val P)
       (nt : Name_d K.native_l B t) : V.model.mem t.val A := by
-    obtain_dep ⟨S,tS,hS⟩ := nt
+    haveₛ⟨S,tS,hS⟩ := nt
     exact (name t).mpr ⟨S,mem.mpr tS,(support S).mp (fun s hs z hz => by
-      obtain_dep ⟨u,b,p,hu,hb⟩ := hS s hs z hz
+      haveₛ⟨u,b,p,hu,hb⟩ := hS s hs z hz
       balance via [])⟩
   obtainₛ b₀ from hH
   let b : K.native_l.Domain := ⟨b₀,pK _ (hP _ hb₀)⟩
@@ -101,12 +102,12 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
   have Bsub x (h : K.native_l.mem x B₀) : V.model.mem x.val P :=
     ((single x).mp h).symm ▸ hP _ hb₀
   have nonempty : ∃ a, V.model.mem a A := by
-    obtain_dep ⟨t,_,nt,_⟩ := zf_check_l K.native_l Z bB b
+    haveₛ⟨t,_,nt,_⟩ := zf_check_l K.native_l Z bB b
     exact ⟨t.val,from_set Bsub nt⟩
-  obtain_dep ⟨R,X,F,edges,ev⟩ := nv_eval_exists_l V.zf H A
+  haveₛ⟨R,X,F,edges,ev⟩ := nv_eval_exists_l V.zf H A
   obtainₛ t from nonempty
   chaseₛ [ev.function] at t as ⟨x,hx,_⟩
-  obtain_dep ⟨c,Lr,lc,lr⟩ := smdl_membership_l J V.zf ⟨x,hx⟩
+  haveₛ⟨c,Lr,lc,lr⟩ := smdl_membership_l J V.zf ⟨x,hx⟩
   let L : V.world_m := ⟨c,X,Lr,lc⟩
   have total' (t : K.native_l.Domain) (ht : V.model.mem t.val A) :
       ∃ x : L.native_l.Domain, V.model.PairMember J t.val x.val F := by
@@ -120,7 +121,7 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
         V.model.PairMember J s.val y F := by
     refine ((ev.graph_l.2 _ _ tx).2.2 y).trans ⟨?_,?_⟩
     · rintro ⟨s,sA,st,sy⟩
-      obtain_dep ⟨_,_,a,aH,sa⟩ := (edges.read _ _).mp st
+      haveₛ⟨_,_,a,aH,sa⟩ := (edges.read _ _).mp st
       let s₀ : K.native_l.Domain := ⟨s,src s sA⟩
       let a₀ : K.native_l.Domain := ⟨a,pK _ (hP _ aH)⟩
       exact ⟨s₀,a₀,(edge s₀ a₀ t).mpr sa,aH,sy⟩
@@ -135,8 +136,8 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
   -- 对地对象作观察者内部的成员归纳。规范名字图把每个前驱送到对应的子名字。
   have check (b a t : K.native_l.Domain) (bh : V.model.mem b.val H) (ct : Check_d K.native_l b a t) :
       V.model.PairMember J t.val a.val F := by
-    obtain_dep ⟨t',tt'⟩ := total' t (ck_name b a t bh ct)
-    obtain_dep ⟨G,graph,ag⟩ := ct
+    haveₛ⟨t',tt'⟩ := total' t (ck_name b a t bh ct)
+    haveₛ⟨G,graph,ag⟩ := ct
     let ρ : Env V.model 2 := ⟨fun i => [G.val,F].get i,fun _ => F⟩
     let θ : UnarySchema 2 := {code := closedₛ set! (x v z) ⟪∀ u y, ⟨x, u⟩[kpair_convention_l] ∈ v →
       ⟨u, y⟩[kpair_convention_l] ∈ z → y = x⟫}
@@ -146,35 +147,35 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
       rfl
     have recover a (ih : ∀ y, V.model.mem y a → θ.denote ρ y) : θ.denote ρ a := (read a).mpr (by
       intro t x ag tx
-      obtain_dep ⟨a₀,t₀,ag₀,rfl,rfl⟩ := image_entry_pull_l KP₁ V.zf.1 e ei full ag
+      haveₛ⟨a₀,t₀,ag₀,rfl,rfl⟩ := image_entry_pull_l KP₁ V.zf.1 e ei full ag
       have step := graph.2 _ _ ag₀
       apply V.zf.1.eq_of_same_members x a₀.val
       intro y
       constructor
       · intro yx
-        obtain_dep ⟨s,p,sp,_,sy⟩ := (value t₀ x tx y).mp yx
-        obtain_dep ⟨pair,hp,hpt⟩ := sp
-        obtain_dep ⟨r,s',ra,rs,hp'⟩ := (step.2 pair).mp hpt
+        haveₛ⟨s,p,sp,_,sy⟩ := (value t₀ x tx y).mp yx
+        haveₛ⟨pair,hp,hpt⟩ := sp
+        haveₛ⟨r,s',ra,rs,hp'⟩ := (step.2 pair).mp hpt
         obtain ⟨rfl,_⟩ := kpair_injective_l K.native_l hp hp'
         have eq := (read r.val).mp (ih r.val (mem.mpr ra)) s.val y ((edge r s G).mp rs) sy
         balance [eq.symm]
       · intro ya
         obtain ⟨r,ra,rfl⟩ := (full a₀ y).mp ya
-        obtain_dep ⟨s,rs⟩ := step.1 r ra
-        obtain_dep ⟨v,sv⟩ := total' s (ck_name b r s bh ⟨G,graph,rs⟩)
+        haveₛ⟨s,rs⟩ := step.1 r ra
+        haveₛ⟨v,sv⟩ := total' s (ck_name b r s bh ⟨G,graph,rs⟩)
         have eq := (read r.val).mp (ih r.val (mem.mpr ra)) s.val v.val ((edge r s G).mp rs) sv
-        obtain_dep ⟨pair,sp⟩ := I.total s b
+        haveₛ⟨pair,sp⟩ := I.total s b
         exact (value t₀ x tx r.val).mpr ⟨s,b,⟨pair,sp,(step.2 pair).mpr ⟨r,s,ra,rs,sp⟩⟩,bh,eq ▸ sv⟩)
     have ind := check_ind_l V.model V.zf θ ρ recover
     have eq := (read a.val).mp (ind a.val) t.val t'.val ((edge a t G).mp ag) tt'
     exact eq ▸ tt'
   have ground (a : K.native_l.Domain) : V.model.mem a.val L.carrier := by
-    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l K.native_l Z bB a
+    haveₛ⟨t,ct,_,_⟩ := zf_check_l K.native_l Z bB a
     exact (ev.function.bound_l (check b a t hb₀ ct)).2
   refine_pack ⟨L,F,ev.transitive,⟨lc,lr⟩,ground,fun t h => total' t ((name t).mpr h),
     fun t => unique t.val,?_,check,value,?_⟩
   · intro x
-    obtain_dep ⟨t,ht,tx⟩ := ev.onto x.val x.property
+    haveₛ⟨t,ht,tx⟩ := ev.onto x.val x.property
     exact ⟨⟨t,src t ht⟩,(name ⟨t,src t ht⟩).mp ht,tx⟩
   · intro S hS
     -- 在地面中收集该支撑实际用到的条件，另纳入一个已接受条件。
@@ -184,8 +185,8 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
     have dP x (h : K.native_l.mem x D) := (cond x).mp ((hD x).mp h).2
     have ds : Supp_d K.native_l D S := by
       intro t tS q qt
-      obtain_dep ⟨s,p,sp,sS,pP⟩ := (support S).mpr hS t tS q qt
-      obtain_dep ⟨a,v,hs₀,vp,qv⟩ := sp
+      haveₛ⟨s,p,sp,sS,pP⟩ := (support S).mpr hS t tS q qt
+      haveₛ⟨a,v,hs₀,vp,qv⟩ := sp
       have q₁ := (hY₁ q).mpr ⟨t,tS,qt⟩
       have v₂ := (hY₂ v).mpr ⟨q,q₁,(qv v).mpr (.inr rfl)⟩
       have p₃ := (hY₃ p).mpr ⟨v,v₂,(vp p).mpr (.inr rfl)⟩
@@ -194,11 +195,11 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
     have jrow x y : Entry_d K.native_l x y j ↔ K.native_l.mem x S ∧ x = y :=
       je x y
     have jname x y (xy : Entry_d K.native_l x y j) : Name_d K.native_l D y := by
-      obtain_dep ⟨hx,eq⟩ := (jrow x y).mp xy
+      haveₛ⟨hx,eq⟩ := (jrow x y).mp xy
       exact ⟨S,eq ▸ hx,ds⟩
     -- 将恒等图的第 i 项装配成有序对名称，其值为地对象 i 与名字 i 的值。
-    obtain_dep ⟨t,nt⟩ := fillₛ nseq_exists_l via [bD, hj]
-    obtain_dep ⟨f,tf⟩ := total' t (from_set dP nt.1)
+    haveₛ⟨t,nt⟩ := nseq_exists_l via [bD, hj]
+    haveₛ⟨f,tf⟩ := total' t (from_set dP nt.1)
     have pair_val {r s v : K.native_l.Domain} {x y z : V.model.Domain}
         (hv : Npair_d K.native_l D r s v) (rx : V.model.PairMember J r.val x F)
         (sy : V.model.PairMember J s.val y F) (vz : V.model.PairMember J v.val z F) :
@@ -210,42 +211,42 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K) (Z : K.native_l.Models ZF)
         · exact .inl (unique _ _ _ ((kpair_injective_l K.native_l qp qr).1 ▸ tw) rx)
         · exact .inr (unique _ _ _ ((kpair_injective_l K.native_l qp qs).1 ▸ tw) sy)
       · rintro (rfl | rfl)
-        · obtain_dep ⟨q,qp⟩ := I.total r b
+        · haveₛ⟨q,qp⟩ := I.total r b
           exact ⟨r,b,⟨q,qp,(hv q).mpr ⟨b,bD,.inl qp⟩⟩,hb₀,rx⟩
-        · obtain_dep ⟨q,qp⟩ := I.total s b
+        · haveₛ⟨q,qp⟩ := I.total s b
           exact ⟨s,b,⟨q,qp,(hv q).mpr ⟨b,bD,.inr qp⟩⟩,hb₀,sy⟩
     have kval {r s v : K.native_l.Domain} {x y z : V.model.Domain}
         (nr : Name_d K.native_l D r) (ns : Name_d K.native_l D s) (hv : Nkpair_d K.native_l D r s v)
         (rx : V.model.PairMember J r.val x F) (sy : V.model.PairMember J s.val y F)
         (vz : V.model.PairMember J v.val z F) : KPair_d V.model z x y := by
-      obtain_dep ⟨a,c,ha,hc,hd⟩ := hv
-      obtain_dep ⟨u,au⟩ := total' a (from_set dP (fillₛ npair_name_l via [ha]))
-      obtain_dep ⟨w,cw⟩ := total' c (from_set dP (fillₛ npair_name_l via [hc]))
+      haveₛ⟨a,c,ha,hc,hd⟩ := hv
+      haveₛ⟨u,au⟩ := total' a (from_set dP (fillₛ npair_name_l via [ha]))
+      haveₛ⟨w,cw⟩ := total' c (from_set dP (fillₛ npair_name_l via [hc]))
       exact ⟨u.val,w.val,fun q => (pair_val ha rx rx au q).trans ⟨fun h => h.elim (fun e => e) (fun e => e),Or.inl⟩,
         pair_val hc rx sy cw,pair_val hd au cw vz⟩
     have members z : V.model.mem z f.val ↔ ∃ i : K.native_l.Domain, ∃ y,
         K.native_l.mem i S ∧ V.model.PairMember J i.val y F ∧ KPair_d V.model z i.val y := by
       refine (value t f.val tf z).trans ⟨?_,?_⟩
       · rintro ⟨q,p,qp,_,qz⟩
-        obtain_dep ⟨_,i,s,c,is,cc,cq⟩ := (nt.2 q p).mp qp
+        haveₛ⟨_,i,s,c,is,cc,cq⟩ := (nt.2 q p).mp qp
         obtain ⟨hi,rfl⟩ := (jrow i s).mp is
         have ni : Name_d K.native_l D i := ⟨S,hi,ds⟩
-        obtain_dep ⟨y,iy⟩ := total' i (from_set dP ni)
+        haveₛ⟨y,iy⟩ := total' i (from_set dP ni)
         exact ⟨i,y.val,hi,iy,by balance [kval, check_name_l, check_range_l, check]⟩
       · rintro ⟨i,y,hi,iy,zy⟩
         have ni : Name_d K.native_l D i := ⟨S,hi,ds⟩
-        obtain_dep ⟨c,cc,nc,_⟩ := zf_check_l K.native_l Z bD i
-        obtain_dep ⟨q,cq⟩ := nkpair_l K.native_l Z D c i
-        obtain_dep ⟨z',qz'⟩ := total' q (from_set dP (fillₛ nkpair_name_l via []))
+        haveₛ⟨c,cc,nc,_⟩ := zf_check_l K.native_l Z bD i
+        haveₛ⟨q,cq⟩ := nkpair_l K.native_l Z D c i
+        haveₛ⟨z',qz'⟩ := total' q (from_set dP (fillₛ nkpair_name_l via []))
         have zq : z'.val = z := by balance [kpair_unique_l, kval, check, V.zf.1]
         exact ⟨q,b,(nt.2 q b).mpr ⟨bD,i,i,c,(jrow i i).mpr ⟨hi,rfl⟩,cc,cq⟩,hb₀,zq ▸ qz'⟩
     refine ⟨f,fun a x => ⟨?_,?_⟩,fun z hz => ?_⟩
     · rintro ⟨q,p,qp⟩
-      obtain_dep ⟨i,y,hi,iy,qi⟩ := (members q).mp qp
+      haveₛ⟨i,y,hi,iy,qi⟩ := (members q).mp qp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l V.model qi p
       balance via []
     · rintro ⟨i,hi,rfl,iy⟩
-      obtain_dep ⟨q,qp⟩ := J.total i.val x
+      haveₛ⟨q,qp⟩ := J.total i.val x
       exact ⟨q,qp,(members q).mpr ⟨i,x,hi,iy,qp⟩⟩
     · balance via [(members z).mp hz]
 

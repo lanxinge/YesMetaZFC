@@ -128,7 +128,7 @@ theoremₛ rt_form_code_l {ω X c R A B} (hw : M.IsOmega ω) (src : Smem_d I c X
   let τ (i : Fin d) : Term (d+2) := .bound i.succ.succ
   let ψ := rt_lower_m φ (.bound (0 : Fin (d+2))) (.bound (1 : Fin (d+2))) τ
   have hc : ψ.FreeClosed := by balance [rt_lower_closed_l, Eq.refl]
-  obtain_dep ⟨a,n,F,k,w,code,wn,read⟩ := source_compile_l I z hw ψ hc
+  haveₛ⟨a,n,F,k,w,code,wn,read⟩ := source_compile_l I z hw ψ hc
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   refine_pack ⟨a,n,F,k,code,fun v f vX fn args => ?_⟩
   let N := smdl_structure_l I (R := R) src.1.2.1

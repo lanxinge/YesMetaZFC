@@ -30,66 +30,66 @@ theoremₛ Td_tree_d.separate_l {ω A S} (hw : M.IsOmega ω) (tree : Td_tree_d I
     ∃ e o U V T U' V', e ≠ o ∧ Td_alphabet_d S U V ∧
       Td_tree_d I ω A T ∧ Td_separated_d T ∧ Td_alphabet_d T U' V' ∧
       Nonempty (Td_retag_d hZF ω A S U V e o T U' V') := by
-  obtain_dep ⟨U,V,P,Y,F,alphabet,pair,triple,space,old⟩ := tree.space_l hZF hw
+  haveₛ⟨U,V,P,Y,F,alphabet,pair,triple,space,old⟩ := tree.space_l hZF hw
   letₛ e := ⟪∅[M]⟫
-  obtain_dep ⟨o,so,_⟩ := hw.1.2 e (num_mem_l hZF.1 hw (show Num_d 0 e from he))
+  haveₛ⟨o,so,_⟩ := hw.1.2 e (num_mem_l hZF.1 hw (show Num_d 0 e from he))
   have ne : e ≠ o := fun eq => he e (eq.symm ▸ so.predecessor_mem)
-  obtain_dep ⟨_,Uc,Vc,cu,cv,disjoint,_⟩ := ZF.tagged_union_exists_d hZF I ne U V
+  haveₛ⟨_,Uc,Vc,cu,cv,disjoint,_⟩ := ZF.tagged_union_exists_d hZF I ne U V
   obtainₛ Pc, pairc := ⟪Uc × Vc⟫ using I
   obtainₛ Yc, triplec := ⟪A × Pc⟫ using I
   have decode x (hx : M.mem x Yc) : ∃ y, M.mem y Y ∧ Td_tag_d e o x y := by
-    obtain_dep ⟨r,hr,t,ht,xt⟩ := (triplec x).mp hx
-    obtain_dep ⟨c,hc,d,hd,td⟩ := (pairc t).mp ht
-    obtain_dep ⟨a,ha,ca⟩ := (cu c).mp hc
-    obtain_dep ⟨b,hb,db⟩ := (cv d).mp hd
-    obtain_dep ⟨u,ub⟩ := (I).total a b
-    obtain_dep ⟨y,yu⟩ := (I).total r u
+    haveₛ⟨r,hr,t,ht,xt⟩ := (triplec x).mp hx
+    haveₛ⟨c,hc,d,hd,td⟩ := (pairc t).mp ht
+    haveₛ⟨a,ha,ca⟩ := (cu c).mp hc
+    haveₛ⟨b,hb,db⟩ := (cv d).mp hd
+    haveₛ⟨u,ub⟩ := (I).total a b
+    haveₛ⟨y,yu⟩ := (I).total r u
     exact_pack ⟨y,(triple y).mpr ⟨r,hr,u,(pair u).mpr ⟨a,ha,b,hb,ub⟩,yu⟩,
       r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩
   have encode y (hy : M.mem y Y) : ∃ x, M.mem x Yc ∧ Td_tag_d e o x y := by
-    obtain_dep ⟨r,hr,u,hu,yu⟩ := (triple y).mp hy
-    obtain_dep ⟨a,ha,b,hb,ub⟩ := (pair u).mp hu
-    obtain_dep ⟨c,ca⟩ := (I).total e a
-    obtain_dep ⟨d,db⟩ := (I).total o b
-    obtain_dep ⟨t,td⟩ := (I).total c d
-    obtain_dep ⟨x,xt⟩ := (I).total r t
+    haveₛ⟨r,hr,u,hu,yu⟩ := (triple y).mp hy
+    haveₛ⟨a,ha,b,hb,ub⟩ := (pair u).mp hu
+    haveₛ⟨c,ca⟩ := (I).total e a
+    haveₛ⟨d,db⟩ := (I).total o b
+    haveₛ⟨t,td⟩ := (I).total c d
+    haveₛ⟨x,xt⟩ := (I).total r t
     exact_pack ⟨x,(triplec x).mpr ⟨r,hr,t,(pairc t).mpr
       ⟨c,(cu c).mpr ⟨a,ha,ca⟩,d,(cv d).mpr ⟨b,hb,db⟩,td⟩,xt⟩,
       r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩
   obtainₛ (via [td_tag_unique_l hZF.1]) f, fn, entry := ⟪x ∈ Yc ↦ y ∈ Y | Td_tag_d(e, o, x, y)⟫ using I
   case bound =>
     intro x y hx xy
-    obtain_dep ⟨z,hz,xz⟩ := decode x hx
+    haveₛ⟨z,hz,xz⟩ := decode x hx
     exact ((td_tag_unique_l hZF.1 xz xy).mp rfl) ▸ hz
   have bij : M.IsSetBijectionFromTo I f Yc Y := ⟨⟨fn,fun x x' y xy x'y =>
     (td_tag_unique_l hZF.1 ((entry x y).mp xy).2 ((entry x' y).mp x'y).2).mpr rfl⟩,
     fun y hy => (encode y hy).imp fun x hx => ⟨hx.1,(entry x y).mpr hx⟩⟩
-  obtain_dep ⟨Fc,spacec⟩ := ZF.fseq_space_exists_l I hZF hw Yc
-  obtain_dep ⟨T,pull⟩ := tr_pull_exists_l I hZF f Fc S
+  haveₛ⟨Fc,spacec⟩ := ZF.fseq_space_exists_l I hZF hw Yc
+  haveₛ⟨T,pull⟩ := tr_pull_exists_l I hZF f Fc S
   haveₛ newTree := pull.tree_l via []
   have letter (side : Bool) (z : M.Domain) (h : Td_letter_d side T z) : M.mem z (if side then Vc else Uc) := by
-    obtain_dep ⟨q,i,p,x,a,b,t,hq,ip,px,ab,eq⟩ := h
-    obtain_dep ⟨n,_,fq⟩ := (spacec q).mp (newTree.1 q hq)
-    obtain_dep ⟨x',_,t',ht,px'⟩ := (triplec p).mp (by chaseₛ)
+    haveₛ⟨q,i,p,x,a,b,t,hq,ip,px,ab,eq⟩ := h
+    haveₛ⟨n,_,fq⟩ := (spacec q).mp (newTree.1 q hq)
+    haveₛ⟨x',_,t',ht,px'⟩ := (triplec p).mp (by chaseₛ)
     have et := (kpair_injective_l M px px').2
     subst t'
-    obtain_dep ⟨a',ha,b',hb,ab'⟩ := (pairc t).mp ht
-    obtain_dep ⟨ea,eb⟩ := kpair_injective_l M ab ab'
+    haveₛ⟨a',ha,b',hb,ab'⟩ := (pairc t).mp ht
+    haveₛ⟨ea,eb⟩ := kpair_injective_l M ab ab'
     subst a' b'
     cases side <;> exact eq.symm ▸ (by assumption)
   have separated : Td_separated_d T := fun z left right => disjoint z ⟨letter false z left,letter true z right⟩
-  obtain_dep ⟨K,bK,rK,_⟩ := fillₛ ZF.fseq_recode_l via []
+  haveₛ⟨K,bK,rK,_⟩ := ZF.fseq_recode_l via []
   have lift (side : Bool) {a z} (ha : Td_letter_d side S a)
       (az : KPair_d M z (if side then o else e) a) : Td_letter_d side T z := by
-    obtain_dep ⟨q,i,p,x,b,c,t,hq,ip,pt,bc,eq⟩ := ha
-    obtain_dep ⟨q',hq',qq'⟩ := bK.2 q (old.1 q hq)
+    haveₛ⟨q,i,p,x,b,c,t,hq,ip,pt,bc,eq⟩ := ha
+    haveₛ⟨q',hq',qq'⟩ := bK.2 q (old.1 q hq)
     have recode := ((rK q' q).mp qq').2
     have hqT := (pull q').mpr ⟨hq',q,hq,recode⟩
-    obtain_dep ⟨p',ip',pp'⟩ := (recode.2 i p).mp ip
-    obtain_dep ⟨r,b',c',t',z',w',u,p't,t'w,z'b,w'c,pu,ubc⟩ := ((entry p' p).mp pp').2
-    obtain_dep ⟨ex,et⟩ := (I).injective pt pu
+    haveₛ⟨p',ip',pp'⟩ := (recode.2 i p).mp ip
+    haveₛ⟨r,b',c',t',z',w',u,p't,t'w,z'b,w'c,pu,ubc⟩ := ((entry p' p).mp pp').2
+    haveₛ⟨ex,et⟩ := (I).injective pt pu
     subst r u
-    obtain_dep ⟨eb,ec⟩ := (I).injective bc ubc
+    haveₛ⟨eb,ec⟩ := (I).injective bc ubc
     subst b' c'
     refine_pack ⟨q',i,p',x,z',w',t',hqT,ip',p't,t'w,?_⟩
     cases side

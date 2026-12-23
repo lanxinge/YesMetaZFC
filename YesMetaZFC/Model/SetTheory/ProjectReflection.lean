@@ -17,7 +17,7 @@ theoremₛ countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensiona
         ∃ e : Nat → (reduct A.structure_m).Domain, Function.Surjective e := by
   obtain ⟨d⟩ := M.nonempty
   let f (k : Nat) : M.Domain := if h : k < n then a ⟨k, h⟩ else d
-  obtain_dep ⟨A, hA, ha, e, he⟩ := SetTheory.countable_elementary_l (model_l M) f
+  haveₛ⟨A, hA, ha, e, he⟩ := SetTheory.countable_elementary_l (model_l M) f
   refine_pack ⟨A, hA, ?_, ?_, e, he⟩
   · intro i
     simpa only [f, dite_eq_left i.isLt] using ha i.val
@@ -29,7 +29,7 @@ theoremₛ countable_env_l (M hE) {n} (ρ : SetTheory.Env M n) :
       ∃ η : SetTheory.Env N n,
         (∀ φ : Project.Formula 1 n, φ.FreeClosed → (Project.Formula.satisfies ρ φ ↔ Project.Formula.satisfies η φ)) ∧
         ∃ e : Nat → N.Domain, Function.Surjective e := by
-  obtain_dep ⟨A, hA, ha, hN, e, he⟩ := countable_parameters_l M hE ρ.bound
+  haveₛ⟨A, hA, ha, hN, e, he⟩ := countable_parameters_l M hE ρ.bound
   let N := reduct A.structure_m
   let η : SetTheory.Env N n := ⟨fun i => ⟨ρ.bound i, ha i⟩, fun _ => e 0⟩
   refine_pack ⟨N, hN, fun T => submodel_models_l A hA hE T, η, ?_, e, he⟩
@@ -51,7 +51,7 @@ theoremₛ countable_consequence_l {Γ} {n} (φ ψ : Project.Formula 1 n)
         Project.Formula.satisfies η ψ)
     {M} (hM : M.Models Γ) (ρ)
     (h : Project.Formula.satisfies ρ φ) : Project.Formula.satisfies ρ ψ := by
-  obtain_dep ⟨N, _, hTheory, η, tr, e, he⟩ := countable_env_l M hM.1 ρ
+  haveₛ⟨N, _, hTheory, η, tr, e, he⟩ := countable_env_l M hM.1 ρ
   balance [tr]
 
 end YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.SkolemSource
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.TreeBranch
 import YesMetaZFC.Model.SetTheory.Embedding.AttemptRelative
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源中实际存在的完整初等嵌入尝试树
 
@@ -22,9 +23,9 @@ theoremₛ Ep_source_d.at_elementary_l {ω κ V Z W A R B S e n p Q J K}
     At_relative_d (ZF.modelsKP hZF) Z ω A R B S e n p Q J K ↔ At_elementary_d I ω A R B S e n p := by
   constructor
   · intro h b l F E D q s t hb hF bound hE hD hq hs ht r hr
-    obtain_dep ⟨hFZ, _, L, hLZ, program⟩ := source.program_l hZF hF
+    haveₛ⟨hFZ, _, L, hLZ, program⟩ := source.program_l hZF hF
     haveₛ prog := fb_program_of_l via [hF, program.2.2.1]
-    obtain_dep ⟨E', D', C, H, C', H', _, _, _, _, _, _, hE', hD', ev, ev', test⟩ :=
+    haveₛ⟨E', D', C, H, C', H', _, _, _, _, _, _, hE', hD', ev, ev', test⟩ :=
       h b l L F (source.transitive ω source.omega_mem b hb)
         (source.transitive ω source.omega_mem l hF.1) hLZ hFZ prog
     have space := (fv_space_l (ZF.modelsKP hZF) hb hJ).mp hE'
@@ -39,11 +40,11 @@ theoremₛ Ep_source_d.at_elementary_l {ω κ V Z W A R B S e n p Q J K}
         t ((hD t).mpr (fn0_function_l (ZF.modelsKP hZF) ht.1)) hq hs ht).trans
           (ev'.truth_l hZF source.omega prog hD hr))
   · intro h b l L F _ _ _ _ program
-    obtain_dep ⟨E, hEZ, hE⟩ := source.finite_space_l hZF hA program.1
-    obtain_dep ⟨D, hDZ, hD⟩ := source.finite_space_l hZF hB program.1
-    obtain_dep ⟨C, H, hCZ, hHZ, ev⟩ := source.finite_evaluation_l hZF hA hR hEZ program hE
-    obtain_dep ⟨C', H', hC'Z, hH'Z, ev'⟩ := source.finite_evaluation_l hZF hB hS hDZ program hD
-    obtain_dep ⟨hF, bound⟩ := program.read_l hZF source.omega
+    haveₛ⟨E, hEZ, hE⟩ := source.finite_space_l hZF hA program.1
+    haveₛ⟨D, hDZ, hD⟩ := source.finite_space_l hZF hB program.1
+    haveₛ⟨C, H, hCZ, hHZ, ev⟩ := source.finite_evaluation_l hZF hA hR hEZ program hE
+    haveₛ⟨C', H', hC'Z, hH'Z, ev'⟩ := source.finite_evaluation_l hZF hB hS hDZ program hD
+    haveₛ⟨hF, bound⟩ := program.read_l hZF source.omega
     refine_pack ⟨E, D, C, H, C', H', hEZ, hDZ, hCZ, hHZ, hC'Z, hH'Z,
       (fv_space_l (ZF.modelsKP hZF) program.1 hJ).mpr hE,
       (fv_space_l (ZF.modelsKP hZF) program.1 hK).mpr hD, ev, ev', fun r hr q _ s _ t _ hq hs ht => ?_⟩
@@ -55,9 +56,9 @@ theoremₛ Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ}
     (source hA hR hB hS) (he : M.mem e Z) (hτ : M.mem τ Z) :
     ∃ K T, M.mem K Z ∧ M.mem T Z ∧ Fseq_space_d I ω B K ∧ Tree_d K T ∧
       ∀ p, M.mem p T ↔ ∃ n, At_node_d I ω A R B S e τ n p := by
-  obtain_dep ⟨Q, hQZ, hQ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 ω source.omega_mem
-  obtain_dep ⟨J, hJZ, hJ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 A hA
-  obtain_dep ⟨K, hKZ, hK⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 B hB
+  haveₛ⟨Q, hQZ, hQ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 ω source.omega_mem
+  haveₛ⟨J, hJZ, hJ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 A hA
+  haveₛ⟨K, hKZ, hK⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 B hB
   obtainₛ c from source.code
   let hz : Nonempty {x : M.Domain // M.mem x Z} := ⟨⟨ω, source.omega_mem⟩⟩
   let ρ : Env (rt_model_l Z hz) 10 := envₛ[⟨ω, source.omega_mem⟩, ⟨A, hA⟩, ⟨R, hR⟩, ⟨B, hB⟩,
@@ -72,7 +73,7 @@ theoremₛ Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ}
       by balance [Iff.mp, source.at_elementary_l]⟩,
       fun h => ⟨h.length, h.function, h.coherent, h.prescribed,
         (source.at_elementary_l hZF hA hR hB hS h.length hQ hJ hK).mpr h.elementary⟩⟩
-  obtain_dep ⟨T, hTZ, sub, spec⟩ := sc_separate_relative_l I hZF source.omega source.transitive hc source.theory hz φ ρ hKZ
+  haveₛ⟨T, hTZ, sub, spec⟩ := sc_separate_relative_l I hZF source.omega source.transitive hc source.theory hz φ ρ hKZ
   have nodes p : M.mem p T ↔ ∃ n, At_node_d I ω A R B S e τ n p := by
     constructor
     · intro hp
@@ -82,7 +83,7 @@ theoremₛ Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ}
       exact (spec ⟨p, source.transitive K hKZ p hp⟩).mpr ⟨hp, (read _).mpr ⟨n, h⟩⟩
   refine_pack ⟨K, T, hKZ, hTZ, hK, ⟨sub, fun p hp s hs hsp => ?_⟩, nodes⟩
   obtainₛ n from (nodes p).mp hp
-  obtain_dep ⟨m, hm, hf⟩ := (hK s).mp hs
+  haveₛ⟨m, hm, hf⟩ := (hK s).mp hs
   exact (nodes s).mpr ⟨m, by balance [hn.prefix_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 /-- 完整初等嵌入给出外部枝，再取得源内枝的每个合法有限尝试。 -/
@@ -92,20 +93,20 @@ theoremₛ Ep_source_d.at_branch_l {ω κ V Z W c d A R B S e τ j}
     (he : Fn0_d ω A e) (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j) :
     ∃ g, M.mem g Z ∧ Fn0_d ω B g ∧ ∀ n, M.mem n ω →
       ∃ p, At_node_d I ω A R B S e τ n p ∧ M.IsRestrictionOf I p g n := by
-  obtain_dep ⟨K, T, _, hTZ, hK, tree, nodes⟩ := source.at_tree_l hZF hA hR hB hS heZ hτ
+  haveₛ⟨K, T, _, hTZ, hK, tree, nodes⟩ := source.at_tree_l hZF hA hR hB hS heZ hτ
   obtainₛ g from cp0_exists_l (ZF.modelsKP hZF) he (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1)
   have gf := fn0_function_l (ZF.modelsKP hZF) hg.1
   have branch : Branch_d K T g := (Descriptive.tree_branch_l I hZF source.omega hK gf).mpr (by
     intro n hnat
-    obtain_dep ⟨p, hp, res, _⟩ := ds_prefix_l I hZF source.omega gf hnat
+    haveₛ⟨p, hp, res, _⟩ := ds_prefix_l I hZF source.omega gf hnat
     have cp : Cp0_d n A B e j p := ⟨by balance [fn0_of_function_l] , fun i hi => by
-      obtain_dep ⟨x, hx, y, hy, hix, hxy, hiy⟩ := hg.2 i (source.omega.transitive (ZF.modelsKP hZF) n hnat i hi)
+      haveₛ⟨x, hx, y, hy, hix, hxy, hiy⟩ := hg.2 i (source.omega.transitive (ZF.modelsKP hZF) n hnat i hi)
       chaseₛ⟩
     exact ⟨p, (nodes p).mpr ⟨n, by balance [at_node_of_l, source.omega]⟩, res⟩)
-  obtain_dep ⟨g', hgZ, hgf, hb⟩ := fillₛ source.tree_branch_l via []
+  haveₛ⟨g', hgZ, hgf, hb⟩ := source.tree_branch_l via []
   refine ⟨g', hgZ, by balance [fn0_of_function_l] , fun n hnat => ?_⟩
-  obtain_dep ⟨p, hp, res⟩ := (Descriptive.tree_branch_l I hZF source.omega hK hgf).mp hb n hnat
-  obtain_dep ⟨m, node⟩ := (nodes p).mp hp
+  haveₛ⟨p, hp, res⟩ := (Descriptive.tree_branch_l I hZF source.omega hK hgf).mp hb n hnat
+  haveₛ⟨m, node⟩ := (nodes p).mp hp
   have fn := res.isSetFunctionFromTo hgf (source.omega.transitive (ZF.modelsKP hZF) n hnat)
   have eq := (fn0_function_l (ZF.modelsKP hZF) node.function).2.1.eq hZF.1 fn.2.1
   balance via []
@@ -139,7 +140,7 @@ theoremₛ Ep_source_d.countable_enum_l {ω κ K Z W A ι}
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  obtain_dep ⟨e, heZ, he, select⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory φ
+  haveₛ⟨e, heZ, he, select⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
       exact .conj (.mem _ _) (.disj (rd_entry0_delta_l ..)
@@ -162,14 +163,14 @@ theoremₛ Ep_source_d.countable_embedding_l {ω κ K Z W c d A R B S τ ι j}
     (hj : Smap_d I ω c d A B j) (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j) :
     ∃ k η, M.mem k Z ∧ M.mem η Z ∧ Smap_d I ω c d A B k ∧ M.IsSetInjectionFromTo I η k ω ∧
       ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y k := by
-  obtain_dep ⟨e, heZ, he, hsect⟩ := source.countable_enum_l hZF hA hιZ hι hm.2.1
-  obtain_dep ⟨g, hgZ, hg, branch⟩ := fillₛ source.at_branch_l via []
+  haveₛ⟨e, heZ, he, hsect⟩ := source.countable_enum_l hZF hA hιZ hι hm.2.1
+  haveₛ⟨g, hgZ, hg, branch⟩ := source.at_branch_l via []
   obtain ⟨c₀, hc⟩ := source.code
-  obtain_dep ⟨k, hkZ, comp⟩ := fillₛ sc_compose_l via [source.omega, source.transitive, source.theory,
+  haveₛ⟨k, hkZ, comp⟩ := sc_compose_l via [source.omega, source.transitive, source.theory,
     source.omega_mem, fn0_of_function_l (ZF.modelsKP hZF) hι.1, hg.mono_target_l (source.transitive B hB)]
   have comp := comp.retarget_l hg
-  obtain_dep ⟨hk, prescribed, _⟩ := fillₛ at_decode_l via [source.omega, fn0_of_function_l (ZF.modelsKP hZF) hι.1]
-  obtain_dep ⟨η, hηZ, hη⟩ := sc_graph_numbering_l hZF source.omega source.transitive hc source.theory
+  haveₛ⟨hk, prescribed, _⟩ := at_decode_l via [source.omega, fn0_of_function_l (ZF.modelsKP hZF) hι.1]
+  haveₛ⟨η, hηZ, hη⟩ := sc_graph_numbering_l hZF source.omega source.transitive hc source.theory
     source.omega_mem hA hB hιZ hkZ.1 hι comp.1
   exact_pack ⟨k, η, hkZ.1, hηZ, hk, hη, fun x y h => prescribed x y
     (by chaseₛ) (by chaseₛ) h⟩

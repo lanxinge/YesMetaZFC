@@ -21,8 +21,8 @@ theoremₛ dj_large_iff_l (ck : Dj_core_d k ω κ)
     {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
     (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) (core : ∀ i, Dj_core_d k ω (ρ.bound i)) :
     (∃ X, M.mem X V ∧ ∀ i, M.mem i X → φ.toUnarySchema.denote ρ i) ↔ φ.toUnarySchema.denote η κ := by
-  obtain_dep ⟨X, _, read, iff⟩ := fillₛ h.derived_l via [φ]
-  obtain_dep ⟨Y, cy, write⟩ := ck.sep_l Z hw φ ρ core
+  haveₛ⟨X, _, read, iff⟩ := h.derived_l via [φ]
+  haveₛ⟨Y, cy, write⟩ := ck.sep_l Z hw φ ρ core
   obtain rfl := Z.1.eq_of_same_members X Y (fun i => (read i).trans (write i).symm)
   have xp := (pow X).mpr ⟨fun i ix => ((read i).mp ix).1, cy⟩
   constructor

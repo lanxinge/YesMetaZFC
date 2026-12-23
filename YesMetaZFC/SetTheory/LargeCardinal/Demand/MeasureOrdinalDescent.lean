@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureTowerQuotientTable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际序数商中的相邻下降判定 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -59,8 +60,8 @@ theoremₛ rq_label_step_at_l {θ U_t C L U V X Y A B δ γ q r c d t a b}
   have ec := (fn0_function_l kp fn).1.2 U c' c uc' uc
   have ed := (fn0_function_l kp fn).1.2 V d' d vd' vd
   subst c' d'
-  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := cc.unique_l cc'
-  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := dd.unique_l dd'
+  haveₛ⟨rfl,rfl,rfl,rfl⟩ := cc.unique_l cc'
+  haveₛ⟨rfl,rfl,rfl,rfl⟩ := dd.unique_l dd'
   have eq := (fn0_function_l kp ft').1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp ft).1.1
     (fun v u => (law' v u).trans (law v u).symm)
   balance via []
@@ -77,9 +78,9 @@ theoremₛ rq_chart_step_l {P θ N D C J i j n m U V X Y G H δ γ q r c d f g a
     (fa : Rd_entry_d f a q) (gb : Rd_entry_d g b r) (nm : M.MemberSubset n m) :
     Rq_label_step_d θ J i j a b ↔ ∃ B, M.mem B V ∧ ∀ v, M.mem v B → Rq_drop_at_d n P θ f g v := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,_,ft,law,ji,graph,_⟩ := fillₛ coh.ordinal_prefix_l via [(rq_words_l Z).mp xx, (rq_words_l Z).mp yy]
+  haveₛ⟨t,_,ft,law,ji,graph,_⟩ := coh.ordinal_prefix_l via [(rq_words_l Z).mp xx, (rq_words_l Z).mp yy]
   have ff := fn0_of_function_l kp ((h.space f).mp (by chaseₛ [h.function]))
-  obtain_dep ⟨f',cf⟩ := cp0_exists_l kp ft ff
+  haveₛ⟨f',cf⟩ := cp0_exists_l kp ft ff
   chaseₛ [k.function, ((k.space f').mpr (fn0_function_l kp cf.1))] at f' as ⟨z,_,fz⟩
   have lift : Rq_lift_value_d Y X θ t q r a z := ⟨f,f',fa,fz,cf⟩
   have az := (graph a z).mpr lift
@@ -105,7 +106,7 @@ theoremₛ Rq_tower_quotients_d.at_l {ω P θ N C J n}
     ∃ c U X G δ q, Rd_entry_d n c J ∧ Rd_entry_d n U N ∧ Rd_quad_d c X G δ q ∧
       Rq_words_d n P X ∧ Rq_ordinal_quotient_d Z X θ U G δ q := by
   chaseₛ [table.function] at n as ⟨c,_,nc⟩
-  obtain_dep ⟨U,X,G,δ,q,nU,code,xx,h⟩ := table.row n c nc
+  haveₛ⟨U,X,G,δ,q,nU,code,xx,h⟩ := table.row n c nc
   exact_pack ⟨c,U,X,G,δ,q,nc,nU,code,xx,(rq_ordinal_spec_l Z).mp h⟩
 
 private set_predicate Rq_rep_label_row_d / rq_rep_label_row_m (J F n a) in M :=
@@ -127,10 +128,10 @@ theoremₛ rq_desc_quotient_l (CM : M.Models ZFC)
     let ρ := envₛ[F, J]
     let φ : BinarySchema 2 := {code := closedₛ set! (a n F J) ⟪⌜rq_rep_label_row_m⌝ₚ(J, F, n, a)⟫}
     have sat n a : φ.denote ρ n a ↔ Rq_rep_label_row_d J F n a := readₛ rq_rep_label_row_sat_l Z.1 ..
-    obtain_dep ⟨V,A,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
-      obtain_dep ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z nw
+    haveₛ⟨V,A,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
+      haveₛ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z nw
       chaseₛ [desc.function] at n as ⟨f,_,nf⟩
-      obtain_dep ⟨Y,yy,ff⟩ := desc.words n f nf
+      haveₛ⟨Y,yy,ff⟩ := desc.words n f nf
       have e := Z.1.eq_of_same_members Y X fun v => (yy v).trans (xx v).symm
       have fG := (h.space f).mpr (fn0_function_l kp (e ▸ ff))
       chaseₛ [h.function] at f as ⟨a,_,fa⟩
@@ -138,16 +139,16 @@ theoremₛ rq_desc_quotient_l (CM : M.Models ZFC)
     have read {n a} (na : Rd_entry_d n a A) := (sat n a).mp (law n a na)
     refine ⟨V,A,fn0_of_function_l kp fn,?_,?_⟩
     · intro n a na
-      obtain_dep ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember na)
-      obtain_dep ⟨f,nf,fa⟩ := read na
+      haveₛ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember na)
+      haveₛ⟨f,nf,fa⟩ := read na
       exact_pack ⟨c,X,G,δ,q,nc,code,h.function.output_mem_of_pairMember
         ((rq_label_value_l Z table.function nc code).mp fa)⟩
     · intro n m a b suc na mb
-      obtain_dep ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember na)
-      obtain_dep ⟨d,W,Y,H,γ,r,md,mW,code',yy,k⟩ := table.at_l Z (fn.input_mem_of_pairMember mb)
-      obtain_dep ⟨f,nf,fa⟩ := read na
-      obtain_dep ⟨g,mg,gb⟩ := read mb
-      obtain_dep ⟨V,B,mV,bV,drop⟩ := fillₛ desc.drop via []
+      haveₛ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember na)
+      haveₛ⟨d,W,Y,H,γ,r,md,mW,code',yy,k⟩ := table.at_l Z (fn.input_mem_of_pairMember mb)
+      haveₛ⟨f,nf,fa⟩ := read na
+      haveₛ⟨g,mg,gb⟩ := read mb
+      haveₛ⟨V,B,mV,bV,drop⟩ := desc.drop via []
       have e := (fn0_function_l kp tower.function).1.2 m V W mV mW
       exact (fillₛ rq_label_step_l via [table.function, (rq_label_value_l Z table.function nc code).mp fa,
         (rq_label_value_l Z table.function md code').mp gb]).mpr ⟨B,e ▸ bV,drop⟩
@@ -155,28 +156,28 @@ theoremₛ rq_desc_quotient_l (CM : M.Models ZFC)
     let ρ := envₛ[A, J]
     let φ : BinarySchema 2 := {code := closedₛ set! (f n A J) ⟪⌜rq_label_rep_row_m⌝ₚ(J, A, n, f)⟫}
     have sat n f : φ.denote ρ n f ↔ Rq_label_rep_row_d J A n f := readₛ rq_label_rep_row_sat_l Z.1 ..
-    obtain_dep ⟨V,F,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
+    haveₛ⟨V,F,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
       chaseₛ [desc.function] at n as ⟨a,_,na⟩
-      obtain_dep ⟨c,X,G,δ,q,nc,code,aδ⟩ := desc.labels n a na
-      obtain_dep ⟨U,X',G',δ',q',nU,code',xx,spec⟩ := table.row n c nc
-      obtain_dep ⟨ex,eg,eδ,eq⟩ := code'.unique_l code
+      haveₛ⟨c,X,G,δ,q,nc,code,aδ⟩ := desc.labels n a na
+      haveₛ⟨U,X',G',δ',q',nU,code',xx,spec⟩ := table.row n c nc
+      haveₛ⟨ex,eg,eδ,eq⟩ := code'.unique_l code
       subst X' G' δ' q'
       have h := (rq_ordinal_spec_l Z).mp spec
-      obtain_dep ⟨f,_,fa⟩ := h.onto a aδ
+      haveₛ⟨f,_,fa⟩ := h.onto a aδ
       exact ⟨f,(sat n f).mpr ⟨a,na,(rq_label_value_l Z table.function nc code).mpr fa⟩⟩)
     have read {n f} (nf : Rd_entry_d n f F) := (sat n f).mp (law n f nf)
     refine ⟨V,F,fn0_of_function_l kp fn,?_,?_⟩
     · intro n f nf
-      obtain_dep ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember nf)
-      obtain_dep ⟨a,na,fa⟩ := read nf
+      haveₛ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember nf)
+      haveₛ⟨a,na,fa⟩ := read nf
       have fG := h.function.input_mem_of_pairMember ((rq_label_value_l Z table.function nc code).mp fa)
       exact ⟨X,xx,fn0_of_function_l kp ((h.space f).mp fG)⟩
     · intro n m f g suc nf mg
-      obtain_dep ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember nf)
-      obtain_dep ⟨d,W,Y,H,γ,r,md,mW,code',yy,k⟩ := table.at_l Z (fn.input_mem_of_pairMember mg)
-      obtain_dep ⟨a,na,fa⟩ := read nf
-      obtain_dep ⟨b,mb,gb⟩ := read mg
-      obtain_dep ⟨B,bW,point⟩ := (fillₛ rq_label_step_l via [table.function,
+      haveₛ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z (fn.input_mem_of_pairMember nf)
+      haveₛ⟨d,W,Y,H,γ,r,md,mW,code',yy,k⟩ := table.at_l Z (fn.input_mem_of_pairMember mg)
+      haveₛ⟨a,na,fa⟩ := read nf
+      haveₛ⟨b,mb,gb⟩ := read mg
+      haveₛ⟨B,bW,point⟩ := (fillₛ rq_label_step_l via [table.function,
         (rq_label_value_l Z table.function nc code).mp fa,
         (rq_label_value_l Z table.function md code').mp gb]).mp (fillₛ desc.step via [])
       balance via []
@@ -192,7 +193,7 @@ theoremₛ rq_bad_tower_ordinals_l (CM) {ω P H θ U_t N}
     apply Classical.byContradiction
     intro no
     exact size (ZF.exists_inclusionInjection Z I (fun z hz => (no ⟨z,hz⟩).elim))
-  obtain_dep ⟨C,J,table⟩ := fillₛ rq_tower_quotients_l via []
+  haveₛ⟨C,J,table⟩ := rq_tower_quotients_l via []
   exact ⟨C,J,table,(fillₛ rq_bad_tower_reps_l via []).trans
     (fillₛ rq_desc_quotient_l via [])⟩
 

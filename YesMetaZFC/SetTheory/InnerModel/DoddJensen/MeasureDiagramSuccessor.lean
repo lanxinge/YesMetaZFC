@@ -28,29 +28,29 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
   have endMap i (hi : M.mem i α) : ∃ g, It_map_d G i ξ g := by
     have iξ := (dj_diagram_order_l k old).mpr ⟨hi, hα.predecessor_mem,
       ((hα i).mp hi).elim Or.inr (fun e => .inl (Z.1.eq_of_same_members _ _ e))⟩
-    obtain_dep ⟨q, pair, hq⟩ := iξ
+    haveₛ⟨q, pair, hq⟩ := iξ
     balance via [h.map_domain]
   have mapUnique {i g g'} (hg : It_map_d G i ξ g) (hg' : It_map_d G i ξ g') : g = g' := by
-    obtain_dep ⟨p, ip, pg⟩ := hg
-    obtain_dep ⟨q, iq, qg⟩ := hg'
+    haveₛ⟨p, ip, pg⟩ := hg
+    haveₛ⟨q, iq, qg⟩ := hg'
     exact h.map_function.2 p g g' pg (kpair_unique_l M k.1 iq ip ▸ qg)
   have make i (hi : M.mem i α) : ∃ f, Dj_succ_link_d G ξ e i f := by
-    obtain_dep ⟨g, gmap⟩ := endMap i hi
-    obtain_dep ⟨c₀, i0⟩ := (h.model_domain i).mp hi
-    obtain_dep ⟨X₀, R₀, m₀⟩ := h.models i c₀ i0
-    obtain_dep ⟨_, _, A₀, _, _, _, s₀⟩ := old.source i c₀ X₀ R₀ i0 m₀
+    haveₛ⟨g, gmap⟩ := endMap i hi
+    haveₛ⟨c₀, i0⟩ := (h.model_domain i).mp hi
+    haveₛ⟨X₀, R₀, m₀⟩ := h.models i c₀ i0
+    haveₛ⟨_, _, A₀, _, _, _, s₀⟩ := old.source i c₀ X₀ R₀ i0 m₀
     haveₛ first := old.arrows .. gmap i0 ic s₀ src.2
-    obtain_dep ⟨f, elem, read⟩ := spred_s1_comp_l I Z first next
+    haveₛ⟨f, elem, read⟩ := spred_s1_comp_l I Z first next
     exact ⟨f, g, gmap, elem.inject.1.1.1, fun x z => (read x z).trans
       ⟨And.right, fun ⟨y, xy, yz⟩ => ⟨by chaseₛ, y, xy, yz⟩⟩⟩
   have unique i f f' (p : Dj_succ_link_d G ξ e i f) (q : Dj_succ_link_d G ξ e i f') : f = f' := by
-    obtain_dep ⟨g, gmap, comp⟩ := p
-    obtain_dep ⟨g', gmap', comp'⟩ := q
+    haveₛ⟨g, gmap, comp⟩ := p
+    haveₛ⟨g', gmap', comp'⟩ := q
     exact comp.unique_l Z.1 ((mapUnique gmap gmap').symm ▸ comp')
   obtainₛ B, hB, P, pfn, read := ⟪i ∈ α ↦ f | Dj_succ_link_d(G, ξ, e, i, f)⟫ using I
   have link i f (ip : Rd_entry_d i f P) := ((read i f).mp ip).2
   have last : Rd_entry_d ξ e P := by
-    obtain_dep ⟨g, gg⟩ := endMap ξ hα.predecessor_mem
+    haveₛ⟨g, gg⟩ := endMap ξ hα.predecessor_mem
     have fn := (fillₛ h.relation via [src.2.1, src.2.1]).1.1
     have comp : It_comp_d g e e := by
       refine ⟨next.inject.1.1.1, fun x z => ⟨?_, ?_⟩⟩
@@ -59,20 +59,20 @@ theoremₛ dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b 
     exact (read ξ e).mpr ⟨hα.predecessor_mem, ⟨g, gg, comp⟩⟩
   refine ⟨P, ⟨pfn.1, pfn.2.1, ?_, ?_, ?_⟩, last⟩
   · intro i f c₀ X₀ A₀ R₀ ip i0 st
-    obtain_dep ⟨g, gmap, comp⟩ := link i f ip
+    haveₛ⟨g, gmap, comp⟩ := link i f ip
     haveₛ first := old.arrows via [src.2]
-    obtain_dep ⟨f', elem, spec⟩ := spred_s1_comp_l I Z first next
+    haveₛ⟨f', elem, spec⟩ := spred_s1_comp_l I Z first next
     have cmp : It_comp_d g e f' := ⟨elem.inject.1.1.1, fun x z => (spec x z).trans
       ⟨And.right, fun ⟨y, xy, yz⟩ => ⟨by chaseₛ, y, xy, yz⟩⟩⟩
     exact comp.unique_l Z.1 cmp ▸ elem
   · intro i j f u v hf iu jv x y z xy yz
-    obtain_dep ⟨r, hr, ru⟩ := link i u iu
-    obtain_dep ⟨t, ht, tv⟩ := link j v jv
+    haveₛ⟨r, hr, ru⟩ := link i u iu
+    haveₛ⟨t, ht, tv⟩ := link j v jv
     chaseₛ [h]
   · intro i x f ix ip
-    obtain_dep ⟨g, hg, cmp⟩ := link i f ip
+    haveₛ⟨g, hg, cmp⟩ := link i f ip
     have s := succ
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, ab, _⟩ := s
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, ab, _⟩ := s
     exact (cmp.2 x b).mpr ⟨a, by balance [old.critical] , ab⟩
 
 end YesMetaZFC.SetTheory.InnerModel

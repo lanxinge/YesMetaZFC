@@ -60,8 +60,8 @@ theoremₛ lower_l (mf : Rd_entry_d m F P) (low : M.mem m n ∨ m = n)
 theoremₛ test_l : Ra_tclosed_d W t.G C := by
   refine ⟨h.1,h.2.1,?_⟩
   intro x xc y xy
-  obtain_dep ⟨p,pc,op⟩ := h.2.1.sop_l k 3 xc xc
-  obtain_dep ⟨q,qc,tag⟩ := h.2.1.pair_l k pc xc
+  haveₛ⟨p,pc,op⟩ := h.2.1.sop_l k 3 xc xc
+  haveₛ⟨q,qc,tag⟩ := h.2.1.pair_l k pc xc
   have b := t.base_l Z
   have fn := t.base.functions_l.1
   have val := ra_tm_build_l b.trans b.closed (h.1 p pc) (h.1 x xc)

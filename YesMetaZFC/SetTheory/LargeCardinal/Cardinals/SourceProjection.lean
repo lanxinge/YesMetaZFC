@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Source.Field
 import YesMetaZFC.Model.SetTheory.Source.Relation
 import YesMetaZFC.Model.SetTheory.ReducedPower.ProjectionLaws
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 临界点派生测度的非主性
 
@@ -28,7 +29,7 @@ theoremₛ ed_critical_nonprincipal_l (hZF : M.Models ZF) {ω X A Y B j κ k U}
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hc : Wd_crit_d I X j κ k) (hU : Ed_filter_d I j κ κ U) : Ed_nonprincipal_d U := by
   intro x s hs hsU
-  obtain_dep ⟨hsub, s', hjs, hκ⟩ := (hU s).mp hsU
+  haveₛ⟨hsub, s', hjs, hκ⟩ := (hU s).mp hsU
   have hx := hsub x ((hs x).mpr rfl)
   have hjx := hc.fixed x hx
   have tr := spred_delta_l I hZF hω h hX hY (n := 2)
@@ -43,7 +44,7 @@ theoremₛ ed_critical_nonprincipal_l (hZF : M.Models ZF) {ω X A Y B j κ k U}
 theoremₛ ed_critical_measure_l (hZF) {ω X A Y B j κ k P}
     (hω h hX hY hc) (hκ : M.mem κ k) (hP : M.IsPowerSetOf P κ) (hPX : M.mem P X) :
     ∃ U, Ed_filter_d I j κ κ U ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U := by
-  obtain_dep ⟨U, hU, hu⟩ := fillₛ ed_ultrafilter_l via [hc.image]
+  haveₛ⟨U, hU, hu⟩ := ed_ultrafilter_l via [hc.image]
   exact ⟨U, hU, hu, by balance [ed_critical_nonprincipal_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -61,7 +62,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ ed_critical_omega_l (hZF : M.Models ZF) {ω X A Y B j κ k}
     (hω : M.IsOmega ω) (h : Spred_emb_d I ω X A Y B j)
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hc : Wd_crit_d I X j κ k) : M.mem ω κ := by
-  obtain_dep ⟨v, hv, hn⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
+  haveₛ⟨v, hv, hn⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have he : v = ω := hv.eq_l hZF.1 hω
   have hnat x : M.mem x ω ↔ KP.N0_d x := he ▸ hn x
   have hjκ := hc.image
@@ -140,9 +141,9 @@ theoremₛ ed_complete_fixed_l {δ κ D D' a U} (hV : V_d I δ X) (hδ : M.IsLim
   chaseₛ [hj] at U as ⟨U', _, hjU⟩
   intro μ hμ F hF
   have hjμ := fixed μ hμ
-  obtain_dep ⟨R, hRX, hμR, hPR⟩ := v_joint_bound_l I hV (hj.input_mem_of_pairMember hjμ) hPX
+  haveₛ⟨R, hRX, hμR, hPR⟩ := v_joint_bound_l I hV (hj.input_mem_of_pairMember hjμ) hPX
   have hFX : M.mem F X := v_relation_mem_l I hV hδ hRX (fun p hp => by
-    obtain_dep ⟨i, hi, s, hs, hc'⟩ := hF.1 p hp
+    haveₛ⟨i, hi, s, hs, hc'⟩ := hF.1 p hp
     balance via [])
   chaseₛ [hj] at F as ⟨F', _, hjF⟩
   have hF' := (spred_function_l I hZF hω h hX hY hjμ hjU hjF).mp hF
@@ -161,7 +162,7 @@ theoremₛ ed_complete_fixed_l {δ κ D D' a U} (hV : V_d I δ X) (hδ : M.IsLim
   refine ⟨r, (hU r).mpr ⟨hrD, r', hjr, (target a ha).mpr ?_⟩, hr'⟩
   intro i hi s hs his
   chaseₛ [hF] at i as ⟨t, ht, hit⟩
-  obtain_dep ⟨_, t', hjt, hat⟩ := (hU t).mp ht
+  haveₛ⟨_, t', hjt, hat⟩ := (hU t).mp ht
   have ht' := (ed_member_l I hZF hω h hX hY hjt hjU).mp ht
   have hjI := fixed i (oκ.transitive μ hμ i hi)
   have hit' := (spred_entry_l I hZF hω h hX hY hjI hjt hjF).mp hit
@@ -178,14 +179,14 @@ omit hX hY hω h in
 theoremₛ wd_complete_ultrafilter_l {δ α} (hd : Woodin_d I δ) (hα : M.mem α δ) :
     ∃ ω κ U, M.IsOmega ω ∧ M.mem ω κ ∧ M.mem α κ ∧ M.mem κ δ ∧ M.IsOrdinal κ ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U := by
-  obtain_dep ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
+  haveₛ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
   obtainₛ F from hr.2.1
   have hl := hF.1
-  obtain_dep ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
-  obtain_dep ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
+  haveₛ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
+  haveₛ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
   have hβX : M.MemberSubset β X := fun x hx => ZF.v_ordinal_subset_l I hZF hV x (hl.1.transitive β hβ x hx)
-  obtain_dep ⟨κ, hκδ, hk⟩ := hd β hβX
-  obtain_dep ⟨N, B, j, W, k, hN, _, _, hW, _, hj, hc, hνk, trace⟩ := hk ν hν
+  haveₛ⟨κ, hκδ, hk⟩ := hd β hβX
+  haveₛ⟨N, B, j, W, k, hN, _, _, hW, _, hj, hc, hνk, trace⟩ := hk ν hν
   have hn : ¬ M.mem κ β := by
     intro hκβ
     have hkB := (spred_predicate_l I hZF hω hj hc.image).mp hκβ
@@ -205,7 +206,7 @@ theoremₛ wd_complete_ultrafilter_l {δ α} (hd : Woodin_d I δ) (hα : M.mem �
       ⟨hs, fun he => hc.moved (hZF.1.eq_of_same_members κ k he)⟩
       (KP.difference_exists_d (ZF.modelsKP hZF) κ k)
   letₛ P := ⟪𝒫(κ)⟫
-  obtain_dep ⟨U, hU, hu, hn⟩ := fillₛ ed_critical_measure_l via
+  haveₛ⟨U, hU, hu, hn⟩ := ed_critical_measure_l via
     [v_transitive_l I hV, v_power_mem_l I hV hF.1 hc.source hP]
   exact_pack ⟨ω, κ, U, hω, by balance [ed_critical_omega_l, v_transitive_l] ,
     hακ, hκδ, hc.ordinal, hu, hn, (fillₛ ed_complete_l via [hc.image])⟩
@@ -241,7 +242,7 @@ theoremₛ ed_range_complement_l (hZF : M.Models ZF) {κ U μ f}
   obtainₛ g, hg, hgp := ⟪i ∈ μ ↦ r ∈ U | ∀ x, x ∈ r ↔ x ∈ κ ∧ ¬ ⟨i, x⟩[_] ∈ f⟫ using (kp_pair_l (ZF.modelsKP hZF))
   case bound =>
     balance via []
-  obtain_dep ⟨r, hrU, hr⟩ := hc μ hμ g (fn0_of_function_l (ZF.modelsKP hZF) hg)
+  haveₛ⟨r, hrU, hr⟩ := hc μ hμ g (fn0_of_function_l (ZF.modelsKP hZF) hg)
   refine ⟨r, hrU, fun x => (hr x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨hx, hall⟩
     refine ⟨hx, fun ⟨i, hi, hix⟩ => ?_⟩
@@ -256,7 +257,7 @@ theoremₛ ed_cardinal_l (hZF) .. (hκ : M.IsOrdinal κ)
     (hU hn hc) :
     M.IsCardinal I κ := by
   refine ⟨hκ, fun μ hμ ⟨f, hf⟩ => ?_⟩
-  obtain_dep ⟨r, hr, rs⟩ := fillₛ ed_range_complement_l via [hf.1.1]
+  haveₛ⟨r, hr, rs⟩ := ed_range_complement_l via [hf.1.1]
   obtainₛ x from hU.2.1 r hr
   exact ((rs x).mp hx).2 (hf.2 x ((rs x).mp hx).1)
 
@@ -271,13 +272,13 @@ set_predicate Measurable_d / measurable_m (κ) in M using I :=
 /-- 武丁基数以下的可测基数无界，测度由原定义中的实际嵌入构造。 -/
 theoremₛ woodin_measurable_above_l (hZF) {δ α} (hδ : Woodin_d I δ) (hα : M.mem α δ) :
     ∃ κ, M.mem α κ ∧ M.mem κ δ ∧ Measurable_d I κ := by
-  obtain_dep ⟨ω, κ, U, hω, hωκ, hακ, hκδ, hκ, hU, hn, hc⟩ := wd_complete_ultrafilter_l I hZF hδ hα
+  haveₛ⟨ω, κ, U, hω, hωκ, hακ, hκδ, hκ, hU, hn, hc⟩ := wd_complete_ultrafilter_l I hZF hδ hα
   exact_pack ⟨κ, hακ, hκδ, by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, hn, hc⟩
 
 theoremₛ woodin_proper_measurables_l (hZF) (h : Wd_proper_d I) :
     ∀ α, M.IsOrdinal α → ∃ κ, M.mem α κ ∧ Measurable_d I κ := by
   intro α hα
-  obtain_dep ⟨δ, hαδ, hδ⟩ := h α hα
+  haveₛ⟨δ, hαδ, hδ⟩ := h α hα
   balance via [woodin_measurable_above_l I hZF hδ hαδ]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -312,7 +313,7 @@ theoremₛ ed_power_injection_l (hZF : M.Models ZF) {κ U μ P}
   have apart i s t (hs : M.mem s U) (ht : M.mem t U)
       (left : ∀ x, M.mem x s ↔ M.mem x κ ∧ hit i x)
       (right : ∀ x, M.mem x t ↔ M.mem x κ ∧ ¬ hit i x) : False := by
-    obtain_dep ⟨r, hr, rs, rt⟩ := hU.1.2.2.2 s t hs ht
+    haveₛ⟨r, hr, rs, rt⟩ := hU.1.2.2.2 s t hs ht
     obtainₛ x from hU.2.1 r hr
     exact ((right x).mp (rt x hx)).2 ((left x).mp (rs x hx)).2
   obtainₛ g, gf, gs := ⟪i ∈ μ ↦ s ∈ U | read(i, s)⟫ using (kp_pair_l (ZF.modelsKP hZF))
@@ -328,14 +329,14 @@ theoremₛ ed_power_injection_l (hZF : M.Models ZF) {κ U μ P}
         fun ⟨hx, no⟩ => ⟨hx, fun hs => no ((row x).mp hs).2⟩⟩)⟩⟩
   case unique =>
     intro i _ s t hs ht
-    obtain_dep ⟨hs, left⟩ := hs
-    obtain_dep ⟨ht, right⟩ := ht
+    haveₛ⟨hs, left⟩ := hs
+    haveₛ⟨ht, right⟩ := ht
     rcases left with left | left <;> rcases right with right | right
     · exact hZF.1.eq_of_same_members s t (fun x => (left x).trans (right x).symm)
     · exact (fillₛ apart via []).elim
     · exact (fillₛ apart via []).elim
     · exact hZF.1.eq_of_same_members s t (fun x => (left x).trans (right x).symm)
-  obtain_dep ⟨r, hr, rs⟩ := hc μ hμ g (fn0_of_function_l (ZF.modelsKP hZF) gf)
+  haveₛ⟨r, hr, rs⟩ := hc μ hμ g (fn0_of_function_l (ZF.modelsKP hZF) gf)
   have decode i x A (hx : M.PairMember I x A f) : hit i x ↔ M.mem i A :=
     ⟨fun ⟨B, hb, hi⟩ => hf.1.1.2 x B A hb hx ▸ hi, fun hi => ⟨A, hx, hi⟩⟩
   have same x y (hx : M.mem x r) (hy : M.mem y r) : x = y := by
@@ -382,7 +383,7 @@ theoremₛ ed_branch_pull_l (hZF : M.Models ZF) {ω X A Y B j D D' T T' f}
     (hω : M.IsOmega ω) (h : Spred_emb_d I ω X A Y B j) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hjω : M.PairMember I ω ω j) (hjD : M.PairMember I D D' j) (hjT : M.PairMember I T T' j)
     (hfY : M.mem f Y) (hf : Eb_d ω D' T' f) : ∃ g, M.mem g X ∧ Eb_d ω D T g := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
   have h : Spred_emb_d I ω X A Y B j := ⟨c, R, d, S, hx, hy, hj⟩
   let hn : Nonempty {x // M.mem x X} := hx.1.2.1.elim (fun x hx => ⟨⟨x, hx⟩⟩)
   let hm : Nonempty {x // M.mem x Y} := hy.1.2.1.elim (fun x hx => ⟨⟨x, hx⟩⟩)
@@ -403,15 +404,15 @@ theoremₛ wd_cover_embedding_l (hZF) {ω δ X A κ L G}
     (hV : V_d I δ X) (hδ : M.IsLimitOrdinal δ)
     (hk : Wd_strong_d I ω δ X A κ) (hL : M.mem L δ) (hGX : M.mem G X) :
     ∃ ν N B j W k, Wd_witness_d I ω δ X A κ ν N B j W k ∧ M.mem L ν ∧ M.mem L k ∧ M.mem G N := by
-  obtain_dep ⟨γ, V, hγ, hVγ, hGV⟩ := (ZF.v_limit_mem_l I hZF hV hδ.2.2 G).mp hGX
-  obtain_dep ⟨η, hη, hLη⟩ := hδ.2.2 L hL
+  haveₛ⟨γ, V, hγ, hVγ, hGV⟩ := (ZF.v_limit_mem_l I hZF hV hδ.2.2 G).mp hGX
+  haveₛ⟨η, hη, hLη⟩ := hδ.2.2 L hL
   have bound : ∃ ν, M.mem ν δ ∧ M.mem L ν ∧ M.MemberSubset γ ν := by
     rcases hδ.1.wellOrder.linear.compare γ hγ η hη with he | he | he
     · exact ⟨η, hη, hLη, fun x hx => (he x).mp hx⟩
     · exact ⟨η, hη, hLη, (hδ.1.mem hη).transitive γ he⟩
     · exact ⟨γ, hγ, (hδ.1.mem hγ).transitive η he L hLη, fun _ hx => hx⟩
-  obtain_dep ⟨ν, hν, hLν, hγν⟩ := bound
-  obtain_dep ⟨N, B, j, W, k, hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hk ν hν
+  haveₛ⟨ν, hν, hLν, hγν⟩ := bound
+  haveₛ⟨N, B, j, W, k, hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hk ν hν
   have hGN := hWN G (ZF.v_mono_l I hZF hVγ hW hγν G hGV)
   have hLk := hc.ordinal_image.transitive ν hνk L hLν
   balance via []
@@ -448,8 +449,8 @@ theoremₛ ef_family_ultra_l (hZF) {ω X A Y B j D D' P S F}
     (hP : M.IsPowerSetOf P D) (hPX : M.mem P X) (hjD : M.PairMember I D D' j)
     (hS : M.MemberSubset S D') (hF : Ef_family_d I j D S F) {a U} (ha : M.PairMember I a U F) :
     FilterZF.Maximal_d (ℳ := M) D U := by
-  obtain_dep ⟨haS, hU⟩ := (hF.2.2 a U).mp ha
-  obtain_dep ⟨V, hV, hv⟩ := fillₛ ed_ultrafilter_l via [hS a haS]
+  haveₛ⟨haS, hU⟩ := (hF.2.2 a U).mp ha
+  haveₛ⟨V, hV, hv⟩ := ed_ultrafilter_l via [hS a haS]
   exact ed_filter_unique_l I hZF.1 hV hU ▸ hv
 
 /-- 任何实际投影的逆像都满足派生测度协调方程。 -/
@@ -462,7 +463,7 @@ theoremₛ ed_projection_l (hZF) {ω δ X C Y E j D D' H H' p p' a b A A' U V}
     ∃ Z, (∀ x, M.mem x Z ↔ M.mem x H ∧ ∃ y, M.mem y A ∧ Rd_entry_d x y p) ∧
       (M.mem Z V ↔ M.mem A U) := by
   have ht := v_transitive_l I hX
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
   have hf' := (spred_function_l I hZF hω h ht hY hH hD hp).mp hf
   obtainₛ Z, spec := ⟪x ∈ H | ∃ y ∈ A, rd_entry0_sat_l(x, y, p)⟫
   have sub : M.MemberSubset Z H := fun x hx => ((spec x).mp hx).1
@@ -512,8 +513,8 @@ theoremₛ ef_common_fiber_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L G H f}
     ∃ g, M.mem g X ∧ Ef_fiber_d ω κ H g := by
   have ht := v_transitive_l I hX
   haveₛ hωκ := ed_critical_omega_l via []
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
-  obtain_dep ⟨P, hHP⟩ := hH.1
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
+  haveₛ⟨P, hHP⟩ := hH.1
   have hFn := fn0_function_l (ZF.modelsKP hZF) hHP
   letₛ T := ⟪⋃(ranₛ(H) as R)⟫
   have spec s : M.mem s T ↔ ∃ n A, Rd_entry_d n A H ∧ M.mem s A := by
@@ -521,20 +522,20 @@ theoremₛ ef_common_fiber_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L G H f}
     exact ⟨fun ⟨A, hA, hs⟩ => ((hR A).mp hA).elim fun n hn => ⟨n, A, hn, hs⟩,
       fun ⟨n, A, hn, hs⟩ => ⟨A, (hR A).mpr ⟨n, hn⟩, hs⟩⟩
   have hTX : M.mem T X := v_relations_mem_l I hX hδ hc.source (fun s hs p hp => by
-    obtain_dep ⟨n, A, hn, hsA⟩ := (spec s).mp hs
-    obtain_dep ⟨i, hi, a, ha, hp⟩ := (hH.2 n A hn s hsA).1 p hp
+    haveₛ⟨n, A, hn, hsA⟩ := (spec s).mp hs
+    haveₛ⟨i, hi, a, ha, hp⟩ := (hH.2 n A hn s hsA).1 p hp
     exact ⟨i, by balance [hc.ordinal.transitive, ZF.modelsKP, (hHP.bound_l hn).1] , a, ha, hp⟩)
   chaseₛ [hj] at T as ⟨T', _, hjT⟩
   have branch : Eb_d ω L T' f := by
     refine ⟨hf.1, fun n hn => ?_⟩
-    obtain_dep ⟨A, A', s, hA, hjA, hs, hsFn, hsf⟩ := hf.2 n hn
+    haveₛ⟨A, A', s, hA, hjA, hs, hsFn, hsf⟩ := hf.2 n hn
     have sub : M.MemberSubset A T := fun t ht => (spec t).mpr ⟨n, A, hA, ht⟩
     exact ⟨s, (ed_subset_l I hZF hω h ht hY hjA hjT).mp sub s hs, hsFn, hsf⟩
-  obtain_dep ⟨g, hgX, hg⟩ := fillₛ ed_branch_pull_l via
+  haveₛ⟨g, hgX, hg⟩ := ed_branch_pull_l via
     [hc.fixed ω hωκ, hc.image, hY G hGY f ((hG f).mpr (fn0_function_l (ZF.modelsKP hZF) hf.1)), eb_mono_l hLk branch]
   refine ⟨g, hgX, hg.1, fun n hn => ?_⟩
-  obtain_dep ⟨s, hs, hsFn, hsg⟩ := hg.2 n hn
-  obtain_dep ⟨m, A, hmA, hsA⟩ := (spec s).mp hs
+  haveₛ⟨s, hs, hsFn, hsg⟩ := hg.2 n hn
+  haveₛ⟨m, A, hmA, hsA⟩ := (spec s).mp hs
   have eq := hsFn.domain_eq_l hZF.1 (hH.2 m A hmA s hsA)
   balance [eq.symm]
 
@@ -555,8 +556,8 @@ set_predicate Es_value_d / es_value_m (j κ L a U) in M using I :=
 
 theoremₛ es_value_unique_l (hE : Extensional M) {j κ L a U V}
     (hU : Es_value_d I j κ L a U) (hV : Es_value_d I j κ L a V) : U = V := by
-  obtain_dep ⟨n, D, hn, hD, hU⟩ := hU
-  obtain_dep ⟨m, E, hm, hS, hV⟩ := hV
+  haveₛ⟨n, D, hn, hD, hU⟩ := hU
+  haveₛ⟨m, E, hm, hS, hV⟩ := hV
   have he := hn.domain_eq_l hE hm
   subst m
   have he := hE.eq_of_same_members D E (fun s => (hD s).trans (hS s).symm)
@@ -575,15 +576,15 @@ theoremₛ es_family_exists_l (hZF : M.Models ZF) {ω L S} (hω : M.IsOmega ω)
     Es_value_d[I] (j, κ, L, a, U)⟫ using I with hf, hp
   case total =>
     intro a ha
-    obtain_dep ⟨n, _, hn⟩ := (hS a).mp ha
+    haveₛ⟨n, _, hn⟩ := (hS a).mp ha
     obtainₛ D from ZF.exists_functionSpace hZF K n κ
     obtainₛ U from ed_filter_exists_l I hZF j a D
     exact ⟨U, ⟨n, D, by balance [fn0_of_function_l] ,
       fun s => (hD s).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩, hU⟩⟩
   case bound =>
     intro a U ha hU
-    obtain_dep ⟨m, hm, hma⟩ := (hS a).mp ha
-    obtain_dep ⟨n, D, hna, hD, hU⟩ := hU
+    haveₛ⟨m, hm, hma⟩ := (hS a).mp ha
+    haveₛ⟨n, D, hna, hD, hU⟩ := hU
     have he := hna.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hma)
     apply (hQ U).mpr
     intro s hs
@@ -615,9 +616,9 @@ theoremₛ es_family_ultra_l (hZF) {ω δ X C Y E j κ k L S F}
       Ed_filter_d I j a D U ∧ FilterZF.Maximal_d (ℳ := M) D U ∧ Ed_complete_d κ D U := by
   have ht := v_transitive_l I hX
   haveₛ hωκ := ed_critical_omega_l via []
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
-  obtain_dep ⟨haS, n, D, hna, hD, hU⟩ := (hF.2.2 a U).mp ha
-  obtain_dep ⟨m, hm, hma⟩ := (hS a).mp haS
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
+  haveₛ⟨haS, n, D, hna, hD, hU⟩ := (hF.2.2 a U).mp ha
+  haveₛ⟨m, hm, hma⟩ := (hS a).mp haS
   have he := hna.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hma)
   have hn : M.mem n ω := he.symm ▸ hm
   have hnκ := hc.ordinal.transitive ω hωκ n hn
@@ -627,7 +628,7 @@ theoremₛ es_family_ultra_l (hZF) {ω δ X C Y E j κ k L S F}
   chaseₛ [hj] at D as ⟨D', _, hjD⟩
   haveₛ haD := es_seed_l via [hc.fixed n hnκ, hc.image, hSY a haS]
   letₛ P := ⟪𝒫(D)⟫
-  obtain_dep ⟨V, hV, hv⟩ := fillₛ ed_ultrafilter_l via [v_power_mem_l I hX hδ hDX hP]
+  haveₛ⟨V, hV, hv⟩ := ed_ultrafilter_l via [v_power_mem_l I hX hδ hDX hP]
   exact_pack ⟨n, D, hna, hD, hU, ed_filter_unique_l I hZF.1 hV hU ▸ hv, by balance [ed_complete_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -652,14 +653,14 @@ theoremₛ es_fiber_iff_l (hKP : M.Models KP) {j ω κ L S F H f}
   constructor
   · rintro ⟨hf, h⟩
     refine ⟨hf, fun n hn => ?_⟩
-    obtain_dep ⟨A, a, U, hA, ha, haf, haU, hAU⟩ := h n hn
-    obtain_dep ⟨_, _, _, _, _, hU⟩ := (hF.2.2 a U).mp haU
+    haveₛ⟨A, a, U, hA, ha, haf, haU, hAU⟩ := h n hn
+    haveₛ⟨_, _, _, _, _, hU⟩ := (hF.2.2 a U).mp haU
     balance via [(hU A).mp hAU]
   · rintro ⟨hf, h⟩
     refine ⟨hf, fun n hn => ?_⟩
-    obtain_dep ⟨A, A', a, hA, hjA, haA, ha, haf⟩ := h n hn
-    obtain_dep ⟨U, haU⟩ := (hF.2.1 a).mp ((hS a).mpr ⟨n, hn, fn0_function_l hKP ha⟩)
-    obtain_dep ⟨_, m, D, hm, hD, hU⟩ := (hF.2.2 a U).mp haU
+    haveₛ⟨A, A', a, hA, hjA, haA, ha, haf⟩ := h n hn
+    haveₛ⟨U, haU⟩ := (hF.2.1 a).mp ((hS a).mpr ⟨n, hn, fn0_function_l hKP ha⟩)
+    haveₛ⟨_, m, D, hm, hD, hU⟩ := (hF.2.2 a U).mp haU
     have he := ha.domain_eq_l hKP.1 hm
     exact_pack ⟨A, a, U, hA, ha, haf, haU, (hU A).mpr
       ⟨fun s hs => (hD s).mpr (he ▸ hH.2 n A hA s hs), A', hjA, haA⟩⟩
@@ -681,9 +682,9 @@ theoremₛ ed_small_function_fixed_l (hZF : M.Models ZF) {ω δ X C Y E j κ k m
     (h : Spred_emb_d I ω X C Y E j) (hY : M.TransitiveSet Y) (hc : Wd_crit_d I X j κ k)
     (hm : M.mem m κ) (hn : M.mem n κ) (hq : Fn0_d m n q) : M.PairMember I q q j := by
   have ht := v_transitive_l I hX
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
   have hqX := v_relation_mem_l I hX hδ hc.source (F := q) (fun p hp => by
-    obtain_dep ⟨i, hi, r, hr, hp⟩ := hq.1 p hp
+    haveₛ⟨i, hi, r, hr, hp⟩ := hq.1 p hp
     exact ⟨i, hc.ordinal.transitive m hm i hi, r, hc.ordinal.transitive n hn r hr, hp⟩)
   chaseₛ [hj] at q as ⟨q', _, hjq⟩
   have hq' := (spred_function_l I hZF hω h ht hY (hc.fixed m hm) (hc.fixed n hn) hjq).mp hq
@@ -701,9 +702,9 @@ theoremₛ ed_reindex_l (hZF) {ω δ X C Y E j κ k m n q H D L a b}
       (∀ s t, Rd_entry_d s t p ↔ M.mem s H ∧ Cp0_d m n κ q s t) ∧
       M.PairMember I p p' j ∧ Rd_entry_d a b p' := by
   have ht := v_transitive_l I hX
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
   haveₛ hjq := ed_small_function_fixed_l via []
-  obtain_dep ⟨R, hRX, hR⟩ := v_relation_cover_l I hX hδ hc.source
+  haveₛ⟨R, hRX, hR⟩ := v_relation_cover_l I hX hδ hc.source
   have bound {l s} (hl : M.mem l κ) (hs : Fn0_d l κ s) : M.mem s R :=
     hR s fun p hp => (hs.1 p hp).elim fun i hi => hi.2.elim fun r hr =>
       ⟨i, hc.ordinal.transitive l hl i hi.1, r, hr⟩
@@ -712,9 +713,9 @@ theoremₛ ed_reindex_l (hZF) {ω δ X C Y E j κ k m n q H D L a b}
     exact ht P (v_power_mem_l I hX hδ hRX hP) T ((hP T).mpr fun s hs => bound hl ((hT s).mp hs))
   chaseₛ [hj, (space hn hH)] at H as ⟨H', _, hjH⟩
   chaseₛ [hj, (space hm hD)] at D as ⟨D', _, hjD⟩
-  obtain_dep ⟨p, hp, spec⟩ := cp0_projection_l (ZF.modelsKP hZF) hq hH hD
+  haveₛ⟨p, hp, spec⟩ := cp0_projection_l (ZF.modelsKP hZF) hq hH hD
   have hpX := v_relation_mem_l I hX hδ hRX (F := p) (fun r hr => by
-    obtain_dep ⟨s, hs, t, ht, hr⟩ := hp.1 r hr
+    haveₛ⟨s, hs, t, ht, hr⟩ := hp.1 r hr
     balance via [])
   chaseₛ [hj] at p as ⟨p', _, hjp⟩
   let φ := set! (R y z q K n m) ⟪∀ r ∈ z, ∀ s ∈ y, ⌜rd_entry0_m⌝ₚ(r, s, R) ↔ ⌜cp0_m⌝ₚ(m, n, K, q, r, s)⟫
@@ -763,20 +764,20 @@ theoremₛ es_coherent_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F}
   intro m n q a b U V A hm hn hq ha hb haV hbU hA
   have ht := v_transitive_l I hX
   haveₛ hωκ := ed_critical_omega_l via []
-  have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
-  obtain_dep ⟨haS, r, H, hr, hH, hV⟩ := (hF.2.2 a V).mp haV
-  obtain_dep ⟨hbS, s, D, hs, hD, hU⟩ := (hF.2.2 b U).mp hbU
+  have hj : M.IsSetFunctionFromTo I j X Y := by haveₛ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
+  haveₛ⟨haS, r, H, hr, hH, hV⟩ := (hF.2.2 a V).mp haV
+  haveₛ⟨hbS, s, D, hs, hD, hU⟩ := (hF.2.2 b U).mp hbU
   have er := hr.domain_eq_l hZF.1 ha
   have es := hs.domain_eq_l hZF.1 hb.1
   have hH : ∀ t, M.mem t H ↔ Fn0_d n κ t := fun t => er ▸ hH t
   have hD : ∀ t, M.mem t D ↔ Fn0_d m κ t := fun t => es ▸ hD t
-  obtain_dep ⟨H', D', p, p', hjH, hjD, hp, spec, hjp, hab⟩ := fillₛ ed_reindex_l via
+  haveₛ⟨H', D', p, p', hjH, hjD, hp, spec, hjp, hab⟩ := ed_reindex_l via
     [hc.ordinal.transitive ω hωκ m hm, hc.ordinal.transitive ω hωκ n hn, hSY a haS, hSY b hbS]
   have hAD : M.MemberSubset A D := fun t ht => (hD t).mpr (hA t ht)
   letₛ P := ⟪𝒫(D)⟫
-  obtain_dep ⟨A', _, hjA⟩ := hj.2.2 A (ht P (v_power_mem_l I hX hδ (by chaseₛ) hP)
+  haveₛ⟨A', _, hjA⟩ := hj.2.2 A (ht P (v_power_mem_l I hX hδ (by chaseₛ) hP)
     A ((hP A).mpr hAD))
-  obtain_dep ⟨Z, hz, hUV⟩ := fillₛ ed_projection_l via []
+  haveₛ⟨Z, hz, hUV⟩ := ed_projection_l via []
   refine ⟨Z, fun s => (hz s).trans ?_, hUV⟩
   balance via []
 
@@ -807,13 +808,13 @@ theoremₛ es_source_push_l {ω c X R κ L F m n q a b U V D E}
       Source_d X D P ∧ Source_d X E Q ∧ Rel_ultra_d D P U' ∧ Rel_ultra_d E Q V' ∧
       (∀ A, M.mem A U' ↔ M.mem A P ∧ M.mem A U) ∧ (∀ A, M.mem A V' ↔ M.mem A Q ∧ M.mem A V) ∧ M.mem t X ∧
       (∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r) ∧ Push_d D E P Q U' V' t := by
-  obtain_dep ⟨t, htX, ht, spec⟩ := fillₛ sc_reindex_l via []
-  obtain_dep ⟨P, U', hP, hU', hu⟩ := sc_source_ultrafilter_l I hZF hω hX hm theory hDX (hU.source_l (ZF.modelsKP hZF) (ZF.exists_powerSet hZF D) X)
-  obtain_dep ⟨Q, V', hQ, hV', hv⟩ := sc_source_ultrafilter_l I hZF hω hX hm theory hEX (hV.source_l (ZF.modelsKP hZF) (ZF.exists_powerSet hZF E) X)
+  haveₛ⟨t, htX, ht, spec⟩ := sc_reindex_l via []
+  haveₛ⟨P, U', hP, hU', hu⟩ := sc_source_ultrafilter_l I hZF hω hX hm theory hDX (hU.source_l (ZF.modelsKP hZF) (ZF.exists_powerSet hZF D) X)
+  haveₛ⟨Q, V', hQ, hV', hv⟩ := sc_source_ultrafilter_l I hZF hω hX hm theory hEX (hV.source_l (ZF.modelsKP hZF) (ZF.exists_powerSet hZF E) X)
   refine_pack ⟨P, Q, U', V', t, hP, hQ, hU', hV', hu, hv, htX, spec, ht, fun A hA => ?_⟩
-  obtain_dep ⟨B, hBX, hB⟩ := sc_pull_l I hZF hω hX hm theory hEX htX ((hP A).mp hA).1
+  haveₛ⟨B, hBX, hB⟩ := sc_pull_l I hZF hω hX hm theory hEX htX ((hP A).mp hA).1
   have hBQ := (hQ B).mpr ⟨hBX, fun v hv => ((hB v).mp hv).1⟩
-  obtain_dep ⟨Z, hZ, hz⟩ := hc m n q a b U V A hmω hnω hq ha hb haV hbU
+  haveₛ⟨Z, hZ, hz⟩ := hc m n q a b U V A hmω hnω hq ha hb haV hbU
     (fun r hr => (hD r).mp (((hP A).mp hA).2 r hr))
   have eq : Z = B := by
     apply hZF.1.eq_of_same_members Z B
@@ -842,14 +843,14 @@ theoremₛ es_source_projection_l ..
       M.IsSetFunctionFromTo I K G₀ G₁ ∧
       (∀ f g, M.PairMember I f g K ↔ M.mem f G₀ ∧ M.mem g G₁ ∧ Cp0_d E D X t f g) ∧ Rp_lift_d I K p₀ p₁ j ∧
       ∀ x B A, M.PairMember I x B i₀ → (M.PairMember I B A j ↔ M.PairMember I x A i₁) := by
-  obtain_dep ⟨P, Q, U', V', t, hP, hQ, hU', hV', hu, hv, htX, coord, ht⟩ := fillₛ es_source_push_l via []
-  obtain_dep ⟨f, A, hfX, hAX, hf, _⟩ := sc_constant_l hZF hω hX hm theory hDX hDX
-  obtain_dep ⟨G₀, o₀, p₀, C₀, T₀, hG₀, hM₀⟩ := rp_family_model_l I hZF hU'.base hfX (hf.mono_target_l (hX A hAX)) R
-  obtain_dep ⟨f, A, hfX, hAX, hf, _⟩ := sc_constant_l hZF hω hX hm theory hEX hDX
-  obtain_dep ⟨G₁, o₁, p₁, C₁, T₁, hG₁, hM₁⟩ := rp_family_model_l I hZF hV'.base hfX (hf.mono_target_l (hX A hAX)) R
-  obtain_dep ⟨K, j, hK, hk, hj, hl⟩ := fillₛ rs_projection_embedding_l via []
-  obtain_dep ⟨i₀, hi₀, h₀⟩ := fillₛ rs_constant_embedding_l via [hM₀]
-  obtain_dep ⟨i₁, hi₁, h₁⟩ := fillₛ rs_constant_embedding_l via [hM₁]
+  haveₛ⟨P, Q, U', V', t, hP, hQ, hU', hV', hu, hv, htX, coord, ht⟩ := es_source_push_l via []
+  haveₛ⟨f, A, hfX, hAX, hf, _⟩ := sc_constant_l hZF hω hX hm theory hDX hDX
+  haveₛ⟨G₀, o₀, p₀, C₀, T₀, hG₀, hM₀⟩ := rp_family_model_l I hZF hU'.base hfX (hf.mono_target_l (hX A hAX)) R
+  haveₛ⟨f, A, hfX, hAX, hf, _⟩ := sc_constant_l hZF hω hX hm theory hEX hDX
+  haveₛ⟨G₁, o₁, p₁, C₁, T₁, hG₁, hM₁⟩ := rp_family_model_l I hZF hV'.base hfX (hf.mono_target_l (hX A hAX)) R
+  haveₛ⟨K, j, hK, hk, hj, hl⟩ := rs_projection_embedding_l via []
+  haveₛ⟨i₀, hi₀, h₀⟩ := rs_constant_embedding_l via [hM₀]
+  haveₛ⟨i₁, hi₁, h₁⟩ := rs_constant_embedding_l via [hM₁]
   exact_pack ⟨P, Q, U', V', t, G₀, G₁, o₀, o₁, p₀, p₁, C₀, C₁, T₀, T₁, i₀, i₁, K, j,
     hP, hQ, hU', hV', hu, hv, htX, ht, coord, hG₀, hG₁, hM₀, hM₁, hi₀, hi₁, hj, h₀, h₁, hK, hk, hl,
     rs_projection_constant_l I hM₀.map hM₁.map ht.1 hK (fun f g h => ((hk f g).mp h).2.2)

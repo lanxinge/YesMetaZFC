@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointNorm
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原规范族沿实际迭代箭头的运输与末行比较 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,8 +26,8 @@ theoremₛ co_ad_norm_unique_l (Z) (wf : WellFounded M.mem) {ω κ a x G J}
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d ω κ a x J) : G = J := by
   let k := ZF.modelsKP Z
   let K : M.Models KPi := KPi.models_iff_l.mpr ⟨k,fun _ _ h z => wf.induction z h⟩
-  obtain_dep ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := g
-  obtain_dep ⟨T,V,t,C,H,seed',order',tag',base',fn',read'⟩ := j
+  haveₛ⟨S,O,s,B,F,seed,order,tag,base,fn,read⟩ := g
+  haveₛ⟨T,V,t,C,H,seed',order',tag',base',fn',read'⟩ := j
   have ST := co_parameter_seed_unique_l k.1 seed seed'
   subst T
   have OV := co_seed_order_unique_l k.1 order order'
@@ -37,24 +38,24 @@ theoremₛ co_ad_norm_unique_l (Z) (wf : WellFounded M.mem) {ω κ a x G J}
     ⟨fun h => ⟨v,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
   have hb := base
   have hc := base'
-  obtain_dep ⟨_,_,D,_,_,b,_,_⟩ := base
-  obtain_dep ⟨_,_,E,_,_,c,_,_⟩ := base'
+  haveₛ⟨_,_,D,_,_,b,_,_⟩ := base
+  haveₛ⟨_,_,E,_,_,c,_,_⟩ := base'
   have BC : B = C := b.ext_l k.1 c fun i hi => by
-    obtain_dep ⟨r,_,ir⟩ := b.2.1 i hi
-    obtain_dep ⟨q,_,iq⟩ := c.2.1 i hi
+    haveₛ⟨r,_,ir⟩ := b.2.1 i hi
+    haveₛ⟨q,_,iq⟩ := c.2.1 i hi
     have eq := k.1.eq_of_same_members r q fun n =>
       ((co_ad_base_cell_l Z k id Function.injective_id idf hb ir).2 n).trans
         ((co_ad_base_cell_l Z k id Function.injective_id idf hc iq).2 n).symm
     balance [eq.symm]
   subst C
-  obtain_dep ⟨O',o,wo⟩ := co_seed_order_l k ord seed
+  haveₛ⟨O',o,wo⟩ := co_seed_order_l k ord seed
   have eq := co_seed_order_unique_l k.1 o order
   have single := co_ad_step_unique_l K wf tag (co_parameter_seed_transitive_l ord aκ xκ seed)
     (eq ▸ wo) order.1 (fn0_function_l k b).1 (ω := ω) (κ := κ)
   apply fn.ext_l k.1 fn'
   intro i hi
-  obtain_dep ⟨r,hr,ir⟩ := fn.2.1 i hi
-  obtain_dep ⟨q,hq,iq⟩ := fn'.2.1 i hi
+  haveₛ⟨r,hr,ir⟩ := fn.2.1 i hi
+  haveₛ⟨q,hq,iq⟩ := fn'.2.1 i hi
   have rq := rc_value_unique_l K co_ad_step_s _ single (read i hi r hr ir) (read' i hi q hq iq)
   balance [rq.symm]
 
@@ -68,7 +69,7 @@ theoremₛ co_ad_norm_agree_l (Z wf) (k : L.Models KP) (l : N.Models KP)
     (ord : L.IsOrdinal κ) (aκ : L.MemberSubset a κ) (xκ : L.MemberSubset x κ)
     (g : Co_ad_norm_d ω κ a x G) (j : Co_ad_norm_d v η b y J) : e G = f J := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨ew,ek,ea,ex⟩ := same
+  haveₛ⟨ew,ek,ea,ex⟩ := same
   haveₛ h := co_ad_norm_image_l via [l]
   rw [←ew,←ek,←ea,←ex] at h
   have up {p q : L.Domain} (s : L.MemberSubset p q) : M.MemberSubset (e p) (e q) := by

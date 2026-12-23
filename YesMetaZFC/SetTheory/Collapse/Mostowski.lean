@@ -87,7 +87,7 @@ theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
   obtain ⟨B, hb⟩ := mc_value_exists_l hM X X
   have range y : M.mem y B ↔ ∃ a, M.mem a X ∧ Mc_value_d X a y :=
     (mc_value_equation_l hM hb y).trans ⟨fun ⟨a, ha, _, h⟩ => ⟨a, ha, h⟩, fun ⟨a, ha, h⟩ => ⟨a, ha, ha, h⟩⟩
-  obtain_dep ⟨F, fn, hf⟩ := s1_function_l hKP (rc_value_s mc_op_s) (mc_env_l X) X B
+  haveₛ⟨F, fn, hf⟩ := s1_function_l hKP (rc_value_s mc_op_s) (mc_env_l X) X B
     (fun a _ => (mc_value_exists_l hM X a).imp fun b hb => (rc_value_sat_l hKP.1 ..).mpr hb)
     (fun _ _ _ _ h g => mc_value_unique_l hM ((rc_value_sat_l hKP.1 ..).mp h) ((rc_value_sat_l hKP.1 ..).mp g))
     (fun a ha y hy => (range y).mpr ⟨a, ha, (rc_value_sat_l hKP.1 ..).mp hy⟩)
@@ -95,7 +95,7 @@ theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
     (hf a b).trans (and_congr_right fun _ => rc_value_sat_l hKP.1 mc_op_s (mc_env_l X) a b)
   have trans : M.TransitiveSet B := by
     intro y hy z hz
-    obtain_dep ⟨a, _, ha⟩ := (range y).mp hy
+    haveₛ⟨a, _, ha⟩ := (range y).mp hy
     balance via [(mc_value_equation_l hM ha z).mp hz, range]
   refine ⟨B, F, trans, ⟨fn, ?_, ?_⟩, entry⟩
   · balance via []
@@ -110,7 +110,7 @@ theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
 theoremₛ mc_collapse_l (hM) {X} (he : Mc_ext_d X) :
     ∃ B F, M.TransitiveSet B ∧ Mc_iso_d X B F ∧
       ∀ a b, Rd_entry_d a b F ↔ M.mem a X ∧ Mc_value_d X a b := by
-  obtain_dep ⟨B,F,ht,hf,entry⟩ := mc_quotient_l hM he.congr_l
+  haveₛ⟨B,F,ht,hf,entry⟩ := mc_quotient_l hM he.congr_l
   exact ⟨B,F,ht,⟨hf,fun a b y h g =>
     mc_value_injective_l hM he ((entry a y).mp h).1 ((entry b y).mp g).1
       ((entry a y).mp h).2 ((entry b y).mp g).2⟩,entry⟩

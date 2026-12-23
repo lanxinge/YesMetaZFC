@@ -65,7 +65,7 @@ theoremₛ root_iff (localCheck) (code conclusion : Nat) :
 theoremₛ checked_of_node (localCheck code conclusion)
     (hClosed : field code 0 = 0) (hConclusion : field code 1 = conclusion)
     (hNode : nodeChecked localCheck code = true) : checked localCheck code conclusion = true := by
-  obtain_dep ⟨_, shape, hShape, values, hCode, _⟩ := (node_iff localCheck code).mp hNode
+  haveₛ⟨_, shape, hShape, values, hCode, _⟩ := (node_iff localCheck code).mp hNode
   have hZero : values 0 = 0 := by simpa only [hCode, payload_free] using hClosed
   have hFormula : conclusion = values 1 := by simpa only [hCode, payload_formula] using hConclusion.symm
   exact (root_iff localCheck code conclusion).mpr ⟨shape, hShape, values, hCode, hFormula, hZero, hNode⟩

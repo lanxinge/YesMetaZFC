@@ -27,7 +27,7 @@ theoremₛ ep_join_l (z : M.Models ZF) {ω H h n a v}
   have fv := fn0_function_l kp hv.1
   have ho := hw.members_areOrdinals kp h hh
   have no := hw.members_areOrdinals kp n hn
-  obtain_dep ⟨k,s,hk,add,fs,head,tail⟩ := ZF.fseq_join_l I z hw hh hn fa fv
+  haveₛ⟨k,s,hk,add,fs,head,tail⟩ := ZF.fseq_join_l I z hw hh hn fa fv
   have parts {i x} (ix : Rd_entry_d i x s) : Rd_entry_d i x a ∨
       ∃ j, Rd_entry_d j x v ∧ M.IsOrdinalAddition I i h j := by
     rcases (ZF.ordinalAddition_mem_iff z I no add).mp (fs.input_mem_of_pairMember ix) with hi | ⟨j,hj,ij⟩
@@ -50,7 +50,7 @@ theoremₛ ep_join_l (z : M.Models ZF) {ω H h n a v}
       have lt : M.mem i' j' := by
         rcases no.wellOrder.linear.compare i' ih j' jh with eq | lt | gt
         · have e := z.1.eq_of_same_members i' j' eq
-          obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I h (no.mem jh)
+          haveₛ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I h (no.mem jh)
           have same := (unique i (e ▸ ia)).trans (unique j ja).symm
           exact (KP.mem_irrefl_d kp j (same ▸ ij)).elim
         · exact lt
@@ -76,23 +76,23 @@ theoremₛ ep_run_l (z) {ω κ β H e δ n}
   case total => exact fun i hi => (ZF.ordinalAddition_existsUnique z I δ (io i hi)).imp fun j hj => hj.1
   case unique =>
     intro i hi x y hx hy
-    obtain_dep ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I δ (io i hi)
+    haveₛ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I δ (io i hi)
     balance [u]
   case bound =>
     exact fun i x hi hx => ZF.oa_finite_bound_l z I hw lim hd
       ((hw.isOrdinal kp).transitive n hn i hi) hx
-  obtain_dep ⟨t,ft,comp⟩ := ZF.exists_compositionFunction z I (ff.mono_target_l I sub) en
+  haveₛ⟨t,ft,comp⟩ := ZF.exists_compositionFunction z I (ff.mono_target_l I sub) en
   have read i x : Rd_entry_d i x t ↔ M.mem i n ∧ ∃ j, M.mem j β ∧ M.IsOrdinalAddition I j δ i ∧ Rd_entry_d j x e := by
     refine (comp i x).trans ⟨?_,?_⟩
     · chaseₛ
     · balance via []
   refine ⟨t,⟨fn0_of_function_l kp ft,⟨⟨⟨hw.members_areOrdinals kp n hn,ft.1,ft.2.1⟩,?_⟩,?_⟩⟩,read⟩
   · intro i _ x ix
-    obtain_dep ⟨_,j,hj,_,jx⟩ := (read i x).mp ix
+    haveₛ⟨_,j,hj,_,jx⟩ := (read i x).mp ix
     balance [inc.1.2]
   · intro i hi j hj ij x y ix jy
-    obtain_dep ⟨_,a,ha,ia,ax⟩ := (read i x).mp ix
-    obtain_dep ⟨_,b,hb,jb,by₀⟩ := (read j y).mp jy
+    haveₛ⟨_,a,ha,ia,ax⟩ := (read i x).mp ix
+    haveₛ⟨_,b,hb,jb,by₀⟩ := (read j y).mp jy
     have ab := (ZF.ordinalAddition_isNormalOrdinalFunction z I (lim.1.mem hd)).2.1 i j (io i hi) (io j hj) ij a b ia jb
     balance [inc.2]
 
@@ -147,13 +147,13 @@ private theoremₛ ep_value_pool_l (z) {ω κ c X u o p l w h n k a S} :
       Fs_tail_d(h, n, s, v) ∧ Ep_eval_d(ω, c, X, u, o, p, l, w, s, y)⟫ using I
   refine ⟨R, fun v y => ⟨?_, ?_⟩⟩
   · rintro ⟨r, vr, hr⟩
-    obtain_dep ⟨hp, v', y', ab, q⟩ := (sep r).mp hr
+    haveₛ⟨hp, v', y', ab, q⟩ := (sep r).mp hr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M vr ab
-    obtain_dep ⟨v', hv, y', hy, pair⟩ := (prod r).mp hp
+    haveₛ⟨v', hv, y', hy, pair⟩ := (prod r).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M vr pair
     balance via []
   · rintro ⟨hv, hy, h⟩
-    obtain_dep ⟨r, vr⟩ := I.total v y
+    haveₛ⟨r, vr⟩ := I.total v y
     exact ⟨r, vr, (sep r).mpr ⟨(prod r).mpr ⟨v, hv, y, hy, vr⟩, v, y, vr, h⟩⟩
 
 /-- 同值替换只固定头部和内部模板。任一夹在头部与原尾部之间的同长度序数列都可替换原尾部。 -/
@@ -189,14 +189,14 @@ theoremₛ ep_shift_l (z)
   have no := hw.members_areOrdinals kp n hn
   have hk := ZF.ordinalAddition_mem_omega z I hw hh hn add
   have add_unique {r} (hr : M.IsOrdinalAddition I r h n) : r = k := by
-    obtain_dep ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I h no
+    haveₛ⟨_,_,u⟩ := ZF.ordinalAddition_existsUnique z I h no
     exact (u r hr).trans (u k add).symm
   have ff {d q} (hq : Ep_tuple_d I d H q) : M.IsSetFunctionFromTo I q d κ :=
     fn0_function_l kp (hq.1.mono_target_l sub)
   have join {v} (hv : Ep_tuple_d I n H v)
       (sep : ∀ i j x y, Rd_entry_d i x a → Rd_entry_d j y v → M.mem x y) :
       ∃ q, Ep_tuple_d I k H q ∧ M.IsRestrictionOf I a q h ∧ Fs_tail_d I h n q v := by
-    obtain_dep ⟨r,q,_,hr,fq,aq,vq⟩ := ep_join_l z hw hh hn ha hv sep
+    haveₛ⟨r,q,_,hr,fq,aq,vq⟩ := ep_join_l z hw hh hn ha hv sep
     obtain rfl := add_unique hr
     exact ⟨q,fq,aq,vq⟩
   have first {q v y} (tq : Fs_tail_d I h n q v) :
@@ -204,40 +204,40 @@ theoremₛ ep_shift_l (z)
     have ao : M.IsOrdinalAddition I h h zero := (ZF.ordinalAddition_zero_iff z I hz).mpr rfl
     refine ⟨fun r => (tq.2 zero y).mpr ⟨nz,h,ao,r⟩,?_⟩
     intro r
-    obtain_dep ⟨_,i,hi,iy⟩ := (tq.2 zero y).mp r
+    haveₛ⟨_,i,hi,iy⟩ := (tq.2 zero y).mp r
     exact ((ZF.ordinalAddition_zero_iff z I hz).mp hi) ▸ iy
   chaseₛ [(ff ht)] at zero as ⟨y,_,zy⟩
   have xy := (bt zero y zy).elim (fun eq => eq ▸ xb)
     (fun by₀ => (ord.mem ((ff ht).output_mem_of_pairMember zy)).transitive b by₀ x xb)
   have oldReg : Ep_reg_d I ω c X u o p l w h s := ⟨x,y,eval,(first tail).mpr zy,xy⟩
-  obtain_dep ⟨D,hD,ds⟩ := nu_tail_l z ord measure.ultra measure.nonprincipal measure.complete bc
+  haveₛ⟨D,hD,ds⟩ := nu_tail_l z ord measure.ultra measure.nonprincipal measure.complete bc
   obtainₛ H', inter := ⟪z ∈ H | z ∈ D⟫
   haveₛ hH' := FilterZF.inter_mem_d via [measure.ultra.1]
   letₛ S := ⟪s ∈ (n ⟶ H as F) | Formula.satisfies_isIncreasingOrdinalSequence_iff(s, n)⟫ using I with sep
   have typed s : M.mem s S ↔ Ep_tuple_d I n H s :=
     (sep s).trans (and_congr ((hF s).trans ⟨fn0_of_function_l kp, fn0_function_l kp⟩) Iff.rfl)
-  obtain_dep ⟨R,read⟩ := ep_value_pool_l z (ω := ω) (κ := κ) (c := c) (X := X) (u := u) (o := o) (p := p)
+  haveₛ⟨R,read⟩ := ep_value_pool_l z (ω := ω) (κ := κ) (c := c) (X := X) (u := u) (o := o) (p := p)
     (l := l) (w := w) (h := h) (n := n) (k := k) (a := a) (S := S)
   have ready ξ (hξ : M.mem ξ H') : ∃ f y, M.mem f S ∧ Rd_entry_d zero ξ f ∧ Rd_entry_d f y R ∧ M.mem y ξ := by
     obtain ⟨ξH,ξD⟩ := (inter ξ).mp hξ
-    obtain_dep ⟨δ,hδ,δξ⟩ := en.2 ξ ξH
-    obtain_dep ⟨f,hf,run⟩ := ep_run_l z hw lim (fun _ h => h) hδ hn en.1.1 inc
+    haveₛ⟨δ,hδ,δξ⟩ := en.2 ξ ξH
+    haveₛ⟨f,hf,run⟩ := ep_run_l z hw lim (fun _ h => h) hδ hn en.1.1 inc
     have zξ := (run zero ξ).mpr ⟨nz,δ,hδ,(ZF.ordinalAddition_zero_iff z I hz).mpr rfl,δξ⟩
     have apart i j x y (ix : Rd_entry_d i x a) (jy : Rd_entry_d j y f) : M.mem x y := by
-      obtain_dep ⟨hj,γ,hγ,add,γy⟩ := (run j y).mp jy
+      haveₛ⟨hj,γ,hγ,add,γy⟩ := (run j y).mp jy
       have xξ := (ord.mem (sub ξ ξH)).transitive b ((ds ξ).mp ξD).2 x (ab i x ix)
       rcases ZF.ordinalAddition_left_eq_or_mem z I (no.mem hj) add with eq | lt
       · balance [en.1.1.1.2]
       · have ξy := inc.2 δ hδ γ hγ lt ξ y δξ γy
         exact (ord.mem ((ff hf).output_mem_of_pairMember jy)).transitive ξ ξy x xξ
-    obtain_dep ⟨q,fq,aq,fqtail⟩ := join hf apart
-    obtain_dep ⟨y,ξ',vy,hξ',lt⟩ := (hom.reg h n k l w hh hn hl hw₀ add s q hs fq).mp oldReg
+    haveₛ⟨q,fq,aq,fqtail⟩ := join hf apart
+    haveₛ⟨y,ξ',vy,hξ',lt⟩ := (hom.reg h n k l w hh hn hl hw₀ add s q hs fq).mp oldReg
     have eq := (ff fq).1.2 h ξ' ξ hξ' ((first fqtail).mpr zξ)
     have yξ := eq ▸ lt
     have hy := ord.transitive ξ (sub ξ ξH) y yξ
     have hfS := (typed f).mpr hf
     exact_pack ⟨f,y,hfS,zξ,(read f y).mpr ⟨hfS,hy,q,ff fq,aq,fqtail,vy⟩,yξ⟩
-  obtain_dep ⟨ξ,η,f,g,y,ξH,ηH,fS,gS,zf,zg,fy,gy,_,before⟩ := nm_equal_separated_l z hw ord
+  haveₛ⟨ξ,η,f,g,y,ξH,ηH,fS,gS,zf,zg,fy,gy,_,before⟩ := nm_equal_separated_l z hw ord
     measure.ultra measure.nonprincipal measure.complete measure.normal hH' (fun t h => ⟨n,hn,ff ((typed t).mp h)⟩) ready
   have hf := (typed f).mp fS
   have hg := (typed g).mp gS
@@ -258,11 +258,11 @@ theoremₛ ep_shift_l (z)
   have fg i j x y (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y g) : M.mem x y :=
     (start hg zg jy).elim (fun eq => eq ▸ before i x ix)
       (fun ηy => (ord.mem ((ff hg).output_mem_of_pairMember jy)).transitive η ηy x (before i x ix))
-  obtain_dep ⟨q,fq,aq,ftail⟩ := join hf (headApart hf ξH zf)
-  obtain_dep ⟨r,fr,ar,gtail⟩ := join hg (headApart hg ηH zg)
+  haveₛ⟨q,fq,aq,ftail⟩ := join hf (headApart hf ξH zf)
+  haveₛ⟨r,fr,ar,gtail⟩ := join hg (headApart hg ηH zg)
   have readVal {s v y} (fs : Ep_tuple_d I k H s) (as : M.IsRestrictionOf I a s h) (vs : Fs_tail_d I h n s v)
       (val : Rd_entry_d v y R) : Ep_eval_d I ω c X u o p l w s y := by
-    obtain_dep ⟨_,_,t,ft,at₀,vt,ev⟩ := (read v y).mp val
+    haveₛ⟨_,_,t,ft,at₀,vt,ev⟩ := (read v y).mp val
     exact (mc_join_unique_l I z no add ft (ff fs) at₀ as vt vs) ▸ ev
   have extend {q f g} (fq : Ep_tuple_d I k H q) (head : M.IsRestrictionOf I a q h) (tail : Fs_tail_d I h n q f)
       (hg : Ep_tuple_d I n H g)
@@ -270,24 +270,24 @@ theoremₛ ep_shift_l (z)
       (fg : ∀ i j x y, Rd_entry_d i x f → Rd_entry_d j y g → M.mem x y) :
       ∃ m j, M.IsOrdinalAddition I m k n ∧ Ep_tuple_d I m H j ∧
         M.IsRestrictionOf I q j k ∧ Fs_tail_d I k n j g := by
-    obtain_dep ⟨m,j,_,sum,fj,qj,gj⟩ := ep_join_l z hw hk hn fq hg (by
+    haveₛ⟨m,j,_,sum,fj,qj,gj⟩ := ep_join_l z hw hk hn fq hg (by
       intro i j x y ix jy
       rcases (ZF.ordinalAddition_mem_iff z I no add).mp ((ff fq).input_mem_of_pairMember ix) with hi | ⟨p,hp,ip⟩
       · balance [ag]
       · balance [tail.2])
     exact_pack ⟨m,j,sum,fj,qj,gj⟩
-  obtain_dep ⟨m,j,sum,fj,qj,gj⟩ := fillₛ extend via [headApart hg ηH zg]
+  haveₛ⟨m,j,sum,fj,qj,gj⟩ := extend via [headApart hg ηH zg]
   have yes := (ep_eq_read_l z no add (ff fr) aq ar gtail qj gj).mpr
     ⟨y,by balance [readVal] ,by balance [readVal]⟩
-  obtain_dep ⟨s',fs',as',vtail⟩ := join hv av
+  haveₛ⟨s',fs',as',vtail⟩ := join hv av
   have at₀ i j a₀ y (ia : Rd_entry_d i a₀ a) (jy : Rd_entry_d j y t) : M.mem a₀ y :=
     (bt j y jy).elim (fun eq => eq ▸ ab i a₀ ia)
       (fun by₀ => (ord.mem ((ff ht).output_mem_of_pairMember jy)).transitive b by₀ a₀ (ab i a₀ ia))
-  obtain_dep ⟨m',j',sum',fj',sj',tj'⟩ := fillₛ extend via []
-  obtain_dep ⟨_,_,uniq⟩ := ZF.ordinalAddition_existsUnique z I k no
+  haveₛ⟨m',j',sum',fj',sj',tj'⟩ := extend via []
+  haveₛ⟨_,_,uniq⟩ := ZF.ordinalAddition_existsUnique z I k no
   have me := (uniq m' sum').trans (uniq m sum).symm
   subst m'
-  obtain_dep ⟨y',new,old⟩ := (ep_eq_read_l z no add (ff hs) as' head tail sj' tj').mp
+  haveₛ⟨y',new,old⟩ := (ep_eq_read_l z no add (ff hs) as' head tail sj' tj').mp
     ((hom.eq h n k m l w hh hn hl hw₀ add sum j j' fj fj').mp yes)
   exact ⟨s',fs',as',vtail,old.unique_l z eval ▸ new⟩
 

@@ -45,8 +45,8 @@ theoremₛ numeral_trace_negative (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
     (hFirst : PureSourceNumeralSyntax.Graph 𝒩 input first) (hSecond : PureSourceNumeralSyntax.Graph 𝒩 output second)
     (hg : ¬ PureSourceNumeralSyntax.Graph 𝒩 input output) :
     ProvableCode 𝒩 (formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) (.neg template.body)) := by
-  obtain_dep ⟨actual, ha, hActual⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-  obtain_dep ⟨third, ht, hThird⟩ := PureSourceNumeralSyntax.total h𝒩 ha
+  haveₛ⟨actual, ha, hActual⟩ := PureSourceNumeralSyntax.total h𝒩 hi
+  haveₛ⟨third, ht, hThird⟩ := PureSourceNumeralSyntax.total h𝒩 ha
   have hne : output ≠ actual := fun he => hg (he.symm ▸ hActual)
   let values := ObjectCodeInstantiation.prepend first (ObjectCodeInstantiation.prepend second (fun _ => third))
   have hv : NumeralValues 𝒩 values := numeralValues_prepend
@@ -74,8 +74,8 @@ theoremₛ numeral_trace_reflection (h𝒩)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     {input output : SetOpenTerm free} (hi : TermEvaluates env values input) (ho : TermEvaluates env values output) :
     FormulaReflects env values (ObjectNumeralSyntax.condition input output) := by
-  obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
-  obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 ho.1
+  haveₛ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
+  haveₛ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 ho.1
   have transfer := predicate_transport h𝒩 env values hv false template
   rw [← ObjectNumeralTraceReflection.template_apply]
   constructor

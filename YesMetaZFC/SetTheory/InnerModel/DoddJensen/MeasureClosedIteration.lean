@@ -18,8 +18,8 @@ theoremₛ Dj_iterate_d.closed_l (init : Dj_initial_d Y U X U) (yx : M.mem Y X)
     (closed : Dj_low_closed_d D Y X) (left : Dj_iterate_d k D Y U i a T N)
     (right : Dj_iterate_d k D X U i b H W) :
     a = b ∧ N = W ∧ M.mem T H ∧ Dj_low_closed_d b T H := by
-  obtain_dep ⟨α, L₀, Q₀, G₀, K₀, V₀, c, R, ia, rec₀, si⟩ := left
-  obtain_dep ⟨β, L, Q, G, K, V, d, S, ib, rec', ti⟩ := right
+  haveₛ⟨α, L₀, Q₀, G₀, K₀, V₀, c, R, ia, rec₀, si⟩ := left
+  haveₛ⟨β, L, Q, G, K, V, d, S, ib, rec', ti⟩ := right
   obtain rfl := ia.eq Z.1 ib
   have s := (dj_history0_iff_l k).mp rec₀
   have h := (dj_history0_iff_l k).mp rec'
@@ -27,21 +27,21 @@ theoremₛ Dj_iterate_d.closed_l (init : Dj_initial_d Y U X U) (yx : M.mem Y X)
   obtainₛ z, zero := ⟪∅[M]⟫
   have hi := ia.predecessor_mem
   have hz := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i, hi⟩ zero
-  obtain_dep ⟨c₀, R₀, s₀⟩ := s.root_at_l ⟨i, hi⟩ zero
-  obtain_dep ⟨d₀, S₀, t₀⟩ := h.root_at_l ⟨i, hi⟩ zero
-  obtain_dep ⟨sy, _, src⟩ := fillₛ s.stages .. s₀
-  obtain_dep ⟨sx, _, dst⟩ := fillₛ h.stages .. t₀
-  obtain_dep ⟨p, m, inc, dd⟩ := fillₛ dj_initial_embedding_l via [sy.index]
-  obtain_dep ⟨J, rec⟩ := fillₛ dj_copy_record_exists_l via []
-  obtain_dep ⟨_, _, _, _, _, ly, lx, cut⟩ := init
+  haveₛ⟨c₀, R₀, s₀⟩ := s.root_at_l ⟨i, hi⟩ zero
+  haveₛ⟨d₀, S₀, t₀⟩ := h.root_at_l ⟨i, hi⟩ zero
+  haveₛ⟨sy, _, src⟩ := s.stages .. s₀
+  haveₛ⟨sx, _, dst⟩ := h.stages .. t₀
+  haveₛ⟨p, m, inc, dd⟩ := dj_initial_embedding_l via [sy.index]
+  haveₛ⟨J, rec⟩ := dj_copy_record_exists_l via []
+  haveₛ⟨_, _, _, _, _, ly, lx, cut⟩ := init
   have ty := ja_value_trans_l kp ly
   have uy : M.MemberSubset U Y := fun x hx => (cut.1 x hx).1
   have ux : M.MemberSubset U X := fun x hx => ja_value_trans_l kp lx Y yx x (uy x hx)
   have copy := (dj_copy_check_iff_l Z s h).mp rec.1
-  obtain_dep ⟨q, iq⟩ := (copy.domain i).mp hi
+  haveₛ⟨q, iq⟩ := (copy.domain i).mp hi
   have zi := (h.diagram.order.ordinal.compare_eq_l Z.1 hz hi).elim Or.inl
     (fun r => r.elim Or.inr (fun iz => (zero i iz).elim))
-  obtain_dep ⟨f, map⟩ := h.map_l hz hi zi
+  haveₛ⟨f, map⟩ := h.map_l hz hi zi
   chaseₛ [(h.arrow_function_l map t₀ ti)] at Y as ⟨A, ah, ya⟩
   obtain ⟨eq, ab, fixed⟩ := rec.identify_l Z s h hz zero yx ty inc si ti map ya iq
     (rec.covers_l Z s h hz zero yx ty inc closed i f A q map ya iq)

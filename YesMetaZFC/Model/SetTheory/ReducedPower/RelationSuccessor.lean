@@ -27,10 +27,10 @@ theoremₛ rc_code_constants_l {ω c Y S d E} (context : Pe_context_d I ω c Y S
   obtainₛ (via [context.2.2.2.2]) K, fn, spec := ⟪x ∈ Y ↦ f ∈ Y | Rf_const_d(Y, S, d, x, f)⟫ using I
   case unique =>
     intro x hx f g hf hg
-    obtain_dep ⟨ff, fc⟩ := hf
-    obtain_dep ⟨fg, gc⟩ := hg
-    obtain_dep ⟨B, fb⟩ := (fillₛ rf_fun_native_l .. en ⟨d, hd⟩ ⟨f, ff.mem_l I⟩).mp ff
-    obtain_dep ⟨C, gb⟩ := (fillₛ rf_fun_native_l .. en ⟨d, hd⟩ ⟨g, fg.mem_l I⟩).mp fg
+    haveₛ⟨ff, fc⟩ := hf
+    haveₛ⟨fg, gc⟩ := hg
+    haveₛ⟨B, fb⟩ := (fillₛ rf_fun_native_l .. en ⟨d, hd⟩ ⟨f, ff.mem_l I⟩).mp ff
+    haveₛ⟨C, gb⟩ := (fillₛ rf_fun_native_l .. en ⟨d, hd⟩ ⟨g, fg.mem_l I⟩).mp fg
     exact congrArg Subtype.val (fb.ext_l en gb (fun v hv => ⟨⟨x, hx⟩,
       (rf_val_native_l I context.2.1.2.1 en v ⟨x, hx⟩ ⟨f, ff.mem_l I⟩).mp (fc v.val v.property hv),
       (rf_val_native_l I context.2.1.2.1 en v ⟨x, hx⟩ ⟨g, fg.mem_l I⟩).mp (gc v.val v.property hv)⟩))
@@ -53,14 +53,14 @@ theoremₛ rc_constant_embedding_l {ω c' Y S D t P U o G p C T}
   letₛ E := ⟪ω ⟶ Y⟫ using I
   haveₛ context := sc_pe_context_l via [theory.algebra source.2.1, d.property]
   have en := ext.native_l I source.2.1
-  obtain_dep ⟨K, hK, codes⟩ := rc_code_constants_l hZF context
+  haveₛ⟨K, hK, codes⟩ := rc_code_constants_l hZF context
   obtainₛ L, hL, constants := ⟪x ∈ Y ↦ f ∈ G | f ∈ G ∧ Rs_const_d(D, x, f)⟫ using I
   case total =>
     intro x hx
     chaseₛ [hK] at x as ⟨f, hf, hxf⟩
-    obtain_dep ⟨ff, fc⟩ := ((codes x f).mp hxf).2
-    obtain_dep ⟨B, fb⟩ := (fillₛ rf_fun_native_l .. en d ⟨f, hf⟩).mp ff
-    obtain_dep ⟨g, fg, decode⟩ := fillₛ smdl_function_l via [smdl_extensional_l hZF source ext]
+    haveₛ⟨ff, fc⟩ := ((codes x f).mp hxf).2
+    haveₛ⟨B, fb⟩ := (fillₛ rf_fun_native_l .. en d ⟨f, hf⟩).mp ff
+    haveₛ⟨g, fg, decode⟩ := smdl_function_l via [smdl_extensional_l hZF source ext]
     refine ⟨g, ⟨(hG g).mpr ⟨fg, B, ⟨f, hf⟩, fb, decode⟩, fun s hs => ?_⟩⟩
     chaseₛ [ft] at s as ⟨v, hv, hsv⟩
     exact (decode s ⟨v, hv⟩ ⟨x, hx⟩ hsv).mpr
@@ -81,11 +81,11 @@ theoremₛ rc_constant_embedding_l {ω c' Y S D t P U o G p C T}
     · exact (hf.1.unique_l I ext h vc).symm ▸ constant x g hg s hs
   obtainₛ j, hj, composition := ⟪p ∘ L⟫ via hL, model.map.projection
   have inj : M.IsSetInjectionFromTo I j Y C := ⟨hj, fun x y B hx hy => by
-    obtain_dep ⟨_, f, hxf, hf⟩ := (composition x B).mp hx
-    obtain_dep ⟨_, g, hyg, hg⟩ := (composition y B).mp hy
-    obtain_dep ⟨A, hA, equal⟩ := (rp_kernel_l I hZF.1 hU.base model.map hf hg).mp rfl
+    haveₛ⟨_, f, hxf, hf⟩ := (composition x B).mp hx
+    haveₛ⟨_, g, hyg, hg⟩ := (composition y B).mp hy
+    haveₛ⟨A, hA, equal⟩ := (rp_kernel_l I hZF.1 hU.base model.map hf hg).mp rfl
     obtainₛ s from hU.proper A hA
-    obtain_dep ⟨z, _, hszf, hszg⟩ := equal s hs
+    haveₛ⟨z, _, hszf, hszg⟩ := equal s hs
     have hsD := hU.base.bounds A hA s hs
     have ex := (fn0_function_l (ZF.modelsKP hZF) (model.map.functions f (hL.output_mem_of_pairMember hxf))).1.2
       s x z (constant x f hxf s hsD) hszf
@@ -114,10 +114,10 @@ theoremₛ rc_constant_embedding_l {ω c' Y S D t P U o G p C T}
     haveₛ los := rc_satisfies_l via [(hE a).mpr ha]
     refine ⟨fun truth => los.mpr ⟨D, hU.base.top, fun s x _ hsx =>
       ⟨f, (hE f).mpr hf, point x (ft.bound_l hsx).2 (domain s x hsx), truth⟩⟩, fun truth => ?_⟩
-    obtain_dep ⟨A, hA, truth⟩ := los.mp truth
+    haveₛ⟨A, hA, truth⟩ := los.mp truth
     obtainₛ s from hU.proper A hA
     chaseₛ [ft, (hU.base.bounds A hA s hs)] at s as ⟨x, hx, hsx⟩
-    obtain_dep ⟨g, hg, val, truth⟩ := truth s x hs hsx
+    haveₛ⟨g, hg, val, truth⟩ := truth s x hs hsx
     have agree := val.agree_right_l I (point x hx (domain s x hsx)) ext ha.1 ((hE g).mp hg).1 hf.1
     have eq : g = f := ((hE g).mp hg).1.1.eq_of_pairMember_iff hZF.1 hf.1.1
       (fun i x => ⟨fun h => (agree i x (((hE g).mp hg).input_mem_of_pairMember h)).mp h,
@@ -164,15 +164,15 @@ theoremₛ rc_successor_l {ω c X R c' Y S q D t P U U'}
           ∃ f, M.mem f E ∧ Pe_assign_d I ω d.val Y S a f x ∧ Satisfies_d I ω c' z f) := by
   have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   haveₛ current := theory.map_l via []
-  obtain_dep ⟨G, spec, all⟩ := smdl_function_family_l hZF source ext d ft domain
+  haveₛ⟨G, spec, all⟩ := smdl_function_family_l hZF source ext d ft domain
   let ρ : Env (smdl_structure_l I (R := S) source.2.1) 0 := ⟨Fin.elim0, fun _ => d⟩
-  obtain_dep ⟨B, f, ff, _⟩ := sc_constant_raw_l (ext.native_l I source.2.1) ρ (current.algebra source.2.1 ρ) d d
-  obtain_dep ⟨g, hg, _⟩ := all B f ff
-  obtain_dep ⟨b, r, C, T, next⟩ := rp_model_exists_l I hZF measure (fun g hg => ((spec g).mp hg).1) ⟨g, hg⟩ S
+  haveₛ⟨B, f, ff, _⟩ := sc_constant_raw_l (ext.native_l I source.2.1) ρ (current.algebra source.2.1 ρ) d d
+  haveₛ⟨g, hg, _⟩ := all B f ff
+  haveₛ⟨b, r, C, T, next⟩ := rp_model_exists_l I hZF measure (fun g hg => ((spec g).mp hg).1) ⟨g, hg⟩ S
   have restricted := rc_restrict_model_l hZF hω ex hm theory source hq d ft domain hP measure upward restriction
-    (fun g hg => by obtain_dep ⟨_, _, f, _, decode⟩ := (spec g).mp hg; exact ⟨f, decode⟩) next
-  obtain_dep ⟨j, embed, constants⟩ := fillₛ rc_constant_embedding_l via []
-  obtain_dep ⟨q', composite, square⟩ := smap_comp_l I hZF hq embed
+    (fun g hg => by haveₛ⟨_, _, f, _, decode⟩ := (spec g).mp hg; exact ⟨f, decode⟩) next
+  haveₛ⟨j, embed, constants⟩ := rc_constant_embedding_l via []
+  haveₛ⟨q', composite, square⟩ := smap_comp_l I hZF hq embed
   refine_pack ⟨G, b, r, C, T, j, q', next, restricted, spec, embed, composite, square, constants,
     fun a A E hA edge => (rc_bounded_representative_l hZF hω source ext current d ft domain
       measure proper spec next ((constants a A).mp hA) edge).imp
@@ -182,8 +182,8 @@ theoremₛ rc_successor_l {ω c X R c' Y S q D t P U U'}
   apply los.trans
   refine ⟨fun ⟨A, hA, truth⟩ => ⟨A, ((restriction A).mp hA).2, truth⟩, ?_⟩
   rintro ⟨A, hA, truth⟩
-  obtain_dep ⟨n, F, s, code⟩ := (codes z).mp hz
-  obtain_dep ⟨Q, hQ, read⟩ := fillₛ rc_full_trace_l via [d.property, eval.repr_l I ((hE a).mp ha).1]
+  haveₛ⟨n, F, s, code⟩ := (codes z).mp hz
+  haveₛ⟨Q, hQ, read⟩ := rc_full_trace_l via [d.property, eval.repr_l I ((hE a).mp ha).1]
   have large := upward A Q hA hQ (fun s hs => by
     chaseₛ [ft, (measure.bounds A hA s hs)] at s as ⟨x, _, hsx⟩
     balance [Iff.mpr, read, truth])

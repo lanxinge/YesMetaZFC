@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderRecursion
 import YesMetaZFC.SetTheory.InnerModel.Order.OperatorWitness
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有序递归算子的局部装配
 
@@ -43,7 +44,7 @@ theoremₛ ra_order_history_trace_l (k ρ η) {a p B}
       (same : ∀ x, M.mem x B → (M.mem x (ρ.bound 0) ↔ M.mem x (η.bound 0))) {D F : M.Domain}
       (c : Rc_cert_d ra_order_op_s ρ D F B) : Rc_cert_d ra_order_op_s η D F B := by
     refine ⟨c.trans, c.domain, c.graph, c.hereditary, c.function, fun i hi => ?_⟩
-    obtain_dep ⟨G, hG, gr, op⟩ := c.step i hi
+    haveₛ⟨G, hG, gr, op⟩ := c.step i hi
     exact ⟨G, hG, gr, fun q hq h => (op q hq h).imp fun w hw =>
       ⟨hw.1, (ra_order_op_trace_l k ρ η c.trans hw.1 same).mp hw.2⟩⟩
   exact exists_congr fun D => exists_congr fun F =>
@@ -56,12 +57,12 @@ theoremₛ ra_order_op_images_l (k ρ) {C F p B}
     ∃ X, Rd_fun_d .range F F F X ∧ ∀ x, M.mem x X → ∃ q w, M.mem q C ∧ M.mem w C ∧
       ra_order_state_s.matrix.toUnarySchema.denote ((ρ.push x).push q) w := by
   let ξ : Env M 0 := ⟨Fin.elim0, ρ.free⟩
-  obtain_dep ⟨X, _, N, _, D, hD, hx, h⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
-  obtain_dep ⟨Y, hY, H, hH, _, _, h, _⟩ := (S1_binary.comp_matrix_l _ _ ρ X p D).mp h
+  haveₛ⟨X, _, N, _, D, hD, hx, h⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
+  haveₛ⟨Y, hY, H, hH, _, _, h, _⟩ := (S1_binary.comp_matrix_l _ _ ρ X p D).mp h
   have range := (rd_unary_sat_l k .range ξ F X).mp ((rd_unary_s .range).sat_l ξ F X |>.mpr
     ⟨N, by balance [Iff.mp, ra_order_lift_matrix_l, rd_unary_s]⟩)
   exact ⟨X, range, fun x hx => by
-    obtain_dep ⟨q, hq, w, hw, h⟩ := ((ra_order_state_s.image_matrix_l ρ X Y H).mp h).1 x hx
+    haveₛ⟨q, hq, w, hw, h⟩ := ((ra_order_state_s.image_matrix_l ρ X Y H).mp h).1 x hx
     have hDC := tc B hB D hD
     exact ⟨q, w, by balance [tc] , by balance [tc] , h⟩⟩
 
@@ -70,16 +71,16 @@ private theoremₛ ra_order_join_in_l (k) {C B Y p}
     (hY : M.mem Y C) (sub : M.MemberSubset Y B) (ρ) (join : Rw_join_d Y p)
     (pairs : ∀ q, M.mem q Y → ∃ V S, KPair_d M q V S) : Si_cert_d C (ra_order_lift_s rw_join_s) ρ Y p := by
   let ξ : Env M 0 := ⟨Fin.elim0, ρ.free⟩
-  obtain_dep ⟨U, R, hU, hR, hp⟩ := join
+  haveₛ⟨U, R, hU, hR, hp⟩ := join
   have projection i q (hq : M.mem q Y) v (hv : Rp_proj_d i q v) : M.mem v B := by
-    obtain_dep ⟨V, S, tag⟩ := pairs q hq
+    haveₛ⟨V, S, tag⟩ := pairs q hq
     have bounds := po_pair_bound_l tb (sub q hq) tag
     rw [(rp_proj_pair_l k.1 tag i).mp hv]
     cases i <;> first | exact bounds.1 | exact bounds.2
   have coordinate i W (hW : Rp_union_d i Y W) : Si_cert_d C (rp_union_s i) ξ Y W := by
-    obtain_dep ⟨D, hD, _, hd⟩ := fillₛ rp_image_bounded_l via [ξ, projection i]
-    obtain_dep ⟨P, hP, tp, _, hDP⟩ := rd_bounded_enclosed_l k cl hB tb hD (fun v hv => by
-      obtain_dep ⟨q, hq, hv⟩ := (hd v).mp hv
+    haveₛ⟨D, hD, _, hd⟩ := rp_image_bounded_l via [ξ, projection i]
+    haveₛ⟨P, hP, tp, _, hDP⟩ := rd_bounded_enclosed_l k cl hB tb hD (fun v hv => by
+      haveₛ⟨q, hq, hv⟩ := (hd v).mp hv
       balance [projection])
     have im : Si_cert_d C (S1_binary.of_delta0 (rp_proj_s i)).image ξ Y D := by
       apply si_image_l k cl hB tb ⟨P, hP, tp, hDP⟩ _ ξ
@@ -88,17 +89,17 @@ private theoremₛ ra_order_join_in_l (k) {C B Y p}
         exact ⟨v, (hd v).mpr ⟨q, hq, hv⟩, q, sub q hq,
           (S1_binary.of_delta0_matrix_l ..).mpr ((rp_proj_schema_l k.1 ..).mpr hv)⟩
       · intro v hv
-        obtain_dep ⟨q, hq, hv⟩ := (hd v).mp hv
+        haveₛ⟨q, hq, hv⟩ := (hd v).mp hv
         exact ⟨q, hq, q, sub q hq, (S1_binary.of_delta0_matrix_l ..).mpr ((rp_proj_schema_l k.1 ..).mpr hv)⟩
     have un := rp_image_union_l hd hW
     have hWC := cl .union D D D hD hD hD W un
-    obtain_dep ⟨T, hT, tt, _, hWT⟩ := rd_bounded_enclosed_l k cl hB tb hWC (fun v hv => by
-      obtain_dep ⟨w, hw, hv⟩ := (un v).mp hv
-      obtain_dep ⟨q, hq, tag⟩ := (hd w).mp hw
+    haveₛ⟨T, hT, tt, _, hWT⟩ := rd_bounded_enclosed_l k cl hB tb hWC (fun v hv => by
+      haveₛ⟨w, hw, hv⟩ := (un v).mp hv
+      haveₛ⟨q, hq, tag⟩ := (hd w).mp hw
       balance [tb, projection])
     exact si_comp_l k cl im ⟨T, hT, tt, hWT, (S1_binary.of_delta0_matrix_l ..).mpr
       ((S1_binary.of_delta0_sat_l ..).mp ((rd_unary_sat_l k .union ξ D W).mpr un))⟩
-  obtain_dep ⟨D, hD, td, hpD, hw⟩ := si_pair_l k cl (coordinate false U hU) (coordinate true R hR) hp
+  haveₛ⟨D, hD, td, hpD, hw⟩ := si_pair_l k cl (coordinate false U hU) (coordinate true R hR) hp
   exact ⟨D, hD, td, hpD, by balance [Iff.mpr, ra_order_lift_matrix_l]⟩
 
 /-- 用已有传递界内的全部微后继见证装配算子证书。 -/
@@ -109,15 +110,15 @@ theoremₛ ra_order_op_in_l (k ρ) {C B F p}
       ra_order_state_s.matrix.toUnarySchema.denote ((ρ.push x).push q) w)
     (sub : ∀ x, (∃ i, Rd_entry_d i x F) → M.mem x B) : Si_cert_d C ra_order_op_s ρ F p := by
   let ξ : Env M 0 := ⟨Fin.elim0, ρ.free⟩
-  obtain_dep ⟨X, Y, hx, hy, hj⟩ := (ra_order_op_sat_l k ρ F p).mp hop
+  haveₛ⟨X, Y, hx, hy, hj⟩ := (ra_order_op_sat_l k ρ F p).mp hop
   have hX : M.mem X C := by balance [cl.1]
   have sx : M.MemberSubset X B := fun x h => sub x ((hx x).mp h)
-  obtain_dep ⟨P, hp⟩ := ra_cut_exists_l k (ρ.bound 0) B
+  haveₛ⟨P, hp⟩ := ra_cut_exists_l k (ρ.bound 0) B
   have hP := cl.2 B hB P hp
   let η := ra_order_env_l P
   have same t (ht : M.mem t B) : M.mem t (ρ.bound 0) ↔ M.mem t (η.bound 0) :=
     (((ra_cut_iff_l.mp hp) t).trans (and_iff_right ht)).symm
-  obtain_dep ⟨Y', hY, read⟩ := rd_bounded_filter_l k cl.1 tc hB tb ra_order_state_s.bounded_image_s ((η.push X).push B)
+  haveₛ⟨Y', hY, read⟩ := rd_bounded_filter_l k cl.1 tc hB tb ra_order_state_s.bounded_image_s ((η.push X).push B)
     (Fin.cases ⟨hB, fun _ h => h⟩ (Fin.cases ⟨hX, sx⟩ (fun _ => ⟨hP, fun t ht => (hp.1 t ht).1⟩)))
   have spec q : M.mem q Y' ↔ M.mem q B ∧ ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧
       ra_order_state_s.matrix.toUnarySchema.denote ((ρ.push x).push q) w := by
@@ -130,27 +131,27 @@ theoremₛ ra_order_op_in_l (k ρ) {C B F p}
     refine (spec q).trans ((hy q).trans ?_).symm
     constructor
     · rintro ⟨x, hxX, h⟩
-      obtain_dep ⟨r, w, hr, hw, hm⟩ := steps x ((hx x).mp hxX)
+      haveₛ⟨r, w, hr, hw, hm⟩ := steps x ((hx x).mp hxX)
       have eq := ra_order_state_unique_l k h
         ((ra_order_state_sat_l k ρ x r).mp ((ra_order_state_s.sat_l ρ x r).mpr ⟨w, hm⟩))
       balance via []
     · rintro ⟨_, x, hxX, w, _, hm⟩
       exact ⟨x, hxX, (ra_order_state_sat_l k ρ x q).mp ((ra_order_state_s.sat_l ρ x q).mpr ⟨w, hm⟩)⟩
   subst Y'
-  obtain_dep ⟨J, hJ, tj, _, hXJ⟩ := rd_bounded_enclosed_l k cl.1 hB tb hX sx
+  haveₛ⟨J, hJ, tj, _, hXJ⟩ := rd_bounded_enclosed_l k cl.1 hB tb hX sx
   have range : Si_cert_d C (ra_order_lift_s (rd_unary_s .range)) ρ F X :=
     ⟨J, hJ, tj, hXJ, (ra_order_lift_matrix_l (rd_unary_s .range) ρ ξ F X J).mpr
       ((S1_binary.of_delta0_matrix_l ..).mpr ((S1_binary.of_delta0_sat_l ..).mp ((rd_unary_sat_l k .range ξ F X).mpr hx)))⟩
-  obtain_dep ⟨L, hL, tl, _, hYL⟩ := rd_bounded_enclosed_l k cl.1 hB tb hY (fun q hq => ((spec q).mp hq).1)
+  haveₛ⟨L, hL, tl, _, hYL⟩ := rd_bounded_enclosed_l k cl.1 hB tb hY (fun q hq => ((spec q).mp hq).1)
   have image : Si_cert_d C ra_order_state_s.image ρ X Y := by
     apply si_image_l k cl.1 hB tb ⟨L, hL, tl, hYL⟩ _ ρ
     · intro x h
-      obtain_dep ⟨q, w, hq, hw, hm⟩ := steps x ((hx x).mp h)
+      haveₛ⟨q, w, hq, hw, hm⟩ := steps x ((hx x).mp h)
       balance via []
     · balance via []
   have joined := ra_order_join_in_l k cl.1 tc hB tb hY (fun q h => ((spec q).mp h).1) ρ hj (by
     intro q hq
-    obtain_dep ⟨x, _, _, _, W, T, _, _, _, tag⟩ := (hy q).mp hq
+    haveₛ⟨x, _, _, _, W, T, _, _, _, tag⟩ := (hy q).mp hq
     balance via [])
   balance [si_comp_l, cl.1]
 

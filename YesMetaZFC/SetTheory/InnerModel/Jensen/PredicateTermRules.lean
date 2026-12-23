@@ -31,8 +31,8 @@ theoremₛ ra_tm_head_l {n} (hn : n < 5) (op : Sop_d (kp_pair_l k) n p a b) : Ra
 
 theoremₛ ra_tm_args_l .. (tr : M.TransitiveSet T) (sub : M.MemberSubset p T)
     (op) : M.mem a T ∧ M.mem b T := by
-  obtain_dep ⟨q,z,_,ab,pair⟩ := op
-  obtain_dep ⟨t,tp,qt⟩ := (kpair_union_l M pair q).mpr (.inr rfl)
+  haveₛ⟨q,z,_,ab,pair⟩ := op
+  haveₛ⟨t,tp,qt⟩ := (kpair_union_l M pair q).mpr (.inr rfl)
   balance [ab.mem_l, tr, sub]
 
 theoremₛ ra_tm_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X) (P : M.Domain → Prop)
@@ -45,8 +45,8 @@ theoremₛ ra_tm_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X) (P : M.D
   intro p px T tt pt ih
   by_cases v : Ra_tm_var_d (ZF.modelsKP Z) X p
   · exact var p px v
-  obtain_dep ⟨a,ax,b,bx,h⟩ := Classical.byContradiction (fun no => v no)
-  obtain_dep ⟨n,hn,op⟩ := h.op_l
+  haveₛ⟨a,ax,b,bx,h⟩ := Classical.byContradiction (fun no => v no)
+  haveₛ⟨n,hn,op⟩ := h.op_l
   obtain ⟨at',bt⟩ := ra_tm_args_l tt pt op
   balance [node]
 
@@ -61,7 +61,7 @@ def Ra_tm_body_d (k : M.Models KP) (X G a b x y : M.Domain) : Nat → Prop
 private theoremₛ ra_tm_leaf_l (cl : Rd_closed_d X)
     (px : M.mem p X) (xx : M.mem x X) (yx : M.mem y X)
     (leaf : ∀ T, Ra_tm_line_d k X G T p x y) : Ra_tm_d k X G p x y := by
-  obtain_dep ⟨T,tx,diff⟩ := cl.exists_l k .diff xx xx xx
+  haveₛ⟨T,tx,diff⟩ := cl.exists_l k .diff xx xx xx
   have run : Ra_tm_run_d k X G T := by
     rintro _ _ _ _ _ _ ⟨w,wt,_⟩
     have no := (diff w).mp wt
@@ -75,7 +75,7 @@ theoremₛ ra_tm_var_l (cl px xx)
 theoremₛ Ra_tm_d.var_l (tr : M.TransitiveSet X) (v)
     (h : Ra_tm_d k X G p x y) : y = x := by
   obtain ⟨px,xx,yx⟩ := h.mem_l tr
-  obtain_dep ⟨T,_,run,row⟩ := h
+  haveₛ⟨T,_,run,row⟩ := h
   rcases run p px x xx y yx row with h | ⟨a,ax,b,bx,body⟩
   · exact h.2
   exfalso
@@ -87,16 +87,16 @@ theoremₛ Ra_tm_d.var_l (tr : M.TransitiveSet X) (v)
 theoremₛ Ra_tm_d.read_l .. (tr : M.TransitiveSet X) (hn op) (h : Ra_tm_d k X G p x y) :
     Ra_tm_body_d k X G a b x y n := by
   obtain ⟨px,xx,yx⟩ := h.mem_l tr
-  obtain_dep ⟨T,tx,run,row⟩ := h
+  haveₛ⟨T,tx,run,row⟩ := h
   rcases run p px x xx y yx row with v | ⟨c,_,d,_,body⟩
   · obtain ⟨ax,bx⟩ := ra_tm_args_l tr (tr p px) op
     exact (v.1 ⟨a,ax,b,bx,ra_tm_head_l hn op⟩).elim
   rcases body with h | h | h | h | h
   all_goals obtain ⟨rfl,rfl,rfl⟩ := sop_injective_l _ k h.1 op
   · exact h.2
-  · obtain_dep ⟨u,_,v,_,hu,hv,pair⟩ := h.2
+  · haveₛ⟨u,_,v,_,hu,hv,pair⟩ := h.2
     exact ⟨u,v,⟨T,tx,run,hu⟩,⟨T,tx,run,hv⟩,pair⟩
-  · obtain_dep ⟨u,_,hu,hv⟩ := h.2
+  · haveₛ⟨u,_,hu,hv⟩ := h.2
     exact ⟨u,⟨T,tx,run,hu⟩,⟨T,tx,run,hv⟩⟩
   · exact h.2
   · exact h.2
@@ -108,20 +108,20 @@ theoremₛ ra_tm_build_l .. (tr : M.TransitiveSet X) (cl px xx yx op) (body : Ra
   match n with
   | 0 => exact ra_tm_leaf_l cl px xx yx fun _ => .inr ⟨a,ax,b,bx,.inl ⟨op,body⟩⟩
   | 1 =>
-    obtain_dep ⟨u,v,hu,hv,pair⟩ := body
+    haveₛ⟨u,v,hu,hv,pair⟩ := body
     have ux := (hu.mem_l tr).2.2
     have vx := (hv.mem_l tr).2.2
-    obtain_dep ⟨T,tx,ht,l⟩ := hu
-    obtain_dep ⟨U,ux',hU,r⟩ := hv
-    obtain_dep ⟨V,vx',run,tv,uv⟩ := ht.union_l cl tx ux' hU
+    haveₛ⟨T,tx,ht,l⟩ := hu
+    haveₛ⟨U,ux',hU,r⟩ := hv
+    haveₛ⟨V,vx',run,tv,uv⟩ := ht.union_l cl tx ux' hU
     exact run.append_l cl vx' px xx yx (.inr ⟨a,ax,b,bx,
       .inr (.inl ⟨op,u,ux,v,vx,l.mono_l tv,r.mono_l uv,pair⟩)⟩)
   | 2 =>
-    obtain_dep ⟨u,hu,hv⟩ := body
+    haveₛ⟨u,hu,hv⟩ := body
     have ux := (hu.mem_l tr).2.2
-    obtain_dep ⟨T,tx,ht,l⟩ := hu
-    obtain_dep ⟨U,ux',hU,r⟩ := hv
-    obtain_dep ⟨V,vx,run,tv,uv⟩ := ht.union_l cl tx ux' hU
+    haveₛ⟨T,tx,ht,l⟩ := hu
+    haveₛ⟨U,ux',hU,r⟩ := hv
+    haveₛ⟨V,vx,run,tv,uv⟩ := ht.union_l cl tx ux' hU
     exact run.append_l cl vx px xx yx (.inr ⟨a,ax,b,bx,
       .inr (.inr (.inl ⟨op,u,ux,l.mono_l tv,r.mono_l uv⟩))⟩)
   | 3 => exact ra_tm_leaf_l cl px xx yx fun _ => .inr ⟨a,ax,b,bx,.inr (.inr (.inr (.inl ⟨op,body⟩)))⟩

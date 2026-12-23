@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Separation.LocalParameters
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFibers
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSelection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 包含整个传递层的非传递闭集中的分离
 
@@ -31,7 +32,7 @@ include k
 theoremₛ Rd_closed_d.local_filter_l (cl : Rd_closed_d C) (wc : M.mem W C) (tw : M.TransitiveSet W)
     {n} (φ : Delta0UnarySchema n) (ρ : Env M n) (par : ∀ i, Rd_enclosed_d C (ρ.bound i)) :
     ∃ A, M.mem A C ∧ ∀ x, M.mem x A ↔ M.mem x W ∧ φ.denote ρ x := by
-  obtain_dep ⟨T,tc,tr,_,all⟩ := rd_finite_enclosed_l k cl wc tw (W :: List.ofFn ρ.bound) (by
+  haveₛ⟨T,tc,tr,_,all⟩ := rd_finite_enclosed_l k cl wc tw (W :: List.ofFn ρ.bound) (by
     intro x hx
     rcases List.mem_cons.mp hx with rfl | old
     · balance [rd_transitive_enclosed_l]
@@ -42,9 +43,9 @@ theoremₛ Rd_closed_d.local_filter_l (cl : Rd_closed_d C) (wc : M.mem W C) (tw 
   let N := rt_model_l T ⟨d⟩
   let σ : Env N n := ⟨fun i => ⟨ρ.bound i,all _ (List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i,rfl⟩))⟩,
     fun _ => d⟩
-  obtain_dep ⟨D,dc,read⟩ := rt_definable_params_l k cl tc tr d wc φ.toUnarySchema σ fun i => (par i).1
-  obtain_dep ⟨B,bc,diff⟩ := cl.exists_l k .diff wc dc wc
-  obtain_dep ⟨A,ac,cut⟩ := cl.exists_l k .diff wc bc wc
+  haveₛ⟨D,dc,read⟩ := rt_definable_params_l k cl tc tr d wc φ.toUnarySchema σ fun i => (par i).1
+  haveₛ⟨B,bc,diff⟩ := cl.exists_l k .diff wc dc wc
+  haveₛ⟨A,ac,cut⟩ := cl.exists_l k .diff wc bc wc
   refine ⟨A,ac,fun x => (cut x).trans (and_congr_right fun xw => ?_)⟩
   have eq (xt : M.mem x T) : φ.denote σ ⟨x,xt⟩ ↔ φ.denote ρ x := by
     refine (UnarySchema.denote_iff φ.toUnarySchema σ ⟨x,xt⟩).trans ?_
@@ -72,7 +73,7 @@ theoremₛ graph_l (fc : M.mem F C) (fn : Fn0_d W W F) : Rd_enclosed_d C F := by
 
 theoremₛ table_l .. (φ : Delta0BinarySchema n) (ρ par) :
     ∃ S, M.mem S C ∧ Rw_rel_d (φ.denote ρ) W S := by
-  obtain_dep ⟨S,sc,read⟩ := h.closed.local_filter_l k h.carrier h.trans (rw_slice_s φ) (ρ.push W)
+  haveₛ⟨S,sc,read⟩ := h.closed.local_filter_l k h.carrier h.trans (rw_slice_s φ) (ρ.push W)
     (Fin.cases (h.self_l k) par)
   refine ⟨S,sc,fun p => (read p).trans ((and_congr_right fun _ => rw_slice_sat_l k.1 φ ρ W p).trans ?_)⟩
   refine ⟨And.right,fun val => ⟨?_,val⟩⟩
@@ -90,13 +91,13 @@ theoremₛ function_l {n} (φ ρ par) {P : M.Domain → M.Domain → Prop}
   have flip i y : ψ.denote ρ i y ↔ φ.denote ρ y i := by
     simp only [ψ,schema_read,binary_pred_sat_l]
     rfl
-  obtain_dep ⟨F,fc,rel⟩ := h.table_l k ψ ρ par
+  haveₛ⟨F,fc,rel⟩ := h.table_l k ψ ρ par
   have read i y : Rd_entry_d i y F ↔ M.mem i W ∧ M.mem y W ∧ P i y :=
     (rel.entry_l k).trans (and_congr_right fun iw => and_congr_right fun yw =>
       (flip i y).trans (sat i y iw yw))
   refine ⟨F,fc,⟨rel.bounded_l,?_,?_⟩,fun i y iy => ((read i y).mp iy).2.2⟩
   · intro i iw
-    obtain_dep ⟨y,yw,val⟩ := all i iw
+    haveₛ⟨y,yw,val⟩ := all i iw
     balance via []
   · intro i iw x xw y yw ix iy
     balance [one]
@@ -106,23 +107,23 @@ theoremₛ function_l {n} (φ ρ par) {P : M.Domain → M.Domain → Prop}
 theoremₛ measured_l (cut : ∀ x, M.mem x C → ∀ y, Ra_cut_d U x y → M.mem y C)
     (rc) {P} (rel : Rw_rel_d P W R) :
     ∃ B, M.mem B C ∧ ∀ t, M.mem t B ↔ M.mem t W ∧ ∃ A, M.mem A U ∧ Rd_fiber_d R t A := by
-  obtain_dep ⟨D,dc,fibers⟩ := h.closed.exists_l k .fibers rc h.carrier rc
-  obtain_dep ⟨Q,tr⟩ := ra_cut_exists_l k U D
+  haveₛ⟨D,dc,fibers⟩ := h.closed.exists_l k .fibers rc h.carrier rc
+  haveₛ⟨Q,tr⟩ := ra_cut_exists_l k U D
   have qc := cut D dc Q tr
-  obtain_dep ⟨T,tc,both⟩ := h.closed.union_l k h.carrier dc
+  haveₛ⟨T,tc,both⟩ := h.closed.union_l k h.carrier dc
   have tt : M.TransitiveSet T := by
     intro x xt i ix
     apply (both i).mpr
     rcases (both x).mp xt with xw | xd
     · exact .inl (h.trans _ xw _ ix)
-    obtain_dep ⟨_,_,read⟩ := (fibers x).mp xd
+    haveₛ⟨_,_,read⟩ := (fibers x).mp xd
     exact .inl (rel.bounded_l.entry_l ((read i).mp ix)).1
   have qt : M.MemberSubset Q T := fun x xq => (both x).mpr (.inr (tr.1 _ xq).1)
-  obtain_dep ⟨S,sc,ts,_,qs⟩ := rd_bounded_enclosed_l k h.closed tc tt qc qt
+  haveₛ⟨S,sc,ts,_,qs⟩ := rd_bounded_enclosed_l k h.closed tc tt qc qt
   have re : Rd_enclosed_d C R := by
     refine h.subset_l k rc ?_
     intro p pr
-    obtain_dep ⟨x,xw,y,yw,xy⟩ := rel.bounded_l p pr
+    haveₛ⟨x,xw,y,yw,xy⟩ := rel.bounded_l p pr
     exact h.inner .opair x y x xw yw xw p (rd_opair_value_l k.1 xy)
   let ρ := envₛ[Q, R]
   let φ : Delta0UnarySchema 2 := {
@@ -131,7 +132,7 @@ theoremₛ measured_l (cut : ∀ x, M.mem x C → ∀ y, Ra_cut_d U x y → M.me
   have sat t : φ.denote ρ t ↔ ∃ A, M.mem A Q ∧ Rd_fiber_d R t A := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,rd_fiber0_sat_l k.1]
     rfl
-  obtain_dep ⟨B,bc,read⟩ := h.closed.local_filter_l k h.carrier h.trans φ ρ
+  haveₛ⟨B,bc,read⟩ := h.closed.local_filter_l k h.carrier h.trans φ ρ
     (by rowₛ [show Rd_enclosed_d C Q from ⟨qc,S,sc,ts,qs⟩, re])
   refine ⟨B,bc,fun t => (read t).trans (and_congr_right fun tw => (sat t).trans ?_)⟩
   exact exists_congr fun A =>

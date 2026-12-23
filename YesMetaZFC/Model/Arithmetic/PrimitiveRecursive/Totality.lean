@@ -88,18 +88,18 @@ theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
   | zero => exact ⟨zero_l ℳ, rfl, fun _ h => h.symm⟩
   | succ => exact ⟨succ_l x, rfl, fun _ h => h.symm⟩
   | left =>
-      obtain_dep ⟨a, b, h⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
+      haveₛ⟨a, b, h⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
       refine ⟨a, ⟨b, h⟩, ?_⟩
       rintro z ⟨w, hw⟩
       exact (PA.Pairing.injective_m (PA.delta_models_m hPA) z w a b hw h).1
   | right =>
-      obtain_dep ⟨a, b, h⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
+      haveₛ⟨a, b, h⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
       refine ⟨b, ⟨a, h⟩, ?_⟩
       rintro z ⟨w, hw⟩
       exact (PA.Pairing.injective_m (PA.delta_models_m hPA) w z a b hw h).2
   | pair c d hc hd =>
-      obtain_dep ⟨a, ha, hca⟩ := hc x
-      obtain_dep ⟨b, hb, hdb⟩ := hd x
+      haveₛ⟨a, ha, hca⟩ := hc x
+      haveₛ⟨b, hb, hdb⟩ := hd x
       obtain ⟨p, hp⟩ := Pairing.total_m a b
       refine ⟨p, ⟨a, b, ha, hb, hp⟩, ?_⟩
       rintro z ⟨v, w, hv, hw, hz⟩
@@ -107,8 +107,8 @@ theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
       obtain rfl := hdb w hw
       balance [Pairing.unique_m]
   | comp c d hc hd =>
-      obtain_dep ⟨a, ha, hda⟩ := hd x
-      obtain_dep ⟨b, hb, hcb⟩ := hc a
+      haveₛ⟨a, ha, hda⟩ := hd x
+      haveₛ⟨b, hb, hcb⟩ := hc a
       refine ⟨b, ⟨a, ha, hb⟩, ?_⟩
       rintro z ⟨v, hv, hz⟩
       balance [hcb]
@@ -121,16 +121,16 @@ theoremₛ exists_unique_m (c : code_m) (x : num_l ℳ) :
         obtain ⟨q, hq⟩ := Pairing.total_m a p
         balance via [hd q]
       have hRu (a v w : num_l ℳ) (hv : R a v) (hw : R a w) : v = w := by
-        obtain_dep ⟨z, _, hz⟩ := hc a
+        haveₛ⟨z, _, hz⟩ := hc a
         exact (hz v hv).trans (hz w hw).symm
       have hSu (a i v w z : num_l ℳ) (hw : S a i v w) (hz : S a i v z) : w = z := by
-        obtain_dep ⟨p, q, hp, hq, hw⟩ := hw
-        obtain_dep ⟨r, s, hr, hs, hz⟩ := hz
+        haveₛ⟨p, q, hp, hq, hw⟩ := hw
+        haveₛ⟨r, s, hr, hs, hz⟩ := hz
         obtain rfl := Pairing.unique_m hp hr
         obtain rfl := Pairing.unique_m hq hs
-        obtain_dep ⟨t, _, ht⟩ := hd q
+        haveₛ⟨t, _, ht⟩ := hd q
         exact (ht w hw).trans (ht z hz).symm
-      obtain_dep ⟨a, n, hx⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
+      haveₛ⟨a, n, hx⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
       obtain ⟨y, hy⟩ := PA.History.total_m (graph_m c) (iteration_m (graph_m d)) R S
         (graph_sat_m c) (iteration_sat_m (graph_m d) (relation_l d) (graph_sat_m d)) hPA hR hS a n
       refine ⟨y, ⟨a, n, hx, hy⟩, ?_⟩
@@ -142,7 +142,7 @@ theoremₛ total_m (c x) : ∃ y, relation_l c x y := by
   balance via [exists_unique_m hPA c x]
 
 theoremₛ unique_m (c) {x y z : num_l ℳ} (hy : relation_l c x y) (hz : relation_l c x z) : y = z := by
-  obtain_dep ⟨a, _, h⟩ := exists_unique_m hPA c x
+  haveₛ⟨a, _, h⟩ := exists_unique_m hPA c x
   balance [h]
 
 end YesMetaZFC.Model.Arithmetic.PrimitiveRecursive

@@ -72,7 +72,7 @@ theoremₛ inductive_correct (hℳ set) :
       extensionality hℳ _ _ (fun element => iff_of_false (hEmpty element) (empty_spec hℳ element))
     refine ⟨hEmptyEq ▸ hEmptySet, ?_⟩
     intro input hInput
-    obtain_dep ⟨successor, hSuccessor, hSuccessorSet⟩ := hSuccessors input hInput
+    haveₛ⟨successor, hSuccessor, hSuccessorSet⟩ := hSuccessors input hInput
     have hEq : successor = (expansion hℳ).function .successor (.cons input .nil) :=
       extensionality hℳ _ _ (fun element => ((hSuccessor element).trans (or_congr Iff.rfl (same_members_iff hℳ element input))).trans
         (successor_spec hℳ input element).symm)

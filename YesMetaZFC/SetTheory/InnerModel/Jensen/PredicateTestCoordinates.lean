@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestPointwise
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同级项在二元输入上的坐标代入 -/
 
@@ -33,7 +34,7 @@ theoremₛ Ra_grade_d.axis_l (left : Bool) :
       cases left <;> exact kpair0_sat_l Z.1 _ _ _ _
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨u,h⟩ => ⟨u.val,u.property,(val u).mp h⟩,fun ⟨u,ux,h⟩ => ⟨⟨u,ux⟩,(val ⟨u,ux⟩).mpr h⟩⟩
-  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev amen well hs (D := D)
+  haveₛ⟨p,px,run⟩ := g.partial_l Z hw oa lev amen well hs (D := D)
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (by
       rintro _ _ _ _ _ _ ⟨_,_,a⟩ ⟨_,_,b⟩
       have eq := kpair_injective_l M a b
@@ -53,12 +54,12 @@ theoremₛ Ra_grade_d.binary_l (px : M.mem p X) (qx : M.mem q X) {φ}
     ∃ r, M.mem r X ∧ ∀ ⦃i j w x y⦄, KPair_d M w i j → Ra_tm_d k X G p i x → Ra_tm_d k X G q j y →
       (Ra_pos_d X H r w ↔ Formula.satisfies (⟨Fin.cases x (fun _ => y),fun _ => w⟩ : Env M 2) φ) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨l,lx,left⟩ := fillₛ g.axis_l via [true]
-  obtain_dep ⟨d,dx,right⟩ := fillₛ g.axis_l via [false]
-  obtain_dep ⟨a,ax,ap⟩ := t.comp_l k lx px
-  obtain_dep ⟨b,bx,bq⟩ := t.comp_l k dx qx
+  haveₛ⟨l,lx,left⟩ := g.axis_l via [true]
+  haveₛ⟨d,dx,right⟩ := g.axis_l via [false]
+  haveₛ⟨a,ax,ap⟩ := t.comp_l k lx px
+  haveₛ⟨b,bx,bq⟩ := t.comp_l k dx qx
   let h : Fin 2 → M.Domain := Fin.cases a (fun _ => b)
-  obtain_dep ⟨r,rx,read⟩ := g.truth_l Z hw oa lev amen well hs h (by rowₛ) hd cl
+  haveₛ⟨r,rx,read⟩ := g.truth_l Z hw oa lev amen well hs h (by rowₛ) hd cl
   refine ⟨r,rx,?_⟩
   intro i j w x y pair ix jy
   have inX := (ix.mem_l t.trans).2.1

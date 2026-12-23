@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Relations.SeparationSource
 import YesMetaZFC.Model.SetTheory.Relations.Ultrafilter
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系源中的截集与低层子集回收
 
@@ -24,7 +25,7 @@ theoremₛ sc_cut_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q}
         if k then M.PairMember I x B S else ¬ M.PairMember I x B S) := by
   let φ : UnarySchema 1 := {
     code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] if k then .mem .newest (.bound 1) else .neg (.mem .newest (.bound 1)) }
-  obtain_dep ⟨Q, hQ, cut⟩ := sc_separate_raw_l I hZF hω hm theory model hq φ
+  haveₛ⟨Q, hQ, cut⟩ := sc_separate_raw_l I hZF hω hm theory model hq φ
     ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ ⟨D, hD⟩
   refine ⟨Q, hQ, fun x hx => ?_⟩
   cases k <;> simpa only [φ, Bool.false_eq_true, ↓reduceIte, schema_eval,
@@ -67,7 +68,7 @@ theoremₛ rr_capture_l {Y S H Γ k D d Z}
     ∃ A, M.mem A Γ ∧ M.PairMember I A Z k ∧ M.MemberSubset A D := by
   chaseₛ as hd : M.mem d Y
   have hDH := (image d).mpr ⟨D, by chaseₛ, hDd⟩
-  obtain_dep ⟨A, hA, hAZ⟩ := (image Z).mp (closed d Z hd hZ hDH sub)
+  haveₛ⟨A, hA, hAZ⟩ := (image Z).mp (closed d Z hd hZ hDH sub)
   refine ⟨A, hA, hAZ, fun s hs => ?_⟩
   chaseₛ [fk, (hΓ A hA s hs)] at s as ⟨x, hx, hsx⟩
   chaseₛ
@@ -80,23 +81,23 @@ theoremₛ Rt_source_d.recover_l (hZF) {ω c X R c' Y S q H Γ k D d t P}
   chaseₛ as hd : M.mem d Y
   have hDH := (image d).mpr ⟨D, by chaseₛ, hDd⟩
   intro A hA
-  obtain_dep ⟨Z, hZY, trace⟩ := (hP A).mp hA
+  haveₛ⟨Z, hZY, trace⟩ := (hP A).mp hA
   -- 先在原模型内截到 d；子集闭包把这个新集合码放回原常值像 H。
-  obtain_dep ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq true hd hZY
+  haveₛ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq true hd hZY
   have cut x hx : M.PairMember I x Q S ↔ M.PairMember I x d S ∧ M.PairMember I x Z S := cut x hx
   have hQH := closed d Q hd hQ hDH
     (fun x hx h => ((cut x hx).mp h).1)
-  obtain_dep ⟨A₀, hA₀, hAQ⟩ := (image Q).mp hQH
+  haveₛ⟨A₀, hA₀, hAQ⟩ := (image Q).mp hQH
   -- 两向使用完整前驱方程和实现图的单射性，得到背景集合的字面相等。
   have eq : A = A₀ := hZF.1.eq_of_same_members A A₀ fun s => by
     constructor
     · intro hs
-      obtain_dep ⟨hsD, x, hsx, hxZ⟩ := (trace s).mp hs
+      haveₛ⟨hsD, x, hsx, hxZ⟩ := (trace s).mp hs
       chaseₛ
     · intro hs
       chaseₛ [fk, (hΓ A₀ hA₀ s hs)] at s as ⟨x, hx, sk⟩
-      obtain_dep ⟨hxd, hxZ⟩ := (cut x hx).mp ((pred A₀ Q hAQ x).mpr ⟨s, hs, sk⟩)
-      obtain_dep ⟨y, hy, hyx⟩ := (pred D d hDd x).mp hxd
+      haveₛ⟨hxd, hxZ⟩ := (cut x hx).mp ((pred A₀ Q hAQ x).mpr ⟨s, hs, sk⟩)
+      haveₛ⟨y, hy, hyx⟩ := (pred D d hDd x).mp hxd
       have hsD : M.mem s D := fk.2 y s x hyx sk ▸ hy
       exact (trace s).mpr ⟨hsD, x, (ht.2 s x).mpr ⟨hsD, sk⟩, hxZ⟩
   exact eq.symm ▸ hA₀
@@ -108,14 +109,14 @@ theoremₛ Rt_source_d.field_l (hZF) {ω c X R c' Y S q D d t P}
     (domain : ∀ s x, M.PairMember I s x t → M.PairMember I x d S)
     (hP) : Field_d D P := by
   have bounds A (hA : M.mem A P) : M.MemberSubset A D := by
-    obtain_dep ⟨_, _, trace⟩ := (hP A).mp hA
+    haveₛ⟨_, _, trace⟩ := (hP A).mp hA
     exact fun s hs => ((trace s).mp hs).1
   refine ⟨bounds, (hP D).mpr ⟨d, hd, fun s => ⟨fun hs => ?_, And.left⟩⟩, ?_, ?_⟩
   · chaseₛ
   · intro A hA
-    obtain_dep ⟨B, hB, trA⟩ := (hP A).mp hA
-    obtain_dep ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq false hd hB
-    obtain_dep ⟨C, trC⟩ := rt_trace_exists_l I hZF D t S Q
+    haveₛ⟨B, hB, trA⟩ := (hP A).mp hA
+    haveₛ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq false hd hB
+    haveₛ⟨C, trC⟩ := rt_trace_exists_l I hZF D t S Q
     have hC := (hP C).mpr ⟨Q, hQ, trC⟩
     refine ⟨C, hC, fun s => ?_⟩
     by_cases hs : M.mem s D
@@ -125,10 +126,10 @@ theoremₛ Rt_source_d.field_l (hZF) {ω c X R c' Y S q D d t P}
           ((not_congr (trA.value_l I ft hsx).symm).trans (and_iff_right hs).symm)))
     · exact iff_of_false (fun h => hs (bounds C hC s h)) (fun h => hs h.1)
   · intro A B hA hB
-    obtain_dep ⟨Z, hZ, trA⟩ := (hP A).mp hA
-    obtain_dep ⟨V, hV, trB⟩ := (hP B).mp hB
-    obtain_dep ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq true hZ hV
-    obtain_dep ⟨C, trC⟩ := rt_trace_exists_l I hZF D t S Q
+    haveₛ⟨Z, hZ, trA⟩ := (hP A).mp hA
+    haveₛ⟨V, hV, trB⟩ := (hP B).mp hB
+    haveₛ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq true hZ hV
+    haveₛ⟨C, trC⟩ := rt_trace_exists_l I hZF D t S Q
     have hC := (hP C).mpr ⟨Q, hQ, trC⟩
     refine ⟨C, hC, fun s => ?_⟩
     by_cases hs : M.mem s D
@@ -158,7 +159,7 @@ theoremₛ Smap_d.measure_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q H Γ k N 
   obtainₛ P from rt_source_exists_l I hZF Y S D t
   haveₛ low := hP.recover_l via []
   have contains : M.MemberSubset P N := fun A hA => inside A (low A hA)
-  obtain_dep ⟨U', ultra, restriction⟩ := measure.restrict_l (ZF.modelsKP hZF) contains
+  haveₛ⟨U', ultra, restriction⟩ := measure.restrict_l (ZF.modelsKP hZF) contains
     (fillₛ hP.field_l via [])
   balance via []
 
@@ -186,11 +187,11 @@ theoremₛ rr_power_l {Y S H Γ k N D P}
   intro z
   constructor
   · intro hz x hx
-    obtain_dep ⟨A, hA, hAz⟩ := (pred P p.val hPp z.val).mp hz
-    obtain_dep ⟨s, hs, hsx⟩ := (pred A z.val hAz x.val).mp hx
+    haveₛ⟨A, hA, hAz⟩ := (pred P p.val hPp z.val).mp hz
+    haveₛ⟨s, hs, hsx⟩ := (pred A z.val hAz x.val).mp hx
     exact (pred D d.val hDd x.val).mpr ⟨s, ((power A).mp hA).2 s hs, hsx⟩
   · intro sub
-    obtain_dep ⟨A, hA, hAz, subA⟩ := rr_capture_l I closed hΓ fk image pred hDd z.property
+    haveₛ⟨A, hA, hAz, subA⟩ := rr_capture_l I closed hΓ fk image pred hDd z.property
       (fun x hx => sub ⟨x, hx⟩)
     exact (pred P p.val hPp z.val).mpr ⟨A, (power A).mpr ⟨inside A hA, subA⟩, hAz⟩
 

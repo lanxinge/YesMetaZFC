@@ -26,7 +26,7 @@ theoremₛ ob_relation_l (A) {n} (φ : BinarySchema n) (ρ : Env M n)
     ∃ R, Ob_d A R ∧ M.IsSetRelationOn I R C ∧
       ∀ a b, Rd_entry_d a b R ↔ M.mem a C ∧ M.mem b C ∧ φ.denote ρ a b := by
   letₛ P := ⟪C × C⟫ using I
-  obtain_dep ⟨R, hRo, hr⟩ := oa_separation_l hZF false A (UnarySchema.relationMember kpair_convention_l φ) ρ
+  haveₛ⟨R, hRo, hr⟩ := oa_separation_l hZF false A (UnarySchema.relationMember kpair_convention_l φ) ρ
     (fun i => oa_bracket_l.mpr (hρ i)) (oa_bracket_l.mpr (ob_product_l hZF A hC hC hP))
   have mem p : M.mem p R ↔ ∃ a, M.mem a C ∧ ∃ b, M.mem b C ∧
       KPair_d M p a b ∧ φ.denote ρ a b := by

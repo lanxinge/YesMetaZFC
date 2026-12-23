@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTheoryRecognition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 正次数理论的成功见证
 
@@ -53,16 +54,16 @@ private theoremₛ rth_support_closed_l
   refine ⟨cd.1,?_⟩
   intro U ux Q cut
   have tr := ja_value_trans_l K lx
-  obtain_dep ⟨v,vx,ap⟩ := cd.1.pair_l k ax px
-  obtain_dep ⟨s,sx,vu⟩ := cd.1.pair_l k vx ux
-  obtain_dep ⟨b,bt,Y,ly,sy⟩ := (ja_limit_l K lim lx s).mp sx
+  haveₛ⟨v,vx,ap⟩ := cd.1.pair_l k ax px
+  haveₛ⟨s,sx,vu⟩ := cd.1.pair_l k vx ux
+  haveₛ⟨b,bt,Y,ly,sy⟩ := (ja_limit_l K lim lx s).mp sx
   have yx := ja_value_mem_l K bt ly lx
   have ty := ja_value_trans_l K ly
   have cy := (ja_value_closed_l K (lim.1.mem bt) ly).1
   obtain ⟨vy,uy⟩ := vu.mem_l M ty sy
   obtain ⟨ay,py⟩ := ap.mem_l M ty vy
-  obtain_dep ⟨E,de⟩ := ra_cut_exists_l k D Y
-  obtain_dep ⟨G,hg⟩ := ra_cut_exists_l k H Y
+  haveₛ⟨E,de⟩ := ra_cut_exists_l k D Y
+  haveₛ⟨G,hg⟩ := ra_cut_exists_l k H Y
   have ex := cd.2 _ yx E de
   have gx := ch.2 _ yx G hg
   let φ : Delta0UnarySchema 5 := {
@@ -70,7 +71,7 @@ private theoremₛ rth_support_closed_l
     delta0 := deltaₛ rth_support_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [Y,a,p,E,G].get i,fun _ => X⟩
   have sat w : φ.toUnarySchema.denote ρ w ↔ Rth_support_d Y a p E G w := readₛ rth_support_sat_l Z.1 ..
-  obtain_dep ⟨R,rx,sep⟩ := ja_separation_l Z lim.1 lx ux φ ρ (by rowₛ)
+  haveₛ⟨R,rx,sep⟩ := ja_separation_l Z lim.1 lx ux φ ρ (by rowₛ)
   have eq : Q = R := by
     refine Z.1.eq_of_same_members Q R fun w => (ra_cut_iff_l.mp cut w).trans
       (Iff.trans ?_ (sep w).symm)
@@ -88,7 +89,7 @@ theoremₛ Rth_positive_d.witness_l (hw : M.IsOmega ω) (ht : Ra_height_d θ X)
   intro z zx
   have hit {y u} (yx : M.mem y X) (tag : Rd_triple_d y a u z) :
       M.mem y H ↔ Ra_mc_row_d k ω c X a u z := by
-    obtain_dep ⟨Q,code⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := u) hw
+    haveₛ⟨Q,code⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := a) (p := u) hw
     exact (base.read_l Z hw lim.1 (.inl ⟨zero,code⟩) yx tag).trans (code z)
   rw [tab z]
   constructor
@@ -98,14 +99,14 @@ theoremₛ Rth_positive_d.witness_l (hw : M.IsOmega ω) (ht : Ra_height_d θ X)
     have vx := cd.1 .triple b q T bx qx tx v (rd_triple_value_l Z.1 tag)
     have vd := (prev.record_l Z (w := v)).mpr ⟨b,q,T,tag,line⟩
     have ux := cd.1 .opair p v p px vx px u (rd_opair_value_l Z.1 pv)
-    obtain_dep ⟨y,code⟩ := pc_triple_exists_l k a u z
+    haveₛ⟨y,code⟩ := pc_triple_exists_l k a u z
     have yx := cd.1 .triple a u z ax ux zx y (rd_triple_value_l Z.1 code)
-    obtain_dep ⟨w,wx,zv⟩ := cd.1.pair_l k zx vx
+    haveₛ⟨w,wx,zv⟩ := cd.1.pair_l k zx vx
     exact ⟨v,vx,w,zv,(read w).mpr ⟨wx,z,zx,v,vx,zv,vd,u,ux,pv,y,(hit yx code).mpr yes,code⟩⟩
   · rintro ⟨v,vx,w,zv,ww⟩
-    obtain_dep ⟨_,_,_,_,_,pair,vd,u,ux,pv,y,yh,code⟩ := (read w).mp ww
+    haveₛ⟨_,_,_,_,_,pair,vd,u,ux,pv,y,yh,code⟩ := (read w).mp ww
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M zv pair
-    obtain_dep ⟨b,q,T,⟨r,qt,br⟩,line⟩ := (prev.record_l Z).mp vd
+    haveₛ⟨b,q,T,⟨r,qt,br⟩,line⟩ := (prev.record_l Z).mp vd
     obtain ⟨bt,qx,tx,_⟩ := (prev.entry_l Z hw lim.1).mp line
     exact ⟨b,bt,q,qx,T,tx,line,u,⟨r,qt,v,br,pv⟩,(hit ((base _).mp yh).1 code).mp yh⟩
 

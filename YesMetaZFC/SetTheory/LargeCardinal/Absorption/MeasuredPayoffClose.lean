@@ -97,9 +97,9 @@ theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : �
   let D := Relative.la_model_l (M := E) S (ZF.models_kpi_l hE)
   let hD := Relative.la_model_zf_l (M := E) S hE tc.1
   let I := kp_pair_l (ZF.modelsKP hD)
-  obtain_dep ⟨k,ground,_,models⟩ := name.derived_model_l native (G := H) (Z := Z) clock fa product generic value
-  obtain_dep ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
-  obtain_dep ⟨T,finite⟩ := ZF.fseq_space_exists_l I hD seed.1.1 w
+  haveₛ⟨k,ground,_,models⟩ := name.derived_model_l native (G := H) (Z := Z) clock fa product generic value
+  haveₛ⟨w,b,s,ew,eb,es,seed,_⟩ := models S tc
+  haveₛ⟨T,finite⟩ := ZF.fseq_space_exists_l I hD seed.1.1 w
   haveₛ ha := name.ground_real_l via [binary.1]
   let a : D.Domain := ⟨k (ρ.bound 6),Relative.la_transitive_l (M := E) S (ZF.models_kpi_l hE) tc.1 b.property (eb.symm ▸ ha)⟩
   have real : D.mem a b := by
@@ -109,11 +109,11 @@ theoremₛ nm_payoff_derived_l (native : N.Models ZF) {φ : Formula 1 4} (hc : �
   intro q A jp
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨x,min⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q)
+  haveₛ⟨x,min⟩ := jp_min_l hD (φ := φ) (ω := w) (S := s) (B := b) (T := T) (a := a) (c := q)
     hc ⟨A,jp,no⟩
   have bad : Dm_min_d hE φ Z (k (ρ.bound 6)) x.val :=
     ⟨S,tc,b,a,x,eb,rfl,rfl,real,w,s,T,seed.1,seed.2,finite,min⟩
-  obtain_dep ⟨q₀,o,sa,sq,_,eo,ca,cq,_,forced,_⟩ := fillₛ name.minimum_top_l via [fa.1, bad]
+  haveₛ⟨q₀,o,sa,sq,_,eo,ca,cq,_,forced,_⟩ := name.minimum_top_l via [fa.1, bad]
   have eq := native.1.eq_of_same_members o (ρ.bound 7) (fun x => iff_of_false (eo x) (empty x))
   subst o
   exact (nm_payoff_safe_sat_l native hc ρ).mp safe q₀ sa sq
@@ -163,13 +163,13 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
   have g : Generic_d N Q U Q H := ((model.generic_code_l I Z.1 tx (ZF.modelsKP native) Q U Q H₀).mp generic).2
   let E := extension_l N native Q U Q H
   have hE := preserves_zf_l (product.order_l native) native g
-  obtain_dep ⟨B,value,members⟩ := name.value_l native clock fa product g
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE B
+  haveₛ⟨B,value,members⟩ := name.value_l native clock fa product g
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE B
   let D := la_model_l S (ZF.models_kpi_l hE)
   have hD := la_model_zf_l S hE tc.1
-  obtain_dep ⟨k,ground,w',b,s,T,a,ww,bb,ss,aa,seed,finite',determined⟩ :=
+  haveₛ⟨k,ground,w',b,s,T,a,ww,bb,ss,aa,seed,finite',determined⟩ :=
     nm_payoff_derived_l native lr_payoff_closed_l ρ safe clock fa product name binary empty first g value tc
-  obtain_dep ⟨_,f,_,_,fi,ff,fixed,_⟩ := bg_extension_l Z model tx native (product.order_l native) generic
+  haveₛ⟨_,f,_,_,fi,ff,fixed,_⟩ := bg_extension_l Z model tx native (product.order_l native) generic
   have fw : f (k w) = Ω := (fixed w (k w) (ground w)).trans ew
   have realSet : f B = y 2 := Z.1.eq_of_same_members _ _ (fun r =>
     (name.background_image_l Z model tx native clock fa product generic value f fi ff fixed r).trans (same r))
@@ -202,12 +202,12 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
       transferₛ from ou via [delta0_image_l (M := D) (N := E) Subtype.val
         (fun _ _ e => Subtype.ext e) (la_full_l S (ZF.models_kpi_l hE) tc.1)]
     exact ⟨t,ot,fu⟩
-  obtain_dep ⟨square, cert₀, _, _, ⟨p,hp,α,hα,q,hq,V,hV,pair,pc,αV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
+  haveₛ⟨square, cert₀, _, _, ⟨p,hp,α,hα,q,hq,V,hV,pair,pc,αV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
   have code := ((square.codes_l Z α q (y 5)).mpr ⟨p,hp,pair,pc⟩).1
   have layer : Ja_d (y 1) α V := ⟨square.1.mem hα,(rc_value_sat_l Z.1 ..).mpr (cert₀.value_l αV)⟩
-  obtain_dep ⟨α',oα,eα⟩ := lift (tp (y 11) (owned 11) α hα) (square.1.mem hα)
-  obtain_dep ⟨q',oq,eq⟩ := lift (tp (y 11) (owned 11) q hq) (square.1.mem hq)
-  obtain_dep ⟨c',A',present,_,eA⟩ := jp_pull_l hD Z e ei ef lr_payoff_closed_l oα oq
+  haveₛ⟨α',oα,eα⟩ := lift (tp (y 11) (owned 11) α hα) (square.1.mem hα)
+  haveₛ⟨q',oq,eq⟩ := lift (tp (y 11) (owned 11) q hq) (square.1.mem hq)
+  haveₛ⟨c',A',present,_,eA⟩ := jp_pull_l hD Z e ei ef lr_payoff_closed_l oα oq
     (eα ▸ eq ▸ code) (es ▸ eα ▸ layer) (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex)
     (eb ▸ ep ▸ eq ▸ define)
   have parity : Gs_parity_d Ω (y 8) := ey ▸ data.base.2.2

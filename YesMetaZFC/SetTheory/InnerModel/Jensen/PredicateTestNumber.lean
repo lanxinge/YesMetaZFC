@@ -29,11 +29,11 @@ theoremₛ Ra_thull_d.number_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdinal κ)
     (hull : Ra_thull_d X G s A p X) : ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f X κ := by
   have cl := (ja_value_closed_l K oa lx).1
   have tr := ja_value_trans_l K lx
-  obtain_dep ⟨d,dx,pack⟩ := cl.pair_l k hull.2.1 hull.2.2.1
-  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := fillₛ ja_square_into_l via []
+  haveₛ⟨d,dx,pack⟩ := cl.pair_l k hull.2.1 hull.2.2.1
+  haveₛ⟨Q,h,qy,hy,sq,inj⟩ := ja_square_into_l via []
   have pair : Ra_pairing_d k κ Q h := ⟨sq,inj⟩
   have wk := hw.subset_limitOrdinal k lk
-  obtain_dep ⟨S,read,rud,op,start⟩ := ra_term_set_l Z hw wk low cl pair tr G d
+  haveₛ⟨S,read,rud,op,start⟩ := ra_term_set_l Z hw wk low cl pair tr G d
   obtain ⟨as',ps⟩ := rud.unpair_l k (start dx (.inr (.inr rfl))) pack
   have closed : Ra_tclosed_d X G S := ⟨fun _ h => ((read _).mp h).1,rud,
     fun x xs y xy => op x xs y (fn.output_mem_of_pairMember xy) xy⟩
@@ -49,24 +49,24 @@ theoremₛ ja_new_subset_number_l (hw lk oa lx) (step : Ja_step_d A X Y)
     ∃ f, M.mem f Y ∧ M.IsSetInjectionFromTo I f X κ := by
   have tr := ja_value_trans_l K lx
   have ax := (ja_value_closed_l K oa lx).relation_l k kx rel
-  obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨U,lu⟩ := ja_value_exists_l K A b
+  haveₛ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨U,lu⟩ := ja_value_exists_l K A b
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lx lu)
   have xy := (ja_step_spec_l K step).2.2
   have ky := (ja_step_spec_l K step).2.1 κ kx
   have sub := tr κ kx
-  obtain_dep ⟨d,R,model⟩ := spred_exists_l I Z ⟨κ,kx⟩ (tr A ax)
+  haveₛ⟨d,R,model⟩ := spred_exists_l I Z ⟨κ,kx⟩ (tr A ax)
   have cut := ra_cut_iff_l.mpr fun z => (and_iff_right_of_imp (tr A ax z)).symm
   have def' := (ja_step_def_iff_l Z hw oa lx step model ky sub wk).mp wy
-  obtain_dep ⟨γ,L,og,ord⟩ := ja_order_rep_l Z oa lx
-  obtain_dep ⟨n,G,H,grade,test⟩ := def'.test_l Z hw oa lx
+  haveₛ⟨γ,L,og,ord⟩ := ja_order_rep_l Z oa lx
+  haveₛ⟨n,G,H,grade,test⟩ := def'.test_l Z hw oa lx
       (ja_value_closed_l K oa lx) (ra_order_coherence_l K og ord).2.1 model sub
-  obtain_dep ⟨s,os,ks⟩ := KP.ordinal_successor_l k lk.1
+  haveₛ⟨s,os,ks⟩ := KP.ordinal_successor_l k lk.1
   have ks' := os.transitive κ ks.predecessor_mem
   have bound i (hi : M.mem i s) := ((ks i).mp hi).imp_right (Z.1.eq_of_same_members i κ)
   have sx : M.MemberSubset s X := fun i hi =>
     (bound i hi).elim (sub i) (fun e => e.symm ▸ kx)
-  obtain_dep ⟨p,hull⟩ := test.generated_l Z hw oa lx og ord model grade os
+  haveₛ⟨p,hull⟩ := test.generated_l Z hw oa lx og ord model grade os
     (fun i iw => ks' i (hw.subset_limitOrdinal k lk i iw)) sx ks' rel ax ks.predecessor_mem out
   have gy := (fillₛ grade.mem_l via []).1
   balance [hull.number_l, grade.functions_l.1]

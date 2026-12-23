@@ -143,7 +143,7 @@ theoremₛ ft_lower_rank_l .. (ρ : Env M d) (X ω F n r f) {ν c R a}
     (hf : M.IsSetFunctionFromTo K (f.eval ρ) (ω.eval ρ) (X.eval ρ)) :
     Formula.satisfies ρ (ft_lower_m X ω F n r f) ↔ Satisfies_d K (ω.eval ρ) c a (f.eval ρ) := by
   obtainₛ μ, hs := ⟪succₛ(ν)⟫
-  obtain_dep ⟨Y, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hV) hs)
+  haveₛ⟨Y, hW⟩ := ZF.v_exists_l I hZF (KP.successor_isOrdinal (ZF.modelsKP hZF) (v_ordinal_l I hV) hs)
   haveₛ power := ZF.v_successor_l via []
   have nat : M.MemberSubset (ω.eval ρ) (X.eval ρ) := fun i hi => ZF.v_ordinal_mem_l I hZF hV (hων i hi)
   have hw := (power (ω.eval ρ)).mpr nat

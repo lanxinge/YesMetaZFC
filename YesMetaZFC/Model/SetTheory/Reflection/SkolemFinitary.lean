@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Reflection.RankSkolem
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在实际司寇伦图中登记指定有限元运算 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -16,16 +17,16 @@ theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
     ∃ K' t, Ssk_d I ω c X u C S T D K' ∧ M.mem t T ∧
       ∀ s p x, I.Codes p t s → (M.PairMember I p x K' ↔ M.PairMember I s x f) := by
   classical
-  obtain_dep ⟨a,n,F,k,_,code,_,comp⟩ := source_compile_l I Z hw
+  haveₛ⟨a,n,F,k,_,code,_,comp⟩ := source_compile_l I Z hw
     (.imp .falsum .falsum : Formula 1 0) (by simp [Definitional.Formula.FreeClosed])
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨t,tag⟩ := I.total a o
+  haveₛ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨t,tag⟩ := I.total a o
   have tT := (ssk.labels t).mpr ⟨a,(ssk.codes a).mpr ⟨n,F,k,code⟩,o,ow,tag⟩
   have valid {s x : M.Domain} (hs : M.mem s S) (hx : M.mem x X) : Ssk_wit_d I ω c X u a o s x := by
-    obtain_dep ⟨l,hl,fs⟩ := (ssk.params s).mp hs
-    obtain_dep ⟨b,fill,fb⟩ := senv_fill_exists_l I Z fs ssk.point
-    obtain_dep ⟨g,update,fg⟩ := senv_update_exists_l I Z fb ow hx
-    obtain_dep ⟨E,space,_⟩ := senv_space_l I Z ω model.2.1
+    haveₛ⟨l,hl,fs⟩ := (ssk.params s).mp hs
+    haveₛ⟨b,fill,fb⟩ := senv_fill_exists_l I Z fs ssk.point
+    haveₛ⟨g,update,fg⟩ := senv_update_exists_l I Z fb ow hx
+    haveₛ⟨E,space,_⟩ := senv_space_l I Z ω model.2.1
     let ρ : Env (smdl_structure_l I (R := R) model.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨u,ssk.point⟩⟩
     exact_pack ⟨l,b,g,hl,fs,fill,update,
       (satisfies_decode_l I Z.1 model code space).mpr
@@ -41,9 +42,9 @@ theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨K',fn,read⟩ := ZFC.uniformize_formula_l I CM ψ ρ (X := D) (Y := X) (by
+  haveₛ⟨K',fn,read⟩ := ZFC.uniformize_formula_l I CM ψ ρ (X := D) (Y := X) (by
     intro p hp
-    obtain_dep ⟨t',_,s,hs,pair⟩ := (ssk.domain p).mp hp
+    haveₛ⟨t',_,s,hs,pair⟩ := (ssk.domain p).mp hp
     by_cases et : t' = t
     · subst t'
       chaseₛ [ff] at s as ⟨x,hx,sx⟩
@@ -53,7 +54,7 @@ theoremₛ Ssk_d.reserve_l {ω c X R u C S T D K f}
   refine ⟨K',t,⟨ssk.point,ssk.codes,ssk.params,ssk.labels,ssk.domain,fn,?_⟩,tT,?_⟩
   · intro p x px
     rcases (sat p x).mp (read p x px) with ⟨s,pair,_⟩ | ⟨_,edge⟩
-    · obtain_dep ⟨t',_,s',hs,ps'⟩ := (ssk.domain p).mp (by chaseₛ)
+    · haveₛ⟨t',_,s',hs,ps'⟩ := (ssk.domain p).mp (by chaseₛ)
       obtain ⟨_,rfl⟩ := I.injective pair ps'
       exact_pack ⟨a,o,t,s,tag,pair,.inl (valid hs (by chaseₛ))⟩
     · balance [ssk.select]

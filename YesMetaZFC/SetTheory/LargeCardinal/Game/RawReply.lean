@@ -318,7 +318,7 @@ theoremₛ tg_reply_source_l {d} (ρ : Env N d) (ω l n κ τ U D W u w b z r q 
   simp only [tg_reply_m, Formula.satisfies_bind, tg_reply0_m, tg_reply0_fields_m, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_subset_iff,
     Formula.satisfies_mem_iff, Definitional.Term.eval_weaken] at valid
-  obtain_dep ⟨sub, v, drop, code, root, bound, height⟩ := valid
+  haveₛ⟨sub, v, drop, code, root, bound, height⟩ := valid
   have subset : M.MemberSubset (w.eval ρ).val (W.eval ρ).val :=
     fun x hx => sub ⟨x, hX (w.eval ρ).val (w.eval ρ).property x hx⟩ hx
   have drop := (td_dcp_source_l hKP.1 (KP.exists_pair hKP) hX nx pair _ _ _ _ _ _).mp drop
@@ -366,7 +366,7 @@ theoremₛ tg_reply_raw_image_l {N R P S Γ t}
     ∃ η : Env (smdl_structure_l I (R := S) ny) 22,
       (∀ i, M.PairMember I (ρ.bound i).val.val (η.bound i).val t) ∧ Formula.satisfies η tg_reply0_m := by
   let P₀ := smdl_structure_l I (R := S) ny
-  obtain_dep ⟨ht,pairs⟩ := fillₛ rr_native_pair_l via []
+  haveₛ⟨ht,pairs⟩ := rr_native_pair_l via []
   obtainₛ v from Classical.axiomOfChoice (fun i : Fin 22 => ft.1.2.2 (ρ.bound i).val.val
     ((carrier _).mpr ⟨(ρ.bound i).val.property, (ρ.bound i).property⟩))
   have vh i : P₀.mem ⟨v i, (hv i).1⟩ H :=

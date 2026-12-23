@@ -34,25 +34,24 @@ theoremₛ Rw_cond_d.generate_l (hw : M.IsOmega ω)
     (defW : Ra_s1_subset_d I ω c Y D W) (out : ¬ M.mem W X) :
     ∃ s, M.mem s Y ∧ Rnm_hull_d k Y B s V Y := by
   have ty := ja_value_trans_l K ly
-  obtain_dep ⟨a,n,Q,r,b,v,u,i,ha,bw,fn,uy,iw,read⟩ := defW
+  haveₛ⟨a,n,Q,r,b,v,u,i,ha,bw,fn,uy,iw,read⟩ := defW
   haveₛ vv := rd_finite_seq_mem_l via [cl.1]
-  obtain_dep ⟨w,wy,pv⟩ := cl.1.pair_l k py vv
-  obtain_dep ⟨t,ty',wu⟩ := cl.1.pair_l k wy uy
-  obtain_dep ⟨H,hull⟩ := rnm_hull_l Z Y B t V
+  haveₛ⟨w,wy,pv⟩ := cl.1.pair_l k py vv
+  haveₛ⟨t,ty',wu⟩ := cl.1.pair_l k wy uy
+  haveₛ⟨H,hull⟩ := rnm_hull_l Z Y B t V
   have vh := hull.seed_l cv vy
   haveₛ h := hull.internal_l via []
   haveₛ th := hull.param_l via []
   obtain ⟨wh,uh⟩ := fillₛ h.pair_l via []
   obtain ⟨ph,vh'⟩ := h.pair_l Z hw hs ty wh pv
-  obtain_dep ⟨T,C,F,j,e,S,tr,iso,bij,inv,_,alt,src,emb⟩ :=
-    cond.collapse_l Z hw ty hs h (fun _ x => vh _ (nv _ x)) ph
+  haveₛ⟨T,C,F,j,e,S,tr,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l Z hw ty hs h (fun _ x => vh _ (nv _ x)) ph
   have fix := rw_fixed_l K tv vh tr iso inv
   rcases alt with ⟨tx,cx⟩ | ⟨rfl,rfl⟩
   · have pin x (xd : M.mem x D) := fix x (dv _ xd)
     have dt : M.MemberSubset D T := fun x xd => emb.inject.1.input_mem_of_pairMember (pin x xd)
     exact (out (emb.collect_native_l Z hw oa lx tr src tx cx dx dt hs bij ob ly cl h pin ha iw uh vh' read)).elim
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
-  obtain_dep ⟨s,sy,st⟩ := bij.2 _ th
+  haveₛ⟨s,sy,st⟩ := bij.2 _ th
   exact ⟨s,sy,hull.preimage_l Z tr hs emb st bij.1.1.2.2 (fun x xv => ⟨x,xv,fix x xv⟩)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

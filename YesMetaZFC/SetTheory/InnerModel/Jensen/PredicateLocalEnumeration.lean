@@ -26,14 +26,14 @@ theoremₛ ja_earlier_number_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal a)
     (lx : Ja_value_d A a X) (ht : Ra_height_d θ X) (xx : M.mem x X) :
     ∃ T r g, M.mem T X ∧ M.TransitiveSet T ∧ M.mem x T ∧ M.mem r θ ∧
       M.mem g X ∧ M.IsSetInjectionFromTo I g T r := by
-  obtain_dep ⟨b,bt,T,lt,xt⟩ := (ja_limit_l K lim lx x).mp xx
+  haveₛ⟨b,bt,T,lt,xt⟩ := (ja_limit_l K lim lx x).mp xx
   have ob := lim.1.mem bt
   have tx := ja_value_mem_l K bt lt lx
-  obtain_dep ⟨r,rx,part⟩ := ja_ordinal_part_l Z lim.1 lx tx
+  haveₛ⟨r,rx,part⟩ := ja_ordinal_part_l Z lim.1 lx tx
   have tr := ja_value_trans_l K lt
   haveₛ lr := Ra_height_d.nonempty_limit_l via [show Ra_height_d r T from part]
   have rt := (ht r).mpr ⟨rx,lr.1⟩
-  obtain_dep ⟨g,gx,code⟩ := ja_level_number_l Z hw ob lt lr part lim.1 lx tx
+  haveₛ⟨g,gx,code⟩ := ja_level_number_l Z hw ob lt lr part lim.1 lx tx
   balance via []
 
 variable (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ) (lx : Ja_value_d A θ X)
@@ -44,15 +44,15 @@ include Z hw lim lx ht kt small
 theoremₛ ja_container_l (xx) :
     ∃ T f, M.mem T X ∧ M.TransitiveSet T ∧ M.mem x T ∧ M.mem f X ∧
       M.IsSetInjectionFromTo I f T κ := by
-  obtain_dep ⟨T,r,g,tx,tr,xt,rt,gx,code⟩ := fillₛ ja_earlier_number_l via []
+  haveₛ⟨T,r,g,tx,tr,xt,rt,gx,code⟩ := ja_earlier_number_l via []
   have rx := ((ht r).mp rt).1
-  obtain_dep ⟨h,hx,inj⟩ := small r rt
+  haveₛ⟨h,hx,inj⟩ := small r rt
   balance via [(fillₛ ja_comp_inj_l via [lim.1, ((ht κ).mp kt).1, (co_inj0_iff_l k).mp inj])]
 
 theoremₛ ja_enumerable_l : Ra_enumerable_d κ X := by
   intro x xx
-  obtain_dep ⟨T,f,tx,tr,xt,fx,inj⟩ := fillₛ ja_container_l via []
-  obtain_dep ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z lim.1 lx ((ht κ).mp kt).1 tx ⟨x,xt⟩ fx inj
+  haveₛ⟨T,f,tx,tr,xt,fx,inj⟩ := ja_container_l via []
+  haveₛ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z lim.1 lx ((ht κ).mp kt).1 tx ⟨x,xt⟩ fx inj
   exact ⟨T,g,tx,tr,xt,gx,fn0_of_function_l k fn,fun y yt => (onto y yt).imp fun _ h => h.2⟩
 
 theoremₛ Ra_power_cut_d.agree_l (s : Ra_power_cut_d A θ X κ c U) : Ra_agree_d κ X U :=

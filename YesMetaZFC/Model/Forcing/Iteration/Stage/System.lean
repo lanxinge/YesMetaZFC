@@ -59,8 +59,8 @@ theoremₛ row_system_extend_l (hKP) {δ μ F H e D V}
         (∀ p, M.mem p D → Row_supp_d I k ω p) → Row_system_supp_d I k ω F' := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have hμo := KP.successor_isOrdinal hKP h.conditions.1 hμ
-  obtain_dep ⟨F', hFs, hF⟩ := Structure.IsSequenceOfLength.exists_append (value := D) hKP I h.conditions hμo hμ
-  obtain_dep ⟨H', hHs, hH⟩ := Structure.IsSequenceOfLength.exists_append (value := V) hKP I h.relations hμo hμ
+  haveₛ⟨F', hFs, hF⟩ := Structure.IsSequenceOfLength.exists_append (value := D) hKP I h.conditions hμo hμ
+  haveₛ⟨H', hHs, hH⟩ := Structure.IsSequenceOfLength.exists_append (value := V) hKP I h.relations hμo hμ
   have idx i p (hip : Entry_d M i p F) : M.mem i δ := (h.conditions.2.2 i).mpr ⟨p, hip⟩
   have idxR i p (hip : Entry_d M i p H) : M.mem i δ := (h.relations.2.2 i).mpr ⟨p, hip⟩
   have noF p (hp : Entry_d M δ p F) : False := KP.mem_irrefl_d hKP δ (idx δ p hp)

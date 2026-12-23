@@ -67,7 +67,7 @@ theoremₛ Ra_mspan_d.cert_l (h : Ra_mspan_d W P n s q N ω C) :
   have sat x D : φ.denote ρ x D ↔ Ra_span_reason_d ω Y P n s q N x D := readₛ ra_span_reason_sat_l
     (ZF.modelsKP Z) ..
   suffices ∃ B R, Fc_rank_d ω C B R (Ra_span_reason_d ω Y P n s q N) by
-    obtain_dep ⟨B,R,rank⟩ := this
+    haveₛ⟨B,R,rank⟩ := this
     exact ⟨B,R,h.1.1,h.1.2.1,fun i iw z _ => h.1.2.2 i iw z,h.2.1.1,h.2.1.2.1,
       fun F _ nf x xc y _ => h.2.1.2.2 F nf x xc y,rank⟩
   apply fc_rank_l Z hw φ ρ _ sat ra_span_compact_l

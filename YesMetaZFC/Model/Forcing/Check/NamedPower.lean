@@ -14,14 +14,14 @@ theoremₛ val_name_pool_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
     ∃ t Y, Val_d M B U t Y ∧ ∀ x : SG_set.{u}, x ∈ Y ↔ ∃ s, M.mem s H ∧ Val_d M B U s x := by
   letₛ t := ⟪H ×ₖ ({b} as J)⟫
   have name : Name_d M B t := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) supp (fun p hp => by
-    obtain_dep ⟨s,hs,r,hr,c⟩ := (ht p).mp hp
+    haveₛ⟨s,hs,r,hr,c⟩ := (ht p).mp hp
     balance via [])
-  obtain_dep ⟨Y,hy,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U name
+  haveₛ⟨Y,hy,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U name
   refine ⟨t,Y,hy,fun x => (val_mem_l M hy).trans ⟨?_,?_⟩⟩
   · rintro ⟨s,r,⟨p,c,hp⟩,_,sx⟩
     chaseₛ
   · rintro ⟨s,hs,sx⟩
-    obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
+    haveₛ⟨p,c⟩ := (kp_pair_l kp).total s b
     exact ⟨s,b,⟨p,c,(ht p).mpr ⟨s,hs,b,(hJ b).mpr rfl,c⟩⟩,bu,sx⟩
 
 private set_predicate Named_power_row_d / named_power_row_m (B R z t p) in M :=
@@ -36,54 +36,54 @@ theoremₛ val_powerset_name_l (kp) (sep : Sep_schema_d M)
       (∃ r, Val_d M B U r W) ∧ ∀ x, x ∈ W → x ∈ X := by
   have hE := kp.1
   let I := kp_pair_l kp
-  obtain_dep ⟨S,sS,hS⟩ := sx.elim fun _ h => h.1.1
+  haveₛ⟨S,sS,hS⟩ := sx.elim fun _ h => h.1.1
   letₛ A := ⟪p ∈ (S ×ₖ B as P) | Named_power_row_d(B, R, z, s, p)⟫ via sep
   obtainₛ H from power A
   have rows {t p} (tH : M.mem t H) (pt : M.mem p t) :
       ∃ a r, M.mem a S ∧ M.mem r B ∧ KPair_d M p a r ∧ Mem_force_d M B R z r a s := by
-    obtain_dep ⟨pP,pf⟩ := (hA p).mp ((hH t).mp tH p pt)
-    obtain_dep ⟨a,aS,r,rB,c⟩ := (hP p).mp pP
-    obtain_dep ⟨a₀,r₀,c',f⟩ := pf
+    haveₛ⟨pP,pf⟩ := (hA p).mp ((hH t).mp tH p pt)
+    haveₛ⟨a,aS,r,rB,c⟩ := (hP p).mp pP
+    haveₛ⟨a₀,r₀,c',f⟩ := pf
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
     exact_pack ⟨a,r,aS,rB,c,f⟩
   letₛ D := ⟪S ∪ H⟫ with hd
   have closed : Supp_d M B D := by
     intro t td p pt
     rcases (hd t).mp td with tS | tH
-    · obtain_dep ⟨a,r,c,aS,rB⟩ := hS t tS p pt
+    · haveₛ⟨a,r,c,aS,rB⟩ := hS t tS p pt
       exact ⟨a,r,c,(hd a).mpr (.inl aS),rB⟩
-    · obtain_dep ⟨a,r,aS,rB,c,_⟩ := rows tH pt
+    · haveₛ⟨a,r,aS,rB,c,_⟩ := rows tH pt
       exact ⟨a,r,c,(hd a).mpr (.inl aS),rB⟩
-  obtain_dep ⟨t,Y,ty,member⟩ := val_name_pool_l kp wf (g.proper b bu).1 bu closed (fun a ha => (hd a).mpr (.inr ha))
+  haveₛ⟨t,Y,ty,member⟩ := val_name_pool_l kp wf (g.proper b bu).1 bu closed (fun a ha => (hd a).mpr (.inr ha))
   refine ⟨t,Y,ty,fun W => (member W).trans ⟨?_,?_⟩⟩
   · rintro ⟨w,wH,wW⟩
     refine ⟨⟨w,wW⟩,fun x hx => ?_⟩
-    obtain_dep ⟨a,r,⟨p,c,hp⟩,ru,ax⟩ := (val_mem_l M wW).mp hx
-    obtain_dep ⟨a',r',_,_,c',f⟩ := rows wH hp
+    haveₛ⟨a,r,⟨p,c,hp⟩,ru,ax⟩ := (val_mem_l M wW).mp hx
+    haveₛ⟨a',r',_,_,c',f⟩ := rows wH hp
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
     exact (val_mem_forcing_l O kp sep g ax sx).mp ⟨r,ru,f⟩
   · rintro ⟨⟨w,wW⟩,sub⟩
     letₛ C := ⟪p ∈ A | Named_power_row_d(B, R, z, w, p)⟫ via sep with cC
     have cH := (hH C).mpr (fun p hp => ((cC p).mp hp).1)
-    obtain_dep ⟨V,cv,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U
+    haveₛ⟨V,cv,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U
       (show Name_d M B C from ⟨D,(hd C).mpr (.inr cH),closed⟩)
     have eq : V = W := SG_set.ext fun x => by
       constructor
       · intro hx
-        obtain_dep ⟨a,r,⟨p,c,hp⟩,ru,ax⟩ := (val_mem_l M cv).mp hx
-        obtain_dep ⟨a',r',c',f⟩ := ((cC p).mp hp).2
+        haveₛ⟨a,r,⟨p,c,hp⟩,ru,ax⟩ := (val_mem_l M cv).mp hx
+        haveₛ⟨a',r',c',f⟩ := ((cC p).mp hp).2
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M c c'
         exact (val_mem_forcing_l O kp sep g ax wW).mp ⟨r,ru,f⟩
       · intro hx
-        obtain_dep ⟨a,r,ar,ru,ax⟩ := (val_mem_l M sx).mp (sub x hx)
+        haveₛ⟨a,r,ar,ru,ax⟩ := (val_mem_l M sx).mp (sub x hx)
         have aS := (supp_entry_l M hS sS ar).1
-        obtain_dep ⟨p,pu,fa⟩ := (val_mem_forcing_l O kp sep g ax sx).mpr (sub x hx)
-        obtain_dep ⟨q,qu,fw⟩ := (val_mem_forcing_l O kp sep g ax wW).mpr hx
-        obtain_dep ⟨d,du,dp,dq⟩ := g.directed p q pu qu
+        haveₛ⟨p,pu,fa⟩ := (val_mem_forcing_l O kp sep g ax sx).mpr (sub x hx)
+        haveₛ⟨q,qu,fw⟩ := (val_mem_forcing_l O kp sep g ax wW).mpr hx
+        haveₛ⟨d,du,dp,dq⟩ := g.directed p q pu qu
         have dB := g.proper d du
         have f₀ := (regular_mem_l O a s).1 p d (g.proper p pu).1 ⟨dB.1,dB.2,dp⟩ fa
         have f₁ := (regular_mem_l O a w).1 q d (g.proper q qu).1 ⟨dB.1,dB.2,dq⟩ fw
-        obtain_dep ⟨k,ak⟩ := I.total a d
+        haveₛ⟨k,ak⟩ := I.total a d
         have kP := (hP k).mpr ⟨a,aS,d,dB.1,ak⟩
         have kA := (hA k).mpr ⟨kP,⟨a,d,ak,f₀⟩⟩
         have kC := (cC k).mpr ⟨kA,⟨a,d,ak,f₁⟩⟩

@@ -24,22 +24,21 @@ theoremₛ ee_represent_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J 
     (hfX : M.mem f X) (hf : Fn0_d H X f) (hx : Ee_value_d j a f x) :
     ∃ E u, M.mem E C ∧ Rd_entry_d u E q ∧ Ee_node_d j u x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨b, t, hbJ, m, l, _, hl, ht, hb, hba⟩ := fillₛ ep_support_cover_l via [source.omega]
+  haveₛ⟨b, t, hbJ, m, l, _, hl, ht, hb, hba⟩ := ep_support_cover_l via [source.omega]
   have eq := hba.1.domain_eq_l hZF.1 ha
   subst m
   obtain ⟨_, hZ⟩ := system.codes
   have models := system.components
   chaseₛ [hZ] at b as ⟨c, _, hbc⟩
-  have md := models b c hbc
-  obtain_dep ⟨l', E, U, G, r, Q, S₀, _, hb', hE, hbU, hG, model⟩ := md
+  haveₛ⟨l', E, U, G, r, Q, S₀, _, hb', hE, hbU, hG, model⟩ := models b c hbc
   have eq := hb'.domain_eq_l hZF.1 hb
   subst l'
-  obtain_dep ⟨s, hsX, hs, ss⟩ := fillₛ source.projection_l via []
+  haveₛ⟨s, hsX, hs, ss⟩ := source.projection_l via []
   obtain ⟨c₀, hX⟩ := source.code
-  obtain_dep ⟨g, hg, comp⟩ := fillₛ sc_compose_l via
+  haveₛ⟨g, hg, comp⟩ := sc_compose_l via
     [source.omega, source.transitive, source.theory, source.space_mem_l hZF hl hE, source.space_mem_l hZF hn hH]
   haveₛ pull := ep_pull_of_comp_l via []
-  obtain_dep ⟨Q', S', e, code, he, _, any, _⟩ := fillₛ ee_component_l via [models b c hbc]
+  haveₛ⟨Q', S', e, code, he, _, any, _⟩ := ee_component_l via [models b c hbc]
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I model.code code
   chaseₛ [model.map.projection, ((hG g).mpr ⟨hg.1, comp.1⟩)] at g as ⟨D₀, hD₀, hgD₀⟩
   chaseₛ [he] at D₀ as ⟨y, _, hD₀y⟩

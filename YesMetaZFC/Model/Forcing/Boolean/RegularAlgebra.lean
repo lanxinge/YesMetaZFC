@@ -24,7 +24,7 @@ theoremₛ ropen_imp_l {B R z A C} (O : Cond_order_d M B R z)
   · intro p hp hz dense
     refine (read p).mpr ⟨hp,hz,fun q hq hA => right.2.2 q hq.1 hq.2.1 ?_⟩
     intro r hr
-    obtain_dep ⟨s,hs,hV⟩ := dense r (below_trans_l O hp hr hq)
+    haveₛ⟨s,hs,hV⟩ := dense r (below_trans_l O hp hr hq)
     exact ⟨s,hs,((read s).mp hV).2.2 s (below_refl_l O hs.1 hs.2.1)
       (left.2.1 q s hq.1 (below_trans_l O hq.1 hs hr) hA)⟩
 
@@ -32,7 +32,7 @@ theoremₛ ropen_completion_l .. (O) :
     ∃ K S e, (∀ V, M.mem V K ↔ Ropen_d B R z V) ∧ (∀ p, ¬ M.mem p e) ∧
       (∀ U V, Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V) ∧
       BooleanZF.Cba_d I K S e := by
-  obtain_dep ⟨K,family⟩ := ropen_family_l hZF B R z
+  haveₛ⟨K,family⟩ := ropen_family_l hZF B R z
   obtainₛ e, empty := ⟪∅[M]⟫
   have he := (family e).mpr (Ropen_d.empty_l O empty)
   obtainₛ S, _rel, read := ⟪U, V ∈ K | U ⊆ V⟫ using I
@@ -44,7 +44,7 @@ theoremₛ ropen_completion_l .. (O) :
       (fun p => ⟨((read U V).mp uv).2.2 p,((read V U).mp vu).2.2 p⟩) }
   have inter A C (hA : M.mem A K) (hC : M.mem C K) : ∃ V, M.mem V K ∧
       (∀ p, M.mem p V ↔ M.mem p A ∧ M.mem p C) ∧ BooleanZF.Meet_d I K S A C V := by
-    obtain_dep ⟨V,hV,meet⟩ := ropen_inter_l hZF ((family A).mp hA) ((family C).mp hC)
+    haveₛ⟨V,hV,meet⟩ := ropen_inter_l hZF ((family A).mp hA) ((family C).mp hC)
     have memV := (family V).mpr hV
     refine ⟨V,memV,meet,memV,?_⟩
     intro D hD
@@ -54,7 +54,7 @@ theoremₛ ropen_completion_l .. (O) :
       fun ⟨left,right⟩ p hp => (meet p).mpr ⟨left p hp,right p hp⟩⟩
   have implication A C (hA : M.mem A K) (hC : M.mem C K) : ∃ V, BooleanZF.Imp_d I K S A C V ∧
       ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ ∀ q, Below_d M B R z q p → M.mem q A → M.mem q C := by
-    obtain_dep ⟨V,regular,imp⟩ := ropen_imp_l hZF O ((family A).mp hA) ((family C).mp hC)
+    haveₛ⟨V,regular,imp⟩ := ropen_imp_l hZF O ((family A).mp hA) ((family C).mp hC)
     have hV := (family V).mpr regular
     refine ⟨V,⟨hV,?_⟩,imp⟩
     intro D hD
@@ -69,7 +69,7 @@ theoremₛ ropen_completion_l .. (O) :
       exact ((imp p).mp (((read D V).mp dv).2.2 p hd)).2.2 p (below_refl_l O bound.1 bound.2)
         (((read J A).mp ja.2).2.2 p hp)
     · intro all
-      obtain_dep ⟨J,_,meet,hJ⟩ := inter D A hD hA
+      haveₛ⟨J,_,meet,hJ⟩ := inter D A hD hA
       have sub := ((read J C).mp (all J hJ)).2.2
       apply (read D V).mpr
       refine ⟨hD,hV,fun p hp => (imp p).mpr ?_⟩
@@ -81,27 +81,27 @@ theoremₛ ropen_completion_l .. (O) :
       ((a.2 V b.1).mpr ((b.2 V b.1).mp (order.refl V b.1)))
   have complete : ∀ A, M.MemberSubset A K → ∃ V, BooleanZF.Bsup_d I K S A V := by
     intro A sub
-    obtain_dep ⟨V,hV,upper,least⟩ := fillₛ ropen_sup_l via []
+    haveₛ⟨V,hV,upper,least⟩ := ropen_sup_l via []
     exact ⟨V,hV,(fun U hU => (read U V).mpr ⟨sub U hU,hV,upper U hU⟩),
       fun W hW bound => (read V W).mpr ⟨hV,hW,least W hW (fun U hU => ((read U W).mp (bound U hU)).2.2)⟩⟩
   refine_pack ⟨K,S,e,family,empty,read,⟨⟨order,he,fun U hU => (read e U).mpr ⟨he,hU,fun p hp => (empty p hp).elim⟩,
     (fun A C hA hC => (inter A C hA hC).imp fun _ h => h.2.2),
     (fun A C hA hC => (implication A C hA hC).imp fun V h => h.1),?_⟩,complete⟩⟩
   intro A U V hA first second
-  obtain_dep ⟨U',first',firstRead⟩ := implication A e hA he
+  haveₛ⟨U',first',firstRead⟩ := implication A e hA he
   have eq := unique first' first
   subst U'
-  obtain_dep ⟨V',second',secondRead⟩ := implication U e first.1 he
+  haveₛ⟨V',second',secondRead⟩ := implication U e first.1 he
   have eq := unique second' second
   subst V'
   apply hZF.1.eq_of_same_members V A
   intro p
   constructor
   · intro hp
-    obtain_dep ⟨hpB,hpz,never⟩ := (secondRead p).mp hp
+    haveₛ⟨hpB,hpz,never⟩ := (secondRead p).mp hp
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨q,hq,neg⟩ := regular_neg_witness_l ((family A).mp hA).2 hpB hpz no
+    haveₛ⟨q,hq,neg⟩ := regular_neg_witness_l ((family A).mp hA).2 hpB hpz no
     exact empty q (never q hq ((firstRead q).mpr ⟨hq.1,hq.2.1,fun r hr h => (neg r hr h).elim⟩))
   · intro hp
     have bound := ((family A).mp hA).1 p hp
@@ -115,7 +115,7 @@ theoremₛ ropen_meet_values_l {B R z K S e A C V}
     (order : ∀ U V, Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V)
     (algebra : BooleanZF.Boolean_d I K S e) (hA : M.mem A K) (hC : M.mem C K)
     (meet : BooleanZF.Meet_d I K S A C V) : ∀ p, M.mem p V ↔ M.mem p A ∧ M.mem p C := by
-  obtain_dep ⟨D,hD,inter⟩ := ropen_inter_l hZF ((family A).mp hA) ((family C).mp hC)
+  haveₛ⟨D,hD,inter⟩ := ropen_inter_l hZF ((family A).mp hA) ((family C).mp hC)
   have hd := (family D).mpr hD
   have dv := (meet.2 D hd).mpr ⟨(order D A).mpr ⟨hd,hA,fun p hp => ((inter p).mp hp).1⟩,
     (order D C).mpr ⟨hd,hC,fun p hp => ((inter p).mp hp).2⟩⟩

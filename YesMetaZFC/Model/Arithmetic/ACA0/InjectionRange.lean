@@ -27,7 +27,7 @@ theoremₛ image_of_injection_m (h : range_m.TrueIn 𝒩) (G : Z2.set_l 𝒩) {f
       (show Z2.num_l 𝒩 from y)
     have e := edge_relation_m η vₘ[.here] bₘ[.there .here] bₘ[.here]
     exact e.symm.trans ((edge_sat_m η _ _ _).trans (hg x y))
-  obtain_dep ⟨B, hb⟩ := relation_range_m h G read (fun x => ⟨f x, rfl⟩)
+  haveₛ⟨B, hb⟩ := relation_range_m h G read (fun x => ⟨f x, rfl⟩)
     (fun a b => a.symm.trans b) (fun a b => inj (a.trans b.symm))
   exact (funext (fun y => propext (hb y))) ▸ B.property
 

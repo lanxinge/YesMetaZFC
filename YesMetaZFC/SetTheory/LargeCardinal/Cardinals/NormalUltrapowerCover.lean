@@ -31,11 +31,11 @@ theoremₛ Nu_copy_d.source_unique_l {A B} {q}
     (h) (k : Nu_copy_d hZFC hU B q) : A = B := by
   apply Z.1.eq_of_same_members A B
   intro x
-  obtain_dep ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
+  haveₛ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
   have read {C : M.Domain} (copy : Nu_copy_d hZFC hU C q) : (N).mem v q ↔ M.mem x C := by
     constructor
     · intro hv
-      obtain_dep ⟨y, hy, jy⟩ := (copy v).mp hv
+      haveₛ⟨y, hy, jy⟩ := (copy v).mp hv
       exact (nu_image_eq_l I hU.1 hU.2.1 jy image).mp rfl ▸ hy
     · exact fun hx => (copy v).mpr ⟨x, hx, image⟩
   balance [read]
@@ -45,11 +45,11 @@ theoremₛ Nu_copy_d.subset_l {A B} {q r}
     (N).MemberSubset q r ↔ M.MemberSubset A B := by
   constructor
   · intro sub x hx
-    obtain_dep ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
-    obtain_dep ⟨y, hy, image'⟩ := (k v).mp (sub v ((h v).mpr ⟨x, hx, image⟩))
+    haveₛ⟨v, image⟩ := nu_image_total_l I hU.1 Z x
+    haveₛ⟨y, hy, image'⟩ := (k v).mp (sub v ((h v).mpr ⟨x, hx, image⟩))
     exact (nu_image_eq_l I hU.1 hU.2.1 image' image).mp rfl ▸ hy
   · intro sub v hv
-    obtain_dep ⟨x, hx, image⟩ := (h v).mp hv
+    haveₛ⟨x, hx, image⟩ := (h v).mp hv
     exact (k v).mpr ⟨x, sub x hx, image⟩
 
 /-- 每个实际代表都有真实的地面子集迹；只用分离与常值原子比较。 -/
@@ -63,10 +63,10 @@ theoremₛ nu_trace_l (X : M.Domain) (q) : ∃ A, M.MemberSubset A X ∧
   constructor
   · rintro ⟨E, hE, point⟩
     refine (read x).mpr ⟨hx, E, hE, fun ξ hξ => ?_⟩
-    obtain_dep ⟨z, y, hz, hy, hzy⟩ := point ξ hξ
+    haveₛ⟨z, y, hz, hy, hzy⟩ := point ξ hξ
     exact ⟨y, hy, c.function.2 ξ z x hz (hc ξ (hU.1.1 E hE ξ hξ)) ▸ hzy⟩
   · intro h
-    obtain_dep ⟨_, E, hE, point⟩ := (read x).mp h
+    haveₛ⟨_, E, hE, point⟩ := (read x).mp h
     exact ⟨E, hE, fun ξ hξ => (point ξ hξ).elim fun y hy =>
       ⟨x, y, hc ξ (hU.1.1 E hE ξ hξ), hy.1, hy.2⟩⟩
 
@@ -88,10 +88,10 @@ theoremₛ nu_rank_subset_copy_l {A} (sub : M.MemberSubset A V) :
 /-- Vκ 的种子已经传递，因为每个低秩常值像均无额外前驱。 -/
 theoremₛ nu_rank_transitive_copy_l : ∃ B : (N).Domain,
     Nu_copy_d hZFC hU V B ∧ (N).TransitiveSet B := by
-  obtain_dep ⟨B, copy⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank (fun _ h => h)
+  haveₛ⟨B, copy⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank (fun _ h => h)
   refine ⟨B, copy, fun q hq r hr => ?_⟩
-  obtain_dep ⟨x, hx, image⟩ := (copy q).mp hq
-  obtain_dep ⟨y, hy, jy⟩ := (nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image r).mp hr
+  haveₛ⟨x, hx, image⟩ := (copy q).mp hq
+  haveₛ⟨y, hy, jy⟩ := (nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image r).mp hr
   exact (copy r).mpr ⟨y, by balance [v_transitive_l] , jy⟩
 
 /-- 真实双向幂集覆盖，并非仅地面子集向超幂的单向包含。 -/
@@ -101,22 +101,22 @@ theoremₛ nu_rank_power_l : ∃ P B Q, M.IsPowerSetOf P V ∧ Nu_copy_d hZFC hU
     (∀ q, (N).mem q Q → ∃ A, M.mem A P ∧ Nu_copy_d hZFC hU A q) ∧
     (∀ A q, M.mem A P → Nu_copy_d hZFC hU A q → (N).mem q Q) := by
   obtainₛ P, power := ⟪𝒫(V)⟫
-  obtain_dep ⟨B, copy, trans⟩ := fillₛ nu_rank_transitive_copy_l via []
+  haveₛ⟨B, copy, trans⟩ := nu_rank_transitive_copy_l via []
   obtainₛ Q, target := ⟪𝒫(B)⟫ via NZ
   have bound {A : M.Domain} {q : (N).Domain} (sub : M.MemberSubset A V)
       (hc : Nu_copy_d hZFC hU A q) : (N).mem q Q := (target q).mpr (fun v hv => by
-    obtain_dep ⟨x, hx, image⟩ := (hc v).mp hv
+    haveₛ⟨x, hx, image⟩ := (hc v).mp hv
     exact (copy v).mpr ⟨x, sub x hx, image⟩)
   refine_pack ⟨P, B, Q, power, copy, trans, target, ?_, ?_, fun A q hA hc => bound ((power A).mp hA) hc⟩
   · intro A hA
-    obtain_dep ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
+    haveₛ⟨q, hc⟩ := nu_rank_subset_copy_l hZFC hU hω hωκ hκ hn complete normal rank ((power A).mp hA)
     exact ⟨q, bound ((power A).mp hA) hc, hc⟩
   · intro q hq
-    obtain_dep ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
+    haveₛ⟨A, sub, read⟩ := nu_trace_l hZFC hU V q
     refine ⟨A, (power A).mpr sub, fun v => ?_⟩
     constructor
     · intro hv
-      obtain_dep ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
+      haveₛ⟨x, hx, image⟩ := (copy v).mp (((target q).mp hq) v hv)
       exact ⟨x, (read x v hx image).mp hv, image⟩
     · rintro ⟨x, hx, image⟩
       exact (read x v (sub x hx) image).mpr hx
@@ -125,7 +125,7 @@ omit normal in
 /-- 低秩集合的副本等于其常值像；这是两层成员比较的关键识别。 -/
 theoremₛ nu_rank_copy_image_l {x} (hx : M.mem x V) {q}
     (copy : Nu_copy_d hZFC hU x q) : Nu_image_d I hU.1 x q := by
-  obtain_dep ⟨p, image⟩ := nu_image_total_l I hU.1 Z x
+  haveₛ⟨p, image⟩ := nu_image_total_l I hU.1 Z x
   have hc : Nu_copy_d hZFC hU x p := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image
   balance [hc.unique_l]
 
@@ -136,7 +136,7 @@ theoremₛ nu_rank_copy_member_l {A C} (sub : M.MemberSubset C V)
     (N).mem q r ↔ M.mem A C := by
   constructor
   · intro h
-    obtain_dep ⟨x, hx, image⟩ := (rc q).mp h
+    haveₛ⟨x, hx, image⟩ := (rc q).mp h
     have xc : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank (sub x hx) image
     balance [qa.source_unique_l]
   · intro h

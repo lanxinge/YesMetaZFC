@@ -30,19 +30,19 @@ theoremₛ descent_bound_l {α} (no : ¬ Im_measurable_d Z)
       Dj_transition_d k ω κ ν η ξ B j N p S G E H U f ∧
       M.mem α ν ∧ Rd_entry_d U U p ∧ M.mem W N ∧ Dj_down_d κ U α W ∧
       ∀ z, M.mem z W → Dj_core_d k ω z := by
-  obtain_dep ⟨Y, down, core⟩ := desc
+  haveₛ⟨Y, down, core⟩ := desc
   obtainₛ R, add := ⟪μ ∪ {α}⟫
   obtainₛ R', put := ⟪R ∪ {U}⟫
   obtainₛ T, ins := ⟪R' ∪ {Y}⟫
   have self := ZF.exists_inclusionInjection Z I (source := μ) (target := μ) (fun _ h => h)
   haveₛ sm := ZF.infinite_insert_l via [Z, ZF.infinite_insert_l I Z hw inf self add]
-  obtain_dep ⟨ν, ξ, N, p, L, D, V, G, H, f, h, _, q, _, hit⟩ :=
+  haveₛ⟨ν, ξ, N, p, L, D, V, G, H, f, h, _, q, _, hit⟩ :=
     g.extend_l C hw inf wm hd bad no (fillₛ ZF.infinite_insert_l via [Z]) Φ
-  obtain_dep ⟨a, aa⟩ := hit α ((ins α).mpr (.inl ((put α).mpr (.inl ((add α).mpr (.inr rfl))))))
-  obtain_dep ⟨U₀, uu⟩ := hit U ((ins U).mpr (.inl ((put U).mpr (.inr rfl))))
-  obtain_dep ⟨W, wy⟩ := hit Y ((ins Y).mpr (.inr rfl))
+  haveₛ⟨a, aa⟩ := hit α ((ins α).mpr (.inl ((put α).mpr (.inl ((add α).mpr (.inr rfl))))))
+  haveₛ⟨U₀, uu⟩ := hit U ((ins U).mpr (.inl ((put U).mpr (.inr rfl))))
+  haveₛ⟨W, wy⟩ := hit Y ((ins Y).mpr (.inr rfl))
   have m := h.toLr_map_d
-  obtain_dep ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := m.graph
+  haveₛ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := m.graph
   have ub : M.MemberSubset U B := by
     intro x xu
     balance [g.toLr_map_d.src_l] via [(g.filter x).mp xu]
@@ -53,13 +53,13 @@ theoremₛ descent_bound_l {α} (no : ¬ Im_measurable_d Z)
   have kk := q.point κ (g.toLr_map_d.src_l g.move)
   have small := (dj_down_image_l Z hw m kk uu aa wy).mpr down
   have low z (zw : M.mem z W) : Dj_core_d k ω z := by
-    obtain_dep ⟨y, zy⟩ := m.value_l (m.trans W (m.src_l wy) z zw)
+    haveₛ⟨y, zy⟩ := m.value_l (m.trans W (m.src_l wy) z zw)
     exact h.pull z y zy (core y ((m.mem_l Z hw zy wy).mp zw))
   have eq := (dj_ordinal_preimage_l Z hw m aa oa).resolve_right
     (fun lt => first a lt ⟨W,small,low⟩)
   subst a
   obtainₛ _, i := ⟪α ↪ N⟫ using I via (m.trans α (m.src_l aa))
-  obtain_dep ⟨_, j⟩ := h.size
+  haveₛ⟨_, j⟩ := h.size
   have ad := (hd.2 α oa).mpr (ZF.exists_compositionInjection Z I i j)
   exact ⟨ad, ν, ξ, N, p, L, D, V, G, H, f, W, h, q, (m.mem_l Z hw aa h.move).mpr ad,
     uu, m.src_l wy, small, low⟩

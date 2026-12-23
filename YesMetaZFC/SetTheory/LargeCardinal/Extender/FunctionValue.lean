@@ -32,21 +32,21 @@ theoremₛ ep_finite_representatives_l {ω κ K L X R F J O Z A p T S q C W}
       exact ⟨Fin.cases x f, Fin.cases hx hf⟩
   induction k with
   | zero =>
-    obtain_dep ⟨z, hz, hzw⟩ := source.omega.1.1
+    haveₛ⟨z, hz, hzw⟩ := source.omega.1.1
     have empty : Fn0_d z L z := ⟨fun p hp => (hz p hp).elim, fun i hi => (hz i hi).elim, fun i hi => (hz i hi).elim⟩
-    obtain_dep ⟨D, _, space⟩ := source.space_l hZF hzw
+    haveₛ⟨D, _, space⟩ := source.space_l hZF hzw
     exact_pack ⟨z, z, D, hzw, (system.indices z).mpr ⟨z, hzw, empty, fun i j x hi _ =>
       (hz i (empty.bound_l hi).1).elim⟩, empty, space, Fin.elim0, fun i => Fin.elim0 i⟩
   | succ k ih =>
-    obtain_dep ⟨n, a, D, f, hn, haJ, ha, space, hf, ff, value⟩ := fillₛ ep_repr_surjective_l via [members 0]
-    obtain_dep ⟨m, b, E, hm, hbJ, hb, space', g, gs⟩ := ih (fun i => v i.succ) (fun i => members i.succ)
-    obtain_dep ⟨c, hcJ, hac, hbc⟩ := system.order.directed a b haJ hbJ
-    obtain_dep ⟨l, hl, hc, _⟩ := (system.indices c).mp hcJ
-    obtain_dep ⟨Q, _, sq⟩ := source.space_l hZF hl
+    haveₛ⟨n, a, D, f, hn, haJ, ha, space, hf, ff, value⟩ := ep_repr_surjective_l via [members 0]
+    haveₛ⟨m, b, E, hm, hbJ, hb, space', g, gs⟩ := ih (fun i => v i.succ) (fun i => members i.succ)
+    haveₛ⟨c, hcJ, hac, hbc⟩ := system.order.directed a b haJ hbJ
+    haveₛ⟨l, hl, hc, _⟩ := (system.indices c).mp hcJ
+    haveₛ⟨Q, _, sq⟩ := source.space_l hZF hl
     have move {n a D f H} (hn : M.mem n ω) (ha : Fn0_d n L a) (space : Ep_space_d κ n D)
         (hf : M.mem f X) (ff : Fn0_d D X f) (value : Ep_repr_d q a f H) (edge : Rd_entry_d a c O) :
         ∃ g, M.mem g X ∧ Fn0_d Q X g ∧ Ep_repr_d q c g H := by
-      obtain_dep ⟨_, _, r, n', l', _, _, fr, hc', comp⟩ := (system.order_spec a c).mp edge
+      haveₛ⟨_, _, r, n', l', _, _, fr, hc', comp⟩ := (system.order_spec a c).mp edge
       have en := comp.1.domain_eq_l hZF.1 ha
       have el := hc'.domain_eq_l hZF.1 hc
       subst n' l'
@@ -83,23 +83,23 @@ theoremₛ ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
     ∃ g y, ∃ hy : M.mem y N, M.mem g X ∧ Fn0_d D X g ∧ Ep_value_d q e a g y ∧
       Formula.satisfies (ρ.push ⟨y, hy⟩) (rd_entry0_m (.bound 2) .newest (.bound 1)) := by
   have functions i : M.mem (v i) X ∧ Fn0_d D X (v i) := by
-    obtain_dep ⟨E, rep, _⟩ := values i
-    obtain_dep ⟨hf, m, _, ha', D', sp, ff⟩ := rep.source_l hZF family system limit
+    haveₛ⟨E, rep, _⟩ := values i
+    haveₛ⟨hf, m, _, ha', D', sp, ff⟩ := rep.source_l hZF family system limit
     have en := ha'.domain_eq_l hZF.1 ha
     subst m
     have eq := hZF.1.eq_of_same_members D' D (fun s => (sp s).trans (space s).symm)
     exact ⟨hf, eq ▸ ff⟩
   have hn : M.mem n ω := by
-    obtain_dep ⟨E, rep, _⟩ := values 0
-    obtain_dep ⟨_, m, hm, ha', _⟩ := rep.source_l hZF family system limit
+    haveₛ⟨E, rep, _⟩ := values 0
+    haveₛ⟨_, m, hm, ha', _⟩ := rep.source_l hZF family system limit
     exact ha'.domain_eq_l hZF.1 ha ▸ hm
   let φ : Formula 1 4 := set! (F y A B) ⟪⌜fn0_m⌝ₚ(A, B, F) ∧ y ∈ A⟫
   have closed : φ.FreeClosed := by closedₛ
   have delta : φ.IsDelta0 := .conj (fn0_delta_l ..) (.mem _ _)
-  obtain_dep ⟨B, hB, hBU, sub, good⟩ := (ep_formula_value_l hZFC source family coherent system limit model
+  haveₛ⟨B, hB, hBU, sub, good⟩ := (ep_formula_value_l hZFC source family coherent system limit model
     target he haJ ha space haU φ closed v ρ values).mp ((Formula.satisfies_conj_iff ..).mpr ⟨function, argument⟩)
-  obtain_dep ⟨b, code⟩ := source.code
-  obtain_dep ⟨g, hg, fg, ev⟩ := sc_apply_on_l hZF source.omega source.transitive code source.theory
+  haveₛ⟨b, code⟩ := source.code
+  haveₛ⟨g, hg, fg, ev⟩ := sc_apply_on_l hZF source.omega source.transitive code source.theory
     (source.space_mem_l hZF hn space)
     hB (functions 0).1 (functions 0).2 (functions 1).1 (functions 1).2 (fun s hs => by
       chaseₛ [(functions 0).2] at s as ⟨t, ht, hst⟩
@@ -114,7 +114,7 @@ theoremₛ ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
       simp only [φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, Formula.satisfies_mem_iff] at point
       change Fn0_d D₀ B₀ t ∧ M.mem z D₀ at point
       chaseₛ)
-  obtain_dep ⟨H, hH, rep⟩ := ep_repr_exists_l hZF family system limit haJ ha space hg fg
+  haveₛ⟨H, hH, rep⟩ := ep_repr_exists_l hZF family system limit haJ ha space hg fg
   chaseₛ [he.1] at H as ⟨y, hy, hHy⟩
   have value : Ep_value_d q e a g y := ⟨H, rep, hHy⟩
   refine_pack ⟨g, y, hy, hg, fg, value, ?_⟩
@@ -134,14 +134,14 @@ theoremₛ ep_function_raw_l ..
       M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧
       M.mem g X ∧ Fn0_d D X g ∧ Ep_repr_d q a g y ∧
       Formula.satisfies (ρ.push ⟨y, hy⟩) (rd_entry0_m (.bound 2) .newest (.bound 1)) := by
-  obtain_dep ⟨n, a, D, hn, haJ, ha, space, f, reps⟩ :=
+  haveₛ⟨n, a, D, hn, haJ, ha, space, f, reps⟩ :=
     ep_finite_representatives_l hZF source family system limit (fun i => (ρ.bound i).val) (fun i => (ρ.bound i).property)
-  obtain_dep ⟨e, he, es⟩ := smap_identity_l I hZF (X := C) (c := c) source.omega
-  obtain_dep ⟨U, haU⟩ := family.total n a hn ha
+  haveₛ⟨e, he, es⟩ := smap_identity_l I hZF (X := C) (c := c) source.omega
+  haveₛ⟨U, haU⟩ := family.total n a hn ha
   have values i : Ep_value_d q e a (f i) (ρ.bound i).val :=
     ⟨(ρ.bound i).val, (reps i).2.2, (es _ _).mpr ⟨(ρ.bound i).property, rfl⟩⟩
-  obtain_dep ⟨g, y, hy, hg, fg, value, eval⟩ := fillₛ ep_function_value_l via []
-  obtain_dep ⟨H, rep, hHy⟩ := value
+  haveₛ⟨g, y, hy, hg, fg, value, eval⟩ := ep_function_value_l via []
+  haveₛ⟨H, rep, hHy⟩ := value
   exact_pack ⟨n, a, D, g, y, hy, hn, haJ, ha, space, hg, fg, ((es H y).mp hHy).2 ▸ rep, eval⟩
 
 /-- 原始商对自己的每个定义域、每个常值都有内部函数，参数不必在旧常值图的像中。 -/
@@ -149,7 +149,7 @@ theoremₛ ep_constant_function_raw_l ..
     (source family coherent system limit model) (d x : (smdl_structure_l I (R := W) model.2.1).Domain) :
     ∃ B f : (smdl_structure_l I (R := W) model.2.1).Domain,
       Fn0_d d B f ∧ ∀ s, Rd_entry_d s.val d.val W → Rd_entry_d s x f := by
-  obtain_dep ⟨b, i, mx, hi, _, ext⟩ := ep_constant_l hZF source family system limit model
+  haveₛ⟨b, i, mx, hi, _, ext⟩ := ep_constant_l hZF source family system limit model
     (fillₛ system.toEp_graph_d.elementary_l via [hZF])
   let ρ : Env (smdl_structure_l I (R := W) model.2.1) 0 := ⟨Fin.elim0, fun _ => d⟩
   exact sc_constant_raw_l (smdl_extensional_l hZF model ext) ρ

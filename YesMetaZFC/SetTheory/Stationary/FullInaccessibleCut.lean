@@ -48,7 +48,7 @@ theoremₛ fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop
   have incW := (sc_inaccessible_sat_l ZN.1 trW (sc_v_pair_l (ZF.modelsKP ZN) limitW rW) nW ρ (.bound 2) (.bound 1)).mpr inc
   have incU := (sc_inaccessible_sat_l ZE.1 tU (sc_v_pair_l (ZF.modelsKP ZE) limit rU) nU η (.bound 2) (.bound 1)).mp
     ((move _ (sc_inaccessible_m_freeClosed _ _ rfl rfl)).mp incW)
-  obtain_dep ⟨D,F,hD,hF,read,_⟩ := fillₛ vr_source_l via []
+  haveₛ⟨D,F,hD,hF,read,_⟩ := vr_source_l via []
   have low := (vr_sat_l (ZF.modelsKP ZN) trW nW ρ (.bound 1) .newest).mpr ⟨D,F,hD,hF,fun t _ => read t⟩
   have dest := (vr_sat_l (ZF.modelsKP ZE) tU nU η (.bound 1) .newest).mp
     ((move _ (v_sigma_m_freeClosed _ _ rfl rfl)).mp low)

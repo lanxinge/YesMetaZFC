@@ -112,12 +112,12 @@ theoremₛ cp_bunion_bit_l (hKP) {n} {p : Cp_code n} {q : Cp_code (n + 1)} {ρ :
     (hq : ∀ z, M.mem z X → Cp_decides_d q (ρ.push z) (P z)) :
     Cp_decides_d (.bunion p q) ρ (∃ z, M.mem z X ∧ P z) := by
   intro y hy t
-  obtain_dep ⟨X', R, hx, ht, hr, hy⟩ := hy
+  haveₛ⟨X', R, hx, ht, hr, hy⟩ := hy
   have he := cp_eval_unique_l hKP.1 p ρ hx hp; subst X'
   rw [hy t]
   constructor
   · rintro ⟨v, hvR, htv⟩
-    obtain_dep ⟨z, hz, hv⟩ := (hr v).mp hvR
+    haveₛ⟨z, hz, hv⟩ := (hr v).mp hvR
     have h := (hq z hz v hv t).mp htv
     exact ⟨h.1, z, hz, h.2⟩
   · rintro ⟨he, z, hz, hp⟩

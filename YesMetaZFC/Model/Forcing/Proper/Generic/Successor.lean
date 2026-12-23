@@ -31,10 +31,10 @@ theoremₛ ng_next_master_l {ω A Q T p} (hω : M.IsOmega ω) (hP : Proper_d I �
         ∃ Z D V : E.Domain, (∀ x, x ∈ Z ↔ Ng_mem_d M B R z U N x) ∧
           Qval_d M B R z U Q D ∧ Qval_d M B R z U T V ∧
           ∀ r, r ∈ Z → r ∈ D → ∃ s, Below_d E D V D s r ∧ Mstr_d E D V D Z s := by
-  obtain_dep ⟨w, X, C, hNames⟩ := fillₛ pr_name_exists_l via []
+  haveₛ⟨w, X, C, hNames⟩ := pr_name_exists_l via []
   letₛ A₂ := ⟪(A ∪ {w} as A₁) ∪ {C}⟫
   haveₛ hA₂c := ZF.countable_insert_l via [hZF, ZF.countable_insert_l I hZF hω hA hA₁]
-  obtain_dep ⟨χ, H, c, S, N, d, L, q, hχ, hωχ, hH, hM, hS, hEl, ha, hn, hqp, hm, hg⟩ :=
+  haveₛ⟨χ, H, c, S, N, d, L, q, hχ, hωχ, hH, hM, hS, hEl, ha, hn, hqp, hm, hg⟩ :=
     ng_hchi_hull_l O hZFC hω hP hA₂c hp hpz
   have hwN := ha w ((hA₂ w).mpr (Or.inl ((hA₁ w).mpr (Or.inr rfl))))
   have hCN := ha C ((hA₂ C).mpr (Or.inr rfl))
@@ -45,7 +45,7 @@ theoremₛ ng_next_master_l {ω A Q T p} (hω : M.IsOmega ω) (hP : Proper_d I �
   haveₛ hEZFC := preserves_zfc_l via []
   have hE := preserves_zf_l O hZF hU
   haveₛ hpU := hU.upward via [hqp.2.2]
-  obtain_dep ⟨e, Y, Z, v, c', T', d', S', _, hmem, hi, hχE, hHE, _, hZ, hv, _, hZc, hME, hSE, hEl⟩ := hg U hU hqU
+  haveₛ⟨e, Y, Z, v, c', T', d', S', _, hmem, hi, hχE, hHE, _, hZ, hv, _, hZc, hME, hSE, hEl⟩ := hg U hU hqU
   obtainₛ D from name_value_l (R := R) (z := z) (U := U) hQ
   obtainₛ V from name_value_l (R := R) (z := z) (U := U) hT
   obtainₛ w' from name_value_l (R := R) (z := z) (U := U) hNames.2.2.1

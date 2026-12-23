@@ -17,8 +17,8 @@ include h ht
 /-- 只要原第一坐标有像，合法有序对的第一坐标就不会漂移。 -/
 theoremₛ kpair_first_l {p q a b x y u} (hp : KPair_d M p a b)
     (hq : KPair_d M q x y) (edge : Rd_entry_d p q F) (ea : Rd_entry_d a u F) : u = x := by
-  obtain_dep ⟨s,t,single,pair,outer⟩ := hp
-  obtain_dep ⟨v,_,single',_,outer'⟩ := hq
+  haveₛ⟨s,t,single,pair,outer⟩ := hp
+  haveₛ⟨v,_,single',_,outer'⟩ := hq
   have vq := (outer' v).mpr (Or.inl rfl)
   obtain ⟨r,er⟩ := h.onto v (ht q (h.function.bound_l edge).2 v vq)
   have rp := (h.member r p v q er edge).mpr vq
@@ -31,10 +31,10 @@ theoremₛ function_support_l (hE : Extensional M) {D V r} (fr : Fn0_d D V r)
     (er : Rd_entry_d r r F) (fixed : ∀ a, M.mem a D → Rd_entry_d a a F) :
     ∀ p, M.mem p r → Rd_entry_d p p F := by
   intro p hp
-  obtain_dep ⟨a,ha,b,hb,pair⟩ := fr.1 p hp
+  haveₛ⟨a,ha,b,hb,pair⟩ := fr.1 p hp
   obtain ⟨q,eq⟩ := h.onto p (ht r (h.function.bound_l er).2 p hp)
   have hq := (h.member q r p r eq er).mpr hp
-  obtain_dep ⟨x,hx,y,hy,pair'⟩ := fr.1 q hq
+  haveₛ⟨x,hx,y,hy,pair'⟩ := fr.1 q hq
   haveₛ xa := h.kpair_first_l via [fixed x hx]
   subst x
   have yb := fr.2.2 a ha y hy b hb ⟨q,pair',hq⟩ ⟨p,pair,hp⟩
@@ -63,9 +63,9 @@ theoremₛ binary_fixed_l (hE) {ω z c s r v} (basis : Mc_nat_d ω z c s)
   have ss := h.function_support_l ht hE basis.successor es fixed
   apply h.fixed_of_members_l ht hE er
   intro p hp
-  obtain_dep ⟨n,hn,y,_,pair⟩ := fr.1 p hp
+  haveₛ⟨n,hn,y,_,pair⟩ := fr.1 p hp
   have in_graph {f : M.Domain} (edge : Rd_entry_d n y f) : M.mem p f := by
-    obtain_dep ⟨q,qp,hq⟩ := edge
+    haveₛ⟨q,qp,hq⟩ := edge
     exact kpair_unique_l M hE qp pair ▸ hq
   rcases bits n y ⟨p,pair,hp⟩ with eq | succ
   · balance [cs, in_graph, basis.constant_entry]

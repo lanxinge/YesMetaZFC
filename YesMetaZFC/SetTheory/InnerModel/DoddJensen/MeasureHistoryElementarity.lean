@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryUnique
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryFormula
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从实际单测度历史恢复 Σ₁ 初等性
 
@@ -16,8 +17,8 @@ theoremₛ Dj_history_d.measured_l {k : M.Models KP} {D X U α L Q G K V i c Y R
     (h : Dj_history_d k D X U α L Q G K V) (ic : Rd_entry_d i c Q) (sm : Smdl_d (kp_pair_l k) c Y R) :
     ∃ a W B, Dj_at_d Q K V i a Y W c R ∧ Dj_stage_d a Y W ∧ Dj_stage_model_d (kp_pair_l k) Y W c B R := by
   have hi := (h.diagram.model_domain i).mpr ⟨c, ic⟩
-  obtain_dep ⟨a, ia⟩ := (h.index_domain i).mp hi
-  obtain_dep ⟨W, iw⟩ := (h.measure_domain i).mp hi
+  haveₛ⟨a, ia⟩ := (h.index_domain i).mp hi
+  haveₛ⟨W, iw⟩ := (h.measure_domain i).mp hi
   have s : Dj_at_d Q K V i a Y W c R := ⟨ia, iw, ic, (smdl0_iff_l k).mpr sm⟩
   balance via [h.stages i a Y W c R s]
 
@@ -36,17 +37,17 @@ theoremₛ Dj_limit_succ_d.access_l (Z : M.Models ZF)
     (dst : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y W d B S) :
     B = W ∧ Dj_lim_access_d (kp_pair_l (ZF.modelsKP Z)) Q G P Y W := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨A, p, H, R, q, c, C, T, E, F, raw, iso, mark, proj, _, _⟩ := next
+  haveₛ⟨A, p, H, R, q, c, C, T, E, F, raw, iso, mark, proj, _, _⟩ := next
   have sub y (hy : M.mem y W) := ((mark y).mp hy).1
   have cut : Ra_cut_d W Y W := ⟨fun y hy => ⟨sub y hy, hy⟩, fun _ _ hy => hy⟩
   have sys := raw.1
   have lim := raw.2.1
-  obtain_dep ⟨P', cone, proj'⟩ := dj_lim_cone_l Z h.diagram sys lim iso
+  haveₛ⟨P', cone, proj'⟩ := dj_lim_cone_l Z h.diagram sys lim iso
   have eq := proj.unique_l k proj'
   subst P'
   exact ⟨ra_cut_unique_l Z.1 dst.1 cut, dj_lim_access_l Z h.diagram sys lim raw.2.2.2.2.1 iso mark cone
     (fun i c A R ic sm => by
-      obtain_dep ⟨_, _, B, _, _, model⟩ := h.measured_l ic sm
+      haveₛ⟨_, _, B, _, _, model⟩ := h.measured_l ic sm
       exact ⟨B, model.2⟩)⟩
 
 /-- 从历史中的极限条目读出原前缀、实际投影和共同阶段运输。 -/
@@ -57,8 +58,8 @@ theoremₛ Dj_history_d.limit_access_l (Z) {D X U α L Q G K V j b Y W d S}
       Dj_lim_access_d (kp_pair_l (ZF.modelsKP Z)) q g P Y W ∧
       Spred_d (kp_pair_l (ZF.modelsKP Z)) d Y W S ∧
       ∀ i f, Rd_entry_d i f P ↔ M.mem i j ∧ It_map_d G i j f := by
-  obtain_dep ⟨l, q, g, a, u, P, pref, next, legs⟩ := fillₛ h.limit via []
-  obtain_dep ⟨_, B, dst⟩ := h.stages j b Y W d S sj
+  haveₛ⟨l, q, g, a, u, P, pref, next, legs⟩ := h.limit via []
+  haveₛ⟨_, B, dst⟩ := h.stages j b Y W d S sj
   have old := h.prefix_l lim.1 (h.diagram.order.ordinal.transitive j hj) pref
   obtain ⟨rfl, access⟩ := next.access_l Z old dst
   balance via [dst]
@@ -97,24 +98,24 @@ private theoremₛ Dj_history_d.fragment_l (Z) ..
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I sx sy
       exact fun ρ η rep => Formula.closed_env_l p.2 cp
         (funext fun t => Subtype.ext (h.diagram.identity i f ij _ _ (rep t)))
-    · obtain_dep ⟨b, W, B, sj, _, dst⟩ := h.measured_l jd sy
+    · haveₛ⟨b, W, B, sj, _, dst⟩ := h.measured_l jd sy
       rcases (oα.mem hj).classify Z.1 with zero | ⟨l, _, jl⟩ | lim
       · exact (zero i lt).elim
       · have hl := oα.transitive j hj l jl.predecessor_mem
         have il := (dj_linear_order_read_l k h.diagram.order (fun i j hi hj => h.linear i hi j hj)).mpr
           ⟨oα.transitive j hj i lt, hl, ((jl i).mp lt).elim Or.inr (fun eq => .inl (Z.1.eq_of_same_members i l eq))⟩
-        obtain_dep ⟨g, ig⟩ := h.diagram.map_l il
-        obtain_dep ⟨t, T, R', lt', sm⟩ := h.diagram.model_l hl
-        obtain_dep ⟨a, N, C, sl, stage, model⟩ := h.measured_l lt' sm
-        obtain_dep ⟨e, ej, next⟩ := fillₛ h.successor via []
+        haveₛ⟨g, ig⟩ := h.diagram.map_l il
+        haveₛ⟨t, T, R', lt', sm⟩ := h.diagram.model_l hl
+        haveₛ⟨a, N, C, sl, stage, model⟩ := h.measured_l lt' sm
+        haveₛ⟨e, ej, next⟩ := h.successor via []
         haveₛ last := dj_succ_arrow_l via []
         have first := ih l jl.predecessor_mem p hp i g c X R t T R' ig ic lt' sx sm
         have fn := (fillₛ h.diagram.relation via [ig]).1.1
         exact pr_map_comp_l k fn (h.diagram.comp_graph_l ig ej ij) first (last.source p.2 cp dp)
-      · obtain_dep ⟨l, q, g, a, u, P, pref, access, target, legs⟩ := h.limit_access_l Z hj lim sj
+      · haveₛ⟨l, q, g, a, u, P, pref, access, target, legs⟩ := h.limit_access_l Z hj lim sj
         have old := h.prefix_l lim.1 (oα.transitive j hj) pref
         have ic' := (pref.2.2.1.2 i c).mpr ⟨lt, ic⟩
-        obtain_dep ⟨_, _, A', _, _, src⟩ := old.measured_l ic' sx
+        haveₛ⟨_, _, A', _, _, src⟩ := old.measured_l ic' sx
         let s : Dj_lim_node_m I q P := ⟨i, c, X, A', R, f, ic', (legs i f).mpr ⟨lt, ij⟩, src.2⟩
         have move (r : Σ n, Formula 1 n) (hr : r ∈ A) : Dj_lim_transport_d I q g P r.2 := by
           intro s t g edge
@@ -122,15 +123,15 @@ private theoremₛ Dj_history_d.fragment_l (Z) ..
           exact ih t.index info.2.1 r hr s.index g s.code s.carrier s.rel t.code t.carrier t.rel info.2.2
             ((pref.2.2.1.2 _ _).mp s.code_in).2 ((pref.2.2.1.2 _ _).mp t.code_in).2 s.stage.1 t.stage.1
         exact read p hp k access target move s
-  obtain_dep ⟨φ, sat⟩ := dj_row_fragment_schema_l k h.diagram A fun a ha => (forms a ha).1
+  haveₛ⟨φ, sat⟩ := dj_row_fragment_schema_l k h.diagram A fun a ha => (forms a ha).1
   let ρ : Env M 2 := ⟨fun i => [Q, G].get i, fun _ => α⟩
-  obtain_dep ⟨B, spec⟩ := ZF.separation_exists_d Z φ.neg ρ α
+  haveₛ⟨B, spec⟩ := ZF.separation_exists_d Z φ.neg ρ α
   have bad j : M.mem j B ↔ M.mem j α ∧ ¬ ∀ a ∈ A, Dj_row_map_d k a.2 j Q G := by
     rw [spec, UnarySchema.denote_neg, sat]
   intro j hj
   apply Classical.byContradiction
   intro failed
-  obtain_dep ⟨l, hl, first⟩ := KP.mem_minimal_exists_d k ⟨j, (bad j).mpr ⟨hj, failed⟩⟩
+  haveₛ⟨l, hl, first⟩ := KP.mem_minimal_exists_d k ⟨j, (bad j).mpr ⟨hj, failed⟩⟩
   have ⟨hlα, error⟩ := (bad l).mp hl
   exact error (forward l hlα fun i hi => Classical.byContradiction fun err =>
     first i ((bad i).mpr ⟨oα.transitive l hlα i hi, err⟩) hi)

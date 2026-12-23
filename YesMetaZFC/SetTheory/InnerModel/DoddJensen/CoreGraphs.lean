@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreOperations
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # K 内的有界图和函数复合
 -/
@@ -31,10 +32,10 @@ theoremₛ Dj_core_d.relation_l (ca : Dj_core_d k ω A) (cb : Dj_core_d k ω B)
     simp only [ψ, schema_read, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l Z.1,
       binary_pred_sat_l]
     rfl
-  obtain_dep ⟨f, cf, sep⟩ := (ca.product_l Z hw cb prod).sep_l Z hw ψ η (Fin.cases ca (Fin.cases cb par))
+  haveₛ⟨f, cf, sep⟩ := (ca.product_l Z hw cb prod).sep_l Z hw ψ η (Fin.cases ca (Fin.cases cb par))
   refine ⟨f, cf, fun p => (sep p).trans ?_⟩
   exact ⟨fun h => (read p).mp h.2, fun h => ⟨by
-    obtain_dep ⟨x, xa, y, yb, pair, _⟩ := h
+    haveₛ⟨x, xa, y, yb, pair, _⟩ := h
     exact (prod p).mpr ⟨x, xa, y, yb, pair⟩, (read p).mpr h⟩⟩
 
 theoremₛ Dj_core_d.graph_l (ca cb)
@@ -42,17 +43,17 @@ theoremₛ Dj_core_d.graph_l (ca cb)
     (total : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ φ.denote ρ x y)
     (single : ∀ x, M.mem x A → ∀ y z, M.mem y B → M.mem z B → φ.denote ρ x y → φ.denote ρ x z → y = z) :
     ∃ f, Dj_core_d k ω f ∧ Fn0_d A B f ∧ ∀ x y, Rd_entry_d x y f → φ.denote ρ x y := by
-  obtain_dep ⟨f, cf, read⟩ := ca.relation_l Z hw cb φ ρ par
+  haveₛ⟨f, cf, read⟩ := ca.relation_l Z hw cb φ ρ par
   have sound x y (xy : Rd_entry_d x y f) : φ.denote ρ x y := by
-    obtain_dep ⟨p, pair, pf⟩ := xy
-    obtain_dep ⟨_, _, _, _, tag, val⟩ := (read p).mp pf
+    haveₛ⟨p, pair, pf⟩ := xy
+    haveₛ⟨_, _, _, _, tag, val⟩ := (read p).mp pf
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
     exact val
   refine ⟨f, cf, ⟨?_, fun x xa => ?_, ?_⟩, sound⟩
   · intro p pf
     balance via [read]
-  · obtain_dep ⟨y, yb, val⟩ := total x xa
-    obtain_dep ⟨p, pair⟩ := I.total x y
+  · haveₛ⟨y, yb, val⟩ := total x xa
+    haveₛ⟨p, pair⟩ := I.total x y
     exact ⟨y, yb, p, pair, (read p).mpr ⟨x, xa, y, yb, pair, val⟩⟩
   · balance via []
 
@@ -66,17 +67,17 @@ theoremₛ Dj_core_d.comp_l (ca cb) (ct : Dj_core_d k ω T)
   have read i w : φ.denote ρ i w ↔ ∃ v, M.mem v B ∧ Rd_entry_d i v f ∧ Rd_entry_d v w g := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨h, ch, fn, sel⟩ := ca.graph_l Z hw ct φ ρ (by rowₛ) (by
+  haveₛ⟨h, ch, fn, sel⟩ := ca.graph_l Z hw ct φ ρ (by rowₛ) (by
     intro i hi
-    obtain_dep ⟨v, vb, iv⟩ := ff.2.1 i hi
-    obtain_dep ⟨w, wt, vw⟩ := fg.2.1 v vb
+    haveₛ⟨v, vb, iv⟩ := ff.2.1 i hi
+    haveₛ⟨w, wt, vw⟩ := fg.2.1 v vb
     balance via []) (by
     intro i _ x y _ _ hx hy
-    obtain_dep ⟨u, _, iu, ux⟩ := (read i x).mp hx
-    obtain_dep ⟨v, _, iv, vy⟩ := (read i y).mp hy
+    haveₛ⟨u, _, iu, ux⟩ := (read i x).mp hx
+    haveₛ⟨v, _, iv, vy⟩ := (read i y).mp hy
     chaseₛ)
   refine ⟨h, ch, fn, fun i hi => ?_⟩
-  obtain_dep ⟨w, wt, iw⟩ := fn.2.1 i hi
+  haveₛ⟨w, wt, iw⟩ := fn.2.1 i hi
   balance via [(read i w).mp (sel i w iw)]
 
 end YesMetaZFC.SetTheory.InnerModel

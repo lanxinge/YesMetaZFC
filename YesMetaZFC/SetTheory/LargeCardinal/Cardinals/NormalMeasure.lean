@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.SourceProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 临界点种子产生的实际正规测度
 
@@ -33,9 +34,9 @@ theoremₛ nm_normal_sat_l (hE : Extensional M) {d} (σ : Env M d) (κ U : Term 
     Formula.satisfies σ (nm_normal_m κ U) ↔ Nm_normal_d (κ.eval σ) (U.eval σ) := by
   simp (disch := assumption) only [nm_normal_read_l, Nm_normal_native_d, Nm_normal_d]
   exact ⟨fun h A f hA hf reg => by
-    obtain_dep ⟨b,hb,B,hB,read⟩ := h A hA f hf (fun x hx y xy => reg x y hx xy)
+    haveₛ⟨b,hb,B,hB,read⟩ := h A hA f hf (fun x hx y xy => reg x y hx xy)
     balance via [] ,fun h A hA f hf reg => by
-    obtain_dep ⟨b,B,hb,hB,read⟩ := h A f hA hf (fun x y hx xy => reg x hx y xy)
+    haveₛ⟨b,B,hb,hB,read⟩ := h A f hA hf (fun x y hx xy => reg x hx y xy)
     balance via []⟩
 
 set_predicate Nm_measure_native_d / nm_measure_m (κ U) in M satisfies nm_measure_read_l :=
@@ -55,7 +56,7 @@ theoremₛ ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U}
   have hj : M.IsSetFunctionFromTo I j X Y := by
     balance via [h]
   intro A f hAU hf regressive
-  obtain_dep ⟨hAκ, A', hjA, hκA⟩ := (hU A).mp hAU
+  haveₛ⟨hAκ, A', hjA, hκA⟩ := (hU A).mp hAU
   -- 同一个种子属于 j(A)，故可以在种子 κ 处求 j(f) 的值。
   have hκk : M.mem κ k := (ed_subset_l I hZF hω h hX hY hjA hc.image).mp hAκ κ hκA
   have hfX : M.mem f X := v_relation_mem_l I hV hδ hc.source (fun p hp => hf.1 p hp)
@@ -78,7 +79,7 @@ theoremₛ ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U}
     code := closedₛ set! (x y R u) ⟪x ∈ u ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ .conj (.mem _ _) (rd_entry0_delta_l ..) }
   -- 分离实际纤维 A∩f⁻¹{β}，并用种子在像纤维中的成员关系证明它仍属于原 U。
-  obtain_dep ⟨B, _, spec, large⟩ := ed_separate_delta_l I hZF hω h hX hY hP hPX hc.image hκk hU ψ
+  haveₛ⟨B, _, spec, large⟩ := ed_separate_delta_l I hZF hω h hX hY hP hPX hc.image hκk hU ψ
     ⟨Fin.cases β (Fin.cases f (fun _ => A)), fun _ => κ⟩
     ⟨Fin.cases β (Fin.cases f' (fun _ => A')), fun _ => κ⟩ (by rowₛ [hc.fixed β hβκ])
   simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -91,7 +92,7 @@ theoremₛ ed_critical_normal_measure_l (hZF) {ω δ X C Y E j κ k P}
     (hω hV hδ h hY hc) (hκk : M.mem κ k) (hP : M.IsPowerSetOf P κ) :
     ∃ U, Ed_filter_d I j κ κ U ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
-  obtain_dep ⟨U, hU, hu, hn⟩ := fillₛ ed_critical_measure_l via [v_transitive_l I hV, v_power_mem_l I hV hδ hc.source hP]
+  haveₛ⟨U, hU, hu, hn⟩ := ed_critical_measure_l via [v_transitive_l I hV, v_power_mem_l I hV hδ hc.source hP]
   exact_pack ⟨U, hU, hu, hn, by balance [ed_complete_l, hc.image] ,
     by balance [ed_critical_normal_l]⟩
 
@@ -101,14 +102,14 @@ theoremₛ wd_normal_ultrafilter_l (hZF) {δ α}
     ∃ ω κ U, M.IsOmega ω ∧ M.mem ω κ ∧ M.mem α κ ∧ M.mem κ δ ∧
       M.IsCardinal I κ ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
-  obtain_dep ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
+  haveₛ⟨ω, X, hω, _, hr, _, hV, hd⟩ := hd
   obtainₛ F from hr.2.1
   have hl := hF.1
-  obtain_dep ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
-  obtain_dep ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
+  haveₛ⟨β, hβ, hαβ⟩ := hl.2.2 α hα
+  haveₛ⟨ν, hν, hβν⟩ := hl.2.2 β hβ
   have hβX : M.MemberSubset β X := fun x hx => ZF.v_ordinal_subset_l I hZF hV x (hl.1.transitive β hβ x hx)
-  obtain_dep ⟨κ, hκδ, hk⟩ := hd β hβX
-  obtain_dep ⟨N, B, j, W, k, hN, _, _, hW, _, hj, hc, hνk, trace⟩ := hk ν hν
+  haveₛ⟨κ, hκδ, hk⟩ := hd β hβX
+  haveₛ⟨N, B, j, W, k, hN, _, _, hW, _, hj, hc, hνk, trace⟩ := hk ν hν
   have hn : ¬ M.mem κ β := by
     intro hκβ
     have hkB := (spred_predicate_l I hZF hω hj hc.image).mp hκβ
@@ -128,8 +129,7 @@ theoremₛ wd_normal_ultrafilter_l (hZF) {δ α}
       ⟨hs, fun he => hc.moved (hZF.1.eq_of_same_members κ k he)⟩
       (KP.difference_exists_d (ZF.modelsKP hZF) κ k)
   letₛ P := ⟪𝒫(κ)⟫
-  obtain_dep ⟨U, hU, hu, hp, complete, normal⟩ :=
-    (fillₛ ed_critical_normal_measure_l via [])
+  haveₛ⟨U, hU, hu, hp, complete, normal⟩ := ed_critical_normal_measure_l via []
   exact_pack ⟨ω, κ, U, hω, by balance [ed_critical_omega_l, v_transitive_l] ,
     hακ, hκδ, by balance [ed_cardinal_l, hc.ordinal] , hu, hp, complete, normal⟩
 

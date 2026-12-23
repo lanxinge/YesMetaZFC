@@ -38,13 +38,13 @@ theoremₛ Dj_core_d.uniform_l (cx : Dj_core_d k ω X) (cy : Dj_core_d k ω Y)
     rw [BinarySchema.denote_iff,BinarySchema.denote_iff]
     exact (delta0_image_l e im.inj im.full φ.delta0 ((η.push v).push i)).trans
       (Formula.closed_env_l _ φ.code.closed (by rowₛ))
-  obtain_dep ⟨f,fn,pick⟩ := ZFC.uniformize_formula_l J (dj_core_zfc_l C hw) ψ η (X := A) (Y := B) (by
+  haveₛ⟨f,fn,pick⟩ := ZFC.uniformize_formula_l J (dj_core_zfc_l C hw) ψ η (X := A) (Y := B) (by
     intro i ia
-    obtain_dep ⟨v,vy,sat⟩ := total i.val ia
+    haveₛ⟨v,vy,sat⟩ := total i.val ia
     exact ⟨⟨v,cy.transitive_l Z vy⟩,vy,(read i _).mpr sat⟩)
   have outer := KP.kp_function_from_to_image_l l k e im.inj im.full fn
   refine ⟨f.val,f.property,fn0_of_function_l k outer,fun i v iv => ?_⟩
-  obtain_dep ⟨w,_,iw⟩ := fn.2.2 ⟨i,cx.transitive_l Z (outer.input_mem_of_pairMember iv)⟩
+  haveₛ⟨w,_,iw⟩ := fn.2.2 ⟨i,cx.transitive_l Z (outer.input_mem_of_pairMember iv)⟩
     (outer.input_mem_of_pairMember iv)
   have eq : w.val = v := outer.1.2 i _ _ (KP.kp_edge_image_l l k e im.inj im.full iw) iv
   exact eq ▸ (read _ w).mp (pick _ _ iw)

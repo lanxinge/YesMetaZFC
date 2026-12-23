@@ -24,11 +24,10 @@ theoremₛ nm_inaccessible_reflect_l {ω κ U}
   let NZ := ZFC.models_zf_l (nu_models_zfc_l CM hU)
   have hk := reg.isCardinal.1
   have lim := reg.isLimitOrdinal
-  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z hk
-  obtain_dep ⟨P,B,Q,pow,copy,_,target,_,_,_⟩ :=
-    (fillₛ nu_rank_power_l via [])
-  obtain_dep ⟨s,id⟩ := nu_identity_exists_l Z κ
-  obtain_dep ⟨w,iw⟩ := nu_image_total_l I hU.1 Z ω
+  haveₛ⟨V,rV⟩ := ZF.v_exists_l I Z hk
+  haveₛ⟨P,B,Q,pow,copy,_,target,_,_,_⟩ := nu_rank_power_l via []
+  haveₛ⟨s,id⟩ := nu_identity_exists_l Z κ
+  haveₛ⟨w,iw⟩ := nu_image_total_l I hU.1 Z ω
   let k := nu_class_l I hU.1 s
   have ck : Nu_copy_d CM hU κ k := nu_identity_seed_l Z hk hU hn complete normal id
   haveₛ wV := ZF.v_ordinal_mem_l via [Z]
@@ -62,7 +61,7 @@ theoremₛ nm_inaccessible_reflect_l {ω κ U}
       Formula.satisfies_isRegularCardinal_iff (kp_pair_l (ZF.modelsKP ZT)) ZT.1,
       Formula.satisfies_isStrongLimitCardinal_iff (kp_pair_l (ZF.modelsKP ZT)) ZT.1]
     rfl
-  obtain_dep ⟨C,sep,refl⟩ := nu_reflect_l CM hU φ closed a b (fun _ => iw) id
+  haveₛ⟨C,sep,refl⟩ := nu_reflect_l CM hU φ closed a b (fun _ => iw) id
   have large := refl.mp ((read NZ (b.push k)).mpr new)
   exact ⟨C,large,fun α => (sep α).trans (and_congr_right fun _ => read Z (a.push α)),
     by balance [nm_large_unbounded_l Z]⟩
@@ -74,10 +73,10 @@ theoremₛ measurable_inaccessible_reflect_l {ω κ}
       ∀ β, M.mem β κ → ∃ α, M.mem α C ∧ M.mem β α := by
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I CM
-  obtain_dep ⟨U,hU,hn,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l CM) meas
-  obtain_dep ⟨_,w,_,hw',above,_,_,_⟩ := meas
+  haveₛ⟨U,hU,hn,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l CM) meas
+  haveₛ⟨_,w,_,hw',above,_,_,_⟩ := meas
   have eq : w = ω := hw'.eq_l Z.1 hw
-  obtain_dep ⟨C,_,points,up⟩ := nm_inaccessible_reflect_l CM hw (eq ▸ above) reg strong hU hn complete normal
+  haveₛ⟨C,_,points,up⟩ := nm_inaccessible_reflect_l CM hw (eq ▸ above) reg strong hU hn complete normal
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

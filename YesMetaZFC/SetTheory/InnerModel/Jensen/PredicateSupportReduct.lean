@@ -67,9 +67,9 @@ theoremₛ Ra_r1_d.support_queries_l (Z : M.Models ZF) {ω A α c C R ρ p β B 
   have low : M.MemberSubset ρ B := fun x hx => ((h.height x).mp hx).1
   have nat : M.MemberSubset ω B := fun x hx => low x (ja_pr1_omega_l Z hw oa hC hρ x hx)
   have lim := ja_pr1_limit_l Z hw oa hC (fun x hx => h.initial x (low x hx)) hρ
-  obtain_dep ⟨v,params,read⟩ := h.fixed_formula_l Z hw oa hC hρ hs pc (l := 29) (pr_nv_body_delta_l o) (pr_nv_body_closed_l o)
+  haveₛ⟨v,params,read⟩ := h.fixed_formula_l Z hw oa hC hρ hs pc (l := 29) (pr_nv_body_delta_l o) (pr_nv_body_closed_l o)
   refine ⟨fun j => (v j).val,fun j => (v j).property,params,fun {P N} pB nB pfin nfin pr nr sign => ?_⟩
-  obtain_dep ⟨U,F,uB,fB,ffin,fr,pair⟩ := ja_np_exists_l Z hw h.index.1 h.level lim nat low pB nB pfin nfin pr nr
+  haveₛ⟨U,F,uB,fB,ffin,fr,pair⟩ := ja_np_exists_l Z hw h.index.1 h.level lim nat low pB nB pfin nfin pr nr
   let η := { envₛ[(smdl_structure_l I (R := R) hs.1.2.1) | ⟨F,h.initial F fB⟩, ⟨p,pc⟩] with free := fun _ => ⟨p,pc⟩ }
   have truth := pr_nv_body_read_l Z hw oa hC og hL hs η rfl (h.initial P pB) (h.initial N nB) (h.initial U uB) pair o
   have test := (ra_fq_rel_read_l k h.model tr fB v sign).trans ((read fB ffin fr sign).trans (ra_fq_sign_congr_l sign truth))
@@ -88,9 +88,9 @@ theoremₛ ja_nr_decide_l (Z) {ω A β B ρ Q P N}
     (fn : Finite_d (kp_pair_l (ZF.modelsKP Z)) ω N) (pr : M.MemberSubset P ρ) (nr : M.MemberSubset N ρ) :
     ∃ o : Bool, Ra_nr_d (ZF.modelsKP Z) o B Q P N v := by
   classical
-  obtain_dep ⟨U,S,uB,sB,fs,sr,pair⟩ := ja_np_exists_l Z hw ob hB lim nat low pB nB fp fn pr nr
-  obtain_dep ⟨T,roots,rt⟩ := params.root
-  obtain_dep ⟨w,row⟩ := ja_fq_matrix_l Z hw ob hB lim nat low params.next params.length params.input params.defaultSlot
+  haveₛ⟨U,S,uB,sB,fs,sr,pair⟩ := ja_np_exists_l Z hw ob hB lim nat low pB nB fp fn pr nr
+  haveₛ⟨T,roots,rt⟩ := params.root
+  haveₛ⟨w,row⟩ := ja_fq_matrix_l Z hw ob hB lim nat low params.next params.length params.input params.defaultSlot
     params.program roots rt fs sr
   by_cases h : M.mem (w 0).val Q
   · exact ⟨true,U,uB,S,sB,pair,fun l => (w l).val,fun l => (w l).property,h,row⟩

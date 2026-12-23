@@ -24,9 +24,9 @@ theoremₛ small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega �
   let φ : BinarySchema 0 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest }
   have hφ a ξ : φ.denote ρ a ξ ↔ M.CardinalLessOrEqual I a ξ :=
     readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _
-  obtain_dep ⟨F, hF, hf⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := κ) (by
+  haveₛ⟨F, hF, hf⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := κ) (by
     intro a haA
-    obtain_dep ⟨ξ, hξ, haξ⟩ := ha a haA
+    haveₛ⟨ξ, hξ, haξ⟩ := ha a haA
     exact ⟨ξ, hξ, (hφ a ξ).mpr haξ⟩)
   letₛ R := ⟪ranₛ(F)⟫
   have hFR : M.IsSetFunctionFromTo I F A R := ⟨hF.1, hF.2.1, fun a ha => by
@@ -35,8 +35,8 @@ theoremₛ small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega �
   have hRμ := ZF.ordinal_image_bound_l I hZF (hκ.isCardinal.1.mem hμ) hA hFR
     (fun ξ hξ => (hR ξ).mp hξ |>.elim fun a ha => ⟨a, by chaseₛ, ha⟩)
   have hRκ : M.MemberSubset R κ := fun ξ hξ => (hR ξ).mp hξ |>.elim fun a ha => hF.output_mem_of_pairMember ha
-  obtain_dep ⟨γ, hγ, hRγ⟩ := (fillₛ ZF.small_subset_bounded_l via [hκ]).exists_bound
-  obtain_dep ⟨ν, hνκ, hν, hμν, hγν⟩ := ZF.common_cardinal_l I hZF hκ.isCardinal.1 hωκ hμ hγ
+  haveₛ⟨γ, hγ, hRγ⟩ := (fillₛ ZF.small_subset_bounded_l via [hκ]).exists_bound
+  haveₛ⟨ν, hνκ, hν, hμν, hγν⟩ := ZF.common_cardinal_l I hZF hκ.isCardinal.1 hωκ hμ hγ
   obtainₛ G from hA
   obtainₛ J from hμν
   haveₛ hAν := ZF.exists_compositionInjection via []

@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.Model.Forcing.External.Extension
 import YesMetaZFC.Model.SmallGraph.ZFC
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 地模型内部的名称谓词
 
@@ -27,8 +28,8 @@ theoremₛ entry_ext_l (hE : Extensional M) {P Q}
   have sub {P Q} (hP : ∀ v, M.mem v P → ∃ a b, KPair_d M v a b)
       (h : ∀ a b, Entry_d M a b P → Entry_d M a b Q) : M.MemberSubset P Q := by
     intro v hv
-    obtain_dep ⟨a, b, hab⟩ := hP v hv
-    obtain_dep ⟨w, hw, hwQ⟩ := h a b ⟨v, hab, hv⟩
+    haveₛ⟨a, b, hab⟩ := hP v hv
+    haveₛ⟨w, hw, hwQ⟩ := h a b ⟨v, hab, hv⟩
     exact (kpair_unique_l M hE hw hab) ▸ hwQ
   exact hE.eq_of_same_members P Q (fun v =>
     ⟨sub hP (fun a b => (h a b).mp) v, sub hQ (fun a b => (h a b).mpr) v⟩)
@@ -43,14 +44,14 @@ set_predicate Name_d / name_m (B t) in M :=
 
 theoremₛ supp_entry_l {B S s b t} (hS : Supp_d M B S) (ht : M.mem t S)
     (h : Entry_d M s b t) : M.mem s S ∧ M.mem b B := by
-  obtain_dep ⟨p, hp, hpt⟩ := h
-  obtain_dep ⟨s', b', hp', hs, hb⟩ := hS t ht p hpt
+  haveₛ⟨p, hp, hpt⟩ := h
+  haveₛ⟨s', b', hp', hs, hb⟩ := hS t ht p hpt
   chaseₛ
 
 /-- 子名称与标签都来自同一个模型内支撑集和条件集。 -/
 theoremₛ name_entry_l {B s b t} (ht : Name_d M B t) (h) :
     Name_d M B s ∧ M.mem b B := by
-  obtain_dep ⟨S, ht, hS⟩ := ht
+  haveₛ⟨S, ht, hS⟩ := ht
   balance via [supp_entry_l M hS ht h]
 
 theoremₛ entry_descent_l {s b t} (h) : Relation.TransGen M.mem s t :=
@@ -59,7 +60,7 @@ theoremₛ entry_descent_l {s b t} (h) : Relation.TransGen M.mem s t :=
 /-- 空名称只需要模型内的一个空集和它的单元素支撑。 -/
 theoremₛ name_empty_l (hP : ∀ a b, ∃ p, Pair_d M p a b) (B e : M.Domain)
     (he : ∀ z, ¬ M.mem z e) : Name_d M B e := by
-  obtain_dep ⟨S, hS⟩ := hP e e
+  haveₛ⟨S, hS⟩ := hP e e
   refine ⟨S, (hS e).mpr (Or.inl rfl), ?_⟩
   intro t ht p hp
   have ht : t = e := ((hS t).mp ht).elim id id
@@ -102,25 +103,25 @@ theoremₛ name_ops_l (hZF : M.Models ZF) : Name_ops_d M where
   union := KP.exists_union (ZF.modelsKP hZF)
   separation B T := by
     let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-    obtain_dep ⟨F, hF⟩ := ZF.separation_exists_d hZF supp_schema_m ρ T
+    haveₛ⟨F, hF⟩ := ZF.separation_exists_d hZF supp_schema_m ρ T
     refine ⟨F, fun S => (hF S).trans (and_congr_right fun _ => ?_)⟩
     exact supp_sat_l M hZF.1 (ρ.push S) (.bound 1) (.bound 0)
   collection B t h := by
     let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
     obtain ⟨T, hT⟩ := ZF.collection_exists_d hZF entry_supp_schema_m ρ t (fun p hp => by
-      obtain_dep ⟨S, hS⟩ := h p hp
+      haveₛ⟨S, hS⟩ := h p hp
       exact ⟨S, (entry_supp_sat_l M hZF.1 ((ρ.push p).push S) (.bound 2) (.bound 1) (.bound 0)).mpr hS⟩)
     refine ⟨T, fun p hp => ?_⟩
-    obtain_dep ⟨S, hS, hs⟩ := hT p hp
+    haveₛ⟨S, hS, hs⟩ := hT p hp
     exact ⟨S, hS, (entry_supp_sat_l M hZF.1 ((ρ.push p).push S) (.bound 2) (.bound 1) (.bound 0)).mp hs⟩
 
 /-- 配对与并集给出插入操作，供内部支撑和递归图共同使用。 -/
 theoremₛ set_insert_l (hP : ∀ a b, ∃ p, Pair_d M p a b)
     (hU : ∀ F, ∃ S, M.IsUnionOf S F) (S t : M.Domain) :
     ∃ W, ∀ z, M.mem z W ↔ M.mem z S ∨ z = t := by
-  obtain_dep ⟨T, hT⟩ := hP t t
-  obtain_dep ⟨F, hF⟩ := hP S T
-  obtain_dep ⟨W, hW⟩ := hU F
+  haveₛ⟨T, hT⟩ := hP t t
+  haveₛ⟨F, hF⟩ := hP S T
+  haveₛ⟨W, hW⟩ := hU F
   refine ⟨W, fun z => (hW z).trans ?_⟩
   constructor
   · rintro ⟨V, hV, hz⟩
@@ -143,35 +144,35 @@ theoremₛ entry_union_l {C F} (hF : M.IsUnionOf F C) (x t : M.Domain) :
 theoremₛ name_adjoin_l (hP hU) {B S t} (hS : Supp_d M B S)
     (ht : ∀ p, M.mem p t → ∃ s b, KPair_d M p s b ∧ M.mem s S ∧ M.mem b B) :
     Name_d M B t := by
-  obtain_dep ⟨W, hW⟩ := set_insert_l M hP hU S t
+  haveₛ⟨W, hW⟩ := set_insert_l M hP hU S t
   refine ⟨W, (hW t).mpr (Or.inr rfl), fun s hs p hp => ?_⟩
   rcases (hW s).mp hs with hs | rfl
-  · obtain_dep ⟨v, b, h, hv, hb⟩ := hS s hs p hp
+  · haveₛ⟨v, b, h, hv, hb⟩ := hS s hs p hp
     balance via []
   · balance via []
 
 theoremₛ name_subset_l (hP hU) {B s t} (ht : Name_d M B t)
     (h : ∀ p, M.mem p s → M.mem p t) : Name_d M B s := by
-  obtain_dep ⟨S, ht, hS⟩ := ht
+  haveₛ⟨S, ht, hS⟩ := ht
   exact name_adjoin_l M hP hU hS (fun p hp => hS t ht p (h p hp))
 
 /-- 两个内部名称具有同一个模型内闭支撑；不要求条件集非空。 -/
 theoremₛ name_support_l (hP hU) {B s t}
     (hs : Name_d M B s) (ht) :
     ∃ W, M.mem s W ∧ M.mem t W ∧ Supp_d M B W := by
-  obtain_dep ⟨S, hsS, hS⟩ := hs
-  obtain_dep ⟨T, htT, hT⟩ := ht
-  obtain_dep ⟨F, hF⟩ := hP S T
-  obtain_dep ⟨W, hW⟩ := hU F
+  haveₛ⟨S, hsS, hS⟩ := hs
+  haveₛ⟨T, htT, hT⟩ := ht
+  haveₛ⟨F, hF⟩ := hP S T
+  haveₛ⟨W, hW⟩ := hU F
   have hw V (hV : V = S ∨ V = T) {z} (hz : M.mem z V) : M.mem z W :=
     (hW z).mpr ⟨V, (hF V).mpr hV, hz⟩
   have hC : Supp_d M B W := by
     intro z hz p hp
-    obtain_dep ⟨V, hv, hz⟩ := (hW z).mp hz
+    haveₛ⟨V, hv, hz⟩ := (hW z).mp hz
     rcases (hF V).mp hv with rfl | rfl
-    · obtain_dep ⟨a, d, h, ha, hd⟩ := hS z hz p hp
+    · haveₛ⟨a, d, h, ha, hd⟩ := hS z hz p hp
       balance via []
-    · obtain_dep ⟨a, d, h, ha, hd⟩ := hT z hz p hp
+    · haveₛ⟨a, d, h, ha, hd⟩ := hT z hz p hp
       balance via []
   balance via []
 
@@ -179,10 +180,10 @@ theoremₛ name_support_l (hP hU) {B s t}
 theoremₛ name_pair_l (hE : Extensional M) (hP hU) {B s t b c}
     (hs ht) (hb : M.mem b B) (hc : M.mem c B) :
     ∃ q, Name_d M B q ∧ ∀ p, M.mem p q ↔ KPair_d M p s b ∨ KPair_d M p t c := by
-  obtain_dep ⟨W, hsW, htW, hC⟩ := name_support_l M hP hU hs ht
-  obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total s b
-  obtain_dep ⟨w, hw'⟩ := (kpair_interpretation_l M hE hP).total t c
-  obtain_dep ⟨q, hq⟩ := hP v w
+  haveₛ⟨W, hsW, htW, hC⟩ := name_support_l M hP hU hs ht
+  haveₛ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total s b
+  haveₛ⟨w, hw'⟩ := (kpair_interpretation_l M hE hP).total t c
+  haveₛ⟨q, hq⟩ := hP v w
   refine ⟨q, name_adjoin_l M hP hU hC (fun p hp => ?_), fun p => (hq p).trans ?_⟩
   · rcases (hq p).mp hp with rfl | rfl
     · balance via []
@@ -200,16 +201,16 @@ theoremₛ name_unfold_l (O : Name_ops_d M) (B t : M.Domain) :
   · intro h
     obtain ⟨T, hT⟩ := O.collection B t (fun p hp => by
       balance via [h])
-    obtain_dep ⟨F, hF⟩ := O.separation B T
-    obtain_dep ⟨S, hS⟩ := O.union F
+    haveₛ⟨F, hF⟩ := O.separation B T
+    haveₛ⟨S, hS⟩ := O.union F
     have hs : Supp_d M B S := by
       intro s hss p hp
-      obtain_dep ⟨V, hv, hsV⟩ := (hS s).mp hss
-      obtain_dep ⟨v, b, h, hvV, hb⟩ := ((hF V).mp hv).2 s hsV p hp
+      haveₛ⟨V, hv, hsV⟩ := (hS s).mp hss
+      haveₛ⟨v, b, h, hvV, hb⟩ := ((hF V).mp hv).2 s hsV p hp
       exact ⟨v, b, h, (hS v).mpr ⟨V, hv, hvV⟩, hb⟩
     apply name_adjoin_l M O.pair O.union hs
     intro p hp
-    obtain_dep ⟨V, hv, s, b, h, hsV, hb, hV⟩ := hT p hp
+    haveₛ⟨V, hv, s, b, h, hsV, hb, hV⟩ := hT p hp
     exact ⟨s, b, h, (hS s).mpr ⟨V, (hF V).mpr ⟨hv, hV⟩, hsV⟩, hb⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -270,7 +271,7 @@ theoremₛ decode_rep_l (hM) {I J : Type v}
     | none => exact h.elim
     | some a => exact h
   · intro d x c h
-    obtain_dep ⟨hx, hc⟩ := supp_entry_l M hS (hn d) h
+    haveₛ⟨hx, hc⟩ := supp_entry_l M hS (hn d) h
     obtain ⟨i, rfl⟩ := (hs x).mp hx
     obtain ⟨j, rfl⟩ := (hb c).mp hc
     exact ⟨some (i, j), h, rfl, rfl⟩
@@ -278,15 +279,15 @@ theoremₛ decode_rep_l (hM) {I J : Type v}
 /-- 直接从内部名称取得原节点层级的小图；所有存在见证均留在 Prop 中。 -/
 theoremₛ decode_exists_l (hM) (hL : Setlike_d.{u, v} M)
     {B t} (h : Name_d M B t) : ∃ G : BV_graph.{v, u} M.Domain, Rep_d M B t G := by
-  obtain_dep ⟨S, ht, hS⟩ := h
-  obtain_dep ⟨I, s, hs⟩ := hL S
-  obtain_dep ⟨J, b, hb⟩ := hL B
+  haveₛ⟨S, ht, hS⟩ := h
+  haveₛ⟨I, s, hs⟩ := hL S
+  haveₛ⟨J, b, hb⟩ := hL B
   exact ⟨decode_graph_l M hM t s b, by balance [decode_rep_l]⟩
 
 theoremₛ rep_child_l {B t : M.Domain} {G : BV_graph.{v, u} M.Domain}
     (h : Rep_d M B t G) (a : G.Child G.root) :
     ∃ s, Entry_d M s (G.val a G.root) t ∧ Rep_d M B s (G.at_node a) := by
-  obtain_dep ⟨ht, c, hr, hf, hb⟩ := h
+  haveₛ⟨ht, c, hr, hf, hb⟩ := h
   have ha : Entry_d M (c a) (G.val a G.root) t := hr ▸ hf a G.root a.2
   exact_pack ⟨c a, ha, (name_entry_l M ht ha).1, c, rfl, hf, hb⟩
 
@@ -294,8 +295,8 @@ theoremₛ rep_child_l {B t : M.Domain} {G : BV_graph.{v, u} M.Domain}
 theoremₛ rep_val_eq_l (U : M.Domain → Prop) {B t : M.Domain}
     {G H : BV_graph.{v, u} M.Domain} (h : Rep_d M B t G) (k : Rep_d M B t H) :
     val_l U G = val_l U H := by
-  obtain_dep ⟨_, c, hc, hf, hb⟩ := h
-  obtain_dep ⟨_, d, hd, kf, kb⟩ := k
+  haveₛ⟨_, c, hc, hf, hb⟩ := h
+  haveₛ⟨_, d, hd, kf, kb⟩ := k
   apply SG_set.mk_eq.mpr
   refine ⟨fun a b => c a = d b, ?_, hc.trans hd.symm⟩
   intro a b hab
@@ -303,12 +304,12 @@ theoremₛ rep_val_eq_l (U : M.Domain → Prop) {B t : M.Domain}
   · rintro a' ⟨ha, hu⟩
     have he := hf a' a ha
     rw [hab] at he
-    obtain_dep ⟨b', hb', hc', hv⟩ := kb b _ _ he
+    haveₛ⟨b', hb', hc', hv⟩ := kb b _ _ he
     exact ⟨b', ⟨hb', hv.symm ▸ hu⟩, hc'.symm⟩
   · rintro b' ⟨hb', hu⟩
     have he := kf b' b hb'
     rw [← hab] at he
-    obtain_dep ⟨a', ha', hd', hv⟩ := hb a _ _ he
+    haveₛ⟨a', ha', hd', hv⟩ := hb a _ _ he
     exact ⟨a', ⟨ha', hv.symm ▸ hu⟩, hd'⟩
 
 noncomputable defₛ Val_d (B U t) (x : SG_set.{v}) : Prop :=
@@ -317,7 +318,7 @@ noncomputable defₛ Val_d (B U t) (x : SG_set.{v}) : Prop :=
 theoremₛ val_exists_unique_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M)
     (B : M.Domain) (U : M.Domain → Prop) {t} (h : Name_d M B t) :
     ∃ x : SG_set.{v}, Val_d M B U t x ∧ ∀ y, Val_d M B U t y → y = x := by
-  obtain_dep ⟨G, hG⟩ := decode_exists_l M hM hL h
+  haveₛ⟨G, hG⟩ := decode_exists_l M hM hL h
   refine ⟨val_l U G, ⟨G, hG, rfl⟩, ?_⟩
   rintro y ⟨H, hH, rfl⟩
   balance [rep_val_eq_l]
@@ -332,8 +333,8 @@ theoremₛ val_mem_l {B t : M.Domain} {U : M.Domain → Prop} {x y : SG_set.{v}}
     obtain ⟨a, ha, rfl⟩ := (Forcing.val_mem_l U G y).mp hy
     balance via [rep_child_l M hG a]
   · rintro ⟨s, b, hs, hu, H, hH, rfl⟩
-    obtain_dep ⟨ht, c, hr, hf, hb⟩ := hG
-    obtain_dep ⟨a, ha, hc, hv⟩ := hb G.root s b (hr ▸ hs)
+    haveₛ⟨ht, c, hr, hf, hb⟩ := hG
+    haveₛ⟨a, ha, hc, hv⟩ := hb G.root s b (hr ▸ hs)
     have hg : Rep_d M B s (G.at_node a) :=
       ⟨(name_entry_l M ht hs).1, c, hc, hf, hb⟩
     exact (Forcing.val_mem_l U G _).mpr
@@ -344,12 +345,12 @@ noncomputable defₛ name_domain_l (hM : _root_.WellFounded M.mem) (hL : Setlike
     (B : M.Domain) (hN : ∃ t, Name_d M B t) : Name_domain_l.{v, u} M.Domain where
   mem G := ∃ t, Rep_d M B t G
   inhabited := by
-    obtain_dep ⟨t, ht⟩ := hN
-    obtain_dep ⟨G, hG⟩ := decode_exists_l M hM hL ht
+    haveₛ⟨t, ht⟩ := hN
+    haveₛ⟨G, hG⟩ := decode_exists_l M hM hL ht
     exact ⟨G, t, hG⟩
   child_closed := by
     rintro G ⟨t, ht⟩ a
-    obtain_dep ⟨s, _, hs⟩ := rep_child_l M ht a
+    haveₛ⟨s, _, hs⟩ := rep_child_l M ht a
     exact ⟨s, hs⟩
 
 theoremₛ ext_iff_l (hM hL B hN U x) :
@@ -432,7 +433,7 @@ theoremₛ encode_name_l (c G a) :
   refine ⟨S, hs a, ?_⟩
   intro t ht p hp
   obtain ⟨d, rfl⟩ := (SG_set.mem_sum _ t).mp ht
-  obtain_dep ⟨i, hi⟩ := (encode_mem_l c G d p).mp hp
+  haveₛ⟨i, hi⟩ := (encode_mem_l c G d p).mp hp
   exact ⟨encode_set_l c G i, SG_set.mk (c (G.val i d)), hi, hs i,
     (SG_set.mem_sum c _).mpr ⟨G.val i d, rfl⟩⟩
 
@@ -445,8 +446,8 @@ theoremₛ encode_rep_l (c G a) :
       kpair_graph_spec_l _ _
     exact ⟨P, hP, (encode_mem_l c G y P).mpr ⟨⟨x, hxy⟩, hP⟩⟩
   · rintro y s b ⟨p, hp, hpy⟩
-    obtain_dep ⟨i, hi⟩ := (encode_mem_l c G y p).mp hpy
-    obtain_dep ⟨hs, hb⟩ := fillₛ kpair_injective_l .. hi hp
+    haveₛ⟨i, hi⟩ := (encode_mem_l c G y p).mp hpy
+    haveₛ⟨hs, hb⟩ := kpair_injective_l .. hi hp
     exact ⟨i.1, i.2, hs, hb⟩
 
 /-- 标签按给定模型对象编码时，内部解释与原名称求值完全一致。 -/

@@ -35,13 +35,13 @@ local_alias "J" => kp_pair_l l
 include Z hw
 
 theoremₛ rt_finite_set_l {a} (fin : Finite_d I w.val a.val) : Finite_d J w a := by
-  obtain_dep ⟨n, nw, f, hf⟩ := fin
+  haveₛ⟨n, nw, f, hf⟩ := fin
   let m : N.Domain := ⟨n, tr w.val w.property n nw⟩
   obtainₛ P, prod := ⟪a.val ×ₖ n⟫
   have nf : Finite_d I w.val n := ⟨n, nw, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
   have fp : M.MemberSubset f P := by
     intro z zf
-    obtain_dep ⟨x, y, pair⟩ := hf.1.1.1 z zf
+    haveₛ⟨x, y, pair⟩ := hf.1.1.1 z zf
     have xy : Rd_entry_d x y f := ⟨z, pair, zf⟩
     exact (prod z).mpr ⟨x, by chaseₛ, y, by chaseₛ, pair⟩
   have cl := rt_rd_closed_l tr ne l k
@@ -62,7 +62,7 @@ theoremₛ rt_ss1_l {a n F r} (pg : Ss1_formula_d I w.val a n F r) :
   have full := rt_model_full_l tr ne
   have wo := rt_omega_l tr ne Z.1 w hw
   have cl := rt_rd_closed_l tr ne l k
-  obtain_dep ⟨⟨code, sf, rn⟩, T, U, lab, ru⟩ := pg
+  haveₛ⟨⟨code, sf, rn⟩, T, U, lab, ru⟩ := pg
   let m : N.Domain := ⟨n, tr w.val w.property n sf.1⟩
   let t : N.Domain := ⟨r, tr n m.property r rn⟩
   letₛ Q := ⟪w ×ₖ (w ×ₖ w as P)⟫ with letters
@@ -80,7 +80,7 @@ theoremₛ rt_ss1_l {a n F r} (pg : Ss1_formula_d I w.val a n F r) :
       (fun x hx => tr n m.property x (s x hx))
   let X : N.Domain := ⟨T, inside lab.1.1⟩
   let Y : N.Domain := ⟨U, inside lab.2.1⟩
-  obtain_dep ⟨v, pair⟩ := J.total G t
+  haveₛ⟨v, pair⟩ := J.total G t
   exact ⟨v, m, G, t, ⟨⟨pair, g, rn⟩, X, Y, by balance [Iff.mpr, ss1_roots_image_l] , ru⟩,
     kpair_unique_l M Z.1 (image_kpair_l e full pair) code, rfl, rfl, rfl⟩
 
@@ -89,7 +89,7 @@ theoremₛ rt_sw_closed_l {A C L H} (h : Ra_sw_closed_d l w A C L H) :
   haveₛ sub := KP.kp_sub_image_l .. (rt_model_full_l tr ne) h.1
   refine ⟨sub, ?_⟩
   intro u uh a n F r pg i iw b bw s fs x xc val
-  obtain_dep ⟨v, m, G, t, p, rfl, rfl, rfl, rfl⟩ := rt_ss1_l tr ne l Z hw pg
+  haveₛ⟨v, m, G, t, p, rfl, rfl, rfl, rfl⟩ := rt_ss1_l tr ne l Z hw pg
   let y : N.Domain := ⟨x, tr C.val C.property x xc⟩
   let z : N.Domain := ⟨u, tr H.val H.property u uh⟩
   let j : N.Domain := ⟨i, tr w.val w.property i iw⟩

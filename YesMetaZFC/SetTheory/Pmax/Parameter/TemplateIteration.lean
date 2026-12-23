@@ -100,21 +100,21 @@ theoremₛ kq_captured_charts_l {ω A B V P F P₀ F₀ H X₀ X D c R Y d S j l
         (M.mem x X → Tp_projection_d I ω ω P F T x → ∃ f, M.mem f X ∧ Mh_branch_d ω P T x f)) :
     ∀ n (φ : Rt_form_m n), Nonempty (Kq_stage_template_d I ω A B Y l j φ) := by
   intro n φ
-  obtain_dep ⟨T,U,tV,uV,compl,repr⟩ := templates n φ
+  haveₛ⟨T,U,tV,uV,compl,repr⟩ := templates n φ
   chaseₛ [fn] at T as ⟨T₀,tX,tt⟩
   chaseₛ [fn] at U as ⟨U₀,uX,uu⟩
-  obtain_dep ⟨tree,pos⟩ := collapse T T₀ tt
-  obtain_dep ⟨tree',neg⟩ := collapse U U₀ uu
+  haveₛ⟨tree,pos⟩ := collapse T T₀ tt
+  haveₛ⟨tree',neg⟩ := collapse U U₀ uu
   have no x (t : Tp_projection_d I ω ω P F T x) : ¬ Tp_projection_d I ω ω P F U x :=
     (compl x (fn0_of_function_l kp (t.elim fun _ h => h.2.2.1))).mp t
-  obtain_dep ⟨C,α,R₀,cX,aX,rX,rank⟩ := ranks T U T₀ U₀ tt uu no
+  haveₛ⟨C,α,R₀,cX,aX,rX,rank⟩ := ranks T U T₀ U₀ tt uu no
   have cover x (real : M.IsSetFunctionFromTo I x ω ω) :
       Tp_projection_d I ω ω P₀ F₀ T₀ x ∨ Tp_projection_d I ω ω P₀ F₀ U₀ x := by
     by_cases has : Tp_projection_d I ω ω P F U x
     · exact .inr ((neg x).mpr has)
     · exact .inl ((pos x).mpr ((compl x (fn0_of_function_l kp real)).mpr has))
-  obtain_dep ⟨E,eD,positive⟩ := fillₛ internal_projection via [incl _ pX, incl _ tX]
-  obtain_dep ⟨_,_,negative⟩ := fillₛ internal_projection via [incl _ pX, incl _ uX]
+  haveₛ⟨E,eD,positive⟩ := internal_projection via [incl _ pX, incl _ tX]
+  haveₛ⟨_,_,negative⟩ := internal_projection via [incl _ pX, incl _ uX]
   have localTrace x (hx : M.mem x X) : M.mem x E ↔ Tp_projection_d I ω ω P₀ F₀ T₀ x :=
     (positive x).1.trans ⟨And.right,fun hit =>
       ⟨(shared x (hit.elim fun _ h => fn0_of_function_l kp h.2.2.1)).mp hx,hit⟩⟩
@@ -145,10 +145,10 @@ theoremₛ kq_stage_witness_l {n} {ω θ K d S X c R Y e U l j A B C C' L J} {φ
   have ⟨lj,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
   have natl := inverse.natural_l Z hw trX trK src top wX
   have natj := iterate.natural_l Z hw trX trY src dst wX
-  obtain_dep ⟨o,zero,ow⟩ := hw.1.1
-  obtain_dep ⟨a,na⟩ := num_exists_l kp n
+  haveₛ⟨o,zero,ow⟩ := hw.1.1
+  haveₛ⟨a,na⟩ := num_exists_l kp n
   have aw := num_mem_l Z.1 hw na
-  obtain_dep ⟨b,ab,bw⟩ := hw.1.2 a aw
+  haveₛ⟨b,ab,bw⟩ := hw.1.2 a aw
   let v₀ : Fin 11 → M.Domain := fun i => [ω,C,L,J,o,a,b,parent.P₀,child.P₀,parent.T₀,child.T₀].get i
   let vK : Fin 11 → M.Domain := fun i => [ω,B,L,J,o,a,b,parent.P,child.P,parent.T,child.T].get i
   let vY' : Fin 11 → M.Domain := fun i => [ω,C',L,J,o,a,b,parent.P₁,child.P₁,parent.T₁,child.T₁].get i
@@ -190,7 +190,7 @@ theoremₛ kq_stage_witness_prepared_l
     ⟨target.1,fun s h => target.2 s (.inl h)⟩
   haveₛ ww := iterate.omega_l via []
   have ⟨ll,jj⟩ := kq_pair_fixed_l Z hw trX trY src dst iterate wX lX jX prod fn
-  obtain_dep ⟨P,pY,alphabet⟩ := child.alphabet
+  haveₛ⟨P,pY,alphabet⟩ := child.alphabet
   exact kq_witness_native_l Z dst trY wf hw theoryY (target.2 _ (.inr rfl))
     (by chaseₛ) (by chaseₛ)
     (by chaseₛ) (by chaseₛ)

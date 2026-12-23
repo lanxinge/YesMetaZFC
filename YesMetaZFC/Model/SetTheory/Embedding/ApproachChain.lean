@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Embedding.ApproachStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部可逼近的闭包链
 
@@ -36,9 +37,9 @@ theoremₛ lr_approach_l : ∃ R, Lr_approach_d k ω μ W A T K R := by
     readₛ lr_approach_step_sat_l k ..
   have read {i R} (seq : M.IsRecursiveSequence I (φ.denote ρ) R i) {j Y} (jy : Rd_entry_d j Y R) :
       ∃ S, M.IsRestrictionOf I S R j ∧ Lr_approach_step_d k ω μ W A T K S Y := by
-    obtain_dep ⟨S,res,sy⟩ := seq.2 j ((seq.1.2.2 j).mpr ⟨Y,jy⟩) Y jy
+    haveₛ⟨S,res,sy⟩ := seq.2 j ((seq.1.2.2 j).mpr ⟨Y,jy⟩) Y jy
     exact ⟨S,res,(sat S Y).mp sy⟩
-  obtain_dep ⟨R,rs⟩ := ZFC.transfinite_dependent_choice_l I C hw reg.isCardinal.1 φ ρ (by
+  haveₛ⟨R,rs⟩ := ZFC.transfinite_dependent_choice_l I C hw reg.isCardinal.1 φ ρ (by
     intro i R im seq
     exact (lr_approach_step_l C hw wm reg mc high hh aw small fn tm im seq.1
       (fun _ _ jy => (read seq jy).elim fun _ h => ⟨h.2.1,h.2.2.1⟩)).imp fun Y h => (sat R Y).mpr h)
@@ -63,7 +64,7 @@ theoremₛ Lr_prefix_d.unique_l (a : Lr_prefix_d R i H) (b : Lr_prefix_d R i P) 
 theoremₛ Lr_prefix_d.mono_l (a : Lr_prefix_d R i H) (b : Lr_prefix_d R j P)
     (sub : M.MemberSubset i j) : M.MemberSubset H P := by
   intro x xh
-  obtain_dep ⟨r,ri,U,ru,xu⟩ := (a x).mp xh
+  haveₛ⟨r,ri,U,ru,xu⟩ := (a x).mp xh
   exact (b x).mpr ⟨r,sub _ ri,U,ru,xu⟩
 
 theoremₛ Lr_prefix_d.seen_l (l : M.Models KP) (a : Lr_prefix_d R i P)
@@ -83,7 +84,7 @@ theoremₛ Lr_approach_d.stage_l (iy : Rd_entry_d i Y R) :
     ∃ S P a, M.IsRestrictionOf I S R i ∧ Lr_prefix_d R i P ∧
       M.mem S Y ∧ M.mem P Y ∧ M.MemberSubset P Y ∧
       M.mem a Y ∧ M.MemberSubset a Y ∧ Lr_above_d k μ i P a := by
-  obtain_dep ⟨S,res,_,_,_,_,sy,_,P,py,seen,sub,j,seq,a,ay,low,above⟩ := h.step iy
+  haveₛ⟨S,res,_,_,_,_,sy,_,P,py,seen,sub,j,seq,a,ay,low,above⟩ := h.step iy
   have im := (h.seq.2.2 i).mpr ⟨Y,iy⟩
   obtain rfl := Structure.IsSequenceOfLength.length_eq Z.1 (h.seq.restriction im res) seq
   refine ⟨S,P,a,res,fun x => (seen x).trans ⟨?_,?_⟩,sy,py,sub,ay,low,above⟩
@@ -94,13 +95,13 @@ theoremₛ Lr_approach_d.stage_l (iy : Rd_entry_d i Y R) :
 
 theoremₛ Lr_approach_d.nested_l (ij : M.mem i j) (ix : Rd_entry_d i X R) (jy : Rd_entry_d j Y R) :
     M.mem X Y ∧ M.MemberSubset X Y := by
-  obtain_dep ⟨S,res,_,_,_,_,_,old,P,_,seen,sub,_⟩ := h.step jy
+  haveₛ⟨S,res,_,_,_,_,_,old,P,_,seen,sub,_⟩ := h.step jy
   have edge := (res.2 i X).mpr ⟨ij,ix⟩
   exact ⟨old i X edge,fun x hx => sub x ((seen x).mpr ⟨i,X,edge,hx⟩)⟩
 
 theoremₛ Lr_approach_d.prefix_l (im : M.mem i μ) : ∃ P, Lr_prefix_d R i P := by
-  obtain_dep ⟨Y,iy⟩ := (h.seq.2.2 i).mp im
-  obtain_dep ⟨_,P,_,_,part,_⟩ := h.stage_l Z iy
+  haveₛ⟨Y,iy⟩ := (h.seq.2.2 i).mp im
+  haveₛ⟨_,P,_,_,part,_⟩ := h.stage_l Z iy
   exact ⟨P,part⟩
 
 end YesMetaZFC.SetTheory

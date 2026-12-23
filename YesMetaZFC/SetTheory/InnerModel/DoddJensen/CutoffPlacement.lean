@@ -25,11 +25,11 @@ theoremₛ Dj_break_d.full_iterate_l {Q a X i θ T B} {d}
     (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
     (it : Dj_iterable_d k d.val X V) (oi : M.IsOrdinal i)
     (move : Dj_iterate_d k d.val Y V i θ T B) : ∃ H, Dj_iterate_d k d.val X V i θ H B := by
-  obtain_dep ⟨α, L, Q', G, D', F, suc, h⟩ := it.at_l oi
-  obtain_dep ⟨u, H, P, c, R, last⟩ := h.at_l suc.predecessor_mem
+  haveₛ⟨α, L, Q', G, D', F, suc, h⟩ := it.at_l oi
+  haveₛ⟨u, H, P, c, R, last⟩ := h.at_l suc.predecessor_mem
   have full : Dj_iterate_d k d.val X V i u H P :=
     ⟨α, L, Q', G, D', F, c, R, suc, (dj_history0_iff_l k).mpr h, last⟩
-  obtain_dep ⟨S, small, _⟩ := fillₛ br.cutoff_iterate_l via []
+  haveₛ⟨S, small, _⟩ := br.cutoff_iterate_l via []
   obtain ⟨eq, _, bp⟩ := small.unique_l Z move
   subst u P
   balance via []
@@ -43,12 +43,12 @@ theoremₛ Dj_break_d.placement_l {μ Q a X} {d} {r}
     ∃ θ H P, (r = θ ∨ M.mem r θ) ∧ M.IsLimitOrdinal θ ∧
       Dj_iterate_d k d.val X V θ θ H P ∧ Dj_core_d k ω H ∧ Dj_core_d k ω P := by
   let q : D.Domain := ⟨r,dj_core_ordinal_l Z r reg.isCardinal.1⟩
-  obtain_dep ⟨t,next⟩ := ZF.exists_hartogsNumber W J q
-  obtain_dep ⟨F,club⟩ := Ideal.oc_club_filter_exists_l Z r
-  obtain_dep ⟨θ,T,B,le,lim,move,_,cb⟩ := (cut.iterable.diagonal_l C hw ym mr wr reg next club
+  haveₛ⟨t,next⟩ := ZF.exists_hartogsNumber W J q
+  haveₛ⟨F,club⟩ := Ideal.oc_club_filter_exists_l Z r
+  haveₛ⟨θ,T,B,le,lim,move,_,cb⟩ := (cut.iterable.diagonal_l C hw ym mr wr reg next club
     (cut.enumerable_l C hw wk card)).resolve_right (fun p => no p.1)
-  obtain_dep ⟨H, full⟩ := fillₛ br.full_iterate_l via [lim.1]
-  obtain_dep ⟨v, ov, lv⟩ := full.stage_l.level
+  haveₛ⟨H, full⟩ := br.full_iterate_l via [lim.1]
+  haveₛ⟨v, ov, lv⟩ := full.stage_l.level
   exact ⟨θ, H, B, le, lim, full, cb.jensen_l Z hw ov lv, cb⟩
 
 end YesMetaZFC.SetTheory.InnerModel

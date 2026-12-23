@@ -17,13 +17,13 @@ theoremₛ ZF.hereditary_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X)
     (step : ∀ x, M.mem x X → ∀ T, M.TransitiveSet T → M.MemberSubset x T →
       (∀ y, M.mem y T → M.mem y X ∧ P y) → P x) :
     ∀ x, M.mem x X → P x := by
-  obtain_dep ⟨A,read⟩ := sep
+  haveₛ⟨A,read⟩ := sep
   -- T 是 A 内最大的传递集。
   obtainₛ T,good := ⟪x ∈ A | ∃ U, Formula.satisfies_isTransitive_iff(U) ∧ U ⊆ A ∧ x ∈ U⟫
   have sub : M.MemberSubset T A := fun x h => ((good x).mp h).1
   have tt : M.TransitiveSet T := by
     intro x xt y yx
-    obtain_dep ⟨_,U,tu,ua,xu⟩ := (good x).mp xt
+    haveₛ⟨_,U,tu,ua,xu⟩ := (good x).mp xt
     have yu := tu x xu y yx
     exact (good y).mpr ⟨ua y yu,U,tu,ua,yu⟩
   have all (x : M.Domain) (xt : M.mem x T) := (read x).mp (sub x xt)
@@ -31,7 +31,7 @@ theoremₛ ZF.hereditary_induction_l (Z : M.Models ZF) (tr : M.TransitiveSet X)
   by_cases xt : M.mem x T
   · balance [all]
   obtainₛ B,bad := ⟪y ∈ X | y ∉ T⟫
-  obtain_dep ⟨y,yb,min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP Z) ⟨x,(bad x).mpr ⟨xx,xt⟩⟩
+  haveₛ⟨y,yb,min⟩ := KP.mem_minimal_exists_d (ZF.modelsKP Z) ⟨x,(bad x).mpr ⟨xx,xt⟩⟩
   obtain ⟨yx,yt⟩ := (bad y).mp yb
   have low : M.MemberSubset y T := fun z zy =>
     Classical.byContradiction fun no => min z ((bad z).mpr ⟨tr y yx z zy,no⟩) zy

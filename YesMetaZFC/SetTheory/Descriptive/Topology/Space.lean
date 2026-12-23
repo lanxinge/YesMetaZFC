@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Noncommutative
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 模型内部的 Baire 与 Cantor 空间
 
@@ -49,7 +50,7 @@ theoremₛ ds_space_mono_l {D X Y B C} (hXY : M.MemberSubset X Y)
 theoremₛ ds_nodes_mono_l {ω X Y S T} (hXY)
     (hS : Fseq_space_d I ω X S) (hT : Fseq_space_d I ω Y T) : M.MemberSubset S T := by
   intro s hs
-  obtain_dep ⟨n, hn, hf⟩ := (hS s).mp hs
+  haveₛ⟨n, hn, hf⟩ := (hS s).mp hs
   exact (hT s).mpr ⟨n, hn, hf.1, hf.2.1, fun i hi => (hf.2.2 i hi).elim fun x hx =>
     ⟨x, hXY x hx.1, hx.2⟩⟩
 
@@ -57,7 +58,7 @@ omit I in
 /-- 序数二的两个成员及其不等性只需要外延性。 -/
 theoremₛ ds_two_l (hE) {D} (hD : M.IsOrdinalTwo D) :
     ∃ z o, z ≠ o ∧ (∀ x, M.mem x D ↔ x = z ∨ x = o) := by
-  obtain_dep ⟨o, ⟨z, hz, ho⟩, hD⟩ := hD
+  haveₛ⟨o, ⟨z, hz, ho⟩, hD⟩ := hD
   have one x : M.mem x o ↔ x = z := by
     rw [ho x]
     exact ⟨fun h => h.elim (fun h => (hz x h).elim) (hE.eq_of_same_members _ _),
@@ -70,11 +71,11 @@ omit I in
 /-- 任意最小归纳集都包含内部序数二。 -/
 theoremₛ ds_two_mem_l (hE) {ω D}
     (hω : M.IsOmega ω) (hD) : M.mem D ω := by
-  obtain_dep ⟨o, ho, hD⟩ := hD
-  obtain_dep ⟨p, hp, hpω⟩ := hω.exists_ordinalOne_mem
+  haveₛ⟨o, ho, hD⟩ := hD
+  haveₛ⟨p, hp, hpω⟩ := hω.exists_ordinalOne_mem
   have e := Structure.IsOrdinalOne.eq hE ho hp
   subst p
-  obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 o hpω
+  haveₛ⟨s, hs, hsω⟩ := hω.1.2 o hpω
   exact Structure.SuccessorOf.eq hE hs hD ▸ hsω
 
 theoremₛ baire_unique_l (hE) {ω B C}
@@ -82,8 +83,8 @@ theoremₛ baire_unique_l (hE) {ω B C}
 
 theoremₛ cantor_unique_l (hE) {ω B C}
     (hB : Cantor_d I ω B) (hC : Cantor_d I ω C) : B = C := by
-  obtain_dep ⟨_, D, ⟨o, ho, hD⟩, hB⟩ := hB
-  obtain_dep ⟨_, E, ⟨p, hp, hE'⟩, hC⟩ := hC
+  haveₛ⟨_, D, ⟨o, ho, hD⟩, hB⟩ := hB
+  haveₛ⟨_, E, ⟨p, hp, hE'⟩, hC⟩ := hC
   have e := Structure.IsOrdinalOne.eq hE ho hp
   subst p
   have e := Structure.SuccessorOf.eq hE hD hE'
@@ -93,7 +94,7 @@ theoremₛ cantor_unique_l (hE) {ω B C}
 /-- Cantor 空间是 Baire 空间中取值于序数二的那些原函数图。 -/
 theoremₛ cantor_subset_baire_l (hZF : M.Models ZF) {ω B C}
     (hB : Baire_d I ω B) (hC : Cantor_d I ω C) : M.MemberSubset C B := by
-  obtain_dep ⟨hω, D, hD, hC⟩ := hC
+  haveₛ⟨hω, D, hD, hC⟩ := hC
   exact ds_space_mono_l I (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD)) hC hB.2
 
 theoremₛ baire_exists_l (hZF) .. (hω) : ∃ B, Baire_d I ω B := by
@@ -115,7 +116,7 @@ theoremₛ ds_spaces_l (hZF) : ∃ ω D B C S T,
   obtainₛ B from baire_exists_l I hZF hω
   letₛ C := ⟪ω ⟶ D⟫ using I
   letₛ e := ⟪idₛ(ω)⟫ using I
-  obtain_dep ⟨S, hS, hs⟩ := ZF.fseq_countable_space_l I hZF hω ⟨e, he.1⟩
+  haveₛ⟨S, hS, hs⟩ := ZF.fseq_countable_space_l I hZF hω ⟨e, he.1⟩
   letₛ f := ⟪D ↪ ω⟫ using I via (hω.transitive (ZF.modelsKP hZF) D (ds_two_mem_l hZF.1 hω hD))
   balance via [ZF.fseq_countable_space_l I hZF hω ⟨f, hf⟩]
 

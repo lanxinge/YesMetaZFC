@@ -44,21 +44,21 @@ theoremₛ Tg_context_d.prefix_l {X R w η C Ω z k p A B t}
   have fs := context.finite_l nx ext
   let J := rt_pair_l fs.transitive nc ext fs.pair
   have ep := rt_model_ext_l ext fs.transitive nc
-  obtain_dep ⟨h,s,_,_,_,_,_,_,_,_,_,endh,digits,_⟩ := tg_issued_query_l J ep θ issued
+  haveₛ⟨h,s,_,_,_,_,_,_,_,_,_,endh,digits,_⟩ := tg_issued_query_l J ep θ issued
   have play : Tg_play_d K X R C (θ.bound 4).val.val (θ.bound 3).val.val (θ.bound 20).val.val s.val.val :=
     (tg_play_native_l K nx ext ⟨C,context.member⟩ fs.transitive nc J
       (θ.bound 4) (θ.bound 3) (θ.bound 20) s).mpr
       (fun i x hi => ((digits.2 i x (digits.1.bound_l hi).1).mp hi).end_l endh)
   have fn := (rt_fn_l fs.transitive nc ext (θ.bound 19) (θ.bound 6) s).mp digits.1
-  obtain_dep ⟨f,ff,graph⟩ := numbers.function_pull_alphabet_l hZF ext
+  haveₛ⟨f,ff,graph⟩ := numbers.function_pull_alphabet_l hZF ext
     (θ.bound 19).val (θ.bound 6).val s.val point fn carrier letters
   refine ⟨f,ff,s.val.val,play,?_⟩
   intro i x hi hx
   constructor
   · intro hix
-    obtain_dep ⟨n,_,hin⟩ := numbers.injection.1.2.2 i
+    haveₛ⟨n,_,hin⟩ := numbers.injection.1.2.2 i
       (numbers.transitive k (by chaseₛ [numbers.injection.1]) i hi)
-    obtain_dep ⟨y,_,hxy⟩ := letters.1.1.2.2 x hx
+    haveₛ⟨y,_,hxy⟩ := letters.1.1.2.2 x hx
     chaseₛ
   · rintro ⟨n,y,hin,hxy,val⟩
     chaseₛ
@@ -88,7 +88,7 @@ theoremₛ Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h
     (ib : M.PairMember I b b' j) (ih : M.PairMember I h h' j)
     (prior : Tg_prefix_d I k A X R C a b h z q f) :
     Tg_prefix_d I k A Y S C' a' b' h' z' q' f := by
-  obtain_dep ⟨fn,s,play,graph⟩ := prior
+  haveₛ⟨fn,s,play,graph⟩ := prior
   chaseₛ [map.1, (play.elim fun members _ => members 4)] at s as ⟨s',_,iss⟩
   haveₛ next := play.map_l via []
   have numbers := (fillₛ source.omega_map_l via []).2
@@ -96,13 +96,13 @@ theoremₛ Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h
   intro i x hi hx
   constructor
   · intro value
-    obtain_dep ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
+    haveₛ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
     chaseₛ [target.injection] at i as ⟨n',_,hin'⟩
     chaseₛ [map.1, (val.bounds_l I).2.1] at y as ⟨y',_,iyy⟩
     balance [val.map_l]
   · rintro ⟨n',y',hin',hxy',val⟩
     chaseₛ [source.injection] at i as ⟨n,_,hin⟩
-    obtain_dep ⟨y,hy,hxy⟩ := letters x hx
+    haveₛ⟨y,hy,hxy⟩ := letters x hx
     chaseₛ as iyy : M.PairMember I y y' j
     balance [val.pull_l]
 
@@ -244,7 +244,7 @@ theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R 
   refine ⟨E,f,carrier,⟨⟨ff,?_⟩,?_⟩,rest⟩
   · chaseₛ [slice.injection, restrict]
   · intro y hy
-    obtain_dep ⟨x,hxa,hxy⟩ := (slice.predecessors a b hab y).mp ((carrier y).mp hy).2
+    haveₛ⟨x,hxa,hxy⟩ := (slice.predecessors a b hab y).mp ((carrier y).mp hy).2
     have hx := (cut.letters x).mpr ⟨((cut.carrier x).mp (by chaseₛ [slice.injection.1])).1,hxa⟩
     chaseₛ
 
@@ -292,7 +292,7 @@ theoremₛ It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
     subst a
     have same := (payload.unique_l pay).1
     exact_pack ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,same ▸ lower⟩
-  · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
+  · haveₛ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i a μ ν H ((extension.2.2.2.2.2 i a eq).mp event) pay
     balance [extension.2.2.1, Iff.mpr, extension.2.2.2.1]
 
@@ -306,9 +306,9 @@ theoremₛ It_extension_d.raw_critical_pad_l
   intro i p κ L F event pay
   by_cases eq : i = ξ
   · subst i
-    obtain_dep ⟨r,⟨a,b,_,_,pair⟩,_⟩ := pay
+    haveₛ⟨r,⟨a,b,_,_,pair⟩,_⟩ := pay
     exact (empty p event a ((pair a).mpr (Or.inl rfl))).elim
-  · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
+  · haveₛ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i p κ L F ((extension.2.2.2.2.2 i p eq).mp event) pay
     balance [extension.2.2.1, Iff.mpr, extension.2.2.2.1]
 

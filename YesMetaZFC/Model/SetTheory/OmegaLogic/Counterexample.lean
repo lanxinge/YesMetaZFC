@@ -39,14 +39,14 @@ noncomputable defₛ Ol_bad_generic_d (Z : M.Models ZF) (ω T a : M.Domain) : Pr
 
 theoremₛ ol_counterexample_of_generic_l (Z) {ω T a}
     (bad : Ol_bad_generic_d Z ω T a) : Ol_counterexample_d ω T a := by
-  obtain_dep ⟨B,R,z,O,G,g,b,gb,j,c,α,o,hT,ha⟩ := bad
+  haveₛ⟨B,R,z,O,G,g,b,gb,j,c,α,o,hT,ha⟩ := bad
   let E := preserves_zf_l O Z g
   let I := kp_pair_l (ZF.modelsKP E)
-  obtain_dep ⟨p,gp,fp⟩ := (ol_force_truth_l O Z g gb j c ol_rank_body_m ol_rank_body_closed_l ω α T).mpr
+  haveₛ⟨p,gp,fp⟩ := (ol_force_truth_l O Z g gb j c ol_rank_body_m ol_rank_body_closed_l ω α T).mpr
     ((ol_rank_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mpr hT)
-  obtain_dep ⟨q,gq,fq⟩ := (ol_force_truth_l O Z g gb j c (.neg ol_sentence_body_m) ol_failure_body_closed_l ω α a).mpr
+  haveₛ⟨q,gq,fq⟩ := (ol_force_truth_l O Z g gb j c (.neg ol_sentence_body_m) ol_failure_body_closed_l ω α a).mpr
     ((Formula.satisfies_neg_iff _ _).mpr (fun h => ha ((ol_sentence_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mp h)))
-  obtain_dep ⟨r,gr,rp,rq⟩ := g.directed p q gp gq
+  haveₛ⟨r,gr,rp,rq⟩ := g.directed p q gp gq
   exact_pack ⟨B,R,z,p,q,r,α,O,o,(g.proper r gr).1,(g.proper r gr).2,
     (g.proper p gp).1,(g.proper q gq).1,rp,rq,fp,fq⟩
 

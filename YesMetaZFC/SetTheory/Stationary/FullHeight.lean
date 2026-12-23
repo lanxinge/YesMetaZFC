@@ -29,12 +29,12 @@ theoremₛ ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A
     (traces : ∀ z, M.mem z A → ∃ X, Sp_inter_d κ z X ∧ M.Equinumerous I X κ)
     {q : (N).Domain} (image : Ft_image_d Z order generic κ q) :
     Ft_ordinal_d hZFC order generic κ q := by
-  obtain_dep ⟨t, hTA, graph, copy⟩ := fillₛ ft_ordinal_rep_l via [hκ.1]
+  haveₛ⟨t, hTA, graph, copy⟩ := ft_ordinal_rep_l via [hκ.1]
   have constant : Ft_const_d I κ t := by
     intro z hz
     obtain ⟨α, edge⟩ := (t.domain z).mp hz
-    obtain_dep ⟨_, X, cap, type⟩ := (graph z α).mp edge
-    obtain_dep ⟨Y', cap', size⟩ := traces z (hTA ▸ hz)
+    haveₛ⟨_, X, cap, type⟩ := (graph z α).mp edge
+    haveₛ⟨Y', cap', size⟩ := traces z (hTA ▸ hz)
     cases cap'.unique_l Z.1 cap
     have eq := type.cardinal_l Z hκ (fun x hx => ((cap x).mp hx).2) size
     exact eq ▸ edge
@@ -45,7 +45,7 @@ theoremₛ ft_trace_fixed_l {A Y κ : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A
 theoremₛ ft_fixed_ordinal_l {m β b} (hb : G b) (fixed : Ft_fixed_d I m β b) :
     ∃ κ, M.mem β κ ∧ M.mem κ m ∧ ∀ q : (N).Domain,
       Ft_image_d Z order generic κ q → Ft_ordinal_d hZFC order generic κ q := by
-  obtain_dep ⟨κ, W, above, below, card, rank, union, traces⟩ := fixed
+  haveₛ⟨κ, W, above, below, card, rank, union, traces⟩ := fixed
   exact ⟨κ, above, below, fun q image => ft_trace_fixed_l hZFC hω hV carrier order generic hb union card
     (ZF.v_ordinal_subset_l I Z rank) traces image⟩
 
@@ -90,9 +90,9 @@ private theoremₛ ft_fixed_unbounded_l (limit : M.IsLimitOrdinal m) (cofinal : 
     {β} (hβ : M.mem β m) :
     ∃ κ q, M.mem β κ ∧ M.mem κ m ∧ Ft_image_d Z order generic κ q ∧ Ft_ordinal_d hZFC order generic κ q := by
   obtainₛ a from generic.inhabited
-  obtain_dep ⟨b, hb, _, fixed⟩ := fillₛ ft_generic_fixed_l via []
-  obtain_dep ⟨κ, above, below, fixes⟩ := fillₛ ft_fixed_ordinal_l via []
-  obtain_dep ⟨q, image⟩ := ft_image_total_l Z order generic κ
+  haveₛ⟨b, hb, _, fixed⟩ := ft_generic_fixed_l via []
+  haveₛ⟨κ, above, below, fixes⟩ := ft_fixed_ordinal_l via []
+  haveₛ⟨q, image⟩ := ft_image_total_l Z order generic κ
   exact_pack ⟨κ, q, above, below, image, fixes q image⟩
 
 /-- J(m) 的全部前驱恰为全部 β<m 的统一低序数副本。 -/
@@ -106,16 +106,16 @@ theoremₛ ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal
   have pred (p : (N).Domain) : (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p := by
     constructor
     · intro member
-      obtain_dep ⟨β, q, hβ, jq, pq⟩ := ft_height_bound_l hZFC hω above regular strong
+      haveₛ⟨β, q, hβ, jq, pq⟩ := ft_height_bound_l hZFC hω above regular strong
         rank carrier order generic image member
-      obtain_dep ⟨κ, k, above, below, jk, copy⟩ := fillₛ ft_fixed_unbounded_l via [carrier, hβ]
+      haveₛ⟨κ, k, above, below, jk, copy⟩ := ft_fixed_unbounded_l via [carrier, hβ]
       have qk := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jq jk).mpr above
       have ok : (N).IsOrdinal k := copy.2.elim fun _ h => h.2.1
-      obtain_dep ⟨α, hα, copyα⟩ := (fillₛ ft_ordinal_pred_l via [p]).mp
+      haveₛ⟨α, hα, copyα⟩ := (fillₛ ft_ordinal_pred_l via [p]).mp
         (ok.transitive q qk p pq)
       exact ⟨α, limit.1.transitive κ below α hα, copyα⟩
     · rintro ⟨β, hβ, copyβ⟩
-      obtain_dep ⟨κ, k, above, below, jk, copyκ⟩ := fillₛ ft_fixed_unbounded_l via [carrier, hβ]
+      haveₛ⟨κ, k, above, below, jk, copyκ⟩ := ft_fixed_unbounded_l via [carrier, hβ]
       have pk := (fillₛ ft_ordinal_pred_l via [rank, copyκ, p]).mpr ⟨β, above, copyβ⟩
       exact ordinal.transitive k ((ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) jk image).mpr below) p pk
   have transfer : ∀ β, Acc M.mem β → ∀ q, Ft_ordinal_d hZFC order generic β q → Acc (N).mem q := by
@@ -134,7 +134,7 @@ theoremₛ ft_woodin_height_l (woodin : Woodin_d I m) {jm}
     (∀ p, (N).mem p jm ↔ ∃ β, M.mem β m ∧ Ft_ordinal_d hZFC order generic β p) ∧
     (Acc M.mem m → Acc (N).mem jm) := by
   haveₛ cofinal := ft_jonsson_woodin_l via []
-  obtain_dep ⟨w,_,hw,above,regular,strong,_,_⟩ := woodin
+  haveₛ⟨w,_,hw,above,regular,strong,_,_⟩ := woodin
   have eq : w = ω := hw.eq_l Z.1 hω
   subst w
   balance [ft_height_exact_l]

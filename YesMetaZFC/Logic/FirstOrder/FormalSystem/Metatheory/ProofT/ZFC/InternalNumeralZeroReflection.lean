@@ -45,7 +45,7 @@ theoremₛ nonzero (h𝒩)
     ProvableCode 𝒩 (formula 𝒩 (fun _ => named) (.neg zeroBody)) := by
   rcases (fillₛ PureSourceNumeralSyntax.cases_graph via []) with hZero | hSuccessor
   · exact False.elim (hNonzero hZero.1)
-  obtain_dep ⟨predecessor, previous, hp, hv, _, rfl, hPrevious⟩ := hSuccessor
+  haveₛ⟨predecessor, previous, hp, hv, _, rfl, hPrevious⟩ := hSuccessor
   have h := specialize h𝒩 successorNonzeroBody successor_nonzero_derives hp hv hPrevious
   have hSymbol := tree_numeral h𝒩 (NatPacket.leaf FunctionSymbol.successor.ctorIdx)
   change node 𝒩 FunctionSymbol.successor.ctorIdx [] = numeral 𝒩 ObjectNumeralSyntax.successorSymbol at hSymbol

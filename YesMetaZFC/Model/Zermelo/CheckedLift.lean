@@ -90,7 +90,7 @@ theoremₛ cp_proofs_sound (s p) (h : V.nat.{u} p ∈ cp_proofs s) :
 
 theoremₛ cp_proofs_complete (s) (h : ⊢ₘ[cp_theory] (project_sentence s)) :
     ∃ p, V.nat.{u} p ∈ cp_proofs s := by
-  obtain_dep ⟨p, hp⟩ := ProofTreeCode.checked_complete cp_codec h
+  haveₛ⟨p, hp⟩ := ProofTreeCode.checked_complete cp_codec h
   exact ⟨p, (cp_set_mem (cp_checked s) p).mpr hp⟩
 
 /-- 高层重新运行同一检查定义，得到旧捕获集的升层像。 -/
@@ -137,16 +137,38 @@ theoremₛ cp_collect_rebuild .. (s φ)
   · intro t j
     nomatch j
 
-/-- info: 'YesMetaZFC.Model.Zermelo.cp_proofs_sound' depends on axioms: [propext, Quot.sound] -/
+/-
+Lean 4.37 的良基递归通过唯一图值定义，两个标准库声明直接使用宿主选择公理。
+下方保留完整的公理输出，并检查通往选择公理的每条路径，防止放宽到任意经典选取。
+-/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``cp_proofs_sound, ``cp_proofs_complete, ``cp_matrix_lift, ``cp_collect_rebuild]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some c := env.find? n | throwError "找不到依赖 {n}"
+    for d in c.getUsedConstantsAsSet do
+      if d == ``Classical.choice then
+        unless n == ``WellFounded.fixF || n == ``WellFounded.FixGraph.nonempty do
+          throwError "{n} 引入了良基递归以外的选择公理依赖"
+      else if (← collectAxioms d).contains ``Classical.choice then
+        todo := d :: todo
+
+/-- info: 'YesMetaZFC.Model.Zermelo.cp_proofs_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms cp_proofs_sound
-/-- info: 'YesMetaZFC.Model.Zermelo.cp_proofs_complete' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'YesMetaZFC.Model.Zermelo.cp_proofs_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms cp_proofs_complete
-/-- info: 'YesMetaZFC.Model.Zermelo.cp_matrix_lift' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'YesMetaZFC.Model.Zermelo.cp_matrix_lift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms cp_matrix_lift
-/-- info: 'YesMetaZFC.Model.Zermelo.cp_collect_rebuild' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'YesMetaZFC.Model.Zermelo.cp_collect_rebuild' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms cp_collect_rebuild
 

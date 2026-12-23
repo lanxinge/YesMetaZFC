@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Collapse.NumericReference
 import YesMetaZFC.SetTheory.KP.Finite
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.InnerModel.Recursion.LocalExtend
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱地面中的实际遗传大小片段 -/
 namespace YesMetaZFC.SetTheory
@@ -29,12 +30,12 @@ local_alias "I" => kp_pair_l kp
 theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSetOf B A)
     {χ} (trans : M.TransitiveSet χ) : ∃ H, H_d I χ H := by
   obtainₛ Q, q := ⟪χ ×ₖ χ⟫
-  obtain_dep ⟨U,u⟩ := power χ
-  obtain_dep ⟨V,v⟩ := power Q
+  haveₛ⟨U,u⟩ := power χ
+  haveₛ⟨V,v⟩ := power Q
   letₛ D := ⟪b ∈ (U ×ₖ V as P) | Hweak_code_d(U, V, b)⟫ via sep
   have code b : M.mem b D ↔ Hweak_code_d U V b := by
     exact (hD b).trans ⟨And.right,fun h => ⟨(hP b).mpr (by
-      obtain_dep ⟨X,xU,R,rV,pair,_,_⟩ := h
+      haveₛ⟨X,xU,R,rV,pair,_,_⟩ := h
       balance via []),h⟩⟩
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => D⟩
   let ψ : S1_binary 0 := ⟨{
@@ -44,28 +45,28 @@ theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPower
     simp only [schema_read, ψ]
     balance [hweak_eval_sat_l kp.1]
   obtain ⟨B,col⟩ := KP.s1_collection_l kp ψ σ D (fun b bD => by
-    obtain_dep ⟨X,_,R,_,pair,wf,ext⟩ := (code b).mp bD
-    obtain_dep ⟨T,F,iso⟩ := wc_iso_exists_l kp sep wf ext
-    obtain_dep ⟨W,w⟩ := kp_finite_cover_l kp [X,R,F]
+    haveₛ⟨X,_,R,_,pair,wf,ext⟩ := (code b).mp bD
+    haveₛ⟨T,F,iso⟩ := wc_iso_exists_l kp sep wf ext
+    haveₛ⟨W,w⟩ := kp_finite_cover_l kp [X,R,F]
     exact ⟨T,(ψ.sat_l σ b T).mpr ⟨W,(read b T W).mpr
       ⟨X,(w X (by simp)).2,R,(w R (by simp)).2,F,(w F (by simp)).2,pair,iso⟩⟩⟩)
   letₛ A := ⟪⋃B⟫
   have cover x (hx : Hmem_d I χ x) : M.mem x A := by
-    obtain_dep ⟨T,μ,tc,μχ,count⟩ := hx
-    obtain_dep ⟨X,R,F,sub,rel,iso⟩ := wc_numeric_exists_l kp tc.1 count
+    haveₛ⟨T,μ,tc,μχ,count⟩ := hx
+    haveₛ⟨X,R,F,sub,rel,iso⟩ := wc_numeric_exists_l kp tc.1 count
     have xχ : M.MemberSubset X χ := fun a ha => trans μ μχ a (sub a ha)
     have rQ : M.MemberSubset R Q := by
       intro t ht
-      obtain_dep ⟨a,b,ab⟩ := rel.1 t ht
+      haveₛ⟨a,b,ab⟩ := rel.1 t ht
       have ends := rel.2 a b ⟨t,ab,ht⟩
       exact (q t).mpr ⟨a,xχ a ends.1,b,xχ b ends.2,ab⟩
     obtain ⟨p₀,pair⟩ := (I).total X R
     have wf := iso.well_founded_l kp
     have pd := (code p₀).mpr ⟨X,(u X).mpr xχ,R,(v R).mpr rQ,pair,wf,iso.extensional_l kp.1⟩
-    obtain_dep ⟨Y,yB,W,_,hW⟩ := col p₀ pd
-    obtain_dep ⟨X',_,R',_,G,_,pair',same⟩ := (read p₀ Y W).mp hW
+    haveₛ⟨Y,yB,W,_,hW⟩ := col p₀ pd
+    haveₛ⟨X',_,R',_,G,_,pair',same⟩ := (read p₀ Y W).mp hW
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
-    obtain_dep ⟨a,aX,ax⟩ := iso.onto x tc.2.1
+    haveₛ⟨a,aX,ax⟩ := iso.onto x tc.2.1
     chaseₛ [same.function] at a as ⟨y,yY,ay⟩
     have eq := wc_value_unique_l kp.1 sep wf ⟨F,iso.graph_l,ax⟩ ⟨G,same.graph_l,ay⟩
     exact (hA x).mpr ⟨Y,yB,eq.symm ▸ yY⟩
@@ -77,9 +78,9 @@ theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPower
 theoremₛ kp_hmem_of_transitive_l (sep) {χ x T μ}
     (tr : M.TransitiveSet T) (xT : M.mem x T) (μχ : M.mem μ χ)
     (count : M.CardinalLessOrEqual I T μ) : Hmem_d I χ x := by
-  obtain_dep ⟨U,tc⟩ := tc_within_l sep tr xT
+  haveₛ⟨U,tc⟩ := tc_within_l sep tr xT
   have sub := tc.2.2 T tr xT
-  obtain_dep ⟨f,inj⟩ := count
+  haveₛ⟨f,inj⟩ := count
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
@@ -87,7 +88,7 @@ theoremₛ kp_hmem_of_transitive_l (sep) {χ x T μ}
   let ψ := S1_binary.of_delta0 φ
   have read a b : ψ.schema.denote ρ a b ↔ Rd_entry_d a b f :=
     (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
-  obtain_dep ⟨g,fn,graph⟩ := s1_function_l kp ψ ρ U μ
+  haveₛ⟨g,fn,graph⟩ := s1_function_l kp ψ ρ U μ
     (fun a aU => (inj.1.2.2 a (sub a aU)).imp (fun b h => (read a b).mpr h.2))
     (fun a _ b c ab ac => inj.1.1.2 a b c ((read a b).mp ab) ((read a c).mp ac))
     (fun a _ b ab => by chaseₛ)
@@ -98,14 +99,14 @@ theoremₛ kp_hmem_of_transitive_l (sep) {χ x T μ}
 theoremₛ kp_h_transitive_l (sep) {χ H} (h : H_d I χ H) :
     M.TransitiveSet H := by
   intro x hx y hy
-  obtain_dep ⟨T,μ,tc,μχ,count⟩ := (h x).mp hx
+  haveₛ⟨T,μ,tc,μχ,count⟩ := (h x).mp hx
   balance [Iff.mpr, h, kp_hmem_of_transitive_l, tc.1, tc.2.1]
 
 /-- 极限指标以下的每个序数都属于弱地面计算的相应片段。 -/
 theoremₛ kp_h_ordinal_l (sep) {χ H a}
     (lim : M.IsLimitOrdinal χ) (h) (ha : M.mem a χ) : M.mem a H := by
-  obtain_dep ⟨b,bχ,ab⟩ := lim.2.2 a ha
-  obtain_dep ⟨f,fn,read⟩ := fn0_identity_l kp b
+  haveₛ⟨b,bχ,ab⟩ := lim.2.2 a ha
+  haveₛ⟨f,fn,read⟩ := fn0_identity_l kp b
   apply (h a).mpr (kp_hmem_of_transitive_l kp sep (lim.1.mem bχ).transitive ab bχ ?_)
   exact ⟨f,fn0_function_l kp fn,fun x y z xz yz => ((read x z).mp xz).2.trans ((read y z).mp yz).2.symm⟩
 
@@ -114,11 +115,11 @@ theoremₛ kp_h_subsets_l (sep) {χ H B D}
     (lim h) (bH : M.mem B H) (sub : M.MemberSubset D B) :
     M.mem D H := by
   classical
-  obtain_dep ⟨T,μ,tc,μχ,count⟩ := (h B).mp bH
+  haveₛ⟨T,μ,tc,μχ,count⟩ := (h B).mp bH
   by_cases dT : M.mem D T
   · balance [Iff.mpr, h, kp_hmem_of_transitive_l, tc.1]
-  obtain_dep ⟨γ,γχ,μγ⟩ := lim.2.2 μ μχ
-  obtain_dep ⟨ν,oν,s⟩ := KP.ordinal_successor_l kp (lim.1.mem μχ)
+  haveₛ⟨γ,γχ,μγ⟩ := lim.2.2 μ μχ
+  haveₛ⟨ν,oν,s⟩ := KP.ordinal_successor_l kp (lim.1.mem μχ)
   have νγ c (hc : M.mem c ν) : M.mem c γ := ((s c).mp hc).elim
     (fun h => (lim.1.mem γχ).transitive μ μγ c h)
     (fun e => (kp.1.eq_of_same_members c μ e).symm ▸ μγ)
@@ -130,8 +131,8 @@ theoremₛ kp_h_subsets_l (sep) {χ H B D}
     rcases (hu a).mp ha with aT | rfl
     · exact .inl (tc.1 a aT x hx)
     · exact .inl (tc.1 B tc.2.1 x (sub x hx))
-  obtain_dep ⟨F,inj⟩ := count
-  obtain_dep ⟨p,pair⟩ := (I).total D μ
+  haveₛ⟨F,inj⟩ := count
+  haveₛ⟨p,pair⟩ := (I).total D μ
   obtainₛ G, hg := ⟪F ∪ {p}⟫
   have read x y := rd_entry_insert_l hg pair x y
   have up x (hx : M.mem x μ) := (s x).mpr (.inl hx)
@@ -140,7 +141,7 @@ theoremₛ kp_h_subsets_l (sep) {χ H B D}
     refine ⟨?_,?_,?_⟩
     · intro q qG
       rcases (hg q).mp qG with qF | rfl
-      · obtain_dep ⟨a,aT,b,bμ,code⟩ := old.1 q qF
+      · haveₛ⟨a,aT,b,bμ,code⟩ := old.1 q qF
         balance via []
       · exact ⟨D,(hu D).mpr (.inr rfl),μ,s.predecessor_mem,pair⟩
     · intro a aU

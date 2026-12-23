@@ -37,31 +37,31 @@ theoremₛ Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x}
     (space : Fseq_space_d I ω P F) (space' : Fseq_space_d I ω Q G)
     (pos : Tp_projection_d I ω ω P F T x) : ¬ Tp_projection_d I ω ω Q G U x := by
   rintro ⟨g,fg,bg,xg⟩
-  obtain_dep ⟨f,ff,bf,xf⟩ := pos
+  haveₛ⟨f,ff,bf,xf⟩ := pos
   obtainₛ (point) J, fj, read := ⟪n ∈ ω ↦ p ∈ D | Ka_branch_node_d(P, Q, T, U, f, g, n, p)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨s,st,rs⟩ := (tree_branch_l I Z hw space ff).mp bf n nw
-    obtain_dep ⟨t,tu,rt⟩ := (tree_branch_l I Z hw space' fg).mp bg n nw
+    haveₛ⟨s,st,rs⟩ := (tree_branch_l I Z hw space ff).mp bf n nw
+    haveₛ⟨t,tu,rt⟩ := (tree_branch_l I Z hw space' fg).mp bg n nw
     have fs := rs.isSetFunctionFromTo ff (hw.transitive kp n nw)
     have ft := rt.isSetFunctionFromTo fg (hw.transitive kp n nw)
     have sf := (ds_restrict_iff_l I fs ff.1).mp rs
     have tg := (ds_restrict_iff_l I ft fg.1).mp rt
-    obtain_dep ⟨p, pd, pq⟩ := rank.2.2.1 s st t tu n nw (ka_branch_prefix_l Z fs ft sf tg ff fg xf xg)
+    haveₛ⟨p, pd, pq⟩ := rank.2.2.1 s st t tu n nw (ka_branch_prefix_l Z fs ft sf tg ff fg xf xg)
     refine ⟨p, pd, ⟨s, st, t, tu, pq, fn0_of_function_l kp fs, fn0_of_function_l kp ft, sf, tg⟩, ?_⟩
     intro q nq
-    obtain_dep ⟨v, _, w, _, qr, fv, fw, vf, wg⟩ := nq
+    haveₛ⟨v, _, w, _, qr, fv, fw, vf, wg⟩ := nq
     have sv := rs.eq Z.1 ((ds_restrict_iff_l I (fn0_function_l kp fv) ff.1).mpr vf)
     have tw := rt.eq Z.1 ((ds_restrict_iff_l I (fn0_function_l kp fw) fg.1).mpr wg)
     exact kpair_unique_l M Z.1 (sv ▸ tw ▸ pq) qr
-  obtain_dep ⟨R,fr,comp⟩ := ZF.fseq_compose_l I Z (fn0_function_l kp rank.2.1) fj
-  obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z α
+  haveₛ⟨R,fr,comp⟩ := ZF.fseq_compose_l I Z (fn0_function_l kp rank.2.1) fj
+  haveₛ⟨E,wf,edges⟩ := wf_membership_l Z α
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j a b ij ia jb
-  obtain_dep ⟨p,ip,pa⟩ := (comp.2 i a).mp ia
-  obtain_dep ⟨q,jq,qb⟩ := (comp.2 j b).mp jb
-  obtain_dep ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := ((read i p).mp ip).2
-  obtain_dep ⟨v,vt,w,wu,code,fv,fw,vf,wg⟩ := ((read j q).mp jq).2
+  haveₛ⟨p,ip,pa⟩ := (comp.2 i a).mp ia
+  haveₛ⟨q,jq,qb⟩ := (comp.2 j b).mp jb
+  haveₛ⟨s,st,t,tu,pair,fs,ft,sf,tg⟩ := ((read i p).mp ip).2
+  haveₛ⟨v,vt,w,wu,code,fv,fw,vf,wg⟩ := ((read j q).mp jq).2
   have sub : M.MemberSubset i j := fun i hi => (ij i).mpr (.inl hi)
   have sv := ds_prefix_mono_l I (fn0_function_l kp fs) (fn0_function_l kp fv).1
     ((ds_restrict_iff_l I (fn0_function_l kp fs) ff.1).mpr sf)
@@ -97,13 +97,13 @@ theoremₛ ka_rank_hmem_l {ω θ K P Q F G T U Γ}
     (tree : Tree_d F T) (tree' : Tree_d G U)
     (no : ∀ x, Tp_projection_d I ω ω P F T x → ¬ Tp_projection_d I ω ω Q G U x) :
     ∃ D α H, M.mem D K ∧ M.mem α K ∧ M.mem H K ∧ Ka_rank_d ω P Q T U D α H := by
-  obtain_dep ⟨D,α,H,nodes,oα,fn,onto,drop⟩ := fillₛ ka_paired_rank_l via []
+  haveₛ⟨D,α,H,nodes,oα,fn,onto,drop⟩ := ka_paired_rank_l via []
   obtainₛ X, prod := ⟪T × U⟫ using I
   haveₛ small := ZF.h_product_limit_l via [wθ, hK, prod]
   have dK := ZF.h_subsets_l I Z lim hK small D fun p pd => by
     balance via [(nodes p).mp pd, prod]
-  obtain_dep ⟨μ,μθ,dμ⟩ := ZF.hmem_size_l I Z ((hK D).mp dK)
-  obtain_dep ⟨g,gg⟩ := fillₛ ZF.ordinal_image_bound_l via [lim.1.mem μθ]
+  haveₛ⟨μ,μθ,dμ⟩ := ZF.hmem_size_l I Z ((hK D).mp dK)
+  haveₛ⟨g,gg⟩ := ZF.ordinal_image_bound_l via [lim.1.mem μθ]
   have aθ : M.mem α θ := by
     rcases oα.trichotomy Z.1 lim.1 (KP.difference_exists_d kp) (KP.intersection_exists_d kp α θ) with eq | lt | gt
     · exact (ZF.cardinal_not_le_member_l I Z card μθ ⟨g,Z.1.eq_of_same_members α θ eq ▸ gg⟩).elim
@@ -113,11 +113,11 @@ theoremₛ ka_rank_hmem_l {ω θ K P Q F G T U Γ}
   have aK := ZF.h_ordinal_l I Z lim hK aθ
   obtainₛ Y, pro := ⟪D × α⟫ using I
   have hH := ZF.h_subsets_l I Z lim hK (ZF.h_product_limit_l Z hw lim wθ hK dK aK pro) H fun p ph => by
-    obtain_dep ⟨a,b,pair⟩ := fn.1.1 p ph
+    haveₛ⟨a,b,pair⟩ := fn.1.1 p ph
     exact (pro p).mpr ⟨a,fn.input_mem_of_pairMember ⟨p,pair,ph⟩,b,fn.output_mem_of_pairMember ⟨p,pair,ph⟩,pair⟩
   refine_pack ⟨D,α,H,dK,aK,hH,oα,fn0_of_function_l kp fn,?_,fun p _ q _ a _ b _ => drop p q a b⟩
   intro s st t tu n nw sync
-  obtain_dep ⟨p,pt⟩ := (I).total s t
+  haveₛ⟨p,pt⟩ := (I).total s t
   exact ⟨p,(nodes p).mpr ⟨s,st,t,tu,n,nw,pt,sync⟩,pt⟩
 
 /-- 对实际初等图，若完整目标行已传递，秩证书覆盖其中全部同步前缀。 -/
@@ -152,7 +152,7 @@ theoremₛ ka_rank_collapse_l {ω θ N c R K d S j P Q T U P' Q' T' U' D α H}
   have exists₀ := move.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨⟨D,dK⟩,
     (Formula.satisfies_exists_iff ..).mpr ⟨⟨α,aK⟩,(Formula.satisfies_exists_iff ..).mpr ⟨⟨H,hH⟩,witness⟩⟩⟩)
   simp only [Formula.satisfies_exists_iff] at exists₀
-  obtain_dep ⟨E,b,J,h⟩ := exists₀
+  haveₛ⟨E,b,J,h⟩ := exists₀
   exact_pack ⟨E.val, b.val, J.val, E.property, b.property, J.property, by transferₛ from h via src⟩
 
 end YesMetaZFC.SetTheory.Pmax

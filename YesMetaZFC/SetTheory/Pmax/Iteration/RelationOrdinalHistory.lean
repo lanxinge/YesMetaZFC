@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRecursionSyntax
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationOrdinalCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全长原关系迭代中的源序数共尾性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -68,7 +69,7 @@ theoremₛ il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R}
       haveₛ mq := d.elementary via [zq]
       haveₛ kpX := mq.native_models_l via []
       haveₛ pg := d.elementary via [mg]
-      obtain_dep ⟨a,an,oa,t,at₀,xt⟩ := (sat k).mp (ih k ki) kγ q n X S zq nk pre x xX
+      haveₛ⟨a,an,oa,t,at₀,xt⟩ := (sat k).mp (ih k ki) kγ q n X S zq nk pre x xX
         ((il_ord_native_l Z pre kpX xX).mpr ox)
       chaseₛ [pg.1] at t as ⟨u,uc,tu⟩
       have ll := (pg.relation_l I Z hw pre dst xy tu).mp xt
@@ -84,25 +85,25 @@ theoremₛ il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R}
       have eb := d.model_function.2 z b c bi zc
       subst b
       obtain ⟨rfl,rfl⟩ := smdl_unique_l I dst src
-      obtain_dep ⟨a,oa,ya⟩ := KP.ordinal_successor_l kp oy
+      haveₛ⟨a,oa,ya⟩ := KP.ordinal_successor_l kp oy
       chaseₛ [mf.1, a.property] at a.val as ⟨a',_,aa⟩
       have e := d.identity z f zf a.val a' aa
       exact_pack ⟨a.val,a.property,(il_ord_native_l Z src kp a.property).mpr oa,a',aa,e ▸ ya.predecessor_mem⟩
     · have hk := d.order.ordinal.transitive i hi k ks.predecessor_mem
-      obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z hk
-      obtain_dep ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ hk
-      obtain_dep ⟨l,ki⟩ := d.map_l Z (linear k i hi ks.predecessor_mem)
+      haveₛ⟨n,X,S,kn,pre⟩ := d.model_l Z hk
+      haveₛ⟨q,zq⟩ := il_root_map_l Z d linear hz zγ hk
+      haveₛ⟨l,ki⟩ := d.map_l Z (linear k i hi ks.predecessor_mem)
       haveₛ mq := d.elementary via [zq]
       haveₛ kpX := mq.native_models_l via []
       chaseₛ [mq.1] at κ as ⟨ζ,ζX,kζ⟩
       chaseₛ [mq.1] at J as ⟨J',_,jJ⟩
-      obtain_dep ⟨H,_,h⟩ := steps.2 i k hi ks
+      haveₛ⟨H,_,h⟩ := steps.2 i k hi ks
       haveₛ a := h .. zq kζ jJ kn pre bi dst ki
-      obtain_dep ⟨a,a',oa,aa,lt⟩ := fillₛ a.ordinal_cofinal_l via []
+      haveₛ⟨a,a',oa,aa,lt⟩ := a.ordinal_cofinal_l via []
       exact via ks.predecessor_mem kn pre ki zq a.property oa aa (.inr lt)
-    · obtain_dep ⟨k,ki,g,x,kg,xy⟩ := limits i b C T hi lim bi dst y hy
-      obtain_dep ⟨n,X,S,kn,pre⟩ := d.model_l Z (d.order.ordinal.transitive i hi k ki)
-      obtain_dep ⟨q,zq⟩ := fillₛ il_root_map_l via [d.order.ordinal.transitive i hi k ki]
+    · haveₛ⟨k,ki,g,x,kg,xy⟩ := limits i b C T hi lim bi dst y hy
+      haveₛ⟨n,X,S,kn,pre⟩ := d.model_l Z (d.order.ordinal.transitive i hi k ki)
+      haveₛ⟨q,zq⟩ := il_root_map_l via [d.order.ordinal.transitive i hi k ki]
       haveₛ mq := d.elementary via [zq]
       haveₛ pg := d.elementary via [kg]
       have ox := (fillₛ il_ord_arrow_l via [mq.native_models_l Z hw src pre kp]).mpr oy

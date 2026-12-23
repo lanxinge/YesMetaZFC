@@ -30,7 +30,7 @@ theoremₛ Tg_low_d.demand_reply_members_l
     M.mem pp w ∧ M.mem pb w ∧ M.mem ph w := by
   have fullPending : Td_pending_d I ω A k S pending :=
     ⟨tree,z,pair,(alphabet.1 z).mp chosen⟩
-  obtain_dep ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF hδ
+  haveₛ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF hδ
   have bound : Tg_bound_d I δ S ν := ⟨v_ordinal_l I hZ,hδν,Z,hZ,hS⟩
   exact ⟨by balance [Iff.mpr, pendingQuery.2, record.root, record.pending] ,
     by balance [Iff.mpr, boundQuery.2, record.root, record.height] ,

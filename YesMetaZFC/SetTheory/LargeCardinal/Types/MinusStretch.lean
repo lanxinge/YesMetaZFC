@@ -20,7 +20,7 @@ theoremₛ Et_stretch_d.minus_l {ω θ κ L F X R D t u D₀ v}
     (sub : M.MemberSubset t D) (minus : Tm_minus_d I ω D t u)
     (h : Et_stretch_d hZF ω κ L F X R t D₀ v) :
     ∃ w, Tm_minus_d I ω D₀ v w ∧ Et_stretch_d hZF ω κ L F X R u D₀ w := by
-  obtain_dep ⟨b, d, N, S, i, t', hm, hn, ultra, htt, cut⟩ := h
+  haveₛ⟨b, d, N, S, i, t', hm, hn, ultra, htt, cut⟩ := h
   have hi := ultra.elementary_l hZF hm.1 hn.1
   have hN := ultra.transitive_l hZF hn.1
   have trans := v_transitive_l I hX
@@ -30,7 +30,7 @@ theoremₛ Et_stretch_d.minus_l {ω θ κ L F X R D t u D₀ v}
   have image := (hi.type_minus_l hZF hω hX hθ hωX hN hm hn hDD htt huu).mp minus
   have slots' := hi.type_slots_l hZF hω trans hN hωX hm hn hDD slots
   have sub' := (hi.subset_l hZF hω trans hN hm hn htt hDD).mp sub
-  obtain_dep ⟨w, lower, cut'⟩ := fillₛ tm_minus_project_l via []
+  haveₛ⟨w, lower, cut'⟩ := tm_minus_project_l via []
   exact_pack ⟨w, lower, b, d, N, S, i, u', hm, hn, ultra, huu, cut'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

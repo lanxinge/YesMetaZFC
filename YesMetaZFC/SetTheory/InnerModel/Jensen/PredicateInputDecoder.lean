@@ -56,10 +56,10 @@ private theoremₛ sbc_addr_l (o) (tag : Rd_triple_d r p f d) :
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair fd
     exact h
   · intro h
-    obtain_dep ⟨a,ar,pa⟩ := (kpair_union_l M pz p).mpr (.inl rfl)
-    obtain_dep ⟨b,br,zb⟩ := (kpair_union_l M pz z).mpr (.inr rfl)
-    obtain_dep ⟨s,sz,fs⟩ := (kpair_union_l M fd f).mpr (.inl rfl)
-    obtain_dep ⟨t,tz,dt⟩ := (kpair_union_l M fd d).mpr (.inr rfl)
+    haveₛ⟨a,ar,pa⟩ := (kpair_union_l M pz p).mpr (.inl rfl)
+    haveₛ⟨b,br,zb⟩ := (kpair_union_l M pz z).mpr (.inr rfl)
+    haveₛ⟨s,sz,fs⟩ := (kpair_union_l M fd f).mpr (.inl rfl)
+    haveₛ⟨t,tz,dt⟩ := (kpair_union_l M fd d).mpr (.inr rfl)
     exact ⟨a,ar,p,pa,b,br,z,zb,pz,s,sz,f,fs,t,tz,d,dt,fd,h⟩
 
 /-- 两个默认参数具有相同的见证尾部。 -/
@@ -69,11 +69,11 @@ defₛ Sbc_param_d (o) (u v f d : M.Domain) : Prop :=
 
 theoremₛ Sbc_param_d.read_l (e : Extensional M) {o} (h : Sbc_param_d o u v f d) :
     Sbc_decode_d o x y v ↔ (y = d ∧ x = u) ∨ (y ≠ d ∧ Rd_entry_d x y f) := by
-  obtain_dep ⟨p,r,tag,same⟩ := h
+  haveₛ⟨p,r,tag,same⟩ := h
   cases o
   · obtain ⟨rfl,rfl⟩ := same
     balance [sbc_addr_l]
-  · obtain_dep ⟨w,rw,pw⟩ := same
+  · haveₛ⟨w,rw,pw⟩ := same
     have read := sbc_addr_l (x := x) (y := y) (w := w) true tag
     have eq : KPair_d M x p w ↔ x = u := ⟨fun h => kpair_unique_l M e h pw,fun h => h.symm ▸ pw⟩
     constructor
@@ -81,8 +81,8 @@ theoremₛ Sbc_param_d.read_l (e : Extensional M) {o} (h : Sbc_param_d o u v f d
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M src rw
       exact ((read.mp addr).imp_left (And.imp_right eq.mp))
     · intro yes
-      obtain_dep ⟨a,av,ra⟩ := (kpair_union_l M rw r).mpr (.inl rfl)
-      obtain_dep ⟨b,bv,wb⟩ := (kpair_union_l M rw w).mpr (.inr rfl)
+      haveₛ⟨a,av,ra⟩ := (kpair_union_l M rw r).mpr (.inl rfl)
+      haveₛ⟨b,bv,wb⟩ := (kpair_union_l M rw w).mpr (.inr rfl)
       exact ⟨a,av,r,ra,b,bv,w,wb,rw,read.mpr (yes.imp_left (And.imp_right eq.mpr))⟩
 
 end YesMetaZFC.SetTheory.InnerModel

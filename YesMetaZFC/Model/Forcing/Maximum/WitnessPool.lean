@@ -27,7 +27,7 @@ theoremₛ witness_pool_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env
   case total =>
     intro p _
     by_cases h : ∃ v, Name_d M B v ∧ Forces_d M B R z φ.code.erase (ρ.push v) p
-    · obtain_dep ⟨v, hv, hφ⟩ := h
+    · haveₛ⟨v, hv, hφ⟩ := h
       exact ⟨v, hv, fun _ _ _ => hφ⟩
     · exact ⟨e, hen, fun v hn hφ => (h ⟨v, hn, hφ⟩).elim⟩
   obtainₛ S, hS := ⟪s ∈ S₀ | Name_d(B, s)⟫
@@ -36,10 +36,10 @@ theoremₛ witness_pool_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env
   have hχ s p : χ.denote δ s p ↔ Forces_d M B R z φ.code.erase (ρ.push s) p := by
     simp only [schema_eval, χ, force_at_sat_l, args_cons_l, hδ]
     rfl
-  obtain_dep ⟨A, hA, _, hAE⟩ := name_comp_l M hZF χ δ B S (fun s hs => ((hS s).mp hs).2)
+  haveₛ⟨A, hA, _, hAE⟩ := name_comp_l M hZF χ δ B S (fun s hs => ((hS s).mp hs).2)
   refine ⟨A, hA, fun s p hsp => (hχ s p).mp (((hAE s p).mp hsp).2.2), ?_⟩
   intro p hp v hv hφ
-  obtain_dep ⟨s, hs, hsN, hw⟩ := hS₀ p hp
+  haveₛ⟨s, hs, hsN, hw⟩ := hS₀ p hp
   exact ⟨s, (hAE s p).mpr ⟨(hS s).mpr ⟨hs, hsN⟩, hp, (hχ s p).mpr (hw v hv hφ)⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

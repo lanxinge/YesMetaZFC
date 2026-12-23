@@ -41,14 +41,14 @@ theoremₛ mh_candidate_root_l {ω θ K c R N d S j χ X κ e T}
     apply (smem_formula_l I dst nK φ η).mpr
     transferₛ from (reg χN) along j
   have regular := (mh_h_regular_absolute_l Z hw lim wθ hK nK q).mp rt
-  obtain_dep ⟨μ,μθ,size⟩ := ZF.hmem_size_l I Z ((hK χ').mp χK)
+  haveₛ⟨μ,μθ,size⟩ := ZF.hmem_size_l I Z ((hK χ').mp χK)
   have χθ : M.mem χ' θ := by
     rcases regular.isCardinal.1.trichotomy Z.1 (lim.1.mem μθ) (KP.difference_exists_d kp)
       (KP.intersection_exists_d kp χ' μ) with same | below | above
     · exact (Z.1.eq_of_same_members χ' μ same).symm ▸ μθ
     · balance [lim.1.transitive]
     · exact (ZF.cardinal_not_le_member_l I Z regular.isCardinal above size).elim
-  obtain_dep ⟨_,_,native⟩ := mh_hereditary_image_l Z hw src dst map χj xy hX
+  haveₛ⟨_,_,native⟩ := mh_hereditary_image_l Z hw src dst map χj xy hX
   let ρ : Env (rt_model_l K nK) 2 := envₛ[q, ⟨Y,yK⟩]
   have hY : H_d I χ' Y := (mh_h_absolute_l Z hw lim wθ hK nK ρ (.bound 0) (.bound 1) χθ).mp
     ((smem_formula_l I dst nK (h_m (.bound 0) (.bound 1)) ρ).mpr native)
@@ -56,10 +56,10 @@ theoremₛ mh_candidate_root_l {ω θ K c R N d S j χ X κ e T}
   have wχ' := (map.member_l I Z hw src dst ww χj).mp wχ
   have kχ' := (map.member_l I Z hw src dst κj χj).mp kχ
   have kY := (map.member_l I Z hw src dst κj xy).mp kX
-  obtain_dep ⟨e',T',m',read⟩ := smdl_membership_l I Z ⟨κ',kY⟩
+  haveₛ⟨e',T',m',read⟩ := smdl_membership_l I Z ⟨κ',kY⟩
   let target : Smem_d I e' Y T' := ⟨m',read⟩
   have trY := ZF.h_transitive_l I Z hY
-  obtain_dep ⟨f,sub,fread⟩ := map.transitive_restrict_l Z wf hw trN trK src dst xy trX trY root target
+  haveₛ⟨f,sub,fread⟩ := map.transitive_restrict_l Z wf hw trN trK src dst xy trX trY root target
   have point := (fread κ κ').mpr ⟨kX,κj⟩
   exact ⟨by balance [mh_collapse_kp_l, regular.isLimitOrdinal] ,
     (mh_h_coded_theory_l CM hw regular.isLimitOrdinal wχ' hY target).pull_l I Z hw root.1 target.1 sub,
@@ -85,9 +85,9 @@ theoremₛ mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X
   let I₀ := kp_pair_l (ZF.modelsKP Z₀)
   have kY := (map.member_l I₀ Z₀ hw src dst κj Xj).mp kX
   have trY : M.TransitiveSet Y := by transferₛ from trX via map
-  obtain_dep ⟨e,U,model,mem⟩ := smdl_membership_l I₀ Z₀ ⟨κ',kY⟩
+  haveₛ⟨e,U,model,mem⟩ := smdl_membership_l I₀ Z₀ ⟨κ',kY⟩
   let target : Smem_d I₀ e Y U := ⟨model,mem⟩
-  obtain_dep ⟨f,sub,read⟩ := fillₛ map.transitive_restrict_l via []
+  haveₛ⟨f,sub,read⟩ := map.transitive_restrict_l via []
   have point := (read κ κ').mpr ⟨kX,κj⟩
   exact_pack ⟨by balance [mh_hereditary_image_l] ,trY,kY,e,U,f,target,sub,point,
     by balance [sub.native_models_l, root.1] ,by balance [th.map_l, root.1] ,

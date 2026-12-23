@@ -83,18 +83,18 @@ theoremₛ br_eval_exists_unique_l (hZF) .. (hw)
     (hV' a).trans ⟨And.right, fun ⟨C, W, h, ha⟩ => ⟨h.1 a (h.2.1 a ha), C, W, h, ha⟩⟩
   have agree {C W a} (h : Br_part_d T R L N U C W) (ha : M.mem a C) : M.mem a V ↔ M.mem a W := by
     refine ⟨fun hv => ?_, fun hv => (hV a).mpr ⟨C, W, h, hv⟩⟩
-    obtain_dep ⟨E, Z, hz, haz⟩ := (hV a).mp hv
+    haveₛ⟨E, Z, hz, haz⟩ := (hV a).mp hv
     balance [Iff.mp _ haz, br_agree_l, (hz.2.1 a haz)]
   have part : Br_part_d T R L N U A V := by
     refine ⟨fun a ha => ((hA' a).mp ha).1, ?_, ?_, ?_⟩
     · intro a ha
-      obtain_dep ⟨C, W, h, ha⟩ := (hV a).mp ha
+      haveₛ⟨C, W, h, ha⟩ := (hV a).mp ha
       balance [h.2.1]
     · intro a ha b hb hr
-      obtain_dep ⟨C, W, h, ha⟩ := (hA a).mp ha
+      haveₛ⟨C, W, h, ha⟩ := (hA a).mp ha
       balance [h.2.2.1]
     · intro a ha
-      obtain_dep ⟨C, W, h, ha⟩ := (hA a).mp ha
+      haveₛ⟨C, W, h, ha⟩ := (hA a).mp ha
       exact (agree h ha).trans ((h.2.2.2 a ha).trans
         (br_step_congr_l (fun b hb hr => (agree h (h.2.2.1 a ha b hb hr)).symm)))
   have full : M.MemberSubset T A := by
@@ -106,7 +106,7 @@ theoremₛ br_eval_exists_unique_l (hZF) .. (hw)
       classical
       by_cases h : M.mem a A
       · exact h
-      · obtain_dep ⟨C, W, hw, hac⟩ := br_extend_l hZF part ha h (fun b hb hr => (hψ b).mp (ih b hb hr))
+      · haveₛ⟨C, W, hw, hac⟩ := br_extend_l hZF part ha h (fun b hb hr => (hψ b).mp (ih b hb hr))
         balance via []))
     exact fun a ha => (hψ a).mp (all a ha)
   have ev : Br_eval_d T R L N U V := ⟨fun a ha => part.1 a (part.2.1 a ha),

@@ -21,7 +21,7 @@ noncomputable defₛ certificates (sentences) : AxiomPresentation (axioms senten
   sound i := List.getElem_mem i.isLt
   complete := by
     intro φ h
-    obtain_dep ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
+    haveₛ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
     exact ⟨⟨i, hi⟩, hφ⟩
 
 noncomputable defₛ entries (sentences) (key : Nat → Nat) : List ObjectFiniteTable.Entry :=
@@ -43,7 +43,7 @@ theoremₛ checked_sound {sentences} {key} {packet} {φ}
 
 theoremₛ checked_complete (sentences key) {φ : SetSentence}
     (h : axioms sentences φ) : ∃ packet, checked sentences key packet φ = true := by
-  obtain_dep ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
+  haveₛ⟨i, hi, hφ⟩ := List.mem_iff_getElem.mp h
   exact ⟨key i, (checked_eq_true_iff sentences key (key i) φ).mpr ⟨⟨i, hi⟩, rfl, hφ⟩⟩
 
 theoremₛ positive {T : SetTheory} (sentences key)

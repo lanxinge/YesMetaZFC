@@ -17,9 +17,9 @@ variable {θ F : M.Domain}
 
 theoremₛ Ra_fin_map_d.delta_l (m : Ra_fin_map_d k X A Y B f) (lx : Ra_level_d A X)
     (ty : M.TransitiveSet Y) (ne : ∃ x, M.mem x X) : Ra_delta_map_d k X Y f := by
-  obtain_dep ⟨x,xx⟩ := ne
-  obtain_dep ⟨_,_,_,_,_,_,_,_,sx,sy,g⟩ := m.traces_l Z lx ty xx
-  obtain_dep ⟨_,_,h⟩ := lx
+  haveₛ⟨x,xx⟩ := ne
+  haveₛ⟨_,_,_,_,_,_,_,_,sx,sy,g⟩ := m.traces_l Z lx ty xx
+  haveₛ⟨_,_,h⟩ := lx
   exact ⟨m.inject,fun {_ _} => g.base_l I k sx sy (ja_value_trans_l K h) ty⟩
 
 theoremₛ Ra_delta_map_d.club_l (m : Ra_delta_map_d k X Y f) (hw : M.IsOmega ω)

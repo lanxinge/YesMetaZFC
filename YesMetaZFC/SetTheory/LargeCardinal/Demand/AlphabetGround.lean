@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.RetractionFixed
 import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.Model.SetTheory.Demand.Reply
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # demanding 树沿历史收缩的实际逆像
 
@@ -39,7 +40,7 @@ theoremₛ Td_pull_d.node_l {ω A Y F π S T n s a b} (pull : Td_pull_d hZF ω A
       Fn0_d n A s ∧ ∃ t, Rd_entry_d s t π ∧ Tg_node_d I n S t a b := by
   constructor
   · rintro ⟨gs,ga,gb,q,hq,join⟩
-    obtain_dep ⟨_,m,s',t,a',b',_,fs',point,node,join'⟩ := (pull q).mp hq
+    haveₛ⟨_,m,s',t,a',b',_,fs',point,node,join'⟩ := (pull q).mp hq
     have eq := join'.1.2.eq hZF.1 join.1.2
     subst m
     have same := join.coordinates_l hZF join' gs ga gb
@@ -52,7 +53,7 @@ theoremₛ Td_pull_d.node_l {ω A Y F π S T n s a b} (pull : Td_pull_d hZF ω A
     have fb : Fn0_d n V b := fn0_of_function_l (ZF.modelsKP hZF)
       ⟨node.2.2.1.1,node.2.2.1.2,fun i hi => ((node.2.2.1.2 i).mp hi).imp fun b hb => ⟨bounds.2 i b hb,hb⟩⟩
     have f := fn0_function_l (ZF.modelsKP hZF) fs
-    obtain_dep ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hZF f
+    haveₛ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hZF f
       (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
     haveₛ fq := join.typed_l via []
     exact_pack ⟨⟨f.1,f.2.1⟩,node.2.1,node.2.2.1,q,
@@ -118,16 +119,16 @@ theoremₛ td_pull_bound_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (v)
   · rintro ⟨sub,read⟩ q
     constructor
     · intro hq
-      obtain_dep ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩ := (read q (sub q hq)).mp hq
-      obtain_dep ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
-      obtain_dep ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
+      haveₛ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩ := (read q (sub q hq)).mp hq
+      haveₛ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
+      haveₛ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
       exact_pack ⟨sub q hq,n,s,t,a,b,hn,fs,st,
         ⟨⟨(fn0_function_l (ZF.modelsKP hZF) ft).1,(fn0_function_l (ZF.modelsKP hZF) ft).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fb).1,(fn0_function_l (ZF.modelsKP hZF) fb).2.1⟩,p,hp,join⟩,joined⟩
     · rintro ⟨hq,n,s,t,a,b,hn,fs,st,node,join⟩
-      obtain_dep ⟨ft,fa,fb⟩ := fillₛ node.typed_l via []
-      obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
+      haveₛ⟨ft,fa,fb⟩ := node.typed_l via []
+      haveₛ⟨_,_,_,p,hp,joined⟩ := node
       exact (read q hq).mpr ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         t,(realSpace t).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         a,(leftSpace a).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
@@ -138,17 +139,17 @@ theoremₛ td_pull_bound_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (v)
     intro q hq
     constructor
     · intro hqT
-      obtain_dep ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hqT
-      obtain_dep ⟨ft,fa,fb⟩ := fillₛ node.typed_l via []
-      obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
+      haveₛ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hqT
+      haveₛ⟨ft,fa,fb⟩ := node.typed_l via []
+      haveₛ⟨_,_,_,p,hp,joined⟩ := node
       exact_pack ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         t,(realSpace t).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         a,(leftSpace a).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
         b,(rightSpace b).mpr ⟨n,hn,by balance [fn0_function_l]⟩,p,hp,st,
         (join_spec n t a b p).mpr ⟨ft,fa,fb,joined⟩, (join_spec n s a b q).mpr ⟨fs,fa,fb,join⟩⟩
     · rintro ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩
-      obtain_dep ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
-      obtain_dep ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
+      haveₛ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
+      haveₛ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
       exact (pull q).mpr ⟨hq,n,s,t,a,b,hn,fs,st,
         ⟨⟨(fn0_function_l (ZF.modelsKP hZF) ft).1,(fn0_function_l (ZF.modelsKP hZF) ft).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,
@@ -214,12 +215,12 @@ theoremₛ Td_alphabet_d.ground_l {ω A U V U₀ V₀ P Y F S}
     constructor
     · rintro ⟨q,i,p,x,a,b,t,hq,ip,px,ab,eq⟩
       obtain ⟨q₀,hq₀,rfl⟩ := (he S q).mp hq
-      obtain_dep ⟨_,_,fq⟩ := (space q₀).mp (tree.1 q₀ hq₀)
-      obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := (image_entries_l e he fq.1.1 i p).mp ip
-      obtain_dep ⟨x₀,_,t₀,ht₀,px₀⟩ := (triple p₀).mp (fq.output_mem_of_pairMember ip₀)
-      obtain_dep ⟨a₀,_,b₀,_,ab₀⟩ := (pair t₀).mp ht₀
-      obtain_dep ⟨ex,et⟩ := kpair_injective_l N (image_kpair_l e he px₀) px
-      obtain_dep ⟨ea,eb⟩ := kpair_injective_l N (et ▸ image_kpair_l e he ab₀) ab
+      haveₛ⟨_,_,fq⟩ := (space q₀).mp (tree.1 q₀ hq₀)
+      haveₛ⟨i₀,p₀,ip₀,rfl,rfl⟩ := (image_entries_l e he fq.1.1 i p).mp ip
+      haveₛ⟨x₀,_,t₀,ht₀,px₀⟩ := (triple p₀).mp (fq.output_mem_of_pairMember ip₀)
+      haveₛ⟨a₀,_,b₀,_,ab₀⟩ := (pair t₀).mp ht₀
+      haveₛ⟨ex,et⟩ := kpair_injective_l N (image_kpair_l e he px₀) px
+      haveₛ⟨ea,eb⟩ := kpair_injective_l N (et ▸ image_kpair_l e he ab₀) ab
       refine ⟨if side then b₀ else a₀,⟨q₀,i₀,p₀,x₀,a₀,b₀,t₀,hq₀,ip₀,px₀,ab₀,rfl⟩,?_⟩
       cases side <;> simp only [Bool.false_eq_true,↓reduceIte] at eq ⊢
       · balance [ea.trans]

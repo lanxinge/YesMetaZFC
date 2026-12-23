@@ -24,7 +24,7 @@ theoremₛ hmem_value_l {b κ t} {x : (E).Domain} (hb : U b) (hκ : M.IsOrdinal 
     (e : M.Domain → (E).Domain) (hi : Function.Injective e)
     (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) : Hmem_d J (e κ) x := by
-  obtain_dep ⟨T, μ, hT, hμ, ht⟩ := ht
+  haveₛ⟨T, μ, hT, hμ, ht⟩ := ht
   obtainₛ Y from ng_set_l O hZF hU T
   exact ZF.hmem_of_transitive_l J (preserves_zf_l O hZF hU)
     (ng_transitive_l O hZF hU hT.1 hY) ((hY x).mpr ⟨t, hT.2.1, hx⟩)
@@ -57,30 +57,30 @@ theoremₛ hmem_name_l {ω χ H b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardin
     (e : M.Domain → (E).Domain) (he : ∀ a y, y ∈ e a ↔ ∃ s, M.mem s a ∧ e s = y)
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     {x} (hx : Hmem_d J (e χ) x) : Ng_mem_d M B R z U H x := by
-  obtain_dep ⟨Y, α, hY, hα, F, hF⟩ := hx
+  haveₛ⟨Y, α, hY, hα, F, hF⟩ := hx
   obtain ⟨μ, hμ, rfl⟩ := (he χ α).mp hα
-  obtain_dep ⟨T, hTN, hTY⟩ := value_name_l Y
-  obtain_dep ⟨t, htN, htx⟩ := value_name_l x
-  obtain_dep ⟨f, hfN, hfF⟩ := value_name_l F
-  obtain_dep ⟨w, hw, hwN, _⟩ := zf_check_l M hZF (hU.proper b hb).1 μ
+  haveₛ⟨T, hTN, hTY⟩ := value_name_l Y
+  haveₛ⟨t, htN, htx⟩ := value_name_l x
+  haveₛ⟨f, hfN, hfF⟩ := value_name_l F
+  haveₛ⟨w, hw, hwN, _⟩ := zf_check_l M hZF (hU.proper b hb).1 μ
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   let η : Env E 1 := ⟨fun _ => Y, fun _ => Y⟩
   have hρ : Env_val_d hZF ρ η := by intro a; cases a <;> exact hTY
   have hclosed : (Formula.isTransitive (.bound 0) : Formula 1 1).FreeClosed := by
     simp [Formula.isTransitive, Definitional.Formula.FreeClosed]
-  obtain_dep ⟨a, ha, hat⟩ := (fillₛ forcing_truth_l via [hρ]).mpr
+  haveₛ⟨a, ha, hat⟩ := (fillₛ forcing_truth_l via [hρ]).mpr
     ((Formula.satisfies_isTransitive_iff _ _).mpr hY.1)
   have hι : Env_val_d hZF (fn_env_l T w f) (fn_env_l Y (e μ) F) := by
     intro v
     cases v with
     | free _ => exact hv μ w hw
     | bound i => revert i; rowₛ [hv μ w hw]
-  obtain_dep ⟨c, hc, hcf⟩ := (fillₛ forcing_truth_l via [inj_body_closed_l, hι]).mpr
+  haveₛ⟨c, hc, hcf⟩ := (fillₛ forcing_truth_l via [inj_body_closed_l, hι]).mpr
     ((Formula.satisfies_isInjectionFromTo_iff J (extension_ext_l O hZF hU) _ _ _ _).mpr hF)
-  obtain_dep ⟨d, hd, hdt⟩ := (qval_mem_forcing_l O hZF hU htx hTY).mpr hY.2.1
-  obtain_dep ⟨r, hr, hra, hrc⟩ := hU.directed a c ha hc
-  obtain_dep ⟨s, hs, hsr, hsd⟩ := hU.directed r d hr hd
-  obtain_dep ⟨q, hq, hqs, hqb⟩ := hU.directed s b hs hb
+  haveₛ⟨d, hd, hdt⟩ := (qval_mem_forcing_l O hZF hU htx hTY).mpr hY.2.1
+  haveₛ⟨r, hr, hra, hrc⟩ := hU.directed a c ha hc
+  haveₛ⟨s, hs, hsr, hsd⟩ := hU.directed r d hr hd
+  haveₛ⟨q, hq, hqs, hqb⟩ := hU.directed s b hs hb
   have hqr : Below_d M B R z q r := ⟨(hU.proper q hq).1, (hU.proper q hq).2,
     O.trans q s r (hU.proper q hq).1 (hU.proper s hs).1 (hU.proper r hr).1 hqs hsr⟩
   have hqa := below_trans_l O (hU.proper a ha).1 hqr ⟨(hU.proper r hr).1, (hU.proper r hr).2, hra⟩
@@ -95,9 +95,9 @@ theoremₛ hmem_name_l {ω χ H b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardin
     | bound i => revert i; rowₛ
   have hqt := (forces_regular_l O hZF _ ρ hρN).1 a q (hU.proper a ha).1 hqa hat
   have hqf := (forces_regular_l O hZF inj_body_m _ hιN).1 c q (hU.proper c hc).1 hqc hcf
-  obtain_dep ⟨v, hvq, hqfv⟩ := inj_name_check_l O hZF ⟨hTN, hwN, hfN, hqf⟩
+  haveₛ⟨v, hvq, hqfv⟩ := inj_name_check_l O hZF ⟨hTN, hwN, hfN, hqf⟩
     hqr.1 hqr.2.1 (hU.proper b hb).1 hqb hw
-  obtain_dep ⟨t', ht'H, ht'N, heq⟩ := h_name_reduce_l O hZFC hω hχ hωχ hH hB hμ hqr.1 hqfv hvq hqt htN
+  haveₛ⟨t', ht'H, ht'N, heq⟩ := h_name_reduce_l O hZFC hω hχ hωχ hH hB hμ hqr.1 hqfv hvq hqt htN
     (below_refl_l O hqr.1 hqr.2.1) ⟨hqr.1, fun p hp => hdt.2 p (below_trans_l O (hU.proper d hd).1 hp hqd)⟩
   obtainₛ y from name_value_l (R := R) (z := z) (U := U) ht'N
   exact ⟨t', ht'H, (qval_eq_l O hZF hU hy htx).mp ⟨q, hq, heq⟩ ▸ hy⟩
@@ -106,7 +106,7 @@ theoremₛ hmem_name_l {ω χ H b} (hω : M.IsOmega ω) (hχ : M.IsRegularCardin
 theoremₛ h_generic_l {ω χ H b Y} (hω hχ hωχ hH hB hb e) (hi : Function.Injective e)
     (he hv)
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U H x) : (E).IsRegularCardinal J (e χ) ∧ H_d J (e χ) Y := by
-  obtain_dep ⟨μ, hμ, hBμ⟩ := ZF.hmem_size_l I hZF ((hH B).mp hB)
+  haveₛ⟨μ, hμ, hBμ⟩ := ZF.hmem_size_l I hZF ((hH B).mp hB)
   refine ⟨by balance [small_regular_l] , fun x => (hY x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨t, ht, hx⟩
     balance [hmem_value_l, ((hH t).mp ht), hχ.isCardinal.1]

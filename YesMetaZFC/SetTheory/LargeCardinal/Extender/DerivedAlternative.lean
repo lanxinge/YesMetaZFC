@@ -33,7 +33,7 @@ theoremₛ eg_approach_quotient_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (num : Ra_local_size_d d b V) (cut : Ra_power_cut_d A b V d β X)
     (rv : M.mem r V) (gen : Ra_generated_d k ω A X r p) :
     ∃ S F G R, Fseq_space_d I ω ζ S ∧ Es_family_d I π d ζ S F ∧
-      Ew_source_d k ω d ζ X F ∧ En_source_d ω d ζ X F ∧ Ew_raw_d ω d ζ X F G R ∧
+      Ew_source_d k ω d ζ X F ∧ En_source_d ω d ζ X F ∧ Ew_raw_d ω d ζ X X F G R ∧
       ((∃ Y J f, Wc_map_d G R Y J ∧ Ew_diag_d d ζ J f ∧ Ra_delta_map_d k X Y f ∧
           Ra_cofinal_d Y f ∧ Eg_hull_d ω X f d ζ Y ∧ Eg_trace_d ω d ζ X f F ∧ Rd_entry_d d ζ f ∧
           ∀ x, M.mem x V → ∀ y, Rd_entry_d x y f ↔ Rd_entry_d x y π) ∨
@@ -41,12 +41,12 @@ theoremₛ eg_approach_quotient_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
           ∀ P, M.MemberSubset P N → M.CardinalLessOrEqual I P ω →
             Ew_pull_d k ω μ W₀ B L U j N A σ b V d W π ζ S F P)) := by
   haveₛ agree := cut.agree_l via []
-  obtain_dep ⟨S,F,G,R,seq,fam,base,norm,raw,quot⟩ :=
+  haveₛ⟨S,F,G,R,seq,fam,base,norm,raw,quot⟩ :=
     eg_derived_quotient_l Z hw lb.1 lv agree cut.ordinal cut.level map dz ld.2.1
   refine ⟨S,F,G,R,seq,fam,base,norm,raw,?_⟩
   by_cases wf : Wf_rel_d G R
   · exact .inl (quot.mp wf)
-  obtain_dep ⟨H',_,_,_,other,_,cover,_⟩ := st.realize j ju
+  haveₛ⟨H',_,_,_,other,_,cover,_⟩ := st.realize j ju
   obtain rfl := right.1.unique_l Z other.1
   have tn := right.2.1.1
   have full := (spred_s1_of_emb_l I Z hw right.2.2.1).bounded_l k tn tw

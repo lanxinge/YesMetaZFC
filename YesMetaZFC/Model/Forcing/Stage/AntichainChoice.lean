@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Stage.Embedding
 import YesMetaZFC.Model.Forcing.CCC.Syntax
 import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 模型内部的极大反链选择
 
@@ -29,8 +30,8 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 
 theoremₛ ac_pick_unique_l {B R z E F a b} (fn : M.IsSetFunction I E)
     (ha : Ac_pick_d B R z E F a) (hb : Ac_pick_d B R z E F b) : a = b := by
-  obtain_dep ⟨i,hi,ia,_⟩ := ha
-  obtain_dep ⟨j,hj,jb,_⟩ := hb
+  haveₛ⟨i,hi,ia,_⟩ := ha
+  haveₛ⟨j,hj,jb,_⟩ := hb
   have eq := hZF.1.eq_of_same_members i j (fun k => (hi k).trans (hj k).symm)
   subst j
   balance [fn.2]
@@ -54,42 +55,42 @@ theoremₛ antichain_enum_l {B R z D α E} (O : Cond_order_d M B R z)
         (fun hb => (hb.1 ⟨a,ha⟩).elim)
     · exact ⟨z,(sat f z).mpr (Or.inr ⟨has,rfl⟩),fun b hb => ((sat f b).mp hb).elim
         (fun hb => (has ⟨b,hb⟩).elim) And.right⟩
-  obtain_dep ⟨F,rec⟩ := ZF.recursiveSequence_exists hZF I ρ φ functional hα
+  haveₛ⟨F,rec⟩ := ZF.recursiveSequence_exists hZF I ρ φ functional hα
   have step i a (ia : Entry_d M i a F) : ∃ f, M.IsRestrictionOf I f F i ∧ Ac_step_d B R z E f a := by
-    obtain_dep ⟨f,cut,h⟩ := rec.2 i ((rec.1.2.2 i).mpr ⟨a,ia⟩) a ia
+    haveₛ⟨f,cut,h⟩ := rec.2 i ((rec.1.2.2 i).mpr ⟨a,ia⟩) a ia
     exact ⟨f,cut,(sat f a).mp h⟩
   have chosen i a (ia : Entry_d M i a F) (nz : a ≠ z) : ∃ f,
       M.IsRestrictionOf I f F i ∧ Ac_pick_d B R z E f a := by
-    obtain_dep ⟨f,cut,h⟩ := step i a ia
+    haveₛ⟨f,cut,h⟩ := step i a ia
     exact ⟨f,cut,h.elim id (fun h => (nz h.2).elim)⟩
   have bound i a (ia : Entry_d M i a F) (nz : a ≠ z) : M.mem a D ∧ M.mem a B := by
-    obtain_dep ⟨_,_,_,_,ja,ha,_⟩ := chosen i a ia nz
+    haveₛ⟨_,_,_,_,ja,ha,_⟩ := chosen i a ia nz
     exact ⟨fn.output_mem_of_pairMember ja,ha⟩
   obtainₛ A, member := ⟪a ∈ D | a ≠ z ∧ ∃ i, entry_sat_l(i, a, F)⟫
   have positive a (ha : M.mem a A) : M.mem a B ∧ a ≠ z := by
-    obtain_dep ⟨_,nz,i,ia⟩ := (member a).mp ha
+    haveₛ⟨_,nz,i,ia⟩ := (member a).mp ha
     exact ⟨(bound i a ia nz).2,nz⟩
   have incompatible {i j a b} (ia : Entry_d M i a F) (jb : Entry_d M j b F)
       (az : a ≠ z) (bz : b ≠ z) (ij : M.mem i j) : ¬ Cmp_d M B R z b a := by
-    obtain_dep ⟨f,cut,_,_,_,_,_,avoid⟩ := chosen j b jb bz
+    haveₛ⟨f,cut,_,_,_,_,_,avoid⟩ := chosen j b jb bz
     exact avoid i a ((cut.2 i a).mpr ⟨ij,ia⟩) az
   have antichain : Antichain_d M B R z A := by
     refine ⟨positive,fun a b ha hb compat => ?_⟩
-    obtain_dep ⟨_,az,i,ia⟩ := (member a).mp ha
-    obtain_dep ⟨_,bz,j,jb⟩ := (member b).mp hb
+    haveₛ⟨_,az,i,ia⟩ := (member a).mp ha
+    haveₛ⟨_,bz,j,jb⟩ := (member b).mp hb
     rcases hα.wellOrder.linear.compare i ((rec.1.2.2 i).mpr ⟨a,ia⟩) j ((rec.1.2.2 j).mpr ⟨b,jb⟩) with eq | ij | ji
     · have eq := hZF.1.eq_of_same_members i j eq
       subst j
       balance [rec.1.2.1.2]
-    · obtain_dep ⟨r,hr,rb⟩ := compat
+    · haveₛ⟨r,hr,rb⟩ := compat
       exact (incompatible ia jb az bz ij ⟨r,⟨hr.1,hr.2.1,rb⟩,hr.2.2⟩).elim
     · exact (incompatible jb ia bz az ji compat).elim
   refine ⟨A,fun a ha => ((member a).mp ha).1,antichain,fun q hq hqB qz => ?_⟩
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨i,hi,iq⟩ := onto q hq
-  obtain_dep ⟨a,ia⟩ := (rec.1.2.2 i).mp hi
-  obtain_dep ⟨f,cut,h⟩ := step i a ia
+  haveₛ⟨i,hi,iq⟩ := onto q hq
+  haveₛ⟨a,ia⟩ := (rec.1.2.2 i).mp hi
+  haveₛ⟨f,cut,h⟩ := step i a ia
   have ready : Ac_pick_d B R z E f q := by
     refine_pack ⟨i,(rec.1.restriction hi cut).2.2,iq,hqB,qz,fun j r jr rz compat => ?_⟩
     have jrF := ((cut.2 j r).mp jr).2
@@ -102,7 +103,7 @@ theoremₛ antichain_enum_l {B R z D α E} (O : Cond_order_d M B R z)
 theoremₛ antichain_subset_l (hZFC : M.Models ZFC) .. (O) (D : M.Domain) :
     ∃ A, M.MemberSubset A D ∧ Antichain_d M B R z A ∧
       ∀ q, M.mem q D → M.mem q B → q ≠ z → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
-  obtain_dep ⟨α,E,hα,fn,onto⟩ := ZFC.ordinal_enum_l hZFC (kpair_interpretation_l M hZFC.1
+  haveₛ⟨α,E,hα,fn,onto⟩ := ZFC.ordinal_enum_l hZFC (kpair_interpretation_l M hZFC.1
     (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) D
   balance [antichain_enum_l, ZFC.models_zf_l]
 

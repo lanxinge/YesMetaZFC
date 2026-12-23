@@ -30,25 +30,25 @@ def Ew_positions_d (ω ζ A Q h f : M.Domain) : Prop :=
 
 theoremₛ ew_used_l (hw : M.IsOmega ω) (seq : Fseq_space_d I ω ζ S) (fa : Fn0_d ω S A) :
     ∃ C, M.MemberSubset C ζ ∧ M.CardinalLessOrEqual I C ω ∧ Ew_coords_d A C := by
-  obtain_dep ⟨C,size,ran⟩ := ec_coordinates_l Z hw seq fa
+  haveₛ⟨C,size,ran⟩ := ec_coordinates_l Z hw seq fa
   refine ⟨C,?_,size,fun i a u x ia ux => (ran x).mpr ⟨i,a,u,ia,ux⟩⟩
   intro x xc
-  obtain_dep ⟨_,a,_,ia,ux⟩ := (ran x).mp xc
-  obtain_dep ⟨_,_,fn⟩ := (seq a).mp (fa.bound_l ia).2
+  haveₛ⟨_,a,_,ia,ux⟩ := (ran x).mp xc
+  haveₛ⟨_,_,fn⟩ := (seq a).mp (fa.bound_l ia).2
   chaseₛ
 
 theoremₛ ew_number_l (hw) (ne : ∃ x, M.mem x ζ)
     (sub : M.MemberSubset C ζ) (size : M.CardinalLessOrEqual I C ω) :
     ∃ h f, Fn0_d ζ ω h ∧ Fn0_d ω ζ f ∧
       ∀ x t, M.mem x C → Rd_entry_d x t h → Rd_entry_d t x f := by
-  obtain_dep ⟨r,inj⟩ := size
-  obtain_dep ⟨b,fb,id⟩ := fn0_identity_l k C
+  haveₛ⟨r,inj⟩ := size
+  haveₛ⟨b,fb,id⟩ := fn0_identity_l k C
   have inc : Co_inj0_d C ζ b := ⟨fb.mono_target_l sub,fun _ _ _ _ _ _ ix jx =>
     ((id _ _).mp ix).2.trans ((id _ _).mp jx).2.symm⟩
   have fr := (co_inj0_iff_l k).mpr inj
-  obtain_dep ⟨z,_,zw⟩ := hw.1.1
-  obtain_dep ⟨h,fh,br⟩ := ew_extend_l Z ⟨z,zw⟩ inc fr.1
-  obtain_dep ⟨f,ff,rb⟩ := ew_extend_l Z ne fr inc.1
+  haveₛ⟨z,_,zw⟩ := hw.1.1
+  haveₛ⟨h,fh,br⟩ := ew_extend_l Z ⟨z,zw⟩ inc fr.1
+  haveₛ⟨f,ff,rb⟩ := ew_extend_l Z ne fr inc.1
   refine ⟨h,f,fh,ff,fun x t xc xt => ?_⟩
   have xx := (id x x).mpr ⟨xc,rfl⟩
   exact (rb.value_l fr.1 ff ((br.value_l inc.1 fh xx).mpr xt)).mp xx
@@ -62,10 +62,10 @@ theoremₛ ew_positions_l (seq fa)
     ∃ n ∈ ω, Fn0_d(n,ζ,a) ∧ Cp0_d(n,ζ,ω,a,h,q)⟫ using I
   case total =>
     intro i iw
-    obtain_dep ⟨a,as',ia⟩ := fa.2.1 i iw
-    obtain_dep ⟨n,nw,fun'⟩ := (seq a).mp as'
+    haveₛ⟨a,as',ia⟩ := fa.2.1 i iw
+    haveₛ⟨n,nw,fun'⟩ := (seq a).mp as'
     have an := fn0_of_function_l k fun'
-    obtain_dep ⟨q,c⟩ := cp0_exists_l k an fh
+    haveₛ⟨q,c⟩ := cp0_exists_l k an fh
     balance via []
   case bound =>
     rintro _ q _ ⟨_,_,n,nw,_,c⟩
@@ -77,11 +77,11 @@ theoremₛ ew_positions_l (seq fa)
     balance [cp0_unique_l, Z.1]
   refine ⟨Q,fn0_of_function_l k fn,?_⟩
   intro i a q ia iq
-  obtain_dep ⟨_,b,ib,n,nw,an,comp⟩ := (read i q).mp iq
+  haveₛ⟨_,b,ib,n,nw,an,comp⟩ := (read i q).mp iq
   obtain rfl := (fn0_function_l k fa).1.2 i a b ia ib
   refine ⟨n,nw,comp,an,fun u un => ?_⟩
-  obtain_dep ⟨x,xz,ux⟩ := an.2.1 u un
-  obtain_dep ⟨t,tw,xt⟩ := fh.2.1 x xz
+  haveₛ⟨x,xz,ux⟩ := an.2.1 u un
+  haveₛ⟨t,tw,xt⟩ := fh.2.1 x xz
   exact ⟨t,tw,x,xz,(comp.value_l an fh ux).mpr xt,back x t (cover i a u x ia ux) xt,ux⟩
 
 include Z in
@@ -90,10 +90,10 @@ theoremₛ Ew_positions_d.evaluate_l (read : Ew_positions_d ω ζ A Q h f)
     (ia : Rd_entry_d i a A) (iq : Rd_entry_d i q Q)
     (an : Fn0_d n ζ a) (ql : Fn0_d m ω q) (qu : Cp0_d m ω d q g u) :
     Cp0_d n ζ d a e u := by
-  obtain_dep ⟨r,_,aq,qa⟩ := read i a q ia iq
+  haveₛ⟨r,_,aq,qa⟩ := read i a q ia iq
   obtain rfl := an.domain_eq_l Z.1 qa.1
   obtain rfl := aq.1.domain_eq_l Z.1 ql
-  obtain_dep ⟨t,at'⟩ := cp0_exists_l k an he.1
+  haveₛ⟨t,at'⟩ := cp0_exists_l k an he.1
   exact (cp0_unique_l Z.1 aq.1 fg (fillₛ Cp0_d.assoc_l via []) qu) ▸ at'
 
 end YesMetaZFC.SetTheory.LargeCardinal

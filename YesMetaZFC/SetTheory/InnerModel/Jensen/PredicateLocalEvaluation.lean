@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderTrace
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalTemplate
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredLayer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在非传递闭集中恢复规范序与零级求值图
 
@@ -41,8 +42,8 @@ variable (t : Ra_measured_m k ω d U W Y P) (h : Rd_local_d W C) (vc : M.mem t.V
 include t h vc
 
 theoremₛ Ra_measured_m.local_order_l : Rd_enclosed_d C t.L := by
-  obtain_dep ⟨φ,pr,hc,read⟩ := pr_order_test_l Z
-  obtain_dep ⟨Q,qc,rel⟩ := h.sigma_l I k vc t.model pr hc (D := fun x y => Rd_entry_d x y t.L)
+  haveₛ⟨φ,pr,hc,read⟩ := pr_order_test_l Z
+  haveₛ⟨Q,qc,rel⟩ := h.sigma_l I k vc t.model pr hc (D := fun x y => Rd_entry_d x y t.L)
     (read t.old t.layer t.rank t.order t.model)
   have bound := t.order.bound_l K t.rank
   have eq : t.L = Q := by
@@ -58,13 +59,13 @@ theoremₛ Ra_measured_m.local_order_l : Rd_enclosed_d C t.L := by
   balance [h.inner, rd_opair_value_l, Z.1] via [bound]
 
 theoremₛ Ra_measured_m.local_flag_l : Rd_enclosed_d C t.G := by
-  obtain_dep ⟨φ,pr,hc,read⟩ := pr_sw_query_test_l Z
-  obtain_dep ⟨Q,qc,rel⟩ := h.sigma_l I k vc t.model pr hc (D := Ra_sw_query_d k t.V W t.L)
+  haveₛ⟨φ,pr,hc,read⟩ := pr_sw_query_test_l Z
+  haveₛ⟨Q,qc,rel⟩ := h.sigma_l I k vc t.model pr hc (D := Ra_sw_query_d k t.V W t.L)
     (read t.old t.layer t.rank t.order t.model)
   have qe : Rd_enclosed_d C Q := by
     refine h.subset_l k qc ?_
     intro p pq
-    obtain_dep ⟨x,xw,y,yw,tag⟩ := rel.bounded_l p pq
+    haveₛ⟨x,xw,y,yw,tag⟩ := rel.bounded_l p pq
     exact h.inner .opair x y x xw yw xw p (rd_opair_value_l Z.1 tag)
   let ψ : Delta0BinarySchema 1 := {
     code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
@@ -74,7 +75,7 @@ theoremₛ Ra_measured_m.local_flag_l : Rd_enclosed_d C t.G := by
       ψ.denote ρ z x ↔ Ra_sw_query_d k t.V W t.L x z := by
     simp only [ψ,schema_read,rd_entry0_sat_l Z.1]
     exact (rel.entry_l k).trans ((and_iff_right xw).trans (and_iff_right zw))
-  obtain_dep ⟨G,gc,fn,run⟩ := h.answers_l k ψ ρ (fun _ => qe) sat (by
+  haveₛ⟨G,gc,fn,run⟩ := h.answers_l k ψ ρ (fun _ => qe) sat (by
     rintro _ _ _ _ _ _ ⟨_,_,_,_,_,_,_,_,p,v⟩ ⟨_,_,_,_,_,_,_,_,r,w⟩
     obtain ⟨rfl,rfl,rfl,rfl⟩ := p.unique_l r
     exact v.unique_l w (t.well_l Z))
@@ -86,12 +87,12 @@ theoremₛ Ra_measured_m.local_eval_l : M.mem t.H C := by
     code := closedₛ set! (q y X G) ⟪⌜ra_tm_at_m⌝ₚ(X, G, q, y)⟫
     delta0 := deltaₛ ra_tm_at_delta_l .. }
   have total := ra_tm_at_total_l Z h.trans h.inner t.base.functions_l.1
-  obtain_dep ⟨H,hc,fn,row⟩ := h.function_l k φ envₛ[W, t.G]
+  haveₛ⟨H,hc,fn,row⟩ := h.function_l k φ envₛ[W, t.G]
     (Fin.cases (h.self_l k) (fun _ => t.local_flag_l Z h vc)) (P := Ra_tm_at_d k W t.G)
     (fun _ _ _ _ => readₛ ra_tm_at_sat_l k ..)
     (fun x xw => (total x xw).imp fun _ v => ⟨v.1,v.2.1⟩) (by
       intro x y z xw _ _ a b
-      obtain_dep ⟨_,_,_,eq⟩ := total x xw
+      haveₛ⟨_,_,_,eq⟩ := total x xw
       balance [eq])
   have eval : Ra_tm_graph_d k W t.G H := ⟨fn0_function_l k fn,row⟩
   exact eval.unique_l Z h.trans h.inner t.base.functions_l.1 t.base.unfold_l.2.1 ▸ hc

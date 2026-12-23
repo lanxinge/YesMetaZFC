@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.BadShell
 import YesMetaZFC.Model.SetTheory.Reflection.FinitaryHull
 import YesMetaZFC.SetTheory.Stationary.BadShellAbsolute
 import YesMetaZFC.SetTheory.Stationary.FullPredense
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FullCaptureTarget
 /-! # 传递目标内的有界捕获壳
@@ -35,8 +36,8 @@ theoremₛ ft_target_capture_l {X} {w U μ A E b t}
       (𝒩).MemberSubset A Y ∧ M.MemberSubset Y.val X ∧ Ch_capture_d E Y := by
   let K : (𝒩).Models KP := ZF.modelsKP Zₙ
   have wn := rt_omega_l tr nn Z.1 w hw
-  obtain_dep ⟨o,_,ow⟩ := wn.1.1
-  obtain_dep ⟨i,infw⟩ := inf.2
+  haveₛ⟨o,_,ow⟩ := wn.1.1
+  haveₛ⟨i,infw⟩ := inf.2
   chaseₛ [infw] at o as ⟨n,nμ,_⟩
   obtainₛ B, one := ⟪{b}⟫
   obtainₛ f, ff, _ := ⟪B ↦ n⟫ using J
@@ -55,13 +56,13 @@ theoremₛ ft_target_capture_l {X} {w U μ A E b t}
       · have eq : x = b.val := congrArg Subtype.val ((one y).mp hb)
         exact eq.symm ▸ bx
       · exact hit.1 x ht
-  obtain_dep ⟨Y,hull,minimal⟩ := rt_fc_hull_l Z tr nn Zₙ w U T D F P hw skolem.graph inU
+  haveₛ⟨Y,hull,minimal⟩ := rt_fc_hull_l Z tr nn Zₙ w U T D F P hw skolem.graph inU
   obtainₛ j, jw := ⟪idₛ(w)⟫ using J
-  obtain_dep ⟨g,gt⟩ := ZF.countable_product_l J Zₙ wn (scode_countable_l J Zₙ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
+  haveₛ⟨g,gt⟩ := ZF.countable_product_l J Zₙ wn (scode_countable_l J Zₙ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
   haveₛ tm := ZF.exists_compositionInjection via [Zₙ]
   have size := mh_finitary_bound_l J C wn inf skolem.params skolem.domain skolem.graph tm sml hull
   have point := skolem.point_mem_l J Zₙ wn model.1 hull.2.2.1
-  obtain_dep ⟨v,S,sub,elem⟩ := selem_of_skolem_l J Zₙ wn model.1 skolem.codes hull.2.1 point
+  haveₛ⟨v,S,sub,elem⟩ := selem_of_skolem_l J Zₙ wn model.1 skolem.codes hull.2.1 point
     (skolem.closed_l J hull.2.1 hull.2.2.1)
   haveₛ yx := minimal via []
   have ty : (𝒩).MemberSubset t Y := fun x hx => hull.1 x ((pa x).mpr (.inr ((hL x).mpr (.inr hx))))
@@ -211,7 +212,7 @@ private theoremₛ fsp_bad_incompatible_l
   have wV := ZF.v_ordinal_mem_l I Z rank wδ
   have κV := ZF.v_ordinal_mem_l I Z rank κδ
   have kp : M.MemberSubset K P := fun x hx => (pow x).mpr (v_transitive_l I rk x hx)
-  obtain_dep ⟨_,_,mx,mn,map,zx,zn⟩ := h.models
+  haveₛ⟨_,_,mx,mn,map,zx,zn⟩ := h.models
   chaseₛ [map.1] at P as ⟨P',pn,ip⟩
   have k'n := map.1.1.output_mem_of_pairMember ik
   have e'n := map.1.1.output_mem_of_pairMember ie
@@ -241,28 +242,28 @@ private theoremₛ fsp_bad_incompatible_l
   have inf : N₀.IsInfiniteCardinal J w u :=
     ⟨cardinal,ZF.exists_inclusionInjection nZ J (fun x hx => mμ.1.1.transitive ω wμ x.val hx)⟩
   have bp : N₀.mem b' p := kp' b bK'
-  obtain_dep ⟨d,T,m,r⟩ := smdl_membership_l J nZ ⟨b',bp⟩
+  haveₛ⟨d,T,m,r⟩ := smdl_membership_l J nZ ⟨b',bp⟩
   have model : Smem_d J d p T := ⟨m,r⟩
-  obtain_dep ⟨z,C₀,Q₀,T₀,D₀,F₀,skolem⟩ := ssk_exists_l J nC wn d m.2.1
+  haveₛ⟨z,C₀,Q₀,T₀,D₀,F₀,skolem⟩ := ssk_exists_l J nC wn d m.2.1
   obtainₛ j, jw := ⟪idₛ(w)⟫ using J
-  obtain_dep ⟨f,ft⟩ := ZF.countable_product_l J nZ wn (scode_countable_l J nZ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
+  haveₛ⟨f,ft⟩ := ZF.countable_product_l J nZ wn (scode_countable_l J nZ wn skolem.codes) ⟨j,jw.1⟩ skolem.labels
   have label : M.CardinalLessOrEqual I T₀.val ω := ⟨f.val,(injRead f T₀ w).mp ft⟩
   -- 原全塔共同加强选出一个包含嵌入图与目标 Skolem 图的大壳。
-  obtain_dep ⟨_,Y,S₁,yc,sc⟩ := hc
+  haveₛ⟨_,Y,S₁,yc,sc⟩ := hc
   let v : Fin 5 → M.Domain := fun n => [ω,i,T₀.val,F₀.val,b].get n
-  obtain_dep ⟨A₀,finite,a₀⟩ := ZF.finite_params_l I Z hw v
+  haveₛ⟨A₀,finite,a₀⟩ := ZF.finite_params_l I Z hw v
   obtainₛ A₁, add := ⟪A₀ ∪ {Y}⟫
-  obtain_dep ⟨χ,H,rχ,wχ,hH,aH⟩ := ZFC.h_cover_l I C hw A₁
+  haveₛ⟨χ,H,rχ,wχ,hH,aH⟩ := ZFC.h_cover_l I C hw A₁
   have ht := ZF.h_transitive_l I Z hH
   have va n : M.mem (v n) A₁ := (add _).mpr (.inl ((a₀ _).mpr ⟨n,rfl⟩))
   have yH := ht A₁ aH Y ((add Y).mpr (.inr rfl))
   have wH := ht A₁ aH ω (va 0)
-  obtain_dep ⟨l,Rh,mh,rh⟩ := smdl_membership_l I Z ⟨ω,wH⟩
+  haveₛ⟨l,Rh,mh,rh⟩ := smdl_membership_l I Z ⟨ω,wH⟩
   have source : Smem_d I l H Rh := ⟨mh,rh⟩
   have infχ : M.IsInfiniteCardinal I ω χ :=
     ⟨rχ.isCardinal,ZF.exists_inclusionInjection Z I (rχ.isCardinal.1.transitive ω wχ)⟩
-  obtain_dep ⟨ν,hν,g,gy⟩ := ZF.hmem_size_l I Z ((hH Y).mp yH)
-  obtain_dep ⟨X,m₀,R₀,sx,ex,seed,_,x,xc,xY⟩ := mh_stationary_initial_l I C hw infχ mh
+  haveₛ⟨ν,hν,g,gy⟩ := ZF.hmem_size_l I Z ((hH Y).mp yH)
+  haveₛ⟨X,m₀,R₀,sx,ex,seed,_,x,xc,xY⟩ := mh_stationary_initial_l I C hw infχ mh
     (ht A₁ aH) (ZF.countable_insert_l I Z hw (ZF.finite_countable_l I Z hw finite) add) (ht Y yH)
     (fun t tc => by
       letₛ a := ⟪t ↪ Y⟫ using I via (sc.2.1 t tc)
@@ -276,8 +277,8 @@ private theoremₛ fsp_bad_incompatible_l
   have hxb := seed _ (va 4)
   obtainₛ Yb, ud := ⟪⋃b⟫
   have pd := stat.union_l I Z hw
-  obtain_dep ⟨X₀,x₀,xp⟩ := (ft_le_read_l Z.1 yc pd cd).2 x xc
-  obtain_dep ⟨t,tb,xt⟩ := (ft_le_read_l Z.1 yc ud cb).2 x xc
+  haveₛ⟨X₀,x₀,xp⟩ := (ft_le_read_l Z.1 yc pd cd).2 x xc
+  haveₛ⟨t,tb,xt⟩ := (ft_le_read_l Z.1 yc ud cb).2 x xc
   have zp := Sp_inter_d.comp_l ((ft_le_read_l Z.1 yc pd cd).1) xY xp
   have tbX := Sp_inter_d.comp_l ((ft_le_read_l Z.1 yc ud cb).1) xY xt
   have hit : Ch_hit_d b X t := ⟨fun y hy => ((tbX y).mp hy).1,fun y hy => (ud y).mp ((tbX y).mp hy).2,
@@ -286,7 +287,7 @@ private theoremₛ fsp_bad_incompatible_l
   have tW := ZF.v_mono_l I Z rμ rW (rl.1.transitive μ μL) t tμ
   let t' : N₀.Domain := ⟨t,h.cover t tW⟩
   haveₛ sizeU := ZFC.inaccessible_hereditary_l via [mμ.regular_l I Z, mμ.strong_limit_l I C]
-  obtain_dep ⟨ζ,ζμ,l,lt⟩ := ZF.hmem_size_l I Z ((sizeU t).mp tμ)
+  haveₛ⟨ζ,ζμ,l,lt⟩ := ZF.hmem_size_l I Z ((sizeU t).mp tμ)
   obtainₛ q, hq := ⟪ζ ↪ μ⟫ using I via (mμ.1.1.transitive ζ ζμ)
   obtainₛ g, gt := ⟪q ∘ l⟫
   have gW := cw_function_rank_l Z rl rW tW μW gt.1
@@ -295,8 +296,8 @@ private theoremₛ fsp_bad_incompatible_l
   have xP : M.MemberSubset X₀ P := fun y hy => ((zp y).mp hy).2
   haveₛ xV := v_subset_mem_l via [xP]
   chaseₛ [map.1] at X₀ as ⟨X₁,xn,iz⟩
-  obtain_dep ⟨η,ηκ,small⟩ := (bad X₀ x₀).2.1
-  obtain_dep ⟨s,sn',si,points,low⟩ := h.small_low_trace_l Z hw rank lim rW rl κL rk ik ηκ xV small iz
+  haveₛ⟨η,ηκ,small⟩ := (bad X₀ x₀).2.1
+  haveₛ⟨s,sn',si,points,low⟩ := h.small_low_trace_l Z hw rank lim rW rl κL rk ik ηκ xV small iz
   have ηW := v_transitive_l I rW κ κW η ηκ
   let v' : N₀.Domain := ⟨η,h.cover η ηW⟩
   let x' : N₀.Domain := ⟨X₁,xn⟩
@@ -305,20 +306,20 @@ private theoremₛ fsp_bad_incompatible_l
     ((injRead ⟨s,sn'⟩ x' v').mpr si) hz
   have xx : M.MemberSubset X₁ X := by
     intro y hy
-    obtain_dep ⟨z,hz,zy⟩ := (points y).mp hy
+    haveₛ⟨z,hz,zy⟩ := (points y).mp hy
     balance [mh_function_value_mem_l Z, ((zp z).mp hz).1, fn0_of_function_l, map.1.1]
   have xp' := (map.subset_l Z hw vt nt mx mn iz ip).mp xP
   have tp' : N₀.MemberSubset t' p := fun y hy => kp' y.val
     (h.image_cover_l Z hw rank lim rW rk ik y.val (v_transitive_l I rW t tW y.val hy))
   have cf := ch_skolem_closed_l C hw rχ wχ hH source sx ex hx₀ hxT hxF label
     ((rt_fn_l nt sn Z.1 D₀ p F₀).mp (fn0_of_function_l (ZF.modelsKP nZ) skolem.graph))
-  obtain_dep ⟨Y',ey,sy,xy,yX,cap⟩ := ft_target_capture_l Z nt sn nC (w := w) (U := p) (E := e') (b := b') (t := t') hw inf
+  haveₛ⟨Y',ey,sy,xy,yX,cap⟩ := ft_target_capture_l Z nt sn nC (w := w) (U := p) (E := e') (b := b') (t := t') hw inf
     ((rt_member_subset_l nt sn x' p).mpr xp') xx smallx (kp' b bK') bE hxb tp' tb hit smallt model skolem cf
   obtainₛ C₁, cut := ⟪z ∈ X₀ | z ∈ K⟫
   obtainₛ i, ii := ⟪C₁ ↪ X₀⟫ using I via (fun y hy => ((cut y).mp hy).1)
-  obtain_dep ⟨j,jj⟩ := small
+  haveₛ⟨j,jj⟩ := small
   obtainₛ f, ff := ⟪idₛ(C₁)⟫ using I
-  obtain_dep ⟨β,H₀,hββ,rH₀,fH₀⟩ := ZF.v_small_range_l Z (meas.regular_l I Z) ηκ
+  haveₛ⟨β,H₀,hββ,rH₀,fH₀⟩ := ZF.v_small_range_l Z (meas.regular_l I Z) ηκ
     (ZF.exists_compositionInjection Z I ii jj) rk (ff.1.1.mono_target_l I (fun y hy => ((cut y).mp hy).2))
   have bound y (hy : M.mem y X₀) (hk : M.mem y K) : M.mem y H₀ := by
     balance [fH₀.output_mem_of_pairMember] via [ff.2 y ((cut y).mpr ⟨hy,hk⟩)]
@@ -376,9 +377,9 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
         ∀ X, Bh_elem_d I ω U X → Fsp_small_d I κ X → M.mem κ X → M.mem E X →
           Fs_closed_d I ω G X → Fsp_extend_d I ω κ K U E X := by
   classical
-  obtain_dep ⟨κ,K,A,hκ,meas,rK,haK,family⟩ := fillₛ ft_woodin_rows_l via []
+  haveₛ⟨κ,K,A,hκ,meas,rK,haK,family⟩ := ft_woodin_rows_l via []
   have original := wd
-  obtain_dep ⟨w,_,ho,hwδ,reg,_,_,_⟩ := wd
+  haveₛ⟨w,_,ho,hwδ,reg,_,_,_⟩ := wd
   have eq : w = ω := ho.eq_l Z.1 hw
   subst w
   let Q := ZF.modelsKP Z
@@ -387,9 +388,9 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
   have κV := ZF.v_ordinal_mem_l I Z rank hκ
   refine_pack ⟨κ,K,hκ,meas,rK,haK,fun n D hnk nd => ?_⟩
   obtainₛ U, pow := ⟪𝒫(K)⟫
-  obtain_dep ⟨E,cut⟩ := sp_inter_exists_l Q D K
-  obtain_dep ⟨B,bad⟩ := fsp_bad_exists_l I Z ω κ K U E
-  obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw U
+  haveₛ⟨E,cut⟩ := sp_inter_exists_l Q D K
+  haveₛ⟨B,bad⟩ := fsp_bad_exists_l I Z ω κ K U E
+  haveₛ⟨S,space⟩ := ZF.fseq_space_exists_l I Z hw U
   have eK : M.MemberSubset E K := fun x hx => ((cut x).mp hx).1
   haveₛ uV := v_power_mem_l via []
   haveₛ eV := v_subset_mem_l via []
@@ -400,22 +401,22 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
     (fun X hX => (power X).mpr (sub X hX))
   have nonstationary : ¬ Fs_stationary_d I ω U S B := by
     intro stat
-    obtain_dep ⟨b,bd,hb,c,hc,cb,bc⟩ := tasks n D nd B ⟨bV,U,S,stat.union_l I Z hw,stat⟩
-    obtain_dep ⟨ξ,T,hξ,rT,bt⟩ := ZF.v_list_bound_l I Z rank lim [b,κ] (by
+    haveₛ⟨b,bd,hb,c,hc,cb,bc⟩ := tasks n D nd B ⟨bV,U,S,stat.union_l I Z hw,stat⟩
+    haveₛ⟨ξ,T,hξ,rT,bt⟩ := ZF.v_list_bound_l I Z rank lim [b,κ] (by
       intro x hx
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
       rcases hx with rfl | rfl
       · exact hb.1
       · exact κV)
     -- 取一个高于临界点和捕获条件的可测层，统一界定目标的两份种子。
-    obtain_dep ⟨μ,ξμ,μδ,mμ⟩ := woodin_measurable_above_l I Z original hξ
+    haveₛ⟨μ,ξμ,μδ,mμ⟩ := woodin_measurable_above_l I Z original hξ
     have rμo := mμ.1.1
     have κξ := ZF.v_ordinal_height_l Z rT meas.1.1 (bt κ (by simp))
     have κμ := rμo.transitive ξ ξμ κ κξ
     obtain ⟨Vμ,rμ⟩ := ZF.v_exists_l I Z rμo
     have bμ := ZF.v_mono_l I Z rT rμ (rμo.transitive ξ ξμ) b (bt b (by simp))
-    obtain_dep ⟨L,R,W,N,T,C₀,i,k,Lδ,κL,μL,regL,rW,h,read⟩ := family μ μδ
-    obtain_dep ⟨_,_,_,_,map,_,_⟩ := h.models
+    haveₛ⟨L,R,W,N,T,C₀,i,k,Lδ,κL,μL,regL,rW,h,read⟩ := family μ μδ
+    haveₛ⟨_,_,_,_,map,_,_⟩ := h.models
     chaseₛ [map.1] at K as ⟨K',_,ik⟩
     chaseₛ [map.1] at E as ⟨E',_,ie⟩
     have bW := ZF.v_mono_l I Z rμ rW (regL.isLimitOrdinal.1.transitive μ μL) b bμ
@@ -431,7 +432,7 @@ theoremₛ ft_woodin_semiproper_l {ω δ V F J a} (hw)
       intro none
       exact no ⟨G,fn,fun X hx h => none ⟨X,hx,h⟩⟩
     exact nonstationary ⟨space,sub,(meet g gf).imp (fun _ h => h.1),meet⟩
-  obtain_dep ⟨G,fn,avoid⟩ := avoid
+  haveₛ⟨G,fn,avoid⟩ := avoid
   refine_pack ⟨U,E,S,G,cut,pow,space,fn,fun X elem small hk he closed => ?_⟩
   exact Classical.byContradiction (fun no => avoid X ((bad X).mpr ⟨elem,small,hk,he,no⟩) closed)
 

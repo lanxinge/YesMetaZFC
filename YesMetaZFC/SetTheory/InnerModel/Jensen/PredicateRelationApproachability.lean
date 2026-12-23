@@ -27,19 +27,19 @@ theoremₛ ja_relation_approach_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
     (kt : M.mem κ θ) (it : M.mem i θ) (rel : M.IsSetRelationOn I A i) :
     ∃ Γ, Oc_club_d θ Γ ∧ ∀ γ, M.mem γ Γ → M.mem κ γ ∧ (Ra_number_d κ Y γ →
       ∃ U C, Ja_value_d A γ U ∧ Ra_approach_d k κ γ U C) := by
-  obtain_dep ⟨D,cd,read⟩ := ja_first_power_club_l Z hw wt reg ly kt
-  obtain_dep ⟨E,ce,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal it
-  obtain_dep ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wt reg cd ce
-  obtain_dep ⟨T,ct,tk⟩ := oc_tail_club_l k reg.isLimitOrdinal kt
-  obtain_dep ⟨Γ,cg,incl⟩ := oc_inter_club_l I Z hw wt reg ch ct
+  haveₛ⟨D,cd,read⟩ := ja_first_power_club_l Z hw wt reg ly kt
+  haveₛ⟨E,ce,tail⟩ := oc_tail_club_l k reg.isLimitOrdinal it
+  haveₛ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wt reg cd ce
+  haveₛ⟨T,ct,tk⟩ := oc_tail_club_l k reg.isLimitOrdinal kt
+  haveₛ⟨Γ,cg,incl⟩ := oc_inter_club_l I Z hw wt reg ch ct
   refine ⟨Γ,cg,?_⟩
   intro γ gg
   obtain ⟨gh,gt⟩ := (incl γ).mp gg
   obtain ⟨gd,ge⟩ := (both γ).mp gh
   have kg := ((tk γ).mp gt).2
   refine ⟨kg,fun num => ?_⟩
-  obtain_dep ⟨_,lim,U,lu,ht,small,_,_,_,_,first⟩ := read γ gd num
-  obtain_dep ⟨C,short⟩ := fillₛ first.club_l via [((tail γ).mp ge).2]
+  haveₛ⟨_,lim,U,lu,ht,small,_,_,_,_,first⟩ := read γ gd num
+  haveₛ⟨C,short⟩ := first.club_l via [((tail γ).mp ge).2]
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

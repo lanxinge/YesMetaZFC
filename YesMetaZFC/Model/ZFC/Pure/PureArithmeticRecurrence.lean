@@ -101,8 +101,8 @@ theoremₛ specification_unique (hℳ operation)
       (templateEnv (.cons first (.cons left (.cons right .nil))) : Env (PureDifferenceStage.expansion hℳ).model [] [s,s,s]))
     (hSecond : (specification operation).satisfies
       (templateEnv (.cons second (.cons left (.cons right .nil))) : Env (PureDifferenceStage.expansion hℳ).model [] [s,s,s])) : first = second := by
-  obtain_dep ⟨_, firstSequence, hFirstSequence⟩ := (specification_correct hℳ operation left right first).mp hFirst
-  obtain_dep ⟨_, secondSequence, hSecondSequence⟩ := (specification_correct hℳ operation left right second).mp hSecond
+  haveₛ⟨_, firstSequence, hFirstSequence⟩ := (specification_correct hℳ operation left right first).mp hFirst
+  haveₛ⟨_, secondSequence, hSecondSequence⟩ := (specification_correct hℳ operation left right second).mp hSecond
   have hLength : membership ℳ (length operation left right) (omega hℳ) := by
     cases operation
     · exact hLeft

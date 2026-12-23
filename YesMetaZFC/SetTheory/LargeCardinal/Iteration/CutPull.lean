@@ -30,19 +30,19 @@ theoremₛ it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D'}
   have code {i a X P} (ha : Rd_entry_d i a D) (mx : Smem_d I a X P) :
       ∃ a' Y W, Rd_entry_d i a' D' ∧ Smem_d I a' Y W ∧ Rd_entry_d X Y π := by
     have hi := (df.bound_l ha).1
-    obtain_dep ⟨a', ha', haa⟩ := image hD hDD hi ha
+    haveₛ⟨a', ha', haa⟩ := image hD hDD hi ha
     obtainₛ q from (diagram.model_domain i).mp hi
-    obtain_dep ⟨Y₀, W₀, _, my₀, _⟩ := sources i q hq
+    haveₛ⟨Y₀, W₀, _, my₀, _⟩ := sources i q hq
     obtainₛ β from (cuts.height_domain i).mp hi
-    obtain_dep ⟨Y, W, my, _⟩ := fillₛ cuts.ranks .. hq ha' hβ my₀
-    obtain_dep ⟨X₀, P₀, mx₀, hXY, _⟩ := fillₛ ep_set_model_pull_l via [sb.transitive, su.transitive, my.1]
+    haveₛ⟨Y, W, my, _⟩ := cuts.ranks .. hq ha' hβ my₀
+    haveₛ⟨X₀, P₀, mx₀, hXY, _⟩ := ep_set_model_pull_l via [sb.transitive, su.transitive, my.1]
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx₀ mx.1
     exact ⟨a', Y, W, ha', my, hXY⟩
   have pullPay {i p κ ρ F} (hi : M.mem i ω) (hp : Rd_entry_d i p E) (pay : It_payload_d p κ ρ F) :
       ∃ p' κ' ρ' F', Rd_entry_d i p' E' ∧ It_payload_d p' κ' ρ' F' ∧
         Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π := by
-    obtain_dep ⟨p', hp', hpp⟩ := image hE hEE hi hp
-    obtain_dep ⟨r, pr, rf⟩ := pay
+    haveₛ⟨p', hp', hpp⟩ := image hE hEE hi hp
+    haveₛ⟨r, pr, rf⟩ := pay
     have own := pr.mem_l M ct (rd_entry_transitive_l ct hE hp).2
     have own' := rf.mem_l M ct own.2
     chaseₛ [hj.1] at κ as ⟨κ', _, hκ⟩
@@ -54,21 +54,21 @@ theoremₛ it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D'}
   refine_pack ⟨(fn0_function_l (ZF.modelsKP hZF) af).1, (fn0_function_l (ZF.modelsKP hZF) af).2.1,
     (fn0_function_l (ZF.modelsKP hZF) df).1, (fn0_function_l (ZF.modelsKP hZF) df).2.1, ?_, ?_, ?_, ?_⟩
   · intro i a ha
-    obtain_dep ⟨a',ha',haa⟩ := image hQ hQQ (qf.bound_l ha).1 ha
-    obtain_dep ⟨Y,W,_,my,sy⟩ := sources i a' ha'
-    obtain_dep ⟨X,R,_,_,mx,sx,_⟩ := fillₛ ep_set_source_pull_l via []
+    haveₛ⟨a',ha',haa⟩ := image hQ hQQ (qf.bound_l ha).1 ha
+    haveₛ⟨Y,W,_,my,sy⟩ := sources i a' ha'
+    haveₛ⟨X,R,_,_,mx,sx,_⟩ := ep_set_source_pull_l via []
     exact ⟨X,R,mx,sx.transitive⟩
   · intro i q a β X P hq ha hβ mx
     have hi := (af.bound_l hβ).1
-    obtain_dep ⟨q', hq', hqq⟩ := image hQ hQQ hi hq
-    obtain_dep ⟨a', ha', haa⟩ := image hD hDD hi ha
-    obtain_dep ⟨β', hβ', hββ⟩ := image hA hAA hi hβ
-    obtain_dep ⟨Y, W, N, my, sy⟩ := sources i q' hq'
-    obtain_dep ⟨Z, H, mz, hZ, rank, reg, hzω⟩ := fillₛ cuts.ranks via []
-    obtain_dep ⟨X₀, P₀, _, σ, mx₀, sx, hXY, res, hs⟩ := fillₛ ep_set_source_pull_l via []
-    obtain_dep ⟨ex, ep⟩ := smdl_unique_l I mx₀.1 mx.1
+    haveₛ⟨q', hq', hqq⟩ := image hQ hQQ hi hq
+    haveₛ⟨a', ha', haa⟩ := image hD hDD hi ha
+    haveₛ⟨β', hβ', hββ⟩ := image hA hAA hi hβ
+    haveₛ⟨Y, W, N, my, sy⟩ := sources i q' hq'
+    haveₛ⟨Z, H, mz, hZ, rank, reg, hzω⟩ := cuts.ranks via []
+    haveₛ⟨X₀, P₀, _, σ, mx₀, sx, hXY, res, hs⟩ := ep_set_source_pull_l via []
+    haveₛ⟨ex, ep⟩ := smdl_unique_l I mx₀.1 mx.1
     subst X₀ P₀
-    obtain_dep ⟨Z₀, H₀, raw, hZZ, hHH⟩ := fillₛ ep_set_model_pull_l via [sb.transitive, su.transitive, mz.1]
+    haveₛ⟨Z₀, H₀, raw, hZZ, hHH⟩ := ep_set_model_pull_l via [sb.transitive, su.transitive, mz.1]
     haveₛ mz₀ := ep_set_membership_pull_l via [sb.transitive, su.transitive]
     have lift {x y} (hxy : Rd_entry_d x y π) (hy : M.mem y Y) :=
       (res.2 x y).mpr ⟨(hj.member_l I hZF hw mb mu hxy hXY).mpr hy, hxy⟩
@@ -79,14 +79,14 @@ theoremₛ it_cut_pull_l {ω B R b K U S u J C V π T Q Q' G' E E' A A' D D'}
       (hj.member_l I hZF hw mb mu omega hZZ).mpr hzω⟩
   · intro i p κ ρ F a X P hp pay ha mx
     have hi := (df.bound_l ha).1
-    obtain_dep ⟨p', κ', ρ', F', hp', pay', _, hρ, hF⟩ := pullPay hi hp pay
-    obtain_dep ⟨a', Y, W, ha', my, hXY⟩ := code ha mx
+    haveₛ⟨p', κ', ρ', F', hp', pay', _, hρ, hF⟩ := pullPay hi hp pay
+    haveₛ⟨a', Y, W, ha', my, hXY⟩ := code ha mx
     haveₛ h := cuts.contains via []
     exact ⟨(hj.member_l I hZF hw mb mu hρ hXY).mpr h.1, (hj.member_l I hZF hw mb mu hF hXY).mpr h.2⟩
   · intro i j p κ ρ F a X P succ hp pay ha mx
     have hi := hw.transitive (ZF.modelsKP hZF) j (df.bound_l ha).1 i succ.predecessor_mem
-    obtain_dep ⟨p', κ', ρ', F', hp', pay', _, hρ, _⟩ := pullPay hi hp pay
-    obtain_dep ⟨a', Y, W, ha', my, hXY⟩ := code ha mx
+    haveₛ⟨p', κ', ρ', F', hp', pay', _, hρ, _⟩ := pullPay hi hp pay
+    haveₛ⟨a', Y, W, ha', my, hXY⟩ := code ha mx
     exact (hj.member_l I hZF hw mb mu hρ hXY).mpr (cuts.next i j p' κ' ρ' F' a' Y W succ hp' pay' ha' my)
 
 private set_predicate It_drop_wit_d / it_drop_wit_m (β g γ ε) in M satisfies it_drop_wit_read_l :=
@@ -103,7 +103,7 @@ theoremₛ it_drop_pull_l {ω B R b U S u π G G' A A'}
       Rd_entry_d k β A → Rd_entry_d l γ A → ∃ ε, Rd_entry_d β ε g ∧ M.mem γ ε := by
   intro k l g β γ hg hkl hk hl hβ hγ
   have nat := hj.natural_l hZF hw bt ut mb mu hωB
-  obtain_dep ⟨r, pair, hr⟩ := hg
+  haveₛ⟨r, pair, hr⟩ := hg
   have owned := rd_entry_transitive_l bt (by chaseₛ) hr
   have fixed := hj.fixed_pair_l hZF hw bt ut mb mu owned.1 pair (nat k hk) (nat l hl)
   chaseₛ [hj.1] at g as ⟨g', _, hgg⟩
@@ -111,7 +111,7 @@ theoremₛ it_drop_pull_l {ω B R b U S u π G G' A A'}
   chaseₛ [hj.1, (rd_entry_transitive_l bt (hj.1.1.input_mem_of_pairMember hAA) hγ).2] at γ as ⟨γ', _, hγγ⟩
   have entry {x x' y y' f f'} (hx : Rd_entry_d x x' π) (hy : Rd_entry_d y y' π) (hf : Rd_entry_d f f' π) :=
     hj.entry_l hZF hw bt ut mb mu hx hy hf
-  obtain_dep ⟨ε', he, less⟩ := drop k l g' β' γ' ⟨r, pair, (entry fixed hgg hGG).mp hr⟩ hkl
+  haveₛ⟨ε', he, less⟩ := drop k l g' β' γ' ⟨r, pair, (entry fixed hgg hGG).mp hr⟩ hkl
     ((entry (nat k hk) hββ hAA).mp hβ) ((entry (nat l hl) hγγ hAA).mp hγ)
   let ρ : Env M 3 := ⟨fun i => match i with | 0 => g | 1 => γ | 2 => β, fun _ => β⟩
   let η : Env M 3 := ⟨fun i => match i with | 0 => g' | 1 => γ' | 2 => β', fun _ => β'⟩
@@ -120,7 +120,7 @@ theoremₛ it_drop_pull_l {ω B R b U S u π G G' A A'}
     (it_drop_wit_m_freeClosed (.bound 3) (.bound 1) (.bound 2) .newest rfl rfl rfl rfl)
     (.conj (rd_entry0_delta_l ..) (.mem ..))
     ρ η (fun i => match i with | 0 => hgg | 1 => hγγ | 2 => hββ)
-  obtain_dep ⟨ε, _, wit⟩ := tr.mpr ⟨ε', (rd_entry_transitive_l ut (by chaseₛ) he).2,
+  haveₛ⟨ε, _, wit⟩ := tr.mpr ⟨ε', (rd_entry_transitive_l ut (by chaseₛ) he).2,
     (it_drop_wit_read_l hZF.1 (η.push ε') (.bound 3) (.bound 1) (.bound 2) .newest).mpr ⟨he, less⟩⟩
   exact ⟨ε, (it_drop_wit_read_l hZF.1 (ρ.push ε) (.bound 3) (.bound 1) (.bound 2) .newest).mp wit⟩
 

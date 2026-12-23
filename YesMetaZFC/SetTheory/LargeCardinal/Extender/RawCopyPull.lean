@@ -27,7 +27,7 @@ theoremₛ er_support_image_l {ω c X R c' Y S σ ℓ ℓ' L L' n a}
   have fn := fn0_function_l (ZF.modelsKP hZF) (fa.mono_target_l (fun x hx => ((length x).mp hx).1))
   obtainₛ a', fn', graph := ⟪σ ∘ a⟫ via fn, map.1.1
   have bound i y (hiy : Rd_entry_d i y a') : M.mem y L' := by
-    obtain_dep ⟨_, x, hix, hxy⟩ := (graph i y).mp hiy
+    haveₛ⟨_, x, hix, hxy⟩ := (graph i y).mp hiy
     exact (length' y).mpr ⟨by chaseₛ,
       (map.relation_l I hZF hω mx my hxy hℓ).mp ((length x).mp (fa.bound_l hix).2).2⟩
   have assign : Smap_assign_d I n σ a a' := fun i hi x y hix hxy => (graph i y).mpr ⟨hi, x, hix, hxy⟩
@@ -49,11 +49,11 @@ theoremₛ Er_graph_d.copy_index_l
       (∀ i y, Rd_entry_d i y a' ↔ ∃ x, Rd_entry_d i x a ∧ Rd_entry_d x y σ) ∧
       M.mem a' J' ∧ Rd_entry_d a o Z ∧ Rd_entry_d a' o' Z' ∧
       Er_code_d I ω L N T ξ F z X R k a o ∧ Er_code_d I ω L' N' T' ξ' F' z' Y S k' a' o' := by
-  obtain_dep ⟨n, hn, fa, injective⟩ := (source.indices a).mp ha
-  obtain_dep ⟨a', fa', assign, graph, injective'⟩ := fillₛ er_support_image_l via []
+  haveₛ⟨n, hn, fa, injective⟩ := (source.indices a).mp ha
+  haveₛ⟨a', fa', assign, graph, injective'⟩ := er_support_image_l via []
   have ha' := (target.indices a').mpr ⟨n, hn, fa', injective'.mp injective⟩
-  obtain_dep ⟨_, table⟩ := source.codes
-  obtain_dep ⟨_, table'⟩ := target.codes
+  haveₛ⟨_, table⟩ := source.codes
+  haveₛ⟨_, table'⟩ := target.codes
   chaseₛ [table] at a as ⟨o, _, hao⟩
   chaseₛ [table'] at a' as ⟨o', _, hao'⟩
   exact_pack ⟨n, a', o, o', hn, fa, fa', assign, graph, ha', hao, hao',
@@ -92,7 +92,7 @@ theoremₛ er_factor_image_l {ω c N T c' N' T' σ}
     chaseₛ [map.1, x.property] at x.val as ⟨y, hy, hxy⟩
     have code := (rf_fun_native_l I mx.2.1 ex x f).mpr ⟨ℓ, fn⟩
     have moved := code.map_l I hZF hω mx my map hxy hff
-    obtain_dep ⟨B, fy⟩ := (rf_fun_native_l I my.2.1 ey ⟨y, hy⟩ f').mp moved
+    haveₛ⟨B, fy⟩ := (rf_fun_native_l I my.2.1 ey ⟨y, hy⟩ f').mp moved
     exact (show y = x'.val from congrArg Subtype.val (fy.domain_eq_l ey fn')) ▸ hxy
   haveₛ hmm := domain via [fa]
   haveₛ hnn := domain via [fb]
@@ -129,7 +129,7 @@ theoremₛ Er_coord_d.copy_l
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨u, v, d, e, p, cu, cv, native, dc, ec, _, graph⟩ := h.read_l I mx.2.1 ex ξ ℓ
+  haveₛ⟨u, v, d, e, p, cu, cv, native, dc, ec, _, graph⟩ := h.read_l I mx.2.1 ex ξ ℓ
   chaseₛ [map.1, u.property] at u.val as ⟨u', hu', huu⟩
   chaseₛ [map.1, v.property] at v.val as ⟨v', hv', hvv⟩
   chaseₛ [map.1, d.property] at d.val as ⟨d', hd', hdd⟩
@@ -143,8 +143,8 @@ theoremₛ Er_coord_d.copy_l
   have next : Er_native_d ξ' ℓ' U V d₁ e₁ P := by transferₛ from native via map reading er_native_sat_l
   have cu' := cu.image_l hZF hω mx my map ext numbers numbers' fa fa' aa huu
   have cv' := cv.image_l hZF hω mx my map ext numbers numbers' fb fb' bb hvv
-  obtain_dep ⟨m, n, r, fm, fn, fr, factor, ds, es, fp, ps⟩ := next
-  obtain_dep ⟨E', D', t', ec', dc', ft', graph'⟩ := fillₛ smdl_graph_l via [fp]
+  haveₛ⟨m, n, r, fm, fn, fr, factor, ds, es, fp, ps⟩ := next
+  haveₛ⟨E', D', t', ec', dc', ft', graph'⟩ := smdl_graph_l via [fp]
   refine_pack ⟨D', E', t', Er_coord_d.of_native_l I my.2.1 ey ξ' ℓ' U V d₁ e₁ P cu' cv'
     ⟨m, n, r, fm, fn, fr, factor, ds, es, fp, ps⟩ dc' ec' ft' graph', ?_, ?_, ?_⟩
   · intro x x' hxx
@@ -185,22 +185,21 @@ theoremₛ Er_graph_d.copy_coordinates_l
       (∀ x x', Rd_entry_d x x' σ → (M.mem x E ↔ M.mem x' E')) ∧
       ∀ x y x' y', Rd_entry_d x x' σ → Rd_entry_d y y' σ →
         (Rd_entry_d x y t ↔ Rd_entry_d x' y' t') := by
-  obtain_dep ⟨_, _, r, m, n, hm, hn, fr, fn, factor⟩ := (source.order_spec a b).mp edge
+  haveₛ⟨_, _, r, m, n, hm, hn, fr, fn, factor⟩ := (source.order_spec a b).mp edge
   have eq := factor.1.domain_eq_l hZF.1 fa
   subst m
   have eq := fn.domain_eq_l hZF.1 fb
   subst n
   have factor' : Cp0_d i j L' r b' a' := ⟨fa', fun s hs => by
-    obtain_dep ⟨v, hv, x, hx, hsv, hvx, hsx⟩ := factor.2 s hs
+    haveₛ⟨v, hv, x, hx, hsv, hvx, hsx⟩ := factor.2 s hs
     chaseₛ [map.1] at x as ⟨x', _, hxx⟩
     have value := aa s hs x x' hsx hxx
     exact ⟨v, hv, x', (fa'.bound_l value).2, hsv, bb v hv x x' hvx hxx, value⟩⟩
   have edge' := (target.order_spec a' b').mpr ⟨ha', hb', r, i, j, hm, hn, fr, fb', factor'⟩
-  obtain_dep ⟨D₁, E₁, t₁, copied, cd, ce, ct⟩ :=
-    (fillₛ coord.copy_l via [])
-  obtain_dep ⟨q, o₀, C₀, W₀, o₁, C₁, W₁, first, last, m₀, m₁, embed, spec, D', E', t', next, any⟩ :=
+  haveₛ⟨D₁, E₁, t₁, copied, cd, ce, ct⟩ := coord.copy_l via []
+  haveₛ⟨q, o₀, C₀, W₀, o₁, C₁, W₁, first, last, m₀, m₁, embed, spec, D', E', t', next, any⟩ :=
     target.transition a' b' edge'
-  obtain_dep ⟨_, _, _, inj⟩ := (target.indices b').mp hb'
+  haveₛ⟨_, _, _, inj⟩ := (target.indices b').mp hb'
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   obtain ⟨rfl, rfl, rfl⟩ := fillₛ copied.unique_l via [ext'.native_l I _, next]
   balance via []
@@ -300,7 +299,7 @@ private theoremₛ er_copy_pull_l
   have py : Rf_ext_d I Y S := by balance [copy.extensional_l hZF]
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨hmm, hnn, hrr⟩ := fillₛ er_factor_image_l via []
+  haveₛ⟨hmm, hnn, hrr⟩ := er_factor_image_l via []
   have space := (er_space_native_l I mx.2.1 ex ξ m d).mpr ds
   have spaceE := (er_space_native_l I mx.2.1 ex ξ n e).mpr es
   have hdd := space.image_unique_l I hZF hω mx my map ey hξ hmm ((er_space_native_l I my.2.1 ey ξ' m' d').mpr ds')
@@ -314,7 +313,7 @@ private theoremₛ er_copy_pull_l
   have he : Rd_entry_d e₀ e₁ π := agree'.injection.1.1.2 e'.val e₂ e₁ he' he₁ ▸ he₂
   -- 只对实际重排函数使用单点子集；不要求整个投影图属于有限幂。
   have hrd := (ds r).mpr (fr.mono_target_l sub)
-  obtain_dep ⟨R₀, hR, hrR⟩ := agree.injection.1.2.2 r.val
+  haveₛ⟨R₀, hR, hrR⟩ := agree.injection.1.2.2 r.val
     (fillₛ agree.downward .. (agree.injection.1.input_mem_of_pairMember hd₀) r.property hrd)
   chaseₛ [copy.1] at R₀ as ⟨R₁, _, hRR⟩
   have hrR' := maps.point_l hZF hω mx my map ext parent parent' copy px agree agree'
@@ -325,10 +324,10 @@ private theoremₛ er_copy_pull_l
     ξ' m' n' r' d' e' agree' ((map.relation_l I hZF hω mx my hmm hξ).mp hm)
     ((map.relation_l I hZF hω mx my hnn hξ).mp hn) hrR' fr' es' dc' ec' fu' fv' ru' rv' proj'
   have ontoD x (hx : Rd_entry_d x d₀ R) : ∃ s, Rd_entry_d s x u := by
-    obtain_dep ⟨s, hsd, hsx⟩ := (agree.predecessors d.val d₀ hd₀ x).mp hx
+    haveₛ⟨s, hsd, hsx⟩ := (agree.predecessors d.val d₀ hd₀ x).mp hx
     exact ⟨s, (ru.2 s x).mpr ⟨(dc s).mpr ⟨agree.domain s (by chaseₛ [agree.injection.1]), hsd⟩, hsx⟩⟩
   have ontoE x (hx : Rd_entry_d x e₀ R) : ∃ s, Rd_entry_d s x v := by
-    obtain_dep ⟨s, hse, hsx⟩ := (agree.predecessors e.val e₀ he₀ x).mp hx
+    haveₛ⟨s, hse, hsx⟩ := (agree.predecessors e.val e₀ he₀ x).mp hx
     exact ⟨s, (rv.2 s x).mpr ⟨(ec s).mpr ⟨agree.domain s (by chaseₛ [agree.injection.1]), hse⟩, hsx⟩⟩
   have domD s x (hsx : Rd_entry_d s x u') := (agree'.predecessors d'.val d₁ hd₁ x).mpr
     ⟨s, ((dc' s).mp (fu'.bound_l hsx).1).2, ((ru'.2 s x).mp hsx).2⟩
@@ -360,8 +359,8 @@ theoremₛ Er_coord_d.copy_pull_l
   have ext' : Rf_ext_d I N' T' := map.extensional_l hZF hω mx my ext
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨f₀, f₁, d₂, e₂, p, ca, cb, native, dc₂, ec₂, ft, gp⟩ := coord.read_l I mx.2.1 ex ξ ℓ
-  obtain_dep ⟨f₀', f₁', d₂', e₂', p', ca', cb', native', dc₂', ec₂', ft', gp'⟩ := coord'.read_l I my.2.1 ey ξ' ℓ'
+  haveₛ⟨f₀, f₁, d₂, e₂, p, ca, cb, native, dc₂, ec₂, ft, gp⟩ := coord.read_l I mx.2.1 ex ξ ℓ
+  haveₛ⟨f₀', f₁', d₂', e₂', p', ca', cb', native', dc₂', ec₂', ft', gp'⟩ := coord'.read_l I my.2.1 ey ξ' ℓ'
   -- 相同的完整对象码载体唯一确定原有限幂，不要求先指定原对象的对应。
   have eqd : d₂ = d := ex.eq_of_same_members d₂ d (fun x =>
     ⟨fun h => ((dc x.val).mp ((dc₂ x.val).mpr ⟨x.property, h⟩)).2,
@@ -376,8 +375,8 @@ theoremₛ Er_coord_d.copy_pull_l
     ⟨fun h => ((ec' x.val).mp ((ec₂' x.val).mpr ⟨x.property, h⟩)).2,
       fun h => ((ec₂' x.val).mp ((ec' x.val).mpr ⟨x.property, h⟩)).2⟩)
   subst d₂ e₂ d₂' e₂'
-  obtain_dep ⟨m, n, r, f₀n, f₁n, fr, factor, ds, es, _, ps⟩ := native
-  obtain_dep ⟨m', n', r', f₀n', f₁n', fr', factor', ds', es', _, ps'⟩ := native'
+  haveₛ⟨m, n, r, f₀n, f₁n, fr, factor, ds, es, _, ps⟩ := native
+  haveₛ⟨m', n', r', f₀n', f₁n', fr', factor', ds', es', _, ps'⟩ := native'
   haveₛ hf₀ := ca.map_l via []
   haveₛ hf₁ := cb.map_l via []
   haveₛ hm := ca.domain_l via [hZF.1, ex]

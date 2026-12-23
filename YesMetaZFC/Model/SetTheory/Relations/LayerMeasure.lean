@@ -20,11 +20,11 @@ theoremₛ Rr_layer_d.trace_l {Γ Y S H k D A a t}
   intro s
   constructor
   · intro hs
-    obtain_dep ⟨x, _, hsx⟩ := layer.injection.1.2.2 s
+    haveₛ⟨x, _, hsx⟩ := layer.injection.1.2.2 s
       (layer.transitive A (by chaseₛ [layer.injection.1]) s hs)
     chaseₛ [ht, layer.predecessors]
   · rintro ⟨_, x, hsx, hxa⟩
-    obtain_dep ⟨r, hr, hrx⟩ := (layer.predecessors A a ha x).mp hxa
+    haveₛ⟨r, hr, hrx⟩ := (layer.predecessors A a ha x).mp hxa
     balance [layer.injection.2]
 
 /-- 原关系中的实际测度给出共同低层上的相对超滤。 -/
@@ -73,12 +73,12 @@ theoremₛ Rr_layer_d.measure_capture_l (hE : Extensional M) {Γ Y S H k D t U}
   intro A
   constructor
   · intro hA
-    obtain_dep ⟨b, hb, hbu, trace⟩ := (spec A).mp hA
-    obtain_dep ⟨B, _, hBb, sub⟩ := recover ⟨b, hb⟩ hbu
+    haveₛ⟨b, hb, hbu, trace⟩ := (spec A).mp hA
+    haveₛ⟨B, _, hBb, sub⟩ := recover ⟨b, hb⟩ hbu
     have eq := hE.eq_of_same_members A B (fun s => (trace s).trans (layer.trace_l I hBb ht sub s).symm)
     exact ⟨⟨b, hb⟩, eq.symm ▸ hBb, hbu⟩
   · rintro ⟨b, hAb, hbu⟩
-    obtain_dep ⟨B, _, hBb, sub⟩ := recover b hbu
+    haveₛ⟨B, _, hBb, sub⟩ := recover b hbu
     have eq := layer.injection.2 B A b.val hBb hAb
     subst B
     exact (spec A).mpr ⟨b.val, b.property, hbu, layer.trace_l I hAb ht sub⟩

@@ -20,8 +20,8 @@ namespace Dj_active_m
 
 /-- 把旧低表本身作定义域，处处成功的程序将其原样读出。 -/
 theoremₛ readable_l : Dj_readable_d η W B := by
-  obtain_dep ⟨_,_,zw⟩ := h.omega.1.1
-  obtain_dep ⟨F,mf,p,pw,yes⟩ := (h.toRa_measured_m.constant_l Z (h.prev_l Z) h.index).test_l Z t
+  haveₛ⟨_,_,zw⟩ := h.omega.1.1
+  haveₛ⟨F,mf,p,pw,yes⟩ := (h.toRa_measured_m.constant_l Z (h.prev_l Z) h.index).test_l Z t
   intro v ve x xw small
   refine h.degree.low_l h.succ.predecessor_mem ve xw small mf ⟨p,pw,?_⟩
   intro i
@@ -30,12 +30,12 @@ theoremₛ readable_l : Dj_readable_d η W B := by
 theoremₛ family_l (g : Dj_mouse_hull_d k ω μ δ κ τ η B j A S s Φ) :
     ∃ N, Dj_family_d k h.V η B h.a W N j h.Ξ := by
   have known := h.readable_l Z
-  obtain_dep ⟨N,b⟩ := g.family_l Z h.omega h.low h.old h.layer known
+  haveₛ⟨N,b⟩ := g.family_l Z h.omega h.low h.old h.layer known
   refine ⟨N,b.toRa_delta_map_d,b.ordinal,b.level,b.limit,b.raise,b.low,b.closed,h.low,
     fun _ _ => h.admit_l Z,?_⟩
   intro v ve lv
-  obtain_dep ⟨e,_,base⟩ := b.window ve lv
-  obtain_dep ⟨D,pool⟩ := h.pool_l Z v
+  haveₛ⟨e,_,base⟩ := b.window ve lv
+  haveₛ⟨D,pool⟩ := h.pool_l Z v
   have host : Dj_host_d v W := ⟨h.low v ve,h.V,h.a,h.old,h.layer⟩
   have project := host.joint_l Z (fun x => known v ve x) h.omega lv base.toDj_frame_d (h.project_l Z ve pool)
   have eq f g (fd : M.mem f D) (gd : M.mem g D) : Dj_matrix_in_d v B (Dj_apply_d f g Eq) :=

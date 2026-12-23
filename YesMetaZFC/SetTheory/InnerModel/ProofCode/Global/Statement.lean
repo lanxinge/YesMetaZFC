@@ -44,7 +44,7 @@ theoremₛ lo_table_exists_l (hM) {X} (hx : ∀ x, M.mem x X → L_d x) : ∃ R,
   obtainₛ P, hp := ⟪X ×ₖ X⟫
   obtain ⟨R, hr⟩ := KP.d1_separation_l hKP (pn_pair_s lo_lt_s) (pn_pair_s lo_not_lt_s) ρ P (by
     intro p hpP
-    obtain_dep ⟨x, hxX, y, hyX, hpair⟩ := (hp p).mp hpP
+    haveₛ⟨x, hxX, y, hyX, hpair⟩ := (hp p).mp hpP
     rw [pn_pair_at_l hKP lo_lt_s ρ hxX hyX hpair, pn_pair_at_l hKP lo_not_lt_s ρ hxX hyX hpair]
     balance [lo_delta1_l, hx, jh_env_l])
   refine ⟨R, fun p => ?_⟩
@@ -56,7 +56,7 @@ theoremₛ Lo_table_d.entry_l (hKP : M.Models KP) {X R x y} (hr : Lo_table_d X R
     Rd_entry_d x y R ↔ M.mem x X ∧ M.mem y X ∧ Lo_lt_d x y := by
   constructor
   · rintro ⟨p, hp, hpR⟩
-    obtain_dep ⟨a, ha, b, hb, he, h⟩ := (hr p).mp hpR
+    haveₛ⟨a, ha, b, hb, he, h⟩ := (hr p).mp hpR
     chaseₛ
   · rintro ⟨hx, hy, h⟩
     obtainₛ p from (kp_pair_l hKP).total x y
@@ -80,7 +80,7 @@ theoremₛ Lo_table_d.wellorder_l (hM) {X R} (hx hr) : M.IsSetCodedWellOrder (kp
     · exact Or.inr (Or.inl ((entry x y).mpr ⟨hxX, hyX, he⟩))
     · exact Or.inr (Or.inr ((entry y x).mpr ⟨hyX, hxX, he⟩))
   · intro Y hy hn
-    obtain_dep ⟨x, hxY, hm⟩ := lo_min_l hM (fun x hxY => hx x (hy x hxY)) hn
+    haveₛ⟨x, hxY, hm⟩ := lo_min_l hM (fun x hxY => hx x (hy x hxY)) hn
     exact ⟨x, hxY, fun y hyY => (hm y hyY).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl)))
       (fun he => Or.inr ((entry x y).mpr ⟨hy x hxY, hy y hyY, he⟩))⟩
 

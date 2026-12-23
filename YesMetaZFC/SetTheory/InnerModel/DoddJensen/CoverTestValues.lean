@@ -56,9 +56,9 @@ theoremₛ extend_l (x y : Dj_val_m s) {Q} (hit : x.two_d y Q)
     {z} (zu : M.mem z t.U) :
     ∃ u : Dj_site_m t, ∃ f g w : Dj_val_m u, f.val = x.val ∧ g.val = y.val ∧
       w.val = z ∧ f.two_d g Q := by
-  obtain_dep ⟨u,p,l,proj,lu,lz⟩ := t.add_l Z s zu
-  obtain_dep ⟨f,fu,fx,first⟩ := proj.2 x.member x.out
-  obtain_dep ⟨g,gu,gy,second⟩ := proj.2 y.member y.out
+  haveₛ⟨u,p,l,proj,lu,lz⟩ := t.add_l Z s zu
+  haveₛ⟨f,fu,fx,first⟩ := proj.2 x.member x.out
+  haveₛ⟨g,gu,gy,second⟩ := proj.2 y.member y.out
   refine ⟨u,⟨f,x.val,fu,fx⟩,⟨g,y.val,gu,gy⟩,⟨l,z,lu,lz⟩,rfl,rfl,rfl,?_⟩
   have move := u.win.pull_l Z u.coord proj.1 (s.win.inter_l Z (s.win.principal_l Z s.coord) hit)
   refine move.mono_l ?_

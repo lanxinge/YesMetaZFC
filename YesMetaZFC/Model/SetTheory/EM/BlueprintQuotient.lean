@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.EM.BlueprintAtoms
 import YesMetaZFC.Model.SetTheory.EM.FiniteQuotient
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原蓝图商与可接受标准项的精确实际像
 
@@ -32,7 +33,7 @@ noncomputable abbrev Bq_image_m (ω B κ T L K : M.Domain) :=
 /-- 空序数支撑也有实际标准项：编译零元假公式，其弱 Skolem 值为指定默认点。 -/
 theoremₛ bq_term_nonempty_l (hZF : M.Models ZF) {ω c X u C S T Dw K B κ L}
     (hω : M.IsOmega ω) (hK : Wsk_d I ω c X u C S T Dw K) : Nonempty (Bq_term_m I ω B κ T L) := by
-  obtain_dep ⟨l, _, _⟩ := st_label_exists_l I hZF hω hK (.falsum : Formula 0 (0+1)) True.intro
+  haveₛ⟨l, _, _⟩ := st_label_exists_l I hZF hω hK (.falsum : Formula 0 (0+1)) True.intro
   refine ⟨⟨.app l 0 Fin.elim0, ?_⟩⟩
   intro ξ hξ
   simp [Wt_term_m.ord_support] at hξ
@@ -71,8 +72,8 @@ include hω hκ hM hκX hBX hK ext family blueprint ind sub
 /-- 原蓝图等号与既有真实项商的类相等一致；此处只证明，不重定义原子。 -/
 theoremₛ bq_class_eq_l (s t : Bq_term_m I ω B κ T L) :
     Bp_atom_d I ω B κ T D false s.val t.val ↔ bq_term_class_l I K s = bq_term_class_l I K t := by
-  obtain_dep ⟨x, _, hx⟩ := fillₛ bq_total_l via [s]
-  obtain_dep ⟨y, _, hy⟩ := fillₛ bq_total_l via [t]
+  haveₛ⟨x, _, hx⟩ := bq_total_l via [s]
+  haveₛ⟨y, _, hy⟩ := bq_total_l via [t]
   have atom := bp_eq_iff_l hZF hω hκ hM hκX hBX hK.point hK ext family blueprint ind s.val t.val
     (fun ξ hξ => sub ξ.val (s.property ξ hξ)) (fun ξ hξ => sub ξ.val (t.property ξ hξ)) hx hy
   exact atom.trans (wt_value_eq_l I hZF.1 hK.graph.1 bp_seed_l
@@ -125,8 +126,8 @@ theoremₛ bq_class_mem_l (s t) :
     Bp_atom_d I ω B κ T D true s.val t.val ↔ ∃ x y,
       Wt_value_d I K bp_seed_l (bq_term_class_l I K s) x ∧
       Wt_value_d I K bp_seed_l (bq_term_class_l I K t) y ∧ M.PairMember I x y R := by
-  obtain_dep ⟨x, _, hx⟩ := fillₛ bq_total_l via [s]
-  obtain_dep ⟨y, _, hy⟩ := fillₛ bq_total_l via [t]
+  haveₛ⟨x, _, hx⟩ := bq_total_l via [s]
+  haveₛ⟨y, _, hy⟩ := bq_total_l via [t]
   have atom := bp_mem_iff_l hZF hω hκ hM hκX hBX hK.point hK ext family blueprint ind s.val t.val
     (fun ξ hξ => sub ξ.val (s.property ξ hξ)) (fun ξ hξ => sub ξ.val (t.property ξ hξ)) hx hy
   refine atom.trans ⟨fun h => ⟨x, y, hx, hy, h⟩, ?_⟩

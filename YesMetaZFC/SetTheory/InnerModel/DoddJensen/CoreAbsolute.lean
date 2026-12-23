@@ -22,8 +22,8 @@ include h ho hw mice
 
 theoremₛ dj_slice_eq_l {r a} {A} (p : Dj_slice_d l o r a)
     (q : Dj_slice_d k (e o) (e r) A) : e a = A := by
-  obtain_dep ⟨U, hu, read⟩ := p
-  obtain_dep ⟨V, hv, read'⟩ := q
+  haveₛ⟨U, hu, read⟩ := p
+  haveₛ⟨V, hv, read'⟩ := q
   have test (t : N.Domain) : N.mem t a ↔ M.mem (e t) A :=
     (read t).trans ((and_congr (rk_image_mem_l W Z e h.inj h.full hu hv t)
       (h.dj_mouse_l W Z ho hw)).trans (read' (e t)).symm)
@@ -31,10 +31,10 @@ theoremₛ dj_slice_eq_l {r a} {A} (p : Dj_slice_d l o r a)
   intro s
   constructor
   · intro sa
-    obtain_dep ⟨t, ta, rfl⟩ := (h.full a s).mp sa
+    haveₛ⟨t, ta, rfl⟩ := (h.full a s).mp sa
     balance [test]
   · intro sa
-    obtain_dep ⟨t, rfl⟩ := mice s ((read' s).mp sa).2
+    haveₛ⟨t, rfl⟩ := mice s ((read' s).mp sa).2
     balance [h.mem_l.mpr]
 
 theoremₛ dj_core_l (x : M.Domain) :
@@ -42,14 +42,14 @@ theoremₛ dj_core_l (x : M.Domain) :
   constructor
   · rintro ⟨b, A, slice, hx⟩
     have ob : M.IsOrdinal b := slice.elim fun _ hv => v_ordinal_l I hv.1
-    obtain_dep ⟨r, rfl⟩ := h.ord b ob
+    haveₛ⟨r, rfl⟩ := h.ord b ob
     obtainₛ a from dj_slice_l W o ((KP.kp_ord_image_l l k e h.inj h.full).mpr ob)
     obtain rfl := fillₛ h.dj_slice_eq_l via []
-    obtain_dep ⟨y, rfl⟩ := hx.enclosed_l Z W e h.inj h.full h.ord
+    haveₛ⟨y, rfl⟩ := hx.enclosed_l Z W e h.inj h.full h.ord
     exact ⟨y, ⟨r, a, ha, (h.dj_construct_l W Z).mpr hx⟩, rfl⟩
   · rintro ⟨y, ⟨r, a, ha, hy⟩, rfl⟩
     have or' : N.IsOrdinal r := ha.elim fun _ hu => v_ordinal_l (kp_pair_l l) hu.1
-    obtain_dep ⟨A, slice⟩ := dj_slice_l Z (e o) ((KP.kp_ord_image_l l k e h.inj h.full).mp or')
+    haveₛ⟨A, slice⟩ := dj_slice_l Z (e o) ((KP.kp_ord_image_l l k e h.inj h.full).mp or')
     obtain rfl := fillₛ h.dj_slice_eq_l via []
     exact ⟨e r, e a, slice, (h.dj_construct_l W Z).mp hy⟩
 
@@ -70,7 +70,7 @@ theoremₛ dj_core_internal_l (hw : M.IsOmega ω) {o} (ho : D.IsOmega o)
   have mice s (hs : Dj_mouse_code_d k o.val s) : ∃ t : D.Domain, t.val = s :=
     ⟨⟨s, dj_core_of_single_l Z (.inr ⟨s, eq ▸ hs, dj_mouse_construct_self_l Z s⟩)⟩, rfl⟩
   have hx : Dj_core_d k o.val x.val := eq.symm ▸ x.property
-  obtain_dep ⟨y, hy, e⟩ := (h.dj_core_l Z W ho wo mice x.val).mp hx
+  haveₛ⟨y, hy, e⟩ := (h.dj_core_l Z W ho wo mice x.val).mp hx
   exact (show y = x from Subtype.ext e) ▸ hy
 
 end YesMetaZFC.SetTheory.InnerModel

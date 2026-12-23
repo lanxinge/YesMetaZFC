@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderMatrix
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 双坐标关系的合成与等价代表
 -/
@@ -63,9 +64,9 @@ include s
 
 theoremₛ three_l (x y z : Dj_term_m G δ) :
     ∃ ξ p q r, M.mem ξ δ ∧ Dj_proj_d κ j ξ x.pt p ∧ Dj_proj_d κ j ξ y.pt q ∧ Dj_proj_d κ j ξ z.pt r := by
-  obtain_dep ⟨η, a, b, hd, xa, yb⟩ := s.joint x.index y.index
-  obtain_dep ⟨ξ, u, r, xd, hu, zr⟩ := s.joint hd z.index
-  obtain_dep ⟨p, xp, _⟩ := s.comp_l Z hu xa
+  haveₛ⟨η, a, b, hd, xa, yb⟩ := s.joint x.index y.index
+  haveₛ⟨ξ, u, r, xd, hu, zr⟩ := s.joint hd z.index
+  haveₛ⟨p, xp, _⟩ := s.comp_l Z hu xa
   balance via [s.comp_l Z hu yb]
 
 variable {x y z : Dj_term_m G δ} {P Q R : M.Domain → M.Domain → Prop}
@@ -73,7 +74,7 @@ variable {x y z : Dj_term_m G δ} {P Q R : M.Domain → M.Domain → Prop}
 theoremₛ compose_l (xy : x.test y κ j P) (yz : y.test z κ j Q)
     (mat : Dj_matrix_in_d κ X (Dj_apply_d x.fn z.fn R))
     (step : ∀ a b c, P a b → Q b c → R a c) : x.test z κ j R := by
-  obtain_dep ⟨ξ, p, q, r, xd, xp, yq, zr⟩ := s.three_l Z x y z
+  haveₛ⟨ξ, p, q, r, xd, xp, yq, zr⟩ := s.three_l Z x y z
   apply (s.test_l Z (s.sub _ xd) xp zr mat).mpr
   refine (s.inter_l Z (s.pull_two_l Z (s.sub _ xd) xp yq xy) (s.pull_two_l Z (s.sub _ xd) yq zr yz)).mono_l ?_
   rintro t ⟨⟨i, u, ti, tu, a, b, ia, ub, ab⟩, ⟨v, l, tv, tl, d, c, vd, lc, dc⟩⟩ i' l' ti' tl'
@@ -84,19 +85,19 @@ theoremₛ compose_l (xy : x.test y κ j P) (yz : y.test z κ j Q)
   exact ⟨a, c, ii ▸ ia, ll ▸ lc, step a d c (bd ▸ ab) dc⟩
 
 theoremₛ symm_l (xy : x.test y κ j Eq) : y.test x κ j Eq := by
-  obtain_dep ⟨ξ, p, q, xd, xp, yq⟩ := s.joint x.index y.index
+  haveₛ⟨ξ, p, q, xd, xp, yq⟩ := s.joint x.index y.index
   apply (s.test_l Z (s.sub _ xd) yq xp (s.equal _ _ y.member x.member)).mpr
   refine ((s.test_l Z (s.sub _ xd) xp yq (s.equal _ _ x.member y.member)).mp xy).mono_l ?_
   intro t ht v u tv tu
-  obtain_dep ⟨a, b, ua, vb, eq⟩ := ht u v tu tv
+  haveₛ⟨a, b, ua, vb, eq⟩ := ht u v tu tv
   exact ⟨b, a, vb, ua, eq.symm⟩
 
 theoremₛ refl_l (x : Dj_term_m G δ) : x.test x κ j Eq := by
-  obtain_dep ⟨p, xp, _⟩ := s.identity_l Z (s.sub _ x.index)
+  haveₛ⟨p, xp, _⟩ := s.identity_l Z (s.sub _ x.index)
   apply (s.test_l Z (s.sub _ x.index) xp xp (s.equal _ _ x.member x.member)).mpr
   refine (s.principal_l Z (s.sub _ x.index)).mono_l ?_
   intro t _ u v tu tv
-  obtain_dep ⟨a, _, ua⟩ := (s.functions _ x.member).2.1 u (xp.1.bound_l tu).2
+  haveₛ⟨a, _, ua⟩ := (s.functions _ x.member).2.1 u (xp.1.bound_l tu).2
   exact ⟨a, a, ua, (fn0_function_l k xp.1).1.2 t u v tu tv ▸ ua, rfl⟩
 
 end Dj_ext_d

@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.FirstOrder.FunctionFreeDelta0
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.PureRosserComplete
 import YesMetaZFC.Model.ZFC.Pure.PureSeparation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 纯隶属 Rosser 的 Δ₀ 参数矩阵与闭句边界
 
@@ -33,13 +34,13 @@ theoremₛ closed_decided (formula : Sentence ℒ) (hDelta : Formula.IsDelta0 le
 
 /-- 当前纯固定点的最外层存在量词没有闭界项，故不能直接分类为 Δ₀。 -/
 theoremₛ sentence_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.sentence := by
-  obtain_dep ⟨body, hBody⟩ := ReducedRosser.sentence_exists_body
+  haveₛ⟨body, hBody⟩ := ReducedRosser.sentence_exists_body
   unfold PureRosser.sentence PureRosser.translate
   rw [hBody]
   exact FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
 
 theoremₛ comparison_not_delta0 : ¬ Formula.IsDelta0 levyBound PureRosser.comparison := by
-  obtain_dep ⟨body, hBody⟩ := ReducedRosser.predicate_exists_body ReducedRosser.sentence
+  haveₛ⟨body, hBody⟩ := ReducedRosser.predicate_exists_body ReducedRosser.sentence
   unfold PureRosser.comparison PureRosser.translate
   rw [hBody]
   exact FunctionFreeDelta0.exists_not_delta0 levyBound (fun symbol => nomatch symbol) _ _
@@ -142,8 +143,8 @@ theoremₛ parameters_exists (hℳ formula) :
       (templateEnv (.cons omega (.cons positive (.cons negative .nil))) :
         Env ℳ [] [setSort,setSort,setSort]) := by
   let omega := PureFinalArithmetic.w (E hℳ).model
-  obtain_dep ⟨positive, hPositive⟩ := PureSeparation.exists_subset hℳ (proofCondition formula) .nil omega
-  obtain_dep ⟨negative, hNegative⟩ := PureSeparation.exists_subset hℳ (proofCondition (.neg formula)) .nil omega
+  haveₛ⟨positive, hPositive⟩ := PureSeparation.exists_subset hℳ (proofCondition formula) .nil omega
+  haveₛ⟨negative, hNegative⟩ := PureSeparation.exists_subset hℳ (proofCondition (.neg formula)) .nil omega
   refine ⟨omega, positive, negative, (parameters_correct hℳ formula omega positive negative).mpr ⟨rfl, ?_, ?_⟩⟩
   · intro code
     exact (hPositive code).trans (and_congr Iff.rfl (proofCondition_correct hℳ formula code))
@@ -158,8 +159,8 @@ theoremₛ parameters_unique (hℳ formula)
     (hSecond : (parameters formula).satisfies
       (templateEnv (.cons otherOmega (.cons otherPositive (.cons otherNegative .nil))))) :
     omega = otherOmega ∧ positive = otherPositive ∧ negative = otherNegative := by
-  obtain_dep ⟨hOmega, hPositive, hNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hFirst
-  obtain_dep ⟨hOtherOmega, hOtherPositive, hOtherNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hSecond
+  haveₛ⟨hOmega, hPositive, hNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hFirst
+  haveₛ⟨hOtherOmega, hOtherPositive, hOtherNegative⟩ := (parameters_correct hℳ formula _ _ _).mp hSecond
   have hSame := hOmega.trans hOtherOmega.symm
   cases hSame
   exact ⟨rfl, extensionality hℳ _ _ (fun code => (hPositive code).trans (hOtherPositive code).symm),
@@ -239,7 +240,7 @@ theoremₛ representation_correct (hℳ) :
   rw [representation_satisfies]
   constructor
   · intro hSentence
-    obtain_dep ⟨omega, positive, negative, hParameters⟩ := parameters_exists hℳ ReducedRosser.sentence
+    haveₛ⟨omega, positive, negative, hParameters⟩ := parameters_exists hℳ ReducedRosser.sentence
     exact ⟨omega, positive, negative, hParameters,
       by balance [Iff.mp, sentence_iff_matrix]⟩
   · balance [Iff.mpr, sentence_iff_matrix] via []

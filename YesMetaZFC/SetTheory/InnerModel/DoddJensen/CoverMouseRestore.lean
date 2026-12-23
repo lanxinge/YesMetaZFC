@@ -24,7 +24,7 @@ theoremₛ dj_restore_l (C : M.Models ZFC) (hw : M.IsOmega ω) :
   let Z := ZFC.models_zf_l C
   refine ⟨dj_stage_rules_l Z hw,?_⟩
   intro b Y V it sub γ gb ρ rb step q qy fin ord
-  obtain_dep ⟨A,basis⟩ := dj_basis_exists_l C hw (it.stage_l Z).ordinal
+  haveₛ⟨A,basis⟩ := dj_basis_exists_l C hw (it.stage_l Z).ordinal
   exact ⟨A,basis.recover_l Z hw it sub gb step rb qy fin ord⟩
 
 variable (Z : M.Models ZF)
@@ -36,17 +36,17 @@ theoremₛ Dj_mouse_at_d.origin_l (hw) (short : Dj_short_d k ω η s)
     (pos : Dj_mouse_at_d k s i b Y V) :
     ∃ γ ρ q, M.SuccessorOf ρ γ ∧ M.mem ρ b ∧ M.mem q Y ∧ Finite_d I ω q ∧
       (∀ x, M.mem x q → M.IsOrdinal x) ∧ Dj_origin_d k ω b Y V ρ q s := by
-  obtain_dep ⟨D,X,U,γ,ρ,p,tag,m,_,step,gen⟩ := short
-  obtain_dep ⟨_,_,_,code,α,L,Q,G,K,H,d,S,ia,rec',tip⟩ := pos
+  haveₛ⟨D,X,U,γ,ρ,p,tag,m,_,step,gen⟩ := short
+  haveₛ⟨_,_,_,code,α,L,Q,G,K,H,d,S,ia,rec',tip⟩ := pos
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l tag code
   have h := (dj_history0_iff_l k).mp rec'
   obtainₛ z,zero := ⟪∅[M]⟫
   have hi := ia.predecessor_mem
   have oz := h.diagram.order.ordinal
   have hz := oz.empty_mem_of_nonempty k ⟨i,hi⟩ zero
-  obtain_dep ⟨c,R,root⟩ := h.root_at_l ⟨i,hi⟩ zero
-  obtain_dep ⟨f,leg⟩ := h.map_l hz hi ((oz.compare_eq_l Z.1 hz hi).imp_right fun t => t.resolve_right (zero i))
-  obtain_dep ⟨q,_,_,_,_,_,_,rr,pq,fin,ord,_⟩ := fillₛ h.generator_range_l via []
+  haveₛ⟨c,R,root⟩ := h.root_at_l ⟨i,hi⟩ zero
+  haveₛ⟨f,leg⟩ := h.map_l hz hi ((oz.compare_eq_l Z.1 hz hi).imp_right fun t => t.resolve_right (zero i))
+  haveₛ⟨q,_,_,_,_,_,_,rr,pq,fin,ord,_⟩ := h.generator_range_l via []
   have src := h.trace_model_l Z m.2.2.1 root
   have dst := h.trace_model_l Z m.2.2.1 tip
   have emb := (h.elementary_l Z).arrows z i f c X U R d Y V S leg root.2.2.1 tip.2.2.1 src.2 dst.2
@@ -72,11 +72,11 @@ theoremₛ Dj_restore_d.root_l {o} (hw : M.IsOmega o.val) (rules : Dj_restore_d 
   let u : N.Domain := ⟨V,vb⟩
   have ux : N.MemberSubset u x := fun y hy => sub y.val hy
   have native := (rules.1.iterable_l Z tr ne l (D := d) ux it).2
-  obtain_dep ⟨γ,ρ,q,step,rb,qy,fin,ord,origin⟩ := pos.origin_l Z hw short
+  haveₛ⟨γ,ρ,q,step,rb,qy,fin,ord,origin⟩ := pos.origin_l Z hw short
   let r : N.Domain := ⟨ρ,tr b d.property ρ rb⟩
   let g : N.Domain := ⟨γ,tr ρ r.property γ step.predecessor_mem⟩
   let a : N.Domain := ⟨q,tr Y yb q qy⟩
-  obtain_dep ⟨A,found⟩ := rules.2 d x u native ux g (st.ordinal.transitive ρ rb γ step.predecessor_mem)
+  haveₛ⟨A,found⟩ := rules.2 d x u native ux g (st.ordinal.transitive ρ rb γ step.predecessor_mem)
     r rb ((rt_successor_l tr ne Z.1 r g).mpr step) a qy (rt_finite_set_l tr ne p Z hw fin)
     (fun y hy => (rt_ordinal_iff_l tr ne k y).mpr (ord y.val hy))
   exact tr A.val A.property s (found.read_l Z tr ne p hw st origin)

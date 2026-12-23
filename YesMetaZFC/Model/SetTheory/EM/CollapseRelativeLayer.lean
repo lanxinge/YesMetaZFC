@@ -38,8 +38,8 @@ theoremₛ er_height_l (z : M.Models ZF) {C X k κ α H e}
     have g₀ : M.IsSetFunctionFromTo I g κ α := ⟨gf.1,gf.2.1,fun i hi =>
       (gf.2.2 i hi).imp fun a ha => ⟨into i a ha.2,ha.2⟩⟩
     have up i j a b (ij : M.mem i j) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) : M.mem a b := by
-      obtain_dep ⟨_,x,ix,xa⟩ := (gs i a).mp ia
-      obtain_dep ⟨_,y,jy,yb⟩ := (gs j b).mp jb
+      haveₛ⟨_,x,ix,xa⟩ := (gs i a).mp ia
+      haveₛ⟨_,y,jy,yb⟩ := (gs j b).mp jb
       exact (km a b x y ((js x a).mp xa) ((js y b).mp yb)).mpr
         (inc.2 i (by chaseₛ) j (by chaseₛ) ij x y ix jy)
     chaseₛ [g₀] at α as ⟨a,ha,ax⟩
@@ -92,8 +92,8 @@ theoremₛ er_height_from_order_l (z) {C X k α O δ g}
     (js a ξ).trans ⟨fun ⟨ha,x,ax,h⟩ => ⟨ha,x,((fs.2 a x).mp ax).2,h⟩,
       fun ⟨ha,x,ax,h⟩ => ⟨ha,x,(fs.2 a x).mpr ⟨ha,ax⟩,h⟩⟩
   have jmem a b ξ η (aξ : Rd_entry_d a ξ j) (bη : Rd_entry_d b η j) : M.mem a b ↔ M.mem ξ η := by
-    obtain_dep ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
-    obtain_dep ⟨_,y,by₀,yη⟩ := (read b η).mp bη
+    haveₛ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
+    haveₛ⟨_,y,by₀,yη⟩ := (read b η).mp bη
     exact (km a b x y ax by₀).trans (gm x y ξ η xξ yη)
   have jb : M.IsSetBijectionFromTo I j α δ := ⟨⟨jf,fun a b ξ aξ bξ => by
     chaseₛ⟩,fun ξ hξ => by
@@ -131,7 +131,7 @@ theoremₛ er_relative_cut_l (z) {C X S k : M.Domain}
   let N := rt_model_l X nx
   let s : U.Domain := ⟨S,by chaseₛ⟩
   let t : N.Domain := ⟨S,by chaseₛ⟩
-  obtain_dep ⟨α,Y,oa,cutC,lev,iff⟩ := ja_transitive_recognition_l z trC nc zC s
+  haveₛ⟨α,Y,oa,cutC,lev,iff⟩ := ja_transitive_recognition_l z trC nc zC s
   have eq : Y = C := iff.mpr (fun x => by
     chaseₛ [kf, x.property] at x.val as ⟨y,hy,xy⟩
     transferₛ from (all ⟨y,hy⟩) via elem)
@@ -167,7 +167,7 @@ theoremₛ Ep_height_d.relative_collapse_l
       (∀ i a, Rd_entry_d i a j ↔ M.mem i δ ∧ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d a x k) ∧
       ∃ c' R', Smem_d I c' C R' ∧ Bp_set_d I ω c' C B B K₀ J D ∧ Mc_indiscernible_d I ω c' C B B K₀ ∧
         (∀ a, M.mem a C → M.MemberSubset a B → Rd_entry_d a a k) := by
-  obtain_dep ⟨C₀,T₁,L,V,P₀,A₀,f₀,O,E,F₀,g,j,E₀,q,Q₀,v,R₀,init,res,seeds,flat,quo,os,_,_,gb,gm,js,jb,normal,club,_⟩ := height
+  haveₛ⟨C₀,T₁,L,V,P₀,A₀,f₀,O,E,F₀,g,j,E₀,q,Q₀,v,R₀,init,res,seeds,flat,quo,os,_,_,gb,gm,js,jb,normal,club,_⟩ := height
   let kp := ZF.models_kpi_l z
   haveₛ tr := ja_transitive_l via [tc.1]
   haveₛ ord := ja_ordinal_subset_l via [tc.1]
@@ -175,7 +175,7 @@ theoremₛ Ep_height_d.relative_collapse_l
   have sub : M.MemberSubset L H := fun x hx =>
     ((init x).mp hx).elim fun i hi => en.output_mem_of_pairMember hi.2
   have lκ : M.MemberSubset L κ := fun x hx => hH x (sub x hx)
-  obtain_dep ⟨C,f,k,iso,kf,chart,range,km,nc,zC,elem⟩ := fillₛ bq_collapse_l via [space]
+  haveₛ⟨C,f,k,iso,kf,chart,range,km,nc,zC,elem⟩ := bq_collapse_l via [space]
   have fixed := er_real_seed_l z tc hw realFn tr iso.transitive ωX weak.point zX space kf km elem standard
     (fun x hx => (range x).mpr (flat.seed_l z hw source tr ((seeds x).mpr (Or.inl hx))))
   have fix := fixed.1
@@ -196,7 +196,7 @@ theoremₛ Ep_height_d.relative_collapse_l
       balance via []
     exact eq.symm ▸ ax
   have sEq : (⟨S,by chaseₛ⟩ : (rt_model_l X nx).Domain) = sX := Subtype.ext sXS.symm
-  obtain_dep ⟨α,oa,cut,lev⟩ := er_relative_cut_l z iso.transitive zC zX kf.1 elem fix (sEq.symm ▸ all)
+  haveₛ⟨α,oa,cut,lev⟩ := er_relative_cut_l z iso.transitive zC zX kf.1 elem fix (sEq.symm ▸ all)
   have erord a x := er_ordinal_l z iso.transitive tr kf.1 elem (a := a) (x := x)
   have rv x : (∃ a, Rd_entry_d a x v) ↔ ∃ a, Rd_entry_d a x k := by
     refine ⟨fun ⟨a,ax⟩ => ?_,fun ⟨b,bx⟩ => ?_⟩
@@ -204,13 +204,13 @@ theoremₛ Ep_height_d.relative_collapse_l
       balance via []
     · balance via [(chart b x).mp bx]
   have oRange x := (os x).trans (and_congr_right fun _ => rv x)
-  obtain_dep ⟨ad,ordGraph⟩ := fillₛ er_height_from_order_l via [normal.1.1.1.1]
+  haveₛ⟨ad,ordGraph⟩ := er_height_from_order_l via [normal.1.1.1.1]
   have enum i a : Rd_entry_d i a j ↔ M.mem i δ ∧ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d a x k := by
     constructor
     · chaseₛ
     · chaseₛ
   obtain ⟨u₀⟩ := (rt_model_l C nc).nonempty
-  obtain_dep ⟨c',R',struct,mem⟩ := smdl_membership_l (M := M) I z ⟨u₀.val,u₀.property⟩
+  haveₛ⟨c',R',struct,mem⟩ := smdl_membership_l (M := M) I z ⟨u₀.val,u₀.property⟩
   have bp' := bp_elementary_rebase_l z ⟨struct,mem⟩ source iso.transitive tr elem kf km hw standard
     (fixed.2 B tc.2.1) (fun x hx => fixed.2 x (tc.1 B tc.2.1 x hx)) oκ hH bp ind family jb.1.1 normal.1 ωδ (by
       chaseₛ)
@@ -219,8 +219,8 @@ theoremₛ Ep_height_d.relative_collapse_l
   constructor
   · intro ha
     chaseₛ [kf] at a as ⟨x,_,ax⟩
-    obtain_dep ⟨t,tx⟩ := (range x).mp ⟨a,ax⟩
-    obtain_dep ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun y hy => (seeds y).mp hy) lκ standard tx
+    haveₛ⟨t,tx⟩ := (range x).mp ⟨a,ax⟩
+    haveₛ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun y hy => (seeds y).mp hy) lκ standard tx
     balance via []
   · chaseₛ
 

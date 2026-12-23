@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.OrderedHierarchy
 import YesMetaZFC.SetTheory.KP.Finite
 import YesMetaZFC.SetTheory.KP.Ordinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 宏层的有序微层识别 -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -34,11 +35,11 @@ private theoremₛ ja_order_access_sat_l (K : M.Models KP) {s C x a : M.Domain} 
   rw [S1_binary.sat_l]
   constructor
   · rintro ⟨B,cert⟩
-    obtain_dep ⟨ord,U,_,R,_,p,_,w,_,uC,xU,tag,rec⟩ := (mat B).mp cert
+    haveₛ⟨ord,U,_,R,_,p,_,w,_,uC,xU,tag,rec⟩ := (mat B).mp cert
     exact_pack ⟨ord,U,R,uC,xU,p,(S1_binary.sat_l ..).mpr ⟨w,rec⟩,tag⟩
   · rintro ⟨ord,U,R,uC,xU,p,rec,tag⟩
     obtainₛ w from (S1_binary.sat_l ..).mp rec
-    obtain_dep ⟨B,b⟩ := kp_finite_cover_l K [U,R,p,w]
+    haveₛ⟨B,b⟩ := kp_finite_cover_l K [U,R,p,w]
     exact ⟨B,(mat B).mpr ⟨ord,U,(b U (by simp)).2,R,(b R (by simp)).2,p,(b p (by simp)).2,
       w,(b w (by simp)).2,uC,xU,tag,hw⟩⟩
 
@@ -51,29 +52,29 @@ private theoremₛ ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (s
     (cover : ∀ x, M.mem x C → ∃ a, Ja_order_access_d s C x a) :
     ∃ a R, M.IsOrdinal a ∧ Ja_order_value_d s a C R := by
   let kp := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨B,chosen⟩ := KP.s1_collection_l kp ja_order_access_s envₛ[C, s] C (fun x hx =>
+  haveₛ⟨B,chosen⟩ := KP.s1_collection_l kp ja_order_access_s envₛ[C, s] C (fun x hx =>
     (cover x hx).imp fun a h => (ja_order_access_sat_l kp).mpr h)
   obtainₛ A, ha := ⟪{B, B}⟫
-  obtain_dep ⟨θ,oθ,upper⟩ := KPi.ordinal_bound_l K A
+  haveₛ⟨θ,oθ,upper⟩ := KPi.ordinal_bound_l K A
   have bounds x (xc : M.mem x C) : ∃ a, M.mem a θ ∧ Ja_order_access_d s C x a := by
-    obtain_dep ⟨a,aB,w,_,cert⟩ := chosen x xc
+    haveₛ⟨a,aB,w,_,cert⟩ := chosen x xc
     have h : Ja_order_access_d s C x a := (ja_order_access_sat_l kp).mp ((S1_binary.sat_l ..).mpr ⟨w,cert⟩)
     exact ⟨a,upper B ((ha B).mpr (.inl rfl)) a aB h.1,h⟩
   obtainₛ D, cut := ⟪a ∈ θ | ∃ U R, U ∈ C ∧ Ja_order_value_d(s, a, U, R)⟫ via sep
   have td : M.TransitiveSet D := by
     intro a ad b ba
-    obtain_dep ⟨aθ,U,R,uC,ord⟩ := (cut a).mp ad
-    obtain_dep ⟨V,T,old⟩ := ja_order_value_exists_l K s b
+    haveₛ⟨aθ,U,R,uC,ord⟩ := (cut a).mp ad
+    haveₛ⟨V,T,old⟩ := ja_order_value_exists_l K s b
     exact (cut b).mpr ⟨oθ.transitive a aθ b ba,V,T,
       by balance [trC, ja_order_mem_l, oθ.mem] ,old⟩
   have od := KP.ordinal_of_transitive_l kp td (fun a ad => oθ.mem ((cut a).mp ad).1)
   have nl : ∃ a, M.mem a D := by
-    obtain_dep ⟨x,xc⟩ := ne
-    obtain_dep ⟨a,aθ,_,U,R,uC,_,v⟩ := bounds x xc
+    haveₛ⟨x,xc⟩ := ne
+    haveₛ⟨a,aθ,_,U,R,uC,_,v⟩ := bounds x xc
     exact ⟨a,(cut a).mpr ⟨aθ,U,R,uC,v⟩⟩
   have ext a (ad : M.mem a D) : ∃ b, M.mem b D ∧ M.mem a b := by
-    obtain_dep ⟨aθ,U,R,uC,u⟩ := (cut a).mp ad
-    obtain_dep ⟨b,bθ,_,V,T,vC,uv,v⟩ := bounds U uC
+    haveₛ⟨aθ,U,R,uC,u⟩ := (cut a).mp ad
+    haveₛ⟨b,bθ,_,V,T,vC,uv,v⟩ := bounds U uC
     have bd := (cut b).mpr ⟨bθ,V,T,vC,v⟩
     rcases oθ.compare_eq_l kp.1 aθ bθ with eq | ab | ba
     · have e := eq
@@ -81,14 +82,14 @@ private theoremₛ ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (s
       exact (KP.mem_irrefl_d kp U ((ja_order_value_unique_l K v u).1 ▸ uv)).elim
     · balance via []
     · exact (KP.mem_irrefl_d kp U ((fillₛ ja_order_end_l via [oθ.mem aθ]).1 U uv)).elim
-  obtain_dep ⟨V,R,v⟩ := ja_order_value_exists_l K s D
+  haveₛ⟨V,R,v⟩ := ja_order_value_exists_l K s D
   have eq : V = C := kp.1.eq_of_same_members V C fun x => by
     rw [ja_order_limit_l K wf seed tr wo kind ⟨od,nl,ext⟩ v x]
     refine ⟨?_,fun xc => ?_⟩
     · rintro ⟨a,ad,U,T,u,xU⟩
-      obtain_dep ⟨_,W,L,wC,w⟩ := (cut a).mp ad
+      haveₛ⟨_,W,L,wC,w⟩ := (cut a).mp ad
       exact trC W wC x ((ja_order_value_unique_l K u w).1 ▸ xU)
-    · obtain_dep ⟨a,aθ,_,W,L,wC,xW,w⟩ := bounds x xc
+    · haveₛ⟨a,aθ,_,W,L,wC,xW,w⟩ := bounds x xc
       balance via []
   balance via []
 
@@ -102,14 +103,14 @@ private theoremₛ ja_order_hull_l (K : M.Models KPi) (wf sep)
   have closed := (jh_step_spec_l K step).1
   have trC := jh_step_transitive_l K old.1 step
   let φ : UnarySchema 2 := {code := .existsE ja_order_access_s.schema.code}
-  obtain_dep ⟨D,hd⟩ := sep φ envₛ[C, s] C
+  haveₛ⟨D,hd⟩ := sep φ envₛ[C, s] C
   have test x : M.mem x D ↔ M.mem x C ∧ ∃ b, Ja_order_access_d s C x b := by
     apply (hd x).trans
     exact and_congr_right fun _ => exists_congr fun _ => ja_order_access_sat_l kp
   have next {b V T} (ob : M.IsOrdinal b) (v : Ja_order_value_d s b V T) (vC : M.mem V C) :
       ∃ c W L, M.IsOrdinal c ∧ Ja_order_value_d s c W L ∧ M.mem W C ∧ Rw_successor_d V T W L := by
-    obtain_dep ⟨c,oc,sb⟩ := KP.ordinal_successor_l kp ob
-    obtain_dep ⟨W,L,w⟩ := ja_order_value_exists_l K s c
+    haveₛ⟨c,oc,sb⟩ := KP.ordinal_successor_l kp ob
+    haveₛ⟨W,L,w⟩ := ja_order_value_exists_l K s c
     haveₛ succ := ja_order_successor_l via []
     exact_pack ⟨c,W,L,oc,w,by balance [rw_successor_carrier_closed_l, And.left, ja_order_coherence_l] ,succ⟩
   have cmp {b c V T W L} (ob : M.IsOrdinal b) (oc : M.IsOrdinal c)
@@ -121,23 +122,23 @@ private theoremₛ ja_order_hull_l (K : M.Models KPi) (wf sep)
     · exact .inr (fillₛ ja_order_end_l via []).1
   have closedD : Rd_closed_d D := by
     intro k x y z xd yd zd v hv
-    obtain_dep ⟨b,ob,V,T,vC,xV,p⟩ := ((test x).mp xd).2
-    obtain_dep ⟨c,oc,W,L,wC,yW,q⟩ := ((test y).mp yd).2
-    obtain_dep ⟨d,od,A,Q,aC,zA,r⟩ := ((test z).mp zd).2
-    obtain_dep ⟨i,oi,J,F,jC,xJ,yJ,j⟩ : ∃ i, M.IsOrdinal i ∧ ∃ J F, M.mem J C ∧ M.mem x J ∧ M.mem y J ∧
+    haveₛ⟨b,ob,V,T,vC,xV,p⟩ := ((test x).mp xd).2
+    haveₛ⟨c,oc,W,L,wC,yW,q⟩ := ((test y).mp yd).2
+    haveₛ⟨d,od,A,Q,aC,zA,r⟩ := ((test z).mp zd).2
+    obtain ⟨i,oi,J,F,jC,xJ,yJ,j⟩ : ∃ i, M.IsOrdinal i ∧ ∃ J F, M.mem J C ∧ M.mem x J ∧ M.mem y J ∧
         Ja_order_value_d s i J F := (cmp ob oc p q).elim
       (fun h => ⟨c,oc,W,L,wC,h x xV,yW,q⟩) (fun h => ⟨b,ob,V,T,vC,xV,h y yW,p⟩)
-    obtain_dep ⟨c,oc,W,L,wC,xW,yW,zW,w⟩ : ∃ c, M.IsOrdinal c ∧ ∃ W L,
+    obtain ⟨c,oc,W,L,wC,xW,yW,zW,w⟩ : ∃ c, M.IsOrdinal c ∧ ∃ W L,
         M.mem W C ∧ M.mem x W ∧ M.mem y W ∧ M.mem z W ∧ Ja_order_value_d s c W L :=
       (cmp oi od j r).elim (fun h => ⟨d,od,A,Q,aC,h x xJ,h y yJ,zA,r⟩)
         (fun h => ⟨i,oi,J,F,jC,xJ,yJ,h z zA,j⟩)
-    obtain_dep ⟨d,A,Q,od,p,ac,succ⟩ := next oc w wC
-    obtain_dep ⟨E,hE,grow⟩ := (rw_successor_correct_l kp (fillₛ ja_order_coherence_l via [w]).2.1 succ).1
+    haveₛ⟨d,A,Q,od,p,ac,succ⟩ := next oc w wC
+    haveₛ⟨E,hE,grow⟩ := (rw_successor_correct_l kp (fillₛ ja_order_coherence_l via [w]).2.1 succ).1
     have vA := (grow v).mpr (.inr ⟨k,x,y,z,(hE x).mpr (.inl xW),(hE y).mpr (.inl yW),(hE z).mpr (.inl zW),hv⟩)
     exact (test v).mpr ⟨trC A ac v vA,d,od,A,Q,ac,vA,p⟩
-  obtain_dep ⟨b,W,L,ob,w,wC,successor⟩ := next oa u (jh_step_spec_l K step).2.2
-  obtain_dep ⟨A,hA,grow⟩ := (rw_successor_correct_l kp old.2.1 successor).1
-  obtain_dep ⟨B,hB,hull⟩ := step
+  haveₛ⟨b,W,L,ob,w,wC,successor⟩ := next oa u (jh_step_spec_l K step).2.2
+  haveₛ⟨A,hA,grow⟩ := (rw_successor_correct_l kp old.2.1 successor).1
+  haveₛ⟨B,hB,hull⟩ := step
   have basis : M.MemberSubset B D := by
     intro x xb
     have xW := (grow x).mpr (.inl ((hA x).mpr ((hB x).mp xb)))
@@ -155,19 +156,19 @@ theoremₛ ja_level_order_l (K : M.Models KPi) (wf sep)
     intro C oa level
     let kp := (KPi.models_iff_l.mp K).1
     rcases oa.classify kp.1 with z | ⟨b,ob,ab⟩ | lim
-    · obtain_dep ⟨U,R,u⟩ := ja_order_value_exists_l K s a
+    · haveₛ⟨U,R,u⟩ := ja_order_value_exists_l K s a
       haveₛ e := ja_zero_l via []
       have f := (ja_order_zero_l K seed z u).1
       exact ⟨⟨a,R,oa,(f.trans e.symm) ▸ u⟩,fun ⟨x,hx⟩ => (z x hx).elim⟩
-    · obtain_dep ⟨U,u⟩ := ja_value_exists_l S K b
-      obtain_dep ⟨d,R,od,r⟩ := (ih b ab.predecessor_mem ob u).1
+    · haveₛ⟨U,u⟩ := ja_value_exists_l S K b
+      haveₛ⟨d,R,od,r⟩ := (ih b ab.predecessor_mem ob u).1
       haveₛ step := ja_successor_l via []
       exact ⟨by balance [ja_order_hull_l] ,fun _ => (jh_step_spec_l K step).1⟩
     · haveₛ trC := ja_transitive_l via []
       have exists_stage x (xc : M.mem x C) : ∃ b U, M.mem b a ∧ (∃ j, M.mem j b) ∧ Ja_value_d S b U ∧ M.mem x U := by
-        obtain_dep ⟨b,ba,U,u,xU⟩ := (ja_limit_l S K lim level x).mp xc
-        obtain_dep ⟨c,ca,bc⟩ := lim.2.2 b ba
-        obtain_dep ⟨V,v⟩ := ja_value_exists_l S K c
+        haveₛ⟨b,ba,U,u,xU⟩ := (ja_limit_l S K lim level x).mp xc
+        haveₛ⟨c,ca,bc⟩ := lim.2.2 b ba
+        haveₛ⟨V,v⟩ := ja_value_exists_l S K c
         exact_pack ⟨c,V,ca,⟨b,bc⟩,v,ja_mono_l S K ((oa.mem ca).transitive b bc) u v x xU⟩
       have common {U V b c} (ba : M.mem b a) (ca : M.mem c a) (u : Ja_value_d S b U) (v : Ja_value_d S c V) :
           M.MemberSubset U V ∨ M.MemberSubset V U := by
@@ -178,22 +179,22 @@ theoremₛ ja_level_order_l (K : M.Models KPi) (wf sep)
         · exact .inr (ja_mono_l S K ((oa.mem ba).transitive c cb) v u)
       have closed : Rd_closed_d C := by
         intro k x y z xc yc zc t ht
-        obtain_dep ⟨b,U,ba,bn,u,xU⟩ := exists_stage x xc
-        obtain_dep ⟨c,V,ca,cn,v,yV⟩ := exists_stage y yc
-        obtain_dep ⟨d,W,da,dn,w,zW⟩ := exists_stage z zc
-        obtain_dep ⟨l,A,la,ln,ar,xA,yA⟩ : ∃ l A, M.mem l a ∧ (∃ i, M.mem i l) ∧ Ja_value_d S l A ∧ M.mem x A ∧ M.mem y A :=
+        haveₛ⟨b,U,ba,bn,u,xU⟩ := exists_stage x xc
+        haveₛ⟨c,V,ca,cn,v,yV⟩ := exists_stage y yc
+        haveₛ⟨d,W,da,dn,w,zW⟩ := exists_stage z zc
+        obtain ⟨l,A,la,ln,ar,xA,yA⟩ : ∃ l A, M.mem l a ∧ (∃ i, M.mem i l) ∧ Ja_value_d S l A ∧ M.mem x A ∧ M.mem y A :=
           (common ba ca u v).elim (fun h => ⟨c,V,ca,cn,v,h x xU,yV⟩) (fun h => ⟨b,U,ba,bn,u,xU,h y yV⟩)
-        obtain_dep ⟨l,A,la,ln,ar,xA,yA,zA⟩ : ∃ l A, M.mem l a ∧ (∃ i, M.mem i l) ∧ Ja_value_d S l A ∧
+        obtain ⟨l,A,la,ln,ar,xA,yA,zA⟩ : ∃ l A, M.mem l a ∧ (∃ i, M.mem i l) ∧ Ja_value_d S l A ∧
             M.mem x A ∧ M.mem y A ∧ M.mem z A := (common la da ar w).elim
           (fun h => ⟨d,W,da,dn,w,h x xA,h y yA,zW⟩) (fun h => ⟨l,A,la,ln,ar,xA,yA,h z zW⟩)
         have tA := (ih l la (oa.mem la) ar).2 ln k x y z xA yA zA t ht
         exact (ja_limit_l S K lim level t).mpr ⟨l,la,A,ar,tA⟩
-      obtain_dep ⟨i,ia⟩ := lim.2.1
-      obtain_dep ⟨V,v⟩ := ja_value_exists_l S K i
+      haveₛ⟨i,ia⟩ := lim.2.1
+      haveₛ⟨V,v⟩ := ja_value_exists_l S K i
       refine ⟨ja_order_cut_l K wf sep seed tr wo kind trC ⟨V,by balance [ja_mem_l]⟩ ?_,fun _ => closed⟩
       intro x xc
-      obtain_dep ⟨b,ba,U,u,xU⟩ := (ja_limit_l S K lim level x).mp xc
-      obtain_dep ⟨d,R,od,r⟩ := (ih b ba (oa.mem ba) u).1
+      haveₛ⟨b,ba,U,u,xU⟩ := (ja_limit_l S K lim level x).mp xc
+      haveₛ⟨d,R,od,r⟩ := (ih b ba (oa.mem ba) u).1
       exact_pack ⟨d,od,U,R,by balance [ja_mem_l] ,xU,r⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

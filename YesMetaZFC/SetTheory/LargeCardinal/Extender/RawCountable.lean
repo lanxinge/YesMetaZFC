@@ -38,19 +38,19 @@ theoremₛ Er_count_repr_d.unique_l {N T Y S k r v E E' A H}
     (fk : M.IsSetFunction I k) (fr : Fn0_d A H r)
     (h : Er_count_repr_d I N T Y S k r v E) (h' : Er_count_repr_d I N T Y S k r v E') : E = E' := by
   have entry {x y q} (h : Rd_entry_d x y q) : M.PairMember I x y q := by
-    obtain_dep ⟨p, pair, hp⟩ := h
+    haveₛ⟨p, pair, hp⟩ := h
     let ρ := envₛ[p, x, y]
     exact ⟨p, by
       balance [Iff.mp, I.satisfies_code_iff, ((kpair_sat_l M ext ρ .newest (.bound 1) (.bound 2)).mpr pair)] , hp⟩
-  obtain_dep ⟨a, d, u, f, b, e, o, D, i, t, y, V, G, p, C, W, g, B, s,
+  haveₛ⟨a, d, u, f, b, e, o, D, i, t, y, V, G, p, C, W, g, B, s,
     va, bd, eu, dc, fi, id, rt, ft, kdy, measure, family, model, hg, _, graph, gp, sa, sr⟩ := h
-  obtain_dep ⟨a', d', u', f', b', e', o', D', i', t', y', V', G', p', C', W', g', B', s',
+  haveₛ⟨a', d', u', f', b', e', o', D', i', t', y', V', G', p', C', W', g', B', s',
     va', bd', eu', dc', fi', id', rt', _, kdy', measure', family', model', hg', _, graph', gp', sa', sr'⟩ := h'
-  obtain_dep ⟨ea, eb⟩ := kpair_injective_l M va' va
+  haveₛ⟨ea, eb⟩ := kpair_injective_l M va' va
   subst a' b'
-  obtain_dep ⟨ed, ee⟩ := kpair_injective_l M bd' bd
+  haveₛ⟨ed, ee⟩ := kpair_injective_l M bd' bd
   subst d' e'
-  obtain_dep ⟨eu, ef⟩ := kpair_injective_l M eu' eu
+  haveₛ⟨eu, ef⟩ := kpair_injective_l M eu' eu
   subst u' f'
   have eq := ext.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
@@ -98,9 +98,9 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
       M.CardinalLessOrEqual I B ω := by
     obtainₛ f, hf := ⟪B ↪ D⟫ using I
     balance [ZF.exists_compositionInjection] via [cd]
-  obtain_dep ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
+  haveₛ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
-    obtain_dep ⟨n, hn, fa, _⟩ := (h.indices a).mp ha
+    haveₛ⟨n, hn, fa, _⟩ := (h.indices a).mp ha
     exact (ps a).mpr ⟨n, hn, by balance [fn0_function_l]⟩) cp
   obtainₛ H₂, prod₂ := ⟪N × Y⟫ using I
   obtainₛ H₁, prod₁ := ⟪N × H₂⟫ using I
@@ -110,32 +110,32 @@ theoremₛ er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R}
   let I₀ := I
   obtainₛ B, legal := ⟪v ∈ H₀ | ∃ E, Er_count_repr_d(N, T, Y, S, k, r, v, E)⟫
   have bound {v E} (he : Er_count_repr_d I N T Y S k r v E) : M.mem E H := by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
       _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := he
     exact (limit.projection.bound_l image).2
   obtainₛ f, ff, fs := ⟪v ∈ B ↦ E ∈ H | Er_count_repr_d(N, T, Y, S, k, r, v, E)⟫ using I₀
   case unique => exact fun v _ E E' he he' => he.unique_l I hZF.1 fk.1 limit.projection he'
   have onto E (he : M.mem E H) : ∃ v, M.mem v B ∧ Rd_entry_d v E f := by
-    obtain_dep ⟨s, hsE⟩ := (limit.range E).mp he
+    haveₛ⟨s, hsE⟩ := (limit.range E).mp he
     have hs := (limit.projection.bound_l hsE).1
-    obtain_dep ⟨a, B₀, pair, atB⟩ := (h.nodes s).mp hs
+    haveₛ⟨a, B₀, pair, atB⟩ := (h.nodes s).mp hs
     have ha := (h.projection.bound_l ((h.index s a B₀ pair).mpr hs)).2
-    obtain_dep ⟨o, C, Q, hao, co, hB⟩ := atB
-    obtain_dep ⟨n, m, b, d, u, D, i, t, y, U, G, q, C', Q',
+    haveₛ⟨o, C, Q, hao, co, hB⟩ := atB
+    haveₛ⟨n, m, b, d, u, D, i, t, y, U, G, q, C', Q',
       _, _, _, _, _, space, value, dc, fi, id, rt, kdy, measure, family, model⟩ := h.components a o hao
-    obtain_dep ⟨ec, eq⟩ := kpair_injective_l M model.code.1 co
+    haveₛ⟨ec, eq⟩ := kpair_injective_l M model.code.1 co
     subst C' Q'
-    obtain_dep ⟨g, hgq⟩ := (model.map.range B₀).mp hB
+    haveₛ⟨g, hgq⟩ := (model.map.range B₀).mp hB
     chaseₛ [model.map.projection] as hg : M.mem g G
-    obtain_dep ⟨_, b, fb, gb⟩ := (family g).mp hg
+    haveₛ⟨_, b, fb, gb⟩ := (family g).mp hg
     have hd := space.elim fun v _ => v 0
     have hu := (value.bounds_l I).2.1
     chaseₛ as dΓ : M.mem d Γ
     have ft := fn0_of_function_l (ZF.modelsKP hZF) (rt.isSetFunctionFromTo fk
       (fun x hx => down d x dΓ ((dc x).mp hx).1 ((dc x).mp hx).2))
-    obtain_dep ⟨e, pe⟩ := (I).total u b
+    haveₛ⟨e, pe⟩ := (I).total u b
     obtain ⟨v₁, p₁⟩ := (I).total d e
-    obtain_dep ⟨v, pv⟩ := (I).total a v₁
+    haveₛ⟨v, pv⟩ := (I).total a v₁
     have actual : Er_count_repr_d I N T Y S k r v E :=
       ⟨a, d, u, b, v₁, e, o, D, i, t, y, U, G, q, C, Q, g, B₀, s,
         pv, p₁, pe, dc, fi, id, rt, ft, kdy, measure, family, model, hg, fb, gb, hgq, pair, hsE⟩
@@ -151,16 +151,16 @@ theoremₛ It_active_d.countable_l {ω c X R d Y S b j p H U}
     (hω) (cn : M.CardinalLessOrEqual I X ω) (cy)
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) (target : Smdl_d I b H U)
     (edge : It_active_d hZF ω c d b j p) : M.CardinalLessOrEqual I H ω := by
-  obtain_dep ⟨κ, ℓ, F, X', R', Y', S', _, mx', my', w, z, Γ, k, L, J, O, Z, A, q, V, W, r, H', U',
+  haveₛ⟨κ, ℓ, F, X', R', Y', S', _, mx', my', w, z, Γ, k, L, J, O, Z, A, q, V, W, r, H', U',
     _, _, agree, length, graph, _, limit, target', _, _⟩ := edge
-  obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx' mx
+  haveₛ⟨ex, er⟩ := smdl_unique_l I mx' mx
   subst X' R'
-  obtain_dep ⟨ey, es⟩ := smdl_unique_l I my' my
+  haveₛ⟨ey, es⟩ := smdl_unique_l I my' my
   subst Y' S'
-  obtain_dep ⟨eh, eu⟩ := smdl_unique_l I target' target
+  haveₛ⟨eh, eu⟩ := smdl_unique_l I target' target
   subst H' U'
   obtainₛ i, fi := ⟪L ↪ X⟫ using I via (fun x hx => ((length x).mp hx).1)
-  obtain_dep ⟨s, fs⟩ := cn
+  haveₛ⟨s, fs⟩ := cn
   exact er_countable_l hZF hω ⟨s, fs⟩ cy (ZF.exists_compositionInjection hZF I fi fs)
     agree.injection.1 agree.downward graph limit
 

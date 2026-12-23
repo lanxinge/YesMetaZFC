@@ -19,7 +19,7 @@ theoremₛ rd_v_limit_closed_l (Z : M.Models ZF) {δ V} (hd : M.IsLimitOrdinal �
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   intro f x y z hx hy hz t val
-  obtain_dep ⟨γ, W, gd, hw, bound⟩ := ZF.v_list_bound_l I Z hv hd [x, y, z] (by
+  haveₛ⟨γ, W, gd, hw, bound⟩ := ZF.v_list_bound_l I Z hv hd [x, y, z] (by
     intro a ha
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with e | e | e
@@ -38,7 +38,7 @@ theoremₛ rd_v_limit_closed_l (Z : M.Models ZF) {δ V} (hd : M.IsLimitOrdinal �
     have pV := ZF.v_product_mem_l I Z hv hd wV wV hp
     obtainₛ Q, hq := ⟪W × P⟫ using I
     refine v_subset_mem_l I hv (ZF.v_product_mem_l I Z hv hd wV pV hq) fun t ht => ?_
-    obtain_dep ⟨a, b, c, ha, hb, hc, p, pair, tag⟩ := entry t ht
+    haveₛ⟨a, b, c, ha, hb, hc, p, pair, tag⟩ := entry t ht
     exact (hq t).mpr ⟨a, ha, p, (hp p).mpr ⟨b, hb, c, hc, pair⟩, tag⟩
   cases f with
   | pair => exact put fun a ha => ((val a).mp ha).elim (fun e => e.symm ▸ tx) (fun e => e.symm ▸ ty)
@@ -46,18 +46,18 @@ theoremₛ rd_v_limit_closed_l (Z : M.Models ZF) {δ V} (hd : M.IsLimitOrdinal �
   | prod =>
     apply v_relation_mem_l I hv hd (ZF.v_mem_l I Z hw hv gd)
     intro p hp
-    obtain_dep ⟨a, b, ha, hb, h⟩ := (val p).mp hp
+    haveₛ⟨a, b, ha, hb, h⟩ := (val p).mp hp
     exact ⟨a, tr x tx a ha, b, tr y ty b hb, h⟩
   | mid =>
     apply triples
     intro p hp
-    obtain_dep ⟨a, b, c, hb, rel, h⟩ := (val p).mp hp
+    haveₛ⟨a, b, c, hb, rel, h⟩ := (val p).mp hp
     obtain ⟨ac, cc⟩ := rd_entry_transitive_l tr ty rel
     exact ⟨a, b, c, ac, tr x tx b hb, cc, h⟩
   | last =>
     apply triples
     intro p hp
-    obtain_dep ⟨a, b, c, hc, rel, h⟩ := (val p).mp hp
+    haveₛ⟨a, b, c, hc, rel, h⟩ := (val p).mp hp
     obtain ⟨ac, bc⟩ := rd_entry_transitive_l tr ty rel
     exact ⟨a, b, c, ac, bc, tr x tx c hc, h⟩
   | union =>
@@ -67,7 +67,7 @@ theoremₛ rd_v_limit_closed_l (Z : M.Models ZF) {δ V} (hd : M.IsLimitOrdinal �
   | mem =>
     apply v_relation_mem_l I hv hd (ZF.v_mem_l I Z hw hv gd)
     intro p hp
-    obtain_dep ⟨a, b, ha, hb, _, h⟩ := (val p).mp hp
+    haveₛ⟨a, b, ha, hb, _, h⟩ := (val p).mp hp
     exact ⟨a, tr x tx a ha, b, tr x tx b hb, h⟩
   | fibers => exact ZF.v_fibers_mem_l I Z hv hd hx val
   | opair =>

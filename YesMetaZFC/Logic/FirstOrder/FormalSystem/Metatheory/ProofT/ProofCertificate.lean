@@ -64,7 +64,7 @@ theoremₛ complete {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPr
   induction proof with
   | logical_axiom certificate => exact ⟨.logical_axiom certificate⟩
   | theory_axiom hTheory =>
-      obtain_dep ⟨certificate, hCertificate⟩ := axioms.complete hTheory
+      haveₛ⟨certificate, hCertificate⟩ := axioms.complete hTheory
       cases hCertificate
       exact ⟨.theory_axiom certificate⟩
   | modus_ponens _ _ ihPremise ihImplication =>

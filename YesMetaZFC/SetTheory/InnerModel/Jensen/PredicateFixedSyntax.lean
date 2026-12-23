@@ -35,13 +35,32 @@ theoremₛ Ra_delta_map_d.fixed_pair_l (xx : Rd_entry_d x x σ) (yy : Rd_entry_d
     transferₛ from tag via map.delta using [pq,xx,yy,kpair0_delta_l] reading kpair0_sat_l
   exact I.unique pair tag ▸ pq
 
+omit wn closed in
+/-- 单条内部程序只涉及模型内部有限的自然数指令。固定它无需对
+整个程序集取像，也不需要源对可数列封闭。 -/
+theoremₛ Ra_delta_map_d.fixed_program_l (xn : M.mem x N)
+    (ha : Sformula_d I ω a n F r) : Rd_entry_d a a σ := by
+  obtainₛ P,prod := ⟪ω × ω⟫ using I
+  obtainₛ L,ops := ⟪ω × P⟫ using I
+  have nat i (iw : M.mem i ω) := map.natural_l Z hw tn iw (cl.naturals_l Z hw xn _ iw)
+  have op z (zl : M.mem z L) : Rd_entry_d z z σ := by
+    haveₛ⟨i,iw,p,pp,ip⟩ := (ops z).mp zl
+    haveₛ⟨u,uw,v,vw,uv⟩ := (prod p).mp pp
+    exact map.fixed_pair_l Z cl (nat i iw) (map.fixed_pair_l Z cl (nat u uw) (nat v vw) uv) ip
+  obtain ⟨tag,prog,rn⟩ := ha
+  have fl : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi => by
+    haveₛ⟨v,iv⟩ := (prog.2.1.2.2 i).mp hi
+    exact ⟨v,(fillₛ sfm_node_mem_l via [hw.transitive k n prog.1 i hi, prog.2.2 i v iv]),iv⟩⟩
+  exact map.fixed_pair_l Z cl (map.fixed_tuple_l Z hw tn cl xn op prog.1 (fn0_of_function_l k fl))
+    (nat r (hw.transitive k n prog.1 r rn)) tag
+
 theoremₛ Ra_delta_map_d.fixed_syntax_l (prod : M.IsCartesianProduct I P ω ω)
     (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C) :
     Rd_entry_d L L σ ∧ Rd_entry_d C C σ := by
   have nat i (iw : M.mem i ω) := map.natural_l Z hw tn iw (tn _ wn _ iw)
   have op x (xl : M.mem x L) : Rd_entry_d x x σ := by
-    obtain_dep ⟨i,iw,p,pp,ip⟩ := (ops x).mp xl
-    obtain_dep ⟨a,aw,b,bw,ab⟩ := (prod p).mp pp
+    haveₛ⟨i,iw,p,pp,ip⟩ := (ops x).mp xl
+    haveₛ⟨a,aw,b,bw,ab⟩ := (prod p).mp pp
     exact map.fixed_pair_l Z cl (nat i iw) (map.fixed_pair_l Z cl (nat a aw) (nat b bw) ab) ip
   letₛ j := ⟪idₛ(ω)⟫ using I
   have size : M.CardinalLessOrEqual I ω ω := ⟨j,hj.1⟩
@@ -49,11 +68,7 @@ theoremₛ Ra_delta_map_d.fixed_syntax_l (prod : M.IsCartesianProduct I P ω ω)
   haveₛ ll := map.fixed_countable_l via [small]
   refine ⟨ll,map.fixed_countable_l Z hw tn cl wn closed (scode_countable_l I Z hw codes) ?_⟩
   intro a ac
-  obtain_dep ⟨n,F,r,tag,prog,rn⟩ := (codes a).mp ac
-  have fl : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi => by
-    obtain_dep ⟨v,iv⟩ := (prog.2.1.2.2 i).mp hi
-    exact ⟨v,(fillₛ sfm_node_mem_l via [hw.transitive k n prog.1 i hi, prog.2.2 i v iv]),iv⟩⟩
-  exact map.fixed_pair_l Z cl (fillₛ map.fixed_tuple_l via [prog.1, fn0_of_function_l k fl])
-    (nat r (hw.transitive k n prog.1 r rn)) tag
+  haveₛ⟨n,F,r,prog⟩ := (codes a).mp ac
+  exact map.fixed_program_l Z hw tn cl wn prog
 
 end YesMetaZFC.SetTheory.InnerModel

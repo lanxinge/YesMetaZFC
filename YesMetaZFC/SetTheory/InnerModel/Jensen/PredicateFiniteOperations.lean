@@ -55,11 +55,11 @@ theoremₛ ra_finite_ops_l (Z : M.Models ZF) (ω d U W Y L H : M.Domain) :
     ∀ Q, Ra_op_closed_d(ω,d,U,W,Y,L,H,Q) → rd_entry0_sat_l(n,f,Q)⟫
   refine ⟨P,fun p pp => (prod p).mp ((read p).mp pp).1,fun n F => ⟨?_,?_⟩⟩
   · rintro ⟨p,tag,pp⟩
-    obtain_dep ⟨_,nw,_,fy,tag',fn,all⟩ := ((read p).mp pp).2
+    haveₛ⟨_,nw,_,fy,tag',fn,all⟩ := ((read p).mp pp).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' tag
     balance via []
   · rintro ⟨nw,fy,fn,all⟩
-    obtain_dep ⟨p,tag⟩ := I.total n F
+    haveₛ⟨p,tag⟩ := I.total n F
     exact ⟨p,tag,(read p).mpr ⟨(prod p).mpr ⟨n,nw,F,fy,tag⟩,n,nw,F,fy,tag,fn,all⟩⟩
 
 theoremₛ Ra_op_rule_d.mono_l (r : Ra_op_rule_d d U W Y L H P n F)
@@ -86,8 +86,8 @@ theoremₛ unique_l (e : Extensional M) (g : Ra_finite_ops_d ω d U W Y L H Q) :
   have sub {P Q} (h : Ra_finite_ops_d ω d U W Y L H P) (g : Ra_finite_ops_d ω d U W Y L H Q) :
       M.MemberSubset P Q := by
     intro p pp
-    obtain_dep ⟨i,_,f,_,tag⟩ := h.1 p pp
-    obtain_dep ⟨q,pair,qq⟩ := ((h.2 i f).mp ⟨p,tag,pp⟩).2.2.2 Q g.closed_l
+    haveₛ⟨i,_,f,_,tag⟩ := h.1 p pp
+    haveₛ⟨q,pair,qq⟩ := ((h.2 i f).mp ⟨p,tag,pp⟩).2.2.2 Q g.closed_l
     exact kpair_unique_l M e pair tag ▸ qq
   exact e.eq_of_same_members P Q fun p => ⟨sub h g p,sub g h p⟩
 
@@ -105,7 +105,7 @@ theoremₛ induction_l (D : M.Domain → M.Domain → Prop)
     (step : ∀ Q, (∀ n F, Rd_entry_d n F Q ↔ Rd_entry_d n F P ∧ D n F) →
       ∀ n F, Rd_entry_d n F P → Ra_op_rule_d d U W Y L H Q n F → D n F)
     (nf) : D n F := by
-  obtain_dep ⟨Q,read⟩ := sep
+  haveₛ⟨Q,read⟩ := sep
   have closed : Ra_op_closed_d ω d U W Y L H Q := by
     intro i iw A ay fn r
     have ia := h.closed_l i iw A ay fn (r.mono_l fun j B jb => ((read j B).mp jb).1)

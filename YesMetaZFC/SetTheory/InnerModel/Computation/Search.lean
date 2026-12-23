@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Computation.Delta0
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
 import YesMetaZFC.SetTheory.KP.Ordinal
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Sigma1
 /-! # Δ₁ 程序图与 Σ₁ 见证验证的双向编译
@@ -36,8 +37,8 @@ theoremₛ cp_negative_sat_l (hKP) .. (p ρ x y) :
   · rintro ⟨T, z, _, hz, hn⟩ hy
     exact hn (cp_eval_unique_l hKP.1 p _ (cp_cert_sound_l hKP.1 p _ hz) hy)
   · intro hn
-    obtain_dep ⟨z, A, hz⟩ := cp_cert_total_l hKP p (ρ.push x)
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [A, z]
+    haveₛ⟨z, A, hz⟩ := cp_cert_total_l hKP p (ρ.push x)
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [A, z]
     exact ⟨T, z, (ht z (by simp)).2, cp_cert_mono_l p _ (ht A (by simp)).1 hz,
       fun he => hn (he ▸ cp_cert_sound_l hKP.1 p _ hz)⟩
 
@@ -83,8 +84,8 @@ theoremₛ cp_witness_sat_l (hKP) .. (p ρ x y) :
   · rintro ⟨T, w, _, v, _, hv, ht⟩
     exact ⟨w, v, cp_cert_sound_l hKP.1 p _ hv, ht⟩
   · rintro ⟨w, v, hv, hn⟩
-    obtain_dep ⟨A, ha⟩ := cp_cert_complete_l hKP hv
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [A, w, v]
+    haveₛ⟨A, ha⟩ := cp_cert_complete_l hKP hv
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [A, w, v]
     exact_pack ⟨T, w, (ht w (by simp)).2, v, (ht v (by simp)).2,
       cp_cert_mono_l p _ (ht A (by simp)).1 ha, hn⟩
 
@@ -136,20 +137,20 @@ theoremₛ cs_stage_sat_l (hKP : M.Models KP) .. (p ρ a y) :
   · rintro ⟨T, A, _, W, _, hw, hy⟩
     exact ⟨A, (hj A).mp ((φ.sat_l η a A).mpr ⟨W, hw⟩), cp_cert_sound_l hKP.1 p _ hy⟩
   · rintro ⟨A, ha, hy⟩
-    obtain_dep ⟨W, hw⟩ := (φ.sat_l η a A).mp ((hj A).mpr ha)
-    obtain_dep ⟨B, hb⟩ := cp_cert_complete_l hKP hy
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [A, W, B]
+    haveₛ⟨W, hw⟩ := (φ.sat_l η a A).mp ((hj A).mpr ha)
+    haveₛ⟨B, hb⟩ := cp_cert_complete_l hKP hy
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [A, W, B]
     exact_pack ⟨T, A, (ht A (by simp)).2, W, (ht W (by simp)).2, hw, cp_cert_mono_l p _ (ht B (by simp)).1 hb⟩
 
 theoremₛ cs_stage_total_l (hM : M.Models KPi) .. (p ρ a) :
     ∃ y, Cs_stage_d p ρ a y := by
-  obtain_dep ⟨A, ha⟩ := jh_value_exists_l hM a
+  haveₛ⟨A, ha⟩ := jh_value_exists_l hM a
   balance via [cp_eval_total_l (KPi.models_iff_l.mp hM).1 p (ρ.push A)]
 
 theoremₛ cs_stage_unique_l (hM) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {a y z : M.Domain}
     (hy : Cs_stage_d p ρ a y) (hz : Cs_stage_d p ρ a z) : y = z := by
-  obtain_dep ⟨A, ha, hy⟩ := hy
-  obtain_dep ⟨B, hb, hz⟩ := hz
+  haveₛ⟨A, ha, hy⟩ := hy
+  haveₛ⟨B, hb, hz⟩ := hz
   have he := jh_value_unique_l hM ha hb; subst B
   balance [cp_eval_unique_l, (KPi.models_iff_l.mp hM).1.1]
 
@@ -205,7 +206,7 @@ theoremₛ cs_scan_sat_l (hKP : M.Models KP) .. (p ρ) (x y : M.Domain) :
   constructor
   · rintro ⟨T, a, _, e, _, w, _, ha, he, hw, hy, hb⟩
     refine_pack ⟨a, e, ha, he, (cs_stage_sat_l hKP ..).mp ((φ.sat_l η a y).mpr ⟨w, hw⟩), hy, fun b h => ?_⟩
-    obtain_dep ⟨v, _, hv⟩ := hb b h
+    haveₛ⟨v, _, hv⟩ := hb b h
     exact (cs_stage_sat_l hKP ..).mp ((φ.sat_l η b e).mpr ⟨v, hv⟩)
   · rintro ⟨a, e, ha, he, hy, hn, hb⟩
     obtainₛ w from (φ.sat_l η a y).mp ((cs_stage_sat_l hKP ..).mpr hy)
@@ -217,10 +218,10 @@ theoremₛ cs_scan_sat_l (hKP : M.Models KP) .. (p ρ) (x y : M.Domain) :
       rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, S1_binary.matrix_sat_l]; rfl
     obtainₛ B from KP.collection_exists_d hKP δ (η.push e) a (fun b h =>
       ((φ.sat_l η b e).mp ((cs_stage_sat_l hKP ..).mpr (hb b h))).imp (fun v hv => (hδ b v).mpr hv))
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [a, e, w, B]
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [a, e, w, B]
     refine_pack ⟨T, a, (ht a (by simp)).2, e, (ht e (by simp)).2, w, (ht w (by simp)).2,
       ha, he, hw, hn, fun b h => ?_⟩
-    obtain_dep ⟨v, hv, hδv⟩ := hB b h
+    haveₛ⟨v, hv, hδv⟩ := hB b h
     exact ⟨v, (ht B (by simp)).1 v hv, (hδ b v).mp hδv⟩
 
 noncomputable def cs_graph_s {n} (p : Cs_code (n + 1)) : S1_binary n := (cs_scan_s p.step).comp (S1_binary.of_delta0 {
@@ -237,8 +238,8 @@ theoremₛ cs_graph_sat_l (hKP) .. (p : Cs_code (n + 1)) (ρ x y) :
 theoremₛ cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {y z : M.Domain}
     (hy : Cs_scan_d p ρ y) (hz : Cs_scan_d p ρ z) : y = z := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, e, ha, he, hy, ty, hb⟩ := hy
-  obtain_dep ⟨b, f, hbo, hf, hz, tz, hc⟩ := hz
+  haveₛ⟨a, e, ha, he, hy, ty, hb⟩ := hy
+  haveₛ⟨b, f, hbo, hf, hz, tz, hc⟩ := hz
   rcases KP.ordinal_trichotomy_l hKP ha hbo with h | h | h
   · subst b
     balance [cs_stage_unique_l]
@@ -249,8 +250,8 @@ theoremₛ cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : 
 
 theoremₛ cs_eval_unique_l (hM) {n} {p : Cs_code n} {ρ : Env M n} {y z : M.Domain}
     (hy : Cs_eval_d p ρ y) (hz : Cs_eval_d p ρ z) : y = z := by
-  obtain_dep ⟨v, hv, hy⟩ := hy
-  obtain_dep ⟨w, hw, hz⟩ := hz
+  haveₛ⟨v, hv, hy⟩ := hy
+  haveₛ⟨w, hw, hz⟩ := hz
   have he := cs_scan_unique_l hM hv hw; subst w
   exact (KPi.models_iff_l.mp hM).1.1.eq_of_same_members y z (fun t => (hy t).trans (hz t).symm)
 

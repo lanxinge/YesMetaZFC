@@ -77,9 +77,9 @@ theoremₛ il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
     obtain ⟨q,cq⟩ := K.total a b
     have eq := kpair_unique_l N ent (image_kpair_l j full cq) c
     exact eq ▸ mem.mpr (keys n nd a b q aω bX cq)
-  obtain_dep ⟨b,distinct,tagω⟩ := il_archive_layout_l ext hw ord
+  haveₛ⟨b,distinct,tagω⟩ := il_archive_layout_l ext hw ord
   let rules := il_archive_rules_m ω A k I J E S z one X b fixed
-  obtain_dep ⟨B,spec,_⟩ := af_rules_forbidden_exact_l ext sep hw ord words rules
+  haveₛ⟨B,spec,_⟩ := af_rules_forbidden_exact_l ext sep hw ord words rules
   have spec' := af_forbidden_spec_image_l ext ent j inj full spec
   rw [il_archive_rules_image_l j full ω A k I J E S z one X b fixed] at spec'
   have distinct' : (b.image_m j).tags_m.Nodup := by

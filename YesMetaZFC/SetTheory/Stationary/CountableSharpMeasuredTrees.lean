@@ -45,73 +45,73 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
         (Tp_projection_d I ω ω Y F S x ↔ ¬ ∃ y, Rc_read_d I ω x y ∧ M.mem y D) ∧
         (Tp_projection_d I ω ω Y F T x ↔ Td_measured_projection_d ω H Y T U_t x) ∧
         (Tp_projection_d I ω ω Y F S x ↔ Td_measured_projection_d ω H Y S U_t x) := by
-  obtain_dep ⟨P,Q,A,α,D,H,Y,F,T,S,Vδ,rδ,ps₀,ord,O,ba,sharp,_,κα,αm,regα,_,_,pair,words,tp,tn,pδ,qδ,hδ,yδ,fδ,tδ,sδ,
-    force,source,truth,coverage⟩ := fillₛ cr_collapse_trees_l via []
-  obtain_dep ⟨W,c,R,_,start⟩ := source
+  haveₛ⟨P,Q,A,α,D,H,Y,F,T,S,Vδ,rδ,ps₀,ord,O,ba,sharp,_,κα,αm,regα,_,_,pair,words,tp,tn,pδ,qδ,hδ,yδ,fδ,tδ,sδ,
+    force,source,truth,coverage⟩ := cr_collapse_trees_l via []
+  haveₛ⟨W,c,R,_,start⟩ := source
   have ready := start wdζ wβ βζ
-  obtain_dep ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,towers,_⟩ := Cr_generic_source_d.absorption_l CM hw ready
+  haveₛ⟨P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,towers,_⟩ := Cr_generic_source_d.absorption_l CM hw ready
   have exactness x (fx : Fn0_d ω ω x) := by
-    obtain_dep ⟨p₀,p₁,m₀,m₁⟩ := towers.exactness x fx
+    haveₛ⟨p₀,p₁,m₀,m₁⟩ := towers.exactness x fx
     exact And.intro (p₀.symm.trans (truth x fx).1) (And.intro (p₁.symm.trans (truth x fx).2) (And.intro m₀ m₁))
   refine_pack ⟨A,α,D,P',τ,χ,H₂,Y₂,F₂,T₂,S₂,U_t,ba,sharp,towers.power,towers.cardinal,towers.bound,
     towers.pair,towers.words,towers.positive,towers.negative,towers.countable,towers.measures,towers.specified,?_,exactness⟩
-  obtain_dep ⟨K,tc⟩ := ZF.tc_exists_l I Z A
-  obtain_dep ⟨w,V,hw₀,wκ,regκ,strκ,rκ,_⟩ := seq.woodin o κ row
+  haveₛ⟨K,tc⟩ := ZF.tc_exists_l I Z A
+  haveₛ⟨w,V,hw₀,wκ,regκ,strκ,rκ,_⟩ := seq.woodin o κ row
   have wω := hw₀.eq_l Z.1 hw
   subst w
   have wα := regα.isCardinal.1.transitive κ κα ω wκ
   have wV := ZF.v_ordinal_mem_l I Z rκ wκ
   have aV := ZF.v_function_space_mem_l I Z rκ regκ.isLimitOrdinal wV (fun _ h => h) ba.2
-  obtain_dep ⟨μ,μκ,f,size⟩ := ZFC.inaccessible_member_small_l CM hw wκ regκ strκ rκ aV
+  haveₛ⟨μ,μκ,f,size⟩ := ZFC.inaccessible_member_small_l CM hw wκ regκ strκ rκ aV
   have μα := regα.isCardinal.1.transitive κ κα μ μκ
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv (meas.1.1.transitive α αm ω wα))
   have real x (_ : La_d K x) : Fn0_d ω ω x ↔ M.mem x A :=
     ⟨fun h => (ba.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((ba.2 x).mp h)⟩
-  obtain_dep ⟨D₀,_,family⟩ := cr_measured_sharp_family_l CM hw std tc real meas
+  haveₛ⟨D₀,_,family⟩ := cr_measured_sharp_family_l CM hw std tc real meas
     (meas.1.1.transitive α αm μ μα) ⟨f,size⟩
-  obtain_dep ⟨sharp₀,_,J,tasks,terms⟩ := fillₛ family via []
+  haveₛ⟨sharp₀,_,J,tasks,terms⟩ := family via []
   have eq := Cr_sharp_club_d.eq_l Z regα sharp₀ sharp
   subst D₀
   refine ⟨K,tc,fun B sub con => ?_⟩
-  obtain_dep ⟨a,n,r,nw,query⟩ := (terms B sub con).2
-  obtain_dep ⟨_,_,_,map,graph⟩ := bp_pack_map_l Z ba r
+  haveₛ⟨a,n,r,nw,query⟩ := (terms B sub con).2
+  haveₛ⟨_,_,_,map,graph⟩ := bp_pack_map_l Z ba r
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨o₀,empty,ow⟩ := hw.1.1
+  haveₛ⟨o₀,empty,ow⟩ := hw.1.1
   have lim : M.IsLimitOrdinal ω := ⟨hw.isOrdinal kp,⟨o₀,ow⟩,fun k kw => by
-    obtain_dep ⟨l,kl,lw⟩ := hw.1.2 k kw
+    haveₛ⟨l,kl,lw⟩ := hw.1.2 k kw
     exact ⟨l,lw,kl.predecessor_mem⟩⟩
   obtain ⟨V₀,rV₀⟩ := ZF.v_exists_l I Z lim.1
   obtainₛ x, id := ⟪idₛ(ω)⟫ using I
-  obtain_dep ⟨_,_,_,j₀,_,_,_,_,task₀,jJ₀,_⟩ := query x ((ba.2 x).mpr id.1.1)
-  obtain_dep ⟨_,_,_,codes,_,ct,NJ⟩ := tasks
-  obtain_dep ⟨c',c'N,_,_,jp⟩ := (NJ j₀).mp jJ₀
-  obtain_dep ⟨a',a'C,_,_,cn⟩ := (ct c').mp c'N
-  obtain_dep ⟨c,ac,jc⟩ := task₀
+  haveₛ⟨_,_,_,j₀,_,_,_,_,task₀,jJ₀,_⟩ := query x ((ba.2 x).mpr id.1.1)
+  haveₛ⟨_,_,_,codes,_,ct,NJ⟩ := tasks
+  haveₛ⟨c',c'N,_,_,jp⟩ := (NJ j₀).mp jJ₀
+  haveₛ⟨a',a'C,_,_,cn⟩ := (ct c').mp c'N
+  haveₛ⟨c,ac,jc⟩ := task₀
   have eq := (kpair_injective_l M jc jp).1
   subst c'
   have eq := (kpair_injective_l M ac cn).1
   subst a'
-  obtain_dep ⟨_,_,_,formula⟩ := (codes a).mp a'C
+  haveₛ⟨_,_,_,formula⟩ := (codes a).mp a'C
   have aV₀ := sformula_finite_rank_l Z hw rV₀ formula
   have cV₀ := ZF.v_kpair_mem_l Z lim rV₀ aV₀ (ZF.v_ordinal_mem_l I Z rV₀ nw) ac
   letₛ d := ⟪{o₀}⟫
   letₛ e := ⟪{c}⟫
-  obtain_dep ⟨_,E,L,ix⟩ := rc_index_exists_l CM hw rV₀ ow
-  obtain_dep ⟨g,fg,read,pre⟩ := rc_task_map_l Z ba rV₀ ow empty cV₀ hd he ix
-  obtain_dep ⟨u,fu,compose⟩ := ZF.exists_compositionFunction Z I map.function fg
+  haveₛ⟨_,E,L,ix⟩ := rc_index_exists_l CM hw rV₀ ow
+  haveₛ⟨g,fg,read,pre⟩ := rc_task_map_l Z ba rV₀ ow empty cV₀ hd he ix
+  haveₛ⟨u,fu,compose⟩ := ZF.exists_compositionFunction Z I map.function fg
   refine ⟨u,fu,?_,fun x v xv => ?_⟩
   · intro x x' y y' h xy xy' hh agree
-    obtain_dep ⟨_,b,xb,by₀⟩ := (compose x y).mp xy
-    obtain_dep ⟨_,b',xb',by₁⟩ := (compose x' y').mp xy'
+    haveₛ⟨_,b,xb,by₀⟩ := (compose x y).mp xy
+    haveₛ⟨_,b',xb',by₁⟩ := (compose x' y').mp xy'
     exact pre b b' y y' by₀ by₁ h hh (map.same_length x x' b b' xb xb' h hh agree)
   · have hx := fu.input_mem_of_pairMember xv
-    obtain_dep ⟨q,b,p,j,hq,pack,bA,hp,task,_,h⟩ := query x hx
-    obtain_dep ⟨p',j',y,hp',hj',root⟩ := rc_task_code_l Z hw rV₀ ow empty cV₀ hd he ix
+    haveₛ⟨q,b,p,j,hq,pack,bA,hp,task,_,h⟩ := query x hx
+    haveₛ⟨p',j',y,hp',hj',root⟩ := rc_task_code_l Z hw rV₀ ow empty cV₀ hd he ix
       (fn0_of_function_l kp ((ba.2 b).mp bA))
     have eq := hp.unique_l I Z.1 hp'
     subst p'
-    obtain_dep ⟨c',ac',jc'⟩ := task
+    haveₛ⟨c',ac',jc'⟩ := task
     have eq := kpair_unique_l M Z.1 ac ac'
     subst c'
     have eq := kpair_unique_l M Z.1 jc' hj'

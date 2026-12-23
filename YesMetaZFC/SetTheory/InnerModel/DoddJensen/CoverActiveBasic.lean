@@ -47,9 +47,9 @@ private theoremₛ bounded_l (fn : Fn0_d W W F) (gn : Fn0_d t.U t.U G)
   apply dj_tracks_l Z t
   intro s p x hit
   haveₛ law := p.delta₂_l via [x]
-  obtain_dep ⟨i,⟨iv,call⟩,eq⟩ := s.win.realize_l Z (s.win.inter_l Z (s.win.principal_l Z s.coord) hit) law
-  obtain_dep ⟨u,_,iu⟩ := p.row_l iv
-  obtain_dep ⟨v,_,iv'⟩ := x.row_l iv
+  haveₛ⟨i,⟨iv,call⟩,eq⟩ := s.win.realize_l Z (s.win.inter_l Z (s.win.principal_l Z s.coord) hit) law
+  haveₛ⟨u,_,iu⟩ := p.row_l iv
+  haveₛ⟨v,_,iv'⟩ := x.row_l iv
   balance [p.inside_l, x.inside_l]
 
 theoremₛ identity_l (src : Ra_id_graph_d W F) (dst : Ra_id_graph_d t.U G) :
@@ -71,7 +71,7 @@ theoremₛ coordinate_l {left} (src : Ra_coord_graph_d left W F) (dst : Ra_coord
     (fun ρ => dj_axis_sat_l Z.1 left ρ .newest (.bound 1))
   · exact fun p x px => (dj_axis_read_l (t.base_l Z).trans (src.1.bound_l px).1).mp (src.2 p x px)
   · intro p x pu _ hit
-    obtain_dep ⟨y,_,py⟩ := dst.1.2.1 p pu
+    haveₛ⟨y,_,py⟩ := dst.1.2.1 p pu
     have coord := (dj_axis_read_l t.iso.transitive pu).mpr hit
     exact (dst.2 _ _ py).unique_l coord ▸ py
 

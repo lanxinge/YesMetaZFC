@@ -56,6 +56,6 @@ theoremₛ Wi_state_d.limit_tree_wf_branch_l
     (state hω)
     (limit : Wi_limit_tree_d hZF ω α T Q G c N W P) :
     It_wf_branch_d hZF ω α T Q G α := by
-  obtain_dep ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit
+  haveₛ⟨L, A', p, H, R, r, system, ls, diLimit, model, _, _, wf⟩ := limit
   balance [state.limit_wf_branch_of_order_l]
 end YesMetaZFC.SetTheory.LargeCardinal

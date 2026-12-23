@@ -82,7 +82,7 @@ theoremₛ matrix_negative (kind n input) (output middle : Nat)
 theoremₛ positive (kind n input output)
     (h : run kind n input = some output) :
     ⊢ₘ[intrinsic_zfc_theory] (condition kind (numₘ(n)) (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
-  obtain_dep ⟨middle, hMiddle, hOutput⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨middle, hMiddle, hOutput⟩ := Option.bind_eq_some_iff.mp h
   unfold condition template FormulaTemplate.apply_three FormulaTemplate.instantiate
   apply quantify_positive (values := fun _ => treeValue middle)
   · intro i

@@ -23,7 +23,7 @@ set_predicate Pr_base_d / pr_base_m (ω B R z X C) in M using I :=
 theoremₛ pr_base_exists_l (hZF : M.Models ZF) {ω B R z} (h : Proper_d I ω B R z) :
     ∃ X C, Pr_base_d I ω B R z X C := by
   letₛ X := ⟪B ∪ (𝒫(B) as P)⟫
-  obtain_dep ⟨C, hC, hc⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
+  haveₛ⟨C, hC, hc⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
   exact ⟨X, C, fun x => (hX x).trans (or_congr Iff.rfl (hP x)), hC, hc⟩
 
 variable (hZFC : M.Models ZFC)
@@ -40,10 +40,10 @@ theoremₛ pr_base_master_l {ω χ H c T d N S B R z X C p} (hω : M.IsOmega ω)
     ∃ q, Below_d M B R z q p ∧ Mstr_d M B R z N q := by
   letₛ K := ⟪z ∈ N | z ∈ X⟫
   haveₛ hKC := selem_club_mem_l via [h.2.1]
-  obtain_dep ⟨q, hqp, hq⟩ := h.2.2 K hKC p ((hK p).mpr ⟨hpN, (h.1 p).mpr (Or.inl hpB)⟩) hpB hz
+  haveₛ⟨q, hqp, hq⟩ := h.2.2 K hKC p ((hK p).mpr ⟨hpN, (h.1 p).mpr (Or.inl hpB)⟩) hpB hz
   refine ⟨q, hqp, hq.1, hq.2.1, fun D hDN hd r hr => ?_⟩
   have hDK := (hK D).mpr ⟨hDN, (h.1 D).mpr (Or.inr (fun a ha => (hd.1 a ha).1))⟩
-  obtain_dep ⟨s, hsD, hsK, hrs⟩ := hq.2.2 D hDK hd r hr
+  haveₛ⟨s, hsD, hsK, hrs⟩ := hq.2.2 D hDK hd r hr
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

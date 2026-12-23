@@ -21,7 +21,7 @@ theoremₛ cl_scode_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain �
   constructor
   · intro ha
     obtain ⟨b,hb,rfl⟩ := (full C a).mp ha
-    obtain_dep ⟨n,F,r,code,program,root⟩ := (codes b).mp hb
+    haveₛ⟨n,F,r,code,program,root⟩ := (codes b).mp hb
     exact_pack ⟨e n,e F,e r,image_kpair_l e full code,pg.mp program,mem.mpr root⟩
   · rintro ⟨n,F,r,code,program,root⟩
     obtain ⟨m,mw,rfl⟩ := (full ω n).mp program.1
@@ -49,7 +49,7 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
   have wf' : WellFounded W.mem := Subrelation.wf (fun h => mem.mpr h) (InvImage.wf e wf)
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) L.1
   have j' := image_injection_l (hEN := L.1) (hPN := KP.exists_pair L) e ei full map.1
-  obtain_dep ⟨C,codes,_⟩ := map.2
+  haveₛ⟨C,codes,_⟩ := map.2
   haveₛ codes' := cl_scode_image_l via []
   obtainₛ E', space' := ⟪(e ω) ⟶ (e X)⟫ using J
   obtainₛ D', spaceD' := ⟪(e ω) ⟶ (e Y)⟫ using J
@@ -57,18 +57,18 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
   haveₛ right' := image_smdl_l via [right]
   refine ⟨j',e C,codes',fun a f g ha hf hg assign => ?_⟩
   obtain ⟨a₀,ha₀,rfl⟩ := (full C a).mp ha
-  obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
+  haveₛ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
   have pg' := (image_sfm_kp_l e ei full K L hw nw).mp program
   have root' := mem.mpr root
-  obtain_dep ⟨b',bw',bound⟩ := sbound_exists_l J Z nw pg'
+  haveₛ⟨b',bw',bound⟩ := sbound_exists_l J Z nw pg'
   obtain ⟨b,bw,rfl⟩ := (full ω b').mp bw'
   have bω := hw.transitive K b bw
   have bω' := nw.transitive L (e b) bw'
   obtainₛ s', cut := ⟪f ↾ (e b)⟫ using J
-  obtain_dep ⟨s,fs,eS⟩ := fillₛ image_finite_function_weak_pull_l via
+  haveₛ⟨s,fs,eS⟩ := image_finite_function_weak_pull_l via
     [L.1, fn0_of_function_l L (cut.isSetFunctionFromTo hf bω')]
   obtain ⟨x,xX⟩ := left.2.1
-  obtain_dep ⟨p,fp,sp,_⟩ := wfc_fill_l K fs bω xX
+  haveₛ⟨p,fp,sp,_⟩ := wfc_fill_l K fs bω xX
   obtain ⟨q,co⟩ := cp0_exists_l K fp (fn0_of_function_l K map.1.1)
   have hp := (space p).mpr (fn0_function_l K fp)
   have hq := (spaceD q).mpr (fn0_function_l K co.1)
@@ -77,19 +77,19 @@ theoremₛ cl_smap_image_l (K) (Z : M.Models ZF) (e ei full)
   have agree i (ib : W.mem i b) : ∃ x, Rd_entry_d (e i) (e x) f ∧ Rd_entry_d i x p := by
     chaseₛ [fs] at i as ⟨x,_,ix⟩
     have ix' := ((cut.2 (e i) (e x)).mp (eS ▸ (entry i x s).mp ix)).2
-    obtain_dep ⟨z,tag,zs⟩ := ix
+    haveₛ⟨z,tag,zs⟩ := ix
     exact ⟨x,ix',z,tag,sp z zs⟩
   have eq₀ : Senv_agree_d J (e b) f (e p) := by
     intro i x hi
     obtain ⟨k,kb,rfl⟩ := (full b i).mp hi
-    obtain_dep ⟨a,ka,kp⟩ := agree k kb
+    haveₛ⟨a,ka,kp⟩ := agree k kb
     have kp' := (entry k a p).mp kp
     exact ⟨fun kx => hf.1.2 (e k) (e a) x ka kx ▸ kp',
       fun kx => ((space' (e p)).mp hp').1.2 (e k) (e a) x kp' kx ▸ ka⟩
   have eq₁ : Senv_agree_d J (e b) g (e q) := by
     intro i y hi
     obtain ⟨k,kb,rfl⟩ := (full b i).mp hi
-    obtain_dep ⟨a,ka,kp⟩ := agree k kb
+    haveₛ⟨a,ka,kp⟩ := agree k kb
     chaseₛ [map.1] at a as ⟨x,xX,ax⟩
     have kx := assign (e k) (bω' (e k) hi) (e a) (e x) ka ((entry a x j).mp ax)
     have kq := (entry k x q).mp ((co.entry_l fp (fn0_of_function_l K map.1.1)).mpr ⟨a,kp,ax⟩)

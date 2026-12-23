@@ -26,8 +26,7 @@ theoremₛ Td_setup_d.reset_round_l
       Formula.satisfies η td_round0_m ∧
       Td_reset_seed_d p a ℓ κ u U₁ U₂ z χ (fun i => η.bound (Fin.natAdd 19 i)) ∧
       η.free = (fun _ => p.ω) := by
-  obtain_dep ⟨seed,seed_truth,linked⟩ :=
-    (fillₛ setup.reset_input_l via [])
+  haveₛ⟨seed,seed_truth,linked⟩ := setup.reset_input_l via []
   let ρ : Env M 43 := ⟨seed,fun _ => p.ω⟩
   have renewal := td_renewal_true_l hZFC (fun _ => p.ω)
   have valid := (Formula.satisfies_forallClosure_iff (fun _ => p.ω) _).mp renewal seed
@@ -66,10 +65,9 @@ theoremₛ Td_game_d.reset_round_l
       Td_reset_seed_d p a ℓ κ u U₁ U₂ z χ (fun i => η.bound (Fin.natAdd 19 i)) ∧
       η.free = (fun _ => p.ω) := by
   obtain ⟨R, control⟩ := game.control_l hZFC win
-  obtain_dep ⟨a,h,j,ha,value,append,hj,succ,fn,hh,clock,aux,event,ℓ,κ,u,data⟩ :=
+  haveₛ⟨a,h,j,ha,value,append,hj,succ,fn,hh,clock,aux,event,ℓ,κ,u,data⟩ :=
     (game.rules_l hZFC).start_l hZF control
-  obtain_dep ⟨η,round,linked,free⟩ :=
-    game.setup.reset_round_l hZFC woodin aux data tree alphabet chosen hχ separated
+  haveₛ⟨η,round,linked,free⟩ := game.setup.reset_round_l hZFC woodin aux data tree alphabet chosen hχ separated
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

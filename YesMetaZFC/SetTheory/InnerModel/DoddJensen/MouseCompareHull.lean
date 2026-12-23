@@ -28,19 +28,19 @@ theoremₛ Dj_history_d.generator_range_l (Z : M.Models ZF)
   let Kp := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have pY := gen.parameter_mem_l
-  obtain_dep ⟨rh,fin,ord,B,γ,J₀,T₀,cut,oγ,hJ₀,hT₀,hull⟩ := gen
-  obtain_dep ⟨st,B',src⟩ := h.stages i a Y W c R si
-  obtain_dep ⟨en,A,dst⟩ := h.stages j b N S d P sj
+  haveₛ⟨rh,fin,ord,B,γ,J₀,T₀,cut,oγ,hJ₀,hT₀,hull⟩ := gen
+  haveₛ⟨st,B',src⟩ := h.stages i a Y W c R si
+  haveₛ⟨en,A,dst⟩ := h.stages j b N S d P sj
   have eq := ra_cut_unique_l Z.1 src.1 cut
   subst B'
-  obtain_dep ⟨s,os,hs⟩ := st.level
-  obtain_dep ⟨t,ot,ht⟩ := en.level
+  haveₛ⟨s,os,hs⟩ := st.level
+  haveₛ⟨t,ot,ht⟩ := en.level
   haveₛ hY := ja_value_trace_l via []
   have hN := ja_value_trace_l Kp ot ht dst.1
   have f₁ := (h.elementary_l Z).arrows i j f c Y B R d N A P ij si.2.2.1 sj.2.2.1 src.2 dst.2
   have f₀ := f₁.s0_l I
   chaseₛ [f₁.inject] at p as ⟨q,_,pq⟩
-  obtain_dep ⟨β,J,oβ,hJ⟩ := ja_order_rep_l Z ot hN
+  haveₛ⟨β,J,oβ,hJ⟩ := ja_order_rep_l Z ot hN
   letₛ T := ⟪ρ ∪ {q}⟫
   have fix x (hx : M.mem x ρ) := h.fixed_l Z ij si.1 (st.ordinal.transitive ρ rh x hx)
   have seeds y : M.mem y T ↔ ∃ x, M.mem x T₀ ∧ Rd_entry_d x y f := by
@@ -53,12 +53,12 @@ theoremₛ Dj_history_d.generator_range_l (Z : M.Models ZF)
       · exact .inl (f₁.inject.1.1.2 x x y (fix x low) xy ▸ low)
       · subst x
         exact .inr (f₁.inject.1.1.2 p q y pq xy).symm
-  obtain_dep ⟨H,hH,image⟩ := hull.image_l Z hw os hY ot hN oγ hJ₀ oβ hJ src.2 dst.2 f₁ seeds
+  haveₛ⟨H,hH,image⟩ := hull.image_l Z hw os hY ot hN oγ hJ₀ oβ hJ src.2 dst.2 f₁ seeds
   have ran y : M.mem y H ↔ ∃ x, Rd_entry_d x y f :=
     (image y).trans (exists_congr fun _ => ⟨And.right,fun a => ⟨by chaseₛ,a⟩⟩)
-  obtain_dep ⟨C,F,hC,iso,inv⟩ := f₀.range_collapse_l Z src.2 dst.2
+  haveₛ⟨C,F,hC,iso,inv⟩ := f₀.range_collapse_l Z src.2 dst.2
   have eq : C = H := Z.1.eq_of_same_members C H (fun y => (hC y).trans (ran y).symm)
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l Kp
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l Kp
   have nt : M.MemberSubset ω Y := fun n hn => ja_natural_mem_l Z hY pY ((nat n).mp (hw.eq_l Z.1 hw' ▸ hn))
   have tx := ja_value_trans_l Kp hY
   have ty := ja_value_trans_l Kp hN

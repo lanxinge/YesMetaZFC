@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderPiece
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverDescentCone
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 坐标不变时扩大传递载体
 
@@ -36,12 +37,12 @@ theoremₛ clip_l {x y : Dj_term_m H δ} {u v} (xu : x.value L u) (yv : y.value 
     (inside : ∀ i a l b, Rd_entry_d i a x.fn → Rd_entry_d l b y.fn → M.mem a b → M.mem a A) :
     ∃ f, M.mem f G ∧ Dj_realize_d L f x.pt u := by
   obtain ⟨fn,cf⟩ := (high x.fn).mp x.member
-  obtain_dep ⟨f,c,ft,copy⟩ := dj_clip_l Z hw (s.index_l C) ca ka cf fn
+  haveₛ⟨f,c,ft,copy⟩ := dj_clip_l Z hw (s.index_l C) ca ka cf fn
   have fh := (high f).mpr ⟨ft.mono_target_l sub,c⟩
   let z : Dj_term_m H δ := ⟨f,x.pt,fh,x.index⟩
-  obtain_dep ⟨w,_,zw⟩ := r.value_l Z z
+  haveₛ⟨w,_,zw⟩ := r.value_l Z z
   have eq : x.test z κ j Eq := by
-    obtain_dep ⟨ξ,p,q,xd,xp,yq⟩ := r.joint x.index y.index
+    haveₛ⟨ξ,p,q,xd,xp,yq⟩ := r.joint x.index y.index
     apply (r.test_l Z (r.sub _ xd) xp xp (r.equal _ _ x.member fh)).mpr
     refine (r.pull_two_l Z (r.sub _ xd) xp yq ((r.member_l Z xu yv).mp uv)).mono_l ?_
     rintro i ⟨a,b,ia,_,m,n,am,bn,mn⟩ a' b' ia' ib'
@@ -59,39 +60,39 @@ theoremₛ coherent_l (ta : M.TransitiveSet A) (p : Dj_real_d k κ X θ δ Y j A
     simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
     rfl
   have up f (fg : M.mem f G) := (high f).mpr (((low f).mp fg).imp_left (fun fn => fn.mono_target_l sub))
-  obtain_dep ⟨D,_,prod,_,col⟩ := p.raw
+  haveₛ⟨D,_,prod,_,col⟩ := p.raw
   suffices all : ∀ x, φ.denote ρ x from fun a x => (read x).mp (all x) a
   apply ZF.mem_ind_l M Z I φ ρ
   intro x ih
   apply (read x).mpr
   intro a ax
-  obtain_dep ⟨f,fg,ξ,xd,tag⟩ := (prod a).mp (col.function.bound_l ax).1
+  haveₛ⟨f,fg,ξ,xd,tag⟩ := (prod a).mp (col.function.bound_l ax).1
   let t : Dj_term_m G δ := ⟨f,ξ,fg,xd⟩
   let t' : Dj_term_m H δ := ⟨f,ξ,up f fg,xd⟩
   have tx : t.value F x := ⟨a,tag,ax⟩
-  obtain_dep ⟨w,_,tw⟩ := r.value_l Z t'
+  haveₛ⟨w,_,tw⟩ := r.value_l Z t'
   have lift {h b z} (hz : Dj_realize_d F h b z) (zx : M.mem z x) : Dj_realize_d L h b z := by
-    obtain_dep ⟨d,tag',dz⟩ := hz
+    haveₛ⟨d,tag',dz⟩ := hz
     exact ⟨d,tag',(read z).mp (ih z zx) d dz⟩
   have eq : x = w := by
     apply Z.1.eq_of_same_members
     intro z
     constructor
     · intro zx
-      obtain_dep ⟨y,yz⟩ := p.onto_l Z (p.trans_l Z x (p.bound_l Z tx) z zx)
+      haveₛ⟨y,yz⟩ := p.onto_l Z (p.trans_l Z x (p.bound_l Z tx) z zx)
       let y' : Dj_term_m H δ := ⟨y.fn,y.pt,up _ y.member,y.index⟩
       exact (r.member_l Z (x := y') (lift yz zx) tw).mpr ((p.member_l Z yz tx).mp zx)
     · intro zw
-      obtain_dep ⟨y,yz⟩ := r.onto_l Z (r.trans_l Z w (r.bound_l Z tw) z zw)
-      obtain_dep ⟨g,gg,gz⟩ := s.clip_l C hw ca ka sub low high r yz tw zw
+      haveₛ⟨y,yz⟩ := r.onto_l Z (r.trans_l Z w (r.bound_l Z tw) z zw)
+      haveₛ⟨g,gg,gz⟩ := s.clip_l C hw ca ka sub low high r yz tw zw
         (fun _ a _ b _ ib ab => ta b ((p.functions f fg).bound_l ib).2 a ab)
       let v : Dj_term_m G δ := ⟨g,y.pt,gg,y.index⟩
       let v' : Dj_term_m H δ := ⟨g,y.pt,up g gg,y.index⟩
-      obtain_dep ⟨u,_,vu⟩ := p.value_l Z v
+      haveₛ⟨u,_,vu⟩ := p.value_l Z v
       have ux := (p.member_l Z vu tx).mpr ((r.member_l Z (x := v') gz tw).mp zw)
       have uz := (r.eq_l Z (x := v') (y := v') (lift vu ux) gz).mpr (r.refl_l Z v')
       exact uz ▸ ux
-  obtain_dep ⟨b,bt,bw⟩ := tw
+  haveₛ⟨b,bt,bw⟩ := tw
   exact (I.unique bt tag) ▸ eq.symm ▸ bw
 
 end Dj_support_d

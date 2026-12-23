@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Check.Syntax
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 import YesMetaZFC.Model.Forcing.Check.SupportBound
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Syntax
 /-! # 内部名称搬运的递归图规格
@@ -66,8 +67,8 @@ theoremₛ nmap_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (K x : M.Domain
     have sub {H J s t} (hH : Nmap_graph_d M K H) (hJ : Nmap_graph_d M K J)
         (hs : Entry_d M x s H) (ht : Entry_d M x t J) : ∀ v, M.mem v s → M.mem v t := by
       intro v hv
-      obtain_dep ⟨a, b, c, d, hab, hac, hbd, hv⟩ := ((hH.2 x s hs).2 v).mp hv
-      obtain_dep ⟨e, hae⟩ := (hJ.2 x t ht).1 a b hab
+      haveₛ⟨a, b, c, d, hab, hac, hbd, hv⟩ := ((hH.2 x s hs).2 v).mp hv
+      haveₛ⟨e, hae⟩ := (hJ.2 x t ht).1 a b hab
       have he := (hφ a).mp (ih a b hab) c e ⟨⟨H, hH, hac⟩, ⟨J, hJ, hae⟩⟩
       exact ((hJ.2 x t ht).2 v).mpr ⟨a, b, e, d, hab, hae, hbd, he ▸ hv⟩
     exact hE.eq_of_same_members s t (fun v => ⟨sub hH hJ hs ht v, sub hJ hH ht hs v⟩)))
@@ -76,7 +77,7 @@ theoremₛ nmap_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (K x : M.Domain
 /-- 搬运后的逐成员递归式，不再向调用者暴露部分递归图。 -/
 theoremₛ nmap_mem_l (hE hI) {K x t} (h : Nmap_d M K x t) v :
     M.mem v t ↔ ∃ s b a c, Entry_d M s b x ∧ Nmap_d M K s a ∧ Entry_d M b c K ∧ KPair_d M v a c := by
-  obtain_dep ⟨H, hH, ht⟩ := h
+  haveₛ⟨H, hH, ht⟩ := h
   constructor
   · intro hv
     balance via [((hH.2 x t ht).2 v).mp hv]
@@ -89,20 +90,20 @@ theoremₛ nmap_union_l (hE hI) {K A H}
     (hA : ∀ J, M.mem J A → Nmap_graph_d M K J) (hH : M.IsUnionOf H A) : Nmap_graph_d M K H := by
   constructor
   · intro v hv
-    obtain_dep ⟨J, hJ, hv⟩ := (hH v).mp hv
+    haveₛ⟨J, hJ, hv⟩ := (hH v).mp hv
     exact (hA J hJ).1 v hv
   · intro x t ht
-    obtain_dep ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
+    haveₛ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
     have hj := hA J hJ
     refine ⟨fun s b hs => ?_, fun v => ?_⟩
     · obtainₛ a from (hj.2 x t ht).1 s b hs
       exact ⟨a, (entry_union_l M hH s a).mpr ⟨J, hJ, ha⟩⟩
     · constructor
       · intro hv
-        obtain_dep ⟨s, b, a, c, hs, ha, hc, hv⟩ := ((hj.2 x t ht).2 v).mp hv
+        haveₛ⟨s, b, a, c, hs, ha, hc, hv⟩ := ((hj.2 x t ht).2 v).mp hv
         exact_pack ⟨s, b, a, c, hs, (entry_union_l M hH s a).mpr ⟨J, hJ, ha⟩, hc, hv⟩
       · rintro ⟨s, b, a, c, hs, ha, hc, hv⟩
-        obtain_dep ⟨F, hF, ha⟩ := (entry_union_l M hH s a).mp ha
+        haveₛ⟨F, hF, ha⟩ := (entry_union_l M hH s a).mp ha
         obtainₛ a' from (hj.2 x t ht).1 s b hs
         have he := nmap_unique_l M hE hI K s a a' ⟨F, hA F hF, ha⟩ ⟨J, hj, ha'⟩
         exact ((hj.2 x t ht).2 v).mpr ⟨s, b, a', c, hs, ha', hc, he ▸ hv⟩
@@ -131,7 +132,7 @@ theoremₛ nmap_adjoin_l (hE hI)
       balance via []
     · constructor
       · intro hv
-        obtain_dep ⟨a, b, c, d, hab, hac, hbd, hv⟩ := (hs.2 v).mp hv
+        haveₛ⟨a, b, c, d, hab, hac, hbd, hv⟩ := (hs.2 v).mp hv
         balance via []
       · rintro ⟨a, b, c, d, hab, hac, hbd, hv⟩
         obtainₛ c' from hs.1 a b hab
@@ -150,7 +151,7 @@ theoremₛ nmap_entry_l (hE hI hP) .. (h) a c :
     Entry_d M a c t ↔ ∃ s b, Entry_d M s b x ∧ Nmap_d M K s a ∧ Entry_d M b c K := by
   constructor
   · rintro ⟨v, hv, hvt⟩
-    obtain_dep ⟨s, b, a', c', hs, ha, hc, hv'⟩ := (nmap_mem_l M hE hI h v).mp hvt
+    haveₛ⟨s, b, a', c', hs, ha, hc, hv'⟩ := (nmap_mem_l M hE hI h v).mp hvt
     chaseₛ
   · rintro ⟨s, b, hs, ha, hc⟩
     obtainₛ v from (kpair_interpretation_l M hE hP).total a c
@@ -177,7 +178,7 @@ theoremₛ entry_domain_l (hZF : M.Models ZF) (x : M.Domain) :
   letₛ D := ⟪s ∈ (⋃(⋃x as U) as V) | ∃ b, entry_sat_l(s, b, x)⟫
   refine ⟨D, fun s => (hD s).trans ?_⟩
   refine ⟨And.right, fun ⟨b, p, hp, hpx⟩ => ?_⟩
-  obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
+  haveₛ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
   exact ⟨(hV s).mpr ⟨a, (hU a).mpr ⟨p, hpx, hap⟩, hsa⟩, b, p, hp, hpx⟩
 
 private theoremₛ nmap_image_l (hZF) (K H x : M.Domain) : ∃ t, ∀ v,
@@ -188,7 +189,7 @@ private theoremₛ nmap_image_l (hZF) (K H x : M.Domain) : ∃ t, ∀ v,
   letₛ t := ⟪v ∈ (A × C as P) |
     ∃ s b a c, entry_sat_l(s, b, x) ∧ entry_sat_l(s, a, H) ∧ entry_sat_l(b, c, K) ∧ KPair_d(v, a, c)⟫ using I
   refine ⟨t, fun v => (ht v).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
-  obtain_dep ⟨s, b, a, c, _, ha, hc, hv⟩ := h
+  haveₛ⟨s, b, a, c, _, ha, hc, hv⟩ := h
   exact (hP v).mpr ⟨a, (hA a).mpr ⟨s, ha⟩, c, (hC c).mpr ⟨b, hc⟩, hv⟩
 
 private theoremₛ nmap_collect_l (hZF K x)
@@ -199,7 +200,7 @@ private theoremₛ nmap_collect_l (hZF K x)
   obtainₛ (via [hD, h]) C₀, hc := ⟪∀ s ∈ D, ∃ H ∈ C₀, Nmap_graph_d(K, H) ∧ ∃ t, Entry_d(s, t, H)⟫
   letₛ C := ⟪H ∈ C₀ | Nmap_graph_d(K, H)⟫
   refine ⟨C, fun H hH => ((hC H).mp hH).2, fun s b hs => ?_⟩
-  obtain_dep ⟨H, hH, hH', t, ht⟩ := hc s ((hD s).mpr ⟨b, hs⟩)
+  haveₛ⟨H, hH, hH', t, ht⟩ := hc s ((hD s).mpr ⟨b, hs⟩)
   balance via []
 
 /-- 只消费原 ZF，一次构造任意标签关系的内部递归搬运图。 -/
@@ -213,24 +214,24 @@ theoremₛ nmap_exists_l (hZF K x) : ∃ t, Nmap_d M K x t := by
   apply entry_ind_l (check_ind_l M hZF) φ ρ
   intro x ih
   apply (hφ x).mpr
-  obtain_dep ⟨C, hC, hc⟩ := nmap_collect_l M hZF K x (fun s b hs => (hφ s).mp (ih s b hs))
+  haveₛ⟨C, hC, hc⟩ := nmap_collect_l M hZF K x (fun s b hs => (hφ s).mp (ih s b hs))
   letₛ H := ⟪⋃C⟫
   have hg := nmap_union_l M hZF.1 (check_ind_l M hZF) hC hH
   obtainₛ t from nmap_image_l M hZF K H x
   refine ⟨t, nmap_adjoin_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hg ⟨?_, ht⟩⟩
   intro s b hs
-  obtain_dep ⟨J, a, hJ, ha⟩ := hc s b hs
+  haveₛ⟨J, a, hJ, ha⟩ := hc s b hs
   exact ⟨a, (entry_union_l M hH s a).mpr ⟨J, hJ, ha⟩⟩
 
 /-- 递归图的值域直接给出目标名称的闭支撑。 -/
 theoremₛ nmap_name_l (hZF) {K Q x t}
     (hK : ∀ b c, Entry_d M b c K → M.mem c Q) (h : Nmap_d M K x t) : Name_d M Q t := by
-  obtain_dep ⟨H, hH, ht⟩ := h
+  haveₛ⟨H, hH, ht⟩ := h
   obtainₛ W from check_range_l M hZF H
   refine ⟨W, (hW t).mpr ⟨x, ht⟩, fun a ha v hva => ?_⟩
-  obtain_dep ⟨y, hya⟩ := (hW a).mp ha
-  obtain_dep ⟨s, b, c, d, _, hsc, hbd, hv⟩ := ((hH.2 y a hya).2 v).mp hva
+  haveₛ⟨y, hya⟩ := (hW a).mp ha
+  haveₛ⟨s, b, c, d, _, hsc, hbd, hv⟩ := ((hH.2 y a hya).2 v).mp hva
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Boolean.Conditions
 import YesMetaZFC.Model.Forcing.External.Generic
 import YesMetaZFC.Model.Boolean.Ultrafilter
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 布尔滤子的局部泛型性
 
@@ -24,7 +25,7 @@ noncomputable defₛ boolean_filter_l (𝔹 : BA_alg B) (G : PO_filter (positive
   upward := fun ⟨p, h, k⟩ l => ⟨p, h, 𝔹.le_trans k l⟩
   meet_mem := by
     rintro a b ⟨p, hp, h⟩ ⟨q, hq, k⟩
-    obtain_dep ⟨r, hr, rp, rq⟩ := G.directed hp hq
+    haveₛ⟨r, hr, rp, rq⟩ := G.directed hp hq
     exact ⟨r, hr, 𝔹.le_meet (𝔹.le_trans rp h) (𝔹.le_trans rq k)⟩
 
 theoremₛ boolean_filter_proper_l (𝔹 G) : (boolean_filter_l 𝔹 G).Proper_l :=
@@ -35,11 +36,11 @@ theoremₛ generic_ultrafilter_countable_l (𝔹)
     (D : Nat → Pos_l 𝔹 → Prop) (h : ∀ n, (positive_order_l 𝔹).toPO_pre.Dense_l (D n))
     (p : Pos_l 𝔹) : ∃ U : Filter_l 𝔹,
       U.Maximal_l ∧ U.mem p.1 ∧ ∀ n, BF_meets_l U (D n) := by
-  obtain_dep ⟨G, hp, hG⟩ := fillₛ generic_countable_l .. h p
-  obtain_dep ⟨U, hU, k⟩ := (boolean_filter_l 𝔹 G).tarski_extension_l
+  haveₛ⟨G, hp, hG⟩ := generic_countable_l .. h p
+  haveₛ⟨U, hU, k⟩ := (boolean_filter_l 𝔹 G).tarski_extension_l
     (boolean_filter_proper_l 𝔹 G)
   refine ⟨U, hU, k _ ⟨p, hp, 𝔹.le_refl _⟩, fun n => ?_⟩
-  obtain_dep ⟨q, hq, hd⟩ := hG n
+  haveₛ⟨q, hq, hd⟩ := hG n
   exact ⟨q, k _ ⟨q, hq, 𝔹.le_refl _⟩, hd⟩
 
 /-- 条件要么否定整族析取，要么已经蕴含其中一项。 -/
@@ -71,7 +72,7 @@ theoremₛ sup_mem_iff_l (𝔹) (U : Filter_l 𝔹.toBA_alg) (h : U.Proper_l)
     U.mem (𝔹.iSup f) ↔ ∃ i, U.mem (f i) := by
   constructor
   · intro ha
-    obtain_dep ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
+    haveₛ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
     · exact False.elim (U.not_neg_l h ha (U.upward hp hd))
     · exact ⟨i, U.upward hp hi⟩
   · rintro ⟨i, hi⟩
@@ -82,7 +83,7 @@ theoremₛ inf_mem_iff_l (𝔹 U h)
     {ι : Sort v} (f) (k : BF_meets_l U (sup_dense_l 𝔹 (fun i => 𝔹.neg (f i)))) :
     U.mem (𝔹.iInf f) ↔ ∀ i, U.mem (f i) := by
   refine ⟨fun ha i => U.upward ha (𝔹.iInf_le f i), fun ha => ?_⟩
-  obtain_dep ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
+  haveₛ⟨p, hp, hd | ⟨i, hi⟩⟩ := k
   · apply U.upward hp ((𝔹.le_iInf_iff f _).mpr fun i => ?_)
     have hn := 𝔹.neg_antitone (𝔹.le_iSup (fun j => 𝔹.neg (f j)) i)
     rw [𝔹.neg_neg] at hn
@@ -126,9 +127,9 @@ theoremₛ generic_ultrafilter_grid_l (𝔹) (D : Nat → Nat → Pos_l 𝔹 →
   have he n : R.Dense_l (E n) := R.dense_bounded_l _
     (fun i => R.dense_bounded_l (D i) (h i) (k i) n)
     (fun i {_ _} h₁ h₂ j hj => k i j h₁ (h₂ j hj)) n
-  obtain_dep ⟨U, hU, hp, hu⟩ := generic_ultrafilter_countable_l 𝔹 E he p
+  haveₛ⟨U, hU, hp, hu⟩ := generic_ultrafilter_countable_l 𝔹 E he p
   refine ⟨U, hU, hp, fun i j => ?_⟩
-  obtain_dep ⟨q, hq, hd⟩ := hu (max i j)
+  haveₛ⟨q, hq, hd⟩ := hu (max i j)
   exact ⟨q, hq, hd i (Nat.le_max_left _ _) j (Nat.le_max_right _ _)⟩
 
 end YesMetaZFC.Model.Forcing

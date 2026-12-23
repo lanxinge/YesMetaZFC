@@ -22,7 +22,7 @@ variable (hw : M.IsOmega ω)
 include hw
 
 theoremₛ dj_basis_exists_l (ot : M.IsOrdinal θ) : ∃ U, Dj_basis_d k ω θ U := by
-  obtain_dep ⟨δ, H, rank, lim, wd, hh, mem, _⟩ := ZFC.lr_hereditary_l C hw [] θ
+  haveₛ⟨δ, H, rank, lim, wd, hh, mem, _⟩ := ZFC.lr_hereditary_l C hw [] θ
   haveₛ td := ZF.v_ordinal_height_l via [Z]
   obtainₛ U, sep := ⟪s ∈ H | Dj_short_d(ω, θ, s)⟫
   exact ⟨U, fun s => (sep s).trans ⟨fun g => g.2,
@@ -49,7 +49,7 @@ theoremₛ dj_span_l (mem : (⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 
   refine ⟨pool.2.1.front_l Z hw h basis le su,?_,
     fun ht hs le' => (pool.2.1.height_l Z hw h basis le su _ ht).2 _ hs le', fun hr ha f sub tc ly =>
     by
-      obtain_dep ⟨V,rfl,cv⟩ := pool.recover_l C hw h basis su le hr ha f sub tc ly
+      haveₛ⟨V,rfl,cv⟩ := pool.recover_l C hw h basis su le hr ha f sub tc ly
       balance [lr_core_image_l] via [h.value_l V.property]⟩
   intro s t st short
   let r : N.Domain := ⟨s,h.src_l st⟩

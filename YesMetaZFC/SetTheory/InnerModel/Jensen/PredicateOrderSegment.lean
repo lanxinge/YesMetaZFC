@@ -71,7 +71,7 @@ theoremₛ ja_order_seg_cert_l (Z : M.Models ZF) {A B α C U S}
   · rintro ⟨b, p, T, D, h, ob, tag, verify⟩
     let η := ra_order_env_l A
     have mat := (ra_order_wit_read_l η b.val p.val T.val).mp ((trace T.property h).mpr verify)
-    obtain_dep ⟨F, G, cert, hb, hp⟩ := (rc_matrix_sat_l k.1 ra_order_op_s η b.val p.val T.val).mp mat
+    haveₛ⟨F, G, cert, hb, hp⟩ := (rc_matrix_sat_l k.1 ra_order_op_s η b.val p.val T.val).mp mat
     exact ⟨b.val, ob, p.val, (ra_order_rec_read_l k η b.val p.val).mp ⟨T.val, F, G, cert, hb, hp⟩, tag⟩
   · rintro ⟨b, ob, p, hp, tag⟩
     let η := ra_order_env_l A

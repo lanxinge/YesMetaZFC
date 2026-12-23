@@ -23,20 +23,20 @@ theoremₛ Dj_mouse1_d.standard_l (Z : M.Models ZF) {ω D X U}
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   have st := dj_stage0_iff_l.mp m.1
-  obtain_dep ⟨ρ₀,p₀,h₀⟩ := m.2.2.2
+  haveₛ⟨ρ₀,p₀,h₀⟩ := m.2.2.2
   letₛ C := ⟪σ ∈ D | ∃ q, Dj_gen1_d(ω, D, X, U, σ, q)⟫
   have memC σ : M.mem σ C ↔ ∃ q, Dj_gen1_d k ω D X U σ q :=
     (hC σ).trans
       ⟨And.right,fun h => ⟨h.elim fun _ g => g.1,h⟩⟩
-  obtain_dep ⟨ρ,ρC,min⟩ := KP.mem_minimal_exists_d k ⟨ρ₀,(memC ρ₀).mpr ⟨p₀,h₀⟩⟩
+  haveₛ⟨ρ,ρC,min⟩ := KP.mem_minimal_exists_d k ⟨ρ₀,(memC ρ₀).mpr ⟨p₀,h₀⟩⟩
   obtainₛ p from (memC ρ).mp ρC
-  obtain_dep ⟨_,_,hX⟩ := st.level
+  haveₛ⟨_,_,hX⟩ := st.level
   have tr := ja_value_trans_l K hX
-  obtain_dep ⟨δ,oδ,memδ⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ,oδ,memδ⟩ := KP.ordinal_part_l k tr
   letₛ P := ⟪q ∈ X | Dj_gen1_d(ω, D, X, U, ρ, q)⟫
   have memP q : M.mem q P ↔ Dj_gen1_d k ω D X U ρ q :=
     (hP q).trans ⟨And.right,fun g => ⟨g.parameter_mem_l,g⟩⟩
-  obtain_dep ⟨q,hq,least⟩ := op_least_l Z (kp_pair_l k) hw oδ ⟨p,(memP p).mpr hp⟩ (fun u hu => by
+  haveₛ⟨q,hq,least⟩ := op_least_l Z (kp_pair_l k) hw oδ ⟨p,(memP p).mpr hp⟩ (fun u hu => by
     have g := (memP u).mp hu
     exact ⟨g.2.1,fun x hx => (memδ x).mpr ⟨tr u g.parameter_mem_l x hx,g.2.2.1 x hx⟩⟩)
   refine ⟨ρ,q,(memP q).mp hq,?_,fun u hu => least u ((memP u).mpr hu)⟩

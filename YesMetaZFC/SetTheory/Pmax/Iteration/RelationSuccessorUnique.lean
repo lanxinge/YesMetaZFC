@@ -18,14 +18,13 @@ theoremₛ il_succ_transitive_unique_l {ω c X R κ J H a Y S f b W T g}
     (d₀ : Smem_d I a Y S) (tr₀ : M.TransitiveSet Y) (d₁ : Smem_d I b W T) (tr₁ : M.TransitiveSet W)
     (s₀ : Il_succ_d I ω c X R κ J H a Y S f) (s₁ : Il_succ_d I ω c X R κ J H b W T g) :
     Y = W ∧ a = b ∧ S = T ∧ f = g := by
-  obtain_dep ⟨_,D,u,Q,U,c₀,F,p,C,R₀,j,e,cut,id,_,pow,_,eb,em,ef⟩ :=
-    il_succ_normalize_l Z hw src κX kp th un s₀
-  obtain_dep ⟨_,D',u',Q',U',c₁,F',p',C',R₁,j',e',cut',id',_,pow',_,e'b,e'm,e'g⟩ :=
+  haveₛ⟨_,D,u,Q,U,c₀,F,p,C,R₀,j,e,cut,id,_,pow,_,eb,em,ef⟩ := il_succ_normalize_l Z hw src κX kp th un s₀
+  haveₛ⟨_,D',u',Q',U',c₁,F',p',C',R₁,j',e',cut',id',_,pow',_,e'b,e'm,e'g⟩ :=
     il_succ_normalize_l Z hw src κX kp th un s₁
   have de := Z.1.eq_of_same_members D D' fun x => (cut x).trans (cut' x).symm
   subst D'
-  obtain_dep ⟨fu,_,_,_,_,ut,ff,cm,jm,jr⟩ := pow
-  obtain_dep ⟨fu',_,_,_,_,ut',ff',cm',jm',jr'⟩ := pow'
+  haveₛ⟨fu,_,_,_,_,ut,ff,cm,jm,jr⟩ := pow
+  haveₛ⟨fu',_,_,_,_,ut',ff',cm',jm',jr'⟩ := pow'
   have ue := fu.ext_l Z.1 fu' fun i hi => ⟨i,(id i i).mpr ⟨hi,rfl⟩,(id' i i).mpr ⟨hi,rfl⟩⟩
   subst u'
   have ue := Z.1.eq_of_same_members U U' fun x => (ut x).trans (ut' x).symm
@@ -40,12 +39,12 @@ theoremₛ il_succ_transitive_unique_l {ω c X R κ J H a Y S f b W T g}
   have re := cm.code.2.2.1.eq_of_pairMember_iff Z.1 cm'.code.2.2.1 (fun x y => by
     constructor
     · intro xy
-      obtain_dep ⟨r,rx⟩ := (cm.map.range x).mp (cm.code.2.2.2 x y xy).1
-      obtain_dep ⟨s,sy⟩ := (cm.map.range y).mp (cm.code.2.2.2 x y xy).2
+      haveₛ⟨r,rx⟩ := (cm.map.range x).mp (cm.code.2.2.2 x y xy).1
+      haveₛ⟨s,sy⟩ := (cm.map.range y).mp (cm.code.2.2.2 x y xy).2
       balance [Iff.mpr, cm'.relation, Iff.mp, cm.relation]
     · intro xy
-      obtain_dep ⟨r,rx⟩ := (cm'.map.range x).mp (cm'.code.2.2.2 x y xy).1
-      obtain_dep ⟨s,sy⟩ := (cm'.map.range y).mp (cm'.code.2.2.2 x y xy).2
+      haveₛ⟨r,rx⟩ := (cm'.map.range x).mp (cm'.code.2.2.2 x y xy).1
+      haveₛ⟨s,sy⟩ := (cm'.map.range y).mp (cm'.code.2.2.2 x y xy).2
       balance [Iff.mpr, cm.relation, Iff.mp, cm'.relation])
   subst R₁
   have je := jm.1.1.1.1.eq_of_pairMember_iff Z.1 jm'.1.1.1.1
@@ -63,7 +62,7 @@ theoremₛ il_succ_transitive_unique_l {ω c X R κ J H a Y S f b W T g}
   have yw := h.unique_l Z h'
   have ee := h.graph_unique_l Z h'
   subst W e'
-  obtain_dep ⟨ab,st⟩ := smem_unique_l I Z.1 d₀ d₁
+  haveₛ⟨ab,st⟩ := smem_unique_l I Z.1 d₀ d₁
   exact ⟨rfl,ab,st,It_comp_d.unique_l Z.1 ef e'g⟩
 
 end YesMetaZFC.SetTheory.Pmax

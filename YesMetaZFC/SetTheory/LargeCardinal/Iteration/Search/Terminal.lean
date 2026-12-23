@@ -32,12 +32,12 @@ theoremₛ Itb_match_d.start_l (k : M.Models KP) (rows : It_rows_d J O G A p h t
     (ans : Itb_match_d α T J O G A Y P Q A H B) (ij : M.mem i J) (src : Itp_node_d O P i V D)
     (av : M.mem a V) (by' : M.mem b Y) (tag : KPair_d M s i a) (mark : Rd_entry_d s b H) :
     M.mem i B ∧ ∃ g, Itp_last_d T J O G A Y P Q H B i V D g ∧ Rd_entry_d a b g := by
-  obtain_dep ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,_,seg⟩ := ans.exact_l k rows
+  haveₛ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,_,seg⟩ := ans.exact_l k rows
   have sa := (rows.tags.nodes s).mpr ⟨i,a,ij,tag,(src.domain a).mp av⟩
-  obtain_dep ⟨u,su,ub⟩ := seg.mark sa by' mark
+  haveₛ⟨u,su,ub⟩ := seg.mark sa by' mark
   have sx := (lim.projection.bound_l su).1
   have iu := (sys.tags.projection.bound_l ((sys.tags.index _ _ _ tag).mpr sx)).2
-  obtain_dep ⟨g,leg⟩ := fillₛ seg.leg_l via []
+  haveₛ⟨g,leg⟩ := seg.leg_l via []
   exact ⟨((cut.nodes _).mp iu).2,g,⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,leg⟩,
     (leg.read _ _).mpr ⟨av,s,sx,tag,u,su,ub⟩⟩
 
@@ -49,30 +49,30 @@ include diag maps last
 
 theoremₛ Itp_last_d.elementary_l (qy : M.MemberSubset Q Y) :
     Spred_s1_emb_d I V D Y Q g := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,leg⟩ := last
-  obtain_dep ⟨_,_,src,ne⟩ := diag.component_l k maps (cut.sub_l _ leg.index)
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,leg⟩ := last
+  haveₛ⟨_,_,src,ne⟩ := diag.component_l k maps (cut.sub_l _ leg.index)
   obtain ⟨rfl,rfl⟩ := leg.source.unique_l k src
   exact (fillₛ seg.cone_l via []).sigma_l k ⟨i,leg⟩ ne qy
 
 theoremₛ Itp_last_d.fixed_l (tr : M.TransitiveSet E)
     (fix : ∀ ⦃j h⦄, M.mem j B → M.mem j J → It_map_d G i j h → ∀ x, M.mem x E → Rd_entry_d x x h) :
     ∀ x, M.mem x E → Rd_entry_d x x g := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,leg⟩ := last
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,cut,sys,lim,seg,leg⟩ := last
   refine_balance [leg.fixed_l]
   balance via [cut.order, cut.nodes]
 
 theoremₛ Itp_last_d.later_l (jb : M.mem j B) (jj : M.mem j J) (edge : It_map_d G i j h) :
     ∃ W E g', Itp_last_d T J O G A Y P Q H B j W E g' ∧ Spred_s1_emb_d I V D W E h ∧
       Cp0_d V W Y h g' g := by
-  obtain_dep ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,leg⟩ := last
-  obtain_dep ⟨W,E,dst,_⟩ := diag.component_l k maps jj
+  haveₛ⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,leg⟩ := last
+  haveₛ⟨W,E,dst,_⟩ := diag.component_l k maps jj
   haveₛ step := maps.step_l via [cut.sub_l _ leg.index, leg.source]
-  obtain_dep ⟨g',next⟩ := seg.leg_l k sys lim ((cut.nodes _).mpr ⟨jj,jb⟩) dst
+  haveₛ⟨g',next⟩ := seg.leg_l k sys lim ((cut.nodes _).mpr ⟨jj,jb⟩) dst
   refine ⟨W,E,g',⟨U,K,X,π,F,r,q,C,S,f,cut,sys,lim,seg,next⟩,step,leg.graph,?_⟩
   intro x xv
-  obtain_dep ⟨_,_,_,_,_,_,m⟩ := step
-  obtain_dep ⟨w,ww,xw⟩ := m.inject.1.2.2 _ xv
-  obtain_dep ⟨y,yy,xy⟩ := leg.graph.2.1 _ xv
+  haveₛ⟨_,_,_,_,_,_,m⟩ := step
+  haveₛ⟨w,ww,xw⟩ := m.inject.1.2.2 _ xv
+  haveₛ⟨y,yy,xy⟩ := leg.graph.2.1 _ xv
   balance [leg.commute_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

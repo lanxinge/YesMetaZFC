@@ -38,7 +38,7 @@ def Ew_diagram_d (d ζ X P Y Q J D e : M.Domain) : Prop :=
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 variable (diag : Ew_diag_d d ζ J j) (fin : Ra_fin_map_d k X P Y Q j)
     (co : Ra_cofinal_d Y j) (cl : Ra_closed_d P X)
@@ -60,19 +60,19 @@ theoremₛ Ew_raw_d.diagram_l (dg : M.MemberSubset D G) (size : M.CardinalLessOr
   obtainₛ L,rel,read := ⟪w,e ∈ W | Ew_read_d(d,ζ,X,P,Y,Q,J,w,e)⟫ using I
   refine ⟨U,L,sw,?_,?_,?_⟩
   · rintro ⟨p,pd⟩
-    obtain_dep ⟨z,pp⟩ := I.total p p
-    obtain_dep ⟨v,pz⟩ := I.total p z
-    obtain_dep ⟨w,pv⟩ := I.total p v
+    haveₛ⟨z,pp⟩ := I.total p p
+    haveₛ⟨v,pz⟩ := I.total p z
+    haveₛ⟨w,pv⟩ := I.total p v
     exact ⟨w,(u w).mpr ⟨p,pd,v,(t v).mpr ⟨p,pd,z,(b z).mpr ⟨p,pd,p,pd,pp⟩,pz⟩,pv⟩⟩
   · intro w wu
-    obtain_dep ⟨p,pd,v,vt,tag⟩ := (u w).mp wu
-    obtain_dep ⟨q,qd,y,yb,mid⟩ := (t v).mp vt
-    obtain_dep ⟨r,rd,s,sd,rs⟩ := (b y).mp yb
+    haveₛ⟨p,pd,v,vt,tag⟩ := (u w).mp wu
+    haveₛ⟨q,qd,y,yb,mid⟩ := (t v).mp vt
+    haveₛ⟨r,rd,s,sd,rs⟩ := (b y).mp yb
     have code : Rd_quad_d w p q r s := ⟨y,rs,v,mid,tag⟩
-    obtain_dep ⟨a,_,pa⟩ := col.function.2.1 p (dg _ pd)
-    obtain_dep ⟨c,_,qc⟩ := col.function.2.1 q (dg _ qd)
-    obtain_dep ⟨z,_,rz⟩ := col.function.2.1 r (dg _ rd)
-    obtain_dep ⟨h,_,sh⟩ := col.function.2.1 s (dg _ sd)
+    haveₛ⟨a,_,pa⟩ := col.function.2.1 p (dg _ pd)
+    haveₛ⟨c,_,qc⟩ := col.function.2.1 q (dg _ qd)
+    haveₛ⟨z,_,rz⟩ := col.function.2.1 r (dg _ rd)
+    haveₛ⟨h,_,sh⟩ := col.function.2.1 s (dg _ sd)
     have hit := raw.record_l Z hw ob lx dx base col diag fin co cl acc pa qc rz sh
     refine hit.mono_l fun e fe ok => (read w e).mpr
       ⟨(add w).mpr (.inl wu),(add e).mpr (.inr ((space e).mpr (fn0_function_l k fe))),?_⟩
@@ -86,9 +86,9 @@ theoremₛ Ew_raw_d.diagram_l (dg : M.MemberSubset D G) (size : M.CardinalLessOr
     exact ok
   · intro e fe all
     refine ⟨fe,fun p q r s pd qd rd sd => ?_⟩
-    obtain_dep ⟨z,rs⟩ := I.total r s
-    obtain_dep ⟨v,mid⟩ := I.total q z
-    obtain_dep ⟨w,tag⟩ := I.total p v
+    haveₛ⟨z,rs⟩ := I.total r s
+    haveₛ⟨v,mid⟩ := I.total q z
+    haveₛ⟨w,tag⟩ := I.total p v
     have wu := (u w).mpr ⟨p,pd,v,(t v).mpr ⟨q,qd,z,(b z).mpr ⟨r,rd,s,sd,rs⟩,mid⟩,tag⟩
     exact ((read w e).mp (all w wu)).2.2 p q r s ⟨z,rs,v,mid,tag⟩
 

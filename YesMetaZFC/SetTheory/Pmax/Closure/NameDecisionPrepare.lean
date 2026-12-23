@@ -23,14 +23,14 @@ theoremₛ Co_prepared_q_d.trans_stage_hc_l {ω Ω A z X p a x α T Q G H i d D 
     ∃ A', M.mem A' D ∧ Rd_entry_d P.A₀ A' g ∧ (∀ t, M.mem t A' ↔ M.mem t A ∧ M.mem t D) ∧
       ∀ n (φ : Kh_form_m n) (w : Fin n → M.Domain), (∀ j, Kh_counted_in_d D ω (w j)) →
         (Kh_truth_d A' (Kh_counted_in_d D ω) φ w ↔ Kh_truth_d A (Hmem_d I Ω) φ w) := by
-  obtain_dep ⟨Y, b, S, f, A', tr, sm, em, ⟨b₀,D₀,R₀,g₀,j,i₀,src,zg₀,bij,map,comp⟩, hAD, hAY, trace,
-    truth⟩ := fillₛ P.stages via [hist.diagram, hist.linear, hist.first, hist.steps, hist.limits]
+  haveₛ⟨Y, b, S, f, A', tr, sm, em, ⟨b₀,D₀,R₀,g₀,j,i₀,src,zg₀,bij,map,comp⟩, hAD, hAY, trace,
+    truth⟩ := P.stages via [hist.diagram, hist.linear, hist.first, hist.steps, hist.limits]
   have dEq := hist.diagram.model_function.2 i b₀ d i₀ id
-  obtain_dep ⟨dD,dR⟩ := smdl_unique_l I (dEq ▸ src) dst.1
+  haveₛ⟨dD,dR⟩ := smdl_unique_l I (dEq ▸ src) dst.1
   subst b₀ D₀ R₀
   have read x y s t (xs : Rd_entry_d x s j) (yt : Rd_entry_d y t j) :
       M.mem x y ↔ M.mem s t := Smap_d.member_l I Z hw dst sm map xs yt
-  obtain_dep ⟨incl,fix⟩ := mem_embedding_fixed_l Z trD bij.1 read tr
+  haveₛ⟨incl,fix⟩ := mem_embedding_fixed_l Z trD bij.1 read tr
     (fun y hy => (bij.2 y hy).imp fun _ h => h.2)
   have eq : Y = D := Z.1.eq_of_same_members _ _ fun y => ⟨incl y,fun hy => by
     chaseₛ⟩
@@ -55,14 +55,14 @@ theoremₛ Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s} {v}
   have sameC := (smem_unique_l I Z.1 psrc Q.src).1
   have ph : Cl_upper_height_d Q.D ω P.k.val := sameD ▸ cl_condition_height_l Z P
   have sameK : P.k.val = Q.k.val := cl_upper_height_unique_l Z ph (cl_condition_height_l Z P₀)
-  obtain_dep ⟨_,row⟩ := P.row_l Z wf hw
-  obtain_dep ⟨_,_,_,_,h,last,tip,tr,sm,g,κg,_⟩ := fillₛ cl_chain_archive_read_l via [S]
+  haveₛ⟨_,row⟩ := P.row_l Z wf hw
+  haveₛ⟨_,_,_,_,h,last,tip,tr,sm,g,κg,_⟩ := cl_chain_archive_read_l via [S]
   have kΩ := co_critical_countable_l Z hΩ S.transitive S.count (cl_condition_height_l Z S).2.2.1 S.k.property
   have bounded b (hb : M.mem b (t 1)) : b = Ω ∨ M.mem b Ω :=
     .inr (((last b).mp hb).elim (hΩ.1.transitive _ kΩ b) fun eq => (Z.1.eq_of_same_members b _ eq).symm ▸ kΩ)
   have native : Co_trans_history_d Z ω z Q.c Q.k.val Q.J.val (t 1) (t 2) (t 3) (t 4) (t 5) := by
     simpa only [sameC,sameK,sameJ] using h
-  obtain_dep ⟨A',_,aa,_,elem⟩ := fillₛ Q.trans_stage_hc_l via [last.predecessor_mem]
+  haveₛ⟨A',_,aa,_,elem⟩ := Q.trans_stage_hc_l via [last.predecessor_mem]
   exact_pack ⟨tr,sm,by balance [native.diagram.elementary, native.first, Q.src.1, sm.1] ,
     sameK ▸ κg,A',aa,elem⟩
 
@@ -71,7 +71,7 @@ theoremₛ Co_prepared_q_d.root_hc_l {ω Ω A z X p a x} {v}
     (P hw) (zΩ : M.mem z Ω) (zero : ∀ x, ¬ M.mem x z) :
     ∀ n (φ : Kh_form_m n) (w : Fin n → M.Domain), (∀ i, Kh_counted_in_d P.D ω (w i)) →
       (Kh_truth_d P.A₀ (Kh_counted_in_d P.D ω) φ w ↔ Kh_truth_d A (Hmem_d I Ω) φ w) := by
-  obtain_dep ⟨o,α,T,Q,G,H,u,empty,len,diag,lin,first,steps,limits,leg,_,_,filters⟩ :=
+  haveₛ⟨o,α,T,Q,G,H,u,empty,len,diag,lin,first,steps,limits,leg,_,_,filters⟩ :=
     co_history_root_l Z hw P.src.1 P.k.property P.J.property
   have oz := Z.1.eq_of_same_members o z fun t => iff_of_false (empty t) (zero t)
   subst o
@@ -80,7 +80,7 @@ theoremₛ Co_prepared_q_d.root_hc_l {ω Ω A z X p a x} {v}
   have hist : Co_trans_history_d Z ω z P.c P.k.val P.J.val α T Q G H :=
     ⟨diag,lin,first,fun i hi => ⟨P.c,P.D,P.R,(one i hi).symm ▸ first,P.transitive,P.src⟩,
       steps,limits,fun _ _ h => (filters _ _ h).elim⟩
-  obtain_dep ⟨A',_,_,trace,truth⟩ := P.trans_stage_hc_l CM hw (fun i hi => .inr ((one i hi).symm ▸ zΩ))
+  haveₛ⟨A',_,_,trace,truth⟩ := P.trans_stage_hc_l CM hw (fun i hi => .inr ((one i hi).symm ▸ zΩ))
     hist len.predecessor_mem first P.transitive P.src leg
   have pars : A' = P.A₀ := Z.1.eq_of_same_members _ _ fun y => (trace y).trans (P.A_trace y).symm
   balance [pars]
@@ -121,14 +121,14 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
   change e w = ω at ew
   change e k = Ω at ek
   change e z₀ = z at ez
-  obtain_dep ⟨w',k',ew',ek',ow,_,agree⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨w',k',ew',ek',ow,_,agree⟩ := lr_hc_agreement_l Z hw hΩ
   have wEq : w' = w := Subtype.ext (ew'.trans ew.symm)
   have kEq : k' = k := Subtype.ext (ek'.trans ek.symm)
   subst w' k'
   have wΩ := cl_omega_below_hartogs_l K hw hΩ
   obtainₛ id, iw := ⟪idₛ(ω)⟫ using I
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,id,iw.1⟩ hΩ
-  obtain_dep ⟨H',hc⟩ := ZF.h_exists_l I Z reg.isCardinal
+  haveₛ⟨H',hc⟩ := ZF.h_exists_l I Z reg.isCardinal
   have cover x (hx : Hmem_d I (e k) x) : ∃ a, e a = x := ((agree x).mp (ek ▸ hx)).imp fun _ h => h.1
   have empty a (az : (N).mem a z₀) : False := zero (e a) (ez ▸ (image_member_l e ei ef).mpr az)
   have absolute p : Nonempty (Co_pmax_condition_d W w k z₀ p) ↔
@@ -137,7 +137,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
       (ew.symm ▸ ek.symm ▸ hΩ) cover empty)
     simpa only [ew,ek,ez] using lift
   have outer p (pB : (N).mem p B) := (absolute p).mp ((ord.carrier p).mp pB)
-  obtain_dep ⟨V,U,table⟩ := co_name_decisions_l W ord.order name
+  haveₛ⟨V,U,table⟩ := co_name_decisions_l W ord.order name
   have pHC p (pB : (N).mem p B) : Hmem_d I Ω (e p) := by
     obtain ⟨P⟩ := outer p pB
     exact (hc _).mp (co_condition_hc_l Z hw reg.isLimitOrdinal wΩ hc P)
@@ -146,9 +146,9 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
   have entry := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP W)) Z.1
   have pull {S : (N).Domain} {p α : M.Domain} (h : Rd_entry_d p α (e S)) :
       ∃ p' α', e p' = p ∧ e α' = α ∧ Rd_entry_d p' α' S := by
-    obtain_dep ⟨b,tag,hb⟩ := h
+    haveₛ⟨b,tag,hb⟩ := h
     obtain ⟨b',hb',rfl⟩ := (ef S b).mp hb
-    obtain_dep ⟨⟨p',rfl⟩,⟨α',rfl⟩⟩ := cl_pair_coordinates_l e ef tag
+    haveₛ⟨⟨p',rfl⟩,⟨α',rfl⟩⟩ := cl_pair_coordinates_l e ef tag
     exact ⟨p',α',rfl,rfl,(entry p' α' S).mpr ⟨e b',tag,(ef S _).mpr ⟨b',hb',rfl⟩⟩⟩
   have liftScope {S : (N).Domain}
       (bound : ∀ p α, Rd_entry_d p α S → Hmem_d I Ω (e p) ∧ Hmem_d I Ω (e α))
@@ -159,9 +159,9 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
     let h := bound p α edge
     ⟨pHC p h.1,aHC α h.2⟩
   have orderBounds p q (edge : Rd_entry_d p q R) : Hmem_d I Ω (e p) ∧ Hmem_d I Ω (e q) := by
-    obtain_dep ⟨pB,qB⟩ := ord.relation.2 p q edge
+    haveₛ⟨pB,qB⟩ := ord.relation.2 p q edge
     exact ⟨pHC p pB,pHC q qB⟩
-  obtain_dep ⟨A,H,z',o,two,f,g,la,sub,hH,empty',succ,ow',tsucc,tw,index,codes⟩ :=
+  haveₛ⟨A,H,z',o,two,f,g,la,sub,hH,empty',succ,ow',tsucc,tw,index,codes⟩ :=
     co_lr_name_real_codes_l Z wf hw hΩ reg.isLimitOrdinal wΩ baire tc (V := V) («W» := U) (R := R)
       (fun _ _ h => h.elim (liftScope (side table.yes_bound))
         (fun h => h.elim (liftScope (side table.no_bound)) (liftScope orderBounds)))
@@ -171,24 +171,24 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
       ∃ r, ∃ D : Co_pmax_condition_d Z ω Ω z r,
         M.mem r H ∧ r ≠ p' ∧ Rd_entry_d r p' R.val ∧
         (Rd_entry_d r α V.val ∨ Rd_entry_d r α U.val) ∧ M.mem α D.k.val := by
-    obtain_dep ⟨b,b',rfl,eq,self⟩ := pull pp
+    haveₛ⟨b,b',rfl,eq,self⟩ := pull pp
     have be := ei eq
     subst b'
     have bB := (ord.relation.2 b b self).1
     let β : (N).Domain := ⟨α,lr_ordinal_l Z (hΩ.1.mem aΩ)⟩
     have βk : (N).mem β k := (image_member_l e ei ef).mp (ek.symm ▸ aΩ)
     have ne : b ≠ B := fun h => KP.mem_irrefl_d (ZF.modelsKP W) B (h ▸ bB)
-    obtain_dep ⟨s,sb,dec⟩ := table.dense β βk b b (below_refl_l ord.order bB ne)
+    haveₛ⟨s,sb,dec⟩ := table.dense β βk b b (below_refl_l ord.order bB ne)
     obtain ⟨C⟩ := outer b bB
     obtain ⟨S⟩ := outer s sb.1
     have cΩ := co_critical_countable_l Z hΩ C.transitive C.count
       (cl_condition_height_l Z C).2.2.1 C.k.property
-    obtain_dep ⟨δ,dΩ,ad,cd⟩ : ∃ δ, M.mem δ Ω ∧ (α = δ ∨ M.mem α δ) ∧ (C.k.val = δ ∨ M.mem C.k.val δ) := by
+    obtain ⟨δ,dΩ,ad,cd⟩ : ∃ δ, M.mem δ Ω ∧ (α = δ ∨ M.mem α δ) ∧ (C.k.val = δ ∨ M.mem C.k.val δ) := by
       rcases hΩ.1.wellOrder.linear.compare α aΩ C.k.val cΩ with eq | le | gt
       · exact ⟨C.k.val,cΩ,.inl (Z.1.eq_of_same_members _ _ eq),.inl rfl⟩
       · exact ⟨C.k.val,cΩ,.inr le,.inl rfl⟩
       · exact ⟨α,aΩ,.inl rfl,.inr gt⟩
-    obtain_dep ⟨r,D,high,lt⟩ := fillₛ co_prepared_height_l via [Λm, tc, S, dΩ]
+    haveₛ⟨r,D,high,lt⟩ := co_prepared_height_l via [Λm, tc, S, dΩ]
     have rH : M.mem r H := co_condition_hc_l Z hw reg.isLimitOrdinal wΩ hH D
     obtain ⟨r₀,er⟩ := cover r (ek.symm ▸ (hH r).mp rH)
     subst r
@@ -215,8 +215,7 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
   refine_pack ⟨V,U,A,H,o,two,f,g,table,la,sub,hH,succ,ow',tsucc,tw,index,codes,?_⟩
   intro p hp
   obtain ⟨P⟩ := outer p hp
-  obtain_dep ⟨q,a,x,v,Q,code,pq⟩ :=
-    (fillₛ co_pmax_prepare_lr_l via [P])
+  haveₛ⟨q,a,x,v,Q,code,pq⟩ := co_pmax_prepare_lr_l via [P]
   have zw := (hw.isOrdinal K).transitive o ow' z succ.predecessor_mem
   have zΩ := hΩ.1.transitive ω wΩ z zw
   have elem := Q.root_hc_l CM hw zΩ zero
@@ -232,15 +231,15 @@ theoremₛ co_pmax_name_prepare_l {ω Ω Λ m B₀ K₀ z}
     have kΩ := co_critical_countable_l Z hΩ Q.transitive Q.count
       (cl_condition_height_l Z D₀).2.2.1 Q.k.property
     have aΩ := hΩ.1.transitive Q.k.val kΩ α aκ
-    obtain_dep ⟨r,D,rH,ne,rp,rd,high⟩ := ambientStep p' α aΩ pp
+    haveₛ⟨r,D,rH,ne,rp,rd,high⟩ := ambientStep p' α aΩ pp
     refine_balance [co_name_stage_step_l, reg.isLimitOrdinal]
     intro s edge
-    obtain_dep ⟨s',p',rfl,rfl,sp⟩ := pull edge
+    haveₛ⟨s',p',rfl,rfl,sp⟩ := pull edge
     balance [ord.relation.2]
   intro C cD
-  obtain_dep ⟨wh,fh,gh⟩ := co_name_stage_index_l Z hw reg.isLimitOrdinal wΩ hH index elem
+  haveₛ⟨wh,fh,gh⟩ := co_name_stage_index_l Z hw reg.isLimitOrdinal wΩ hH index elem
   have oh := wh.transitive_l ow'
-  obtain_dep ⟨E,ed,bits⟩ := co_name_chain_bits_l Z Q.src Q.transitive (Co_zf_core_d.separates_l Q.circle.core)
+  haveₛ⟨E,ed,bits⟩ := co_name_chain_bits_l Z Q.src Q.transitive (Co_zf_core_d.separates_l Q.circle.core)
     wh (oh.transitive_l succ.predecessor_mem) fh gh oh Q.A_mem cD Q.k.property
   exact ⟨E,ed,fun α => (bits α).trans (and_congr_right fun _ =>
     exists_congr fun β => and_congr_right fun _ => and_congr_right fun _ =>

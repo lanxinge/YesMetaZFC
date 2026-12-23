@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpNSSeed
 import YesMetaZFC.SetTheory.Pmax.Closure.FiniteDecode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 NS 泛型超幂回收地面的 Ω 可编号传递集 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -31,13 +32,13 @@ private theoremₛ cl_ns_constant_slice_l {Ω X e} {U} (hU : Nu_filter_d Ω U)
   obtainₛ D, read := ⟪q ∈ P | ∃ a ∈ Y, Rd_entry_d(q, a, g)⟫
   refine ⟨D,fun q => (read q).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,a,aY,qa⟩
-    obtain_dep ⟨t,tA,ta⟩ := (hY a).mp aY
-    obtain_dep ⟨x,xt⟩ := (ran t).mp tA
-    obtain_dep ⟨p,xp⟩ := nu_pred_image_total_l I hU Z x
+    haveₛ⟨t,tA,ta⟩ := (hY a).mp aY
+    haveₛ⟨x,xt⟩ := (ran t).mp tA
+    haveₛ⟨p,xp⟩ := nu_pred_image_total_l I hU Z x
     chaseₛ
   · rintro ⟨x,xX,xq⟩
     chaseₛ [en] at x as ⟨a,_,xa⟩
-    obtain_dep ⟨b,ab⟩ := nu_pred_image_total_l I hU Z a
+    haveₛ⟨b,ab⟩ := nu_pred_image_total_l I hU Z a
     exact ⟨(nu_pred_image_member_l I hU xq hP).mpr xX,b,(hY b).mpr ⟨a,(ran a).mpr ⟨x,xa⟩,ab⟩,
       (entry xq ab).mpr xa⟩
 
@@ -56,9 +57,9 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   have model := nu_pred_models_zfc_l hU CM
   let nZ := ZFC.models_zf_l model
   let nk := ZF.modelsKP nZ
-  obtain_dep ⟨e,en⟩ := size
+  haveₛ⟨e,en⟩ := size
   obtainₛ D from fillₛ cl_ns_constant_slice_l via []
-  obtain_dep ⟨E,edge⟩ := rd_fun_exists_l nk .mem D D D
+  haveₛ⟨E,edge⟩ := rd_fun_exists_l nk .mem D D D
   have read {a b : N.Domain} := cl_mem_graph_l (x := a) (y := b) nk edge
   let P := {x : M.Domain // M.mem x X}
   let D₀ := {q : N.Domain // N.mem q D}
@@ -95,14 +96,14 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
       have rx := (same r.val r.property).mpr (read.mpr ⟨r.property,hq,(mem r y).mpr am⟩)
       have eq : (b r).val = a := congrArg Subtype.val hr
       exact eq ▸ (mem r x).mp (read.mp rx).2.2
-  obtain_dep ⟨T,F,collapse⟩ := wc_iso_exists_l nk (ZF.separates_l nZ) (cl_wf_rel_of_well_l well) ext
+  haveₛ⟨T,F,collapse⟩ := wc_iso_exists_l nk (ZF.separates_l nZ) (cl_wf_rel_of_well_l well) ext
   let T₀ := {q : N.Domain // N.mem q T}
   have values (p : D₀) : ∃ q : T₀, Rd_entry_d p.val q.val F := by
     balance via [collapse.function.2.1 p.val p.property]
   obtainₛ g from Classical.axiomOfChoice values
   have go : Function.Surjective g := by
     intro q
-    obtain_dep ⟨p,hp,pq⟩ := collapse.onto q.val q.property
+    haveₛ⟨p,hp,pq⟩ := collapse.onto q.val q.property
     let a : D₀ := ⟨p,hp⟩
     exact ⟨a,Subtype.ext ((fn0_function_l nk collapse.function).1.2 p _ _ (hg a) pq)⟩
   have gi : Function.Injective g := fun x y h => Subtype.ext
@@ -118,7 +119,7 @@ theoremₛ cl_ns_transitive_cover_l {Ω X} {U} (hU subsets)
   · intro x y
     exact (compare (a x) (a y)).trans (by rw [ha x,ha y])
   · intro A
-    obtain_dep ⟨P,pA⟩ := nu_pred_image_total_l I hU Z A
+    haveₛ⟨P,pA⟩ := nu_pred_image_total_l I hU Z A
     letₛ B := ⟪q ∈ T | ∃ v ∈ D, v ∈ P ∧ rd_entry0_sat_l(v, q, F)⟫
     refine ⟨B,fun q => (hB q).trans (⟨?_,?_⟩)⟩
     · rintro ⟨_,v,hD,hP,vq⟩

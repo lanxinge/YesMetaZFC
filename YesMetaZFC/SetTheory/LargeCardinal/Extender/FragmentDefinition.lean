@@ -43,7 +43,7 @@ private theoremₛ eg_star_window_l (ω d χ F : M.Domain) (b i h a x : U.Domain
     have big : Ra_layer_d A β X := ⟨β,ob,lx,ht⟩
     have hx := lh.mem_l Z big hb
     have oi : M.IsOrdinal i.val := by
-      obtain_dep ⟨r,or',lr,part⟩ := lt
+      haveₛ⟨r,or',lr,part⟩ := lt
       exact (part.nonempty_limit_l Z or' lr xt).1
     have tx := lt.mem_l Z big ((ht i.val).mpr ⟨i.property,oi⟩)
     exact ⟨⟨T,tx⟩,⟨H,hx⟩,⟨P,ja_value_trans_l K lx _ hx _ ph⟩,

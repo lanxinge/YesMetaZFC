@@ -39,7 +39,7 @@ noncomputable defₛ Lr_bound_d {n} (φ : UnarySchema n) (X Y : M.Domain) : Prop
 theoremₛ Lr_bound_d.mono_l {n} {φ : UnarySchema n} {X Y A B} (h : Lr_bound_d φ X Y)
     (hA : M.MemberSubset A X) (hB : M.MemberSubset Y B) : Lr_bound_d φ A B := by
   intro ρ hρ hx
-  obtain_dep ⟨x, hxY, hx⟩ := h ρ (fun i => hA _ (hρ i)) hx
+  haveₛ⟨x, hxY, hx⟩ := h ρ (fun i => hA _ (hρ i)) hx
   balance via []
 
 theoremₛ lr_pred_sat_l .. (φ ρ) (p : Fin n → M.Domain) (x : M.Domain) :
@@ -167,9 +167,9 @@ theoremₛ ZF.lr_bound_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
   obtainₛ Y, hY := ⟪⋃C⟫
   refine ⟨Y, fun η hη hx => ?_⟩
   have hηX i := (hAX (η.bound i)).mpr (Or.inl (hη i))
-  obtain_dep ⟨f, hf, hp⟩ := fillₛ senv_params_l via []
-  obtain_dep ⟨Z, hZ, hz⟩ := hC f hf
-  obtain_dep ⟨x, hxZ, hφ⟩ := hz η hηX hp hx
+  haveₛ⟨f, hf, hp⟩ := senv_params_l via []
+  haveₛ⟨Z, hZ, hz⟩ := hC f hf
+  haveₛ⟨x, hxZ, hφ⟩ := hz η hηX hp hx
   balance via []
 
 end YesMetaZFC.SetTheory

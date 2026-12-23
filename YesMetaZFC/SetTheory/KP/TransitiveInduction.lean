@@ -24,7 +24,7 @@ theoremₛ KP.transitive_induction_l (hKP : M.Models KP) {Γ} (trans : M.Transit
   intro x hx
   apply Classical.byContradiction
   intro fail
-  obtain_dep ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (bad x).mpr ⟨hx, fail⟩⟩
+  haveₛ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (bad x).mpr ⟨hx, fail⟩⟩
   apply ((bad a).mp ha).2 (step a ((bad a).mp ha).1 ?_)
   intro b hb
   apply Classical.byContradiction

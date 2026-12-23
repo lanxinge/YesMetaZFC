@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSyntax
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Recursion.Rule
 import YesMetaZFC.Model.Forcing.Iteration.Limit.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_History
 /-! # 递归历史的两个实际坐标序列
@@ -36,11 +37,11 @@ theoremₛ row_history_entry_l (hE) (hP : ∀ a b, ∃ p, Pair_d M p a b) {δ S 
     (Entry_d M i B F ∧ Entry_d M i R H) ↔ ∃ c, Entry_d M i c S ∧ KPair_d M c B R := by
   constructor
   · rintro ⟨hB, hR⟩
-    obtain_dep ⟨c, a, b, hc, hab, hb⟩ := (h.1.2 i B).mp hB
-    obtain_dep ⟨c', a', b', hc', hab', hr⟩ := (h.2.2 i R).mp hR
+    haveₛ⟨c, a, b, hc, hab, hb⟩ := (h.1.2 i B).mp hB
+    haveₛ⟨c', a', b', hc', hab', hr⟩ := (h.2.2 i R).mp hR
     have he := hS.2.1.2 i c c' hc hc'
     subst c'
-    obtain_dep ⟨ha, hbb⟩ := kpair_injective_l M hab hab'
+    haveₛ⟨ha, hbb⟩ := kpair_injective_l M hab hab'
     subst a'; subst b'
     exact ⟨c, hc, hb.symm ▸ hr.symm ▸ hab⟩
   · rintro ⟨c, hc, hab⟩
@@ -65,27 +66,27 @@ theoremₛ row_part_exists_l (hZF : M.Models ZF) {S}
   letₛ F := ⟪w ∈ S ↦ v | hφ(w, v)⟫
   case total =>
     intro w hw
-    obtain_dep ⟨i, c, hwc⟩ := hS w hw
-    obtain_dep ⟨a, b, hc⟩ := hPair i c ⟨w, hwc, hw⟩
+    haveₛ⟨i, c, hwc⟩ := hS w hw
+    haveₛ⟨a, b, hc⟩ := hPair i c ⟨w, hwc, hw⟩
     obtainₛ v from I.total i (if k then b else a)
     exact ⟨v, ⟨i, c, a, b, hwc, hc, hv⟩⟩
   case unique =>
     intro w _ v v' hv hv'
-    obtain_dep ⟨i, c, a, b, hw, hc, hv⟩ := hv
-    obtain_dep ⟨i', c', a', b', hw', hc', hv'⟩ := hv'
-    obtain_dep ⟨hi, hh⟩ := kpair_injective_l M hw hw'
+    haveₛ⟨i, c, a, b, hw, hc, hv⟩ := hv
+    haveₛ⟨i', c', a', b', hw', hc', hv'⟩ := hv'
+    haveₛ⟨hi, hh⟩ := kpair_injective_l M hw hw'
     subst i'; subst c'
-    obtain_dep ⟨ha, hb⟩ := kpair_injective_l M hc hc'
+    haveₛ⟨ha, hb⟩ := kpair_injective_l M hc hc'
     subst a'; subst b'
     balance [kpair_unique_l, hZF.1]
   have graph v (hv : M.mem v F) : ∃ i x, KPair_d M v i x := by
-    obtain_dep ⟨w, _, hw⟩ := (hF v).mp hv
-    obtain_dep ⟨i, _, a, b, _, _, hv⟩ := hw
+    haveₛ⟨w, _, hw⟩ := (hF v).mp hv
+    haveₛ⟨i, _, a, b, _, _, hv⟩ := hw
     exact ⟨i, if k then b else a, hv⟩
   refine ⟨F, graph, fun i x => ⟨?_, ?_⟩⟩
   · rintro ⟨v, hix, hv⟩
-    obtain_dep ⟨w, hw, j, c, a, b, hwc, hc, hv⟩ := (hF v).mp hv
-    obtain_dep ⟨hi, hx⟩ := kpair_injective_l M hix hv
+    haveₛ⟨w, hw, j, c, a, b, hwc, hc, hv⟩ := (hF v).mp hv
+    haveₛ⟨hi, hx⟩ := kpair_injective_l M hix hv
     subst j
     balance via []
   · rintro ⟨c, a, b, ⟨w, hwc, hw⟩, hc, hx⟩
@@ -97,16 +98,16 @@ theoremₛ row_part_sequence_l (hE hP) {δ S F k}
     (hS : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) S δ) (h hPair) : M.IsSequenceOfLength (kpair_interpretation_l M hE hP) F δ := by
   refine ⟨hS.1, ⟨h.1, ?_⟩, fun i => ⟨?_, ?_⟩⟩
   · intro i x y hx hy
-    obtain_dep ⟨c, a, b, hc, hab, hx⟩ := (h.2 i x).mp hx
-    obtain_dep ⟨c', a', b', hc', hab', hy⟩ := (h.2 i y).mp hy
+    haveₛ⟨c, a, b, hc, hab, hx⟩ := (h.2 i x).mp hx
+    haveₛ⟨c', a', b', hc', hab', hy⟩ := (h.2 i y).mp hy
     have he := hS.2.1.2 i c c' hc hc'
     subst c'
-    obtain_dep ⟨ha, hb⟩ := kpair_injective_l M hab hab'
+    haveₛ⟨ha, hb⟩ := kpair_injective_l M hab hab'
     subst a'; subst b'
     balance [hx.trans]
   · intro hi
     obtainₛ c from (hS.2.2 i).mp hi
-    obtain_dep ⟨a, b, hab⟩ := hPair i c hc
+    haveₛ⟨a, b, hab⟩ := hPair i c hc
     exact ⟨if k then b else a, (h.2 i _).mpr ⟨c, a, b, hc, hab, rfl⟩⟩
   · rintro ⟨x, hx⟩
     balance via [(h.2 i x).mp hx, hS.2.2]

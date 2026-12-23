@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpTargetPredicate
 import YesMetaZFC.Model.Forcing.Truth.PredicateCode
 import YesMetaZFC.Model.Forcing.Ground.Inaccessible
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际小泛型扩张保持 Woodin 高度 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -29,14 +30,14 @@ theoremₛ cr_small_woodin_l {ω δ X Q T z b}
   have ⟨w,_,hw',wδ,reg,strong,_,_⟩ := wd
   have eq : w = ω := hw'.eq_l Z.1 hw
   subst w
-  obtain_dep ⟨θ,V₀,θδ,r₀,h₀⟩ := ZF.v_list_bound_l I Z rank reg.isLimitOrdinal [Q,T,z]
+  haveₛ⟨θ,V₀,θδ,r₀,h₀⟩ := ZF.v_list_bound_l I Z rank reg.isLimitOrdinal [Q,T,z]
     (fun x hx => by
       rcases (by simpa using hx : x = Q ∨ x = T ∨ x = z) with rfl | rfl | rfl
       · exact qX
       · exact tX
       · exact zX)
-  obtain_dep ⟨μ,μδ,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rank, qX]
-  obtain_dep ⟨regE,strongE⟩ := fillₛ small_inaccessible_l via []
+  haveₛ⟨μ,μδ,size⟩ := ZFC.inaccessible_member_small_l via [hw, rank, qX]
+  haveₛ⟨regE,strongE⟩ := small_inaccessible_l via []
   haveₛ ωE := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have std : Omega_std_d (e ω) := by
@@ -44,20 +45,20 @@ theoremₛ cr_small_woodin_l {ω δ X Q T z b}
     obtain ⟨x,xω,rfl⟩ := (ef ω y).mp hy
     obtainₛ n from std_of_acc_l (ZF.modelsKP Z) hw ((ad.inv wδ).inv xω) xω
     exact ⟨n,image_num_l e ei ef Z.1 ZE.1 hn⟩
-  obtain_dep ⟨X',rX⟩ := ZF.v_exists_l J ZE regE.isCardinal.1
+  haveₛ⟨X',rX⟩ := ZF.v_exists_l J ZE regE.isCardinal.1
   refine_pack ⟨e ω,X',ωE,em.mpr wδ,regE,strongE,rX,fun A sa => ?_⟩
-  obtain_dep ⟨D,κ,_,_,κδ,windows⟩ :=
+  haveₛ⟨D,κ,_,_,κδ,windows⟩ :=
     cr_woodin_target_l CM hw wd rank θδ r₀ (h₀ Q (by simp)) (h₀ T (by simp))
       (h₀ z (by simp)) O g gb e ei ef ec (A := A)
   refine ⟨e κ,em.mpr κδ,fun ν hν => ?_⟩
   obtain ⟨ν,νδ,rfl⟩ := (ef δ ν).mp hν
-  obtain_dep ⟨L,V,R,N,S,B,i,k,_,_,νL,_,_,_,strong,W,Y,U,F,rW,tr,win,high,ord,pred,agree,_,X'',j,rX',hj,crit,_,lift⟩ :=
+  haveₛ⟨L,V,R,N,S,B,i,k,_,_,νL,_,_,_,strong,W,Y,U,F,rW,tr,win,high,ord,pred,agree,_,X'',j,rX',hj,crit,_,lift⟩ :=
     windows ν νδ
   cases ZF.v_unique_l J ZE rX' rX
-  obtain_dep ⟨H,rH⟩ := ZF.v_exists_l J ZE (regE.isCardinal.1.mem hν)
+  haveₛ⟨H,rH⟩ := ZF.v_exists_l J ZE (regE.isCardinal.1.mem hν)
   have hwY : Nonempty {y // E.mem y Y} := ⟨e ω,ord _ (em.mpr wδ)⟩
   have hwX : Nonempty {x // E.mem x X'} := ⟨e ω,ZF.v_ordinal_mem_l J ZE rX (em.mpr wδ)⟩
-  obtain_dep ⟨f,_,graph,el⟩ := lift hwX hwY
+  haveₛ⟨f,_,graph,el⟩ := lift hwX hwY
   have sp := pf_spred_l J ZE ωE std sa (fun y hy => ((pred y).mp hy).1) hwX hwY hj f graph el
   have hHW := ZF.v_mono_l J ZE rH rW ((v_ordinal_l J rW).transitive.memberSubset (em.mpr νL))
   exact_pack ⟨Y,U,j,H,e k,tr,high X' rX,ord,rH,fun x hx => win x (hHW x hx),sp,crit,

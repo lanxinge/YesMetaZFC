@@ -42,7 +42,7 @@ theoremₛ co_successor_height_l {ω Ω z q c X R κ J P j H d Y S l ζ}
     (dst trY)
     (succ : Il_succ_d I ω c X R κ J H d Y S l) (kζ : Rd_entry_d κ ζ l) :
     M.mem ζ X := by
-  obtain_dep ⟨F,fD,pool⟩ := co_ordinal_function_space_l Z Q hw
+  haveₛ⟨F,fD,pool⟩ := co_ordinal_function_space_l Z Q hw
   chaseₛ [map.1] at F as ⟨G,gX,fg⟩
   have gp := cl_ordinal_pool_image_l Z hw Q.src src.model Q.transitive src.transitive map kκ fg pool
   have sep : Sep_schema_d (smdl_structure_l I (R := R) src.model.1.2.1) :=
@@ -61,11 +61,11 @@ theoremₛ co_history_successor_height_l {ω Ω z q P α T N G H i k b X R d Y S
     (kη : Rd_entry_d Q.k.val η f) (kν : Rd_entry_d Q.k.val ν h) :
     M.mem ν X := by
   haveₛ map := hist.diagram.elementary via [hist.first, Q.src.1, src.1]
-  obtain_dep ⟨η',J,W,kη',jJ,_,row⟩ := fillₛ root.image_l via []
+  haveₛ⟨η',J,W,kη',jJ,_,row⟩ := root.image_l via []
   have eq := map.1.1.1.2 Q.k.val η' η kη' kη
   subst η'
   have kα := (hist.diagram.order.bound i k (hist.diagram.map_bound_l Z ig)).2
-  obtain_dep ⟨U,_,step⟩ := hist.steps.2 k i kα sk
+  haveₛ⟨U,_,step⟩ := hist.steps.2 k i kα sk
   haveₛ one := step via [src.1, dst.1]
   chaseₛ [(one.arrow_l Z).2.1] at η as ⟨v,_,ηv⟩
   have eq : v = ν := by balance via [hist.diagram, hist.first]

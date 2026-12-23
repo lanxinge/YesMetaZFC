@@ -33,7 +33,7 @@ theoremₛ td_play0_sat_l (J) (hE : Extensional M) (ρ : Env M 4) :
 
 theoremₛ Td_play_d.mono_l {J} {c a h h' s}
     (play : Td_play_d J c a h s) (sub : M.MemberSubset h h') : Td_play_d J c a h' s := by
-  obtain_dep ⟨b,next,events⟩ := play
+  haveₛ⟨b,next,events⟩ := play
   exact ⟨b,next,fun i x ix => (events i x ix).mono_l J sub⟩
 
 noncomputable defₛ Td_play_at_d (I) (X R c a h s : M.Domain) : Prop :=

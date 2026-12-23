@@ -45,7 +45,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
       L.MemberSubset a b ↔ K.MemberSubset x y := by
     constructor
     · intro h z zx
-      obtain_dep ⟨w,hw,wz⟩ := bij.2 z.val z.property
+      haveₛ⟨w,hw,wz⟩ := bij.2 z.val z.property
       exact (mem (a := ⟨w,hw⟩) wz by₀).mp (h ⟨w,hw⟩ ((mem (a := ⟨w,hw⟩) wz ax).mpr zx))
     · intro h w wa
       chaseₛ [bij, w.property] at w.val as ⟨z,hz,wz⟩
@@ -57,7 +57,7 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
         (y := ⟨J',by chaseₛ⟩) ax jj))).trans (pos' x).symm)
   chaseₛ [bij, q.property] at q.val as ⟨r,hr,qr⟩
   have qeq : r = q'.val := ext r hr q'.val q'.property (fun y hy => by
-    obtain_dep ⟨x,hx,xy⟩ := bij.2 y hy
+    haveₛ⟨x,hx,xy⟩ := bij.2 y hy
     exact (mem (a := ⟨x,hx⟩) (x := ⟨y,hy⟩) (y := ⟨r,hr⟩) xy qr).symm.trans (condition ⟨x,hx⟩ ⟨y,hy⟩ xy))
   have qq : Rd_entry_d q.val q'.val π := qeq ▸ qr
   have edge {a b : L.Domain} {x y : K.Domain} (ax : Rd_entry_d a.val x.val π) (by₀ : Rd_entry_d b.val y.val π) :
@@ -71,41 +71,41 @@ theoremₛ il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H}
       Below_d L q s q a b ↔ Below_d K q' s' q' x y := and_congr (condition a x ax) (and_congr (nz a x ax) (edge ax by₀))
   refine ⟨?_,?_,?_,?_,?_⟩
   · intro x hx
-    obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
+    haveₛ⟨a,ha,ax⟩ := (values x.val).mp hx
     let p : L.Domain := ⟨a,hX a ha⟩
     exact ⟨(condition p x ax).mp (G.proper p ha).1,(nz p x ax).mp (G.proper p ha).2⟩
   · obtainₛ a from G.inhabited
     chaseₛ [bij] at a.val as ⟨x,hx,ax⟩
     exact ⟨⟨x,hx⟩,(paired a.val x ax).mp ha⟩
   · intro x y hx hy xy
-    obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
-    obtain_dep ⟨b,bX,by₀⟩ := bij.2 y.val y.property
+    haveₛ⟨a,ha,ax⟩ := (values x.val).mp hx
+    haveₛ⟨b,bX,by₀⟩ := bij.2 y.val y.property
     let p : L.Domain := ⟨a,hX a ha⟩
     let q₀ : L.Domain := ⟨b,bX⟩
     exact (paired b y.val by₀).mp (G.upward p q₀ ha ((condition q₀ y by₀).mpr hy)
       ((edge (a := p) (b := q₀) (x := x) (y := y) ax by₀).mpr xy))
   · intro x y hx hy
-    obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
-    obtain_dep ⟨b,hb,by₀⟩ := (values y.val).mp hy
-    obtain_dep ⟨v,hv,va,vb⟩ := G.directed ⟨a,hX a ha⟩ ⟨b,hX b hb⟩ ha hb
+    haveₛ⟨a,ha,ax⟩ := (values x.val).mp hx
+    haveₛ⟨b,hb,by₀⟩ := (values y.val).mp hy
+    haveₛ⟨v,hv,va,vb⟩ := G.directed ⟨a,hX a ha⟩ ⟨b,hX b hb⟩ ha hb
     chaseₛ [bij] at v.val as ⟨w,hW,vw⟩
     let z : K.Domain := ⟨w,hW⟩
     exact ⟨z,(paired v.val w vw).mp hv,(edge (x := z) (y := x) vw ax).mp va,(edge (x := z) (y := y) vw by₀).mp vb⟩
   · intro x hx D' dense
-    obtain_dep ⟨a,ha,ax⟩ := (values x.val).mp hx
-    obtain_dep ⟨D,hd,dd⟩ := bij.2 D'.val D'.property
+    haveₛ⟨a,ha,ax⟩ := (values x.val).mp hx
+    haveₛ⟨D,hd,dd⟩ := bij.2 D'.val D'.property
     let p : L.Domain := ⟨a,hX a ha⟩
     let E : L.Domain := ⟨D,hd⟩
     have dense₀ : Dense_d L q s q (fun z => L.mem z E) p := by
       intro z hz
       chaseₛ [bij, z.property] at z.val as ⟨w,hw,zw⟩
       let w₀ : K.Domain := ⟨w,hw⟩
-      obtain_dep ⟨v,hv,vE⟩ := dense w₀ ((below (x := w₀) (y := x) zw ax).mp hz)
-      obtain_dep ⟨u,hu,uv⟩ := bij.2 v.val v.property
+      haveₛ⟨v,hv,vE⟩ := dense w₀ ((below (x := w₀) (y := x) zw ax).mp hz)
+      haveₛ⟨u,hu,uv⟩ := bij.2 v.val v.property
       let u₀ : L.Domain := ⟨u,hu⟩
       exact ⟨u₀,(below (a := u₀) (x := v) (y := w₀) uv zw).mpr hv,
         (mem (a := u₀) (b := E) (x := v) (y := D') uv dd).mpr vE⟩
-    obtain_dep ⟨v,hv,vE⟩ := G.meets p ha E dense₀
+    haveₛ⟨v,hv,vE⟩ := G.meets p ha E dense₀
     chaseₛ [bij] at v.val as ⟨w,hw,vw⟩
     let w₀ : K.Domain := ⟨w,hw⟩
     exact ⟨w₀,(paired v.val w vw).mp hv,(mem (a := v) (b := E) (x := w₀) (y := D') vw dd).mp vE⟩
@@ -129,14 +129,14 @@ theoremₛ il_trace_filter_iso_l {ω c X R d Y S π E D t u b H H' U V}
       (trace'.value_l I fu sa').symm)
   constructor
   · intro A hA
-    obtain_dep ⟨x,hx,trace⟩ := (us A).mp hA
+    haveₛ⟨x,hx,trace⟩ := (us A).mp hA
     chaseₛ [bij] at x as ⟨y,_,xy⟩
-    obtain_dep ⟨B,trace'⟩ := rt_trace_exists_l I Z D u S y
+    haveₛ⟨B,trace'⟩ := rt_trace_exists_l I Z D u S y
     exact ⟨B,(vs B).mpr ⟨y,(paired x y xy).mp hx,trace'⟩,by balance [compare]⟩
   · intro B hB
-    obtain_dep ⟨y,hy,trace'⟩ := (vs B).mp hB
-    obtain_dep ⟨x,_,xy⟩ := bij.2 y (right y hy)
-    obtain_dep ⟨A,trace⟩ := rt_trace_exists_l I Z E t R x
+    haveₛ⟨y,hy,trace'⟩ := (vs B).mp hB
+    haveₛ⟨x,_,xy⟩ := bij.2 y (right y hy)
+    haveₛ⟨A,trace⟩ := rt_trace_exists_l I Z E t R x
     exact ⟨A,(us A).mpr ⟨x,(paired x y xy).mpr hy,trace⟩,by balance [compare]⟩
 
 end YesMetaZFC.SetTheory.Pmax

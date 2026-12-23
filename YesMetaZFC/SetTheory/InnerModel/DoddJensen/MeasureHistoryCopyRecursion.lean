@@ -61,7 +61,7 @@ private theoremₛ dj_copy_record_append_l (k)
       · exact (it_successor_not_limit_l k.1 (oa.mem pre.predecessor_mem) pre lim).elim
   · intro i g ig lim
     rcases bound ig with hi | eq
-    · obtain_dep ⟨C,P₀,P,hC,hs,ht,copy⟩ := r.2.2.2 i g (old hi ig) lim
+    · haveₛ⟨C,P₀,P,hC,hs,ht,copy⟩ := r.2.2.2 i g (old hi ig) lim
       exact ⟨C,P₀,P,⟨hC.1,fun x e => (hC.2 x e).trans (and_congr_right fun hx =>
         (p.2 x e).trans (and_iff_right (oa.transitive i hi x hx)))⟩,hs,ht,copy⟩
     · subst i
@@ -84,11 +84,11 @@ private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   have ogα := sub γ hβ.predecessor_mem
   have ob : M.IsOrdinal β := by
-    obtain_dep ⟨_,o,succ⟩ := KP.ordinal_successor_l k og
+    haveₛ⟨_,o,succ⟩ := KP.ordinal_successor_l k og
     exact succ.eq Z.1 hβ ▸ o
   have subγ : M.MemberSubset γ α := fun i hi => sub i ((hβ i).mpr (.inl hi))
-  obtain_dep ⟨l₀,q₀,g₀,k₀,u₀,p₀⟩ := dj_prefix_exists_l Z γ L Q₀ G₀ K₀ U₀
-  obtain_dep ⟨l,q,g,k',u,p⟩ := dj_prefix_exists_l Z γ L Q G K U
+  haveₛ⟨l₀,q₀,g₀,k₀,u₀,p₀⟩ := dj_prefix_exists_l Z γ L Q₀ G₀ K₀ U₀
+  haveₛ⟨l,q,g,k',u,p⟩ := dj_prefix_exists_l Z γ L Q G K U
   haveₛ sγ := s.prefix_l via []
   haveₛ tγ := t.prefix_l via []
   have order := dj_copy_order_l k (sγ.elementary_l Z) (tγ.elementary_l Z)
@@ -111,23 +111,23 @@ private theoremₛ dj_copy_record_successor_l (Z : M.Models ZF)
     have before := (dj_copy_record_prefix_iff_l k og (s'.compare_prefix_l Z sγ le) (t'.compare_prefix_l Z tγ le)
       s'.diagram.map_domain t'.diagram.map_domain).mp old'
     exact lift s' t' (dj_copy_record_append_l k og hβ before ((dj_copy_check_iff_l Z s' t').mpr copy) pJ tip rule)
-  obtain_dep ⟨δ,T,N,e,S',tip⟩ := t.at_l ogα
+  haveₛ⟨δ,T,N,e,S',tip⟩ := t.at_l ogα
   rcases og.classify Z.1 with zero | ⟨i,_,pre⟩ | lim
-  · obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',hβ',s',t',copy,entry⟩ :=
-      (fillₛ dj_history_copy_root_l via [])
+  · haveₛ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',hβ',s',t',copy,entry⟩ :=
+      dj_history_copy_root_l via []
     have eq := hβ'.eq Z.1 hβ
     subst β'
     balance [lift, (dj_copy_record_root_l k zero hβ ((dj_copy_check_iff_l Z s' t').mpr copy) entry)]
-  · obtain_dep ⟨b,Y,V,d,S,at'⟩ := tγ.at_l pre.predecessor_mem
-    obtain_dep ⟨_,_,next⟩ := fillₛ t.successor via [(p.at_iff_l pre.predecessor_mem).mp at']
-    obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',h,hβ',s',t',copy,pJ,eh,v,iv,code⟩ :=
-      (fillₛ dj_history_copy_successor_l via [])
+  · haveₛ⟨b,Y,V,d,S,at'⟩ := tγ.at_l pre.predecessor_mem
+    haveₛ⟨_,_,next⟩ := t.successor via [(p.at_iff_l pre.predecessor_mem).mp at']
+    haveₛ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',h,hβ',s',t',copy,pJ,eh,v,iv,code⟩ :=
+      dj_history_copy_successor_l via []
     have eq := hβ'.eq Z.1 hβ
     balance via []
-  · obtain_dep ⟨l',q',g',a',u',P,p',next,_⟩ := fillₛ t.limit via []
+  · haveₛ⟨l',q',g',a',u',P,p',next,_⟩ := t.limit via []
     obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := p.unique_l k p'
-    obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',_,h,hβ',s',t',copy,pJ,eh,_,code⟩ :=
-      (fillₛ dj_history_copy_limit_l via [])
+    haveₛ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',_,h,hβ',s',t',copy,pJ,eh,_,code⟩ :=
+      dj_history_copy_limit_l via []
     have eq := hβ'.eq Z.1 hβ
     balance via []
 
@@ -145,9 +145,9 @@ theoremₛ dj_copy_record_exists_l (Z)
   have oa := s.diagram.order.ordinal
   apply Classical.byContradiction
   intro missing
-  obtain_dep ⟨α',oa',hα⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨α',oa',hα⟩ := KP.ordinal_successor_l k oa
   obtainₛ F, bad := ⟪β ∈ α' | ¬ Dj_copy_exists_d(β, Q₀, G₀, K₀, U₀, Q, G, K, U, init)⟫
-  obtain_dep ⟨β,hβ,first⟩ := KP.mem_minimal_exists_d k ⟨α,(bad α).mpr ⟨hα.predecessor_mem,missing⟩⟩
+  haveₛ⟨β,hβ,first⟩ := KP.mem_minimal_exists_d k ⟨α,(bad α).mpr ⟨hα.predecessor_mem,missing⟩⟩
   obtain ⟨hβα',none⟩ := (bad β).mp hβ
   have old γ (hg : M.mem γ β) : H γ := Classical.byContradiction fun fail =>
     first γ ((bad γ).mpr ⟨oa'.transitive β hβα' γ hg,fail⟩) hg
@@ -155,7 +155,7 @@ theoremₛ dj_copy_record_exists_l (Z)
   apply none
   rcases (oa'.mem hβα').classify Z.1 with zero | ⟨γ,og,pre⟩ | lim
   · exact ⟨β,dj_copy_record_empty_l k zero⟩
-  · obtain_dep ⟨J,r⟩ := old γ pre.predecessor_mem
+  · haveₛ⟨J,r⟩ := old γ pre.predecessor_mem
     balance [dj_copy_record_successor_l]
   · exact dj_copy_record_union_l Z s t lim old
 

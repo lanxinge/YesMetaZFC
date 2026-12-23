@@ -55,7 +55,7 @@ theoremₛ il_ground_archive_generic_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let η : Env E n := ⟨e ∘ a,fun _ => e B⟩
   let K := kpair_interpretation_l E (ext_extensional_l W U) (val_pair_l kp wf (ground_setlike_l M) empty g)
   have nonempty : ∃ x, E.mem x (e (a ω)) := by
-    obtain_dep ⟨o,_,ho⟩ := hw.1.1
+    haveₛ⟨o,_,ho⟩ := hw.1.1
     refine ⟨e o,?_⟩
     change (e o).val ∈ (e (a ω)).val
     rw [emap o,emap (a ω)]

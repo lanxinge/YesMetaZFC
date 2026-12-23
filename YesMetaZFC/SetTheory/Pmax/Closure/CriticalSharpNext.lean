@@ -31,7 +31,7 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
   let kp := ZF.modelsKP Z
   let reg := meas.regular_l I Z
   let ok := reg.isCardinal.1
-  obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
+  haveₛ⟨w,_,hw₀,wκ,_⟩ := meas.2
   have wEq := hw₀.eq_l Z.1 hw
   have ωκ : M.mem ω κ := wEq ▸ wκ
   letₛ id := ⟪idₛ(ω)⟫ using I
@@ -43,13 +43,13 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
     · have e := Z.1.eq_of_same_members Ω κ eq
       obtainₛ A, pA := ⟪𝒫(ω)⟫
       have strong := meas.strong_limit_l I CM
-      obtain_dep ⟨b,bκ,i,ib⟩ := ZF.ordinal_small_bound_l I Z ok (strong.2 ω ωκ A pA)
-      obtain_dep ⟨f,fb⟩ := (hΩ.2 b (ok.mem bκ)).mp (e.symm ▸ bκ)
+      haveₛ⟨b,bκ,i,ib⟩ := ZF.ordinal_small_bound_l I Z ok (strong.2 ω ωκ A pA)
+      haveₛ⟨f,fb⟩ := (hΩ.2 b (ok.mem bκ)).mp (e.symm ▸ bκ)
       have cant := ZF.cardinalLess_powerSet Z I pA
       exact (cant.2 (ZF.equinumerous_of_cardinalLessOrEqual Z I cant.1 (ZF.exists_compositionInjection Z I ib fb))).elim
     · exact lt
     · exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal ωκ ((hΩ.2 κ ok).mp gt)).elim
-  obtain_dep ⟨Δ,_,K,j,X,_,long,sharp,_,_,jb,normal,club,budget,short,windows,_,_,_,_,_,_,_,_,levels⟩ :=
+  haveₛ⟨Δ,_,K,j,X,_,long,sharp,_,_,jb,normal,club,budget,short,windows,_,_,_,_,_,_,_,_,levels⟩ :=
     cl_real_collapse_l CM hw acc real single tc meas reg ωκ (fun _ h => h)
   have jf := jb.1.1
   have inc := normal.1
@@ -57,18 +57,18 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
     nm_no_drop_l I Z ok jf (fun i b x y ib ix by₀ =>
       inc.2 i (by chaseₛ) b (by chaseₛ) ib x y ix by₀) i a ia
   have small i a (iΩ : M.mem i Ω) (ia : Rd_entry_d i a j) : M.mem a Ω := by
-    obtain_dep ⟨b,_,bl,ib,bΩ,_⟩ := ZF.oa_omega_bound_l Z I hw regΩ.isLimitOrdinal regΩ ωΩ iΩ
+    haveₛ⟨b,_,bl,ib,bΩ,_⟩ := ZF.oa_omega_bound_l Z I hw regΩ.isLimitOrdinal regΩ ωΩ iΩ
     have bκ := ok.transitive Ω Ωκ b bΩ
     chaseₛ [jf] at b as ⟨c,cK,bc⟩
     have oc := ok.mem (club.1.1 c cK)
     have cΩ := (hΩ.2 c oc).mpr (budget b c ω bl bc infω ((hΩ.2 b bl.1).mp bΩ))
     balance [hΩ.1.transitive, (inc.2 i (jf.input_mem_of_pairMember ia) b bκ ib a c ia bc)]
   chaseₛ [jf] at Ω as ⟨a,aK,Ωa⟩
-  obtain_dep ⟨r,A,hr,hA,un⟩ := normal.2.2 Ω Ωκ a ⟨regΩ.isLimitOrdinal,Ωa⟩
+  haveₛ⟨r,A,hr,hA,un⟩ := normal.2.2 Ω Ωκ a ⟨regΩ.isLimitOrdinal,Ωa⟩
   have aΩ : M.MemberSubset a Ω := by
     intro y ya
-    obtain_dep ⟨b,bA,yb⟩ := (un y).mp ya
-    obtain_dep ⟨i,ib⟩ := (hA b).mp bA
+    haveₛ⟨b,bA,yb⟩ := (un y).mp ya
+    haveₛ⟨i,ib⟩ := (hA b).mp bA
     balance [hΩ.1.transitive, small] via [(hr.2 i b).mp ib]
   have fix : a = Ω := by
     rcases (ok.mem (club.1.1 a aK)).trichotomy Z.1 hΩ.1 (KP.difference_exists_d kp)
@@ -77,9 +77,9 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
     · exact (lower Ω a Ωa lt).elim
     · exact (KP.mem_irrefl_d kp Ω (aΩ Ω gt)).elim
   have ΩΩ : Rd_entry_d Ω Ω j := fix ▸ Ωa
-  obtain_dep ⟨θ,ot,succ⟩ := KP.ordinal_successor_l kp hΩ.1
-  obtain_dep ⟨ℓ,sum,ll,Ωℓ,ℓκ,_⟩ := ZF.oa_omega_bound_l Z I hw reg.isLimitOrdinal reg ωκ Ωκ
-  obtain_dep ⟨d,dℓ,Ωd⟩ := ll.2.2 Ω Ωℓ
+  haveₛ⟨θ,ot,succ⟩ := KP.ordinal_successor_l kp hΩ.1
+  haveₛ⟨ℓ,sum,ll,Ωℓ,ℓκ,_⟩ := ZF.oa_omega_bound_l Z I hw reg.isLimitOrdinal reg ωκ Ωκ
+  haveₛ⟨d,dℓ,Ωd⟩ := ll.2.2 Ω Ωℓ
   have θℓ := ordinal_down_l kp ot ll.1 (b := d) (fun a ha => ((succ a).mp ha).elim
     ((ll.1.mem dℓ).transitive Ω Ωd a) (fun e => (Z.1.eq_of_same_members a Ω e).symm ▸ Ωd)) dℓ
   have θκ := ok.transitive ℓ ℓκ θ θℓ
@@ -92,8 +92,7 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
     ZF.exists_inclusionInjection Z I (hΩ.1.transitive ω ωΩ)⟩
   haveₛ ℓΩ := ZF.oa_omega_size_l via [Z]
   have short₀ := short ℓ η ll (ll.1.transitive ω (ll.1.transitive Ω Ωℓ ω ωΩ)) ℓη
-  have big := budget ℓ η Ω ll ℓη infΩ ℓΩ
-  obtain_dep ⟨f,ff⟩ := big
+  haveₛ⟨f,ff⟩ := budget ℓ η Ω ll ℓη infΩ ℓΩ
   obtainₛ g, gg := ⟪γ ↪ η⟫ using I via ((ok.mem (club.1.1 η ηK)).transitive γ γη)
   have sz : M.CardinalLessOrEqual I γ Ω := ZF.exists_compositionInjection Z I gg ff
   obtain ⟨π,bij⟩ := ZF.equinumerous_of_cardinalLessOrEqual Z I (ZF.exists_inclusionInjection Z I
@@ -102,7 +101,7 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
   · intro a aK
     refine ⟨?_,fun ⟨i,iΩ,ia⟩ => small i a iΩ ia⟩
     intro aΩ
-    obtain_dep ⟨i,iκ,ia⟩ := jb.2 a aK
+    haveₛ⟨i,iκ,ia⟩ := jb.2 a aK
     rcases ok.wellOrder.linear.compare i iκ Ω Ωκ with eq | lt | gt
     · exact (KP.mem_irrefl_d kp Ω ((jf.1.2 Ω a Ω ((Z.1.eq_of_same_members i Ω eq) ▸ ia) ΩΩ) ▸ aΩ)).elim
     · balance via []
@@ -114,8 +113,8 @@ theoremₛ cl_real_next_l {ω Ω x B S κ} (hw : M.IsOmega ω) (acc : Acc M.mem 
         fun t ht => (h.2 t ht).imp fun y hy => ⟨hy.1,hy.2.1,((c y).mp hy.2.2).1⟩⟩
       exact (c x).mpr ⟨by balance [club.1.2, ok.transitive] ,xΩ⟩
     · intro y hy
-      obtain_dep ⟨b,bA,yb⟩ := (un y).mp (fix.symm ▸ hy)
-      obtain_dep ⟨i,ib⟩ := (hA b).mp bA
+      haveₛ⟨b,bA,yb⟩ := (un y).mp (fix.symm ▸ hy)
+      haveₛ⟨i,ib⟩ := (hA b).mp bA
       chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

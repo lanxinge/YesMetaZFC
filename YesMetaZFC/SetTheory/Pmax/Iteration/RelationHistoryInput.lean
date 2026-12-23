@@ -17,7 +17,7 @@ theoremₛ il_order_prefix_l {α T β} (order : It_order_d α T) (o : M.IsOrdina
   have inc : M.MemberSubset U T := fun x hx => ((sep x).mp hx).1
   have read i j : Rd_entry_d i j U ↔ Rd_entry_d i j T ∧ M.mem j β := by
     refine ⟨fun ⟨p,hp,pu⟩ => ?_,fun ⟨⟨p,hp,pt⟩,hj⟩ => ⟨p,hp,(sep p).mpr ⟨pt,⟨j,hj,i,hp⟩⟩⟩⟩
-    obtain_dep ⟨j',hj',i',hi'⟩ := ((sep p).mp pu).2
+    haveₛ⟨j',hj',i',hi'⟩ := ((sep p).mp pu).2
     exact ⟨⟨p,hp,inc p pu⟩,(kpair_injective_l M hi' hp).2 ▸ hj'⟩
   have below i j (ij : Rd_entry_d i j T) (hj : M.mem j β) : M.mem i β :=
     (order.forward i j ij).elim (fun e => e.symm ▸ hj) (o.transitive j hj i)
@@ -27,17 +27,17 @@ theoremₛ il_order_prefix_l {α T β} (order : It_order_d α T) (o : M.IsOrdina
   · intro i j k ij jk
     balance [order.trans]
   · intro i j k ik jk
-    obtain_dep ⟨a,hk⟩ := (read i k).mp ik
+    haveₛ⟨a,hk⟩ := (read i k).mp ik
     have b := ((read j k).mp jk).1
     exact (order.chain i j k a b).imp (fun ij => (read i j).mpr ⟨ij,below j k b hk⟩)
       (fun ji => (read j i).mpr ⟨ji,below i k a hk⟩)
   · intro i j hj hs
-    obtain_dep ⟨k,kj,pred⟩ := order.predecessor i j (sub j hj) hs
+    haveₛ⟨k,kj,pred⟩ := order.predecessor i j (sub j hj) hs
     have kb := o.transitive j hj k kj
     exact ⟨k,kj,fun l => (read l j).trans ((and_iff_left hj).trans ((pred l).trans
       (or_congr Iff.rfl (((read l k).trans (and_iff_left kb)).symm))))⟩
   · intro δ hδ hl i hi
-    obtain_dep ⟨j,jδ,jδ',jhi⟩ := order.cofinal δ (sub δ hδ) hl i hi
+    haveₛ⟨j,jδ,jδ',jhi⟩ := order.cofinal δ (sub δ hδ) hl i hi
     balance via []
 
 theoremₛ il_table_prefix_l {A B U} (fn : M.IsSetFunction I A) (dom : M.IsDomainOf I B A)
@@ -48,8 +48,8 @@ theoremₛ il_table_prefix_l {A B U} (fn : M.IsSetFunction I A) (dom : M.IsDomai
   have qd : M.IsDomainOf I U Q := fun x => ⟨fun hx => by
     chaseₛ,fun ⟨y,xy⟩ => ((r.2 x y).mp xy).1⟩
   have sub p (hp : M.mem p Q) : M.mem p A := by
-    obtain_dep ⟨x,y,pair⟩ := r.1 p hp
-    obtain_dep ⟨q,s,hq⟩ := ((r.2 x y).mp ⟨p,pair,hp⟩).2
+    haveₛ⟨x,y,pair⟩ := r.1 p hp
+    haveₛ⟨q,s,hq⟩ := ((r.2 x y).mp ⟨p,pair,hp⟩).2
     exact kpair_unique_l M Z.1 s pair ▸ hq
   exact ⟨Q,qf,qd,sub,r.2⟩
 
@@ -60,16 +60,16 @@ theoremₛ il_diagram_prefix_l {ω α T Q G β U} (h : It_diagram_d I ω α T Q 
     ∃ Q' G', It_diagram_d I ω β U Q' G' ∧ M.MemberSubset Q' Q ∧ M.MemberSubset G' G ∧
       (∀ i x, Rd_entry_d i x Q' ↔ M.mem i β ∧ Rd_entry_d i x Q) ∧
       ∀ i j f, It_map_d G' i j f ↔ M.mem j β ∧ It_map_d G i j f := by
-  obtain_dep ⟨Q',qf,qd,qs,qt⟩ := il_table_prefix_l Z h.model_function h.model_domain inside
-  obtain_dep ⟨G',gf,gd,gs,gt⟩ := il_table_prefix_l Z h.map_function h.map_domain sub
+  haveₛ⟨Q',qf,qd,qs,qt⟩ := il_table_prefix_l Z h.model_function h.model_domain inside
+  haveₛ⟨G',gf,gd,gs,gt⟩ := il_table_prefix_l Z h.map_function h.map_domain sub
   have arrow i j f : It_map_d G' i j f ↔ M.mem j β ∧ It_map_d G i j f := by
     constructor
     · rintro ⟨p,pair,pf⟩
-      obtain_dep ⟨hp,hf⟩ := (gt p f).mp pf
+      haveₛ⟨hp,hf⟩ := (gt p f).mp pf
       exact ⟨((read i j).mp ⟨p,pair,hp⟩).2,p,pair,hf⟩
     · rintro ⟨hj,hf⟩
-      obtain_dep ⟨p,pair,pf⟩ := hf
-      obtain_dep ⟨q,qp,hq⟩ := (read i j).mpr ⟨h.map_bound_l Z ⟨p,pair,pf⟩,hj⟩
+      haveₛ⟨p,pair,pf⟩ := hf
+      haveₛ⟨q,qp,hq⟩ := (read i j).mpr ⟨h.map_bound_l Z ⟨p,pair,pf⟩,hj⟩
       exact ⟨p,pair,(gt p f).mpr ⟨kpair_unique_l M Z.1 qp pair ▸ hq,pf⟩⟩
   refine_pack ⟨Q',G',⟨order,qf,qd,fun i x ix => h.models i x ((qt i x).mp ix).2,gf,gd,?_,?_,?_⟩,qs,gs,qt,arrow⟩
   · balance via [h]
@@ -88,11 +88,11 @@ theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
         (Rd_entry_d i x (v 7) ↔ M.mem i β ∧ Rd_entry_d i x F)) ∧
       ∀ i j f, (It_map_d (v 3) i j f ↔ M.mem j β ∧ It_map_d G i j f) ∧
         (It_map_d (v 5) i j f ↔ M.mem j β ∧ It_map_d G' i j f) := by
-  obtain_dep ⟨U,order,sub,read⟩ := il_order_prefix_l Z small.order o inside
-  obtain_dep ⟨Q₀,G₀,s,qs,gs,qt,gt⟩ := fillₛ il_diagram_prefix_l via [small]
-  obtain_dep ⟨Q₁,G₁,l,qs',gs',qt',gt'⟩ := fillₛ il_diagram_prefix_l via [large]
-  obtain_dep ⟨A₀,af,ad,as,at₀⟩ := il_table_prefix_l Z pair.marker pair.marker_domain inside
-  obtain_dep ⟨F₀,ff,fd,fs,ft⟩ := il_table_prefix_l Z pair.factor pair.factor_domain inside
+  haveₛ⟨U,order,sub,read⟩ := il_order_prefix_l Z small.order o inside
+  haveₛ⟨Q₀,G₀,s,qs,gs,qt,gt⟩ := il_diagram_prefix_l via [small]
+  haveₛ⟨Q₁,G₁,l,qs',gs',qt',gt'⟩ := il_diagram_prefix_l via [large]
+  haveₛ⟨A₀,af,ad,as,at₀⟩ := il_table_prefix_l Z pair.marker pair.marker_domain inside
+  haveₛ⟨F₀,ff,fd,fs,ft⟩ := il_table_prefix_l Z pair.factor pair.factor_domain inside
   have p : Il_pair_rows_d I β Q₀ G₀ Q₁ G₁ A₀ F₀ := by
     refine_pack ⟨af,ad,ff,fd,?_,?_,?_⟩
     · intro i m f c X R d Y S im if₀ ic id mx my
@@ -101,7 +101,7 @@ theoremₛ il_pair_prefix_l {ω α T Q G Q' G' A F β}
       balance [pair.marker_move, ((gt' i j g).mp ig).2, ((at₀ i m).mp im).2, ((at₀ j n).mp jn).2]
     · balance via [pair]
   let v : Fin 8 → M.Domain := fun i => [β,U,Q₀,G₀,Q₁,G₁,A₀,F₀].get i
-  obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
+  haveₛ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) v
   refine_pack ⟨r,v,code,rfl,⟨inside,read,s,l,p⟩,?_,fun i x => ⟨qt i x,qt' i x,at₀ i x,ft i x⟩,
     fun i j f => ⟨gt i j f,gt' i j f⟩⟩
   rowₛ
@@ -151,7 +151,7 @@ theoremₛ il_input_limit_l {ω α T Q G i A B c X R}
   · balance via [diag]
   · balance via [diag]
   · intro y hy
-    obtain_dep ⟨k,hk,f,x,kf,xy⟩ := limits i c X R hi li ic mx y hy
+    haveₛ⟨k,hk,f,x,kf,xy⟩ := limits i c X R hi li ic mx y hy
     balance via []
 
 end YesMetaZFC.SetTheory.Pmax

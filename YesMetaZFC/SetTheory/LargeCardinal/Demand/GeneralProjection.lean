@@ -27,7 +27,7 @@ theoremₛ Td_state_d.archive_predecessors_l {v : Fin 66 → M.Domain} {m p wr B
     (row : Td_archive_row_d M.Domain) (entry : Rd_entry_d m p (v 11)) (code : Rt_tuple_d row.values_d p) :
     ∀ x y, M.mem x (g 6) → Rd_entry_d x y row.p → ∀ z,
       Rd_entry_d z y row.R ↔ ∃ a, M.mem a x ∧ Rd_entry_d a z row.p := by
-  obtain_dep ⟨saved,l,V,Γ,t,common,_,square,_⟩ := (state.archive m p entry).read_l I code
+  haveₛ⟨saved,l,V,Γ,t,common,_,square,_⟩ := (state.archive m p entry).read_l I code
   have hRoot := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF state.tree.omega))
   have hA := ZF.modelsKP (ZFC.models_zf_l
     ((root.map_l hZF state.tree.omega saved.model saved.origin).native_l I hZF state.tree.omega))
@@ -37,17 +37,17 @@ theoremₛ Td_state_d.archive_predecessors_l {v : Fin 66 → M.Domain} {m p wr B
   intro x y hx xy z
   constructor
   · intro zy
-    obtain_dep ⟨x',_,xx⟩ := state.slice.injection.1.2.2 x hx
+    haveₛ⟨x',_,xx⟩ := state.slice.injection.1.2.2 x hx
     have yx := (square x hx y xy x').mpr (state.slice.root x x' xx)
     have hy := (common.carrier y).mp (common.injection.1.input_mem_of_pairMember yx)
     have hz := (saved.model.2.2.2 z y zy).1
     have hzΓ := (common.carrier z).mpr ⟨hz,(v_transitive_l (kp_pair_l hA) rank)
       ⟨y,hy.1⟩ hy.2 ⟨z,hz⟩ zy⟩
-    obtain_dep ⟨z',_,zz⟩ := common.injection.1.2.2 z hzΓ
+    haveₛ⟨z',_,zz⟩ := common.injection.1.2.2 z hzΓ
     have zx := (common.pred y x' yx z').mpr ⟨z,zy,zz⟩
-    obtain_dep ⟨a,ax,az⟩ := (state.slice.predecessors x x' xx z').mp zx
+    haveₛ⟨a,ax,az⟩ := (state.slice.predecessors x x' xx z').mp zx
     haveₛ ha := cut.down_l via [hRoot]
-    obtain_dep ⟨a',_,aa⟩ := saved.origin.1.1.2.2 a ((cut.carrier a).mp ha).1
+    haveₛ⟨a',_,aa⟩ := saved.origin.1.1.2.2 a ((cut.carrier a).mp ha).1
     have eq := common.injection.2 a' z z'
       ((square a ha a' aa z').mpr (state.slice.root a z' az)) zz
     balance [source.2]
@@ -62,18 +62,18 @@ theoremₛ Td_run_d.root_fixed_l (run : Td_run_d hZF g X K r a f H) (u : Td_unio
     (target : Smem_d I d N W) (nt : M.TransitiveSet N)
     (cone : It_cone_d I (g 0) b (U 1) (U 2) d N W P) :
     ∀ j, Rd_entry_d (g 2) j P → ∀ x, M.mem x (g 6) → Rd_entry_d x x j := by
-  obtain_dep ⟨e,_,he⟩ := u.tree.omega.1.1
+  haveₛ⟨e,_,he⟩ := u.tree.omega.1.1
   chaseₛ [run.recursion.1] at e as ⟨s,_,hs⟩
-  obtain_dep ⟨v,cv,state⟩ := (run.rows e s hs).1
+  haveₛ⟨v,cv,state⟩ := (run.rows e s hs).1
   have rootNode := u.entry_l hZF hs cv 1 state.root_node
   have hRoot := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF u.tree.omega))
   refine_balance [cone.fixed_l hZF u.tree.omega, u.tree.diagram, wf.1, root.model]
   intro i hi
-  obtain_dep ⟨m,p,row,entry,code,member,later⟩ := run.wf_rows_l hZF u wf i (wf.1.subset i hi)
+  haveₛ⟨m,p,row,entry,code,member,later⟩ := run.wf_rows_l hZF u wf i (wf.1.subset i hi)
   haveₛ saved := run.archive_source_l via []
-  obtain_dep ⟨node,edge,_⟩ := u.links m p row entry code
-  obtain_dep ⟨q,pair,hq⟩ := entry
-  obtain_dep ⟨w,n,t,ht,cw,hq⟩ := (u.columns 5 q).mp hq
+  haveₛ⟨node,edge,_⟩ := u.links m p row entry code
+  haveₛ⟨q,pair,hq⟩ := entry
+  haveₛ⟨w,n,t,ht,cw,hq⟩ := (u.columns 5 q).mp hq
   have current := run.read_l hZF ht cw
   have dt := (fillₛ current.slice.mem_carrier_l via [hZF, hRoot]).transitive
   exact_pack ⟨row.i,row.p,row.c,row.X,row.R,member,by balance [wf.1.forward_l u.tree.diagram.order] ,
@@ -98,9 +98,9 @@ theoremₛ Td_run_d.critical_l {g} {X K r a f H} {U}
     (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U) :
     Tg_raw_critical_d I (g 3) (g 4) (g 5) (g 6) (g 7) (g 2) (U 1) (U 2) (U 3) := by
   intro i p κ L F entry payload
-  obtain_dep ⟨q,pair,hq⟩ := entry
-  obtain_dep ⟨v,n,s,hs,cv,hq⟩ := (u.columns 3 q).mp hq
-  obtain_dep ⟨c, Y, R, C, j, γ, V, t, node, model, ⟨q,pair,eq⟩, slice,
+  haveₛ⟨q,pair,hq⟩ := entry
+  haveₛ⟨v,n,s,hs,cv,hq⟩ := (u.columns 3 q).mp hq
+  haveₛ⟨c, Y, R, C, j, γ, V, t, node, model, ⟨q,pair,eq⟩, slice,
     lower⟩ := (run.read_l hZF hs cv).critical i p κ L F ⟨q,pair,hq⟩ payload
   exact_pack ⟨c,Y,R,C,j,γ,V,t,by balance [u.entry_l] ,model,
     ⟨q,pair,by balance [u.entry_l]⟩,slice,lower⟩
@@ -148,10 +148,10 @@ noncomputable defₛ Td_fixed_gp_d (Ω o c X A S f C μ) : Prop :=
 
 theoremₛ Td_fixed_gp_d.projection_l {Ω o c X A S f C} {μ}
     (fixed : Td_fixed_gp_d hZF Ω o c X A S f C μ) : Td_gp_d hZF Ω o c A S f := by
-  obtain_dep ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,_,branches⟩ := fixed
+  haveₛ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,_,branches⟩ := fixed
   refine_pack ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,?_⟩
   intro b wf
-  obtain_dep ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection,_⟩ := branches b wf
+  haveₛ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection,_⟩ := branches b wf
   balance via []
 
 theoremₛ Td_run_d.fixed_shifted_l {g} {X K r a f H C} {U} {μ}
@@ -167,12 +167,12 @@ theoremₛ Td_run_d.fixed_shifted_l {g} {X K r a f H C} {U} {μ}
   refine_pack ⟨U 0,U 1,U 2,U 3,u.tree,u.owned,copy,
     (run.critical_l hZF u).mem_l hZF source trans hRoot cut.rank cut.carrier,hist,?_⟩
   intro b wf
-  obtain_dep ⟨d,N,W,P,j,S,Y,F,x,A',B',target,nt,cone,leg,image,comp,space,tree,alphabet,projection⟩ :=
+  haveₛ⟨d,N,W,P,j,S,Y,F,x,A',B',target,nt,cone,leg,image,comp,space,tree,alphabet,projection⟩ :=
     run.wf_projection_l hZF u root (fun x hx => ((cut.letters x).mp hx).1) played wf
   have fixed := run.root_fixed_l hZF u root cut source trans wf target nt cone j leg
-  obtain_dep ⟨e,_,he⟩ := u.tree.omega.1.1
+  haveₛ⟨e,_,he⟩ := u.tree.omega.1.1
   chaseₛ [run.recursion.1] at e as ⟨s,_,hs⟩
-  obtain_dep ⟨v,cv,state⟩ := (run.rows e s hs).1
+  haveₛ⟨v,cv,state⟩ := (run.rows e s hs).1
   haveₛ map := cone.elementary .. leg (u.entry_l hZF hs cv 1 state.root_node) root.model
   have inside y (hy : M.mem y A) : M.mem y (g 6) := cut.down_l hZF hRoot (g 8) y
     ((cut.carrier (g 8)).mpr ⟨(root.model.2.2.2 _ _ cut.alphabet).1,cut.alphabet⟩) ((cut.letters y).mp hy).2

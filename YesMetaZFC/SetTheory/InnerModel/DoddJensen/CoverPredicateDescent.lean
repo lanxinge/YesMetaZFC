@@ -67,9 +67,9 @@ theoremₛ Dj_gap_raw_d.points_l :
   obtainₛ (point) f,hf,row := ⟪i ∈ ω ↦ s ∈ B | ∃ p g, rd_entry0_sat_l(i,p,w) ∧ kpair0_sat_l(p,g,s)⟫ using I
   case value =>
     intro i iw
-    obtain_dep ⟨p,pd,ip⟩ := fn.2.1 i iw
-    obtain_dep ⟨x,tag⟩ := (raw.domain p).mp pd
-    obtain_dep ⟨z,zp,tz⟩ := (kpair_union_l M tag x.pt).mpr (.inr rfl)
+    haveₛ⟨p,pd,ip⟩ := fn.2.1 i iw
+    haveₛ⟨x,tag⟩ := (raw.domain p).mp pd
+    haveₛ⟨z,zp,tz⟩ := (kpair_union_l M tag x.pt).mpr (.inr rfl)
     refine ⟨x.pt,(ub _).mpr ⟨z,(ua _).mpr ⟨p,pd,zp⟩,tz⟩,⟨p,x.fn,ip,tag⟩,?_⟩
     rintro s ⟨q,g,iq,tag'⟩
     exact (kpair_injective_l M ((fn0_function_l k fn).1.2 i p q ip iq ▸ tag) tag').2
@@ -89,20 +89,20 @@ private theoremₛ dj_gap_back_l {x z : Rep} {f g i l b d}
     (ix : Rd_entry_d i x.pt j) (lz : Rd_entry_d l z.pt j)
     (ib : Rd_entry_d i b f) (ld : Rd_entry_d l d g) :
     M.mem b d := by
-  obtain_dep ⟨H,K,hk,hit,yes⟩ := test
-  obtain_dep ⟨u,du,ud⟩ := commute x.move
-  obtain_dep ⟨v,ev,ve⟩ := commute z.move
-  obtain_dep ⟨P,hp,pk⟩ := commute hk
+  haveₛ⟨H,K,hk,hit,yes⟩ := test
+  haveₛ⟨u,du,ud⟩ := commute x.move
+  haveₛ⟨v,ev,ve⟩ := commute z.move
+  haveₛ⟨P,hp,pk⟩ := commute hk
   have iu : M.mem i u := by transferₛ from x.index via dst.delta using [ix,ud] reading Formula.satisfies_mem_iff
   have lv : M.mem l v := by transferₛ from z.index via dst.delta using [lz,ve] reading Formula.satisfies_mem_iff
   have il : Rd_entry_d i l P := by transferₛ from hit via dst.delta using [ix,lz,pk] reading rd_entry0_sat_l
-  obtain_dep ⟨T,ta,ft,gt⟩ := room x z
-  obtain_dep ⟨Y,_,ty⟩ := src.inject.1.2.2 T ta
+  haveₛ⟨T,ta,ft,gt⟩ := room x z
+  haveₛ⟨Y,_,ty⟩ := src.inject.1.2.2 T ta
   have ff : Fn0_d u Y f := by transferₛ from ft via src.delta using [du,ty,xf] reading fn0_sat_l
   have gg : Fn0_d v Y g := by transferₛ from gt via src.delta using [ev,ty,zg] reading fn0_sat_l
   have row : Dj_gap_row_d T x.dom z.dom x.fn z.fn H := by
     intro a _ c _ b _ d _ ac ab cd
-    obtain_dep ⟨b',d',ab',cd',bd⟩ := yes ac
+    haveₛ⟨b',d',ab',cd',bd⟩ := yes ac
     exact (fn0_function_l k x.graph).1.2 a b' b ab' ab ▸ (fn0_function_l k z.graph).1.2 c d' d cd' cd ▸ bd
   have row' : Dj_gap_row_d Y u v f g P := by
     transferₛ from row via src.delta using [ty,du,ev,xf,zg,hp,dj_gap_row_delta_l]
@@ -117,25 +117,25 @@ theoremₛ Dj_gap_raw_d.escape_l (inside : M.MemberSubset X A) (pts : Dj_gap_poi
   have value i (iw : M.mem i ω) : ∃ p f s g u y, Rd_entry_d i p w ∧ KPair_d M p f s ∧
       Rd_entry_d f g σ ∧ Rd_entry_d u s j ∧ Rd_entry_d u y g ∧ M.mem y W := by
     chaseₛ [fn] at i as ⟨p,pd,ip⟩
-    obtain_dep ⟨x,tag⟩ := (raw.domain p).mp pd
+    haveₛ⟨x,tag⟩ := (raw.domain p).mp pd
     chaseₛ [src.inject, (inside _ x.member)] at x.fn as ⟨g,_,fg⟩
-    obtain_dep ⟨u,us⟩ := hit x.pt ((pts _).mpr ⟨i,iw,p,x.fn,ip,tag⟩)
-    obtain_dep ⟨v,dv,vd⟩ := commute x.move
+    haveₛ⟨u,us⟩ := hit x.pt ((pts _).mpr ⟨i,iw,p,x.fn,ip,tag⟩)
+    haveₛ⟨v,dv,vd⟩ := commute x.move
     have uv : M.mem u v := by transferₛ from x.index via dst.delta using [us,vd] reading Formula.satisfies_mem_iff
-    obtain_dep ⟨T,ta,ft,_⟩ := room x x
+    haveₛ⟨T,ta,ft,_⟩ := room x x
     chaseₛ [src.inject] at T as ⟨Y,yu,ty⟩
     have gg : Fn0_d v Y g := by transferₛ from ft via src.delta using [dv,ty,fg] reading fn0_sat_l
     chaseₛ [gg] at u as ⟨y,hy,uy⟩
     exact ⟨p,x.fn,x.pt,g,u,y,ip,tag,fg,us,uy,(read y).mpr ⟨(hV' y).mpr ⟨Y,yu,hy⟩,i,p,x.fn,x.pt,g,u,ip,tag,fg,us,uy⟩⟩
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
-  obtain_dep ⟨_,_,_,_,_,z,_,_,_,_,_,zw⟩ := value o ow
-  obtain_dep ⟨b,bw,min⟩ := KP.mem_minimal_exists_d k ⟨z,zw⟩
-  obtain_dep ⟨_,i,p,f,s,g,u,ip,tag,fg,us,ub⟩ := (read b).mp bw
+  haveₛ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨_,_,_,_,_,z,_,_,_,_,_,zw⟩ := value o ow
+  haveₛ⟨b,bw,min⟩ := KP.mem_minimal_exists_d k ⟨z,zw⟩
+  haveₛ⟨_,i,p,f,s,g,u,ip,tag,fg,us,ub⟩ := (read b).mp bw
   obtain ⟨iw,pd⟩ := fn.bound_l ip
-  obtain_dep ⟨l,il,lw⟩ := hw.1.2 i iw
-  obtain_dep ⟨q,h,t,j',v,d,lq,tag',hj,vt,vd,dw⟩ := value l lw
-  obtain_dep ⟨x,px⟩ := (raw.domain p).mp pd
-  obtain_dep ⟨y,qy⟩ := (raw.domain q).mp (fn.bound_l lq).2
+  haveₛ⟨l,il,lw⟩ := hw.1.2 i iw
+  haveₛ⟨q,h,t,j',v,d,lq,tag',hj,vt,vd,dw⟩ := value l lw
+  haveₛ⟨x,px⟩ := (raw.domain p).mp pd
+  haveₛ⟨y,qy⟩ := (raw.domain q).mp (fn.bound_l lq).2
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M px tag
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M qy tag'
   have step := (raw.test_l qy px).mp (desc i l p q il ip lq)
@@ -147,9 +147,9 @@ theoremₛ Dj_gap_bad_d.omits_l (bad : Dj_gap_bad_d ω η X r w C)
     (map : Ra_delta_map_d k B V j)
     (sub : ∀ ⦃b d⦄, Rd_entry_d b d r → M.mem b X ∧ Rd_entry_d b d j) :
     ∃ s, M.mem s C ∧ ¬ ∃ x, Rd_entry_d x s j := by
-  obtain_dep ⟨D,E,h,f,down,points⟩ := dj_gap_bad_iff_l.mp bad
+  haveₛ⟨D,E,h,f,down,points⟩ := dj_gap_bad_iff_l.mp bad
   obtainₛ A,add := ⟪X ∪ {X}⟫
-  obtain_dep ⟨σ,ff,read⟩ := fn0_identity_l k A
+  haveₛ⟨σ,ff,read⟩ := fn0_identity_l k A
   have id : Ra_delta_map_d k A A σ := by
     refine ⟨⟨fn0_function_l k ff,?_⟩,?_⟩
     · balance via []

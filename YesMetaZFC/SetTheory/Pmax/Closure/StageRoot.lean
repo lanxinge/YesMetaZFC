@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.StageRunSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原下降链行表的零阶段模型列与共同恒等箭头 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -21,20 +22,20 @@ private set_predicate Cl_root_column_d / cl_root_column_m (ω α T N i p) in M u
 theoremₛ Cl_countable_rows_native_d.root_fields_l {ω z δ a E F N J X}
     (h : Cl_countable_rows_native_d K ω z δ a E F N J X) {i Y} (iy : Rd_entry_d i Y N) :
     ∃ c R, M.TransitiveSet Y ∧ Smem_d I c Y R ∧ M.mem δ Y ∧ M.mem a Y := by
-  obtain_dep ⟨_,fd,nf,nd,_,_,valid,_,_⟩ := h.1
-  obtain_dep ⟨r,ir⟩ := (fd i).mp ((nd i).mpr ⟨Y,iy⟩)
-  obtain_dep ⟨p,v,_,_,record,iv,_⟩ := valid i r ir
+  haveₛ⟨_,fd,nf,nd,_,_,valid,_,_⟩ := h.1
+  haveₛ⟨r,ir⟩ := (fd i).mp ((nd i).mpr ⟨Y,iy⟩)
+  haveₛ⟨p,v,_,_,record,iv,_⟩ := valid i r ir
   have eq := nf.2 i (v 12) Y iv iy
   subst Y
-  obtain_dep ⟨cert,_,_,ha,edge,_,_,_,_,_⟩ := record
-  obtain_dep ⟨hist,len,ini,tip,chart,map,_,pa,_⟩ := cert
+  haveₛ⟨cert,_,_,ha,edge,_,_,_,_,_⟩ := record
+  haveₛ⟨hist,len,ini,tip,chart,map,_,pa,_⟩ := cert
   have ⟨tr,sm⟩ := (co_member0_iff_l K).mp chart
   have hz := hist.1.2.1.bound_l ini
   have hl := hist.1.2.1.bound_l tip
-  obtain_dep ⟨r,_,rf⟩ := it_map0_iff_l.mp map
+  haveₛ⟨r,_,rf⟩ := it_map0_iff_l.mp map
   have fB := (hist.1.2.2.1.bound_l rf).2
-  obtain_dep ⟨D,dB,R,rB,root,_⟩ := hist.2.1 (v 6) hz.1 (v 9) hz.2 ini
-  obtain_dep ⟨W,wB,S,sB,last,_⟩ := hist.2.1 (v 10) len.predecessor_mem (v 11) hl.2 tip
+  haveₛ⟨D,dB,R,rB,root,_⟩ := hist.2.1 (v 6) hz.1 (v 9) hz.2 ini
+  haveₛ⟨W,wB,S,sB,last,_⟩ := hist.2.1 (v 10) len.predecessor_mem (v 11) hl.2 tip
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I ((co_member0_iff_l K).mp last).2.1 sm.1
   have fn := (hist.2.2.1 (v 6) hz.1 (v 10) len.predecessor_mem (v 9) hz.2 D dB R rB
     (v 11) hl.2 (v 12) wB (v 13) sB (v 14) fB ini root tip last map).1
@@ -51,22 +52,22 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
       Rd_entry_d z δ H ∧ Rd_entry_d z a As ∧ It_map_d L z z e ∧
       Rt_tuple_d (fun i : Fin 6 => [δ,a,F,N,J,X].get i) p ∧ Rd_entry_d z p S ∧
       ∀ i Q, Rd_entry_d i Q Qs → ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d z c Q ∧ Smem_d I c Y R := by
-  obtain_dep ⟨_,_,_,nd,_,jd,_,link,union⟩ := h.1
-  obtain_dep ⟨o,eo,ow⟩ := hw.1.1
+  haveₛ⟨_,_,_,nd,_,jd,_,link,union⟩ := h.1
+  haveₛ⟨o,eo,ow⟩ := hw.1.1
   have eq := K.1.eq_of_same_members o z (fun x => iff_of_false (eo x) (zero x))
   have oz := (hw.isOrdinal K).mem (eq ▸ ow)
   letₛ α := ⟪succₛ(z)⟫
   have ord := KP.successor_isOrdinal K oz hα
   have one {t} (ht : M.mem t α) : t = z :=
     ((hα t).mp ht).elim (fun e => (zero t e).elim) (K.1.eq_of_same_members t z)
-  obtain_dep ⟨T,order,tr,_⟩ := it_linear_order_l K ord
+  haveₛ⟨T,order,tr,_⟩ := it_linear_order_l K ord
   letₛ P := ⟪{δ}⟫
-  obtain_dep ⟨H,hH,hr⟩ := fn0_constant_l K (A := α) ((hP δ).mpr rfl)
+  haveₛ⟨H,hH,hr⟩ := fn0_constant_l K (A := α) ((hP δ).mpr rfl)
   letₛ B := ⟪{a}⟫
-  obtain_dep ⟨As,asf,ar⟩ := fn0_constant_l K (A := α) ((hB a).mpr rfl)
-  obtain_dep ⟨e,_,es⟩ := fn0_identity_l K X
+  haveₛ⟨As,asf,ar⟩ := fn0_constant_l K (A := α) ((hB a).mpr rfl)
+  haveₛ⟨e,_,es⟩ := fn0_identity_l K X
   letₛ V := ⟪{e}⟫
-  obtain_dep ⟨L,lf,lv⟩ := fn0_constant_l K (A := T) ((hV e).mpr rfl)
+  haveₛ⟨L,lf,lv⟩ := fn0_constant_l K (A := T) ((hV e).mpr rfl)
   have common t s f : It_map_d L t s f ↔ Rd_entry_d t s T ∧ f = e := by
     exact ⟨fun ⟨r,tag,rf⟩ => ⟨⟨r,tag,((lv r f).mp rf).1⟩,((lv r f).mp rf).2⟩,
       fun ⟨⟨r,tag,rt⟩,eq⟩ => ⟨r,tag,(lv r f).mpr ⟨rt,eq⟩⟩⟩
@@ -79,54 +80,54 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
       ∀ x y, Rd_entry_d x y e ↔ M.mem x Y ∧ x = y := by
     simp only [φ,schema_eval,cl_root_column_sat_l K,Cl_root_column_d]
     rfl
-  obtain_dep ⟨C,_,cf₀,cr⟩ := choose φ ρ (fun i iw => by
-    obtain_dep ⟨Y,iy⟩ := (nd i).mp iw
-    obtain_dep ⟨c,R,_,sm,_,_⟩ := h.root_fields_l K iy
-    obtain_dep ⟨Q,G,f,d,qs,gs,rs⟩ := it_constant_diagram_kp_l K codes order sm.1
-    obtain_dep ⟨p,tag⟩ := (I).total Q G
+  haveₛ⟨C,_,cf₀,cr⟩ := choose φ ρ (fun i iw => by
+    haveₛ⟨Y,iy⟩ := (nd i).mp iw
+    haveₛ⟨c,R,_,sm,_,_⟩ := h.root_fields_l K iy
+    haveₛ⟨Q,G,f,d,qs,gs,rs⟩ := it_constant_diagram_kp_l K codes order sm.1
+    haveₛ⟨p,tag⟩ := (I).total Q G
     exact ⟨p,(sat i p).mpr ⟨Q,G,f,c,Y,R,iy,sm,tag,d,qs,gs,rs⟩⟩)
   have cf := fn0_function_l K cf₀
-  obtain_dep ⟨Qs,qf,qd,qr⟩ := cl_pair_column_l K cf.1 cf.2.1 false
-  obtain_dep ⟨Gs,gf,gd,gr⟩ := cl_pair_column_l K cf.1 cf.2.1 true
+  haveₛ⟨Qs,qf,qd,qr⟩ := cl_pair_column_l K cf.1 cf.2.1 false
+  haveₛ⟨Gs,gf,gd,gr⟩ := cl_pair_column_l K cf.1 cf.2.1 true
   have col i Q G (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs) : ∃ f c Y R,
       Rd_entry_d i Y N ∧ Smem_d I c Y R ∧ It_diagram_d I ω α T Q G ∧
       (∀ t d, Rd_entry_d t d Q ↔ M.mem t α ∧ d = c) ∧
       (∀ t s g, It_map_d G t s g ↔ Rd_entry_d t s T ∧ g = f) ∧
       ∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ x = y := by
-    obtain_dep ⟨p,ip,pq⟩ := (qr i Q).mp iq
-    obtain_dep ⟨p',ip',pg⟩ := (gr i G).mp ig
+    haveₛ⟨p,ip,pq⟩ := (qr i Q).mp iq
+    haveₛ⟨p',ip',pg⟩ := (gr i G).mp ig
     have eq := cf.1.2 i p' p ip' ip
     subst p'
-    obtain_dep ⟨Q₀,G₀,f,c,Y,R,iy,sm,tag,d,qs,gs,fs⟩ := (sat i p).mp (cr i p ip)
+    haveₛ⟨Q₀,G₀,f,c,Y,R,iy,sm,tag,d,qs,gs,fs⟩ := (sat i p).mp (cr i p ip)
     have hq : Q = Q₀ := (rp_proj_pair_l K.1 tag false).mp pq
     have hg : G = G₀ := (rp_proj_pair_l K.1 tag true).mp pg
     subst Q G
     exact_pack ⟨f,c,Y,R,iy,sm,d,qs,gs,fs⟩
   have charts i Q (iq : Rd_entry_d i Q Qs) :
       ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d z c Q ∧ Smem_d I c Y R := by
-    obtain_dep ⟨G,ig⟩ := (gd i).mp ((qd i).mpr ⟨Q,iq⟩)
-    obtain_dep ⟨_,c,Y,R,iy,sm,_,qs,_,_⟩ := col i Q G iq ig
+    haveₛ⟨G,ig⟩ := (gd i).mp ((qd i).mpr ⟨Q,iq⟩)
+    haveₛ⟨_,c,Y,R,iy,sm,_,qs,_,_⟩ := col i Q G iq ig
     exact_pack ⟨c,Y,R,iy,(qs z c).mpr ⟨hα.predecessor_mem,rfl⟩,sm⟩
   have row_into {i Y} (iy : Rd_entry_d i Y N) : M.MemberSubset Y X :=
     fun x hx => (union x).mpr ⟨i,(nd i).mpr ⟨Y,iy⟩,Y,iy,hx⟩
   have row_member {i Y} (iy : Rd_entry_d i Y N) : M.mem Y X := by
     have iw := (nd i).mpr ⟨Y,iy⟩
-    obtain_dep ⟨l,s,lw⟩ := hw.1.2 i iw
-    obtain_dep ⟨U,iu⟩ := (jd i).mp iw
-    obtain_dep ⟨W,lW⟩ := (nd l).mp lw
-    obtain_dep ⟨V,lV⟩ := (jd l).mp lw
+    haveₛ⟨l,s,lw⟩ := hw.1.2 i iw
+    haveₛ⟨U,iu⟩ := (jd i).mp iw
+    haveₛ⟨W,lW⟩ := (nd l).mp lw
+    haveₛ⟨V,lV⟩ := (jd l).mp lw
     exact row_into lW Y (link i l Y W U V s.predecessor_mem iy iu lW lV).1
   have values i Q G t s g (iq : Rd_entry_d i Q Qs) (ig : Rd_entry_d i G Gs) (tg : It_map_d G t s g) :
       Rd_entry_d δ δ g ∧ (∀ x, M.mem x δ → Rd_entry_d x x g) ∧ Rd_entry_d a a g := by
-    obtain_dep ⟨f,_,Y,_,iy,_,_,_,gs,fs⟩ := col i Q G iq ig
+    haveₛ⟨f,_,Y,_,iy,_,_,_,gs,fs⟩ := col i Q G iq ig
     have eq := ((gs t s g).mp tg).2
-    obtain_dep ⟨_,_,tr,_,δY,aY⟩ := h.root_fields_l K iy
+    haveₛ⟨_,_,tr,_,δY,aY⟩ := h.root_fields_l K iy
     exact ⟨eq.symm ▸ (fs δ δ).mpr ⟨δY,rfl⟩,
       fun x xδ => eq.symm ▸ (fs x x).mpr ⟨tr δ δY x xδ,rfl⟩,eq.symm ▸ (fs a a).mpr ⟨aY,rfl⟩⟩
   let w : Fin 6 → M.Domain := fun i => [δ,a,F,N,J,X].get i
-  obtain_dep ⟨p,wp⟩ := rt_tuple_exists_l K w
+  haveₛ⟨p,wp⟩ := rt_tuple_exists_l K w
   obtainₛ P, hP := ⟪{p}⟫
-  obtain_dep ⟨S,sfn,sread⟩ := fn0_constant_l K (A := α) ((hP p).mpr rfl)
+  haveₛ⟨S,sfn,sread⟩ := fn0_constant_l K (A := α) ((hP p).mpr rfl)
   have sf := fn0_function_l K sfn
   have packages : Cl_stage_packages_d K ω z E α Qs H As S := by
     refine ⟨sf.1,sf.2.1,?_⟩
@@ -142,8 +143,8 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
     (common z z e).mpr ⟨order.refl z hα.predecessor_mem,rfl⟩,wp,(sread z p).mpr ⟨hα.predecessor_mem,rfl⟩,charts⟩
   · balance via []
   · intro i l Q G Q' G' iq ig lq lg t s f g tf tg
-    obtain_dep ⟨f₀,c,Y,R,iy,sm,_,qs,gs,fs⟩ := col i Q G iq ig
-    obtain_dep ⟨g₀,d,V,S,iv,sn,_,qv,gv,vs⟩ := col l Q' G' lq lg
+    haveₛ⟨f₀,c,Y,R,iy,sm,_,qs,gs,fs⟩ := col i Q G iq ig
+    haveₛ⟨g₀,d,V,S,iv,sn,_,qv,gv,vs⟩ := col l Q' G' lq lg
     have f₁ := ((gs t s f).mp tf).2
     have g₁ := ((gv t s g).mp tg).2
     refine ⟨e,(common t s e).mpr ⟨((gs t s f).mp tf).1,rfl⟩,?_⟩
@@ -156,8 +157,8 @@ theoremₛ cl_root_run_native_l {ω Ω z δ a E F N J X B}
       ⟨fun ⟨xW,eq⟩ => ⟨xW,(es x y).mpr ⟨row_into iw x xW,eq⟩⟩,fun ⟨xW,xy⟩ => ⟨xW,((es x y).mp xy).2⟩⟩
     balance [f₁.symm, eqY.symm, g₁.symm, eqV.symm]
   · intro i Q t s j c Y R d V S iq tj tc sd sy sv
-    obtain_dep ⟨G,ig⟩ := (gd i).mp ((qd i).mpr ⟨Q,iq⟩)
-    obtain_dep ⟨_,c₀,Y₀,R₀,iy,sm,_,qs,_,_⟩ := col i Q G iq ig
+    haveₛ⟨G,ig⟩ := (gd i).mp ((qd i).mpr ⟨Q,iq⟩)
+    haveₛ⟨_,c₀,Y₀,R₀,iy,sm,_,qs,_,_⟩ := col i Q G iq ig
     chaseₛ
   · balance via []
   · balance via []
@@ -183,12 +184,12 @@ theoremₛ Cl_limit_row_table_d.root_run_l {ω Ω z δ a E F N J X}
     ∃ α T Qs Gs H As L e, M.SuccessorOf α z ∧ Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E ∧
       Rd_entry_d z δ H ∧ Rd_entry_d z a As ∧ It_map_d L z z e ∧
       ∀ i Q, Rd_entry_d i Q Qs → ∃ c Y R, Rd_entry_d i Y N ∧ Rd_entry_d z c Q ∧ Smem_d I c Y R := by
-  obtain_dep ⟨_,codes⟩ := scode_exists_l I Z hw
-  obtain_dep ⟨α,T,Qs,Gs,H,As,L,e,_,_,len,run,zδ,za,ze,_,_,charts⟩ :=
+  haveₛ⟨_,codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨α,T,Qs,Gs,H,As,L,e,_,_,len,run,zδ,za,ze,_,_,charts⟩ :=
     cl_root_run_native_l K (h.native_table_l CM) codes (fun φ ρ total => by
-      obtain_dep ⟨U,C,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω total
+      haveₛ⟨U,C,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω total
       exact ⟨C,U,fn0_of_function_l K fn,read⟩) hw zero δΩ
-  obtain_dep ⟨qf,qd,gf,gd,af,ad,diag,_,comm,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := run
+  haveₛ⟨qf,qd,gf,gd,af,ad,diag,_,comm,carrier,move,fix,param,lin,hf,hd,lf,ld,diagonal,small,strict⟩ := run
   refine_pack ⟨α,T,Qs,Gs,H,As,L,e,len,⟨⟨⟨qf,qd⟩,⟨gf,gd⟩,⟨af,ad⟩,diag,?_,comm,carrier,move,fix,param⟩,
     lin,⟨hf,hd⟩,⟨lf,ld⟩,diagonal,small,strict⟩,zδ,za,ze,charts⟩
   intro t ht

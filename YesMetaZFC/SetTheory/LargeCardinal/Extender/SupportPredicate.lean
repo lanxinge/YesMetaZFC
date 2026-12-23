@@ -30,7 +30,7 @@ private theoremₛ ew_cut_iff_l (cut : Ra_cut_d P T D) (sub : M.MemberSubset x T
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 variable (diag : Ew_diag_d d ζ J j) (fin : Ra_fin_map_d k X P Y Q j)
     (co : Ra_cofinal_d Y j) (cl : Ra_closed_d P X)
@@ -40,11 +40,11 @@ theoremₛ Ew_raw_d.cut_test_l (px : Rd_entry_d p x J) (qy : Rd_entry_d q y J) :
     Ew_big_d ω d ζ F (fun e => ∀ u v, Ew_value_d d ζ p e u → Ew_value_d d ζ q e v →
       (Ra_cut_d Q x y ↔ Ra_cut_d P u v)) := by
   have xy := (col.function.bound_l px).2
-  obtain_dep ⟨T,U,tu,_,tr,all⟩ := fin.cover_l Z ⟨β,ob,lx⟩ co [x] (by simpa using xy) ⟨x,xy⟩
-  obtain_dep ⟨D,cut⟩ := ra_cut_exists_l k P T
-  obtain_dep ⟨E,_,de⟩ := fin.inject.1.2.2 D (cl.2 T (fin.inject.1.input_mem_of_pairMember tu) D cut)
-  obtain_dep ⟨r,ru,rt⟩ := diag tu
-  obtain_dep ⟨s,se,sd⟩ := diag de
+  haveₛ⟨T,U,tu,_,tr,all⟩ := fin.cover_l Z ⟨β,ob,lx⟩ co [x] (by simpa using xy) ⟨x,xy⟩
+  haveₛ⟨D,cut⟩ := ra_cut_exists_l k P T
+  haveₛ⟨E,_,de⟩ := fin.inject.1.2.2 D (cl.2 T (fin.inject.1.input_mem_of_pairMember tu) D cut)
+  haveₛ⟨r,ru,rt⟩ := diag tu
+  haveₛ⟨s,se,sd⟩ := diag de
   have sub := tr x (all x (by simp))
   let ps : Fin 4 → M.Domain := Fin.cases p (Fin.cases q (Fin.cases r (fun _ => s)))
   let η (x y U E : M.Domain) : Env M 4 := ⟨Fin.cases x (Fin.cases y (Fin.cases U (fun _ => E))),fun _ => X⟩

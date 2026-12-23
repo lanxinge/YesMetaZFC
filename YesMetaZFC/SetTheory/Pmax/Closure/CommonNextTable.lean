@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CommonNextArchive
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同时迭代的后继封闭：原档案、载体和理想三列再次形成实际行表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -44,23 +45,21 @@ theoremₛ Cl_limit_row_table_d.next_table_l
         ∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j) ∧
       (∀ i s, Rd_entry_d i s F' → ∃ r, Rd_entry_d r s j ∧ Cl_limit_code_d ω z δ a E i r) ∧
       ∀ A y, M.MemberSubset A δ → Rd_entry_d A y j → (M.mem δ y ↔ M.mem A U) := by
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨A,ia⟩ := (raw.function.2 i).mp iw
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨A,ia⟩ := (raw.function.2 i).mp iw
   have kb := (raw.critical i A ia).1
   have crit : Cl_const0_d δ G P δ b := ⟨k,by chaseₛ [model.map.projection] ,kb,
     fun t ht => (raw.critical_const t δ).mpr ⟨ht,rfl⟩⟩
-  obtain_dep ⟨_,_,j,_,_,_,inj,read,jβ,δβ,fix,trace⟩ :=
-    (fillₛ h.common_seed_l via [])
-  obtain_dep ⟨N',J',nn,jj,carriers,ideals,un,small,links⟩ :=
-    (fillₛ h.row_images_l via [inj.1])
+  haveₛ⟨_,_,j,_,_,_,inj,read,jβ,δβ,fix,trace⟩ := h.common_seed_l via []
+  haveₛ⟨N',J',nn,jj,carriers,ideals,un,small,links⟩ := h.row_images_l via [inj.1]
   have aX : M.mem a X := by
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
-    obtain_dep ⟨L,il⟩ := (h.ideals.2 i).mp iw
-    obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
-    obtain_dep ⟨W,lY⟩ := (h.models.2 l).mp lw
-    obtain_dep ⟨U,lJ⟩ := (h.ideals.2 l).mp lw
-    obtain_dep ⟨_,_,_,p,r,v,_,_,rW,code,cert,_,_⟩ := h.link si.predecessor_mem iy il lY lJ
-    obtain_dep ⟨_,_,_,work,_⟩ := h.theory l W U lY lJ
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iw
+    haveₛ⟨L,il⟩ := (h.ideals.2 i).mp iw
+    haveₛ⟨l,si,lw⟩ := hw.1.2 i iw
+    haveₛ⟨W,lY⟩ := (h.models.2 l).mp lw
+    haveₛ⟨U,lJ⟩ := (h.ideals.2 l).mp lw
+    haveₛ⟨_,_,_,p,r,v,_,_,rW,code,cert,_,_⟩ := h.link si.predecessor_mem iy il lY lJ
+    haveₛ⟨_,_,_,work,_⟩ := h.theory l W U lY lJ
     exact (h.union a).mpr ⟨l,lw,W,lY,cert.2.2.2.1 ▸ Rt_tuple_d.members_l code work.transitive rW 17⟩
   chaseₛ [inj] at a as ⟨a',_,aa⟩
   have archive {i l A W S T : M.Domain} (il : M.mem i l)
@@ -71,11 +70,11 @@ theoremₛ Cl_limit_row_table_d.next_table_l
         (∀ Y, Rd_entry_d i Y N → ∃ f, (∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j) ∧
           ∀ c R d S, Smem_d I c Y R → Smem_d I d A S → Smap_d I ω c d Y A f) ∧
         ∃ r v, Rt_tuple_d v r ∧ Cl_limit_record_d ω z δ a p v ∧ Rd_entry_d r s j := by
-    obtain_dep ⟨Y,iy,ya⟩ := (carriers i A).mp ia
-    obtain_dep ⟨Y₀,lY,yw⟩ := (carriers l W).mp lw
-    obtain_dep ⟨L,iL,ls⟩ := (ideals i S).mp is
-    obtain_dep ⟨L₀,lL,_⟩ := (ideals l T).mp lt
-    obtain_dep ⟨p,s,root,w,ip,hc,sw,tuple,new,wy,wL,leg,r,v,_,old,record,rs⟩ :=
+    haveₛ⟨Y,iy,ya⟩ := (carriers i A).mp ia
+    haveₛ⟨Y₀,lY,yw⟩ := (carriers l W).mp lw
+    haveₛ⟨L,iL,ls⟩ := (ideals i S).mp is
+    haveₛ⟨L₀,lL,_⟩ := (ideals l T).mp lt
+    haveₛ⟨p,s,root,w,ip,hc,sw,tuple,new,wy,wL,leg,r,v,_,old,record,rs⟩ :=
       h.next_archive_l CM wf hw zero ef u sub norm (avoid l L₀ · lL ·)
         rel pool model raw iso inj.1 read δβ jβ fix aa il iy iL lY lL ya ls yw
     exact_pack ⟨p,s,root,w,ip,hc,sw,tuple,new,wy,wL,fun Y' iy' => h.models.1.2 i Y Y' iy iy' ▸ leg,
@@ -85,24 +84,23 @@ theoremₛ Cl_limit_row_table_d.next_table_l
   let ρ : Env M 10 := ⟨fun i => [ω,z,δ,a,β,a',E,N',J',j].get i,fun _ => a⟩
   have sat i s : φ.denote ρ i s ↔ Cl_next_record_d ω z δ a β a' E N' J' j i s :=
     readₛ cl_next_record_sat_l K ..
-  obtain_dep ⟨_,F',ff,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
+  haveₛ⟨_,F',ff,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
     chaseₛ [nn] at i as ⟨Y,_,iy⟩
     chaseₛ [jj] at i as ⟨L,_,il⟩
-    obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
+    haveₛ⟨l,si,lw⟩ := hw.1.2 i iw
     chaseₛ [nn] at l as ⟨W,_,lY⟩
     chaseₛ [jj] at l as ⟨T,_,lJ⟩
-    obtain_dep ⟨p,s,_,w,ip,_,_,tuple,record,wy,wL,_,r,v,old,oldRecord,rs⟩ :=
-      archive si.predecessor_mem iy il lY lJ
+    haveₛ⟨p,s,_,w,ip,_,_,tuple,record,wy,wL,_,r,v,old,oldRecord,rs⟩ := archive si.predecessor_mem iy il lY lJ
     exact ⟨s,(sat i s).mpr ⟨p,r,v,w,ip,rs,old,oldRecord,tuple,record,wy.symm ▸ iy,wL.symm ▸ il⟩⟩)
   have row i A S (ia : Rd_entry_d i A N') (is : Rd_entry_d i S J') :
       ∃ p, ∃ _root : Co_pmax_condition_d Z ω Ω z p, ∃ r, ∃ v : Fin 19 → M.Domain,
         Rd_entry_d i p E ∧ Rd_entry_d i r F' ∧ Rt_tuple_d v r ∧ Cl_limit_record_d ω z β a' p v ∧
         v 12 = A ∧ v 15 = S := by
-    obtain_dep ⟨r,ir⟩ := (ff.2.1 i).mp (by chaseₛ)
-    obtain_dep ⟨p,_,_,w,ip,_,_,_,tuple,cert,iw,iL⟩ := (sat i r).mp (chosen i r ir)
-    obtain_dep ⟨Y,iy,_⟩ := (carriers i A).mp ia
-    obtain_dep ⟨L,il,_⟩ := (ideals i S).mp is
-    obtain_dep ⟨p₀,root,_,_,ip₀,_,_,_,_,_⟩ := h.row i Y L iy il
+    haveₛ⟨r,ir⟩ := (ff.2.1 i).mp (by chaseₛ)
+    haveₛ⟨p,_,_,w,ip,_,_,_,tuple,cert,iw,iL⟩ := (sat i r).mp (chosen i r ir)
+    haveₛ⟨Y,iy,_⟩ := (carriers i A).mp ia
+    haveₛ⟨L,il,_⟩ := (ideals i S).mp is
+    haveₛ⟨p₀,root,_,_,ip₀,_,_,_,_,_⟩ := h.row i Y L iy il
     have eq := ef.2 i p₀ p ip₀ ip
     subst p₀
     exact_pack ⟨p,root,r,w,ip,ir,tuple,cert,nn.1.2 i _ _ iw ia,jj.1.2 i _ _ iL is⟩
@@ -111,31 +109,31 @@ theoremₛ Cl_limit_row_table_d.next_table_l
     · intro i s h
       balance via [(sat i s).mp (chosen i s h)]
     · intro i A S ia is
-      obtain_dep ⟨_,root,_,_,_,_,_,cert,wy,wL⟩ := row i A S ia is
+      haveₛ⟨_,root,_,_,_,_,_,cert,wy,wL⟩ := row i A S ia is
       exact wy ▸ wL ▸ cl_limit_record_theory_l Z wf hw root cert
     · balance via []
   let ψ : BinarySchema 3 := {code := closedₛ set! (f i N u j) ⟪⌜cl_next_leg_m⌝ₚ(N, u, j, i, f)⟫}
   let η : Env M 3 := ⟨fun i => [N,N',j].get i,fun _ => j⟩
   have satLeg i f : ψ.denote η i f ↔ Cl_next_leg_d N N' j i f := readₛ cl_next_leg_sat_l Z.1 ..
-  obtain_dep ⟨_,H,hH,legs⟩ := ZFC.collect_choice_l I CM ψ η ω (fun i iw => by
-    obtain_dep ⟨Y,iy⟩ := (h.models.2 i).mp iw
+  haveₛ⟨_,H,hH,legs⟩ := ZFC.collect_choice_l I CM ψ η ω (fun i iw => by
+    haveₛ⟨Y,iy⟩ := (h.models.2 i).mp iw
     chaseₛ [nn] at i as ⟨A,_,ia⟩
-    obtain_dep ⟨f,cut⟩ := res0_exists_l K j Y A
+    haveₛ⟨f,cut⟩ := res0_exists_l K j Y A
     exact ⟨f,(satLeg i f).mpr ⟨Y,A,iy,ia,cut⟩⟩)
   have arrows i Y A f c R d S (iy : Rd_entry_d i Y N) (ia : Rd_entry_d i A N')
       (if₀ : Rd_entry_d i f H) (src : Smem_d I c Y R) (dst : Smem_d I d A S) :
       Smap_d I ω c d Y A f ∧ ∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j := by
-    obtain_dep ⟨Y',A',iy',ia',cut⟩ := (satLeg i f).mp (legs i f if₀)
+    haveₛ⟨Y',A',iy',ia',cut⟩ := (satLeg i f).mp (legs i f if₀)
     have yy := h.models.1.2 i Y' Y iy' iy
     have bb := nn.1.2 i A' A ia' ia
     subst Y' A'
     chaseₛ as iw : M.mem i ω
     chaseₛ [jj] at i as ⟨L,_,iL⟩
-    obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
+    haveₛ⟨l,si,lw⟩ := hw.1.2 i iw
     chaseₛ [nn] at l as ⟨W,_,lY⟩
     chaseₛ [jj] at l as ⟨T,_,lJ⟩
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,leg,_⟩ := archive si.predecessor_mem ia iL lY lJ
-    obtain_dep ⟨g,vals,map⟩ := leg Y iy
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,leg,_⟩ := archive si.predecessor_mem ia iL lY lJ
+    haveₛ⟨g,vals,map⟩ := leg Y iy
     haveₛ em := map via []
     have entries x y : Rd_entry_d x y f ↔ Rd_entry_d x y g := (cl_restrict_entry_l cut).trans
       ⟨fun ⟨xy,_,edge⟩ => (vals x y).mpr ⟨xy,edge⟩,fun edge =>
@@ -170,14 +168,14 @@ theoremₛ Cl_limit_row_table_d.simultaneous_next_l ..
         ∀ x y, Rd_entry_d x y f ↔ M.mem x Y ∧ Rd_entry_d x y j) ∧
       (∀ i s, Rd_entry_d i s F' → ∃ r, Rd_entry_d r s j ∧ Cl_limit_code_d ω z δ a E i r) ∧
       ∀ A y, M.MemberSubset A δ → Rd_entry_d A y j → (M.mem δ y ↔ M.mem A U) := by
-  obtain_dep ⟨W,R,G,c,P,C,T,k,b,B,β,_,D,V,e,heights,rel,pool,model,raw,un,ord,_,count,iso,be⟩ :=
-    (fillₛ h.simultaneous_successor_l via [])
-  obtain_dep ⟨j,a',F',N',J',H,next,inj,read,δj,δβ,fix,aa,models,ideals,hH,legs,archives,trace⟩ :=
-    (fillₛ h.next_table_l via [])
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨A,ia⟩ := (next.models.2 i).mp iw
-  obtain_dep ⟨L,iL⟩ := (next.ideals.2 i).mp iw
-  obtain_dep ⟨_,_,_,src,_⟩ := next.theory i A L ia iL
+  haveₛ⟨W,R,G,c,P,C,T,k,b,B,β,_,D,V,e,heights,rel,pool,model,raw,un,ord,_,count,iso,be⟩ :=
+    h.simultaneous_successor_l via []
+  haveₛ⟨j,a',F',N',J',H,next,inj,read,δj,δβ,fix,aa,models,ideals,hH,legs,archives,trace⟩ :=
+    h.next_table_l via []
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨A,ia⟩ := (next.models.2 i).mp iw
+  haveₛ⟨L,iL⟩ := (next.ideals.2 i).mp iw
+  haveₛ⟨_,_,_,src,_⟩ := next.theory i A L ia iL
   exact_pack ⟨W,R,G,c,P,C,T,V,e,β,j,a',F',N',J',H,heights,un,src.limit,(hΩ.2 β ord).mpr count,
     rel,pool,model,iso,next,inj,read,δj,δβ,fix,aa,models,ideals,hH,legs,archives,trace⟩
 

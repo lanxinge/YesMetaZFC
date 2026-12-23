@@ -38,7 +38,7 @@ theoremₛ Eg_piece_d.inside_l (hw : M.IsOmega ω) (lc : M.IsLimitOrdinal χ)
     (ht : Ra_height_d χ W) (cw : Rd_closed_d W) (vw : M.MemberSubset V W)
     (piece : Eg_piece_d ω χ F V R) : M.MemberSubset R W := by
   intro p pr
-  obtain_dep ⟨n,nw,a,inj,x,xv,tag,_⟩ := (piece p).mp pr
+  haveₛ⟨n,nw,a,inj,x,xv,tag,_⟩ := (piece p).mp pr
   haveₛ aw := eg_support_mem_l via [hw.subset_limitOrdinal k lc]
   exact cw .opair a x a aw (vw _ xv) aw p (rd_opair_value_l Z.1 tag)
 
@@ -65,9 +65,9 @@ theoremₛ Eg_hull_d.raw_cut_l (ld : InnerModel.Ja_value_d A d C) (ce : Rd_entry
   haveₛ ay := emb.acceptable_l via []
   haveₛ cd := bound.below_l via []
   have big := emb.card_l Z base.transitive co crit.image
-    (crit.card_l Z emb ob lx (fun _ h => h) crit.source)
+    (crit.card_l Z emb (fun _ h => h) crit.source)
   have le := (emb.initial_acceptable_l Z fin ob lx acc crit.ordinal ld crit.image ce).2.1
-  obtain_dep ⟨θ,U,ct,td,card',size,_,lu,ht,_,_,read⟩ := big.hereditary_cut_l Z hw
+  haveₛ⟨θ,U,ct,td,card',size,_,lu,ht,_,_,read⟩ := big.hereditary_cut_l Z hw
     (high.limit_l oc dc) oy ly ay cd le (ja_value_trans_l K ly E (emb.inject.1.output_mem_of_pairMember ce))
   have eq : θ = β := by
     rcases KP.ordinal_trichotomy_l k card'.2.1 ob with eq | tb | bt
@@ -97,31 +97,30 @@ theoremₛ Eg_hull_d.squash_l (trace : Eg_trace_d ω d β X j F) :
   have lc := high.limit_l oc dc
   have wc := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
     (hw.subset_limitOrdinal k (crit.limit_l Z emb)) oc.transitive dc
-  obtain_dep ⟨C,ld⟩ := ja_value_exists_l K A d
+  haveₛ⟨C,ld⟩ := ja_value_exists_l K A d
   have cx := ja_value_mem_l K (ob.transitive χ cb d dc) ld lx
-  obtain_dep ⟨E,_,ce⟩ := emb.inject.1.2.2 C cx
-  obtain_dep ⟨ay,cd,le,bd,lim,hx,sel⟩ := span.raw_cut_l Z hw oy ly lx acc cb card small emb fin crit dc high bound ld ce
-  obtain_dep ⟨cc,same,_,b,V,db,bc,bcard,size,lb,lv,hv,agree,_,stars⟩ :=
-    (fillₛ span.indexed_fragments_l via [])
-  obtain_dep ⟨r,W,_,lr,lw,ht⟩ := cc.level_l Z hw ob lx wc
+  haveₛ⟨E,_,ce⟩ := emb.inject.1.2.2 C cx
+  haveₛ⟨ay,cd,le,bd,lim,hx,sel⟩ := span.raw_cut_l Z hw oy ly lx acc cb card small emb fin crit dc high bound ld ce
+  haveₛ⟨cc,same,_,b,V,db,bc,bcard,size,lb,lv,hv,agree,_,stars⟩ := span.indexed_fragments_l via []
+  haveₛ⟨r,W,_,lr,lw,ht⟩ := cc.level_l Z hw ob lx wc
   have layer : Ra_layer_d A χ W := ⟨r,lr.1,lw,ht⟩
   haveₛ vw := Ra_layer_d.mem_l via [show Ra_layer_d A b V from ⟨b,lb.1,lv,hv⟩]
   have tw := ja_value_trans_l K lw
   have cw := (ja_value_closed_l K lr.1 lw).1
   have cv := ja_value_mem_l K db ld lv
-  obtain_dep ⟨R,piece⟩ := eg_piece_exists_l Z hw χ F V
-  obtain_dep ⟨e,U,hs⟩ := spred_exists_l I Z ⟨V,vw⟩ (piece.inside_l Z hw lc ht cw (tw _ vw))
+  haveₛ⟨R,piece⟩ := eg_piece_exists_l Z hw χ F V
+  haveₛ⟨e,U,hs⟩ := spred_exists_l I Z ⟨V,vw⟩ (piece.inside_l Z hw lc ht cw (tw _ vw))
   let N := smdl_structure_l I (R := U) hs.1.2.1
   let ρ : Env N 4 := ⟨fun i => [⟨ω,((ht ω).mp wc).1⟩,⟨V,vw⟩,⟨d,((ht d).mp dc).1⟩,⟨C,tw _ vw _ cv⟩].get i,
     fun _ => ⟨V,vw⟩⟩
   haveₛ base := ja_generated_source_l via [crit.source]
-  obtain_dep ⟨Q,cut⟩ := ra_cut_exists_l k A X
-  obtain_dep ⟨c,S,dst⟩ := spred_exists_l I Z ⟨d,crit.source⟩
+  haveₛ⟨Q,cut⟩ := ra_cut_exists_l k A X
+  haveₛ⟨c,S,dst⟩ := spred_exists_l I Z ⟨d,crit.source⟩
     (show M.MemberSubset Q X from fun x h => (cut.1 x h).1)
-  obtain_dep ⟨P,q,_,_,ic,D,G,read⟩ := eg_raw_l Z hs ρ hw ht cw tw lc lb.1 lv agree cv base emb crit
+  haveₛ⟨P,q,_,_,ic,D,G,read⟩ := eg_raw_l Z hs ρ hw ht cw tw lc lb.1 lv agree cv base emb crit
     (ja_value_trans_l K ly) span ce (crit.ordinal_image.transitive χ cd) ob (ob.transitive χ cb)
     bound trace piece fin (ja_value_trans_l K le) (ja_value_ordinals_l K crit.ordinal_image le χ cd) sel cut dst
-  obtain_dep ⟨H,c',S',act,full,τ,D',G',interp⟩ :=
+  haveₛ⟨H,c',S',act,full,τ,D',G',interp⟩ :=
     eg_expand_l Z hs ρ dst hw tw lb.1 lv agree cv base emb crit lim hx bd trace cb piece read ic lx cut bc
   have amen := act.amenable_l Z hw lim lx hx oy ly same lb lv (ob.transitive _ cb _ bc) agree cv
     (ja_value_ordinals_l K crit.ordinal ld) ce (ja_value_mono_l K bd lx le) emb crit

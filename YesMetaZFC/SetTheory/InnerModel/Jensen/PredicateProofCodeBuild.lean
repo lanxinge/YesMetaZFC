@@ -19,20 +19,20 @@ set_predicate Ra_pc_local_d / ra_pc_local_m (ω A C c x) in M using k, k.1, (kp_
 
 theoremₛ Ra_pc_local_d.mono_l {k} {ω A C D c x}
     (h : Ra_pc_local_d k ω A C c x) (le : M.MemberSubset C D) : Ra_pc_local_d k ω A D c x := by
-  obtain_dep ⟨T, hT, F, hf, n, hn, hr, finite, hx⟩ := h
+  haveₛ⟨T, hT, F, hf, n, hn, hr, finite, hx⟩ := h
   exact ⟨T, le T hT, F, hf, n, hn, hr, finite, hx⟩
 
 theoremₛ Ra_pc_local_d.inside_l {k} {ω A C c x}
     (h) (tr : M.TransitiveSet C) : M.mem c C ∧ M.mem x C := by
-  obtain_dep ⟨T, hT, F, _, n, _, r, _, hx⟩ := h
-  obtain_dep ⟨_, hc, hv, _, _⟩ := r.at_l hx
+  haveₛ⟨T, hT, F, _, n, _, r, _, hx⟩ := h
+  haveₛ⟨_, hc, hv, _, _⟩ := r.at_l hx
   exact ⟨tr T hT c hc, tr T hT x hv⟩
 
 private theoremₛ ra_pc_row_l {A F G T U p} (h : Ra_pc_cert_d A F T)
     (t : M.MemberSubset T U) (f : M.MemberSubset F G) (hp : M.mem p F) :
     ∃ n, M.mem n U ∧ ∃ c, M.mem c U ∧ ∃ x, M.mem x U ∧
       Rd_triple_d p n c x ∧ KP.N0_d n ∧ Ra_pc_step_d A U G n c x := by
-  obtain_dep ⟨n, hn, c, hc, x, hx, tag, on, s⟩ := h.row p hp
+  haveₛ⟨n, hn, c, hc, x, hx, tag, on, s⟩ := h.row p hp
   balance [s.mono_l]
 
 /-- 两张行表在原层内合并，原有行的高度、码及值均保持原样。 -/
@@ -46,8 +46,8 @@ private theoremₛ ra_pc_union_l (Z : M.Models ZF) {ω A a C F G T U} (hw : M.Is
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
-  obtain_dep ⟨H, hH, union⟩ := cl.union_l k (tr T ht F h.graph) (tr U hu G g.graph)
-  obtain_dep ⟨V, hv, tv, tv', inside⟩ := rd_finite_enclosed_l k cl ht h.trans [U, H] (by
+  haveₛ⟨H, hH, union⟩ := cl.union_l k (tr T ht F h.graph) (tr U hu G g.graph)
+  haveₛ⟨V, hv, tv, tv', inside⟩ := rd_finite_enclosed_l k cl ht h.trans [U, H] (by
     intro v hv
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
     rcases hv with rfl | rfl
@@ -72,8 +72,8 @@ private theoremₛ ra_pc_append_l (Z) {ω A a C F T n c x} (hw oa hC ht h ff)
   haveₛ hn := ja_natural_mem_l via []
   obtainₛ r from pc_triple_exists_l k n c x
   have hrC := cl .triple n c x hn hc hx r (rd_triple_value_l k.1 hr)
-  obtain_dep ⟨G, hG, insert⟩ := rd_insert_closed_l k cl (tr T ht F h.graph) hrC
-  obtain_dep ⟨V, hv, tv, tv', inside⟩ := rd_finite_enclosed_l k cl ht h.trans (G :: n :: c :: x :: L) (by
+  haveₛ⟨G, hG, insert⟩ := rd_insert_closed_l k cl (tr T ht F h.graph) hrC
+  haveₛ⟨V, hv, tv, tv', inside⟩ := rd_finite_enclosed_l k cl ht h.trans (G :: n :: c :: x :: L) (by
     intro t hh
     apply ja_transitive_enclosure_l Z hC
     simp only [List.mem_cons] at hh
@@ -101,12 +101,12 @@ theoremₛ ra_pc_leaf_local_l (Z) {ω A a C b X} (hw oa hC) (ob : M.IsOrdinal b)
   let K := ZF.models_kpi_l Z
   have cl := ja_value_closed_l K oa hC
   have tr := ja_value_trans_l K hC
-  obtain_dep ⟨e, he, _⟩ := hw.1.1
+  haveₛ⟨e, he, _⟩ := hw.1.1
   have oe := KP.n0_empty_l he
   haveₛ eC := ja_natural_mem_l via []
   haveₛ bC := ra_index_mem_l via [cl.1]
-  obtain_dep ⟨H, hH, hHist⟩ := fillₛ ra_history_local_l via []
-  obtain_dep ⟨T, hT, tT, eT⟩ := ja_transitive_enclosure_l Z hC eC
+  haveₛ⟨H, hH, hHist⟩ := ra_history_local_l via []
+  haveₛ⟨T, hT, tT, eT⟩ := ja_transitive_enclosure_l Z hC eC
   obtainₛ c from (kp_pair_l k).total e b
   have cC := cl.1 .opair e b e eC bC eC c (rd_opair_value_l k.1 hc)
   have base : Ra_pc_cert_d A e T := ⟨tT, eT, fun p hp => (he p hp).elim⟩
@@ -127,7 +127,7 @@ theoremₛ ra_pc_cut_local_l (Z) {ω A a C c x y} (hw oa hC) (h : Ra_pc_local_d 
   have cl := ja_value_closed_l K oa hC
   have ⟨cC, xC⟩ := h.inside_l (ja_value_trans_l K hC)
   have yC := cl.2 x xC y cut
-  obtain_dep ⟨T, hT, F, _, n, nT, hf, ff, hx⟩ := h
+  haveₛ⟨T, hT, F, _, n, nT, hf, ff, hx⟩ := h
   letₛ z := ⟪succₛ(n)⟫
   obtainₛ t from num_exists_l k 14
   have tC := ja_natural_mem_l Z hC xC (num_natural_l k.1 ht)
@@ -151,12 +151,12 @@ theoremₛ ra_pc_apply_local_l (Z) {ω A a C c d e u v w x} (hw oa hC) (f : Rd_s
   have ⟨dC, vC⟩ := g.inside_l tr
   have ⟨eC, wC⟩ := j.inside_l tr
   have xC := cl f u v w uC vC wC x val
-  obtain_dep ⟨T, ht, F, _, n, _, hF, ff, hc⟩ := h
-  obtain_dep ⟨U, hu, G, _, m, _, hG, fg, hd⟩ := g
-  obtain_dep ⟨V, hv, H, _, l, _, hH, fh, he⟩ := j
-  obtain_dep ⟨S, J, hs, hJ, fj, fJ, gJ⟩ := ra_pc_union_l Z hw oa hC ht hu hF hG ff fg
-  obtain_dep ⟨B, D, hb, hD, fd, jD, hD'⟩ := ra_pc_union_l Z hw oa hC hs hv hJ hH fj fh
-  obtain_dep ⟨z, oz, high⟩ := pc_height_bound_l K [n, m, l] (by
+  haveₛ⟨T, ht, F, _, n, _, hF, ff, hc⟩ := h
+  haveₛ⟨U, hu, G, _, m, _, hG, fg, hd⟩ := g
+  haveₛ⟨V, hv, H, _, l, _, hH, fh, he⟩ := j
+  haveₛ⟨S, J, hs, hJ, fj, fJ, gJ⟩ := ra_pc_union_l Z hw oa hC ht hu hF hG ff fg
+  haveₛ⟨B, D, hb, hD, fd, jD, hD'⟩ := ra_pc_union_l Z hw oa hC hs hv hJ hH fj fh
+  haveₛ⟨z, oz, high⟩ := pc_height_bound_l K [n, m, l] (by
     intro i hi
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with rfl | rfl | rfl
@@ -169,9 +169,9 @@ theoremₛ ra_pc_apply_local_l (Z) {ω A a C c d e u v w x} (hw oa hC) (f : Rd_s
     (show Pc_read_d G z d v from ⟨m, high m (by simp), hd⟩).mono_l (fun p hp => jD p (gJ p hp))
   have re : Pc_read_d D z e w := (show Pc_read_d H z e w from ⟨l, high l (by simp), he⟩).mono_l hD'
   have inside {c u} (p : Pc_read_d D z c u) : M.mem c B ∧ M.mem u B := by
-    obtain_dep ⟨i, _, hi⟩ := p
+    haveₛ⟨i, _, hi⟩ := p
     exact ⟨(hD.at_l hi).2.1, (hD.at_l hi).2.2.1⟩
-  obtain_dep ⟨t, ht⟩ := num_exists_l k (pc_tag_l f)
+  haveₛ⟨t, ht⟩ := num_exists_l k (pc_tag_l f)
   have tC := ja_natural_mem_l Z hC xC (num_natural_l k.1 ht)
   obtainₛ r from pc_triple_exists_l k c d e
   have rC := cl .triple c d e cC dC eC r (rd_triple_value_l k.1 hr)

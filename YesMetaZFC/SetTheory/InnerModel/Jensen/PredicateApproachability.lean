@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGraphChain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低子集一致时的可逼近性
 
@@ -38,9 +39,9 @@ private theoremₛ Ra_chain_d.cut_l
     (ik : M.mem i κ) (at' : M.mem a θ) (un : Oc_row_union_d I θ P i a) :
     ∃ D v, M.mem D U ∧ M.mem v θ ∧ ∀ y,
       Ra_early_cut_d κ v D i a y ↔ ∃ j, M.mem j i ∧ Oc_row_union_d I θ P j y := by
-  obtain_dep ⟨p,pb,l,lk',w,wt,lw,aw⟩ := t.cofinal a at'
-  obtain_dep ⟨D,du,hist⟩ := t.history p pb
-  obtain_dep ⟨v,vt,bd⟩ := bound p pb
+  haveₛ⟨p,pb,l,lk',w,wt,lw,aw⟩ := t.cofinal a at'
+  haveₛ⟨D,du,hist⟩ := t.history p pb
+  haveₛ⟨v,vt,bd⟩ := bound p pb
   have high : Ra_reach_d κ θ p a := ⟨l,lk',w,wt,lw,(lim.1.mem wt).transitive a aw⟩
   have same r (ri : M.mem r i) z (za : M.mem z a) :
       Rd_entry_d r z P ↔ Ra_seen_d κ v D r z := by
@@ -55,7 +56,7 @@ private theoremₛ Ra_chain_d.cut_l
   · rintro ⟨ya,j,ji,h⟩
     refine ⟨j,ji,fun z => ⟨fun zy => ?_,?_⟩⟩
     · have za := ya z zy
-      obtain_dep ⟨r,rj,rz⟩ := (h z za).mp zy
+      haveₛ⟨r,rj,rz⟩ := (h z za).mp zy
       exact ⟨lim.1.transitive a at' z za,r,rj,(same r ((lk.1.mem ik).transitive j ji r rj) z za).mpr rz⟩
     · rintro ⟨zt,r,rj,rz⟩
       have za := sub ji zt ⟨r,rj,rz⟩
@@ -74,11 +75,11 @@ theoremₛ Ra_power_cut_d.approach_l (hw : M.IsOmega ω)
     s.bounded_l Z hw lk oa lx lim ht kt small (t.graph p pb).1 (t.graph p pb).2
   have kx := ((ht κ).mp kt).1
   have low x (xt : M.mem x θ) := ja_value_mono_l K s.above lx s.level x ((ht x).mp xt).1
-  obtain_dep ⟨P,rows,read⟩ := t.rows_l Z lim.1 lim.2.1 bounded
-  obtain_dep ⟨C,club,short,cut⟩ := rows.club_l I Z lk lim.1
+  haveₛ⟨P,rows,read⟩ := t.rows_l Z lim.1 lim.2.1 bounded
+  haveₛ⟨C,club,short,cut⟩ := rows.club_l I Z lk lim.1
   refine ⟨C,club,short,fun ξ ξt => ?_⟩
-  obtain_dep ⟨i,r,ik,rt,un,window⟩ := cut ξ ξt
-  obtain_dep ⟨D,v,du,vt,early⟩ := fillₛ t.cut_l via []
+  haveₛ⟨i,r,ik,rt,un,window⟩ := cut ξ ξt
+  haveₛ⟨D,v,du,vt,early⟩ := t.cut_l via []
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ set! (y κ v D i a) ⟪⌜ra_early_cut_m⌝ₚ(κ, v, D, i, a, y)⟫
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.forallMem _
@@ -86,7 +87,7 @@ theoremₛ Ra_power_cut_d.approach_l (hw : M.IsOmega ω)
   let ρ : Env M 5 := ⟨fun j => [κ,v,D,i,r].get j,fun _ => κ⟩
   have sat y : φ.denote ρ y ↔ Ra_early_cut_d κ v D i r y := readₛ ra_early_cut_sat_l Z.1 ..
   have it := lim.1.transitive κ kt i ik
-  obtain_dep ⟨E,eu,sep⟩ := ja_separation_l Z s.ordinal s.level (low ξ ξt) φ ρ (by rowₛ)
+  haveₛ⟨E,eu,sep⟩ := ja_separation_l Z s.ordinal s.level (low ξ ξt) φ ρ (by rowₛ)
   have ex := s.initial_l Z oa lx kx small ξt eu (fun y h => ((sep y).mp h).1)
   refine ⟨E,ex,fun y => (sep y).trans ?_⟩
   have eq := (sat y).trans ((early y).trans (window y).symm)

@@ -23,8 +23,8 @@ theoremₛ Dj_limit_succ_d.unique_l (Z : M.Models ZF) {α L Q G K b Y V P b' Y' 
     (s : Dj_limit_succ_d α L Q G K b Y V P) (t : Dj_limit_succ_d α L Q G K b' Y' V' P') :
     b = b' ∧ Y = Y' ∧ V = V' ∧ P = P' := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, mark, proj, ne, crit⟩ := s
-  obtain_dep ⟨A', p', H', R', q', c', C', S', E', F', raw', iso', mark', proj', _, crit'⟩ := t
+  haveₛ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, mark, proj, ne, crit⟩ := s
+  haveₛ⟨A', p', H', R', q', c', C', S', E', F', raw', iso', mark', proj', _, crit'⟩ := t
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := raw.unique_l k raw'
   have eY := iso.unique_l Z iso'
   have eF := iso.graph_unique_l Z iso'
@@ -32,11 +32,11 @@ theoremₛ Dj_limit_succ_d.unique_l (Z : M.Models ZF) {α L Q G K b Y V P b' Y' 
   have eV := Z.1.eq_of_same_members V V' fun y => (mark y).trans (mark' y).symm
   have eP := proj.unique_l k proj'
   subst P'
-  obtain_dep ⟨i, hi, a, ia⟩ := ne
-  obtain_dep ⟨f, fi⟩ := (proj.2.2.1 i).mp hi
+  haveₛ⟨i, hi, a, ia⟩ := ne
+  haveₛ⟨f, fi⟩ := (proj.2.2.1 i).mp hi
   have entries := (proj.2.2.2 i f fi).2
-  obtain_dep ⟨u, B, up, uq, fb⟩ := (entries a b).mp (crit i a f ia fi)
-  obtain_dep ⟨v, D, vp, vq, fb'⟩ := (entries a b').mp (crit' i a f ia fi)
+  haveₛ⟨u, B, up, uq, fb⟩ := (entries a b).mp (crit i a f ia fi)
+  haveₛ⟨v, D, vp, vq, fb'⟩ := (entries a b').mp (crit' i a f ia fi)
   have eq := kpair_unique_l M Z.1 up vp
   have bd := (fn0_function_l k raw.2.1.projection).1.2 v B D (eq ▸ uq) vq
   chaseₛ [iso]
@@ -47,8 +47,8 @@ set_predicate Dj_limit_fail_d / dj_limit_fail_m (α L Q G) in M using hE :=
 
 theoremₛ dj_limit_disjoint_l (k : M.Models KP) {α L Q G K b Y V P : M.Domain}
     (succ : Dj_limit_succ_d α L Q G K b Y V P) (fail : Dj_limit_fail_d α L Q G) : False := by
-  obtain_dep ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, _, _, _, _⟩ := succ
-  obtain_dep ⟨A', p', H', R', q', c', C', S', E', raw', n⟩ := fail
+  haveₛ⟨A, p, H, R, q, c, C, S, E, F, raw, iso, _, _, _, _⟩ := succ
+  haveₛ⟨A', p', H', R', q', c', C', S', E', raw', n⟩ := fail
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := raw.unique_l k raw'
   exact n (iso.well_founded_l k)
 
@@ -74,13 +74,13 @@ theoremₛ dj_limit_out_total_l (Z) {α L Q G K}
     ∃ r, Dj_limit_out_d α L Q G K r ∧ ∀ s, Dj_limit_out_d α L Q G K s → s = r := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨A, p, H, R, q, c, C, S, E, raw, lift⟩ := dj_jensen_limit_l Z diagram ne
+  haveₛ⟨A, p, H, R, q, c, C, S, E, raw, lift⟩ := dj_jensen_limit_l Z diagram ne
   suffices ex : ∃ r, Dj_limit_out_d α L Q G K r by
     obtainₛ r from ex
     exact ⟨r, hr, fun s hs => hs.unique_l Z hr⟩
   classical
   by_cases wf : Wf_rel_d C E
-  · obtain_dep ⟨Y, F, V, d, W, P, b, iso, pred, _, _, proj, _, _, crit⟩ := lift wf
+  · haveₛ⟨Y, F, V, d, W, P, b, iso, pred, _, _, proj, _, _, crit⟩ := lift wf
     obtainₛ u from I.total Y V
     obtainₛ t from I.total b u
     obtainₛ r from I.total t P

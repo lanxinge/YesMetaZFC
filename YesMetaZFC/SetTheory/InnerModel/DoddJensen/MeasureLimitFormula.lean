@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureLimitIndex
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTraceDelta
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 极限公式见证的同阶段运输
 
@@ -66,18 +67,18 @@ theoremₛ dj_lim_access_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P}
     Dj_lim_access_d (kp_pair_l (ZF.modelsKP Z)) Q G P Y V := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
+  haveₛ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
   have proj (s : Dj_lim_node_m I Q P) := cone.projection s.index s.map s.code s.carrier s.rel s.map_in s.code_in s.stage.1
   refine ⟨fun s => (proj s).1, fun s x y u v xu yv => ?_, ?_⟩
   · balance [dj_lim_atom_l, (((proj s).2 x u).mp xu).2, (((proj s).2 y v).mp yv).2, s.code_in, s.stage]
   · intro s y hy
-    obtain_dep ⟨j, c, X, W, sj, jc, stage, x, rx⟩ := dj_lim_common_l k sys lim iso hq
+    haveₛ⟨j, c, X, W, sj, jc, stage, x, rx⟩ := dj_lim_common_l k sys lim iso hq
       ((cone.domain s.index).mpr ⟨s.map, s.map_in⟩) h.models (fun _ : Fin 1 => y) (fun _ => hy)
-    obtain_dep ⟨r, pair, hr⟩ := sj
-    obtain_dep ⟨g, rg⟩ := (h.map_domain r).mp hr
+    haveₛ⟨r, pair, hr⟩ := sj
+    haveₛ⟨g, rg⟩ := (h.map_domain r).mp hr
     have sg : It_map_d G s.index j g := ⟨r, pair, rg⟩
-    obtain_dep ⟨U, pred⟩ := fillₛ stages via []
-    obtain_dep ⟨f, jf⟩ := (cone.domain j).mp (hq.bound_l jc).1
+    haveₛ⟨U, pred⟩ := stages via []
+    haveₛ⟨f, jf⟩ := (cone.domain j).mp (hq.bound_l jc).1
     let t : Dj_lim_node_m I Q P := ⟨j, c, X, U, W, f, jc, jf, pred⟩
     have inj := (fillₛ h.relation via [s.code_in, s.stage.1]).1
     exact ⟨t, g, x 0, sg, inj, cone.commute s.index j g s.map f sg s.map_in jf,
@@ -93,7 +94,7 @@ theoremₛ dj_lim_params_l {I} {Q G P Y V}
   | zero => exact ⟨root, Fin.elim0, fun i => i.elim0⟩
   | succ n ih =>
     obtain ⟨s, x, read⟩ := ih (fun i => y i.succ)
-    obtain_dep ⟨t, g, z, _, inj, comm, hz⟩ := h.lift s (y 0).val (y 0).property
+    haveₛ⟨t, g, z, _, inj, comm, hz⟩ := h.lift s (y 0).val (y 0).property
     have ex i := inj.1.2.2 (x i).val (x i).property
     let w i : {z // M.mem z t.carrier} := ⟨Classical.choose (ex i), (Classical.choose_spec (ex i)).1⟩
     refine ⟨t, Fin.cases ⟨z, (h.inject t).1.input_mem_of_pairMember hz⟩ w, Fin.cases hz (fun i => ?_)⟩
@@ -118,7 +119,7 @@ private theoremₛ dj_lim_env_l {n} (s : Dj_lim_node_m I Q P) (ρ : s.env_m n)
       It_map_d G s.index t.index g ∧
       (∀ i, M.PairMember I (ρ.bound i).val (σ.bound i).val g) ∧
       (∀ i, M.PairMember I (σ.bound i).val (η.bound i).val t.map) ∧ M.PairMember I x.val y.val t.map := by
-  obtain_dep ⟨t, g, x, edge, inj, comm, xy⟩ := h.lift s y.val y.property
+  haveₛ⟨t, g, x, edge, inj, comm, xy⟩ := h.lift s y.val y.property
   have ex i := inj.1.2.2 (ρ.bound i).val (ρ.bound i).property
   let v i := Classical.choose (ex i)
   have lift i := Classical.choose_spec (ex i)
@@ -140,7 +141,7 @@ theoremₛ dj_lim_exists_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q
     chaseₛ [(h.inject s), x.property] at x.val as ⟨y, hy, xy⟩
     exact ⟨⟨y, hy⟩, (dp s (ρ.push x) (η.push ⟨y, hy⟩) (Fin.cases xy rep)).mp hx⟩
   · rintro ⟨y, hy⟩
-    obtain_dep ⟨t, g, x, σ, edge, rσ, sη, xy⟩ := dj_lim_env_l dst h s ρ η rep y
+    haveₛ⟨t, g, x, σ, edge, rσ, sη, xy⟩ := dj_lim_env_l dst h s ρ η rep y
     have hs := (dp t (σ.push x) (η.push y) (Fin.cases xy sη)).mpr hy
     exact (Formula.satisfies_exists_iff ..).mp
       ((move s t g edge ρ σ rσ).mpr ((Formula.satisfies_exists_iff ..).mpr ⟨x, hs⟩))
@@ -152,7 +153,7 @@ theoremₛ dj_lim_forall_l .. (dp)
   rw [Formula.satisfies_forall_iff, Formula.satisfies_forall_iff]
   constructor
   · intro sat y
-    obtain_dep ⟨t, g, x, σ, edge, rσ, sη, xy⟩ := dj_lim_env_l dst h s ρ η rep y
+    haveₛ⟨t, g, x, σ, edge, rσ, sη, xy⟩ := dj_lim_env_l dst h s ρ η rep y
     have ht := (move s t g edge ρ σ rσ).mp ((Formula.satisfies_forall_iff ..).mpr sat)
     balance [Iff.mp, dp, η.push, Fin.cases, ((Formula.satisfies_forall_iff ..).mp ht x)]
   · intro sat x

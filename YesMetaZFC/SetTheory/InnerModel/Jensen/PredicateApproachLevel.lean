@@ -40,14 +40,14 @@ theoremₛ Lr_stage_d.low_factor_l (sub : M.MemberSubset A N') (size : M.Cardina
     ((add x).mp h).elim (sub x) (fun eq => eq.symm ▸ tn _ bn d db)
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
-  obtain_dep ⟨i,ij,is',early⟩ := fillₛ right.continuous_factor_l via [ZF.infinite_insert_l I Z hw inf size add]
+  haveₛ⟨i,ij,is',early⟩ := right.continuous_factor_l via [ZF.infinite_insert_l I Z hw inf size add]
   refine ⟨i,ij,is',?_⟩
   intro H N D σ left cl
-  obtain_dep ⟨τ,a,emb,crit,law,hit,ab,sup⟩ := early H N D σ left
+  haveₛ⟨τ,a,emb,crit,law,hit,ab,sup⟩ := early H N D σ left
   haveₛ e := spred_s1_of_emb_l via []
   have map := e.bounded_l k left.2.1.1 tn
-  obtain_dep ⟨V,g,la,lu,vu,res,f,fin,_,union,co⟩ := fillₛ sup.level_l via [left.2.1.1]
-  obtain_dep ⟨κ,kd⟩ := hit d ((add d).mpr (.inr rfl))
+  haveₛ⟨V,g,la,lu,vu,res,f,fin,_,union,co⟩ := sup.level_l via [left.2.1.1]
+  haveₛ⟨κ,kd⟩ := hit d ((add d).mpr (.inr rfl))
   have ka : M.mem κ a := by
     transferₛ from db via map.delta using [kd,ab] reading Formula.satisfies_mem_iff
   have hh : Ra_height_part_d a V := by
@@ -60,7 +60,7 @@ theoremₛ Lr_stage_d.low_factor_l (sub : M.MemberSubset A N') (size : M.Cardina
   refine ⟨τ,a,V,κ,g,emb,crit,law,at',ab,sup,la,lu,vu,height,ka,small,res,f,fin,
     (res.2 κ d).mpr ⟨((height κ).mp ka).1,kd⟩,union,co,?_⟩
   intro x xa xv
-  obtain_dep ⟨y,yx⟩ := at' x xa
+  haveₛ⟨y,yx⟩ := at' x xa
   have yv : M.mem y V := by
     transferₛ from xv via map.delta using [yx,vu] reading Formula.satisfies_mem_iff
   chaseₛ

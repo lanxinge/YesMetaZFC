@@ -29,15 +29,15 @@ theoremₛ cr_rank_trace_l (hE : E.Models ZF)
       c, q) ∧ rd_entry0_sat_l(y, c, j) ∧ rd_entry0_sat_l(y, x, F)⟫
   refine ⟨T,fun x hx => ((hT x).mp hx).1,fun x => ⟨?_,?_⟩⟩
   · intro hx
-    obtain_dep ⟨f,a,c,y,hf,ha,fn,fc,yc,yx⟩ := ((hT x).mp hx).2
+    haveₛ⟨f,a,c,y,hf,ha,fn,fc,yc,yx⟩ := ((hT x).mp hx).2
     obtain ⟨r,hr,rfl⟩ := (quot.representatives f).mp hf
     obtain ⟨d,_,rfl⟩ := (full W a).mp ha
     have fn' := (fe_fn_image_l Z.1 hE.1 e inj full d B r.graph).mpr fn
     have eq := fn'.domain_eq_l Z.1 hr.2
     have fnB := fn0_function_l (ZF.modelsKP Z) (eq ▸ fn' : Fn0_d r.condition B r.graph)
-    obtain_dep ⟨v,iv,hv⟩ := ft_representative_member_l Z h.order h.generic r fnB
-    obtain_dep ⟨p,px⟩ := (rel.right x).mp (lo.function.bound_l yx).2
-    obtain_dep ⟨y',⟨c',yc',pc'⟩,y'x⟩ := px
+    haveₛ⟨v,iv,hv⟩ := ft_representative_member_l Z h.order h.generic r fnB
+    haveₛ⟨p,px⟩ := (rel.right x).mp (lo.function.bound_l yx).2
+    haveₛ⟨y',⟨c',yc',pc'⟩,y'x⟩ := px
     have ey := lo.injective y (lo.function.bound_l yx).1 y' (lo.function.bound_l y'x).1 x
       (lo.function.bound_l yx).2 yx y'x
     have relr : (fillₛ Fe_corresponds_d .. e W q (ft_class_l Z h.order h.generic r) c) :=
@@ -48,16 +48,16 @@ theoremₛ cr_rank_trace_l (hE : E.Models ZF)
     exact ⟨p,(fillₛ cr_to_high_member_l .. p t).mp (ep ▸ ev ▸ hv),
       y',⟨c',yc',pc'⟩,y'x⟩
   · rintro ⟨p,pt,px⟩
-    obtain_dep ⟨r,er,fn⟩ := fillₛ ft_image_representative_l ..
+    haveₛ⟨r,er,fn⟩ := ft_image_representative_l ..
       it ((cr_to_high_member_l Z h.order h.generic ω η p t).mpr pt)
     have hr : M.mem r.condition W := ((h.carrier r.condition).mp (h.generic.proper _ r.generic).1).1
     have fnW := Structure.IsSetFunctionFromTo.mono_target_l I fn sub
-    obtain_dep ⟨μ,hμ,small⟩ := fillₛ ZFC.inaccessible_member_small_l via [h.omega, h.rank]
-    obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
+    haveₛ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l via [h.omega, h.rank]
+    haveₛ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
     have hr' : Fe_bounded_d Z W r := ⟨graph,by balance [fn0_of_function_l]⟩
     have allowed := (quot.representatives _).mpr ⟨r,hr',rfl⟩
     chaseₛ [quot.function] at (e r.graph) as ⟨c,_,fc⟩
-    obtain_dep ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
+    haveₛ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
     have relr : (fillₛ Fe_corresponds_d .. e W q ((k) p) c) := ⟨r,hr',er,fc⟩
     have eq := (fillₛ relr.equality_l via [pc']).mp rfl
     exact (hT x).mpr ⟨(lo.function.bound_l yx).2,⟨e r.graph,e r.condition,c,y,allowed,

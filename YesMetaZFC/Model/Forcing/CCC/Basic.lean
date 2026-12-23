@@ -38,7 +38,7 @@ theoremₛ fn_ccc_l (hZFC : M.Models ZFC) {ω X Y B R} (hω : M.IsOmega ω)
   intro A hA
   apply ZFC.fn_ccc_l I hZFC hω hY (fun p hp => (hB p).mp (hA.1 p hp).1)
   intro p q hp hq hpq
-  obtain_dep ⟨r, hr, hrp, hrq⟩ := ZF.fn_union_l I hZF hω
+  haveₛ⟨r, hr, hrp, hrq⟩ := ZF.fn_union_l I hZF hω
     ((hB p).mp (hA.1 p hp).1) ((hB q).mp (hA.1 q hq).1) hpq
   have hrB := (hB r).mpr hr
   exact hA.2 p q hp hq ⟨r,
@@ -56,7 +56,7 @@ theoremₛ fn_order_ccc_l (hZFC) .. (hω hY) (X : M.Domain) : ∃ B R,
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtainₛ B from ZF.fn_set_l I hZF ω X Y
-  obtain_dep ⟨R, hR, O, _⟩ := subset_order_l M hZF B
+  haveₛ⟨R, hR, O, _⟩ := subset_order_l M hZF B
   exact_pack ⟨B, R, hB, hR, O, by balance [fn_ccc_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

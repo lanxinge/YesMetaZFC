@@ -51,7 +51,7 @@ theoremₛ dj_power_uniform_l (src : Smem_d I c H.val R) :
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have mo : M.IsOmega o.val := eq.symm ▸ hw
   have ot : D.mem o t := Eq.mpr (congrArg (fun z => M.mem z t.val) eq) wt
-  obtain_dep ⟨b, S, raw⟩ := smdl_membership_l J W ⟨v, vh⟩
+  haveₛ⟨b, S, raw⟩ := smdl_membership_l J W ⟨v, vh⟩
   have m : Smem_d J b H S := raw
   have tr := ZF.h_transitive_l J W hh
   have theory := sc_h_theory_l cm wo reg ot hh S m
@@ -70,7 +70,7 @@ theoremₛ dj_power_embedding_l (pow) (ultra : Rel_ultra_d v.val P V)
       ∀ x y, Rd_entry_d x y j ↔ M.mem x H.val ∧ ∃ f, M.mem f G ∧ Rs_const_d v.val x f ∧ Rd_entry_d f y p := by
   obtain ⟨tr, theory, uniform⟩ := fillₛ dj_power_uniform_l via []
   obtain ⟨source, space⟩ := fillₛ dj_power_source_l via [ul.1]
-  obtain_dep ⟨j, elem, const⟩ := rs_constant_embedding_l Z hw tr src theory uniform vh source ultra space ul.2
+  haveₛ⟨j, elem, const⟩ := rs_constant_embedding_l Z hw tr src theory uniform vh source ultra space ul.2
   have ext : Wc_ext_d H.val R := by
     intro a ah b bh same
     apply Z.1.eq_of_same_members

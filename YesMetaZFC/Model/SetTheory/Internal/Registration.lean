@@ -40,10 +40,10 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ rg_lift_l {ω N e f} (hw : M.IsOmega ω) (fe)
     (onto : M.IsSetSurjectiveOnto I e ω N) (ff : Fn0_d ω N f) : ∃ v, Fn0_d ω ω v ∧ Rg_d e f v := by
-  obtain_dep ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
+  haveₛ⟨ι,inj,section'⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hZF I
     (hw.isOrdinal (ZF.modelsKP hZF)) (fn0_function_l (ZF.modelsKP hZF) fe) onto
   have fi := fn0_of_function_l (ZF.modelsKP hZF) inj.1
-  obtain_dep ⟨v,comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ff fi
+  haveₛ⟨v,comp⟩ := cp0_exists_l (ZF.modelsKP hZF) ff fi
   exact ⟨v,comp.1,fun i k x ik ix => section' x k ((comp.value_l ff fi ix).mp ik)⟩
 
 /-- 源列只按可见坐标读取；固定参数列无需截成节点内部的新对象。 -/
@@ -51,8 +51,8 @@ theoremₛ rg_branch_l {ω e f v} (hw fv)
     (prefixes : ∀ n, M.mem n ω → ∃ a b, Rg_at_d n a f b ∧ M.IsRestrictionOf I a e n ∧ M.IsRestrictionOf I b v n) :
     Rg_d e f v := by
   intro i k x ik ix
-  obtain_dep ⟨n,hn,hin,hkn⟩ := at_upper_l hZF hw (fv.bound_l ik).1 (fv.bound_l ik).2
-  obtain_dep ⟨a,b,check,cut,table⟩ := prefixes n hn
+  haveₛ⟨n,hn,hin,hkn⟩ := at_upper_l hZF hw (fv.bound_l ik).1 (fv.bound_l ik).2
+  haveₛ⟨a,b,check,cut,table⟩ := prefixes n hn
   exact ((cut.2 k x).mp (check i k x hin hkn ((table.2 i k).mpr ⟨hin,ik⟩) ix)).2
 
 end YesMetaZFC.SetTheory.Internal

@@ -27,7 +27,7 @@ theoremₛ nm_power_collapse_l (hZFC : M.Models ZFC)
       ∀ x B, Rd_entry_d x B i ↔ M.mem x X ∧ ∃ f, M.mem f G ∧ Rs_const_d D x f ∧ Rd_entry_d f B p := by
   haveₛ ultra := nm_power_ultra_l via []
   haveₛ complete := nm_power_cc_l via []
-  obtain_dep ⟨_,wf,mem⟩ := wf_membership_l Z X
+  haveₛ⟨_,wf,mem⟩ := wf_membership_l Z X
   have wx : Wf_rel_d X R := fun A sub hA => (wf A sub hA).imp fun a h =>
     ⟨h.1,fun x hx xa => h.2 x hx ((mem x a).mpr ((src.2 x a).mp xa))⟩
   have wf := rp_wf_l Z hw (ZFC.dc_l I hZFC hw) ultra.1 complete (fun _ h => h) wx model
@@ -36,9 +36,9 @@ theoremₛ nm_power_collapse_l (hZFC : M.Models ZFC)
     exact Z.1.eq_of_same_members a b fun x => ⟨fun h => ((src.2 x b).mp ((same x (tx a ha x h)).mp
       ((src.2 x a).mpr ⟨tx a ha x h,ha,h⟩))).2.2,fun h => ((src.2 x a).mp ((same x (tx b hb x h)).mpr
       ((src.2 x b).mpr ⟨tx b hb x h,hb,h⟩))).2.2⟩
-  obtain_dep ⟨i,ei,read⟩ := rp_full_diagonal_l hZFC hw ultra src.1 model space
+  haveₛ⟨i,ei,read⟩ := rp_full_diagonal_l hZFC hw ultra src.1 model space
   have ext := ei.extensional_l Z hw src.1 model.code ex
-  obtain_dep ⟨Y,j,_,y,K,ty,graph,bj,dst,elem,_,_,_⟩ := wc_smaps_l Z hw model.code wf ext
+  haveₛ⟨Y,j,_,y,K,ty,graph,bj,dst,elem,_,_,_⟩ := wc_smaps_l Z hw model.code wf ext
   exact_pack ⟨wf,ext,Y,j,y,K,i,ty,dst,graph,bj,elem,ei,read⟩
 
 /-- 沿同一末坐标的函数截面，实际后继有限幂与旧坍塌模型拥有的
@@ -75,7 +75,7 @@ theoremₛ nm_power_iterate_l (hZFC)
   let kp := ZF.modelsKP Z
   have tx := v_transitive_l I rank
   have on := hw.members_areOrdinals kp n hn
-  obtain_dep ⟨m',hm',mω⟩ := hw.1.2 n hn
+  haveₛ⟨m',hm',mω⟩ := hw.1.2 n hn
   have mω := hm'.eq Z.1 hm ▸ mω
   haveₛ oldU := nm_power_ultra_l via [vp]
   haveₛ newU := nm_power_ultra_l via [wp]
@@ -97,7 +97,7 @@ theoremₛ nm_power_iterate_l (hZFC)
   haveₛ κθ := ZF.v_ordinal_height_l via []
   have own h (hH : M.mem h H) : M.mem h X :=
     (ZF.v_small_function_l Z regular κθ ⟨_,id.1⟩ κX rank ((hs h).mp hH)).choose_spec.2.2
-  obtain_dep ⟨F,fam⟩ := rp_family_exists_l kp k.val Y Y
+  haveₛ⟨F,fam⟩ := rp_family_exists_l kp k.val Y Y
   have dom {g B h : M.Domain} (fg : M.IsSetFunctionFromTo I g D H)
       (gB : Rd_entry_d g B p) (Bh : Rd_entry_d B h j) : Fn0_d k.val Y h := by
     apply (nm_power_domain_l Z hZFC hw oldU tx src ty dst functions old collapse κX κconst κp gB κj Bh).mpr
@@ -106,7 +106,7 @@ theoremₛ nm_power_iterate_l (hZFC)
   obtainₛ g, fg, _ := ⟪D ↦ h⟫ using I via ((hs h).mpr fh)
   chaseₛ [old.map.projection, ((functions g).mpr (fg.mono_target_l I own))] at g as ⟨B,hB,gB⟩
   chaseₛ [collapse.1] at B as ⟨h,hY,Bh⟩
-  obtain_dep ⟨e,r,N,Q,nested⟩ := rp_model_exists_l I Z inner (fun f hf => ((fam f).mp hf).2) ⟨h,(fam h).mpr ⟨hY,dom fg gB Bh⟩⟩ K
+  haveₛ⟨e,r,N,Q,nested⟩ := rp_model_exists_l I Z inner (fun f hf => ((fam f).mp hf).2) ⟨h,(fam h).mpr ⟨hY,dom fg gB Bh⟩⟩ K
   have trace {f g B : M.Domain} (gB : Rd_entry_d g B p)
       (read : ∀ s t, Rd_entry_d s t g ↔ M.mem s D ∧ Nm_curry_value_d Z n κ X f s t) :
       M.IsSetFunctionFromTo I g D H := by
@@ -121,71 +121,70 @@ theoremₛ nm_power_iterate_l (hZFC)
       (trace fA cf) (trace gB cg) own cf cg uX Uconst Up fA gB Uj AF BG
   have equal {a b x y : M.Domain} (ax : Nm_power_shift_d Z n κ X D p j q r a x)
       (by₀ : Nm_power_shift_d Z n κ X D p j q r b y) : a = b ↔ x = y := by
-    obtain_dep ⟨f,f',A,u,fa,fA,Au,ux,cf⟩ := ax
-    obtain_dep ⟨g,g',B,v,gb,gB,Bv,vy,cg⟩ := by₀
+    haveₛ⟨f,f',A,u,fa,fA,Au,ux,cf⟩ := ax
+    haveₛ⟨g,g',B,v,gb,gB,Bv,vy,cg⟩ := by₀
     exact (rp_kernel_l I Z.1 newU.1.base_l next.map fa gb).trans
       ((rp_atom_eq_l I (R := R)).symm.trans ((compare true fA gB Au Bv cf cg).trans
       ((rp_atom_eq_l I (R := K)).trans (rp_kernel_l I Z.1 inner nested.map ux vy).symm)))
   obtainₛ i, fi, graph := ⟪a ∈ C' ↦ b ∈ N | Nm_power_shift_d(n, κ, X, D, p, j, q, r, a, b)⟫ using I
   case total =>
     intro a ha
-    obtain_dep ⟨f,fa⟩ := (next.map.range a).mp ha
-    obtain_dep ⟨g,fg,read⟩ := fillₛ nm_curry_l via [next.map.functions f (next.map.projection.input_mem_of_pairMember fa)]
-    obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
-    obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
+    haveₛ⟨f,fa⟩ := (next.map.range a).mp ha
+    haveₛ⟨g,fg,read⟩ := nm_curry_l via [next.map.functions f (next.map.projection.input_mem_of_pairMember fa)]
+    haveₛ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
+    haveₛ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
     balance via [nested.map.projection.2.2 h ((fam h).mpr ⟨hY,dom fg gB Bh⟩)]
   case unique =>
     balance via []
   case bound =>
     intro a b _ h
-    obtain_dep ⟨_,_,_,f,_,_,_,fb,_⟩ := h
+    haveₛ⟨_,_,_,f,_,_,_,fb,_⟩ := h
     exact nested.map.projection.output_mem_of_pairMember fb
   have table a b : Rd_entry_d a b i ↔ Nm_power_shift_d Z n κ X D p j q r a b :=
     (graph a b).trans ⟨fun h => h.2,fun h =>
       ⟨next.map.projection.output_mem_of_pairMember h.choose_spec.choose_spec.choose_spec.choose_spec.1,h⟩⟩
   have ij : M.IsSetBijectionFromTo I i C' N := ⟨⟨fi,fun a b x ax bx =>
     (equal ((table a x).mp ax) ((table b x).mp bx)).mpr rfl⟩,fun x hx => by
-      obtain_dep ⟨f,fx⟩ := (nested.map.range x).mp hx
-      obtain_dep ⟨fY,ff⟩ := (fam f).mp (nested.map.projection.input_mem_of_pairMember fx)
-      obtain_dep ⟨g,h,B,fg,_,hB,Bf,read⟩ := nm_curry_represent_l Z hZFC hw on hm hd he oldU hs own
+      haveₛ⟨f,fx⟩ := (nested.map.range x).mp hx
+      haveₛ⟨fY,ff⟩ := (fam f).mp (nested.map.projection.input_mem_of_pairMember fx)
+      haveₛ⟨g,h,B,fg,_,hB,Bf,read⟩ := nm_curry_represent_l Z hZFC hw on hm hd he oldU hs own
         tx src ty dst functions old collapse bij κX κconst κp κj fY ff
-      obtain_dep ⟨a,ha,ga⟩ := next.map.projection.2.2 g ((all g).mpr (fn0_function_l kp fg))
+      haveₛ⟨a,ha,ga⟩ := next.map.projection.2.2 g ((all g).mpr (fn0_function_l kp fg))
       exact ⟨a,ha,(table a x).mpr ⟨g,h,B,f,ga,hB,Bf,fx,read⟩⟩⟩
   have rel a b x y (ax : Rd_entry_d a x i) (by₀ : Rd_entry_d b y i) : Rd_entry_d a b T' ↔ Rd_entry_d x y Q := by
-    obtain_dep ⟨f,f',A,u,fa,fA,Au,ux,cf⟩ := (table a x).mp ax
-    obtain_dep ⟨g,g',B,v,gb,gB,Bv,vy,cg⟩ := (table b y).mp by₀
+    haveₛ⟨f,f',A,u,fa,fA,Au,ux,cf⟩ := (table a x).mp ax
+    haveₛ⟨g,g',B,v,gb,gB,Bv,vy,cg⟩ := (table b y).mp by₀
     exact (next.relation f g a b fa gb).trans ((compare false fA gB Au Bv cf cg).trans
       (nested.relation u v x y ux vy).symm)
   haveₛ iso := smap_of_iso_l via [next.code, nested.code]
-  obtain_dep ⟨wf,_,Y₁,J₁,e₁,K₁,_,ty₁,dst₁,raw,bJ,_,_,_⟩ :=
-    (fillₛ nm_power_collapse_l via [next])
+  haveₛ⟨wf,_,Y₁,J₁,e₁,K₁,_,ty₁,dst₁,raw,bJ,_,_,_⟩ := nm_power_collapse_l via [next]
   obtainₛ inv, invb, invread := ⟪invₛ(i)⟫
   have good := wf_of_map_l Z wf (fn0_of_function_l kp invb.1.1) (fun a b x y ab ax by₀ =>
     (rel x y a b ((invread a x).mp ax) ((invread b y).mp by₀)).mpr ab)
   obtainₛ j₁, fj, cj := ⟪J₁ ∘ inv⟫
   have bj : M.IsSetBijectionFromTo I j₁ N Y₁ := ⟨⟨fj,fun a b x ax bx => by
-    obtain_dep ⟨_,u,au,ux⟩ := (cj a x).mp ax
+    haveₛ⟨_,u,au,ux⟩ := (cj a x).mp ax
     chaseₛ⟩,fun x hx => by
-    obtain_dep ⟨u,hu,ux⟩ := bJ.2 x hx
-    obtain_dep ⟨a,ha,au⟩ := invb.2 u hu
+    haveₛ⟨u,hu,ux⟩ := bJ.2 x hx
+    haveₛ⟨a,ha,au⟩ := invb.2 u hu
     exact ⟨a,ha,(cj a x).mpr ⟨ha,u,au,ux⟩⟩⟩
   have same a b x (ab : Rd_entry_d a b i) (bx : Rd_entry_d b x j₁) : Rd_entry_d a x J₁ := by
     chaseₛ
   have read a b x y (ax : Rd_entry_d a x j₁) (by₀ : Rd_entry_d b y j₁) : Rd_entry_d a b Q ↔ M.mem x y := by
-    obtain_dep ⟨_,u,au,ux⟩ := (cj a x).mp ax
-    obtain_dep ⟨_,v,bv,vy⟩ := (cj b y).mp by₀
+    haveₛ⟨_,u,au,ux⟩ := (cj a x).mp ax
+    haveₛ⟨_,v,bv,vy⟩ := (cj b y).mp by₀
     exact (rel u v a b ((invread a u).mp au) ((invread b v).mp bv)).symm.trans
       (raw.member_l (fn0_of_function_l kp bJ.1.1) bJ.1.2 ux vy)
   have graph : Wc_graph_d N Q j₁ := ⟨fj.1.1,fun a x ax => ⟨fj.input_mem_of_pairMember ax,
     fun b hb _ => (fj.2.2 b hb).imp fun _ h => h.2,fun y => by
       refine ⟨fun yx => ?_,fun ⟨b,_,ba,by₀⟩ => (read b a y x by₀ ax).mp ba⟩
-      obtain_dep ⟨b,hb,by₀⟩ := bj.2 y (ty₁ x (fj.output_mem_of_pairMember ax) y yx)
+      haveₛ⟨b,hb,by₀⟩ := bj.2 y (ty₁ x (fj.output_mem_of_pairMember ax) y yx)
       exact ⟨b,hb,(read b a y x by₀ ax).mpr yx,by₀⟩⟩⟩
   have elem := smap_of_iso_l I Z hw nested.code dst₁.1 bj (fun a b x y ax by₀ =>
     (read a b x y ax by₀).trans ⟨fun h => (dst₁.2 x y).mpr ⟨fj.output_mem_of_pairMember ax,
       fj.output_mem_of_pairMember by₀,h⟩,fun h => ((dst₁.2 x y).mp h).2.2⟩)
   -- 旧坐标的投影对应实际正规后继的常值嵌入。
-  obtain_dep ⟨a₀,fa,ids⟩ := fn0_identity_l kp n
+  haveₛ⟨a₀,fa,ids⟩ := fn0_identity_l kp n
   have sub : M.MemberSubset n m := fun x hx => (hm x).mpr (Or.inl hx)
   have fa' := fa.mono_target_l sub
   have fn := fn0_function_l kp fa
@@ -194,55 +193,55 @@ theoremₛ nm_power_iterate_l (hZFC)
     fun i _ j _ ij x y ix jy => ((ids j y).mp jy).2 ▸ ((ids i x).mp ix).2 ▸ ij⟩
   letₛ P := ⟪𝒫(D)⟫
   letₛ J := ⟪𝒫(E)⟫
-  obtain_dep ⟨t,ft,values,push⟩ := fillₛ nm_power_project_l via [he, vp]
+  haveₛ⟨t,ft,values,push⟩ := nm_power_project_l via [he, vp]
   have drop s a z (sd : M.mem s D) (ze : M.mem z E) (app : Nm_append_d Z n s a z) : Rd_entry_d z s t := by
     refine (values z s).mpr ⟨ze,(hd s).mp sd,fun i hi => ?_⟩
-    obtain_dep ⟨x,hx,ix⟩ := ((hd s).mp sd).2.1 i hi
+    haveₛ⟨x,hx,ix⟩ := ((hd s).mp sd).2.1 i hi
     exact_pack ⟨i,sub i hi,x,hx,(ids i i).mpr ⟨hi,rfl⟩,(app.2 i x).mpr (Or.inl ix),ix⟩
   have fs f := (functions f).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
   have gs g := (all g).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩
-  obtain_dep ⟨L,fL,cd⟩ := cp0_projection_l kp ft fs gs
+  haveₛ⟨L,fL,cd⟩ := cp0_projection_l kp ft fs gs
   have comp f g (h : Rd_entry_d f g L) := ((cd f g).mp h).2
-  obtain_dep ⟨l,il,lift,_⟩ := rp_full_projection_l I Z hP (FilterZF.maximal_relative_l kp oldU hP)
+  haveₛ⟨l,il,lift,_⟩ := rp_full_projection_l I Z hP (FilterZF.maximal_relative_l kp oldU hP)
     (FilterZF.maximal_relative_l kp newU hJ) push old next (fn0_function_l kp fL) comp
   have elm := rp_full_embedding_l hZFC hw src.1 hP oldU newU push old next (fun f => (fs f).mpr)
     (fun g => (gs g).mpr) (fn0_function_l kp fL) comp il lift
   have links a b : Rd_entry_d a b l ↔ ∃ f g, Rd_entry_d f a p ∧ Cp0_d E D X t f g ∧ Rd_entry_d g b q := by
     constructor
     · intro ab
-      obtain_dep ⟨f,fp⟩ := (old.map.range a).mp (il.1.input_mem_of_pairMember ab)
-      obtain_dep ⟨g,hg,fg⟩ := fL.2.1 f (old.map.projection.input_mem_of_pairMember fp)
-      obtain_dep ⟨b',_,gb⟩ := next.map.projection.2.2 g hg
+      haveₛ⟨f,fp⟩ := (old.map.range a).mp (il.1.input_mem_of_pairMember ab)
+      haveₛ⟨g,hg,fg⟩ := fL.2.1 f (old.map.projection.input_mem_of_pairMember fp)
+      haveₛ⟨b',_,gb⟩ := next.map.projection.2.2 g hg
       have eq := il.1.1.2 a b' b (lift f g a b' fg fp gb) ab
       exact ⟨f,g,fp,comp f g fg,eq ▸ gb⟩
     · rintro ⟨f,g,fp,c,gb⟩
       exact lift f g a b ((cd f g).mpr ⟨old.map.projection.input_mem_of_pairMember fp,c⟩) fp gb
   have constants {a b x y : M.Domain} (ab : Rd_entry_d a b l) (ax : Rd_entry_d a x j) (by₀ : Rd_entry_d b y i) :
       ∃ f, M.mem f F ∧ Rs_const_d k.val x f ∧ Rd_entry_d f y r := by
-    obtain_dep ⟨f,g,fp,c,gb⟩ := (links a b).mp ab
+    haveₛ⟨f,g,fp,c,gb⟩ := (links a b).mp ab
     have fG := old.map.projection.input_mem_of_pairMember fp
     have gG := next.map.projection.input_mem_of_pairMember gb
-    obtain_dep ⟨h,fh,gc⟩ := fillₛ nm_curry_l via [(gs g).mp gG]
-    obtain_dep ⟨B,hB,hp⟩ := old.map.projection.2.2 h ((functions h).mpr (fh.mono_target_l I own))
-    obtain_dep ⟨z,zY,Bz⟩ := collapse.1.1.2.2 B hB
+    haveₛ⟨h,fh,gc⟩ := nm_curry_l via [(gs g).mp gG]
+    haveₛ⟨B,hB,hp⟩ := old.map.projection.2.2 h ((functions h).mpr (fh.mono_target_l I own))
+    haveₛ⟨z,zY,Bz⟩ := collapse.1.1.2.2 B hB
     have zF := (fam z).mpr ⟨zY,dom fh hp Bz⟩
-    obtain_dep ⟨y',_,zy⟩ := nested.map.projection.2.2 z zF
+    haveₛ⟨y',_,zy⟩ := nested.map.projection.2.2 z zF
     have yy := fi.1.2 b y' y ((table b y').mpr ⟨g,h,B,z,gb,hp,Bz,zy,gc⟩) by₀
     refine ⟨z,zF,?_,yy ▸ zy⟩
     apply nm_power_constant_l Z hZFC hw oldU tx src ty dst functions old collapse κX κconst κp fp hp κj ax Bz
     refine ⟨D,oldU.1.2.1,fun s sd => ?_⟩
-    obtain_dep ⟨x,_,sx⟩ := ((fs f).mp fG).2.1 s sd
-    obtain_dep ⟨h,_,sh⟩ := fh.2.2 s sd
+    haveₛ⟨x,_,sx⟩ := ((fs f).mp fG).2.1 s sd
+    haveₛ⟨h,_,sh⟩ := fh.2.2 s sd
     refine ⟨x,h,sx,sh,fun a ak => ?_⟩
-    obtain_dep ⟨z,app,zf⟩ := nm_append_full_l Z on hm ((hd s).mp sd) ak
+    haveₛ⟨z,app,zf⟩ := nm_append_full_l Z on hm ((hd s).mp sd) ak
     have zx := (c.value_l ft ((fs f).mp fG) (drop s a z sd ((he z).mpr zf) app)).mpr sx
     exact ((gc s h).mp sh).2.2 a x |>.mpr ⟨ak,z,app,zx⟩
   obtainₛ j₀, jb, jr := ⟪invₛ(j)⟫
   have el := smap_of_iso_l I Z hw dst.1 old.code jb (fun a b x y ax by₀ =>
     (collapse.relation_l I Z hw old.code dst.1 ((jr a x).mp ax) ((jr b y).mp by₀)).symm)
-  obtain_dep ⟨s,es,cs⟩ := smap_comp_l I Z el elm
-  obtain_dep ⟨h,eh,ch⟩ := smap_comp_l I Z es iso
-  obtain_dep ⟨h₁,eh₁,ch₁⟩ := smap_comp_l I Z eh elem
+  haveₛ⟨s,es,cs⟩ := smap_comp_l I Z el elm
+  haveₛ⟨h,eh,ch⟩ := smap_comp_l I Z es iso
+  haveₛ⟨h₁,eh₁,ch₁⟩ := smap_comp_l I Z eh elem
   refine_pack ⟨F,e,r,N,Q,i,t,l,Y₁,K₁,e₁,j₁,J₁,h,h₁,internal,fam,nested,ij,iso,good,ty₁,dst₁,graph,bj,elem,raw,bJ,same,
     table,elm,ft,drop,links,eh,eh₁,?_,?_,ch₁⟩
   · intro a b x y ab ax by₀
@@ -250,14 +249,14 @@ theoremₛ nm_power_iterate_l (hZFC)
   · intro x y
     constructor
     · intro xy
-      obtain_dep ⟨hx,b,xb,by₀⟩ := (ch x y).mp xy
-      obtain_dep ⟨_,a,xa,ab⟩ := (cs x b).mp xb
+      haveₛ⟨hx,b,xb,by₀⟩ := (ch x y).mp xy
+      haveₛ⟨_,a,xa,ab⟩ := (cs x b).mp xb
       exact ⟨hx,constants ab ((jr x a).mp xa) by₀⟩
     · rintro ⟨hx,f,hf,fc,fy⟩
-      obtain_dep ⟨z,_,xz⟩ := eh.1.1.2.2 x hx
-      obtain_dep ⟨_,b,xb,bz⟩ := (ch x z).mp xz
-      obtain_dep ⟨_,a,xa,ab⟩ := (cs x b).mp xb
-      obtain_dep ⟨g,hg,gc,gz⟩ := constants ab ((jr x a).mp xa) bz
+      haveₛ⟨z,_,xz⟩ := eh.1.1.2.2 x hx
+      haveₛ⟨_,b,xb,bz⟩ := (ch x z).mp xz
+      haveₛ⟨_,a,xa,ab⟩ := (cs x b).mp xb
+      haveₛ⟨g,hg,gc,gz⟩ := constants ab ((jr x a).mp xa) bz
       have eq := rs_const_unique_l Z.1 ((fam f).mp hf).2 ((fam g).mp hg).2 fc gc
       exact nested.map.projection.1.2 f z y (eq.symm ▸ gz) fy ▸ xz
 

@@ -17,7 +17,7 @@ theoremₛ h_function_l (hZFC : M.Models ZFC) {ω χ H D F} (hω : M.IsOmega ω)
     M.mem F H := by
   let hZF := models_zf_l hZFC
   let I := InnerModel.kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨μ, hμ, hDμ⟩ := ZF.hmem_size_l I hZF ((hH D).mp hD)
+  haveₛ⟨μ, hμ, hDμ⟩ := ZF.hmem_size_l I hZF ((hH D).mp hD)
   obtainₛ R, hr := ⟪ranₛ(F)⟫
   have fn : M.IsSetFunctionFromTo I F D R := ⟨hf.1, hf.2.1, fun x hx =>
     (hf.2.2 x hx).imp fun y hy => ⟨(hr y).mpr ⟨x, hy.2⟩, hy.2⟩⟩

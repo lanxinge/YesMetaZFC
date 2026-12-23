@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderWindow
 import YesMetaZFC.Model.SetTheory.LevyReflection.Derived
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 比较矩阵在小壳和目标中的同步读取
 
@@ -54,23 +55,23 @@ private theoremₛ dj_table_image_l (kn : Rd_entry_d κ ν j) (ab : Rd_entry_d �
     ∃ R S, Rd_entry_d R S j ∧ Dj_less_table_d κ α f g R ∧ Dj_less_table_d ν β F G S := by
   have l := (KPi.models_iff_l.mp m.native).1
   have cl := rt_rd_closed_l m.trans m.ne_l l k
-  obtain_dep ⟨Q,qb,sq⟩ := ja_prod_l k cl (m.src_l kn) (m.src_l kn)
+  haveₛ⟨Q,qb,sq⟩ := ja_prod_l k cl (m.src_l kn) (m.src_l kn)
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ set! (p κ α f g) ⟪⌜dj_less_pair_m⌝ₚ(κ, α, f, g, p)⟫
     delta0 := deltaₛ dj_less_pair_delta_l .. }
   let ρ : Env M 4 := ⟨Fin.cases κ (Fin.cases α (Fin.cases f (fun _ => g))),fun _ => κ⟩
   have sat p : φ.denote ρ p ↔ Dj_less_pair_d κ α f g p := readₛ dj_less_pair_sat_l Z.1 ..
-  obtain_dep ⟨R,rb,cut⟩ := rt_delta_sep_l m.trans m.ne_l l φ ρ (by rowₛ) qb
+  haveₛ⟨R,rb,cut⟩ := rt_delta_sep_l m.trans m.ne_l l φ ρ (by rowₛ) qb
   have table : Dj_less_table_d κ α f g R := by
     refine ⟨fun p pr => (sq p).mp ((cut p).mp pr).1,fun i ik u uk => ⟨?_,?_⟩⟩
     · rintro ⟨p,pair,pr⟩
-      obtain_dep ⟨x,_,y,_,tag,rest⟩ := (sat p).mp ((cut p).mp pr).2
+      haveₛ⟨x,_,y,_,tag,rest⟩ := (sat p).mp ((cut p).mp pr).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair tag
       exact rest
     · intro val
-      obtain_dep ⟨p,pair⟩ := I.total i u
+      haveₛ⟨p,pair⟩ := I.total i u
       exact ⟨p,pair,(cut p).mpr ⟨(sq p).mpr ⟨i,ik,u,uk,pair⟩,(sat p).mpr ⟨i,ik,u,uk,pair,val⟩⟩⟩
-  obtain_dep ⟨S,rs⟩ := m.value_l rb
+  haveₛ⟨S,rs⟩ := m.value_l rb
   let ψ := dj_less_table_m (.newest : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   let σ (a b c d t : M.Domain) : Env M 5 :=
     ⟨Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (fun _ => t)))),fun _ => a⟩
@@ -90,17 +91,17 @@ theoremₛ Dj_compatible_d.compare_l .. (left : Dj_frame_d k κ E δ D r)
     (kn) (ab) (ff) (gg) (fn : Fn0_d ν β F) (gn : Fn0_d ν β G)
     (xd : M.mem ξ δ) (yd : M.mem η δ) :
     Dj_term_lt_d κ r f ξ g η ↔ Dj_term_lt_d ν s F ξ G η := by
-  obtain_dep ⟨R,S,rs,lo,hi⟩ := dj_table_image_l Z hw m kn ab ff gg
+  haveₛ⟨R,S,rs,lo,hi⟩ := dj_table_image_l Z hw m kn ab ff gg
   have rel : M.IsSetRelationOn I S ν := by
     constructor
     · intro x xs
       balance via [hi.1 x xs]
     · rintro i l ⟨x,pair,xs⟩
-      obtain_dep ⟨u,hu,v,hv,tag⟩ := hi.1 x xs
+      haveₛ⟨u,hu,v,hv,tag⟩ := hi.1 x xs
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair tag
       exact ⟨hu,hv⟩
-  obtain_dep ⟨T,rt,st⟩ := match' rs rel
-  obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
+  haveₛ⟨T,rt,st⟩ := match' rs rel
+  haveₛ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have fa := (map.function_l Z hw m.trans tr src dst kn ab ff).mpr fn
   have ga := (map.function_l Z hw m.trans tr src dst kn ab gg).mpr gn
   exact (left.read_l Z xd yd rt (lo.read_l fa ga)).trans

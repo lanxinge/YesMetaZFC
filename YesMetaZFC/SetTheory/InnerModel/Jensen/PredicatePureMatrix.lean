@@ -24,13 +24,13 @@ theoremₛ rth_arg_delta_l {d} (p F s t : Term d) : (rth_arg_m p F s t).IsDelta0
 
 theoremₛ Rth_arg_d.unique_l (h : Rth_arg_d p F s t) (g : Rth_arg_d p G u v) :
     F = G ∧ s = u ∧ t = v := by
-  obtain_dep ⟨_,_,_,_,_,tag⟩ := h
-  obtain_dep ⟨_,_,_,_,_,code⟩ := g
+  haveₛ⟨_,_,_,_,_,tag⟩ := h
+  haveₛ⟨_,_,_,_,_,code⟩ := g
   exact ((se_quad_l.mp tag).unique_l (se_quad_l.mp code)).2
 
 theoremₛ Rth_arg_d.mem_l (h) (tr : M.TransitiveSet X) (px : M.mem p X) :
     M.mem F X ∧ M.mem s X ∧ M.mem t X := by
-  obtain_dep ⟨_,_,_,_,_,tag⟩ := h
+  haveₛ⟨_,_,_,_,_,tag⟩ := h
   exact ((se_quad_l.mp tag).mem_l tr px).2
 
 theoremₛ Rth_arg_d.nonempty_l (h) : ∃ x, M.mem x p := by
@@ -38,20 +38,20 @@ theoremₛ Rth_arg_d.nonempty_l (h) : ∃ x, M.mem x p := by
 
 theoremₛ Rth_arg_d.separate_l (h) (g : Rth_arg_d q G u v) :
     ¬ Se_key_d p q := by
-  obtain_dep ⟨_,_,e,_,zero,tag⟩ := h
-  obtain_dep ⟨_,_,_,_,pair⟩ := se_quad_l.mp tag
+  haveₛ⟨_,_,e,_,zero,tag⟩ := h
+  haveₛ⟨_,_,_,_,pair⟩ := se_quad_l.mp tag
   intro key
   obtain rfl := (se_key_l pair).mp key
-  obtain_dep ⟨x,xq⟩ := g.nonempty_l
+  haveₛ⟨x,xq⟩ := g.nonempty_l
   exact zero x xq
 
 theoremₛ rth_arg_l (l : M.Models KP) (cl : Rd_closed_d X) (fx : M.mem F X)
     (sx : M.mem s X) (tx : M.mem t X) : ∃ p, M.mem p X ∧ Rth_arg_d p F s t := by
-  obtain_dep ⟨e,ex,empty⟩ := cl.numeral_l l fx 0
-  obtain_dep ⟨u,ux,st⟩ := cl.pair_l l sx tx
-  obtain_dep ⟨v,vx,fu⟩ := cl.pair_l l fx ux
-  obtain_dep ⟨p,px,ev⟩ := cl.pair_l l ex vx
-  obtain_dep ⟨w,wp,ew⟩ := (kpair_union_l M ev e).mpr (.inl rfl)
+  haveₛ⟨e,ex,empty⟩ := cl.numeral_l l fx 0
+  haveₛ⟨u,ux,st⟩ := cl.pair_l l sx tx
+  haveₛ⟨v,vx,fu⟩ := cl.pair_l l fx ux
+  haveₛ⟨p,px,ev⟩ := cl.pair_l l ex vx
+  haveₛ⟨w,wp,ew⟩ := (kpair_union_l M ev e).mpr (.inl rfl)
   exact ⟨p,px,w,wp,e,ew,empty,se_quad_l.mpr ⟨u,st,v,fu,ev⟩⟩
 
 /- 见证的十二个槽依次为 p,F,s,t,w,i,j,x,y,b,q,T。

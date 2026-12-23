@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Source.Elementary
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.SetTheory.Ideal.Nonstationary
 import YesMetaZFC.SetTheory.Pmax.Prep.SemiproperStationary
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationPartitionBranch
 /-! # 从同步捕获重建原分割列的实际分支 -/
@@ -28,25 +29,25 @@ theoremₛ co_partition_captured_branch_l {ω κ J S F Y b}
   obtainₛ (point) B, fn, values := ⟪n ∈ ω ↦ A ∈ P | A ∈ Y ∧ b ∈ A ∧ ∃ W, Rd_entry_d(n, W, F) ∧ A ∈ W⟫ using I
   case value =>
     intro n hn
-    obtain_dep ⟨W,nW⟩ := seq.2.2.1 n hn
-    obtain_dep ⟨A,aW,aY,ba⟩ := hit n W hn nW
+    haveₛ⟨W,nW⟩ := seq.2.2.1 n hn
+    haveₛ⟨A,aW,aY,ba⟩ := hit n W hn nW
     refine ⟨A, (power A).mpr ((seq.2.2.2.2.1 n W hn nW).2.1 A aW).1.1, ⟨aY,ba,W,nW,aW⟩, ?_⟩
     intro B hB
-    obtain_dep ⟨bY,bb,V,nV,bV⟩ := hB
+    haveₛ⟨bY,bb,V,nV,bV⟩ := hB
     have eq := seq.2.2.2.1 n W V nW nV
     exact (seq.2.2.2.2.1 n W hn nW).2.2.1 A aW B (eq.symm ▸ bV) (meet A B aY bY ba bb)
   have edge {n A} (h : Rd_entry_d n A B) := (values n A).mp h
   refine_pack ⟨B,?_,?_,fn.1.2,?_,?_,b,?_⟩
   · intro p hp
-    obtain_dep ⟨n,A,code⟩ := fn.1.1 p hp
+    haveₛ⟨n,A,code⟩ := fn.1.1 p hp
     exact ⟨n,A,(edge ⟨p,code,hp⟩).1,code⟩
   · chaseₛ
   · chaseₛ
   · intro n m A C hn succ nA mC
-    obtain_dep ⟨aY,ba,W,nW,aW⟩ := (edge nA).2
-    obtain_dep ⟨cY,bc,V,mV,cV⟩ := (edge mC).2
-    obtain_dep ⟨A',a'W,sub⟩ := seq.2.2.2.2.2 n m W V C hn succ nW mV cV
-    obtain_dep ⟨D,d,da,dc⟩ := meet A C aY cY ba bc
+    haveₛ⟨aY,ba,W,nW,aW⟩ := (edge nA).2
+    haveₛ⟨cY,bc,V,mV,cV⟩ := (edge mC).2
+    haveₛ⟨A',a'W,sub⟩ := seq.2.2.2.2.2 n m W V C hn succ nW mV cV
+    haveₛ⟨D,d,da,dc⟩ := meet A C aY cY ba bc
     have eq := (seq.2.2.2.2.1 n W hn nW).2.2.1 A aW A' a'W ⟨D,d,da,fun x hx => sub x (dc x hx)⟩
     exact eq.symm ▸ sub
   · balance via []
@@ -94,14 +95,14 @@ theoremₛ co_trace_stationary_meet_l {ω κ H c R Y d S b} (hw : M.IsOmega ω)
     have next β (βb : M.mem β b) : ∃ ξ, M.mem ξ b ∧ M.mem β ξ ∧ M.mem ξ C := by
       let ρ := envₛ[V | β, C]
       let φ : UnarySchema 2 := {code := closedₛ set! (x y z) ⟪y ∈ x ∧ x ∈ z⟫}
-      obtain_dep ⟨ξ,ξC,βξ⟩ := hc.2 β ((trace β).mp βb).2
+      haveₛ⟨ξ,ξC,βξ⟩ := hc.2 β ((trace β).mp βb).2
       have sat : φ.denote (image_env_l (N := M) Subtype.val ρ) ξ := ⟨βξ,ξC⟩
-      obtain_dep ⟨a,ha,ab,ac⟩ := pull φ (.conj (.mem _ _) (.mem _ _)) ρ (tr C (sub.subset C cY) ξ ξC) sat
+      haveₛ⟨a,ha,ab,ac⟩ := pull φ (.conj (.mem _ _) (.mem _ _)) ρ (tr C (sub.subset C cY) ξ ξC) sat
       exact ⟨a,(trace a).mpr ⟨ha,hc.1.1 a ac⟩,ab,ac⟩
     let ρ : Env V 1 := ⟨fun _ => ⟨C,cY⟩,fun _ => ⟨C,cY⟩⟩
     let φ : UnarySchema 1 := {code := .mem 0 1}
-    obtain_dep ⟨ξ,ξC,_⟩ := hc.2 b bκ
-    obtain_dep ⟨a,ha,ac⟩ := pull φ (.mem _ _) ρ (tr C (sub.subset C cY) ξ ξC) (show
+    haveₛ⟨ξ,ξC,_⟩ := hc.2 b bκ
+    haveₛ⟨a,ha,ac⟩ := pull φ (.mem _ _) ρ (tr C (sub.subset C cY) ξ ξC) (show
       φ.denote (image_env_l (N := M) Subtype.val ρ) ξ from ξC)
     exact hc.1.2 b bκ ⟨⟨a,(trace a).mpr ⟨ha,hc.1.1 a ac⟩,ac⟩,next⟩
   let ρ := envₛ[V | κ, A, B]
@@ -123,8 +124,8 @@ theoremₛ co_trace_stationary_meet_l {ω κ H c R Y d S b} (hw : M.IsOmega ω)
   intro missing
   have no x (xc : M.mem x C) (h : M.mem x A ∧ M.mem x B) : False :=
     missing ⟨x,(spec x).mpr ⟨hc.1.1 x xc,h⟩,xc⟩
-  obtain_dep ⟨C',cY,g⟩ := pull φ δ ρ (clubs C hc) ((read C).mpr ⟨hc,no⟩)
-  obtain_dep ⟨hc',bad⟩ := (read C').mp g
+  haveₛ⟨C',cY,g⟩ := pull φ δ ρ (clubs C hc) ((read C).mpr ⟨hc,no⟩)
+  haveₛ⟨hc',bad⟩ := (read C').mp g
   exact bad b (at_club cY hc') ⟨ba,bb⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -161,9 +162,9 @@ theoremₛ co_reflected_partition_branch_l (CM : M.Models ZFC) (ZE : E.Models ZF
   let I := kp_pair_l K
   obtainₛ o, empty := ⟪∅[M]⟫
   have small : M.CardinalLessOrEqual I o ω := ZF.exists_inclusionInjection Z I (fun x hx => (empty x hx).elim)
-  obtain_dep ⟨χ,H,cH,RH,T₀,T₁,T₂,T₃,Y,d,S,b,pack,sub,elem,_,_,closed,bX,bκ,trace,capture⟩ :=
-    (fillₛ sp_countable_families_l via [])
-  obtain_dep ⟨_,_,_,_,_,κY,_⟩ := pack.closed_props_l CM sub.subset closed
+  haveₛ⟨χ,H,cH,RH,T₀,T₁,T₂,T₃,Y,d,S,b,pack,sub,elem,_,_,closed,bX,bκ,trace,capture⟩ :=
+    sp_countable_families_l via []
+  haveₛ⟨_,_,_,_,_,κY,_⟩ := pack.closed_props_l CM sub.subset closed
   have tr := ZF.h_transitive_l I Z pack.hset
   have em {x y} : E.mem (e x) (e y) ↔ M.mem x y := image_member_l e ei ef
   have subimage {A B : M.Domain} (sub : M.MemberSubset A B) : E.MemberSubset (e A) (e B) := by
@@ -173,7 +174,7 @@ theoremₛ co_reflected_partition_branch_l (CM : M.Models ZFC) (ZE : E.Models ZF
   · intro n P hn nP
     obtain ⟨m,hm,rfl⟩ := (ef ω n).mp hn
     chaseₛ [rows] at m as ⟨A,_,mA⟩
-    obtain_dep ⟨B,a,bA,bY,atr,aB⟩ := capture m A mA
+    haveₛ⟨B,a,bA,bY,atr,aB⟩ := capture m A mA
     have eq := Z.1.eq_of_same_members a b (fun x => (atr x).trans (trace x).symm)
     have bB : M.mem b B := eq ▸ aB
     rcases exactRow m A B mA bA with ⟨P',mP',bP'⟩ | dis
@@ -182,7 +183,7 @@ theoremₛ co_reflected_partition_branch_l (CM : M.Models ZFC) (ZE : E.Models ZF
   · intro A B aY bY ba bb
     obtain ⟨A₀,aY₀,rfl⟩ := (ef Y A).mp aY
     obtain ⟨B₀,bY₀,rfl⟩ := (ef Y B).mp bY
-    obtain_dep ⟨D,d,da,db⟩ := co_trace_stationary_meet_l Z hw tr pack.hmem sub elem κY bκ trace
+    haveₛ⟨D,d,da,db⟩ := co_trace_stationary_meet_l Z hw tr pack.hmem sub elem κY bκ trace
       (fun C hC => ZF.h_subsets_l I Z pack.reg.isLimitOrdinal pack.hset (sub.subset κ κY) C hC.1.1)
       aY₀ bY₀ (em.mp ba) (em.mp bb)
     exact ⟨e D,(ns_pos_iff_stationary_l ns _).mpr (keep D d),subimage da,subimage db⟩

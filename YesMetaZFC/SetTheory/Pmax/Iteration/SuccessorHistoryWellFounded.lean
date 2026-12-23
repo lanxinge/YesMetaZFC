@@ -24,20 +24,20 @@ private theoremₛ il_pad_function_l (kp : M.Models KP) {w k D F}
     · rintro ⟨p,xy,hp⟩
       rcases (uni p).mp hp with h | h
       · exact .inl ⟨p,xy,h⟩
-      · obtain_dep ⟨a,ha,b,hb,ab⟩ := (hC p).mp h
+      · haveₛ⟨a,ha,b,hb,ab⟩ := (hC p).mp h
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M xy ab
         exact .inr ⟨((da x).mp ha).1,((da x).mp ha).2,(hW y).mp hb⟩
     · rintro (⟨p,xy,hp⟩ | ⟨xk,xw,eq⟩)
       · exact ⟨p,xy,inc p hp⟩
       · subst y
-        obtain_dep ⟨p,xw'⟩ := (kp_pair_l kp).total x w
+        haveₛ⟨p,xw'⟩ := (kp_pair_l kp).total x w
         exact ⟨p,xw',(uni p).mpr (.inr ((hC p).mpr ⟨x,(da x).mpr ⟨xk,xw⟩,w,(hW w).mpr rfl,xw'⟩))⟩
   refine ⟨G,⟨?_,?_,?_⟩,inc⟩
   · intro p hp
     rcases (uni p).mp hp with h | h
-    · obtain_dep ⟨x,xw,y,yd,xy⟩ := fn.1 p h
+    · haveₛ⟨x,xw,y,yd,xy⟩ := fn.1 p h
       balance via []
-    · obtain_dep ⟨x,xa,y,yw,xy⟩ := (hC p).mp h
+    · haveₛ⟨x,xa,y,yw,xy⟩ := (hC p).mp h
       balance via []
   · intro x xk
     by_cases xw : M.mem x w
@@ -88,7 +88,7 @@ theoremₛ il_cut_precipitous_l {c N R d D S m ω κ J P}
     (budget.1 _ budget.2.2.1) (budget.2.2.2.2.1 (e p) budget.2.2.1)
   intro F fn
   have wP : K.mem (e w) m₀ := (cut ω).mp wD
-  obtain_dep ⟨G,fg,sub⟩ := il_pad_function_l kpN ((image_subset_iff_l e ei full).mpr wk) wP fn
+  haveₛ⟨G,fg,sub⟩ := il_pad_function_l kpN ((image_subset_iff_l e ei full).mpr wk) wP fn
   have gM := budget.2.2.2.2.2 G fg
   exact (range F).mp (budget.2.2.2.2.1 G gM F sub)
 
@@ -185,7 +185,7 @@ private theoremₛ il_archived_successor_wf_l {ω c N R κ J n X S q ζ J' L b C
   have prX := il_native_precipitous_image_l Z hw src pre mq kp ww kζ jJ prec
   exact il_succ_external_wf_l Z pre dst archive hw (by chaseₛ)
     (by chaseₛ) kX thX ground.sep ground.power wf wm idX prX ground.enum (fun x => by
-      obtain_dep ⟨A,β,F,r⟩ := rankX x
+      haveₛ⟨A,β,F,r⟩ := rankX x
       exact ⟨A,r.1,r.2.1⟩)
 
 /-- 从原史提取实际后继商及前驱的根箭头，再在该前驱内取得所有所需公理和局部秩。 -/
@@ -201,7 +201,7 @@ theoremₛ il_lifted_successor_wf_l {ω z κ J V c m D N R : M.Domain} {v : Fin 
     (ib : Rd_entry_d i b (v 4)) (dst) :
     _root_.WellFounded (smdl_structure_l I (R := T) dst.2.1).mem := by
   have hi := (h.1.model_domain i).mpr ⟨b,ib⟩
-  obtain_dep ⟨H,n,X,S,q,ζ,J',f,L,b',C',T',l,_,kn,pre,zq,kζ,jJ,_,_,ib',_,archive⟩ := h.2.2.2.1 i k hi ik
+  haveₛ⟨H,n,X,S,q,ζ,J',f,L,b',C',T',l,_,kn,pre,zq,kζ,jJ,_,_,ib',_,archive⟩ := h.2.2.2.1 i k hi ik
   have wf := before n X S kn pre
   have mq := h.1.elementary z k q c N R n X S zq h.2.2.1.1 kn src pre
   have target := (archive.arrow_l Z).1
@@ -249,14 +249,14 @@ theoremₛ il_lifted_select_bad_limit_l {ω z κ J V c m D N R} {v}
     | h i ih =>
       intro bi
       by_cases earlier : ∃ k, M.mem k i ∧ Bad k
-      · obtain_dep ⟨k,ki,bk⟩ := earlier
-        obtain_dep ⟨j,le,bj,min⟩ := ih k ki bk
-        obtain_dep ⟨a,_,_,_,ia,_⟩ := bi
+      · haveₛ⟨k,ki,bk⟩ := earlier
+        haveₛ⟨j,le,bj,min⟩ := ih k ki bk
+        haveₛ⟨a,_,_,_,ia,_⟩ := bi
         have ii := (h.1.model_domain i).mpr ⟨a,ia⟩
         have ji := le.elim (fun eq => eq.symm ▸ ki) (fun jk => (h.1.order.ordinal.mem ii).transitive k ki j jk)
         exact ⟨j,Or.inr ji,bj,min⟩
       · exact ⟨i,Or.inl rfl,bi,fun k ki bk => earlier ⟨k,ki,bk⟩⟩
-  obtain_dep ⟨j,le,⟨a,B,S,ms,ja,bj⟩,min⟩ := find i ⟨b,C,T,dst,ib,bad⟩
+  haveₛ⟨j,le,⟨a,B,S,ms,ja,bj⟩,min⟩ := find i ⟨b,C,T,dst,ib,bad⟩
   have good k (kj : M.mem k j) n X U (kn : Rd_entry_d k n (v 4)) (pre : Smdl_d I n X U) :=
     Classical.byContradiction (fun hn => min k kj ⟨n,X,U,pre,kn,hn⟩)
   haveₛ lim := il_lifted_first_bad_limit_l via []

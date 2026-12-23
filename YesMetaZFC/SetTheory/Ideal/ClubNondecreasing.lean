@@ -26,11 +26,11 @@ theoremₛ oc_nondecreasing_first_l (o : M.IsOrdinal ξ)
       ∀ j y, M.PairMember I j y f → (M.mem j i ↔ M.mem y ξ) := by
   have ord := s.1.1.1
   obtainₛ B,t := ⟪i ∈ ρ | ∃ x, ⟨i,x⟩[_] ∈ f ∧ x ∉ ξ⟫ using I
-  obtain_dep ⟨y,yc,ny⟩ := reach
-  obtain_dep ⟨l,ly⟩ := (ran y).mp yc
-  obtain_dep ⟨i,ib,least⟩ := ord.least_eq_l Z.1 (fun j h => ((t j).mp h).1)
+  haveₛ⟨y,yc,ny⟩ := reach
+  haveₛ⟨l,ly⟩ := (ran y).mp yc
+  haveₛ⟨i,ib,least⟩ := ord.least_eq_l Z.1 (fun j h => ((t j).mp h).1)
     ⟨l,(t l).mpr ⟨(s.1.1.2.2 l).mpr ⟨y,ly⟩,y,ly,ny⟩⟩
-  obtain_dep ⟨ir,x,ix,nx⟩ := (t i).mp ib
+  haveₛ⟨ir,x,ix,nx⟩ := (t i).mp ib
   have oi := ord.mem ir
   have ox := s.1.2 i ir x ix
   have sub : M.MemberSubset ξ x := by
@@ -51,25 +51,25 @@ theoremₛ oc_nondecreasing_cut_l (o) (acc : Oc_acc_d C ξ)
     (reach) :
     ∃ i, M.mem i ρ ∧ M.IsLimitOrdinal i ∧ M.PairMember I i ξ f ∧
       ∀ j y, M.PairMember I j y f → (M.mem j i ↔ M.mem y ξ) := by
-  obtain_dep ⟨i,x,ir,ix,sub,cut⟩ := fillₛ oc_nondecreasing_first_l via []
+  haveₛ⟨i,x,ir,ix,sub,cut⟩ := oc_nondecreasing_first_l via []
   have ord := s.1.1.1
   have oi := ord.mem ir
   have lim : M.IsLimitOrdinal i := by
-    obtain_dep ⟨a,ax,ac⟩ := acc.1
-    obtain_dep ⟨j,ja⟩ := (ran a).mp ac
+    haveₛ⟨a,ax,ac⟩ := acc.1
+    haveₛ⟨j,ja⟩ := (ran a).mp ac
     refine ⟨oi,⟨j,(cut j a ja).mpr ax⟩,?_⟩
     intro u ui
-    obtain_dep ⟨z,uz⟩ := (s.1.1.2.2 u).mp (ord.transitive i ir u ui)
-    obtain_dep ⟨v,vx,zv,vc⟩ := acc.2 z ((cut u z uz).mp ui)
-    obtain_dep ⟨w,wv⟩ := (ran v).mp vc
+    haveₛ⟨z,uz⟩ := (s.1.1.2.2 u).mp (ord.transitive i ir u ui)
+    haveₛ⟨v,vx,zv,vc⟩ := acc.2 z ((cut u z uz).mp ui)
+    haveₛ⟨w,wv⟩ := (ran v).mp vc
     exact ⟨w,(cut w v wv).mpr vx,s.reflect_l I k uz wv zv⟩
-  obtain_dep ⟨g,D,res,r,un⟩ := cont.2 i ir x ⟨lim,ix⟩
+  haveₛ⟨g,D,res,r,un⟩ := cont.2 i ir x ⟨lim,ix⟩
   have eq : x = ξ := by
     apply Z.1.eq_of_same_members
     intro v
     refine ⟨fun vx => ?_,sub v⟩
-    obtain_dep ⟨z,zd,vz⟩ := (un v).mp vx
-    obtain_dep ⟨j,jz⟩ := (r z).mp zd
+    haveₛ⟨z,zd,vz⟩ := (un v).mp vx
+    haveₛ⟨j,jz⟩ := (r z).mp zd
     obtain ⟨ji,e⟩ := (res.2 j z).mp jz
     exact o.transitive z ((cut j z e).mp ji) v vz
   balance via []
@@ -78,9 +78,9 @@ theoremₛ oc_nondecreasing_range_l (o : M.IsOrdinal β) (sub : M.MemberSubset C
     (cof : Oc_unbounded_d β C) : Oc_club_d β C := by
   refine ⟨⟨sub,?_⟩,cof⟩
   intro ξ xb acc
-  obtain_dep ⟨y,yc,xy⟩ := cof ξ xb
+  haveₛ⟨y,yc,xy⟩ := cof ξ xb
   have ny : ¬ M.mem y ξ := fun yx => KP.mem_irrefl_d k y ((o.mem (sub y yc)).transitive ξ xy y yx)
-  obtain_dep ⟨i,_,_,ix,_⟩ := oc_nondecreasing_cut_l I Z s cont ran (o.mem xb) acc ⟨y,yc,ny⟩
+  haveₛ⟨i,_,_,ix,_⟩ := oc_nondecreasing_cut_l I Z s cont ran (o.mem xb) acc ⟨y,yc,ny⟩
   exact (ran ξ).mpr ⟨i,ix⟩
 
 end YesMetaZFC.SetTheory.Ideal

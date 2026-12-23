@@ -20,8 +20,8 @@ theoremₛ dj_lim_atom_l (k : M.Models KP) {α L Q G A p H R q C S E Y F V D i c
     (hq : Fn0_d α D Q) (ic : Rd_entry_d i c Q) (stage : Spred_d (kp_pair_l k) c X U S₀)
     (rx : Dj_lim_rep_d q F i x z) (ry : Dj_lim_rep_d q F i y t) :
     (M.mem x y ↔ M.mem z t) ∧ (M.mem x U ↔ M.mem z V) := by
-  obtain_dep ⟨u, B, ux, uq, bz⟩ := rx
-  obtain_dep ⟨v, K, vy, vq, kt⟩ := ry
+  haveₛ⟨u, B, ux, uq, bz⟩ := rx
+  haveₛ⟨v, K, vy, vq, kt⟩ := ry
   have uA := (lim.projection.bound_l uq).1
   have vA := (lim.projection.bound_l vq).1
   have ui := (sys.tags.index u i x ux).mpr uA
@@ -44,8 +44,8 @@ theoremₛ dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have one {x y z : M.Domain} (hy : Dj_lim_rep_d q F i x y) (hz : Dj_lim_rep_d q F i x z) : y = z := by
-    obtain_dep ⟨u, B, ux, uq, by'⟩ := hy
-    obtain_dep ⟨v, D, vx, vq, dz⟩ := hz
+    haveₛ⟨u, B, ux, uq, by'⟩ := hy
+    haveₛ⟨v, D, vx, vq, dz⟩ := hz
     obtain rfl := I.unique ux vx
     have eq := (fn0_function_l k lim.projection).1.2 u B D uq vq
     exact (fn0_function_l k iso.function).1.2 B y z by' (eq.symm ▸ dz)
@@ -58,12 +58,12 @@ theoremₛ dj_lim_project_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F D i 
     balance via [iso.function.2.1 B hB]
   case bound =>
     intro x y _ hy
-    obtain_dep ⟨_, _, _, _, by'⟩ := hy
+    haveₛ⟨_, _, _, _, by'⟩ := hy
     chaseₛ [iso]
   refine ⟨j, ⟨jfn, ?_⟩, read⟩
   intro x y z hx hy
-  obtain_dep ⟨u, B, ux, uq, bz⟩ := ((read x z).mp hx).2
-  obtain_dep ⟨v, K, vy, vq, kz⟩ := ((read y z).mp hy).2
+  haveₛ⟨u, B, ux, uq, bz⟩ := ((read x z).mp hx).2
+  haveₛ⟨v, K, vy, vq, kz⟩ := ((read y z).mp hy).2
   have eq := iso.injective B (iso.function.bound_l bz).1 K (iso.function.bound_l kz).1 z (iso.function.bound_l bz).2 bz kz
   have ui := (sys.tags.index u i x ux).mpr (lim.projection.bound_l uq).1
   have vi := (sys.tags.index v i y vy).mpr (lim.projection.bound_l vq).1
@@ -74,7 +74,7 @@ theoremₛ dj_lim_rep_comp_l (k) {α L Q G A p H R q C S F i j f x y z}
     (sys lim)
     (hj : M.mem j α) (hf : It_map_d G i j f) (hxy : Rd_entry_d x y f) (hy : Ep_at_d Q j y)
     (rep : Dj_lim_rep_d q F i x z) : Dj_lim_rep_d q F j y z := by
-  obtain_dep ⟨u, B, ux, uq, bz⟩ := rep
+  haveₛ⟨u, B, ux, uq, bz⟩ := rep
   obtain ⟨v, vy⟩ := (kp_pair_l k).total j y
   have vA := (sys.tags.nodes v).mpr ⟨j, y, hj, vy, hy⟩
   have uv := (sys.arrows u v i j x y ux vy).mpr ⟨(lim.projection.bound_l uq).1, vA, f, hf, hxy⟩
@@ -93,9 +93,9 @@ theoremₛ dj_lim_common_l (k) {α L Q G A p H R q C S E Y F D i}
   have ex' r := (lim.range (B r)).mp (bx r).1
   let u r := Classical.choose (ex' r)
   have uq r := Classical.choose_spec (ex' r)
-  obtain_dep ⟨j, hj, ij, v, vv⟩ := sys.system.finite_future_l hi u (fun r => (lim.projection.bound_l (uq r)).1)
+  haveₛ⟨j, hj, ij, v, vv⟩ := sys.system.finite_future_l hi u (fun r => (lim.projection.bound_l (uq r)).1)
   chaseₛ [hq] at j as ⟨c, _, jc⟩
-  obtain_dep ⟨X, R', stage⟩ := models j c jc
+  haveₛ⟨X, R', stage⟩ := models j c jc
   have label r := sys.tags.label_l (vv r).1
   let x r := Classical.choose (label r)
   have data r := Classical.choose_spec (label r)

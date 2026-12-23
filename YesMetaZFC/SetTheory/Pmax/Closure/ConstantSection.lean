@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CommonLos
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同正规商固定旧可数传递域 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,7 +26,7 @@ theoremₛ cl_work_omega_tail_l {ω δ X U d W T J Q}
   let φ : BinarySchema 1 := {code := closedₛ set! (y x _) ⟪y = x⟫}
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   have read x y : φ.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨f,fW,ff,hf⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
+  haveₛ⟨f,fW,ff,hf⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
     simp only [schema_read, φ]
     exact .atom ..)
     ρ (fun _ => ωW) ωW ωW (fun x hx => ⟨x,hx,(read x x).mpr rfl⟩)
@@ -34,7 +35,7 @@ theoremₛ cl_work_omega_tail_l {ω δ X U d W T J Q}
   have ok : L.mem o k := (height.2 o (nw.isOrdinal work.kp)).mpr
     ⟨⟨f,fW⟩,(co_injection_inside_l Z work.model work.transitive work.kp ωW ωW fW).mpr fi⟩
   haveₛ lim := co_hartogs_omega_limit_l .. nw height
-  obtain_dep ⟨H,hH,ht⟩ := oc_tail_club_l work.kp lim ok
+  haveₛ⟨H,hH,ht⟩ := oc_tail_club_l work.kp lim ok
   have out := (oc_club_transfer_l Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I work.model work.transitive) k H).mpr hH
   have bounded : Id_bounded_d k j := fun a ak => (mem a j).mpr (work.bounded a.val ((mem a k).mp ak))
@@ -56,13 +57,13 @@ theoremₛ cl_constant_predecessor_l {ω δ X U R a e f g}
     (gf : Fn0_d δ X g) (gc : ∀ i, M.mem i δ → Rd_entry_d i a g)
     (below : Rp_rel_d I X U R f g) :
     ∃ y, M.mem y a ∧ ∃ B, M.mem B U ∧ ∀ i, M.mem i B → Rd_entry_d i y f := by
-  obtain_dep ⟨A,aU,lt⟩ := below
-  obtain_dep ⟨H,hU,large⟩ := tail
-  obtain_dep ⟨D,dU,dA,dH⟩ := base.meet A H aU hU
+  haveₛ⟨A,aU,lt⟩ := below
+  haveₛ⟨H,hU,large⟩ := tail
+  haveₛ⟨D,dU,dA,dH⟩ := base.meet A H aU hU
   have ωX : M.mem ω X := by
-    obtain_dep ⟨W,_,_,_,_,sub,own,work⟩ := cover [δ] (by simpa using δX)
+    haveₛ⟨W,_,_,_,_,sub,own,work⟩ := cover [δ] (by simpa using δX)
     exact sub ω (work.transitive δ (own δ (by simp)) ω ωδ)
-  obtain_dep ⟨W,c,T,J,Q,sub,own,work⟩ := cover [ω,a,e,f,D]
+  haveₛ⟨W,c,T,J,Q,sub,own,work⟩ := cover [ω,a,e,f,D]
     (by simpa using ⟨ωX,aX,eX,fX,inSource D dU⟩)
   let φ : BinarySchema 3 := {
     code := closedₛ set! (y x z u v) ⟪∃ w ∈ z, ⌜rd_entry0_m⌝ₚ(x, w, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, v)⟫ }
@@ -72,10 +73,10 @@ theoremₛ cl_constant_predecessor_l {ω δ X U R a e f g}
     rfl
   have get i (id : M.mem i D) : ∃ y, M.mem y a ∧ Rd_entry_d i y f := by
     have iδ := base.bounds D dU i id
-    obtain_dep ⟨y,_,x,_,iy,ix,yx⟩ := lt i (dA i id)
+    haveₛ⟨y,_,x,_,iy,ix,yx⟩ := lt i (dA i id)
     have eq := (fn0_function_l K gf).1.2 i x a ix (gc i iδ)
     exact ⟨y,eq ▸ ((cl_mem_graph_l K rel).mp yx).2.2,iy⟩
-  obtain_dep ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
+  haveₛ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ
@@ -83,11 +84,11 @@ theoremₛ cl_constant_predecessor_l {ω δ X U R a e f g}
     (own D (by simp)) (own ω (by simp)) (fun i id => by
       chaseₛ)
   have rδ := rf.mono_target_l (ord.transitive ω ωδ)
-  obtain_dep ⟨n,_,B,bU,_,hit⟩ := norm D r dU (sub r rW) rδ
+  haveₛ⟨n,_,B,bU,_,hit⟩ := norm D r dU (sub r rW) rδ
     (fun i n ir => (ord.mem (base.bounds D dU i (rf.bound_l ir).1)).transitive ω
       (large i (dH i (rf.bound_l ir).1)) n (rf.bound_l ir).2)
-  obtain_dep ⟨i,ib⟩ := proper B bU
-  obtain_dep ⟨y,ya,_,yn⟩ := (sat i n).mp (read i n (hit i ib))
+  haveₛ⟨i,ib⟩ := proper B bU
+  haveₛ⟨y,ya,_,yn⟩ := (sat i n).mp (read i n (hit i ib))
   refine ⟨y,ya,B,bU,fun j jb => ?_⟩
   chaseₛ
 
@@ -108,10 +109,10 @@ theoremₛ cl_constant_section_l {ω δ X U R G c P C T a e g b}
       Rd_entry_d x z T ↔ M.mem y v := by
     constructor
     · intro xz
-      obtain_dep ⟨A,aU,s⟩ := (model.relation f h x z fx hz).mp xz
-      obtain_dep ⟨i,ia⟩ := proper A aU
+      haveₛ⟨A,aU,s⟩ := (model.relation f h x z fx hz).mp xz
+      haveₛ⟨i,ia⟩ := proper A aU
       have id := base.bounds A aU i ia
-      obtain_dep ⟨y',_,v',_,iy,iv,h⟩ := s i ia
+      haveₛ⟨y',_,v',_,iy,iv,h⟩ := s i ia
       have ey := (fn0_function_l K (fn fx)).1.2 i y' y iy (cf i id)
       have ev := (fn0_function_l K (fn hz)).1.2 i v' v iv (ch i id)
       exact ey ▸ ev ▸ ((cl_mem_graph_l K rel).mp h).2.2
@@ -121,28 +122,28 @@ theoremₛ cl_constant_section_l {ω δ X U R G c P C T a e g b}
           (cl_mem_graph_l K rel).mpr ⟨((fn fx).bound_l (cf i id)).2,((fn hz).bound_l (ch i id)).2,yv⟩⟩⟩
   have choose y (ya : M.mem y a) : ∃ f x, M.mem x D ∧ Rd_entry_d f x P ∧
       ∀ i, M.mem i δ → Rd_entry_d i y f := by
-    obtain_dep ⟨f,x,_,_,fx,h⟩ := fillₛ cl_common_constant_class_l via [ya, model.map]
+    haveₛ⟨f,x,_,_,fx,h⟩ := cl_common_constant_class_l via [ya, model.map]
     have cf i (id : M.mem i δ) := (h i y).mpr ⟨id,rfl⟩
     exact ⟨f,x,(below x).mpr ⟨by chaseₛ [model.map.projection] ,(hit fx gb cf ca).mpr ya⟩,fx,cf⟩
   have same {x z y v} (hx : ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f) (hy : ∃ f, Rd_entry_d f z P ∧ ∀ i, M.mem i δ → Rd_entry_d i v f) :
       (x = z → y = v) ∧ (y = v → x = z) := by
-    obtain_dep ⟨f,fx,cf⟩ := hx
-    obtain_dep ⟨h,hz,ch⟩ := hy
+    haveₛ⟨f,fx,cf⟩ := hx
+    haveₛ⟨h,hz,ch⟩ := hy
     have ker := rp_kernel_l I Z.1 base model.map fx hz
     constructor
     · intro eq
-      obtain_dep ⟨A,aU,agree⟩ := ker.mp eq
+      haveₛ⟨A,aU,agree⟩ := ker.mp eq
       chaseₛ
     · intro eq
       exact ker.mpr ⟨δ,base.top,fun i id => ⟨y,((fn fx).bound_l (cf i id)).2,cf i id,eq.symm ▸ ch i id⟩⟩
   obtainₛ F, fF, tab := ⟪x ∈ D ↦ y ∈ a | ∃ f, Rd_entry_d(f, x, P) ∧ ∀ i ∈ δ, Rd_entry_d(i, y, f)⟫ using I
   case total =>
     intro x xd
-    obtain_dep ⟨f,fx⟩ := (model.map.range x).mp ((below x).mp xd).1
-    obtain_dep ⟨y,ya,B,bu,fy⟩ := fillₛ cl_constant_predecessor_l via [
+    haveₛ⟨f,fx⟩ := (model.map.range x).mp ((below x).mp xd).1
+    haveₛ⟨y,ya,B,bu,fy⟩ := cl_constant_predecessor_l via [
       ((pool f).mp (model.map.projection.input_mem_of_pairMember fx)).1, fn gb,
       (model.relation f g x b fx gb).mp ((below x).mp xd).2]
-    obtain_dep ⟨q,z,_,qz,cy⟩ := choose y ya
+    haveₛ⟨q,z,_,qz,cy⟩ := choose y ya
     have eq := (rp_kernel_l I Z.1 base model.map fx qz).mpr ⟨B,bu,fun i ib =>
       ⟨y,((fn fx).bound_l (fy i ib)).2,fy i ib,cy i (base.bounds B bu i ib)⟩⟩
     balance [eq.symm]

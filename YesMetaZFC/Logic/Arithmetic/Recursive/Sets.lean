@@ -12,8 +12,8 @@ noncomputable def RecSet_d (P : Nat → Prop) : Prop := Ce_d P ∧ Ce_d (fun i =
 
 theoremₛ Ce_d.or_m {P Q} (hp : Ce_d P) (hq : Ce_d Q) :
     Ce_d (fun i => P i ∨ Q i) := by
-  obtain_dep ⟨p, h₁, ep⟩ := hp
-  obtain_dep ⟨q, h₂, eq⟩ := hq
+  haveₛ⟨p, h₁, ep⟩ := hp
+  haveₛ⟨q, h₂, eq⟩ := hq
   let a (z : Nat) := pair_l (fst_l z) (snd_l (snd_l z))
   let v (z : Nat) := if fst_l (snd_l z) = 0 then p (a z) else q (a z)
   have ha : primitive_l a := .pair .left (primitive_l.snd_m .right)

@@ -31,37 +31,37 @@ private theoremₛ Dj_reindex_d.limit_l (Z : M.Models ZF)
   have subY := oa.transitive y hy
   have ly := (r.limit_l k oa lim jy).1
   have sy := (m.at_l jy).mp sj
-  obtain_dep ⟨s,t,h,c,v,P₀,pref,oldLimit,legs⟩ := hist.limit y a Y W d S ly sy
+  haveₛ⟨s,t,h,c,v,P₀,pref,oldLimit,legs⟩ := hist.limit y a Y W d S ly sy
   have old := hist.prefix_l ly.1 subY pref
-  obtain_dep ⟨st,A,dst⟩ := hist.stages y a Y W d S sy
+  haveₛ⟨st,A,dst⟩ := hist.stages y a Y W d S sy
   obtain ⟨eq,access⟩ := oldLimit.access_l Z old dst
   subst A
   have table : M.IsSetFunction I P₀ ∧ M.IsDomainOf I y P₀ := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,p,_,_⟩ := oldLimit
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,p,_,_⟩ := oldLimit
     exact ⟨⟨p.1,p.2.1⟩,p.2.2.1⟩
   letₛ F := ⟪e ↾ j⟫ using I
   have fe : M.IsSetFunctionFromTo I F j y :=
     ⟨hF.isSetFunction he.1,hF.isDomainOf he.2.1 sub,fun i hi => (he.2.2 i (sub i hi)).imp fun x hx =>
       ⟨(r.order i j x y hx.2 jy).mp hi,(hF.2 i x).mpr ⟨hi,hx.2⟩⟩⟩
-  obtain_dep ⟨P,fp,dp,read⟩ := dj_table_pull_l Z fe table.1 table.2
+  haveₛ⟨P,fp,dp,read⟩ := dj_table_pull_l Z fe table.1 table.2
   have proj {i x f} (hi : M.mem i j) (ix : Rd_entry_d i x e) : Rd_entry_d i f P ↔ Rd_entry_d x f P₀ :=
     read i x f ((hF.2 i x).mpr ⟨hi,ix⟩)
   have maps i f : Rd_entry_d i f P ↔ M.mem i j ∧ It_map_d g i j f := by
     refine ⟨fun ip => ?_,fun ⟨hi,ij⟩ => ?_⟩
     · chaseₛ [dp, m.maps, legs, proj]
     · chaseₛ [proj, legs, r.order, m.maps]
-  obtain_dep ⟨l',q',g',b',u',p⟩ := dj_prefix_exists_l Z j l q g b u
+  haveₛ⟨l',q',g',b',u',p⟩ := dj_prefix_exists_l Z j l q g b u
   obtain ⟨d',linear⟩ := p.rel_diagram_l k m.diagram.relation m.diagram.linear lim.1 sub
   have codes i c X R (ic : Rd_entry_d i c q') (sm : Smdl_d I c X R) :
       ∃ B, M.TransitiveSet X ∧ Spred_d I c X B R := by
-    obtain_dep ⟨_,_,B,_,st,_,mx⟩ := m.diagram.source i c X R ((p.2.2.1.2 i c).mp ic).2 sm
-    obtain_dep ⟨_,_,hX⟩ := st.level
+    haveₛ⟨_,_,B,_,st,_,mx⟩ := m.diagram.source i c X R ((p.2.2.1.2 i c).mp ic).2 sm
+    haveₛ⟨_,_,hX⟩ := st.level
     exact ⟨B,ja_value_trans_l Kp hX,mx⟩
   have cone : Dj_cover_cone_d I j q' g' Y S P := by
     refine ⟨fp,dp,?_,?_,?_⟩
     · intro i f c X R ip ic sm
       obtain ⟨hi,ij⟩ := (maps i f).mp ip
-      obtain_dep ⟨B,_,src⟩ := codes i c X R ic sm
+      haveₛ⟨B,_,src⟩ := codes i c X R ic sm
       haveₛ e := m.diagram.arrows via [((p.2.2.1.2 i c).mp ic).2, sj.2.2.1, dst.2]
       exact ⟨e.inject,fun _ _ _ _ xy zw => spred_s1_atoms_l I k src dst.2 e xy zw⟩
     · intro i₁ i₂ f f₁ f₂ h12 h₁ h₂ x₁ x₂ z h1 h2
@@ -72,19 +72,19 @@ private theoremₛ Dj_reindex_d.limit_l (Z : M.Models ZF)
       chaseₛ [he] at i as ⟨x,_,ix⟩
       have xy := (r.order i j x y ix jy).mp hi
       have δy : M.mem δ y := ((r.range x).mp ⟨i,ix⟩).2.elim (fun e => e.symm ▸ xy) (ly.1.transitive x xy δ)
-      obtain_dep ⟨c,X,R,ic,sm⟩ := old.diagram.model_l δy
-      obtain_dep ⟨_,_,B,_,_,src⟩ := old.measured_l ic sm
-      obtain_dep ⟨f,df⟩ := hist.map_l (subY δ δy) hy (.inr δy)
+      haveₛ⟨c,X,R,ic,sm⟩ := old.diagram.model_l δy
+      haveₛ⟨_,_,B,_,_,src⟩ := old.measured_l ic sm
+      haveₛ⟨f,df⟩ := hist.map_l (subY δ δy) hy (.inr δy)
       let s : Dj_lim_node_m I t P₀ := ⟨δ,c,X,B,R,f,ic,(legs δ f).mpr ⟨δy,df⟩,src.2⟩
-      obtain_dep ⟨w,p,x,dp,_,_,xz⟩ := access.lift s z hz
+      haveₛ⟨w,p,x,dp,_,_,xz⟩ := access.lift s z hz
       have wy := ((legs w.index w.map).mp w.map_in).1
       have δw := old.diagram.order.forward δ w.index (old.diagram.map_bound_l dp)
-      obtain_dep ⟨i',iw⟩ := (r.range w.index).mpr ⟨subY _ wy,δw⟩
+      haveₛ⟨i',iw⟩ := (r.range w.index).mpr ⟨subY _ wy,δw⟩
       have hi' := (fillₛ r.order .. iw jy).mpr wy
       exact ⟨i',w.map,x,(proj hi' iw).mpr w.map_in,xz⟩
-  obtain_dep ⟨T,P₁,H,R,q₁,c₁,C,S₁,E,raw⟩ := fillₛ dj_limit_raw_l via [lim.2.1]
-  obtain_dep ⟨F₁,iso,mark,pp⟩ := raw.readback_l Z d' cone (by
-    obtain_dep ⟨_,_,hY⟩ := st.level
+  haveₛ⟨T,P₁,H,R,q₁,c₁,C,S₁,E,raw⟩ := dj_limit_raw_l via [lim.2.1]
+  haveₛ⟨F₁,iso,mark,pp⟩ := raw.readback_l Z d' cone (by
+    haveₛ⟨_,_,hY⟩ := st.level
     balance [ja_value_trans_l]) dst.2
   have db' := p.2.2.2.2.1.domain_l k m.diagram.index_domain sub
   refine ⟨l',q',g',b',u',P,p,⟨T,P₁,H,R,q₁,c₁,C,S₁,E,F₁,raw,iso,mark,pp,?_,?_⟩,maps⟩
@@ -101,16 +101,16 @@ theoremₛ Dj_history_d.tail_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have eF := r.inject.1
-  obtain_dep ⟨l,q,g,b,u,m⟩ := hist.reindex_l Z r
+  haveₛ⟨l,q,g,b,u,m⟩ := hist.reindex_l Z r
   have read {i a X V c R} (s : Dj_at_d q b u i a X V c R) : ∃ x, Rd_entry_d i x e :=
     (eF.2.2 i ((m.diagram.index_domain i).mpr ⟨a,s.1⟩)).imp fun _ h => h.2
   refine ⟨l,q,g,b,u,⟨m.diagram.relation,(fun i hi j hj => m.diagram.linear i j hi hj),m.diagram.index_function,m.diagram.index_domain,
     m.measure_function,m.measure_domain,?_,m.diagram.critical,?_,?_,?_⟩,m⟩
   · intro i a X V c R s
-    obtain_dep ⟨x,ix⟩ := read s
+    haveₛ⟨x,ix⟩ := read s
     balance [hist.stages, ((m.at_l ix).mp s)]
   · intro z b X V d S zero sz
-    obtain_dep ⟨x,zx⟩ := read sz
+    haveₛ⟨x,zx⟩ := read sz
     have eδ := r.root_l ((hist.index_domain δ).mpr ⟨a,sδ.1⟩) zero zx
     subst x
     have old := (m.at_l zx).mp sz
@@ -120,9 +120,9 @@ theoremₛ Dj_history_d.tail_l (Z)
       (smdl_unique_l I ((smdl0_iff_l k).mp old.2.2.2) ((smdl0_iff_l k).mp sδ.2.2.2)).1,
       hist.measure_function.2 δ V W old.2.1 sδ.2.1⟩
   · intro i j a X V c R b Y W d S ij si sj
-    obtain_dep ⟨x,ix⟩ := read si
-    obtain_dep ⟨y,jy⟩ := read sj
-    obtain_dep ⟨f,xy,next⟩ := fillₛ hist.successor ..
+    haveₛ⟨x,ix⟩ := read si
+    haveₛ⟨y,jy⟩ := read sj
+    haveₛ⟨f,xy,next⟩ := hist.successor ..
       (r.successor_l Z hist.diagram.order.ordinal ij ix jy) ((m.at_l ix).mp si) ((m.at_l jy).mp sj)
     exact ⟨f,by balance [Iff.mpr, m.maps] ,next⟩
   · intro j a Y W d S lim sj

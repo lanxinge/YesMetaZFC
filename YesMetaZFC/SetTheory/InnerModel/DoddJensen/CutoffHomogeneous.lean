@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CutoffReflection
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHomogeneous
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureComplete
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 截断层中短族的同时齐化
 
@@ -51,24 +52,24 @@ theoremₛ Dj_cutoff_d.homogeneous_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
     delta0 := deltaₛ dj_color_delta_l .. }
   have read i H : φ.denote ρ i H ↔ Dj_color_d ω S A E i H := readₛ dj_color_sat_l Z.1 ..
   have pick H i : ψ.toBinarySchema.denote ρ H i ↔ Dj_color_d ω S A E i H := readₛ dj_color_sat_l Z.1 ..
-  obtain_dep ⟨B, by', reflect⟩ := cut.reflect_family_l C hw wk (low α ak) ρ inside
-  obtain_dep ⟨T, trace⟩ := ra_cut_exists_l k V B
+  haveₛ⟨B, by', reflect⟩ := cut.reflect_family_l C hw wk (low α ak) ρ inside
+  haveₛ⟨T, trace⟩ := ra_cut_exists_l k V B
   have ty := (ja_value_closed_l K cut.limit.1 ly).2 B by' T trace
   have tv : M.MemberSubset T V := fun x xt => (trace.1 x xt).2
   have total i (ia : M.mem i α) : ∃ H, M.mem H T ∧ ψ.toBinarySchema.denote ρ H i := by
     chaseₛ [arity] at i as ⟨n, nw, edge⟩
-    obtain_dep ⟨H, hv, color⟩ := st.homogeneous_l C hw cc nw (tr α (low α ak) i ia) ey
+    haveₛ⟨H, hv, color⟩ := st.homogeneous_l C hw cc nw (tr α (low α ak) i ia) ey
     have inc s (ss : M.mem s S) (fs : Fn0_d n H s) : M.IsIncreasingOrdinalSequence I s n := by
-      obtain_dep ⟨m, _, fm, is'⟩ := (space s).mp ss
+      haveₛ⟨m, _, fm, is'⟩ := (space s).mp ss
       exact fm.domain_eq_l Z.1 fs ▸ is'
     have val : Dj_color_d ω S A E i H := by
       intro m _ im
       obtain rfl := (fn0_function_l k arity).1.2 i n m edge im
       exact color.imp (fun pos s ss fs => pos s fs (inc s ss fs)) (fun neg s ss fs => neg s fs (inc s ss fs))
-    obtain_dep ⟨D, db, mark, sat⟩ := reflect φ i ia H (cut.trace.1 H hv).1 ((read i H).mpr val)
+    haveₛ⟨D, db, mark, sat⟩ := reflect φ i ia H (cut.trace.1 H hv).1 ((read i H).mpr val)
     exact ⟨D, trace.2 D db (mark hv), (pick D i).mpr ((read i D).mp sat)⟩
-  obtain_dep ⟨f, fy, ff, all⟩ := ja_uniform_l Z cut.limit.1 ly (low α ak) ty ψ ρ inside total
-  obtain_dep ⟨H, _, hv, meet⟩ := st.complete_l Z ty tv ak fy ff
+  haveₛ⟨f, fy, ff, all⟩ := ja_uniform_l Z cut.limit.1 ly (low α ak) ty ψ ρ inside total
+  haveₛ⟨H, _, hv, meet⟩ := st.complete_l Z ty tv ak fy ff
   refine ⟨H, hv, fun i n edge => ?_⟩
   obtain ⟨ia, nw⟩ := arity.bound_l edge
   chaseₛ [ff] at i as ⟨D, dt, id'⟩

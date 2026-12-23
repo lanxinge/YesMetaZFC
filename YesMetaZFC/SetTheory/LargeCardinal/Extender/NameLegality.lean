@@ -42,7 +42,7 @@ theoremₛ eg_tuple_formula_l :
       (φ.denote ((σ.push i₁).push i₀) p ↔ Eg_tuple_d ω d s) := by
   let body := set! (s ω d) ⟪⌜eg_tuple_m⌝ₚ(ω, d, s)⟫
   have closed : body.FreeClosed := by closedₛ [body]
-  obtain_dep ⟨q,cq,holds⟩ := read.truth_l (pr_base_m body) (pr_base_closed_l _ closed)
+  haveₛ⟨q,cq,holds⟩ := read.truth_l (pr_base_m body) (pr_base_closed_l _ closed)
   refine ⟨⟨closedₛ[cq] q⟩,fun p s sx ps => ?_⟩
   let v : Fin 3 → N.Domain := [p, i₀, i₁].get
   let η : Env U 3 := ⟨fun i => [⟨s,sx⟩,⟨ω,wx⟩,⟨d,dx⟩].get i,fun _ => ⟨s,sx⟩⟩
@@ -57,7 +57,7 @@ theoremₛ eg_valid_formula_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β) (h
       (φ.denote ((σ.push i₁).push i₀) p t ↔ Eg_valid_d ω d β a x) := by
   let body := set! (ξ x a ω d) ⟪⌜eg_valid_at_m⌝ₚ(ω, d, ξ, a, x)⟫
   have closed : body.FreeClosed := by closedₛ [body]
-  obtain_dep ⟨q,cq,holds⟩ := read.truth_l (.existsE (pr_base_m body)) (pr_base_closed_l _ closed)
+  haveₛ⟨q,cq,holds⟩ := read.truth_l (.existsE (pr_base_m body)) (pr_base_closed_l _ closed)
   refine ⟨⟨closedₛ[cq] q⟩,fun p t a x ax xx pa tX => ?_⟩
   let v : Fin 4 → N.Domain := [t, p, i₀, i₁].get
   let η : Env U 4 := ⟨fun i => [⟨x,xx⟩,⟨a,ax⟩,⟨ω,wx⟩,⟨d,dx⟩].get i,fun _ => ⟨x,xx⟩⟩
@@ -72,7 +72,7 @@ theoremₛ eg_valid_formula_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal β) (h
   · rintro ⟨u,ou,n,nw,inj,ar⟩
     exact ⟨n,nw,eg_support_mono_l k inj (lim.1.transitive u.val ((ht _).mpr ⟨u.property,ou⟩)),ar⟩
   · rintro ⟨n,nw,inj,ar⟩
-    obtain_dep ⟨u,ub,small⟩ := fillₛ eg_support_bound_l via []
+    haveₛ⟨u,ub,small⟩ := eg_support_bound_l via []
     exact ⟨⟨u,((ht u).mp ub).1⟩,lim.1.mem ub,n,nw,small,ar⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

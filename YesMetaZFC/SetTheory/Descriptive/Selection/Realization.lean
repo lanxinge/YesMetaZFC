@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Selection.Clique
 import YesMetaZFC.Model.SetTheory.EnumeratedChoice
 import YesMetaZFC.SetTheory.CountableChain
 import YesMetaZFC.SetTheory.FunctionRetraction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数要求下逐一实现核中的每个部分解
 
@@ -30,36 +31,36 @@ theoremₛ Dpc_kernel_d.realize_l (pu : M.mem p U) :
   have valid {q} (qu : M.mem q U) := (pool.2 q (hist.2.2.1 _ qu)).1
   by_cases yes : ∃ d, M.mem d D
   case neg => exact ⟨p,⟨valid pu,fun _ h => (yes ⟨_,h⟩).elim⟩,fun _ t => t⟩
-  obtain_dep ⟨d,dd⟩ := yes
-  obtain_dep ⟨g,inj⟩ := sm
-  obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I Z inj (fun _ t => t) dd
+  haveₛ⟨d,dd⟩ := yes
+  haveₛ⟨g,inj⟩ := sm
+  haveₛ⟨e,fe,back⟩ := ZF.injection_retract_l I Z inj (fun _ t => t) dd
   let φ : UnarySchema 2 := {code := closedₛ set! (q d p) ⟪⌜dpc_hit_m⌝ₚ(p, d, q)⟫}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => p⟩
   have sat p d q : φ.denote ((ρ.push p).push d) q ↔ Dpc_hit_d p d q := readₛ dpc_hit_sat_l ..
-  obtain_dep ⟨f,fn,zero,step⟩ := dc.parameter_l I Z hw φ ρ fe pu (by
+  haveₛ⟨f,fn,zero,step⟩ := dc.parameter_l I Z hw φ ρ fe pu (by
     intro q a qu ad
-    obtain_dep ⟨r,ru,more⟩ := hist.2.2.2.1 q qu a ad
+    haveₛ⟨r,ru,more⟩ := hist.2.2.2.1 q qu a ad
     exact ⟨r,ru,(sat q a r).mpr more⟩)
   have inc := ZF.cc_increasing_of_successor_l I Z hw fn (by
     intro i j q r ij iq jr
-    obtain_dep ⟨a,_,ia⟩ := fe.2.2 i (fn.input_mem_of_pairMember iq)
+    haveₛ⟨a,_,ia⟩ := fe.2.2 i (fn.input_mem_of_pairMember iq)
     exact ((sat q a r).mp (fillₛ step via [])).1)
   obtainₛ G,ran := ⟪ranₛ(f)⟫ via fn
   obtainₛ S,un := ⟪⋃G⟫
   have below {i q} (iq : Rd_entry_d i q f) : M.MemberSubset q S :=
     fun x h => (un x).mpr ⟨q,(ran _).mpr ⟨i,iq⟩,h⟩
   have read {x} (xs : M.mem x S) : ∃ i q, Rd_entry_d i q f ∧ M.mem x q := by
-    obtain_dep ⟨q,qg,xq⟩ := (un x).mp xs
-    obtain_dep ⟨i,iq⟩ := (ran q).mp qg
+    haveₛ⟨q,qg,xq⟩ := (un x).mp xs
+    haveₛ⟨i,iq⟩ := (ran q).mp qg
     exact ⟨i,q,iq,xq⟩
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   refine ⟨S,⟨⟨?_,?_⟩,?_⟩,below (zero o empty)⟩
   · intro x xs
-    obtain_dep ⟨i,q,iq,xq⟩ := read xs
+    haveₛ⟨i,q,iq,xq⟩ := read xs
     exact (valid (fn.output_mem_of_pairMember iq)).1 _ xq
   · intro x xs y ys
-    obtain_dep ⟨i,q,iq,xq⟩ := read xs
-    obtain_dep ⟨j,r,jr,yr⟩ := read ys
+    haveₛ⟨i,q,iq,xq⟩ := read xs
+    haveₛ⟨j,r,jr,yr⟩ := read ys
     have vq := valid (fn.output_mem_of_pairMember iq)
     have vr := valid (fn.output_mem_of_pairMember jr)
     rcases (hw.isOrdinal k).compare_eq_l Z.1 (fn.input_mem_of_pairMember iq)
@@ -69,23 +70,23 @@ theoremₛ Dpc_kernel_d.realize_l (pu : M.mem p U) :
     · exact vr.2 _ (inc _ _ _ _ ij iq jr _ xq) _ yr
     · exact vq.2 _ xq _ (inc _ _ _ _ ji jr iq _ yr)
   · intro a ad
-    obtain_dep ⟨i,iw,ai⟩ := inj.1.2.2 _ ad
-    obtain_dep ⟨j,ij,jw⟩ := hw.1.2 _ iw
-    obtain_dep ⟨q,_,iq⟩ := fn.2.2 _ iw
-    obtain_dep ⟨r,_,jr⟩ := fn.2.2 _ jw
-    obtain_dep ⟨x,xr,xa⟩ := ((sat q a r).mp (fillₛ step via [back _ _ ai])).2
+    haveₛ⟨i,iw,ai⟩ := inj.1.2.2 _ ad
+    haveₛ⟨j,ij,jw⟩ := hw.1.2 _ iw
+    haveₛ⟨q,_,iq⟩ := fn.2.2 _ iw
+    haveₛ⟨r,_,jr⟩ := fn.2.2 _ jw
+    haveₛ⟨x,xr,xa⟩ := ((sat q a r).mp (fillₛ step via [back _ _ ai])).2
     balance via []
 
 theoremₛ Dpc_kernel_d.points_l (un : M.IsUnionOf X U) (x : M.Domain) :
     M.mem x X ↔ ∃ S, Dpc_select_d A R D S ∧ M.mem x S := by
   constructor
   · intro h
-    obtain_dep ⟨p,pu,xp⟩ := (un x).mp h
-    obtain_dep ⟨S,ok,sub⟩ := fillₛ hist.realize_l via []
+    haveₛ⟨p,pu,xp⟩ := (un x).mp h
+    haveₛ⟨S,ok,sub⟩ := hist.realize_l via []
     balance via []
   · rintro ⟨S,ok,xs⟩
-    obtain_dep ⟨o,op,empty⟩ := pool.1
-    obtain_dep ⟨p,pp,ps,_,xp⟩ := ok.extend_l pool op (fun _ h => (empty _ h h).elim) xs
+    haveₛ⟨o,op,empty⟩ := pool.1
+    haveₛ⟨p,pp,ps,_,xp⟩ := ok.extend_l pool op (fun _ h => (empty _ h h).elim) xs
     exact (un x).mpr ⟨p,ok.survive_l k pool hist pp ps,xp⟩
 
 end YesMetaZFC.SetTheory.Descriptive

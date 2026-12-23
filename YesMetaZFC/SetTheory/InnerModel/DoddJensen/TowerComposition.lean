@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同坐标上的存在投影律
 -/
@@ -29,8 +30,8 @@ theoremₛ decide_l {ξ f g P} (xd : M.mem ξ δ) (fg : M.mem f a.G) (gg : M.mem
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨Fin.cases a.D (Fin.cases f (Fin.cases g (fun _ => P))), fun _ => δ⟩
-  obtain_dep ⟨_,_,oa,lev⟩ := t.host.2
-  obtain_dep ⟨T, ct, sep⟩ := ja_separation_l Z oa lev t.host.1 φ ρ (by rowₛ)
+  haveₛ⟨_,_,oa,lev⟩ := t.host.2
+  haveₛ⟨T, ct, sep⟩ := ja_separation_l Z oa lev t.host.1 φ ρ (by rowₛ)
   apply (t.root.frame_l Z).dichotomy_l Z xd (t.power T (fun i hi => ((sep i).mp hi).1) ct)
   intro i
   refine (sep i).trans (and_congr_right fun _ => ?_)
@@ -57,18 +58,18 @@ theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
   have ud := s.bound_l Z (x := ⟨f, ξ, fg, xd⟩) fu
   have vd := s.bound_l Z (x := ⟨g, ξ, gg, xd⟩) gv
   by_cases uv : Rd_entry_d u v Q
-  · obtain_dep ⟨z, zd, uz, zv⟩ := (dst u ud v vd).mp uv
-    obtain_dep ⟨h, hz⟩ := s.onto_l Z zd
+  · haveₛ⟨z, zd, uz, zv⟩ := (dst u ud v vd).mp uv
+    haveₛ⟨h, hz⟩ := s.onto_l Z zd
     suffices hit : Dj_at_seed_d j ξ (fun i => ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d i y g ∧ Rd_entry_d x y P) by
       refine hit.mono_l ?_
       chaseₛ
     apply (t.decide_l Z xd fg gg cp).resolve_right
     intro no
-    obtain_dep ⟨η, p, q, yd, xp, hq⟩ := s.joint xd h.index
-    obtain_dep ⟨f', f'g, pf, f'u⟩ := s.reindex_l Z yd xd xp fg fu
-    obtain_dep ⟨g', g'g, pg, g'v⟩ := s.reindex_l Z yd xd xp gg gv
-    obtain_dep ⟨h', h'g, _, h'z⟩ := s.reindex_l Z yd h.index hq h.member hz
-    obtain_dep ⟨i, ⟨d, id', miss⟩, left, right⟩ := s.realize_l Z (s.pull_l Z yd xp no)
+    haveₛ⟨η, p, q, yd, xp, hq⟩ := s.joint xd h.index
+    haveₛ⟨f', f'g, pf, f'u⟩ := s.reindex_l Z yd xd xp fg fu
+    haveₛ⟨g', g'g, pg, g'v⟩ := s.reindex_l Z yd xd xp gg gv
+    haveₛ⟨h', h'g, _, h'z⟩ := s.reindex_l Z yd h.index hq h.member hz
+    haveₛ⟨i, ⟨d, id', miss⟩, left, right⟩ := s.realize_l Z (s.pull_l Z yd xp no)
       (s.inter_l Z (l.at_l yd f'g h'g f'u h'z) (r.at_l yd h'g g'g h'z g'v))
     have ik := (xp.1.bound_l id').1
     chaseₛ [pf.1] at i as ⟨x, xa, ix⟩
@@ -76,8 +77,8 @@ theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
     chaseₛ [(s.functions _ h'g)] at i as ⟨w, wa, iw⟩
     exact miss ⟨x, y, (pf.value_l xp.1 ff id').mp ix, (pg.value_l xp.1 gf id').mp iy,
       (src x (sub x xa) y (sub y ya)).mpr ⟨w, sub w wa, (left x w ix iw).mpr uz, (right w y iw iy).mpr zv⟩⟩
-  · obtain_dep ⟨h, hg, pick⟩ := t.select_l Z cr cs mins fg gg
-    obtain_dep ⟨z, zd, hz⟩ := s.value_l Z ⟨h, ξ, hg, xd⟩
+  · haveₛ⟨h, hg, pick⟩ := t.select_l Z cr cs mins fg gg
+    haveₛ⟨z, zd, hz⟩ := s.value_l Z ⟨h, ξ, hg, xd⟩
     refine (s.inter_l Z (l.at_l xd fg hg fu hz) (r.at_l xd hg gg hz gv)).mono_l ?_
     intro i hit x y ix iy
     refine iff_of_false (fun xy => ?_) uv

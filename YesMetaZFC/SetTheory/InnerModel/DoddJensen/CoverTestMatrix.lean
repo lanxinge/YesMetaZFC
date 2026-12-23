@@ -21,9 +21,9 @@ theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D) {φ}
     Dj_matrix_in_d v L (Dj_apply_d f g P) := by
   obtain ⟨fn,fa⟩ := (pool f).mp fd
   obtain ⟨gn,ga⟩ := (pool g).mp gd
-  obtain_dep ⟨p,px,fp⟩ := h.term_l Z fa
-  obtain_dep ⟨q,qx,gq⟩ := h.term_l Z ga
-  obtain_dep ⟨t,tx,truth⟩ := h.grade.binary_l Z h.omega h.ordinal h.level
+  haveₛ⟨p,px,fp⟩ := h.term_l Z fa
+  haveₛ⟨q,qx,gq⟩ := h.term_l Z ga
+  haveₛ⟨t,tx,truth⟩ := h.grade.binary_l Z h.omega h.ordinal h.level
     (ja_value_closed_l K h.ordinal h.level) (ra_order_coherence_l K h.index h.order).2.1 h.model px qx hd cl
   let T := h.T
   letₛ W := ⟪w ∈ (v ×ₖ v as Q) | Ra_pos_d(X,T,t,w)⟫ with cut
@@ -39,7 +39,7 @@ theoremₛ matrix_l (fd : M.mem f D) (gd : M.mem g D) {φ}
     have wq := (hQ w).mpr ⟨i,iv,j,jv,pair⟩
     exact ((cut w).trans (and_iff_right wq)).trans
       (((truth pair (fp i x ix) (gq j y jy)).trans (read _)).trans (dj_apply_iff_l fn gn ix jy P).symm)
-  obtain_dep ⟨w,tag⟩ := I.total i j
+  haveₛ⟨w,tag⟩ := I.total i j
   exact ⟨fun ⟨z,pair,zw⟩ => (val z pair).mp zw,fun yes => ⟨w,tag,(val w tag).mpr yes⟩⟩
 
 omit ve pool in
@@ -49,8 +49,8 @@ theoremₛ family_l : Dj_family_d k R η L a X N r h.Ξ := by
   refine ⟨frame.toRa_delta_map_d,frame.ordinal,frame.level,frame.limit,frame.raise,frame.low,
     frame.closed,frame.inside,fun _ _ => h.admit_l Z,?_⟩
   intro v hv lv
-  obtain_dep ⟨δ,_,base⟩ := frame.window hv lv
-  obtain_dep ⟨D,read⟩ := h.pool_l Z v
+  haveₛ⟨δ,_,base⟩ := frame.window hv lv
+  haveₛ⟨D,read⟩ := h.pool_l Z v
   have eq f g (fd : M.mem f D) (gd : M.mem g D) : Dj_matrix_in_d v L (Dj_apply_d f g Eq) :=
     h.matrix_l Z hv read fd gd (φ := Formula.extensionalEq (.bound 0) (.bound 1)) (.atom ..)
       ((Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩)

@@ -23,25 +23,25 @@ theoremₛ increasing_cons_tail_l {ω z n m H t} (hω : M.IsOmega ω)
       Cons_d I z α s t ∧ ∀ i x, Rd_entry_d i x s → M.mem α x := by
   have hKP := ZF.modelsKP hZF
   have no := hω.members_areOrdinals hKP n hn
-  obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
+  haveₛ⟨m', hm', hmω⟩ := hω.1.2 n hn
   have e := Structure.SuccessorOf.eq hZF.1 hm' hm
   subst m'
   have ft := fn0_function_l hKP ht
   obtainₛ A from ZF.fseq_space_exists_l I hZF hω H
   rcases cons_cases_l I hZF hω hA hz ((hA t).mpr ⟨m, hmω, ft⟩) with e | ⟨α, s, hα, hs, hc⟩
   · subst t
-    obtain_dep ⟨x, _, p, _, hp⟩ := ht.2.1 n hm.predecessor_mem
+    haveₛ⟨x, _, p, _, hp⟩ := ht.2.1 n hm.predecessor_mem
     exact (hz p hp).elim
-  obtain_dep ⟨l, hl, fs⟩ := (hA s).mp hs
+  haveₛ⟨l, hl, fs⟩ := (hA s).mp hs
   -- 由同一原列的定义域唯一性和后继单射性，恢复题设指定的尾长 n。
-  obtain_dep ⟨k, _, hkl, fk⟩ := fillₛ cons_type_l via []
+  haveₛ⟨k, _, hkl, fk⟩ := cons_type_l via []
   have e := fk.2.1.eq hZF.1 ft.2.1
   subst k
   have e := Structure.SuccessorOf.predecessor_eq hZF.1 no hm hkl
   subst l
   have tail := fn0_of_function_l hKP fs
   have next i (hin : M.mem i n) : ∃ j, M.mem j m ∧ M.SuccessorOf j i := by
-    obtain_dep ⟨j, hj, _⟩ := hω.1.2 i (hω.transitive hKP n hn i hin)
+    haveₛ⟨j, hj, _⟩ := hω.1.2 i (hω.transitive hKP n hn i hin)
     refine ⟨j, ?_, hj⟩
     exact (fillₛ tree_successor_le_l via []).elim
       (fun e => e.symm ▸ hm.predecessor_mem) (fun hjn => (hm j).mpr (Or.inl hjn))
@@ -50,17 +50,17 @@ theoremₛ increasing_cons_tail_l {ω z n m H t} (hω : M.IsOmega ω)
   have inc : M.IsIncreasingOrdinalSequence I s n := by
     refine ⟨⟨⟨no, fs.1, fs.2.1⟩, ?_⟩, ?_⟩
     · intro i hin x hx
-      obtain_dep ⟨j, hj, hji⟩ := next i hin
+      haveₛ⟨j, hj, hji⟩ := next i hin
       exact hi.1.2 j hj x (lift i j x hji hx)
     · intro i hin j hjn hij x y hix hjy
-      obtain_dep ⟨k, hk, hki⟩ := next i hin
-      obtain_dep ⟨l, hl, hlj⟩ := next j hjn
+      haveₛ⟨k, hk, hki⟩ := next i hin
+      haveₛ⟨l, hl, hlj⟩ := next j hjn
       have hkl : M.mem k l :=
         (fillₛ tree_successor_le_l via [hω.transitive hKP n hn j hjn]).elim
           (fun e => e.symm ▸ hlj.predecessor_mem) (fun hkj => (hlj k).mpr (Or.inl hkj))
       exact hi.2 k hk l hl hkl x y (lift i k x hki hix) (lift j l y hlj hjy)
   refine_pack ⟨α, s, hα, tail, inc, hc, fun i x hx => ?_⟩
-  obtain_dep ⟨j, hj, hji⟩ := next i (tail.bound_l hx).1
+  haveₛ⟨j, hj, hji⟩ := next i (tail.bound_l hx).1
   have jω := hω.transitive hKP m hmω j hj
   have hzj := Structure.IsOrdinal.empty_mem_of_nonempty hKP
     (hω.members_areOrdinals hKP j jω) ⟨i, hji.predecessor_mem⟩ hz
@@ -74,7 +74,7 @@ theoremₛ increasing_cons_exists_l {ω z n H α s} (hω hz hn) (hα : M.mem α 
     ∃ m t, M.mem m ω ∧ M.SuccessorOf m n ∧ Fn0_d m H t ∧
       M.IsIncreasingOrdinalSequence I t m ∧ Cons_d I z α s t := by
   have hKP := ZF.modelsKP hZF
-  obtain_dep ⟨m, t, hm, hmn, ft, hc⟩ := cons_exists_l I hZF hω hz hα hn (fn0_function_l hKP hs)
+  haveₛ⟨m, t, hm, hmn, ft, hc⟩ := cons_exists_l I hZF hω hz hα hn (fn0_function_l hKP hs)
   refine_pack ⟨m, t, hm, hmn, fn0_of_function_l hKP ft, ?_, hc⟩
   refine ⟨⟨⟨hω.members_areOrdinals hKP m hm, ft.1, ft.2.1⟩, ?_⟩, ?_⟩
   · intro j _ x hx
@@ -153,7 +153,7 @@ theoremₛ mh_rows_exists_l (hZF) {κ U S P F}
     chaseₛ [hF, ((hP B).mpr (fun s hs => ((hB s).mp hs).1))] at B as ⟨H, _, hBH⟩
     refine ⟨H, (hF.bound_l hBH).2, ⟨B, hB, hBH⟩, ?_⟩
     intro J hJ
-    obtain_dep ⟨C, hC, hCJ⟩ := hJ
+    haveₛ⟨C, hC, hCJ⟩ := hJ
     have eq := hC.unique_l I hZF.1 hB
     balance [hF.2.2]
   exact ⟨L, by balance [fn0_of_function_l] ,
@@ -166,8 +166,8 @@ theoremₛ Mh_rows_d.unique_l (hE) {κ U S P z F R L K}
   intro a ha
   chaseₛ [h.1] at a as ⟨H, hHU, haH⟩
   chaseₛ [k.1] at a as ⟨J, hJU, haJ⟩
-  obtain_dep ⟨B, hb, hBH⟩ := h.2 a H haH
-  obtain_dep ⟨C, hc, hCJ⟩ := k.2 a J haJ
+  haveₛ⟨B, hb, hBH⟩ := h.2 a H haH
+  haveₛ⟨C, hc, hCJ⟩ := k.2 a J haJ
   have eq := hc.unique_l I hE hb
   chaseₛ
 
@@ -192,8 +192,8 @@ set_predicate Mh_next_d / mh_next_m (κ U S P z n F G) in M using I :=
 theoremₛ Mh_fuse_d.unique_l (hE) {κ U S P z n F R H J}
     (hF) (h : Mh_fuse_d I κ U S z n F R H)
     (k : Mh_fuse_d I κ U S z n F R J) : H = J := by
-  obtain_dep ⟨L, D, Z, hl, hd, hz, hh⟩ := h
-  obtain_dep ⟨L', D', Z', kl, kd, kz, kh⟩ := k
+  haveₛ⟨L, D, Z, hl, hd, hz, hh⟩ := h
+  haveₛ⟨L', D', Z', kl, kd, kz, kh⟩ := k
   have eq := kl.unique_l I hE hF hl
   subst L'
   have eq : D' = D := hE.eq_of_same_members D' D (fun x => (kd x).trans (hd x).symm)
@@ -217,8 +217,8 @@ theoremₛ mh_fuse_exists_l (hZF) {κ U S P F}
     (hP hF) (z n R : M.Domain) :
     ∃ H, M.mem H U ∧ Mh_fuse_d I κ U S z n F R H := by
   classical
-  obtain_dep ⟨L, hl⟩ := mh_rows_exists_l I hZF (κ := κ) hP hF z R
-  obtain_dep ⟨D, hDU, hd⟩ := fillₛ nm_diagonal_l via [hl.1]
+  haveₛ⟨L, hl⟩ := mh_rows_exists_l I hZF (κ := κ) hP hF z R
+  haveₛ⟨D, hDU, hd⟩ := nm_diagonal_l via [hl.1]
   obtainₛ Z, hz := ⟪a ∈ κ |
     ∃ y x, rd_entry0_sat_l(a, y, L) ∧ Mh_slice_d(S, z, a, R, x) ∧ Mh_positive_d(n, y, x)⟫ using I
   obtainₛ H, hh := ⟪x ∈ D | Z ∈ U ∧ x ∈ Z ∨ Z ∉ U ∧ x ∉ Z⟫
@@ -249,7 +249,7 @@ theoremₛ mh_next_exists_l (hZF) ..
   obtainₛ (point) G, hg, read := ⟪R ∈ P ↦ H ∈ U | Mh_fuse_d[I] (κ, U, S, z, n, F, R, H)⟫ using K
   case value =>
     intro R _
-    obtain_dep ⟨H, hJU, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
+    haveₛ⟨H, hJU, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
     exact ⟨H, hJU, hh, fun J hj => hh.unique_l I hZF.1 hF hj⟩
   exact ⟨G, by balance [fn0_of_function_l] , fun R H h => ((read R H).mp h).2⟩
 
@@ -261,7 +261,7 @@ theoremₛ mh_table_zero_l (hE) {z P U F}
     apply hE.eq_of_same_members
     intro p
     refine ⟨fun hp => ?_, fun hp => (hz p hp).elim⟩
-    obtain_dep ⟨i, hi, _, _, _⟩ := hs.1 p hp
+    haveₛ⟨i, hi, _, _, _⟩ := hs.1 p hp
     exact (hz i hi).elim
   refine ⟨hF, fun R H _ => ?_⟩
   by_cases hr : M.mem z R
@@ -285,33 +285,33 @@ theoremₛ mh_next_hom_l (hZF) {ω κ U S P z n m F G}
   classical
   let K := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨hG.1, fun R H hRH => ?_⟩
-  obtain_dep ⟨L, D, Z, hl, hd, hc, hh⟩ := hG.2 R H hRH
+  haveₛ⟨L, D, Z, hl, hd, hc, hh⟩ := hG.2 R H hRH
   have hHU := (hG.1.bound_l hRH).2
   -- 任意递增后继列的尾值均大于首项；对角交遂把整条尾列送入相应旧行。
   have reduce t (ht : Fn0_d m H t) (hi : M.IsIncreasingOrdinalSequence K t m) :
       ∃ a s A B, M.mem a H ∧ Fn0_d n A s ∧ M.IsIncreasingOrdinalSequence K s n ∧
         Cons_d K z a s t ∧ Rd_entry_d a A L ∧ Mh_slice_d K S z a R B ∧ Rd_entry_d B A F := by
-    obtain_dep ⟨a, s, ha, hs, hi, cons, above⟩ := fillₛ increasing_cons_tail_l via []
+    haveₛ⟨a, s, ha, hs, hi, cons, above⟩ := increasing_cons_tail_l via []
     chaseₛ [hl.1, (hU.1 H hHU a ha)] at a as ⟨A, hAU, haA⟩
-    obtain_dep ⟨B, hb, hBA⟩ := hl.2 a A haA
+    haveₛ⟨B, hb, hBA⟩ := hl.2 a A haA
     refine_pack ⟨a, s, A, B, ha, hs.retarget_l ?_, hi, cons, haA, hb, hBA⟩
     intro i x hix
     have hxD := ((hh x).mp (hs.bound_l hix).2).1
     exact ((hd x).mp hxD).2 a (above i x hix) A hAU haA
   by_cases hZU : M.mem Z U
   · refine .inl (fun t ht hi => ?_)
-    obtain_dep ⟨a, s, A, B, ha, hs, hi, cons, haA, hb, hBA⟩ := reduce t ht hi
+    haveₛ⟨a, s, A, B, ha, hs, hi, cons, haA, hb, hBA⟩ := reduce t ht hi
     have haZ : M.mem a Z := ((hh a).mp ha).2.elim And.right (fun h => (h.1 hZU).elim)
-    obtain_dep ⟨_, A', B', haA', hb', positive⟩ := (hc a).mp haZ
+    haveₛ⟨_, A', B', haA', hb', positive⟩ := (hc a).mp haZ
     have eq := hl.1.2.2 a (hl.1.bound_l haA).1 A' (hl.1.bound_l haA').2
       A (hl.1.bound_l haA).2 haA' haA
     subst A'
     have eq := hb'.unique_l K hZF.1 hb
     subst B'
-    obtain_dep ⟨_, t', cons', ht'⟩ := (hb s).mp (positive s hs hi)
+    haveₛ⟨_, t', cons', ht'⟩ := (hb s).mp (positive s hs hi)
     exact cons_unique_l K hZF.1 cons' cons ▸ ht'
   · refine .inr (fun t ht hi htR => ?_)
-    obtain_dep ⟨a, s, A, B, ha, hs, hi, cons, haA, hb, hBA⟩ := reduce t ht hi
+    haveₛ⟨a, s, A, B, ha, hs, hi, cons, haA, hb, hBA⟩ := reduce t ht hi
     have haZ : ¬ M.mem a Z := ((hh a).mp ha).2.elim (fun h => (hZU h.1).elim) And.right
     rcases hF.2 B A hBA with positive | negative
     · exact haZ ((hc a).mpr ⟨hU.1 H hHU a ha, A, B, haA, hb, positive⟩)

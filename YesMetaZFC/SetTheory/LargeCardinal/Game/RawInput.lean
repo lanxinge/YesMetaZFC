@@ -53,8 +53,8 @@ theoremₛ Tg_raw_answer_result_d.input_l
   have hy₀ := (carrier y).mp hy
   let a : P.Domain := ⟨⟨y,hy₀.1⟩,fs.transitive (θ.bound 6).val (θ.bound 6).property ⟨y,hy₀.1⟩ hy₀.2⟩
   have point : Rd_entry_d x a.val.val p := ((restriction.2 x y).mp xy).2
-  obtain_dep ⟨v,h,j,_,position,_,_,_,moves⟩ := answer
-  obtain_dep ⟨y',h',j',n',hy',even,_,digit,_,_,ε,head,_,issued,_,aux,growth,keep,proper,_,_,
+  haveₛ⟨v,h,j,_,position,_,_,_,moves⟩ := answer
+  haveₛ⟨y',h',j',n',hy',even,_,digit,_,_,ε,head,_,issued,_,aux,growth,keep,proper,_,_,
     m',H',r',r,successor,future,code,entries,next⟩ := moves a hy₀.2
   have control (i : Fin 19) : ε.bound (i.castAdd 27) = θ.bound (i.castAdd 27) := by
     simpa +zetaDelta only [tg_position_env_d,Fin.addCases_left] using head i
@@ -62,10 +62,10 @@ theoremₛ Tg_raw_answer_result_d.input_l
     congrArg (fun a => a.val.val) (control i)
   have range b : M.mem b B ↔ M.mem b N ∧ Rd_entry_d b (ε.bound 6).val.val R := by
     simpa only [show (ε.bound 6).val.val = (θ.bound 6).val.val from same 6] using carrier b
-  obtain_dep ⟨f',play⟩ := context.prefix_l hZF nx native.1 nc ε issued next.numbers next.index
+  haveₛ⟨f',play⟩ := context.prefix_l hZF nx native.1 nc ε issued next.numbers next.index
     range letters restriction
   have hyB : M.mem y'.val.val B := (carrier _).mpr ⟨y'.val.property,hy'⟩
-  obtain_dep ⟨y₀,hyA,value⟩ := letters.2 y'.val.val hyB
+  haveₛ⟨y₀,hyA,value⟩ := letters.2 y'.val.val hyB
   have played : Rd_entry_d y₀ y'.val.val p := ((restriction.2 y₀ y'.val.val).mp value).2
   let ψ := tg_position_env_d
     (⟨fun i => θ.bound (i.castAdd 27),fun _ => θ.bound 0⟩ : Env P 19) (θ.bound 19) h j

@@ -1,6 +1,7 @@
 import Init.Classical
 import Init.Data.List.Sublist
 import YesMetaZFC.Tactic.Core
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 力迫条件的预序
 
@@ -123,8 +124,8 @@ theoremₛ predense_iff_l (D) :
 theoremₛ dense_inter_l {D E} (hD : R.Dense_l D)
     (hE : R.Dense_l E) (h : R.Lower_l D) : R.Dense_l (fun p => D p ∧ E p) := by
   intro p
-  obtain_dep ⟨q, hq, kq⟩ := hD p
-  obtain_dep ⟨r, hr, kr⟩ := hE q
+  haveₛ⟨q, hq, kq⟩ := hD p
+  haveₛ⟨r, hr, kr⟩ := hE q
   exact ⟨r, R.le_trans hr hq, h hr kq, kr⟩
 
 /-- 有限初段的稠密开集可同时满足，用于可数多重下标的逐阶段调度。 -/
@@ -134,11 +135,11 @@ theoremₛ dense_bounded_l (D : Nat → P → Prop) (hD : ∀ i, R.Dense_l (D i)
   induction n with
   | zero =>
     intro p
-    obtain_dep ⟨q, hq, kq⟩ := hD 0 p
+    haveₛ⟨q, hq, kq⟩ := hD 0 p
     exact ⟨q, hq, fun i hi => Nat.eq_zero_of_le_zero hi ▸ kq⟩
   | succ n ih =>
     intro p
-    obtain_dep ⟨q, hq, kq, lq⟩ := R.dense_inter_l ih (hD (n+1))
+    haveₛ⟨q, hq, kq, lq⟩ := R.dense_inter_l ih (hD (n+1))
       (fun h k i hi => hO i h (k i hi)) p
     refine ⟨q, hq, fun i hi => ?_⟩
     rcases Nat.eq_or_lt_of_le hi with e | e
@@ -196,26 +197,26 @@ noncomputable defₛ comp_l (f : PO_dense S U) (e : PO_dense R S) : PO_dense R U
   mono h := f.mono (e.mono h)
   incompat h := f.incompat (e.incompat h)
   dense r := by
-    obtain_dep ⟨q, hq⟩ := f.dense r
-    obtain_dep ⟨p, hp⟩ := e.dense q
+    haveₛ⟨q, hq⟩ := f.dense r
+    haveₛ⟨p, hp⟩ := e.dense q
     exact ⟨p, U.le_trans (f.mono hp) hq⟩
 
 /-- 稠密开集可沿稠密映射回拉；只需一侧的向下封闭。 -/
 theoremₛ dense_preimage_l (e) {D}
     (hD : S.Dense_l D) (h : S.Lower_l D) : R.Dense_l (fun p => D (e.map p)) := by
   intro p
-  obtain_dep ⟨q, hq, kq⟩ := hD (e.map p)
-  obtain_dep ⟨r, hr⟩ := e.dense q
+  haveₛ⟨q, hq, kq⟩ := hD (e.map p)
+  haveₛ⟨r, hr⟩ := e.dense q
   have hc : R.Cmp_l r p := (e.toPO_compat.cmp_iff_l r p).mp
     (S.cmp_of_le_l (S.le_trans hr hq))
-  obtain_dep ⟨s, hs, ks⟩ := hc
+  haveₛ⟨s, hs, ks⟩ := hc
   exact ⟨s, ks, h (S.le_trans (e.mono hs) hr) kq⟩
 
 /-- 先取像中的加强，再传送不相容分裂，故无原子性沿稠密映射保持。 -/
 theoremₛ atomless_l (e) (h : R.Atomless_l) : S.Atomless_l := by
   intro q
-  obtain_dep ⟨p, hp⟩ := e.dense q
-  obtain_dep ⟨r, s, hr, hs, k⟩ := h p
+  haveₛ⟨p, hp⟩ := e.dense q
+  haveₛ⟨r, s, hr, hs, k⟩ := h p
   exact ⟨e.map r, e.map s, S.le_trans (e.mono hr) hp,
     S.le_trans (e.mono hs) hp, e.incompat k⟩
 
@@ -268,7 +269,7 @@ theoremₛ separative_iff_l :
   · intro h p q k
     apply Classical.byContradiction
     intro n
-    obtain_dep ⟨r, hr, kr⟩ := h p q n
+    haveₛ⟨r, hr, kr⟩ := h p q n
     exact kr (k r (R.cmp_of_le_l hr))
   · intro h p q n
     apply Classical.byContradiction

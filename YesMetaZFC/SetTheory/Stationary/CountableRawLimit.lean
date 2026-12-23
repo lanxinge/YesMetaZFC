@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableTransition
 import YesMetaZFC.SetTheory.Stationary.CountableCarrierFamily
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一 SH14 塔列的未截断原始直极限 -/
 
@@ -47,9 +48,9 @@ include h in
 theoremₛ Cr_context_d.stage_l (i : M.Domain) (hi : M.mem i ω) :
     ∃ s : Cr_stage_m Z ω η, s.index = i := by
   chaseₛ [h.heights] at i as ⟨δ,_,edge⟩
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ((v_ordinal_l I h.boundRank).mem (h.bound i δ edge))
-  obtain_dep ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
-  obtain_dep ⟨S,order,_⟩ := ct_order_exists_l Z carrier
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z ((v_ordinal_l I h.boundRank).mem (h.bound i δ edge))
+  haveₛ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
+  haveₛ⟨S,order,_⟩ := ct_order_exists_l Z carrier
   exact ⟨⟨i,δ,V,Q,S,edge,rank,carrier,order⟩,rfl⟩
 
 include h in
@@ -57,7 +58,7 @@ theoremₛ Cr_context_d.low_generic_l (s : Cr_stage_m Z ω η) :
     Generic_d M s.conditions s.relation s.conditions (fun p => M.mem p s.conditions ∧ G p) := by
   have δρ := h.bound _ _ s.edge
   have δm := (v_ordinal_l I h.rank).transitive ρ h.below s.height δρ
-  obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge
+  haveₛ⟨_,_,_,_,regular,_,_,_⟩ := h.woodin _ _ s.edge
   exact sh14_restriction_generic_l hZFC h.omega h.rank h.carrier h.order h.generic h.condition
     h.union h.capture h.power s.edge regular.isLimitOrdinal s.rank
     (ZF.v_mono_l I Z s.rank h.boundRank ((v_ordinal_l I h.boundRank).transitive s.height δρ))
@@ -143,7 +144,7 @@ noncomputable defₛ cr_stage_map_l (s : S₀) : Ft_raw_m Z s.order (h.low_gener
   Quotient.lift (fun r => Quotient.mk (cr_setoid_l Z h.order h.generic ω η)
     ⟨ct_factor_rep_l Z r,s.index,s.height,s.set,s.edge,s.rank,(s.carrier _).mp r.generic.1⟩) (by
       intro r t eq
-      obtain_dep ⟨b,hb,hr,ht,comp⟩ := (show Ft_eq_d I r t from eq)
+      haveₛ⟨b,hb,hr,ht,comp⟩ := (show Ft_eq_d I r t from eq)
       exact Quotient.sound (show Ft_eq_d I (ct_factor_rep_l Z r) (ct_factor_rep_l Z t) from
         ⟨b,hb.2,hr,ht,comp⟩))
 
@@ -180,9 +181,9 @@ theoremₛ cr_stage_cover_l (q : C₀) :
     ∃ s : S₀, ∃ p : Ft_raw_m Z s.order (h.low_generic_l hZFC s), cr_stage_map_l hZFC h s p = q := by
   induction q using Quotient.inductionOn with
   | h r =>
-    obtain_dep ⟨i,δ,V,edge,rank,cond⟩ := r.property
-    obtain_dep ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
-    obtain_dep ⟨S,order,_⟩ := ct_order_exists_l Z carrier
+    haveₛ⟨i,δ,V,edge,rank,cond⟩ := r.property
+    haveₛ⟨Q,carrier⟩ := ct_carrier_exists_l I Z ω V
+    haveₛ⟨S,order,_⟩ := ct_order_exists_l Z carrier
     let s : S₀ := ⟨i,δ,V,Q,S,edge,rank,carrier,order⟩
     let p : Ft_rep_m I (fun b => M.mem b Q ∧ G b) := ⟨r.val.condition,r.val.support,
       r.val.union,r.val.graph,r.val.function,r.val.domain,⟨(carrier _).mpr cond,r.val.generic⟩⟩
@@ -204,13 +205,13 @@ theoremₛ cr_stage_params_l {n} (q : Fin n → C₀) :
       ∀ i, cr_stage_map_l hZFC h s (p i) = q i := by
   induction n with
   | zero =>
-    obtain_dep ⟨i,_,hi⟩ := h.omega.1.1
-    obtain_dep ⟨s,_⟩ := h.stage_l hZFC i hi
+    haveₛ⟨i,_,hi⟩ := h.omega.1.1
+    haveₛ⟨s,_⟩ := h.stage_l hZFC i hi
     exact ⟨s,Fin.elim0,fun i => Fin.elim0 i⟩
   | succ n ih =>
-    obtain_dep ⟨s,x,ex⟩ := cr_stage_cover_l hZFC h (q 0)
-    obtain_dep ⟨t,y,ey⟩ := ih (fun i => q i.succ)
-    obtain_dep ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
+    haveₛ⟨s,x,ex⟩ := cr_stage_cover_l hZFC h (q 0)
+    haveₛ⟨t,y,ey⟩ := ih (fun i => q i.succ)
+    haveₛ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
     let up₁ := ct_transition_l Z s.order (h.low_generic_l hZFC s) k.order (h.low_generic_l hZFC k) sk
     let up₂ := ct_transition_l Z t.order (h.low_generic_l hZFC t) k.order (h.low_generic_l hZFC k) tk
     refine ⟨k,Fin.cases (up₁ x) (fun i => up₂ (y i)),?_⟩
@@ -223,7 +224,7 @@ theoremₛ cr_pair_stage_l (q p : C₀) :
       cr_stage_map_l hZFC h s x = q ∧ cr_stage_map_l hZFC h s y = p ∧
       (q = p ↔ x = y) ∧
       (cr_member_d Z h.order h.generic ω η q p ↔ ft_member_d Z s.order (h.low_generic_l hZFC s) x y) := by
-  obtain_dep ⟨s,w,ew⟩ := cr_stage_params_l hZFC h (fun i : Fin 2 => [q,p].get i)
+  haveₛ⟨s,w,ew⟩ := cr_stage_params_l hZFC h (fun i : Fin 2 => [q,p].get i)
   have e₀ : cr_stage_map_l hZFC h s (w 0) = q := ew 0
   have e₁ : cr_stage_map_l hZFC h s (w 1) = p := ew 1
   refine_pack ⟨s,w 0,w 1,e₀,e₁,?_,?_⟩
@@ -241,10 +242,10 @@ theoremₛ cr_cocone_l {T : Type v}
     let P (y : T) := ∃ s : S₀, ∃ x : Ft_raw_m Z s.order (h.low_generic_l hZFC s),
       cr_stage_map_l hZFC h s x = q ∧ f s x = y
     ∃ y, P y ∧ ∀ y', P y' → y' = y := by
-  obtain_dep ⟨s,x,hx⟩ := cr_stage_cover_l hZFC h q
+  haveₛ⟨s,x,hx⟩ := cr_stage_cover_l hZFC h q
   refine ⟨f s x,⟨s,x,hx,rfl⟩,?_⟩
   rintro y ⟨t,w,hw,ey⟩
-  obtain_dep ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
+  haveₛ⟨k,sk,tk⟩ := cr_stage_common_l Z s t
   let up₁ := ct_transition_l Z s.order (h.low_generic_l hZFC s) k.order (h.low_generic_l hZFC k) sk
   let up₂ := ct_transition_l Z t.order (h.low_generic_l hZFC t) k.order (h.low_generic_l hZFC k) tk
   have eq : up₂ w = up₁ x := (cr_stage_eq_l hZFC h k (up₂ w) (up₁ x)).mp
@@ -255,8 +256,8 @@ theoremₛ cr_cocone_l {T : Type v}
 noncomputable def cr_structure_l : Structure.{u} where
   Domain := C₀
   nonempty := by
-    obtain_dep ⟨i,_,hi⟩ := h.omega.1.1
-    obtain_dep ⟨s,_⟩ := h.stage_l hZFC i hi
+    haveₛ⟨i,_,hi⟩ := h.omega.1.1
+    haveₛ⟨s,_⟩ := h.stage_l hZFC i hi
     obtain ⟨p⟩ := (ft_structure_l Z s.order (h.low_generic_l hZFC s)).nonempty
     exact ⟨cr_stage_map_l hZFC h s p⟩
   mem := cr_member_d Z h.order h.generic ω η
@@ -270,7 +271,7 @@ theoremₛ cr_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
     (ξ : Env (N₀) n) (ν : Env (N₁) n) (map : ∀ i, ν.bound i = (k) (ξ.bound i))
     (truth : ∃ x, Definitional.Semantics.satisfies Semantics.interpretation (ν.push x) φ) :
     ∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ν.push ((k) y)) φ := by
-  obtain_dep ⟨s,q,eq⟩ := cr_stage_params_l hZFC h ξ.bound
+  haveₛ⟨s,q,eq⟩ := cr_stage_params_l hZFC h ξ.bound
   let gen := h.low_generic_l hZFC s
   obtain ⟨o⟩ := (ft_structure_l Z s.order gen).nonempty
   let τ : Env (ft_structure_l Z s.order gen) n := ⟨q,fun _ => o⟩

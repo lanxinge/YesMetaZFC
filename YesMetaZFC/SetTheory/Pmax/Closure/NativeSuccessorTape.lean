@@ -12,7 +12,7 @@ local_alias "I" => kp_pair_l K
 theoremₛ cl_recursive_append_l {op} {G α η r}
     (tape : M.IsRecursiveSequence I op G α) (len : M.SuccessorOf η α) (next : op G r) :
     ∃ G', M.IsRecursiveSequence I op G' η ∧ M.IsRestrictionOf I G G' α ∧ Rd_entry_d α r G' := by
-  obtain_dep ⟨G',seq,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I tape.1
+  haveₛ⟨G',seq,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I tape.1
     (KP.successor_isOrdinal K tape.1.1 len) len
   have ne := KP.mem_irrefl_d K α
   have old {t y} (ht : M.mem t α) : Rd_entry_d t y G' ↔ Rd_entry_d t y G :=
@@ -22,7 +22,7 @@ theoremₛ cl_recursive_append_l {op} {G α η r}
   refine ⟨G',⟨seq,?_⟩,cut,(read α r).mpr (.inr ⟨rfl,rfl⟩)⟩
   intro t ht y ty
   rcases (len t).mp ht with ht | same
-  · obtain_dep ⟨P,hP,step⟩ := tape.2 t ht y ((old ht).mp ty)
+  · haveₛ⟨P,hP,step⟩ := tape.2 t ht y ((old ht).mp ty)
     exact ⟨P,⟨hP.1,fun x a => (hP.2 x a).trans (and_congr_right fun hx =>
       (old (tape.1.1.transitive t ht x hx)).symm)⟩,step⟩
   · have eq := K.1.eq_of_same_members t α same
@@ -53,25 +53,25 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
       M.IsRecursiveSequence I (Cl_tape_next_d K ω Ω z E S) G' (v' 0) ∧ M.IsRestrictionOf I G G' (v 0) ∧
       Rd_entry_d (v 0) r' G' ∧ Cl_tape_slots_d r' s' v' u' (fun i : Fin 6 => [β,b,F',N',J',V].get i) ∧
       u' 3 = U ∧ It_map_d (v' 6) k (v 0) j := by
-  obtain_dep ⟨_,run,old,_,_⟩ := fillₛ cl_tape_state_read_l via []
+  haveₛ⟨_,run,old,_,_⟩ := cl_tape_state_read_l via []
   have old' : Cl_stage_package_d K ω z E (v 2) (v 4) (v 5) k
       (fun i : Fin 6 => [w 0,w 1,w 2,w 3,w 4,w 5].get i) := by
     balance via [old]
-  obtain_dep ⟨C₀,D₀,incoming,kj⟩ := cl_native_successor_legs_l K hw len uniform run old' next (ord.mem lt)
+  haveₛ⟨C₀,D₀,incoming,kj⟩ := cl_native_successor_legs_l K hw len uniform run old' next (ord.mem lt)
     jfn move param fix hf hd image legs
   have higher t δ (tδ : Rd_entry_d t δ (v 4)) : M.mem δ β := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,hH,dH,_,_,_,_,strict⟩ := run
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,hH,dH,_,_,_,_,strict⟩ := run
     rcases (len t).mp ((dH t).mpr ⟨δ,tδ⟩) with tk | eq
     · balance [ord.transitive, w, strict, old.1]
     · have tk := K.1.eq_of_same_members t k eq
       exact (hH.2 k δ (w 0) (tk ▸ tδ) old.1).symm ▸ lt
-  obtain_dep ⟨η,T,Q,A,D,B,L,P,p,hη,run',pre,read,last,tag⟩ :=
+  haveₛ⟨η,T,Q,A,D,B,L,P,p,hη,run',pre,read,last,tag⟩ :=
     cl_native_run_append_l K hw codes uniform run next βΩ higher incoming
   have zj := (read k j len.predecessor_mem).mpr kj
   let v' : Fin 7 → M.Domain := fun i => [η,T,Q,A,D,B,L].get i
   chaseₛ as βV : M.mem β V
-  obtain_dep ⟨g,gi⟩ := next.2
-  obtain_dep ⟨e,ef,onto⟩ := co_stage_enum_kp_l K ⟨g,(co_inj0_iff_l K).mp gi⟩ βV
+  haveₛ⟨g,gi⟩ := next.2
+  haveₛ⟨e,ef,onto⟩ := co_stage_enum_kp_l K ⟨g,(co_inj0_iff_l K).mp gi⟩ βV
   have ok := tape.1.1.mem len.predecessor_mem
   have seed : Cl_tape_seed_d S G (v 0) L U := by
     intro l hl
@@ -83,7 +83,7 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
   have cont : Cl_tape_continuous_d (v 0) β D := fun lim =>
     (it_successor_not_limit_l K.1 ok len lim).elim
   have oldPre := cl_tape_prefix_last_l K len tape ir slots
-  obtain_dep ⟨r',s',step,slot⟩ := cl_tape_pack_l K (v := v') (U := U) tape.1.2.2 hη run' tag last ef onto seed cont (by
+  haveₛ⟨r',s',step,slot⟩ := cl_tape_pack_l K (v := v') (U := U) tape.1.2.2 hη run' tag last ef onto seed cont (by
     intro i y t iy a b c slot
     have hi := (tape.1.2.2 i).mpr ⟨y,iy⟩
     haveₛ before := cl_tape_state_read_l via [iy]
@@ -91,7 +91,7 @@ theoremₛ cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U
       (tape.1.1.transitive i hi x) (fun same => (K.1.eq_of_same_members x i same).symm ▸ hi)
     have old := cl_stage_prefix_native_iff_l.mp (oldPre i y t iy a b c slot)
     balance [cl_stage_prefix_native_iff_l.mpr, old.trans_kp_l, before.2.1.2.1, run.2.1, run.2.2.2.1])
-  obtain_dep ⟨G',tape',cut,edge⟩ := cl_recursive_append_l K tape hη step
+  haveₛ⟨G',tape',cut,edge⟩ := cl_recursive_append_l K tape hη step
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

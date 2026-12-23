@@ -41,7 +41,7 @@ theoremₛ ct_family_exists_l (hZF : M.Models ZF) {ω η L ρ K}
     · haveₛ hVK := ZF.v_mem_l via [bound i δ edge]
       exact (power Q).mpr (fun a ha => v_transitive_l I rank V hVK a ((carrier a).mp ha).1.1)
     · intro Q' hQ'
-      obtain_dep ⟨δ',V',edge',low',carrier'⟩ := hQ'
+      haveₛ⟨δ',V',edge',low',carrier'⟩ := hQ'
       obtain rfl := fn.1.2 i δ' δ edge' edge
       obtain rfl := ZF.v_unique_l I hZF low' low
       exact hZF.1.eq_of_same_members Q Q' (fun a => (carrier a).trans (carrier' a).symm)

@@ -33,8 +33,8 @@ set_predicate Dj_stage_model_d / dj_stage_model_m (X U c A R) in M using I :=
 theoremₛ dj_stage_model_exists_l (Z : M.Models ZF) {D X U} (h : Dj_stage_d D X U) :
     ∃ c A R, Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) X U c A R := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨A, cut⟩ := ra_cut_exists_l k U X
-  obtain_dep ⟨c, R, model⟩ := spred_exists_l (kp_pair_l k) Z ⟨D, h.index⟩ (fun x hx => (cut.1 x hx).1)
+  haveₛ⟨A, cut⟩ := ra_cut_exists_l k U X
+  haveₛ⟨c, R, model⟩ := spred_exists_l (kp_pair_l k) Z ⟨D, h.index⟩ (fun x hx => (cut.1 x hx).1)
   balance via []
 
 theoremₛ Dj_stage_model_d.unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M} (hE : Extensional M)
@@ -55,8 +55,8 @@ theoremₛ Dj_succ_d.unique_l (Z) {D X U b Y V j b' Y' V' j' : M.Domain}
     (s : Dj_succ_d D X U b Y V j) (t : Dj_succ_d D X U b' Y' V' j') :
     b = b' ∧ Y = Y' ∧ V = V' ∧ j = j' := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, pred, fn, db, read⟩ := s
-  obtain_dep ⟨R', G', c', p', C', T', F', raw', iso', pred', fn', db', read'⟩ := t
+  haveₛ⟨R, G, c, p, C, T, F, raw, iso, pred, fn, db, read⟩ := s
+  haveₛ⟨R', G', c', p', C', T', F', raw', iso', pred', fn', db', read'⟩ := t
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := raw.unique_l k raw'
   have eY := iso.unique_l Z iso'
   have eF := iso.graph_unique_l Z iso'
@@ -71,10 +71,10 @@ theoremₛ dj_succ_of_wf_l (Z) {D X U R c G p C T} (s : Dj_stage_d D X U)
       (∀ x, M.mem x D → Rd_entry_d x x j) ∧
       ∃ A, Ra_cut_d U X A ∧ Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨Y, F, V, b, j, A, stage, iso, pred, cut, emb, db, lt, fixed, graph, _, _⟩ :=
+  haveₛ⟨Y, F, V, b, j, A, stage, iso, pred, cut, emb, db, lt, fixed, graph, _, _⟩ :=
     dj_jensen_successor_l Z s raw.2.2.1 ((rp_model0_iff_l k).mp raw.2.2.2) raw.2.1 wf
   have fn : Fn0_d X Y j := by
-    obtain_dep ⟨_, _, _, _, _, _, m⟩ := emb
+    haveₛ⟨_, _, _, _, _, _, m⟩ := emb
     exact fn0_of_function_l k m.inject.1
   balance via []
 
@@ -83,8 +83,8 @@ theoremₛ dj_succ_stage_l (Z) {D X U b Y V j}
     Dj_stage_d b Y V ∧ M.mem D b ∧ (∀ x, M.mem x D → Rd_entry_d x x j) ∧
       ∃ A, Ra_cut_d U X A ∧ Spred_s1_emb_d (kp_pair_l (ZF.modelsKP Z)) X A Y V j := by
   have w := succ
-  obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := w
-  obtain_dep ⟨b', Y', V', j', next, props⟩ := dj_succ_of_wf_l Z s raw (iso.well_founded_l (ZF.modelsKP Z))
+  haveₛ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := w
+  haveₛ⟨b', Y', V', j', next, props⟩ := dj_succ_of_wf_l Z s raw (iso.well_founded_l (ZF.modelsKP Z))
   obtain ⟨rfl, rfl, rfl, rfl⟩ := next.unique_l Z succ
   exact props
 
@@ -92,8 +92,8 @@ theoremₛ dj_succ_stage_l (Z) {D X U b Y V j}
 theoremₛ Dj_succ_d.subsets_l (Z) {D X U b Y V j A}
     (next : Dj_succ_d D X U b Y V j) (stage : Dj_stage_d D X U)
     (sub : M.MemberSubset A D) : M.mem A X ↔ M.mem A Y := by
-  obtain_dep ⟨a, oa, hX⟩ := stage.level
-  obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := next
+  haveₛ⟨a, oa, hX⟩ := stage.level
+  haveₛ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := next
   exact dj_preserve_subsets_l Z oa hX stage.ordinal stage.index stage.ultra stage.normal stage.tails
     raw.2.1 raw.2.2.1 ((rp_model0_iff_l (ZF.modelsKP Z)).mp raw.2.2.2) iso sub
 
@@ -103,7 +103,7 @@ theoremₛ dj_succ_arrow_l (Z) {D X U b Y V j c A R d B S}
     (dst : Dj_stage_model_d (kp_pair_l (ZF.modelsKP Z)) Y V d B S) :
     Spred_s1map_d (kp_pair_l (ZF.modelsKP Z)) c R d S j src.2.1 dst.2.1 := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨_, _, _, A', cut, c', R', d', S', sx, sy, m⟩ := dj_succ_stage_l Z s succ
+  haveₛ⟨_, _, _, A', cut, c', R', d', S', sx, sy, m⟩ := dj_succ_stage_l Z s succ
   have hs : Dj_stage_model_d I X U c' A' R' := ⟨cut, sx⟩
   obtain ⟨rfl, rfl, rfl⟩ := hs.unique_l Z.1 src
   have cutV : Ra_cut_d V Y V := ⟨fun x hx => ⟨sy.2.1 x hx, hx⟩, fun _ _ hx => hx⟩
@@ -118,8 +118,8 @@ set_predicate Dj_succ_fail_d / dj_succ_fail_m (D X U) in M using hE :=
 
 theoremₛ dj_succ_disjoint_l (k) ..
     (succ) (fail : Dj_succ_fail_d D X U) : False := by
-  obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := succ
-  obtain_dep ⟨R', G', c', p', C', T', raw', n⟩ := fail
+  haveₛ⟨R, G, c, p, C, T, F, raw, iso, _, _, _, _⟩ := succ
+  haveₛ⟨R', G', c', p', C', T', raw', n⟩ := fail
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := raw.unique_l k raw'
   exact n (iso.well_founded_l k)
 
@@ -145,14 +145,14 @@ theoremₛ dj_succ_out_total_l (Z) .. (stage) :
     ∃ r, Dj_succ_out_d D X U r ∧ ∀ s, Dj_succ_out_d D X U s → s = r := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨a, oa, ha⟩ := stage.level
-  obtain_dep ⟨R, G, c, p, C, T, raw⟩ := dj_ultrapower_l Z oa ha stage.index stage.ultra.base
+  haveₛ⟨a, oa, ha⟩ := stage.level
+  haveₛ⟨R, G, c, p, C, T, raw⟩ := dj_ultrapower_l Z oa ha stage.index stage.ultra.base
   suffices ex : ∃ r, Dj_succ_out_d D X U r by
     obtainₛ r from ex
     exact ⟨r, hr, fun s hs => hs.unique_l Z hr⟩
   classical
   by_cases wf : Wf_rel_d C T
-  · obtain_dep ⟨b, Y, V, j, succ, _, _, _, _⟩ := dj_succ_of_wf_l Z stage raw wf
+  · haveₛ⟨b, Y, V, j, succ, _, _, _, _⟩ := dj_succ_of_wf_l Z stage raw wf
     obtainₛ u from I.total Y V
     obtainₛ t from I.total b u
     obtainₛ r from I.total t j

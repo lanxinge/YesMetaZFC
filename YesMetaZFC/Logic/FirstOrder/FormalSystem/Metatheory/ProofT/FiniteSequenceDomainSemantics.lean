@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.FiniteSequenceSemantics
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.FiniteSequenceDomain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-!
 # 内在有限序列的定义域语义
@@ -65,8 +66,7 @@ private theoremₛ standard_sequence_pair_condition_index_mem
         have hTailResult := FirstOrder.Derives.imp_elim
           (ih (Γ := tailCondition :: Δ) (start + 1))
           hTail
-        simpa [Nat.succ_eq_add_one, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using hTailResult
+        simpa only [Nat.add_assoc, Nat.add_comm] using hTailResult
 
 theoremₛ standard_sequence_from_domain_mem_implies_numeral_mem
     {T : SetTheory} (S : FiniteSequenceGraphSupport T)

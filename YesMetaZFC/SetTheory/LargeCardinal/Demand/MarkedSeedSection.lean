@@ -58,22 +58,22 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
   obtainₛ (point) K, fn, rows := ⟪n ∈ l ↦ B ∈ C | Td_seed_domain_d(⌜μ.Y⌝ₛ, J, s, n, B)⟫ using I
   case value =>
     intro n hn
-    obtain_dep ⟨k,ns,kw⟩ := hw.1.2 n (hw.transitive kp l lw n hn)
+    haveₛ⟨k,ns,kw⟩ := hw.1.2 n (hw.transitive kp l lw n hn)
     have kl : M.MemberSubset k l := fun x hx => ((ns x).mp hx).elim
       (fun xn => ol.transitive n hn x xn) (fun eq => (Z.1.eq_of_same_members x n eq).symm ▸ hn)
-    obtain_dep ⟨r,rs⟩ := ZF.exists_restriction Z I s k
+    haveₛ⟨r,rs⟩ := ZF.exists_restriction Z I s k
     have fr := rs.isSetFunctionFromTo fs kl
     have sub := (ds_restrict_iff_l I fr fs.1).mp rs
     have rt := mark.tree.2 s sT r ((mark.words r).mpr ⟨k,kw,fr⟩) sub
     chaseₛ [seeds.function, ((seeds.domain r).mpr ⟨rt,n,k,ns,fn0_of_function_l kp fr⟩)] at r as ⟨u,_,ru⟩
-    obtain_dep ⟨_, _, B, f, _, _, pair, fiber⟩ := seeds.read r u ru
+    haveₛ⟨_, _, B, f, _, _, pair, fiber⟩ := seeds.read r u ru
     refine ⟨B, ?_, ⟨k,r,u,f,ns,fn0_of_function_l kp fr,sub,ru,pair⟩, ?_⟩
     · have eq := (kpair_injective_l M pair pair).1
       exact (pc B).mpr (fun x hx => by
-        obtain_dep ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
+        haveₛ⟨h,_,_,hx'⟩ := (fiber.1 x).mp (eq ▸ hx)
         chaseₛ)
     · intro B' hb'
-      obtain_dep ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := hb'
+      haveₛ⟨k',r',u',f',ns',fr',rs',ru',pair'⟩ := hb'
       obtain rfl := ns.eq Z.1 ns'
       have rr := ((ds_restrict_iff_l I (fn0_function_l kp (fn0_of_function_l kp fr)) fs.1).mpr sub).eq Z.1
         ((ds_restrict_iff_l I (fn0_function_l kp fr') fs.1).mpr rs')
@@ -81,7 +81,7 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
   obtainₛ X, px := ⟪l × C⟫ using I
   haveₛ xW := ZF.v_product_mem_l via [px]
   have kW := v_subset_mem_l I rank xW (fun x hx => by
-    obtain_dep ⟨n,B,nb⟩ := fn.1.1 x hx
+    haveₛ⟨n,B,nb⟩ := fn.1.1 x hx
     exact (px x).mpr ⟨n,fn.input_mem_of_pairMember ⟨x,nb,hx⟩,B,fn.output_mem_of_pairMember ⟨x,nb,hx⟩,nb⟩)
   obtainₛ T, sep := ⟪a ∈ H | Td_seed_test_d(l, Y, C, K, γ, a)⟫
   have tW := v_subset_mem_l I rank letters.words_mem (fun x hx => ((sep x).mp hx).1)
@@ -167,33 +167,33 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     have kl : M.MemberSubset k l := fun x hx => ((ns x).mp hx).elim
       (fun xn => ol.transitive n hn x xn) (fun eq => (Z.1.eq_of_same_members x n eq).symm ▸ hn)
     balance [ds_prefix_mono_l, Iff.mpr, ds_restrict_iff_l, fs.1, fn0_function_l]
-  obtain_dep ⟨_,_,oz,rr⟩ := hist.row_l Z root
-  obtain_dep ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
-  obtain_dep ⟨_, _, jz, _, _, S₁, _, _, _, _, _, m₁, _, model₁, _, _, _, _⟩ := hist.row_l Z last
+  haveₛ⟨_,_,oz,rr⟩ := hist.row_l Z root
+  haveₛ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
+  haveₛ⟨_, _, jz, _, _, S₁, _, _, _, _, _, m₁, _, model₁, _, _, _, _⟩ := hist.row_l Z last
   have tr₁ := model₁.source.transitive
   haveₛ map := d.elementary via [mW.1, m₁.1]
   chaseₛ [map.1] at γ as ⟨β,_,γβ⟩
   chaseₛ [map.1] at P₁ as ⟨P',_,PP'⟩
   chaseₛ [map.1] at R as ⟨R',_,RR'⟩
-  obtain_dep ⟨r,ri⟩ := card.2.symm Z I
+  haveₛ⟨r,ri⟩ := card.2.symm Z I
   have size : M.CardinalLessOrEqual I P τ := ⟨r,ri.1⟩
-  obtain_dep ⟨KK,fc⟩ := sec.domains_fixed_l Z model.source closed₀ mW m₁ tr₁ map lw kW PP' p₁ power size
+  haveₛ⟨KK,fc⟩ := sec.domains_fixed_l Z model.source closed₀ mW m₁ tr₁ map lw kW PP' p₁ power size
   haveₛ ll := map.natural_l via [model.source.transitive, model.source.omega_mem]
   refine ⟨R',RR',(sec.image_l Z hw model.source.transitive tr₁ mW m₁ map ll YY₁ PP' KK γβ RR' a aW).mpr ?_⟩
   have norm {n y : M.Domain} (hn : M.mem n l) (ny : Rd_entry_d n y a) :
       ∃ A₀, Rd_entry_d n A₀ K ∧ Fn0_d A₀ β y := by
     have coord := ((seq.coordinate n y).mp ny).2
-    obtain_dep ⟨k,r,w,A₀,b,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,rh,rw,pair,fiber,nu,ui,ig,by₀,
+    haveₛ⟨k,r,w,A₀,b,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,rh,rw,pair,fiber,nu,ui,ig,by₀,
       here,iz,hj₀,γβ₀,b₀V,a₀V,f₀V,fn⟩ :=
-      (fillₛ coord.capture_l via [nw hn])
+      coord.capture_l via [nw hn]
     have nA := (sec.domain n A₀).mpr ⟨hn,k,r,w,b,ns,fr,front hn ns fr rh,rw,pair⟩
-    obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
+    haveₛ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
     have tr := model₀.source.transitive
     haveₛ step := d.elementary via [m₀.1, m₁.1]
     have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
     have closed := (fillₛ hist.continuum_l via []).1
     have keys x (hx : M.mem x A₀) : M.MemberSubset x ω := by
-      obtain_dep ⟨h,_,_,he⟩ := (fiber.1 x).mp hx
+      haveₛ⟨h,_,_,he⟩ := (fiber.1 x).mp hx
       exact (power x).mp (by chaseₛ)
     haveₛ AA := ec_real_family_fixed_l via [model₀.source]
     chaseₛ [step.1] at β₀ as ⟨β₁,_,β₀β₁⟩
@@ -204,12 +204,12 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
   intro n hn m hm nm A₀ _ x _ y _ mA nx my r hr ξ _ rξ
   have co₀ := ((seq.coordinate n x).mp nx).2
   have co₁ := ((seq.coordinate m y).mp my).2
-  obtain_dep ⟨k₀,s₀,w₀,D₀,f₀,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,s₀h,s₀w,wp,F₀,nu,ui,ig,fx,
+  haveₛ⟨k₀,s₀,w₀,D₀,f₀,u,p₀,i,g₀,X₀,A₂,π₀,z₀,V₀,α₀,j₀,β₀,ns,fr,s₀h,s₀w,wp,F₀,nu,ui,ig,fx,
     here,iz,_,_,b₀V,d₀V,f₀V,fn₀⟩ :=
-    (fillₛ co₀.capture_l via [nw hn])
-  obtain_dep ⟨k₁,s₁,w₁,D₁,f₁,v,p₁',k,g₁,X₂,A₃,π₂,z₂,V₂,α₂,j₁,β₂,ms,ft,s₁h,s₁w,wq,F₁,mv,vk,kg,fy,
+    co₀.capture_l via [nw hn]
+  haveₛ⟨k₁,s₁,w₁,D₁,f₁,v,p₁',k,g₁,X₂,A₃,π₂,z₂,V₂,α₂,j₁,β₂,ms,ft,s₁h,s₁w,wq,F₁,mv,vk,kg,fy,
     there,kz,_,_,b₂V,d₁V,f₁V,fn₁⟩ :=
-    (fillₛ co₁.capture_l via [nw hm])
+    co₁.capture_l via [nw hm]
   haveₛ s₁s := front via [ms]
   have mD := (sec.domain m D₁).mpr ⟨hm,k₁,s₁,w₁,f₁,ms,ft,s₁s,s₁w,wq⟩
   chaseₛ as rD : M.mem r D₁
@@ -224,22 +224,22 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     exact ds_prefix_mono_l I fs₀ fs₁.1
       ((ds_restrict_iff_l I fs₀ fh).mpr s₀h) ((ds_restrict_iff_l I fs₁ fh).mpr s₁h) ksub
   have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
-  obtain_dep ⟨lt,ik⟩ := fillₛ cut.edges via [push s₀h nu, push s₁h mv]
+  haveₛ⟨lt,ik⟩ := cut.edges via [push s₀h nu, push s₁h mv]
   obtain ⟨g₂,ikg⟩ := d.map_l Z ik
-  obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
-  obtain_dep ⟨_, _, _, _, _, R₂, _, _, _, _, _, m₂, _, model₂, _, _, _, _⟩ := hist.row_l Z there
+  haveₛ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
+  haveₛ⟨_, _, _, _, _, R₂, _, _, _, _, _, m₂, _, model₂, _, _, _, _⟩ := hist.row_l Z there
   have tr₂ := model₂.source.transitive
   haveₛ step := d.elementary via [m₀.1, m₂.1]
   have closed := (fillₛ hist.continuum_l via []).1
-  obtain_dep ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := fillₛ F₀.transport_l via [model₀.source]
+  haveₛ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := F₀.transport_l via [model₀.source]
   haveₛ step₁ := d.elementary via [m₂.1, m₁.1]
   chaseₛ [step₁.1] at b as ⟨x',_,bx⟩
   haveₛ endMap := d.elementary via [m₀.1, m₁.1]
   have xe := endMap.1.1.1.2 f₀ x' x (fillₛ d.comp .. ikg kg ig f₀ b x' fb bx) fx
   have bx' := xe ▸ bx
   chaseₛ [fn₁] at r as ⟨ξ₀,ξ₀β₂,rξ₀⟩
-  obtain_dep ⟨η,rη,lt⟩ := drop r ξ₀ rξ₀
-  obtain_dep ⟨h,_,_,he⟩ := (F₁.1 r).mp rD
+  haveₛ⟨η,rη,lt⟩ := drop r ξ₀ rξ₀
+  haveₛ⟨h,_,_,he⟩ := (F₁.1 r).mp rD
   have rr := ec_subset_omega_fixed_l Z hw tr₂ tr₁ m₂ m₁ step₁ model₂.source.omega_mem
     (tr₂ D₁ d₁V r rD) ((power r).mp (by chaseₛ))
   chaseₛ [step₁.1, (tr₂ β₂ b₂V ξ₀ ξ₀β₂)] at ξ₀ as ⟨ξ',_,ii⟩
@@ -247,7 +247,7 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
   have ry := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr ii fy).mp rξ₀
   chaseₛ as ye : ξ' = ξ
   have rx := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr jj bx').mp rη
-  obtain_dep ⟨_,nD,fn'⟩ := norm hn nx
+  haveₛ⟨_,nD,fn'⟩ := norm hn nx
   exact ⟨η',(fn'.bound_l rx).2,rx,ye ▸ (Smap_d.member_l I Z hw m₂ m₁ step₁ ii jj).mp lt⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

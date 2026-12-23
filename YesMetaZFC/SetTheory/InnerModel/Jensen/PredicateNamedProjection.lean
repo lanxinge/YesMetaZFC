@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNamedTheory
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第二行理论在第一投射层上的投影
 
@@ -29,10 +30,10 @@ theoremₛ Ra_closed_d.restrict_output_l (ob : M.IsOrdinal β) (ly : Ja_value_d 
   obtainₛ W,read := ⟪w ∈ Y | w ∈ H ∧ ∃ z ∈ Y, ∃ v ∈ Y, kpair0_sat_l(w,z,v) ∧ v ∈ G⟫
   refine ⟨W,⟨ch.1,?_⟩,?_⟩
   · intro D dy Q cap
-    obtain_dep ⟨V,vy,tv,dv⟩ := ja_transitive_enclosure_l Z ly dy
+    haveₛ⟨V,vy,tv,dv⟩ := ja_transitive_enclosure_l Z ly dy
     have ty := ja_value_trans_l K ly
-    obtain_dep ⟨P,ph⟩ := ra_cut_exists_l k H V
-    obtain_dep ⟨R,rg⟩ := ra_cut_exists_l k G V
+    haveₛ⟨P,ph⟩ := ra_cut_exists_l k H V
+    haveₛ⟨R,rg⟩ := ra_cut_exists_l k G V
     let φ : Delta0UnarySchema 3 := {
       code := closedₛ set! (p v z u) ⟪p ∈ z ∧ ∃ x ∈ v, ∃ y ∈ u, ⌜kpair0_m⌝ₚ(p, x, y)⟫
       delta0 := deltaₛ .conj (.mem ..) (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) }
@@ -41,7 +42,7 @@ theoremₛ Ra_closed_d.restrict_output_l (ob : M.IsOrdinal β) (ly : Ja_value_d 
       simp only [φ,schema_read,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
         Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
       rfl
-    obtain_dep ⟨T,ty',sep⟩ := ja_separation_l Z ob ly dy φ η (by rowₛ [vy, ch.2 _ vy _ ph, cg.2 _ vy _ rg])
+    haveₛ⟨T,ty',sep⟩ := ja_separation_l Z ob ly dy φ η (by rowₛ [vy, ch.2 _ vy _ ph, cg.2 _ vy _ rg])
     have eq : Q = T := by
       refine Z.1.eq_of_same_members Q T fun w => (ra_cut_iff_l.mp cap w).trans (Iff.trans ?_ (sep w).symm)
       refine and_congr_right fun wd => (read w).trans (Iff.trans ?_ (sat w).symm)
@@ -57,7 +58,7 @@ theoremₛ Ra_closed_d.restrict_output_l (ob : M.IsOrdinal β) (ly : Ja_value_d 
   · intro z v zy vy
     constructor
     · rintro ⟨w,tag,ww⟩
-      obtain_dep ⟨_,wh,_,_,_,_,pair,vg⟩ := (read w).mp ww
+      haveₛ⟨_,wh,_,_,_,_,pair,vg⟩ := (read w).mp ww
       exact ⟨(kpair_injective_l M pair tag).2 ▸ vg,w,tag,wh⟩
     · rintro ⟨vg,w,tag,wh⟩
       exact ⟨w,tag,(read w).mpr ⟨ch.1 .opair z v z zy vy zy w (rd_opair_value_l Z.1 tag),
@@ -80,20 +81,20 @@ theoremₛ Rth_positive_d.named_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx 
             ∃ u, Rd_quad_d u p b q T ∧ Ra_mc_row_d k ω c X a u z := by
   have tx := ja_value_trans_l K lx
   have sy : M.MemberSubset σ Y := fun b h => ((ht b).mp h).1
-  obtain_dep ⟨e,zero,_⟩ := hw.1.1
+  haveₛ⟨e,zero,_⟩ := hw.1.1
   have wy : M.MemberSubset ω Y := fun i iw => sy _ (ja_pr1_omega_l Z hw oa lx proj _ iw)
-  obtain_dep ⟨E,_,_,diag,ce,_⟩ := proj.diagram_l Z hw oa lx hs cl lb ly ht yx power sx
-  obtain_dep ⟨P,cp,query⟩ := proj.jobs_l Z hw oa lx hs cl lb ly ht yx power sx ax px false
-  obtain_dep ⟨G,cg,record⟩ := fillₛ diag.records_l via []
-  obtain_dep ⟨H,ch,job⟩ := proj.jobs_l Z hw oa lx hs cl lb ly ht yx power sx ax px true
-  obtain_dep ⟨W,cw,read⟩ := ch.restrict_output_l Z lb.1 ly cg
+  haveₛ⟨E,_,_,diag,ce,_⟩ := proj.diagram_l Z hw oa lx hs cl lb ly ht yx power sx
+  haveₛ⟨P,cp,query⟩ := proj.jobs_l Z hw oa lx hs cl lb ly ht yx power sx ax px false
+  haveₛ⟨G,cg,record⟩ := diag.records_l via []
+  haveₛ⟨H,ch,job⟩ := proj.jobs_l Z hw oa lx hs cl lb ly ht yx power sx ax px true
+  haveₛ⟨W,cw,read⟩ := ch.restrict_output_l Z lb.1 ly cg
   have back : ∀ z v, M.mem z Y → M.mem v Y → Rd_entry_d z v W →
         ∃ b w T, Rd_triple_d v b w T ∧ M.mem b σ ∧ M.mem T Y ∧
           ∃ q, M.mem q X ∧ Rnm_name_d k X B s w q ∧ Rth_at_d D b q T ∧
             ∃ u, Rd_quad_d u p b q T ∧ Ra_mc_row_d k ω c X a u z := by
     intro z v zy vy zv
-    obtain_dep ⟨vg,x,pair,xh⟩ := (read z v zy vy).mp zv
-    obtain_dep ⟨_,b,by',w,_,T,tY,tag,ob,q,qx,name,readT⟩ := (record v).mp vg
+    haveₛ⟨vg,x,pair,xh⟩ := (read z v zy vy).mp zv
+    haveₛ⟨_,b,by',w,_,T,tY,tag,ob,q,qx,name,readT⟩ := (record v).mp vg
     have bs := (ht b).mpr ⟨by',ob⟩
     have tX := yx T tY
     have line := base.read_l.mpr ⟨st _ bs,qx,tX,readT⟩
@@ -108,15 +109,15 @@ theoremₛ Rth_positive_d.named_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx 
     have low : Rth_table_d k ω c X θ e b q T := .inl ⟨zero,readT⟩
     haveₛ tY := low.lower_l via []
     have by' := sy b bs
-    obtain_dep ⟨w,wy',name⟩ := gen.names_l Z hw oa lx hs cl ce.1 wy sy yx sx qx
-    obtain_dep ⟨v,tag⟩ := pc_triple_exists_l k b w T
+    haveₛ⟨w,wy',name⟩ := gen.names_l Z hw oa lx hs cl ce.1 wy sy yx sx qx
+    haveₛ⟨v,tag⟩ := pc_triple_exists_l k b w T
     have vy := ce.1 .triple b w T by' wy' tY v (rd_triple_value_l Z.1 tag)
     have vg := (record _).mpr ⟨vy,b,by',w,wy',T,tY,tag,proj.1.mem bs,q,qx,name,readT⟩
-    obtain_dep ⟨x,xy,pair⟩ := ce.1.pair_l k zy vy
+    haveₛ⟨x,xy,pair⟩ := ce.1.pair_l k zy vy
     have xh := (job x).mpr ⟨xy,(name.matrix_l tx cl.1 ax px qx (yx x xy) pair tag).mpr mat⟩
     exact ⟨v,vy,(read z v zy vy).mpr ⟨vg,x,pair,xh⟩⟩
   · rintro ⟨v,vy,zv⟩
-    obtain_dep ⟨b,_,T,_,bs,ty,q,qx,_,line,hit⟩ := back z v zy vy zv
+    haveₛ⟨b,_,T,_,bs,ty,q,qx,_,line,hit⟩ := back z v zy vy zv
     balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

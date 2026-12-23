@@ -232,7 +232,7 @@ theoremₛ bounded_bundle_parameters (h𝒩 args body names)
       apply (bundleAt_satisfies (templateEnv (.cons (suc 𝒩 limit) args) : Env 𝒩 [] _) body
         (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).mpr
       intro hInputs named hn hg
-      obtain_dep ⟨prior, hp, hPrior, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hn).mp hg
+      haveₛ⟨prior, hp, hPrior, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hl hn).mp hg
       have hPrevious := (bundleAt_satisfies (templateEnv (.cons limit args) : Env 𝒩 [] _) body
         (fun i => (names i).weakenFree SetSort.set) vₘ[.here]).mp hProperty
       rw [hNames] at hInputs hPrevious ⊢

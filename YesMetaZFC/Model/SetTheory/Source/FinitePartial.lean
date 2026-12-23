@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源模型包含全部背景内部有限函数
 
@@ -36,7 +37,7 @@ theoremₛ sc_finite_function_l {ω X A n f} (hω : M.IsOmega ω)
     · intro z hz
       apply (sat z).mpr
       intro _ g _ hg
-      obtain_dep ⟨e, he, heω⟩ := hω.1.1
+      haveₛ⟨e, he, heω⟩ := hω.1.1
       have eq : g = e := hKP.1.eq_of_same_members g e (fun p => iff_of_false
         (fun hp => (hg.2.1 p hp).elim fun i hi => hz i hi.1) (he p))
       exact eq.symm ▸ hX ω hωX e heω
@@ -45,7 +46,7 @@ theoremₛ sc_finite_function_l {ω X A n f} (hω : M.IsOmega ω)
       intro sub t _ ht
       have km : M.MemberSubset k m := fun i hi => (hs i).mpr (Or.inl hi)
       have kn : M.MemberSubset k n := fun i hi => sub i (km i hi)
-      obtain_dep ⟨g, hgG, lower⟩ := collected k hk
+      haveₛ⟨g, hgG, lower⟩ := collected k hk
       have hgX := (sat k).mp ih kn g hgG lower
       have lower := res0_restriction_l hKP hf lower
       have upper := res0_restriction_l hKP hf ht
@@ -55,14 +56,14 @@ theoremₛ sc_finite_function_l {ω X A n f} (hω : M.IsOmega ω)
           fun ⟨ha, hab⟩ => ⟨ha, ((upper.2 a b).mp hab).2⟩⟩⟩
       chaseₛ [hf, hs.predecessor_mem] at k as ⟨x, hx, hkx⟩
       have hkX := hX ω hωX k hk
-      obtain_dep ⟨s, hsX, singleton⟩ := pair k k hkX hkX
-      obtain_dep ⟨b, hbX, both⟩ := pair k x hkX (hA x hx)
-      obtain_dep ⟨p, hpX, outer⟩ := pair s b hsX hbX
+      haveₛ⟨s, hsX, singleton⟩ := pair k k hkX hkX
+      haveₛ⟨b, hbX, both⟩ := pair k x hkX (hA x hx)
+      haveₛ⟨p, hpX, outer⟩ := pair s b hsX hbX
       have hp : KPair_d M p k x := ⟨s, b,
         fun y => (singleton y).trans ⟨fun h => h.elim id id, Or.inl⟩, both, outer⟩
-      obtain_dep ⟨q, hqX, one⟩ := pair p p hpX hpX
-      obtain_dep ⟨r, hrX, two⟩ := pair g q hgX hqX
-      obtain_dep ⟨f', hfX, un⟩ := union r hrX
+      haveₛ⟨q, hqX, one⟩ := pair p p hpX hpX
+      haveₛ⟨r, hrX, two⟩ := pair g q hgX hqX
+      haveₛ⟨f', hfX, un⟩ := union r hrX
       have graph y : M.mem y f' ↔ M.mem y g ∨ y = p := by
         rw [un]
         exact ⟨fun ⟨z, hz, hy⟩ => ((two z).mp hz).elim
@@ -75,26 +76,26 @@ theoremₛ sc_finite_function_l {ω X A n f} (hω : M.IsOmega ω)
         rw [graph]
         constructor
         · rintro (hy | rfl)
-          · obtain_dep ⟨i, z, code⟩ := hg.1 y hy
-            obtain_dep ⟨p', pp, mem⟩ := ((hg.2 i z).mp ⟨y, code, hy⟩).2
+          · haveₛ⟨i, z, code⟩ := hg.1 y hy
+            haveₛ⟨p', pp, mem⟩ := ((hg.2 i z).mp ⟨y, code, hy⟩).2
             exact kpair_unique_l M hKP.1 pp code ▸ mem
-          · obtain_dep ⟨p', pp, mem⟩ := hkx
+          · haveₛ⟨p', pp, mem⟩ := hkx
             exact kpair_unique_l M hKP.1 pp hp ▸ mem
         · intro hy
-          obtain_dep ⟨i, hi, z, hz, code⟩ := hf.1 y hy
+          haveₛ⟨i, hi, z, hz, code⟩ := hf.1 y hy
           rcases (hs i).mp hi with hin | eq
-          · obtain_dep ⟨p', pp, mem⟩ := (hg.2 i z).mpr ⟨hin, y, code, hy⟩
+          · haveₛ⟨p', pp, mem⟩ := (hg.2 i z).mpr ⟨hin, y, code, hy⟩
             exact Or.inl (kpair_unique_l M hKP.1 pp code ▸ mem)
           · have eq := hKP.1.eq_of_same_members i k eq
             subst i
             have eq := hf.2.2 k hs.predecessor_mem z hz x hx ⟨y, code, hy⟩ hkx
             exact Or.inr (kpair_unique_l M hKP.1 (eq ▸ code) hp)
       exact eq ▸ hfX
-  obtain_dep ⟨g, hg, rest⟩ := collected n hn
+  haveₛ⟨g, hg, rest⟩ := collected n hn
   have hgX := (sat n).mp (all n hn) (fun _ h => h) g hg rest
   have eq : g = f := hKP.1.eq_of_same_members g f (fun p => ⟨rest.1 p, fun hp => by
-    obtain_dep ⟨i, hi, x, hx, code⟩ := hf.1 p hp
-    obtain_dep ⟨q, hq, hqg⟩ := (rest.2.2 i hi x hx).mpr ⟨p, code, hp⟩
+    haveₛ⟨i, hi, x, hx, code⟩ := hf.1 p hp
+    haveₛ⟨q, hq, hqg⟩ := (rest.2.2 i hi x hx).mpr ⟨p, code, hp⟩
     exact kpair_unique_l M hKP.1 hq code ▸ hqg⟩)
   exact eq ▸ hgX
 
@@ -133,29 +134,29 @@ theoremₛ sc_finite_partial_l {ω c X R D n f} (hω : M.IsOmega ω)
     · balance [hb.trans]
   case bound => exact fun a b _ hb => hb.elim (fun h => (hf.bound_l h.2).2) (fun h => h.2.symm ▸ hωX)
   have hg := sc_finite_function_l (ZF.modelsKP hZF) hω hX (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).pair (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).union hωX (fun _ h => h) hn (fn0_of_function_l (ZF.modelsKP hZF) fg)
-  obtain_dep ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hg
+  haveₛ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hg
   let η := envₛ[D, C]
   let ψ : UnarySchema 2 := {
     code := closedₛ set! (p u z) ⟪∃ x ∈ u, ∃ y ∈ z, ⌜kpair0_m⌝ₚ(p, x, y)⟫ }
   have ps p : ψ.denote η p ↔ ∃ a, M.mem a D ∧ ∃ b, M.mem b C ∧ KPair_d M p a b := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
-  obtain_dep ⟨q, hq, qs⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
+  haveₛ⟨q, hq, qs⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
     (by
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) η (by rowₛ) hg
   have eq : q = f := hZF.1.eq_of_same_members q f fun p => by
     constructor
     · intro hp
-      obtain_dep ⟨hp, hs⟩ := (qs p).mp hp
-      obtain_dep ⟨a, ha, b, _, pair⟩ := (ps p).mp hs
+      haveₛ⟨hp, hs⟩ := (qs p).mp hp
+      haveₛ⟨a, ha, b, _, pair⟩ := (ps p).mp hs
       have hb : Rd_entry_d a b f := (((spec a b).mp ⟨p, pair, hp⟩).2).elim And.right (fun h => (h.1 ha).elim)
-      obtain_dep ⟨r, hr, hrf⟩ := hb
+      haveₛ⟨r, hr, hrf⟩ := hb
       exact kpair_unique_l M hZF.1 hr pair ▸ hrf
     · intro hp
-      obtain_dep ⟨a, ha, b, _, pair⟩ := hf.1 p hp
+      haveₛ⟨a, ha, b, _, pair⟩ := hf.1 p hp
       have hb := (spec a b).mpr ⟨sub a ha, (Or.inl ⟨ha, p, pair, hp⟩)⟩
       have hbc := (bound a b hb).2
-      obtain_dep ⟨r, hr, hrg⟩ := hb
+      haveₛ⟨r, hr, hrg⟩ := hb
       exact (qs p).mpr ⟨kpair_unique_l M hZF.1 hr pair ▸ hrg, (ps p).mpr ⟨a, ha, b, hbc, pair⟩⟩
   exact eq ▸ hq
 

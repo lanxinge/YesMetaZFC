@@ -15,7 +15,7 @@ variable {M : SetTheory.Structure.{u}}
 theoremₛ trans_kpair_l {X p a b} (hX : M.TransitiveSet X) (hp : M.mem p X)
     (h : KPair_d M p a b) : M.mem a X ∧ M.mem b X := by
   have hc x (hx : x = a ∨ x = b) : M.mem x X := by
-    obtain_dep ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
+    haveₛ⟨v, hvp, hxv⟩ := (kpair_union_l M h x).mpr hx
     balance [hX, (hX p hp v hvp)]
   balance via []
 
@@ -25,7 +25,7 @@ theoremₛ trans_entry_l {X F a b} (hX) (hF : M.mem F X)
 
 theoremₛ trans_rel_l {X F p s t} (hX hF)
     (h : Rel_d M F p s t) : M.mem p X ∧ M.mem s X ∧ M.mem t X := by
-  obtain_dep ⟨q, ⟨a, ha, hq⟩, hqF⟩ := h
+  haveₛ⟨q, ⟨a, ha, hq⟩, hqF⟩ := h
   have hc := trans_kpair_l hX (hX F hF q hqF) hq
   exact ⟨hc.1, trans_kpair_l hX hc.2 ha⟩
 
@@ -110,11 +110,11 @@ theoremₛ smem_supp_l (B S : (L).Domain) : Supp_d L B S ↔ Supp_d M B.val S.va
   · intro h t ht p hp
     let t' : (L).Domain := ⟨t, hX S.val S.property t ht⟩
     let p' : (L).Domain := ⟨p, hX t t'.property p hp⟩
-    obtain_dep ⟨a, b, hab, ha, hb⟩ := h t' ((smem_member_l I hM hT t' S).mpr ht) p' ((smem_member_l I hM hT p' t').mpr hp)
+    haveₛ⟨a, b, hab, ha, hb⟩ := h t' ((smem_member_l I hM hT t' S).mpr ht) p' ((smem_member_l I hM hT p' t').mpr hp)
     exact ⟨a.val, b.val, by balance [Iff.mp, smem_kpair_l] ,
       (smem_member_l I hM hT a S).mp ha, (smem_member_l I hM hT b B).mp hb⟩
   · intro h t ht p hp
-    obtain_dep ⟨a, b, hab, ha, hb⟩ := h t.val ((smem_member_l I hM hT t S).mp ht) p.val ((smem_member_l I hM hT p t).mp hp)
+    haveₛ⟨a, b, hab, ha, hb⟩ := h t.val ((smem_member_l I hM hT t S).mp ht) p.val ((smem_member_l I hM hT p t).mp hp)
     let a' : (L).Domain := ⟨a, hX S.val S.property a ha⟩
     let b' : (L).Domain := ⟨b, hX B.val B.property b hb⟩
     exact ⟨a', b', by balance [Iff.mpr, smem_kpair_l] ,

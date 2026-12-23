@@ -33,10 +33,10 @@ theoremₛ choice_l (trace : ∀ {n} (h : Fin n → M.Domain), (∀ r, M.mem (h 
   intro n f fd t ht φ hd cl
   let θ : Formula 1 (n+1) := .conj (.mem .newest t.weaken) φ
   have closed : θ.FreeClosed := ⟨⟨rfl,(Definitional.Term.freeSupport_weaken _).trans ht⟩,cl⟩
-  obtain_dep ⟨W,g,_,gd,read,sel⟩ := pick f fd (φ := θ) (.conj (.mem ..) hd) closed
+  haveₛ⟨W,g,_,gd,read,sel⟩ := pick f fd (φ := θ) (.conj (.mem ..) hd) closed
   refine ⟨g,gd,?_⟩
   rintro i iv ⟨e,he,yes⟩
-  obtain_dep ⟨y,yt,sat⟩ := (Formula.satisfies_existsMem_iff ..).mp yes
+  haveₛ⟨y,yt,sat⟩ := (Formula.satisfies_existsMem_iff ..).mp yes
   have tx : M.mem (t.eval (⟨e,fun _ => i⟩ : Env M n)) X := by
     cases t with
     | free => cases ht
@@ -61,7 +61,7 @@ theoremₛ distinguish_l : Dj_distinguish_d D := by
     rfl
   let args : Fin 2 → M.Domain := Fin.cases f (fun _ => g)
   have all : ∀ i, M.mem (args i) D := by rowₛ
-  obtain_dep ⟨W,l,_,ld,read,pick⟩ := pick args all hd cl
+  haveₛ⟨W,l,_,ld,read,pick⟩ := pick args all hd cl
   refine ⟨l,ld,?_⟩
   intro i x y z ix iy iz
   obtain ⟨iv,xx⟩ := (rows f fd).bound_l ix

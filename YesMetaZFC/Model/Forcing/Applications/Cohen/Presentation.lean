@@ -27,17 +27,17 @@ set_predicate Cohen_spec_d / cohen_m (κ Q D) in M using I :=
 theoremₛ cohen_spec_exists_l (hZF : M.Models ZF) (κ : M.Domain) :
     ∃ Q D, Cohen_spec_d I κ Q D := by
   letₛ ω := ⟪ωₛ[M]⟫
-  obtain_dep ⟨o, ho, _⟩ := hω.1.1
+  haveₛ⟨o, ho, _⟩ := hω.1.1
   letₛ Y := ⟪{o, (succₛ(o) as l)}⟫
   letₛ X := ⟪κ × ω⟫ using I
   obtainₛ Q from ZF.fn_set_l I hZF ω X Y
-  obtain_dep ⟨D, hD, _, hGraph⟩ := subset_order_l M hZF Q
+  haveₛ⟨D, hD, _, hGraph⟩ := subset_order_l M hZF Q
   exact_pack ⟨Q, D, ω, o, l, Y, X, hω, ho, hl, hY, hX, hQ, hGraph, hD⟩
 
 /-- 规格直接给出非空预序；空函数是最大条件。 -/
 theoremₛ cohen_spec_top_l (hZF) {κ Q D} (h : Cohen_spec_d I κ Q D) :
     Preord_d M Q D ∧ ∃ o, M.mem o Q ∧ ∀ p, M.mem p Q → Entry_d M p o D := by
-  obtain_dep ⟨ω, o, l, Y, X, hω, ho, _, _, _, hQ, _, hD⟩ := h
+  haveₛ⟨ω, o, l, Y, X, hω, ho, _, _, _, hQ, _, hD⟩ := h
   have hoQ := (hQ o).mpr (ZF.fn_empty_l I hZF hω ho)
   refine ⟨⟨fun p hp => (hD p p).mpr ⟨hp, hp, fun _ h => h⟩, ?_⟩,
     o, hoQ, fun p hp => (hD p o).mpr ⟨hp, hoQ, fun a ha => False.elim (ho a ha)⟩⟩
@@ -47,8 +47,8 @@ theoremₛ cohen_spec_top_l (hZF) {κ Q D} (h : Cohen_spec_d I κ Q D) :
 /-- 固定添加量后，Cohen 条件集和完整关系图唯一；只需外延性。 -/
 theoremₛ cohen_spec_unique_l (hE : Extensional M) {κ Q D Q' D'}
     (h) (h' : Cohen_spec_d I κ Q' D') : Q = Q' ∧ D = D' := by
-  obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hQ, hG, hD⟩ := h
-  obtain_dep ⟨ω', o', l', Y', X', hω', ho', hl', hY', hX', hQ', hG', hD'⟩ := h'
+  haveₛ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hQ, hG, hD⟩ := h
+  haveₛ⟨ω', o', l', Y', X', hω', ho', hl', hY', hX', hQ', hG', hD'⟩ := h'
   have he := hω.eq_l hE hω'
   subst ω'
   have he := hE.eq_of_same_members o o' (fun x => iff_of_false (ho x) (ho' x))
@@ -66,7 +66,7 @@ theoremₛ cohen_spec_unique_l (hE : Extensional M) {κ Q D Q' D'}
 theoremₛ cohen_spec_top_unique_l (hE) {κ Q D s t} (h)
     (hs : M.mem s Q ∧ ∀ p, M.mem p Q → Entry_d M p s D)
     (ht : M.mem t Q ∧ ∀ p, M.mem p Q → Entry_d M p t D) : s = t := by
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, hD⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, hD⟩ := h
   exact hE.eq_of_same_members s t (fun x =>
     ⟨((hD t s).mp (hs.2 t ht.1)).2.2 x, ((hD s t).mp (ht.2 s hs.1)).2.2 x⟩)
 

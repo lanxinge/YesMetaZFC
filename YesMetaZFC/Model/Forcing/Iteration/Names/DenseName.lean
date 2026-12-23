@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Dense
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Maximum.Bounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 指定稠密集中的商条件名称
 
@@ -45,11 +46,11 @@ theoremₛ row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V
     | bound i => revert i; rowₛ [hn V ν hν, hn E η hη, hK.1]
   apply (forces_regular_l h.order hZF _ ρ hρ).2 p hm.1 hm.2.1
   intro q hq
-  obtain_dep ⟨a, v, r₀, haq, hvr, har₀, heq⟩ := hτK.2 q hq
-  obtain_dep ⟨hr₀, r, hrD, hrN, hrpre, hrv⟩ := (hK.2 v r₀).mp hvr
-  obtain_dep ⟨b, s, s₀, hba, hsN, hsD, hsE, hsr, hs₀, hspre, hbs₀⟩ :=
-    (fillₛ row_dense_prefix_l via [below_trans_l h.order hm.1 haq hq])
-  obtain_dep ⟨σ, hsσ, hσ, _⟩ := zf_check_l M hZF h.base s
+  haveₛ⟨a, v, r₀, haq, hvr, har₀, heq⟩ := hτK.2 q hq
+  haveₛ⟨hr₀, r, hrD, hrN, hrpre, hrv⟩ := (hK.2 v r₀).mp hvr
+  haveₛ⟨b, s, s₀, hba, hsN, hsD, hsE, hsr, hs₀, hspre, hbs₀⟩ :=
+    row_dense_prefix_l via [below_trans_l h.order hm.1 haq hq]
+  haveₛ⟨σ, hsσ, hσ, _⟩ := zf_check_l M hZF h.base s
   haveₛ hσK := row_quot_check_l via [h.order, h.base, hba.1]
   haveₛ hση := check_mem_force_l via [h.order, h.base, hba.1, h.top b hba.1]
   have hσv := check_rel_force_l h.order hZF h.base hν hsσ hrv ⟨hba.1, hba.2.1, h.top b hba.1⟩ hsr
@@ -88,11 +89,11 @@ theoremₛ row_dense_name_l (hZFC : M.Models ZFC) {ω χ H c J d N S α B R e D 
     ∃ σ ν η, Name_d M B σ ∧ Check_d M e V ν ∧ Check_d M e E η ∧
       Mem_force_d M B R B p σ K ∧ Mem_force_d M B R B p σ η ∧ Rel_force_d M B R B ν p σ τ := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨ν, hν, hνn, _⟩ := zf_check_l M hZF h.base V
-  obtain_dep ⟨η, hη, hηn, _⟩ := zf_check_l M hZF h.base E
+  haveₛ⟨ν, hν, hνn, _⟩ := zf_check_l M hZF h.base V
+  haveₛ⟨η, hη, hηn, _⟩ := zf_check_l M hZF h.base E
   let ρ := row_dense_env_l K η ν τ
   have hρ : ∀ i, Name_d M B (ρ.bound i) := by rowₛ [hK.1]
-  obtain_dep ⟨σ, hσ, _, hmax⟩ := maximum_l h.order hZFC row_dense_s ρ hρ
+  haveₛ⟨σ, hσ, _, hmax⟩ := maximum_l h.order hZFC row_dense_s ρ hρ
   have hex := row_dense_force_l hZF hω hχ hH hJ hSub hElem hB hR hD hV hE h L k hd hm hK hτ hτK hν hη
   have hf : Forces_d M B R B row_dense_s.code.erase (ρ.push σ) p := (hmax p hm.1 hm.2.1).mp hex
   obtain ⟨hσK, hrest⟩ := (forces_conj_l (.mem .newest (.bound 4))

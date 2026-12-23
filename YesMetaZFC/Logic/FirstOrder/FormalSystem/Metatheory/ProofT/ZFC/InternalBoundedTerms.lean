@@ -67,13 +67,13 @@ theoremₛ bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_the
       FormulaReflects (env.pushFree input) (ObjectCodeInstantiation.prepend named values) body)
     {limit} (hl : TermEvaluates env values limit) :
     FormulaReflects env values (boundedAt universal body.abstractFreeTop limit) := by
-  obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
+  haveₛ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hl.1
   have he := numeralValues_prepend hv hl.1 hn hg
   have hBound : FormulaReflects (env.pushFree (limit.eval env)) (ObjectCodeInstantiation.prepend named values) (boundedBody universal body) := by
     cases universal with
     | true => balance [bounded_forall_reflection, hl.1]
     | false => balance [bounded_exists_reflection, hl.1]
-  obtain_dep ⟨positive, ht, hp⟩ := reflection_choice hBound
+  haveₛ⟨positive, ht, hp⟩ := reflection_choice hBound
   have hEq : formula 𝒩 (ObjectCodeInstantiation.prepend named values) (boundedEquality limit) =
       termEqualityCode 𝒩 values limit named := by
     change node 𝒩 3 [ObjectCodeInstantiation.term _ _ (limit.weakenFree SetSort.set), named] = _

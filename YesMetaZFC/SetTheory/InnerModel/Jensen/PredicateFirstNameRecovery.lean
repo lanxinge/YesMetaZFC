@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstNameAtoms
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstQueryTemplate
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeOrdinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一主码读回名字的原子关系
 
@@ -130,7 +131,7 @@ private theoremₛ pr_name_ordinal_read_l (Z : M.Models ZF) {ω A B α c C R z T
       ((read a).mp ⟨b, comp⟩)
   · intro comp
     have zC := tr T tC z code.output_l.2
-    obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k B T
+    haveₛ⟨D, cut⟩ := ra_cut_exists_l k B T
     have dC := (ja_value_closed_l K oa hC).2 T tC D (ra_cut_iff_l.mpr fun y =>
       ((ra_cut_iff_l.mp cut) y).trans (and_congr_right fun yt => (same y (tr T tC y yt)).symm))
     let a : Fin 10 → {y // M.mem y C} := fun j =>
@@ -141,7 +142,7 @@ private theoremₛ pr_name_ordinal_read_l (Z : M.Models ZF) {ω A B α c C R z T
     have comp' : Formula.satisfies (η a) (pr_name_pair_m o) :=
       (congrArg (fun v => Formula.satisfies (pr_name_env_l v (ρ.bound 1)) (pr_name_pair_m o)) vals).mpr comp
     have tuple : Rt_tuple_d (fun j => (p a j).val) z := by rw [vals]; exact data
-    obtain_dep ⟨b, pair⟩ := (read a).mpr comp'
+    haveₛ⟨b, pair⟩ := (read a).mpr comp'
     exact ⟨a, b, (check a b).mpr ⟨cut, nam, tuple⟩, pair⟩
 
 /-- 相等、隶属和谓词关系都由实际第一主码的对角记录判定。 -/
@@ -173,13 +174,13 @@ theoremₛ Ra_r1_d.name_atom_l (Z)
       ⟨a, rd_sformula_mem_l Z hw cl nat ha.1⟩,
       ⟨s', by balance [rd_finite_seq_mem_l, fn'.mono_target_l]⟩, ⟨i', nat i' iw'⟩,
       ⟨a', rd_sformula_mem_l Z hw cl nat ha'.1⟩].get j
-  obtain_dep ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
+  haveₛ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
   have zB := rd_tuple_mem_l k cl data (fun j => (v j).property)
-  obtain_dep ⟨P, pB, fin, ord, T, hT, W, hW, name⟩ := ra_si_name_cover_l Z hw h.index.1 h.level zB
+  haveₛ⟨P, pB, fin, ord, T, hT, W, hW, name⟩ := ra_si_name_cover_l Z hw h.index.1 h.level zB
   have small : M.MemberSubset P ρ := fun y hy => (h.height y).mpr ⟨tB P pB y hy, ord y hy⟩
-  obtain_dep ⟨_,_,fixed⟩ := h.fixed_query_l Z hw oa hC hρ hs pc (l := 28) (φ := pr_name_ordinal_body_m o)
+  haveₛ⟨_,_,fixed⟩ := h.fixed_query_l Z hw oa hC hρ hs pc (l := 28) (φ := pr_name_ordinal_body_m o)
     (pr_name_ordinal_body_delta_l o) (pr_name_ordinal_body_closed_l o)
-  obtain_dep ⟨⟨w,mat⟩,read⟩ := fixed pB fin small
+  haveₛ⟨⟨w,mat⟩,read⟩ := fixed pB fin small
   let q := (w 0).val
   have qB := (w 0).property
   let η := { envₛ[(smdl_structure_l I (R := S) hs.1.2.1) | ⟨P, h.initial P pB⟩,

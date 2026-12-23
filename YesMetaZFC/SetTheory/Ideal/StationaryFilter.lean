@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ideal.ClubFilterIntersection
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在平稳集上限制闭无界滤子
 
@@ -31,20 +32,20 @@ include hw wk reg stat u
 /-- 为每个序列项添上 κ ∖ S，取一个共同的 club，再与 S 相交。 -/
 theoremₛ meet_l {δ f} (dk : M.mem δ κ) (fn : Fn0_d δ U f) :
     ∃ x, M.mem x S ∧ ∀ i A, Rd_entry_d i A f → M.mem x A := by
-  obtain_dep ⟨F,club⟩ := oc_club_filter_exists_l Z κ
+  haveₛ⟨F,club⟩ := oc_club_filter_exists_l Z κ
   obtainₛ (point) g, fg, graph := ⟪A ∈ U ↦ B ∈ F | ∀ x, x ∈ B ↔ x ∈ κ ∧ (x ∈ S → x ∈ A)⟫ using I
   case value =>
     intro A au
     obtainₛ B, eq := ⟪x ∈ κ | x ∈ S → x ∈ A⟫
     refine ⟨B, ?_, eq, ?_⟩
-    · obtain_dep ⟨_,D,cd,sub⟩ := (u A).mp au
+    · haveₛ⟨_,D,cd,sub⟩ := (u A).mp au
       exact (club B).mpr ⟨fun x xb => ((eq x).mp xb).1,D,cd,
         fun x xd => (eq x).mpr ⟨cd.1.1 x xd,fun xs => sub x xs xd⟩⟩
     · intro _ b
       exact Z.1.eq_of_same_members _ _ (fun x => (eq x).trans (b x).symm)
   obtainₛ h, fh, comp := ⟪g ∘ f⟫ via (fn0_function_l k fn),fg
-  obtain_dep ⟨D,cd,sub⟩ := fillₛ oc_filter_small_inter_l via [fn0_of_function_l k fh]
-  obtain_dep ⟨x,xs,xd⟩ := stat.2 D cd
+  haveₛ⟨D,cd,sub⟩ := oc_filter_small_inter_l via [fn0_of_function_l k fh]
+  haveₛ⟨x,xs,xd⟩ := stat.2 D cd
   refine ⟨x,xs,fun i A ia => ?_⟩
   chaseₛ
 
@@ -52,12 +53,12 @@ theoremₛ press_l {A f} (au : M.mem A U)
     (down : ∀ i, M.mem i A → ∃ y, M.mem y i ∧ Rd_entry_d i y f) :
     ∃ y T, M.mem y κ ∧ Oc_stationary_d κ T ∧ M.MemberSubset T S ∧
       ∀ i, M.mem i T → Rd_entry_d i y f := by
-  obtain_dep ⟨ak,D,cd,large⟩ := (u A).mp au
+  haveₛ⟨ak,D,cd,large⟩ := (u A).mp au
   obtainₛ B, read := ⟪i ∈ S | i ∈ A⟫
   have sb : Oc_stationary_d κ B := by
     refine ⟨fun i ib => stat.1 i ((read i).mp ib).1,fun E ce => ?_⟩
-    obtain_dep ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wk reg cd ce
-    obtain_dep ⟨i,is',ih⟩ := stat.2 H ch
+    haveₛ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wk reg cd ce
+    haveₛ⟨i,is',ih⟩ := stat.2 H ch
     exact ⟨i,(read i).mpr ⟨is',large i is' ((both i).mp ih).1⟩,((both i).mp ih).2⟩
   let φ : BinarySchema 1 := ⟨closedₛ .conj (.mem .newest (.bound 1))
     (rd_entry0_m (.bound 1) .newest (.bound 2))⟩
@@ -65,12 +66,12 @@ theoremₛ press_l {A f} (au : M.mem A U)
   have test i y : φ.denote ρ i y ↔ M.mem y i ∧ Rd_entry_d i y f := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨g,fg,hit⟩ := ZFC.uniformize_formula_l I C φ ρ (X := B) (Y := κ) (by
+  haveₛ⟨g,fg,hit⟩ := ZFC.uniformize_formula_l I C φ ρ (X := B) (Y := κ) (by
     intro i ib
-    obtain_dep ⟨y,yi,iy⟩ := down i ((read i).mp ib).2
+    haveₛ⟨y,yi,iy⟩ := down i ((read i).mp ib).2
     exact ⟨y,reg.isCardinal.1.transitive i (sb.1 i ib) y yi,(test i y).mpr ⟨yi,iy⟩⟩)
-  obtain_dep ⟨J,ns⟩ := ns_ideal_exists_l Z κ
-  obtain_dep ⟨y,T,yk,pos,row⟩ := ns_normal_l I C hw wk reg ns B g ((ns_pos_iff_stationary_l ns B).mpr sb)
+  haveₛ⟨J,ns⟩ := ns_ideal_exists_l Z κ
+  haveₛ⟨y,T,yk,pos,row⟩ := ns_normal_l I C hw wk reg ns B g ((ns_pos_iff_stationary_l ns B).mpr sb)
     (fn0_of_function_l k fg) (fun i y _ iy => ((test i y).mp (hit i y iy)).1)
   exact ⟨y,T,yk,(ns_pos_iff_stationary_l ns T).mp pos,fun i it => ((read i).mp ((row i).mp it).1).1,
     fun i it => ((test i y).mp (hit i y ((row i).mp it).2)).2⟩
@@ -109,19 +110,19 @@ theoremₛ source_l {B} (no : ∀ A, M.mem A B → ¬ Oc_splits_d κ S A) :
   refine ⟨⟨fun A au => ((u A).mp au).1,
     (u κ).mpr ⟨fun _ h => h,κ,oc_self_club_l reg.isLimitOrdinal,fun _ _ h => h⟩,?_⟩,?_,?_,?_⟩
   · intro A B au bu
-    obtain_dep ⟨ak,D,cd,da⟩ := (u A).mp au
-    obtain_dep ⟨_,E,ce,eb⟩ := (u B).mp bu
-    obtain_dep ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wk reg cd ce
+    haveₛ⟨ak,D,cd,da⟩ := (u A).mp au
+    haveₛ⟨_,E,ce,eb⟩ := (u B).mp bu
+    haveₛ⟨H,ch,both⟩ := oc_inter_club_l I Z hw wk reg cd ce
     obtainₛ X, read := ⟪i ∈ A | i ∈ B⟫
     exact ⟨X,(u X).mpr ⟨fun i ix => ak i ((read i).mp ix).1,H,ch,
       fun i hi ih => (read i).mpr ⟨da i hi ((both i).mp ih).1,eb i hi ((both i).mp ih).2⟩⟩,
       fun i hi => ((read i).mp hi).1,fun i hi => ((read i).mp hi).2⟩
   · intro A au
-    obtain_dep ⟨_,D,cd,da⟩ := (u A).mp au
-    obtain_dep ⟨i,hi,id⟩ := stat.2 D cd
+    haveₛ⟨_,D,cd,da⟩ := (u A).mp au
+    haveₛ⟨i,hi,id⟩ := stat.2 D cd
     balance via []
   · intro A B au _ bk ab
-    obtain_dep ⟨_,D,cd,da⟩ := (u A).mp au
+    haveₛ⟨_,D,cd,da⟩ := (u A).mp au
     exact (u B).mpr ⟨bk,D,cd,fun i hi id => ab i (da i hi id)⟩
   · intro A B h ak _ diff
     refine (u.decide_l ak (no A h)).imp_right ?_

@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.FinitaryClub
 import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Card.OrdinalImage
 import YesMetaZFC.SetTheory.Stationary.SupportProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限生成壳的实际迹枚举
 
@@ -20,7 +21,7 @@ theoremₛ fs_label_l (hZF : M.Models ZF) {ω Y S F} (hω : M.IsOmega ω)
     (hF : M.IsSetFunctionFromTo I F S Y) :
     ∃ T D K, M.CardinalLessOrEqual I T ω ∧ M.IsCartesianProduct I D T S ∧
       M.IsSetFunctionFromTo I K D Y ∧ ∀ a, Fs_closed_d I ω F a ↔ Fc_closed_d I ω T K a := by
-  obtain_dep ⟨o, _, ho⟩ := hω.1.1
+  haveₛ⟨o, _, ho⟩ := hω.1.1
   obtainₛ T, ht := ⟪{o}⟫
   obtainₛ D, hd := ⟪T × S⟫ using I
   obtainₛ f, hf, _ := ⟪T ↦ o⟫ using I via ho
@@ -35,17 +36,17 @@ theoremₛ fs_label_l (hZF : M.Models ZF) {ω Y S F} (hω : M.IsOmega ω)
   obtainₛ (via [hd, hF.2.2]) K, hk, read := ⟪p ∈ D ↦ x ∈ Y | sat(p, x)⟫ using I
   case unique =>
     intro p _ x y hx hy
-    obtain_dep ⟨t, s, pair, hsx⟩ := hx
-    obtain_dep ⟨t', s', pair', hsy⟩ := hy
+    haveₛ⟨t, s, pair, hsx⟩ := hx
+    haveₛ⟨t', s', pair', hsy⟩ := hy
     balance via [I.injective pair pair']
   case bound => chaseₛ
   refine_pack ⟨T, D, K, count, hd, hk, fun a => ⟨?_, ?_⟩⟩
   · rintro closed x ⟨n, s, t, p, hn, hs, _, pair, hpx⟩
-    obtain_dep ⟨t', s', pair', hsx⟩ := ((read p x).mp hpx).2
+    haveₛ⟨t', s', pair', hsx⟩ := ((read p x).mp hpx).2
     obtain ⟨rfl, rfl⟩ := I.injective pair pair'
     balance [closed]
   · intro closed n s x hn hs hsx
-    obtain_dep ⟨p, pair⟩ := I.total o s
+    haveₛ⟨p, pair⟩ := I.total o s
     have hoT := (ht o).mpr rfl
     exact closed x ⟨n, s, o, p, hn, hs, hoT, pair, (read p x).mpr
       ⟨(hd p).mpr ⟨o, hoT, s, by chaseₛ, pair⟩, ⟨o, s, pair, hsx⟩⟩⟩
@@ -73,10 +74,10 @@ theoremₛ ft_enum_exists_l (hZFC : M.Models ZFC) {ω Y S T D K A X u n s} (hω)
     (ZF.exists_inclusionInjection hZF I (hω.transitive (ZF.modelsKP hZF) n hn)) fn onto
   obtainₛ B, hb := ⟪A ∪ P⟫
   haveₛ countB := ZF.countable_union_two_l via []
-  obtain_dep ⟨C, hc, _⟩ := ZFC.cc_all_l I hZFC hω Y
-  obtain_dep ⟨L, hl, hBL, closed⟩ := ZFC.fc_club_hull_l I hZFC hω hS hD hK hT hc
+  haveₛ⟨C, hc, _⟩ := ZFC.cc_all_l I hZFC hω Y
+  haveₛ⟨L, hl, hBL, closed⟩ := ZFC.fc_club_hull_l I hZFC hω hS hD hK hT hc
     (fun x hx => ((hb x).mp hx).elim (hAY x) (fun hx => hXY x (hPX x hx))) countB
-  obtain_dep ⟨N, hull⟩ := ZF.fc_seed_exists_l I hZF hω hK hAY (fun x hx => hXY x (hPX x hx))
+  haveₛ⟨N, hull⟩ := ZF.fc_seed_exists_l I hZF hω hK hAY (fun x hx => hXY x (hPX x hx))
   have hNL : M.MemberSubset N L := hull.2.2.2.2 L
     (fun x hx => hBL x ((hb x).mpr (.inl hx))) (fun x hx => hBL x ((hb x).mpr (.inr hx))) closed
   obtainₛ Z, hz := ⟪z ∈ N | z ∈ X⟫
@@ -84,7 +85,7 @@ theoremₛ ft_enum_exists_l (hZFC : M.Models ZFC) {ω Y S T D K A X u n s} (hω)
   obtainₛ j from (hc.members L hl).2
   obtainₛ k, hk := ⟪Z ↪ L⟫ using I
   obtainₛ d, hd := ⟪j ∘ k⟫ via hk, hj
-  obtain_dep ⟨e, he, retract⟩ := ZF.injection_retract_l I hZF hd (fun _ hx => hx)
+  haveₛ⟨e, he, retract⟩ := ZF.injection_retract_l I hZF hd (fun _ hx => hx)
     ((hz u).mpr ⟨hull.1 u huA, huX⟩)
   refine_pack ⟨e, he.mono_target_l I (fun x hx => ((hz x).mp hx).2), P, N, hp, hull, fun x => ?_⟩
   chaseₛ
@@ -100,10 +101,10 @@ theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY 
     code := closedₛ ft_enum_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ := envₛ[X, A, K, T, Y, ω]
   have sat s e : φ.denote ρ s e ↔ Ft_enum_d I ω Y T K A X s e := readₛ ft_enum_sat_l I hZF.1 ..
-  obtain_dep ⟨L, hl, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := V) (Y := E) (by
+  haveₛ⟨L, hl, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := V) (Y := E) (by
     intro s hs
-    obtain_dep ⟨n, hn, hs⟩ := (hV s).mp hs
-    obtain_dep ⟨e, ht⟩ := fillₛ ft_enum_exists_l via []
+    haveₛ⟨n, hn, hs⟩ := (hV s).mp hs
+    haveₛ⟨e, ht⟩ := ft_enum_exists_l via []
     exact ⟨e, (he e).mpr ht.1, (sat s e).mpr ht⟩)
   letₛ Q := ⟪ω × V⟫ using I
   let ψ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj
@@ -117,13 +118,13 @@ theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY 
   obtainₛ (point) G, hg, read := ⟪p ∈ Q ↦ x ∈ X | value(p, x)⟫ using I
   case value =>
     intro p hp
-    obtain_dep ⟨i, hi, s, hs, pair⟩ := (hQ p).mp hp
+    haveₛ⟨i, hi, s, hs, pair⟩ := (hQ p).mp hp
     chaseₛ [hl] at s as ⟨e, heE, hse⟩
     chaseₛ [((he e).mp heE)] at i as ⟨x, _, hix⟩
     refine ⟨x, ?_, ⟨i, s, e, pair, hse, hix⟩, ?_⟩
     · exact ((he e).mp (hl.output_mem_of_pairMember hse)).output_mem_of_pairMember hix
     · intro y hy
-      obtain_dep ⟨j, t, f, pair', htf, hjy⟩ := hy
+      haveₛ⟨j, t, f, pair', htf, hjy⟩ := hy
       obtain ⟨rfl, rfl⟩ := I.injective pair pair'
       have eq := hl.1.2 s f e htf hse
       subst f
@@ -131,16 +132,16 @@ theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY 
   refine ⟨Q, G, hQ, hg, fun B N hBX closed hull x => ⟨?_, ?_⟩⟩
   · balance [hull.2.1]
   · rintro ⟨hxN, hxX⟩
-    obtain_dep ⟨N₀, ⟨n, s, P₀, hn, hs, hp₀, hull₀⟩, hxN₀⟩ := (fillₛ ZF.fc_seed_finite_l via [x]).mp hxN
+    haveₛ⟨N₀, ⟨n, s, P₀, hn, hs, hp₀, hull₀⟩, hxN₀⟩ := (fillₛ ZF.fc_seed_finite_l via [x]).mp hxN
     have hsV := (hV s).mpr ⟨n, hn, hs.mono_target_l I hBX⟩
     chaseₛ [hl] at s as ⟨e, _, hse⟩
-    obtain_dep ⟨_, P₁, N₁, hp₁, hull₁, trace⟩ := (sat s e).mp (select s e hse)
+    haveₛ⟨_, P₁, N₁, hp₁, hull₁, trace⟩ := (sat s e).mp (select s e hse)
     have eq := hZF.1.eq_of_same_members P₁ P₀ (fun y => (hp₁ y).trans (hp₀ y).symm)
     subst P₁
     have eq := fc_seed_unique_l I hZF.1 hull₁ hull₀
     subst N₁
-    obtain_dep ⟨i, hi, hix⟩ := (trace x).mp ⟨hxN₀, hxX⟩
-    obtain_dep ⟨p, pair⟩ := I.total i s
+    haveₛ⟨i, hi, hix⟩ := (trace x).mp ⟨hxN₀, hxX⟩
+    haveₛ⟨p, pair⟩ := I.total i s
     exact closed x ⟨n, s, i, p, hn, hs, hi, pair,
       (read p x).mpr ⟨(hQ p).mpr ⟨i, hi, s, hsV, pair⟩, ⟨i, s, e, pair, hse, hix⟩⟩⟩
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullOmegaFine
 import YesMetaZFC.SetTheory.Stationary.FullGenericNormal
 import YesMetaZFC.Model.Forcing.Extension.GenericSet
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数点条件坍缩其支撑
 
@@ -38,11 +39,11 @@ private theoremₛ ft_count_injection_choice_l {ω A X} (union : M.IsUnionOf X A
   let φ : BinarySchema 1 := { code := closedₛ Formula.isInjectionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
   have read a f : φ.denote ρ a f ↔ M.IsSetInjectionFromTo I f a ω :=
     readₛ Formula.satisfies_isInjectionFromTo_iff I Z.1 ..
-  obtain_dep ⟨F,fn,choice⟩ := ZFC.uniformize_formula_l I h φ ρ (X := A) (Y := S) (by
+  haveₛ⟨F,fn,choice⟩ := ZFC.uniformize_formula_l I h φ ρ (X := A) (Y := S) (by
     intro a ha
-    obtain_dep ⟨f,fi⟩ := small a ha
+    haveₛ⟨f,fi⟩ := small a ha
     refine ⟨f,(power f).mpr (fun p hp => ?_),(read a f).mpr fi⟩
-    obtain_dep ⟨x,n,pair⟩ := fi.1.1.1 p hp
+    haveₛ⟨x,n,pair⟩ := fi.1.1.1 p hp
     have edge : Rd_entry_d x n f := ⟨p,pair,hp⟩
     exact (hP p).mpr ⟨x,(union x).mpr ⟨a,ha,by chaseₛ⟩,
       n,by chaseₛ,pair⟩)
@@ -54,28 +55,28 @@ private theoremₛ ft_count_mark_refine_l {ω δ V A X S F x q} (hw : M.IsOmega 
     (cond : Ft_cond_d I ω V q) (qA : Ft_le_d q A) :
     ∃ T n, Ft_cond_d I ω V T ∧ M.MemberSubset T q ∧ Ft_le_d T q ∧ M.mem n ω ∧
       Ft_count_mark_d A X F T x n := by
-  obtain_dep ⟨qV,Y,P,uy,stat⟩ := cond
+  haveₛ⟨qV,Y,P,uy,stat⟩ := cond
   have sub := (ft_le_read_l Z.1 uy union qA).1
-  obtain_dep ⟨B,bstat,hB⟩ := fs_omega_fine_l Z hw stat (fun n hn => sub n (wX n hn))
-  obtain_dep ⟨C,cstat,hC⟩ := fs_fine_l I Z hw bstat (sub x xX)
+  haveₛ⟨B,bstat,hB⟩ := fs_omega_fine_l Z hw stat (fun n hn => sub n (wX n hn))
+  haveₛ⟨C,cstat,hC⟩ := fs_fine_l I Z hw bstat (sub x xX)
   have cq : M.MemberSubset C q := fun t ht => ((hB t).mp ((hC t).mp ht).1).1
   have color {t n} (hv : Ft_count_color_d A X F x t n) : M.mem n ω := by
-    obtain_dep ⟨a,_,f,_,af,xn⟩ := hv
+    haveₛ⟨a,_,f,_,af,xn⟩ := hv
     exact (choice a f af).1.output_mem_of_pairMember xn
   obtainₛ (point) K, hK, graph := ⟪t ∈ C ↦ n ∈ Y | Ft_count_color_d(A, X, F, x, t, n)⟫ using I
   case value =>
     intro t ht
-    obtain_dep ⟨a, ha, cap⟩ := (ft_le_read_l Z.1 uy union qA).2 t (cq t ht)
+    haveₛ⟨a, ha, cap⟩ := (ft_le_read_l Z.1 uy union qA).2 t (cq t ht)
     chaseₛ [fn] at a as ⟨f, _, af⟩
     chaseₛ [(choice a f af)] at x as ⟨n, nw, xn⟩
     refine ⟨n, sub n (wX n nw), ⟨a, ha, f, cap, af, xn⟩, ?_⟩
     rintro m ⟨b, _, g, tb, bg, xm⟩
     have ab := Sp_inter_d.unique_l Z.1 cap tb
     chaseₛ
-  obtain_dep ⟨n,T,_,tstat,hT⟩ := fs_normal_l I h hw cstat hK (fun t n tn => by
+  haveₛ⟨n,T,_,tstat,hT⟩ := fs_normal_l I h hw cstat hK (fun t n tn => by
     balance via [])
   have tq : M.MemberSubset T q := fun t ht => cq t ((hT t).mp ht).1
-  obtain_dep ⟨tcond,tq'⟩ := ft_stationary_refine_l I Z hw rank ⟨qV,Y,P,uy,stat⟩ uy tq tstat
+  haveₛ⟨tcond,tq'⟩ := ft_stationary_refine_l I Z hw rank ⟨qV,Y,P,uy,stat⟩ uy tq tstat
   have reads t (ht : M.mem t T) := ((graph t n).mp ((hT t).mp ht).2).2
   obtainₛ t from tstat.2.2.1
   exact_pack ⟨T,n,tcond,tq,tq',color (reads t ht),
@@ -94,12 +95,12 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
   let E := extension_l M Z Q R Q G
   let z := preserves_zf_l O Z gen
   let J := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨S,F,fn,choice⟩ := ft_count_injection_choice_l h union small
+  haveₛ⟨S,F,fn,choice⟩ := ft_count_injection_choice_l h union small
   have choose x (hx : M.mem x X) : ∃ q n, G q ∧ M.mem n ω ∧ Ft_count_mark_d A X F q x n := by
     obtainₛ D, sep := ⟪q ∈ Q | ∃ n ∈ ω, Ft_count_mark_d(A, X, F, q, x, n)⟫
-    obtain_dep ⟨q,gq,qd⟩ := gen.meets A ga D (by
+    haveₛ⟨q,gq,qd⟩ := gen.meets A ga D (by
       intro p hp
-      obtain_dep ⟨T,n,tc,sub,Tp,hn,mark⟩ := fillₛ ft_count_mark_refine_l via
+      haveₛ⟨T,n,tc,sub,Tp,hn,mark⟩ := ft_count_mark_refine_l via
         [carrier.valid p hp.1, ((order p A).mp hp.2.2).2.2]
       haveₛ tQ := carrier.subset via [hp.1]
       exact ⟨T,⟨tQ,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) Q (eq ▸ tQ),(order T p).mpr ⟨tQ,hp.1,Tp⟩⟩,
@@ -108,15 +109,15 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
   have joint {p q x y n n'} (gp : G p) (gq : G q) (px : Ft_count_mark_d A X F p x n)
       (qy : Ft_count_mark_d A X F q y n') :
       ∃ a f, M.IsSetInjectionFromTo I f a ω ∧ Rd_entry_d x n f ∧ Rd_entry_d y n' f := by
-    obtain_dep ⟨T,gT,tp,tq⟩ := gen.directed p q gp gq
-    obtain_dep ⟨_,Yt,_,ut,st⟩ := carrier.valid T (gen.proper T gT).1
-    obtain_dep ⟨_,Yp,_,up,_⟩ := carrier.valid p (gen.proper p gp).1
-    obtain_dep ⟨_,Yq,_,uq,_⟩ := carrier.valid q (gen.proper q gq).1
+    haveₛ⟨T,gT,tp,tq⟩ := gen.directed p q gp gq
+    haveₛ⟨_,Yt,_,ut,st⟩ := carrier.valid T (gen.proper T gT).1
+    haveₛ⟨_,Yp,_,up,_⟩ := carrier.valid p (gen.proper p gp).1
+    haveₛ⟨_,Yq,_,uq,_⟩ := carrier.valid q (gen.proper q gq).1
     obtainₛ t from st.2.2.1
-    obtain_dep ⟨v,hv,cv⟩ := (ft_le_read_l Z.1 ut up ((order T p).mp tp).2.2).2 t ht
-    obtain_dep ⟨w,hw',cw⟩ := (ft_le_read_l Z.1 ut uq ((order T q).mp tq).2.2).2 t ht
-    obtain_dep ⟨a,_,f,ca,af,xf⟩ := px.2 v hv
-    obtain_dep ⟨a',_,f',ca',af',yf⟩ := qy.2 w hw'
+    haveₛ⟨v,hv,cv⟩ := (ft_le_read_l Z.1 ut up ((order T p).mp tp).2.2).2 t ht
+    haveₛ⟨w,hw',cw⟩ := (ft_le_read_l Z.1 ut uq ((order T q).mp tq).2.2).2 t ht
+    haveₛ⟨a,_,f,ca,af,xf⟩ := px.2 v hv
+    haveₛ⟨a',_,f',ca',af',yf⟩ := qy.2 w hw'
     have sa := (ft_le_read_l Z.1 up union px.1).1
     have sa' := (ft_le_read_l Z.1 uq union qy.1).1
     obtain rfl := Sp_inter_d.unique_l Z.1 (Sp_inter_d.comp_l sa cv ca) (Sp_inter_d.comp_l sa' cw ca')
@@ -124,18 +125,18 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
     exact ⟨a,f,choice a f af,xf,yf⟩
   letₛ L := ⟪q, v ∈ (Q ∪ (X × ω as D) as W) |
     ∃ x n, KPair_d(v, x, n) ∧ Ft_count_mark_d(A, X, F, q, x, n)⟫ using I with _rel, law
-  obtain_dep ⟨H,hit,_⟩ := gen.value_set_l Z O e ground
+  haveₛ⟨H,hit,_⟩ := gen.value_set_l Z O e ground
   have read x n (hx : M.mem x X) (hn : M.mem n ω) :
       (E.mem (e n) (e ω) ∧ ∃ q, E.mem q H ∧ ∃ v, E.mem v (e D) ∧ KPair_d E v (e x) (e n) ∧ Rd_entry_d q v (e L)) ↔ ∃ q, G q ∧ Ft_count_mark_d A X F q x n := by
     have em {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
     have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) z.1
-    obtain_dep ⟨v,pair⟩ := (I).total x n
+    haveₛ⟨v,pair⟩ := (I).total x n
     constructor
     · intro h
-      obtain_dep ⟨_,q,hq,v',hv',pair',entry⟩ := h
+      haveₛ⟨_,q,hq,v',hv',pair',entry⟩ := h
       obtain ⟨q₀,gq,rfl⟩ := (hit q).mp hq
       obtain rfl := kpair_unique_l E z.1 pair' (image_kpair_l e ef pair)
-      obtain_dep ⟨u,m,p,mark⟩ := ((law _ _).mp ((ee _ _ _).mpr entry)).2.2
+      haveₛ⟨u,m,p,mark⟩ := ((law _ _).mp ((ee _ _ _).mpr entry)).2.2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M p pair
       balance via []
     · rintro ⟨q,gq,mark⟩
@@ -149,24 +150,24 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
   case total =>
     intro x hx
     obtain ⟨a,ha,rfl⟩ := (ef X x).mp hx
-    obtain_dep ⟨q,n,gq,hn,m⟩ := choose a ha
+    haveₛ⟨q,n,gq,hn,m⟩ := choose a ha
     balance via []
   case unique =>
     intro x hx n n' hn hn'
     obtain ⟨a,ha,rfl⟩ := (ef X x).mp hx
     obtain ⟨m,hm,rfl⟩ := (ef ω n).mp hn.1
     obtain ⟨m',hm',rfl⟩ := (ef ω n').mp hn'.1
-    obtain_dep ⟨p,gp,pm⟩ := (read a m ha hm).mp hn
-    obtain_dep ⟨q,gq,qm⟩ := (read a m' ha hm').mp hn'
-    obtain_dep ⟨_,F,inj,fa,fa'⟩ := joint gp gq pm qm
+    haveₛ⟨p,gp,pm⟩ := (read a m ha hm).mp hn
+    haveₛ⟨q,gq,qm⟩ := (read a m' ha hm').mp hn'
+    haveₛ⟨_,F,inj,fa,fa'⟩ := joint gp gq pm qm
     balance [congrArg, inj.1.1.2]
   refine ⟨f,ff,fun x y n xn yn => ?_⟩
   obtain ⟨a,ha,rfl⟩ := (ef X x).mp (ff.input_mem_of_pairMember xn)
   obtain ⟨b,hb,rfl⟩ := (ef X y).mp (ff.input_mem_of_pairMember yn)
   obtain ⟨m,hm,rfl⟩ := (ef ω n).mp (ff.output_mem_of_pairMember xn)
-  obtain_dep ⟨p,gp,pm⟩ := (read a m ha hm).mp ((graph _ _).mp xn).2
-  obtain_dep ⟨q,gq,qm⟩ := (read b m hb hm).mp ((graph _ _).mp yn).2
-  obtain_dep ⟨_,F,inj,fa,fb⟩ := joint gp gq pm qm
+  haveₛ⟨p,gp,pm⟩ := (read a m ha hm).mp ((graph _ _).mp xn).2
+  haveₛ⟨q,gq,qm⟩ := (read b m hb hm).mp ((graph _ _).mp yn).2
+  haveₛ⟨_,F,inj,fa,fb⟩ := joint gp gq pm qm
   exact congrArg e (inj.2 a b m fa fb)
 
 end YesMetaZFC.SetTheory.Stationary

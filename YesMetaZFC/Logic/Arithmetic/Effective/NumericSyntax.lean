@@ -151,7 +151,7 @@ theoremₛ decode_eq_m .. (h k) :
   induction k with
   | zero => balance via []
   | succ k ih =>
-    obtain_dep ⟨ht,ha,hf⟩ := ih
+    haveₛ⟨ht,ha,hf⟩ := ih
     simp only [state_l] at ht ha hf
     have step (z : Nat) : decode_l h (k+1) z = (decode_p h).value (decode_l h k) (pair_l z 0) :=
       Prog.compute_step _ _ _

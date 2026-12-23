@@ -146,7 +146,7 @@ theoremₛ injective_m (m n a b : num_l ℳ) ..
 
 theoremₛ exists_unique_m (z : num_l ℳ) :
     ∃ m n, graph_l m n z ∧ ∀ a b, graph_l a b z → a = m ∧ b = n := by
-  obtain_dep ⟨m, n, h⟩ := surjective_m hD z
+  haveₛ⟨m, n, h⟩ := surjective_m hD z
   exact ⟨m, n, h, fun a b h₁ => injective_m hD a b m n h₁ h⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Pairing

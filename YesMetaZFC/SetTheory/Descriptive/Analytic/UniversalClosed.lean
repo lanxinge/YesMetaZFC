@@ -26,21 +26,21 @@ theoremₛ uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   obtainₛ U from cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun q hq => ((hC q).mp hq).1, U, hU, ⟨fun q hq => ((hU q).mp hq).1, ?_⟩⟩, hC⟩
   intro q hq
-  obtain_dep ⟨hqB, hqC⟩ := (hU q).mp hq
-  obtain_dep ⟨p, x, hpf, hxf, pair⟩ := rp_decode_l I hZF hJ ((hB.2 q).mp hqB)
-  obtain_dep ⟨s, hs, hsx, bad⟩ : ∃ s, M.mem s A ∧ M.MemberSubset s x ∧ Nv_d I E p s z := by
+  haveₛ⟨hqB, hqC⟩ := (hU q).mp hq
+  haveₛ⟨p, x, hpf, hxf, pair⟩ := rp_decode_l I hZF hJ ((hB.2 q).mp hqB)
+  obtain ⟨s, hs, hsx, bad⟩ : ∃ s, M.mem s A ∧ M.MemberSubset s x ∧ Nv_d I E p s z := by
     exact Classical.byContradiction (fun h => hqC ((hC q).mpr ⟨hqB, p, x, (hB.2 p).mpr hpf, (hB.2 x).mpr hxf,
       pair, fun s hs sub hb => h ⟨s, hs, sub, hb⟩⟩))
-  obtain_dep ⟨n, t, u, hn, ht, hu, obs⟩ := no_and_l I hZF hB.1 hxf hpf
+  haveₛ⟨n, t, u, hn, ht, hu, obs⟩ := no_and_l I hZF hB.1 hxf hpf
     (no_sub_l I hZF hB.1 hA hxf hpf hs hsx) (no_nv_l I hZF hB.1 hxf hpf bad)
   have htf := ht.isSetFunctionFromTo hxf (hB.1.transitive (ZF.modelsKP hZF) n hn)
   have huf := hu.isSetFunctionFromTo hpf (hB.1.transitive (ZF.modelsKP hZF) n hn)
-  obtain_dep ⟨r, hrf, rp⟩ := rp_exists_l I hZF hJ huf htf
+  haveₛ⟨r, hrf, rp⟩ := rp_exists_l I hZF hJ huf htf
   refine ⟨r, (hA r).mpr ⟨n, hn, hrf⟩, (rp_subset_l I hJ huf htf rp pair).mpr
     ⟨(ds_restrict_iff_l I huf hpf.1).mp hu, (ds_restrict_iff_l I htf hxf.1).mp ht⟩, fun q' hq' hrq => ?_⟩
   apply (hU q').mpr
   refine ⟨hq', fun hc => ?_⟩
-  obtain_dep ⟨_, p', x', _, _, pair', val⟩ := (hC q').mp hc
+  haveₛ⟨_, p', x', _, _, pair', val⟩ := (hC q').mp hc
   have sub := (rp_subset_l I hJ huf htf rp pair').mp hrq
   haveₛ ob := obs .. sub.2 sub.1
   exact val s hs ob.1 ob.2
@@ -51,11 +51,11 @@ theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInj
     ∃ C, Cl_d A B C ∧ (∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q) ∧
       ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
   classical
-  obtain_dep ⟨o, ho, hoω⟩ := hB.1.1.2 z hzω
+  haveₛ⟨o, ho, hoω⟩ := hB.1.1.2 z hzω
   have noz : o ≠ z := fun e => hz z (e ▸ ho.predecessor_mem)
-  obtain_dep ⟨C, hc, ec⟩ := uc_closed_l I hZF hB hA hJ E z
+  haveₛ⟨C, hc, ec⟩ := uc_closed_l I hZF hB hA hJ E z
   refine ⟨C, hc, ec, fun K hk => ?_⟩
-  obtain_dep ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
+  haveₛ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
   obtainₛ G, hg, eg := ⟪s ∈ A ↦ v ∈ ω | (s ∈ T ∧ v = o) ∨ (s ∉ T ∧ v = z)⟫ using I
   case total =>
     intro s _
@@ -70,7 +70,7 @@ theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInj
     · exact (ht hu).elim
     · balance [hv.trans]
   case bound => exact fun s v _ hv => hv.elim (fun h => h.2.symm ▸ hoω) (fun h => h.2.symm ▸ hzω)
-  obtain_dep ⟨p, hpf, ep⟩ := nv_encode_l I hZF he hg hzω
+  haveₛ⟨p, hpf, ep⟩ := nv_encode_l I hZF he hg hzω
   have zero s (hs : M.mem s A) : Nv_d I E p s z ↔ ¬ M.mem s T := by
     refine (ep s z hs).trans ((eg s z).trans ⟨?_, ?_⟩)
     · exact fun h => h.2.elim (fun h => (noz h.2.symm).elim) And.left
@@ -83,7 +83,7 @@ theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInj
       fun h s hs sub hz => (zero s hs).mp hz (h s hs sub)⟩
   refine (ec q).trans ⟨?_, ?_⟩
   · rintro ⟨_, p', x', hp', hx', pair', val⟩
-    obtain_dep ⟨ep, ex⟩ := rp_injective_l I hZF.1 hJ ((hB.2 p').mp hp') ((hB.2 x').mp hx') hpf hxf pair' pair
+    haveₛ⟨ep, ex⟩ := rp_injective_l I hZF.1 hJ ((hB.2 p').mp hp') ((hB.2 x').mp hx') hpf hxf pair' pair
     subst p' x'
     exact (body x).mpr ⟨hx, value.mp val⟩
   · intro hxK
@@ -91,8 +91,8 @@ theoremₛ universal_closed_data_l (hZF) {ω A B J E z} (hB hA) (he : M.IsSetInj
 
 theoremₛ universal_closed_l (hZF) .. (hB hA) (ha : M.CardinalLessOrEqual I A ω) (hJ) :
     ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
-  obtain_dep ⟨E,he⟩ := ha
-  obtain_dep ⟨z,hz,hzω⟩ := hB.1.1.1
+  haveₛ⟨E,he⟩ := ha
+  haveₛ⟨z,hz,hzω⟩ := hB.1.1.1
   balance via [(fillₛ universal_closed_data_l via [])]
 
 end YesMetaZFC.SetTheory.Descriptive

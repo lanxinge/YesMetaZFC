@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestFormula
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDefinability
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部可定义子集恰是有限等级的测试截面
 
@@ -17,7 +18,7 @@ set_predicate Ra_test_d / ra_test_m (X H D U) in M using e :=
   ⟪∃ p ∈ X, ∀ x, x ∈ U ↔ x ∈ D ∧ Ra_pos_d(X,H,p,x)⟫
 
 theoremₛ Ra_test_d.sub_l (h : Ra_test_d X H D U) : M.MemberSubset U D := by
-  obtain_dep ⟨_,_,read⟩ := h
+  haveₛ⟨_,_,read⟩ := h
   balance via []
 
 variable (Z : M.Models ZF)
@@ -33,11 +34,11 @@ theoremₛ Ra_test_d.def_l (lev : Ja_value_d A α X)
     (dx : M.MemberSubset D X) (g : Ra_grade_d k ω A X L n G H) (test : Ra_test_d X H D U) :
     Ra_def_subset_d I ω c X D U := by
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨p,px,cut⟩ := test
-  obtain_dep ⟨_,defH⟩ := fillₛ g.defines_l via []
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := fillₛ Idf_rel_d.unpack_l via []
+  haveₛ⟨p,px,cut⟩ := test
+  haveₛ⟨_,defH⟩ := g.defines_l via []
+  haveₛ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l via []
   haveₛ pos := ra_idf_pos_l via [ja_value_trans_l K lev]
-  obtain_dep ⟨Q,defQ,_,edge⟩ := Idf_base_m.defines.relation_l Z
+  haveₛ⟨Q,defQ,_,edge⟩ := Idf_base_m.defines.relation_l Z
     (P := fun x y => Ra_pos_d b.X H y x) (pos.use_l 1 0)
   exact ra_def_section_l Z hw hs.1 space defQ px dx fun x =>
     (cut x).trans (and_congr_right fun xd => (edge x p (dx x xd) px).symm)
@@ -47,14 +48,14 @@ theoremₛ Ra_def_subset_d.test_l {B} (lev : Ja_value_d B α X)
     (closed : Ra_closed_d A X) (well : M.IsSetCodedWellOrder I L X)
     (hs dx) (h : Ra_def_subset_d I ω c X D U) :
     ∃ n G H, Ra_grade_d k ω A X L n G H ∧ Ra_test_d X H D U := by
-  obtain_dep ⟨a,m,F,r,d,s,u,i,ha,dw,sn,ux,iw,read⟩ := h
+  haveₛ⟨a,m,F,r,d,s,u,i,ha,dw,sn,ux,iw,read⟩ := h
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.2.1 iw dw
+  haveₛ⟨b,bw,bound,ib,_⟩ := sbound_above_l I Z hw ha.2.1 iw dw
   obtainₛ E,space := ⟪b ⟶ X⟫ using I
   obtainₛ W,full := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨n,G,H,g,p,px,val⟩ := fillₛ ra_computed_l via [ha.2.1, ha.2.2]
+  haveₛ⟨n,G,H,g,p,px,val⟩ := ra_computed_l via [ha.2.1, ha.2.2]
   -- 把填充后的赋值限制到程序会访问的区间。
-  obtain_dep ⟨f,fill,fn⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
+  haveₛ⟨f,fill,fn⟩ := senv_fill_exists_l I Z sn ux (ω := ω)
   obtainₛ h,cut := ⟪f ↾ b⟫ using I
   have sub := (hw.isOrdinal k).transitive b bw
   have hn := cut.isSetFunctionFromTo fn sub
@@ -63,19 +64,19 @@ theoremₛ Ra_def_subset_d.test_l {B} (lev : Ja_value_d B α X)
   have agree : Senv_agree_d I b f h := fun j y jb =>
     ⟨fun jy => (cut.2 j y).mpr ⟨jb,jy⟩,fun jy => ((cut.2 j y).mp jy).2⟩
   -- 实际项 x ↦ p(h[i ↦ x])。
-  obtain_dep ⟨v,vx,var⟩ := t.var_l k
-  obtain_dep ⟨l,lx,con⟩ := t.const_l k hx
-  obtain_dep ⟨z,zx,pair⟩ := t.pair_l k vx lx
-  obtain_dep ⟨j,jx,tag⟩ := t.prefix_l k ix zx
-  obtain_dep ⟨w,wx,upd⟩ := fillₛ g.update_l via []
-  obtain_dep ⟨q,qx,comp⟩ := t.comp_l k jx wx
-  obtain_dep ⟨o,ox,test⟩ := g.unfold_l.2.1.precomp_l Z t g.functions_l.1 qx px
+  haveₛ⟨v,vx,var⟩ := t.var_l k
+  haveₛ⟨l,lx,con⟩ := t.const_l k hx
+  haveₛ⟨z,zx,pair⟩ := t.pair_l k vx lx
+  haveₛ⟨j,jx,tag⟩ := t.prefix_l k ix zx
+  haveₛ⟨w,wx,upd⟩ := g.update_l via []
+  haveₛ⟨q,qx,comp⟩ := t.comp_l k jx wx
+  haveₛ⟨o,ox,test⟩ := g.unfold_l.2.1.precomp_l Z t g.functions_l.1 qx px
   refine ⟨n,G,H,g,o,ox,fun x => (read x).trans (and_congr_right fun xd => ?_)⟩
   have xx := dx x xd
-  obtain_dep ⟨f',ff',fn'⟩ := senv_update_exists_l I Z fn iw xx
-  obtain_dep ⟨h',hh',hn'⟩ := senv_update_exists_l I Z hn ib xx
-  obtain_dep ⟨m',xh⟩ := I.total x h
-  obtain_dep ⟨v',iv⟩ := I.total i m'
+  haveₛ⟨f',ff',fn'⟩ := senv_update_exists_l I Z fn iw xx
+  haveₛ⟨h',hh',hn'⟩ := senv_update_exists_l I Z hn ib xx
+  haveₛ⟨m',xh⟩ := I.total x h
+  haveₛ⟨v',iv⟩ := I.total i m'
   have run := comp (tag (pair (var xx) (con xx) xh) iv) (upd bw ib xx hn ⟨m',xh,iv⟩ hh')
   have he := (space h').mpr hn'
   rw [ssk_wit_decode_l I Z.1 dw sn fill ff',satisfies_decode_l I Z.1 hs.1 ha full,

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CountablePositions
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一次反射可数多个有限位置测试
 
@@ -47,21 +48,21 @@ theoremₛ ew_reflect_l (bn : M.mem B N) (qn : M.mem Q N) (fb : Fn0_d ω V B)
       ∃ n, Fn0_d n ω q ∧ ∃ t, M.mem t E ∧ Cp0_d n ω d q g t := by
   have map := emb.bounded_l k tn tw
   have ww := map.omega_l k Z hw wn
-  obtain_dep ⟨D,dn,db⟩ := cl.exists_l k .range bn bn bn
-  obtain_dep ⟨T,tt,tq⟩ := cl.exists_l k .range qn qn qn
-  obtain_dep ⟨D',_,dd⟩ := map.inject.1.2.2 D dn
-  obtain_dep ⟨T',_,ts⟩ := map.inject.1.2.2 T tt
-  obtain_dep ⟨B',_,bb⟩ := map.inject.1.2.2 B bn
-  obtain_dep ⟨Q',_,qq⟩ := map.inject.1.2.2 Q qn
+  haveₛ⟨D,dn,db⟩ := cl.exists_l k .range bn bn bn
+  haveₛ⟨T,tt,tq⟩ := cl.exists_l k .range qn qn qn
+  haveₛ⟨D',_,dd⟩ := map.inject.1.2.2 D dn
+  haveₛ⟨T',_,ts⟩ := map.inject.1.2.2 T tt
+  haveₛ⟨B',_,bb⟩ := map.inject.1.2.2 B bn
+  haveₛ⟨Q',_,qq⟩ := map.inject.1.2.2 Q qn
   have up : Ew_joint_d ω ζ B' D' Q' T' f := by
     refine ⟨ff,fun i iw => ?_⟩
-    obtain_dep ⟨E,_,ie⟩ := fb.2.1 i iw
-    obtain_dep ⟨q,_,iq⟩ := fq.2.1 i iw
-    obtain_dep ⟨n,E',nw,nq,ee,hit⟩ := upper i E q ie iq
+    haveₛ⟨E,_,ie⟩ := fb.2.1 i iw
+    haveₛ⟨q,_,iq⟩ := fq.2.1 i iw
+    haveₛ⟨n,E',nw,nq,ee,hit⟩ := upper i E q ie iq
     have ed := (db E).mpr ⟨i,ie⟩
     have qt := (tq q).mpr ⟨i,iq⟩
     haveₛ ii := map.natural_l via [tn ω wn _ iw]
-    obtain_dep ⟨m,mw,fin⟩ := ec_finite_bound_l Z hw nw nq
+    haveₛ⟨m,mw,fin⟩ := ec_finite_bound_l Z hw nw nq
     have fixed := map.positions_l Z hw tn (tn _ wn) nw mw (tn _ tt _ qt) fin
     refine ⟨E',?_,q,?_,?_,?_,n,nw,nq,hit⟩
     · transferₛ from ed via map.delta using [ee,dd] reading Formula.satisfies_mem_iff
@@ -75,10 +76,10 @@ theoremₛ ew_reflect_l (bn : M.mem B N) (qn : M.mem Q N) (fb : Fn0_d ω V B)
   have sat d B D Q T g : φ.denote (ρ d B D Q T) g ↔ Ew_joint_d ω d B D Q T g :=
     readₛ ew_joint_sat_l Z.1 ..
   have law := emb.exists_l k tn tw φ (ρ d B D Q T) (ρ ζ B' D' Q' T') (by rowₛ)
-  obtain_dep ⟨g,gn,val⟩ := law.mpr ⟨f,fw,(sat ..).mpr up⟩
+  haveₛ⟨g,gn,val⟩ := law.mpr ⟨f,fw,(sat ..).mpr up⟩
   obtain ⟨fg,all⟩ := (sat ..).mp val
   refine ⟨g,gn,fg,fun i E q ie iq => ?_⟩
-  obtain_dep ⟨U,_,r,_,iu,ir,n,_,nr,hit⟩ := all i (fb.bound_l ie).1
+  haveₛ⟨U,_,r,_,iu,ir,n,_,nr,hit⟩ := all i (fb.bound_l ie).1
   obtain rfl := (fn0_function_l k fb).1.2 i E U ie iu
   obtain rfl := (fn0_function_l k fq).1.2 i q r iq ir
   balance via []

@@ -25,8 +25,8 @@ noncomputable defₛ Acceptance (rules) (root : Nat) : Prop :=
 theoremₛ ClosedRows.flatten {rules} (rows : List (List Nat))
     (hRows : ∀ part, part ∈ rows → ClosedRows rules part) : ClosedRows rules rows.flatten := by
   intro root hRoot
-  obtain_dep ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
-  obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows part hPart root hRoot
+  haveₛ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
+  haveₛ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows part hPart root hRoot
   exact_pack ⟨rule, hRule, values, hBound, hHead, hGuards,
     fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, hPremises premise hPremise⟩⟩
 
@@ -128,7 +128,7 @@ theoremₛ Rejection.not_member .. (C) (A : ArithmeticSupport T)
       obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hφ
       refine_balance [rule.negative]
       intro values hBound hHead hGuards
-      obtain_dep ⟨premise, hPremise, hChild⟩ := fillₛ reject via []
+      haveₛ⟨premise, hPremise, hChild⟩ := reject via []
       exact ⟨premise, hPremise, ih _ hChild⟩
     exact .neg_intro (.neg_elim (ObjectTrace.closed_elim (step rules) trace (numₘ(root))
       hClosed.context_weaken_cons (.assumption List.mem_cons_self)) hStepNeg.context_weaken_cons)

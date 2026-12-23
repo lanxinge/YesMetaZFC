@@ -48,24 +48,24 @@ theoremₛ middle_l {x y u v} (xu : Rd_entry_d x u b.p) (yv : Rd_entry_d y v b.p
 带初段限制的反射就会给出更小的原解。 -/
 theoremₛ minima_l : Dj_minima_d k Λ b.D b.A P' Q' := by
   obtain ⟨p, lev, cd, cw, _, ran⟩ := (t.present_l Z b).base_l Z
-  obtain_dep ⟨m, om, lm⟩ := p.level
-  obtain_dep ⟨n, on', ln⟩ := lev
-  obtain_dep ⟨α, B, oa, lb⟩ := ja_order_rep_l Z om lm
-  obtain_dep ⟨β, O, ob, lo, co⟩ := t.host.order_l Z cd cw on' ln
+  haveₛ⟨m, om, lm⟩ := p.level
+  haveₛ⟨n, on', ln⟩ := lev
+  haveₛ⟨α, B, oa, lb⟩ := ja_order_rep_l Z om lm
+  haveₛ⟨β, O, ob, lo, co⟩ := t.host.order_l Z cd cw on' ln
   have wo := (ra_order_coherence_l K oa lb).2.1
   refine ⟨O, co, (ra_order_coherence_l K ob lo).2.1, ?_⟩
   intro u v ua va ex
-  obtain_dep ⟨x, xu⟩ := (ran u).mp ua
-  obtain_dep ⟨y, yv⟩ := (ran v).mp va
+  haveₛ⟨x, xu⟩ := (ran u).mp ua
+  haveₛ⟨y, yv⟩ := (ran v).mp va
   have old := (t.middle_l Z ab l r hl hr l' r' xu yv).mpr ex
   obtainₛ A, read := ⟪w ∈ L | rd_entry0_sat_l(x, w, R) ∧ rd_entry0_sat_l(w, y, S)⟫ via₀ k
-  obtain_dep ⟨w, wa, least⟩ := wo.least A (fun z za => ((read z).mp za).1) (old.imp fun z => (read z).mpr)
+  haveₛ⟨w, wa, least⟩ := wo.least A (fun z za => ((read z).mp za).1) (old.imp fun z => (read z).mpr)
   obtain ⟨wl, xw, wy⟩ := (read w).mp wa
   chaseₛ [(p.inject_l Z)] at w as ⟨z, _, wz⟩
   refine ⟨z, (ran z).mpr ⟨w, wz⟩, (l' x w u z xu wz).mp xw, (r' w y z v wz yv).mp wy, ?_⟩
   intro z' zd lt uz zv
-  obtain_dep ⟨D, E, de, first, last⟩ := p.predecessors_l Z om lm on' ln oa lb ob lo wz
-  obtain_dep ⟨w', wl', xw', wy', below⟩ := t.reflect_l Z ab l r hl hr xu yv de zd uz zv
+  haveₛ⟨D, E, de, first, last⟩ := p.predecessors_l Z om lm on' ln oa lb ob lo wz
+  haveₛ⟨w', wl', xw', wy', below⟩ := t.reflect_l Z ab l r hl hr xu yv de zd uz zv
   have less := (first w').mp (below ((last z').mpr lt))
   rcases least w' ((read w').mpr ⟨wl', xw', wy'⟩) with eq | gt
   · exact wo.linear.2.1.1 w wl (Z.1.eq_of_same_members w w' eq ▸ less)

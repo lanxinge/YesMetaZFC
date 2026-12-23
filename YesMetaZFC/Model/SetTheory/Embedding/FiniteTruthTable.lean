@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
 import YesMetaZFC.Model.SetTheory.Internal.Countable
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.Card.CountablePair
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FiniteVerification
 /-! # 原关系初等图的有限赋值检验
@@ -47,8 +48,8 @@ theoremₛ smap_finite_iff_l {ω c d X R Y S j} (hw : M.IsOmega ω)
     refine ⟨map.1,?_⟩
     intro b n F A B bω prog bound hA hB r hr s t hs ht st
     obtainₛ x from src.2.1
-    obtain_dep ⟨f,ff,cut,_⟩ := ds_extend_l I Z hw bω ((hA s).mp hs) hx
-    obtain_dep ⟨g,gg,assign⟩ := smap_assign_exists_l I Z map.1.1 ff
+    haveₛ⟨f,ff,cut,_⟩ := ds_extend_l I Z hw bω ((hA s).mp hs) hx
+    haveₛ⟨g,gg,assign⟩ := smap_assign_exists_l I Z map.1.1 ff
     have bg := hw.transitive kp b bω
     have gt : Senv_agree_d I b g t := by
       intro i y hi
@@ -65,11 +66,11 @@ theoremₛ smap_finite_iff_l {ω c d X R Y S j} (hw : M.IsOmega ω)
   · rintro ⟨hj,checks⟩
     obtainₛ C from scode_exists_l I Z hw
     refine ⟨hj,C,hC,fun a f g ha hf hg assign => ?_⟩
-    obtain_dep ⟨n,F,r,code⟩ := (hC a).mp ha
-    obtain_dep ⟨b,bω,bound⟩ := sbound_exists_l I Z hw code.2.1
+    haveₛ⟨n,F,r,code⟩ := (hC a).mp ha
+    haveₛ⟨b,bω,bound⟩ := sbound_exists_l I Z hw code.2.1
     have bg := hw.transitive kp b bω
-    obtain_dep ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw hf bω
-    obtain_dep ⟨t,tf,cut',_⟩ := ds_prefix_l I Z hw hg bω
+    haveₛ⟨s,sf,cut,_⟩ := ds_prefix_l I Z hw hf bω
+    haveₛ⟨t,tf,cut',_⟩ := ds_prefix_l I Z hw hg bω
     obtainₛ A, hA := ⟪b ⟶ X⟫ using I
     obtainₛ B, hB := ⟪b ⟶ Y⟫ using I
     have st : Smap_assign_d I b j s t := fun i hi x y ix xy =>
@@ -118,7 +119,7 @@ private theoremₛ smf_evaluation_l {ω b n L F} (hw : M.IsOmega ω)
     (program : Fb_program_d kp ω b n L F) (X R : M.Domain) :
     ∃ E C H, M.IsFunctionSpace I E b X ∧ Fv_eval_d kp b X R E n L F C H := by
   obtainₛ E, space := ⟪b ⟶ X⟫ using I
-  obtain_dep ⟨H,ev⟩ := seval_exists_l I Z X R E F (program.read_l Z hw).1.2.1.1
+  haveₛ⟨H,ev⟩ := seval_exists_l I Z X R E F (program.read_l Z hw).1.2.1.1
   obtainₛ C, range := ⟪ranₛ(H)⟫ via ev.1.2
   have fn : M.IsSetFunctionFromTo I H n C := ⟨ev.1.2.1,ev.1.2.2,fun a ha =>
     ((ev.1.2.2 a).mp ha).imp fun x hx => ⟨(range x).mpr ⟨a,hx⟩,hx⟩⟩
@@ -135,8 +136,8 @@ theoremₛ smap_finite_cert_iff_l {ω c d X R Y S j J K} (hw)
   refine ⟨?_,?_⟩
   · rintro ⟨hj,check⟩
     refine ⟨hj,fun b n L F p => ?_⟩
-    obtain_dep ⟨E,C,H,hE,vE⟩ := smf_evaluation_l Z hw p X R
-    obtain_dep ⟨D,U,V,hD,vD⟩ := smf_evaluation_l Z hw p Y S
+    haveₛ⟨E,C,H,hE,vE⟩ := smf_evaluation_l Z hw p X R
+    haveₛ⟨D,U,V,hD,vD⟩ := smf_evaluation_l Z hw p Y S
     refine_pack ⟨E,D,C,H,U,V,(fv_space_l kp p.1 hJ).mpr hE,(fv_space_l kp p.1 hK).mpr hD,vE,vD,?_⟩
     intro r hr s hs t ht e
     have a := (smf_assignment_l Z (fn0_of_function_l kp ((hE s).mp hs))
@@ -150,7 +151,7 @@ theoremₛ smap_finite_cert_iff_l {ω c d X R Y S j J K} (hw)
     have fn : M.IsSetFunctionFromTo I F n L := ⟨prog.2.1.2.1,prog.2.1.2.2,fun i hi =>
       ((prog.2.1.2.2 i).mp hi).imp fun x hx => ⟨(range x).mpr ⟨i,hx⟩,hx⟩⟩
     haveₛ p := fb_program_of_l via [prog, fn0_of_function_l kp fn]
-    obtain_dep ⟨A,B,C,H,U,V,hA,hB,vA,vB,tests⟩ := check b n L F p
+    haveₛ⟨A,B,C,H,U,V,hA,hB,vA,vB,tests⟩ := check b n L F p
     have ea := Z.1.eq_of_same_members A E (fun x => ((fv_space_l kp bω hJ).mp hA x).trans (hE x).symm)
     have eb := Z.1.eq_of_same_members B D (fun x => ((fv_space_l kp bω hK).mp hB x).trans (hD x).symm)
     subst A B
@@ -199,7 +200,7 @@ theoremₛ sft_table_l (ω X R C J : M.Domain) :
   · rintro ⟨p, c, hp⟩
     chaseₛ
   · rintro ⟨ha, hs, f⟩
-    obtain_dep ⟨p, c⟩ := (I).total a s
+    haveₛ⟨p, c⟩ := (I).total a s
     exact ⟨p, c, (hT p).mpr ⟨(prod p).mpr ⟨a, ha, s, hs, c⟩, a, s, c, f⟩⟩
 
 /-- 对外可用的总表带自然数大小界，覆盖全部合法程序及全部内部有限赋值。 -/
@@ -208,7 +209,7 @@ theoremₛ sft_countable_table_l {ω X R C J} (hw : M.IsOmega ω)
     ∃ T, M.CardinalLessOrEqual I T ω ∧
       (∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ s, M.mem s J ∧ KPair_d M p a s) ∧
       ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s := by
-  obtain_dep ⟨T,sub,read⟩ := sft_table_l Z ω X R C J
+  haveₛ⟨T,sub,read⟩ := sft_table_l Z ω X R C J
   obtainₛ P, prod := ⟪C ×ₖ J⟫
   obtainₛ f from ZF.countable_product_l I Z hw (scode_countable_l I Z hw codes)
     (fillₛ ZF.countable_fseq_l via []) prod

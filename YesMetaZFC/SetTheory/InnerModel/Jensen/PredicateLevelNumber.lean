@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTermBuild
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeNameBuild
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在宏后继中给整层编号
 
@@ -28,8 +29,8 @@ include hw
 
 private theoremₛ Ra_level_name_d.unique_l (pair : Ra_pairing_d k θ Q h)
     (s : Ra_level_name_d θ V Q h X i x) (t : Ra_level_name_d θ V Q h X i y) : x = y := by
-  obtain_dep ⟨p,_,_,_,_,_,sp,n⟩ := s
-  obtain_dep ⟨q,_,_,_,_,_,tq,m⟩ := t
+  haveₛ⟨p,_,_,_,_,_,sp,n⟩ := s
+  haveₛ⟨q,_,_,_,_,_,tq,m⟩ := t
   obtain rfl := sp.unique_l Z pair pair.inj.1.1 tq
   balance [ra_si_name_unique_l]
 
@@ -41,21 +42,21 @@ theoremₛ ja_level_number_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
   have tr := ja_value_trans_l K lx
   have cl := (ja_value_closed_l K oa lx).1
   have tx : M.MemberSubset θ X := fun i it => ((ht i).mp it).1
-  obtain_dep ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
+  haveₛ⟨δ,dy,ord⟩ := ja_ordinal_part_l Z ob ly xy
   have eq := Z.1.eq_of_same_members δ θ (fun z => (ord z).trans (ht z).symm)
   subst δ
-  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := fillₛ ja_square_into_l via []
+  haveₛ⟨Q,h,qy,hy,sq,inj⟩ := ja_square_into_l via []
   have pair : Ra_pairing_d k θ Q h := ⟨sq,inj⟩
-  obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k A X
+  haveₛ⟨V,cut⟩ := ra_cut_exists_l k A X
   have vy := (ja_value_closed_l K ob ly).2 X xy V cut
-  obtain_dep ⟨S,read,rud,_,start⟩ := ra_term_set_l Z hw (hw.subset_limitOrdinal k lim) tx cl pair tr h X
+  haveₛ⟨S,read,rud,_,start⟩ := ra_term_set_l Z hw (hw.subset_limitOrdinal k lim) tx cl pair tr h X
   have ts : M.MemberSubset θ S := fun i it => start (tx i it) (.inl it)
-  obtain_dep ⟨e,et⟩ := lim.2.1
+  haveₛ⟨e,et⟩ := lim.2.1
   have name x (xx : M.mem x X) : ∃ i, M.mem i θ ∧ Ra_level_name_d θ V Q h X i x := by
-    obtain_dep ⟨p,px,fin,po,T,tX,W,wX,n⟩ := ra_si_name_cover_l Z hw oa lx xx
+    haveₛ⟨p,px,fin,po,T,tX,W,wX,n⟩ := ra_si_name_cover_l Z hw oa lx xx
     have ps := rd_finite_mem_l Z hw rud (ts e et) fin (fun i ip =>
       ts i ((ht i).mpr ⟨tr p px i ip,po i ip⟩))
-    obtain_dep ⟨i,term⟩ := ((read p).mp ps).2
+    haveₛ⟨i,term⟩ := ((read p).mp ps).2
     have copy := n.congr_l Z (B := V) fun u ut =>
       (((ra_cut_iff_l.mp cut) u).trans (and_iff_right (tr T tX u ut))).symm
     exact ⟨i,term.1,p,px,T,tX,W,wX,term,copy⟩
@@ -66,7 +67,7 @@ theoremₛ ja_level_number_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X)
   let ρ : Env M 5 := ⟨fun j => [θ,V,Q,h,X].get j,fun _ => X⟩
   have sat i x : φ.toBinarySchema.denote ρ i x ↔ Ra_level_name_d θ V Q h X i x :=
     readₛ ra_level_name_sat_l k ..
-  obtain_dep ⟨f,fy,fn,choose⟩ := ja_uniform_l Z ob ly xy dy φ ρ (by rowₛ)
+  haveₛ⟨f,fy,fn,choose⟩ := ja_uniform_l Z ob ly xy dy φ ρ (by rowₛ)
     (fun x xx => (name x xx).imp fun i a => ⟨a.1,(sat i x).mpr a.2⟩)
   exact ⟨f,fy,fn0_function_l k fn,fun x y i xi yi =>
     ((sat i x).mp (choose x i xi)).unique_l Z hw pair ((sat i y).mp (choose y i yi))⟩

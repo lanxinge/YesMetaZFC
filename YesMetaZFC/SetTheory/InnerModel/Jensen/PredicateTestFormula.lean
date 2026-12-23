@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部公式的有限测试等级
 
@@ -45,14 +46,14 @@ theoremₛ Ra_grade_d.exists_l (g : Ra_grade_d k ω A X L n G H)
     ∃ q, M.mem q X ∧ ∀ f, M.mem f E → (Ra_pos_d X T q f ↔
       ∃ z h, M.mem z X ∧ Senv_update_d I f i z h ∧ Ra_pos_d X H p h) := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨u,ux⟩ := t.nonempty
+  haveₛ⟨u,ux⟩ := t.nonempty
   have ix := ja_nat_subset_l Z hw lev ux i ((hw.isOrdinal k).transitive b bw i ib)
-  obtain_dep ⟨d,dx,upd⟩ := fillₛ g.update_l via []
-  obtain_dep ⟨v,vx,var⟩ := t.var_l k
-  obtain_dep ⟨a,ax,tag⟩ := t.prefix_l k ix vx
-  obtain_dep ⟨l,lx,comp⟩ := t.comp_l k ax dx
-  obtain_dep ⟨r,rx,test⟩ := g.unfold_l.2.1.precomp_l Z t g.functions_l.1 lx px
-  obtain_dep ⟨q,qx,proj⟩ := jump.project_l Z t well
+  haveₛ⟨d,dx,upd⟩ := g.update_l via []
+  haveₛ⟨v,vx,var⟩ := t.var_l k
+  haveₛ⟨a,ax,tag⟩ := t.prefix_l k ix vx
+  haveₛ⟨l,lx,comp⟩ := t.comp_l k ax dx
+  haveₛ⟨r,rx,test⟩ := g.unfold_l.2.1.precomp_l Z t g.functions_l.1 lx px
+  haveₛ⟨q,qx,proj⟩ := jump.project_l Z t well
     g.functions_l.1 g.unfold_l.2.1 s rx
   refine ⟨q,qx,fun f fe => (proj f (rd_finite_seq_mem_l Z hw t.closed ux bw ((space f).mp fe))).trans ?_⟩
   have fn := (space f).mp fe
@@ -60,14 +61,14 @@ theoremₛ Ra_grade_d.exists_l (g : Ra_grade_d k ω A X L n G H)
   have read z w h (zx : M.mem z X) (pair : KPair_d M w z f) (update : Senv_update_d I f i z h) :
       Ra_pos_d X H r w ↔ Ra_pos_d X H p h := by
     have wx := t.closed .opair z f z zx fx zx w (rd_opair_value_l Z.1 pair)
-    obtain_dep ⟨a,iw⟩ := I.total i w
+    haveₛ⟨a,iw⟩ := I.total i w
     exact test (comp (tag (var wx) iw) (upd bw ib zx fn ⟨w,pair,iw⟩ update))
   constructor
   · rintro ⟨z,zx,w,pair,hit⟩
-    obtain_dep ⟨h,update,_⟩ := senv_update_exists_l I Z fn ib zx
+    haveₛ⟨h,update,_⟩ := senv_update_exists_l I Z fn ib zx
     balance via []
   · rintro ⟨z,h,zx,update,hit⟩
-    obtain_dep ⟨w,pair⟩ := I.total z f
+    haveₛ⟨w,pair⟩ := I.total z f
     exact ⟨z,zx,w,pair,(read z w h zx pair update).mpr hit⟩
 
 variable (form : Sfm_d I ω m F) (bound : Sbound_d I F b) (eval : Seval_d I X R E F m V)
@@ -77,12 +78,12 @@ private theoremₛ ra_computed_nor_l (row : Rd_entry_d r w F) (op : Sop_d I 2 w 
     (a : Ra_computed_d k ω A X L R E F m i) (d : Ra_computed_d k ω A X L R E F m j) :
     Ra_computed_d k ω A X L R E F m r := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨_,_,_,g,p,px,hp⟩ := a
-  obtain_dep ⟨_,_,_,s,q,qx,hq⟩ := d
-  obtain_dep ⟨n,G,H,h,l,u⟩ := g.common_l Z hw t s
-  obtain_dep ⟨p',px',pp⟩ := l p px
-  obtain_dep ⟨q',qx',qq⟩ := u q qx
-  obtain_dep ⟨v,vx,nor⟩ := h.nor_l Z hw oa lev closed well hs px' qx'
+  haveₛ⟨_,_,_,g,p,px,hp⟩ := a
+  haveₛ⟨_,_,_,s,q,qx,hq⟩ := d
+  haveₛ⟨n,G,H,h,l,u⟩ := g.common_l Z hw t s
+  haveₛ⟨p',px',pp⟩ := l p px
+  haveₛ⟨q',qx',qq⟩ := u q qx
+  haveₛ⟨v,vx,nor⟩ := h.nor_l Z hw oa lev closed well hs px' qx'
   refine ⟨n,G,H,h,v,vx,fun f fe => ?_⟩
   have fx := rd_finite_seq_mem_l Z hw t.closed px bw ((space f).mp fe)
   have left := pp.pos_l Z t g.functions_l.1 g.unfold_l.2.1 h.functions_l.1 h.unfold_l.2.1 px fx
@@ -92,14 +93,14 @@ private theoremₛ ra_computed_nor_l (row : Rd_entry_d r w F) (op : Sop_d I 2 w 
 include bound in
 private theoremₛ ra_computed_exists_l (row) (op : Sop_d I 3 w i j)
     (a : Ra_computed_d k ω A X L R E F m j) : Ra_computed_d k ω A X L R E F m r := by
-  obtain_dep ⟨n,G,H,g,p,px,hp⟩ := a
-  obtain_dep ⟨l,nl,lw⟩ := hw.1.2 n g.unfold_l.1
-  obtain_dep ⟨S,T,s⟩ := ra_grade_total_l Z (ja_value_trans_l K lev) closed.1 well hw A l lw
-  obtain_dep ⟨G',H',prev,jump⟩ := s.prev_l hw nl
+  haveₛ⟨n,G,H,g,p,px,hp⟩ := a
+  haveₛ⟨l,nl,lw⟩ := hw.1.2 n g.unfold_l.1
+  haveₛ⟨S,T,s⟩ := ra_grade_total_l Z (ja_value_trans_l K lev) closed.1 well hw A l lw
+  haveₛ⟨G',H',prev,jump⟩ := s.prev_l hw nl
   have t := ja_base_l K oa lev hs.1.2.1
   obtain ⟨rfl,rfl⟩ := g.unique_l Z hw t.trans t.closed prev
   have ib := (bound.operands_l I row op).1
-  obtain_dep ⟨q,qx,hq⟩ := fillₛ g.exists_l via [s.unfold_l.2.1]
+  haveₛ⟨q,qx,hq⟩ := g.exists_l via [s.unfold_l.2.1]
   refine ⟨l,S,T,s,q,qx,fun f fe => ?_⟩
   rw [hq f fe,ssat_exists_l I Z form eval row op fe]
   exact exists_congr fun z => exists_congr fun u => and_congr_right fun zx =>
@@ -110,7 +111,7 @@ include bound in
 private theoremₛ ra_computed_atom_l (rm : M.mem r m)
     (atom : (∃ i j, Sb_at_d I 0 F r i j) ∨ ∃ i j, Sb_at_d I 1 F r i j) :
     Ra_computed_d k ω A X L R E F m r := by
-  obtain_dep ⟨a,tag⟩ := I.total F r
+  haveₛ⟨a,tag⟩ := I.total F r
   obtainₛ B,single := ⟪{r,r}⟫
   have elem {x} (xb : M.mem x B) : x = r := ((single x).mp xb).elim id id
   have roots : Sb_roots_d I F m B := by
@@ -120,21 +121,21 @@ private theoremₛ ra_computed_atom_l (rm : M.mem r m)
     exact atom.imp_right Or.inl
   have form' : Sb_formula_d I ω a m F r :=
     ⟨⟨tag,form,rm⟩,B,roots,(single r).mpr (.inl rfl)⟩
-  obtain_dep ⟨e,_,ew⟩ := hw.1.1
-  obtain_dep ⟨G,H,h⟩ := ra_grade_total_l Z (ja_value_trans_l K lev) closed.1 well hw A e ew
+  haveₛ⟨e,_,ew⟩ := hw.1.1
+  haveₛ⟨G,H,h⟩ := ra_grade_total_l Z (ja_value_trans_l K lev) closed.1 well hw A e ew
   exact ⟨e,G,H,h,(fillₛ h.s1_l via [form'.sigma1_l I])⟩
 
 omit eval in
 include bound in
 /-- 任一内部根行在有限赋值空间上都有一个统一的测试项。所选等级属于背景模型的 ω。 -/
 theoremₛ ra_computed_l (rm) : Ra_computed_d k ω A X L R E F m r := by
-  obtain_dep ⟨V,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
+  haveₛ⟨V,ev⟩ := seval_exists_l I Z X R E F form.2.1.1
   apply (form.2.1.1.mem rm).inductionWithin (Ra_computed_d k ω A X L R E F m)
   · obtainₛ B,bad := ⟪i ∈ r | ¬ Ra_computed_d(ω,A,X,L,R,E,F,m,i)⟫ using I
     exact ⟨B,bad⟩
   intro s _ sr ih
   have sm : M.mem s m := sr.elim (fun eq => eq.symm ▸ rm) (form.2.1.1.transitive r rm s)
-  obtain_dep ⟨u,row⟩ := (form.2.1.2.2 s).mp sm
+  haveₛ⟨u,row⟩ := (form.2.1.2.2 s).mp sm
   rcases form.2.2 s u row with ⟨i,j,op,_,_⟩ | ⟨i,j,op,_,_⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,_,hj⟩
   · exact ra_computed_atom_l Z hw oa lev closed well hs bw space form bound sm (.inl ⟨i,j,u,row,op⟩)
   · exact ra_computed_atom_l Z hw oa lev closed well hs bw space form bound sm (.inr ⟨i,j,u,row,op⟩)

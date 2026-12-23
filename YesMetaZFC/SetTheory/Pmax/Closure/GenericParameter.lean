@@ -31,8 +31,8 @@ theoremₛ co_generic_parameter_union_l (Z : E.Models ZF)
       rowₛ
     exact ⟨j Q.D,j Q.J.val,eq ▸ tag⟩
   have unique (q a b : E.Domain) (ha : Co_generic_arg_d q a) (hb : Co_generic_arg_d q b) : a = b := by
-    obtain_dep ⟨D,J,tag⟩ := ha
-    obtain_dep ⟨U,K,tag'⟩ := hb
+    haveₛ⟨D,J,tag⟩ := ha
+    haveₛ⟨U,K,tag'⟩ := hb
     exact congrFun (rt_tuple_inj_l tag tag') (2 : Fin 3)
   obtainₛ U, vals := ⟪q ∈ X ↦ a | Co_generic_arg_d(q, a)⟫
   case total =>
@@ -43,8 +43,8 @@ theoremₛ co_generic_parameter_union_l (Z : E.Models ZF)
   obtainₛ A, un := ⟪⋃U⟫
   refine ⟨A,fun x => ⟨?_,?_⟩⟩
   · intro hx
-    obtain_dep ⟨a,ha,xa⟩ := (un x).mp hx
-    obtain_dep ⟨q,hq,qa⟩ := (vals a).mp ha
+    haveₛ⟨a,ha,xa⟩ := (un x).mp hx
+    haveₛ⟨q,hq,qa⟩ := (vals a).mp ha
     obtain ⟨q,gq,rfl⟩ := (hX q).mp hq
     obtain ⟨Q⟩ := (ord.carrier q).mp (generic.proper q gq).1
     exact ⟨q,gq,Q,unique _ _ _ qa (code Q) ▸ xa⟩
@@ -60,17 +60,17 @@ theoremₛ Co_generic_terminal_d.parameter_trace_l
     ∃ b, Rd_entry_d a b u ∧ E.MemberSubset b Ω ∧
       ∀ i f k a', It_map_d F z i f → Rd_entry_d κ k f → Rd_entry_d a a' f →
         ∀ x, E.mem x k → (E.mem x b ↔ E.mem x a') := by
-  obtain_dep ⟨_,_,_,_,d,S,P,_,_,_,tY,dst,cone,_,zu,ku,_,_,hold⟩ := terminal
+  haveₛ⟨_,_,_,_,d,S,P,_,_,_,tY,dst,cone,_,zu,ku,_,_,hold⟩ := terminal
   haveₛ root := cone.elementary .. zu hist.first src.1
-  obtain_dep ⟨b,_,ab⟩ := root.1.1.2.2 a aX
+  haveₛ⟨b,_,ab⟩ := root.1.1.2.2 a aX
   refine ⟨b,ab,(Smap_d.subset_l Z hw tr tY src dst root ab ku).mp ak,?_⟩
   intro i f k a' zf kf af x xk
   have iΩ := (hist.diagram.order.bound z i (hist.diagram.map_bound_l Z zf)).2
-  obtain_dep ⟨g,ig⟩ := (cone.domain i).mp iΩ
-  obtain_dep ⟨d',Y',S',di,_,si⟩ := hist.rows i iΩ
+  haveₛ⟨g,ig⟩ := (cone.domain i).mp iΩ
+  haveₛ⟨d',Y',S',di,_,si⟩ := hist.rows i iΩ
   haveₛ tail := cone.elementary .. ig di si.1
   haveₛ head := hist.diagram.elementary via [hist.first, src.1, si.1]
-  obtain_dep ⟨b',_,a'b⟩ := tail.1.1.2.2 a' (head.1.1.output_mem_of_pairMember af)
+  haveₛ⟨b',_,a'b⟩ := tail.1.1.2.2 a' (head.1.1.output_mem_of_pairMember af)
   have same := root.1.1.1.2 a b' b (cone.commute z i f u g zf zu ig a a' b' af a'b) ab
   exact (Smap_d.member_l I Z hw si dst tail (hold i f k x g zf kf xk ig) (same ▸ a'b)).symm
 

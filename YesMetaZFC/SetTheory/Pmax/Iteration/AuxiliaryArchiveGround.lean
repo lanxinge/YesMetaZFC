@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryArchiveImage
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationArchiveReindex
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryArchiveCollapse
 import YesMetaZFC.Model.Forcing.Extension.WeakZFC
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_AuxiliaryGroundFrame
 /-! # 原赋值上的可检验辅助坍缩规格 -/
@@ -37,10 +38,11 @@ theoremₛ il_aux_collapse_order_l (kp : M.Models KP) {ω θ A P X B R}
   · intro p _ pB
     exact (KP.mem_irrefl_d kp B ((order p B).mp pB).2.1).elim
 
-noncomputable def il_archive_key_depth_m : Nat := 23 + il_bad_query_m.height_l
+-- 先在任意查询上证明深度界，避免归约自然数时遍历整个固定程序。
+noncomputable def il_archive_key_depth_m : Nat := il_depth_m il_bad_query_m.height_l
 
-theoremₛ il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_key_depth_m := by
-  balance [Nat.le_refl]
+theoremₛ il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_key_depth_m :=
+  il_depth_l il_bad_query_m
 
 attribute [irreducible] il_archive_key_depth_m
 
@@ -58,14 +60,14 @@ theoremₛ il_ground_frame_exists_l (kp) (sep : Sep_schema_d M)
     .. (ω a) (hw : M.IsOmega (a ω)) :
     ∃ v, Il_ground_frame_d ω a v := by
   obtainₛ D from kp_finite_cover_l kp (List.ofFn a)
-  obtain_dep ⟨A₀,_,_,dA,tr,_,_,_⟩ := local_rank D
-  obtain_dep ⟨A,trA,inc,tower⟩ := nr_pair_tower_exists_l kp power tr (hw.isOrdinal kp).transitive
+  haveₛ⟨A₀,_,_,dA,tr,_,_,_⟩ := local_rank D
+  haveₛ⟨A,trA,inc,tower⟩ := nr_pair_tower_exists_l kp power tr (hw.isOrdinal kp).transitive
     (il_archive_key_depth_m+2)
   have aA i : M.mem (a i) A := inc _ (tr D dA _ (hD _ (List.mem_ofFn.mpr ⟨i,rfl⟩)).2)
   obtainₛ P, prod := ⟪(a ω) ×ₖ (a ω)⟫
-  obtain_dep ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l kp sep local_rank hw A
+  haveₛ⟨ν,μ,θ,budget⟩ := il_archive_budget_exists_l kp sep local_rank hw A
   letₛ X := ⟪θ ∪ A⟫
-  obtain_dep ⟨B,R,space,_,order⟩ := wfc_order_l kp (X := X) power hw
+  haveₛ⟨B,R,space,_,order⟩ := wfc_order_l kp (X := X) power hw
   let v : Fin 8 → M.Domain := fun i => [A,P,ν,μ,θ,X,B,R].get i
   exact ⟨v,⟨trA,prod,hX,fun p => (space p).trans (exists_congr fun n => and_congr_right fun _ =>
     ⟨fn0_of_function_l kp,fn0_function_l kp⟩),order⟩,budget,tower,aA⟩
@@ -209,7 +211,7 @@ theoremₛ il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
     Sep_schema_d.bounded_l (val_separation_l kp sep wf (ground_setlike_l M) (empty kp B) O small)
   have sepF : Sep0_schema_d F :=
     Sep_schema_d.bounded_l (val_separation_l kn sepN wn (ground_setlike_l N) (empty kn (j B)) on g)
-  obtain_dep ⟨e,k,L,I,J,h,D,S,c,emap,ef,ki,kf,_,kmap,hwE,hwF,_,iw,rank,dw,ref,iwF,rankF,dwF,refF,words,wordsF,branches⟩ :=
+  haveₛ⟨e,k,L,I,J,h,D,S,c,emap,ef,ki,kf,_,kmap,hwE,hwF,_,iw,rank,dw,ref,iwF,rankF,dwF,refF,words,wordsF,branches⟩ :=
     il_aux_shared_l kp kn sep power wf wn j ji jf hw oθ trA θX aX inh space O order g
   have ei : Function.Injective e := fun a b eq => ground_map_injective_l M wf kp.1
     ((emap a).symm.trans ((congrArg (fun x : E.Domain => x.val) eq).trans (emap b)))
@@ -221,8 +223,8 @@ theoremₛ il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
   have ordE := image_ordinal_l e ei ef kp.1 (ext_foundation_l W (G ∘ j)) (hw.isOrdinal kp)
   have ordF := image_ordinal_l k ki kf extE (ext_foundation_l Z G) ordE
   have ωA : M.MemberSubset ω A := grid.start ▸ rows 0 (Nat.zero_le d)
-  obtain_dep ⟨z,emptyZ,zw⟩ := hw.1.1
-  obtain_dep ⟨one,zOne,ow⟩ := hw.1.2 z zw
+  haveₛ⟨z,emptyZ,zw⟩ := hw.1.1
+  haveₛ⟨one,zOne,ow⟩ := hw.1.2 z zw
   have zo : e z ≠ e one := ei.ne (fun h => emptyZ z (h.symm ▸ zOne.predecessor_mem))
   obtainₛ P, prodA := ⟪A ×ₖ ω⟫
   obtainₛ Q, prodω := ⟪ω ×ₖ ω⟫
@@ -230,7 +232,7 @@ theoremₛ il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
       (cr : KPair_d E r t p) : E.mem r (e A) := by
     obtain ⟨a,aw,rfl⟩ := (ef ω t).mp tw
     obtain ⟨b,bU,rfl⟩ := (ef (U n) p).mp hp
-    obtain_dep ⟨q,cq⟩ := (kp_pair_l kp).total a b
+    haveₛ⟨q,cq⟩ := (kp_pair_l kp).total a b
     exact (kpair_unique_l E extE (image_kpair_l e ef cq) cr) ▸ mem.mpr (keys n nd a b q aw bU cq)
   have coordinates {T : Structure.{u+1}} {C L A f : T.Domain} (ref : Wc_iso_d C L A f) :
       ∃ code : {a : T.Domain // T.mem a A} → {i : T.Domain // T.mem i C},
@@ -238,10 +240,10 @@ theoremₛ il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
     refine Classical.axiomOfChoice (r := fun (a : {a : T.Domain // T.mem a A})
       (i : {i : T.Domain // T.mem i C}) => Rd_entry_d i.val a.val f) ?_
     intro a
-    obtain_dep ⟨i,hi,ic⟩ := ref.onto a.val a.property
+    haveₛ⟨i,hi,ic⟩ := ref.onto a.val a.property
     exact ⟨⟨i,hi⟩,ic⟩
-  obtain_dep ⟨code,read⟩ := coordinates ref
-  obtain_dep ⟨codeF,readF⟩ := coordinates refF
+  haveₛ⟨code,read⟩ := coordinates ref
+  haveₛ⟨codeF,readF⟩ := coordinates refF
   refine_pack ⟨e,k,pairE,pairF,k I,k J,k h,k D,k S,k c,emap,kmap,hwF,iwF,rankF,dwF,refF,?_⟩
   intro want
   let put (a : {x : M.Domain // M.mem x A}) : {x : E.Domain // E.mem x (e A)} := ⟨e a.val,mem.mpr a.property⟩
@@ -315,7 +317,7 @@ theoremₛ il_aux_ground_archive_l (kp : M.Models KP) (kn : N.Models KP)
       ((∃ q, G (j q) ∧ Check_forces_at_d B R B q (il_archive_test_m ω P θ A want) a) ↔
         Il_param_archive_d (kpair_interpretation_l F (ext_extensional_l W G) pair)
           (f (a ω)) (f (a P)) (f (a θ)) (f (a A)) (want.map (fun q => (q.1,f (a q.2))))) := by
-  obtain_dep ⟨e,k,pairE,pairF,I,J,h,D,S,c,emap,kmap,ωF,iw,rank,dw,ref,compare⟩ :=
+  haveₛ⟨e,k,pairE,pairF,I,J,h,D,S,c,emap,kmap,ωF,iw,rank,dw,ref,compare⟩ :=
     il_aux_archive_l kp kn sep sepN power powerN enum wf wn j ji jf
     hw oθ trA θX aX inh grid depth rows keys space O order g
   let wanted : List (Fin 22 × {x : M.Domain // M.mem x (a A)}) :=
@@ -375,10 +377,10 @@ theoremₛ il_aux_ground_budget_l (kp) (zc : N.Models ZFC)
   let R := s 7
   let Z := ZFC.models_zf_l zc
   let kn := ZF.modelsKP Z
-  obtain_dep ⟨collapse,budget,tower,aA⟩ := frame
-  obtain_dep ⟨space,O,order⟩ := il_aux_collapse_order_l kp collapse
-  obtain_dep ⟨U,V,grid⟩ := nr_grid_exists_l kp (a ω)
-  obtain_dep ⟨_,bounds⟩ := grid.key_bound_l tower
+  haveₛ⟨collapse,budget,tower,aA⟩ := frame
+  haveₛ⟨space,O,order⟩ := il_aux_collapse_order_l kp collapse
+  haveₛ⟨U,V,grid⟩ := nr_grid_exists_l kp (a ω)
+  haveₛ⟨_,bounds⟩ := grid.key_bound_l tower
   have pEq : U 1 = P := kp.1.eq_of_same_members _ _
     (fun p => (grid.square_l p).trans (collapse.2.1 p).symm)
   have tx x (hx : M.mem x θ) := (collapse.2.2.1 x).mpr (.inl hx)
@@ -403,7 +405,7 @@ theoremₛ il_aux_ground_budget_l (kp) (zc : N.Models ZFC)
     (vω.symm ▸ grid) vP il_archive_key_depth_l (fun m hm => vA.symm ▸ (bounds m hm).1)
     (fun m hm t p r ht hp c => vA.symm ▸ (bounds m hm).2.2 t p r (vω ▸ ht) (.inl hp) c)
     (vω.symm ▸ space) O order g
-  obtain_dep ⟨f,pair,E,S,e,D,T,k,fmap,hwF,ew,copy,dw,ref,eq⟩ := h
+  haveₛ⟨f,pair,E,S,e,D,T,k,fmap,hwF,ew,copy,dw,ref,eq⟩ := h
   have empty : ∃ s, Name_d N (j B) s := by
     letₛ z := ⟪∅[N]⟫
     exact ⟨z,by balance [name_empty_l, KP.exists_pair, j]⟩
@@ -419,14 +421,13 @@ theoremₛ il_aux_ground_budget_l (kp) (zc : N.Models ZFC)
     rw [fmap]
     constructor
     · intro hy
-      obtain_dep ⟨s,sx,sy⟩ := (ground_map_full_l N wn (j x) y.val).mp hy
+      haveₛ⟨s,sx,sy⟩ := (ground_map_full_l N wn (j x) y.val).mp hy
       obtain ⟨t,tx,rfl⟩ := (jf x s).mp sx
       exact ⟨t,tx,Subtype.ext ((fmap t).trans sy)⟩
     · rintro ⟨t,tx,rfl⟩
       exact (ground_map_full_l N wn (j x) (f t).val).mpr
         ⟨j t,(jf x (j t)).mpr ⟨t,tx,rfl⟩,(fmap t).symm⟩
-  obtain_dep ⟨V,U',W,lim,rV,aV,lt,lim',rU,lt',lim'',rW,aW⟩ :=
-    il_archive_budget_image_l kp ZF' wf f fi full budget
+  haveₛ⟨V,U',W,lim,rV,aV,lt,lim',rU,lt',lim'',rW,aW⟩ := il_archive_budget_image_l kp ZF' wf f fi full budget
   have all i : F.mem (f (a i)) V :=
     v_transitive_l I rV (f A) aV (f (a i)) ((image_member_l f fi full).mpr (aA i))
   have prod : F.IsCartesianProduct I (f P) (f (a ω)) (f (a ω)) :=
@@ -441,7 +442,7 @@ theoremₛ il_aux_ground_budget_l (kp) (zc : N.Models ZFC)
     have archive : Il_param_archive_d I (f (a ω)) (f P) (f θ) (f A) (want.map (fun q => (q.1,f (a q.2)))) := by
       simpa only [vω,vθ,vP',vA,w,il_frame_slots_m,List.map_map,Function.comp_def,v,il_frame_values_m,
         Fin.addCases_left,I,kp_pair_l] using! eq.mp good
-    obtain_dep ⟨C,p,b,tr,inc,pc,bc,tuple,hist,read⟩ := il_param_archive_collapse_l K (ZF.separates_l ZF') archive
+    haveₛ⟨C,p,b,tr,inc,pc,bc,tuple,hist,read⟩ := il_param_archive_collapse_l K (ZF.separates_l ZF') archive
     exact_pack ⟨C,p,b,tr,inc,pc,bc,tuple,hist,fun q hq => read _ (List.mem_map.mpr ⟨q,hq,rfl⟩)⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -44,14 +44,14 @@ private theoremₛ dj_stage_local_iff_l {D X U : M.Domain} (level : Ra_level_d U
       fun A B hA => up A hA B, ?_⟩, ?_, tails⟩
     · exact fun A B aX sub bX diff => dec A aX B bX sub (fun x => (diff x).mp) (fun x hx hn => (diff x).mpr ⟨hx, hn⟩)
     · intro A f hA hf hfn h
-      obtain_dep ⟨y, hy, V, hV, c⟩ := normal A hA f hf hfn (fun i hi y _ iy => h i y hi iy)
+      haveₛ⟨y, hy, V, hV, c⟩ := normal A hA f hf hfn (fun i hi y _ iy => h i y hi iy)
       balance via []
   · intro h
     refine ⟨h.ordinal, h.index, h.ultra.base, fun A hA => (h.ultra.proper A hA).imp fun _ hx => ⟨hx, trivial⟩,
       fun A hA B => h.ultra.upward A B hA, ?_, ?_, h.tails⟩
     · exact fun A aX B bX sub lo hi => h.ultra.decides A B aX sub bX (fun x => ⟨lo x, fun hx => hi x hx.1 hx.2⟩)
     · intro A hA f hf hfn g
-      obtain_dep ⟨y, V, hy, hV, c⟩ := h.normal A f hA hf hfn (fun i y hi iy => g i hi y (hfn.bound_l iy).2 iy)
+      haveₛ⟨y, V, hy, hV, c⟩ := h.normal A f hA hf hfn (fun i y hi iy => g i hi y (hfn.bound_l iy).2 iy)
       balance via []
 
 theoremₛ dj_stage_image_iff_l (k : M.Models KP) (l : N.Models KP)

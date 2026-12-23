@@ -48,16 +48,16 @@ theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I 
         ⟨c₀,(pos c₀).mpr hc,(sub c₀ a₀).mpr ca,(sub c₀ b₀).mpr cb⟩)
     · intro b hb bs
       let b₀ : L.Domain := ⟨b,localize hb⟩
-      obtain_dep ⟨a,c,ha,hc,ca,cb⟩ := p.2.2.2 b₀ ((pos b₀).mpr hb) ((sub b₀ S).mpr bs)
+      haveₛ⟨a,c,ha,hc,ca,cb⟩ := p.2.2.2 b₀ ((pos b₀).mpr hb) ((sub b₀ S).mpr bs)
       exact_pack ⟨a.val,c.val,ha,(pos c).mp hc,(sub c a).mp ca,(sub c b₀).mp cb⟩
   intro S F seq
   have seqM : Id_part_seq_d w.val D.val J.val S.val F.val := by
     refine_pack ⟨(pos S).mp seq.1,?_,?_,?_,?_,?_⟩
     · intro p hp
-      obtain_dep ⟨n,W,hn,hpW⟩ := seq.2.1 (lift F p hp) hp
+      haveₛ⟨n,W,hn,hpW⟩ := seq.2.1 (lift F p hp) hp
       exact ⟨n.val,W.val,hn,(pair ..).mp hpW⟩
     · intro n hn
-      obtain_dep ⟨W,nW⟩ := seq.2.2.1 (lift w n hn) hn
+      haveₛ⟨W,nW⟩ := seq.2.2.1 (lift w n hn) hn
       exact ⟨W.val,(entry ..).mp nW⟩
     · intro n A B nA nB
       have nAh := rd_entry_transitive_l tr F.property nA
@@ -75,30 +75,30 @@ theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I 
       let A₀ : L.Domain := ⟨A,nAh.2⟩
       let B₀ : L.Domain := ⟨B,mBh.2⟩
       let b₀ := lift B₀ b hb
-      obtain_dep ⟨a,ha,ba⟩ := seq.2.2.2.2.2 n₀ m₀ A₀ B₀ b₀ hn ((rt_successor_l tr nh Z.1 m₀ n₀).mpr hm)
+      haveₛ⟨a,ha,ba⟩ := seq.2.2.2.2.2 n₀ m₀ A₀ B₀ b₀ hn ((rt_successor_l tr nh Z.1 m₀ n₀).mpr hm)
         ((entry ..).mpr nA) ((entry ..).mpr mB) hb
       exact ⟨a.val,ha,(sub b₀ a).mp ba⟩
-  obtain_dep ⟨B,branch⟩ := prec S.val F.val seqM
-  obtain_dep ⟨T,μ,t,μχ,size⟩ := (hH F.val).mp F.property
+  haveₛ⟨B,branch⟩ := prec S.val F.val seqM
+  haveₛ⟨T,μ,t,μχ,size⟩ := (hH F.val).mp F.property
   have coord {n A} (hn : M.mem n w.val) (nA : Rd_entry_d n A B) : M.mem n T ∧ M.mem A T := by
-    obtain_dep ⟨W,nW⟩ := seqM.2.2.1 n hn
+    haveₛ⟨W,nW⟩ := seqM.2.2.1 n hn
     have h := rd_entry_transitive_l t.1 t.2.1 nW
     exact ⟨h.1,t.1 W h.2 A (branch.2.2.2.1 n W A hn nW nA)⟩
   have th := (hH T).mpr (ZF.hmem_of_subset_l I Z lim t.1 (fun _ h => h) μχ size)
   obtainₛ P, prod := ⟪T × T⟫ using I
   haveₛ pH := ZF.h_product_limit_l via [wχ, hH, prod]
   have bH := ZF.h_subsets_l I Z lim hH pH B (fun p hp => by
-    obtain_dep ⟨n,A,hn,h⟩ := branch.1 p hp
+    haveₛ⟨n,A,hn,h⟩ := branch.1 p hp
     have c := coord hn ⟨p,h,hp⟩
     exact (prod p).mpr ⟨n,c.1,A,c.2,h⟩)
   let B₀ : L.Domain := ⟨B,bH⟩
   refine_pack ⟨B₀,?_,?_,?_,?_,?_,?_⟩
   · intro p hp
-    obtain_dep ⟨n,A,hn,h⟩ := branch.1 p.val hp
+    haveₛ⟨n,A,hn,h⟩ := branch.1 p.val hp
     have mn := h.mem_l M tr p.property
     exact ⟨⟨n,mn.1⟩,⟨A,mn.2⟩,hn,(pair ..).mpr h⟩
   · intro n hn
-    obtain_dep ⟨A,nA⟩ := branch.2.1 n.val hn
+    haveₛ⟨A,nA⟩ := branch.2.1 n.val hn
     exact ⟨⟨A,(rd_entry_transitive_l tr bH nA).2⟩,(entry ..).mpr nA⟩
   · intro n A C nA nC
     exact Subtype.ext (branch.2.2.1 n.val A.val C.val ((entry ..).mp nA) ((entry ..).mp nC))
@@ -108,8 +108,8 @@ theoremₛ co_hchi_precipitous_l {χ H} (lim : M.IsLimitOrdinal χ) (hH : H_d I 
     exact (sub C A).mpr (branch.2.2.2.2.1 n.val m.val A.val C.val hn ((rt_successor_l tr nh Z.1 m n).mp hm)
       ((entry ..).mp nA) ((entry ..).mp mC))
   · obtainₛ x from branch.2.2.2.2.2
-    obtain_dep ⟨n,_,hn⟩ := hw.1.1
-    obtain_dep ⟨A,nA⟩ := branch.2.1 n hn
+    haveₛ⟨n,_,hn⟩ := hw.1.1
+    haveₛ⟨A,nA⟩ := branch.2.1 n hn
     have aH := (rd_entry_transitive_l tr bH nA).2
     exact ⟨⟨x,tr A aH x (hx n A hn nA)⟩,fun m C hm mC => hx m.val C.val hm ((entry ..).mp mC)⟩
 
@@ -164,8 +164,8 @@ theoremₛ co_precip_power_budget_l {ω κ η χ Q P μ} (hw : M.IsOmega ω)
     (pμ : M.CardinalLessOrEqual I P μ) :
     Co_precip_power_budget_d I κ χ Q := by
   letₛ P₀ := ⟪𝒫((κ × Q as D))⟫ using I with p₀
-  obtain_dep ⟨f,ff⟩ := ZF.infinite_product_l I Z hw inf (ZF.exists_inclusionInjection Z I kη) size hD
-  obtain_dep ⟨g,gg⟩ := ZF.power_injection_l I Z p₀ power ff
+  haveₛ⟨f,ff⟩ := ZF.infinite_product_l I Z hw inf (ZF.exists_inclusionInjection Z I kη) size hD
+  haveₛ⟨g,gg⟩ := ZF.power_injection_l I Z p₀ power ff
   obtainₛ h from pμ
   exact_pack ⟨D,P₀,μ,hD,p₀,μχ,ZF.exists_compositionInjection Z I gg hh⟩
 
@@ -178,11 +178,11 @@ theoremₛ co_woodin_ma_hchi_data_l {ω κ η χ H Pη} (hw)
     ∃ Q R b P J, Cond_order_d M Q R Q ∧ Top_d Q R b ∧ M.Equinumerous I Q η ∧
       M.mem Q H ∧ M.mem R H ∧ Co_cut_order_d I ω Q R Q ∧ Co_levy_ma_order_d I ω κ η Q R ∧
       M.IsPowerSetOf P κ ∧ M.mem P H ∧ Ns_ideal_d κ J ∧ M.mem J H ∧ Co_precip_power_budget_d I κ χ Q := by
-  obtain_dep ⟨wη,rη,_,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  haveₛ⟨wη,rη,_,_,_,κη⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   have oη := rη.isCardinal.1
-  obtain_dep ⟨μ,μχ,pμ⟩ := ZF.ordinal_small_bound_l I Z reg.isCardinal.1 small
-  obtain_dep ⟨f,ff⟩ := ZF.exists_singletonInjectionToPowerSet Z I power
-  obtain_dep ⟨g,gg⟩ := pμ
+  haveₛ⟨μ,μχ,pμ⟩ := ZF.ordinal_small_bound_l I Z reg.isCardinal.1 small
+  haveₛ⟨f,ff⟩ := ZF.exists_singletonInjectionToPowerSet Z I power
+  haveₛ⟨g,gg⟩ := pμ
   have ημ := ZF.exists_compositionInjection Z I ff gg
   have ηχ : M.mem η χ := by
     rcases (reg.isCardinal.1.mem μχ).trichotomy Z.1 oη (KP.difference_exists_d (ZF.modelsKP Z))
@@ -192,15 +192,15 @@ theoremₛ co_woodin_ma_hchi_data_l {ω κ η χ H Pη} (hw)
         (ZF.exists_inclusionInjection Z I (oη.transitive μ lt)) ημ)).elim
     · balance [reg.isCardinal.1.transitive]
   have κχ := reg.isCardinal.1.transitive η ηχ κ κη
-  obtain_dep ⟨Q,R,b,O,top,size,cut,data,hmem,_⟩ := co_woodin_ma_preparation_l CM hw hκ wd
+  haveₛ⟨Q,R,b,O,top,size,cut,data,hmem,_⟩ := co_woodin_ma_preparation_l CM hw hκ wd
   have ⟨qH,rH⟩ := hmem χ H reg ηχ layer
   letₛ P := ⟪𝒫(κ)⟫
   obtainₛ i, ii := ⟪κ ↪ η⟫ using I via (oη.transitive κ κη)
-  obtain_dep ⟨j,jj⟩ := ZF.power_injection_l I Z hP power ii
+  haveₛ⟨j,jj⟩ := ZF.power_injection_l I Z hP power ii
   have pH := (layer P).mpr (ZF.hmem_of_subset_l I Z reg.isLimitOrdinal
     (fun x hx y hy => (hP y).mpr (hκ.1.transitive y ((hP x).mp hx y hy))) (fun _ h => h)
     μχ (ZF.exists_compositionInjection Z I jj gg))
-  obtain_dep ⟨J,nJ⟩ := ns_ideal_exists_l Z κ
+  haveₛ⟨J,nJ⟩ := ns_ideal_exists_l Z κ
   have jH := ZF.h_subsets_l I Z reg.isLimitOrdinal layer pH J (fun A hA => (hP A).mpr ((nJ A).mp hA).1)
   have budget := co_precip_power_budget_l CM hw
     ⟨rη.isCardinal,ZF.exists_inclusionInjection Z I (oη.transitive ω wη)⟩ (oη.transitive κ κη)
@@ -221,8 +221,8 @@ theoremₛ co_precip_power_value_l {κ χ Q R b}
       ∃ P : E.Domain, E.IsPowerSetOf P (e κ) ∧ E.mem P H := by
   intro E J H lim layer
   let ZE := preserves_zf_l O Z g
-  obtain_dep ⟨D,P,μ,d,p,μχ,f,ff⟩ := budget
-  obtain_dep ⟨P',pow,h,hh⟩ := fillₛ sm_power_bound_l via []
+  haveₛ⟨D,P,μ,d,p,μχ,f,ff⟩ := budget
+  haveₛ⟨P',pow,h,hh⟩ := sm_power_bound_l via []
   have size := ZF.exists_compositionInjection ZE J hh (image_injection_l e ei ef ff)
   haveₛ k := image_ordinal_l via [Z.1, internal_foundation_l O Z g]
   have tr : E.TransitiveSet P' := fun x hx y hy =>
@@ -253,7 +253,7 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
     let L := smdl_structure_l I (R := S) src.1.2.1
     ∃ s : Fin 2 → L.Domain, (∀ i, Check_d L b (v i) (s i)) ∧
       Forces_d L Q R Q co_prepared_precip_m ⟨s,fun _ => Q⟩ b := by
-  obtain_dep ⟨s,check⟩ := Classical.axiomOfChoice (fun i =>
+  haveₛ⟨s,check⟩ := Classical.axiomOfChoice (fun i =>
     co_slice_check_l CM hw reg.isLimitOrdinal wχ hH src bQ (v i))
   obtainₛ μ from ng_name_exists_l M Z Q.val H
   let ρ : Env M 11 := ⟨fun i => [(v 0).val,(v 1).val,η,χ,H,Q.val,R.val,b.val,μ,(s 0).val,(s 1).val].get i,
@@ -275,17 +275,16 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
       Formula.satisfies ξ φ := by
     let In := kp_pair_l (ZF.modelsKP ZN)
     have input := (Formula.satisfies_conj_iff σ _ _).mp premise
-    obtain_dep ⟨hw,rχ,wχ,hH,qH,data,hμ,cw,cκ,sw,sκ⟩ :=
-      (co_levy_slice_data_sat_l In CN.1 σ t).mp input.1
-    obtain_dep ⟨hk,wd,budget⟩ := (co_precip_cut_extra_sat_l In CN.1 σ (.bound 1) (.bound 2)
+    haveₛ⟨hw,rχ,wχ,hH,qH,data,hμ,cw,cκ,sw,sκ⟩ := (co_levy_slice_data_sat_l In CN.1 σ t).mp input.1
+    haveₛ⟨hk,wd,budget⟩ := (co_precip_cut_extra_sat_l In CN.1 σ (.bound 1) (.bound 2)
       (.bound 3) (.bound 5)).mp input.2
     let E := extension_l N ZN (σ.bound 5) (σ.bound 6) (σ.bound 5) U
     let Y := ξ.bound 0
     let ZE := preserves_zf_l ord ZN g
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l ord ZN g bu
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l ord ZN g bu
     have get := ng_value_l ord ZN g hμ (hx 0)
-    obtain_dep ⟨rc,layer⟩ := h_generic_l ord CN g hw rχ wχ hH qH bu e ei ef ev get
-    obtain_dep ⟨w,k,J,gw,gk,ns,prec⟩ := co_levy_ma_order_precipitous_l CN wd data ord g
+    haveₛ⟨rc,layer⟩ := h_generic_l ord CN g hw rχ wχ hH qH bu e ei ef ev get
+    haveₛ⟨w,k,J,gw,gk,ns,prec⟩ := co_levy_ma_order_precipitous_l CN wd data ord g
     have ew : w = e (σ.bound 0) := gw.unique_l ord ZN g ⟨σ.bound 7,σ.bound 9,bu,cw,ev _ _ cw⟩
     have ek : k = e (σ.bound 1) := gk.unique_l ord ZN g ⟨σ.bound 7,σ.bound 10,bu,cκ,ev _ _ cκ⟩
     have xw : ξ.bound 1 = w := (qval_unique_l (hx 1) (ev _ _ cw)).trans ew.symm
@@ -293,15 +292,15 @@ theoremₛ co_preparation_precip_force_l {η χ H c S}
     have wo : E.IsOmega w := ew.symm ▸ image_omega_kp_l e ei ef ZN (ZF.modelsKP ZE) hw
     have wkχ : E.mem w (e (σ.bound 3)) := ew.symm ▸ (image_member_l e ei ef).mpr wχ
     have kY : E.mem k Y := xk ▸ (get _).mpr ⟨σ.bound 10,sκ,hx 2⟩
-    obtain_dep ⟨P,pow,pY⟩ := co_precip_power_value_l CN ord g bu e ei ef ev hk budget Y rc.isLimitOrdinal layer
+    haveₛ⟨P,pow,pY⟩ := co_precip_power_value_l CN ord g bu e ei ef ev hk budget Y rc.isLimitOrdinal layer
     have pow' : E.IsPowerSetOf P k := ek.symm ▸ pow
-    obtain_dep ⟨wY,jY,ns₀,prec₀⟩ := co_hchi_ns_precipitous_l ZE rc.isLimitOrdinal layer wo wkχ kY pow' pY ns prec
+    haveₛ⟨wY,jY,ns₀,prec₀⟩ := co_hchi_ns_precipitous_l ZE rc.isLimitOrdinal layer wo wkχ kY pow' pY ns prec
     let ny : Nonempty {x : E.Domain // E.mem x Y} := ⟨⟨k,kY⟩⟩
     let ζ := envₛ[(rt_model_l (M := E) Y ny) | w, k]
     haveₛ tr := ng_transitive_l via [ZF.h_transitive_l In ZN hH]
     let CE := preserves_zfc_l ord CN g
     let IE := kp_pair_l (ZF.modelsKP ZE)
-    obtain_dep ⟨w₁,k₁,_,w₁v,k₁v,_,prepared⟩ := co_levy_ma_order_extension_l CN data ord g
+    haveₛ⟨w₁,k₁,_,w₁v,k₁v,_,prepared⟩ := co_levy_ma_order_extension_l CN data ord g
     have wEq : w₁ = w := w₁v.unique_l ord ZN g gw
     have kEq : k₁ = k := k₁v.unique_l ord ZN g gk
     have hartogs : E.IsHartogsNumber IE k w := wEq ▸ kEq ▸ prepared.2.1

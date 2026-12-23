@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.RawReply
 import YesMetaZFC.SetTheory.LargeCardinal.Types.ContinueAbsolute
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.WorkingApply
 import YesMetaZFC.SetTheory.LargeCardinal.Game.ReplyReflect
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 后继反射秩段中的回答证书成为实际超幂
 
@@ -34,12 +35,12 @@ theoremₛ tg_image_read_l {ω μ K Z R η C}
         (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val ⟨(r.eval ρ).val, (q.eval ρ).val, (h.eval ρ).val⟩ := by
   have fs := (context.read_l hZF owner).1
   simp only [tg_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at valid
-  obtain_dep ⟨X, K', R₀, L, F, c, d, Y, T, j, κ', U', D', u', core, queryRank, _, reply⟩ := valid
+  haveₛ⟨X, K', R₀, L, F, c, d, Y, T, j, κ', U', D', u', core, queryRank, _, reply⟩ := valid
   let ε := ρ.push X |>.push K' |>.push R₀ |>.push L |>.push F |>.push c |>.push d |>.push Y
     |>.push T |>.push j |>.push κ' |>.push U' |>.push D' |>.push u'
   let a (t : Term k) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
   let t (i : Fin 14) : Term (k + 14) := .bound ⟨i.val, by omega⟩
-  obtain_dep ⟨hXZ, full, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit, hU, hD, hu⟩ :=
+  haveₛ⟨hXZ, full, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit, hU, hD, hu⟩ :=
     ti_image_read_l hZFC nc ε (a o) (a κ) (a δ) (a τ) (a U) (a D) (a u)
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
       owner context.member (context.rank_l (ZF.modelsKP hZF) owner.transitive owner.code) fs
@@ -47,7 +48,7 @@ theoremₛ tg_image_read_l {ω μ K Z R η C}
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hδ)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using regular) core
   simp only [ε, a, Definitional.Term.eval_weaken] at full source hLδ hκL hτL loc strong actual crit hU hD hu
-  obtain_dep ⟨W, rankW, hQW⟩ := queryRank
+  haveₛ⟨W, rankW, hQW⟩ := queryRank
   have rankW := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp rankW
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at rankW hQW
   have hWZ := owner.transitive C context.member W.val W.property
@@ -107,23 +108,23 @@ theoremₛ Tg_context_d.tree_image_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V
       (∀ μ, M.mem μ L → Ea_agree_d ω μ X N) ∧
       ∃ V₀, M.mem V₀ Y ∧ Vr_d Y (v κ) V₀ ∧ M.mem V₀ N ∧ Vr_d N (v κ) V₀ ∧
         ∀ x, M.mem x V₀ → Rd_entry_d x x j := by
-  obtain_dep ⟨A, K₁, R₁, L, F, a, a', B, S₁, f, κ', U', D', u', hA, cut, small,
+  haveₛ⟨A, K₁, R₁, L, F, a, a', B, S₁, f, κ', U', D', u', hA, cut, small,
     _, hκL, hτL, queryRank, loc, inacc, strength, ma, mb, smallUltra, crit, _, limit, iU, iD, iu, reply⟩ :=
     tg_image_read_l hZFC owner.source context nc ρ o κ δ l n U D u τ Q w b z r q h σ hw hδ regular valid
   have hL := inacc.limit_l (ZF.modelsKP hZF) small.transitive (small.algebra_l (ZF.modelsKP hZF)).pair
-  obtain_dep ⟨β, T', J', G', E', H', d', j, N, R', K₀, W, κ₀,
+  haveₛ⟨β, T', J', G', E', H', d', j, N, R', K₀, W, κ₀,
     next, extension, target, edge, mn, ready, ultra, critical, bound, payload, heights, hW, common, level, agreement, same₀, fixed⟩ :=
     it_working_image_l hZFC tree succ hc hd mx my owner source hA cut hδ small ma mb smallUltra loc strength inacc
       hκL hV rank hV' rank' hζ hζδ hκV
       (fun i μ hm => hL.1.transitive (v τ) hτL μ (above i μ hm))
   have same {x y} (hx : M.mem x V) (entry : Rd_entry_d x y f) : Rd_entry_d x y j := same₀ x y hx entry
-  obtain_dep ⟨W₀, hW₀, hWC, rankW₀, hQW₀⟩ := queryRank
+  haveₛ⟨W₀, hW₀, hWC, rankW₀, hQW₀⟩ := queryRank
   haveₛ eW := rankW₀.unique_l via [hZF, owner.source.transitive, hW]
   subst W₀
   have eq := (ultra.elementary_l hZF my.1 mn.1).1.1.1.2 (v κ) κ₀ κ' critical.image (same hκV crit.image)
   subst κ₀
   have hj := ultra.elementary_l hZF my.1 mn.1
-  obtain_dep ⟨η', C', iη, iC, context'⟩ := prior.map_l hZF source.source.omega my.1 mn.1 hj
+  haveₛ⟨η', C', iη, iC, context'⟩ := prior.map_l hZF source.source.omega my.1 mn.1 hj
     (hj.omega_l I hZF source.source.omega source.source.transitive ready.source.transitive my mn source.source.omega_mem)
   have inner x (hx : M.mem x V) := (prior.read_l hZF source.source).1.transitive V hVC x hx
   have inU := (hj.member_l I hZF source.source.omega my mn (same hU iU) iC).mp (inner _ hU)
@@ -161,15 +162,15 @@ theoremₛ Tg_context_d.round_regular_l {μ K R}
   have fs := (context.read_l hZF owner.source).1
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  obtain_dep ⟨seed, _⟩ := (tg_round0_sat_l _).mp valid
+  haveₛ⟨seed, _⟩ := (tg_round0_sat_l _).mp valid
   let ρs := Env.reindex ρ (fun i : Fin 38 =>
     i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
   have seed : Formula.satisfies ρs tg_seed0_m := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨omega, _, _, woodin, _, _, _, _, _, _, _, _, _, language, _⟩ := seed
+  haveₛ⟨omega, _, _, woodin, _, _, _, _, _, _, _, _, _, language, _⟩ := seed
   -- 武丁公式的 ω 与当前记录的 ω 由最小归纳集唯一性识别。
   have omega := (Formula.satisfies_isOmega_iff ..).mp omega
-  obtain_dep ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ρs (.bound 2)).mp woodin
+  haveₛ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ρs (.bound 2)).mp woodin
   have eqω := omega'.eq_l ext omega
   have cardC : Formula.satisfies ρ (sc_inaccessible_m (.bound 16) (.bound 18)) := by
     simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
@@ -180,7 +181,7 @@ theoremₛ Tg_context_d.round_regular_l {μ K R}
   have card := cardC.of_rank_l hZF owner.source.transitive (owner.source.algebra_l (ZF.modelsKP hZF)).pair
     context.member (context.rank_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code) (context.limit_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code)
   have hδ := card.limit_l (ZF.modelsKP hZF) owner.source.transitive (owner.source.algebra_l (ZF.modelsKP hZF)).pair
-  obtain_dep ⟨_, _, _, iₛ⟩ := owner.read_l hZF
+  haveₛ⟨_, _, _, iₛ⟩ := owner.read_l hZF
   have regδ := (iₛ _ card).1
   let a : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
@@ -204,7 +205,7 @@ theoremₛ Tg_context_d.round_members_l {μ K R L W}
     i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
   have seed : Formula.satisfies ρs tg_seed0_m := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, real, language, _⟩ := seed
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, real, language, _⟩ := seed
   let a : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
   let ε := Definitional.Env.substitute ρs a
@@ -216,7 +217,7 @@ theoremₛ Tg_context_d.round_members_l {μ K R L W}
   have wt := rank.transitive_l owner.transitive hW
   have hwW := rank.subset_mem_l owner.transitive hW hκW owner.omega_mem
     (owner.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
-  obtain_dep ⟨_, _, all, _⟩ := context.language_rank_l hZF nc ε owner hW rank hL hwW hκW hw lang
+  haveₛ⟨_, _, all, _⟩ := context.language_rank_l hZF nc ε owner hW rank hL hwW hκW hw lang
   -- 完整类型是原完整查询域的子集；只读取这部分真值，不提升整份满足关系。
   let t : Fin 10 → Term 38 := fun i => [.bound 0, .bound 11, .bound 10, .bound 12, .bound 8,
     .bound 13, .bound 2, .bound 15, .bound 17, .bound 18].get i
@@ -224,8 +225,8 @@ theoremₛ Tg_context_d.round_members_l {μ K R L W}
   have real : Formula.satisfies θ tt_realized0_m := by balance [Iff.mp, Formula.satisfies_bind]
   simp only [tt_realized0_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at real
-  obtain_dep ⟨_, hn, _, _, _, pool, truth⟩ := real
-  obtain_dep ⟨N, F, _, _, names, seq, product⟩ :=
+  haveₛ⟨_, hn, _, _, _, pool, truth⟩ := real
+  haveₛ⟨N, F, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l (ZF.modelsKP hZF) nc θ (.bound 0) (.bound 4) (.bound 7) (.bound 8) hw).mp pool
   have hPW := (owner.pool_rank_l hZF hW rank hL hwW (wt ω hwW (p 24) (hw ▸ hn))
     (all 4) ⟨N, F, names, seq, product⟩).1
@@ -251,13 +252,13 @@ theoremₛ Tg_context_d.round_scope_l {μ K R}
     ∃ L W, M.mem W X ∧ Vr_d X L W ∧ M.IsLimitOrdinal L ∧ M.mem W C ∧
       M.mem L (p 18) ∧ M.mem (p 21) W := by
   have fs := (context.read_l hZF owner.source).1
-  obtain_dep ⟨hδ, regδ, _⟩ := context.round_regular_l hZF nc ρ owner hw valid
+  haveₛ⟨hδ, regδ, _⟩ := context.round_regular_l hZF nc ρ owner hw valid
   have data := (tg_round0_sat_l _).mp valid |>.2
   -- 同一回答的原支撑 L 位于 δ 以下，故其 V_L 同时属于反射层和完整模型。
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
   let s : Fin 7 → Term 54 := [.bound 47, .bound 48, .bound 49, .bound 50, .bound 51, .bound 52, .bound 53].get
-  obtain_dep ⟨A, _, _, L, _, _, _, _, _, _, _, _, _, _, hA, cut, _, hLδ, hκL, _,
+  haveₛ⟨A, _, _, L, _, _, _, _, _, _, _, _, _, _, hA, cut, _, hLδ, hκL, _,
       ⟨W, hW, hWC, rank, _⟩, _, inacc, _⟩ :=
     tg_image_read_l hZFC owner.source context nc ρ
       (.bound 16) (.bound 21) (.bound 18) (.bound 23) (.bound 24) (.bound 31) (.bound 32) (.bound 34)
@@ -289,7 +290,7 @@ theoremₛ tg_successor_read_l (ρ) (seed : Formula.satisfies ρ tg_seed0_m)
     (valid : Formula.satisfies ρ tg_successor0_m) :
     ∃ v : Fin 16 → M.Domain, Formula.satisfies (tg_round_env_d ρ v) tg_round0_m := by
   simp only [tg_successor0_m, tg_successor_m, Formula.satisfies_exists_iff] at valid
-  obtain_dep ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
+  haveₛ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
   let v : Fin 16 → M.Domain := fun i => [q₂, q₁, q₀, f₃, f₂, f₁, f₀, H, a, Z, η, w, Q, V, C, τ].get i
   exact ⟨v, (tg_round0_sat_l _).mpr ⟨seed, valid⟩⟩
 
@@ -329,17 +330,17 @@ theoremₛ Tg_context_d.round_l {c₀ α ξ T J G E H k c d R Y S μ K μ' K' ζ
         (∀ μ, M.mem μ L → Ea_agree_d ω μ X N) ∧
         ∃ V₀, M.mem V₀ Y ∧ Vr_d Y (p 21) V₀ ∧ M.mem V₀ N ∧ Vr_d N (p 21) V₀ ∧
           ∀ x, M.mem x V₀ → Rd_entry_d x x j := by
-  obtain_dep ⟨hδ, regular, hκ⟩ := context.round_regular_l hZF nc ρ owner hw valid
-  obtain_dep ⟨hU, hD, hu⟩ := context.round_members_l hZF nc ρ owner.source hV rank hζ hκV hw valid
+  haveₛ⟨hδ, regular, hκ⟩ := context.round_regular_l hZF nc ρ owner hw valid
+  haveₛ⟨hU, hD, hu⟩ := context.round_members_l hZF nc ρ owner.source hV rank hζ hκV hw valid
   have hκX := owner.source.transitive C context.member (p 21) (ρ.bound 21).property
-  obtain_dep ⟨K', ready⟩ := owner.rebase_l hZF hκX (owner.source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
+  haveₛ⟨K', ready⟩ := owner.rebase_l hZF hκX (owner.source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
     (sc_ordinal_small_l hZF owner.source.omega owner.source.transitive mx owner.source.theory hκX hκ.1)
   have hκY := source.source.transitive V hV' (p 21) hκV
-  obtain_dep ⟨K'', priorReady⟩ := source.rebase_l hZF hκY (source.source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
+  haveₛ⟨K'', priorReady⟩ := source.rebase_l hZF hκY (source.source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
     (sc_ordinal_small_l hZF source.source.omega source.source.transitive my source.source.theory hκY hκ.1)
   have data := ((tg_round0_sat_l _).mp valid).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
-  obtain_dep ⟨hχτ, _, hτδ, _, _, _, _, _, _, _, _, _, _, hb, hz, hs₀, hs₁, hs₂, hs₃, hs₄, hs₅, hs₆, image⟩ := data
+  haveₛ⟨hχτ, _, hτδ, _, _, _, _, _, _, _, _, _, _, hb, hz, hs₀, hs₁, hs₂, hs₃, hs₄, hs₅, hs₆, image⟩ := data
   let s : Fin 7 → Term 54 := [.bound 47, .bound 48, .bound 49, .bound 50, .bound 51, .bound 52, .bound 53].get
   have slots : (fun i => (Definitional.Term.eval ρ (s i)).val) = σ := by
     rowₛ

@@ -32,9 +32,9 @@ theoremₛ Ra_r1_d.relation_gen_l (hp : Ra_p1_d k ω c X σ p)
     (rel : M.IsSetRelationOn I A σ) (red : Ra_r1_d k ω A α c X σ p β V Q e S) :
     Ra_r1_gen_d k ω c X σ p := by
   have low : M.MemberSubset σ X := fun t h => red.initial t ((red.height t).mp h).1
-  obtain_dep ⟨H,B,D,j,b,core⟩ := fillₛ hp.core_l via []
+  haveₛ⟨H,B,D,j,b,core⟩ := hp.core_l via []
   have eq := (core.rel_sound_l Z hw oa lx hs hp.1.1.transitive rel (fun _ h => h) hp).2.2.2.1
-  obtain_dep ⟨T,γ,L,seed,og,ord,hull⟩ := core.hull
+  haveₛ⟨T,γ,L,seed,og,ord,hull⟩ := core.hull
   haveₛ lim := ja_pr1_limit_l via [hp.1]
   exact fun _ xx => hull.ordinal_def_l Z hw oa lx hs (fun _ _ => Iff.rfl)
     red.index.1 red.level red.height red.initial lim og ord seed (eq.symm ▸ xx)
@@ -52,7 +52,7 @@ theoremₛ Ra_r1_d.relation_l (hp)
   have ba := red.index.2.1
   have lv := red.level
   have ht := red.height
-  have lim := hp.1.limit_index_l Z hw oa lx hs ws ob lv ht ba
+  have lim := hp.1.limit_index_l Z hw oa lx hs (ja_value_closed_l K oa lx) (rs_cut_l Z hs (ja_value_trans_l K lx)) ws ob lv ht ba
   have power : ∀ a, M.mem a σ → ∀ W, M.mem W X → M.MemberSubset W a → M.mem W V :=
     fun _ h _ => hp.1.relation_power_l Z hw oa lx ob lv ht hs ba is' rel h
   have inc := hp.1.1.transitive i is'
@@ -61,7 +61,7 @@ theoremₛ Ra_r1_d.relation_l (hp)
   haveₛ gen := red.relation_gen_l via []
   have amen := hp.1.master_closed_l Z hw oa lx lim lv ht vx power hs ws px red.code
   have cl := ja_value_closed_l K oa lx
-  obtain_dep ⟨E,t,L,diag,ce,dst⟩ := hp.1.diagram_l Z hw oa lx hs cl lim lv ht vx power px
+  haveₛ⟨E,t,L,diag,ce,dst⟩ := hp.1.diagram_l Z hw oa lx hs cl lim lv ht vx power px
   have names y (yx : M.mem y X) := gen.names_l Z hw oa lx hs cl ce.1
     (ja_nat_subset_l Z hw lv ((ht ω).mp ws).1) (fun x h => ((ht x).mp h).1) vx px yx
   exact ⟨lim,gen,amen,power,E,t,L,diag,ce,dst,fun _ sub _ defW =>
@@ -92,26 +92,25 @@ theoremₛ Ra_first_power_d.reduct_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_
   have os := hp.1.1
   have ws := KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) lim.1
     (ra_limit_omega_l Z hw lim) os.transitive ns
-  obtain_dep ⟨β,V,Q,e,S,red,out⟩ := hp.reduct_l Z hw oa lx sx
-  obtain_dep ⟨lb,gen,cq,power,E,t,L,diag,ce,dst,move⟩ :=
-    (fillₛ red.relation_l via [os.transitive _ ns i inn])
+  haveₛ⟨β,V,Q,e,S,red,out⟩ := hp.reduct_l Z hw oa lx sx
+  haveₛ⟨lb,gen,cq,power,E,t,L,diag,ce,dst,move⟩ := red.relation_l via [os.transitive _ ns i inn]
   have uv := Ra_layer_d.mem_l Z (show Ra_layer_d A ν U from ⟨ν,lim.1,lu,ht⟩)
     (show Ra_layer_d A σ V from ⟨β,lb.1,red.level,red.height⟩) ns
   have sub := ja_value_trans_l K red.level U uv
   have nb := ja_index_le_of_ordinals_l Z hw lim.1 lb.1 lu red.level (fun x xu _ => sub x xu)
   have cut : Ra_power_cut_d A ν U κ β V := ⟨lb.1,nb,red.level,
     fun D dv => first.old D (red.initial D dv)⟩
-  obtain_dep ⟨D,dw,dk,no⟩ := first.fresh
+  haveₛ⟨D,dw,dk,no⟩ := first.fresh
   have kv := sub _ ((ht κ).mp kn).1
   have defD := ra_def_of_step_l Z hw oa lx first.step hs dw dk (ja_value_trans_l K lx _ (red.initial _ kv))
-  obtain_dep ⟨θ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
+  haveₛ⟨θ,mul,_⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
   haveₛ htX := ja_height_l via []
   have st : M.MemberSubset σ θ := fun a h => (htX _).mpr ⟨sx _ h,os.mem h⟩
-  obtain_dep ⟨G,base⟩ := rth_base_l Z ω c X θ
+  haveₛ⟨G,base⟩ := rth_base_l Z ω c X θ
   have px := hp.2.1.2.2.elim fun _ h => h.2.1
   have bounded q (qx : M.mem q X) : Rth_bounded_d k ω c X G σ q ν := by
-    obtain_dep ⟨T,tab⟩ := rth_positive_exists_l Z hw c X G σ ν q
-    obtain_dep ⟨_,P,_,_,cp,read,_⟩ := fillₛ tab.named_l via
+    haveₛ⟨T,tab⟩ := rth_positive_exists_l Z hw c X G σ ν q
+    haveₛ⟨_,P,_,_,cp,read,_⟩ := tab.named_l via
       [ja_value_closed_l K oa lx, hp.1, red.level, red.height, red.initial, sx _ ns]
     exact (fillₛ tab.bound_l via []).resolve_left yes
   have au := (ja_value_closed_l K lim.1 lu).relation_l k ((ht i).mp inn).1 rel
@@ -120,16 +119,16 @@ theoremₛ Ra_first_power_d.reduct_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_
       px gen ns st au an qx).resolve_left yes
   have ot := (htX.nonempty_limit_l Z oa lx px).1
   have nt : M.MemberSubset ν θ := fun x h => st x (os.transitive ν ns x h)
-  obtain_dep ⟨n,F,ρ,level⟩ := defD.first_l Z hw lim lu ht kn num
+  haveₛ⟨n,F,ρ,level⟩ := defD.first_l Z hw lim lu ht kn num
     (ja_value_mono_l K first.above lu lx) first.old oa lx ot (fun _ h => ((htX _).mp h).1) nt hs no
   have rn := KP.ordinal_mem_transitive_of_subset_l k
     (level.drop.1.unfold_l.2.1.ordinal_l ot) (lim.1.mem kn) level.drop.2.1 lim.1.transitive kn
-  obtain_dep ⟨q,T,qx,tab,miss⟩ := level.missing
-  obtain_dep ⟨z,zero,zw⟩ := hw.1.1
-  obtain_dep ⟨j,oj,step⟩ := KP.ordinal_successor_l k (hw.members_areOrdinals k z zw)
+  haveₛ⟨q,T,qx,tab,miss⟩ := level.missing
+  haveₛ⟨z,zero,zw⟩ := hw.1.1
+  haveₛ⟨j,oj,step⟩ := KP.ordinal_successor_l k (hw.members_areOrdinals k z zw)
   have jn : M.mem j n := by
     rcases tab with ⟨_,mc⟩ | ⟨m,mn,P,r,_,prev,hit⟩
-    · exact (miss (hp.1.all_tables_l Z hw oa lx hs ws (os.transitive ν ns ρ rn) qx mc)).elim
+    · exact (miss (hp.1.all_tables_l Z hw oa lx hs (ja_value_closed_l K oa lx) (rs_cut_l Z hs (ja_value_trans_l K lx)) ws (os.transitive ν ns ρ rn) qx mc)).elim
     by_cases ne : ∃ v, M.mem v m
     · have om := hw.members_areOrdinals k m prev.unfold_l.1
       have zm := om.empty_mem_of_nonempty k ne zero
@@ -137,11 +136,11 @@ theoremₛ Ra_first_power_d.reduct_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_
         (om.transitive z zm v) (fun eq => (Z.1.eq_of_same_members v z eq).symm ▸ zm)
       exact KP.ordinal_mem_transitive_of_subset_l k oj om sub' (hw.members_areOrdinals k n level.drop.1.unfold_l.1).transitive mn
     have small : Num_d 0 m := fun i h => ne ⟨i,h⟩
-    obtain rfl := fillₛ prev.first_eq_l via [hp.1]
+    obtain rfl := fillₛ prev.first_eq_l via [hp.1, ja_value_closed_l K oa lx, rs_cut_l Z hs (ja_value_trans_l K lx)]
     obtain rfl := Z.1.eq_of_same_members P G (fun x => (prev.zero_l small x).trans (base x).symm)
     exact (miss (second ρ rn q qx T hit)).elim
   exact .inr ⟨c,R,σ,p,β,V,Q,e,S,hs,hp,ns,red,out,cq,gen,lb,uv,cut,power,
-    ⟨θ,G,htX,base,hp.1.pure_l Z hw oa lx hs ws htX base,bounded,second,n,F,ρ,j,level,⟨z,zero,step⟩,jn⟩,
+    ⟨θ,G,htX,base,hp.1.pure_l Z hw oa lx hs (ja_value_closed_l K oa lx) (rs_cut_l Z hs (ja_value_trans_l K lx)) ws htX base,bounded,second,n,F,ρ,j,level,⟨z,zero,step⟩,jn⟩,
     E,t,L,D,diag,ce,dst,dw,dk,no,fun dv => no (red.initial _ dv),defD,
     move κ (ja_value_trans_l K red.level _ kv) D defD⟩
 

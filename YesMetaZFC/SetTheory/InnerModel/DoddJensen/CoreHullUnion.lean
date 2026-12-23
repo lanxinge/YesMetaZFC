@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreHullStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数壳链的并与各阶段的迹
 
@@ -27,8 +28,8 @@ theoremₛ dj_elementary_chain_l {V₀ R c H P} (model : Smdl_d I c V₀ R)
     (elem : ∀ i U, Rd_entry_d i U H → ∃ b T, Ssub_d I c b V₀ R U T ∧ Selem_d I ω c b) :
     ∃ Y L, M.IsRangeOf I L H ∧ M.IsUnionOf Y L ∧ Cc_union_d I H Y ∧
       ∃ b T, Ssub_d I c b V₀ R Y T ∧ Selem_d I ω c b := by
-  obtain_dep ⟨n,_,nw⟩ := hw.1.1
-  obtain_dep ⟨X,_,nx⟩ := gn.2.2 n nw
+  haveₛ⟨n,_,nw⟩ := hw.1.1
+  haveₛ⟨X,_,nx⟩ := gn.2.2 n nw
   obtainₛ L,ran := ⟪ranₛ(H)⟫ via gn
   obtainₛ Y,un := ⟪⋃L⟫
   have read : Cc_union_d I H Y := by
@@ -39,8 +40,8 @@ theoremₛ dj_elementary_chain_l {V₀ R c H P} (model : Smdl_d I c V₀ R)
   have inL {i U} (iu : Rd_entry_d i U H) := (ran U).mpr ⟨i,iu⟩
   have directed U T (ul : M.mem U L) (tl : M.mem T L) :
       ∃ R, M.mem R L ∧ M.MemberSubset U R ∧ M.MemberSubset T R := by
-    obtain_dep ⟨i,iu⟩ := (ran U).mp ul
-    obtain_dep ⟨j,jt⟩ := (ran T).mp tl
+    haveₛ⟨i,iu⟩ := (ran U).mp ul
+    haveₛ⟨j,jt⟩ := (ran T).mp tl
     have ord := hw.isOrdinal k
     rcases KP.ordinal_trichotomy_l k (ord.mem (gn.input_mem_of_pairMember iu))
         (ord.mem (gn.input_mem_of_pairMember jt)) with rfl | ij | ji
@@ -65,25 +66,25 @@ theoremₛ dj_inner_union_l {X F} (h : Dj_inner_hull_d k ω v.val d.val V.val S.
       M.IsSetFunctionFromTo I H ω P ∧ Cc_increasing_d I H ∧ Cc_union_d I H Y ∧
       ∀ i U, Rd_entry_d i U H → ∃ T, M.mem T Y ∧ Dj_small_d k ω v.val T ∧
         ∀ z, M.mem z T ↔ M.mem z A.val ∧ M.mem z U := by
-  obtain_dep ⟨H,P,gn,inc,elem,⟨n,_,nx⟩,next⟩ := fillₛ dj_inner_chain_l via []
+  haveₛ⟨H,P,gn,inc,elem,⟨n,_,nx⟩,next⟩ := dj_inner_chain_l via []
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨Y,_,_,_,read,sub⟩ := dj_elementary_chain_l C hw (image_smem_l e im.inj im.full l k m).1
+  haveₛ⟨Y,_,_,_,read,sub⟩ := dj_elementary_chain_l C hw (image_smem_l e im.inj im.full l k m).1
     gn inc (fun _ U iu => (elem U (gn.output_mem_of_pairMember iu)).2)
   refine ⟨Y,H,P,sub,fun x hx => (read x).mpr ⟨n,X,nx,hx⟩,?_,gn,inc,read,?_⟩
   · intro i f edge
     have iw := (fn0_function_l k fn).input_mem_of_pairMember edge
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨U,_,iu⟩ := gn.2.2 i iw
-    obtain_dep ⟨T,_,jt⟩ := gn.2.2 j jw
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨U,_,iu⟩ := gn.2.2 i iw
+    haveₛ⟨T,_,jt⟩ := gn.2.2 j jw
     exact (read f).mpr ⟨j,T,jt,(next i j U T s iu jt).1 f edge⟩
   intro i U iu
-  obtain_dep ⟨j,s,jw⟩ := hw.1.2 i (gn.input_mem_of_pairMember iu)
-  obtain_dep ⟨T,tp,jt⟩ := gn.2.2 j jw
-  obtain_dep ⟨R,rt,cut⟩ := (next i j U T s iu jt).2
+  haveₛ⟨j,s,jw⟩ := hw.1.2 i (gn.input_mem_of_pairMember iu)
+  haveₛ⟨T,tp,jt⟩ := gn.2.2 j jw
+  haveₛ⟨R,rt,cut⟩ := (next i j U T s iu jt).2
   let r : D.Domain := ⟨R,(elem T tp).1.1.transitive_l Z rt⟩
   have small := (elem U (gn.output_mem_of_pairMember iu)).1
   let u : D.Domain := ⟨U,small.1⟩
-  obtain_dep ⟨_,inj⟩ := dj_small_core_l Z hw (a := u) (d := v) small
+  haveₛ⟨_,inj⟩ := dj_small_core_l Z hw (a := u) (d := v) small
   obtainₛ _,inc' := ⟪r ↪ u⟫ using J via W, (fun z hz => ((cut z.val).mp hz).2)
   exact ⟨R,(read R).mpr ⟨j,T,jt,rt⟩,dj_core_small_l Z hw (ZF.exists_compositionInjection W J inc' inj),cut⟩
 

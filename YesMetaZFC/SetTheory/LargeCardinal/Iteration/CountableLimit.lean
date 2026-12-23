@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ReturnFactor
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Enumeration
 import YesMetaZFC.SetTheory.Card.CountableUnion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可数模型列的实际可数极限与返回因子 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -20,7 +21,7 @@ theoremₛ It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
     (en : Ja_enum_d (kp_pair_l (ZF.modelsKP hZF0)) ω α Q E)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF0)) ω B Q G d N W P) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) N ω := by
-  obtain_dep ⟨D, f, product, fn, onto, _⟩ := fillₛ cone.enumeration_l via []
+  haveₛ⟨D, f, product, fn, onto, _⟩ := cone.enumeration_l via []
   letₛ id := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0))
   haveₛ count := ZF.countable_product_l .. hZF0 hω countB ⟨id, hid.1⟩ product
   balance [ZF.ordinal_image_bound_l, kp_pair_l, ZF.modelsKP, hω.isOrdinal]
@@ -47,7 +48,7 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
     readₛ it_cone_hit_read_l hZF.1 ..
   refine_balance [ZFC.countable_cover_l]
   · intro i hi D spec
-    obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF (inside i hi)
+    haveₛ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF (inside i hi)
     obtainₛ f from (cone.domain i).mp hi
     have ff := (cone.elementary i f c X R hf hc mx).1.1
     have fd : M.IsSetFunctionFromTo I f X D := ⟨ff.1, ff.2.1, fun x hx => by
@@ -58,7 +59,7 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
     obtainₛ h from count i c X R hi hc mx.1
     exact ZF.exists_compositionInjection hZF I hg hh
   · intro y hy
-    obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
+    haveₛ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
     exact ⟨i, (cone.domain i).mpr ⟨f, hf⟩, (sat i y).mpr ⟨f, x, hf, hxy⟩⟩
 
 /-! 传递极限模型中的成员继承同一内部可数界。
@@ -84,7 +85,7 @@ theoremₛ countable_surjection_zf_l {M} (hZF0)
       M.IsSetSurjectiveOnto (kp_pair_l (ZF.modelsKP hZF0)) e ω X := by
   obtainₛ g from count
   obtainₛ a from nonempty
-  obtain_dep ⟨e, he, retract⟩ := ZF.injection_retract_l
+  haveₛ⟨e, he, retract⟩ := ZF.injection_retract_l
     (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hg (fun x hx => hx) ha
   refine ⟨e, he, ?_⟩
   intro x hx
@@ -104,7 +105,7 @@ theoremₛ it_countable_limit_l {ω α T Q G B z c₀ d Y W P}
       (∀ i f j, Rd_entry_d i f P → Rd_entry_d i j P' → It_comp_d j σ f) ∧
       (∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T) ∧
       Wf_rel_d N V := by
-  obtain_dep ⟨L, A, p, H, R, r, c, N, V, P', σ, s, limit, mn, cone, ready, hs, ps, law, ls, wfN⟩ :=
+  haveₛ⟨L, A, p, H, R, r, c, N, V, P', σ, s, limit, mn, cone, ready, hs, ps, law, ls, wfN⟩ :=
     it_embedding_limit_l hZF hω diagram branch hz hc source my maps
   exact_pack ⟨L, A, p, H, R, r, c, N, V, P', σ, s, limit, mn, cone, ready,
     cone.countable_l hZFC hω diagram branch.subset countB (fun i c X R _ => count i c X R),

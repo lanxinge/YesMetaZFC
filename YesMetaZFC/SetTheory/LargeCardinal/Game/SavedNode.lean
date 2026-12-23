@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.SavedNameSyntax
 import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.Model.SetTheory.Relations.RecordImage
 import YesMetaZFC.Model.SetTheory.Relations.Parity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 历轮回答的完整原模型记录
 
@@ -83,19 +84,19 @@ theoremₛ Tg_saved_d.read_l (hE) {ω Y R η C L V q}
   have en := h.ext.native_l I nx
   have fs := h.context.finite_l nx en
   let nc : Nonempty {x : N₀.Domain // N₀.mem x C₀} := ⟨⟨⟨ω, h.context.omega_mem⟩, fs.omega_mem⟩⟩
-  obtain_dep ⟨_, σ, tuple, valid⟩ :=
+  haveₛ⟨_, σ, tuple, valid⟩ :=
     (rf_record_read_l I nx en tg_saved_record0_m tg_saved_record0_closed_l C₀ q₀ fs.transitive nc).mp h.record
-  obtain_dep ⟨s, hs, t, ht, _⟩ := (rf_tuple_native_l I nx en (fun i => (σ.bound i).val) q₀).mp tuple
-  obtain_dep ⟨r, head⟩ := h.head
+  haveₛ⟨s, hs, t, ht, _⟩ := (rf_tuple_native_l I nx en (fun i => (σ.bound i).val) q₀).mp tuple
+  haveₛ⟨r, head⟩ := h.head
   have members := head.elim fun mem _ => mem
   let v : Fin 3 → N₀.Domain := fun i =>
     ⟨(Fin.cases ω (Fin.cases V (fun _ => r)) : Fin 3 → M.Domain) i, members i.succ⟩
-  obtain_dep ⟨a, ha, b, hb, _⟩ := (rf_tuple_native_l I nx en v q₀).mp head
-  obtain_dep ⟨hw, eq⟩ := kpair_injective_l N₀ hs ha
+  haveₛ⟨a, ha, b, hb, _⟩ := (rf_tuple_native_l I nx en v q₀).mp head
+  haveₛ⟨hw, eq⟩ := kpair_injective_l N₀ hs ha
   have hV := (kpair_injective_l N₀ ht (eq.symm ▸ hb)).1
   have hw : (σ.bound 0).val.val = ω := congrArg (fun x : N₀.Domain => x.val) hw
   have hV : (σ.bound 1).val.val = V := congrArg (fun x : N₀.Domain => x.val) hV
-  obtain_dep ⟨round, links⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  haveₛ⟨round, links⟩ := (Formula.satisfies_conj_iff ..).mp valid
   let ρ : Env (rt_model_l C₀ nc) 54 :=
     ⟨fun i => σ.bound i.succ.succ, fun _ => σ.bound 0⟩
   have round : Formula.satisfies ρ tg_round0_m :=
@@ -120,7 +121,7 @@ theoremₛ Tg_saved_d.membership_l (hE) {ω Y R η C L V q c}
       Formula.satisfies ρ tg_round0_m ∧ (ρ.bound 16).val = ω ∧
       M.mem (ρ.bound 15).val V ∧ M.mem (ρ.bound 13).val V ∧
       M.mem (ρ.bound 12).val V ∧ M.mem (ρ.bound 11).val V := by
-  obtain_dep ⟨nd, σ, code, valid, hw, hτ, hU, hD, hv⟩ := h.read_l I hE
+  haveₛ⟨nd, σ, code, valid, hw, hτ, hU, hD, hv⟩ := h.read_l I hE
   let C₀ : (smdl_structure_l I (R := R) model.1.2.1).Domain := ⟨C, h.context.member⟩
   let ρ := model.slice_env_d I C₀ nd nc σ
   exact_pack ⟨ρ, code, by balance [Iff.mp, model.slice_formula_l] , hw,
@@ -157,10 +158,10 @@ theoremₛ Tg_context_d.save_l (hE) {ω Y R η C L V}
     simp only [Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l en fs.transitive nc),
       Formula.satisfies_mem_iff]
     exact ⟨Subtype.ext (Subtype.ext hw), low⟩
-  obtain_dep ⟨q, record, values⟩ := rf_record_save_l I nx en tg_saved_record0_m tg_saved_record0_closed_l
+  haveₛ⟨q, record, values⟩ := rf_record_save_l I nx en tg_saved_record0_m tg_saved_record0_closed_l
     C₀ fs.transitive fs.pair nc ε valid
   have head : ∃ r, Rf_tuple_d (n := 2) I Y R (Fin.cases ω (Fin.cases V (fun _ => r))) q.val := by
-    obtain_dep ⟨s, hs, r, hr, _⟩ := (rf_tuple_native_l I nx en (fun i => (ε.bound i).val) q).mp values
+    haveₛ⟨s, hs, r, hr, _⟩ := (rf_tuple_native_l I nx en (fun i => (ε.bound i).val) q).mp values
     let t : Fin 3 → N₀.Domain := Fin.cases w (Fin.cases V₀ (fun _ => r))
     have saved := (rf_tuple_native_l I nx en t q).mpr ⟨s, hs, r, hr, rfl⟩
     have eq : (fun i => (t i).val) = (Fin.cases ω (Fin.cases V (fun _ => r.val)) : Fin 3 → M.Domain) := by rowₛ
@@ -176,7 +177,7 @@ theoremₛ Tg_saved_d.member_l ..
 
 theoremₛ Tg_saved_d.rank_l (hKP : M.Models KP) ..
     (h) (trans : M.TransitiveSet Y) (model) : Vr_d Y L V := by
-  obtain_dep ⟨m, valid⟩ := h.rank
+  haveₛ⟨m, valid⟩ := h.rank
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨V, m 0⟩⟩
   let ρ : Env (rt_model_l Y ny) 2 :=
     ⟨fun i => ⟨(Fin.cases V (fun _ => L) : Fin 2 → M.Domain) i, m i⟩, fun _ => ⟨V, m 0⟩⟩
@@ -184,7 +185,7 @@ theoremₛ Tg_saved_d.rank_l (hKP : M.Models KP) ..
 
 theoremₛ Tg_saved_d.limit_l (hKP) ..
     (h trans model) : M.IsLimitOrdinal L := by
-  obtain_dep ⟨m, valid⟩ := h.limit
+  haveₛ⟨m, valid⟩ := h.limit
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨L, m 0⟩⟩
   let a : (rt_model_l Y ny).Domain := ⟨L, m 0⟩
   have truth := (smem_formula_l I model ny _ (⟨fun _ => a, fun _ => a⟩ : Env (rt_model_l Y ny) 1)).mpr valid
@@ -219,10 +220,10 @@ theoremₛ Tg_context_d.save_round_l {ω Y R μ K η C L V}
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp facts.2.1)
   have hω := rank.subset_mem_l source.transitive hV hτ source.omega_mem
     (source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
-  obtain_dep ⟨_, _, low, _⟩ := context.language_rank_l hZF nc ε source hV rank limit hω hτ hw language
-  obtain_dep ⟨c, model⟩ := source.code
+  haveₛ⟨_, _, low, _⟩ := context.language_rank_l hZF nc ε source hV rank limit hω hτ hw language
+  haveₛ⟨c, model⟩ := source.code
   have data := rank
-  obtain_dep ⟨B, F, _, hF, history⟩ := data
+  haveₛ⟨B, F, _, hF, history⟩ := data
   haveₛ hL := sc_function_domain_mem_l via [source.omega, source.transitive, source.theory, (history V hV).2.1]
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, source.omega_mem⟩⟩
   let a : (rt_model_l Y ny).Domain := ⟨L, hL⟩
@@ -337,8 +338,8 @@ theoremₛ Tg_past_d.read_l {ω n H X b m i Y R μ K η C L V q}
     (h : Tg_past_d hZF ω n H X b) (ha : Tg_past_at_d H m i Y R μ K η C L V q) :
     Ic_model_d hZF ω μ K Y R ∧ Tg_saved_d I ω Y R η C L V q ∧
       M.mem V X ∧ Vr_d X L V ∧ M.MemberSubset L b := by
-  obtain_dep ⟨r, hr, cell⟩ := ha
-  obtain_dep ⟨i', Y', R', μ', K', η', C', L', V', q', cell', source, saved, member, rank, bound⟩ := h.rows m r hr
+  haveₛ⟨r, hr, cell⟩ := ha
+  haveₛ⟨i', Y', R', μ', K', η', C', L', V', q', cell', source, saved, member, rank, bound⟩ := h.rows m r hr
   have eq := rt_tuple_inj_l cell' cell
   have eY : Y' = Y := congrFun eq 1; have eR : R' = R := congrFun eq 2
   have eμ : μ' = μ := congrFun eq 3; have eK : K' = K := congrFun eq 4; have eη : η' = η := congrFun eq 5
@@ -353,13 +354,13 @@ theoremₛ Tg_past_d.push_l {ω n H X b n' b' i Y R μ K η C L V q}
     (oldBound : M.MemberSubset b b') (bound : M.MemberSubset L b') :
     ∃ H', Tg_past_d hZF ω n' H' X b' ∧ Tg_past_at_d H' n i Y R μ K η C L V q ∧
       ∀ m r, M.mem m n → (Rd_entry_d m r H' ↔ Rd_entry_d m r H) := by
-  obtain_dep ⟨r, cell⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) (fun j => [i, Y, R, μ, K, η, C, L, V, q].get j)
-  obtain_dep ⟨H', seq, entries⟩ := Structure.IsSequenceOfLength.exists_append (value := r) (ZF.modelsKP hZF) I
+  haveₛ⟨r, cell⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) (fun j => [i, Y, R, μ, K, η, C, L, V, q].get j)
+  haveₛ⟨H', seq, entries⟩ := Structure.IsSequenceOfLength.exists_append (value := r) (ZF.modelsKP hZF) I
     h.sequence (KP.successor_isOrdinal (ZF.modelsKP hZF) h.sequence.1 succ) succ
   refine ⟨H', ⟨seq, ?_⟩, ⟨r, (entries n r).mpr (Or.inr ⟨rfl, rfl⟩), cell⟩, ?_⟩
   · intro m s hs
     rcases (entries m s).mp hs with hs | ⟨_, rfl⟩
-    · obtain_dep ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩ := h.rows m s hs
+    · haveₛ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩ := h.rows m s hs
       exact_pack ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, fun x hx => oldBound x (bound x hx)⟩
     · exact_pack ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩
   · intro m s hm
@@ -373,14 +374,14 @@ theoremₛ Tg_past_d.links_push_l {ω n H n' H' N b' Q Q' i Y R μ K η C L V q 
     (links : Tg_past_links_d I H Q) (keep : ∀ m d, Rd_entry_d m d Q → Rd_entry_d m d Q')
     (node : Rd_entry_d i c Q') (model : Smem_d I c Y R) : Tg_past_links_d I H' Q' := by
   intro m i₀ Y₀ R₀ μ₀ K₀ η₀ C₀ L₀ V₀ q₀ hm
-  obtain_dep ⟨r, hr, cell⟩ := hm
+  haveₛ⟨r, hr, cell⟩ := hm
   have domain := (updated.sequence.2.2 m).mpr ⟨r, hr⟩
   rcases (succ m).mp domain with lt | eq
-  · obtain_dep ⟨d, hd, md⟩ := links m i₀ Y₀ R₀ μ₀ K₀ η₀ C₀ L₀ V₀ q₀ ⟨r, (entries m r lt).mp hr, cell⟩
+  · haveₛ⟨d, hd, md⟩ := links m i₀ Y₀ R₀ μ₀ K₀ η₀ C₀ L₀ V₀ q₀ ⟨r, (entries m r lt).mp hr, cell⟩
     balance via []
   · have eq := hZF.1.eq_of_same_members m n eq
     subst m
-    obtain_dep ⟨s, hs, cell'⟩ := newest
+    haveₛ⟨s, hs, cell'⟩ := newest
     have eq := updated.sequence.2.1.2 n r s hr hs
     subst s
     have tuple := rt_tuple_inj_l cell cell'
@@ -394,7 +395,7 @@ theoremₛ Tg_past_d.select_l {ω n H X b Q m} (h links) (hm : M.mem m n) :
     ∃ i Y R μ K η C L V q c, Tg_past_at_d H m i Y R μ K η C L V q ∧ Rd_entry_d i c Q ∧ Smem_d I c Y R ∧
       Ic_model_d hZF ω μ K Y R ∧ Tg_saved_d I ω Y R η C L V q ∧ M.mem V X ∧ Vr_d X L V ∧ M.MemberSubset L b := by
   obtainₛ r from (h.sequence.2.2 m).mp hm
-  obtain_dep ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩ := h.rows m r hr
+  haveₛ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩ := h.rows m r hr
   have ha : Tg_past_at_d H m i Y R μ K η C L V q := ⟨r, hr, cell⟩
   balance via [links]
 
@@ -406,9 +407,9 @@ theoremₛ Tg_past_d.transfer_l {ω n H X b N L W}
     Tg_past_d hZF ω n H N b := by
   refine ⟨h.sequence, ?_⟩
   intro m r hr
-  obtain_dep ⟨i, Y, R, μ, K, η, C, ζ, V, q, cell, source, saved, hV, old, sub⟩ := h.rows m r hr
+  haveₛ⟨i, Y, R, μ, K, η, C, ζ, V, q, cell, source, saved, hV, old, sub⟩ := h.rows m r hr
   haveₛ hζ := ordinal_down_l via [ZF.modelsKP hZF, old.ordinal_l hV, limit.1]
-  obtain_dep ⟨hVW, inner⟩ := fillₛ rank.rank_l via [rank.ordinal_subset_l hZF xt hW ζ hζ]
+  haveₛ⟨hVW, inner⟩ := rank.rank_l via [rank.ordinal_subset_l hZF xt hW ζ hζ]
   exact_pack ⟨i, Y, R, μ, K, η, C, ζ, V, q, cell, source, saved, nt W hW' V hVW,
     by balance [next.of_rank_l] , sub⟩
 
@@ -417,7 +418,7 @@ theoremₛ Tg_past_d.fixed_l {ω n H X b κ W j}
     (h xt hW) (rank : Vr_d X κ W)
     (below : M.MemberSubset b κ) (fixed : ∀ x, M.mem x W → Rd_entry_d x x j) : Tg_past_fixed_d H j := by
   intro m i Y R μ K η C L V q ha
-  obtain_dep ⟨_, _, hV, old, bound⟩ := h.read_l hZF ha
+  haveₛ⟨_, _, hV, old, bound⟩ := h.read_l hZF ha
   have sub := (rank.compare_l hZF xt hW hV old (fun x hx => below x (bound x hx))).1
   balance via []
 
@@ -500,10 +501,10 @@ theoremₛ Tg_past_d.answer_l {ω n H Y b R μ K η C L V N κ i}
       Tg_saved_d I ω Y R η C L V q ∧ Tg_saved_code_d Y R ω V q (fun i => (ρ.bound i).val) ∧
       Tg_past_at_d H' n i Y R μ K η C L V q ∧
       ∀ m r, M.mem m n → (Rd_entry_d m r H' ↔ Rd_entry_d m r H) := by
-  obtain_dep ⟨q, saved, code⟩ := fillₛ context.save_round_l via [source.source, hw]
-  obtain_dep ⟨n', succ, finite⟩ := source.source.omega.1.2 n hn
+  haveₛ⟨q, saved, code⟩ := context.save_round_l via [source.source, hw]
+  haveₛ⟨n', succ, finite⟩ := source.source.omega.1.2 n hn
   haveₛ carried := past.transfer_l via [source.source.transitive, source.source.transitive C context.member V member]
-  obtain_dep ⟨H', updated, newest, entries⟩ := carried.push_l hZF succ source saved hVN next
+  haveₛ⟨H', updated, newest, entries⟩ := carried.push_l hZF succ source saved hVN next
     (fun x hx => bound x (limit.1.transitive b oldBound x hx)) bound (i := i)
   balance via []
 
@@ -519,7 +520,7 @@ theoremₛ Tg_context_d.past_update_l {ω X κ i Y R μ K η C θ U L V N κ' j 
     Tg_past_update_d hZF ω X κ i Y R μ K η C L V N κ' j Q Q' (fun i => (ρ.bound i).val) := by
   intro n H b hn past hb links
   haveₛ odd := past.transfer_l via [source.source.transitive, hκθ b hb]
-  obtain_dep ⟨n', H', q, finite, succ, updated, saved, code, newest, entries⟩ := odd.answer_l hZF hn context source nc ρ
+  haveₛ⟨n', H', q, finite, succ, updated, saved, code, newest, entries⟩ := odd.answer_l hZF hn context source nc ρ
     valid hw limit member rank below answer nt hVN next (hκL b hb) bound (i := i)
   have critical := fixedRank.ordinal_l hW
   exact_pack ⟨n', H', q, finite, succ, updated, saved, code, newest, entries,
@@ -535,7 +536,7 @@ theoremₛ Tg_saved_d.answer_fixed_l {ω Y R η C L V q j c}
       Rd_entry_d (ρ.bound 15).val (ρ.bound 15).val j ∧ Rd_entry_d (ρ.bound 13).val (ρ.bound 13).val j ∧
       Rd_entry_d (ρ.bound 12).val (ρ.bound 12).val j ∧ Rd_entry_d (ρ.bound 11).val (ρ.bound 11).val j ∧
       ∀ a, KPair_d M a (ρ.bound 15).val (ρ.bound 11).val → Rd_entry_d a a j := by
-  obtain_dep ⟨ρ, code, valid, hw, hτ, hU, hD, hw'⟩ :=
+  haveₛ⟨ρ, code, valid, hw, hτ, hU, hD, hw'⟩ :=
     saved.membership_l I hZF.1 model (trans C saved.context.member) nc
   have hV := ((model.2 V C).mp saved.member).1
   refine_pack ⟨ρ, code, valid, hw, fixed _ hτ, fixed _ hU, fixed _ hD, fixed _ hw', ?_⟩
@@ -549,7 +550,7 @@ theoremₛ Tg_saved_d.answer_fixed_l {ω Y R η C L V q j c}
   have fs := saved.context.finite_l nx en
   have tv : N₀.mem t V₀ := (model.2 _ V).mpr ⟨t.property, hV, hτ⟩
   have wv : N₀.mem w V₀ := (model.2 _ V).mpr ⟨w.property, hV, hw'⟩
-  obtain_dep ⟨p, _, pk⟩ := fs.kpair_l (fs.transitive V₀ saved.member t tv) (fs.transitive V₀ saved.member w wv)
+  haveₛ⟨p, _, pk⟩ := fs.kpair_l (fs.transitive V₀ saved.member t tv) (fs.transitive V₀ saved.member w wv)
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨ω, saved.context.omega_mem⟩⟩
   have pk : KPair_d M p.val t.val w.val := by transferₛ from pk via model
   have ha : M.mem a Y := kpair_unique_l M hZF.1 pk pair ▸ p.property
@@ -581,8 +582,8 @@ set_predicate Tg_common_tree_d / tg_common_tree_m (ω H G o π S) in M :=
 theoremₛ Tg_saved_branch_d.tree_unique_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {Y R ω V q S n s t g S' n' s' t' g' : M.Domain}
     (h : Tg_saved_branch_d Y R ω V q S n s t g) (h' : Tg_saved_branch_d Y R ω V q S' n' s' t' g') : S = S' := by
-  obtain_dep ⟨v, code, hs, _⟩ := h
-  obtain_dep ⟨w, pack, hs', _⟩ := h'
+  haveₛ⟨v, code, hs, _⟩ := h
+  haveₛ⟨w, pack, hs', _⟩ := h'
   exact hs.symm.trans ((congrFun (code.inj_l I hE pack) 21).trans hs')
 
 theoremₛ tg_root_tree_empty_l {ω H G o S} (empty : ∀ x, ¬ M.mem x H) : Tg_root_tree_d ω H G o S :=
@@ -591,7 +592,7 @@ theoremₛ tg_root_tree_empty_l {ω H G o S} (empty : ∀ x, ¬ M.mem x H) : Tg_
 theoremₛ Tg_root_tree_d.extend_l {ω H G G' o S : M.Domain} (h : Tg_root_tree_d ω H G o S)
     (keep : ∀ i j, It_map_d G o i j → It_map_d G' o i j) : Tg_root_tree_d ω H G' o S := by
   intro m i Y R μ K η C L V q S' n a b g row br
-  obtain_dep ⟨j, hj, image⟩ := h m i Y R μ K η C L V q S' n a b g row br
+  haveₛ⟨j, hj, image⟩ := h m i Y R μ K η C L V q S' n a b g row br
   balance via []
 
 variable (hZF : M.Models ZF)
@@ -603,12 +604,12 @@ theoremₛ Tg_root_tree_d.push_l {ω n H n' H' X b G o S₀ i Y R μ K η C L V 
     (old : Tg_root_tree_d ω H G o S₀) (br : Tg_saved_branch_d Y R ω V q S k s t g)
     (root : It_map_d G o i j) (image : Rd_entry_d S₀ S j) : Tg_root_tree_d ω H' G o S₀ := by
   intro m i' Y' R' μ' K' η' C' L' V' q' S' k' a' b' g' row branch
-  obtain_dep ⟨r, hr, cell⟩ := row
+  haveₛ⟨r, hr, cell⟩ := row
   rcases (succ m).mp ((past.sequence.2.2 m).mpr ⟨r, hr⟩) with lt | eq
   · exact old m i' Y' R' μ' K' η' C' L' V' q' S' k' a' b' g' ⟨r, (entries m r lt).mp hr, cell⟩ branch
   · have eq := hZF.1.eq_of_same_members m n eq
     subst m
-    obtain_dep ⟨s, hs, pack⟩ := newest
+    haveₛ⟨s, hs, pack⟩ := newest
     have eq := past.sequence.2.1.2 n s r hs hr
     subst s
     have eq := rt_tuple_inj_l cell pack
@@ -663,7 +664,7 @@ theoremₛ tg_round_parts_l (hKP : M.Models KP) {ω C}
     Tg_round_parts_d (kp_pair_l hKP) nc ρ := by
   have data := ((tg_round0_sat_l ρ).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at data
-  obtain_dep ⟨_,_,_,_,_,_,language,_,elastic,replyLanguage,_,_,heightMember,_⟩ := data
+  haveₛ⟨_,_,_,_,_,_,language,_,elastic,replyLanguage,_,_,heightMember,_⟩ := data
   let f : Fin 10 → Term 54 := fun j => [.bound 16,.bound 15,.bound 24,.bound 14,.bound 13,
     .bound 12,.bound 6,.bound 5,.bound 4,.bound 3].get j
   have language : Formula.satisfies (Definitional.Env.substitute ρ f) ee_language0_m := by
@@ -671,7 +672,7 @@ theoremₛ tg_round_parts_l (hKP : M.Models KP) {ω C}
   simp only [ee_elastic_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at elastic
   have seed := ((tg_round0_sat_l ρ).mp round).1
   simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨_,empty,emptyω,_,_,_,_,first,last,_,_,_,real,_,_,_,_,_,_,node,_,_,_,labels⟩ := seed
+  haveₛ⟨_,empty,emptyω,_,_,_,_,first,last,_,_,_,real,_,_,_,_,_,_,node,_,_,_,labels⟩ := seed
   have graph : Tg_graph_d (kp_pair_l hKP) (ρ.bound 22).val (ρ.bound 40).val :=
     (tg_graph_source_l fs.transitive nc hKP.1 (KP.exists_pair hKP) _ _ _).mp
       ((Formula.satisfies_conj_iff ..).mp node).1
@@ -687,7 +688,7 @@ theoremₛ tg_round_parts_l (hKP : M.Models KP) {ω C}
     transferₛ from labels_ref via fs.transitive
   simp only [tg_reply_language_m,Formula.satisfies_bind,tg_reply_language0_m,
     Formula.satisfies_conj_iff] at replyLanguage
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,base⟩ := replyLanguage
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,base⟩ := replyLanguage
   have reply : Formula.satisfies (ρ.reindex (fun j => [16,17,23,24,2,1,0].get j)) tg_reply_base0_m := by
     simp only [tg_reply_base_m,Formula.satisfies_bind] at base
     apply (Formula.closed_env_l tg_reply_base0_m tg_reply_base0_closed_l ?_).mp base
@@ -716,7 +717,7 @@ theoremₛ tg_round_node_l (hKP : M.Models KP) {ω C} (hw : M.IsOmega ω)
         (ρ.bound 40).val (ρ.bound 41).val (ρ.bound 42).val := by
   have seed := ((tg_round0_sat_l ρ).mp round).1
   simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨_,_,_,_,_,_,_,first,last,_,_,_,realized,_,_,_,_,_,_,node,_⟩ := seed
+  haveₛ⟨_,_,_,_,_,_,_,first,last,_,_,_,realized,_,_,_,_,_,_,node,_⟩ := seed
   simp only [tt_realized_m,Formula.satisfies_bind,tt_realized0_m,Formula.satisfies_conj_iff] at realized
   have finite : M.mem (ρ.bound 24).val ω := natural ▸ realized.2.1
   have first := (rt_successor_l ct nc hKP.1 (ρ.bound 23) (ρ.bound 22)).mp
@@ -742,20 +743,20 @@ theoremₛ Tg_saved_d.image_node_l {Ω w c X R η C L V q z d Y S j} {v}
     (code : Tg_saved_code_d X R w V q v) : ∃ u : Fin 54 → M.Domain,
       (∀ i, Rd_entry_d (v i) (u i) j) ∧ M.mem (u 22) Ω ∧ Tg_node_d I (u 22) (u 19) (u 40) (u 41) (u 42) := by
   haveₛ number := numbers.omega_image_mem_l via [saved.ext]
-  obtain_dep ⟨η',C',_,imageC,context⟩ := saved.context.map_l hZF hw model target.1 map number.1
+  haveₛ⟨η',C',_,imageC,context⟩ := saved.context.map_l hZF hw model target.1 map number.1
   have ct := (context.rank_l (ZF.modelsKP hZF) yt ⟨d,target⟩).transitive_l yt context.member
   let nc : Nonempty {x // M.mem x C'} := ⟨⟨Ω,context.omega_l ⟨d,target⟩⟩⟩
   let N := smdl_structure_l I (R := S) target.1.2.1
   let Cn : N.Domain := ⟨C',context.member⟩
   let nd : Nonempty {x : N.Domain // N.mem x Cn} :=
     ⟨⟨⟨Ω,context.omega_mem⟩,(target.2 Ω C').mpr ⟨context.omega_mem,context.member,context.omega_l ⟨d,target⟩⟩⟩⟩
-  obtain_dep ⟨_,σ,_,images,_,_,valid⟩ := map.record_image_l I hZF hw model target.1
+  haveₛ⟨_,σ,_,images,_,_,valid⟩ := map.record_image_l I hZF hw model target.1
     (smem_ext_l I target.1 target.2 yt hZF.1) Cn imageC (target.slice_transitive_l I Cn ct)
       nd tg_saved_record0_m tg_saved_record0_closed_l saved.record ((tg_saved_code_read_l I hZF.1).mp code).2
   let θ := target.slice_env_d I Cn nd nc σ
   have valid : Formula.satisfies θ tg_saved_record0_m :=
     (target.slice_formula_l I Cn (yt C' context.member) nd nc tg_saved_record0_m σ).mp valid
-  obtain_dep ⟨round,links⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  haveₛ⟨round,links⟩ := (Formula.satisfies_conj_iff ..).mp valid
   let ρ : Env (rt_model_l C' nc) 54 := ⟨fun i => θ.bound i.succ.succ,fun _ => θ.bound 0⟩
   have round : Formula.satisfies ρ tg_round0_m :=
     (Formula.closed_env_l tg_round0_m tg_round0_closed_l
@@ -765,7 +766,7 @@ theoremₛ Tg_saved_d.image_node_l {Ω w c X R η C L V q z d Y S j} {v}
     simp only [Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hZF.1 ct nc)] at links
     have eq : (θ.bound 18).val = (θ.bound 0).val := congrArg Subtype.val links.1
     exact eq.trans (map.1.1.1.2 w _ Ω (images 0) number.1)
-  obtain_dep ⟨finite,node⟩ := fillₛ tg_round_node_l via [ZF.modelsKP hZF, natural]
+  haveₛ⟨finite,node⟩ := tg_round_node_l via [ZF.modelsKP hZF, natural]
   exact ⟨(fun i => (ρ.bound i).val),fun i => images i.succ.succ,finite,node⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -42,7 +42,7 @@ theoremₛ Dj_active_degree_d.marked_l (run : Dj_iterate_d k d X U θ θ T V)
     (deg : Dj_active_degree_d ω η B W P n) :
     ∃ h : Dj_marked_m k ω η B d X U θ T V W Y P n, h.t = t := by
   obtain ⟨r⟩ := run.run_l Z
-  obtain_dep ⟨s,q,root,⟨mark⟩⟩ := fillₛ deg.root_l via [t, r.leg_l Z]
+  haveₛ⟨s,q,root,⟨mark⟩⟩ := deg.root_l via [t, r.leg_l Z]
   exact ⟨⟨r,t,a,s,q,mark,root,reg,ux,lim.1,ed,et,deg.1,dst⟩,rfl⟩
 
 namespace Dj_marked_m
@@ -61,13 +61,13 @@ theoremₛ later_l (it : M.mem i θ) (dv : M.mem D V) :
     ∃ j y, M.mem i j ∧ Rd_entry_d j y h.r.N ∧ M.mem y D := by
   have st := h.r.stage_l Z
   have sub := ((h.r.leg_l Z).base_l Z h.sub).2.1
-  obtain_dep ⟨l,lt,tail⟩ := h.r.tail_l Z (sub D dv) (st.ultra.base.bounds D dv)
+  haveₛ⟨l,lt,tail⟩ := h.r.tail_l Z (sub D dv) (st.ultra.base.bounds D dv)
   have next : ∃ j, M.mem j θ ∧ M.mem i j ∧ M.mem l j := by
     rcases st.ordinal.compare_eq_l Z.1 it lt with rfl | il | li
     · balance via [st.limit_l.2]
-    · obtain_dep ⟨j,jt,lj⟩ := st.limit_l.2.2 l lt
+    · haveₛ⟨j,jt,lj⟩ := st.limit_l.2.2 l lt
       exact ⟨j,jt,(st.ordinal.mem jt).transitive l lj i il,lj⟩
-    · obtain_dep ⟨j,jt,ij⟩ := st.limit_l.2.2 i it
+    · haveₛ⟨j,jt,ij⟩ := st.limit_l.2.2 i it
       exact ⟨j,jt,ij,(st.ordinal.mem jt).transitive i ij l li⟩
   balance via [h.r.column.2]
 
@@ -75,8 +75,8 @@ theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv) :
     ∃ y g, M.mem y D ∧ Rd_entry_d z y g ∧ Dj_base_d k θ T V θ T V g ∧
       (∀ x, M.mem x A → Rd_entry_d x x g) ∧ Rd_entry_d W W g ∧
       ∀ m F, Rd_entry_d m F P → Rd_entry_d F F g := by
-  obtain_dep ⟨j,y,ij,jy,yd⟩ := h.later_l Z (h.r.column.bound_l iz).1 dv
-  obtain_dep ⟨g,m,zy,base,old⟩ := h.r.shift_l Z h.sub h.regular ij iz jy
+  haveₛ⟨j,y,ij,jy,yd⟩ := h.later_l Z (h.r.column.bound_l iz).1 dv
+  haveₛ⟨g,m,zy,base,old⟩ := h.r.shift_l Z h.sub h.regular ij iz jy
   have root := ((h.r.leg_l Z).base_l Z h.sub).2.2.2
   have low x (xe : M.mem x η) := base x x (root x (h.above x xe))
   have ww := h.gap.fixed_l Z m h.height low
@@ -84,7 +84,7 @@ theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv) :
   refine ⟨y,g,yd,zy,m,?_,ww,prog⟩
   obtainₛ C,read := ⟪x ∈ W | rd_entry0_sat_l(x,x,g)⟫
   have seeds : Ra_mseeds_d h.s h.q h.r.N i C := by
-    obtain_dep ⟨p,pq⟩ := h.root
+    haveₛ⟨p,pq⟩ := h.root
     refine ⟨?_,(read _).mpr ⟨h.mark.member,base p _ pq⟩,fun l li x lx =>
       (read _).mpr ⟨h.t.tall x (h.r.column.bound_l lx).2,old l x li lx⟩⟩
     intro x xs
@@ -93,18 +93,18 @@ theoremₛ fresh_l (a : Span i A) (iz : Rd_entry_d i z h.r.N) (dv) :
   have cw : M.MemberSubset C W := fun x xc => ((read x).mp xc).1
   have fix x xc := ((read x).mp xc).2
   have wt x (xw : M.mem x W) := m.trans W ((m.inject_l Z).1.input_mem_of_pairMember ww) x xw
-  obtain_dep ⟨_,_,_,_,src,dst,map⟩ := m.graph
+  haveₛ⟨_,_,_,_,src,dst,map⟩ := m.graph
   have cl : Ra_mclosed_d W P n C := by
     refine ⟨cw,?_,?_⟩
     · intro o a b c ac bc cc x val
       have xw := (h.t.base_l Z).closed o a b c (cw _ ac) (cw _ bc) (cw _ cc) x val
-      obtain_dep ⟨u,_,xu⟩ := map.inject.1.2.2 x (wt x xw)
+      haveₛ⟨u,_,xu⟩ := map.inject.1.2.2 x (wt x xw)
       have vu := (map.rud_l I k src dst m.trans m.trans o (fix a ac) (fix b bc) (fix c cc) xu).mp val
       exact (read x).mpr ⟨xw,rd_fun_unique_l Z.1 vu val ▸ xu⟩
     · intro F nf a ac x ax
       have fn := h.t.bound_l Z nf
       have xw := (fn.bound_l ax).2
-      obtain_dep ⟨u,_,xu⟩ := map.inject.1.2.2 x (wt x xw)
+      haveₛ⟨u,_,xu⟩ := map.inject.1.2.2 x (wt x xw)
       have au := (map.entry_l k src dst m.trans m.trans (fix a ac) xu (prog _ _ nf)).mp ax
       chaseₛ
   balance [a.2.2]

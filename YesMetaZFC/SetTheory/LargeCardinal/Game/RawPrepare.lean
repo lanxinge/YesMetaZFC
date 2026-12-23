@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.PreparedResult
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Rank
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyOriginalStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 非空原请求自动选择真实档案
 
@@ -32,17 +33,17 @@ theoremₛ Tg_raw_request_d.select_l
       Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ q N R χ w C
         (v 4) (v 1) (v 2) (v 3) z (v 20) m r₀ := by
   let N₀ := smdl_structure_l I (R := R) ⟨w,request.context.omega_mem⟩
-  obtain_dep ⟨nc,ι,values,issued,index⟩ := request.read_l I hKP ext
+  haveₛ⟨nc,ι,values,issued,index⟩ := request.read_l I hKP ext
   have fs := request.context.finite_l ⟨w,request.context.omega_mem⟩ ext
   let J := rt_pair_l fs.transitive nc ext fs.pair
   have en := rt_model_ext_l ext fs.transitive nc
   have different : ι.bound 23 ≠ ι.bound 1 := fun eq => ne
     ((values 23).symm.trans ((congrArg (fun a => a.val.val) eq).trans (values 1)))
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fork,_⟩ := tg_issued_query_l J en ι issued
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,fork,_⟩ := tg_issued_query_l J en ι issued
   have earlier : N₀.mem (ι.bound 22).val (ι.bound 19).val :=
     ((Formula.satisfies_conj_iff ..).mp (fork different)).1
-  obtain_dep ⟨m,r₀,hm,point,entry⟩ := index.select D request.sequence (ι.bound 22).val.val earlier
-  obtain_dep ⟨row,tuple,rest⟩ := request.views m r₀ entry
+  haveₛ⟨m,r₀,hm,point,entry⟩ := index.select D request.sequence (ι.bound 22).val.val earlier
+  haveₛ⟨row,tuple,rest⟩ := request.views m r₀ entry
   exact_pack ⟨m,r₀,row,hm,(values 22) ▸ point,entry,tuple,
     by balance [request.links] ,row,tuple,rest⟩
 
@@ -122,9 +123,8 @@ theoremₛ Tg_raw_request_d.prepare_l
   intro right ground hN Nn Cn
   have hn := ZFC.models_zf_l ground
   have fsN := request.context.finite_l mn.2.1 hN.1
-  obtain_dep ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,entry⟩ := fillₛ request.select_l .. hN.1 ne
-  obtain_dep ⟨mx,saved,⟨zx,nx⟩,name,baseOld,cofinal,l,V,Γ,g,common,upper,roots,view⟩ :=
-    entry.read_l I tuple
+  haveₛ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,entry⟩ := request.select_l .. hN.1 ne
+  haveₛ⟨mx,saved,⟨zx,nx⟩,name,baseOld,cofinal,l,V,Γ,g,common,upper,roots,view⟩ := entry.read_l I tuple
   have left := tree.diagram.elementary o row.i row.p c₀ X₀ R₀ row.c row.X row.R
     link.2.2.1 qr link.2.1 root.model mx
   have sourceGround := (root.map_l hZF tree.omega mx left).native_l I hZF tree.omega
@@ -139,10 +139,10 @@ theoremₛ Tg_raw_request_d.prepare_l
   let wn : Nn.Domain := ⟨w,request.context.omega_mem⟩
   let ηn : Nn.Domain := ⟨η,request.context.height⟩
   let χn : Nn.Domain := ⟨χ,request.ordinal.1 0⟩
-  obtain_dep ⟨Xr,Rr,wr,Kr,zr,mr,_,numbers⟩ := (tree.sources o c₀ qr).objects
-  obtain_dep ⟨eqX,eqR⟩ := smdl_unique_l I mr root.model
+  haveₛ⟨Xr,Rr,wr,Kr,zr,mr,_,numbers⟩ := (tree.sources o c₀ qr).objects
+  haveₛ⟨eqX,eqR⟩ := smdl_unique_l I mr root.model
   subst Xr Rr
-  obtain_dep ⟨ncN,ι,eq,issued,_⟩ := request.read_l I (ZF.modelsKP hZF) hN.1
+  haveₛ⟨ncN,ι,eq,issued,_⟩ := request.read_l I (ZF.modelsKP hZF) hN.1
   have hwι : (ι.bound 0).val.val = w := (eq 0).trans request.omega
   have notEmpty : ι.bound 23 ≠ ι.bound 1 := fun h => ne
     ((eq 23).symm.trans ((congrArg (fun x => x.val.val) h).trans (eq 1)))
@@ -161,9 +161,9 @@ theoremₛ Tg_raw_request_d.prepare_l
   have limit := common.right_limit_native_l I hZF.1 mx mn hX hN
   have scope (x : Nn.Domain) (hxV : Nn.mem x Vn) : Nn.mem x Cn := by balance [fsN.transitive]
   have sourceBase := baseOld
-  obtain_dep ⟨γx,Vγx,sx,sourceSlice,omegaX,sourceLower⟩ := baseOld
-  obtain_dep ⟨γn,Vγn,sn,targetSlice,omegaN,_⟩ := request.slice
-  obtain_dep ⟨nc,ρ,code,round,hw,hτ,_,_,hu⟩ := saved.read_l I hZF.1
+  haveₛ⟨γx,Vγx,sx,sourceSlice,omegaX,sourceLower⟩ := baseOld
+  haveₛ⟨γn,Vγn,sn,targetSlice,omegaN,_⟩ := request.slice
+  haveₛ⟨nc,ρ,code,round,hw,hτ,_,_,hu⟩ := saved.read_l I hZF.1
   let vs : Fin 54 → M.Domain := fun i => (ρ.bound i).val.val
   have fsX := saved.context.finite_l mx.2.1 hX.1
   have parts := tg_round_parts_l hX fsX nc ρ round
@@ -171,10 +171,10 @@ theoremₛ Tg_raw_request_d.prepare_l
     .bound 12,.bound 6,.bound 5,.bound 4,.bound 3].get i
   let ε := Definitional.Env.substitute ρ fields
   have language : Formula.satisfies ε ee_language0_m := parts.language
-  obtain_dep ⟨_,_,nd,θ,points,hwθ,valid⟩ := common.language_native_l hZF tree.omega root.model mx mn hX hN
+  haveₛ⟨_,_,nd,θ,points,hwθ,valid⟩ := common.language_native_l hZF tree.omega root.model mx mn hX hN
     left right root.ext numbers nx request.numbers saved.context request.context sourceSlice.context targetSlice.context
     (fun x hx => scope ⟨x,(mn.2.2.2 x V hx).1⟩ hx) nc ε hw hτ language
-  obtain_dep ⟨Δ,b,carrier,fk,image,pred,graph⟩ := common.reverse_native_l hZF mx hX
+  haveₛ⟨Δ,b,carrier,fk,image,pred,graph⟩ := common.reverse_native_l hZF mx hX
   have coords (i : Fin 10) : (ε.bound i).val.val = vs ([16,15,24,14,13,12,6,5,4,3].get i) := by
     revert i; rowₛ
   have huΓ := (common.carrier (vs 11)).mpr ⟨(ρ.bound 11).val.property,hu⟩
@@ -188,12 +188,12 @@ theoremₛ Tg_raw_request_d.prepare_l
     exact ⟨⟨move 6 parts.elastic.1.1,move 7 parts.elastic.1.2⟩,move 8 parts.elastic.2.1,move 9 parts.elastic.2.2⟩
   have omega : Xn.IsOmega (ρ.bound 16).val := (show (ρ.bound 16).val = wx from Subtype.ext hw).symm ▸
     nx.omega_l I (ZF.modelsKP hZF) tree.omega hX.1
-  obtain_dep ⟨a₀,a₁,t₀,ia₀,ia₁,it,ha₀,ha₁,ht,labels,first,last⟩ := common.labels_l hZF mx.2.1 mn.2.1 hX hN.1
+  haveₛ⟨a₀,a₁,t₀,ia₀,ia₁,it,ha₀,ha₁,ht,labels,first,last⟩ := common.labels_l hZF mx.2.1 mn.2.1 hX hN.1
     (ρ.bound 16).val (ρ.bound 22).val (ρ.bound 23).val (ρ.bound 24).val (ρ.bound 41).val
     (θ.bound 0).val (θ.bound 2).val omega parts.finite parts.first parts.last parts.labels (points 0) (points 2)
   let tn : (rt_model_l Cn nd).Domain := ⟨t₀,scope t₀ ht⟩
   let an : (rt_model_l Cn nd).Domain := ⟨a₀,scope a₀ ha₀⟩
-  obtain_dep ⟨trace,s_cur,is_cur,play_cur⟩ := view.read_l I hZF.1 code common.injection.1.1
+  haveₛ⟨trace,s_cur,is_cur,play_cur⟩ := view.read_l I hZF.1 code common.injection.1.1
     request.numbers.injection.1.1 ((eq 22).symm ▸ index) it (points 1) iu
   have trace' : Tg_trace_d I N S w C (ι.bound 4).val.val (ι.bound 1).val.val (ι.bound 2).val.val
       (ι.bound 22).val.val (ι.bound 20).val.val tn.val.val (θ.bound 1).val.val u.val.val := by
@@ -235,7 +235,7 @@ theoremₛ Tg_raw_request_d.prepare_l
     fsX nc ε₀ rankγ limitγ hwX
       (Eq.mp (congrArg (fun a => Xn.mem (ρ.bound 24).val a) hwX) parts.finite) low parts.reply
   haveₛ reverseRoots := sourceSlice.inverse_square_l via [hZF.1, common.injection]
-  obtain_dep ⟨ε₁,backPoints,reply⟩ := targetSlice.back_l hZF sourceSlice reverseRoots tree.omega root.model mn mx
+  haveₛ⟨ε₁,backPoints,reply⟩ := targetSlice.back_l hZF sourceSlice reverseRoots tree.omega root.model mn mx
     right left fsN.transitive fsX.transitive nd nc tg_reply_base0_m tg_reply_base0_closed_l ε₀ lowAll parts.reply
   have replyPoints i : Rd_entry_d (ε₀.bound i).val.val (ε₁.bound i).val.val g :=
     (graph _ _).mp (backPoints i)
@@ -248,7 +248,7 @@ theoremₛ Tg_raw_request_d.prepare_l
   have replyMem : Nn.mem (ε₁.bound 6).val u.val :=
     (common.pred _ _ iu _).mpr ⟨_,parts.height,replyPoints 6⟩
   have replyEmpty (x : Nn.Domain) (hx₀ : Nn.mem x (ε₁.bound 1).val) : False := by
-    obtain_dep ⟨y,hy,yx⟩ := (common.pred _ _ (replyPoints 1) x.val).mp hx₀
+    haveₛ⟨y,hy,yx⟩ := (common.pred _ _ (replyPoints 1) x.val).mp hx₀
     exact parts.empty ⟨y,((common.carrier y).mp (by chaseₛ [common.injection.1])).1⟩ hy
   -- 同一原事件进入继续核，历史界就是当前请求保存的 χ。
   have limitC : Nn.IsLimitOrdinal ηn := (Formula.satisfies_isLimitOrdinal_iff ..).mp
@@ -256,27 +256,27 @@ theoremₛ Tg_raw_request_d.prepare_l
       (by closedₛ) (fun _ : Fin 1 => ηn)).mp request.context.limit)
   obtain ⟨κδ,regular⟩ := tg_issued_control_l hN rc limitC fsN nd ι issued
   have χδ : Nn.mem χn (ι.bound 5).val := by balance [regular.isCardinal.1.transitive]
-  obtain_dep ⟨ν,seed,result,oldEq,typeEq,arity,newEq,labelsSub,boundEq⟩ := request.context.continue_native_l hZF
+  haveₛ⟨ν,seed,result,oldEq,typeEq,arity,newEq,labelsSub,boundEq⟩ := request.context.continue_native_l hZF
     mn.2.1 hn nd ι issued hwι notEmpty θ valid hwθ u tn ⟨χn,memberχ⟩ a₀ a₁ elastic labels first last trace' χδ
   have currentLabels := (rt_fn_l fsN.transitive nd hN.1 (ι.bound 26) (ι.bound 0) (ι.bound 23)).mp
     ((tg_issued_sat_l (rt_pair_l fsN.transitive nd hN.1 fsN.pair)
       (rt_model_ext_l hN.1 fsN.transitive nd) ι).mp issued).labels
   have shortDomain : Nn.MemberSubset a₀ (ι.bound 26).val := by
     intro x hx
-    obtain_dep ⟨y,_,p,pair,hp⟩ := labels.2.1 x hx
+    haveₛ⟨y,_,p,pair,hp⟩ := labels.2.1 x hx
     exact (currentLabels.bound_l ⟨p,pair,labelsSub p hp⟩).1
   have candidateLower x (hx : Rd_entry_d x γn S) : Rd_entry_d x (ν.bound 1).val.val S := by
-    obtain_dep ⟨y,hy,yx⟩ := (common.pred γx γn objects.1 x).mp hx
+    haveₛ⟨y,hy,yx⟩ := (common.pred γx γn objects.1 x).mp hx
     have h := (common.pred _ _ (points 1) x).mpr ⟨y,lower y hy,yx⟩
     exact Eq.mpr (congrArg (fun a => Rd_entry_d x a.val.val S) (oldEq 1)) h
   -- 只消费源支撑的不可数共尾度，严格切片为同一候选的 τ+ω。
-  obtain_dep ⟨cf,cof,uncountable⟩ := cofinal.native_l I hZF.1 mx.2.1 (kp_pair_l hX) hX.1 wx Ln
-  obtain_dep ⟨α,β,cutHeight,cutLayer,cutPoint,cutLimit,cutRank,least⟩ := common.limit_cut_l (ZF.modelsKP hZF)
+  haveₛ⟨cf,cof,uncountable⟩ := cofinal.native_l I hZF.1 mx.2.1 (kp_pair_l hX) hX.1 wx Ln
+  haveₛ⟨α,β,cutHeight,cutLayer,cutPoint,cutLimit,cutRank,least⟩ := common.limit_cut_l (ZF.modelsKP hZF)
     mx.2.1 mn.2.1 hx hN wx cf (ρ.bound 15).val (θ.bound 1).val
     (nx.omega_l I (ZF.modelsKP hZF) tree.omega hX.1) cof uncountable τL (points 1)
   have facts := seed
   simp only [tc_seed0_m] at facts
-  obtain_dep ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
+  haveₛ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l fsN.transitive nd hN (ν.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)
   have belowν : Nn.mem (θ.bound 1).val (ν.bound 8).val :=
@@ -287,8 +287,8 @@ theoremₛ Tg_raw_request_d.prepare_l
   have small : Rr_small_d I row.X row.R row.U := by
     intro B hB _
     let Bn : Xn.Domain := ⟨B,hB⟩
-    obtain_dep ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l sourceGround (kp_pair_l hX) Bn
-    obtain_dep ⟨h,inj,_⟩ := fillₛ ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [fn]
+    haveₛ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l sourceGround (kp_pair_l hX) Bn
+    haveₛ⟨h,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [fn]
     apply (rf_small_native_l I mx.2.1 Bn).mpr
     simp only [sc_small_m,Formula.satisfies_exists_iff]
     exact ⟨μ,h,by balance [Iff.mpr, sc_index_sat_l, Sc_index_d.of_injection_l]⟩

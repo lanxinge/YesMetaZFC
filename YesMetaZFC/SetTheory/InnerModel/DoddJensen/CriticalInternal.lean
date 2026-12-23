@@ -22,7 +22,7 @@ private theoremₛ relation_l (m : Smem_d I c X R) : Rd_entry_d R R g := by
   have val := dj_membership_l Z m
   have rb := s.closed_l Z .mem X X X xb xb xb R val
   chaseₛ [(s.inject_l Z)] at R as ⟨S, _, rs⟩
-  obtain_dep ⟨_, _, _, _, src, dst, f⟩ := s.graph
+  haveₛ⟨_, _, _, _, src, dst, f⟩ := s.graph
   have out := (f.rud_l I k src dst s.trans s.trans .mem xx xx xx rs).mp val
   exact rd_fun_unique_l Z.1 out val ▸ rs
 

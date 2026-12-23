@@ -81,7 +81,7 @@ variable {g : Fin 4 → H.Domain} {X R E z f : H.Domain}
 
 private theoremₛ line_weaken_l {k Q Q' n S} (h : H.MemberSubset Q Q')
     (line : Line_d I k g X R E z f Q n S) : Line_d I k g X R E z f Q' n S := by
-  obtain_dep ⟨o, a, b, A, B, ho, tag, ha, hb, sub, read⟩ := line
+  haveₛ⟨o, a, b, A, B, ho, tag, ha, hb, sub, read⟩ := line
   refine_pack ⟨o, a, b, A, B, ho, tag, ha, hb, ?_, read⟩
   by_cases e : k < 4
   · simp [e]
@@ -108,7 +108,7 @@ private theoremₛ row_insert_l (Z : H.Models ZF) {k l r S A B n} {i} (hi : i < 
       rcases (union p).mp mem with h | h
       · balance [line_weaken_l] via [Lt a b ⟨p, hp, h⟩]
       · balance [line_weaken_l] via [Pt a b ⟨p, hp, h⟩]
-  obtain_dep ⟨Q, Qt, children⟩ := base
+  haveₛ⟨Q, Qt, children⟩ := base
   obtainₛ p from I.total n S
   obtainₛ D, sing := ⟪{p}⟫
   obtainₛ U, union := ⟪Q ∪ D⟫
@@ -136,7 +136,7 @@ theoremₛ row_step_l (Z) .. (D) {n k} {S}
         Test_d I k g X R E z f (v (GhSyntax.left n)) (v (GhSyntax.right n)) A B b) := by
   constructor
   · rintro ⟨Q, table, row⟩
-    obtain_dep ⟨j, _, o, l, r, A, B, ho, hnum, hl, hr, child, read⟩ := table _ _ row
+    haveₛ⟨j, _, o, l, r, A, B, ho, hnum, hl, hr, child, read⟩ := table _ _ row
     have ot := (D.read_l 0 n o).mp ho
     change o = v (GhSyntax.tag n) at ot
     rw [tag] at ot
@@ -167,7 +167,7 @@ theoremₛ test_separation_l (Z) (k : Nat) (l r A B : H.Domain) :
     apply test_m_freeClosed
     all_goals first | rfl | intro j; rfl
   let φ : UnarySchema 13 := { code := closedₛ[hF] F }
-  obtain_dep ⟨S, sep⟩ := ZF.separation_exists_d Z φ ρ E
+  haveₛ⟨S, sep⟩ := ZF.separation_exists_d Z φ ρ E
   refine ⟨S, fun b hb => (sep b).trans ((and_iff_right hb).trans ?_)⟩
   have test := test_sat_l I k Z.1 (ρ.push b) a
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) .newest
@@ -183,7 +183,7 @@ theoremₛ row_exists_l (Z) {v} (D) {n k} (tag hk)
     {A B} (child : k < 4 ∨ Row_d I g X R E z f (v (GhSyntax.left n)) A ∧
       Row_d I g X R E z f (v (GhSyntax.right n)) B) :
     ∃ S, Row_d I g X R E z f (v n) S := by
-  obtain_dep ⟨S, read⟩ := test_separation_l (I := I) (g := g) (X := X) (R := R) (E := E) (z := z) (f := f) Z k
+  haveₛ⟨S, read⟩ := test_separation_l (I := I) (g := g) (X := X) (R := R) (E := E) (z := z) (f := f) Z k
     (v (GhSyntax.left n)) (v (GhSyntax.right n)) A B
   exact ⟨S, (row_step_l Z D tag hk).mpr ⟨A, B, child, read⟩⟩
 

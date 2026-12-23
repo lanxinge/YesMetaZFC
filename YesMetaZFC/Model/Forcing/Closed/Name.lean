@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Names.SequenceForcing
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Sequence
 /-! # 固定条件下名称下降链的逐项装配
@@ -33,13 +34,13 @@ theoremₛ nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
     (hf : Nchain_d I B R z p ω A T f) (ht : Nseq_d M B b f t) (hw : Check_d M b ω w)
     {W Q V F : (E).Domain} (hW : Qval_d M B R z U w W) (hQ : Qval_d M B R z U A Q)
     (hV : Qval_d M B R z U T V) (hF : Qval_d M B R z U t F) : Chain_d J Q V Q W F := by
-  obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
+  haveₛ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
   have heW := qval_unique_l (hv ω w hw) hW
-  obtain_dep ⟨hgraph, hentry⟩ := fillₛ nseq_value_l via [(hU.proper b hb).1]
+  haveₛ⟨hgraph, hentry⟩ := nseq_value_l via [(hU.proper b hb).1]
   have hfn : (E).IsSetFunction J F := by
     refine ⟨hgraph, fun x y v hxy hxv => ?_⟩
-    obtain_dep ⟨i, s, his, hix, hsy⟩ := (hentry x y).mp hxy
-    obtain_dep ⟨j, t, hjt, hjx, htv⟩ := (hentry x v).mp hxv
+    haveₛ⟨i, s, his, hix, hsy⟩ := (hentry x y).mp hxy
+    haveₛ⟨j, t, hjt, hjx, htv⟩ := (hentry x v).mp hxv
     have hij := hi (hix.trans hjx.symm)
     subst j
     have hst := hf.1.2 i s t his hjt
@@ -51,21 +52,21 @@ theoremₛ nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
     rw [← heW, he ω x]
     constructor
     · rintro ⟨i, hi, rfl⟩
-      obtain_dep ⟨s, his⟩ := (hf.2.1 i).mp hi
-      obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) (hf.2.2.1 i s his).1
+      haveₛ⟨s, his⟩ := (hf.2.1 i).mp hi
+      haveₛ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) (hf.2.2.1 i s his).1
       exact ⟨y, (hentry (e i) y).mpr ⟨i, s, his, rfl, hy⟩⟩
     · rintro ⟨y, hxy⟩
-      obtain_dep ⟨i, s, his, hix, _⟩ := (hentry x y).mp hxy
+      haveₛ⟨i, s, his, hix, _⟩ := (hentry x y).mp hxy
       exact ⟨i, (hf.2.1 i).mpr ⟨s, his⟩, hix⟩
   have mem {x y} (hxy : Entry_d E x y F) : y ∈ Q := by
-    obtain_dep ⟨i, s, his, _, hsy⟩ := (hentry x y).mp hxy
+    haveₛ⟨i, s, his, _, hsy⟩ := (hentry x y).mp hxy
     exact (qval_mem_forcing_l O hZF hU hsy hQ).mp ⟨p, hp, (hf.2.2.1 i s his).2⟩
   refine ⟨⟨hfn, domain, fun x hx => ?_⟩, fun x y hxy hy => ?_, fun x y a c hxy hxa hyc => ?_⟩
-  · obtain_dep ⟨y, hxy⟩ := (domain x).mp hx
+  · haveₛ⟨y, hxy⟩ := (domain x).mp hx
     exact ⟨y, mem hxy, hxy⟩
   · exact KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (hy ▸ mem hxy)
-  · obtain_dep ⟨i, s, his, rfl, hsa⟩ := (hentry x a).mp hxa
-    obtain_dep ⟨j, t, hjt, rfl, htc⟩ := (hentry y c).mp hyc
+  · haveₛ⟨i, s, his, rfl, hsa⟩ := (hentry x a).mp hxa
+    haveₛ⟨j, t, hjt, rfl, htc⟩ := (hentry y c).mp hyc
     exact (rel_force_truth_l O hZF hU htc hsa hV).mp
       ⟨p, hp, hf.2.2.2 i j s t ((image_member_l e hi he).mp hxy.predecessor_mem) his hjt⟩
 
@@ -99,7 +100,7 @@ theoremₛ nchain_force_l .. (hb : M.mem b B) (hp : Below_d M B R z p b)
     (fun N hN η L _ _ _ ha U hU hpU ξ hξ => ?_) hZF ρ O hn hp.1 hp.2.1
       ((raw M hZF ρ).mpr ⟨hb, hp, hw, ht, hf⟩)
   · exact (forces_env_l hZF.1 φ hφ _ _ (by rowₛ) p).mp hh
-  · obtain_dep ⟨hb', hp', hw', ht', hf'⟩ := (raw N hN η).mp ha
+  · haveₛ⟨hb', hp', hw', ht', hf'⟩ := (raw N hN η).mp ha
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
     exact (chain_sat_l (kpair_interpretation_l _ (extension_ext_l L hN hU) (internal_pair_l L hN hU))
       (extension_ext_l L hN hU) ξ _ _ _ _ _).mpr
@@ -151,11 +152,11 @@ theoremₛ nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   have hArrow : Forces_d M B R z (.imp φ (.existsE ψ.code.erase)) ρ p := (forces_all_l hZF.1 _ η p).mp hc t ht.1
   have hex := forces_mp_l hZF.1 (forces_regular_l O hZF φ ρ hρ).1
     (forces_regular_l O hZF (.existsE ψ.code.erase) ρ hρ) hp.1 hp.2.1 hArrow hchain
-  obtain_dep ⟨q, hq, _, hmax⟩ := maximum_l O hZFC ψ ρ (fun i => hρ (.bound i))
+  haveₛ⟨q, hq, _, hmax⟩ := maximum_l O hZFC ψ ρ (fun i => hρ (.bound i))
   have hbound := (hmax p hp.1 hp.2.1).mp hex
   have hqA := (forces_mem_l hZF.1 .newest (.bound 3) (ρ.push q) p).mp ((forces_conj_l _ _ _ p).mp hbound).1
   refine ⟨q, hq, hqA, fun i s his => ?_⟩
-  obtain_dep ⟨c, hic, hcN, _⟩ := zf_check_l M hZF hb i
+  haveₛ⟨c, hic, hcN, _⟩ := zf_check_l M hZF hb i
   have hs := (hf.2.2.1 i s his).1
   haveₛ hcs := nseq_entry_force_l via []
   have hall := ((forces_conj_l _ _ _ p).mp ((forces_conj_l _ _ _ p).mp hbound).2).2

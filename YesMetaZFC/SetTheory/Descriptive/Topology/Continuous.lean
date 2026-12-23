@@ -37,7 +37,7 @@ theoremₛ ip_compl_l {B f K L U V} (hf)
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨hxB, y, hxy, hy⟩ := (hL x).mp hx
+    haveₛ⟨hxB, y, hxy, hy⟩ := (hL x).mp hx
     exact ⟨hxB, fun hxU => ((h y).mp hy).2 ((ip_mem_l I hf hK hxy).mp hxU)⟩
   · rintro ⟨hx, hn⟩
     chaseₛ [hf] at x as ⟨y, hy, hxy⟩

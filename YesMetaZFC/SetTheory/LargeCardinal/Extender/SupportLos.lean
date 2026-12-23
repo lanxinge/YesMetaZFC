@@ -25,7 +25,7 @@ variable {l : Nat} {ps : Fin l → M.Domain} {η : Env M l} {φ ψ : Formula 1 l
 variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A β X)
     (dx : M.mem d X) (base : Ew_source_d k ω d ζ X F)
 include hw ob lx dx base
-variable (raw : Ew_raw_d ω d ζ X F G R) (col : Wc_map_d G R Y J)
+variable (raw : Ew_raw_d ω d ζ X X F G R) (col : Wc_map_d G R Y J)
 include raw col
 
 theoremₛ Ew_raw_d.agree_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
@@ -37,7 +37,7 @@ theoremₛ Ew_raw_d.agree_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
     obtain ⟨j,rfl⟩ := rt_term_l t hc.2
     have nodes l := (raw.node _).mp (col.function.bound_l (val l)).1
     exact ew_binary_l Z hw ob lx dx base nodes (.mem ..) hc i j M.mem (fun _ => Iff.rfl)
-      ((raw.member_l Z hw ob lx dx base col (val i) (val j)).trans (ew_cmp_iff_l false))
+      ((raw.member_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col (val i) (val j)).trans (ew_cmp_iff_l false))
   | atom r hr ts =>
     obtainₛ i from rt_term_l (ts 0) (hc 0)
     obtainₛ j from rt_term_l (ts 1) (hc 1)
@@ -45,14 +45,14 @@ theoremₛ Ew_raw_d.agree_l (val : ∀ i, Rd_entry_d (ps i) (η.bound i) J)
     cases r with
     | extensionalEq =>
       refine ew_binary_l Z hw ob lx dx base nodes (.atom ..) hc i j Eq ?_
-        ((raw.equal_l Z hw ob lx dx base col (val i) (val j)).trans (ew_cmp_iff_l true))
+        ((raw.equal_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col (val i) (val j)).trans (ew_cmp_iff_l true))
       intro ρ
       rw [Formula.satisfies_atom_extensionalEq_iff,hi,hj]
       change (∀ z, M.mem z (ρ.bound i) ↔ M.mem z (ρ.bound j)) ↔ ρ.bound i = ρ.bound j
       balance [Z.1]
     | subset =>
       refine ew_binary_l Z hw ob lx dx base nodes (.atom ..) hc i j M.MemberSubset ?_
-        (raw.subset_l Z hw ob lx dx base col (val i) (val j))
+        (raw.subset_l Z hw base (ew_zero_separates_l Z hw ob lx dx base) col (val i) (val j))
       intro ρ
       rw [Formula.satisfies_atom_subset_iff,hi,hj]
       rfl

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Arithmetic.PA.OrderedOperations
 import YesMetaZFC.Model.Arithmetic.Numeral
 import YesMetaZFC.Model.Arithmetic.PA.Collection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Pair
 /-! # 用算术项装配有限闭包证书的字段 -/
@@ -171,8 +172,8 @@ theoremₛ support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R)
   | call => exact id
   | conj p q hp hq =>
     rintro ⟨t,v⟩
-    obtain_dep ⟨b,hb⟩ := hp _ t
-    obtain_dep ⟨c,hc⟩ := hq _ v
+    haveₛ⟨b,hb⟩ := hp _ t
+    haveₛ⟨c,hc⟩ := hq _ v
     rcases le_total_m (PA.delta_models_m h) b c with e | e
     · exact ⟨c,p.mono (up e) _ hb,hc⟩
     · exact ⟨b,hb,q.mono (up e) _ hc⟩
@@ -181,7 +182,7 @@ theoremₛ support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R)
       (fun u => (hq _ u).imp (fun _ v => Or.inr v))
   | ex p hp =>
     rintro ⟨a,ha⟩
-    obtain_dep ⟨b,hb⟩ := hp _ ha
+    haveₛ⟨b,hb⟩ := hp _ ha
     exact ⟨b,a,hb⟩
   | allLt n p hp =>
     intro t
@@ -192,10 +193,10 @@ theoremₛ support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R)
       have e : pull ((η.pushFree x).pushFree b) (VariableRenaming.weaken s) = η.pushFree x := by
         apply Env.ext <;> intro _ v <;> rfl
       rw [e]; rfl
-    obtain_dep ⟨b,hb⟩ := collect_m h ψ η (n.eval η)
+    haveₛ⟨b,hb⟩ := collect_m h ψ η (n.eval η)
     refine ⟨b,fun x hx => ?_⟩
-    obtain_dep ⟨c,e,hc⟩ := hb x hx (by
-      obtain_dep ⟨c,hc⟩ := hp _ (t x hx)
+    haveₛ⟨c,e,hc⟩ := hb x hx (by
+      haveₛ⟨c,hc⟩ := hp _ (t x hx)
       balance via [])
     balance [p.mono, ((hs x c).mp hc), up, lt_le_m, PA.qf_models_m]
 
@@ -273,8 +274,8 @@ private theoremₛ mem_pack (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (
     mem (pair b (pair c d)) x ↔ lt_l x d ∧ Beta.graph_l b c x (succ_l (zero_l A)) := by
   constructor
   · rintro ⟨a,k,l,e,hx,hβ⟩
-    obtain_dep ⟨be,ke⟩ := pair_inj h e
-    obtain_dep ⟨ce,de⟩ := pair_inj h ke
+    haveₛ⟨be,ke⟩ := pair_inj h e
+    haveₛ⟨ce,de⟩ := pair_inj h ke
     balance [de.symm, be.symm, ce.symm]
   · balance via []
 
@@ -283,30 +284,30 @@ theoremₛ eval_iff (h r x) :
     Eval r x ↔ r.sat (Eval r) (point x) := by
   constructor
   · intro hx
-    obtain_dep ⟨t, ht, hm⟩ := (eval_sat r x).mp hx
+    haveₛ⟨t, ht, hm⟩ := (eval_sat r x).mp hx
     apply r.mono (fun y hy => (eval_sat r y).mpr ⟨t,ht,hy⟩)
     exact (valid_sat r t).mp ht x hm
   · intro hx
     have emb (y : num_l A) (hy : Eval r y) : ∃ b, Rule.read (union_m r) b y := by
-      obtain_dep ⟨t,ht,hm⟩ := (eval_sat r y).mp hy
+      haveₛ⟨t,ht,hm⟩ := (eval_sat r y).mp hy
       exact ⟨succ_l t,(union_sat r _ _).mpr ⟨t,(lt_succ_m (PA.qf_models_m h)).mpr (le_refl_m (PA.q_models_m h) _),ht,hm⟩⟩
     have up ⦃b c : num_l A⦄ (e : le_l b c) (y : num_l A) (hy : Rule.read (union_m r) b y) :
         Rule.read (union_m r) c y := by
-      obtain_dep ⟨t,ht,hv,hm⟩ := (union_sat r b y).mp hy
+      haveₛ⟨t,ht,hv,hm⟩ := (union_sat r b y).mp hy
       exact (union_sat r c y).mpr ⟨t,lt_le_trans_m (PA.qf_models_m h) ht e,hv,hm⟩
-    obtain_dep ⟨b,hb⟩ := r.support h (union_m r) (@up) (point x) (r.mono (fun y hy => emb y hy) _ hx)
+    haveₛ⟨b,hb⟩ := r.support h (union_m r) (@up) (point x) (r.mono (fun y hy => emb y hy) _ hx)
     let d := succ_l (add_l b x)
     let ϕ : F [s,s,s] := .disj (.equal v₀ v₁) (app₂ (union_m r) v₀ v₂)
     have sat (y : num_l A) : ϕ.satisfies (((Env.empty.pushFree b).pushFree x).pushFree y) ↔
         y = x ∨ Rule.read (union_m r) b y := by
       simp only [ϕ, Formula.satisfies, app₂_sat]; rfl
-    obtain_dep ⟨a,c,hac⟩ := Beta.characteristic_m h ϕ ((Env.empty.pushFree b).pushFree x) d
+    haveₛ⟨a,c,hac⟩ := Beta.characteristic_m h ϕ ((Env.empty.pushFree b).pushFree x) d
     let t := pair a (pair c d)
     have bound (y : num_l A) (hy : y = x ∨ Rule.read (union_m r) b y) : lt_l y d := by
       rcases hy with e | hy
       · rw [e]
         exact (lt_succ_m (PA.qf_models_m h)).mpr ⟨b,add_comm_m (PA.qf_models_m h) x b⟩
-      · obtain_dep ⟨v,hv,_,a,c,k,eq,hy,_⟩ := (union_sat r b y).mp hy
+      · haveₛ⟨v,hv,_,a,c,k,eq,hy,_⟩ := (union_sat r b y).mp hy
         have kk := le_trans_m (PA.qf_models_m h) (pair_right h c k) (pair_right h a (pair c k))
         exact lt_trans_m (PA.qf_models_m h) (lt_le_trans_m (PA.qf_models_m h) hy (eq.symm ▸ kk))
           (lt_trans_m (PA.qf_models_m h) hv ((lt_succ_m (PA.qf_models_m h)).mpr ⟨x,rfl⟩))
@@ -319,7 +320,7 @@ theoremₛ eval_iff (h r x) :
     have inc (z : num_l A) (hz : Rule.read (union_m r) b z) := (mem_t z).mpr (.inr hz)
     rcases (mem_t y).mp hy with rfl | hy
     · balance [r.mono]
-    · obtain_dep ⟨v,hv,hvalid,hm⟩ := (union_sat r b y).mp hy
+    · haveₛ⟨v,hv,hvalid,hm⟩ := (union_sat r b y).mp hy
       exact r.mono (fun z hz => inc z ((union_sat r b z).mpr ⟨v,hv,hvalid,hz⟩)) _
         ((valid_sat r v).mp hvalid y hm)
 

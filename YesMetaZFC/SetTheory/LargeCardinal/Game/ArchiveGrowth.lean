@@ -28,7 +28,7 @@ theoremₛ Tg_archive_step_d.image_l {ω d N W j p q}
     a 1 = b 1 ∧ M.SuccessorOf (b 0) (a 0) ∧
     (∀ i : Fin 3, M.MemberSubset (a ([2,3,4].get i)) (b ([2,3,4].get i))) ∧
     ∃ x, Rd_entry_d (a 0) x (b 4) ∧ ∀ r, M.mem r (b 4) ↔ M.mem r (a 4) ∨ KPair_d M r (a 0) x := by
-  obtain_dep ⟨v',w',cv',cw',u,images,link⟩ := step
+  haveₛ⟨v',w',cv',cw',u,images,link⟩ := step
   have ev : v' = v := funext fun i => congrFun (cv'.inj_l I hZF.1 cv) i.succ.succ
   subst v'
   have ew : w' = w := funext fun i => congrFun (cw'.inj_l I hZF.1 cw) i.succ.succ
@@ -41,8 +41,7 @@ theoremₛ Tg_archive_step_d.image_l {ω d N W j p q}
     chaseₛ [right.1] at (u i) as ⟨y,_,hy⟩
     have eq := left.2 _ y (a' i) (square _ _ _ (images i) hy) (old i)
     exact eq ▸ hy
-  obtain_dep ⟨name,succ,real,labels,x,entry,graph⟩ :=
-    (fillₛ link.image_l via [])
+  haveₛ⟨name,succ,real,labels,x,entry,graph⟩ := link.image_l via []
   have recovery : M.MemberSubset (a 4) (b 4) := fun r hr => (graph r).mpr (Or.inl hr)
   exact_pack ⟨name,succ,by rowₛ,x,entry,graph⟩
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.FunctionCoordinates
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 随实际参数列变化的内部依赖选择
 
@@ -50,15 +51,15 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
       Term.eval_bound_three_push,Term.eval_bound_two_push,Term.eval_bound_one_push,Term.eval_bound_zero_push,env]
     rfl
   obtainₛ R, _rel, edges := ⟪s, t ∈ S | sat(s, t)⟫ using I
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨s₀,pair₀⟩ := I.total o p₀
-  obtain_dep ⟨G,fg,zero,chain⟩ := dc S R s₀ ((prod s₀).mpr ⟨o,ho,p₀,hp₀,pair₀⟩) (by
+  haveₛ⟨G,fg,zero,chain⟩ := dc S R s₀ ((prod s₀).mpr ⟨o,ho,p₀,hp₀,pair₀⟩) (by
     intro s hs
-    obtain_dep ⟨i,hi,p,hp,pair⟩ := (prod s).mp hs
+    haveₛ⟨i,hi,p,hp,pair⟩ := (prod s).mp hs
     chaseₛ [fe] at i as ⟨a,ha,ia⟩
-    obtain_dep ⟨q,hq,pq⟩ := total p a hp ha
-    obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
-    obtain_dep ⟨t,paired⟩ := I.total j q
+    haveₛ⟨q,hq,pq⟩ := total p a hp ha
+    haveₛ⟨j,succ,hj⟩ := hw.1.2 i hi
+    haveₛ⟨t,paired⟩ := I.total j q
     have ht := (prod t).mpr ⟨j,hj,q,hq,paired⟩
     balance via [])
   let χ : UnarySchema 1 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
@@ -76,23 +77,23 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
       chaseₛ
     · intro i hi ih j succ t jt
       chaseₛ [fg] at i as ⟨s,_,is⟩
-      obtain_dep ⟨p,sp⟩ := ih s is
-      obtain_dep ⟨_,_,i',p',j',q,a,sp',tq,succ',_⟩ := (edges s t).mp (fillₛ chain via [])
+      haveₛ⟨p,sp⟩ := ih s is
+      haveₛ⟨_,_,i',p',j',q,a,sp',tq,succ',_⟩ := (edges s t).mp (fillₛ chain via [])
       have eq := (I.injective sp sp').1
       subst i'
       exact ⟨q,succ'.eq hZF.1 succ ▸ tq⟩
-  obtain_dep ⟨_,f,_,ff,coords⟩ := ZF.function_coords_l I hZF fg
+  haveₛ⟨_,f,_,ff,coords⟩ := ZF.function_coords_l I hZF fg
     (fun s hs => ((prod s).mp hs).elim fun i h => h.2.elim fun p hp => ⟨i,p,h.1,hp.1,hp.2⟩)
   have point i p (ip : M.PairMember I i p f) : ∃ s, M.PairMember I i s G ∧ I.Codes s i p := by
     chaseₛ
   refine ⟨f,ff,?_,?_⟩
   · balance via []
   · intro i j p q succ ip jq a ia
-    obtain_dep ⟨s,is,sp⟩ := point i p ip
-    obtain_dep ⟨t,jt,tq⟩ := point j q jq
-    obtain_dep ⟨_,_,i',p',j',q',a',sp',tq',_,ia',pq⟩ := (edges s t).mp (fillₛ chain via [])
-    obtain_dep ⟨eqi,eqp⟩ := I.injective sp' sp
-    obtain_dep ⟨eqj,eqq⟩ := I.injective tq' tq
+    haveₛ⟨s,is,sp⟩ := point i p ip
+    haveₛ⟨t,jt,tq⟩ := point j q jq
+    haveₛ⟨_,_,i',p',j',q',a',sp',tq',_,ia',pq⟩ := (edges s t).mp (fillₛ chain via [])
+    haveₛ⟨eqi,eqp⟩ := I.injective sp' sp
+    haveₛ⟨eqj,eqq⟩ := I.injective tq' tq
     subst i' p' j' q'
     exact fe.1.2 i a' a ia' ia ▸ pq
 

@@ -36,7 +36,7 @@ theoremₛ dj_tracks_l (t : Dj_collapse_m k R η L a X N r Ξ)
       x.two_d y (fun a b => Rd_entry_d a b G) → Rd_entry_d x.val y.val S) :
     Dj_tracks_d η X Ξ r t.F t.B G S := by
   intro v ve lv δ vd ξ xd f fa g ga fn gn x y fx gy hit
-  obtain_dep ⟨d,W,w⟩ := t.family.window ve lv
+  haveₛ⟨d,W,w⟩ := t.family.window ve lv
   obtain rfl := t.family.inject.1.1.2 v δ d vd w.move
   let s : Dj_site_m t := ⟨v,δ,W,ξ,ve,lv,w,xd⟩
   exact all s ⟨f,x,(w.pool _).mpr ⟨fn,fa⟩,fx⟩ ⟨g,y,(w.pool _).mpr ⟨gn,ga⟩,gy⟩ hit
@@ -45,11 +45,11 @@ theoremₛ dj_tracks_l (t : Dj_collapse_m k R η L a X N r Ξ)
 theoremₛ Dj_tracks_d.constant_l (t : Dj_collapse_m k R η L a X N r Ξ) (tr)
     (src : M.IsSetFunctionFromTo I G X X) (fn : M.IsSetFunctionFromTo I S t.U t.U) : Ra_comm_d t.g G S := by
   intro p q u v pq pu qv
-  obtain_dep ⟨s,_⟩ := t.onto_l Z (fn.output_mem_of_pairMember qv)
-  obtain_dep ⟨f,fw,fo,first⟩ := t.constant_l Z s pq
+  haveₛ⟨s,_⟩ := t.onto_l Z (fn.output_mem_of_pairMember qv)
+  haveₛ⟨f,fw,fo,first⟩ := t.constant_l Z s pq
   chaseₛ as ux : M.mem u X
-  obtain_dep ⟨z,_,uz⟩ := t.map.inject.1.2.2 u ux
-  obtain_dep ⟨g,gw,go,last⟩ := t.constant_l Z s uz
+  haveₛ⟨z,_,uz⟩ := t.map.inject.1.2.2 u ux
+  haveₛ⟨g,gw,go,last⟩ := t.constant_l Z s uz
   let x : Dj_val_m s := ⟨f,q,fw,fo⟩
   let y : Dj_val_m s := ⟨g,z,gw,go⟩
   have hit : x.two_d y (fun a b => Rd_entry_d a b G) := by
@@ -70,15 +70,15 @@ variable (x : Dj_val_m s)
 theoremₛ calc_l {p} (px : M.mem p X) :
     ∃ y : Dj_val_m s, ∀ i, M.mem i s.v → ∀ a b, x.at_d i a → y.at_d i b → Ra_tm_d k X h.S p a b := by
   have vx := ((s.win.pool _).mp x.member).2
-  obtain_dep ⟨a,ax,read⟩ := h.term_l Z vx
-  obtain_dep ⟨q,qx,comp⟩ := (h.base_l Z).comp_l k ax px
-  obtain_dep ⟨f,fw,val⟩ := h.realize_l Z s.low s.win.pool qx
-  obtain_dep ⟨z,_,fz⟩ := t.total_l Z s fw
+  haveₛ⟨a,ax,read⟩ := h.term_l Z vx
+  haveₛ⟨q,qx,comp⟩ := (h.base_l Z).comp_l k ax px
+  haveₛ⟨f,fw,val⟩ := h.realize_l Z s.low s.win.pool qx
+  haveₛ⟨z,_,fz⟩ := t.total_l Z s fw
   refine ⟨⟨f,z,fw,fz⟩,?_⟩
   intro i iv u v iu iv'
   have b := h.base_l Z
   have fn := h.grade.functions_l.1
-  obtain_dep ⟨w,_,out,_⟩ := ra_tm_function_l Z b.trans b.closed fn p px u (x.mem_l iu)
+  haveₛ⟨w,_,out,_⟩ := ra_tm_function_l Z b.trans b.closed fn p px u (x.mem_l iu)
   have eq := (comp (read i u iu) out).unique_l Z b.trans b.closed fn ((val i iv v).mp iv')
   exact eq ▸ out
 

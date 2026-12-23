@@ -21,7 +21,7 @@ private theoremₛ il_archive_slot_closed_l {d} (H a x : Term d) (c : Option (Te
     (il_archive_slot_m H a x c).FreeClosed := by
   rcases c with _ | ⟨E,k⟩
   · balance [rd_entry0_m_freeClosed]
-  · obtain_dep ⟨hE,hk⟩ := hc E k rfl
+  · haveₛ⟨hE,hk⟩ := hc E k rfl
     exact ⟨⟨rfl,by simpa using hE⟩,rd_entry0_m_freeClosed _ _ _ rfl (by simpa using ha) (by simpa using hk),
       rd_entry0_m_freeClosed _ _ _ rfl (by simpa using hx) (by simpa using hH)⟩
 
@@ -136,8 +136,8 @@ private theoremₛ il_archive_core_sat_l (ext K)
     rfl
   refine (rt_exists_sat_l ρ _).trans ⟨?_,?_⟩
   · rintro ⟨a,ha⟩
-    obtain_dep ⟨dw,rp,he,hr,hh,v,vd,bad,atFixed⟩ := (body a).mp ha
-    obtain_dep ⟨z,zw⟩ := inh
+    haveₛ⟨dw,rp,he,hr,hh,v,vd,bad,atFixed⟩ := (body a).mp ha
+    haveₛ⟨z,zw⟩ := inh
     let e : Rt_env (ω.eval ρ) 23 := Fin.lastCases ⟨z,zw⟩ (fun i => ⟨v i,dw _ (vd i)⟩)
     have atIndex (i : Fin 23) : (e i.castSucc).val = v i := by simp only [e,Fin.lastCases_castSucc]
     refine_pack ⟨a 0,a 1,e,dw,rp,fun i => (atIndex i).symm ▸ vd i,?_,he,⟨a 2,hr⟩,a 3,hh,?_⟩
@@ -260,7 +260,7 @@ theoremₛ il_param_archive_sat_l (ext K)
     rfl
   constructor
   · rintro ⟨a,ha⟩
-    obtain_dep ⟨iw,ew,rank,ref,dw,rp,he,hr,hh,v,vd,bad,fixed⟩ := (body a).mp ha
+    haveₛ⟨iw,ew,rank,ref,dw,rp,he,hr,hh,v,vd,bad,fixed⟩ := (body a).mp ha
     let e : Rt_env (ω.eval ρ) 23 := Fin.lastCases ⟨z,zw⟩ (fun i => ⟨v i,dw _ (vd i)⟩)
     have atIndex (i : Fin 23) : (e i.castSucc).val = v i := by simp only [e,Fin.lastCases_castSucc]
     refine_pack ⟨a 4,a 5,a 6,a 7,a 8,a 9,iw,ew,rank,ref,a 0,a 1,e,dw,rp,

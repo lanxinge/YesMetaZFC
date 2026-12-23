@@ -24,10 +24,10 @@ private theoremₛ image_down_dense_l (O : Cond_order_d M P R z) (L : Cond_order
     (hE : ∀ x, M.mem x E ↔ M.mem x Q ∧ ∃ a b, M.mem a D ∧ Entry_d M a b F ∧ Entry_d M x b S)
     (hd : Dense_d M P R z (fun a => M.mem a D) p) : Dense_d M Q S w (fun x => M.mem x E) q := by
   intro x hx
-  obtain_dep ⟨r, hr, hred⟩ := reg_reduce_below_l O L h hx.1 hx.2.1 hpq hx.2.2
-  obtain_dep ⟨a, ha, haD⟩ := hd r hr
+  haveₛ⟨r, hr, hred⟩ := reg_reduce_below_l O L h hx.1 hx.2.1 hpq hx.2.2
+  haveₛ⟨a, ha, haD⟩ := hd r hr
   obtain ⟨b, hab⟩ := h.total a ha.1 ha.2.1
-  obtain_dep ⟨y, hy, hyb⟩ := hred a b hab ha.2.2
+  haveₛ⟨y, hy, hyb⟩ := hred a b hab ha.2.2
   balance [hy.1]
 
 /-- 完全嵌入的像被任意目标泛型命中。 -/
@@ -36,13 +36,13 @@ theoremₛ Reg_embed_d.pull_inhabited_l (h : Reg_embed_d M P R z Q S w F)
     {V} (generic : Generic_d M Q S w V) : ∃ p, Pull_generic_d M F V p := by
   obtainₛ x from generic.inhabited
   obtain ⟨E,members⟩ := image_down_set_l hZF F Q S P
-  obtain_dep ⟨y,hy,yE⟩ := generic.meets x hx E (by
+  haveₛ⟨y,hy,yE⟩ := generic.meets x hx E (by
     intro q hq
-    obtain_dep ⟨r,hr,nz,red⟩ := h.reduction q hq.1 hq.2.1
+    haveₛ⟨r,hr,nz,red⟩ := h.reduction q hq.1 hq.2.1
     obtain ⟨v,rv⟩ := h.total r hr nz
-    obtain_dep ⟨s,hs,sv⟩ := red r v rv (O.refl r hr)
+    haveₛ⟨s,hs,sv⟩ := red r v rv (O.refl r hr)
     balance [hs.1])
-  obtain_dep ⟨_,p,q,_,pq,yq⟩ := (members y).mp yE
+  haveₛ⟨_,p,q,_,pq,yq⟩ := (members y).mp yE
   exact ⟨p,q,pq,generic.upward y q hy (h.domain p q pq).2.2.1 yq⟩
 
 /-- 命中局部映射的目标泛型回拉为源泛型，满足全部内部稠密要求。 -/
@@ -52,8 +52,8 @@ theoremₛ reg_generic_l (O L hZF) (h : Reg_map_d M P R z Q S w F)
   have accept {x D E} (hx : V x)
       (hE : ∀ x, M.mem x E ↔ M.mem x Q ∧ ∃ p y, M.mem p D ∧ Entry_d M p y F ∧ Entry_d M x y S)
       (hd : Dense_d M Q S w (fun y => M.mem y E) x) : ∃ p, Pull_generic_d M F V p ∧ M.mem p D := by
-    obtain_dep ⟨q, hq, hqE⟩ := hV.meets x hx E hd
-    obtain_dep ⟨_, p, y, hpD, hpy, hqy⟩ := (hE q).mp hqE
+    haveₛ⟨q, hq, hqE⟩ := hV.meets x hx E hd
+    haveₛ⟨_, p, y, hpD, hpy, hqy⟩ := (hE q).mp hqE
     exact ⟨p, ⟨y, hpy, hV.upward q y hq (h.domain p y hpy).2.2.1 hqy⟩, hpD⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rintro p ⟨q, hpq, _⟩
@@ -64,20 +64,20 @@ theoremₛ reg_generic_l (O L hZF) (h : Reg_map_d M P R z Q S w F)
     obtain ⟨y, hqy⟩ := h.total q hq hqz
     exact ⟨y, hqy, by balance [hV.upward, (h.domain q y hqy).2.2.1, h.mono]⟩
   · rintro p q ⟨x, hpx, hx⟩ ⟨y, hqy, hy⟩
-    obtain_dep ⟨u, hu, hux, huy⟩ := hV.directed x y hx hy
+    haveₛ⟨u, hu, hux, huy⟩ := hV.directed x y hx hy
     obtainₛ D, hD' := ⟪r ∈ P | Below_d(P, R, z, r, p) ∧ entry_sat_l(r, q, R)⟫
     have hD r : M.mem r D ↔ Below_d M P R z r p ∧ Entry_d M r q R :=
       (hD' r).trans ⟨And.right, fun h => ⟨h.1.1, h⟩⟩
     obtainₛ E from image_down_set_l hZF F Q S D
-    obtain_dep ⟨r, hr, hrD⟩ := accept hu hE (by
+    haveₛ⟨r, hr, hrD⟩ := accept hu hE (by
       intro v hv
       have hvx := L.trans v u x hv.1 (hV.proper u hu).1 (h.domain p x hpx).2.2.1 hv.2.2 hux
       have hvy := L.trans v u y hv.1 (hV.proper u hu).1 (h.domain q y hqy).2.2.1 hv.2.2 huy
-      obtain_dep ⟨a, ha, hred⟩ := reg_reduce_below_l O L h hv.1 hv.2.1 hpx hvx
-      obtain_dep ⟨b, hb, hbq, hred'⟩ := red_refine_l O L h hv.1 ha.1 ha.2.1 hred hqy hvy
+      haveₛ⟨a, ha, hred⟩ := reg_reduce_below_l O L h hv.1 hv.2.1 hpx hvx
+      haveₛ⟨b, hb, hbq, hred'⟩ := red_refine_l O L h hv.1 ha.1 ha.2.1 hred hqy hvy
       have hbD := (hD b).mpr ⟨below_trans_l O (h.domain p x hpx).1 hb ha, hbq⟩
       obtain ⟨c, hbc⟩ := h.total b hb.1 hb.2.1
-      obtain_dep ⟨j, hj, hjc⟩ := hred' b c hbc (O.refl b hb.1)
+      haveₛ⟨j, hj, hjc⟩ := hred' b c hbc (O.refl b hb.1)
       balance [hj.1])
     exact ⟨r, hr, ((hD r).mp hrD).1.2.2, ((hD r).mp hrD).2⟩
   · rintro p ⟨q, hpq, hq⟩ D hd

@@ -29,10 +29,10 @@ theoremₛ dj_common_index_l (Z : M.Models ZF) {D X U E Y W a} (oa : M.IsOrdinal
     funext i x
     apply propext
     simp only [g, schema_eval, dj_index_value_sat_l k]; rfl
-  obtain_dep ⟨δ, ha, lim, fd, gd, cofinal⟩ := ZF.normal_common_fixed_limit_l Z I ρ f g
+  haveₛ⟨δ, ha, lim, fd, gd, cofinal⟩ := ZF.normal_common_fixed_limit_l Z I ρ f g
     (rf.symm ▸ dj_index_normal_l Z left) (rg.symm ▸ dj_index_normal_l Z right) oa
-  obtain_dep ⟨α, L, Q, G, K, V, hs, p⟩ := left.at_l lim.1
-  obtain_dep ⟨β, l, q, g', b, u, ht, r⟩ := right.at_l lim.1
+  haveₛ⟨α, L, Q, G, K, V, hs, p⟩ := left.at_l lim.1
+  haveₛ⟨β, l, q, g', b, u, ht, r⟩ := right.at_l lim.1
   exact ⟨δ, α, L, Q, G, K, V, β, l, q, g', b, u, ha, lim, hs, p,
     (p.index_value_iff_l Z hs.predecessor_mem).mp (rf ▸ fd), ht, r,
     (r.index_value_iff_l Z ht.predecessor_mem).mp (rg ▸ gd), fun x hx =>

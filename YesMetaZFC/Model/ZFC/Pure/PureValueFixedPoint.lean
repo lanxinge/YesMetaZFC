@@ -37,7 +37,7 @@ theoremₛ equation (hℳ) (kind : Kind) (carrier interpretation symbols assignm
   apply (body_correct hℳ carrier interpretation symbols assignment _ _).trans
   constructor
   · rintro ⟨other,l,c,r,hEqual,hCondition⟩
-    obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
+    haveₛ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
     exact hCondition
   · balance via []
 

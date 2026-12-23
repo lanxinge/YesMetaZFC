@@ -16,7 +16,7 @@ theoremₛ Smap_d.inclusion_selem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Int
     {ω c d X R Y S j : M.Domain} (sub : Ssub_d I c d X R Y S)
     (map : Smap_d I ω d c Y X j) (fixed : ∀ x y, M.PairMember I x y j → x = y) :
     Selem_d I ω c d := by
-  obtain_dep ⟨_,C,codes,truth⟩ := map
+  haveₛ⟨_,C,codes,truth⟩ := map
   refine_pack ⟨X,R,Y,S,C,sub,codes,fun a f ha hf => ?_⟩
   exact (truth a f f ha hf (hf.mono_target_l I sub.subset)
     (fun _ _ x y edge image => fixed x y image ▸ edge)).symm
@@ -33,7 +33,7 @@ theoremₛ image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S}
     (image_subset_iff_l e inj full).mpr sub.subset,fun a b => ?_⟩
   constructor
   · intro edge
-    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full sub.target.2.2.1 a b).mp edge
+    haveₛ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full sub.target.2.2.1 a b).mp edge
     balance via [sub.relation, image_member_l e inj full, entry]
   · rintro ⟨ha,hb,rel⟩
     obtain ⟨x,hx,rfl⟩ := (full Y a).mp ha
@@ -49,11 +49,11 @@ include hM hN
 theoremₛ image_selem_iff_l {ω c d X R Y S}
     (hω : M.IsOmega ω) (hω' : N.IsOmega (e ω)) (sub : Ssub_d I c d X R Y S) :
     Selem_d I ω c d ↔ Selem_d J (e ω) (e c) (e d) := by
-  obtain_dep ⟨j,id,read⟩ := smap_identity_l I hM (X := Y) (c := d) hω
+  haveₛ⟨j,id,read⟩ := smap_identity_l I hM (X := Y) (c := d) hω
   haveₛ sub' := image_ssub_l via [ZF.modelsKP hN, sub]
   have fixed x y (xy : M.PairMember I x y j) : x = y := ((read x y).mp xy).2
   have fixed' x y (xy : N.PairMember J x y (e j)) : x = y := by
-    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full id.1.1.1.1 x y).mp xy
+    haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full id.1.1.1.1 x y).mp xy
     exact congrArg e (fixed a b ab)
   constructor
   · intro elem

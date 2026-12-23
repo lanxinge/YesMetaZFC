@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerComposition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 按层进行有界二元分离并用替换收集全部结果
 -/
@@ -31,8 +32,8 @@ include t
 
 theoremₛ align_l {R S} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω δ j H S) :
     ∃ n B C, Dj_batch_d Λ ω δ j H R n B ∧ Dj_batch_d Λ ω δ j H S n C := by
-  obtain_dep ⟨n, B, l⟩ := (dj_good_iff_l).mp r
-  obtain_dep ⟨m, C, h⟩ := (dj_good_iff_l).mp s
+  haveₛ⟨n, B, l⟩ := (dj_good_iff_l).mp r
+  haveₛ⟨m, C, h⟩ := (dj_good_iff_l).mp s
   have ow := t.omega.isOrdinal k
   rcases ow.compare_eq_l Z.1 l.start h.start with eq | lt | gt
   · subst m
@@ -50,8 +51,8 @@ theoremₛ previous_l {n m} (nw) (mn : M.SuccessorOf m n)
   have ow := t.omega.isOrdinal k
   have nb : M.mem n b.i := ((ow.compare_eq_l Z.1 nw b.iw).resolve_left fun e =>
     bm (e ▸ mn.predecessor_mem)).resolve_right fun h => bm ((mn b.i).mpr (.inl h))
-  obtain_dep ⟨i, iw, bi⟩ := Structure.IsOmega.exists_predecessor_of_mem_of_nonempty Z t.omega b.iw ⟨n, nb⟩
-  obtain_dep ⟨a, rfl⟩ := t.log.node_l Z iw
+  haveₛ⟨i, iw, bi⟩ := Structure.IsOmega.exists_predecessor_of_mem_of_nonempty Z t.omega b.iw ⟨n, nb⟩
+  haveₛ⟨a, rfl⟩ := t.log.node_l Z iw
   refine ⟨a, bi, fun h => ?_⟩
   rcases (bi n).mp nb with lt | eq
   · exact KP.mem_irrefl_d k n (((ow.mem nw).transitive _ h) n lt)
@@ -94,27 +95,27 @@ theoremₛ rows_l :
   obtainₛ A, tail := ⟪z ∈ ω | z ∉ n⟫
   have ex i (ia : M.mem i A) : ∃ T, ψ.denote ρ i T ∧ M.mem T Λ ∧ ∀ U, ψ.denote ρ i U → U = T := by
     obtain ⟨iw, hin⟩ := (tail i).mp ia
-    obtain_dep ⟨a, rfl⟩ := t.log.node_l Z iw
-    obtain_dep ⟨P, lp, cp, _⟩ := l.row a hin
-    obtain_dep ⟨Q, rq, cq, _⟩ := r.row a hin
+    haveₛ⟨a, rfl⟩ := t.log.node_l Z iw
+    haveₛ⟨P, lp, cp, _⟩ := l.row a hin
+    haveₛ⟨Q, rq, cq, _⟩ := r.row a hin
     obtain ⟨p, _, cd, cw, _⟩ := (t.present_l Z a).base_l Z
     chaseₛ [(p.inject_l Z)] at d as ⟨c, ca, dc⟩
-    obtain_dep ⟨T, ct, out⟩ := t.host.relation_l Z cd φ (dj_row_env_l a.D a.W P Q c)
+    haveₛ⟨T, ct, out⟩ := t.host.relation_l Z cd φ (dj_row_env_l a.D a.W P Q c)
       (by rowₛ [t.host.trans_l Z _ cd _ ca])
     have spec := t.build_l Z φ a lp rq dc
     exact ⟨T, (read _ _).mpr ((spec T).mpr out), ct, fun U h => Z.1.eq_of_same_members U T fun z =>
       ((spec U).mp ((read _ _).mp h) z).trans (out z).symm⟩
   have total i ia := (ex i ia).imp fun _ h => h.1
-  obtain_dep ⟨D, bound⟩ := ZF.collection_exists_d Z ψ ρ A total
+  haveₛ⟨D, bound⟩ := ZF.collection_exists_d Z ψ ρ A total
   have single i (hi : M.mem i A) x y (hx : ψ.denote ρ i x) (hy : ψ.denote ρ i y) : x = y := by
-    obtain_dep ⟨_, _, _, eq⟩ := ex i hi
+    haveₛ⟨_, _, _, eq⟩ := ex i hi
     exact (eq x hx).trans (eq y hy).symm
-  obtain_dep ⟨E, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (target := D) total single (by
+  haveₛ⟨E, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (target := D) total single (by
     balance via [])
   refine ⟨E, ?_⟩
   intro a an P Q c lp rq dc
   have ia := (tail _).mpr ⟨a.iw, an⟩
-  obtain_dep ⟨T, h, ct, _⟩ := ex a.i ia
+  haveₛ⟨T, h, ct, _⟩ := ex a.i ia
   have entry := (spec a.i T).mpr ⟨ia, h⟩
   have out := (t.build_l Z φ a lp rq dc T).mp ((read _ _).mp h)
   refine ⟨T, ⟨entry, fun U u => fn.1.2 a.i U T u entry⟩, ct, ?_⟩
@@ -123,7 +124,7 @@ theoremₛ rows_l :
   · rintro ⟨z, xy, zt⟩
     chaseₛ
   · intro h
-    obtain_dep ⟨z, xy⟩ := I.total x y
+    haveₛ⟨z, xy⟩ := I.total x y
     exact ⟨z, xy, (out z).mpr ⟨x, xd, y, yd, xy, h⟩⟩
 
 end Dj_tower_d

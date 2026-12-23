@@ -54,7 +54,7 @@ theoremₛ name_generic_countable_l (G H : BV_graph.{u, v} B)
     (g : Nat → G.Domain) (hg : ∀ a, ∃ n, g n = a)
     (f : Nat → H.Domain) (hf : ∀ b, ∃ n, f n = b) (p : Pos_l 𝔹.toBA_alg) :
     ∃ U : Filter_l 𝔹.toBA_alg, U.Maximal_l ∧ U.mem p.1 ∧ Name_generic_l 𝔹 U G H := by
-  obtain_dep ⟨U, hU, hp, hu⟩ := generic_ultrafilter_grid_l 𝔹.toBA_alg
+  haveₛ⟨U, hU, hp, hu⟩ := generic_ultrafilter_grid_l 𝔹.toBA_alg
     (fun i j => name_dense_l 𝔹 G H (g i) (f j))
     (fun i j => name_dense_dense_l 𝔹 G H (g i) (f j))
     (fun i j => name_dense_lower_l 𝔹 G H (g i) (f j)) p

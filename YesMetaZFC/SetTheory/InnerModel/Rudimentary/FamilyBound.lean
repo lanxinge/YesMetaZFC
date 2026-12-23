@@ -31,7 +31,7 @@ theoremₛ ri_member_sat_l (hKP : M.Models KP) .. (ρ : Env M n) (k a b t) :
   have hr : (if ri_right_l k true false then a.eval ρ else b.eval ρ) =
       ri_right_l k (a.eval ρ) (b.eval ρ) := by cases k <;> rfl
   simp only [ri_member_read_l hKP.1 k, Ri_member_bounds_d, hl, hr]
-  obtain_dep ⟨V, hv⟩ := rd_fun_exists_l hKP (ri_symbol_l k) (a.eval ρ) (b.eval ρ) (a.eval ρ)
+  haveₛ⟨V, hv⟩ := rd_fun_exists_l hKP (ri_symbol_l k) (a.eval ρ) (b.eval ρ) (a.eval ρ)
   exact (((ri_image_value_l k _ _ _ V).mpr hv) (t.eval ρ)).symm.trans (hv (t.eval ρ))
 
 private set_predicate Rd_opair_bounds_d / rd_opair_member_m (a b t) in M :=
@@ -107,7 +107,7 @@ theoremₛ rt_pair_to_opair_l {U V W}
     (h : ∀ a b p, M.mem a U → M.mem b U → Pair_d M p a b → M.mem p V)
     (g : ∀ a b p, M.mem a V → M.mem b V → Pair_d M p a b → M.mem p W)
     {a b p} (ha : M.mem a U) (hb : M.mem b U) (hp : KPair_d M p a b) : M.mem p W := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := hp
+  haveₛ⟨s, t, hs, ht, hp⟩ := hp
   exact g s t p (h a a s ha ha (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩))
     (h a b t ha hb ht) hp
 
@@ -136,21 +136,21 @@ theoremₛ rd_output_bound_l {U V₁ V₂ V₃ V₄ T} (hu : M.TransitiveSet U)
   | pair => exact ht.elim (fun h => h ▸ old a ha) (fun h => h ▸ old b hb)
   | diff => balance [old, hu, ht.1]
   | prod =>
-    obtain_dep ⟨x, y, hx, hy, hp⟩ := ht
+    haveₛ⟨x, y, hx, hy, hp⟩ := ht
     balance [incl, u₄, u₃, pair, hu]
   | mid =>
-    obtain_dep ⟨x, y, z, hy, he, hp⟩ := ht
+    haveₛ⟨x, y, z, hy, he, hp⟩ := ht
     balance [triple, (entry hb he).1, hu, (entry hb he).2]
   | last =>
-    obtain_dep ⟨x, y, z, hz, he, hp⟩ := ht
+    haveₛ⟨x, y, z, hz, he, hp⟩ := ht
     balance [triple, (entry hb he).1, (entry hb he).2, hu]
-  | union => obtain_dep ⟨x, hx, ht⟩ := ht; exact old t (hu x (hu a ha x hx) t ht)
-  | range => obtain_dep ⟨x, he⟩ := ht; exact old t (entry ha he).2
+  | union => haveₛ⟨x, hx, ht⟩ := ht; exact old t (hu x (hu a ha x hx) t ht)
+  | range => haveₛ⟨x, he⟩ := ht; exact old t (entry ha he).2
   | mem =>
-    obtain_dep ⟨x, y, hx, hy, _, hp⟩ := ht
+    haveₛ⟨x, y, hx, hy, _, hp⟩ := ht
     balance [incl, u₄, u₃, pair, hu]
   | fibers =>
-    obtain_dep ⟨y, hy, hf⟩ := ht
+    haveₛ⟨y, hy, hf⟩ := ht
     balance [fiber, hu]
   | opair =>
     have bound (hp : Pair_d M t a b) := incl t (u₄ t (u₃ t (u₂ t (p₁ a b t ha hb hp))))
@@ -167,19 +167,19 @@ theoremₛ rd_family_bound_l (hKP : M.Models KP) {C U} (hC : Rd_closed_d C)
     (hU : M.mem U C) (hu) :
     ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.MemberSubset U T ∧
       ∀ k a b c t, M.mem a U → M.mem b U → M.mem c U → Rd_mem_d k a b c t → M.mem t T := by
-  obtain_dep ⟨V₁, h₁C, h₁, u₁, p₁⟩ := rt_pair_hull_l hKP hC hU hu
-  obtain_dep ⟨V₂, h₂C, h₂, u₂, p₂⟩ := rt_pair_hull_l hKP hC h₁C h₁
-  obtain_dep ⟨V₃, h₃C, h₃, u₃, p₃⟩ := rt_pair_hull_l hKP hC h₂C h₂
-  obtain_dep ⟨V₄, h₄C, h₄, u₄, p₄⟩ := rt_pair_hull_l hKP hC h₃C h₃
-  obtain_dep ⟨F, hFC, hF⟩ := rt_fibers_l hKP hC hU hu
-  obtain_dep ⟨T, hTC, hT⟩ := hC.union_l hKP h₄C hFC
+  haveₛ⟨V₁, h₁C, h₁, u₁, p₁⟩ := rt_pair_hull_l hKP hC hU hu
+  haveₛ⟨V₂, h₂C, h₂, u₂, p₂⟩ := rt_pair_hull_l hKP hC h₁C h₁
+  haveₛ⟨V₃, h₃C, h₃, u₃, p₃⟩ := rt_pair_hull_l hKP hC h₂C h₂
+  haveₛ⟨V₄, h₄C, h₄, u₄, p₄⟩ := rt_pair_hull_l hKP hC h₃C h₃
+  haveₛ⟨F, hFC, hF⟩ := rt_fibers_l hKP hC hU hu
+  haveₛ⟨T, hTC, hT⟩ := hC.union_l hKP h₄C hFC
   have incl x hx := (hT x).mpr (Or.inl hx)
   have old x hx := incl x (u₄ x (u₃ x (u₂ x (u₁ x hx))))
   refine ⟨T, hTC, ?_, old, rd_output_bound_l hu ⟨u₁, p₁⟩ ⟨u₂, p₂⟩ ⟨u₃, p₃⟩ ⟨u₄, p₄⟩ incl ?_⟩
   · intro t ht x hx
     rcases (hT t).mp ht with ht | ht
     · balance [incl, h₄]
-    · obtain_dep ⟨a, b, ha, _, hf⟩ := (hF t).mp ht
+    · haveₛ⟨a, b, ha, _, hf⟩ := (hF t).mp ht
       exact old x (rd_entry_transitive_l hu ha ((hf x).mp hx)).1
   · intro a b t ha hb hf
     exact (hT t).mpr (Or.inr ((hF t).mpr ⟨a, b, ha, hb, hf⟩))

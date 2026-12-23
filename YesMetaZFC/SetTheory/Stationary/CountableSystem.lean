@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableExtension
 import YesMetaZFC.SetTheory.Stationary.CountableTransition
 import YesMetaZFC.SetTheory.Stationary.CountableStageLimit
 import YesMetaZFC.SetTheory.Stationary.CountableRawLimit
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableStageQuotient
 /-! # 上商中的阶段像是实际低塔商 -/
@@ -36,7 +37,7 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   have hH y : E.mem y H ↔ ∃ a, G₀ a ∧ e a = y :=
     (trace y).trans ⟨fun ⟨a,ha,hg,eq⟩ => ⟨a,⟨ha,hg⟩,eq⟩,
       fun ⟨a,⟨ha,hg⟩,eq⟩ => ⟨a,ha,hg,eq⟩⟩
-  obtain_dep ⟨A',allowed⟩ := fe_allowed_exists_l hE (e V) (e V) H
+  haveₛ⟨A',allowed⟩ := fe_allowed_exists_l hE (e V) (e V) H
   have reps x : E.mem x A' ↔ ∃ r : Ft_rep_m I G₀, Fe_bounded_d hZF V r ∧ e r.graph = x := by
     constructor
     · intro hx
@@ -46,17 +47,17 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
         ⟨hr.1,r.condition,r.generic,hr.2⟩
   have into : E.MemberSubset A' A := by
     intro x hx
-    obtain_dep ⟨r,hr,eq⟩ := (reps x).mp hx
+    haveₛ⟨r,hr,eq⟩ := (reps x).mp hx
     exact (quot.representatives x).mpr ⟨ct_factor_rep_l hZF r,hr,eq⟩
   obtainₛ q', rel := ⟪q ↾ A'⟫ using J
   have image y : E.mem y B ↔ ∃ x, Rd_entry_d x y q' := by
     constructor
     · intro hy
-      obtain_dep ⟨r,hr,ha,edge⟩ := (fillₛ fe_stage_read_l via [hE.1, y]).mp hy
+      haveₛ⟨r,hr,ha,edge⟩ := (fillₛ fe_stage_read_l via [hE.1, y]).mp hy
       let s : Ft_rep_m I G₀ := ⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨ha,r.generic⟩⟩
       exact ⟨e r.graph,(rel.2 _ _).mpr ⟨(reps _).mpr ⟨s,hr,rfl⟩,edge⟩⟩
     · rintro ⟨x,hx⟩
-      obtain_dep ⟨hxA,edge⟩ := (rel.2 _ _).mp hx
+      haveₛ⟨hxA,edge⟩ := (rel.2 _ _).mp hx
       obtain ⟨r,hr,rfl⟩ := (reps x).mp hxA
       exact (fillₛ fe_stage_read_l via [hE.1, y]).mpr
         ⟨ct_factor_rep_l hZF r,hr,r.generic.1,edge⟩
@@ -70,7 +71,7 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   have lr x y : Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := edge x y
   refine_pack ⟨A',q',L',⟨reps,fn,image,?_,?_,?_⟩,rel.2,lr⟩
   · intro p hp
-    obtain_dep ⟨x,y,code⟩ := relation.1 p hp
+    haveₛ⟨x,y,code⟩ := relation.1 p hp
     balance via [(lr x y).mp ⟨p,code,hp⟩]
   · intro r s x y hr hs rx sy
     let rt := ct_factor_rep_l hZF r
@@ -119,7 +120,7 @@ theoremₛ sh14_context_l {ω η L o δ V ρ K m W P R}
     ∃ U a, M.IsPowerSetOf U K ∧ Ct_cond_d 𝕀 ω W a ∧
       (∀ b, Ct_cond_d 𝕀 ω V b → ∃ c, Ct_cond_d 𝕀 ω W c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b) ∧
       ∀ G, Generic_d M P R P G → G a → Cr_context_d hZFC ω m W P R a U K η L ρ G := by
-  obtain_dep ⟨U,a,power,condition,union,members,compatible⟩ := fillₛ sh14_condition_l via []
+  haveₛ⟨U,a,power,condition,union,members,compatible⟩ := sh14_condition_l via []
   exact_pack ⟨U,a,power,condition,compatible,fun G generic ga =>
     ⟨hω,rankm,carrier,order,generic,ga,union,(fun X hx => (members X).mp hx),power,fn,woodin,rankρ,bound,below⟩⟩
 
@@ -142,20 +143,19 @@ theoremₛ sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q} {G}
           Fe_quotient_d Z₀ (G := fun p => M.mem p Q ∧ G p) e V A' q' B L' ∧
           (∀ x y, Rd_entry_d x y q' ↔ E.mem x A' ∧ Rd_entry_d x y q) ∧
           ∀ x y, Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := by
-  obtain_dep ⟨Q',S,small',read,_,lowGeneric,_,H,hHU,trace,groundGeneric⟩ :=
-    (fillₛ fe_countable_generic_l via [])
+  haveₛ⟨Q',S,small',read,_,lowGeneric,_,H,hHU,trace,groundGeneric⟩ := fe_countable_generic_l via []
   have eq := Z₀.1.eq_of_same_members Q' Q (fun p => (small' p).trans (small p).symm)
   subst Q'
-  obtain_dep ⟨A',q',L',lowQuot,project,relation⟩ := fillₛ fe_stage_quotient_l via [quot]
+  haveₛ⟨A',q',L',lowQuot,project,relation⟩ := fe_stage_quotient_l via [quot]
   refine_pack ⟨?_,S,read,lowGeneric,H,hHU,trace,groundGeneric,A',q',L',lowQuot,project,relation⟩
-  obtain_dep ⟨p,hp,gp⟩ := lowGeneric.inhabited
+  haveₛ⟨p,hp,gp⟩ := lowGeneric.inhabited
   have limitm := (measurable.regular_l 𝕀 Z₀).isLimitOrdinal
   have hpV := (ZF.v_mono_l 𝕀 Z₀ low rank (measurable.1.1.transitive δ hδ)) p ((small p).mp hp).1.1
-  obtain_dep ⟨z, hzV⟩ : ∃ z, M.mem z V := by balance via []
+  obtain ⟨z, hzV⟩ : ∃ z, M.mem z V := by balance via []
   haveₛ algebra := sc_v_algebra_l via [rank]
-  obtain_dep ⟨s,hsV,pair⟩ := algebra.pair z z hzV hzV
+  haveₛ⟨s,hsV,pair⟩ := algebra.pair z z hzV hzV
   obtainₛ g, fn, _ := ⟪p ↦ z⟫ using 𝕀 via ((pair z).mpr (Or.inl rfl))
-  obtain_dep ⟨T,hTV,product⟩ := algebra.product p s hpV hsV
+  haveₛ⟨T,hTV,product⟩ := algebra.product p s hpV hsV
   have hgV := v_subset_mem_l 𝕀 rank hTV (fun t ht => (product t).mpr ((fn0_of_function_l (ZF.modelsKP Z₀) fn).1 t ht))
   obtainₛ Wₚ, up := ⟪⋃p⟫
   let r : Ft_rep_m 𝕀 G := ⟨p,Wₚ,up,g,fn.1,fn.2.1,gp⟩

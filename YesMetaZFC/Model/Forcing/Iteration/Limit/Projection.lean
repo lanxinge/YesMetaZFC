@@ -24,11 +24,11 @@ theoremₛ row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
   letₛ Z := ⟪⋃(⋃X as Y)⟫
   have bounded p (hp : Row_lim_d I k ω σ F p) : M.MemberSubset p Z := by
     intro v hv
-    obtain_dep ⟨i, s, his⟩ := hp.1.graph v hv
-    obtain_dep ⟨α, hα, hiα⟩ := (hσ i).mp (hp.1.domain i s ⟨v, his, hv⟩)
+    haveₛ⟨i, s, his⟩ := hp.1.graph v hv
+    haveₛ⟨α, hα, hiα⟩ := (hσ i).mp (hp.1.domain i s ⟨v, his, hv⟩)
     obtainₛ B from (h.conditions.2.2 α).mp hα
-    obtain_dep ⟨a, ha, hap⟩ := hp.2.2 α B hB
-    obtain_dep ⟨w, hw, hwa⟩ := (hap.2 i s).mpr ⟨hiα, v, his, hv⟩
+    haveₛ⟨a, ha, hap⟩ := hp.2.2 α B hB
+    haveₛ⟨w, hw, hwa⟩ := (hap.2 i s).mpr ⟨hiα, v, his, hv⟩
     have hva := (kpair_unique_l M hZF.1 hw his) ▸ hwa
     exact (hZ v).mpr ⟨a, (hY a).mpr ⟨B, (hX B).mpr ⟨α, hB⟩, ha⟩, hva⟩
   letₛ D := ⟪p ∈ (𝒫(Z) as P) | Row_lim_d[k] (ω, σ, F, p)⟫ using I with hD'
@@ -44,15 +44,15 @@ theoremₛ row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
     refl := by
       intro p hp
       refine (hV p p).mpr ⟨hp, hp, fun α R hR a b ha hb => ?_⟩
-      obtain_dep ⟨B, hB, hs⟩ := stage α R hR
+      haveₛ⟨B, hB, hs⟩ := stage α R hR
       have he := ha.eq hZF.1 hb
       subst b
       balance [hs.order.refl, pre]
     trans := by
       intro p q r hp hq hr hpq hqr
       refine (hV p r).mpr ⟨hp, hr, fun α R hR a c ha hc => ?_⟩
-      obtain_dep ⟨B, hB, hs⟩ := stage α R hR
-      obtain_dep ⟨b, hb, hbq⟩ := ((hD q).mp hq).2.2 α B hB
+      haveₛ⟨B, hB, hs⟩ := stage α R hR
+      haveₛ⟨b, hb, hbq⟩ := ((hD q).mp hq).2.2 α B hB
       exact hs.order.trans a b c (pre hp hB ha) hb (pre hr hB hc)
         (((hV p q).mp hpq).2.2 α R hR a b ha hbq)
         (((hV q r).mp hqr).2.2 α R hR b c hbq hc)
@@ -68,7 +68,7 @@ theoremₛ row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
   refine ⟨D, V, ⟨hσ, hD, hGraph.1, hV⟩, ⟨O, heD, ?_, fun p hp => ((hD p).mp hp).1⟩⟩
   intro p hp
   refine (hV p e).mpr ⟨hp, heD, fun α R hR a b ha hb => ?_⟩
-  obtain_dep ⟨B, hB, hs⟩ := stage α R hR
+  haveₛ⟨B, hB, hs⟩ := stage α R hR
   have he := hb.eq hZF.1 (er α)
   subst b
   balance [hs.top, pre]
@@ -142,18 +142,18 @@ theoremₛ row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
       refine (hD r).mpr ⟨row_splice_row_l (hs.rows q hq) hp'.1 hασ hr,
         row_splice_supp_l I hZF hω (hSupp q hq) hp'.2.1 hr, fun β Q hQ => ?_⟩
       obtainₛ T from (h.relations.2.2 β).mp (idx hQ)
-      obtain_dep ⟨b, _, hb⟩ := hp'.2.2 β Q hQ
-      obtain_dep ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
+      haveₛ⟨b, _, hb⟩ := hp'.2.2 β Q hQ
+      haveₛ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
       obtainₛ x, hx := ⟪r ↾ β⟫ using I
       exact ⟨x, (step β Q T hQ hT x b c hx hb hc).1, hx⟩
     refine ⟨hrD, (hV r p).mpr ⟨hrD, hp, ?_⟩, (hV r q).mpr ⟨hrD, hqD, ?_⟩⟩
     · intro β T hT x b hx hb
       obtainₛ Q from (h.conditions.2.2 β).mp ((h.relations.2.2 β).mpr ⟨T, hT⟩)
-      obtain_dep ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
+      haveₛ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
       exact (step β Q T hQ hT x b c hx hb hc).2.1
     · intro β T hT x c hx hc
       obtainₛ Q from (h.conditions.2.2 β).mp ((h.relations.2.2 β).mpr ⟨T, hT⟩)
-      obtain_dep ⟨b, _, hb⟩ := hp'.2.2 β Q hQ
+      haveₛ⟨b, _, hb⟩ := hp'.2.2 β Q hQ
       exact (step β Q T hQ hT x b c hx hb hc).2.2
   refine_pack ⟨hs.rows, mem, ?_, fun p hp => ((hD p).mp hp).2.2 α B hB, ?_, ?_, lift, ?_, ?_⟩
   · intro p q hp hq
@@ -183,13 +183,13 @@ theoremₛ row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
     obtainₛ Q from (h.conditions.2.2 β).mp ((h.relations.2.2 β).mpr ⟨T, hT⟩)
     have hxQ := row_lim_prefix_l I hZF.1 hu' hQ hx
     rcases compare hQ with hαβ | hβα
-    · obtain_dep ⟨b, hbQ, hb⟩ := hp'.2.2 β Q hQ
+    · haveₛ⟨b, hbQ, hb⟩ := hp'.2.2 β Q hQ
       have hsp := row_splice_cut_l hZF.1 hαβ (hs.rows q hq).graph (hs.rows q hq).domain hy.1 hb.2 hy.2 hr
       have hxb := ((hV u p).mp hup).2.2 β T hT x b hx hb
       have hxq := ((hV u q).mp huq).2.2 β T hT x q hx (self (hs.rows q hq) hαβ)
       exact (h.links α β B R Q T hB hR hQ hT hαβ).splice_glb b a q y x hbQ
         (hb.trans ha hαβ) hq hqa hsp hxQ hxb hxq
-    · obtain_dep ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
+    · haveₛ⟨c, _, hc⟩ := hq'.2.2 β Q hQ
       have he := (hrα.trans hy hβα).eq hZF.1 hc
       subst y
       exact ((hV u q).mp huq).2.2 β T hT x c hx hc
@@ -205,7 +205,7 @@ theoremₛ row_lim_link_l (hZF : M.Models ZF) {δ F H e ω σ k D V α B R}
     rcases compare hQ with hαβ | hβα
     · apply (h.links α β B R Q T hB hR hQ hT hαβ).tail x y a b hxQ hyQ (hx.trans ha hαβ) (hy.trans hb hαβ) hab
       intro c hc
-      obtain_dep ⟨d, hdc, hdd⟩ := hd c hc
+      haveₛ⟨d, hdc, hdd⟩ := hd c hc
       refine ⟨d, hdc, fun z hz => ?_⟩
       obtainₛ r from row_splice_exists_l M hZF α d p
       letₛ r' := ⟪r ↾ β⟫ using I

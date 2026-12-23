@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.Stage.Extension
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Check
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 两个地模型条件序的内部积
 
@@ -23,7 +24,7 @@ structure Prod_d (Q T P U C R : M.Domain) : Prop where
 
 theoremₛ Prod_d.components_l {Q T P U C R c q p} (h : Prod_d hZF Q T P U C R)
     (hc : M.mem c C) (pair : KPair_d M c q p) : M.mem q Q ∧ M.mem p P := by
-  obtain_dep ⟨q',hq,p',hp,pair'⟩ := (h.pair c).mp hc
+  haveₛ⟨q',hq,p',hp,pair'⟩ := (h.pair c).mp hc
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
   exact ⟨hq,hp⟩
 
@@ -36,17 +37,17 @@ theoremₛ product_order_l {Q T P U}
   letₛ R := ⟪c, d ∈ (Q × P as C) |
     ∃ q p r s, KPair_d(c, q, p) ∧ KPair_d(d, r, s) ∧ Entry_d(q, r, T) ∧ Entry_d(p, s, U)⟫ using I with _rel, order
   have coeff {c q p} (hc : M.mem c C) (cp : KPair_d M c q p) : M.mem q Q ∧ M.mem p P := by
-    obtain_dep ⟨q',hq,p',hp,cp'⟩ := (hC c).mp hc
+    haveₛ⟨q',hq,p',hp,cp'⟩ := (hC c).mp hc
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cp cp'
     exact ⟨hq,hp⟩
   refine ⟨C,R,⟨hC,order⟩,⟨?_,?_,?_⟩⟩
   · intro c hc
-    obtain_dep ⟨q,hq,p,hp,cp⟩ := (hC c).mp hc
+    haveₛ⟨q,hq,p,hp,cp⟩ := (hC c).mp hc
     exact (order c c).mpr ⟨hc,hc,q,p,q,p,cp,cp,O.refl q hq,L.refl p hp⟩
   · intro c d e hc hd he cd de
-    obtain_dep ⟨_,_,q,p,r,s,cp,dr,qr,ps⟩ := (order c d).mp cd
-    obtain_dep ⟨_,_,r',s',v,w,dr',ev,rv,sw⟩ := (order d e).mp de
-    obtain_dep ⟨eqr,eqs⟩ := kpair_injective_l M dr' dr
+    haveₛ⟨_,_,q,p,r,s,cp,dr,qr,ps⟩ := (order c d).mp cd
+    haveₛ⟨_,_,r',s',v,w,dr',ev,rv,sw⟩ := (order d e).mp de
+    haveₛ⟨eqr,eqs⟩ := kpair_injective_l M dr' dr
     subst r' s'
     exact (order c e).mpr ⟨hc,he,q,p,v,w,cp,ev,
       O.trans q r v (coeff hc cp).1 (coeff hd dr).1 (coeff he ev).1 qr rv,
@@ -60,7 +61,7 @@ theoremₛ Prod_d.top_l {Q T P U C R b a c}
     (pair : KPair_d M c b a) : M.mem c C ∧ ∀ d, M.mem d C → Entry_d M d c R := by
   have hc := (h.pair c).mpr ⟨b,hb,a,ha,pair⟩
   refine ⟨hc,fun d hd => ?_⟩
-  obtain_dep ⟨q,hq,p,hp,dp⟩ := (h.pair d).mp hd
+  haveₛ⟨q,hq,p,hp,dp⟩ := (h.pair d).mp hd
   exact (h.order d c).mpr ⟨hd,hc,q,p,b,a,dp,pair,qt q hq,pt p hp⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -112,16 +113,16 @@ theoremₛ Prod_d.right_map_l {Q T P U C R b} (product : Prod_d hZF Q T P U C R)
     exact (product.pair_order_l hZF (fn.output_mem_of_pairMember pc) (fn.output_mem_of_pairMember qd)
       ((graph p c).mp pc).2 ((graph q d).mp qd).2).mpr ⟨O.refl b hb,pq⟩
   · intro p q c d pc qd compat
-    obtain_dep ⟨v,vc,vd⟩ := compat
-    obtain_dep ⟨r,hr,s,hs,pair⟩ := (product.pair v).mp vc.1
+    haveₛ⟨v,vc,vd⟩ := compat
+    haveₛ⟨r,hr,s,hs,pair⟩ := (product.pair v).mp vc.1
     exact ⟨s,⟨hs,nz hs,((product.pair_order_l hZF vc.1 (fn.output_mem_of_pairMember pc)
       pair ((graph p c).mp pc).2).mp vc.2.2).2⟩,
       ((product.pair_order_l hZF vc.1 (fn.output_mem_of_pairMember qd) pair ((graph q d).mp qd).2).mp vd).2⟩
   · intro c hc _ _ _ _ _
-    obtain_dep ⟨q,hq,p,hp,pair⟩ := (product.pair c).mp hc
+    haveₛ⟨q,hq,p,hp,pair⟩ := (product.pair c).mp hc
     refine ⟨p,hp,nz hp,fun r d rd rp => ?_⟩
     have hr := fn.input_mem_of_pairMember rd
-    obtain_dep ⟨v,vr⟩ := (I).total q r
+    haveₛ⟨v,vr⟩ := (I).total q r
     have hv := (product.pair v).mpr ⟨q,hq,r,hr,vr⟩
     exact ⟨v,⟨hv,nz hv,(product.pair_order_l hZF hv hc vr pair).mpr ⟨O.refl q hq,rp⟩⟩,
       (product.pair_order_l hZF hv (fn.output_mem_of_pairMember rd) vr ((graph r d).mp rd).2).mpr ⟨top q hq,L.refl r hr⟩⟩
@@ -134,16 +135,16 @@ theoremₛ Prod_d.right_extension_l .. (product O L) (K : Cond_order_d M C R C)
       ∃ e : (extension_l M hZF P U P H).Domain → (extension_l M hZF C R C G).Domain,
         Function.Injective e ∧ (∀ a y, y ∈ e a ↔ ∃ x, x ∈ a ∧ e x = y) ∧
         ∀ x a, Gval_d M P U P H x a → Gval_d M C R C G x (e a) := by
-  obtain_dep ⟨F,fn,graph,map⟩ := product.right_map_l hZF O L hb top
+  haveₛ⟨F,fn,graph,map⟩ := product.right_map_l hZF O L hb top
   obtainₛ c from generic.inhabited
-  obtain_dep ⟨q,hq,p,hp,pair⟩ := (product.pair c).mp (generic.proper c hc).1
+  haveₛ⟨q,hq,p,hp,pair⟩ := (product.pair c).mp (generic.proper c hc).1
   chaseₛ [fn] at p as ⟨d,hd,pd⟩
   have cd := (product.pair_order_l hZF (generic.proper c hc).1 hd pair ((graph p d).mp pd).2).mpr ⟨top q hq,L.refl p hp⟩
   have hit : ∃ p, Pull_generic_d M F G p := ⟨p,d,pd,generic.upward c d hc hd cd⟩
-  obtain_dep ⟨e,values,full,inj⟩ := fillₛ stage_extension_l via []
+  haveₛ⟨e,values,full,inj⟩ := stage_extension_l via []
   refine_pack ⟨Pull_generic_d M F G,by balance [reg_generic_l] ,e,inj,full,?_⟩
   rintro x a ⟨p,s,⟨q,pq,hq⟩,check,value⟩
-  obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
+  haveₛ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
   have moved := nmap_check_l hZF (fun r => ⟨fun pr => fn.1.2 p r q pr pq,fun eq => eq.symm ▸ pq⟩) check ct
   exact ⟨q,t,hq,ct,by balance [values]⟩
 

@@ -25,7 +25,7 @@ theoremₛ cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As 
   have hf := fn0_function_l kp hh
   have ord : M.IsOrdinalValuedSequence I₀ H Ω :=
     ⟨⟨lim.1,hf.1,hf.2.1⟩,fun i _ a ia => lim.1.mem (hh.bound_l ia).2⟩
-  obtain_dep ⟨C,range⟩ := rd_fun_exists_l kp .range H H H
+  haveₛ⟨C,range⟩ := rd_fun_exists_l kp .range H H H
   have cofinal : M.IsCofinalOrdinalSequence I₀ H Ω Ω := by
     refine ⟨lim,⟨ord,fun i _ j _ ij a b ia jb => strict i j a b ij ia jb⟩,
       ⟨lim.1,ord,C,range,fun x => (sup x).trans ?_⟩,fun i _ a ia => (hh.bound_l ia).2⟩
@@ -33,22 +33,22 @@ theoremₛ cl_tape_critical_club_l (kp : M.Models KP) {ω Ω z E S F T Q G H As 
       fun ⟨a,ac,xa⟩ => ((range a).mp ac).imp fun i ia => ⟨a,ia,xa⟩⟩
   refine co_critical_club_kp_l kp cofinal ⟨ord,?_⟩
   intro i iΩ a ⟨il,ia⟩
-  obtain_dep ⟨r,ir⟩ := (run.1.2.2 i).mp iΩ
-  obtain_dep ⟨_,s,_,v,u,w,slots,state,_,cont,_⟩ := cl_tape_next_read_l kp run ir
+  haveₛ⟨r,ir⟩ := (run.1.2.2 i).mp iΩ
+  haveₛ⟨_,s,_,v,u,w,slots,state,_,cont,_⟩ := cl_tape_next_read_l kp run ir
   have old := (pre i r s v u w ir slots).heights
   have eq := hf.1.2 i (w 0) a ((old i (w 0) state.1.predecessor_mem).mpr state.2.2.1.1) ia
   subst a
   obtain ⟨V,cut₀⟩ := res0_exists_l kp H i Ω
   haveₛ cut := res0_restriction_l via []
-  obtain_dep ⟨B,range⟩ := rd_fun_exists_l kp .range V V V
+  haveₛ⟨B,range⟩ := rd_fun_exists_l kp .range V V V
   refine ⟨V,B,cut,range,fun x => (cont il x).trans ?_⟩
   constructor
   · rintro ⟨j,ji,b,jb,xb⟩
     have jv := (state.1 j).mpr (.inl ji)
     exact ⟨b,(range b).mpr ⟨j,(cut.2 j b).mpr ⟨ji,(old j b jv).mpr jb⟩⟩,xb⟩
   · rintro ⟨b,bB,xb⟩
-    obtain_dep ⟨j,jb⟩ := (range b).mp bB
-    obtain_dep ⟨ji,jh⟩ := (cut.2 j b).mp jb
+    haveₛ⟨j,jb⟩ := (range b).mp bB
+    haveₛ⟨ji,jh⟩ := (cut.2 j b).mp jb
     have jv := (state.1 j).mpr (.inl ji)
     exact ⟨j,ji,b,(old j b jv).mp jh,xb⟩
 
@@ -95,19 +95,19 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
     ∃ F T Q G H As L a F' N J X R D C,
       Cl_scheduled_endpoint_d CM ω Ω z E P S F T Q G H As L a F' N J X R D C := by
   have lim := co_hartogs_omega_limit_l K hw hΩ
-  obtain_dep ⟨F,run⟩ := cl_scheduled_tape_l CM (S := S) wf hw zero hΩ lim ef ed step disjoint
+  haveₛ⟨F,run⟩ := cl_scheduled_tape_l CM (S := S) wf hw zero hΩ lim ef ed step disjoint
   have roots := cl_chain_condition_roots_l CM hw ed step
-  obtain_dep ⟨W,frames,project⟩ := fillₛ cl_tape_frames_l via []
-  obtain_dep ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw lim.1
+  haveₛ⟨W,frames,project⟩ := cl_tape_frames_l via []
+  haveₛ⟨T,Q,G,H,As,L,base,keep⟩ := frames.union_l CM hw lim.1
   have pre i r s (v : Fin 7 → M.Domain) (u : Fin 4 → M.Domain) (w : Fin 6 → M.Domain)
       (ir : Rd_entry_d i r F) (slot : Cl_tape_slots_d r s v u w) :
       Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Q G H As L := by
     haveₛ row := project via []
     balance [keep] via [slot]
-  obtain_dep ⟨R,table⟩ := base.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inl rfl) base.linear
+  haveₛ⟨R,table⟩ := base.toCl_stage_columns_d.cones_l CM wf hw zero hΩ lim (.inl rfl) base.linear
     base.heights.1 base.heights.2 base.small base.strict ef
-  obtain_dep ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := Ω) (C := R)
-  obtain_dep ⟨β,a,F',N,J,X,core,_,_,eq,sup,_,params,cones,move,_,cover⟩ :=
+  haveₛ⟨D,legs⟩ := cl_limit_legs_zfc_l CM (α := Ω) (C := R)
+  haveₛ⟨β,a,F',N,J,X,core,_,_,eq,sup,_,params,cones,move,_,cover⟩ :=
     base.toCl_stage_columns_d.simultaneous_limit_l CM wf hw zero hΩ lim base.linear
       base.heights.1 base.heights.2 base.common_keys.1 base.small base.strict ef table legs
   have eβ := eq rfl
@@ -115,22 +115,22 @@ theoremₛ cl_scheduled_endpoint_l {ω Ω z E P S}
   have hh : Fn0_d Ω Ω H := fn0_of_function_l K ⟨base.heights.1,base.heights.2,fun i hi => by
     obtain ⟨δ,iδ⟩ := (base.heights.2 i).mp hi
     exact ⟨δ,base.small i δ iδ,iδ⟩⟩
-  obtain_dep ⟨C,range,club⟩ := fillₛ cl_tape_critical_club_l via [run, base.strict]
+  haveₛ⟨C,range,club⟩ := cl_tape_critical_club_l via [run, base.strict]
   refine_pack ⟨F,T,Q,G,H,As,L,a,F',N,J,X,R,D,C,⟨prod,sd,stationary,run,base,core,
     range,club,params,⟨table.function,table.domain⟩,?_,⟨legs.function,legs.domain⟩,?_,cover⟩⟩
   · balance via []
   · intro i r s j v u w ir slots ij
     haveₛ kept := pre via []
-    obtain_dep ⟨rows,ik,ia,en,onto,charts⟩ := fillₛ base.tape_stage_l via []
-    obtain_dep ⟨jf,jk,ja,fix,ideals,_,read⟩ := fillₛ move via []
+    haveₛ⟨rows,ik,ia,en,onto,charts⟩ := base.tape_stage_l via []
+    haveₛ⟨jf,jk,ja,fix,ideals,_,read⟩ := move via []
     refine_pack ⟨rows,ik,ia,en,onto,kept,jf,jk,ja,fix,ideals,charts,?_⟩
     intro l Y B q g r c f ly lb lq lg lr tag fi
-    obtain_dep ⟨yb,q',g',r',f',d,V,c',lq',lg',lr',tag',fi',_,_,_,_,_,restriction⟩ := read l Y B ly lb
+    haveₛ⟨yb,q',g',r',f',d,V,c',lq',lg',lr',tag',fi',_,_,_,_,_,restriction⟩ := read l Y B ly lb
     have er := table.function.2 l r' r lr' lr
     subst r'
     have ec := rt_tuple_inj_l tag' tag
     subst c'
-    obtain_dep ⟨v,vt,_,_,cone,_⟩ := cones l r q g B lr lq lg lb
+    haveₛ⟨v,vt,_,_,cone,_⟩ := cones l r q g B lr lq lg lb
     have ev := rt_tuple_inj_l vt tag
     subst v
     balance via [cone.function]

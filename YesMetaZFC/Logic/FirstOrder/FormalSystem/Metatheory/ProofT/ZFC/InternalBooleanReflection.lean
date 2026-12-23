@@ -102,8 +102,8 @@ theoremₛ boolean_rule_derives (operation first second left right) :
 theoremₛ boolean_reflection (h𝒩 env values hv operation) {left right}
     (hl : FormulaReflects env values left) (hr : FormulaReflects env values right) :
     FormulaReflects env values (operation.apply left right) := by
-  obtain_dep ⟨first, hFirst, hp⟩ := reflection_choice hl
-  obtain_dep ⟨second, hSecond, hq⟩ := reflection_choice hr
+  haveₛ⟨first, hFirst, hp⟩ := reflection_choice hl
+  haveₛ⟨second, hSecond, hq⟩ := reflection_choice hr
   refine_balance [reflects_of_signed, boolean_signed_satisfies]
   balance [values_modus_ponens, reflection_rule, boolean_rule_derives]
 

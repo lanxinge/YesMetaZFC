@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Game.NativePlay
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Subtype
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 当前原结构内装配继续输入
 
@@ -33,7 +34,7 @@ theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
   have state := (tg_issued_sat_l J ext ι).mp issued
-  obtain_dep ⟨h, _, _, B', U, Q, _, _, _, _, _, endt, _, _, _, _, _, _, _, fork, _, _, _, _, _, _, newLanguage⟩ :=
+  haveₛ⟨h, _, _, B', U, Q, _, _, _, _, _, endt, _, _, _, _, _, _, _, fork, _, _, _, _, _, _, newLanguage⟩ :=
     tg_issued_query_l J ext ι issued
   let χ : Env (rt_model_l C nc) 15 := ⟨fun i => [ι.bound 0, ι.bound 1, ι.bound 2, ι.bound 4, ι.bound 5,
     ι.bound 19, h, ι.bound 22, ι.bound 23, ι.bound 24, ι.bound 26, ι.bound 28, U, Q, ι.bound 25].get i, ι.free⟩
@@ -41,17 +42,17 @@ theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
   simp only [tg_continue0_m, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_mem_iff, tg_event_sat_l J ext, tg_aux_data_sat_l ext, kpair0_sat_l ext,
     fn0_sat_l ext, Formula.satisfies_isSuccessor_iff, Formula.satisfies_isRestriction_iff J] at cont
-  obtain_dep ⟨_, v, z₀, l, t₀, κ, u₀, τ, w, a, b, m, B₀, V, P,
+  haveₛ⟨_, v, z₀, l, t₀, κ, u₀, τ, w, a, b, m, B₀, V, P,
     aux, move, answer, cp, tags, sk, restriction, sl, sm, limit, base, constants, pool, exceeds⟩ := cont
-  obtain_dep ⟨⟨v', l', κ', u', oldAux, oldMove⟩, oldAnswer⟩ := event
+  haveₛ⟨⟨v', l', κ', u', oldAux, oldMove⟩, oldAnswer⟩ := event
   have ev := tg_control_event_unique_l J ext _ state.control state.history (aux.end_l endt) oldAux
   have et : t₀ = t := (move.unique_l (ev.symm ▸ oldMove)).2.1
   have etv := congrArg Subtype.val et
   have sub : M.MemberSubset t.val (ι.bound 23).val := by
     have rest := (rt_restriction_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair t₀ (ι.bound 23) a).mp restriction
     intro p hp
-    obtain_dep ⟨i, x, code⟩ := rest.1 p (etv.symm ▸ hp)
-    obtain_dep ⟨q, cq, hq⟩ := ((rest.2 i x).mp ⟨p, code, etv.symm ▸ hp⟩).2
+    haveₛ⟨i, x, code⟩ := rest.1 p (etv.symm ▸ hp)
+    haveₛ⟨q, cq, hq⟩ := ((rest.2 i x).mp ⟨p, code, etv.symm ▸ hp⟩).2
     exact kpair_unique_l M hZF.1 cq code ▸ hq
   have ez := tg_control_event_unique_l J ext _ state.control state.history (answer.end_l endt) oldAnswer
   have cpM := (kpair0_sat_l hZF.1 ..).mp ((rt_model_delta_l fs.transitive nc
@@ -85,8 +86,8 @@ theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
   have pool' := ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp language'.1).2).1
   have hwθ : (θ.bound 0).val = ω := (congrArg Subtype.val same).trans hw
   have pool' := (fs.pool_sat_l (ZF.modelsKP hZF) nc θ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hwθ).mp pool'
-  obtain_dep ⟨A₀, E₀, _, _, names₀, seq₀, prod₀⟩ := oldPool
-  obtain_dep ⟨A₁, E₁, _, _, names₁, seq₁, prod₁⟩ := pool'
+  haveₛ⟨A₀, E₀, _, _, names₀, seq₀, prod₀⟩ := oldPool
+  haveₛ⟨A₁, E₁, _, _, names₁, seq₁, prod₁⟩ := pool'
   have θP : θ.bound 5 = P := Subtype.ext ((show Tt_pool_d I ω (θ.bound 2).val (θ.bound 4).val (θ.bound 5).val from
     ⟨A₁, E₁, names₁, seq₁, prod₁⟩).unique_l hZF.1 I
       ((congrArg Subtype.val θm).symm ▸ (congrArg Subtype.val θV).symm ▸ ⟨A₀, E₀, names₀, seq₀, prod₀⟩))

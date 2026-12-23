@@ -39,11 +39,11 @@ theoremₛ Eg_hull_d.indexed_total_l (gap : ¬ Ra_number_d d X χ)
       Ra_card_d b' X' ∧ Ra_height_d b' V' ∧ Ra_agree_d d₀ V' X' ∧
       Ra_closed_d H' X' ∧ Ra_fin_map_d k X H X' H' j₀ ∧ Spred_s1_emb_d I X H X' H' j₀ ∧
       Eg_domain_d ω d₀ X' H' V' ∧ Eg_total_d ω d₀ X' H' := by
-  obtain_dep ⟨A',_,pass⟩ := map.trace_l Z tz A
+  haveₛ⟨A',_,pass⟩ := map.trace_l Z tz A
   have co := hull.member_cofinal_l Z lx map
-  obtain_dep ⟨b,V,H,d₀,b',V',H',ρ,W,db,bc,bcx,num,_,act,cl,dd,bb,_,card',_,lv',ht,agree,
+  haveₛ⟨b,V,H,d₀,b',V',H',ρ,W,db,bc,bcx,num,_,act,cl,dd,bb,_,card',_,lv',ht,agree,
       cl',lift,s1,_,_,_,sup,lw,_,dom,total⟩ :=
-    (fillₛ span.indexed_domain_l via [])
+    span.indexed_domain_l via []
   have mb := KP.ordinal_mem_transitive_of_subset_l k om crit.ordinal md bcx.2.1.transitive db
   haveₛ full := hull.successor_continuous_l via [card.2.1, crit.limit_l Z emb]
   have eq := Z.1.eq_of_same_members ρ b' fun x => (sup x).trans (full x).symm

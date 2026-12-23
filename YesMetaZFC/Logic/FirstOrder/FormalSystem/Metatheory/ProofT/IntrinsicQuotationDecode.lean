@@ -72,7 +72,7 @@ theoremₛ treeValue_of_decode {number} {input} (h : decodeTree number = some in
   | zero => rw [hNumber, decodeTree.eq_def] at h; cases h
   | succ n =>
     rw [hNumber, decodeTree.eq_def] at h
-    obtain_dep ⟨fields, hFields, hInput⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨fields, hFields, hInput⟩ := Option.bind_eq_some_iff.mp h
     cases hInput
     rw [treeValue_node, nodeValue, listValue_of_decode hFields, godel_unpair_value_spec]
 termination_by number
@@ -98,8 +98,8 @@ theoremₛ listValue_of_decode {number} {input} (h : decodeForest number = some 
       · cases h
     · split at h
       · rename_i hTag
-        obtain_dep ⟨first, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
-        obtain_dep ⟨rest, hTailDecode, hInput⟩ := Option.bind_eq_some_iff.mp hRemaining
+        haveₛ⟨first, hFirst, hRemaining⟩ := Option.bind_eq_some_iff.mp h
+        haveₛ⟨rest, hTailDecode, hInput⟩ := Option.bind_eq_some_iff.mp hRemaining
         cases hInput
         rw [List.map_cons, listValue, treeValue_of_decode hFirst, listValue_of_decode hTailDecode,
           godel_unpair_value_spec, ← hTag, godel_unpair_value_spec]

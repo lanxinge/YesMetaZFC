@@ -68,12 +68,12 @@ theoremₛ Dj_basis_layers_d.recover_l {r a A T Y}
     (tc : Tc_d A T) (ly : Relative.Ja_value_d T a Y) :
     ∃ V : N.Domain, V.val = Y ∧ Dj_core_d l o V := by
   have fs := pool.2.1.front_l Z hw h basis lim su
-  obtain_dep ⟨t, ts, cut⟩ := front.index_l C hw sub (fun s ss => (fs s ss).1.mouse_l)
+  haveₛ⟨t, ts, cut⟩ := front.index_l C hw sub (fun s ss => (fs s ss).1.mouse_l)
   let i : N.Domain := ⟨r, h.trans b.val b.property r hr⟩
   let d : N.Domain := ⟨a, h.trans b.val b.property a ha⟩
   let p : N.Domain := ⟨t, ts.elim (h.trans _ S.property _) (fun e => e.symm ▸ S.property)⟩
   have ps : N.mem p S ∨ p = S := ts.imp id (fun e => Subtype.ext e)
-  obtain_dep ⟨E, R, V, cut', tr, level, cv⟩ := pool.2.2.2.2 i hr d ha p ps
+  haveₛ⟨E, R, V, cut', tr, level, cv⟩ := pool.2.2.2.2 i hr d ha p ps
   have raw := pool.cut_l C hw h basis su lim ps cut'
   have ea : E.val = A := Z.1.eq_of_same_members _ _ fun s => (raw s).trans (cut s).symm
   have full := rt_model_full_l h.trans h.ne_l

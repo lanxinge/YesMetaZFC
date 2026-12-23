@@ -28,9 +28,9 @@ theoremₛ ra_c1_exists_l (Z : M.Models ZF) {ω A α c C R ρ p}
     (sub : M.MemberSubset ρ C) (pC : M.mem p C) :
     ∃ H B D j b, Ra_c1_d (ZF.modelsKP Z) ω A α C ρ p H B D j b := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := fillₛ ra_sw_projectum_hull_l via []
-  obtain_dep ⟨B, D, F, j, b, o, level, height, iso, emb, bij, inv, pred⟩ :=
-    (fillₛ hull.collapse_l via [(seed p).mpr (.inr rfl)])
+  haveₛ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l via []
+  haveₛ⟨B, D, F, j, b, o, level, height, iso, emb, bij, inv, pred⟩ :=
+    hull.collapse_l via [(seed p).mpr (.inr rfl)]
   have sh : M.MemberSubset ρ H := fun x hx => hull.1 x ((seed x).mpr (.inl hx))
   refine ⟨H, B, D, j, b, ⟨T, β, L, seed, ob, order, hull⟩, ⟨o, level, height⟩, ⟨F, iso, inv, pred⟩, emb, bij, ?_⟩
   intro x hx

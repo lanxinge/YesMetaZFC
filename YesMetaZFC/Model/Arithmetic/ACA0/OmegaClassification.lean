@@ -25,7 +25,7 @@ private theoremₛ equality_test_m {s : Logic.Arithmetic.Z2.sort_m} (t u : Term 
   | num => exact Test_d.eq_m (term_rec_m ν hv t) (term_rec_m ν hv u)
   | set =>
     have fixed (v : Term τ Γ Δ S) (i : Nat) : v.eval (ν i) = v.eval (ν 0) := by
-      obtain_dep ⟨Y, _, ey⟩ := term_rec_m ν hv v
+      haveₛ⟨Y, _, ey⟩ := term_rec_m ν hv v
       exact Subtype.ext (funext (fun n => propext ((ey i n).trans (ey 0 n).symm)))
     exact (Test_d.const_m (t.eval (ν 0) = u.eval (ν 0))).congr_m (fun i => by rw [fixed t i, fixed u i])
 
@@ -66,9 +66,9 @@ theoremₛ omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) t
     have hI := (omega_rca_iff_m hF).mp (models_rca_m hA)
     refine ⟨hI.join_m, ?_⟩
     intro X hx P hp
-    obtain_dep ⟨φ, hφ, eφ⟩ := ce_sigma_m hp
+    haveₛ⟨φ, hφ, eφ⟩ := ce_sigma_m hp
     let A : Z2.set_l (omega_l hF) := ⟨fun i => X i = true, (family_real_m X).mpr hx⟩
-    obtain_dep ⟨Y, ey⟩ := collect_m hA φ hφ.arith ((Env.empty (M := omega_l hF)).pushFree A)
+    haveₛ⟨Y, ey⟩ := collect_m hA φ hφ.arith ((Env.empty (M := omega_l hF)).pushFree A)
     exact Y.property.congr_m (fun i => (ey i).trans (eφ A (fun _ => Iff.rfl) i))
   · rintro ⟨join, closed⟩
     have hI := closed.ideal_m hF join
@@ -86,7 +86,7 @@ theoremₛ omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) t
     | comprehension φ hφ =>
       apply (Automation.ModelClosure.forall_close_iff _).mpr
       intro η
-      obtain_dep ⟨X, hx, hv⟩ := section_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
+      haveₛ⟨X, hx, hv⟩ := section_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
       apply (Z2.comprehension_sat_m φ η).mpr
       exact ⟨⟨_, by balance [arith_family_m]⟩, fun _ => Iff.rfl⟩
 

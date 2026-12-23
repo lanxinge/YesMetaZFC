@@ -20,12 +20,12 @@ theoremₛ il_coordinate_map_l {ω c X R d Y S π κ ζ E D t}
   obtainₛ b, fn, spec := ⟪π ∘ t⟫
   have small : M.IsSetFunctionFromTo I b E D := ⟨fn.1,fn.2.1,fun x hx => by
     chaseₛ [fn] at x as ⟨y,_,xy⟩
-    obtain_dep ⟨_,a,xa,ay⟩ := (spec x y).mp xy
+    haveₛ⟨_,a,xa,ay⟩ := (spec x y).mp xy
     balance [πe.relation_l]⟩
   refine ⟨b,small,?_,?_⟩
   · intro y hy
-    obtain_dep ⟨x,_,xy⟩ := πb.2 y ((my.2.2.2 y ζ ((coords y).mp hy)).1)
-    obtain_dep ⟨s,sx⟩ := onto x ((πe.relation_l I Z hw mx my xy k).mpr ((coords y).mp hy))
+    haveₛ⟨x,_,xy⟩ := πb.2 y ((my.2.2.2 y ζ ((coords y).mp hy)).1)
+    haveₛ⟨s,sx⟩ := onto x ((πe.relation_l I Z hw mx my xy k).mpr ((coords y).mp hy))
     chaseₛ
   · chaseₛ
 
@@ -59,10 +59,10 @@ theoremₛ il_rel_ult_iso_l
   have rg := (rc_family_native_l I my.2.1 (ext'.native_l I my.2.1) ⟨ζ,by chaseₛ⟩ fu).mpr
     (fun g => (large.family g).trans (and_congr_right fun fg => exists_congr fun L => exists_congr fun f =>
       and_congr_right fun _ => rc_graph_native_l I my.2.1 (ext'.native_l I my.2.1) fu fg f))
-  obtain_dep ⟨K,bK,ks⟩ := rc_copy_family_iso_l Z hw mx my πe πb ext k ft fu dt du ot ou rf rg
+  haveₛ⟨K,bK,ks⟩ := rc_copy_family_iso_l Z hw mx my πe πb ext k ft fu dt du ot ou rf rg
   have line {f g s s' y y' : M.Domain} (fg : Rd_entry_d f g K) (ss : Rd_entry_d s s' b) (yy : Rd_entry_d y y' π) :
       Rd_entry_d s y f ↔ Rd_entry_d s' y' g := by
-    obtain_dep ⟨_,_,a,a',_,af,aa,ag⟩ := (ks f g).mp fg
+    haveₛ⟨_,_,a,a',_,af,aa,ag⟩ := (ks f g).mp fg
     chaseₛ [ft] at s as ⟨x,_,sx⟩
     chaseₛ [fu] at s' as ⟨x',_,sx'⟩
     haveₛ xx := chart via []
@@ -83,46 +83,46 @@ theoremₛ il_rel_ult_iso_l
       chaseₛ [πb] at y as ⟨y',hy',yy⟩
       exact_pack ⟨x',hx',y',hy',(line a ss xx).mp fx,(line b₀ ss yy).mp gy,(at₀ xx yy).mp rel⟩
     · rintro ⟨x',hx',y',hy',fx,gy,rel⟩
-      obtain_dep ⟨x,hx,xx⟩ := πb.2 x' hx'
-      obtain_dep ⟨y,hy,yy⟩ := πb.2 y' hy'
+      haveₛ⟨x,hx,xx⟩ := πb.2 x' hx'
+      haveₛ⟨y,hy,yy⟩ := πb.2 y' hy'
       exact_pack ⟨x,hx,y,hy,(line a ss xx).mpr fx,(line b₀ ss yy).mpr gy,(at₀ xx yy).mpr rel⟩
   have measured {f g f' g'} (a : Rd_entry_d f f' K) (b₀ : Rd_entry_d g g' K) (ε : Bool) :
       (∃ A, M.mem A U ∧ ∀ s, M.mem s A → Rp_atom_d I ε X R f g s) ↔
       ∃ B, M.mem B V ∧ ∀ s', M.mem s' B → Rp_atom_d I ε Y S f' g' s' := by
     constructor
     · rintro ⟨A,ha,h⟩
-      obtain_dep ⟨B,hb,read⟩ := measure.1 A ha
+      haveₛ⟨B,hb,read⟩ := measure.1 A ha
       refine ⟨B,hb,fun s' hs' => ?_⟩
       balance via [cbOn s' (base'.bounds B hb s' hs')]
     · rintro ⟨B,hb,h⟩
-      obtain_dep ⟨A,ha,read⟩ := measure.2 B hb
+      haveₛ⟨A,ha,read⟩ := measure.2 B hb
       refine ⟨A,ha,fun s hs => ?_⟩
       chaseₛ [cb, (base.bounds A ha s hs)] at s as ⟨s',_,ss⟩
       balance [pairAtom]
-  obtain_dep ⟨q,eq,lift⟩ := rp_lift_exists_l I Z base base' small.model.map large.model.map bK.1.1
+  haveₛ⟨q,eq,lift⟩ := rp_lift_exists_l I Z base base' small.model.map large.model.map bK.1.1
     (fun f g f' g' a b₀ => (rp_atom_eq_l I (R := R)).symm.trans ((measured a b₀ true).trans (rp_atom_eq_l I (R := S))))
   have bij : M.IsSetBijectionFromTo I q B B' := ⟨eq,fun y hy => by
-    obtain_dep ⟨g,gy⟩ := (large.model.map.range y).mp hy
-    obtain_dep ⟨f,hf,fg⟩ := bK.2 g (by chaseₛ [large.model.map.projection])
+    haveₛ⟨g,gy⟩ := (large.model.map.range y).mp hy
+    haveₛ⟨f,hf,fg⟩ := bK.2 g (by chaseₛ [large.model.map.projection])
     chaseₛ [small.model.map.projection] at f as ⟨x,hx,fx⟩
     exact ⟨x,hx,by balance [lift]⟩⟩
   have repr x y (xy : Rd_entry_d x y q) : ∃ f g, Rd_entry_d f g K ∧ Rd_entry_d f x p ∧ Rd_entry_d g y p' := by
-    obtain_dep ⟨f,fx⟩ := (small.model.map.range x).mp (by chaseₛ)
+    haveₛ⟨f,fx⟩ := (small.model.map.range x).mp (by chaseₛ)
     chaseₛ [bK, (small.model.map.projection.input_mem_of_pairMember fx)] at f as ⟨g,hg,fg⟩
     chaseₛ [large.model.map.projection] at g as ⟨z,_,gz⟩
     exact ⟨f,g,fg,fx,eq.1.1.2 x z y (lift f g x z fg fx gz) xy ▸ gz⟩
   have iso := smap_of_iso_l I Z hw small.model.code large.model.code bij (fun x y z w xz yw => by
-    obtain_dep ⟨f,f',a,fx,fz⟩ := repr x z xz
-    obtain_dep ⟨g,g',b₀,gy,gw⟩ := repr y w yw
+    haveₛ⟨f,f',a,fx,fz⟩ := repr x z xz
+    haveₛ⟨g,g',b₀,gy,gw⟩ := repr y w yw
     exact (small.model.relation f g x y fx gy).trans ((measured a b₀ false).trans
       (large.model.relation f' g' z w fz gw).symm))
   refine_pack ⟨K,q,bK,bij,iso,lift,ks,?_⟩
   intro x x' y y' xx xy xy'
-  obtain_dep ⟨_,f,hf,cf,fy⟩ := (small.rows x y).mp xy
-  obtain_dep ⟨_,g,hg,cg,gy⟩ := (large.rows x' y').mp xy'
+  haveₛ⟨_,f,hf,cf,fy⟩ := (small.rows x y).mp xy
+  haveₛ⟨_,g,hg,cg,gy⟩ := (large.rows x' y').mp xy'
   chaseₛ [bK] at f as ⟨g',hg',fg⟩
   have cg' : Rs_const_d D x' g' := fun s' hs' => by
-    obtain_dep ⟨s,hs,ss⟩ := cbOn s' hs'
+    haveₛ⟨s,hs,ss⟩ := cbOn s' hs'
     exact (line fg ss xx).mp (cf s hs)
   have ee := rs_const_unique_l Z.1 ((large.family g').mp hg').1 ((large.family g).mp hg).1 cg' cg
   exact lift f g' y y' fg fy (ee.symm ▸ gy)

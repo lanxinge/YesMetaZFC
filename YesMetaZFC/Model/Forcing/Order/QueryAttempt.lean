@@ -7,6 +7,7 @@ import YesMetaZFC.Model.Forcing.Truth.ClosedTruth
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.Forcing.Embedding.Rank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限名字检查读取原源模型自己的力迫关系
 
@@ -104,7 +105,7 @@ theoremₛ nr_edge_strengthen_l (native : (N).Models ZF) (Q T b τ i y p r : (N)
     (hp : (N).mem p Q) (below : Below_d N Q T Q r p)
     (edge : Nr_edge_d X Q.val T.val b.val τ.val i.val y.val p.val) :
     Nr_edge_d X Q.val T.val b.val τ.val i.val y.val r.val := by
-  obtain_dep ⟨s,t,cs,ct,force⟩ := (nr_edge_read_l I source trans native.1 Q T b τ i y p).mp edge
+  haveₛ⟨s,t,cs,ct,force⟩ := (nr_edge_read_l I source trans native.1 Q T b τ i y p).mp edge
   exact (nr_edge_read_l I source trans native.1 Q T b τ i y r).mpr ⟨s,t,cs,ct,
     (rel_force_regular_l O native name (check_name_l N (check_range_l N native) hb cs)
       (check_name_l N (check_range_l N native) hb ct)).1 p r hp below force⟩
@@ -186,27 +187,27 @@ theoremₛ nr_branch_l {ω X Q T e f x u v w} (hw : M.IsOmega ω)
     Nr_at_d ω X Q T ω e f x u v w := by
   have upper a b c d (ha : M.mem a ω) (hb : M.mem b ω) (hc : M.mem c ω) (hd : M.mem d ω) :
       ∃ n, M.mem n ω ∧ M.mem a n ∧ M.mem b n ∧ M.mem c n ∧ M.mem d n := by
-    obtain_dep ⟨k,hk,ak,bk⟩ := at_upper_l hZF hw ha hb
-    obtain_dep ⟨l,hl,cl,dl⟩ := at_upper_l hZF hw hc hd
-    obtain_dep ⟨n,hn,kn,ln⟩ := at_upper_l hZF hw hk hl
+    haveₛ⟨k,hk,ak,bk⟩ := at_upper_l hZF hw ha hb
+    haveₛ⟨l,hl,cl,dl⟩ := at_upper_l hZF hw hc hd
+    haveₛ⟨n,hn,kn,ln⟩ := at_upper_l hZF hw hk hl
     have nt := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive
     exact_pack ⟨n,hn,nt k kn a ak,nt k kn b bk,nt l ln c cl,nt l ln d dl⟩
   constructor
   · intro i j a b hi hj ia jb
-    obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
-    obtain_dep ⟨_,_,_,_,_,_,check,_,_,_,_,cv,_⟩ := prefixes n hn
+    haveₛ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
+    haveₛ⟨_,_,_,_,_,_,check,_,_,_,_,cv,_⟩ := prefixes n hn
     balance [check.base_index]
   · intro i j a b hi hj ia jb
-    obtain_dep ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
-    obtain_dep ⟨_,_,_,_,_,_,check,_,_,_,_,_,cw⟩ := prefixes n hn
+    haveₛ⟨n,hn,hin,hjn⟩ := at_upper_l hZF hw hi hj
+    haveₛ⟨_,_,_,_,_,_,check,_,_,_,_,_,cw⟩ := prefixes n hn
     balance [check.name_index]
   · intro o a b p q τ ho ha hb empty oa ob aq bτ op
-    obtain_dep ⟨n,hn,on,an,bn,_⟩ := upper o a b o ho ha hb ho
-    obtain_dep ⟨_,_,_,_,_,_,check,ce,cf,_,_,cv,cw⟩ := prefixes n hn
+    haveₛ⟨n,hn,on,an,bn,_⟩ := upper o a b o ho ha hb ho
+    haveₛ⟨_,_,_,_,_,_,check,ce,cf,_,_,cv,cw⟩ := prefixes n hn
     balance [check.root]
   · intro i k a b y p q τ hi hk ha hb iy ik kp ia ib aq bτ
-    obtain_dep ⟨n,hn,hin,hkn,an,bn⟩ := upper i k a b hi hk ha hb
-    obtain_dep ⟨_,_,_,_,_,_,check,ce,cf,cx,cu,cv,cw⟩ := prefixes n hn
+    haveₛ⟨n,hn,hin,hkn,an,bn⟩ := upper i k a b hi hk ha hb
+    haveₛ⟨_,_,_,_,_,_,check,ce,cf,cx,cu,cv,cw⟩ := prefixes n hn
     balance [check.digits]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -277,7 +278,7 @@ theoremₛ Qs_force_d.image_l {N} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (elem : Pe_d e) {φ} (hc)
     {Q T r ω a τ b p} (force : Qs_force_d φ Q T r ω a τ b p) :
     Qs_force_d φ (e Q) (e T) (e r) (e ω) (e a) (e τ) (e b) (e p) := by
-  obtain_dep ⟨s,t,cs,ct,forced⟩ := force
+  haveₛ⟨s,t,cs,ct,forced⟩ := force
   refine ⟨e s,e t,(em_check_l hM hN e elem).mp cs,(em_check_l hM hN e elem).mp ct,?_⟩
   have moved := (em_forces_l e elem _ (hc)
     (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) Q T Q p).mp forced
@@ -286,7 +287,7 @@ theoremₛ Qs_force_d.image_l {N} (hM : Extensional M) (hN : Extensional N)
 theoremₛ Qs_force_d.strengthen_l .. (hc) {r ω a τ b p q}
     (h : Qs_force_d φ Q T r ω a τ b p) (hb : M.mem b Q) (hr : Name_d M Q r) (hτ : Name_d M Q τ)
     (hp : M.mem p Q) (below : Below_d M Q T Q q p) : Qs_force_d φ Q T r ω a τ b q := by
-  obtain_dep ⟨s,t,cs,ct,force⟩ := h
+  haveₛ⟨s,t,cs,ct,force⟩ := h
   let ρ : Env M 4 := ⟨fun i => [r,s,t,τ].get i,fun _ => r⟩
   have names : ∀ i, Name_d M Q (ρ.bound i) := Fin.cases hr
     (Fin.cases (check_name_l M (check_range_l M hZF) hb cs)
@@ -302,7 +303,7 @@ theoremₛ qs_truth_l {φ : Formula 1 4} (hc) {r ω a τ b : M.Domain} (hb : G b
     {Z x : (E).Domain} (value : Qval_d M Q T Q G r Z) (query : Qval_d M Q T Q G τ x) :
     (∃ p, G p ∧ Qs_force_d φ Q T r ω a τ b p) ↔
       Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
-  obtain_dep ⟨j₀,checks,_,_⟩ := fillₛ check_map_l via []
+  haveₛ⟨j₀,checks,_,_⟩ := check_map_l via []
   have eq : j₀ = j := funext fun z => (gval_check_map_l O hZF generic hb j₀ checks z (j z)).mp (ground z)
   subst j₀
   have read s t (cs : Check_d M b ω s) (ct : Check_d M b a t) :
@@ -314,8 +315,8 @@ theoremₛ qs_truth_l {φ : Formula 1 4} (hc) {r ω a τ b : M.Domain} (hb : G b
   · rintro ⟨p,hp,s,t,cs,ct,force⟩
     balance via []
   · intro truth
-    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
-    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
+    haveₛ⟨s,cs,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 ω
+    haveₛ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper b hb).1 a
     balance via [(read s t cs ct).mpr truth]
 
 /-- 同一最小坏代码对任意原查询产生一侧被原泛型接受的真实力迫条件。 -/
@@ -450,12 +451,12 @@ theoremₛ qs_branch_l (hZF : M.Models ZF) {φ} {X Q T r ω a e f v w}
       M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) v' v n ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) w' w n) :
     Qs_at_d φ X Q T r ω a ω e f v w := by
   intro o i j p b τ ho hi hj empty oi oj ib jτ op
-  obtain_dep ⟨k,hk,ok,ik⟩ := at_upper_l hZF hw ho hi
-  obtain_dep ⟨n,hn,kn,jn⟩ := at_upper_l hZF hw hk hj
+  haveₛ⟨k,hk,ok,ik⟩ := at_upper_l hZF hw ho hi
+  haveₛ⟨n,hn,kn,jn⟩ := at_upper_l hZF hw hk hj
   have nt := (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive
   have on := nt k kn o ok
   have hin := nt k kn i ik
-  obtain_dep ⟨_,_,_,_,check,ce,cf,cv,cw⟩ := prefixes n hn
+  haveₛ⟨_,_,_,_,check,ce,cf,cv,cw⟩ := prefixes n hn
   exact check o i j p b τ on hin jn empty ((cv.2 o i).mpr ⟨on,oi⟩) ((cw.2 o j).mpr ⟨on,oj⟩)
     ((ce.2 i b).mpr ⟨hin,ib⟩) ((ce.2 j τ).mpr ⟨jn,jτ⟩) ((cf.2 o p).mpr ⟨on,op⟩)
 

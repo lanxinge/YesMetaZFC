@@ -19,8 +19,8 @@ theoremₛ row_lim_bounded_l (hZF : M.Models ZF) {δ F H e ω σ p}
     (hp : Row_lim_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) false ω σ F p) :
     ∃ α B, Entry_d M α B F ∧ M.mem p B := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨D, hD, hd⟩ := hp.2.1
-  obtain_dep ⟨α, hα, hDα⟩ := ZF.finite_union_bound_l I hZF hω h.conditions.1 hσ hne hd
+  haveₛ⟨D, hD, hd⟩ := hp.2.1
+  haveₛ⟨α, hα, hDα⟩ := ZF.finite_union_bound_l I hZF hω h.conditions.1 hσ hne hd
     (fun i hi => (hD i).mp hi |>.elim fun s hs => hp.1.domain i s hs)
   obtainₛ B from (h.conditions.2.2 α).mp hα
   have hpp : M.IsRestrictionOf I p p α := ⟨hp.1.graph, fun i s =>
@@ -44,8 +44,8 @@ theoremₛ row_limit_union_l (hZF) {δ F H e ω σ D V}
       obtainₛ R from (h.relations.2.2 α).mp ((h.conditions.2.2 α).mpr ⟨B, hB⟩)
       exact (link α B R hB hR).mem p hp
   refine ⟨mem, fun p q => ⟨fun hpq => ?_, ?_⟩⟩
-  · obtain_dep ⟨α, B, hB, hp⟩ := (mem p).mp ((hl.relation p q).mp hpq).1
-    obtain_dep ⟨β, C, hC, hq⟩ := (mem q).mp ((hl.relation p q).mp hpq).2.1
+  · haveₛ⟨α, B, hB, hp⟩ := (mem p).mp ((hl.relation p q).mp hpq).1
+    haveₛ⟨β, C, hC, hq⟩ := (mem q).mp ((hl.relation p q).mp hpq).2.1
     have hα := (h.conditions.2.2 α).mpr ⟨B, hB⟩
     have hβ := (h.conditions.2.2 β).mpr ⟨C, hC⟩
     obtainₛ R from (h.relations.2.2 α).mp hα

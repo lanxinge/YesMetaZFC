@@ -22,14 +22,14 @@ private theoremₛ dj_second_hull_l (Φ : List Lr_formula) (S : List M.Domain) :
     ∃ A σ, Lr_map_d k ω A σ Φ ∧ Fc_below_d I ω μ A ∧
       (∀ y ∈ S, ∃ x, Rd_entry_d x y σ) ∧
       ∀ {a b}, Rd_entry_d a b σ → Fc_below_d I ω μ b → ∀ y, M.mem y b → ∃ x, Rd_entry_d x y σ := by
-  obtain_dep ⟨U,fin,read⟩ := ZF.finite_params_l I Z hw S.get
+  haveₛ⟨U,fin,read⟩ := ZF.finite_params_l I Z hw S.get
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
   obtainₛ V,put := ⟪ω ∪ {ω}⟫
   obtainₛ T,un := ⟪V ∪ U⟫
   haveₛ sv := ZF.infinite_insert_l via [Z, inf.2]
   haveₛ size := ZF.infinite_union_two_l via [Z, ZF.finite_countable_l I Z hw fin]
-  obtain_dep ⟨A,σ,map,small,hit,absorb⟩ := ZFC.lr_absorb_l C hw wm reg Φ
+  haveₛ⟨A,σ,map,small,hit,absorb⟩ := ZFC.lr_absorb_l C hw wm reg Φ
     (show Fc_below_d I ω μ T from ⟨ω,wm,inf,size⟩)
     (fun i iw => (un i).mpr (.inl ((put i).mpr (.inl iw)))) ((un ω).mpr (.inl ((put ω).mpr (.inr rfl))))
   exact ⟨A,σ,map,small,fun y hy => hit y ((un y).mpr (.inr ((read y).mpr (List.mem_iff_get.mp hy)))),absorb⟩
@@ -43,22 +43,22 @@ theoremₛ Dj_prepared_d.sync_l (top : Lr_map_d k ω B p Ψ) (prep : Dj_prepared
       (∀ x y, Rd_entry_d x y j ↔ M.mem x u ∧ ∃ z, Rd_entry_d x z σ ∧ Rd_entry_d z y p) ∧
       ∀ τ, M.mem τ P → ∀ Q, M.mem Q P → ∀ N, M.mem N P →
         ∃ O, Dj_reserve_d k ω μ τ Q N u j O ∧ ∀ s, M.mem s O → ∃ x, Rd_entry_d x s p := by
-  obtain_dep ⟨H,R,L,bij,chain⟩ := prep
+  haveₛ⟨H,R,L,bij,chain⟩ := prep
   let E := [μ,R,L,H,B,p]
-  obtain_dep ⟨A,σ,m,small,hit,all⟩ := dj_second_hull_l C hw wm reg Φ (E ++ S)
+  haveₛ⟨A,σ,m,small,hit,all⟩ := dj_second_hull_l C hw wm reg Φ (E ++ S)
   have base y (hy : y ∈ E) := hit y (List.mem_append_left _ hy)
-  obtain_dep ⟨_,mm⟩ := base μ (by simp [E])
-  obtain_dep ⟨_,rr⟩ := base R (by simp [E])
-  obtain_dep ⟨_,ll⟩ := base L (by simp [E])
-  obtain_dep ⟨_,hh⟩ := base H (by simp [E])
-  obtain_dep ⟨u,ub⟩ := base B (by simp [E])
-  obtain_dep ⟨_,pp⟩ := base p (by simp [E])
-  obtain_dep ⟨ξ,P,xm,part,cut⟩ := m.intersection_l Z hw wm reg.isCardinal small @all
+  haveₛ⟨_,mm⟩ := base μ (by simp [E])
+  haveₛ⟨_,rr⟩ := base R (by simp [E])
+  haveₛ⟨_,ll⟩ := base L (by simp [E])
+  haveₛ⟨_,hh⟩ := base H (by simp [E])
+  haveₛ⟨u,ub⟩ := base B (by simp [E])
+  haveₛ⟨_,pp⟩ := base p (by simp [E])
+  haveₛ⟨ξ,P,xm,part,cut⟩ := m.intersection_l Z hw wm reg.isCardinal small @all
     chain.toLr_chain_d mm rr ll
-  obtain_dep ⟨j,inv,comp⟩ := m.factor_l Z hw top bij ub hh pp cut
+  haveₛ⟨j,inv,comp⟩ := m.factor_l Z hw top bij ub hh pp cut
   refine ⟨A,σ,u,j,P,m,small,ub,inv,fun y hy => hit y (List.mem_append_right _ hy),comp,?_⟩
   intro τ tp Q qp N np
-  obtain_dep ⟨O,res,sub⟩ := chain.reserve xm part u j inv τ tp Q qp N np
+  haveₛ⟨O,res,sub⟩ := chain.reserve xm part u j inv τ tp Q qp N np
   exact ⟨O,res,fun x xo => (bij.2 x (sub x xo)).imp fun _ h => h.2⟩
 
 variable {η τ R Q L N a X Y r D E : M.Domain}
@@ -73,9 +73,9 @@ theoremₛ Dj_prepared_d.successor_wf_l (raw : Dj_gap_raw_d η Y Y r D E) : Wf_r
   have dc := ZFC.dc_l I C hw
   apply wf_of_no_desc_l Z dc
   intro w fn desc
-  obtain_dep ⟨O,pts,_⟩ := raw.points_l Z hw fn
+  haveₛ⟨O,pts,_⟩ := raw.points_l Z hw fn
   have bad := dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,pts⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,_,map,_⟩ := top.graph
+  haveₛ⟨_,_,_,_,_,_,_,_,map,_⟩ := top.graph
   have partfn := cut.isSetFunctionFromTo map.1.1 (top.trans L (top.src_l ln))
   have inside := (fn0_of_function_l k partfn).retarget_l (C := N) fun i y iy => by
     obtain ⟨il,ip⟩ := (cut.2 _ _).mp iy
@@ -83,45 +83,45 @@ theoremₛ Dj_prepared_d.successor_wf_l (raw : Dj_gap_raw_d η Y Y r D E) : Wf_r
   have tl := ja_value_trans_l (ZF.models_kpi_l Z) lev
   have delta {n} {φ : Formula 1 n} (d : φ.IsDelta0) (c : φ.FreeClosed) := top.delta_l Z hw φ c d
   have tn : M.TransitiveSet N := by transferₛ from tl via delta using [ln] reading Formula.satisfies_isTransitive_iff
-  obtain_dep ⟨G,rows⟩ := bad.rows_l k tn (fn0_function_l k inside)
+  haveₛ⟨G,rows⟩ := bad.rows_l k tn (fn0_function_l k inside)
   -- 反证图作为对象进入第二个壳，无须把第一条链本身逐点收进来。
   let S := [η,R,L,a,N,r,G,w]
-  obtain_dep ⟨A,σ,u,j,P,m,⟨ν,vm,_,low⟩,ub,inv,hit,comp,reserve⟩ := prep.sync_l C hw wm reg top [] S
-  obtain_dep ⟨θ,te⟩ := hit η (by simp [S])
-  obtain_dep ⟨R₀,rr⟩ := hit R (by simp [S])
-  obtain_dep ⟨H,hl⟩ := hit L (by simp [S])
-  obtain_dep ⟨b,ba⟩ := hit a (by simp [S])
-  obtain_dep ⟨N₀,nn⟩ := hit N (by simp [S])
-  obtain_dep ⟨r₀,rp⟩ := hit r (by simp [S])
-  obtain_dep ⟨G₀,gg⟩ := hit G (by simp [S])
-  obtain_dep ⟨w₀,ww⟩ := hit w (by simp [S])
+  haveₛ⟨A,σ,u,j,P,m,⟨ν,vm,_,low⟩,ub,inv,hit,comp,reserve⟩ := prep.sync_l C hw wm reg top [] S
+  haveₛ⟨θ,te⟩ := hit η (by simp [S])
+  haveₛ⟨R₀,rr⟩ := hit R (by simp [S])
+  haveₛ⟨H,hl⟩ := hit L (by simp [S])
+  haveₛ⟨b,ba⟩ := hit a (by simp [S])
+  haveₛ⟨N₀,nn⟩ := hit N (by simp [S])
+  haveₛ⟨r₀,rp⟩ := hit r (by simp [S])
+  haveₛ⟨G₀,gg⟩ := hit G (by simp [S])
+  haveₛ⟨w₀,ww⟩ := hit w (by simp [S])
   have join {x y z} (xy : Rd_entry_d x y σ) (yz : Rd_entry_d y z p) : Rd_entry_d x z j :=
     (comp x z).mpr ⟨(m.mem_l Z hw xy ub).mpr (top.src_l yz),y,xy,yz⟩
   have commute : ∀ ⦃x z⦄, Rd_entry_d x z j → ∃ y, Rd_entry_d x y σ ∧ Rd_entry_d y z p := by balance via []
   have atP {x y} (xy : Rd_entry_d x y j) := inv.2.1.1.output_mem_of_pairMember xy
-  obtain_dep ⟨T,⟨_,_,res,_,sub,_⟩,got⟩ := reserve τ (atP (join te et)) Q (atP (join rr rq)) N (atP (join hl ln))
-  obtain_dep ⟨L₀,U,V,ll,lt,ux,vy,first,wf⟩ := res.pull_l Z hw dc inv.2.1 m top
+  haveₛ⟨T,⟨_,_,res,_,sub,_⟩,got⟩ := reserve τ (atP (join te et)) Q (atP (join rr rq)) N (atP (join hl ln))
+  haveₛ⟨L₀,U,V,ll,lt,ux,vy,first,wf⟩ := res.pull_l Z hw dc inv.2.1 m top
     rr te ba reg.isCardinal ⟨ν,vm,low⟩
     lev gap (join rr rq) (join te et) ln ⟨H,join hl ln⟩ commute (fun x hx => got x (sub x hx))
   obtain rfl := inv.2.1.2 _ _ _ lt (join hl ln)
   obtainₛ t,part := ⟪j ↾ L₀⟫ using I
-  obtain_dep ⟨D₀,E₀,raw₀⟩ := dj_gap_raw_l Z θ V V t
+  haveₛ⟨D₀,E₀,raw₀⟩ := dj_gap_raw_l Z θ V V t
   exact rows.pull_l Z hw m map.1.1 inv.2.1.1 cut part commute
     (inv.1 L₀ (inv.2.1.1.input_mem_of_pairMember lt)) (ja_value_trans_l (ZF.models_kpi_l Z) ll) te hl vy nn rp gg ww raw₀ (wf part raw₀)
 
 /-- 代表的图只须属于宏后继。把任意下降关系限制到实际使用的函数族 Ξ。 -/
 theoremₛ Dj_prepared_d.well_founded_l {Ξ} (sub : M.MemberSubset Ξ Y)
     (raw : Dj_gap_raw_d η X Ξ r D E) : Wf_rel_d D E := by
-  obtain_dep ⟨U,V,full⟩ := dj_gap_raw_l Z η Y Y r
+  haveₛ⟨U,V,full⟩ := dj_gap_raw_l Z η Y Y r
   haveₛ wf := prep.successor_wf_l via []
   have xy := (ja_step_spec_l (ZF.models_kpi_l Z) gap.step).2.1
   have du : M.MemberSubset D U := by
     intro q qd
-    obtain_dep ⟨x,tag⟩ := (raw.domain q).mp qd
+    haveₛ⟨x,tag⟩ := (raw.domain q).mp qd
     exact (full.domain q).mpr ⟨⟨x.dom,x.image,x.fn,x.pt,x.low,x.move,x.index,sub _ x.member,
       x.graph.mono_target_l xy⟩,tag⟩
   intro A ad ne
-  obtain_dep ⟨x,xa,min⟩ := wf A (fun z za => du z (ad z za)) ne
+  haveₛ⟨x,xa,min⟩ := wf A (fun z za => du z (ad z za)) ne
   refine ⟨x,xa,fun y ya edge => min y ya (full.edge.mpr ?_)⟩
   exact ⟨du y (ad y ya),du x (ad x xa),(raw.edge.mp edge).2.2⟩
 

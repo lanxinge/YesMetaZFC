@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.SeedAbsoluteness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.ZF.Choice
 import YesMetaZFC.SetTheory.InnerModel.OrdinalPresentation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对构造类中用序数子集编码传递集
 
@@ -28,7 +29,7 @@ theoremₛ la_collapse_l {a R T f} (ha : La_d S a) (hr : La_d S R)
   let e : Nₛ.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
   have full := la_full_l S K tr
-  obtain_dep ⟨B,eq⟩ := wc_recover_l W Z e ei full (a := ⟨a,ha⟩) (R := ⟨R,hr⟩) h
+  haveₛ⟨B,eq⟩ := wc_recover_l W Z e ei full (a := ⟨a,ha⟩) (R := ⟨R,hr⟩) h
   exact eq ▸ B.property
 
 /-- 只在 L 中选择序数对的枚举，因而同一张表在每个相对模型中可用。 -/
@@ -43,7 +44,7 @@ private theoremₛ l_square_enum_l {a} (oa : M.IsOrdinal a) :
     ⟨fun h => ⟨⟨y, l_transitive_l K x.property h⟩, h, rfl⟩, fun ⟨_, h, eq⟩ => eq ▸ h⟩
   let u : L₀.Domain := ⟨a, l_ordinal_l K oa⟩
   obtainₛ P, prod := ⟪u × u⟫ using (kp_pair_l l)
-  obtain_dep ⟨b, cb, g, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) (l_model_zfc_l Z) P
+  haveₛ⟨b, cb, g, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) (l_model_zfc_l Z) P
   exact ⟨e b, e P, e g, (KP.kp_ord_image_l l k e ei full).mp cb.1,
     image_product_l e ei full prod, P.property, g.property, by balance [KP.kp_bijection_image_l]⟩
 
@@ -52,10 +53,10 @@ private theoremₛ la_relation_code_l .. (oa hr)
     (rel : M.IsSetRelationOn I R a) :
     ∃ b C, M.IsOrdinal b ∧ M.MemberSubset C b ∧ La_d S C ∧
       ∀ B, M.TransitiveSet B → La_d B C → La_d B R := by
-  obtain_dep ⟨b, P, g, ob, prod, pl, gl, bij⟩ := l_square_enum_l Z oa
+  haveₛ⟨b, P, g, ob, prod, pl, gl, bij⟩ := l_square_enum_l Z oa
   have sub : M.MemberSubset R P := by
     intro p pr
-    obtain_dep ⟨i, j, pair⟩ := rel.1 p pr
+    haveₛ⟨i, j, pair⟩ := rel.1 p pr
     balance via [rel.2 i j ⟨p, pair, pr⟩, prod]
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (x z R) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
@@ -64,7 +65,7 @@ private theoremₛ la_relation_code_l .. (oa hr)
   have sat i : φ.toUnarySchema.denote η i ↔ ∃ p, M.mem p R ∧ Rd_entry_d i p g := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨C, cs, cut⟩ := la_separation_l S K tr φ η (by rowₛ [la_of_l_l Z tr gl])
+  haveₛ⟨C, cs, cut⟩ := la_separation_l S K tr φ η (by rowₛ [la_of_l_l Z tr gl])
     (la_ordinal_l S K tr ob)
   refine ⟨b, C, ob, fun i hi => ((cut i).mp hi).1, cs, fun B tb cb => ?_⟩
   let ψ : Delta0UnarySchema 2 := {
@@ -74,16 +75,16 @@ private theoremₛ la_relation_code_l .. (oa hr)
   have test p : ψ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i C ∧ Rd_entry_d i p g := by
     simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨Q, qb, read⟩ := la_separation_l B K tb ψ ρ (by rowₛ [la_of_l_l Z tb gl])
+  haveₛ⟨Q, qb, read⟩ := la_separation_l B K tb ψ ρ (by rowₛ [la_of_l_l Z tb gl])
     (la_of_l_l Z tb pl)
   have eq : Q = R := by
     apply Z.1.eq_of_same_members
     intro p
     refine (read p).trans ⟨fun h => ?_, fun pr => ?_⟩
-    · obtain_dep ⟨i, ic, ip⟩ := (test p).mp h.2
-      obtain_dep ⟨q, qr, iq⟩ := (sat i).mp ((cut i).mp ic).2
+    · haveₛ⟨i, ic, ip⟩ := (test p).mp h.2
+      haveₛ⟨q, qr, iq⟩ := (sat i).mp ((cut i).mp ic).2
       exact bij.1.1.1.2 i q p iq ip ▸ qr
-    · obtain_dep ⟨i, ib, ip⟩ := bij.2 p (sub p pr)
+    · haveₛ⟨i, ib, ip⟩ := bij.2 p (sub p pr)
       exact ⟨sub p pr, (test p).mpr ⟨i, (cut i).mpr ⟨ib, (sat i).mpr ⟨p, pr, ip⟩⟩, ip⟩⟩
   exact eq ▸ qb
 
@@ -99,17 +100,17 @@ theoremₛ la_ordinal_code_l (base : Nₛ.Models ZFC) {T} (ht : La_d S T) (tt : 
   have full := la_full_l S K tr
   let t : Nₛ.Domain := ⟨T, ht⟩
   have tt₀ : Nₛ.TransitiveSet t := fun x hx y hy => tt (e x) hx (e y) hy
-  obtain_dep ⟨a, ca, f, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) base t
-  obtain_dep ⟨R, rel, iso⟩ := wc_pullback_l W tt₀ bij
+  haveₛ⟨a, ca, f, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) base t
+  haveₛ⟨R, rel, iso⟩ := wc_pullback_l W tt₀ bij
   have rel' : M.IsSetRelationOn I (e R) (e a) := by
     refine ⟨fun p pr => ?_, fun i j ij => ?_⟩
     · obtain ⟨p₀, hp, rfl⟩ := (full R p).mp pr
-      obtain_dep ⟨u, v, pair⟩ := rel.1 p₀ hp
+      haveₛ⟨u, v, pair⟩ := rel.1 p₀ hp
       exact ⟨e u, e v, image_kpair_l e full pair⟩
     · obtain ⟨u, v, rfl, rfl, uv⟩ := KP.kp_edge_reflect_l l k e ei full rel.1 ij
       balance [rel.2]
   have oa := (KP.kp_ord_image_l l k e ei full).mp ca.1
-  obtain_dep ⟨b, C, ob, cb, cs, recover⟩ := la_relation_code_l Z tr oa R.property rel'
+  haveₛ⟨b, C, ob, cb, cs, recover⟩ := la_relation_code_l Z tr oa R.property rel'
   exact ⟨b, C, ob, cb, cs, fun B tb h => la_collapse_l Z tb
     (la_ordinal_l B K tb oa) (recover B tb h) (wc_image_l W.1 Z.1 e ei full iso)⟩
 

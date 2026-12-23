@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpForce
 import YesMetaZFC.SetTheory.Stationary.SupportProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpDenseQuotient
 /-! # SH11 读取实际商的稠密度，而非整个商的基数 -/
@@ -42,7 +43,7 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
       fun x y z hx hy hz xy yz => (read x z).mpr ⟨hx,hz,
         by balance [O.trans, sub, ((read x y).mp xy).2.2, ((read y z).mp yz).2.2]⟩,
       fun x _ xx => (nz ((read x Q₀).mp xx).2.1 rfl).elim⟩
-  obtain_dep ⟨F,_,id⟩ := aut_id_l Z Q₀ T₀ Q₀
+  haveₛ⟨F,_,id⟩ := aut_id_l Z Q₀ T₀ Q₀
   have b₀ := (mem b).mpr (Or.inr rfl)
   have top₀ x (hx : M.mem x Q₀) := (read x b).mpr ⟨hx,b₀,top x (sub hx)⟩
   have map : Dmap_d Q₀ T₀ Q₀ Q T Q F := by
@@ -50,12 +51,12 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
     · balance via []
     · balance via []
     · intro x y u v xu yv
-      obtain_dep ⟨hx,e⟩ := (id x u).mp xu
-      obtain_dep ⟨hy,e'⟩ := (id y v).mp yv
+      haveₛ⟨hx,e⟩ := (id x u).mp xu
+      haveₛ⟨hy,e'⟩ := (id y v).mp yv
       subst u v
       exact ⟨fun h => (read x y).mpr ⟨hx,hy,h⟩,fun h => ((read x y).mp h).2.2⟩
     · intro x hx hne
-      obtain_dep ⟨y,yx,hy⟩ := dense.2 x hx hne
+      haveₛ⟨y,yx,hy⟩ := dense.2 x hx hne
       balance [yx.2.2]
   let G := Pull_generic_d M F S
   have gb : G b := ⟨b,(id b b).mpr ⟨b₀,rfl⟩,hb⟩
@@ -63,11 +64,11 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
     reg_generic_l O₀ O Z (map.regular_l O) g ⟨b,gb⟩
   let U := ext M Z Q₀ T₀ Q₀ G
   let ZU := preserves_zf_l O₀ Z g₀
-  obtain_dep ⟨j,jc,_,_⟩ := check_map_l O₀ Z g₀ gb
+  haveₛ⟨j,jc,_,_⟩ := check_map_l O₀ Z g₀ gb
   have jg x := (gval_check_map_l O₀ Z g₀ gb j jc x (j x)).mpr rfl
-  obtain_dep ⟨f,fm,_,fo,fg⟩ := map.ground_l Z O₀ O g
+  haveₛ⟨f,fm,_,fo,fg⟩ := map.ground_l Z O₀ O g
   have fix x : f (j x) = i x := ((fg x (j x)).mp (jg x)).unique_l O Z g (ig x)
-  obtain_dep ⟨s,fs⟩ := fo σ'
+  haveₛ⟨s,fs⟩ := fo σ'
   have nat : Rp_name_d ZU (j ω) (j η) (j P) s := by
     have he : Rp_name_d ZE (f (j ω)) (f (j η)) (f (j P)) (f s) := by rwa [fix,fix,fix,fs]
     transferₛ from he via f
@@ -108,8 +109,8 @@ theoremₛ Cr_task_domain_d.image_mem_of_base_l {ω B T} {B' T'}
     (t : Cr_task_domain_d I ω B T) (t' : Cr_task_domain_d J (e ω) B' T') (a : M.Domain) :
     N.mem (e a) T' ↔ M.mem a T := by
   have em {x y : M.Domain} : N.mem (e x) (e y) ↔ M.mem x y := @image_member_l M N e ei ef x y
-  obtain_dep ⟨C,Q,L,code,seq,labels,task⟩ := t
-  obtain_dep ⟨C',Q',L',code',seq',labels',task'⟩ := t'
+  haveₛ⟨C,Q,L,code,seq,labels,task⟩ := t
+  haveₛ⟨C',Q',L',code',seq',labels',task'⟩ := t'
   have eq := scode_unique_l J ZN.1 (image_scode_l Z ZN e ei ef hw hw' code) code'
   subst C'
   have eql := ZN.1.eq_of_same_members (e L) L' fun x =>
@@ -118,18 +119,18 @@ theoremₛ Cr_task_domain_d.image_mem_of_base_l {ω B T} {B' T'}
   haveₛ fs := image_fseq_l via []
   constructor
   · intro h
-    obtain_dep ⟨u,hu,s,hs,pair⟩ := (task' _).mp h
-    obtain_dep ⟨u₀,s₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZN.1 e ei ef pair
-    obtain_dep ⟨n,hn,f⟩ := (seq' (e s₀)).mp hs
+    haveₛ⟨u,hu,s,hs,pair⟩ := (task' _).mp h
+    haveₛ⟨u₀,s₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP Z) ZN.1 e ei ef pair
+    haveₛ⟨n,hn,f⟩ := (seq' (e s₀)).mp hs
     have ff : N.IsSetFunctionFromTo J (e s₀) n (e B) := ⟨f.1,f.2.1,fun i hi => by
       chaseₛ [f] at i as ⟨y,hr,iy⟩
-      obtain_dep ⟨_,y₀,_,_,rfl⟩ := image_entry_pull_l (ZF.modelsKP Z) ZN.1 e ei ef iy
+      haveₛ⟨_,y₀,_,_,rfl⟩ := image_entry_pull_l (ZF.modelsKP Z) ZN.1 e ei ef iy
       balance [em.mpr]⟩
     have sQ := (fs _).mpr ⟨n,hn,ff⟩
     exact (task a).mpr ⟨u₀,em.mp hu,s₀,em.mp sQ,pair₀⟩
   · intro h
-    obtain_dep ⟨u,hu,s,hs,pair⟩ := (task a).mp h
-    obtain_dep ⟨n,hn,f⟩ := (fs (e s)).mp (em.mpr hs)
+    haveₛ⟨u,hu,s,hs,pair⟩ := (task a).mp h
+    haveₛ⟨n,hn,f⟩ := (fs (e s)).mp (em.mpr hs)
     have reals : N.MemberSubset (e B) B' := fun x hx => by
       obtain ⟨y,hy,rfl⟩ := (ef B x).mp hx
       balance [real]
@@ -205,14 +206,14 @@ theoremₛ cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C}
   let ZC' := preserves_zfc_l O zC g
   let ZE := preserves_zf_l O Z g
   let L := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨j,jc,ifull,ii⟩ := check_map_l O Z g hb
+  haveₛ⟨j,jc,ifull,ii⟩ := check_map_l O Z g hb
   have eq : j = i := funext fun a => (gval_check_map_l O Z g hb j jc a (i a)).mp (ig a)
   subst j
   haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZE]
   have fa' : E.IsSetFunctionFromTo L (i η) (i ω) (i W) := image_function_l i ii ifull fa
   haveₛ p' := p.ground_image_l via []
-  obtain_dep ⟨B',b'⟩ := baire_exists_l L ZE hw'
-  obtain_dep ⟨D,Q₀,U,codes,params,labels,all⟩ := tasks
+  haveₛ⟨B',b'⟩ := baire_exists_l L ZE hw'
+  haveₛ⟨D,Q₀,U,codes,params,labels,all⟩ := tasks
   have codes' := image_scode_l Z ZE i ii ifull hw hw' codes
   have labels' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) i ii ifull labels
   obtain ⟨Q₁,seq⟩ := ZF.fseq_space_exists_l L ZE hw' B'
@@ -221,8 +222,8 @@ theoremₛ cr_small_decision_l {ω η P R W κ o Q T b D₀ B J σ δ C}
   have task := Cr_task_domain_d.image_mem_iff_l Z ZE i ii ifull reals b'
     ⟨D,Q₀,U,codes,params,labels,all⟩ tasks'
   obtain ⟨σ',name'⟩ := rp_name_exists_l ZE hw' fa' p'
-  obtain_dep ⟨C',dec'⟩ := cr_sharp_decision_l ZC' hw' (δ := i δ) (σ := σ') (J := J') p'
-  obtain_dep ⟨old,trace⟩ := decision.compare_l Z ZE i ifull dec' task
+  haveₛ⟨C',dec'⟩ := cr_sharp_decision_l ZC' hw' (δ := i δ) (σ := σ') (J := J') p'
+  haveₛ⟨old,trace⟩ := decision.compare_l Z ZE i ifull dec' task
     (fun r => cr_small_dense_top_l zC hw fa empty row card size p name O top dense g hb i ig name' (r := r))
   exact_pack ⟨B',J',σ',C',b',tasks',name',dec',old,trace⟩
 

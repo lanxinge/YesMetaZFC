@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Arithmetic.Z2.Pairing
 import YesMetaZFC.Model.Arithmetic.PA.PairingBounds
 import YesMetaZFC.Model.Arithmetic.RCA0.NormalForm
 import YesMetaZFC.Logic.Arithmetic.RCA0.SigmaComprehension
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NumericTuple
 /-! # 用一个数表示任意固定元数的数赋值
@@ -45,7 +46,7 @@ theoremₛ assignment_ext_m {L : Structure.{0,0,0,u} τ} {k : Nat} {a b : Assign
   exact h i
 
 theoremₛ no_set_m (k) (v : Variable (slots_m k) Logic.Arithmetic.Z2.sort_m.set) : False := by
-  obtain_dep ⟨e, _⟩ := covers_m k v
+  haveₛ⟨e, _⟩ := covers_m k v
   cases e
 
 noncomputable def code_m : (k : Nat) → {Γ Δ : SortContext τ} → (Fin k → Term τ Γ Δ N) → Term τ Γ Δ N → Formula τ Γ Δ
@@ -78,8 +79,8 @@ theoremₛ total_m (k) (a : Fin k → D) : ∃ z : D, Codes_d L k a z := by
   induction k with
   | zero => exact ⟨Z2.zero_l L, rfl⟩
   | succ k ih =>
-    obtain_dep ⟨w, hw⟩ := ih (fun i => a i.succ)
-    obtain_dep ⟨z, hz⟩ := Pairing.total_m (ℳ := M) (a 0) w
+    haveₛ⟨w, hw⟩ := ih (fun i => a i.succ)
+    haveₛ⟨z, hz⟩ := Pairing.total_m (ℳ := M) (a 0) w
     exact ⟨z, w, hz, hw⟩
 
 theoremₛ values_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m)
@@ -87,8 +88,8 @@ theoremₛ values_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_
   induction k generalizing z with
   | zero => balance via []
   | succ k ih =>
-    obtain_dep ⟨w, hw, h₁⟩ := ha
-    obtain_dep ⟨v, hv, h₂⟩ := hb
+    haveₛ⟨w, hw, h₁⟩ := ha
+    haveₛ⟨v, hv, h₂⟩ := hb
     obtain ⟨head, rfl⟩ := PA.Pairing.injective_m hD _ _ _ _ hw hv
     balance [Fin.cases, ih]
 
@@ -142,8 +143,8 @@ theoremₛ positive_set_m (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.t
     (φ : OpenFormula τ (N :: Δ)) (hp : Positive_m φ) (η : Env L [] Δ) :
     ∃ X : Z2.set_l L, ∀ n, Z2.mem_l n X ↔ φ.satisfies (η.pushFree n) := by
   have hi : Theory.Models L ParamInd.theory_m := fun θ ht => h θ (.base (ParamInd.rca_extends_m ht))
-  obtain_dep ⟨p, _, hσ, _, e⟩ := internal_normal_forms_m.{u} hp
-  obtain_dep ⟨X, hx⟩ := (Z2.comprehension_sat_m p η).mp
+  haveₛ⟨p, _, hσ, _, e⟩ := internal_normal_forms_m.{u} hp
+  haveₛ⟨X, hx⟩ := (Z2.comprehension_sat_m p η).mp
     ((Automation.ModelClosure.forall_close_iff _).mp (h _ (.collect p hσ)) η)
   exact ⟨X, fun n => (hx n).trans ((e L hi _).1)⟩
 
@@ -152,7 +153,7 @@ noncomputable def Represents_d (R : Assignment L (slots_m k) → Prop) : Prop :=
     Codes_d L k (fun i => a (coord_m k i)) z → (Z2.mem_l z X ↔ R a)
 
 theoremₛ congr_m {R T : Assignment L (slots_m k) → Prop} (r : Represents_d R) (eq : ∀ a, R a ↔ T a) : Represents_d T := by
-  obtain_dep ⟨X, hx⟩ := r
+  haveₛ⟨X, hx⟩ := r
   exact ⟨X, fun a z hz => (hx a z hz).trans (eq a)⟩
 
 variable (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m)
@@ -162,7 +163,7 @@ theoremₛ bounded_m (φ : Formula τ (slots_m k) Δ) (hp : Bounded_m φ) (η) :
     Represents_d (fun a : Assignment L (slots_m k) => φ.satisfies ⟨a, η.freeVal⟩) := by
   let enc : Formula τ (slots_m k) (N :: Δ) := code_m k (fun i => .bvar (coord_m k i)) vₘ[.here]
   let test := close_m k (.conj enc (φ.weakenFree N))
-  obtain_dep ⟨X, hx⟩ := positive_set_m h test (close_positive_m _ _ (.conj (positive_m _ _ _) (.bounded hp.weaken_m))) η
+  haveₛ⟨X, hx⟩ := positive_set_m h test (close_positive_m _ _ (.conj (positive_m _ _ _) (.bounded hp.weaken_m))) η
   have read (z : D) : test.satisfies (η.pushFree z) ↔ ∃ b : Assignment L (slots_m k),
       Codes_d L k (fun i => b (coord_m k i)) z ∧ φ.satisfies ⟨b, η.freeVal⟩ := by
     apply (close_sat_m _ _ _).trans
@@ -184,9 +185,9 @@ theoremₛ boolean_m {R T : Assignment L (slots_m k) → Prop} (a : Represents_d
     (F : Prop → Prop → Prop) (p : OpenFormula τ [N,S,S]) (hp : Bounded_m p)
     (read : ∀ (X Y : Z2.set_l L) (n : D), p.satisfies (((Env.empty.pushFree Y).pushFree X).pushFree n) ↔ F (Z2.mem_l n X) (Z2.mem_l n Y)) :
     Represents_d (fun v => F (R v) (T v)) := by
-  obtain_dep ⟨X, hx⟩ := a
-  obtain_dep ⟨Y, hy⟩ := b
-  obtain_dep ⟨Z, hz⟩ := positive_set_m h p (.bounded hp) ((Env.empty.pushFree Y).pushFree X)
+  haveₛ⟨X, hx⟩ := a
+  haveₛ⟨Y, hy⟩ := b
+  haveₛ⟨Z, hz⟩ := positive_set_m h p (.bounded hp) ((Env.empty.pushFree Y).pushFree X)
   refine ⟨Z, fun v z hv => ?_⟩
   exact ((hz z).trans (read X Y z)).trans (Iff.of_eq (congr (congrArg F (propext (hx v z hv))) (propext (hy v z hv))))
 
@@ -195,19 +196,19 @@ theoremₛ neg_m .. (r) : Represents_d (fun v => ¬ R v) :=
 
 theoremₛ project_m {R : Assignment L (slots_m (k+1)) → Prop} (r : Represents_d R) :
     Represents_d (fun a : Assignment L (slots_m k) => ∃ x : D, R (Assignment.push x a)) := by
-  obtain_dep ⟨Y, hy⟩ := r
+  haveₛ⟨Y, hy⟩ := r
   let p : OpenFormula τ [N,S] := .existsE N (.existsE N (.conj
     (pair_m bₘ[.there .here] vₘ[.here] bₘ[.here])
     (Logic.Arithmetic.Z2.mem_m bₘ[.here] vₘ[.there .here])))
   let η : Env L [] [S] := Env.empty.pushFree Y
-  obtain_dep ⟨X, hx⟩ := positive_set_m h p (.ex (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _))))) η
+  haveₛ⟨X, hx⟩ := positive_set_m h p (.ex (.ex (.bounded (.conj (pair_bound_m _ _ _) (.mem _ _))))) η
   have read (z : D) : p.satisfies (η.pushFree z) ↔ ∃ x w : D, Pairing.graph_l (ℳ := M) x z w ∧ Z2.mem_l w Y := by
     simp only [p, Formula.satisfies, Z2.Pairing.graph_m]; rfl
   refine ⟨X, fun a z ha => ((hx z).trans (read z)).trans ⟨?_, ?_⟩⟩
   · rintro ⟨x, w, hc, hw⟩
     exact ⟨x, (hy (Assignment.push x a) w ⟨z, hc, ha⟩).mp hw⟩
   · rintro ⟨x, hr⟩
-    obtain_dep ⟨w, hw⟩ := Pairing.total_m (ℳ := M) x z
+    haveₛ⟨w, hw⟩ := Pairing.total_m (ℳ := M) x z
     exact ⟨x, w, hw, (hy (Assignment.push x a) w ⟨z, hw, ha⟩).mpr hr⟩
 
 end YesMetaZFC.Model.Arithmetic.RCA0.SigmaComp

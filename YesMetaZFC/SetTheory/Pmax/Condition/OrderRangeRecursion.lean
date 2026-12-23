@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderTransport
 import YesMetaZFC.SetTheory.Pmax.Condition.HistoryContinuity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 加强模型内部收集整个末像历史 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,7 +23,7 @@ theoremₛ co_finite_inside_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpret
     {n} (u : Fin n → {x // M.mem x E}) :
     ∃ T, M.mem T E ∧ ∀ i, M.MemberSubset (u i).val T ∧ M.mem (u i).val T := by
   let mem := smem_member_l I src.1 src.2
-  obtain_dep ⟨T,cover⟩ := kp_finite_cover_l k (List.ofFn u)
+  haveₛ⟨T,cover⟩ := kp_finite_cover_l k (List.ofFn u)
   refine ⟨T.val,T.property,fun i => ?_⟩
   have h := cover (u i) (List.mem_ofFn.mpr ⟨i,rfl⟩)
   refine ⟨fun x hx => ?_,(mem (u i) T).mp h.2⟩
@@ -85,7 +86,7 @@ private theoremₛ co_range_prefix_agree_l (K : M.Models KP) {W Θ z B α β G H
   intro i iβ
   apply Classical.byContradiction
   intro bad
-  obtain_dep ⟨j,jD,least⟩ := KP.mem_minimal_exists_d K ⟨i,(hD i).mpr ⟨iβ,bad⟩⟩
+  haveₛ⟨j,jD,least⟩ := KP.mem_minimal_exists_d K ⟨i,(hD i).mpr ⟨iβ,bad⟩⟩
   obtain ⟨jβ,no⟩ := (hD j).mp jD
   have past t (tj : M.mem t j) : ∀ x, M.mem x W → (Rd_entry_d t x G ↔ Rd_entry_d t x H) :=
     Classical.byContradiction fun h => least t ((hD t).mpr ⟨ob.transitive j jβ t tj,h⟩) tj
@@ -103,19 +104,19 @@ theoremₛ co_bounded_graph_inside_l {c E R D U}
       ∀ x y, Rd_entry_d x y J ↔ M.mem x D ∧ M.mem y U ∧ φ.toBinarySchema.denote ρ x y := by
   -- 先在共同界内读二元公式，再把分离限制在确切的矩形 D × U 上。
   let w : Fin 2 → {x // M.mem x E} := [⟨D,dE⟩, ⟨U,uE⟩].get
-  obtain_dep ⟨B,bE,cover⟩ := co_finite_inside_l tr src k w
-  obtain_dep ⟨P,pE,prod⟩ := (il_kp_rudimentary_l Z src tr k).exists_l kp .prod dE uE uE
-  obtain_dep ⟨J,jE,cut⟩ := il_delta_separate_l Z src tr k (rw_slice_s φ) (ρ.push B) (Fin.cases bE params) pE
+  haveₛ⟨B,bE,cover⟩ := co_finite_inside_l tr src k w
+  haveₛ⟨P,pE,prod⟩ := (il_kp_rudimentary_l Z src tr k).exists_l kp .prod dE uE uE
+  haveₛ⟨J,jE,cut⟩ := il_delta_separate_l Z src tr k (rw_slice_s φ) (ρ.push B) (Fin.cases bE params) pE
   have sat := rw_slice_sat_l Z.1 φ ρ B
   refine ⟨J,jE,fun p pj => ?_,fun x y => ⟨?_,?_⟩⟩
-  · obtain_dep ⟨x,y,_,_,xy⟩ := (prod p).mp ((cut p).mp pj).1
+  · haveₛ⟨x,y,_,_,xy⟩ := (prod p).mp ((cut p).mp pj).1
     exact ⟨x,y,xy⟩
   · rintro ⟨p,pair,pj⟩
-    obtain_dep ⟨pu,h⟩ := (cut p).mp pj
-    obtain_dep ⟨u,v,ud,vu,uv⟩ := (prod p).mp pu
+    haveₛ⟨pu,h⟩ := (cut p).mp pj
+    haveₛ⟨u,v,ud,vu,uv⟩ := (prod p).mp pu
     chaseₛ
   · rintro ⟨xd,yu,ok⟩
-    obtain_dep ⟨p,pair⟩ := (I).total x y
+    haveₛ⟨p,pair⟩ := (I).total x y
     exact ⟨p,pair,(cut p).mpr ⟨(prod p).mpr ⟨x,y,xd,yu,pair⟩,
       (sat p).mpr ⟨x,(cover 0).1 x xd,y,(cover 1).1 y yu,pair,ok⟩⟩⟩
 
@@ -141,7 +142,7 @@ theoremₛ co_range_history_inside_l {W Θ z B α H e E L}
     letₛ D := ⟪i ∈ α ∪ {α} | ¬ (∃ g ∈ E, Co_range_prefix_d(W,Θ,z,B,i,g))⟫
     apply Classical.byContradiction
     intro missing
-    obtain_dep ⟨i,hi,minimal⟩ := KP.mem_minimal_exists_d kp ⟨α,(hD α).mpr ⟨.inr rfl,missing⟩⟩
+    haveₛ⟨i,hi,minimal⟩ := KP.mem_minimal_exists_d kp ⟨α,(hD α).mpr ⟨.inr rfl,missing⟩⟩
     obtain ⟨bound,no⟩ := (hD i).mp hi
     have ⟨oi,iα,iE⟩ : M.IsOrdinal i ∧ M.MemberSubset i α ∧ M.mem i E := by
       rcases bound with hi | rfl
@@ -149,7 +150,7 @@ theoremₛ co_range_history_inside_l {W Θ z B α H e E L}
       · balance via []
     apply no
     -- 在 E 内只收集严格前缀；所收集的表不要求已经等于外层表。
-    obtain_dep ⟨U,uE,collect⟩ := il_delta_collect_l Z srcE trE kE ψ ρ params iE (fun j ji => by
+    haveₛ⟨U,uE,collect⟩ := il_delta_collect_l Z srcE trE kE ψ ρ params iE (fun j ji => by
       apply Classical.byContradiction
       intro miss
       exact minimal j ((hD j).mpr ⟨.inl (iα j ji),fun ⟨g,gE,h⟩ => miss ⟨g,gE,(native j g).mpr h⟩⟩) ji)
@@ -162,7 +163,7 @@ theoremₛ co_range_history_inside_l {W Θ z B α H e E L}
       simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         co_range_prefix_sat_l kp,co_range_value_sat_l kp]
       rfl
-    obtain_dep ⟨F,fE,rel,graph⟩ := co_bounded_graph_inside_l Z trE srcE kE iE wE δ (ρ.push U)
+    haveₛ⟨F,fE,rel,graph⟩ := co_bounded_graph_inside_l Z trE srcE kE iE wE δ (ρ.push U)
       (Fin.cases uE params)
     have val {j g y} (ji : M.mem j i) (yW : M.mem y W) (h : Co_range_prefix_d W Θ z B j g) :
         Co_range_value_d W Θ z B g j y ↔ Rd_entry_d j y H :=
@@ -171,27 +172,27 @@ theoremₛ co_range_history_inside_l {W Θ z B α H e E L}
     have agrees j (ji : M.mem j i) y (yW : M.mem y W) : Rd_entry_d j y F ↔ Rd_entry_d j y H := by
       refine (graph j y).trans ⟨?_,?_⟩
       · rintro ⟨_,_,ok⟩
-        obtain_dep ⟨g,_,h,hv⟩ := (read j y).mp ok
+        haveₛ⟨g,_,h,hv⟩ := (read j y).mp ok
         balance [val]
       · intro jy
-        obtain_dep ⟨g,gU,hg⟩ := collect j ji
+        haveₛ⟨g,gU,hg⟩ := collect j ji
         have h := (native j g).mp hg
         balance via []
     refine ⟨F,fE,fun p pF => ?_,fun j ji y yW => ?_⟩
-    · obtain_dep ⟨j,y,code⟩ := rel p pF
+    · haveₛ⟨j,y,code⟩ := rel p pF
       have h := (graph j y).mp ⟨p,code,pF⟩
       exact ⟨j,h.1,y,h.2.1,code⟩
     · exact (agrees j ji y yW).trans ((whole.2 j (iα j ji) y yW).trans
         (co_range_value_congr_l sub yW (fun t tj => agrees t (oi.transitive j ji t tj))).symm)
-  obtain_dep ⟨F,fE,h⟩ := all
+  haveₛ⟨F,fE,h⟩ := all
   have agrees := co_range_prefix_agree_l kp sub ord (fun _ x => x) h whole
   -- 公共阶段上的逐点一致性经有序对编码的唯一性升为表的相等。
   have eq : F = H := Z.1.eq_of_same_members F H fun p => ⟨fun pF => by
-    obtain_dep ⟨j,jα,y,yW,jy⟩ := h.1 p pF
-    obtain_dep ⟨q,qjy,qH⟩ := (agrees j jα y yW).mp ⟨p,jy,pF⟩
+    haveₛ⟨j,jα,y,yW,jy⟩ := h.1 p pF
+    haveₛ⟨q,qjy,qH⟩ := (agrees j jα y yW).mp ⟨p,jy,pF⟩
     exact kpair_unique_l M Z.1 qjy jy ▸ qH,fun pH => by
-    obtain_dep ⟨j,jα,y,yW,jy⟩ := whole.1 p pH
-    obtain_dep ⟨q,qjy,qF⟩ := (agrees j jα y yW).mpr ⟨p,jy,pH⟩
+    haveₛ⟨j,jα,y,yW,jy⟩ := whole.1 p pH
+    haveₛ⟨q,qjy,qF⟩ := (agrees j jα y yW).mpr ⟨p,jy,pH⟩
     exact kpair_unique_l M Z.1 qjy jy ▸ qF⟩
   exact eq ▸ fE
 
@@ -223,7 +224,7 @@ theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j �
   have tailOf {i} (iα : M.mem i α) := diag.map_l Z (co_stage_last_l Z.1 diag.order hα linear iα)
   have inLast {i f x y} (iα : M.mem i α) (hf : It_map_d G i l f) (hy : Rd_entry_d x y f) : M.mem y W := by
     chaseₛ [diag]
-  obtain_dep ⟨B,rb⟩ := rd_fun_exists_l kp .range j j j
+  haveₛ⟨B,rb⟩ := rd_fun_exists_l kp .range j j j
   letₛ A := ⟪p ∈ α ×ₖ W |
     ∃ i ∈ α, ∃ y ∈ W, KPair_d(p, i, y) ∧ ∃ f x, It_map_d(G, i, l, f) ∧ rd_entry0_sat_l(x, y, f)⟫
   have read i y : Rd_entry_d i y A ↔ M.mem i α ∧ ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
@@ -238,12 +239,12 @@ theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j �
   have base y : Rd_entry_d z y A ↔ M.mem y B := (atTail zj y).trans (rb y).symm
   have limit {i} (iα : M.mem i α) (lim : M.IsLimitOrdinal i) y :
       Rd_entry_d i y A ↔ ∃ t, M.mem t i ∧ Rd_entry_d t y A := by
-    obtain_dep ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
+    haveₛ⟨d,D,S,id,sd⟩ := diag.model_l Z iα
     obtainₛ f from tailOf iα
     exact (atTail hf y).trans ((fillₛ co_strength_limit_image_l via [last.1, y]).trans
       (exists_congr fun t => and_congr_right fun ti =>
         (and_iff_right (oα.transitive i iα t ti)).symm.trans (read t y).symm))
-  obtain_dep ⟨F,inc,trace,fix⟩ := fillₛ co_history_regular_l via []
+  haveₛ⟨F,inc,trace,fix⟩ := co_history_regular_l via []
   have lΘ := (trace l Θ).mpr ⟨lα,j,zj,κΘ⟩
   have Θord := inc.1.2 l lα Θ lΘ
   have successor {i t} (iα : M.mem i α) (si : M.SuccessorOf i t) y :
@@ -251,28 +252,27 @@ theoremₛ co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j �
         ∃ f, M.mem f W ∧ Rd_entry_d t f A ∧ (∃ B, M.mem B W ∧ Fn0_d Θ B f) ∧ Rd_entry_d u y f := by
     have ti := si.predecessor_mem
     have tα := oα.transitive i iα t ti
-    obtain_dep ⟨d,D,S,td,trD,sd⟩ := stage t tα
-    obtain_dep ⟨a,Y,T',ia,trY,sy⟩ := stage i iα
-    obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα tα
-    obtain_dep ⟨u,J',P',κu,jJ,pP,row⟩ := root.image_l Z hw trD sd
+    haveₛ⟨d,D,S,td,trD,sd⟩ := stage t tα
+    haveₛ⟨a,Y,T',ia,trY,sy⟩ := stage i iα
+    haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα tα
+    haveₛ⟨u,J',P',κu,jJ,pP,row⟩ := root.image_l Z hw trD sd
       (diag.elementary z t p c X R d D S zp zc td root.model.1 sd.1)
-    obtain_dep ⟨g,tg⟩ := diag.map_l Z (linear t i iα ti)
-    obtain_dep ⟨r,tr⟩ := tailOf tα
-    obtain_dep ⟨s,is⟩ := tailOf iα
+    haveₛ⟨g,tg⟩ := diag.map_l Z (linear t i iα ti)
+    haveₛ⟨r,tr⟩ := tailOf tα
+    haveₛ⟨s,is⟩ := tailOf iα
     haveₛ tm := diag.elementary via [sd.1, last.1]
     haveₛ sm := diag.elementary via [sy.1, last.1]
     chaseₛ [diag] as comp : It_comp_d g s r
     have ut := (trace t u).mpr ⟨tα,p,zp,κu⟩
     -- 后继临界点严格增长，因此从新行到末行的尾腿固定旧临界点 u。
-    obtain_dep ⟨U,_,step⟩ := steps.2 i t iα si
+    haveₛ⟨U,_,step⟩ := steps.2 i t iα si
     haveₛ cert := step via [sd.1, sy.1]
-    obtain_dep ⟨_,_,_,v,_,_,_,vi,_,lt,_⟩ :=
-      (fillₛ co_history_successor_data_l via [])
+    haveₛ⟨_,_,_,v,_,_,_,vi,_,lt,_⟩ := co_history_successor_data_l via []
     haveₛ us := fix via []
     chaseₛ [diag] as uΘ : Rd_entry_d u Θ r
-    obtain_dep ⟨C,rC⟩ := rd_fun_exists_l kp .range r r r
-    obtain_dep ⟨V',sV⟩ := rd_fun_exists_l kp .range s s s
-    obtain_dep ⟨ltΘ,initial,eval⟩ := co_strength_image_next_l Z hw row trY sy cert trW last sm us comp uΘ
+    haveₛ⟨C,rC⟩ := rd_fun_exists_l kp .range r r r
+    haveₛ⟨V',sV⟩ := rd_fun_exists_l kp .range s s s
+    haveₛ⟨ltΘ,initial,eval⟩ := co_strength_image_next_l Z hw row trY sy cert trW last sm us comp uΘ
       (fun x xu => fix t l r u x tr ut xu) rC sV
     have prev x := (rC x).trans (atTail tr x).symm
     have initial' x (xΘ : M.mem x Θ) := (initial x).trans ((and_iff_left xΘ).trans (prev x))
@@ -324,7 +324,7 @@ theoremₛ co_stage_range_l {ω α T Q G i l f W A e E L}
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ envₛ[i, A] (by rowₛ) wE
+  haveₛ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ envₛ[i, A] (by rowₛ) wE
   have rows y : M.mem y C ↔ M.mem y W ∧ Rd_entry_d i y A :=
     (cut y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   refine ⟨C,cE,rows,fun y => (rows y).trans ?_⟩
@@ -340,9 +340,9 @@ theoremₛ co_strength_range_table_row_l {ω α T Q G i l a Y S b W V f A e E L}
     (iE wE aE read) :
     M.mem Y E ∧ M.mem f E := by
   haveₛ tail := diag.elementary via [row.1, last.1]
-  obtain_dep ⟨C,cE,_,range⟩ := co_stage_range_l Z diag is
+  haveₛ⟨C,cE,_,range⟩ := co_stage_range_l Z diag is
     (fun xy => by chaseₛ) trE srcE kE iE wE aE read
-  obtain_dep ⟨yE,fE,_⟩ := co_strength_range_collapse_l Z hw trY row last tail trE srcE kE
+  haveₛ⟨yE,fE,_⟩ := co_strength_range_collapse_l Z hw trY row last tail trE srcE kE
     (Co_zf_core_d.separates_l core) cE range
   exact ⟨yE,fE⟩
 
@@ -354,7 +354,7 @@ theoremₛ co_strength_history_data_inside_l ..
       (∀ i a Y S f, Rd_entry_d i a Q → M.TransitiveSet Y → Smem_d I a Y S →
         It_map_d G i l f → M.mem Y E ∧ M.mem f E) ∧
       ∀ i k U, M.mem i α → M.SuccessorOf i k → Rd_entry_d i U H → M.mem U E := by
-  obtain_dep ⟨αE,A,aE,read⟩ := fillₛ co_strength_range_history_l via []
+  haveₛ⟨αE,A,aE,read⟩ := co_strength_range_history_l via []
   have recover i a Y S f (ia : Rd_entry_d i a Q) (tr : M.TransitiveSet Y) (row : Smem_d I a Y S)
       (is : It_map_d G i l f) : M.mem Y E ∧ M.mem f E := by
     have iα := (diag.order.bound i l (diag.map_bound_l Z is)).1
@@ -364,13 +364,13 @@ theoremₛ co_strength_history_data_inside_l ..
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩
   have ik := co_stage_last_l Z.1 diag.order hα linear iα
   have ki := linear k i iα sk.predecessor_mem
-  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα kα
-  obtain_dep ⟨r,kr⟩ := diag.map_l Z (diag.order.trans k i l ki ik)
-  obtain_dep ⟨a,Y,S,ka,trY,row⟩ := stage k kα
-  obtain_dep ⟨u,_,P',κu,_,pP,params⟩ := fillₛ root.image_l via
+  haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα kα
+  haveₛ⟨r,kr⟩ := diag.map_l Z (diag.order.trans k i l ki ik)
+  haveₛ⟨a,Y,S,ka,trY,row⟩ := stage k kα
+  haveₛ⟨u,_,P',κu,_,pP,params⟩ := root.image_l via
     [diag.elementary z k p c X R a Y S zp zc ka root.model.1 row.1]
-  obtain_dep ⟨yE,rE⟩ := fillₛ recover via []
-  obtain_dep ⟨U',iu',uE⟩ := fillₛ co_history_filter_inside_l via
+  haveₛ⟨yE,rE⟩ := recover via []
+  haveₛ⟨U',iu',uE⟩ := co_history_filter_inside_l via
     [last.1, trE Y yE u params.kappa_mem, trE Y yE P' params.power_mem]
   balance [steps.1.2]
 

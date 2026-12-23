@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointDiagonal
 import YesMetaZFC.SetTheory.InnerModel.Relative.OrderedMinimumCertificate
 import YesMetaZFC.SetTheory.InnerModel.Recursion.OrdinalPrefix
 import YesMetaZFC.SetTheory.Ord.Code.NaturalReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_AlmostDisjointRule
 /-! # 规范几乎不交族的部分 Σ₁ 递归规则 -/
@@ -64,18 +65,18 @@ theoremₛ co_ad_step_sat_l (K) (S s ω κ B G r : M.Domain) :
     rfl
   constructor
   · rintro ⟨W,h⟩
-    obtain_dep ⟨i,_,F,_,iκ,ord,fn,range,mode⟩ := (read W).mp h
+    haveₛ⟨i,_,F,_,iκ,ord,fn,range,mode⟩ := (read W).mp h
     refine_pack ⟨i,F,iκ,ord,fn,range,mode.imp id (fun ⟨n,p⟩ => ⟨n,?_⟩)⟩
     exact (ja_order_least0_iff_l K co_ad_next_s (co_ad_env_l ω F)).mpr ⟨W,p⟩
   · rintro ⟨i,F,iκ,ord,fn,range,mode⟩
     rcases mode with base | ⟨n,p⟩
     · obtainₛ W, h := ⟪{i, F}⟫
       exact ⟨W,(read W).mpr ⟨i,(h i).mpr (.inl rfl),F,(h F).mpr (.inr rfl),iκ,ord,fn,range,.inl base⟩⟩
-    · obtain_dep ⟨T,h⟩ := (ja_order_least0_iff_l K co_ad_next_s (co_ad_env_l ω F)).mp p
+    · haveₛ⟨T,h⟩ := (ja_order_least0_iff_l K co_ad_next_s (co_ad_env_l ω F)).mp p
       letₛ W := ⟪({i, F} as P) ∪ T⟫ with un
       have lift (p : Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r T) :
           Ja_order_least0_d co_ad_next_s (co_ad_env_l ω F) S s r W := by
-        obtain_dep ⟨cand,a,aT,b,bT,U,uT,R,rT,q,qT,V,vT,J,jT,data⟩ := p
+        haveₛ⟨cand,a,aT,b,bT,U,uT,R,rT,q,qT,V,vT,J,jT,data⟩ := p
         have inc x (hx : M.mem x T) := (un x).mpr (.inr hx)
         exact_pack ⟨cand,a,inc a aT,b,inc b bT,U,inc U uT,R,inc R rT,q,inc q qT,V,inc V vT,J,inc J jT,data⟩
       exact ⟨W,(read W).mpr ⟨i,(un i).mpr (.inl ((hP i).mpr (.inl rfl))),F,(un F).mpr (.inl ((hP F).mpr (.inr rfl))),
@@ -89,8 +90,8 @@ theoremₛ co_ad_step_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {S O 
       co_ad_step_s.schema.denote (co_ad_step_env_l S s ω κ B) G u → r = u := by
   let kp := (KPi.models_iff_l.mp K).1
   intro G r u hr hu
-  obtain_dep ⟨i,F,_,_,fn,range,a⟩ := (co_ad_step_sat_l kp ..).mp hr
-  obtain_dep ⟨j,H,_,_,gn,ran,b⟩ := (co_ad_step_sat_l kp ..).mp hu
+  haveₛ⟨i,F,_,_,fn,range,a⟩ := (co_ad_step_sat_l kp ..).mp hr
+  haveₛ⟨j,H,_,_,gn,ran,b⟩ := (co_ad_step_sat_l kp ..).mp hu
   have ij := fn.domain_eq_l kp.1 gn
   have FH := rd_fun_unique_l kp.1 range ran
   subst j H
@@ -136,20 +137,20 @@ theoremₛ co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
   · rintro ⟨W,h⟩
     balance via [(read W).mp h]
   · rintro ⟨t,D,a,G,ht,h,d,p⟩
-    obtain_dep ⟨W,cover⟩ := kp_finite_cover_l K [t,D,a,G]
+    haveₛ⟨W,cover⟩ := kp_finite_cover_l K [t,D,a,G]
     exact ⟨W,(read W).mpr ⟨t,(cover t (by simp)).2,D,(cover D (by simp)).2,
       a,(cover a (by simp)).2,G,(cover G (by simp)).2,ht,h,d,p⟩⟩
 
 theoremₛ co_ad_pair_code_l (Z : M.Models ZF) {ω p n i j} (tag : KPair_d M p i j)
     (h : co_ad_pair_s.schema.denote (co_ad_pair_env_l ω) p n) : Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) i j n := by
-  obtain_dep ⟨t,D,a,G,_,cert,pD,pn⟩ := (co_ad_pair_sat_l (ZF.modelsKP Z) ω p n).mp h
+  haveₛ⟨t,D,a,G,_,cert,pD,pn⟩ := (co_ad_pair_sat_l (ZF.modelsKP Z) ω p n).mp h
   exact ((cert.codes_l Z i j n).mpr ⟨p,pD,tag,pn⟩).1
 
 theoremₛ co_ad_pair_up_l (e : N.Domain → M.Domain)
     (ei : Function.Injective e) (ef : ∀ x y, M.mem y (e x) ↔ ∃ z, N.mem z x ∧ e z = y)
     {w p n} (cert : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
     co_ad_pair_s.schema.denote (co_ad_pair_env_l (e w)) (e p) (e n) := by
-  obtain_dep ⟨V,mat⟩ := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mp cert
+  haveₛ⟨V,mat⟩ := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mp cert
   refine (co_ad_pair_s.sat_l (co_ad_pair_env_l (e w)) (e p) (e n)).mpr
     ⟨e V,(UnarySchema.denote_iff co_ad_pair_s.matrix.toUnarySchema _ _).mpr ?_⟩
   let ρ := (((co_ad_pair_env_l w).push p).push n).push V
@@ -186,31 +187,31 @@ theoremₛ co_ad_base_exists_l (Z) (wf : WellFounded M.mem) (k : N.Models KP)
     ⟨fun ⟨a,b,aw,bw,tag⟩ => ⟨a,aw,b,bw,tag⟩,fun ⟨a,aw,b,bw,tag⟩ => ⟨a,b,aw,bw,tag⟩⟩
   have grid := (oc_grid_read_l k.1 (KP.exists_pair k)).mpr prod
   have exists_value p (pX : N.mem p X) : ∃ n, co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n := by
-    obtain_dep ⟨i,iw,j,jw,tag⟩ := (prod p).mp pX
-    obtain_dep ⟨t,tw,it,jt⟩ : ∃ t, N.mem t w ∧ N.mem i t ∧ N.mem j t := by
+    haveₛ⟨i,iw,j,jw,tag⟩ := (prod p).mp pX
+    obtain ⟨t,tw,it,jt⟩ : ∃ t, N.mem t w ∧ N.mem i t ∧ N.mem j t := by
       rcases (nw.isOrdinal k).wellOrder.linear.compare i iw j jw with eq | ij | ji
-      · obtain_dep ⟨t,st,tw⟩ := nw.1.2 j jw
+      · haveₛ⟨t,st,tw⟩ := nw.1.2 j jw
         exact ⟨t,tw,(st i).mpr (.inr eq),st.predecessor_mem⟩
-      · obtain_dep ⟨t,st,tw⟩ := nw.1.2 j jw
+      · haveₛ⟨t,st,tw⟩ := nw.1.2 j jw
         exact ⟨t,tw,(st i).mpr (.inl ij),st.predecessor_mem⟩
-      · obtain_dep ⟨t,st,tw⟩ := nw.1.2 i iw
+      · haveₛ⟨t,st,tw⟩ := nw.1.2 i iw
         exact ⟨t,tw,st.predecessor_mem,(st j).mpr (.inl ji)⟩
-    obtain_dep ⟨D,a,G,cert,_⟩ := oc_finite_square_down_l Z wf k e ei ef hw wω tw
+    haveₛ⟨D,a,G,cert,_⟩ := oc_finite_square_down_l Z wf k e ei ef hw wω tw
     have pD := ((oc_grid_read_l k.1 (KP.exists_pair k)).mp cert.2.1 p).mpr ⟨i,it,j,jt,tag⟩
     chaseₛ [cert.2.2.2.1] at p as ⟨n,_,pn⟩
     exact ⟨n,(co_ad_pair_sat_l k w p n).mpr ⟨t,D,a,G,tw,cert,pD,pn⟩⟩
   have classify p (pX : N.mem p X) n (h : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
       ∃ i j, N.mem i w ∧ N.mem j w ∧ KPair_d N p i j ∧ Oc_pair_d I (e i) (e j) (e n) := by
-    obtain_dep ⟨i,iw,j,jw,tag⟩ := (prod p).mp pX
+    haveₛ⟨i,iw,j,jw,tag⟩ := (prod p).mp pX
     exact_pack ⟨i,j,iw,jw,tag,by balance [co_ad_pair_code_l, image_kpair_l, co_ad_pair_up_l]⟩
-  obtain_dep ⟨C,fn,read⟩ := s1_function_l k co_ad_pair_s (co_ad_pair_env_l w) X w exists_value (by
+  haveₛ⟨C,fn,read⟩ := s1_function_l k co_ad_pair_s (co_ad_pair_env_l w) X w exists_value (by
     intro p pX n m pn pm
-    obtain_dep ⟨i,j,_,_,tag,h⟩ := classify p pX n pn
-    obtain_dep ⟨a,b,_,_,tag',g⟩ := classify p pX m pm
+    haveₛ⟨i,j,_,_,tag,h⟩ := classify p pX n pn
+    haveₛ⟨a,b,_,_,tag',g⟩ := classify p pX m pm
     obtain ⟨rfl,rfl⟩ := kpair_injective_l N tag tag'
     balance [ei, oc_pair_unique_l]) (by
     intro p pX n pn
-    obtain_dep ⟨i,j,iw,jw,_,h⟩ := classify p pX n pn
+    haveₛ⟨i,j,iw,jw,_,h⟩ := classify p pX n pn
     exact (image_member_l e ei ef).mp (wω.symm ▸ oc_pair_natural_l I Z hw
       (wω ▸ (image_member_l e ei ef).mpr iw) (wω ▸ (image_member_l e ei ef).mpr jw) h))
   let φ : Delta0BinarySchema 3 := {
@@ -230,13 +231,13 @@ theoremₛ co_ad_base_exists_l (Z) (wf : WellFounded M.mem) (k : N.Models KP)
       fun nt => (a.2 n (b.1 n nt)).mpr ((b.2 n (b.1 n nt)).mp nt)⟩
   let χ := S1_binary.of_delta0 φ
   have laws i r := S1_binary.of_delta0_sat_l φ ρ i r
-  obtain_dep ⟨Y,yr⟩ := KP.d0_image_l k φ ρ w (fun i _ => total i) (fun i _ => unique i)
-  obtain_dep ⟨B,b,observe⟩ := s1_function_l k χ ρ w Y (fun i _ => (total i).imp fun r h => (laws i r).mpr h)
+  haveₛ⟨Y,yr⟩ := KP.d0_image_l k φ ρ w (fun i _ => total i) (fun i _ => unique i)
+  haveₛ⟨B,b,observe⟩ := s1_function_l k χ ρ w Y (fun i _ => (total i).imp fun r h => (laws i r).mpr h)
     (fun i _ r t h g => unique i r t ((laws i r).mp h) ((laws i t).mp g))
     (fun i iw r h => (yr r).mpr ⟨i,iw,(laws i r).mp h⟩)
   refine_pack ⟨B,X,C,Y,grid,fn,b,?_,fun i _ r _ ir => (sat i r).mp ((laws i r).mp ((observe i r).mp ir).2)⟩
   intro p _ n _ pn
-  obtain_dep ⟨W,h⟩ := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mp ((read p n).mp pn).2
+  haveₛ⟨W,h⟩ := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mp ((read p n).mp pn).2
   exact ⟨W,(co_ad_pair0_sat_l k (((co_ad_pair_env_l w).push p).push n |>.push W)
     (.bound 3) (.bound 2) (.bound 1) .newest).mp h⟩
 
@@ -248,7 +249,7 @@ noncomputable def Co_ad_rows_d (ω B : M.Domain) : Prop :=
 /-- 初始分块公式连同每一项的有限配对证书可经传递包含上传。 -/
 theoremₛ co_ad_base_image_l (k) (l : M.Models KP) (e ei ef)
     {w B} (base : Co_ad_base_d w B) : Co_ad_base_d (e w) (e B) := by
-  obtain_dep ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
+  haveₛ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
   have push {A R T : N.Domain} (fn : Fn0_d A R T) : Fn0_d (e A) (e R) (e T) := by
     let ρ : Env N 3 := ⟨fun i => [A,R,T].get i,fun _ => T⟩
     transferₛ from fn via e
@@ -272,13 +273,13 @@ theoremₛ co_ad_base_cell_l (Z k e ei ef)
     {w B i r} (base) (ir : Rd_entry_d i r B) :
     N.mem i w ∧ ∀ n, N.mem n r ↔ N.mem n w ∧ ∃ j, N.mem j w ∧
       Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) (e i) (e j) (e n) := by
-  obtain_dep ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
+  haveₛ⟨X,C,Y,grid,fn,b,codes,cells⟩ := base
   have iw := (b.bound_l ir).1
   have cell := cells i iw r (b.bound_l ir).2 ir
   have prod := (oc_grid_read_l k.1 (KP.exists_pair k)).mp grid
   have read {p j n} (pX : N.mem p X) (tag : KPair_d N p i j) (pn : Rd_entry_d p n C) :
       Oc_pair_d (kp_pair_l (ZF.modelsKP Z)) (e i) (e j) (e n) := by
-    obtain_dep ⟨W,h⟩ := codes p pX n (fn.bound_l pn).2 pn
+    haveₛ⟨W,h⟩ := codes p pX n (fn.bound_l pn).2 pn
     have cert := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mpr ⟨W,
       (co_ad_pair0_sat_l k (((co_ad_pair_env_l w).push p).push n |>.push W)
         (.bound 3) (.bound 2) (.bound 1) .newest).mpr h⟩
@@ -286,10 +287,10 @@ theoremₛ co_ad_base_cell_l (Z k e ei ef)
   refine ⟨iw,fun n => ⟨?_,?_⟩⟩
   · intro nr
     have nw := cell.1 n nr
-    obtain_dep ⟨j,jw,p,pX,tag,pn⟩ := (cell.2 n nw).mp nr
+    haveₛ⟨j,jw,p,pX,tag,pn⟩ := (cell.2 n nw).mp nr
     balance via []
   · rintro ⟨nw,j,jw,code⟩
-    obtain_dep ⟨p,tag⟩ := (kp_pair_l k).total i j
+    haveₛ⟨p,tag⟩ := (kp_pair_l k).total i j
     have pX := (prod p).mpr ⟨i,iw,j,jw,tag⟩
     chaseₛ [fn] at p as ⟨m,_,pm⟩
     have eq := ei (fillₛ oc_pair_unique_l .. Z (read pX tag pm) code)
@@ -304,7 +305,7 @@ theoremₛ co_ad_base_cell_image_l (Z k e ei ef)
   constructor
   · intro mr
     obtain ⟨n,nr,rfl⟩ := (ef r m).mp mr
-    obtain_dep ⟨nw,j,jw,h⟩ := (cell n).mp nr
+    haveₛ⟨nw,j,jw,h⟩ := (cell n).mp nr
     exact ⟨(image_member_l e ei ef).mpr nw,e j,(image_member_l e ei ef).mpr jw,h⟩
   · rintro ⟨mw,j,jw,h⟩
     obtain ⟨n,nw,rfl⟩ := (ef w m).mp mw
@@ -317,17 +318,17 @@ theoremₛ co_ad_base_rows_l (Z k e ei ef)
     Co_ad_rows_d w B := by
   let I := kp_pair_l (ZF.modelsKP Z)
   have rows {i r} (ir : Rd_entry_d i r B) := co_ad_base_cell_l Z k e ei ef base ir
-  obtain_dep ⟨X,C,Y,grid,fn,_,codes,_⟩ := base
+  haveₛ⟨X,C,Y,grid,fn,_,codes,_⟩ := base
   refine ⟨?_,?_⟩
   · intro i r ir
     have cell := rows ir
     refine ⟨fun n nr => ((cell.2 n).mp nr).1,?_⟩
     intro n nw'
-    obtain_dep ⟨j,s,jw⟩ := nw.1.2 n nw'
-    obtain_dep ⟨q,pair⟩ := (kp_pair_l k).total i j
+    haveₛ⟨j,s,jw⟩ := nw.1.2 n nw'
+    haveₛ⟨q,pair⟩ := (kp_pair_l k).total i j
     have qX := ((oc_grid_read_l k.1 (KP.exists_pair k)).mp grid q).mpr ⟨i,cell.1,j,jw,pair⟩
-    obtain_dep ⟨m,mw',qm⟩ := fn.2.1 q qX
-    obtain_dep ⟨W,h⟩ := codes q qX m mw' qm
+    haveₛ⟨m,mw',qm⟩ := fn.2.1 q qX
+    haveₛ⟨W,h⟩ := codes q qX m mw' qm
     have cert := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) q m).mpr ⟨W,
       (co_ad_pair0_sat_l k (((co_ad_pair_env_l w).push q).push m |>.push W)
         (.bound 3) (.bound 2) (.bound 1) .newest).mpr h⟩
@@ -336,10 +337,10 @@ theoremₛ co_ad_base_rows_l (Z k e ei ef)
       (oc_pair_right_bound_l I Z mw ((image_member_l e ei ef).mpr cell.1)
         ((image_member_l e ei ef).mpr jw) code (e n) ((image_member_l e ei ef).mpr s.predecessor_mem))⟩
   · intro i j r t ir jt ij
-    obtain_dep ⟨z,_,zw⟩ := nw.1.1
+    haveₛ⟨z,_,zw⟩ := nw.1.1
     refine ⟨z,zw,fun m mr mt => False.elim ?_⟩
-    obtain_dep ⟨_,a,_,h⟩ := ((rows ir).2 m).mp mr
-    obtain_dep ⟨_,a',_,h'⟩ := ((rows jt).2 m).mp mt
+    haveₛ⟨_,a,_,h⟩ := ((rows ir).2 m).mp mr
+    haveₛ⟨_,a',_,h'⟩ := ((rows jt).2 m).mp mt
     exact ij (ei (oc_pair_injective_l I Z h h').1)
 
 end YesMetaZFC.SetTheory.Pmax

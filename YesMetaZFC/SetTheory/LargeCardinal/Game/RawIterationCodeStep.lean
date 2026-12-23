@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.RawFirst
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawContinueMove
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawIterationSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawIterationNextSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原生有限状态的两分支实际后继
 
@@ -28,18 +29,18 @@ theoremₛ Tg_raw_iteration_d.advance_l
       Tg_raw_iteration_next_d hZF ω c₀ A x v w a b := by
   classical
   have finite {θ : M.Domain} (succ : M.SuccessorOf θ (v 6)) : M.mem θ ω := by
-    obtain_dep ⟨m,hm,hmω⟩ := h.tree.omega.1.2 (v 7) h.finite
+    haveₛ⟨m,hm,hmω⟩ := h.tree.omega.1.2 (v 7) h.finite
     have em := hm.eq hZF.1 h.successor
-    obtain_dep ⟨n,hn,hnω⟩ := h.tree.omega.1.2 (v 6) (em ▸ hmω)
+    haveₛ⟨n,hn,hnω⟩ := h.tree.omega.1.2 (v 6) (em ▸ hmω)
     exact hn.eq hZF.1 succ ▸ hnω
   by_cases empty : a 23 = a 1
-  · obtain_dep ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,_,
+  · haveₛ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,_,
       θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,_,_,_,rest⟩ :=
       h.request.reset_l hZFC root cut h.tree h.successor h.node h.model h.root_node
         h.levels_function h.levels empty h.play input
-    obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,c₂,X₂,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,_,_,
+    haveₛ⟨θ₂,T₂,Q₂,G₂,E₂,c₂,X₂,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,_,_,
       function,levels,_,_,certificate,_,_,_,keepCritical,rest⟩ := rest
-    obtain_dep ⟨w₂,η₂,C₂,z₂,l,k',D',r',rr,y,f',b,succk,hy,even,request,points,history,tuple,append,play,ends⟩ := rest
+    haveₛ⟨w₂,η₂,C₂,z₂,l,k',D',r',rr,y,f',b,succk,hy,even,request,points,history,tuple,append,play,ends⟩ := rest
     let row : Tg_raw_archive_row_d M.Domain := ⟨v 6,v 15,v 0,v 1,v 2,v 4,v 5,L,W,r₁,q₁⟩
     -- 重置的实际第一边是恒等边；原树对象的像由其全性和恒等证书给出。
     haveₛ map := mid.diagram.elementary via [first.2.2.1 (v 7) (v 15) h.node, h.model, h.model]
@@ -58,15 +59,15 @@ theoremₛ Tg_raw_iteration_d.advance_l
         second.2.2.1 o c₀ (first.2.2.1 o c₀ h.root_node),request,play,keepCritical h.critical⟩
     · exact_pack ⟨v 7,T₁,Q₁,G₁,E₁,j₂,mid,first,second,edge₂,points,history,succk,
         y,hy,ends,even,row,rr,rfl,tuple,parent,append⟩
-  · obtain_dep ⟨m₀,r₀,old,hm₀,index,stored,oldTuple,_,vs₀,oldCode,rest⟩ :=
+  · haveₛ⟨m₀,r₀,old,hm₀,index,stored,oldTuple,_,vs₀,oldCode,rest⟩ :=
       h.request.continue_l hZFC root cut h.tree h.successor h.node h.model h.root_node
         h.levels_function h.levels empty h.play input
-    obtain_dep ⟨L₁,θ,T₁,Q₁,G₁,E₁,Λ₁,c₁,X₁,R₁,j₁,q₁,p₁,_,mid,first,node₁,edge₁,_,_,
+    haveₛ⟨L₁,θ,T₁,Q₁,G₁,E₁,Λ₁,c₁,X₁,R₁,j₁,q₁,p₁,_,mid,first,node₁,edge₁,_,_,
       _,_,_,_,_,_,_,rest⟩ := rest
-    obtain_dep ⟨w₁,η₁,C₁,L₂,W₂,r₂,saved,vs,us,code,oldPoints,restart,_,_,_,rest⟩ := rest
-    obtain_dep ⟨θ₂,T₂,Q₂,G₂,E₂,Λ₂,c₂,X₂,R₂,j₂,q₂,p₂,next,second,node₂,edge₂,_,_,
+    haveₛ⟨w₁,η₁,C₁,L₂,W₂,r₂,saved,vs,us,code,oldPoints,restart,_,_,_,rest⟩ := rest
+    haveₛ⟨θ₂,T₂,Q₂,G₂,E₂,Λ₂,c₂,X₂,R₂,j₂,q₂,p₂,next,second,node₂,edge₂,_,_,
       function,levels,_,_,certificate,_,_,_,keepCritical,rest⟩ := rest
-    obtain_dep ⟨w₂,η₂,C₂,z₂,l,k',D',r',rr,y,f',b,succk,hy,even,request,points,history,tuple,append,play,ends⟩ := rest
+    haveₛ⟨w₂,η₂,C₂,z₂,l,k',D',r',rr,y,f',b,succk,hy,even,request,points,history,tuple,append,play,ends⟩ := rest
     let row : Tg_raw_archive_row_d M.Domain := ⟨v 6,c₁,X₁,R₁,w₁,η₁,C₁,L₂,W₂,r₂,q₁⟩
     have geometry : Tg_raw_archive_step_d I old row j₁ :=
       ⟨vs₀,vs,oldCode,code,(fun i => us ([19,22,40,41,42].get i)),
@@ -110,7 +111,7 @@ theoremₛ Tg_raw_iteration_edge_d.read_l {ω c A x s t : M.Domain} {v w : Fin 6
     Tg_raw_iteration_next_d hZF ω c A x
       (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
       (fun i => v (Fin.natAdd 20 i)) (fun i => w (Fin.natAdd 20 i)) := by
-  obtain_dep ⟨a,b,pa,pb,next⟩ := h
+  haveₛ⟨a,b,pa,pb,next⟩ := h
   exact (rt_tuple_inj_l pa ps) ▸ (rt_tuple_inj_l pb pt) ▸ next
 
 variable (hZFC : M.Models ZFC)
@@ -125,10 +126,10 @@ theoremₛ Tg_raw_iteration_code_d.advance_l
     (hx : M.mem x A) : ∃ t,
       Tg_raw_iteration_code_d (ZFC.models_zf_l hZFC) ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A t ∧
       Tg_raw_iteration_edge_d (ZFC.models_zf_l hZFC) ω c A x s t := by
-  obtain_dep ⟨v,code,state⟩ := h
-  obtain_dep ⟨w,b,next,edge⟩ := fillₛ state.advance_l via []
+  haveₛ⟨v,code,state⟩ := h
+  haveₛ⟨w,b,next,edge⟩ := state.advance_l via []
   let q : Fin 66 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) w b
-  obtain_dep ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP (ZFC.models_zf_l hZFC)) q
+  haveₛ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP (ZFC.models_zf_l hZFC)) q
   refine_pack ⟨t,⟨q,tuple,?_⟩,v,q,code,tuple,?_⟩
   · simpa only [q,Fin.addCases_left,Fin.addCases_right] using next
   · simpa only [q,Fin.addCases_left,Fin.addCases_right] using edge

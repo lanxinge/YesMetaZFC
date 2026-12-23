@@ -49,7 +49,7 @@ theoremₛ il_rel_ultra_read_l {ω c X R κ H E t A U a F p B T j}
     (∀ x, Rd_entry_d x κ R → ∃ s, Rd_entry_d s x t) ∧
     FilterZF.Rel_ultra_d E A U ∧ (∀ V, M.mem V U ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x V) ∧
     Il_rel_ult_d Z ω E t U src k a F p B T j := by
-  obtain_dep ⟨ft,bd,onto,source,ultra,trace,rep,model,map,rows⟩ := h
+  haveₛ⟨ft,bd,onto,source,ultra,trace,rep,model,map,rows⟩ := h
   let N := smdl_structure_l I (R := R) src.2.1
   let d : N.Domain := ⟨κ,k⟩
   have repr := (rc_family_native_l I src.2.1 kp.1 d ft).mp rep
@@ -83,8 +83,8 @@ theoremₛ Il_rel_ult_d.archive_l {ω c X R κ H E t A U a F p B T j : M.Domain}
 theoremₛ Il_succ_d.arrow_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     (h : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀) :
     Smdl_d I a₀ B₀ T₀ ∧ Smap_d I ω c a₀ X B₀ j₀ := by
-  obtain_dep ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,pres,b,e,comp⟩ := h
-  obtain_dep ⟨l,el,cl⟩ := it_comp_elementary_l Z power.2.2.2.2.2.2.2.2.1 e
+  haveₛ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,pres,b,e,comp⟩ := h
+  haveₛ⟨l,el,cl⟩ := it_comp_elementary_l Z power.2.2.2.2.2.2.2.2.1 e
   exact ⟨pres,It_comp_d.unique_l Z.1 cl comp ▸ el⟩
 
 end YesMetaZFC.SetTheory.Pmax

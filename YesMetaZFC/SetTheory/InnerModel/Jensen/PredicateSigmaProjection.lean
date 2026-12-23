@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部 Σ₁ 问题是可截取关系的投影
 
@@ -59,15 +60,15 @@ theoremₛ ja_s1_projection_l (ha : Ss1_formula_d I ω a m F r) (ux : M.mem u X)
   obtainₛ H,read := ⟪w ∈ X | Rth_package_d(X,B,u,a,i,s,w)⟫
   refine ⟨H,⟨cl.1,?_⟩,?_⟩
   · intro D dx Q cut
-    obtain_dep ⟨Y,yx,ty,dy⟩ := ja_transitive_enclosure_l Z lx dx
-    obtain_dep ⟨P,cap⟩ := ra_cut_exists_l k B Y
+    haveₛ⟨Y,yx,ty,dy⟩ := ja_transitive_enclosure_l Z lx dx
+    haveₛ⟨P,cap⟩ := ra_cut_exists_l k B Y
     have px := cl.2 _ yx _ cap
     let φ : Delta0UnarySchema 6 := {
       code := closedₛ set! (w X B u a i s) ⟪⌜rth_package_m⌝ₚ(X, B, u, a, i, s, w)⟫
       delta0 := deltaₛ rth_package_delta_l .. }
     let η : Env M 6 := ⟨fun j => [Y,P,u,a,i,s].get j,fun _ => X⟩
     have sat w : φ.toUnarySchema.denote η w ↔ Rth_package_d k Y P u a i s w := readₛ rth_package_sat_l k ..
-    obtain_dep ⟨T,tx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ)
+    haveₛ⟨T,tx,sep⟩ := ja_separation_l Z oa lx dx φ η (by rowₛ)
     have eq : Q = T := by
       refine Z.1.eq_of_same_members Q T fun w => (ra_cut_iff_l.mp cut w).trans (Iff.trans ?_ (sep w).symm)
       exact and_congr_right fun wd => (read w).trans ((and_iff_right (tr _ dx _ wd)).trans
@@ -77,13 +78,13 @@ theoremₛ ja_s1_projection_l (ha : Ss1_formula_d I ω a m F r) (ux : M.mem u X)
     rw [ja_s1_witness_cert_l Z hw oa lx hs cl ha ax ux iw zx]
     constructor
     · rintro ⟨U,D,S,W,cut,cert⟩
-      obtain_dep ⟨v,tag⟩ := rd_quad_exists_l k U.val D.val S.val W.val
+      haveₛ⟨v,tag⟩ := rd_quad_exists_l k U.val D.val S.val W.val
       have vx := tag.closed_l k cl.1 U.property D.property S.property W.property
-      obtain_dep ⟨w,wx,zv⟩ := cl.1.pair_l k zx vx
+      haveₛ⟨w,wx,zv⟩ := cl.1.pair_l k zx vx
       exact ⟨v,vx,w,zv,(read w).mpr ⟨wx,z,zx,v,vx,zv,_,U.property,_,D.property,_,S.property,_,W.property,
         se_quad_l.mpr tag,cut,cert⟩⟩
     · rintro ⟨v,_,w,zv,wh⟩
-      obtain_dep ⟨_,_,_,_,_,pair,U,uy,D,dy,S,sy,W,wy,_,cut,cert⟩ := (read w).mp wh
+      haveₛ⟨_,_,_,_,_,pair,U,uy,D,dy,S,sy,W,wy,_,cut,cert⟩ := (read w).mp wh
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M zv pair
       exact ⟨⟨U,uy⟩,⟨D,dy⟩,⟨S,sy⟩,⟨W,wy⟩,cut,cert⟩
 
@@ -94,12 +95,12 @@ theoremₛ Ra_mc_d.witness_l (ax : M.mem a X) (px : M.mem p X)
   have tr := ja_value_trans_l K lx
   let N := smdl_structure_l I (R := R) hs.1.2.1
   let η : Env N 2 := ⟨fun j => [⟨a,ax⟩,⟨p,px⟩].get j,fun _ => ⟨p,px⟩⟩
-  obtain_dep ⟨φ,pr,hc,uniform⟩ := ra_mc_formula_l Z hw
+  haveₛ⟨φ,pr,hc,uniform⟩ := ra_mc_formula_l Z hw
   have read := uniform oa lx hs cl
-  obtain_dep ⟨u,n,F,r,i,b,s,ha,iw,bw,fn,query⟩ :=
+  haveₛ⟨u,n,F,r,i,b,s,ha,iw,bw,fn,query⟩ :=
     pr_s1_query_l Z hw hs tr (fun _ h => h) px pr hc η (fun i => (η.bound i).property)
   haveₛ sx := rd_finite_seq_mem_l via [cl.1]
-  obtain_dep ⟨H,closed,check⟩ := ja_s1_projection_l Z hw oa lx hs cl ha px iw sx
+  haveₛ⟨H,closed,check⟩ := ja_s1_projection_l Z hw oa lx hs cl ha px iw sx
   refine ⟨H,closed,fun z zx => ?_⟩
   let x : N.Domain := ⟨z,zx⟩
   exact (tab z).trans ((read (η.push x)).symm.trans ((query x).symm.trans (check z zx)))
@@ -111,11 +112,11 @@ theoremₛ Rth_drop_d.club_or_cut_l (lim : M.IsLimitOrdinal θ) (level : Ja_valu
     (drop : Rth_drop_d k ω c X θ κ n D ρ) :
     (∃ C, Ra_approach_d k κ θ X C) ∨
     (Num_d 0 n ∧ ∃ Y, M.mem Y X ∧ ∃ P, Ra_cut_d B Y P ∧ ¬ M.mem P X) := by
-  obtain_dep ⟨rt,p,px,t,tab,out⟩ := drop.missing_l Z hw lim.1 kt
+  haveₛ⟨rt,p,px,t,tab,out⟩ := drop.missing_l Z hw lim.1 kt
   have cases := tab
   rcases cases with ⟨zero,base⟩ | ⟨m,mn,_⟩
   · by_cases amen : Ra_closed_d B X
-    · obtain_dep ⟨H,closed,read⟩ := fillₛ base.witness_l via [lim.1, ((ht _).mp rt).1]
+    · haveₛ⟨H,closed,read⟩ := base.witness_l via [lim.1, ((ht _).mp rt).1]
       exact .inl (fillₛ tab.club_l via [])
     · refine .inr ⟨zero,Classical.byContradiction ?_⟩
       intro no

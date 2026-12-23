@@ -5,6 +5,7 @@ import YesMetaZFC.Model.Forcing.Ground.Regularity
 import YesMetaZFC.Model.Forcing.Ground.Inaccessible
 import YesMetaZFC.SetTheory.Stationary.CountableSharpAbsoluteness
 import YesMetaZFC.Model.Forcing.Ground.LocalExtension
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpRankRead
 /-! # 完整实数 sharp 在实际秩层上的逐码读取 -/
@@ -27,16 +28,16 @@ theoremₛ cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : 
       ∀ r : N.Domain, Cr_sharp_d zw w a α r ↔ M.mem r.val D := by
   let N := rt_model_l W nw
   let J := kp_pair_l (ZF.modelsKP zw)
-  obtain_dep ⟨H,g,s⟩ := d
+  haveₛ⟨H,g,s⟩ := d
   have h := s
-  obtain_dep ⟨S,X,c,R,J₀,hw,wδ,tc,real,ne,lev,src,tasks,club,en,inc,bp,ind⟩ := h
+  haveₛ⟨S,X,c,R,J₀,hw,wδ,tc,real,ne,lev,src,tasks,club,en,inc,bp,ind⟩ := h
   have ab := lim.1.transitive δ dm ω wδ
   have wW := ZF.v_ordinal_mem_l I Z rank ab
   have dW := ZF.v_ordinal_mem_l I Z rank dm
   have aW := ZF.v_function_space_mem_l I Z rank lim wW (fun _ h => h) ba.2
   have hW := v_subset_mem_l I rank dW club.1.1
   have gW := v_relation_mem_l I rank lim dW (fun p hp => by
-    obtain_dep ⟨x,y,hp'⟩ := en.1.1 p hp
+    haveₛ⟨x,y,hp'⟩ := en.1.1 p hp
     have xy : M.PairMember I x y g := ⟨p,hp',hp⟩
     exact ⟨x,by chaseₛ,y,club.1.1 y (by chaseₛ),hp'⟩)
   have tr := v_transitive_l I rank
@@ -53,9 +54,9 @@ theoremₛ cr_sharp_rank_l {ω A δ D m W : M.Domain} (rank : V_d I m W) (lim : 
     ⟨fun h => ⟨⟨x,tr a.val a.property x h⟩,h,rfl⟩,fun ⟨y,h,eq⟩ => eq ▸ h⟩
   have regN : N.IsRegularCardinal J α :=
     image_regular_down_l zw Z Subtype.val (fun _ _ eq => Subtype.ext eq) full reg
-  obtain_dep ⟨b,eq,s'⟩ := fillₛ Cr_sharp_at_d.in_transitive_l via [zw]
+  haveₛ⟨b,eq,s'⟩ := Cr_sharp_at_d.in_transitive_l via [zw]
   refine_pack ⟨w,a,α,b,rfl,rfl,rfl,eq,bn,⟨_,_,s'⟩,?_⟩
-  obtain_dep ⟨_,_,c',R',_,hw',ab',tc',_,_,lev',src',tasks',club',_,_,bp',ind'⟩ := s'
+  haveₛ⟨_,_,c',R',_,hw',ab',tc',_,_,lev',src',tasks',club',_,_,bp',ind'⟩ := s'
   intro r
   exact (fillₛ cr_sharp_read_l via [hw', r]).trans
     (show M.mem r.val b.val ↔ M.mem r.val D by rw [eq])
@@ -104,18 +105,18 @@ theoremₛ cr_rank_extension_sharp_l (CM : M.Models ZFC)
   let ZE := preserves_zf_l OM ZM g
   let J := kp_pair_l (ZF.modelsKP ZE)
   let ZL := preserves_zf_l O ZN (fillₛ g.ground_pull_l via [ZF.modelsKP ZN, ZM.1, vi])
-  obtain_dep ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := rank_extension_l CM s hw wm reg strong rank ZN O g gb e ei ef ec
-  obtain_dep ⟨μ,μm,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [Q.property]
-  obtain_dep ⟨re,st⟩ := fillₛ small_inaccessible_l via [ei]
+  haveₛ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := rank_extension_l CM s hw wm reg strong rank ZN O g gb e ei ef ec
+  haveₛ⟨μ,μm,size⟩ := ZFC.inaccessible_member_small_l via [Q.property]
+  haveₛ⟨re,st⟩ := small_inaccessible_l via [ei]
   have em {x y : M.Domain} : E.mem (e x) (e y) ↔ M.mem x y := @image_member_l M E e ei ef x y
   have we := em.mpr wm
   let ny : Nonempty {x // E.mem x Y} := ⟨⟨e ω,ZF.v_ordinal_mem_l J ZE rY we⟩⟩
   let Y₀ := rt_model_l Y ny
   let CE := preserves_zfc_l OM CM g
   have ωE : E.IsOmega (e ω) := ba.1
-  obtain_dep ⟨_,_,sy,theory⟩ := zc_inaccessible_l CE ωE we re st rY
+  haveₛ⟨_,_,sy,theory⟩ := zc_inaccessible_l CE ωE we re st rY
   let ZY := ZFC.models_zf_l (theory.membership_l J ZE ωE sy ny)
-  obtain_dep ⟨w,a,d,_,eqw,eqa,eqd,_,by₀,_,read⟩ :=
+  haveₛ⟨w,a,d,_,eqw,eqa,eqd,_,by₀,_,read⟩ :=
     cr_sharp_rank_l ZE rY re.isLimitOrdinal ZY (em.mpr αm) regα ba sharp
   have jy x : E.mem (j x) Y := (jY (j x)).mpr ⟨x,rfl⟩
   let f (x : L.Domain) : Y₀.Domain := ⟨j x,jy x⟩
@@ -219,20 +220,20 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
   let OM := fillₛ image_cond_order_l via [ZF.modelsKP ZN, Z.1, ni]
   let ZE := preserves_zf_l OM Z g
   have kg a := (gval_check_map_l OM Z g gb k kc a (k a)).mpr rfl
-  obtain_dep ⟨_,_,i,_,ii,_,_,iv,_⟩ := local_ground_extension_l Z src tr ZN O g k ki kf kg
+  haveₛ⟨_,_,i,_,ii,_,_,iv,_⟩ := local_ground_extension_l Z src tr ZN O g k ki kf kg
   have ix : i r = x := qval_unique_l (iv τ r tr₀) tx
   have same p (hp : (G ∘ Subtype.val) p) : (G ∘ Subtype.val) (e p) := by
     change G (e p).val
     have pQ := (image_member_l Subtype.val ni nf).mpr (gn.proper p hp).1
     rw [fix p (v_transitive_l I rV Q.val qV p.val pQ)]
     exact hp
-  obtain_dep ⟨f,fi,fe,fv,_⟩ := em_lift_same_l ZN ZK e el qeq teq qeq O gn gk same
+  haveₛ⟨f,fi,fe,fv,_⟩ := em_lift_same_l ZN ZK e el qeq teq qeq O gn gk same
   -- 用实际秩商的取值图和原小偏序的值识别两侧参数。
-  obtain_dep ⟨Z',j,w',a',h',ji,jw,ja,jh,jfull,jv,jg,bb,read⟩ :=
+  haveₛ⟨Z',j,w',a',h',ji,jw,ja,jh,jfull,jv,jg,bb,read⟩ :=
     cr_rank_extension_sharp_l CM dst hw wm reg str rank ZK U g gb k ki kf kc αm regα ba cert
   have fg {u : N.Domain} {y : L.Domain} (h : Gval_d N Q T Q (G ∘ Subtype.val) u y) :
       Gval_d K q t q (G ∘ Subtype.val) (e u) (f y) := by
-    obtain_dep ⟨p,v,hp,c,vy⟩ := h
+    haveₛ⟨p,v,hp,c,vy⟩ := h
     exact ⟨e p,e v,same p hp,(em_check_l ZN.1 ZK.1 e el).mp c,fv v y vy⟩
   have fw : f w = w' := ji ((fillₛ jg .. (fg gw)).trans (by rw [ew,jw]))
   have fh : f h = h' := ji ((fillₛ jg .. (fg gh)).trans (by rw [eα,jh]))
@@ -254,34 +255,34 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
     simpa only [jw,ja] using tasks
   have task : L.mem r J₀ ↔ E.mem (j (f r)) J :=
     (em_member_l f fe r J₀).trans (fillₛ move.image_mem_iff_l via [f r]).symm
-  obtain_dep ⟨μ,μχ,size⟩ := ZFC.inaccessible_member_small_l CM hw wχ regχ strχ rV qV
-  obtain_dep ⟨regE,_⟩ := fillₛ small_inaccessible_l via [ki]
+  haveₛ⟨μ,μχ,size⟩ := ZFC.inaccessible_member_small_l CM hw wχ regχ strχ rV qV
+  haveₛ⟨regE,_⟩ := small_inaccessible_l via [ki]
   let K₀ := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨V',rV'⟩ := ZF.v_exists_l K₀ ZE regE.isCardinal.1
+  haveₛ⟨V',rV'⟩ := ZF.v_exists_l K₀ ZE regE.isCardinal.1
   have hwV := ZF.v_ordinal_mem_l K₀ ZE rV' ((@image_member_l M E k ki kf ω χ).mpr wχ)
   have hAV := ZF.v_function_space_mem_l K₀ ZE rV' regE.isLimitOrdinal hwV (fun _ h => h) ba.2
   have jV : E.mem J V' := by
-    obtain_dep ⟨C,Q₀,T₀,codes,params,labels,full⟩ := tasks
+    haveₛ⟨C,Q₀,T₀,codes,params,labels,full⟩ := tasks
     have hc := scode_rank_mem_l ZE ba.1 regE.isLimitOrdinal rV' hwV codes
     balance [ZF.v_product_mem_l, regE.isLimitOrdinal, ZF.v_fseq_mem_l, ba.1]
   have low {z : E.Domain} (zJ : E.mem z J) : ∃ y, i y = z ∧ j (f y) = z := by
-    obtain_dep ⟨u,uV,uval⟩ := fillₛ rank_name_cover_l via [rV', v_transitive_l K₀ rV' J jV _ zJ]
-    obtain_dep ⟨S₀,sV,us,supp⟩ := np_small_support_l Z rV regχ.isLimitOrdinal uV (qval_name_l uval)
+    haveₛ⟨u,uV,uval⟩ := rank_name_cover_l via [rV', v_transitive_l K₀ rV' J jV _ zJ]
+    haveₛ⟨S₀,sV,us,supp⟩ := np_small_support_l Z rV regχ.isLimitOrdinal uV (qval_name_l uval)
     let v : N.Domain := ⟨u,sub _ uV⟩
     let S₁ : N.Domain := ⟨S₀,sub _ sV⟩
     have vn : Name_d N Q v := ⟨S₁,(@image_member_l N M Subtype.val ni nf v S₁).mp us,
       (image_supp_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf).mpr supp⟩
-    obtain_dep ⟨y,yv⟩ := name_value_l (R := T) (z := Q) (U := G ∘ Subtype.val) vn
+    haveₛ⟨y,yv⟩ := name_value_l (R := T) (z := Q) (U := G ∘ Subtype.val) vn
     haveₛ other := jv .. (fv v y yv)
     rw [fix v uV] at other
     exact ⟨y,qval_unique_l (iv v y yv) uval,qval_unique_l other uval⟩
   have fromShell (h : L.mem r J₀) : j (f r) = x := by
-    obtain_dep ⟨y,iy,jfy⟩ := low (task.mp h)
+    haveₛ⟨y,iy,jfy⟩ := low (task.mp h)
     have eq : y = r := fi (ji jfy)
     rw [eq] at iy
     exact iy.symm.trans ix
   have fromExt (h : E.mem x J) : j (f r) = x := by
-    obtain_dep ⟨y,iy,jfy⟩ := low h
+    haveₛ⟨y,iy,jfy⟩ := low h
     exact (congrArg (j ∘ f) (ii (ix.trans iy.symm))).trans jfy
   have eligible : L.mem r J₀ ↔ E.mem x J :=
     ⟨fun h => fromShell h ▸ task.mp h,fun h => task.mpr (by rw [fromExt h]; exact h)⟩
@@ -291,7 +292,7 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
   change Cr_sharp_d ZL w a h r ↔ Cr_sharp_d Z' (f w) (f a) (f h) (f r) at look
   rw [fw,fa,fh] at look
   have inSharp {z : E.Domain} (h : E.mem z D) : E.mem z J := by
-    obtain_dep ⟨_,_,_,_,_,_,J',_,_,_,_,_,_,_,t,_,_,_,bp,_⟩ := cert
+    haveₛ⟨_,_,_,_,_,_,J',_,_,_,_,_,_,_,t,_,_,_,bp,_⟩ := cert
     exact (t.unique_l ZE.1 tasks) ▸ ((bp z).mp h).1
   refine ⟨eligible,⟨fun h => ?_,fun h => ?_⟩⟩
   · have hit := (read (f r)).mp (look.mp h)

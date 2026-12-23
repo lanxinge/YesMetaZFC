@@ -29,9 +29,9 @@ theoremₛ Dj_normal_d.below_l {a X} (h : Dj_normal_d κ B U)
     intro i
     constructor
     · intro ik
-      obtain_dep ⟨T, tu, gt⟩ := h.tails i ik
-      obtain_dep ⟨H, hu, hy, ht⟩ := ultra.base.meet y T yu tu
-      obtain_dep ⟨x, xh⟩ := ultra.proper H hu
+      haveₛ⟨T, tu, gt⟩ := h.tails i ik
+      haveₛ⟨H, hu, hy, ht⟩ := ultra.base.meet y T yu tu
+      haveₛ⟨x, xh⟩ := ultra.proper H hu
       exact ⟨x, hy x xh, gt x (ht x xh)⟩
     · rintro ⟨x, xy, ix⟩
       balance [h.ordinal.transitive, ultra.base.bounds]
@@ -47,14 +47,14 @@ theoremₛ Dj_normal_d.small_gap_l {T} (hw : M.IsOmega ω) (wk : M.mem ω κ)
       M.mem R Y ∧ (M.MemberSubset R κ ∨ M.MemberSubset R Q) ∧ ¬ M.mem R T ∧
       (M.mem κ X → Dj_stage_d κ X U) ∧
       M.SuccessorOf s κ ∧ Ra_generated_d k ω U Y s R := by
-  obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, miss, st⟩ := fillₛ h.gap_l via []
-  obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨W, lw⟩ := ja_value_exists_l K U b
+  haveₛ⟨a, X, Y, R, oa, lx, step, low, ry, rel, miss, st⟩ := h.gap_l via []
+  haveₛ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨W, lw⟩ := ja_value_exists_l K U b
   have eq := ja_step_unique_l K step (ja_successor_l K oa ab lx lw)
   subst W
   have ky : M.mem κ Y := Classical.byContradiction fun n =>
     miss (base R ⟨b,Y,⟨ob,h.below_l Z ob lw n⟩,ry⟩ rel)
-  obtain_dep ⟨s,ks,gen⟩ := ja_new_generated_l Z hw h.ordinal
+  haveₛ⟨s,ks,gen⟩ := ja_new_generated_l Z hw h.ordinal
     (fun x hx => .inl (h.ultra.base.bounds x hx)) oa lx step ky ry
     ((ra_bounded_iff_l sq).mpr rel) (fun rx => miss (low R rx rel))
   balance via []

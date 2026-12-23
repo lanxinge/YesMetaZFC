@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationLimit
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Embedding.Range
 import YesMetaZFC.Model.SetTheory.Relations.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryTailInput
 /-! # 尾段的原后继滤子与极限满覆盖 -/
@@ -26,15 +27,15 @@ theoremₛ il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G'}
     (maps : ∀ u v i j l, Rd_entry_d u i F → Rd_entry_d v j F → (It_map_d G' u v l ↔ It_map_d G i j l)) :
     ∃ H', Il_input_successors_d Z ω β Q' G' z κ J H' ∧ Il_input_limits_d Z β Q' G' ∧
       ∀ u x, Rd_entry_d u x H' ↔ ∃ i, Rd_entry_d u i F ∧ Rd_entry_d i x H := by
-  obtain_dep ⟨H',fn,read⟩ := il_tail_pull_l Z tail.graph steps.1
+  haveₛ⟨H',fn,read⟩ := il_tail_pull_l Z tail.graph steps.1
   refine ⟨H',⟨fn,?_⟩,?_,read⟩
   · intro v u hv succ
     have hu := tail.ordinal.transitive v hv u succ.predecessor_mem
     chaseₛ [tail.graph] at u as ⟨i,iα,ui⟩
     chaseₛ [tail.graph] at v as ⟨j,jα,vj⟩
     haveₛ pred := tail.successor via []
-    obtain_dep ⟨g,jg,verified⟩ := steps.2 j i jα pred
-    obtain_dep ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z hz i iα)
+    haveₛ⟨g,jg,verified⟩ := steps.2 j i jα pred
+    haveₛ⟨p,zp⟩ := diag.map_l Z (diag.order.root_l Z hz i iα)
     refine ⟨g,(read v g).mpr ⟨j,vj,jg⟩,?_⟩
     intro q r K c X R b Y S l zq kr JK uc src vb dst uv
     have ki := (maps z u k i q tail.root ui).mp zq
@@ -43,24 +44,24 @@ theoremₛ il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G'}
     chaseₛ [tail.graph] at v as ⟨j,jα,vj⟩
     haveₛ jl := tail.limit via []
     have jb := (rows v j b vj).mp vb
-    obtain_dep ⟨i,ij,l,x,edge,xy⟩ := lim j b Y S jα jl jb dst y hy
+    haveₛ⟨i,ij,l,x,edge,xy⟩ := lim j b Y S jα jl jb dst y hy
     have kα := (tail.graph.bound_l tail.root).2
     have iα := diag.order.ordinal.transitive j jα i ij
     have after (lower : k = i ∨ M.mem k i) :
         ∃ u, M.mem u v ∧ ∃ l x, It_map_d G' u v l ∧ Rd_entry_d x y l := by
-      obtain_dep ⟨u,_,ui⟩ := tail.cover i iα lower
+      haveₛ⟨u,_,ui⟩ := tail.cover i iα lower
       exact_pack ⟨u,(tail.order u v i j ui vj).mpr ij,l,x,by balance [Iff.mpr, maps] ,xy⟩
     rcases diag.order.ordinal.wellOrder.linear.compare i iα k kα with eq | ik | ki
     · exact after (.inl (Z.1.eq_of_same_members i k eq).symm)
     · have kj : M.mem k j := by
         have zv := limit.1.empty_mem_of_nonempty (ZF.modelsKP Z) limit.2.1 hz
         exact (tail.order z v k j tail.root vj).mp zv
-      obtain_dep ⟨a,X,R,ia,src⟩ := diag.model_l Z iα
-      obtain_dep ⟨c,C,T,kc,mid⟩ := diag.model_l Z kα
-      obtain_dep ⟨e,ie⟩ := diag.map_l Z (linear i k kα ik)
-      obtain_dep ⟨d,kd⟩ := diag.map_l Z (linear k j jα kj)
+      haveₛ⟨a,X,R,ia,src⟩ := diag.model_l Z iα
+      haveₛ⟨c,C,T,kc,mid⟩ := diag.model_l Z kα
+      haveₛ⟨e,ie⟩ := diag.map_l Z (linear i k kα ik)
+      haveₛ⟨d,kd⟩ := diag.map_l Z (linear k j jα kj)
       haveₛ old := diag.elementary via [edge]
-      obtain_dep ⟨u,uC,xu⟩ :=
+      haveₛ⟨u,uC,xu⟩ :=
         (fillₛ diag.elementary via [ie]).1.1.2.2 x
           (by chaseₛ)
       haveₛ final := diag.elementary via [kd]
@@ -81,11 +82,11 @@ theoremₛ il_history_tail_l {ω α γ T Q G z k κ₀ J₀ κ J H f}
       (∀ b, Rd_entry_d z b Q' ↔ Rd_entry_d k b Q) ∧
       (∀ b, Rd_entry_d δ b Q' ↔ Rd_entry_d γ b Q) ∧
       ∀ l, It_map_d G' z δ l ↔ It_map_d G k γ l := by
-  obtain_dep ⟨β,δ,F,endβ,le,tail,tips⟩ := fillₛ il_ordinal_tail_l via []
+  haveₛ⟨β,δ,F,endβ,le,tail,tips⟩ := il_ordinal_tail_l via []
   have later : δ ≠ z := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) γ
     ((fn0_function_l (ZF.modelsKP Z) tail.graph).1.2 δ k γ (eq.symm ▸ tail.root) tips ▸ hk)
-  obtain_dep ⟨U,Q',G',new,newLinear,rows,maps⟩ := fillₛ il_tail_diagram_l via []
-  obtain_dep ⟨H',after,cover,_⟩ := fillₛ il_tail_input_l via []
+  haveₛ⟨U,Q',G',new,newLinear,rows,maps⟩ := il_tail_diagram_l via []
+  haveₛ⟨H',after,cover,_⟩ := il_tail_input_l via []
   exact_pack ⟨β,δ,U,Q',G',H',endβ,le,later,new,newLinear,after,cover,
     fun b => rows z k b tail.root,fun b => rows δ γ b tips,fun l => maps z δ k γ l tail.root tips⟩
 
@@ -132,11 +133,11 @@ theoremₛ il_bad_tail_l {ω α γ T Q G z κ₀ J₀ H c X R b Y S f η η' d}
       (xη : Rd_entry_d x η' S) (yη : Rd_entry_d y η' S) (wη : Rd_entry_d w η' S)
       (xy : Rd_entry_d x y S) (yw : Rd_entry_d y w S) : Rd_entry_d x w S :=
     oη₁.wellOrder.linear.trans ⟨x,hx⟩ xη ⟨y,hy⟩ yη ⟨w,hw'⟩ wη xy yw
-  obtain_dep ⟨y,e,hy,_,yη,down⟩ := fillₛ il_descent0_drop_l via []
-  obtain_dep ⟨k,kγ,g,ζ,kg,ζy⟩ := lim γ b Y S endα.predecessor_mem limit γb dst y hy
+  haveₛ⟨y,e,hy,_,yη,down⟩ := il_descent0_drop_l via []
+  haveₛ⟨k,kγ,g,ζ,kg,ζy⟩ := lim γ b Y S endα.predecessor_mem limit γb dst y hy
   have kα := hist.order.ordinal.transitive γ endα.predecessor_mem k kγ
-  obtain_dep ⟨a,C,L,ka,pre⟩ := hist.model_l Z kα
-  obtain_dep ⟨q,zq⟩ := fillₛ il_root_map_l via [(hist.model_domain z).mpr ⟨c,zc⟩]
+  haveₛ⟨a,C,L,ka,pre⟩ := hist.model_l Z kα
+  haveₛ⟨q,zq⟩ := il_root_map_l via [(hist.model_domain z).mpr ⟨c,zc⟩]
   haveₛ mq := hist.elementary via [zq]
   haveₛ pg := hist.elementary via [kg]
   chaseₛ [mq.1] at κ₀ as ⟨κ,_,kκ⟩
@@ -149,7 +150,7 @@ theoremₛ il_bad_tail_l {ω α γ T Q G z κ₀ J₀ H c X R b Y S f η η' d}
   chaseₛ as hζ : M.mem ζ C
   have oζ := ou.mem (show (smdl_structure_l I (R := L) pre.2.1).mem ⟨ζ,hζ⟩ ⟨u,uC⟩ from low)
   have cert := (il_ord_native_l Z pre (fillₛ mq.native_models_l via []) hζ).mpr oζ
-  obtain_dep ⟨β,δ,U,Q',G',H',endβ,le,later,tail,tailLinear,after,cover,first,last,leg⟩ :=
+  haveₛ⟨β,δ,U,Q',G',H',endβ,le,later,tail,tailLinear,after,cover,first,last,leg⟩ :=
     il_history_tail_l Z hist linear hz limit.1 endα kγ zq kκ kJ steps lim
   exact_pack ⟨k,a,C,L,q,g,κ,J,u,ζ,y,e,kγ,ka,pre,zq,kg,kκ,kJ,ηq,low,cert,ζy,yη,down,
     β,δ,U,Q',G',H',endβ,le,later,tail,tailLinear,after,cover,(first a).mpr ka,(last b).mpr γb,(leg g).mpr kg⟩
@@ -177,10 +178,10 @@ theoremₛ il_bad_tail_pair_l {ω α T Q G Q' G' A F z i a C L c' X' R' f₀ p �
     ∃ b Y S q m f v w, Rd_entry_d i b Q' ∧ Smdl_d I b Y S ∧ It_map_d G' z i q ∧
       Rd_entry_d i m A ∧ Rd_entry_d i f F ∧ Rd_entry_d η' v q ∧ Rd_entry_d u v f ∧
       Rd_entry_d ζ w f ∧ Rd_entry_d w m S ∧ Rd_entry_d w v S := by
-  obtain_dep ⟨b,Y,S,ib,dst⟩ := large.model_l Z ic
-  obtain_dep ⟨m,im⟩ := (pair.marker_domain i).mp ic
-  obtain_dep ⟨f,if'⟩ := (pair.factor_domain i).mp ic
-  obtain_dep ⟨q,zq⟩ := large.map_l Z (small.map_bound_l Z zp)
+  haveₛ⟨b,Y,S,ib,dst⟩ := large.model_l Z ic
+  haveₛ⟨m,im⟩ := (pair.marker_domain i).mp ic
+  haveₛ⟨f,if'⟩ := (pair.factor_domain i).mp ic
+  haveₛ⟨q,zq⟩ := large.map_l Z (small.map_bound_l Z zp)
   balance via [large, pair]
 
 /-- 把外部良基的较早大行实际坍塌。短尾长属于坍塌模型，且至多等于
@@ -212,10 +213,10 @@ theoremₛ il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v}
         · balance [ih] via [h]
         · exact ⟨a,aE,fun c cE ca => h ⟨c,cE,ca⟩⟩
     let x₀ : K.Domain := ⟨x,EY x hx⟩
-    obtain_dep ⟨a,aE,min⟩ := find x₀ (wf.apply x₀) hx
+    haveₛ⟨a,aE,min⟩ := find x₀ (wf.apply x₀) hx
     exact ⟨a.val,aE,fun b bE ba => min ⟨b,EY b bE⟩ bE ba⟩
-  obtain_dep ⟨B,F,_,d,U,tr,hF,bj,tgt,iso,_,_,_⟩ := fillₛ wc_smaps_l via []
-  obtain_dep ⟨g,gm,read⟩ := smap_comp_l I Z map iso
+  haveₛ⟨B,F,_,d,U,tr,hF,bj,tgt,iso,_,_,_⟩ := wc_smaps_l via []
+  haveₛ⟨g,gm,read⟩ := smap_comp_l I Z map iso
   chaseₛ [bj] at γ' as ⟨l,lB,γl⟩
   chaseₛ [bj] at w as ⟨t,tB,wt⟩
   chaseₛ [bj] at v as ⟨u,uB,vu⟩
@@ -246,7 +247,7 @@ theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f
     (mh : Rd_entry_d m H p) (root : Smem_d I e H T) :
     ∃ g, M.IsSetBijectionFromTo I g C H ∧ Smap_d I ω a e C H g ∧
       ∀ x y, Rd_entry_d x y g ↔ ∃ z, Rd_entry_d x z f ∧ Rd_entry_d z y p := by
-  obtain_dep ⟨_,fn,range,rel⟩ := fillₛ pair.row via []
+  haveₛ⟨_,fn,range,rel⟩ := pair.row via []
   obtainₛ g, gg, read := ⟪p ∘ f⟫
   have into x z y (xz : Rd_entry_d x z f) (zy : Rd_entry_d z y p) : M.mem y H :=
     ((dst.2 y H).mp ((collapse.relation_l I Z hw large dst.1 zy mh).mp ((range z).mpr ⟨x,xz⟩))).2.2
@@ -258,13 +259,13 @@ theoremₛ Il_pair_rows_d.collapsed_cut_l {ω α Q G Q' G' A F i a C L b Y S m f
     · intro y hy
       chaseₛ as hN : M.mem H N
       have yN := trN H hN y hy
-      obtain_dep ⟨z,_,zy⟩ := onto.2 y yN
+      haveₛ⟨z,_,zy⟩ := onto.2 y yN
       have zm := (collapse.relation_l I Z hw large dst.1 zy mh).mpr ((dst.2 y H).mpr ⟨yN,hN,hy⟩)
       chaseₛ
   have preserves x y a b (xa : Rd_entry_d x a g) (yb : Rd_entry_d y b g) :
       Rd_entry_d x y L ↔ Rd_entry_d a b T := by
-    obtain_dep ⟨_,s,xs,sa⟩ := (read x a).mp xa
-    obtain_dep ⟨_,t,yt,tb⟩ := (read y b).mp yb
+    haveₛ⟨_,s,xs,sa⟩ := (read x a).mp xa
+    haveₛ⟨_,t,yt,tb⟩ := (read y b).mp yb
     have high : Rd_entry_d a b U ↔ M.mem a b := by chaseₛ
     have low : M.mem a b ↔ Rd_entry_d a b T := by chaseₛ
     exact (rel x y s t xs yt).trans ((collapse.relation_l I Z hw large dst.1 sa tb).trans (high.trans low))
@@ -283,7 +284,7 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
     (ηf : Rd_entry_d η v f) (bad : Il_descent0_d ω Y S v d) :
     ∃ g, Il_descent0_d ω X R η g ∧
       ∀ n x, Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f := by
-  obtain_dep ⟨_,fn,onto,rel⟩ := fillₛ pair.row via []
+  haveₛ⟨_,fn,onto,rel⟩ := pair.row via []
   let K₀ := smdl_structure_l I (R := R₀) src.2.1
   let K := smdl_structure_l I (R := S) my.2.1
   let a₀ : K₀.Domain := ⟨η₀,by chaseₛ⟩
@@ -307,7 +308,7 @@ theoremₛ il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀
   case value =>
     intro n nw
     chaseₛ [bad.1] at n as ⟨y,hy,ny⟩
-    obtain_dep ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
+    haveₛ⟨x,xy⟩ := (onto y).mp (sub y hy (bad.2.1 n nw y hy ny))
     refine ⟨x, by chaseₛ, ⟨y,hy,ny,xy⟩, ?_⟩
     chaseₛ [bad.1.2, fn]
   have value n x : Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f :=

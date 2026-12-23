@@ -53,7 +53,7 @@ private theoremₛ eg_piece_iff_l (T P : U.Domain) :
   · intro read p
     constructor
     · intro pp
-      obtain_dep ⟨a,x,⟨xt,tag,n,nw,inj⟩,_,hit⟩ := (read ⟨p,tx _ P.property _ pp⟩).mp pp
+      haveₛ⟨a,x,⟨xt,tag,n,nw,inj⟩,_,hit⟩ := (read ⟨p,tx _ P.property _ pp⟩).mp pp
       balance via []
     · rintro ⟨n,nw,a,inj,x,xt,tag,hit⟩
       obtain ⟨ax,xx,px⟩ := inside nw inj xt tag

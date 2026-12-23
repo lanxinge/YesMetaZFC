@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NameRunAbsorption
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericIdealNull
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericHereditaryValue
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际 Pmax 扩张的泛型理想与非平稳理想 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -44,8 +45,7 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
                 ∃ a : (smdl_structure_l (kp_pair_l (ZF.modelsKP W)) (R := P.R) P.src.1.2.1).Domain,
                   Cl_hsmall_d P.kpD P.k a ∧ ∃ T Q F H u Y,
                     Co_generic_root_d W ZE j G A P T Q F H u Y ∧ Rd_entry_d (j a.val) x u := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,value⟩ :=
-    (fillₛ co_pmax_name_run_value_lr_l via [])
+  haveₛ⟨w,k,z₀,B,R,ew,ek,ez,ord,value⟩ := co_pmax_name_run_value_lr_l via []
   let e : (N).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
@@ -56,7 +56,7 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
     apply mem.mp
     change M.mem w.val k.val
     simpa only [ew,ek] using cl_omega_below_hartogs_l K hw hΩ
-  obtain_dep ⟨w₀,k₀,eω,eΩ,nw,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨w₀,k₀,eω,eΩ,nw,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
   have we : w₀ = w := Subtype.ext (eω.trans ew.symm)
   have ke : k₀ = k := Subtype.ext (eΩ.trans ek.symm)
   subst w₀ k₀
@@ -71,8 +71,8 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,ord,fun G gen => ?_⟩
   dsimp only
   let E := extension_l N W B R B G
-  obtain_dep ⟨ZE,j,A,ji,jf,gv,ow,ok,reg,roots,values⟩ := value G gen
-  obtain_dep ⟨NS,ns⟩ := ns_ideal_exists_l ZE (j k)
+  haveₛ⟨ZE,j,A,ji,jf,gv,ow,ok,reg,roots,values⟩ := value G gen
+  haveₛ⟨NS,ns⟩ := ns_ideal_exists_l ZE (j k)
   have club {p} (P : Co_pmax_condition_d W w k z₀ p) {T Q F H u Y}
       (root : Co_generic_root_d W ZE j G A P T Q F H u Y) :=
     root.ideal_club_l W ZE j ji jf wfN nw ow wk zeroN reg P
@@ -82,36 +82,36 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
       (hq : Co_generic_root_d W ZE j G A Q T₁ Q₁ F₁ H₁ u₁ Y) :
       E.MemberSubset X Y ∧ ∃ J L, Rd_entry_d (j P.J.val) J u₀ ∧ Rd_entry_d (j Q.J.val) L u₁ ∧
         Co_ns_trace0_d J X L := by
-    obtain_dep ⟨v,av⟩ := hp.archives q Q pq
-    obtain_dep ⟨sub,_,_,_,trace⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf nw hw' ow hΩ'
+    haveₛ⟨v,av⟩ := hp.archives q Q pq
+    haveₛ⟨sub,_,_,_,trace⟩ := co_generic_root_compare_l W ZE CM e ei ef j ji jf wf nw hw' ow hΩ'
       zeroN cover P Q gq pq hp hq av
     exact ⟨sub,trace⟩
   have unique {p} (P : Co_pmax_condition_d W w k z₀ p) {T Q F H u Y b x y}
       (root : Co_generic_root_d W ZE j G A P T Q F H u Y)
       (bx : Rd_entry_d b x u) (by' : Rd_entry_d b y u) : x = y := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_⟩ := root.terminal
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_⟩ := root.terminal
     haveₛ src := image_smem_l via [ZF.modelsKP ZE, P.src]
     exact (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.1.2 b x y bx by'
   have trace {p} (gp : G p) (P : Co_pmax_condition_d W w k z₀ p) {T Q F H u Y}
       (root : Co_generic_root_d W ZE j G A P T Q F H u Y) :
       ∃ J, Rd_entry_d (j P.J.val) J u ∧ Co_ns_trace0_d J Y NS := by
-    obtain_dep ⟨J,ju,forward,_⟩ := club P root
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,_,cone,_,zu,_⟩ := root.terminal
+    haveₛ⟨J,ju,forward,_⟩ := club P root
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,tr,_,cone,_,zu,_⟩ := root.terminal
     haveₛ src := image_smem_l via [ZF.modelsKP ZE, P.src]
     have jY := (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.output_mem_of_pairMember ju
     refine ⟨J,ju,co_ns_trace0_iff_l.mpr (fun V => ⟨fun vJ => ⟨tr J jY V vJ,(ns V).mpr (forward V vJ)⟩,?_⟩)⟩
     rintro ⟨vY,vNS⟩
-    obtain_dep ⟨sub,C,cClub,apart⟩ := (ns V).mp vNS
-    obtain_dep ⟨q,b,gq,Q,_,T₁,Q₁,F₁,H₁,u₁,Y₁,hq,bc⟩ := values C cClub.1.1
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone₁,_,zu₁,_⟩ := hq.terminal
+    haveₛ⟨sub,C,cClub,apart⟩ := (ns V).mp vNS
+    haveₛ⟨q,b,gq,Q,_,T₁,Q₁,F₁,H₁,u₁,Y₁,hq,bc⟩ := values C cClub.1.1
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone₁,_,zu₁,_⟩ := hq.terminal
     haveₛ src₁ := image_smem_l via [ZF.modelsKP ZE, Q.src]
     have cY := (cone₁.elementary _ _ _ _ _ zu₁ hq.history.first src₁.1).1.1.output_mem_of_pairMember bc
     -- 两条根历史在同一个严格加强处合并。闭无界见证随第二个末载体进入该行。
-    obtain_dep ⟨r,gr,S,pr,qr⟩ := root.directed p q gp gq P Q
-    obtain_dep ⟨T₂,Q₂,F₂,H₂,u₂,Y₂,hr⟩ := roots r gr S
-    obtain_dep ⟨left,J₁,L₁,j₁,l₁,trace₁⟩ := compare P S gr pr root hr
+    haveₛ⟨r,gr,S,pr,qr⟩ := root.directed p q gp gq P Q
+    haveₛ⟨T₂,Q₂,F₂,H₂,u₂,Y₂,hr⟩ := roots r gr S
+    haveₛ⟨left,J₁,L₁,j₁,l₁,trace₁⟩ := compare P S gr pr root hr
     have right := (compare Q S gr qr hq hr).1
-    obtain_dep ⟨L,l,_,back⟩ := club S hr
+    haveₛ⟨L,l,_,back⟩ := club S hr
     have vL := back V C (left V vY) (right C cY) sub cClub apart
     have ej := unique P root j₁ ju
     have el := unique S hr l l₁
@@ -120,25 +120,25 @@ theoremₛ co_pmax_generic_ideal_lr_l {ω Ω Λ m B₀ K₀ z}
   · intro V
     constructor
     · intro vNS
-      obtain_dep ⟨p,_,gp,P,_,T,Q,F,H,u,Y,root,bv⟩ := values V ((ns V).mp vNS).1
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_⟩ := root.terminal
+      haveₛ⟨p,_,gp,P,_,T,Q,F,H,u,Y,root,bv⟩ := values V ((ns V).mp vNS).1
+      haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_⟩ := root.terminal
       haveₛ src := image_smem_l via [ZF.modelsKP ZE, P.src]
       have vY := (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.output_mem_of_pairMember bv
-      obtain_dep ⟨J,ju,h⟩ := trace gp P root
+      haveₛ⟨J,ju,h⟩ := trace gp P root
       exact_pack ⟨p,gp,P,T,Q,F,H,u,Y,J,root,ju,(co_ns_trace0_iff_l.mp h V).mpr ⟨vY,vNS⟩⟩
     · rintro ⟨p,gp,P,T,Q,F,H,u,Y,J,root,ju,vJ⟩
-      obtain_dep ⟨L,l,forward,_⟩ := club P root
+      haveₛ⟨L,l,forward,_⟩ := club P root
       exact (ns V).mpr (forward V ((unique P root ju l) ▸ vJ))
   · let I' := kp_pair_l (ZF.modelsKP ZE)
     obtainₛ μ from ZF.exists_hartogsNumber ZE I' (j k)
     refine ⟨μ,hμ,fun x hx => ?_⟩
-    obtain_dep ⟨T,δ,tc,δμ,f,inj⟩ := hx
+    haveₛ⟨T,δ,tc,δμ,f,inj⟩ := hx
     obtainₛ g from (hμ.2 δ (hμ.1.mem δμ)).mp δμ
     have small : Cl_hsmall_d (ZF.modelsKP ZE) (j k) x :=
       ⟨T,tc,ZF.exists_compositionInjection ZE I' inj hg⟩
     have empty (t : E.Domain) : ¬ E.mem t (j z₀) := fun h => ((jf z₀ t).mp h).elim (fun a ha => zeroN a ha.1)
-    obtain_dep ⟨b,L,η,C,D,R,r,V,f,sub,sq,read,iso,rx,tc⟩ := fillₛ cl_hsmall_encode_l via []
-    obtain_dep ⟨p,b₀,gp,P,bD,T,Q,F,H,u,Y,root,bu⟩ := values b sub
+    haveₛ⟨b,L,η,C,D,R,r,V,f,sub,sq,read,iso,rx,tc⟩ := cl_hsmall_encode_l via []
+    haveₛ⟨p,b₀,gp,P,bD,T,Q,F,H,u,Y,root,bu⟩ := values b sub
     balance via [root.hsmall_value_l W ZE j ji jf nw ow zeroN P bD bu sq read iso rx tc]
 
 end YesMetaZFC.SetTheory.Pmax

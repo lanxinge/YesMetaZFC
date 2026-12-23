@@ -31,13 +31,13 @@ private theoremₛ Dj_lift_d.full_power_l (agree : Dj_agree_d k ω κ Q A)
     (pow : Dj_power_d k ω d.val P.val) (sp : Rd_entry_d S P.val j) :
     ∃ s : D.Domain, s.val = S ∧ D.IsPowerSetOf s r := by
   have m := h.toLr_map_d
-  obtain_dep ⟨hs, low⟩ := h.toDj_hull_map_d.power_l C hw P.property pow sp
+  haveₛ⟨hs, low⟩ := h.toDj_hull_map_d.power_l C hw P.property pow sp
   refine ⟨⟨S, hs⟩, rfl, fun x => ⟨fun xs i ix => (low x.val xs).1 i.val ix, ?_⟩⟩
   intro sub
   have small := KP.kp_sub_image_l e (dj_core_full_l Z) sub
   have xa := agree x.val x.property (.inl small)
-  obtain_dep ⟨y, xy⟩ := m.value_l (h.subLevel x.val xa)
-  obtain_dep ⟨_, _, _, _, _, tr, src, dst, g, _⟩ := m.graph
+  haveₛ⟨y, xy⟩ := m.value_l (h.subLevel x.val xa)
+  haveₛ⟨_, _, _, _, _, tr, src, dst, g, _⟩ := m.graph
   have yd := (g.subset_l Z hw m.trans tr src dst xy h.move).mp small
   exact (m.mem_l Z hw xy sp).mpr ((pow y).mpr ⟨yd, h.target x.val y xa xy⟩)
 
@@ -54,7 +54,7 @@ theoremₛ Dj_lift_d.successor_l (agree) (no : ¬ Im_measurable_d Z)
   have ot : D.IsOrdinal t := (KP.kp_ord_image_l l k e im.inj im.full).mpr lim.1
   refine ⟨t, rfl, ZF.hartogs_bound_l J W ot ?_ ?_⟩
   · intro a at'
-    obtain_dep ⟨b, ab⟩ := m.value_l (m.trans σ (m.src_l sc) a.val at')
+    haveₛ⟨b, ab⟩ := m.value_l (m.trans σ (m.src_l sc) a.val at')
     have bc := (m.mem_l Z hw ab sc).mp at'
     let y : D.Domain := ⟨b, c.property.transitive_l Z bc⟩
     have small := dj_core_small_l Z hw ((next.2 y (next.1.mem bc)).mp bc)
@@ -63,12 +63,12 @@ theoremₛ Dj_lift_d.successor_l (agree) (no : ¬ Im_measurable_d Z)
     have pd : D.IsPowerSetOf P d := fun x =>
       ⟨fun xp i ix => ((pow x.val).mp xp).1 i.val ix,
         fun sub => (pow x.val).mpr ⟨fun i ix => sub ⟨i, x.property.transitive_l Z ix⟩ ix, x.property⟩⟩
-    obtain_dep ⟨f, bij⟩ := dj_core_gch_l C hw no w d P c wo inf pd next
+    haveₛ⟨f, bij⟩ := dj_core_gch_l C hw no w d P c wo inf pd next
     have pc := dj_core_small_l Z hw (a := P) (d := c) ⟨f, bij.1⟩
-    obtain_dep ⟨s, eq, full⟩ := h.full_power_l C hw (P := P) agree pow sp
+    haveₛ⟨s, eq, full⟩ := h.full_power_l C hw (P := P) agree pow sp
     have st := h.pullSize σ c.val s.val P.val sc (eq.symm ▸ sp) pc
-    obtain_dep ⟨_, si⟩ := dj_small_core_l Z hw (a := s) (d := t) st
-    obtain_dep ⟨_, ti⟩ := low
+    haveₛ⟨_, si⟩ := dj_small_core_l Z hw (a := s) (d := t) st
+    haveₛ⟨_, ti⟩ := low
     have lt := ZF.cardinalLess_powerSet W J full
     exact lt.2 (ZF.equinumerous_of_cardinalLessOrEqual W J lt.1 (ZF.exists_compositionInjection W J si ti))
 

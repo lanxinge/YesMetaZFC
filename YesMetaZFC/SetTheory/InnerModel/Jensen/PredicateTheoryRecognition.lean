@@ -56,7 +56,7 @@ private theoremₛ rth_verify_l (aθ : M.mem α θ) (ly : Ja_value_d A α Y) (wy
       (z) (zy : M.mem z Y) : M.mem z t ↔ ∃ v, M.mem v P ∧ Rd_triple_d v a p z := by
     constructor
     · intro zt
-      obtain_dep ⟨v,tag⟩ := pc_triple_exists_l k a p z
+      haveₛ⟨v,tag⟩ := pc_triple_exists_l k a p z
       have vy := cl .triple a p z ay py zy v (rd_triple_value_l Z.1 tag)
       have vh := (plot.read_l Z hw lim.1 tab (yx _ vy) tag).mpr zt
       exact ⟨v,(ra_cut_iff_l.mp cut v).mpr ⟨vy,vh⟩,tag⟩
@@ -72,7 +72,7 @@ private theoremₛ rth_verify_l (aθ : M.mem α θ) (ly : Ja_value_d A α Y) (wy
     obtain ⟨py,ty⟩ := pt.mem_l M tr uy
     exact ⟨a,ay,p,py,t,ty,tag,lim.1.mem at',read ay py tab⟩
   · rintro ⟨a,ay,p,py,t,ty,tag,ord,check⟩
-    obtain_dep ⟨Q,tab⟩ := lev.table_l Z hw a p
+    haveₛ⟨Q,tab⟩ := lev.table_l Z hw a p
     have all := tab.bounded_l Z hw cl sy (tr a ay)
     have eq : t = Q := Z.1.eq_of_same_members t Q fun z =>
       ⟨fun zt => (read ay py tab z (tr _ ty _ zt)).mpr ((check z (tr _ ty _ zt)).mp zt),
@@ -82,16 +82,16 @@ private theoremₛ rth_verify_l (aθ : M.mem α θ) (ly : Ja_value_d A α Y) (wy
 theoremₛ Rth_level_d.closed_l (cl : Ra_closed_d H X) : Ra_closed_d D X := by
   refine ⟨cl.1,?_⟩
   intro U ux W cut
-  obtain_dep ⟨α,aθ,Y,ly,uy⟩ := (ja_limit_l K lim lx _).mp ux
+  haveₛ⟨α,aθ,Y,ly,uy⟩ := (ja_limit_l K lim lx _).mp ux
   have yx := ja_value_mem_l K aθ ly lx
-  obtain_dep ⟨P,row⟩ := ra_cut_exists_l k H Y
+  haveₛ⟨P,row⟩ := ra_cut_exists_l k H Y
   have px := cl.2 Y yx P row
   let ψ : Delta0UnarySchema 2 := {
     code := closedₛ set! (w Y P) ⟪⌜rth_verify_m⌝ₚ(Y, P, w)⟫
     delta0 := deltaₛ rth_verify_delta_l .. }
   let η := envₛ[Y, P]
   have sat w : ψ.toUnarySchema.denote η w ↔ Rth_verify_d Y P w := readₛ rth_verify_sat_l k ..
-  obtain_dep ⟨V,vx,read⟩ := ja_separation_l Z lim.1 lx ux ψ η (by rowₛ)
+  haveₛ⟨V,vx,read⟩ := ja_separation_l Z lim.1 lx ux ψ η (by rowₛ)
   have eq : V = W := Z.1.eq_of_same_members V W fun w => (read w).trans
     ((and_congr_right fun wu => (sat w).trans
       (rth_verify_l Z hw lim lx ht lev plot aθ ly (ja_value_trans_l K ly U uy w wu) row).symm).trans

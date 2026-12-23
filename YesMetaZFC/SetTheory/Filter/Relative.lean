@@ -99,7 +99,7 @@ theoremₛ Rel_ultra_d.complement_l {D B U A C} (h : Rel_ultra_d (ℳ := ℳ) D 
     (hA : ℳ.mem A B) (hC : ℳ.mem C B) (hc : ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ ℳ.mem x A) :
     ℳ.mem C U ↔ ¬ ℳ.mem A U := by
   have disjoint (ha : ℳ.mem A U) (hb : ℳ.mem C U) : False := by
-    obtain_dep ⟨E, hE, hEA, hEC⟩ := h.base.meet A C ha hb
+    haveₛ⟨E, hE, hEA, hEC⟩ := h.base.meet A C ha hb
     obtainₛ x from h.proper E hE
     exact ((hc x).mp (hEC x hx)).2 (hEA x hx)
   exact ⟨fun hC hA => disjoint hA hC, fun hn => (h.decides A C hA hC hc).elim (fun ha => (hn ha).elim) id⟩
@@ -109,14 +109,14 @@ theoremₛ Rel_ultra_d.nor_l {D P U A B C} (h : Rel_ultra_d (ℳ := ℳ) D P U)
     (ha : ℳ.mem A P) (hb : ℳ.mem B P) (hc : ℳ.mem C P)
     (hs : ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ (ℳ.mem x A ∨ ℳ.mem x B)) :
     ℳ.mem C U ↔ ¬ (ℳ.mem A U ∨ ℳ.mem B U) := by
-  obtain_dep ⟨A', ha', hA⟩ := h.field.diff A ha
-  obtain_dep ⟨B', hb', hB⟩ := h.field.diff B hb
+  haveₛ⟨A', ha', hA⟩ := h.field.diff A ha
+  haveₛ⟨B', hb', hB⟩ := h.field.diff B hb
   have inter : ℳ.mem C U ↔ ℳ.mem A' U ∧ ℳ.mem B' U := by
     refine ⟨fun hC => ⟨h.upward C A' hC ha' ?_, h.upward C B' hC hb' ?_⟩, ?_⟩
     · exact fun x hx => (hA x).mpr ⟨((hs x).mp hx).1, fun ha => ((hs x).mp hx).2 (Or.inl ha)⟩
     · exact fun x hx => (hB x).mpr ⟨((hs x).mp hx).1, fun hb => ((hs x).mp hx).2 (Or.inr hb)⟩
     · rintro ⟨hA', hB'⟩
-      obtain_dep ⟨W, hW, hwA, hwB⟩ := h.base.meet A' B' hA' hB'
+      haveₛ⟨W, hW, hwA, hwB⟩ := h.base.meet A' B' hA' hB'
       exact h.upward W C hW hc (fun x hx => (hs x).mpr
         ⟨((hA x).mp (hwA x hx)).1, fun h => h.elim ((hA x).mp (hwA x hx)).2 ((hB x).mp (hwB x hx)).2⟩)
   exact inter.trans ((and_congr (h.complement_l ha ha' hA) (h.complement_l hb hb' hB)).trans

@@ -26,15 +26,15 @@ include r top
 
 private theoremₛ Dj_reduced_m.end_mem_l (cb : M.mem r.c B) : M.mem r.β B := by
   have cl := rt_rd_closed_l top.trans top.ne_l k₀ k
-  obtain_dep ⟨H,hb,ran⟩ := cl.exists_l k .range cb cb cb
+  haveₛ⟨H,hb,ran⟩ := cl.exists_l k .range cb cb cb
   apply cl .union H H H hb hb hb r.β
   intro x
   constructor
   · intro xb
-    obtain_dep ⟨_,y,_,iy,xy⟩ := r.cofinal_l Z xb
+    haveₛ⟨_,y,_,iy,xy⟩ := r.cofinal_l Z xb
     exact ⟨y,(ran y).mpr ⟨_,iy⟩,xy⟩
   · rintro ⟨y,yh,xy⟩
-    obtain_dep ⟨i,iy⟩ := (ran y).mp yh
+    haveₛ⟨i,iy⟩ := (ran y).mp yh
     exact r.ordinal.transitive _ (r.column.bound_l iy).2 _ xy
 
 include no read
@@ -60,10 +60,10 @@ theoremₛ Dj_reduced_m.omitted_l (lb : M.mem l B) : ¬ M.mem r.c B := by
       · balance [top.trans]
       · exact (KP.mem_irrefl_d k _ ((ht _).mpr ⟨ja_value_ordinals_l K r.index r.layer _ gt,r.ordinal⟩)).elim
   let a : N.Domain := ⟨r.b,ib⟩
-  obtain_dep ⟨s,os,step⟩ := KP.ordinal_successor_l k₀ (rt_ordinal_l top.trans top.ne_l a r.index)
-  obtain_dep ⟨H,D,lev⟩ := (rules t c b (rt_ordinal_l top.trans top.ne_l b r.ordinal) (r.omega_l Z)).1 s os
+  haveₛ⟨s,os,step⟩ := KP.ordinal_successor_l k₀ (rt_ordinal_l top.trans top.ne_l a r.index)
+  haveₛ⟨H,D,lev⟩ := (rules t c b (rt_ordinal_l top.trans top.ne_l b r.ordinal) (r.omega_l Z)).1 s os
   have next := lev.image_l Z top.trans top.ne_l
-  obtain_dep ⟨F,f⟩ := dj_tail_filter_l Z l r.c r.β
+  haveₛ⟨F,f⟩ := dj_tail_filter_l Z l r.c r.β
   have src := ((r.level_l Z).trace_l Z f).1
   have dst := (next.trace_l Z f).1
   have last := ja_successor_l K r.index ((rt_successor_l top.trans top.ne_l Z.1 s a).mp step) src dst

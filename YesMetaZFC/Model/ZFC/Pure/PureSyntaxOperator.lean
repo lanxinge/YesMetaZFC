@@ -188,7 +188,7 @@ theoremₛ body_mono (hℳ) (first second : Carrier ℳ)
     (hSubset output) :
     PureLeastFixedPoint.Holds body .nil first output → PureLeastFixedPoint.Holds body .nil second output := by
   intro hOutput
-  obtain_dep ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ first output).mp hOutput
+  haveₛ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ first output).mp hOutput
   exact (body_correct hℳ second output).mpr ⟨kind,depth,length,code,hEqual,by balance [condition_mono]⟩
 
 theoremₛ pair_code (hℳ) (left right : Carrier ℳ) : PureKuratowski.Code ℳ (pair hℳ left right) left right :=
@@ -238,7 +238,7 @@ theoremₛ pair_mem_product (hℳ) {a b left right}
 
 theoremₛ body_bounded (hℳ state output)
     (hOutput : PureLeastFixedPoint.Holds body .nil state output) : membership ℳ output (ambient hℳ) := by
-  obtain_dep ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ state output).mp hOutput
+  haveₛ⟨kind,depth,length,code,rfl,hCondition⟩ := (body_correct hℳ state output).mp hOutput
   haveₛ h := condition_bounded via []
   exact pair_mem_product hℳ (tag_natural hℳ kind) (pair_mem_product hℳ h.1 (pair_mem_product hℳ h.2.1 h.2.2))
 

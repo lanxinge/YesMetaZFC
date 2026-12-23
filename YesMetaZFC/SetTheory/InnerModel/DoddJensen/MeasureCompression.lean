@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureShiftStep
 import YesMetaZFC.SetTheory.Ord.Code.Parity
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 把任意长迭代中的参数压到指定极限之前
 
@@ -29,7 +30,7 @@ theoremₛ index_mono_l {i a} (ij : i = j ∨ M.mem i j)
     (ia : Rd_entry_d i a K) (jb : Rd_entry_d j b K) : M.MemberSubset a b := by
   rcases ij with rfl | ij
   · balance [h.index_function.2]
-  · obtain_dep ⟨B, P, c, R, t⟩ := h.at_index_l jb
+  · haveₛ⟨B, P, c, R, t⟩ := h.at_index_l jb
     exact (h.stages j b B P c R t).1.ordinal.transitive a (h.index_lt_l Z ij ia jb)
 
 theoremₛ compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsLimitOrdinal δ)
@@ -50,7 +51,7 @@ theoremₛ compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsL
   have oj := ord.mem hj
   have sub := h.index_mono_l Z le bg sj.1
   by_cases jd : M.mem j δ
-  · obtain_dep ⟨f, jj⟩ := h.map_l hj hj (.inl rfl)
+  · haveₛ⟨f, jj⟩ := h.map_l hj hj (.inl rfl)
     chaseₛ [(h.arrow_function_l jj sj sj)] at y as ⟨z, _, yz⟩
     exact ⟨j, jd, le, b, Y, W, d, S, f, y, sj, by balance [h.shift_l] ,
       (h.diagram.identity j f jj y z yz).symm ▸ yz⟩
@@ -66,35 +67,34 @@ theoremₛ compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsL
   · have hi := small i ij.predecessor_mem
     have bi : β = i ∨ M.mem β i :=
       ((ij β).mp bj).elim Or.inr (fun eq => Or.inl (Z.1.eq_of_same_members _ _ eq))
-    obtain_dep ⟨u, B, P, e, T, si⟩ := h.at_l hi
-    obtain_dep ⟨g, ig, next⟩ := fillₛ h.successor via []
+    haveₛ⟨u, B, P, e, T, si⟩ := h.at_l hi
+    haveₛ⟨g, ig, next⟩ := h.successor via []
     haveₛ p := h.shift_l via [h.index_mono_l Z bi bg si.1]
     have st := (h.stages i u B P e T si).1
-    obtain_dep ⟨H, hb, lift⟩ := Dj_shift_d.lift_l Z st (h.trace_model_l Z ux si).2.2.1 next p hy
-    obtain_dep ⟨t, td, bt, a, A, N, c, R, f, F, s, q, fh⟩ :=
-      (sat i).mp (ih i ij.predecessor_mem) bi u B P e T si H hb
-    obtain_dep ⟨v, _, tv⟩ := KP.ordinal_successor_l k (lim.1.mem td)
+    haveₛ⟨H, hb, lift⟩ := Dj_shift_d.lift_l Z st (h.trace_model_l Z ux si).2.2.1 next p hy
+    haveₛ⟨t, td, bt, a, A, N, c, R, f, F, s, q, fh⟩ := (sat i).mp (ih i ij.predecessor_mem) bi u B P e T si H hb
+    haveₛ⟨v, _, tv⟩ := KP.ordinal_successor_l k (lim.1.mem td)
     haveₛ vd := oc_succ_in_lim_l via [k]
-    obtain_dep ⟨a', A', N', c', R', s'⟩ := h.at_l (small v (dj v vd))
-    obtain_dep ⟨l, _, n⟩ := fillₛ h.successor via [s]
-    obtain_dep ⟨m, shift, x, xy⟩ := fillₛ lift .. (h.stages t a A N c R s).1 (h.trace_model_l Z ux s).2.2.1 q ⟨F, fh⟩ n
+    haveₛ⟨a', A', N', c', R', s'⟩ := h.at_l (small v (dj v vd))
+    haveₛ⟨l, _, n⟩ := h.successor via [s]
+    haveₛ⟨m, shift, x, xy⟩ := lift .. (h.stages t a A N c R s).1 (h.trace_model_l Z ux s).2.2.1 q ⟨F, fh⟩ n
     have bv := (tv β).mpr (bt.elim (fun eq => .inr (eq ▸ fun _ => Iff.rfl)) Or.inl)
     exact ⟨v, vd, .inr bv, a', A', N', c', R', m, x, s', shift, xy⟩
-  · obtain_dep ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj limit sj
+  · haveₛ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj limit sj
     have old := h.prefix_l limit.1 small pref
-    obtain_dep ⟨p, jp⟩ := h.map_l (small β bj) hj (.inr bj)
-    obtain_dep ⟨c, A, R, bc, sm⟩ := old.diagram.model_l bj
-    obtain_dep ⟨_, _, N, _, _, src⟩ := old.measured_l bc sm
+    haveₛ⟨p, jp⟩ := h.map_l (small β bj) hj (.inr bj)
+    haveₛ⟨c, A, R, bc, sm⟩ := old.diagram.model_l bj
+    haveₛ⟨_, _, N, _, _, src⟩ := old.measured_l bc sm
     let node : Dj_lim_node_m I q P := ⟨β, c, A, N, R, p, bc, (legs β p).mpr ⟨bj, jp⟩, src.2⟩
-    obtain_dep ⟨t, g, x, gt, _, _, xy⟩ := access.lift node y hy
+    haveₛ⟨t, g, x, gt, _, _, xy⟩ := access.lift node y hy
     have bt : β = t.index ∨ M.mem β t.index := old.diagram.order.forward β t.index (old.diagram.map_bound_l gt)
     obtain ⟨tj, leg⟩ := (legs t.index t.map).mp t.map_in
-    obtain_dep ⟨a, B, _, st, _, _⟩ := h.measured_l ((pref.2.2.1.2 _ _).mp t.code_in).2 t.stage.1
-    obtain_dep ⟨i, id, bi, u, C, E, e, T, f, r, si, shift, rx⟩ :=
+    haveₛ⟨a, B, _, st, _, _⟩ := h.measured_l ((pref.2.2.1.2 _ _).mp t.code_in).2 t.stage.1
+    haveₛ⟨i, id, bi, u, C, E, e, T, f, r, si, shift, rx⟩ :=
       (sat t.index).mp (ih t.index tj) bt a t.carrier B t.code t.rel st x
         ((access.inject t).1.input_mem_of_pairMember xy)
     haveₛ toEnd := h.shift_l via [h.index_mono_l Z bt bg st.1]
-    obtain_dep ⟨m, q', comp⟩ := shift.comp_l Z (h.stages i u C E e T si).1.level toEnd
+    haveₛ⟨m, q', comp⟩ := shift.comp_l Z (h.stages i u C E e T si).1.level toEnd
     balance via []
 
 end Dj_history_d

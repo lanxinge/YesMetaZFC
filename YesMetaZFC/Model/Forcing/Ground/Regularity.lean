@@ -21,7 +21,7 @@ theoremₛ image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE :
   have em {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have fn := cf.isSetFunctionFromTo
   have fE := image_function_l (hEN := ZE.1) (hPN := KP.exists_pair t) e ei ef fn
-  obtain_dep ⟨R,rR,_⟩ := cf.isLimit.2.2
+  haveₛ⟨R,rR,_⟩ := cf.isLimit.2.2
   have foundation := fun (X : M.Domain) => KP.mem_minimal_exists_d t (set := X)
   haveₛ cofinal := image_cofinal_subset_l via [ZN.1, cf.range_isCofinalSubset ZN.1 rR]
   have vals : M.IsOrdinalValuedSequence J (e f) (e ν) :=
@@ -29,8 +29,8 @@ theoremₛ image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE :
       fun _ _ _ hx => cofinal.1.1.mem (by chaseₛ)⟩
   have inc : M.IsIncreasingOrdinalSequence J (e f) (e ν) := by
     refine ⟨vals,fun i hi j hj ij x y ix jy => ?_⟩
-    obtain_dep ⟨i₀,x₀,ix₀,rfl,rfl⟩ := (image_entries_l e ef fn.1.1 i x).mp ix
-    obtain_dep ⟨j₀,y₀,jy₀,rfl,rfl⟩ := (image_entries_l e ef fn.1.1 j y).mp jy
+    haveₛ⟨i₀,x₀,ix₀,rfl,rfl⟩ := (image_entries_l e ef fn.1.1 i x).mp ix
+    haveₛ⟨j₀,y₀,jy₀,rfl,rfl⟩ := (image_entries_l e ef fn.1.1 j y).mp jy
     exact em.mpr (cf.isIncreasing.2 i₀ (em.mp hi) j₀ (em.mp hj) (em.mp ij) x₀ y₀ ix₀ jy₀)
   have rE : M.IsRangeOf J (e R) (e f) := by
     intro x
@@ -40,7 +40,7 @@ theoremₛ image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE :
       obtain ⟨i,ia⟩ := (rR a).mp ha
       exact ⟨e i,(image_entry_iff_l e ei ef (KP.exists_pair k) ZE.1 i a f).mp ia⟩
     · rintro ⟨i,ix⟩
-      obtain_dep ⟨j,y,jy,_,rfl⟩ := (image_entries_l e ef fn.1.1 i x).mp ix
+      haveₛ⟨j,y,jy,_,rfl⟩ := (image_entries_l e ef fn.1.1 i x).mp ix
       exact em.mpr ((rR y).mpr ⟨j,jy⟩)
   exact ⟨cofinal.1,inc,⟨cofinal.1.1,vals,e R,rE,cofinal.2.2⟩,fun _ _ _ hx => by chaseₛ⟩
 

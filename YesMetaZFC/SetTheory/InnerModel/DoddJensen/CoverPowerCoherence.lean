@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPowerRows
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 两层传递超幂在共同的代表函数上相同
 
@@ -28,13 +29,13 @@ theoremₛ restrict_l {W f x A} (ck : Dj_core_d k ω κ) (cw : Dj_core_d k ω W)
     (sub : M.MemberSubset W X) (proper : Proper_d V) (fx)
     (av : M.mem A V) (hit : ∀ i, M.mem i A → ∃ y, M.mem y W ∧ Rd_entry_d i y f) :
     ∃ g, Dj_core_d k ω g ∧ Fn0_d κ W g ∧ Rd_entry_d g x p := by
-  obtain_dep ⟨i, ia⟩ := proper A av
-  obtain_dep ⟨d, dw, _⟩ := hit i ia
+  haveₛ⟨i, ia⟩ := proper A av
+  haveₛ⟨d, dw, _⟩ := hit i ia
   obtain ⟨cf, fn⟩ := r.function_l Z fx
-  obtain_dep ⟨g, cg, gn, copy⟩ := fillₛ dj_clip_l via []
+  haveₛ⟨g, cg, gn, copy⟩ := dj_clip_l via []
   chaseₛ [r.values, ((r.space g).mpr ⟨cg, gn.mono_target_l sub⟩)] at g as ⟨y, _, gy⟩
   have eq : x = y := (r.equal fx gy).mpr ⟨A, av, fun i ia => by
-    obtain_dep ⟨z, zw, iz⟩ := hit i ia
+    haveₛ⟨z, zw, iz⟩ := hit i ia
     chaseₛ⟩
   balance [eq.symm]
 
@@ -63,23 +64,23 @@ theoremₛ coherent_l {T W i H q} (s : Dj_rows_d k ω κ T V W i H q)
     intro z
     constructor
     · intro zx
-      obtain_dep ⟨g, gz⟩ := r.onto z (ty x (r.values.bound_l fx).2 z zx)
-      obtain_dep ⟨A, av, edge⟩ := (r.member gz fx).mp zx
+      haveₛ⟨g, gz⟩ := r.onto z (ty x (r.values.bound_l fx).2 z zx)
+      haveₛ⟨A, av, edge⟩ := (r.member gz fx).mp zx
       refine (s.member ((sat z).mp (ih z zx) g gz) fw).mpr ⟨A, av, fun i ia => ?_⟩
-      obtain_dep ⟨u, ux, v, vx, rest⟩ := edge i ia
+      haveₛ⟨u, ux, v, vx, rest⟩ := edge i ia
       balance via []
     · intro zw
-      obtain_dep ⟨g, gz⟩ := s.onto z (tw w ww z zw)
-      obtain_dep ⟨A, av, edge⟩ := (s.member gz fw).mp zw
+      haveₛ⟨g, gz⟩ := s.onto z (tw w ww z zw)
+      haveₛ⟨A, av, edge⟩ := (s.member gz fw).mp zw
       have hit i (ia : M.mem i A) : ∃ u, M.mem u X ∧ Rd_entry_d i u g := by
-        obtain_dep ⟨u, _, v, _, iu, iv, uv⟩ := edge i ia
+        haveₛ⟨u, _, v, _, iu, iv, uv⟩ := edge i ia
         exact ⟨u, tx v (fn.bound_l iv).2 u uv, iu⟩
-      obtain_dep ⟨t, ct, ft, tz⟩ := fillₛ s.restrict_l via []
+      haveₛ⟨t, ct, ft, tz⟩ := s.restrict_l via []
       chaseₛ [r.values, ((r.space t).mpr ⟨ct, ft⟩)] at t as ⟨y, _, ty⟩
-      obtain_dep ⟨B, bv, cmp⟩ := (s.member tz fw).mp zw
+      haveₛ⟨B, bv, cmp⟩ := (s.member tz fw).mp zw
       have yx : M.mem y x := by
         refine (r.member ty fx).mpr ⟨B, bv, fun i ib => ?_⟩
-        obtain_dep ⟨u, _, v, _, iu, iv, uv⟩ := cmp i ib
+        haveₛ⟨u, _, v, _, iu, iv, uv⟩ := cmp i ib
         exact ⟨u, (ft.bound_l iu).2, v, (fn.bound_l iv).2, iu, iv, uv⟩
       exact (fn0_function_l k s.values).1.2 t y z ((sat y).mp (ih y yx) t ty) tz ▸ yx
   exact eq.symm ▸ fw
@@ -93,27 +94,27 @@ theoremₛ Dj_up_d.coherent_l {T W i} (base : Base_d κ V) (proper : Proper_d V)
     (ck : Dj_core_d k ω κ) (cx : Dj_core_d k ω X) (tx : M.TransitiveSet X)
     (up : Dj_up_d k ω κ X V Y j) (high : Dj_up_d k ω κ T V W i) (sub : M.MemberSubset X T) :
     M.MemberSubset Y W ∧ ∀ x y, Rd_entry_d x y j → Rd_entry_d x y i := by
-  obtain_dep ⟨_, _, r⟩ := up.rows_l Z base
-  obtain_dep ⟨_, _, s⟩ := high.rows_l Z base
+  haveₛ⟨_, _, r⟩ := up.rows_l Z base
+  haveₛ⟨_, _, s⟩ := high.rows_l Z base
   have agree := r.coherent_l Z hw s ck cx tx up.trans high.trans sub proper
   constructor
   · intro y yy
-    obtain_dep ⟨f, fy⟩ := r.onto y yy
+    haveₛ⟨f, fy⟩ := r.onto y yy
     balance [s.values.bound_l]
   · intro x y xy
-    obtain_dep ⟨xx, f, val, fy⟩ := (r.constant x y).mp xy
+    haveₛ⟨xx, f, val, fy⟩ := (r.constant x y).mp xy
     balance [s.constant]
 
 /-- 属于常值像的元素有一个逐点取值于原集合的代表。 -/
 theoremₛ Dj_rows_d.below_l {T W y} (ck cx tx) (ty : M.TransitiveSet Y) (proper)
     (r : Dj_rows_d k ω κ X V Y j G p) (tw : Rd_entry_d T W j) (yw : M.mem y W) :
     ∃ f, Dj_core_d k ω f ∧ Fn0_d κ T f ∧ Rd_entry_d f y p := by
-  obtain_dep ⟨xt, g, const, gw⟩ := (r.constant T W).mp tw
-  obtain_dep ⟨f, fy⟩ := r.onto y (ty W (r.values.bound_l gw).2 y yw)
-  obtain_dep ⟨A, av, less⟩ := (r.member fy gw).mp yw
+  haveₛ⟨xt, g, const, gw⟩ := (r.constant T W).mp tw
+  haveₛ⟨f, fy⟩ := r.onto y (ty W (r.values.bound_l gw).2 y yw)
+  haveₛ⟨A, av, less⟩ := (r.member fy gw).mp yw
   refine r.restrict_l Z hw ck (cx.transitive_l Z xt) (tx T xt) proper fy av ?_
   intro i ia
-  obtain_dep ⟨a, _, b, _, fa, gb, ab⟩ := less i ia
+  haveₛ⟨a, _, b, _, fa, gb, ab⟩ := less i ia
   have fn := (r.function_l Z gw).2
   exact ⟨a, (fn0_function_l k fn).1.2 i b T gb (const i (fn.bound_l gb).1) ▸ ab, fa⟩
 

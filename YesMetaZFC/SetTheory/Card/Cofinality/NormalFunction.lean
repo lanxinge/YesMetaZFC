@@ -16,11 +16,11 @@ theoremₛ ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
     (lim : M.IsLimitOrdinal α) (value : φ.denote ρ α β) :
     ∃ f, M.IsCofinalOrdinalSequence I f α β ∧
       ∀ i b, M.PairMember I i b f ↔ M.mem i α ∧ φ.denote ρ i b := by
-  obtain_dep ⟨R, rr, un⟩ := normal.2.2 α β ⟨lim, value⟩
-  obtain_dep ⟨f, ff, fr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := α) (target := R)
+  haveₛ⟨R, rr, un⟩ := normal.2.2 α β ⟨lim, value⟩
+  haveₛ⟨f, ff, fr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := α) (target := R)
     (fun i hi => (normal.1.1 i (lim.1.mem hi)).imp fun _ h => h.1)
     (fun i hi a b ha hb => by
-      obtain_dep ⟨_, _, unique⟩ := normal.1.1 i (lim.1.mem hi)
+      haveₛ⟨_, _, unique⟩ := normal.1.1 i (lim.1.mem hi)
       balance [unique])
     (fun i b hi ib => (rr b).mpr ⟨i, hi, ib⟩)
   have rf : M.IsRangeOf I R f := fun b => (rr b).trans (exists_congr fun i => (fr i b).symm)
@@ -31,7 +31,7 @@ theoremₛ ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
     normal.2.1 i j (lim.1.mem hi) (lim.1.mem hj) ij a b ((fr i a).mp ia).2 ((fr j b).mp jb).2⟩,
     ⟨bl.1, ol, R, rf, un⟩, ?_⟩, fr⟩
   intro i hi b ib
-  obtain_dep ⟨j, hj, ij⟩ := lim.2.2 i hi
+  haveₛ⟨j, hj, ij⟩ := lim.2.2 i hi
   chaseₛ [ff] at j as ⟨c, cr, jc⟩
   exact (un b).mpr ⟨c, cr, by balance [normal.2.1, lim.1.mem, And.right, Iff.mp, fr]⟩
 
@@ -56,7 +56,7 @@ theoremₛ ZF.aleph_limit_cofinal_l (Z) {ω α β} (wc : M.IsCardinal I ω)
 theoremₛ ZF.ordinal_add_limit_cofinal_l (Z) {a b c} (ao : M.IsOrdinal a)
     (lim : M.IsLimitOrdinal b) (add : M.IsOrdinalAddition I c a b) :
     M.HasCofinalOrdinalSequence I b c := by
-  obtain_dep ⟨f, cof, _⟩ := normal_cofinal_by_iff_l I (Z := Z) (BinarySchema.ordinalAddition 𝒞)
+  haveₛ⟨f, cof, _⟩ := normal_cofinal_by_iff_l I (Z := Z) (BinarySchema.ordinalAddition 𝒞)
     ⟨fun _ => a, fun _ => a⟩ (BinarySchema.denote_ordinalAddition_iff I Z.1 _)
     (ZF.ordinalAddition_isNormalOrdinalFunction Z I ao) lim add
   exact ⟨f, cof⟩

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 层内函数图的逐点赋值
 
@@ -79,7 +80,7 @@ private theoremₛ dj_enumerate_sat_l (k : M.Models KP) .. (ρ B i f p) :
     · rintro ⟨e, he, hr⟩
       simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l k.1,
         dj_shift_eval_l, Definitional.Term.eval_newest, dj_shift_l, Definitional.Term.eval_weaken] at hr
-      obtain_dep ⟨v, hv, hval, sat⟩ := hr
+      haveₛ⟨v, hv, hval, sat⟩ := hr
       let g : Fin (n+1) → M.Domain := Fin.cases v e
       refine ⟨g, ?_, ?_⟩
       · balance [Fin.cases, And.intro, he]
@@ -99,8 +100,8 @@ theoremₛ dj_coord_enclosure_l (Z : M.Models ZF) {A a X D} (oa : M.IsOrdinal a)
     ∃ B, M.mem B X ∧ M.TransitiveSet B ∧ M.mem D B ∧ (∀ j, M.mem (f j) B) ∧
       ∀ i v j, Rd_entry_d i v (f j) → M.mem v B := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨C, hC, tc, hDC⟩ := ja_transitive_enclosure_l Z h hD
-  obtain_dep ⟨B, hB, tb, sub, put⟩ := rd_finite_enclosed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa h).1
+  haveₛ⟨C, hC, tc, hDC⟩ := ja_transitive_enclosure_l Z h hD
+  haveₛ⟨B, hB, tb, sub, put⟩ := rd_finite_enclosed_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa h).1
     hC tc (List.ofFn f) (by
       intro x hx
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
@@ -134,10 +135,10 @@ theoremₛ dj_point_schema_l (k) ..
 theoremₛ dj_trace_l (Z) {A a X D} (oa)
     (hX : Ja_value_d A a X) (hD) {n} (f hf φ hd hc) :
     ∃ T, M.mem T X ∧ ∀ i, M.mem i T ↔ M.mem i D ∧ Dj_point_d f φ i := by
-  obtain_dep ⟨B,hB,_,_,_,val⟩ := dj_coord_enclosure_l Z oa hX hD f hf
+  haveₛ⟨B,hB,_,_,_,val⟩ := dj_coord_enclosure_l Z oa hX hD f hf
   let ρ : Env M (n+1) := ⟨Fin.cases B f,fun _ => D⟩
-  obtain_dep ⟨schema,read⟩ := dj_point_schema_l (ZF.modelsKP Z) φ hd hc
-  obtain_dep ⟨T, hT, ht⟩ := ja_separation_l Z oa hX hD schema ρ (Fin.cases hB hf)
+  haveₛ⟨schema,read⟩ := dj_point_schema_l (ZF.modelsKP Z) φ hd hc
+  haveₛ⟨T, hT, ht⟩ := ja_separation_l Z oa hX hD schema ρ (Fin.cases hB hf)
   exact ⟨T,hT,fun i => (ht i).trans (and_congr_right fun _ => read ρ i (fun j v => val i v j))⟩
 
 /-- 读取同一坐标的整组参数。指定行使用给定有界公式，其余行取固定默认值。 -/
@@ -192,17 +193,17 @@ theoremₛ dj_choose_witness_l (Z) {A a X D S} (oa hX hD) (hS : M.mem S X) (sub 
       Dj_point_d (Fin.cases g f) (.conj (.mem .newest t.weaken) φ) i := by
   let k := ZF.modelsKP Z
   have tx := ja_value_trans_l (ZF.models_kpi_l Z) hX
-  obtain_dep ⟨B, hB, tb, hDB, _, val⟩ := dj_coord_enclosure_l Z oa hX hD f hf
+  haveₛ⟨B, hB, tb, hDB, _, val⟩ := dj_coord_enclosure_l Z oa hX hD f hf
   let ρ : Env M (n+3) := ⟨Fin.cases S (Fin.cases D (Fin.cases B f)), fun _ => D⟩
   let θ : Formula 1 (n+1) := .conj (.mem .newest t.weaken) φ
   have θd : θ.IsDelta0 := .conj (.mem ..) hd
   have θc : θ.FreeClosed := ⟨⟨rfl, (Definitional.Term.freeSupport_weaken _).trans ht⟩, hc⟩
-  obtain_dep ⟨ψ, sat⟩ := dj_choice_schema_l k (S := S) (D := D) f val θ θd θc
+  haveₛ⟨ψ, sat⟩ := dj_choice_schema_l k (S := S) (D := D) f val θ θd θc
   have total i (_ : M.mem i D) : ∃ v, M.mem v B ∧ ψ.toBinarySchema.denote ρ v i := by
     classical
     by_cases hi : M.mem i S
-    · obtain_dep ⟨e, he, hp⟩ := point i hi
-      obtain_dep ⟨v, hv, hs⟩ := (Formula.satisfies_existsMem_iff ..).mp hp
+    · haveₛ⟨e, he, hp⟩ := point i hi
+      haveₛ⟨v, hv, hs⟩ := (Formula.satisfies_existsMem_iff ..).mp hp
       have hb : M.mem (t.eval (⟨e, fun _ => i⟩ : Env M n)) B := by
         cases t with
         | bound j => balance [val, he]
@@ -211,7 +212,7 @@ theoremₛ dj_choose_witness_l (Z) {A a X D S} (oa hX hD) (hS : M.mem S X) (sub 
         simpa only [Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using hv
       exact ⟨v, tb _ hb v hv, (sat v i).mpr (Or.inl ⟨hi, e, he, (Formula.satisfies_conj_iff ..).mpr ⟨guard, hs⟩⟩)⟩
     · balance via []
-  obtain_dep ⟨g, hg, hn, read⟩ := ja_uniform_l Z oa hX hD hB ψ ρ
+  haveₛ⟨g, hg, hn, read⟩ := ja_uniform_l Z oa hX hD hB ψ ρ
     (Fin.cases hS (Fin.cases hD (Fin.cases hB hf))) total
   refine ⟨g, hg, hn.mono_target_l (fun v hv => tx B hB v hv), fun i hi => ?_⟩
   chaseₛ [hn] at i as ⟨v, _, hiv⟩

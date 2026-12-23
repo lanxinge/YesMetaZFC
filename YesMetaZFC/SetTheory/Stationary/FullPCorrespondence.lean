@@ -38,7 +38,7 @@ theoremₛ fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (
   obtainₛ w from ft_image_total_l Z order generic ω
   have hwV := (ft_image_member_l Z order generic (fun _ hq => ft_generic_point_l Z carrier generic hq) hw image).mpr
     (ZF.v_ordinal_mem_l I Z rank above)
-  obtain_dep ⟨x, hx, _⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hwV
+  haveₛ⟨x, hx, _⟩ := fe_collapse_forward_l hZFC hω above regular strong rank carrier order generic quot iso image hwV
   let nV : Nonempty {p // (N).mem p jV} := ⟨⟨w, hwV⟩⟩
   let nU : Nonempty {x // E.mem x U} := ⟨⟨x, hx⟩⟩
   let ρ' : Env (rt_model_l (M := N) jV nV) n :=

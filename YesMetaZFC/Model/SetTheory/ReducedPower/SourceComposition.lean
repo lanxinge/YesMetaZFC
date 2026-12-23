@@ -23,8 +23,8 @@ theoremₛ sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
   have sat v x : φ.denote ρ v x ↔ ∃ w, M.mem w B ∧ Rd_entry_d v w t ∧ Rd_entry_d w x f := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
     rfl
-  obtain_dep ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hfX
-  obtain_dep ⟨g, hg, hgf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ
+  haveₛ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hfX
+  haveₛ⟨g, hg, hgf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (by rowₛ) hA hC
@@ -41,7 +41,7 @@ theoremₛ rs_pullback_family_l {ω c X R A B t F G} (hω hX hm theory hA hB htX
     ⟪f ∈ F ↦ g ∈ G | g ∈ G ∧ Cp0_d(A, B, X, t, f, g)⟫ using I
   case total =>
     intro f hf
-    obtain_dep ⟨g, hg, hc⟩ := fillₛ sc_compose_l via [((hF f).mp hf).1, ((hF f).mp hf).2]
+    haveₛ⟨g, hg, hc⟩ := sc_compose_l via [((hF f).mp hf).1, ((hF f).mp hf).2]
     balance [hg.1, hc.1]
   balance via []
 

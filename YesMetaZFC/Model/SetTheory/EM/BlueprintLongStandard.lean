@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.EM.BlueprintLong
 import YesMetaZFC.Model.SetTheory.EM.BlueprintAtoms
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标准嵌套项进入实际全长度秩图 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -35,37 +36,37 @@ theoremₛ bl_code_l {ω B α T c X C S D K o p B₀ A W F}
     (s) :
     ∃ a l w, M.mem a F ∧ KPair_d M a l w ∧ Bl_code_d z o p l w s := by
   let J := I
-  obtain_dep ⟨b,r,_,cover,_,t,_,es,_⟩ := wt_common_parameters_l z.1 oa s s
+  haveₛ⟨b,r,_,cover,_,t,_,es,_⟩ := wt_common_parameters_l z.1 oa s s
   have bs a : a ∈ b ↔ a ∈ s.ord_support := (cover a).trans or_self_iff
-  obtain_dep ⟨l,ar,lf⟩ := st_label_exists_l I z hw weak (bl_term_m z t)
+  haveₛ⟨l,ar,lf⟩ := st_label_exists_l I z hw weak (bl_term_m z t)
     (st_term_closed_l I t _ _ _ (fun _ => rfl) rfl rfl)
   rcases l with ⟨n,φ,hφ,L,hL⟩
   change n = b.length + r.length + 1 at ar
   subst n
   change HEq φ (bl_term_m z t) at lf
   cases lf
-  obtain_dep ⟨a₀,i₀,li,lc⟩ := hL
+  haveₛ⟨a₀,i₀,li,lc⟩ := hL
   obtainₛ v from wt_collect_l (fun i : Fin (b.length + r.length + 1) => show
       ∃ x, M.mem x A ∧ bl_tag_d o p x (bl_args_l b r i) from by
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · obtain_dep ⟨x,ox⟩ := J.total o B
+    · haveₛ⟨x,ox⟩ := J.total o B
       exact ⟨x,(abc.read x).mpr (Or.inl ⟨B,bb,ox⟩),
         by simpa [bl_args_l,bl_tag_d] using (show KPair_d M x o B from ox)⟩
     · rw [bl_args_l,Fin.lastCases_castSucc]
       refine Fin.addCases (motive := fun j => ∃ x, M.mem x A ∧
         bl_tag_d o p x (Sum.map Subtype.val Subtype.val (wt_parameter_gen_l b r j))) ?_ ?_ j
       · intro j
-        obtain_dep ⟨x,px⟩ := J.total p (b.get j).val
+        haveₛ⟨x,px⟩ := J.total p (b.get j).val
         exact ⟨x,(abc.read x).mpr (Or.inr ⟨_,(b.get j).property,px⟩),
           by simpa [wt_parameter_gen_l,bl_tag_d] using (show KPair_d M x p (b.get j).val from px)⟩
       · intro j
-        obtain_dep ⟨x,ox⟩ := J.total o (r.get j).val
+        haveₛ⟨x,ox⟩ := J.total o (r.get j).val
         exact ⟨x,(abc.read x).mpr (Or.inl ⟨_,sub _ (r.get j).property,ox⟩),
           by simpa [wt_parameter_gen_l,bl_tag_d] using (show KPair_d M x o (r.get j).val from ox)⟩)
-  obtain_dep ⟨w,ws⟩ := wt_seq_exists_l I (ZF.modelsKP z) v
+  haveₛ⟨w,ws⟩ := wt_seq_exists_l I (ZF.modelsKP z) v
   obtainₛ n from num_exists_l (ZF.modelsKP z) (b.length + r.length + 1)
   have wW := (words w).mpr ⟨n,num_mem_l z.1 hw hn,ws.function_l I (ZF.modelsKP z) hn (fun i => (hv i).1)⟩
-  obtain_dep ⟨a,la⟩ := J.total L.val w
+  haveₛ⟨a,la⟩ := J.total L.val w
   exact_pack ⟨a,L.val,w,(dom a).mpr ⟨L.val,L.property,w,wW,la⟩,la,
     b,r,t,v,bs,es,(fun i => (hv i).2),ws,a₀,i₀,li,lc⟩
 
@@ -73,7 +74,7 @@ theoremₛ bl_code_l {ω B α T c X C S D K o p B₀ A W F}
 theoremₛ Bl_code_d.covers_l {ω B α T o p l w f : M.Domain} (ne : o ≠ p)
     {s : Bp_term_m I ω B α T} (code : Bl_code_d z o p l w s) :
     Bl_covers_d p w f ↔ ∀ a, a ∈ s.ord_support → ∃ x, Rd_entry_d a.val x f := by
-  obtain_dep ⟨b,r,t,v,bs,_,tags,word,_,_,_,_⟩ := code
+  haveₛ⟨b,r,t,v,bs,_,tags,word,_,_,_,_⟩ := code
   have read a : Bl_uses_d p w a ↔ ∃ j : Fin b.length, (b.get j).val = a := by
     constructor
     · rintro ⟨i,q,iq,qa⟩
@@ -95,15 +96,15 @@ theoremₛ Bl_code_d.covers_l {ω B α T o p l w f : M.Domain} (ne : o ≠ p)
           exact (ne (kpair_injective_l M tb qa).1).elim
     · rintro ⟨j,rfl⟩
       let k : Fin (b.length + r.length + 1) := (Fin.castAdd r.length j).castSucc
-      obtain_dep ⟨i,ni⟩ := num_exists_l (ZF.modelsKP z) k.val
+      haveₛ⟨i,ni⟩ := num_exists_l (ZF.modelsKP z) k.val
       exact ⟨i,v k,(word.entries i _).mpr ⟨k,ni,rfl⟩,
         by simpa [k,bl_args_l,wt_parameter_gen_l,bl_tag_d] using tags k⟩
   constructor
   · intro h a ha
-    obtain_dep ⟨j,ej⟩ := List.get_of_mem ((bs a).mpr ha)
+    haveₛ⟨j,ej⟩ := List.get_of_mem ((bs a).mpr ha)
     exact h _ ((read _).mpr ⟨j,congrArg Subtype.val ej⟩)
   · intro h a ha
-    obtain_dep ⟨j,ej⟩ := (read a).mp ha
+    haveₛ⟨j,ej⟩ := (read a).mp ha
     exact ej ▸ h _ ((bs _).mp (List.get_mem b j))
 
 set_option maxHeartbeats 400000 in
@@ -117,8 +118,8 @@ theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
     (bc : ∀ a, v (.inl a) = a.val) (oc : ∀ a, a ∈ s.ord_support → Rd_entry_d a.val (v (.inr a)) f)
     {x} (ev : Ep_eval_d I ω c X B o p l w f x) :
     Wt_eval_d I K v (St_realize_m I s) x := by
-  obtain_dep ⟨b,r,t,d,bs,expand,tags,word,a,i,li,lc⟩ := code
-  obtain_dep ⟨w',q,rel,inst,lq,vx⟩ := ev
+  haveₛ⟨b,r,t,d,bs,expand,tags,word,a,i,li,lc⟩ := code
+  haveₛ⟨w',q,rel,inst,lq,vx⟩ := ev
   have vx := (wsk_choice_decode_l I li lq).mp vx
   have hx : M.mem x X := vx.elim (fun h => h.1) (fun h => h.2 ▸ weak.point)
   let N := smdl_structure_l I (R := R) source.1.2.1
@@ -154,7 +155,7 @@ theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
         constructor
         · rintro (h | ⟨j,h,jy⟩)
           · exact (ne (kpair_injective_l M h tp).1).elim
-          · obtain_dep ⟨_,eq⟩ := kpair_injective_l M tp h
+          · haveₛ⟨_,eq⟩ := kpair_injective_l M tp h
             exact ke.trans (ff.1.2 _ _ _ kv (eq.symm ▸ jy))
         · intro eq
           exact Or.inr ⟨_,tp,(ke.symm.trans eq) ▸ kv⟩
@@ -198,7 +199,7 @@ theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
   have val : Wt_eval_d I K e (St_realize_m I t) y.val := by
     rcases got with got | ⟨bad,_⟩
     · balance [got.1]
-    · obtain_dep ⟨x,hx,ev⟩ := wt_eval_total_l I (ZF.modelsKP z) hw weak e ex (St_realize_m I t)
+    · haveₛ⟨x,hx,ev⟩ := wt_eval_total_l I (ZF.modelsKP z) hw weak e ex (St_realize_m I t)
       exact (bad ⟨⟨x,hx⟩,(sat ⟨x,hx⟩).mpr ev,fun a ha => Subtype.ext
         (wt_eval_unique_l I z.1 weak.graph.1 e _ ((sat a).mp ha) ev)⟩).elim
   exact expand ▸ (st_eval_rename_l I z.1 weak.graph.1 (wt_parameter_gen_l b r) v t x).mpr val

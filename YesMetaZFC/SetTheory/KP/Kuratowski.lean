@@ -77,11 +77,11 @@ private theoremₛ krow_sat_l (hKP) .. (ρ) (D x Y : Term n) :
   constructor
   · rintro ⟨h, g⟩ p
     refine ⟨h p, fun ⟨y, hy, hp⟩ => ?_⟩
-    obtain_dep ⟨q, hq, hqy⟩ := g y hy
+    haveₛ⟨q, hq, hqy⟩ := g y hy
     exact (kpair_unique_l M hKP.1 hqy hp) ▸ hq
   · intro h
     refine ⟨fun p => (h p).mp, fun y hy => ?_⟩
-    obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total (x.eval ρ) y
+    haveₛ⟨p, hp⟩ := (kpair_interpretation_l M hKP.1 (exists_pair hKP)).total (x.eval ρ) y
     exact ⟨p, (h p).mpr ⟨y, hy, hp⟩, hp⟩
 
 /-- KP 已足以构造标准 Kuratowski 笛卡尔积。 -/
@@ -96,16 +96,16 @@ theoremₛ kprod_exists_l (hKP) (X Y : M.Domain) :
       ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
     simp only [schema_eval, φ]
     balance [krow_sat_l]
-  obtain_dep ⟨C, hC⟩ := d0_image_l hKP φ ρ X
+  haveₛ⟨C, hC⟩ := d0_image_l hKP φ ρ X
     (fun x _ => (krow_exists_l hKP x Y).imp (fun D hD => (hφ x D).mpr hD))
     (fun x _ D E hD hE => hKP.1.eq_of_same_members D E
       (fun p => ((hφ x D).mp hD p).trans ((hφ x E).mp hE p).symm))
-  obtain_dep ⟨D, hD⟩ := exists_union hKP C
+  haveₛ⟨D, hD⟩ := exists_union hKP C
   refine ⟨D, fun p => (hD p).trans ?_⟩
   constructor
   · balance via []
   · rintro ⟨x, hx, y, hy, hp⟩
-    obtain_dep ⟨B, hB⟩ := krow_exists_l hKP x Y
+    haveₛ⟨B, hB⟩ := krow_exists_l hKP x Y
     balance via []
 
 end KP

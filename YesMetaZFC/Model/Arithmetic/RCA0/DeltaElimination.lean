@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.RCA0.NormalForm
 import YesMetaZFC.Model.FirstOrder.Parameters
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_DeltaParameters
 /-! # 用正反两个算术定义命名集合参数
@@ -111,14 +112,14 @@ theoremₛ names_m {Δ} (v : Assignment A Δ) (ok : ∀ i : Variable Δ S, Def_d
   induction Δ with
   | nil => exact ⟨List.nil, Env.empty, (fun i => nomatch i), fun i => nomatch i⟩
   | cons s Δ ih =>
-    obtain_dep ⟨P, η, f, hf⟩ := ih (fun i => v (.there i)) (fun i => ok (.there i))
+    haveₛ⟨P, η, f, hf⟩ := ih (fun i => v (.there i)) (fun i => ok (.there i))
     cases s with
     | num =>
       refine ⟨N::P, η.pushFree (v .here), lift_m f, ?_⟩
       intro t i; cases i with | here => rfl | there i => exact wk_holds_m i (hf i) _
     | set =>
-      obtain_dep ⟨Q, c, ν, hc⟩ := ok .here
-      obtain_dep ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
+      haveₛ⟨Q, c, ν, hc⟩ := ok .here
+      haveₛ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
       refine ⟨R, a, cons_m (s := S) (rename_m (s := S) j c) (fun k => rename_m i (f k)), ?_⟩
       intro t k
       cases k with
@@ -155,17 +156,17 @@ private noncomputable abbrev Both (R : Env A Γ Δ → Prop) (b : Params_m Γ P)
 variable {R T : Env (Z2.set_structure_l M F hF) Γ Δ → Prop}
 
 private theoremₛ congr_m (a : Pos (hC := hC) (hF := hF) R b f) (e : ∀ η, R η ↔ T η) : Pos (hC := hC) (hF := hF) T b f := by
-  obtain_dep ⟨p, hp, ep⟩ := a
+  haveₛ⟨p, hp, ep⟩ := a
   exact ⟨p, hp, fun η ν h => (ep η ν h).trans (e η)⟩
 
 private theoremₛ and_m (a) (c : Pos (hC := hC) (hF := hF) T b f) :
     Pos (hC := hC) (hF := hF) (fun η => R η ∧ T η) b f := by
-  obtain_dep ⟨p, hp, ep⟩ := a; obtain_dep ⟨q, hq, eq⟩ := c
+  haveₛ⟨p, hp, ep⟩ := a; haveₛ⟨q, hq, eq⟩ := c
   exact ⟨.conj p q, .conj hp hq, fun η ν h => and_congr (ep η ν h) (eq η ν h)⟩
 
 private theoremₛ or_m (a c) :
     Pos (hC := hC) (hF := hF) (fun η => R η ∨ T η) b f := by
-  obtain_dep ⟨p, hp, ep⟩ := a; obtain_dep ⟨q, hq, eq⟩ := c
+  haveₛ⟨p, hp, ep⟩ := a; haveₛ⟨q, hq, eq⟩ := c
   exact ⟨.disj p q, .disj hp hq, fun η ν h => or_congr (ep η ν h) (eq η ν h)⟩
 
 private theoremₛ atom_m (p : OpenFormula τ P) (hp : Bounded_m p)
@@ -174,14 +175,14 @@ private theoremₛ atom_m (p : OpenFormula τ P) (hp : Bounded_m p)
 
 private theoremₛ ex_m {U} (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
     Pos (hC := hC) (hF := hF) (fun η => ∃ n : num_l M, U (η.pushBound (show (A).Carrier N from n))) b f := by
-  obtain_dep ⟨p, hp, ep⟩ := a
+  haveₛ⟨p, hp, ep⟩ := a
   exact ⟨p.existsFreeTop N, hp.exists_free_m, fun η ν h =>
     (Formula.satisfies_existsFreeTop ν p).trans (exists_congr (fun n => ep _ _ (bound_m h n)))⟩
 
 private theoremₛ all_bound_m (t : Term τ Γ Δ N) {U}
     (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
     Pos (hC := hC) (hF := hF) (fun η => ∀ n : num_l M, Z2.lt_l (ℳ := A) n (t.eval η) → U (η.pushBound (show (A).Carrier N from n))) b f := by
-  obtain_dep ⟨p, hp, ep⟩ := a
+  haveₛ⟨p, hp, ep⟩ := a
   refine ⟨all_lt_m (term_m b f t) p.abstractFreeTop, .all _ (hp.subst_m _ _), fun η ν h => ?_⟩
   rw [Internal.all_m, show (term_m b f t).eval ν = t.eval η from term_holds_m h t]
   exact forall_congr' (fun n => imp_congr Iff.rfl ((Formula.satisfies_abstractFreeTop ν n p).trans (ep _ _ (bound_m h n))))
@@ -189,7 +190,7 @@ private theoremₛ all_bound_m (t : Term τ Γ Δ N) {U}
 private theoremₛ ex_bound_m (t) {U}
     (a : Pos (hC := hC) (hF := hF) U (lift_m b) (wk_m f)) :
     Pos (hC := hC) (hF := hF) (fun η => ∃ n : num_l M, Z2.lt_l (ℳ := A) n (t.eval η) ∧ U (η.pushBound (show (A).Carrier N from n))) b f := by
-  obtain_dep ⟨p, hp, ep⟩ := a
+  haveₛ⟨p, hp, ep⟩ := a
   refine ⟨ex_lt_m (term_m b f t) p.abstractFreeTop, .ex (.conj (.bounded (.lt _ _)) (hp.subst_m _ _)), fun η ν h => ?_⟩
   rw [Internal.ex_m, show (term_m b f t).eval ν = t.eval η from term_holds_m h t]
   exact exists_congr (fun n => and_congr Iff.rfl ((Formula.satisfies_abstractFreeTop ν n p).trans (ep _ _ (bound_m h n))))
@@ -224,30 +225,30 @@ private theoremₛ bounded_m {φ} (hφ : Bounded_m φ) (b : Params_m Γ P) (f : 
     · rw [Formula.satisfies_instantiateFreeTop, show z.eval ν = t.eval η from term_holds_m e t]
       exact (term_holds_m e X (t.eval η)).2
   | neg _ ih =>
-    obtain_dep ⟨a, na⟩ := ih b f
+    haveₛ⟨a, na⟩ := ih b f
     exact ⟨na, congr_m a (fun _ => Classical.not_not.symm)⟩
   | conj _ _ ih jh =>
-    obtain_dep ⟨a, na⟩ := ih b f; obtain_dep ⟨c, nc⟩ := jh b f
+    haveₛ⟨a, na⟩ := ih b f; haveₛ⟨c, nc⟩ := jh b f
     exact ⟨and_m a c, congr_m (or_m na nc) (fun _ => Classical.not_and_iff_not_or_not.symm)⟩
   | disj _ _ ih jh =>
-    obtain_dep ⟨a, na⟩ := ih b f; obtain_dep ⟨c, nc⟩ := jh b f
+    haveₛ⟨a, na⟩ := ih b f; haveₛ⟨c, nc⟩ := jh b f
     exact ⟨or_m a c, congr_m (and_m na nc) (fun _ => not_or.symm)⟩
   | @imp _ _ p q _ _ ih jh =>
-    obtain_dep ⟨a, na⟩ := ih b f; obtain_dep ⟨c, nc⟩ := jh b f
+    haveₛ⟨a, na⟩ := ih b f; haveₛ⟨c, nc⟩ := jh b f
     exact ⟨congr_m (or_m na c) (fun η => by by_cases h : p.satisfies η <;> simp [Formula.satisfies, h]),
       congr_m (and_m a nc) (fun _ => Classical.not_imp.symm)⟩
   | @iff _ _ p q _ _ ih jh =>
-    obtain_dep ⟨a, na⟩ := ih b f; obtain_dep ⟨c, nc⟩ := jh b f
+    haveₛ⟨a, na⟩ := ih b f; haveₛ⟨c, nc⟩ := jh b f
     exact ⟨congr_m (or_m (and_m a c) (and_m na nc)) (fun η => by by_cases h : p.satisfies η <;> simp [Formula.satisfies, h]),
       congr_m (or_m (and_m a nc) (and_m na c)) (fun η => by by_cases h : p.satisfies η <;> simp [Formula.satisfies, h])⟩
   | all t _ ih =>
-    obtain_dep ⟨a, na⟩ := ih (lift_m b) (wk_m f)
+    haveₛ⟨a, na⟩ := ih (lift_m b) (wk_m f)
     refine ⟨congr_m (all_bound_m t a) (fun η => (Internal.all_m η t _).symm),
       congr_m (ex_bound_m t na) (fun η => ?_)⟩
     refine Iff.trans ?_ (not_congr (Internal.all_m η t _)).symm
     balance [Iff.trans, exists_congr, Classical.not_forall.symm, Classical.not_imp.symm]
   | ex t _ ih =>
-    obtain_dep ⟨a, na⟩ := ih (lift_m b) (wk_m f)
+    haveₛ⟨a, na⟩ := ih (lift_m b) (wk_m f)
     refine ⟨congr_m (ex_bound_m t a) (fun η => (Internal.ex_m η t _).symm),
       congr_m (all_bound_m t na) (fun η => ?_)⟩
     refine Iff.trans ?_ (not_congr (Internal.ex_m η t _)).symm

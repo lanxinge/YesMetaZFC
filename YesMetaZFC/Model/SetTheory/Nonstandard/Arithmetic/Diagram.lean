@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Nonstandard.Arithmetic.TypeSyntax
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.ReducedProofTree
 import YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.NatPairing
 import YesMetaZFC.Model.ZFC.Pure.PureSentenceTransfer
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有名算术参数的初等图与内部数域的同构
 
@@ -230,7 +231,7 @@ private theoremₛ bound_facts {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_
   induction F with
   | nil => exact ⟨0, (fun _ h => nomatch h)⟩
   | cons f F ih =>
-    obtain_dep ⟨n, h⟩ := ih
+    haveₛ⟨n, h⟩ := ih
     refine ⟨max f.n n, ?_⟩
     intro g hg
     rcases List.mem_cons.mp hg with rfl | hg
@@ -261,7 +262,7 @@ private theoremₛ realize_facts {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Mo
       ∀ f ∈ F, f.body.satisfies (ar_env q) := by
   obtainₛ n from bound_facts F
   have sat := (facts_sat_m F hn p).mpr (fun f _ => f.holds)
-  obtain_dep ⟨M, h, hφ⟩ := exists_true_m hA ((close_ex_sat _).mpr ⟨p, sat⟩)
+  haveₛ⟨M, h, hφ⟩ := exists_true_m hA ((close_ex_sat _).mpr ⟨p, sat⟩)
   obtainₛ q from (close_ex_sat (facts_m F hn)).mp hφ
   exact ⟨M, h, q, (facts_sat_m F hn q).mp hq⟩
 
@@ -312,7 +313,7 @@ private theoremₛ diagram_consistent {A}
   intro d
   obtain ⟨s⟩ := Derives.finiteTheorySupport d
   obtainₛ F from diagram_finite s.sentences s.subset
-  obtain_dep ⟨M, h, q, hq⟩ := realize_facts hA F
+  haveₛ⟨M, h, q, hq⟩ := realize_facts hA F
   exact s.derivation.semantically_entails _ (fun χ hc => fragment_true_m h q hq (hF χ hc))
 
 private theoremₛ from_diagram_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → num_l A}
@@ -343,7 +344,7 @@ private theoremₛ realize_diagram {A}
   obtainₛ B from (Completeness.consistent_iff_exists_model
     (Automation.SyntaxNatCoding.schedule PureRosserSchedule.targetSymbols.henkin)).mp
       (diagram_consistent hA p)
-  obtain_dep ⟨h, q, _, hq⟩ := from_diagram_m hB
+  haveₛ⟨h, q, _, hq⟩ := from_diagram_m hB
   balance via []
 
 private theoremₛ bound_indices {Γ : SortContext σ₀}
@@ -444,7 +445,7 @@ private noncomputable def embedding_of_sat {A : Structure.{0,0,0,u} σ₀} {B : 
 theoremₛ exists_elem_emb_m {A} (hA p) (i : num_l A → Nat) (hi) :
     ∃ (M : Structure.{0,0,0,0} ℒ) (h : Theory.Models M PureModel.theory)
       (e : Str_emb A (reduct_m (PureZFCModels.models h))), e.Elementary_m := by
-  obtain_dep ⟨M, h, q, hq⟩ := realize_diagram hA p
+  haveₛ⟨M, h, q, hq⟩ := realize_diagram hA p
   have hs {Γ Δ} (φ : Formula σ₀ Γ Δ) (ρ : Env A Γ Δ) :
       φ.satisfies ρ ↔ φ.satisfies (ρ.map (indexed_map i q)) := indexed_sat i hi hq φ ρ
   exact ⟨M, h, embedding_of_sat (indexed_map i q) hs, hs⟩
@@ -716,7 +717,7 @@ private theoremₛ name_bounds (L : List (Nat ⊕ Nat)) :
   induction L with
   | nil => exact ⟨0, 0, by intro _ h; cases h⟩
   | cons q L ih =>
-    obtain_dep ⟨n, k, h⟩ := ih
+    haveₛ⟨n, k, h⟩ := ih
     cases q with
     | inl i =>
       refine ⟨max n (i+1), k, fun q hq => ?_⟩
@@ -900,18 +901,18 @@ private theoremₛ lift_finite_m {A : Structure.{0,0,0,u} σ₀} {p : Nat → nu
     induction Δ with
     | nil => exact ⟨.nil, (fun _ h => nomatch h), (fun _ h => nomatch h)⟩
     | cons φ Δ ih =>
-      obtain_dep ⟨ψ, hp, e⟩ := h φ List.mem_cons_self
-      obtain_dep ⟨L, hL, ht⟩ := ih (fun χ hc => h χ (List.mem_cons_of_mem φ hc))
+      haveₛ⟨ψ, hp, e⟩ := h φ List.mem_cons_self
+      haveₛ⟨L, hL, ht⟩ := ih (fun χ hc => h χ (List.mem_cons_of_mem φ hc))
       refine ⟨ψ :: L, fun χ hc => (List.mem_cons.mp hc).elim (fun t => t.symm ▸ hp) (hL χ), ?_⟩
       intro χ hc
       rcases List.mem_cons.mp hc with rfl | hc
       · exact ⟨ψ, List.mem_cons_self, e.symm⟩
-      · obtain_dep ⟨θ, hm, t⟩ := ht χ hc
+      · haveₛ⟨θ, hm, t⟩ := ht χ hc
         exact ⟨θ, List.mem_cons_of_mem ψ hm, t⟩
-  obtain_dep ⟨L, hL, ht⟩ := pre
+  haveₛ⟨L, hL, ht⟩ := pre
   obtainₛ F from diagram_finite L hL
   exact ⟨F, fun φ hp => by
-    obtain_dep ⟨ψ, hm, e⟩ := ht φ hp
+    haveₛ⟨ψ, hm, e⟩ := ht φ hp
     exact ⟨ψ, e, hF ψ hm⟩⟩
 
 private theoremₛ context_model_m {T} (B : Background T) (Γ)
@@ -954,12 +955,12 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
   let W := omega_tm_m (new_tm_m j)
   let g := Stage.seed B Γ hΓ
   rcases g.wf.wf_extend_or_neg W with positive | negative
-  · obtain_dep ⟨C, hC, hγ⟩ := context_model_m B (W :: Γ) (Stage.of_insert g positive).consistent
+  · haveₛ⟨C, hC, hγ⟩ := context_model_m B (W :: Γ) (Stage.of_insert g positive).consistent
     let N := henkinReduct C
-    obtain_dep ⟨h, q, hq, same⟩ := from_diagram_m (models_henkinReduct hC)
+    haveₛ⟨h, q, hq, same⟩ := from_diagram_m (models_henkinReduct hC)
     let x : omega_l (PureFinalTransfer.E h).model :=
       ⟨(new_tm_m j).eval (Env.empty : Env C [] []), (omega_tm_sat_m h _).mp (hγ W List.mem_cons_self)⟩
-    obtain_dep ⟨n, k, bd⟩ := name_bounds (NamedForm.keys_m (Formula.conjunctionList Γ))
+    haveₛ⟨n, k, bd⟩ := name_bounds (NamedForm.keys_m (Formula.conjunctionList Γ))
     -- 保留旧参数与待定项，对其余新名字作存在闭包。
     let θ := set_constraint_m n k j Γ
     have hθ : θ.satisfies (ps_env (M := henkinReduct N) (fun i => (consSeq x q i).val)) := by
@@ -995,8 +996,8 @@ private theoremₛ dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection
       rw [ar_push_m] at ha
       exact ⟨a, fun l hl => (Formula.satisfies_conjunctionList_iff _ L).mp ha _
         (List.mem_map.mpr ⟨l,List.mem_range.mpr hl,rfl⟩)⟩
-    obtain_dep ⟨a, avoids⟩ := S n θ p finite
-    obtain_dep ⟨i, ni, pi⟩ := names a n
+    haveₛ⟨a, avoids⟩ := S n θ p finite
+    haveₛ⟨i, ni, pi⟩ := names a n
     refine ⟨some i, ?_⟩
     intro d
     -- 若第 i 个旧名不可用，从反证抽出有限初等图。
@@ -1089,12 +1090,12 @@ private theoremₛ iso_of_dense_m {A} (hA p) (i : num_l A → Nat) (hi)
   let T := liftTheory (diagram_m p)
   let B : Background T :=
     ⟨fun d => diagram_consistent hA p (Derives.lowerHenkin d), fun h s i => liftTheory_avoids h s i⟩
-  obtain_dep ⟨r, w, hit⟩ := exists_dense_result_m (B := B)
+  haveₛ⟨r, w, hit⟩ := exists_dense_result_m (B := B)
     (Automation.SyntaxNatCoding.schedule PureRosserSchedule.targetSymbols.henkin)
     omega_choice_m (fun j Γ => dense j Γ.sentences Γ.consistent)
   let C := CanonicalModel.model r
   let N := henkinReduct C
-  obtain_dep ⟨h, q, hq, hsat⟩ := from_diagram_m (models_henkinReduct (CanonicalModel.models_background r))
+  haveₛ⟨h, q, hq, hsat⟩ := from_diagram_m (models_henkinReduct (CanonicalModel.models_background r))
   have hs {Γ Δ} (φ : Formula σ₀ Γ Δ) (ρ : Env A Γ Δ) :
       φ.satisfies ρ ↔ φ.satisfies (ρ.map (indexed_map i q)) := indexed_sat i hi hsat φ ρ
   let A' := reduct_m (PureZFCModels.models h)

@@ -43,7 +43,7 @@ theoremₛ Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s}
     M.mem j D ↔ Mc_truth_d I ω c X B u n a p s := by
   constructor
   · intro hd
-    obtain_dep ⟨a', n', p', ht, truth⟩ := ((h j).mp hd).2
+    haveₛ⟨a', n', p', ht, truth⟩ := ((h j).mp hd).2
     balance via [ht.unique_l I task]
   · intro truth
     refine (h j).mpr ⟨hj, a, n, p, task, fun t ht hit => ?_⟩
@@ -81,11 +81,11 @@ theoremₛ bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Inter
       Mc_indiscernible_d I ω c X B u H ∧
       Mc_family_d (ZF.modelsKP (ZFDC.models_zf_l hM)) ω κ c X B u C Q S P T J A F ∧
       Bp_set_d I ω c X B u H J D := by
-  obtain_dep ⟨U, H, hU, nonprincipal, complete, normal, hH, ind⟩ :=
+  haveₛ⟨U, H, hU, nonprincipal, complete, normal, hH, ind⟩ :=
     mc_measurable_indiscernibles_l hM K hω hm hμκ hμ c X B u bound
-  obtain_dep ⟨e, he, increasing⟩ := fillₛ nm_large_enumeration_l via [I, ZFDC.models_zf_l hM, hm.1.1]
-  obtain_dep ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l (ZFDC.models_zf_l hM) hω κ c X B u
-  obtain_dep ⟨D, blueprint⟩ := bp_exists_l I (ZFDC.models_zf_l hM) ω c X B u H J
+  haveₛ⟨e, he, increasing⟩ := nm_large_enumeration_l via [I, ZFDC.models_zf_l hM, hm.1.1]
+  haveₛ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l (ZFDC.models_zf_l hM) hω κ c X B u
+  haveₛ⟨D, blueprint⟩ := bp_exists_l I (ZFDC.models_zf_l hM) ω c X B u H J
   balance via []
 
 end YesMetaZFC.SetTheory.Internal

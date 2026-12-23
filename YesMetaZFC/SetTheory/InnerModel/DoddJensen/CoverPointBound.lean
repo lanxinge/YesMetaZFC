@@ -32,11 +32,11 @@ include hw wm hd bad g agree num fm
 
 theoremₛ numbered_l (res : M.IsRestrictionOf I r j E) :
     Dj_numbered_map_d k ω δ F m κ E r := by
-  obtain_dep ⟨next,_,hh,_⟩ := g.full_l C hw hd.1 bad.ordinal agree
+  haveₛ⟨next,_,hh,_⟩ := g.full_l C hw hd.1 bad.ordinal agree
   have card := (g.toDj_lift_d.regular_l Z hw g.square agree).isCardinal
   have basic := (dj_successor_region_l Z hw (κ := κ) (η := η) (E := E)).mpr
     ⟨v,a,⟨E,g.smallPart⟩,rfl,rfl,rfl,card,next,hh⟩
-  obtain_dep ⟨u,T,b,R,q,src,dst,qj,map⟩ := g.elementary
+  haveₛ⟨u,T,b,R,q,src,dst,qj,map⟩ := g.elementary
   have eq := Structure.IsSetRelation.eq_of_pairMember_iff Z.1 (𝕀 := I) qj.1 res.1
     (fun x y => (qj.2 x y).trans (res.2 x y).symm)
   subst q
@@ -49,33 +49,33 @@ theoremₛ point_l {i} (ik : M.mem i κ) :
     ∃ b, M.mem b δ ∧ Dj_point_above_d k ω δ F P m i b := by
   obtainₛ r,res := ⟪j ↾ E⟫ using I
   haveₛ reg := ZFC.hartogs_regular_l via []
-  obtain_dep ⟨c,cd,low⟩ := dj_support_bound_l C hw ((hd.2 ω (hw.isOrdinal k)).mpr inf.2) reg
+  haveₛ⟨c,cd,low⟩ := dj_support_bound_l C hw ((hd.2 ω (hw.isOrdinal k)).mpr inf.2) reg
     (fun t ht => ((g.basis t).mp ht).mouse_l) κ r
   have above : ∃ b, M.mem b δ ∧ M.mem κ b ∧ M.mem c b := by
     rcases hd.1.compare_eq_l Z.1 g.upper cd with eq | kc | ck
     · balance via [reg.isLimitOrdinal.2]
-    · obtain_dep ⟨b,bd,cb⟩ := reg.isLimitOrdinal.2.2 c cd
+    · haveₛ⟨b,bd,cb⟩ := reg.isLimitOrdinal.2.2 c cd
       exact ⟨b,bd,(hd.1.mem bd).transitive c cb κ kc,cb⟩
-    · obtain_dep ⟨b,bd,kb⟩ := reg.isLimitOrdinal.2.2 κ g.upper
+    · haveₛ⟨b,bd,kb⟩ := reg.isLimitOrdinal.2.2 κ g.upper
       exact ⟨b,bd,kb,(hd.1.mem bd).transitive κ kb c ck⟩
-  obtain_dep ⟨b,bd,kb,cb⟩ := above
+  haveₛ⟨b,bd,kb,cb⟩ := above
   exact ⟨b,bd,κ,kb,c,cb,E,r,ik,g.numbered_l C hw wm hd bad agree num fm res,low⟩
 
 include inf in
 theoremₛ not_closed_l (no : ¬ Im_measurable_d Z) :
     ¬ ∀ i, M.mem i κ → ∃ b, M.mem b κ ∧ Dj_point_above_d k ω δ F P m i b := by
   intro closed
-  obtain_dep ⟨_,next,_,hf⟩ := g.full_l C hw hd.1 bad.ordinal agree
+  haveₛ⟨_,next,_,hf⟩ := g.full_l C hw hd.1 bad.ordinal agree
   have cd := KP.kp_cardinal_reflect_l l k e (dj_core_inner_l Z ω).inj
     (dj_core_inner_l Z ω).full (a := d) (hd.isCardinal Z I)
   have wd := (hd.2 ω (hw.isOrdinal k)).mpr inf.2
   have id : K.IsInfiniteCardinal J ⟨ω,dj_core_ordinal_l Z ω (hw.isOrdinal k)⟩ d :=
     ⟨cd,ZF.exists_inclusionInjection W J (cd.1.transitive _ wd)⟩
   haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw, dj_core_omega_l Z hw]
-  obtain_dep ⟨D,V,u,T,w⟩ := dj_window_model_l C hw wd cd next hf
+  haveₛ⟨D,V,u,T,w⟩ := dj_window_model_l C hw wd cd next hf
   have eq : D.val = P := Z.1.eq_of_same_members _ _ (fun x =>
     (w.basis.absolute_l Z hw x).trans (g.basis x).symm)
-  obtain_dep ⟨r,α,res,_,oa,_,desc,first⟩ := g.long_l C hw inf wm hd bad agree no
+  haveₛ⟨r,α,res,_,oa,_,desc,first⟩ := g.long_l C hw inf wm hd bad agree no
   have αδ := (g.long_bound_l C hw inf wm hd bad no (R := μ)
     (ZF.exists_inclusionInjection Z I (fun _ h => h)) res oa desc first []).1
   have num' := g.numbered_l C hw wm hd bad agree num fm res

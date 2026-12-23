@@ -20,7 +20,7 @@ theoremₛ rt_delta_sep_l {B} (tr : M.TransitiveSet B)
   let N := rt_model_l B ne
   let d : N.Domain := ⟨D, db⟩
   let η : Env N n := ⟨fun i => ⟨ρ.bound i, par i⟩, fun _ => d⟩
-  obtain_dep ⟨a, cut⟩ := KP.separation_exists_d l φ η d
+  haveₛ⟨a, cut⟩ := KP.separation_exists_d l φ η d
   have read (x : N.Domain) : M.mem x.val a.val ↔ M.mem x.val D ∧ φ.toUnarySchema.denote ρ x.val := by
     refine (cut x).trans (and_congr_right fun _ => ?_)
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
@@ -37,7 +37,7 @@ variable (h : Lr_map_d k ω B j Φ)
 include h
 
 theoremₛ unmarked_l : ∃ z V, M.TransitiveSet V ∧ Spred_emb_d I ω B z V z j := by
-  obtain_dep ⟨c, R, d, V, S, tv, src, dst, map, _⟩ := h.graph
+  haveₛ⟨c, R, d, V, S, tv, src, dst, map, _⟩ := h.graph
   obtainₛ z, empty := ⟪∅[M]⟫
   exact ⟨z, V, tv, c, R, d, S, src.empty_pred_l I empty, dst.empty_pred_l I empty, map⟩
 
@@ -46,9 +46,9 @@ theoremₛ derived_l (hw : M.IsOmega ω) {D E a U}
     {n} (φ) (ρ η : Env M n) (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
     ∃ A, M.mem A B ∧ (∀ x, M.mem x A ↔ M.mem x D ∧ φ.toUnarySchema.denote ρ x) ∧
       (M.mem A U ↔ φ.toUnarySchema.denote η a) := by
-  obtain_dep ⟨A, ab, cut⟩ := rt_delta_sep_l h.trans h.ne_l (KPi.models_iff_l.mp h.native).1
+  haveₛ⟨A, ab, cut⟩ := rt_delta_sep_l h.trans h.ne_l (KPi.models_iff_l.mp h.native).1
     φ ρ (fun i => h.src_l (par i)) (h.src_l de)
-  obtain_dep ⟨_, _, tv, emb⟩ := h.unmarked_l Z
+  haveₛ⟨_, _, tv, emb⟩ := h.unmarked_l Z
   exact ⟨A, ab, cut, ed_value_delta_l I Z hw emb h.trans tv de ae u φ ρ η par ab cut⟩
 
 end Lr_map_d

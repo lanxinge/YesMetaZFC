@@ -21,8 +21,8 @@ private theorem prepend_function_l (Z : M.Models ZF) (f : Structure.IsSetFunctio
     ∃ H, Structure.IsSetFunctionFromTo I H A D ∧
       ∀ x z, Structure.PairMember I x z H ↔
         M.mem x A ∧ ∃ y, Structure.PairMember I x y F ∧ R y z := by
-  obtain_dep ⟨G, g, read⟩ := tail
-  obtain_dep ⟨H, h, graph⟩ := ZF.exists_compositionFunction Z I f g
+  haveₛ⟨G, g, read⟩ := tail
+  haveₛ⟨H, h, graph⟩ := ZF.exists_compositionFunction Z I f g
   refine ⟨H, h, fun x z => (graph x z).trans (and_congr Iff.rfl ?_)⟩
   constructor
   · rintro ⟨y, xy, yz⟩

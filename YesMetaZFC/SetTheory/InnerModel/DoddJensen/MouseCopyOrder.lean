@@ -25,9 +25,9 @@ theoremₛ Spred_s0map_d.parameter_progress_l {ω X A c R Y B d S j p q}
   have dp : M.MemberSubset D p := fun x hx => ((moved x).mp hx).1
   have bd := (moved b).mpr ⟨bp, fun bb => bq ((f.mem_l k sx sy bb pq).mp bp)⟩
   chaseₛ as px : M.mem p X
-  obtain_dep ⟨δ, od, read⟩ := KP.ordinal_part_l k tx
+  haveₛ⟨δ, od, read⟩ := KP.ordinal_part_l k tx
   have sub : M.MemberSubset D δ := fun x xd => (read x).mpr ⟨tx p px x (dp x xd), ord x (dp x xd)⟩
-  obtain_dep ⟨a, ad, top⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z fin dp) sub ⟨b, bd⟩
+  haveₛ⟨a, ad, top⟩ := ZF.finite_max_l I Z hw od (ZF.finite_subset_l I Z fin dp) sub ⟨b, bd⟩
   obtain ⟨ap, nf⟩ := (moved a).mp ad
   chaseₛ [f.inject] at a as ⟨y, _, ay⟩
   have oa := ord a ap
@@ -48,20 +48,20 @@ theoremₛ Dj_history_d.copy_leg_l {a X U b Y V α L Q G K W l q g r w z i f p t
     ∃ j, Dj_copy_square_d f p t j ∧ ∃ sx : Spred_d I c X' U' R, ∃ sy : Spred_d I d Y' V' S,
       Spred_s0map_d I c R d S j sx.1 sy.1 := by
   obtain rfl := dj_copy_order_l k (s.elementary_l Z) (h.elementary_l Z)
-  obtain_dep ⟨c₀, R₀, d₀, S₀, src, dst, m⟩ := emb
+  haveₛ⟨c₀, R₀, d₀, S₀, src, dst, m⟩ := emb
   have mx : Dj_stage_model_d I X U c₀ U R₀ :=
     ⟨⟨fun i hi => ⟨u i hi, hi⟩, fun _ _ hi => hi⟩, src⟩
   have my : Dj_stage_model_d I Y V d₀ V S₀ :=
     ⟨⟨fun i hi => ⟨v i hi, hi⟩, fun _ _ hi => hi⟩, dst⟩
   obtain ⟨hz, hi⟩ := s.diagram.order.bound z i (s.diagram.map_bound_l zp)
-  obtain_dep ⟨_, _, so⟩ := s.root_at_l ⟨z, hz⟩ zero
-  obtain_dep ⟨_, _, ho⟩ := h.root_at_l ⟨z, hz⟩ zero
-  obtain_dep ⟨J, rec'⟩ := dj_copy_record_exists_l Z s h (s.stages _ _ _ _ _ _ so).1
+  haveₛ⟨_, _, so⟩ := s.root_at_l ⟨z, hz⟩ zero
+  haveₛ⟨_, _, ho⟩ := h.root_at_l ⟨z, hz⟩ zero
+  haveₛ⟨J, rec'⟩ := dj_copy_record_exists_l Z s h (s.stages _ _ _ _ _ _ so).1
     (h.stages _ _ _ _ _ _ ho).1 mx my (m.s0_l I) ab
   have copy := (dj_copy_check_iff_l Z s h).mp rec'.1
-  obtain_dep ⟨k', zk⟩ := (copy.domain z).mp hz
+  haveₛ⟨k', zk⟩ := (copy.domain z).mp hz
   obtain rfl := rec'.2.1 z k' zk zero
-  obtain_dep ⟨j, ij⟩ := (copy.domain i).mp hi
+  haveₛ⟨j, ij⟩ := (copy.domain i).mp hi
   have sx := (s.trace_model_l Z u x).2
   have sy := (h.trace_model_l Z v y).2
   exact ⟨j, copy.square z i _ j p t zk ij zp zt, sx, sy, by balance [copy.stages (i := i), x.2.2.1, y.2.2.1, (show Rd_entry_d i j J from ij)]⟩

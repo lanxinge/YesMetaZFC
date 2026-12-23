@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 良基背景中，实际内部程序的原语言还原 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -23,9 +24,9 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
           (∀ i, M.PairMember I (v i) (ρ.bound i).val f) →
           (Ssat_d I X R E F n r f ↔ Formula.satisfies ρ φ) := by
   classical
-  obtain_dep ⟨b,hb,bound⟩ := sbound_exists_l I Z hw program
+  haveₛ⟨b,hb,bound⟩ := sbound_exists_l I Z hw program
   obtainₛ d from std_of_acc_l K hw (wf.apply b) hb
-  obtain_dep ⟨v,numeral⟩ := Classical.axiomOfChoice (fun i : Fin d => num_exists_l K i.val)
+  haveₛ⟨v,numeral⟩ := Classical.axiomOfChoice (fun i : Fin d => num_exists_l K i.val)
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (numeral i) (eq.symm ▸ numeral j))
   have vw i := num_mem_l Z.1 hw (numeral i)
   have coord a (ha : M.mem a b) : ∃ i, v i = a := by
@@ -40,36 +41,36 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
           (Ssat_d I X R E F n r f ↔ Formula.satisfies ρ φ) := by
     induction r using wf.induction with
     | h r ih =>
-      obtain_dep ⟨a,ra⟩ := (program.2.1.2.2 r).mp hr
+      haveₛ⟨a,ra⟩ := (program.2.1.2.2 r).mp hr
       have below x (hx : M.mem x r) := program.2.1.1.transitive r hr x hx
       rcases program.2.2 r a ra with ⟨i,j,op,_,_⟩ | ⟨i,j,op,_,_⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
       · obtain ⟨i,rfl⟩ := coord i (bound.operands_l I ra op).1
         obtain ⟨j,rfl⟩ := coord j (bound.operands_l I ra op).2
         refine ⟨.mem (.bound i) (.bound j),⟨rfl,rfl⟩,fun X R E c f model ext space hf ρ p => ?_⟩
-        obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
+        haveₛ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
         balance [ssat_rel_l, (p i), (p j)]
       · obtain ⟨i,rfl⟩ := coord i (bound.operands_l I ra op).1
         obtain ⟨j,rfl⟩ := coord j (bound.operands_l I ra op).2
         refine ⟨Formula.extensionalEq (.bound i) (.bound j),fun k => Fin.cases rfl (fun j => Fin.cases rfl (fun z => z.elim0) j) k,
           fun X R E c f model ext space hf ρ p => ?_⟩
-        obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
+        haveₛ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
         have same : (ρ.bound i).val = (ρ.bound j).val ↔ ρ.bound i = ρ.bound j :=
           ⟨fun h => Subtype.ext h,congrArg Subtype.val⟩
         exact (fillₛ ssat_eq_l via [p i, p j]).trans
           (same.trans (Formula.satisfies_extensionalEq_iff_eq (ext.native_l I model.2.1) ρ (.bound i) (.bound j)).symm)
-      · obtain_dep ⟨φ,hφ,read₀⟩ := ih i hi (below i hi)
-        obtain_dep ⟨ψ,hψ,read₁⟩ := ih j hj (below j hj)
+      · haveₛ⟨φ,hφ,read₀⟩ := ih i hi (below i hi)
+        haveₛ⟨ψ,hψ,read₁⟩ := ih j hj (below j hj)
         refine ⟨.neg (.disj φ ψ),⟨hφ,hψ⟩,fun X R E c f model ext space hf ρ p => ?_⟩
-        obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
+        haveₛ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
         exact (fillₛ ssat_nor_l via []).trans
           (not_congr (or_congr (fillₛ read₀ via []) (fillₛ read₁ via [])))
       · obtain ⟨i,rfl⟩ := coord i (bound.operands_l I ra op).1
-        obtain_dep ⟨φ,hφ,read⟩ := ih j hj (below j hj)
+        haveₛ⟨φ,hφ,read⟩ := ih j hj (below j hj)
         let s (k : Fin d) : Term (d+1) := if k = i then .newest else .bound k.succ
         have hs k : (s k).freeSupport = [] := by simp [s, apply_ite]
         refine ⟨.existsE (φ.bind s),(Definitional.Formula.freeClosed_bind_iff_of_closed s hs φ).mpr hφ,
           fun X R E c f model ext space hf ρ p => ?_⟩
-        obtain_dep ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
+        haveₛ⟨H,eval⟩ := seval_exists_l I Z X R E F program.2.1.1
         have fn := (space f).mp hf
         have pull (x : (smdl_structure_l I (R := R) model.2.1).Domain) (g : M.Domain)
             (upd : Senv_update_d I f (v i) x.val g) :
@@ -86,7 +87,7 @@ theoremₛ sfm_decompile_l (wf : WellFounded M.mem) {ω F n r} (hw : M.IsOmega �
         rw [(fillₛ ssat_exists_l via []),Formula.satisfies_exists_iff]
         refine ⟨fun ⟨x,g,hx,upd,truth⟩ => ⟨⟨x,hx⟩,(pull ⟨x,hx⟩ g upd).mp truth⟩,?_⟩
         rintro ⟨x,truth⟩
-        obtain_dep ⟨g,upd,_⟩ := senv_update_exists_l I Z fn (vw i) x.property
+        haveₛ⟨g,upd,_⟩ := senv_update_exists_l I Z fn (vw i) x.property
         exact ⟨x.val,g,x.property,upd,(pull x g upd).mpr truth⟩
   balance via [all r hr]
 

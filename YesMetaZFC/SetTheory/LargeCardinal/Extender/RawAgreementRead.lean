@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCopyClass
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.LocalRead
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationCopyPull
 import YesMetaZFC.SetTheory.MembershipInduction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际隶属源中的原关系支撑数据
 
@@ -56,9 +57,9 @@ theoremₛ Ea_agree_d.raw_l {ω c X R d Y S κ}
       (∀ n m, Rd_entry_d n m z ↔ M.mem n ω ∧ n = m) ∧
       (∀ x, M.mem x Γ ↔ M.mem x X ∧ M.mem x Y) ∧
       ∀ x y, Rd_entry_d x y k ↔ M.mem x Γ ∧ x = y := by
-  obtain_dep ⟨z, numbers, zs⟩ := rr_layer_mem_l I hZF mx fs.transitive fs.omega_mem hω
+  haveₛ⟨z, numbers, zs⟩ := rr_layer_mem_l I hZF mx fs.transitive fs.omega_mem hω
   obtainₛ Γ, gs := ⟪z ∈ X | z ∈ Y⟫
-  obtain_dep ⟨k, fk, ks⟩ := fn0_identity_l (ZF.modelsKP hZF) Γ
+  haveₛ⟨k, fk, ks⟩ := fn0_identity_l (ZF.modelsKP hZF) Γ
   have inj : M.IsSetInjectionFromTo I k Γ Y :=
     ⟨fn0_function_l (ZF.modelsKP hZF) (fk.mono_target_l (fun x hx => ((gs x).mp hx).2)),
       fun x y v hx hy => ((ks x v).mp hx).2.trans ((ks y v).mp hy).2.symm⟩
@@ -78,7 +79,7 @@ theoremₛ Ea_agree_d.raw_l {ω c X R d Y S κ}
     · chaseₛ
   · intro n m D hn hnm space
     obtain ⟨_, rfl⟩ := (zs n m).mp hnm
-    obtain_dep ⟨hD, ds⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
+    haveₛ⟨hD, ds⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
     have hD' := (agree n D D hn ds (fun _ h => h)).mp hD
     refine ⟨D, (ks D D).mpr ⟨(gs D).mpr ⟨hD, hD'⟩, rfl⟩, ?_, ?_⟩
     · intro A hA sub
@@ -106,14 +107,14 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     (identity : ∀ x y, Rd_entry_d x y k → x = y)
     (family : Em_source_d ω κ L Y F) (component : Ep_component_d I ω κ L Y S F a o) :
     Er_code_d I ω L X R κ F z Y S k a o := by
-  obtain_dep ⟨n, D, U, G, p, C, W, hn, fa, space, value, functions, quotient⟩ := component
+  haveₛ⟨n, D, U, G, p, C, W, hn, fa, space, value, functions, quotient⟩ := component
   have hnx := fs.transitive ω fs.omega_mem n hn
   have ha := (rd_entry_transitive_l fs.transitive hF value).1
   have hu := (rd_entry_transitive_l fs.transitive hF value).2
-  obtain_dep ⟨D', hd', ds'⟩ := fs.spaces κ n hκ hn
+  haveₛ⟨D', hd', ds'⟩ := fs.spaces κ n hκ hn
   have eq := hKP.1.eq_of_same_members D' D (fun s => (ds' s).trans (space s).symm)
   have hd : M.mem D X := eq ▸ hd'
-  obtain_dep ⟨D', hDD, _, _⟩ := agree.powers n n D hn ((zs n n).mpr ⟨hn, rfl⟩)
+  haveₛ⟨D', hDD, _, _⟩ := agree.powers n n D hn ((zs n n).mpr ⟨hn, rfl⟩)
     ((er_space_mem_l I hKP.1 fs mx hκ hn).mpr ⟨hd, space⟩)
   have hDD : Rd_entry_d D D k := (identity D D' hDD).symm ▸ hDD
   chaseₛ [agree.injection.1] as hdY : M.mem D Y
@@ -121,7 +122,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     have hxΓ := agree.downward D x (by chaseₛ [agree.injection.1])
       (fs.transitive D hd x hx) ((mx.2 x D).mpr ⟨fs.transitive D hd x hx, hd, hx⟩)
     balance via [agree.injection.1.2]
-  obtain_dep ⟨i, fi, is⟩ := fn0_identity_l hKP D
+  haveₛ⟨i, fi, is⟩ := fn0_identity_l hKP D
   have fiX := fi.mono_target_l (fs.transitive D hd)
   have fiY := fi.mono_target_l (hy D hdY)
   have di : M.IsRestrictionOf I i k D := ⟨(fn0_function_l hKP fi).1.1,
@@ -136,7 +137,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     intro g
     constructor
     · intro hg
-      obtain_dep ⟨hgY, fg⟩ := (functions g).mp hg
+      haveₛ⟨hgY, fg⟩ := (functions g).mp hg
       exact ⟨fg, g, by balance [Iff.mpr, rf_fun_mem_l, hKP.1, sc_function_domain_l] , decode is hgY⟩
     · rintro ⟨fg, f, ff, graph⟩
       have sf := (rf_fun_mem_l I hKP.1 hy my hdY).mp ff
@@ -209,7 +210,7 @@ theoremₛ Er_agree_d.identity_l {ω c X R d Y S κ z Γ k}
       chaseₛ [a.injection] at v as ⟨u,_,hvu⟩
       balance via [sat, my, a.predecessors]
     · intro vy
-      obtain_dep ⟨u,ux,uv⟩ := (a.predecessors x y hxy v).mp
+      haveₛ⟨u,ux,uv⟩ := (a.predecessors x y hxy v).mp
         ((my.2 v y).mpr ⟨yt y hyy v vy,hyy,vy⟩)
       chaseₛ [mx, a.injection]) x
   exact fun x y hxy => (sat x).mp (all x) (by chaseₛ [a.injection.1]) y hxy
@@ -221,10 +222,10 @@ theoremₛ Er_agree_d.mem_l ..
   have identity := a.identity_l hZF mx my fs.transitive yt
   have hκ := a.domain κ a.critical
   intro n D A hn space sub
-  obtain_dep ⟨D₀,hD₀,ds⟩ := fs.spaces κ n hκ hn
+  haveₛ⟨D₀,hD₀,ds⟩ := fs.spaces κ n hκ hn
   have eq := hZF.1.eq_of_same_members D₀ D (fun f => (ds f).trans (space f).symm)
   have hD := eq ▸ hD₀
-  obtain_dep ⟨E,hDE,left,right⟩ := a.powers n n D hn ((zs n n).mpr ⟨hn,rfl⟩)
+  haveₛ⟨E,hDE,left,right⟩ := a.powers n n D hn ((zs n n).mpr ⟨hn,rfl⟩)
     ((er_space_mem_l I hZF.1 fs mx hκ hn).mpr ⟨hD,space⟩)
   have eq := identity D E hDE
   subst E
@@ -235,7 +236,7 @@ theoremₛ Er_agree_d.mem_l ..
       (mx.2 x D).mpr ⟨hx,hD,sub x ((mx.2 x A).mp hxa).2.2⟩)
     balance via [a.injection.1.2]
   · intro hA
-    obtain_dep ⟨B,hBA⟩ := right A hA (fun x hx hxa =>
+    haveₛ⟨B,hBA⟩ := right A hA (fun x hx hxa =>
       (my.2 x D).mpr ⟨hx,hDY,sub x ((my.2 x A).mp hxa).2.2⟩)
     exact identity B A hBA ▸ a.domain B (by chaseₛ [a.injection.1])
 

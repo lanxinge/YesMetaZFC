@@ -37,7 +37,7 @@ theoremₛ Dj_small_d.complements_l {d} {T}
   obtainₛ (point) f, fn, test := ⟪x ∈ a ↦ y ∈ P | ∀ i, i ∈ y ↔ i ∈ d ∧ i ∉ x⟫ using J
   case value =>
     intro x _
-    obtain_dep ⟨y, h⟩ := KP.difference_exists_d l x d
+    haveₛ⟨y, h⟩ := KP.difference_exists_d l x d
     refine ⟨y, (pow _).mpr fun i hi => ((h i).mp hi).1, h, ?_⟩
     intro z g
     exact W.1.eq_of_same_members _ _ fun i => (h i).trans (g i).symm
@@ -49,7 +49,7 @@ theoremₛ Dj_small_d.complements_l {d} {T}
     (un ⟨x, sm.1.transitive_l Z xt⟩).mpr (.inl xt), ?_⟩
   intro x xt y diff
   let u : D.Domain := ⟨x, sm.1.transitive_l Z xt⟩
-  obtain_dep ⟨v, _, uv⟩ := fn.2.2 u xt
+  haveₛ⟨v, _, uv⟩ := fn.2.2 u xt
   have h := ((test u v).mp uv).2
   have vs : M.mem v.val S.val := (un v).mpr (.inr ((ran v).mpr ⟨u, uv⟩))
   suffices v.val = y from this ▸ vs
@@ -63,12 +63,12 @@ theoremₛ Dj_stage_d.power_small_l .. {T P}
     (wk card) (s : Dj_stage_d d.val Y V)
     (cp : Dj_core_d k ω P) (pow : ∀ x, M.mem x P → M.MemberSubset x d.val ∧ M.mem x Y)
     (sm) (vt : M.MemberSubset V T) : Dj_small_d k ω d.val P := by
-  obtain_dep ⟨S, small, ts, comp⟩ := sm.complements_l C hw wk card
-  obtain_dep ⟨_, oa, ly⟩ := s.level
+  haveₛ⟨S, small, ts, comp⟩ := sm.complements_l C hw wk card
+  haveₛ⟨_, oa, ly⟩ := s.level
   refine small.sub_l Z hw s.ordinal cp ?_
   intro x xp
   obtain ⟨xd, xy⟩ := pow x xp
-  obtain_dep ⟨y, yy, diff⟩ := (ja_value_closed_l K oa ly).1.exists_l k .diff s.index xy s.index
+  haveₛ⟨y, yy, diff⟩ := (ja_value_closed_l K oa ly).1.exists_l k .diff s.index xy s.index
   rcases s.ultra.decides x y xy xd yy diff with pos | neg
   · balance [ts]
   · refine comp y (vt y neg) x fun i => ⟨fun ix => ⟨xd i ix, fun iy => ((diff i).mp iy).2 ix⟩, ?_⟩

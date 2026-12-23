@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ClubColumn
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSubsetAgreement
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用单个临界点子集同时记录一段测度值
 -/
@@ -37,9 +38,9 @@ theoremₛ Dj_stage_d.row_l {Q h t} (st : Dj_stage_d κ X U)
     ∃ r, M.mem r X ∧ M.MemberSubset r κ ∧
       (∀ x, M.mem x t → M.mem x U → Dj_row_d κ Q h r x) ∧
       ∀ x, M.MemberSubset x κ → Dj_row_d κ Q h r x → M.mem x U := by
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨T, g, tx', tt, inT, gx, fn, onto⟩ := en t tx
-  obtain_dep ⟨A, ca⟩ := ra_cut_exists_l k U T
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨T, g, tx', tt, inT, gx, fn, onto⟩ := en t tx
+  haveₛ⟨A, ca⟩ := ra_cut_exists_l k U T
   have ax := (ja_value_closed_l K oa lx).2 T tx' A ca
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ set! (v κ Q h A g) ⟪⌜dj_row_bit_m⌝ₚ(κ, Q, h, A, g, v)⟫
@@ -47,32 +48,32 @@ theoremₛ Dj_stage_d.row_l {Q h t} (st : Dj_stage_d κ X U)
       (.conj (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
   let ρ : Env M 5 := ⟨Fin.cases κ (Fin.cases Q (Fin.cases h (Fin.cases A (fun _ => g)))), fun _ => g⟩
   have read v : φ.denote ρ v ↔ Dj_row_bit_d κ Q h A g v := readₛ dj_row_bit_sat_l Z.1 ..
-  obtain_dep ⟨r, rx, sep⟩ := ja_separation_l Z oa lx st.index φ ρ (by rowₛ [st.index, qx, hx, ax, gx])
+  haveₛ⟨r, rx, sep⟩ := ja_separation_l Z oa lx st.index φ ρ (by rowₛ [st.index, qx, hx, ax, gx])
   have bit {i j} (ik : M.mem i κ) (jk : M.mem j κ) :
       (∃ p, M.mem p Q ∧ KPair_d M p i j ∧ ∃ v, M.mem v r ∧ Rd_entry_d p v h) ↔
       ∃ x, M.mem x A ∧ Rd_entry_d i x g ∧ M.mem j x := by
     constructor
     · rintro ⟨p, _, pair, v, vr, pv⟩
-      obtain_dep ⟨a, _, b, _, q, _, tag, qv, ex⟩ := (read v).mp ((sep v).mp vr).2
+      haveₛ⟨a, _, b, _, q, _, tag, qv, ex⟩ := (read v).mp ((sep v).mp vr).2
       obtain rfl := inj.2 p q v pv qv
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
       exact ex
     · intro ex
-      obtain_dep ⟨p, pair⟩ := I.total i j
+      haveₛ⟨p, pair⟩ := I.total i j
       have pq := (sq p).mpr ⟨i, ik, j, jk, pair⟩
-      obtain_dep ⟨v, vk, pv⟩ := inj.1.2.2 p pq
+      haveₛ⟨v, vk, pv⟩ := inj.1.2.2 p pq
       exact ⟨p, pq, pair, v, (sep v).mpr ⟨vk, (read v).mpr ⟨i, ik, j, jk, p, pq, pair, pv, ex⟩⟩, pv⟩
   have uniq := (fn0_function_l k fn).1.2
   refine ⟨r, rx, fun v hv => ((sep v).mp hv).1, ?_, ?_⟩
   · intro x xt xu
     have xT := tt t inT x xt
-    obtain_dep ⟨i, ix⟩ := onto x xT
-    obtain_dep ⟨u, ux⟩ := st.ultra.proper x xu
+    haveₛ⟨i, ix⟩ := onto x xT
+    haveₛ⟨u, ux⟩ := st.ultra.proper x xu
     have ik := (fn.bound_l ix).1
     refine ⟨⟨u, ux, st.ultra.base.bounds x xu u ux⟩, i, ik, fun j jk => Iff.trans ?_ (bit ik jk).symm⟩
     balance [ca.2]
   · rintro x xk ⟨⟨u, ux, uk⟩, i, ik, eq⟩
-    obtain_dep ⟨y, ya, iy, _⟩ := (bit ik uk).mp ((eq u uk).mp ux)
+    haveₛ⟨y, ya, iy, _⟩ := (bit ik uk).mp ((eq u uk).mp ux)
     have yu := (ca.1 y ya).2
     have e : x = y := by
       apply Z.1.eq_of_same_members
@@ -80,7 +81,7 @@ theoremₛ Dj_stage_d.row_l {Q h t} (st : Dj_stage_d κ X U)
       constructor
       · intro jx
         have jk := xk j jx
-        obtain_dep ⟨z, _, iz, jz⟩ := (bit ik jk).mp ((eq j jk).mp jx)
+        haveₛ⟨z, _, iz, jz⟩ := (bit ik jk).mp ((eq j jk).mp jx)
         balance [uniq]
       · intro jy
         have jk := st.ultra.base.bounds y yu j jy

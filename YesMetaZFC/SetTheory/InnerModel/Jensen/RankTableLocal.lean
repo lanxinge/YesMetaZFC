@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RankTableExtend
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层中的局部秩表
 
@@ -33,12 +34,12 @@ private theoremₛ rk_merge_local_l (Z : M.Models ZF) {P a C T}
   let η : Env M 0 := ⟨Fin.elim0, fun _ => T⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ Rk_pool_d T p := by
     simp only [φ, schema_eval, rk_pool_sat_l k]; rfl
-  obtain_dep ⟨E, eC, cut⟩ := ja_separation_l Z oa lev hT ψ η (fun i => i.elim0)
+  haveₛ⟨E, eC, cut⟩ := ja_separation_l Z oa lev hT ψ η (fun i => i.elim0)
   have ep r : M.mem r E ↔ M.mem r T ∧ M.IsOrdinal r := by
     simp only [cut r, ψ, schema_eval, KP.ord0_sat_l k]; rfl
-  obtain_dep ⟨δ, od, part⟩ := KP.ordinal_part_l k tr
+  haveₛ⟨δ, od, part⟩ := KP.ordinal_part_l k tr
   have oe : M.IsOrdinal E := (Z.1.eq_of_same_members δ E (fun x => (part x).trans (ep x).symm)) ▸ od
-  obtain_dep ⟨g, gC, pool⟩ := ja_separation_l Z oa lev hT φ ρ (fun _ => hT)
+  haveₛ⟨g, gC, pool⟩ := ja_separation_l Z oa lev hT φ ρ (fun _ => hT)
   have entry x r : Rd_entry_d x r g ↔ ∃ U, M.mem U T ∧ ∃ D, M.mem D T ∧ ∃ f, M.mem f T ∧
       Rk_table_d U D f ∧ Rd_entry_d x r f := by
     constructor
@@ -47,29 +48,29 @@ private theoremₛ rk_merge_local_l (Z : M.Models ZF) {P a C T}
     · rintro ⟨U, hU, D, hD, f, hf, tab, p, pair, pf⟩
       exact ⟨p, pair, (pool p).mpr ⟨tr f hf p pf, (sat p).mpr ⟨U, hU, D, hD, f, hf, tab, pf⟩⟩⟩
   have bounds {x r : M.Domain} (xr : Rd_entry_d x r g) : M.mem x T ∧ M.mem r E := by
-    obtain_dep ⟨U, hU, D, hD, f, hf, tab, xr⟩ := (entry x r).mp xr
+    haveₛ⟨U, hU, D, hD, f, hf, tab, xr⟩ := (entry x r).mp xr
     have ⟨xu, rd⟩ := tab.2.2.1.bound_l xr
     exact ⟨tr U hU x xu, (ep r).mpr ⟨tr D hD r rd, tab.2.1.mem rd⟩⟩
   have same {x r s : M.Domain} (xr : Rd_entry_d x r g) (xs : Rd_entry_d x s g) : r = s := by
-    obtain_dep ⟨_, _, _, _, _, _, tab, xr⟩ := (entry x r).mp xr
+    haveₛ⟨_, _, _, _, _, _, tab, xr⟩ := (entry x r).mp xr
     balance [tab.agrees_l] via [(entry x s).mp xs]
   have fn : Fn0_d T E g := by
     refine ⟨fun p pg => ?_, fun x hx => ?_, fun _ _ _ _ _ _ => same⟩
-    · obtain_dep ⟨U, _, D, _, f, _, tab, pf⟩ := (sat p).mp ((pool p).mp pg).2
-      obtain_dep ⟨x, _, r, _, pair⟩ := tab.2.2.1.1 p pf
+    · haveₛ⟨U, _, D, _, f, _, tab, pf⟩ := (sat p).mp ((pool p).mp pg).2
+      haveₛ⟨x, _, r, _, pair⟩ := tab.2.2.1.1 p pf
       have ⟨hx, hr⟩ := bounds ⟨p, pair, pg⟩
       balance via []
-    · obtain_dep ⟨U, hU, D, hD, f, hf, xu, tab⟩ := loc x hx
+    · haveₛ⟨U, hU, D, hD, f, hf, xu, tab⟩ := loc x hx
       balance via [tab.2.2.1.2]
   refine ⟨E, g, eC, gC, tr, oe, fn, fun x _ r _ xr => ?_⟩
-  obtain_dep ⟨U, hU, D, hD, f, hf, tab, xr⟩ := (entry x r).mp xr
+  haveₛ⟨U, hU, D, hD, f, hf, tab, xr⟩ := (entry x r).mp xr
   have ⟨xu, rd⟩ := tab.2.2.1.bound_l xr
   have lab := tab.2.2.2 x xu r rd xr
   have lift {y s : M.Domain} (ys : Rd_entry_d y s f) := (entry y s).mpr ⟨U, hU, D, hD, f, hf, tab, ys⟩
   refine ⟨fun y hy s _ ys => ?_, fun b br => ?_⟩
   · chaseₛ [tab.2.2.1, (tab.1 x xu y hy)] at y as ⟨t, td, yt⟩
     balance [lab.1]
-  · obtain_dep ⟨y, hy, s, _, ys, bs⟩ := lab.2 b br
+  · haveₛ⟨y, hy, s, _, ys, bs⟩ := lab.2 b br
     balance via []
 
 variable (k : M.Models KP) in
@@ -83,9 +84,9 @@ private theoremₛ rk_macro_local_l (Z) {P a C T W}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨ω, hw, nat⟩ := KPi.exists_omega_l K
-  obtain_dep ⟨_, F, fn, zero, next, inside, _, cover⟩ := ja_step_finite_l Z hw tr stage
-  obtain_dep ⟨E, g, eC, gC, tab⟩ := fillₛ rk_merge_local_l via []
+  haveₛ⟨ω, hw, nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨_, F, fn, zero, next, inside, _, cover⟩ := ja_step_finite_l Z hw tr stage
+  haveₛ⟨E, g, eC, gC, tab⟩ := rk_merge_local_l via []
   have base : Rk_available_d C T := ⟨E, eC, g, gC, tab⟩
   let ρ := envₛ[F, C]
   let φ : UnarySchema 2 := ⟨closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
@@ -100,16 +101,16 @@ private theoremₛ rk_macro_local_l (Z) {P a C T W}
     rcases ((nat i).mp (by chaseₛ)).2.1 with empty | ⟨j, ji, suc⟩
     · exact fn.1.2 i T V (zero i empty) iv ▸ base
     · chaseₛ [fn, ((hw.isOrdinal k).transitive i (fn.input_mem_of_pairMember iv) j ji)] at j as ⟨U, _, ju⟩
-      obtain_dep ⟨D, dC, f, fC, table⟩ := (sat j).mp (ih j ji) U ju
+      haveₛ⟨D, dC, f, fC, table⟩ := (sat j).mp (ih j ji) U ju
       haveₛ step := next .. suc ju iv
       have hU := inside j U ju
       have hV := inside i V iv
-      obtain_dep ⟨E, g, eC, gC, tab⟩ := fillₛ table.extend_depth_l via
+      haveₛ⟨E, g, eC, gC, tab⟩ := table.extend_depth_l via
         [inc U hU.1, inc V hV.1, (ra_micro_spec_l k step).1, hV.2, ra_micro_depth_l k hU.2 step]
       balance via []) i)
   intro x hx
-  obtain_dep ⟨i, U, iu, xu⟩ := (cover x).mp hx
-  obtain_dep ⟨D, hd, f, hf, tab⟩ := complete i U iu
+  haveₛ⟨i, U, iu, xu⟩ := (cover x).mp hx
+  haveₛ⟨D, hd, f, hf, tab⟩ := complete i U iu
   exact ⟨U, inc U (inside i U iu).1, D, hd, f, hf, xu, tab⟩
 
 /-- 任意带谓词 Jensen 层都有内部秩证书，背景只用 ZF。 -/
@@ -128,7 +129,7 @@ theoremₛ ja_rank_local_l (Z) {P a C x} (oa lev) (hx : M.mem x C) : Rk_local_d 
   intro a ih
   apply (sat a).mpr
   intro oa C lev x hx
-  obtain_dep ⟨b, hb, T, t, W, step, hx⟩ := (ja_value_equation_l K lev x).mp hx
+  haveₛ⟨b, hb, T, t, W, step, hx⟩ := (ja_value_equation_l K lev x).mp hx
   have loc := (sat b).mp (ih b hb) (oa.mem hb) T t
   have inc y hy := (ja_value_equation_l K lev y).mpr ⟨b, hb, T, t, W, step, hy⟩
   balance [rk_macro_local_l, ja_value_mem_l, ja_value_trans_l]

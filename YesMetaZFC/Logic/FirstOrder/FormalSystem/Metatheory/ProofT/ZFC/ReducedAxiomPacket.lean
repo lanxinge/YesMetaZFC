@@ -95,7 +95,7 @@ noncomputable def presentation : Delta1AxiomPresentation intrinsic_zfc_theory Re
   checked := checked
   checked_sound h := ReducedAxioms.presentation.checked_sound (by rwa [← checked_agrees])
   checked_complete h := by
-    obtain_dep ⟨packet, hPacket⟩ := ReducedAxioms.presentation.checked_complete h
+    haveₛ⟨packet, hPacket⟩ := ReducedAxioms.presentation.checked_complete h
     exact ⟨packet, by rwa [checked_agrees]⟩
   condition_positive h := ReducedAxioms.presentation.condition_positive (by rwa [← checked_agrees])
   condition_negative h := ReducedAxioms.presentation.condition_negative (by rwa [← checked_agrees])

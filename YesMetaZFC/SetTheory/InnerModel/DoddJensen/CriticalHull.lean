@@ -24,15 +24,15 @@ theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
     (seed : ∀ x, M.mem x T ↔ M.mem x κ ∨ x = p) (hull : Ra_sw_hull_d k ω U X L T X) :
     ∃ s, Dj_mouse_code_d k ω s ∧ Dj_mouse_construct_d s X ∧ Dj_mouse_construct_d s U := by
   have st := it.stage_l Z
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨δ, Y, V, _, _, kd, lim, move, _, _⟩ := dj_compare_l Z st.ordinal it it
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨δ, Y, V, _, _, kd, lim, move, _, _⟩ := dj_compare_l Z st.ordinal it it
   have dest := move.iterable_l Z it
-  obtain_dep ⟨α, L', Q, G, D, P, d, S, suc, rec', sd⟩ := move
+  haveₛ⟨α, L', Q, G, D, P, d, S, suc, rec', sd⟩ := move
   have h := (dj_history0_iff_l k).mp rec'
   obtainₛ o, zero := ⟪∅[M]⟫
-  obtain_dep ⟨c, R, so⟩ := h.root_at_l ⟨δ, suc.predecessor_mem⟩ zero
+  haveₛ⟨c, R, so⟩ := h.root_at_l ⟨δ, suc.predecessor_mem⟩ zero
   have od := lim.1.empty_mem_of_nonempty k lim.2.1 zero
-  obtain_dep ⟨f, leg⟩ := h.map_l (h.diagram.order.ordinal.transitive δ suc.predecessor_mem o od)
+  haveₛ⟨f, leg⟩ := h.map_l (h.diagram.order.ordinal.transitive δ suc.predecessor_mem o od)
     suc.predecessor_mem (.inr od)
   have src := (h.trace_model_l Z ux so).2
   have dst := (h.trace_model_l Z ux sd).2
@@ -40,8 +40,8 @@ theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
   have fix i (ik : M.mem i κ) := h.fixed_l Z leg so.1 ik
   have px := hull.1 p ((seed p).mpr (.inr rfl))
   chaseₛ [m.inject] at p as ⟨q, qy, pq⟩
-  obtain_dep ⟨b, ob, ly⟩ := (dest.stage_l Z).level
-  obtain_dep ⟨β, J, oβ, ord⟩ := ja_order_rep_l Z ob ly
+  haveₛ⟨b, ob, ly⟩ := (dest.stage_l Z).level
+  haveₛ⟨β, J, oβ, ord⟩ := ja_order_rep_l Z ob ly
   obtainₛ T', add := ⟪κ ∪ {q}⟫
   have seeds y : M.mem y T' ↔ ∃ x, M.mem x T ∧ Rd_entry_d x y f := by
     refine (add y).trans ⟨?_, ?_⟩
@@ -52,9 +52,9 @@ theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
       rcases (seed x).mp xt with lo | rfl
       · exact .inl (m.inject.1.1.2 x x y (fix x lo) xy ▸ lo)
       · exact .inr (m.inject.1.1.2 _ y q xy pq)
-  obtain_dep ⟨H, big, im⟩ := fillₛ hull.image_l via []
+  haveₛ⟨H, big, im⟩ := hull.image_l via []
   have g := m.s0_l I
-  obtain_dep ⟨A, F, ran, iso, inv⟩ := g.range_collapse_l Z src dst
+  haveₛ⟨A, F, ran, iso, inv⟩ := g.range_collapse_l Z src dst
   have eq : A = H := Z.1.eq_of_same_members A H fun y => (ran y).trans
     ((exists_congr fun _ => ⟨fun e => ⟨m.inject.1.input_mem_of_pairMember e, e⟩, And.right⟩).trans (im y).symm)
   subst A
@@ -71,10 +71,10 @@ theoremₛ Dj_iterable_d.critical_hull_l {ν L T p} (hw : M.IsOmega ω)
 theoremₛ Dj_iterable_d.subset_core_l {x} (hw it)
     (xx : M.mem x X) (sub : M.MemberSubset x κ) : Dj_core_d k ω x := by
   have ok := (it.stage_l Z).ordinal
-  obtain_dep ⟨_, Y, _, _, _, kd, _, move, _, _⟩ := dj_compare_l Z ok it it
-  obtain_dep ⟨d, B, W, m, _, xb, _⟩ := (move.iterable_l Z it).ordinal_subset_mouse_l Z hw kd
+  haveₛ⟨_, Y, _, _, _, kd, _, move, _, _⟩ := dj_compare_l Z ok it it
+  haveₛ⟨d, B, W, m, _, xb, _⟩ := (move.iterable_l Z it).ordinal_subset_mouse_l Z hw kd
     ((move.subsets_l Z sub).mp xx) sub
-  obtain_dep ⟨s, code⟩ := pc_triple_exists_l k d B W
+  haveₛ⟨s, code⟩ := pc_triple_exists_l k d B W
   exact dj_core_of_single_l Z (.inr ⟨s, ⟨d, B, W, code, m⟩,
     (Dj_mouse_construct_d.coordinates_l Z code).2.1.transitive_l Z xb⟩)
 

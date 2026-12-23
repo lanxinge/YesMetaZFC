@@ -35,9 +35,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
 
 theoremₛ ft_jonsson_measurable_l {ω m} (hω : M.IsOmega ω) (hm : Measurable_d I m) :
     Ft_jonsson_d I ω m := by
-  obtain_dep ⟨_, _, C, _, _, _, _, _, points, unbounded⟩ := measurable_fully_jonsson_reflect_l hZFC I hω hm
+  haveₛ⟨_, _, C, _, _, _, _, _, points, unbounded⟩ := measurable_fully_jonsson_reflect_l hZFC I hω hm
   intro β hβ
-  obtain_dep ⟨κ, hκ, hβκ⟩ := unbounded β hβ
+  haveₛ⟨κ, hκ, hβκ⟩ := unbounded β hβ
   balance via []
 
 theoremₛ ft_jonsson_woodin_l {ω m} (hω) (hm : Woodin_d I m) :
@@ -50,23 +50,23 @@ theoremₛ ft_fixed_refine_l {m ω V β a} (hω)
     (limit : M.IsLimitOrdinal m) (cofinal : Ft_jonsson_d I ω m) (rank : V_d I m V) (hβ : M.mem β m)
     (ha : Ft_cond_d I ω V a) :
     ∃ b, Ft_cond_d I ω V b ∧ Ft_le_d (M := M) b a ∧ Ft_fixed_d I m β b := by
-  obtain_dep ⟨haV, X, S, unionX, stationary⟩ := ha
-  obtain_dep ⟨γ, W, hγ, rankW, haW⟩ := (ZF.v_limit_mem_l I Z rank limit.2.2 a).mp haV
+  haveₛ⟨haV, X, S, unionX, stationary⟩ := ha
+  haveₛ⟨γ, W, hγ, rankW, haW⟩ := (ZF.v_limit_mem_l I Z rank limit.2.2 a).mp haV
   have upper : ∃ δ, M.mem δ m ∧ (β = δ ∨ M.mem β δ) ∧ (γ = δ ∨ M.mem γ δ) := by
     rcases limit.1.wellOrder.linear.compare β hβ γ hγ with eq | lt | gt
     · exact ⟨γ, hγ, .inl (Z.1.eq_of_same_members β γ eq), .inl rfl⟩
     · exact ⟨γ, hγ, .inr lt, .inl rfl⟩
     · exact ⟨β, hβ, .inl rfl, .inr gt⟩
-  obtain_dep ⟨δ, hδ, hβδ, hγδ⟩ := upper
-  obtain_dep ⟨κ, hδκ, hκm, jonsson⟩ := cofinal δ hδ
+  haveₛ⟨δ, hδ, hβδ, hγδ⟩ := upper
+  haveₛ⟨κ, hδκ, hκm, jonsson⟩ := cofinal δ hδ
   have card := jonsson.2.2.1.isCardinal
   have hβκ : M.mem β κ := hβδ.elim (fun eq => eq.symm ▸ hδκ)
     (fun lt => card.1.transitive δ hδκ β lt)
   have hγκ : M.mem γ κ := hγδ.elim (fun eq => eq.symm ▸ hδκ)
     (fun lt => card.1.transitive δ hδκ γ lt)
-  obtain_dep ⟨K, rankK⟩ := ZF.v_exists_l I Z card.1
+  haveₛ⟨K, rankK⟩ := ZF.v_exists_l I Z card.1
   have haK := ZF.v_mono_l I Z rankW rankK (card.1.transitive γ hγκ) a haW
-  obtain_dep ⟨T, b, large, positive⟩ := jonsson.2.2.2.2 K a X S rankK haK stationary
+  haveₛ⟨T, b, large, positive⟩ := jonsson.2.2.2.2 K a X S rankK haK stationary
   have unionK := positive.union_l I Z hω
   haveₛ hKV := ZF.v_mem_l via [Z, hκm]
   obtainₛ Q, power := ⟪𝒫(K)⟫
@@ -108,16 +108,16 @@ theoremₛ ft_generic_fixed_l (hZFC : M.Models ZFC) {m ω V P R β a}
     ∃ b, G b ∧ Ft_le_d (M := M) b a ∧
       Ft_fixed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) m β b := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨D, read⟩ := ft_fixed_set_l hZF P m β a
+  haveₛ⟨D, read⟩ := ft_fixed_set_l hZF P m β a
   have dense : Dense_d M P R P (fun b => M.mem b D) a := by
     intro q hq
-    obtain_dep ⟨b, hb, bq, fixed⟩ := fillₛ ft_fixed_refine_l via [(carrier q).mp hq.1]
+    haveₛ⟨b, hb, bq, fixed⟩ := ft_fixed_refine_l via [(carrier q).mp hq.1]
     have hbP := (carrier b).mpr hb
     have qa := ((order q a).mp hq.2.2).2.2
     exact ⟨b, ⟨hbP, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hbP),
       (order b q).mpr ⟨hbP, hq.1, bq⟩⟩,
       (read b).mpr ⟨hbP, ft_le_trans_l hZF.1 bq qa, fixed⟩⟩
-  obtain_dep ⟨b, hb, hD⟩ := generic.meets a ha D dense
+  haveₛ⟨b, hb, hD⟩ := generic.meets a ha D dense
   balance via []
 
 end YesMetaZFC.SetTheory.Stationary

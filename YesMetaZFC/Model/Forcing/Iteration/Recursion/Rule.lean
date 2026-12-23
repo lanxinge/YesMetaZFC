@@ -58,8 +58,8 @@ theoremₛ cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k ρ) :
   obtainₛ B from (h.conditions.2.2 α).mp hδ.predecessor_mem
   obtainₛ R from (h.relations.2.2 α).mp hδ.predecessor_mem
   have hs := h.stages α B R hB hR
-  obtain_dep ⟨t, ht, htn, hut⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
-  obtain_dep ⟨μ, D, V, _, F', H', _, hNext, hCohen, _, _, hF, hH, hS⟩ := row_system_cohen_l hZF h hδ hB hR htn
+  haveₛ⟨t, ht, htn, hut⟩ := zf_check_l M hZF hs.base (ρ.bound 0)
+  haveₛ⟨μ, D, V, _, F', H', _, hNext, hCohen, _, _, hF, hH, hS⟩ := row_system_cohen_l hZF h hδ hB hR htn
   have hd := (hF δ D).mpr (Or.inr ⟨rfl, rfl⟩)
   have hv := (hH δ V).mpr (Or.inr ⟨rfl, rfl⟩)
   refine ⟨D, V, (cohen_rule_denote_l I hZF.1 ρ δ F H e D V).mpr ⟨α, B, R, t, hδ, hB, hR, ht, hCohen⟩,
@@ -68,7 +68,7 @@ theoremₛ cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k ρ) :
     exact fillₛ hNext.links via [(hF i P).mpr (Or.inl hi), (hH i S).mpr (Or.inl hs),
       h.conditions.1.transitive.memberSubset ((h.conditions.2.2 i).mpr ⟨P, hi⟩)]
   · intro D' V' h'
-    obtain_dep ⟨α', B', R', t', hδ', hB', hR', ht', hCohen'⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D' V').mp h'
+    haveₛ⟨α', B', R', t', hδ', hB', hR', ht', hCohen'⟩ := (cohen_rule_denote_l I hZF.1 ρ δ F H e D' V').mp h'
     have ha := Structure.SuccessorOf.predecessor_eq hZF.1 (h.conditions.1.mem hδ.predecessor_mem) hδ hδ'
     subst α'
     have hb := h.conditions.2.1.2 α B B' hB hB'

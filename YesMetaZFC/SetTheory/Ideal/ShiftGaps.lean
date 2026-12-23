@@ -27,18 +27,18 @@ theoremₛ oc_after_finite_l (ik : M.mem i κ) (acc : Oc_acc_d C i) (vi : M.mem 
   have oi := ok.mem ik
   by_cases ne : ∃ x, M.mem x L
   · have fl := ZF.finite_subset_l I Z fin (fun x xl => ((cut x).mp xl).1)
-    obtain_dep ⟨x, xl, top⟩ := ZF.finite_max_l I Z hw oi fl (fun y yl => ((cut y).mp yl).2) ne
-    obtain_dep ⟨a,ai,xa,ac⟩ := acc.2 x ((cut x).mp xl).2
+    haveₛ⟨x, xl, top⟩ := ZF.finite_max_l I Z hw oi fl (fun y yl => ((cut y).mp yl).2) ne
+    haveₛ⟨a,ai,xa,ac⟩ := acc.2 x ((cut x).mp xl).2
     have past y (yp : M.mem y p) (yi : M.mem y i) := (top y ((cut y).mpr ⟨yp,yi⟩)).elim
       (fun yx => (oi.mem ai).transitive x xa y yx) (fun eq => eq.symm ▸ xa)
     rcases oi.compare_eq_l Z.1 vi ai with eq | va | av
-    · obtain_dep ⟨b,bi,ab,bc⟩ := acc.2 a ai
+    · haveₛ⟨b,bi,ab,bc⟩ := acc.2 a ai
       exact ⟨b,bc,eq.symm ▸ ab,bi,fun y yp yi => (oi.mem bi).transitive a ab y (past y yp yi)⟩
     · balance via []
-    · obtain_dep ⟨b,bi,vb,bc⟩ := acc.2 v vi
+    · haveₛ⟨b,bi,vb,bc⟩ := acc.2 v vi
       exact ⟨b,bc,vb,bi,fun y yp yi =>
         (oi.mem bi).transitive v vb y ((oi.mem vi).transitive a av y (past y yp yi))⟩
-  obtain_dep ⟨a,ai,va,ac⟩ := acc.2 v vi
+  haveₛ⟨a,ai,va,ac⟩ := acc.2 v vi
   exact ⟨a,ac,va,ai,fun y yp yi => (ne ⟨y,(cut y).mpr ⟨yp,yi⟩⟩).elim⟩
 
 variable (c : Oc_shift_d I κ C) (der : Oc_derivative_d κ C D)
@@ -61,14 +61,14 @@ theoremₛ Oc_shift_d.gap_l (id' : M.mem i D) (ij : M.mem i j) (jd : M.mem j D)
     apply hit
     intro x xp
     exact Classical.or_iff_not_imp_left.mpr fun xi xj => none ⟨x,(read x).mpr ⟨xj,xp,xi⟩⟩
-  obtain_dep ⟨r,rs,least⟩ := oj.least_eq_l Z.1 (fun x xs => ((read x).mp xs).1) ne
-  obtain_dep ⟨rj,rp,nri⟩ := (read r).mp rs
+  haveₛ⟨r,rs,least⟩ := oj.least_eq_l Z.1 (fun x xs => ((read x).mp xs).1) ne
+  haveₛ⟨rj,rp,nri⟩ := (read r).mp rs
   have rk := ok.transitive j jk r rj
   have ir := (oj.compare_eq_l Z.1 ij rj).imp_right (fun g => g.resolve_right nri)
-  obtain_dep ⟨b,bc,br,top⟩ := (oc_gap_l k ok c.1 rk).2.resolve_left (fun h => nri (h i ic))
+  haveₛ⟨b,bc,br,top⟩ := (oc_gap_l k ok c.1 rk).2.resolve_left (fun h => nri (h i ic))
   have bj := br.elim (fun eq => eq.symm ▸ rj) (oj.transitive r rj b)
   have ib := top i ic ir
-  obtain_dep ⟨a,ac,va,ai,past⟩ := oc_after_finite_l I Z hw ok fin ik acc vi
+  haveₛ⟨a,ac,va,ai,past⟩ := oc_after_finite_l I Z hw ok fin ik acc vi
   have ab := ib.elim (fun e => e ▸ ai) (fun h => (oj.mem bj).transitive i h a ai)
   refine ⟨a,b,ac,bc,va,ab,bj,?_,fun f s => ⟨r,rp,?_⟩⟩
   · intro x xp
@@ -81,9 +81,9 @@ theoremₛ Oc_shift_d.gap_l (id' : M.mem i D) (ij : M.mem i j) (jd : M.mem j D)
       · exact KP.mem_irrefl_d k r ((oj.mem rj).transitive x xr r rx)
     · exact .inr xb
   · intro rr
-    obtain_dep ⟨z,zi,az,zc⟩ := acc.2 a ai
+    haveₛ⟨z,zi,az,zc⟩ := acc.2 a ai
     have zr := ir.elim (fun e => e ▸ zi) (fun h => (oj.mem rj).transitive i h z zi)
-    obtain_dep ⟨y,_,zy⟩ := (s.map_l I).2.2 z (ok.transitive i ik z zi)
+    haveₛ⟨y,_,zy⟩ := (s.map_l I).2.2 z (ok.transitive i ik z zi)
     have yc := (c.2 a ac b bc f s z y zy).mp zc
     have by' := (s.order_l I (s.move_l I) zy).mp az
     rcases top y yc (.inr ((s.order_l I zy rr).mp zr)) with eq | yb

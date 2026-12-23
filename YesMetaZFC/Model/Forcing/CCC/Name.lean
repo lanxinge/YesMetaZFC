@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.Forcing.CCC.Bounds
 import YesMetaZFC.Model.Forcing.Maximum.Bounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # CCC 下可数名称的可能旧成员
 
@@ -35,9 +36,9 @@ theoremₛ inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
     apply source_of_generics_l α .falsum hα (by simp [Definitional.Formula.FreeClosed])
       (.bound 9) (.bound 8) (.bound 7) (.bound 0) rfl rfl rfl rfl
       (fun N hN η L hr U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((spec M hZF.1 ρ).mpr ⟨h, hb, hp, hc⟩)
-    obtain_dep ⟨hf, hbN, hpb, x, y, v, _, _, _, hyv, hy, hv⟩ := (spec N hN.1 η).mp hr
+    haveₛ⟨hf, hbN, hpb, x, y, v, _, _, _, hyv, hy, hv⟩ := (spec N hN.1 η).mp hr
     have hbU : U (η.bound 6) := by balance [hU.upward, η.bound, hpb.2.2]
-    obtain_dep ⟨e, he, hm, hi⟩ := check_map_l L hN hU hbU
+    haveₛ⟨e, he, hm, hi⟩ := check_map_l L hN hU hbU
     obtain ⟨T, ht⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.1
     obtain ⟨W, hw⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.1
     obtainₛ F from name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.2.1
@@ -87,18 +88,18 @@ theoremₛ inj_name_value_l (O hZF) {b t w f X p x s}
   apply (out M hZF.1 ρ).mp
   apply source_of_generics_l α β hα hβ (.bound 10) (.bound 9) (.bound 8) (.bound 2) rfl rfl rfl rfl
     (fun N hN η L hr U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((raw M hZF.1 ρ).mpr ⟨h, hb, hX, hp, hx, hs⟩)
-  obtain_dep ⟨hf, hbN, hX, hpb, hx, hs⟩ := (raw N hN.1 η).mp hr
+  haveₛ⟨hf, hbN, hX, hpb, hx, hs⟩ := (raw N hN.1 η).mp hr
   have hbU := hU.upward (η.bound 2) (η.bound 7) hpU hbN hpb.2.2
-  obtain_dep ⟨e, he, hm, _⟩ := check_map_l L hN hU hbU
+  haveₛ⟨e, he, hm, _⟩ := check_map_l L hN hU hbU
   obtain ⟨T, ht⟩ := name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.1
   obtainₛ F from name_value_l (R := η.bound 9) (z := η.bound 8) (U := U) hf.2.2.1
   have hInj := inj_name_val_l L hN hU hf hbU ht (he _ _ hX) hF
   have hxT := (qval_mem_forcing_l L hN hU (he _ _ hx) ht).mp ⟨_, hpU, hs⟩
-  obtain_dep ⟨v, hv, hxv⟩ := hInj.1.2.2 _ hxT
-  obtain_dep ⟨y, hy, hye⟩ := (hm _ v).mp hv
+  haveₛ⟨v, hv, hxv⟩ := hInj.1.2.2 _ hxT
+  haveₛ⟨y, hy, hye⟩ := (hm _ v).mp hv
   subst v
-  obtain_dep ⟨q, hq, hqy⟩ := (value_truth_l L hN hU hbU e hm he hF (η.bound 1) y).mpr hxv
-  obtain_dep ⟨r, hr, hrq, hrb⟩ := fillₛ hU.directed .. hq hbU
+  haveₛ⟨q, hq, hqy⟩ := (value_truth_l L hN hU hbU e hm he hF (η.bound 1) y).mpr hxv
+  haveₛ⟨r, hr, hrq, hrb⟩ := hU.directed .. hq hbU
   have hrpos := hU.proper r hr
   exact (out N hN.1 η).mpr ⟨y, hy, r, ⟨hrpos.1, hrpos.2, hrb⟩,
     value_lower_l L _ _ _ _ q r (hU.proper q hq).1 ⟨hrpos.1, hrpos.2, hrq⟩ hqy⟩
@@ -127,8 +128,8 @@ theoremₛ ccc_name_cover_l (O) (hZFC : M.Models ZFC) {ω b t w f Y}
     exact ccc_fiber_l O hZFC hc hb hn (inj_name_no_collision_l O hZF hb h)
       (fun x => (hD x).trans (and_congr_right fun _ => hφ n x))
   · intro x hx
-    obtain_dep ⟨p, s, hp, hs, ht⟩ := hy x hx
-    obtain_dep ⟨n, hn, hv⟩ := fillₛ inj_name_value_l via []
+    haveₛ⟨p, s, hp, hs, ht⟩ := hy x hx
+    haveₛ⟨n, hn, hv⟩ := inj_name_value_l via []
     balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

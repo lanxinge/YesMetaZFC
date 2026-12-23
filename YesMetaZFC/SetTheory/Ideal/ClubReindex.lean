@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Ideal.ClubIntersection
 import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.LargeMeasureOrder
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 尾段编号的共同不动点
 
@@ -31,20 +32,20 @@ private theoremₛ oc_tail_row_l (Z : M.Models ZF) (hw : M.IsOmega ω) (wk : M.m
   let k := ZF.modelsKP Z
   let J := kp_pair_l k
   have ok := reg.isCardinal.1
-  obtain_dep ⟨f, tail, kk⟩ := ot_cardinal_tail_l J Z reg ik step
+  haveₛ⟨f, tail, kk⟩ := ot_cardinal_tail_l J Z reg ik step
   obtainₛ g, res := ⟪f ↾ κ⟫ using J
   have sub := tail.ordinal.transitive κ step.predecessor_mem
   have raw := fn0_of_function_l k (res.isSetFunctionFromTo tail.inject.1 sub)
   have fn : Fn0_d κ κ g := raw.retarget_l fun x y xy =>
     (tail.order x κ y κ ((res.2 x y).mp xy).2 kk).mp (raw.bound_l xy).1
-  obtain_dep ⟨D, cd, closed⟩ := oc_fn_club_l J Z hw wk reg fn
-  obtain_dep ⟨B, cb, high⟩ := oc_tail_club_l k reg.isLimitOrdinal ik
-  obtain_dep ⟨E, ce, both⟩ := oc_inter_club_l J Z hw wk reg cd cb
+  haveₛ⟨D, cd, closed⟩ := oc_fn_club_l J Z hw wk reg fn
+  haveₛ⟨B, cb, high⟩ := oc_tail_club_l k reg.isLimitOrdinal ik
+  haveₛ⟨E, ce, both⟩ := oc_inter_club_l J Z hw wk reg cd cb
   refine ⟨E, ce, f, tail.inject, tail.range, tail.order, kk, ?_⟩
   intro m me
   obtain ⟨md, mb⟩ := (both m).mp me
   obtain ⟨mk, im⟩ := (high m).mp mb
-  obtain_dep ⟨j, jm⟩ := (tail.range m).mpr ⟨sub _ mk, .inr im⟩
+  haveₛ⟨j, jm⟩ := (tail.range m).mpr ⟨sub _ mk, .inr im⟩
   have jk := (tail.order j κ m κ jm kk).mpr mk
   have edge := (res.2 j m).mpr ⟨jk, jm⟩
   rcases ok.compare_eq_l Z.1 jk mk with rfl | lt | gt
@@ -66,14 +67,14 @@ theoremₛ oc_reindex_club_l (C : M.Models ZFC) (hw wk)
   let φ : BinarySchema 2 := {code := closedₛ oc_tail_row_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest}
   let ρ := envₛ[κ, α]
   have sat a E : φ.denote ρ a E ↔ Oc_tail_row_d J κ α a E := readₛ oc_tail_row_sat_l J Z.1 ..
-  obtain_dep ⟨_, F, fn, pick⟩ := ZFC.collect_choice_l J C φ ρ κ (fun a ak =>
+  haveₛ⟨_, F, fn, pick⟩ := ZFC.collect_choice_l J C φ ρ κ (fun a ak =>
     (oc_tail_row_l Z hw wk reg step ak).imp fun E ce => (sat a E).mpr ce)
   have row a E h := (sat a E).mp (pick a E h)
-  obtain_dep ⟨D, cd, diag⟩ := oc_diagonal_club_l J Z hw wk reg (fn0_of_function_l k fn)
+  haveₛ⟨D, cd, diag⟩ := oc_diagonal_club_l J Z hw wk reg (fn0_of_function_l k fn)
     (fun a E h => (row a E h).1)
   refine ⟨D, cd, fun a ak => ?_⟩
-  obtain_dep ⟨E, _, ae⟩ := fn.2.2 a ak
-  obtain_dep ⟨_, f, inj, ran, ord, endpt, fix⟩ := row a E ae
+  haveₛ⟨E, _, ae⟩ := fn.2.2 a ak
+  haveₛ⟨_, f, inj, ran, ord, endpt, fix⟩ := row a E ae
   exact ⟨f, ⟨KP.successor_isOrdinal k reg.isCardinal.1 step, inj, ran, ord⟩, endpt,
     fun m am md => fix m (((diag m).mp md).2 a E am ae)⟩
 

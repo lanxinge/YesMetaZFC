@@ -17,7 +17,7 @@ theoremₛ two_step_represent_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (h : Two_step_d M B R z b A T W C S) (hW : Name_pool_d M B A t W) {p v}
     (hv : Name_d M B v) (hp : Below_d M B R z p b) (hm : Mem_force_d M B R z p v A) :
     ∃ s x, M.mem s W ∧ KPair_d M x p s ∧ M.mem x C ∧ Eq_force_d M B R z p s v := by
-  obtain_dep ⟨s, hs, he⟩ := name_pool_represent_l O hZF hW hv
+  haveₛ⟨s, hs, he⟩ := name_pool_represent_l O hZF hW hv
   have hsN : Name_d M B s := ⟨W, hs, h.closed⟩
   have hsm := mem_force_left_l O hZF hv hsN ⟨W, h.root, h.closed⟩
     (eq_force_symm_l hZF hsN hv (he p hm)) hm
@@ -31,7 +31,7 @@ theoremₛ two_step_witness_l (O) (hZFC : M.Models ZFC) {n}
     {p} (hp)
     (hex : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.code.erase)) ρ p) :
     ∃ s x, M.mem s W ∧ KPair_d M x p s ∧ M.mem x C ∧ Forces_d M B R z φ.code.erase (ρ.push s) p := by
-  obtain_dep ⟨s, hs, hMax⟩ := fillₛ name_pool_maximum_l via [φ]
+  haveₛ⟨s, hs, hMax⟩ := name_pool_maximum_l via [φ]
   obtain ⟨hm, hφ⟩ := (hMax p hp.1 hp.2.1).mp hex
   obtainₛ x from (kpair_interpretation_l M hZFC.1
     (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))).total p s
@@ -42,9 +42,9 @@ theoremₛ two_step_lower_name_l (O hZF h hW)
     (hT : Name_d M B T) {x q s p v} (hx : M.mem x C) (hxq : KPair_d M x q s)
     (hp : Below_d M B R z p q) (hv hm) (hr : Rel_force_d M B R z T p v s) :
     ∃ a y, M.mem a W ∧ KPair_d M y p a ∧ M.mem y C ∧ Entry_d M y x S ∧ Eq_force_d M B R z p a v := by
-  obtain_dep ⟨hs, hq, _⟩ := (two_step_mem_l h hxq).mp hx
+  haveₛ⟨hs, hq, _⟩ := (two_step_mem_l h hxq).mp hx
   have hsN : Name_d M B s := ⟨W, hs, h.closed⟩
-  obtain_dep ⟨a, y, ha, hyp, hy, he⟩ := fillₛ two_step_represent_l via [below_trans_l O h.base hp hq]
+  haveₛ⟨a, y, ha, hyp, hy, he⟩ := two_step_represent_l via [below_trans_l O h.base hp hq]
   have haN : Name_d M B a := ⟨W, ha, h.closed⟩
   let ρ := ord_env_l M s T
   let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪⌜rel_at_m⌝ₚ(x, y, z)⟫ }

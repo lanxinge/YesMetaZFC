@@ -57,7 +57,7 @@ theoremₛ Tg_root_slice_d.common_step_l
   chaseₛ [common.injection, ((common.carrier Vg).mpr ⟨Vn.property,vU⟩)] at Vg as ⟨Vg',_,iV⟩
   let gp : Pn.Domain := ⟨γ',hγ'⟩
   -- 先回收同一源秩历史，再由共同图的完整前驱及子集闭性读成目标秩。
-  obtain_dep ⟨F,hF,cert⟩ := KP.v_history_inside_l hN ru limit gU vU rg
+  haveₛ⟨F,hF,cert⟩ := KP.v_history_inside_l hN ru limit gU vU rg
   have localrank : Vr_d Un gn Vn := ⟨Vn,F,vU,hF,fun x _ => cert x⟩
   have rank' : Rr_rank_d I P S γ' Vg' := fillₛ rr_native_rank_value_l .. hP.1 Un gn Vn ut common.carrier
     common.injection common.image common.pred common.right_closed gU vU iγ iV
@@ -79,8 +79,8 @@ theoremₛ Tg_root_slice_d.common_step_l
   have comp : It_comp_d tg t tg' := by chaseₛ
   have inj : M.IsSetInjectionFromTo I tg' D₀ P := by
     refine ⟨fn,fun x y p hx hy => ?_⟩
-    obtain_dep ⟨u,xu,up⟩ := (comp.2 x p).mp hx
-    obtain_dep ⟨v,yv,vp⟩ := (comp.2 y p).mp hy
+    haveₛ⟨u,xu,up⟩ := (comp.2 x p).mp hx
+    haveₛ⟨v,yv,vp⟩ := (comp.2 y p).mp hy
     exact slice.injection.2 x y v (common.injection.2 u v p up vp ▸ xu) yv
   have image y : Rd_entry_d y Vg' S ↔ ∃ x, M.mem x D₀ ∧ Rd_entry_d x y tg' := by
     constructor
@@ -88,14 +88,14 @@ theoremₛ Tg_root_slice_d.common_step_l
     · balance via [comp, common.pred, slice.image]
   have pred x y (xy : Rd_entry_d x y tg') z :
       Rd_entry_d z y S ↔ ∃ a, Rd_entry_d a x R₀ ∧ Rd_entry_d a z tg' := by
-    obtain_dep ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
+    haveₛ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
     constructor
     · chaseₛ [common.pred, slice.predecessors, comp]
     · balance via [comp, common.pred, slice.predecessors]
   have endpoint := (er_rep_comp_l (ZF.modelsKP hZF) common.injection domain down inside common.pred comp iγ).mp
     slice.endpoint
   have roots x y (xy : Rd_entry_d x y tg') : Rd_entry_d x y q' := by
-    obtain_dep ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
+    haveₛ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
     exact (square x (slice.injection.1.input_mem_of_pairMember xv) v (slice.root x v xv) y).mp vy
   exact_pack ⟨γ',Vg',tg',iγ,iV,comp,⟨context,rank',limit',inj,image,pred,endpoint,roots⟩,
     (common.endpoint.2.2 γ').mpr ⟨γ,gn.property,gL,iγ⟩⟩
@@ -134,9 +134,9 @@ theoremₛ Tg_root_slice_d.step_l
       (slice.image x).mpr ⟨a,ha,ax₀⟩
     exact (square _ (sub _ member) y).trans
       ⟨fun xy => (root.2 a y).mpr ⟨x,ax,xy⟩,fun ay => by
-        obtain_dep ⟨v,av,vy⟩ := (root.2 a y).mp ay
+        haveₛ⟨v,av,vy⟩ := (root.2 a y).mp ay
         exact function.2 a v x av ax ▸ vy⟩
-  obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ := fillₛ slice.common_step_l via
+  haveₛ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ := slice.common_step_l via
     [(root.2 C₀ C').mpr ⟨C,slice.context,context⟩]
   balance via []
 
@@ -185,8 +185,7 @@ theoremₛ Tg_root_slice_d.reset_l
         M.IsSetBijectionFromTo I f A B ∧ M.IsRestrictionOf I f q' A := by
   let Pn := smdl_structure_l I (R := S) mp.2.1
   chaseₛ as root : It_comp_d q j q'
-  obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,high,roots⟩ :=
-    (fillₛ slice.step_l via [source.1])
+  haveₛ⟨γ',Vg',tg',iγ,iV,comp,next,high,roots⟩ := slice.step_l via [source.1]
   let κn : Pn.Domain := ⟨κ',ordinal.1 0⟩
   have ordκ : Pn.IsOrdinal κn := (KP.ord0_sat_l hP _ .newest).mp
     ((rr_truth_native_l I mp.2.1 (KP.ord0_m .newest)

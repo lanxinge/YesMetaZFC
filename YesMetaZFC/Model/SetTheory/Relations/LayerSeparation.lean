@@ -33,7 +33,7 @@ theoremₛ rr_program_l {ω Γ Y S H k R E D F n r b m G T u f g}
     ⟨⟨fn, fk.2⟩, fun y hy => ((range y).mp hy).elim fun x hx =>
       ⟨x, by chaseₛ, hx⟩⟩
   letₛ K := ⟪ω ⟶ A⟫ using I
-  obtain_dep ⟨v, fv, map⟩ := smap_assign_exists_l I hZF fn ((hE f).mp hf)
+  haveₛ⟨v, fv, map⟩ := smap_assign_exists_l I hZF fn ((hE f).mp hf)
   have context : Sr_context_d I ω A S Y S H K D := by
     refine ⟨fun x hx => ((range x).mp hx).elim fun a ha => by chaseₛ,
       fun _ _ _ _ => Iff.rfl, ?_, hK, hD⟩
@@ -77,12 +77,12 @@ theoremₛ rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D}
     (hE : M.IsFunctionSpace I E ω Γ) (hF : Sfm_d I ω n F) (hr : M.mem r n)
     (hi : M.mem i ω) (hf : M.mem f E) (hD : M.mem D Γ) :
     ∃ A, M.mem A Γ ∧ Sr_sep_d I Γ T E F n r i f D A := by
-  obtain_dep ⟨b, hb, bound, hib, _⟩ := fillₛ sbound_above_l via []
-  obtain_dep ⟨m, G, V, state⟩ := sr_compile_at_l I hZF hω hF hb
+  haveₛ⟨b, hb, bound, hib, _⟩ := sbound_above_l via []
+  haveₛ⟨m, G, V, state⟩ := sr_compile_at_l I hZF hω hF hb
   chaseₛ [state.map] at r as ⟨u, hu, hru⟩
   letₛ K := ⟪ω ⟶ Y⟫ using I
-  obtain_dep ⟨g, fg, assign⟩ := smap_assign_exists_l I hZF fk.1 ((hE f).mp hf)
-  obtain_dep ⟨h, gh, fh⟩ := senv_update_exists_l I hZF fg hb hH
+  haveₛ⟨g, fg, assign⟩ := smap_assign_exists_l I hZF fk.1 ((hE f).mp hf)
+  haveₛ⟨h, gh, fh⟩ := senv_update_exists_l I hZF fg hb hH
   have hbg := (gh.2 b H).mpr (Or.inl ⟨rfl, rfl⟩)
   have hbi : b ≠ i := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) b (eq.symm ▸ hib)
   have compare x y (hx : M.mem x Γ) (hxy : Rd_entry_d x y k) v w
@@ -99,9 +99,9 @@ theoremₛ rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D}
       exact (hw.2 j z').mpr (Or.inr ⟨hji, (gh.2 j z').mpr
         (Or.inr ⟨hjb, assign j (hω.transitive (ZF.modelsKP hZF) b hb j hj) z z' hjz hzz⟩)⟩)
   chaseₛ [fk] at D as ⟨d, hd, hDd⟩
-  obtain_dep ⟨A, hA, sep⟩ := sc_separation_raw_l I hZF hω mx my map theory
+  haveₛ⟨A, hA, sep⟩ := sc_separation_raw_l I hZF hω mx my map theory
     hK state.program hu hi ((hK h).mpr fh) hd
-  obtain_dep ⟨B, hB, hBA⟩ := (image A).mp (closed d A hd hA ((image d).mpr ⟨D, hD, hDd⟩)
+  haveₛ⟨B, hB, hBA⟩ := (image A).mp (closed d A hd hA ((image d).mpr ⟨D, hD, hDd⟩)
     (fun x hx hxa => ((sep x hx).mp hxa).1))
   refine ⟨B, hB, fun x hx => ?_⟩
   chaseₛ [fk] at x as ⟨y, hy, hxy⟩
@@ -110,10 +110,10 @@ theoremₛ rr_separation_l {ω c X R c' Y S q Γ H k T E F n r i f D}
       ∃ w, Senv_update_d I h i y w ∧ Ssat_d I Y S K G m u w := by
     constructor
     · rintro ⟨v, fv, valid⟩
-      obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF fh hi hy
+      haveₛ⟨w, hw, _⟩ := senv_update_exists_l I hZF fh hi hy
       balance via []
     · rintro ⟨w, hw, valid⟩
-      obtain_dep ⟨v, fv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
+      haveₛ⟨v, fv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
       balance via []
   exact (atoms x B y A hxy hBA).trans
     ((sep y hy).trans (and_congr (atoms x D y d hxy hDd).symm truth.symm))

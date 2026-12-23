@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalQuotient
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同原商中临界像以下的有界代表 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -21,33 +22,33 @@ private theoremₛ cl_clip0_delta_l {n} (q κ A h B z : Term n) : (cl_clip0_m q 
 theoremₛ cl_clip_cover_l {X κ A h z} (cover : Cl_kp_cover_d Z X)
     (kX : M.mem κ X) (aX : M.mem A X) (hX : M.mem h X) (zA : M.mem z A) (hf : Fn0_d κ X h) :
     ∃ r, M.mem r X ∧ Fn0_d κ A r ∧ ∀ i x, Rd_entry_d i x h → M.mem x A → Rd_entry_d i x r := by
-  obtain_dep ⟨D,c,S,sub,own,tr,src,k,_⟩ := cover [κ,A,h] (by simpa using ⟨kX,aX,hX⟩)
+  haveₛ⟨D,c,S,sub,own,tr,src,k,_⟩ := cover [κ,A,h] (by simpa using ⟨kX,aX,hX⟩)
   have kD := own κ (by simp)
   have aD := own A (by simp)
   have hD := own h (by simp)
   have close := il_kp_rudimentary_l Z src tr k
-  obtain_dep ⟨B,range⟩ := rd_fun_exists_l K .range h h h
+  haveₛ⟨B,range⟩ := rd_fun_exists_l K .range h h h
   have bD := close .range h h h hD hD hD B range
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l K .prod κ A A
+  haveₛ⟨P,prod⟩ := rd_fun_exists_l K .prod κ A A
   have pD := close .prod κ A A kD aD aD P prod
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ set! (q κ A h B z) ⟪⌜cl_clip0_m⌝ₚ(q, κ, A, h, B, z)⟫
     delta0 := deltaₛ cl_clip0_delta_l .. }
   let ρ : Env M 5 := ⟨fun j => [κ,A,h,B,z].get j,fun _ => z⟩
-  obtain_dep ⟨r,rD,cut⟩ := il_delta_separate_l Z src tr k φ ρ (by rowₛ [tr A aD z zA]) pD
+  haveₛ⟨r,rD,cut⟩ := il_delta_separate_l Z src tr k φ ρ (by rowₛ [tr A aD z zA]) pD
   have pair q : M.mem q r ↔ Cl_clip0_d q κ A h B z := by
     have sat : φ.toUnarySchema.denote ρ q ↔ Cl_clip0_d q κ A h B z := readₛ cl_clip0_sat_l Z.1 ..
     exact (cut q).trans ((and_congr_right fun _ => sat).trans ⟨And.right,fun t => by
-      obtain_dep ⟨i,ik,y,yk,tag,_⟩ := show Cl_clip0_d q κ A h B z from t
+      haveₛ⟨i,ik,y,yk,tag,_⟩ := show Cl_clip0_d q κ A h B z from t
       exact ⟨(prod q).mpr ⟨i,y,ik,yk,tag⟩,t⟩⟩)
   have pick {i x y} (ik : M.mem i κ) (ya : M.mem y A) (ix : Rd_entry_d i x h)
       (val : (M.mem x A ∧ y = x) ∨ (¬ M.mem x A ∧ y = z)) : Rd_entry_d i y r := by
-    obtain_dep ⟨q,tag⟩ := (I).total i y
+    haveₛ⟨q,tag⟩ := (I).total i y
     exact ⟨q,tag,(pair q).mpr ⟨i,ik,y,ya,tag,x,(range x).mpr ⟨i,ix⟩,ix,val⟩⟩
   have read {i y} (iy : Rd_entry_d i y r) : ∃ x, Rd_entry_d i x h ∧
       ((M.mem x A ∧ y = x) ∨ (¬ M.mem x A ∧ y = z)) := by
-    obtain_dep ⟨q,tag,qr⟩ := iy
-    obtain_dep ⟨j,_,v,_,tag',x,_,jx,val⟩ := (pair q).mp qr
+    haveₛ⟨q,tag,qr⟩ := iy
+    haveₛ⟨j,_,v,_,tag',x,_,jx,val⟩ := (pair q).mp qr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
     exact ⟨x,jx,val⟩
   refine ⟨r,sub r rD,⟨?_,?_,?_⟩,fun i x ix xκ => pick (hf.bound_l ix).1 xκ ix (.inl ⟨xκ,rfl⟩)⟩
@@ -59,8 +60,8 @@ theoremₛ cl_clip_cover_l {X κ A h z} (cover : Cl_kp_cover_d Z X)
     · balance via []
     · balance via []
   · intro i _ y _ v _ iy iv
-    obtain_dep ⟨x,ix,hy⟩ := read iy
-    obtain_dep ⟨t,it,hv⟩ := read iv
+    haveₛ⟨x,ix,hy⟩ := read iy
+    haveₛ⟨t,it,hv⟩ := read iv
     have e := (fn0_function_l K hf).1.2 i x t ix it
     subst t
     rcases hy with ⟨xκ,h⟩ | ⟨xκ,h⟩ <;> rcases hv with ⟨yκ,g⟩ | ⟨yκ,g⟩
@@ -76,31 +77,31 @@ theoremₛ cl_constant_row_l (K₀ : M.Models KP) {D c S κ a}
     (kD : M.mem κ D) (aD : M.mem a D) :
     ∃ f, M.mem f D ∧ Fn0_d κ D f ∧ ∀ i x, Rd_entry_d i x f ↔ M.mem i κ ∧ x = a := by
   haveₛ close := il_rudimentary_of_kp_l via []
-  obtain_dep ⟨B,single⟩ := rd_fun_exists_l K₀ .pair a a a
+  haveₛ⟨B,single⟩ := rd_fun_exists_l K₀ .pair a a a
   have bD := close .pair a a a aD aD aD B single
-  obtain_dep ⟨f,prod⟩ := rd_fun_exists_l K₀ .prod κ B B
+  haveₛ⟨f,prod⟩ := rd_fun_exists_l K₀ .prod κ B B
   have fD := close .prod κ B B kD bD bD f prod
   have read i x : Rd_entry_d i x f ↔ M.mem i κ ∧ x = a := by
     constructor
     · rintro ⟨q,tag,qf⟩
-      obtain_dep ⟨j,y,jκ,yB,tag'⟩ := (prod q).mp qf
+      haveₛ⟨j,y,jκ,yB,tag'⟩ := (prod q).mp qf
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
       exact ⟨jκ,((single x).mp yB).elim id id⟩
     · rintro ⟨iκ,eq⟩
       subst x
-      obtain_dep ⟨q,tag⟩ := (kp_pair_l K₀).total i a
+      haveₛ⟨q,tag⟩ := (kp_pair_l K₀).total i a
       exact ⟨q,tag,(prod q).mpr ⟨i,a,iκ,(single a).mpr (.inl rfl),tag⟩⟩
   refine ⟨f,fD,⟨?_,fun i ik => ⟨a,aD,(read i a).mpr ⟨ik,rfl⟩⟩,
     fun i _ x _ y _ ix iy => ((read i x).mp ix).2.trans ((read i y).mp iy).2.symm⟩,read⟩
   intro q qf
-  obtain_dep ⟨i,x,ik,xB,tag⟩ := (prod q).mp qf
+  haveₛ⟨i,x,ik,xB,tag⟩ := (prod q).mp qf
   exact ⟨i,ik,x,((single x).mp xB).elim id id ▸ aD,tag⟩
 
 /-- 常值图属于包含定义域和常值的同一个实际工作行。 -/
 theoremₛ cl_constant_cover_l {X κ a} (cover kX) (aX : M.mem a X) :
     ∃ f, M.mem f X ∧ Fn0_d κ X f ∧ ∀ i x, Rd_entry_d i x f ↔ M.mem i κ ∧ x = a := by
-  obtain_dep ⟨D,_,_,sub,own,tr,src,k,_⟩ := cover [κ,a] (by simpa using ⟨kX,aX⟩)
-  obtain_dep ⟨f,fD,fn,read⟩ := cl_constant_row_l K src tr k (own κ (by simp)) (own a (by simp))
+  haveₛ⟨D,_,_,sub,own,tr,src,k,_⟩ := cover [κ,a] (by simpa using ⟨kX,aX⟩)
+  haveₛ⟨f,fD,fn,read⟩ := cl_constant_row_l K src tr k (own κ (by simp)) (own a (by simp))
   balance [fn.mono_target_l]
 
 /-- 属于常值类的每个商元素都有同类的目标值代表。 -/
@@ -111,18 +112,18 @@ theoremₛ cl_member_representative_l {X κ U R G c P C T b g x a z}
     (constant : ∀ i y, Rd_entry_d i y g ↔ M.mem i κ ∧ y = a) (gb : Rd_entry_d g b P)
     (xC : M.mem x C) (xb : Rd_entry_d x b T) :
     ∃ h, M.mem h G ∧ Fn0_d κ a h ∧ Rd_entry_d h x P := by
-  obtain_dep ⟨f,fx⟩ := (model.map.range x).mp xC
-  obtain_dep ⟨fX,ff⟩ := (pool f).mp (by chaseₛ [model.map.projection])
-  obtain_dep ⟨A,aU,small⟩ := (model.relation f g x b fx gb).mp xb
-  obtain_dep ⟨h,hX,hf,read⟩ := fillₛ cl_clip_cover_l via []
+  haveₛ⟨f,fx⟩ := (model.map.range x).mp xC
+  haveₛ⟨fX,ff⟩ := (pool f).mp (by chaseₛ [model.map.projection])
+  haveₛ⟨A,aU,small⟩ := (model.relation f g x b fx gb).mp xb
+  haveₛ⟨h,hX,hf,read⟩ := cl_clip_cover_l via []
   have sub : M.MemberSubset a X := by
-    obtain_dep ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [a] (by simpa using aX)
+    haveₛ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [a] (by simpa using aX)
     exact fun t ht => ss t (tr a (own a (by simp)) t ht)
   have hG := (pool h).mpr ⟨hX,hf.mono_target_l sub⟩
   chaseₛ [model.map.projection] at h as ⟨y,_,hy⟩
   have eq : Rp_eq_d X U f h := by
     refine ⟨A,aU,fun i ia => ?_⟩
-    obtain_dep ⟨v,vX,w,_,iv,iw,vw⟩ := small i ia
+    haveₛ⟨v,vX,w,_,iv,iw,vw⟩ := small i ia
     have vκ := ((constant i w).mp iw).2 ▸ ((cl_mem_graph_l K Rmem).mp vw).2.2
     exact ⟨v,vX,iv,read i v iv vκ⟩
   have same := (rp_kernel_l I Z.1 base model.map fx hy).mpr eq
@@ -133,12 +134,12 @@ theoremₛ cl_rp_ord_trans_l {X κ U R f g h}
     (base Rmem) (gf : Fn0_d κ X g)
     (ord : ∀ i t, Rd_entry_d i t h → M.IsOrdinal t)
     (fg : Rp_rel_d I X U R f g) (gh : Rp_rel_d I X U R g h) : Rp_rel_d I X U R f h := by
-  obtain_dep ⟨A,aU,large⟩ := fg
-  obtain_dep ⟨B,bU,larger⟩ := gh
-  obtain_dep ⟨C,cU,ca,cb⟩ := base.meet A B aU bU
+  haveₛ⟨A,aU,large⟩ := fg
+  haveₛ⟨B,bU,larger⟩ := gh
+  haveₛ⟨C,cU,ca,cb⟩ := base.meet A B aU bU
   refine ⟨C,cU,fun i ic => ?_⟩
-  obtain_dep ⟨x,xX,y,_,ix,iy,xy⟩ := large i (ca i ic)
-  obtain_dep ⟨v,_,w,wX,iv,iw,vw⟩ := larger i (cb i ic)
+  haveₛ⟨x,xX,y,_,ix,iy,xy⟩ := large i (ca i ic)
+  haveₛ⟨v,_,w,wX,iv,iw,vw⟩ := larger i (cb i ic)
   have e := (fn0_function_l K gf).1.2 i v y iv iy
   have yw := e ▸ ((cl_mem_graph_l K Rmem).mp vw).2.2
   have xw := (ord i w iw).transitive y yw x ((cl_mem_graph_l K Rmem).mp xy).2.2
@@ -156,7 +157,7 @@ theoremₛ cl_bounded_compare_l {X κ U R f g}
     (o : M.IsOrdinal κ) (kX) (fX : M.mem f X) (gX : M.mem g X)
     (ff : Fn0_d κ κ f) (gf : Fn0_d κ κ g) :
     Rp_eq_d X U f g ∨ Rp_rel_d I X U R f g ∨ Rp_rel_d I X U R g f := by
-  obtain_dep ⟨D,c,S,sub,own,tr,src,k,_⟩ := cover [κ,f,g] (by simpa using ⟨kX,fX,gX⟩)
+  haveₛ⟨D,c,S,sub,own,tr,src,k,_⟩ := cover [κ,f,g] (by simpa using ⟨kX,fX,gX⟩)
   have kD := own κ (by simp)
   have fD := own f (by simp)
   have gD := own g (by simp)
@@ -166,8 +167,8 @@ theoremₛ cl_bounded_compare_l {X κ U R f g}
   have dec (φ : Delta0UnarySchema 3) : ∃ A B, M.mem A X ∧ M.mem B X ∧
       (∀ i, M.mem i A ↔ M.mem i κ ∧ φ.toUnarySchema.denote ρ i) ∧
       (∀ i, M.mem i B ↔ M.mem i κ ∧ ¬ M.mem i A) := by
-    obtain_dep ⟨A,aD,read⟩ := il_delta_separate_l Z src tr k φ ρ (by rowₛ) kD
-    obtain_dep ⟨B,cut⟩ := rd_fun_exists_l K .diff κ A A
+    haveₛ⟨A,aD,read⟩ := il_delta_separate_l Z src tr k φ ρ (by rowₛ) kD
+    haveₛ⟨B,cut⟩ := rd_fun_exists_l K .diff κ A A
     exact_pack ⟨A,B,sub A aD,by balance [sub, close] ,read,cut⟩
   let lt : Delta0UnarySchema 3 := {
     code := closedₛ set! (i κ f g) ⟪⌜cl_less0_m⌝ₚ(i, κ, f, g)⟫
@@ -175,23 +176,23 @@ theoremₛ cl_bounded_compare_l {X κ U R f g}
   let eq : Delta0UnarySchema 3 := {
     code := closedₛ set! (i κ f g) ⟪⌜cl_equal0_m⌝ₚ(i, κ, f, g)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
-  obtain_dep ⟨A,B,aX,bX,a,b⟩ := dec lt
+  haveₛ⟨A,B,aX,bX,a,b⟩ := dec lt
   have readA i : M.mem i A ↔ M.mem i κ ∧ Cl_less0_d i κ f g :=
     (a i).trans (and_congr_right fun _ => readₛ cl_less0_sat_l Z.1 ..)
   rcases u.decides A B aX (fun i hi => ((a i).mp hi).1) bX b with aU | bU
   · exact .inr (.inl ⟨A,aU,fun i ia => by
-      obtain_dep ⟨_,x,xκ,y,yκ,ix,iy,xy⟩ := (readA i).mp ia
+      haveₛ⟨_,x,xκ,y,yκ,ix,iy,xy⟩ := (readA i).mp ia
       exact ⟨x,toX x xκ,y,toX y yκ,ix,iy,(cl_mem_graph_l K Rmem).mpr ⟨toX x xκ,toX y yκ,xy⟩⟩⟩)
-  · obtain_dep ⟨E,F,eX,fX,e,d⟩ := dec eq
+  · haveₛ⟨E,F,eX,fX,e,d⟩ := dec eq
     have readE i : M.mem i E ↔ M.mem i κ ∧ Cl_equal0_d i κ f g :=
       (e i).trans (and_congr_right fun _ => readₛ cl_equal0_sat_l Z.1 ..)
     rcases u.decides E F eX (fun i hi => ((e i).mp hi).1) fX d with eU | fU
     · exact .inl ⟨E,eU,fun i ie => by
-        obtain_dep ⟨_,x,xκ,ix,jx⟩ := (readE i).mp ie
+        haveₛ⟨_,x,xκ,ix,jx⟩ := (readE i).mp ie
         balance via []⟩
-    · obtain_dep ⟨W,wU,WB,WF⟩ := u.base.meet B F bU fU
+    · haveₛ⟨W,wU,WB,WF⟩ := u.base.meet B F bU fU
       refine .inr (.inr ⟨W,wU,fun i iw => ?_⟩)
-      obtain_dep ⟨ik,notA⟩ := (b i).mp (WB i iw)
+      haveₛ⟨ik,notA⟩ := (b i).mp (WB i iw)
       have notE := ((d i).mp (WF i iw)).2
       chaseₛ [ff] at i as ⟨x,xκ,ix⟩
       chaseₛ [gf] at i as ⟨y,yκ,iy⟩

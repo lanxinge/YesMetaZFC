@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RelationAdjoin
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标签满射下有界公式的统一解释
 -/
@@ -38,7 +39,7 @@ theoremₛ Rj_vary_d.push_l (p) (a : Var f) (b : Var g) :
   induction i using Fin.cases with
   | zero => balance via []
   | succ i =>
-    obtain_dep ⟨q, hq, eq⟩ := p i
+    haveₛ⟨q, hq, eq⟩ := p i
     exact ⟨_, hq.comp_l t a, fun x => by simpa only [Env.push, fin_cases_succ] using eq (f x)⟩
 
 end
@@ -54,7 +55,7 @@ theoremₛ incl_l : Good (fun x y => M.MemberSubset (h.π x) (h.π y)) := by
   intro x xl y _
   constructor
   · intro no u ux
-    obtain_dep ⟨z, zl, rfl⟩ := h.onto u (h.tr _ (h.into_l xl) u ux)
+    haveₛ⟨z, zl, rfl⟩ := h.onto u (h.tr _ (h.into_l xl) u ux)
     exact Classical.byContradiction fun miss => no ⟨z, zl, ux, miss⟩
   · rintro sub ⟨z, _, zx, zy⟩
     exact zy (sub _ zx)
@@ -67,20 +68,20 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
   | falsum => exact ((t.truth_l).neg_l t).congr_l fun _ _ _ _ => by simp only [Formula.satisfies_falsum_iff, not_true]
   | truth => balance [t.truth_l]
   | mem u w =>
-    obtain_dep ⟨f, a, e⟩ := p.term_l c.1
-    obtain_dep ⟨g, b, e'⟩ := p.term_l c.2
+    haveₛ⟨f, a, e⟩ := p.term_l c.1
+    haveₛ⟨g, b, e'⟩ := p.term_l c.2
     exact (h.member.subst_l t a b).congr_l fun x _ _ _ => by rw [Formula.satisfies_mem_iff, e x, e' x]
   | atom r _ args =>
     cases r with
     | extensionalEq =>
-      obtain_dep ⟨f, a, e⟩ := p.term_l (c 0)
-      obtain_dep ⟨g, b, e'⟩ := p.term_l (c 1)
+      haveₛ⟨f, a, e⟩ := p.term_l (c 0)
+      haveₛ⟨g, b, e'⟩ := p.term_l (c 1)
       exact ((h.equal_l Z t).subst_l t a b).congr_l fun x _ _ _ => by
         rw [Formula.satisfies_atom_extensionalEq_iff, e x, e' x]
         balance [Z.1]
     | subset =>
-      obtain_dep ⟨f, a, e⟩ := p.term_l (c 0)
-      obtain_dep ⟨g, b, e'⟩ := p.term_l (c 1)
+      haveₛ⟨f, a, e⟩ := p.term_l (c 0)
+      haveₛ⟨g, b, e'⟩ := p.term_l (c 1)
       exact ((h.incl_l t).subst_l t a b).congr_l fun x _ _ _ => by
         rw [Formula.satisfies_atom_subset_iff, e x, e' x]
         exact Iff.rfl
@@ -95,7 +96,7 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
     exact ((l c.1 p).iff_l t (r c.2 p)).congr_l fun _ _ _ _ => (Formula.satisfies_iff_iff ..).symm
   | existsMem r d ih =>
     obtain ⟨hr, hc⟩ := (Formula.existsMem_freeClosed ..).mp c
-    obtain_dep ⟨q, hq, eq⟩ := p.term_l hr
+    haveₛ⟨q, hq, eq⟩ := p.term_l hr
     rename_i n ψ
     have body := t.bind_l Z (fun x y => M.mem (h.π y) (h.π (q x)) ∧
         Formula.satisfies ((v x).push (h.π y)) ψ) (fun _ _ a b =>
@@ -104,11 +105,11 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
     intro x xl _ _
     rw [Formula.satisfies_existsMem_iff, eq x]
     exact ⟨fun ⟨y, _, m, val⟩ => ⟨_, m, val⟩, fun ⟨u, um, val⟩ => by
-      obtain_dep ⟨y, yl, rfl⟩ := h.onto u (h.tr _ (h.into_l (hq.into x xl)) u um)
+      haveₛ⟨y, yl, rfl⟩ := h.onto u (h.tr _ (h.into_l (hq.into x xl)) u um)
       balance via []⟩
   | forallMem r d ih =>
     obtain ⟨hr, hc⟩ := (Formula.forallMem_freeClosed ..).mp c
-    obtain_dep ⟨q, hq, eq⟩ := p.term_l hr
+    haveₛ⟨q, hq, eq⟩ := p.term_l hr
     rename_i n ψ
     have body := t.bind_l Z (fun x y => M.mem (h.π y) (h.π (q x)) →
         Formula.satisfies ((v x).push (h.π y)) ψ) (fun _ _ a b =>
@@ -117,7 +118,7 @@ theoremₛ delta_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed) (p : Rj_vary_d h v
     intro x xl _ _
     rw [Formula.satisfies_forallMem_iff, eq x]
     exact ⟨fun all u um => by
-      obtain_dep ⟨y, yl, rfl⟩ := h.onto u (h.tr _ (h.into_l (hq.into x xl)) u um)
+      haveₛ⟨y, yl, rfl⟩ := h.onto u (h.tr _ (h.into_l (hq.into x xl)) u um)
       balance [all] , fun all y _ => all (h.π y)⟩
 
 end Rj_chart_m

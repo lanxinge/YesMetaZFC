@@ -35,7 +35,7 @@ theoremₛ factor_reserve_l (inf : M.IsInfiniteCardinal I ω μ) :
       Dj_lift_d k ω μ δ ν τ ξ N p L Ψ → (∀ x, M.mem x R → ∃ y, Rd_entry_d y x p) →
       ∃ f, Dj_factor_d k B j N p f := by
   have m := g.toLr_map_d
-  obtain_dep ⟨_, _, _, V, _, _, _, _, e, _⟩ := m.graph
+  haveₛ⟨_, _, _, V, _, _, _, _, e, _⟩ := m.graph
   obtainₛ o, empty := ⟪∅[M]⟫
   obtainₛ P, a := ⟪o ∪ {B}⟫
   obtainₛ Q, b := ⟪P ∪ {V}⟫
@@ -48,8 +48,8 @@ theoremₛ factor_reserve_l (inf : M.IsInfiniteCardinal I ω μ) :
   have keep x hx := hit x ((c x).mpr (.inl hx))
   obtain ⟨bb, fixed⟩ := h.toDj_hull_map_d.fix_small_l C hw m.trans g.size
     (keep B ((b B).mpr (.inl ((a B).mpr (.inr rfl)))))
-  obtain_dep ⟨W, wv⟩ := keep V ((b V).mpr (.inr rfl))
-  obtain_dep ⟨f, fj⟩ := hit j ((c j).mpr (.inr rfl))
+  haveₛ⟨W, wv⟩ := keep V ((b V).mpr (.inr rfl))
+  haveₛ⟨f, fj⟩ := hit j ((c j).mpr (.inr rfl))
   have inj := (lr_injection_l Z hw n bb wv fj).mpr e.1
   have fn := (fn0_of_function_l k inj.1).mono_target_l (n.trans W (n.src_l wv))
   exact ⟨f, bb, fixed, fj, ⟨fn0_function_l k fn, inj.2⟩, fun xy yz =>
@@ -63,7 +63,7 @@ include g h q
 
 theoremₛ at_l {x y z} (xz : Rd_entry_d x z j) (yz : Rd_entry_d y z p) : Rd_entry_d x y f := by
   chaseₛ [q.map, (g.toLr_map_d.src_l xz)] at x as ⟨w, _, xw⟩
-  obtain_dep ⟨u, wu⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xw)
+  haveₛ⟨u, wu⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xw)
   have eq := g.toLr_map_d.unique_l (q.commute xw wu) xz
   have wy := h.toLr_map_d.inj_l (eq ▸ wu) yz
   exact wy ▸ xw
@@ -77,7 +77,7 @@ theoremₛ critical_l :
     fun i ik => q.at_l C g h (g.fixed i ik) (h.fixed i (h.limit.1.transitive κ kn i ik))⟩
 
 theoremₛ core_l {x y} (xa : M.mem x A) (xy : Rd_entry_d x y f) : Dj_core_d k ω y := by
-  obtain_dep ⟨z, yz⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
+  haveₛ⟨z, yz⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
   balance [h.pull, g.target, q.commute]
 
 include hw in
@@ -88,10 +88,10 @@ theoremₛ filter_l (u : Ed_filter_d I j κ κ U) : Ed_filter_d I f κ κ U := b
   constructor
   · rintro ⟨z, xz, kz⟩
     chaseₛ [q.map, (g.toLr_map_d.src_l xz)] at x as ⟨y, _, xy⟩
-    obtain_dep ⟨w, yw⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
+    haveₛ⟨w, yw⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
     exact ⟨y, xy, (h.toLr_map_d.mem_l Z hw kk yw).mpr (g.toLr_map_d.unique_l xz (q.commute xy yw) ▸ kz)⟩
   · rintro ⟨y, xy, ky⟩
-    obtain_dep ⟨z, yz⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
+    haveₛ⟨z, yz⟩ := h.toLr_map_d.value_l (q.map.1.output_mem_of_pairMember xy)
     exact ⟨z, q.commute xy yz, (h.toLr_map_d.mem_l Z hw kk yz).mp ky⟩
 
 end Dj_factor_d

@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxEncode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 当前内核项解码的反向规范性 -/
 namespace YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxDecode
@@ -74,17 +75,17 @@ theoremₛ term_encode_of_decode (bound free : SetContext) (input) (result : Set
   match k with
   | 0 | 1 =>
     rcases xs with _ | ⟨indexTree, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨entry, hEntry, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨entry, hEntry, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [(scalar_eq_some indexTree index).mp hIndex]
     simp [variable_index hEntry]
   | 2 =>
     rcases xs with _ | ⟨symbolTree, trees⟩
     · cases h
-    obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
-    obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     rw [application_encode, function_index hSymbol,
       (fillₛ arguments_encode_of_decode via []), (scalar_eq_some symbolTree index).mp hIndex]
@@ -101,8 +102,8 @@ theoremₛ arguments_encode_of_decode (bound free sorts : SetContext) (input : L
     cases input with
     | nil => cases h
     | cons head tail =>
-      obtain_dep ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
-      obtain_dep ⟨terms, hTerms, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+      haveₛ⟨headTerm, hHead, hRest⟩ := Option.bind_eq_some_iff.mp h
+      haveₛ⟨terms, hTerms, hResult⟩ := Option.bind_eq_some_iff.mp hRest
       cases hResult
       simp only [SyntaxEncode.argumentsList]
       rw [(fillₛ term_encode_of_decode via []),
@@ -126,30 +127,30 @@ theoremₛ formula_encode_of_decode (bound free input) (result : SetFormula boun
   | 2 =>
     rcases xs with _ | ⟨symbolTree, trees⟩
     · cases h
-    obtain_dep ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
-    obtain_dep ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨index, hIndex, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨symbol, hSymbol, hRest⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨args, hArgs, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [relation_index hSymbol, (fillₛ arguments_encode_of_decode via []),
       (scalar_eq_some symbolTree index).mp hIndex]
   | 3 =>
     rcases xs with _ | ⟨left, _ | ⟨right, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [(fillₛ term_encode_of_decode .. hA), (fillₛ term_encode_of_decode .. hB)]
   | 4 | 9 | 10 =>
     rcases xs with _ | ⟨body, _ | _⟩ <;> try contradiction
-    obtain_dep ⟨a, hA, hResult⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨a, hA, hResult⟩ := Option.bind_eq_some_iff.mp h
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [(fillₛ formula_encode_of_decode .. hA)]
   | 5 | 6 | 7 | 8 =>
     rcases xs with _ | ⟨left, _ | ⟨right, _ | _⟩⟩ <;> try contradiction
-    obtain_dep ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
-    obtain_dep ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨a, hA, hRest⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨b, hB, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases hResult
     simp only [SyntaxEncode.formula]
     rw [(fillₛ formula_encode_of_decode .. hA), (fillₛ formula_encode_of_decode .. hB)]

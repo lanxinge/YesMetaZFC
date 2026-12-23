@@ -50,7 +50,7 @@ theoremₛ Dj_core_d.union_l (cf : Dj_core_d k ω F) (hu : M.IsUnionOf U F) : Dj
   refine Iff.trans ?_ (hu x).symm
   constructor
   · intro xv
-    obtain_dep ⟨y,yf,xy⟩ := (un ⟨x,V.property.transitive_l Z xv⟩).mp xv
+    haveₛ⟨y,yf,xy⟩ := (un ⟨x,V.property.transitive_l Z xv⟩).mp xv
     exact ⟨y.val,yf,xy⟩
   · rintro ⟨y,yf,xy⟩
     have cy := cf.transitive_l Z yf
@@ -75,7 +75,7 @@ theoremₛ Dj_core_d.small_card_l (cy : Dj_core_d k ω Y) (om : M.IsOrdinal μ)
     (big : ¬ M.CardinalLessOrEqual I μ Y) :
     ∃ r, M.mem r μ ∧ Dj_small_d k ω r Y := by
   let y : D.Domain := ⟨Y,cy⟩
-  obtain_dep ⟨r,cr⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) y
+  haveₛ⟨r,cr⟩ := ZFC.cardinal_rep_l J (dj_core_zfc_l C hw) y
   have inner := dj_core_inner_l Z ω
   have or' := (KP.kp_ord_image_l l k e inner.inj inner.full).mp cr.1.1
   have lt : M.mem r.val μ := by
@@ -87,9 +87,9 @@ theoremₛ Dj_core_d.small_card_l (cy : Dj_core_d k ω Y) (om : M.IsOrdinal μ)
       · exact or'.transitive μ lt
       · exact (bad gt).elim
     obtainₛ _,inc := ⟪μ ↪ r.val⟫ using I via sub
-    obtain_dep ⟨_,f⟩ := cr.2
+    haveₛ⟨_,f⟩ := cr.2
     exact big (ZF.exists_compositionInjection Z I inc (KP.kp_injection_image_l l k e inner.inj inner.full f.1))
-  obtain_dep ⟨_,inv⟩ := cr.2.symm W J
+  haveₛ⟨_,inv⟩ := cr.2.symm W J
   exact ⟨r.val,lt,dj_core_small_l Z hw (a := y) (d := r) ⟨_,inv.1⟩⟩
 
 /-- 覆盖族的每个成员由 K 中的单射限制大小，族本身只需背景中的大小界。 -/

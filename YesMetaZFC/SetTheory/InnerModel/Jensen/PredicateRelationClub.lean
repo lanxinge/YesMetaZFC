@@ -38,8 +38,8 @@ theoremₛ Ra_power_cut_d.relation_l (du : M.mem D U) (rel : M.IsSetRelationOn I
   have tu := ja_value_trans_l K lu
   have ux := ja_value_mono_l K cut.above lu lx
   have cu := ja_value_closed_l K lim.1 lu
-  obtain_dep ⟨c,R,hs⟩ := spred_exists_l I Z ⟨D,ux _ du⟩ (tr A (ux _ (cu.relation_l k du rel)))
-  obtain_dep ⟨σ,p,hp,sx⟩ := ja_p1_exists_l Z hw oa lx hs (fun _ _ => Iff.rfl)
+  haveₛ⟨c,R,hs⟩ := spred_exists_l I Z ⟨D,ux _ du⟩ (tr A (ux _ (cu.relation_l k du rel)))
+  haveₛ⟨σ,p,hp,sx⟩ := ja_p1_exists_l Z hw oa lx hs (fun _ _ => Iff.rfl)
   refine ⟨c,R,σ,p,hs,hp,sx,?_⟩
   by_cases yes : ∃ C, Ra_approach_d k κ ν U C
   · exact .inl yes
@@ -50,7 +50,7 @@ theoremₛ Ra_power_cut_d.relation_l (du : M.mem D U) (rel : M.IsSetRelationOn I
         Ra_order_value_d A γ X L ∧ Ra_sw_hull_d k ω A X L T X := by
     have rv : M.IsSetRelationOn I A V := ⟨rel.1,fun x y e =>
       ⟨dv x (rel.2 x y e).1,dv y (rel.2 x y e).2⟩⟩
-    obtain_dep ⟨H,C,P,j,b,core⟩ := ra_c1_exists_l Z hw oa lx hs tv vx px
+    haveₛ⟨H,C,P,j,b,core⟩ := ra_c1_exists_l Z hw oa lx hs tv vx px
     have eq := (fillₛ core.rel_sound_l via []).2.2.2.1
     exact eq ▸ core.hull
   have low : M.MemberSubset ν σ := by
@@ -58,24 +58,21 @@ theoremₛ Ra_power_cut_d.relation_l (du : M.mem D U) (rel : M.IsSetRelationOn I
     · balance [eq]
     · exact hp.1.1.transitive _ lt
     have su := ((ht σ).mp sn).1
-    obtain_dep ⟨q,qu,pair⟩ := cu.1.pair_l k du su
-    obtain_dep ⟨V,vu,tv,qv⟩ := ja_transitive_enclosure_l Z lu qu
+    haveₛ⟨q,qu,pair⟩ := cu.1.pair_l k du su
+    haveₛ⟨V,vu,tv,qv⟩ := ja_transitive_enclosure_l Z lu qu
     obtain ⟨dv,sv⟩ := pair.mem_l M tv qv
-    obtain_dep ⟨T,γ,L,seed,og,ord,hull⟩ :=
-      generate tv (fun z h => ux _ (tu _ vu z h)) (tv _ dv) (tv _ sv)
+    haveₛ⟨T,γ,L,seed,og,ord,hull⟩ := generate tv (fun z h => ux _ (tu _ vu z h)) (tv _ dv) (tv _ sv)
     have small : Rnm_small_d k ω c X p U ν :=
       fun _ eu => (cut.sigma_bound_l Z hw lim lu ht kn num hs ax px eu).resolve_left yes
-    obtain_dep ⟨b,bn,bound⟩ :=
-      hull.bounded_l Z hw oa lx hs (fun _ _ => Iff.rfl) og ord seed lim lu ux vu small
+    haveₛ⟨b,bn,bound⟩ := hull.bounded_l Z hw oa lx hs (fun _ _ => Iff.rfl) og ord seed lim lu ux vu small
     exact (KP.mem_irrefl_d k b (bound b bn (ux _ ((ht b).mp bn).1))).elim
   refine .inr ⟨low,?_⟩
   intro eq E eu W defW
-  obtain_dep ⟨T,γ,L,seed,og,ord,hull⟩ :=
-    generate tu ux (tu _ du) (fun x h => ((ht x).mp (eq.symm ▸ h)).1)
+  haveₛ⟨T,γ,L,seed,og,ord,hull⟩ := generate tu ux (tu _ du) (fun x h => ((ht x).mp (eq.symm ▸ h)).1)
   have names y (yx : M.mem y X) :=
     hull.names_l Z hw oa lx hs (fun _ _ => Iff.rfl) og ord seed cu.1
       (fun _ h => h) (ja_nat_subset_l Z hw lu du) ux yx
-  obtain_dep ⟨G,base⟩ := rth_base_l Z ω c X ν
+  haveₛ⟨G,base⟩ := rth_base_l Z ω c X ν
   have full := hp.1.full_l Z hw oa lx hs ax lim lu ht kn num ux kn kn base (low _ kn)
   exact Classical.byContradiction fun out => yes
     (base.names_club_l Z hw lim lu ht kn num ux cut.old tr ax.1 hs full eu defW out px names)
@@ -86,12 +83,12 @@ theoremₛ Ra_first_power_d.relation_l (first : Ra_first_power_d A ν U κ α X 
     (du rel) :
     (∃ C, Ra_approach_d k κ ν U C) ∨ ∃ c R σ p, Spred_d I c X A R ∧ Ra_p1_d k ω c X σ p ∧
       M.MemberSubset σ X ∧ M.mem ν σ := by
-  obtain_dep ⟨c,R,σ,p,hs,hp,sx,alt⟩ := fillₛ first.toRa_power_cut_d.relation_l via [num]
+  haveₛ⟨c,R,σ,p,hs,hp,sx,alt⟩ := first.toRa_power_cut_d.relation_l via [num]
   rcases alt with club | ⟨low,closed⟩
   · exact .inl club
   refine .inr ⟨c,R,σ,p,hs,hp,sx,?_⟩
   rcases KP.ordinal_trichotomy_l k lim.1 hp.1.1 with eq | lt | gt
-  · obtain_dep ⟨E,ew,ek,out⟩ := first.fresh
+  · haveₛ⟨E,ew,ek,out⟩ := first.fresh
     have ux := ja_value_mono_l K first.above lu first.level
     have ku := ((ht κ).mp kn).1
     have kx := ux κ ku

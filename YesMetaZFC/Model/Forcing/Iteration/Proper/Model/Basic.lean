@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.CollectionChoice
 import YesMetaZFC.Model.Forcing.Iteration.Proper.SuccessorGeneric
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Natural
 import YesMetaZFC.Model.Forcing.Proper.Generic.Ground
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Witness
 /-! # proper 后继的实际辅助见证
@@ -37,9 +38,9 @@ theoremₛ row_pr_aux_exists_l (hZFC : M.Models ZFC) {α B R b D V}
     (h : Row_stage_d M α B R b) (hp : Row_pr_next_d (M := M) α B R b D V) : ∃ x, Row_pr_aux_d (M := M) α B R b D V x := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨A, T, t, hT, hPr, W, C, S, hW, hStep, hRep⟩ := hp
+  haveₛ⟨A, T, t, hT, hPr, W, C, S, hW, hStep, hRep⟩ := hp
   have hA : Name_d M B A := ⟨W, hW.left, hStep.closed⟩
-  obtain_dep ⟨w, X, J, hJ⟩ := pr_name_exists_l h.order hZFC hA hT h.base
+  haveₛ⟨w, X, J, hJ⟩ := pr_name_exists_l h.order hZFC hA hT h.base
     (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ h.base)) hPr
   obtainₛ v from I.total w J
   obtainₛ u from I.total C v
@@ -101,12 +102,12 @@ theoremₛ row_pr_family_l (hZFC : M.Models ZFC) {δ F G b}
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b
   let φ : BinarySchema 3 := { code := closedₛ set! (x α b G F) ⟪⌜row_pr_pick_m⌝ₚ(F, G, b, α, x)⟫ }
   have hφ α x : φ.denote ρ α x ↔ Row_pr_pick_d (M := M) F G b α x := readₛ row_pr_pick_sat_l hZF.1 _ _ _ _ _ _
-  obtain_dep ⟨X, U, hU, hu⟩ := ZFC.collect_choice_l I hZFC φ ρ J (by
+  haveₛ⟨X, U, hU, hu⟩ := ZFC.collect_choice_l I hZFC φ ρ J (by
     intro α hα
-    obtain_dep ⟨β, hβ, hβα⟩ := (mem α).mp hα
+    haveₛ⟨β, hβ, hβα⟩ := (mem α).mp hα
     obtainₛ D from (h.conditions.2.2 β).mp hβ
     obtainₛ V from (h.relations.2.2 β).mp hβ
-    obtain_dep ⟨B, R, hB, hR, hp⟩ := hn α β D V hβα hD hV
+    haveₛ⟨B, R, hB, hR, hp⟩ := hn α β D V hβα hD hV
     obtainₛ y from row_pr_aux_exists_l hZFC (h.stages α B R hB hR) hp
     obtainₛ x from I.total β y
     exact ⟨x, (hφ α x).mpr ⟨β, B, R, D, V, y, hβα, hB, hR, hD, hV, hx, hy⟩⟩)
@@ -118,7 +119,7 @@ theoremₛ row_pr_pick_resolve_l (hE) {F G b α β B R D V x}
     (hG : ∀ i a b, Entry_d M i a G → Entry_d M i b G → a = b) (hβ : M.SuccessorOf β α)
     (hB : Entry_d M α B F) (hR : Entry_d M α R G) (hD : Entry_d M β D F) (hV : Entry_d M β V G)
     (hx : Row_pr_pick_d (M := M) F G b α x) : ∃ y, KPair_d M x β y ∧ Row_pr_aux_d (M := M) α B R b D V y := by
-  obtain_dep ⟨β', B', R', D', V', y, hβ', hB', hR', hD', hV', hxy, hy⟩ := hx
+  haveₛ⟨β', B', R', D', V', y, hβ', hB', hR', hD', hV', hxy, hy⟩ := hx
   have hb := hE.eq_of_same_members β' β (fun t => (hβ' t).trans (hβ t).symm)
   balance via []
 
@@ -146,19 +147,19 @@ theoremₛ row_pr_family_pil_l {ω δ F G b U χ H N w v}
     (hFN : M.mem F N) (hGN : M.mem G N) (hUN : M.mem U N) :
     ∀ α β B R D V, M.mem α N → M.SuccessorOf β α → Entry_d M α B F → Entry_d M α R G →
       Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N := by
-  obtain_dep ⟨hω, hχ, hωχ, hH, _, c, J, d, S, hM, hSub, hElem⟩ := hN
+  haveₛ⟨hω, hχ, hωχ, hH, _, c, J, d, S, hM, hSub, hElem⟩ := hN
   have htr := ZF.h_transitive_l I hZF hH
   intro α β B R D V hαN hβ hB hR hD hV
   have hαδ := (h.conditions.2.2 α).mpr ⟨B, hB⟩
   have hβδ := (h.conditions.2.2 β).mpr ⟨D, hD⟩
   obtainₛ x from (hU.domain α).mpr ⟨β, hβδ, hβ⟩
   haveₛ hxN := selem_entry_value_l via [hM.2, hZF, hU.function.2]
-  obtain_dep ⟨y, hxy, hy⟩ := row_pr_pick_resolve_l hZF.1 h.conditions.2.1.2 h.relations.2.1.2 hβ hB hR hD hV (hU.picks α x hx)
+  haveₛ⟨y, hxy, hy⟩ := row_pr_pick_resolve_l hZF.1 h.conditions.2.1.2 h.relations.2.1.2 hβ hB hR hD hV (hU.picks α x hx)
   obtain ⟨hβN, hyN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2]
-  obtain_dep ⟨t, C, w', J', u, v', hyt, hu, hv, A, T, W, Q, X, hPool, hStep, hRep, hPr⟩ := hy
-  obtain_dep ⟨htN, huN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2, hSub, hyt]
-  obtain_dep ⟨hCN, hvN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2, hSub, hu]
-  obtain_dep ⟨hwN, hJN⟩ := fillₛ selem_kpair_coords_l via [hZF, hM.2, hSub, hv]
+  haveₛ⟨t, C, w', J', u, v', hyt, hu, hv, A, T, W, Q, X, hPool, hStep, hRep, hPr⟩ := hy
+  haveₛ⟨htN, huN⟩ := selem_kpair_coords_l via [hZF, hM.2, hSub, hyt]
+  haveₛ⟨hCN, hvN⟩ := selem_kpair_coords_l via [hZF, hM.2, hSub, hu]
+  haveₛ⟨hwN, hJN⟩ := selem_kpair_coords_l via [hZF, hM.2, hSub, hv]
   haveₛ hDN := selem_entry_value_l via [hM.2, hZF, hSub, h.conditions.2.1.2, hD]
   balance [row_step_pil_l, hM.2, h.conditions.2.1, h.relations.2.1, h.stages,
     (h.stages β D V hD hV).order, h.links α β B R D V hB hR hD hV (fun i hi => (hβ i).mpr (Or.inl hi))]
@@ -174,7 +175,7 @@ theoremₛ row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h hU)
         Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N) ∧
       ∀ i, M.mem i ω → Row_pil_stage_d I F G b N i := by
   letₛ A₁ := ⟪(A ∪ {ω} as A₀) ∪ {U}⟫
-  obtain_dep ⟨χ, H, N, w, v, J, hN, hA, hFN, hGN, hδN, hbN, hJN, hLift, hJ, hCheck⟩ :=
+  haveₛ⟨χ, H, N, w, v, J, hN, hA, hFN, hGN, hδN, hbN, hJN, hLift, hJ, hCheck⟩ :=
     ng_family_ground_l (δ := δ) (b := b) hZFC hω h.conditions.2.1 h.relations.2.1
       (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω ha hA₀) hA₁)
   have hAN a (ha : M.mem a A) : M.mem a N := hA a ((hA₁ a).mpr (Or.inl ((hA₀ a).mpr (Or.inl ha))))
@@ -182,7 +183,7 @@ theoremₛ row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h hU)
   have hUN := hA U ((hA₁ U).mpr (Or.inr rfl))
   have hStep := row_pr_family_pil_l hZFC h hU hN hLift hFN hGN hUN
   have hN' := hN
-  obtain_dep ⟨_, hχ, _, hH, _, c, T, d, S, hM, hSub, hElem⟩ := hN'
+  haveₛ⟨_, hχ, _, hH, _, c, T, d, S, hM, hSub, hElem⟩ := hN'
   have hNat := row_pil_nat_l hZF hω hχ.isLimitOrdinal hH hM.2 hSub hElem hωN h hStep
   balance via []
 

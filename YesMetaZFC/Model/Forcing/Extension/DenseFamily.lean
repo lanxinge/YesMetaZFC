@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 7.23 所需的地模型稠密集名称库
 
@@ -86,16 +87,16 @@ theoremₛ dense_names_l (O hZF hA hT)
         ∃ s, M.mem s D ∧ Qval_d M B R z U s K := by
   let ρ := ord_env_l M A T
   have fallback p hp hz := dense_full_force_l O hZF hA hT hp hz (pre p hp hz)
-  obtain_dep ⟨W, pool⟩ := name_pool_exists_l M hZF hA hA
+  haveₛ⟨W, pool⟩ := name_pool_exists_l M hZF hA hA
   letₛ D := ⟪s ∈ W | dn_member_sat_l(B, R, z, A, T, s)⟫
   have hd' s : M.mem s D ↔ M.mem s W ∧ ∀ p, M.mem p B → p ≠ z →
       Forces_d M B R z dn_s.code.erase (ρ.push s) p :=
     (hD s).trans (and_congr_right fun _ => dn_row_iff_l hZF.1 B R z A T s rfl rfl rfl)
   refine ⟨W, D, pool, hd', ?_⟩
   intro U generic C S K valueA valueT dense
-  obtain_dep ⟨s, _, value⟩ := value_name_l K
+  haveₛ⟨s, _, value⟩ := value_name_l K
   have ⟨H, hull, bound⟩ := pool
-  obtain_dep ⟨q, _, hq, _, valueq⟩ := normalize_name_l O hZF generic hull.closed hull.left value valueA
+  haveₛ⟨q, _, hq, _, valueq⟩ := normalize_name_l O hZF generic hull.closed hull.left value valueA
     (fun x hx => (dense.1 x hx).1)
   have hqW : M.mem q W := (bound q).mpr (fun p hp => by
     balance via [hq])
@@ -109,10 +110,10 @@ theoremₛ dense_names_l (O hZF hA hT)
   have truth : Formula.satisfies η dn_s.code.erase := by
     simp only [schema_read, dn_s]
     balance [Iff.mpr _ dense, dense_set_sat_l, extension_ext_l]
-  obtain_dep ⟨p, hp, forced⟩ := (fillₛ forcing_truth_l via [dn_s.code.closed, values]).mpr truth
-  obtain_dep ⟨a, ha, all, eq⟩ := name_pool_patch_l O hZF dn_s ρ (by rowₛ)
+  haveₛ⟨p, hp, forced⟩ := (fillₛ forcing_truth_l via [dn_s.code.closed, values]).mpr truth
+  haveₛ⟨a, ha, all, eq⟩ := name_pool_patch_l O hZF dn_s ρ (by rowₛ)
     pool hqW pool.left fallback
-  obtain_dep ⟨V, hv⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B a from ⟨W, ha, pool.closed⟩)
+  haveₛ⟨V, hv⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B a from ⟨W, ha, pool.closed⟩)
   have same : V = K := (qval_eq_l O hZF generic hv valueq).mp ⟨p, hp, eq p (generic.proper p hp).1 forced⟩
   balance via []
 
@@ -157,7 +158,7 @@ theoremₛ Name_pool_d.dense_cover_l {B R z A T W D : M.Domain}
     (valueA : Qval_d M B R z G A P) (valueT : Qval_d M B R z G T U)
     (dense : Dense_set_d (extension_l M hZF B R z G) P U P K) :
     ∃ s, M.mem s D ∧ Qval_d M B R z G s K := by
-  obtain_dep ⟨W',D',pool',family',cover⟩ := dense_names_l O hZF ⟨W,pool.left,pool.closed⟩ hT pre
+  haveₛ⟨W',D',pool',family',cover⟩ := dense_names_l O hZF ⟨W,pool.left,pool.closed⟩ hT pre
   have eq := name_pool_unique_l M hZF.1 pool' pool
   subst W'
   have eq := hZF.1.eq_of_same_members D' D (fun s => (family' s).trans (family s).symm)

@@ -14,8 +14,8 @@ local_alias "I" => kp_pair_l K
 theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
     (oμ : M.IsOrdinal μ) (inj : M.IsSetInjectionFromTo I f S μ)
     (all : ∀ x, La_d S x) : M.SatisfiesSentence Axioms.choice := by
-  obtain_dep ⟨A,pair⟩ := (I).total S f
-  obtain_dep ⟨oS,ofn⟩ := ob_pair_components_l Z A (ob_parameter_l Z A) pair
+  haveₛ⟨A,pair⟩ := (I).total S f
+  haveₛ⟨oS,ofn⟩ := ob_pair_components_l Z A (ob_parameter_l Z A) pair
   have member y (hy : M.mem y S) : Ob_d A y := by
     chaseₛ [inj] at y as ⟨α,aμ,ya⟩
     let φ : UnarySchema 2 := {code := closedₛ set! (x y R) ⟪⟨x, y⟩[kpair_convention_l] ∈ R⟫}
@@ -34,7 +34,7 @@ theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
     ⟨fun hy => ⟨⟨y,ha_trans_l a.property hy⟩,hy,rfl⟩,fun ⟨b,hb,eq⟩ => eq ▸ hb⟩
   have native : H.Models KPi := ZF.models_kpi_l (hb_model_zf_l Z A)
   have hered x : Hb_d A x := by
-    obtain_dep ⟨α,Y,lev,hx⟩ := all x
+    haveₛ⟨α,Y,lev,hx⟩ := all x
     let t : H.Domain := ⟨S,seed⟩
     let a : H.Domain := ⟨α,ha_ordinal_l Z false A lev.1⟩
     obtainₛ Y₀ from ja_value_exists_l (M := H) t native a
@@ -48,7 +48,7 @@ theoremₛ la_wellordered_seed_choice_l {S μ f} (hS : M.TransitiveSet S)
     Formula.extensionalNe, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_extensionalEq_iff_eq Z.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   intro X hX
-  obtain_dep ⟨C,_,choose⟩ := hb_choice_set_l Z (hered X) hX.1 hX.2
+  haveₛ⟨C,_,choose⟩ := hb_choice_set_l Z (hered X) hX.1 hX.2
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

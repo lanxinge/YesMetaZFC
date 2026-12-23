@@ -17,13 +17,13 @@ include s
 
 theoremₛ mem_iff_l {a b x y} (ax : Rd_entry_d a x j) (by' : Rd_entry_d b y j) :
     M.mem a b ↔ M.mem x y := by
-  obtain_dep ⟨_, _, _, _, sx, sy, g⟩ := s.graph
+  haveₛ⟨_, _, _, _, sx, sy, g⟩ := s.graph
   balance [g.mem_l]
 
 theoremₛ edge_l {a b x y R S} (ax by')
     (rs : Rd_entry_d R S j) : Rd_entry_d a b R ↔ Rd_entry_d x y S := by
-  obtain_dep ⟨_, _, _, _, sx, sy, g⟩ := s.graph
-  obtain_dep ⟨_, _, lx⟩ := s.level
+  haveₛ⟨_, _, _, _, sx, sy, g⟩ := s.graph
+  haveₛ⟨_, _, lx⟩ := s.level
   exact g.entry_l k sx sy (ja_value_trans_l K lx) s.trans ax by' rs
 
 end Dj_base_d
@@ -38,7 +38,7 @@ include main
 
 theoremₛ const_at_l {f ξ x u} (xd : M.mem ξ δ) (fg : M.mem f G)
     (fx : Rs_const_d κ x f) (xu : Rd_entry_d x u m) : Dj_realize_d F f ξ u := by
-  obtain_dep ⟨v, _, fv⟩ := s.value_l Z ⟨f, ξ, fg, xd⟩
+  haveₛ⟨v, _, fv⟩ := s.value_l Z ⟨f, ξ, fg, xd⟩
   have eq := (s.constant_iff_l Z (show Dj_cval_d κ δ G F x v from ⟨f, fg, fx, ξ, xd, fv⟩)
     ((main.2 x u).mp xu).2).mpr rfl
   exact eq ▸ fv
@@ -49,10 +49,10 @@ theoremₛ principal_delta_l (choice : Dj_choice_d κ X G) (d : φ.IsDelta0) (c 
   have ex i : ∃ f, M.mem f G ∧ Rs_const_d κ (ρ.bound i) f :=
     ((main.2 _ _).mp (par i)).2.imp fun _ h => ⟨h.1, h.2.1⟩
   obtainₛ f from Classical.axiomOfChoice ex
-  obtain_dep ⟨ξ,xd⟩ := s.ne
+  haveₛ⟨ξ,xd⟩ := s.ne
   have hit := s.los_l Z choice d c ξ xd f (fun i => (hf i).1) η
     (fun i => s.const_at_l Z main xd (hf i).1 (hf i).2 (par i))
-  obtain_dep ⟨u, uk, read⟩ := s.realize_l Z (s.principal_l Z (s.sub _ xd)) hit
+  haveₛ⟨u, uk, read⟩ := s.realize_l Z (s.principal_l Z (s.sub _ xd)) hit
   exact (Formula.closed_env_l φ c (ρ := ρ) (η := ⟨ρ.bound, fun _ => u⟩) rfl).trans (read ρ.bound (fun i => (hf i).2 u uk))
 
 theoremₛ principal_inj_l : M.IsSetInjectionFromTo I m A T := by

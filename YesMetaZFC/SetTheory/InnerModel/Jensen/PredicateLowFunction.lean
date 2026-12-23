@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalEnumeration
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从旧层任意集合出发的部分函数
 
@@ -40,32 +41,32 @@ theoremₛ Ra_power_cut_d.output_bound_l (hw : M.IsOmega ω) (lk : M.IsLimitOrdi
   rcases KP.ordinal_trichotomy_l k lim.1 cut.ordinal with eq | ta | at'
   · subst α
     have same := ja_value_unique_l K cut.level lv
-    obtain_dep ⟨r,rt,bd⟩ := ja_graph_bound_l Z lim.1 lv ht (same ▸ fx)
+    haveₛ⟨r,rt,bd⟩ := ja_graph_bound_l Z lim.1 lv ht (same ▸ fx)
     exact ⟨r,rt,fun x _ y yt xy => bd x y xy (lim.1.mem yt)⟩
   · have inc := ja_value_mono_l K cut.above lv cut.level
     have tx := ja_value_ordinals_l K cut.ordinal cut.level θ ta
-    obtain_dep ⟨T,g,_,tr,dt,gv,inj⟩ := fillₛ ja_container_l via []
+    haveₛ⟨T,g,_,tr,dt,gv,inj⟩ := ja_container_l via []
     let φ : Delta0BinarySchema 4 := {
       code := closedₛ set! (i z D θ g f) ⟪⌜ra_enumerated_m⌝ₚ(D, θ, g, f, z, i)⟫
       delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..)
         (.forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
     let η : Env M 4 := ⟨fun i => [D,θ,g,f].get i,fun _ => X⟩
     have sat z i : φ.denote η z i ↔ Ra_enumerated_d D θ g f z i := readₛ ra_enumerated_sat_l Z.1 ..
-    obtain_dep ⟨p,px,fun',read⟩ := ja_uniform_l Z cut.ordinal cut.level (inc _ ((ht _).mp kt).1)
+    haveₛ⟨p,px,fun',read⟩ := ja_uniform_l Z cut.ordinal cut.level (inc _ ((ht _).mp kt).1)
       tx φ η (by rowₛ) (by
         intro i _
         by_cases yes : ∃ x, M.mem x D ∧ Rd_entry_d x i g ∧ ∃ y, M.mem y θ ∧ Rd_entry_d x y f
-        · obtain_dep ⟨x,_,xi,y,yt,xy⟩ := yes
+        · haveₛ⟨x,_,xi,y,yt,xy⟩ := yes
           refine ⟨y,yt,(sat _ _).mpr ?_⟩
           intro u _ ui v _ uv
           obtain rfl := inj.2 x u i xi ui
           balance [fn.2]
         · exact ⟨κ,kt,(sat _ _).mpr fun x xd xi y yt xy => (yes ⟨x,xd,xi,y,yt,xy⟩).elim⟩)
-    obtain_dep ⟨r,rt,bd⟩ := fillₛ cut.bounded_l via [lim.1, (fn0_function_l k fun').1]
+    haveₛ⟨r,rt,bd⟩ := cut.bounded_l via [lim.1, (fn0_function_l k fun').1]
     refine ⟨r,rt,?_⟩
     intro x xd y yt xy
-    obtain_dep ⟨i,ik,xi⟩ := inj.1.2.2 x (tr D dt x xd)
-    obtain_dep ⟨z,zt,iz⟩ := fun'.2.1 i ik
+    haveₛ⟨i,ik,xi⟩ := inj.1.2.2 x (tr D dt x xd)
+    haveₛ⟨z,zt,iz⟩ := fun'.2.1 i ik
     exact (sat z i).mp (read _ _ iz) x xd xi y yt xy ▸ bd i z ik zt iz
   · exact (KP.mem_irrefl_d k α (cut.above α at')).elim
 

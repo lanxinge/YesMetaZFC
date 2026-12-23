@@ -26,13 +26,13 @@ theoremₛ Ee_language_d.realized_l {ω κ n B U D δ η Y c S s t} {q}
         Smem_d I b A Q ∧ Ee_minus_d I ω D q t w ∧ Tt_realized_d I ω b A Q n s δ U D w ∧
           ∀ τ, M.mem τ δ → Ee_step_d hZF ω κ δ n s b X R w τ := by
   have inacc := (fillₛ language.inaccessible via []).mp elastic.2.1
-  obtain_dep ⟨above, regular, strong⟩ := sc_v_inaccessible_read_l hZF hY inacc
+  haveₛ⟨above, regular, strong⟩ := sc_v_inaccessible_read_l hZF hY inacc
   obtain ⟨ν, succ⟩ := (fillₛ language.successor via []).mp elastic.1.1
   obtainₛ A from ZF.v_exists_l I hZF ((v_ordinal_l I hY).mem succ.predecessor_mem)
   obtainₛ X from ZF.v_exists_l I hZF regular.1.1
   obtainₛ K from ZF.fseq_space_exists_l I hZF hω κ
-  obtain_dep ⟨R, source⟩ := fillₛ ep_regular_source_l via [hω.subset_limitOrdinal (ZF.modelsKP hZF) language.limit]
-  obtain_dep ⟨_, b, Q, w, lower, minus, realized, all⟩ :=
+  haveₛ⟨R, source⟩ := ep_regular_source_l via [hω.subset_limitOrdinal (ZF.modelsKP hZF) language.limit]
+  haveₛ⟨_, b, Q, w, lower, minus, realized, all⟩ :=
     (fillₛ language.read via [regular.isLimitOrdinal]).mp elastic
   exact_pack ⟨above, regular, strong, ν, A, X, K, R, b, Q, w, succ, hA, hX, source, lower, ⟨elastic.1, minus⟩, realized, all⟩
 
@@ -41,8 +41,8 @@ theoremₛ Ee_language_d.elastic_transfer_l {ω κ n B U D δ η Y c R s t} {q q
     (source : Ee_language_d hZF ω κ n B U D q) (target : Ee_language_d hZF ω κ n B U D q')
     (hω hk hY) (model : Smem_d I c Y R)
     (type : Tt_realized_d I ω c Y R n s δ U D t) (elastic) : Ee_elastic_d q' t := by
-  obtain_dep ⟨above, regular, _, ν, A, X, K, S, b, Q, w, succ, hA, hX, base, lower, minus, realized, all⟩ :=
-    (fillₛ source.realized_l via [])
+  haveₛ⟨above, regular, _, ν, A, X, K, S, b, Q, w, succ, hA, hX, base, lower, minus, realized, all⟩ :=
+    source.realized_l via []
   exact (fillₛ target.read via [regular.isLimitOrdinal]).mpr
     ⟨by balance [Iff.mp, source.inaccessible, elastic.2.1] , b, Q, w, lower, minus.2, realized, all⟩
 
@@ -85,34 +85,34 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
     (elastic : Ee_elastic_d q u) (exceeds : Tx_exceeds_d hZF ω δ κ n U D u τ m V W w) :
     Ee_one_step_d hZF ω κ δ n u τ m w b σ z := by
   intro χ hχ
-  obtain_dep ⟨hκτ, nm, η, Y, c, S, s, hY, upper, type, ν, μ, next, gap, hw⟩ := exceeds
+  haveₛ⟨hκτ, nm, η, Y, c, S, s, hY, upper, type, ν, μ, next, gap, hw⟩ := exceeds
   have inacc := (fillₛ language.inaccessible via []).mp elastic.2.1
   have ⟨_, regular, _⟩ := sc_v_inaccessible_read_l hZF hY inacc
   have hκδ := regular.isCardinal.1.transitive τ hτδ κ hκτ
-  obtain_dep ⟨hwδ, regular, _, η₀, A, X, K, R, c₀, S₀, u₀, succ, hA, hX, source,
-    lower, minus, original, all⟩ := fillₛ language.realized_l via []
+  haveₛ⟨hwδ, regular, _, η₀, A, X, K, R, c₀, S₀, u₀, succ, hA, hX, source,
+    lower, minus, original, all⟩ := language.realized_l via []
   -- ν+1<η₀+1 给出 ν<η₀，保留超过见证中的原元组及排列。
   have hνη : M.mem ν η₀ := by
     rcases (succ μ).mp gap with lt | eq
     · exact (v_ordinal_l I hA).transitive μ lt ν next.predecessor_mem
     · exact (eq ν).mp next.predecessor_mem
   have small : M.mem m ω ∧ Tt_pool_d I ω m V W ∧ M.MemberSubset w W := by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, realized, _⟩ := hw
+    haveₛ⟨_, _, _, _, _, _, _, _, _, realized, _⟩ := hw
     exact ⟨realized.finite, realized.pool, fun p hp => ((realized.truth p).mp hp).1⟩
   -- 投影域保持 τ+ω，扩展器则在同时覆盖 χ 的高度选择。
-  obtain_dep ⟨ℓ, sum, hℓ, hτℓ, hℓδ, _⟩ := ZF.oa_omega_bound_l hZF I hω regular.isLimitOrdinal regular hwδ hτδ
-  obtain_dep ⟨ζ, hζδ, hℓζ, hχζ⟩ : ∃ ζ, M.mem ζ δ ∧
+  haveₛ⟨ℓ, sum, hℓ, hτℓ, hℓδ, _⟩ := ZF.oa_omega_bound_l hZF I hω regular.isLimitOrdinal regular hwδ hτδ
+  obtain ⟨ζ, hζδ, hℓζ, hχζ⟩ : ∃ ζ, M.mem ζ δ ∧
       (ℓ = ζ ∨ M.mem ℓ ζ) ∧ (χ = ζ ∨ M.mem χ ζ) := by
     rcases regular.isCardinal.1.wellOrder.linear.compare ℓ hℓδ χ hχ with eq | lt | gt
     · exact ⟨χ, hχ, Or.inl (hZF.1.eq_of_same_members ℓ χ eq), Or.inl rfl⟩
     · exact ⟨χ, hχ, Or.inr lt, Or.inl rfl⟩
     · exact ⟨ℓ, hℓδ, Or.inl rfl, Or.inr gt⟩
-  obtain_dep ⟨L, F, B₂, U₂, D₂, v₂, hLδ, hκL, hζL, hB₂, constants₂, pool₂,
+  haveₛ⟨L, F, B₂, U₂, D₂, v₂, hLδ, hκL, hζL, hB₂, constants₂, pool₂,
     truth₂, loc, inaccessible, strength, stretch₂⟩ := all ζ hζδ
   have hL := regular.isCardinal.1.mem hLδ
   have hℓL := hℓζ.elim (fun eq => eq.symm ▸ hζL) (hL.transitive ζ hζL ℓ)
   have hχL := hχζ.elim (fun eq => eq.symm ▸ hζL) (hL.transitive ζ hζL χ)
-  obtain_dep ⟨B₁, U₁, hB₁, _, constants₁⟩ := tt_constants_exists_l hZF hX regular.isLimitOrdinal hℓδ
+  haveₛ⟨B₁, U₁, hB₁, _, constants₁⟩ := tt_constants_exists_l hZF hX regular.isLimitOrdinal hℓδ
   obtain ⟨D₁, pool₁⟩ := tt_pool_exists_l I hZF hω n U₁
   have sub : M.MemberSubset U₁ U₂ := by
     intro x hx
@@ -122,10 +122,10 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
     · subst x
       exact (constants₂ ℓ).mpr (hℓζ.elim Or.inr (fun lt => Or.inl (ZF.v_ordinal_mem_l I hZF hB₂ lt)))
   haveₛ subD := pool₁.mono_l via []
-  obtain_dep ⟨v₀, truth₁, _⟩ := tt_truth_exists_l I hZF ω c₀ n s δ D₁
+  haveₛ⟨v₀, truth₁, _⟩ := tt_truth_exists_l I hZF ω c₀ n s δ D₁
   have projection := truth₁.project_l I truth₂ subD
   have stretch : Et_stretch_d hZF ω κ L F X R u₀ D₁ v₀ := by
-    obtain_dep ⟨c, d, N, S, j, u', mx, my, ultra, image, cut⟩ := stretch₂
+    haveₛ⟨c, d, N, S, j, u', mx, my, ultra, image, cut⟩ := stretch₂
     refine_pack ⟨c, d, N, S, j, u', mx, my, ultra, image, fun p => ?_⟩
     exact (projection p).trans ⟨fun h => ⟨h.1, ((cut p).mp h.2).2⟩,
       fun h => ⟨h.1, (cut p).mpr ⟨subD p h.1, h.2⟩⟩⟩
@@ -140,7 +140,7 @@ theoremₛ ee_one_step_l {ω κ δ n m B U D u τ C V W w b a z}
       fun x hx => hXA x ((v_transitive_l I hX) U₁ hU₁X x hx), pool₁, truth₁⟩
   have subtype := (fillₛ ts_subtype_realized_l via [prog, small.1, small.2.1, small.2.2]).mpr ⟨nm, ν, hνη, hw⟩
   -- 搬运固定查询，而非仅以两个类型共享实现元组代替子类型成员关系。
-  obtain_dep ⟨v, stretched, subtype⟩ := fillₛ stretch.subtype_l via
+  haveₛ⟨v, stretched, subtype⟩ := stretch.subtype_l via
     [regular.isLimitOrdinal, minus.2, original.tuple, original.point, original.constants]
   balance via []
 

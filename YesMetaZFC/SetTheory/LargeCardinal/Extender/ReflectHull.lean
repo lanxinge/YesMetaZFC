@@ -26,26 +26,26 @@ theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
       Ep_source_d I ω ω K B R ∧ Ep_source_d I ω ω J U S ∧ Smem_d I b B R ∧ Smem_d I u U S ∧
       Smap_d I ω b u B U π ∧ M.CardinalLessOrEqual I B ω ∧ M.mem C B ∧ Fs_read_d ω C ∧ M.TransitiveSet V ∧
       Rd_entry_d C V π ∧ Lr_reflect_d φ V ∧ ∀ i, ∃ x, M.mem x C ∧ Rd_entry_d x (v i) π := by
-  obtain_dep ⟨A, _, aset⟩ := ZF.finite_params_l I hZF hω (Fin.cases ω v)
-  obtain_dep ⟨θ, V, rank, limit, hA, reflect⟩ := ZF.lr_reflect_l I hZF φ hφ A
+  haveₛ⟨A, _, aset⟩ := ZF.finite_params_l I hZF hω (Fin.cases ω v)
+  haveₛ⟨θ, V, rank, limit, hA, reflect⟩ := ZF.lr_reflect_l I hZF φ hφ A
   have vt := v_transitive_l I rank
   have hωV := vt A hA ω ((aset ω).mpr ⟨0, rfl⟩)
   have hv i : M.mem (v i) V := vt A hA (v i) ((aset (v i)).mpr ⟨i.succ, rfl⟩)
   let w : Fin (n + 3) → M.Domain := Fin.cases ω (Fin.cases V (Fin.cases θ v))
-  obtain_dep ⟨P, finite, pset⟩ := ZF.finite_params_l I hZF hω w
-  obtain_dep ⟨δ, U, regular, above, outer, hP⟩ := ZFC.v_regular_cover_l I hZFC hω P
+  haveₛ⟨P, finite, pset⟩ := ZF.finite_params_l I hZF hω w
+  haveₛ⟨δ, U, regular, above, outer, hP⟩ := ZFC.v_regular_cover_l I hZFC hω P
   have ut := v_transitive_l I outer
   have owned i : M.mem (w i) U := ut P hP (w i) ((pset (w i)).mpr ⟨i, rfl⟩)
-  obtain_dep ⟨J, seq⟩ := ZF.fseq_space_exists_l I hZF hω ω
-  obtain_dep ⟨S, target⟩ := ep_regular_source_l hZFC hω above regular outer above (fun _ h => h) seq
-  obtain_dep ⟨u, mu⟩ := target.code
+  haveₛ⟨J, seq⟩ := ZF.fseq_space_exists_l I hZF hω ω
+  haveₛ⟨S, target⟩ := ep_regular_source_l hZFC hω above regular outer above (fun _ h => h) seq
+  haveₛ⟨u, mu⟩ := target.code
   obtainₛ A₀, seed := ⟪ω ∪ P⟫
   obtainₛ id, identity := ⟪idₛ(ω)⟫ using I
   have small := ZF.countable_union_two_l I hZF hω ⟨id, identity.1⟩
     (ZF.finite_countable_l I hZF hω finite) seed
   have inside x (hx : M.mem x A₀) : M.mem x U :=
     ((seed x).mp hx).elim (ut ω (owned 0) x) (ut P hP x)
-  obtain_dep ⟨X, d, T, B, F, π, b, R, _, cover, _, _, bt, collapse, count, inverse, mb, hj⟩ :=
+  haveₛ⟨X, d, T, B, F, π, b, R, _, cover, _, _, bt, collapse, count, inverse, mb, hj⟩ :=
     selem_hull_collapse_l hZFC hω ut mu inside small
   have preimage x (hx : M.mem x A₀) : ∃ y, Rd_entry_d y x π := by
     chaseₛ [collapse, collapse.function]
@@ -64,12 +64,12 @@ theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
   have hωW := (ws ω).mpr (Or.inr rfl)
   have hωB := wb ω hωW
   have hωπ := fixed ω hωW
-  obtain_dep ⟨K, source⟩ := target.pull_l hZF bt hωB mb mu hj hωB (hω.isOrdinal (ZF.modelsKP hZF)) (fun _ h => h)
-  obtain_dep ⟨C, hCV⟩ := param 1
+  haveₛ⟨K, source⟩ := target.pull_l hZF bt hωB mb mu hj hωB (hω.isOrdinal (ZF.modelsKP hZF)) (fun _ h => h)
+  haveₛ⟨C, hCV⟩ := param 1
   obtain ⟨α, hαθ⟩ := param 2
   chaseₛ as hC : M.mem C B
   have hωC := (rel ω C ω V hωπ hCV).mpr hωV
-  obtain_dep ⟨D, H, hD, hH, certificate, _⟩ := vr_source_l hZF outer regular.isLimitOrdinal
+  haveₛ⟨D, H, hD, hH, certificate, _⟩ := vr_source_l hZF outer regular.isLimitOrdinal
     (ZF.v_ordinal_height_l hZF outer limit.1 (owned 2)) rank
   have rc := (hj.hierarchy_l hZF hω bt ut mb mu hαθ hCV).mpr ⟨D, H, hD, hH, fun t _ => certificate t⟩
   have lc := (hj.limit_l hZF hω bt ut mb mu hαθ).mpr limit

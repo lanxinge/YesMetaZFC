@@ -26,14 +26,14 @@ theoremₛ s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y}
   letₛ Q := ⟪(A ∪ {A} as S) ∪ {Y}⟫
   haveₛ hq := ZF.infinite_insert_l via [ZF.infinite_insert_l I hZF hω hκ ha hS]
   letₛ P := ⟪Q ∪ {T}⟫
-  obtain_dep ⟨α, U, hU, hpU⟩ := ZF.v_cover_l I hZF P
+  haveₛ⟨α, U, hU, hpU⟩ := ZF.v_cover_l I hZF P
   have htU := v_transitive_l I hU
   have hQU : M.MemberSubset Q U := fun x hx => htU P hpU x ((hP x).mpr (Or.inl hx))
   have hAQ : M.mem A Q := (hQ A).mpr (Or.inl ((hS A).mpr (Or.inr rfl)))
   have hYQ : M.mem Y Q := (hQ Y).mpr (Or.inr rfl)
   have hTU : M.mem T U := htU P hpU T ((hP T).mpr (Or.inr rfl))
-  obtain_dep ⟨X, hs, hQX, hXκ⟩ := Internal.s1_hull_l I hZFC hω hκ ⟨A, hQU A hAQ⟩ hQU hq
-  obtain_dep ⟨B, F, htB, hf, he⟩ := mc_collapse_l hM (hs.extensional_l hKP.1 htU)
+  haveₛ⟨X, hs, hQX, hXκ⟩ := Internal.s1_hull_l I hZFC hω hκ ⟨A, hQU A hAQ⟩ hQU hq
+  haveₛ⟨B, F, htB, hf, he⟩ := mc_collapse_l hM (hs.extensional_l hKP.1 htU)
   have hAX : M.MemberSubset A X := fun x hx => hQX x ((hQ x).mpr (Or.inl ((hS x).mpr (Or.inl hx))))
   chaseₛ [hf.function] at A as ⟨a, haB, hAa⟩
   have eq := mc_fixed_subset_l hM hA hAX (fun _ h => h) ((he A a).mp hAa).2

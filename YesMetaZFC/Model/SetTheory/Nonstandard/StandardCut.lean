@@ -54,11 +54,11 @@ theoremₛ std_overspill_l (hE) {ω s} (hw)
   have std (x : M.Domain) (hx : M.mem x s) : Std_d x :=
     Classical.byContradiction (fun hs => n ⟨x, hx, hs⟩)
   have ind : M.IsInductive s := by
-    obtain_dep ⟨z, hz, _⟩ := hw.1.1
+    haveₛ⟨z, hz, _⟩ := hw.1.1
     refine ⟨⟨z, hz, h z ⟨0, hz⟩⟩, ?_⟩
     intro x hx
     obtainₛ k from std x hx
-    obtain_dep ⟨y, hy, _⟩ := hw.1.2 x (num_mem_l hE hw hk)
+    haveₛ⟨y, hy, _⟩ := hw.1.2 x (num_mem_l hE hw hk)
     exact ⟨y, hy, h y ⟨k + 1, x, hk, hy⟩⟩
   exact hn (fun x hx => std x (hw.2 s ind x hx))
 
@@ -67,7 +67,7 @@ theoremₛ num_acc_l {k} {x} (h : Num_d k x) : Acc M.mem x := by
   induction k generalizing x with
   | zero => exact .intro x (fun y hy => (h y hy).elim)
   | succ k ih =>
-    obtain_dep ⟨a, ha, hs⟩ := h
+    haveₛ⟨a, ha, hs⟩ := h
     have ac := ih ha
     refine .intro x (fun y hy => ?_)
     rcases (hs y).mp hy with hy | e

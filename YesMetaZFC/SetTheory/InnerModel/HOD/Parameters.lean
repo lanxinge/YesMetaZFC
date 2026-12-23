@@ -24,7 +24,7 @@ theoremₛ hp_statement_l (hZF) {A x} : Hp_d A x ↔
     ∃ T, Tc_d x T ∧ ∀ y, M.mem y T → Op_d A y := ha_tc_l hZF true
 
 theoremₛ hb_subset_hp_l (hZF) {A x : M.Domain} (h : Hb_d A x) : Hp_d A x := by
-  obtain_dep ⟨T, ht, hx, ho⟩ := h
+  haveₛ⟨T, ht, hx, ho⟩ := h
   exact ⟨T, ht, hx, fun y hy => oa_of_ob_l hZF true (oa_bracket_l.mp (ho y hy))⟩
 
 /-- 传递参数 A 连同其全部成员属于 HOD(A)；一般 A 不附加这一断言。 -/

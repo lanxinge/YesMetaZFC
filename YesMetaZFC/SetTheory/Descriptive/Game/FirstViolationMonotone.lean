@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 非法对局总有内部最早违规
 
@@ -25,21 +26,21 @@ theoremₛ cg_first_exists_l {ω A F L f} (hω : M.IsOmega ω) (space : Fseq_spa
       Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1, Formula.satisfies_subset_iff,
       Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]
     rfl
-  obtain_dep ⟨p₀, hp₀, pf₀, fail₀⟩ := bad
-  obtain_dep ⟨n₀, hn₀, fn₀⟩ := (space p₀).mp hp₀
-  obtain_dep ⟨n, _, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) n₀ hn₀)
+  haveₛ⟨p₀, hp₀, pf₀, fail₀⟩ := bad
+  haveₛ⟨n₀, hn₀, fn₀⟩ := (space p₀).mp hp₀
+  haveₛ⟨n, _, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) n₀ hn₀)
     ((sat n₀).mpr ⟨hn₀, p₀, hp₀, by balance [fn0_of_function_l] , pf₀, fail₀⟩)
-  obtain_dep ⟨hn, p, hp, fn, pf, fail⟩ := (sat n).mp hn
+  haveₛ⟨hn, p, hp, fn, pf, fail⟩ := (sat n).mp hn
   have nonempty : ∃ x, M.mem x n := by
     apply Classical.byContradiction
     intro no
     apply fail (zero p hp ?_)
     intro x hx
-    obtain_dep ⟨i, hi, _, _, _⟩ := fn.1 x hx
+    haveₛ⟨i, hi, _, _, _⟩ := fn.1 x hx
     exact no ⟨i, hi⟩
-  obtain_dep ⟨i, _, next⟩ := fillₛ hω.exists_predecessor_of_mem_of_nonempty via []
+  haveₛ⟨i, _, next⟩ := hω.exists_predecessor_of_mem_of_nonempty via []
   refine_pack ⟨i, p, hp, pf, n, hn, fn, next, fail, fun q hq qp pq => ?_⟩
-  obtain_dep ⟨m, hm, fq⟩ := (space q).mp hq
+  haveₛ⟨m, hm, fq⟩ := (space q).mp hq
   have qf : M.MemberSubset q f := fun x hx => pf x (qp x hx)
   have rp := (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) fn) hf).mpr pf
   have rq := (ds_restrict_iff_l I fq hf).mpr qf
@@ -76,14 +77,14 @@ theoremₛ Cg_payoff_d.mono_l {ω A F L L' J B W W' f}
   intro win
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨p,i,hp,pf,hi,first⟩ := (right.read_l hf).mp no
+  haveₛ⟨p,i,hp,pf,hi,first⟩ := (right.read_l hf).mp no
   have bad : ¬ M.mem p L := by
-    obtain_dep ⟨_,_,_,_,bad,_⟩ := first
+    haveₛ⟨_,_,_,_,bad,_⟩ := first
     exact fun h => bad (sub p h)
-  obtain_dep ⟨k,q,hq,qf,old⟩ := cg_first_exists_l hZF hw space ff zero ⟨p,hp,pf,bad⟩
+  haveₛ⟨k,q,hq,qf,old⟩ := cg_first_exists_l hZF hw space ff zero ⟨p,hp,pf,bad⟩
   have turn : ¬ M.mem k J := fun hk => ((left.read_l hf).mpr ⟨q,k,hq,qf,hk,old⟩) win
   have old' : Cg_first_d ω A F L' k q := by
-    obtain_dep ⟨j,hj,fq,succ,bad,before⟩ := old
+    haveₛ⟨j,hj,fq,succ,bad,before⟩ := old
     exact_pack ⟨j,hj,fq,succ,(fun h => bad (unchanged k j q hj fq succ turn h)),
       fun s hs sq qs => sub s (before s hs sq qs)⟩
   exact turn ((fillₛ cg_first_unique_l .. (hw.isOrdinal (ZF.modelsKP hZF)) ff hp hq pf qf first old').2 ▸ hi)

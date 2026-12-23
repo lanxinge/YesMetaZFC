@@ -25,20 +25,20 @@ set_predicate Dj_basis_d / dj_basis_m (ω θ A) in M using k :=
 
 theoremₛ Dj_short_d.mono_l {k} {η} (h : Dj_short_d k ω η s) (le : M.MemberSubset η θ) :
     Dj_short_d k ω θ s := by
-  obtain_dep ⟨D, X, V, γ, ρ, p, tag, m, re, step, gen⟩ := h
+  haveₛ⟨D, X, V, γ, ρ, p, tag, m, re, step, gen⟩ := h
   exact ⟨D, X, V, γ, ρ, p, tag, m, le ρ re, step, gen⟩
 
 theoremₛ Dj_short_d.mouse_l {k} (h : Dj_short_d k ω θ s) : Dj_mouse_code_d k ω s := by
-  obtain_dep ⟨D, X, U, _, _, _, t, m, _⟩ := h
+  haveₛ⟨D, X, U, _, _, _, t, m, _⟩ := h
   balance via []
 
 theoremₛ Dj_gen1_d.enlarge_l (K : M.Models KPi) {D X U ρ p ν}
     (st : Dj_stage_d D X U) (g : Dj_gen1_d (KPi.models_iff_l.mp K).1 ω D X U ρ p)
     (le : M.MemberSubset ρ ν) (lt : M.mem ν D) : Dj_gen1_d (KPi.models_iff_l.mp K).1 ω D X U ν p := by
   let k := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨_, fin, ord, P, β, L, T, cut, ob, order, ins, hull⟩ := g
+  haveₛ⟨_, fin, ord, P, β, L, T, cut, ob, order, ins, hull⟩ := g
   obtainₛ S, add := ⟪ν ∪ {p}⟫
-  obtain_dep ⟨a, oa, lev⟩ := st.level
+  haveₛ⟨a, oa, lev⟩ := st.level
   have tr := ja_value_trans_l K lev
   refine ⟨lt, fin, ord, P, β, L, S, cut, ob, order, add, ?_, hull.2.1, ?_⟩
   · intro x hx
@@ -55,16 +55,16 @@ local_alias "I" => kp_pair_l k
 theoremₛ Ra_generated_d.bound_l {X U ρ p μ} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω μ) (g : Ra_generated_d k ω U X ρ p)
     (size : M.CardinalLessOrEqual I ρ μ) : M.CardinalLessOrEqual I X μ := by
-  obtain_dep ⟨_, _, _, _, _, ob, order, add, hull⟩ := g
-  obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l Z hw ob order
+  haveₛ⟨_, _, _, _, _, ob, order, add, hull⟩ := g
+  haveₛ⟨_, _, _, _, fn, _, _, _, _, _, _, closed⟩ := hull.chain_l Z hw ob order
   exact fillₛ ZFC.fc_hull_bound_l via [inf.2, ZF.infinite_insert_l I Z hw inf size add]
 
 theoremₛ Dj_short_d.small_l {H} (hw) (lim : M.IsLimitOrdinal θ)
     (wθ : M.mem ω θ) (hh : H_d I θ H) (h : Dj_short_d k ω θ s) : M.mem s H := by
-  obtain_dep ⟨D, X, U, γ, ρ, p, ⟨q, xu, dq⟩, m, rt, _, g⟩ := h
-  obtain_dep ⟨μ, mt, inf, small, _⟩ := ZF.common_cardinal_l I Z lim.1 wθ rt wθ
+  haveₛ⟨D, X, U, γ, ρ, p, ⟨q, xu, dq⟩, m, rt, _, g⟩ := h
+  haveₛ⟨μ, mt, inf, small, _⟩ := ZF.common_cardinal_l I Z lim.1 wθ rt wθ
   have st := m.2.1.stage_l Z
-  obtain_dep ⟨a, _, lx⟩ := st.level
+  haveₛ⟨a, _, lx⟩ := st.level
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) lx
   have xh := (hh X).mpr (ZF.hmem_of_subset_l I Z lim tr (fun _ hx => hx) mt (g.2.2.2.bound_l C hw inf small))
   have dh := ZF.h_transitive_l I Z hh X xh D st.index
@@ -78,18 +78,18 @@ theoremₛ dj_basis_l .. (hw lim wθ hh) : ∃ A, Dj_basis_d k ω θ A := by
 
 theoremₛ Dj_core_d.support_l {x} (hw) (hx : Dj_core_d k ω x) :
     ∃ θ A, M.IsLimitOrdinal θ ∧ M.mem ω θ ∧ Dj_basis_d k ω θ A ∧ Dj_mouse_construct_d A x := by
-  obtain_dep ⟨r, B, ⟨V, hv, read⟩, h⟩ := hx
-  obtain_dep ⟨δ, W, rank, lim, wd, hh, rd, _⟩ := ZFC.lr_hereditary_l C hw [] r
+  haveₛ⟨r, B, ⟨V, hv, read⟩, h⟩ := hx
+  haveₛ⟨δ, W, rank, lim, wd, hh, rd, _⟩ := ZFC.lr_hereditary_l C hw [] r
   have rδ := ZF.v_ordinal_height_l Z rank (v_ordinal_l I hv) rd
-  obtain_dep ⟨A, basis⟩ := dj_basis_l C hw lim wd hh
+  haveₛ⟨A, basis⟩ := dj_basis_l C hw lim wd hh
   have slice : Dj_slice_d k ω r B := ⟨V, hv, read⟩
   refine ⟨δ, A, lim, wd, basis, Dj_mouse_construct_d.mono_l Z (slice.collect_l Z hw ?_) h⟩
   intro t tb
-  obtain_dep ⟨tv, D, X, U, code, m⟩ := (read t).mp tb
-  obtain_dep ⟨γ, p, g⟩ := m.2.2.2
+  haveₛ⟨tv, D, X, U, code, m⟩ := (read t).mp tb
+  haveₛ⟨γ, p, g⟩ := m.2.2.2
   have st := m.2.1.stage_l Z
   have dr := ZF.v_ordinal_height_l Z hv st.ordinal (rd_triple_mem_l code (v_transitive_l I hv) tv).1
-  obtain_dep ⟨ρ, _, suc⟩ := KP.ordinal_successor_l k (st.ordinal.mem g.1)
+  haveₛ⟨ρ, _, suc⟩ := KP.ordinal_successor_l k (st.ordinal.mem g.1)
   have lt := oc_succ_in_lim_l k st.limit_l g.1 suc
   have small := lim.1.transitive r rδ ρ ((v_ordinal_l I hv).transitive D dr ρ lt)
   exact (dj_mouse_construct_self_l Z A).transitive_l Z ((basis t).mpr

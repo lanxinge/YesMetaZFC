@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Hull.FamilyCollapse
 import YesMetaZFC.SetTheory.Pmax.Condition.CollapseHistory
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationPrecipForce
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationGeneric
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原条件、准备偏序和参数树族的同一次同步坍塌 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -25,15 +26,15 @@ private theoremₛ co_order_pull_l {ω D C c R a T j Q U Q' U'}
       Rd_entry_d x y U ↔ Rd_entry_d a b U' := by balance [map.entry_l Z]
   refine ⟨?_,?_,?_⟩
   · intro x hx
-    obtain_dep ⟨a,ha,xa⟩ := point x hx
+    haveₛ⟨a,ha,xa⟩ := point x hx
     exact (edge xa xa).mpr (order.refl a ha)
   · intro x y z hx hy hz xy yz
-    obtain_dep ⟨a,ha,xa⟩ := point x hx
-    obtain_dep ⟨b,hb,yb⟩ := point y hy
-    obtain_dep ⟨c,hc,zc⟩ := point z hz
+    haveₛ⟨a,ha,xa⟩ := point x hx
+    haveₛ⟨b,hb,yb⟩ := point y hy
+    haveₛ⟨c,hc,zc⟩ := point z hz
     exact (edge xa zc).mpr (order.trans a b c ha hb hc ((edge xa yb).mp xy) ((edge yb zc).mp yz))
   · intro x hx xQ
-    obtain_dep ⟨a,ha,xa⟩ := point x hx
+    haveₛ⟨a,ha,xa⟩ := point x hx
     exact map.1.2 x Q Q' (order.zero a ha ((edge xa qq).mp xQ) ▸ xa) qq
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
@@ -136,43 +137,43 @@ theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ
       (s : Co_c1_seed_d CM ω Ω z c X κ J r h.ns C) (e e₀ : M.Domain),
       certify s e ∧ Rd_entry_d e₀ e h.shells.j ∧
       (∀ i, Rd_entry_d (h.v i) (s.v i) h.shells.j) ∧ (∀ x, M.mem x X → Rd_entry_d x x h.shells.j) := by
-  obtain_dep ⟨wχ,Ωχ,q',t',p',pow,ns,ord,top,size,qC,tC,cut,concrete,px,pC,nS,nC,budget⟩ :=
-    (fillₛ co_woodin_ma_hchi_data_l via [])
+  haveₛ⟨wχ,Ωχ,q',t',p',pow,ns,ord,top,size,qC,tC,cut,concrete,px,pC,nS,nC,budget⟩ :=
+    co_woodin_ma_hchi_data_l via []
   have trC := ZF.h_transitive_l I Z hC
   have trK := ZF.h_transitive_l I Z hK
   have trH := ZF.h_transitive_l I Z hH
   have cH := trH K kH C cK
   have wC := ZF.h_ordinal_l I Z reg.isLimitOrdinal hC wχ
   have ΩC := ZF.h_ordinal_l I Z reg.isLimitOrdinal hC Ωχ
-  obtain_dep ⟨s,e,eC,ce⟩ := seed nS Ωχ px pC
-  obtain_dep ⟨p₀,p₀v,p₀code⟩ := s.original
-  obtain_dep ⟨u,uC,inj⟩ := s.count
-  obtain_dep ⟨L,J₀,LC,JC,prod₀,fn,table⟩ := kq_pair_hmem_l Z hw reg.isLimitOrdinal wχ hC
+  haveₛ⟨s,e,eC,ce⟩ := seed nS Ωχ px pC
+  haveₛ⟨p₀,p₀v,p₀code⟩ := s.original
+  haveₛ⟨u,uC,inj⟩ := s.count
+  haveₛ⟨L,J₀,LC,JC,prod₀,fn,table⟩ := kq_pair_hmem_l Z hw reg.isLimitOrdinal wχ hC
   let hs : Fin 8 → M.Domain := fun i => [s.p,q',t',p',Ω,L,J₀,e].get i
   have memC : ∀ i, M.mem (hs i) C := by rowₛ [s.inside, trC q' qC p' top.1]
-  obtain_dep ⟨S,finite,read⟩ := ZF.finite_params_l I Z hw hs
+  haveₛ⟨S,finite,read⟩ := ZF.finite_params_l I Z hw hs
   have sub : M.MemberSubset S H := fun x hx => by
     obtain ⟨i,rfl⟩ := (read x).mp hx
     balance [trH, memC]
   obtain ⟨h⟩ := fillₛ mh_family_collapse_l via [reg.isLimitOrdinal, ZF.finite_countable_l I Z hw finite]
   have move {y} (hy : M.mem y S) (yc : M.mem y C) :
       ∃ x, Rd_entry_d x y h.j ∧ Rd_entry_d x y h.l := by
-    obtain_dep ⟨x, _, p, hp, mem⟩ := h.iso₀.function.2.1 y ((h.cut₀ y).mpr ⟨h.seed y hy,yc⟩)
+    haveₛ⟨x, _, p, hp, mem⟩ := h.iso₀.function.2.1 y ((h.cut₀ y).mpr ⟨h.seed y hy,yc⟩)
     exact ⟨x,(h.inv₀ y x).mpr ⟨p,hp,mem⟩,(h.inv₁ y x).mpr ⟨p,hp,h.extends_map p mem⟩⟩
   have mark (i : Fin 8) : M.mem (hs i) S := (read _).mpr ⟨i,rfl⟩
-  obtain_dep ⟨a₀,aj,_⟩ := move (mark 0) s.inside
-  obtain_dep ⟨q,qj,ql⟩ := move (mark 1) qC
-  obtain_dep ⟨t,tj,tl⟩ := move (mark 2) tC
-  obtain_dep ⟨p,pj,pl⟩ := move (mark 3) (memC 3)
-  obtain_dep ⟨e₀,ej,_⟩ := move (mark 7) eC
+  haveₛ⟨a₀,aj,_⟩ := move (mark 0) s.inside
+  haveₛ⟨q,qj,ql⟩ := move (mark 1) qC
+  haveₛ⟨t,tj,tl⟩ := move (mark 2) tC
+  haveₛ⟨p,pj,pl⟩ := move (mark 3) (memC 3)
+  haveₛ⟨e₀,ej,_⟩ := move (mark 7) eC
   have tc := co_order_pull_l CM hw h.trD trC h.src₀ dst₀ h.map₀ qj tj ord
   have pq : M.mem p q := (h.map₀.member_l I Z hw h.src₀ dst₀ pj qj).mpr top.1
-  obtain_dep ⟨v',code,images,cert',pins,eq,count,diag,line,steps,last,trlast,mLast,jLast,κj,Jj,rj,endMap,trace,_,fixed⟩ :=
+  haveₛ⟨v',code,images,cert',pins,eq,count,diag,line,steps,last,trlast,mLast,jLast,κj,Jj,rj,endMap,trace,_,fixed⟩ :=
     co_condition_history_collapse_l Z hw reg.isLimitOrdinal hC h.trD
       (h.map₀.1.1.input_mem_of_pairMember h.omega₀) h.src₀ dst₀ h.map₀ aj s.code s.cert s.omega s.root root.model.1 root.kp
       s.prod s.ops s.codes s.support s.pins uC inj (s.height.symm ▸ Ωχ) (s.height.symm ▸ px) pC (s.height.symm ▸ s.ns.symm ▸ nS)
   have big {x y} (xy : Rd_entry_d x y h.j) : Rd_entry_d x y h.l := by
-    obtain_dep ⟨p,hp,mem⟩ := (h.inv₀ y x).mp xy
+    haveₛ⟨p,hp,mem⟩ := (h.inv₀ y x).mp xy
     exact (h.inv₁ y x).mpr ⟨p,hp,h.extends_map p mem⟩
   have wa : M.mem a₀ h.D := h.map₀.1.1.input_mem_of_pairMember aj
   have wq : M.mem q h.D := h.map₀.1.1.input_mem_of_pairMember qj
@@ -180,7 +181,7 @@ theoremₛ co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ
   have κj' : Rd_entry_d (v' 18) Ω h.j := s.height ▸ images 18
   have ⟨lN,jN,_,_⟩ := h.tables L J₀ (mark 5) (mark 6) prod₀ fn
   haveₛ tall := h.height via []
-  obtain_dep ⟨g,pg,_,gD,gN⟩ := co_preparation_generic_l Z hw (ZFC.dc_l I CM hw) reg.isLimitOrdinal hC
+  haveₛ⟨g,pg,_,gD,gN⟩ := co_preparation_generic_l Z hw (ZFC.dc_l I CM hw) reg.isLimitOrdinal hC
     dst₁ trK h.src₁ h.trN h.map₁ ((h.inv₁ C h.D).mpr h.cut_entry) h.src₀ h.trD
     h.kpD h.kpN h.count wq wt tc pq
   have pin i : M.mem (co_fixed_slots_l v' i) (v' 28) := by

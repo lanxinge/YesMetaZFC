@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace ProjectDecode
 theoremₛ unarySchema_encode_of_decode {n} {input} {schema}
     (h : unarySchema n input = some schema) : ProjectEncode.formula schema.code.erase = input := by
-  obtain_dep ⟨body, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨body, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
   have hClosed := (SchemaBody.decode_spec _ _ _ hBody).1
   simp only [dite_eq_left hClosed, Option.some.injEq] at hResult
   cases hResult
@@ -27,7 +27,7 @@ theoremₛ unarySchema_encode_of_decode {n} {input} {schema}
 
 theoremₛ binarySchema_encode_of_decode {n} {input} {schema}
     (h : binarySchema n input = some schema) : ProjectEncode.formula schema.code.erase = input := by
-  obtain_dep ⟨body, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨body, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
   have hClosed := (SchemaBody.decode_spec _ _ _ hBody).1
   simp only [dite_eq_left hClosed, Option.some.injEq] at hResult
   cases hResult
@@ -93,7 +93,7 @@ theoremₛ decode_eq_some_iff (packet certificate) :
     decode packet = some certificate ↔ NatPacket.encode (zfc_base_axiom_encode certificate) = packet := by
   constructor
   · intro h
-    obtain_dep ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
+    haveₛ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
     rw [zfc_base_axiom_encode_of_decode hCertificate]
     balance [NatPacket.encode_of_decode]
   · intro h
@@ -113,7 +113,7 @@ theoremₛ schema_actual (packet) :
 theoremₛ schema_success (packet output) (h : SchemaPacket.run packet = some output) :
     run packet = some output := by
   rw [SchemaPacket.run_eq_actual, schema_actual] at h
-  obtain_dep ⟨certificate, hCertificate, hOutput⟩ := Option.bind_eq_some_iff.mp h
+  haveₛ⟨certificate, hCertificate, hOutput⟩ := Option.bind_eq_some_iff.mp h
   have hConclusion : conclusion certificate = output := by
     cases certificate <;> simp [SchemaPacket.schemaConclusion] at hOutput
     all_goals exact hOutput
@@ -218,7 +218,7 @@ theoremₛ negative_at_tree (packet output) (h : run packet ≠ some output) :
     ⊢ₘ[intrinsic_zfc_theory] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
   have hNeg := negative packet (treeValue output) (by
     intro hMap
-    obtain_dep ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
+    haveₛ⟨result, hResult, hCode⟩ := Option.map_eq_some_iff.mp hMap
     exact h (treeValue_injective hCode ▸ hResult))
   -- 先将实例化推过否定，随后直接使用二元条件的代入定理。
   have h := FirstOrder.Derives.eq_subst

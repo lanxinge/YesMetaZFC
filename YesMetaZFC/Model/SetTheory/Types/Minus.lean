@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.LargestSet
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 类型向前一秩层限制的纯语法代码
 
@@ -30,17 +31,17 @@ set_predicate Sr_minus_d / sr_minus_m (ω F n r G m u) in M using I :=
 
 theoremₛ sr_minus_build_l (hZF : M.Models ZF) {ω F n r} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : ∃ m G u, Sr_minus_d I ω F n r G m u := by
-  obtain_dep ⟨b, m, G, T, hb, bound, state⟩ := sr_compile_l I hZF hω hF
+  haveₛ⟨b, m, G, T, hb, bound, state⟩ := sr_compile_l I hZF hω hF
   chaseₛ [state.map] at r as ⟨v, hv, hrv⟩
-  obtain_dep ⟨m₁, G₁, w, h₁, top⟩ := sr_top_build_l I hZF hω hb state.program
-  obtain_dep ⟨m₂, G₂, t, h₂, conj⟩ := sr_and_build_l I hZF hω h₁.program h₁.root (h₁.span v hv)
-  obtain_dep ⟨l, H, h₃, ex⟩ := sr_ex_add_l I hZF hω h₂.program hb h₂.root
+  haveₛ⟨m₁, G₁, w, h₁, top⟩ := sr_top_build_l I hZF hω hb state.program
+  haveₛ⟨m₂, G₂, t, h₂, conj⟩ := sr_and_build_l I hZF hω h₁.program h₁.root (h₁.span v hv)
+  haveₛ⟨l, H, h₃, ex⟩ := sr_ex_add_l I hZF hω h₂.program hb h₂.root
   exact_pack ⟨l, H, m₂, b, T, v, w, t, hb, bound, state.extend_l I ((h₁.comp I h₂).comp I h₃),
     hrv, top.extend_l I (h₂.comp I h₃), conj.extend_l I h₃, ex⟩
 
 theoremₛ Sr_minus_d.program_l {ω F n r G m u} (h : Sr_minus_d I ω F n r G m u) :
     Sfm_d I ω m G ∧ M.mem u m := by
-  obtain_dep ⟨_, _, _, _, _, _, _, state, _, _, _, c, hc, _⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, state, _, _, _, c, hc, _⟩ := h
   exact ⟨state.program, (state.program.2.1.2.2 u).mpr ⟨c, hc⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -60,7 +61,7 @@ theoremₛ Sr_minus_d.correct_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S 
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hY : M.TransitiveSet Y) (top : Sr_top_d Y X)
     (hE : M.IsFunctionSpace I E ω X) (hD : M.IsFunctionSpace I D ω Y) (hf : M.mem f E) :
     Ssat_d I X R E F n r f ↔ Ssat_d I Y S D G m u f := by
-  obtain_dep ⟨b, T, v, w, t, hb, bound, state, hrv, topcode, conj, cu, hcu, op⟩ := h
+  haveₛ⟨b, T, v, w, t, hb, bound, state, hrv, topcode, conj, cu, hcu, op⟩ := h
   have sub := hY X top.1
   have context := sr_context_l I hm hn sub top.1 hE hD
   haveₛ row := state.correct_l via [state.map.input_mem_of_pairMember hrv]
@@ -77,12 +78,12 @@ theoremₛ Sr_minus_d.correct_l (hZF : M.Models ZF) {ω F n r G m u c X R d Y S 
   rw [(fillₛ ssat_exists_l via [state.program])]
   constructor
   · intro truth
-    obtain_dep ⟨g, update, fn⟩ := senv_update_exists_l I hZF fg hb top.1
+    haveₛ⟨g, update, fn⟩ := senv_update_exists_l I hZF fg hb top.1
     have agree := update.agree_l I (KP.mem_irrefl_d (ZF.modelsKP hZF) b)
     exact ⟨X, g, top.1, update, (read X g top.1 update).mpr
       ⟨top, (row f g hf ((hD g).mpr fn) ((update.2 b X).mpr (Or.inl ⟨rfl, rfl⟩)) agree).mp truth⟩⟩
   · rintro ⟨Z, g, hZ, update, truth⟩
-    obtain_dep ⟨top', truth'⟩ := (read Z g hZ update).mp truth
+    haveₛ⟨top', truth'⟩ := (read Z g hZ update).mp truth
     have eq := top'.unique_l hZF.1 top
     subst Z
     exact (row f g hf ((hD g).mpr (update.function_l I fg hb top.1))
@@ -101,8 +102,8 @@ theoremₛ Sr_minus_d.satisfies_l (hZF) {ω F n r G m u c X R d Y S a a' f}
       (satisfies_decode_l I hZF.1 hn.1 ha' hD).symm)
 
 theoremₛ sr_minus_formula_l (hZF) {ω a n F r} (hω ha) : ∃ a' m G u, Sformula_d I ω a' m G u ∧ Sr_minus_d I ω F n r G m u := by
-  obtain_dep ⟨m, G, u, h⟩ := sr_minus_build_l I hZF hω ha.2.1 ha.2.2
-  obtain_dep ⟨a', code⟩ := I.total G u
+  haveₛ⟨m, G, u, h⟩ := sr_minus_build_l I hZF hω ha.2.1 ha.2.2
+  haveₛ⟨a', code⟩ := I.total G u
   have shape := h.program_l I
   exact_pack ⟨a', m, G, u, ⟨code, shape.1, shape.2⟩, h⟩
 
@@ -124,7 +125,7 @@ set_predicate Tm_code_d / tm_code_m (ω z z') in M using I :=
 
 theoremₛ Tm_code_d.natural_l (hZF : M.Models ZF) {ω z w} (hω : M.IsOmega ω)
     (h : Tm_code_d I ω z w) : M.mem z ω ∧ M.mem w ω := by
-  obtain_dep ⟨_, _, _, _, _, _, _, _, hz, hw, _⟩ := h
+  haveₛ⟨_, _, _, _, _, _, _, _, hz, hw, _⟩ := h
   exact ⟨sc_num_natural_l I hZF hω hz, sc_num_natural_l I hZF hω hw⟩
 
 set_predicate Tm_query_d / tm_query_m (ω p q) in M using I :=
@@ -177,12 +178,12 @@ variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ Tt_pool_d.slots_l {ω n U D} (h : Tt_pool_d I ω n U D) : Tt_slots_d ω D := by
-  obtain_dep ⟨N, E, _, _, prod⟩ := h
+  haveₛ⟨N, E, _, _, prod⟩ := h
   intro p z e w hp _ hw code
-  obtain_dep ⟨z', _, e', he, cp⟩ := (prod p).mp hp
-  obtain_dep ⟨ez, ee⟩ := kpair_injective_l M cp code
+  haveₛ⟨z', _, e', he, cp⟩ := (prod p).mp hp
+  haveₛ⟨ez, ee⟩ := kpair_injective_l M cp code
   subst z' e'
-  obtain_dep ⟨q, cq⟩ := (I).total w e
+  haveₛ⟨q, cq⟩ := (I).total w e
   exact ⟨q, (prod q).mpr ⟨w, hw, e, he, cq⟩, cq⟩
 
 theoremₛ Smap_d.type_slots_l {ω X R c Y S d j D D'}
@@ -208,30 +209,30 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ tm_query_exists_l {ω p z e a} (hω : M.IsOmega ω) (hp : (I).Codes p z e)
     (hz : Sc_num_d I ω a z) : ∃ q, Tm_query_d I ω p q := by
   have code := hz
-  obtain_dep ⟨n, F, r, _, _, ha, _⟩ := code
-  obtain_dep ⟨a', m, G, u, ha', lower⟩ := sr_minus_formula_l I hZF hω ha
+  haveₛ⟨n, F, r, _, _, ha, _⟩ := code
+  haveₛ⟨a', m, G, u, ha', lower⟩ := sr_minus_formula_l I hZF hω ha
   obtainₛ z' from sc_num_exists_l I hZF hω ha'
   obtainₛ q from (I).total z' e
   balance via []
 
 theoremₛ Tm_query_d.pool_l {ω p q n U D} (hω)
     (h : Tm_query_d I ω p q) (pool : Tt_pool_d I ω n U D) (hp : M.mem p D) : M.mem q D := by
-  obtain_dep ⟨z, e, z', cp, cq, _, a', _, _, _, _, _, _, _, hz', _⟩ := h
-  obtain_dep ⟨N, E, _, _, prod⟩ := pool
-  obtain_dep ⟨v, _, s, he, code⟩ := (prod p).mp hp
-  obtain_dep ⟨ez, ee⟩ := (I).injective code cp
+  haveₛ⟨z, e, z', cp, cq, _, a', _, _, _, _, _, _, _, hz', _⟩ := h
+  haveₛ⟨N, E, _, _, prod⟩ := pool
+  haveₛ⟨v, _, s, he, code⟩ := (prod p).mp hp
+  haveₛ⟨ez, ee⟩ := (I).injective code cp
   subst v s
   exact (prod q).mpr ⟨z', sc_num_natural_l I hZF hω hz', e, he, cq⟩
 
 theoremₛ Tm_query_d.slots_l {ω p q D} (hω h) (slots : Tt_slots_d ω D) : M.mem p D ↔ M.mem q D := by
-  obtain_dep ⟨z, e, w, cp, cq, code⟩ := h
+  haveₛ⟨z, e, w, cp, cq, code⟩ := h
   have zw := code.natural_l I hZF hω
   constructor
   · intro hp
-    obtain_dep ⟨q', hq', cq'⟩ := slots p z e w hp zw.1 zw.2 cp
+    haveₛ⟨q', hq', cq'⟩ := slots p z e w hp zw.1 zw.2 cp
     exact kpair_unique_l M hZF.1 cq' cq ▸ hq'
   · intro hq
-    obtain_dep ⟨p', hp', cp'⟩ := slots q w e z hq zw.2 zw.1 cq
+    haveₛ⟨p', hp', cp'⟩ := slots q w e z hq zw.2 zw.1 cq
     exact kpair_unique_l M hZF.1 cp' cp ▸ hp'
 
 theoremₛ Tm_query_d.sat_l {ω c X R d Y S n s δ p q z b e a f}
@@ -240,8 +241,8 @@ theoremₛ Tm_query_d.sat_l {ω c X R d Y S n s δ p q z b e a f}
     (hp) (hz : M.mem z ω) (hb : M.mem b ω) (he : M.IsDomainOf I b e)
     (ha : Tn_assign_d n s δ e a) (hf : Senv_fill_d I ω δ b a f) (ff : Fn0_d ω X f) :
     Tt_query_d I ω c n s δ p ↔ Tt_query_d I ω d n s δ q := by
-  obtain_dep ⟨z₀, e₀, z', cp, cq, c₀, c₁, l, F, r, m, G, u, code₀, code₁, form₀, form₁, lower⟩ := h
-  obtain_dep ⟨ez, ee⟩ := (I).injective cp hp
+  haveₛ⟨z₀, e₀, z', cp, cq, c₀, c₁, l, F, r, m, G, u, code₀, code₁, form₀, form₁, lower⟩ := h
+  haveₛ⟨ez, ee⟩ := (I).injective cp hp
   subst z₀ e₀
   exact (tt_query_decode_l I (ZF.modelsKP hZF) hp hz hb he ha hf).trans
     ((sc_sat_decode_l I hZF hω code₀).trans ((fillₛ lower.satisfies_l via
@@ -254,16 +255,16 @@ theoremₛ Tt_realized_d.minus_l {ω d Y S n s δ U D t X} (hω)
     (hY top) (tuple : Fn0_d n X s)
     (point : M.mem δ X) (constants : M.MemberSubset U X) : ∃ c R u,
       Smem_d I c X R ∧ Tm_minus_d I ω D t u ∧ Tt_realized_d I ω c X R n s δ U D u := by
-  obtain_dep ⟨c, R, code⟩ := smdl_membership_l I hZF ⟨δ, point⟩
-  obtain_dep ⟨u, truth, _⟩ := tt_truth_exists_l I hZF ω c n s δ D
+  haveₛ⟨c, R, code⟩ := smdl_membership_l I hZF ⟨δ, point⟩
+  haveₛ⟨u, truth, _⟩ := tt_truth_exists_l I hZF ω c n s δ D
   refine_pack ⟨c, R, u, code, ?_, code.1, h.finite, tuple, point, constants, h.pool, truth⟩
   intro p
   refine (truth p).trans (and_congr_right fun hpD => ?_)
-  obtain_dep ⟨z, b, e, a, f, hp, hz, hb, he, ha, hf, ff, decode⟩ :=
+  haveₛ⟨z, b, e, a, f, hp, hz, hb, he, ha, hf, ff, decode⟩ :=
     Tt_pool_d.realize_l hZF (c := c) hω h.finite tuple point constants h.pool hpD
   constructor
   · intro hp'
-    obtain_dep ⟨a₀, code₀, _⟩ := decode.mp hp'
+    haveₛ⟨a₀, code₀, _⟩ := decode.mp hp'
     obtainₛ q from fillₛ tm_query_exists_l via []
     exact ⟨q, hq, (h.truth q).mpr ⟨hq.pool_l hZF hω h.pool hpD,
       (hq.sat_l hZF hω code model hY top hp hz hb he ha hf ff).mp hp'⟩⟩
@@ -288,7 +289,7 @@ theoremₛ tm_minus_project_l {ω D E t t₀ u} (hω)
     have qt := ((cut q).mp hq).2
     exact ⟨hp, (h p).mpr ⟨by balance [Iff.mpr, code.slots_l, sub] , q, code, qt⟩⟩
   · rintro ⟨hp, hu⟩
-    obtain_dep ⟨_, q, code, hq⟩ := (h p).mp hu
+    haveₛ⟨_, q, code, hq⟩ := (h p).mp hu
     balance [code.slots_l]
 
 end YesMetaZFC.SetTheory.Internal

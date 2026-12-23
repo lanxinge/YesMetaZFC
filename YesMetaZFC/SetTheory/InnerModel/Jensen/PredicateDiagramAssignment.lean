@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDiagramBound
 import YesMetaZFC.SetTheory.CountableSelection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低表上赋标签和实际嵌入的等价性
 
@@ -57,26 +58,26 @@ theoremₛ Rdg_table_d.assign_l (fs : Fn0_d U D s) (comp : Cp0_d U D X s f g)
     (fin : Ra_fin_map_d k U Q X P g) (card : Ra_cards_d U X g) :
     Rdg_assign_d ω U Q E D B R s := by
   have entry {u a} (ua : Rd_entry_d u a s) : ∃ x, Rd_entry_d a x f ∧ Rd_entry_d u x g := by
-    obtain_dep ⟨x,_,ax⟩ := tab.1.2.1 a (fs.bound_l ua).2
+    haveₛ⟨x,_,ax⟩ := tab.1.2.1 a (fs.bound_l ua).2
     exact ⟨x,ax,(comp.value_l fs tab.1 ua).mpr ax⟩
   refine ⟨fs,?_⟩
   intro i iw u _ v _ w _ t _ a _ b _ c _ h _ ua vb wc th test
-  obtain_dep ⟨x,ax,ux⟩ := entry ua
-  obtain_dep ⟨y,by',vy⟩ := entry vb
-  obtain_dep ⟨z,cz,wz⟩ := entry wc
-  obtain_dep ⟨r,hr,tr⟩ := entry th
+  haveₛ⟨x,ax,ux⟩ := entry ua
+  haveₛ⟨y,by',vy⟩ := entry vb
+  haveₛ⟨z,cz,wz⟩ := entry wc
+  haveₛ⟨r,hr,tr⟩ := entry th
   exact (tab.read_l k iw ax by' cz hr).mpr
     ((rdg_record_iff_l k hw cx eu).mp (fin.record_l k card ux vy wz tr) i iw test)
 
 theoremₛ Rdg_assign_d.evaluate_l (h : Rdg_assign_d ω U Q E D B R s) :
     ∃ g, Cp0_d U D X s f g ∧ Ra_fin_map_d k U Q X P g ∧ Ra_cards_d U X g := by
-  obtain_dep ⟨g,comp⟩ := cp0_exists_l k h.1 tab.1
+  haveₛ⟨g,comp⟩ := cp0_exists_l k h.1 tab.1
   refine ⟨g,comp,ra_record_map_l k (fn0_function_l k comp.1) ?_⟩
   intro u v w t x y z r ux vy wz tr
-  obtain_dep ⟨a,ua,ax⟩ := (comp.entry_l h.1 tab.1).mp ux
-  obtain_dep ⟨b,vb,by'⟩ := (comp.entry_l h.1 tab.1).mp vy
-  obtain_dep ⟨c,wc,cz⟩ := (comp.entry_l h.1 tab.1).mp wz
-  obtain_dep ⟨m,tm,mr⟩ := (comp.entry_l h.1 tab.1).mp tr
+  haveₛ⟨a,ua,ax⟩ := (comp.entry_l h.1 tab.1).mp ux
+  haveₛ⟨b,vb,by'⟩ := (comp.entry_l h.1 tab.1).mp vy
+  haveₛ⟨c,wc,cz⟩ := (comp.entry_l h.1 tab.1).mp wz
+  haveₛ⟨m,tm,mr⟩ := (comp.entry_l h.1 tab.1).mp tr
   refine (rdg_record_iff_l k hw cx eu).mpr fun i iw test => (tab.read_l k iw ax by' cz mr).mp ?_
   balance [h.2, h.1.bound_l]
 
@@ -86,16 +87,16 @@ theoremₛ Rdg_table_d.labels_l (dc : Dc_d I ω) (small : M.CardinalLessOrEqual 
     ∃ s, Rdg_assign_d ω U Q E D B R s ∧ Cp0_d U D X s f g := by
   obtainₛ T,add := ⟪U ∪ D⟫
   obtainₛ W,rel,read := ⟪u,a ∈ T | ∃ x, rd_entry0_sat_l(u,x,g) ∧ rd_entry0_sat_l(a,x,f)⟫ using I
-  obtain_dep ⟨s,fs,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := D) (R := W) (by
+  haveₛ⟨s,fs,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := D) (R := W) (by
     intro u hu
-    obtain_dep ⟨x,_,ux⟩ := fin.inject.1.2.2 u hu
-    obtain_dep ⟨a,ax⟩ := cover u x ux
+    haveₛ⟨x,_,ux⟩ := fin.inject.1.2.2 u hu
+    haveₛ⟨a,ax⟩ := cover u x ux
     have ad := (tab.1.bound_l ax).1
     exact ⟨a,ad,(read u a).mpr ⟨(add u).mpr (.inl hu),(add a).mpr (.inr ad),x,ux,ax⟩⟩)
   have comp : Cp0_d U D X s f g := by
     refine ⟨fn0_of_function_l k fin.inject.1,fun u hu => ?_⟩
-    obtain_dep ⟨a,ad,ua⟩ := fs.2.1 u hu
-    obtain_dep ⟨_,_,x,ux,ax⟩ := (read u a).mp (pick u a ua)
+    haveₛ⟨a,ad,ua⟩ := fs.2.1 u hu
+    haveₛ⟨_,_,x,ux,ax⟩ := (read u a).mp (pick u a ua)
     exact ⟨a,ad,x,(tab.1.bound_l ax).2,ua,ax,ux⟩
   exact ⟨s,(fillₛ tab.assign_l via []),comp⟩
 

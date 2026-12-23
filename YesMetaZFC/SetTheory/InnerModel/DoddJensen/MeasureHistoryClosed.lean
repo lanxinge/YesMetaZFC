@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureClosedImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 沿整条迭代历史保持初段复制的满性
 -/
@@ -19,14 +20,14 @@ theoremₛ Dj_history_d.lift_l {j y b T W d S}
     ∃ i f x, M.mem i j ∧ It_map_d G i j f ∧ Rd_entry_d x y f := by
   have hj := (h.index_domain j).mpr ⟨b, sj.1⟩
   have sub := h.diagram.order.ordinal.transitive j hj
-  obtain_dep ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
+  haveₛ⟨_, q, _, _, _, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
   have old := h.prefix_l lim.1 sub pref
-  obtain_dep ⟨a, aj⟩ := lim.2.1
-  obtain_dep ⟨g, ag⟩ := h.map_l (sub a aj) hj (.inr aj)
-  obtain_dep ⟨c, A, R, ac, sm⟩ := old.diagram.model_l aj
-  obtain_dep ⟨_, _, B, _, _, src⟩ := old.measured_l ac sm
+  haveₛ⟨a, aj⟩ := lim.2.1
+  haveₛ⟨g, ag⟩ := h.map_l (sub a aj) hj (.inr aj)
+  haveₛ⟨c, A, R, ac, sm⟩ := old.diagram.model_l aj
+  haveₛ⟨_, _, B, _, _, src⟩ := old.measured_l ac sm
   let u : Dj_lim_node_m I q P := ⟨a, c, A, B, R, g, ac, (legs a g).mpr ⟨aj, ag⟩, src.2⟩
-  obtain_dep ⟨r, _, x, _, _, _, xy⟩ := access.lift u y yt
+  haveₛ⟨r, _, x, _, _, _, xy⟩ := access.lift u y yt
   have ig := (legs r.index r.map).mp r.map_in
   balance [ig.1, ig.2]
 
@@ -49,7 +50,7 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
       ∀ y, M.mem y T → ∃ x, Rd_entry_d x y q := by
   let o := h.diagram.order.ordinal
   have sd := (dj_copy_check_iff_l Z s h).mp rec.1
-  obtain_dep ⟨d₀, X₀, U₀, d', S', root⟩ := h.at_l hz
+  haveₛ⟨d₀, X₀, U₀, d', S', root⟩ := h.at_l hz
   obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   let φ : UnarySchema 4 := ⟨closedₛ dj_copy_onto_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest⟩
   let ρ : Env M 4 := ⟨fun i => [G,J,z,Y].get i, fun _ => Y⟩
@@ -65,12 +66,11 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
     subst j
     haveₛ e := h.diagram.identity via []
     balance via [rec.2]
-  · obtain_dep ⟨p, ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
-    obtain_dep ⟨a, A, W, c, R, b, H, P, d, S, A', H', si, ti, _, ⟨e, R', je, sm⟩, copy⟩ :=
-      rec.2.2.1 i j p q ip jq sc
-    obtain_dep ⟨b', P', _, tj, _, _⟩ := h.measured_l je ((smdl0_iff_l k).mp sm)
-    obtain_dep ⟨g, ig, next⟩ := fillₛ h.successor via []
-    obtain_dep ⟨u, C, zu, yc, _, ct⟩ := fillₛ h.factor_l via [ig]
+  · haveₛ⟨p, ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
+    haveₛ⟨a, A, W, c, R, b, H, P, d, S, A', H', si, ti, _, ⟨e, R', je, sm⟩, copy⟩ := rec.2.2.1 i j p q ip jq sc
+    haveₛ⟨b', P', _, tj, _, _⟩ := h.measured_l je ((smdl0_iff_l k).mp sm)
+    haveₛ⟨g, ig, next⟩ := h.successor via []
+    haveₛ⟨u, C, zu, yc, _, ct⟩ := h.factor_l via [ig]
     obtain ⟨eq, ab, fixed⟩ := rec.identify_l Z s h hz zero yx tr inc si ti zu yc ip
       ((sat i).mp (ih i ij) u C p zu yc ip)
     subst C b
@@ -78,20 +78,20 @@ theoremₛ covers_l (closed : Dj_low_closed_d D Y X) :
     exact copy.covers_l Z (h.stages i a H P d S ti).1 ah (s.stages i a A W c R si).1.index
       (fillₛ h.low_closed_l via [ti]) fixed next ct
   · intro y hy
-    obtain_dep ⟨b, H, P, d, S, tj⟩ := h.at_l hj
-    obtain_dep ⟨_, _, lh⟩ := (h.stages j b H P d S tj).1.level
+    haveₛ⟨b, H, P, d, S, tj⟩ := h.at_l hj
+    haveₛ⟨_, _, lh⟩ := (h.stages j b H P d S tj).1.level
     have th := (h.arrow_function_l zf root tj).output_mem_of_pairMember yt
-    obtain_dep ⟨i, g, v, ij, ig, vy⟩ := h.lift_l Z lim tj (ja_value_trans_l kp lh T th y hy)
+    haveₛ⟨i, g, v, ij, ig, vy⟩ := h.lift_l Z lim tj (ja_value_trans_l kp lh T th y hy)
     have hi := o.transitive j hj i ij
-    obtain_dep ⟨p, ip⟩ := (sd.domain i).mp hi
-    obtain_dep ⟨u, C, zu, yc, _, ct⟩ := fillₛ h.factor_l via [ig]
-    obtain_dep ⟨x, xv⟩ := (sat i).mp (ih i ij) u C p zu yc ip v ((h.mem_iff_l ig vy ct).mpr hy)
-    obtain_dep ⟨a, A, W, c, R, si⟩ := s.at_l hi
-    obtain_dep ⟨a', A', W', c', R', sj⟩ := s.at_l hj
-    obtain_dep ⟨_, _, _, ic, sm⟩ := h.diagram.model_l hi
-    obtain_dep ⟨t, it⟩ := s.map_l hi hj (.inr ij)
-    obtain_dep ⟨_, B₀, src⟩ := s.stages i a A W c R si
-    obtain_dep ⟨_, _, _, _, _, dst⟩ := h.measured_l ic sm
+    haveₛ⟨p, ip⟩ := (sd.domain i).mp hi
+    haveₛ⟨u, C, zu, yc, _, ct⟩ := h.factor_l via [ig]
+    haveₛ⟨x, xv⟩ := (sat i).mp (ih i ij) u C p zu yc ip v ((h.mem_iff_l ig vy ct).mpr hy)
+    haveₛ⟨a, A, W, c, R, si⟩ := s.at_l hi
+    haveₛ⟨a', A', W', c', R', sj⟩ := s.at_l hj
+    haveₛ⟨_, _, _, ic, sm⟩ := h.diagram.model_l hi
+    haveₛ⟨t, it⟩ := s.map_l hi hj (.inr ij)
+    haveₛ⟨_, B₀, src⟩ := s.stages i a A W c R si
+    haveₛ⟨_, _, _, _, _, dst⟩ := h.measured_l ic sm
     haveₛ m := sd.stages .. ip si.2.2.1 ic src.2 dst.2
     chaseₛ [(s.arrow_function_l it si sj)] at x as ⟨w, _, xw⟩
     exact ⟨w, sd.square i j p q t g ip jq it ig x v w y xv xw vy⟩

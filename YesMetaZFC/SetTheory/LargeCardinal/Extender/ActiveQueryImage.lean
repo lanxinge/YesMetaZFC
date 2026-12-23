@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.ActiveQuery
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptanceImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共尾像中不能有过高的活动回答
 
@@ -28,19 +29,19 @@ include ob lx map co cl fin
 include Z in
 theoremₛ Eg_limited_d.upper_l (vx : M.MemberSubset V X) (bound : Eg_limited_d X H V) (sub : M.MemberSubset H' X')
     (yes : Eg_yes_d X' H' a x) : ∃ T, M.mem T V ∧ ∃ T', Rd_entry_d T T' j₀ ∧ M.mem x T' := by
-  obtain_dep ⟨p,ph,t,_,tag,ξ,_,γ,_,code⟩ := yes
-  obtain_dep ⟨D,D',dd,_,td,pd⟩ := fin.cover_l Z ⟨β,ob,lx⟩ co [p] (by simpa using sub p ph) ⟨p,sub p ph⟩
+  haveₛ⟨p,ph,t,_,tag,ξ,_,γ,_,code⟩ := yes
+  haveₛ⟨D,D',dd,_,td,pd⟩ := fin.cover_l Z ⟨β,ob,lx⟩ co [p] (by simpa using sub p ph) ⟨p,sub p ph⟩
   have dx := map.inject.1.input_mem_of_pairMember dd
-  obtain_dep ⟨Q,cut⟩ := ra_cut_exists_l k H D
-  obtain_dep ⟨Q',_,qq⟩ := map.inject.1.2.2 Q (cl.2 D dx Q cut)
-  obtain_dep ⟨T,tv,small⟩ := bound D dx
-  obtain_dep ⟨T',_,tt⟩ := map.inject.1.2.2 T (vx _ tv)
+  haveₛ⟨Q,cut⟩ := ra_cut_exists_l k H D
+  haveₛ⟨Q',_,qq⟩ := map.inject.1.2.2 Q (cl.2 D dx Q cut)
+  haveₛ⟨T,tv,small⟩ := bound D dx
+  haveₛ⟨T',_,tt⟩ := map.inject.1.2.2 T (vx _ tv)
   have cover : Eg_responses_d D' Q' T' := by
     transferₛ from (small Q cut) via map.delta using [dd,qq,tt,eg_responses_delta_l] reading eg_responses_sat_l
   have c := se_quad_l.mp code
   have pp := pd p (by simp)
   have tag' := tag
-  obtain_dep ⟨_,_,_,pair⟩ := tag'
+  haveₛ⟨_,_,_,pair⟩ := tag'
   obtain ⟨_,_,ad,xd⟩ := c.mem_l td (pair.mem_l M td pp).2
   exact ⟨T,tv,T',tt,cover a ad x xd (fillₛ Eg_yes_d.restrict_l via [fin.cut dd qq cut])⟩
 

@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.TaggedUnionConstruction
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 基数算术使用的等势构造
 本层收集运算代表元之间的通用双射。第一组接口处理两个不交并上的分片映射；证明生成
@@ -214,8 +215,8 @@ private theoremₛ exists_unionOfTwo_injection
       · balance [hRight.1.1.2, hSecond.2]
   refine ⟨f, fn, ?_⟩
   intro first second output hFirst hSecond
-  obtain_dep ⟨_, hF⟩ := (law first output).mp hFirst
-  obtain_dep ⟨_, hS⟩ := (law second output).mp hSecond
+  haveₛ⟨_, hF⟩ := (law first output).mp hFirst
+  haveₛ⟨_, hS⟩ := (law second output).mp hSecond
   rcases hF with hFL | hFR <;> rcases hS with hSL | hSR
   · balance [hLeft.2, hFL.2, hSL.2]
   · exact False.elim <| hTargetDisjoint output
@@ -258,15 +259,15 @@ theoremₛ equinumerous_cartesianRow
   letₛ (point) f := ⟪value ∈ set ↦ pair ∈ row | sat(value, pair)⟫ using 𝕀 with fn, law
   case value =>
     intro value hValue
-    obtain_dep ⟨pair, hCode⟩ := 𝕀.total tag value
+    haveₛ⟨pair, hCode⟩ := 𝕀.total tag value
     exact ⟨pair, (hRow pair).mpr ⟨value, hValue, hCode⟩, hCode, fun _ hCode' => 𝕀.unique hCode hCode'⟩
   refine ⟨f, ⟨fn, ?_⟩, ?_⟩
   · intro first second pair hFirst hSecond
-    obtain_dep ⟨_, hF⟩ := (law first pair).mp hFirst
-    obtain_dep ⟨_, hS⟩ := (law second pair).mp hSecond
+    haveₛ⟨_, hF⟩ := (law first pair).mp hFirst
+    haveₛ⟨_, hS⟩ := (law second pair).mp hSecond
     exact (𝕀.injective hF hS).2
   · intro pair hPair
-    obtain_dep ⟨value, hValue, hCode⟩ := (hRow pair).mp hPair
+    haveₛ⟨value, hValue, hCode⟩ := (hRow pair).mp hPair
     exact ⟨value, hValue, (law value pair).mpr ⟨hValue, hCode⟩⟩
 /--
 任意不交并可沿分量等势正规化为带标签不交并。
@@ -280,7 +281,7 @@ theoremₛ equinumerous_unionToTaggedUnion
       ℳ.Equinumerous 𝕀 sourceLeft targetLeft) (hRight :
       ℳ.Equinumerous 𝕀 sourceRight targetRight) :
     ℳ.Equinumerous 𝕀 source target := by
-  obtain_dep ⟨_, _, hTargetLeftCopy, hTargetRightCopy, hTargetDisjoint, hTargetUnion⟩ := hTarget
+  haveₛ⟨_, _, hTargetLeftCopy, hTargetRightCopy, hTargetDisjoint, hTargetUnion⟩ := hTarget
   obtain ⟨_, hLeftFunction⟩ := hLeft.trans hZF 𝕀 <| equinumerous_cartesianRow hZF 𝕀 hTargetLeftCopy
   balance [equinumerous_unionOfTwo] via [hRight.trans hZF 𝕀 <| equinumerous_cartesianRow hZF 𝕀 hTargetRightCopy]
 /-- 两个坐标上的单射逐点诱导笛卡尔积之间的单射。 -/
@@ -302,10 +303,10 @@ theoremₛ exists_cartesianProductInjection
   letₛ (point) f := ⟪p ∈ source ↦ q ∈ target | sat(p, q)⟫ using 𝕀 with fn, law
   case value =>
     intro input hInput
-    obtain_dep ⟨a, ha, b, hb, hab⟩ := (hSourceProduct input).mp hInput
+    haveₛ⟨a, ha, b, hb, hab⟩ := (hSourceProduct input).mp hInput
     chaseₛ [hLeft] at a as ⟨c, _, hfa⟩
     chaseₛ [hRight] at b as ⟨d, _, hgb⟩
-    obtain_dep ⟨output, hcd⟩ := 𝕀.total c d
+    haveₛ⟨output, hcd⟩ := 𝕀.total c d
     refine ⟨output, (hTargetProduct output).mpr
       ⟨c, by chaseₛ, d, by chaseₛ, hcd⟩,
       ⟨a, b, c, d, hab, hfa, hgb, hcd⟩, ?_⟩
@@ -316,8 +317,8 @@ theoremₛ exists_cartesianProductInjection
     exact 𝕀.unique hcd hcd'
   refine ⟨f, fn, ?_⟩
   intro first second output hFirst hSecond
-  obtain_dep ⟨_, a, b, c, d, hab, hfa, hgb, hcd⟩ := (law first output).mp hFirst
-  obtain_dep ⟨_, a', b', c', d', hab', hfa', hgb', hcd'⟩ := (law second output).mp hSecond
+  haveₛ⟨_, a, b, c, d, hab, hfa, hgb, hcd⟩ := (law first output).mp hFirst
+  haveₛ⟨_, a', b', c', d', hab', hfa', hgb', hcd'⟩ := (law second output).mp hSecond
   obtain ⟨rfl, rfl⟩ := 𝕀.injective hcd hcd'
   obtain rfl := hLeft.2 a a' c hfa hfa'
   obtain rfl := hRight.2 b b' d hgb hgb'
@@ -353,15 +354,15 @@ theoremₛ equinumerous_cartesianProduct_ordinalMultiplication
   have sat := Definitional.Project.Formula.denote_ordinalMultiplicationValue_iff 𝕀 hZF.1 envₛ[left]
   have coords {input a b} (hInput : ℳ.mem input cartesian) (hCode : 𝕀.Codes input a b) :
       ℳ.mem a left ∧ ℳ.mem b right := by
-    obtain_dep ⟨a', ha', b', hb', hCode'⟩ := (hCartesian input).mp hInput
+    haveₛ⟨a', ha', b', hb', hCode'⟩ := (hCartesian input).mp hInput
     obtain ⟨rfl, rfl⟩ := 𝕀.injective hCode hCode'
     exact ⟨ha', hb'⟩
   letₛ (point) f := ⟪input ∈ cartesian ↦ output ∈ product | sat(input, output)⟫ using 𝕀 with fn, law
   case value =>
     intro input hInput
-    obtain_dep ⟨a, ha, b, hb, hab⟩ := (hCartesian input).mp hInput
-    obtain_dep ⟨block, hBlock, hBlockUniq⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left (hRight.mem hb)
-    obtain_dep ⟨output, hOutput, hOutputUniq⟩ := ordinalAddition_existsUnique hZF 𝕀 block (hLeft.mem ha)
+    haveₛ⟨a, ha, b, hb, hab⟩ := (hCartesian input).mp hInput
+    haveₛ⟨block, hBlock, hBlockUniq⟩ := ordinalMultiplication_existsUnique hZF 𝕀 left (hRight.mem hb)
+    haveₛ⟨output, hOutput, hOutputUniq⟩ := ordinalAddition_existsUnique hZF 𝕀 block (hLeft.mem ha)
     refine ⟨output, (ordinalMultiplication_mem_iff hZF 𝕀 hLeft hRight hProduct).mpr
       ⟨b, hb, block, hBlock, a, ha, hOutput⟩, ⟨a, b, block, hab, hBlock, hOutput⟩, ?_⟩
     rintro output' ⟨a', b', block', hab', hBlock', hOutput'⟩
@@ -370,17 +371,17 @@ theoremₛ equinumerous_cartesianProduct_ordinalMultiplication
     balance [hOutputUniq]
   refine ⟨f, ⟨fn, ?_⟩, ?_⟩
   · intro first second output hFirst hSecond
-    obtain_dep ⟨hFirstIn, a, b, block, hab, hBlock, hOut⟩ := (law first output).mp hFirst
-    obtain_dep ⟨hSecondIn, a', b', block', hab', hBlock', hOut'⟩ := (law second output).mp hSecond
+    haveₛ⟨hFirstIn, a, b, block, hab, hBlock, hOut⟩ := (law first output).mp hFirst
+    haveₛ⟨hSecondIn, a', b', block', hab', hBlock', hOut'⟩ := (law second output).mp hSecond
     obtain ⟨ha, hb⟩ := coords hFirstIn hab
     obtain ⟨ha', hb'⟩ := coords hSecondIn hab'
     obtain ⟨rfl, rfl⟩ := ordinalMultiplication_block_coordinates_unique hZF 𝕀 hLeft ⟨a, ha⟩
       (hRight.mem hb) (hRight.mem hb') hBlock hBlock' ha ha' hOut hOut'
     exact 𝕀.unique hab hab'
   · intro output hOutput
-    obtain_dep ⟨b, hb, block, hBlock, a, ha, hOut⟩ :=
+    haveₛ⟨b, hb, block, hBlock, a, ha, hOut⟩ :=
       (ordinalMultiplication_mem_iff hZF 𝕀 hLeft hRight hProduct).mp hOutput
-    obtain_dep ⟨input, hab⟩ := 𝕀.total a b
+    haveₛ⟨input, hab⟩ := 𝕀.total a b
     have hInput := (hCartesian input).mpr ⟨a, ha, b, hb, hab⟩
     exact ⟨input, hInput, (law input output).mpr ⟨hInput, a, b, block, hab, hBlock, hOut⟩⟩
 /--
@@ -393,7 +394,7 @@ theoremₛ equinumerous_successor_of_omegaSubset
     {𝒞} (𝕀)
     {ω set successor} (hω : ℳ.IsOmega ω) (hOmegaSubset : ℳ.MemberSubset ω set) (hSuccessor : ℳ.SuccessorOf successor set) :
     ℳ.Equinumerous 𝕀 successor set := by
-  obtain_dep ⟨zero, hZero, hZeroOmega⟩ := hω.1.1
+  haveₛ⟨zero, hZero, hZeroOmega⟩ := hω.1.1
   have hZeroSet : ℳ.mem zero set := hOmegaSubset zero hZeroOmega
   have hSetNotOmega : ¬ ℳ.mem set ω := fun h => KP.mem_irrefl_d (ZF.modelsKP hZF) set (hOmegaSubset set h)
   let env : Env ℳ 3 := ⟨Fin.cases set <| Fin.cases ω <| Fin.cases zero Fin.elim0,
@@ -414,7 +415,7 @@ theoremₛ equinumerous_successor_of_omegaSubset
         · exact absurd (hSet ▸ hOm) hSetNotOmega
         · exact absurd hSet hNe
       · by_cases hOm : ℳ.mem input ω
-        · obtain_dep ⟨shifted, hShifted, hShiftedOm⟩ := hω.1.2 input hOm
+        · haveₛ⟨shifted, hShifted, hShiftedOm⟩ := hω.1.2 input hOm
           refine ⟨shifted, hOmegaSubset shifted hShiftedOm, Or.inr <| Or.inl ⟨hOm, hShifted⟩, ?_⟩
           rintro output' (⟨hEq, _⟩ | ⟨_, hS'⟩ | ⟨_, hNotOm, _⟩)
           · balance [absurd]
@@ -433,11 +434,11 @@ theoremₛ equinumerous_successor_of_omegaSubset
     have succ_not_zero {x y} (hx : ℳ.mem x ω) (hy : ℳ.SuccessorOf y x) : y ≠ zero := fun h =>
       hZero x (h ▸ hy.predecessor_mem)
     have succ_mem_omega {x y} (hx : ℳ.mem x ω) (hy : ℳ.SuccessorOf y x) : ℳ.mem y ω := by
-      obtain_dep ⟨s, hs, hsOm⟩ := hω.1.2 x hx
+      haveₛ⟨s, hs, hsOm⟩ := hω.1.2 x hx
       exact Structure.SuccessorOf.eq hZF.1 hy hs ▸ hsOm
     intro first second output hFirst hSecond
-    obtain_dep ⟨_, hF⟩ := (law first output).mp hFirst
-    obtain_dep ⟨_, hS⟩ := (law second output).mp hSecond
+    haveₛ⟨_, hF⟩ := (law first output).mp hFirst
+    haveₛ⟨_, hS⟩ := (law second output).mp hSecond
     rcases hF with ⟨rfl, rfl⟩ | ⟨hF, hFS⟩ | ⟨_, hF, rfl⟩ <;>
       rcases hS with ⟨rfl, hEq⟩ | ⟨hS, hSS⟩ | ⟨_, hS, rfl⟩
     · rfl
@@ -468,7 +469,7 @@ theoremₛ equinumerous_productOverTaggedUnion
       ℳ.IsTaggedUnion 𝕀
         target leftTag rightTag leftProduct rightProduct) :
     ℳ.Equinumerous 𝕀 source target := by
-  obtain_dep ⟨rightLeftCopy, rightRightCopy, hRightLeftCopy, hRightRightCopy, hRightDisjoint, hRightUnion⟩ :=
+  haveₛ⟨rightLeftCopy, rightRightCopy, hRightLeftCopy, hRightRightCopy, hRightDisjoint, hRightUnion⟩ :=
     hRightUnion
   letₛ sourceLeft := ⟪left × rightLeftCopy⟫ using 𝕀
   letₛ sourceRight := ⟪left × rightRightCopy⟫ using 𝕀
@@ -493,10 +494,10 @@ private theoremₛ exists_swappedCartesianProductInjection
   letₛ (point) f := ⟪p ∈ source ↦ q ∈ target | sat(p, q)⟫ using 𝕀 with fn, law
   case value =>
     intro input hInput
-    obtain_dep ⟨a, ha, b, hb, hab⟩ := (hSourceProduct input).mp hInput
+    haveₛ⟨a, ha, b, hb, hab⟩ := (hSourceProduct input).mp hInput
     chaseₛ [hLeft] at a as ⟨d, _, hfa⟩
     chaseₛ [hRight] at b as ⟨c, _, hgb⟩
-    obtain_dep ⟨output, hcd⟩ := 𝕀.total c d
+    haveₛ⟨output, hcd⟩ := 𝕀.total c d
     refine ⟨output, (hTargetProduct output).mpr
       ⟨c, by chaseₛ, d, by chaseₛ, hcd⟩,
       ⟨a, b, c, d, hab, hfa, hgb, hcd⟩, ?_⟩
@@ -507,8 +508,8 @@ private theoremₛ exists_swappedCartesianProductInjection
     exact 𝕀.unique hcd hcd'
   refine ⟨f, fn, ?_⟩
   intro first second output hFirst hSecond
-  obtain_dep ⟨_, a, b, c, d, hab, hfa, hgb, hcd⟩ := (law first output).mp hFirst
-  obtain_dep ⟨_, a', b', c', d', hab', hfa', hgb', hcd'⟩ := (law second output).mp hSecond
+  haveₛ⟨_, a, b, c, d, hab, hfa, hgb, hcd⟩ := (law first output).mp hFirst
+  haveₛ⟨_, a', b', c', d', hab', hfa', hgb', hcd'⟩ := (law second output).mp hSecond
   obtain ⟨rfl, rfl⟩ := 𝕀.injective hcd hcd'
   obtain rfl := hLeft.2 a a' d hfa hfa'
   obtain rfl := hRight.2 b b' c hgb hgb'
@@ -568,10 +569,10 @@ theoremₛ exists_associatedCartesianProduct_l
   letₛ (point) f := ⟪p ∈ P ↦ q ∈ Q | sat(p, q)⟫ using 𝕀 with fn, law
   case value =>
     intro p hp
-    obtain_dep ⟨l, hl, c, hc, lc⟩ := (src p).mp hp
-    obtain_dep ⟨a, ha, b, hb, ab⟩ := (left l).mp hl
-    obtain_dep ⟨r, bc⟩ := 𝕀.total b c
-    obtain_dep ⟨q, ar⟩ := 𝕀.total a r
+    haveₛ⟨l, hl, c, hc, lc⟩ := (src p).mp hp
+    haveₛ⟨a, ha, b, hb, ab⟩ := (left l).mp hl
+    haveₛ⟨r, bc⟩ := 𝕀.total b c
+    haveₛ⟨q, ar⟩ := 𝕀.total a r
     refine ⟨q, (dst q).mpr ⟨a, ha, r, (right r).mpr ⟨b, hb, c, hc, bc⟩, ar⟩,
       ⟨a, b, c, l, r, ab, lc, bc, ar⟩, ?_⟩
     rintro q' ⟨a', b', c', l', r', ab', lc', bc', ar'⟩
@@ -580,16 +581,16 @@ theoremₛ exists_associatedCartesianProduct_l
     exact 𝕀.unique ar (𝕀.unique bc bc' ▸ ar')
   refine ⟨f,⟨⟨fn,?_⟩,?_⟩,law⟩
   · intro p p' q pq pq'
-    obtain_dep ⟨_,a,b,c,l,r,ab,lc,bc,ar⟩ := (law ..).mp pq
-    obtain_dep ⟨_,a',b',c',l',r',ab',lc',bc',ar'⟩ := (law ..).mp pq'
+    haveₛ⟨_,a,b,c,l,r,ab,lc,bc,ar⟩ := (law ..).mp pq
+    haveₛ⟨_,a',b',c',l',r',ab',lc',bc',ar'⟩ := (law ..).mp pq'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective ar ar'
     obtain ⟨rfl,rfl⟩ := 𝕀.injective bc bc'
     exact 𝕀.unique lc (𝕀.unique ab ab' ▸ lc')
   · intro q hq
-    obtain_dep ⟨a,ha,r,hr,ar⟩ := (dst q).mp hq
-    obtain_dep ⟨b,hb,c,hc,bc⟩ := (right r).mp hr
-    obtain_dep ⟨l,ab⟩ := 𝕀.total a b
-    obtain_dep ⟨p,lc⟩ := 𝕀.total l c
+    haveₛ⟨a,ha,r,hr,ar⟩ := (dst q).mp hq
+    haveₛ⟨b,hb,c,hc,bc⟩ := (right r).mp hr
+    haveₛ⟨l,ab⟩ := 𝕀.total a b
+    haveₛ⟨p,lc⟩ := 𝕀.total l c
     have hp := (src p).mpr ⟨l,(left l).mpr ⟨a,ha,b,hb,ab⟩,c,hc,lc⟩
     balance via []
 
@@ -619,10 +620,10 @@ theoremₛ equinumerous_associatedTaggedUnion
       ℳ.IsTaggedUnion 𝕀
         target leftTag rightTag left middleRight) :
     ℳ.Equinumerous 𝕀 source target := by
-  obtain_dep ⟨leftCopy, middleCopy, hLeftCopy, hMiddleCopy, _, hLeftMiddleUnion⟩ := hLeftMiddle
-  obtain_dep ⟨sourceLeft, sourceRight, hSourceLeft, hSourceRight, _, hSourceUnion⟩ := hSource
-  obtain_dep ⟨middleCopy', rightCopy, hMiddleCopy', hRightCopy, _, hMiddleRightUnion⟩ := hMiddleRight
-  obtain_dep ⟨targetLeft, targetRight, hTargetLeft, hTargetRight, _, hTargetUnion⟩ := hTarget
+  haveₛ⟨leftCopy, middleCopy, hLeftCopy, hMiddleCopy, _, hLeftMiddleUnion⟩ := hLeftMiddle
+  haveₛ⟨sourceLeft, sourceRight, hSourceLeft, hSourceRight, _, hSourceUnion⟩ := hSource
+  haveₛ⟨middleCopy', rightCopy, hMiddleCopy', hRightCopy, _, hMiddleRightUnion⟩ := hMiddleRight
+  haveₛ⟨targetLeft, targetRight, hTargetLeft, hTargetRight, _, hTargetUnion⟩ := hTarget
   let env : Env ℳ 2 := ⟨Fin.cases leftTag <| Fin.cases rightTag Fin.elim0,
     fun _ => Classical.choice ℳ.nonempty⟩
   have sat := Definitional.Project.Formula.denote_associateTaggedUnionValue_iff 𝕀 env
@@ -630,10 +631,10 @@ theoremₛ equinumerous_associatedTaggedUnion
   case value =>
     intro input hInput
     rcases (hSourceUnion input).mp hInput with hInLeft | hInRight
-    · obtain_dep ⟨inner, hInner, hInCode⟩ := (hSourceLeft input).mp hInLeft
+    · haveₛ⟨inner, hInner, hInCode⟩ := (hSourceLeft input).mp hInLeft
       rcases (hLeftMiddleUnion inner).mp hInner with hInL | hInM
-      · obtain_dep ⟨val, hVal, hInnerCode⟩ := (hLeftCopy inner).mp hInL
-        obtain_dep ⟨output, hOutCode⟩ := 𝕀.total leftTag val
+      · haveₛ⟨val, hVal, hInnerCode⟩ := (hLeftCopy inner).mp hInL
+        haveₛ⟨output, hOutCode⟩ := 𝕀.total leftTag val
         refine ⟨output, (hTargetUnion output).mpr <| Or.inl <| (hTargetLeft output).mpr ⟨val, hVal, hOutCode⟩,
           Or.inl ⟨inner, val, hInCode, hInnerCode, hOutCode⟩, ?_⟩
         rintro output' (⟨i', v', hi', hvi', ho'⟩ | ⟨i', _, _, hi', hvi', _, _⟩ | ⟨_, _, hi', _, _⟩)
@@ -643,9 +644,9 @@ theoremₛ equinumerous_associatedTaggedUnion
         · obtain ⟨_, rfl⟩ := 𝕀.injective hInCode hi'
           exact absurd (𝕀.injective hInnerCode hvi').1 hTags
         · exact absurd (𝕀.injective hInCode hi').1 hTags
-      · obtain_dep ⟨val, hVal, hInnerCode⟩ := (hMiddleCopy inner).mp hInM
-        obtain_dep ⟨innerOut, hInnerOut⟩ := 𝕀.total leftTag val
-        obtain_dep ⟨output, hOutCode⟩ := 𝕀.total rightTag innerOut
+      · haveₛ⟨val, hVal, hInnerCode⟩ := (hMiddleCopy inner).mp hInM
+        haveₛ⟨innerOut, hInnerOut⟩ := 𝕀.total leftTag val
+        haveₛ⟨output, hOutCode⟩ := 𝕀.total rightTag innerOut
         refine ⟨output, (hTargetUnion output).mpr <| Or.inr <| (hTargetRight output).mpr
           ⟨innerOut, (hMiddleRightUnion innerOut).mpr <| Or.inl <| (hMiddleCopy' innerOut).mpr
             ⟨val, hVal, hInnerOut⟩, hOutCode⟩,
@@ -658,9 +659,9 @@ theoremₛ equinumerous_associatedTaggedUnion
           obtain rfl := 𝕀.unique hInnerOut hio'
           exact 𝕀.unique hOutCode ho'
         · exact absurd (𝕀.injective hInCode hi').1 hTags
-    · obtain_dep ⟨val, hVal, hInCode⟩ := (hSourceRight input).mp hInRight
-      obtain_dep ⟨innerOut, hInnerOut⟩ := 𝕀.total rightTag val
-      obtain_dep ⟨output, hOutCode⟩ := 𝕀.total rightTag innerOut
+    · haveₛ⟨val, hVal, hInCode⟩ := (hSourceRight input).mp hInRight
+      haveₛ⟨innerOut, hInnerOut⟩ := 𝕀.total rightTag val
+      haveₛ⟨output, hOutCode⟩ := 𝕀.total rightTag innerOut
       refine ⟨output, (hTargetUnion output).mpr <| Or.inr <| (hTargetRight output).mpr
         ⟨innerOut, (hMiddleRightUnion innerOut).mpr <| Or.inr <| (hRightCopy innerOut).mpr
           ⟨val, hVal, hInnerOut⟩, hOutCode⟩,
@@ -673,8 +674,8 @@ theoremₛ equinumerous_associatedTaggedUnion
         exact 𝕀.unique hOutCode ho'
   refine ⟨f, ⟨fn, ?_⟩, ?_⟩
   · intro first second output hFirst hSecond
-    obtain_dep ⟨_, hF⟩ := (law first output).mp hFirst
-    obtain_dep ⟨_, hS⟩ := (law second output).mp hSecond
+    haveₛ⟨_, hF⟩ := (law first output).mp hFirst
+    haveₛ⟨_, hS⟩ := (law second output).mp hSecond
     rcases hF with ⟨i1, v1, hi1, hv1, ho1⟩ | ⟨i1, v1, io1, hi1, hv1, hio1, ho1⟩ | ⟨v1, io1, hi1, hio1, ho1⟩ <;>
       rcases hS with ⟨i2, v2, hi2, hv2, ho2⟩ | ⟨i2, v2, io2, hi2, hv2, hio2, ho2⟩ | ⟨v2, io2, hi2, hio2, ho2⟩
     · obtain ⟨_, rfl⟩ := 𝕀.injective ho1 ho2
@@ -697,23 +698,23 @@ theoremₛ equinumerous_associatedTaggedUnion
       exact 𝕀.unique hi1 hi2
   · intro output hOutput
     rcases (hTargetUnion output).mp hOutput with hOutL | hOutR
-    · obtain_dep ⟨val, hVal, hOutCode⟩ := (hTargetLeft output).mp hOutL
-      obtain_dep ⟨inner, hInnerCode⟩ := 𝕀.total leftTag val
-      obtain_dep ⟨input, hInCode⟩ := 𝕀.total leftTag inner
+    · haveₛ⟨val, hVal, hOutCode⟩ := (hTargetLeft output).mp hOutL
+      haveₛ⟨inner, hInnerCode⟩ := 𝕀.total leftTag val
+      haveₛ⟨input, hInCode⟩ := 𝕀.total leftTag inner
       have hIn := (hSourceUnion input).mpr <| Or.inl <| (hSourceLeft input).mpr
         ⟨inner, (hLeftMiddleUnion inner).mpr <| Or.inl <| (hLeftCopy inner).mpr ⟨val, hVal, hInnerCode⟩, hInCode⟩
       exact ⟨input, hIn, (law input output).mpr ⟨hIn, Or.inl ⟨inner, val, hInCode, hInnerCode, hOutCode⟩⟩⟩
-    · obtain_dep ⟨innerOut, hInnerOut, hOutCode⟩ := (hTargetRight output).mp hOutR
+    · haveₛ⟨innerOut, hInnerOut, hOutCode⟩ := (hTargetRight output).mp hOutR
       rcases (hMiddleRightUnion innerOut).mp hInnerOut with hMid | hRight
-      · obtain_dep ⟨val, hVal, hInnerOutCode⟩ := (hMiddleCopy' innerOut).mp hMid
-        obtain_dep ⟨inner, hInnerCode⟩ := 𝕀.total rightTag val
-        obtain_dep ⟨input, hInCode⟩ := 𝕀.total leftTag inner
+      · haveₛ⟨val, hVal, hInnerOutCode⟩ := (hMiddleCopy' innerOut).mp hMid
+        haveₛ⟨inner, hInnerCode⟩ := 𝕀.total rightTag val
+        haveₛ⟨input, hInCode⟩ := 𝕀.total leftTag inner
         have hIn := (hSourceUnion input).mpr <| Or.inl <| (hSourceLeft input).mpr
           ⟨inner, (hLeftMiddleUnion inner).mpr <| Or.inr <| (hMiddleCopy inner).mpr ⟨val, hVal, hInnerCode⟩, hInCode⟩
         exact ⟨input, hIn, (law input output).mpr
           ⟨hIn, Or.inr <| Or.inl ⟨inner, val, innerOut, hInCode, hInnerCode, hInnerOutCode, hOutCode⟩⟩⟩
-      · obtain_dep ⟨val, hVal, hInnerOutCode⟩ := (hRightCopy innerOut).mp hRight
-        obtain_dep ⟨input, hInCode⟩ := 𝕀.total rightTag val
+      · haveₛ⟨val, hVal, hInnerOutCode⟩ := (hRightCopy innerOut).mp hRight
+        haveₛ⟨input, hInCode⟩ := 𝕀.total rightTag val
         have hIn := (hSourceUnion input).mpr <| Or.inr <| (hSourceRight input).mpr ⟨val, hVal, hInCode⟩
         exact ⟨input, hIn, (law input output).mpr
           ⟨hIn, Or.inr <| Or.inr ⟨val, innerOut, hInCode, hInnerOutCode, hOutCode⟩⟩⟩

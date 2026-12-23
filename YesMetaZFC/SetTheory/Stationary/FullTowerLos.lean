@@ -89,10 +89,10 @@ theoremₛ ft_extensional_l : Extensional (N) := by
         (source_core_sat_l (Formula.extensionalEq (.bound 0) (.bound 1)) ρ).mpr same
       have holds := (ft_los_l hZFC hω hV carrier order generic φ (st_eq_closed_l _ _ rfl rfl) r ρ
         (fun _ => rfl) o).mp raw
-      obtain_dep ⟨a, ha, cover, truth⟩ := holds
+      haveₛ⟨a, ha, cover, truth⟩ := holds
       refine_balance [Quotient.sound]
       refine ⟨a, ha, cover 0, cover 1, fun z hz => ?_⟩
-      obtain_dep ⟨w, hw, h⟩ := truth z hz
+      haveₛ⟨w, hw, h⟩ := truth z hz
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 原始全塔商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
@@ -128,14 +128,14 @@ theoremₛ ft_elementary_l .. (φ hφ)
   apply (ft_los_l hZFC hω hV carrier order generic φ hφ r η (fun i => (hr i).2.symm) o).trans
   constructor
   · rintro ⟨a, ha, cover, truth⟩
-    obtain_dep ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
+    haveₛ⟨_,_,_,_,hs⟩ := carrier.valid a (generic.proper a ha).1
     obtainₛ z from hs.2.2.1
-    obtain_dep ⟨w, hw, ht⟩ := truth z hz
+    haveₛ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).eval_unique_l I hZF.1 (hw i) ((hr i).1.eval_l hZF (cover i) hz)
     balance [Iff.mp, pure_closed_env_l]
   · intro ht
-    obtain_dep ⟨a, ha, cover⟩ := ft_common_reps_l hZF order generic r
+    haveₛ⟨a, ha, cover⟩ := ft_common_reps_l hZF order generic r
     exact ⟨a, ha, cover, fun z hz => ⟨ρ.bound,
       fun i => (hr i).1.eval_l hZF (cover i) hz,
       (pure_closed_env_l φ hφ (ρ := (⟨ρ.bound, fun _ => o⟩ : Env M n)) (η := ρ) rfl).mpr ht⟩⟩

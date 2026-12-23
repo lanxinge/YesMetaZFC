@@ -54,7 +54,7 @@ local_alias "I₀" => kp_pair_l K
 theoremₛ Sft_copy_d.read_l (hw : M.IsOmega ω) (prod : M.IsCartesianProduct I₀ P ω ω)
     (ops : M.IsCartesianProduct I₀ L ω P) (codes : Scode_d I₀ ω C)
     (h : Sft_copy_d K ω L C X A Y B j D) : Spred_emb_d I₀ ω X A Y B j := by
-  obtain_dep ⟨c,_,R,_,d,_,S,_,left,right,_,_,_,_,_,_,_,_,check⟩ := h
+  haveₛ⟨c,_,R,_,d,_,S,_,left,right,_,_,_,_,_,_,_,_,check⟩ := h
   have src := (spred0_iff_l K).mp left
   have dst := (spred0_iff_l K).mp right
   exact ⟨c,R,d,S,src,dst,(fillₛ check.read_l via [src.1, dst.1])⟩

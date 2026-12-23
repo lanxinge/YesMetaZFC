@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际共同层在当前原模型中的有限高度界
 
@@ -59,24 +60,24 @@ theoremₛ Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l
     (hist : Ic_history_d hZF ω T Q G E L m H S Q' G')
     (hω : M.IsOmega ω) (qf : M.IsSetFunction I Q)
     (a : Ic_height_d I H Q N R σ n i l) (b : Ic_height_d I H Q N R σ n i l') : l = l' := by
-  obtain_dep ⟨_, X, A, π, z, Z, α, B, u, U, β, c, d, Rx, ρ, φ, V, W, D, t,
+  haveₛ⟨_, X, A, π, z, Z, α, B, u, U, β, c, d, Rx, ρ, φ, V, W, D, t,
     ai, an, qi, _, mx, _, h⟩ := a
-  obtain_dep ⟨_, X', A', π', z', Z', α', B', u', U', β', c', d', Rx', ρ', φ', V', W', D', t',
+  haveₛ⟨_, X', A', π', z', Z', α', B', u', U', β', c', d', Rx', ρ', φ', V', W', D', t',
     bi, bn, qi', _, mx', _, g⟩ := b
-  obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := fillₛ ai.unique_l .. hist.function bi
+  haveₛ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := ai.unique_l .. hist.function bi
   have eq := (fillₛ an.unique_l .. hist.function bn).2.1
   subst B'
   have eq := qf.2 i c' c qi' qi
   subst c'
   have eq := (smdl_unique_l I mx' mx).2
   subst Rx'
-  obtain_dep ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF bi
+  haveₛ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF bi
   have eq := qf.2 i c₀ c qc₀ qi
   subst c₀
-  obtain_dep ⟨R₀, RA, _, a₀, _, _, mx₀, ma, _, _, _, _, _, _, map⟩ := row
+  haveₛ⟨R₀, RA, _, a₀, _, _, mx₀, ma, _, _, _, _, _, _, map⟩ := row
   have eq := (smdl_unique_l I mx₀ mx).2
   subst R₀
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, smap⟩ := hist.row_l hZF an
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, smap⟩ := hist.row_l hZF an
   exact (fillₛ h.height_unique_l via [g, smap.1]).2.1
 
 /-- 端点集是内部有限行集的部分函数像。 -/
@@ -104,22 +105,22 @@ theoremₛ Ic_history_d.height_bound_l {ω T Q G E L m H S Q' G' n N R B σ u U 
     (top : Ic_at_d H n N B σ u U β) (hω hn qf) (qc : Rd_entry_d n c Q) (mn : Smdl_d I c N R) :
     ∃ b, Ic_bound_d I H Q N R σ n b := by
   classical
-  obtain_dep ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF top
+  haveₛ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF top
   have eq := qf.2 n c₀ c qc₀ qc
   subst c₀
-  obtain_dep ⟨R₀, RB, _, cb, _, _, mn₀, mb, _, small, _, _, _, _, map⟩ := row
+  haveₛ⟨R₀, RB, _, cb, _, _, mn₀, mb, _, small, _, _, _, _, map⟩ := row
   have eq := (smdl_unique_l I mn₀ mn).2
   subst R₀
-  obtain_dep ⟨D, finite, height⟩ := hist.height_set_l hZF hω hn qf (N := N) (R := R) (σ := σ)
+  haveₛ⟨D, finite, height⟩ := hist.height_set_l hZF hω hn qf (N := N) (R := R) (σ := σ)
   by_cases ne : ∃ l, M.mem l D
-  · obtain_dep ⟨b, hb, max⟩ := rr_finite_max_l hZF hω mn mb small.transitive map finite
-      (fun l hl => by obtain_dep ⟨_, _, h⟩ := (height l).mp hl; exact h.1) ne
-    obtain_dep ⟨i, hi, raw⟩ := (height b).mp hb
+  · haveₛ⟨b, hb, max⟩ := rr_finite_max_l hZF hω mn mb small.transitive map finite
+      (fun l hl => by haveₛ⟨_, _, h⟩ := (height l).mp hl; exact h.1) ne
+    haveₛ⟨i, hi, raw⟩ := (height b).mp hb
     exact ⟨b, raw.1, Or.inr ⟨i, hi, raw⟩,
       fun i l hi hl => max l ((height l).mpr ⟨i, hi, hl⟩)⟩
   · -- 空历史的界仍来自实际复制行：回拉工作源中的空集存在句子。
     let N₀ := smdl_structure_l I (R := R) mn.2.1
-    obtain_dep ⟨e, he, heω⟩ := hω.1.1
+    haveₛ⟨e, he, heω⟩ := hω.1.1
     have heB := small.transitive ω small.omega_mem e heω
     obtainₛ a from mn.2.1
     let φ := set! ⟪∃ x, ∀ y, y ∉ x⟫
@@ -153,20 +154,19 @@ theoremₛ Ic_history_d.support_lt_l
     (next : Rd_entry_d ρ ψ σ) (ordinal : M.IsOrdinal ψ) (above : Rd_entry_d χ ρ R)
     (old : Ic_at_d H i X A π z Z α) (hi : M.mem i n)
     (support : Rd_entry_d i μ L) (image : Rd_entry_d μ φ π) : M.mem φ ψ := by
-  obtain_dep ⟨l,ν,V₁,V₂,D,t,c₁,c₂,R₁,R₂,qi,qn,mi,mn₂,same⟩ :=
-    (fillₛ hist.past via []).active_l (lf.2 i) support
+  haveₛ⟨l,ν,V₁,V₂,D,t,c₁,c₂,R₁,R₂,qi,qn,mi,mn₂,same⟩ := (fillₛ hist.past via []).active_l (lf.2 i) support
   have eq := qf.2 n c₂ c qn qc
   subst c₂
   have eq := (smdl_unique_l I mn₂ mn).2
   subst R₂
-  obtain_dep ⟨_,_,_,row⟩ := hist.row_l hZF old
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,copy⟩ := row
+  haveₛ⟨_,_,_,row⟩ := hist.row_l hZF old
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,copy⟩ := row
   have eq := copy.1.1.1.2 μ ν φ same.left_end image
   subst ν
-  obtain_dep ⟨c₀,qc₀,_,row⟩ := hist.row_l hZF top
+  haveₛ⟨c₀,qc₀,_,row⟩ := hist.row_l hZF top
   have eq := qf.2 n c₀ c qc₀ qc
   subst c₀
-  obtain_dep ⟨R₀,S₀,_,b,_,_,mn₀,mb,_,_,_,_,_,_,map⟩ := row
+  haveₛ⟨R₀,S₀,_,b,_,_,mn₀,mb,_,_,_,_,_,_,map⟩ := row
   have eq := (smdl_unique_l I mn₀ mn).2
   subst R₀
   have height : Ic_height_d I H Q N R σ n i l :=
@@ -194,10 +194,10 @@ theoremₛ Ic_history_d.past_extend_l
       ∃ ρ l φ A₁ V₁ F₁ t₁ c₁ R₁, Rd_entry_d i c₁ Q ∧ Smdl_d I c₁ X R₁ ∧
         Ic_agree_d I X R₁ P π C W D τ ρ l φ A₁ V₁ F₁ t₁ ∧ (Rd_entry_d l ν W ∨ l = ν) := by
   let N₀ := smdl_structure_l I (R := R) mn.2.1
-  obtain_dep ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF top
+  haveₛ⟨c₀, qc₀, _, row⟩ := hist.row_l hZF top
   have eq := qf.2 n c₀ c qc₀ qc
   subst c₀
-  obtain_dep ⟨R₀, RB, _, cb, _, _, mn₀, mb, _, _, _, _, _, _, map⟩ := row
+  haveₛ⟨R₀, RB, _, cb, _, _, mn₀, mb, _, _, _, _, _, _, map⟩ := row
   have eq := (smdl_unique_l I mn₀ mn).2
   subst R₀
   intro i X P π z Z α ai
@@ -229,14 +229,14 @@ theoremₛ Ic_history_d.past_extend_l
           exact upper.1.transitive ⟨b, bound.ordinal.1 0⟩ above
             ⟨l, height.1.1 0⟩ lower
         · balance [eq]
-      obtain_dep ⟨l', V', t', image, _, _, next⟩ := fillₛ previous.trans_l via []
+      haveₛ⟨l', V', t', image, _, _, next⟩ := previous.trans_l via []
       have below := (adjacent.common.endpoint.2.2 l').mpr ⟨l, previous.common.right_rank.1, lt, image⟩
       exact_pack ⟨Or.inr ⟨k, ρ, l', φ, A₀, V', F₀, t', c₁, d, R₁, W,
         hik, (hm k).mpr (Or.inl hk), support, first, qi, qd, mx, mc, next⟩,
         ρ, l', φ, A₀, V', F₀, t', c₁, R₁, qi, mx, next, Or.inl below⟩
   · have eq := hZF.1.eq_of_same_members i n eq
     subst i
-    obtain_dep ⟨eX, eP, eπ, _, _, _⟩ := fillₛ ai.unique_l .. hist.function top
+    haveₛ⟨eX, eP, eπ, _, _, _⟩ := ai.unique_l .. hist.function top
     subst X P π
     exact_pack ⟨Or.inr ⟨n, μ, ν, ψ, A, V, F, t, c, d, R, W,
       Or.inl rfl, hm.predecessor_mem, active, fun _ _ => rfl, qc, qd, mn, mc, adjacent⟩,
@@ -290,8 +290,8 @@ noncomputable def Ic_round_d (ω : M.Domain) (v w : Fin 9 → M.Domain) : Prop :
 theoremₛ Ic_round_d.trans_l {ω} {v w z}
     (first : Ic_round_d hZF ω v w) (second : Ic_round_d hZF ω w z) : Ic_round_d hZF ω v z := by
   intro H S Q G frame
-  obtain_dep ⟨H₁,S₁,Q₁,G₁,mid,hh,hq,hg⟩ := first H S Q G frame
-  obtain_dep ⟨H₂,S₂,Q₂,G₂,last,hh',hq',hg'⟩ := second H₁ S₁ Q₁ G₁ mid
+  haveₛ⟨H₁,S₁,Q₁,G₁,mid,hh,hq,hg⟩ := first H S Q G frame
+  haveₛ⟨H₂,S₂,Q₂,G₂,last,hh',hq',hg'⟩ := second H₁ S₁ Q₁ G₁ mid
   exact_pack ⟨H₂,S₂,Q₂,G₂,last,fun x hx => hh' x (hh x hx),
     fun x hx => hq' x (hq x hx),fun x hx => hg' x (hg x hx)⟩
 
@@ -328,10 +328,10 @@ theoremₛ ic_round_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω v w) :
   rw [ic_round_read_l hZF]
   constructor
   · intro h H S Q G frame
-    obtain_dep ⟨z,next,rows,codes,maps⟩ := h (fun i => [H,S,Q,G].get i) frame
+    haveₛ⟨z,next,rows,codes,maps⟩ := h (fun i => [H,S,Q,G].get i) frame
     exact_pack ⟨z 0,z 1,z 2,z 3,next,rows,codes,maps⟩
   · intro h u frame
-    obtain_dep ⟨H,S,Q,G,next,rows,codes,maps⟩ := h (u 0) (u 1) (u 2) (u 3) frame
+    haveₛ⟨H,S,Q,G,next,rows,codes,maps⟩ := h (u 0) (u 1) (u 2) (u 3) frame
     exact ⟨fun i => [H,S,Q,G].get i,next,rows,codes,maps⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

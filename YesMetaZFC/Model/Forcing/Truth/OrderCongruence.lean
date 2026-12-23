@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 不依赖泛型选择的内部力迫规则
 
@@ -341,8 +342,8 @@ theoremₛ bounded_witness_l .. (φ ρ hρ) {W A p t}
     Dense_d M B R z (fun q => ∃ s, M.mem s W ∧ Mem_force_d M B R z q s A ∧
       Forces_d M B R z φ (ρ.push s) q) p := by
   intro q hq
-  obtain_dep ⟨r, s, b, hr, hsA, hrb, he⟩ := hm.2 q hq
-  obtain_dep ⟨hsW, hb⟩ := supp_entry_l M hW hA hsA
+  haveₛ⟨r, s, b, hr, hsA, hrb, he⟩ := hm.2 q hq
+  haveₛ⟨hsW, hb⟩ := supp_entry_l M hW hA hsA
   have hs : Name_d M B s := ⟨W, hsW, hW⟩
   have hφr := (forces_regular_l O hZF φ _ (env_push_name_l hρ ht)).1 p r hm.1 (fillₛ below_trans_l via [hm.1, hr, hq]) hφ
   exact_pack ⟨r, hr, s, hsW, by balance [mem_force_entry_l, hr.1],
@@ -368,12 +369,12 @@ theoremₛ bounded_exists_l {a n} (φ : Formula a (n + 1)) (ρ) (t : Term n)
     Dense_d M B R z (fun q => ∃ s, M.mem s W ∧ Mem_force_d M B R z q s (t.eval ρ) ∧
       Forces_d M B R z φ (ρ.push s) q) p := by
   intro q hq
-  obtain_dep ⟨r, hr, s, hs, h⟩ := forces_exists_dense_l hZF.1 h q hq
-  obtain_dep ⟨hm, hφ⟩ := (forces_conj_l _ _ _ r).mp h
+  haveₛ⟨r, hr, s, hs, h⟩ := forces_exists_dense_l hZF.1 h q hq
+  haveₛ⟨hm, hφ⟩ := (forces_conj_l _ _ _ r).mp h
   have hm : Mem_force_d M B R z r s (t.eval ρ) := by
     simpa only [Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using
       (forces_mem_l hZF.1 _ _ _ r).mp hm
-  obtain_dep ⟨v, hv, hw⟩ := bounded_witness_l O hZF φ ρ hρ ht hW hs hm hφ r (below_refl_l O hr.1 hr.2.1)
+  haveₛ⟨v, hv, hw⟩ := bounded_witness_l O hZF φ ρ hρ ht hW hs hm hφ r (below_refl_l O hr.1 hr.2.1)
   exact ⟨v, below_trans_l O hq.1 hv hr, hw⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -408,13 +409,13 @@ theoremₛ generic_order_l (U : M.Domain → Prop) : Generic_d M B R z U ↔ Gen
   · intro p q hp hq hpq
     balance [hU.upward, ((hR p q (hU.proper p hp).1 hq).mpr hpq)]
   · intro p q hp hq
-    obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+    haveₛ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
     exact_pack ⟨r, hr, (hR r p (hU.proper r hr).1 (hU.proper p hp).1).mp hrp,
       (hR r q (hU.proper r hr).1 (hU.proper q hq).1).mp hrq⟩
   · intro p hp D hd
     apply hU.meets p hp D
     intro q hq
-    obtain_dep ⟨r, hr, hrD⟩ := hd q ((below_order_l hR (hU.proper p hp).1).mp hq)
+    haveₛ⟨r, hr, hrD⟩ := hd q ((below_order_l hR (hU.proper p hp).1).mp hq)
     exact ⟨r, (below_order_l hR hq.1).mpr hr, hrD⟩
 
 variable (hZF : M.Models ZF)
@@ -425,20 +426,20 @@ theoremₛ eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
     Eq_force_d M B R z p s t ↔ Eq_force_d M B S z p s t := by
   refine order_symm_l hR (fun R => Eq_force_d M B R z p s t) fun {R S} hR he => ?_
   have kp := ZF.modelsKP hZF
-  obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
+  haveₛ⟨W, hsW, htW, hW⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
   obtainₛ X from triple_carrier_l M kp B W
   obtainₛ F from bisim_max_l M hZF B R z X
   have hf := (eq_force_local_l M kp hW hX hF he.1 hsW htW).mp he
   refine ⟨he.1, F, ?_, hf⟩
   intro v a b hab
-  obtain_dep ⟨w, hw, hwF⟩ := hab
-  obtain_dep ⟨v', a', b', hv, ha, hb, hw'⟩ := (hX w).mp (hF.subset w hwF)
+  haveₛ⟨w, hw, hwF⟩ := hab
+  haveₛ⟨v', a', b', hv, ha, hb, hw'⟩ := (hX w).mp (hF.subset w hwF)
   obtain ⟨rfl, rfl, rfl⟩ := triple_inj_l M hw hw'
   have hm (k : Bool) {a b} (ha : M.mem a W) (hb : M.mem b W)
       (hm : Match_d M k B R z F v a b) : Match_d M k B S z F v a b := by
     intro c d hcd q hq hqd
     have hd := (supp_entry_l M hW ha hcd).2
-    obtain_dep ⟨r, e, f, hr, hef, hrf, hre⟩ := hm c d hcd q
+    haveₛ⟨r, e, f, hr, hef, hrf, hre⟩ := hm c d hcd q
       ((below_order_l hR hv).mpr hq) ((hR q d hq.1 hd).mpr hqd)
     exact_pack ⟨r, e, f, (below_order_l hR hq.1).mp hr, hef,
       (hR r f hr.1 (supp_entry_l M hW hb hef).2).mp hrf, hre⟩
@@ -449,7 +450,7 @@ theoremₛ mem_force_order_l {s t p} (hs ht) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B S z p s t := by
   refine order_symm_l hR (fun R => Mem_force_d M B R z p s t) fun {R S} hR he => ?_
   refine ⟨he.1, fun q hq => ?_⟩
-  obtain_dep ⟨r, a, b, hr, hab, hrb, hea⟩ := he.2 q ((below_order_l hR he.1).mpr hq)
+  haveₛ⟨r, a, b, hr, hab, hrb, hea⟩ := he.2 q ((below_order_l hR he.1).mpr hq)
   have hn := name_entry_l M ht hab
   exact_pack ⟨r, a, b, (below_order_l hR hq.1).mp hr, hab, (hR r b hr.1 hn.2).mp hrb,
     (eq_force_order_l hR hZF hs hn.1).mp hea⟩

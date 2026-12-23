@@ -27,11 +27,11 @@ theoremₛ tp_prefix_pull_l {ω P Q F K g T}
   obtainₛ R, out := ⟪b ∈ F | Tp_pull_node_d(ω, P, Q, g, T, b)⟫
   refine ⟨R,⟨fun b h => ((out b).mp h).1,?_⟩,out⟩
   intro b hb a ha ab
-  obtain_dep ⟨bF,n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩ := (out b).mp hb
-  obtain_dep ⟨m,_,bf⟩ := (space b).mp bF
+  haveₛ⟨bF,n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩ := (out b).mp hb
+  haveₛ⟨m,_,bf⟩ := (space b).mp bF
   haveₛ eq := zip.length_l via [fn0_of_function_l kp bf]
   subst m
-  obtain_dep ⟨k,kw,af⟩ := (space a).mp ha
+  haveₛ⟨k,kw,af⟩ := (space a).mp ha
   have ac := (ds_restrict_iff_l I af bf.1).mpr ab
   have kn : M.MemberSubset k n := fun i ik => by
     chaseₛ
@@ -62,7 +62,7 @@ theoremₛ Tp_prefix_pull_d.fiber_l {ω P Q F g T R n s t v}
     (∃ b, M.mem b T ∧ Fn0_d n Q b ∧ Td_zip_d t v b) := by
   constructor
   · rintro ⟨b,bR,fb,zip⟩
-    obtain_dep ⟨_,m,_,s₀,t₀,v₀,w,fs₀,ft₀,fv₀,fw,st₀,wT,z₀,z₁⟩ := (r b).mp bR
+    haveₛ⟨_,m,_,s₀,t₀,v₀,w,fs₀,ft₀,fv₀,fw,st₀,wT,z₀,z₁⟩ := (r b).mp bR
     haveₛ eq := z₀.length_l via []
     subst m
     have ⟨a,c⟩ := (zip.subset_l z fs fv fb z₀).mp (fun _ h => h)
@@ -71,7 +71,7 @@ theoremₛ Tp_prefix_pull_d.fiber_l {ω P Q F g T R n s t v}
     have ev := z.1.eq_of_same_members v v₀ (fun x => ⟨c x,c' x⟩)
     chaseₛ
   · rintro ⟨w,wT,fw,zip⟩
-    obtain_dep ⟨b,fb,z₀⟩ := td_zip_exists_l z pair fs fv
+    haveₛ⟨b,fb,z₀⟩ := td_zip_exists_l z pair fs fv
     exact ⟨b,(r b).mpr ⟨(space b).mpr ⟨n,nw,by balance [fn0_function_l]⟩,
       n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,z₀,zip⟩,fb,z₀⟩
 
@@ -93,14 +93,14 @@ theoremₛ tp_zip_branch_l {ω A P Q F T x}
   let kp := ZF.modelsKP z
   constructor
   · rintro ⟨b,bf,br,left⟩
-    obtain_dep ⟨v,right⟩ := tp_right_l I z pair bf
+    haveₛ⟨v,right⟩ := tp_right_l I z pair bf
     refine_pack ⟨v,b,fn0_of_function_l kp right.1,fn0_of_function_l kp bf,fun i p => ⟨?_,?_⟩,br⟩
     · intro ip
-      obtain_dep ⟨a,_,c,_,ac⟩ := (pair p).mp (by chaseₛ)
+      haveₛ⟨a,_,c,_,ac⟩ := (pair p).mp (by chaseₛ)
       exact ⟨a,c,(left.2 i a).mpr ⟨p,c,ip,ac⟩,(right.2 i c).mpr ⟨p,a,ip,ac⟩,ac⟩
     · rintro ⟨a,c,ia,ic,ac⟩
-      obtain_dep ⟨q,d,iq,ad⟩ := (left.2 i a).mp ia
-      obtain_dep ⟨r,u,ir,uc⟩ := (right.2 i c).mp ic
+      haveₛ⟨q,d,iq,ad⟩ := (left.2 i a).mp ia
+      haveₛ⟨r,u,ir,uc⟩ := (right.2 i c).mp ic
       have eq := bf.1.2 i _ _ iq ir
       have ed := (kpair_injective_l M (eq ▸ ad) uc).2
       exact kpair_unique_l M z.1 (ed ▸ ad) ac ▸ iq
@@ -108,10 +108,10 @@ theoremₛ tp_zip_branch_l {ω A P Q F T x}
     refine ⟨b,fn0_function_l kp fb,br,fn0_function_l kp fx,fun i a => ⟨?_,?_⟩⟩
     · intro ia
       chaseₛ [fv] at i as ⟨c,_,ic⟩
-      obtain_dep ⟨p,ac⟩ := (I).total a c
+      haveₛ⟨p,ac⟩ := (I).total a c
       exact ⟨p,c,(zip i p).mpr ⟨a,c,ia,ic,ac⟩,ac⟩
     · rintro ⟨p,c,ip,ac⟩
-      obtain_dep ⟨a',c',ia,_,ac'⟩ := (zip i p).mp ip
+      haveₛ⟨a',c',ia,_,ac'⟩ := (zip i p).mp ip
       exact (kpair_injective_l M ac' ac).1 ▸ ia
 
 private theoremₛ tp_zip_cut_l {ω n P Q x v b s a T}
@@ -143,9 +143,9 @@ theoremₛ Tp_prefix_pull_d.projection_l {ω P Q F K g T R x y}
     refine Iff.trans (tree_branch_l I z hw space (fn0_function_l kp fb))
       (Iff.trans ?_ (tree_branch_l I z hw space (fn0_function_l kp fw)).symm)
     refine forall_congr' fun n => forall_congr' fun nw => ?_
-    obtain_dep ⟨s,t,fs,ft,sx,ty,st⟩ := fillₛ r.cut_l via []
+    haveₛ⟨s,t,fs,ft,sx,ty,st⟩ := r.cut_l via []
     have vf := fn0_function_l kp fv
-    obtain_dep ⟨a,af,ac,_⟩ := ds_prefix_l I z hw vf nw
+    haveₛ⟨a,af,ac,_⟩ := ds_prefix_l I z hw vf nw
     have fa := fn0_of_function_l kp af
     have av := (ds_restrict_iff_l I af vf.1).mp ac
     have sub := hw.transitive kp n nw

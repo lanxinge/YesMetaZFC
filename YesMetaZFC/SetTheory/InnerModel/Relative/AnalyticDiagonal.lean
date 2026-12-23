@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Descriptive.Analytic.Suslin
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthSyntax
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对构造类中的实际非解析高度检验 -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -31,24 +32,24 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
     ⟨fun h => ⟨⟨x,la_transitive_l S hM tc.1 a.property h⟩,h,rfl⟩,fun ⟨_,h,q⟩ => q ▸ h⟩
   have begin := la_reals_l S Z ba.1 tc (fun x _ => ⟨fun h => (ba.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
     fun h => fn0_of_function_l (ZF.modelsKP Z) ((ba.2 x).mp h)⟩)
-  obtain_dep ⟨w,b,ew,eb,hw,bb⟩ := begin
+  haveₛ⟨w,b,ew,eb,hw,bb⟩ := begin
   have wval : e w = ω := ew
   have bval : e b = B := eb
   have ba' : M.IsOmega (e w) := wval.symm ▸ ba.1
   obtainₛ f₀, id := ⟪idₛ(w)⟫ using I₀
-  obtain_dep ⟨A,space,E,enum⟩ := ZF.fseq_countable_space_l I₀ zL hw ⟨f₀, id.1⟩
+  haveₛ⟨A,space,E,enum⟩ := ZF.fseq_countable_space_l I₀ zL hw ⟨f₀, id.1⟩
   have fs : Fseq_space_d I (e w) (e w) (e A) := by balance [image_fseq_l]
   have fe := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef enum
   have ed (x y f : L.Domain) : Entry_d L x y f ↔ Entry_d M (e x) (e y) (e f) := by
     balance [image_entry_iff_l, KP.exists_pair, Z.1]
-  obtain_dep ⟨J,P,pair,bj⟩ := npair_exists_l I₀ zL hw
+  haveₛ⟨J,P,pair,bj⟩ := npair_exists_l I₀ zL hw
   have fj := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef bj.1
   have nj : Npair_d I (e w) (e J) := ⟨e P,image_product_l (hEN := Z.1)
     (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef pair,fj,fun n hn => by
       obtain ⟨i,hi,rfl⟩ := (ef w n).mp hn
-      obtain_dep ⟨p,hp,pi⟩ := bj.2 i hi
+      haveₛ⟨p,hp,pi⟩ := bj.2 i hi
       exact ⟨e p,(ef P (e p)).mpr ⟨p,hp,rfl⟩,(ed p i J).mp pi⟩⟩
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
   have zz x (hx : M.mem x (e z)) : False := by
     balance [hz] via [(ef z x).mp hx]
   have zw' : M.mem (e z) (e w) := (ef w (e z)).mpr ⟨z,zw,rfl⟩
@@ -72,7 +73,7 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
     · intro iv
       obtain ⟨i₀,_,rfl⟩ := (ef w i).mp ((fx q qb).input_mem_of_pairMember iv)
       obtain ⟨v₀,_,rfl⟩ := (ef w v).mp ((fx q qb).output_mem_of_pairMember iv)
-      obtain_dep ⟨a,c,ia,ic,pair⟩ := (h.2 i₀ v₀).mp ((ed i₀ v₀ q).mpr iv)
+      haveₛ⟨a,c,ia,ic,pair⟩ := (h.2 i₀ v₀).mp ((ed i₀ v₀ q).mpr iv)
       exact ⟨e a,e c,(ed i₀ a x).mp ia,(ed i₀ c y).mp ic,np.mp pair⟩
     · rintro ⟨a,c,ia,ic,pair⟩
       obtain ⟨i₀,_,rfl⟩ := (ef w i).mp ((fx x xb).input_mem_of_pairMember ia)
@@ -101,7 +102,7 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
       exact_pack ⟨e y,(bM y).mp yb,e q,(bM q).mp qb,rp xb yb qb r,(uv x q).mp u⟩
     · rintro ⟨y,yB,q,_,r,u⟩
       obtain ⟨a,ab,rfl⟩ := (ef b y).mp (bval.symm ▸ yB)
-      obtain_dep ⟨q₀,fq,r₀⟩ := rp_exists_l I₀ zL ⟨P,pair,bj⟩ ((bb x).mp xb) ((bb a).mp ab)
+      haveₛ⟨q₀,fq,r₀⟩ := rp_exists_l I₀ zL ⟨P,pair,bj⟩ ((bb x).mp xb) ((bb a).mp ab)
       have qB := (bb q₀).mpr fq
       have eq := rp_unique_l I Z.1 r (rp xb ab qB r₀)
       exact_pack ⟨a,ab,q₀,qB,r₀,(uv x q₀).mpr (eq ▸ u)⟩
@@ -110,30 +111,29 @@ theoremₛ lr_nonanalytic_diagonal_l {ω B S} (ba : Baire_d I ω B) (tc : Tc_d B
     constructor
     · intro hx
       obtain ⟨p,hp,rfl⟩ := (ef D x).mp hx
-      obtain_dep ⟨pb,no⟩ := (inside p).mp hp
+      haveₛ⟨pb,no⟩ := (inside p).mp hp
       exact ⟨(bM p).mp pb,(not_congr (diag p pb)).mp no⟩
     · rintro ⟨xb,no⟩
       obtain ⟨p,pb,rfl⟩ := (ef b x).mp (bval.symm ▸ xb)
       exact (ef D (e p)).mpr ⟨p,(inside p).mpr ⟨pb,(not_congr (diag p pb)).mpr no⟩,rfl⟩
   have ba₀ : Baire_d I (e w) B := wval.symm ▸ ba
-  obtain_dep ⟨C,_,rc,universal⟩ := universal_closed_data_l I Z ba₀ fs fe nj zz zw'
+  haveₛ⟨C,_,rc,universal⟩ := universal_closed_data_l I Z ba₀ fs fe nj zz zw'
   refine_pack ⟨e A,e J,e D,wval ▸ fs,wval ▸ ⟨e E,fe⟩,wval ▸ nj,D.property,fun x hx => ((read x).mp hx).1,?_⟩
   intro an
   have an' : An_d I (e w) (e A) B (e J) (e D) := wval.symm ▸ an
-  obtain_dep ⟨R,closed,pr⟩ := (an_closed_l I Z ba₀ fs ⟨e E,fe⟩ nj).mp an'
-  obtain_dep ⟨p,pB,sect⟩ := universal R closed
+  haveₛ⟨R,closed,pr⟩ := (an_closed_l I Z ba₀ fs ⟨e E,fe⟩ nj).mp an'
+  haveₛ⟨p,pB,sect⟩ := universal R closed
   have same : M.mem p (e D) ↔ Mh_height_diag_d I (e A) B (e J) (e E) (e z) p := by
     refine (pr p).trans ⟨?_,?_⟩
     · rintro ⟨_,y,q,yB,qB,prq,qR⟩
-      obtain_dep ⟨r,_,rp₀⟩ := rp_exists_l I Z nj ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB)
-      have ar := (rc r).mp ((sect q r qB rp₀).mpr qR)
-      obtain_dep ⟨_,p',q',p'B,q'B,rp',u⟩ := ar
-      obtain_dep ⟨ep,eq⟩ := rp_injective_l I Z.1 nj ((ba₀.2 p').mp p'B) ((ba₀.2 q').mp q'B)
+      haveₛ⟨r,_,rp₀⟩ := rp_exists_l I Z nj ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB)
+      haveₛ⟨_,p',q',p'B,q'B,rp',u⟩ := (rc r).mp ((sect q r qB rp₀).mpr qR)
+      haveₛ⟨ep,eq⟩ := rp_injective_l I Z.1 nj ((ba₀.2 p').mp p'B) ((ba₀.2 q').mp q'B)
         ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB) rp' rp₀
       rw [ep,eq] at u
       balance via []
     · rintro ⟨y,yB,q,qB,prq,u⟩
-      obtain_dep ⟨r,fr,rp₀⟩ := rp_exists_l I Z nj ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB)
+      haveₛ⟨r,fr,rp₀⟩ := rp_exists_l I Z nj ((ba₀.2 p).mp pB) ((ba₀.2 q).mp qB)
       have rC := (rc r).mpr ⟨(ba₀.2 r).mpr fr,p,q,pB,qB,rp₀,u⟩
       exact_pack ⟨pB,y,q,yB,qB,prq,(sect q r qB rp₀).mp rC⟩
   have no : ¬ M.mem p (e D) := fun h => ((read p).mp h).2 (same.mp h)

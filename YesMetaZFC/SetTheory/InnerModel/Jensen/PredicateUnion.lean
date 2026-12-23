@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTrace
 import YesMetaZFC.SetTheory.KP.Ordinal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 集合谓词在相对 Jensen 并类上的实际迹
 
@@ -28,17 +29,17 @@ theoremₛ ja_member_bound_l (Z : M.Models ZF) {F A}
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_mem_iff, KP.ord0_sat_l k, ja_value_sat_l]
     rfl
-  obtain_dep ⟨D, rows⟩ := ZF.collection_exists_d Z φ ρ A (by
+  haveₛ⟨D, rows⟩ := ZF.collection_exists_d Z φ ρ A (by
     intro x hx
-    obtain_dep ⟨a, Y, oa, lev, xy⟩ := all x hx
+    haveₛ⟨a, Y, oa, lev, xy⟩ := all x hx
     balance via [])
   obtainₛ J, ord := ⟪a ∈ D | Ord(a)⟫
   obtainₛ b, un := ⟪⋃J⟫
   have ob := Structure.IsOrdinal.of_union k un fun a ha => ((ord a).mp ha).2
-  obtain_dep ⟨B, lev⟩ := ja_value_exists_l K F b
+  haveₛ⟨B, lev⟩ := ja_value_exists_l K F b
   refine ⟨b, B, ob, lev, fun x hx => ?_⟩
-  obtain_dep ⟨a, ad, ax⟩ := rows x hx
-  obtain_dep ⟨oa, Y, hy, xy⟩ := (sat x a).mp ax
+  haveₛ⟨a, ad, ax⟩ := rows x hx
+  haveₛ⟨oa, Y, hy, xy⟩ := (sat x a).mp ax
   exact ja_value_mono_l K (fun i hi => (un i).mpr ⟨a, (ord a).mpr ⟨ad, oa⟩, hi⟩) hy lev x xy
 
 theoremₛ ja_union_trace_l (Z) (F : M.Domain) :
@@ -47,17 +48,17 @@ theoremₛ ja_union_trace_l (Z) (F : M.Domain) :
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   obtainₛ U, read := ⟪x ∈ F | Ja_member_d(F, x)⟫
-  obtain_dep ⟨b, B, ob, lev, sub⟩ := ja_member_bound_l Z fun x hx => ((read x).mp hx).2
+  haveₛ⟨b, B, ob, lev, sub⟩ := ja_member_bound_l Z fun x hx => ((read x).mp hx).2
   have cut : Ra_cut_d F B U := ⟨fun x xu => ⟨sub x xu, ((read x).mp xu).1⟩,
     fun x xb xf => (read x).mpr ⟨xf, b, B, ob, lev, xb⟩⟩
-  obtain_dep ⟨s, os, bs⟩ := KP.ordinal_successor_l k ob
-  obtain_dep ⟨S, hs⟩ := ja_value_exists_l K F s
+  haveₛ⟨s, os, bs⟩ := KP.ordinal_successor_l k ob
+  haveₛ⟨S, hs⟩ := ja_value_exists_l K F s
   have us := (ja_value_closed_l K os hs).2 B (ja_value_mem_l K bs.predecessor_mem lev hs) U cut
   refine ⟨U, ⟨s, S, os, hs, us⟩, read, fun a Y oa => ?_⟩
   have move {T} (h : Ja_value_d F a T) : Ja_value_d U a T :=
     ja_value_congr_l K oa h fun x hx => ⟨fun xf => (read x).mpr ⟨xf, a, T, oa, h, hx⟩,
       fun xu => ((read x).mp xu).1⟩
-  obtain_dep ⟨T, ht⟩ := ja_value_exists_l K F a
+  haveₛ⟨T, ht⟩ := ja_value_exists_l K F a
   exact ⟨move, fun hy => ja_value_unique_l K (move ht) hy ▸ ht⟩
 
 end YesMetaZFC.SetTheory.InnerModel

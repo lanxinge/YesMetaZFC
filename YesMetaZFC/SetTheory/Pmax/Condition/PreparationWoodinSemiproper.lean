@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationWoodinMaster
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationWoodinBudget
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一首段上全部实际截断行的半适当性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -48,28 +49,27 @@ private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
     (array : Ns_nice_array_d I ω κ η E b P Q A) :
     Co_safe_window_d I ω κ η E b k A ν := by
   let K := ZF.modelsKP Z
-  obtain_dep ⟨_,rη,sη,_,wκ,_⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
+  haveₛ⟨_,rη,sη,_,wκ,_⟩ := woodin_inaccessible_above_omega1_l CM hw hκ wd
   let oη := rη.isCardinal.1
-  obtain_dep ⟨δ,χ,ζ,W,δη,κδ,νδ,rδ,sδ,χζ,ζη,pred,budget,window⟩ :=
-    (fillₛ co_lcoll_woodin_budget_l via [])
+  haveₛ⟨δ,χ,ζ,W,δη,κδ,νδ,rδ,sδ,χζ,ζη,pred,budget,window⟩ := co_lcoll_woodin_budget_l via []
   have χη := oη.transitive ζ ζη χ χζ
-  obtain_dep ⟨L,T,V,N,S,F,i,δ',_,_,χL,_,rL,_,rankL,strong,move⟩ := window χ χη
+  haveₛ⟨L,T,V,N,S,F,i,δ',_,_,χL,_,rL,_,rankL,strong,move⟩ := window χ χη
   obtain ⟨Vδ,rankδ⟩ := ZF.v_exists_l I Z rδ.isCardinal.1
-  obtain_dep ⟨B,R,early⟩ := lcoll_on_exists_l Z ω κ δ
-  obtain_dep ⟨O,b₀,em,b₀B,_⟩ := lcoll_on_order_l Z early
+  haveₛ⟨B,R,early⟩ := lcoll_on_exists_l Z ω κ δ
+  haveₛ⟨O,b₀,em,b₀B,_⟩ := lcoll_on_order_l Z early
   have top_eq {x} (h : ∀ y, ¬ M.mem y x) : x = b :=
     Z.1.eq_of_same_members _ _ fun y => ⟨fun a => (h y a).elim,fun a => (empty y a).elim⟩
   have bB : M.mem b B := top_eq em ▸ b₀B
   have bn : b ≠ B := fun e => KP.mem_irrefl_d K B (e ▸ bB)
   refine_pack ⟨δ,δη,κδ,νδ,rδ,sδ,B,R,early,?_⟩
   intro n nω U nU
-  obtain_dep ⟨α,U₀,αE,uE,cut,nice,nα,names,values⟩ := pred B R early n U nω nU
+  haveₛ⟨α,U₀,αE,uE,cut,nice,nα,names,values⟩ := pred B R early n U nω nU
   refine_pack ⟨α,U₀,uE,αE,nice,nα,cut.2,fun β βδ τ entry => names β τ βδ entry,?_,?_⟩
   · let ρ : Env M 2 := ⟨Surface.sp_cons k (fun _ => α),fun _ => k⟩
     haveₛ nk := check_name_l via [check_range_l M Z]
     exact forces_countable_l O Z enum onto co_predense_body_m co_predense_closed_l ρ
       (by rowₛ) bB bn (fun G g bg ξ vs => by
-        obtain_dep ⟨e,hv,he,hi⟩ := check_map_l O Z g bg
+        haveₛ⟨e,hv,he,hi⟩ := check_map_l O Z g bg
         have eq : ξ.bound 0 = e κ := qval_unique_l (vs 0) (hv κ k ck)
         apply (ns_predense_fam_sat_l ξ (.bound 0) (.bound 1)).mpr
         change Ns_predense_fam_d (ξ.bound 0) (ξ.bound 1)
@@ -77,9 +77,8 @@ private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
         exact values g bg e hi he hv _ (vs 1))
   · intro w cw p pB bad
     have bad₀ : Forces_d M B R B co_bad_row_body_m (co_bad_row_env_l w k α) p := by balance via []
-    obtain_dep ⟨θ,γ,y,t,H,Vγ,Vt,C,J,P₀,Q₀,δθ,θγ,γy,yt,tχ,rankθ,rankγ,rankt,rθ,sθ,_,_,mid,bound,hit⟩ :=
-      budget
-    obtain_dep ⟨μ,s,a,σ,r,q,β,τ,nμ,ns,μV,sV,_,na,_,nσ,rp,cat,proj,βy,βτ,τV,nτ,qr,int⟩ :=
+    haveₛ⟨θ,γ,y,t,H,Vγ,Vt,C,J,P₀,Q₀,δθ,θγ,γy,yt,tχ,rankθ,rankγ,rankt,rθ,sθ,_,_,mid,bound,hit⟩ := budget
+    haveₛ⟨μ,s,a,σ,r,q,β,τ,nμ,ns,μV,sV,_,na,_,nσ,rp,cat,proj,βy,βτ,τV,nτ,qr,int⟩ :=
       hit B R early n U α p w nω nU cw nα pB bad₀
     have oχ := oη.mem χη
     have yχ := oχ.transitive t tχ y yt
@@ -90,11 +89,11 @@ private theoremₛ co_safe_window_countable_l {ω κ η E P Q b k A ν}
     have tL := rL.isCardinal.1.transitive χ χL t tχ
     have τL := ZF.v_mono_l I Z rankt rankL (rL.isCardinal.1.transitive.memberSubset tL) τ τV
     have βL := rL.isCardinal.1.transitive χ χL β βχ
-    obtain_dep ⟨_,α',_,eα,align⟩ := move n U U₀ α nω nU uE cut αE nice
+    haveₛ⟨_,α',_,eα,align⟩ := move n U U₀ α nω nU uE cut αE nice
     have row := (align β τ βL τL).2 βτ
-    obtain_dep ⟨_,bP,emp,bP₀,_⟩ := lcoll_on_order_l Z bound
+    haveₛ⟨_,bP,emp,bP₀,_⟩ := lcoll_on_order_l Z bound
     have bP₀' : M.mem b P₀ := top_eq emp ▸ bP₀
-    obtain_dep ⟨_,b₁,emp₁,b₁C,_⟩ := lcoll_on_order_l Z mid
+    haveₛ⟨_,b₁,emp₁,b₁C,_⟩ := lcoll_on_order_l Z mid
     have bC : M.mem b C := top_eq emp₁ ▸ b₁C
     exact co_woodin_bad_master_false_l CM enum onto hw hκ wκ κδ δθ θγ γχ χL δη rδ sδ rθ sθ rη sη
       rL.isLimitOrdinal rankL rank rankδ rankθ strong early mid bound empty cw ck
@@ -123,10 +122,10 @@ theoremₛ co_lcoll_woodin_semiproper_l ..
   have src : Formula.satisfies ρ φ := (co_safe_input_sat_l I Z.1 ρ (.bound 0) (.bound 1) (.bound 2)
     (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)).mpr
     ⟨hw,hκ,wd,rank,nη,col,empty,ck,array⟩
-  obtain_dep ⟨N,ne,theory,σ,move,enum,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
+  haveₛ⟨N,ne,theory,σ,move,enum,onto⟩ := FirstOrderSemantics.countable_env_l M Z.1 ρ
   have CN := (theory ZFC).mpr CM
   let J := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CN))
-  obtain_dep ⟨hw',hk',wd',rk',hν',col',empty',ck',array'⟩ := (co_safe_input_sat_l J ne σ
+  haveₛ⟨hw',hk',wd',rk',hν',col',empty',ck',array'⟩ := (co_safe_input_sat_l J ne σ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8) (.bound 9)).mp ((move φ φc).mp src)
   have dst : Formula.satisfies σ ψ := (co_safe_window_sat_l J ne σ (.bound 0) (.bound 1) (.bound 2)
@@ -149,8 +148,8 @@ theoremₛ co_safe_row_value_l {ω κ b k δ E B R U t}
   intro F
   let ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨V,_,_,nice,nt,cut,_,pd,nb⟩ := safe
-  obtain_dep ⟨Y,vY⟩ := name_value_l (R := R) (z := B) (U := G) nt
+  haveₛ⟨V,_,_,nice,nt,cut,_,pd,nb⟩ := safe
+  haveₛ⟨Y,vY⟩ := name_value_l (R := R) (z := B) (U := G) nt
   have vk := ev κ k ck
   let ρ : Env M 2 := ⟨Surface.sp_cons k (fun _ => t),fun _ => k⟩
   let ξ := envₛ[e κ, Y]
@@ -160,12 +159,12 @@ theoremₛ co_safe_row_value_l {ω κ b k δ E B R U t}
   have semiproper : Sp_semiproper_d J (e ω) (e κ) Y := by
     apply Classical.byContradiction
     intro neg
-    obtain_dep ⟨w,cw,_,_⟩ := zf_check_l M Z (g.proper b bg).1 ω
+    haveₛ⟨w,cw,_,_⟩ := zf_check_l M Z (g.proper b bg).1 ω
     let ρ : Env M 3 := ⟨Surface.sp_cons w (Surface.sp_cons k (fun _ => t)),fun _ => w⟩
     let ξ := co_bad_row_env_l (e ω) (e κ) Y
     have h : Formula.satisfies ξ co_bad_row_body_m :=
       (co_bad_row_sat_l J ZE.1 ξ (.bound 0) (.bound 1) (.bound 2)).mpr ⟨good.1,neg⟩
-    obtain_dep ⟨p,pg,pf⟩ := (forcing_closed_truth_l Z O g co_bad_row_body_m co_bad_row_closed_l
+    haveₛ⟨p,pg,pf⟩ := (forcing_closed_truth_l Z O g co_bad_row_body_m co_bad_row_closed_l
       ρ ξ (by rowₛ [ev ω w cw])).mpr h
     balance [nb, (g.proper p pg).1]
   refine ⟨Y,vY,good,semiproper,fun x => ?_⟩

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPointBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意完整原像都能扩张到遗漏关系的壳
 
@@ -36,37 +37,37 @@ theoremₛ Dj_reduction_d.extend_missing_l (agree : Dj_agree_d k ω κ Q A) (Ψ 
       ¬ Dj_agree_d k ω ν D L := by
   apply Classical.byContradiction
   intro none
-  obtain_dep ⟨_,next,_,hf⟩ := g.full_l C hw hd.1 bad.ordinal agree
-  obtain_dep ⟨m,num⟩ := fillₛ bad.region_size_l via []
+  haveₛ⟨_,next,_,hf⟩ := g.full_l C hw hd.1 bad.ordinal agree
+  haveₛ⟨m,num⟩ := bad.region_size_l via []
   obtainₛ B₀,put := ⟪R ∪ {m}⟫
   haveₛ small := ZF.infinite_insert_l via [Z]
   have choose z : ∃ ν ξ N p L D V G H u w,
       Dj_reduction_d Z hw hd.1 bad.ordinal μ ν ξ N p L D V G P H F Ψ ∧
         Dj_agree_d k ω ν D L ∧ Rd_entry_d u m p ∧ Rd_entry_d w z p := by
     obtainₛ B₁,add := ⟪B₀ ∪ {z}⟫
-    obtain_dep ⟨ν,ξ,N,p,L,D,V,G,H,f,h,prep,q,cover,hit⟩ :=
+    haveₛ⟨ν,ξ,N,p,L,D,V,G,H,f,h,prep,q,cover,hit⟩ :=
       g.extend_l C hw inf wm hd bad no (ZF.infinite_insert_l I Z hw inf small add) Ψ
     have base y hy := hit y ((add y).mpr (.inl hy))
-    obtain_dep ⟨u,um⟩ := base m ((put m).mpr (.inr rfl))
-    obtain_dep ⟨w,wz⟩ := hit z ((add z).mpr (.inr rfl))
+    haveₛ⟨u,um⟩ := base m ((put m).mpr (.inr rfl))
+    haveₛ⟨w,wz⟩ := hit z ((add z).mpr (.inr rfl))
     exact ⟨ν,ξ,N,p,L,D,V,G,H,u,w,h,Classical.byContradiction fun miss =>
       none ⟨ν,ξ,N,p,L,D,V,G,H,f,h,prep,q,cover,fun y hy => base y ((put y).mpr (.inl hy)),miss⟩,um,wz⟩
   let φ : BinarySchema 5 := ⟨closedₛ dj_point_above_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest⟩
   let ρ : Env M 5 := ⟨fun i => [ω,δ,F,P,m].get i,fun _ => ω⟩
   have sat i b : φ.denote ρ i b ↔ Dj_point_above_d k ω δ F P m i b := readₛ dj_point_above_sat_l k ..
-  obtain_dep ⟨p,fn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := δ) (Y := δ) (by
+  haveₛ⟨p,fn,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := δ) (Y := δ) (by
     intro i id'
-    obtain_dep ⟨ν,_,_,_,_,_,_,_,_,_,w,h,a,um,wi⟩ := choose i
+    haveₛ⟨ν,_,_,_,_,_,_,_,_,_,w,h,a,um,wi⟩ := choose i
     have o := h.toLr_map_d
     have wv := (o.mem_l Z hw wi h.move).mpr id'
     have iv : M.mem i ν := o.unique_l (h.fixed w wv) wi ▸ wv
-    obtain_dep ⟨b,bd,good⟩ := h.point_l C hw inf wm hd bad a num um iv
+    haveₛ⟨b,bd,good⟩ := h.point_l C hw inf wm hd bad a num um iv
     balance via [])
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,h,a,um,wp⟩ := choose p
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,h,a,um,wp⟩ := choose p
   apply h.not_closed_l C hw inf wm hd bad a num um no
   intro i iv
-  obtain_dep ⟨b,bv,ib⟩ := h.toDj_lift_d.closed_l Z hw wp (fn0_of_function_l k fn) iv
+  haveₛ⟨b,bv,ib⟩ := h.toDj_lift_d.closed_l Z hw wp (fn0_of_function_l k fn) iv
   balance via []
 
 omit g in
@@ -76,11 +77,10 @@ theoremₛ Dj_failure_d.missing_hull_l (Φ : List Lr_formula) :
       (M.IsRegularCardinal I μ → Dj_prepared_d k ω μ B j) ∧
       (∀ y, M.mem y X → ∃ x, Rd_entry_d x y j) ∧ (∀ y, M.mem y R → ∃ x, Rd_entry_d x y j) ∧
       ¬ Dj_agree_d k ω κ Q A := by
-  obtain_dep ⟨κ,η,B,j,A,Q,U,S,P,E,F,h,prep,cover,hit⟩ := fillₛ bad.reduce_l via [Φ]
+  haveₛ⟨κ,η,B,j,A,Q,U,S,P,E,F,h,prep,cover,hit⟩ := bad.reduce_l via [Φ]
   by_cases agree : Dj_agree_d k ω κ Q A
   case neg => balance via []
-  obtain_dep ⟨ν,ξ,N,p,L,D,V,G,H,_,q,ready,_,cov,res,miss⟩ :=
-    h.extend_missing_l C hw inf wm hd bad no extra agree Φ
+  haveₛ⟨ν,ξ,N,p,L,D,V,G,H,_,q,ready,_,cov,res,miss⟩ := h.extend_missing_l C hw inf wm hd bad no extra agree Φ
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

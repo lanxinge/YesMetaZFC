@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeRowImage
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.MapBounded
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModelCheck
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一实际迭代图在成员满背景中的读法 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -19,9 +20,9 @@ theoremₛ cl_image_it_map_iff_l {G t s f} :
 
 theoremₛ cl_image_it_map_pull_l {G} {t s f} (tf : It_map_d (e G) t s f) :
     ∃ a b g, It_map_d G a b g ∧ e a = t ∧ e b = s ∧ e g = f := by
-  obtain_dep ⟨p,tag,pf⟩ := tf
-  obtain_dep ⟨p₀,g,_,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full pf
-  obtain_dep ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full tag
+  haveₛ⟨p,tag,pf⟩ := tf
+  haveₛ⟨p₀,g,_,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full pf
+  haveₛ⟨⟨a,rfl⟩,⟨b,rfl⟩⟩ := cl_pair_coordinates_l e full tag
   exact_pack ⟨a,b,g,(cl_image_it_map_iff_l K k e ei full).mpr ⟨e p₀,tag,pf⟩,rfl,rfl,rfl⟩
 
 /-- 同一实际关系的函数性与定义域在成员满准备行中成立。 -/
@@ -31,7 +32,7 @@ theoremₛ cl_fn_domain_pull_l {A F} (fn : M.IsSetFunction J (e F))
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   refine ⟨⟨?_,?_⟩,?_⟩
   · intro p hp
-    obtain_dep ⟨x,y,tag⟩ := fn.1 (e p) ((full F _).mpr ⟨p,hp,rfl⟩)
+    haveₛ⟨x,y,tag⟩ := fn.1 (e p) ((full F _).mpr ⟨p,hp,rfl⟩)
     balance via [image_kpair_pull_l k K.1 e ei full tag]
   · intro a b c ab ac
     exact ei (fn.2 _ _ _ ((rd a b F).mp ab) ((rd a c F).mp ac))
@@ -39,7 +40,7 @@ theoremₛ cl_fn_domain_pull_l {A F} (fn : M.IsSetFunction J (e F))
     rw [← image_member_l e ei full,dom]
     constructor
     · rintro ⟨y,ay⟩
-      obtain_dep ⟨a',b,ab,eq,_⟩ := image_entry_pull_l k K.1 e ei full ay
+      haveₛ⟨a',b,ab,eq,_⟩ := image_entry_pull_l k K.1 e ei full ay
       exact ⟨b,ei eq ▸ ab⟩
     · rintro ⟨b,ab⟩
       exact ⟨e b,(rd a b F).mp ab⟩
@@ -58,8 +59,8 @@ theoremₛ cl_diagram_pull_l {ω α T Q G} (ord : It_order_d α T)
     cl_image_it_map_iff_l K k e ei full
   refine_pack ⟨ord,qd.1,qd.2,?_,gd.1,gd.2,?_,?_,?_⟩
   · intro t c tc
-    obtain_dep ⟨X,R,sm⟩ := fillₛ ambient.models .. ((rd t c Q).mp tc)
-    obtain_dep ⟨⟨X,rfl⟩,⟨R,rfl⟩⟩ := cl_pair_coordinates_l e full sm.1
+    haveₛ⟨X,R,sm⟩ := ambient.models .. ((rd t c Q).mp tc)
+    haveₛ⟨⟨X,rfl⟩,⟨R,rfl⟩⟩ := cl_pair_coordinates_l e full sm.1
     let ρ : Env W 3 := ⟨fun i => [c,X,R].get i,fun _ => c⟩
     exact ⟨X,R,(smdl0_iff_l k).mp ((smdl0_sat_l k.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
       ((delta0_image_l e ei full (smdl0_delta_l ..) ρ).mpr
@@ -78,21 +79,21 @@ theoremₛ cl_diagram_pull_l {ω α T Q G} (ord : It_order_d α T)
 theoremₛ cl_linear_order_image_l .. (ord)
     (lin : ∀ t s, W.mem s α → W.mem t s → Rd_entry_d t s T) : It_order_d (e α) (e T) := by
   have oa := (image_ordinal_kp_iff_l e ei full k K).mp ord.ordinal
-  obtain_dep ⟨U,d,read,_⟩ := it_linear_order_l K oa
+  haveₛ⟨U,d,read,_⟩ := it_linear_order_l K oa
   have rel : M.IsSetRelation J (e T) := by
     intro p hp
     obtain ⟨q,qT,rfl⟩ := (full T p).mp hp
-    obtain_dep ⟨x,y,tag⟩ := ord.relation q qT
+    haveₛ⟨x,y,tag⟩ := ord.relation q qT
     exact ⟨e x,e y,image_kpair_l e full tag⟩
   have mem {a b : W.Domain} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   have eq : e T = U := rel.eq_of_pairMember_iff K.1 d.relation (fun x y => by
     constructor
     · intro xy
-      obtain_dep ⟨a,b,ab,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full xy
-      obtain_dep ⟨ha,hb⟩ := ord.bound a b ab
+      haveₛ⟨a,b,ab,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full xy
+      haveₛ⟨ha,hb⟩ := ord.bound a b ab
       exact (read (e a) (e b)).mpr ⟨mem.mpr ha,mem.mpr hb,(ord.forward a b ab).imp (congrArg e) mem.mpr⟩
     · intro xy
-      obtain_dep ⟨ha,hb,ab⟩ := (read x y).mp xy
+      haveₛ⟨ha,hb,ab⟩ := (read x y).mp xy
       obtain ⟨a,_,rfl⟩ := (full α x).mp ha
       obtain ⟨b,bα,rfl⟩ := (full α y).mp hb
       exact (image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b T).mp
@@ -112,38 +113,38 @@ theoremₛ cl_diagram_image_l {ω α T Q G} (d : It_diagram_d I ω α T Q G)
   have arrow {t s f : M.Domain} (h : It_map_d (e G) t s f) := cl_image_it_map_pull_l K k e ei full h
   have chart {t : W.Domain} {c : M.Domain} (tc : Rd_entry_d (e t) c (e Q)) : ∃ c₀ X R,
       Rd_entry_d t c₀ Q ∧ Smdl_d I c₀ X R ∧ e c₀ = c := by
-    obtain_dep ⟨a,b,ab,ea,eb⟩ := pull tc
+    haveₛ⟨a,b,ab,ea,eb⟩ := pull tc
     have eq := ei ea
     subst a
     balance via [d.models t b ab]
   refine_pack ⟨ord,qd.1,qd.2,?_,gd.1,gd.2,?_,?_,?_⟩
   · intro t c tc
-    obtain_dep ⟨t,c,tc₀,rfl,rfl⟩ := pull tc
-    obtain_dep ⟨X,R,sm⟩ := d.models t c tc₀
+    haveₛ⟨t,c,tc₀,rfl,rfl⟩ := pull tc
+    haveₛ⟨X,R,sm⟩ := d.models t c tc₀
     exact ⟨e X,e R,by balance [image_smdl_l]⟩
   · intro t s f c X R b Y S tf tc sb sx sy
-    obtain_dep ⟨t,s,g,tg,rfl,rfl,rfl⟩ := arrow tf
-    obtain_dep ⟨c,X₀,R₀,tc₀,sm,rfl⟩ := chart tc
-    obtain_dep ⟨b,Y₀,S₀,sb₀,sn,rfl⟩ := chart sb
-    obtain_dep ⟨ex,er⟩ := smdl_unique_l J (image_smdl_l e ei full k K sm) sx
-    obtain_dep ⟨ey,es⟩ := smdl_unique_l J (image_smdl_l e ei full k K sn) sy
+    haveₛ⟨t,s,g,tg,rfl,rfl,rfl⟩ := arrow tf
+    haveₛ⟨c,X₀,R₀,tc₀,sm,rfl⟩ := chart tc
+    haveₛ⟨b,Y₀,S₀,sb₀,sn,rfl⟩ := chart sb
+    haveₛ⟨ex,er⟩ := smdl_unique_l J (image_smdl_l e ei full k K sm) sx
+    haveₛ⟨ey,es⟩ := smdl_unique_l J (image_smdl_l e ei full k K sn) sy
     balance [ex]
   · intro t f tf x y xy
-    obtain_dep ⟨t,s,f,tf₀,rfl,eq,rfl⟩ := arrow tf
+    haveₛ⟨t,s,f,tf₀,rfl,eq,rfl⟩ := arrow tf
     have eq := ei eq
     subst s
-    obtain_dep ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
+    haveₛ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
     exact congrArg e (d.identity t f tf₀ x y xy₀)
   · intro t s u f g p tf sg tp x y z xy yz
-    obtain_dep ⟨t,s,f,tf₀,rfl,rfl,rfl⟩ := arrow tf
-    obtain_dep ⟨s',u,g,sg₀,es,rfl,rfl⟩ := arrow sg
-    obtain_dep ⟨t',u',p,tp₀,et,eu,rfl⟩ := arrow tp
+    haveₛ⟨t,s,f,tf₀,rfl,rfl,rfl⟩ := arrow tf
+    haveₛ⟨s',u,g,sg₀,es,rfl,rfl⟩ := arrow sg
+    haveₛ⟨t',u',p,tp₀,et,eu,rfl⟩ := arrow tp
     have es := ei es
     have et := ei et
     have eu := ei eu
     subst s' t' u'
-    obtain_dep ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
-    obtain_dep ⟨y',z,yz₀,ey,rfl⟩ := pull yz
+    haveₛ⟨x,y,xy₀,rfl,rfl⟩ := pull xy
+    haveₛ⟨y',z,yz₀,ey,rfl⟩ := pull yz
     have ey := ei ey
     subst y'
     exact (entry x z p).mp (d.comp t s u f g p tf₀ sg₀ tp₀ x y z xy₀ yz₀)

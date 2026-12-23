@@ -24,33 +24,33 @@ structure Dj_rows_d (p : M.Models KP) (ω κ X V Y j G q : M.Domain) : Prop wher
 
 theoremₛ Dj_up_d.rows_l (base : Base_d κ V) (up : Dj_up_d k ω κ X V Y j) :
     ∃ G q, Dj_rows_d k ω κ X V Y j G q := by
-  obtain_dep ⟨c, R, d, G, u, B, T, F, src, ⟨space, model⟩, iso, read⟩ := up.data
+  haveₛ⟨c, R, d, G, u, B, T, F, src, ⟨space, model⟩, iso, read⟩ := up.data
   obtainₛ q, fn, comp := ⟪F ∘ u⟫ via model.map.projection, (fn0_function_l k iso.function)
   have rep f x : Rd_entry_d f x q ↔ Dj_real_rep_d u F f x :=
     (comp f x).trans ⟨fun h => h.2, fun ⟨b, fb, bx⟩ => ⟨model.map.projection.input_mem_of_pairMember fb, b, fb, bx⟩⟩
   refine ⟨G, q, space, fn0_of_function_l k fn, ?_, ?_, ?_, ?_⟩
   · intro y yy
-    obtain_dep ⟨b, bb, by'⟩ := iso.onto y yy
-    obtain_dep ⟨f, fb⟩ := (model.map.range b).mp bb
+    haveₛ⟨b, bb, by'⟩ := iso.onto y yy
+    haveₛ⟨f, fb⟩ := (model.map.range b).mp bb
     exact ⟨f, (rep f y).mpr ⟨b, fb, by'⟩⟩
   · intro f g x y fx gy
-    obtain_dep ⟨a, fa, ax⟩ := (rep f x).mp fx
-    obtain_dep ⟨b, gb, by'⟩ := (rep g y).mp gy
+    haveₛ⟨a, fa, ax⟩ := (rep f x).mp fx
+    haveₛ⟨b, gb, by'⟩ := (rep g y).mp gy
     refine Iff.trans ?_ (rp_kernel_l I Z.1 base model.map fa gb)
     chaseₛ [iso]
   · intro f g x y fx gy
-    obtain_dep ⟨a, fa, ax⟩ := (rep f x).mp fx
-    obtain_dep ⟨b, gb, by'⟩ := (rep g y).mp gy
+    haveₛ⟨a, fa, ax⟩ := (rep f x).mp fx
+    haveₛ⟨b, gb, by'⟩ := (rep g y).mp gy
     obtain ⟨ab, xx⟩ := iso.function.bound_l ax
     obtain ⟨bb, yy⟩ := iso.function.bound_l by'
     refine (iso.member a ab b bb x xx y yy ax by').symm.trans
       ((model.relation f g a b fa gb).trans (exists_congr fun A => and_congr_right fun _ => ?_))
     constructor
     · intro hold i ia
-      obtain_dep ⟨r, rx, s, sx, ir, is', edge⟩ := hold i ia
+      haveₛ⟨r, rx, s, sx, ir, is', edge⟩ := hold i ia
       balance [src.2]
     · intro hold i ia
-      obtain_dep ⟨r, rx, s, sx, ir, is', edge⟩ := hold i ia
+      haveₛ⟨r, rx, s, sx, ir, is', edge⟩ := hold i ia
       balance [src.2]
   · intro x y
     refine (read x y).trans (and_congr_right fun _ => ?_)

@@ -31,24 +31,24 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
     · obtainₛ a from hH.inhabited
       balance via [(fillₛ two_step_fiber_l via [a]).mp (hH.proper a ha).1]
     · rintro x y ⟨hx, p, s, a, hxp, hp, hs, ha⟩ hy hxy
-      obtain_dep ⟨q, t, hyq, htW, hqb, htm⟩ := (h.conditions y).mp hy
-      obtain_dep ⟨hpq, hst⟩ := (two_step_le_l h hx hy hxp hyq).mp hxy
+      haveₛ⟨q, t, hyq, htW, hqb, htm⟩ := (h.conditions y).mp hy
+      haveₛ⟨hpq, hst⟩ := (two_step_le_l h hx hy hxp hyq).mp hxy
       have hq := hU.upward p q hp hqb.1 hpq.2.2
-      obtain_dep ⟨c, ht⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B t from ⟨W, htW, h.closed⟩)
+      haveₛ⟨c, ht⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B t from ⟨W, htW, h.closed⟩)
       have hcQ := (qval_mem_forcing_l O hZF hU ht hA).mp ⟨q, hq, htm⟩
       exact_pack ⟨hy, q, t, c, hyq, hq, ht,
         hH.upward a c ha hcQ ((rel_force_truth_l O hZF hU hs ht hT).mp ⟨p, hp, hst⟩)⟩
     · rintro x y ⟨hx, p, s, a, hxp, hp, hs, ha⟩ ⟨hy, q, t, c, hyq, hq, ht, hc⟩
-      obtain_dep ⟨v, hv, hva, hvc⟩ := hH.directed a c ha hc
-      obtain_dep ⟨j, r, u, hjr, hr, hu, hjx, hjy⟩ := two_step_common_l O hZF hU h L hA hT
+      haveₛ⟨v, hv, hva, hvc⟩ := hH.directed a c ha hc
+      haveₛ⟨j, r, u, hjr, hr, hu, hjx, hjy⟩ := two_step_common_l O hZF hU h L hA hT
         hx hy hxp hyq hp hq hs ht (hH.proper v hv).1 hva hvc
       exact ⟨j, ⟨hjx.1, r, u, v, hjr, hr, hu, hv⟩, hjx.2.2, hjy.2.2⟩
     · rintro x ⟨hx, p, s, a, hxp, hp, hs, ha⟩ D' hd
       obtainₛ F from two_step_image_l O hZF hU h D'
       haveₛ hFD := two_step_image_dense_l via []
       have hE := preserves_zf_l O hZF hU
-      obtain_dep ⟨v, hv, hvF⟩ := hH.meets a ha F (fun t ht => by
-        obtain_dep ⟨w, hwQ, hwt, hwF⟩ := hFD t ⟨ht.1, ht.2.2⟩
+      haveₛ⟨v, hv, hvF⟩ := hH.meets a ha F (fun t ht => by
+        haveₛ⟨w, hwQ, hwt, hwF⟩ := hFD t ⟨ht.1, ht.2.2⟩
         exact ⟨w, ⟨hwQ, fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hwQ), hwt⟩, hwF⟩)
       balance via [hF]
   refine ⟨hV, ?_, ?_⟩
@@ -58,16 +58,16 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
       balance [hU.upward] via [kpair_injective_l M hxp hxr]
     · intro hq
       obtainₛ a from hH.inhabited
-      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [a]).mp (hH.proper a ha).1
-      obtain_dep ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
+      haveₛ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [a]).mp (hH.proper a ha).1
+      haveₛ⟨r, hr, hrp, hrq⟩ := hU.directed p q hp hq
       have hr' := hU.proper r hr
-      obtain_dep ⟨y, hyr, hyx⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hx hxp ⟨hr'.1, hr'.2, hrp⟩
+      haveₛ⟨y, hyr, hyx⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hx hxp ⟨hr'.1, hr'.2, hrp⟩
       exact_pack ⟨(hU.proper q hq).1, y, r, s, ⟨hyx.1, r, s, a, hyr, hr, hs, ha⟩, hyr, hrq⟩
   · intro q
     constructor
     · intro hq
       have hqQ := (hH.proper q hq).1
-      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [q]).mp hqQ
+      haveₛ⟨x, p, s, hx, hp, hxp, hs⟩ := (fillₛ two_step_fiber_l via [q]).mp hqQ
       have hqq := (rel_force_truth_l O hZF hU hs hs hT).mp
         ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl x hx)).2⟩
       exact_pack ⟨hqQ, x, p, s, q, ⟨hx, p, s, q, hxp, hp, hs, hq⟩, hxp, hs, hqq⟩

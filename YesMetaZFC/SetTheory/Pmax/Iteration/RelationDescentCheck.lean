@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.DependentChoice
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
 import YesMetaZFC.SetTheory.KP.Natural
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 编码行的有界下降列 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -68,18 +69,18 @@ theoremₛ il_descent0_drop_l {ω X R b f z} (hw : M.IsOmega ω)
     ∃ s ∈ ω, Formula.satisfies_isSuccessor_iff(s, n) ∧ Rd_entry_d(s, x, f)⟫ using I
   case value =>
     intro n nw
-    obtain_dep ⟨s,ns,sw⟩ := hw.1.2 n nw
+    haveₛ⟨s,ns,sw⟩ := hw.1.2 n nw
     chaseₛ [d.1] at s as ⟨x,_,sx⟩
     refine ⟨x, (d.1.bound_l sx).2, ⟨s,sw,ns,sx⟩, ?_⟩
     intro c hc
-    obtain_dep ⟨t,tw,tn,tc⟩ := hc
+    haveₛ⟨t,tw,tn,tc⟩ := hc
     exact d.1.2.2 s sw x (d.1.bound_l sx).2 c (d.1.bound_l tc).2 sx
       ((Structure.SuccessorOf.eq Z.1 ns tn).symm ▸ tc)
   refine_pack ⟨y,g,yX,zy,yb,fn0_of_function_l kp fn,?_,?_⟩
   · balance via []
   · intro n _ m _ mn x hx c hc nx mc
-    obtain_dep ⟨s,sw,sn,sx⟩ := ((read n x).mp nx).2
-    obtain_dep ⟨t,tw,tm,tc⟩ := ((read m c).mp mc).2
+    haveₛ⟨s,sw,sn,sx⟩ := ((read n x).mp nx).2
+    haveₛ⟨t,tw,tm,tc⟩ := ((read m c).mp mc).2
     have eq := Structure.SuccessorOf.eq Z.1 mn sn
     balance [d.2.2]
 
@@ -94,7 +95,7 @@ theoremₛ il_relation_descent_l {ω X R} (hw) (dc : Dc_d I ω) :
   classical
   constructor
   · intro bad
-    obtain_dep ⟨S,SX,⟨a,as⟩,down⟩ : ∃ S, M.MemberSubset S X ∧ (∃ a, M.mem a S) ∧
+    obtain ⟨S,SX,⟨a,as⟩,down⟩ : ∃ S, M.MemberSubset S X ∧ (∃ a, M.mem a S) ∧
         ∀ x, M.mem x S → ∃ y, M.mem y S ∧ Rd_entry_d y x R := by
       apply Classical.byContradiction
       intro h
@@ -107,19 +108,19 @@ theoremₛ il_relation_descent_l {ω X R} (hw) (dc : Dc_d I ω) :
         intro hn
         exact no ⟨x,xs,fun y ys yx => hn ⟨y,ys,yx⟩⟩⟩
     obtainₛ T, _rel, spec := ⟪x, y ∈ S | Rd_entry_d(y, x, R)⟫ using I
-    obtain_dep ⟨f,fn,_,step⟩ := dc S T a as (fun x xs => (down x xs).imp fun y h => ⟨h.1,(spec x y).mpr ⟨xs,h⟩⟩)
+    haveₛ⟨f,fn,_,step⟩ := dc S T a as (fun x xs => (down x xs).imp fun y h => ⟨h.1,(spec x y).mpr ⟨xs,h⟩⟩)
     exact ⟨f,(fn0_of_function_l kp fn).mono_target_l SX,
       fun i _ j _ ij x _ y _ ix jy => ((spec x y).mp (step i j x y ij ix jy)).2.2⟩
   · rintro ⟨f,fn,step⟩ wf
     let ff := fn0_function_l kp fn
     obtainₛ S, spec := ⟪ranₛ(f)⟫
     have SX x (xs : M.mem x S) : M.mem x X := ((spec x).mp xs).elim fun _ ix => (fn.bound_l ix).2
-    obtain_dep ⟨o,_,ow⟩ := hw.1.1
+    haveₛ⟨o,_,ow⟩ := hw.1.1
     chaseₛ [fn] at o as ⟨x,_,ox⟩
-    obtain_dep ⟨y,ys,min⟩ := wf S SX ⟨x,(spec x).mpr ⟨o,ox⟩⟩
-    obtain_dep ⟨i,iy⟩ := (spec y).mp ys
+    haveₛ⟨y,ys,min⟩ := wf S SX ⟨x,(spec x).mpr ⟨o,ox⟩⟩
+    haveₛ⟨i,iy⟩ := (spec y).mp ys
     have h := fn.bound_l iy
-    obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i h.1
+    haveₛ⟨j,ij,jw⟩ := hw.1.2 i h.1
     chaseₛ [fn] at j as ⟨z,zX,jz⟩
     exact min z ((spec z).mpr ⟨j,jz⟩) (step i h.1 j jw ij y h.2 z zX iy jz)
 
@@ -140,7 +141,7 @@ include Z in
 /-- 实际全域坍塌图把原关系的可达性还原为背景成员关系的可达性。 -/
 theoremₛ il_relation_external_wf_l {X R} (wf : WellFounded M.mem) (well : Wf_rel_d X R) :
     WellFounded (fun x y : {x // M.mem x X} => Rd_entry_d x.val y.val R) := by
-  obtain_dep ⟨T,F,fn,collapse,_,_⟩ := wc_collapse_l kp (ZF.separates_l Z) well
+  haveₛ⟨T,F,fn,collapse,_,_⟩ := wc_collapse_l kp (ZF.separates_l Z) well
   let D := {x // M.mem x X}
   let r : D → D → Prop := fun x y => Rd_entry_d x.val y.val R
   have move (v : M.Domain) (acc : Acc M.mem v) :
@@ -164,7 +165,7 @@ theoremₛ il_external_relation_descent_l {ω X R} (hw dc wf) (bad : ¬ WellFoun
 theoremₛ il_external_window_descent_l {ω X R b} (hw dc wf)
     (bad : ¬ WellFounded (fun x y : {x // M.mem x X ∧ Rd_entry_d x b R} => Rd_entry_d x.val y.val R)) :
     ∃ f, Il_descent0_d ω X R b f := by
-  obtain_dep ⟨A,cut,check⟩ := il_window_descent0_l Z hw dc (X := X) (R := R) (b := b)
+  haveₛ⟨A,cut,check⟩ := il_window_descent0_l Z hw dc (X := X) (R := R) (b := b)
   apply check.mp
   intro well
   let f (x : {x // M.mem x X ∧ Rd_entry_d x b R}) : {x // M.mem x A} := ⟨x.val,(cut x.val).mpr x.property⟩
@@ -180,10 +181,10 @@ theoremₛ il_descent_not_wf_l {ω c X R f} (hw) (src : Smdl_d I c X R)
     | intro x _ ih =>
       rintro ⟨i,ix⟩
       have iw := (down.1.bound_l ix).1
-      obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i iw
+      haveₛ⟨j,ij,jw⟩ := hw.1.2 i iw
       chaseₛ [down.1] at j as ⟨y,yX,jy⟩
       exact ih ⟨y,yX⟩ (down.2 i iw j jw ij x.val x.property y yX ix jy) ⟨j,jy⟩
-  obtain_dep ⟨z,_,zw⟩ := hw.1.1
+  haveₛ⟨z,_,zw⟩ := hw.1.1
   chaseₛ [down.1] at z as ⟨x,xX,zx⟩
   exact none ⟨x,xX⟩ (wf.apply ⟨x,xX⟩) ⟨z,zx⟩
 

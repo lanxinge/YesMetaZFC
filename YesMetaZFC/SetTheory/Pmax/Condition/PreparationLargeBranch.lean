@@ -31,7 +31,7 @@ private theoremₛ co_large_branch_valid_l .. (T R H) :
     exact small 0
   have kθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ kσ)
     (fun lt => lim.1.transitive σ lt κ.val kσ)
-  obtain_dep ⟨c,S,src⟩ := smdl_membership_l I Z ⟨κ.val,κ.property⟩
+  haveₛ⟨c,S,src⟩ := smdl_membership_l I Z ⟨κ.val,κ.property⟩
   let P := smdl_structure_l I (R := S) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have ext := smem_ext_l I src.1 src.2 tr Z.1
@@ -66,7 +66,7 @@ theoremₛ co_large_slice_branch_collapse_l {ω μ σ θ H c S N d T j : M.Domai
     let E := ext_structure_l (il_weak_names_l kp wf Q) G
     ∀ e : L.Domain → E.Domain, (∀ a, (e a).val = ground_map_l L wf a) → Mb_branch_schema_d E (e κ) := by
   intro L E e ev n A B C ρ
-  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
     (fun lt => lim.1.transitive σ lt ω wσ)

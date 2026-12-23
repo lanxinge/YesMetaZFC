@@ -211,7 +211,7 @@ theoremₛ proof_eq_m {T} (ax : Axioms T) {f} (hf a)
           cases proof_read C ax Δ k (snd_l (data_l n)) with
           | none => simp [opt_l]
           | some y =>
-            obtain_dep ⟨x,hx⟩ := x
+            haveₛ⟨x,hx⟩ := x
             match y with
             | ⟨.imp p q,hy⟩ => by_cases e : fm_code C x = fm_code C p <;> simp [opt_l,fm_code,align,e,Ne.symm]
             | ⟨.falsum,_⟩ | ⟨.truth,_⟩ | ⟨.equal _ _,_⟩ => simp [opt_l,fm_code]

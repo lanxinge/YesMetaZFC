@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointPrefix
 import YesMetaZFC.SetTheory.Card.FiniteAdmissible
 import YesMetaZFC.Model.Forcing.CCC.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 几乎不交编码的实际有限条件偏序 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -61,21 +62,21 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
       Rd_entry_d p q R ↔ Co_code_extend_d Y Z t H s F := by
     refine (hR.entry_l K).trans ⟨?_,?_⟩
     · rintro ⟨_,_,h⟩
-      obtain_dep ⟨s',_,F',_,t',_,H',_,a,b,ext⟩ := (rel p q).mp h
+      haveₛ⟨s',_,F',_,t',_,H',_,a,b,ext⟩ := (rel p q).mp h
       obtain ⟨rfl,rfl⟩ := I.injective tag a
       obtain ⟨rfl,rfl⟩ := I.injective tag' b
       exact ext
     · chaseₛ
   refine_pack ⟨P,R,point,@edge,⟨?_,?_,?_⟩,?_⟩
   · intro p hp
-    obtain_dep ⟨s,F,tag,_⟩ := (point p).mp hp
+    haveₛ⟨s,F,tag,_⟩ := (point p).mp hp
     exact (edge hp hp tag tag).mpr ⟨fun _ h => h,fun _ h => h,fun _ h no => (no h).elim⟩
   · intro p q r hp hq hr pq qr
-    obtain_dep ⟨s,F,a,_⟩ := (point p).mp hp
-    obtain_dep ⟨t,H,b,_⟩ := (point q).mp hq
-    obtain_dep ⟨u,J,c,_⟩ := (point r).mp hr
-    obtain_dep ⟨ts,HF,h⟩ := (edge hp hq a b).mp pq
-    obtain_dep ⟨ut,JH,g⟩ := (edge hq hr b c).mp qr
+    haveₛ⟨s,F,a,_⟩ := (point p).mp hp
+    haveₛ⟨t,H,b,_⟩ := (point q).mp hq
+    haveₛ⟨u,J,c,_⟩ := (point r).mp hr
+    haveₛ⟨ts,HF,h⟩ := (edge hp hq a b).mp pq
+    haveₛ⟨ut,JH,g⟩ := (edge hq hr b c).mp qr
     refine (edge hp hr a c).mpr ⟨fun i hi => ts i (ut i hi),fun i hi => HF i (JH i hi),?_⟩
     intro m ms nu i iJ z zY iz
     classical
@@ -85,7 +86,7 @@ theoremₛ co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y
   · intro p _ pP
     exact (KP.mem_irrefl_d K P ((hR.entry_l K).mp pP).2.1).elim
   · obtainₛ s, s0 := ⟪∅[M]⟫
-    obtain_dep ⟨p,tag⟩ := I.total s s
+    haveₛ⟨p,tag⟩ := I.total s s
     have f := kp_finite_empty_l K hw s0
     exact ⟨p,(point p).mpr ⟨s,s,tag,fun n ns => (s0 n ns).elim,f,fun i hi => (s0 i hi).elim,f⟩⟩
 

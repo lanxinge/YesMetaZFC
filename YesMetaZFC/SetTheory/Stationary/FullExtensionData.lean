@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Extension.GenericSet
 import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FullExtensionSyntax
 /-! # 有界原始塔商的实际地面比较表
@@ -105,8 +106,8 @@ theoremₛ fe_table_exists_l (hZF k V P J) :
     ∀ a, a ∈ D ↔ a ∈ P ∧ ∃ f g, KPair_d(w, f, g) ∧ Fe_compare_d[k] (V, a, f, g)⟫ using I with fn, graph
   case total =>
     intro w hw
-    obtain_dep ⟨f, _, g, _, code⟩ := (hW w).mp hw
-    obtain_dep ⟨D, read⟩ := fe_comparison_set_l hZF k V P f g
+    haveₛ⟨f, _, g, _, code⟩ := (hW w).mp hw
+    haveₛ⟨D, read⟩ := fe_comparison_set_l hZF k V P f g
     refine ⟨D, (fun a => (read a).trans (and_congr_right fun _ => ?_))⟩
     exact ⟨fun h => ⟨f, g, code, h⟩, fun ⟨f', g', code', h⟩ => by
       obtain ⟨rfl, rfl⟩ := I.injective code code'
@@ -189,16 +190,16 @@ theoremₛ fe_selected_read_l (hZF : M.Models ZF) (hE e inj full)
         exact h, fun h => ⟨f,g,code,h⟩⟩
   constructor
   · rintro ⟨w,D,b,code,edge,hb,bd⟩
-    obtain_dep ⟨w₀,D₀,edge₀,rfl,rfl⟩ := (entries w D).mp edge
+    haveₛ⟨w₀,D₀,edge₀,rfl,rfl⟩ := (entries w D).mp edge
     obtain ⟨a,ha,rfl⟩ := (generic b).mp hb
-    obtain_dep ⟨f₀,_,g₀,_,code₀⟩ := (table.1 w₀).mp (table.2.2.1.bound_l edge₀).1
-    obtain_dep ⟨ef,eg⟩ := kpair_injective_l E (image_kpair_l e full code₀) code
+    haveₛ⟨f₀,_,g₀,_,code₀⟩ := (table.1 w₀).mp (table.2.2.1.bound_l edge₀).1
+    haveₛ⟨ef,eg⟩ := kpair_injective_l E (image_kpair_l e full code₀) code
     have ef := inj ef
     have eg := inj eg
     subst f₀ g₀
     exact ⟨a,ha,((read code₀ edge₀ a).mp ((image_member_l e inj full).mp bd)).2⟩
   · rintro ⟨a,ha,comp⟩
-    obtain_dep ⟨w,code⟩ := I.total f g
+    haveₛ⟨w,code⟩ := I.total f g
     have hw := (table.1 w).mpr ⟨f,hf,g,hg,code⟩
     chaseₛ [table.2.2.1] at w as ⟨D,_,edge⟩
     exact_pack ⟨e w,e D,e a,image_kpair_l e full code,
@@ -213,7 +214,7 @@ theoremₛ fe_allowed_rep_l (hZF hE e inj full)
     {x} (hx : E.mem x A) : ∃ r : Ft_rep_m (kp_pair_l (ZF.modelsKP hZF)) G,
       M.mem r.graph J ∧ Fn0_d r.condition V r.graph ∧ e r.graph = x := by
   obtain ⟨f,hf,rfl⟩ := (full J x).mp ((allowed x).mp hx).1
-  obtain_dep ⟨_,a,ha,fn⟩ := (fillₛ fe_allowed_read_l via [hZF.1, f]).mp hx
+  haveₛ⟨_,a,ha,fn⟩ := (fillₛ fe_allowed_read_l via [hZF.1, f]).mp hx
   letₛ X := ⟪⋃a⟫
   have fun' := fn0_function_l (ZF.modelsKP hZF) fn
   exact ⟨⟨a,X,hX,f,fun'.1,fun'.2.1,ha⟩,hf,fn,rfl⟩

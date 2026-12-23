@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawCoherence
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SystemRead
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原迭代树核心及求值源证书
 
@@ -50,8 +51,8 @@ noncomputable def It_extension_d (α ξ k T Q G E β U Q' G' E' : M.Domain) : Pr
 theoremₛ It_tree_d.move_cases_l (hZF) {ω c α T Q G E i p}
     (tree : It_tree_d hZF ω c α T Q G E) (hp : Rd_entry_d i p E) :
     (∀ x, ¬ M.mem x p) ∨ ∃ κ ρ F, It_payload_d p κ ρ F := by
-  obtain_dep ⟨j, hj, succ⟩ := (tree.move_domain i).mp ⟨p, hp⟩
-  obtain_dep ⟨_, _, _, _, _, q, _, _, _, _, _, hq, step⟩ := tree.steps i j hj succ
+  haveₛ⟨j, hj, succ⟩ := (tree.move_domain i).mp ⟨p, hp⟩
+  haveₛ⟨_, _, _, _, _, q, _, _, _, _, _, hq, step⟩ := tree.steps i j hj succ
   obtain rfl := tree.move_function.2 i q p hq hp
   rcases step with ⟨empty, _⟩ | ⟨κ, ρ, F, _, _, _, _, pay, _⟩
   · exact Or.inl empty
@@ -119,14 +120,14 @@ theoremₛ it_countable_l {ω α c₀ T Q G E X₀ R₀}
         (fun eq => Or.inl (hZF.1.eq_of_same_members i n eq)))
       refine (sat m).mpr fun i hi c X R hc hp => hi.elim (fun eq => ?_) (fun him => old i him c X R hc hp)
       subst i
-      obtain_dep ⟨k, a, d, b, f, p, pred, ha, hd, hb, _, _, step⟩ :=
+      haveₛ⟨k, a, d, b, f, p, pred, ha, hd, hb, _, _, step⟩ :=
         tree.steps n m ((tree.diagram.model_domain m).mpr ⟨c, hc⟩) hm
       obtain rfl := tree.diagram.model_function.2 m c b hc hb
       rcases step with ⟨_, _, same, _⟩ | edge
       · exact (sat n).mp ih n (Or.inl rfl) a X R ha (same ▸ hp)
-      · obtain_dep ⟨N, S, mn⟩ := tree.diagram.models n a ha
-        obtain_dep ⟨Y, V, my⟩ := tree.diagram.models k d hd
-        obtain_dep ⟨X', R', mt⟩ := tree.diagram.models m c hc
+      · haveₛ⟨N, S, mn⟩ := tree.diagram.models n a ha
+        haveₛ⟨Y, V, my⟩ := tree.diagram.models k d hd
+        haveₛ⟨X', R', mt⟩ := tree.diagram.models m c hc
         obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp mt.1
         exact fillₛ edge.countable_l via
           [tree.omega, (sat n).mp ih n (Or.inl rfl) a N S ha mn.1, old k pred.1 d Y V hd my.1]
@@ -174,15 +175,15 @@ theoremₛ it_diagram_pull_l {ω B R b K U S u J C V π T Q G T' Q' G'}
     chaseₛ [hj.1, (source.transitive C hC a (qf.bound_l ha).2)] at a as ⟨a', _, haa⟩
     have hi := (hj.entry_l hZF hw source.transitive target.transitive mb mu (nat i (qf.bound_l ha).1) haa hQQ).mp ha
     have child := sources i a' hi
-    obtain_dep ⟨Y, W, _, _, _, my, _⟩ := child.objects
-    obtain_dep ⟨X, P, mx, hXY, hPW⟩ := ep_set_model_pull_l hZF hw source.transitive target.transitive mb mu hj haa my
-    obtain_dep ⟨σ, _, hs⟩ := fillₛ ep_set_restriction_l via []
+    haveₛ⟨Y, W, _, _, _, my, _⟩ := child.objects
+    haveₛ⟨X, P, mx, hXY, hPW⟩ := ep_set_model_pull_l hZF hw source.transitive target.transitive mb mu hj haa my
+    haveₛ⟨σ, _, hs⟩ := ep_set_restriction_l via []
     exact_pack ⟨a', X, P, Y, W, hi, haa, mx, child.pull_l hZF mx my hs, my, hXY, hPW⟩
   have ready i a (ha : Rd_entry_d i a Q) : It_source_d hZF ω a := by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, s, _⟩ := model ha
+    haveₛ⟨_, _, _, _, _, _, _, _, s, _⟩ := model ha
     exact s
   have edge {i j f} (hf : It_map_d G i j f) : ∃ g, It_map_d G' i j g ∧ Rd_entry_d f g π := by
-    obtain_dep ⟨r, pair, hr⟩ := hf
+    haveₛ⟨r, pair, hr⟩ := hf
     have rt := (gf.bound_l hr).1
     have ij := diagram.order.bound i j ⟨r, pair, rt⟩
     have fixed := hj.fixed_pair_l hZF hw source.transitive target.transitive mb mu
@@ -200,8 +201,8 @@ theoremₛ it_diagram_pull_l {ω B R b K U S u J C V π T Q G T' Q' G'}
     (fn0_function_l (ZF.modelsKP hZF) gf).2.1, ?_, ?_, ?_⟩, ready⟩
   · balance via []
   · intro i j f a X P d Y W hf ha hd mx my
-    obtain_dep ⟨a', X₀, P₀, X', P', ha', _, ma, _, ma', hXX, hPP⟩ := model ha
-    obtain_dep ⟨d', Y₀, W₀, Y', W', hd', _, md, _, md', hYY, hWW⟩ := model hd
+    haveₛ⟨a', X₀, P₀, X', P', ha', _, ma, _, ma', hXX, hPP⟩ := model ha
+    haveₛ⟨d', Y₀, W₀, Y', W', hd', _, md, _, md', hYY, hWW⟩ := model hd
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma mx
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I md my
     balance [ep_set_map_pull_l, diagram.elementary] via [edge hf]
@@ -227,7 +228,7 @@ theoremₛ it_branch_limit_l (hZF) {ω α T Q G δ}
       (∀ a, M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ y, M.mem y Y ∧ KPair_d M a i y ∧ It_image_d G i δ y) ∧
       (∀ a i y, Rd_entry_d a i p → Rd_entry_d a y e → KPair_d M a i y) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨c, Y, V, hc, model⟩ := h.model_l hZF hδ
+  haveₛ⟨c, Y, V, hc, model⟩ := h.model_l hZF hδ
   letₛ J := ⟪i ∈ δ | Rd_entry_d(i, δ, T)⟫ with index
   have inside i (hi : M.mem i J) := h.order.ordinal.transitive δ hδ i ((index i).mp hi).1
   letₛ L := ⟪i, j ∈ J | Rd_entry_d(i, j, T)⟫ using I with _rel, order
@@ -239,12 +240,12 @@ theoremₛ it_branch_limit_l (hZF) {ω α T Q G δ}
       · exact ⟨j, hj, (order i j).mpr ⟨hi, hj, hij⟩, (order j j).mpr ⟨hj, hj, h.order.refl j (inside j hj)⟩⟩
       · exact ⟨i, hi, (order i i).mpr ⟨hi, hi, h.order.refl i (inside i hi)⟩, (order j i).mpr ⟨hj, hi, hji⟩⟩⟩
   have mono i j (hij : Rd_entry_d i j L) y (hy : It_image_d G i δ y) : It_image_d G j δ y := by
-    obtain_dep ⟨hi, hj, hij⟩ := (order i j).mp hij
-    obtain_dep ⟨f, hf, x, hxy⟩ := hy
+    haveₛ⟨hi, hj, hij⟩ := (order i j).mp hij
+    haveₛ⟨f, hf, x, hxy⟩ := hy
     obtainₛ g from h.map_l hZF hij
     obtainₛ k from h.map_l hZF ((index j).mp hj).2
-    obtain_dep ⟨b, X, R, hb, mx⟩ := h.model_l hZF (inside i hi)
-    obtain_dep ⟨d, Z, S, hd, mz⟩ := h.model_l hZF (inside j hj)
+    haveₛ⟨b, X, R, hb, mx⟩ := h.model_l hZF (inside i hi)
+    haveₛ⟨d, Z, S, hd, mz⟩ := h.model_l hZF (inside j hj)
     haveₛ ff := h.elementary via [hf]
     haveₛ gg := h.elementary via [hg]
     haveₛ kk := h.elementary via [hk]
@@ -262,22 +263,22 @@ theoremₛ it_branch_limit_l (hZF) {ω α T Q G δ}
   have read a i y (hai : Rd_entry_d a i p) (hay : Rd_entry_d a y e) : KPair_d M a i y := by
     chaseₛ
   have node i y (hi : M.mem i J) (hy : M.mem y Y) (image : It_image_d G i δ y) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a y e := by
-    obtain_dep ⟨a, pair⟩ := I.total i y
+    haveₛ⟨a, pair⟩ := I.total i y
     have ha := (nodes a).mpr ⟨i, hi, y, hy, pair, image⟩
     exact ⟨a, (ps a i).mpr ⟨ha, ⟨y, pair⟩⟩, (es a y).mpr ⟨ha, ⟨i, pair⟩⟩⟩
   have value a i y (hai : Rd_entry_d a i p) (hay : Rd_entry_d a y e) : It_image_d G i δ y := by
-    obtain_dep ⟨j, _, x, _, pair, image⟩ := (nodes a).mp (hp.input_mem_of_pairMember hai)
+    haveₛ⟨j, _, x, _, pair, image⟩ := (nodes a).mp (hp.input_mem_of_pairMember hai)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair (read a i y hai hay)
     exact image
-  obtain_dep ⟨B, R, system, bs, rs⟩ := di_cone_system_l (V := V) hZF directed
+  haveₛ⟨B, R, system, bs, rs⟩ := di_cone_system_l (V := V) hZF directed
     (fn0_of_function_l (ZF.modelsKP hZF) hp) (fn0_of_function_l (ZF.modelsKP hZF) he)
     (fun a b i y ha hb hay hby => kpair_unique_l M hZF.1 (read a i y ha hay) (read b i y hb hby))
     (fun a i j y hai hij hay => node j y ((order i j).mp hij).2.1 (by chaseₛ)
       (mono i j hij y (value a i y hai hay)))
   have range y : M.mem y Y ↔ ∃ a, Rd_entry_d a y e :=
     ⟨fun hy => by
-        obtain_dep ⟨i, hi, hiδ, f, hf, x, hxy⟩ := cover c Y V hc model.1 y hy
-        obtain_dep ⟨a, _, hay⟩ := node i y ((index i).mpr ⟨hi, hiδ⟩) hy ⟨f, hf, x, hxy⟩
+        haveₛ⟨i, hi, hiδ, f, hf, x, hxy⟩ := cover c Y V hc model.1 y hy
+        haveₛ⟨a, _, hay⟩ := node i y ((index i).mpr ⟨hi, hiδ⟩) hy ⟨f, hf, x, hxy⟩
         exact ⟨a, hay⟩,
       fun ⟨_, hay⟩ => by chaseₛ⟩
   exact_pack ⟨c, Y, V, J, L, A, p, B, R, e, hc, model, system,

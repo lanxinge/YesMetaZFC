@@ -36,17 +36,17 @@ include hω limit rank carrier order generic hE inj full quot
 
 theoremₛ fe_ordinal_map_exists_l : ∃ H,
     Fe_ordinal_map_d hZFC order generic e (m := m) (V := V) (q := q) (C := C) H := by
-  obtain_dep ⟨T,fn,read⟩ := fo_table_exists_l Z limit rank
+  haveₛ⟨T,fn,read⟩ := fo_table_exists_l Z limit rank
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full m V T).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
   have fnA : Fn0_d (e m) A (e T) := fnE.retarget_l (fun {x} {y} xy => by
-    obtain_dep ⟨β,f,bf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
+    haveₛ⟨β,f,bf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
     obtain ⟨hβ,code⟩ := (read β f).mp bf
-    obtain_dep ⟨r,eq,hr,_⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ code
+    haveₛ⟨r,eq,hr,_⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ code
     exact (quot.representatives _).mpr ⟨r,hr,congrArg e eq⟩)
-  obtain_dep ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
+  haveₛ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
   refine ⟨H,comp.1,fun β hβ B bB => ?_⟩
   chaseₛ [fn] at β as ⟨f,_,bf⟩
-  obtain_dep ⟨r,eq,hr,copy⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ ((read β f).mp bf).2
+  haveₛ⟨r,eq,hr,copy⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ ((read β f).mp bf).2
   have bfE := (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1 β f T).mp bf
   exact ⟨r,hr,eq.symm ▸ (comp.value_l fnA quot.function bfE).mp bB,copy⟩
 
@@ -59,24 +59,24 @@ omit hE in
 theoremₛ fe_ordinal_map_pred_l {β B D} (βB : Rd_entry_d β B H) (hD : E.mem D C) :
     Rd_entry_d D B L ↔ ∃ α, E.mem α β ∧ Rd_entry_d α D H := by
   obtain ⟨b,hb,rfl⟩ := (full m β).mp (map.1.bound_l βB).1
-  obtain_dep ⟨r,hr,rB,copyb⟩ := map.2 b hb B βB
-  obtain_dep ⟨f,fD⟩ := (quot.range D).mp hD
+  haveₛ⟨r,hr,rB,copyb⟩ := map.2 b hb B βB
+  haveₛ⟨f,fD⟩ := (quot.range D).mp hD
   obtain ⟨s,hs,rfl⟩ := (quot.representatives f).mp (quot.function.bound_l fD).1
   constructor
   · intro DB
     have sr := (quot.membership s r D B hs hr fD rB).mp DB
-    obtain_dep ⟨a,ab,copya⟩ := (ft_ordinal_pred_l hZFC hω rank carrier order generic copyb
+    haveₛ⟨a,ab,copya⟩ := (ft_ordinal_pred_l hZFC hω rank carrier order generic copyb
       (ft_class_l Z order generic s)).mp sr
     have ha := limit.1.transitive b hb a ab
     chaseₛ [map.1] at (e a) as ⟨D',_,aD⟩
-    obtain_dep ⟨t,ht,tD,copyt⟩ := map.2 a ha D' aD
+    haveₛ⟨t,ht,tD,copyt⟩ := map.2 a ha D' aD
     have st := ft_ordinal_unique_l hZFC hω rank carrier order generic copya copyt
     have DD := (quot.equality s t D D' hs ht fD tD).mpr ((ft_class_eq_l Z order generic s t).mp st)
     exact ⟨e a,(image_member_l e inj full).mpr ab,DD.symm ▸ aD⟩
   · rintro ⟨α,αb,αD⟩
     obtain ⟨a,ab,rfl⟩ := (full b α).mp αb
     have ha := limit.1.transitive b hb a ab
-    obtain_dep ⟨t,ht,tD,copyt⟩ := map.2 a ha D αD
+    haveₛ⟨t,ht,tD,copyt⟩ := map.2 a ha D αD
     have tr := (ft_ordinal_member_l hZFC hω rank carrier order generic copyt copyb).mpr ab
     exact (quot.membership t r D B ht hr tD rB).mpr tr
 
@@ -84,7 +84,7 @@ theoremₛ fe_ordinal_map_pred_l {β B D} (βB : Rd_entry_d β B H) (hD : E.mem 
 theoremₛ fe_ordinal_collapse_identity_l {U f} (collapse : Fn0_d C U f)
     (graph : Wc_graph_d C L f) :
     ∀ β B x, Rd_entry_d β B H → Rd_entry_d B x f → x = β := by
-  obtain_dep ⟨K,comp⟩ := cp0_exists_l (ZF.modelsKP hE) map.1 collapse
+  haveₛ⟨K,comp⟩ := cp0_exists_l (ZF.modelsKP hE) map.1 collapse
   have trans : E.TransitiveSet (e m) := by
     intro x hx y hy
     obtain ⟨b,hb,rfl⟩ := (full m x).mp hx
@@ -98,7 +98,7 @@ theoremₛ fe_ordinal_collapse_identity_l {U f} (collapse : Fn0_d C U f)
     apply ((graph.2 B x Bx).2.2 y).trans
     constructor
     · rintro ⟨D,hD,DB,Dy⟩
-      obtain_dep ⟨α,αβ,αD⟩ := (fe_ordinal_map_pred_l hZFC hω limit rank carrier order generic e inj full quot map βB hD).mp DB
+      haveₛ⟨α,αβ,αD⟩ := (fe_ordinal_map_pred_l hZFC hω limit rank carrier order generic e inj full quot map βB hD).mp DB
       balance [comp.value_l, map.1]
     · rintro ⟨α,αβ,αy⟩
       chaseₛ [map.1, (comp.1.bound_l αy).1] at α as ⟨D,hD,αD⟩
@@ -113,7 +113,7 @@ theoremₛ fe_ordinal_collapse_value_l .. (collapse graph) {β} (hβ : M.mem β 
     (copy : Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r))
     {B x} (rB : Rd_entry_d (e r.graph) B q) (Bx : Rd_entry_d B x f) : x = e β := by
   chaseₛ [map.1] at (e β) as ⟨D,_,βD⟩
-  obtain_dep ⟨s,hs,sD,copys⟩ := map.2 β hβ D βD
+  haveₛ⟨s,hs,sD,copys⟩ := map.2 β hβ D βD
   haveₛ eq := ft_ordinal_unique_l .. hω rank carrier order generic copy copys
   have BD := (quot.equality r s B D hr hs rB sD).mpr ((ft_class_eq_l Z order generic r s).mp eq)
   exact fe_ordinal_collapse_identity_l hZFC hω limit rank carrier order generic hE e inj full quot map
@@ -126,7 +126,7 @@ theoremₛ fe_collapse_ordinals_l .. (collapse graph) :
     ∀ (β : M.Domain) (r : Ft_rep_m I G), M.mem β m → Fe_bounded_d Z V r →
       Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r) →
       ∀ B x, Rd_entry_d (e r.graph) B q → Rd_entry_d B x f → x = e β := by
-  obtain_dep ⟨H,map⟩ := fillₛ fe_ordinal_map_exists_l via []
+  haveₛ⟨H,map⟩ := fe_ordinal_map_exists_l via []
   constructor
   · intro β hβ
     chaseₛ [map.1] at β as ⟨B,hB,βB⟩
@@ -140,7 +140,7 @@ theoremₛ Fe_collapse_d.ordinal_value_l {U f : E.Domain} (iso : Wc_iso_d C L U 
     {β : M.Domain} {p : Ft_raw_m Z order generic} {x : E.Domain}
     (hβ) (copy : Ft_ordinal_d hZFC order generic β p)
     (value : Fe_collapse_d Z order generic e V q f p x) : x = e β := by
-  obtain_dep ⟨B,⟨r,hr,rfl,rB⟩,Bx⟩ := value
+  haveₛ⟨B,⟨r,hr,rfl,rB⟩,Bx⟩ := value
   exact (fillₛ fe_collapse_ordinals_l via [iso.function, iso.graph_l]).2 β r hβ hr copy B x rB Bx
 
 end YesMetaZFC.SetTheory.Stationary
@@ -182,15 +182,15 @@ theoremₛ fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCard
     (image_ordinal_kp_iff_l e inj full (ZF.modelsKP Z) (ZF.modelsKP hE)).mp limit.1
   obtainₛ k from ft_image_total_l Z order generic m
   obtainₛ W from ft_image_total_l Z order generic V
-  obtain_dep ⟨target,trans,_,_⟩ := fillₛ ft_inacc_rank_model_l via []
+  haveₛ⟨target,trans,_,_⟩ := ft_inacc_rank_model_l via []
   have height := (fillₛ ft_height_exact_l via []).2.1
   intro x
   constructor
   · rintro ⟨hx,ordx⟩
-    obtain_dep ⟨p,hp,px⟩ := fillₛ fe_collapse_backward_l via [quot]
+    haveₛ⟨p,hp,px⟩ := fe_collapse_backward_l via [quot]
     have ordp : (N).IsOrdinal p := by balance [Iff.mpr, px.ordinal_l, ZF.modelsKP]
     have pk := ZF.v_ordinal_height_l (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)) target ordp hp
-    obtain_dep ⟨β,hβ,copy⟩ := (height p).mp pk
+    haveₛ⟨β,hβ,copy⟩ := (height p).mp pk
     haveₛ eq := px.ordinal_value_l via []
     balance [eq.symm]
   · intro hx

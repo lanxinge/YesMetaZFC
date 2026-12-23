@@ -25,7 +25,7 @@ theoremₛ fi_centered_pseudo_l (Z : M.Models ZFC) {ω P N d μ S f} (hw : M.IsO
   obtainₛ (point) g, gf, gr := ⟪T ∈ B ↦ D ∈ P | Fi_complement_d(ω, T, D)⟫ using I
   case value =>
     intro T _
-    obtain_dep ⟨D, td⟩ := KP.difference_exists_d K T ω
+    haveₛ⟨D, td⟩ := KP.difference_exists_d K T ω
     refine ⟨D, (hP D).mpr (fun x xd => ((td x).mp xd).1), td, ?_⟩
     intro E e
     exact h.1.eq_of_same_members D E (fun x =>

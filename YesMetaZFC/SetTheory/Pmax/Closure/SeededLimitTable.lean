@@ -23,17 +23,16 @@ theoremₛ Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A}
         Cl_limit_record_d ω z δ a p v → Cl_limit_record_d ω z β b p w →
         ∃ s H, M.SuccessorOf s δ ∧ M.mem s β ∧ Rd_entry_d s H (w 5) ∧ M.mem A H ∧
           It_map_d (w 4) z δ (v 14) ∧ Rd_entry_d (w 7) δ (v 14) := by
-  obtain_dep ⟨_,U,_,aU,sub,u,norm,avoid⟩ := fillₛ h.seed_l via []
-  obtain_dep ⟨_,R,G,c,P,C,T,k,b,B,β,_,D,V,e,_,rel,pool,model,raw,_,ob,_,small,iso,be⟩ :=
-    (fillₛ h.simultaneous_successor_l via [])
-  obtain_dep ⟨j,a',F',N',J',_,next,inj,read,_,_,_,aa,_,_,_,_,archives,_⟩ :=
-    (fillₛ h.next_table_l via [])
+  haveₛ⟨_,U,_,aU,sub,u,norm,avoid⟩ := h.seed_l via []
+  haveₛ⟨_,R,G,c,P,C,T,k,b,B,β,_,D,V,e,_,rel,pool,model,raw,_,ob,_,small,iso,be⟩ :=
+    h.simultaneous_successor_l via []
+  haveₛ⟨j,a',F',N',J',_,next,inj,read,_,_,_,aa,_,_,_,_,archives,_⟩ := h.next_table_l via []
   have iw := (h.models.2 i).mpr ⟨Y,iy⟩
-  obtain_dep ⟨l,si,lw⟩ := hw.1.2 i iw
-  obtain_dep ⟨W,lW⟩ := (h.models.2 l).mp lw
+  haveₛ⟨l,si,lw⟩ := hw.1.2 i iw
+  haveₛ⟨W,lW⟩ := (h.models.2 l).mp lw
   obtain ⟨V₀,lV⟩ := (h.ideals.2 l).mp lw
-  obtain_dep ⟨Y',iY⟩ := (raw.function.2 i).mp iw
-  obtain_dep ⟨j₀,p,Q,v,w,_,_,s,H,ip,old,_,_,inj₀,read₀,img,wβ,rec,hist,keep,_,_,_,_,succ,sH,filter⟩ :=
+  haveₛ⟨Y',iY⟩ := (raw.function.2 i).mp iw
+  haveₛ⟨j₀,p,Q,v,w,_,_,s,H,ip,old,_,_,inj₀,read₀,img,wβ,rec,hist,keep,_,_,_,_,succ,sH,filter⟩ :=
     h.successor_first_filter_l CM wf hw zero ef u sub norm avoid rel pool model raw iso be
       si.predecessor_mem iy iL lW lV iY
   have ej := inj₀.1.1.1.eq_of_pairMember_iff Z.1 inj.1.1.1 (fun x y => (read₀ x y).trans (read x y).symm)
@@ -43,7 +42,7 @@ theoremₛ Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A}
   have sb : M.mem s β := by
     obtain ⟨A₀,iA⟩ := (next.models.2 i).mp iw
     obtain ⟨J₀,iJ⟩ := (next.ideals.2 i).mp iw
-    obtain_dep ⟨_,_,_,row,_⟩ := next.theory i A₀ J₀ iA iJ
+    haveₛ⟨_,_,_,row,_⟩ := next.theory i A₀ J₀ iA iJ
     rcases (len s).mp (hist.filter_index s H sH).1 with sb | same
     · exact sb
     · have eq := Z.1.eq_of_same_members s β same
@@ -55,12 +54,12 @@ theoremₛ Cl_limit_row_table_d.seeded_next_l {ω Ω z δ a E F N J X i Y L A}
   · intro q iq v' w' prior target
     have eq := ef.2 i q p iq ip
     subst q
-    obtain_dep ⟨_,root⟩ := Q.row_l Z wf hw
-    obtain_dep ⟨orig,_,_,_,_,zg,kg,_,_,_⟩ := cl_limit_record_read_l Z hw Q root old
+    haveₛ⟨_,root⟩ := Q.row_l Z wf hw
+    haveₛ⟨orig,_,_,_,_,zg,kg,_,_,_⟩ := cl_limit_record_read_l Z hw Q root old
     have zδ := orig.diagram.order.forward _ _ (orig.diagram.map_bound_l Z zg)
     have move := ((keep δ (.inl rfl)).arrows z zδ (v 14)).mp zg
-    obtain_dep ⟨_,_,_,eg,hh,_⟩ := cl_limit_record_eq_l Z wf hw zero Q root (wa ▸ rec) target
-    obtain_dep ⟨_,_,_,_,_,_,_,_,ej,_⟩ := cl_limit_record_eq_l Z wf hw zero Q root old prior
+    haveₛ⟨_,_,_,eg,hh,_⟩ := cl_limit_record_eq_l Z wf hw zero Q root (wa ▸ rec) target
+    haveₛ⟨_,_,_,_,_,_,_,_,ej,_⟩ := cl_limit_record_eq_l Z wf hw zero Q root old prior
     exact_pack ⟨s,H,succ,sb,hh ▸ sH,aH,ej ▸ eg ▸ move,ej ▸ (cl_limit_record_root_height_l Z Q target).symm ▸ kg⟩
 
 /-- 指定正集的共同后继行表可直接交给原实数编码，第一滤子的读数来自这张表。 -/
@@ -74,8 +73,8 @@ theoremₛ Cl_limit_row_table_d.seeded_real_l ..
         Cl_limit_record_d ω z δ a p v → Cl_limit_record_d ω z β b p w →
         ∃ s H, M.SuccessorOf s δ ∧ M.mem s β ∧ Rd_entry_d s H (w 5) ∧ M.mem A H ∧
           It_map_d (w 4) z δ (v 14) ∧ Rd_entry_d (w 7) δ (v 14) := by
-  obtain_dep ⟨β,b,F',N',J',V,small,next,archives,seed⟩ := fillₛ h.seeded_next_l via []
-  obtain_dep ⟨g,d,f₀,f₁,r,D,T,k,inj,tag,index,bin,iso⟩ := fillₛ next.real_code_l via []
+  haveₛ⟨β,b,F',N',J',V,small,next,archives,seed⟩ := h.seeded_next_l via []
+  haveₛ⟨g,d,f₀,f₁,r,D,T,k,inj,tag,index,bin,iso⟩ := next.real_code_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

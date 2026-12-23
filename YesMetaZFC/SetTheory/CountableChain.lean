@@ -52,16 +52,16 @@ theoremₛ cc_fseq_bound_l (hZF) {ω P Q N} (hω hQ) (hm : Cc_increasing_d I Q) 
       ∃ j B, ⟨j, B⟩[_] ∈ Q ∧ f :[_] n ⟶ B⟫ using I
     exact ⟨D, hD⟩
   · intro e he F hf
-    obtain_dep ⟨i, _, hi⟩ := hω.1.1
+    haveₛ⟨i, _, hi⟩ := hω.1.1
     chaseₛ [hQ] at i as ⟨B, _, hB⟩
     exact_pack ⟨i, B, hB, hf.1, hf.2.1, fun k hk => (he k hk).elim⟩
   · intro m _ ih n hn F hf
     letₛ G := ⟪F ↾ m⟫ using I
     have hg := hG.isSetFunctionFromTo hf (fun i hi => (hn i).mpr (Or.inl hi))
-    obtain_dep ⟨j, B, hB, hgB⟩ := ih G hg
+    haveₛ⟨j, B, hB, hgB⟩ := ih G hg
     chaseₛ [hf, hn.predecessor_mem] at m as ⟨x, hx, hFx⟩
-    obtain_dep ⟨k, C, hC, hxC⟩ := (hu x).mp hx
-    obtain_dep ⟨l, D, hD, hBD, hCD⟩ := merge hB hC
+    haveₛ⟨k, C, hC, hxC⟩ := (hu x).mp hx
+    haveₛ⟨l, D, hD, hBD, hCD⟩ := merge hB hC
     refine_pack ⟨l, D, hD, hf.1, hf.2.1, fun i hi => ?_⟩
     chaseₛ [hf] at i as ⟨y, _, hy⟩
     refine ⟨y, ?_, hy⟩

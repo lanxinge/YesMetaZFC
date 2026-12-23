@@ -45,46 +45,46 @@ theoremₛ dj_hull_trace_l : Dj_exhaust_d k ω v.val a := by
   have eq {i U T L} (iu : Rd_entry_d i U H)
       (cl : ∀ z, M.mem z L ↔ M.mem z A.val ∧ M.mem z U)
       {t} (part : Dj_hull_part_d A.val H j i t) (tt : Rd_entry_d t T j) : L = T := by
-    obtain_dep ⟨Q,K,iq,tk,cut⟩ := part
+    haveₛ⟨Q,K,iq,tk,cut⟩ := part
     obtain rfl := fn.1.2 _ _ _ iu iq
     obtain rfl := h.unique_l tt tk
     exact Z.1.eq_of_same_members _ _ fun z => (cl z).trans (cut z).symm
   obtainₛ (point) G,gn,read := ⟪i ∈ ω ↦ t ∈ B | Dj_hull_part_d(⌜A.val⌝ₛ,H,j,i,t)⟫ using I
   case value =>
     intro i iw
-    obtain_dep ⟨U,_,iu⟩ := fn.2.2 i iw
-    obtain_dep ⟨T,ty,_,cut⟩ := traces i U iu
-    obtain_dep ⟨t,_,tt⟩ := bij.2 T ty
+    haveₛ⟨U,_,iu⟩ := fn.2.2 i iw
+    haveₛ⟨T,ty,_,cut⟩ := traces i U iu
+    haveₛ⟨t,_,tt⟩ := bij.2 T ty
     refine ⟨t, h.src_l tt, ⟨U, T, iu, tt, cut⟩, ?_⟩
     intro s ps
-    obtain_dep ⟨L,sl⟩ := h.value_l (ps.elim fun _ p => p.elim fun _ q => h.src_l q.2.1)
+    haveₛ⟨L,sl⟩ := h.value_l (ps.elim fun _ p => p.elim fun _ q => h.src_l q.2.1)
     exact h.inj_l (eq iu cut ps sl ▸ tt) sl
   have atPart {i t U} (iu : Rd_entry_d i U H) (it : Rd_entry_d i t G)
       {x X} (xx : Rd_entry_d x X j) : M.mem x t ↔ M.mem x a ∧ M.mem X U := by
-    obtain_dep ⟨_,Q,T,iq,tt,cut⟩ := (read i t).mp it
+    haveₛ⟨_,Q,T,iq,tt,cut⟩ := (read i t).mp it
     obtain rfl := fn.1.2 i _ _ iu iq
     exact (h.mem_l Z hw xx tt).trans ((cut X).trans (and_congr_left fun _ => (h.mem_l Z hw xx aa).symm))
   refine ⟨G,B,fn0_of_function_l k gn,?_,?_,?_⟩
   · intro i l t s il it ls x xt
-    obtain_dep ⟨U,_,iu⟩ := fn.2.2 i (gn.input_mem_of_pairMember it)
+    haveₛ⟨U,_,iu⟩ := fn.2.2 i (gn.input_mem_of_pairMember it)
     chaseₛ [fn] at l as ⟨Q,_,lq⟩
-    obtain_dep ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
+    haveₛ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
     obtain ⟨xa,xu⟩ := (atPart iu it xx).mp xt
     exact (atPart lq ls xx).mpr ⟨xa,inc i l U Q il iu lq X xu⟩
   · intro x
     constructor
     · intro xa
-      obtain_dep ⟨X,xy,xx⟩ := bij.1.1.2.2 x (h.trans a (h.src_l aa) x xa)
-      obtain_dep ⟨i,U,iu,xu⟩ := (un X).mp xy
+      haveₛ⟨X,xy,xx⟩ := bij.1.1.2.2 x (h.trans a (h.src_l aa) x xa)
+      haveₛ⟨i,U,iu,xu⟩ := (un X).mp xy
       chaseₛ
     · rintro ⟨i,t,it,xt⟩
       chaseₛ [fn] at i as ⟨U,_,iu⟩
-      obtain_dep ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
+      haveₛ⟨X,xx⟩ := h.value_l (h.trans t (gn.output_mem_of_pairMember it) x xt)
       exact ((atPart iu it xx).mp xt).1
   intro i t it
   chaseₛ [fn] at i as ⟨U,_,iu⟩
-  obtain_dep ⟨T,_,sm,cut⟩ := traces i U iu
-  obtain_dep ⟨L,tl⟩ := h.value_l (gn.output_mem_of_pairMember it)
+  haveₛ⟨T,_,sm,cut⟩ := traces i U iu
+  haveₛ⟨L,tl⟩ := h.value_l (gn.output_mem_of_pairMember it)
   obtain rfl := eq iu cut ((read i t).mp it).2 tl
   let u : D.Domain := ⟨T,sm.1⟩
   balance [dj_hull_size_l, u, v, dj_small_core_l]

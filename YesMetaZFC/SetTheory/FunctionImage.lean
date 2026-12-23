@@ -41,7 +41,7 @@ theoremₛ finite_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω)
     chaseₛ [h] at x as ⟨y, _, xy⟩
     exact ⟨y,(im y).mpr ⟨x, (res.2 x y).mp xy⟩, xy⟩
   exact ZF.finite_image_l I Z hw fin into fun y yb => by
-    obtain_dep ⟨x, xa, xy⟩ := (im y).mp yb
+    haveₛ⟨x, xa, xy⟩ := (im y).mp yb
     balance [res.2]
 
 end Ev_image_d

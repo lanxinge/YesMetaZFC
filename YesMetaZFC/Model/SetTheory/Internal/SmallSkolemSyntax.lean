@@ -8,6 +8,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.SkolemSyntax
 import YesMetaZFC.SetTheory.FinitaryHullSyntax
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部公式的两个实参
 
@@ -42,10 +43,10 @@ theoremₛ sbin_agree_l (hZF : M.Models ZF) {ω X R E F n r i j f g b x y}
     (hi : M.mem i ω) (hj : M.mem j ω) (hE : M.IsFunctionSpace I E ω X)
     (hf : M.mem f E) (hg : M.mem g E) (ha : Senv_agree_d I b f g) (hx : M.mem x X) (hy : M.mem y X) :
     Sbin_d I X R E F n r i j f x y ↔ Sbin_d I X R E F n r i j g x y := by
-  obtain_dep ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
-  obtain_dep ⟨v, hv, hvf⟩ := senv_update_exists_l I hZF huf hj hy
-  obtain_dep ⟨w, hw, hwf⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
-  obtain_dep ⟨z, hz, hzf⟩ := senv_update_exists_l I hZF hwf hj hy
+  haveₛ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
+  haveₛ⟨v, hv, hvf⟩ := senv_update_exists_l I hZF huf hj hy
+  haveₛ⟨w, hw, hwf⟩ := senv_update_exists_l I hZF ((hE g).mp hg) hi hx
+  haveₛ⟨z, hz, hzf⟩ := senv_update_exists_l I hZF hwf hj hy
   exact (sbin_value_l I hZF.1 hu hv).trans ((ssat_agree_l I hZF hF hb hE hr
     ((hE v).mpr hvf) ((hE z).mpr hzf) ((ha.update_l I hu hw).update_l I hv hz)).trans
       (sbin_value_l I hZF.1 hw hz).symm)
@@ -98,12 +99,12 @@ theoremₛ ssat_spaces_l (hZF : M.Models ZF) {ω X R E D V W F n b r f g}
   obtainₛ c from (hF.2.1.2.2 k).mp hk
   rcases hF.2.2 k c hc with ⟨i, j, hs, _, _⟩ | ⟨i, j, hs, _, _⟩ |
     ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, _, hj⟩
-  · obtain_dep ⟨hi, hj⟩ := hb.operands_l I hc hs
+  · haveₛ⟨hi, hj⟩ := hb.operands_l I hc hs
     chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
     chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
     exact (fillₛ ssat_rel_l via []).trans
       (fillₛ ssat_rel_l via [(ha i x hi).mp hx, (ha j y hj).mp hy]).symm
-  · obtain_dep ⟨hi, hj⟩ := hb.operands_l I hc hs
+  · haveₛ⟨hi, hj⟩ := hb.operands_l I hc hs
     chaseₛ [((hE f).mp hf)] at i as ⟨x, _, hx⟩
     chaseₛ [((hE f).mp hf)] at j as ⟨y, _, hy⟩
     exact (fillₛ ssat_eq_l via []).trans
@@ -114,12 +115,12 @@ theoremₛ ssat_spaces_l (hZF : M.Models ZF) {ω X R E D V W F n b r f g}
     rw [ssat_exists_l I hZF hF hH hc hs hf, ssat_exists_l I hZF hF hJ hc hs hg]
     constructor
     · rintro ⟨x, u, hx, hu, truth⟩
-      obtain_dep ⟨v, hv, hvf⟩ := senv_update_exists_l I hZF ((hD g).mp hg) (hW i hi) hx
+      haveₛ⟨v, hv, hvf⟩ := senv_update_exists_l I hZF ((hD g).mp hg) (hW i hi) hx
       exact ⟨x, v, hx, hv, ((sat j).mp (ih j hj) u
         ((hE u).mpr (hu.function_l I ((hE f).mp hf) (hV i hi) hx)) v ((hD v).mpr hvf)
         (ha.update_l I hu hv)).mp truth⟩
     · rintro ⟨x, v, hx, hv, truth⟩
-      obtain_dep ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (hV i hi) hx
+      haveₛ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (hV i hi) hx
       exact ⟨x, u, hx, hu, ((sat j).mp (ih j hj) u ((hE u).mpr huf) v
         ((hD v).mpr (hv.function_l I ((hD g).mp hg) (hW i hi) hx)) (ha.update_l I hu hv)).mpr truth⟩
 
@@ -143,8 +144,8 @@ theoremₛ Smap_d.finite_sat_l {ω c d A R B S j b E D F n r s t}
     (hs : Fn0_d b A s) (ht : Cp0_d b A B s j t) :
     Ssat_d I A R E F n r s ↔ Ssat_d I B S D F n r t := by
   obtainₛ a from hm.2.1
-  obtain_dep ⟨f, fill, hf⟩ := senv_fill_exists_l I hZF (ω := ω) (fn0_function_l (ZF.modelsKP hZF) hs) ha
-  obtain_dep ⟨g, hg, assign⟩ := smap_assign_exists_l I hZF hj.1.1 hf
+  haveₛ⟨f, fill, hf⟩ := senv_fill_exists_l I hZF (ω := ω) (fn0_function_l (ZF.modelsKP hZF) hs) ha
+  haveₛ⟨g, hg, assign⟩ := smap_assign_exists_l I hZF hj.1.1 hf
   letₛ E₀ := ⟪ω ⟶ A⟫ using I
   letₛ D₀ := ⟪ω ⟶ B⟫ using I
   have agree : Senv_agree_d I b f s := fun i x hi => (fill.2 i x).trans
@@ -197,8 +198,8 @@ theoremₛ sop0_sat_l (hKP : M.Models KP) (k) .. (ρ : Env M n) (c i j) :
     num0_sat_l hKP.1, kpair0_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   refine ⟨fun ⟨_, _, a, _, _, _, o, _, ho, ha, hc⟩ => ⟨a, o, ho, ha, hc⟩, ?_⟩
   rintro ⟨a, o, ho, ha, hc⟩
-  obtain_dep ⟨s, hs, has⟩ := (kpair_union_l M hc a).mpr (Or.inr rfl)
-  obtain_dep ⟨t, ht, hot⟩ := (kpair_union_l M hc o).mpr (Or.inl rfl)
+  haveₛ⟨s, hs, has⟩ := (kpair_union_l M hc a).mpr (Or.inr rfl)
+  haveₛ⟨t, ht, hot⟩ := (kpair_union_l M hc o).mpr (Or.inl rfl)
   exact_pack ⟨s, hs, a, has, t, ht, o, hot, ho, ha, hc⟩
 
 set_predicate_rule ssk_op := sop0_sat_l
@@ -210,7 +211,7 @@ set_predicate Fb_node_d / fb_node_m (b r c) in M using hKP :=
 
 theoremₛ Fb_node_d.operands_l (hKP) {b r c i j} {k}
     (h : Fb_node_d hKP b r c) (hs : Sop_d (kp_pair_l hKP) k c i j) : M.mem i b ∧ M.mem j b := by
-  obtain_dep ⟨a, ha, d, hd, code⟩ := h
+  haveₛ⟨a, ha, d, hd, code⟩ := h
   have same {l} (ht : Sop_d (kp_pair_l hKP) l c a d) : M.mem i b ∧ M.mem j b := by
     obtain ⟨_, rfl, rfl⟩ := sop_injective_l _ hKP hs ht
     exact ⟨ha, hd⟩
@@ -250,19 +251,19 @@ theoremₛ Fb_program_d.read_l (hZF : M.Models ZF) {ω b n L F} (hω : M.IsOmega
   have row r c (hc : Rd_entry_d r c F) := h.2.2.2 r (h.2.2.1.bound_l hc).1 c (h.2.2.1.bound_l hc).2 hc
   refine ⟨⟨h.2.1, ⟨(hω.isOrdinal (ZF.modelsKP hZF)).mem h.2.1, (fn0_function_l (ZF.modelsKP hZF) h.2.2.1).1,
     (fn0_function_l (ZF.modelsKP hZF) h.2.2.1).2.1⟩, fun r c hc => ?_⟩, fun r i j coord => ?_⟩
-  · obtain_dep ⟨i, hi, j, hj, hs | hs | hs | hs⟩ := row r c hc
+  · haveₛ⟨i, hi, j, hj, hs | hs | hs | hs⟩ := row r c hc
     · exact Or.inl ⟨i, j, hs, hω.transitive (ZF.modelsKP hZF) b h.1 i hi, hω.transitive (ZF.modelsKP hZF) b h.1 j hj⟩
     · exact Or.inr (Or.inl ⟨i, j, hs, hω.transitive (ZF.modelsKP hZF) b h.1 i hi, hω.transitive (ZF.modelsKP hZF) b h.1 j hj⟩)
     · exact Or.inr (Or.inr (Or.inl ⟨i, j, hs⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨i, j, hs.1, hω.transitive (ZF.modelsKP hZF) b h.1 i hi, hs.2⟩))
-  · obtain_dep ⟨c, o, a, hc, hco, ha⟩ := coord
+  · haveₛ⟨c, o, a, hc, hco, ha⟩ := coord
     have finish {k i' j'} (hi : M.mem i' b) (hj : M.mem j' b) (hs : Sop_d I k c i' j') :
         M.mem i b ∧ M.mem j b := by
-      obtain_dep ⟨a', o', _, ha', hc'⟩ := hs
-      obtain_dep ⟨_, e⟩ := I.injective hco hc'
+      haveₛ⟨a', o', _, ha', hc'⟩ := hs
+      haveₛ⟨_, e⟩ := I.injective hco hc'
       obtain ⟨rfl, rfl⟩ := I.injective ha (e.symm ▸ ha')
       exact ⟨hi, hj⟩
-    obtain_dep ⟨i', hi, j', hj, hs | hs | hs | hs⟩ := row r c hc
+    haveₛ⟨i', hi, j', hj, hs | hs | hs | hs⟩ := row r c hc
     · balance [finish]
     · balance [finish]
     · balance [finish]
@@ -395,7 +396,7 @@ theoremₛ fv_node_l (hKP) {b A R E n C H c f r}
     Fv_node_d hKP b A R E C H c f ↔ Snode_d (kp_pair_l hKP) A R H c f := by
   refine ⟨fun ⟨k, i, hi, j, _, hs, h⟩ => ⟨k, i, j, hs, by balance [Iff.mp, fv_arg_l, k.val]⟩, ?_⟩
   rintro ⟨k, i, j, hs, h⟩
-  obtain_dep ⟨hi, hj⟩ := hc.operands_l hKP hs
+  haveₛ⟨hi, hj⟩ := hc.operands_l hKP hs
   exact_pack ⟨k, i, hi, j, hj, hs, by balance [Iff.mpr, fv_arg_l, k.val]⟩
 
 theoremₛ fv_eval_of_l (hZF : M.Models ZF) {ω b A R E n L F C H}
@@ -512,11 +513,11 @@ theoremₛ Fw_cert_d.witness_l (hZF : M.Models ZF) {ω c A R J u a i s x n b l L
     (h : Fw_cert_d (ZF.modelsKP hZF) ω A R J u a i s x n b l L F E C H t r) :
     Ssk_wit_d (kp_pair_l (ZF.modelsKP hZF)) ω c A u a i s x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨hn, hs, code, hr, program, space, ev, env, ht⟩ := h
-  obtain_dep ⟨hF, bound⟩ := program.read_l hZF hω
+  haveₛ⟨hn, hs, code, hr, program, space, ev, env, ht⟩ := h
+  haveₛ⟨hF, bound⟩ := program.read_l hZF hω
   have hE := (fv_space_l (ZF.modelsKP hZF) program.1 hJ).mp space
-  obtain_dep ⟨f, hf, fn⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) hs) hu
-  obtain_dep ⟨g, hg, gn⟩ := senv_update_exists_l I hZF fn hi hx
+  haveₛ⟨f, hf, fn⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) hs) hu
+  haveₛ⟨g, hg, gn⟩ := senv_update_exists_l I hZF fn hi hx
   letₛ E₀ := ⟪ω ⟶ A⟫ using I
   have same := ssat_spaces_l I hZF (R := R) hF bound hE₀ hE (hω.transitive (ZF.modelsKP hZF) b program.1) (fun _ h => h) hr
     ((hE₀ g).mpr gn) ((hE t).mpr (fn0_function_l (ZF.modelsKP hZF) env.1))
@@ -550,7 +551,7 @@ theoremₛ sh_product_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (P A B) :
   simp only [sh_product_read_l hKP.1, Sh_product_check_d]
   refine ⟨fun h p => ⟨h.1 p, ?_⟩, fun h => ⟨fun p hp => (h p).mp hp, ?_⟩⟩
   · rintro ⟨a, ha, b, hb, hp⟩
-    obtain_dep ⟨q, hq, code⟩ := h.2 a ha b hb
+    haveₛ⟨q, hq, code⟩ := h.2 a ha b hb
     exact kpair_unique_l M hKP.1 code hp ▸ hq
   · intro a ha b hb
     obtainₛ p from (kp_pair_l hKP).total a b
@@ -596,7 +597,7 @@ theoremₛ sh_closed_sat_l (hKP) .. (ρ ω A J T D K B)
   simp only [sh_closed_read_l hKP.1, Sh_closed_check_d, Sh_value_d]
   refine ⟨fun h x hx => ?_, fun h x _ ⟨n, hn, s, _, t, ht, p, _, hs, hp, hx⟩ =>
     h x ⟨n, s, t, p, hn, fn0_function_l hKP hs, ht, hp, hx⟩⟩
-  obtain_dep ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
+  haveₛ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
   have hsJ := (hJ s).mpr ⟨n, hn, hs.mono_target_l _ hB⟩
   exact h x (by chaseₛ)
     ⟨n, hn, s, hsJ, t, ht, p, (hD p).mpr ⟨t, ht, s, hsJ, hp⟩, fn0_of_function_l hKP hs, hp, hx⟩
@@ -652,11 +653,11 @@ theoremₛ sh_input_sat_l (hKP) .. (ρ ω A R U κ f) :
   apply and_congr_right; intro _; apply and_congr_right; intro _
   refine ⟨fun h => ⟨fun p hp => (h p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, b, hb.2⟩, ?_⟩, ?_⟩
   · rintro a b ⟨p, hp, hpr⟩
-    obtain_dep ⟨x, hx, y, hy, code⟩ := h p hpr
+    haveₛ⟨x, hx, y, hy, code⟩ := h p hpr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code hp
     exact ⟨hx, hy⟩
   · intro h p hp
-    obtain_dep ⟨a, b, code⟩ := h.1 p hp
+    haveₛ⟨a, b, code⟩ := h.1 p hp
     exact ⟨a, (h.2 a b ⟨p, code, hp⟩).1, b, (h.2 a b ⟨p, code, hp⟩).2, code⟩
 
 noncomputable defₛ Sh_data_d (hKP) (Z ω c A U κ : M.Domain) : Prop :=

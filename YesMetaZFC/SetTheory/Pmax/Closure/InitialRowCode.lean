@@ -19,7 +19,7 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
     ∃ g p f₀ f₁ b D T k,
       M.IsSetInjectionFromTo I g X ω ∧ Rt_tuple_d (fun i : Fin 10 => [ω,z,δ,a,E,F,N,J,X,g].get i) p ∧
       Kc_index_d I ω f₀ f₁ ∧ Bc_binary_d ω b ∧ Kc_iso_d ω z f₀ f₁ b D T k p := by
-  obtain_dep ⟨g,inj⟩ := rows.count
+  haveₛ⟨g,inj⟩ := rows.count
   obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,ei.1⟩
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ hΩ
@@ -29,26 +29,26 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
   have trH := ZF.h_transitive_l I Z hH
   have own {i Y} (iy : Rd_entry_d i Y N) : M.mem Y X := by
     have iw := (rows.models.2 i).mpr ⟨Y,iy⟩
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨W,jW⟩ := (rows.models.2 j).mp jw
-    obtain_dep ⟨U,jU⟩ := (rows.ideals.2 j).mp jw
-    obtain_dep ⟨V,iV⟩ := (rows.ideals.2 i).mp iw
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨W,jW⟩ := (rows.models.2 j).mp jw
+    haveₛ⟨U,jU⟩ := (rows.ideals.2 j).mp jw
+    haveₛ⟨V,iV⟩ := (rows.ideals.2 i).mp iw
     exact (rows.union Y).mpr ⟨j,jw,W,jW,(rows.link s.predecessor_mem iy iV jW jU).1⟩
   have old {i p} (ip : Rd_entry_d i p E) : M.mem p X := by
     have iw := (dom i).mpr ⟨p,ip⟩
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨Y,iy⟩ := (rows.models.2 i).mp iw
-    obtain_dep ⟨W,jW⟩ := (rows.models.2 j).mp jw
-    obtain_dep ⟨V,iV⟩ := (rows.ideals.2 i).mp iw
-    obtain_dep ⟨U,jU⟩ := (rows.ideals.2 j).mp jw
-    obtain_dep ⟨_,_,_,q,r,v,iq,count,_⟩ := rows.link s.predecessor_mem iy iV jW jU
-    obtain_dep ⟨_,_,_,work,_⟩ := rows.theory j W U jW jU
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨Y,iy⟩ := (rows.models.2 i).mp iw
+    haveₛ⟨W,jW⟩ := (rows.models.2 j).mp jw
+    haveₛ⟨V,iV⟩ := (rows.ideals.2 i).mp iw
+    haveₛ⟨U,jU⟩ := (rows.ideals.2 j).mp jw
+    haveₛ⟨_,_,_,q,r,v,iq,count,_⟩ := rows.link s.predecessor_mem iy iV jW jU
+    haveₛ⟨_,_,_,work,_⟩ := rows.theory j W U jW jU
     have eq := chain.2 i q p iq ip
     exact (rows.union p).mpr ⟨j,jw,W,jW,eq ▸ count.mem_l work.transitive⟩
   have ideal {i V} (iv : Rd_entry_d i V J) : M.mem V X := by
     have iw := (rows.ideals.2 i).mpr ⟨V,iv⟩
-    obtain_dep ⟨Y,iy⟩ := (rows.models.2 i).mp iw
-    obtain_dep ⟨_,_,_,work,_⟩ := rows.theory i Y V iy iv
+    haveₛ⟨Y,iy⟩ := (rows.models.2 i).mp iw
+    haveₛ⟨_,_,_,work,_⟩ := rows.theory i Y V iy iv
     exact (rows.union V).mpr ⟨i,iw,Y,iy,work.ideal_mem⟩
   have graph {A : M.Domain} (af : M.IsSetFunction I A) (ad : M.IsDomainOf I ω A)
       (values : ∀ i u, Rd_entry_d i u A → M.mem u X) : M.mem A H :=
@@ -59,21 +59,21 @@ theoremₛ Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X}
   have NH := graph rows.models.1 rows.models.2 (fun _ _ => own)
   have JH := graph rows.ideals.1 rows.ideals.2 (fun _ _ => ideal)
   haveₛ gH := ZFC.h_function_l via [inj.1.mono_target_l I (trH ω wH)]
-  obtain_dep ⟨o,oz,ow⟩ := hw.1.1
+  haveₛ⟨o,oz,ow⟩ := hw.1.1
   have zw : M.mem z ω := Z.1.eq_of_same_members o z (fun x => iff_of_false (oz x) (zero x)) ▸ ow
   have zH := trH ω wH z zw
-  obtain_dep ⟨Y,iY⟩ := (rows.models.2 z).mp zw
-  obtain_dep ⟨V,iV⟩ := (rows.ideals.2 z).mp zw
+  haveₛ⟨Y,iY⟩ := (rows.models.2 z).mp zw
+  haveₛ⟨V,iV⟩ := (rows.ideals.2 z).mp zw
   have aY := (rows.toCl_row_core_d.parameter_l CM wf hw iY iV).1
   have aH := trH X xH a ((rows.union a).mpr ⟨z,zw,Y,iY,aY⟩)
   have δH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hH δΩ
   let v : Fin 10 → M.Domain := fun i => [ω,z,δ,a,E,F,N,J,X,g].get i
-  obtain_dep ⟨p,code⟩ := rt_tuple_exists_l K v
+  haveₛ⟨p,code⟩ := rt_tuple_exists_l K v
   have cells : ∀ i, M.mem (v i) H := by
     rowₛ
   haveₛ pH := co_hchi_tuple_l via []
-  obtain_dep ⟨T,h,cover⟩ := (kc_cover_hmem_l Z hΩ wΩ).mpr ((hH p).mp pH)
-  obtain_dep ⟨f₀,f₁,index⟩ := kc_index_exists_l Z hw
+  haveₛ⟨T,h,cover⟩ := (kc_cover_hmem_l Z hΩ wΩ).mpr ((hH p).mp pH)
+  haveₛ⟨f₀,f₁,index⟩ := kc_index_exists_l Z hw
   balance via [kc_object_encode_l Z hw zw index cover]
 
 /-- 从原严格下降链构造并编码初始行表。 -/
@@ -85,9 +85,8 @@ theoremₛ cl_descending_table_real_l ..
       M.IsLimitOrdinal δ ∧ M.mem δ Ω ∧ Cl_limit_row_table_d CM ω Ω z δ a E F N J X ∧
       M.IsSetInjectionFromTo I g X ω ∧ Rt_tuple_d (fun i : Fin 10 => [ω,z,δ,a,E,F,N,J,X,g].get i) p ∧
       Kc_index_d I ω f₀ f₁ ∧ Bc_binary_d ω b ∧ Kc_iso_d ω z f₀ f₁ b D T k p := by
-  obtain_dep ⟨δ,a,F,N,J,X,lim,δΩ,rows,_,_,archive⟩ := cl_descending_limit_table_l CM wf hw zero hΩ chain dom step
-  obtain_dep ⟨g,p,f₀,f₁,b,D,T,k,inj,code,index,bin,iso⟩ :=
-    (fillₛ rows.real_code_l via [])
+  haveₛ⟨δ,a,F,N,J,X,lim,δΩ,rows,_,_,archive⟩ := cl_descending_limit_table_l CM wf hw zero hΩ chain dom step
+  haveₛ⟨g,p,f₀,f₁,b,D,T,k,inj,code,index,bin,iso⟩ := rows.real_code_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

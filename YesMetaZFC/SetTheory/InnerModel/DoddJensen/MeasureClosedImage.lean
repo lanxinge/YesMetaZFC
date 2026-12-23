@@ -19,10 +19,10 @@ theoremₛ Dj_history_d.low_closed_l {i j a T W c R b H P d S f A E}
     (si : Dj_at_d Q K V i a T W c R) (sj : Dj_at_d Q K V j b H P d S)
     (ij : It_map_d G i j f) (ae : Rd_entry_d A E f)
     (closed : Dj_low_closed_d a A T) : Dj_low_closed_d b E H := by
-  obtain_dep ⟨st, C, src⟩ := h.stages i a T W c R si
-  obtain_dep ⟨en, F, dst⟩ := h.stages j b H P d S sj
-  obtain_dep ⟨_, _, lt⟩ := st.level
-  obtain_dep ⟨_, _, lh⟩ := en.level
+  haveₛ⟨st, C, src⟩ := h.stages i a T W c R si
+  haveₛ⟨en, F, dst⟩ := h.stages j b H P d S sj
+  haveₛ⟨_, _, lt⟩ := st.level
+  haveₛ⟨_, _, lh⟩ := en.level
   have g := (h.elementary_l Z).arrows i j f c T C R d H F S ij si.2.2.1 sj.2.2.1 src.2 dst.2
   exact (g.low_closed_l k src.2 dst.2 (ja_value_trans_l kp lt) (ja_value_trans_l kp lh) ae
     (h.critical i j f a b ij si.1 sj.1)).mp closed
@@ -41,12 +41,12 @@ theoremₛ identify_l {i a T N c R b H W d S f A q}
     (zi : It_map_d G z i f) (ya : Rd_entry_d Y A f) (iq : Rd_entry_d i q J)
     (onto : ∀ y, M.mem y A → ∃ x, Rd_entry_d x y q) :
     T = A ∧ a = b ∧ ∀ x, M.mem x T → Rd_entry_d x x q := by
-  obtain_dep ⟨d₀, X₀, U₀, d', S', root⟩ := h.at_l hz
+  haveₛ⟨d₀, X₀, U₀, d', S', root⟩ := h.at_l hz
   obtain ⟨rfl, rfl, rfl⟩ := fillₛ h.root via []
   haveₛ ta := h.trans_image_l via []
-  obtain_dep ⟨st, C, src⟩ := s.stages i a T N c R si
-  obtain_dep ⟨_, P, dst⟩ := h.stages i b H W d S ti
-  obtain_dep ⟨_, _, lt⟩ := st.level
+  haveₛ⟨st, C, src⟩ := s.stages i a T N c R si
+  haveₛ⟨_, P, dst⟩ := h.stages i b H W d S ti
+  haveₛ⟨_, _, lt⟩ := st.level
   have rec' := (dj_copy_check_iff_l Z s h).mp rec.1
   haveₛ m := rec'.stages .. iq si.2.2.1 ti.2.2.1 src.2 dst.2
   have bound := rec.range_bounded_l Z s h hz zero yx tr

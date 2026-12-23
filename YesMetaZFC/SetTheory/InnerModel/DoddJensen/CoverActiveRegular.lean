@@ -41,21 +41,21 @@ theoremₛ Dj_mouse_hull_d.regular_lift_l :
     ∃ θ F T V a W Y P, M.mem τ θ ∧ Dj_iterate_d k d X U θ θ T V ∧
       Dj_iterable_d k θ T V ∧ Ra_cut_d F T V ∧ Dj_active_gap_d η B θ T V a W Y ∧
       ∃ h : Dj_active_lift_m k ω η B j θ V W Y P, Dj_regular_lift_d F h := by
-  obtain_dep ⟨_,_,_,_,lt,_,_⟩ := g.slice
-  obtain_dep ⟨θ,H,F,tt,wt,rt,hered,club,xh⟩ := dj_club_above_l C hw lt.1 X
-  obtain_dep ⟨ν,nt,small⟩ := ZF.hmem_size_l I Z ((hered X).mp xh)
+  haveₛ⟨_,_,_,_,lt,_,_⟩ := g.slice
+  haveₛ⟨θ,H,F,tt,wt,rt,hered,club,xh⟩ := dj_club_above_l C hw lt.1 X
+  haveₛ⟨ν,nt,small⟩ := ZF.hmem_size_l I Z ((hered X).mp xh)
   obtain ⟨it,_⟩ := move.station.stage_l Z g.first.1.mouse_l
-  obtain_dep ⟨T,V,run,it',cut,_⟩ := fillₛ it.regular_iterate_l via []
-  obtain_dep ⟨a,W,Y,P,gap,⟨h⟩⟩ := fillₛ g.active_lift_l via []
+  haveₛ⟨T,V,run,it',cut,_⟩ := it.regular_iterate_l via []
+  haveₛ⟨a,W,Y,P,gap,⟨h⟩⟩ := g.active_lift_l via []
   have m := g.toLr_map_d
-  obtain_dep ⟨_,_,_,N,_,_,_,_,inj,_⟩ := g.graph
+  haveₛ⟨_,_,_,N,_,_,_,_,inj,_⟩ := g.graph
   have delta : Ra_delta_map_d k B N j := ⟨inj.1,fun {_ φ} a b => m.delta_l Z hw φ b a⟩
   have et := ordinal_down_l k g.height rt.isCardinal.1 (delta.ordinal_le_l Z g.trans g.image g.height) tt
   have coords ⦃v e⦄ (ve : M.mem v η) (edge : Rd_entry_d v e j) :=
     lt.1.transitive e ((m.mem_l Z hw edge g.image).mp ve)
   have sub : M.MemberSubset h.Ξ T := fun f fa => gap.inside _ (h.sub_l K f fa)
   have inc : M.MemberSubset W T := fun x xw => gap.inside _ ((ja_step_spec_l K gap.step).2.1 x xw)
-  obtain_dep ⟨E,ce,fix⟩ := h.target.fixed_club_l C hw wt rt run nt small sub h.tall et tt coords
+  haveₛ⟨E,ce,fix⟩ := h.target.fixed_club_l C hw wt rt run nt small sub h.tall et tt coords
   obtain ⟨trace,shape⟩ := h.lift.club_l C hw wt rt club run.stage_l cut h.cut inc
     (rt.isCardinal.1.transitive η et) ce fix h.tall sub
   balance via []

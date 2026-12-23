@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Proper.Family.IndexedSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 所有阶段共用的实际判定与选择图
 
@@ -28,18 +29,18 @@ theoremₛ ng_joint_exists_l (hZFC : M.Models ZFC) (k : Bool) (ω δ F G b w D :
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ p t : φ.denote ρ p t ↔ Ng_joint_d I k ω δ F G b X w u p t :=
     readₛ ng_joint_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
-  obtain_dep ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (by
+  haveₛ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (by
     intro p _
     by_cases hi : ∃ i B R μ a, Ng_index_d I ω δ F G X p i B R μ a
-    · obtain_dep ⟨i, B, R, μ, a, hi⟩ := hi
-      obtain_dep ⟨l, f, s, _, _, ha⟩ := hi.2.2.2.2
+    · haveₛ⟨i, B, R, μ, a, hi⟩ := hi
+      haveₛ⟨l, f, s, _, _, ha⟩ := hi.2.2.2.2
       let η := ng_elementary_env_l w μ u
       cases k
       · obtainₛ A from ng_rule_decide_exists_l hZF (ssk_mem_s kpair_convention_l) η B R B b X l f
         exact ⟨A, hX i B hi.1 hi.2.1 A (fun p hp => ((hA p).mp hp).1),
           (hφ p A).mpr (Or.inl ⟨i, B, R, μ, a, hi, l, f, ha, hA⟩)⟩
       · by_cases ht : ∃ t, M.mem t X ∧ Ng_select_at_d I (ssk_mem_s kpair_convention_l) η B R B b ω l f t
-        · obtain_dep ⟨t, htX, ht⟩ := ht
+        · haveₛ⟨t, htX, ht⟩ := ht
           exact ⟨t, htX, (hφ p t).mpr (Or.inl ⟨i, B, R, μ, a, hi, l, f, ha, Or.inl ht⟩)⟩
         · exact ⟨u, hu, (hφ p u).mpr (Or.inl ⟨i, B, R, μ, a, hi, l, f, ha, Or.inr ⟨ht, rfl⟩⟩)⟩
     · exact ⟨u, hu, (hφ p u).mpr (Or.inr ⟨hi, rfl⟩)⟩)
@@ -53,7 +54,7 @@ theoremₛ ng_joint_resolve_l (I : kpair_convention_l.Interpretation M) (hE : Ex
     (hi : Ng_index_d I ω δ F G X p i B R μ a) (h : Ng_joint_d I k ω δ F G b X w u p t) :
     Ng_index_op_d I k B R b ω X w μ u a t := by
   rcases h with ⟨j, C, S, ν, d, hj, ht⟩ | ⟨hn, _⟩
-  · obtain_dep ⟨rfl, rfl, rfl, rfl, rfl⟩ := ng_index_unique_l I hE hF hG hj hi
+  · haveₛ⟨rfl, rfl, rfl, rfl, rfl⟩ := ng_index_unique_l I hE hF hG hj hi
     exact ht
   · exact (hn ⟨i, B, R, μ, a, hi⟩).elim
 
@@ -75,9 +76,9 @@ theoremₛ ng_joint_slice_l (hZF : M.Models ZF) {k ω δ F G b X w u S T D K i B
     ∀ N, M.mem i N → Fc_closed_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω T K N →
       Fc_closed_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω T L N := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain_dep ⟨L, hL, hl, hc⟩ := ZF.fc_slice_l I hZF hω hS hD hK hiX
+  haveₛ⟨L, hL, hl, hc⟩ := ZF.fc_slice_l I hZF hω hS hD hK hiX
   refine ⟨L, hL, fun a t hat => ?_, hc⟩
-  obtain_dep ⟨l, f, s, p, ha, hs, hp, hpt⟩ := ((hl a t).mp hat).2
+  haveₛ⟨l, f, s, p, ha, hs, hp, hpt⟩ := ((hl a t).mp hat).2
   exact ng_joint_resolve_l I hZF.1 hF.2 hG.2
     ⟨hi, hB, hR, hμ, l, f, s, hp, hs, ha⟩ (hk p t hpt)
 

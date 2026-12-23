@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalEnumeration
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHistoryLocal
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 低子集一致时的遗传大小刻画
 
@@ -38,9 +39,9 @@ theoremₛ Ra_power_cut_d.small_l (du : M.mem D U) (dx : M.MemberSubset D X)
     · exact .inl (ja_value_mem_l K lt lx s.level)
     · exact (KP.mem_irrefl_d k c (s.above _ gt)).elim
   rcases xu with xu | eq
-  · obtain_dep ⟨F,hu,hist⟩ := ra_history_local_l Z lim.1 lx xu (ja_value_trans_l K s.level)
+  · haveₛ⟨F,hu,hist⟩ := ra_history_local_l Z lim.1 lx xu (ja_value_trans_l K s.level)
       (ja_value_closed_l K s.ordinal s.level)
-    obtain_dep ⟨r,ru,ord⟩ := ja_ordinal_part_l Z s.ordinal s.level xu
+    haveₛ⟨r,ru,ord⟩ := ja_ordinal_part_l Z s.ordinal s.level xu
     have tu : M.mem θ U := Z.1.eq_of_same_members r θ (fun x => (ord x).trans (ht x).symm) ▸ ru
     have read := (ra_history_sound_l Z hist).2
     let φ : Delta0BinarySchema 4 := {
@@ -50,25 +51,25 @@ theoremₛ Ra_power_cut_d.small_l (du : M.mem D U) (dx : M.MemberSubset D X)
     let e : Env M 4 := ⟨fun i => [X,D,F,f].get i,fun _ => X⟩
     have sat j i : φ.toBinarySchema.denote e j i ↔ Ra_birth_bound_d X D F f j i :=
       readₛ ra_birth_bound_sat_l Z.1 ..
-    obtain_dep ⟨g,gu,fn,choice⟩ := ja_uniform_l Z s.ordinal s.level (inc _ kx) tu φ e (by rowₛ) (by
+    haveₛ⟨g,gu,fn,choice⟩ := ja_uniform_l Z s.ordinal s.level (inc _ kx) tu φ e (by rowₛ) (by
         intro i _
         by_cases used : ∃ x, Rd_entry_d x i f
-        · obtain_dep ⟨x,xi⟩ := used
-          obtain_dep ⟨j,jt,B,lb,xb⟩ := (ja_limit_l K lim lx x).mp (dx x (num.1.input_mem_of_pairMember xi))
-          obtain_dep ⟨T,tX,jT⟩ := hist.2.1.2.1 j jt
+        · haveₛ⟨x,xi⟩ := used
+          haveₛ⟨j,jt,B,lb,xb⟩ := (ja_limit_l K lim lx x).mp (dx x (num.1.input_mem_of_pairMember xi))
+          haveₛ⟨T,tX,jT⟩ := hist.2.1.2.1 j jt
           obtain rfl := ja_value_unique_l K lb (read _ _ jT)
           exact ⟨j,jt,(sat j i).mpr ⟨B,tX,jT,fun d _ di => num.2 x d i xi di ▸ xb⟩⟩
-        · obtain_dep ⟨T,tX,kT⟩ := hist.2.1.2.1 κ kt
+        · haveₛ⟨T,tX,kT⟩ := hist.2.1.2.1 κ kt
           exact ⟨κ,kt,(sat κ i).mpr ⟨T,tX,kT,fun d _ di => (used ⟨d,di⟩).elim⟩⟩)
-    obtain_dep ⟨b,bt,bound⟩ := fillₛ s.bounded_l via [lim.1, (fn0_function_l k fn).1]
-    obtain_dep ⟨B,lb⟩ := ja_value_exists_l K A b
+    haveₛ⟨b,bt,bound⟩ := s.bounded_l via [lim.1, (fn0_function_l k fn).1]
+    haveₛ⟨B,lb⟩ := ja_value_exists_l K A b
     apply (fillₛ s.agree_l via []).subset_l k
       (ja_value_closed_l K lim.1 lx).1 (ja_value_closed_l K s.ordinal s.level).1
       (ja_value_mem_l K bt lb lx) du
     intro x xd
-    obtain_dep ⟨i,ik,xi⟩ := num.1.2.2 x xd
-    obtain_dep ⟨j,jt,ij⟩ := fn.2.1 i ik
-    obtain_dep ⟨T,_,jT,cover⟩ := (sat j i).mp (choice i j ij)
+    haveₛ⟨i,ik,xi⟩ := num.1.2.2 x xd
+    haveₛ⟨j,jt,ij⟩ := fn.2.1 i ik
+    haveₛ⟨T,_,jT,cover⟩ := (sat j i).mp (choice i j ij)
     exact ja_value_mono_l K ((lim.1.mem bt).transitive j (bound i j ik jt ij))
       (read _ _ jT) lb x (cover x xd xi)
   · exact eq ▸ du
@@ -79,18 +80,18 @@ theoremₛ Ra_power_cut_d.hereditary_l :
       ∃ g, M.mem g U ∧ M.IsSetInjectionFromTo I g T κ := by
   constructor
   · intro xx
-    obtain_dep ⟨T,f,tx,tr,xt,fx,num⟩ := fillₛ ja_container_l via []
+    haveₛ⟨T,f,tx,tr,xt,fx,num⟩ := ja_container_l via []
     have inc := ja_value_mono_l K s.above lx s.level
     balance via []
   · rintro ⟨T,tu,tr,xt,g,gu,num⟩
     apply Classical.byContradiction
     intro out
     obtainₛ D,cut := ⟪y ∈ T | y ∉ X⟫
-    obtain_dep ⟨y,yd,first⟩ := KP.mem_minimal_exists_d k ⟨x,(cut x).mpr ⟨xt,out⟩⟩
+    haveₛ⟨y,yd,first⟩ := KP.mem_minimal_exists_d k ⟨x,(cut x).mpr ⟨xt,out⟩⟩
     obtain ⟨yt,miss⟩ := (cut y).mp yd
     have yu := ja_value_trans_l K s.level T tu y yt
     have ku := ja_value_mono_l K s.above lx s.level κ ((ht κ).mp kt).1
-    obtain_dep ⟨f,fu,inj⟩ := ja_restrict_injection_l Z s.ordinal s.level gu yu ku num (tr y yt)
+    haveₛ⟨f,fu,inj⟩ := ja_restrict_injection_l Z s.ordinal s.level gu yu ku num (tr y yt)
     apply miss
     apply s.small_l Z hw lk lim lx ht kt small yu _ fu inj
     intro z zy

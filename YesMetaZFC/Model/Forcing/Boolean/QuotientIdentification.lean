@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Boolean.DenseGround
 import YesMetaZFC.Model.Forcing.Boolean.QuotientGeneric
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Composition
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_QuotientStepMap
 /-! # 共同条件序到实际二步迭代的稠密映射
@@ -30,19 +31,19 @@ theoremₛ Qcp_d.step_map_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
     ⟨hq.1,hq.2.1,h.small.trans q c b hq.1 step.base hb hq.2.2 cb⟩
   have mapped {v q x s t} (hv : M.mem v C) (pair : KPair_d M v q x)
       (check : Check_d M b x s) (out : KPair_d M t q s) : M.mem t D := by
-    obtain_dep ⟨hq,nz,a,xa,qa⟩ := (k.mem_l hZF pair).mp hv
+    haveₛ⟨hq,nz,a,xa,qa⟩ := (k.mem_l hZF pair).mp hv
     have xs := (name.2 s q).mpr ⟨hq.1,x,a,h.projection.input_mem_of_pairMember xa,nz,check,xa,qa⟩
     exact (two_step_mem_l step out).mpr ⟨(supp_entry_l M step.closed step.root xs).1,hq,
       (fillₛ name.force_l via [h.small, h.projection, below hq]).mpr ⟨nz,qa⟩⟩
   obtainₛ (point) K, fn, graph := ⟪v ∈ C ↦ t ∈ D | ∃ q x s, KPair_d(v, q, x) ∧ Check_d(b, x, s) ∧ KPair_d(t, q, s)⟫ using I
   case value =>
     intro v hv
-    obtain_dep ⟨q,x,pair⟩ := k.graph v hv
-    obtain_dep ⟨s,check,_,_⟩ := zf_check_l M hZF hb x
-    obtain_dep ⟨t,out⟩ := (I).total q s
+    haveₛ⟨q,x,pair⟩ := k.graph v hv
+    haveₛ⟨s,check,_,_⟩ := zf_check_l M hZF hb x
+    haveₛ⟨t,out⟩ := (I).total q s
     refine ⟨t, mapped hv pair check out, ⟨q,x,s,pair,check,out⟩, ?_⟩
     intro t' ht'
-    obtain_dep ⟨q',x',s',pair',check',out'⟩ := ht'
+    haveₛ⟨q',x',s',pair',check',out'⟩ := ht'
     obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
     subst q' x'
     have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b x s s' check check'
@@ -53,26 +54,26 @@ theoremₛ Qcp_d.step_map_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
       fn.output_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ fn.output_mem_of_pairMember vt)⟩
   refine ⟨K,fn,graph,dmap_of_order_l OD (fun v hv _ => (fn.2.2 v hv).imp fun t ht => ht.2) domain fn.1.2 ?_ ?_⟩
   · intro v v' t t' vt vt'
-    obtain_dep ⟨hv,q,x,s,pair,check,out⟩ := (graph v t).mp vt
-    obtain_dep ⟨hv',q',x',s',pair',check',out'⟩ := (graph v' t').mp vt'
+    haveₛ⟨hv,q,x,s,pair,check,out⟩ := (graph v t).mp vt
+    haveₛ⟨hv',q',x',s',pair',check',out'⟩ := (graph v' t').mp vt'
     have hq := ((k.mem_l hZF pair).mp hv).1
     apply (two_step_le_l step (fn.output_mem_of_pairMember vt) (fn.output_mem_of_pairMember vt') out out').trans
     apply Iff.trans ?_ (k.le_l hZF hv hv' pair pair').symm
     exact ⟨fun ⟨qq,force⟩ => ⟨qq.2.2,check_rel_reflect_l h.small hZF hb relation check check' (below hq) force⟩,
       fun ⟨qq,xx⟩ => ⟨⟨hq.1,hq.2.1,qq⟩,check_rel_force_l h.small hZF hb relation check check' (below hq) xx⟩⟩
   · intro t ht _
-    obtain_dep ⟨q,s,pair,sW,hq,member⟩ := (step.conditions t).mp ht
+    haveₛ⟨q,s,pair,sW,hq,member⟩ := (step.conditions t).mp ht
     have ns : Name_d M Q s := ⟨W,sW,step.closed⟩
-    obtain_dep ⟨r,a,p,rq,ap,rp,eq⟩ := member.2 q (below_refl_l h.small hq.1 hq.2.1)
-    obtain_dep ⟨hp,x,b',hx,nz,check,xb,pb⟩ := (name.2 a p).mp ap
+    haveₛ⟨r,a,p,rq,ap,rp,eq⟩ := member.2 q (below_refl_l h.small hq.1 hq.2.1)
+    haveₛ⟨hp,x,b',hx,nz,check,xb,pb⟩ := (name.2 a p).mp ap
     have na := check_name_l M (check_range_l M hZF) hb check
     have rc := below_trans_l h.small step.base rq hq
     have rb' := (regular b' (h.projection.output_mem_of_pairMember xb)).2.1 p r hp ⟨rq.1,rq.2.1,rp⟩ pb
-    obtain_dep ⟨v,out⟩ := (I).total r x
+    haveₛ⟨v,out⟩ := (I).total r x
     have hv := (k.mem_l hZF out).mpr ⟨rc,nz,b',xb,rb'⟩
     chaseₛ [fn] at v as ⟨t',ht',vt⟩
-    obtain_dep ⟨_,r',x',a',out',check',pair'⟩ := (graph v t').mp vt
-    obtain_dep ⟨rr,xx⟩ := kpair_injective_l M out out'
+    haveₛ⟨_,r',x',a',out',check',pair'⟩ := (graph v t').mp vt
+    haveₛ⟨rr,xx⟩ := kpair_injective_l M out out'
     subst r' x'
     have aa := check_unique_l M hZF.1 (check_ind_l M hZF) b x a a' check check'
     subst a'
@@ -104,9 +105,9 @@ theoremₛ Qcp_d.accept_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
     (read : ∀ a y, Entry_d M a y J → (G y ↔ ∃ q, H q ∧ M.mem q a))
     {v q x y} (pair : KPair_d M v q x) (vy : Entry_d M v y F) : G y ↔ H q ∧ G x := by
   have hv := k.function.input_mem_of_pairMember vy
-  obtain_dep ⟨hq,_,b,xb,_⟩ := (k.mem_l hZF pair).mp hv
+  haveₛ⟨hq,_,b,xb,_⟩ := (k.mem_l hZF pair).mp hv
   have hx := h.projection.input_mem_of_pairMember xb
-  obtain_dep ⟨a,z,qa,az,meet⟩ := k.value_l hZF pair vy
+  haveₛ⟨a,z,qa,az,meet⟩ := k.value_l hZF pair vy
   have hz := h.hom.function.output_mem_of_pairMember az
   have pr := ((h.graph q a).mp qa).2
   have bounds := BooleanZF.meet_bounds_d I h.target.order meet
@@ -117,7 +118,7 @@ theoremₛ Qcp_d.accept_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
       big.upward y x gy hx bounds.1⟩
   · rintro ⟨hq,gx⟩
     have gz := (read a z az).mpr ⟨q,hq,pr.2.1⟩
-    obtain_dep ⟨r,gr,rx,rz⟩ := big.directed x z gx gz
+    haveₛ⟨r,gr,rx,rz⟩ := big.directed x z gx gz
     exact big.upward r y gr meet.1 ((meet.2 r (big.proper r gr).1).mpr ⟨rx,rz⟩)
 
 theoremₛ Qc_d.identification_l (h)
@@ -131,7 +132,7 @@ theoremₛ Qc_d.identification_l (h)
     Miso_over_d (extension_l M hZF L V d G)
       (extension_l M hZF D E D (Compose_generic_d M Q T w D H (Qgeneric_d j G)))
       (Gval_d M L V d G) (Gval_d M D E D (Compose_generic_d M Q T w D H (Qgeneric_d j G))) := by
-  obtain_dep ⟨C,R,F,k⟩ := h.conditions_l hZF c
+  haveₛ⟨C,R,F,k⟩ := h.conditions_l hZF c
   have OC := k.order_l hZF h
   haveₛ OL := cond_order_l .. h.target
   chaseₛ [h.principal] at c as ⟨a,ha,ca⟩
@@ -140,7 +141,7 @@ theoremₛ Qc_d.identification_l (h)
   have regular := k.regular_l hZF h ca ay
   have left := regular.dense_ground_l hZF OC OL k.function.1.2 big gy
     (fun x hx => k.dense_l hZF h ca ay hx.1 hx.2.1 hx.2.2)
-  obtain_dep ⟨K,fn,graph,map⟩ := fillₛ k.step_map_l via []
+  haveₛ⟨K,fn,graph,map⟩ := k.step_map_l via []
   have same : Pull_generic_d M F G = Pull_generic_d M K (Compose_generic_d M Q T w D H (Qgeneric_d j G)) := by
     funext v
     apply propext
@@ -148,11 +149,11 @@ theoremₛ Qc_d.identification_l (h)
     · rintro ⟨x,vx,gx⟩
       have hv := k.function.input_mem_of_pairMember vx
       chaseₛ [fn] at v as ⟨t,ht,vt⟩
-      obtain_dep ⟨_,q,y,s,pair,check,out⟩ := (graph v t).mp vt
+      haveₛ⟨_,q,y,s,pair,check,out⟩ := (graph v t).mp vt
       have accepted := (fillₛ k.accept_l via []).mp gx
       exact_pack ⟨t,vt,ht,q,s,j y,out,accepted.1,checks y s check,y,accepted.2,rfl⟩
     · rintro ⟨t,vt,_,q,s,z,pair,hq,value,x,gx,xz⟩
-      obtain_dep ⟨hv,q',x',s',out,check,pair'⟩ := (graph v t).mp vt
+      haveₛ⟨hv,q',x',s',out,check,pair'⟩ := (graph v t).mp vt
       obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M pair pair'
       subst q' s'
       have x'x : x' = x := inj ((qval_unique_l (checks x' s check) value).trans xz.symm)

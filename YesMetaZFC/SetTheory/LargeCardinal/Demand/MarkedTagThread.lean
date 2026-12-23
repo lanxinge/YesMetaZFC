@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedTagPool
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 沿固定标签列推前保留整塔可数完备性 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -37,16 +38,16 @@ theoremₛ Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
     ⌜td_tag_pull_test_m⌝ₚ(f, e, d, c, b, a, w, v, u, z, x, y)⟫}
   have sat n R : φ.denote ρ n R ↔ Td_tag_pull_test_d o L A B P F U₀ h t E n R :=
     readₛ td_tag_pull_test_sat_l Z.1 ..
-  obtain_dep ⟨C₀,A₀,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (by
+  haveₛ⟨C₀,A₀,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (by
     intro n nw
     chaseₛ [tests] at n as ⟨Q,_,nQ⟩
-    obtain_dep ⟨k,s,v,V,at₀,sh,vt,kV,qV⟩ := large n Q nQ
-    obtain_dep ⟨n',s',v',X,Y,U,f,at₁,hX,hY,src,map,ed⟩ := pool.row k V kV
-    obtain_dep ⟨es,ev⟩ := kpair_injective_l M at₁.1 at₀.1
+    haveₛ⟨k,s,v,V,at₀,sh,vt,kV,qV⟩ := large n Q nQ
+    haveₛ⟨n',s',v',X,Y,U,f,at₁,hX,hY,src,map,ed⟩ := pool.row k V kV
+    haveₛ⟨es,ev⟩ := kpair_injective_l M at₁.1 at₀.1
     subst s' v'
     have eq := (fn0_function_l kp at₁.2.1).2.1.eq Z.1 (fn0_function_l kp at₀.2.1).2.1
     subst n'
-    obtain_dep ⟨R,rR⟩ := ed_pull_l Z X f Q
+    haveₛ⟨R,rR⟩ := ed_pull_l Z X f Q
     have sub := ((ed Q).mp qV).1
     exact ⟨R,(sat n R).mpr ⟨Q,s,v,k,X,Y,U,f,nQ,at₀,sh,vt,hX,hY,src,map,rR,
       (ed.member_l Z.1 sub rR).mp qV⟩⟩)
@@ -55,26 +56,26 @@ theoremₛ Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
   have dom : M.IsSetFunctionFromTo I A₀ ω D := by
     refine ⟨fn.1,fn.2.1,fun n nw => ?_⟩
     chaseₛ [fn] at n as ⟨R,_,nR⟩
-    obtain_dep ⟨_,_,_,_,X,_,_,f,_,_,_,_,hX,_,_,_,pull,_⟩ := test n R nR
+    haveₛ⟨_,_,_,_,X,_,_,f,_,_,_,_,hX,_,_,_,pull,_⟩ := test n R nR
     have small : M.MemberSubset R H := fun a ha =>
       (words a).mpr ⟨n,nw,fn0_function_l kp ((hX a).mp ((pull a).mp ha).1)⟩
     exact ⟨R,(power R).mpr small,nR⟩
   have orig : Td_thread_large_d o L h F U₀ A₀ := by
     intro n R nR
-    obtain_dep ⟨Q,s,v,k,X,Y,U,f,nQ,idx,sh,vt,hX,hY,src,map,pull,rU⟩ := test n R nR
+    haveₛ⟨Q,s,v,k,X,Y,U,f,nQ,idx,sh,vt,hX,hY,src,map,pull,rU⟩ := test n R nR
     rcases src with ⟨rfl,rfl⟩ | sU
     · exact .inl ⟨rfl,rU⟩
     · exact .inr ⟨s,U,idx.2.1,sh,sU,rU⟩
-  obtain_dep ⟨a,fa,thread⟩ := complete D A₀ power (fn0_of_function_l kp dom) orig
-  obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z pair ft (fn0_of_function_l kp fa)
+  haveₛ⟨a,fa,thread⟩ := complete D A₀ power (fn0_of_function_l kp dom) orig
+  haveₛ⟨b,fb,zip⟩ := td_zip_exists_l Z pair ft (fn0_of_function_l kp fa)
   refine ⟨b,fb,fun n Q nQ => ?_⟩
   chaseₛ [dom, (tests.bound_l nQ).1] at n as ⟨R,_,nR⟩
-  obtain_dep ⟨Q',s,v,k,X,Y,U,f,nQ',idx,sh,vt,hX,hY,src,map,pull,rU⟩ := test n R nR
+  haveₛ⟨Q',s,v,k,X,Y,U,f,nQ',idx,sh,vt,hX,hY,src,map,pull,rU⟩ := test n R nR
   have e := (fn0_function_l kp tests).1.2 n Q' Q nQ' nQ
   subst Q'
-  obtain_dep ⟨p,pR,fp,pa⟩ := thread n R nR
-  obtain_dep ⟨pX,r,rQ,pr⟩ := (pull p).mp pR
-  obtain_dep ⟨_,fr,rr⟩ := (map.1 p r).mp pr
+  haveₛ⟨p,pR,fp,pa⟩ := thread n R nR
+  haveₛ⟨pX,r,rQ,pr⟩ := (pull p).mp pR
+  haveₛ⟨_,fr,rr⟩ := (map.1 p r).mp pr
   exact ⟨r,rQ,fr,(Td_zip_d.subset_l Z idx.2.2 fp fr rr zip).mpr ⟨vt,pa⟩⟩
 
 private set_predicate Td_tag_tower_entry_d / td_tag_tower_entry_m (L A h t G n U) in M :=
@@ -110,10 +111,10 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
     ⟪n ∈ ω ↦ U ∈ U_t | Td_tag_tower_entry_d(L, A, h, t, G, n, U)⟫ using I
   case total =>
     intro n nw
-    obtain_dep ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark fh).mp hb n nw
+    haveₛ⟨s,sT,sh⟩ := (tree_branch_l I Z hw mark fh).mp hb n nw
     have fs := sh.isSetFunctionFromTo fh (hw.transitive kp n nw)
-    obtain_dep ⟨v,fv,vt,_⟩ := ds_prefix_l I Z hw tf nw
-    obtain_dep ⟨k,kv⟩ := (I).total s v
+    haveₛ⟨v,fv,vt,_⟩ := ds_prefix_l I Z hw tf nw
+    haveₛ⟨k,kv⟩ := (I).total s v
     have idx : Td_tag_index_d n L A k s v := ⟨kv,fn0_of_function_l kp fs,fn0_of_function_l kp fv⟩
     have kK := (tab.domain k).mpr ⟨n,s,v,nw,sT,idx⟩
     chaseₛ [tab.function] at k as ⟨U,_,kU⟩
@@ -121,8 +122,8 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
       (ds_restrict_iff_l I fs fh.1).mp sh,(ds_restrict_iff_l I fv tf.1).mp vt,kU⟩⟩
   case unique =>
     intro n _ U V hU hV
-    obtain_dep ⟨k,s,v,i,sh,vt,kU⟩ := hU
-    obtain_dep ⟨l,s',v',j,sh',vt',lV⟩ := hV
+    haveₛ⟨k,s,v,i,sh,vt,kU⟩ := hU
+    haveₛ⟨l,s',v',j,sh',vt',lV⟩ := hV
     have es := ((ds_restrict_iff_l I (fn0_function_l kp j.2.1) fh.1).mpr sh').eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp i.2.1) fh.1).mpr sh)
     have ev := ((ds_restrict_iff_l I (fn0_function_l kp j.2.2) tf.1).mpr vt').eq Z.1
@@ -132,21 +133,21 @@ theoremₛ Td_tag_measure_pool_d.tower_l (CM)
     balance [tab.function.1.2]
   refine ⟨N,fn0_of_function_l kp fn,read,?_,?_⟩
   · intro n m U V nU mV nm
-    obtain_dep ⟨_,k,s,v,is,sh,vt,kU⟩ := (read n U).mp nU
-    obtain_dep ⟨_,l,r,w,ir,rh,wt,lV⟩ := (read m V).mp mV
+    haveₛ⟨_,k,s,v,is,sh,vt,kU⟩ := (read n U).mp nU
+    haveₛ⟨_,l,r,w,ir,rh,wt,lV⟩ := (read m V).mp mV
     have fs := fn0_function_l kp is.2.1
     have fv := fn0_function_l kp is.2.2
     have sr := ds_prefix_mono_l I fs (fn0_function_l kp ir.2.1).1 ((ds_restrict_iff_l I fs fh.1).mpr sh)
       ((ds_restrict_iff_l I (fn0_function_l kp ir.2.1) fh.1).mpr rh) nm
     have vw := ds_prefix_mono_l I fv (fn0_function_l kp ir.2.2).1 ((ds_restrict_iff_l I fv tf.1).mpr vt)
       ((ds_restrict_iff_l I (fn0_function_l kp ir.2.2) tf.1).mpr wt) nm
-    obtain_dep ⟨X,Y,x,y,project⟩ := fillₛ tab.project_l via []
+    haveₛ⟨X,Y,x,y,project⟩ := tab.project_l via []
     exact ⟨X,Y,fun z => (x z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,
       fun z => (y z).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩,project⟩
   · intro C E tests large
     refine_balance [tab.thread_l]
     intro n Q nQ
-    obtain_dep ⟨U,nU,qU⟩ := large n Q nQ
+    haveₛ⟨U,nU,qU⟩ := large n Q nQ
     balance via [(read n U).mp nU]
 
 end YesMetaZFC.SetTheory.LargeCardinal

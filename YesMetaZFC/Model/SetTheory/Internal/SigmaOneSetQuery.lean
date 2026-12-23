@@ -23,19 +23,19 @@ theoremₛ sg_query_build_l (Z : M.Models ZF) {ω D n j u k N F T r} (hw : M.IsO
       Sg_query_d I D n m G V W j u k r q := by
   let K := ZF.modelsKP Z
   let ow := hw.isOrdinal K
-  obtain_dep ⟨t, nt, tw⟩ := hw.1.2 n nw
+  haveₛ⟨t, nt, tw⟩ := hw.1.2 n nw
   have tn := nt.predecessor_mem
   have tk := (ow.mem tw).transitive n tn k kn
   have tj := (ow.mem tw).transitive k tk j jk
   have ne {i} (it : M.mem i t) : t ≠ i := fun eq => KP.mem_irrefl_d K t (eq.symm ▸ it)
-  obtain_dep ⟨m₁,F₁,T₁,a,V,h₁,hT₁,T₁',aT,range⟩ := sg_bset_build_l I Z (D := D) hw tw nw
+  haveₛ⟨m₁,F₁,T₁,a,V,h₁,hT₁,T₁',aT,range⟩ := sg_bset_build_l I Z (D := D) hw tw nw
     (ow.transitive t tw j tj) kw (ne tj) (ne tk) hF hT
-  obtain_dep ⟨m₂,F₂,T₂,h₂,hT₂,T₂',bT,eq⟩ := sb_atom_build_l I Z hw h₁.program hT₁ 1 (by decide)
+  haveₛ⟨m₂,F₂,T₂,h₂,hT₂,T₂',bT,eq⟩ := sb_atom_build_l I Z hw h₁.program hT₁ 1 (by decide)
     (ow.transitive k kw u uk) nw
-  obtain_dep ⟨m₃,F₃,c,T₃,h₃,hT₃,T₃',cT,pair⟩ := sb_and_cert_l I Z hw h₂.program hT₂ (T₂' _ aT) bT
-  obtain_dep ⟨m₄,F₄,e,T₄,h₄,hT₄,_,eT,body⟩ := sb_and_cert_l I Z hw h₃.program hT₃
+  haveₛ⟨m₃,F₃,c,T₃,h₃,hT₃,T₃',cT,pair⟩ := sb_and_cert_l I Z hw h₂.program hT₂ (T₂' _ aT) bT
+  haveₛ⟨m₄,F₄,e,T₄,h₄,hT₄,_,eT,body⟩ := sb_and_cert_l I Z hw h₃.program hT₃
     (T₃' _ (T₂' _ (T₁' _ rT))) cT
-  obtain_dep ⟨m,G,U,q,W,h₅,hU,qU,bind⟩ := sg_bind_build_l I Z hw kw h₄.program
+  haveₛ⟨m,G,U,q,W,h₅,hU,qU,bind⟩ := sg_bind_build_l I Z hw kw h₄.program
     ⟨hT₄,hT₄.1,fun _ h => .inl h⟩ eT
   let g₄ := h₄.comp I h₅
   let g₃ := h₃.comp I g₄
@@ -55,8 +55,8 @@ theoremₛ Sg_query_d.read_l (Z) {ω D n m F V W j u k r q}
       M.PairMember I j P h ∧ M.PairMember I u p h ∧ Ssat_d I X R E F m r h := by
   let K := ZF.modelsKP Z
   let ow := hw.isOrdinal K
-  obtain_dep ⟨t,a,e,s,z,nt,bset,idp,pair,body,bind⟩ := h
-  obtain_dep ⟨t',nt',t'w⟩ := hw.1.2 n nw
+  haveₛ⟨t,a,e,s,z,nt,bset,idp,pair,body,bind⟩ := h
+  haveₛ⟨t',nt',t'w⟩ := hw.1.2 n nw
   have eq := Structure.SuccessorOf.eq Z.1 nt' nt
   subst t'
   have tn := nt.predecessor_mem

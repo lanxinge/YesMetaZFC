@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullGrowth
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullChainUnion
 import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.SetTheory.Stationary.CountableCaptureHull
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际端延伸：小秩壳的评价闭包
 
@@ -42,13 +43,13 @@ theoremₛ ce_low_pair_l {a b} (haW : M.mem a W) (hbW : M.mem b W)
   have dt := v_transitive_l I rank
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => du y ((power x).mp hx y hy)
-  obtain_dep ⟨p,hp,pair⟩ := (fillₛ sc_v_algebra_l via []).kpair_l ha hb
+  haveₛ⟨p,hp,pair⟩ := (fillₛ sc_v_algebra_l via []).kpair_l ha hb
   let ρ := envₛ[b, a]
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)
     delta0 := deltaₛ kpair0_delta_l .. }
   have read q : φ.toUnarySchema.denote ρ q ↔ KPair_d M q a b := readₛ kpair0_sat_l Z.1 ..
-  obtain_dep ⟨q,hq,h⟩ := mh_delta_witness_l I Z hω ut low sw ew φ ρ (by rowₛ) (du p hp) ((read p).mpr pair)
+  haveₛ⟨q,hq,h⟩ := mh_delta_witness_l I Z hω ut low sw ew φ ρ (by rowₛ) (du p hp) ((read p).mpr pair)
   have eq := kpair_unique_l M Z.1 ((read q).mp h) pair
   balance via []
 
@@ -64,14 +65,14 @@ theoremₛ ce_eval_low_l (hDX : M.mem D X)
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => du y ((power x).mp hx y hy)
   let φ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
-  obtain_dep ⟨o,hoX,ho⟩ := mh_delta_witness_l I Z hω ht model sub elem φ envₛ[D] (fun _ => hDX)
+  haveₛ⟨o,hoX,ho⟩ := mh_delta_witness_l I Z hω ht model sub elem φ envₛ[D] (fun _ => hDX)
     (ht D (sub.subset D hDX) a ha) ha
   intro y hy hyD
-  obtain_dep ⟨f,hfX,fn,edge⟩ := (eval y).mp hy
-  obtain_dep ⟨g,hgX,cut⟩ := mh_cut_mem_l hZFC hω regular above hH model sub elem hDX hDX hfX hoX fn ho
+  haveₛ⟨f,hfX,fn,edge⟩ := (eval y).mp hy
+  haveₛ⟨g,hgX,cut⟩ := mh_cut_mem_l hZFC hω regular above hH model sub elem hDX hDX hfX hoX fn ho
   have hgU : M.mem g U := (power g).mpr (fun p hp => by
-    obtain_dep ⟨x,hx,z,hz,pair⟩ := cut.1.1 p hp
-    obtain_dep ⟨q,hq,qp⟩ := (fillₛ sc_v_algebra_l via []).kpair_l hx hz
+    haveₛ⟨x,hx,z,hz,pair⟩ := cut.1.1 p hp
+    haveₛ⟨q,hq,qp⟩ := (fillₛ sc_v_algebra_l via []).kpair_l hx hz
     exact kpair_unique_l M Z.1 qp pair ▸ hq)
   balance [mh_function_value_mem_l Z, contain, cut.1, cut.2.1]
 
@@ -88,7 +89,7 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
   obtainₛ z from limit.2.1
   haveₛ hzD := ZF.v_ordinal_mem_l via [Z]
   let φ₀ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
-  obtain_dep ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ envₛ[D] (fun _ => hDX)
+  haveₛ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ envₛ[D] (fun _ => hDX)
     (ht D (sub.subset D hDX) z hzD) hzD
   have hoW := contain o hoX (du o hoD)
   obtainₛ J, cap := ⟪z ∈ W | z ∈ D⟫
@@ -97,7 +98,7 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
   letₛ (point) F := ⟪α ∈ J ↦ A ∈ (𝒫(H) as P) | Mh_eval_d(D, H, X, α, A)⟫ using I with fn, graph
   case value =>
     intro α _
-    obtain_dep ⟨A, h⟩ := mh_eval_exists_l Z D H X α
+    haveₛ⟨A, h⟩ := mh_eval_exists_l Z D H X α
     refine ⟨A, (hP A).mpr h.subset_l, h, ?_⟩
     intro B hb
     exact Z.1.eq_of_same_members A B
@@ -115,34 +116,34 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
     intro A B ha hb
     obtain ⟨α,eα⟩ := (range A).mp ha
     obtain ⟨β,eβ⟩ := (range B).mp hb
-    obtain_dep ⟨αW,αD,evalα⟩ := member eα
-    obtain_dep ⟨βW,βD,evalβ⟩ := member eβ
-    obtain_dep ⟨p,hpW,hpD,pair⟩ := ce_low_pair_l hZFC hω limit rank power low sw ew αW βW αD βD
+    haveₛ⟨αW,αD,evalα⟩ := member eα
+    haveₛ⟨βW,βD,evalβ⟩ := member eβ
+    haveₛ⟨p,hpW,hpD,pair⟩ := ce_low_pair_l hZFC hω limit rank power low sw ew αW βW αD βD
     chaseₛ [fn] at p as ⟨C,_,ep⟩
     exact ⟨C,(range C).mpr ⟨p,ep⟩,by balance [ce_pair_stage_l, (member ep).2.2]⟩
-  obtain_dep ⟨a,B,sy,ey⟩ := mh_elementary_union_l I Z hω model.1 ⟨A₀,hA₀E⟩ union directed (by
+  haveₛ⟨a,B,sy,ey⟩ := mh_elementary_union_l I Z hω model.1 ⟨A₀,hA₀E⟩ union directed (by
     intro A ha
     obtain ⟨α,edge⟩ := (range A).mp ha
     balance [mh_eval_elementary_l, (member edge).2.1, (member edge).2.2])
   have xy : M.MemberSubset X Y := fun x hx => (union x).mpr ⟨A₀,hA₀E,
     ((member eo).2.2.contains_l hZFC hω regular above hH model sub elem hDX hoD) x hx⟩
   -- 值域大小直接由定义域控制，不引入外部枚举或选择出的 Lean 数据。
-  obtain_dep ⟨j,jf⟩ := smallW
+  haveₛ⟨j,jf⟩ := smallW
   obtainₛ k, kf := ⟪J ↪ W⟫ using I via (fun x hx => ((cap x).mp hx).1)
   have smallJ := ZF.exists_compositionInjection Z I kf jf
   have fnE : M.IsSetFunctionFromTo I F J E := ⟨fn.1,fn.2.1,fun α hα =>
     (fn.2.2 α hα).imp fun A ha => ⟨(range A).mpr ⟨α,ha.2⟩,ha.2⟩⟩
-  obtain_dep ⟨k,kf⟩ := ZFC.surjection_bound_l I hZFC fnE (fun A ha =>
+  haveₛ⟨k,kf⟩ := ZFC.surjection_bound_l I hZFC fnE (fun A ha =>
     ((range A).mp ha).elim fun α edge => ⟨α,by chaseₛ,edge⟩)
-  obtain_dep ⟨j,jf⟩ := smallJ
+  haveₛ⟨j,jf⟩ := smallJ
   have smallE := ZF.exists_compositionInjection Z I kf jf
-  obtain_dep ⟨j,jf⟩ := smallX
+  haveₛ⟨j,jf⟩ := smallX
   have smallY := ZFC.infinite_union_l I hZFC hω inf smallE union (fun A ha => by
     obtain ⟨α,edge⟩ := (range A).mp ha
     exact ((member edge).2.2).small_l Z (member edge).2.1 inf.1.1 jf)
   refine_pack ⟨Y,a,B,sy,ey,xy,smallY,fun y => ⟨?_,?_⟩⟩
   · rintro ⟨hy,hyD⟩
-    obtain_dep ⟨A,hAE,hyA⟩ := (union y).mp hy
+    haveₛ⟨A,hAE,hyA⟩ := (union y).mp hy
     obtain ⟨α,edge⟩ := (range A).mp hAE
     exact ⟨by balance [ce_eval_low_l, (member edge).1, (member edge).2.1, (member edge).2.2] ,hyD⟩
   · rintro ⟨hyW,hyD⟩
@@ -158,7 +159,7 @@ theoremₛ ce_captured_extension_l .. (hDX contain inf smallX smallW) :
       (∀ E, M.MemberSubset E D → Ch_capture_d E W → Ch_capture_d E Y) ∧
       (∀ K, M.MemberSubset K D → (∀ y, M.mem y K → (M.mem y W ↔ M.mem y X)) →
         ∀ y, M.mem y K → (M.mem y Y ↔ M.mem y X)) := by
-  obtain_dep ⟨Y,a,B,sy,ey,xy,small,trace⟩ := fillₛ ce_end_extension_l via []
+  haveₛ⟨Y,a,B,sy,ey,xy,small,trace⟩ := ce_end_extension_l via []
   have dt := v_transitive_l I rank
   refine_pack ⟨Y,a,B,sy,ey,xy,small,trace,?_,?_⟩
   · rintro E ed ⟨p,hpE,hpW,t,htp,hit⟩
@@ -167,7 +168,7 @@ theoremₛ ce_captured_extension_l .. (hDX contain inf smallX smallW) :
       fun z hz x hx => dt z (dt p hpD z hz) x hx
     refine_pack ⟨p,hpE,((trace p).mpr ⟨hpW,hpD⟩).1,t,htp,?_,hit.2.1,?_⟩
     · intro x hx
-      obtain_dep ⟨z,hz,hxz⟩ := hit.2.1 x hx
+      haveₛ⟨z,hz,hxz⟩ := hit.2.1 x hx
       balance [hit.1]
     · balance via [hit.2]
   · intro K kd agree y hy

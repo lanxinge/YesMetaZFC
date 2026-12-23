@@ -12,9 +12,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 theoremₛ mh_power_hmem_l {θ K A P} (lim : M.IsLimitOrdinal θ)
     (strong : M.IsStrongLimitCardinal I θ) (hK : H_d I θ K) (aK : M.mem A K)
     (pow : M.IsPowerSetOf P A) : M.mem P K := by
-  obtain_dep ⟨T,μ,tc,μθ,size⟩ := (hK A).mp aK
+  haveₛ⟨T,μ,tc,μθ,size⟩ := (hK A).mp aK
   obtainₛ U, up := ⟪𝒫(T)⟫
-  obtain_dep ⟨ν,νθ,uν⟩ := fillₛ ZF.strong_power_bound_l via []
+  haveₛ⟨ν,νθ,uν⟩ := ZF.strong_power_bound_l via []
   have tr : M.TransitiveSet U := fun x hx y hy =>
     (up y).mpr (tc.1 y ((up x).mp hx y hy))
   have sub : M.MemberSubset P U := fun x hx =>
@@ -53,7 +53,7 @@ theoremₛ mh_given_power_collapse_l {ω K c R N d S j A B Q}
   have move := smap_source_l I Z hw src.1 dst.1 map (.existsE φ) (Formula.isPowerSet_freeClosed _ _ rfl rfl) ρ η (fun _ => ab)
   obtainₛ P from (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨⟨Q,qK⟩,valid⟩))
-  obtain_dep ⟨D,pD⟩ := (map.1.1.2.1 P.val).mp P.property
+  haveₛ⟨D,pD⟩ := (map.1.1.2.1 P.val).mp P.property
   chaseₛ as dK : M.mem D K
   have moved := (smap_source_l I Z hw src.1 dst.1 map φ (Formula.isPowerSet_freeClosed _ _ rfl rfl)
     (ρ.push P) (η.push ⟨D,dK⟩) (by rowₛ)).mp hP
@@ -72,7 +72,7 @@ theoremₛ mh_power_collapse_l {ω θ K c R N d S j}
   intro A aN
   chaseₛ [map.1] at A as ⟨B,bK,ab⟩
   obtainₛ Q, pow := ⟪𝒫(B)⟫
-  obtain_dep ⟨P,pN,_,read⟩ := mh_given_power_collapse_l Z hw dst (ZF.h_transitive_l I Z hK) src trN map ab
+  haveₛ⟨P,pN,_,read⟩ := mh_given_power_collapse_l Z hw dst (ZF.h_transitive_l I Z hK) src trN map ab
     (fillₛ mh_power_hmem_l via []) pow
   balance via []
 

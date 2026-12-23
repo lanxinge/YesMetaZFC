@@ -21,6 +21,7 @@ import YesMetaZFC.SetTheory.Pmax.Hull.BranchOmega
 import YesMetaZFC.SetTheory.Pmax.Hull.ProjectionRank
 import YesMetaZFC.SetTheory.Ideal.WeakExtensionCode
 import YesMetaZFC.Model.SetTheory.Internal.MemberCut
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共用准备泛型中的原历史与精确末理想 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -169,17 +170,17 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
               ∀ i b Y S, Rd_entry_d i b Q₂ → ∀ row : Smdl_d I b Y S,
                 WellFounded (smdl_structure_l I (R := S) row.2.1).mem) := by
   dsimp only
-  obtain_dep ⟨e,k,ei,ef,ki,kf,kv,ev,cover,_,slice,tuple,tuple',h,h',last,_,J₁,n₁,n₂⟩ :=
+  haveₛ⟨e,k,ei,ef,ki,kf,kv,ev,cover,_,slice,tuple,tuple',h,h',last,_,J₁,n₁,n₂⟩ :=
     co_preparation_archive_l Z hw reg.isLimitOrdinal hC outer trH small big trK trN
       map kC wf kK kN sepK powerK sepN powerN qK tK O pq pu gK gN old inside code history
-  obtain_dep ⟨t₀,D₀,tn,tD,trD,range⟩ := slice
+  haveₛ⟨t₀,D₀,tn,tD,trD,range⟩ := slice
   let L := smdl_structure_l I (R := R) small.1.2.1
   let V := smdl_structure_l I (R := R₀) cut.1.2.1
   let wL : _root_.WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I small.1 small.2 _ _).mp h) (InvImage.wf Subtype.val wf)
-  obtain_dep ⟨P₀,pk,Pj,_⟩ := mh_given_power_collapse_l Z hw cut (ZF.h_transitive_l I Z hC) small trK back κj pC pow
+  haveₛ⟨P₀,pk,Pj,_⟩ := mh_given_power_collapse_l Z hw cut (ZF.h_transitive_l I Z hC) small trK back κj pC pow
   have pk₀ := trK Q qK p pq
-  obtain_dep ⟨p',pj⟩ := (back.1.1.2.1 p).mp pk₀
+  haveₛ⟨p',pj⟩ := (back.1.1.2.1 p).mp pk₀
   have pQ' : M.mem p' Q' := (back.member_l I Z hw small cut pj qj).mp pq
   have pne : p' ≠ Q' := fun h => KP.mem_irrefl_d kp Q' (h ▸ pQ')
   let v₀ : Fin 4 → L.Domain := [⟨v 18,inside 18⟩, ⟨v 1,inside 1⟩, ⟨P₀,pk⟩, ⟨v 19,inside 19⟩].get
@@ -194,7 +195,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     (z' := ⟨Q',back.1.1.output_mem_of_pairMember qj⟩) (p' := ⟨p',back.1.1.output_mem_of_pairMember pj⟩)
     v₀ w₀ qj tj qj pj rd rfl hΩ pow ns O' prep pQ' pne
     kK sepK powerK wL o gK pu
-  obtain_dep ⟨wn,pair,height,J',nJ,tr⟩ := preserve.2 e ei ef canon
+  haveₛ⟨wn,pair,height,J',nJ,tr⟩ := preserve.2 e ei ef canon
   obtain ⟨oldω,oldκ⟩ := fillₛ mb_collapse_hartogs_l via [reg.isLimitOrdinal]
   let E := ext_structure_l (il_weak_names_l kK wL ⟨Q,qK⟩) (fun x => M.mem x.val U)
   have ext := ext_extensional_l (il_weak_names_l kK wL ⟨Q,qK⟩) (fun x => M.mem x.val U)
@@ -204,19 +205,19 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     (fun h => (smem_member_l I big.1 big.2 _ _).mp h) (InvImage.wf Subtype.val wf)
   let F := ext_structure_l (il_weak_names_l kN wB ⟨Q,sub Q qK⟩) (fun x => M.mem x.val U)
   have extF := ext_extensional_l (il_weak_names_l kN wB ⟨Q,sub Q qK⟩) (fun x => M.mem x.val U)
-  obtain_dep ⟨N₁,c₁,R₁,l,tr₁,li,lf,lr,lv,native₁,_⟩ := il_weak_extension_code_l Z (H := U) big trN wf kN ⟨Q,sub Q qK⟩
+  haveₛ⟨N₁,c₁,R₁,l,tr₁,li,lf,lr,lv,native₁,_⟩ := il_weak_extension_code_l Z (H := U) big trN wf kN ⟨Q,sub Q qK⟩
   have smallRange y : M.mem y (l D₀) ↔ ∃ x, l (k x) = y := (lf D₀ y).trans
     ⟨fun ⟨a,ha,ay⟩ => by obtain ⟨b,rfl⟩ := (range a).mp ha; exact ⟨b,ay⟩,
       fun ⟨b,by'⟩ => ⟨k b,(range _).mpr ⟨b,rfl⟩,by'⟩⟩
   have smallCount (count : M.CardinalLessOrEqual I K ω) : M.CardinalLessOrEqual I (l D₀) ω := by
-    obtain_dep ⟨X,_,_,i,_,_,_,onto,value,_,size⟩ := il_weak_extension_code_l Z (H := U) small trK wf kK ⟨Q,qK⟩
+    haveₛ⟨X,_,_,i,_,_,_,onto,value,_,size⟩ := il_weak_extension_code_l Z (H := U) small trK wf kK ⟨Q,qK⟩
     have equal (x : E.Domain) : i x = l (k x) := ground_map_injective_l M wf Z.1
       ((value x).symm.trans ((kv x).symm.trans (lv (k x))))
     have eq : X = l D₀ := Z.1.eq_of_same_members _ _ fun y =>
       (onto y).trans ((exists_congr fun x => by rw [equal x]).trans (smallRange y).symm)
     exact eq ▸ size ω (hw.isOrdinal kp) count
   obtain ⟨a₀⟩ := E.nonempty
-  obtain_dep ⟨c₂,R₂,native₂,rel₂⟩ := smdl_membership_l I Z
+  haveₛ⟨c₂,R₂,native₂,rel₂⟩ := smdl_membership_l I Z
     ⟨l (k a₀),(smallRange _).mpr ⟨a₀,rfl⟩⟩
   let small₁ : Smem_d I c₂ (l D₀) R₂ := ⟨native₂,rel₂⟩
   have root := (lr (l D₀)).mpr ⟨D₀,rfl⟩
@@ -227,11 +228,11 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     (smallRange x).mpr ⟨e ⟨x,hx⟩,fix ⟨x,hx⟩⟩
   have originalHC (p₀ : M.Domain) (ps : M.mem p₀ (v 28)) (tr : M.TransitiveSet (v 28))
       (small : ∃ g, M.mem g K ∧ M.IsSetInjectionFromTo I g (v 28) ω) : Kh_counted_in_d (l D₀) ω p₀ := by
-    obtain_dep ⟨g,gK,inj⟩ := small
+    haveₛ⟨g,gK,inj⟩ := small
     exact_pack ⟨v 28,oldIncluded _ (inside 28),g,oldIncluded _ gK,tr,ps,fn0_of_function_l kp inj.1,
       fun x _ y _ n _ xn yn => inj.2 x y n xn yn⟩
   let pB₀ : B.Domain := ⟨p,sub p pk₀⟩
-  obtain_dep ⟨eB,evB,_,_⟩ := il_weak_ground_image_l kN sepN wB (U := fun x => M.mem x.val U) (gN.proper pB₀ pu).1 pu
+  haveₛ⟨eB,evB,_,_⟩ := il_weak_ground_image_l kN sepN wB (U := fun x => M.mem x.val U) (gN.proper pB₀ pu).1 pu
   have groundFix (x : B.Domain) : l (eB x) = x.val := ground_map_injective_l M wf Z.1
     ((lv (eB x)).symm.trans ((evB x).trans (weak_ground_value_image_l wB wf Subtype.val (smem_full_l I big trN) x)))
   have groundIncluded : M.MemberSubset N N₁ := by
@@ -246,10 +247,10 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
   let l₁ (x : F.Domain) : F'.Domain := ⟨l x,h₁ x⟩
   let l₂ (x : E.Domain) : E'.Domain := ⟨l (k x),h₂ x⟩
   have onto₁ : Function.Surjective l₁ := fun x => by
-    obtain_dep ⟨a,ax⟩ := (lr x.val).mp x.property
+    haveₛ⟨a,ax⟩ := (lr x.val).mp x.property
     exact ⟨a,Subtype.ext ax⟩
   have onto₂ : Function.Surjective l₂ := fun x => by
-    obtain_dep ⟨a,ax⟩ := (smallRange x.val).mp x.property
+    haveₛ⟨a,ax⟩ := (smallRange x.val).mp x.property
     exact ⟨a,Subtype.ext ax⟩
   have mem₁ x y : F.mem x y ↔ F'.mem (l₁ x) (l₁ y) := (image_member_l l li lf).symm.trans
     (smem_member_l I native₁.1 native₁.2 (l₁ x) (l₁ y)).symm
@@ -320,8 +321,8 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
       Kh_cover_closed_d N₁ ω (l D₀) := by
     let ρ := image_env_l l₁ repEnv
     have native := (truth₁ _ repEnv).mp (fillₛ preparedRep via [])
-    obtain_dep ⟨w,hh⟩ := (Formula.satisfies_exists_iff ..).mp ((Formula.satisfies_conj_iff ..).mp native).2
-    obtain_dep ⟨ow,hh⟩ := (Formula.satisfies_conj_iff ..).mp hh
+    haveₛ⟨w,hh⟩ := (Formula.satisfies_exists_iff ..).mp ((Formula.satisfies_conj_iff ..).mp native).2
+    haveₛ⟨ow,hh⟩ := (Formula.satisfies_conj_iff ..).mp hh
     have hw' := (Formula.satisfies_isOmega_iff (ρ.push w) .newest).mp ow
     have eq : w = (⟨ω,wN⟩ : F'.Domain) := ext₁.eq_of_same_members _ _ fun x =>
       ⟨hw'.2 _ wω.1 x,wω.2 _ hw'.1 x⟩
@@ -346,7 +347,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
             (M.mem x N₁ → Tp_projection_d I ω ω P F T x → ∃ g, M.mem g N₁ ∧ Mh_branch_d ω P T x g)) ∧
         ∃ P : E.Domain, E.IsPowerSetOf P (e (v₀ 0)) ∧ Il_budget_d (k (e (v₀ 0))) D₀ (k P) ∧
           Il_budget_d (l₁ (k (e (v₀ 0)))) (l₁ D₀) (l₁ (k P)) := by
-    obtain_dep ⟨p'',pf⟩ := (map.1.1.2.1 p).mp (sub p pk₀)
+    haveₛ⟨p'',pf⟩ := (map.1.1.2.1 p).mp (sub p pk₀)
     have pQ'' := (map.member_l I Z hw big outer pf qf).mp pq
     have ne : p'' ≠ Q' := fun h => KP.mem_irrefl_d kp Q' (h ▸ pQ'')
     obtainₛ id, idf := ⟪idₛ(ω)⟫ using I
@@ -360,13 +361,13 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     let pH := (⟨p'',map.1.1.output_mem_of_pairMember pf⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
     let kH := (⟨Ω,map.1.1.output_mem_of_pairMember kf₀⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
     have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z]
-    obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
+    haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
     have lim := cof.isLimitOrdinal
     have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
       (fun lt => lim.1.transitive σ lt ω wσ)
     have fn := (co_prepared_representatives_sat_l extF repEnv (.bound 0) (.bound 1)).mp
       ((Formula.satisfies_conj_iff ..).mp (fillₛ preparedRep via [])).1
-    obtain_dep ⟨P,pE,pF⟩ := common (e (v₀ 0))
+    haveₛ⟨P,pE,pF⟩ := common (e (v₀ 0))
     have budget : Il_budget_d (k (e (v₀ 0))) D₀ (k P) := by
       refine_pack ⟨trD,(range _).mpr ⟨e (v₀ 0),rfl⟩,(range _).mpr ⟨P,rfl⟩,pF,?_,fn⟩
       intro A ad X sub
@@ -426,9 +427,9 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
         (smallTheory.2 _ .algebra)
       have alg : Sc_algebra_d (l D₀) := (sc_algebra_mem_l I kp small₁ tr₂).mp fun _ τ =>
         (Formula.closed_env_l sc_algebra_m sc_algebra_closed_l (funext fun i => Fin.elim0 i)).mp (ax τ.free)
-      obtain_dep ⟨Y,yD,prod⟩ := alg.product ω ω wD wD
+      haveₛ⟨Y,yD,prod⟩ := alg.product ω ω wD wD
       obtain ⟨a,rfl⟩ := (smallRange Y).mp yD
-      obtain_dep ⟨V,_,pV⟩ := common a
+      haveₛ⟨V,_,pV⟩ := common a
       let body : UnarySchema 1 := {
         code := closedₛ set! (F y) ⟪⌜fn0_m⌝ₚ(y, y, F)⟫ }
       let ξ : Env F 1 := ⟨fun _ => k w,fun _ => k w⟩
@@ -457,7 +458,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     have internal_projection (A T : M.Domain) (aN : M.mem A N₁) (tN : M.mem T N₁) :
         ∃ B, M.mem B (l D₀) ∧
           ∀ x, M.mem x B ↔ M.mem x N₁ ∧ ∃ g, M.mem g N₁ ∧ Mh_branch_d ω A T x g := by
-      obtain_dep ⟨R,rD,hR⟩ := reals
+      haveₛ⟨R,rD,hR⟩ := reals
       obtain ⟨a,rfl⟩ := (smallRange R).mp rD
       obtain ⟨p,rfl⟩ := (lr A).mp aN
       obtain ⟨t,rfl⟩ := (lr T).mp tN
@@ -485,13 +486,13 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
         exact (lf B (l r)).mpr ⟨r,(hB r).mpr ⟨m,(read r).mpr ⟨g,gN,hg⟩⟩,rfl⟩
     have rankSat : F'.SatisfiesSentence mh_branch_rank_s := semantic _ (fun E CE _ _ _ hω wa lim strong layer ne =>
       mh_branch_rank_valid_l (ZFC.models_zf_l CE) CE hω wa lim strong.1 layer ne)
-    obtain_dep ⟨_,weak,_,_,_,_⟩ := il_source_theory_l Z wf hw native₁ tr₁ source
+    haveₛ⟨_,weak,_,_,_,_⟩ := il_source_theory_l Z wf hw native₁ tr₁ source
     have projections (P T F : M.Domain) (pN : M.mem P N₁) (tN : M.mem T N₁)
         (space : Fseq_space_d I ω P F) (tree : Tree_d F T) :
         ∃ B, M.mem B (l D₀) ∧ ∀ x,
           (M.mem x B ↔ M.mem x (l D₀) ∧ Tp_projection_d I ω ω P F T x) ∧
           (M.mem x N₁ → Tp_projection_d I ω ω P F T x → ∃ g, M.mem g N₁ ∧ Mh_branch_d ω P T x g) := by
-      obtain_dep ⟨B,bD,read⟩ := internal_projection P T pN tN
+      haveₛ⟨B,bD,read⟩ := internal_projection P T pN tN
       refine ⟨B,bD,fun x => ?_⟩
       have capture (xN : M.mem x N₁) :=
         mh_projection_rank_capture_l Z native₁ tr₁ hw weak.sep rankSat wN pN tN xN space tree
@@ -503,8 +504,8 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
         balance via []
     have wk : L.mem (v₀ 1) (v₀ 0) := (smem_member_l I small.1 small.2 _ _).mpr
       ((back.member_l I Z hw small cut wj κj).mpr wΩ)
-    obtain_dep ⟨PP,pPP⟩ := powerK (v₀ 2)
-    obtain_dep ⟨wF,hF⟩ := co_prepared_hartogs_image_l kK wL native.1 native.2.2.1 ext pair e ei ef k ki kf
+    haveₛ⟨PP,pPP⟩ := powerK (v₀ 2)
+    haveₛ⟨wF,hF⟩ := co_prepared_hartogs_image_l kK wL native.1 native.2.2.1 ext pair e ei ef k ki kf
       oldω (oldκ.1.transitive _ wk) preserve.1.1 pPP (cover (e PP)) height
     have br : Mb_branch_schema_d F (eB kB) := co_large_slice_branch_collapse_l CM hw wσ μσ strong cf layer big outer map
       (Q := qB) (R := tB) (z := qB) (b := pB) (κ := kB) (Q' := qH) (R' := tH) (z' := qH) (b' := pH) (κ' := kH)
@@ -548,15 +549,15 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
       (Q' := ⟨Q',back.1.1.output_mem_of_pairMember qj⟩) (T' := ⟨T',back.1.1.output_mem_of_pairMember tj⟩)
       (p' := ⟨p',back.1.1.output_mem_of_pairMember pj⟩) v₁ w₁ qj tj pj edges rfl hΩ.1 wd O' concrete
       budget pQ' pne kK sepK wL o gK pu e canon
-    obtain_dep ⟨J₀,ns₀,ideal₀,points₀,normal₀,prec₀⟩ := (co_prepared_precip_formula_sat_l ext
+    haveₛ⟨J₀,ns₀,ideal₀,points₀,normal₀,prec₀⟩ := (co_prepared_precip_formula_sat_l ext
       (⟨e ∘ v₁,fun _ => e (v₁ 0)⟩ : Env E 2) (.bound 0) (.bound 1)).mp sat
     have eq : J₀ = J' := ext.eq_of_same_members _ _ (fun A => (ns₀ A).trans (nJ A).symm)
     have smallPrec : Id_precipitous_d (e (v₀ 1)) (e (v₀ 0)) J' := eq ▸ prec₀
     have smallIdeal : Id_ideal_d (e (v₀ 0)) J' := eq ▸ ideal₀
     have smallPoints : Id_nonprincipal_d (e (v₀ 0)) J' := eq ▸ points₀
     have smallNormal : Id_normal_d (e (v₀ 0)) J' := eq ▸ normal₀
-    obtain_dep ⟨P,_,pP⟩ := common (e (v₀ 0))
-    obtain_dep ⟨PP,_,pPP⟩ := common P
+    haveₛ⟨P,_,pP⟩ := common (e (v₀ 0))
+    haveₛ⟨PP,_,pPP⟩ := common P
     have trans := image_transitive_l k kf (image_transitive_l e ef oldκ.1.transitive)
     have sub : F.MemberSubset (k P) (k PP) := fun a ha => (pPP a).mpr fun x hx =>
       (pP x).mpr (trans x ((pP a).mp ha x hx))
@@ -598,9 +599,8 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
             WellFounded (smdl_structure_l I (R := S) row.2.1).mem) ∧
           (∀ b Y S, Rd_entry_d i b Q₁ → ∀ row : Smdl_d I b Y S,
             WellFounded (smdl_structure_l I (R := S) row.2.1).mem) := by
-    obtain_dep ⟨_,_,hF,_,_,_,_,source,_,⟨smallAx,_⟩,uN,_,_,P,_,_,bd⟩ :=
-      (fillₛ largeTheory via [])
-    obtain_dep ⟨_,_,_,pr,ideal,points,_⟩ := fillₛ precip via []
+    haveₛ⟨_,_,hF,_,_,_,_,source,_,⟨smallAx,_⟩,uN,_,_,P,_,_,bd⟩ := largeTheory via []
+    haveₛ⟨_,_,_,pr,ideal,points,_⟩ := precip via []
     let κ₁ := l₁ (k (e (v₀ 0)))
     let J₁ := l₁ (k J')
     let w₁ := l₁ (k (e (v₀ 1)))
@@ -617,7 +617,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     exact il_small_history_wf_l CM wf hw native₁ tr₁ source wω κ₁ J₁ oκ ideal points (wEq ▸ pr)
       diag lin hz zd steps limits sub₁ root cut₁ (l₂ (e (v₀ 0))).property (l₂ J').property (h₁ (k P))
       th.1 th.2.1 (th.2.2 _ (l₂ (e (v₀ 0))).property ok) uN bd hΩ contains
-  obtain_dep ⟨_,_,_,_,_,_,_,_,prior⟩ := last
+  haveₛ⟨_,_,_,_,_,_,_,_,prior⟩ := last
   have precise := tr ⟨v 21,inside 21⟩ ⟨v 24,inside 24⟩ prior
   have oldIdeal : Co_ns_trace0_d (e (v₀ 3)) (e (v₀ 2)) (e (v₀ 3)) := co_ns_trace0_iff_l.mpr fun x =>
     ⟨fun hx => ⟨(image_subset_iff_l e ei ef).mpr preserve.1.2 x hx,hx⟩,And.right⟩
@@ -657,8 +657,8 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
       (h : Co_parameter_witness_d kX ⟨ω,wX⟩ ⟨v 9,kX₀⟩ ⟨v 26,aX⟩ ⟨x,xX⟩) :
       ∃ xT : M.mem x (l D₀), Co_parameter_witness_d kE (l₂ (e ⟨v 1,inside 1⟩))
         (l₂ (e ⟨v 18,inside 18⟩)) (l₂ (e ⟨v 27,inside 27⟩)) ⟨x,xT⟩ := by
-    obtain_dep ⟨_,_,_,row,_,kk,_,ab,_⟩ := history.2
-    obtain_dep ⟨trEnd,mEnd⟩ := (co_member0_iff_l kp).mp row
+    haveₛ⟨_,_,_,row,_,kk,_,ab,_⟩ := history.2
+    haveₛ⟨trEnd,mEnd⟩ := (co_member0_iff_l kp).mp row
     have yT := oldIncluded _ (inside 21)
     have ww := map.omega_l I Z hw trX trEnd src mEnd wX
     let wT : E'.Domain := ⟨ω,tr₂ _ yT _ (map.1.1.output_mem_of_pairMember ww)⟩
@@ -668,7 +668,7 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
     have ek : l₂ (e ⟨v 18,inside 18⟩) = kT := Subtype.ext (fix ⟨v 18,inside 18⟩)
     have eb : l₂ (e ⟨v 27,inside 27⟩) = bT := Subtype.ext (fix ⟨v 27,inside 27⟩)
     rw [ew,ek,eb]
-    obtain_dep ⟨hx,up⟩ := co_parameter_stage_l Z hw wX xX trX trEnd tr₂ src mEnd small₁ kX kE map kk ab yT h
+    haveₛ⟨hx,up⟩ := co_parameter_stage_l Z hw wX xX trX trEnd tr₂ src mEnd small₁ kX kE map kk ab yT h
     have height := nativeHeight kE
     rw [ew,ek] at height
     exact ⟨hx,up height⟩
@@ -691,10 +691,10 @@ theoremₛ co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j 
   have run := @liftHistory μ σ θ η layer strong cf μσ kσ size qf tf kf₀ wd concrete budget tall z
   refine ⟨?_,?_⟩
   · intro α T₁ Q₁ G₁ H₁ bound diag lin zd steps limits i b Y S ib row
-    obtain_dep ⟨_,_,_,_,_,good⟩ := run hz diag lin zd steps limits
+    haveₛ⟨_,_,_,_,_,good⟩ := run hz diag lin zd steps limits
     exact (good i (bound i ((diag.model_domain i).mpr ⟨b,ib⟩))).2 b Y S ib row
   · intro α T₁ Q₁ G₁ H₁ bound diag lin zd steps limits
-    obtain_dep ⟨Q₂,G₂,A₂,F₂,lift,good⟩ := run hz diag lin zd steps limits
+    haveₛ⟨Q₂,G₂,A₂,F₂,lift,good⟩ := run hz diag lin zd steps limits
     exact_pack ⟨Q₂,G₂,A₂,F₂,lift,fun i b Y S ib row =>
       (good i (bound i ((lift.1.model_domain i).mpr ⟨b,ib⟩))).1 b Y S ib row⟩
 

@@ -54,11 +54,11 @@ theoremₛ Dj_hered_d.condense_l {v d} (wv : M.mem ω v.val) (cv : D.IsCardinal 
   have eq : o.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have wv' : D.mem o v := Eq.mpr (congrArg (fun z => M.mem z v.val) eq) wv
   have inf : D.IsInfiniteCardinal J o v := ⟨cv, ZF.exists_inclusionInjection W J (cv.1.transitive o wv')⟩
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   have read := dj_region_l Z hw hh
   have xh := (read x).mpr hx
   let y : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
-  obtain_dep ⟨r, A, T, a, Y, rd, lim, wr, front, tc, ad, ly, xy, size, low⟩ :=
+  haveₛ⟨r, A, T, a, Y, rd, lim, wr, front, tc, ad, ly, xy, size, low⟩ :=
     (dj_core_internal_l Z hw ho y).condense_l (dj_core_zfc_l C hw) ho inf next ((hh y).mp xh)
   have layer := Relative.ja_value_image_l e im.inj im.full ly
   have raw := tc.image_l (ZF.models_kpi_l W) K e im.inj im.full
@@ -81,7 +81,7 @@ theoremₛ Dj_short_d.hered_l .. (wv cv)
   let y : D.Domain := ⟨x, dj_mouse_core_l (Z := Z) m.mouse_l⟩
   have g : Dj_short_d k o.val v.val x := eq.symm ▸ m
   have small := (im.dj_short_l W Z (s := y) (θ := v) ho wo).mpr g
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W cv
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W cv
   exact (dj_region_l Z hw hh x).mp (small.small_l (dj_core_zfc_l C hw) ho lim ov hh)
 
 theoremₛ dj_bounded_hered_l {v d} {Q}
@@ -95,7 +95,7 @@ theoremₛ dj_bounded_hered_l {v d} {Q}
   have od : D.mem o d := Eq.mpr (congrArg (fun z => M.mem z d.val) eq) wd
   have lim := ZF.infiniteCardinal_isLimitOrdinal W J ho (ZF.omega_cardinal_l J W ho)
     (show D.IsInfiniteCardinal J o d from ⟨cd, ZF.exists_inclusionInjection W J (cd.1.transitive _ od)⟩)
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W cd
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W cd
   have vh := ZF.h_ordinal_l J W lim hh vd
   let y : D.Domain := ⟨x, cx⟩
   apply (dj_region_l Z hw hh x).mp

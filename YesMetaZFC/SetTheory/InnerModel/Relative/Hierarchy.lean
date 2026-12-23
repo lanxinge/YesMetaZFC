@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以传递集合为基的 Jensen 递归
 
@@ -51,7 +52,7 @@ theoremₛ ja_op_sat_l (hKP : M.Models KP) (ρ F Y) :
 theoremₛ ja_op_total_l (hM : M.Models KPi) (ρ F) :
     ∃ Y, ja_op_s.schema.denote ρ F Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨Z, hz⟩ := jh_op_total_l hM ⟨Fin.elim0, ρ.free⟩ F
+  haveₛ⟨Z, hz⟩ := jh_op_total_l hM ⟨Fin.elim0, ρ.free⟩ F
   obtainₛ P, hp := ⟪{ρ.bound 0, Z}⟫
   obtainₛ Y, hy := ⟪⋃P⟫
   refine ⟨Y, (ja_op_sat_l hKP ρ F Y).mpr ⟨Z, hz, fun t => (hy t).trans ?_⟩⟩
@@ -60,8 +61,8 @@ theoremₛ ja_op_total_l (hM : M.Models KPi) (ρ F) :
 
 theoremₛ ja_op_unique_l (hM ρ) (F Y Z : M.Domain)
     (hy : ja_op_s.schema.denote ρ F Y) (hz : ja_op_s.schema.denote ρ F Z) : Y = Z := by
-  obtain_dep ⟨U, hu, hY⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Y).mp hy
-  obtain_dep ⟨V, hv, hZ⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Z).mp hz
+  haveₛ⟨U, hu, hY⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Y).mp hy
+  haveₛ⟨V, hv, hZ⟩ := (ja_op_sat_l (KPi.models_iff_l.mp hM).1 ρ F Z).mp hz
   have h := jh_op_unique_l hM _ F U V hu hv; subst V
   exact (KPi.models_iff_l.mp hM).1.1.eq_of_same_members Y Z (fun t => (hY t).trans (hZ t).symm)
 
@@ -91,15 +92,15 @@ theoremₛ ja_equation_l (hM) {a Y} (h : Ja_value_d S a Y) (t : M.Domain) :
     M.mem t Y ↔ M.mem t S ∨ ∃ b, M.mem b a ∧ ∃ X, Ja_value_d S b X ∧
       ∃ Z, Jh_step_d X Z ∧ M.mem t Z := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨F, _, hf, he⟩ := rc_value_equation_l hM ja_op_s (ja_env_l S) (ja_op_unique_l hM _)
+  haveₛ⟨F, _, hf, he⟩ := rc_value_equation_l hM ja_op_s (ja_env_l S) (ja_op_unique_l hM _)
     ((rc_value_sat_l hKP.1 ..).mp h)
-  obtain_dep ⟨Z, hz, hY⟩ := (ja_op_sat_l hKP _ F Y).mp hf
-  obtain_dep ⟨R, P, hr, hp, hZ⟩ := (jh_op_sat_l hM _ F Z).mp hz
+  haveₛ⟨Z, hz, hY⟩ := (ja_op_sat_l hKP _ F Y).mp hf
+  haveₛ⟨R, P, hr, hp, hZ⟩ := (jh_op_sat_l hM _ F Z).mp hz
   apply (hY t).trans; apply or_congr_right
   rw [hZ t]
   constructor
   · rintro ⟨W, hw, ht⟩
-    obtain_dep ⟨X, hx, hs⟩ := (hp W).mp hw
+    haveₛ⟨X, hx, hs⟩ := (hp W).mp hw
     obtainₛ b from (hr X).mp hx
     exact_pack ⟨b, ((he b X).mp hb).1, X, (rc_value_sat_l hKP.1 ..).mpr ((he b X).mp hb).2, W, hs, ht⟩
   · rintro ⟨b, hb, X, hx, W, hw, ht⟩
@@ -119,7 +120,7 @@ theoremₛ ja_mono_l (hM) {a b X Y} (hab : M.MemberSubset a b)
 
 theoremₛ ja_mem_l (hM) {a b X Y} (hab : M.mem a b)
     (hx) (hy : Ja_value_d S b Y) : M.mem X Y := by
-  obtain_dep ⟨Z, hz⟩ := jh_step_exists_l hM X
+  haveₛ⟨Z, hz⟩ := jh_step_exists_l hM X
   exact (ja_equation_l S hM hy X).mpr (Or.inr ⟨a, hab, X, hx, Z, hz, (jh_step_spec_l hM hz).2.2⟩)
 
 theoremₛ ja_transitive_l (hM) (hS : M.TransitiveSet S) {a Y}
@@ -144,7 +145,7 @@ theoremₛ ja_zero_l (hM) {a Y} (ha : ∀ b, ¬ M.mem b a) (hy) : Y = S :=
 theoremₛ ja_successor_l (hM) {a s A B} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf s a) (hA : Ja_value_d S a A) (hB : Ja_value_d S s B) : Jh_step_d A B := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨C, hc⟩ := jh_step_exists_l hM A
+  haveₛ⟨C, hc⟩ := jh_step_exists_l hM A
   have he : B = C := by
     apply hKP.1.eq_of_same_members; intro t
     constructor
@@ -166,10 +167,10 @@ theoremₛ ja_limit_l (hM) {a Y} (ha : M.IsLimitOrdinal a) (hy t) :
   · intro ht
     rcases (ja_equation_l S hM hy t).mp ht with ht | ⟨b, hb, X, hx, Z, hz, ht⟩
     · obtainₛ b from ha.2.1
-      obtain_dep ⟨X, hx⟩ := ja_value_exists_l S hM b
+      haveₛ⟨X, hx⟩ := ja_value_exists_l S hM b
       exact ⟨b, hb, X, hx, ja_seed_l S hM hx t ht⟩
-    · obtain_dep ⟨c, hc, hbc⟩ := ha.2.2 b hb
-      obtain_dep ⟨V, hv⟩ := ja_value_exists_l S hM c
+    · haveₛ⟨c, hc, hbc⟩ := ha.2.2 b hb
+      haveₛ⟨V, hv⟩ := ja_value_exists_l S hM c
       exact ⟨c, hc, V, hv, (ja_equation_l S hM hv t).mpr (Or.inr ⟨b, hbc, X, hx, Z, hz, ht⟩)⟩
   · rintro ⟨b, hb, X, hx, ht⟩
     exact ja_mono_l S hM (ha.1.transitive b hb) hx hy t ht

@@ -35,8 +35,8 @@ theoremₛ comp_l {f} (g : Im_d (M := N) (N := P) f)
     · rintro ⟨b, hb, rfl⟩
       exact ⟨f b, g.mem_l.mpr hb, rfl⟩
   · intro a oa
-    obtain_dep ⟨b, rfl⟩ := h.ord a oa
-    obtain_dep ⟨c, rfl⟩ := g.ord b ((KP.kp_ord_image_l l k e h.inj h.full).mpr oa)
+    haveₛ⟨b, rfl⟩ := h.ord a oa
+    haveₛ⟨c, rfl⟩ := g.ord b ((KP.kp_ord_image_l l k e h.inj h.full).mpr oa)
     exact ⟨c, rfl⟩
 
 theoremₛ under_l {a} {x} (xa : M.mem x (e a)) : ∃ u, e u = x :=
@@ -47,10 +47,10 @@ theoremₛ insert_l {a p t} (add : ∀ x, N.mem x t ↔ N.mem x a ∨ x = p) :
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨b, hb, rfl⟩ := (h.full t x).mp hx
+    haveₛ⟨b, hb, rfl⟩ := (h.full t x).mp hx
     exact ((add b).mp hb).imp h.mem_l.mpr (congrArg e)
   · rintro (hx | rfl)
-    · obtain_dep ⟨b, hb, rfl⟩ := (h.full a x).mp hx
+    · haveₛ⟨b, hb, rfl⟩ := (h.full a x).mp hx
       balance [h.mem_l.mpr]
     · balance [h.mem_l.mpr]
 

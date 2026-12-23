@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalWellOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 将原条件的 Ulam 正集送入同一个泛型扩张 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -38,7 +39,7 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
       (∀ i, E.mem i (j Ω) → ∃ S, Rd_entry_d i S f) ∧
       (∀ i S, Rd_entry_d i S f → Id_pos_d (j Ω) NS S) ∧
       (∀ i l S T, Rd_entry_d i S f → Rd_entry_d l T f → i ≠ l → Cl_pair_disjoint_d S T) := by
-  obtain_dep ⟨L,P,H₀,prod,_,hf,pos,apart⟩ := S.ulam_l W hw
+  haveₛ⟨L,P,H₀,prod,_,hf,pos,apart⟩ := S.ulam_l W hw
   let N := smdl_structure_l (kp_pair_l k) (R := S.R) S.src.1.2.1
   let e₀ : N.Domain → M.Domain := Subtype.val
   have e₁ : Function.Injective e₀ := fun _ _ h => Subtype.ext h
@@ -50,25 +51,25 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
   have old : Cl_ulam_grid0_d S.k S.w S.J L P H₀ := by
     refine ⟨?_,hf,fun p _ A _ pA => pos p A pA |>.1,?_⟩
     · intro a ha n hn
-      obtain_dep ⟨p,pair⟩ := (kp_pair_l S.kpD).total a n
+      haveₛ⟨p,pair⟩ := (kp_pair_l S.kpD).total a n
       exact ⟨p,(prod p).mpr ⟨a,ha,n,hn,pair⟩,pair⟩
     · exact fun a _ b _ X _ Y _ h => apart a b X Y h.1 h.2.1 h.2.2
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
   have src := image_smem_l j ji jf k K S.src
   haveₛ map := cone.elementary .. zu root.history.first src.1
   have send (a : N.Domain) := map.1.1.2.2 (e a) ((image_member_l j ji jf).mpr a.property)
-  obtain_dep ⟨L',_,aL⟩ := send L
-  obtain_dep ⟨P',_,aP⟩ := send P
-  obtain_dep ⟨F',_,aF⟩ := send H₀
+  haveₛ⟨L',_,aL⟩ := send L
+  haveₛ⟨P',_,aP⟩ := send P
+  haveₛ⟨F',_,aF⟩ := send H₀
   have wS : M.mem ω S.D := by simpa only [S.omega_eq] using S.w.property
   have ww : E.mem (j ω) (j S.D) := (image_member_l j ji jf).mpr wS
   have wfix : Rd_entry_d (j ω) (j ω) u := by balance [map.omega_l, image_transitive_l, S.transitive]
   have kω : Rd_entry_d (e S.w) (j ω) u := by simpa only [e,e₀,S.omega_eq] using wfix
   have new : Cl_ulam_grid0_d (j Ω) (j ω) J L' P' F' := by
     transferₛ from old via [e, map] using [S.kpD, (image_transitive_l j jf S.transitive)]
-  obtain_dep ⟨grid,fn,positive,disjoint⟩ := new
-  obtain_dep ⟨o,empty,ow₀⟩ := ow.1.1
-  obtain_dep ⟨n,one,iw⟩ := ow.1.2 o ow₀
+  haveₛ⟨grid,fn,positive,disjoint⟩ := new
+  haveₛ⟨o,empty,ow₀⟩ := ow.1.1
+  haveₛ⟨n,one,iw⟩ := ow.1.2 o ow₀
   have ωn : E.mem n (j Ω) := by balance [root.history.diagram.order.ordinal.transitive]
   have ωo : E.mem o (j Ω) := by balance [root.history.diagram.order.ordinal.transitive]
   have distinct : o ≠ n := fun eq => KP.mem_irrefl_d K n (eq ▸ one.predecessor_mem)
@@ -77,20 +78,20 @@ theoremₛ cl_generic_ulam_l {ω Ω z p} {G} {j}
     chaseₛ
   case unique =>
     intro i _ S T is it
-    obtain_dep ⟨p,pi,ps⟩ := is
-    obtain_dep ⟨q,qi,qt⟩ := it
+    haveₛ⟨p,pi,ps⟩ := is
+    haveₛ⟨q,qi,qt⟩ := it
     exact (fn0_function_l K fn).1.2 p S T ps (kpair_unique_l E Z.1 pi qi ▸ qt)
   case bound => chaseₛ
   have recover {i S} (is : Rd_entry_d i S f) := ((readF i S).mp is).2
   have real {p S} (ps : Rd_entry_d p S F') : Id_pos_d (j Ω) NS S := by
-    obtain_dep ⟨pL,sP⟩ := fn.bound_l ps
+    haveₛ⟨pL,sP⟩ := fn.bound_l ps
     obtain ⟨sΩ,nJ⟩ := positive p pL S sP ps
     exact ⟨sΩ,fun sNS => nJ (trace.2 S (rd_entry_transitive_l tr (by chaseₛ) ps).2 sNS)⟩
   have separated {i l S T} (is : Rd_entry_d i S f) (lt : Rd_entry_d l T f) (ne : i ≠ l) : Cl_pair_disjoint_d S T := by
-    obtain_dep ⟨p,pi,pS⟩ := recover is
-    obtain_dep ⟨q,ql,qT⟩ := recover lt
-    obtain_dep ⟨pL,sP⟩ := fn.bound_l pS
-    obtain_dep ⟨qL,tP⟩ := fn.bound_l qT
+    haveₛ⟨p,pi,pS⟩ := recover is
+    haveₛ⟨q,ql,qT⟩ := recover lt
+    haveₛ⟨pL,sP⟩ := fn.bound_l pS
+    haveₛ⟨qL,tP⟩ := fn.bound_l qT
     exact disjoint p pL q qL S sP T tP ⟨pS,qT,fun eq => ne (kpair_injective_l E pi (eq.symm ▸ ql)).1⟩
   chaseₛ [ff] at o as ⟨B,_,oB⟩
   chaseₛ [ff] at n as ⟨C,_,nC⟩

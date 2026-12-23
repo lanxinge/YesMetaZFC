@@ -41,10 +41,10 @@ theoremₛ Rdg_witness_d.reflect_l
     readₛ rdg_witness_sat_l k ..
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
   have ww := map.omega_l k Z hw wn
-  obtain_dep ⟨q,L,_,ln,low,z,qz,holds⟩ := Spred_emb_d.find_l Z hw tn tw emb ψ (η Y P d D B R S V)
+  haveₛ⟨q,L,_,ln,low,z,qz,holds⟩ := Spred_emb_d.find_l Z hw tn tw emb ψ (η Y P d D B R S V)
     (η Y' P' ζ D' B' R' S' V') (by rowₛ)
     hc good gw ((sat ..).mpr high)
-  obtain_dep ⟨N₀,nl,i,il,tr,inj,qn,X,_,A,_,U,_,Q,_,T,_,δ,_,p,_,code,tx,dt,α,_,F,_,hist,
+  haveₛ⟨N₀,nl,i,il,tr,inj,qn,X,_,A,_,U,_,Q,_,T,_,δ,_,p,_,code,tx,dt,α,_,F,_,hist,
     _,_,j,_,s,_,E,_,chart,step,copy⟩ := (sat ..).mp low
   haveₛ fix := map.internal_fixed_l via [tn _ ln _ nl, tn _ ln _ il]
   have eq := map.inject.1.1.2 q z q qz (fix.2 q qn)

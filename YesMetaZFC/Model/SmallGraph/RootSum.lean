@@ -38,21 +38,21 @@ theoremₛ bs_refl (G) : G.Bisim G := by
   balance via []
 
 theoremₛ bs_symm {G : SG_graph.{u}} {H : SG_graph.{v}} (h : G.Bisim H) : H.Bisim G := by
-  obtain_dep ⟨R, hR, hr⟩ := h
+  haveₛ⟨R, hR, hr⟩ := h
   exact ⟨fun b a => R a b, fun b a h => ⟨(hR a b h).2, (hR a b h).1⟩, hr⟩
 
 theoremₛ bs_trans {G : SG_graph.{u}} {H : SG_graph.{v}} {K : SG_graph.{w}}
     (h) (k : H.Bisim K) : G.Bisim K := by
-  obtain_dep ⟨R, hR, hr⟩ := h
-  obtain_dep ⟨S, hS, hs⟩ := k
+  haveₛ⟨R, hR, hr⟩ := h
+  haveₛ⟨S, hS, hs⟩ := k
   refine ⟨fun a c => ∃ b, R a b ∧ S b c, ?_, ⟨H.root, hr, hs⟩⟩
   rintro a c ⟨b, hab, hbc⟩
   constructor
   · intro a' ha
-    obtain_dep ⟨b', hb, hr'⟩ := (hR a b hab).1 a' ha
+    haveₛ⟨b', hb, hr'⟩ := (hR a b hab).1 a' ha
     balance via [(hS b c hbc).1 b' hb]
   · intro c' hc
-    obtain_dep ⟨b', hb, hs'⟩ := (hS b c hbc).2 c' hc
+    haveₛ⟨b', hb, hs'⟩ := (hS b c hbc).2 c' hc
     balance via [(hR a b hab).2 b' hb]
 
 /-- 根等价恰好表示两侧根的成员能逐个匹配到等价的有根图。 -/
@@ -63,10 +63,10 @@ theoremₛ bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔
   · rintro ⟨R, hR, hr⟩
     constructor
     · intro a ha
-      obtain_dep ⟨b, hb, hab⟩ := (hR _ _ hr).1 a ha
+      haveₛ⟨b, hb, hab⟩ := (hR _ _ hr).1 a ha
       exact ⟨b, hb, R, hR, hab⟩
     · intro b hb
-      obtain_dep ⟨a, ha, hab⟩ := (hR _ _ hr).2 b hb
+      haveₛ⟨a, ha, hab⟩ := (hR _ _ hr).2 b hb
       exact ⟨a, ha, R, hR, hab⟩
   · intro h
     let R a b := (G.at_node a).Bisim (H.at_node b) ∨ (a = G.root ∧ b = H.root)
@@ -75,10 +75,10 @@ theoremₛ bs_children {G : SG_graph.{u}} {H : SG_graph.{v}} : G.Bisim H ↔
     rcases hab with ⟨S, hS, hs⟩ | ⟨rfl, rfl⟩
     · constructor
       · intro a' ha
-        obtain_dep ⟨b', hb, hs'⟩ := (hS a b hs).1 a' ha
+        haveₛ⟨b', hb, hs'⟩ := (hS a b hs).1 a' ha
         exact ⟨b', hb, Or.inl ⟨S, hS, hs'⟩⟩
       · intro b' hb
-        obtain_dep ⟨a', ha, hs'⟩ := (hS a b hs).2 b' hb
+        haveₛ⟨a', ha, hs'⟩ := (hS a b hs).2 b' hb
         exact ⟨a', ha, Or.inl ⟨S, hS, hs'⟩⟩
     · exact ⟨fun a ha => let ⟨b, hb, hab⟩ := h.1 a ha; ⟨b, hb, Or.inl hab⟩,
         fun b hb => let ⟨a, ha, hab⟩ := h.2 b hb; ⟨a, ha, Or.inl hab⟩⟩
@@ -89,8 +89,8 @@ noncomputable defₛ Raw_mem (G H) : Prop :=
 
 theoremₛ mem_forward {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
     (hG : G.Bisim G') (hH : H.Bisim H') (h : G.Raw_mem H) : G'.Raw_mem H' := by
-  obtain_dep ⟨b, hb, hGb⟩ := h
-  obtain_dep ⟨b', hb', hbb'⟩ := bs_children.mp hH |>.1 b hb
+  haveₛ⟨b, hb, hGb⟩ := h
+  haveₛ⟨b', hb', hbb'⟩ := bs_children.mp hH |>.1 b hb
   exact ⟨b', hb', by balance [bs_trans, bs_symm]⟩
 
 theoremₛ mem_congr ..
@@ -158,7 +158,7 @@ theoremₛ sum_at (i : ι) (a : (F i).Domain) :
   apply bs_of_map (fun b => some ⟨i, b⟩) rfl
   · intro b c h; exact Sum_edge.step i h
   · intro b c h
-    obtain_dep ⟨a, ha, hc⟩ := sum_step F h
+    haveₛ⟨a, ha, hc⟩ := sum_step F h
     exact ⟨a, ha, hc.symm⟩
 
 /-- 有根并合所表示的成员恰好是给定图族的各个分量。 -/

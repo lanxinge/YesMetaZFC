@@ -27,11 +27,11 @@ theoremₛ dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
     let φ := jc_rud_s op
     have body (r : Env M 3) t : φ.toUnarySchema.denote r t ↔ Rd_fun_d op (r.bound 0) (r.bound 1) (r.bound 2) t := by
       simp only [schema_read, φ, jc_rud_s, rd_graph_sat_l k]; rfl
-    obtain_dep ⟨u, hu, ru⟩ := (closed s).1.exists_l k op (x 0).property (x 1).property (x 2).property
+    haveₛ⟨u, hu, ru⟩ := (closed s).1.exists_l k op (x 0).property (x 1).property (x 2).property
     have sat := (pr_exists_base_l I k s.stage (tx s) ρ φ).mpr ⟨u, hu, (body _ u).mpr ru⟩
     have tr := dj_lim_sigma_l (dst := dst) k h move (.existsE (.bounded (.pure φ.delta0)))
       (pr_base_closed_l _ φ.code.closed) s ρ η eq
-    obtain_dep ⟨w, hw, rw'⟩ := (pr_exists_base_l I k dst ty η φ).mp (tr.mp sat)
+    haveₛ⟨w, hw, rw'⟩ := (pr_exists_base_l I k dst ty η φ).mp (tr.mp sat)
     exact rd_fun_unique_l k.1 ((body _ w).mp rw') rt ▸ hw
   · intro a ha t ht
     obtain ⟨s, x, eq⟩ := dj_lim_params_l h root (fun _ : Fin 1 => ⟨a, ha⟩)
@@ -43,14 +43,14 @@ theoremₛ dj_lim_closed_l (k : M.Models KP) (ty : M.TransitiveSet Y)
     have dp : Pr_sigma1_d p := .existsE (.bounded (.cut _ _))
     have cp : p.FreeClosed := pr_cut_closed_l _ _ rfl rfl
     have tr := dj_lim_sigma_l (dst := dst) k h move dp cp s ρ η eq
-    obtain_dep ⟨w, hw, hw'⟩ := (pr_exists_cut_l I k dst ty η).mp (tr.mp sat)
+    haveₛ⟨w, hw, hw'⟩ := (pr_exists_cut_l I k dst ty η).mp (tr.mp sat)
     exact ra_cut_unique_l k.1 hw' ht ▸ hw
 
 theoremₛ dj_lim_level_l (Z : M.Models ZF) (ty)
     (levels : ∀ s : Dj_lim_node_m I Q P, Ra_level_d s.pred s.carrier) : Ra_level_d V Y := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω, hw, _⟩ := KPi.exists_omega_l K
   have tx (s : Dj_lim_node_m I Q P) : M.TransitiveSet s.carrier := by
     balance [ja_value_trans_l] via [levels s]
   have closed (s : Dj_lim_node_m I Q P) : Ra_closed_d s.pred s.carrier := by
@@ -58,7 +58,7 @@ theoremₛ dj_lim_level_l (Z : M.Models ZF) (ty)
   refine_balance [ra_covered_level_l, dj_lim_closed_l]
   intro y hy
   obtain ⟨s, x, read⟩ := dj_lim_params_l h root (fun _ : Fin 1 => ⟨y, hy⟩)
-  obtain_dep ⟨a, oa, hx⟩ := levels s
+  haveₛ⟨a, oa, hx⟩ := levels s
   let ρ : s.env_m 1 := ⟨x, fun _ => x 0⟩
   let η : Env (smdl_structure_l I (R := W) dst.1.2.1) 1 := ⟨fun _ => ⟨y, hy⟩, fun _ => ⟨y, hy⟩⟩
   have sat := pr_generation_total_l I Z hw s.stage oa hx ρ

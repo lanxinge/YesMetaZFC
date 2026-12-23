@@ -33,19 +33,19 @@ variable {p : M.Models KP}
 
 theoremₛ Dj_local_desc_d.mono_l {U} (h : Dj_local_desc_d p ω κ r θ S b) (te : M.MemberSubset θ η)
     (su : M.MemberSubset S U) (bc : M.MemberSubset b c) : Dj_local_desc_d p ω κ r η U c := by
-  obtain_dep ⟨F,T,⟨tn,fn,rows,step⟩,low⟩ := h
+  haveₛ⟨F,T,⟨tn,fn,rows,step⟩,low⟩ := h
   refine ⟨F,T,⟨tn.mono_target_l bc,fn,fun i f edge =>
     ⟨(rows i f edge).1,(rows i f edge).2.mono_target_l te⟩,step⟩,?_⟩
   intro i f edge
-  obtain_dep ⟨j,jt,a,aθ,A,T,Y,front,sub,tc,level,fy⟩ := low i f edge
+  haveₛ⟨j,jt,a,aθ,A,T,Y,front,sub,tc,level,fy⟩ := low i f edge
   exact ⟨j,te _ jt,a,te _ aθ,A,T,Y,front,fun x hx => su _ (sub x hx),tc,level,fy⟩
 
 theoremₛ Dj_local_desc_d.support_l (Z : M.Models ZF)
     (wd : M.mem ω δ) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP Z)) δ)
     (h : Dj_local_desc_d p ω κ r θ S δ) : ∃ b, M.mem b δ ∧ Dj_local_desc_d p ω κ r θ S b := by
-  obtain_dep ⟨F,T,⟨tn,rest⟩,low⟩ := h
+  haveₛ⟨F,T,⟨tn,rest⟩,low⟩ := h
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨b,bd,fn⟩ := ZF.ord_range_bound_l J Z reg wd
+  haveₛ⟨b,bd,fn⟩ := ZF.ord_range_bound_l J Z reg wd
     (ZF.exists_inclusionInjection Z J (fun _ h => h)) (fn0_function_l (ZF.modelsKP Z) tn)
   exact ⟨b,bd,F,T,⟨fn0_of_function_l (ZF.modelsKP Z) fn,rest⟩,low⟩
 end

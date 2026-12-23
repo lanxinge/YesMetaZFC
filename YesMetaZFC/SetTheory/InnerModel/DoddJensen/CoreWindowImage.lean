@@ -68,16 +68,16 @@ theoremₛ Dj_window_model_d.image_l :
     (image_transitive_l e im.full w.trans) src (image_smem_l e im.inj im.full l k w.model) at' lim.1
   refine ⟨front,fun s ss => (basis s).mpr ((front s ss).1.mono_l sub),?_,?_⟩
   · rintro x ⟨i,ia,q,qa,A,T,Y,f,as',tc,lv,xy⟩
-    obtain_dep ⟨v,eq,_⟩ := pool.recover_l C hw m basis sp lim ia qa f as' tc lv
+    haveₛ⟨v,eq,_⟩ := pool.recover_l C hw m basis sp lim ia qa f as' tc lv
     exact m.trans Y (eq ▸ v.property) x xy
   intro x y xy yf
-  obtain_dep ⟨i,ia,q,qa,A,T,Y,f,as',tc,lv,xv⟩ := fillₛ dj_window_built_l via []
+  haveₛ⟨i,ia,q,qa,A,T,Y,f,as',tc,lv,xv⟩ := dj_window_built_l via []
   have fr := pool.front_image_l C hw m basis sp lim ia f as'
   have ei : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := rt_model_full_l m.trans m.ne_l
   haveₛ trace := tc.image_l via [m.native, ZF.models_kpi_l Z, ei]
   haveₛ level := Relative.ja_value_image_l via [lv]
-  obtain_dep ⟨r,U,slice,seed⟩ := fr.core_l C hw (lim.1.mem ia)
+  haveₛ⟨r,U,slice,seed⟩ := fr.core_l C hw (lim.1.mem ia)
   refine ⟨⟨r,U,slice,Dj_mouse_construct_d.mono_l Z seed
     ⟨T.val,trace,q.val,Y.val,⟨lim.1.mem qa,level⟩,xv⟩⟩,i.val,ia,q.val,qa,A.val,T.val,Y.val,fr,
     fun t ta => as' ⟨t,m.trans A.val A.property t ta⟩ ta,trace,level,xv⟩

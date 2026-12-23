@@ -35,7 +35,7 @@ theoremₛ rr_realize_product_l {Γ Y S k D A P}
   intro z
   refine ⟨moved.1 z, ?_⟩
   rintro ⟨x, hx, y, hy, pair⟩
-  obtain_dep ⟨w, hw, code⟩ := moved.2 x hx y hy
+  haveₛ⟨w, hw, code⟩ := moved.2 x hx y hy
   exact kpair_unique_l _ en code pair ▸ hw
 
 theoremₛ rr_capture_function_l {Y S H Γ k D A P}
@@ -49,7 +49,7 @@ theoremₛ rr_capture_function_l {Y S H Γ k D A P}
     ∃ F, M.mem F Γ ∧ Rd_entry_d F f.val k ∧ Fn0_d D A F := by
   chaseₛ [fk] at P as ⟨p, hp, hPp⟩
   have prod := rr_realize_product_l hZF hΓ ny ext fk pred d a ⟨p, hp⟩ hD hA hPp product
-  obtain_dep ⟨F, hF, hFf, _⟩ := rr_capture_l I closed hΓ fk image pred hPp f.property
+  haveₛ⟨F, hF, hFf, _⟩ := rr_capture_l I closed hΓ fk image pred hPp f.property
     (fun z hz hzf => (prod ⟨z, hz⟩).mpr (fn.1 ⟨z, hz⟩ hzf))
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨F, hF⟩⟩
   have transfer := rr_realize_delta_l I hΓ nx ny fk pred (fn0_m (.bound 2) (.bound 1) .newest)
@@ -70,11 +70,11 @@ theoremₛ Rr_layer_d.function_space_l {Γ Y S H k D A E P}
   intro f
   constructor
   · intro hf
-    obtain_dep ⟨F, hF, hFf⟩ := (layer.predecessors E e.val hE f.val).mp hf
+    haveₛ⟨F, hF, hFf⟩ := (layer.predecessors E e.val hE f.val).mp hf
     exact (rr_realize_function_l I hZF.1 layer.transitive ⟨H, layer.member⟩ ext
       layer.injection layer.predecessors a d f hA hD hFf ((space F).mp hF)).1
   · intro hf
-    obtain_dep ⟨F, _, hFf, fn⟩ := fillₛ rr_capture_function_l via
+    haveₛ⟨F, _, hFf, fn⟩ := rr_capture_function_l via
       [layer.transitive, layer.injection, layer.image, layer.predecessors, hf]
     balance [layer.predecessors]
 

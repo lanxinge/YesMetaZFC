@@ -38,7 +38,7 @@ theoremₛ mapping_exists (hℳ) ..
     (hTarget : ∀ input, membership ℳ input source → ∀ output, body.satisfies (templateEnv (.cons output (.cons input args))) → membership ℳ output target) :
     ∃ function, PureMappingDefinitions.IsMapping ℳ function source target ∧ ∀ input output,
       PureKuratowski.PairMember ℳ input output function ↔ membership ℳ input source ∧ body.satisfies (templateEnv (.cons output (.cons input args))) := by
-  obtain_dep ⟨function,hFunction,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
+  haveₛ⟨function,hFunction,hValues⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_setFunctionFromTo_of_denote
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (schema body) (parameterEnv args source)
     (fun input hInput => by
       obtain ⟨output,hOutput⟩ := hTotal input hInput

@@ -23,8 +23,8 @@ theoremₛ cr_rank_real_tc_l {e} {q j f D A S}
     (sS : Cr_rank_copy_d hZFC h e q j f s S) : Tc_d (M := E) A S := by
   have tr : E.TransitiveSet S := by
     intro x hx y hy
-    obtain_dep ⟨p,px⟩ := (rel.right _).mp (td S ((rel.right _).mpr ⟨s,sS⟩) x hx)
-    obtain_dep ⟨q,qy⟩ := (rel.right _).mp (td x ((rel.right _).mpr ⟨p,px⟩) y hy)
+    haveₛ⟨p,px⟩ := (rel.right _).mp (td S ((rel.right _).mpr ⟨s,sS⟩) x hx)
+    haveₛ⟨q,qy⟩ := (rel.right _).mp (td x ((rel.right _).mpr ⟨p,px⟩) y hy)
     exact (rel.compare q s y S qy sS).2.mp (tc.1 p ((rel.compare p s x S px sS).2.mpr hx) q
       ((rel.compare q p y x qy px).2.mpr hy))
   have path : ∀ n {p r x y}, Cr_rank_copy_d hZFC h e q j f p x → Cr_rank_copy_d hZFC h e q j f r y →
@@ -36,10 +36,10 @@ theoremₛ cr_rank_real_tc_l {e} {q j f D A S}
       intro p r x y px ry h
       rcases h with h | ⟨v,vr,pv⟩
       · exact Or.inl ((rel.compare p r x y px ry).1.mp h)
-      · obtain_dep ⟨z,vz⟩ := (rel.left v).mp (tb r ((rel.left _).mpr ⟨_,ry⟩) v vr)
+      · haveₛ⟨z,vz⟩ := (rel.left v).mp (tb r ((rel.left _).mpr ⟨_,ry⟩) v vr)
         exact Or.inr ⟨z,(rel.compare _ _ _ _ vz ry).2.mp vr,ih px vz pv⟩
   refine ⟨tr,(rel.compare r s A S rA sS).2.mp tc.2.1,fun T ttr hT x hx => ?_⟩
-  obtain_dep ⟨p,px⟩ := (rel.right _).mp (td S ((rel.right _).mpr ⟨s,sS⟩) x hx)
+  haveₛ⟨p,px⟩ := (rel.right _).mp (td S ((rel.right _).mpr ⟨s,sS⟩) x hx)
   have pS := (rel.compare p s x S px sS).2.mpr hx
   have near := (Relative.tc_real_reach_l NZ space.1 (fun z hz => fn0_of_function_l (ZF.modelsKP NZ) ((space.2 z).mp hz)) tc p).mp pS
   balance [Relative.tc_real_reach_mem_l, path]

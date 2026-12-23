@@ -41,7 +41,7 @@ set_predicate Check_d / check_m (b x t) in M :=
 /-- 不先假定递归值唯一，就已能取得子对象的递归图证书。 -/
 theoremₛ check_child_l {b x t} (h : Check_d M b x t) {y} (hy : M.mem y x) :
     ∃ s, Check_d M b y s := by
-  obtain_dep ⟨F, hF, ht⟩ := h
+  haveₛ⟨F, hF, ht⟩ := h
   balance via [(hF.2 x t ht).1 y hy]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -29,11 +29,11 @@ theoremₛ fg_table_exists_l {m V T A} (limit : M.IsLimitOrdinal m)
   obtainₛ (point) K, fn, read := ⟪x ∈ T ↦ f ∈ V | sat(x, f)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨f, ff, ef⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
+    haveₛ⟨f, ff, ef⟩ := ZF.exists_constantFunction hZF I (source := A) ((power x).mpr (trans x hx))
     haveₛ fv := v_relation_mem_l via [v_power_mem_l I rank limit hT power, (fn0_of_function_l (ZF.modelsKP hZF) ff).1]
     refine ⟨f, fv, ⟨ff, ef⟩, ?_⟩
     intro g hg
-    obtain_dep ⟨fg, eg⟩ := hg
+    haveₛ⟨fg, eg⟩ := hg
     chaseₛ
   balance via []
 
@@ -76,16 +76,16 @@ theoremₛ fe_ground_image_map_l .. (hT) (trans : M.TransitiveSet T) :
     ∃ H, Fn0_d (e T) C H ∧ ∀ x, M.mem x T → ∀ B, Rd_entry_d (e x) B H →
       ∃ p, Ft_image_d Z order generic x p ∧ Fe_corresponds_d Z order generic e V q p B := by
   obtainₛ D, power := ⟪𝒫(T)⟫
-  obtain_dep ⟨K,fn,read⟩ := fg_table_exists_l Z limit rank hT trans power
+  haveₛ⟨K,fn,read⟩ := fg_table_exists_l Z limit rank hT trans power
   have fnE := (fe_fn_image_l Z.1 hE.1 e inj full T V K).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
   have fnA : Fn0_d (e T) A (e K) := fnE.retarget_l (fun {x} {y} xy => by
-    obtain_dep ⟨z,f,zf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
-    obtain_dep ⟨r,eq,bounded,_⟩ := fillₛ fg_code_bounded_l via [((read z f).mp zf).2]
+    haveₛ⟨z,f,zf,rfl,rfl⟩ := (image_entries_l e full fn.1.1 x y).mp xy
+    haveₛ⟨r,eq,bounded,_⟩ := fg_code_bounded_l via [((read z f).mp zf).2]
     exact (quot.representatives _).mpr ⟨r,bounded,congrArg e eq⟩)
-  obtain_dep ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
+  haveₛ⟨H,comp⟩ := cp0_exists_l (ZF.modelsKP hE) fnA quot.function
   refine ⟨H,comp.1,fun x hx B xB => ?_⟩
   chaseₛ [fn] at x as ⟨f,_,xf⟩
-  obtain_dep ⟨r,eq,bounded,image⟩ := fillₛ fg_code_bounded_l via [((read x f).mp xf).2]
+  haveₛ⟨r,eq,bounded,image⟩ := fg_code_bounded_l via [((read x f).mp xf).2]
   have xfE := (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1 x f K).mp xf
   exact_pack ⟨_,image,r,bounded,rfl,eq.symm ▸ (comp.value_l fnA quot.function xfE).mp xB⟩
 

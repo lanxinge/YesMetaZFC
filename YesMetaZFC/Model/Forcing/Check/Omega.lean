@@ -23,8 +23,8 @@ theoremₛ check_omega_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b
     check_omega_raw_m check_omega_raw_m_freeClosed (fun _ : Fin 1 => (.bound 5 : Term 7))
     (.bound 0) (.bound 1) (.bound 2) (.bound 6) (fun _ => rfl) rfl rfl rfl rfl
     (fun N hN η L _ _ _ ha U hU hpU ξ hξ => by
-      obtain_dep ⟨hω', hb', hw', hp'⟩ := (check_omega_raw_sat_l hN.1 η).mp ha
-      obtain_dep ⟨e, hv, he, hi⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
+      haveₛ⟨hω', hb', hw', hp'⟩ := (check_omega_raw_sat_l hN.1 η).mp ha
+      haveₛ⟨e, hv, he, hi⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
       have hE := preserves_zf_l L hN hU
       haveₛ hwE := image_omega_kp_l via [ZF.modelsKP hE]
       have ht := qval_unique_l (hv _ _ hw') (hξ 0)

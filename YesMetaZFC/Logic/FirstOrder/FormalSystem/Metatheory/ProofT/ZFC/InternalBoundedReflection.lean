@@ -196,9 +196,9 @@ theoremₛ bounded_forall_reflection (h𝒩 env values hv body)
     have hWitness : ∃ input, mem 𝒩 input limit ∧ ¬ body.satisfies (env.pushFree input) := by
       exact Classical.byContradiction (fun hn => ht (fun input hm =>
         Classical.byContradiction (fun hb => hn ⟨input, hm, hb⟩)))
-    obtain_dep ⟨input, hm, hb⟩ := hWitness
+    haveₛ⟨input, hm, hb⟩ := hWitness
     have hi := member_natural h𝒩 hl hm
-    obtain_dep ⟨code, hc, hCode⟩ := PureSourceNumeralSyntax.total h𝒩 hi
+    haveₛ⟨code, hc, hCode⟩ := PureSourceNumeralSyntax.total h𝒩 hi
     balance [bounded_counterexample, ((fillₛ hBody via [hc]).2 hb)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

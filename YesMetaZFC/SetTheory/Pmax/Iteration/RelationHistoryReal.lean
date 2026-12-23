@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Truth.CodedRelation
 import YesMetaZFC.Model.SetTheory.Relations.BoundedInterpretation
 import YesMetaZFC.Model.SetTheory.Relations.NumericFormula
 import YesMetaZFC.SetTheory.Descriptive.Coding.RootedCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryBadCheck
 /-! # 同一份历史核验指定根序数像以下的下降图 -/
@@ -40,7 +41,7 @@ theoremₛ Il_history0_d.bad_code_l {S ω L C α T Q G z κ J H D W A U B i a b 
     Il_history_bad0_d kp S ω L C α T Q G z κ J H D W A U B i a b f ↔ Il_descent0_d ω X R b f := by
   have ⟨tr,qS,gS,_,_,_,_,_⟩ := hist
   have fn : Fn0_d α S Q := by
-    obtain_dep ⟨_,_,_,_,_,_,diagram,_,_⟩ := hist
+    haveₛ⟨_,_,_,_,_,_,diagram,_,_⟩ := hist
     exact diagram.1.2.1
   constructor
   · rintro ⟨_,_,_,_,c',_,X',_,R',_,_,_,ic',m',descent⟩
@@ -50,11 +51,11 @@ theoremₛ Il_history0_d.bad_code_l {S ω L C α T Q G z κ J H D W A U B i a b 
     exact descent
   · intro descent
     have jS : M.mem j S := by
-      obtain_dep ⟨r,_,e⟩ := ji
+      haveₛ⟨r,_,e⟩ := ji
       exact (rd_entry_transitive_l tr gS e).2
     have cS := (rd_entry_transitive_l tr qS ic).2
-    obtain_dep ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
-    obtain_dep ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
+    haveₛ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
+    haveₛ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
     exact_pack ⟨hist,iα,j,jS,c,cS,X,by balance [tr] ,R,by balance [tr] ,
       it_map0_iff_l.mpr ji,ab,ic,(smdl0_iff_l kp).mpr m,descent⟩
 
@@ -63,7 +64,7 @@ theoremₛ Il_history0_d.bad_window_l ..
     (hw : M.IsOmega ω) (dc : Dc_d I ω) (hist iα ji ab ic m) :
     ∃ E, (∀ x, M.mem x E ↔ M.mem x X ∧ Rd_entry_d x b R) ∧
       (¬ Wf_rel_d E R ↔ ∃ f, Il_history_bad0_d kp S ω L C α T Q G z κ J H D W A U B i a b f) := by
-  obtain_dep ⟨E,cut,desc⟩ := il_window_descent0_l Z hw dc (X := X) (R := R) (b := b)
+  haveₛ⟨E,cut,desc⟩ := il_window_descent0_l Z hw dc (X := X) (R := R) (b := b)
   exact ⟨E,cut,desc.trans (exists_congr fun _ => (hist.bad_code_l Z iα ji ab ic m).symm)⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -179,7 +180,7 @@ theoremₛ Il_history0_d.bad_cols_l {S ω L C α T Q G z κ J H D W A U B i a b 
     ∃ E, (∀ x, M.mem x E ↔ M.mem x X ∧ Rd_entry_d x b R) ∧
       (¬ Wf_rel_d E R ↔ ∃ f, Il_bad_cols_d kp
         (fun k => [S,ω,L,C,α,T,Q,G,z,κ,J,H,D,W,A,U,B,i,a,b,f,c₀].get k)) := by
-  obtain_dep ⟨E,cut,bad⟩ := fillₛ hist.bad_window_l via [last.predecessor_mem]
+  haveₛ⟨E,cut,bad⟩ := hist.bad_window_l via [last.predecessor_mem]
   exact ⟨E,cut,bad.trans (exists_congr fun _ => ⟨fun h => ⟨zα,zero,root,last,h⟩,fun h => h.2.2.2.2⟩)⟩
 
 /-- 一旦给出了实际传递同构，数字检验恰好读出同一根记录与其中的坏历史。
@@ -220,19 +221,18 @@ theoremₛ il_bad_history_real_l {ω A U p₀ : M.Domain} (hw)
     intro i
     exact Fin.lastCases (by simpa only [Fin.lastCases_last] using pU)
       (fun k => by simpa only [Fin.lastCases_castSucc] using vU k) i
-  obtain_dep ⟨B,j,u,trB,sizeB,sub,inside,fix,inj,mem,_,_,preserve⟩ :=
+  haveₛ⟨B,j,u,trB,sizeB,sub,inside,fix,inj,mem,_,_,preserve⟩ :=
     sc_countable_params_l ZC hw trU ⟨p₀,pU⟩ trA sizeA aU (Fin.lastCases p₀ v) packed
   let q : M.Domain := u (Fin.last 22)
   let w : Fin 22 → M.Domain := fun i => u i.castSucc
   have sat := (il_bad_root_sat_l kp' (⟨Fin.lastCases p₀ v,fun _ => ω⟩ : Env M 23)).mpr (by
     simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using
       (show Rt_tuple_d v p₀ ∧ Il_bad_cols_d kp' v from ⟨tuple,hist⟩))
-  obtain_dep ⟨record,check⟩ := (il_bad_root_sat_l kp' (⟨u,fun _ => ω⟩ : Env M 23)).mp
+  haveₛ⟨record,check⟩ := (il_bad_root_sat_l kp' (⟨u,fun _ => ω⟩ : Env M 23)).mp
     ((fillₛ preserve .. il_bad_root_closed_l il_bad_root_delta_l).mpr sat)
-  obtain_dep ⟨b,o,D,R,F,binary,ow,zero,read,iso,oq⟩ :=
-    rc_read_on_l Z' hw trB (inside (Fin.last 22)) sizeB
+  haveₛ⟨b,o,D,R,F,binary,ow,zero,read,iso,oq⟩ := rc_read_on_l Z' hw trB (inside (Fin.last 22)) sizeB
   have oD := (iso.function.bound_l oq).1
-  obtain_dep ⟨s,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.onto (w i) (inside i.castSucc))
+  haveₛ⟨s,entries⟩ := Classical.axiomOfChoice (fun i : Fin 22 => iso.onto (w i) (inside i.castSucc))
   have test := (il_bad_real_check_l kp' oD iso oq (fun i => (entries i).2)).mpr ⟨record,check⟩
   refine_pack ⟨b,q,B,D,R,F,o,j,w,s,sizeB,sub,⟨binary,o,D,R,B,F,ow,zero,read,iso,oq⟩,iso,oq,record,check,
     fun i => (entries i).2,fun i hi => ?_,⟨binary,read,oD,zero,fun i => (entries i).1,test⟩,inj,mem⟩

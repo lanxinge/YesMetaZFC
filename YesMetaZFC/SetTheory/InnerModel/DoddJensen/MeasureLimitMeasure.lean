@@ -22,11 +22,11 @@ private def dj_lim_env4_l (D B P Q : M.Domain) : Env M 4 :=
 private theoremₛ dj_lim_bound_l (Z : M.Models ZF) (s) {D U}
     (st : Dj_stage_d D s.carrier U) {n} (x : Fin n → {z // M.mem z s.carrier}) :
     ∃ B, M.mem B s.carrier ∧ M.TransitiveSet B ∧ M.mem D B ∧ ∀ i, M.mem (x i).val B := by
-  obtain_dep ⟨a, oa, ha⟩ := st.level
+  haveₛ⟨a, oa, ha⟩ := st.level
   let k := ZF.modelsKP Z
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oa ha).1
-  obtain_dep ⟨L, hL, tl, hD⟩ := ja_transitive_enclosure_l Z ha st.index
-  obtain_dep ⟨B, hB, tb, inc, put⟩ := rd_finite_enclosed_l k cl hL tl (List.ofFn fun i => (x i).val) (by
+  haveₛ⟨L, hL, tl, hD⟩ := ja_transitive_enclosure_l Z ha st.index
+  haveₛ⟨B, hB, tb, inc, put⟩ := rd_finite_enclosed_l k cl hL tl (List.ofFn fun i => (x i).val) (by
     intro v hv
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv
     exact ja_transitive_enclosure_l Z ha (x i).property)
@@ -43,11 +43,11 @@ private theoremₛ dj_lim_test_l (Z) (dst : Spred_d I d Y V W)
       Formula.satisfies (dj_lim_env4_l D' B' A' N') φ := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨a, oa, ha⟩ := st.level
+  haveₛ⟨a, oa, ha⟩ := st.level
   have tx := ja_value_trans_l K ha
   have cl := ja_value_closed_l K oa ha
-  obtain_dep ⟨A, ca⟩ := ra_cut_exists_l k U B
-  obtain_dep ⟨N, cn⟩ := ra_cut_exists_l k U L
+  haveₛ⟨A, ca⟩ := ra_cut_exists_l k U B
+  haveₛ⟨N, cn⟩ := ra_cut_exists_l k U L
   have hA := cl.2 B hB A ca
   have hN := cl.2 L hL N cn
   have fn := (h.inject s).1
@@ -83,17 +83,17 @@ private theoremₛ dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   obtain ⟨s, x, rep⟩ := dj_lim_params_l h root y
-  obtain_dep ⟨D, U, st, cut, dd⟩ := measured s
-  obtain_dep ⟨B, hB, tb, _, box⟩ := dj_lim_bound_l Z s st x
-  obtain_dep ⟨a, oa, ha⟩ := st.level
+  haveₛ⟨D, U, st, cut, dd⟩ := measured s
+  haveₛ⟨B, hB, tb, _, box⟩ := dj_lim_bound_l Z s st x
+  haveₛ⟨a, oa, ha⟩ := st.level
   have tx := ja_value_trans_l K ha
   have cl := (ja_value_closed_l K oa ha).1
-  obtain_dep ⟨E, he⟩ := rd_step_exists_l k B
-  obtain_dep ⟨L, hl⟩ := rd_step_exists_l k E
+  haveₛ⟨E, he⟩ := rd_step_exists_l k B
+  haveₛ⟨L, hl⟩ := rd_step_exists_l k E
   haveₛ hE := rd_step_closed_l via []
   haveₛ hL := rd_step_closed_l via [rd_step_transitive_l Z.1 tb he]
   let φ := set! (D B P Q) ⟪⌜dj_local_ultra_m⌝ₚ(D, B, P, Q)⟫
-  obtain_dep ⟨B', A', N', bb, ca, sub, sat⟩ := dj_lim_test_l Z dst h move ty s st cut dd hB hL
+  haveₛ⟨B', A', N', bb, ca, sub, sat⟩ := dj_lim_test_l Z dst h move ty s st cut dd hB hL
     (φ := φ) (dj_local_ultra_delta_l ..) (dj_local_ultra_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     (fun A N hp hn => (dj_local_ultra_sat_l (dj_lim_env4_l D B A N) _ _ _ _).mpr
       (dj_local_ultra_l Z tx hB hL st.ultra he hl hp hn))
@@ -102,24 +102,24 @@ private theoremₛ dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
 
 theoremₛ dj_lim_ultra_l : Sf_ultra_d Y D' V := by
   have marked x (hx : M.mem x V) := dst.2.1 x hx
-  obtain_dep ⟨D, U, st, cut, dd⟩ := measured root
+  haveₛ⟨D, U, st, cut, dd⟩ := measured root
   have top := (fillₛ h.atoms via []).2.mp (cut.2 D st.index st.ultra.base.top)
   have single x (hx : M.mem x V) : M.MemberSubset x D' ∧ ∃ t, M.mem t x := by
-    obtain_dep ⟨B, A, N, spec, inside, trace, _⟩ := dj_lim_local_ultra_l Z dst h move root ty measured (fun _ : Fin 1 => ⟨x, marked x hx⟩)
+    haveₛ⟨B, A, N, spec, inside, trace, _⟩ := dj_lim_local_ultra_l Z dst h move root ty measured (fun _ : Fin 1 => ⟨x, marked x hx⟩)
     have ⟨sub, ne⟩ := spec.1 x (trace.2 x (inside 0) hx)
     exact ⟨sub, ne.imp fun _ ht => ht.1⟩
   have pair x y (hx : M.mem x Y) (hy : M.mem y Y) :=
     dj_lim_local_ultra_l Z dst h move root ty measured (Fin.cases ⟨x, hx⟩ (fun _ : Fin 1 => ⟨y, hy⟩))
   refine ⟨⟨fun x hx => (single x hx).1, top, ?_⟩, fun x hx => (single x hx).2, ?_, ?_⟩
   · intro x y hx hy
-    obtain_dep ⟨B, A, N, spec, inside, trace, sub⟩ := pair x y (marked x hx) (marked y hy)
-    obtain_dep ⟨z, hz, zx, zy⟩ := spec.2.1 x (trace.2 x (inside 0) hx) y (trace.2 y (inside 1) hy)
+    haveₛ⟨B, A, N, spec, inside, trace, sub⟩ := pair x y (marked x hx) (marked y hy)
+    haveₛ⟨z, hz, zx, zy⟩ := spec.2.1 x (trace.2 x (inside 0) hx) y (trace.2 y (inside 1) hy)
     exact ⟨z, sub z hz, zx, zy⟩
   · intro x y hx hy yd xy
-    obtain_dep ⟨B, A, N, spec, inside, trace, _⟩ := pair x y (marked x hx) hy
+    haveₛ⟨B, A, N, spec, inside, trace, _⟩ := pair x y (marked x hx) hy
     exact (trace.1 y (spec.2.2.1 x (trace.2 x (inside 0) hx) y (inside 1) yd xy)).2
   · intro x y hx xd hy comp
-    obtain_dep ⟨B, A, N, spec, inside, trace, _⟩ := pair x y hx hy
+    haveₛ⟨B, A, N, spec, inside, trace, _⟩ := pair x y hx hy
     exact (spec.2.2.2 x (inside 0) y (inside 1) xd (fun t ht => ((comp t).mp ht).1)
       (fun t ht => (comp t).trans (and_iff_right ht))).imp (fun h => (trace.1 x h).2) (fun h => (trace.1 y h).2)
 
@@ -129,13 +129,13 @@ theoremₛ dj_lim_normal_l : Dj_press_down_d Y D' V := by
   intro A f hA hf fn reg
   let y : Fin 2 → {z // M.mem z Y} := [⟨A, dst.2.1 A hA⟩, ⟨f, hf⟩].get
   obtain ⟨s, x, rep⟩ := dj_lim_params_l h root y
-  obtain_dep ⟨D, U, st, cut, dd⟩ := measured s
-  obtain_dep ⟨B, hB, tb, hDB, box⟩ := dj_lim_bound_l Z s st x
-  obtain_dep ⟨a, oa, ha⟩ := st.level
+  haveₛ⟨D, U, st, cut, dd⟩ := measured s
+  haveₛ⟨B, hB, tb, hDB, box⟩ := dj_lim_bound_l Z s st x
+  haveₛ⟨a, oa, ha⟩ := st.level
   have tx := ja_value_trans_l K ha
-  obtain_dep ⟨L, hL, fib⟩ := rt_fibers_l k (ja_value_closed_l K oa ha).1 hB tb
+  haveₛ⟨L, hL, fib⟩ := rt_fibers_l k (ja_value_closed_l K oa ha).1 hB tb
   let φ := set! (D B P Q) ⟪⌜dj_local_normal_m⌝ₚ(D, B, P, Q)⟫
-  obtain_dep ⟨B', A', N', bb, trace, sub, sat⟩ := dj_lim_test_l Z dst h move ty s st cut dd hB hL
+  haveₛ⟨B', A', N', bb, trace, sub, sat⟩ := dj_lim_test_l Z dst h move ty s st cut dd hB hL
     (φ := φ) (dj_local_normal_delta_l ..) (dj_local_normal_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     (fun P' Q' hp hq => (dj_local_normal_sat_l Z.1 (dj_lim_env4_l D B P' Q') _ _ _ _).mpr
       (dj_local_normal_l k tx tb hB hDB hL st.ultra st.normal fib hp hq))
@@ -149,25 +149,25 @@ theoremₛ dj_lim_normal_l : Dj_press_down_d Y D' V := by
   have tb' : M.TransitiveSet B' := (Formula.satisfies_isTransitive_iff ..).mp
     (tr.mp ((Formula.satisfies_isTransitive_iff ..).mpr tb))
   have fn' : Fn0_d D' B' f := fn.retarget_l (fun i v iv => (rd_entry_transitive_l tb' (inside 1) iv).2)
-  obtain_dep ⟨v, hv, E, hE, spec⟩ := tar A (trace.2 A (inside 0) hA) f (inside 1) fn' (fun i hi y _ e => reg i y hi e)
+  haveₛ⟨v, hv, E, hE, spec⟩ := tar A (trace.2 A (inside 0) hA) f (inside 1) fn' (fun i hi y _ e => reg i y hi e)
   exact ⟨v, E, hv, sub E hE, spec⟩
 
 theoremₛ dj_lim_tails_l : ∀ x, M.mem x D' → ∃ A, M.mem A V ∧ ∀ i, M.mem i A → M.mem x i := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨D, U, st, cut, dd⟩ := measured root
-  obtain_dep ⟨a, oa, ha⟩ := st.level
+  haveₛ⟨D, U, st, cut, dd⟩ := measured root
+  haveₛ⟨a, oa, ha⟩ := st.level
   have tx := ja_value_trans_l K ha
-  obtain_dep ⟨B, hB, tb, bd⟩ := ja_transitive_enclosure_l Z ha st.index
-  obtain_dep ⟨L, hL, pool⟩ := dj_tail_pool_l k (ja_value_closed_l K oa ha).1 hB tb bd
+  haveₛ⟨B, hB, tb, bd⟩ := ja_transitive_enclosure_l Z ha st.index
+  haveₛ⟨L, hL, pool⟩ := dj_tail_pool_l k (ja_value_closed_l K oa ha).1 hB tb bd
   let φ := set! (D _ _ P) ⟪⌜dj_local_tails_m⌝ₚ(D, P)⟫
-  obtain_dep ⟨B', A', N', _, _, sub, sat⟩ := dj_lim_test_l Z dst h move ty root st cut dd hB hL
+  haveₛ⟨B', A', N', _, _, sub, sat⟩ := dj_lim_test_l Z dst h move ty root st cut dd hB hL
     (φ := φ) (.forallMem _ (.existsMem _ (.forallMem _ (.mem ..)))) (dj_local_tails_m_freeClosed _ _ rfl rfl)
     (fun A N _ hn => (dj_local_tails_sat_l (dj_lim_env4_l D B A N) _ _).mpr
       (dj_local_tails_l tx hL st.ultra hn st.tails pool))
   have tar := (dj_local_tails_sat_l (dj_lim_env4_l D' B' A' N') _ _).mp sat
   intro x hx
-  obtain_dep ⟨A, hA, spec⟩ := tar x hx
+  haveₛ⟨A, hA, spec⟩ := tar x hx
   exact ⟨A, sub A hA, spec⟩
 
 end YesMetaZFC.SetTheory.InnerModel

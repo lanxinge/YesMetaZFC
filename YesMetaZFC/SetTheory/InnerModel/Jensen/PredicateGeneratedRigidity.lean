@@ -30,15 +30,15 @@ private theoremₛ Ra_generated_d.image_hull_l
     (seed : ∀ y, M.mem y T ↔ ∃ x, (M.mem x r ∨ x = p) ∧ Rd_entry_d x y j) :
     M.TransitiveSet X ∧ ∃ H, Ra_sw_hull_d k ω B Y L T H ∧
       ∀ y, M.mem y H ↔ ∃ x, Rd_entry_d x y j := by
-  obtain_dep ⟨A',α,S,U,cap,oa,order,read,hull⟩ := gen
+  haveₛ⟨A',α,S,U,cap,oa,order,read,hull⟩ := gen
   have tx := (ra_order_coherence_l K oa order).1
-  obtain_dep ⟨a,od,lx⟩ := fillₛ spred_sigma1_condensation_l via []
-  obtain_dep ⟨c,R,d,F,src,dst,map⟩ := emb
+  haveₛ⟨a,od,lx⟩ := spred_sigma1_condensation_l via []
+  haveₛ⟨c,R,d,F,src,dst,map⟩ := emb
   have same : A' = A := ra_cut_unique_l Z.1 cap ⟨fun _ h => ⟨src.2.1 _ h,h⟩,fun _ _ h => h⟩
   subst A'
   have im y : M.mem y T ↔ ∃ x, M.mem x U ∧ Rd_entry_d x y j :=
     (seed y).trans (exists_congr fun x => and_congr (read x).symm Iff.rfl)
-  obtain_dep ⟨H,h,ran⟩ := fillₛ hull.image_l via [map]
+  haveₛ⟨H,h,ran⟩ := hull.image_l via [map]
   exact ⟨tx,H,h,fun y => (ran y).trans (exists_congr fun x =>
     and_iff_right_of_imp map.inject.1.input_mem_of_pairMember)⟩
 
@@ -48,17 +48,17 @@ theoremₛ Ra_generated_d.rigidity_l (target : Ra_level_d B Y)
     (same : ∀ y, (∃ x, (M.mem x r ∨ x = p) ∧ Rd_entry_d x y j) ↔
         ∃ x, (M.mem x s ∨ x = q) ∧ Rd_entry_d x y j') :
     X = X' ∧ A = A' ∧ j = j' := by
-  obtain_dep ⟨β,oy,ly⟩ := target
-  obtain_dep ⟨γ,L,og,ord⟩ := ja_order_rep_l Z oy ly
+  haveₛ⟨β,oy,ly⟩ := target
+  haveₛ⟨γ,L,og,ord⟩ := ja_order_rep_l Z oy ly
   obtainₛ T,cut := ⟪y ∈ Y | ∃ x, (x ∈ r ∨ x = p) ∧ rd_entry0_sat_l(x,y,j)⟫
   have seed y : M.mem y T ↔ ∃ x, (M.mem x r ∨ x = p) ∧ Rd_entry_d x y j := by
-    obtain_dep ⟨_,_,_,_,_,_,m⟩ := f
+    haveₛ⟨_,_,_,_,_,_,m⟩ := f
     exact (cut y).trans (and_iff_right_of_imp fun h => h.elim fun _ t => m.inject.1.output_mem_of_pairMember t.2)
-  obtain_dep ⟨tx,H,lh,im⟩ := fillₛ left.image_hull_l via []
-  obtain_dep ⟨tu,H',rh,im'⟩ := right.image_hull_l Z hw g oy ly og ord fun y => (seed y).trans (same y)
+  haveₛ⟨tx,H,lh,im⟩ := left.image_hull_l via []
+  haveₛ⟨tu,H',rh,im'⟩ := right.image_hull_l Z hw g oy ly og ord fun y => (seed y).trans (same y)
   obtain rfl := lh.unique_l k rh
-  obtain_dep ⟨_,_,_,_,a,b,m⟩ := f
-  obtain_dep ⟨_,_,_,_,a',b',m'⟩ := g
+  haveₛ⟨_,_,_,_,a,b,m⟩ := f
+  haveₛ⟨_,_,_,_,a',b',m'⟩ := g
   have h := m.s0_l I
   have h' := m'.s0_l I
   obtain ⟨rfl,rfl⟩ := Fn0_d.range_rigidity_l k tx tu (fn0_of_function_l k m.inject.1)
@@ -66,7 +66,7 @@ theoremₛ Ra_generated_d.rigidity_l (target : Ra_level_d B Y)
     (fun {_ _ _ _} => h'.mem_l k a' b') (fun y => (im y).symm.trans (im' y))
   refine ⟨rfl,Z.1.eq_of_same_members A A' fun x => ?_,rfl⟩
   by_cases xx : M.mem x X
-  · obtain_dep ⟨y,_,xy⟩ := m.inject.1.2.2 x xx
+  · haveₛ⟨y,_,xy⟩ := m.inject.1.2.2 x xx
     balance [h.pred_l, h'.pred_l]
   exact iff_of_false (mt (a.2.1 x) xx) (mt (a'.2.1 x) xx)
 

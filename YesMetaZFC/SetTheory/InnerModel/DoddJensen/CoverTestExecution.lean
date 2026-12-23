@@ -32,7 +32,7 @@ local_alias "Run" => Dj_exec_d k X t.U r s.W s.ξ t.F t.B G S
 
 theoremₛ Dj_exec_d.read_l (d x : V) (run : Run d.val) :
     ∃ y : V, Ra_tm_d k t.U S d.val x.val y.val ∧ d.three_d x y (Ra_tm_d k X G) := by
-  obtain_dep ⟨g,gw,y,gy,val,rows⟩ := run d.fn d.member x.fn x.member x.val d.out x.out
+  haveₛ⟨g,gw,y,gy,val,rows⟩ := run d.fn d.member x.fn x.member x.val d.out x.out
   exact ⟨⟨g,y,gw,gy⟩,val,rows⟩
 
 include law
@@ -51,45 +51,45 @@ private theoremₛ dj_exec_step_l (tr : Dj_tracks_d η X Ξ r t.F t.B G S)
   | 0 =>
     refine ⟨l,target (y := l) rfl,rows.mono_l ?_⟩
     intro i hit a u v ia iu iv
-    obtain_dep ⟨w,_,iw⟩ := q.row_l hit.1
+    haveₛ⟨w,_,iw⟩ := q.row_l hit.1
     exact ra_tm_build_l b.trans b.closed (p.mem_l ia) (x.mem_l iu) (l.mem_l iv)
       (hit.2 a v w ia iv iw) rfl
   | 1 =>
-    obtain_dep ⟨u,lu,hl⟩ := il.read_l Z l x
-    obtain_dep ⟨v,qv,hq⟩ := iq.read_l Z q x
-    obtain_dep ⟨y,pair,read⟩ := u.pack_l Z law v
+    haveₛ⟨u,lu,hl⟩ := il.read_l Z l x
+    haveₛ⟨v,qv,hq⟩ := iq.read_l Z q x
+    haveₛ⟨y,pair,read⟩ := u.pack_l Z law v
     refine ⟨y,target (y := y) ⟨_,_,lu,qv,pair⟩,(s.win.inter_l Z rows (s.win.inter_l Z (s.win.inter_l Z hl hq) read)).mono_l ?_⟩
     rintro i ⟨⟨iv,code⟩,⟨left,right⟩,zip⟩ d a w id' ia iw
-    obtain_dep ⟨r,_,ir⟩ := l.row_l iv
-    obtain_dep ⟨e,_,ie⟩ := q.row_l iv
-    obtain_dep ⟨c,_,ic⟩ := u.row_l iv
-    obtain_dep ⟨z,_,iz⟩ := v.row_l iv
+    haveₛ⟨r,_,ir⟩ := l.row_l iv
+    haveₛ⟨e,_,ie⟩ := q.row_l iv
+    haveₛ⟨c,_,ic⟩ := u.row_l iv
+    haveₛ⟨z,_,iz⟩ := v.row_l iv
     exact ra_tm_build_l b.trans b.closed (p.mem_l id') (x.mem_l ia) (y.mem_l iw)
       (code d r e id' ir ie) ⟨c,z,left _ _ _ ir ia ic,right _ _ _ ie ia iz,zip w c z iw ic iz⟩
   | 2 =>
-    obtain_dep ⟨u,lu,hl⟩ := il.read_l Z l x
-    obtain_dep ⟨y,qy,hq⟩ := iq.read_l Z q u
+    haveₛ⟨u,lu,hl⟩ := il.read_l Z l x
+    haveₛ⟨y,qy,hq⟩ := iq.read_l Z q u
     refine ⟨y,target (y := y) ⟨_,lu,qy⟩,(s.win.inter_l Z rows (s.win.inter_l Z hl hq)).mono_l ?_⟩
     rintro i ⟨⟨iv,code⟩,left,right⟩ d a w id' ia iw
-    obtain_dep ⟨r,_,ir⟩ := l.row_l iv
-    obtain_dep ⟨e,_,ie⟩ := q.row_l iv
-    obtain_dep ⟨c,_,ic⟩ := u.row_l iv
+    haveₛ⟨r,_,ir⟩ := l.row_l iv
+    haveₛ⟨e,_,ie⟩ := q.row_l iv
+    haveₛ⟨c,_,ic⟩ := u.row_l iv
     exact ra_tm_build_l b.trans b.closed (p.mem_l id') (x.mem_l ia) (y.mem_l iw)
       (code d r e id' ir ie) ⟨c,left _ _ _ ir ia ic,right _ _ _ ie ic iw⟩
   | 3 =>
-    obtain_dep ⟨y,xy,read⟩ := tr.apply_l Z call x
+    haveₛ⟨y,xy,read⟩ := tr.apply_l Z call x
     refine ⟨y,target (y := y) xy,rows.mono_l ?_⟩
     rintro i ⟨iv,code⟩ d a w id' ia iw
-    obtain_dep ⟨r,_,ir⟩ := l.row_l iv
-    obtain_dep ⟨e,_,ie⟩ := q.row_l iv
+    haveₛ⟨r,_,ir⟩ := l.row_l iv
+    haveₛ⟨e,_,ie⟩ := q.row_l iv
     exact ra_tm_build_l b.trans b.closed (p.mem_l id') (x.mem_l ia) (y.mem_l iw)
       (code d r e id' ir ie) (read i iv a w ia iw)
   | 4 =>
-    obtain_dep ⟨y,xy,read⟩ := x.union_l Z law
+    haveₛ⟨y,xy,read⟩ := x.union_l Z law
     refine ⟨y,target (y := y) xy,(s.win.inter_l Z rows read).mono_l ?_⟩
     rintro i ⟨⟨iv,code⟩,un⟩ d a w id' ia iw
-    obtain_dep ⟨r,_,ir⟩ := l.row_l iv
-    obtain_dep ⟨e,_,ie⟩ := q.row_l iv
+    haveₛ⟨r,_,ir⟩ := l.row_l iv
+    haveₛ⟨e,_,ie⟩ := q.row_l iv
     exact ra_tm_build_l b.trans b.closed (p.mem_l id') (x.mem_l ia) (y.mem_l iw)
       (code d r e id' ir ie) (un a w ia iw)
   | _ + 5 => omega
@@ -117,9 +117,9 @@ theoremₛ Dj_tracks_d.run_l (tr call p x) :
   intro d a b _ _ _ ih jh n hn op f fw g gw y fd gy
   let v : V := ⟨f,d,fw,fd⟩
   let u : V := ⟨g,y,gw,gy⟩
-  obtain_dep ⟨l,q,eq,eq',shape⟩ := v.op_l Z law op
+  haveₛ⟨l,q,eq,eq',shape⟩ := v.op_l Z law op
   subst a b
-  obtain_dep ⟨z,hit,rows⟩ := dj_exec_step_l Z law tr call v l q ih jh hn op shape u
+  haveₛ⟨z,hit,rows⟩ := dj_exec_step_l Z law tr call v l q ih jh hn op shape u
   exact ⟨z.fn,z.member,z.val,z.out,hit,rows⟩
 
 end YesMetaZFC.SetTheory.InnerModel

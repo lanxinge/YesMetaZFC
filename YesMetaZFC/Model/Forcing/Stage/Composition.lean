@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Stage.Embedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 阶段完全嵌入的内部复合
 
@@ -62,33 +63,33 @@ theoremₛ reg_embed_comp_l (hZF) (L : Cond_order_d M T V v)
     balance via []
   · balance via [h.domain, k.domain]
   · intro p x y hpx hpy
-    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain_dep ⟨r, hpr, hry⟩ := (hH p y).mp hpy
+    haveₛ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    haveₛ⟨r, hpr, hry⟩ := (hH p y).mp hpy
     have he := h.functional p q r hpq hpr
     subst r
     balance [k.functional]
   · intro p r x hpx hrx
-    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain_dep ⟨s, hrs, hsx⟩ := (hH r x).mp hrx
+    haveₛ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    haveₛ⟨s, hrs, hsx⟩ := (hH r x).mp hrx
     have he := k.injective q s x hqx hsx
     subst s
     balance [h.injective]
   · intro p r x y hpx hry
-    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
+    haveₛ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    haveₛ⟨s, hrs, hsy⟩ := (hH r y).mp hry
     balance [k.order, h.order]
   · intro p r x y hpx hry
-    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
+    haveₛ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
+    haveₛ⟨s, hrs, hsy⟩ := (hH r y).mp hry
     balance [k.compat, h.compat]
   · intro x hx hxv
-    obtain_dep ⟨q, hq, hqw, hqx⟩ := k.reduction x hx hxv
-    obtain_dep ⟨p, hp, hpz, hpq⟩ := h.reduction q hq hqw
+    haveₛ⟨q, hq, hqw, hqx⟩ := k.reduction x hx hxv
+    haveₛ⟨p, hp, hpz, hpq⟩ := h.reduction q hq hqw
     refine ⟨p, hp, hpz, fun r y hry hrp => ?_⟩
-    obtain_dep ⟨s, hrs, hsy⟩ := (hH r y).mp hry
-    obtain_dep ⟨a, haq, has⟩ := hpq r s hrs hrp
+    haveₛ⟨s, hrs, hsy⟩ := (hH r y).mp hry
+    haveₛ⟨a, haq, has⟩ := hpq r s hrs hrp
     obtain ⟨c, hac⟩ := k.total a haq.1 haq.2.1
-    obtain_dep ⟨d, hdx, hdc⟩ := hqx a c hac haq.2.2
+    haveₛ⟨d, hdx, hdc⟩ := hqx a c hac haq.2.2
     exact ⟨d, hdx, L.trans d c y hdx.1 (k.domain a c hac).2.2.1
       (k.domain s y hsy).2.2.1 hdc ((k.order a s c y hac hsy).mpr has)⟩
 

@@ -36,13 +36,13 @@ private theoremₛ first_exists_m (v) {n t} (h : v (pair_l n t)=1) :
   induction t using Nat.strongRecOn with
   | ind t ih =>
     by_cases e : ∃ j < t, v (pair_l n j)=1
-    · obtain_dep ⟨j, lt, hj⟩ := e; exact ih j lt hj
+    · haveₛ⟨j, lt, hj⟩ := e; exact ih j lt hj
     · exact ⟨t, h, by simpa only [fst_pair_l, snd_pair_l, not_exists, not_and] using e⟩
 
 theoremₛ Ce_d.injective_range_m {X} {P} (h : Ce_d X P) :
     ∃ f : Nat → Nat, Prim X f ∧ Function.Injective f ∧ ∀ n, P n ↔ ∃ s, f s = n+n := by
-  obtain_dep ⟨v, hv, ev⟩ := h
-  obtain_dep ⟨c, hc, ec⟩ := first_test_m hv
+  haveₛ⟨v, hv, ev⟩ := h
+  haveₛ⟨c, hc, ec⟩ := first_test_m hv
   let f (s : Nat) := if c s=1 then fst_l s+fst_l s else s+s+1
   have hf : Prim X f := hc.if_eq_m (.pure (primitive_l.const_m 1)) (.pure (primitive_l.add_m .left .left))
     (.pure (primitive_l.next_m (primitive_l.add_m primitive_l.id_m primitive_l.id_m)))

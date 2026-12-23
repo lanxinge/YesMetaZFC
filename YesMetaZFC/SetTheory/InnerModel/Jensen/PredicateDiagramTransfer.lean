@@ -53,12 +53,12 @@ theoremₛ Rdg_table_d.image_l (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : J
     (fg : Rd_entry_d f g j) (wn : M.mem ω X)
     (tab : Rdg_table_d ω D B R X f A C) : Rdg_table_d ω D' B' R' Y g P Q := by
   have fx := map.inject.1.input_mem_of_pairMember fg
-  obtain_dep ⟨T,tx,tr,ft⟩ := ja_transitive_enclosure_l Z lx fx
-  obtain_dep ⟨U,uy,tu⟩ := map.inject.1.2.2 T tx
-  obtain_dep ⟨H,ah⟩ := ra_cut_exists_l k A T
-  obtain_dep ⟨L,cl'⟩ := ra_cut_exists_l k C T
-  obtain_dep ⟨H',_,hh⟩ := map.inject.1.2.2 H ((ja_value_closed_l K oa lx).2 T tx H ah)
-  obtain_dep ⟨L',_,ll⟩ := map.inject.1.2.2 L (cl.2 T tx L cl')
+  haveₛ⟨T,tx,tr,ft⟩ := ja_transitive_enclosure_l Z lx fx
+  haveₛ⟨U,uy,tu⟩ := map.inject.1.2.2 T tx
+  haveₛ⟨H,ah⟩ := ra_cut_exists_l k A T
+  haveₛ⟨L,cl'⟩ := ra_cut_exists_l k C T
+  haveₛ⟨H',_,hh⟩ := map.inject.1.2.2 H ((ja_value_closed_l K oa lx).2 T tx H ah)
+  haveₛ⟨L',_,ll⟩ := map.inject.1.2.2 L (cl.2 T tx L cl')
   have fn := tab.1.retarget_l (C := T) (fun _ _ e => (rd_entry_transitive_l tr ft e).2)
   have gn : Fn0_d D' U g := by
     transferₛ from fn via map.delta using [dd,tu,fg,fn0_delta_l] reading fn0_sat_l

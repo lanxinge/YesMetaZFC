@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreStationary
 import YesMetaZFC.SetTheory.Ideal.EarlySegments
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从列的平稳定值恢复整个 K 小族的测度迹
 
@@ -44,24 +45,24 @@ theoremₛ dj_consistent_l :
   let ρ : Env M 5 := ⟨fun i => [δ,S,U,T,f].get i,fun _ => T⟩
   have read i A : φ.denote ρ i A ↔ Dj_consistent_d δ S U T f i A :=
     readₛ dj_consistent_sat_l Z.1 ..
-  obtain_dep ⟨g,fg,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := δ) (Y := L) (by
+  haveₛ⟨g,fg,pick⟩ := ZFC.uniformize_formula_l I C φ ρ (X := δ) (Y := L) (by
     intro i _
     by_cases found : ∃ X, M.MemberSubset X δ ∧ Rd_entry_d X i f
-    · obtain_dep ⟨X,xd,xi⟩ := found
+    · haveₛ⟨X,xd,xi⟩ := found
       have cx := ct.transitive_l Z (inj.1.input_mem_of_pairMember xi)
       by_cases xu : M.mem X U
-      · obtain_dep ⟨_,D,cd,hit⟩ := (u X).mp xu
+      · haveₛ⟨_,D,cd,hit⟩ := (u X).mp xu
         exact ⟨D,(pow D).mpr cd.1.1,(read i D).mpr ⟨cd,fun Y _ _ yi a ha ad =>
           inj.2 X Y i xi yi ▸ iff_of_true xu (hit a ha ad)⟩⟩
-      · obtain_dep ⟨D,cd,avoid⟩ := (u.decide_l xd (no X cx)).resolve_left xu
+      · haveₛ⟨D,cd,avoid⟩ := (u.decide_l xd (no X cx)).resolve_left xu
         exact ⟨D,(pow D).mpr cd.1.1,(read i D).mpr ⟨cd,fun Y _ _ yi a ha ad =>
           inj.2 X Y i xi yi ▸ iff_of_false xu (avoid a ha ad)⟩⟩
     · exact ⟨δ,(pow δ).mpr (fun _ h => h),(read i δ).mpr ⟨oc_self_club_l reg.isLimitOrdinal,
         fun X _ xd xi => (found ⟨X,xd,xi⟩).elim⟩⟩)
-  obtain_dep ⟨H,ch,diag⟩ := oc_diagonal_club_l I Z hw wd reg (fn0_of_function_l k fg)
+  haveₛ⟨H,ch,diag⟩ := oc_diagonal_club_l I Z hw wd reg (fn0_of_function_l k fg)
     (fun i A ia => ((read i A).mp (pick i A ia)).1)
   refine ⟨H,ch,fun α ha ah X i ia xd xi => ?_⟩
-  obtain_dep ⟨A,_,ii⟩ := fg.2.2 i (inj.1.output_mem_of_pairMember xi)
+  haveₛ⟨A,_,ii⟩ := fg.2.2 i (inj.1.output_mem_of_pairMember xi)
   exact ((read i A).mp (pick i A ii)).2 X (inj.1.input_mem_of_pairMember xi) xd xi α ha
     (((diag α).mp ah).2 i A ia ii)
 
@@ -84,7 +85,7 @@ include pow num early
 omit ct inj in
 theoremₛ dj_stationary_amen_l : Dj_amen_d k ω δ U := by
   rintro T ⟨ct,f,cf,inj⟩
-  obtain_dep ⟨H,ch,same⟩ := fillₛ dj_consistent_l via []
+  haveₛ⟨H,ch,same⟩ := dj_consistent_l via []
   obtainₛ A, part := ⟪α ∈ S | α ∈ H⟫
   have au := (u A).mpr ⟨fun α h => stat.1 α ((part α).mp h).1,H,ch,fun α h ah => (part α).mpr ⟨h,ah⟩⟩
   obtainₛ W, read := ⟪i ∈ δ | ∃ X ∈ T, X ⊆ δ ∧ rd_entry0_sat_l(X,i,f) ∧ X ∈ U⟫
@@ -100,15 +101,15 @@ theoremₛ dj_stationary_amen_l : Dj_amen_d k ω δ U := by
       delta0 := deltaₛ .existsMem _ (.conj (.atom ..) (.conj (rd_entry0_delta_l ..) (.mem ..))) }
     let ρ : Env M 4 := ⟨fun i => [δ,T,f,α].get i,fun _ => α⟩
     have sat i : φ.toUnarySchema.denote ρ i ↔ Dj_col_d δ T f α i := readₛ dj_col_sat_l Z.1 ..
-    obtain_dep ⟨B,cb,sep⟩ := ca.sep_l Z hw φ ρ (by rowₛ)
-    obtain_dep ⟨y,yp,b,ba,yb,eq⟩ := early α ha B (fun i ib => ((sep i).mp ib).1) cb
+    haveₛ⟨B,cb,sep⟩ := ca.sep_l Z hw φ ρ (by rowₛ)
+    haveₛ⟨y,yp,b,ba,yb,eq⟩ := early α ha B (fun i ib => ((sep i).mp ib).1) cb
     refine ⟨y,yp,b,ba,yb,fun i ia => Iff.trans ?_ (eq i ia)⟩
     constructor
     · intro iw
-      obtain_dep ⟨_,X,xt,xd,xi,xu⟩ := (read i).mp iw
+      haveₛ⟨_,X,xt,xd,xi,xu⟩ := (read i).mp iw
       exact (sep i).mpr ⟨ia,(sat i).mpr ⟨X,xt,xd,xi,(same α ha ah X i ia xd xi).mp xu⟩⟩
     · intro ib
-      obtain_dep ⟨X,xt,xd,xi,ax⟩ := (sat i).mp ((sep i).mp ib).2
+      haveₛ⟨X,xt,xd,xi,ax⟩ := (sat i).mp ((sep i).mp ib).2
       exact (read i).mpr ⟨inj.1.output_mem_of_pairMember xi,X,xt,xd,xi,
         (same α ha ah X i ia xd xi).mpr ax⟩
   let φ : Delta0UnarySchema 3 := {
@@ -116,11 +117,11 @@ theoremₛ dj_stationary_amen_l : Dj_amen_d k ω δ U := by
     delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (rd_entry0_delta_l ..)) }
   let ρ : Env M 3 := ⟨Fin.cases δ (Fin.cases f (fun _ => W)),fun _ => T⟩
   have sat X : φ.toUnarySchema.denote ρ X ↔ Dj_take_d δ f W X := readₛ dj_take_sat_l Z.1 ..
-  obtain_dep ⟨V,cv,sep⟩ := ct.sep_l Z hw φ ρ (by rowₛ [((pow W).mp wp).2])
+  haveₛ⟨V,cv,sep⟩ := ct.sep_l Z hw φ ρ (by rowₛ [((pow W).mp wp).2])
   refine ⟨V,cv,ra_cut_iff_l.mpr (fun X => (sep X).trans (and_congr_right fun xt => (sat X).trans ?_))⟩
   constructor
   · rintro ⟨_,i,iw,xi⟩
-    obtain_dep ⟨_,Y,_,_,yi,yu⟩ := (read i).mp iw
+    haveₛ⟨_,Y,_,_,yi,yu⟩ := (read i).mp iw
     balance [inj.2]
   · intro xu
     chaseₛ [inj] at X as ⟨i,id,xi⟩
@@ -131,7 +132,7 @@ omit ct inj no u in
 /-- 只要 K 的全部初段可按早期编号读出，S 就有一个来自 K 的平稳分裂。 -/
 theoremₛ dj_early_split_l (none : ¬ Im_measurable_d Z) :
     ∃ A, Dj_core_d k ω A ∧ Oc_splits_d δ S A := by
-  obtain_dep ⟨V,hv⟩ := oc_slice_exists_l Z δ S
+  haveₛ⟨V,hv⟩ := oc_slice_exists_l Z δ S
   apply Classical.byContradiction
   intro fail
   exact fail (dj_slice_split_l C hw wd reg stat hv none

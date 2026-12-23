@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.DefinedClasses
 import YesMetaZFC.Model.SetTheory.Embedding.Theory
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 反向初等嵌入
 
@@ -29,8 +30,8 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
       (gh_sg_m hw).model.PairMember (gh_sg_m hw).pair_l y a i := by
   let B := gh_sg_m hw
   let I := B.pair_l
-  obtain_dep ⟨hA,hR,hφ,ha,map,row⟩ := h
-  obtain_dep ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
+  haveₛ⟨hA,hR,hφ,ha,map,row⟩ := h
+  haveₛ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
   have KZ := map.native_models_l B.zf hw M.spec K.spec MZ
   have cK := gh_zfc_wf_l SG_set.mem_wf K KZ
@@ -39,11 +40,11 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
   let KP₁ := ZF.modelsKP (ZFC.models_zf_l KZ)
   letₛ ω := ⟪ωₛ[M.native_l]⟫
   letₛ κ := ⟪ωₛ[K.native_l]⟫
-  obtain_dep ⟨f,pe,hf⟩ := map.project_l I B.zf hw M.spec K.spec
+  haveₛ⟨f,pe,hf⟩ := map.project_l I B.zf hw M.spec K.spec
   have fm (x y : M.native_l.Domain) : M.native_l.mem x y ↔ K.native_l.mem (f x) (f y) :=
     map.relation_l I B.zf hw M.spec K.spec (hf x) (hf y)
   have cover (x : K.native_l.Domain) : B.model.mem x.val M.carrier := by
-    obtain_dep ⟨_,_,_,_,read⟩ := hA
+    haveₛ⟨_,_,_,_,read⟩ := hA
     exact ((read x.val).mp x.property).1
   have hJ : M.defines_rel_d w j := by
     refine_pack ⟨map.1.1.1.1,φ,a,hφ,ha,fun x y => ?_⟩
@@ -54,12 +55,12 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
       exact ⟨hx,hy,(row x y hx hy).mp p⟩
     · exact fun ⟨hx,hy,p⟩ => (row x y hx hy).mpr p
   let V := B.inside_l M cM ω hω
-  obtain_dep ⟨A,AZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
-  obtain_dep ⟨_,J,_,jV⟩ := gh_sg_def_rel_l hw MZ.1 hJ A e eo em A.spec.2.1
-  obtain_dep ⟨_,R,_,rV⟩ := gh_sg_def_rel_l hw MZ.1 hR A e eo em A.spec.2.1
+  haveₛ⟨A,AZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
+  haveₛ⟨_,J,_,jV⟩ := gh_sg_def_rel_l hw MZ.1 hJ A e eo em A.spec.2.1
+  haveₛ⟨_,R,_,rV⟩ := gh_sg_def_rel_l hw MZ.1 hR A e eo em A.spec.2.1
   have system (P : Nat → Prop) : Mv_ssy_d M.native_l P ↔ Mv_ssy_d K.native_l P := by
     refine ⟨fun ⟨x,hx⟩ => ⟨f x,fun n => ?_⟩,?_⟩
-    · obtain_dep ⟨t,nt⟩ := num_exists_l MP n
+    · haveₛ⟨t,nt⟩ := num_exists_l MP n
       exact (gh_trace_at_l KZ.1 ((gh_pe_num_l pe n).mp nt)).trans
         ((fm t x).symm.trans ((gh_trace_at_l MZ.1 nt).symm.trans (hx n)))
     · rintro ⟨x,hx⟩
@@ -71,7 +72,7 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
         have bx : (e b).val = x.val := congrArg (fun p : M.native_l.Domain => p.val) hb
         constructor
         · intro hy
-          obtain_dep ⟨a,ha,jy,ry⟩ := hy
+          haveₛ⟨a,ha,jy,ry⟩ := hy
           let y : A.native_l.Domain := ⟨a,ha⟩
           have jy := (jV u y u.property y.property).mp jy
           have eq := map.1.1.1.2 _ _ _ (hf (e u)) jy
@@ -85,7 +86,7 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
           exact ⟨y.val,y.property,(jV u y u.property y.property).mpr (eq.symm ▸ hf (e u)),
             (rV y b y.property b.property).mpr (eq.symm ▸ bx.symm ▸ hx)⟩
       refine ⟨s,fun n => ?_⟩
-      obtain_dep ⟨u,nu⟩ := num_exists_l (ZF.modelsKP (ZFC.models_zf_l AZ)) n
+      haveₛ⟨u,nu⟩ := num_exists_l (ZF.modelsKP (ZFC.models_zf_l AZ)) n
       let η : Env A.native_l 1 := ⟨fun _ => u,fun _ => u⟩
       have inj : Function.Injective (Subtype.val : A.native_l.Domain → V.model.Domain) :=
         fun _ _ eq => Subtype.ext eq
@@ -101,9 +102,9 @@ theoremₛ gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega 
   obtainₛ k from Kc
   let a₀ : M.native_l.Domain := ⟨a,ha⟩
   have agree := GhTruth.gh_pe_point_l MZ.1 KZ.1 pe a₀
-  obtain_dep ⟨g,⟨gi,go⟩,gm,ga⟩ := gh_pointed_iso_l KP₁ MP hκ hω Ks Ms
+  haveₛ⟨g,⟨gi,go⟩,gm,ga⟩ := gh_pointed_iso_l KP₁ MP hκ hω Ks Ms
     (fun P => (system P).symm) k m hk hm [(f a₀,a₀)] agree.symm_l
-  obtain_dep ⟨i,bi,read⟩ := gh_sg_bij_l hw (X := K.carrier) (Y := M.carrier) g gi go
+  haveₛ⟨i,bi,read⟩ := gh_sg_bij_l hw (X := K.carrier) (Y := M.carrier) g gi go
   refine ⟨i,(f a₀).val,⟨bi,?_⟩,hf a₀,(read _ _).mpr ?_⟩
   · intro x y p q hx hy
     obtain ⟨s,rfl,rfl⟩ := (read x p).mp hx

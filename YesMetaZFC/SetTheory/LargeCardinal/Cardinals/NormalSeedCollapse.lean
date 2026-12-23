@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.DerivedPredicate
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递源上由实际种子求值的正规超幂 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -18,12 +19,12 @@ private theoremₛ nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z}
     (hf : Sfun_d X D f) (hg : Sfun_d X D g) (hy : Ee_value_d j a f y) (hz : Ee_value_d j a g z) :
     (Rp_eq_d X U f g ↔ y = z) ∧ (Rp_rel_d I X U R f g ↔ M.mem y z) := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨fX,A,hA,ff⟩ := hf
-  obtain_dep ⟨gX,B,hB,fg⟩ := hg
+  haveₛ⟨fX,A,hA,ff⟩ := hf
+  haveₛ⟨gX,B,hB,fg⟩ := hg
   chaseₛ [map.1] at A as ⟨A',_,aa⟩
   chaseₛ [map.1] at B as ⟨B',_,bb⟩
-  obtain_dep ⟨f',jf,af⟩ := hy
-  obtain_dep ⟨g',jg,ag⟩ := hz
+  haveₛ⟨f',jf,af⟩ := hy
+  haveₛ⟨g',jg,ag⟩ := hz
   have ff' := (map.function_l Z hw tx ty src dst dd aa jf).mp ff
   have fg' := (map.function_l Z hw tx ty src dst dd bb jg).mp fg
   have atom (b : Bool) :
@@ -54,7 +55,7 @@ private theoremₛ nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z}
         cases b
         · exact ((src.2 x t).mp e).2.2
         · exact e
-    obtain_dep ⟨T,tX,ts⟩ := sc_separate_source_l I Z hw tx src theory φ.toUnarySchema φ.delta0 ρ
+    haveₛ⟨T,tX,ts⟩ := sc_separate_source_l I Z hw tx src theory φ.toUnarySchema φ.delta0 ρ
       (by rowₛ) (map.1.1.input_mem_of_pairMember dd)
     chaseₛ [map.1] at T as ⟨T',_,tt⟩
     let e : Fin 5 → Fin 7 := Fin.cases 0 (fun i => i.succ.succ.succ)
@@ -77,7 +78,7 @@ private theoremₛ nm_seed_atoms_l {ω c d X R Y S j D D' a U f g y z}
           (fn0_function_l kp ff').1.2 a x y hx af ▸ (fn0_function_l kp fg').1.2 a t z ht ag ▸ h,
           fun h => ⟨y,(ff'.bound_l af).2,z,(fg'.bound_l ag).2,af,ag,h⟩⟩))
     refine ⟨fun ⟨V,hV,v⟩ => yes.mp ?_,fun h => ⟨T,yes.mpr h,fun x hx => (src₀ x).mp ((ts x).mp hx).2⟩⟩
-    obtain_dep ⟨vd,V',vv,av⟩ := (trace V).mp hV
+    haveₛ⟨vd,V',vv,av⟩ := (trace V).mp hV
     have vt := (map.subset_l Z hw tx ty src dst vv tt).mp fun x hx => (ts x).mpr ⟨vd x hx,(src₀ x).mpr (v x hx)⟩
     exact (trace T).mpr ⟨fun x hx => ((ts x).mp hx).1,T',tt,vt a av⟩
   exact ⟨(rp_atom_eq_l I (R := R)).symm.trans (atom true),atom false⟩
@@ -97,9 +98,9 @@ theoremₛ nm_seed_collapse_l ..
   have emb : Spred_emb_d I ω X o Y o j :=
     ⟨c,R,d,S,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
   obtainₛ y from dst.1.2.1
-  obtain_dep ⟨f,hf,ff,_⟩ := generate y hy
-  obtain_dep ⟨F,fam⟩ := rp_family_exists_l kp D X X
-  obtain_dep ⟨c₀,p,C,T,model⟩ := rp_model_exists_l I Z base (fun f hf => ((fam f).mp hf).2)
+  haveₛ⟨f,hf,ff,_⟩ := generate y hy
+  haveₛ⟨F,fam⟩ := rp_family_exists_l kp D X X
+  haveₛ⟨c₀,p,C,T,model⟩ := rp_model_exists_l I Z base (fun f hf => ((fam f).mp hf).2)
     ⟨f,(fam f).mpr ⟨hf,ff⟩⟩ R
   have sf f b (fb : Rd_entry_d f b p) :=
     let h := (fam f).mp (by chaseₛ [model.map.projection])
@@ -110,18 +111,18 @@ theoremₛ nm_seed_collapse_l ..
   obtainₛ (point) k, fk, graph := ⟪b ∈ C ↦ y ∈ Y | ∃ f, Rd_entry_d(f, b, p) ∧ Ee_value_d(j, a, f, y)⟫ using I
   case value =>
     intro b hb
-    obtain_dep ⟨f,fb⟩ := (model.map.range b).mp hb
-    obtain_dep ⟨y, hz, fy, _⟩ := eval f b fb
+    haveₛ⟨f,fb⟩ := (model.map.range b).mp hb
+    haveₛ⟨y, hz, fy, _⟩ := eval f b fb
     refine ⟨y, hz, ⟨f,fb,fy⟩, ?_⟩
     intro z bz
-    obtain_dep ⟨g,gb,gz⟩ := bz
+    haveₛ⟨g,gb,gz⟩ := bz
     exact (atoms fb gb fy gz).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
   have iso : Wc_iso_d C T Y k := by
     refine ⟨ty,fn0_of_function_l kp fk,?_,?_,?_⟩
     · balance via [model.map.projection.2]
     · intro b _ e _ y _ by₀ ey
-      obtain_dep ⟨_,f,fb,fy⟩ := (graph b y).mp by₀
-      obtain_dep ⟨_,g,ge,gy⟩ := (graph e y).mp ey
+      haveₛ⟨_,f,fb,fy⟩ := (graph b y).mp by₀
+      haveₛ⟨_,g,ge,gy⟩ := (graph e y).mp ey
       exact (rp_kernel_l I Z.1 base model.map fb ge).mpr ((atoms fb ge fy gy).1.mpr rfl)
     · balance via [model]
   have elem := smap_of_iso_l I Z hw model.code dst.1 (iso.bijection_l kp) (fun b e y z by₀ ez =>
@@ -138,8 +139,8 @@ theoremₛ nm_seed_collapse_l ..
     obtainₛ v from nD
     exact (model.map.functions f (by chaseₛ [model.map.projection])).bound_l (cf v hv) |>.2
   chaseₛ [map.1] at x as ⟨z,_,xz⟩
-  obtain_dep ⟨_,g,gb,gy⟩ := (graph b y).mp by₀
-  obtain_dep ⟨v,_,fv,_⟩ := eval f b fb
+  haveₛ⟨_,g,gb,gy⟩ := (graph b y).mp by₀
+  haveₛ⟨v,_,fv,_⟩ := eval f b fb
   have eq := (atoms fb gb fv gy).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
   exact (ed_constant_value_l Z hw emb tx ty (by chaseₛ) (sf f b fb) cf xz (eq ▸ fv)).symm ▸ xz
 

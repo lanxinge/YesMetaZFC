@@ -30,10 +30,10 @@ theoremₛ Ra_delta_map_d.fixed_low_l (m : Ra_delta_map_d k T T g) (xy : Rd_entr
   apply m.fixed_relation_l Z xy vv fix
   constructor
   · intro p px
-    obtain_dep ⟨b,_,c,_,tag⟩ := rel p px
+    haveₛ⟨b,_,c,_,tag⟩ := rel p px
     balance via []
   · rintro b c ⟨p,tag,px⟩
-    obtain_dep ⟨_,bv,_,cv,tag'⟩ := rel p px
+    haveₛ⟨_,bv,_,cv,tag'⟩ := rel p px
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
     exact ⟨bv,cv⟩
 
@@ -44,11 +44,11 @@ theoremₛ Ra_fin_map_d.fixed_closed_l {C} (fin : Ra_fin_map_d k T V T V g)
   constructor
   · intro op x y z xc yc zc w val
     have wt := cl.1 op x y z (mem x xc) (mem y yc) (mem z zc) w val
-    obtain_dep ⟨u,_,wu⟩ := fin.inject.1.2.2 w wt
+    haveₛ⟨u,_,wu⟩ := fin.inject.1.2.2 w wt
     have hit := fin.rud op ((read _).mp xc) ((read _).mp yc) ((read _).mp zc) wu val
     exact (read w).mpr (rd_fun_unique_l Z.1 hit val ▸ wu)
   · intro x xc y cut
-    obtain_dep ⟨z,_,yz⟩ := fin.inject.1.2.2 y (cl.2 x (mem x xc) y cut)
+    haveₛ⟨z,_,yz⟩ := fin.inject.1.2.2 y (cl.2 x (mem x xc) y cut)
     exact (read y).mpr (ra_cut_unique_l Z.1 (fin.cut ((read _).mp xc) yz cut) cut ▸ yz)
 
 variable (gap : Dj_active_gap_d η B θ T V a W Y)
@@ -57,18 +57,18 @@ include gap m oe fix
 
 theoremₛ Dj_active_gap_d.fixed_l : Rd_entry_d W W g := by
   have wt := gap.inside W (ja_step_spec_l K gap.step).2.2
-  obtain_dep ⟨b,ob,lt⟩ := m.level
+  haveₛ⟨b,ob,lt⟩ := m.level
   have cl := ja_value_closed_l K ob lt
   have at' := ra_index_mem_l K gap.ordinal gap.level wt m.trans cl.1
-  obtain_dep ⟨d,_,ad⟩ := (m.inject_l Z).1.2.2 a at'
-  obtain_dep ⟨Q,_,wq⟩ := (m.inject_l Z).1.2.2 W wt
-  obtain_dep ⟨_,_,_,_,sx,sy,map⟩ := m.graph
+  haveₛ⟨d,_,ad⟩ := (m.inject_l Z).1.2.2 a at'
+  haveₛ⟨Q,_,wq⟩ := (m.inject_l Z).1.2.2 W wt
+  haveₛ⟨_,_,_,_,sx,sy,map⟩ := m.graph
   obtain ⟨od,lq⟩ := map.level_l I Z sx sy m.trans m.trans cl ad wq gap.ordinal gap.level
   have delta : Ra_delta_map_d k T T g := ⟨m.inject_l Z,fun {_ _} => m.delta_l Z⟩
   rcases KP.ordinal_trichotomy_l k gap.ordinal od with rfl | up | down
   · exact ja_value_unique_l K lq gap.level ▸ wq
-  · obtain_dep ⟨v,ve,x,xy,small,out⟩ := gap.new
-    obtain_dep ⟨y,_,edge⟩ := delta.inject.1.2.2 x (gap.inside x xy)
+  · haveₛ⟨v,ve,x,xy,small,out⟩ := gap.new
+    haveₛ⟨y,_,edge⟩ := delta.inject.1.2.2 x (gap.inside x xy)
     have xx := delta.fixed_low_l Z edge (fix _ ve) (fun z zv => fix z (oe.transitive v ve z zv)) small
     subst y
     have xq := (ja_value_equation_l K lq x).mpr ⟨a,up,W,gap.level,Y,gap.step,xy⟩
@@ -80,8 +80,8 @@ theoremₛ Dj_active_gap_d.program_l (t : Ra_measured_m k ω θ V W Y P)
   obtainₛ C,cut := ⟪x ∈ T | rd_entry0_sat_l(x,x,g)⟫
   have read x : M.mem x C ↔ Rd_entry_d x x g :=
     (cut x).trans (and_iff_right_of_imp fun h => (m.inject_l Z).1.input_mem_of_pairMember h)
-  obtain_dep ⟨_,ob,lt⟩ := m.level
-  obtain_dep ⟨_,_,_,_,sx,sy,map⟩ := m.graph
+  haveₛ⟨_,ob,lt⟩ := m.level
+  haveₛ⟨_,_,_,_,sx,sy,map⟩ := m.graph
   have fin := map.fin_map_l k sx sy m.trans m.trans
   have cl := fin.fixed_closed_l Z (ja_value_closed_l K ob lt) read
   exact (read F).mp (t.local_l Z cl ((read _).mpr (gap.fixed_l Z m oe fix)) ((read _).mpr m.move) nf)

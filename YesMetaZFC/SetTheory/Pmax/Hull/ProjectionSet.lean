@@ -63,7 +63,7 @@ theoremₛ mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A'}
   let v : K₀.Domain := ⟨D,dK⟩
   have p₀ := (decode v).mpr (fun _ => Iff.rfl)
   have transfer := smap_source_l I Z hw src.1 dst.1 map (.existsE φ) closed ρ η graph
-  obtain_dep ⟨u,pu⟩ := (Formula.satisfies_exists_iff _ _).mp
+  haveₛ⟨u,pu⟩ := (Formula.satisfies_exists_iff _ _).mp
     (transfer.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨v,p₀⟩))
   chaseₛ [map.1, u.property] at u.val as ⟨E,eK,ue⟩
   let e : K₀.Domain := ⟨E,eK⟩

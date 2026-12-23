@@ -29,8 +29,7 @@ include hw oa lx hs same og ord seed hull
 theoremₛ Ra_sw_hull_d.names_l (cu : Rd_closed_d U) (du : M.MemberSubset D U)
     (wu : M.MemberSubset ω U) (ux : M.MemberSubset U X) (yh : M.mem y H) :
     ∃ w, M.mem w U ∧ Rnm_name_d k X B p w y := by
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,uniq⟩ :=
-    (fillₛ hull.defined_l via [])
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,uniq⟩ := hull.defined_l via []
   have amen := ja_value_closed_l K oa (ja_value_congr_l K oa lx same)
   have px := hull.2.1.1 p (hull.1 p ((seed p).mpr (.inr rfl)))
   exact rnm_program_name_l Z hw oa lx hs amen cu wu (fun _ h => h) ux px
@@ -39,13 +38,13 @@ theoremₛ Ra_sw_hull_d.names_l (cu : Rd_closed_d U) (du : M.MemberSubset D U)
 theoremₛ Ra_sw_hull_d.bounded_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d V ν U)
     (ux) (du : M.mem D U) (small : Rnm_small_d k ω c X p U ν) :
     ∃ b, M.mem b ν ∧ ∀ y, M.mem y ν → M.mem y H → M.mem y b := by
-  obtain_dep ⟨δ,dn,Y,ly,dy⟩ := (ja_limit_l K lim lu D).mp du
+  haveₛ⟨δ,dn,Y,ly,dy⟩ := (ja_limit_l K lim lu D).mp du
   have yu := ja_value_mem_l K dn ly lu
-  obtain_dep ⟨b,bn,bound⟩ := small Y yu
+  haveₛ⟨b,bn,bound⟩ := small Y yu
   refine ⟨b,bn,?_⟩
   intro y yn yh
   have yx : M.MemberSubset Y X := fun z h => ux _ (ja_value_trans_l K lu _ yu z h)
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,uniq⟩ :=
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,uniq⟩ :=
     hull.defined_l Z hw oa lx hs same og ord seed (ja_value_closed_l K (lim.1.mem dn) ly).1
       (ja_value_trans_l K ly D dy) (ja_nat_subset_l Z hw ly dy) yx yh
   balance [bound]

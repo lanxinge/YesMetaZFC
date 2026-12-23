@@ -21,7 +21,7 @@ set_predicate Bh_elem_d / bh_elem_m (ω U Z) in M using I :=
   ⟪∃ c R d S, bh_mem(c, U, R) ∧ bh_sub(c, d, U, R, Z, S) ∧ bh_elementary(ω, c, d)⟫
 
 theoremₛ Bh_elem_d.subset_l {ω U Z} (h : Bh_elem_d I ω U Z) : M.MemberSubset Z U := by
-  obtain_dep ⟨_,_,_,_,_,sub,_⟩ := h
+  haveₛ⟨_,_,_,_,_,sub,_⟩ := h
   exact sub.subset
 
 set_predicate Bh_extension_d / bh_extension_m (ω κ K U E Z) in M using I :=

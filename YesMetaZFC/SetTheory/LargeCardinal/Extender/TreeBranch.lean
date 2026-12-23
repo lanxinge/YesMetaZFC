@@ -8,6 +8,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.Copy
 import YesMetaZFC.Model.SetTheory.ReducedPower.Restriction
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
 import YesMetaZFC.Model.SetTheory.Source.OmegaClosed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对于源模型的有限支撑测度族
 
@@ -83,7 +84,7 @@ theoremₛ Ea_agree_d.mono_l (hZF) {ω κ μ X Y}
 theoremₛ Em_source_d.at_l (hE) {ω κ L X F a U n D : M.Domain}
     (h : Em_source_d ω κ L X F) (ha : Rd_entry_d a U F) (hn : Fn0_d n L a)
     (hD : Ep_space_d κ n D) : Sf_ultra_d X D U := by
-  obtain_dep ⟨m, E, _, hm, he, hu⟩ := h.measure a U ha
+  haveₛ⟨m, E, _, hm, he, hu⟩ := h.measure a U ha
   have en := hm.domain_eq_l hE hn
   subst m
   exact hE.eq_of_same_members E D (fun s => (he s).trans (hD s).symm) ▸ hu
@@ -92,7 +93,7 @@ theoremₛ Em_family_d.source_l (hKP : M.Models KP) {ω κ L F}
     (powers : ∀ n D, M.mem n ω → Ep_space_d κ n D → ∃ P, M.IsPowerSetOf P D)
     (h : Em_family_d ω κ L F) (X) : Em_source_d ω κ L X F := by
   refine ⟨h.total, h.function, fun a U ha => ?_⟩
-  obtain_dep ⟨n, D, hn, hna, hd, hu⟩ := h.measure a U ha
+  haveₛ⟨n, D, hn, hna, hd, hu⟩ := h.measure a U ha
   exact_pack ⟨n, D, hn, hna, hd, by balance [hu.source_l, powers]⟩
 
 theoremₛ Es_coherent_d.source_l (I : kpair_convention_l.Interpretation M) {ω κ L F}
@@ -102,7 +103,7 @@ theoremₛ Es_coherent_d.source_l (I : kpair_convention_l.Interpretation M) {ω 
 theoremₛ Em_source_d.transfer_l {ω κ L X Y F : M.Domain} (h : Em_source_d ω κ L X F)
     (agree : Ea_agree_d ω κ X Y) : Em_source_d ω κ L Y F := by
   refine ⟨h.total, h.function, fun a U ha => ?_⟩
-  obtain_dep ⟨n, D, hn, hna, hd, hu⟩ := h.measure a U ha
+  haveₛ⟨n, D, hn, hna, hd, hu⟩ := h.measure a U ha
   exact_pack ⟨n, D, hn, hna, hd, hu.transfer_l (fun A hA => agree n D A hn hd hA)⟩
 
 theoremₛ Ec_source_d.transfer_l (hZF) {ω κ L X Y F}
@@ -140,8 +141,8 @@ theoremₛ ep_component_pair_l (hE : Extensional M) {ω κ L X R S F a c d}
       M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ Rd_entry_d a U F ∧
       (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f) ∧
       Rp_model_d I D X U R c G p C T ∧ Rp_model_d I D X U S d G p C V := by
-  obtain_dep ⟨n, D, U, G, p, C, T, hnω, hn, hD, haU, hG, hm⟩ := hc
-  obtain_dep ⟨n', D', U', G', p', C', T', _, hn', hD', haU', hG', hm'⟩ := hd
+  haveₛ⟨n, D, U, G, p, C, T, hnω, hn, hD, haU, hG, hm⟩ := hc
+  haveₛ⟨n', D', U', G', p', C', T', _, hn', hD', haU', hG', hm'⟩ := hd
   have e := hn'.domain_eq_l hE hn
   subst n'
   have e := hE.eq_of_same_members D' D (fun s => (hD' s).trans (hD s).symm)
@@ -159,7 +160,7 @@ theoremₛ ep_component_pair_l (hE : Extensional M) {ω κ L X R S F a c d}
 theoremₛ ep_component_unique_l (hE) {ω κ L X R F a c d}
     (hF hc)
     (hd : Ep_component_d I ω κ L X R F a d) : c = d := by
-  obtain_dep ⟨_, D, U, G, p, C, T, T', _, _, _, _, _, hm, hm'⟩ := ep_component_pair_l I hE hF hc hd
+  haveₛ⟨_, D, U, G, p, C, T, T', _, _, _, _, _, hm, hm'⟩ := ep_component_pair_l I hE hF hc hd
   balance [hm.unique_l]
 
 variable (hZF : M.Models ZF)
@@ -174,9 +175,9 @@ theoremₛ ep_components_l {ω κ K L X R F J}
     ⟪a ∈ J ↦ c | Ep_component_d(ω, κ, L, X, S, F, a, c)⟫ using I₀
   case total =>
     intro a ha
-    obtain_dep ⟨n, hn, hna⟩ := hJ a ha
-    obtain_dep ⟨U, haU⟩ := hF.total n a hn hna
-    obtain_dep ⟨n', D, _, hna', hD, hU⟩ := hF.measure a U haU
+    haveₛ⟨n, hn, hna⟩ := hJ a ha
+    haveₛ⟨U, haU⟩ := hF.total n a hn hna
+    haveₛ⟨n', D, _, hna', hD, hU⟩ := hF.measure a U haU
     have en := hna'.domain_eq_l hZF.1 hna
     subst n'
     balance via [h.model_l hZF hn hD hU.base S]
@@ -214,36 +215,36 @@ theoremₛ ep_map_l (hZF : M.Models ZF) {ω κ K L X R F a b c d m n q}
       (∀ B D, Rd_entry_d B D j ↔ M.mem B C ∧ M.mem D E ∧ Ep_arrow_d ω κ L X a b B D) ∧
       ∀ B D, Rd_entry_d B D j → ∀ f, M.mem f B → ∃ g, M.mem g D ∧ Ep_pull_d κ X m n q f g := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨m', D₀, U, G₀, p₀, C, S, _, ha, hD₀, haU, hG₀, hM₀⟩ := haM
-  obtain_dep ⟨n', D₁, V, G₁, p₁, E, T, _, hb', hD₁, hbV, hG₁, hM₁⟩ := hbM
+  haveₛ⟨m', D₀, U, G₀, p₀, C, S, _, ha, hD₀, haU, hG₀, hM₀⟩ := haM
+  haveₛ⟨n', D₁, V, G₁, p₁, E, T, _, hb', hD₁, hbV, hG₁, hM₁⟩ := hbM
   have em := ha.domain_eq_l hZF.1 hqa.1
   subst m'
   have en := hb'.domain_eq_l hZF.1 hb
   subst n'
   have hU := hF.at_l hZF.1 haU ha hD₀
   have hV := hF.at_l hZF.1 hbV hb hD₁
-  obtain_dep ⟨t, P, htX, ht, ts, hp, ps⟩ := fillₛ h.family_l via []
+  haveₛ⟨t, P, htX, ht, ts, hp, ps⟩ := h.family_l via []
   obtain ⟨c₀, hm₀⟩ := h.code
-  obtain_dep ⟨Q₀, U', hQ₀, hu, us, model₀⟩ := fillₛ rs_restrict_model_l via
+  haveₛ⟨Q₀, U', hQ₀, hu, us, model₀⟩ := rs_restrict_model_l via
     [h.omega, h.transitive, h.theory, h.space_mem_l hZF hm hD₀]
-  obtain_dep ⟨Q₁, V', hQ₁, hv, vs, model₁⟩ := fillₛ rs_restrict_model_l via
+  haveₛ⟨Q₁, V', hQ₁, hv, vs, model₁⟩ := rs_restrict_model_l via
     [h.omega, h.transitive, h.theory, h.space_mem_l hZF hn hD₁]
   have push : Push_d D₀ D₁ Q₀ Q₁ U' V' t := ⟨ht, fun A hA => by
-    obtain_dep ⟨B, hBX, bs⟩ := sc_pull_l I hZF h.omega h.transitive hm₀ h.theory
+    haveₛ⟨B, hBX, bs⟩ := sc_pull_l I hZF h.omega h.transitive hm₀ h.theory
       (h.space_mem_l hZF hn hD₁) htX ((hQ₀ A).mp hA).1
     have hBQ := (hQ₁ B).mpr ⟨hBX, fun s hs => ((bs s).mp hs).1⟩
-    obtain_dep ⟨B', hB', eq⟩ := hco m n q b a U V A hm hn ((hQ₀ A).mp hA).1 hq hb hqa hbV haU
+    haveₛ⟨B', hB', eq⟩ := hco m n q b a U V A hm hn ((hQ₀ A).mp hA).1 hq hb hqa hbV haU
       (fun r hr => (hD₀ r).mp (((hQ₀ A).mp hA).2 r hr))
     have eB : B' = B := hZF.1.eq_of_same_members B' B fun s => (hB' s).trans
       ⟨fun ⟨hs, r, hr, hsr⟩ => (bs s).mpr ⟨(hD₁ s).mpr hs, r, hr, (ts s r).mpr ⟨(hD₁ s).mpr hs, hsr⟩⟩,
         fun hs => by
-          obtain_dep ⟨hs, r, hr, hsr⟩ := (bs s).mp hs
+          haveₛ⟨hs, r, hr, hsr⟩ := (bs s).mp hs
           exact ⟨(hD₁ s).mp hs, r, hr, ((ts s r).mp hsr).2⟩⟩
     subst B'
     have vr : M.mem B V' ↔ M.mem B V := (vs B).trans ⟨And.right, fun h => ⟨hBQ, h⟩⟩
     have ur : M.mem A U' ↔ M.mem A U := (us A).trans ⟨And.right, fun h => ⟨hA, h⟩⟩
     exact ⟨B, hBQ, bs, vr.trans (eq.trans ur.symm)⟩⟩
-  obtain_dep ⟨P', j, hp', ps', elem, lift⟩ := fillₛ rs_projection_embedding_l via [h.omega, h.transitive, h.theory,
+  haveₛ⟨P', j, hp', ps', elem, lift⟩ := rs_projection_embedding_l via [h.omega, h.transitive, h.theory,
     h.uniform_l hZF hm hD₀, h.uniform_l hZF hn hD₁, h.space_mem_l hZF hm hD₀, h.space_mem_l hZF hn hD₁]
   have eqP := hp'.1.1.eq_of_pairMember_iff hZF.1 hp.1.1 (fun f g => (ps' f g).trans (ps f g).symm)
   subst P'
@@ -263,7 +264,7 @@ theoremₛ ep_map_l (hZF : M.Models ZF) {ω κ K L X R F a b c d m n q}
     chaseₛ as hBC : M.mem B C
     obtainₛ f from (hM₀.map.range B).mp hBC
     have hff := hM₀.map.representative_l I hU.base hf
-    obtain_dep ⟨g, hg, hfg⟩ := any B D hBD f hff
+    haveₛ⟨g, hg, hfg⟩ := any B D hBD f hff
     exact_pack ⟨hBC, by chaseₛ, m, n, q, f, g, hm, hn, hq, hb, hqa, hff, hg, hfg⟩
   · rintro ⟨hBC, hDE, m', n', q', f, g, _, _, hq', hb', hqa', hfB, hgD, hfg⟩
     have en := hb'.domain_eq_l hZF.1 hb
@@ -344,12 +345,12 @@ theoremₛ ep_relation_code_l {ω κ K X R T}
     (source) (hT : M.mem T X) :
     ∃ n z o D C, M.mem n ω ∧ M.mem z ω ∧ M.mem o ω ∧ Ep_space_d κ n D ∧ M.mem C X ∧ M.MemberSubset C D ∧
       ∀ a b, M.mem a κ → M.mem b κ → (Rd_entry_d a b T ↔ ∃ s, M.mem s C ∧ Rd_entry_d z a s ∧ Rd_entry_d o b s) := by
-  obtain_dep ⟨z, hz, hzω⟩ := source.omega.1.1
-  obtain_dep ⟨o, ho, hoω⟩ := source.omega.1.2 z hzω
-  obtain_dep ⟨n, hn, hnω⟩ := source.omega.1.2 o hoω
+  haveₛ⟨z, hz, hzω⟩ := source.omega.1.1
+  haveₛ⟨o, ho, hoω⟩ := source.omega.1.2 z hzω
+  haveₛ⟨n, hn, hnω⟩ := source.omega.1.2 o hoω
   have hzo : z ≠ o := by intro e; subst o; exact hz z ho.predecessor_mem
   have hzn := (hn z).mpr (Or.inl ho.predecessor_mem)
-  obtain_dep ⟨D, hDX, hD⟩ := source.space_l hZF hnω
+  haveₛ⟨D, hDX, hD⟩ := source.space_l hZF hnω
   obtainₛ c from source.code
   let ρ : Env M 4 := ⟨Fin.cases z (Fin.cases o (Fin.cases κ (fun _ => T))), fun _ => z⟩
   let φ : UnarySchema 4 := { code := closedₛ set! (x r z u v) ⟪∃ w ∈ u, ∃ y ∈ u,
@@ -358,7 +359,7 @@ theoremₛ ep_relation_code_l {ω κ K X R T}
       Rd_entry_d z a s ∧ Rd_entry_d o b s ∧ Rd_entry_d a b T := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨C, hCX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
+  haveₛ⟨C, hCX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
@@ -368,10 +369,10 @@ theoremₛ ep_relation_code_l {ω κ K X R T}
       Rd_entry_d z a s ∧ Rd_entry_d o b s ∧ Rd_entry_d a b T := (spec s).trans (and_congr_right fun _ => sat s)
   refine_pack ⟨n, z, o, D, C, hnω, hzω, hoω, hD, hCX, fun s hs => ((code s).mp hs).1, fun a b ha hb => ⟨?_, ?_⟩⟩
   · intro hab
-    obtain_dep ⟨s, hs, hza, hob⟩ := ep_two_values_l hZF hzo hzn hn.predecessor_mem ha hb
+    haveₛ⟨s, hs, hza, hob⟩ := ep_two_values_l hZF hzo hzn hn.predecessor_mem ha hb
     exact ⟨s, (code s).mpr ⟨(hD s).mpr hs, a, ha, b, hb, hza, hob, hab⟩, hza, hob⟩
   · rintro ⟨s, hs, hza, hob⟩
-    obtain_dep ⟨hsD, a', _, b', _, hza', hob', hab⟩ := (code s).mp hs
+    haveₛ⟨hsD, a', _, b', _, hza', hob', hab⟩ := (code s).mp hs
     have fn := fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hsD)
     balance [fn.1.2]
 
@@ -380,7 +381,7 @@ theoremₛ Ea_subset_d.relation_l {ω κ K X R K' Y S T}
     (subsets : Ea_subset_d ω κ X Y) (source)
     (target : Ep_source_d I ω κ K' Y S) (hT)
     (bound : ∀ p, M.mem p T → ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧ KPair_d M p a b) : M.mem T Y := by
-  obtain_dep ⟨n, z, o, D, C, hnω, hzω, hoω, hD, hCX, sub, code⟩ := ep_relation_code_l hZF source hT
+  haveₛ⟨n, z, o, D, C, hnω, hzω, hoω, hD, hCX, sub, code⟩ := ep_relation_code_l hZF source hT
   have hCY := subsets n D C hnω hD sub hCX
   obtainₛ d from target.code
   have hzY := target.transitive ω target.omega_mem z hzω
@@ -389,14 +390,14 @@ theoremₛ Ea_subset_d.relation_l {ω κ K X R K' Y S T}
   let ψ : BinarySchema 3 := { code := closedₛ set! (p s z o κ) ⟪⌜ep_binary_pair_m⌝ₚ(κ, z, o, s, p)⟫ }
   have read s p : ψ.denote η s p ↔ ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧
       Rd_entry_d z a s ∧ Rd_entry_d o b s ∧ KPair_d M p a b := readₛ ep_binary_pair_sat_l hZF.1 ..
-  obtain_dep ⟨B, hBY, product⟩ := (target.algebra_l (ZF.modelsKP hZF)).product κ κ target.cardinal_mem target.cardinal_mem
+  haveₛ⟨B, hBY, product⟩ := (target.algebra_l (ZF.modelsKP hZF)).product κ κ target.cardinal_mem target.cardinal_mem
   let ξ : Env M 4 := ⟨Fin.cases z (Fin.cases o (Fin.cases κ (fun _ => C))), fun _ => z⟩
   let χ : UnarySchema 4 := {
     code := closedₛ set! (p z o κ v) ⟪∃ s ∈ v, ⌜ep_binary_pair_m⌝ₚ(κ, z, o, s, p)⟫ }
   have decoded p : χ.denote ξ p ↔ ∃ s, M.mem s C ∧ ψ.denote η s p := by
     simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, ep_binary_pair_sat_l hZF.1]
     exact exists_congr fun s => and_congr_right fun _ => (read s p).symm
-  obtain_dep ⟨Q, hQY, qs⟩ := sc_separate_source_l I hZF target.omega target.transitive hd target.theory
+  haveₛ⟨Q, hQY, qs⟩ := sc_separate_source_l I hZF target.omega target.transitive hd target.theory
     χ (by
       simp only [schema_read, χ]
       exact .existsMem _ (ep_binary_pair_delta_l ..)) ξ
@@ -405,12 +406,12 @@ theoremₛ Ea_subset_d.relation_l {ω κ K X R K' Y S T}
     rw [qs p, decoded p]
     constructor
     · rintro ⟨_, s, hs, hp⟩
-      obtain_dep ⟨a, ha, b, hb, hza, hob, hp⟩ := (read s p).mp hp
-      obtain_dep ⟨q, hq, hqT⟩ := (code a b ha hb).mpr ⟨s, hs, hza, hob⟩
+      haveₛ⟨a, ha, b, hb, hza, hob, hp⟩ := (read s p).mp hp
+      haveₛ⟨q, hq, hqT⟩ := (code a b ha hb).mpr ⟨s, hs, hza, hob⟩
       exact (kpair_unique_l M hZF.1 hq hp) ▸ hqT
     · intro hpT
-      obtain_dep ⟨a, ha, b, hb, hp⟩ := bound p hpT
-      obtain_dep ⟨s, hsC, hza, hob⟩ := (code a b ha hb).mp ⟨p, hp, hpT⟩
+      haveₛ⟨a, ha, b, hb, hp⟩ := bound p hpT
+      haveₛ⟨s, hsC, hza, hob⟩ := (code a b ha hb).mp ⟨p, hp, hpT⟩
       exact ⟨(product p).mpr ⟨a, ha, b, hb, hp⟩, s, hsC, (read s p).mpr ⟨a, ha, b, hb, hza, hob, hp⟩⟩)
   exact eq ▸ hQY
 
@@ -418,15 +419,15 @@ theoremₛ Ea_subset_d.relation_l {ω κ K X R K' Y S T}
 theoremₛ Ea_subset_d.collapse_l {ω κ K X R K' Y S A T B F}
     (subsets source target) (hA : M.mem A Y) (small : Sc_small_d Y A) (hT bound)
     (h : Wc_iso_d A T B F) : M.mem B Y ∧ M.mem F Y := by
-  obtain_dep ⟨c, model⟩ := target.code
-  obtain_dep ⟨C, G, hC, hG, g⟩ := target.collapse.collapse_l I (ZF.modelsKP hZF) target.transitive model hA
+  haveₛ⟨c, model⟩ := target.code
+  haveₛ⟨C, G, hC, hG, g⟩ := target.collapse.collapse_l I (ZF.modelsKP hZF) target.transitive model hA
     (fillₛ subsets.relation_l via []) small (h.well_founded_l (ZF.modelsKP hZF)) (h.extensional_l hZF.1)
   balance [h.unique_l, h.graph_unique_l]
 
 /-- 诱导隶属关系由源内平方中的有界分离得到，无须另假设关系码属于源。 -/
 theoremₛ Ep_source_d.membership_relation_l {ω κ K Z W c A R}
     (source : Ep_source_d I ω κ K Z W) (hA : M.mem A Z) (hm : Smem_d I c A R) : M.mem R Z := by
-  obtain_dep ⟨P, hPZ, hP⟩ := source.square_l hZF hA
+  haveₛ⟨P, hPZ, hP⟩ := source.square_l hZF hA
   obtain ⟨c₀, hc⟩ := source.code
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : UnarySchema 1 := {
@@ -434,16 +435,16 @@ theoremₛ Ep_source_d.membership_relation_l {ω κ K Z W c A R}
   have sat p : φ.denote ρ p ↔ ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧ KPair_d M p x y ∧ M.mem x y := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
-  obtain_dep ⟨Q, hQZ, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
+  haveₛ⟨Q, hQZ, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem _ _)))) ρ (fun _ => hA) hPZ
   have eq : Q = R := hZF.1.eq_of_same_members Q R (fun p => ⟨fun hp => by
-    obtain_dep ⟨x, hx, y, hy, hpair, hxy⟩ := (sat p).mp ((spec p).mp hp).2
-    obtain_dep ⟨q, hq, hqR⟩ := (hm.2 x y).mpr ⟨hx, hy, hxy⟩
+    haveₛ⟨x, hx, y, hy, hpair, hxy⟩ := (sat p).mp ((spec p).mp hp).2
+    haveₛ⟨q, hq, hqR⟩ := (hm.2 x y).mpr ⟨hx, hy, hxy⟩
     exact kpair_unique_l M hZF.1 hq hpair ▸ hqR, fun hp => by
-    obtain_dep ⟨x, y, hpair⟩ := hm.1.2.2.1 p hp
-    obtain_dep ⟨hx, hy, hxy⟩ := (hm.2 x y).mp ⟨p, hpair, hp⟩
+    haveₛ⟨x, y, hpair⟩ := hm.1.2.2.1 p hp
+    haveₛ⟨hx, hy, hxy⟩ := (hm.2 x y).mp ⟨p, hpair, hp⟩
     exact (spec p).mpr ⟨(hP p).mpr ⟨x, hx, y, hy, hpair⟩, (sat p).mpr ⟨x, hx, y, hy, hpair, hxy⟩⟩⟩)
   exact eq ▸ hQZ
 
@@ -466,11 +467,11 @@ theoremₛ ep_transitive_code_l {ω κ K X R A B F} (source : Ep_source_d I ω �
     ∃ T, M.mem T X ∧
       (∀ p, M.mem p T → ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ KPair_d M p a b) ∧ Wc_iso_d A T B F := by
   have hf := fn0_of_function_l (ZF.modelsKP hZF) bij.1.1
-  obtain_dep ⟨_, C, hCX, hfc⟩ := source.function_l hZF hF
+  haveₛ⟨_, C, hCX, hfc⟩ := source.function_l hZF hF
     (hf.retarget_l fun a b hab => (rd_entry_transitive_l source.transitive hF hab).2)
   obtainₛ c from source.code
   have hAX := sc_function_domain_mem_l hZF source.omega source.transitive hc source.theory hF hf
-  obtain_dep ⟨P, hPX, hP⟩ := source.square_l hZF hAX
+  haveₛ⟨P, hPX, hP⟩ := source.square_l hZF hAX
   let ρ := envₛ[A, C, F]
   let φ : UnarySchema 3 := {
     code := closedₛ set! (p y z R) ⟪∃ x ∈ y, ∃ w ∈ y, ∃ r ∈ z, ∃ s ∈ z, ⌜kpair0_m⌝ₚ(p, x, w) ∧
@@ -479,7 +480,7 @@ theoremₛ ep_transitive_code_l {ω κ K X R A B F} (source : Ep_source_d I ω �
       KPair_d M p a b ∧ Rd_entry_d a x F ∧ Rd_entry_d b y F ∧ M.mem x y := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
-  obtain_dep ⟨T, hTX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
+  haveₛ⟨T, hTX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
@@ -492,7 +493,7 @@ theoremₛ ep_transitive_code_l {ω κ K X R A B F} (source : Ep_source_d I ω �
   · rintro ⟨p, hp, hpT⟩
     chaseₛ
   · intro hxy
-    obtain_dep ⟨p, _, hp⟩ := source.kpair_l hZF (source.transitive A hAX a ha) (source.transitive A hAX b hb)
+    haveₛ⟨p, _, hp⟩ := source.kpair_l hZF (source.transitive A hAX a ha) (source.transitive A hAX b hb)
     exact ⟨p, hp, (spec p).mpr ⟨(hP p).mpr ⟨a, ha, b, hb, hp⟩,
       (sat p).mpr ⟨a, ha, b, hb, x, (hfc.bound_l hax).2, y, (hfc.bound_l hby).2, hp, hax, hby, hxy⟩⟩⟩
 
@@ -500,7 +501,7 @@ theoremₛ ep_transitive_code_l {ω κ K X R A B F} (source : Ep_source_d I ω �
 theoremₛ Ea_subset_d.transitive_l {ω κ K X R K' Y S B F}
     (subsets : Ea_subset_d ω κ X Y) (source)
     (target : Ep_source_d I ω κ K' Y S) (hB hF) (bij : M.IsSetBijectionFromTo I F κ B) : M.mem B Y := by
-  obtain_dep ⟨T, hT, bound, iso⟩ := fillₛ ep_transitive_code_l via []
+  haveₛ⟨T, hT, bound, iso⟩ := ep_transitive_code_l via []
   exact (fillₛ subsets.collapse_l via [target.cardinal_mem, target.cardinal_small_l (ZF.modelsKP hZF)]).1
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -521,12 +522,12 @@ theoremₛ ep_product_index_l {ω κ K X R A B D f g}
     (product : M.IsCartesianProduct I D A B) (hf : M.mem f X) (hg : M.mem g X)
     (fi : Sc_index_d κ A f) (gi : Sc_index_d κ B g) :
     ∃ e, M.mem e X ∧ M.IsSetInjectionFromTo I e D κ := by
-  obtain_dep ⟨q, hq, qi⟩ := source.finite_index_l hZF fi.ordinal
-  obtain_dep ⟨z, hz, hzω⟩ := source.omega.1.1
-  obtain_dep ⟨o, ho, hoω⟩ := source.omega.1.2 z hzω
-  obtain_dep ⟨n, hn, hnω⟩ := source.omega.1.2 o hoω
+  haveₛ⟨q, hq, qi⟩ := source.finite_index_l hZF fi.ordinal
+  haveₛ⟨z, hz, hzω⟩ := source.omega.1.1
+  haveₛ⟨o, ho, hoω⟩ := source.omega.1.2 z hzω
+  haveₛ⟨n, hn, hnω⟩ := source.omega.1.2 o hoω
   have hzo : z ≠ o := by intro eq; subst o; exact hz z ho.predecessor_mem
-  obtain_dep ⟨c, code⟩ := source.code
+  haveₛ⟨c, code⟩ := source.code
   let ρ : Env M 9 := ⟨Fin.cases A (Fin.cases B (Fin.cases f (Fin.cases g
     (Fin.cases κ (Fin.cases z (Fin.cases o (Fin.cases K (fun _ => q)))))))), fun _ => ω⟩
   let φ : BinarySchema 9 := { code := closedₛ set! (y p z u v w a b c d e) ⟪∃ r ∈ z, ∃ s ∈ u,
@@ -538,7 +539,7 @@ theoremₛ ep_product_index_l {ω κ K X R A B D f g}
         Rd_entry_d a x f ∧ Rd_entry_d b y g ∧ Rd_entry_d z x s ∧ Rd_entry_d o y s ∧ Rd_entry_d s i q := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨e, he, fn, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory φ
+  haveₛ⟨e, he, fn, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
@@ -547,19 +548,19 @@ theoremₛ ep_product_index_l {ω κ K X R A B D f g}
     (Fin.cases hA (Fin.cases hB (Fin.cases hf (Fin.cases hg (Fin.cases source.cardinal_mem
       (Fin.cases (source.transitive ω source.omega_mem z hzω) (Fin.cases (source.transitive ω source.omega_mem o hoω)
         (Fin.cases source.finite.mem_l (fun _ => hq))))))))) hD source.cardinal_mem (fun u hu => by
-      obtain_dep ⟨a, ha, b, hb, pair⟩ := (product u).mp hu
-      obtain_dep ⟨x, hx, hax⟩ := fi.total a ha
-      obtain_dep ⟨y, hy, hby⟩ := gi.total b hb
-      obtain_dep ⟨s, sf, sz, so⟩ := ep_two_values_l hZF hzo ((hn z).mpr (Or.inl ho.predecessor_mem)) hn.predecessor_mem hx hy
+      haveₛ⟨a, ha, b, hb, pair⟩ := (product u).mp hu
+      haveₛ⟨x, hx, hax⟩ := fi.total a ha
+      haveₛ⟨y, hy, hby⟩ := gi.total b hb
+      haveₛ⟨s, sf, sz, so⟩ := ep_two_values_l hZF hzo ((hn z).mpr (Or.inl ho.predecessor_mem)) hn.predecessor_mem hx hy
       have hs := ((source.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hnω, by balance [fn0_function_l]⟩
       chaseₛ [qi] at s as ⟨i, hi, hsi⟩
       exact ⟨i, hi, (read u i).mpr ⟨a, ha, b, hb, x, hx, y, hy, s, hs, pair, hax, hby, sz, so, hsi⟩⟩)
   refine ⟨e, he, by balance [fn0_function_l] , fun u v i hu hv => ?_⟩
-  obtain_dep ⟨a, ha, b, hb, x, hx, y, hy, s, hs, up, hax, hby, sz, so, hsi⟩ := (read u i).mp (select u i hu)
-  obtain_dep ⟨a', ha', b', hb', x', hx', y', hy', s', hs', vp, hax', hby', sz', so', hsi'⟩ := (read v i).mp (select v i hv)
+  haveₛ⟨a, ha, b, hb, x, hx, y, hy, s, hs, up, hax, hby, sz, so, hsi⟩ := (read u i).mp (select u i hu)
+  haveₛ⟨a', ha', b', hb', x', hx', y', hy', s', hs', vp, hax', hby', sz', so', hsi'⟩ := (read v i).mp (select v i hv)
   have eq := qi.2 s s' i hsi hsi'
   subst s'
-  obtain_dep ⟨_, _, sf⟩ := ((source.finite_l (ZF.modelsKP hZF)) s).mp hs
+  haveₛ⟨_, _, sf⟩ := ((source.finite_l (ZF.modelsKP hZF)) s).mp hs
   have ex := sf.1.2 z x x' sz sz'
   have ey := sf.1.2 o y y' so so'
   have ea := fi.injective a ha a' ha' x hx hax (ex.symm ▸ hax')
@@ -583,14 +584,14 @@ theoremₛ ec_source_cover_l {ω κ K X R L S A} (source : Ep_source_d I ω κ K
     (hL : M.mem L X) (hωL : M.MemberSubset ω L) (hA : M.mem A X)
     (seq : Fseq_space_d I ω L S) (fn : Fn0_d ω S A) : ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo I f ω L ∧
       ∀ i a j x, Rd_entry_d i a A → Rd_entry_d j x a → ∃ n, Rd_entry_d n x f := by
-  obtain_dep ⟨c, code⟩ := source.code
-  obtain_dep ⟨S', hS', seq'⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
+  haveₛ⟨c, code⟩ := source.code
+  haveₛ⟨S', hS', seq'⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
   have hS : M.mem S X := hZF.1.eq_of_same_members S' S (fun f => (seq' f).trans (seq f).symm) ▸ hS'
   obtain ⟨K₀, small⟩ := source.rebase_l source.omega_mem (fun _ h => h) (source.cardinal_small.mono_mem_l I code source.omega_mem source.below)
-  obtain_dep ⟨ι, hι, index⟩ := small.finite_index_l hZF (source.omega.isOrdinal (ZF.modelsKP hZF))
-  obtain_dep ⟨z, hz, hzω⟩ := source.omega.1.1
-  obtain_dep ⟨o, ho, hoω⟩ := source.omega.1.2 z hzω
-  obtain_dep ⟨t, ht, htω⟩ := source.omega.1.2 o hoω
+  haveₛ⟨ι, hι, index⟩ := small.finite_index_l hZF (source.omega.isOrdinal (ZF.modelsKP hZF))
+  haveₛ⟨z, hz, hzω⟩ := source.omega.1.1
+  haveₛ⟨o, ho, hoω⟩ := source.omega.1.2 z hzω
+  haveₛ⟨t, ht, htω⟩ := source.omega.1.2 o hoω
   have hzo : z ≠ o := fun eq => hz z (eq ▸ ho.predecessor_mem)
   have hot : o ≠ t := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) o (eq.symm ▸ ht.predecessor_mem)
   let value k x := (Fn0_d o ω k ∧ Rd_entry_d z x k) ∨ (Fn0_d t ω k ∧
@@ -599,7 +600,7 @@ theoremₛ ec_source_cover_l {ω κ K X R L S A} (source : Ep_source_d I ω κ K
   have bounded k x (hv : value k x) : M.mem x L := by
     rcases hv with ⟨hk, hx⟩ | ⟨_, _, _, j, _, a, ha, _, _, _, hx⟩
     · balance [hωL]
-    · obtain_dep ⟨_, _, hf⟩ := (seq a).mp ha
+    · haveₛ⟨_, _, hf⟩ := (seq a).mp ha
       chaseₛ
   have unique k x y (hx : value k x) (hy : value k y) : x = y := by
     rcases hx with ⟨hk, hzx⟩ | ⟨hk, i, _, j, _, a, ha, hzi, hoj, hia, hjx⟩ <;>
@@ -644,7 +645,7 @@ theoremₛ ec_source_cover_l {ω κ K X R L S A} (source : Ep_source_d I ω κ K
     apply (BinarySchema.read_open _ _ η k x).trans
     simp only [Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff, point, point', Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  obtain_dep ⟨F, hFX, ff, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory ψ
+  haveₛ⟨F, hFX, ff, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory ψ
     (by
       simp only [schema_read, ψ]
       exact .disj (delta.rename_l e) (.conj (.neg (.existsMem _ (delta.rename_l e'))) (.atom ..))) η
@@ -660,35 +661,35 @@ theoremₛ ec_source_cover_l {ω κ K X R L S A} (source : Ep_source_d I ω κ K
     rcases (read k y).mp (select k y hky) with hy | ⟨no, _⟩
     · exact unique k y x hy hv ▸ hky
     · exact (no ⟨x, bounded k x hv, hv⟩).elim
-  obtain_dep ⟨C, hC, range⟩ := sc_range_source_l hZF source.omega source.transitive code source.theory hFX
+  haveₛ⟨C, hC, range⟩ := sc_range_source_l hZF source.omega source.transitive code source.theory hFX
   have cl x (hx : M.mem x C) : M.mem x L := ((range x).mp hx).elim fun _ h => (ff.bound_l h).2
   have omega x (hx : M.mem x ω) : M.mem x C := by
-    obtain_dep ⟨k, _, _, _, kf, kv⟩ := sc_constant_l hZF source.omega source.transitive code source.theory
+    haveₛ⟨k, _, _, _, kf, kv⟩ := sc_constant_l hZF source.omega source.transitive code source.theory
       (source.transitive ω source.omega_mem o hoω) (source.transitive ω source.omega_mem x hx)
     have kω := kf.retarget_l (fun i y hiy => ((kv i y).mp hiy).2 ▸ hx)
     exact (range x).mpr ⟨k, realize k x (((small.finite_l (ZF.modelsKP hZF)) k).mpr ⟨o, hoω, by balance [fn0_function_l]⟩)
       (Or.inl ⟨kω, (kv z x).mpr ⟨ho.predecessor_mem, rfl⟩⟩)⟩
   have covered i a j x (hia : Rd_entry_d i a A) (hjx : Rd_entry_d j x a) : M.mem x C := by
-    obtain_dep ⟨n, hn, ha⟩ := (seq a).mp (fn.bound_l hia).2
+    haveₛ⟨n, hn, ha⟩ := (seq a).mp (fn.bound_l hia).2
     have hi := (fn.bound_l hia).1
     have hj := source.omega.transitive (ZF.modelsKP hZF) n hn j (by chaseₛ)
-    obtain_dep ⟨k, kf, k0, k1⟩ := ep_two_values_l hZF hzo ((ht z).mpr (Or.inl ho.predecessor_mem)) ht.predecessor_mem hi hj
+    haveₛ⟨k, kf, k0, k1⟩ := ep_two_values_l hZF hzo ((ht z).mpr (Or.inl ho.predecessor_mem)) ht.predecessor_mem hi hj
     exact (range x).mpr ⟨k, realize k x (((small.finite_l (ZF.modelsKP hZF)) k).mpr ⟨t, htω, by balance [fn0_function_l]⟩)
       (Or.inr ⟨kf, i, hi, j, hj, a, (fn.bound_l hia).2, k0, k1, hia, hjx⟩)⟩
-  obtain_dep ⟨j, hj, cj⟩ := sc_index_image_l hZF source.omega source.transitive code source.theory small.finite.mem_l hC hFX
+  haveₛ⟨j, hj, cj⟩ := sc_index_image_l hZF source.omega source.transitive code source.theory small.finite.mem_l hC hFX
     source.omega_mem hι (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (source.omega.isOrdinal (ZF.modelsKP hZF)) index)
     (ff.retarget_l (fun k x hkx => (range x).mpr ⟨k, hkx⟩)) (fun x hx => ((range x).mp hx).imp fun k hk => ⟨(ff.bound_l hk).1, hk⟩)
-  obtain_dep ⟨j', hj', inj⟩ := cj.restrict_l hZF source.omega source.transitive code source.theory hC source.omega_mem hj
+  haveₛ⟨j', hj', inj⟩ := cj.restrict_l hZF source.omega source.transitive code source.theory hC source.omega_mem hj
   let equal : BinarySchema 0 := { code := closedₛ set! (y x) ⟪x = y⟫ }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
   have eqs a b : equal.denote ε a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain_dep ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory equal (by
+  haveₛ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory equal (by
     simp only [schema_read, equal]
     exact .atom ..)
     ε (fun k => Fin.elim0 k) source.omega_mem hC (fun x hx => ⟨x, omega x hx, (eqs x x).mpr rfl⟩)
   have ii : M.IsSetInjectionFromTo I i ω C := ⟨by balance [fn0_function_l] ,
     fun a b x ha hb => ((eqs a x).mp (is a x ha)).trans ((eqs b x).mp (is b x hb)).symm⟩
-  obtain_dep ⟨f, hf, bij⟩ := sc_cantor_bernstein_l hZF source.omega source.transitive code source.theory source.omega_mem hC hi hj' ii inj
+  haveₛ⟨f, hf, bij⟩ := sc_cantor_bernstein_l hZF source.omega source.transitive code source.theory source.omega_mem hC hi hj' ii inj
   exact ⟨f, hf, ⟨bij.1.1.mono_target_l I cl, bij.1.2⟩,
     fun i a j x hia hjx => (bij.2 x (covered i a j x hia hjx)).imp fun _ h => h.2⟩
 
@@ -720,7 +721,7 @@ theoremₛ ep_indices_map_l {ω X R Y S c d σ L L' J J'}
   simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, ei_sat_l hZF.1] at tr
   have read := tr.mp (fun a _ => indices a)
   exact fun a => ⟨fun ha => (read a (hY J' (by chaseₛ) a ha)).mp ha, fun ha => by
-    obtain_dep ⟨n, hnω, fn, inj⟩ := ha
+    haveₛ⟨n, hnω, fn, inj⟩ := ha
     have owned := sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l I (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l I (ZF.modelsKP hZF) hY hn).union (by chaseₛ)
       (hY L' (by chaseₛ)) hnω fn
     exact (read a owned).mpr ⟨n, hnω, fn, inj⟩⟩
@@ -759,7 +760,7 @@ theoremₛ ec_support_image_l {ω c d N R N' S σ L L' a a'}
     (hm : Smem_d I c N R) (hn : Smem_d I d N' S) (hσ)
     (hωN : M.mem ω N) (hL : M.PairMember I L L' σ) (haa : M.PairMember I a a' σ)
     (ha : Ei_d ω L a) : Ei_d ω L' a' := by
-  obtain_dep ⟨n, hnω, ha, inj⟩ := ha
+  haveₛ⟨n, hnω, ha, inj⟩ := ha
   have image := hσ.finite_injection_l hZF hω hN hN' hm hn hωN hnω hL haa
     ⟨by balance [fn0_function_l] , inj⟩
   exact ⟨n, hnω, by balance [fn0_of_function_l, image.1] , image.2⟩
@@ -821,8 +822,8 @@ theoremₛ ec_component_l (hZF : M.Models ZF)
       (∀ B D, Rd_entry_d B D e ↔ M.mem B C ∧ M.mem D C' ∧ Ec_class_d π B D) ∧
       ∀ B D f g, M.mem B C → M.mem D C' → Ec_class_d π B D → M.mem f B → Rd_entry_d f g π → M.mem g D := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨n, D, U, G, p, C, T, hnω, ha, space, haU, hG, model⟩ := hM
-  obtain_dep ⟨n', E, V, H, p', C', T', _, ha', space', haV, hH, model'⟩ := hM'
+  haveₛ⟨n, D, U, G, p, C, T, hnω, ha, space, haU, hG, model⟩ := hM
+  haveₛ⟨n', E, V, H, p', C', T', _, ha', space', haV, hH, model'⟩ := hM'
   have hna := (hσ.function_l hZF source.omega owner owner' h₀ h₁
     (hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN n hnω) hL haa).mp ha
   have en := ha'.domain_eq_l hZF.1 hna
@@ -833,9 +834,9 @@ theoremₛ ec_component_l (hZF : M.Models ZF)
   subst D'
   have hu := family.at_l hZF.1 haU ha space
   have hv := family'.at_l hZF.1 haV ha' space'
-  obtain_dep ⟨P, U', hp, hu', us, model₀⟩ := rs_restrict_model_l hZF source.omega source.transitive hm source.theory
+  haveₛ⟨P, U', hp, hu', us, model₀⟩ := rs_restrict_model_l hZF source.omega source.transitive hm source.theory
     (source.space_mem_l hZF hnω space) hu hG model
-  obtain_dep ⟨Q, V', hq, hv', vs, model₁⟩ := rs_restrict_model_l hZF target.omega target.transitive hn target.theory
+  haveₛ⟨Q, V', hq, hv', vs, model₁⟩ := rs_restrict_model_l hZF target.omega target.transitive hn target.theory
     (target.space_mem_l hZF hnω space') hv hH model'
   have measures A A' (hA : M.mem A P) (hAA : Rd_entry_d A A' π) : M.mem A U' ↔ M.mem A' V' := by
     have hAQ := (hq A').mpr ⟨by chaseₛ,
@@ -855,14 +856,14 @@ theoremₛ ec_component_l (hZF : M.Models ZF)
         ⟨by chaseₛ, (next.bounds_l I).2.1, h⟩))).2.2⟩
     exact ((us A).trans ⟨And.right, fun h => ⟨hA, h⟩⟩).trans
       (eq.trans ((vs A').trans ⟨And.right, fun h => ⟨hAQ, h⟩⟩).symm)
-  obtain_dep ⟨Qf, e, hf, fs, he, lift⟩ := rs_copy_embedding_l hZF source.omega source.transitive target.transitive hm hn hπ
+  haveₛ⟨Qf, e, hf, fs, he, lift⟩ := rs_copy_embedding_l hZF source.omega source.transitive target.transitive hm hn hπ
     source.theory (source.uniform_l hZF hnω space) (target.uniform_l hZF hnω space') hDD hp hq hu' hv' measures hG hH model₀ model₁
   have spec : ∀ B D, Rd_entry_d B D e ↔ M.mem B C ∧ M.mem D C' ∧ Ec_class_d π B D := by
     intro B D
     constructor
     · intro hBD
       have hBC := he.1.1.input_mem_of_pairMember hBD
-      obtain_dep ⟨f, hfp⟩ := (model.map.range B).mp hBC
+      haveₛ⟨f, hfp⟩ := (model.map.range B).mp hBC
       chaseₛ [hf, (model.map.projection.input_mem_of_pairMember hfp)] at f as ⟨g, hg, hfg⟩
       chaseₛ [model'.map.projection] at g as ⟨D', _, hgp⟩
       have eq := he.1.1.1.2 B D' D (lift f g B D' hfg hfp hgp) hBD
@@ -895,7 +896,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ Ep_source_d.tree_edges_l {ω κ K X R A J T}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hA : M.mem A X) (hT : M.mem T X)
     (hJ : Fseq_space_d I ω A J) (tree : Tree_d J T) : ∃ E, M.mem E X ∧ Edge_d I ω T E := by
-  obtain_dep ⟨P, hPX, hp⟩ := source.square_l hZF hT
+  haveₛ⟨P, hPX, hp⟩ := source.square_l hZF hT
   obtainₛ c from source.code
   let ρ : Env M 3 := ⟨Fin.cases T (Fin.cases ω (fun _ => A)), fun _ => T⟩
   let φ : UnarySchema 3 := { code := closedₛ set! (p y ω A) ⟪∃ v ∈ y, ∃ w ∈ y, ⌜kpair0_m⌝ₚ(p, v, w) ∧
@@ -903,7 +904,7 @@ theoremₛ Ep_source_d.tree_edges_l {ω κ K X R A J T}
   have sat p : φ.denote ρ p ↔ ∃ t, M.mem t T ∧ ∃ s, M.mem s T ∧ KPair_d M p t s ∧ Tb_step_d ω A s t := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, tb_step_sat_l hZF.1]; rfl
-  obtain_dep ⟨E, hEX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
+  haveₛ⟨E, hEX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))))
@@ -912,11 +913,11 @@ theoremₛ Ep_source_d.tree_edges_l {ω κ K X R A J T}
   intro s t
   constructor
   · rintro ⟨p, hpair, he⟩
-    obtain_dep ⟨u, hu, v, hv, hp', hs⟩ := (sat p).mp ((spec p).mp he).2
+    haveₛ⟨u, hu, v, hv, hp', hs⟩ := (sat p).mp ((spec p).mp he).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hpair hp'
     exact ⟨hv, hu, by balance [Iff.mp, tb_step_l, source.omega, tree.1]⟩
   · rintro ⟨hs, ht, hst⟩
-    obtain_dep ⟨p, hpair⟩ := (I).total t s
+    haveₛ⟨p, hpair⟩ := (I).total t s
     exact ⟨p, hpair, (spec p).mpr ⟨(hp p).mpr ⟨t, ht, s, hs, hpair⟩,
       (sat p).mpr ⟨t, ht, s, hs, hpair, by balance [Iff.mpr, tb_step_l, source.omega, tree.1]⟩⟩⟩
 
@@ -925,16 +926,16 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
     (branch : Branch_d J T f) : ∃ g, M.mem g X ∧ M.IsSetFunctionFromTo I g ω A ∧ Branch_d J T g := by
   have hω := source.omega
   -- 子边及背景前缀列实际存在，再由独立的枝反射取得源内节点列。
-  obtain_dep ⟨E, hEX, edges⟩ := source.tree_edges_l hZF hA hT hJ tree
-  obtain_dep ⟨G, hGX, hG, desc⟩ := branches T E hT hEX (tree_branch_desc_l I hZF hω hJ hf branch edges)
+  haveₛ⟨E, hEX, edges⟩ := source.tree_edges_l hZF hA hT hJ tree
+  haveₛ⟨G, hGX, hG, desc⟩ := branches T E hT hEX (tree_branch_desc_l I hZF hω hJ hf branch edges)
   have fn := fn0_function_l (ZF.modelsKP hZF) hG
   have next i j s t (hs : M.SuccessorOf j i) (hi : Rd_entry_d i s G) (hj : Rd_entry_d j t G) : Step_d I ω s t :=
     ((edges.2 s t).mp (desc i j s t hs hi hj)).2.2
   have inc := ZF.cc_increasing_of_successor_l I hZF hω fn (fun i j s t hs hi hj => by
-    obtain_dep ⟨n, hn, hsn⟩ := (hJ s).mp (tree.1 s (hG.bound_l hi).2)
-    obtain_dep ⟨m, hm, htm⟩ := (hJ t).mp (tree.1 t (hG.bound_l hj).2)
+    haveₛ⟨n, hn, hsn⟩ := (hJ s).mp (tree.1 s (hG.bound_l hi).2)
+    haveₛ⟨m, hm, htm⟩ := (hJ t).mp (tree.1 t (hG.bound_l hj).2)
     exact ((tree_step_iff_l I hZF hω hn hm hsn htm).mp (next i j s t hs hi hj)).2)
-  obtain_dep ⟨J', hJX, specJ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 A hA
+  haveₛ⟨J', hJX, specJ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 A hA
   have eqJ := hZF.1.eq_of_same_members J' J (fun s => (specJ s).trans (hJ s).symm)
   have hJX : M.mem J X := eqJ ▸ hJX
   obtainₛ c from source.code
@@ -944,7 +945,7 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
   have sat s : φ.denote ρ s ↔ ∃ i, M.mem i ω ∧ ∃ q, M.mem q T ∧ Rd_entry_d i q G ∧ M.MemberSubset s q := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
-  obtain_dep ⟨P, hPX, spec⟩ := sc_separate_source_l I hZF hω source.transitive hc source.theory φ
+  haveₛ⟨P, hPX, spec⟩ := sc_separate_source_l I hZF hω source.transitive hc source.theory φ
     (by
       simp only [schema_read, φ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
@@ -954,13 +955,13 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
   have sub s (hs : M.mem s P) : M.mem s T := by
     balance [tree.2] via [(read s).mp hs]
   have pruned s (hs : M.mem s P) : ∃ t, M.mem t P ∧ Tb_step_d ω A s t := by
-    obtain_dep ⟨hsJ, i, hi, q, hq, hiq, hsq⟩ := (read s).mp hs
-    obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
+    haveₛ⟨hsJ, i, hi, q, hq, hiq, hsq⟩ := (read s).mp hs
+    haveₛ⟨j, hj, hjω⟩ := hω.1.2 i hi
     chaseₛ [hG] at j as ⟨v, hv, hjv⟩
-    obtain_dep ⟨n, hn, hsn⟩ := (hJ s).mp hsJ
-    obtain_dep ⟨l, hl, hql⟩ := (hJ q).mp (tree.1 q hq)
-    obtain_dep ⟨m, hm, hvm⟩ := (hJ v).mp (tree.1 v hv)
-    obtain_dep ⟨hml, hqv⟩ := (tree_step_iff_l I hZF hω hl hm hql hvm).mp (next i j q v hj hiq hjv)
+    haveₛ⟨n, hn, hsn⟩ := (hJ s).mp hsJ
+    haveₛ⟨l, hl, hql⟩ := (hJ q).mp (tree.1 q hq)
+    haveₛ⟨m, hm, hvm⟩ := (hJ v).mp (tree.1 v hv)
+    haveₛ⟨hml, hqv⟩ := (tree_step_iff_l I hZF hω hl hm hql hvm).mp (next i j q v hj hiq hjv)
     have hnl : M.MemberSubset n l := fun a ha => by
       chaseₛ [hsn] at a as ⟨b, _, hab⟩
       exact hql.input_mem_of_pairMember (hab.elim fun p hp => ⟨p, hp.1, hsq p hp.2⟩)
@@ -969,7 +970,7 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
       · exact (hZF.1.eq_of_same_members n l e).symm ▸ hml.predecessor_mem
       · exact (hml n).mpr (Or.inl e)
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (hnl l e)).elim
-    obtain_dep ⟨u, hu, huω⟩ := hω.1.2 n hn
+    haveₛ⟨u, hu, huω⟩ := hω.1.2 n hn
     have hum : M.MemberSubset u m := fun a ha => ((hu a).mp ha).elim
       (fun ha => (hml a).mpr (Or.inl (hnl a ha))) (fun e => (hZF.1.eq_of_same_members a n e).symm ▸ hnm)
     obtainₛ t, htv := ⟪v ↾ u⟫ using I
@@ -985,23 +986,23 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
     code := closedₛ set! (t s z ω A) ⟪t ∈ z ∧ ⌜tb_step_m⌝ₚ(ω, A, s, t)⟫ }
   have choose s t : ψ.denote η s t ↔ M.mem t P ∧ Tb_step_d ω A s t := by
     simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, tb_step_sat_l hZF.1]; rfl
-  obtain_dep ⟨F, _, hF, select⟩ := sc_uniform_source_l hZF hω source.transitive hc source.theory ψ
+  haveₛ⟨F, _, hF, select⟩ := sc_uniform_source_l hZF hω source.transitive hc source.theory ψ
     (by
       simp only [schema_read, ψ]
       exact .conj (.mem _ _) (tb_step_delta_l ..)) η (Fin.cases hPX (Fin.cases source.omega_mem (fun _ => hA))) hPX
     hPX (fun s hs => (pruned s hs).imp fun t ht => ⟨ht.1, (choose s t).mpr ht⟩)
   have fnF := fn0_function_l (ZF.modelsKP hZF) hF
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
   chaseₛ [hG] at z as ⟨q, hq, hzq⟩
   have hzP := (read z).mpr ⟨(hJ z).mpr ⟨z, hzω, ds_empty_fun_l I hz⟩, z, hzω, q, hq, hzq, fun p hp => (hz p hp).elim⟩
-  obtain_dep ⟨f₀, _, path⟩ := ds_path_l I hZF hω (fun s hs => (hJ s).mp ((read s).mp hs).1) fnF hz hzP
+  haveₛ⟨f₀, _, path⟩ := ds_path_l I hZF hω (fun s hs => (hJ s).mp ((read s).mp hs).1) fnF hz hzP
     (fun s t h => (tb_step_l hZF hω hJ ((read s).mp (hF.bound_l h).1).1
       ((read t).mp ((choose s t).mp (select s t h)).1).1).mp ((choose s t).mp (select s t h)).2)
   -- 原图列中的节点两两相容；逐坐标统一化不会改变任何已出现的值。
   have unique i n m s t x y (hs : Rd_entry_d n s G) (ht : Rd_entry_d m t G)
       (hx : Rd_entry_d i x s) (hy : Rd_entry_d i y t) : x = y := by
-    obtain_dep ⟨_, _, hsn⟩ := (hJ s).mp (tree.1 s (hG.bound_l hs).2)
-    obtain_dep ⟨_, _, htm⟩ := (hJ t).mp (tree.1 t (hG.bound_l ht).2)
+    haveₛ⟨_, _, hsn⟩ := (hJ s).mp (tree.1 s (hG.bound_l hs).2)
+    haveₛ⟨_, _, htm⟩ := (hJ t).mp (tree.1 t (hG.bound_l ht).2)
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (hG.bound_l hs).1 m (hG.bound_l ht).1 with e | e | e
     · have en := hZF.1.eq_of_same_members n m e
       subst m
@@ -1012,31 +1013,31 @@ theoremₛ Ep_source_d.tree_branch_l {ω κ K X R A J T f}
     ⌜rd_entry0_m⌝ₚ(w, r, R) ∧ ⌜rd_entry0_m⌝ₚ(x, y, r)⟫ }
   have value i x : ξ.denote ρ i x ↔ ∃ n, M.mem n ω ∧ ∃ s, M.mem s T ∧ Rd_entry_d n s G ∧ Rd_entry_d i x s := by
     simp only [ξ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
-  obtain_dep ⟨g, hgX, hg, val⟩ := sc_uniform_source_l hZF hω source.transitive hc source.theory ξ
+  haveₛ⟨g, hgX, hg, val⟩ := sc_uniform_source_l hZF hω source.transitive hc source.theory ξ
     (by
       simp only [schema_read, ξ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (Fin.cases source.omega_mem (Fin.cases hT (fun _ => hGX))) source.omega_mem hA (fun i hi => by
-      obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
-      obtain_dep ⟨p, hp, hpn, _⟩ := path j hjω
+      haveₛ⟨j, hj, hjω⟩ := hω.1.2 i hi
+      haveₛ⟨p, hp, hpn, _⟩ := path j hjω
       chaseₛ [hpn, hj.predecessor_mem] at i as ⟨x, hx, hix⟩
-      obtain_dep ⟨_, n, hn, s, hs, hns, hps⟩ := (read p).mp hp
+      haveₛ⟨_, n, hn, s, hs, hns, hps⟩ := (read p).mp hp
       exact ⟨x, hx, (value i x).mpr
         ⟨n, hn, s, hs, hns, hix.elim fun p hp => ⟨p, hp.1, hps p hp.2⟩⟩⟩)
   have gfn := fn0_function_l (ZF.modelsKP hZF) hg
   refine ⟨g, hgX, gfn, (Descriptive.tree_branch_l I hZF hω hJ gfn).mpr ?_⟩
   intro n hn
-  obtain_dep ⟨p, hp, hpn, _⟩ := path n hn
+  haveₛ⟨p, hp, hpn, _⟩ := path n hn
   refine ⟨p, sub p hp, (ds_restrict_iff_l I hpn gfn.1).mpr ?_⟩
   intro r hr
-  obtain_dep ⟨i, x, hir⟩ := hpn.1.1 r hr
+  haveₛ⟨i, x, hir⟩ := hpn.1.1 r hr
   have hip : Rd_entry_d i x p := ⟨r, hir, hr⟩
   have hiω := hω.transitive (ZF.modelsKP hZF) n hn i (by chaseₛ)
   chaseₛ [hg] at i as ⟨y, _, hiy⟩
-  obtain_dep ⟨m, _, t, _, hmt, hty⟩ := (value i y).mp (val i y hiy)
-  obtain_dep ⟨_, l, _, s, _, hls, hps⟩ := (read p).mp hp
+  haveₛ⟨m, _, t, _, hmt, hty⟩ := (value i y).mp (val i y hiy)
+  haveₛ⟨_, l, _, s, _, hls, hps⟩ := (read p).mp hp
   have eq := unique i l m s t x y hls hmt ⟨r, hir, hps r hr⟩ hty
-  obtain_dep ⟨v, hv, hvg⟩ := eq.symm ▸ hiy
+  haveₛ⟨v, hv, hvg⟩ := eq.symm ▸ hiy
   exact (kpair_unique_l M hZF.1 hv hir) ▸ hvg
 
 end YesMetaZFC.SetTheory.LargeCardinal

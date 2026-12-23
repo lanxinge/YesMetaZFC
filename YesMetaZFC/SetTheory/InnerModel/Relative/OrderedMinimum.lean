@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.OrderedLevels
 import YesMetaZFC.SetTheory.InnerModel.Relative.Admissible
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对构造层中的最小候选及共同背景中的识别 -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -25,12 +26,12 @@ theoremₛ ja_order_least_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : S
     {n} (φ : UnarySchema n) (ρ : Env M n) (yes : ∃ x, La_d S x ∧ φ.denote ρ x) :
     ∃ x, Ja_order_least_d φ ρ S s x := by
   let kp := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨x,⟨a,U,⟨oa,lev⟩,xU⟩,hx⟩ := yes
-  obtain_dep ⟨b,R,ob,rel⟩ := (ja_level_order_l K wf sep seed tr wo kind oa lev).1
+  haveₛ⟨x,⟨a,U,⟨oa,lev⟩,xU⟩,hx⟩ := yes
+  haveₛ⟨b,R,ob,rel⟩ := (ja_level_order_l K wf sep seed tr wo kind oa lev).1
   have hR := (fillₛ ja_order_coherence_l via []).2.1
-  obtain_dep ⟨B,read⟩ := sep φ ρ U
-  obtain_dep ⟨y,yB,min⟩ := hR.least B (fun x hx => ((read x).mp hx).1) ⟨x,(read x).mpr ⟨xU,hx⟩⟩
-  obtain_dep ⟨yU,hy⟩ := (read y).mp yB
+  haveₛ⟨B,read⟩ := sep φ ρ U
+  haveₛ⟨y,yB,min⟩ := hR.least B (fun x hx => ((read x).mp hx).1) ⟨x,(read x).mpr ⟨xU,hx⟩⟩
+  haveₛ⟨yU,hy⟩ := (read y).mp yB
   refine_pack ⟨y,hy,a,b,U,R,oa,ob,lev,rel,yU,fun z zU hz zy => ?_⟩
   rcases min z ((read z).mpr ⟨zU,hz⟩) with eq | yz
   · exact hR.linear.2.1.1 y yU ((kp.1.eq_of_same_members y z eq) ▸ zy)
@@ -42,8 +43,8 @@ theoremₛ ja_order_least_unique_l (K wf) {s S O x y : M.Domain}
     {n} {φ : UnarySchema n} {p : Env M n}
     (hx : Ja_order_least_d φ p S s x) (hy : Ja_order_least_d φ p S s y) : x = y := by
   let kp := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨px,_,a,U,R,_,oa,_,u,xU,mx⟩ := hx
-  obtain_dep ⟨py,_,b,V,T,_,ob,_,v,yV,my⟩ := hy
+  haveₛ⟨px,_,a,U,R,_,oa,_,u,xU,mx⟩ := hx
+  haveₛ⟨py,_,b,V,T,_,ob,_,v,yV,my⟩ := hy
   have same {x y U R} (hR : M.IsSetCodedWellOrder (kp_pair_l kp) R U)
       (xU : M.mem x U) (yU : M.mem y U) (hxy : ¬ Rd_entry_d x y R) (hyx : ¬ Rd_entry_d y x R) : x = y := by
     rcases hR.linear.2.2 x xU y yU with e | xy | yx
@@ -60,12 +61,12 @@ theoremₛ ja_order_least_unique_l (K wf) {s S O x y : M.Domain}
   · haveₛ end₀ := ja_order_end_l via []
     have xV := end₀.1 x xU
     exact same wV xV yV (my x xV px) (fun yx => by
-      obtain_dep ⟨yU,h⟩ := (end₀.2 y x xU).mp yx
+      haveₛ⟨yU,h⟩ := (end₀.2 y x xU).mp yx
       balance [mx])
   · haveₛ end₀ := ja_order_end_l via []
     have yU := end₀.1 y yV
     exact same wU xU yU (fun xy => by
-      obtain_dep ⟨xV,h⟩ := (end₀.2 x y yV).mp xy
+      haveₛ⟨xV,h⟩ := (end₀.2 x y yV).mp xy
       balance [my]) (mx y yU py)
 
 variable (k : M.Models KP) (l : N.Models KP)
@@ -83,7 +84,7 @@ private theoremₛ ja_order_s1_image_l .. (φ : S1_binary n) (ρ) {a p}
 
 theoremₛ ja_order_value_image_l {s a U R} (h : Ja_order_value_d s a U R) :
     Ja_order_value_d (e s) (e a) (e U) (e R) := by
-  obtain_dep ⟨p,hp,tag⟩ := h
+  haveₛ⟨p,hp,tag⟩ := h
   exact ⟨e p,ja_order_s1_image_l e ei ef (rc_value_s ja_order_op_s) (ja_env_l s) hp,
     image_kpair_l e ef tag⟩
 
@@ -95,7 +96,7 @@ theoremₛ ja_order_least_image_l {n} (φ : Delta0UnarySchema n) {p} {S s x}
   have sat y : φ.toUnarySchema.denote p y ↔ φ.toUnarySchema.denote (image_env_l e p) (e y) := by
     simpa only [schema_eval,image_env_push_l] using
       delta0_image_l e ei ef φ.delta0 (p.push y)
-  obtain_dep ⟨xp,a,b,U,R,oa,ob,u,r,xU,min⟩ := h
+  haveₛ⟨xp,a,b,U,R,oa,ob,u,r,xU,min⟩ := h
   refine_pack ⟨(sat x).mp xp,e a,e b,e U,e R,
     image_ordinal_l e ei ef k.1 (fun _ => KP.mem_minimal_exists_d l) oa,
     image_ordinal_l e ei ef k.1 (fun _ => KP.mem_minimal_exists_d l) ob,
@@ -131,15 +132,15 @@ theoremₛ ja_order_least_in_la_l (wf : WellFounded M.mem) (tr : M.TransitiveSet
     let η : Env E 1 := ⟨fun _ => a,fun _ => a⟩
     exact (KP.ord0_sat_l k η .newest).mp ((la_model_delta_l S K tr (KP.ord0_delta_l _) η).mpr
       ((KP.ord0_sat_l kp (image_env_l e η) .newest).mpr oa))
-  obtain_dep ⟨test,a,b,U,R,oa,ob,j,u,xU,min⟩ := h
+  haveₛ⟨test,a,b,U,R,oa,ob,j,u,xU,min⟩ := h
   let a₀ : (E).Domain := ⟨a,la_ordinal_l S K tr oa⟩
   let b₀ : (E).Domain := ⟨b,la_ordinal_l S K tr ob⟩
   obtain ⟨U₀,j₀⟩ := ja_value_exists_l S₀ H a₀
-  obtain_dep ⟨V₀,R₀,u₀⟩ := ja_order_value_exists_l H s b₀
+  haveₛ⟨V₀,R₀,u₀⟩ := ja_order_value_exists_l H s b₀
   have j' : Ja_value_d (M := M) S a U₀.val := by balance [ja_value_image_l]
   have u' : Ja_order_value_d (M := M) s.val b V₀.val R₀.val := by balance [ja_order_value_image_l]
   have eqU : U₀.val = U := ja_value_unique_l S K j' j
-  obtain_dep ⟨eqV,eqR⟩ := ja_order_value_unique_l K u' u
+  haveₛ⟨eqV,eqR⟩ := ja_order_value_unique_l K u' u
   have eq : V₀ = U₀ := Subtype.ext (eqV.trans eqU.symm)
   have u₁ : Ja_order_value_d (M := E) s b₀ U₀ R₀ := eq ▸ u₀
   let y : (E).Domain := ⟨x,la_transitive_l S K tr U₀.property (eqU.symm ▸ xU)⟩

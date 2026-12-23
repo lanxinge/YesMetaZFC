@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Names.Witness
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Selection
 /-! # 随前缀泛型变化的后继坐标
@@ -28,8 +29,8 @@ theoremₛ row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ
     (hτ : Mem_force_d M B R B p τ K) :
     Dense_d M B R B (fun a => ∃ s, Row_pick_d (M := M) α B R b t D N τ s a) p := by
   intro q hq
-  obtain_dep ⟨a, haq, r, c, v, hr, hrN, hc, hcr, hrv, hac, he⟩ := row_quot_decide_l hK hτ q hq
-  obtain_dep ⟨x, hx, c', s, hxc, hcsr⟩ := (k.conditions r).mp hr
+  haveₛ⟨a, haq, r, c, v, hr, hrN, hc, hcr, hrv, hac, he⟩ := row_quot_decide_l hK hτ q hq
+  haveₛ⟨x, hx, c', s, hxc, hcsr⟩ := (k.conditions r).mp hr
   have hc' := ((two_step_mem_l hStep hxc).mp hx).2.1.1
   have hec := hcr.eq hZF.1 ⟨(h.rows c' hc').graph,
     by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
@@ -51,10 +52,10 @@ theoremₛ row_select_l (hZF) {α B R b A T t W C S D V N K τ p}
   have hφ s a : φ.denote ρ s a ↔ Row_pick_d (M := M) α B R b t D N τ s a :=
     readₛ row_pick_sat_l hZF.1 _ _ _ _ _ _ _ _ _ _ _
   have hn s (hs : M.mem s W) : Name_d M B s := ⟨W, hs, hStep.closed⟩
-  obtain_dep ⟨u, hu, hmix⟩ := name_pool_mix_l h.order hZF hPool φ ρ (by
+  haveₛ⟨u, hu, hmix⟩ := name_pool_mix_l h.order hZF hPool φ ρ (by
     intro a c s s' d ha hc hs hs' hp hp' hda hdc
-    obtain_dep ⟨r, a', v, _, _, ha', har, hv, _, he⟩ := (hφ s a).mp hp
-    obtain_dep ⟨r', c', v', _, _, hc', hcr, hv', _, he'⟩ := (hφ s' c).mp hp'
+    haveₛ⟨r, a', v, _, _, ha', har, hv, _, he⟩ := (hφ s a).mp hp
+    haveₛ⟨r', c', v', _, _, hc', hcr, hv', _, he'⟩ := (hφ s' c).mp hp'
     have hvn := check_name_l M (check_range_l M hZF) h.base hv
     have hvn' := check_name_l M (check_range_l M hZF) h.base hv'
     haveₛ hvv := eq_force_trans_l via [h.order,
@@ -67,14 +68,14 @@ theoremₛ row_select_l (hZF) {α B R b A T t W C S D V N K τ p}
       (h.rows a' ha') (h.rows c' hc') har hcr).2
     exact heq ▸ eq_force_refl_l h.order hZF hda.1 (hn s hs))
   have sel s a (ha : Row_pick_d (M := M) α B R b t D N τ s a) : Eq_force_d M B R B a u s := by
-    obtain_dep ⟨r, c, v, hr, hrN, hc, hcr, hv, hac, he⟩ := ha
+    haveₛ⟨r, c, v, hr, hrN, hc, hcr, hv, hac, he⟩ := ha
     have hs := (fillₛ row_repr_decode_l via []).1
     exact hmix a s hac.1 hs ((hφ s a).mpr ⟨r, c, v, hr, hrN, hc, hcr, hv, hac, he⟩)
   refine ⟨u, hu, mem_force_dense_l h.order hm.1 (fun q hq => ?_), sel⟩
-  obtain_dep ⟨a, haq, s, hs⟩ := row_pick_dense_l hZF h hStep k hK hm q hq
+  haveₛ⟨a, haq, s, hs⟩ := row_pick_dense_l hZF h hStep k hK hm q hq
   have hes := sel s a hs
-  obtain_dep ⟨r, c, v, hr, _, hc, hcr, _, hac, _⟩ := hs
-  obtain_dep ⟨hsW, hsA, _⟩ := fillₛ row_repr_decode_l via []
+  haveₛ⟨r, c, v, hr, _, hc, hcr, _, hac, _⟩ := hs
+  haveₛ⟨hsW, hsA, _⟩ := row_repr_decode_l via []
   exact ⟨a, haq, mem_force_left_l h.order hZF (hn s hsW) (hn u hu) (hn A hStep.root)
     (eq_force_symm_l hZF (hn u hu) (hn s hsW) hes)
       ((regular_mem_l h.order s A).1 c a hc hac hsA)⟩
@@ -93,16 +94,16 @@ theoremₛ row_select_value_l (hZF) {α B R b A T t W C S D V N K τ p u}
       e r = x ∧ Qval_d M B R B U s y := by
   obtainₛ Y from name_value_l (R := R) (z := B) (U := U) hK.1
   have hxY := (qval_mem_forcing_l h.order hZF hU hτx hY).mp ⟨p, hp, hm⟩
-  obtain_dep ⟨r, a, hr, hrN, har', ha, hrx⟩ := (fillₛ row_quot_value_l via [h.order, x]).mp hxY
-  obtain_dep ⟨w, hw, a', s, hwa, har⟩ := (k.conditions r).mp hr
+  haveₛ⟨r, a, hr, hrN, har', ha, hrx⟩ := (fillₛ row_quot_value_l via [h.order, x]).mp hxY
+  haveₛ⟨w, hw, a', s, hwa, har⟩ := (k.conditions r).mp hr
   have ha' := ((two_step_mem_l hStep hwa).mp hw).2.1.1
   have heq := har'.eq hZF.1 ⟨(h.rows a' ha').graph,
     by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
   subst a'
-  obtain_dep ⟨v, hv, hvN, _⟩ := zf_check_l M hZF h.base r
+  haveₛ⟨v, hv, hvN, _⟩ := zf_check_l M hZF h.base r
   have hvx : Qval_d M B R B U v x := hrx ▸ he r v hv
-  obtain_dep ⟨c, hc, heq⟩ := (qval_eq_l h.order hZF hU hτx hvx).mpr rfl
-  obtain_dep ⟨d, hd, hdc, hda⟩ := hU.directed c a hc ha
+  haveₛ⟨c, hc, heq⟩ := (qval_eq_l h.order hZF hU hτx hvx).mpr rfl
+  haveₛ⟨d, hd, hdc, hda⟩ := hU.directed c a hc ha
   have hd' := hU.proper d hd
   have ha' := hU.proper a ha
   have hdu := hs s d ⟨r, a, v, hr, hrN, ha'.1, har, hv, ⟨hd'.1, hd'.2, hda⟩,
@@ -141,7 +142,7 @@ theoremₛ row_select_below_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ
     Row_below_name_d (M := M) α B R b t D N T τ p s := by
   intro v a hv hap
   have he := hsel v a hv
-  obtain_dep ⟨r, c, _, hr, _, hc, hcr, _⟩ := hv
+  haveₛ⟨r, c, _, hr, _, hc, hcr, _⟩ := hv
   have hvN : Name_d M B v := ⟨W, (fillₛ row_repr_decode_l via []).1, hStep.closed⟩
   let ρ := ord_env_l M s T
   let φ : UnarySchema 2 := { code := closedₛ set! (x y z) ⟪⌜rel_at_m⌝ₚ(y, x, z)⟫ }
@@ -159,8 +160,8 @@ theoremₛ row_below_name_ground_l (hZF) {α B R b A T t W C S D V N τ p s q r 
     (hl : Row_below_name_d (M := M) α B R b t D N T τ p s) : Entry_d M q r V := by
   have hpz : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)
   have hsu := hl u p ⟨r, a, v, hr, hrN, ha, har, hv, ⟨hp, hpz, hpa⟩, he⟩ (below_refl_l h.order hp hpz)
-  obtain_dep ⟨_, _, x, hx, hxp⟩ := row_repr_decode_l hZF h hStep k hq hp hpq
-  obtain_dep ⟨_, _, y, hy, hya⟩ := row_repr_decode_l hZF h hStep k hr ha har
+  haveₛ⟨_, _, x, hx, hxp⟩ := row_repr_decode_l hZF h hStep k hq hp hpq
+  haveₛ⟨_, _, y, hy, hya⟩ := row_repr_decode_l hZF h hStep k hr ha har
   exact (k.relation q r).mpr ⟨x, y, hx, hy, ⟨p, s, hxp, hpq⟩, ⟨a, u, hya, har⟩,
     (two_step_le_l hStep hx hy hxp hya).mpr ⟨⟨hp, hpz, hpa⟩, hsu⟩⟩
 

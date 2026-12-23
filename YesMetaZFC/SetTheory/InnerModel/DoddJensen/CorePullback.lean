@@ -56,8 +56,8 @@ private theoremₛ dj_pull_l
     Dj_pull_d k ω j := by
   intro x y xy hy
   let u : N.Domain := ⟨x, h.src_l xy⟩
-  obtain_dep ⟨r, a, lim, basis, ex⟩ := dj_description_reflect_l C hw h (u := u) xy m hy
-  obtain_dep ⟨θ, rt⟩ := h.value_l r.property
+  haveₛ⟨r, a, lim, basis, ex⟩ := dj_description_reflect_l C hw h (u := u) xy m hy
+  haveₛ⟨θ, rt⟩ := h.value_l r.property
   balance [dj_basis_image_l, ex.core_l] via [h.value_l a.property]
 
 /-- 把 K 中单射的存在性反射到传递载体。对见证再用一次核心模型谓词的反射，
@@ -75,8 +75,8 @@ private theoremₛ dj_pull_size_l (pull : Dj_pull_d k ω j)
   have eq := h.sat_l Z hw m ρ η (by rowₛ [h.omega_l Z hw])
   have sm : Dj_small_d l w u v := (dj_core_small_sat_l l ρ .newest (.bound 1) (.bound 2)).mp
     (eq.mpr ((dj_core_small_sat_l k η .newest (.bound 1) (.bound 2)).mpr small))
-  obtain_dep ⟨_, f, fc, fi⟩ := sm
-  obtain_dep ⟨g, fg⟩ := h.value_l f.property
+  haveₛ⟨_, f, fc, fi⟩ := sm
+  haveₛ⟨g, fg⟩ := h.value_l f.property
   let ξ := envₛ[w, f]
   have rel := h.sat_l Z hw n ξ envₛ[ω, g] (by rowₛ [h.omega_l Z hw])
   have cg : Dj_core_d k ω g := by
@@ -96,7 +96,7 @@ theoremₛ dj_pull_hull_l {μ A} (inf : M.IsInfiniteCardinal I ω μ)
   let q : Lr_formula := ⟨3, dj_basis_m .newest (.bound 1) (.bound 2), by closedₛ⟩
   let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by closedₛ⟩
   let s : Lr_formula := ⟨2, dj_core_m .newest (.bound 1), by closedₛ⟩
-  obtain_dep ⟨X,g,h,small,trace,prepared,all⟩ := fillₛ dj_reflection_hull_l via [p :: q :: r :: s :: Φ]
+  haveₛ⟨X,g,h,small,trace,prepared,all⟩ := dj_reflection_hull_l via [p :: q :: r :: s :: Φ]
   have pull := dj_pull_l C hw h (List.mem_cons_self ..) (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   have h' := h.small_l (Ψ := r :: s :: Φ) (fun _ ha => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha))
   exact ⟨X, g, h'.small_l (fun _ ha => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ ha)), pull,

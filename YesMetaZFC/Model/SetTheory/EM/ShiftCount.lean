@@ -24,8 +24,8 @@ include Z
 
 private theoremₛ fs_apply_unique_l {v y} (fn : Fn0_d θ θ N)
     (a : Fs_apply_d θ X N v x) (b : Fs_apply_d θ X N v y) : x = y := by
-  obtain_dep ⟨F,n,r,s,P,tag,fr,rs,h,sx⟩ := a
-  obtain_dep ⟨G,m,t,u,Q,tag',_,tu,_,uy⟩ := b
+  haveₛ⟨F,n,r,s,P,tag,fr,rs,h,sx⟩ := a
+  haveₛ⟨G,m,t,u,Q,tag',_,tu,_,uy⟩ := b
   obtain ⟨rfl,rfl,rfl⟩ := tag.unique_l tag'
   obtain rfl := cp0_unique_l Z.1 fr fn rs tu
   chaseₛ
@@ -34,7 +34,7 @@ theoremₛ fs_term_bound_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω 
     (fn) (base : M.CardinalLessOrEqual I B κ) (small : M.CardinalLessOrEqual I W κ) :
     ∃ C, M.CardinalLessOrEqual I C κ ∧ ∀ x, M.mem x C ↔
       ∃ p, M.MemberSubset p W ∧ Fs_term_d Z ω θ X N B x p := by
-  obtain_dep ⟨L,seq⟩ := ZF.fseq_space_exists_l I Z hw W
+  haveₛ⟨L,seq⟩ := ZF.fseq_space_exists_l I Z hw W
   obtainₛ D,prod := ⟪ω × L⟫ using I
   obtainₛ A,sq := ⟪B × D⟫ using I
   haveₛ size := ZF.infinite_product_l via
@@ -48,11 +48,11 @@ theoremₛ fs_term_bound_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω 
   · exact fun v _ x y _ _ vx vy =>
       fs_apply_unique_l Z fn ((graph v x).mp vx).2.2 ((graph v y).mp vy).2.2
   intro x xc
-  obtain_dep ⟨p,pw,n,nw,r,s,P,F,fb,fr,ran,rs,_,funct,sx⟩ := (read x).mp xc
+  haveₛ⟨p,pw,n,nw,r,s,P,F,fb,fr,ran,rs,_,funct,sx⟩ := (read x).mp xc
   have rl := (seq r).mpr ⟨n,nw,fn0_function_l k
     (fr.retarget_l (C := W) fun i v iv => pw v ((ran v).mpr ⟨i,iv⟩))⟩
-  obtain_dep ⟨d,nr⟩ := I.total n r
-  obtain_dep ⟨v,fd⟩ := I.total F d
+  haveₛ⟨d,nr⟩ := I.total n r
+  haveₛ⟨v,fd⟩ := I.total F d
   have va := (sq v).mpr ⟨F,fb,d,(prod d).mpr ⟨n,nw,r,rl,nr⟩,fd⟩
   exact ⟨v,va,(graph v x).mpr ⟨(u v).mpr (.inl va),(u x).mpr (.inr xc),F,n,r,s,P,⟨d,nr,fd⟩,
     fr,rs,funct,sx⟩⟩

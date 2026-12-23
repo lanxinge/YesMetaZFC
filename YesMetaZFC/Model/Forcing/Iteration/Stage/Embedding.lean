@@ -48,19 +48,19 @@ theoremₛ row_link_embed_l (hZF : M.Models ZF) {α B R D V}
     subst y
     constructor
     · rintro ⟨r, hrp, hrq⟩
-      obtain_dep ⟨a, ha, har⟩ := h.restrict r hrp.1
+      haveₛ⟨a, ha, har⟩ := h.restrict r hrp.1
       exact ⟨a, ⟨ha, nz ha, h.mono r p a p hrp.1 (h.mem p hp) har (self p hp) hrp.2.2⟩,
         h.mono r q a q hrp.1 (h.mem q hq) har (self q hq) hrq⟩
     · rintro ⟨r, hrp, hrq⟩
       exact ⟨r, ⟨h.mem r hrp.1, nz (h.mem r hrp.1), (h.order r p hrp.1 hp).mpr hrp.2.2⟩,
         (h.order r q hrp.1 hq).mpr hrq⟩
   · intro p hp _
-    obtain_dep ⟨a, ha, hap⟩ := h.restrict p hp
+    haveₛ⟨a, ha, hap⟩ := h.restrict p hp
     refine ⟨a, ha, nz ha, fun q y hqy hqa => ?_⟩
     obtain ⟨hq, hy⟩ := (hG q y).mp hqy
     subst y
     obtainₛ r from row_splice_exists_l M hZF α q p
-    obtain_dep ⟨hrD, hrp, hrq⟩ := fillₛ h.splice via []
+    haveₛ⟨hrD, hrp, hrq⟩ := h.splice via []
     exact ⟨r, ⟨hrD, nz hrD, hrp⟩, hrq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

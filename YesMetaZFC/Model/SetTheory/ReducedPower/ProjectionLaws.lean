@@ -58,7 +58,7 @@ theoremₛ rs_projection_constant_l {D E X U V F G p q C N K j i₀ i₁ t}
     (h₁ : ∀ x B, M.PairMember I x B i₁ ↔ M.mem x X ∧ ∃ f, M.mem f G ∧ Rs_const_d E x f ∧ M.PairMember I f B q) :
     ∀ x B A, M.PairMember I x B i₀ → (M.PairMember I B A j ↔ M.PairMember I x A i₁) := by
   intro x B A hxB
-  obtain_dep ⟨hx, f, hf, hconst, hfp⟩ := (h₀ x B).mp hxB
+  haveₛ⟨hx, f, hf, hconst, hfp⟩ := (h₀ x B).mp hxB
   chaseₛ [hK] at f as ⟨g, hg, hfg⟩
   chaseₛ [hq.projection] at g as ⟨C, _, hgq⟩
   have constant : Rs_const_d E x g := fun v hv => by

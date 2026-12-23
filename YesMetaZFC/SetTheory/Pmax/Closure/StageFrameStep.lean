@@ -30,15 +30,15 @@ theoremₛ Cl_stage_frame_chain_d.append_frame_l
       Rt_tuple_d (fun i : Fin 7 => [β,T,Q,G,H,As,L].get i) r ∧
       ∀ i s, Rd_entry_d i s D' ↔ Rd_entry_d i s D ∨ i = ξ ∧ s = r := by
   let v : Fin 7 → M.Domain := fun i => [β,T,Q,G,H,As,L].get i
-  obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
+  haveₛ⟨r,tag⟩ := rt_tuple_exists_l K v
   letₛ ζ := ⟪succₛ(ξ)⟫
   have ord := KP.successor_isOrdinal K h.index hζ
-  obtain_dep ⟨D',fn,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I
+  haveₛ⟨D',fn,read⟩ := Structure.IsSequenceOfLength.exists_append (value := r) K I
     ⟨h.index,h.frames.1,h.frames.2⟩ ord hζ
   refine_pack ⟨ζ,D',r,hζ,⟨ord,⟨fn.2.1,fn.2.2⟩,?_,?_,?_⟩,tag,read⟩
   · intro i s is
     rcases (read i s).mp is with is | ⟨_,eq⟩
-    · obtain_dep ⟨w,tag',bw,run⟩ := h.rows i s is
+    · haveₛ⟨w,tag',bw,run⟩ := h.rows i s is
       exact ⟨w,tag',fun t ht => into t (bw t ht),run⟩
     · exact ⟨v,eq.symm ▸ tag,fun _ ht => ht,new⟩
   · intro i j p q ij ip jq a b pa qb
@@ -48,7 +48,7 @@ theoremₛ Cl_stage_frame_chain_d.append_frame_l
       balance [h.grows]
     · subst j q
       have ip := ((read i p).mp ip).elim id (fun e => (KP.mem_irrefl_d K ξ (e.1 ▸ ij)).elim)
-      obtain_dep ⟨w,hw,sub,_⟩ := h.rows i p ip
+      haveₛ⟨w,hw,sub,_⟩ := h.rows i p ip
       have ea := rt_tuple_inj_l pa hw
       have eb := rt_tuple_inj_l qb tag
       exact ⟨fun t ht => eb.symm ▸ into t (sub t (ea ▸ ht)),eb.symm ▸ extends_old i p ip a pa⟩
@@ -66,12 +66,11 @@ theoremₛ Cl_stage_frame_chain_d.limit_step_l {ω Ω z α E D}
       Cl_limit_row_table_d CM ω Ω z β b E F N J X ∧ Rd_entry_d α β H ∧ Rd_entry_d α b As ∧
       Rt_tuple_d (fun i : Fin 7 => [η,U,Q,G,H,As,L].get i) r ∧
       ∀ i s, Rd_entry_d i s D' ↔ Rd_entry_d i s D ∨ i = α ∧ s = r := by
-  obtain_dep ⟨T,Qs,Gs,H,As,L,base,pre⟩ := h.union_l CM hw lim.1
-  obtain_dep ⟨η,U,Q,G,H',As',L',β,b,F,N,J,X,_,hη,next,tail,new,κ,a,_,_,_,_⟩ :=
-    (fillₛ base.limit_append_l via [])
-  obtain_dep ⟨ζ,D',r,hζ,chain,tag,read⟩ := h.append_frame_l CM (fun t ht => (hη t).mpr (.inl ht)) next (by
+  haveₛ⟨T,Qs,Gs,H,As,L,base,pre⟩ := h.union_l CM hw lim.1
+  haveₛ⟨η,U,Q,G,H',As',L',β,b,F,N,J,X,_,hη,next,tail,new,κ,a,_,_,_,_⟩ := base.limit_append_l via []
+  haveₛ⟨ζ,D',r,hζ,chain,tag,read⟩ := h.append_frame_l CM (fun t ht => (hη t).mpr (.inl ht)) next (by
     intro i p ip v tag
-    obtain_dep ⟨w,tw,into,run⟩ := h.rows i p ip
+    haveₛ⟨w,tw,into,run⟩ := h.rows i p ip
     have eq := rt_tuple_inj_l tag tw
     subst w
     exact (pre i p ip v tag).trans_l CM tail into run.models.2 base.toCl_stage_columns_d)

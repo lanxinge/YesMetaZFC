@@ -75,8 +75,8 @@ theoremₛ bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E}
       (Rr_truth_d I (n := 3) N S₀
         (cs_stationary_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest)
         (Fin.cases A (Fin.cases S (Fin.cases U (fun _ => ω)))) ↔ Cs_stationary_d I ω U S A) := by
-  obtain_dep ⟨A,bad⟩ := bh_badset_exists_l I hZF ω κ K U E
-  obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l I hZF hω U
+  haveₛ⟨A,bad⟩ := bh_badset_exists_l I hZF ω κ K U E
+  haveₛ⟨S,space⟩ := ZF.fseq_space_exists_l I hZF hω U
   haveₛ hkV := ZF.v_ordinal_mem_l via [hκL]
   haveₛ hwV := ZF.v_ordinal_mem_l via [hωL]
   haveₛ hKV := ZF.v_mem_l via []
@@ -84,7 +84,7 @@ theoremₛ bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E}
   haveₛ hEV := v_subset_mem_l via []
   haveₛ hAV := bad.rank_l via []
   haveₛ hSV := ZF.v_fseq_mem_l via [rank, space]
-  obtain_dep ⟨_,_,_,mn,_,_,zn⟩ := strong.models
+  haveₛ⟨_,_,_,mn,_,_,zn⟩ := strong.models
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,strong.omega_mem⟩⟩
   let 𝒩 := rt_model_l N nn
   have native := ZFC.models_zf_l (zn.membership_l I hZF hω mn nn)

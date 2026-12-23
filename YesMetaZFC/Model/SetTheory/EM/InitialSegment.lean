@@ -53,7 +53,7 @@ theoremₛ Bp_initial_d.mono_l {e α β L N}
     (h : Bp_initial_d I e α L) (g : Bp_initial_d I e β N) (sub : M.MemberSubset α β) :
     M.MemberSubset L N := by
   intro x hx
-  obtain_dep ⟨i, hi, hix⟩ := (h x).mp hx
+  haveₛ⟨i, hi, hix⟩ := (h x).mp hx
   exact (g x).mpr ⟨i, sub i hi, hix⟩
 
 theoremₛ Bp_initial_d.unique_l (hE : Extensional M) {e α L N}

@@ -26,9 +26,8 @@ theoremₛ row_pil_dense_l {ω χ H c J d N S α B R b D V E p τ K}
     ∃ q σ γ η, M.mem q D ∧ M.IsRestrictionOf I p q α ∧ Mstr_d M D V D N q ∧
       Row_quot_lower_d I α B R b D V N τ p q ∧ Name_d M B σ ∧ Gname_d (M := M) D b γ ∧
       Check_d M b E η ∧ Mem_force_d M D V D q σ γ ∧ Mem_force_d M D V D q σ η := by
-  obtain_dep ⟨σ, ν, η, hσ, hν, hη, hσK, hση, hστ⟩ :=
-    (fillₛ row_dense_name_l via [])
-  obtain_dep ⟨q, hq, hpq, hqm, hl⟩ := hP σ p K hK hσ hσK hm
+  haveₛ⟨σ, ν, η, hσ, hν, hη, hσK, hση, hστ⟩ := row_dense_name_l via []
+  haveₛ⟨q, hq, hpq, hqm, hl⟩ := hP σ p K hK hσ hσK hm
   obtainₛ γ from gname_exists_l hZF (k.mem b h.base)
   have hηn := check_name_l M (check_range_l M hZF) h.base hη
   have hqE := (regular_mem_l L σ η).1 p q (k.mem p hm.1) ⟨hq, hqm.2.1, k.below q p hq hpq⟩

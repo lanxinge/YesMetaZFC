@@ -39,9 +39,9 @@ theoremₛ boundedExists (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     Formula.LevyBound.membership_substituteMapped, Term.substituteMapped_weakenBound] at ht ⊢
   simp only [Formula.satisfies, Formula.LevyBound.satisfies_membership, Term.eval_weakenBound] at ht
   change ∃ input, mem 𝒩 input (boundTerm.eval env) ∧ inner.satisfies (env.pushBound input) at ht
-  obtain_dep ⟨input, hi, ht⟩ := ht
+  haveₛ⟨input, hi, ht⟩ := ht
   have hn := member_natural h𝒩 he.1 hi
-  obtain_dep ⟨named, hNamed, hGraph⟩ := PureSourceNumeralSyntax.total h𝒩 hn
+  haveₛ⟨named, hNamed, hGraph⟩ := PureSourceNumeralSyntax.total h𝒩 hn
   haveₛ hExt := numeralValues_prepend via []
   have hVar := variable_evaluation h𝒩 (env.pushFree input) _ hExt .here hn hGraph
   have hLimit := weaken_evaluation he input named

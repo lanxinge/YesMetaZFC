@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.ReverseUltrapower
 import YesMetaZFC.SetTheory.CountableChain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 良基幻觉
 
@@ -15,20 +16,20 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (cM : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code) :
     (gh_sg_m hw).observes_d M M cM (fun V K => K.ill_omega_d V.omega) := by
   let B := gh_sg_m hw
-  obtain_dep ⟨_,Ms,Mc⟩ := gh_family_code_l M hM
+  haveₛ⟨_,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
   letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   let J := V.pair_l
   have VZ := V.zf
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω Ms
-  obtain_dep ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
+  haveₛ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
   let Z := ZFC.models_zf_l KZ
   let I := kp_pair_l (ZF.modelsKP Z)
   letₛ d := ⟪ωₛ[K.native_l]⟫
-  obtain_dep ⟨U,hU,tail⟩ := FilterZF.uf_omega_l KZ hd
-  obtain_dep ⟨Q,p,hp,key⟩ := gh_nu_copy_l V K Z tr sm d U hU.1
-  obtain_dep ⟨f,g,QZ,pe,fc,gi,go,gm,_⟩ := gh_nu_point_l V MZ ns Mc K Q KZ hU hp d
+  haveₛ⟨U,hU,tail⟩ := FilterZF.uf_omega_l KZ hd
+  haveₛ⟨Q,p,hp,key⟩ := gh_nu_copy_l V K Z tr sm d U hU.1
+  haveₛ⟨f,g,QZ,pe,fc,gi,go,gm,_⟩ := gh_nu_point_l V MZ ns Mc K Q KZ hU hp d
   have wQ : Q.native_l.IsOmega (f d) := by
     let ρ : Env K.native_l 1 := ⟨fun _ => d,fun _ => d⟩
     exact (Formula.satisfies_isOmega_iff (image_env_l f ρ) .newest).mp
@@ -61,14 +62,14 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       ∀ n, V.model.mem n d.val → V.model.PairMember J n x.val t) ↔ y = (f x).val := by
     constructor
     · intro h
-      obtain_dep ⟨hy,t,ty,ct⟩ := h
+      haveₛ⟨hy,t,ty,ct⟩ := h
       obtain ⟨s,rfl⟩ := key t y ty
       have h₁ : Nu_const_d I x s := fun n hn => (pair n x s.graph).mpr (ct n.val (mem.mpr hn))
-      obtain_dep ⟨r,h₂,rx⟩ := fc x
+      haveₛ⟨r,h₂,rx⟩ := fc x
       have eq := (nu_const_atom_l I hU.1 hU.2.1 h₁ h₂ (R := Eq)).mpr rfl
       exact congrArg Subtype.val ((hp.atoms s r ⟨y,hy⟩ (f x) ty rx).1.mpr eq)
     · rintro rfl
-      obtain_dep ⟨s,hs,h⟩ := fc x
+      haveₛ⟨s,hs,h⟩ := fc x
       refine ⟨(f x).property,s.graph.val,h,?_⟩
       intro n hn
       obtain ⟨r,hr,rfl⟩ := (full d n).mp hn
@@ -96,7 +97,7 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     refine (hX _).trans ((and_iff_right x.property).trans ((raw _).trans ?_))
     refine and_congr_right fun _ => ⟨?_,?_⟩
     · intro h n hn
-      obtain_dep ⟨y,hy,cy,yx⟩ := h n.val (mem.mpr hn)
+      haveₛ⟨y,hy,cy,yx⟩ := h n.val (mem.mpr hn)
       have eq := (Cread n ⟨y,hy⟩).mp cy
       exact eq ▸ (show Q.native_l.mem ⟨y,hy⟩ x from yx)
     · intro h n hn
@@ -109,32 +110,32 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have ii n hn : K.native_l.PairMember I n n idn.graph := (tread n n).mpr ⟨hn,rfl⟩
   have seed : Above x := by
     refine ⟨?_,?_⟩
-    · obtain_dep ⟨s,hs,ds⟩ := fc d
+    · haveₛ⟨s,hs,ds⟩ := fc d
       exact (fillₛ hp.atoms .. hx ds).2.mpr
         ⟨d,hU.1.2.1,fun n hn => ⟨n,d,ii n hn,hs n hn,hn⟩⟩
     · intro n hn
       obtainₛ a, read := ⟪a₀ ∈ d | n ∈ a₀⟫
       have la : K.native_l.mem a U := tail a (fun i hi => ((read i).mp hi).1)
         ⟨n,hn,fun i hi ni => (read i).mpr ⟨hi,ni⟩⟩
-      obtain_dep ⟨s,hs,ns⟩ := fc n
+      haveₛ⟨s,hs,ns⟩ := fc n
       exact (fillₛ hp.atoms .. ns hx).2.mpr ⟨a,la,fun i hi => by
         have ⟨hi,ni⟩ := (read i).mp hi
         exact ⟨n,i,hs i hi,ii i hi,ni⟩⟩
   have pred (x : Q.native_l.Domain) (xx : Above x) :
       ∃ y, Above y ∧ Q.native_l.mem y x := by
-    obtain_dep ⟨n,_,nd⟩ := hd.1.1
+    haveₛ⟨n,_,nd⟩ := hd.1.1
     let W := ZFC.models_zf_l QZ
-    obtain_dep ⟨y,hy,ys⟩ := wQ.exists_predecessor_of_mem_of_nonempty W xx.1 ⟨f n,xx.2 n nd⟩
+    haveₛ⟨y,hy,ys⟩ := wQ.exists_predecessor_of_mem_of_nonempty W xx.1 ⟨f n,xx.2 n nd⟩
     refine ⟨y,⟨hy,?_⟩,ys.predecessor_mem⟩
     intro a ad
-    obtain_dep ⟨b,ba,bd⟩ := hd.1.2 a ad
+    haveₛ⟨b,ba,bd⟩ := hd.1.2 a ad
     rcases (ys (f b)).mp (xx.2 b bd) with by' | by'
     · exact ((wQ.isOrdinal (ZF.modelsKP W)).mem hy).transitive (f b) by' (f a) (step ba).predecessor_mem
     · exact QZ.1.eq_of_same_members _ _ by' ▸ (step ba).predecessor_mem
   obtainₛ R, _rel, rel := ⟪a, b ∈ X | ⟨b, a⟩[_] ∈ ⌜Q.rel⌝ₛ⟫ using J
   have sub : V.model.MemberSubset X Q.carrier := fun a h => ((hX a).mp h).1
   obtain ⟨l,chain⟩ := ZFC.dc_l J MZ hω X R x.val ((above x).mpr seed) (fun a ha => by
-    obtain_dep ⟨y,hy,ya⟩ := pred ⟨a,sub a ha⟩ ((above ⟨a,sub a ha⟩).mp ha)
+    haveₛ⟨y,hy,ya⟩ := pred ⟨a,sub a ha⟩ ((above ⟨a,sub a ha⟩).mp ha)
     have yX := (above y).mpr hy
     exact ⟨y.val,yX,(rel a y.val).mpr ⟨ha,yX,ya⟩⟩)
   refine_pack ⟨ω,hω,Q,gh_sg_reads_l hw M M Q (e ∘ g) (ei.comp gi) (eo.comp go)

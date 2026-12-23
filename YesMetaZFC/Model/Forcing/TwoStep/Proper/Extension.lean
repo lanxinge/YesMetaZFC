@@ -30,7 +30,7 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
     (hNext : Forces_d M B R z (proper_exists_m .newest (.bound 1)) (ord_env_l M A T) p) :
     ∃ N y, M.MemberSubset E N ∧ M.CardinalLessOrEqual I N ω ∧
       Below_d M C S C y x ∧ Mstr_d M C S C N y := by
-  obtain_dep ⟨hs, hp, hsm⟩ := (two_step_mem_l h hxp).mp hx
+  haveₛ⟨hs, hp, hsm⟩ := (two_step_mem_l h hxp).mp hx
   have hsN : Name_d M B s := ⟨W, hs, h.closed⟩
   have hA : Name_d M B A := ⟨W, h.root, h.closed⟩
   -- 把两个偏序参数和旧第二坐标加入同一可数种子。
@@ -38,7 +38,7 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
   letₛ E₄ := ⟪((E₁ ∪ {R} as E₂) ∪ {z} as E₃) ∪ {s}⟫ with h₄
   have hc := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
     (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hE h₁) hE₂) hE₃) h₄
-  obtain_dep ⟨χ, H, c, J, N, d, K, q, hχ, hωχ, hH, hJ, hSub, hElem, hEN, hN, hqp, hm, hg⟩ :=
+  haveₛ⟨χ, H, c, J, N, d, K, q, hχ, hωχ, hH, hJ, hSub, hElem, hEN, hN, hqp, hm, hg⟩ :=
     ng_next_master_l O hZFC hω hP hc hp.1 hp.2.1 hA hT hNext
   have hE₃N a ha := hEN a ((h₄ a).mpr (Or.inl ha))
   have hE₂N a ha := hE₃N a ((hE₃ a).mpr (Or.inl ha))
@@ -55,7 +55,7 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
   have hf : Forces_d M B R z φ ρ q := by
     apply forces_countable_l O hZF e he φ hφ ρ hρ hm.1 hm.2.1
     intro U hU hq η hv
-    obtain_dep ⟨Z, Q, D, hZ, hQ, hD, hMaster⟩ := hg U hU hq
+    haveₛ⟨Z, Q, D, hZ, hQ, hD, hMaster⟩ := hg U hU hq
     have hQeq := qval_unique_l hQ (hv 3)
     have hDeq := qval_unique_l hD (hv 2)
     have hZeq : Z = η.bound 1 := (extension_ext_l O hZF hU).eq_of_same_members _ _
@@ -64,13 +64,13 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
     have hsZ := (hZ (η.bound 0)).mpr ⟨s, hsN', hv 0⟩
     have hsQ := (qval_mem_forcing_l O hZF hU (hv 0) (hv 3)).mp
       ⟨p, hU.upward q p hq hp.1 hqp.2.2, hsm⟩
-    obtain_dep ⟨v, hvq, hvm⟩ := fillₛ hMaster via []
+    haveₛ⟨v, hvq, hvm⟩ := hMaster via []
     refine (Formula.satisfies_exists_iff η _).mpr ⟨v, (Formula.satisfies_conj_iff _ _ _).mpr ⟨?_, ?_⟩⟩
     · balance [Formula.satisfies_mem_iff, hvq.1]
     · exact (mstr_lower_sat_l (extension_ext_l O hZF hU) (η.push v)).mpr ⟨hvq, hvm⟩
-  obtain_dep ⟨a, y, haW, hyq, hy, hyF⟩ := two_step_witness_l O hZFC mstr_lower_s ρ 3 hρ h hW
+  haveₛ⟨a, y, haW, hyq, hy, hyF⟩ := two_step_witness_l O hZFC mstr_lower_s ρ 3 hρ h hW
     (below_trans_l O h.base hqp hp) hf
-  obtain_dep ⟨har, hForce⟩ := force_mstr_lower_l hZF.1 hyF
+  haveₛ⟨har, hForce⟩ := force_mstr_lower_l hZF.1 hyF
   have hBelow : Below_d M C S C y x := ⟨hy,
     (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hy)),
     (two_step_le_l h hy hx hyq hxp).mpr ⟨hqp, har⟩⟩
@@ -167,8 +167,8 @@ theoremₛ two_step_master_extension_l (O : Cond_order_d M B R z) (hZFC : M.Mode
   apply (result M hZFC ρ).mp
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun K hK e he η hraw => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨O, hω, hP, hE, h, hW, L, hT, hx, hNext⟩)
-  obtain_dep ⟨O', hω', hP', hE', h', hW', L', hT', hx', hNext'⟩ := (raw K hK η).mp hraw
-  obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h'.conditions _).mp hx'
+  haveₛ⟨O', hω', hP', hE', h', hW', L', hT', hx', hNext'⟩ := (raw K hK η).mp hraw
+  haveₛ⟨p, s, hxp, _, hp, _⟩ := (h'.conditions _).mp hx'
   have hA' : Name_d K (η.bound 12) (η.bound 8) := ⟨η.bound 5, h'.root, h'.closed⟩
   have hn : ∀ v : Term 2, Name_d K (η.bound 12) (v.eval (ord_env_l K (η.bound 8) (η.bound 7))) := by
     intro v

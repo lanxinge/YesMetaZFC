@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFinite
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRudimentary
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词 Jensen 宏后继的有界判定
 
@@ -53,7 +54,7 @@ theoremₛ ra_macro_delta_l .. (A X Y) : (ra_macro_m A X Y).IsDelta0 :=
 private theoremₛ ra_micro_inside_l (h : M.Models KP) {A Y U V}
     (hc : Ra_closed_d A Y) (hu : M.mem U Y) (ht : M.TransitiveSet U) (hv : Ra_micro_d A U V) :
     Ra_micro_in_d A Y U V := by
-  obtain_dep ⟨S, W, hs, hw, hv⟩ := hv
+  haveₛ⟨S, W, hs, hw, hv⟩ := hv
   have hi := rd_succ_closed_l h hc.1 hu hs
   exact ⟨S, hi, W, rd_step_closed_l h hc.1 hi (ra_succ_trans_l h.1 ht hs) hw, hs, hw, hv⟩
 
@@ -80,7 +81,7 @@ theoremₛ ra_finite_agree_l (Z : M.Models ZF) {ω A X Y n F P G} (hw : M.IsOmeg
   intro V hv
   chaseₛ as hj : M.mem j n
   rcases (hn.mem_l hj).2.1 with he | ⟨i, hi, hs⟩
-  · obtain_dep ⟨e, he', hX⟩ := first
+  · haveₛ⟨e, he', hX⟩ := first
     have eq := h.1.eq_of_empty_l he' he; subst e
     balance [fn.1.2]
   · have hin := hn.1 j hj i hi
@@ -97,36 +98,36 @@ theoremₛ ra_macro_iff_l (Z) {A X Y} :
   let h := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l h
-  obtain_dep ⟨ω, hw, nw⟩ := KPi.exists_omega_l K
+  haveₛ⟨ω, hw, nw⟩ := KPi.exists_omega_l K
   constructor
   · rintro ⟨tx, ty, hXY, hx, hc, cuts, reach⟩
     have closed : Ra_closed_d A Y := ⟨hc, fun x hx y hy => by
-      obtain_dep ⟨z, hz, hc⟩ := cuts x hx
+      haveₛ⟨z, hz, hc⟩ := cuts x hx
       exact ra_cut_unique_l h.1 hc hy ▸ hz⟩
     obtain ⟨W, hw'⟩ := ja_step_exists_l K A X
-    obtain_dep ⟨P, G, hg, zero, succ, _, _, hW⟩ := ja_step_finite_l Z hw tx hw'
+    haveₛ⟨P, G, hg, zero, succ, _, _, hW⟩ := ja_step_finite_l Z hw tx hw'
     have eq : W = Y := h.1.eq_of_same_members W Y (fun t => ⟨by balance [ja_step_le_l K hXY] , fun ht => by
-      obtain_dep ⟨n, _, F, _, hf, i, _, U, _, hi, ht⟩ := reach t ht
-      obtain_dep ⟨e, _, he, hX⟩ := hf.2.2.1
+      haveₛ⟨n, _, F, _, hf, i, _, U, _, hi, ht⟩ := reach t ht
+      haveₛ⟨e, _, he, hX⟩ := hf.2.2.1
       refine (hW t).mpr ⟨i, U, ra_finite_agree_l Z hw hf.1 hf.2.1 ⟨e, he, hX⟩ ?_ hg zero succ i U hi, ht⟩
       intro i hi j hj hs U hu V hv ei ej
-      obtain_dep ⟨S, _, T, _, hS, hT, hcut⟩ := hf.2.2.2 i hi j hj hs U hu V hv ei ej
+      haveₛ⟨S, _, T, _, hS, hT, hcut⟩ := hf.2.2.2 i hi j hj hs U hu V hv ei ej
       balance via []⟩)
     balance via []
   · rintro ⟨tx, hy⟩
-    obtain_dep ⟨P, G, hg, zero, succ, inside, localHist, union⟩ := ja_step_finite_l Z hw tx hy
+    haveₛ⟨P, G, hg, zero, succ, inside, localHist, union⟩ := ja_step_finite_l Z hw tx hy
     have closed := ja_step_spec_l K hy
     have ty := ja_step_trans_l K tx hy
     refine ⟨tx, ty, closed.2.1, closed.2.2, closed.1.1, fun x hx => ?_, fun t ht => ?_⟩
     · obtain ⟨y, hy⟩ := ra_cut_exists_l h A x
       balance [closed.1.2]
-    · obtain_dep ⟨i, U, hi, htU⟩ := (union t).mp ht
+    · haveₛ⟨i, U, hi, htU⟩ := (union t).mp ht
       chaseₛ as iω : M.mem i ω
-      obtain_dep ⟨n, hn, hnω⟩ := hw.1.2 i iω
-      obtain_dep ⟨hnY, F, hFY, hf⟩ := localHist n hnω
+      haveₛ⟨n, hn, hnω⟩ := hw.1.2 i iω
+      haveₛ⟨hnY, F, hFY, hf⟩ := localHist n hnω
       have fn := (fn0_of_function_l h (hf.isSetFunctionFromTo hg ((hw.isOrdinal h).transitive n hnω))).retarget_l
         (fun i V hi => (inside i V ((hf.2 i V).mp hi).2).1)
-      obtain_dep ⟨e, he, heω⟩ := hw.1.1
+      haveₛ⟨e, he, heω⟩ := hw.1.1
       have en : M.mem e n := by
         rcases KP.ordinal_trichotomy_l h (Structure.IsOrdinal.of_no_members he) ((hw.isOrdinal h).mem iω) with eq | h | h
         · exact eq ▸ hn.predecessor_mem

@@ -22,27 +22,27 @@ include Z
 
 theoremₛ fc_below_l (om : M.IsOrdinal μ) (wm : M.mem ω μ) {a}
     (am : M.mem a μ) (size : M.CardinalLessOrEqual I A a) : Fc_below_d I ω μ A := by
-  obtain_dep ⟨ν,vm,inf,⟨f,inj⟩,_⟩ := ZF.common_cardinal_l I Z om wm am am
-  obtain_dep ⟨g,inc⟩ := size
+  haveₛ⟨ν,vm,inf,⟨f,inj⟩,_⟩ := ZF.common_cardinal_l I Z om wm am am
+  haveₛ⟨g,inc⟩ := size
   exact ⟨ν,vm,inf,ZF.exists_compositionInjection Z I inc inj⟩
 
 theoremₛ Fc_below_d.subset_l (size : Fc_below_d I ω μ A) (sub : M.MemberSubset B A) :
     Fc_below_d I ω μ B := by
-  obtain_dep ⟨ν,vm,inf,f,inj⟩ := size
+  haveₛ⟨ν,vm,inf,f,inj⟩ := size
   obtainₛ _,inc := ⟪B ↪ A⟫ using I via sub
   exact ⟨ν,vm,inf,ZF.exists_compositionInjection Z I inc inj⟩
 
 theoremₛ Fc_below_d.bound_l (om) (size) : M.CardinalLessOrEqual I A μ := by
-  obtain_dep ⟨ν,vm,_,f,inj⟩ := size
+  haveₛ⟨ν,vm,_,f,inj⟩ := size
   obtainₛ _,inc := ⟪ν ↪ μ⟫ using I via (om.transitive ν vm)
   balance [ZF.exists_compositionInjection]
 
 theoremₛ Fc_below_d.union_l {U} (hw : M.IsOmega ω) (om wm) (size)
     (sb : Fc_below_d I ω μ B) (un : ∀ x, M.mem x U ↔ M.mem x A ∨ M.mem x B) :
     Fc_below_d I ω μ U := by
-  obtain_dep ⟨a,am,_,f,fi⟩ := size
-  obtain_dep ⟨b,bm,_,g,gi⟩ := sb
-  obtain_dep ⟨ν,vm,inf,⟨p,pi⟩,q,qi⟩ := ZF.common_cardinal_l I Z om wm am bm
+  haveₛ⟨a,am,_,f,fi⟩ := size
+  haveₛ⟨b,bm,_,g,gi⟩ := sb
+  haveₛ⟨ν,vm,inf,⟨p,pi⟩,q,qi⟩ := ZF.common_cardinal_l I Z om wm am bm
   exact ⟨ν,vm,inf,ZF.infinite_union_two_l I Z hw inf (ZF.exists_compositionInjection Z I fi pi)
     (ZF.exists_compositionInjection Z I gi qi) un⟩
 
@@ -55,19 +55,19 @@ theoremₛ ZF.fc_chain_closed_l {θ L U} (hw) (ot : M.IsOrdinal θ) (ne : ∃ i,
     (seq : M.IsSequenceOfLength I R θ) (ran : M.IsRangeOf I L R) (union : M.IsUnionOf U L)
     (inc : ∀ ⦃i j B Y⦄, M.mem i j → M.PairMember I i B R → M.PairMember I j Y R → M.MemberSubset B Y)
     (closed : ∀ ⦃i B⦄, M.PairMember I i B R → Fc_closed_d I ω T K B) : Fc_closed_d I ω T K U := by
-  obtain_dep ⟨i,it⟩ := ne
-  obtain_dep ⟨B,ib⟩ := (seq.2.2 i).mp it
+  haveₛ⟨i,it⟩ := ne
+  haveₛ⟨B,ib⟩ := (seq.2.2 i).mp it
   refine ZF.fc_directed_union_l I Z hw ⟨B,(ran B).mpr ⟨i,ib⟩⟩ union ?_ ?_
   · intro A D al dl
-    obtain_dep ⟨a,aa⟩ := (ran A).mp al
-    obtain_dep ⟨d,dd⟩ := (ran D).mp dl
+    haveₛ⟨a,aa⟩ := (ran A).mp al
+    haveₛ⟨d,dd⟩ := (ran D).mp dl
     rcases ot.compare_eq_l Z.1 ((seq.2.2 a).mpr ⟨A,aa⟩) ((seq.2.2 d).mpr ⟨D,dd⟩) with rfl | lt | gt
     · obtain rfl := seq.2.1.2 _ _ _ aa dd
       exact ⟨_,al,fun _ h => h,fun _ h => h⟩
     · exact ⟨D,dl,inc lt aa dd,fun _ h => h⟩
     · exact ⟨A,al,fun _ h => h,inc gt dd aa⟩
   · intro Y yl
-    obtain_dep ⟨_,iy⟩ := (ran Y).mp yl
+    haveₛ⟨_,iy⟩ := (ran Y).mp yl
     exact closed iy
 
 end
@@ -79,8 +79,8 @@ include C hw wm reg
 
 theoremₛ ZFC.fc_small_union_l {U} (size : Fc_below_d I ω μ A) (un : M.IsUnionOf U A)
     (row : ∀ B, M.mem B A → Fc_below_d I ω μ B) : Fc_below_d I ω μ U := by
-  obtain_dep ⟨a,am,_,sm⟩ := size
-  obtain_dep ⟨b,bm,low⟩ := ZFC.regular_small_union_l I C hw wm reg am sm un (by
+  haveₛ⟨a,am,_,sm⟩ := size
+  haveₛ⟨b,bm,low⟩ := ZFC.regular_small_union_l I C hw wm reg am sm un (by
     balance via [row])
   exact fc_below_l I Z reg.isCardinal.1 wm bm low
 
@@ -100,7 +100,7 @@ theoremₛ ZFC.fc_small_prefix_l (im : M.mem i μ) (seq : M.IsSequenceOfLength I
   have inL B (bl : M.mem B L) := ((ran B).mp bl).elim fun _ jb => rows jb
   refine ⟨L,U,ran,un,?_,ZFC.fc_small_union_l I C hw wm reg low un (fun B bl => (inL B bl).2),?_⟩
   · intro x xu
-    obtain_dep ⟨B,bl,xb⟩ := (un x).mp xu
+    haveₛ⟨B,bl,xb⟩ := (un x).mp xu
     balance [inL]
   · intro x
     refine (un x).trans ⟨?_,?_⟩
@@ -113,11 +113,11 @@ omit reg wm in
 theoremₛ ZFC.fc_small_hull_l (fn : M.IsSetFunctionFromTo I K D X)
     (tm : M.CardinalLessOrEqual I T ω) (sub : M.MemberSubset A X) (size) :
     ∃ H, M.MemberSubset A H ∧ M.MemberSubset H X ∧ Fc_below_d I ω μ H ∧ Fc_closed_d I ω T K H := by
-  obtain_dep ⟨ν,vm,inf,sm⟩ := size
-  obtain_dep ⟨_,_,H,_,_,_,_,_,h⟩ := ZF.fc_hull_chain_l I Z hw (T := T) fn sub
+  haveₛ⟨ν,vm,inf,sm⟩ := size
+  haveₛ⟨_,_,H,_,_,_,_,_,h⟩ := ZF.fc_hull_chain_l I Z hw (T := T) fn sub
   have low := ZFC.fc_hull_bound_l I C hw inf fn (by
-    obtain_dep ⟨_,t⟩ := tm
-    obtain_dep ⟨_,w⟩ := inf.2
+    haveₛ⟨_,t⟩ := tm
+    haveₛ⟨_,w⟩ := inf.2
     exact ZF.exists_compositionInjection Z I t w) sm h
   exact ⟨H,h.1,h.2.1,⟨ν,vm,inf,low⟩,h.2.2.1⟩
 

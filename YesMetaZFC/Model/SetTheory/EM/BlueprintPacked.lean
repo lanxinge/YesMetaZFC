@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.EM.BlueprintAtoms
 import YesMetaZFC.Model.SetTheory.Images.RealSequenceImage
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Syntax
 import YesMetaZFC.SetTheory.Descriptive.Coding.RealSequenceMap
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # sharp 的单实参数编译 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -102,7 +103,7 @@ private theoremₛ bp_pack_sat_l {N : Structure.{u}} (z : N.Models ZF)
     have eqp := rs_code_unique_l z space fw fn (eqω ▸ bc) code
     apply (Formula.closed_env_l φ cl (fixed ?_)).mp h
     intro j
-    obtain_dep ⟨i,hi,edge⟩ := rows j
+    haveₛ⟨i,hi,edge⟩ := rows j
     balance [fn.1.2, eqp, hp.entries, r]
   · intro h
     let w : Fin (3+m) → N.Domain := Fin.addCases (Fin.cases ω (Fin.cases l (fun _ => p))) r
@@ -131,10 +132,10 @@ private theoremₛ bp_seq_image_l {L : Structure.{u}} {M : Structure.{v}} (zL : 
     transferₛ from ha via e
   refine ⟨fun q hq => ?_,fun i a => ⟨?_,?_⟩⟩
   · obtain ⟨q₀,hq₀,rfl⟩ := (ef p q).mp hq
-    obtain_dep ⟨i,a,pair⟩ := hp.pairs q₀ hq₀
+    haveₛ⟨i,a,pair⟩ := hp.pairs q₀ hq₀
     exact ⟨e i,e a,image_kpair_l e ef pair⟩
   · intro edge
-    obtain_dep ⟨i,a,ia,rfl,rfl⟩ := image_entry_pull_l (ZF.modelsKP zL) z.1 e ei ef edge
+    haveₛ⟨i,a,ia,rfl,rfl⟩ := image_entry_pull_l (ZF.modelsKP zL) z.1 e ei ef edge
     obtain ⟨j,hj,rfl⟩ := (hp.entries i a).mp ia
     exact ⟨j,number hj,rfl⟩
   · rintro ⟨j,hj,rfl⟩
@@ -153,10 +154,10 @@ theoremₛ bp_pack_map_l {ω B} (space) (r : List {x // M.mem x B}) :
       ∀ x (hx : M.mem x B) q b, Wt_seq_d I (fun i => ((⟨x,hx⟩ :: r).get i).val) q →
         Rs_pack_d I ω q b → Rd_entry_d x b f := by
   let kp := ZF.modelsKP z
-  obtain_dep ⟨o,empty,_⟩ := space.1.1.1
+  haveₛ⟨o,empty,_⟩ := space.1.1.1
   obtainₛ t from wt_seq_exists_l I kp (fun i => (r.get i).val)
   obtainₛ n from num_exists_l kp r.length
-  obtain_dep ⟨f,map⟩ := rs_cons_map_l z space empty (num_mem_l z.1 space.1 hn)
+  haveₛ⟨f,map⟩ := rs_cons_map_l z space empty (num_mem_l z.1 space.1 hn)
     (ht.function_l I kp hn (fun i => (r.get i).property))
   refine ⟨o,t,f,map,fun x hx q b hq pack => (map.read x b).mpr ⟨hx,q,?_,pack⟩⟩
   refine ⟨hq.pairs,fun i y => ⟨?_,?_⟩⟩
@@ -198,7 +199,7 @@ theoremₛ bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P T
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef (a : L.Domain) (v : M.Domain) : M.mem v (e a) ↔ ∃ u, L.mem u a ∧ e u = v :=
     ⟨fun h => ⟨⟨v,tr a.val a.property v h⟩,h,rfl⟩,fun ⟨u,h,hu⟩ => hu ▸ h⟩
-  obtain_dep ⟨o,inc,cover⟩ := wt_ordinal_sort_l z.1 oκ t.ord_support
+  haveₛ⟨o,inc,cover⟩ := wt_ordinal_sort_l z.1 oκ t.ord_support
   let r := t.base_support
   obtain ⟨t₀,et⟩ := wt_parameters_reindex_l o r t (fun i hi => (cover i).mpr hi) (fun _ h => h)
   obtain ⟨t₁,lift⟩ := wt_parameters_cons_l o r t₀
@@ -207,9 +208,9 @@ theoremₛ bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P T
   let ψ := bp_template_m I true s₁ t₁
   let φ := pure_raise_m ψ
   have cl : φ.FreeClosed := by balance [pure_raise_closed_l, bp_template_closed_l]
-  obtain_dep ⟨a,l,F,k,ha,compile⟩ := pr_source_compile_l I z (B := B) hw src.1 (bp_pack_m φ)
+  haveₛ⟨a,l,F,k,ha,compile⟩ := pr_source_compile_l I z (B := B) hw src.1 (bp_pack_m φ)
     (bp_pack_closed_l φ cl) reals bX
-  obtain_dep ⟨n,g,hn,hg,_,incr⟩ := wt_support_sequence_l I kp hw oκ o inc
+  haveₛ⟨n,g,hn,hg,_,incr⟩ := wt_support_sequence_l I kp hw oκ o inc
   let a₀ (i : Fin o.length) := (o.get i).val
   have aX i := ord (a₀ i) (o.get i).property
   have inH i := ht (o.get i) ((cover _).mp (List.get_mem o i))
@@ -223,11 +224,11 @@ theoremₛ bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P T
   obtainₛ d from num_exists_l (ZF.modelsKP zX) (r.length+1)
   obtainₛ q from wt_seq_exists_l U (ZF.modelsKP zX) v
   have fq := hq.function_l U (ZF.modelsKP zX) hd vB
-  obtain_dep ⟨b,hb,pack,code⟩ := rs_pack_exists_l zX space (num_mem_l zX.1 space.1 hd) fq
+  haveₛ⟨b,hb,pack,code⟩ := rs_pack_exists_l zX space (num_mem_l zX.1 space.1 hd) fq
   obtainₛ p from wt_seq_exists_l I kp (fun _ : Fin 1 => b.val)
   have fp := hp.function_l I kp h₁ (fun _ => hb)
   have oneω := num_mem_l z.1 hw h₁
-  obtain_dep ⟨j,hj,task,_⟩ := family.index_l z ((family.codes a).mpr ⟨l,F,k,ha⟩)
+  haveₛ⟨j,hj,task,_⟩ := family.index_l z ((family.codes a).mpr ⟨l,F,k,ha⟩)
     nω ((family.params p).mpr ⟨one,oneω,fp⟩)
   have read := bp.read_l I ind hj task ha nω oneω (fn0_of_function_l kp fp) (fn0_of_function_l kp fg) incr
   have native := compile a₀ (fun _ : Fin 1 => b.val) n p g hn hg hp aX (fun _ => hb)

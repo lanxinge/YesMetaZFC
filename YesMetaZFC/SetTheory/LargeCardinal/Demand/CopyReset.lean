@@ -44,23 +44,23 @@ theoremₛ td_copy_reset_l
     Ic_round_d hZF ω (fun i => [n,m,T,Q,G,E,N,R,χ].get i)
       (fun i => [θ,θ₂,T₂,Q₂,G₂,E₂,P,Rp,l].get i) := by
   intro H ST QT GT ⟨hn,Λ,lf,levels,hist,B,σ,u,U,β,here,bound⟩
-  obtain_dep ⟨m₀,sm,hmω⟩ := tree.omega.1.2 n hn
+  haveₛ⟨m₀,sm,hmω⟩ := tree.omega.1.2 n hn
   have em := sm.eq hZF.1 hm
   subst m₀
-  obtain_dep ⟨θ₀,sθ,hθω⟩ := tree.omega.1.2 m hmω
+  haveₛ⟨θ₀,sθ,hθω⟩ := tree.omega.1.2 m hmω
   have eθ := sθ.eq hZF.1 pad.1
   subst θ₀
-  obtain_dep ⟨c',qc',_,row⟩ := hist.row_l hZF here
+  haveₛ⟨c',qc',_,row⟩ := hist.row_l hZF here
   have ec := tree.diagram.model_function.2 n c' c qc' node
   subst c'
-  obtain_dep ⟨R',S,_,a,_,_,mn',ma,_,sourceB,_,_,_,_,map⟩ := row
+  haveₛ⟨R',S,_,a,_,_,mn',ma,_,sourceB,_,_,_,_,map⟩ := row
   have eR := (smdl_unique_l I mn' mn).2
   subst R'
-  obtain_dep ⟨η,D,hδη,hXD,hD,work,limit⟩ := map.rank_image_l hZF tree.omega mn ma sourceB.transitive hN δ X₀ rank height
-  obtain_dep ⟨H₁,ST₁,QT₁,GT₁,levels₁,hist₁,rows,codes,maps,last⟩ := hist.copy_pad_l hZF tree hm levels mid pad empty
+  haveₛ⟨η,D,hδη,hXD,hD,work,limit⟩ := map.rank_image_l hZF tree.omega mn ma sourceB.transitive hN δ X₀ rank height
+  haveₛ⟨H₁,ST₁,QT₁,GT₁,levels₁,hist₁,rows,codes,maps,last⟩ := hist.copy_pad_l hZF tree hm levels mid pad empty
   obtain ⟨at₁,bound₁⟩ := last N R B σ u U β χ here bound
   have parent : Ic_at_d H₁ n N B σ u U β := by
-    obtain_dep ⟨r,⟨p,pair,hp⟩,cell⟩ := here
+    haveₛ⟨r,⟨p,pair,hp⟩,cell⟩ := here
     exact ⟨r,⟨p,pair,rows p hp⟩,cell⟩
   have carrier := data.2.2.1
   have image y : Rd_entry_d y X₀.val R ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y ks := by
@@ -71,7 +71,7 @@ theoremₛ td_copy_reset_l
     · balance via []
   have square x x' y (xx : Rd_entry_d x x' σ) (xy : Rd_entry_d x y ks) : Rd_entry_d y x' σ :=
     ((identity x y).mp xy).2 ▸ xx
-  obtain_dep ⟨Λ₂,Y,v,C,γ,τ,H₂,ST₂,QT₂,GT₂,ψ,lf₂,levels₂,_,hist₂,rows₂,codes₂,maps₂,at₂,bound₂,_⟩ :=
+  haveₛ⟨Λ₂,Y,v,C,γ,τ,H₂,ST₂,QT₂,GT₂,ψ,lf₂,levels₂,_,hist₂,rows₂,codes₂,maps₂,at₂,bound₂,_⟩ :=
     hist₁.copy_original_cert_l hZFC mn mn hN X₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data
       numbers source rank height loc quality hXD hD work work limit square image small common
       mid hmω pad.1 next apply (pad.2.2.1 n c node) current target edge move payload lf levels₁ parent at₁ bound₁ above

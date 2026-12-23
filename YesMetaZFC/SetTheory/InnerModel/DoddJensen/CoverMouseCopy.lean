@@ -25,13 +25,13 @@ omit sub tar in
 private theoremₛ lr_mouse_restrict_l {c T a S} (sx : Dj_stage_d d X U) (sp : Dj_stage_d e P R)
     (src : Spred_d I c X U T) (dst : Spred_d I a P R S) :
     ∃ f, M.IsRestrictionOf I f σ X ∧ Spred_s0map_d I c T a S f src.1 dst.1 ∧ Rd_entry_d d e f := by
-  obtain_dep ⟨p,G,q,W,H,tw,x,y,map,_⟩ := m.graph
+  haveₛ⟨p,G,q,W,H,tw,x,y,map,_⟩ := m.graph
   obtainₛ z,zero := ⟪∅[M]⟫
   have g : Spred_s0map_d I p G q H σ x.1 y.1 :=
     ⟨map.1,fun φ hc _ => smap_source_l I Z hw x.1 y.1 map φ hc⟩
-  obtain_dep ⟨_,_,lx⟩ := sx.level
-  obtain_dep ⟨_,_,lp⟩ := sp.level
-  obtain_dep ⟨f,keep,res⟩ := fillₛ g.restrict_l via
+  haveₛ⟨_,_,lx⟩ := sx.level
+  haveₛ⟨_,_,lp⟩ := sp.level
+  haveₛ⟨f,keep,res⟩ := g.restrict_l via
     [x.empty_pred_l I zero, y.empty_pred_l I zero, m.trans, ja_value_trans_l K lx, ja_value_trans_l K lp]
   exact ⟨f,res,keep.s0_l I,(res.2 d e).mpr ⟨sx.index,de⟩⟩
 
@@ -40,42 +40,42 @@ private theoremₛ lr_mouse_restrict_l {c T a S} (sx : Dj_stage_d d X U) (sp : D
 theoremₛ Dj_iterate_d.copy_low_l (it : Dj_iterable_d k e P R) (run : Dj_iterate_d k d X U i b Y V) :
     ∃ c T W q, Dj_iterate_d k e P R i c T W ∧ Ra_delta_map_d k Y T q ∧
       ∀ ⦃x y⦄, M.mem x Y → Dj_low_table_d d x → Rd_entry_d x y σ → Rd_entry_d x y q := by
-  obtain_dep ⟨α,L,Q,G,D,H,a,S,step,rec₀,si⟩ := run
+  haveₛ⟨α,L,Q,G,D,H,a,S,step,rec₀,si⟩ := run
   have h := (dj_history0_iff_l k).mp rec₀
-  obtain_dep ⟨L',Q',G',D',H',rec₁⟩ := it α h.diagram.order.ordinal
+  haveₛ⟨L',Q',G',D',H',rec₁⟩ := it α h.diagram.order.ordinal
   have t := (dj_history0_iff_l k).mp rec₁
   obtain rfl := dj_copy_order_l k (h.elementary_l Z) (t.elementary_l Z)
   have ia := step.predecessor_mem
-  obtain_dep ⟨c,T,W,a',S',ti⟩ := t.at_l ia
+  haveₛ⟨c,T,W,a',S',ti⟩ := t.at_l ia
   obtainₛ z,zero := ⟪∅[M]⟫
-  obtain_dep ⟨c₀,S₀,hz⟩ := h.root_at_l ⟨i,ia⟩ zero
-  obtain_dep ⟨c₁,S₁,tz⟩ := t.root_at_l ⟨i,ia⟩ zero
+  haveₛ⟨c₀,S₀,hz⟩ := h.root_at_l ⟨i,ia⟩ zero
+  haveₛ⟨c₁,S₁,tz⟩ := t.root_at_l ⟨i,ia⟩ zero
   have sx := (h.stages _ _ _ _ _ _ hz).1
   have sp := (t.stages _ _ _ _ _ _ tz).1
   have src := h.trace_model_l Z sub hz
   have dst := t.trace_model_l Z tar tz
-  obtain_dep ⟨f,res,emb,fe⟩ := fillₛ lr_mouse_restrict_l via [src.2, dst.2]
-  obtain_dep ⟨J,record⟩ := fillₛ dj_copy_record_exists_l via []
+  haveₛ⟨f,res,emb,fe⟩ := lr_mouse_restrict_l via [src.2, dst.2]
+  haveₛ⟨J,record⟩ := dj_copy_record_exists_l via []
   have copy := (dj_copy_check_iff_l Z h t).mp record.1
   have za := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i,ia⟩ zero
-  obtain_dep ⟨f',zf⟩ := (copy.domain z).mp za
+  haveₛ⟨f',zf⟩ := (copy.domain z).mp za
   have same := record.2.1 z f' zf zero
   subst f'
-  obtain_dep ⟨q,iq⟩ := (copy.domain i).mp ia
+  haveₛ⟨q,iq⟩ := (copy.domain i).mp ia
   have left := (h.trace_model_l Z sub si).2
   have right := (t.trace_model_l Z tar ti).2
   haveₛ arrow := copy.stages .. iq si.2.2.1 ti.2.2.1 left right
-  obtain_dep ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ si).1.level
-  obtain_dep ⟨_,_,lt⟩ := (t.stages _ _ _ _ _ _ ti).1.level
+  haveₛ⟨_,_,ly⟩ := (h.stages _ _ _ _ _ _ si).1.level
+  haveₛ⟨_,_,lt⟩ := (t.stages _ _ _ _ _ _ ti).1.level
   refine ⟨c,T,W,q,t.iterate_l Z ti,
     ⟨arrow.inject,fun {_ _} => arrow.base_l I k left right (ja_value_trans_l K ly)
       (ja_value_trans_l K lt)⟩,?_⟩
   have zi := (h.diagram.order.ordinal.compare_eq_l Z.1 za ia).elim Or.inl
     fun r => r.elim Or.inr fun iz => (zero i iz).elim
   obtainₛ u from h.map_l za ia zi
-  obtain_dep ⟨v,tv⟩ := t.map_l za ia zi
-  obtain_dep ⟨B,rank⟩ := ZF.v_exists_l I Z sx.ordinal
-  obtain_dep ⟨C,rank'⟩ := ZF.v_exists_l I Z sp.ordinal
+  haveₛ⟨v,tv⟩ := t.map_l za ia zi
+  haveₛ⟨B,rank⟩ := ZF.v_exists_l I Z sx.ordinal
+  haveₛ⟨C,rank'⟩ := ZF.v_exists_l I Z sp.ordinal
   intro x y xy low edge
   have delta {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeClosed) := m.delta_l Z hw φ hc hd
   have low' : Dj_low_table_d e y := by transferₛ from low via delta using [de,edge,dj_low_table_delta_l]

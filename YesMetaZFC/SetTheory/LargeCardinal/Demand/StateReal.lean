@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RankStep
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RealTrace
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.BranchDepth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 已发请求中的完整实数前缀
 
@@ -19,10 +20,10 @@ theoremₛ td_issued_real_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_is
   have aux := ((td_issued_sat_l I hE ρ).mp issued).auxiliary
   simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l I hE] at aux
-  obtain_dep ⟨h,ending,aux⟩ := aux
+  haveₛ⟨h,ending,aux⟩ := aux
   simp only [td_aux_fields_m, Formula.satisfies_bind,td_aux0_m,Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff] at aux
-  obtain_dep ⟨_,_,_,_,_,_,_,_,x,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,digits,_⟩ := aux
+  haveₛ⟨_,_,_,_,_,_,_,_,x,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,digits,_⟩ := aux
   simp only [tg_digits_m,Formula.satisfies_conj_iff,fn0_sat_l hE,Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_iff_iff,
     rd_entry0_sat_l hE,tg_event_sat_l I hE,Definitional.Term.eval_weaken] at digits
@@ -38,8 +39,8 @@ theoremₛ td_issued_real_unique_l (ρ issued)
   have control := data.control
   simp only [td_control0_m, td_control_fields_m,Formula.satisfies_conj_iff] at control
   have clock := (tg_index_sat_l I hE ..).mp control.2.2.2.2.2.2.2.2.1
-  obtain_dep ⟨a,ha,ax⟩ := left
-  obtain_dep ⟨b,hb,bv⟩ := right
+  haveₛ⟨a,ha,ax⟩ := left
+  haveₛ⟨b,hb,bv⟩ := right
   have eq := clock i (ρ.bound 3) a b ha hb
   subst b
   balance [data.history.2.2, (data.history.bound_l ax).1, (data.history.bound_l ax).2,
@@ -124,8 +125,8 @@ theoremₛ Td_state_d.native_base_l {g} {v} {a}
     (state : Td_state_d hZF g v a) :
     let N := smdl_structure_l I (R := v 1) state.model.2.1
     Extensional N ∧ ∀ x y : N.Domain, ∃ p, Pair_d N p x y := by
-  obtain_dep ⟨Y,R,_,_,_,model,source,_⟩ := (fillₛ state.tree.sources .. state.node).objects
-  obtain_dep ⟨ey,er⟩ := smdl_unique_l I model state.model
+  haveₛ⟨Y,R,_,_,_,model,source,_⟩ := (fillₛ state.tree.sources .. state.node).objects
+  haveₛ⟨ey,er⟩ := smdl_unique_l I model state.model
   subst Y R
   have ext := source.ext.native_l I state.model.2.1
   let ρ : Env (smdl_structure_l I (R := v 1) state.model.2.1) 0 :=
@@ -138,15 +139,15 @@ theoremₛ Td_state_d.real_unique_l {g} {v}
     (hx : Td_real_d I v i x) (hy : Td_real_d I v i y) : x = y := by
   have map := state.tree.diagram.elementary (g 2) (v 5) (v 3) (g 1) (g 3) (g 4)
     (v 2) (v 0) (v 1) state.origin state.root_node state.node root state.model
-  obtain_dep ⟨ext,pair⟩ := state.native_base_l hZF
+  haveₛ⟨ext,pair⟩ := state.native_base_l hZF
   let N := smdl_structure_l I (R := v 1) state.model.2.1
   let J := kpair_interpretation_l N ext pair
   let ρ : Env N 47 := ⟨fun i => ⟨v (Fin.natAdd 19 i),state.issued.1 i⟩,
     fun _ => ⟨v 19,state.issued.1 0⟩⟩
   have issued : Formula.satisfies ρ td_issued0_m :=
     (fillₛ rr_truth_native_l .. td_issued0_closed_l ρ.bound).mp state.issued
-  obtain_dep ⟨n,z,ni,xz,bounds,event⟩ := hx
-  obtain_dep ⟨n',z',ni',yz',bounds',event'⟩ := hy
+  haveₛ⟨n,z,ni,xz,bounds,event⟩ := hx
+  haveₛ⟨n',z',ni',yz',bounds',event'⟩ := hy
   have eq := state.numbers.injection.1.1.2 i n' n ni' ni
   subst n'
   have left : Tg_event_d J (ρ.bound 4) ⟨n,bounds 1⟩ (ρ.bound 3) (ρ.bound 20) ⟨z,bounds 4⟩ :=
@@ -170,7 +171,7 @@ theoremₛ Td_state_d.real_total_l {g} {v} {A}
   let ρ : Env N 47 := ⟨fun i => ⟨v (Fin.natAdd 19 i),state.issued.1 i⟩,fun _ => ⟨v 19,state.issued.1 0⟩⟩
   have issued : Formula.satisfies ρ td_issued0_m :=
     (fillₛ rr_truth_native_l .. td_issued0_closed_l ρ.bound).mp state.issued
-  obtain_dep ⟨s,fn,events⟩ := td_issued_real_l (kp_pair_l hN) hN.1 ρ issued
+  haveₛ⟨s,fn,events⟩ := td_issued_real_l (kp_pair_l hN) hN.1 ρ issued
   have hiω := state.tree.omega.transitive (ZF.modelsKP hZF) (v 12) state.round i hi
   chaseₛ [state.numbers.injection] at i as ⟨n,hn,index⟩
   have inside : N.mem ⟨n,hn⟩ (ρ.bound 19) := (state.numbers.predecessors _ _ state.index _).mpr ⟨i,hi,index⟩
@@ -180,7 +181,7 @@ theoremₛ Td_state_d.real_total_l {g} {v} {A}
     (⟨v 15,state.slice.rank.1⟩ : N.Domain) ⟨v 16,state.slice.rank.2.1⟩).mp state.slice.rank
   have low : Rd_entry_d y.val (v 16) (v 1) :=
     (v_transitive_l (kp_pair_l hN) rank) (ρ.bound 6) state.letters_low y hy
-  obtain_dep ⟨x,_,image⟩ := (state.slice.image y.val).mp low
+  haveₛ⟨x,_,image⟩ := (state.slice.image y.val).mp low
   haveₛ image := state.slice.root via []
   have hx : M.mem x A := (letters x).mpr ⟨map.1.1.input_mem_of_pairMember image,
     (map.relation_l I hZF state.tree.omega root.model state.model image state.letters_root).mpr hy⟩

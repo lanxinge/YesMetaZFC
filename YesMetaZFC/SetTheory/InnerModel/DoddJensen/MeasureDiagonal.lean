@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaRange
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalPower
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupport
 import YesMetaZFC.Model.SetTheory.ReducedPower.WellFounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一次超幂给出的有限支撑对角交
 
@@ -20,18 +21,18 @@ theoremₛ Dj_stage_d.sample_succ_l (C : M.Models ZFC) (hw : M.IsOmega ω)
     ∃ d Y W j, Dj_succ_d κ X U d Y W j := by
   let Z := ZFC.models_zf_l C
   let k := ZF.modelsKP Z
-  obtain_dep ⟨a, oa, lev⟩ := st.level
-  obtain_dep ⟨R, G, c, p, D, T, raw⟩ := dj_ultrapower_l Z oa lev st.index st.ultra.base
+  haveₛ⟨a, oa, lev⟩ := st.level
+  haveₛ⟨R, G, c, p, D, T, raw⟩ := dj_ultrapower_l Z oa lev st.index st.ultra.base
   have wr : Wf_rel_d X R := by
     intro B _ ne
-    obtain_dep ⟨x, hx, min⟩ := KP.mem_minimal_exists_d k ne
+    haveₛ⟨x, hx, min⟩ := KP.mem_minimal_exists_d k ne
     exact ⟨x, hx, fun y hy yx => min y hy ((raw.2.1 y x).mp yx).2.2⟩
   have wf := rp_wf_of_countable_inter_l C hw wr ((rp_model0_iff_l k).mp raw.2.2.2) (by
     intro P fn
-    obtain_dep ⟨H, τ, e, hk, _, wt, fe, _, meet⟩ := sample P fn
+    haveₛ⟨H, τ, e, hk, _, wt, fe, _, meet⟩ := sample P fn
     chaseₛ [fe] at ω as ⟨a, ah, _⟩
     exact ⟨a, hk a ah, fun i A ia => meet i A ia a ah⟩)
-  obtain_dep ⟨d, Y, W, j, next, _⟩ := dj_succ_of_wf_l Z st raw wf
+  haveₛ⟨d, Y, W, j, next, _⟩ := dj_succ_of_wf_l Z st raw wf
   balance via []
 
 private set_predicate Dj_diag_d / dj_diag_m (n B E a) in M :=
@@ -51,15 +52,15 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
     (bx : M.mem B X) (ex : M.mem E X)
     (rows : ∀ s, M.mem s B → ∃ A, M.mem A X ∧ M.MemberSubset A κ ∧ M.mem A U ∧ Ra_last_row_d κ A E n s) :
     ∃ D, M.mem D U ∧ ∀ i, M.mem i D → Dj_diag_d n B E i := by
-  obtain_dep ⟨dst, kb, fix, _, _, c, R, d, S, sx, sy, g⟩ := dj_succ_stage_l Z st next
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨_, _, ly⟩ := dst.level
+  haveₛ⟨dst, kb, fix, _, _, c, R, d, S, sx, sy, g⟩ := dj_succ_stage_l Z st next
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨_, _, ly⟩ := dst.level
   have tx := ja_value_trans_l K lx
   have ty := ja_value_trans_l K ly
   have p := g.s0_l I
   have fn := g.inject.1
   have mv : Rd_entry_d κ b f := by
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, m, _⟩ := next
+    haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, m, _⟩ := next
     exact m
   have nk := hw.subset_limitOrdinal k st.limit_l n hn
   have nn := fix n nk
@@ -76,7 +77,7 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
   have large : Dj_diag_d n B' E' κ := by
     intro s sb fs
     have ss := fixed s fs
-    obtain_dep ⟨A, ax, ak, au, row⟩ := rows s ((p.mem_l k sx sy ss bb).mpr sb)
+    haveₛ⟨A, ax, ak, au, row⟩ := rows s ((p.mem_l k sx sy ss bb).mpr sb)
     chaseₛ [fn] at A as ⟨A', _, aa⟩
     have row' : Ra_last_row_d b A' E' n s := by transferₛ from row via p
     exact (row' κ kb).mp ((next.seed_l Z st aa ak).mp au)
@@ -85,7 +86,7 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
     delta0 := deltaₛ dj_diag_delta_l .. }
   let η (u v : M.Domain) := envₛ[n, u, v]
   have read u v i : φ.toUnarySchema.denote (η u v) i ↔ Dj_diag_d n u v i := readₛ dj_diag_sat_l Z.1 ..
-  obtain_dep ⟨D, dx, sep⟩ := ja_separation_l Z oa lx st.index φ (η B E) (by rowₛ)
+  haveₛ⟨D, dx, sep⟩ := ja_separation_l Z oa lx st.index φ (η B E) (by rowₛ)
   chaseₛ [fn] at D as ⟨D', _, dd⟩
   have image := (delta_separates_l I (p.base_l I k sx sy tx ty) φ (η B E) (η B' E') (by rowₛ) dd mv).mp sep
   have dk : M.MemberSubset D κ := fun x hx => ((sep x).mp hx).1
@@ -97,17 +98,17 @@ theoremₛ Ra_last_table_d.extend_l {b Y V f n m P E H J B}
     (hw st next hn) (nm : M.SuccessorOf m n) (bx ex)
     (sub : M.MemberSubset H X) (cut : Ra_cut_d U H J)
     (tab : Ra_last_table_d κ n P E H J B) (large : Nm_large_d Z n B U) : Nm_large_d Z m E U := by
-  obtain_dep ⟨D, du, all⟩ := next.diag_l Z hw st hn bx ex (by
+  haveₛ⟨D, du, all⟩ := next.diag_l Z hw st hn bx ex (by
     intro s sb
-    obtain_dep ⟨A, ah, ak, row, mark⟩ := tab.2 s (tab.1 s sb)
+    haveₛ⟨A, ah, ak, row, mark⟩ := tab.2 s (tab.1 s sb)
     exact ⟨A, sub A ah, ak, (cut.1 A (mark.mp sb)).2, row⟩)
-  obtain_dep ⟨L, lu, test⟩ := large
-  obtain_dep ⟨R, ru, rd, rl⟩ := st.ultra.base.meet D L du lu
+  haveₛ⟨L, lu, test⟩ := large
+  haveₛ⟨R, ru, rd, rl⟩ := st.ultra.base.meet D L du lu
   refine ⟨R, ru, ?_⟩
   intro t ft it
-  obtain_dep ⟨s, a, fs, inc, ar, above, app⟩ := nm_append_read_l Z (hw.members_areOrdinals k n hn) nm ft it
+  haveₛ⟨s, a, fs, inc, ar, above, app⟩ := nm_append_read_l Z (hw.members_areOrdinals k n hn) nm ft it
   have sb := test s (fs.mono_target_l rl) inc
-  obtain_dep ⟨v, ve, add⟩ := all a (rd a ar) s sb (fs.retarget_l above)
+  haveₛ⟨v, ve, add⟩ := all a (rd a ar) s sb (fs.retarget_l above)
   exact add.unique_l Z.1 (ra_fs_append_of_l k (fn0_function_l k fs).1.1 app.1.1 app.2) ▸ ve
 
 end
@@ -123,22 +124,22 @@ theoremₛ Ra_last_table_d.measure_l {n m P E H J B}
     (hn : M.mem n ω) (nm : M.SuccessorOf m n) (space : M.IsFunctionSpace I P n κ)
     (bx : M.mem B X) (ex : M.mem E X) (sub : M.MemberSubset H X) (cut : Ra_cut_d U H J)
     (tab : Ra_last_table_d κ n P E H J B) : Nm_large_d Z m E U ↔ Nm_large_d Z n B U := by
-  obtain_dep ⟨_, _, _, _, next⟩ := st.sample_succ_l C hw sample
+  haveₛ⟨_, _, _, _, next⟩ := st.sample_succ_l C hw sample
   refine ⟨?_, by balance [tab.extend_l Z]⟩
   rintro ⟨L, lu, large⟩
   refine ⟨L, lu, ?_⟩
   intro s fs inc
   have sk := fs.mono_target_l (st.ultra.base.bounds L lu)
-  obtain_dep ⟨A, ah, ak, row, mark⟩ := tab.2 s ((space s).mpr (fn0_function_l k sk))
-  obtain_dep ⟨b, bk, bound⟩ := st.bounded_l Z (hw.subset_limitOrdinal k st.limit_l n hn)
+  haveₛ⟨A, ah, ak, row, mark⟩ := tab.2 s ((space s).mpr (fn0_function_l k sk))
+  haveₛ⟨b, bk, bound⟩ := st.bounded_l Z (hw.subset_limitOrdinal k st.limit_l n hn)
     (st.tuple_mem_l Z hw hn sk) sk
-  obtain_dep ⟨T, tu, tail⟩ := st.tails b bk
-  obtain_dep ⟨R, ru, rl, rt⟩ := st.ultra.base.meet L T lu tu
+  haveₛ⟨T, tu, tail⟩ := st.tails b bk
+  haveₛ⟨R, ru, rl, rt⟩ := st.ultra.base.meet L T lu tu
   refine mark.mpr (cut.2 A ah (st.ultra.upward R A ru (sub A ah) ak ?_))
   intro a ar
   have oa := st.ordinal.mem (st.ultra.base.bounds R ru a ar)
   have ba := tail a (rt a ar)
-  obtain_dep ⟨t, app, ft, it⟩ := nm_append_l Z (hw.members_areOrdinals k n hn) nm fs inc (rl a ar) oa
+  haveₛ⟨t, app, ft, it⟩ := nm_append_l Z (hw.members_areOrdinals k n hn) nm fs inc (rl a ar) oa
     (fun i x ix => oa.transitive b ba x (bound i x ix))
   exact (row a (st.ultra.base.bounds R ru a ar)).mpr
     ⟨t, large t ft it, ra_fs_append_of_l k (fn0_function_l k fs).1.1 app.1.1 app.2⟩

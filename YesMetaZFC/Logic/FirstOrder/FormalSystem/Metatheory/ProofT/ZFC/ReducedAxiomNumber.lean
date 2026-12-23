@@ -72,7 +72,7 @@ theoremₛ negative (packet output) (h : checked packet output = false) :
   apply IntrinsicSchema.disj_neg
   · apply BaseAxiomPacket.negative
     intro hb
-    obtain_dep ⟨t, ht, hv⟩ := Option.map_eq_some_iff.mp hb
+    haveₛ⟨t, ht, hv⟩ := Option.map_eq_some_iff.mp hb
     obtain ⟨c, hc, rfl⟩ := (BaseAxiomPacket.run_eq_some_iff packet t).mp ht
     exact no ⟨.inl c, hc, hv⟩
   · apply ObjectFiniteTable.negative intrinsic_zfc_certificate_core

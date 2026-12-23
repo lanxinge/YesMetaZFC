@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Foundation
 import YesMetaZFC.SetTheory.KP.OrdinalCore
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.Tactic.Witness
+open scoped YesMetaZFC.Tactic.Slim
 /-!
 # 最小归纳集与自然数归纳
 本文件为对象公式 `isInductive`、`isOmega` 补上纸面语义，并从 ZF 的无穷与分离公理
@@ -33,7 +34,7 @@ theoremₛ eq_l {ℳ : Structure.{u}} (h : Extensional ℳ)
 /-- 任意空集都属于最小归纳集 `ω`。 -/
 theoremₛ empty_mem_l .. (h)
     {ω z} (hω : ℳ.IsOmega ω) (hz : ∀ x, ¬ ℳ.mem x z) : ℳ.mem z ω := by
-  obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  haveₛ⟨e, he, heω⟩ := hω.1.1
   balance [h.eq_of_empty_l]
 
 /-- 最小归纳集包含某个序数一。 -/
@@ -117,18 +118,18 @@ namespace ZF
 /-- ZF 中存在最小归纳集。 -/
 theoremₛ exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
     ∃ ω, ℳ.IsOmega ω := by
-  obtain_dep ⟨ind, hInd⟩ := KP.exists_inductive (modelsKP hZF)
+  haveₛ⟨ind, hInd⟩ := KP.exists_inductive (modelsKP hZF)
   letₛ ω := ⟪v ∈ ind | ∀ set, Definitional.Project.Formula.isInductive(set) → v ∈ set⟫
   refine ⟨ω, ⟨?_, ?_⟩, fun s hs v hv => (hω v).mp hv |>.2 s hs⟩
-  · obtain_dep ⟨e, he, heInd⟩ := hInd.1
+  · haveₛ⟨e, he, heInd⟩ := hInd.1
     refine ⟨e, he, (hω e).mpr ⟨heInd, fun s hs => ?_⟩⟩
-    obtain_dep ⟨se, hse, hseMem⟩ := hs.1
+    haveₛ⟨se, hse, hseMem⟩ := hs.1
     balance [hZF.1.eq_of_empty_l]
   · intro k hk
     have hkData := (hω k).mp hk
-    obtain_dep ⟨s, hs, hsInd⟩ := hInd.2 k hkData.1
+    haveₛ⟨s, hs, hsInd⟩ := hInd.2 k hkData.1
     refine ⟨s, hs, (hω s).mpr ⟨hsInd, fun t ht => ?_⟩⟩
-    obtain_dep ⟨ts, hts, htsMem⟩ := ht.2 k (hkData.2 t ht)
+    haveₛ⟨ts, hts, htsMem⟩ := ht.2 k (hkData.2 t ht)
     exact Structure.SuccessorOf.eq hZF.1 hs hts ▸ htsMem
 end ZF
 namespace Structure.IsOmega
@@ -178,7 +179,7 @@ theoremₛ membershipWellOrder .. (hKP) (hω) :
     compare := fun l hl r hr => Structure.IsOrdinal.trichotomy hKP.1
       (hOrd l hl) (hOrd r hr) (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP l r)
   }, fun subset hSub hNe => ?_⟩
-  obtain_dep ⟨min, hMinSub, hMin⟩ := KP.mem_minimal_exists_d hKP hNe
+  haveₛ⟨min, hMinSub, hMin⟩ := KP.mem_minimal_exists_d hKP hNe
   refine ⟨min, hMinSub, fun v hvSub => ?_⟩
   rcases Structure.IsOrdinal.trichotomy hKP.1 (hOrd min (hSub min hMinSub))
       (hOrd v (hSub v hvSub)) (KP.difference_exists_d hKP) (KP.intersection_exists_d hKP min v) with
@@ -207,7 +208,7 @@ theoremₛ subset_limitOrdinal .. (hKP)
     exact ⟨empty, hEmpty, Structure.IsOrdinal.empty_mem_of_nonempty hKP hα.1 hα.2.1 hEmpty⟩
   · intro p hp
     letₛ s := ⟪succₛ(p)⟫
-    obtain_dep ⟨l, hl, hpl⟩ := hα.2.2 p hp
+    haveₛ⟨l, hl, hpl⟩ := hα.2.2 p hp
     refine ⟨s, hs, ?_⟩
     rcases KP.ordinal_trichotomy_l hKP (KP.successor_isOrdinal hKP (hα.1.mem hp) hs) (hα.1.mem hl) with
       rfl | hsl | hls
@@ -231,9 +232,9 @@ theoremₛ ordinalAddition_mem_omega
     (fun _ he v hv => (ordinalAddition_zero_iff hZF 𝕀 he).mp hv ▸ hLeft)
     (fun k hk hkC s hs v hv => ?_)
     right hRight sum hSum
-  obtain_dep ⟨p, hp, hvs⟩ :=
+  haveₛ⟨p, hp, hvs⟩ :=
     (ordinalAddition_successor_iff hZF 𝕀 (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) hs).mp hv
-  obtain_dep ⟨sel, hSel, hSelω⟩ := hω.1.2 p (hkC p hp)
+  haveₛ⟨sel, hSel, hSelω⟩ := hω.1.2 p (hkC p hp)
   exact Structure.SuccessorOf.eq hZF.1 hSel hvs ▸ hSelω
 /-- 两个自然数的序数乘法值仍是自然数。 -/
 theoremₛ ordinalMultiplication_mem_omega
@@ -251,7 +252,7 @@ theoremₛ ordinalMultiplication_mem_omega
     (fun k hk hkC s hs v hv => ?_)
     right hRight product hProduct
   have hKP := ZF.modelsKP hZF
-  obtain_dep ⟨p, hp, hvAdd⟩ := (ordinalMultiplication_successor_iff hZF 𝕀
+  haveₛ⟨p, hp, hvAdd⟩ := (ordinalMultiplication_successor_iff hZF 𝕀
     (hω.members_areOrdinals hKP left hLeft)
     (hω.members_areOrdinals hKP k hk) hs).mp hv
   balance [ordinalAddition_mem_omega, hkC]
@@ -271,10 +272,10 @@ theoremₛ ordinalExponentiation_mem_omega
     exponent hExponent power hPower
   · have hvOne := (ordinalExponentiation_zero_iff hZF 𝕀
       (hω.members_areOrdinals (ZF.modelsKP hZF) base hBase) he).mp hv
-    obtain_dep ⟨one, hOne, hOneω⟩ := hω.exists_ordinalOne_mem
+    haveₛ⟨one, hOne, hOneω⟩ := hω.exists_ordinalOne_mem
     exact Structure.IsOrdinalOne.eq hZF.1 hvOne hOne ▸ hOneω
   · have hKP := ZF.modelsKP hZF
-    obtain_dep ⟨p, hp, hvMul⟩ := (ordinalExponentiation_successor_iff hZF 𝕀
+    haveₛ⟨p, hp, hvMul⟩ := (ordinalExponentiation_successor_iff hZF 𝕀
       (hω.members_areOrdinals hKP base hBase)
       (hω.members_areOrdinals hKP k hk) hs).mp hv
     balance [ordinalMultiplication_mem_omega, hkC]

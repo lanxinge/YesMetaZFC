@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RelationCoding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递集编码的外延性与按行扩张
 -/
@@ -26,7 +27,7 @@ theoremₛ ext_l {x y} (xd : M.MemberSubset x D) (yd : M.MemberSubset y D) :
   refine ⟨fun e => e ▸ fun _ _ => Iff.rfl, fun eq => Z.1.eq_of_same_members x y ?_⟩
   intro u
   by_cases ud : M.mem u D
-  · obtain_dep ⟨a, al, rfl⟩ := h.onto u ud
+  · haveₛ⟨a, al, rfl⟩ := h.onto u ud
     exact eq a al
   exact iff_of_false (fun ux => ud (xd u ux)) (fun uy => ud (yd u uy))
 
@@ -41,26 +42,26 @@ private theoremₛ fibre_l (p : Good P) :
     ∃ E e, ∃ π : M.Domain → M.Domain, Fn0_d L E e ∧ (∀ a, M.mem a L → Rd_entry_d a (π a) e) ∧
       (∀ x, M.mem x E → ∃ a, M.mem a L ∧ π a = x) ∧
       ∀ a, M.mem a L → ∀ x, M.mem x (π a) ↔ ∃ b, M.mem b L ∧ h.π b = x ∧ P a b := by
-  obtain_dep ⟨R, _, rel⟩ := p
+  haveₛ⟨R, _, rel⟩ := p
   let φ : BinarySchema 3 := ⟨closedₛ Formula.existsMem (.bound 2)
     (.conj (rd_entry0_m .newest (.bound 1) (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 5)))⟩
   let ρ := envₛ[L, h.e, R]
   have read a x : φ.denote ρ a x ↔ ∃ b, M.mem b L ∧ Rd_entry_d b x h.e ∧ Rd_entry_d a b R := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨_, _, e, fn, val⟩ := ZF.fiber_function_l I Z φ ρ L D
+  haveₛ⟨_, _, e, fn, val⟩ := ZF.fiber_function_l I Z φ ρ L D
   obtainₛ E, ran := ⟪ranₛ(e)⟫
   have fe := (fn0_of_function_l k fn).retarget_l (C := E) fun a x ax => (ran x).mpr ⟨a, ax⟩
-  obtain_dep ⟨π, hp⟩ := rj_eval_l fe
+  haveₛ⟨π, hp⟩ := rj_eval_l fe
   refine ⟨E, e, π, fe, hp, ?_, ?_⟩
   · intro x xe
-    obtain_dep ⟨a, ax⟩ := (ran x).mp xe
+    haveₛ⟨a, ax⟩ := (ran x).mp xe
     have al := fn.input_mem_of_pairMember ax
     exact ⟨a, al, fn.1.2 a _ _ (hp a al) ax⟩
   intro a al x
   refine (((val a _).mp (hp a al)).2 x).trans ⟨?_, ?_⟩
   · intro hx
-    obtain_dep ⟨b, bl, bx, ab⟩ := (read a x).mp hx.2
+    haveₛ⟨b, bl, bx, ab⟩ := (read a x).mp hx.2
     balance [h.eq_l]
   · rintro ⟨b, bl, rfl, ab⟩
     exact ⟨h.into_l bl, (read a _).mpr ⟨b, bl, h.val b bl, (rel a al b bl).mpr ab⟩⟩
@@ -73,26 +74,26 @@ theoremₛ enlarge_l (p)
     (old : ∀ a, M.mem a L → ∃ r, M.mem r L ∧ ∀ b, M.mem b L → (P r b ↔ M.mem (h.π b) (h.π a))) :
     ∃ E, Rj_coded_d L G E ∧ M.MemberSubset D E ∧
       ∀ a, M.mem a L → ∀ x, (∀ y, M.mem y x ↔ ∃ b, M.mem b L ∧ h.π b = y ∧ P a b) → M.mem x E := by
-  obtain_dep ⟨E, e, π, fn, val, onto, row⟩ := h.fibre_l Z p
+  haveₛ⟨E, e, π, fn, val, onto, row⟩ := h.fibre_l Z p
   have insert a (al : M.mem a L) x (hx : ∀ y, M.mem y x ↔ ∃ b, M.mem b L ∧ h.π b = y ∧ P a b) : M.mem x E := by
     have eq := Z.1.eq_of_same_members (π a) x fun y => (row a al y).trans (hx y).symm
     exact eq ▸ (fn.bound_l (val a al)).2
   have sub : M.MemberSubset D E := by
     intro x xd
-    obtain_dep ⟨a, al, rfl⟩ := h.onto x xd
-    obtain_dep ⟨r, rl, test⟩ := old a al
+    haveₛ⟨a, al, rfl⟩ := h.onto x xd
+    haveₛ⟨r, rl, test⟩ := old a al
     refine insert r rl _ fun y => ⟨fun yx => ?_, ?_⟩
-    · obtain_dep ⟨b, bl, rfl⟩ := h.onto y (h.tr _ xd _ yx)
+    · haveₛ⟨b, bl, rfl⟩ := h.onto y (h.tr _ xd _ yx)
       balance via []
     · rintro ⟨b, bl, rfl, rb⟩
       balance [test]
   have part a (al : M.mem a L) : M.MemberSubset (π a) D := by
     intro y ya
-    obtain_dep ⟨b, bl, rfl, _⟩ := (row a al y).mp ya
+    haveₛ⟨b, bl, rfl, _⟩ := (row a al y).mp ya
     exact h.into_l bl
   have tr : M.TransitiveSet E := by
     intro x xe
-    obtain_dep ⟨a, al, rfl⟩ := onto x xe
+    haveₛ⟨a, al, rfl⟩ := onto x xe
     exact fun y ya => sub _ (part a al y ya)
   have test : Good (fun a b => M.mem (h.π b) (π a)) :=
     (p.comp_l t (h.equal_l Z t)).congr_l fun a al b _ => (exists_congr fun _ =>
@@ -108,7 +109,7 @@ theoremₛ enlarge_l (p)
     refine (cross.comp_l t h.old).congr_l ?_
     intro a _ b bl
     refine ⟨fun ⟨_, _, u, v⟩ => u.trans v, fun eq => ?_⟩
-    obtain_dep ⟨z, zl, zb⟩ := h.onto b (h.sub b bl)
+    haveₛ⟨z, zl, zb⟩ := h.onto b (h.sub b bl)
     exact ⟨z, zl, eq.trans zb.symm, zb⟩
   have out : Rj_chart_m L G E :=
     ⟨tr, fun z zl => sub _ (h.sub z zl), e, fn, π, val, onto, mem, orig⟩

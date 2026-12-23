@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductGroundComparison
 import YesMetaZFC.Model.Forcing.Order.GenericTreeGround
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在实际背景中延长原乘积的泛型前缀 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -17,7 +18,7 @@ private theoremₛ fp_cut_table_l {ω A n m C R D S}
   letₛ (point) K := ⟪p ∈ D ↦ q ∈ C | Formula.satisfies_isRestriction_iff(q, p, n)⟫ using I with f, law
   case value =>
     intro p hp
-    obtain_dep ⟨q, cut, fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
+    haveₛ⟨q, cut, fr⟩ := ((big.conditions p).mp hp).restrict_l z nm
     exact ⟨q, (small.conditions q).mpr fr, cut, fun r hr => cut.eq z.1 hr⟩
   balance via []
 
@@ -27,7 +28,7 @@ private theoremₛ fp_le_of_restriction_l ..
     (pq : ∀ i x, Entry_d M i x b → ∃ y, Entry_d M i y q ∧ M.MemberSubset x y) :
     Fp_le_d I a b := by
   intro i x ix
-  obtain_dep ⟨y, iy, xy⟩ := pq i x ix
+  haveₛ⟨y, iy, xy⟩ := pq i x ix
   exact ⟨y, (cut.2 i y).mpr ⟨(((small.conditions b).mp hb).domain i).mpr ⟨x, ix⟩, iy⟩, xy⟩
 
 private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
@@ -37,14 +38,14 @@ private theoremₛ fp_cut_dense_l {ω A n m C R D S K}
     (pc : Rd_entry_d p c K) (gc : H c) (dy : Dense_set_d M D S D Y) :
     ∃ q a, Entry_d M q p S ∧ M.mem q Y ∧ Rd_entry_d q a K ∧ H a := by
   letₛ J := ⟪a ∈ C | ∃ q ∈ Y, entry_sat_l(q, p, S) ∧ rd_entry0_sat_l(q, a, K)⟫ with j
-  obtain_dep ⟨a,ga,aj⟩ := g.meets c gc J (by
+  haveₛ⟨a,ga,aj⟩ := g.meets c gc J (by
     intro b hb
     have fp := (big.conditions p).mp ((cuts p c).mp pc).1
-    obtain_dep ⟨r,fr,cut,_,entries⟩ := fp.splice_l z ((small.conditions b).mp hb.1) nm
+    haveₛ⟨r,fr,cut,_,entries⟩ := fp.splice_l z ((small.conditions b).mp hb.1) nm
     haveₛ rp := fp_splice_lower_l via [((cuts p c).mp pc).2, ((small.order b c).mp hb.2.2).2.2]
     have rD := (big.conditions r).mpr fr
-    obtain_dep ⟨q,qr,qy⟩ := dy.2 r rD (fun eq => KP.mem_irrefl_d (ZF.modelsKP z) D (eq ▸ rD))
-    obtain_dep ⟨a,ca,fa⟩ := ((big.conditions q).mp qr.1).restrict_l z nm
+    haveₛ⟨q,qr,qy⟩ := dy.2 r rD (fun eq => KP.mem_irrefl_d (ZF.modelsKP z) D (eq ▸ rD))
+    haveₛ⟨a,ca,fa⟩ := ((big.conditions q).mp qr.1).restrict_l z nm
     have aC := (small.conditions a).mpr fa
     have ab := fp_le_of_restriction_l z small hb.1 ca
       (fun i x ix => ((big.order q r).mp qr.2.2).2.2 i x ((cut.2 i x).mp ix).2)
@@ -78,14 +79,14 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   let J := kp_pair_l (ZF.modelsKP ZE)
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) ZE.1
-  obtain_dep ⟨L,_,cuts⟩ := fp_cut_table_l z small big nm
+  haveₛ⟨L,_,cuts⟩ := fp_cut_table_l z small big nm
   letₛ U := ⟪x ∈ (e B) | ∃ a ∈ H, rd_entry0_sat_l(x, a, ⌜e L⌝ₛ)⟫ with inU
   have pU := (inU (e p)).mpr ⟨em.mpr pB,e c,hc,(ee p c L).mp ((cuts p c).mpr ⟨pB,cut⟩)⟩
   have nonempty : M.mem B Y := (family B).mpr
     ⟨fun p hp => ⟨hp,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) B (eq ▸ hp)⟩,
       fun p hp np => ⟨p,below_refl_l (big.order_l z) hp np,hp⟩⟩
-  obtain_dep ⟨i,fi⟩ := count
-  obtain_dep ⟨g,fg,back⟩ := ZF.injection_retract_l J ZE fi (fun _ h => h) (em.mpr nonempty)
+  haveₛ⟨i,fi⟩ := count
+  haveₛ⟨g,fg,back⟩ := ZF.injection_retract_l J ZE fi (fun _ h => h) (em.mpr nonempty)
   have onto : E.IsSetSurjectiveOnto J g (e ω) (e Y) := by
     intro x hx
     chaseₛ
@@ -93,37 +94,37 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   let χ : UnarySchema 3 := { code := closedₛ set! (y D x S) ⟪⌜fp_seq_step_m⌝ₚ(S, x, D, y)⟫ }
   have sat x D y : χ.denote ((σ.push x).push D) y ↔ Fp_seq_step_d (e S) x D y :=
     readₛ fp_seq_step_sat_l ZE.1 ..
-  obtain_dep ⟨f,hf,zero,step⟩ := dc.parameter_l J ZE hw χ σ fg pU (by
+  haveₛ⟨f,hf,zero,step⟩ := dc.parameter_l J ZE hw χ σ fg pU (by
     intro x D hx hD
-    obtain_dep ⟨xp,a,ha,xa⟩ := (inU x).mp hx
+    haveₛ⟨xp,a,ha,xa⟩ := (inU x).mp hx
     obtain ⟨p,pB,rfl⟩ := (ef B x).mp xp
     obtain ⟨a₀,_,rfl⟩ := (ef C a).mp (hH a ha)
     obtain ⟨D',dy,rfl⟩ := (ef Y D).mp hD
-    obtain_dep ⟨q,b,qp,qy,qb,hb⟩ := fp_cut_dense_l z small big nm cuts gen ((ee p a₀ L).mpr xa)
+    haveₛ⟨q,b,qp,qy,qb,hb⟩ := fp_cut_dense_l z small big nm cuts gen ((ee p a₀ L).mpr xa)
       ha ((family D').mp dy)
     exact ⟨e q,(inU _).mpr ⟨em.mpr ((cuts _ _).mp qb).1,e b,hb,(ee q b L).mp qb⟩,
       (sat _ _ _).mpr ⟨(ee q p S).mp qp,em.mpr qy⟩⟩)
   have ff : E.IsSetFunctionFromTo J f (e ω) (e B) := ⟨hf.1,hf.2.1,fun i hi =>
     (hf.2.2 i hi).imp fun x hx => ⟨((inU x).mp hx.1).1,hx.2⟩⟩
   let O := image_cond_order_l (ZF.modelsKP z) ZE.1 e ei ef (big.order_l z)
-  obtain_dep ⟨K,mem,gK,_⟩ := sequence_filter_l ZE O hw (D := e Y) ff (by
+  haveₛ⟨K,mem,gK,_⟩ := sequence_filter_l ZE O hw (D := e Y) ff (by
     intro i j x y succ ix jy
     chaseₛ [fg, (ff.input_mem_of_pairMember ix)] at i as ⟨D,_,iD⟩
     exact ((sat _ _ _).mp (step i j x y succ ix jy D iD)).1) (by
     intro D hD
-    obtain_dep ⟨i,hi,iD⟩ := onto D hD
-    obtain_dep ⟨j,succ,hj⟩ := hw.1.2 i hi
+    haveₛ⟨i,hi,iD⟩ := onto D hD
+    haveₛ⟨j,succ,hj⟩ := hw.1.2 i hi
     chaseₛ [ff] at i as ⟨x,_,ix⟩
     chaseₛ [ff] at j as ⟨y,_,jy⟩
     exact ⟨j,y,jy,((sat _ _ _).mp (fillₛ step via [])).2⟩)
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
   have pK := (mem (e p)).mpr ⟨em.mpr pB,o,e p,zero o empty,O.refl _ (em.mpr pB)⟩
   have g := gK.ground_global_l z ZE.1 e ei ef (big.order_l z) (fun D hD => (family D).mpr hD)
   haveₛ projected := small.project_generic_l via []
   have sub a (ha : Fp_project_d I C (fun q => E.mem (e q) K) a) : E.mem (e a) H := by
-    obtain_dep ⟨aC,q,hq,qa⟩ := ha
-    obtain_dep ⟨_,_,r,tr,rq⟩ := (mem _).mp hq
-    obtain_dep ⟨rB,b,hb,rb⟩ := (inU _).mp (hf.output_mem_of_pairMember tr)
+    haveₛ⟨aC,q,hq,qa⟩ := ha
+    haveₛ⟨_,_,r,tr,rq⟩ := (mem _).mp hq
+    haveₛ⟨rB,b,hb,rb⟩ := (inU _).mp (hf.output_mem_of_pairMember tr)
     obtain ⟨d,dB,rfl⟩ := (ef B r).mp rB
     obtain ⟨b',_,rfl⟩ := (ef C b).mp (hH b hb)
     have da := (((big.order d q).mp ((ee _ _ _).mpr rq)).2.2).trans_l I qa
@@ -134,11 +135,11 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   intro ha
   -- 两个原前缀泛型若一方包含在另一方，则由相容性稠密集推出相等。
   obtainₛ b from projected.inhabited
-  obtain_dep ⟨D,glob,read⟩ := dense_globalize_l z (small.order_l z) aC
+  haveₛ⟨D,glob,read⟩ := dense_globalize_l z (small.order_l z) aC
     (D := C) (fun q hq => ⟨q,below_refl_l (small.order_l z) hq.1 hq.2.1,hq.1⟩)
-  obtain_dep ⟨q,hq,qD⟩ := projected.meets b hb D (fun r hr => glob.2 r hr.1 hr.2.1)
+  haveₛ⟨q,hq,qD⟩ := projected.meets b hb D (fun r hr => glob.2 r hr.1 hr.2.1)
   rcases ((read q).mp qD).2.2 with no | ⟨qa,_⟩
-  · obtain_dep ⟨r,hr,rq,ra⟩ := gen.directed q a (sub q hq) ha
+  · haveₛ⟨r,hr,rq,ra⟩ := gen.directed q a (sub q hq) ha
     exact (no ⟨r,⟨(gen.proper r hr).1,(gen.proper r hr).2,rq⟩,ra⟩).elim
   · exact (projected.upward q a hq aC qa).2
 

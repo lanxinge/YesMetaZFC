@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.FamilyHistory
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationHistory
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderTransport
 import YesMetaZFC.SetTheory.Pmax.Parameter.PreparedStage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一准备扩张中的原史加强见证与全部参数正确性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -106,7 +107,7 @@ noncomputable defₛ Co_prepared_q_d.condition_l {ω Ω A z X p₀ s x p} {v}
 
 theoremₛ Co_prepared_q_d.archive_read_l ..
     (q) : (∀ i, M.mem (v i) q.D) ∧ Co_c1_cert0_d kp v := by
-  obtain_dep ⟨s,u,_,coords,_,cert⟩ := q.history
+  haveₛ⟨s,u,_,coords,_,cert⟩ := q.history
   let E := smdl_structure_l I (R := q.R) q.src.1.2.1
   let ρ : Env E 29 := ⟨u,fun _ => s⟩
   let t : Fin 29 → Term 29 := .bound
@@ -121,9 +122,9 @@ theoremₛ Co_prepared_q_d.lt_at_l ..
     (code)
     (hz : v 8 = z) (hc : v 25 = P.c) (hk : v 9 = P.k.val) (hJ : v 10 = P.J.val) (ha : v 26 = P.a.val) :
     Kh_counted_in_d q.D ω p₀ ∧ Co_strength_at_d Z P (q.condition_l CM code) (v 23) := by
-  obtain_dep ⟨inside,ambient⟩ := q.archive_read_l CM
-  obtain_dep ⟨succ,root,last,model,_,_,jJ,_,_⟩ := ambient.2
-  obtain_dep ⟨tr,src⟩ := (co_member0_iff_l kp).mp model
+  haveₛ⟨inside,ambient⟩ := q.archive_read_l CM
+  haveₛ⟨succ,root,last,model,_,_,jJ,_,_⟩ := ambient.2
+  haveₛ⟨tr,src⟩ := (co_member0_iff_l kp).mp model
   exact_pack ⟨q.original,v 4,v 5,v 6,v 7,v 11,v 18,v 20,v 21,v 22,v 24,
     succ,q.diagram,q.linear,hz ▸ hc ▸ root,hk ▸ hJ ▸ q.successors,q.limits,last,tr,src,
     q.height_eq ▸ q.last,q.arrow,inside 21,ha ▸ q.parameter_image,hJ ▸ jJ,q.trace⟩
@@ -141,17 +142,17 @@ theoremₛ Co_prepared_q_d.lt_trans_l {ω Ω A z X p₀ s x p₁ p₂} {v}
     (code : Rt_tuple_d (fun i : Fin 3 => [q.D,q.J.val,q.a.val].get i) p₁)
     (hz hc hk hJ ha)
     (upper : Co_pmax_lt_d Z (q.condition_l CM code) Q) : Co_pmax_lt_d Z P Q := by
-  obtain_dep ⟨α,T,B,G,H,i,d,Y,S,j,J',_,diag,_,root,_,_,last,trY,dst,edge,_,yQ,jb,jJ,trace⟩ := upper.2
+  haveₛ⟨α,T,B,G,H,i,d,Y,S,j,J',_,diag,_,root,_,_,last,trY,dst,edge,_,yQ,jb,jJ,trace⟩ := upper.2
   have e := diag.elementary z i j q.c q.D q.R d Y S edge root last q.src.1 dst.1
-  obtain_dep ⟨inside,cert⟩ := q.archive_read_l CM
+  haveₛ⟨inside,cert⟩ := q.archive_read_l CM
   have orig : Smem_d I (v 25) P.D P.R := hc.symm ▸ P.src
-  obtain_dep ⟨tr,pins,p₀,count⟩ := q.support
-  obtain_dep ⟨prod,ops,codes⟩ := q.program
+  haveₛ⟨tr,pins,p₀,count⟩ := q.support
+  haveₛ⟨prod,ops,codes⟩ := q.program
   have moved := co_checked_strength_move_l Z hw q.transitive trY q.src dst e (Q.transitive _ yQ)
     inside cert q.archive_omega orig.1 P.kpD prod ops codes tr pins p₀ count jJ
     (q.parameter_eq ▸ jb) q.trace trace
   rw [hz,hc,hk,hJ,ha] at moved
-  obtain_dep ⟨small,j,_,edge⟩ := moved
+  haveₛ⟨small,j,_,edge⟩ := moved
   exact ⟨small,(co_strength_at_iff_l Z P Q).mpr ⟨j,edge⟩⟩
 
 set_option maxHeartbeats 80000 in
@@ -180,7 +181,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have dc := ZFC.dc_l I CM hw
   obtainₛ id, idf := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal kp)).mpr ⟨id,idf.1⟩
-  obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := cf.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   have wσ := cf.isCardinal.1.transitive Ω Ωσ ω wΩ
   have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
@@ -198,11 +199,11 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
     h.order h.seed_mem h.accepted h.generic_small h.generic_big h.q_image h.t_image h.ground_order h.cut_order
     (h.omega.symm ▸ s.omega₀) h.height_image h.ns_image hΩ h.power_mem h.power h.ground_ns
     h.archive_mem h.inside h.record h.cert
-  obtain_dep ⟨e,k,eval⟩ := data.2.2
-  obtain_dep ⟨_,D₀,slice⟩ := eval.2.2.2.2.2.2.2.2.2
-  obtain_dep ⟨N,cN,RN,cD,RD,l,gN,gD,_,hd,
+  haveₛ⟨e,k,eval⟩ := data.2.2
+  haveₛ⟨_,D₀,slice⟩ := eval.2.2.2.2.2.2.2.2.2
+  haveₛ⟨N,cN,RN,cD,RD,l,gN,gD,_,hd,
     trN,trD,incl,dN,_,_,_,_,_,_,fix,keep,count,oldHC,readback⟩ := slice.2.2.2.2
-  obtain_dep ⟨omega,wN,shared,cover,large,ma,omegaParam,_,_,J',_,_,ns,_,_,_,trace,oldTrace,prec,lift⟩ :=
+  haveₛ⟨omega,wN,shared,cover,large,ma,omegaParam,_,_,J',_,_,ns,_,_,_,trace,oldTrace,prec,lift⟩ :=
     readback.2.2.2.2.2.2.2
   let E := smdl_structure_l I (R := RD) gD.1.2.1
   let f y : E.Domain := ⟨l (k y),hd y⟩
@@ -211,8 +212,8 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   let p := f (e ⟨h.v 27,h.inside 27⟩)
   let J₁ := f J'
   have qsize : M.CardinalLessOrEqual I h.q' η := h.size_order.elim fun a sa => ⟨a,sa.1⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,lg,rk,⟨sm,regularTheory⟩,_,⟨C',cD',real⟩,project,hpowers⟩ :=
-    (fillₛ large via [h.q_image_big, h.t_image_big, h.height_image_big])
+  haveₛ⟨_,_,_,_,_,_,_,lg,rk,⟨sm,regularTheory⟩,_,⟨C',cD',real⟩,project,hpowers⟩ :=
+    large via [h.q_image_big, h.t_image_big, h.height_image_big]
   let ke : E.Models KP := ⟨sm.1,fun σ hs => sm.2 _ (.kp_axiom σ hs)⟩
   have ⟨_,eqk,eqJ,eqc,eqr⟩ := h.init
   have src : Smem_d I (h.v 25) X R := eqc.symm ▸ orig.model
@@ -234,7 +235,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have p_eq : p.val = h.v 27 := fix ⟨h.v 27,h.inside 27⟩
   have ma₁ : Formula.satisfies envₛ[w, v] co_prepared_ma_m :=
     (Formula.closed_env_l _ co_prepared_ma_closed_l (by rowₛ)).mp (ma h.concrete).2
-  obtain_dep ⟨_,_,pr,_,_,_,ideal,points,normal⟩ := prec hη h.concrete h.budget
+  haveₛ⟨_,_,pr,_,_,_,ideal,points,normal⟩ := prec hη h.concrete h.budget
   have infΩ : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,id,idf.1⟩
   haveₛ regΩ := ZFC.hartogs_regular_l via []
   have kLim : M.IsLimitOrdinal v.val := v_eq.symm ▸
@@ -247,12 +248,12 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have mbd : Id_bounded_d v.val J₁.val := fun i hi =>
     let y : E.Domain := ⟨i,trD _ v.property _ hi⟩
     (smem_member_l I gD.1 gD.2 y J₁).mp (bd y ((smem_member_l I gD.1 gD.2 y v).mpr hi))
-  obtain_dep ⟨V,Vpow,_,_⟩ := hpowers
+  haveₛ⟨V,Vpow,_,_⟩ := hpowers
   let ρ := envₛ[V, e ⟨h.v 18,h.inside 18⟩]
   have powD := (Formula.satisfies_isPowerSet_iff (image_env_l f ρ) (.bound 0) (.bound 1)).mp
     ((readback.2.1 _ ρ).mp ((Formula.satisfies_isPowerSet_iff ρ (.bound 0) (.bound 1)).mpr Vpow))
   have common := eval.2.2.2.2.2.2.2.1
-  obtain_dep ⟨P₂,pow₂,_⟩ := common V
+  haveₛ⟨P₂,pow₂,_⟩ := common V
   let τ := envₛ[P₂, V]
   have double := (Formula.satisfies_isPowerSet_iff (image_env_l f τ) (.bound 0) (.bound 1)).mp
     ((readback.2.1 _ τ).mp ((Formula.satisfies_isPowerSet_iff τ (.bound 0) (.bound 1)).mpr pow₂))
@@ -273,7 +274,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
   have row : Co_row_d Z ω cD (l D₀) RD v.val J₁.val (f V).val :=
     ⟨trD,gD,v.property,J₁.property,(f V).property,ke,kLim,mbd,theory.2.1,
       theory.2.2 _ v.property kLim.1,powsource,ideal,normal⟩
-  obtain_dep ⟨iter,run⟩ := lift hK strongθ cf ησ Ωσ qsize h.q_image_big h.t_image_big h.height_image_big
+  haveₛ⟨iter,run⟩ := lift hK strongθ cf ησ Ωσ qsize h.q_image_big h.t_image_big h.height_image_big
     hη h.concrete h.budget h.tall z zero
   chaseₛ [s.tree_function] at Tpos as ⟨Tp,tp,tt⟩
   have collapse T T' (tt : Rd_entry_d T T' s.J) :=
@@ -281,9 +282,9 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
     And.intro hT.2.1 hT.2.2.1
   obtain ⟨trp,p₁⟩ := collapse _ _ tt
   have qN := s.map₁.1.1.input_mem_of_pairMember ((s.inv₁ Q s.Q').mpr s.alphabet_entry)
-  obtain_dep ⟨A₀,aD,read⟩ := fillₛ project .. (incl _ qN) (incl _ tp) s.words trp
+  haveₛ⟨A₀,aD,read⟩ := project .. (incl _ qN) (incl _ tp) s.words trp
   have exactA y := (read y).1.trans ((and_congr_right fun _ => (p₁ y).trans (base y).symm).trans and_comm)
-  obtain_dep ⟨P',pN,_,pair⟩ := s.alphabet
+  haveₛ⟨P',pN,_,pair⟩ := s.alphabet
   let aD₀ : E.Domain := ⟨h.archive,keep _ h.archive_mem⟩
   let wD : Fin 29 → E.Domain := fun i => ⟨h.v i,keep _ (h.inside i)⟩
   let ρ : Env E 30 := ⟨Fin.cases aD₀ wD,fun _ => aD₀⟩
@@ -293,7 +294,7 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
     ((smem_delta_image_l I gD trD (rt_tuple0_delta_l t .newest) ρ).mpr
       ((rt_tuple0_sat_l Z.1 ρ₀ t .newest).mpr h.record))
   have cert : Co_c1_cert0_d ke fun j ↦ Definitional.Term.eval ρ (t j) := by transferₛ from h.cert via gD
-  obtain_dep ⟨_,_,_,_,_,crit,_,par,_⟩ := h.cert.2
+  haveₛ⟨_,_,_,_,_,crit,_,par,_⟩ := h.cert.2
   have p₀_code : Rt_tuple_d (fun i : Fin 3 => [X,h.v 10,h.v 26].get i) h.original := by
     rw [eqJ,eqr]
     exact h.original_code
@@ -316,9 +317,9 @@ theoremₛ co_family_prepared_l {ω Ω χ C a θ K b W P Q F B μ η X R c κ J 
     parameter_image := p_eq.symm ▸ par, trace := trace, A₀ := A₀, A_mem := aD, A_trace := exactA,
     stages := ?_ },keep,oldTrace⟩
   intro α T Q₁ G H i bound diag lin zd steps limits iα
-  obtain_dep ⟨Q₂,G₂,U₁,F₁,history,well⟩ := fillₛ run via [diag, steps]
-  obtain_dep ⟨c',Y,E,iY,row⟩ := history.1.model_l Z iα
-  obtain_dep ⟨B₀,B₁,N',D',a',R',d',S',j',k',_,bD',trace₀,trace₁,_,trD',_,_,dst,_,map,_,leg,bk,_,truth⟩ :=
+  haveₛ⟨Q₂,G₂,U₁,F₁,history,well⟩ := run via [diag, steps]
+  haveₛ⟨c',Y,E,iY,row⟩ := history.1.model_l Z iα
+  haveₛ⟨B₀,B₁,N',D',a',R',d',S',j',k',_,bD',trace₀,trace₁,_,trD',_,_,dst,_,map,_,leg,bk,_,truth⟩ :=
     kc_prepared_iteration_stage_l Z hw wf dc hΩ wΩ ba diag lin zero zd gD trD gN trN dN history iY row
       (well i c' Y E iY row) lg rk wN (incl _ h.L_mem) (incl _ h.J₀_mem) cD' h.table_prod h.table_fn h.table
       real closed shared project incl qN s.alphabet_entry pN pair s.inv₁ words s.words s.tree_restriction

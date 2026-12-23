@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RawAlphabet
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Subtype
 import YesMetaZFC.Model.SetTheory.Relations.NativeSmemSlice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定原施加的完整代表池输运 subtype
 
@@ -61,22 +62,22 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
         Rd_entry_d x.val b k → (Rd_entry_d y.val E t ↔ Rd_entry_d b E j)) ∧
     ∃ η : Env (smdl_structure_l I (R := W) next.2.1) 17,
       (∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val t) ∧ Formula.satisfies η tg_subtype0_m := by
-  obtain_dep ⟨finite,_,carrier,hβU,hβX,transβ,_,_,_,_,_,next,_,_,_,embed,_,_,agreement,_,_,certificate,
+  haveₛ⟨finite,_,carrier,hβU,hβX,transβ,_,_,_,_,_,next,_,_,_,embed,_,_,agreement,_,_,certificate,
     _,Uc,_,_,_,_,lc,Vc,Δc,gc,common,_,_,rest⟩ := data
-  obtain_dep ⟨Kc,rankKc,square,_,bκ,κc,_,iκ,κj,_,cap,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
-  obtain_dep ⟨A₁,Q₁,Y₁,e₁,D₁,Γ₁,_,_,t,owned,domain₁,carrier₁,_,_,_,_,ft,restrict,endpoint,layer,present,_,
+  haveₛ⟨Kc,rankKc,square,_,bκ,κc,_,iκ,κj,_,cap,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,rest⟩ := rest
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
+  haveₛ⟨A₁,Q₁,Y₁,e₁,D₁,Γ₁,_,_,t,owned,domain₁,carrier₁,_,_,_,_,ft,restrict,endpoint,layer,present,_,
     _,Hβ,_,hbH,full,pred,commute,_⟩ := pool
   let N₀ := smdl_structure_l I (R := S₀) nx
   let C₀ := smdl_structure_l I (R := W) next.2.1
   have hc := ZF.modelsKP (ZFC.models_zf_l ((certificate root).native_l I hZF hω))
   have owned' := owned
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := owned'
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := owned'
   have yt : N₀.TransitiveSet Y₁ := collapse.transitive
   -- 常值方块保证所有需要的超幂像属于这一次施加的完整池。
   have inside (x y : N₀.Domain) (hx : N₀.mem x β) (hxy : Rd_entry_d x y jN) : N₀.mem y Y₁ := by
-    obtain_dep ⟨b,_,hxb⟩ := agreement.injection.1.2.2 x.val
+    haveₛ⟨b,_,hxb⟩ := agreement.injection.1.2.2 x.val
       ((carrier x.val).mpr ⟨x.property,finite.transitive β hβU x hx⟩)
     chaseₛ [embed.1, (agreement.injection.1.output_mem_of_pairMember hxb)] at b as ⟨E,_,hbE⟩
     exact ((carrier₁ y.val).mp (by chaseₛ)).2
@@ -100,8 +101,8 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
   have subtype := (ts_subtype_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots).mp valid
   have facts := subtype
-  obtain_dep ⟨_,_,_,query,_⟩ := facts
-  obtain_dep ⟨hv,hm,hn₀,hτ,hκ,hw₀⟩ := query.constants
+  haveₛ⟨_,_,_,query,_⟩ := facts
+  haveₛ⟨hv,hm,hn₀,hτ,hκ,hw₀⟩ := query.constants
   have iω := hj.omega_l (kp_pair_l hN) ground source.omega source.transitive nt mx my source.omega_mem
   have hwU := (hj.member_l (kp_pair_l hN) ground source.omega mx my iω iU).mpr (hw ▸ hw₀)
   have hwβ := transβ U hU w hwU
@@ -119,7 +120,7 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
   have reflected : Formula.satisfies θ tg_subtype0_m :=
     ts_subtype_reflect_l hN yt nu θ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots ha₁ names' (values.symm ▸ subtype)
-  obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice (fun i : Fin 17 => ft.1.2.2 (ρ.bound i).val
+  haveₛ⟨v,hv⟩ := Classical.axiomOfChoice (fun i : Fin 17 => ft.1.2.2 (ρ.bound i).val
     ((carrier₁ _).mpr ⟨(ρ.bound i).property,members i⟩))
   let H : C₀.Domain := ⟨Hβ,by chaseₛ⟩
   have vh i : C₀.mem ⟨v i,(hv i).1⟩ H :=
@@ -128,8 +129,8 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
   let ε : Env (rt_model_l H nv) 17 := ⟨fun i => ⟨⟨v i,(hv i).1⟩,vh i⟩,fun _ => ⟨⟨v 0,(hv 0).1⟩,vh 0⟩⟩
   have ht : C₀.TransitiveSet H := by
     intro x hx y hy
-    obtain_dep ⟨a,_,hax⟩ := (full x.val).mp hx
-    obtain_dep ⟨b,_,hby⟩ := (pred a x.val hax y.val).mp hy
+    haveₛ⟨a,_,hax⟩ := (full x.val).mp hx
+    haveₛ⟨b,_,hby⟩ := (pred a x.val hax y.val).mp hy
     exact (full y.val).mpr ⟨b,by chaseₛ,hby⟩
   have transferred := (rr_native_slice_l I nx next.2.1 Y₁ H nu nv carrier₁ ft full pred
     tg_subtype0_m tg_subtype0_closed_l θ ε (fun i => (hv i).2)).mp reflected

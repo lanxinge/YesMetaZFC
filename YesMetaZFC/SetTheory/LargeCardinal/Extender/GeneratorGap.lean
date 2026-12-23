@@ -47,26 +47,26 @@ private theoremₛ eg_type_l (sub : M.MemberSubset γ X) (og : M.IsOrdinal γ) (
   have edge {i x y} (id' : M.mem i d) (ix : Rd_entry_d i x f) (xy : Rd_entry_d x y j) : Rd_entry_d i y f' := by
     transferₛ from ix via emb.delta using [crit.fixed i id',xy,ff,rd_entry0_delta_l] reading rd_entry0_sat_l
   have mapped x (xg : M.mem x γ) : ∃ y, M.mem y γ' ∧ Rd_entry_d x y j := by
-    obtain_dep ⟨y,_,xy⟩ := emb.inject.1.2.2 x (sub x xg)
+    haveₛ⟨y,_,xy⟩ := emb.inject.1.2.2 x (sub x xg)
     exact ⟨y,(mem xy gg).mp xg,xy⟩
   have total x (xg : M.mem x γ) :
       ∃ y, M.mem y γ' ∧ Rd_entry_d x y j ∧ ∃ a, M.mem a δ ∧ Rd_entry_d y a r := by
-    obtain_dep ⟨i,id',ix⟩ := onto x xg
-    obtain_dep ⟨y,yg,xy⟩ := mapped x xg
+    haveₛ⟨i,id',ix⟩ := onto x xg
+    haveₛ⟨y,yg,xy⟩ := mapped x xg
     exact ⟨y,yg,xy,line.1 i id' y yg (edge id' ix xy)⟩
   have fn' := fn0_function_l k ((eg_fn_l Z emb crit.image gg ff).mp (fn0_of_function_l k fn))
   have cover a (ad : M.mem a δ) :
       ∃ x, M.mem x γ ∧ ∃ y, M.mem y γ' ∧ Rd_entry_d x y j ∧ Rd_entry_d y a r := by
-    obtain_dep ⟨i,id',v,vg,iv,va⟩ := line.2.1 a ad
-    obtain_dep ⟨x,xg,ix⟩ := fn.2.2 i id'
-    obtain_dep ⟨y,yg,xy⟩ := mapped x xg
+    haveₛ⟨i,id',v,vg,iv,va⟩ := line.2.1 a ad
+    haveₛ⟨x,xg,ix⟩ := fn.2.2 i id'
+    haveₛ⟨y,yg,xy⟩ := mapped x xg
     obtain rfl := fn'.1.2 i y v (edge id' ix xy) iv
     exact ⟨x,xg,y,yg,xy,va⟩
   have exact' x (xg : M.mem x γ) : Eg_exact_d γ' δ j r x := by
     obtainₛ B,read := ⟪z ∈ γ | ¬ Eg_exact_d(γ',δ,j,r,z)⟫
     apply Classical.byContradiction
     intro bad
-    obtain_dep ⟨u,ub,first⟩ := KP.mem_minimal_exists_d k ⟨x,(read x).mpr ⟨xg,bad⟩⟩
+    haveₛ⟨u,ub,first⟩ := KP.mem_minimal_exists_d k ⟨x,(read x).mpr ⟨xg,bad⟩⟩
     obtain ⟨ug,miss⟩ := (read u).mp ub
     have ih v (vu : M.mem v u) : Eg_exact_d γ' δ j r v :=
       Classical.byContradiction fun h => first v ((read v).mpr ⟨og.transitive u ug v vu,h⟩) vu
@@ -76,20 +76,20 @@ private theoremₛ eg_type_l (sub : M.MemberSubset γ X) (og : M.IsOrdinal γ) (
     intro v
     constructor
     · intro vu
-      obtain_dep ⟨w,wg,vw,b,bd,wb⟩ := total v (og.transitive u ug v vu)
+      haveₛ⟨w,wg,vw,b,bd,wb⟩ := total v (og.transitive u ug v vu)
       have ba := (line.2.2 w wg y yg b bd a ad wb ya).mp ((mem vw uy).mp vu)
       exact (ih v vu w wg b bd vw wb).symm ▸ ba
     · intro va
       have vd := od.transitive a ad v va
-      obtain_dep ⟨z,_,w,wg,zw,wv⟩ := cover v vd
+      haveₛ⟨z,_,w,wg,zw,wv⟩ := cover v vd
       have zu := (mem zw uy).mpr ((line.2.2 w wg y yg v vd a ad wv ya).mpr va)
       exact ih z zu w wg v vd zw wv ▸ zu
   apply Z.1.eq_of_same_members
   intro z
   refine ⟨fun zd => ?_,fun zg => ?_⟩
-  · obtain_dep ⟨x,xg,y,yg,xy,yz⟩ := cover z zd
+  · haveₛ⟨x,xg,y,yg,xy,yz⟩ := cover z zd
     exact exact' x xg y yg z zd xy yz ▸ xg
-  · obtain_dep ⟨y,yg,zy,a,ad,ya⟩ := total z zg
+  · haveₛ⟨y,yg,zy,a,ad,ya⟩ := total z zg
     exact (exact' z zg y yg a ad zy ya).symm ▸ ad
 
 private theoremₛ eg_types_transfer_l (gg ff)
@@ -107,8 +107,7 @@ theoremₛ Wd_crit_d.evaluate_types_l (sub og)
   chaseₛ [emb.inject] at γ as ⟨γ',_,gg⟩
   chaseₛ [emb.inject] at f as ⟨f',_,ff⟩
   chaseₛ [emb.inject] at P as ⟨P',_,hp⟩
-  obtain_dep ⟨δ,hδ,dδ,r,_,line⟩ :=
-    (eg_types_transfer_l Z emb crit gg ff hg hp).mp types d moved
+  haveₛ⟨δ,hδ,dδ,r,_,line⟩ := (eg_types_transfer_l Z emb crit gg ff hg hp).mp types d moved
   exact eg_type_l Z emb crit sub og (crit.ordinal_image.mem hδ) gg ff fn onto line ▸ dδ
 
 private set_predicate Eg_onto_d / eg_onto_m (i d g) in M :=
@@ -130,7 +129,7 @@ theoremₛ Wd_crit_d.no_onto_l (id') (gx : M.mem g X)
   have ii := crit.fixed _ id'
   chaseₛ [emb.inject] at g as ⟨g',_,gg⟩
   have map := fn0_function_l k ((eg_fn_l Z emb ii crit.image gg).mp (fn0_of_function_l k fn))
-  obtain_dep ⟨x,xi,xd⟩ := (eg_onto_l Z emb crit id' gg).mp onto d
+  haveₛ⟨x,xi,xd⟩ := (eg_onto_l Z emb crit id' gg).mp onto d
     (crit.moves_l Z emb)
   chaseₛ [fn] at x as ⟨y,yd,xy⟩
   have xx := crit.fixed x (crit.ordinal.transitive i id' x xi)
@@ -139,27 +138,45 @@ theoremₛ Wd_crit_d.no_onto_l (id') (gx : M.mem g X)
   have eq := map.1.2 x y d xy' xd
   exact KP.mem_irrefl_d k d (eq ▸ yd)
 
-/-- 基数性可在含 d 的任意较小源层中读取。 -/
-theoremₛ Wd_crit_d.card_l {A V} (oa : M.IsOrdinal a) (lx : Ja_value_d A a V)
-    (sub : M.MemberSubset V X) (dv : M.mem d V) : Ra_card_d d V := by
-  have tr := ja_value_trans_l K lx
+private set_predicate Eg_fiber_d / eg_fiber_m (d f y) in M :=
+  ⟪∃ x ∈ d, rd_entry0_sat_l(x,y,f)⟫
+
+omit emb crit in
+private theoremₛ eg_fiber_delta_l {n} (d f y : Term n) : (eg_fiber_m d f y).IsDelta0 :=
+  .existsMem _ (rd_entry0_delta_l ..)
+
+/-- 直接排除压小临界点的单射。j(f)(d) 在固定段内，非空纤维反射到 d
+后，在 j(f) 下有两个原像。无需在源中构造逆函数或指定源的 Jensen 层级。 -/
+theoremₛ Wd_crit_d.card_l {V} (sub : M.MemberSubset V X) (dv : M.mem d V) : Ra_card_d d V := by
   refine ⟨dv,crit.ordinal,?_⟩
-  rintro i id' ⟨f,fx,inj⟩
-  obtain_dep ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z oa lx (tr d dv i id') dv ⟨i,id'⟩
-    fx ((co_inj0_iff_l k).mp inj)
-  balance [crit.no_onto_l, sub]
+  rintro i id' ⟨f,fv,inj⟩
+  haveₛ⟨g,_,fg⟩ := emb.inject.1.2.2 _ (sub _ fv)
+  have ii := crit.fixed _ id'
+  have dd := crit.image
+  have large : Co_inj0_d d' i g := by
+    transferₛ from inj via emb.delta using [dd,ii,fg,co_inj0_delta_l] reading co_inj0_sat_l
+  have move := crit.moves_l Z emb
+  haveₛ⟨y,yi,dy⟩ := large.1.2.1 _ move
+  have yy := crit.fixed _ (crit.ordinal.transitive _ id' _ yi)
+  have hit : Eg_fiber_d d f y ↔ Eg_fiber_d d' g y := by
+    transferₛ via emb.delta using [dd,fg,yy,eg_fiber_delta_l] reading eg_fiber_sat_l
+  haveₛ⟨x,xd,xy⟩ := hit.mpr ⟨d,move,dy⟩
+  have xy' : Rd_entry_d x y g := by
+    transferₛ from xy via emb.delta using [crit.fixed _ xd,yy,fg,rd_entry0_delta_l] reading rd_entry0_sat_l
+  have eq := large.2 _ (crit.ordinal_image.transitive _ move _ xd) _ move _ yi xy' dy
+  exact KP.mem_irrefl_d k d (eq ▸ xd)
 
 /-- 计算初段序型只用含 d、γ 和编号的低层 V。 -/
-theoremₛ Wd_crit_d.single_seed_l .. (oa lx)
+theoremₛ Wd_crit_d.single_seed_l {A V} (oa : M.IsOrdinal a) (lx : Ja_value_d A a V)
     (sub : M.MemberSubset V X) (dv)
     (kp : (rt_model_l V ⟨⟨d,dv⟩⟩).Models KP) (og)
     (gv : M.mem γ V) (dg : M.mem d γ) (num : Ra_number_d d V γ) :
     ∃ g g', M.mem g V ∧ Fn0_d d d g ∧ Rd_entry_d g g' j ∧ Rd_entry_d d γ g' := by
-  obtain_dep ⟨u,uv,inj⟩ := num
-  obtain_dep ⟨f,fv,fn,onto,_⟩ := ja_retract_l Z oa lx dv gv ⟨d,dg⟩ uv ((co_inj0_iff_l k).mp inj)
+  haveₛ⟨u,uv,inj⟩ := num
+  haveₛ⟨f,fv,fn,onto,_⟩ := ja_retract_l Z oa lx dv gv ⟨d,dg⟩ uv ((co_inj0_iff_l k).mp inj)
   haveₛ card := crit.card_l via []
-  obtain_dep ⟨g,P,hv,pv,low,types⟩ := fillₛ ja_prefix_types_l via [lx, fn, kp]
-  obtain_dep ⟨g',_,gg⟩ := emb.inject.1.2.2 g (sub g hv)
+  haveₛ⟨g,P,hv,pv,low,types⟩ := ja_prefix_types_l via [lx, fn, kp]
+  haveₛ⟨g',_,gg⟩ := emb.inject.1.2.2 g (sub g hv)
   exact ⟨g,g',hv,low,gg,crit.evaluate_types_l Z emb
     (fun x h => sub x (ja_value_trans_l K lx _ gv x h)) og (sub _ gv) (sub _ fv) (sub _ pv) fn onto types gg⟩
 
@@ -196,7 +213,7 @@ theoremₛ Wd_crit_d.gap_l {A} (hw : M.IsOmega ω) (oa)
       ∀ γ, M.mem d γ → M.mem γ b →
         ∃ g g', M.mem g V ∧ Fn0_d d d g ∧ Rd_entry_d g g' j ∧ Rd_entry_d d γ g' := by
   have ld := crit.limit_l Z emb
-  obtain_dep ⟨ba,lim,V,lv,ht,low,cut⟩ := fillₛ card.successor_level_l via []
+  haveₛ⟨ba,lim,V,lv,ht,low,cut⟩ := card.successor_level_l via []
   have vx := ja_value_mem_l K ba lv lx
   have dv := ((ht d).mp db).1
   have ne : Nonempty {x // M.mem x V} := ⟨⟨d,dv⟩⟩

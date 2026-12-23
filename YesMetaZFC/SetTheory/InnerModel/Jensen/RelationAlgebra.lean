@@ -35,7 +35,7 @@ variable {P Q : M.Domain → M.Domain → Prop}
 
 theoremₛ congr_l (h : Rj_rel_d L G P)
     (eq : ∀ x, M.mem x L → ∀ y, M.mem y L → (P x y ↔ Q x y)) : Rj_rel_d L G Q := by
-  obtain_dep ⟨R, r, read⟩ := h
+  haveₛ⟨R, r, read⟩ := h
   exact ⟨R, r, fun x xl y yl => (read x xl y yl).trans (eq x xl y yl)⟩
 
 variable (t : Rj_algebra_d κ L G) (h : Rj_rel_d L G P)
@@ -43,22 +43,22 @@ include t h
 
 theoremₛ comp_l (q : Rj_rel_d L G Q) :
     Rj_rel_d L G (fun x y => ∃ z, M.mem z L ∧ P x z ∧ Q z y) := by
-  obtain_dep ⟨_, r, first⟩ := h
-  obtain_dep ⟨_, s, last⟩ := q
+  haveₛ⟨_, r, first⟩ := h
+  haveₛ⟨_, s, last⟩ := q
   exact (t.comp r s).congr_l fun x xl y yl => exists_congr fun z => and_congr_right fun zl =>
     and_congr (first x xl z zl) (last z zl y yl)
 
 theoremₛ and_l (q) : Rj_rel_d L G (fun x y => P x y ∧ Q x y) := by
-  obtain_dep ⟨_, r, first⟩ := h
-  obtain_dep ⟨_, s, last⟩ := q
+  haveₛ⟨_, r, first⟩ := h
+  haveₛ⟨_, s, last⟩ := q
   exact (t.inter r s).congr_l fun x xl y yl => and_congr (first x xl y yl) (last x xl y yl)
 
 theoremₛ neg_l : Rj_rel_d L G (fun x y => ¬ P x y) := by
-  obtain_dep ⟨_, r, read⟩ := h
+  haveₛ⟨_, r, read⟩ := h
   exact (t.compl r).congr_l fun x xl y yl => not_congr (read x xl y yl)
 
 theoremₛ flip_l : Rj_rel_d L G (fun x y => P y x) := by
-  obtain_dep ⟨_, r, read⟩ := h
+  haveₛ⟨_, r, read⟩ := h
   exact (t.flip r).congr_l fun x xl y yl => read y yl x xl
 
 end Rj_rel_d

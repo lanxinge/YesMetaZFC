@@ -171,9 +171,9 @@ theoremₛ numeral_trace_positive (h𝒩)
     · intro input hi hProperty
       apply (numeralTraceAt_satisfies _ _).mpr
       intro output ho hg result hr hResult named hn hNamed
-      obtain_dep ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hi ho).mp hg
-      obtain_dep ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-      obtain_dep ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hp
+      haveₛ⟨previous, hp, hPrevious, rfl⟩ := (PureSourceNumeralSyntax.successor_iff h𝒩 hi ho).mp hg
+      haveₛ⟨first, hf, hFirst⟩ := PureSourceNumeralSyntax.total h𝒩 hi
+      haveₛ⟨second, hs, hSecond⟩ := PureSourceNumeralSyntax.total h𝒩 hp
       exact numeral_trace_step h𝒩 hi hp hf hs hFirst hSecond hr hn hResult hNamed
         ((numeralTraceAt_satisfies _ _).mp hProperty previous hp hPrevious first hf hFirst second hs hSecond)
   exact (numeralTraceAt_satisfies _ _).mp (hAll input hi) output ho hg first hf hFirst second hs hSecond

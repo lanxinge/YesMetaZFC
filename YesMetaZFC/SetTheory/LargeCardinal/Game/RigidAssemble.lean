@@ -28,7 +28,7 @@ theoremₛ tg_rigid_assemble_l (kernel : Tg_kernel_d M)
   have result := kernel.continue_l ρ seed
   have fullPool := ((Formula.satisfies_conj_iff ..).mp result).2.2
   simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at seed
-  obtain_dep ⟨omega, _, oldLanguage, _, _, _, _, _, exceeds, _⟩ := seed
+  haveₛ⟨omega, _, oldLanguage, _, _, _, _, _, exceeds, _⟩ := seed
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_m, ee_domain_pack_m,
     ee_domain_pack0_m, Formula.satisfies_conj_iff] at oldLanguage
   have oldPool := oldLanguage.1.2.1
@@ -77,7 +77,7 @@ theoremₛ tg_rigid_assemble_l (kernel : Tg_kernel_d M)
         (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
     · simp only [tg_elastic_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         ee_elastic_m, Formula.satisfies_mem_iff] at elastic
-      obtain_dep ⟨v, drop, ⟨hg, hd⟩, _⟩ := elastic
+      haveₛ⟨v, drop, ⟨hg, hd⟩, _⟩ := elastic
       simp only [Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
       refine ⟨v, ?_, hg, hd⟩
       let φ := set! (n m D t u) ⟪⌜td_dcp_m⌝ₚ(n, m, D, t, u)⟫

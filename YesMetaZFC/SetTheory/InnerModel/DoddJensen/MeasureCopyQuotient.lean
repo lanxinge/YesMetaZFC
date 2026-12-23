@@ -78,14 +78,14 @@ theoremₛ Dj_raw_d.copy_l (Z)
   obtainₛ q, hq, edges := ⟪x ∈ C₀ ↦ y ∈ C | Dj_copy_edge_d(p₀, j, p, x, y)⟫ using I
   case total =>
     intro x hx
-    obtain_dep ⟨F,fx⟩ := (m₀.map.range x).mp hx
+    haveₛ⟨F,fx⟩ := (m₀.map.range x).mp hx
     chaseₛ [m₀.map.projection] as fG : M.mem F G₀
     chaseₛ [g.inject, ((raw₀.2.2.1 F).mp fG).1] at F as ⟨F',_,ff⟩
     balance via [m.map.projection.2.2 F' (raw₀.copy_rep_l Z raw hy tx sy.2 sx.2 g dd fG ff)]
   case unique =>
     intro x _ y z yy zz
-    obtain_dep ⟨F,F',fx,ff,fy⟩ := yy
-    obtain_dep ⟨H,H',hx,hh,hz⟩ := zz
+    haveₛ⟨F,F',fx,ff,fy⟩ := yy
+    haveₛ⟨H,H',hx,hh,hz⟩ := zz
     balance [Iff.mp, compare, Eq.refl]
   case bound => exact fun x y _ hy => hy.elim fun _ ⟨_,_,_,hy'⟩ => m.map.projection.output_mem_of_pairMember hy'
   have edge x y : Rd_entry_d x y q ↔ Dj_copy_edge_d p₀ j p x y :=
@@ -93,12 +93,12 @@ theoremₛ Dj_raw_d.copy_l (Z)
       ⟨And.right,fun h => ⟨h.elim fun _ ⟨_,fx,_,_⟩ => by chaseₛ [m₀.map.projection] ,h⟩⟩
   refine ⟨q,⟨hq,?_⟩,edge,?_⟩
   · intro x y z xz yz
-    obtain_dep ⟨F,F',fx,ff,fz⟩ := (edge x z).mp xz
-    obtain_dep ⟨H,H',hy',hh,hz⟩ := (edge y z).mp yz
+    haveₛ⟨F,F',fx,ff,fz⟩ := (edge x z).mp xz
+    haveₛ⟨H,H',hy',hh,hz⟩ := (edge y z).mp yz
     balance [Iff.mpr, compare, Eq.refl]
   · intro x y u v xu yv
-    obtain_dep ⟨F,F',fx,ff,fu⟩ := (edge x u).mp xu
-    obtain_dep ⟨H,H',hy',hh,hv⟩ := (edge y v).mp yv
+    haveₛ⟨F,F',fx,ff,fu⟩ := (edge x u).mp xu
+    haveₛ⟨H,H',hy',hh,hv⟩ := (edge y v).mp yv
     exact (dj_rep_mem_holds_l Z m₀ raw₀.2.1 hB.base fx hy').trans
       ((dj_holds_copy_l Z oa hy tx hB hU sy sx g dd (by rowₛ) dj_copy_mem_m (.mem ..) ⟨rfl,rfl⟩).trans
         (dj_rep_mem_holds_l Z m raw.2.1 hU.base fu hv).symm)

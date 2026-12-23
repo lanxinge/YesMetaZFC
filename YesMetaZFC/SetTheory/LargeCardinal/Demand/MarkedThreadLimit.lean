@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedMeasurePool
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MarkedThreadTest
 /-! # 共同线程的实际检验树及其根秩界 -/
@@ -30,7 +31,7 @@ theoremₛ td_thread_tree_l {ω Y C A H} (hw : M.IsOmega ω)
   obtainₛ D, sep := ⟪t ∈ H | Td_thread_node_d(ω, Y, C, A, t)⟫
   have read t : M.mem t D ↔ Td_thread_node_d ω Y C A t :=
     (sep t).trans ⟨fun h => h.2,fun h => by
-      obtain_dep ⟨l,lw,fn,checks⟩ := h
+      haveₛ⟨l,lw,fn,checks⟩ := h
       exact ⟨(space t).mpr ⟨l,lw,fn0_function_l kp fn⟩,⟨l,lw,fn,checks⟩⟩⟩
   have compare {k l} (kw : M.mem k ω) (lw : M.mem l ω) (sub : M.MemberSubset k l) : M.mem k l ∨ k = l := by
     rcases (hw.isOrdinal kp).wellOrder.linear.compare k kw l lw with eq | lt | gt
@@ -45,13 +46,13 @@ theoremₛ td_thread_tree_l {ω Y C A H} (hw : M.IsOmega ω)
     exact ft.input_mem_of_pairMember (nb.elim fun p h => ⟨p,h.1,sub p h.2⟩)
   refine ⟨D,⟨fun t ht => ((sep t).mp ht).1,?_⟩,read,?_⟩
   · intro t ht s hs st
-    obtain_dep ⟨l,lw,ft,checks⟩ := (read t).mp ht
-    obtain_dep ⟨k,kw,fs⟩ := (space s).mp hs
+    haveₛ⟨l,lw,ft,checks⟩ := (read t).mp ht
+    haveₛ⟨k,kw,fs⟩ := (space s).mp hs
     have tfn := fn0_function_l kp ft
     have kl := compare kw lw (len_sub fs tfn st)
     refine (read s).mpr ⟨k,kw,fn0_of_function_l kp fs,fun n nw nk Q qC nQ => ?_⟩
     have nl := compare nw lw (fun x hx => small lw kl x (small kw nk x hx))
-    obtain_dep ⟨p,pQ,fp,pt⟩ := checks n nw nl Q qC nQ
+    haveₛ⟨p,pQ,fp,pt⟩ := checks n nw nl Q qC nQ
     let f := fn0_function_l kp fp
     have ps := ds_prefix_mono_l I f fs.1 ((ds_restrict_iff_l I f tfn.1).mpr pt)
       ((ds_restrict_iff_l I fs tfn.1).mpr st) (small kw nk)
@@ -61,18 +62,18 @@ theoremₛ td_thread_tree_l {ω Y C A H} (hw : M.IsOmega ω)
   refine ⟨?_,?_⟩
   · intro branch n Q nQ
     have bounds := tests.bound_l nQ
-    obtain_dep ⟨p,pD,pf⟩ := branch n bounds.1
-    obtain_dep ⟨l,lw,fp,checks⟩ := (read p).mp pD
+    haveₛ⟨p,pD,pf⟩ := branch n bounds.1
+    haveₛ⟨l,lw,fp,checks⟩ := (read p).mp pD
     have nf := pf.isSetFunctionFromTo ff (hw.transitive kp n bounds.1)
     have len := (fn0_function_l kp fp).2.1.eq Z.1 nf.2.1
     subst l
-    obtain_dep ⟨q,qQ,fq,qp⟩ := checks n bounds.1 (.inr rfl) Q bounds.2 nQ
+    haveₛ⟨q,qQ,fq,qp⟩ := checks n bounds.1 (.inr rfl) Q bounds.2 nQ
     have sub := (ds_restrict_iff_l I (fn0_function_l kp fp) ff.1).mp pf
     exact ⟨q,qQ,fq,fun x hx => sub x (qp x hx)⟩
   · intro all n nw
-    obtain_dep ⟨p,fp,pf,_⟩ := ds_prefix_l I Z hw ff nw
+    haveₛ⟨p,fp,pf,_⟩ := ds_prefix_l I Z hw ff nw
     have ps : M.mem p D := (read p).mpr ⟨n,nw,fn0_of_function_l kp fp,fun k kw kn Q _ kQ => by
-      obtain_dep ⟨q,qQ,fq,qf⟩ := all k Q kQ
+      haveₛ⟨q,qQ,fq,qf⟩ := all k Q kQ
       let qfn := fn0_function_l kp fq
       exact ⟨q,qQ,fq,ds_prefix_mono_l I qfn fp.1 ((ds_restrict_iff_l I qfn ff.1).mpr qf) pf (small nw kn)⟩⟩
     balance via []
@@ -93,13 +94,13 @@ theoremₛ Td_seed_table_d.thread_tests_l (CM : M.Models ZFC)
   have lim := budget.regular.isLimitOrdinal
   haveₛ cW := v_power_mem_l via [budget.rank, letters.words_mem]
   have wW := ZF.v_ordinal_mem_l I Z budget.rank budget.omega
-  obtain_dep ⟨K,kW,wK,cK⟩ := v_joint_bound_l I budget.rank wW cW
+  haveₛ⟨K,kW,wK,cK⟩ := v_joint_bound_l I budget.rank wW cW
   have bW := v_relation_mem_l I budget.rank lim kW (F := B) (fun p hp => by
-    obtain_dep ⟨n,hn,Q,hQ,nQ⟩ := tests.1 p hp
+    haveₛ⟨n,hn,Q,hQ,nQ⟩ := tests.1 p hp
     balance via [])
-  obtain_dep ⟨T,tree,read,exactness⟩ := td_thread_tree_l Z hw letters.words tests
+  haveₛ⟨T,tree,read,exactness⟩ := td_thread_tree_l Z hw letters.words tests
   refine_pack ⟨T,cW,bW,v_subset_mem_l I budget.rank letters.words_mem tree.1,tree,read,fun no => ?_⟩
-  obtain_dep ⟨β,r,_,bW,rW,rank⟩ := seeds.rank_tests_l Z CM letters hw code budget γη T tree
+  haveₛ⟨β,r,_,bW,rW,rank⟩ := seeds.rank_tests_l Z CM letters hw code budget γη T tree
     (fun f ff fb => no ⟨f,ff,(exactness f ff).mp fb⟩)
   balance via []
 
@@ -160,11 +161,11 @@ theoremₛ td_thread_rank_false_l
   have accept b (bn : M.mem b N) (ok : Td_thread_node_d ω Y' C' A' b) : M.mem b T' :=
     (sat ξ b).mp (move.mp (fun x _ => (sat ρ x).mpr (read x).mpr) b bn) ok
   have domain n b (nb : Rd_entry_d n b B) : M.mem b T' := by
-    obtain_dep ⟨nw,bN⟩ := table.bound_l nb
+    haveₛ⟨nw,bN⟩ := table.bound_l nb
     refine accept b bN ⟨n,nw,(rows n b nb).1,fun k kw kn Q' _ kQ' => ?_⟩
     chaseₛ [tests] at k as ⟨Q,_,kQ⟩
     chaseₛ [table] at k as ⟨a,_,ka⟩
-    obtain_dep ⟨S',qs,aS⟩ := (rows k a ka).2 Q kQ
+    haveₛ⟨S',qs,aS⟩ := (rows k a ka).2 Q kQ
     have qs' := (map.entry_l Z hw tr nt src dst (nat k kw) qs aA).mp kQ
     have eq := fn.1.2 k S' Q' qs' kQ'
     have sub : M.MemberSubset a b := kn.elim (fun hn => coherent k n a b hn ka nb)
@@ -173,7 +174,7 @@ theoremₛ td_thread_rank_false_l
     exact ⟨a,eq ▸ aS,(rows k a ka).1,sub⟩
   have table' : Fn0_d ω T' B :=
     ⟨fun p hp => by
-       obtain_dep ⟨n,nw,b,_,pair⟩ := table.1 p hp
+       haveₛ⟨n,nw,b,_,pair⟩ := table.1 p hp
        exact ⟨n,nw,b,domain n b ⟨p,pair,hp⟩,pair⟩,
       fun n nw => by
         chaseₛ,
@@ -202,8 +203,8 @@ private theoremₛ Td_limit_coord_d.unique_l {Y J S D h K n x y}
     (legs : M.IsSetFunction I K) (leg : ∀ i g, Rd_entry_d i g K → M.IsSetFunction I g)
     (a : Td_limit_coord_d Y J h K n x) (b : Td_limit_coord_d Y J h K n y) : x = y := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨l,s,w,C,f,u,p,i,g,nl,fs,sh,sw,cf,nu,ui,ig,fx⟩ := a
-  obtain_dep ⟨l',s',w',C',f',u',p',i',g',nl',fs',sh',sw',cf',nu',ui',ig',fy⟩ := b
+  haveₛ⟨l,s,w,C,f,u,p,i,g,nl,fs,sh,sw,cf,nu,ui,ig,fx⟩ := a
+  haveₛ⟨l',s',w',C',f',u',p',i',g',nl',fs',sh',sw',cf',nu',ui',ig',fy⟩ := b
   obtain rfl := nl.eq Z.1 nl'
   let sf := fn0_function_l kp fs
   have sr := (ds_restrict_iff_l I sf fh).mpr sh
@@ -232,29 +233,28 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   let hw := tree.omega
   let diag := hist.diagram
-  obtain_dep ⟨_,_,_,_,d,N,R,K,_,_,_,_,_,_,_,_,dst,nt,cone,_⟩ :=
-    (fillₛ hist.branch_limit_l via []).2
-  obtain_dep ⟨_,_,oz,row⟩ := hist.row_l Z root
-  obtain_dep ⟨_,_,R₀,_,_,_,_,_,src,_,base,_,_,_,_⟩ := row
+  haveₛ⟨_,_,_,_,d,N,R,K,_,_,_,_,_,_,_,_,dst,nt,cone,_⟩ := (fillₛ hist.branch_limit_l via []).2
+  haveₛ⟨_,_,oz,row⟩ := hist.row_l Z root
+  haveₛ⟨_,_,R₀,_,_,_,_,_,src,_,base,_,_,_,_⟩ := row
   have tr := base.source.transitive
   have wW := base.source.omega_mem
-  obtain_dep ⟨b,bz,bw⟩ := hw.1.1
+  haveₛ⟨b,bz,bw⟩ := hw.1.1
   have ow := (Z.1.eq_of_same_members b o fun x => iff_of_false (bz x) (empty x)) ▸ bw
-  obtain_dep ⟨i,ib,_⟩ := trace.branch.cofinal o ow
+  haveₛ⟨i,ib,_⟩ := trace.branch.cofinal o ow
   have ob := trace.branch.down o i (tree.diagram.order.root_l Z empty i (trace.branch.subset i ib)) ib
-  obtain_dep ⟨j,oj⟩ := (cone.domain o).mp ob
+  haveₛ⟨j,oj⟩ := (cone.domain o).mp ob
   haveₛ jmap := cone.elementary .. oj oz src.1
   chaseₛ [jmap.1, letters.carrier] at Y as ⟨Y',yN,yy⟩
   have nat := jmap.natural_l Z hw tr nt src dst wW
   chaseₛ as oN : M.mem o N
-  obtain_dep ⟨Tₜ,cW,aW,tW,_,read,rank⟩ := fillₛ seeds.thread_tests_l via []
-  obtain_dep ⟨_,_,_,_,_,_,tab⟩ := work.pool
+  haveₛ⟨Tₜ,cW,aW,tW,_,read,rank⟩ := seeds.thread_tests_l via []
+  haveₛ⟨_,_,_,_,_,_,tab⟩ := work.pool
   have mark {m v q k} (mv : Rd_entry_d m v h) (vq : KPair_d M v q k) (kw : M.mem k ω) :
       M.mem k B :=
     (trace.closure k).mpr ⟨m,v,q,k,mv,vq,tree.diagram.order.refl k kw⟩
   have legs i g (ig : Rd_entry_d i g K) : M.IsSetFunction I g := by
     have iw := trace.branch.subset i ((cone.domain i).mpr ⟨g,ig⟩)
-    obtain_dep ⟨v,U,S,iv,m⟩ := diag.model_l Z iw
+    haveₛ⟨v,U,S,iv,m⟩ := diag.model_l Z iw
     exact (cone.elementary i g v U S ig iv m).1.1.1
   have qW {n Q} (nQ : Rd_entry_d n Q Aₜ) : M.mem Q W := tr Cₜ cW Q (tests.bound_l nQ).2
   have total n Q (nQ : Rd_entry_d n Q Aₜ) :
@@ -263,12 +263,12 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
     have nw := (tests.bound_l nQ).1
     rcases large n Q nQ with ⟨he,qU⟩ | ⟨s,U,fs,sh,sU,qU⟩
     · subst n
-      obtain_dep ⟨D,space,ultra,_⟩ := pool.zero
-      obtain_dep ⟨a,aq⟩ := ultra.2.1 Q qU
+      haveₛ⟨D,space,ultra,_⟩ := pool.zero
+      haveₛ⟨a,aq⟩ := ultra.2.1 Q qU
       have fn := (space a).mp (ultra.1.1 Q qU a aq)
       have eq : a = o := Z.1.eq_of_same_members a o fun x =>
         iff_of_false (fun xa => by
-          obtain_dep ⟨k,b,kb⟩ := fn.1.1 x xa
+          haveₛ⟨k,b,kb⟩ := fn.1.1 x xa
           exact empty k (fn.input_mem_of_pairMember ⟨x,kb,xa⟩)) (empty x)
       chaseₛ [jmap.1] at Q as ⟨Q',_,im⟩
       have oq := (Smap_d.member_l I Z hw src dst jmap (nat o ow) im).mp (eq ▸ aq)
@@ -276,7 +276,7 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
         Q',im,oq⟩
     · chaseₛ [pool.function] as sS : M.mem s S
       chaseₛ [seeds.function] at s as ⟨w,_,sw⟩
-      obtain_dep ⟨m,l,v,q,i,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,_,_,R₁,D₀,D₁,U₁,ml,fs₁,mv,vq,last,iz,hg,gy,aV,_,_,
+      haveₛ⟨m,l,v,q,i,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,_,_,R₁,D₀,D₁,U₁,ml,fs₁,mv,vq,last,iz,hg,gy,aV,_,_,
         seq,_,meas,_⟩ := seeds.marked_measure_l Z CM letters dsc bad p work empty code budget.power budget.cardinal
           succ budget.closed γη budget.rank budget.regular.isLimitOrdinal budget.omega bound
           tree hist root cut fh sh sw
@@ -284,9 +284,9 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       subst l
       have mvh : Rd_entry_d m v h := mv.elim fun r hr => ⟨r,hr.1,sh r hr.2⟩
       have iw := (diag.model_domain i).mpr ⟨z₁,iz⟩
-      obtain_dep ⟨k,ik⟩ := (cone.domain i).mp (mark mvh vq iw)
-      obtain_dep ⟨_,_,_,r⟩ := hist.row_l Z last
-      obtain_dep ⟨_,_,S₁,_,_,_,_,_,m₁,_,b₁,_,_,_,_⟩ := r
+      haveₛ⟨k,ik⟩ := (cone.domain i).mp (mark mvh vq iw)
+      haveₛ⟨_,_,_,r⟩ := hist.row_l Z last
+      haveₛ⟨_,_,S₁,_,_,_,_,_,m₁,_,b₁,_,_,_,_⟩ := r
       have tV := b₁.source.transitive
       haveₛ kmap := cone.elementary .. ik iz m₁.1
       haveₛ gmap := diag.elementary via [src.1, m₁.1]
@@ -297,7 +297,7 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       haveₛ row₁ := meas.row_l via []
       haveₛ eqU := row₁.eq_l via [tab.function.1, pool.row s U sU]
       have hit : M.mem Q U₁ := eqU.symm ▸ qU
-      obtain_dep ⟨_,Q₁,qq,aq⟩ := (meas.decisions Q).mp hit
+      haveₛ⟨_,Q₁,qq,aq⟩ := (meas.decisions Q).mp hit
       chaseₛ [kmap.1] at Q₁ as ⟨Q',_,qi⟩
       haveₛ im := cone.commute .. hg oj ik Q Q₁ Q' qq qi
       have bq := (Smap_d.member_l I Z hw m₁ dst kmap ab qi).mp aq
@@ -305,11 +305,11 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       intro n₀ y ny
       have nn := (fb.bound_l ny).1
       chaseₛ [seq.function] at n₀ as ⟨x,xY,nx⟩
-      obtain_dep ⟨y',_,xy⟩ := kmap.1.1.2.2 x (tV Y₁ (by chaseₛ) x xY)
+      haveₛ⟨y',_,xy⟩ := kmap.1.1.2.2 x (tV Y₁ (by chaseₛ) x xY)
       have jn := kn n₀ (hw.transitive kp n nw n₀ nn)
       have ny' := (kmap.entry_l Z hw tV nt m₁ dst jn xy ab).mp nx
       have ey := (fn0_function_l kp fb).1.2 n₀ y' y ny' ny
-      obtain_dep ⟨l,s,w,D₀,f₀,u,p₀,i₀,g₀,nl,fs,sh,sw,wf,nu,ui,ig,fx⟩ := ((seq.coordinate n₀ x).mp nx).2
+      haveₛ⟨l,s,w,D₀,f₀,u,p₀,i₀,g₀,nl,fs,sh,sw,wf,nu,ui,ig,fx⟩ := ((seq.coordinate n₀ x).mp nx).2
       have nw₀ : Rd_entry_d n₀ u h := nu.elim fun r hr => ⟨r,hr.1,sh r hr.2⟩
       have iω := (diag.order.bound i₀ i (diag.map_bound_l Z ig)).1
       obtain ⟨k₀,ik₀⟩ := (cone.domain i₀).mp (mark nw₀ ui iω)
@@ -318,8 +318,8 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
   have value {n x y} (a : Td_limit_seed_d μ.Y J h K Y' n x) (b : Td_limit_seed_d μ.Y J h K Y' n y) :
       x = y :=
     a.1.ext_l Z.1 b.1 (fun k kn => by
-      obtain_dep ⟨v,_,kv⟩ := a.1.2.1 k kn
-      obtain_dep ⟨w,_,kw⟩ := b.1.2.1 k kn
+      haveₛ⟨v,_,kv⟩ := a.1.2.1 k kn
+      haveₛ⟨w,_,kw⟩ := b.1.2.1 k kn
       have eq := Td_limit_coord_d.unique_l Z fh seeds.function cone.function legs (a.2 k v kv) (b.2 k w kw)
       balance [eq.symm])
   obtainₛ (via [tests.2.1, total]) B₀, fn, entries :=
@@ -331,21 +331,21 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       M.MemberSubset b a := by
     have mω := fn.input_mem_of_pairMember ma
     intro p hp
-    obtain_dep ⟨k,kn,x,_,pair⟩ := (seed n b nb).1.1 p hp
+    haveₛ⟨k,kn,x,_,pair⟩ := (seed n b nb).1.1 p hp
     have km := ((hw.isOrdinal kp).mem mω).transitive n nm k kn
-    obtain_dep ⟨y,_,ky⟩ := (seed m a ma).1.2.1 k km
+    haveₛ⟨y,_,ky⟩ := (seed m a ma).1.2.1 k km
     have eq := Td_limit_coord_d.unique_l Z fh seeds.function cone.function legs
       ((seed n b nb).2 k x ⟨p,pair,hp⟩) ((seed m a ma).2 k y ky)
-    obtain_dep ⟨q,pair',hq⟩ := ky
+    haveₛ⟨q,pair',hq⟩ := ky
     exact (kpair_unique_l M Z.1 (eq ▸ pair) pair').symm ▸ hq
   apply Classical.byContradiction
   intro no
-  obtain_dep ⟨β,r,bW,rW,rk⟩ := rank no
+  haveₛ⟨β,r,bW,rW,rk⟩ := rank no
   apply td_thread_rank_false_l Z hw tr nt src dst jmap wW cW aW tW bW rW yy tests read rk
     (fn0_of_function_l kp fn) ?_ coherent
   intro n b nb
   refine ⟨(seed n b nb).1,fun Q nQ => ?_⟩
-  obtain_dep ⟨a,_,h,Q',im,aq⟩ := total n Q nQ
+  haveₛ⟨a,_,h,Q',im,aq⟩ := total n Q nQ
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

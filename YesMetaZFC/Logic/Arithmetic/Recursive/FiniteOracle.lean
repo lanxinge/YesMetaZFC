@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对原始递归计算的有限 oracle 读取
 
@@ -66,21 +67,21 @@ theoremₛ approx_m {X} {f} (hf : Prim X f) :
     · balance [Or.inr, hit]
     · exact Or.inl (by simp [read, h])
   | @pair f g _ _ ih jh =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
-    obtain_dep ⟨q, hq, eq⟩ := jh
+    haveₛ⟨p, hp, ep⟩ := ih
+    haveₛ⟨q, hq, eq⟩ := jh
     let v (z : Nat) := bind_l (p z) (fun a => bind_l (q z) (fun b => pair_l a b+1))
     have hv : primitive_l v := by balance [bind_prim_m, (hp.pred_m.pair hq.pred_m).next_m]
     exact ⟨v, hv, fun x => bind_answer_m (ep x) (bind_answer_m (eq x) (pure_answer_m X _))⟩
   | @comp f g _ _ ih jh =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
-    obtain_dep ⟨q, hq, eq⟩ := jh
+    haveₛ⟨p, hp, ep⟩ := ih
+    haveₛ⟨q, hq, eq⟩ := jh
     let v (z : Nat) := bind_l (q z) (fun i => p (pair_l (fst_l z) i))
     have hv : primitive_l v := bind_prim_m hq (hp.comp (.pair .left hq.pred_m))
     refine ⟨v, hv, fun x => ?_⟩
     simpa only [v, fst_pair_l] using bind_answer_m (eq x) (ep (g x))
   | @prec f g _ _ ih jh =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
-    obtain_dep ⟨q, hq, eq⟩ := jh
+    haveₛ⟨p, hp, ep⟩ := ih
+    haveₛ⟨q, hq, eq⟩ := jh
     let step (z : Nat) := bind_l (snd_l (snd_l z)) (fun v =>
       q (pair_l (fst_l (fst_l z)) (pair_l (snd_l (fst_l z)) (pair_l (fst_l (snd_l z)) v))))
     have last := primitive_l.snd_m primitive_l.right

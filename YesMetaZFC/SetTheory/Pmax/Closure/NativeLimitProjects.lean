@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.NativeLimitImage
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeCommonModel
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ReturnFactor
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionUniform
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NativeLimitCollapse
 /-! # 同一条件内的规范极限商及实际传递坍塌 -/
@@ -33,13 +34,13 @@ theoremₛ cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep :
   have ls i j : Rd_entry_d i j (e T) ↔ M.mem i (e α) ∧ M.mem j (e α) ∧ Rd_entry_d i j (e T) :=
     ⟨fun h => ⟨(diag.order.bound i j h).1,(diag.order.bound i j h).2,h⟩,fun h => h.2.2⟩
   haveₛ elem := s.elementary_l via []
-  obtain_dep ⟨f,m,law⟩ := fillₛ it_embedding_factor_l via [cone.toIt_embedding_d]
+  haveₛ⟨f,m,law⟩ := it_embedding_factor_l via [cone.toIt_embedding_d]
   have onto y (hy : M.mem y Y) : ∃ z, M.mem z (e C) ∧ Rd_entry_d z y f := by
-    obtain_dep ⟨i,g,x,ig,xy⟩ := cone.cover y hy
+    haveₛ⟨i,g,x,ig,xy⟩ := cone.cover y hy
     have hi := (cone.domain i).mpr ⟨g,ig⟩
-    obtain_dep ⟨b,A₀,R₀,ib,ms⟩ := diag.model_l Z hi
+    haveₛ⟨b,A₀,R₀,ib,ms⟩ := diag.model_l Z hi
     have hx := (fillₛ cone.elementary via []).1.1.input_mem_of_pairMember xy
-    obtain_dep ⟨a,tag⟩ := I.total i x
+    haveₛ⟨a,tag⟩ := I.total i x
     have ha := (s.tags.nodes a).mpr ⟨i,x,hi,tag,b,A₀,R₀,ib,ms.1,hx⟩
     chaseₛ [l.projection] at a as ⟨z,hz,az⟩
     exact ⟨z,hz,by balance [law a]⟩
@@ -47,7 +48,7 @@ theoremₛ cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep :
     ⟨tr,fn0_of_function_l K m.1.1,onto,fun a _ b _ z _ az bz => m.1.2 a b z az bz,
       fun a _ b _ u hu v hv au bv => (m.relation_l I Z nw src sm.1 au bv).trans
         ⟨fun h => ((sm.2 u v).mp h).2.2,fun h => (sm.2 u v).mpr ⟨hu,hv,h⟩⟩⟩
-  obtain_dep ⟨X,j,col,eX,ej⟩ := cl_collapse_pull_l Z k sep e ei full iso
+  haveₛ⟨X,j,col,eX,ej⟩ := cl_collapse_pull_l Z k sep e ei full iso
   exact ⟨X,j,col,eX,ej.symm ▸ law⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -67,14 +68,14 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
     ∃ F, W.IsSetFunction (kp_pair_l k) F ∧ W.IsDomainOf (kp_pair_l k) α F ∧
       ∀ i f, Rd_entry_d i f F ↔ W.mem i α ∧ It_project_d r i f := by
   let I := kp_pair_l k
-  obtain_dep ⟨D,qfn⟩ := d.family_kp_l k
+  haveₛ⟨D,qfn⟩ := d.family_kp_l k
   let φ : BinarySchema 1 := {code := closedₛ set! (f i r) ⟪⌜it_project_m⌝ₚ(r, i, f)⟫}
   let ρ : Env W 1 := ⟨fun _ => r,fun _ => r⟩
   have sat i f : φ.denote ρ i f ↔ It_project_d r i f := readₛ it_project_sat_l k.1 ..
-  obtain_dep ⟨F,_,ff,read⟩ := uniform φ ρ α sub (by
+  haveₛ⟨F,_,ff,read⟩ := uniform φ ρ α sub (by
     intro i hi
-    obtain_dep ⟨c,ic⟩ := (d.model_domain i).mp hi
-    obtain_dep ⟨X,S,sm⟩ := d.models i c ic
+    haveₛ⟨c,ic⟩ := (d.model_domain i).mp hi
+    haveₛ⟨X,S,sm⟩ := d.models i c ic
     let ψ : Delta0BinarySchema 3 := {
       code := closedₛ set! (y u z x R) ⟪∃ w ∈ z, ⌜kpair0_m⌝ₚ(w, x, u) ∧ ⌜rd_entry0_m⌝ₚ(w, y, R)⟫
       delta0 := deltaₛ .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) }
@@ -83,15 +84,15 @@ theoremₛ cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y
       simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l k.1,rd_entry0_sat_l k.1]
       rfl
-    obtain_dep ⟨f,fn,hf⟩ := co_bounded_graph_l k ψ η (A := X) (B := Y) (by
+    haveₛ⟨f,fn,hf⟩ := co_bounded_graph_l k ψ η (A := X) (B := Y) (by
       intro x hx
-      obtain_dep ⟨a,tag⟩ := I.total i x
+      haveₛ⟨a,tag⟩ := I.total i x
       have ha := (s.tags.nodes a).mpr ⟨i,x,hi,tag,c,X,S,ic,sm.1,hx⟩
       chaseₛ [rfn] at a as ⟨y,hy,ay⟩
       exact ⟨y,hy,(sat' x y).mpr ⟨a,ha,tag,ay⟩⟩) (by
       intro x _ y z hy hz
-      obtain_dep ⟨a,ha,tag,ay⟩ := (sat' x y).mp hy
-      obtain_dep ⟨b,_,tag',bz⟩ := (sat' x z).mp hz
+      haveₛ⟨a,ha,tag,ay⟩ := (sat' x y).mp hy
+      haveₛ⟨b,_,tag',bz⟩ := (sat' x z).mp hz
       exact rfn.2.2 a ha y (rfn.bound_l ay).2 z (rfn.bound_l bz).2 ay
         (kpair_unique_l W k.1 tag' tag ▸ bz))
     refine ⟨f,(sat i f).mpr ⟨(fn0_function_l k fn).1.1,fun x y => ?_⟩⟩
@@ -125,37 +126,37 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
   have rd a b F := image_entry_iff_l e ei full (KP.exists_pair k) K.1 a b F
   have mem {a b} : M.mem (e a) (e b) ↔ W.mem a b := image_member_l e ei full
   haveₛ funF := cl_fn_domain_image_l via []
-  obtain_dep ⟨D,qfn⟩ := diag.family_kp_l k
+  haveₛ⟨D,qfn⟩ := diag.family_kp_l k
   haveₛ jfn := image_fn0_weak_l via [K.1, col]
   have same {i f : W.Domain} {g : M.Domain} (ig : Rd_entry_d (e i) g P)
       (pr : W.mem i α ∧ It_project_d b i f) : e f = g := by
-    obtain_dep ⟨c,ic⟩ := (diag.model_domain i).mp pr.1
-    obtain_dep ⟨Y,V,sm⟩ := diag.models i c ic
+    haveₛ⟨c,ic⟩ := (diag.model_domain i).mp pr.1
+    haveₛ⟨Y,V,sm⟩ := diag.models i c ic
     have gfn := (fillₛ cone.elementary .. ig ((rd i c Q).mp ic) (image_smdl_l e ei full k K sm)).1.1
     have tag_at {x a : W.Domain} (tag : KPair_d W a i x) (ha : W.mem a A) : W.mem x Y :=
       (ep_at_read_l qfn ic sm.1).mp (tags.at_l ha tag)
     have ffn : Fn0_d Y X f := by
       refine ⟨?_,?_,?_⟩
       · intro u hu
-        obtain_dep ⟨x,y,tag⟩ := pr.2.1 u hu
-        obtain_dep ⟨a,ax,ay⟩ := (pr.2.2 x y).mp ⟨u,tag,hu⟩
+        haveₛ⟨x,y,tag⟩ := pr.2.1 u hu
+        haveₛ⟨a,ax,ay⟩ := (pr.2.2 x y).mp ⟨u,tag,hu⟩
         balance [comp.1.bound_l]
       · intro x hx
-        obtain_dep ⟨a,tag⟩ := (kp_pair_l k).total i x
+        haveₛ⟨a,tag⟩ := (kp_pair_l k).total i x
         have ha := (tags.nodes a).mpr ⟨i,x,pr.1,tag,c,Y,V,ic,sm.1,hx⟩
         chaseₛ [comp.1] at a as ⟨y,hy,ay⟩
         exact ⟨y,hy,(pr.2.2 x y).mpr ⟨a,tag,ay⟩⟩
       · intro x _ y _ z _ xy xz
-        obtain_dep ⟨a,ax,ay⟩ := (pr.2.2 x y).mp xy
-        obtain_dep ⟨b,bx,bz⟩ := (pr.2.2 x z).mp xz
+        haveₛ⟨a,ax,ay⟩ := (pr.2.2 x y).mp xy
+        haveₛ⟨b,bx,bz⟩ := (pr.2.2 x z).mp xz
         exact comp.1.2.2 a (comp.1.bound_l ay).1 y (comp.1.bound_l ay).2 z (comp.1.bound_l bz).2
           ay (kpair_unique_l W k.1 bx ax ▸ bz)
     apply (image_fn0_weak_l k K.1 e ei full ffn).ext_l Z.1 (fn0_of_function_l K gfn)
     intro x hx
     obtain ⟨x,hx₀,rfl⟩ := (full Y x).mp hx
     chaseₛ [ffn] at x as ⟨y,_,xy⟩
-    obtain_dep ⟨a,tag,ay⟩ := (pr.2.2 x y).mp xy
-    obtain_dep ⟨z,az,zy⟩ := (comp.entry_l q col).mp ay
+    haveₛ⟨a,tag,ay⟩ := (pr.2.2 x y).mp xy
+    haveₛ⟨z,az,zy⟩ := (comp.entry_l q col).mp ay
     chaseₛ [gfn] at (e x) as ⟨v,_,xv⟩
     haveₛ zv := law .. (image_kpair_l e full tag) ig ((rd a z r).mp az) xv
     have eq := jfn.2.2 (e z)
@@ -166,12 +167,12 @@ theoremₛ cl_limit_projects_identify_l (Z : M.Models ZF) (k)
   intro i f
   constructor
   · intro it
-    obtain_dep ⟨i,f,it₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full it
+    haveₛ⟨i,f,it₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full it
     have h := (project i f).mp it₀
     balance via [cone.domain]
   · intro it
     obtain ⟨i,hi,rfl⟩ := (full α i).mp ((cone.domain i).mpr ⟨f,it⟩)
-    obtain_dep ⟨g,ig⟩ := (fd i).mp hi
+    haveₛ⟨g,ig⟩ := (fd i).mp hi
     exact same it ((project i g).mp ig) ▸ (rd i g F).mp ig
 
 end YesMetaZFC.SetTheory.Pmax

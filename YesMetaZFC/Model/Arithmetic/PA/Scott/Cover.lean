@@ -32,10 +32,10 @@ theoremₛ true_model_contains_m (X : Nat → Bool) :
   have finite : Types.Finite_d standard_m P := by
     refine_balance [Types.finite_instances_m]
     intro k
-    obtain_dep ⟨v, _, digits⟩ := StdBit.pack_bits_m (fun i => Y i = true) k
+    haveₛ⟨v, _, digits⟩ := StdBit.pack_bits_m (fun i => Y i = true) k
     refine ⟨Numeral.value_l v, fun i hi => (signed_sat_m pa_models_m p (congrFun hp) Y i _).mpr ?_⟩
     exact (StdBit.numeral_bit_m pa_models_m v i).trans (digits i hi)
-  obtain_dep ⟨B, enum, truth, a, ha⟩ := fillₛ Types.realize_m via []
+  haveₛ⟨B, enum, truth, a, ha⟩ := Types.realize_m via []
   have hb : Theory.Models B Logic.Arithmetic.PA.theory_m := fun φ h => (truth φ).mpr (pa_models_m φ h)
   have bits (i : Nat) : StdBit.bit_d a i ↔ Y i = true := (signed_sat_m hb p (congrFun hp) Y i a).mp (ha _ ⟨i, rfl⟩)
   have nstd : ∃ b : num_l B, ¬Numeral.Std_d b := ⟨a, marked_nonstd_m hb bits⟩
@@ -44,7 +44,7 @@ theoremₛ true_model_contains_m (X : Nat → Bool) :
 theoremₛ countable_cover_m (R : Nat → Nat → Bool) :
     ∃ F, Scott_d F ∧ countable_d F ∧ ∀ k, F (R k) := by
   let X (z : Nat) := R (fst_l z) (snd_l z)
-  obtain_dep ⟨B, hb, enum, _, non, hx⟩ := true_model_contains_m X
+  haveₛ⟨B, hb, enum, _, non, hx⟩ := true_model_contains_m X
   obtain ⟨hS, hc⟩ := (scott_iff_m (ssy_d B)).mpr ⟨B, hb, enum, non, fun _ => Iff.rfl⟩
   refine ⟨ssy_d B, hS, hc, fun k => hS.down_m X (R k) hx ?_⟩
   exact (Prim.row_m R k).rec_m

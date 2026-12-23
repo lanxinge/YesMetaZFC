@@ -24,61 +24,61 @@ theoremₛ lift_exists_l (hZF : M.Models ZF) {ω B J f} (hB : Baire_d I ω B) (h
   letₛ (point) g := ⟪p ∈ B ↦ q ∈ B | Lv_d(B, J, f, p, q)⟫ using I
   case value =>
     intro p hpB
-    obtain_dep ⟨x, y, hx, hy, hxy⟩ := rp_decode_l I hZF hJ ((hB.2 p).mp hpB)
+    haveₛ⟨x, y, hx, hy, hxy⟩ := rp_decode_l I hZF hJ ((hB.2 p).mp hpB)
     chaseₛ [hf, ((hB.2 x).mpr hx)] at x as ⟨z, hz, hxz⟩
-    obtain_dep ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) hy
+    haveₛ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) hy
     refine ⟨q, (hB.2 q).mpr hq, ⟨x, y, z, (hB.2 x).mpr hx, (hB.2 y).mpr hy, hxz, hxy, hzy⟩, ?_⟩
     intro r hr
-    obtain_dep ⟨x', y', z', hx', hy', hxz', hxy', hzy'⟩ := hr
-    obtain_dep ⟨ex, ey⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x').mp hx') ((hB.2 y').mp hy')
+    haveₛ⟨x', y', z', hx', hy', hxz', hxy', hzy'⟩ := hr
+    haveₛ⟨ex, ey⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x').mp hx') ((hB.2 y').mp hy')
       hx hy hxy' hxy
     subst x' y'
     exact rp_unique_l I hZF.1 hzy (hf.1.2 x z' z hxz' hxz ▸ hzy')
   refine ⟨g, hg, fun p q => (eg p q).trans ⟨And.right, fun h => ?_⟩⟩
-  obtain_dep ⟨x, y, z, hx, hy, hxz, hxy, hzy⟩ := h
+  haveₛ⟨x, y, z, hx, hy, hxz, hxy, hzy⟩ := h
   exact_pack ⟨(hB.2 p).mpr (rp_type_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy) hxy), x, y, z, hx, hy, hxz, hxy, hzy⟩
 
 theoremₛ lift_cont_l (hZF) {ω A B J f g} (hB)
     (hA : Fseq_space_d I ω ω A) (hJ) (hf : Cont_d I A B f) (hg) : Cont_d I A B g := by
   refine ⟨hg.1, fun p q s hpq hs hsq => ?_⟩
-  obtain_dep ⟨x, y, z, hx, hy, hxz, hxy, hzy⟩ := (hg.2 p q).mp hpq
-  obtain_dep ⟨n, hn, hsf⟩ := (hA s).mp hs
-  obtain_dep ⟨u, v, hu, hv, huv⟩ := rp_decode_l I hZF hJ hsf
-  obtain_dep ⟨huz, hvy⟩ := (rp_subset_l I hJ hu hv huv hzy).mp hsq
-  obtain_dep ⟨t, ht, htx, cov⟩ := hf.2 x z u hxz ((hA u).mpr ⟨n, hn, hu⟩) huz
+  haveₛ⟨x, y, z, hx, hy, hxz, hxy, hzy⟩ := (hg.2 p q).mp hpq
+  haveₛ⟨n, hn, hsf⟩ := (hA s).mp hs
+  haveₛ⟨u, v, hu, hv, huv⟩ := rp_decode_l I hZF hJ hsf
+  haveₛ⟨huz, hvy⟩ := (rp_subset_l I hJ hu hv huv hzy).mp hsq
+  haveₛ⟨t, ht, htx, cov⟩ := hf.2 x z u hxz ((hA u).mpr ⟨n, hn, hu⟩) huz
   have obs := no_sub_l I hZF hB.1 hA ((hB.2 x).mp hx) ((hB.2 y).mp hy) ht htx
   have obs' : No_d I ω x y (fun _ y' => M.MemberSubset v y') := by
-    obtain_dep ⟨m, a, b, hm, ha, hb, h⟩ := no_sub_l I hZF hB.1 hA ((hB.2 y).mp hy) ((hB.2 x).mp hx) ((hA v).mpr ⟨n, hn, hv⟩) hvy
+    haveₛ⟨m, a, b, hm, ha, hb, h⟩ := no_sub_l I hZF hB.1 hA ((hB.2 y).mp hy) ((hB.2 x).mp hx) ((hA v).mpr ⟨n, hn, hv⟩) hvy
     exact_pack ⟨m, b, a, hm, hb, ha, fun x' y' hx' hy' => h y' x' hy' hx'⟩
-  obtain_dep ⟨m, a, b, hm, ha, hb, near⟩ := no_and_l I hZF hB.1 ((hB.2 x).mp hx) ((hB.2 y).mp hy) obs obs'
+  haveₛ⟨m, a, b, hm, ha, hb, near⟩ := no_and_l I hZF hB.1 ((hB.2 x).mp hx) ((hB.2 y).mp hy) obs obs'
   have haf := ha.isSetFunctionFromTo ((hB.2 x).mp hx) (hB.1.transitive (ZF.modelsKP hZF) m hm)
   have hbf := hb.isSetFunctionFromTo ((hB.2 y).mp hy) (hB.1.transitive (ZF.modelsKP hZF) m hm)
-  obtain_dep ⟨r, hr, hab⟩ := rp_exists_l I hZF hJ haf hbf
+  haveₛ⟨r, hr, hab⟩ := rp_exists_l I hZF hJ haf hbf
   refine ⟨r, (hA r).mpr ⟨m, hm, hr⟩, (rp_subset_l I hJ haf hbf hab hxy).mpr
     ⟨(ds_restrict_iff_l I haf ((hB.2 x).mp hx).1).mp ha, (ds_restrict_iff_l I hbf ((hB.2 y).mp hy).1).mp hb⟩, ?_⟩
   intro p' q' hpq' hrp
-  obtain_dep ⟨x', y', z', _, _, hxz', hxy', hzy'⟩ := (hg.2 p' q').mp hpq'
-  obtain_dep ⟨hax, hby⟩ := (rp_subset_l I hJ haf hbf hab hxy').mp hrp
+  haveₛ⟨x', y', z', _, _, hxz', hxy', hzy'⟩ := (hg.2 p' q').mp hpq'
+  haveₛ⟨hax, hby⟩ := (rp_subset_l I hJ haf hbf hab hxy').mp hrp
   haveₛ h := near via []
   exact (rp_subset_l I hJ hu hv huv hzy').mpr ⟨cov x' z' hxz' h.1, h.2⟩
 
 /-- 连续函数的量词提升与“补后投影”交换。 -/
 theoremₛ lift_step_l (hZF) {ω B J f g K L U V} (hB hJ hf hg)
     (hKL : Ip_d I B g K L) (hU : Pstep_d I B J K U) (hV : Pstep_d I B J L V) : Ip_d I B f U V := by
-  obtain_dep ⟨C, hc, hu⟩ := hU
-  obtain_dep ⟨D, hd, hv⟩ := hV
+  haveₛ⟨C, hc, hu⟩ := hU
+  haveₛ⟨D, hd, hv⟩ := hV
   intro x
   constructor
   · intro hx
-    obtain_dep ⟨hxB, y, p, hy, hp, hxy, hpD⟩ := (hv x).mp hx
+    haveₛ⟨hxB, y, p, hy, hp, hxy, hpD⟩ := (hv x).mp hx
     chaseₛ [hf] at x as ⟨z, hz, hxz⟩
-    obtain_dep ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) ((hB.2 y).mp hy)
+    haveₛ⟨q, hq, hzy⟩ := rp_exists_l I hZF hJ ((hB.2 z).mp hz) ((hB.2 y).mp hy)
     have hpq := (hg.2 p q).mpr ⟨x, y, z, hxB, hy, hxz, hxy, hzy⟩
     have hqC := (hc q).mpr ⟨(hB.2 q).mpr hq, fun hk => ((hd p).mp hpD).2 ((ip_mem_l I hg.1 hKL hpq).mpr hk)⟩
     exact ⟨hxB, z, hxz, (hu z).mpr ⟨hz, y, q, hy, (hB.2 q).mpr hq, hzy, hqC⟩⟩
   · rintro ⟨hxB, z, hxz, hzU⟩
-    obtain_dep ⟨_, y, q, hy, _, hzy, hqC⟩ := (hu z).mp hzU
-    obtain_dep ⟨p, hp, hxy⟩ := rp_exists_l I hZF hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hy)
+    haveₛ⟨_, y, q, hy, _, hzy, hqC⟩ := (hu z).mp hzU
+    haveₛ⟨p, hp, hxy⟩ := rp_exists_l I hZF hJ ((hB.2 x).mp hxB) ((hB.2 y).mp hy)
     have hpq := (hg.2 p q).mpr ⟨x, y, z, hxB, hy, hxz, hxy, hzy⟩
     exact (hv x).mpr ⟨hxB, y, p, hy, (hB.2 p).mpr hp, hxy,
       (hd p).mpr ⟨(hB.2 p).mpr hp, fun hl => ((hc q).mp hqC).2 ((ip_mem_l I hg.1 hKL hpq).mp hl)⟩⟩

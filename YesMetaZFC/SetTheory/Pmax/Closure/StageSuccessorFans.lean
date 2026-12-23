@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.StageRun
 import YesMetaZFC.SetTheory.Pmax.Closure.SuccessorLegs
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从旧末边复合得到下一阶段的全部实际入腿 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -45,21 +46,21 @@ theoremₛ cl_successor_fans_kp_l
       ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
     simp only [φ,schema_eval,cl_last_fan_row_sat_l K,Cl_last_fan_row_d]
     rfl
-  obtain_dep ⟨C,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (fun i iw => by
-    obtain_dep ⟨Q,iq⟩ := (qd i).mp iw
-    obtain_dep ⟨G,ig⟩ := (gd i).mp iw
-    obtain_dep ⟨c,Y,R,iy,kc,src⟩ := atLast i Q iq
-    obtain_dep ⟨A,ia⟩ := (nd i).mp iw
-    obtain_dep ⟨d,V,dst⟩ := target i A ia
+  haveₛ⟨C,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (fun i iw => by
+    haveₛ⟨Q,iq⟩ := (qd i).mp iw
+    haveₛ⟨G,ig⟩ := (gd i).mp iw
+    haveₛ⟨c,Y,R,iy,kc,src⟩ := atLast i Q iq
+    haveₛ⟨A,ia⟩ := (nd i).mp iw
+    haveₛ⟨d,V,dst⟩ := target i A ia
     obtain ⟨f,if₀⟩ := (sd i).mp iw
-    obtain_dep ⟨P,fan,legs⟩ := cl_last_fan_kp_l K (diag i Q G iq ig) toLast kc src.1 dst.1
+    haveₛ⟨P,fan,legs⟩ := cl_last_fan_kp_l K (diag i Q G iq ig) toLast kc src.1 dst.1
       (tail i Y A f c R d V iy ia if₀ src dst)
     let v : Fin 4 → M.Domain := fun k => [d,A,V,P].get k
-    obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K v
+    haveₛ⟨r,tag⟩ := rt_tuple_exists_l K v
     exact ⟨r,(sat i r).mpr ⟨Q,G,f,v,iq,ig,ia,if₀,tag,dst,fan,legs⟩⟩)
   have cf := fn0_function_l K fn
   refine ⟨C,cf.1,cf.2.1,fun i Q G r Y f iq ig ir iy if₀ => ?_⟩
-  obtain_dep ⟨Q₀,G₀,f₀,v,iq₀,ig₀,iY,if₁,tag,sm,fan,legs⟩ := (sat i r).mp (read i r ir)
+  haveₛ⟨Q₀,G₀,f₀,v,iq₀,ig₀,iY,if₁,tag,sm,fan,legs⟩ := (sat i r).mp (read i r ir)
   have eq := nf.2 i (v 1) Y iY iy
   have eqQ := qs.2 i Q₀ Q iq₀ iq
   have eqG := gs.2 i G₀ G ig₀ ig
@@ -88,13 +89,13 @@ theoremₛ Cl_stage_columns_d.successor_fans_l
           ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
   have uniform : Sc_uniform_schema_d M ω := by
     intro n φ ρ A _ total
-    obtain_dep ⟨U,C,fn,read⟩ := ZFC.collect_choice_l J CM φ ρ A total
+    haveₛ⟨U,C,fn,read⟩ := ZFC.collect_choice_l J CM φ ρ A total
     exact ⟨C,U,fn0_of_function_l L fn,read⟩
   refine_balance [cl_successor_fans_kp_l, h.models.1, h.models.2, h.arrows.1, h.arrows.2, h.diagram,
     new.models.1, new.models.2]
   intro i A ia
   obtain ⟨J₀,iJ⟩ := (new.ideals.2 i).mp ((new.models.2 i).mpr ⟨A,ia⟩)
-  obtain_dep ⟨d,V,_,row,_⟩ := new.theory i A J₀ ia iJ
+  haveₛ⟨d,V,_,row,_⟩ := new.theory i A J₀ ia iJ
   exact ⟨d,V,row.model⟩
 
 end Background

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalPairedExtension
 import YesMetaZFC.SetTheory.Pmax.Closure.DenseHeight
 import YesMetaZFC.SetTheory.Pmax.Closure.ArchiveTransport
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CriticalPairedDense
 /-! # 指定一对原集合后比较见证在原锥下稠密 -/
@@ -33,17 +34,17 @@ theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
       (wp : Id_pos_d R.k.val R.J.val W) (dis : Cl_pair_disjoint_d V W) :
       ∃ q, ∃ Q : Co_pmax_condition_d Z ω Ω z q, Co_pmax_lt_d Z R Q ∧
         ∃ t, Cl_chain_archive_d ω z R.c R.k.val R.J.val R.a.val q t ∧ Cl_paired_in_d Q.D Q.k.val (t 14) U V := by
-    obtain_dep ⟨q,j,Q,count,at₀,mark⟩ := cl_pmax_paired_prepare_l CM hw wf hΩ hΛ wΛ cof Λm meas b₀ k₀ la sub
+    haveₛ⟨q,j,Q,count,at₀,mark⟩ := cl_pmax_paired_prepare_l CM hw wf hΩ hΛ wΛ cof Λm meas b₀ k₀ la sub
       zero R uR vR wR uκ vp wp dis
     have lt : Co_pmax_lt_d Z R Q := ⟨count,(co_strength_at_iff_l Z R Q).mpr ⟨j,at₀⟩⟩
-    obtain_dep ⟨_,row⟩ := R.row_l Z wf hw
-    obtain_dep ⟨t,arc,_⟩ := fillₛ cl_strength_archive_l via []
+    haveₛ⟨_,row⟩ := R.row_l Z wf hw
+    haveₛ⟨t,arc,_⟩ := cl_strength_archive_l via []
     exact_pack ⟨q,Q,lt,t,arc,(fillₛ cl_chain_archive_arrow_l via []).symm ▸ mark⟩
   rcases below with rfl | pr
-  · obtain_dep ⟨q,Q,lt,t,arc,mark⟩ := fillₛ extension via []
+  · haveₛ⟨q,Q,lt,t,arc,mark⟩ := extension via []
     exact_pack ⟨q,Q,(cl_strength_code_iff_l Z P R Q Q).mp lt,t,arc,mark⟩
-  obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
-  obtain_dep ⟨own,_,_,jR,hist,tip,rd,tr,sm,zr,kr,zp⟩ := cl_chain_archive_read_l Z hw P R root av
+  haveₛ⟨v,av,_⟩ := cl_strength_archive_l via []
+  haveₛ⟨own,_,_,jR,hist,tip,rd,tr,sm,zr,kr,zp⟩ := cl_chain_archive_read_l Z hw P R root av
   haveₛ e := hist.diagram.elementary via [hist.first, P.src.1, sm.1]
   chaseₛ [e.1] at U as ⟨U',uY,uu⟩
   chaseₛ [e.1] at V as ⟨V',vY,vv⟩
@@ -51,8 +52,8 @@ theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
   have subR := R.transitive (v 12) (own 12)
   have u'κ := (e.subset_l Z hw P.transitive tr P.src sm uu kr).mp uκ
   have arch := av
-  obtain_dep ⟨_,_,_,cert,_,_,vJ,_,_,_,_⟩ := arch
-  obtain_dep ⟨_,_,_,_,_,_,jJ₀,_,trace₀⟩ := cert
+  haveₛ⟨_,_,_,cert,_,_,vJ,_,_,_,_⟩ := arch
+  haveₛ⟨_,_,_,_,_,_,jJ₀,_,trace₀⟩ := cert
   have trace : Co_ns_trace0_d (v 15) (v 12) R.J.val := jR ▸ trace₀
   have jJ : Rd_entry_d P.J.val (v 15) (v 14) := vJ ▸ jJ₀
   have pos {B B'} (b : Rd_entry_d B B' (v 14)) (bpos : Id_pos_d P.k.val P.J.val B) : Id_pos_d R.k.val R.J.val B' :=
@@ -64,15 +65,15 @@ theoremₛ cl_paired_dense_l {ω Ω Λ m B₀ K₀ A z p r U V W}
   have dis' := (cl_pair_disjoint_sat_l η ..).mp ((smap_delta_l I Z hw P.transitive tr P.src sm e φ
     (cl_pair_disjoint_m_freeClosed _ _ rfl rfl) (.forallMem _ (.neg (.mem ..))) ρ η (Fin.cases vv fun _ => ww)).mp
     ((cl_pair_disjoint_sat_l ρ ..).mpr dis))
-  obtain_dep ⟨q,Q,rq,u,au,mark⟩ := extension R (subR _ uY) (subR _ vY) (subR _ wY) u'κ (pos vv vp) (pos ww wp) dis'
+  haveₛ⟨q,Q,rq,u,au,mark⟩ := extension R (subR _ uY) (subR _ vY) (subR _ wY) u'κ (pos vv vp) (pos ww wp) dis'
   haveₛ pq := co_pmax_lt_trans_l via []
-  obtain_dep ⟨_,rrow⟩ := R.row_l Z wf hw
-  obtain_dep ⟨w,aw,_⟩ := fillₛ cl_strength_archive_l via [pq]
-  obtain_dep ⟨⟨t,rt,restrict⟩,_,_⟩ := fillₛ cl_chain_archive_join_l via []
-  obtain_dep ⟨_,_,_,_,wh,_,_,_,_,zw,_,_⟩ := cl_chain_archive_read_l Z hw P Q root aw
+  haveₛ⟨_,rrow⟩ := R.row_l Z wf hw
+  haveₛ⟨w,aw,_⟩ := cl_strength_archive_l via [pq]
+  haveₛ⟨⟨t,rt,restrict⟩,_,_⟩ := cl_chain_archive_join_l via []
+  haveₛ⟨_,_,_,_,wh,_,_,_,_,zw,_,_⟩ := cl_chain_archive_read_l Z hw P Q root aw
   have before := ((fillₛ cl_chain_archive_prefix_l via [tip.predecessor_mem]).arrows z
     (hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zr)) _).mp zr
-  obtain_dep ⟨γ, γQ, π, πQ, D, dQ, U'', uQ, V'', vQ, C, cQ, uu', vv', compare⟩ := mark
+  haveₛ⟨γ, γQ, π, πQ, D, dQ, U'', uQ, V'', vQ, C, cQ, uu', vv', compare⟩ := mark
   haveₛ aU := wh.diagram.comp .. before rt zw U U' U'' uu ((restrict U' U'').mpr ⟨uY,uu'⟩)
   haveₛ bV := wh.diagram.comp .. before rt zw V V' V'' vv ((restrict V' V'').mpr ⟨vY,vv'⟩)
   balance via []
@@ -187,7 +188,7 @@ theoremₛ cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z} {w h z₀ B R p U V W
   have zero' x : ¬ M.mem x (e z₀) := ez'.symm ▸ zero x
   have outer' : Co_pmax_poset_d Z (e w) (e h) (e z₀) (e B) (e R) := by simpa only [ew',eh',ez'] using outer
   obtain ⟨P'⟩ := (outer'.carrier (e p)).mp (mem.mpr ((inner.carrier p).mpr ⟨P⟩))
-  obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM e ei ef P P'
+  haveₛ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM e ei ef P P'
   have modelZF : (N).Models ZF := L
   obtainₛ D, cut := ⟪q ∈ B |
     cl_paired_pick_sat_l(w, z₀, ⌜P.c⌝ₛ, ⌜P.k.val⌝ₛ, ⌜P.J.val⌝ₛ, ⌜P.a.val⌝ₛ, q, U, V)⟫ via modelZF
@@ -197,7 +198,7 @@ theoremₛ cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z} {w h z₀ B R p U V W
   change M.MemberSubset (e U) (e P.k.val) at uκ
   change Id_pos_d (e P.k.val) (e P.J.val) (e V) at vp
   change Id_pos_d (e P.k.val) (e P.J.val) (e W) at wp
-  obtain_dep ⟨q,Q,rq,t,arc,mark⟩ := cl_paired_dense_l CM hw' wf hΩ' hΛ (ew'.symm ▸ wΛ) cof Λm meas
+  haveₛ⟨q,Q,rq,t,arc,mark⟩ := cl_paired_dense_l CM hw' wf hΩ' hΛ (ew'.symm ▸ wΛ) cof Λm meas
     (ew'.symm ▸ b₀) k₀ la sub zero' P' R' pr (pD ▸ mem.mpr uP) (pD ▸ mem.mpr vP) (pD ▸ mem.mpr wP)
     (pk ▸ uκ) (pk ▸ pJ ▸ vp) (pk ▸ pJ ▸ wp) dis
   have qb : M.mem q (e B) := (outer'.carrier q).mpr ⟨Q⟩
@@ -215,10 +216,10 @@ theoremₛ cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z} {w h z₀ B R p U V W
     exact (Co_pmax_lt_d.irrefl_l Z P') ((cl_strength_code_iff_l Z P' P' Q P').mp pq)
   have arc' : Cl_chain_archive_d (e w) (e z₀) (e P.c) (e P.k.val) (e P.J.val) (e P.a.val) (e q₀) t := by
     simpa only [pc,pk,pJ,pa] using arc
-  obtain_dep ⟨t₀,h₀,eq⟩ := cl_chain_archive_pull_l kp k e ei ef arc'
+  haveₛ⟨t₀,h₀,eq⟩ := cl_chain_archive_pull_l kp k e ei ef arc'
   have a₀ := h₀
-  obtain_dep ⟨Y,tag,_,_,_⟩ := a₀
-  obtain_dep ⟨_,row⟩ := P'.row_l Z wf hw'
+  haveₛ⟨Y,tag,_,_,_⟩ := a₀
+  haveₛ⟨_,row⟩ := P'.row_l Z wf hw'
   have tκ := (cl_chain_archive_read_l Z hw' P' Q row arc).2.1
   have mtag : Rt_tuple_d (fun i : Fin 3 => [e Y,t 18,t 17].get i) (e q₀) := by
     have v := (cl_tuple_image_l Z.1 L.1 e ei ef).mp tag

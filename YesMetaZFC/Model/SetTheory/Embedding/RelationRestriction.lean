@@ -78,14 +78,14 @@ theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
     · exact (cy y).mpr ((map.relation_l I Z hw left.source right.source xy hj).mp ((cx x).mp hx))
     · chaseₛ
   chaseₛ as inj : M.IsSetInjectionFromTo I j X Y
-  obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨C,codes⟩ := scode_exists_l I Z hw
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtainₛ D, space' := ⟪ω ⟶ Y⟫ using I
   refine ⟨j,⟨inj,C,codes,fun a f g ha hf hg assign => ?_⟩,graph⟩
-  obtain_dep ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
+  haveₛ⟨n,F,r,code,program,hr⟩ := (codes a).mp ha
   have form : Sformula_d I ω a n F r := ⟨code,program,hr⟩
   rw [satisfies_decode_l I Z.1 left.target form space,satisfies_decode_l I Z.1 right.target form space']
-  obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := fillₛ sfm_decompile_l via []
+  haveₛ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l via []
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val f := by
     balance via [hf.2.2 (v i) (vw i)]
   obtainₛ x from Classical.axiomOfChoice vals

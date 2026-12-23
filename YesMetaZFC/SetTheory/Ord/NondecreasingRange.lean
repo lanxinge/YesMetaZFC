@@ -38,10 +38,10 @@ theoremₛ range_l (Z : M.Models ZF) (ran : M.IsRangeOf I C f) (rank : Or_subset
   obtainₛ B,read := ⟪i ∈ ρ | Or_late_d(f,r,i)⟫ using I
   have no : ¬ ∃ i, M.mem i B := by
     intro ne
-    obtain_dep ⟨i,ib,first⟩ := o.least_eq_l Z.1 (fun v h => ((read v).mp h).1) ne
-    obtain_dep ⟨ir,x,j,ix,xj,ij⟩ := (read i).mp ib
-    obtain_dep ⟨y,yc,yx,yi⟩ := (rank.2.2 x j xj i).mp ij
-    obtain_dep ⟨l,ly⟩ := (ran y).mp yc
+    haveₛ⟨i,ib,first⟩ := o.least_eq_l Z.1 (fun v h => ((read v).mp h).1) ne
+    haveₛ⟨ir,x,j,ix,xj,ij⟩ := (read i).mp ib
+    haveₛ⟨y,yc,yx,yi⟩ := (rank.2.2 x j xj i).mp ij
+    haveₛ⟨l,ly⟩ := (ran y).mp yc
     haveₛ li := s.reflect_l via []
     rcases first l ((read l).mpr ⟨o.transitive i ir l li,y,i,ly,yi,li⟩) with eq | il
     · exact KP.mem_irrefl_d k i (eq.symm ▸ li)
@@ -53,8 +53,8 @@ theoremₛ range_l (Z : M.Models ZF) (ran : M.IsRangeOf I C f) (rank : Or_subset
       fun ij => no ⟨i,(read i).mpr ⟨ir,x,j,ix,xj,ij⟩⟩)
   refine ⟨le,?_⟩
   intro j jt
-  obtain_dep ⟨x,xc,xj⟩ := rank.2.1.2 j jt
-  obtain_dep ⟨i,ix⟩ := (ran x).mp xc
+  haveₛ⟨x,xc,xj⟩ := rank.2.1.2 j jt
+  haveₛ⟨i,ix⟩ := (ran x).mp xc
   have ir := (s.1.1.2.2 i).mpr ⟨x,ix⟩
   exact (le i x j ix xj).elim (fun e => e.symm ▸ ir) (o.transitive i ir j)
 

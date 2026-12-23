@@ -43,19 +43,19 @@ theoremₛ dj_window_model_l {v} (wv : M.mem ω v.val) (cv : D.IsCardinal J v)
   have ho := dj_core_omega_l Z hw
   have inf : D.IsInfiniteCardinal J o v := ⟨cv,ZF.exists_inclusionInjection W J (cv.1.transitive _ wv)⟩
   have lt := (ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) ho inf next).isLimitOrdinal
-  obtain_dep ⟨P,basis⟩ := dj_basis_exists_l (dj_core_zfc_l C hw) ho next.1
+  haveₛ⟨P,basis⟩ := dj_basis_exists_l (dj_core_zfc_l C hw) ho next.1
   obtainₛ A,pair := ⟪{t,P}⟫ via W
   obtainₛ U,add := ⟪A ∪ {F}⟫ via W
   let q : Lr_formula := ⟨3,dj_basis_layers_m .newest (.bound 1) (.bound 2),by closedₛ⟩
   let r : Lr_formula := ⟨4,dj_built_m .newest (.bound 1) (.bound 2) (.bound 3),by closedₛ⟩
-  obtain_dep ⟨V,d,L,m,uv,tv,closed,mdl,_,refl⟩ := dj_hull_layer_l C hw U [q,r]
+  haveₛ⟨V,d,L,m,uv,tv,closed,mdl,_,refl⟩ := dj_hull_layer_l C hw U [q,r]
   have av x hx := tv U uv x ((add x).mpr (.inl hx))
   have fv := tv U uv F ((add F).mpr (.inr rfl))
   refine ⟨P,V,d,L,m,tv,mdl,⟨av t ((pair t).mpr (.inl rfl)),av P ((pair P).mpr (.inr rfl)),fv⟩,
     closed F fv,basis,lt,?_,refl q (List.mem_cons_self ..),
     refl r (List.mem_cons_of_mem _ (List.mem_cons_self ..))⟩
   intro x xf
-  obtain_dep ⟨i,S,T,a,Y,it,_,_,front,tc,at',level,xy,_⟩ :=
+  haveₛ⟨i,S,T,a,Y,it,_,_,front,tc,at',level,xy,_⟩ :=
     (dj_core_internal_l Z hw ho x).condense_l (dj_core_zfc_l C hw) ho inf next ((hh x).mp xf)
   exact ⟨i,it,a,at',S,T,Y,front,fun s ss => (basis s).mpr
     ((front s ss).1.mono_l (next.1.transitive i it)),tc,level,xy⟩

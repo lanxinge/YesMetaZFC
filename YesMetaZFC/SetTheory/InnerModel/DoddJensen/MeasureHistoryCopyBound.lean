@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureCopyBound
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryCopySyntax
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryCritical
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 传递值域界沿整个复制历史保持
 
@@ -28,21 +29,21 @@ theoremₛ Dj_history_d.factor_l (Z : M.Models ZF) {D X U α L Q G K V z T i j f
   let Kp := ZF.models_kpi_l Z
   let I := kp_pair_l k
   let o := h.diagram.order.ordinal
-  obtain_dep ⟨d,Y',W,c,R,s⟩ := h.at_l hz
+  haveₛ⟨d,Y',W,c,R,s⟩ := h.at_l hz
   obtain ⟨rfl,rfl,rfl⟩ := fillₛ h.root via []
-  obtain_dep ⟨st,B,src⟩ := h.stages z d Y' W c R s
-  obtain_dep ⟨_,_,hX⟩ := st.level
+  haveₛ⟨st,B,src⟩ := h.stages z d Y' W c R s
+  haveₛ⟨_,_,hX⟩ := st.level
   obtain ⟨hi,hj⟩ := h.diagram.order.bound i j (h.diagram.map_bound_l ij)
   have zi : z = i ∨ M.mem z i := (o.compare_eq_l Z.1 hz hi).elim Or.inl
     (fun t => t.elim Or.inr (fun iz => (zero i iz).elim))
-  obtain_dep ⟨p,zp⟩ := h.map_l hz hi zi
-  obtain_dep ⟨a,Yᵢ,Wᵢ,d,S,si⟩ := h.at_l hi
-  obtain_dep ⟨b,Yⱼ,Wⱼ,e,R',sj⟩ := h.at_l hj
+  haveₛ⟨p,zp⟩ := h.map_l hz hi zi
+  haveₛ⟨a,Yᵢ,Wᵢ,d,S,si⟩ := h.at_l hi
+  haveₛ⟨b,Yⱼ,Wⱼ,e,R',sj⟩ := h.at_l hj
   chaseₛ [(h.arrow_function_l zp s si)] at T as ⟨C,cY,TC⟩
   chaseₛ [(h.arrow_function_l ij si sj)] at C as ⟨A',_,CA⟩
   have eq := (h.arrow_function_l zj s sj).1.2 T A' A (h.diagram.comp z i j p g f zp ij zj T C A' TC CA) TA
-  obtain_dep ⟨stᵢ,Bᵢ,dst⟩ := fillₛ h.stages .. si
-  obtain_dep ⟨_,_,hY⟩ := stᵢ.level
+  haveₛ⟨stᵢ,Bᵢ,dst⟩ := h.stages .. si
+  haveₛ⟨_,_,hY⟩ := stᵢ.level
   have ff := (h.elementary_l Z).arrows z i p c Y' B R d Yᵢ Bᵢ S zp s.2.2.1 si.2.2.1 src.2 dst.2
   have tc := ((ff.s0_l I).transitive_l I k src.2 dst.2 (ja_value_trans_l Kp hX) (ja_value_trans_l Kp hY) TC).mp tr
   balance via []
@@ -74,22 +75,21 @@ theoremₛ Dj_copy_record_d.range_bounded_l (Z)
     subst j
     have b := rec.2.1 z q jq zero
     balance via [h.diagram]
-  · obtain_dep ⟨p,ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
-    obtain_dep ⟨d,A₀,B₀,c₀,R₀,d',X₁,U₁,c₁,R₁,A₁,Y₁,si,ti,_,⟨c₂,R₂,jc₂,sm⟩,next⟩ :=
-      rec.2.2.1 i j p q ip jq sc
-    obtain_dep ⟨b,W,_,tj,_,_⟩ := h.measured_l jc₂ ((smdl0_iff_l k).mp sm)
-    obtain_dep ⟨g,ig,succ⟩ := fillₛ h.successor via []
-    obtain_dep ⟨u,C,zu,TC,trC,CA⟩ := fillₛ h.factor_l via [ig]
-    obtain_dep ⟨s₀,P₀,src₀⟩ := fillₛ h₀.stages .. si
-    obtain_dep ⟨s₁,P₁,src₁⟩ := fillₛ h.stages .. ti
+  · haveₛ⟨p,ip⟩ := (sd.domain i).mp (o.transitive j hj i ij)
+    haveₛ⟨d,A₀,B₀,c₀,R₀,d',X₁,U₁,c₁,R₁,A₁,Y₁,si,ti,_,⟨c₂,R₂,jc₂,sm⟩,next⟩ := rec.2.2.1 i j p q ip jq sc
+    haveₛ⟨b,W,_,tj,_,_⟩ := h.measured_l jc₂ ((smdl0_iff_l k).mp sm)
+    haveₛ⟨g,ig,succ⟩ := h.successor via []
+    haveₛ⟨u,C,zu,TC,trC,CA⟩ := h.factor_l via [ig]
+    haveₛ⟨s₀,P₀,src₀⟩ := h₀.stages .. si
+    haveₛ⟨s₁,P₁,src₁⟩ := h.stages .. ti
     haveₛ p₀ := sd.stages .. ip si.2.2.1 ti.2.2.1 src₀.2 src₁.2
     haveₛ crit := sd.critical .. ip si.1 ti.1
     balance [next.range_bounded_l, ((sat i).mp (ih i ij) u C p zu TC ip)]
-  · obtain_dep ⟨J',P₀,P,res,_,legs,map⟩ := rec.2.2.2 j q jq lim
-    obtain_dep ⟨i,p,_,g,u,v,ip,_,ig,uv,_,vy⟩ := (map.2 x y).mp xy
+  · haveₛ⟨J',P₀,P,res,_,legs,map⟩ := rec.2.2.2 j q jq lim
+    haveₛ⟨i,p,_,g,u,v,ip,_,ig,uv,_,vy⟩ := (map.2 x y).mp xy
     have ⟨ij,ip'⟩ := (res.2 i p).mp ip
     have ijg := ((legs.2 i g).mp ig).2
-    obtain_dep ⟨f',C,zf',TC,_,CA⟩ := h.factor_l Z hz zero tX tr ijg zf TA
+    haveₛ⟨f',C,zf',TC,_,CA⟩ := h.factor_l Z hz zero tX tr ijg zf TA
     balance [Iff.mp, h.mem_iff_l, ((sat i).mp (ih i ij) f' C p zf' TC ip' u v uv)]
 
 end YesMetaZFC.SetTheory.InnerModel

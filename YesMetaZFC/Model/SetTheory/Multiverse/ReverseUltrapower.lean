@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.ReverseEmbedding
 import YesMetaZFC.Model.SetTheory.Multiverse.UltrapowerCopy
 import YesMetaZFC.Model.SetTheory.Multiverse.UltrafilterExtension
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 强反向超幂
 
@@ -29,7 +30,7 @@ theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Om
       (∀ x y, Q.native_l.mem x y ↔ K.native_l.mem (g x) (g y)) ∧ g (f a₀) = a₀ := by
   let Z := ZFC.models_zf_l KZ
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨i,_,io,im,iq⟩ := gh_nu_iso_l Q Z ultra.1 hp
+  haveₛ⟨i,_,io,im,iq⟩ := gh_nu_iso_l Q Z ultra.1 hp
   let L := nu_structure_l I ultra.1 Z
   have QZ := gh_mem_models_l i io im (nu_models_zfc_l KZ ultra)
   obtainₛ j from Classical.axiomOfChoice (nu_image_total_l I ultra.1 Z)
@@ -50,7 +51,7 @@ theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Om
         ((mem k x).trans ((gh_trace_at_l KZ.1 hk).symm.trans (hx n)))
     · rintro ⟨x,hx⟩
       obtain ⟨t,rfl⟩ := io x
-      obtain_dep ⟨s,_,hs⟩ := nu_trace_l KZ ultra a t
+      haveₛ⟨s,_,hs⟩ := nu_trace_l KZ ultra a t
       refine ⟨s,fun n => ?_⟩
       obtainₛ k from num_exists_l (ZF.modelsKP Z) n
       exact (gh_trace_at_l KZ.1 hk).trans
@@ -61,11 +62,11 @@ theoremₛ gh_nu_point_l (V : Mv_bg_m.{u}) (VZ : V.model.Models ZFC) (ns : ¬ Om
   obtainₛ m from gh_enum_of_inj_l Q.native_l.nonempty
     (Subtype.val : Q.native_l.Domain → V.model.Domain) (fun _ _ eq => Subtype.ext eq) count
   have agree := GhTruth.gh_pe_point_l KZ.1 QZ.1 pe a₀
-  obtain_dep ⟨g,⟨gi,go⟩,gm,gu⟩ := gh_pointed_iso_l (ZF.modelsKP (ZFC.models_zf_l QZ))
+  haveₛ⟨g,⟨gi,go⟩,gm,gu⟩ := gh_pointed_iso_l (ZF.modelsKP (ZFC.models_zf_l QZ))
     (ZF.modelsKP Z) hb ha (GhTruth.observer_saturated_l V VZ ns Q) (GhTruth.observer_saturated_l V VZ ns K)
     (fun P => (ssy P).symm) m k hm hk [(f a₀,a₀)] agree.symm_l
   refine_pack ⟨f,g,QZ,pe,fun x => ?_,gi,go,gm,gu _ List.mem_cons_self⟩
-  obtain_dep ⟨s,hs,js⟩ := hj x
+  haveₛ⟨s,hs,js⟩ := hj x
   have pair := iq s
   rw [js] at pair
   balance via []
@@ -76,12 +77,12 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     ∃ (q : SG_set.{u}) (z : M.zfc_d w), (gh_sg_m hw).ultrapower_d M M z D U q ∧
       (gh_sg_m hw).constant_image_d z D U q U := by
   let B := gh_sg_m hw
-  obtain_dep ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
+  haveₛ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
   letₛ ω := ⟪ωₛ[M.native_l]⟫
   let V := B.inside_l M cM ω hω
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω Ms
-  obtain_dep ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
+  haveₛ⟨K,KZ,_,tr,sm,e,ei,eo,em⟩ := GhTruth.gh_countable_copy_l V MZ Ms Mc
   obtain ⟨d,rfl⟩ := eo D
   obtain ⟨u,rfl⟩ := eo U
   let Z := ZFC.models_zf_l KZ
@@ -92,8 +93,8 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     exact (FilterZF.maximal_sat_d ρ (.bound 0) (.bound 1)).mp
       ((formula_image_l e eo em (FilterZF.maximal_m (.bound 0) (.bound 1)) ρ).mpr
         ((FilterZF.maximal_sat_d (image_env_l e ρ) (.bound 0) (.bound 1)).mpr hU))
-  obtain_dep ⟨Q,p,hp,_⟩ := gh_nu_copy_l V K Z tr sm d u ultra.1
-  obtain_dep ⟨f,g,_,_,fc,gi,go,gm,gu⟩ := gh_nu_point_l V MZ ns Mc K Q KZ ultra hp u
+  haveₛ⟨Q,p,hp,_⟩ := gh_nu_copy_l V K Z tr sm d u ultra.1
+  haveₛ⟨f,g,_,_,fc,gi,go,gm,gu⟩ := gh_nu_point_l V MZ ns Mc K Q KZ ultra hp u
   have full x y : M.native_l.mem y (e x) ↔ ∃ t, K.native_l.mem t x ∧ e t = y := by
     obtain ⟨r,rfl⟩ := eo y
     exact (em r x).symm.trans ⟨fun h => ⟨r,h,rfl⟩,fun ⟨t,h,eq⟩ => ei eq ▸ h⟩
@@ -139,19 +140,19 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
     · rintro ⟨c,hc,read⟩
       refine ⟨e c,(em _ _).mp hc,fun n hn => ?_⟩
       obtain ⟨k,rfl⟩ := eo n
-      obtain_dep ⟨x,y,kx,ky,xy⟩ := read k ((em _ _).mpr hn)
+      haveₛ⟨x,y,kx,ky,xy⟩ := read k ((em _ _).mpr hn)
       exact ⟨e x,e y,(pair _ _ _).mp kx,(pair _ _ _).mp ky,(h _ _).mp xy⟩
     · rintro ⟨c,hc,read⟩
       obtain ⟨a,rfl⟩ := eo c
       refine ⟨a,(em _ _).mpr hc,fun k hk => ?_⟩
-      obtain_dep ⟨x,y,kx,ky,xy⟩ := read (e k) ((em _ _).mp hk)
+      haveₛ⟨x,y,kx,ky,xy⟩ := read (e k) ((em _ _).mp hk)
       obtain ⟨s,rfl⟩ := eo x
       obtain ⟨t,rfl⟩ := eo y
       exact ⟨s,t,(pair _ _ _).mpr kx,(pair _ _ _).mpr ky,(h _ _).mpr xy⟩
   let r := e ∘ g
   have ri : Function.Injective r := ei.comp gi
   have ro : Function.Surjective r := eo.comp go
-  obtain_dep ⟨q,_,hq⟩ := gh_sg_rel_l hw M.carrier M.carrier (fun t x =>
+  haveₛ⟨q,_,hq⟩ := gh_sg_rel_l hw M.carrier M.carrier (fun t x =>
     ∃ (s : A) (a : Q.native_l.Domain), (v s).graph.val = t ∧ (r a).val = x ∧
       V.model.PairMember V.pair_l s.graph.val a.val p)
   have push (s : A) (a : Q.native_l.Domain) (h : V.model.PairMember V.pair_l s.graph.val a.val p) :
@@ -160,7 +161,7 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
   have read (s : C) (x : M.native_l.Domain) (sx : B.model.PairMember B.pair_l s.graph.val x.val q) :
       ∃ a : A, ∃ b : Q.native_l.Domain, v a = s ∧ r b = x ∧
         V.model.PairMember V.pair_l a.graph.val b.val p := by
-    obtain_dep ⟨a,b,sa,bx,ab⟩ := ((hq _ _).mp sx).2.2
+    haveₛ⟨a,b,sa,bx,ab⟩ := ((hq _ _).mp sx).2.2
     exact ⟨a,b,same (Subtype.ext sa),Subtype.ext bx,ab⟩
   have ext : Mv_quotient_d M q (fun t : C => t.graph.val) (Nu_eq_d J (e u)) (Nu_mem_d J (e u)) := by
     refine ⟨?_,?_,?_⟩
@@ -173,12 +174,12 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
       obtainₛ s from hp.onto a
       balance via []
     · intro s t x y sx ty
-      obtain_dep ⟨a,i,rfl,rfl,ai⟩ := read s x sx
-      obtain_dep ⟨b,j,rfl,rfl,bj⟩ := read t y ty
+      haveₛ⟨a,i,rfl,rfl,ai⟩ := read s x sx
+      haveₛ⟨b,j,rfl,rfl,bj⟩ := read t y ty
       haveₛ law := hp.atoms .. ai bj
       exact ⟨ri.eq_iff.trans (law.1.trans (atom (fun _ _ => ei.eq_iff.symm) a b)),
         ((em _ _).symm.trans (gm _ _).symm).trans (law.2.trans (atom em a b))⟩
-  obtain_dep ⟨s,hs,read_u⟩ := fc u
+  haveₛ⟨s,hs,read_u⟩ := fc u
   have su : Nu_const_d J (e u) (v s) := by
     intro n hn
     obtain ⟨t,rfl⟩ := eo n
@@ -190,11 +191,11 @@ theoremₛ gh_sg_strong_reverse_ultrapower_l {w : SG_set.{u}} (hw : sg_structure
 theoremₛ gh_sg_reverse_ultrapower_l .. (hw M hM) :
     ∃ (P : (gh_sg_m hw).world_m) (z : P.zfc_d w) (a U : P.native_l.Domain) (q : SG_set.{u}),
       Gh_family_d (gh_sg_m hw) P.code ∧ P.native_l.IsOmega a ∧ (gh_sg_m hw).ultrapower_d P M z a U q := by
-  obtain_dep ⟨cM,_,_⟩ := gh_family_code_l M hM
+  haveₛ⟨cM,_,_⟩ := gh_family_code_l M hM
   have Z := (gh_sg_m hw).models_l cM
   letₛ a := ⟪ωₛ[M.native_l]⟫
-  obtain_dep ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z ha
-  obtain_dep ⟨q,z,h,_⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM a U hU
+  haveₛ⟨U,hU,_⟩ := FilterZF.uf_omega_l Z ha
+  haveₛ⟨q,z,h,_⟩ := gh_sg_strong_reverse_ultrapower_l hw M hM a U hU
   balance via []
 
 end YesMetaZFC.SetTheory.Multiverse

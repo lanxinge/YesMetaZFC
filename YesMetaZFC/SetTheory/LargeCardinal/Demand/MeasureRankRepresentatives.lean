@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureOrdinalTower
 import YesMetaZFC.SetTheory.Filter.Finite
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureThreadRank
 /-! # 坏塔线程的实际有界秩 -/
@@ -32,10 +33,9 @@ theoremₛ rq_tree_rank_bounded_l (CM : M.Models ZFC) {ω P H T θ}
     (no : ∀ f, M.IsSetFunctionFromTo I f ω P → ¬ Branch_d H T f) :
     ∃ α F, M.mem α θ ∧ Cg_rank_d ω P T α F := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨E,edges⟩ := tree_edges_l I Z ω T
-  obtain_dep ⟨α,F,oα,fn,onto,rank⟩ :=
-    wr_exists_l I Z (fillₛ tree_wf_dc_l via [ZFC.dc_l I CM hw])
-  obtain_dep ⟨j,jf⟩ := ZFC.surjection_bound_l I CM fn onto
+  haveₛ⟨E,edges⟩ := tree_edges_l I Z ω T
+  haveₛ⟨α,F,oα,fn,onto,rank⟩ := wr_exists_l I Z (fillₛ tree_wf_dc_l via [ZFC.dc_l I CM hw])
+  haveₛ⟨j,jf⟩ := ZFC.surjection_bound_l I CM fn onto
   obtainₛ k, kf := ⟪T ↪ H⟫ using I via tree.1
   have αH := ZF.exists_compositionInjection Z I jf kf
   have below : M.mem α θ := by
@@ -43,7 +43,7 @@ theoremₛ rq_tree_rank_bounded_l (CM : M.Models ZFC) {ω P H T θ}
     · exact (size (Z.1.eq_of_same_members α θ eq ▸ αH)).elim
     · exact low
     · obtainₛ j, jf := ⟪θ ↪ α⟫ using I via (oα.transitive.memberSubset high)
-      obtain_dep ⟨k,kf⟩ := αH
+      haveₛ⟨k,kf⟩ := αH
       exact (size (ZF.exists_compositionInjection Z I jf kf)).elim
   let ff := fn0_of_function_l kp fn
   have drops s t a b (sa : Rd_entry_d s a F) (tb : Rd_entry_d t b F)
@@ -69,38 +69,38 @@ theoremₛ rq_thread_tree_l (CM)
       ∀ n U X, Rd_entry_d n U N → Rq_words_d n P X →
         ∃ L, M.mem L U ∧ ∀ x, M.mem x L ↔ M.mem x X ∧ M.mem x T := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨T,tree,read,branches⟩ := fillₛ td_thread_tree_l via []
+  haveₛ⟨T,tree,read,branches⟩ := td_thread_tree_l via []
   refine ⟨T,tree,branches,fun n U X nU xx => ?_⟩
   have nw := (tower.function.bound_l nU).1
-  obtain_dep ⟨X',xx',u,_⟩ := tower.measures n U nU
+  haveₛ⟨X',xx',u,_⟩ := tower.measures n U nU
   have e := Z.1.eq_of_same_members X' X fun x => (xx' x).trans (xx x).symm
   subst X'
-  obtain_dep ⟨m,suc,mw⟩ := hw.1.2 n nw
+  haveₛ⟨m,suc,mw⟩ := hw.1.2 n nw
   have extend {k} (km : M.mem k m) : M.mem k n ∨ k = n :=
     ((suc k).mp km).elim Or.inl (fun h => .inr (Z.1.eq_of_same_members _ _ h))
   let ρ : Env M 4 := ⟨fun i => [U,A,X,P].get i,fun _ => n⟩
   let φ : BinarySchema 4 := {code := closedₛ set! (E k U A X P) ⟪⌜rq_thread_pull_m⌝ₚ(P, X, A, U, k, E)⟫}
   have sat k E : φ.denote ρ k E ↔ Rq_thread_pull_d P X A U k E := readₛ rq_thread_pull_sat_l Z.1 ..
-  obtain_dep ⟨D,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ m (fun k km => by
+  haveₛ⟨D,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ m (fun k km => by
     have kw := hw.transitive kp m mw k km
     chaseₛ [tests] at k as ⟨Q,_,kQ⟩
-    obtain_dep ⟨V,kV,qV⟩ := large k Q kQ
+    haveₛ⟨V,kV,qV⟩ := large k Q kQ
     have kn : M.MemberSubset k n := (extend km).elim
       ((hw.isOrdinal kp).mem nw).transitive.memberSubset (fun e x h => e ▸ h)
-    obtain_dep ⟨Y,W,y,w,proj⟩ := tower.coherent k n V U kV nU kn
+    haveₛ⟨Y,W,y,w,proj⟩ := tower.coherent k n V U kV nU kn
     have eq := Z.1.eq_of_same_members W X fun x => (w x).trans (xx x).symm
     subst W
-    obtain_dep ⟨Y',y',v,_⟩ := tower.measures k V kV
+    haveₛ⟨Y',y',v,_⟩ := tower.measures k V kV
     have eq := Z.1.eq_of_same_members Y' Y fun x => (y' x).trans (y x).symm
     subst Y'
     have sub := v.1.1 Q qV
-    obtain_dep ⟨E,law,mem⟩ := proj Q sub
+    haveₛ⟨E,law,mem⟩ := proj Q sub
     exact ⟨E,(sat k E).mpr ⟨mem.mp qV,Q,kQ,fun x => (law x).trans (and_congr_right fun _ =>
       exists_congr fun p => and_congr_right fun pQ => ⟨fun px => ⟨(y p).mp (sub p pQ),px⟩,And.right⟩)⟩⟩)
   have each {k E} (kE : Rd_entry_d k E F) := (sat k E).mp (table k E kE)
   have all : Fn0_d m U F := fn0_of_function_l kp ⟨fn.1,fn.2.1,fun k km =>
     (fn.2.2 k km).imp fun E h => ⟨(each h.2).1,h.2⟩⟩
-  obtain_dep ⟨B,bU,contained⟩ := FilterZF.finite_meet_l Z hw u.1.base_l m mw F all
+  haveₛ⟨B,bU,contained⟩ := FilterZF.finite_meet_l Z hw u.1.base_l m mw F all
   obtainₛ L, level := ⟪z ∈ X | z ∈ T⟫
   have lsub x (hx : M.mem x L) := ((level x).mp hx).1
   refine ⟨L,u.1.2.2.1 B L bU ?_ lsub,level⟩
@@ -110,7 +110,7 @@ theoremₛ rq_thread_tree_l (CM)
   intro k kw kn Q qC kQ
   have km := (suc k).mpr (kn.elim Or.inl (fun eq => .inr (fun y => eq ▸ Iff.rfl)))
   chaseₛ [fn] at k as ⟨E,_,kE⟩
-  obtain_dep ⟨Q',kQ',law⟩ := (each kE).2
+  haveₛ⟨Q',kQ',law⟩ := (each kE).2
   chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -157,7 +157,7 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
   let φ : BinarySchema 5 := {code := closedₛ set! (f n z R T θ P) ⟪⌜rq_rank_rep_m⌝ₚ(P, θ, T, R, z, n, f)⟫}
   have sat n f : φ.denote ρ n f ↔ Rq_rank_rep_d P θ T R z n f :=
     readₛ rq_rank_rep_sat_l Z Z ..
-  obtain_dep ⟨S,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
+  haveₛ⟨S,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     letₛ f := ⟪v ∈ (n ⟶ P as X) ↦ a ∈ θ | Rq_rank_value_d(T, R, z, v, a)⟫ using I with ff, graph
     case total =>
       intro v hv
@@ -185,14 +185,14 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
   refine ⟨S,F,fn0_of_function_l kp fn,fun n f nf => ?_,?_⟩
   · balance via [row]
   intro n m f g suc nf mg
-  obtain_dep ⟨X,xx,ff,rf⟩ := row nf
-  obtain_dep ⟨Y,yy,fg,rg⟩ := row mg
+  haveₛ⟨X,xx,ff,rf⟩ := row nf
+  haveₛ⟨Y,yy,fg,rg⟩ := row mg
   chaseₛ as nw : M.mem n ω
   chaseₛ as mw : M.mem m ω
   chaseₛ [tower.function] at m as ⟨U,_,mU⟩
-  obtain_dep ⟨L,lU,law⟩ := levels m U Y mU yy
+  haveₛ⟨L,lU,law⟩ := levels m U Y mU yy
   refine ⟨U,L,mU,lU,fun v vl => ?_⟩
-  obtain_dep ⟨vy,vt⟩ := (law v).mp vl
+  haveₛ⟨vy,vt⟩ := (law v).mp vl
   have fv := fn0_function_l kp ((yy v).mp vy)
   obtainₛ u, cut := ⟪v ↾ n⟫ using I
   have fu := cut.isSetFunctionFromTo fv (fun i hi => (suc i).mpr (.inl hi))

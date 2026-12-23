@@ -27,13 +27,13 @@ theoremₛ Dj_last_d.successor_l {t} (ut : t.val = τ) (card : D.IsCardinal J t)
   let v : D.Domain := ⟨κ, dj_core_ordinal_l Z κ h.limit.1⟩
   have into : M.MemberSubset X A := by
     intro x xx
-    obtain_dep ⟨T, tx, tr, xt⟩ := ja_transitive_enclosure_l Z br.level xx
+    haveₛ⟨T, tx, tr, xt⟩ := ja_transitive_enclosure_l Z br.level xx
     have ta := (h.transitive_l Z hw ut card (a := v) h.above sq agree tr (last.2.1 T tx)).1
     exact h.transLevel T ta x xt
-  obtain_dep ⟨d, Y, W, f, step⟩ := br.stage.seed_successor_l Z hw h.toLr_map_d h.move h.upper u
+  haveₛ⟨d, Y, W, f, step⟩ := br.stage.seed_successor_l Z hw h.toLr_map_d h.move h.upper u
     (fun x xx => h.subLevel x (into x xx)) (fun x xv => (br.cut.1 x xv).2)
   obtain ⟨st, kd, _⟩ := dj_succ_stage_l Z br.stage step
-  obtain_dep ⟨x, _, xv, out, _⟩ := last.2.2.1
+  haveₛ⟨x, _, xv, out, _⟩ := last.2.2.1
   have sub := br.stage.ultra.base.bounds x xv
   have xy := (step.subsets_l Z br.stage sub).mp (br.cut.1 x xv).1
   exact ⟨into, d, Y, W, f, step, st, kd, fun it =>

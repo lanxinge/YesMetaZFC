@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.Isomorphism
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全称闭包的内部赋值规格
 
@@ -85,8 +86,8 @@ theoremₛ sall_exists_l (hZF : M.Models ZF) {ω F n r b} (hω : M.IsOmega ω)
       exact eq ▸ ht
     · exact fun ht => ht f hf (fun _ _ _ _ => Iff.rfl)
   · intro a ha ih s hs
-    obtain_dep ⟨m, G, k, hm, hk, old⟩ := (sat a).mp ih
-    obtain_dep ⟨l, H, t, build, code⟩ := sfm_all_l I hZF hω hm ha hk
+    haveₛ⟨m, G, k, hm, hk, old⟩ := (sat a).mp ih
+    haveₛ⟨l, H, t, build, code⟩ := sfm_all_l I hZF hω hm ha hk
     have successor i : M.mem i s ↔ M.mem i a ∨ i = a := (hs i).trans
       (or_congr Iff.rfl ⟨hZF.1.eq_of_same_members i a, fun eq => eq ▸ fun _ => Iff.rfl⟩)
     refine (sat s).mpr ⟨l, H, t, build.program, build.root, fun X R E f hE hf => ?_⟩
@@ -94,7 +95,7 @@ theoremₛ sall_exists_l (hZF : M.Models ZF) {ω F n r b} (hω : M.IsOmega ω)
     constructor
     · intro ht g hg tail
       chaseₛ [((hE g).mp hg)] at a as ⟨x, hx, hax⟩
-      obtain_dep ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ha hx
+      haveₛ⟨u, hu, huf⟩ := senv_update_exists_l I hZF ((hE f).mp hf) ha hx
       apply (old X R E u hE ((hE u).mpr huf)).mp (ht x u hx hu) g hg
       intro i hi hn y
       classical
@@ -121,11 +122,11 @@ theoremₛ sall_exists_l (hZF : M.Models ZF) {ω F n r b} (hω : M.IsOmega ω)
 theoremₛ sfm_close_l (hZF) .. (hω hF hr) : ∃ m G k, Sfm_d I ω m G ∧ M.mem k m ∧
       ∀ X R E f, M.IsFunctionSpace I E ω X → M.mem f E →
         (Ssat_d I X R E G m k f ↔ ∀ g, M.mem g E → Ssat_d I X R E F n r g) := by
-  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
-  obtain_dep ⟨m, G, k, hm, hk, code⟩ := fillₛ sall_exists_l via []
+  haveₛ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
+  haveₛ⟨m, G, k, hm, hk, code⟩ := sall_exists_l via []
   refine_pack ⟨m, G, k, hm, hk, fun X R E f hE hf => (code X R E f hE hf).trans ⟨?_, ?_⟩⟩
   · intro ht g hg
-    obtain_dep ⟨h, hh, agree, tail⟩ := senv_patch_l I hZF ((hE f).mp hf) ((hE g).mp hg) (hω.transitive (ZF.modelsKP hZF) b hb)
+    haveₛ⟨h, hh, agree, tail⟩ := senv_patch_l I hZF ((hE f).mp hf) ((hE g).mp hg) (hω.transitive (ZF.modelsKP hZF) b hb)
     exact (ssat_agree_l I hZF hF bound hE hr hg ((hE h).mpr hh) agree).mpr (ht h ((hE h).mpr hh) tail)
   · balance via []
 
@@ -135,8 +136,8 @@ theoremₛ Smap_d.valid_l (hZF) {ω c d X R Y S j F n r E K}
     (∀ f, M.mem f E → Ssat_d I X R E F n r f) ↔ ∀ g, M.mem g K → Ssat_d I Y S K F n r g := by
   obtainₛ x from hc.2.1
   obtainₛ f, hf, _ := ⟪ω ↦ x⟫ using I via hx
-  obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF h.1.1 hf
-  obtain_dep ⟨m, G, k, hm, hk, code⟩ := sfm_close_l I hZF hω hF hr
+  haveₛ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF h.1.1 hf
+  haveₛ⟨m, G, k, hm, hk, code⟩ := sfm_close_l I hZF hω hF hr
   exact (code X R E f hE ((hE f).mpr hf)).symm.trans
     ((fillₛ h.ssat_l via [hZF.1, hm, (hE f).mpr hf, (hK g).mpr hg]).trans
       (code Y S K g hK ((hK g).mpr hg)))
@@ -144,11 +145,11 @@ theoremₛ Smap_d.valid_l (hZF) {ω c d X R Y S j F n r E K}
 theoremₛ Smap_d.models_forward_l (hZF) {ω c d X R Y S j T}
     (hω h hc hd)
     (ht : Smodels_d I ω c T) : Smodels_d I ω d T := by
-  obtain_dep ⟨X', R', E, A, hc', hE, hA, sub, truth⟩ := ht
+  haveₛ⟨X', R', E, A, hc', hE, hA, sub, truth⟩ := ht
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hc hc'
   letₛ K := ⟪ω ⟶ Y⟫ using I
   refine_pack ⟨Y, S, K, A, hd, hK, hA, sub, fun a ha g hg => ?_⟩
-  obtain_dep ⟨n, F, r, code⟩ := (hA a).mp (sub a ha)
+  haveₛ⟨n, F, r, code⟩ := (hA a).mp (sub a ha)
   apply (satisfies_decode_l I hZF.1 hd code hK).mpr
   exact (fillₛ h.valid_l via [code.2.1, code.2.2]).mp
     (fun f hf => (satisfies_decode_l I hZF.1 hc' code hE).mp (truth a ha f hf)) g hg

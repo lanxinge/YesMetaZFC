@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Boolean.Interval
 import YesMetaZFC.Tactic.Witness.Standard
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Projection
 /-! # 相交到主区间的实际完全同态
@@ -63,7 +64,7 @@ theoremₛ Bi_d.project_l {B R z u A} (interval : Bi_d I B R u A)
       exact (((graph x y).mp xy).2).mono_l I source.order (sub x hx) interval.bound sup.1 interval.bound
         ma (sup.2.1 x hx) (source.order.refl u interval.bound)
     · intro d hd upper
-      obtain_dep ⟨i,imp⟩ := source.imp u d interval.bound ((interval.carrier d).mp hd).1
+      haveₛ⟨i,imp⟩ := source.imp u d interval.bound ((interval.carrier d).mp hd).1
       apply (imp.adjoint_l I source.order sup.1 ma).mp
       apply sup.2.2 i imp.1
       intro x hx
@@ -99,7 +100,7 @@ theoremₛ Cbh_d.kernel_l {B R z C S w F} (hom : Cbh_d I B R z C S w F)
   -- 零纤维在原模型内成集；完全性使其上确界仍在核内，故核恰为 ↓k。
   obtainₛ N, kernel := ⟪a ∈ B | ⟨a, w⟩[_] ∈ F⟫ using I
   have sub : M.MemberSubset N B := fun a ha => ((kernel a).mp ha).1
-  obtain_dep ⟨k,sup⟩ := source.sup N sub
+  haveₛ⟨k,sup⟩ := source.sup N sub
   chaseₛ [hom.function, sup.1] at k as ⟨t,ht,kt⟩
   have below := (fillₛ hom.sup via []).2 w target.bot_mem (by
     intro a y ha ay
@@ -115,7 +116,7 @@ theoremₛ Cbh_d.kernel_l {B R z C S w F} (hom : Cbh_d I B R z C S w F)
       have eq := target.order.antisymm x w hx target.bot_mem
         (hom.toBh_d.mono_l I source.toBoolean_d target ax zero ak) (target.bot_le x hx)
       exact eq ▸ ax
-  obtain_dep ⟨u,neg⟩ := source.imp k z sup.1 source.bot_mem
+  haveₛ⟨u,neg⟩ := source.imp k z sup.1 source.bot_mem
   obtainₛ A, domain := ⟪a ∈ B | ⟨a, u⟩[_] ∈ R⟫ using I
   have interval : Bi_d I B R u A := ⟨neg.1,domain⟩
   have algebra := interval.complete_l I source
@@ -139,7 +140,7 @@ theoremₛ Cbh_d.kernel_l {B R z C S w F} (hom : Cbh_d I B R z C S w F)
       have aa := ((cut.2 a a').mp aa).2
       have nn := ((cut.2 n n').mp nn).2
       obtainₛ m from source.imp a z ((domain a).mp ha).1 source.bot_mem
-      obtain_dep ⟨t,ht⟩ := source.meet u m neg.1 hm.1
+      haveₛ⟨t,ht⟩ := source.meet u m neg.1 hm.1
       have eq := (interval.imp_l I source.toBoolean_d ha hm ht).unique_l I algebra.order relative
       have ht : Meet_d I B R u m n := eq ▸ ht
       chaseₛ [hom.function, hm.1] at m as ⟨m',hm',mm⟩
@@ -159,7 +160,7 @@ theoremₛ Cbh_d.kernel_l {B R z C S w F} (hom : Cbh_d I B R z C S w F)
     have ax := ((cut.2 a x).mp ax).2
     have bb := ((cut.2 b y).mp bb).2
     obtainₛ n from source.imp b z hb.1 source.bot_mem
-    obtain_dep ⟨m,meet⟩ := source.meet a n ha.1 hn.1
+    haveₛ⟨m,meet⟩ := source.meet a n ha.1 hn.1
     chaseₛ [hom.function, hn.1] at n as ⟨n',_,nn⟩
     chaseₛ [hom.function, meet.1] at m as ⟨m',_,mm⟩
     have eq := (target.neg_test_l I (by chaseₛ)
@@ -181,7 +182,7 @@ theoremₛ Cbh_d.kernel_l {B R z C S w F} (hom : Cbh_d I B R z C S w F)
   · intro a y ay
     -- f(a∧u)=f(a)，所以限制没有损失原图的任何像值。
     have ha := hom.function.input_mem_of_pairMember ay
-    obtain_dep ⟨d,meet⟩ := source.meet a u ha neg.1
+    haveₛ⟨d,meet⟩ := source.meet a u ha neg.1
     chaseₛ [hom.function, meet.1] at d as ⟨d',_,dd⟩
     have same := (fillₛ hom.meet via []).unique_l I target.order
       (meet_of_le_l I target.order (by chaseₛ [hom.function]) hv (isTop y (by chaseₛ [hom.function])))
@@ -208,12 +209,12 @@ theoremₛ Cba_d.project_kernel_l {B R z u} (source : Cba_d I B R z) (hu : M.mem
       (∀ a, M.mem a N ↔ M.mem a B ∧ M.PairMember I a z F) ∧ Bsup_d I B R N k ∧
       Imp_d I B R u z k ∧ (∀ a, M.mem a B → (M.PairMember I a z F ↔ M.PairMember I a k R)) ∧
       M.IsRestrictionOf I G F A ∧ Cbh_d I A R z A R z G ∧ M.IsSetBijectionFromTo I G A A := by
-  obtain_dep ⟨A,interval⟩ := bi_exists_l I hZF B R u hu
+  haveₛ⟨A,interval⟩ := bi_exists_l I hZF B R u hu
   have algebra := interval.complete_l I source
-  obtain_dep ⟨F,hom,graph⟩ := interval.project_l I hZF source.toBoolean_d
-  obtain_dep ⟨N,k,v,D,G,kernel,sup,kz,neg,domain,cut,_,reduced,injective,principal,_,range⟩ :=
+  haveₛ⟨F,hom,graph⟩ := interval.project_l I hZF source.toBoolean_d
+  haveₛ⟨N,k,v,D,G,kernel,sup,kz,neg,domain,cut,_,reduced,injective,principal,_,range⟩ :=
     hom.kernel_l I hZF source algebra.toBoolean_d
-  obtain_dep ⟨n,complement⟩ := source.imp u z hu source.bot_mem
+  haveₛ⟨n,complement⟩ := source.imp u z hu source.bot_mem
   have kn : M.PairMember I k n R := (complement.adjoint_l I source.order sup.1 ((graph k z).mp kz).2).mpr
     (source.order.refl z source.bot_mem)
   chaseₛ [hom.function, complement.1] at n as ⟨t,ht,nt⟩

@@ -85,7 +85,7 @@ theoremₛ il_rank_rules_l (ext : Extensional M)
     · intro x y a b xD yD xy xa yb
       apply Classical.byContradiction
       intro ab
-      obtain_dep ⟨p,c,hp⟩ := xy
+      haveₛ⟨p,c,hp⟩ := xy
       have xw := dw x xD
       have yw := dw y yD
       haveₛ pX := cell via []
@@ -99,7 +99,7 @@ theoremₛ il_rank_rules_l (ext : Extensional M)
     · subst r
       apply (not_congr r₀).mpr
       rintro ⟨w,_,h,c⟩
-      obtain_dep ⟨xw,yes,no⟩ := (range_guard w).mp h
+      haveₛ⟨xw,yes,no⟩ := (range_guard w).mp h
       have dx : Nr_tag_value_d A k f dt (w 0) (w 1) := c 0
       have a : Nr_tag_value_d A k f t (w 0) (w 2) := c 1
       exact no (ok.1 (w 0) (w 2) ((dom _ xw).mp (yes ▸ dx)) ((col _ xw _).mp a))
@@ -107,7 +107,7 @@ theoremₛ il_rank_rules_l (ext : Extensional M)
       subst r
       apply (not_congr r₁).mpr
       rintro ⟨w,_,h,c⟩
-      obtain_dep ⟨xw,yw,p,yes₁,yes₂,yes₃,no⟩ := (edge_guard w).mp h
+      haveₛ⟨xw,yw,p,yes₁,yes₂,yes₃,no⟩ := (edge_guard w).mp h
       have dx : Nr_tag_value_d A k f dt (w 0) (w 3) := c 0
       have dy : Nr_tag_value_d A k f dt (w 1) (w 4) := c 1
       have r : Nr_tag_value_d A k f rt (w 2) (w 5) := c 2

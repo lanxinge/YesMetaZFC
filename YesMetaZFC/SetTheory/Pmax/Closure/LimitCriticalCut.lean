@@ -46,8 +46,8 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
       ∀ x t, Rd_entry_d x t e ↔
         ∃ i f k, Rd_entry_d i f P ∧ Rd_entry_d i k H ∧ M.mem t k ∧ Rd_entry_d t x f := by
   have row i (hi : M.mem i α) : ∃ c W S, Rd_entry_d i c Q ∧ M.TransitiveSet W ∧ Smem_d I c W S := by
-    obtain_dep ⟨c,ic⟩ := (diag.model_domain i).mp hi
-    obtain_dep ⟨W,S,tr,sm⟩ := src i c ic
+    haveₛ⟨c,ic⟩ := (diag.model_domain i).mp hi
+    haveₛ⟨W,S,tr,sm⟩ := src i c ic
     exact_pack ⟨c,W,S,ic,tr,sm⟩
   have later i l (hi : M.mem i α) (hl : M.mem l α) :
       ∃ h, M.mem h α ∧ Rd_entry_d i h T ∧ Rd_entry_d l h T := by
@@ -58,14 +58,14 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     · exact ⟨i,hi,diag.order.refl i hi,lin l i hi li⟩
   have leg {i f} (if₀ : Rd_entry_d i f P) :
       ∃ c W S, Rd_entry_d i c Q ∧ M.TransitiveSet W ∧ ∃ sm : Smem_d I c W S, Smap_d I ω c d W X f := by
-    obtain_dep ⟨c,W,S,ic,tr,sm⟩ := row i ((cone.domain i).mpr ⟨f,if₀⟩)
+    haveₛ⟨c,W,S,ic,tr,sm⟩ := row i ((cone.domain i).mpr ⟨f,if₀⟩)
     exact_pack ⟨c,W,S,ic,tr,sm,by balance [cone.elementary, sm.1]⟩
   have forward {i l f g k x y} (il : Rd_entry_d i l T) (if₀ : Rd_entry_d i f P)
       (lg : Rd_entry_d l g P) (ik : Rd_entry_d i k H) (xk : M.mem x k) (xy : Rd_entry_d x y f) :
       Rd_entry_d x y g := by
-    obtain_dep ⟨h,ih⟩ := diag.map_l Z il
-    obtain_dep ⟨c,W,S,ic,tr,sm,emb⟩ := leg lg
-    obtain_dep ⟨d,V,Q',id,tv,mt,_⟩ := leg if₀
+    haveₛ⟨h,ih⟩ := diag.map_l Z il
+    haveₛ⟨c,W,S,ic,tr,sm,emb⟩ := leg lg
+    haveₛ⟨d,V,Q',id,tv,mt,_⟩ := leg if₀
     haveₛ map := diag.elementary via [mt.1, sm.1]
     haveₛ xx := fix via []
     chaseₛ [emb.1] at x as ⟨z,_,xz⟩
@@ -74,16 +74,16 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
   obtainₛ i₀ from ne
   obtain ⟨k₀,ik₀⟩ := (dom i₀).mp hi₀
   obtain ⟨f₀,if₀⟩ := (cone.domain i₀).mp hi₀
-  obtain_dep ⟨c₀,W₀,S₀,ic₀,tr₀,sm₀,em₀⟩ := leg if₀
+  haveₛ⟨c₀,W₀,S₀,ic₀,tr₀,sm₀,em₀⟩ := leg if₀
   obtain ⟨ord₀,kW₀⟩ := fillₛ height .. ik₀ ic₀ sm₀
   chaseₛ [em₀.1] at k₀ as ⟨m,mx,km⟩
   have mark i k f (ik : Rd_entry_d i k H) (if₁ : Rd_entry_d i f P) : Rd_entry_d k m f := by
-    obtain_dep ⟨l,hl,il₀,il⟩ := later i₀ i hi₀ ((dom i).mpr ⟨k,ik⟩)
-    obtain_dep ⟨h,lh⟩ := (dom l).mp hl
-    obtain_dep ⟨g,lg⟩ := (cone.domain l).mp hl
-    obtain_dep ⟨u,iu⟩ := diag.map_l Z il₀
-    obtain_dep ⟨v,iv⟩ := diag.map_l Z il
-    obtain_dep ⟨c,W,S,lc,_,sm,emb⟩ := leg lg
+    haveₛ⟨l,hl,il₀,il⟩ := later i₀ i hi₀ ((dom i).mpr ⟨k,ik⟩)
+    haveₛ⟨h,lh⟩ := (dom l).mp hl
+    haveₛ⟨g,lg⟩ := (cone.domain l).mp hl
+    haveₛ⟨u,iu⟩ := diag.map_l Z il₀
+    haveₛ⟨v,iv⟩ := diag.map_l Z il
+    haveₛ⟨c,W,S,lc,_,sm,emb⟩ := leg lg
     haveₛ kh := move .. iu ik₀ lh
     chaseₛ [emb.1] at h as ⟨m',_,hm'⟩
     have eq := em₀.1.1.1.2 k₀ m' m (cone.commute i₀ l u f₀ g iu if₀ lg k₀ h m' kh hm') km
@@ -99,7 +99,7 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
   have out : N.TransitiveSet b := by transferₛ from tr via em₀ using [cone.model]
   have init : Cl_initial_d B X R := ⟨fun x xb => ((below x).mp xb).1,fun x xb y yx rel =>
     (below y).mpr ⟨yx,out ⟨x,((below x).mp xb).1⟩ ((below x).mp xb).2 ⟨y,yx⟩ rel⟩⟩
-  obtain_dep ⟨W,range⟩ := rd_fun_exists_l K .range H H H
+  haveₛ⟨W,range⟩ := rd_fun_exists_l K .range H H H
   obtainₛ Θ, union := ⟪⋃W⟫
   have bound t : M.mem t Θ ↔ ∃ i k, Rd_entry_d i k H ∧ M.mem t k := by
     refine (union t).trans ⟨?_,?_⟩
@@ -108,19 +108,19 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
     · rintro ⟨i,k,ik,tk⟩
       exact ⟨k,(range k).mpr ⟨i,ik⟩,tk⟩
   have ord {i k} (ik : Rd_entry_d i k H) : M.IsOrdinal k := by
-    obtain_dep ⟨c,W,S,ic,_,sm⟩ := row i ((dom i).mpr ⟨k,ik⟩)
+    haveₛ⟨c,W,S,ic,_,sm⟩ := row i ((dom i).mpr ⟨k,ik⟩)
     exact (fillₛ height via []).1
   have oΘ : M.IsOrdinal Θ := KP.ordinal_of_transitive_l K
     (fun t ht x xt => by
-      obtain_dep ⟨i,k,ik,tk⟩ := (bound t).mp ht
+      haveₛ⟨i,k,ik,tk⟩ := (bound t).mp ht
       exact (bound x).mpr ⟨i,k,ik,(ord ik).transitive t tk x xt⟩)
-    (fun t ht => by obtain_dep ⟨i,k,ik,tk⟩ := (bound t).mp ht; exact (ord ik).mem tk)
+    (fun t ht => by haveₛ⟨i,k,ik,tk⟩ := (bound t).mp ht; exact (ord ik).mem tk)
   have comp {i f h x y} (if₀ : Rd_entry_d i f P) (hx : Rd_entry_d h x f) (hy : Rd_entry_d h y f) :
       x = y := by
     balance via [leg if₀]
   have point {i f s t x y} (if₀ : Rd_entry_d i f P) (sx : Rd_entry_d s x f) (ty : Rd_entry_d t y f) :
       (x = y ↔ s = t) ∧ (Rd_entry_d x y R ↔ M.mem s t) := by
-    obtain_dep ⟨c,W,S,_,_,sm,em⟩ := leg if₀
+    haveₛ⟨c,W,S,_,_,sm,em⟩ := leg if₀
     refine ⟨⟨fun eq => em.1.2 s t y (eq ▸ sx) ty,fun eq => comp if₀ (eq ▸ sx) ty⟩,?_⟩
     exact (em.relation_l I Z hw sm.1 cone.model sx ty).symm.trans
       ((sm.2 s t).trans (and_iff_right (by chaseₛ) |>.trans
@@ -128,34 +128,34 @@ theoremₛ cl_limit_critical_cut_l {ω α T Q G H d X R P}
   have names x : M.mem x B ↔ ∃ t, Cl_limit_ord_value_d P H x t := by
     constructor
     · intro xb
-      obtain_dep ⟨xx,xm⟩ := (below x).mp xb
-      obtain_dep ⟨i,f,t,if₀,tx⟩ := cone.cover x xx
-      obtain_dep ⟨k,ik⟩ := (dom i).mp ((cone.domain i).mpr ⟨f,if₀⟩)
+      haveₛ⟨xx,xm⟩ := (below x).mp xb
+      haveₛ⟨i,f,t,if₀,tx⟩ := cone.cover x xx
+      haveₛ⟨k,ik⟩ := (dom i).mp ((cone.domain i).mpr ⟨f,if₀⟩)
       exact_pack ⟨t,i,f,k,if₀,ik,(point if₀ tx (mark i k f ik if₀)).2.mp xm,tx⟩
     · rintro ⟨t,i,f,k,if₀,ik,tk,tx⟩
-      obtain_dep ⟨_,_,_,_,_,_,em⟩ := leg if₀
+      haveₛ⟨_,_,_,_,_,_,em⟩ := leg if₀
       chaseₛ
   have compare {x y s t} (xs : Cl_limit_ord_value_d P H x s) (yt : Cl_limit_ord_value_d P H y t) :
       (x = y ↔ s = t) ∧ (Rd_entry_d x y R ↔ M.mem s t) := by
-    obtain_dep ⟨i,f,k,if₀,ik,sk,sx⟩ := xs
-    obtain_dep ⟨j,g,h,jg,jh,th,ty⟩ := yt
-    obtain_dep ⟨l,hl,il,jl⟩ := later i j ((dom i).mpr ⟨k,ik⟩) ((dom j).mpr ⟨h,jh⟩)
-    obtain_dep ⟨b,lb⟩ := (cone.domain l).mp hl
+    haveₛ⟨i,f,k,if₀,ik,sk,sx⟩ := xs
+    haveₛ⟨j,g,h,jg,jh,th,ty⟩ := yt
+    haveₛ⟨l,hl,il,jl⟩ := later i j ((dom i).mpr ⟨k,ik⟩) ((dom j).mpr ⟨h,jh⟩)
+    haveₛ⟨b,lb⟩ := (cone.domain l).mp hl
     exact point lb (forward il if₀ lb ik sk sx) (forward jl jg lb jh th ty)
   obtainₛ e, ef, read := ⟪x ∈ B ↦ t ∈ Θ | Cl_limit_ord_value_d(P, H, x, t)⟫ using I
   case unique => balance via []
   case bound =>
     intro x t _ xt
-    obtain_dep ⟨i,f,k,_,ik,tk,_⟩ := xt
+    haveₛ⟨i,f,k,_,ik,tk,_⟩ := xt
     balance via []
   have read' x t : Rd_entry_d x t e ↔ Cl_limit_ord_value_d P H x t :=
     (read x t).trans (
       (and_iff_right_of_imp fun h => (names x).mpr ⟨t,h⟩))
   refine_pack ⟨m,B,Θ,e,mx,mark,below,init,bound,oΘ,⟨oΘ.transitive,fn0_of_function_l K ef,?_,?_,?_⟩,read'⟩
   · intro t ht
-    obtain_dep ⟨i,k,ik,tk⟩ := (bound t).mp ht
+    haveₛ⟨i,k,ik,tk⟩ := (bound t).mp ht
     obtain ⟨f,if₀⟩ := (cone.domain i).mp ((dom i).mpr ⟨k,ik⟩)
-    obtain_dep ⟨c,W,S,ic,tr,sm,em⟩ := leg if₀
+    haveₛ⟨c,W,S,ic,tr,sm,em⟩ := leg if₀
     have kw := (fillₛ height via []).2
     chaseₛ [em.1, (tr k kw t tk)] at t as ⟨x,_,tx⟩
     have xt : Cl_limit_ord_value_d P H x t := ⟨i,f,k,if₀,ik,tk,tx⟩
@@ -178,9 +178,9 @@ theoremₛ cl_simultaneous_limit_cut_l ..
       Wc_iso_d B R Θ e ∧ ∀ x t, Rd_entry_d x t e ↔
         ∃ i f k, Rd_entry_d i f P ∧ Rd_entry_d i k H ∧ M.mem t k ∧ Rd_entry_d t x f := by
   have branch := cl_linear_branch_l Z.1 diag.order lin
-  obtain_dep ⟨L,A,p,S,U,q,c,X,R,_,sys,elem,raw,mdl⟩ := fillₛ it_branch_data_l via [lim.2.1]
-  obtain_dep ⟨f,ident,values⟩ := smap_identity_l I Z (X := X) (c := c) hw
-  obtain_dep ⟨P,r,cone,fn,comp,read⟩ := it_limit_cone_l Z hw diag branch.subset sys elem raw mdl mdl ident
+  haveₛ⟨L,A,p,S,U,q,c,X,R,_,sys,elem,raw,mdl⟩ := it_branch_data_l via [lim.2.1]
+  haveₛ⟨f,ident,values⟩ := smap_identity_l I Z (X := X) (c := c) hw
+  haveₛ⟨P,r,cone,fn,comp,read⟩ := it_limit_cone_l Z hw diag branch.subset sys elem raw mdl mdl ident
     (fun x xx => ⟨x,xx,(values x x).mpr ⟨xx,rfl⟩⟩)
   have rq a y : Rd_entry_d a y r ↔ Rd_entry_d a y q := (comp a y).trans ⟨fun ⟨_,t,at₀,ty⟩ =>
     ((values t y).mp ty).2 ▸ at₀,fun h =>
@@ -188,8 +188,7 @@ theoremₛ cl_simultaneous_limit_cut_l ..
       ⟨b.1,y,h,(values y y).mpr ⟨b.2,rfl⟩⟩⟩
   have eq := fn.ext_l Z.1 raw.projection (fun a aa => by
     chaseₛ)
-  obtain_dep ⟨m,B,Θ,e,mx,mark,below,init,bound,ord,iso,readCut⟩ :=
-    (fillₛ cl_limit_critical_cut_l via [lim.2.1])
+  haveₛ⟨m,B,Θ,e,mx,mark,below,init,bound,ord,iso,readCut⟩ := cl_limit_critical_cut_l via [lim.2.1]
   balance via []
 
 variable (CM : M.Models ZFC)
@@ -206,20 +205,20 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
     (ord : M.IsOrdinal Θ) (read : ∀ t, M.mem t Θ ↔ ∃ i k, Rd_entry_d i k H ∧ M.mem t k) :
     (M.mem α Ω → M.mem Θ Ω) ∧ (α = Ω → Θ = Ω) := by
   refine ⟨fun aΩ => ?_,fun hα => ?_⟩
-  · obtain_dep ⟨W,range⟩ := rd_fun_exists_l K₀ .range H H H
+  · haveₛ⟨W,range⟩ := rd_fun_exists_l K₀ .range H H H
     have onto : M.IsSetSurjectiveOnto I₀ H α W := by
       intro k kw
-      obtain_dep ⟨i,ik⟩ := (range k).mp kw
+      haveₛ⟨i,ik⟩ := (range k).mp kw
       exact ⟨i,(dom i).mpr ⟨k,ik⟩,ik⟩
     have hf : M.IsSetFunctionFromTo I₀ H α W := ⟨fn,dom,fun i hi => by
-      obtain_dep ⟨k,ik⟩ := (dom i).mp hi
+      haveₛ⟨k,ik⟩ := (dom i).mp hi
       exact ⟨k,(range k).mpr ⟨i,ik⟩,ik⟩⟩
     haveₛ count := ZF.ordinal_image_bound_l via [Z₀, hw.isOrdinal K₀, (hΩ.2 α lim.1).mp aΩ]
     have union : M.IsUnionOf Θ W := fun t => (read t).trans ⟨fun ⟨i,k,ik,tk⟩ =>
       ⟨k,(range k).mpr ⟨i,ik⟩,tk⟩,fun ⟨k,kw,tk⟩ => by
         balance via []⟩
     exact (hΩ.2 Θ ord).mpr (ZFC.countable_union_l I₀ CM hw count union (fun k kw => by
-      obtain_dep ⟨i,ik⟩ := (range k).mp kw
+      haveₛ⟨i,ik⟩ := (range k).mp kw
       balance [Iff.mp, hΩ.2, hΩ.1.mem, small]))
   · have into : M.MemberSubset Θ Ω := fun t ht => by
       balance [hΩ.1.transitive, small] via [(read t).mp ht]
@@ -232,7 +231,7 @@ theoremₛ cl_limit_height_bounds_l {ω Ω α H Θ}
         · exact (KP.mem_irrefl_d K₀ k (strict l i k k li lk ik)).elim
     rcases ord.trichotomy Z₀.1 hΩ.1 (KP.difference_exists_d K₀) (KP.intersection_exists_d K₀ Θ Ω) with eq | lt | gt
     · exact Z₀.1.eq_of_same_members Θ Ω eq
-    · obtain_dep ⟨f,ff⟩ := (hΩ.2 Θ ord).mp lt
+    · haveₛ⟨f,ff⟩ := (hΩ.2 Θ ord).mp lt
       exact (hΩ.not_cardinalLessOrEqual K₀ (hα ▸ ZF.exists_compositionInjection Z₀ I₀ inj ff)).elim
     · exact (KP.mem_irrefl_d K₀ Ω (into Ω gt)).elim
 

@@ -61,14 +61,14 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
   have ep' := py.native_l Kp parent'.2.1
   let x₀ : (smdl_structure_l Kp (R := T) mx.2.1).Domain := ⟨x, hx⟩
   let x₁ : (smdl_structure_l Kp (R := T') my.2.1).Domain := ⟨x', map.1.1.output_mem_of_pairMember hxx⟩
-  obtain_dep ⟨a, singleton⟩ := single
+  haveₛ⟨a, singleton⟩ := single
   have sub y (hy : M.mem y N) (hya : Rd_entry_d y a.val T) : Rd_entry_d y d T := by
     have eq : y = x := congrArg Subtype.val (((singleton ⟨y, hy⟩).mp hya).elim id id)
     exact eq.symm ▸ hxd
-  obtain_dep ⟨_, _, front, _⟩ := agree.powers n m d hn hnm space
-  obtain_dep ⟨B, hB, haB⟩ := agree.injection.1.2.2 a.val (front a.val a.property sub)
-  obtain_dep ⟨a', ha', haa⟩ := map.1.1.2.2 a.val a.property
-  obtain_dep ⟨B', hB', hBB⟩ := copy.1.1.2.2 B hB
+  haveₛ⟨_, _, front, _⟩ := agree.powers n m d hn hnm space
+  haveₛ⟨B, hB, haB⟩ := agree.injection.1.2.2 a.val (front a.val a.property sub)
+  haveₛ⟨a', ha', haa⟩ := map.1.1.2.2 a.val a.property
+  haveₛ⟨B', hB', hBB⟩ := copy.1.1.2.2 B hB
   have haB' := maps n m d a.val a' B B' hn hnm space a.property sub haB haa hBB
   let a₁ : (smdl_structure_l Kp (R := T') my.2.1).Domain := ⟨a', ha'⟩
   let ρ := envₛ[a, x₀]
@@ -83,7 +83,7 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
     intro y
     constructor
     · intro hy
-      obtain_dep ⟨s, hsa, hsy⟩ := (agree.predecessors a.val B haB y.val).mp hy
+      haveₛ⟨s, hsa, hsy⟩ := (agree.predecessors a.val B haB y.val).mp hy
       have hs := agree.domain s (agree.injection.1.input_mem_of_pairMember hsy)
       have eq : s = x := congrArg Subtype.val (((singleton ⟨s, hs⟩).mp hsa).elim id id)
       exact Or.inl (Subtype.ext (agree.injection.1.1.2 x y.val A (eq ▸ hsy) hxA))
@@ -96,7 +96,7 @@ theoremₛ Er_maps_d.point_l {ω c N T c' N' T' σ h X R h' Y S π Γ Γ' k k' �
   let η₀ := envₛ[B₁, A₁]
   have singleB' : Pair_d (smdl_structure_l Kp (R := S) parent'.2.1) B₁ A₁ A₁ :=
     by transferₛ from singleB via copy reading pair0_sat_l
-  obtain_dep ⟨s, hsa, hsA⟩ := (agree'.predecessors a' B' haB' A').mp ((singleB' A₁).mpr (Or.inl rfl))
+  haveₛ⟨s, hsa, hsA⟩ := (agree'.predecessors a' B' haB' A').mp ((singleB' A₁).mpr (Or.inl rfl))
   have hs := agree'.domain s (agree'.injection.1.input_mem_of_pairMember hsA)
   have eq : s = x' := congrArg Subtype.val (((singleton' ⟨s, hs⟩).mp hsa).elim id id)
   exact eq ▸ hsA

@@ -38,7 +38,7 @@ theoremₛ nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ∀ f, Nr_columns_read_d A k f cs → nr_stores_d A k f one X φ t l T c := by
   induction φ generalizing t T with
   | @bot n | @dom n _ | @edge n _ _ =>
-    obtain_dep ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
+    haveₛ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
     let a : Nr_column M := ⟨t,X n,G⟩
     refine ⟨[a],rfl,?_,?_,?_⟩
     · intro b hb
@@ -50,10 +50,10 @@ theoremₛ nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · intro f read p hp
       exact (read a (.head _) p hp one).trans (h p hp)
   | @neg n φ ih =>
-    obtain_dep ⟨s,l⟩ := l
-    obtain_dep ⟨U,c⟩ := c
-    obtain_dep ⟨cs,hs,fn,dom,tail⟩ := ih s l U c check.1
-    obtain_dep ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
+    haveₛ⟨s,l⟩ := l
+    haveₛ⟨U,c⟩ := c
+    haveₛ⟨cs,hs,fn,dom,tail⟩ := ih s l U c check.1
+    haveₛ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
     let a : Nr_column M := ⟨t,X n,G⟩
     refine ⟨a::cs,congrArg (List.cons t) hs,?_,?_,?_⟩
     · intro b hb
@@ -64,11 +64,11 @@ theoremₛ nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
       exact ⟨fun p hp => (read a (.head _) p hp one).trans (h p hp),
         tail f (fun b hb => read b (.tail _ hb))⟩
   | @bin n op φ ψ ih jh =>
-    obtain_dep ⟨⟨s,l⟩,⟨v,m⟩⟩ := l
-    obtain_dep ⟨⟨U,c⟩,⟨V,e⟩⟩ := c
-    obtain_dep ⟨cs,hs,fn,dom,tail⟩ := ih s l U c check.1
-    obtain_dep ⟨ds,hd,gm,cod,tails⟩ := jh v m V e check.2.1
-    obtain_dep ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
+    haveₛ⟨⟨s,l⟩,⟨v,m⟩⟩ := l
+    haveₛ⟨⟨U,c⟩,⟨V,e⟩⟩ := c
+    haveₛ⟨cs,hs,fn,dom,tail⟩ := ih s l U c check.1
+    haveₛ⟨ds,hd,gm,cod,tails⟩ := jh v m V e check.2.1
+    haveₛ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
     let a : Nr_column M := ⟨t,X n,G⟩
     refine ⟨a::(cs++ds),?_,?_,?_,?_⟩
     · simp only [List.map_cons,List.map_append,hs,hd,nr_tags_l]
@@ -81,19 +81,19 @@ theoremₛ nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
       rcases List.mem_cons.mp hb with eq | hb
       · exact ⟨n,Nat.le_add_right ..,congrArg Nr_column.source eq⟩
       · rcases List.mem_append.mp hb with h | h
-        · obtain_dep ⟨j,jd,eq⟩ := dom b h
+        · haveₛ⟨j,jd,eq⟩ := dom b h
           exact ⟨j,Nat.le_trans jd (Nat.add_le_add_left (Nat.le_max_left ..) n),eq⟩
-        · obtain_dep ⟨j,jd,eq⟩ := cod b h
+        · haveₛ⟨j,jd,eq⟩ := cod b h
           exact ⟨j,Nat.le_trans jd (Nat.add_le_add_left (Nat.le_max_right ..) n),eq⟩
     · intro f read
       exact ⟨fun p hp => (read a (.head _) p hp one).trans (h p hp),
         tail f (fun b hb => read b (.tail _ (List.mem_append_left _ hb))),
         tails f (fun b hb => read b (.tail _ (List.mem_append_right _ hb)))⟩
   | @ex n φ ih =>
-    obtain_dep ⟨⟨s,l⟩,w⟩ := l
-    obtain_dep ⟨⟨U,c⟩,W⟩ := c
-    obtain_dep ⟨cs,hs,fn,dom,tail⟩ := ih s l U c check.1
-    obtain_dep ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
+    haveₛ⟨⟨s,l⟩,w⟩ := l
+    haveₛ⟨⟨U,c⟩,W⟩ := c
+    haveₛ⟨cs,hs,fn,dom,tail⟩ := ih s l U c check.1
+    haveₛ⟨G,g,h⟩ := nr_bit_values_l (T := T) ext sep pair zw ow ne (grid.witness n)
     let a : Nr_column M := ⟨t,X n,G⟩
     let b : Nr_column M := ⟨w,X n,W⟩
     refine ⟨a::b::cs,congrArg (fun x => t::w::x) hs,?_,?_,?_⟩
@@ -106,7 +106,7 @@ theoremₛ nr_trace_columns_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · exact ⟨n,Nat.le_add_right ..,congrArg Nr_column.source eq⟩
       · rcases List.mem_cons.mp hd with eq | hd
         · exact ⟨n,Nat.le_add_right ..,congrArg Nr_column.source eq⟩
-        · obtain_dep ⟨j,jd,eq⟩ := dom d hd
+        · haveₛ⟨j,jd,eq⟩ := dom d hd
           exact ⟨j,by simp only [Nr_formula.height_l]; omega,eq⟩
     · intro f read
       exact ⟨fun p hp => (read a (.head _) p hp one).trans (h p hp),

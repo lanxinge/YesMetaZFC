@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.GeneratedFragment
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.GeneratedNames
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用低片段判定名字落入给定集合的像
 
@@ -22,11 +23,11 @@ variable {α β η χ μ l m u' v' w' E E' B B' C J L Q s T c' r : M.Domain}
 include Z in
 theoremₛ eg_piece_exists_l (hw : M.IsOmega ω) (χ F T : M.Domain) :
     ∃ R, Eg_piece_d ω χ F T R := by
-  obtain_dep ⟨H,fin⟩ := KP.fseq_space_exists_l k (ZF.exists_powerSet Z) hw χ
+  haveₛ⟨H,fin⟩ := KP.fseq_space_exists_l k (ZF.exists_powerSet Z) hw χ
   letₛ R := ⟪p ∈ (H × T as B) |
     ∃ n ∈ ω, ∃ a, Co_inj0_d(n,χ,a) ∧ ∃ x ∈ T, kpair0_sat_l(p,a,x) ∧ Eg_hit_d(F,a,x)⟫ using I with read
   refine ⟨R,fun p => (read p).trans ⟨And.right,fun h => ⟨?_,h⟩⟩⟩
-  obtain_dep ⟨n,nw,a,inj,x,xt,tag,_⟩ := h
+  haveₛ⟨n,nw,a,inj,x,xt,tag,_⟩ := h
   exact (hB p).mpr ⟨a,(fin a).mpr ⟨n,nw,fn0_function_l k inj.1⟩,x,xt,tag⟩
 
 theoremₛ Eg_piece_d.entry_l (l : M.Models KP) (piece : Eg_piece_d ω χ F V R)
@@ -34,10 +35,10 @@ theoremₛ Eg_piece_d.entry_l (l : M.Models KP) (piece : Eg_piece_d ω χ F V R)
     Rd_entry_d q x R ↔ Eg_hit_d F q x := by
   constructor
   · rintro ⟨p,qx,pr⟩
-    obtain_dep ⟨_,_,a,_,u,_,au,hit⟩ := (piece p).mp pr
+    haveₛ⟨_,_,a,_,u,_,au,hit⟩ := (piece p).mp pr
     chaseₛ
   · intro hit
-    obtain_dep ⟨p,tag⟩ := (kp_pair_l l).total q x
+    haveₛ⟨p,tag⟩ := (kp_pair_l l).total q x
     exact ⟨p,tag,(piece p).mpr ⟨n,nw,q,inj,x,xv,tag,hit⟩⟩
 
 set_predicate Eg_inv_at_d / eg_inv_at_m (C f x s) in M :=
@@ -70,21 +71,21 @@ theoremₛ Eg_name_d.inverse_l (hw) (ob : M.IsOrdinal b)
     (xv) (xx : Rd_entry_d x z j) :
     ∃ D P, M.mem D V ∧ Ep_space_d d n D ∧ M.mem P V ∧ Eg_inverse_d D C f x P ∧
       (M.mem y z ↔ Rd_entry_d q P R) := by
-  obtain_dep ⟨nω,inj,fv,fun'⟩ := name
-  obtain_dep ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv dv nω
+  haveₛ⟨nω,inj,fv,fun'⟩ := name
+  haveₛ⟨D,Dv,space⟩ := ja_finite_space_l Z hw ob lv dv nω
   have sp : Ep_space_d d n D := fun s => (space s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
   let φ : Delta0UnarySchema 3 := {
     code := closedₛ set! (s C f x) ⟪⌜eg_inv_at_m⌝ₚ(C, f, x, s)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
   let ρ : Env M 3 := ⟨fun i => [C,f,x].get i,fun _ => X⟩
   have sat s : φ.toUnarySchema.denote ρ s ↔ Eg_inv_at_d C f x s := readₛ eg_inv_at_sat_l Z.1 ..
-  obtain_dep ⟨P,pv,read⟩ := ja_separation_l Z ob lv Dv φ ρ (by rowₛ)
+  haveₛ⟨P,pv,read⟩ := ja_separation_l Z ob lv Dv φ ρ (by rowₛ)
   have inv : Eg_inverse_d D C f x P := ⟨fun s h => ((read s).mp h).1,
     fun s sd => (read s).trans ((and_iff_right sd).trans (sat s))⟩
-  obtain_dep ⟨P',_,pp⟩ := emb.inject.1.2.2 P (vx P pv)
-  obtain_dep ⟨D',_,dd⟩ := emb.inject.1.2.2 D (vx D Dv)
-  obtain_dep ⟨C',_,cc⟩ := emb.inject.1.2.2 C (vx C cv)
-  obtain_dep ⟨g,fg,qy⟩ := val
+  haveₛ⟨P',_,pp⟩ := emb.inject.1.2.2 P (vx P pv)
+  haveₛ⟨D',_,dd⟩ := emb.inject.1.2.2 D (vx D Dv)
+  haveₛ⟨C',_,cc⟩ := emb.inject.1.2.2 C (vx C cv)
+  haveₛ⟨g,fg,qy⟩ := val
   have fn := fun'.at_l Z.1 sp
   have fn' : Fn0_d D' C' g := by
     transferₛ from fn via emb.delta using [dd,cc,fg,fn0_delta_l] reading fn0_sat_l

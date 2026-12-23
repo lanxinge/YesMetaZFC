@@ -54,15 +54,15 @@ theoremₛ mh_h_sigma1_replacement_l {ω θ K c R} (hw : M.IsOmega ω)
   intro unique a
   let dom : UnarySchema n := {code := .existsE φ.code}
   have read x : dom.denote ρ x ↔ ∃ y, φ.denote ρ x y := Iff.rfl
-  obtain_dep ⟨D,dd⟩ := mh_h_separation_l CM lim hK src dom ρ a
-  obtain_dep ⟨B,bb⟩ := mh_h_sigma1_collection_l CM hw lim wθ hK src φ sigma ρ D
+  haveₛ⟨D,dd⟩ := mh_h_separation_l CM lim hK src dom ρ a
+  haveₛ⟨B,bb⟩ := mh_h_sigma1_collection_l CM hw lim wθ hK src φ sigma ρ D
     (fun x h => (read x).mp ((dd x).mp h).2)
-  obtain_dep ⟨E,ee⟩ := mh_h_separation_l CM lim hK src φ.imageMembership (ρ.push a) B
+  haveₛ⟨E,ee⟩ := mh_h_separation_l CM lim hK src φ.imageMembership (ρ.push a) B
   refine ⟨E,fun y => (ee y).trans ?_⟩
   have sat := Formula.satisfies_imageMembership_iff ρ φ a y
   refine ⟨fun h => sat.mp h.2,fun h => ⟨?_,sat.mpr h⟩⟩
-  obtain_dep ⟨x,xa,xy⟩ := h
-  obtain_dep ⟨v,vB,xv⟩ := bb x ((dd x).mpr ⟨xa,(read x).mpr ⟨y,xy⟩⟩)
+  haveₛ⟨x,xa,xy⟩ := h
+  haveₛ⟨v,vB,xv⟩ := bb x ((dd x).mpr ⟨xa,(read x).mpr ⟨y,xy⟩⟩)
   balance [unique]
 
 /-- 同一原生替换实例逐句送过坍塌。 -/

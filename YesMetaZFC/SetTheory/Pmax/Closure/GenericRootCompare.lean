@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.GenericTerminalRank
 import YesMetaZFC.SetTheory.Pmax.Closure.HistoryImage
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderAbsolute
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionAbsolute
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_GenericConeCompare
 /-! # 同一共尾标记上的传递末行比较 -/
@@ -45,8 +46,8 @@ theoremₛ co_cone_shared_fixed_l
       (ik : It_map_d F i k f) (iu : Rd_entry_d i u C) (kv : Rd_entry_d k v C)
       (ax : Rd_entry_d a x u) : ∃ b, Rd_entry_d a b f ∧ Rd_entry_d b x v := by
     obtain ⟨iΩ,kΩ⟩ := dia.order.bound i k (dia.map_bound_l Z ik)
-    obtain_dep ⟨c,U,L,ic,sm⟩ := dia.model_l Z iΩ
-    obtain_dep ⟨e,V,W,ke,sn⟩ := dia.model_l Z kΩ
+    haveₛ⟨c,U,L,ic,sm⟩ := dia.model_l Z iΩ
+    haveₛ⟨e,V,W,ke,sn⟩ := dia.model_l Z kΩ
     haveₛ start := cone.elementary via [sm]
     haveₛ mid := dia.elementary via []
     haveₛ end₀ := cone.elementary via [sn]
@@ -58,9 +59,9 @@ theoremₛ co_cone_shared_fixed_l
       (lin : ∀ i j, M.mem j Ω → M.mem i j → Rd_entry_d i j T)
       (cone : It_cone_d I ω Ω Q F d X R C) {x} (hx : M.mem x X) :
       ∃ k, M.mem k B ∧ ∃ u a, Rd_entry_d k u C ∧ Rd_entry_d a x u := by
-    obtain_dep ⟨i,u,a,iu,ax⟩ := cone.cover x hx
-    obtain_dep ⟨k,kB,ik⟩ := cof i ((cone.domain i).mpr ⟨u,iu⟩)
-    obtain_dep ⟨v,kv⟩ := (cone.domain k).mp (sub k kB)
+    haveₛ⟨i,u,a,iu,ax⟩ := cone.cover x hx
+    haveₛ⟨k,kB,ik⟩ := cof i ((cone.domain i).mpr ⟨u,iu⟩)
+    haveₛ⟨v,kv⟩ := (cone.domain k).mp (sub k kB)
     balance [via] via [dia.map_l Z (lin i k (sub k kB) ik)]
   have align {i k f g u v a x y P₀ Q₀}
       (pf : It_map_d F i k f) (qg : It_map_d F' i k g)
@@ -69,10 +70,10 @@ theoremₛ co_cone_shared_fixed_l
       (kp : Rd_entry_d k P₀ C) (kq : Rd_entry_d k Q₀ D)
       (ax : Rd_entry_d a x u) (ay : Rd_entry_d a y v) :
       ∃ b, Rd_entry_d b x P₀ ∧ Rd_entry_d b y Q₀ := by
-    obtain_dep ⟨b,ab,bx⟩ := shift p cp pf iu kp ax
-    obtain_dep ⟨c,ac,cy⟩ := shift q cq qg iv kq ay
-    obtain_dep ⟨d,U,L,id,m⟩ := q.model_l Z ((cq.domain i).mpr ⟨v,iv⟩)
-    obtain_dep ⟨e,V,W,ke,n⟩ := q.model_l Z ((cq.domain k).mpr ⟨Q₀,kq⟩)
+    haveₛ⟨b,ab,bx⟩ := shift p cp pf iu kp ax
+    haveₛ⟨c,ac,cy⟩ := shift q cq qg iv kq ay
+    haveₛ⟨d,U,L,id,m⟩ := q.model_l Z ((cq.domain i).mpr ⟨v,iv⟩)
+    haveₛ⟨e,V,W,ke,n⟩ := q.model_l Z ((cq.domain k).mpr ⟨Q₀,kq⟩)
     haveₛ em := q.elementary via []
     exact ⟨b,bx,(em.1.1.1.2 a b c (agree a b ab) ac).symm ▸ cy⟩
   let ρ : Env M 3 := ⟨fun i => [D,C,B].get i,fun _ => B⟩
@@ -84,23 +85,23 @@ theoremₛ co_cone_shared_fixed_l
     intro x ih
     apply (sat x).mpr
     rintro y ⟨i,iB,u,v,a,iu,iv,ax,ay⟩
-    obtain_dep ⟨b,U,L,ib,m⟩ := q.model_l Z (sub i iB)
+    haveₛ⟨b,U,L,ib,m⟩ := q.model_l Z (sub i iB)
     have ym := (cq.elementary i v b U L iv ib m).1.1.output_mem_of_pairMember ay
-    obtain_dep ⟨c,V,W,ic,n⟩ := p.model_l Z (sub i iB)
+    haveₛ⟨c,V,W,ic,n⟩ := p.model_l Z (sub i iB)
     have xm := (cp.elementary i u c V W iu ic n).1.1.output_mem_of_pairMember ax
     apply Z.1.eq_of_same_members x y
     intro z
     constructor
     · intro zx
-      obtain_dep ⟨j,jB,u',a',ju',az⟩ := cover p pLin cp (tx x xm z zx)
-      obtain_dep ⟨k,kB,f,g,f',g',ik,jk,ik',_,agree,_⟩ := join i j iB jB
+      haveₛ⟨j,jB,u',a',ju',az⟩ := cover p pLin cp (tx x xm z zx)
+      haveₛ⟨k,kB,f,g,f',g',ik,jk,ik',_,agree,_⟩ := join i j iB jB
       obtain ⟨P₀,kp⟩ := (cp.domain k).mp (sub k kB)
       obtain ⟨Q₀,kq⟩ := (cq.domain k).mp (sub k kB)
-      obtain_dep ⟨a,ax,ay⟩ := align ik ik' agree iu iv kp kq ax ay
-      obtain_dep ⟨b,_,bz⟩ := shift p cp jk ju' kp az
-      obtain_dep ⟨c,U,L,kc,m⟩ := p.model_l Z (sub k kB)
-      obtain_dep ⟨d,V,W,kd,n⟩ := q.model_l Z (sub k kB)
-      obtain_dep ⟨_,sm,sn,uv⟩ := fillₛ nested via [m]
+      haveₛ⟨a,ax,ay⟩ := align ik ik' agree iu iv kp kq ax ay
+      haveₛ⟨b,_,bz⟩ := shift p cp jk ju' kp az
+      haveₛ⟨c,U,L,kc,m⟩ := p.model_l Z (sub k kB)
+      haveₛ⟨d,V,W,kd,n⟩ := q.model_l Z (sub k kB)
+      haveₛ⟨_,sm,sn,uv⟩ := nested via [m]
       haveₛ pm := cp.elementary .. kp kc m
       haveₛ qm := cq.elementary .. kq kd n
       have ba := (Smap_d.member_l I Z hw sm sx pm bz ax).mpr zx
@@ -108,15 +109,15 @@ theoremₛ co_cone_shared_fixed_l
       have wy := (Smap_d.member_l I Z hw sn sy qm bw ay).mp ba
       exact ((sat z).mp (ih z zx) w ⟨k,kB,P₀,Q₀,b,kp,kq,bz,bw⟩).symm ▸ wy
     · intro zy
-      obtain_dep ⟨j,jB,v',a',jv',az⟩ := cover q qLin cq (ty y ym z zy)
-      obtain_dep ⟨k,kB,f,g,f',g',ik,_,ik',jk',agree,_⟩ := join i j iB jB
+      haveₛ⟨j,jB,v',a',jv',az⟩ := cover q qLin cq (ty y ym z zy)
+      haveₛ⟨k,kB,f,g,f',g',ik,_,ik',jk',agree,_⟩ := join i j iB jB
       obtain ⟨P₀,kp⟩ := (cp.domain k).mp (sub k kB)
       obtain ⟨Q₀,kq⟩ := (cq.domain k).mp (sub k kB)
-      obtain_dep ⟨a,ax,ay⟩ := align ik ik' agree iu iv kp kq ax ay
-      obtain_dep ⟨b,_,bz⟩ := shift q cq jk' jv' kq az
-      obtain_dep ⟨c,U,L,kc,m⟩ := p.model_l Z (sub k kB)
-      obtain_dep ⟨d,V,W,kd,n⟩ := q.model_l Z (sub k kB)
-      obtain_dep ⟨tr,sm,sn,_⟩ := fillₛ nested via [m]
+      haveₛ⟨a,ax,ay⟩ := align ik ik' agree iu iv kp kq ax ay
+      haveₛ⟨b,_,bz⟩ := shift q cq jk' jv' kq az
+      haveₛ⟨c,U,L,kc,m⟩ := p.model_l Z (sub k kB)
+      haveₛ⟨d,V,W,kd,n⟩ := q.model_l Z (sub k kB)
+      haveₛ⟨tr,sm,sn,_⟩ := nested via [m]
       haveₛ pm := cp.elementary .. kp kc m
       haveₛ qm := cq.elementary .. kq kd n
       have ba := (Smap_d.member_l I Z hw sn sy qm bz ay).mpr zy
@@ -126,12 +127,12 @@ theoremₛ co_cone_shared_fixed_l
   refine ⟨?_,fun i iB f g u x y if₀ ig ux uy => fixed x y ⟨i,iB,f,g,u,if₀,ig,ux,uy⟩,
     fun _ => cover p pLin cp,fun _ => cover q qLin cq⟩
   intro x hx
-  obtain_dep ⟨k,kB,f,a,kf,ax⟩ := cover p pLin cp hx
-  obtain_dep ⟨g,kg⟩ := (cq.domain k).mp (sub k kB)
-  obtain_dep ⟨c,U,L,kc,m⟩ := p.model_l Z (sub k kB)
-  obtain_dep ⟨d,V,W,kd,n⟩ := q.model_l Z (sub k kB)
-  obtain_dep ⟨_,_,_,uv⟩ := fillₛ nested via []
-  obtain_dep ⟨y,hy,ay⟩ := (cq.elementary k g d V W kg kd n).1.1.2.2 a
+  haveₛ⟨k,kB,f,a,kf,ax⟩ := cover p pLin cp hx
+  haveₛ⟨g,kg⟩ := (cq.domain k).mp (sub k kB)
+  haveₛ⟨c,U,L,kc,m⟩ := p.model_l Z (sub k kB)
+  haveₛ⟨d,V,W,kd,n⟩ := q.model_l Z (sub k kB)
+  haveₛ⟨_,_,_,uv⟩ := nested via []
+  haveₛ⟨y,hy,ay⟩ := (cq.elementary k g d V W kg kd n).1.1.2.2 a
     (uv _ ((cp.elementary k f c U L kf kc m).1.1.input_mem_of_pairMember ax))
   exact (fixed x y ⟨k,kB,f,g,a,kf,kg,ax,ay⟩).symm ▸ hy
 
@@ -207,8 +208,8 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
       ∃ w, Cl_chain_archive_d ω z S.c S.k.val S.J.val S.a.val b w := by
     obtain ⟨S'⟩ := lift S
     obtain ⟨U'⟩ := lift U
-    obtain_dep ⟨_,sc,_,sk,sJ,sa⟩ := parameters S S'
-    obtain_dep ⟨w,aw,_⟩ := fillₛ cl_strength_archive_l via [empty, (moved S U S' U').mp su]
+    haveₛ⟨_,sc,_,sk,sJ,sa⟩ := parameters S S'
+    haveₛ⟨w,aw,_⟩ := cl_strength_archive_l via [empty, (moved S U S' U').mp su]
     have w' : Cl_chain_archive_d (e ω) (e z) (e S.c) (e S.k.val) (e S.J.val) (e S.a.val) (e b) w := by
       simpa only [sc,sk,sJ,sa] using aw
     exact (cl_chain_archive_pull_l (ZF.modelsKP Z) K e ei ef w').imp fun _ h => h.1
@@ -231,11 +232,11 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
     obtain ⟨S'⟩ := lift S
     obtain ⟨U'⟩ := lift U
     obtain ⟨V'⟩ := lift V
-    obtain_dep ⟨_,sc,_,sk,sJ,sa⟩ := parameters S S'
-    obtain_dep ⟨_,uc,_,uk,uJ,ua⟩ := parameters U U'
-    obtain_dep ⟨_,_,_,vk,_,_⟩ := parameters V V'
-    obtain_dep ⟨_,srow⟩ := S'.row_l Z wf hw'
-    obtain_dep ⟨_,urow⟩ := U'.row_l Z wf hw'
+    haveₛ⟨_,sc,_,sk,sJ,sa⟩ := parameters S S'
+    haveₛ⟨_,uc,_,uk,uJ,ua⟩ := parameters U U'
+    haveₛ⟨_,_,_,vk,_,_⟩ := parameters V V'
+    haveₛ⟨_,srow⟩ := S'.row_l Z wf hw'
+    haveₛ⟨_,urow⟩ := U'.row_l Z wf hw'
     have mv {b c κ J a₀ : N.Domain} {v : Fin 19 → N.Domain}
         (h : Cl_chain_archive_d ω z c κ J a₀ b v) :=
       (cl_chain_archive_image_l (ZF.modelsKP Z) K e ei ef).mp h
@@ -245,17 +246,17 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
       from by simpa only [uc,uk,uJ,ua] using mv au)
     have sw := (show Cl_chain_archive_d (e ω) (e z) S'.c S'.k.val S'.J.val S'.a.val (e c) _
       from by simpa only [sc,sk,sJ,sa] using mv aw)
-    obtain_dep ⟨⟨t,ht,restrict⟩,img,_⟩ := cl_chain_archive_join_l CM wf hw' empty S' U' V' srow urow
+    haveₛ⟨⟨t,ht,restrict⟩,img,_⟩ := cl_chain_archive_join_l CM wf hw' empty S' U' V' srow urow
       ((moved S U S' U').mp su) ((moved U V U' V').mp uv) sv uw sw
     have edge := ht
-    obtain_dep ⟨b,_,c,tag,cG⟩ := ht
+    haveₛ⟨b,_,c,tag,cG⟩ := ht
     obtain ⟨c₀,_,rfl⟩ := (ef (w 4) c).mp cG
     obtain ⟨_,⟨t₀,rfl⟩⟩ := cl_pair_coordinates_l e ef tag
     have kt := (co_history_leg_iff_l W Z e ei ef).mpr (uk.symm ▸ vk.symm ▸ edge)
     refine ⟨⟨j t₀,(co_history_leg_iff_l W ZE j ji jf).mp kt,?_⟩,(entry ..).mp ((entry' ..).mpr img)⟩
     intro x y
     have coords {f : N.Domain} (h : Rd_entry_d x y (j f)) : (∃ a, j a = x) ∧ (∃ b, j b = y) := by
-      obtain_dep ⟨b,tag,bf⟩ := h
+      haveₛ⟨b,tag,bf⟩ := h
       obtain ⟨b₀,_,rfl⟩ := (jf f b).mp bf
       balance [cl_pair_coordinates_l]
     have read (a b : N.Domain) : Rd_entry_d (j a) (j b) (j t₀) ↔
@@ -273,8 +274,8 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
       E.TransitiveSet (j (w 12)) ∧ Smem_d I (j (w 11)) (j (w 12)) (j (w 13)) ∧
       Rd_entry_d (j V.k.val) (j (w 11)) L ∧ It_map_d F (j z) (j V.k.val) (j (w 14)) ∧
       Co_history_stage_same_d (j V.k.val) (j (w 3)) L (j (w 4)) F (j (w 5)) H := by
-    obtain_dep ⟨_,srow⟩ := S.row_l W nwf hw
-    obtain_dep ⟨_,_,_,_,hh,last,tip,tr,sm,zj,_,_⟩ := cl_chain_archive_read_l W hw S V srow aw
+    haveₛ⟨_,srow⟩ := S.row_l W nwf hw
+    haveₛ⟨_,_,_,_,hh,last,tip,tr,sm,zj,_,_⟩ := cl_chain_archive_read_l W hw S V srow aw
     haveₛ read := Sg.prefixes via [(image_member_l j ji jf).mpr last.predecessor_mem]
     have order := hh.diagram.order.forward _ _ (hh.diagram.map_bound_l W zj)
     exact ⟨image_transitive_l j jf tr,by balance [image_smem_l] ,
@@ -288,72 +289,72 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
     have pr := trans P Q U pq qr
     have ps := trans P U V pr rs
     have qs := trans Q U V qr rs
-    obtain_dep ⟨a,aa⟩ := archive P U pr
-    obtain_dep ⟨b,bb⟩ := archive Q U qr
-    obtain_dep ⟨c,cc⟩ := archive U V rs
-    obtain_dep ⟨d,dd⟩ := archive P V ps
-    obtain_dep ⟨f,ff⟩ := archive Q V qs
-    obtain_dep ⟨⟨g,gg,restrict₀⟩,_⟩ := fillₛ triple via [pr]
-    obtain_dep ⟨⟨h,hh,restrict₁⟩,_⟩ := triple Q U V qr rs bb cc ff
+    haveₛ⟨a,aa⟩ := archive P U pr
+    haveₛ⟨b,bb⟩ := archive Q U qr
+    haveₛ⟨c,cc⟩ := archive U V rs
+    haveₛ⟨d,dd⟩ := archive P V ps
+    haveₛ⟨f,ff⟩ := archive Q V qs
+    haveₛ⟨⟨g,gg,restrict₀⟩,_⟩ := triple via [pr]
+    haveₛ⟨⟨h,hh,restrict₁⟩,_⟩ := triple Q U V qr rs bb cc ff
     have lt := (image_member_l j ji jf).mpr (co_strength_height_strict_l W U V rs)
-    obtain_dep ⟨_,_,_,_,m₀⟩ := marker P V hp gs ps dd
-    obtain_dep ⟨_,_,_,_,m₁⟩ := marker Q V hq gs qs ff
+    haveₛ⟨_,_,_,_,m₀⟩ := marker P V hp gs ps dd
+    haveₛ⟨_,_,_,_,m₁⟩ := marker Q V hq gs qs ff
     have gr' := (m₀.arrows _ (.inr lt) _).mp gg
     have hr' := (m₁.arrows _ (.inr lt) _).mp hh
-    obtain_dep ⟨_,sa,pa,_,_⟩ := marker P U hp gr pr aa
-    obtain_dep ⟨tb,sb,qb,qf,_⟩ := marker Q U hq gr qr bb
-    obtain_dep ⟨_,own⟩ := triple P Q U pq qr av bb aa
+    haveₛ⟨_,sa,pa,_,_⟩ := marker P U hp gr pr aa
+    haveₛ⟨tb,sb,qb,qf,_⟩ := marker Q U hq gr qr bb
+    haveₛ⟨_,own⟩ := triple P Q U pq qr av bb aa
     haveₛ em := hq.history.diagram.elementary via
       [hq.history.first, (image_smem_l j ji jf K (ZF.modelsKP ZE) Q.src).1, sb.1]
     have aB := em.1.1.output_mem_of_pairMember own
-    obtain_dep ⟨_,sd,pd,_,_⟩ := marker P V hp gs ps dd
+    haveₛ⟨_,sd,pd,_,_⟩ := marker P V hp gs ps dd
     haveₛ pg := hp.history.diagram.elementary via [sa.1, sd.1]
     exact ⟨g,h,gr',hr',fun x y xy =>
       (restrict₁ x y).mpr ⟨tb _ aB _ (by chaseₛ),(restrict₀ _ _).mp xy |>.2⟩⟩
-  obtain_dep ⟨C,CΩ,cof,readC⟩ := hq.markers
-  obtain_dep ⟨_,_,_,_,d₀,S₀,P₀,_,_,_,tX,sX,pcone,_,zp,_,_,_,_⟩ := hp.terminal
-  obtain_dep ⟨_,_,_,_,d₁,S₁,P₁,_,_,_,tY,sY,qcone,_,zq,_,_,_,_⟩ := hq.terminal
+  haveₛ⟨C,CΩ,cof,readC⟩ := hq.markers
+  haveₛ⟨_,_,_,_,d₀,S₀,P₀,_,_,_,tX,sX,pcone,_,zp,_,_,_,_⟩ := hp.terminal
+  haveₛ⟨_,_,_,_,d₁,S₁,P₁,_,_,_,tY,sY,qcone,_,zq,_,_,_,_⟩ := hq.terminal
   let psrc := image_smem_l j ji jf K (ZF.modelsKP ZE) P.src
   let qsrc := image_smem_l j ji jf K (ZF.modelsKP ZE) Q.src
   haveₛ fq := qcone.elementary .. zq hq.history.first qsrc.1
-  obtain_dep ⟨_,prow⟩ := P.row_l W nwf hw
-  obtain_dep ⟨ownV,_,_,ideal_eq,_⟩ := cl_chain_archive_read_l W hw P Q prow av
+  haveₛ⟨_,prow⟩ := P.row_l W nwf hw
+  haveₛ⟨ownV,_,_,ideal_eq,_⟩ := cl_chain_archive_read_l W hw P Q prow av
   have own : E.mem (j (v 12)) (j Q.D) := (image_member_l j ji jf).mpr (ownV 12)
   chaseₛ [fq.1] at (j (v 12)) as ⟨B₀,bY,β⟩
   have rows {i} (hi : E.mem i C) :
       ∃ c D R d V S f, Rd_entry_d i c Q₀ ∧ Rd_entry_d i d Q₁ ∧
         E.TransitiveSet D ∧ E.TransitiveSet V ∧ Smem_d I c D R ∧ Smem_d I d V S ∧
         It_map_d F₁ (j z) i f ∧ Rd_entry_d (j (v 12)) D f := by
-    obtain_dep ⟨r,gr,U,qr,rfl⟩ := (readC i).mp hi
+    haveₛ⟨r,gr,U,qr,rfl⟩ := (readC i).mp hi
     haveₛ pr := trans via []
-    obtain_dep ⟨a,aa⟩ := archive P U pr
-    obtain_dep ⟨b,bb⟩ := archive Q U qr
-    obtain_dep ⟨ta,sa,pa,_,_⟩ := marker P U hp gr pr aa
-    obtain_dep ⟨tb,sb,qb,qf,_⟩ := marker Q U hq gr qr bb
+    haveₛ⟨a,aa⟩ := archive P U pr
+    haveₛ⟨b,bb⟩ := archive Q U qr
+    haveₛ⟨ta,sa,pa,_,_⟩ := marker P U hp gr pr aa
+    haveₛ⟨tb,sb,qb,qf,_⟩ := marker Q U hq gr qr bb
     balance via [(fillₛ triple via [])]
-  obtain_dep ⟨incl,fix,pcov,qcov⟩ := co_cone_shared_fixed_l ZE ow hp.history.diagram hq.history.diagram hp.history.linear
+  haveₛ⟨incl,fix,pcov,qcov⟩ := co_cone_shared_fixed_l ZE ow hp.history.diagram hq.history.diagram hp.history.linear
     hq.history.linear pcone qcone sX sY tX tY CΩ cof
     (fun i hi c D R d V S ic id m n => by
-      obtain_dep ⟨c',D',R',d',V',S',f,pa,qb,ta,tb,sa,sb,qf,own⟩ := rows hi
+      haveₛ⟨c',D',R',d',V',S',f,pa,qb,ta,tb,sa,sb,qf,own⟩ := rows hi
       chaseₛ [hq.history.diagram, hq.history.first] as aB : E.mem D' V'
       have ec := hp.history.diagram.model_function.2 _ _ _ ic pa
       have ed := hq.history.diagram.model_function.2 _ _ _ id qb
-      obtain_dep ⟨hD,hR⟩ := smdl_unique_l I (ec ▸ m) sa.1
-      obtain_dep ⟨hV,hS⟩ := smdl_unique_l I (ed ▸ n) sb.1
+      haveₛ⟨hD,hR⟩ := smdl_unique_l I (ec ▸ m) sa.1
+      haveₛ⟨hV,hS⟩ := smdl_unique_l I (ed ▸ n) sb.1
       exact ⟨hD.symm ▸ ta,ec.symm ▸ hD.symm ▸ hR.symm ▸ sa,
         ed.symm ▸ hV.symm ▸ hS.symm ▸ sb,hD.symm ▸ hV.symm ▸ fun x hx => tb _ aB x hx⟩)
     (fun i k hi hk => by
-      obtain_dep ⟨r,gr,U,qr,rfl⟩ := (readC i).mp hi
-      obtain_dep ⟨s,gs,V,qs,rfl⟩ := (readC k).mp hk
-      obtain_dep ⟨t,gt,W₀,rt,st⟩ := hp.directed r s gr gs U V
-      obtain_dep ⟨f,f',hf,hf',ff⟩ := joint U W₀ gr gt qr rt
-      obtain_dep ⟨g,g',hg,hg',gg⟩ := joint V W₀ gs gt qs st
+      haveₛ⟨r,gr,U,qr,rfl⟩ := (readC i).mp hi
+      haveₛ⟨s,gs,V,qs,rfl⟩ := (readC k).mp hk
+      haveₛ⟨t,gt,W₀,rt,st⟩ := hp.directed r s gr gs U V
+      haveₛ⟨f,f',hf,hf',ff⟩ := joint U W₀ gr gt qr rt
+      haveₛ⟨g,g',hg,hg',gg⟩ := joint V W₀ gs gt qs st
       balance via [])
   -- 每个上方共尾标记都把旧载体的像读为对应下方模型；末行也保持这条等式。
   have read_row {i f g} (hi : E.mem i C) (if₀ : Rd_entry_d i f P₀) (ig : Rd_entry_d i g P₁) :
       ∃ c D d V S, Smem_d I d V S ∧ Smap_d I (j ω) c d₀ D X f ∧ Smap_d I (j ω) d d₁ V Y g ∧
         E.MemberSubset D V ∧ Rd_entry_d D B₀ g := by
-    obtain_dep ⟨c,D,R,d,V,S,h,ic,id,_,tr,sd,sv,zh,dh⟩ := rows hi
+    haveₛ⟨c,D,R,d,V,S,h,ic,id,_,tr,sd,sv,zh,dh⟩ := rows hi
     haveₛ em := hq.history.diagram.elementary via [hq.history.first, qsrc.1, sv.1]
     chaseₛ as Dv : E.mem D V
     haveₛ cm := qcone.elementary via [sv.1]
@@ -363,34 +364,34 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
   have carrier : B₀ = X := ZE.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro hx
-      obtain_dep ⟨i,hi,g,a,ig,ax⟩ := qcov x (tY B₀ bY x hx)
+      haveₛ⟨i,hi,g,a,ig,ax⟩ := qcov x (tY B₀ bY x hx)
       obtain ⟨f,if₀⟩ := (pcone.domain i).mp (CΩ i hi)
-      obtain_dep ⟨c,D,d,V,S,sv,pm,qm,_,DB⟩ := read_row hi if₀ ig
+      haveₛ⟨c,D,d,V,S,sv,pm,qm,_,DB⟩ := read_row hi if₀ ig
       have aD := (Smap_d.member_l I ZE ow sv sY qm ax DB).mpr hx
-      obtain_dep ⟨y,hy,ay⟩ := pm.1.1.2.2 a aD
+      haveₛ⟨y,hy,ay⟩ := pm.1.1.2.2 a aD
       balance [fix]
     · intro hx
-      obtain_dep ⟨i,hi,f,a,if₀,ax⟩ := pcov x hx
-      obtain_dep ⟨g,ig⟩ := (qcone.domain i).mp (CΩ i hi)
-      obtain_dep ⟨c,D,d,V,S,sv,pm,qm,sub,DB⟩ := read_row hi if₀ ig
+      haveₛ⟨i,hi,f,a,if₀,ax⟩ := pcov x hx
+      haveₛ⟨g,ig⟩ := (qcone.domain i).mp (CΩ i hi)
+      haveₛ⟨c,D,d,V,S,sv,pm,qm,sub,DB⟩ := read_row hi if₀ ig
       chaseₛ as aD : E.mem a D
-      obtain_dep ⟨y,_,ay⟩ := qm.1.1.2.2 a (sub a aD)
+      haveₛ⟨y,_,ay⟩ := qm.1.1.2.2 a (sub a aD)
       exact (fix i hi f g a x y if₀ ig ax ay).symm ▸ (Smap_d.member_l I ZE ow sv sY qm ay DB).mp aD
-  obtain_dep ⟨r,gr,U,qr,_⟩ := hq.directed q q gq gq Q Q
+  haveₛ⟨r,gr,U,qr,_⟩ := hq.directed q q gq gq Q Q
   haveₛ pr := trans via []
-  obtain_dep ⟨a,aa⟩ := archive P U pr
-  obtain_dep ⟨b,bb⟩ := archive Q U qr
-  obtain_dep ⟨_,sv,pv,zv,_⟩ := marker P Q hp gq pq av
-  obtain_dep ⟨_,sa,pa,_,mk⟩ := marker P U hp gr pr aa
-  obtain_dep ⟨_,sb,qb,zr,_⟩ := marker Q U hq gr qr bb
-  obtain_dep ⟨⟨g,gg,restrict⟩,_⟩ := fillₛ triple via []
+  haveₛ⟨a,aa⟩ := archive P U pr
+  haveₛ⟨b,bb⟩ := archive Q U qr
+  haveₛ⟨_,sv,pv,zv,_⟩ := marker P Q hp gq pq av
+  haveₛ⟨_,sa,pa,_,mk⟩ := marker P U hp gr pr aa
+  haveₛ⟨_,sb,qb,zr,_⟩ := marker Q U hq gr qr bb
+  haveₛ⟨⟨g,gg,restrict⟩,_⟩ := triple via []
   have edge := (mk.arrows _ (.inr ((image_member_l j ji jf).mpr (co_strength_height_strict_l W Q U qr))) _).mp gg
   have mark := (readC _).mpr ⟨r,gr,U,qr,rfl⟩
   have kk := CΩ _ mark
   have qi := (hp.history.diagram.model_domain _).mpr ⟨_,pv⟩
-  obtain_dep ⟨f,qf⟩ := (pcone.domain _).mp qi
-  obtain_dep ⟨h,rh⟩ := (pcone.domain _).mp kk
-  obtain_dep ⟨l,rl⟩ := (qcone.domain _).mp kk
+  haveₛ⟨f,qf⟩ := (pcone.domain _).mp qi
+  haveₛ⟨h,rh⟩ := (pcone.domain _).mp kk
+  haveₛ⟨l,rl⟩ := (qcone.domain _).mp kk
   haveₛ fp := pcone.elementary .. zp hp.history.first psrc.1
   haveₛ fv := hp.history.diagram.elementary via [hp.history.first, psrc.1, sv.1]
   haveₛ fr := hq.history.diagram.elementary via [hq.history.first, qsrc.1, sb.1]
@@ -398,41 +399,41 @@ theoremₛ co_generic_root_compare_l (CM : M.Models ZFC)
   haveₛ fn := qcone.elementary .. rl qb sb.1
   have comp {x y u} (xy : Rd_entry_d x y (j (v 14))) (yu : Rd_entry_d y u u₁) : Rd_entry_d x u u₀ := by
     have yV := fv.1.1.output_mem_of_pairMember xy
-    obtain_dep ⟨s,sB,ys⟩ := fr.1.1.2.2 y (by chaseₛ)
+    haveₛ⟨s,sB,ys⟩ := fr.1.1.2.2 y (by chaseₛ)
     have ys' := (restrict y s).mpr ⟨yV,ys⟩
     haveₛ gm := hp.history.diagram.elementary via [sv.1, sa.1]
-    obtain_dep ⟨x',_,sx'⟩ := fe.1.1.2.2 s (by chaseₛ)
-    obtain_dep ⟨u',_,su'⟩ := fn.1.1.2.2 s sB
+    haveₛ⟨x',_,sx'⟩ := fe.1.1.2.2 s (by chaseₛ)
+    haveₛ⟨u',_,su'⟩ := fn.1.1.2.2 s sB
     have eq := fq.1.1.1.2 y u' u (qcone.commute _ _ _ _ _ zr zq rl _ _ _ ys su') yu
     have xu := (fix _ mark h l s x' u rh rl sx' (eq ▸ su')) ▸ sx'
     exact pcone.commute _ _ _ _ _ zv zp qf _ _ _ xy (pcone.commute _ _ _ _ _ edge qf rh _ _ _ ys' xu)
   have commute : It_comp_d (j (v 14)) u₁ u₀ := by
     refine ⟨fp.1.1.1.1,fun x u => ⟨?_,fun ⟨y,xy,yu⟩ => comp xy yu⟩⟩
     intro xu
-    obtain_dep ⟨y,yV,xy⟩ := fv.1.1.2.2 x (by chaseₛ)
-    obtain_dep ⟨w,_,yw⟩ := fq.1.1.2.2 y (image_transitive_l j jf Q.transitive _ own _ yV)
+    haveₛ⟨y,yV,xy⟩ := fv.1.1.2.2 x (by chaseₛ)
+    haveₛ⟨w,_,yw⟩ := fq.1.1.2.2 y (image_transitive_l j jf Q.transitive _ own _ yV)
     exact ⟨y,xy,fp.1.1.1.2 x w u (comp xy yw) xu ▸ yw⟩
   have trQ := image_transitive_l j jf Q.transitive
   have wQ : N.mem ω Q.D := by simpa only [Q.omega_eq] using Q.w.property
-  obtain_dep ⟨ι,ιQ,inj⟩ := co_hc_root_count_l W P Q.src Q.transitive Q.kpD wQ pq.1
+  haveₛ⟨ι,ιQ,inj⟩ := co_hc_root_count_l W P Q.src Q.transitive Q.kpD wQ pq.1
   have injE := image_injection_l j ji jf (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) inj
-  obtain_dep ⟨pfix,fixP,_⟩ := fq.countable_fixed_l ZE ow trQ tY qsrc sY
+  haveₛ⟨pfix,fixP,_⟩ := fq.countable_fixed_l ZE ow trQ tY qsrc sY
     ((image_member_l j ji jf).mpr wQ) ((image_member_l j ji jf).mpr (pq.member_l W))
     (image_transitive_l j jf P.transitive) ((image_member_l j ji jf).mpr ιQ) injE
-  obtain_dep ⟨u,_,vu⟩ := fq.1.1.2.2 (j (v 14)) ((image_member_l j ji jf).mpr (ownV 14))
+  haveₛ⟨u,_,vu⟩ := fq.1.1.2.2 (j (v 14)) ((image_member_l j ji jf).mpr (ownV 14))
   have utyped := (fq.function_l ZE ow trQ tY qsrc sY pfix (carrier ▸ β) vu).mp
     (fn0_of_function_l (ZF.modelsKP ZE) fv.1.1)
   have eq : u = u₀ := utyped.ext_l ZE.1 (fn0_of_function_l (ZF.modelsKP ZE) fp.1.1) (by
     intro a aP
-    obtain_dep ⟨b,bV,ab⟩ := fv.1.1.2.2 a aP
-    obtain_dep ⟨c,_,bc⟩ := fq.1.1.2.2 b (trQ _ own _ bV)
+    haveₛ⟨b,bV,ab⟩ := fv.1.1.2.2 a aP
+    haveₛ⟨c,_,bc⟩ := fq.1.1.2.2 b (trQ _ own _ bV)
     exact ⟨c,(fq.entry_l ZE ow trQ tY qsrc sY (fixP a aP) bc vu).mp ab,comp ab bc⟩)
   refine ⟨incl,carrier ▸ β,commute,eq ▸ vu,?_⟩
-  obtain_dep ⟨_,_,_,cert,shape⟩ := av
+  haveₛ⟨_,_,_,cert,shape⟩ := av
   have jv : Rd_entry_d P.J.val (v 15) (v 14) := shape.2.2.1 ▸
     (show Rd_entry_d (v 8) (v 15) (v 14) from cert.2.2.2.2.2.2.1)
-  obtain_dep ⟨J,_,jJ⟩ := fq.1.1.2.2 (j (v 15)) ((image_member_l j ji jf).mpr (ownV 15))
-  obtain_dep ⟨L,_,jL⟩ := fq.1.1.2.2 (j Q.J.val) ((image_member_l j ji jf).mpr Q.J.property)
+  haveₛ⟨J,_,jJ⟩ := fq.1.1.2.2 (j (v 15)) ((image_member_l j ji jf).mpr (ownV 15))
+  haveₛ⟨L,_,jL⟩ := fq.1.1.2.2 (j Q.J.val) ((image_member_l j ji jf).mpr Q.J.property)
   refine ⟨J,L,comp ((entry ..).mp jv) jJ,jL,?_⟩
   let ρ : Env N 3 := ⟨fun i => [v 15,v 12,v 18].get i,fun _ => v 15⟩
   let η : Env E 3 := image_env_l j ρ

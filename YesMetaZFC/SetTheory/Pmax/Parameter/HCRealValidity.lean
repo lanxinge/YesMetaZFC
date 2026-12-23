@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Parameter.HCRealRelation
 import YesMetaZFC.SetTheory.Collapse.RelationSequence
 import YesMetaZFC.SetTheory.Collapse.RelationIso
 import YesMetaZFC.SetTheory.InnerModel.Relative.RealTemplateSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有根实数码的模板合法性与内部坍塌 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -101,7 +102,7 @@ private theoremₛ kc_desc_target_l {ω f g b D R c} (hw : M.IsOmega ω)
     (cf : Fn0_d ω ω c) (read : Kc_rel_d f g b D R) (h : Wf_desc_d R c) : Fn0_d ω D c := by
   apply cf.retarget_l
   intro i x ix
-  obtain_dep ⟨j,step,jw⟩ := hw.1.2 i (cf.bound_l ix).1
+  haveₛ⟨j,step,jw⟩ := hw.1.2 i (cf.bound_l ix).1
   chaseₛ [cf] at j as ⟨y,_,jy⟩
   exact (read.carrier x).mpr ((read.edges y x).mp (h i j x y step ix jy)).2.1
 
@@ -184,7 +185,7 @@ theoremₛ kc_valid_truth_l {ω z A B f g b D R} (hw) (dc : Dc_d I ω)
     (hz zw Breal ff sub read) :
     Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) ↔ Kc_valid_d z D R :=
   ⟨fun h => by
-    obtain_dep ⟨root,ext,no⟩ := (kc_valid_test_l Z.1 hw hz zw Breal ff sub read).mp h
+    haveₛ⟨root,ext,no⟩ := (kc_valid_test_l Z.1 hw hz zw Breal ff sub read).mp h
     exact ⟨root,ext,wf_of_no_desc_l Z dc no⟩,fun h => h.truth_l Z hw hz zw Breal ff sub read⟩
 
 /-- 实数模板接受的每个码都产生实际传递集、同构图和根的值。 -/
@@ -194,9 +195,9 @@ theoremₛ kc_collapse_l {ω z A B f g b} (hw dc hz zw Breal)
     ∃ D R Y F x, M.MemberSubset D ω ∧ Kc_rel_d f g b D R ∧ Kc_valid_d z D R ∧
       M.TransitiveSet Y ∧ M.IsSetBijectionFromTo I F D Y ∧ Rd_entry_d z x F ∧
       ∀ i j a c, Rd_entry_d i a F → Rd_entry_d j c F → (Kc_edge_d f g b i j ↔ M.mem a c) := by
-  obtain_dep ⟨D,R,_,sub,read⟩ := fillₛ kc_relation_decode_l via []
+  haveₛ⟨D,R,_,sub,read⟩ := kc_relation_decode_l via []
   have h := (kc_valid_truth_l Z hw dc hz zw Breal index.fst sub read).mp valid
-  obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) h.wf h.ext
+  haveₛ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) h.wf h.ext
   chaseₛ [bij, h.root] at z as ⟨x,_,root⟩
   exact_pack ⟨D,R,Y,F,x,sub,read,h,trans,bij,root,fun i j a c ia jc =>
     (read.edges i j).symm.trans (edges i j a c ia jc)⟩
@@ -211,11 +212,11 @@ theoremₛ kc_collapse_alternative_l .. (hw dc hz zw index real)
       M.TransitiveSet Y ∧ M.IsSetBijectionFromTo I F D Y ∧ Rd_entry_d z x F ∧
       ∀ i j a c, Rd_entry_d i a F → Rd_entry_d j c F → (Kc_edge_d f g b i j ↔ M.mem a c) := by
   classical
-  obtain_dep ⟨D,R,_,sub,read⟩ := fillₛ kc_relation_decode_l via []
+  haveₛ⟨D,R,_,sub,read⟩ := kc_relation_decode_l via []
   let ρ : Env M 3 := ⟨fun i => [f,g,b].get i,fun _ => ω⟩
   have sh : M.mem z D ∧ Wc_ext_d D R := by balance [Iff.mp, kc_shape_sat_l, Z.1, index.fst]
   by_cases wf : Wf_rel_d D R
-  · obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) wf sh.2
+  · haveₛ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) wf sh.2
     chaseₛ [bij] at z as ⟨x,_,root⟩
     exact .inr ⟨D,R,Y,F,x,sub,read,sh.1,trans,bij,root,fun i j a c ia jc =>
       (read.edges i j).symm.trans (edges i j a c ia jc)⟩

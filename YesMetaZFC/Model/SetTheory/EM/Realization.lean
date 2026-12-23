@@ -43,23 +43,23 @@ theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
     · chaseₛ
     · balance via []
     · balance via []
-  obtain_dep ⟨q, Q, hq⟩ := qt_map_exists_l hZF D E
-  obtain_dep ⟨v, hv, commute, _⟩ := qt_descend_l hZF hq.function
+  haveₛ⟨q, Q, hq⟩ := qt_map_exists_l hZF D E
+  haveₛ⟨v, hv, commute, _⟩ := qt_descend_l hZF hq.function
     (fun B hB => (hq.range B).mp hB) hf (by
       intro s t B x y hs ht hx hy
-      obtain_dep ⟨z, hz, hz'⟩ := (kernel s t).mp ((hq.kernel_l hZF.1 eqv hs ht).mp rfl)
+      haveₛ⟨z, hz, hz'⟩ := (kernel s t).mp ((hq.kernel_l hZF.1 eqv hs ht).mp rfl)
       balance [Eq.trans, single, (single t z y hz' hy)])
   have vsingle := (fn0_function_l (ZF.modelsKP hZF) hv).1.2
   have repr B x (hx : Rd_entry_d B x v) : ∃ t, Rd_entry_d t B q ∧ Rd_entry_d t x f := by
     chaseₛ [hq]
   have inj B C x (hB : Rd_entry_d B x v) (hC : Rd_entry_d C x v) : B = C := by
-    obtain_dep ⟨s, hs, hx⟩ := repr B x hB
-    obtain_dep ⟨t, ht, hy⟩ := repr C x hC
+    haveₛ⟨s, hs, hx⟩ := repr B x hB
+    haveₛ⟨t, ht, hy⟩ := repr C x hC
     balance [Iff.mpr, hq.kernel_l, hZF.1, ((kernel s t).mpr ⟨x, hx, hy⟩)]
   obtainₛ S, hS, spec := ⟪B, C ∈ Q | ∃ x y, Rd_entry_d(B, x, v) ∧ Rd_entry_d(C, y, v) ∧ Rd_entry_d(x, y, R)⟫ using I
   refine_pack ⟨E, q, Q, v, S, kernel, eqv, hq, hv, commute, inj, ?_, ?_⟩
   · intro p hp
-    obtain_dep ⟨B, C, hBC⟩ := hS.1 p hp
+    haveₛ⟨B, C, hBC⟩ := hS.1 p hp
     have hs := (spec B C).mp ⟨p, hBC, hp⟩
     exact ⟨B, hs.1, C, hs.2.1, hBC⟩
   · chaseₛ
@@ -143,13 +143,13 @@ structure Et_flat_d (ω c X u B C T S D f : M.Domain) : Prop where
 theoremₛ et_flat_exists_l (hZF : M.Models ZF) {ω X u B} (hω : M.IsOmega ω)
     (c : M.Domain) (hu : M.mem u X) (hB : M.MemberSubset B X) :
     ∃ C T S D f, Et_flat_d I ω c X u B C T S D f := by
-  obtain_dep ⟨C, P, T, A, K, w⟩ := wsk_exists_l I hZF hω c hu
+  haveₛ⟨C, P, T, A, K, w⟩ := wsk_exists_l I hZF hω c hu
   obtainₛ S from ZF.fseq_space_exists_l I hZF hω B
   letₛ D := ⟪T × S⟫ using I
   have sub : M.MemberSubset D A := by
     intro p hp
-    obtain_dep ⟨t, ht, s, hs, code⟩ := (hD p).mp hp
-    obtain_dep ⟨n, hn, fn⟩ := (hS s).mp hs
+    haveₛ⟨t, ht, s, hs, code⟩ := (hD p).mp hp
+    haveₛ⟨n, hn, fn⟩ := (hS s).mp hs
     exact (w.domain p).mpr ⟨t, ht, s, (w.params s).mpr ⟨n, hn, fn.mono_target_l I hB⟩, code⟩
   letₛ f := ⟪K ↾ D⟫ using I
   refine_pack ⟨C, T, S, D, f, hu, hB, w.codes, w.labels, hS, hD,
@@ -164,8 +164,8 @@ theoremₛ et_realized_exists_l (hZF) ..
     let I := kp_pair_l (ZF.modelsKP hZF)
     ∃ C T S D f E q Q v P,
       Et_flat_d I ω c X u B C T S D f ∧ Et_quotient_d D f X R E q Q v P := by
-  obtain_dep ⟨C, T, S, D, f, h⟩ := et_flat_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω c hu hB
-  obtain_dep ⟨E, q, Q, v, P, quotient⟩ := et_quotient_exists_l hZF (fn0_of_function_l (ZF.modelsKP hZF) h.graph) R
+  haveₛ⟨C, T, S, D, f, h⟩ := et_flat_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω c hu hB
+  haveₛ⟨E, q, Q, v, P, quotient⟩ := et_quotient_exists_l hZF (fn0_of_function_l (ZF.modelsKP hZF) h.graph) R
   exact_pack ⟨C, T, S, D, f, E, q, Q, v, P, h, quotient⟩
 
 omit I in
@@ -179,11 +179,11 @@ theoremₛ et_membership_exists_l (hZF) {ω X u B}
       (_root_.WellFounded M.mem →
         _root_.WellFounded (fun a b : {x : M.Domain // M.mem x Q} => Rd_entry_d a.val b.val P)) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l I hZF (X := X) ⟨u, hB u hu⟩
-  obtain_dep ⟨C, T, S, D, f, E, q, Q, v, P, terms, quotient⟩ := et_realized_exists_l hZF hω c R (hB u hu) hB
+  haveₛ⟨c, R, hc, hr⟩ := smdl_membership_l I hZF (X := X) ⟨u, hB u hu⟩
+  haveₛ⟨C, T, S, D, f, E, q, Q, v, P, terms, quotient⟩ := et_realized_exists_l hZF hω c R (hB u hu) hB
   have wf : Wf_rel_d X R := by
     intro Y _ hn
-    obtain_dep ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
+    haveₛ⟨a, ha, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
     exact ⟨a, ha, fun b hb hba => minimal b hb ((hr b a).mp hba).2.2⟩
   refine_pack ⟨c, R, C, T, S, D, f, E, q, Q, v, P, ⟨hc, hr⟩, terms, quotient, quotient.wf_l hZF wf, ?_⟩
   intro hw

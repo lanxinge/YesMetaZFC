@@ -28,7 +28,7 @@ theoremₛ left_l : Good (fun p x => ∃ y, KPair_d M p x y) := by
   · rintro ⟨_, _, y, _, h⟩
     exact ⟨y, h⟩
   · rintro ⟨y, h⟩
-    obtain_dep ⟨s, sp, ys⟩ := (kpair_union_l M h y).mpr (.inr rfl)
+    haveₛ⟨s, sp, ys⟩ := (kpair_union_l M h y).mpr (.inr rfl)
     exact ⟨s, sp, y, ys, h⟩
 
 theoremₛ right_l : Good (fun p y => ∃ x, KPair_d M p x y) := by
@@ -40,7 +40,7 @@ theoremₛ right_l : Good (fun p y => ∃ x, KPair_d M p x y) := by
   constructor
   · balance via []
   · rintro ⟨x, h⟩
-    obtain_dep ⟨s, sp, xs⟩ := (kpair_union_l M h x).mpr (.inl rfl)
+    haveₛ⟨s, sp, xs⟩ := (kpair_union_l M h x).mpr (.inl rfl)
     exact ⟨s, sp, x, xs, h⟩
 
 theoremₛ valid_l : Good (fun p _ => Ri_valid_d p) :=
@@ -53,7 +53,7 @@ theoremₛ split_l :
   have ex (p : M.Domain) :
       ∃ x y, (Ri_valid_d p → KPair_d M p x y) ∧ (¬ Ri_valid_d p → x = p ∧ y = p) := by
     by_cases h : Ri_valid_d p
-    · obtain_dep ⟨x, y, pair⟩ := h
+    · haveₛ⟨x, y, pair⟩ := h
       exact ⟨x, y, fun _ => pair, fun hn => (hn ⟨x, y, pair⟩).elim⟩
     · exact ⟨p, p, fun hp => (h hp).elim, fun _ => ⟨rfl, rfl⟩⟩
   obtainₛ f from Classical.axiomOfChoice ex
@@ -85,7 +85,7 @@ theoremₛ split_l :
 /-- 任意两个标签由一个有序对给出。故只需验证同一自由变量上的代入。 -/
 theoremₛ bind_l (P : M.Domain → M.Domain → Prop)
     (test : ∀ f g, Var f → Var g → Good (fun x _ => P (f x) (g x))) : Good P := by
-  obtain_dep ⟨f, g, hf, hg, read⟩ := t.split_l Z
+  haveₛ⟨f, g, hf, hg, read⟩ := t.split_l Z
   have h := ((t.left_l Z).flip_l t).comp_l t ((test f g hf hg).and_l t (t.right_l Z))
   refine h.congr_l ?_
   intro x xl y yl
@@ -93,7 +93,7 @@ theoremₛ bind_l (P : M.Domain → M.Domain → Prop)
   · rintro ⟨p, _, ⟨y', q⟩, val, x', r⟩
     balance [read]
   · intro val
-    obtain_dep ⟨p, q⟩ := I.total x y
+    haveₛ⟨p, q⟩ := I.total x y
     obtain ⟨e, e'⟩ := read p x y q
     exact ⟨p, t.pair xl yl q, ⟨y, q⟩, e.symm ▸ e'.symm ▸ val, x, q⟩
 
@@ -102,7 +102,7 @@ end Rj_algebra_d
 include Z t in
 theoremₛ Rj_expr_d.pair_l (a : Var f) (b : Var g) :
     ∃ h : M.Domain → M.Domain, Var h ∧ ∀ x, KPair_d M (h x) (f x) (g x) := by
-  obtain_dep ⟨h, read⟩ := Classical.axiomOfChoice (fun x => I.total (f x) (g x))
+  haveₛ⟨h, read⟩ := Classical.axiomOfChoice (fun x => I.total (f x) (g x))
   have left := ((t.left_l Z).flip_l t).pre_l t a
   have right := ((t.right_l Z).flip_l t).pre_l t b
   refine ⟨h, ⟨fun x xl => t.pair (a.into x xl) (b.into x xl) (read x), (left.and_l t right).congr_l ?_⟩, read⟩

@@ -15,13 +15,13 @@ include z z' ei ef in
 theoremₛ pf_map_image_l {ω F g} (r : Pf_map_d I ω F g) : Pf_map_d J (e ω) (e F) (e g) := by
   refine ⟨image_function_l (hEN := z'.1) (hPN := KP.exists_pair (ZF.modelsKP z')) e ei ef r.function,?_,?_⟩
   · intro s t n st nw fs
-    obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
+    haveₛ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
     obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
     haveₛ ft := r.length .. st₀ nw₀ ((rq_fn_image_l z z' e ei ef n₀ ω s₀).mpr fs)
     balance [Iff.mp, rq_fn_image_l]
   · intro s t u v st uv sub
-    obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
-    obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 u v).mp uv
+    haveₛ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 s t).mp st
+    haveₛ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef r.function.1.1 u v).mp uv
     exact (image_subset_iff_l e ei ef).mpr (fillₛ r.mono .. st₀ uv₀ ((image_subset_iff_l e ei ef).mp sub))
 
 include z z' ei ef in
@@ -37,7 +37,7 @@ theoremₛ Tp_prefix_pull_d.image_l {ω P Q F K g T R} (pull : Tp_prefix_pull_d 
   have rel {n A s : M.Domain} (f : Fn0_d n A s) := (fn0_function_l kp f).1.1
   have node (b : M.Domain) (bF : M.mem b F) :
       Tp_pull_node_d ω P Q g T b ↔ Tp_pull_node_d (e ω) (e P) (e Q) (e g) (e T) (e b) := by
-    obtain_dep ⟨k,_,bf⟩ := (space b).mp bF
+    haveₛ⟨k,_,bf⟩ := (space b).mp bF
     constructor
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩
       exact_pack ⟨e n,em.mpr nw,e s,e t,e v,e w,by balance [Iff.mp, rq_fn_image_l] ,
@@ -47,9 +47,9 @@ theoremₛ Tp_prefix_pull_d.image_l {ω P Q F K g T R} (pull : Tp_prefix_pull_d 
         by balance [Iff.mp, rq_zip_image_l, rel]⟩
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩
       obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
-      obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 s t).mp st
+      haveₛ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 s t).mp st
       obtain ⟨w₀,wT₀,rfl⟩ := (ef T w).mp wT
-      obtain_dep ⟨l,v₀,_,fv₀,eq,rfl⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l kp' fv]
+      haveₛ⟨l,v₀,_,fv₀,eq,rfl⟩ := image_finite_function_pull_l via [fn0_function_l kp' fv]
       have el := ei eq
       subst l
       have fs₀ := (rq_fn_image_l z z' e ei ef n₀ ω s₀).mpr fs
@@ -62,7 +62,7 @@ theoremₛ Tp_prefix_pull_d.image_l {ω P Q F K g T R} (pull : Tp_prefix_pull_d 
   constructor
   · intro bR
     obtain ⟨b₀,br,rfl⟩ := (ef R b).mp bR
-    obtain_dep ⟨bF,h⟩ := (pull b₀).mp br
+    haveₛ⟨bF,h⟩ := (pull b₀).mp br
     balance [em.mpr]
   · rintro ⟨bF,h⟩
     obtain ⟨b₀,bF₀,rfl⟩ := (ef F b).mp bF

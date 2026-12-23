@@ -22,25 +22,25 @@ theoremₛ co_history_height_prefix_l {ω z c κ J α T Q G H β}
     (oβ : M.IsOrdinal β) (sub : M.MemberSubset β α) (zβ : M.mem z β) :
     ∃ T' Q' G' H', Co_trans_history_d Z ω z c κ J β T' Q' G' H' ∧
       ∀ i a, Rd_entry_d i a Q' ↔ M.mem i β ∧ Rd_entry_d i a Q := by
-  obtain_dep ⟨T',ord,inc,read⟩ := il_order_prefix_l Z h.diagram.order oβ sub
-  obtain_dep ⟨Q',G',diag,_,_,rows,arrows⟩ := fillₛ il_diagram_prefix_l via [h.diagram]
+  haveₛ⟨T',ord,inc,read⟩ := il_order_prefix_l Z h.diagram.order oβ sub
+  haveₛ⟨Q',G',diag,_,_,rows,arrows⟩ := il_diagram_prefix_l via [h.diagram]
   obtainₛ H', hf := ⟪H ↾ β⟫ using I
   have step : Il_input_successors_d Z ω β Q' G' z κ J H' := by
     refine ⟨⟨hf.1,fun i u v iu iv => h.steps.1.2 i u v ((hf.2 i u).mp iu).2 ((hf.2 i v).mp iv).2⟩,?_⟩
     intro i k iβ s
-    obtain_dep ⟨u,iu,check⟩ := h.steps.2 i k (sub i iβ) s
+    haveₛ⟨u,iu,check⟩ := h.steps.2 i k (sub i iβ) s
     refine ⟨u,(hf.2 i u).mpr ⟨iβ,iu⟩,?_⟩
     intro p a b d X R e Y S j zp ka jb kd src ie dst kj
     balance [check, ((arrows z k p).mp zp).2, ((rows k d).mp kd).2, ((rows i e).mp ie).2,
       ((arrows k i j).mp kj).2]
   have limits : Il_input_limits_d Z β Q' G' := by
     intro i a X R iβ lim ia dst y yX
-    obtain_dep ⟨k,ki,f,x,kf,xy⟩ := h.limits i a X R (sub i iβ) lim ((rows i a).mp ia).2 dst y yX
+    haveₛ⟨k,ki,f,x,kf,xy⟩ := h.limits i a X R (sub i iβ) lim ((rows i a).mp ia).2 dst y yX
     exact_pack ⟨k,ki,f,x,(arrows k i f).mpr ⟨iβ,kf⟩,xy⟩
   refine_pack ⟨T',Q',G',H',⟨diag,fun i j jβ ij => (read i j).mpr ⟨h.linear i j (sub j jβ) ij,jβ⟩,
     (rows z c).mpr ⟨zβ,h.first⟩,?_,step,limits,?_⟩,rows⟩
   · intro i iβ
-    obtain_dep ⟨a,X,R,ia,tr,src⟩ := h.rows i (sub i iβ)
+    haveₛ⟨a,X,R,ia,tr,src⟩ := h.rows i (sub i iβ)
     balance via []
   · intro i u iu
     exact ⟨((hf.2 i u).mp iu).1,(h.filter_index i u ((hf.2 i u).mp iu).2).2⟩
@@ -70,8 +70,8 @@ theoremₛ cl_history_small_height_l {ω Ω z c X R κ J P α T Q G H i β D c�
   have sub : M.MemberSubset β α := fun j hj => ((end' j).mp hj).elim
     (hist.diagram.order.ordinal.transitive i iα j) (fun eq => (Z.1.eq_of_same_members j i eq).symm ▸ iα)
   have zβ := oβ.empty_mem_of_nonempty K ⟨i,end'.predecessor_mem⟩ zero
-  obtain_dep ⟨T',Q',G',H',pre,read⟩ := fillₛ co_history_height_prefix_l via []
-  obtain_dep ⟨δ,oδ,δD,limit⟩ := fillₛ il_height_stage_l via []
+  haveₛ⟨T',Q',G',H',pre,read⟩ := co_history_height_prefix_l via []
+  haveₛ⟨δ,oδ,δD,limit⟩ := il_height_stage_l via []
   exact ⟨δ,oδ,δD,fun a Y S ia model trY =>
     limit T' Q' G' H' a Y S pre ((read i a).mpr ⟨end'.predecessor_mem,ia⟩) model trY⟩
 
@@ -84,13 +84,13 @@ theoremₛ cl_history_height_model_below_l {ω Ω z c X R κ J P α T Q G H γ i
       ∀ a Y S, Rd_entry_d i a Q → Smem_d I a Y S → M.TransitiveSet Y →
         ∀ β, M.IsOrdinal β → M.MemberSubset β Y → M.mem β δ := by
   have oi := lim.1.mem iγ
-  obtain_dep ⟨β,oβ,s⟩ := KP.ordinal_successor_l K oi
-  obtain_dep ⟨j,jγ,ij⟩ := lim.2.2 i iγ
+  haveₛ⟨β,oβ,s⟩ := KP.ordinal_successor_l K oi
+  haveₛ⟨j,jγ,ij⟩ := lim.2.2 i iγ
   have bj : M.MemberSubset β j := fun x hx => ((s x).mp hx).elim
     ((lim.1.mem jγ).transitive i ij x) (fun e => (Z.1.eq_of_same_members x i e).symm ▸ ij)
   have bγ : M.mem β γ := (ordinal_subset_cases_l K oβ (lim.1.mem jγ) bj).elim
     (fun eq => eq.symm ▸ jγ) (lim.1.transitive j jγ β)
-  obtain_dep ⟨δ,oδ,δD,lt⟩ := cl_history_small_height_l CM wf hw zero root iter tr src native small cD
+  haveₛ⟨δ,oδ,δD,lt⟩ := cl_history_small_height_l CM wf hw zero root iter tr src native small cD
     ((height β oβ).mpr bγ) hist iα s (fun j jb => γΩ j (lim.1.transitive β bγ j jb))
   balance via []
 
@@ -101,9 +101,9 @@ theoremₛ cl_history_height_model_fixed_l ..
     ∃ f, It_map_d G z γ f ∧ Rd_entry_d κ γ f := by
   refine_balance [cl_history_height_fixed_l]
   intro i a Y S iγ ia dst b bY ob
-  obtain_dep ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src native small cD height hist
+  haveₛ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src native small cD height hist
     (hist.diagram.order.ordinal.transitive γ γα i iγ) lim iγ (fun j hj => .inr (γΩ j hj))
-  obtain_dep ⟨Y',S',trY,model⟩ := hist.model_l Z ia
+  haveₛ⟨Y',S',trY,model⟩ := hist.model_l Z ia
   have yy := (smdl_unique_l I model.1 dst.1).1
   exact lim.1.transitive δ δγ b (lt a Y S ia dst (yy ▸ trY) b ob ((yy ▸ trY).memberSubset bY))
 
@@ -126,10 +126,10 @@ theoremₛ cl_root_real_seed_l {ω c X R} (hw : M.IsOmega ω) (tr : M.Transitive
     ∃ x B S, Rc_read_d I ω x c ∧ (∀ y, M.mem y B ↔ y = x) ∧ Tc_d B S ∧ M.CardinalLessOrEqual I S ω := by
   obtainₛ f, id := ⟪idₛ(ω)⟫ using I
   have inf : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,⟨f,id.1⟩⟩
-  obtain_dep ⟨A,tA,cA,xA,pA⟩ := ZF.h_pair_container_l Z hw inf tr size
+  haveₛ⟨A,tA,cA,xA,pA⟩ := ZF.h_pair_container_l Z hw inf tr size
   have rA : M.MemberSubset R A := by
     intro p pr
-    obtain_dep ⟨a,b,pair⟩ := model.2.2.1 p pr
+    haveₛ⟨a,b,pair⟩ := model.2.2.1 p pr
     have ab := model.2.2.2 a b ⟨p,pair,pr⟩
     balance [pA, ab.1, ab.2]
   letₛ E := ⟪(A ∪ {X} as D) ∪ {R}⟫ with add'
@@ -138,14 +138,14 @@ theoremₛ cl_root_real_seed_l {ω c X R} (hw : M.IsOmega ω) (tr : M.Transitive
   have tE : M.TransitiveSet E := fun a ae b ab => (add' b).mpr (.inl
     (((add' a).mp ae).elim (fun h => tD a h b ab) (fun e => (hD b).mpr (.inl (rA b (e ▸ ab))))))
   haveₛ cnt := ZF.countable_insert_l via [Z, ZF.countable_insert_l I Z hw cA hD]
-  obtain_dep ⟨T,tT,cT,_,pT⟩ := ZF.h_pair_container_l Z hw inf tE cnt
+  haveₛ⟨T,tT,cT,_,pT⟩ := ZF.h_pair_container_l Z hw inf tE cnt
   have cT' := pT c X R ((add' X).mpr (.inl ((hD X).mpr (.inr rfl)))) ((add' R).mpr (.inr rfl)) model.1
-  obtain_dep ⟨x,code⟩ := rc_read_exists_l Z hw tT cT' cT
+  haveₛ⟨x,code⟩ := rc_read_exists_l Z hw tT cT' cT
   obtainₛ B, single := ⟪{x}⟫
   obtainₛ o, empty := ⟪∅[M]⟫
   have bω := ZF.countable_insert_l I Z hw (ZF.exists_inclusionInjection Z I (fun y hy => (empty y hy).elim))
     (fun y => (single y).trans (or_iff_right (empty y)).symm)
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l I Z B
   have sω := tc_reals_bound_l CM hw inf (fun y hy => (single y).mp hy ▸ rc_read_binary_l Z code) bω tc
   balance via []
 
@@ -160,7 +160,7 @@ theoremₛ cl_relative_source_l {ω x c S α D : M.Domain} (hw)
   have H := ZF.models_kpi_l Z
   haveₛ tr := ja_transitive_l via []
   have xD := ja_seed_l S H lev x xS
-  obtain_dep ⟨d,R,p,m⟩ := smdl_membership_l I Z ⟨x,xD⟩
+  haveₛ⟨d,R,p,m⟩ := smdl_membership_l I Z ⟨x,xD⟩
   let src : Smem_d I d D R := ⟨p,m⟩
   let N := smdl_structure_l I (R := R) src.1.2.1
   let f : (rt_model_l D dn).Domain → N.Domain := fun a => a
@@ -176,7 +176,7 @@ theoremₛ cl_relative_source_l {ω x c S α D : M.Domain} (hw)
   have ew := ww.eq_l Z.1 hw
   let b : N.Domain := ⟨x,xD⟩
   have rc : Rc_read_d I (e w) (e b) c := ew.symm ▸ code
-  obtain_dep ⟨y,_,ey⟩ := rc_read_pull_l W Z e ei ef (b := b) ow rc
+  haveₛ⟨y,_,ey⟩ := rc_read_pull_l W Z e ei ef (b := b) ow rc
   exact_pack ⟨tr,by balance [ja_countable_l] ,ey ▸ y.property,d,R,src,nZ⟩
 
 /-- 用相对层的实码恢复原根，再对同一历史应用实际小坍缩及解析秩。 -/
@@ -189,7 +189,7 @@ theoremₛ cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D :
     (hist : Co_trans_history_d Z ω z c κ J α T Q G H)
     (γα : M.mem γ α) (lim : M.IsLimitOrdinal γ) (γΩ : M.MemberSubset γ Ω) :
     ∃ f, It_map_d G z γ f ∧ Rd_entry_d κ γ f := by
-  obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := fillₛ cl_relative_source_l via [code, lev, native]
+  haveₛ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l via [code, lev, native]
   balance [cl_history_height_model_fixed_l]
 
 /-- 用较高的相对层界定指定行的整个真实序数截口。 -/
@@ -199,8 +199,8 @@ theoremₛ cl_relative_stage_below_l {ω Ω z c X R κ J P α T Q G H i γ x S �
     (iα : M.mem i α) (lim) (iγ : M.mem i γ) (γΩ)
     (ia : Rd_entry_d i a Q) (dst : Smem_d I a Y R₁) (trY : M.TransitiveSet Y) :
     ∃ β, M.IsOrdinal β ∧ M.mem β γ ∧ ∀ y, M.mem y β ↔ M.mem y Y ∧ M.IsOrdinal y := by
-  obtain_dep ⟨tr,small,cD,d,R',src,nZ⟩ := fillₛ cl_relative_source_l via [code, lev, native]
-  obtain_dep ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src nZ small cD height hist iα lim iγ
+  haveₛ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l via [code, lev, native]
+  haveₛ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src nZ small cD height hist iα lim iγ
     (fun j hj => .inr (γΩ j hj))
   obtainₛ β, cut := ⟪y ∈ Y | Ord(y)⟫ via₀ K
   have oβ : M.IsOrdinal β := KP.ordinal_of_transitive_l K

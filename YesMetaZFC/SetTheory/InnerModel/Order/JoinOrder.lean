@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Join
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 端延拓链之并的良序性
 
@@ -13,8 +14,8 @@ variable {M : Structure.{u}}
 theoremₛ Rw_end_d.relation_subset_l (hE : Extensional M) {A S U R}
     (h : Rw_end_d A S U R) (hb : Rw_bound_d A S) : M.MemberSubset S R := by
   intro p hpS
-  obtain_dep ⟨x, hx, y, hy, hp⟩ := hb p hpS
-  obtain_dep ⟨q, hq, hqR⟩ := (h.2 x y hy).mpr ⟨hx, p, hp, hpS⟩
+  haveₛ⟨x, hx, y, hy, hp⟩ := hb p hpS
+  haveₛ⟨q, hq, hqR⟩ := (h.2 x y hy).mpr ⟨hx, p, hp, hpS⟩
   exact kpair_unique_l M hE hq hp ▸ hqR
 
 theoremₛ rw_join_top_l (hE) {X U R V S : M.Domain}
@@ -56,15 +57,15 @@ theoremₛ rw_join_wellorder_l (hKP : M.Models KP) ..
   have rel : Rw_rel_d (fun x y => Rd_entry_d x y R) U R := by
     intro p; constructor
     · intro hp
-      obtain_dep ⟨A, S, ha, hpS⟩ := (rp_union_entry_l hr p).mp hp
-      obtain_dep ⟨x, y, hp⟩ := (ho A S ha).linear.1 p hpS
+      haveₛ⟨A, S, ha, hpS⟩ := (rp_union_entry_l hr p).mp hp
+      haveₛ⟨x, y, hp⟩ := (ho A S ha).linear.1 p hpS
       have hxy := hb A S ha x y ⟨p, hp, hpS⟩
       exact_pack ⟨x, (bound A S ha).1 x hxy.1, y, (bound A S ha).1 y hxy.2, hp, entry A S ha x y ⟨p, hp, hpS⟩⟩
     · rintro ⟨x, _, y, _, hp, q, hq, hqR⟩
       exact kpair_unique_l M hKP.1 hq hp ▸ hqR
   have cmp x (hx : M.mem x U) y (hy : M.mem y U) : x = y ∨ Rd_entry_d x y R ∨ Rd_entry_d y x R := by
-    obtain_dep ⟨A, S, ha, hxA⟩ := member x hx
-    obtain_dep ⟨B, T, ht, hyB⟩ := member y hy
+    haveₛ⟨A, S, ha, hxA⟩ := member x hx
+    haveₛ⟨B, T, ht, hyB⟩ := member y hy
     have localcmp D Q hD hxD hyD := ((ho D Q hD).linear.2.2 x hxD y hyD).elim
       (fun he => Or.inl (hKP.1.eq_of_same_members x y he))
       (fun h => Or.inr (h.imp (entry D Q hD x y) (entry D Q hD y x)))
@@ -73,18 +74,18 @@ theoremₛ rw_join_wellorder_l (hKP : M.Models KP) ..
   refine ⟨rel.wellorder_l hKP ?_ ?_ cmp ?_, fun x y h =>
     ⟨((rel.entry_l hKP).mp h).1, ((rel.entry_l hKP).mp h).2.1⟩⟩
   · intro x hx hxx
-    obtain_dep ⟨A, S, ha, hxA⟩ := member x hx
+    haveₛ⟨A, S, ha, hxA⟩ := member x hx
     exact (ho A S ha).linear.2.1.1 x hxA (((bound A S ha).2 x x hxA).mp hxx).2
   · intro x _ y _ z hz hxy hyz
-    obtain_dep ⟨A, S, ha, hzA⟩ := member z hz
+    haveₛ⟨A, S, ha, hzA⟩ := member z hz
     have hy := ((bound A S ha).2 y z hzA).mp hyz
     have hx := ((bound A S ha).2 x y hy.1).mp hxy
     exact entry A S ha x z ((ho A S ha).linear.2.1.2 x hx.1 y hy.1 z hzA hx.2 hy.2)
   · intro Y hy hn
     obtain ⟨y, hyY⟩ := hn
-    obtain_dep ⟨A, S, ha, hyA⟩ := member y (hy y hyY)
+    haveₛ⟨A, S, ha, hyA⟩ := member y (hy y hyY)
     obtainₛ D, hd := ⟪z ∈ Y | z ∈ A⟫
-    obtain_dep ⟨m, hmD, hm⟩ := (ho A S ha).least D (fun x hx => ((hd x).mp hx).2) ⟨y, (hd y).mpr ⟨hyY, hyA⟩⟩
+    haveₛ⟨m, hmD, hm⟩ := (ho A S ha).least D (fun x hx => ((hd x).mp hx).2) ⟨y, (hd y).mpr ⟨hyY, hyA⟩⟩
     obtain ⟨hmY, hmA⟩ := (hd m).mp hmD
     refine ⟨m, hmY, fun x hxY => ?_⟩
     classical

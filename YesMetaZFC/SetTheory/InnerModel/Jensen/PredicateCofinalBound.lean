@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFirstCollapse
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Injection
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 旧高度上无界的部分图会压小高度
 
@@ -40,10 +41,10 @@ theoremₛ ja_cofinal_injection_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ
     delta0 := deltaₛ co_inj0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => κ,fun _ => κ⟩
   have sat f ξ : φ.toBinarySchema.denote ρ f ξ ↔ Co_inj0_d ξ κ f := readₛ co_inj0_sat_l Z.1 ..
-  obtain_dep ⟨F,fy,fF,row⟩ := ja_uniform_l Z ob ly ty xy φ ρ (fun _ => ky)
+  haveₛ⟨F,fy,fF,row⟩ := ja_uniform_l Z ob ly ty xy φ ρ (fun _ => ky)
     (fun ξ hξ => (small ξ hξ).imp fun f a => ⟨a.1,(sat f ξ).mpr a.2⟩)
   have at' ξ f (e : Rd_entry_d ξ f F) := (co_inj0_iff_l k).mp ((sat f ξ).mp (row ξ f e))
-  obtain_dep ⟨Q,h,qy,hy,sq,inj⟩ := fillₛ ja_square_into_l via []
+  haveₛ⟨Q,h,qy,hy,sq,inj⟩ := ja_square_into_l via []
   have pair : Ra_pairing_d k κ Q h := ⟨sq,inj⟩
   let ψ : Delta0BinarySchema 7 := {
     code := closedₛ set! (x r κ θ X g F Q h) ⟪⌜ra_cf_label_m⌝ₚ(κ, θ, X, g, F, Q, h, r, x)⟫
@@ -53,17 +54,17 @@ theoremₛ ja_cofinal_injection_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ
   let σ : Env M 7 := ⟨fun i => [κ,θ,X,g,F,Q,h].get i,fun _ => κ⟩
   have read r x : ψ.toBinarySchema.denote σ r x ↔ Ra_cf_label_d κ θ X g F Q h r x :=
     readₛ ra_cf_label_sat_l Z.1 ..
-  obtain_dep ⟨H,hy',fh,out⟩ := ja_uniform_l Z ob ly ty ky ψ σ (by rowₛ) (by
+  haveₛ⟨H,hy',fh,out⟩ := ja_uniform_l Z ob ly ty ky ψ σ (by rowₛ) (by
       intro x xt
-      obtain_dep ⟨i,ik,ξ,hξ,ig,hx⟩ := un x xt
-      obtain_dep ⟨f,fx,ξf⟩ := fF.2.1 ξ hξ
-      obtain_dep ⟨j,jk,xj⟩ := (at' ξ f ξf).1.2.2 x hx
-      obtain_dep ⟨r,rk,label⟩ := pair.label_l ik jk
+      haveₛ⟨i,ik,ξ,hξ,ig,hx⟩ := un x xt
+      haveₛ⟨f,fx,ξf⟩ := fF.2.1 ξ hξ
+      haveₛ⟨j,jk,xj⟩ := (at' ξ f ξf).1.2.2 x hx
+      haveₛ⟨r,rk,label⟩ := pair.label_l ik jk
       exact ⟨r,rk,(read r x).mpr ⟨i,ik,ξ,hξ,f,fx,j,jk,ig,ξf,xj,label⟩⟩)
   refine ⟨H,hy',fn0_function_l k fh,?_⟩
   intro x y r xr yr
-  obtain_dep ⟨i,_,ξ,_,f,_,j,_,ig,ξf,xj,p⟩ := (read r x).mp (out x r xr)
-  obtain_dep ⟨i',_,η,_,f',_,j',_,ig',ηf,yj,q⟩ := (read r y).mp (out y r yr)
+  haveₛ⟨i,_,ξ,_,f,_,j,_,ig,ξf,xj,p⟩ := (read r x).mp (out x r xr)
+  haveₛ⟨i',_,η,_,f',_,j',_,ig',ηf,yj,q⟩ := (read r y).mp (out y r yr)
   obtain ⟨rfl,rfl⟩ := pair.label_inj_l p q
   obtain rfl := fn.2 i ξ η ig ig'
   obtain rfl := (fn0_function_l k fF).1.2 ξ f f' ξf ηf
@@ -74,8 +75,8 @@ include Z in
 theoremₛ ja_graph_bound_l (oa : M.IsOrdinal a) (lx : Ja_value_d A a X) (ht : Ra_height_d θ X)
     (gx : M.mem g X) :
     ∃ d, M.mem d θ ∧ ∀ i ξ, Rd_entry_d i ξ g → M.IsOrdinal ξ → M.mem ξ d := by
-  obtain_dep ⟨T,tx,tr,gt⟩ := ja_transitive_enclosure_l Z lx gx
-  obtain_dep ⟨d,dx,ord⟩ := ja_ordinal_part_l Z oa lx tx
+  haveₛ⟨T,tx,tr,gt⟩ := ja_transitive_enclosure_l Z lx gx
+  haveₛ⟨d,dx,ord⟩ := ja_ordinal_part_l Z oa lx tx
   have od := KP.ordinal_of_transitive_l k (A := d)
     (fun x xd y yx => (ord y).mpr ⟨tr x ((ord x).mp xd).1 y yx,((ord x).mp xd).2.mem yx⟩)
     (fun x xd => ((ord x).mp xd).2)
@@ -91,15 +92,15 @@ theoremₛ Ra_power_cut_d.bounded_l (hw) (lk : M.IsLimitOrdinal κ)
     rcases KP.ordinal_trichotomy_l k oa s.ordinal with eq | ac | ca
     · subst c
       obtain rfl := ja_value_unique_l K lx s.level
-      obtain_dep ⟨d,dt,bound⟩ := ja_graph_bound_l Z oa lx ht gu
-      obtain_dep ⟨i,_,ξ,hξ,e,h⟩ := un d dt
+      haveₛ⟨d,dt,bound⟩ := ja_graph_bound_l Z oa lx ht gu
+      haveₛ⟨i,_,ξ,hξ,e,h⟩ := un d dt
       exact KP.mem_irrefl_d k d ((lim.1.mem dt).transitive ξ (bound i ξ e (lim.1.mem hξ)) d h)
     · have xu := ja_value_mem_l K ac lx s.level
       have ku := ja_value_trans_l K s.level X xu κ ((ht κ).mp kt).1
-      obtain_dep ⟨δ,du,ord⟩ := ja_ordinal_part_l Z s.ordinal s.level xu
+      haveₛ⟨δ,du,ord⟩ := ja_ordinal_part_l Z s.ordinal s.level xu
       have tu : M.mem θ U := Z.1.eq_of_same_members δ θ (fun x => (ord x).trans (ht x).symm) ▸ du
-      obtain_dep ⟨f,fu,inj⟩ := fillₛ ja_cofinal_injection_l via [s.ordinal, s.level]
-      obtain_dep ⟨r,ru,rf,onto,_⟩ := ja_retract_l Z s.ordinal s.level ku tu lim.2.1 fu inj
+      haveₛ⟨f,fu,inj⟩ := ja_cofinal_injection_l via [s.ordinal, s.level]
+      haveₛ⟨r,ru,rf,onto,_⟩ := ja_retract_l Z s.ordinal s.level ku tu lim.2.1 fu inj
       balance [s.no_collapse_l]
     · exact KP.mem_irrefl_d k c (s.above c ca)
   apply Classical.byContradiction
@@ -108,7 +109,7 @@ theoremₛ Ra_power_cut_d.bounded_l (hw) (lk : M.IsLimitOrdinal κ)
   intro x xt
   apply Classical.byContradiction
   intro low
-  obtain_dep ⟨b,bt,xb⟩ := lim.2.2 x xt
+  haveₛ⟨b,bt,xb⟩ := lim.2.2 x xt
   apply bad
   refine ⟨b,bt,fun i ξ ik ξt e => ?_⟩
   rcases lim.1.compare_eq_l Z.1 ξt xt with eq | lt | gt

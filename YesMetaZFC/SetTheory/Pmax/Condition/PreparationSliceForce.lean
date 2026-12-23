@@ -6,6 +6,7 @@ import YesMetaZFC.Model.Forcing.Ground.LocalExtension
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.Forcing.Truth.ClosedTruth
 import YesMetaZFC.Model.SetTheory.ProjectReflection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationSliceTruth
 /-! # 在背景扩张中读取原遗传片段的力迫真值 -/
@@ -47,7 +48,7 @@ theoremₛ co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
     have h := check_ind_l M Z ψ η (fun y ih => (sat y).mpr fun hy => step ⟨y,hy⟩ (fun z zy =>
       (sat z.val).mp (ih z.val ((mem z ⟨y,hy⟩).mp zy)) z.property)) a.val
     exact (sat a.val).mp h a.property
-  obtain_dep ⟨t,ht,_,_⟩ := check_weak_l L k sep ind ((mem b B).mpr hb) x
+  haveₛ⟨t,ht,_,_⟩ := check_weak_l L k sep ind ((mem b B).mpr hb) x
   have inj : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   haveₛ image := image_check_l .. inj (smem_full_l I src tr) k Z.1 ht
   exact ⟨t,ht,image,check_name_l M (check_range_l M Z) hb image⟩
@@ -90,7 +91,7 @@ theoremₛ co_slice_eval_l .. (hw lim wχ hH src) {B R z}
         (fun e => pn (Subtype.ext e)) ?_)
       intro q qp
       obtain ⟨w,rfl⟩ := pick qp.1
-      obtain_dep ⟨r,rw,h⟩ := dense w ((below w p).mpr qp)
+      haveₛ⟨r,rw,h⟩ := dense w ((below w p).mpr qp)
       exact ⟨r.val,(below r w).mp rw,(atomEq hs ht r).mp h⟩
   let V (t : L.Domain) (x : F.Domain) := Qval_d M B.val R.val z.val U t.val x.val
   have rd : Name_read_d (B := B) (R := R) (z := z) (U := fun p => U p.val) V := {
@@ -98,14 +99,14 @@ theoremₛ co_slice_eval_l .. (hw lim wχ hH src) {B R z}
       obtainₛ x from name_value_l (R := R.val) (z := z.val) (U := U) ((atomName t).mp ht)
       exact ⟨⟨x,(get x).mpr ⟨t.val,t.property,hx⟩⟩,hx⟩
     cover x := by
-      obtain_dep ⟨t,th,tx⟩ := (get x.val).mp x.property
+      haveₛ⟨t,th,tx⟩ := (get x.val).mp x.property
       exact ⟨⟨t,th⟩,(atomName ⟨t,th⟩).mpr (qval_name_l tx),tx⟩
     unique hx hy := Subtype.ext (qval_unique_l hx hy)
     mem_truth := by
       intro s t x y sx ty
       have mem p := smem_mem_force_l CM hw lim wχ hH src.1 src.2 B R z p s t (qval_name_l sx) (qval_name_l ty)
       refine ⟨fun ⟨p,hp,h⟩ => (qval_mem_forcing_l O Z g sx ty).mp ⟨p.val,hp,(mem p).mp h⟩,fun h => ?_⟩
-      obtain_dep ⟨p,hp,h⟩ := (qval_mem_forcing_l O Z g sx ty).mpr h
+      haveₛ⟨p,hp,h⟩ := (qval_mem_forcing_l O Z g sx ty).mpr h
       obtain ⟨q,rfl⟩ := pick (g.proper p hp).1
       exact ⟨q,hp,(mem q).mpr h⟩
     eq_eval := by
@@ -114,7 +115,7 @@ theoremₛ co_slice_eval_l .. (hw lim wχ hH src) {B R z}
       have ht := qval_name_l ty
       refine ⟨regular hs ht,fun ⟨p,hp,h⟩ => ?_,fun h => ?_⟩
       · exact Subtype.ext ((qval_eq_l O Z g sx ty).mp ⟨p.val,hp,(atomEq hs ht p).mp h⟩)
-      · obtain_dep ⟨p,hp,h⟩ := (qval_eq_l O Z g sx ty).mpr (congrArg (fun a : F.Domain => a.val) h)
+      · haveₛ⟨p,hp,h⟩ := (qval_eq_l O Z g sx ty).mpr (congrArg (fun a : F.Domain => a.val) h)
         obtain ⟨q,rfl⟩ := pick (g.proper p hp).1
         exact ⟨q,hp,(atomEq hs ht q).mpr h⟩ }
   exact formula_eval_core_l loc k.1 (mh_h_separation_l CM lim hH src) gen rd
@@ -176,17 +177,17 @@ theoremₛ co_slice_countable_force_l (enum : Nat → M.Domain) (onto : Function
       (fun i => .bound i.succ) rfl (fun _ => rfl)).mp hξ
     haveₛ e := co_slice_eval_l via [val]
     exact ⟨e.1,e.2.mpr sat⟩
-  obtain_dep ⟨U,g,pu⟩ := fillₛ internal_generic_l via []
+  haveₛ⟨U,g,pu⟩ := internal_generic_l via []
   apply Classical.byContradiction
   intro no
   have r := (realized g pu).1
-  obtain_dep ⟨q,qp,neg⟩ := regular_neg_witness_l r ((mem p B).mpr hp) (fun h => hz (congrArg Subtype.val h)) no
+  haveₛ⟨q,qp,neg⟩ := regular_neg_witness_l r ((mem p B).mpr hp) (fun h => hz (congrArg Subtype.val h)) no
   have below := smem_below_l I src.1 src.2 tr B R z
   have q₀ := (below q p).mp qp
-  obtain_dep ⟨G,g,qG⟩ := internal_generic_l O enum onto q₀.1 q₀.2.1
-  obtain_dep ⟨_,s,sG,hs⟩ := realized g (fillₛ g.upward via [q₀.2.2])
+  haveₛ⟨G,g,qG⟩ := internal_generic_l O enum onto q₀.1 q₀.2.1
+  haveₛ⟨_,s,sG,hs⟩ := realized g (fillₛ g.upward via [q₀.2.2])
   have loc := g.ground_pull_l k Z.1 Subtype.val inj full (B := B) (R := R) (z := z)
-  obtain_dep ⟨u,uG,uq,us⟩ := loc.directed q s qG sG
+  haveₛ⟨u,uG,uq,us⟩ := loc.directed q s qG sG
   have u₀ := loc.proper u uG
   exact neg u ⟨u₀.1,u₀.2,uq⟩ (r.1 s u (loc.proper s sG).1 ⟨u₀.1,u₀.2,us⟩ hs)
 
@@ -214,7 +215,7 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
     (fun j => by simp only [u,Fin.addCases_left]; rfl) (fun j => by simp only [u,Fin.addCases_right]; rfl) i
   let Φ := lr_rel_m θ (a 2) u
   have Φc : Φ.FreeClosed := lr_rel_closed_l θ θc (a 2) u rfl uc
-  obtain_dep ⟨N,ne,th,η,move,enum,onto⟩ := FirstOrderSemantics.countable_env_l M CM.1 τ
+  haveₛ⟨N,ne,th,η,move,enum,onto⟩ := FirstOrderSemantics.countable_env_l M CM.1 τ
   have nn := (th ZFC).mpr CM
   let zn := ZFC.models_zf_l nn
   let in₀ := kp_pair_l (ZF.modelsKP zn)
@@ -278,7 +279,7 @@ theoremₛ co_slice_force_l .. (hw lim wχ hH src)
     have moved := (move _ (force_at_closed_l _ _ _ _ _ _ ψc closedf rfl rfl rfl rfl)).mp forc
     simpa only [eval,Q,T,z',p',μ'] using
       (force_at_anchor_sat_l ne ψ ψc η f (a 3) (a 4) (a 5) (a 6) (a 7)).mp moved
-  obtain_dep ⟨c',S',sn⟩ := smdl_membership_l in₀ zn ⟨Q,qH⟩
+  haveₛ⟨c',S',sn⟩ := smdl_membership_l in₀ zn ⟨Q,qH⟩
   let src' : Smem_d in₀ c' H' S' := sn
   let L' := smdl_structure_l in₀ (R := S') src'.1.2.1
   let q : L'.Domain := ⟨Q,qH⟩

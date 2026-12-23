@@ -31,7 +31,7 @@ theoremₛ dj_mouse_construct_self_l (s : M.Domain) : Dj_mouse_construct_d s s :
 
 theoremₛ Dj_mouse_construct_d.transitive_l {s x y} (hx : Dj_mouse_construct_d s x)
     (hy : M.mem y x) : Dj_mouse_construct_d s y := by
-  obtain_dep ⟨T, hT, hx⟩ := hx
+  haveₛ⟨T, hT, hx⟩ := hx
   exact ⟨T, hT, Relative.la_transitive_l T K₀ hT.1 hx hy⟩
 
 theoremₛ Dj_mouse_construct_d.coordinates_l {s D X U : M.Domain} (code : Rd_triple_d s D X U) :
@@ -44,8 +44,8 @@ theoremₛ Dj_mouse_construct_d.coordinates_l {s D X U : M.Domain} (code : Rd_tr
 
 theoremₛ Dj_mouse_construct_d.mono_l {s t x} (hs : Dj_mouse_construct_d t s)
     (hx) : Dj_mouse_construct_d t x := by
-  obtain_dep ⟨S, hS, h₀⟩ := hs
-  obtain_dep ⟨T, hT, h₁⟩ := hx
+  haveₛ⟨S, hS, h₀⟩ := hs
+  haveₛ⟨T, hT, h₁⟩ := hx
   exact ⟨S, hS, Relative.la_seed_mono_l Z hS.1 (Relative.la_tc_l Z hS.1 h₀ hT) h₁⟩
 
 theoremₛ dj_mouse_construct_of_l_l {s x : M.Domain} (hx : L_d x) : Dj_mouse_construct_d s x := by

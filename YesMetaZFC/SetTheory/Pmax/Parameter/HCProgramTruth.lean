@@ -51,13 +51,13 @@ theoremₛ kh_program_table_l {ω χ U X R J L n F b} (hw : M.IsOmega ω)
   have finite := (fv_space_l K program.1 words).mpr space
   have eU := ZF.h_subsets_l I Z lim layer jU E finite.1
   have pg := (program.read_l Z hw).1
-  obtain_dep ⟨H,run⟩ := seval_exists_l I Z X R E F pg.2.1.1
+  haveₛ⟨H,run⟩ := seval_exists_l I Z X R E F pg.2.1.1
   obtainₛ C, range := ⟪ranₛ(H)⟫ via run.1.2
   have fn : M.IsSetFunctionFromTo I H n C :=
     ⟨run.1.2.1,run.1.2.2,fun i hi => (run.1.2.2 i).mp hi |>.imp fun B h => ⟨(range B).mpr ⟨i,h⟩,h⟩⟩
   have cert := fv_eval_of_l Z hw program space run (fn0_of_function_l K fn)
   have subset B (BC : M.mem B C) : M.MemberSubset B E := by
-    obtain_dep ⟨i,iB⟩ := (range B).mp BC
+    haveₛ⟨i,iB⟩ := (range B).mp BC
     chaseₛ [program.2.2.1] at i as ⟨a,aL,ia⟩
     exact (cert.2 i (by chaseₛ) a aL B BC ia iB).1
   obtainₛ id, ii := ⟪idₛ(n)⟫ using I
@@ -82,9 +82,9 @@ theoremₛ kh_program_small_l {ω χ U X R J L n F r f E₀} (hw reg wχ layer j
     ssat_spaces_l I Z (R := R) pg bound space₀ space (hw.transitive K b hb) (fun _ h => h) hr f₀ sE agree
   constructor
   · intro yes
-    obtain_dep ⟨b,hb,bound⟩ := sbound_exists_l I Z hw pg
+    haveₛ⟨b,hb,bound⟩ := sbound_exists_l I Z hw pg
     haveₛ pr := fb_program_of_l via [pg]
-    obtain_dep ⟨E,C,H,eU,cU,hU,space,cert⟩ := kh_program_table_l CM hw reg wχ layer jU words pr
+    haveₛ⟨E,C,H,eU,cU,hU,space,cert⟩ := kh_program_table_l CM hw reg wχ layer jU words pr
     obtainₛ s, cut := ⟪f ↾ b⟫ using I
     have sE := (space s).mpr (cut.isSetFunctionFromTo ff (hw.transitive K b hb))
     have agree : Senv_agree_d I b f s := fun i x hi => ((cut.2 i x).trans (and_iff_right hi)).symm
@@ -93,7 +93,7 @@ theoremₛ kh_program_small_l {ω χ U X R J L n F r f E₀} (hw reg wχ layer j
     exact_pack ⟨b,E,C,H,s,bs,eU,cU,hU,ZF.h_transitive_l I Z layer _ eU _ sE,
       pr,hr,(fv_space_l K hb words).mpr space,cert,sE,fun i hi x _ => agree i x hi,at₀⟩
   · rintro ⟨b,E,C,H,s,_,_,_,_,_,cert⟩
-    obtain_dep ⟨pr,_,space,run,sE,agree,at₀⟩ := cert
+    haveₛ⟨pr,_,space,run,sE,agree,at₀⟩ := cert
     have space := (fv_space_l K pr.1 words).mp space
     have fs := (space s).mp sE
     have same : Senv_agree_d I b f s := fun i x hi =>
@@ -120,7 +120,7 @@ theoremₛ kh_program_hc_l {ω χ U c Q E₀} (hw reg wχ layer) (src : Smem_d I
   · rintro ⟨b,E,C,H,s,h⟩
     exact small.mpr ⟨b.val,E.val,C.val,H.val,s.val,b.property,E.property,C.property,H.property,s.property,(read b E C H s).mp h⟩
   · intro yes
-    obtain_dep ⟨b,E,C,H,s,bU,eU,cU,hU,sU,h⟩ := small.mp yes
+    haveₛ⟨b,E,C,H,s,bU,eU,cU,hU,sU,h⟩ := small.mp yes
     exact_pack ⟨⟨b,bU⟩,⟨E,eU⟩,⟨C,cU⟩,⟨H,hU⟩,⟨s,sU⟩,(read ⟨b,bU⟩ ⟨E,eU⟩ ⟨C,cU⟩ ⟨H,hU⟩ ⟨s,sU⟩).mpr h⟩
 
 /-- 源中的实际函数资格与传递背景逐点一致。这里只用函数图的有界语法。 -/
@@ -142,7 +142,7 @@ theoremₛ kh_update_exists_l {ω χ U X i f x} (hw) (lim : M.IsLimitOrdinal χ)
     (wχ layer) (xU : M.mem X U)
     (ff : M.IsSetFunctionFromTo I f ω X) (hi : M.mem i ω) (hx : M.mem x X) :
     ∃ g, M.mem g U ∧ Senv_update_d I f i x g ∧ M.IsSetFunctionFromTo I g ω X := by
-  obtain_dep ⟨g,up,fn⟩ := senv_update_exists_l I Z ff hi hx
+  haveₛ⟨g,up,fn⟩ := senv_update_exists_l I Z ff hi hx
   exact ⟨g,kq_function_hmem_l Z hw lim wχ layer (fillₛ ZF.h_ordinal_l via [Z]) xU fn,up,fn⟩
 
 /-- 更新验证只检查实际定义域和值域，在同一个遗传片段中双向读取。 -/
@@ -161,7 +161,7 @@ theoremₛ kh_unary_hc_l {ω χ U c Q E₀} (hw reg wχ layer src K₀ w X R J L
   let N := smdl_structure_l I (R := Q) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have ff := (space₀ f.val).mp f₀
-  obtain_dep ⟨a,aU,up,fg⟩ := fillₛ kh_update_exists_l via [reg.isLimitOrdinal, X.property]
+  haveₛ⟨a,aU,up,fg⟩ := kh_update_exists_l via [reg.isLimitOrdinal, X.property]
   let g : N.Domain := ⟨a,aU⟩
   have read b := kh_update_iff_l CM src tr K₀ w X i f x b (we.symm ▸ ff) (we.symm ▸ hi) hx
   have code := kh_program_hc_l CM hw reg wχ layer src K₀ w X R J L n F r g we words pg fn hr space₀ ((space₀ _).mpr fg)
@@ -184,7 +184,7 @@ theoremₛ kh_binary_hc_l {ω χ U c Q E₀} (hw reg wχ layer src K₀)
   let N := smdl_structure_l I (R := Q) src.1.2.1
   have tr := ZF.h_transitive_l I Z layer
   have ff := (space₀ f.val).mp f₀
-  obtain_dep ⟨a,aU,up,fg⟩ := kh_update_exists_l CM hw reg.isLimitOrdinal wχ layer X.property ff hi hx
+  haveₛ⟨a,aU,up,fg⟩ := kh_update_exists_l CM hw reg.isLimitOrdinal wχ layer X.property ff hi hx
   let g : N.Domain := ⟨a,aU⟩
   have read b := kh_update_iff_l CM src tr K₀ w X i f x b (we.symm ▸ ff) (we.symm ▸ hi) hx
   have code := kh_unary_hc_l CM hw reg wχ layer src K₀ w X R J L n F r j g y we words pg fn hr space₀
@@ -213,7 +213,7 @@ theoremₛ kh_words_iff_l {χ U c Q} (layer reg src K₀ w X J)
   · intro h f
     constructor
     · intro fJ
-      obtain_dep ⟨n,nw,fn⟩ := (h ⟨f,tr _ J.property _ fJ⟩).mp ((mem _ J).mpr fJ)
+      haveₛ⟨n,nw,fn⟩ := (h ⟨f,tr _ J.property _ fJ⟩).mp ((mem _ J).mpr fJ)
       exact ⟨n.val,(mem n w).mp nw,(read n _).mp fn⟩
     · rintro ⟨n,nw,fn⟩
       let g : N.Domain := ⟨f,size nw fn⟩

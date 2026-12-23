@@ -30,54 +30,53 @@ include small
 
 theoremₛ Ra_image_union_d.denote_l (low : Ra_image_union_d π V U) (xu : M.mem x U) :
     M.MemberSubset x U ∧ ∃ p, Eg_denote_d ω V π d ζ V p x := by
-  obtain_dep ⟨D,dv,E,de,xe⟩ := (low x).mp xu
-  obtain_dep ⟨C,h,cv,tc,dc,hv,fn,onto⟩ := small D dv
-  obtain_dep ⟨T,_,ct⟩ := map.inject.1.2.2 C cv
+  haveₛ⟨D,dv,E,de,xe⟩ := (low x).mp xu
+  haveₛ⟨C,h,cv,tc,dc,hv,fn,onto⟩ := small D dv
+  haveₛ⟨T,_,ct⟩ := map.inject.1.2.2 C cv
   have tt : M.TransitiveSet T := by
     transferₛ from tc via map.delta using [ct] reading Formula.satisfies_isTransitive_iff
   have et : M.mem E T := by
     transferₛ from dc via map.delta using [de,ct] reading Formula.satisfies_mem_iff
   have xt := tt _ et _ xe
   haveₛ src := ja_generated_source_l via [map.inject.1.input_mem_of_pairMember dz]
-  obtain_dep ⟨n,a,f,⟨nw,inj,fv,D₀,sp,fun'⟩,val⟩ :=
-    eg_single_names_l Z hw src map dz ct hv fn onto xt
-  obtain_dep ⟨p,code⟩ := pc_triple_exists_l k n a f
+  haveₛ⟨n,a,f,⟨nw,inj,fv,D₀,sp,fun'⟩,val⟩ := eg_single_names_l Z hw src map dz ct hv fn onto xt
+  haveₛ⟨p,code⟩ := pc_triple_exists_l k n a f
   exact ⟨fun y yx => (low y).mpr ⟨C,cv,T,ct,tt _ xt _ yx⟩,p,n,a,f,code,
     ⟨nw,inj,fv,D₀,sp,fun'.mono_target_l (src.transitive _ cv)⟩,val⟩
 
 variable (base : Ew_source_d k ω d ζ V F) (trace : Eg_trace_d ω d ζ V π F)
-    (raw : Ew_raw_d ω d ζ V F G R)
+    (raw : Ew_raw_d ω d ζ V V F G R)
 include base trace raw
 
-omit small in
+omit small dz in
 /-- 指定一个传递目标，逐点给出名字即可直接认出整个商。 -/
-theoremₛ Ew_raw_d.present_l (tu : M.TransitiveSet U)
+theoremₛ Ew_raw_d.present_l (dd : Rd_entry_d d δ π) (sub : M.MemberSubset ζ δ) (tu : M.TransitiveSet U)
     (inside : ∀ p x, Eg_denote_d ω V π d ζ V p x → M.mem x U)
     (cover : ∀ x, M.mem x U → ∃ p, Eg_denote_d ω V π d ζ V p x) :
     ∃ J, Wc_map_d G R U J ∧ ∀ p x, Rd_entry_d p x J ↔ Eg_denote_d ω V π d ζ V p x := by
   have node {p x} (val : Eg_denote_d ω V π d ζ V p x) : M.mem p G := by
-    obtain_dep ⟨n,a,f,pt,name,_⟩ := val
+    haveₛ⟨n,a,f,pt,name,_⟩ := val
     exact (raw.node p).mpr ⟨n,a,f,pt,name⟩
   obtainₛ J,fn,read := ⟪p ∈ G ↦ x ∈ U | Eg_denote_d(ω,V,π,d,ζ,V,p,x)⟫ using I
   case total =>
     intro p pg
-    obtain_dep ⟨x,px,_⟩ := ((raw.node p).mp pg).denote_l Z hw ob lv map dz
+    haveₛ⟨x,px,_⟩ := ((raw.node p).mp pg).denote_l Z hw ob lv map dd sub
     exact ⟨x,px⟩
   case unique =>
     intro p pg x y px py
-    obtain_dep ⟨_,_,uniq⟩ := ((raw.node p).mp pg).denote_l Z hw ob lv map dz
+    haveₛ⟨_,_,uniq⟩ := ((raw.node p).mp pg).denote_l Z hw ob lv map dd sub
     balance [uniq]
   have law p x := (read p x).trans (and_iff_right_of_imp node)
   refine ⟨J,⟨tu,fn0_of_function_l k fn,?_,?_⟩,law⟩
   · intro x xu
-    obtain_dep ⟨p,px⟩ := cover x xu
+    haveₛ⟨p,px⟩ := cover x xu
     balance via []
   · intro p pg x _ px y yu
     have eq {q} (qy : Eg_denote_d ω V π d ζ V q y) : Ew_cmp_d false ω d ζ F q p ↔ M.mem y x :=
-      qy.compare_raw_l Z hw ob lv map dz base trace ((law p x).mp px) false
+      qy.compare_raw_l Z hw ob lv map dd sub base trace ((law p x).mp px) false
     constructor
     · intro yx
-      obtain_dep ⟨q,qy⟩ := cover y yu
+      haveₛ⟨q,qy⟩ := cover y yu
       exact ⟨q,node qy,(raw.edge q p).mpr ⟨node qy,pg,(eq qy).mpr yx⟩,(law q y).mpr qy⟩
     · rintro ⟨q,_,qp,qy⟩
       balance [eq, law, raw.edge]
@@ -91,15 +90,15 @@ theoremₛ Ew_raw_d.interpret_l :
     intro x
     refine (un x).trans ⟨?_,?_⟩
     · rintro ⟨E,et,xe⟩
-      obtain_dep ⟨D,de⟩ := (ran E).mp et
+      haveₛ⟨D,de⟩ := (ran E).mp et
       chaseₛ [map.inject]
     · rintro ⟨D,_,E,de,xe⟩
       exact ⟨E,(ran E).mpr ⟨D,de⟩,xe⟩
   have cover {x} (xu : M.mem x U) := Ra_image_union_d.denote_l Z hw ob lv map dz small low xu
   have inside p x (px : Eg_denote_d ω V π d ζ V p x) : M.mem x U := by
-    obtain_dep ⟨D,E,dv,de,xe⟩ := fillₛ px.enclosed_l via []
+    haveₛ⟨D,E,dv,de,xe⟩ := px.enclosed_l Z hw ob lv map dz (fun _ h => h)
     exact (low x).mpr ⟨D,dv,E,de,xe⟩
-  obtain_dep ⟨J,col,law⟩ := raw.present_l Z hw ob lv map dz base trace (fun _ h => (cover h).1)
+  haveₛ⟨J,col,law⟩ := raw.present_l Z hw ob lv map base trace dz (fun _ h => h) (fun _ h => (cover h).1)
     inside (fun _ h => (cover h).2)
   balance via []
 

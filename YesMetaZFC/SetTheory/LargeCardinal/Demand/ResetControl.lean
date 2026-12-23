@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.HistoryConstruction
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RoundScope
 import YesMetaZFC.SetTheory.LargeCardinal.Game.CatalogRead
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原零轮走法生产同一类型的 demanding 更新输入
 
@@ -37,17 +38,16 @@ theoremₛ Td_setup_d.reset_input_l {p} {X n h a ℓ κ u U₁ U₂ z χ}
     ∃ v : Fin 43 → M.Domain,
       Formula.satisfies (⟨v,fun _ => p.ω⟩ : Env M 43) td_seed0_m ∧
       Td_reset_seed_d p a ℓ κ u U₁ U₂ z χ v := by
-  obtain_dep ⟨ℓ₀,k,κ₀,u₀,d,q,N,m,x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
+  haveₛ⟨ℓ₀,k,κ₀,u₀,d,q,N,m,x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
     parsed,_,hκ,arity,_,_,request,query,_,ee,elastic,_,_,branch⟩ := aux
-  obtain_dep ⟨el,ek,eκ,eu⟩ := parsed.unique_l data
+  haveₛ⟨el,ek,eκ,eu⟩ := parsed.unique_l data
   subst ℓ₀ k κ₀ u₀
   have zero : Td_arity_d I p.e p.e p.a p.b p.c :=
     ⟨(ZF.ordinalAddition_zero_iff hZF I setup.empty).mpr rfl,setup.one,setup.two,setup.three⟩
-  obtain_dep ⟨ed,eq,eN,em⟩ := arity.unique_l hZF zero
+  haveₛ⟨ed,eq,eN,em⟩ := arity.unique_l hZF zero
   subst d q N m
-  obtain_dep ⟨α,Y,c,R,r,height,rank,model,type,first,last⟩ :=
-    branch.elim And.right (fun no => (no.1 rfl).elim)
-  obtain_dep ⟨_,_,_,_,_,base,constants,_⟩ := setup.queries.read_l hZFC hκ request query
+  haveₛ⟨α,Y,c,R,r,height,rank,model,type,first,last⟩ := branch.elim And.right (fun no => (no.1 rfl).elim)
+  haveₛ⟨_,_,_,_,_,base,constants,_⟩ := setup.queries.read_l hZFC hκ request query
   have haω := setup.omega.transitive (ZF.modelsKP hZF) p.b type.finite p.a setup.two.predecessor_mem
   have language := setup.elastic.elim fun _ table => table.read_l hZFC hκ haω request.1 ee
   have eB := ZF.v_unique_l I hZF base language.rank
@@ -55,15 +55,15 @@ theoremₛ Td_setup_d.reset_input_l {p} {X n h a ℓ κ u U₁ U₂ z χ}
   have eU := hZF.1.eq_of_same_members V U (fun t => (language.constants t).trans (constants t).symm)
   subst V
   have letters : M.mem p.A U := by
-    obtain_dep ⟨B',U',rank',constants',_,member⟩ := request.2.2
+    haveₛ⟨B',U',rank',constants',_,member⟩ := request.2.2
     have eqB := ZF.v_unique_l I hZF rank' base
     subst B'
     have eqU := hZF.1.eq_of_same_members U' U (fun t => (constants' t).trans (constants t).symm)
     exact eqU ▸ member
-  obtain_dep ⟨v,drop,elastic⟩ := elastic
-  obtain_dep ⟨_,_,programs,_⟩ := setup.programs
-  obtain_dep ⟨b,z₀,σ,program,pdata,prog⟩ := programs.get_l hZFC haω
-  obtain_dep ⟨pending,cp⟩ := (I).total p.e z
+  haveₛ⟨v,drop,elastic⟩ := elastic
+  haveₛ⟨_,_,programs,_⟩ := setup.programs
+  haveₛ⟨b,z₀,σ,program,pdata,prog⟩ := programs.get_l hZFC haω
+  haveₛ⟨pending,cp⟩ := (I).total p.e z
   have root := (show Td_pending_d I p.ω p.A p.e p.S pending from
     ⟨tree,z,cp,(alphabet.1 z).mp chosen⟩).root_l hZF setup.omega setup.empty
   have groups : Td_groups_d I p.ω p.e p.a r p.e p.e := by
@@ -155,8 +155,7 @@ theoremₛ Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
       fun _ => p.ω⟩ : Env M 13) td_reset_result0_m := by
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 13 := ⟨fun i => [p.ω,p.e,p.δ,p.S,p.ν,p.E,p.P,a,p.A,U₁,U₂,z,χ].get i,fun _ => p.ω⟩
-  obtain_dep ⟨v,seed,eq,_,hk,hd,_,_,_,hχ,hs,ha,hb,hU,hV,hz,hA,move,ee,program⟩ :=
-    (fillₛ setup.reset_input_l via [])
+  haveₛ⟨v,seed,eq,_,hk,hd,_,_,_,hχ,hs,ha,hb,hU,hV,hz,hA,move,ee,program⟩ := setup.reset_input_l via []
   apply (rb_exists_sat_l (n := 43) ρ td_reset_body0_m).mpr
   refine ⟨v,(Formula.satisfies_conj_iff ..).mpr ⟨?_,?_⟩⟩
   · apply (Formula.satisfies_bind ..).mpr
@@ -201,7 +200,7 @@ theoremₛ td_reset_control_l (hZFC) .. (ρ : Env M d) (p) {X}
     Formula.satisfies_bind,
     Definitional.Term.eval_weaken]
   intro n h a U₁ U₂ z χ aux reset tree alphabet chosen hχ separated
-  obtain_dep ⟨ℓ,κ,u,data⟩ := reset
+  haveₛ⟨ℓ,κ,u,data⟩ := reset
   have result := setup.reset_result_l hZFC woodin aux data tree alphabet chosen hχ separated
   apply (Formula.closed_env_l td_reset_result0_m td_reset_result0_closed_l (ρ := _) (η := _) ?_).mp result
   have eval (t : Term d) : t.eval ρ = t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.eval

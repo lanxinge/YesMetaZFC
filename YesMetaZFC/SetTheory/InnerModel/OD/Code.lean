@@ -5,6 +5,7 @@ import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.LevyReflection
 import YesMetaZFC.SetTheory.Card.FiniteParameters
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Syntax
 /-! # 内部序数可定义性的公式
@@ -31,8 +32,8 @@ set_predicate Od_in_d / od_in_m (x) in M using I :=
 
 theoremₛ od_code_unique_l (hZF : M.Models ZF) {θ z p x y}
     (hx : Od_code_d I θ z p x) (hy : Od_code_d I θ z p y) : x = y := by
-  obtain_dep ⟨ω, X, e, a, s, hω, hX, he, _, ha, hs, hx⟩ := hx
-  obtain_dep ⟨ω', Y, f, b, t, hω', hY, hf, _, hb, ht, hy⟩ := hy
+  haveₛ⟨ω, X, e, a, s, hω, hX, he, _, ha, hs, hx⟩ := hx
+  haveₛ⟨ω', Y, f, b, t, hω', hY, hf, _, hb, ht, hy⟩ := hy
   have eq := hω'.eq_l hZF.1 hω
   subst ω'
   have eq := ZF.v_unique_l I hZF hY hX; subst Y
@@ -43,7 +44,7 @@ theoremₛ od_code_unique_l (hZF : M.Models ZF) {θ z p x y}
 
 theoremₛ od_code_types_l (hZF) {θ z p x} (h : Od_code_d I θ z p x) :
     M.IsOrdinal θ ∧ M.IsOrdinal z ∧ M.IsOrdinal p := by
-  obtain_dep ⟨ω, _, _, _, _, hω, hX, _, _, ha, hs, _⟩ := h
+  haveₛ⟨ω, _, _, _, _, hω, hX, _, _, ha, hs, _⟩ := h
   exact ⟨v_ordinal_l I hX, by balance [hω.members_areOrdinals, ZF.modelsKP, sc_num_natural_l] ,
     oc_seq_ordinal_l I hZF hs⟩
 
@@ -71,13 +72,13 @@ theoremₛ od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M 
   -- 有限参数与空集组成序数字母表；编译取得的同一参数列供全部候选值使用。
   letₛ ω := ⟪ωₛ[M]⟫
   letₛ e := ⟪∅[M]⟫
-  obtain_dep ⟨B, _, hB⟩ := ZF.finite_params_l I hZF hω (Fin.cases e ρ.bound)
+  haveₛ⟨B, _, hB⟩ := ZF.finite_params_l I hZF hω (Fin.cases e ρ.bound)
   have heB : M.mem e B := (hB e).mpr ⟨0, rfl⟩
   have hpB i : M.mem (ρ.bound i) B := (hB _).mpr ⟨i.succ, rfl⟩
   have hBo b (hb : M.mem b B) : M.IsOrdinal b := by
     obtain ⟨i, rfl⟩ := (hB b).mp hb
     exact Fin.cases (Structure.IsOrdinal.of_no_members he) hρ i
-  obtain_dep ⟨a, n, s, ⟨m, F, k, ha⟩, hn, hs, hc⟩ :=
+  haveₛ⟨a, n, s, ⟨m, F, k, ha⟩, hn, hs, hc⟩ :=
     source_finite_compile_l I hZF hω he heB φ.code.erase φ.code.closed ρ.bound hpB
   obtainₛ p from oc_seq_exists_l I hZF hn
     ⟨⟨hω.members_areOrdinals (ZF.modelsKP hZF) n hn, hs.1, hs.2.1⟩,
@@ -85,11 +86,11 @@ theoremₛ od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M 
   obtainₛ z from sc_num_exists_l I hZF hω ha
   -- 只反射给定的原公式；同层的全部参数赋值均保持其真值。
   letₛ A := ⟪B ∪ {x}⟫
-  obtain_dep ⟨θ, X, hX, _, hAX, hr⟩ := fillₛ ZF.lr_reflect_l via [I, φ.code.closed, A]
+  haveₛ⟨θ, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l via [I, φ.code.closed, A]
   have ht := v_transitive_l I hX
   have hBX : M.MemberSubset B X := fun b hb => ht A hAX b ((hA b).mpr (Or.inl hb))
   have hxX : M.mem x X := ht A hAX x ((hA x).mpr (Or.inr rfl))
-  obtain_dep ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨e, hBX e heB⟩
+  haveₛ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨e, hBX e heB⟩
   let η : Env (smdl_structure_l I (R := R) hM.2.1) d :=
     ⟨fun i => ⟨ρ.bound i, hBX _ (hpB i)⟩, fun _ => ⟨e, hBX e heB⟩⟩
   -- 编译、结构解码与反射复合，将背景的唯一性传入该层。
@@ -122,7 +123,7 @@ theoremₛ od_code_external_l (hZF) {θ z p x} (h : Od_code_d I θ z p x) :
 theoremₛ od_in_iff_external_l (hZF) {x} : Od_in_d I x ↔ Od_ext_d x := by
   constructor
   · rintro ⟨θ, z, p, h⟩
-    obtain_dep ⟨ρ, hρ, hd⟩ := od_code_external_l I hZF h
+    haveₛ⟨ρ, hρ, hd⟩ := od_code_external_l I hZF h
     exact ⟨3, od_decoder_s 𝒞, ρ, hρ, hd⟩
   · rintro ⟨d, φ, ρ, hρ, hx⟩
     balance [od_source_l]
@@ -151,13 +152,13 @@ set_predicate Od_eval_d / od_eval_m (q x) in M using I :=
   ⟪∃ θ z p t, oc_pair_sat_l(θ, z, t) ∧ oc_pair_sat_l(t, p, q) ∧ od_code_sat_l(θ, z, p, x)⟫
 
 theoremₛ od_eval_ordinal_l (hZF : M.Models ZF) {q x} (h : Od_eval_d I q x) : M.IsOrdinal q := by
-  obtain_dep ⟨_, _, _, _, _, h, _⟩ := h
+  haveₛ⟨_, _, _, _, _, h, _⟩ := h
   exact (oc_pair_types_l I hZF h).2.2
 
 theoremₛ od_eval_unique_l (hZF) {q x y}
     (hx : Od_eval_d I q x) (hy : Od_eval_d I q y) : x = y := by
-  obtain_dep ⟨θ, z, p, t, ht, hq, hx⟩ := hx
-  obtain_dep ⟨β, w, r, u, hu, hq', hy⟩ := hy
+  haveₛ⟨θ, z, p, t, ht, hq, hx⟩ := hx
+  haveₛ⟨β, w, r, u, hu, hq', hy⟩ := hy
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hq hq'
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF ht hu
   balance [od_code_unique_l]
@@ -165,7 +166,7 @@ theoremₛ od_eval_unique_l (hZF) {q x y}
 theoremₛ od_eval_range_l (hZF) {x} : Od_in_d I x ↔ ∃ q, Od_eval_d I q x := by
   constructor
   · rintro ⟨θ, z, p, h⟩
-    obtain_dep ⟨hθ, hz, hp⟩ := od_code_types_l I hZF h
+    haveₛ⟨hθ, hz, hp⟩ := od_code_types_l I hZF h
     obtainₛ t from oc_pair_exists_l I hZF hθ hz
     obtainₛ q from oc_pair_exists_l I hZF (oc_pair_types_l I hZF ht).2.2 hp
     balance via []

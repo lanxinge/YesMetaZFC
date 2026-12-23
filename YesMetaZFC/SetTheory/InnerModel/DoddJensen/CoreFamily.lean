@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreModel
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 一族鼠模型在同一序数处的迭代
 
@@ -15,8 +16,8 @@ theoremₛ Dj_iterate_d.unique_l (Z : M.Models ZF) {D X U i a Y V b B W}
     (p : Dj_iterate_d (ZF.modelsKP Z) D X U i a Y V)
     (q : Dj_iterate_d (ZF.modelsKP Z) D X U i b B W) : a = b ∧ Y = B ∧ V = W := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨α, _, _, _, _, _, c, _, sa, h, x⟩ := p
-  obtain_dep ⟨β, _, _, _, _, _, d, _, sb, g, y⟩ := q
+  haveₛ⟨α, _, _, _, _, _, c, _, sa, h, x⟩ := p
+  haveₛ⟨β, _, _, _, _, _, d, _, sb, g, y⟩ := q
   obtain rfl := sa.eq Z.1 sb
   have hp := (dj_history0_iff_l k).mp h
   obtain ⟨_, rfl, _, rfl, rfl⟩ := hp.unique_l Z ((dj_history0_iff_l k).mp g)
@@ -29,7 +30,7 @@ theoremₛ Dj_iterate_d.image_l (k : M.Models KP) (l : N.Models KP) (e : M.Domai
     (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {D X U i a Y V} (p : Dj_iterate_d k D X U i a Y V) :
     Dj_iterate_d l (e D) (e X) (e U) (e i) (e a) (e Y) (e V) := by
-  obtain_dep ⟨α, L, Q, G, K, T, c, R, sa, h, ia, iV, ic, mdl⟩ := p
+  haveₛ⟨α, L, Q, G, K, T, c, R, sa, h, ia, iV, ic, mdl⟩ := p
   have entry {x y F : M.Domain} := (image_entry_iff_l e ei full (KP.exists_pair k) l.1 x y F).mp
   exact ⟨e α, e L, e Q, e G, e K, e T, e c, e R, (image_successor_iff_l k l.1 e ei full).mp sa,
     (dj_history0_iff_l l).mpr (((dj_history0_iff_l k).mp h).image_l k l e ei full),
@@ -42,14 +43,14 @@ set_predicate Dj_target_d / dj_target_m (i s Y V) in M using k, k.1 :=
 theoremₛ Dj_target_d.unique_l (Z) {i s Y V B W}
     (p : Dj_target_d (ZF.modelsKP Z) i s Y V)
     (q : Dj_target_d (ZF.modelsKP Z) i s B W) : Y = B ∧ V = W := by
-  obtain_dep ⟨_, _, _, _, sx, x⟩ := p
-  obtain_dep ⟨_, _, _, _, sy, y⟩ := q
+  haveₛ⟨_, _, _, _, sx, x⟩ := p
+  haveₛ⟨_, _, _, _, sy, y⟩ := q
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l sx sy
   exact (x.unique_l Z y).2
 
 theoremₛ Dj_target_d.image_l (k l e ei full)
     {i s Y V} (p : Dj_target_d k i s Y V) : Dj_target_d l (e i) (e s) (e Y) (e V) := by
-  obtain_dep ⟨D, X, U, a, ⟨t, ht, gt⟩, h⟩ := p
+  haveₛ⟨D, X, U, a, ⟨t, ht, gt⟩, h⟩ := p
   exact ⟨e D, e X, e U, e a, ⟨e t, image_kpair_l e full ht, image_kpair_l e full gt⟩,
     by balance [h.image_l]⟩
 
@@ -67,9 +68,9 @@ local_alias "k" => ZF.modelsKP Z
 
 theoremₛ Dj_mouse_code_d.target_l {s} (m : Dj_mouse_code_d k ω s) (oi : M.IsOrdinal i) :
     ∃ Y V, Dj_target_d k i s Y V := by
-  obtain_dep ⟨D, X, U, code, mouse⟩ := m
-  obtain_dep ⟨α, L, Q, G, K, T, suc, h⟩ := mouse.2.1.at_l oi
-  obtain_dep ⟨a, Y, V, c, R, t⟩ := h.at_l suc.predecessor_mem
+  haveₛ⟨D, X, U, code, mouse⟩ := m
+  haveₛ⟨α, L, Q, G, K, T, suc, h⟩ := mouse.2.1.at_l oi
+  haveₛ⟨a, Y, V, c, R, t⟩ := h.at_l suc.predecessor_mem
   exact ⟨Y, V, D, X, U, a, code, α, L, Q, G, K, T, c, R, suc, (dj_history0_iff_l k).mpr h, t⟩
 
 /-- 在给定阶段分别收集载体并与测度并。 -/
@@ -80,33 +81,33 @@ theoremₛ dj_target_unions_l (oi) (fam : ∀ s, M.mem s A → Dj_mouse_code_d k
   let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
   let φ : BinarySchema 1 := ⟨closedₛ dj_iter_carrier_m (.bound 2) (.bound 1) .newest⟩
   have left s Y : φ.denote ρ s Y ↔ ∃ V, Dj_target_d k i s Y V := readₛ dj_iter_carrier_sat_l k ..
-  obtain_dep ⟨P, hp⟩ := ZF.exists_functionalImageOn Z φ ρ A
+  haveₛ⟨P, hp⟩ := ZF.exists_functionalImageOn Z φ ρ A
     (fun s hs => (total s hs).imp fun Y => (left s Y).mpr) (by
       intro s _ Y B u v
-      obtain_dep ⟨_, x⟩ := (left s Y).mp u
-      obtain_dep ⟨_, y⟩ := (left s B).mp v
+      haveₛ⟨_, x⟩ := (left s Y).mp u
+      haveₛ⟨_, y⟩ := (left s B).mp v
       exact (x.unique_l Z y).1)
   obtainₛ Q, hq := ⟪s ∈ A ↦ V | ∃ Y, Dj_target_d(i, s, Y, V)⟫
   case total =>
     intro s hs
-    obtain_dep ⟨Y, V, t⟩ := total s hs
+    haveₛ⟨Y, V, t⟩ := total s hs
     balance via []
   case unique =>
     intro s _ V W u v
-    obtain_dep ⟨_, x⟩ := u
-    obtain_dep ⟨_, y⟩ := v
+    haveₛ⟨_, x⟩ := u
+    haveₛ⟨_, y⟩ := v
     exact (x.unique_l Z y).2
   obtainₛ B, un := ⟪⋃P⟫
   obtainₛ W, uw := ⟪⋃Q⟫
   refine ⟨B, W, fun x => (un x).trans ⟨?_, ?_⟩, fun x => (uw x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨Y, yp, xy⟩
-    obtain_dep ⟨s, sa, sy⟩ := (hp Y).mp yp
+    haveₛ⟨s, sa, sy⟩ := (hp Y).mp yp
     balance via [left]
   · rintro ⟨s, Y, V, sa, t, xy⟩
     balance via []
   · rintro ⟨V, vq, xv⟩
-    obtain_dep ⟨s, sa, sv⟩ := (hq V).mp vq
-    obtain_dep ⟨Y, t⟩ := sv
+    haveₛ⟨s, sa, sv⟩ := (hq V).mp vq
+    haveₛ⟨Y, t⟩ := sv
     balance via []
   · rintro ⟨s, Y, V, sa, t, xv⟩
     balance via []

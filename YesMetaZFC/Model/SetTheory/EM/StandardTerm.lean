@@ -98,9 +98,9 @@ theoremₛ st_label_exists_l (hZF : M.Models ZF) {ω c X u C S T D K}
     (hω : M.IsOmega ω) (h : Wsk_d I ω c X u C S T D K) {n}
     (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) :
     ∃ l : St_label_m I ω T, l.arity = n ∧ HEq l.formula φ := by
-  obtain_dep ⟨a, i, code⟩ := st_code_exists_l I hZF hω φ hφ
+  haveₛ⟨a, i, code⟩ := st_code_exists_l I hZF hω φ hφ
   obtainₛ t from I.total a i
-  obtain_dep ⟨m, F, r, v, ha, hv, hi, compile⟩ := code
+  haveₛ⟨m, F, r, v, ha, hv, hi, compile⟩ := code
   have hT := (h.labels t).mpr ⟨a, (h.codes a).mpr ⟨m, F, r, ha⟩, i, num_mem_l hZF.1 hω hi, ht⟩
   exact ⟨⟨n, φ, hφ, ⟨t, hT⟩, a, i, ht, m, F, r, v, ha, hv, hi, compile⟩, rfl, HEq.rfl⟩
 
@@ -234,7 +234,7 @@ theoremₛ St_label_m.apply_l (l : St_label_m I ω T) {n} (w : Fin n → (N).Dom
     (e : FreeVarId → (N).Domain) (x : (N).Domain) :
     St_value_d («N» := N) l.formula e (St_pad_m u w) u x ↔ ∃ s p,
       Wt_seq_d I (fun j => (w j).val) s ∧ I.Codes p l.entry.val s ∧ M.PairMember I p x.val K := by
-  obtain_dep ⟨a, i, label, code⟩ := l.code
+  haveₛ⟨a, i, label, code⟩ := l.code
   constructor
   · intro hx
     obtainₛ s from wt_seq_exists_l I (ZF.modelsKP hZF) (fun j => (w j).val)
@@ -267,7 +267,7 @@ theoremₛ st_term_sat_l (ext : Extensional (N)) {G : Type v}
         Wt_seq_d I a s ∧ I.Codes p l.entry.val s ∧ M.PairMember I p x.val K
     constructor
     · rintro ⟨w, hw, hx⟩
-      obtain_dep ⟨s, p, hs, hp, hpx⟩ := (l.apply_l I hZF hω hM u hK w (fun _ => u) x).mp hx
+      haveₛ⟨s, p, hs, hp, hpx⟩ := (l.apply_l I hZF hω hM u hK w (fun _ => u) x).mp hx
       exact_pack ⟨fun i => (w i).val, s, p, fun i => (ih i (w i)).mp (hw i), hs, hp, hpx⟩
     · rintro ⟨a, s, p, ha, hs, hp, hpx⟩
       let w : Fin n → (N).Domain := fun i => ⟨a i, wt_eval_bound_l I hK.graph

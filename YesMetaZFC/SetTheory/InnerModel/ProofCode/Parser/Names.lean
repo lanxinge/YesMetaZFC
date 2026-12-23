@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Parser.Certificate
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Correctness
 /-! # 检查器恰好判定既有的内部语法高度关系 -/
@@ -10,7 +11,7 @@ universe u
 variable {M : Structure.{u}}
 
 theoremₛ Po_arg_d.bound_l {T c x} {i} (hx : Po_arg_d i T c x) : M.mem x T := by
-  obtain_dep ⟨t, _, p, _, a, ha, b, hb, d, hd, _, _, rfl⟩ := hx
+  haveₛ⟨t, _, p, _, a, ha, b, hb, d, hd, _, _, rfl⟩ := hx
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hi with rfl | rfl | rfl
   · exact ha
@@ -19,7 +20,7 @@ theoremₛ Po_arg_d.bound_l {T c x} {i} (hx : Po_arg_d i T c x) : M.mem x T := b
 
 theoremₛ pg_level_rank_l (hM : M.Models KPi) {T n Y} (ht : M.TransitiveSet T)
     (hn : KP.N0_d n) (hy : Pg_level_d T n Y) (c : M.Domain) : M.mem c Y ↔ M.mem c T ∧ Ps_rank_d n c := by
-  obtain_dep ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
+  haveₛ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let φ : UnarySchema 1 := { code := closedₛ set! (x T) ⟪⌜KP.n0_m⌝ₚ(x) → ∀ Y, ⌜pg_level_m⌝ₚ(T, x, Y) →
     ∀ c, c ∈ Y ↔ c ∈ T ∧ ⌜ps_rank_m⌝ₚ(x, c)⟫ }
   have hφ h : φ.denote (rd_seed_env_l T) h ↔ KP.N0_d h → ∀ Y, Pg_level_d T h Y →
@@ -31,17 +32,17 @@ theoremₛ pg_level_rank_l (hM : M.Models KPi) {T n Y} (ht : M.TransitiveSet T)
   intro h ih
   apply (hφ h).mpr
   intro hh Y hy c
-  obtain_dep ⟨V, hY, hV⟩ := pg_level_equation_l hM hy
+  haveₛ⟨V, hY, hV⟩ := pg_level_equation_l hM hy
   have child {d} (hd : M.mem d V) : ∃ m, M.mem m h ∧ Ps_rank_d m d := by
-    obtain_dep ⟨m, hm, Z, hz, hd⟩ := (hV d).mp hd
+    haveₛ⟨m, hm, Z, hz, hd⟩ := (hV d).mp hd
     exact ⟨m, hm, (((hφ m).mp (ih m hm) (hh.mem_l hm) Z hz d).mp hd).2⟩
   have child' {d} (hd : M.mem d T) (hr : ∃ m, M.mem m h ∧ Ps_rank_d m d) : M.mem d V := by
-    obtain_dep ⟨m, hm, hr⟩ := hr
-    obtain_dep ⟨Z, hz⟩ := pg_level_exists_l hM T m
+    haveₛ⟨m, hm, hr⟩ := hr
+    haveₛ⟨Z, hz⟩ := pg_level_exists_l hM T m
     exact (hV d).mpr ⟨m, hm, Z, hz, ((hφ m).mp (ih m hm) (hh.mem_l hm) Z hz d).mpr ⟨hd, hr⟩⟩
   constructor
   · intro hc
-    obtain_dep ⟨hcT, hg⟩ := (hY c).mp hc
+    haveₛ⟨hcT, hg⟩ := (hY c).mp hc
     refine ⟨hcT, ?_⟩
     rcases hg with ⟨a, _, hc, ha⟩ | ⟨k, a, _, b, _, d, _, hc, ha, hb, hd⟩
     · balance [ps_leaf_rank_l]
@@ -52,17 +53,17 @@ theoremₛ pg_level_rank_l (hM : M.Models KPi) {T n Y} (ht : M.TransitiveSet T)
     rcases ps_rank_unfold_l hc with ⟨U, a, ⟨e, _, he, hp⟩, ha⟩ | ⟨U, k, a, b, d, hc, ha, hb, hd⟩
     · haveₛ bound := po_pair_bound_l via []
       exact Or.inl ⟨a, bound.2, ⟨e, bound.1, he, hp⟩, ha⟩
-    · obtain_dep ⟨hc, hf⟩ := po_node_fields_l ht hcT hc
+    · haveₛ⟨hc, hf⟩ := po_node_fields_l ht hcT hc
       exact Or.inr ⟨k, a, (hf 0).bound_l, b, (hf 1).bound_l, d, (hf 2).bound_l,
         hc, child' (hf 0).bound_l ha, child' (hf 1).bound_l hb, child' (hf 2).bound_l hd⟩
 
 theoremₛ pg_level_mono_l (hM) {T n m Y Z} (hnm : M.MemberSubset n m)
     (hy) (hz : Pg_level_d T m Z) : M.MemberSubset Y Z := by
-  obtain_dep ⟨V, hY, hV⟩ := pg_level_equation_l hM hy
-  obtain_dep ⟨W, hZ, hW⟩ := pg_level_equation_l hM hz
+  haveₛ⟨V, hY, hV⟩ := pg_level_equation_l hM hy
+  haveₛ⟨W, hZ, hW⟩ := pg_level_equation_l hM hz
   have sub c hc := (hW c).mpr (((hV c).mp hc).imp (fun n hn => ⟨hnm n hn.1, hn.2⟩))
   intro c hc
-  obtain_dep ⟨hcT, hg⟩ := (hY c).mp hc
+  haveₛ⟨hcT, hg⟩ := (hY c).mp hc
   apply (hZ c).mpr
   refine ⟨hcT, ?_⟩
   rcases hg with hl | ⟨k, a, ha, b, hb, d, hd, hc, haV, hbV, hdV⟩
@@ -72,10 +73,10 @@ theoremₛ pg_level_mono_l (hM) {T n m Y Z} (hnm : M.MemberSubset n m)
 theoremₛ pg_level_height_l (hM) .. (ht hn hy c) : M.mem c Y ↔ M.mem c T ∧ Ps_height_d n c := by
   constructor
   · intro hc
-    obtain_dep ⟨hcT, hc⟩ := (pg_level_rank_l hM ht hn hy c).mp hc
+    haveₛ⟨hcT, hc⟩ := (pg_level_rank_l hM ht hn hy c).mp hc
     exact ⟨hcT, n, Or.inr rfl, hc⟩
   · rintro ⟨hcT, m, hm, hc⟩
-    obtain_dep ⟨Z, hz⟩ := pg_level_exists_l hM T m
+    haveₛ⟨Z, hz⟩ := pg_level_exists_l hM T m
     have hmn : KP.N0_d m := hm.elim hn.mem_l (fun he => he.symm ▸ hn)
     have sub : M.MemberSubset m n := fun x hx => hm.elim (fun hm => hn.1 m hm x hx) (fun he => he ▸ hx)
     exact pg_level_mono_l hM sub hz hy c ((pg_level_rank_l hM ht hmn hz c).mpr ⟨hcT, hc⟩)
@@ -151,9 +152,9 @@ theoremₛ pg_dec_sat_l (hKP : M.Models KP) (b) (ρ : Env M 1) (v) :
       (rd_closure_sat_l hKP.1 _ a R).mp ((rd_closure_s.sat_l _ a R).mpr ⟨W, hr⟩),
         (pg_wit_value_l hKP.1 _ _ _).mp ⟨V, hy⟩, hc⟩
   · rintro ⟨a, n, c, R, Y, hv, ha, hn, hr, hy, hc⟩
-    obtain_dep ⟨W, hr⟩ := (rd_closure_s.sat_l (jh_env_l v) a R).mp ((rd_closure_sat_l hKP.1 _ a R).mpr hr)
-    obtain_dep ⟨V, hy⟩ := (pg_wit_value_l hKP.1 _ _ _).mpr hy
-    obtain_dep ⟨K, hk⟩ := kp_finite_cover_l hKP [a, n, c, R, Y, W, V]
+    haveₛ⟨W, hr⟩ := (rd_closure_s.sat_l (jh_env_l v) a R).mp ((rd_closure_sat_l hKP.1 _ a R).mpr hr)
+    haveₛ⟨V, hy⟩ := (pg_wit_value_l hKP.1 _ _ _).mpr hy
+    haveₛ⟨K, hk⟩ := kp_finite_cover_l hKP [a, n, c, R, Y, W, V]
     exact_pack ⟨K, a, (hk a (by simp)).2, n, (hk n (by simp)).2, c, (hk c (by simp)).2, R, (hk R (by simp)).2,
       Y, (hk Y (by simp)).2, W, (hk W (by simp)).2, V, (hk V (by simp)).2, hv, ha, hn, hr, hy, hc⟩
 
@@ -174,8 +175,8 @@ theoremₛ pg_dec_correct_l (hM : M.Models KPi) (b) {T v a n c} (ht : M.Transiti
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hv' hv
     exact (pg_bit_congr_l b (spec hr hy).symm).mp hd
   · intro hd
-    obtain_dep ⟨R, hr⟩ := rd_closure_exists_l hM a
-    obtain_dep ⟨Y, hy⟩ := pg_level_exists_l hM T n
+    haveₛ⟨R, hr⟩ := rd_closure_exists_l hM a
+    haveₛ⟨Y, hy⟩ := pg_level_exists_l hM T n
     exact_pack ⟨a, n, c, R, Y, hv, ha, hn, hr, hy, (pg_bit_congr_l b (spec hr hy)).mp hd⟩
 
 noncomputable def pg_filter_s : S1_binary 1 := S1_binary.separate (pg_dec_s false) (pg_dec_s true)
@@ -184,7 +185,7 @@ theoremₛ pg_filter_sat_l (hM) {T B D} (ht)
     pg_filter_s.schema.denote (rd_seed_env_l T) B D ↔ ∀ v, M.mem v D ↔ M.mem v B ∧ Pn_valid_d v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have correct b v (hv : M.mem v B) : (∃ W, (pg_dec_s b).toBinarySchema.denote (rd_seed_env_l T) v W) ↔ Pg_bit_d b (Pn_valid_d v) := by
-    obtain_dep ⟨a, n, c, hp, ha, hn, hc⟩ := hb v hv
+    haveₛ⟨a, n, c, hp, ha, hn, hc⟩ := hb v hv
     exact (pg_dec_sat_l hKP b _ v).trans (pg_dec_correct_l hM b ht hp ha hn hc)
   rw [pg_filter_s, S1_binary.separate_sat_l hKP _ _ _ _ _ (fun v hv => by
     rw [correct false v hv, correct true v hv]; exact ⟨fun h hn => hn h, Classical.not_not.mp⟩)]
@@ -194,7 +195,7 @@ theoremₛ pg_filter_exists_l (hM) .. (ht hb) :
     ∃ D, pg_filter_s.schema.denote (rd_seed_env_l T) B D := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have correct b v (hv : M.mem v B) : (∃ W, (pg_dec_s b).toBinarySchema.denote (rd_seed_env_l T) v W) ↔ Pg_bit_d b (Pn_valid_d v) := by
-    obtain_dep ⟨a, n, c, hp, ha, hn, hc⟩ := hb v hv
+    haveₛ⟨a, n, c, hp, ha, hn, hc⟩ := hb v hv
     exact (pg_dec_sat_l hKP b _ v).trans (pg_dec_correct_l hM b ht hp ha hn hc)
   obtain ⟨D, hd⟩ := KP.d1_separation_l hKP (pg_dec_s false) (pg_dec_s true) (rd_seed_env_l T) B (fun v hv => by
     rw [correct false v hv, correct true v hv]; exact ⟨fun h hn => hn h, Classical.not_not.mp⟩)

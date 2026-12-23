@@ -45,7 +45,7 @@ theoremₛ Ew_raw_d.shift_level_l (hw : M.IsOmega ω)
     (base : Ew_source_d k ω d ζ X F) (target : Ew_source_d k ω δ ζ' Y F')
     (fin : Ra_fin_map_d k X A Y B π) (dd : Rd_entry_d d d' π) (dy : M.mem δ Y)
     (sub : M.MemberSubset δ d') (inj : Co_inj0_d ζ ζ' s) (push : Ew_push_d ω ζ ζ' F F' π s)
-    (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω δ ζ' Y F' G' R') (wf : Wf_rel_d G' R') :
+    (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω δ ζ' Y Y F' G' R') (wf : Wf_rel_d G' R') :
     Wf_rel_d G R ∧ ∃ U P V Q J J' j j₀ L τ,
       Ew_motion_d ζ ζ' δ π s G G' L ∧ Ew_diag_d d ζ J j ∧ Ew_diag_d δ ζ' J' j₀ ∧
       Ew_lift_d k X Y A B π G R G' R' U P V Q J J' j j₀ L τ ∧
@@ -53,10 +53,9 @@ theoremₛ Ew_raw_d.shift_level_l (hw : M.IsOmega ω)
   have dx := fin.inject.1.input_mem_of_pairMember dd
   have lev : Ra_level_d A X := ⟨β,ob,lx⟩
   have map := fin.delta_l Z lev (ja_value_trans_l K ly) ⟨d,dx⟩
-  obtain_dep ⟨good,U,V,J,J',j,j₀,L,τ,col,im,diag,left,cu,new,right,cv,motion,sq,lift,comm⟩ :=
-    (fillₛ raw.shift_l via [])
-  obtain_dep ⟨_,P,_,_,oldLev,_,oldFin⟩ := left.passive_l Z hw ob lx col.transitive cu ⟨d,dx⟩
-  obtain_dep ⟨_,Q,_,_,newLev,_,newFin⟩ := right.passive_l Z hw oa ly im.transitive cv ⟨δ,dy⟩
+  haveₛ⟨good,U,V,J,J',j,j₀,L,τ,col,im,diag,left,cu,new,right,cv,motion,sq,lift,comm⟩ := raw.shift_l via []
+  haveₛ⟨_,P,_,_,oldLev,_,oldFin⟩ := left.passive_l Z hw ob lx col.transitive cu ⟨d,dx⟩
+  haveₛ⟨_,Q,_,_,newLev,_,newFin⟩ := right.passive_l Z hw oa ly im.transitive cv ⟨δ,dy⟩
   haveₛ pass := lift.trace_square_l via [ja_value_closed_l K ob lx]
   exact ⟨good,U,P,V,Q,J,J',j,j₀,L,τ,motion,diag,new,
     ⟨col,im,oldLev,newLev,oldFin,newFin,cu,cv,sq,lift,pass,comm⟩,

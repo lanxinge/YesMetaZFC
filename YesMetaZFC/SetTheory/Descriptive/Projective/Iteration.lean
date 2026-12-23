@@ -37,7 +37,7 @@ theoremₛ pseq_exists_l (hZF : M.Models ZF) {ω B J C} (hω : M.IsOmega ω) (hC
   letₛ (via [pstep_exists_l I hZF B J, pstep_unique_l I hZF.1]) F := ⟪D ∈ (𝒫(B) as P) ↦ E ∈ P |
     Pstep_d(B, J, D, E)⟫ using I with hF, he
   case bound => exact fun D E _ h => (hP E).mpr (h.elim fun _ h => fun x hx => ((h.2 x).mp hx).1)
-  obtain_dep ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hF ((hP C).mpr hC)
+  haveₛ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hF ((hP C).mpr hC)
   exact_pack ⟨H, hH.1, hH.2.1, fun n D h => (hP D).mp (by chaseₛ), hz,
     fun n m D E hnm hD hE => ((he D E).mp (hs n m D E hnm hD hE)).2⟩
 
@@ -66,8 +66,8 @@ theoremₛ pval_exists_unique_l (hZF) {ω B J n C} (hω)
 
 theoremₛ pval_unique_l (hZF) {ω B J n C D E} (hω)
     (h : Pval_d I ω B J n C D) (k : Pval_d I ω B J n C E) : D = E := by
-  obtain_dep ⟨H, hH, hD⟩ := h
-  obtain_dep ⟨G, hG, hE⟩ := k
+  haveₛ⟨H, hH, hD⟩ := h
+  haveₛ⟨G, hG, hE⟩ := k
   exact pseq_agree_l I hZF hω hH hG n ((hH.dom n).mpr ⟨D, hD⟩) D E hD hE
 
 theoremₛ pval_zero_l (hZF) {ω B J z C D} (hω)
@@ -87,9 +87,9 @@ theoremₛ pval_succ_l (hZF) {ω B J n m C E} (hω hn) (hm : M.SuccessorOf m n) 
     obtainₛ D from (hH.dom n).mp hn
     exact ⟨D, ⟨H, hH, hD⟩, by balance [hH.step]⟩
   · rintro ⟨D, ⟨H, hH, hD⟩, hs⟩
-    obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
+    haveₛ⟨m', hm', hmω⟩ := hω.1.2 n hn
     have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
-    obtain_dep ⟨E', hE⟩ := (hH.dom m).mp hmω
+    haveₛ⟨E', hE⟩ := (hH.dom m).mp hmω
     exact ⟨H, hH, pstep_unique_l I hZF.1 (fillₛ hH.step via []) hs ▸ hE⟩
 
 end YesMetaZFC.SetTheory.Descriptive

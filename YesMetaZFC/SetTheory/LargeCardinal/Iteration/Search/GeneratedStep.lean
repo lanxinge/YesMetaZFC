@@ -42,8 +42,8 @@ theoremₛ Itp_same_d.on_image_l (ii : M.mem i J) (ib : M.mem i B) (ib' : M.mem 
     Rd_entry_d y a g' := by
   have xv := h₀.inject.1.input_mem_of_pairMember xy
   have yw := h₀.inject.1.output_mem_of_pairMember xy
-  obtain_dep ⟨t,tag⟩ := I.total j y
-  obtain_dep ⟨b,_,yb⟩ := out.inject.1.2.2 _ yw
+  haveₛ⟨t,tag⟩ := I.total j y
+  haveₛ⟨b,_,yb⟩ := out.inject.1.2.2 _ yw
   have ab := old.image_l left right k ii ib ib' ((src.domain _).mp xv) ⟨h,edge,xy⟩ tag
     ((line yw tag a).mp ya) ((line' yw tag b).mp yb)
   exact ab.symm ▸ yb
@@ -56,8 +56,8 @@ theoremₛ Itp_same_d.generated_l (ii ib ib')
     (low : M.TransitiveSet χ)
     (fixed : ∀ ⦃u e⦄, M.mem u J → It_map_d G j u e → ∀ x, M.mem x χ → Rd_entry_d x x e) :
     Itp_same_d j w w' := by
-  obtain_dep ⟨g,first,line⟩ := left.row_l k jj jb dst
-  obtain_dep ⟨g',second,line'⟩ := right.row_l k jj jb' dst
+  haveₛ⟨g,first,line⟩ := left.row_l k jj jb dst
+  haveₛ⟨g',second,line'⟩ := right.row_l k jj jb' dst
   have h₀ := (maps.step_l k ii jj edge src dst).bounded_l k tv tw
   have f := (first.elementary_l k diag maps qy).bounded_l k tw ty
   have f' := (second.elementary_l k diag maps qy).bounded_l k tw ty

@@ -27,14 +27,14 @@ theoremₛ Dj_sampled_d.simultaneous_l (hw : M.IsOmega ω) (wt : M.mem ω θ)
   let φ : BinarySchema 4 := ⟨closedₛ dj_sample_row_m ret⟩
   let ρ : Env M 4 := ⟨fun i => [W,F,G,f].get i,fun _ => f⟩
   have sat i A : φ.denote ρ i A ↔ Dj_sample_row_d ret A i W F G f := readₛ dj_sample_row_sat_l Z.1 ret _
-  obtain_dep ⟨g,gn,read⟩ := ZFC.uniformize_formula_l I C φ ρ (X := v) (Y := V) (by
+  haveₛ⟨g,gn,read⟩ := ZFC.uniformize_formula_l I C φ ρ (X := v) (Y := V) (by
     intro i iv
-    obtain_dep ⟨x,xw,ix⟩ := fn.2.1 i iv
-    obtain_dep ⟨A,av,val⟩ := src x xw
+    haveₛ⟨x,xw,ix⟩ := fn.2.1 i iv
+    haveₛ⟨A,av,val⟩ := src x xw
     exact ⟨A,av,(sat i A).mpr fun y iy => (fn0_function_l k fn).1.2 _ _ _ ix iy ▸ val⟩)
-  obtain_dep ⟨H,ch,all⟩ := fillₛ oc_filter_small_inter_l via [(fn0_of_function_l k gn).mono_target_l pos]
+  haveₛ⟨H,ch,all⟩ := oc_filter_small_inter_l via [(fn0_of_function_l k gn).mono_target_l pos]
   refine ⟨H,ch,fun i x ix => ?_⟩
-  obtain_dep ⟨A,_,ia⟩ := gn.2.2 i (fn.bound_l ix).1
+  haveₛ⟨A,_,ia⟩ := gn.2.2 i (fn.bound_l ix).1
   exact fun z zh => (sat i A).mp (read i A ia) x ix z (all i A ia z zh)
 
 namespace Dj_regular_lift_d
@@ -45,11 +45,11 @@ include r
 
 theoremₛ sample_point_l {H D} (ch : Oc_club_d θ H) (dl : M.mem D L) :
     ∃ z, M.mem z H ∧ M.mem z D ∧ Rd_entry_d z z h.target.g := by
-  obtain_dep ⟨E,ce,fix⟩ := r.fixed
-  obtain_dep ⟨_,A,ca,ad⟩ := (r.club D).mp dl
-  obtain_dep ⟨B,cb,ab⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular ch ca
-  obtain_dep ⟨K,ck,all⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb ce
-  obtain_dep ⟨z,zk,_⟩ := ck.2 ω r.uncountable
+  haveₛ⟨E,ce,fix⟩ := r.fixed
+  haveₛ⟨_,A,ca,ad⟩ := (r.club D).mp dl
+  haveₛ⟨B,cb,ab⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular ch ca
+  haveₛ⟨K,ck,all⟩ := oc_inter_club_l I Z h.omega r.uncountable r.regular cb ce
+  haveₛ⟨z,zk,_⟩ := ck.2 ω r.uncountable
   balance via []
 
 include src dst pos pos'
@@ -61,18 +61,18 @@ theoremₛ sample_comm_l (fn : Fn0_d W W F) (fn' : Fn0_d h.target.U h.target.U F
   intro x a y b xa xy ab
   have xw := (gn.bound_l xy).1
   have au := h.target.map.inject.1.output_mem_of_pairMember xa
-  obtain_dep ⟨A,av,left⟩ := src x xw
-  obtain_dep ⟨D,du,right⟩ := dst a au
-  obtain_dep ⟨_,H,ch,ha⟩ := (r.club A).mp (pos A av)
-  obtain_dep ⟨z,zh,zd,zz⟩ := r.sample_point_l C ch (pos' D du)
-  obtain_dep ⟨p,pw,xz⟩ := (h.target.base_l Z).closed.pair_l k xw (h.tall z (ch.1.1 z zh))
-  obtain_dep ⟨q,qu,pq⟩ := h.target.map.inject.1.2.2 p pw
+  haveₛ⟨A,av,left⟩ := src x xw
+  haveₛ⟨D,du,right⟩ := dst a au
+  haveₛ⟨_,H,ch,ha⟩ := (r.club A).mp (pos A av)
+  haveₛ⟨z,zh,zd,zz⟩ := r.sample_point_l C ch (pos' D du)
+  haveₛ⟨p,pw,xz⟩ := (h.target.base_l Z).closed.pair_l k xw (h.tall z (ch.1.1 z zh))
+  haveₛ⟨q,qu,pq⟩ := h.target.map.inject.1.2.2 p pw
   have az : KPair_d M q a z := by
     transferₛ from xz via h.target.map.delta using [pq,xa,zz,kpair0_delta_l] reading kpair0_sat_l
-  obtain_dep ⟨w,_,pw'⟩ := fn.2.1 p pw
-  obtain_dep ⟨v,_,qv⟩ := fn'.2.1 q qu
+  haveₛ⟨w,_,pw'⟩ := fn.2.1 p pw
+  haveₛ⟨v,_,qv⟩ := fn'.2.1 q qu
   have wv := comm p q w v pq pw' qv
-  obtain_dep ⟨c,_,yc⟩ := h.target.map.inject.1.2.2 y (gn.bound_l xy).2
+  haveₛ⟨c,_,yc⟩ := h.target.map.inject.1.2.2 y (gn.bound_l xy).2
   have hit := left z (ha z zh) w y ⟨p,pw,xz,pw'⟩ xy
   have obs : Dj_observe_d ret z a v c := by
     transferₛ from hit via h.target.map.delta using [zz,xa,wv,yc,dj_observe_delta_l]

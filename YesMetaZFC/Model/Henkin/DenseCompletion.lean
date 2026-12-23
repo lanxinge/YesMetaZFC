@@ -52,13 +52,13 @@ theoremₛ exists_dense_result_m {D : Type x} (s : Schedule σ) (side : Nat → 
     witnessed := ?_
   }, fun n => (next n (Γ n)).2.val, ?_⟩
   · intro φ
-    obtain_dep ⟨n, _, e⟩ := s.cofinal φ 0
+    haveₛ⟨n, _, e⟩ := s.cofinal φ 0
     have h : C (s.sentence n) ∨ C (.neg (s.sentence n)) :=
       (next n (Γ n)).1.decision.imp (fun hm => ⟨n + 1, hm⟩) (fun hm => ⟨n + 1, hm⟩)
     exact (congrArg (fun ψ => C ψ ∨ C (.neg ψ)) e).mp h
   · intro t φ h
     obtain ⟨n, hn⟩ := h
-    obtain_dep ⟨m, hm, e⟩ := s.cofinal (.existsE t φ) n
+    haveₛ⟨m, hm, e⟩ := s.cofinal (.existsE t φ) n
     have hi : s.sentence m ∈ (Γ m).sentences := e.symm ▸ monotone hm hn
     obtain ⟨j, hj⟩ := (next m (Γ m)).1.witness t φ e hi
     exact ⟨j, m + 1, hj⟩

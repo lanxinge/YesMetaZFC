@@ -32,20 +32,20 @@ theoremₛ dj_copy_check_iff_l (Z : M.Models ZF)
   let I := kp_pair_l k
   let Kp := ZF.models_kpi_l Z
   have level {i c X A R} (ic : Rd_entry_d i c Q₀) (sx : Spred_d I c X A R) : Ra_level_d A X := by
-    obtain_dep ⟨_,V,A',_,st,model⟩ := s.measured_l ic sx.1
+    haveₛ⟨_,V,A',_,st,model⟩ := s.measured_l ic sx.1
     have eq := Z.1.eq_of_same_members A' A fun x => ((spred_read_l I k model.2 x x).1).symm.trans
       (spred_read_l I k sx x x).1
-    obtain_dep ⟨a,oa,hx⟩ := st.level
+    haveₛ⟨a,oa,hx⟩ := st.level
     refine ⟨a,oa,ja_value_congr_l Kp oa hx fun x hx' => ?_⟩
     exact (((ra_cut_iff_l.mp (eq ▸ model.1)) x).trans (and_iff_right hx')).symm
   have trans {i d Y B S} (id' : Rd_entry_d i d Q) (sy : Spred_d I d Y B S) : M.TransitiveSet Y := by
-    obtain_dep ⟨_,_,_,_,st,_⟩ := t.measured_l id' sy.1
+    haveₛ⟨_,_,_,_,st,_⟩ := t.measured_l id' sy.1
     balance [ja_value_trans_l] via [st.level]
   refine ⟨fun ⟨fn,dom,st,sq,ct⟩ => ⟨fn,dom,?_,sq,ct⟩,fun h => ⟨h.function,h.domain,?_,h.square,h.critical⟩⟩
   · intro i f c X A R d Y B S ij ic id' sx sy
     exact ((ra_fin_map_iff_l k).mp (st i f c X A R d Y B S ij ic id' sx sy)).s0_l Z (level ic sx) ((level ic sx).closed_l (ZF.models_kpi_l Z)) (trans id' sy) sx sy
   · intro i f c X A R d Y B S ij ic id' sx sy
-    obtain_dep ⟨_,_,hx⟩ := level ic sx
+    haveₛ⟨_,_,hx⟩ := level ic sx
     exact (ra_fin_map_iff_l k).mpr ((fillₛ h.stages via []).fin_map_l k sx sy
       (ja_value_trans_l Kp hx) (trans id' sy))
 
@@ -86,8 +86,8 @@ theoremₛ Dj_prefix_d.at_iff_l {β L Q G K U l q g a u i b X V c R}
 theoremₛ Dj_copy_limit_d.same_l (k) {i G₀ G J J' f g}
     (s : Dj_copy_limit_d i G₀ G J f) (t : Dj_copy_limit_d i G₀ G J' g)
     (same : ∀ j, M.mem j i → ∀ p, Rd_entry_d j p J ↔ Rd_entry_d j p J') : f = g := by
-  obtain_dep ⟨C,P₀,P,sc,s₀,s₁,sm⟩ := s
-  obtain_dep ⟨C',P₀',P',tc,t₀,t₁,tm⟩ := t
+  haveₛ⟨C,P₀,P,sc,s₀,s₁,sm⟩ := s
+  haveₛ⟨C',P₀',P',tc,t₀,t₁,tm⟩ := t
   have eq : C = C' := sc.unique_l k ⟨tc.1,fun j p => (tc.2 j p).trans (and_congr_right fun hj => (same j hj p).symm)⟩
   obtain rfl := s₀.unique_l k t₀
   obtain rfl := s₁.unique_l k t₁
@@ -110,8 +110,8 @@ theoremₛ Dj_copy_step_d.unique_l (Z)
     ⟨h.index_function.2 i a b p.1 q.1,
       model h.diagram.model_function p.2.2.1 q.2.2.1 p.2.2.2 q.2.2.2,
       h.measure_function.2 i V₀ W₀ p.2.1 q.2.1⟩
-  obtain_dep ⟨a,X,W,c,R,b,Y,V,d,S,X',Y',px,py,⟨c',_,ic',mx⟩,⟨d',_,id',my⟩,pc⟩ := p
-  obtain_dep ⟨a₁,X₁,W₁,c₁,R₁,b₁,Y₁,V₁,d₁,S₁,X₁',Y₁',qx,qy,⟨_,_,jc',nx⟩,⟨_,_,jd',ny⟩,qc⟩ := q
+  haveₛ⟨a,X,W,c,R,b,Y,V,d,S,X',Y',px,py,⟨c',_,ic',mx⟩,⟨d',_,id',my⟩,pc⟩ := p
+  haveₛ⟨a₁,X₁,W₁,c₁,R₁,b₁,Y₁,V₁,d₁,S₁,X₁',Y₁',qx,qy,⟨_,_,jc',nx⟩,⟨_,_,jd',ny⟩,qc⟩ := q
   obtain ⟨rfl,rfl,rfl⟩ := stage s px qx
   obtain ⟨rfl,rfl,rfl⟩ := stage t py qy
   obtain rfl := model s.diagram.model_function ic' jc' mx nx

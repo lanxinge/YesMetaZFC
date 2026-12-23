@@ -35,7 +35,7 @@ theoremₛ Ew_reduction_d.cut_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
           (M.mem b₀ β₀ ∧ Ra_card_d b₀ X₀ ∧ Rd_entry_d b₀ b f ∧ Rd_entry_d V₀ V f)) := by
   have old := red.station
   have ext := red.lower
-  obtain_dep ⟨same,lv,β₀,cut⟩ := ext.agree.restriction_l Z old.limit.1 old.level ext.level
+  haveₛ⟨same,lv,β₀,cut⟩ := ext.agree.restriction_l Z old.limit.1 old.level ext.level
     old.passive ext.passive ext.restriction
   have low : Ra_image_union_d f V₀ V := fun y => (old.union y).trans
     (exists_congr fun x => and_congr_right fun xv => exists_congr fun z =>
@@ -47,11 +47,11 @@ theoremₛ Ew_reduction_d.cut_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
     · rintro ⟨_,_,z,xz,yz⟩
       exact tx z (ext.map.inject.1.output_mem_of_pairMember xz) _ yz
     · intro yx
-      obtain_dep ⟨x,z,xz,yz⟩ := ext.cofinal y yx
+      haveₛ⟨x,z,xz,yz⟩ := ext.cofinal y yx
       chaseₛ [ext.map.inject]
   · have bx := ja_value_ordinals_l K cut.ordinal cut.level b₀ lt
     have vx := ja_value_mem_l K lt lv cut.level
-    obtain_dep ⟨y,_,vy⟩ := ext.map.inject.1.2.2 V₀ vx
+    haveₛ⟨y,_,vy⟩ := ext.map.inject.1.2.2 V₀ vx
     have step := ((ext.restriction.2 d₀ d).mp old.index).2
     have lim : M.IsLimitOrdinal d₀ := by
       transferₛ from ld via ext.map.delta using [step,k,KP.limit0_delta_l] reading KP.limit0_sat_l
@@ -59,7 +59,7 @@ theoremₛ Ew_reduction_d.cut_l (hw : M.IsOmega ω) (ld : M.IsLimitOrdinal d)
       cut tx ext.map step vy
     have vv : Rd_entry_d V₀ V f := Z.1.eq_of_same_members y V
       (fun x => (sup x).trans (low x).symm) ▸ vy
-    obtain_dep ⟨u,_,bu⟩ := ext.map.inject.1.2.2 b₀ bx
+    haveₛ⟨u,_,bu⟩ := ext.map.inject.1.2.2 b₀ bx
     have height := ext.map.height_l k bu vv old.height
     have bb := Z.1.eq_of_same_members u b (fun x => (height x).trans (ht x).symm)
     exact .inr ⟨lt,cut.cardinal_l Z hw old.limit lv old.height old.below old.size bx,bb ▸ bu,vv⟩

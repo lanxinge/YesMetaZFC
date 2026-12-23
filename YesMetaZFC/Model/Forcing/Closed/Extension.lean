@@ -35,7 +35,7 @@ theoremₛ closed_extension_l {ω b} (hω : M.IsOmega ω) (hc : Closed_d I B R z
         (E).CardinalLessOrEqual J Y (e ω) → ∃ β, M.mem β α ∧ (E).MemberSubset Y (e β) := by
   haveₛ hE := preserves_zfc_l via []
   have hD := closed_distributive_l O hZF (ZFC.dc_l I hZFC hω) hω hc
-  obtain_dep ⟨_, e, hv, he, hi, hw, hr, hf, hy, ht, ho⟩ := distributive_extension_l O hZF hU hω hD hb
+  haveₛ⟨_, e, hv, he, hi, hw, hr, hf, hy, ht, ho⟩ := distributive_extension_l O hZF hU hω hD hb
   have hPr := closed_proper_l ⟨O.refl, O.trans⟩ hZFC hω hc
   exact_pack ⟨hE, e, hv, he, hi, hw, hr, hf, hy, ht, ho,
     (fun _ => proper_cf_omega_l O hZFC hU hω hPr hb e hi he hv),

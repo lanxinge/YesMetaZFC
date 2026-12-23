@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeOrdinal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLocalTruth
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以有限序数参数替换内部公式参数
 
@@ -14,8 +15,8 @@ variable {M : Structure.{u}}
 
 private theoremₛ si_pair_inside_l {T p a b} (tr : M.TransitiveSet T) (hp : M.mem p T)
     (code : KPair_d M p a b) : M.mem a T ∧ M.mem b T := by
-  obtain_dep ⟨x, hx, ha⟩ := (kpair_union_l M code a).mpr (.inl rfl)
-  obtain_dep ⟨y, hy, hb⟩ := (kpair_union_l M code b).mpr (.inr rfl)
+  haveₛ⟨x, hx, ha⟩ := (kpair_union_l M code a).mpr (.inl rfl)
+  haveₛ⟨y, hy, hb⟩ := (kpair_union_l M code b).mpr (.inr rfl)
   exact ⟨tr x (tr p hp x hx) a ha, tr y (tr p hp y hy) b hb⟩
 
 /-- 容纳所有内部自然数的 rudimentary 闭包也容纳原生内部公式码。 -/
@@ -26,12 +27,12 @@ theoremₛ rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r}
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
   have ins {o i j q} (ho : Sop_d I q o i j) (iw : M.mem i ω) (jw : M.mem j ω) : M.mem o C := by
-    obtain_dep ⟨v, t, tag, hv, ht⟩ := ho
+    haveₛ⟨v, t, tag, hv, ht⟩ := ho
     have vC := cl .opair i j i (nt i iw) (nt j jw) (nt i iw) v (rd_opair_value_l Z.1 hv)
     balance [cl, rd_opair_value_l, Z.1, nt, num_mem_l]
   have hF := ha.2.1
   have fn : M.IsSetFunctionFromTo I F n C := ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => by
-    obtain_dep ⟨q, iq⟩ := (hF.2.1.2.2 i).mp hi
+    haveₛ⟨q, iq⟩ := (hF.2.1.2.2 i).mp hi
     have iw := ow.transitive n hF.1 i hi
     refine ⟨q, ?_, iq⟩
     rcases hF.2.2 i q iq with ⟨j, v, op, hj, hv⟩ | ⟨j, v, op, hj, hv⟩ |
@@ -48,7 +49,7 @@ theoremₛ ja_sformula_mem_l (Z) {ω A α C x a n F r}
     (hw) (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (hx : M.mem x C)
     (ha) : M.mem a C := by
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   exact rd_sformula_mem_l Z hw (ja_value_closed_l K oa hC).1
     (fun b hb => ja_natural_mem_l Z hC hx ((nat b).mp ((hw'.eq_l Z.1 hw).symm ▸ hb))) ha
 
@@ -110,14 +111,14 @@ theoremₛ ja_skp_ordinal_l (Z) {ω A B α C d R u a i s l F r}
   let I := kp_pair_l k
   have tr := ja_value_trans_l K hC
   have cl := ja_value_closed_l K oa hC
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have iC := ja_natural_mem_l Z hC hu ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ hi))
   have aC := ja_sformula_mem_l Z hw oa hC hu ha.1
   obtainₛ v from pc_triple_exists_l k i s u
   have vC := cl.1 .triple i s u iC ss hu v (rd_triple_value_l Z.1 hv)
   obtainₛ z from I.total a v
   have zC := cl.1 .opair a v a aC vC aC z (rd_opair_value_l Z.1 hz)
-  obtain_dep ⟨p, pC, fin, ord, T, tC, V, v'C, name⟩ := ra_si_name_cover_l Z hw oa hC zC
+  haveₛ⟨p, pC, fin, ord, T, tC, V, v'C, name⟩ := ra_si_name_cover_l Z hw oa hC zC
   have cert := name.congr_l Z (fun y hy => same y (tr T tC y hy))
   have read (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2) (z T V D U J S W : {x // M.mem x C}) :
       Formula.satisfies ((((((((ρ.push z).push T).push V).push D).push U).push J).push S).push W) pr_skp_mat_m ↔
@@ -131,7 +132,7 @@ theoremₛ ja_skp_ordinal_l (Z) {ω A B α C d R u a i s l F r}
   simp only [pr_skp_m, Formula.satisfies_exists_iff]
   constructor
   · rintro ⟨z', T', V', D, U, J, S, W, h⟩
-    obtain_dep ⟨cut, cut', h, tu, xu, rel, a', _, v', _, i', _, s', _, u', uu, code, triple, fw⟩ :=
+    haveₛ⟨cut, cut', h, tu, xu, rel, a', _, v', _, i', _, s', _, u', uu, code, triple, fw⟩ :=
       (read ρ z' T' V' D U J S W).mp h
     have h' := h.congr_l Z (fun y hy => ((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy))
     have zz : z'.val = z := ra_si_name_unique_l Z hw (eq ▸ h') cert
@@ -139,8 +140,8 @@ theoremₛ ja_skp_ordinal_l (Z) {ω A B α C d R u a i s l F r}
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l triple hv
     exact locality.mpr ⟨U.val, U.property, tu, uu, xu, J.val, J.property, cut', S.val, W.val, S.property, W.property, rel, fw⟩
   · intro p
-    obtain_dep ⟨U, uC, tu, uu, xu, J, jC, cut', S, W, sC, wC, rel, fw⟩ := locality.mp p
-    obtain_dep ⟨D, cut⟩ := ra_cut_exists_l k B T
+    haveₛ⟨U, uC, tu, uu, xu, J, jC, cut', S, W, sC, wC, rel, fw⟩ := locality.mp p
+    haveₛ⟨D, cut⟩ := ra_cut_exists_l k B T
     have dC := cl.2 T tC D (ra_cut_iff_l.mpr (fun y => ((ra_cut_iff_l.mp cut) y).trans
       (and_congr_right fun h => (same y (tr T tC y h)).symm)))
     have name' := cert.congr_l Z (fun y hy => (((ra_cut_iff_l.mp cut) y).trans (and_iff_right hy)).symm)

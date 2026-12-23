@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverTestSigma
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 逐点见证将高阶商识别为 Jensen 层
 
@@ -21,20 +22,20 @@ include h
 /-- 允许目标参数不在常值图的像中。 -/
 theoremₛ transfer_l {φ} (pr : Pr_sigma1_d φ) (cl : φ.FreeClosed)
     (all : ∀ ρ : Env Src n, Formula.satisfies ρ φ) (σ : Env Dst n) : Formula.satisfies σ φ := by
-  obtain_dep ⟨s,f,fw,out⟩ := t.tuple_l Z (fun i => (σ.bound i).val) (fun i => (σ.bound i).property)
+  haveₛ⟨s,f,fw,out⟩ := t.tuple_l Z (fun i => (σ.bound i).val) (fun i => (σ.bound i).property)
   have hit := h.sigma_l Z pr cl s f fw σ out
-  obtain_dep ⟨i,iv,ok⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) hit
-  obtain_dep ⟨ρ,args⟩ := s.env_l Z src iv fw
+  haveₛ⟨i,iv,ok⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) hit
+  haveₛ⟨ρ,args⟩ := s.env_l Z src iv fw
   exact (ok ρ args).mp (all ρ)
 
 theoremₛ elementary_l : Spred_s1map_d I c S d T t.g src.1 dst.1 := by
   refine ⟨t.map.inject,?_⟩
   intro n φ cl pr ρ σ par
-  obtain_dep ⟨_,xu⟩ := t.ne_l Z
-  obtain_dep ⟨s,_⟩ := t.onto_l Z xu
-  obtain_dep ⟨f,rows⟩ := dj_fin_rows_l fun j => t.constant_l Z s (par j)
+  haveₛ⟨_,xu⟩ := t.ne_l Z
+  haveₛ⟨s,_⟩ := t.onto_l Z xu
+  haveₛ⟨f,rows⟩ := dj_fin_rows_l fun j => t.constant_l Z s (par j)
   have test := h.sigma_l Z pr cl s f (fun j => (rows j).1) σ (fun j => (rows j).2.1)
-  obtain_dep ⟨i,iv,ok⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) test
+  haveₛ⟨i,iv,ok⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) test
   exact ok ρ fun j => (rows j).2.2 i iv
 
 private theoremₛ rud_l : Rd_closed_d t.U := by
@@ -45,13 +46,13 @@ private theoremₛ rud_l : Rd_closed_d t.U := by
     pr_base_closed_l _ (jc_rud_s o).code.closed
   have all (ρ : Env Src 3) : Formula.satisfies ρ (.existsE (pr_base_m φ)) := by
     have base := ja_base_l (ZF.models_kpi_l Z) t.family.ordinal t.family.level src.1.2.1
-    obtain_dep ⟨v,vx,good⟩ := base.closed.exists_l k o
+    haveₛ⟨v,vx,good⟩ := base.closed.exists_l k o
       (ρ.bound 0).property (ρ.bound 1).property (ρ.bound 2).property
     refine (Formula.satisfies_exists_iff ..).mpr ⟨⟨v,vx⟩,?_⟩
     rw [pr_base_sat_l I k src base.trans _ φ (jc_rud_s o).delta0]
     simp only [φ,jc_rud_s,schema_read,rd_graph_sat_l k]
     exact good
-  obtain_dep ⟨v,good⟩ := (Formula.satisfies_exists_iff ..).mp (h.transfer_l Z pr cl all envₛ[Dst | x, y, z])
+  haveₛ⟨v,good⟩ := (Formula.satisfies_exists_iff ..).mp (h.transfer_l Z pr cl all envₛ[Dst | x, y, z])
   have vw : Rd_fun_d o x y z v.val := by
     rw [pr_base_sat_l I k dst t.iso.transitive _ φ (jc_rud_s o).delta0] at good
     simp only [φ,jc_rud_s,schema_read,rd_graph_sat_l k] at good
@@ -73,7 +74,7 @@ theoremₛ closed_l : Ra_closed_d V t.U := by
     exact (pr_cut_term_sat_l I k src (ja_value_trans_l (ZF.models_kpi_l Z) t.family.level)
       _ (.bound 1) .newest).mpr hz
   let σ : Env Dst 1 := ⟨fun _ => ⟨x,xu⟩,fun _ => ⟨x,xu⟩⟩
-  obtain_dep ⟨v,good⟩ := (Formula.satisfies_exists_iff ..).mp (h.transfer_l Z pr cl all σ)
+  haveₛ⟨v,good⟩ := (Formula.satisfies_exists_iff ..).mp (h.transfer_l Z pr cl all σ)
   have val : Ra_cut_d V x v.val :=
     (pr_cut_term_sat_l I k dst t.iso.transitive (σ.push v) (.bound 1) .newest).mp good
   exact ra_cut_unique_l Z.1 val cut ▸ v.property

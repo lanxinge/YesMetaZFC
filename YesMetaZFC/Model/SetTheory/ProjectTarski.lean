@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.ProjectCorrespondence
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 关系式取值的原 Tarski–Vaught 判据 -/
 namespace YesMetaZFC.SetTheory
@@ -18,7 +19,7 @@ private theoremₛ pc_subset_l (V : M.Domain → N.Domain → Prop)
   · intro h t ta
     apply Classical.byContradiction
     intro tb
-    obtain_dep ⟨z, t', zt, t'a, t'b⟩ := counter xa yb ⟨t, ta, tb⟩
+    haveₛ⟨z, t', zt, t'a, t'b⟩ := counter xa yb ⟨t, ta, tb⟩
     exact t'b ((mem zt yb).mp (h z ((mem zt xa).mpr t'a)))
   · intro h z zx
     obtain ⟨t, zt⟩ := total z
@@ -46,7 +47,7 @@ theoremₛ pc_tarski_l (V total mem)
     have read v : ψ.denote ξ v ↔ N.mem v a ∧ ¬ N.mem v b := by
       simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff]
       rfl
-    obtain_dep ⟨z, t, zt, ht⟩ := witness ψ σ ξ (Fin.cases xa (fun _ => yb)) (h.imp fun t => (read t).mpr)
+    haveₛ⟨z, t, zt, ht⟩ := witness ψ σ ξ (Fin.cases xa (fun _ => yb)) (h.imp fun t => (read t).mpr)
     balance via []) xa yb
   have term := @pc_term_l M N V
   induction φ with
@@ -79,7 +80,7 @@ theoremₛ pc_tarski_l (V total mem)
     · intro h
       let ψ : UnarySchema _ := ⟨closedₛ[closed] φ⟩
       have read y : ψ.denote τ y ↔ Formula.satisfies (τ.push y) φ := by simp only [schema_eval, ψ]
-      obtain_dep ⟨x,a,xa,ha⟩ := witness ψ ρ τ par (h.imp fun a ha => (read a).mpr ha)
+      haveₛ⟨x,a,xa,ha⟩ := witness ψ ρ τ par (h.imp fun a ha => (read a).mpr ha)
       exact ⟨x,(ih closed (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr ((read a).mp ha)⟩
   | forallE φ ih =>
     simp only [Formula.satisfies_forall_iff]
@@ -91,7 +92,7 @@ theoremₛ pc_tarski_l (V total mem)
       have read y : ψ.denote τ y ↔ ¬ Formula.satisfies (τ.push y) φ := by
         simp only [ψ, schema_eval, Definitional.ClosedFormula.erase, Definitional.ClosedFormula.erase_of_open,
           Formula.satisfies_neg_iff]
-      obtain_dep ⟨x,b,xb,hb⟩ := witness ψ ρ τ par ⟨a,(read a).mpr bad⟩
+      haveₛ⟨x,b,xb,hb⟩ := witness ψ ρ τ par ⟨a,(read a).mpr bad⟩
       exact (read b).mp hb
         ((ih closed (ρ.push x) (τ.push b) (Fin.cases xb par)).mp (h x))
     · intro h x
@@ -114,7 +115,7 @@ theoremₛ pc_tarski_delta_l (V total mem)
     have read t : Formula.satisfies (ξ.push t) ψ ↔ N.mem t a ∧ ¬ N.mem t b := by
       simp only [ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff]
       rfl
-    obtain_dep ⟨z, t, zt, ht⟩ := witness (ψ := ψ) (.conj (.mem ..) (.neg (.mem ..))) ⟨⟨rfl, rfl⟩, rfl, rfl⟩
+    haveₛ⟨z, t, zt, ht⟩ := witness (ψ := ψ) (.conj (.mem ..) (.neg (.mem ..))) ⟨⟨rfl, rfl⟩, rfl, rfl⟩
       σ ξ (Fin.cases xa (fun _ => yb)) (h.imp fun t => (read t).mpr)
     balance via []) xa yb
   have term := @pc_term_l M N V
@@ -151,7 +152,7 @@ theoremₛ pc_tarski_delta_l (V total mem)
       have sat a : Formula.satisfies (τ.push a) q ↔ N.mem a (s.eval τ) ∧ Formula.satisfies (τ.push a) p := by
         simp only [q, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken,
           Definitional.Term.eval_newest]
-      obtain_dep ⟨x, a, xa, ha⟩ := witness (ψ := q) (.conj (.mem ..) hp)
+      haveₛ⟨x, a, xa, ha⟩ := witness (ψ := q) (.conj (.mem ..) hp)
         ⟨⟨rfl, by simpa using cs⟩, cp⟩ ρ τ par (h.imp fun a => (sat a).mpr)
       exact ⟨x, (mem xa rel).mpr ((sat a).mp ha).1,
         (ih cp (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr ((sat a).mp ha).2⟩
@@ -167,7 +168,7 @@ theoremₛ pc_tarski_delta_l (V total mem)
       have sat a : Formula.satisfies (τ.push a) q ↔ N.mem a (s.eval τ) ∧ ¬ Formula.satisfies (τ.push a) p := by
         simp only [q, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
           Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-      obtain_dep ⟨x, b, xb, hb⟩ := witness (ψ := q) (.conj (.mem ..) (.neg hp))
+      haveₛ⟨x, b, xb, hb⟩ := witness (ψ := q) (.conj (.mem ..) (.neg hp))
         ⟨⟨rfl, by simpa using cs⟩, cp⟩ ρ τ par ⟨a, (sat a).mpr ⟨ha, bad⟩⟩
       exact ((sat b).mp hb).2 ((ih cp (ρ.push x) (τ.push b) (Fin.cases xb par)).mp (h x ((mem xb rel).mpr ((sat b).mp hb).1)))
     · intro h x hx

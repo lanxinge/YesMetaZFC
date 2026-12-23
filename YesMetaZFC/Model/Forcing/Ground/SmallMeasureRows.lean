@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Ground.SmallMeasureBase
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_SmallMeasure
 /-! # 同一小强迫扩张中的超滤基 -/
@@ -51,27 +52,27 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
     refine ⟨fun X hX => ((basis X).mp hX).1,
       (basis _).mpr ⟨fun _ h => h,D,ultra.1.2.1,fun _ h => h⟩,?_,?_⟩
     · intro X Y hX xy yκ
-      obtain_dep ⟨_,A,hA,ax⟩ := (basis X).mp hX
+      haveₛ⟨_,A,hA,ax⟩ := (basis X).mp hX
       exact (basis Y).mpr ⟨yκ,A,hA,fun x hx => xy x (ax x hx)⟩
     · intro X Y hX hY
-      obtain_dep ⟨_,A,hA,ax⟩ := (basis X).mp hX
-      obtain_dep ⟨_,C,hC,cy⟩ := (basis Y).mp hY
-      obtain_dep ⟨D,hD,da,dc⟩ := ultra.1.2.2.2 A C hA hC
+      haveₛ⟨_,A,hA,ax⟩ := (basis X).mp hX
+      haveₛ⟨_,C,hC,cy⟩ := (basis Y).mp hY
+      haveₛ⟨D,hD,da,dc⟩ := ultra.1.2.2.2 A C hA hC
       exact ⟨e D,(basis _).mpr ⟨(image_subset_iff_l e ei ef).mpr (ultra.1.1 D hD),
         D,hD,fun _ h => h⟩,
         fun x hx => ax x ((image_subset_iff_l e ei ef).mpr da x hx),
         fun x hx => cy x ((image_subset_iff_l e ei ef).mpr dc x hx)⟩
   have proper : FilterZF.Proper_d (ℳ := E) V := by
     intro X hX
-    obtain_dep ⟨_,A,hA,sub⟩ := (basis X).mp hX
+    haveₛ⟨_,A,hA,sub⟩ := (basis X).mp hX
     obtainₛ a from ultra.2.1 A hA
     exact ⟨e a,sub _ ((image_member_l e ei ef).mpr ha)⟩
   refine ⟨V,basis,FilterZF.maximal_of_decides_d (ZF.modelsKP ZE) filter proper ?_⟩
   · intro X Y sub comp
-    obtain_dep ⟨t,trace⟩ := sm_trace_l O gen hb ei ec sub
+    haveₛ⟨t,trace⟩ := sm_trace_l O gen hb ei ec sub
     let L p := ∃ A, M.mem A U ∧ ∀ a, M.mem a A → Sm_hit_d b t p a
     by_cases h : ∃ p, G p ∧ L p
-    · obtain_dep ⟨p,hp,A,hA,hit⟩ := h
+    · haveₛ⟨p,hp,A,hA,hit⟩ := h
       refine Or.inl ((basis X).mpr ⟨sub,A,hA,?_⟩)
       balance via []
     · let ρ : Env M 3 := ⟨fun i => [b,t,U].get i,fun _ => b⟩
@@ -82,7 +83,7 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
           Formula.satisfies_neg_iff, sm_large_sat_l Z.1,sm_hit_sat_l Z.1,L]
         rfl
       obtainₛ Q, qpower := ⟪𝒫(D)⟫
-      obtain_dep ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
+      haveₛ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
         intro p _
         obtainₛ A, spec := ⟪a ∈ D | Sm_hit_d(b, t, p, a)⟫
         obtainₛ C, hC := ⟪z ∈ D | z ∉ A⟫
@@ -91,12 +92,12 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
         · exact ⟨D,ultra.1.2.1,(read p D).mpr (Or.inl ⟨A,aU,fun a ha => ((spec a).mp ha).2⟩)⟩
         · exact ⟨C,cU,(read p C).mpr (Or.inr fun a ha hit =>
             ((hC a).mp ha).2 ((spec a).mpr ⟨((hC a).mp ha).1,hit⟩))⟩)
-      obtain_dep ⟨C,hC,sect⟩ := sm_inter_l Z ultra.1.2.1 complete hμ size hF
+      haveₛ⟨C,hC,sect⟩ := sm_inter_l Z ultra.1.2.1 complete hμ size hF
       refine Or.inr ((basis Y).mpr ⟨fun x hx => ((comp x).mp hx).1,C,hC,?_⟩)
       intro y hy
       obtain ⟨a,ha,rfl⟩ := (ef C y).mp hy
       refine (comp _).mpr ⟨by balance [Iff.mpr, image_member_l, ultra.1.1] ,fun ax => ?_⟩
-      obtain_dep ⟨p,hp,pHit⟩ := (trace a).mp ax
+      haveₛ⟨p,hp,pHit⟩ := (trace a).mp ax
       have pB := (gen.proper p hp).1
       chaseₛ [hF] at p as ⟨A,_,pA⟩
       rcases (read p A).mp (law p A pA) with lg | avoids
@@ -167,7 +168,7 @@ private theoremₛ sm_row_graph_l (hZF : M.Models ZF) {t p l D}
   case total =>
     intro i _
     by_cases h : ∃ A, M.mem A U ∧ Sm_row_d b t p i A
-    · obtain_dep ⟨A,hA,row⟩ := h
+    · haveₛ⟨A,hA,row⟩ := h
       exact ⟨A,(Or.inl ⟨hA,row⟩)⟩
     · exact ⟨D,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
@@ -219,18 +220,18 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
       Formula.satisfies_subset_iff,rd_entry0_sat_l ZE.1]
     rfl
   have fF := fn0_function_l (ZF.modelsKP ZE) fn
-  obtain_dep ⟨L,hL,law⟩ := ZFC.uniformize_formula_l J CE ψ σ (X := e l) (Y := e U) (by
+  haveₛ⟨L,hL,law⟩ := ZFC.uniformize_formula_l J CE ψ σ (X := e l) (Y := e U) (by
     chaseₛ)
   obtainₛ S, prod := ⟪l × U⟫ using I
   have prodE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) e ei ef prod
   obtain ⟨t,trace⟩ := sm_trace_l O gen hb ei ec (D := S) (X := L) (by
     intro q hq
-    obtain_dep ⟨i,A,pair⟩ := hL.1.1 q hq
+    haveₛ⟨i,A,pair⟩ := hL.1.1 q hq
     have entry : Rd_entry_d i A L := ⟨q,pair,hq⟩
     exact (prodE q).mpr ⟨i,by chaseₛ,A,
       hL.output_mem_of_pairMember entry,pair⟩)
   have accept p (hp : G p) i A (r : Sm_row_d b t p i A) : Rd_entry_d (e i) (e A) L := by
-    obtain_dep ⟨x,pair,hit⟩ := r
+    haveₛ⟨x,pair,hit⟩ := r
     exact ⟨e x,image_kpair_l e ef pair,(trace x).mpr ⟨p,hp,hit⟩⟩
   have single p (hp : G p) : Sm_func_d b t p l U :=
     fun i _ A _ A' _ row row' => ei (hL.1.2 (e i) (e A) (e A') (accept p hp i A row) (accept p hp i A' row'))
@@ -241,24 +242,24 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
       (Sm_func_d b t p l U → ∀ a, M.mem a C → ∀ i, M.mem i l →
         (diag = true → M.mem i a) → ∀ A, M.mem A U → Sm_row_d b t p i A → M.mem a A) :=
     readₛ sm_bound_sat_l Z.1 diag ..
-  obtain_dep ⟨J₀,fJ,rows⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
+  haveₛ⟨J₀,fJ,rows⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
     intro p _
     by_cases hp : Sm_func_d b t p l U
-    · obtain_dep ⟨H,hH,entry⟩ := sm_row_graph_l Z top hp
-      obtain_dep ⟨C,hC,bound⟩ := meet H hH
+    · haveₛ⟨H,hH,entry⟩ := sm_row_graph_l Z top hp
+      haveₛ⟨C,hC,bound⟩ := meet H hH
       exact ⟨C,hC,(spec p C).mpr (fun _ a ha i hi guard A hA row =>
         bound a ha i hi guard A hA (entry i hi A hA row))⟩
     · exact ⟨D,top,(spec p D).mpr (fun h => (hp h).elim)⟩)
-  obtain_dep ⟨C,hC,inter⟩ := sm_inter_l Z top complete hμ size fJ
+  haveₛ⟨C,hC,inter⟩ := sm_inter_l Z top complete hμ size fJ
   refine ⟨C,hC,fun a ha i hi guard X _ ix => ?_⟩
   chaseₛ [hL] at (e i) as ⟨A,hAU,iA⟩
   obtain ⟨A,hA,rfl⟩ := (ef U A).mp hAU
-  obtain_dep ⟨X',_,ix',sub⟩ := (read (e i) (e A)).mp (law _ _ iA)
+  haveₛ⟨X',_,ix',sub⟩ := (read (e i) (e A)).mp (law _ _ iA)
   have eq := fF.1.2 (e i) X' X ix' ix
-  obtain_dep ⟨x,pair,hx⟩ := iA
+  haveₛ⟨x,pair,hx⟩ := iA
   obtain ⟨x₀,pair₀⟩ := I.total i A
   obtain rfl := kpair_unique_l E ZE.1 pair (image_kpair_l e ef pair₀)
-  obtain_dep ⟨p,hp,hit⟩ := (trace x₀).mp hx
+  haveₛ⟨p,hp,hit⟩ := (trace x₀).mp hx
   have pB := (gen.proper p hp).1
   chaseₛ [fJ] at p as ⟨D,_,pD⟩
   have aA := (spec p D).mp (rows p D pD) (single p hp) a (inter p pB D pD a ha) i hi guard A hA
@@ -273,13 +274,13 @@ theoremₛ sm_complete_l (O gen hb) .. (ei ef ec) (hμ size)
       (∀ X, (E).mem X V ↔ (E).MemberSubset X (e D) ∧ ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X) ∧
       (∀ A, (E).mem (e A) V ↔ M.mem A U) := by
   have ZE := preserves_zf_l O Z gen
-  obtain_dep ⟨V,basis,v⟩ := fillₛ sm_ultra_l via []
+  haveₛ⟨V,basis,v⟩ := sm_ultra_l via []
   refine ⟨V,v,?_,basis,?_⟩
   · intro d hd F fn
     obtain ⟨l,hl,rfl⟩ := (ef κ d).mp hd
-    obtain_dep ⟨C,hC,law⟩ := sm_envelope_l (hZFC := hZFC) O gen hb ei ef ec hμ size
+    haveₛ⟨C,hC,law⟩ := sm_envelope_l (hZFC := hZFC) O gen hb ei ef ec hμ size
       ultra.1.2.1 complete basis fn false (fun H f => by
-        obtain_dep ⟨C,hC,law⟩ := complete l hl H f
+        haveₛ⟨C,hC,law⟩ := complete l hl H f
         exact ⟨C,hC,fun a ha i hi _ A hA ia => ((law a).mp ha).2 i hi A hA ia⟩)
     obtainₛ D', read := ⟪x ∈ (e D) | Ed_all_d(⌜e l⌝ₛ, V, F, x)⟫
     refine ⟨D',(basis D').mpr ⟨fun x hx => ((read x).mp hx).1,C,hC,?_⟩,read⟩
@@ -307,10 +308,10 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
   haveₛ CE := preserves_zfc_l via []
   have ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
-  obtain_dep ⟨V,ultra,complete,basis,trace⟩ := fillₛ sm_complete_l via [m.ultra, m.complete]
+  haveₛ⟨V,ultra,complete,basis,trace⟩ := sm_complete_l via [m.ultra, m.complete]
   have nonprincipal : Ed_nonprincipal_d V := by
     intro x X single hX
-    obtain_dep ⟨_,A,hA,sub⟩ := (basis X).mp hX
+    haveₛ⟨_,A,hA,sub⟩ := (basis X).mp hX
     obtainₛ a from m.ultra.2.1 A hA
     have ex : e a = x := (single _).mp (sub _ ((image_member_l e ei ef).mpr ha))
     exact m.nonprincipal a A (fun c => ⟨fun hc => ei
@@ -329,7 +330,7 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
         Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l ZE.1]
       rfl
     obtainₛ P, power := ⟪𝒫(e κ)⟫
-    obtain_dep ⟨F,hF,rows⟩ := ZFC.uniformize_formula_l J CE φ σ (X := e κ) (Y := V) (by
+    haveₛ⟨F,hF,rows⟩ := ZFC.uniformize_formula_l J CE φ σ (X := e κ) (Y := V) (by
       intro i hi
       letₛ D := ⟪x ∈ (e κ) | x ∈ A ∧ rd_entry0_sat_l(x, i, f)⟫
       have fiber x : (E).mem x D ↔ (E).mem x A ∧ Rd_entry_d x i f :=
@@ -339,12 +340,12 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
         (fun x hx => ultra.1.1 A hA x ((fiber x).mp hx).1) hY with dV | yV
       · exact (fail ⟨i,D,hi,dV,fiber⟩).elim
       · exact ⟨Y,yV,(read i Y).mpr (fun x hx h => ((hY x).mp hx).2 ((fiber x).mpr h))⟩)
-    obtain_dep ⟨C,hC,diag⟩ := sm_envelope_l (hZFC := hZFC) O gen hb ei ef ec hμ size
+    haveₛ⟨C,hC,diag⟩ := sm_envelope_l (hZFC := hZFC) O gen hb ei ef ec hμ size
       m.ultra.1.2.1 m.complete basis (fn0_of_function_l (ZF.modelsKP ZE) hF) true (fun H f => by
-        obtain_dep ⟨C,hC,law⟩ := nm_diagonal_l Z o m.ultra m.normal f
+        haveₛ⟨C,hC,law⟩ := nm_diagonal_l Z o m.ultra m.normal f
         exact ⟨C,hC,fun a ha i _ guard A hA ia => ((law a).mp ha).2 i (guard rfl) A hA ia⟩)
     have cV : (E).mem (e C) V := by balance via []
-    obtain_dep ⟨D,dV,da,dc⟩ := ultra.1.2.2.2 A (e C) hA cV
+    haveₛ⟨D,dV,da,dc⟩ := ultra.1.2.2.2 A (e C) hA cV
     obtainₛ x from ultra.2.1 D dV
     obtain ⟨a,ha,rfl⟩ := (ef C x).mp (dc x hx)
     have aA := da (e a) hx

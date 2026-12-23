@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableRankOmega
 import YesMetaZFC.SetTheory.Stationary.FullTowerValue
 import YesMetaZFC.Model.Forcing.Functions.CheckCompare
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableRealDecisions
 /-! # 低塔代表的实数逐坐标决定 -/
@@ -62,8 +63,8 @@ theoremₛ cr_rank_coordinate_l (hE : E.Models ZF)
   let nb : Nonempty {p // (N).mem p b} := ⟨⟨p,(rel.left _).mpr ⟨_,rx⟩⟩⟩
   let nd : Nonempty {x // E.mem x D} := ⟨⟨x,(rel.right _).mpr ⟨_,rx⟩⟩⟩
   intro i j hi hj
-  obtain_dep ⟨r₀,h₀,c₀⟩ := ft_const_on_rep_l Z (G := fun a => M.mem a s.conditions ∧ G a) r.generic r.union i
-  obtain_dep ⟨r₁,h₁,c₁⟩ := ft_const_on_rep_l Z (G := fun a => M.mem a s.conditions ∧ G a) r.generic r.union j
+  haveₛ⟨r₀,h₀,c₀⟩ := ft_const_on_rep_l Z (G := fun a => M.mem a s.conditions ∧ G a) r.generic r.union i
+  haveₛ⟨r₁,h₁,c₁⟩ := ft_const_on_rep_l Z (G := fun a => M.mem a s.conditions ∧ G a) r.generic r.union j
   let p₀ := cr_stage_map_l hZFC h s (ft_class_l Z s.order g r₀)
   let p₁ := cr_stage_map_l hZFC h s (ft_class_l Z s.order g r₁)
   have image (i : M.Domain) (t : Ft_rep_m I (fun a => M.mem a s.conditions ∧ G a)) (c : Ft_const_d I i t) :
@@ -95,7 +96,7 @@ theoremₛ cr_rank_coordinate_l (hE : E.Models ZF)
   constructor
   · rintro ⟨a,ga,hc,truth⟩
     refine ⟨a,ga,hc 2,fun z hz => ?_⟩
-    obtain_dep ⟨y,hy,read⟩ := truth z hz
+    haveₛ⟨y,hy,read⟩ := truth z hz
     have e₀ := r₀.eval_unique_l I Z.1 (hy 0) (c₀.eval_l Z (hc 0) hz)
     have e₁ := r₁.eval_unique_l I Z.1 (hy 1) (c₁.eval_l Z (hc 1) hz)
     let ξ : Env M 3 := ⟨y,fun _ => ω⟩
@@ -105,7 +106,7 @@ theoremₛ cr_rank_coordinate_l (hE : E.Models ZF)
     have ha₀ : Ft_le_d (M := M) a r₀.condition := h₀.symm ▸ ha
     have ha₁ : Ft_le_d (M := M) a r₁.condition := h₁.symm ▸ ha
     refine ⟨a,ga,Fin.cases ha₀ (Fin.cases ha₁ (fun _ => ha)),fun z hz => ?_⟩
-    obtain_dep ⟨y,hy,edge⟩ := truth z hz
+    haveₛ⟨y,hy,edge⟩ := truth z hz
     let w : Fin 3 → M.Domain := Fin.cases i (Fin.cases j (fun _ => y))
     let ξ : Env M 3 := ⟨w,fun _ => ω⟩
     exact ⟨w,(by rowₛ [c₀.eval_l Z ha₀ hz, c₁.eval_l Z ha₁ hz]),
@@ -130,7 +131,7 @@ theoremₛ ct_real_name_l (z : M.Models ZF) {Q D} {G}
       M.mem i ω ∧ M.mem j ω ∧ KPair_d M d i j ∧ Check_d M r.condition d t ∧
       M.mem c Q ∧ KPair_d M v t c ∧ Ct_real_dec_d (kp_pair_l (ZF.modelsKP z)) r i j c := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M z br D
+  haveₛ⟨a,ca,_,_⟩ := zf_check_l M z br D
   obtainₛ S from entry_domain_l M z a
   letₛ U := ⟪S × Q⟫ using I
   let σ : Env M 5 := ⟨fun i => [r.condition,r.support,r.graph,ω,Q].get i,fun _ => r.condition⟩
@@ -159,13 +160,13 @@ theoremₛ ct_real_name_l (z : M.Models ZF) {Q D} {G}
       M.mem i ω ∧ M.mem j ω ∧ KPair_d M d i j ∧ Check_d M r.condition d t ∧
       M.mem c Q ∧ KPair_d M v t c ∧ Ct_real_dec_d I r i j c := by
     refine (read v).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
-    obtain_dep ⟨i,j,d,t,c,hi,hj,dt,ct,hc,pair,_⟩ := h
+    haveₛ⟨i,j,d,t,c,hi,hj,dt,ct,hc,pair,_⟩ := h
     have hd := (product d).mpr ⟨i,hi,j,hj,dt⟩
     obtainₛ p from I.total t r.condition
     have pa := (check_mem_l M z.1 (check_ind_l M z) ca p).mpr ⟨d,t,hd,ct,hp⟩
     exact (hU v).mpr ⟨t,(hS t).mpr ⟨r.condition,p,hp,pa⟩,c,hc,pair⟩
   refine ⟨τ,fun v hv => ?_,reads⟩
-  obtain_dep ⟨i,j,d,t,c,hi,hj,dt,ct,hc,pair,_⟩ := (reads v).mp hv
+  haveₛ⟨i,j,d,t,c,hi,hj,dt,ct,hc,pair,_⟩ := (reads v).mp hv
   exact_pack ⟨t,c,d,pair,hc,(product d).mpr ⟨i,hi,j,hj,dt⟩,ct⟩
 
 variable (hZFC : M.Models ZFC)
@@ -186,7 +187,7 @@ theoremₛ cr_rank_real_forward_l (hE : E.Models ZF)
     {x} (px : Cr_rank_copy_d hZFC h e q j F p x) (fn : Fn0_d (e ω) (e ω) x) :
     ∃ s : Cr_stage_m Z ω η, ∃ τ, Fn_value_d Z e s.conditions s.relation s.conditions ω τ
       (fun a => M.mem a s.conditions ∧ G a) x := by
-  obtain_dep ⟨s,u,eq⟩ := cr_stage_cover_l hZFC h p
+  haveₛ⟨s,u,eq⟩ := cr_stage_cover_l hZFC h p
   subst p
   refine ⟨s,?_⟩
   induction u using Quotient.inductionOn with
@@ -196,19 +197,19 @@ theoremₛ cr_rank_real_forward_l (hE : E.Models ZF)
     let V := extension_l M Z s.conditions s.relation s.conditions (fun a => M.mem a s.conditions ∧ G a)
     let hV := preserves_zf_l O Z g
     obtainₛ B, prod := ⟪ω × ω⟫ using I
-    obtain_dep ⟨τ,bound,read⟩ := ct_real_name_l Z r r.generic.1 prod
-    obtain_dep ⟨k,hk,fullk,ik⟩ := check_map_l O Z g r.generic
-    obtain_dep ⟨y,vy⟩ := name_value_l (R := s.relation) (z := s.conditions)
+    haveₛ⟨τ,bound,read⟩ := ct_real_name_l Z r r.generic.1 prod
+    haveₛ⟨k,hk,fullk,ik⟩ := check_map_l O Z g r.generic
+    haveₛ⟨y,vy⟩ := name_value_l (R := s.relation) (z := s.conditions)
       (U := fun a => M.mem a s.conditions ∧ G a) (bound.name_l Z r.generic.1)
     have vals := bound.value_l Z O g k hk vy
     have fromStage i j (edge : Rd_entry_d (k i) (k j) y) : M.mem i ω ∧ M.mem j ω ∧ Rd_entry_d (e i) (e j) x := by
-      obtain_dep ⟨v,hv,hy⟩ := edge
-      obtain_dep ⟨d,t,c,_,ct,tc,gc,rfl⟩ := (vals v).mp hy
-      obtain_dep ⟨v,pair,vt⟩ := tc
-      obtain_dep ⟨u,w,d',t',c',hu,hw,du,dt',_,pair',dec⟩ := (read v).mp vt
-      obtain_dep ⟨et,ec⟩ := kpair_injective_l M pair pair'
+      haveₛ⟨v,hv,hy⟩ := edge
+      haveₛ⟨d,t,c,_,ct,tc,gc,rfl⟩ := (vals v).mp hy
+      haveₛ⟨v,pair,vt⟩ := tc
+      haveₛ⟨u,w,d',t',c',hu,hw,du,dt',_,pair',dec⟩ := (read v).mp vt
+      haveₛ⟨et,ec⟩ := kpair_injective_l M pair pair'
       subst t' c'
-      obtain_dep ⟨i',j',dij,ei,ej⟩ := image_kpair_pull_l (ZF.modelsKP Z) hV.1 k ik fullk hv
+      haveₛ⟨i',j',dij,ei,ej⟩ := image_kpair_pull_l (ZF.modelsKP Z) hV.1 k ik fullk hv
       cases ik ei
       cases ik ej
       have ed' : d' = d := by
@@ -220,18 +221,18 @@ theoremₛ cr_rank_real_forward_l (hE : E.Models ZF)
       exact ⟨hu,hw,(cr_rank_coordinate_l hZFC h hE e inj full lim above quot ib tb td rel s r px _ _ hu hw).mpr ⟨c,gc,dec⟩⟩
     have toStage i j (hi : M.mem i ω) (hj : M.mem j ω) (edge : Rd_entry_d (e i) (e j) x) :
         Rd_entry_d (k i) (k j) y := by
-      obtain_dep ⟨c,gc,dec⟩ := (cr_rank_coordinate_l hZFC h hE e inj full lim above quot ib tb td rel s r px i j hi hj).mp edge
-      obtain_dep ⟨d,dp⟩ := (I).total i j
+      haveₛ⟨c,gc,dec⟩ := (cr_rank_coordinate_l hZFC h hE e inj full lim above quot ib tb td rel s r px i j hi hj).mp edge
+      haveₛ⟨d,dp⟩ := (I).total i j
       have hd := (prod d).mpr ⟨i,hi,j,hj,dp⟩
-      obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z r.generic.1 d
-      obtain_dep ⟨v,vt⟩ := (I).total t c
+      haveₛ⟨t,ct,_,_⟩ := zf_check_l M Z r.generic.1 d
+      haveₛ⟨v,vt⟩ := (I).total t c
       have mem := (read v).mpr ⟨i,j,d,t,c,hi,hj,dp,ct,gc.1,vt,dec⟩
       exact ⟨k d,image_kpair_l k fullk dp,(vals _).mpr ⟨d,t,c,hd,ct,⟨v,vt,mem⟩,gc,rfl⟩⟩
     have fy : Fn0_d (k ω) (k ω) y := by
       refine ⟨?_,?_,?_⟩
       · intro v hv
-        obtain_dep ⟨d,_,_,hd,_,_,_,rfl⟩ := (vals v).mp hv
-        obtain_dep ⟨i,hi,j,hj,dp⟩ := (prod d).mp hd
+        haveₛ⟨d,_,_,hd,_,_,_,rfl⟩ := (vals v).mp hv
+        haveₛ⟨i,hi,j,hj,dp⟩ := (prod d).mp hd
         exact ⟨k i,(image_member_l k ik fullk).mpr hi,k j,(image_member_l k ik fullk).mpr hj,image_kpair_l k fullk dp⟩
       · intro i hi
         obtain ⟨a,ha,rfl⟩ := (fullk ω i).mp hi

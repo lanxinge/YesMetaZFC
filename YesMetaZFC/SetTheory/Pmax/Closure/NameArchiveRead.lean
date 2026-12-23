@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NameDecisionPrepare
 import YesMetaZFC.SetTheory.Pmax.Closure.NameMarkerCheck
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在实际泛型标记档案的末行读取同一原名称 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -39,12 +40,12 @@ private theoremₛ cl_name_range_move_l {ω c d X R Y S C C' T T' j}
       Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,entry]
     refine ⟨fun h y => ⟨fun yA => ?_,fun ⟨x,xy⟩ => ?_⟩,fun h y => ⟨fun yA => ?_,fun ⟨x,xy⟩ => ?_⟩⟩
     · let v : L.Domain := ⟨y,tr A aB y yA⟩
-      obtain_dep ⟨x,xy⟩ := (h v).mp ((mem v α).mpr yA)
+      haveₛ⟨x,xy⟩ := (h v).mp ((mem v α).mpr yA)
       exact ⟨x.val,xy⟩
     · have coords := rd_entry_transitive_l tr fB xy
       let v : L.Domain := ⟨y,coords.2⟩
       exact (mem v α).mp ((h v).mpr ⟨⟨x,coords.1⟩,xy⟩)
-    · obtain_dep ⟨x,xy⟩ := (h y.val).mp ((mem y α).mp yA)
+    · haveₛ⟨x,xy⟩ := (h y.val).mp ((mem y α).mp yA)
       exact ⟨⟨x,(rd_entry_transitive_l tr fB xy).1⟩,xy⟩
     · exact (mem y α).mpr ((h y.val).mpr ⟨x.val,xy⟩)
   let α := map.1.1.input_mem_of_pairMember tt
@@ -90,17 +91,17 @@ theoremₛ Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g
   let lim := co_hartogs_omega_limit_l K hw hΩ
   let wΩ := cl_omega_below_hartogs_l K hw hΩ
   have elem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z zw) zero
-  obtain_dep ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  haveₛ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
   have srcRead := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem
   have srcBits r (rT : M.mem r T) : Kh_counted_in_d Q.D ω r ∧
       Co_name_stage_bit_d (Kh_counted_in_d Q.D ω) Q.A₀ ω z f g r r i := by
     balance via [source r rT]
-  obtain_dep ⟨tr,sm,map,_,A',aa,elem'⟩ := fillₛ Q.archive_stage_hc_l via [S]
-  obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem'
+  haveₛ⟨tr,sm,map,_,A',aa,elem'⟩ := Q.archive_stage_hc_l via [S]
+  haveₛ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem'
   have moved := co_name_order_family_move_l Z hw Q.transitive tr Q.src sm map wH (wH.transitive_l zw) fH gH
     (wH.transitive_l iw) wH' (wH'.transitive_l zw) fH' gH' (wH'.transitive_l iw) tt aa
   intro r rT
-  obtain_dep ⟨cnt,bit⟩ := moved.mp srcBits r rT
+  haveₛ⟨cnt,bit⟩ := moved.mp srcBits r rT
   exact (codes r r).mpr ((co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem'
     r r i cnt cnt iw).mp bit)
 
@@ -120,12 +121,12 @@ theoremₛ Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o 
     M.TransitiveSet (t 12) ∧ Smem_d I (t 11) (t 12) (t 13) ∧
     ∃ T' E', Rd_entry_d T T' (t 14) ∧ Rd_entry_d E E' (t 14) ∧
       Cl_name_marker_bits0_d ω S.k.val (t 12) T' E' V U := by
-  obtain_dep ⟨tr,sm,map,kk,A',aa,elem⟩ := fillₛ Q.archive_stage_hc_l via [S]
+  haveₛ⟨tr,sm,map,kk,A',aa,elem⟩ := Q.archive_stage_hc_l via [S]
   let lim := co_hartogs_omega_limit_l K hw hΩ
   let wΩ := cl_omega_below_hartogs_l K hw hΩ
   have srcElem := Q.root_hc_l CM hw (hΩ.1.transitive ω wΩ z zw) zero
-  obtain_dep ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index srcElem
-  obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
+  haveₛ⟨wH,fH,gH⟩ := co_name_stage_index_l Z hw lim wΩ hH index srcElem
+  haveₛ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem
   have zH := wH.transitive_l zw
   have zH' := wH'.transitive_l zw
   chaseₛ [map.1] at C as ⟨C',_,cc⟩
@@ -141,10 +142,10 @@ theoremₛ Co_prepared_q_d.archive_name_read_l {ω Ω A z X p a x q s H B f g o 
   have label := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem
   refine_pack ⟨tr,sm,T',E',tt,ee,cl_name_marker_bits0_iff_l.mpr ⟨wH'.mem_l tr,fun α aκ => ?_⟩⟩
   rcases Classical.em (M.mem α E') with aE | aE
-  · obtain_dep ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (pos' α).mp aE
+  · haveₛ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (pos' α).mp aE
     exact ⟨p,(range' p).mpr ⟨β,bp⟩,pH,fun _ => (yes p α).mpr ((label p α o pH aH ow).mp b),
       fun h => (h aE).elim⟩
-  · obtain_dep ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (neg' α).mp ((diff α).mpr ⟨aκ,aE⟩)
+  · haveₛ⟨_,β,_,_,p,bp,aH,pH,b⟩ := (neg' α).mp ((diff α).mpr ⟨aκ,aE⟩)
     exact ⟨p,(range' p).mpr ⟨β,bp⟩,pH,fun h => (aE h).elim,
       fun _ => (no p α).mpr ((label p α z pH aH zw).mp b)⟩
 

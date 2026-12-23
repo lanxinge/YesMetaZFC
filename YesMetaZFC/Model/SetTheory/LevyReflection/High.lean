@@ -20,16 +20,16 @@ theoremₛ Internal.selem_high_hull_l {𝒞 : OrderedPairConvention} (I : 𝒞.I
       Selem_d I ω c d ∧ (M.mem ω μ → ∀ a, M.mem a N → Fc_high_d I μ a → Fc_countable_trace_d I ω a N) := by
   by_cases wm : M.mem ω μ
   · let Z := ZFC.models_zf_l C
-    obtain_dep ⟨_, _, _, T, _, _, h⟩ := ssk_exists_l I C hw c hm.2.1
+    haveₛ⟨_, _, _, T, _, _, h⟩ := ssk_exists_l I C hw c hm.2.1
     obtainₛ _f, self := ⟪idₛ(ω)⟫ using I
-    obtain_dep ⟨_, small⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw h.codes) ⟨_, self.1⟩ h.labels
-    obtain_dep ⟨_, inc⟩ := inf.2
+    haveₛ⟨_, small⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw h.codes) ⟨_, self.1⟩ h.labels
+    haveₛ⟨_, inc⟩ := inf.2
     have tm : M.CardinalLessOrEqual I T μ := by balance [ZF.exists_compositionInjection]
-    obtain_dep ⟨N, an, nx, nm, closed, trace⟩ := ZFC.fc_high_hull_l I C hw inf wm tr ax am h.graph tm
-    obtain_dep ⟨d, S, sub, elem⟩ := selem_of_skolem_l I Z hw hm h.codes nx
+    haveₛ⟨N, an, nx, nm, closed, trace⟩ := ZFC.fc_high_hull_l I C hw inf wm tr ax am h.graph tm
+    haveₛ⟨d, S, sub, elem⟩ := selem_of_skolem_l I Z hw hm h.codes nx
       (h.point_mem_l I Z hw hm closed) (h.closed_l I nx closed)
     exact ⟨N, d, S, sub, an, nm, elem, fun _ => trace⟩
-  · obtain_dep ⟨N, d, S, sub, an, nm, elem⟩ := fillₛ selem_hull_bound_l via []
+  · haveₛ⟨N, d, S, sub, an, nm, elem⟩ := selem_hull_bound_l via []
     exact ⟨N, d, S, sub, an, nm, elem, fun p => (wm p).elim⟩
 
 def Lr_wide_d (ω κ : M.Domain) : Prop :=
@@ -54,11 +54,11 @@ theoremₛ ZF.lr_trace_l (Z : M.Models ZF) {ω μ B N j} (hw)
   have dn : M.MemberSubset D N := fun v hv => ((ran v).mp hv).elim fun _ iv => gf.output_mem_of_pairMember iv
   have dy : M.MemberSubset D y := by
     intro v hv
-    obtain_dep ⟨i, iv⟩ := (ran v).mp hv
-    obtain_dep ⟨_, u, iu, uv⟩ := (comp i v).mp iv
+    haveₛ⟨i, iv⟩ := (ran v).mp hv
+    haveₛ⟨_, u, iu, uv⟩ := (comp i v).mp iv
     exact (rel u x v y uv xy).mp (fn.bound_l iu).2
-  obtain_dep ⟨b, by', bn, db⟩ := trace wm y (by chaseₛ) high D dn dy dw
-  obtain_dep ⟨a, _, ab⟩ := bij.2 b bn
+  haveₛ⟨b, by', bn, db⟩ := trace wm y (by chaseₛ) high D dn dy dw
+  haveₛ⟨a, _, ab⟩ := bij.2 b bn
   refine ⟨a, (rel a x b y ab xy).mpr by', ?_⟩
   intro i u iu
   chaseₛ [bij] at u as ⟨v, _, uv⟩

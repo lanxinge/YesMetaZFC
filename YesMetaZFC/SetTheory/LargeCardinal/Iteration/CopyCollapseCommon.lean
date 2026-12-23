@@ -27,12 +27,12 @@ theoremₛ ic_collapse_common_l
     ∃ l V t, Rd_entry_d l L g ∧ Rd_entry_d V W g ∧
       (∀ x E, Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g) ∧
       Ic_common_d I X R N S L l W V W t := by
-  obtain_dep ⟨l,_,hl⟩ := bij.2 L hLP
-  obtain_dep ⟨V,_,hV⟩ := bij.2 W hWP
+  haveₛ⟨l,_,hl⟩ := bij.2 L hLP
+  haveₛ⟨V,_,hV⟩ := bij.2 W hWP
   letₛ (point) t := ⟪x ∈ W ↦ E ∈ N | rd_entry0_sat_l(E, x, g)⟫ using I with ft0, graph
   case value =>
     intro x hx
-    obtain_dep ⟨E, hEN, hEx⟩ := bij.2 x (pt W hWP x hx)
+    haveₛ⟨E, hEN, hEx⟩ := bij.2 x (pt W hWP x hx)
     exact ⟨E, hEN, hEx, fun E' hE' => bij.1.2 E E' x hEx hE'⟩
   chaseₛ as ft : M.IsSetInjectionFromTo I t W N
   have wt := left.transitive_l xt hWX
@@ -52,12 +52,12 @@ theoremₛ ic_collapse_common_l
       have eq : x = y := hZF.1.eq_of_same_members x y (fun a => by
         constructor
         · intro hax
-          obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt W hWP a (sub a hax))
+          haveₛ⟨Q,_,hQa⟩ := bij.2 a (pt W hWP a (sub a hax))
           have edge := (h.2.2 Q).mpr ⟨a,xt x hx a hax,
             (mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,(graph a Q).mpr ⟨sub a hax,hQa⟩⟩
           balance [rel]
         · intro hay
-          obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt y hy a hay)
+          haveₛ⟨Q,_,hQa⟩ := bij.2 a (pt y hy a hay)
           chaseₛ [h.2, rel, graph, mx])
       exact eq.symm ▸ hEy
     · intro hEx
@@ -81,9 +81,9 @@ theoremₛ ic_collapse_common_l
       have hαL' := ((mx.2 α L).mp hαL).2.2
       have bound : M.MemberSubset x α := fun a ha =>
         ((mx.2 a α).mp (sub a (xt x hx a ha) ((mx.2 a x).mpr ⟨xt x hx a ha,hx,ha⟩))).2.2
-      obtain_dep ⟨E,_,hEx⟩ := bij.2 x (exactness.1 α hαL' x hx bound)
+      haveₛ⟨E,_,hEx⟩ := bij.2 x (exactness.1 α hαL' x hx bound)
       exact ⟨E,(rep x E hx (fun a ha => ords a (limit.1.transitive α hαL' a (bound a ha)))).mpr hEx⟩
-    · obtain_dep ⟨x,hx,bound,missing⟩ := exactness.2
+    · haveₛ⟨x,hx,bound,missing⟩ := exactness.2
       refine ⟨x,hx,fun a ha hax => (mx.2 a L).mpr ⟨ha,hLX,bound a ((mx.2 a x).mp hax).2.2⟩,?_⟩
       intro E h
       exact missing (by chaseₛ [(rep x E hx (fun a ha => ords a (bound a ha))).mp h])
@@ -122,7 +122,7 @@ theoremₛ ic_collapse_agree_l
     ∃ l V t, Rd_entry_d l L g ∧ Rd_entry_d V W g ∧
       (∀ x E, Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g) ∧
       Ic_agree_d I X R A π N S B σ L l φ W V W t := by
-  obtain_dep ⟨l,V,t,hl,hV,graph,common⟩ := fillₛ ic_collapse_common_l via []
+  haveₛ⟨l,V,t,hl,hV,graph,common⟩ := ic_collapse_common_l via []
   refine_pack ⟨l,V,t,hl,hV,graph,common,ta,tb,limit',
     ⟨W',hWA,hWB,rankA,rankB,levelπ,(comp.2 V W').mpr ⟨W,hV,levelq⟩⟩,
     endπ,(comp.2 l φ).mpr ⟨L,hl,endq⟩,?_⟩

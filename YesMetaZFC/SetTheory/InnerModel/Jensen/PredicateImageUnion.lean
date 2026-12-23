@@ -59,35 +59,35 @@ theoremₛ Ra_delta_map_d.limit_image_l (lb : M.IsLimitOrdinal b) (sub : M.Membe
     intro x
     refine (un x).trans ⟨?_,?_⟩
     · rintro ⟨t,tr,xt⟩
-      obtain_dep ⟨i,e⟩ := (ran t).mp tr
+      haveₛ⟨i,e⟩ := (ran t).mp tr
       have ⟨ib,it⟩ := (res.2 i t).mp e
       balance via []
     · rintro ⟨i,ib,t,it,xt⟩
       exact ⟨t,(ran t).mpr ⟨i,(res.2 i t).mpr ⟨ib,it⟩⟩,xt⟩
   have step (i t) (ib : M.mem i b) (it : Rd_entry_d i t j) : M.mem t ρ := by
-    obtain_dep ⟨r,rb,ir⟩ := lb.2.2 i ib
-    obtain_dep ⟨s,_,rs⟩ := map.inject.1.2.2 r (sub _ rb)
+    haveₛ⟨r,rb,ir⟩ := lb.2.2 i ib
+    haveₛ⟨s,_,rs⟩ := map.inject.1.2.2 r (sub _ rb)
     exact (law t).mpr ⟨r,rb,s,rs,(fin.member it rs).mp ir⟩
   have ord : M.IsOrdinal ρ := by
     refine Structure.IsOrdinal.of_union k un ?_
     intro t tr
-    obtain_dep ⟨i,e⟩ := (ran t).mp tr
+    haveₛ⟨i,e⟩ := (ran t).mp tr
     obtain ⟨ib,it⟩ := (res.2 i t).mp e
     have oi := lb.1.mem ib
     transferₛ from oi via map.delta using [it,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   refine ⟨ρ,⟨ord,?_,?_⟩,law,step⟩
-  · obtain_dep ⟨i,ib⟩ := lb.2.1
-    obtain_dep ⟨t,_,it⟩ := map.inject.1.2.2 i (sub _ ib)
+  · haveₛ⟨i,ib⟩ := lb.2.1
+    haveₛ⟨t,_,it⟩ := map.inject.1.2.2 i (sub _ ib)
     balance via []
   · intro x h
-    obtain_dep ⟨i,ib,t,it,xt⟩ := (law x).mp h
+    haveₛ⟨i,ib,t,it,xt⟩ := (law x).mp h
     balance via []
 
 omit map in
 theoremₛ Ra_image_union_d.sub_l (ob' : M.IsOrdinal b') (bb : Rd_entry_d b b' j)
     (low : Ra_image_union_d j b ρ) : M.MemberSubset ρ b' := by
   intro x h
-  obtain_dep ⟨i,ib,t,it,xt⟩ := (low x).mp h
+  haveₛ⟨i,ib,t,it,xt⟩ := (low x).mp h
   exact ob'.transitive _ ((fin.member it bb).mp ib) _ xt
 
 variable {d' V' : M.Domain}
@@ -100,28 +100,28 @@ omit vx bb in
 theoremₛ Ra_delta_map_d.initial_limit_l (sub : M.MemberSubset V X) :
     ∃ ρ W, M.IsLimitOrdinal ρ ∧ Ra_image_union_d j b ρ ∧
       Ja_value_d B ρ W ∧ Ra_image_union_d j V W := by
-  obtain_dep ⟨ρ,lr,low,step⟩ := map.limit_image_l Z fin lb (fun i h =>
+  haveₛ⟨ρ,lr,low,step⟩ := map.limit_image_l Z fin lb (fun i h =>
     sub _ (ja_value_ordinals_l K lb.1 lv i h))
-  obtain_dep ⟨W,lw⟩ := ja_value_exists_l K B ρ
+  haveₛ⟨W,lw⟩ := ja_value_exists_l K B ρ
   have at_i {i t} (ib : M.mem i b) (it : Rd_entry_d i t j) :
       ∃ T U, M.mem T V ∧ Ja_value_d A i T ∧ Rd_entry_d T U j ∧ Ja_value_d B t U := by
-    obtain_dep ⟨T,lt⟩ := ja_value_exists_l K A i
+    haveₛ⟨T,lt⟩ := ja_value_exists_l K A i
     have tv := ja_value_mem_l K ib lt lv
-    obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T (sub _ tv)
-    obtain_dep ⟨_,_,_,hist,_⟩ := map.history_l Z fin (ja_value_trans_l K lx)
+    haveₛ⟨U,_,tu⟩ := map.inject.1.2.2 T (sub _ tv)
+    haveₛ⟨_,_,_,hist,_⟩ := map.history_l Z fin (ja_value_trans_l K lx)
       (ja_value_closed_l K oa lx) (lb.1.mem ib) lt it tu
     exact ⟨T,U,tv,lt,tu,(ra_history_sound_l Z hist).1⟩
   refine ⟨ρ,W,lr,low,lw,fun x => ?_⟩
   constructor
   · intro xw
-    obtain_dep ⟨a,ar,Q,lq,xq⟩ := (ja_limit_l K lr lw _).mp xw
-    obtain_dep ⟨i,ib,t,it,at'⟩ := (low a).mp ar
-    obtain_dep ⟨T,U,tv,_,tu,lu⟩ := at_i ib it
+    haveₛ⟨a,ar,Q,lq,xq⟩ := (ja_limit_l K lr lw _).mp xw
+    haveₛ⟨i,ib,t,it,at'⟩ := (low a).mp ar
+    haveₛ⟨T,U,tv,_,tu,lu⟩ := at_i ib it
     exact ⟨T,tv,U,tu,ja_value_trans_l K lu Q (ja_value_mem_l K at' lq lu) _ xq⟩
   · rintro ⟨D,dv,E,de,xe⟩
-    obtain_dep ⟨i,ib,Q,lq,dq⟩ := (ja_limit_l K lb lv _).mp dv
-    obtain_dep ⟨t,_,it⟩ := map.inject.1.2.2 i (sub _ (ja_value_ordinals_l K lb.1 lv _ ib))
-    obtain_dep ⟨T,U,_,lt,tu,lu⟩ := at_i ib it
+    haveₛ⟨i,ib,Q,lq,dq⟩ := (ja_limit_l K lb lv _).mp dv
+    haveₛ⟨t,_,it⟩ := map.inject.1.2.2 i (sub _ (ja_value_ordinals_l K lb.1 lv _ ib))
+    haveₛ⟨T,U,_,lt,tu,lu⟩ := at_i ib it
     have dt := ja_value_unique_l K lq lt ▸ dq
     have xu := ja_value_trans_l K lu E ((fin.member de tu).mp dt) _ xe
     exact (ja_limit_l K lr lw x).mpr ⟨t,step i t ib it,U,lu,xu⟩
@@ -133,7 +133,7 @@ theoremₛ Ra_delta_map_d.successor_image_l (hw) (ty : M.TransitiveSet Y)
     (ht : Ra_height_d b V) (num : Ra_local_size_d d b V) (agree : Ra_agree_d d V X) :
     M.IsLimitOrdinal b' ∧ Ja_value_d B b' V' ∧ Ra_height_d b' V' ∧
       Ra_local_size_d d' b' V' ∧ Ra_agree_d d' V' Y := by
-  obtain_dep ⟨_,_,_,hist,_⟩ := fillₛ map.history_l via [ja_value_trans_l K lx, ja_value_closed_l K oa lx, lb.1]
+  haveₛ⟨_,_,_,hist,_⟩ := map.history_l via [ja_value_trans_l K lx, ja_value_closed_l K oa lx, lb.1]
   have ly := (ra_history_sound_l Z hist).1
   have height := map.height_l k bb vv ht
   have lim : M.IsLimitOrdinal b' := by
@@ -144,7 +144,7 @@ theoremₛ Ra_delta_map_d.successor_image_l (hw) (ty : M.TransitiveSet Y)
   refine ⟨lim,ly,height,small,(fin.member dd vv).mp agree.index,
     ty _ (map.inject.1.output_mem_of_pairMember vv),(fillₛ ja_enumerable_l via [ly]),?_⟩
   intro y hy yd
-  obtain_dep ⟨U,W,uw,yw⟩ := co y hy
+  haveₛ⟨U,W,uw,yw⟩ := co y hy
   have sub := ja_value_trans_l K lx U (map.inject.1.input_mem_of_pairMember uw)
   have old : Ra_subset_cut_d U d V := fun t tu => agree.power t (sub t tu)
   have new : Ra_subset_cut_d W d' V' := by
@@ -158,14 +158,14 @@ theoremₛ Ra_delta_map_d.natural_l (hw) (tx : M.TransitiveSet X)
   · obtainₛ P,read := ⟪i ∈ ω | i ∈ X → rd_entry0_sat_l(i,i,j)⟫
     exact ⟨P,read⟩
   · intro e empty ex
-    obtain_dep ⟨v,_,ev⟩ := map.inject.1.2.2 e ex
+    haveₛ⟨v,_,ev⟩ := map.inject.1.2.2 e ex
     have zero : Num_d 0 e := empty
     have val : Num_d 0 v := by
       transferₛ from zero via map.delta using [ev,num0_delta_l,num0_closed_l 0 (.bound 0 : Term 1) rfl] reading num0_sat_l
     exact num_unique_l Z.1 val zero ▸ ev
   · intro i _ ih t step tt
     have ii := ih (tx _ tt _ step.predecessor_mem)
-    obtain_dep ⟨v,_,tv⟩ := map.inject.1.2.2 t tt
+    haveₛ⟨v,_,tv⟩ := map.inject.1.2.2 t tt
     have next : M.SuccessorOf v i := by
       transferₛ from step via map.delta using [tv,ii] reading KP.succ0_sat_l
     balance [next.eq, Z.1]
@@ -175,13 +175,13 @@ omit oa lx lb lv vx bb fin in
 theoremₛ Ra_delta_map_d.positions_l (hw tx)
     (wx : M.MemberSubset ω X) (mw : M.mem m ω) (nw)
     (fx : M.mem f X) (fn : Fn0_d m n f) : Rd_entry_d f f j := by
-  obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fx
+  haveₛ⟨g,_,fg⟩ := map.inject.1.2.2 f fx
   have fix i (iw : M.mem i ω) := map.natural_l Z hw tx iw (wx _ iw)
   have new : Fn0_d m n g := by
     transferₛ from fn via map.delta using [fix m mw,fix n nw,fg,fn0_delta_l] reading fn0_sat_l
   have eq : f = g := by
     refine fn.ext_l Z.1 new fun i im => ?_
-    obtain_dep ⟨t,tn,it⟩ := fn.2.1 i im
+    haveₛ⟨t,tn,it⟩ := fn.2.1 i im
     have ii := fix i ((hw.isOrdinal k).transitive m mw _ im)
     have tt := fix t ((hw.isOrdinal k).transitive n nw _ tn)
     refine ⟨t,it,?_⟩
@@ -192,10 +192,10 @@ omit oa lb bb in
 theoremₛ Ra_image_union_d.pair_l (cl : Rd_closed_d W) (low : Ra_image_union_d j V W)
     (xw : M.mem x W) (yw : M.mem y W) :
     ∃ T U, M.mem T V ∧ Rd_entry_d T U j ∧ M.mem x U ∧ M.mem y U := by
-  obtain_dep ⟨p,pw,tag⟩ := cl.exists_l k .pair xw yw xw
-  obtain_dep ⟨D,dv,E,de,pe⟩ := (low p).mp pw
-  obtain_dep ⟨T,tv,tr,dt⟩ := ja_transitive_enclosure_l Z lv dv
-  obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T (ja_value_trans_l K lx _ vx _ tv)
+  haveₛ⟨p,pw,tag⟩ := cl.exists_l k .pair xw yw xw
+  haveₛ⟨D,dv,E,de,pe⟩ := (low p).mp pw
+  haveₛ⟨T,tv,tr,dt⟩ := ja_transitive_enclosure_l Z lv dv
+  haveₛ⟨U,_,tu⟩ := map.inject.1.2.2 T (ja_value_trans_l K lx _ vx _ tv)
   have tr' := fin.transitive tu tr
   have pu := tr' p (tr' E ((fin.member de tu).mp dt) _ pe)
   exact ⟨T,U,tv,tu,pu x ((tag x).mpr (.inl rfl)),pu y ((tag y).mpr (.inr rfl))⟩
@@ -207,14 +207,14 @@ theoremₛ Ra_image_union_d.height_l (ht sub)
   intro x
   refine ⟨fun xr => ⟨ja_value_ordinals_l K lr.1 lw x xr,lr.1.mem xr⟩,?_⟩
   rintro ⟨xw,ox⟩
-  obtain_dep ⟨D,dv,E,de,xe⟩ := (span x).mp xw
-  obtain_dep ⟨i,ib,T,lt,dt⟩ := (ja_limit_l K lb lv D).mp dv
+  haveₛ⟨D,dv,E,de,xe⟩ := (span x).mp xw
+  haveₛ⟨i,ib,T,lt,dt⟩ := (ja_limit_l K lb lv D).mp dv
   have tv := ja_value_mem_l K ib lt lv
-  obtain_dep ⟨a,av,part⟩ := ja_ordinal_part_l Z lb.1 lv tv
+  haveₛ⟨a,av,part⟩ := ja_ordinal_part_l Z lb.1 lv tv
   have ha : Ra_height_d a T := part
   have oa' := (ha.nonempty_limit_l Z (lb.1.mem ib) lt dt).1
-  obtain_dep ⟨t,_,at'⟩ := map.inject.1.2.2 a (sub _ av)
-  obtain_dep ⟨U,_,tu⟩ := map.inject.1.2.2 T (sub _ tv)
+  haveₛ⟨t,_,at'⟩ := map.inject.1.2.2 a (sub _ av)
+  haveₛ⟨U,_,tu⟩ := map.inject.1.2.2 T (sub _ tv)
   have tr := fin.transitive tu (ja_value_trans_l K lt)
   exact (low x).mpr ⟨a,(ht a).mpr ⟨av,oa'⟩,t,at',(map.height_l k at' tu ha x).mpr
     ⟨tr _ ((fin.member de tu).mp dt) _ xe,ox⟩⟩

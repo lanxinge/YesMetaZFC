@@ -26,7 +26,7 @@ theoremₛ pr_order_test_l :
   have hc : guard.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,by closedₛ⟩
   let arg : Fin 2 → Term 4 := [.bound 1, .newest].get
   have closed : ∀ i, (arg i).freeSupport = [] := by rowₛ
-  obtain_dep ⟨ψ,pr,cl,read⟩ := pr_s1_guard_l.{u} (.pure hd) (pr_base_closed_l _ hc)
+  haveₛ⟨ψ,pr,cl,read⟩ := pr_s1_guard_l.{u} (.pure hd) (pr_base_closed_l _ hc)
     (pr_order_seg_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg closed _).mpr pr_order_seg_closed_l)
   refine ⟨.existsE (.existsE ψ),.existsE (.existsE pr),cl,?_⟩
@@ -57,7 +57,7 @@ theoremₛ pr_sw_query_test_l :
     simp -implicitDefEqProofs [rd_triple0_m]
     exact ⟨kpair0_m_freeClosed _ _ _ rfl rfl rfl,kpair0_m_freeClosed _ _ _ rfl rfl rfl⟩
   let arg : Fin 5 → Term 7 := fun j => .bound ([(6 : Fin 7),4,3,2,1].get j)
-  obtain_dep ⟨ψ,pr,cl,read⟩ := pr_s1_guard_l.{u} (.pure hd) (pr_base_closed_l _ hc)
+  haveₛ⟨ψ,pr,cl,read⟩ := pr_s1_guard_l.{u} (.pure hd) (pr_base_closed_l _ hc)
     (pr_skw_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) _).mpr pr_skw_closed_l)
   refine ⟨.existsE (.existsE (.existsE (.existsE (.existsE ψ)))),

@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.SeparatedGame
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Rank
 import YesMetaZFC.SetTheory.Descriptive.Game.GameAttemptRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 随 demanding 控制记录搬运的实际三表证书
 
@@ -94,14 +95,14 @@ theoremₛ Td_setup_d.tables_l (hZFC) ..
   · intro κ hk n hn B U D g h i z limit row
     exact setup.elastic.elim fun _ table => table.read_l hZFC hk hn limit row
   · intro n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ row
-    obtain_dep ⟨H,_,table,_⟩ := setup.programs
-    obtain_dep ⟨a, prog⟩ := table.read_l hZFC row
+    haveₛ⟨H,_,table,_⟩ := setup.programs
+    haveₛ⟨a, prog⟩ := table.read_l hZFC row
     refine ⟨a, Eq.mp ?_ prog⟩
     congr 1
     rowₛ
   · intro n hn
-    obtain_dep ⟨H,_,table,_⟩ := setup.programs
-    obtain_dep ⟨b,z,σ,_,row,_⟩ := table.get_l hZFC hn
+    haveₛ⟨H,_,table,_⟩ := setup.programs
+    haveₛ⟨b,z,σ,_,row,_⟩ := table.get_l hZFC hn
     have eq : Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
         (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6)))))) = σ := by
       rowₛ
@@ -109,8 +110,8 @@ theoremₛ Td_setup_d.tables_l (hZFC) ..
   · intro κ hk k s B U Du Dw pn pm pp pb ph request row
     balance [setup.queries.read_l]
   · intro κ hk n hn limit
-    obtain_dep ⟨D,table⟩ := setup.elastic
-    obtain_dep ⟨B,U,E,q,row,language⟩ := table.get_l hZFC hk hn limit
+    haveₛ⟨D,table⟩ := setup.elastic
+    haveₛ⟨B,U,E,q,row,language⟩ := table.get_l hZFC hk hn limit
     exact_pack ⟨B,U,E,q.largest,q.domain,q.inaccessible,q.stretch,row,language⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -132,11 +133,11 @@ theoremₛ Td_rules_d.digit_l {p} {X F L G J σ R i n h v}
     (div : M.IsOrdinalDivision I i p.c n p.b) (even : Gm_even_d I p.ω n) (hv : M.mem v p.A) (letters : M.MemberSubset p.A X) :
     Tg_digit_end_d hZF p X R i n h v := by
   have hvX := letters v hv
-  obtain_dep ⟨hc, _⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
+  haveₛ⟨hc, _⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
   have oc := rules.omega.members_areOrdinals (ZF.modelsKP hZF) p.c hc
-  obtain_dep ⟨j, t, hj, ft, endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hi (fn0_function_l (ZF.modelsKP hZF) fh) hvX
+  haveₛ⟨j, t, hj, ft, endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hi (fn0_function_l (ZF.modelsKP hZF) fh) hvX
   have fn := fn0_of_function_l (ZF.modelsKP hZF) ft
-  obtain_dep ⟨a, b, d⟩ := endt
+  haveₛ⟨a, b, d⟩ := endt
   have ej := d.source.2.2.2.eq hZF.1 ft.2.1
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
@@ -145,31 +146,31 @@ theoremₛ Td_rules_d.digit_l {p} {X F L G J σ R i n h v}
   have legal := (rules.checks t).mpr ⟨(control.space t).mpr ⟨j, hj, ft⟩, check⟩
   have turn := (rules.owner.read_l hZF (rules.omega.isOrdinal (ZF.modelsKP hZF)) oc ⟨p.b, rules.three.predecessor_mem⟩ hi hn div).mpr
     (Or.inr ⟨rfl, even⟩)
-  obtain_dep ⟨m, next, hm⟩ := rules.omega.1.2 n hn
+  haveₛ⟨m, next, hm⟩ := rules.omega.1.2 n hn
   exact_pack ⟨t, j, m, endt, hj, hm, succ, next, fn, control.step i h v t hi hh hvX fh endt (Or.inl ⟨turn, legal⟩),
     (fillₛ tg_division_cycle_l via [rules.three, rules.empty]), i, div, ei ▸ d.last_value⟩
 
 theoremₛ Td_rules_d.digit_strategy_l ..
     (rules control hi hn hh fh div) (odd : ¬ Gm_even_d I p.ω n) :
     ∃ v, M.mem v p.A ∧ Rd_entry_d h v σ ∧ Tg_digit_end_d hZF p X R i n h v := by
-  obtain_dep ⟨hc, _⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
+  haveₛ⟨hc, _⟩ := tg_clock_l hZF rules.omega rules.empty rules.one rules.two rules.three hi
   have oc := rules.omega.members_areOrdinals (ZF.modelsKP hZF) p.c hc
   have ne₀ : p.b ≠ p.e := fun eq => rules.empty p.a (eq ▸ rules.two.predecessor_mem)
   have ne₁ : p.b ≠ p.a := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) p.a (eq ▸ rules.two.predecessor_mem)
   have turn : ¬ M.mem i J := fun h => ((rules.owner.read_l hZF (rules.omega.isOrdinal (ZF.modelsKP hZF))
     oc ⟨p.b, rules.three.predecessor_mem⟩ hi hn div).mp h).elim ne₁ (fun h => odd h.2)
   chaseₛ [control.strategy, ((control.legal h).mp ((control.positions h).mp hh).1).1] at h as ⟨v, hvX, value⟩
-  obtain_dep ⟨j, t, hj, ft, endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hi (fn0_function_l (ZF.modelsKP hZF) fh) hvX
+  haveₛ⟨j, t, hj, ft, endt⟩ := ZF.fseq_end_exists_l I hZF rules.omega hi (fn0_function_l (ZF.modelsKP hZF) fh) hvX
   haveₛ position := control.step .. hi hh hvX fh endt (Or.inr ⟨turn, value⟩)
   have check := ((rules.checks t).mp (control.legal.current_l ((control.positions t).mp position).1)).2
   have step := (td_step_read_l hZF (rules.omega.members_areOrdinals (ZF.modelsKP hZF) i hi)
     oc ⟨p.b, rules.three.predecessor_mem⟩ hn div).mp (check.end_l hZF fh endt)
   have hv := step.elim (fun h => (ne₀ h.1).elim) (fun h => h.elim (fun h => (ne₁ h.1).elim) And.right)
-  obtain_dep ⟨a, b, d⟩ := endt
+  haveₛ⟨a, b, d⟩ := endt
   have ej := d.source.2.2.2.eq hZF.1 ft.2.1
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
-  obtain_dep ⟨m, next, hm⟩ := rules.omega.1.2 n hn
+  haveₛ⟨m, next, hm⟩ := rules.omega.1.2 n hn
   exact_pack ⟨v, hv, value, t, j, m, ⟨a, b, d⟩, hj, hm, succ, next, by balance [fn0_of_function_l] , position,
     (fillₛ tg_division_cycle_l via [rules.three, rules.empty]), i, div, ei ▸ d.last_value⟩
 
@@ -253,18 +254,18 @@ theoremₛ Td_game_d.control_record_l (hZFC : M.Models ZFC)
       Formula.satisfies ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) (rt_record_m td_control0_m .newest) := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨R,control⟩ := game.control_l hZFC win
+  haveₛ⟨R,control⟩ := game.control_l hZFC win
   let v : Fin 19 → M.Domain := fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,X,F,L,G,J,σ,R].get i
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
-  obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
-  obtain_dep ⟨α,H,rank⟩ := control.rank_l hZF game.setup.omega (ZFC.dc_l I hZFC game.setup.omega)
+  haveₛ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
+  haveₛ⟨α,H,rank⟩ := control.rank_l hZF game.setup.omega (ZFC.dc_l I hZFC game.setup.omega)
     game.runs game.payoff win
   have ranked : Formula.satisfies ρ (cg_rank_m (.bound 0) (.bound 12) (.bound 18)) := by
     simp only [cg_rank_m,Formula.satisfies_exists_iff]
     exact ⟨α,H,(cg_rank0_sat_l (ZF.modelsKP hZF) ..).mpr rank⟩
   have indexed : Formula.satisfies ρ (tg_index_m (.bound 4)) := by
-    obtain_dep ⟨hc,_⟩ := tg_clock_l hZF game.setup.omega game.setup.empty game.setup.one game.setup.two
+    haveₛ⟨hc,_⟩ := tg_clock_l hZF game.setup.omega game.setup.empty game.setup.one game.setup.two
       game.setup.three (num_mem_l hZF.1 game.setup.omega (show Num_d 0 p.e from game.setup.empty))
     exact (tg_index_sat_l I hZF.1 ..).mpr fun _ _ _ _ =>
       tg_index_unique_l hZF (game.setup.omega.members_areOrdinals (ZF.modelsKP hZF) p.c hc)

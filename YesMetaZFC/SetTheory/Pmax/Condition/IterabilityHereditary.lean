@@ -25,19 +25,19 @@ theoremₛ il_input_prefix_l {ω α β T Q G z c κ J H}
       (∀ i b, Rd_entry_d i b Q' ↔ M.mem i β ∧ Rd_entry_d i b Q) ∧
       (∀ i j f, It_map_d G' i j f ↔ M.mem j β ∧ It_map_d G i j f) ∧
       (∀ i h, Rd_entry_d i h H' ↔ M.mem i β ∧ Rd_entry_d i h H) := by
-  obtain_dep ⟨T',order,inc,tt⟩ := il_order_prefix_l Z diag.order ord sub
-  obtain_dep ⟨Q',G',pre,_,_,qq,gg⟩ := fillₛ il_diagram_prefix_l via []
+  haveₛ⟨T',order,inc,tt⟩ := il_order_prefix_l Z diag.order ord sub
+  haveₛ⟨Q',G',pre,_,_,qq,gg⟩ := il_diagram_prefix_l via []
   obtainₛ H', hh := ⟪H ↾ β⟫ using I
   have hf : M.IsSetFunction I H' := ⟨hh.1,fun i a b ia ib => steps.1.2 i a b ((hh.2 i a).mp ia).2 ((hh.2 i b).mp ib).2⟩
   refine_pack ⟨T',Q',G',H',pre,fun i j jβ ij => (tt i j).mpr ⟨linear i j (sub j jβ) ij,jβ⟩,
     (qq z c).mpr ⟨zβ,root⟩,⟨hf,?_⟩,?_,qq,gg,hh.2⟩
   · intro j k jβ sj
-    obtain_dep ⟨u,ju,read⟩ := steps.2 j k (sub j jβ) sj
+    haveₛ⟨u,ju,read⟩ := steps.2 j k (sub j jβ) sj
     exact ⟨u,(hh.2 j u).mpr ⟨jβ,ju⟩,fun p a B b X R d Y S f zp kpa jpb kb src jd dst kf =>
       read p a B b X R d Y S f ((gg z k p).mp zp).2 kpa jpb ((qq k b).mp kb).2 src
         ((qq j d).mp jd).2 dst ((gg k j f).mp kf).2⟩
   · intro i b X R iβ li ib dst x hx
-    obtain_dep ⟨j,ji,f,y,jf,yx⟩ := limits i b X R (sub i iβ) li ((qq i b).mp ib).2 dst x hx
+    haveₛ⟨j,ji,f,y,jf,yx⟩ := limits i b X R (sub i iβ) li ((qq i b).mp ib).2 dst x hx
     balance via []
 
 /-- 一个实际失败档案只记录可数前缀的原图与末行上的实际下降列。 -/
@@ -70,18 +70,18 @@ theoremₛ co_short_bad_iff_l {ω Ω z c κ J} (wf : WellFounded M.mem) (hw : M.
     obtainₛ e, id := ⟪idₛ(ω)⟫ using I₀
     have wΩ := (hΩ.2 ω (hw.isOrdinal K₀)).mpr ⟨e,id.1⟩
     have reg := ZFC.hartogs_regular_l I₀ CM hw ⟨ZF.omega_cardinal_l I₀ Z₀ hw,e,id.1⟩ hΩ
-    obtain_dep ⟨f,down⟩ := il_external_relation_descent_l Z₀ hw (ZFC.dc_l I₀ CM hw) wf bad
+    haveₛ⟨f,down⟩ := il_external_relation_descent_l Z₀ hw (ZFC.dc_l I₀ CM hw) wf bad
     have iα := (diag.model_domain i).mpr ⟨b,ib⟩
     have descend : ∃ k d X R g, M.mem k Ω ∧ Rd_entry_d k d Q ∧ Smdl_d I₀ d X R ∧ Il_descent_d ω X R g := by
       rcases bound i iα with e | iΩ
       · subst i
         balance via [il_limit_descent_pull_l Z₀ hw reg wΩ diag lin limits ib dst down]
       · balance via []
-    obtain_dep ⟨k,d,X,R,g,kΩ,kd,src,desc⟩ := descend
+    haveₛ⟨k,d,X,R,g,kΩ,kd,src,desc⟩ := descend
     have kα := (diag.model_domain k).mpr ⟨d,kd⟩
     have ok := hΩ.1.mem kΩ
-    obtain_dep ⟨β,oβ,sk⟩ := KP.ordinal_successor_l K₀ ok
-    obtain_dep ⟨s,sΩ,ks⟩ := reg.isLimitOrdinal.2.2 k kΩ
+    haveₛ⟨β,oβ,sk⟩ := KP.ordinal_successor_l K₀ ok
+    haveₛ⟨s,sΩ,ks⟩ := reg.isLimitOrdinal.2.2 k kΩ
     have bΩ : M.mem β Ω := by
       have sb : M.MemberSubset β s := fun j hj => ((sk j).mp hj).elim
         (fun jk => (hΩ.1.mem sΩ).transitive k ks j jk) (fun eq => (Z₀.1.eq_of_same_members j k eq).symm ▸ ks)
@@ -92,7 +92,7 @@ theoremₛ co_short_bad_iff_l {ω Ω z c κ J} (wf : WellFounded M.mem) (hw : M.
     have sub : M.MemberSubset β α := fun j hj => ((sk j).mp hj).elim (diag.order.ordinal.transitive k kα j)
       (fun eq => (Z₀.1.eq_of_same_members j k eq).symm ▸ kα)
     have zβ : M.mem z β := oβ.empty_mem_of_nonempty K₀ ⟨k,sk.predecessor_mem⟩ empty
-    obtain_dep ⟨T',Q',G',H',pre,lin',root',steps',limits',qq,_,_⟩ := fillₛ il_input_prefix_l via [steps]
+    haveₛ⟨T',Q',G',H',pre,lin',root',steps',limits',qq,_,_⟩ := il_input_prefix_l via [steps]
     exact short ⟨β,T',Q',G',H',k,d,X,R,g,bΩ,sk,pre,lin',root',steps',limits',
       (qq k d).mpr ⟨sk.predecessor_mem,kd⟩,src,desc⟩
 
@@ -122,7 +122,7 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
       Il_input_successors_d Z ω α Q G z κ J H ∧ Il_input_limits_d Z α Q G ∧
       Rd_entry_d i b Q ∧ Smdl_d I b B S ∧ Il_descent_d ω B S f ∧
       ∀ t : Fin 10, M.mem ([α,T,Q,G,H,i,b,B,S,f].get t) HC := by
-  obtain_dep ⟨α,T,Q,G,H,i,b,B,S,f,aΩ,last,diag,lin,root,steps,limits,ib,dst,down⟩ := bad
+  haveₛ⟨α,T,Q,G,H,i,b,B,S,f,aΩ,last,diag,lin,root,steps,limits,ib,dst,down⟩ := bad
   obtainₛ e, idω := ⟪idₛ(ω)⟫ using I
   have ow := hw.isOrdinal kp
   have wΩ := (hΩ.2 ω ow).mpr ⟨e,idω.1⟩
@@ -130,18 +130,18 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
   have sizeα := (hΩ.2 α diag.order.ordinal).mp aΩ
   have zα := diag.order.ordinal.empty_mem_of_nonempty kp ⟨i,last.predecessor_mem⟩ zero
   have size := il_input_rows_countable_l CM hw diag lin zα zero root src κX JX kx steps limits sizeα sizeX
-  obtain_dep ⟨E,N,rows⟩ := il_history_numeric_rows_l CM (z := z) hw diag size
+  haveₛ⟨E,N,rows⟩ := il_history_numeric_rows_l CM (z := z) hw diag size
   let recode := rows.toIl_recode_rows_d
-  obtain_dep ⟨K,arrows⟩ := fillₛ il_history_recode_arrows_l via []
+  haveₛ⟨K,arrows⟩ := il_history_recode_arrows_l via []
   have new := il_recode_diagram_l Z hw diag recode arrows
-  obtain_dep ⟨m,A,V,q,d,Y,W,σ,base⟩ := recode.node_l Z diag zα
+  haveₛ⟨m,A,V,q,d,Y,W,σ,base⟩ := recode.node_l Z diag zα
   have em := diag.model_function.2 z m c base.old_entry root
   subst m
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I base.old_model src
+  haveₛ⟨ex,er⟩ := smdl_unique_l I base.old_model src
   subst A V
-  obtain_dep ⟨ed,fix⟩ := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
+  haveₛ⟨ed,fix⟩ := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
   subst d
-  obtain_dep ⟨H',root',steps',hread⟩ := fillₛ il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
+  haveₛ⟨H',root',steps',hread⟩ := il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
   have limits' := il_recode_limits_l Z diag recode arrows limits
   obtainₛ C, cu := ⟪X ∪ ω⟫
   have xC : M.MemberSubset X C := fun x hx => (cu x).mpr (.inl hx)
@@ -156,51 +156,51 @@ theoremₛ co_hc_short_bad_l {ω Ω z c X R κ J HC}
     ZFC.h_function_l CM hw reg wΩ hc u (fn.mono_target_l I (ZF.h_transitive_l I Z hc V v))
   have relCode {d Y S : M.Domain} (m : Smdl_d I d Y S) (y : M.mem Y HC) : M.mem S HC :=
     ZFC.h_relation_l CM hw reg wΩ hc y y (fun p hp => by
-      obtain_dep ⟨a,b,ab⟩ := m.2.2.1 p hp
+      haveₛ⟨a,b,ab⟩ := m.2.2.1 p hp
       have h := m.2.2.2 a b ⟨p,ab,hp⟩
       exact ⟨a,h.1,b,h.2,ab⟩)
   have αH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hc aΩ
   have ωH := ZF.h_ordinal_l I Z reg.isLimitOrdinal hc wΩ
   have TH := ZFC.h_relation_l CM hw reg wΩ hc αH αH (R := T) (fun p hp => by
-    obtain_dep ⟨j,k,jk⟩ := diag.order.relation p hp
-    obtain_dep ⟨hj,hk⟩ := diag.order.bound j k ⟨p,jk,hp⟩
+    haveₛ⟨j,k,jk⟩ := diag.order.relation p hp
+    haveₛ⟨hj,hk⟩ := diag.order.bound j k ⟨p,jk,hp⟩
     balance via [])
   have NH := ZFC.h_function_l CM hw reg wΩ hc αH (F := N) ⟨new.model_function,new.model_domain,fun j hj => by
-    obtain_dep ⟨d,Y,S,jd,m⟩ := new.model_l Z hj
+    haveₛ⟨d,Y,S,jd,m⟩ := new.model_l Z hj
     exact ⟨d,ZFC.h_kpair_l CM hw reg wΩ hc m.1 (cap jd m) (relCode m (cap jd m)),jd⟩⟩
   have KH := ZFC.h_function_l CM hw reg wΩ hc TH (F := K) ⟨new.map_function,new.map_domain,fun p hp => by
-    obtain_dep ⟨j,k,jk⟩ := new.order.relation p hp
-    obtain_dep ⟨hj,hk⟩ := new.order.bound j k ⟨p,jk,hp⟩
-    obtain_dep ⟨g,pg⟩ := (new.map_domain p).mp hp
-    obtain_dep ⟨a,U,V,ja,ma⟩ := new.model_l Z hj
-    obtain_dep ⟨b,Y,W,kb,mb⟩ := new.model_l Z hk
+    haveₛ⟨j,k,jk⟩ := new.order.relation p hp
+    haveₛ⟨hj,hk⟩ := new.order.bound j k ⟨p,jk,hp⟩
+    haveₛ⟨g,pg⟩ := (new.map_domain p).mp hp
+    haveₛ⟨a,U,V,ja,ma⟩ := new.model_l Z hj
+    haveₛ⟨b,Y,W,kb,mb⟩ := new.model_l Z hk
     haveₛ f := new.elementary .. ⟨p,jk,pg⟩ ja kb ma mb
     chaseₛ⟩
   obtainₛ D, dr := ⟪j ∈ α | ∃ u, rd_entry0_sat_l(j, u, H')⟫
   have dom : M.IsDomainOf I D H' := fun j => (dr j).trans (⟨And.right,fun ⟨u,ju⟩ => ⟨(hread j u ju).1,u,ju⟩⟩)
   have DH := ZF.h_subsets_l I Z reg.isLimitOrdinal hc αH D (fun j hj => ((dr j).mp hj).1)
   have HH := ZFC.h_function_l CM hw reg wΩ hc DH (F := H') ⟨steps'.1,dom,fun j hj => by
-    obtain_dep ⟨u,ju⟩ := (dom j).mp hj
-    obtain_dep ⟨jα,k,q,d,π,g,s,kq,qcode,_,read⟩ := hread j u ju
+    haveₛ⟨u,ju⟩ := (dom j).mp hj
+    haveₛ⟨jα,k,q,d,π,g,s,kq,qcode,_,read⟩ := hread j u ju
     have kα := diag.order.ordinal.transitive j jα k s.predecessor_mem
-    obtain_dep ⟨m,A,R₀,q',d',B,R₁,π',node⟩ := recode.node_l Z diag kα
+    haveₛ⟨m,A,R₀,q',d',B,R₁,π',node⟩ := recode.node_l Z diag kα
     have eq := rows.archives.2 k q q' kq node.archive
     subst q
     have ep := (kpair_injective_l M qcode node.code).2
     subst π
     refine ⟨u,ZF.h_subsets_l I Z reg.isLimitOrdinal hc (cap node.new_entry node.new_model) u ?_,ju⟩
     chaseₛ [node.bij.1]⟩
-  obtain_dep ⟨m,A,V,p,b',B',S',π,row⟩ := recode.node_l Z diag last.predecessor_mem
+  haveₛ⟨m,A,V,p,b',B',S',π,row⟩ := recode.node_l Z diag last.predecessor_mem
   have em := diag.model_function.2 i m b row.old_entry ib
   subst m
-  obtain_dep ⟨ey,er⟩ := smdl_unique_l I row.old_model dst
+  haveₛ⟨ey,er⟩ := smdl_unique_l I row.old_model dst
   subst A V
   obtainₛ f', fn, read := ⟪π ∘ f⟫ via (fn0_function_l kp down.1), row.bij.1.1
   have descent : Il_descent_d ω B' S' f' := by
     refine ⟨fn0_of_function_l kp fn,?_⟩
     intro j jw k kw jk x xB y yB jx ky
-    obtain_dep ⟨_,u,ju,ux⟩ := (read j x).mp jx
-    obtain_dep ⟨_,v,kv,vy⟩ := (read k y).mp ky
+    haveₛ⟨_,u,ju,ux⟩ := (read j x).mp jx
+    haveₛ⟨_,v,kv,vy⟩ := (read k y).mp ky
     exact (row.elem.relation_l I Z hw dst row.new_model vy ux).mp
       (down.2 j jw k kw jk u (down.1.bound_l ju).2 v (down.1.bound_l kv).2 ju kv)
   have BH := cap row.new_entry row.new_model

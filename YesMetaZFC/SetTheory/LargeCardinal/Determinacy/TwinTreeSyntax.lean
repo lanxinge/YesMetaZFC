@@ -7,6 +7,7 @@ import YesMetaZFC.Model.Forcing.Order.QueryContext
 import YesMetaZFC.Model.Forcing.Order.SubsetSyntax
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一坍缩扩张中的双树二择一
 
@@ -36,12 +37,12 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ td_battle_l {ω A Y F T Z G S} (hw : M.IsOmega ω)
     (cover : Td_cover_d I ω A Y F T Z G S)
     (left : Tp_win_d hZF false true ω A Y F T) (right : Tp_win_d hZF true false ω A Z G S) : False := by
-  obtain_dep ⟨H, J, B, W, τ, hist, runs, turns, payoff, win⟩ := left
-  obtain_dep ⟨H', J', B', W', σ, hist', runs', turns', payoff', win'⟩ := right
+  haveₛ⟨H, J, B, W, τ, hist, runs, turns, payoff, win⟩ := left
+  haveₛ⟨H', J', B', W', σ, hist', runs', turns', payoff', win'⟩ := right
   have eqH : H' = H := hZF.1.eq_of_same_members H' H fun s => (hist' s).trans (hist s).symm
   have eqJ : J' = J := hZF.1.eq_of_same_members J' J fun n => (turns' n).trans (turns n).symm
   subst H' J'
-  obtain_dep ⟨x, fx, follows, follows'⟩ := cg_battle_l hZF hw hist win'.1 win.1
+  haveₛ⟨x, fx, follows, follows'⟩ := cg_battle_l hZF hw hist win'.1 win.1
   have noT : ¬ Tp_projection_d I ω A Y F T x :=
     fun p => win.2 x ((runs x).mpr fx) follows' ((payoff x).mpr ⟨(runs x).mpr fx, p⟩)
   have noS := ((payoff' x).mp (win'.2 x ((runs' x).mpr fx) follows)).2
@@ -84,8 +85,8 @@ theoremₛ td_generic_dichotomy_l {ω δ A X a Γ Y F T Λ Z G S C Q}
         (values : ∀ a t, Check_d M p a t → Qval_d M C Q C U t (f a)) : f = e := by
       funext a
       balance [qval_unique_l, values, hv] via [zf_check_l M hM (generic.proper p hp).1 a]
-    obtain_dep ⟨f, _, _, fv, left⟩ := win C Q collapse order O U generic p hp
-    obtain_dep ⟨g, _, _, gv, right⟩ := win' C Q collapse order O U generic p hp
+    haveₛ⟨f, _, _, fv, left⟩ := win C Q collapse order O U generic p hp
+    haveₛ⟨g, _, _, gv, right⟩ := win' C Q collapse order O U generic p hp
     have ef := identify f fv
     have eg := identify g gv
     subst f g
@@ -151,7 +152,7 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
     have moved : M.IsOmega w.val := by balance [image_omega_kp_l, (ZF.modelsKP hZF)]
     have eq : w = ω := ni (moved.eq_l hZF.1 hw)
     exact eq ▸ hwn
-  obtain_dep ⟨G,g,ι,ii,ifull,over,j,ground,capture⟩ := Smem_d.countable_absorb_names_l hZFC source trans rank native
+  haveₛ⟨G,g,ι,ii,ifull,over,j,ground,capture⟩ := Smem_d.countable_absorb_names_l hZFC source trans rank native
     hwN fa product empty alphabet hκ collapse bound O order s onto small
   haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, ni, product.order_l native]
   have gN := g.ground_pull_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf
@@ -161,11 +162,11 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
   haveₛ hCZFC := preserves_zfc_l via [O]
   have hC := ZFC.models_zf_l hCZFC
   obtainₛ b₁ from g.inhabited
-  obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O' hZF g hb₁
+  haveₛ⟨j₀,jc,jf,ji⟩ := check_map_l O' hZF g hb₁
   have eqj : j₀ = j := funext fun a => (gval_check_map_l O' hZF g hb₁ j₀ jc a (j a)).mp (ground a)
   subst j₀
   obtainₛ b₂ from small.inhabited
-  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
+  haveₛ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
   have base a := (gval_check_map_l O hZF small hb₂ k kc a (k a)).mpr rfl
   have commute a : ι (k a) = j a := (over a (k a) (base a)).unique_l O' hZF g (ground a)
   have hwC : C₀.IsOmega (k ω.val) := by balance [image_omega_kp_l, ZF.modelsKP, hZF]
@@ -175,10 +176,10 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
   have space := image_fseq_l hZF hC k ki kf hw hwC link.tree.sequences
   refine ⟨k,base,fun x fx => ?_⟩
   have real := fn0_of_function_l (ZF.modelsKP hC) fx
-  obtain_dep ⟨_,τ,named,old⟩ := fillₛ capture via [base ω.val]
+  haveₛ⟨_,τ,named,old⟩ := capture via [base ω.val]
   have named₀ := named
-  obtain_dep ⟨_,y,value,_,_,_⟩ := named₀
-  obtain_dep ⟨go,side⟩ := name.query_top_l native hc hwN fa product binary empty ca cq minimum gN value (old y value)
+  haveₛ⟨_,y,value,_,_,_⟩ := named₀
+  haveₛ⟨go,side⟩ := name.query_top_l native hc hwN fa product binary empty ca cq minimum gN value (old y value)
   have target : Fn0_d (j ω.val) (j ω.val) (ι x) := by
     have moved := fn0_of_function_l (ZF.modelsKP hB) (image_function_l ι ii ifull fx)
     simpa only [commute] using moved
@@ -186,7 +187,7 @@ theoremₛ qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.D
   have reflect (sign : Bool) (Aq : M.Domain) (tree : Qs_tree_d hZF (dq_signed_m φ sign) link.tree σ.val a₀.val Aq)
       (p : (N).Domain) (hp : G p.val) (force : Qs_force_d (dq_signed_m φ sign) P V σ ω a₀ τ o p) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP hC)) (k ω.val) (k ω.val) (k Yn) (k Fn) (k Aq) x := by
-    obtain_dep ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
+    haveₛ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
       (product.order_l native) g j ji jf ground sh gn joint link params hp go target named name.name force
     have project : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j Aq) (ι x) :=
       ⟨z,by balance [fn0_function_l] ,branch,by balance [fn0_function_l] ,projection⟩

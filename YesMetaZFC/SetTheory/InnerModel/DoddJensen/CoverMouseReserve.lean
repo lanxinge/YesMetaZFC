@@ -44,29 +44,29 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_mouse_at_d.unique_l {e Y V} (p : Dj_mouse_at_d k s n d X U)
     (q : Dj_mouse_at_d k s n e Y V) : d = e ∧ X = Y ∧ U = V := by
-  obtain_dep ⟨_,_,_,code,run⟩ := p
-  obtain_dep ⟨_,_,_,code',run'⟩ := q
+  haveₛ⟨_,_,_,code,run⟩ := p
+  haveₛ⟨_,_,_,code',run'⟩ := q
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l code code'
   balance [run.unique_l]
 
 theoremₛ Dj_mouse_at_d.stage_l (mouse : Dj_mouse_code_d k ω s)
     (p) : Dj_iterable_d k d X U ∧ M.MemberSubset U X := by
-  obtain_dep ⟨_,_,_,code,m⟩ := mouse
-  obtain_dep ⟨_,_,_,tag,run⟩ := p
+  haveₛ⟨_,_,_,code,m⟩ := mouse
+  haveₛ⟨_,_,_,tag,run⟩ := p
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l tag code
   refine ⟨run.iterable_l Z m.2.1,?_⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,rec',tip⟩ := run
+  haveₛ⟨_,_,_,_,_,_,_,_,_,rec',tip⟩ := run
   exact (((dj_history0_iff_l k).mp rec').trace_model_l Z m.2.2.1 tip).2.2.1
 
 theoremₛ dj_mouse_reserve_l (hw : M.IsOmega ω) (τ T ν B j : M.Domain) :
     ∃ O, Dj_mouse_reserve_d k ω τ T ν B j O ∧ M.CardinalLessOrEqual I O ω := by
   by_cases h : ∃ O, Dj_mouse_scan_d k ω τ T ν B j O
-  · obtain_dep ⟨O,scan⟩ := h
+  · haveₛ⟨O,scan⟩ := h
     refine ⟨O,.inl scan,?_⟩
     have ex : ∃ η Y r w, Dj_gap_bad_d ω η Y r w O := by balance via [scan]
-    obtain_dep ⟨_,_,_,_,bad⟩ := ex
-    obtain_dep ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
-    obtain_dep ⟨C,read,sm⟩ := raw.points_l Z hw fn
+    haveₛ⟨_,_,_,_,bad⟩ := ex
+    haveₛ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
+    haveₛ⟨C,read,sm⟩ := raw.points_l Z hw fn
     exact (Z.1.eq_of_same_members C O fun x => (read x).trans (pts x).symm) ▸ sm
   · obtainₛ O,zero := ⟪∅[M]⟫
     exact ⟨O,.inr ⟨h,zero⟩,ZF.exists_inclusionInjection Z I fun x hx => (zero x hx).elim⟩
@@ -77,11 +77,10 @@ theoremₛ Dj_mouse_reserve_d.inside_l {l} {W} (tr : M.TransitiveSet W)
     (pw : M.MemberSubset P W) (inv : Lr_inverse_d l P B j)
     (res : Dj_mouse_reserve_d l ω τ T ν B j O) : M.MemberSubset O W := by
   intro y yo
-  have scan := res.resolve_right fun h => h.2 y yo
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,cut,bad⟩ := scan
-  obtain_dep ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
-  obtain_dep ⟨i,_,p,_,ip,tag⟩ := (pts y).mp yo
-  obtain_dep ⟨x,px⟩ := (raw.domain p).mp (fn.bound_l ip).2
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,cut,bad⟩ := res.resolve_right fun h => h.2 y yo
+  haveₛ⟨_,_,raw,fn,_,pts⟩ := dj_gap_bad_iff_l.mp bad
+  haveₛ⟨i,_,p,_,ip,tag⟩ := (pts y).mp yo
+  haveₛ⟨x,px⟩ := (raw.domain p).mp (fn.bound_l ip).2
   have vp := inv.2.1.1.output_mem_of_pairMember ((cut.2 _ _).mp x.move).2
   exact (kpair_injective_l M px tag).2 ▸ tr x.image (pw x.image vp) x.pt x.index
 
@@ -94,16 +93,16 @@ include hw inj
 
 theoremₛ Dj_critical_line_d.unique_l {f g} (a : Dj_critical_line_d k ω τ T j f)
     (b : Dj_critical_line_d k ω τ T j g) : f = g := by
-  obtain_dep ⟨fn,η,S,s,D,Y,V,et,st,first,code,read⟩ := a
-  obtain_dep ⟨gn,_,_,_,_,_,_,et',st',first',code',read'⟩ := b
+  haveₛ⟨fn,η,S,s,D,Y,V,et,st,first,code,read⟩ := a
+  haveₛ⟨gn,_,_,_,_,_,_,et',st',first',code',read'⟩ := b
   obtain rfl := inj.2 _ _ _ et' et
   obtain rfl := inj.2 _ _ _ st' st
   obtain rfl := first'.unique_l C hw first
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l code' code
   refine fn.ext_l Z.1 gn ?_
   intro i iw
-  obtain_dep ⟨x,_,u,_,⟨_,_,_,_,_,_,step,h,ix⟩,xu,iu⟩ := read i iw
-  obtain_dep ⟨y,_,v,_,val,yv,iv⟩ := read' i iw
+  haveₛ⟨x,_,u,_,⟨_,_,_,_,_,_,step,h,ix⟩,xu,iu⟩ := read i iw
+  haveₛ⟨y,_,v,_,val,yv,iv⟩ := read' i iw
   have run := (dj_history0_iff_l k).mp h
   obtain rfl := run.index_function.2 _ _ _ ix ((run.index_value_iff_l Z step.predecessor_mem).mp val)
   chaseₛ
@@ -119,8 +118,7 @@ theoremₛ Dj_mouse_reserve_d.replay_l {i b Y V L r w F}
       M.IsRestrictionOf I q j E ∧ Dj_gap_bad_d ω η H q z O := by
   have scan : Dj_mouse_scan_d k ω τ T ν B j F :=
     ⟨η,S,n,s,d,X,U,et,st,nv,first,move,ed,i,b,Y,V,L,r,w,next,dom,cut,bad⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,et',st',nv',first',move',_,rest⟩ :=
-    res.resolve_right fun h => h.1 ⟨F,scan⟩
+  haveₛ⟨_,_,_,_,_,_,_,et',st',nv',first',move',_,rest⟩ := res.resolve_right fun h => h.1 ⟨F,scan⟩
   obtain rfl := inj.2 _ _ _ et' et
   obtain rfl := inj.2 _ _ _ st' st
   obtain rfl := inj.2 _ _ _ nv' nv

@@ -11,7 +11,7 @@ theoremₛ positive (target : Nat) (table : List Nat) (input output : Tree)
     (h : SchemaRename.run target table input = some output) :
     ⊢ₘ[intrinsic_zfc_theory] (condition (numₘ(target)) (numₘ(listValue table))
       (numₘ(treeValue input)) (numₘ(treeValue output) : Code)) := by
-  obtain_dep ⟨rows, hRoot, hRows⟩ := fillₛ run_accept .. h
+  haveₛ⟨rows, hRoot, hRows⟩ := run_accept .. h
   have hGraph := ObjectHorn.positive intrinsic_zfc_certificate_core
     intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport
     (fun h => intrinsic_zfc_arithmetic_support.contains_function_predicate

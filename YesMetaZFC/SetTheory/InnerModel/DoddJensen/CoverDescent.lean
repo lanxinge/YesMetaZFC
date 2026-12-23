@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverFirstPower
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreUniverse
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 核心模型函数超幂的下降集
 
@@ -33,7 +34,7 @@ theoremₛ Dj_descent_d.least_l (oa : M.IsOrdinal α) (desc : Dj_descent_d k ω 
   let ρ := envₛ[ω, κ, U]
   let φ : UnarySchema 3 := ⟨closedₛ dj_descent_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
   have read b : φ.denote ρ b ↔ Dj_descent_d k ω κ U b := readₛ dj_descent_sat_l k ..
-  obtain_dep ⟨b, ob, ib, min⟩ := ZF.ordinal_min_l Z φ ρ oa ((read _).mpr desc)
+  haveₛ⟨b, ob, ib, min⟩ := ZF.ordinal_min_l Z φ ρ oa ((read _).mpr desc)
   exact ⟨b, ob, (read _).mp ib, fun i hi d => min i hi ((read _).mpr d)⟩
 
 variable (hw : M.IsOmega ω) (h : Lr_map_d k ω B j Φ)
@@ -51,19 +52,19 @@ theoremₛ Dj_down_d.impossible_l (kd : Rd_entry_d κ δ j) (lt : M.mem κ δ)
     (u : Ed_filter_d I j κ κ U) (ab)
     (sub : M.MemberSubset D B) (down : Dj_down_d κ U α D) : False := by
   obtainₛ E, cut := ⟪y ∈ β | Dj_eval_d(κ, j, D, y)⟫
-  obtain_dep ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := h.graph
+  haveₛ⟨_, _, _, _, _, tr, src, dst, map, _⟩ := h.graph
   have eval {f F} (fd : M.mem f D) (ff : Rd_entry_d f F j) :=
     (map.function_l Z hw h.trans tr src dst kd ab ff).mp (down.2 f fd).1
-  obtain_dep ⟨f, fd, _⟩ := down.1
-  obtain_dep ⟨F, ff⟩ := h.value_l (sub f fd)
-  obtain_dep ⟨y, yb, ky⟩ := (eval fd ff).2.1 κ lt
+  haveₛ⟨f, fd, _⟩ := down.1
+  haveₛ⟨F, ff⟩ := h.value_l (sub f fd)
+  haveₛ⟨y, yb, ky⟩ := (eval fd ff).2.1 κ lt
   have ye := (cut y).mpr ⟨yb, ⟨f, fd, F, ff, ky⟩⟩
-  obtain_dep ⟨z, ze, min⟩ := KP.mem_minimal_exists_d k ⟨y, ye⟩
-  obtain_dep ⟨g, gd, G, gg, kz⟩ := ((cut z).mp ze).2
-  obtain_dep ⟨s, sd, P, pu, below⟩ := (down.2 g gd).2
-  obtain_dep ⟨S, ss⟩ := h.value_l (sub s sd)
-  obtain_dep ⟨_, Q, pq, kq⟩ := (u P).mp pu
-  obtain_dep ⟨a, av, b, _, ka, kb, low⟩ := (dj_pointwise_image_l Z hw h pq ab ab ss gg).mp below κ kq
+  haveₛ⟨z, ze, min⟩ := KP.mem_minimal_exists_d k ⟨y, ye⟩
+  haveₛ⟨g, gd, G, gg, kz⟩ := ((cut z).mp ze).2
+  haveₛ⟨s, sd, P, pu, below⟩ := (down.2 g gd).2
+  haveₛ⟨S, ss⟩ := h.value_l (sub s sd)
+  haveₛ⟨_, Q, pq, kq⟩ := (u P).mp pu
+  haveₛ⟨a, av, b, _, ka, kb, low⟩ := (dj_pointwise_image_l Z hw h pq ab ab ss gg).mp below κ kq
   exact min a ((cut a).mpr ⟨av, ⟨s, sd, S, ss, ka⟩⟩)
     ((fn0_function_l k (eval gd gg)).1.2 κ b z kb kz ▸ low)
 

@@ -17,7 +17,7 @@ private theoremₛ equinumerous_product_of_cardinals
     (hA : ℳ.IsCardinalOf 𝕀 a A) (hB : ℳ.IsCardinalOf 𝕀 b B)
     (hP : ℳ.IsCartesianProduct 𝕀 P A B) (hS : ℳ.IsCardinalOf 𝕀 prod S) :
     ℳ.Equinumerous 𝕀 S P := by
-  obtain_dep ⟨A', B', P', hA', hB', hP', hP'_card⟩ := hProd
+  haveₛ⟨A', B', P', hA', hB', hP', hP'_card⟩ := hProd
   obtain ⟨_, hf⟩ := hA'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hA.2
   obtain ⟨_, hg⟩ := hB'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hB.2
   haveₛ hEq := ZF.equinumerous_cartesianProduct via []
@@ -30,9 +30,9 @@ theoremₛ eq .. (hZF)
       ℳ.IsCardinalMultiplication 𝕀 first left right) (hSecond :
       ℳ.IsCardinalMultiplication 𝕀 second left right) :
     first = second := by
-  obtain_dep ⟨firstLeft, firstRight, firstProduct, hFirstLeft, hFirstRight,
+  haveₛ⟨firstLeft, firstRight, firstProduct, hFirstLeft, hFirstRight,
     hFirstProduct, hFirstCardinal⟩ := hFirst
-  obtain_dep ⟨secondLeft, secondRight, secondProduct, hSecondLeft, hSecondRight,
+  haveₛ⟨secondLeft, secondRight, secondProduct, hSecondLeft, hSecondRight,
     hSecondProduct, hSecondCardinal⟩ := hSecond
   obtain ⟨_, hLeftFunction⟩ := hFirstLeft.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondLeft.2
   obtain ⟨_, hRightFunction⟩ := hFirstRight.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondRight.2
@@ -45,9 +45,9 @@ theoremₛ commutative .. (hZF)
     {first second left right} (hFirst) (hSecond :
       ℳ.IsCardinalMultiplication 𝕀 second right left) :
     first = second := by
-  obtain_dep ⟨firstLeft, firstRight, firstProduct, hFirstLeft, hFirstRight,
+  haveₛ⟨firstLeft, firstRight, firstProduct, hFirstLeft, hFirstRight,
     hFirstProduct, hFirstCardinal⟩ := hFirst
-  obtain_dep ⟨secondLeft, secondRight, secondProduct, hSecondLeft, hSecondRight,
+  haveₛ⟨secondLeft, secondRight, secondProduct, hSecondLeft, hSecondRight,
     hSecondProduct, hSecondCardinal⟩ := hSecond
   obtain ⟨_, hLeftFunction⟩ := hFirstLeft.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondRight.2
   obtain ⟨_, hRightFunction⟩ := hFirstRight.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondLeft.2
@@ -65,11 +65,11 @@ theoremₛ associative .. (hZF)
       ℳ.IsCardinalMultiplication 𝕀
         rightAssociated first secondThird) :
     leftAssociated = rightAssociated := by
-  obtain_dep ⟨firstSet, secondSet, firstProduct, hFirstSet, hSecondSet,
+  haveₛ⟨firstSet, secondSet, firstProduct, hFirstSet, hSecondSet,
     hFirstProduct, hFirstSecondCardinal⟩ := hFirstSecond
-  obtain_dep ⟨firstSecondSet, thirdSet, leftProduct, hFirstSecondSet, hThirdSet,
+  haveₛ⟨firstSecondSet, thirdSet, leftProduct, hFirstSecondSet, hThirdSet,
     hLeftProduct, hLeftCardinal⟩ := hLeftAssociated
-  obtain_dep ⟨firstSet', secondThirdSet, rightProduct, hFirstSet', hSecondThirdSet,
+  haveₛ⟨firstSet', secondThirdSet, rightProduct, hFirstSet', hSecondThirdSet,
     hRightProduct, hRightCardinal⟩ := hRightAssociated
   letₛ normalizedLeft := ⟪firstProduct × thirdSet⟫ using 𝕀
   letₛ normalizedRight := ⟪firstSet × (secondSet × thirdSet as normalizedSecondThird)⟫ using 𝕀
@@ -95,11 +95,11 @@ theoremₛ leftDistributive .. (hZF)
       ℳ.IsCardinalAddition 𝕀
         rightDistributed firstSecond firstThird) :
     leftDistributed = rightDistributed := by
-  obtain_dep ⟨secondSet, thirdSet, secondUnion, hSecondSet, hThirdSet, hSecondDisjoint,
+  haveₛ⟨secondSet, thirdSet, secondUnion, hSecondSet, hThirdSet, hSecondDisjoint,
     hSecondUnion, hSecondThirdCardinal⟩ := hSecondThird
-  obtain_dep ⟨leftSet, secondThirdSet, leftProduct, hLeftSet, hSecondThirdSet,
+  haveₛ⟨leftSet, secondThirdSet, leftProduct, hLeftSet, hSecondThirdSet,
     hLeftProduct, hLeftCardinal⟩ := hLeftDistributed
-  obtain_dep ⟨firstSecondSet, firstThirdSet, rightUnion, hFirstSecondSet, hFirstThirdSet,
+  haveₛ⟨firstSecondSet, firstThirdSet, rightUnion, hFirstSecondSet, hFirstThirdSet,
     hRightDisjoint, hRightUnion, hRightCardinal⟩ := hRightDistributed
   letₛ rightTag := ⟪{(∅[ℳ] as leftTag)}⟫
   have hTags : leftTag ≠ rightTag := fun h =>

@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Stationary.EndExtension
 import YesMetaZFC.SetTheory.Stationary.CaptureUnion
 import YesMetaZFC.SetTheory.Card.Cofinality.Schedule
 import YesMetaZFC.Model.SetTheory.TransfiniteChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FullCaptureStep
 /-! # 全塔小壳的一次捕获
@@ -21,9 +22,9 @@ private theoremₛ fsp_common_size_l {ω κ X Y} (reg : M.IsRegularCardinal I κ
     (wκ : M.mem ω κ) (smallX : Fsp_small_d I κ X) (smallY : Fsp_small_d I κ Y) :
     ∃ μ, M.mem μ κ ∧ M.IsInfiniteCardinal I ω μ ∧
       M.CardinalLessOrEqual I X μ ∧ M.CardinalLessOrEqual I Y μ := by
-  obtain_dep ⟨α,ακ,f,fi⟩ := smallX
-  obtain_dep ⟨β,βκ,g,gi⟩ := smallY
-  obtain_dep ⟨μ,μκ,inf,⟨p,pi⟩,⟨q,qi⟩⟩ := ZF.common_cardinal_l I Z₀ reg.isCardinal.1 wκ ακ βκ
+  haveₛ⟨α,ακ,f,fi⟩ := smallX
+  haveₛ⟨β,βκ,g,gi⟩ := smallY
+  haveₛ⟨μ,μκ,inf,⟨p,pi⟩,⟨q,qi⟩⟩ := ZF.common_cardinal_l I Z₀ reg.isCardinal.1 wκ ακ βκ
   exact ⟨μ,μκ,inf,ZF.exists_compositionInjection Z₀ I fi pi,ZF.exists_compositionInjection Z₀ I gi qi⟩
 
 variable {ω χ H c R X d S : M.Domain}
@@ -47,12 +48,12 @@ theoremₛ fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
     ∃ Y e T, Ssub_d I c e H R Y T ∧ Selem_d I ω c e ∧ M.MemberSubset X Y ∧
       Fsp_small_d I κ Y ∧ Ch_capture_d E Y ∧
       ∀ a, M.mem a K → M.mem a X → ∀ x, M.mem x a → (M.mem x Y ↔ M.mem x X) := by
-  obtain_dep ⟨Z,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) U X
+  haveₛ⟨Z,trace⟩ := sp_inter_exists_l (ZF.modelsKP Z₀) U X
   have zx : M.MemberSubset Z X := fun x hx => ((trace x).mp hx).1
   have zu : M.MemberSubset Z U := fun x hx => ((trace x).mp hx).2
   have limit := regularK.isLimitOrdinal
   have sizeX := smallX
-  obtain_dep ⟨α,hα,j,ji⟩ := smallX
+  haveₛ⟨α,hα,j,ji⟩ := smallX
   obtainₛ k, ki := ⟪Z ↪ X⟫ using I
   have smallZ : Fsp_small_d I κ Z := ⟨α,hα,ZF.exists_compositionInjection Z₀ I ki ji⟩
   have closedX := ch_skolem_closed_l hZFC hω regular above hH model sub elem hwX
@@ -64,19 +65,17 @@ theoremₛ fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
     rintro x ⟨n,s,t,p,hn,fs,ht,pair,edge⟩
     exact (trace x).mpr ⟨closedX x ⟨n,s,t,p,hn,fs.mono_target_l I zx,ht,pair,edge⟩,
       skolem.graph.output_mem_of_pairMember edge⟩
-  obtain_dep ⟨eZ,TZ,sz,ez⟩ := selem_of_skolem_l I Z₀ hω low.1 skolem.codes zu
+  haveₛ⟨eZ,TZ,sz,ez⟩ := selem_of_skolem_l I Z₀ hω low.1 skolem.codes zu
     (skolem.point_mem_l I Z₀ hω low.1 closedZ) (skolem.closed_l I zu closedZ)
   have zElem : Bh_elem_d I ω U Z := ⟨c₀,R₀,eZ,TZ,low,sz,ez⟩
   have hkZ := (trace κ).mpr ⟨hκX,(power κ).mpr (ZF.v_ordinal_subset_l I Z₀ rank)⟩
   have heZ := (trace E).mpr ⟨hEX,(power E).mpr subE⟩
   haveₛ closed := mh_trace_closed_l via [fn0_of_function_l (ZF.modelsKP Z₀) fn]
-  haveₛ extension := good via []
-  obtain_dep ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := extension
+  haveₛ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := good via []
   have contain : ∀ x, M.mem x X → M.mem x U → M.mem x W :=
     fun x hx hu => zw x ((trace x).mpr ⟨hx,hu⟩)
-  obtain_dep ⟨μ,μκ,inf,xμ,wμ⟩ := fsp_common_size_l hZFC regularK wκ sizeX smallW
-  obtain_dep ⟨Y,e,T,sy,ey,xy,smallY,lowTrace,capture,keep⟩ :=
-    (fillₛ ce_captured_extension_l via [])
+  haveₛ⟨μ,μκ,inf,xμ,wμ⟩ := fsp_common_size_l hZFC regularK wκ sizeX smallW
+  haveₛ⟨Y,e,T,sy,ey,xy,smallY,lowTrace,capture,keep⟩ := ce_captured_extension_l via []
   refine_pack ⟨Y,e,T,sy,ey,xy,⟨μ,μκ,smallY⟩,capture E subE cap,?_⟩
   intro a haK haX
   have ak := v_transitive_l I rank a haK
@@ -142,8 +141,8 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
   let limκ := regκ.isLimitOrdinal
   have infκ : M.IsInfiniteCardinal I ω κ := ⟨regκ.isCardinal,
     ZF.exists_inclusionInjection Z I (limκ.1.transitive ω wκ)⟩
-  obtain_dep ⟨s,sf,visits⟩ := ZF.ord_repeat_l I Z hw infκ
-  obtain_dep ⟨θ,oθ,sθ⟩ := KP.ordinal_successor_l kp limκ.1
+  haveₛ⟨s,sf,visits⟩ := ZF.ord_repeat_l I Z hw infκ
+  haveₛ⟨θ,oθ,sθ⟩ := KP.ordinal_successor_l kp limκ.1
   let ρ : Env M 7 := ⟨fun i => [E,s,X₀,H,K,κ,ω].get i,fun _ => H⟩
   let φ : BinarySchema 7 := {code := closedₛ (fsp_next_m (𝒞 := kpair_convention_l)
     (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
@@ -152,13 +151,13 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
   have row {i f j X} (r : M.IsRecursiveSequence I (φ.denote ρ) f i) (jx : Rd_entry_d j X f) :
       ∃ t, M.IsRestrictionOf I t f j ∧ Fsp_row_d I ω κ K H X₀ s E j t X := by
     have ji := (r.1.2.2 j).mpr ⟨X,jx⟩
-    obtain_dep ⟨t,cut,op⟩ := r.2 j ji X jx
-    obtain_dep ⟨k,dom,law⟩ := (read t X).mp op
+    haveₛ⟨t,cut,op⟩ := r.2 j ji X jx
+    haveₛ⟨k,dom,law⟩ := (read t X).mp op
     have eq := Z.1.eq_of_same_members k j fun x => (dom x).trans (((r.1.restriction ji cut).2.2 x).symm)
     exact ⟨t,cut,eq ▸ law⟩
   have earlier {i f j k X Y} (r : M.IsRecursiveSequence I (φ.denote ρ) f i) (jk : M.mem j k)
       (jx : Rd_entry_d j X f) (ky : Rd_entry_d k Y f) : Ch_keep_d K X Y := by
-    obtain_dep ⟨t,cut,law⟩ := row r ky
+    haveₛ⟨t,cut,law⟩ := row r ky
     exact (law.2.2.2.1 j X ((cut.2 j X).mpr ⟨jk,jx⟩)).1
   have advance {j X} (jk : M.mem j κ) (ex : Bh_elem_d I ω H X)
       (small : Fsp_small_d I κ X) (base : Ch_keep_d K X₀ X) :
@@ -168,19 +167,19 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
     by_cases hn : M.mem n X
     · chaseₛ [ef] at n as ⟨e,_,ne⟩
       chaseₛ [ff] at n as ⟨f,_,nf⟩
-      obtain_dep ⟨fn,se,good⟩ := table n e f ne nf
-      obtain_dep ⟨c,R,d,T',model,sub,elem⟩ := ex
+      haveₛ⟨fn,se,good⟩ := table n e f ne nf
+      haveₛ⟨c,R,d,T',model,sub,elem⟩ := ex
       have inX i := base.1 _ (inside i)
       have ht := ZF.h_transitive_l I Z hered
       have eX := mh_function_value_mem_l Z hw ht model sub elem (inX 3) hn (fn0_of_function_l kp ef) ne
       have fX := mh_function_value_mem_l Z hw ht model sub elem (inX 4) hn (fn0_of_function_l kp ff) nf
-      obtain_dep ⟨Y,a,B,sy,ey,xy,smallY,cap,keep⟩ := fsp_capture_step_l zC hw regχ wχ hered model sub elem
+      haveₛ⟨Y,a,B,sy,ey,xy,smallY,cap,keep⟩ := fsp_capture_step_l zC hw regχ wχ hered model sub elem
         regκ wκ rank pow low skolem fn se good (inX 0) (inX 1) (inX 2) eX fX (inX 5) (inX 6) small
       refine ⟨Y,⟨c,R,a,B,model,sy,ey⟩,smallY,⟨xy,keep⟩,fun m b jm _ mb => ?_⟩
       chaseₛ
     · exact ⟨X,ex,small,Ch_keep_d.refl_l K X,fun m _ jm hm _ => (hn (sf.1.2 j m n jm jn ▸ hm)).elim⟩
   have not_succ {i j} (lim : M.IsLimitOrdinal i) (h : M.SuccessorOf i j) : False := by
-    obtain_dep ⟨k,ki,jk⟩ := lim.2.2 j h.predecessor_mem
+    haveₛ⟨k,ki,jk⟩ := lim.2.2 j h.predecessor_mem
     rcases (h k).mp ki with kj | same
     · exact KP.mem_irrefl_d kp j ((lim.1.mem h.predecessor_mem).transitive k kj j jk)
     · exact KP.mem_irrefl_d kp j ((Z.1.eq_of_same_members k j same) ▸ jk)
@@ -191,12 +190,12 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
     · refine ⟨X₀,(read f X₀).mpr ⟨i,r.1.2.2,elem₀,Ch_keep_d.refl_l K X₀,fun _ => small₀,?_,?_⟩⟩
       · exact fun j X jx => (zero j ((r.1.2.2 j).mpr ⟨X,jx⟩)).elim
       · intro h
-        obtain_dep ⟨j,jh⟩ := h.2.1
+        haveₛ⟨j,jh⟩ := h.2.1
         exact (zero j jh).elim
-    · obtain_dep ⟨X,jx⟩ := (r.1.2.2 j).mp sj.predecessor_mem
-      obtain_dep ⟨_,_,law⟩ := row r jx
+    · haveₛ⟨X,jx⟩ := (r.1.2.2 j).mp sj.predecessor_mem
+      haveₛ⟨_,_,law⟩ := row r jx
       have jk := prior j sj.predecessor_mem
-      obtain_dep ⟨Y,ey,small,xy,cap⟩ := advance jk law.1 (law.2.2.1 jk) law.2.1
+      haveₛ⟨Y,ey,small,xy,cap⟩ := advance jk law.1 (law.2.2.1 jk) law.2.1
       refine ⟨Y,(read f Y).mpr ⟨i,r.1.2.2,ey,law.2.1.trans_l xy,fun _ => small,?_,fun h => (not_succ h sj).elim⟩⟩
       intro k W kw
       have ki := (r.1.2.2 k).mpr ⟨W,kw⟩
@@ -219,14 +218,14 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
         · rintro ⟨X,hX,hx⟩
           balance via [range]
         · exact fun ⟨j,X,jx,hx⟩ => ⟨X,(range X).mpr ⟨j,jx⟩,hx⟩
-      obtain_dep ⟨j,ji⟩ := lim.2.1
-      obtain_dep ⟨X,jx⟩ := (r.1.2.2 j).mp ji
-      obtain_dep ⟨_,_,law⟩ := row r jx
-      obtain_dep ⟨c,R,d,T',model,_,_⟩ := law.1
+      haveₛ⟨j,ji⟩ := lim.2.1
+      haveₛ⟨X,jx⟩ := (r.1.2.2 j).mp ji
+      haveₛ⟨_,_,law⟩ := row r jx
+      haveₛ⟨c,R,d,T',model,_,_⟩ := law.1
       have stages W (hW : M.mem W A) : ∃ a B, Ssub_d I c a H R W B ∧ Selem_d I ω c a := by
-        obtain_dep ⟨k,kw⟩ := (range W).mp hW
-        obtain_dep ⟨_,_,p⟩ := row r kw
-        obtain_dep ⟨c',R',a,B,model',sub,elem⟩ := p.1
+        haveₛ⟨k,kw⟩ := (range W).mp hW
+        haveₛ⟨_,_,p⟩ := row r kw
+        haveₛ⟨c',R',a,B,model',sub,elem⟩ := p.1
         obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 model' model
         exact ⟨a,B,sub,elem⟩
       have comparable {j k X W} (jx : Rd_entry_d j X f) (kw : Rd_entry_d k W f) :
@@ -242,53 +241,53 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
         · exact .inr (earlier r kj kw jx)
       have directed X W (hX : M.mem X A) (hW : M.mem W A) :
           ∃ B, M.mem B A ∧ M.MemberSubset X B ∧ M.MemberSubset W B := by
-        obtain_dep ⟨j,jx⟩ := (range X).mp hX
-        obtain_dep ⟨k,kw⟩ := (range W).mp hW
+        haveₛ⟨j,jx⟩ := (range X).mp hX
+        haveₛ⟨k,kw⟩ := (range W).mp hW
         exact (comparable jx kw).elim (fun h => ⟨W,hW,h.1,fun _ h => h⟩) (fun h => ⟨X,hX,fun _ h => h,h.1⟩)
-      obtain_dep ⟨e,B,sub,elem⟩ := mh_elementary_union_l I Z hw model.1
+      haveₛ⟨e,B,sub,elem⟩ := mh_elementary_union_l I Z hw model.1
         ⟨X,(range X).mpr ⟨j,jx⟩⟩ union directed stages
       have keep k W (kw : Rd_entry_d k W f) : Ch_keep_d K W Y := by
         refine ⟨fun x hx => (memY x).mpr ⟨k,W,kw,hx⟩,fun a aK aW x xa => ⟨?_,?_⟩⟩
         · intro hx
-          obtain_dep ⟨l,V,lv,xv⟩ := (memY x).mp hx
+          haveₛ⟨l,V,lv,xv⟩ := (memY x).mp hx
           exact (comparable kw lv).elim (fun h => (h.2 a aK aW x xa).mp xv) (fun h => h.1 x xv)
         · balance via []
       refine ⟨Y,(read f Y).mpr ⟨i,r.1.2.2,⟨c,R,e,B,model,sub,elem⟩,law.2.1.trans_l (keep j X jx),?_,
         fun k W kw => ⟨keep k W kw,fun h => (not_succ lim h).elim⟩,fun _ x hx => (memY x).mp hx⟩⟩
       intro iκ
       have fA : M.IsSetFunctionFromTo I f i A := ⟨r.1.2.1,r.1.2.2,fun k ki => by
-        obtain_dep ⟨W,kw⟩ := (r.1.2.2 k).mp ki
+        haveₛ⟨W,kw⟩ := (r.1.2.2 k).mp ki
         exact ⟨W,(range W).mpr ⟨k,kw⟩,kw⟩⟩
       have smallA := ZF.ordinal_image_bound_l I Z lim.1 (ZF.exists_inclusionInjection Z I (source := i) (fun _ h => h))
         fA (fun W hW => ((range W).mp hW).imp fun k kw => ⟨by chaseₛ,kw⟩)
       exact ZFC.small_union_l I zC hw regκ wκ iκ smallA union (by
         intro W hW
-        obtain_dep ⟨k,kw⟩ := (range W).mp hW
-        obtain_dep ⟨_,_,p⟩ := row r kw
+        haveₛ⟨k,kw⟩ := (range W).mp hW
+        haveₛ⟨_,_,p⟩ := row r kw
         balance [p.2.2.1, prior, fA.input_mem_of_pairMember])
-  obtain_dep ⟨f,r⟩ := ZFC.transfinite_dependent_choice_l I zC hw oθ φ ρ step
-  obtain_dep ⟨Y,ky⟩ := (r.1.2.2 κ).mp sθ.predecessor_mem
-  obtain_dep ⟨t,cut,law⟩ := row r ky
+  haveₛ⟨f,r⟩ := ZFC.transfinite_dependent_choice_l I zC hw oθ φ ρ step
+  haveₛ⟨Y,ky⟩ := (r.1.2.2 κ).mp sθ.predecessor_mem
+  haveₛ⟨t,cut,law⟩ := row r ky
   refine ⟨Y,law.1,law.2.1,fun n e hn ne => ?_⟩
-  obtain_dep ⟨i,X,ix,hnX⟩ := law.2.2.2.2 limκ n hn
+  haveₛ⟨i,X,ix,hnX⟩ := law.2.2.2.2 limκ n hn
   have ⟨iκ,ix'⟩ := (cut.2 i X).mp ix
   chaseₛ as nκ : M.mem n κ
-  obtain_dep ⟨j,jκ,ij,jn⟩ := visits n i nκ iκ
+  haveₛ⟨j,jκ,ij,jn⟩ := visits n i nκ iκ
   have below {x} (hx : M.mem x κ) : M.mem x θ := (sθ x).mpr (.inl hx)
-  obtain_dep ⟨W,jw⟩ := (r.1.2.2 j).mp (below jκ)
-  obtain_dep ⟨k,ok,nk⟩ := KP.ordinal_successor_l kp (limκ.1.mem jκ)
-  obtain_dep ⟨l,lκ,jl⟩ := limκ.2.2 j jκ
+  haveₛ⟨W,jw⟩ := (r.1.2.2 j).mp (below jκ)
+  haveₛ⟨k,ok,nk⟩ := KP.ordinal_successor_l kp (limκ.1.mem jκ)
+  haveₛ⟨l,lκ,jl⟩ := limκ.2.2 j jκ
   have kl : M.MemberSubset k l := fun x hx => ((nk x).mp hx).elim
     (fun xj => (limκ.1.mem lκ).transitive j jl x xj) (fun eq => (Z.1.eq_of_same_members x j eq).symm ▸ jl)
   haveₛ kκ := ordinal_down_l via [limκ.1]
-  obtain_dep ⟨V,kv⟩ := (r.1.2.2 k).mp (below kκ)
-  obtain_dep ⟨_,seg,spec⟩ := row r kv
+  haveₛ⟨V,kv⟩ := (r.1.2.2 k).mp (below kκ)
+  haveₛ⟨_,seg,spec⟩ := row r kv
   have nW := (earlier r ij ix' jw).1 n hnX
-  obtain_dep ⟨b,be,bV,q,qb,hit⟩ := (spec.2.2.2.1 j W ((seg.2 j W).mpr ⟨nk.predecessor_mem,jw⟩)).2 nk n e jn nW ne
+  haveₛ⟨b,be,bV,q,qb,hit⟩ := (spec.2.2.2.1 j W ((seg.2 j W).mpr ⟨nk.predecessor_mem,jw⟩)).2 nk n e jn nW ne
   chaseₛ [ff] at n as ⟨h,_,nh⟩
   have bK := (table n e h ne nh).2.1 b be
-  obtain_dep ⟨c,R,d,T',model,sub,elem⟩ := spec.1
-  obtain_dep ⟨B,bB,ub⟩ := fillₛ mh_union_l via []
+  haveₛ⟨c,R,d,T',model,sub,elem⟩ := spec.1
+  haveₛ⟨B,bB,ub⟩ := mh_union_l via []
   have keep := earlier r kκ kv ky
   exact_pack ⟨b,be,keep.1 b bV,q,qb,fun x hx => keep.1 x (hit.1 x hx),hit.2.1,fun z hz x hx hY =>
     hit.2.2 z hz x hx ((keep.2 B (ft_support_mem_l I Z rank bK ub) bB x ((ub x).mpr ⟨z,hz,hx⟩)).mp hY)⟩

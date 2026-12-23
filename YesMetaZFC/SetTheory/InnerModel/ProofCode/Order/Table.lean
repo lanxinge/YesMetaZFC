@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Definability
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.SetTheory.Ord.OrderType
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Decode
 /-! # 规范码名合法性、解码及求值的 Σ₁ 接口 -/
@@ -40,9 +41,9 @@ theoremₛ pn_decode_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v c : M.Domain) :
     exact_pack ⟨a, h, hv, ha, hh, ⟨n, hn, (ps_rank_sat_l hKP ρ n c).mp ((ps_rank_s.sat_l ρ n c).mpr ⟨V, hs⟩)⟩,
       C, (rd_closure_sat_l hKP.1 ρ a C).mp ((rd_closure_s.sat_l ρ a C).mpr ⟨W, hC⟩), hc⟩
   · rintro ⟨a, h, hv, ha, hh, ⟨n, hn, hs⟩, C, hC, hc⟩
-    obtain_dep ⟨V, hs⟩ := (ps_rank_s.sat_l ρ n c).mp ((ps_rank_sat_l hKP ρ n c).mpr hs)
-    obtain_dep ⟨W, hC⟩ := (rd_closure_s.sat_l ρ a C).mp ((rd_closure_sat_l hKP.1 ρ a C).mpr hC)
-    obtain_dep ⟨T, ht⟩ := kp_finite_cover_l hKP [a, h, n, C, W, V]
+    haveₛ⟨V, hs⟩ := (ps_rank_s.sat_l ρ n c).mp ((ps_rank_sat_l hKP ρ n c).mpr hs)
+    haveₛ⟨W, hC⟩ := (rd_closure_s.sat_l ρ a C).mp ((rd_closure_sat_l hKP.1 ρ a C).mpr hC)
+    haveₛ⟨T, ht⟩ := kp_finite_cover_l hKP [a, h, n, C, W, V]
     exact_pack ⟨T, a, (ht a (by simp)).2, h, (ht h (by simp)).2, n, (ht n (by simp)).2,
       C, (ht C (by simp)).2, W, (ht W (by simp)).2, V, (ht V (by simp)).2, hv, ha, hh, hn, hs, hC, hc⟩
 
@@ -70,7 +71,7 @@ theoremₛ pn_eval_sat_l (hKP ρ) (v x : M.Domain) :
 theoremₛ pn_initial_bound_l (hM : M.Models KPi) {w} (hw : Pn_valid_d w) :
     ∃ B, ∀ v, Pn_valid_d v → Pn_lt_d v w → M.mem v B := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨a, h, c, hw, ha, hh, hc, C, hC, hcC⟩ := hw
+  haveₛ⟨a, h, c, hw, ha, hh, hc, C, hC, hcC⟩ := hw
   obtainₛ S, hs := ⟪succₛ(a)⟫
   obtainₛ ω from omega0_exists_l hM
   obtainₛ B from rd_triples_exists_l hKP S ω C
@@ -131,7 +132,7 @@ theoremₛ pn_table_exists_l (hM : M.Models KPi) {X} (hv : ∀ v, M.mem v X → 
   obtainₛ P, hp := ⟪X ×ₖ X⟫
   obtain ⟨R, hr⟩ := KP.d1_separation_l hKP (pn_pair_s pn_lt_s) (pn_pair_s pn_not_lt_s) ρ P (by
     intro p hpP
-    obtain_dep ⟨v, hvX, w, hwX, hpair⟩ := (hp p).mp hpP
+    haveₛ⟨v, hvX, w, hwX, hpair⟩ := (hp p).mp hpP
     rw [pn_pair_at_l hKP pn_lt_s ρ hvX hwX hpair, pn_pair_at_l hKP pn_not_lt_s ρ hvX hwX hpair]
     balance [pn_delta1_l, hv, jh_env_l])
   refine ⟨R, fun p => ?_⟩
@@ -143,7 +144,7 @@ theoremₛ Pn_table_d.entry_l (hKP) {X R v w} (hr : Pn_table_d X R) :
     Rd_entry_d v w R ↔ M.mem v X ∧ M.mem w X ∧ Pn_lt_d v w := by
   constructor
   · rintro ⟨p, hp, hpR⟩
-    obtain_dep ⟨x, hx, y, hy, he, h⟩ := (hr p).mp hpR
+    haveₛ⟨x, hx, y, hy, he, h⟩ := (hr p).mp hpR
     chaseₛ
   · rintro ⟨hv, hw, h⟩
     obtainₛ p from (kp_pair_l hKP).total v w
@@ -169,14 +170,14 @@ theoremₛ Pn_table_d.wellorder_l (hM) .. (hv hr) : M.IsSetCodedWellOrder (kp_pa
     · exact Or.inr (Or.inl ((entry v w).mpr ⟨hvX, hwX, he⟩))
     · exact Or.inr (Or.inr ((entry w v).mpr ⟨hwX, hvX, he⟩))
   · intro Y hy hn
-    obtain_dep ⟨v, hvY, hm⟩ := pn_min_l hM (fun v hvY => hv v (hy v hvY)) hn
+    haveₛ⟨v, hvY, hm⟩ := pn_min_l hM (fun v hvY => hv v (hy v hvY)) hn
     exact ⟨v, hvY, fun w hwY => (hm w hwY).elim (fun he => Or.inl (he ▸ (fun _ => Iff.rfl)))
       (fun he => Or.inr ((entry v w).mpr ⟨hy v hvY, hy w hwY, he⟩))⟩
 
 /-- 自动构造指定合法码族上的规范良序表，同时返回已有的集合良序实例。 -/
 theoremₛ pn_order_table_l (hM) .. (hv) :
     ∃ R, Pn_table_d X R ∧ M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R X := by
-  obtain_dep ⟨R, hr⟩ := pn_table_exists_l hM hv
+  haveₛ⟨R, hr⟩ := pn_table_exists_l hM hv
   exact ⟨R, hr, hr.wellorder_l hM hv⟩
 
 /-- 在指定的合法码族中，构造某个合法名字的精确前段。 -/
@@ -185,11 +186,11 @@ theoremₛ pn_initial_in_l (hM) {X w}
     ∃ I, ∀ v, M.mem v I ↔ M.mem v X ∧ Pn_lt_d v w := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtainₛ U, hu := ⟪X ∪ {w}⟫
-  obtain_dep ⟨R, hr⟩ := pn_table_exists_l hM (X := U)
+  haveₛ⟨R, hr⟩ := pn_table_exists_l hM (X := U)
     (fun v hv => ((hu v).mp hv).elim (hx v) (fun he => he.symm ▸ hw))
   let ρ := ((jh_env_l R).push w).push R
   let φ : Delta0UnarySchema 2 := { code := closedₛ set! (x R y) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫, delta0 := deltaₛ rd_entry0_delta_l .. }
-  obtain_dep ⟨I, hi⟩ := KP.separation_exists_d hKP φ ρ X
+  haveₛ⟨I, hi⟩ := KP.separation_exists_d hKP φ ρ X
   refine ⟨I, fun v => (hi v).trans ?_⟩
   apply and_congr_right
   intro hv

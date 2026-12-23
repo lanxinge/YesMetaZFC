@@ -29,7 +29,7 @@ theoremₛ Ec_closed_d.real_l {ω τ κ K c X R P b}
   obtainₛ e, ei := ⟪ω ↪ P⟫ using I via (fun n hn =>
     (power n).mpr ((source.omega.isOrdinal (ZF.modelsKP Z)).transitive.memberSubset hn))
   obtainₛ h, hi := ⟪e ∘ a⟫
-  obtain_dep ⟨g,gi⟩ := size
+  haveₛ⟨g,gi⟩ := size
   exact closed.small_set_l Z source.omega source.omega_mem source.transitive mx source.theory
     (ZF.exists_compositionInjection Z I hi gi) (fun n hn => source.transitive ω source.omega_mem n (sub n hn))
 
@@ -77,10 +77,10 @@ theoremₛ ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P}
   have tr := source.transitive
   have wx := source.omega_mem
   rintro ⟨t,ti⟩
-  obtain_dep ⟨u,ui⟩ := card.2
+  haveₛ⟨u,ui⟩ := card.2
   obtainₛ v, vi := ⟪u ∘ t⟫
-  obtain_dep ⟨f,ff,onto⟩ := ZF.injection_retract_l I Z vi (fun _ h => h) wκ
-  obtain_dep ⟨g,gi⟩ := card.2.symm Z I
+  haveₛ⟨f,ff,onto⟩ := ZF.injection_retract_l I Z vi (fun _ h => h) wκ
+  haveₛ⟨g,gi⟩ := card.2.symm Z I
   have size : M.CardinalLessOrEqual I P τ := ⟨g,gi.1⟩
   have reals b (hb : M.mem b P) : M.mem b X :=
     closed.real_l Z source mx power size ((power b).mp hb)
@@ -108,7 +108,7 @@ theoremₛ ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P}
     ((sat ξ).mpr (fun a ha => by
       chaseₛ [vi, ha] at a as ⟨b,hb,ab⟩
       exact ⟨b,hb,onto a b ab⟩)))
-  obtain_dep ⟨b,bP,bκ⟩ := surj κ κk
+  haveₛ⟨b,bP,bκ⟩ := surj κ κk
   have bp : M.mem b P := (power b).mpr
     (ec_real_family_image_l Z hw tr hy mx my map wx pp (fun q hq => (power q).mp hq) b bP)
   have bj := ec_subset_omega_fixed_l Z hw tr hy mx my map wx (reals b bp) ((power b).mp bp)
@@ -142,7 +142,7 @@ theoremₛ It_ultra_d.continuum_closed_l (CM)
     rcases ox.trichotomy Z.1 crit.ordinal (KP.difference_exists_d kp) (KP.intersection_exists_d kp x κ) with eq | lt | gt
     · exact (large (Z.1.eq_of_same_members x κ eq ▸ small)).elim
     · exact lt
-    · obtain_dep ⟨f,ff⟩ := small
+    · haveₛ⟨f,ff⟩ := small
       obtainₛ g, gg := ⟪κ ↪ x⟫ using I via (ox.transitive.memberSubset gt)
       exact (large (ZF.exists_compositionInjection Z I gg ff)).elim
   obtainₛ f, ff := ⟪idₛ(τ)⟫ using I
@@ -158,11 +158,11 @@ theoremₛ Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a}
   let kp := ZF.modelsKP Z
   apply Classical.byContradiction
   intro missing
-  obtain_dep ⟨b,ob,su⟩ := KP.ordinal_successor_l kp oa
+  haveₛ⟨b,ob,su⟩ := KP.ordinal_successor_l kp oa
   obtainₛ C, read := ⟪x ∈ b | x ∉ X⟫
-  obtain_dep ⟨x,xC,min⟩ := ob.wellOrder.least C (fun x hx => ((read x).mp hx).1)
+  haveₛ⟨x,xC,min⟩ := ob.wellOrder.least C (fun x hx => ((read x).mp hx).1)
     ⟨a,(read a).mpr ⟨su.predecessor_mem,missing⟩⟩
-  obtain_dep ⟨xb,nx⟩ := (read x).mp xC
+  haveₛ⟨xb,nx⟩ := (read x).mp xC
   have ox := ob.mem xb
   have sub : M.MemberSubset x a := ((su x).mp xb).elim oa.transitive.memberSubset (fun eq y hy => (eq y).mp hy)
   have low y (yx : M.mem y x) : M.mem y X := by
@@ -173,7 +173,7 @@ theoremₛ Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a}
     exact (min y yC).elim (fun eq => ox.wellOrder.linear.irrefl y yx ((eq y).mp yx))
       (fun xy => KP.mem_irrefl_d kp x (ox.transitive y yx x xy))
   obtainₛ e, ee := ⟪x ↪ a⟫ using I
-  obtain_dep ⟨f,ff⟩ := size
+  haveₛ⟨f,ff⟩ := size
   balance [nx, closed.small_set_l, source.omega, source.omega_mem, source.transitive, source.theory,
     ZF.exists_compositionInjection]
 

@@ -26,14 +26,14 @@ theoremₛ nonempty_l (xy) : (∃ z, M.mem z x) ↔ ∃ z, M.mem z y := by
 
 theoremₛ tag_l {n} (pq : Rd_entry_d p q j) (xy)
     (tag : Ra_tag_d n X p x) : Ra_tag_d n Y q y := by
-  obtain_dep ⟨z,zx,num,pair⟩ := tag
+  haveₛ⟨z,zx,num,pair⟩ := tag
   chaseₛ [f.inject] at z as ⟨w,wy,zw⟩
   exact ⟨w,wy,(f.num_l k sx sy tx ty n zw).mp num,(f.kpair_l k sx sy tx ty zw xy pq).mp pair⟩
 
 theoremₛ tag_preimage_l {n} (pq) (tag : Ra_tag_d n Y q y) :
     ∃ x, Rd_entry_d x y j ∧ Ra_tag_d n X p x := by
-  obtain_dep ⟨z,_,num,pair⟩ := tag
-  obtain_dep ⟨w,x,wz,xy,src⟩ := fillₛ f.kpair_preimage_l via []
+  haveₛ⟨z,_,num,pair⟩ := tag
+  haveₛ⟨w,x,wz,xy,src⟩ := f.kpair_preimage_l via []
   exact ⟨x,xy,w,by chaseₛ,(f.num_l k sx sy tx ty n wz).mpr num,src⟩
 
 /-- 输入 p 可以携带任意层内常量；不要求它是固定点。 -/
@@ -41,7 +41,7 @@ theoremₛ pos_l (cl : Rd_closed_d X) (h : M.IsSetFunctionFromTo I H X X)
     (t : M.IsSetFunctionFromTo I T Y Y) (comm : Ra_comm_d j H T)
     (pq xy) :
     Ra_pos_d X H p x ↔ Ra_pos_d Y T q y := by
-  obtain_dep ⟨r,rx,pair⟩ := cl.pair_l k (f.inject.1.input_mem_of_pairMember pq)
+  haveₛ⟨r,rx,pair⟩ := cl.pair_l k (f.inject.1.input_mem_of_pairMember pq)
     (f.inject.1.input_mem_of_pairMember xy)
   chaseₛ [f.inject] at r as ⟨s,sy',rs⟩
   have pair' := (f.kpair_l k sx sy tx ty pq xy rs).mp pair

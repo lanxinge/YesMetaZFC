@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpGround
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 对称实数并与原乘积顶条件的共同扩张比较 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -22,11 +23,11 @@ theoremₛ cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} 
       Cr_sharp_d (preserves_zf_l (product.order_l Z₀) Z₀ gen) (k ω) A (k δ) (k r) := by
   let O := product.order_l Z₀
   let z := preserves_zf_l O Z₀ gen
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
-  obtain_dep ⟨ho,top⟩ := product.empty_top_l Z₀ hw empty
+  haveₛ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨ho,top⟩ := product.empty_top_l Z₀ hw empty
   obtainₛ p from gen.inhabited
   haveₛ go := gen.upward via [top p (gen.proper p hp).1]
-  obtain_dep ⟨i,check,_,_⟩ := check_map_l O Z₀ gen go
+  haveₛ⟨i,check,_,_⟩ := check_map_l O Z₀ gen go
   have eq : i = k := funext fun a => (gval_check_map_l O Z₀ gen go i check a (k a)).mp (kg a)
   subst i
   have read {s t u} (cs : Check_d M o ω s) (ct : Check_d M o δ t) (cu : Check_d M o r u) :
@@ -48,9 +49,9 @@ theoremₛ cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} 
     subst e
     balance [Iff.mp, read]
   · intro h
-    obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z₀ ho ω
-    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z₀ ho δ
-    obtain_dep ⟨u,cu,_,_⟩ := zf_check_l M Z₀ ho r
+    haveₛ⟨s,cs,_,_⟩ := zf_check_l M Z₀ ho ω
+    haveₛ⟨t,ct,_,_⟩ := zf_check_l M Z₀ ho δ
+    haveₛ⟨u,cu,_,_⟩ := zf_check_l M Z₀ ho r
     exact_pack ⟨o,s,t,u,empty,cs,ct,cu,(read cs ct cu).mpr h⟩
 
 variable (zC : M.Models ZFC)
@@ -78,9 +79,9 @@ theoremₛ cr_top_height_l {ω η P R W σ ρ κ δ₀ δ₁}
   let E := extension_l M Z P R P G
   let z := preserves_zf_l (product.order_l Z) Z gen
   have oκ := image_ordinal_l k ki kf Z.1 (internal_foundation_l (product.order_l Z) Z gen) meas.1.1
-  obtain_dep ⟨h₀,a₀,r₀,b₀⟩ := levels δ₀ (Or.inl rfl)
-  obtain_dep ⟨h₁,a₁,r₁,b₁⟩ := levels δ₁ (Or.inr rfl)
-  obtain_dep ⟨D,_,family⟩ := cr_symmetric_sharp_family_l zC name hw std heights product gen k ki kf kg hρκ
+  haveₛ⟨h₀,a₀,r₀,b₀⟩ := levels δ₀ (Or.inl rfl)
+  haveₛ⟨h₁,a₁,r₁,b₁⟩ := levels δ₁ (Or.inr rfl)
+  haveₛ⟨D,_,family⟩ := cr_symmetric_sharp_family_l zC name hw std heights product gen k ki kf kg hρκ
     bound meas value (oκ.transitive _ h₀ _ b₀) small
   have atHeight {δ} (h : E.mem (k δ) (k κ)) (a : E.mem (k ω) (k δ))
       (r : E.IsRegularCardinal (kp_pair_l (ZF.modelsKP z)) (k δ)) (b : E.mem μ (k δ)) :
@@ -119,8 +120,8 @@ theoremₛ cr_top_agree_l
   let X := extension_l M ZM B T B G
   let zX := preserves_zf_l (p.order_l ZM) ZM g
   let zY := preserves_zf_l (p'.order_l ZN) ZN g'
-  obtain_dep ⟨A,av,rp⟩ := n.value_l ZM hw heights p g
-  obtain_dep ⟨A',av',rp'⟩ := n'.value_l ZN hw' heights' p' g'
+  haveₛ⟨A,av,rp⟩ := n.value_l ZM hw heights p g
+  haveₛ⟨A',av',rp'⟩ := n'.value_l ZN hw' heights' p' g'
   have sameA : f A = A' := zY.1.eq_of_same_members _ _ fun y =>
     (full A y).trans ((exists_congr fun x => and_congr_left fun _ => rp x).trans
       ((real y).symm.trans (rp' y).symm))

@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRankRules
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryRankWitness
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryExtRules
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryAnchorRules
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistorySlotRules
 /-! # 所选根行的载体与固定参数槽位 -/
@@ -56,12 +57,12 @@ theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
       (Formula.satisfies_extensionalEq_iff_eq ext .. |>.trans (by cases fixed <;> rfl)))
   have rule := tpl.rule_l (k := k) ext ωA ff args
   refine ⟨fun ok => ?_,fun yes => ?_⟩
-  · obtain_dep ⟨b,l,c,lb⟩ := fillₛ nr_tag_value_exists_l via []
+  · haveₛ⟨b,l,c,lb⟩ := nr_tag_value_exists_l via []
     have read : Nr_tag_value_d A k f t (if fixed then a else (e i).val) b := ⟨l,c,lb⟩
     have eq : b = (if fixed then (e i).val else one) := by
       apply Classical.byContradiction
       intro no
-      obtain_dep ⟨q,cq,qj⟩ := id select
+      haveₛ⟨q,cq,qj⟩ := id select
       let vals : List {u : M.Domain // M.mem u A} :=
         [⟨j,ωA j (ff.bound_l qj).2⟩,⟨p,rows p pP⟩,⟨(e i).val,ωA _ (e i).property⟩,⟨b,ωA b (ff.bound_l lb).2⟩]
       let w : Fin 4 → M.Domain := fun m => (vals.get m).val
@@ -72,7 +73,7 @@ theoremₛ il_slot_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     balance [eq]
   · apply (not_congr rule).mpr
     rintro ⟨w,_,h,reads⟩
-    obtain_dep ⟨_,jq,⟨v,vq,vx⟩,no⟩ := (guard w).mp h
+    haveₛ⟨_,jq,⟨v,vq,vx⟩,no⟩ := (guard w).mp h
     have sel : Nr_tag_value_d A k f s z (w 0) := reads 0
     have wj := nr_tag_value_unique_l ext ref ff sel select
     have vq' : Rt_tuple_d (fun l => (v l).val) p := by chaseₛ [ref]
@@ -141,7 +142,7 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
   have r₁ := il_root_false_tpl_m.rule_l (k := k) ext ωA ff b
   constructor
   · intro ok
-    obtain_dep ⟨j,i,ci,ij⟩ := fillₛ nr_tag_value_exists_l via []
+    haveₛ⟨j,i,ci,ij⟩ := nr_tag_value_exists_l via []
     have read : Nr_tag_value_d A k f s z j := ⟨i,ci,ij⟩
     have jA := ωA j (ff.bound_l ij).2
     have existsRow : ∃ p, M.mem p P ∧ Rd_entry_d j p k := by
@@ -149,8 +150,8 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       intro no
       exact (not_congr r₀).mp (ok _ (.head _))
         ⟨fun _ => j,fun _ => jA,(guard₀ _).mpr no,fun _ => read⟩
-    obtain_dep ⟨p,pP,jp⟩ := existsRow
-    obtain_dep ⟨d,l,cl,ld⟩ := fillₛ nr_tag_value_exists_l via [(rootKey p · pP)]
+    haveₛ⟨p,pP,jp⟩ := existsRow
+    haveₛ⟨d,l,cl,ld⟩ := nr_tag_value_exists_l via [(rootKey p · pP)]
     have readRoot : Nr_tag_value_d A k f t p d := ⟨l,cl,ld⟩
     have eq : d = one := by
       apply Classical.byContradiction
@@ -171,7 +172,7 @@ theoremₛ il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       subst r
       apply (not_congr r₁).mpr
       rintro ⟨v,_,h,c⟩
-      obtain_dep ⟨_,iq,no⟩ := (guard₁ v).mp h
+      haveₛ⟨_,iq,no⟩ := (guard₁ v).mp h
       have eq : v 0 = j := by balance [nr_tag_value_unique_l, (c 0)]
       have same : v 1 = p := by chaseₛ [ref]
       have bit : Nr_tag_value_d A k f t (v 1) (v 2) := c 1
@@ -236,7 +237,7 @@ noncomputable defₛ il_archive_rules_m (ω A k I J E S z one X)
 theoremₛ il_archive_layout_l (ext : Extensional M) {ω}
     (hw : M.IsOmega ω) (ord : M.IsOrdinal ω) :
     ∃ b : Il_archive_layout M il_bad_query_m, b.tags_m.Nodup ∧ ∀ s ∈ b.tags_m, M.mem s ω := by
-  obtain_dep ⟨dt,rt,t,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord il_bad_query_m 5
+  haveₛ⟨dt,rt,t,l,tags,len,distinct,tagω⟩ := nr_layout_exists_l ext hw ord il_bad_query_m 5
   rcases tags with _ | ⟨ρ,_ | ⟨tx,_ | ⟨tm,_ | ⟨tg,_ | ⟨ts,tail⟩⟩⟩⟩⟩ <;>
     simp only [List.length_cons,List.length_nil] at len
   all_goals try omega
@@ -263,6 +264,11 @@ structure Il_archive_data_d (ω P I J E S D R H : M.Domain) (φ : Nr_formula 23)
   rank : ∃ F, Il_rank_num_d D R I J F
   matching : Il_anchor0_d E S D R H
   slots : ∀ q ∈ fixed, Rd_entry_d q.2.val (e q.1.castSucc.castSucc).val H
+
+def il_depth_m (h : Nat) := 23 + h
+
+theoremₛ il_depth_l (q : Nr_formula 23) :
+    23 + q.height_l ≤ il_depth_m q.height_l := Nat.le_refl _
 
 theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     (pair : ∀ x y, ∃ p, Pair_d M p x y)
@@ -325,7 +331,7 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     il_slot_rule_m q.1.castSucc.castSucc true ω A k (X 23) ts z tm q.2.val one
   let rules := program ++ (ranks ++ ([exts] ++ (matching ++ (root ++
     ((List.finRange 23).map ds ++ fixed.map fs)))))
-  obtain_dep ⟨B₀,_,passRoot,readRoot⟩ := nr_program_words_l ext sep K.total hw ord words ew ref ωA grid d₁ rows keys
+  haveₛ⟨B₀,_,passRoot,readRoot⟩ := nr_program_words_l ext sep K.total hw ord words ew ref ωA grid d₁ rows keys
     (tw dt (.head _)) (tw rt (.tail _ (.head _))) φ t l depth (fun s hs => tw s (.tail _ (.tail _ hs)))
   have all f :
       (∀ r ∈ rules, ¬ r.reject_d f) ↔
@@ -344,25 +350,25 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
     il_anchor_total_l (R := R) (S := S) ext sep K.total ord zw ew dw grid.square_l (grid.witness 1)
   constructor
   · rintro D R H e ⟨dw,_,inside,rootEval,he,hr,hH,atFixed⟩ more distinct moreFn moreKeys
-    obtain_dep ⟨p,pX,ep⟩ := grid.row_exists_l K.total e
-    obtain_dep ⟨j,jE,jp⟩ := ref.onto p (rows 23 d₂₃ p pX)
+    haveₛ⟨p,pX,ep⟩ := grid.row_exists_l K.total e
+    haveₛ⟨j,jE,jp⟩ := ref.onto p (rows 23 d₂₃ p pX)
     have jω := ew j jE
     obtain ⟨u,uω,uj⟩ : ∃ u, M.mem u ω ∧ u ≠ j := by
       by_cases h : z = j
       · exact ⟨one,ow,fun c => ne (h.trans c.symm)⟩
       · exact ⟨z,zw,h⟩
-    obtain_dep ⟨C,cC,code⟩ := nr_bit_values_l (T := ω) ext sep K.total uω jω uj prodω
+    haveₛ⟨C,cC,code⟩ := nr_bit_values_l (T := ω) ext sep K.total uω jω uj prodω
     obtainₛ F from (rankTotal dw).mp hr
-    obtain_dep ⟨W,hW,wit⟩ := (extTotal dw).mp he
-    obtain_dep ⟨U,V,hU,hV,match',same⟩ := (anchorTotal dw).1 H hH
-    obtain_dep ⟨T,truth⟩ := nr_truth_table_l ext sep grid φ
+    haveₛ⟨W,hW,wit⟩ := (extTotal dw).mp he
+    haveₛ⟨U,V,hU,hV,match',same⟩ := (anchorTotal dw).1 H hH
+    haveₛ⟨T,truth⟩ := nr_truth_table_l ext sep grid φ
     obtainₛ c from nr_trace_exists_l ext sep K.total ord zw grid φ truth
     let a : Nr_column M := ⟨ρ,ω,F⟩
     let b : Nr_column M := ⟨tx,X 1,W⟩
     let m : Nr_column M := ⟨tm,ω,U⟩
     let g : Nr_column M := ⟨tg,X 1,V⟩
     let s : Nr_column M := ⟨ts,ω,C⟩
-    obtain_dep ⟨f,ff,dom,edge,store,extra,ok⟩ := nr_program_pack_l ext sep K.total ord zw ow ne ew ref ωA
+    haveₛ⟨f,ff,dom,edge,store,extra,ok⟩ := nr_program_pack_l ext sep K.total ord zw ow ne ew ref ωA
       prodA prodω grid d₁ rows keys φ t l T c depth tw ([a,b,m,g,s] ++ more)
       (by simpa only [List.cons_append,List.nil_append,List.forall_mem_cons] using
         And.intro hF.1 ⟨hW,hU,hV,cC,moreFn⟩)
@@ -394,26 +400,26 @@ theoremₛ il_archive_scan_l (ext) (sep : Sep0_schema_d M)
       exact (il_slot_rule_l ext K.total q.1.castSucc.castSucc true ref ew ωA (rows 23 d₂₃) ff pX select jp ep
         (km _ · jw)).mpr ((fm _ jw _).mpr ((same _ _ q.2.property).mpr (atFixed q hq)))
   · intro f ff hf
-    obtain_dep ⟨passes,rk,ex,match',rt',domSlots,fixSlots⟩ := (all f).mp hf
-    obtain_dep ⟨D,R,dw,hD,hR,rootOK⟩ := readRoot f ff ((passRoot f ff).mpr passes)
+    haveₛ⟨passes,rk,ex,match',rt',domSlots,fixSlots⟩ := (all f).mp hf
+    haveₛ⟨D,R,dw,hD,hR,rootOK⟩ := readRoot f ff ((passRoot f ff).mpr passes)
     have rw : M.MemberSubset R (X 1) := fun p hp => ((hR p).mp hp).1
     have dom : Nr_bits_read_d A k f one ω dt D :=
       fun x hx => ⟨fun h => (hD x).mpr ⟨hx,h⟩,fun h => ((hD x).mp h).2⟩
     have edge : Nr_bits_read_d A k f one (X 1) rt R :=
       fun x hx => ⟨fun h => (hR x).mpr ⟨hx,h⟩,fun h => ((hR x).mp h).2⟩
-    obtain_dep ⟨j,p,select,pX,jp,pr⟩ := (rootRow ff).mp rt'
-    obtain_dep ⟨e,ep,-⟩ := (grid.rows_l 23 p).mp pX
-    obtain_dep ⟨F,hF,fa⟩ := nr_function_column_l ext sep K.total ew ref ff kρ prodω
-    obtain_dep ⟨W,hW,fb⟩ := nr_function_column_l ext sep K.total ew ref ff kx (grid.witness 1)
-    obtain_dep ⟨U,hU,fm⟩ := nr_function_column_l ext sep K.total ew ref ff km prodω
-    obtain_dep ⟨V,hV,fg⟩ := nr_function_column_l ext sep K.total ew ref ff kg (grid.witness 1)
+    haveₛ⟨j,p,select,pX,jp,pr⟩ := (rootRow ff).mp rt'
+    haveₛ⟨e,ep,-⟩ := (grid.rows_l 23 p).mp pX
+    haveₛ⟨F,hF,fa⟩ := nr_function_column_l ext sep K.total ew ref ff kρ prodω
+    haveₛ⟨W,hW,fb⟩ := nr_function_column_l ext sep K.total ew ref ff kx (grid.witness 1)
+    haveₛ⟨U,hU,fm⟩ := nr_function_column_l ext sep K.total ew ref ff km prodω
+    haveₛ⟨V,hV,fg⟩ := nr_function_column_l ext sep K.total ew ref ff kg (grid.witness 1)
     have rk' := (il_rank_rules_l ext ωA (rows 1 d₁) grid dw ff hF ow dom edge
       (fun p hp v => (fa p hp v).symm)).mp rk
     have ex' := (il_ext_rule_l ext K.total ref ew ωA (rows 1 d₁) grid dw ff hW ow dom edge
       (fun p hp v => (fb p hp v).symm) kd kr).mp ex
     have match'' := (il_anchor_rules_l ext K.total ref ew ew ωA (rows 1 d₁) grid dw ff hU hV ow dom edge
       (fun p hp v => (fm p hp v).symm) (fun p hp v => (fg p hp v).symm) kd kr).mp match'
-    obtain_dep ⟨H,hH,same⟩ := (anchorTotal dw).2 U V hU hV match''
+    haveₛ⟨H,hH,same⟩ := (anchorTotal dw).2 U V hU hV match''
     have matchRead i (hi : M.mem i E) x : Rd_entry_d i x H ↔ Nr_tag_value_d A k f tm i x :=
       (same i x hi).symm.trans (fm i (ew i hi) x)
     refine_pack ⟨D,R,H,e,⟨dw,rw,?_,(rootOK e p ep).mp pr,(extTotal dw).mpr ⟨W,hW,ex'⟩,
@@ -453,11 +459,11 @@ theoremₛ il_bad_archive_checks_l (ext sep pair)
     balance [il_bad_query_l]
   constructor
   · rintro ⟨D,R,e,dw,rw,typed,h,ext',rk,H,anchor,slots⟩
-    obtain_dep ⟨f,ff,pass,_,_⟩ := scan.1 D R H e ⟨dw,rw,typed,(eval dw e).mpr h,ext',rk,anchor,slots⟩ []
+    haveₛ⟨f,ff,pass,_,_⟩ := scan.1 D R H e ⟨dw,rw,typed,(eval dw e).mpr h,ext',rk,anchor,slots⟩ []
       (by simpa using distinct) (by simp) (by simp)
     exact ⟨f,ff,by balance [Iff.mpr, af_rules_avoid_l]⟩
   · rintro ⟨f,ff,pass⟩
-    obtain_dep ⟨D,R,H,e,⟨dw,rw,typed,h,ext',rk,anchor,slots⟩,_⟩ :=
+    haveₛ⟨D,R,H,e,⟨dw,rw,typed,h,ext',rk,anchor,slots⟩,_⟩ :=
       scan.2 f ff ((af_rules_avoid_l ext sep hw ord words spec ff).mp pass)
     exact_pack ⟨D,R,e,dw,rw,typed,(eval dw e).mp h,ext',rk,H,anchor,slots⟩
 

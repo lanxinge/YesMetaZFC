@@ -28,7 +28,7 @@ private theoremₛ sides_m {L : Structure.{0,0,0,u} τ} {X : Z2.num_l L → Prop
   · rintro ⟨P, c, η, hc⟩
     exact ⟨⟨P, c.pos, η, c.pos_m, fun n => (hc n).1⟩, ⟨P, c.neg, η, c.neg_m, fun n => (hc n).2⟩⟩
   · rintro ⟨⟨P, p, η, hp, ep⟩, ⟨Q, q, ν, hq, eq⟩⟩
-    obtain_dep ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
+    haveₛ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
     refine ⟨R, ⟨p.renameFree (VariableRenaming.lift i), q.renameFree (VariableRenaming.lift j),
       hp.rename_free_m _, hq.rename_free_m _⟩, a, fun n => ?_⟩
     exact ⟨(Env.predicate_rename_m i η a hi p n).trans (ep n), (Env.predicate_rename_m j ν a hj q n).trans (eq n)⟩
@@ -38,14 +38,14 @@ local_alias "L" => ISigma1.EmptySets.structure_l M
 
 private theoremₛ image_m {C : (num_l M → Prop) → Prop} {hC : Nonempty {P // C P}} (h : Sigma_d M X) :
     Side_d (Z2.set_structure_l M C hC) X := by
-  obtain_dep ⟨P, p, η, hp, ep⟩ := h
+  haveₛ⟨P, p, η, hp, ep⟩ := h
   obtain ⟨ν, eq⟩ := Z2.set_section_m (hC := hC) p η
   exact ⟨_, _, ν, sigma_positive_m hp, fun n => (eq n).trans (ep n)⟩
 
 private theoremₛ erase_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) (d : Side_d L X) : Sigma_d M X := by
-  obtain_dep ⟨P, p, η, hp, ep⟩ := d
-  obtain_dep ⟨q, _, hq, _, eq⟩ := internal_normal_forms_m.{u} hp
-  obtain_dep ⟨a, ν, ha, ea⟩ := ISigma1.EmptySets.section_m hq η
+  haveₛ⟨P, p, η, hp, ep⟩ := d
+  haveₛ⟨q, _, hq, _, eq⟩ := internal_normal_forms_m.{u} hp
+  haveₛ⟨a, ν, ha, ea⟩ := ISigma1.EmptySets.section_m hq η
   exact ⟨_, a, ν, ha, fun n => (ea n).trans (((eq L (ISigma1.EmptySets.models_m h) _).1).trans (ep n))⟩
 
 theoremₛ first_order_iff_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :

@@ -44,7 +44,7 @@ theoremₛ link_above_l (xy) (ox : M.IsOrdinal x) : M.MemberSubset x y := by
   apply (read a).mpr
   intro oa b ab c ca
   have oc := oa.mem ca
-  obtain_dep ⟨d,cd⟩ := s.link_total_l C hw t sub (dj_core_ordinal_l Z c oc)
+  haveₛ⟨d,cd⟩ := s.link_total_l C hw t sub (dj_core_ordinal_l Z c oc)
   exact ordinal_down_l k oc ((s.link_ord_l C hw t sub ab).mp oa)
     ((read c).mp (ih c ca) oc d cd) ((s.link_mem_l C hw t cd ab).mp ca)
 

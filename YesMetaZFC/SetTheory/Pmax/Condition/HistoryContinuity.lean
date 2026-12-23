@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.HistoryCritical
 import YesMetaZFC.SetTheory.Pmax.Condition.RowParameters
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 沿实际单模型历史的临界点固定性与连续性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -32,18 +33,18 @@ theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
       (∀ i f a x, M.mem i j → It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f) ∧
       ∃ U C, M.IsRestrictionOf I U F j ∧ M.IsRangeOf I C U ∧ M.IsUnionOf b C := by
     have inside := oα.transitive j jα
-    obtain_dep ⟨T',order,sub,orderRead⟩ := il_order_prefix_l Z diag.order lim.1 inside
-    obtain_dep ⟨Q',G',pre,_,_,models,arrows⟩ := il_diagram_prefix_l Z diag inside order sub orderRead
+    haveₛ⟨T',order,sub,orderRead⟩ := il_order_prefix_l Z diag.order lim.1 inside
+    haveₛ⟨Q',G',pre,_,_,models,arrows⟩ := il_diagram_prefix_l Z diag inside order sub orderRead
     have lin i k (kj : M.mem k j) (ik : M.mem i k) := (orderRead i k).mpr ⟨linear i k (inside k kj) ik,kj⟩
     have old k (kj : M.mem k j) : ∃ d Y S, Rd_entry_d k d Q' ∧ M.TransitiveSet Y ∧ Smem_d I d Y S := by
-      obtain_dep ⟨d,Y,S,kd,tr,model⟩ := stage k (inside k kj)
+      haveₛ⟨d,Y,S,kd,tr,model⟩ := stage k (inside k kj)
       exact_pack ⟨d,Y,S,(models k d).mpr ⟨kj,kd⟩,tr,model⟩
-    obtain_dep ⟨d,Y,S,jd,trans,target⟩ := stage j jα
-    obtain_dep ⟨P,cone,legs⟩ := il_input_limit_l Z diag linear limits jα lim jd target.1
+    haveₛ⟨d,Y,S,jd,trans,target⟩ := stage j jα
+    haveₛ⟨P,cone,legs⟩ := il_input_limit_l Z diag linear limits jα lim jd target.1
       (fun i e he => ((models i e).mp he).2) (fun i k f hf => ((arrows i k f).mp hf).2)
     have zj := lim.1.empty_mem_of_nonempty kp lim.2.1 zero
-    obtain_dep ⟨r,zr⟩ := (cone.domain z).mp zj
-    obtain_dep ⟨_,g,zg,κb⟩ := (read j b).mp jb
+    haveₛ⟨r,zr⟩ := (cone.domain z).mp zj
+    haveₛ⟨_,g,zg,κb⟩ := (read j b).mp jb
     have eq := diag.map_unique_l Z zg ((legs z r).mp zr).2
     obtainₛ U, cut := ⟪F ↾ j⟫ using I
     have us : M.IsOrdinalValuedSequence I U j := by
@@ -55,9 +56,9 @@ theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
       constructor
       · chaseₛ
       · chaseₛ
-    obtain_dep ⟨keep,C,rng,un⟩ := co_critical_limit_l Z hw pre lin ((models z c).mpr ⟨zj,zc⟩)
+    haveₛ⟨keep,C,rng,un⟩ := co_critical_limit_l Z hw pre lin ((models z c).mpr ⟨zj,zc⟩)
       src us ur old (fun i k f a x hf ia xa => by
-        obtain_dep ⟨kj,hf'⟩ := (arrows i k f).mp hf
+        haveₛ⟨kj,hf'⟩ := (arrows i k f).mp hf
         exact prior k kj i f a x hf' ((cut.2 i a).mp ia).2 xa) cone target trans zr (eq ▸ κb)
     exact_pack ⟨fun i f a x lt ij ia xa => keep i f a x ((legs i f).mpr ⟨lt,ij⟩) ((cut.2 i a).mpr ⟨lt,ia⟩) xa,
       U,C,cut,rng,un⟩
@@ -77,7 +78,7 @@ theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
     obtain ⟨iα,jα⟩ := diag.order.bound i j e
     rcases diag.order.forward i j e with he | lt
     · subst i
-      obtain_dep ⟨d,Y,S,jd,trans,target⟩ := stage j jα
+      haveₛ⟨d,Y,S,jd,trans,target⟩ := stage j jα
       chaseₛ [diag] as aY : M.mem a Y
       chaseₛ [(diag.elementary j j f d Y S d Y S ij jd jd target.1 target.1).1, (trans a aY x xa)] at x as ⟨y,_,xy⟩
       balance [diag.identity]
@@ -86,15 +87,15 @@ theoremₛ co_history_critical_continuous_l {ω α T Q G z c X R κ F}
       · rcases (sk i).mp lt with ik | eq
         · have kj := sk.predecessor_mem
           have kα := oα.transitive j jα k kj
-          obtain_dep ⟨b,kb⟩ := (dom k).mp kα
+          haveₛ⟨b,kb⟩ := (dom k).mp kα
           have xb := (inc.1.2 k kα b kb).transitive a (inc.2 i iα k kα ik a b ia kb) x xa
-          obtain_dep ⟨g,ig⟩ := diag.map_l Z (linear i k kα ik)
-          obtain_dep ⟨h,kh⟩ := diag.map_l Z (linear k j jα kj)
+          haveₛ⟨g,ig⟩ := diag.map_l Z (linear i k kα ik)
+          haveₛ⟨h,kh⟩ := diag.map_l Z (linear k j jα kj)
           balance [diag.comp, ((sat k).mp (ih k kj) i g a x ig ia xa), (succFixed k j h b x sk kh kb xb)]
         · have e := Z.1.eq_of_same_members i k eq
           subst i
           balance [succFixed]
-      · obtain_dep ⟨b,jb⟩ := (dom j).mp jα
+      · haveₛ⟨b,jb⟩ := (dom j).mp jα
         exact (limitStep jα lim jb (fun k kj => (sat k).mp (ih k kj))).1 i f a x lt ij ia xa
   exact ⟨fun i j f a x ij ia xa => all j i f a x ij ia xa,inc.1,fun j jα b ⟨lim,jb⟩ =>
     (limitStep jα lim jb (fun k _ => all k)).2⟩
@@ -110,17 +111,17 @@ theoremₛ co_history_successor_data_l {ω α T Q G z c X R κ J P H F i k g a}
       Rd_entry_d k b F ∧ Rd_entry_d a b g ∧ M.mem a b ∧
       (∀ x, M.mem x a → Rd_entry_d x x g) ∧ M.MemberSubset U W ∧
       ∀ A y, M.mem A W → Rd_entry_d A y g → (M.mem a y ↔ M.mem A U) := by
-  obtain_dep ⟨iα,p,zp,κa⟩ := (read i a).mp ia
+  haveₛ⟨iα,p,zp,κa⟩ := (read i a).mp ia
   have kα := (diag.order.bound i k (diag.map_bound_l Z ig)).2
-  obtain_dep ⟨d,Y,S,id,trY,sy⟩ := stage i iα
-  obtain_dep ⟨e,V,L,ke,trV,sv⟩ := stage k kα
-  obtain_dep ⟨x,K,W,kx,jK,pW,row⟩ := fillₛ root.image_l via [(fillₛ diag.elementary via [root.model.1, sy.1])]
+  haveₛ⟨d,Y,S,id,trY,sy⟩ := stage i iα
+  haveₛ⟨e,V,L,ke,trV,sv⟩ := stage k kα
+  haveₛ⟨x,K,W,kx,jK,pW,row⟩ := root.image_l via [(fillₛ diag.elementary via [root.model.1, sy.1])]
   have eq := (fillₛ diag.elementary via [root.model.1, sy.1]).1.1.1.2 κ x a kx κa
   subst x
-  obtain_dep ⟨U,ku,step⟩ := steps.2 k i kα sk
-  obtain_dep ⟨b,ab,lt,fix,sub,seed⟩ := fillₛ co_succ_seed_l via [row.kp, row.power_mem, row.limit, row.theory,
+  haveₛ⟨U,ku,step⟩ := steps.2 k i kα sk
+  haveₛ⟨b,ab,lt,fix,sub,seed⟩ := co_succ_seed_l via [row.kp, row.power_mem, row.limit, row.theory,
     row.power, row.bounded, row.ideal, row.normal, (fillₛ step via [sy.1, sv.1])]
-  obtain_dep ⟨q,zq⟩ := diag.map_l Z (diag.order.trans z i k (diag.map_bound_l Z zp) (diag.map_bound_l Z ig))
+  haveₛ⟨q,zq⟩ := diag.map_l Z (diag.order.trans z i k (diag.map_bound_l Z zp) (diag.map_bound_l Z ig))
   balance via [diag]
 
 /-- 真实传递历史的临界点表严格递增且连续，每条原箭头固定其源临界点以下的序数。 -/
@@ -130,19 +131,19 @@ theoremₛ co_history_geometry_l ..
       (∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p) ∧
       (∀ i j f a x, It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f) ∧
       M.IsContinuousOrdinalSequence I F α := by
-  obtain_dep ⟨F,seq,read⟩ := co_critical_trace_l Z diag zc root.model.1 root.kappa_mem zero
+  haveₛ⟨F,seq,read⟩ := co_critical_trace_l Z diag zc root.model.1 root.kappa_mem zero
   have succ i k g a (sk : M.SuccessorOf k i) (ig : It_map_d G i k g) (ia : Rd_entry_d i a F) :=
     co_history_successor_data_l Z hw diag zc root stage steps read sk ig ia
   have inc := co_critical_increasing_l Z hw diag linear zc root.model root.transitive root.limit.1 seq read stage
     (fun i k g a b sk ig ia _ ab => by
-      obtain_dep ⟨_,_,_,u,_,_,_,_,au,lt,_,_⟩ := succ i k g a sk ig ia
+      haveₛ⟨_,_,_,u,_,_,_,_,au,lt,_,_⟩ := succ i k g a sk ig ia
       have ⟨iα,kα⟩ := diag.order.bound i k (diag.map_bound_l Z ig)
-      obtain_dep ⟨d,Y,S,id,_,sy⟩ := stage i iα
-      obtain_dep ⟨e,V,L,ke,_,sv⟩ := stage k kα
+      haveₛ⟨d,Y,S,id,_,sy⟩ := stage i iα
+      haveₛ⟨e,V,L,ke,_,sv⟩ := stage k kα
       exact ((fillₛ diag.elementary via [sy.1, sv.1]).1.1.1.2 a u b au ab) ▸ lt)
-  obtain_dep ⟨fix,cont⟩ := co_history_critical_continuous_l Z hw diag linear zero zc root.model.1 inc read stage limits
+  haveₛ⟨fix,cont⟩ := co_history_critical_continuous_l Z hw diag linear zero zc root.model.1 inc read stage limits
     (fun i k g a x sk ig ia xa => by
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,h,_⟩ := succ i k g a sk ig ia
+      haveₛ⟨_,_,_,_,_,_,_,_,_,_,h,_⟩ := succ i k g a sk ig ia
       balance [h])
   balance via []
 
@@ -162,19 +163,19 @@ theoremₛ co_history_terminal_filter_l ..
       Rd_entry_d i k T → Rd_entry_d k l T → Rd_entry_d κ a p → Rd_entry_d P W p →
       ∃ U, Rd_entry_d k U H ∧ M.MemberSubset U W ∧
         ∀ A y, M.mem A W → Rd_entry_d A y r → (M.mem a y ↔ M.mem A U) := by
-  obtain_dep ⟨F,_,read,fix⟩ := fillₛ co_history_regular_l via []
+  haveₛ⟨F,_,read,fix⟩ := co_history_regular_l via []
   intro i k l p r a W sk zp ir ik kl κa pW
-  obtain_dep ⟨g,ig⟩ := diag.map_l Z ik
-  obtain_dep ⟨f,kf⟩ := diag.map_l Z kl
+  haveₛ⟨g,ig⟩ := diag.map_l Z ik
+  haveₛ⟨f,kf⟩ := diag.map_l Z kl
   obtain ⟨iα,kα⟩ := diag.order.bound i k ik
   have lα := (diag.order.bound k l kl).2
   have ia := (read i a).mpr ⟨iα,p,zp,κa⟩
-  obtain_dep ⟨p',W',U,b,zp',pW',ku,kb,_,lt,_,sub,seed⟩ := fillₛ co_history_successor_data_l via []
+  haveₛ⟨p',W',U,b,zp',pW',ku,kb,_,lt,_,sub,seed⟩ := co_history_successor_data_l via []
   have eq := diag.map_unique_l Z zp' zp
   subst p'
-  obtain_dep ⟨d,Y,S,id,_,sy⟩ := stage i iα
-  obtain_dep ⟨e,V,L,ke,_,sv⟩ := stage k kα
-  obtain_dep ⟨h,O,B,lh,_,so⟩ := stage l lα
+  haveₛ⟨d,Y,S,id,_,sy⟩ := stage i iα
+  haveₛ⟨e,V,L,ke,_,sv⟩ := stage k kα
+  haveₛ⟨h,O,B,lh,_,so⟩ := stage l lα
   have eq := (fillₛ diag.elementary via [root.model.1, sy.1]).1.1.1.2 P W' W pW' pW
   subst W'
   refine ⟨U,ku,sub,fun A y AW Ay => ?_⟩
@@ -196,10 +197,9 @@ theoremₛ co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a 
     (kD : (smdl_structure_l I (R := L) dst.1.2.1).Models KP)
     (yD : M.mem Y D) (rD : M.mem r D) (aD : M.mem a D) (wD : M.mem W D) :
     ∃ U, Rd_entry_d k U H ∧ M.mem U D := by
-  obtain_dep ⟨U,ku,sub,seed⟩ :=
-    (fillₛ co_history_terminal_filter_l via [])
+  haveₛ⟨U,ku,sub,seed⟩ := co_history_terminal_filter_l via []
   have iα := (diag.order.bound i k ik).1
-  obtain_dep ⟨b,B,V,ib,trB,sb⟩ := stage i iα
+  haveₛ⟨b,B,V,ib,trB,sb⟩ := stage i iα
   haveₛ m := diag.elementary via [root.model.1, sb.1]
   haveₛ rmap := diag.elementary via [sb.1]
   let φ : Delta0UnarySchema 3 := {
@@ -210,7 +210,7 @@ theoremₛ co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a 
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨C,cD,cut⟩ := il_delta_separate_l Z dst trD kD φ ρ (by rowₛ) wD
+  haveₛ⟨C,cD,cut⟩ := il_delta_separate_l Z dst trD kD φ ρ (by rowₛ) wD
   have eq : C = U := Z.1.eq_of_same_members C U (fun A => by
     refine ⟨fun AC => ?_,fun AU => ?_⟩
     · balance via [(cut A).mp AC]
@@ -234,18 +234,18 @@ theoremₛ co_history_omega_height_l {ω Ω α T Q G z c X R κ}
       (∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p) ∧
       It_map_d G z Ω r ∧ Rd_entry_d κ Ω r ∧
       ∀ i j f a x, It_map_d G i j f → Rd_entry_d i a F → M.mem x a → Rd_entry_d x x f := by
-  obtain_dep ⟨F,modelSeq,read⟩ := fillₛ co_critical_trace_l via [src.1]
+  haveₛ⟨F,modelSeq,read⟩ := co_critical_trace_l via [src.1]
   have inc := co_critical_increasing_l Z hw diag linear zc src tr oκ modelSeq read stage
     (fun i j g a b sk ig ia _ ab => by
       balance via [])
   have fn := modelSeq.2.1
   have dom := modelSeq.2.2
-  obtain_dep ⟨keep,cont⟩ := co_history_critical_continuous_l Z hw diag linear zero zc src.1 inc read stage
+  haveₛ⟨keep,cont⟩ := co_history_critical_continuous_l Z hw diag linear zero zc src.1 inc read stage
     (limits := limits) (fun i j g a x sk ig ia xa => by
       have ⟨iα,jα⟩ := diag.order.bound i j (diag.map_bound_l Z ig)
       chaseₛ [diag])
   obtain ⟨b,Ωb⟩ := (dom Ω).mp Ωα
-  obtain_dep ⟨U,C,cut,rng,un⟩ := cont.2 Ω Ωα b ⟨lim,Ωb⟩
+  haveₛ⟨U,C,cut,rng,un⟩ := cont.2 Ω Ωα b ⟨lim,Ωb⟩
   have inside := diag.order.ordinal.transitive Ω Ωα
   have uf : M.IsSetFunction I U := ⟨cut.1,fun i a b ia ib => fn.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩
   have ud : M.IsDomainOf I Ω U := fun i =>
@@ -258,17 +258,17 @@ theoremₛ co_history_omega_height_l {ω Ω α T Q G z c X R κ}
   have ucont : M.IsContinuousOrdinalSequence I U Ω := by
     refine ⟨uord,?_⟩
     intro i iΩ a ⟨il,ia⟩
-    obtain_dep ⟨V,B,res,rg,un⟩ := cont.2 i (inside i iΩ) a ⟨il,((cut.2 i a).mp ia).2⟩
+    haveₛ⟨V,B,res,rg,un⟩ := cont.2 i (inside i iΩ) a ⟨il,((cut.2 i a).mp ia).2⟩
     refine ⟨V,B,⟨res.1,fun j y => ?_⟩,rg,un⟩
     exact (res.2 j y).trans ⟨fun ⟨ji,jy⟩ => ⟨ji,(cut.2 j y).mpr ⟨lim.1.transitive i iΩ j ji,jy⟩⟩,
       fun ⟨ji,jy⟩ => ⟨ji,((cut.2 j y).mp jy).2⟩⟩
   have bound i a (ia : Rd_entry_d i a U) : M.mem a Ω := by
     obtain ⟨iΩ,ia⟩ := (cut.2 i a).mp ia
-    obtain_dep ⟨_,r,zr,κa⟩ := (read i a).mp ia
-    obtain_dep ⟨d,Y,S,id,yt,si⟩ := stage i (inside i iΩ)
+    haveₛ⟨_,r,zr,κa⟩ := (read i a).mp ia
+    haveₛ⟨d,Y,S,id,yt,si⟩ := stage i (inside i iΩ)
     have aY := (fillₛ diag.elementary via [src.1, si.1]).1.1.output_mem_of_pairMember κa
     balance [co_critical_countable_l, (count i d Y S iΩ id si), (inc.1.2 i (inside i iΩ) a ia)]
-  obtain_dep ⟨eq,cof⟩ := fillₛ co_critical_omega_l via []
+  haveₛ⟨eq,cof⟩ := co_critical_omega_l via []
   balance via [co_critical_club_l Z cof ucont]
 
 end YesMetaZFC.SetTheory.Pmax

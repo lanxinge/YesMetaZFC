@@ -27,14 +27,14 @@ theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
   let Y₀ := rt_model_l V ⟨b⟩
   let E (x : X₀.Domain) (y : Y₀.Domain) := Rd_entry_d x.val y.val j
   chaseₛ [h.inject.1] as uX : M.mem U X
-  obtain_dep ⟨D,dr⟩ := rd_fun_exists_l k .range j j j
+  haveₛ⟨D,dr⟩ := rd_fun_exists_l k .range j j j
   have ran t : M.mem t D ↔ ∃ s, Rd_entry_d s t j := dr t
   have closed : Rd_closed_d D := by
     intro r x y z dx dy dz w dw
-    obtain_dep ⟨x₀,xx⟩ := (ran x).mp dx
-    obtain_dep ⟨y₀,yy⟩ := (ran y).mp dy
-    obtain_dep ⟨z₀,zz⟩ := (ran z).mp dz
-    obtain_dep ⟨w₀,wX,src⟩ := cl.exists_l k r (h.inject.1.input_mem_of_pairMember xx)
+    haveₛ⟨x₀,xx⟩ := (ran x).mp dx
+    haveₛ⟨y₀,yy⟩ := (ran y).mp dy
+    haveₛ⟨z₀,zz⟩ := (ran z).mp dz
+    haveₛ⟨w₀,wX,src⟩ := cl.exists_l k r (h.inject.1.input_mem_of_pairMember xx)
       (h.inject.1.input_mem_of_pairMember yy) (h.inject.1.input_mem_of_pairMember zz)
     chaseₛ [h.inject] at w₀ as ⟨w',_,ww⟩
     exact (ran w).mpr ⟨w₀,rd_fun_unique_l k.1 (h.rud r xx yy zz ww src) dw ▸ ww⟩
@@ -51,13 +51,13 @@ theoremₛ Ra_fin_map_d.local_l (k : M.Models KP) {X A Y B j U V}
   · intro _ _ _ _ xx yy
     exact h.member xx yy
   · intro m φ ξ θ pairs ex
-    obtain_dep ⟨T,tD,read⟩ := rt_definable_params_l k closed ((ran V).mpr ⟨U,uv⟩) (h.transitive uv tu)
+    haveₛ⟨T,tD,read⟩ := rt_definable_params_l k closed ((ran V).mpr ⟨U,uv⟩) (h.transitive uv tu)
       b ((ran b.val).mpr ⟨a.val,ab⟩) φ θ (fun i => (ran (θ.bound i).val).mpr ⟨(ξ.bound i).val,pairs i⟩)
-    obtain_dep ⟨W,wt⟩ := (ran T).mp tD
-    obtain_dep ⟨y,sat⟩ := ex
-    obtain_dep ⟨s,sw⟩ := nonempty wt ⟨y.val,(read y.val).mpr ⟨y.property,sat⟩⟩
+    haveₛ⟨W,wt⟩ := (ran T).mp tD
+    haveₛ⟨y,sat⟩ := ex
+    haveₛ⟨s,sw⟩ := nonempty wt ⟨y.val,(read y.val).mpr ⟨y.property,sat⟩⟩
     chaseₛ [h.inject, (tx W (h.inject.1.input_mem_of_pairMember wt) s sw)] at s as ⟨t,_,st⟩
-    obtain_dep ⟨tV,ht⟩ := (read t).mp ((h.member st wt).mp sw)
+    haveₛ⟨tV,ht⟩ := (read t).mp ((h.member st wt).mp sw)
     exact ⟨⟨s,(h.member st uv).mpr tV⟩,⟨t,tV⟩,st,ht⟩
 
 theoremₛ Ra_level_d.closed_l (K : M.Models KPi) {A X : M.Domain} (lev : Ra_level_d A X) : Ra_closed_d A X := by
@@ -72,21 +72,21 @@ theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j L}
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨_,_,hX⟩ := lx
+  haveₛ⟨_,_,hX⟩ := lx
   have tx := ja_value_trans_l K hX
   refine ⟨h.inject,?_⟩
   intro n p cp dp ρ η par
   -- 先共同界定自由参数，再把该界上的谓词迹作为一个额外参数。
   obtainₛ x from sx.1.2.1
-  obtain_dep ⟨L,lX,tl,xL⟩ := ja_transitive_enclosure_l Z hX hx
+  haveₛ⟨L,lX,tl,xL⟩ := ja_transitive_enclosure_l Z hX hx
   let v i := (ρ.bound i).val
-  obtain_dep ⟨U,uX,tu,lU,all⟩ := rd_finite_enclosed_l k cl.1 lX tl (List.ofFn v) fun a aL => by
+  haveₛ⟨U,uX,tu,lU,all⟩ := rd_finite_enclosed_l k cl.1 lX tl (List.ofFn v) fun a aL => by
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp aL
     exact ja_transitive_enclosure_l Z hX (ρ.bound i).property
   have ρU i := all (v i) (List.mem_ofFn.mpr ⟨i,rfl⟩)
   chaseₛ [h.inject] at U as ⟨V,_,uv⟩
   have tv := h.transitive uv tu
-  obtain_dep ⟨P,cut⟩ := ra_cut_exists_l k A U
+  haveₛ⟨P,cut⟩ := ra_cut_exists_l k A U
   have pX := cl.2 U uX P cut
   chaseₛ [h.inject] at P as ⟨Q,_,pq⟩
   have pred := h.cut uv pq cut
@@ -94,12 +94,12 @@ theoremₛ Ra_fin_map_d.s0_l (Z : M.Models ZF) {c R d S X A Y B j L}
     (((ra_cut_iff_l.mp cut) x).trans (and_iff_right hx)).symm
   have inside' y (hy : M.mem y V) : M.mem y B ↔ M.mem y Q :=
     (((ra_cut_iff_l.mp pred) y).trans (and_iff_right hy)).symm
-  obtain_dep ⟨φ,dφ,cφ,read⟩ := pr_trace_delta_l I dp cp (m := n+1) Fin.succ .newest rfl
+  haveₛ⟨φ,dφ,cφ,read⟩ := pr_trace_delta_l I dp cp (m := n+1) Fin.succ .newest rfl
   let ρ' : Env M (n+1) := ⟨Fin.cases P v,fun _ => P⟩
   let η' : Env M (n+1) := ⟨Fin.cases Q (fun i => (η.bound i).val),fun _ => Q⟩
   have left := read k sx tx tu ρ ρ' (fun i => ⟨rfl,ρU i⟩) inside
   have right := read k sy ty tv η η' (fun i => ⟨rfl,(h.member (par i) uv).mp (ρU i)⟩) inside'
-  obtain_dep ⟨C,cX,tc,uC,pC⟩ := rd_bounded_enclosed_l k cl.1 uX tu pX
+  haveₛ⟨C,cX,tc,uC,pC⟩ := rd_bounded_enclosed_l k cl.1 uX tu pX
     (fun z hz => ((ra_cut_iff_l.mp cut z).mp hz).1)
   chaseₛ [h.inject] at C as ⟨D,_,cd⟩
   have td := h.transitive cd tc

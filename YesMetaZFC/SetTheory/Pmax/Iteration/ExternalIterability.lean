@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.MinimalOriginal
 import YesMetaZFC.SetTheory.Pmax.Iteration.WindowSeedCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 给定原理想迭代史的外部良基性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -39,17 +40,17 @@ theoremₛ il_external_history_wf_l {ω N c R α T Q G H z i b B S}
   let δ : L.Domain := ⟨i,iN⟩
   have hi := (diag.model_domain i).mpr ⟨b,ib⟩
   have oδ : L.IsOrdinal δ := by transferₛ from (diag.order.ordinal.mem hi) via src
-  obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
-  obtain_dep ⟨η,a,ηa,oη,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
+  haveₛ⟨p,zp⟩ := il_root_map_l Z diag linear hz ((diag.model_domain z).mpr ⟨c,zc⟩) hi
+  haveₛ⟨η,a,ηa,oη,window⟩ := il_diagram_bad_window_l Z hw hz diag zc steps limits linear
     κ.property J.property src.1 kp rank zp ib dst bad
-  obtain_dep ⟨χ,P,s,seed,wEq,kEq,bd,root,kH,th,uH⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
+  haveₛ⟨χ,P,s,seed,wEq,kEq,bd,root,kH,th,uH⟩ := il_window_cover_seed_l CM wf hw src trN kp weak covers theory
     wω δ κ η J oδ oκ oη ideal.1 points
-  obtain_dep ⟨_,_,_,_,endα,empty,_,_,kD,jD,eD⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jf seed
+  haveₛ⟨_,_,_,_,endα,empty,_,_,kD,jD,eD⟩ := il_window_seed_image_l kp Z weak.power wfL j ji jf seed
   have kz : (s 4).val = z := Z.1.eq_of_same_members _ _ fun x => iff_of_false (empty x) (hz x)
   have kv : (s 5).val = κ.val := congrArg Subtype.val kEq
   have data := seed
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,_⟩ := data
-  obtain_dep ⟨sub,cut⟩ := smem_cut_l K src trN (s 7).property root
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,_⟩ := data
+  haveₛ⟨sub,cut⟩ := smem_cut_l K src trN (s 7).property root
   have pD : M.mem P.val (s 7).val := (smem_member_l I src.1 src.2 P (s 7)).mp bd.2.2.1
   have raw : ¬ WellFounded (fun x y : {x // M.mem x B ∧ Rd_entry_d x a S} => Rd_entry_d x.val y.val S) := by
     intro good

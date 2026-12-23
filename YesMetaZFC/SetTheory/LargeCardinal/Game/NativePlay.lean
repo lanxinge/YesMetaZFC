@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Model.SetTheory.Relations.RecordImage
 import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从原历史恢复继续分支的查询与候选
 
@@ -47,9 +48,9 @@ theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
     Formula.satisfies_mem_iff, fn0_sat_l hE, Formula.satisfies_isSuccessor_iff,
     Formula.satisfies_isRestriction_iff I, tg_query_data_sat_l hE, Formula.satisfies_subset_iff,
     tg_ee_data_sat_l hE, tg_elastic_sat_l I hE, Definitional.Term.eval_weaken] at original
-  obtain_dep ⟨h, endt, ℓ, t, κ, u, k, l, N, x, s, B, U, D, r, m, b, q, f, C, V, W, g₀, g₁, g₂, g₃,
+  haveₛ⟨h, endt, ℓ, t, κ, u, k, l, N, x, s, B, U, D, r, m, b, q, f, C, V, W, g₀, g₁, g₂, g₃,
     move, _, labels, first, last, digits, rest, request, row, sub, elastic, drop, node, growth, fork⟩ := original
-  obtain_dep ⟨eℓ, et, eκ, eu⟩ := move.unique_l state.move
+  haveₛ⟨eℓ, et, eκ, eu⟩ := move.unique_l state.move
   change ℓ = ρ.bound 22 at eℓ
   change t = ρ.bound 23 at et
   change κ = ρ.bound 24 at eκ
@@ -72,7 +73,7 @@ theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
     tg_query_data_sat_l hE, Formula.satisfies_isSuccessor_iff, tg_query_request_m,
     Formula.satisfies_bind, tg_query_base_m] at query
   simp only [tg_query_request_m, Formula.satisfies_bind] at request
-  obtain_dep ⟨l, N, first, last, replyLanguage, _, _, base⟩ :=
+  haveₛ⟨l, N, first, last, replyLanguage, _, _, base⟩ :=
     query (ρ.bound 24) state.bound (ρ.bound 26) s (ρ.bound 23) B U D r m b q f (by
       apply (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l (ρ := _) (η := _) ?_).mp request
       rowₛ) row
@@ -86,10 +87,10 @@ theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
   have rules := control.2.2.1
   simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have omega := (Formula.satisfies_isOmega_iff ..).mp rules.1
-  obtain_dep ⟨l, succ, hl⟩ := omega.1.2 (ρ.bound 26) facts.2.1
+  haveₛ⟨l, succ, hl⟩ := omega.1.2 (ρ.bound 26) facts.2.1
   have eq : l = ρ.bound 27 := succ.eq hE state.first
   have finite : M.mem (ρ.bound 27) (ρ.bound 0) := eq ▸ hl
-  obtain_dep ⟨N, succN, hN⟩ := omega.1.2 (ρ.bound 27) finite
+  haveₛ⟨N, succN, hN⟩ := omega.1.2 (ρ.bound 27) finite
   have eqN : N = ρ.bound 28 := succN.eq hE state.last
   have finiteN : M.mem (ρ.bound 28) (ρ.bound 0) := eqN ▸ hN
   have language := tables.1.1
@@ -119,7 +120,7 @@ theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
   · let χ : Env M 12 := ⟨fun i => [ρ.bound 25, ρ.bound 28, ρ.bound 0, ρ.bound 24, ρ.bound 27,
       C, V, W, g₀, g₁, g₂, g₃].get i, ρ.free⟩
     have fn := (Formula.satisfies_isFunction_iff I hE ..).mp tables.2.2.1
-    obtain_dep ⟨eC, eV, eW, eq⟩ := elastic.unique_l hE fn state.elastic
+    haveₛ⟨eC, eV, eW, eq⟩ := elastic.unique_l hE fn state.elastic
     refine ⟨χ, ?_, (Formula.satisfies_conj_iff ..).mpr ⟨?_, (tg_elastic_sat_l I hE ..).mpr drop⟩, ?_⟩
     · rowₛ
     · apply (Formula.satisfies_rename ..).mpr
@@ -149,15 +150,15 @@ theoremₛ tg_control_event_unique_l (ρ : Env M 19) (valid : Formula.satisfies 
     (left : Tg_event_d I (ρ.bound 4) n r h v) (right : Tg_event_d I (ρ.bound 4) n r h w) : v = w := by
   simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at valid
   have clock := (tg_index_sat_l I hE ..).mp valid.2.2.2.2.2.2.2.2.2
-  obtain_dep ⟨i, hi, vi⟩ := left
-  obtain_dep ⟨j, hj, wj⟩ := right
+  haveₛ⟨i, hi, vi⟩ := left
+  haveₛ⟨j, hj, wj⟩ := right
   have eq : i = j := by balance [clock]
   chaseₛ
 
 /-- 任意保留原图的延长都保留全部旧事件。 -/
 theoremₛ Tg_event_d.mono_l {c n r h t v}
     (event : Tg_event_d I c n r h v) (sub : M.MemberSubset h t) : Tg_event_d I c n r t v := by
-  obtain_dep ⟨i, clock, p, pair, hp⟩ := event
+  haveₛ⟨i, clock, p, pair, hp⟩ := event
   exact ⟨i, clock, p, pair, sub p hp⟩
 
 include I hE in
@@ -169,7 +170,7 @@ theoremₛ tg_issued_growth_l (ρ θ : Env M 46)
     M.mem (ρ.bound 24) (θ.bound 24) := by
   have old := (tg_issued_sat_l I hE ρ).mp valid
   have new := (tg_issued_sat_l I hE θ).mp next
-  obtain_dep ⟨h, _, _, _, _, _, _, _, _, _, _, endt, _, _, _, _, _, _, growth, _⟩ := tg_issued_query_l I hE θ next
+  haveₛ⟨h, _, _, _, _, _, _, _, _, _, _, endt, _, _, _, _, _, _, growth, _⟩ := tg_issued_query_l I hE θ next
   have event : Tg_event_d I (θ.bound 4) (ρ.bound 19) (θ.bound 1) (θ.bound 20) (ρ.bound 21) := by
     rw [show θ.bound 4 = ρ.bound 4 from same 4, show θ.bound 1 = ρ.bound 1 from same 1]
     balance [old.event.mono_l]
@@ -200,7 +201,7 @@ theoremₛ tg_round_event0_closed_l : tg_round_event0_m.FreeClosed := by
 theoremₛ Tg_round_event_d.mono_l {c e a n h h' t z}
     (event : Tg_round_event_d I c e a n h t z) (sub : M.MemberSubset h h') :
     Tg_round_event_d I c e a n h' t z := by
-  obtain_dep ⟨⟨v, l, κ, u, aux, data⟩, answer⟩ := event
+  haveₛ⟨⟨v, l, κ, u, aux, data⟩, answer⟩ := event
   exact ⟨⟨v, l, κ, u, aux.mono_l I sub, data⟩, answer.mono_l I sub⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -222,20 +223,20 @@ theoremₛ tg_query_base_scope_l {ω C γ Z} (hω : M.IsOmega ω)
     (hn : M.mem (ρ.bound 3).val ω) (low : ∀ i : Fin 7, M.mem (ρ.bound (i.castAdd 5)).val Z)
     (valid : Formula.satisfies ρ tg_query_base0_m) : ∀ i, M.mem (ρ.bound i).val Z := by
   simp only [tg_query_base0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
-  obtain_dep ⟨⟨U, D, basis, pool, root, max, bound, height, node⟩, _⟩ := valid
+  haveₛ⟨⟨U, D, basis, pool, root, max, bound, height, node⟩, _⟩ := valid
   let ξ := (ρ.push U).push D
   have basis := (rt_model_delta_l fs.transitive nc
     (tq_basis_delta_l (.bound 2) (.bound 7) (.bound 8) (.bound 6) (.bound 1)) ξ).mp basis
   simp only [tq_basis_sat_l hKP.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at basis
-  obtain_dep ⟨N, E, _, _, names, seq, product⟩ :=
+  haveₛ⟨N, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l hKP nc ξ (.bound 2) (.bound 5) (.bound 1) (.bound 0) hw).mp pool
   have joint a b (ha : M.mem a Z) (hb : M.mem b Z) : ∃ P, M.mem P Z ∧ M.mem a P ∧ M.mem b P := by
-    obtain_dep ⟨W, hW, aw, bw⟩ := v_joint_bound_l I rank ha hb
-    obtain_dep ⟨P, power⟩ := v_power_exists_l I hKP rank hW
+    haveₛ⟨W, hW, aw, bw⟩ := v_joint_bound_l I rank ha hb
+    haveₛ⟨P, power⟩ := v_power_exists_l I hKP rank hW
     exact ⟨P, by balance [v_power_mem_l] , (power a).mpr aw, (power b).mpr bw⟩
-  obtain_dep ⟨P, hP, hp₀, hp₅⟩ := joint _ _ (low 0) (low 5)
-  obtain_dep ⟨Q, hQ, hq₆, hq₄⟩ := joint _ _ (low 6) (low 4)
-  obtain_dep ⟨B, hB, pb, qb⟩ := v_joint_bound_l I rank hP hQ
+  haveₛ⟨P, hP, hp₀, hp₅⟩ := joint _ _ (low 0) (low 5)
+  haveₛ⟨Q, hQ, hq₆, hq₄⟩ := joint _ _ (low 6) (low 4)
+  haveₛ⟨B, hB, pb, qb⟩ := v_joint_bound_l I rank hP hQ
   have hU : M.mem U.val Z := v_subset_mem_l I rank hB (fun x hx => by
     rcases (basis x).mp hx with eq | eq | eq | eq
     exact eq.symm ▸ pb _ hp₀
@@ -271,7 +272,7 @@ theoremₛ tg_issued_query_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 46
   let J := rt_pair_l fs.transitive nc hKP.1 fs.pair
   have ext := rt_model_ext_l hKP.1 fs.transitive nc
   have state := (tg_issued_sat_l J ext ρ).mp valid
-  obtain_dep ⟨_, x, s, _, _, _, r, m, b, q, f, endt, digits, rest, _, _, node, query, _, _, hk, hl, hn,
+  haveₛ⟨_, x, s, _, _, _, r, m, b, q, f, endt, digits, rest, _, _, node, query, _, _, hk, hl, hn,
     χ, same, candidate, _⟩ := tg_issued_query_l J ext ρ valid
   have play i y (entry : Rd_entry_d i y s) :
       Tg_event_d J (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) y := by
@@ -285,13 +286,13 @@ theoremₛ tg_issued_query_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 46
   have trans := v_transitive_l I rank
   have natural (a : (rt_model_l C nc).Domain) (ha : (rt_model_l C nc).mem a (ρ.bound 0)) : M.mem a.val Z :=
     trans ω omega a.val (hw ▸ ha)
-  obtain_dep ⟨B, hB, wb, ab⟩ := v_joint_bound_l I rank omega letters
+  haveₛ⟨B, hB, wb, ab⟩ := v_joint_bound_l I rank omega letters
   have hs : M.mem s.val Z := v_relation_mem_l I rank limit hB (fun p hp => by
-    obtain_dep ⟨i, v, pair⟩ := rest.1 p hp
+    haveₛ⟨i, v, pair⟩ := rest.1 p hp
     have bound := fx.bound_l ((rest.2 i v).mp ⟨p, pair, hp⟩).2
     exact ⟨i, wb i (hω.transitive hKP _ (hw ▸ state.round) i bound.1), v, ab v bound.2, pair⟩)
   have ht : M.mem (ρ.bound 23).val Z := v_relation_mem_l I rank limit omega (fun p hp => by
-    obtain_dep ⟨i, hi, v, hv, pair⟩ := ft.1 p hp
+    haveₛ⟨i, hi, v, hv, pair⟩ := ft.1 p hp
     exact ⟨i, hω.transitive hKP _ (hw ▸ hk) i hi, v, hw ▸ hv, pair⟩)
   have control := state.control
   simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
@@ -316,16 +317,16 @@ theoremₛ tg_reply_base_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 7)
     (hn : M.mem (ρ.bound 3).val ω) (low : ∀ i : Fin 4, M.mem (ρ.bound (i.castAdd 3)).val Z)
     (valid : Formula.satisfies ρ tg_reply_base0_m) : ∀ i, M.mem (ρ.bound i).val Z := by
   simp only [tg_reply_base0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
-  obtain_dep ⟨U, D, pair, pool, root, bound, height⟩ := valid
+  haveₛ⟨U, D, pair, pool, root, bound, height⟩ := valid
   let ξ := (ρ.push U).push D
   have pair := (rt_model_delta_l fs.transitive nc (pair0_delta_l (.bound 1) (.bound 2) (.bound 2)) ξ).mp pair
   simp only [pair0_sat_l hKP.1, @eval_image_env_l (rt_model_l C nc) M Subtype.val] at pair
-  obtain_dep ⟨P, power⟩ := v_power_exists_l I hKP rank (low 0)
+  haveₛ⟨P, power⟩ := v_power_exists_l I hKP rank (low 0)
   haveₛ hP := v_power_mem_l via [low 0]
   have hU : M.mem U.val Z := v_subset_mem_l I rank hP (fun x hx =>
     (power x).mpr (((pair x).mp hx).elim (fun eq => eq.symm ▸ (fun _ h => h))
       (fun eq => eq.symm ▸ (fun _ h => h))))
-  obtain_dep ⟨A, E, _, _, names, seq, product⟩ :=
+  haveₛ⟨A, E, _, _, names, seq, product⟩ :=
     (fs.pool_sat_l hKP nc ξ (.bound 2) (.bound 5) (.bound 1) (.bound 0) hw).mp pool
   have actual : Tt_pool_d I ω (ρ.bound 3).val U.val D.val := ⟨A, E, names, seq, product⟩
   have hD := actual.rank_mem_l hKP hω rank limit (hw ▸ low 0) hn hU
@@ -440,12 +441,12 @@ theoremₛ tg_trace0_read_l (hE) {ω C n t τ w}
     ∃ k, M.mem k ω ∧ Fn0_d k ω t ∧ ∃ n' t' z : (rt_model_l C nc).Domain,
       n'.val = n ∧ t'.val = t ∧ KPair_d M z.val τ w ∧ Formula.satisfies
         (⟨fun i => [c, e, a, n', h, t', z].get i, fun _ => z⟩ : Env (rt_model_l C nc) 7) tg_round_event0_m := by
-  obtain_dep ⟨hn, trace⟩ := (Formula.satisfies_conj_iff ..).mp trace
-  obtain_dep ⟨ht, trace⟩ := (Formula.satisfies_conj_iff ..).mp trace
-  obtain_dep ⟨k, hk, trace⟩ := (Formula.satisfies_existsMem_iff ..).mp trace
-  obtain_dep ⟨z, hz, trace⟩ := (Formula.satisfies_existsMem_iff ..).mp trace
-  obtain_dep ⟨fn, trace⟩ := (Formula.satisfies_conj_iff ..).mp trace
-  obtain_dep ⟨pair, event⟩ := (Formula.satisfies_conj_iff ..).mp trace
+  haveₛ⟨hn, trace⟩ := (Formula.satisfies_conj_iff ..).mp trace
+  haveₛ⟨ht, trace⟩ := (Formula.satisfies_conj_iff ..).mp trace
+  haveₛ⟨k, hk, trace⟩ := (Formula.satisfies_existsMem_iff ..).mp trace
+  haveₛ⟨z, hz, trace⟩ := (Formula.satisfies_existsMem_iff ..).mp trace
+  haveₛ⟨fn, trace⟩ := (Formula.satisfies_conj_iff ..).mp trace
+  haveₛ⟨pair, event⟩ := (Formula.satisfies_conj_iff ..).mp trace
   have fn := (fn0_sat_l hE ..).mp fn
   have pair := (kpair0_sat_l hE ..).mp pair
   refine_pack ⟨k, hk, fn, ⟨n, hn⟩, ⟨t, ht⟩, ⟨z, hz⟩, rfl, rfl, pair, ?_⟩
@@ -494,7 +495,7 @@ theoremₛ Tg_trace_d.native_mono_l {X R} (nx)
     (sub : (smdl_structure_l I (R := R) nx).MemberSubset h.val h'.val) :
     Tg_trace_d I X R ω.val C.val c.val.val e.val.val a.val.val n.val h'.val.val t.val τ.val w.val := by
   have raw := (tg_trace_native_l I nx ω C c.val e.val a.val n h.val t τ w).mp trace
-  obtain_dep ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := fillₛ tg_trace0_read_l via [raw]
+  haveₛ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := tg_trace0_read_l via [raw]
   haveₛ ext := rt_model_ext_l via [nc]
   have event := ((tg_round_event_sat_l J ext ..).mp event).mono_l J (fun x hx => sub x.val hx)
   apply (tg_trace_native_l I nx ω C c.val e.val a.val n h'.val t τ w).mpr
@@ -506,7 +507,7 @@ theoremₛ Tg_trace_d.mono_l (hE) {b X R ω C n t τ w}
     (model xt trans nc) (J : kpair_convention_l.Interpretation (rt_model_l C nc))
     (c e a h h' : (rt_model_l C nc).Domain) (trace : Tg_trace_d I X R ω C c.val e.val a.val n h.val t τ w)
     (sub : M.MemberSubset h.val h'.val) : Tg_trace_d I X R ω C c.val e.val a.val n h'.val t τ w := by
-  obtain_dep ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := trace.read_l I hE model xt trans nc c e a h
+  haveₛ⟨k, hk, fn, n', t', z, en, et, pair, event⟩ := trace.read_l I hE model xt trans nc c e a h
   have ext := rt_model_ext_l hE trans nc
   have event := ((tg_round_event_sat_l J ext ..).mp event).mono_l J (fun x hx => sub x.val hx)
   exact en ▸ et ▸ tg_trace_build_l I hE model xt
@@ -674,8 +675,8 @@ theoremₛ Tg_play_d.subset_l (hE) {a X R C s t n m} (model xt hC ct nc J ρ val
     (I.satisfies_code_iff (⟨fun k => [p,i,x].get k,fun _ => p⟩ : Env M 3) (.bound 0) (.bound 1) (.bound 2)).symm.trans
       (kpair_sat_l M hE _ _ _ _)
   intro p hp
-  obtain_dep ⟨i,x,pair⟩ := gs.1.1 p hp
-  obtain_dep ⟨y,q,qp,hq⟩ := (gt.2 i).mp (nm i ((gs.2 i).mpr ⟨x,p,pair,hp⟩))
+  haveₛ⟨i,x,pair⟩ := gs.1.1 p hp
+  haveₛ⟨y,q,qp,hq⟩ := (gt.2 i).mp (nm i ((gs.2 i).mpr ⟨x,p,pair,hp⟩))
   have eq := left.entry_eq_l I hE model xt hC ct nc J ρ valid right
     ⟨p,read.mp pair,hp⟩ ⟨q,read.mp qp,hq⟩
   exact I.unique qp (eq ▸ pair) ▸ hq
@@ -713,9 +714,9 @@ theoremₛ Tg_play_d.native_subset_l {X R} (nx : ∃ x, M.mem x X)
   have ls := (tg_play_native_l I nx hE C ct nc J (ρ.bound 4) (ρ.bound 3) (ρ.bound 20) s).mp left
   have lt := (tg_play_native_l I nx hE C ct nc J (ρ.bound 4) (ρ.bound 3) (ρ.bound 20) t).mp right
   intro p hp
-  obtain_dep ⟨i,x,pair⟩ := gs.1.1 p hp
+  haveₛ⟨i,x,pair⟩ := gs.1.1 p hp
   have ix : Rd_entry_d i x s.val := ⟨p,pair,hp⟩
-  obtain_dep ⟨y,q,qp,hq⟩ := (gt.2 i).mp (nm i ((gs.2 i).mpr ⟨x,ix⟩))
+  haveₛ⟨y,q,qp,hq⟩ := (gt.2 i).mp (nm i ((gs.2 i).mpr ⟨x,ix⟩))
   have iy : Rd_entry_d i y t.val := ⟨q,qp,hq⟩
   have ins := rd_entry_transitive_l ct s.property ix
   have int := rd_entry_transitive_l ct t.property iy

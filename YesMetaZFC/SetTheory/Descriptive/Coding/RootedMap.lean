@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Coding.RootedTask
 import YesMetaZFC.SetTheory.Descriptive.Topology.Space
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 地面实数域上的根编码函数 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -82,17 +83,17 @@ private theoremₛ rc_six_iff_l {n o c d e b S T j} (hn : Num_d 6 n) :
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S :=
       by revert i; rowₛ
     have actual i k (ik : Num_d i.val k) : Rd_entry_d k (s i) S := by
-      obtain_dep ⟨l,il,edge⟩ := slot i
+      haveₛ⟨l,il,edge⟩ := slot i
       exact num_unique_l z.1 il ik ▸ edge
     have f := fn0_function_l kp fn
     refine_pack ⟨fn,s,rfl,sh,f.1.1,fun k x => ⟨?_,?_⟩⟩
     · intro h
-      obtain_dep ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (by chaseₛ)
+      haveₛ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (by chaseₛ)
       exact ⟨i,ik,f.1.2 k _ x (actual i k ik) h⟩
     · balance via []
   · rintro ⟨fn,s,rfl,sh,ss⟩
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S := by
-      obtain_dep ⟨k,ik⟩ := num_exists_l kp i.val
+      haveₛ⟨k,ik⟩ := num_exists_l kp i.val
       exact ⟨k,ik,(ss.entries k _).mpr ⟨i,ik,rfl⟩⟩
     refine_pack ⟨fn,s 1,s 2,s 3,s 4,slot 0,slot 1,slot 2,slot 3,slot 4,sh.real ▸ slot 5,?_,?_,?_,?_,?_⟩
     all_goals intro x
@@ -111,7 +112,7 @@ theoremₛ rc_map_code_iff_l {ω n o c d e E D b y} (hn) :
     balance via [(rc_six_iff_l z hn).mp six]
   · rintro ⟨j,⟨s,S,F,T,R,hj,sh,ss,lab,iso,rel,bits⟩,read⟩
     have inside (i : Fin 6) : M.mem (s i) T := by
-      obtain_dep ⟨k,ik⟩ := num_exists_l (ZF.modelsKP z) i.val
+      haveₛ⟨k,ik⟩ := num_exists_l (ZF.modelsKP z) i.val
       exact (iso.function.bound_l ((lab k _).mpr (.inr ((ss.entries k _).mpr ⟨i,ik,rfl⟩)))).2
     have fn := fn0_of_function_l (ZF.modelsKP z) (ss.function_l I (ZF.modelsKP z) hn inside)
     exact_pack ⟨S,F,T,R,j,(rc_six_iff_l z hn).mpr ⟨fn,s,hj,sh,ss⟩,lab,iso,rel.1,rel.2,bits,read⟩
@@ -128,7 +129,7 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
   let kp := ZF.modelsKP z
   let hw := space.1
   have lim : M.IsLimitOrdinal ω := ⟨hw.isOrdinal kp,⟨o,ow⟩,fun a aw => by
-    obtain_dep ⟨t,ht,tw⟩ := hw.1.2 a aw
+    haveₛ⟨t,ht,tw⟩ := hw.1.2 a aw
     exact ⟨t,tw,ht.predecessor_mem⟩⟩
   have oV := ZF.v_ordinal_mem_l I z r ow
   have single {s v : M.Domain} (sv : M.IsSingletonOf s v) (vV : M.mem v V) : M.mem s V :=
@@ -146,19 +147,19 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
   case value =>
     intro b bB
     have fb := base bB
-    obtain_dep ⟨_, j, y, _, _, code⟩ := fillₛ rc_task_code_l via [hd, he, ix]
+    haveₛ⟨_, j, y, _, _, code⟩ := rc_task_code_l via [hd, he, ix]
     have f := fn0_function_l kp code.read.1.1
     refine ⟨y, (space.2 y).mpr f, ⟨j, code⟩, ?_⟩
     rintro y' ⟨j', other⟩
     have f' := fn0_function_l kp other.read.1.1
     refine Structure.IsSetRelation.eq_of_pairMember_iff z.1 f.1.1 f'.1.1 fun i v => ?_
     have use (iw : M.mem i ω) : Rd_entry_d i v y ↔ Rd_entry_d i v y' := by
-      obtain_dep ⟨h, ih, hw⟩ := space.1.1.2 i iw
+      haveₛ⟨h, ih, hw⟩ := space.1.1.2 i iw
       exact code.prefix_l z space.1 r hw oV cV dV eV ix fb fb other
         (fun _ _ _ => Iff.rfl) i ih.predecessor_mem v
     chaseₛ
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
-  obtain_dep ⟨u,_,p⟩ := (read b y).mp h
+  haveₛ⟨u,_,p⟩ := (read b y).mp h
   balance [p.prefix_l z, base] via [(read b' y').mp h']
 
 end YesMetaZFC.SetTheory.Descriptive

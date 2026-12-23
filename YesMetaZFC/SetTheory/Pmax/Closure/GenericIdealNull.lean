@@ -35,7 +35,7 @@ theoremₛ cl_root_row_image_l {ω c X R κ J B}
   let b : X₀.Domain := ⟨J,row.ideal_mem⟩
   let a' : Y₀.Domain := ⟨j κ,mem.mpr row.kappa_mem⟩
   let b' : Y₀.Domain := ⟨j J,mem.mpr row.ideal_mem⟩
-  obtain_dep ⟨f,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K L row.model.1
+  haveₛ⟨f,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K L row.model.1
   have fa : f a = a' := Subtype.ext (values a)
   have fb : f b = b' := Subtype.ext (values b)
   let ρ := envₛ[a, b]
@@ -75,7 +75,7 @@ private theoremₛ cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω 
     (h : Co_trans_history_d Z ω z c κ J α T Q G H) (Ωα : M.mem Ω α)
     (zu : It_map_d G z Ω u) (ku : Rd_entry_d κ Ω u) :
     ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i C → ∃ p, It_map_d G z i p ∧ Rd_entry_d κ i p := by
-  obtain_dep ⟨F,inc,read,_,cont⟩ := co_history_geometry_l Z hw h.diagram h.linear zero h.first root h.rows h.steps h.limits
+  haveₛ⟨F,inc,read,_,cont⟩ := co_history_geometry_l Z hw h.diagram h.linear zero h.first root h.rows h.steps h.limits
   have last := (read Ω Ω).mpr ⟨Ωα,u,zu,ku⟩
   have inside := h.diagram.order.ordinal.transitive Ω Ωα
   have below {i a} (iΩ : M.mem i Ω) (ia : Rd_entry_d i a F) : M.mem a Ω :=
@@ -84,13 +84,13 @@ private theoremₛ cl_terminal_critical_club_l {ω z c X R κ J B α T Q G H Ω 
   have fn : Fn0_d Ω Ω U := by
     refine ⟨?_,?_,fun i _ a _ b _ ia ib => inc.1.1.2.1.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩
     · intro t ht
-      obtain_dep ⟨a,b,ab⟩ := cut.1 t ht
+      haveₛ⟨a,b,ab⟩ := cut.1 t ht
       obtain ⟨aΩ,abF⟩ := (cut.2 a b).mp ⟨t,ab,ht⟩
       exact ⟨a,aΩ,b,below aΩ abF,ab⟩
     · chaseₛ [inc.1.1.2, cut]
-  obtain_dep ⟨C,club,spec⟩ := fillₛ oc_fn_club_l via []
+  haveₛ⟨C,club,spec⟩ := oc_fn_club_l via []
   refine ⟨C,club,fun i iC => ?_⟩
-  obtain_dep ⟨iΩ,lim,closed⟩ := (spec i).mp iC
+  haveₛ⟨iΩ,lim,closed⟩ := (spec i).mp iC
   have hit := co_critical_fixed_of_closed_l Z inc cont (inside i iΩ) lim (fun k b ki kbF => by
     have kΩ := reg.isLimitOrdinal.1.transitive i iΩ k ki
     balance [closed])
@@ -101,7 +101,7 @@ theoremₛ cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J'}
     (hw wΩ reg zero root h Ωα zu ku) (ju : Rd_entry_d J J' u)
     (tip : Rd_entry_d Ω d Q) (tr : M.TransitiveSet Y) (sm : Smem_d I d Y S) :
     ∀ V, M.mem V J' → M.MemberSubset V Ω ∧ ∃ C, Oc_club_d Ω C ∧ ∀ i, M.mem i V → ¬ M.mem i C := by
-  obtain_dep ⟨C,club,critical⟩ := fillₛ cl_terminal_critical_club_l via []
+  haveₛ⟨C,club,critical⟩ := cl_terminal_critical_club_l via []
   have lim := reg.isLimitOrdinal
   have inside := h.diagram.order.ordinal.transitive Ω Ωα
   haveₛ em := h.diagram.elementary via [h.first, root.model.1, sm.1]
@@ -114,16 +114,16 @@ theoremₛ cl_terminal_ideal_null_l {ω z c X R κ J B α T Q G H Ω u d Y S J'}
   have sub : M.MemberSubset V Ω := fun i iv =>
     (mem ⟨i,tr V vY i iv⟩ ⟨Ω,kY⟩).mp
       (ideal.1.1 ⟨V,vY⟩ ((mem ⟨V,vY⟩ ⟨J',jY⟩).mpr vJ) ⟨i,tr V vY i iv⟩ ((mem ⟨i,tr V vY i iv⟩ ⟨V,vY⟩).mpr iv))
-  obtain_dep ⟨γ,γΩ,g,U,γg,UV⟩ := h.limits Ω d Y S Ωα lim tip sm.1 V vY
-  obtain_dep ⟨b,X₀,R₀,γb,_,src⟩ := h.rows γ (inside γ γΩ)
+  haveₛ⟨γ,γΩ,g,U,γg,UV⟩ := h.limits Ω d Y S Ωα lim tip sm.1 V vY
+  haveₛ⟨b,X₀,R₀,γb,_,src⟩ := h.rows γ (inside γ γΩ)
   haveₛ gm := h.diagram.elementary via [src.1, sm.1]
   chaseₛ as uX : M.mem U X₀
-  obtain_dep ⟨D,tail,read⟩ := cl_name_tail_club_l K lim club γΩ
+  haveₛ⟨D,tail,read⟩ := cl_name_tail_club_l K lim club γΩ
   refine ⟨sub,D,tail,fun β βV βD => ?_⟩
   obtain ⟨βC,γβ⟩ := (read β).mp βD
   have βΩ := club.1.1 β βC
-  obtain_dep ⟨p,zp,kp⟩ := critical β βC
-  obtain_dep ⟨c₁,X₁,R₁,βc,_,dst⟩ := h.rows β (inside β βΩ)
+  haveₛ⟨p,zp,kp⟩ := critical β βC
+  haveₛ⟨c₁,X₁,R₁,βc,_,dst⟩ := h.rows β (inside β βΩ)
   obtain ⟨v,γv⟩ := h.leg_l Z (inside β βΩ) (.inr γβ)
   obtain ⟨w,βw⟩ := h.leg_l Z Ωα (.inr βΩ)
   haveₛ vm := h.diagram.elementary via [src.1, dst.1]
@@ -161,9 +161,9 @@ theoremₛ Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}
   have wΩ' := (image_member_l j ji jf).mpr wΩ
   obtain ⟨_,row₀⟩ := P.row_l W wf hw
   haveₛ row := cl_root_row_image_l via []
-  obtain_dep ⟨_,_,_,_,d,S,_,last,h,tip,tr,sm,_,zu,_,ku,_,_,_⟩ := root.terminal
+  haveₛ⟨_,_,_,_,d,S,_,last,h,tip,tr,sm,_,zu,_,ku,_,_,_⟩ := root.terminal
   haveₛ em := h.diagram.elementary via [h.first, row.model.1, sm.1]
-  obtain_dep ⟨κ,J,_,κu,ju,_,endRow⟩ := row.image_l Z ow tr sm em
+  haveₛ⟨κ,J,_,κu,ju,_,endRow⟩ := row.image_l Z ow tr sm em
   have eq := em.1.1.1.2 (j P.k.val) κ (j Ω) κu ku
   subst κ
   refine ⟨J,ju,cl_terminal_ideal_null_l Z ow wΩ' reg empty row h last.predecessor_mem zu ku ju tip tr sm,?_⟩

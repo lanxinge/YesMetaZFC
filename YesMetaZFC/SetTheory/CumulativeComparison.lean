@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.CumulativeRelative
 import YesMetaZFC.SetTheory.KP.TransitiveInduction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # KP 中两份实际秩历史的比较
 
@@ -14,8 +15,8 @@ local_alias "I" => kp_pair_l hKP
 
 theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
     (sub : M.MemberSubset α β) : M.MemberSubset V W ∧ (M.mem α β → M.mem V W) := by
-  obtain_dep ⟨B, F, left⟩ := vc_complete_l hKP h
-  obtain_dep ⟨C, G, right⟩ := vc_complete_l hKP k
+  haveₛ⟨B, F, left⟩ := vc_complete_l hKP h
+  haveₛ⟨C, G, right⟩ := vc_complete_l hKP k
   have f := (left V).2.1
   have g := (right W).2.1
   have eq_step {δ P Q : M.Domain} (da : M.MemberSubset δ α) (db : M.MemberSubset δ β)
@@ -25,11 +26,11 @@ theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
     intro t
     constructor
     · intro ht
-      obtain_dep ⟨ε, he, A, _, ha, ta⟩ := (p t).mp ht
+      haveₛ⟨ε, he, A, _, ha, ta⟩ := (p t).mp ht
       chaseₛ [g] at ε as ⟨A', ha', ea'⟩
       exact (q t).mpr ⟨ε, he, A', ha', ea', prev ε he A A' ha ea' ▸ ta⟩
     · intro ht
-      obtain_dep ⟨ε, he, A', _, ha', ta'⟩ := (q t).mp ht
+      haveₛ⟨ε, he, A', _, ha', ta'⟩ := (q t).mp ht
       chaseₛ [f] at ε as ⟨A, ha, ea⟩
       exact (p t).mpr ⟨ε, he, A, ha, ea, (fillₛ prev via []).symm ▸ ta'⟩
   let ρ := envₛ[B, C, F, G]
@@ -53,7 +54,7 @@ theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
     (read δ).mp (all δ hδ) P (f.bound_l eP).2 Q (g.bound_l eQ).2 eP eQ
   refine ⟨?_, ?_⟩
   · intro t ht
-    obtain_dep ⟨δ, hδ, P, _, eP, tp⟩ := (left t).2.2.2.mp ht
+    haveₛ⟨δ, hδ, P, _, eP, tp⟩ := (left t).2.2.2.mp ht
     chaseₛ [g] at δ as ⟨Q, hQ, eQ⟩
     exact (right t).2.2.2.mpr ⟨δ, sub δ hδ, Q, hQ, eQ, same δ hδ P Q eP eQ ▸ tp⟩
   · intro ha
@@ -66,12 +67,12 @@ theoremₛ KP.v_compare_l {α β V W} (h : V_d I α V) (k : V_d I β W)
 theoremₛ KP.v_history_inside_l {δ U α V} (upper : V_d I δ U) (limit : M.IsLimitOrdinal δ)
     (hα : M.mem α U) (hV : M.mem V U) (lower : V_d I α V) :
     ∃ F, M.mem F U ∧ ∀ t, Vc_d α V V F t := by
-  obtain_dep ⟨B, F, cert⟩ := vc_complete_l hKP lower
+  haveₛ⟨B, F, cert⟩ := vc_complete_l hKP lower
   have f := (cert V).2.1
   have range ε A (ea : Rd_entry_d ε A F) : M.mem A V :=
     (cert A).2.2.2.mpr ⟨ε, (f.bound_l ea).1, A, (f.bound_l ea).2, ea, fun _ h => h⟩
   have fv := f.retarget_l range
-  obtain_dep ⟨Z, hZ, az, vz⟩ := v_joint_bound_l I upper hα hV
+  haveₛ⟨Z, hZ, az, vz⟩ := v_joint_bound_l I upper hα hV
   have hF := v_relation_mem_l I upper limit hZ (F := F) (fun p hp =>
     (fv.1 p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, az a ha.1, b, vz b hb.1, hb.2⟩)
   have step δ P (eqn : ∀ t, Vc_step_d δ B F P t) t : Vc_step_d δ V F P t :=

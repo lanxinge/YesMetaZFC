@@ -33,7 +33,7 @@ theoremₛ Rd_depth_d.comp_l {U X x} {n m} (old : ∀ x, M.mem x U → Rd_depth_
 
 private theoremₛ rd_kpair_depth_l {U a b p} {n} (ha : Rd_depth_d U n a) (hb : Rd_depth_d U n b)
     (pair : KPair_d M p a b) : Rd_depth_d U (n + 2) p := by
-  obtain_dep ⟨s, t, hs, ht, hp⟩ := pair
+  haveₛ⟨s, t, hs, ht, hp⟩ := pair
   intro x hx y hy
   rcases (hp x).mp hx with rfl | rfl
   · exact ((hs y).mp hy).symm ▸ ha
@@ -41,7 +41,7 @@ private theoremₛ rd_kpair_depth_l {U a b p} {n} (ha : Rd_depth_d U n a) (hb : 
 
 private theoremₛ rd_triple_depth_l {U a b c p} (tr)
     (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U) (triple : Rd_triple_d p a b c) : Rd_depth_d U 4 p := by
-  obtain_dep ⟨q, bc, aq⟩ := triple
+  haveₛ⟨q, bc, aq⟩ := triple
   exact rd_kpair_depth_l (Rd_depth_d.mono_l tr (n := 0) (by decide) ha) (rd_kpair_depth_l (n := 0) hb hc bc) aq
 
 /-- 一次原 rudimentary 运算的值在旧传递集的五码成员深度内。 -/
@@ -57,27 +57,27 @@ theoremₛ rd_fun_depth_l {U a b c x} (tr ha hb hc) {k} (v : Rd_fun_d k a b c x)
   | prod =>
     apply depth₃
     intro p hp
-    obtain_dep ⟨x, y, hx, hy, tag⟩ := (v p).mp hp
+    haveₛ⟨x, y, hx, hy, tag⟩ := (v p).mp hp
     exact rd_kpair_depth_l (n := 0) (tr a ha x hx) (tr b hb y hy) tag
   | mid =>
     intro p hp
-    obtain_dep ⟨x, y, z, hy, e, tag⟩ := (v p).mp hp
+    haveₛ⟨x, y, z, hy, e, tag⟩ := (v p).mp hp
     balance [rd_triple_depth_l, (entry hb e).1, tr, (entry hb e).2]
   | last =>
     intro p hp
-    obtain_dep ⟨x, y, z, hz, e, tag⟩ := (v p).mp hp
+    haveₛ⟨x, y, z, hz, e, tag⟩ := (v p).mp hp
     balance [rd_triple_depth_l, (entry hb e).1, (entry hb e).2, tr]
   | union => exact depth₁ fun z hz => ((v z).mp hz).elim (fun y h => tr y (tr a ha y h.1) z h.2)
   | range => exact depth₁ fun z hz => ((v z).mp hz).elim (fun _ h => (entry ha h).2)
   | mem =>
     apply depth₃
     intro p hp
-    obtain_dep ⟨x, y, hx, hy, _, tag⟩ := (v p).mp hp
+    haveₛ⟨x, y, hx, hy, _, tag⟩ := (v p).mp hp
     exact rd_kpair_depth_l (n := 0) (tr a ha x hx) (tr a ha y hy) tag
   | fibers =>
     apply Rd_depth_d.mono_l tr (n := 2) (by decide)
     intro s hs x hx
-    obtain_dep ⟨y, _, fiber⟩ := (v s).mp hs
+    haveₛ⟨y, _, fiber⟩ := (v s).mp hs
     exact (entry ha ((fiber x).mp hx)).1
   | opair =>
     apply Rd_depth_d.mono_l tr (n := 2) (by decide)
@@ -99,7 +99,7 @@ theoremₛ rd_fun_depth_l {U a b c x} (tr ha hb hc) {k} (v : Rd_fun_d k a b c x)
 
 theoremₛ ra_micro_depth_l (k : M.Models KP) {P U V} (tr)
     (step : Ra_micro_d P U V) : ∀ y, M.mem y V → Rd_depth_d U 6 y := by
-  obtain_dep ⟨S, suc, step⟩ := (ra_micro_iff_l k).mp step
+  haveₛ⟨S, suc, step⟩ := (ra_micro_iff_l k).mp step
   have tS := ra_succ_trans_l k.1 tr suc
   have old x (hx : M.mem x S) : Rd_depth_d U 1 x := by
     rcases (suc x).mp hx with h | eq

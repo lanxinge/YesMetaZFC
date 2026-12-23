@@ -18,7 +18,7 @@ private theoremₛ equinumerous_taggedUnion_of_cardinals
     (hS : ℳ.IsCardinalOf 𝕀 sum S)
     (hT : ℳ.IsTaggedUnion 𝕀 T t₁ t₂ A B) :
     ℳ.Equinumerous 𝕀 S T := by
-  obtain_dep ⟨A', B', U, hA', hB', hDisj, hUnion, hU⟩ := hSum
+  haveₛ⟨A', B', U, hA', hB', hDisj, hUnion, hU⟩ := hSum
   haveₛ hUT := ZF.equinumerous_unionToTaggedUnion via
     [hA'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hA.2, hB'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hB.2]
   exact hS.2.symm hZF 𝕀 |>.trans hZF 𝕀 (hU.2.trans hZF 𝕀 hUT)
@@ -28,9 +28,9 @@ theoremₛ eq .. (hZF)
     {𝒞} (𝕀)
     {first second left right} (hFirst : ℳ.IsCardinalAddition 𝕀 first left right) (hSecond : ℳ.IsCardinalAddition 𝕀 second left right) :
     first = second := by
-  obtain_dep ⟨firstLeft, firstRight, firstUnion, hFirstLeft, hFirstRight, hFirstDisjoint,
+  haveₛ⟨firstLeft, firstRight, firstUnion, hFirstLeft, hFirstRight, hFirstDisjoint,
     hFirstUnion, hFirstCardinal⟩ := hFirst
-  obtain_dep ⟨secondLeft, secondRight, secondUnion, hSecondLeft, hSecondRight, hSecondDisjoint,
+  haveₛ⟨secondLeft, secondRight, secondUnion, hSecondLeft, hSecondRight, hSecondDisjoint,
     hSecondUnion, hSecondCardinal⟩ := hSecond
   obtain ⟨_, hLeftFunction⟩ := hFirstLeft.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondLeft.2
   obtain ⟨_, hRightFunction⟩ := hFirstRight.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondRight.2
@@ -42,7 +42,7 @@ theoremₛ commutative .. (hZF)
     {𝒞} (𝕀)
     {first second left right} (hFirst) (hSecond : ℳ.IsCardinalAddition 𝕀 second right left) :
     first = second := by
-  obtain_dep ⟨leftSet, rightSet, union, hLeft, hRight, hDisjoint, hUnion, hCardinal⟩ := hFirst
+  haveₛ⟨leftSet, rightSet, union, hLeft, hRight, hDisjoint, hUnion, hCardinal⟩ := hFirst
   exact IsCardinalAddition.eq hZF 𝕀
     ⟨rightSet, leftSet, union, hRight, hLeft, hDisjoint.symm, hUnion.swap, hCardinal⟩ hSecond
 /-- `(3.3)`：基数加法满足结合律。 -/
@@ -57,10 +57,10 @@ theoremₛ associative .. (hZF)
         rightAssociated first secondThird) :
     leftAssociated = rightAssociated := by
   have hAB' := hFirstSecond
-  obtain_dep ⟨firstSet, secondSet, _, hFirstSet, hSecondSet, _, _, _⟩ := hFirstSecond
-  obtain_dep ⟨firstSecondSet, thirdSet, leftUnion, hFirstSecondSet, hThirdSet, hLeftDisjoint,
+  haveₛ⟨firstSet, secondSet, _, hFirstSet, hSecondSet, _, _, _⟩ := hFirstSecond
+  haveₛ⟨firstSecondSet, thirdSet, leftUnion, hFirstSecondSet, hThirdSet, hLeftDisjoint,
     hLeftUnion, hLeftCardinal⟩ := hLeftAssociated
-  obtain_dep ⟨firstSet', secondThirdSet, rightUnion, hFirstSet', hSecondThirdSet, hRightDisjoint,
+  haveₛ⟨firstSet', secondThirdSet, rightUnion, hFirstSet', hSecondThirdSet, hRightDisjoint,
     hRightUnion, hRightCardinal⟩ := hRightAssociated
   letₛ rightTag := ⟪{(∅[ℳ] as leftTag)}⟫
   have hTags : leftTag ≠ rightTag := fun h =>

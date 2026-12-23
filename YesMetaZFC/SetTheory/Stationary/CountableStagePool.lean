@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableStageSubsets
 import YesMetaZFC.SetTheory.Stationary.CountableRawLimit
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 上方扩张中的低塔子集统一值域 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -60,7 +61,7 @@ theoremₛ cr_subset_table_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) z.1
     constructor
     · rintro ⟨p,hp,hQ,edge⟩
-      obtain_dep ⟨q,_,hq,rfl⟩ := (readH p).mp hp
+      haveₛ⟨q,_,hq,rfl⟩ := (readH p).mp hp
       exact ⟨q,⟨(image_member_l e inj full).mp hQ,hq⟩,(entry d q F₀).mpr edge⟩
     · rintro ⟨p,⟨hp,hG⟩,edge⟩
       exact ⟨e p,(readH _).mpr ⟨p,sub p hp,hG,rfl⟩,(image_member_l e inj full).mpr hp,(entry d p F₀).mp edge⟩
@@ -72,9 +73,9 @@ theoremₛ cr_subset_table_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   intro x
   constructor
   · rintro ⟨hx,code⟩
-    obtain_dep ⟨i,hi,Q,_,edge,D,hD,tab⟩ := code
+    haveₛ⟨i,hi,Q,_,edge,D,hD,tab⟩ := code
     obtain ⟨i₀,hi₀,rfl⟩ := (full ω i).mp hi
-    obtain_dep ⟨i,Q₀,ie,ii,rfl⟩ := (image_entries_l e full tt.1.1 (e i₀) Q).mp edge
+    haveₛ⟨i,Q₀,ie,ii,rfl⟩ := (image_entries_l e full tt.1.1 (e i₀) Q).mp edge
     obtain rfl := inj ii
     obtain ⟨F₀,_,rfl⟩ := (full F D).mp hD
     obtainₛ s from h.stage_l hZFC i hi₀
@@ -83,19 +84,19 @@ theoremₛ cr_subset_table_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     let g := h.low_generic_l hZFC s
     let O := ct_order_l Z s.carrier s.order
     obtainₛ p from g.inhabited
-    obtain_dep ⟨j,checks,ff,_⟩ := check_map_l O Z g hp
+    haveₛ⟨j,checks,ff,_⟩ := check_map_l O Z g hp
     have ground d := (gval_check_map_l O Z g hp j checks d (j d)).mpr rfl
-    obtain_dep ⟨y,sub,read⟩ := (tables s j ground).2 F₀
+    haveₛ⟨y,sub,read⟩ := (tables s j ground).2 F₀
     have sK := (powK _).mp (tt.output_mem_of_pairMember (tableAt s))
     refine_pack ⟨s,hx,j,y,ground,sub,fun d => ⟨?_,?_⟩⟩
     · intro dx
       have hd := (image_member_l e inj full).mp (hx (e d) dx)
       exact (read d).mpr ⟨hd,(readValue _ _ d sK).mp ((tab _ ((image_member_l e inj full).mpr hd)).mp dx)⟩
     · intro dy
-      obtain_dep ⟨hd,accept⟩ := (read d).mp dy
+      haveₛ⟨hd,accept⟩ := (read d).mp dy
       exact (tab _ ((image_member_l e inj full).mpr hd)).mpr ((readValue _ _ d sK).mpr accept)
   · rintro ⟨s,sub,j,y,ground,subY,readY⟩
-    obtain_dep ⟨F₀,hF,read⟩ := (tables s j ground).1 y subY
+    haveₛ⟨F₀,hF,read⟩ := (tables s j ground).1 y subY
     have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) z.1
     refine_pack ⟨sub,e s.index,(image_member_l e inj full).mpr (by chaseₛ),
         e s.conditions,(image_member_l e inj full).mpr (by chaseₛ),(entry _ _ _).mp (tableAt s),e F₀,(image_member_l e inj full).mpr ((powF _).mpr hF),?_⟩
@@ -108,7 +109,7 @@ theoremₛ cr_subset_pool_l (h)
     (z : E.Models ZF) (e inj full)
     {H} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (B : M.Domain) :
     ∃ Y, ∀ x, E.mem x Y ↔ ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B x := by
-  obtain_dep ⟨D,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
+  haveₛ⟨D,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
   letₛ F := ⟪𝒫((B × K as P₀))⟫ using I with powF
   obtainₛ H₀, inter := ⟪z ∈ H | z ∈ ⌜(e K)⌝ₛ⟫
   have hit x : E.mem x H₀ ↔ ∃ p, M.mem p K ∧ G p ∧ e p = x := by
@@ -118,7 +119,7 @@ theoremₛ cr_subset_pool_l (h)
       exact ⟨p,(image_member_l e inj full).mp ((inter _).mp hx).2,hp,rfl⟩
     · rintro ⟨p,pK,hp,rfl⟩
       balance [inter]
-  obtain_dep ⟨Y,read⟩ := ct_pool_choose_l z (e ω) (e D) (e T) (e F) (e B) H₀
+  haveₛ⟨Y,read⟩ := ct_pool_choose_l z (e ω) (e D) (e T) (e F) (e B) H₀
   exact ⟨Y,fun x => (read x).trans (cr_subset_table_l hZFC h z e inj full hit powK tt readT hP₀ powF x)⟩
 
 /-- 用 O11 的受限迹在 P 内形成同一低塔子集池。 -/
@@ -137,7 +138,7 @@ theoremₛ cr_subset_pool_in_p_l (h)
     ⟨fun hx => ⟨⟨x,tr a.val a.property x hx⟩,hx,rfl⟩,fun ⟨b,hb,eq⟩ => eq ▸ hb⟩
   have ev := image_entry_iff_l v vi vf (KP.exists_pair (ZF.modelsKP zV)) z.1
   let put (a : M.Domain) (ha : M.mem a W) : S.Domain := ⟨e a,fixed _ ((image_member_l e ei ef).mpr ha)⟩
-  obtain_dep ⟨C,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
+  haveₛ⟨C,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
   obtainₛ P₀, prod := ⟪B × K⟫ using I
   obtainₛ F, powF := ⟪𝒫(P₀)⟫
   have kW := ZF.v_mem_l I Z h.boundRank h.rank h.below
@@ -146,16 +147,16 @@ theoremₛ cr_subset_pool_in_p_l (h)
   obtainₛ A, prodT := ⟪ω × C⟫ using I
   have tW := v_subset_mem_l I h.rank (ZF.v_product_mem_l I Z h.rank lim wW cW prodT)
     (fun a ha => by
-      obtain_dep ⟨i,Q,pair⟩ := tt.1.1 a ha
+      haveₛ⟨i,Q,pair⟩ := tt.1.1 a ha
       exact (prodT a).mpr ⟨i,tt.input_mem_of_pairMember ⟨a,pair,ha⟩,Q,tt.output_mem_of_pairMember ⟨a,pair,ha⟩,pair⟩)
-  obtain_dep ⟨H,hV,hit⟩ := trace K kW
+  haveₛ⟨H,hV,hit⟩ := trace K kW
   let w := put ω wW
   let b := put B bW
   let c := put C cW
   let t := put T tW
   let f := put F fW
   let H₀ : S.Domain := ⟨H,hV⟩
-  obtain_dep ⟨Y,read⟩ := ct_pool_choose_l zV w c t f b H₀
+  haveₛ⟨Y,read⟩ := ct_pool_choose_l zV w c t f b H₀
   have lookup (d Q D : S.Domain) : (∃ p, S.mem p H₀ ∧ S.mem p Q ∧ Rd_entry_d d p D) ↔
       ∃ p, E.mem p H ∧ E.mem p (v Q) ∧ Rd_entry_d (v d) p (v D) := by
     constructor
@@ -168,7 +169,7 @@ theoremₛ cr_subset_pool_in_p_l (h)
     constructor
     · intro hx
       let x₀ : S.Domain := ⟨x,tr Y.val Y.property x hx⟩
-      obtain_dep ⟨sub,i,iw,Q,Qc,iq,D,Df,readX⟩ := (read x₀).mp hx
+      haveₛ⟨sub,i,iw,Q,Qc,iq,D,Df,readX⟩ := (read x₀).mp hx
       refine_pack ⟨fun d hd => sub ⟨d,tr x x₀.property d hd⟩ hd,v i,iw,v Q,Qc,(ev i Q t).mp iq,v D,Df,?_⟩
       intro d hd
       let d₀ : S.Domain := ⟨d,tr (e B) b.property d hd⟩
@@ -197,10 +198,10 @@ theoremₛ Ct_subset_at_d.raise_l (h)
     {e : M.Domain → E.Domain} {s t : Cr_stage_m Z ω η} {B : M.Domain} {x : E.Domain}
     (hx : Ct_subset_at_d Z e G s B x) (st : M.mem s.height t.height) :
     Ct_subset_at_d Z e G t B x := by
-  obtain_dep ⟨sub,j,y,gnd,ys,read⟩ := hx
+  haveₛ⟨sub,j,y,gnd,ys,read⟩ := hx
   have qs : M.MemberSubset s.conditions t.conditions := by
     intro q hq
-    obtain_dep ⟨⟨qV,cond⟩,small⟩ := (s.carrier q).mp hq
+    haveₛ⟨⟨qV,cond⟩,small⟩ := (s.carrier q).mp hq
     exact (t.carrier q).mpr ⟨⟨ZF.v_mono_l I Z s.rank t.rank
       ((v_ordinal_l I t.rank).transitive s.height st) q qV,cond⟩,small⟩
   let os := ct_order_l Z s.carrier s.order
@@ -208,18 +209,18 @@ theoremₛ Ct_subset_at_d.raise_l (h)
   let gs := h.low_generic_l hZFC s
   let gt := h.low_generic_l hZFC t
   obtainₛ D, prod := ⟪B × s.conditions⟫ using I
-  obtain_dep ⟨F,hF,old⟩ := (ct_subset_tables_l Z prod (fun _ h => h) os gs j gnd).1 y ys
+  haveₛ⟨F,hF,old⟩ := (ct_subset_tables_l Z prod (fun _ h => h) os gs j gnd).1 y ys
   obtainₛ C, pr := ⟪B × t.conditions⟫ using I
   obtainₛ b from gt.inhabited
-  obtain_dep ⟨k,checks,_,_⟩ := check_map_l ot Z gt hb
+  haveₛ⟨k,checks,_,_⟩ := check_map_l ot Z gt hb
   have base d := (gval_check_map_l ot Z gt hb k checks d (k d)).mpr rfl
-  obtain_dep ⟨z,hz,new⟩ := (ct_subset_tables_l Z pr (fun _ h => h) ot gt k base).2 F
+  haveₛ⟨z,hz,new⟩ := (ct_subset_tables_l Z pr (fun _ h => h) ot gt k base).2 F
   refine_pack ⟨sub,k,z,base,hz,fun d => (read d).trans ((old d).trans ((and_congr_right fun _ => ?_).trans (new d).symm))⟩
   constructor
   · rintro ⟨p,⟨hp,gp⟩,dp⟩
     balance via []
   · rintro ⟨p,⟨_,gp⟩,⟨v,pair,hv⟩⟩
-    obtain_dep ⟨a,_,q,hq,pair'⟩ := (prod v).mp (hF v hv)
+    haveₛ⟨a,_,q,hq,pair'⟩ := (prod v).mp (hF v hv)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair
     balance via []
 

@@ -33,8 +33,8 @@ theoremₛ ja_s1_collect_l {d} {φ}
     (pr : Pr_sigma1_d φ) (cf : φ.FreeClosed) (η : Env N₀ d)
     (read : ∀ x : N₀.Domain, M.mem x.val D → (M.mem x.val W ↔ Formula.satisfies (η.push x) φ)) :
     M.mem W X := by
-  obtain_dep ⟨p,pv⟩ := src.1.2.1
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,code⟩ := pr_s1_query_l Z hw src tv
+  haveₛ⟨p,pv⟩ := src.1.2.1
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,code⟩ := pr_s1_query_l Z hw src tv
     (fun _ h => h) pv pr cf η (fun j => (η.bound j).property)
   have defW : Ra_s1_subset_d I ω e V D W := by
     refine ⟨a,n,F,r,m,s,p,i,ha,mw,fn,pv,iw,fun z => ?_⟩
@@ -54,12 +54,12 @@ theoremₛ Spred_s1map_d.collect_l {d} {φ}
     (read : ∀ x, M.mem x D → ∀ y : N₁.Domain, Rd_entry_d x y.val j →
       (M.mem x W ↔ Formula.satisfies (η.push y) φ)) :
     M.mem W X := by
-  obtain_dep ⟨z,pre⟩ := Classical.axiomOfChoice (fun i => bij.2 _ (inside i))
-  obtain_dep ⟨p,pv⟩ := src.1.2.1
+  haveₛ⟨z,pre⟩ := Classical.axiomOfChoice (fun i => bij.2 _ (inside i))
+  haveₛ⟨p,pv⟩ := src.1.2.1
   let ξ : Env N₀ d := ⟨fun i => ⟨z i,(pre i).1⟩,fun _ => ⟨p,pv⟩⟩
   apply ja_s1_collect_l Z hw oa lx tv src vx cx dx dv wd pr cf ξ
   intro x xd
-  obtain_dep ⟨y,yy,xy⟩ := emb.inject.1.2.2 x.val x.property
+  haveₛ⟨y,yy,xy⟩ := emb.inject.1.2.2 x.val x.property
   let u : N₁.Domain := ⟨y,yy⟩
   exact (read x.val xd u xy).trans
     (emb.source φ cf pr (ξ.push x) (η.push u) (Fin.cases xy (fun i => (pre i).2))).symm

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 生成鼠模型并类的 ZFC 二分
 
@@ -32,11 +33,11 @@ theoremₛ dj_constructible_closed_l (hw : M.IsOmega ω) (g : Rd_sym) {a b c y}
     (hc : Dj_constructible_d k ω c) (val : Rd_fun_d g a b c y) : Dj_constructible_d k ω y := by
   classical
   by_cases mouse : ∃ s, Dj_mouse_code_d k ω s
-  · obtain_dep ⟨s, m, all⟩ := dj_constructible_common_l C hw mouse (n := 3)
+  · haveₛ⟨s, m, all⟩ := dj_constructible_common_l C hw mouse (n := 3)
       (Fin.cases a (Fin.cases b (fun _ => c))) (by rowₛ)
-    obtain_dep ⟨T, tc⟩ := ZF.tc_exists_l I z s
+    haveₛ⟨T, tc⟩ := ZF.tc_exists_l I z s
     have inside {x} (h : Dj_mouse_construct_d s x) : Relative.La_d T x := by
-      obtain_dep ⟨U, uc, xu⟩ := h
+      haveₛ⟨U, uc, xu⟩ := h
       exact tc_unique_l z.1 uc tc ▸ xu
     exact .inr ⟨s, m, T, tc, Relative.la_closed_l T K₀ g (inside (all 0)) (inside (all 1)) (inside (all 2)) val⟩
   · have pure {x} (h : Dj_constructible_d k ω x) : L_d x :=
@@ -49,22 +50,22 @@ theoremₛ dj_core_rank_or_cofinal_l {r V} (hw) (rank : V_d I r V) :
   classical
   by_cases mice : ∃ s, Dj_mouse_code_d k ω s
   case neg =>
-    obtain_dep ⟨D, hd, cut⟩ := rc_rank_cut_l z (P := L_d) (fun _ => l_ordinal_l K₀)
+    haveₛ⟨D, hd, cut⟩ := rc_rank_cut_l z (P := L_d) (fun _ => l_ordinal_l K₀)
       (fun h => l_transitive_l K₀ h) (l_model_zf_l z) rank
     have eq x : L_d x ↔ Dj_constructible_d k ω x :=
       ⟨Or.inl, fun h => h.elim id (fun ⟨s, m, _⟩ => (mice ⟨s, m⟩).elim)⟩
     exact .inl ⟨D, .inl hd, fun x => (cut x).trans (and_congr Iff.rfl (eq x))⟩
-  obtain_dep ⟨A, gen, cover⟩ := dj_least_family_l C hw V mice
+  haveₛ⟨A, gen, cover⟩ := dj_least_family_l C hw V mice
   have fam s (hs : M.mem s A) : Dj_mouse_code_d k ω s :=
     (gen s hs).elim fun _ h => h.2.1
   by_cases bound : ∃ t, Dj_mouse_code_d k ω t ∧ ∀ s, M.mem s A → Dj_mouse_construct_d t s
-  · obtain_dep ⟨t, mt, all⟩ := bound
-    obtain_dep ⟨D, dt, cut⟩ := dj_generator_rank_cut_l z t rank
+  · haveₛ⟨t, mt, all⟩ := bound
+    haveₛ⟨D, dt, cut⟩ := dj_generator_rank_cut_l z t rank
     refine .inl ⟨D, .inr ⟨t, mt, dt⟩, fun x => (cut x).trans (and_congr_right fun xv =>
       ⟨fun xt => .inr ⟨t, mt, xt⟩, fun hx => ?_⟩)⟩
-    obtain_dep ⟨s, sa, _, sx, _⟩ := cover x xv hx
+    haveₛ⟨s, sa, _, sx, _⟩ := cover x xv hx
     balance [Dj_mouse_construct_d.mono_l z, all]
-  obtain_dep ⟨R, order, read⟩ := dj_mouse_wellorder_l C hw fam
+  haveₛ⟨R, order, read⟩ := dj_mouse_wellorder_l C hw fam
   have cofinal t (mt : Dj_mouse_code_d k ω t) :
       ∃ s, M.mem s A ∧ Dj_mouse_lt_d k ω t s ∧ ¬ Dj_mouse_construct_d t s := by
     apply Classical.byContradiction
@@ -78,7 +79,7 @@ theoremₛ dj_core_rank_or_cofinal_l {r V} (hw) (rank : V_d I r V) :
   refine .inr ⟨A, R, gen, order, read, ?_, cofinal, ?_⟩
   · intro s t st
     obtain ⟨sa, ta, _⟩ := (read s t).mp st
-    obtain_dep ⟨x, xv, _, tx, least⟩ := gen t ta
+    haveₛ⟨x, xv, _, tx, least⟩ := gen t ta
     refine ⟨x, xv, tx, fun sx => ?_⟩
     rcases least s (fam s sa) sx with rfl | ts
     · balance [order.irrefl]
@@ -86,10 +87,10 @@ theoremₛ dj_core_rank_or_cofinal_l {r V} (hw) (rank : V_d I r V) :
   · intro x
     refine ⟨fun hx => ?_, fun ⟨s, sa, sx⟩ => .inr ⟨s, fam s sa, sx⟩⟩
     rcases hx with hl | ⟨t, mt, tx⟩
-    · obtain_dep ⟨t, mt⟩ := mice
-      obtain_dep ⟨s, sa, _⟩ := cofinal t mt
+    · haveₛ⟨t, mt⟩ := mice
+      haveₛ⟨s, sa, _⟩ := cofinal t mt
       exact ⟨s, sa, dj_mouse_construct_of_l_l z hl⟩
-    · obtain_dep ⟨s, sa, ts, _⟩ := cofinal t mt
+    · haveₛ⟨s, sa, ts, _⟩ := cofinal t mt
       exact ⟨s, sa, ts.nesting_l z hw tx⟩
 
 /-- 并类若未满足 ZFC，单个秩段的最小生成元就足以生成整个类。 -/

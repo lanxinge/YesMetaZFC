@@ -45,11 +45,11 @@ theoremₛ od_rank_complete_l (hZF) {x} (h : Od_d x) :
   obtainₛ q from (od_code_range_l I hZF).mp h
   letₛ A := ⟪{q, x}⟫
   let φ := od_eval_s kpair_convention_l
-  obtain_dep ⟨a, X, hX, _, hAX, hr⟩ := fillₛ ZF.lr_reflect_l via [I, φ.code.closed, A]
+  haveₛ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l via [I, φ.code.closed, A]
   have ht := v_transitive_l I hX
   have hqX := ht A hAX q ((hA q).mpr (Or.inl rfl))
   have hxX := ht A hAX x ((hA x).mpr (Or.inr rfl))
-  obtain_dep ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨x, hxX⟩
+  haveₛ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨x, hxX⟩
   refine_pack ⟨a, X, q, hX, od_eval_ordinal_l I hZF hq, hqX, hxX, fun y hy => ?_⟩
   exact (lr_truth_reflect_l I hM hR ht φ hr hqX hy).trans
     ((od_eval_denote_l I hZF.1 ⟨fun _ => q, fun _ => q⟩ y).trans
@@ -73,8 +73,8 @@ theoremₛ od_sigma_sat_l (hZF) .. (ρ : Env M d) (x) :
   · rintro ⟨a, q, X, B, F, h⟩
     exact od_rank_sound_l hZF (vc_sound_l (ZF.modelsKP hZF) (fun t => (h t).1)) (h (x.eval ρ)).2
   · intro h
-    obtain_dep ⟨a, X, q, hX, hr⟩ := od_rank_complete_l hZF h
-    obtain_dep ⟨B, F, hc⟩ := vc_complete_l (ZF.modelsKP hZF) hX
+    haveₛ⟨a, X, q, hX, hr⟩ := od_rank_complete_l hZF h
+    haveₛ⟨B, F, hc⟩ := vc_complete_l (ZF.modelsKP hZF) hX
     exact_pack ⟨a, q, X, B, F, fun t => ⟨hc t, hr⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

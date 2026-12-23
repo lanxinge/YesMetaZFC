@@ -51,15 +51,15 @@ private theoremₛ nm_ord_cut_l {ℓ L B p F V α}
   · exact fun x hx => (f x x).mpr ⟨hx,hx,sys.identity x ((hs x).mp hx).1⟩
   · balance via [sys]
   · intro x i j xi ij
-    obtain_dep ⟨y,yj,xy⟩ := sys.total x i j ((hp.2 x i).mp xi).2 ((l i j).mp ij).2.2
+    haveₛ⟨y,yj,xy⟩ := sys.total x i j ((hp.2 x i).mp xi).2 ((l i j).mp ij).2.2
     have hy := (tags y).mpr ⟨j,((l i j).mp ij).2.1,yj⟩
     exact ⟨y,(hp.2 y j).mpr ⟨hy,yj⟩,(f x y).mpr ⟨(fp₀.bound_l xi).1,hy,xy⟩⟩
   · balance [sys.unique, hp.2]
   · exact fun x y z i xi yi xz yz => sys.injective x y z i ((hp.2 x i).mp xi).2 ((hp.2 y i).mp yi).2
       ((f x z).mp xz).2.2 ((f y z).mp yz).2.2
   · intro x y xy
-    obtain_dep ⟨hx,hy,r⟩ := (v x y).mp xy
-    obtain_dep ⟨i,xi,yi⟩ := sys.locality x y r
+    haveₛ⟨hx,hy,r⟩ := (v x y).mp xy
+    haveₛ⟨i,xi,yi⟩ := sys.locality x y r
     chaseₛ
   · chaseₛ [sys]
 
@@ -77,35 +77,35 @@ theoremₛ nm_frame_limit_node_l {ω κ ℓ U X L B p F V g Y K α d A R}
     (frame : Nm_limit_frame_d Z ω κ ℓ U X L B p F V g Y K)
     (stage : Di_stage_d I B p V α d A R) : Nm_ord_past_d α p F V A R := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨_,G,_,_,_,_,q,C,T,_,e,_,_,_,_,_,_,_,_,_,_,_,sys,limit,_,_,ord,row,step,_,_⟩ := frame
+  haveₛ⟨_,G,_,_,_,_,q,C,T,_,e,_,_,_,_,_,_,_,_,_,_,_,sys,limit,_,_,ord,row,step,_,_⟩ := frame
   have sub := ol.transitive α hα
-  obtain_dep ⟨L₀,B₀,p₀,F₀,V₀,cut,tags,ps,fs,vs⟩ := nm_ord_cut_l Z sys lim.1 sub ord
+  haveₛ⟨L₀,B₀,p₀,F₀,V₀,cut,tags,ps,fs,vs⟩ := nm_ord_cut_l Z sys lim.1 sub ord
   obtainₛ e₀, fe, graph := ⟪b ∈ B₀ ↦ v ∈ A | v ∈ A ∧ Rd_entry_d(b, v, F)⟫ using I
   case total =>
     intro b hb
-    obtain_dep ⟨i,hi,bi⟩ := (tags b).mp hb
-    obtain_dep ⟨v,vα,bv⟩ := sys.total b i α bi ((ord i α).mpr ⟨sub i hi,hα,Or.inr hi⟩)
+    haveₛ⟨i,hi,bi⟩ := (tags b).mp hb
+    haveₛ⟨v,vα,bv⟩ := sys.total b i α bi ((ord i α).mpr ⟨sub i hi,hα,Or.inr hi⟩)
     exact ⟨v,⟨(stage.2.1 v).mpr ⟨(sys.index.bound_l vα).1,vα⟩,bv⟩⟩
   case unique =>
     exact fun b _ u v hu hv => sys.unique b u v α ((stage.2.1 u).mp hu.1).2
       ((stage.2.1 v).mp hv.1).2 hu.2 hv.2
   have idx v (hv : M.mem v A) := ((stage.2.1 v).mp hv).2
   have move {a b x y} (ab : Rd_entry_d a b F₀) (ax : Rd_entry_d a x e₀) (by₀ : Rd_entry_d b y e₀) : x = y := by
-    obtain_dep ⟨_,hx,fax⟩ := (graph a x).mp ax
+    haveₛ⟨_,hx,fax⟩ := (graph a x).mp ax
     balance [sys.unique, idx, sys.comp, ((fs a b).mp ab).2.2] via [(graph b y).mp by₀]
   refine_pack ⟨L₀,B₀,p₀,F₀,V₀,e₀,cut,⟨fn0_of_function_l kp fe,?_,?_,?_,stage.1.2.2.2,stage.1.2.2.1⟩,tags,ps,fs,vs,graph⟩
   · intro v
     refine ⟨fun hv => ?_,fun ⟨b,bv⟩ => ((graph b v).mp bv).2.1⟩
     have vα := idx v hv
     chaseₛ [limit.projection, (sys.index.bound_l vα).1] at v as ⟨x,_,vx⟩
-    obtain_dep ⟨_,t,ht,tx⟩ := (row α x).mp ⟨v,vα,vx⟩
-    obtain_dep ⟨i,hi,ht⟩ := nm_term_bound_l Z hw lim ht
-    obtain_dep ⟨b,bi,bx⟩ := (row i x).mpr ⟨sub i hi,t,ht,tx⟩
+    haveₛ⟨_,t,ht,tx⟩ := (row α x).mp ⟨v,vα,vx⟩
+    haveₛ⟨i,hi,ht⟩ := nm_term_bound_l Z hw lim ht
+    haveₛ⟨b,bi,bx⟩ := (row i x).mpr ⟨sub i hi,t,ht,tx⟩
     exact ⟨b,(graph b v).mpr ⟨(tags b).mpr ⟨i,hi,bi⟩,hv,
       (step b v i α x x bi vα bx vx).mpr ⟨(ord i α).mpr ⟨sub i hi,hα,Or.inr hi⟩,rfl⟩⟩⟩
   · intro a b x y ax by₀
     refine ⟨fun eq => ?_,fun ⟨u,au,bu⟩ => ?_⟩
-    · obtain_dep ⟨i,u,v,ui,vi,au,bv⟩ := cut.common_l (fe.input_mem_of_pairMember ax) (fe.input_mem_of_pairMember by₀)
+    · haveₛ⟨i,u,v,ui,vi,au,bv⟩ := cut.common_l (fe.input_mem_of_pairMember ax) (fe.input_mem_of_pairMember by₀)
       chaseₛ [fe] at u as ⟨z,hz,uz⟩
       chaseₛ [fe] at v as ⟨w,hw,vw⟩
       have zw := (move au ax uz).symm.trans (eq.trans (move bv by₀ vw))
@@ -124,7 +124,7 @@ theoremₛ nm_frame_limit_node_l {ω κ ℓ U X L B p F V g Y K α d A R}
       · chaseₛ [sys, stage.2, vs, ps, graph]
       · balance via [sys, ps, graph, vs, stage.2]
     refine ⟨fun xy => ?_,fun ⟨i,u,v,ui,vi,au,bv,uv⟩ => (same ui vi au bv).mpr uv⟩
-    obtain_dep ⟨i,u,v,ui,vi,au,bv⟩ := cut.common_l (fe.input_mem_of_pairMember ax) (fe.input_mem_of_pairMember by₀)
+    haveₛ⟨i,u,v,ui,vi,au,bv⟩ := cut.common_l (fe.input_mem_of_pairMember ax) (fe.input_mem_of_pairMember by₀)
     exact_pack ⟨i,u,v,ui,vi,au,bv,(same ui vi au bv).mp xy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -163,21 +163,21 @@ theoremₛ nm_support_first_limit_l (hZFC : M.Models ZFC)
     (step : ∀ v a, Rd_entry_d v a i ↔ M.mem v X ∧ ∃ b, Rd_entry_d v b l ∧ Rd_entry_d b a F)
     (limit : Nm_trans_limit_d Z ω κ ℓ U X) : Nm_tail_chart_d Z ω κ ℓ U r X X₁ i := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨n,one,hn⟩ := hw.exists_ordinalOne_mem
+  haveₛ⟨n,one,hn⟩ := hw.exists_ordinalOne_mem
   have ⟨o,empty,succ⟩ := one
   have ho := lim.1.empty_mem_of_nonempty kp lim.2.1 empty
-  obtain_dep ⟨m,hm,om⟩ := lim.2.2 o ho
+  haveₛ⟨m,hm,om⟩ := lim.2.2 o ho
   have nℓ := ordinal_down_l kp (KP.successor_isOrdinal kp (Structure.IsOrdinal.of_no_members empty) succ) lim.1
     (fun i hi => ((succ i).mp hi).elim (fun h => (empty i h).elim) (fun h => (Z.1.eq_of_same_members i o h).symm ▸ om)) hm
-  obtain_dep ⟨L,B,v,H,V,g,Y,K,frame⟩ := limit
+  haveₛ⟨L,B,v,H,V,g,Y,K,frame⟩ := limit
   haveₛ elem := nm_limit_ordinal_elementary_l via []
-  obtain_dep ⟨A₁,fa,iter,inc⟩ := fillₛ nm_frame_iter_l via [lim.1]
+  haveₛ⟨A₁,fa,iter,inc⟩ := nm_frame_iter_l via [lim.1]
   have ⟨S,G₀,A,R₀,D,E,q,C₀,T₀,f,e,space,funs,terms,edge,diag,eqv,quot,_,bf,_,rel,_,raw,_,_,_,stage,_,cone,_⟩ := frame
-  obtain_dep ⟨k,ik,atom,range,zero⟩ := nm_support_one_l Z hw hκ wκ lim.1 measure empty succ hn
+  haveₛ⟨k,ik,atom,range,zero⟩ := nm_support_one_l Z hw hκ wκ lim.1 measure empty succ hn
     (lim.1.transitive n nℓ) κX space funs terms edge diag eqv source.2 quot functions actual
   obtainₛ h, fh, inv := ⟪invₛ(F)⟫
   obtainₛ r, fr, cr := ⟪k ∘ h⟫
-  obtain_dep ⟨j,fj,cj⟩ := ZF.exists_compositionFunction Z I fr bf.1.1
+  haveₛ⟨j,fj,cj⟩ := ZF.exists_compositionFunction Z I fr bf.1.1
   have table a x : Rd_entry_d a x j ↔ ∃ b c, Rd_entry_d b a F ∧ Rd_entry_d b c k ∧ Rd_entry_d c x f := by
     refine ⟨?_,?_⟩
     · chaseₛ
@@ -187,53 +187,53 @@ theoremₛ nm_support_first_limit_l (hZFC : M.Models ZFC)
     empty,succ,ho,nℓ,⟨fj,?_⟩,?_,?_,?_⟩
   · chaseₛ
   · intro a b x y ax by₀
-    obtain_dep ⟨c,d,ca,cd,dx⟩ := (table a x).mp ax
-    obtain_dep ⟨u,v,ub,uv,vy⟩ := (table b y).mp by₀
+    haveₛ⟨c,d,ca,cd,dx⟩ := (table a x).mp ax
+    haveₛ⟨u,v,ub,uv,vy⟩ := (table b y).mp by₀
     exact (collapse.member_l (fn0_of_function_l kp bij.1.1) bij.1.2 ca ub).symm.trans
       ((atom c u d v cd uv).trans (rel d v x y dx vy))
   · intro x
     have pref c : (∃ a, Rd_entry_d a c k) ↔ Nm_prefix_d Z ω G₀ q n c := by
       refine (range c).trans ⟨?_,?_⟩
       · rintro ⟨t,tc,f,s,ts,h⟩
-        obtain_dep ⟨u,v,i,tv,hu,hi,vs,vi⟩ := (terms t).mp (quot.projection.function.bound_l tc).1
+        haveₛ⟨u,v,i,tv,hu,hi,vs,vi⟩ := (terms t).mp (quot.projection.function.bound_l tc).1
         have e := (kpair_injective_l M tv ts).2
         exact ⟨t,⟨u,v,i,tv,hu,hi,vs.retarget_l (fun j a ja => h j a (e ▸ ja)),vi⟩,tc⟩
       · rintro ⟨t,ht,tc⟩
-        obtain_dep ⟨f,s,_,ts,_,_,fs,_⟩ := ht
+        haveₛ⟨f,s,_,ts,_,_,fs,_⟩ := ht
         exact_pack ⟨t,tc,f,s,ts,fun _ _ h => (fs.bound_l h).2⟩
     constructor
     · rintro ⟨a,ax⟩
-      obtain_dep ⟨b,c,_,bc,cx⟩ := (table a x).mp ax
-      obtain_dep ⟨u,un,uc⟩ := (stage n c).mpr ⟨nℓ,(pref c).mp ⟨b,bc⟩⟩
+      haveₛ⟨b,c,_,bc,cx⟩ := (table a x).mp ax
+      haveₛ⟨u,un,uc⟩ := (stage n c).mpr ⟨nℓ,(pref c).mp ⟨b,bc⟩⟩
       balance [raw.projection.bound_l]
     · chaseₛ
   · have seed {v a c b : M.Domain} (va : Rd_entry_d v a i) (ba : Rd_entry_d b a F) (bc : Rd_entry_d b c k) :
         ∃ t d s, Rd_entry_d t c q ∧ Nm_term_d Z ω o G₀ t ∧ KPair_d M t d s ∧ Rs_const_d S v d := by
-      obtain_dep ⟨hv,b',vb,ba'⟩ := (step v a).mp va
-      obtain_dep ⟨_,f,_,fv,fb⟩ := (constant v b').mp vb
+      haveₛ⟨hv,b',vb,ba'⟩ := (step v a).mp va
+      haveₛ⟨_,f,_,fv,fb⟩ := (constant v b').mp vb
       chaseₛ
     intro x
     constructor
     · rintro ⟨v,a,va,ax⟩
-      obtain_dep ⟨b,c,ba,bc,cx⟩ := (table a x).mp ax
-      obtain_dep ⟨t,_,_,tc,ht,_,_⟩ := seed va ba bc
-      obtain_dep ⟨u,uo,uc⟩ := (stage o c).mpr ⟨ho,t,ht,tc⟩
+      haveₛ⟨b,c,ba,bc,cx⟩ := (table a x).mp ax
+      haveₛ⟨t,_,_,tc,ht,_,_⟩ := seed va ba bc
+      haveₛ⟨u,uo,uc⟩ := (stage o c).mpr ⟨ho,t,ht,tc⟩
       balance [raw.projection.bound_l]
     · rintro ⟨u,uo,ux⟩
-      obtain_dep ⟨_,c,uc,cx⟩ := (cone u x).mp ux
-      obtain_dep ⟨t,ht,tc⟩ := ((stage o c).mp ⟨u,uo,uc⟩).2
+      haveₛ⟨_,c,uc,cx⟩ := (cone u x).mp ux
+      haveₛ⟨t,ht,tc⟩ := ((stage o c).mp ⟨u,uo,uc⟩).2
       have ⟨d,s,_,ts,_,_,fs,_⟩ := ht
       have none i b (ib : Rd_entry_d i b s) : False := empty b (fs.bound_l ib).2
       obtainₛ P, fp, _ := ⟪o ↦ ω⟫ using I
-      obtain_dep ⟨v,hv,ev⟩ := nm_eval_l Z space funs ht (fun _ h => h) fp (fun f r tr i b ib =>
+      haveₛ⟨v,hv,ev⟩ := nm_eval_l Z space funs ht (fun _ h => h) fp (fun f r tr i b ib =>
         (none i b ((kpair_injective_l M ts tr).2.symm ▸ ib)).elim)
       chaseₛ [fn] at v as ⟨a,ha,va⟩
       chaseₛ [fj] at a as ⟨y,_,ay⟩
-      obtain_dep ⟨b,c',ba,bc,cy⟩ := (table a y).mp ay
-      obtain_dep ⟨t',d',s',tc',ht',ts',dv⟩ := seed va ba bc
+      haveₛ⟨b,c',ba,bc,cy⟩ := (table a y).mp ay
+      haveₛ⟨t',d',s',tc',ht',ts',dv⟩ := seed va ba bc
       have same : Nm_cmp_d Z U D t t' := ⟨κ,measure.ultra.1.2.1,d,s,d',s',ts,ts',fun P _ _ _ x y ex ey => by
         have xv := nm_eval_unique_l Z space funs ht ex (ev.change_l ts (fun i b ib _ => (none i b ib).elim))
-        obtain_dep ⟨q,r,w,tr,wy,_⟩ := ey
+        haveₛ⟨q,r,w,tr,wy,_⟩ := ey
         chaseₛ as wd : Rd_entry_d w y d'
         have ⟨q₀,_,_,tq,hq,_,_,_⟩ := ht'
         have dG := (kpair_injective_l M tq ts').1 ▸ hq

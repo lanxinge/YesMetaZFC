@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.BoundedRepresentatives
 import YesMetaZFC.SetTheory.Pmax.Closure.InitialGlue
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同原始商中的整行成员截面 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -18,17 +19,17 @@ theoremₛ cl_member_row_l {X κ U R G c P C T A}
     ∃ g b D, Rd_entry_d g b P ∧ (∀ i y, Rd_entry_d i y g ↔ M.mem i κ ∧ y = A) ∧
       (∀ x, M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T) ∧ Cl_initial_d D C T ∧
       ∀ x, M.mem x D ↔ ∃ f, M.mem f G ∧ Fn0_d κ A f ∧ Rd_entry_d f x P := by
-  obtain_dep ⟨z,zA⟩ := ne
-  obtain_dep ⟨g,gX,gf,constant⟩ := cl_constant_cover_l Z cover kX aX
+  haveₛ⟨z,zA⟩ := ne
+  haveₛ⟨g,gX,gf,constant⟩ := cl_constant_cover_l Z cover kX aX
   chaseₛ [model.map.projection] at g as ⟨b,_,gb⟩
   obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have sub : M.MemberSubset A X := by
-    obtain_dep ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [A] (by simpa using aX)
+    haveₛ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [A] (by simpa using aX)
     exact fun t ht => ss t (tr A (own A (by simp)) t ht)
   have read x : M.mem x D ↔ ∃ f, M.mem f G ∧ Fn0_d κ A f ∧ Rd_entry_d f x P := by
     constructor
     · intro xD
-      obtain_dep ⟨xC,xb⟩ := (below x).mp xD
+      haveₛ⟨xC,xb⟩ := (below x).mp xD
       exact cl_member_representative_l Z cover base Rmem pool model kX aX zA constant gb xC xb
     · rintro ⟨f,fG,ff,fx⟩
       have rel : Rp_rel_d I X U R f g := by
@@ -39,12 +40,12 @@ theoremₛ cl_member_row_l {X κ U R G c P C T A}
       exact (below x).mpr ⟨by chaseₛ [model.map.projection] ,(model.relation f g x b fx gb).mpr rel⟩
   refine_pack ⟨g,b,D,gb,constant,below,⟨fun x xD => ((below x).mp xD).1,?_⟩,read⟩
   intro x xD y yC yx
-  obtain_dep ⟨f,fG,ff,fx⟩ := (read x).mp xD
-  obtain_dep ⟨h,hy⟩ := (model.map.range y).mp yC
-  obtain_dep ⟨B,bU,on⟩ := (model.relation h f y x hy fx).mp yx
+  haveₛ⟨f,fG,ff,fx⟩ := (read x).mp xD
+  haveₛ⟨h,hy⟩ := (model.map.range y).mp yC
+  haveₛ⟨B,bU,on⟩ := (model.relation h f y x hy fx).mp yx
   have rel : Rp_rel_d I X U R h g := by
     refine ⟨B,bU,fun i ib => ?_⟩
-    obtain_dep ⟨u,uX,v,_,iu,iv,uv⟩ := on i ib
+    haveₛ⟨u,uX,v,_,iu,iv,uv⟩ := on i ib
     have vA := (ff.bound_l iv).2
     have uA := tr v vA u ((cl_mem_graph_l K Rmem).mp uv).2.2
     exact_pack ⟨u,uX,A,aX,iu,(constant i A).mpr ⟨base.bounds B bU i ib,rfl⟩,(cl_mem_graph_l K Rmem).mpr ⟨uX,aX,uA⟩⟩

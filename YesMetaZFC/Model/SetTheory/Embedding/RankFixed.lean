@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.Collapse.EmbeddingFixed
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
 import YesMetaZFC.SetTheory.CumulativeRelativeAlgebra
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 初等映射固定内部自然数并搬运有限函数
 
@@ -28,7 +29,7 @@ theoremₛ Smap_d.natural_l {ω c d X R Y S q}
   have all : ∀ n, M.mem n ω → φ.denote ρ n := by
     apply hω.induction (fun n => φ.denote ρ n) (ZF.separation_exists_d hZF φ ρ ω)
     · intro z hz
-      obtain_dep ⟨z₀, hz₀, hzω⟩ := hω.1.1
+      haveₛ⟨z₀, hz₀, hzω⟩ := hω.1.1
       have eq := hZF.1.eq_of_same_members z₀ z (fun x => iff_of_false (hz₀ x) (hz x))
       subst z₀
       chaseₛ [hq.1, (hX ω hωX z hzω)] at z as ⟨z', _, hzz⟩
@@ -39,7 +40,7 @@ theoremₛ Smap_d.natural_l {ω c d X R Y S q}
       have ez := hZF.1.eq_of_same_members z' z (fun x => iff_of_false (tr.mp hz x) (hz x))
       exact (read z).mpr (ez ▸ hzz)
     · intro n hnω ih m hs
-      obtain_dep ⟨m₀, hm₀, hmω⟩ := hω.1.2 n hnω
+      haveₛ⟨m₀, hm₀, hmω⟩ := hω.1.2 n hnω
       have eq := Structure.SuccessorOf.eq hZF.1 hm₀ hs
       subst m₀
       chaseₛ [hq.1, (hX ω hωX m hmω)] at m as ⟨m', _, hmm⟩
@@ -216,11 +217,11 @@ theoremₛ Smap_d.countable_preimage_l {ω c d X R Y S j A B ι}
   let ρ (D : M.Domain) := envₛ[D, ω]
   have read D f : Formula.satisfies ((ρ D).push f) φ ↔ Fn0_d D ω f ∧ Sc_index_d ω D f := by
     simp only [schema_read, φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)]; rfl
-  obtain_dep ⟨f, hf, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by closedₛ)
+  haveₛ⟨f, hf, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by closedₛ)
     (.conj (fn0_delta_l ..) (sc_index_delta_l ..)) (ρ A) (ρ B) (by rowₛ)).mpr
       ⟨ι, hι, (read B ι).mpr ⟨by balance [fn0_of_function_l, inj.1] ,
         by balance [Sc_index_d.of_injection_l, ZF.modelsKP, hω.isOrdinal]⟩⟩
-  obtain_dep ⟨fn, idx⟩ := (read A f).mp spec
+  haveₛ⟨fn, idx⟩ := (read A f).mp spec
   chaseₛ [hj.1] at f as ⟨g, _, hfg⟩
   have gn := (hj.function_l hZF hω hX hY hm hn hAB fix hfg).mp fn
   have gidx : Sc_index_d ω B g := by transferₛ from idx via hj reading sc_index_sat_l
@@ -234,7 +235,7 @@ theoremₛ Smap_d.countable_preimage_l {ω c d X R Y S j A B ι}
     { envₛ[f, n, A] with free := fun _ => A }
     { envₛ[g, n, B] with free := fun _ => B } (by rowₛ)
   simp only [Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1] at pull
-  obtain_dep ⟨a, ha, han⟩ := pull.mpr ⟨b, hb, hbn⟩
+  haveₛ⟨a, ha, han⟩ := pull.mpr ⟨b, hb, hbn⟩
   chaseₛ [hj.1, (hX A (hj.1.1.input_mem_of_pairMember hAB) a ha)] at a as ⟨b', _, hab⟩
   have hbn' := (hj.entry_l hZF hω hX hY hm hn hab hnfix hfg).mp han
   exact ⟨a, ha, gidx.injective b' (gn.bound_l hbn').1 b hb n hnω hbn' hbn ▸ hab⟩
@@ -249,12 +250,12 @@ theoremₛ Smap_d.kpair_preimage_l {ω c d X R Y S j p q x y}
       ∃ t, M.mem t p ∧ ∃ b, M.mem b t ∧ KPair_d M p a b := by
     simp only [schema_read, φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   have hxY := (pair.mem_l M hY (by chaseₛ)).1
-  obtain_dep ⟨t, ht, hyt⟩ := (kpair_union_l M pair y).mpr (Or.inr rfl)
-  obtain_dep ⟨a, ha, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by closedₛ)
+  haveₛ⟨t, ht, hyt⟩ := (kpair_union_l M pair y).mpr (Or.inr rfl)
+  haveₛ⟨a, ha, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by closedₛ)
     (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) ⟨fun _ => p, fun _ => p⟩ ⟨fun _ => q, fun _ => q⟩
     (fun _ => hp)).mpr ⟨x, hxY,
       (read q x).mpr ⟨t, ht, y, hyt, pair⟩⟩
-  obtain_dep ⟨_, _, b, _, code⟩ := (read p a).mp spec
+  haveₛ⟨_, _, b, _, code⟩ := (read p a).mp spec
   have hbX := (code.mem_l M hX (by chaseₛ)).2
   chaseₛ [hj.1] at a as ⟨x', _, hx⟩
   chaseₛ [hj.1] at b as ⟨y', _, hy⟩
@@ -283,15 +284,15 @@ theoremₛ Smap_d.countable_fixed_l {ω c d X R Y S j A ι}
     { envₛ[η, B, ω] with free := fun _ => ω } (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_subset_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)] at tr
-  obtain_dep ⟨hBt, fn, idx⟩ := tr.mp ⟨hAt, by balance [fn0_of_function_l, inj.1] ,
+  haveₛ⟨hBt, fn, idx⟩ := tr.mp ⟨hAt, by balance [fn0_of_function_l, inj.1] ,
     by balance [Sc_index_d.of_injection_l, ZF.modelsKP, hω.isOrdinal]⟩
   have count : M.IsSetInjectionFromTo I η B ω := ⟨by balance [fn0_function_l] ,
     fun a b n ha hb => idx.injective a (fn.bound_l ha).1 b (fn.bound_l hb).1 n (fn.bound_l ha).2 ha hb⟩
-  obtain_dep ⟨_, _, _, cover⟩ := hj.countable_preimage_l hZF hω hX hY hm hn hωX hAB hη count
+  haveₛ⟨_, _, _, cover⟩ := hj.countable_preimage_l hZF hω hX hY hm hn hωX hAB hη count
   have rel x y u v (hx : Rd_entry_d x u j) (hy : Rd_entry_d y v j) : M.mem x y ↔ M.mem u v :=
     hj.member_l I hZF hω hm hn hx hy
   -- 可数性覆盖整个像；传递性及 Mostowski 唯一性固定其中每个元素。
-  obtain_dep ⟨_, point⟩ := mem_embedding_fixed_l hZF hX hj.1 rel hBt
+  haveₛ⟨_, point⟩ := mem_embedding_fixed_l hZF hX hj.1 rel hBt
     (fun x hx => (cover x hx).imp fun _ h => h.2)
   have eq : A = B := hZF.1.eq_of_same_members A B (fun x => ⟨fun hx => by
     chaseₛ [hj.1, (hX A hA x hx)] at x as ⟨y, _, hxy⟩
@@ -360,18 +361,18 @@ theoremₛ Smap_d.fixed_relation_l {ω c d X R Y S j A f}
   have tr := smap_delta_l I hZF hω hX hY hm hn hj φ (by closedₛ)
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) (ρ f) (ρ g) (by rowₛ)
   have bound := (read g).mp (tr.mp ((read f).mpr (fun p hp => by
-    obtain_dep ⟨a, b, pair⟩ := rel.1 p hp
+    haveₛ⟨a, b, pair⟩ := rel.1 p hp
     have ab := rel.2 a b ⟨p, pair, hp⟩
     exact ⟨a, ab.1, b, ab.2, pair⟩)))
   have entry a b (ha : M.mem a A) (hb : M.mem b A) :=
     hj.entry_l hZF hω hX hY hm hn (point a ha) (point b hb) hfg
   have eq := hZF.1.eq_of_same_members g f fun p => ⟨fun hp => by
-    obtain_dep ⟨a, ha, b, hb, pair⟩ := bound p hp
-    obtain_dep ⟨q, pq, hq⟩ := (entry a b ha hb).mpr ⟨p, pair, hp⟩
+    haveₛ⟨a, ha, b, hb, pair⟩ := bound p hp
+    haveₛ⟨q, pq, hq⟩ := (entry a b ha hb).mpr ⟨p, pair, hp⟩
     exact kpair_unique_l M hZF.1 pq pair ▸ hq, fun hp => by
-      obtain_dep ⟨a, b, pair⟩ := rel.1 p hp
+      haveₛ⟨a, b, pair⟩ := rel.1 p hp
       have ab := rel.2 a b ⟨p, pair, hp⟩
-      obtain_dep ⟨q, pq, hq⟩ := (entry a b ab.1 ab.2).mp ⟨p, pair, hp⟩
+      haveₛ⟨q, pq, hq⟩ := (entry a b ab.1 ab.2).mp ⟨p, pair, hp⟩
       exact kpair_unique_l M hZF.1 pq pair ▸ hq⟩
   exact eq ▸ hfg
 
@@ -385,12 +386,12 @@ theoremₛ Smap_d.relation_preimage_l {ω c d X R Y S j A f g}
     ⟨Fin.cases f (fun _ => A), fun _ => A⟩ ⟨Fin.cases g (fun _ => A), fun _ => A⟩ (by rowₛ)
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have shape := tr.mpr (fun p hp => by
-    obtain_dep ⟨a, b, pair⟩ := rel.1 p hp
+    haveₛ⟨a, b, pair⟩ := rel.1 p hp
     have ab := rel.2 a b ⟨p, pair, hp⟩
     exact ⟨a, ab.1, b, ab.2, pair⟩)
   have small : M.IsSetRelationOn I f A := ⟨fun p hp =>
     (shape p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, b, hb.2⟩, fun a b ⟨p, pair, hp⟩ => by
-      obtain_dep ⟨x, hx, y, hy, code⟩ := shape p hp
+      haveₛ⟨x, hx, y, hy, code⟩ := shape p hp
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
       exact ⟨hx, hy⟩⟩
   exact hj.1.1.1.2 f f g (fillₛ hj.fixed_relation_l via [hj.1.1.input_mem_of_pairMember hfg]) hfg
@@ -430,7 +431,7 @@ theoremₛ Smap_d.fixed_fseq_l {ω c d X R Y S j A F}
     Rd_entry_d F F j ∧ ∀ s, M.mem s F → Rd_entry_d s s j := by
   have naturals := map.natural_l hZF hw tx ty source target hω
   have finite s (hs : M.mem s F) : Rd_entry_d s s j := by
-    obtain_dep ⟨n,hn,fn⟩ := (space s).mp hs
+    haveₛ⟨n,hn,fn⟩ := (space s).mp hs
     exact map.fixed_function_l hZF hw tx ty source target (naturals n hn)
       (fun i hi => naturals i (hw.transitive (ZF.modelsKP hZF) n hn i hi))
       (by chaseₛ) (tx F hF s hs) (fn0_of_function_l (ZF.modelsKP hZF) fn)
@@ -447,10 +448,10 @@ theoremₛ Smap_d.fixed_fseq_l {ω c d X R Y S j A F}
     (by closedₛ)
     (.forallMem _ (.existsMem _ (fn0_delta_l ..))) (ρ F) (ρ G) (by rowₛ)
   have bound := (sat G).mp (moved.mp ((sat F).mpr (fun s hs => by
-    obtain_dep ⟨n,hn,fn⟩ := (space s).mp hs
+    haveₛ⟨n,hn,fn⟩ := (space s).mp hs
     exact ⟨n,hn,by balance [fn0_of_function_l]⟩)))
   have eq : G = F := hZF.1.eq_of_same_members G F (fun s => ⟨fun hs => by
-    obtain_dep ⟨n,hn,fn⟩ := bound s hs
+    haveₛ⟨n,hn,fn⟩ := bound s hs
     exact (space s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,fun hs => by
       have rel := map.relation_l I hZF hw source.1 target.1 (finite s hs) fg
       chaseₛ⟩)
@@ -477,8 +478,8 @@ theoremₛ Smap_d.rank_fixed_l {ω c d X R Y S j κ ℓ V}
     (hV : M.mem V X) (rx : Vr_d X κ V) (hV' : M.mem V Y) (ry : Vr_d Y κ V) :
     ∀ x, M.mem x V → Rd_entry_d x x j := by
   have vt := rx.transitive_l hX hV
-  obtain_dep ⟨B, F, hB, hF, cx⟩ := rx
-  obtain_dep ⟨C, G, hC, _, cy⟩ := ry
+  haveₛ⟨B, F, hB, hF, cx⟩ := rx
+  haveₛ⟨C, G, hC, _, cy⟩ := ry
   have ff := (cx V hV).2.1
   have gf := (cy V hV').2.1
   have ho := (cx V hV).1
@@ -527,12 +528,12 @@ theoremₛ Smap_d.rank_fixed_l {ω c d X R Y S j κ ℓ V}
     apply (sat β).mpr
     intro hβ U hu x hx
     have hxX := hX V hV x (vt U (low β U hu) x hx)
-    obtain_dep ⟨γ, hγ, W, _, hw, bound⟩ := ((cx x hxX).2.2.1 β hβ U (ff.bound_l hu).2 hu).mp hx
+    haveₛ⟨γ, hγ, W, _, hw, bound⟩ := ((cx x hxX).2.2.1 β hβ U (ff.bound_l hu).2 hu).mp hx
     exact hj.fixed_subset_l hZF hω hX hY mx my (level γ (ho.transitive β hβ γ hγ) W hw)
       ((sat γ).mp (ih γ hγ) (ho.transitive β hβ γ hγ) W hw) hxX bound
   intro x hx
   have hxX := hX V hV x hx
-  obtain_dep ⟨β, hβ, U, _, hu, bound⟩ := ((cx x hxX).2.2.2).mp hx
+  haveₛ⟨β, hβ, U, _, hu, bound⟩ := ((cx x hxX).2.2.2).mp hx
   balance [hj.fixed_subset_l, (level β hβ U hu), (point β hβ U hu)]
 
 end YesMetaZFC.SetTheory.Internal

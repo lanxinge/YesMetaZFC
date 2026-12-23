@@ -20,8 +20,8 @@ theoremₛ ra_si_name_range_l (Z : M.Models ZF) {ω α β X A Y B j y p T W}
   have ty := ja_value_trans_l K hY
   have cx := ja_value_closed_l K oa hX
   have cy := ja_value_closed_l K ob hY
-  obtain_dep ⟨c, R, d, S, sx, sy, map⟩ := emb
-  obtain_dep ⟨q, qp⟩ := fillₛ spred_s1_finite_range_l via [map, cx.1]
+  haveₛ⟨c, R, d, S, sx, sy, map⟩ := emb
+  haveₛ⟨q, qp⟩ := spred_s1_finite_range_l via [map, cx.1]
   let fn := map.inject.1
   let v : {x // M.mem x X} := ⟨q, by chaseₛ⟩
   let w : {x // M.mem x Y} := ⟨p, by chaseₛ⟩
@@ -30,11 +30,11 @@ theoremₛ ra_si_name_range_l (Z : M.Models ZF) {ω α β X A Y B j y p T W}
   let η : Env (smdl_structure_l I (R := S) sy.1.2.1) 1 := ⟨fun _ => w, fun _ => w⟩
   have satY := (pr_si_name_sat_l I Z sy ty cy (η.push y')).mpr ⟨T, tY, W, wY, name⟩
   have ex := map.source (.existsE pr_si_name_m) pr_si_name_closed_l (.existsE pr_si_name_sigma1_l) ξ η (fun _ => qp)
-  obtain_dep ⟨x, satX⟩ := (Formula.satisfies_exists_iff ..).mp (ex.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨y', satY⟩))
+  haveₛ⟨x, satX⟩ := (Formula.satisfies_exists_iff ..).mp (ex.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨y', satY⟩))
   chaseₛ [fn, x.property] at x.val as ⟨z, hz, xz⟩
   have satZ := (map.source pr_si_name_m pr_si_name_closed_l pr_si_name_sigma1_l (ξ.push x) (η.push ⟨z, hz⟩)
     (by rowₛ)).mp satX
-  obtain_dep ⟨T', _, W', _, name'⟩ := (pr_si_name_sat_l I Z sy ty cy (η.push ⟨z, hz⟩)).mp satZ
+  haveₛ⟨T', _, W', _, name'⟩ := (pr_si_name_sat_l I Z sy ty cy (η.push ⟨z, hz⟩)).mp satZ
   exact ⟨x.val, ra_si_name_unique_l Z hw name' name ▸ xz⟩
 
 end YesMetaZFC.SetTheory.InnerModel

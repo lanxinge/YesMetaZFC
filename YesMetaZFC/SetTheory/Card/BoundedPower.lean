@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.GeneralizedContinuum
 import YesMetaZFC.SetTheory.Card.InfiniteBound
 import YesMetaZFC.SetTheory.Card.Properties.SuccessorBound
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # GCH 下有界子集的计数
 
@@ -17,9 +18,9 @@ variable {ω ρ a P : M.Domain}
 theoremₛ ZF.gch_initial_l (Z : M.Models ZF) (hw : M.IsOmega ω) (gch : GCH_d I)
     (card : M.IsUncountableCardinal I ω ρ) (ar : M.mem a ρ) (pow : M.IsPowerSetOf P a) :
     M.CardinalLessOrEqual I P ρ := by
-  obtain_dep ⟨μ,mr,inf,⟨_,inj⟩,_⟩ := common_cardinal_l I Z card.1.1 card.2 ar ar
-  obtain_dep ⟨Q,δ,_,pq,next,b⟩ := gch_power_l I Z gch hw inf
-  obtain_dep ⟨_,i⟩ := power_injection_l I Z pow pq inj
+  haveₛ⟨μ,mr,inf,⟨_,inj⟩,_⟩ := common_cardinal_l I Z card.1.1 card.2 ar ar
+  haveₛ⟨Q,δ,_,pq,next,b⟩ := gch_power_l I Z gch hw inf
+  haveₛ⟨_,i⟩ := power_injection_l I Z pow pq inj
   obtainₛ _,j := ⟪δ ↪ ρ⟫ using I via next.le_card_l I Z card.1 mr
   balance [exists_compositionInjection] via [exists_compositionInjection Z I i b.1]
 
@@ -30,7 +31,7 @@ theoremₛ ZFC.gch_bounded_l (C : M.Models ZFC) (hw gch card) :
   obtainₛ B,b := ⟪X ∈ P | ∃ a ∈ ρ, X ⊆ a⟫
   have read X : M.mem X B ↔ ∃ a, M.mem a ρ ∧ M.MemberSubset X a := by
     refine (b X).trans ⟨And.right,fun h => ⟨(pow X).mpr ?_,h⟩⟩
-    obtain_dep ⟨a,ar,sub⟩ := h
+    haveₛ⟨a,ar,sub⟩ := h
     exact fun x hx => card.1.1.transitive a ar x (sub x hx)
   let φ : BinarySchema 0 := ⟨closedₛ Formula.subset .newest (.bound 1)⟩
   let e : Env M 0 := ⟨Fin.elim0,fun _ => ρ⟩
@@ -39,15 +40,15 @@ theoremₛ ZFC.gch_bounded_l (C : M.Models ZFC) (hw gch card) :
   have inf : M.IsInfiniteCardinal I ω ρ :=
     ⟨card.1,ZF.exists_inclusionInjection Z I (card.1.1.transitive ω card.2)⟩
   obtainₛ W,w := ⟪ρ × ρ⟫ using I
-  obtain_dep ⟨_,i⟩ := cover_bound_l I C φ e (X := B) self w (by
+  haveₛ⟨_,i⟩ := cover_bound_l I C φ e (X := B) self w (by
     intro a ar D d
     apply ZF.gch_initial_l I Z hw gch card ar
     exact fun X => (d X).trans ⟨fun h => (sat a X).mp h.2,
       fun sub => ⟨(read X).mpr ⟨a,ar,sub⟩,(sat a X).mpr sub⟩⟩) (by
     intro X hx
-    obtain_dep ⟨a,ar,sub⟩ := (read X).mp hx
+    haveₛ⟨a,ar,sub⟩ := (read X).mp hx
     balance via [])
-  obtain_dep ⟨_,j⟩ := ZF.infinite_product_l I Z hw inf self self w
+  haveₛ⟨_,j⟩ := ZF.infinite_product_l I Z hw inf self self w
   exact ⟨B,read,ZF.exists_compositionInjection Z I i j⟩
 
 end YesMetaZFC.SetTheory

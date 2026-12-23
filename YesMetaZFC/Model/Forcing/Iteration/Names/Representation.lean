@@ -21,16 +21,16 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
   obtainₛ (point) F, hF, edge := ⟪c ∈ C ↦ q ∈ D | row_code_sat_l(α, t, c, q)⟫ using I
   case value =>
     intro c hc
-    obtain_dep ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
+    haveₛ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
     obtainₛ q from row_append_exists_l M (ZF.modelsKP hZF) α t p s
     refine ⟨q, (k.conditions q).mpr ⟨c, hc, ⟨p, s, hcp, hq⟩⟩, ⟨p, s, hcp, hq⟩, ?_⟩
     intro r hr
-    obtain_dep ⟨p', s', hp', hr⟩ := hr
+    haveₛ⟨p', s', hp', hr⟩ := hr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hp'
     balance [row_append_unique_l, hZF.1]
   have inj c d q (hcq : Entry_d M c q F) (hdq : Entry_d M d q F) : c = d := by
-    obtain_dep ⟨hc, p, s, hcp, hpq⟩ := (edge c q).mp hcq
-    obtain_dep ⟨hd, p', s', hdp, hp'q⟩ := (edge d q).mp hdq
+    haveₛ⟨hc, p, s, hcp, hpq⟩ := (edge c q).mp hcq
+    haveₛ⟨hd, p', s', hdp, hp'q⟩ := (edge d q).mp hdq
     obtain ⟨rfl, rfl⟩ := row_append_injective_l hZF.1 (KP.mem_irrefl_d (ZF.modelsKP hZF) α)
       (hrow p ((two_step_mem_l h hcp).mp hc).2.1.1)
       (hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1) hpq hp'q
@@ -39,7 +39,7 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
   · balance via [k.conditions, edge]
   · constructor
     · intro hpq
-      obtain_dep ⟨a, b, ha, hb, hap, hbq, hab⟩ := (k.relation p q).mp hpq
+      haveₛ⟨a, b, ha, hb, hap, hbq, hab⟩ := (k.relation p q).mp hpq
       have hac := inj a c p ((edge a p).mpr ⟨ha, hap⟩) hcp
       have hbd := inj b d q ((edge b q).mpr ⟨hb, hbq⟩) hdq
       balance [hac]
@@ -50,7 +50,7 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
 /-- 已有坐标阶段的预序自动反射到其实际二步表示。 -/
 theoremₛ row_repr_order_l (hZF) ..
     (h hrow k) (L : Cond_order_d M D V D) : Cond_order_d M C S C := by
-  obtain_dep ⟨F, hF, _, he⟩ := row_repr_map_l hZF h hrow k
+  haveₛ⟨F, hF, _, he⟩ := row_repr_map_l hZF h hrow k
   have fn := hF.1.1
   refine ⟨fun c hc => ?_, fun c d a hc hd ha hcd hda => ?_, fun c _ hc => ?_⟩
   · chaseₛ [fn] at c as ⟨p, hp, hcp⟩

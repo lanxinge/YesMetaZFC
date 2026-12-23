@@ -25,6 +25,7 @@ import YesMetaZFC.Model.SetTheory.Relations.NativeRank
 import YesMetaZFC.Model.SetTheory.Relations.LayerSeparation
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.Model.SetTheory.Relations.NativeSmemSlice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 短扩展器、不可达支撑与最大强度的单一有界公式
 
@@ -97,13 +98,13 @@ theoremₛ ex_strength_sat_l {d K₀ R} (ρ : Env M d) (ω κ L X F)
   · rintro ⟨hL, K, _, H, _, boundK, space, matrix⟩
     have eqK : K = K₀ := (identify (source.finite_l hKP) source.finite.mem_l).mp boundK
     subst K
-    obtain_dep ⟨H₀, hH₀, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
+    haveₛ⟨H₀, hH₀, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
     have eqH := (identify seq hH₀).mp space
     subst H
     balance [Iff.mp, core]
   · intro strength
     have hL := strength.2.2.1
-    obtain_dep ⟨H, hH, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
+    haveₛ⟨H, hH, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
     exact_pack ⟨hL, K₀, source.finite.mem_l, H, hH, (identify (source.finite_l hKP) source.finite.mem_l).mpr rfl,
       (identify seq hH).mpr rfl, (core H seq).mpr strength⟩
 
@@ -157,7 +158,7 @@ theoremₛ It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ}
       ∀ μ, M.mem μ L → Ea_agree_d ω μ X N := by
   have nt := ultra.transitive_l hZ hn.1
   have hj := ultra.elementary_l hZ hm.1 hn.1
-  obtain_dep ⟨above, regular, strong⟩ := fillₛ sc_v_inaccessible_up_l via [rank]
+  haveₛ⟨above, regular, strong⟩ := sc_v_inaccessible_up_l via [rank]
   have hLX := strength.2.2.1
   haveₛ hLN := KP.ordinal_mem_transitive_of_subset_l via [ZF.modelsKP hZ, regular.isCardinal.1,
     hj.ordinal_l hZ source.omega source.transitive nt hm hn hκθ ord, hj.1.1.output_mem_of_pairMember hκθ]
@@ -172,11 +173,11 @@ theoremₛ It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ}
     v_subset_mem_l Jp rank (sx.space_mem_l hZ hn ds) sub
   have same := es.agree_l hZ sx sy regular.isCardinal.1 above back
   haveₛ sizes := sc_v_rank_size_l via [source.omega]
-  obtain_dep ⟨W, hw⟩ := ZF.v_exists_l Jp hZ regular.isCardinal.1
+  haveₛ⟨W, hw⟩ := ZF.v_exists_l Jp hZ regular.isCardinal.1
   haveₛ level := ep_relative_rank_l via [source, ZF.v_ordinal_height_l hZ rank regular.isCardinal.1 hLX]
   have hierarchy := (sc_hierarchy_iff_l hZ source.omega source.transitive nt hm hn hj).mp
     (sc_v_hierarchy_l hZ height rank)
-  obtain_dep ⟨W', hW', hw'⟩ := hierarchy L hLN regular.isCardinal.1
+  haveₛ⟨W', hW', hw'⟩ := hierarchy L hLN regular.isCardinal.1
   have eq := ea_rank_agree_l hZ sx sy regular.isLimitOrdinal above sizes same level.member level.hierarchy hW' hw'
   subst W'
   have power := (sc_power_iff_l hZ source.omega source.transitive nt hm hn hj).mp (fillₛ sc_v_power_l via [rank])
@@ -193,8 +194,7 @@ theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
       Eb_collapse_d ω κ L K X B F A Q Y e ∧
       M.mem Y X ∧ M.mem L Y ∧ M.mem W Y ∧ Vr_d Y L W ∧ Sc_rank_size_d Jp Y L ∧ Sc_small_d Y W ∧
       Eo_image_d Jp ω κ L X F j B W A e ∧ Es_strength_d X L Y := by
-  obtain_dep ⟨W, _, _, hw, _, target, level, hWN, rankWN, sizes, _⟩ :=
-    (fillₛ ultra.strength_rank_l via [])
+  haveₛ⟨W, _, _, hw, _, target, level, hWN, rankWN, sizes, _⟩ := ultra.strength_rank_l via []
   have nt := ultra.transitive_l hZ hn.1
   have hj := ultra.elementary_l hZ hm.1 hn.1
   have transB := v_transitive_l Jp rankB
@@ -202,7 +202,7 @@ theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
   have hBX := source.transitive W level.member B hBW
   have hαX := source.transitive L strength.2.2.1 α hαL
   have hαδ := ZF.v_ordinal_height_l hZ rank hα.1 hαX
-  obtain_dep ⟨D, f, hD, hf, history, _⟩ := vr_source_l hZ rank height hαδ rankB
+  haveₛ⟨D, f, hD, hf, history, _⟩ := vr_source_l hZ rank height hαδ rankB
   have relativeB : Vr_d X α B := ⟨D, f, hD, hf, fun x _ => history x⟩
   chaseₛ [hj.1] at B as ⟨Y, hYN, hBY⟩
   chaseₛ [hj.1] at α as ⟨a, _, hαa⟩
@@ -213,14 +213,14 @@ theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
   have hl := (fillₛ sc_v_inaccessible_up_l via [rank]).2.1.isLimitOrdinal
   haveₛ hLY := KP.ordinal_mem_transitive_of_subset_l via
     [ZF.modelsKP hZ, hl.1, hj.ordinal_l hZ source.omega source.transitive nt hm hn hκθ ord]
-  obtain_dep ⟨hWY, rankWY⟩ := fillₛ rankY.rank_l via [hZ]
+  haveₛ⟨hWY, rankWY⟩ := rankY.rank_l via [hZ]
   haveₛ sizesY := sizes.rank_l via [hZ]
-  obtain_dep ⟨hYX, A, Q, e, owned⟩ := it_ultra_owned_image_l hZ source (fillₛ sc_v_power_l via [rank])
+  haveₛ⟨hYX, A, Q, e, owned⟩ := it_ultra_owned_image_l hZ source (fillₛ sc_v_power_l via [rank])
     family hm hn ultra strength.2.2.1 strength.2.2.2.1 hl level
       (v_transitive_l Jp hw B hBW κ hκB) hBW transB hBY
-  obtain_dep ⟨cY, RY, codeY⟩ := smdl_membership_l Jp hZ ⟨L, hLY⟩
+  haveₛ⟨cY, RY, codeY⟩ := smdl_membership_l Jp hZ ⟨L, hLY⟩
   have theoryY := target.rank_theory_l hZ hYN rankY limitY codeY
-  obtain_dep ⟨W', g, hW', rankW', hg, bij⟩ := sizesY.level
+  haveₛ⟨W', g, hW', rankW', hg, bij⟩ := sizesY.level
   haveₛ eq := rankW'.unique_l via [hZ, rankWY]
   subst W'
   have small := sc_small_image_l hZ source.omega yt codeY theoryY hLY hWY hg
@@ -229,10 +229,10 @@ theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
   -- 低秩固定在原所属模型内证明；反射后只读取同一个 P 和原常值图。
   haveₛ hκα := ZF.v_ordinal_height_l via [hZ]
   have hκL := hl.1.transitive α hαL κ hκα
-  obtain_dep ⟨P, rankP⟩ := ZF.v_exists_l Jp hZ ord
+  haveₛ⟨P, rankP⟩ := ZF.v_exists_l Jp hZ ord
   haveₛ hPB := ZF.v_mem_l via [hZ, hκα]
   have hPW := v_transitive_l Jp hw B hBW P hPB
-  obtain_dep ⟨C, G, hC, hG, cert, _⟩ := vr_source_l hZ hw hl hκL rankP
+  haveₛ⟨C, G, hC, hG, cert, _⟩ := vr_source_l hZ hw hl hκL rankP
   have inner : Vr_d W κ P := ⟨C, G, hC, hG, fun x _ => cert x⟩
   haveₛ px := level.hierarchy.of_rank_l via [source.transitive, level.member]
   haveₛ pn := rankWN.of_rank_l via []
@@ -251,7 +251,7 @@ theoremₛ It_ultra_d.owned_rank_l {ω κ K L X R F δ c d N S j θ α B}
   have exactness : Es_strength_d X L Y := by
     refine ⟨fun μ hμ x _ sub => yt W hWY x
       (v_subset_mem_l Jp hw (ZF.v_ordinal_mem_l Jp hZ hw hμ) sub), ?_⟩
-    obtain_dep ⟨x, hx, sub, missing⟩ := es.2
+    haveₛ⟨x, hx, sub, missing⟩ := es.2
     exact ⟨x, hx, sub, fun hy => missing (nt Y hYN x hy)⟩
   balance via []
 
@@ -438,16 +438,16 @@ theoremₛ eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) 
     v_sigma_sat_l (ZF.modelsKP hZF), Formula.satisfies_isLimitOrdinal_iff, em_source_sat_l hZF.1, Formula.satisfies_isOrdinal_iff,
     smem_sat_l I, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff,
     Formula.satisfies_mem_iff, it_ultra_sat_l I hZF.1] at seed
-  obtain_dep ⟨source, rank, height, family, ord, hm, hn, card, strength, image, bound, haL, ha, rankB, hkB, ultra⟩ := seed
+  haveₛ⟨source, rank, height, family, ord, hm, hn, card, strength, image, bound, haL, ha, rankB, hkB, ultra⟩ := seed
   have card := (ex_inaccessible_sat_l _ _ _ _ source.transitive).mp card
   have strength := (ex_strength_sat_l (ZF.modelsKP hZF) _ _ _ _ _ _ source).mp strength
-  obtain_dep ⟨W, Y, A, Q, e, result⟩ := ultra.owned_rank_l hZFC source rank height
+  haveₛ⟨W, Y, A, Q, e, result⟩ := ultra.owned_rank_l hZFC source rank height
     family hm hn card strength ord image bound haL ha rankB hkB
-  obtain_dep ⟨above, regular, strong⟩ := fillₛ sc_v_inaccessible_up_l via [rank]
-  obtain_dep ⟨cW, R_W, model, certificate⟩ := fillₛ zc_inaccessible_l via [source.omega, result.1]
+  haveₛ⟨above, regular, strong⟩ := sc_v_inaccessible_up_l via [rank]
+  haveₛ⟨cW, R_W, model, certificate⟩ := zc_inaccessible_l via [source.omega, result.1]
   haveₛ boundW := sc_v_bound_l via [source.omega, result.1]
-  obtain_dep ⟨H, _, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 (p 3) strength.2.2.1
-  obtain_dep ⟨hw, level, wn, rn, pool, yx, ly, wy, ry, sizes, small, images, exactness⟩ := result
+  haveₛ⟨H, _, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 (p 3) strength.2.2.1
+  haveₛ⟨hw, level, wn, rn, pool, yx, ly, wy, ry, sizes, small, images, exactness⟩ := result
   exact (eo_result_sat_l (ZF.modelsKP hZF) _).mpr
     ⟨H, seq, W, Y, A, Q, e, hw, level, wn, rn, pool, yx, ly, wy, ry, sizes, small, images, exactness, boundW, cW, R_W, model, certificate⟩
 
@@ -482,7 +482,7 @@ theoremₛ eo_owned_l (hKP)
   have out := (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp eo_seed0_m eo_result0_m)).mp
       (rule ⟨Fin.elim0, ρ.free⟩) ρ.bound) seed
-  obtain_dep ⟨_, _, W, Y, A, Q, e, result⟩ := (eo_result_sat_l hKP ρ).mp out
+  haveₛ⟨_, _, W, Y, A, Q, e, result⟩ := (eo_result_sat_l hKP ρ).mp out
   exact_pack ⟨W, Y, A, Q, e, result⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -558,27 +558,27 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
   -- 两个有限幂的乘积是原 d×β 的子集；同一秩 β 容纳全部内部有限 κ 幂。
   have hwβ := v_subset_mem_l KpN rankB hξB source.below
   have space_mem (m d : N₀.Domain) (hmw : N₀.mem m w) (space : Ep_space_d ξ m d) : N₀.mem d β := by
-    obtain_dep ⟨D, hD, full⟩ := v_fspace_exists_l KpN hN rankB hα (nativeTrans w hwβ m hmw) hξB
+    haveₛ⟨D, hD, full⟩ := v_fspace_exists_l KpN hN rankB hα (nativeTrans w hwβ m hmw) hξB
     exact hN.1.eq_of_same_members D d (fun x => (full x).trans (space x).symm) ▸ hD
   have finiteProduct (m n d f : N₀.Domain) (hmw : N₀.mem m w) (hnw : N₀.mem n w)
       (ds : Ep_space_d ξ m d) (fs : Ep_space_d ξ n f) :
       ∃ P, N₀.mem P U₀ ∧ N₀.IsCartesianProduct KpN P d f := by
     have hf := space_mem n f hnw fs
-    obtain_dep ⟨Q, hQ, wide⟩ := products m d hmw ds
+    haveₛ⟨Q, hQ, wide⟩ := products m d hmw ds
     obtainₛ P, prod := ⟪d ×ₖ f⟫
     have sub : N₀.MemberSubset P Q := by
       intro x hx
-      obtain_dep ⟨a, ha, b, hb, pair⟩ := (prod x).mp hx
+      haveₛ⟨a, ha, b, hb, pair⟩ := (prod x).mp hx
       exact (wide x).mpr ⟨a, ha, b, nativeTrans f hf b hb, pair⟩
     exact ⟨P, oc Q.val P.val Q.property P.property hQ (fun x hx => sub ⟨x, hx⟩), prod⟩
   -- 全支撑系统、极限和两条实际嵌入都在此构造，不再作为秩切的外部输入。
-  obtain_dep ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', length, system, diagram, limit, next, targetTheory, targetCollection,
+  haveₛ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', length, system, diagram, limit, next, targetTheory, targetCollection,
     elementary, embed, root, constants, nextTheory, rootGraph, _⟩ :=
     ownerLocal.code_limit_l hZFC hω ex mx theory collection model hq nx hN U₀ w ξ ℓ e
       numbers finite powers finiteProduct carrier₀ oc fk image₀ pred₀ closed currentSmall hξU₀
   chaseₛ [fk, ((carrier₀ β.val).mpr ⟨β.property, hβU₀⟩)] at β.val as ⟨b, _, hβb⟩
   chaseₛ [embed.1] at b as ⟨H₁, _, hbH⟩
-  obtain_dep ⟨a₀, D₀, f₀, ff₀, constant, fv⟩ := constants b H₁ hbH
+  haveₛ⟨a₀, D₀, f₀, ff₀, constant, fv⟩ := constants b H₁ hbH
   -- 操作的所属源与指定前驱由原模型码绑定；同一原关系极限成为真实树边。
   obtainₛ r₀ from (I).total ℓ.val e.val
   obtainₛ p₀ from (I).total ξ.val r₀
@@ -590,24 +590,24 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       ownerLocal, numbers, agreement,
       length, system, diagram, limit, next, embed, constants⟩
   have family := actual.measures.source_l hN powers X'
-  obtain_dep ⟨U, Y', A', Q', e', hu, level, _, _, owned, _, hℓY, hUY, rankYU, _, small, images, exactness, rangeBound, cU, R_U, mu, certificate⟩ :=
-    (fillₛ eo_owned_l via [actual.critical.1])
+  haveₛ⟨U, Y', A', Q', e', hu, level, _, _, owned, _, hℓY, hUY, rankYU, _, small, images, exactness, rangeBound, cU, R_U, mu, certificate⟩ :=
+    eo_owned_l via [actual.critical.1]
   have hβX := source.transitive U level.member β images.member
   refine_pack ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', p₀,
     finite, oc, carrier₀, hβU₀, hβX, nativeTrans, products, length, system, diagram, limit, next, targetTheory, targetCollection,
     elementary, embed, root, constants, agreement, payload, active, nextTheory, rootGraph, ?_⟩
   have ext : Rf_ext_d I Y S := by balance [hq.extensional_l hZF]
   haveₛ parentTheory := theory.map_l via [hZF, hq]
-  obtain_dep ⟨D₁, Γ₁, s, v, t, nodes, carrier, sf, nativeGraph, vf, values, decode, _, _, ft, poolGraph, image, pred, compare⟩ :=
+  haveₛ⟨D₁, Γ₁, s, v, t, nodes, carrier, sf, nativeGraph, vf, values, decode, _, _, ft, poolGraph, image, pred, compare⟩ :=
     ownerLocal.raw_present_l hZF hω model ext parentTheory nx hN U₀ w ξ ℓ e numbers finite carrier₀ oc
       fk image₀ pred₀ closed hξU₀ length β X' K' δ A' Q' Y' e'
       products (source.finite_l hN) source.finite.mem_l rank height hβX nativeTrans owned
       system diagram limit next embed hβb hbH ff₀ constant fv
   have data := owned
-  obtain_dep ⟨Jn, _, _, _, _, pool, indices, _, _, _, _, _, _, _, _, collapse, _⟩ := data
+  haveₛ⟨Jn, _, _, _, _, pool, indices, _, _, _, _, _, _, _, _, collapse, _⟩ := data
   have yt := collapse.transitive
-  obtain_dep ⟨l, hl, hℓl⟩ := ft.1.2.2 ℓ.val ((carrier ℓ.val).mpr ⟨ℓ.property, hℓY⟩)
-  obtain_dep ⟨H₂, hH₂, hUH⟩ := ft.1.2.2 U.val ((carrier U.val).mpr ⟨U.property, hUY⟩)
+  haveₛ⟨l, hl, hℓl⟩ := ft.1.2.2 ℓ.val ((carrier ℓ.val).mpr ⟨ℓ.property, hℓY⟩)
+  haveₛ⟨H₂, hH₂, hUH⟩ := ft.1.2.2 U.val ((carrier U.val).mpr ⟨U.property, hUY⟩)
   -- 父容器的全子集闭包由旧共同层回收，再在原所属秩层内判断。
   have closedB := rr_cross_closed_l I nx U₀ β finite.transitive carrier₀ fk image₀ pred₀ closed hβb
     (fun x y hx hy hxβ sub => v_subset_mem_l KpN rankB (show N₀.mem ⟨x, hx⟩ β from hxβ)
@@ -620,7 +620,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
   have parentCollection := (fillₛ sc_collection_iff_l via
     [hZF, ex.native_l I mx.2.1, ext.native_l I model.2.1]).mp collection
   have nextExt : Rf_ext_d I C W := by balance [embed.extensional_l hZF]
-  obtain_dep ⟨targetRank, targetClosed, targetSmall⟩ :=
+  haveₛ⟨targetRank, targetClosed, targetSmall⟩ :=
     rr_native_rank_l hZF nx next.2.1 hN (nextExt.native_l I next.2.1) Y' ℓ U yt carrier ft image pred closedH
       hℓY hUY hℓl hUH rankYU small
   -- 原所属侧使用其真实 V_L；新秩段两侧都不需要背景传递坍塌。
@@ -636,14 +636,14 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
   have sourceSmall : Rr_small_d I N S₀ U.val := by
     intro x hx hxU
     let x' : N₀.Domain := ⟨x, hx⟩
-    obtain_dep ⟨μ, f, _, _, idx⟩ := small.mono_l ((v_transitive_l KpN hu) x' hxU)
+    haveₛ⟨μ, f, _, _, idx⟩ := small.mono_l ((v_transitive_l KpN hu) x' hxU)
     refine ⟨hx, ?_⟩
     change Formula.satisfies (⟨fun _ => x', fun _ => x'⟩ : Env N₀ 1) (sc_small_m .newest)
     simp only [sc_small_m, Formula.satisfies_exists_iff]
     exact ⟨μ, f, (sc_index_sat_l hN ..).mpr idx⟩
   let ρ := { envₛ[U.val, S₀] with free := fun _ => N }
   let φ : UnarySchema 2 := { code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
-  obtain_dep ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
+  haveₛ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
   have dc x : M.mem x D ↔ M.mem x N ∧ Rd_entry_d x U.val S₀ :=
     (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have inside x (hx : M.mem x D) : M.mem x Γ₁ :=
@@ -665,7 +665,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       chaseₛ
   have prev x E (hxE : Rd_entry_d x E u) P :
       Rd_entry_d P E W ↔ ∃ y, Rd_entry_d y x S₀ ∧ Rd_entry_d y P u := by
-    obtain_dep ⟨hxD, hxE⟩ := (res.2 x E).mp hxE
+    haveₛ⟨hxD, hxE⟩ := (res.2 x E).mp hxE
     apply (pred x E hxE P).trans
     constructor
     · rintro ⟨y, hyx, hyP⟩
@@ -696,15 +696,15 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       (commute_full x y b E hx hxy hxb))
   -- 实际分离切片关系；后续程序解释沿同一 u 回收，绝不把对象码视作背景集合。
   have hξU := (v_transitive_l KpN hu) β images.member ξ hξB
-  obtain_dep ⟨bκ, _, hξb⟩ := fk.1.2.2 ξ.val ((carrier₀ ξ.val).mpr ⟨ξ.property, hξU₀⟩)
-  obtain_dep ⟨κ', _, hκj⟩ := embed.1.1.2.2 bκ (fk.1.output_mem_of_pairMember hξb)
-  obtain_dep ⟨a, Dκ, fκ, ffκ, fcκ, fvκ⟩ := constants bκ κ' hκj
+  haveₛ⟨bκ, _, hξb⟩ := fk.1.2.2 ξ.val ((carrier₀ ξ.val).mpr ⟨ξ.property, hξU₀⟩)
+  haveₛ⟨κ', _, hκj⟩ := embed.1.1.2.2 bκ (fk.1.output_mem_of_pairMember hξb)
+  haveₛ⟨a, Dκ, fκ, ffκ, fcκ, fvκ⟩ := constants bκ κ' hκj
   haveₛ hθκ := compare .. ((images.constants ξ θ hξB).mpr hξθ) hξb ffκ fcκ fvκ
   have support E (hE : Rd_entry_d E l W) : Rd_entry_d E κ' W := by
-    obtain_dep ⟨x, hxl, hxE⟩ := (pred ℓ.val l hℓl E).mp hE
+    haveₛ⟨x, hxl, hxE⟩ := (pred ℓ.val l hℓl E).mp hE
     let x' : N₀.Domain := ⟨x, ((carrier x).mp (ft.1.input_mem_of_pairMember hxE)).1⟩
     exact (pred θ.val κ' hθκ E).mpr ⟨x, bound x' hxl, hxE⟩
-  obtain_dep ⟨κ₀, _, hξκ⟩ := fi.1.2.2 ξ.val ((dc ξ.val).mpr ⟨ξ.property, hξU⟩)
+  haveₛ⟨κ₀, _, hξκ⟩ := fi.1.2.2 ξ.val ((dc ξ.val).mpr ⟨ξ.property, hξU⟩)
   have hξt := ((res.2 ξ.val κ₀).mp hξκ).2
   have below : Rd_entry_d κ₀ l W := (pred ℓ.val l hℓl κ₀).mpr ⟨ξ.val, actual.above, hξt⟩
   have moved : κ₀ ≠ κ' := by
@@ -713,7 +713,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     exact KP.mem_irrefl_d hN θ (eq' ▸ bound ξ actual.above)
   let ψ : BinarySchema 1 := { code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let η : Env M 1 := ⟨fun _ => S₀, fun _ => S₀⟩
-  obtain_dep ⟨cD, R_D, cut, rel⟩ := smdl_exists_l I hZF ψ η ⟨ξ.val, (dc ξ.val).mpr ⟨ξ.property, hξU⟩⟩
+  haveₛ⟨cD, R_D, cut, rel⟩ := smdl_exists_l I hZF ψ η ⟨ξ.val, (dc ξ.val).mpr ⟨ξ.property, hξU⟩⟩
   have read x y : Rd_entry_d x y R_D ↔ M.mem x D ∧ M.mem y D ∧ Rd_entry_d x y S₀ :=
     (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have atoms x y E P (hx : Rd_entry_d x E u) (hy : Rd_entry_d y P u) :
@@ -721,9 +721,9 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     apply (read x y).trans
     exact ⟨fun h => (prev y P hy E).mpr ⟨x, h.2.2, hx⟩, fun h => by
       chaseₛ [prev]⟩
-  obtain_dep ⟨_, regular, _⟩ := fillₛ sc_v_inaccessible_up_l via []
+  haveₛ⟨_, regular, _⟩ := sc_v_inaccessible_up_l via []
   -- 原规则保留同一个低秩层与固定证明；这里只代入实际坐标条款。
-  obtain_dep ⟨P, rankP, hPβ, fix⟩ := images.fixed
+  haveₛ⟨P, rankP, hPβ, fix⟩ := images.fixed
   have hPU := (v_transitive_l KpN hu) β images.member P hPβ
   have fixed := fix (actual.coherent.source_l KpN X') actual.atoms (actual.normal.source_l X') (by
     intro n a V D B hn ha ds haV _ sub haB
@@ -759,7 +759,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       It_lower_d I γ Y S bκ ∧ It_lower_d I γ C W κ₀ ∧
       ∃ h₀ h₁ z₀ z₁, Rr_layer_d I γ Y S h₀ z₀ ∧ Rr_layer_d I γ C W h₁ z₁ ∧
         ∀ x b, Rd_entry_d x b z₀ → ∀ E, Rd_entry_d x E z₁ ↔ Rd_entry_d b E j := by
-    obtain_dep ⟨b, z₀, layer, low⟩ := lower
+    haveₛ⟨b, z₀, layer, low⟩ := lower
     have hbΓ := (carrier₀ b).mpr ⟨layer.member,
       oc ξ.val b ξ.property layer.member hξU₀ (fun x _ => low x)⟩
     have hbD := (dc b).mpr ⟨layer.member,
@@ -772,19 +772,19 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     have in₁ x y (hxy : Rd_entry_d x y z₀) : M.mem y D :=
       (dc y).mpr ⟨layer.injection.1.output_mem_of_pairMember hxy,
         (v_transitive_l KpN hu) ξ hξU ⟨y, layer.injection.1.output_mem_of_pairMember hxy⟩ (below x y hxy)⟩
-    obtain_dep ⟨b₀, _, hbb₀⟩ := fk.1.2.2 b hbΓ
-    obtain_dep ⟨b₁, _, hbb₁⟩ := fi.1.2.2 b hbD
-    obtain_dep ⟨s, left, ls⟩ := fillₛ layer.image_l via [fk]
-    obtain_dep ⟨t, right, rt⟩ := fillₛ layer.image_l via [fi]
+    haveₛ⟨b₀, _, hbb₀⟩ := fk.1.2.2 b hbΓ
+    haveₛ⟨b₁, _, hbb₁⟩ := fi.1.2.2 b hbD
+    haveₛ⟨s, left, ls⟩ := layer.image_l via [fk]
+    haveₛ⟨t, right, rt⟩ := layer.image_l via [fi]
     have lo₀ y (hy : Rd_entry_d y b₀ S) : Rd_entry_d y bκ S := by
-      obtain_dep ⟨x, hx, hxy⟩ := (pred₀ b b₀ hbb₀ y).mp hy
+      haveₛ⟨x, hx, hxy⟩ := (pred₀ b b₀ hbb₀ y).mp hy
       exact (pred₀ ξ.val bκ hξb y).mpr ⟨x, low x hx, hxy⟩
     have lo₁ E (hE : Rd_entry_d E b₁ W) : Rd_entry_d E κ₀ W := by
-      obtain_dep ⟨x, hx, hxE⟩ := (prev b b₁ hbb₁ E).mp hE
+      haveₛ⟨x, hx, hxE⟩ := (prev b b₁ hbb₁ E).mp hE
       exact (prev ξ.val κ₀ hξκ E).mpr ⟨x, low x hx, hxE⟩
     refine_pack ⟨⟨b₀, s, left, lo₀⟩, ⟨b₁, t, right, lo₁⟩, b₀, b₁, s, t, left, right, ?_⟩
     intro x y hxy E
-    obtain_dep ⟨a, hxa, hay⟩ := (ls x y).mp hxy
+    haveₛ⟨a, hxa, hay⟩ := (ls x y).mp hxy
     apply Iff.trans ?_ (ord_fix a y E (layer.injection.1.output_mem_of_pairMember hxa) (below x a hxa) hay)
     exact (rt x E).trans ⟨fun ⟨a', hxa', haE⟩ => layer.injection.1.1.2 x a' a hxa' hxa ▸ haE,
       fun haE => ⟨a, hxa, haE⟩⟩
@@ -803,7 +803,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     have hVU₀ := finite.transitive β hβU₀ V₀ hVβ
     have haU := (v_transitive_l KpN hu) β images.member a₀ haβ
     have hVU := (v_transitive_l KpN hu) β images.member V₀ hVβ
-    obtain_dep ⟨F₀, hFβ, cert⟩ := KP.v_history_inside_l hN rankB hα haβ hVβ rk
+    haveₛ⟨F₀, hFβ, cert⟩ := KP.v_history_inside_l hN rankB hα haβ hVβ rk
     have rankU : Vr_d U a₀ V₀ :=
       ⟨V₀, F₀, hVU, (v_transitive_l KpN hu) β images.member F₀ hFβ, fun x _ => cert x⟩
     have in₀ x y (hxy : Rd_entry_d x y t) : M.mem y Γ :=
@@ -818,12 +818,12 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       (dc y).mpr ⟨height₀.injection.1.output_mem_of_pairMember hxy,
         (v_transitive_l KpN hu) a₀ haU ⟨y, height₀.injection.1.output_mem_of_pairMember hxy⟩
           ((height₀.image y).mpr ⟨x, height₀.injection.1.input_mem_of_pairMember hxy, hxy⟩)⟩
-    obtain_dep ⟨b₀, _, e₀⟩ := fk.1.2.2 V ((carrier₀ V).mpr ⟨layer₀.member, hVU₀⟩)
-    obtain_dep ⟨b₁, _, e₁⟩ := fi.1.2.2 V ((dc V).mpr ⟨layer₀.member, hVU⟩)
-    obtain_dep ⟨a₁, _, e₂⟩ := fi.1.2.2 a ((dc a).mpr ⟨height₀.member, haU⟩)
-    obtain_dep ⟨t₀, left, g₀⟩ := fillₛ layer₀.image_l via [fk]
-    obtain_dep ⟨t₁, right, g₁⟩ := fillₛ layer₀.image_l via [fi]
-    obtain_dep ⟨s₁, height₁, _⟩ := fillₛ height₀.image_l via []
+    haveₛ⟨b₀, _, e₀⟩ := fk.1.2.2 V ((carrier₀ V).mpr ⟨layer₀.member, hVU₀⟩)
+    haveₛ⟨b₁, _, e₁⟩ := fi.1.2.2 V ((dc V).mpr ⟨layer₀.member, hVU⟩)
+    haveₛ⟨a₁, _, e₂⟩ := fi.1.2.2 a ((dc a).mpr ⟨height₀.member, haU⟩)
+    haveₛ⟨t₀, left, g₀⟩ := layer₀.image_l via [fk]
+    haveₛ⟨t₁, right, g₁⟩ := layer₀.image_l via [fi]
+    haveₛ⟨s₁, height₁, _⟩ := height₀.image_l via []
     have rk₁ := rr_native_rank_value_l I nx next.2.1
       (nextExt.native_l I next.2.1) U a₀ V₀ (v_transitive_l KpN hu)
       dc fi full prev targetClosed haU hVU e₂ e₁
@@ -832,7 +832,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       ⟨And.right, fun ⟨y, hxy, hyE⟩ => ⟨hq.1.1.input_mem_of_pairMember hxy, y, hxy, hyE⟩⟩⟩
     apply prior.extend_l (ZF.modelsKP hZF) ext left height₁ right rk₁ (comp := square)
     intro x b hxb E
-    obtain_dep ⟨y, hxy, hyb⟩ := (g₀ x b).mp hxb
+    haveₛ⟨y, hxy, hyb⟩ := (g₀ x b).mp hxb
     have hyP := sub ⟨y, layer₀.injection.1.output_mem_of_pairMember hxy⟩
       ((layer₀.image y).mpr ⟨x, layer₀.injection.1.input_mem_of_pairMember hxy, hxy⟩)
     apply Iff.trans ?_ (fillₛ keep .. E hyP hyb)
@@ -849,7 +849,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     refine ⟨certificate.schemas.separation, fun _ ρ => ?_⟩
     let σ : Env (rt_model_l U nu) 0 := ⟨ρ.bound, ρ.free⟩
     balance [Iff.mp, smem_formula_l, (sc_algebra_models_l nativeCut σ)]
-  obtain_dep ⟨nativeFinite, cutExt, cutAlgebra, cutFinite⟩ := fillₛ er_cut_closure_l via
+  haveₛ⟨nativeFinite, cutExt, cutAlgebra, cutFinite⟩ := er_cut_closure_l via
     [regular.isLimitOrdinal, source.omega, sourceTheory.algebra_l KpN hN (v_transitive_l KpN hu) mu]
   haveₛ cutTheory := rr_cut_models_l via [cut.2.1, nativeCut]
   -- 保留同一自然数坐标图；只把其值域读为新秩段的对象码。
@@ -884,13 +884,13 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     have hx := numbers.injection.1.output_mem_of_pairMember hnx
     exact (carrier₀ x).mpr ⟨hx, finite.transitive w finite.omega_mem ⟨x, hx⟩
       ((numbers.image x).mpr ⟨n, numbers.injection.1.input_mem_of_pairMember hnx, hnx⟩)⟩
-  obtain_dep ⟨w₀, _, hww₀⟩ := fk.1.2.2 w.val ((carrier₀ w.val).mpr ⟨w.property, finite.omega_mem⟩)
-  obtain_dep ⟨w₁, _, hww₁⟩ := fi.1.2.2 w.val hwD
-  obtain_dep ⟨z₀, oldNumbers, oldGraph⟩ := fillₛ numbers.image_l via [fk]
-  obtain_dep ⟨z₁, newNumbers, newGraph⟩ := fillₛ numbers.image_l via [fi]
+  haveₛ⟨w₀, _, hww₀⟩ := fk.1.2.2 w.val ((carrier₀ w.val).mpr ⟨w.property, finite.omega_mem⟩)
+  haveₛ⟨w₁, _, hww₁⟩ := fi.1.2.2 w.val hwD
+  haveₛ⟨z₀, oldNumbers, oldGraph⟩ := numbers.image_l via [fk]
+  haveₛ⟨z₁, newNumbers, newGraph⟩ := numbers.image_l via [fi]
   have omegaEdge := (commute w w w₀ w₁ hwβ hwU images.numbers.1 hww₀).mp hww₁
   have numeric n x (hnx : Rd_entry_d n x z₀) y : Rd_entry_d n y z₁ ↔ Rd_entry_d x y j := by
-    obtain_dep ⟨m, hnm, hmx⟩ := (oldGraph n x).mp hnx
+    haveₛ⟨m, hnm, hmx⟩ := (oldGraph n x).mp hnx
     let m' : N₀.Domain := ⟨m, numbers.injection.1.output_mem_of_pairMember hnm⟩
     have hm : N₀.mem m' w :=
       (numbers.image m).mpr ⟨n, numbers.injection.1.input_mem_of_pairMember hnm, hnm⟩
@@ -920,28 +920,28 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     have hmw : N₀.mem m w := (numbers.image m.val).mpr ⟨n, hn, hnm⟩
     haveₛ hdB := space_mem via []
     have hdX := source.transitive β hβX d₀ hdB
-    obtain_dep ⟨f, fn, id⟩ := fn0_identity_l hN d₀
+    haveₛ⟨f, fn, id⟩ := fn0_identity_l hN d₀
     have ff := fn.mono_target_l (nativeTrans d₀ hdB)
-    obtain_dep ⟨Q, hQ, dq, bq⟩ := v_joint_bound_l KpN rank hdX hβX
+    haveₛ⟨Q, hQ, dq, bq⟩ := v_joint_bound_l KpN rank hdX hβX
     have hfX := v_relation_mem_l KpN rank height hQ (fun x hx => by
-      obtain_dep ⟨s, hs, y, hy, pair⟩ := ff.1 x hx
+      haveₛ⟨s, hs, y, hy, pair⟩ := ff.1 x hx
       balance via [])
     have data := code
-    obtain_dep ⟨i, m₀, _, fα, him, fnα, grα⟩ := data
+    haveₛ⟨i, m₀, _, fα, him, fnα, grα⟩ := data
     let m' : N₀.Domain := ⟨m₀, numbers.injection.1.output_mem_of_pairMember him⟩
-    obtain_dep ⟨B, fm⟩ := (rf_fun_native_l I nx hN.1 m' b₀).mp fnα
+    haveₛ⟨B, fm⟩ := (rf_fun_native_l I nx hN.1 m' b₀).mp fnα
     have em := congrArg (fun x : N₀.Domain => x.val) (fm.domain_eq_l hN.1 fb)
     have him : Rd_entry_d i m.val z := em ▸ him
-    obtain_dep ⟨_, _, _, inj⟩ := (system.indices a₀).mp ha₀
+    haveₛ⟨_, _, _, inj⟩ := (system.indices a₀).mp ha₀
     have inj' := (numbers.function_injective_l hZF hN.1 m ℓ b₀ him fb
       (fα.mono_target_l (fun x hx => ((length x).mp hx).1)) grα).mp inj
     have hbJ := (indices b₀).mpr ⟨m, hmw, fb, inj'⟩
-    obtain_dep ⟨x, pair⟩ := KpN.total b₀ f
+    haveₛ⟨x, pair⟩ := KpN.total b₀ f
     have hx := pool.node_l hN (source.finite_l hN) hmw hbJ fb space hdX hfX ff pair
     have hxb := images.coordinates (actual.coherent.source_l KpN X') actual.atoms (actual.normal.source_l X')
       x b₀ f hx pair (fun s y h => ((id s y).mp h).2)
     -- 原恒等函数展开为背景恒等图，再与同一个 k 复合。
-    obtain_dep ⟨F, fF, diagonal⟩ := fn0_identity_l (ZF.modelsKP hZF) D₀
+    haveₛ⟨F, fF, diagonal⟩ := fn0_identity_l (ZF.modelsKP hZF) D₀
     have into x (hx : M.mem x D₀) : M.mem x Γ := (carrier₀ x).mpr ⟨((dc₀ x).mp hx).1,
       finite.transitive β hβU₀ ⟨x, ((dc₀ x).mp hx).1⟩ (nativeTrans d₀ hdB _ ((dc₀ x).mp hx).2)⟩
     have fF := fF.mono_target_l into
@@ -950,7 +950,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       exact ⟨fun ⟨hs, eq⟩ => ⟨((dc₀ s.val).mp hs).2, Subtype.ext eq⟩,
         fun ⟨hs, eq⟩ => ⟨(dc₀ s.val).mpr ⟨s.property, hs⟩, congrArg (fun x : N₀.Domain => x.val) eq⟩⟩
     have comp : Cp0_d D₀ Γ Y F k t₀ := ⟨ft₀, fun s hs => by
-      obtain_dep ⟨y, hy, hsy⟩ := ft₀.2.1 s hs
+      haveₛ⟨y, hy, hsy⟩ := ft₀.2.1 s hs
       exact ⟨s, into s hs, y, hy, (diagonal s s).mpr ⟨hs, rfl⟩, ((rt₀.2 s y).mp hsy).2, hsy⟩⟩
     have value := Er_eval_d.write_l hZF nx hN.1 x b₀ f d₀ β code ff pair dc₀ fF graph comp repr
     have hxD := (nodes x.val).mpr ⟨x.property, hx⟩
@@ -961,21 +961,21 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
   have representations : ∀ E, M.mem E C → ∃ b d f a F, M.mem b D ∧ Rf_fun_d I Y S d f ∧
       Rd_entry_d b a u ∧ Rd_entry_d f F j ∧ Rf_val_d I C W a E F := by
     intro E hE
-    obtain_dep ⟨x, hxE⟩ := (limit.range E).mp hE
+    haveₛ⟨x, hxE⟩ := (limit.range E).mp hE
     have hx := (limit.projection.bound_l hxE).1
-    obtain_dep ⟨a₀, B, pair, _⟩ := (system.nodes x).mp hx
+    haveₛ⟨a₀, B, pair, _⟩ := (system.nodes x).mp hx
     have ha := (system.projection.bound_l ((system.index x a₀ B pair).mpr hx)).2
-    obtain_dep ⟨n, m, b₀, d₀, D₀, t₀, y₀, a₁, hn, hnm, code, fb, space, dc₀, ft₀, rt₀, _, repr, law, cover, _⟩ :=
+    haveₛ⟨n, m, b₀, d₀, D₀, t₀, y₀, a₁, hn, hnm, code, fb, space, dc₀, ft₀, rt₀, _, repr, law, cover, _⟩ :=
       system.application_l hZF hω model ext parentTheory parentCollection nx hN U₀ w ξ ℓ e
         numbers finite powers carrier₀ oc fk image₀ pred₀ closed currentSmall hξU₀ length diagram limit next constants ha ownerLocal
-    obtain_dep ⟨f, g, ff, graph, value⟩ := cover x B E pair hxE
+    haveₛ⟨f, g, ff, graph, value⟩ := cover x B E pair hxE
     have image := coordinate m b₀ d₀ ha hn hnm code fb space dc₀ ft₀ rt₀ repr
     balance via [embed.1.1.2.2 f (ff.mem_l I)]
 
   let C₀ := smdl_structure_l I (R := W) next.2.1
   let η : Env C₀ 0 := ⟨Fin.elim0, fun _ => ⟨w₁, newNumbers.member⟩⟩
   have ec := nextExt.native_l I next.2.1
-  obtain_dep ⟨pair, union⟩ := sc_pair_union_l ec η (targetTheory.algebra next.2.1 η)
+  haveₛ⟨pair, union⟩ := sc_pair_union_l ec η (targetTheory.algebra next.2.1 η)
   refine_pack ⟨U, hu, nativeFinite, ⟨cU, R_U, mu, sourceTheory⟩,
     sourceSmall, l, H₂, D, u, common, targetSmall, commute, P, rankP, keep,
     κ₀, bκ, κ', hξκ, hξb, hκj, below, support, moved, support κ₀ below, ord₀, ord₁, ord₂, ord_fix, low_img, anchor_step,
@@ -986,7 +986,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l cutTheory))) (KP.exists_union (ZF.modelsKP (ZFC.models_zf_l cutTheory))) hω (fun _ h => h)), countable,
     w₀, w₁, z₀, z₁, hww₀, hww₁, omegaEdge, oldNumbers, newNumbers, oldGraph, newGraph, numeric, sequences, countableImage, ?_, representations, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a₀ ha
-    obtain_dep ⟨n, m, b₀, d₀, D₀, t₀, y₀, a₁, hn, hnm, code, fb, space, dc₀, ft₀, rt₀, hdy, repr, law, _, seed, bounded⟩ :=
+    haveₛ⟨n, m, b₀, d₀, D₀, t₀, y₀, a₁, hn, hnm, code, fb, space, dc₀, ft₀, rt₀, hdy, repr, law, _, seed, bounded⟩ :=
       system.application_l hZF hω model ext parentTheory parentCollection nx hN U₀ w ξ ℓ e
         numbers finite powers carrier₀ oc fk image₀ pred₀ closed currentSmall hξU₀ length diagram limit next constants ha ownerLocal
     exact_pack ⟨n, m, b₀, d₀, D₀, t₀, y₀, a₁, hn, hnm, code, fb, space, dc₀, ft₀, rt₀, hdy, repr,
@@ -1002,8 +1002,8 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
   · intro n a hn fa
     exact newNumbers.finite_function_l hZF ec pair union hω (fun _ h => h) hn fa
   · intro v t rootNumbers seq A hA
-    obtain_dep ⟨B, fs⟩ := ((sequences v t rootNumbers seq).2.2.2).space_l I hA
-    obtain_dep ⟨A₀, K₀, B₀, p₀, domain, space, carrier, bij, graph, _⟩ :=
+    haveₛ⟨B, fs⟩ := ((sequences v t rootNumbers seq).2.2.2).space_l I hA
+    haveₛ⟨A₀, K₀, B₀, p₀, domain, space, carrier, bij, graph, _⟩ :=
       newNumbers.finite_codes_l hZF ec pair union hω (⟨A, hA⟩ : C₀.Domain) ⟨B, fs.mem_l⟩ fs
     exact_pack ⟨B, A₀, K₀, B₀, p₀, fs, domain, space, carrier, bij, graph⟩
   · refine_pack ⟨A', Q', Y', e', D₁, Γ₁, s, v, t, owned, nodes, carrier, sf, nativeGraph, vf,
@@ -1012,8 +1012,8 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     let H₀ : C₀.Domain := ⟨H₁, embed.1.1.output_mem_of_pairMember hbH⟩
     have ht : C₀.TransitiveSet H₀ := by
       intro x hx y hy
-      obtain_dep ⟨a, _, hax⟩ := (image x.val).mp hx
-      obtain_dep ⟨b, _, hby⟩ := (pred a x.val hax y.val).mp hy
+      haveₛ⟨a, _, hax⟩ := (image x.val).mp hx
+      haveₛ⟨b, _, hby⟩ := (pred a x.val hax y.val).mp hy
       exact (image y.val).mpr ⟨b, ft.1.input_mem_of_pairMember hby, hby⟩
     let nv : Nonempty {x : C₀.Domain // C₀.mem x H₀} :=
       ⟨⟨⟨l, ft.1.output_mem_of_pairMember hℓl⟩,
@@ -1035,7 +1035,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       have ready : It_source_d hZF ω o := ⟨hω, C, W, w₁, K, z₁, next, core, newNumbers⟩
       refine ⟨K, core, ready, ?_⟩
       intro α i T₀ Q₀ G₀ E₀ k₀ o₀ tree step owned parent origin
-      obtain_dep ⟨β, T₁, Q₁, G₁, E₁, nextTree, extension, node, edge, operation, compose⟩ :=
+      haveₛ⟨β, T₁, Q₁, G₁, E₁, nextTree, extension, node, edge, operation, compose⟩ :=
         it_apply_l hZF active tree step owned parent ready
       have square : It_comp_d q j q' := ⟨root.1.1.1.1, fun x E => (rootGraph x E).trans
         ⟨And.right, fun ⟨y, hxy, hyE⟩ => ⟨hq.1.1.input_mem_of_pairMember hxy, y, hxy, hyE⟩⟩⟩
@@ -1048,7 +1048,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     constructor
     · intro v t rootNumbers seq collapse
       have nextSeq := (sequences v t rootNumbers seq).2.2.2
-      obtain_dep ⟨K, fs⟩ := nextSeq.space_l I newNumbers.member
+      haveₛ⟨K, fs⟩ := nextSeq.space_l I newNumbers.member
       have hwH := (full w₁).mpr ⟨w.val, (dc w.val).mpr ⟨w.property, hwU⟩, hww₁⟩
       have core := Er_source_d.of_layer_l I (ZF.modelsKP hZF) hω nextExt newNumbers
         (targetSmall w₁ newNumbers.member hwH) fs targetTheory targetCollection nextSeq
@@ -1104,16 +1104,16 @@ theoremₛ It_local_d.raw_rank_source_l {ω c₁ N S₀}
     · exact fun m A f hm sub fn => sc_finite_function_l hN source.omega trans₀ algebra.pair algebra.union hw₀ sub hm fn
     · intro A m hA hm
       obtainₛ D, space := ⟪m ⟶ A⟫ using J
-      obtain_dep ⟨B, hB, mB, aB⟩ := v_joint_bound_l J rank₀ (trans₀ w hw₀ m hm) hA
+      haveₛ⟨B, hB, mB, aB⟩ := v_joint_bound_l J rank₀ (trans₀ w hw₀ m hm) hA
       have hD : N₀.mem D U₀ := v_relations_mem_l J rank₀ limit₀ hB (fun f hf p hp => by
         have fn := (space f).mp hf
-        obtain_dep ⟨x, y, pair⟩ := fn.1.1 p hp
+        haveₛ⟨x, y, pair⟩ := fn.1.1 p hp
         exact ⟨x, mB x (fn.input_mem_of_pairMember ⟨p, pair, hp⟩),
           y, aB y (fn.output_mem_of_pairMember ⟨p, pair, hp⟩), pair⟩)
       exact ⟨D, hD, fun f => (space f).trans ⟨fn0_of_function_l hN, fn0_function_l hN⟩⟩
   have products (m d : N₀.Domain) (hm : N₀.mem m w) (space : Ep_space_d ξ m d) :
       ∃ P : N₀.Domain, N₀.mem P U₀ ∧ N₀.IsCartesianProduct J P d β := by
-    obtain_dep ⟨D, hD, ds⟩ := finite.spaces ξ m hκ₀ hm
+    haveₛ⟨D, hD, ds⟩ := finite.spaces ξ m hκ₀ hm
     have eq := hN.1.eq_of_same_members D d (fun f => (ds f).trans (space f).symm)
     obtainₛ P, prod := ⟪d × β⟫ using J
     exact ⟨P, ZF.v_product_mem_l J (ZFC.models_zf_l ground) rank₀ limit₀ (eq ▸ hD) hβ prod, prod⟩
@@ -1179,8 +1179,8 @@ theoremₛ It_local_d.raw_self_l {ω c₁ N S₀}
   have small : Rr_small_d I N S₀ X'.val := by
     intro b hb _
     let b₀ : N₀.Domain := ⟨b,hb⟩
-    obtain_dep ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l ground J b₀
-    obtain_dep ⟨g,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal native J ord fn onto
+    haveₛ⟨μ,f,ord,fn,onto⟩ := ZFC.ordinal_enum_l ground J b₀
+    haveₛ⟨g,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal native J ord fn onto
     apply (rf_small_native_l I nx b₀).mpr
     simp only [sc_small_m,Formula.satisfies_exists_iff]
     exact ⟨μ,g,by balance [Iff.mpr, sc_index_sat_l, Sc_index_d.of_injection_l]⟩

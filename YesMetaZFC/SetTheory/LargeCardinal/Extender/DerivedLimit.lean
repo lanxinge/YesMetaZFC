@@ -28,7 +28,7 @@ theoremₛ Ep_limit_d.factor_l (hZF) {ω δ X A Y B j κ k K R L S F}
     (hSY : M.MemberSubset S Y) (hF : Es_family_d (kp_pair_l (ZF.modelsKP hZF)) j κ L S F)
     (limit : Ep_limit_d hZF ω κ L X R F) :
     Ep_derived_limit_d hZF ω κ L X R F j Y := by
-  obtain_dep ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse⟩ := limit
+  haveₛ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse⟩ := limit
   haveₛ factor := ee_factor_l via []
   haveₛ comparison := ep_comparison_l via [source.omega, source.transitive]
   exact_pack ⟨J, O, Z, D, p, T, V, q, c, C, W, system, limit, code, wf, elem, collapse,
@@ -47,14 +47,14 @@ theoremₛ woodin_extender_l (hZFC : M.Models ZFC) {δ}
         Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R ∧ Ep_derived_limit_d hZF ω κ L V R F j N := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨ω, V, hω, hV, all⟩ := woodin_short_l hZF hd
-  obtain_dep ⟨ω₀, _, hω₀, hωδ, hr, hstrong, _⟩ := hd
+  haveₛ⟨ω, V, hω, hV, all⟩ := woodin_short_l hZF hd
+  haveₛ⟨ω₀, _, hω₀, hωδ, hr, hstrong, _⟩ := hd
   have eqω := hω₀.eq_l hZF.1 hω
   subst ω₀
   refine ⟨ω, V, hω, hV, fun A hA => ?_⟩
-  obtain_dep ⟨κ, hκ, family⟩ := all A hA
+  haveₛ⟨κ, hκ, family⟩ := all A hA
   refine ⟨κ, hκ, fun L hL hκL => ?_⟩
-  obtain_dep ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he, derived⟩ := family L hL hκL
+  haveₛ⟨ν, N, B, j, W, k, S, F, K, E, hw, hLν, hLk, hS, hSN, hK, hF, short, he, derived⟩ := family L hL hκL
   obtain ⟨R, source⟩ := ep_regular_source_l hZFC hω hωδ hr hV hκ
     (short.critical.1.transitive ω short.uncountable) hK
   exact_pack ⟨ν, N, B, j, W, k, S, F, K, E, R, hw, hLν, hLk, hS, hSN, hF, short, he, derived, source,

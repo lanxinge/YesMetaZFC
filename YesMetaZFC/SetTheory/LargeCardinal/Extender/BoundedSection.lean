@@ -26,7 +26,7 @@ variable {E₀ q₀ r₀ t₀ t₁ y₀ y₁ z₀ z₁ x₀ x₁ p₀ p₁ q₁ 
 def Ew_repeat_d (l : M.Models KP) (ω W Y₀ P Y' P' Y Q X A V T₀ d ζ : M.Domain) : Prop :=
   ∀ E, M.CardinalLessOrEqual (kp_pair_l l) E ω → ∀ Φ : List Lr_formula,
     ∃ N₀ τ U B₀ U' B₁ T δ j₀ g, Lr_map_d l ω N₀ τ Φ ∧ M.CardinalLessOrEqual (kp_pair_l l) N₀ ω ∧
-      (∀ y, M.mem y E → ∃ x, Rd_entry_d x y τ) ∧ Lr_sections_d l ω τ ∧ Lr_choices_d N₀ ∧
+      (∀ y, M.mem y E → ∃ x, Rd_entry_d x y τ) ∧ Lr_sections_d l ω τ ∧ Lr_choices_d N₀ ∧ Ek_hull_d N₀ ∧
       Lr_pair_d l ω ω Y' P' Y Q T₀ ζ τ U B₀ U' B₁ T δ j₀ g ∧
       ∀ p₀, M.mem p₀ N₀ → ∃ e, Rdg_small_d l ω N₀ e U B₀ U' B₁ T δ p₀ ∧
         ∀ φ : Formula 1 1, φ.FreeClosed → Rh_holds_d W e φ →
@@ -56,7 +56,7 @@ theoremₛ Ew_section_d.bounded_l (yy : Rd_entry_d Y₀ Y' σ) (ty : M.Transitiv
       Ew_repeat_d k ω W Y₀ P Y' P' Y Q X A V T₀ d ζ := by
   have tw := ZF.h_transitive_l I Z hh
   have dv := ((ht d).mp db).1
-  obtain_dep ⟨P,P',Q,left,right,pp,level,fin,same,qy,ty',sub,first,second,mark⟩ :=
+  haveₛ⟨P,P',Q,left,right,pp,level,fin,same,qy,ty',sub,first,second,mark⟩ :=
     sec.roots_l Z tn tw cn (spred_s1_of_emb_l I Z hw emb) vv res lv dv low yy ty vy
   have ends : (V = X ∧ T₀ = Y) ∨ Rd_entry_d V T₀ j :=
     sec.endpoint.imp And.right (fun h => h.2.2.1)

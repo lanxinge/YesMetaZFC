@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.ConditionTheory
 import YesMetaZFC.SetTheory.Pmax.Hull.BranchRecursion
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.KP.Sigma1Graph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由部分选择函数树得到条件内部的统一选择 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -15,13 +16,13 @@ theoremₛ co_bounded_graph_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) 
     ∃ F, Fn0_d A B F ∧ ∀ x y, Rd_entry_d x y F ↔ M.mem x A ∧ φ.toBinarySchema.denote ρ x y := by
   let ψ := S1_binary.of_delta0 φ
   have sat x y := S1_binary.of_delta0_sat_l φ ρ x y
-  obtain_dep ⟨F,spec⟩ := KP.s1_graph_l K ψ ρ A
+  haveₛ⟨F,spec⟩ := KP.s1_graph_l K ψ ρ A
     (fun x hx => (total x hx).imp fun y h => (sat x y).mpr h.2)
     (fun x hx y z hy hz => unique x hx y z ((sat x y).mp hy) ((sat x z).mp hz))
   have read x y : Rd_entry_d x y F ↔ M.mem x A ∧ φ.toBinarySchema.denote ρ x y := by
     refine ⟨fun ⟨p,tag,pF⟩ => ?_,fun ⟨xA,h⟩ => ?_⟩
     · chaseₛ
-    · obtain_dep ⟨p,tag⟩ := (kp_pair_l K).total x y
+    · haveₛ⟨p,tag⟩ := (kp_pair_l K).total x y
       exact ⟨p,tag,(spec p).mpr ⟨x,xA,y,(sat x y).mpr h,tag⟩⟩
   refine ⟨F,⟨?_,fun x hx => (total x hx).imp fun y h => ⟨h.1,(read x y).mpr ⟨hx,h.2⟩⟩,
     fun x hx y _ z _ xy xz => unique x hx y z ((read x y).mp xy).2 ((read x z).mp xz).2⟩,read⟩
@@ -45,14 +46,14 @@ theoremₛ co_ordinal_bounded_choice_l (K) {A B R ν e}
     simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l K.1]
     rfl
-  obtain_dep ⟨F,fn,spec⟩ := co_bounded_graph_l K δ ρ (A := A) (B := B) (by
+  haveₛ⟨F,fn,spec⟩ := co_bounded_graph_l K δ ρ (A := A) (B := B) (by
     intro x xA
     obtainₛ U, u := ⟪i ∈ ν | ∃ y ∈ B, rd_entry0_sat_l(i, y, e) ∧ rd_entry0_sat_l(x, y, R)⟫ via₀ K
-    obtain_dep ⟨y,yB,xy⟩ := total x xA
-    obtain_dep ⟨i,iν,iy⟩ := bij.2 y yB
-    obtain_dep ⟨j,jU,min⟩ := ord.wellOrder.least U (fun k kU => ((u k).mp kU).1)
+    haveₛ⟨y,yB,xy⟩ := total x xA
+    haveₛ⟨i,iν,iy⟩ := bij.2 y yB
+    haveₛ⟨j,jU,min⟩ := ord.wellOrder.least U (fun k kU => ((u k).mp kU).1)
       ⟨i,(u i).mpr ⟨iν,⟨y,yB,iy,xy⟩⟩⟩
-    obtain_dep ⟨b,bB,jb,xb⟩ := ((u j).mp jU).2
+    haveₛ⟨b,bB,jb,xb⟩ := ((u j).mp jU).2
     have jν := ((u j).mp jU).1
     refine ⟨b,bB,(read x b).mpr ⟨xb,j,jν,jb,fun k kj c cB kc xc => ?_⟩⟩
     have kν := ord.transitive j jν k kj
@@ -60,29 +61,29 @@ theoremₛ co_ordinal_bounded_choice_l (K) {A B R ν e}
     · exact KP.mem_irrefl_d K j ((K.1.eq_of_same_members j k eq).symm ▸ kj)
     · balance [KP.mem_irrefl_d, ord.wellOrder.linear.trans]) (by
     intro x _ y z hy hz
-    obtain_dep ⟨xy,i,iν,iy,mi⟩ := (read x y).mp hy
-    obtain_dep ⟨xz,j,jν,jz,mj⟩ := (read x z).mp hz
+    haveₛ⟨xy,i,iν,iy,mi⟩ := (read x y).mp hy
+    haveₛ⟨xz,j,jν,jz,mj⟩ := (read x z).mp hz
     rcases ord.wellOrder.linear.compare i iν j jν with eq | ij | ji
     · exact bij.1.1.1.2 j y z ((K.1.eq_of_same_members i j eq) ▸ iy) jz
     · exact (mj i ij y (by chaseₛ) iy xy).elim
     · exact (mi j ji z (by chaseₛ) jz xz).elim)
   refine ⟨F,fn,fun p pF => ?_⟩
-  obtain_dep ⟨x,_,y,_,tag⟩ := fn.1 p pF
-  obtain_dep ⟨q,tag',qR⟩ := ((read x y).mp ((spec x y).mp ⟨p,tag,pF⟩).2).1
+  haveₛ⟨x,_,y,_,tag⟩ := fn.1 p pF
+  haveₛ⟨q,tag',qR⟩ := ((read x y).mp ((spec x y).mp ⟨p,tag,pF⟩).2).1
   exact kpair_unique_l M K.1 tag' tag ▸ qR
 
 /-- 在 KP 内把注入自然数的旧图右移一位，给新末点留出零。 -/
 theoremₛ co_hartogs_omega_limit_l (K) {ω κ}
     (hw : M.IsOmega ω) (hk : M.IsHartogsNumber (kp_pair_l K) κ ω) : M.IsLimitOrdinal κ := by
   let I := kp_pair_l K
-  obtain_dep ⟨z,zero,zω⟩ := hw.1.1
+  haveₛ⟨z,zero,zω⟩ := hw.1.1
   have empty := Structure.IsSequenceOfLength.empty I zero
   have zz : M.IsSetInjectionFromTo I z z ω :=
     ⟨⟨empty.2.1,empty.2.2,fun x zx => (zero x zx).elim⟩,fun _ _ _ ⟨p,_,pz⟩ _ => (zero p pz).elim⟩
   refine ⟨hk.1,⟨z,(hk.2 z empty.1).mpr ⟨z,zz⟩⟩,?_⟩
   intro a aκ
-  obtain_dep ⟨s,os,sa⟩ := KP.ordinal_successor_l K (hk.1.mem aκ)
-  obtain_dep ⟨f,ff⟩ := (hk.2 a (hk.1.mem aκ)).mp aκ
+  haveₛ⟨s,os,sa⟩ := KP.ordinal_successor_l K (hk.1.mem aκ)
+  haveₛ⟨f,ff⟩ := (hk.2 a (hk.1.mem aκ)).mp aκ
   let δ : Delta0BinarySchema 4 := {
     code := closedₛ set! (s x z u R w) ⟪x = z ∧ s = u ∨ ∃ r ∈ w, ⌜rd_entry0_m⌝ₚ(x, r, R) ∧ ⌜KP.succ0_m⌝ₚ(s, r)⟫
     delta0 := deltaₛ .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..) (KP.succ0_delta_l ..))) }
@@ -94,11 +95,11 @@ theoremₛ co_hartogs_omega_limit_l (K) {ω κ}
     rfl
   have no x n (xn : Rd_entry_d x n f) (xa : x = a) : False :=
     KP.mem_irrefl_d K a (xa ▸ ff.1.input_mem_of_pairMember xn)
-  obtain_dep ⟨g,gf,spec⟩ := co_bounded_graph_l K δ ρ (A := s) (B := ω) (by
+  haveₛ⟨g,gf,spec⟩ := co_bounded_graph_l K δ ρ (A := s) (B := ω) (by
     intro x xs
     rcases (sa x).mp xs with xa | eq
     · chaseₛ [ff] at x as ⟨n,nω,xn⟩
-      obtain_dep ⟨m,mn,mω⟩ := hw.1.2 n nω
+      haveₛ⟨m,mn,mω⟩ := hw.1.2 n nω
       balance via []
     · exact ⟨z,zω,(read x z).mpr (.inl ⟨K.1.eq_of_same_members x a eq,rfl⟩)⟩) (by
     intro x _ y b hy hb
@@ -125,13 +126,13 @@ theoremₛ co_branch_uniform_l (K) {κ} (lim : M.IsLimitOrdinal κ)
   let η : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   have read x y : ψ.toBinarySchema.denote η x y ↔ x = y :=
     readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
-  obtain_dep ⟨e,ef,edge⟩ := co_bounded_graph_l K ψ η (A := A) (B := κ)
+  haveₛ⟨e,ef,edge⟩ := co_bounded_graph_l K ψ η (A := A) (B := κ)
     (fun x hx => ⟨x,sub x hx,(read x x).mpr rfl⟩)
     (fun x _ y z xy xz => ((read x y).mp xy).symm.trans ((read x z).mp xz))
   have inj : M.IsSetInjectionFromTo (kp_pair_l K) e A κ :=
     ⟨fn0_function_l K ef,fun x y j xj yj =>
       ((read x j).mp ((edge x j).mp xj).2).trans ((read y j).mp ((edge y j).mp yj).2).symm⟩
-  obtain_dep ⟨Y,F,ff,cert⟩ := cl_branch_collect_choice_l K lim branch φ ρ ⟨e,inj⟩ total
+  haveₛ⟨Y,F,ff,cert⟩ := cl_branch_collect_choice_l K lim branch φ ρ ⟨e,inj⟩ total
   exact ⟨F,Y,fn0_of_function_l K ff,cert⟩
 
 end YesMetaZFC.SetTheory.Pmax

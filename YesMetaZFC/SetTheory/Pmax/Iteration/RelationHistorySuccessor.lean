@@ -33,15 +33,15 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
       (∀ i t, Rd_entry_d i t A' ↔ Rd_entry_d i t A ∨ i = α ∧ t = b) ∧
       (∀ i t, Rd_entry_d i t F' ↔ Rd_entry_d i t F ∨ i = α ∧ t = f') ∧
       It_map_d G₁ ξ α u ∧ It_map_d G₂ ξ α v := by
-  obtain_dep ⟨β,U,Q₁,G₁,e₁,hβ,p,order,qs,gs,edge⟩ := it_diagram_extend_l Z hw small hα ic src dst su
-  obtain_dep ⟨β',U',Q₂,G₂,e₂,hβ',q,order',qt,gt,edge'⟩ := it_diagram_extend_l Z hw large hα iD big big' sv
+  haveₛ⟨β,U,Q₁,G₁,e₁,hβ,p,order,qs,gs,edge⟩ := it_diagram_extend_l Z hw small hα ic src dst su
+  haveₛ⟨β',U',Q₂,G₂,e₂,hβ',q,order',qt,gt,edge'⟩ := it_diagram_extend_l Z hw large hα iD big big' sv
   have βeq : β' = β := Z.1.eq_of_same_members _ _ fun i => (hβ' i).trans (hβ i).symm
   have Ueq : U' = U := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) Z.1 q.order.relation p.order.relation
     (fun i j => (order' i j).trans (order i j).symm)
   subst β' U'
-  obtain_dep ⟨A',a',as⟩ := Structure.IsSequenceOfLength.exists_append (value := b) (ZF.modelsKP Z) I
+  haveₛ⟨A',a',as⟩ := Structure.IsSequenceOfLength.exists_append (value := b) (ZF.modelsKP Z) I
     ⟨small.order.ordinal,h.marker,h.marker_domain⟩ p.order.ordinal hβ
-  obtain_dep ⟨F',j',fs⟩ := Structure.IsSequenceOfLength.exists_append (value := f') (ZF.modelsKP Z) I
+  haveₛ⟨F',j',fs⟩ := Structure.IsSequenceOfLength.exists_append (value := f') (ZF.modelsKP Z) I
     ⟨small.order.ordinal,h.factor,h.factor_domain⟩ p.order.ordinal hβ
   have no : ¬ M.mem α α := KP.mem_irrefl_d (ZF.modelsKP Z) α
   have split i (hi : M.mem i β) : M.mem i α ∨ i = α := ((hβ i).mp hi).imp id (Z.1.eq_of_same_members i α)
@@ -81,7 +81,7 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
         have en := tip h.marker_domain as jn
         subst n
         rcases split i ((a'.2.2 i).mpr ⟨m,im⟩) with hi | hi
-        · obtain_dep ⟨k,ik,comp⟩ := tip_map hi large gt ig
+        · haveₛ⟨k,ik,comp⟩ := tip_map hi large gt ig
           exact (comp.2 m b).mpr ⟨a,by balance [h.marker_move, old] ,ab⟩
         · subst i
           have em := tip h.marker_domain as im
@@ -95,10 +95,10 @@ theoremₛ il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F c X R d Y S c' X
         have en := tip h.factor_domain fs jn
         subst n
         rcases split i ((j'.2.2 i).mpr ⟨m,im⟩) with hi | hi
-        · obtain_dep ⟨g₀,ig₀,cg⟩ := tip_map hi small gs ig
-          obtain_dep ⟨k₀,ik₀,ck⟩ := tip_map hi large gt ik
-          obtain_dep ⟨x₀,xx₀,x₀y⟩ := (cg.2 x y).mp xy
-          obtain_dep ⟨z₀,zz₀,z₀w⟩ := (ck.2 z w).mp zw
+        · haveₛ⟨g₀,ig₀,cg⟩ := tip_map hi small gs ig
+          haveₛ⟨k₀,ik₀,ck⟩ := tip_map hi large gt ik
+          haveₛ⟨x₀,xx₀,x₀y⟩ := (cg.2 x y).mp xy
+          haveₛ⟨z₀,zz₀,z₀w⟩ := (ck.2 z w).mp zw
           balance [square, h.commute, old]
         · subst i
           have em := tip h.factor_domain fs im
@@ -136,16 +136,16 @@ theoremₛ il_history_append_successor_l {ω α ξ T Q G H r Q' G' A F c X R d Y
       Rd_entry_d α d' (w 4) ∧ Rd_entry_d α b (w 6) ∧ Rd_entry_d α f' (w 7) ∧
       It_map_d (w 3) ξ α u ∧ It_map_d (w 5) ξ α v ∧
       ∀ i t, Rd_entry_d i t H' ↔ Rd_entry_d i t H ∨ i = α ∧ t = s := by
-  obtain_dep ⟨r₀,z,lr,zc,e₀,e₁,e₂,e₃,frame,contains⟩ := seq.last_l Z small hs
+  haveₛ⟨r₀,z,lr,zc,e₀,e₁,e₂,e₃,frame,contains⟩ := seq.last_l Z small hs
   have eq := seq.function.2 ξ r₀ r lr last
   subst r₀
   have ez := rt_tuple_inj_l zc code
   subst z
-  obtain_dep ⟨β,U,Q₁,G₁,Q₂,G₂,A',F',e₁,e₂,hβ,p,q,paired,order,qs,qt,gs,gt,as,fs,edge,edge'⟩ :=
+  haveₛ⟨β,U,Q₁,G₁,Q₂,G₂,A',F',e₁,e₂,hβ,p,q,paired,order,qs,qt,gs,gt,as,fs,edge,edge'⟩ :=
     il_pair_successor_insert_l Z hw hs small frame.large frame.pair ic iD ia if₀ src big dst big' su sv ab inject onto atomic square
   let w : Fin 8 → M.Domain := fun i => [β,U,Q₁,G₁,Q₂,G₂,A',F'].get i
   have nf : Il_frame_d I ω β U w := ⟨fun _ h => h,fun i j => ⟨fun h => ⟨h,(p.order.bound i j h).2⟩,And.left⟩,p,q,paired⟩
-  obtain_dep ⟨s,sc⟩ := rt_tuple_exists_l (ZF.modelsKP Z) w
+  haveₛ⟨s,sc⟩ := rt_tuple_exists_l (ZF.modelsKP Z) w
   have no : ¬ M.mem α α := KP.mem_irrefl_d (ZF.modelsKP Z) α
   have oldcmp i j (hj : M.mem j α) : Rd_entry_d i j U ↔ Rd_entry_d i j T :=
     (order i j).trans ⟨fun h => h.elim id (fun h => (no (h.1 ▸ hj)).elim),Or.inl⟩
@@ -161,7 +161,7 @@ theoremₛ il_history_append_successor_l {ω α ξ T Q G H r Q' G' A F c X R d Y
     have hA := il_table_subset_l Z frame.pair.marker.1 (fun i a ia => (as i a).mpr (.inl ia))
     have hF := il_table_subset_l Z frame.pair.factor.1 (fun i a ia => (fs i a).mpr (.inl ia))
     exact Fin.cases hq (Fin.cases hg (Fin.cases hQ (Fin.cases hG (Fin.cases hA (Fin.cases hF (fun i => Fin.elim0 i))))))
-  obtain_dep ⟨H',seq',entries⟩ := seq.append_l Z small.order.ordinal sc hβ nf oldcmp oldmodel oldarrow
+  haveₛ⟨H',seq',entries⟩ := seq.append_l Z small.order.ordinal sc hβ nf oldcmp oldmodel oldarrow
     (fun i t m it mc a x hx => inc a x (contains i t m it mc a x hx))
   exact_pack ⟨H',s,w,sc,hβ,nf,seq',order,qs,⟨e₁,gs⟩,(qt α d').mpr (.inr ⟨rfl,rfl⟩),(as α b).mpr (.inr ⟨rfl,rfl⟩),
     (fs α f').mpr (.inr ⟨rfl,rfl⟩),edge,edge',entries⟩

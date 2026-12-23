@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.KP.Finite
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
 import YesMetaZFC.SetTheory.InnerModel.Recursion.FunctionGraph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # KP 中实际函数的自然数次迭代 -/
 namespace YesMetaZFC.SetTheory
@@ -52,8 +53,8 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     · intro e he
       have eq := ze e he
       subst e
-      obtain_dep ⟨d,od,dz⟩ := KP.ordinal_successor_l K (Structure.IsOrdinal.of_no_members hz)
-      obtain_dep ⟨H,seq,read⟩ := (Structure.IsSequenceOfLength.empty I hz).exists_append K I od dz (value := a)
+      haveₛ⟨d,od,dz⟩ := KP.ordinal_successor_l K (Structure.IsOrdinal.of_no_members hz)
+      haveₛ⟨H,seq,read⟩ := (Structure.IsSequenceOfLength.empty I hz).exists_append K I od dz (value := a)
       have atz := (read z a).mpr (.inr ⟨rfl,rfl⟩)
       have only i x (ix : Rd_entry_d i x H) : i = z ∧ x = a :=
         ((read i x).mp ix).resolve_left fun ⟨p,_,hp⟩ => hz p hp
@@ -68,18 +69,18 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       subst i j
       exact (hz z ji.predecessor_mem).elim
     · intro n _ ih m mn
-      obtain_dep ⟨d,H,dn,od,ff,atz,step⟩ := (stage n).mp ih
+      haveₛ⟨d,H,dn,od,ff,atz,step⟩ := (stage n).mp ih
       have eq := Structure.SuccessorOf.eq K.1 dn mn
       subst d
       chaseₛ [ff, mn.predecessor_mem] at n as ⟨v,vX,nv⟩
       chaseₛ [fn] at v as ⟨w,wX,vw⟩
-      obtain_dep ⟨s,os,sm⟩ := KP.ordinal_successor_l K od
+      haveₛ⟨s,os,sm⟩ := KP.ordinal_successor_l K od
       have hf := fn0_function_l K ff
-      obtain_dep ⟨G,seq,read⟩ := (show M.IsSequenceOfLength I H m from ⟨od,hf.1,hf.2.1⟩).exists_append K I os sm
+      haveₛ⟨G,seq,read⟩ := (show M.IsSequenceOfLength I H m from ⟨od,hf.1,hf.2.1⟩).exists_append K I os sm
         (value := w)
       have typed : M.IsSetFunctionFromTo I G s X :=
         ⟨seq.2.1,seq.2.2,fun i hi => by
-          obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
+          haveₛ⟨x,ix⟩ := (seq.2.2 i).mp hi
           refine ⟨x,?_,ix⟩
           rcases (read i x).mp ix with old | ⟨_,rfl⟩
           · chaseₛ
@@ -109,10 +110,10 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     · rintro ⟨W,h⟩
       simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1] at h
-      obtain_dep ⟨d,_,H,_,r,nd,nv⟩ := h
+      haveₛ⟨d,_,H,_,r,nd,nv⟩ := h
       exact ⟨d,H,r,nd,nv⟩
     · rintro ⟨d,H,r,nd,nv⟩
-      obtain_dep ⟨W,h⟩ := kp_finite_cover_l K [d,H]
+      haveₛ⟨W,h⟩ := kp_finite_cover_l K [d,H]
       refine ⟨W,?_⟩
       simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1]
@@ -134,31 +135,31 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       subst e
       apply (agree z).mpr
       intro v w hv hw'
-      obtain_dep ⟨d,H,r,_,zv⟩ := (value z v).mp hv
-      obtain_dep ⟨d',H',r',_,zw⟩ := (value z w).mp hw'
+      haveₛ⟨d,H,r,_,zv⟩ := (value z v).mp hv
+      haveₛ⟨d',H',r',_,zw⟩ := (value z w).mp hw'
       chaseₛ [r.2, r.2.2, r'.2, r'.2.2]
     · intro n _ ih m mn
       apply (agree m).mpr
       intro v w hv hw'
-      obtain_dep ⟨d,H,r,md,mv⟩ := (value m v).mp hv
-      obtain_dep ⟨d',H',r',md',mw⟩ := (value m w).mp hw'
+      haveₛ⟨d,H,r,md,mv⟩ := (value m v).mp hv
+      haveₛ⟨d',H',r',md',mw⟩ := (value m w).mp hw'
       have nd := r.1.transitive m md n mn.predecessor_mem
       have nd' := r'.1.transitive m md' n mn.predecessor_mem
       chaseₛ [r.2.1] at n as ⟨x,xX,nx⟩
       chaseₛ [r'.2.1] at n as ⟨y,yX,ny⟩
       chaseₛ [r.2.2, r.2, r'.2.2, r'.2]
-  obtain_dep ⟨H,hH,read⟩ := s1_function_l K ψ ρ ω X (fun n hn => by
-    obtain_dep ⟨d,G,dn,r⟩ := stages n hn
+  haveₛ⟨H,hH,read⟩ := s1_function_l K ψ ρ ω X (fun n hn => by
+    haveₛ⟨d,G,dn,r⟩ := stages n hn
     chaseₛ [r.2.1, dn.predecessor_mem] at n as ⟨v,_,nv⟩
     exact ⟨v,(value n v).mpr ⟨d,G,r,dn.predecessor_mem,nv⟩⟩) unique (fun n _ v hv => by
-      obtain_dep ⟨d,G,r,_,nv⟩ := (value n v).mp hv
+      haveₛ⟨d,G,r,_,nv⟩ := (value n v).mp hv
       chaseₛ [r.2])
-  obtain_dep ⟨e,he,ew⟩ := hw.1.1
+  haveₛ⟨e,he,ew⟩ := hw.1.1
   have zw := ze e he ▸ ew
-  obtain_dep ⟨d,G,dz,r⟩ := stages z zw
+  haveₛ⟨d,G,dz,r⟩ := stages z zw
   refine ⟨H,hH,(read z a).mpr ⟨zw,(value z a).mpr ⟨d,G,r,dz.predecessor_mem,r.2.2.1⟩⟩,?_⟩
   intro i j x y ji ix jy
-  obtain_dep ⟨d,G,r,jd,jy'⟩ := (value j y).mp ((read j y).mp jy).2
+  haveₛ⟨d,G,r,jd,jy'⟩ := (value j y).mp ((read j y).mp jy).2
   have id := r.1.transitive j jd i ji.predecessor_mem
   chaseₛ [r.2.1.2, r.2.2, r.2]
 

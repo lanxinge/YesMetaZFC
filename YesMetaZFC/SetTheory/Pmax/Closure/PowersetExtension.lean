@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.PowersetInner
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCLR
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalPairedAxiom
 import YesMetaZFC.Model.Forcing.Names.ActualValuation
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_GenericFilterDefinable
 /-! # 泛型滤子的有界档案定义在相对构造模型中绝对 -/
@@ -51,7 +52,7 @@ private theoremₛ cl_recovery_sat_l (Z : M.Models ZF) .. (ρ : Env M d)
     rw [eq]
   constructor
   · rintro ⟨r,rH,v,_,h⟩
-    obtain_dep ⟨tag,record⟩ := (read r v).mp h
+    haveₛ⟨tag,record⟩ := (read r v).mp h
     exact ⟨r,(layer r).mp rH,v,tag,record⟩
   · rintro ⟨r,rμ,v,tag,record⟩
     have rH := (layer r).mpr rμ
@@ -69,7 +70,7 @@ theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
     (pow : M.IsPowerSetOf P Ω) (seed : Tc_d P S) (layer : H_d I μ H) (ns : Ns_ideal_d Ω NS)
     (bL : La_d S B) (aΩ : M.MemberSubset A Ω) :
     ∃ G, La_d S G ∧ ∀ p, M.mem p G ↔ M.mem p B ∧ Cl_end_certificate_d Z ω Ω z p μ A NS := by
-  obtain_dep ⟨hL,nL⟩ := fillₛ cl_lpowerset_archive_l via []
+  haveₛ⟨hL,nL⟩ := cl_lpowerset_archive_l via []
   let K₀ := ZF.models_kpi_l Z
   let N := la_model_l S K₀
   let W := la_model_zf_l S Z seed.1
@@ -95,7 +96,7 @@ theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
   let φ : Delta0UnarySchema 6 := {
     code := closedₛ[closed] p
     delta0 := deltaₛ h₀ }
-  obtain_dep ⟨G,read⟩ := KP.separation_exists_d k φ ρ b
+  haveₛ⟨G,read⟩ := KP.separation_exists_d k φ ρ b
   have cut r : φ.toUnarySchema.denote ρ r ↔ Cl_end_certificate_d Z ω Ω z (e r) μ A NS := by
     apply (UnarySchema.read_open p closed ρ r).trans
     apply (delta0_image_l e ei full h₀ (ρ.push r)).trans
@@ -104,7 +105,7 @@ theoremₛ cl_lpowerset_filter_l {ω Ω z μ P S H NS B A}
   constructor
   · intro hx
     obtain ⟨r,rg,rfl⟩ := (full G x).mp hx
-    obtain_dep ⟨rb,cert⟩ := (read r).mp rg
+    haveₛ⟨rb,cert⟩ := (read r).mp rg
     exact ⟨(full b _).mpr ⟨r,rb,rfl⟩,(cut r).mp cert⟩
   · rintro ⟨xb,cert⟩
     obtain ⟨r,rb,rfl⟩ := (full b x).mp xb
@@ -148,7 +149,7 @@ private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
     exact transport
   have real' (a : (LR).Domain) : Fn0_d w w a ↔ Fn0_d (j w) (j w) (j a) := by
     transferₛ via j using [W.1, ZE.1]
-  obtain_dep ⟨C,hc⟩ := ZF.h_exists_l I ZE (hΩ.isCardinal ZE I)
+  haveₛ⟨C,hc⟩ := ZF.h_exists_l I ZE (hΩ.isCardinal ZE I)
   obtainₛ i, idw := ⟪idₛ(j w)⟫ using I
   have wΩ := (hΩ.2 (j w) (hw.isOrdinal K)).mpr ⟨i,idw.1⟩
   have lim := co_hartogs_omega_limit_l K hw hΩ
@@ -183,7 +184,7 @@ private theoremₛ cl_lpowerset_ground_seed_l {ω B₀ U} {w Ω} {j}
 theoremₛ cl_lpowerset_ground_l ..
     (ji jf ew baire tc hw hΩ hμ old seed layer hL) :
     (∃ b : (LR).Domain, b.val = B₀ ∧ Baire_d I (j w) (j b)) ∧ (∀ a : (LR).Domain, La_d S (j a)) := by
-  obtain_dep ⟨b,t,eb,reals,et,tE⟩ := fillₛ cl_lpowerset_ground_seed_l via []
+  haveₛ⟨b,t,eb,reals,et,tE⟩ := cl_lpowerset_ground_seed_l via []
   refine ⟨⟨b,eb,reals⟩,?_⟩
   let e : (LR).Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
@@ -191,7 +192,7 @@ theoremₛ cl_lpowerset_ground_l ..
   have K₀ := ZF.models_kpi_l Z
   have hseed : Lr_seed_d Z ω B₀ U := ⟨baire,tc⟩
   intro a
-  obtain_dep ⟨α,Y,lev,ay⟩ := (lr_iff_l Z hseed a.val).mp a.property
+  haveₛ⟨α,Y,lev,ay⟩ := (lr_iff_l Z hseed a.val).mp a.property
   let α₀ : (LR).Domain := ⟨α,lr_ordinal_l Z lev.1⟩
   obtain ⟨Y₀,ly⟩ := ja_value_exists_l (M := LR) t (ZF.models_kpi_l W) α₀
   have val := ja_value_image_l (M := LR) (N := M) Subtype.val ei full (S := t) (α := α₀) (Y := Y₀) ly
@@ -238,32 +239,30 @@ theoremₛ co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z}
           E.IsPowerSetOf P (j k) ∧ Tc_d P S ∧ E.IsOrdinal μ ∧
           E.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP ZE)) f P μ ∧
           (∀ x, E.mem x X ↔ ∃ p, G p ∧ j p = x) ∧ (∀ x, La_d S x) := by
-  obtain_dep ⟨w,k,z₀,B,R,ew,ek,ez,ord,canonical⟩ :=
-    (fillₛ co_pmax_canonical_lr_l via [])
-  obtain_dep ⟨w',k',z',B',R',ew',ek',ez',ord',_,hcExt⟩ :=
-    (fillₛ co_pmax_extension_lr_l via [])
+  haveₛ⟨w,k,z₀,B,R,ew,ek,ez,ord,canonical⟩ := co_pmax_canonical_lr_l via []
+  haveₛ⟨w',k',z',B',R',ew',ek',ez',ord',_,hcExt⟩ := co_pmax_extension_lr_l via []
   have eqw : w' = w := Subtype.ext (ew'.trans ew.symm)
   have eqk : k' = k := Subtype.ext (ek'.trans ek.symm)
   have eqz : z' = z₀ := Subtype.ext (ez'.trans ez.symm)
   subst w' k' z'
-  obtain_dep ⟨eB,eR⟩ := co_generic_poset_eq_l W ord ord'
+  haveₛ⟨eB,eR⟩ := co_generic_poset_eq_l W ord ord'
   subst B' R'
   refine_pack ⟨w,k,z₀,B,R,ew,ek,ez,ord,fun G gen => ?_⟩
   dsimp only
   let E := extension_l LR W B R B G
-  obtain_dep ⟨ZE,j,A,NS,ji,jf,gv,aΩ,ns,_,P,μ,f,H,_,pow,hμ,finj,layer,_,cert⟩ := canonical G gen
-  obtain_dep ⟨_,j',_,_,_,⟨b,gb,check⟩,_,_,ωE,hκE,_,_,hc⟩ := hcExt G gen
+  haveₛ⟨ZE,j,A,NS,ji,jf,gv,aΩ,ns,_,P,μ,f,H,_,pow,hμ,finj,layer,_,cert⟩ := canonical G gen
+  haveₛ⟨_,j',_,_,_,⟨b,gb,check⟩,_,_,ωE,hκE,_,_,hc⟩ := hcExt G gen
   have eqj : j' = j := funext fun a => (gv a).unique_l ord.order W gen
     ((gval_check_map_l ord.order W gen gb j' check a (j' a)).mpr rfl) |>.symm
   subst j'
-  obtain_dep ⟨S,seed⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP ZE)) ZE P
-  obtain_dep ⟨hL,_⟩ := fillₛ cl_lpowerset_archive_l via []
-  obtain_dep ⟨reals,ground⟩ := cl_lpowerset_ground_l Z ZE ji jf ew baire tc ωE hκE hμ
+  haveₛ⟨S,seed⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP ZE)) ZE P
+  haveₛ⟨hL,_⟩ := cl_lpowerset_archive_l via []
+  haveₛ⟨reals,ground⟩ := cl_lpowerset_ground_l Z ZE ji jf ew baire tc ωE hκE hμ
     (fun x hx => ((hc x).mp hx).imp fun _ h => h.1) seed layer hL
   have oz : E.IsOrdinal (j z₀) := Structure.IsOrdinal.of_no_members fun y hy => by
     obtain ⟨a,ha,rfl⟩ := (jf z₀ y).mp hy
     exact zero a.val (ez ▸ ha)
-  obtain_dep ⟨X,xL,read⟩ := fillₛ cl_lpowerset_filter_l via [ground B]
+  haveₛ⟨X,xL,read⟩ := cl_lpowerset_filter_l via [ground B]
   have imageG x : E.mem x X ↔ ∃ p, G p ∧ j p = x := by
     constructor
     · balance via []
@@ -272,20 +271,20 @@ theoremₛ co_pmax_powerset_lr_l {ω Ω Λ m B₀ K₀ z}
       balance [read]
   have hits p : G p ↔ E.mem (j p) X :=
     ⟨fun hp => (imageG _).mpr ⟨p,hp,rfl⟩,fun hp => by
-      obtain_dep ⟨q,gq,eq⟩ := (imageG _).mp hp
+      haveₛ⟨q,gq,eq⟩ := (imageG _).mp hp
       exact ji eq ▸ gq⟩
   have sub : E.MemberSubset X (j B) := fun p hp => ((read p).mp hp).1
   let e : (LR).Domain → M.Domain := Subtype.val
   have wfN : WellFounded (LR).mem := Subrelation.wf (fun h => h) (InvImage.wf e wf)
   refine_pack ⟨ZE,j,P,S,μ,f,X,ji,jf,gv,ωE,hκE,reals,pow,seed,hμ.1,finj,imageG,fun x => ?_⟩
-  obtain_dep ⟨τ,⟨D,τD,supp⟩,tx⟩ := value_name_l x
+  haveₛ⟨τ,⟨D,τD,supp⟩,tx⟩ := value_name_l x
   let U := la_model_l S (ZF.models_kpi_l ZE)
   let ZU := la_model_zf_l S ZE seed.1
   let i : U.Domain → E.Domain := Subtype.val
   have ii : Function.Injective i := fun _ _ eq => Subtype.ext eq
   have ifull := cl_la_member_full_l ZE seed.1
-  obtain_dep ⟨R₀,V,F,edges,ev⟩ := nv_eval_exists_l ZU ⟨X,xL⟩ ⟨j D,ground D⟩
-  obtain_dep ⟨eEdges,eEv⟩ := nv_eval_image_l ZU ZE i ii ifull edges ev
+  haveₛ⟨R₀,V,F,edges,ev⟩ := nv_eval_exists_l ZU ⟨X,xL⟩ ⟨j D,ground D⟩
+  haveₛ⟨eEdges,eEv⟩ := nv_eval_image_l ZU ZE i ii ifull edges ev
   have fullId (a y : E.Domain) : E.mem y a ↔ ∃ b, E.mem b a ∧ id b = y :=
     ⟨fun h => ⟨y,h,rfl⟩,fun ⟨b,h,eq⟩ => eq ▸ h⟩
   have value := nv_eval_generic_l W ZE ord.order gen j ji jf id fullId supp τD hits sub eEdges eEv (wfN.apply τ) tx

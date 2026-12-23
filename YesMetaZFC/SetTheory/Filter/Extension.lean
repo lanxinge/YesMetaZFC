@@ -39,12 +39,12 @@ theoremₛ adjoin_exists_d (hKP : ℳ.Models KP) {A F B P}
     fun s hs => (k s).mpr ⟨hF.1 s hs, s, hs, fun _ hx _ => hx⟩,
     (k B).mpr ⟨hB, A, hF.2.1, fun _ _ hx => hx⟩, k⟩
   · intro s t hs hst ht
-    obtain_dep ⟨r, hr, h⟩ := ((k s).mp hs).2
+    haveₛ⟨r, hr, h⟩ := ((k s).mp hs).2
     exact (k t).mpr ⟨ht, r, hr, fun x hx hb => hst x (h x hx hb)⟩
   · intro s t hs ht
-    obtain_dep ⟨r, hr, h⟩ := ((k s).mp hs).2
-    obtain_dep ⟨q, hq, h₁⟩ := ((k t).mp ht).2
-    obtain_dep ⟨v, hv, hvr, hvq⟩ := hF.2.2.2 r q hr hq
+    haveₛ⟨r, hr, h⟩ := ((k s).mp hs).2
+    haveₛ⟨q, hq, h₁⟩ := ((k t).mp ht).2
+    haveₛ⟨v, hv, hvr, hvq⟩ := hF.2.2.2 r q hr hq
     letₛ w := ⟪z ∈ v | z ∈ B⟫
     exact ⟨w, (k w).mpr ⟨fun x hx => hB x ((hw x).mp hx).2,
       v, hv, fun x hx hb => (hw x).mpr ⟨hx, hb⟩⟩,
@@ -58,7 +58,7 @@ theoremₛ adjoin_proper_d {A F B C G}
       ∃ s, ℳ.mem s F ∧ ∀ x, ℳ.mem x s → ℳ.mem x B → ℳ.mem x t)
     (h : ¬ ℳ.mem C F) : Proper_d (ℳ := ℳ) G := by
   intro t ht
-  obtain_dep ⟨s, hs, k⟩ := ((hG t).mp ht).2
+  haveₛ⟨s, hs, k⟩ := ((hG t).mp ht).2
   apply Classical.byContradiction
   intro h₁
   apply h
@@ -74,7 +74,7 @@ theoremₛ maximal_decides_d (hKP) {A F B C P}
     ℳ.mem B F ∨ ℳ.mem C F := by
   rcases Classical.em (ℳ.mem C F) with hc | hc
   · exact Or.inr hc
-  · obtain_dep ⟨G, hG, hFG, hb, k⟩ := adjoin_exists_d hKP power h.1 hB
+  · haveₛ⟨G, hG, hFG, hb, k⟩ := adjoin_exists_d hKP power h.1 hB
     exact Or.inl (h.2.2 G hG (adjoin_proper_d h.1 hC k hc) hFG B hb)
 
 /-- 二择性质反推极大性；互补集合仍是内部集合。 -/
@@ -87,7 +87,7 @@ theoremₛ maximal_of_decides_d (hKP) ..
   obtainₛ C, hc := ⟪z ∈ A | z ∉ B⟫
   rcases k B C (hG.1 B hb) hc with h₁ | h₁
   · exact h₁
-  · obtain_dep ⟨r, hr, hrB, hrC⟩ := hG.2.2.2 B C hb (hFG C h₁)
+  · haveₛ⟨r, hr, hrB, hrC⟩ := hG.2.2.2 B C hb (hFG C h₁)
     obtainₛ x from hp r hr
     exact False.elim (((hc x).mp (hrC x hx)).2 (hrB x hx))
 

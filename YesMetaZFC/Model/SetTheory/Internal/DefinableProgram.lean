@@ -64,7 +64,7 @@ variable {b} {P Q : (Fin d → M.Domain) → Prop}
 theoremₛ defines.congr_l (h : b.defines P)
     (eq : ∀ x, (∀ i, M.mem (x i) b.X) → (P x ↔ Q x)) : b.defines Q := by
   intro m G old s v ok
-  obtain_dep ⟨l,H,r,add,read⟩ := h old ok
+  haveₛ⟨l,H,r,add,read⟩ := h old ok
   exact ⟨l,H,r,add,fun f hf x hx => (read f hf x hx).trans
     (eq x (fun i => ((b.space f).mp hf).output_mem_of_pairMember (hx i)))⟩
 
@@ -73,7 +73,7 @@ theoremₛ defines.rename_l {e} (h) (u : Fin d → Fin e) :
   intro m G old s v ok
   have ok' : b.slots s (fun i => v (u i)) :=
     ⟨ok.1,ok.2.1,ok.2.2.1,fun i => ok.2.2.2 (u i)⟩
-  obtain_dep ⟨l,H,r,add,read⟩ := h old ok'
+  haveₛ⟨l,H,r,add,read⟩ := h old ok'
   exact ⟨l,H,r,add,fun f hf x hx => read f hf _ (fun i => hx (u i))⟩
 
 variable (Z : M.Models ZF)
@@ -81,16 +81,16 @@ include Z
 
 theoremₛ defines.neg_l (h) : b.defines (fun x => ¬ P x) := by
   intro m G old s v ok
-  obtain_dep ⟨l,H,r,add,read⟩ := h old ok
-  obtain_dep ⟨a,A,t,step,sat⟩ := sfm_neg_l I Z b.omega add.program add.root
+  haveₛ⟨l,H,r,add,read⟩ := h old ok
+  haveₛ⟨a,A,t,step,sat⟩ := sfm_neg_l I Z b.omega add.program add.root
   exact ⟨a,A,t,add.comp I step,fun f hf x hx =>
     (sat _ _ _ f hf).trans (not_congr (read f hf x hx))⟩
 
 theoremₛ defines.and_l (h) (g : b.defines Q) : b.defines (fun x => P x ∧ Q x) := by
   intro m G old s v ok
-  obtain_dep ⟨l,H,r,add,read⟩ := h old ok
-  obtain_dep ⟨a,A,t,add',read'⟩ := g (b.keep_l old add) ok
-  obtain_dep ⟨n,B,u,step,sat⟩ := sfm_and_l I Z b.omega add'.program (add'.span _ add.root) add'.root
+  haveₛ⟨l,H,r,add,read⟩ := h old ok
+  haveₛ⟨a,A,t,add',read'⟩ := g (b.keep_l old add) ok
+  haveₛ⟨n,B,u,step,sat⟩ := sfm_and_l I Z b.omega add'.program (add'.span _ add.root) add'.root
   refine ⟨n,B,u,(add.comp I add').comp I step,fun f hf x hx => ?_⟩
   exact (sat _ _ _ f hf).trans (and_congr
     ((add'.sat_l I Z add.program add.root _ _ _ f).symm.trans (read f hf x hx)) (read' f hf x hx))
@@ -112,15 +112,15 @@ theoremₛ defines.iff_l (h g) : b.defines (fun x => P x ↔ Q x) :=
 theoremₛ defines.ex_l {H} (body : b.defines H) :
     b.defines (fun x : Fin d → M.Domain => ∃ y, M.mem y b.X ∧ H (Fin.cases y x)) := by
   intro m G old s v ok
-  obtain_dep ⟨t,st,tw⟩ := b.omega.1.2 s ok.1
+  haveₛ⟨t,st,tw⟩ := b.omega.1.2 s ok.1
   have up i hi := (st i).mpr (.inl hi)
   have ne {i} (hi : M.mem i s) : i ≠ s := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) s (eq ▸ hi)
   have more : b.slots t (Fin.cases s v) :=
     ⟨tw,up _ ok.2.1,up _ ok.2.2.1,Fin.cases
       ⟨st.predecessor_mem,(ne ok.2.1).symm,(ne ok.2.2.1).symm⟩
       (fun i => ⟨up _ (ok.2.2.2 i).1,(ok.2.2.2 i).2⟩)⟩
-  obtain_dep ⟨l,L,r,add,read⟩ := body old more
-  obtain_dep ⟨n,B,u,step,sat⟩ := sfm_ex_l I Z b.omega add.program ok.1 add.root
+  haveₛ⟨l,L,r,add,read⟩ := body old more
+  haveₛ⟨n,B,u,step,sat⟩ := sfm_ex_l I Z b.omega add.program ok.1 add.root
   refine ⟨n,B,u,add.comp I step,fun f hf x hx => (sat _ _ _ f hf).trans ?_⟩
   have row y g (hy : Senv_update_d I f s y g) :
       ∀ i, M.PairMember I (Fin.cases s v i) (Fin.cases y x i) g :=
@@ -131,7 +131,7 @@ theoremₛ defines.ex_l {H} (body : b.defines H) :
   · rintro ⟨y,g,yy,hy,true'⟩
     exact ⟨y,yy,(read g ((b.space g).mpr (hy.function_l I ff ok.1 yy)) _ (row y g hy)).mp true'⟩
   · rintro ⟨y,yy,val⟩
-    obtain_dep ⟨g,hy,gg⟩ := senv_update_exists_l I Z ff ok.1 yy
+    haveₛ⟨g,hy,gg⟩ := senv_update_exists_l I Z ff ok.1 yy
     exact ⟨y,g,yy,hy,(read g ((b.space g).mpr gg) _ (row y g hy)).mpr val⟩
 
 theoremₛ defines.all_l .. (body) :
@@ -148,9 +148,9 @@ private theoremₛ load_l (b : Idf_base_m I) {n F t u p}
     ∃ l H r, Sbuild_d I b.ω n F l H r ∧
       ∀ f, M.mem f b.E → ∀ x, M.PairMember I p x f →
         (Ssat_d I b.X b.R b.E H l r f ↔ ∃ g, Senv_update_d I f u x g ∧ Ssat_d I b.X b.R b.E F n t g) := by
-  obtain_dep ⟨a,A,eq,read⟩ := sfm_eq_l I Z b.omega hf hu hp
-  obtain_dep ⟨c,C,v,both,check⟩ := sfm_and_l I Z b.omega eq.program eq.root (eq.span _ ht)
-  obtain_dep ⟨l,H,r,step,ex⟩ := sfm_ex_l I Z b.omega both.program hu both.root
+  haveₛ⟨a,A,eq,read⟩ := sfm_eq_l I Z b.omega hf hu hp
+  haveₛ⟨c,C,v,both,check⟩ := sfm_and_l I Z b.omega eq.program eq.root (eq.span _ ht)
+  haveₛ⟨l,H,r,step,ex⟩ := sfm_ex_l I Z b.omega both.program hu both.root
   refine ⟨l,H,r,(eq.comp I both).comp I step,fun f fe x px => (ex _ _ _ f fe).trans ?_⟩
   have fn := (b.space f).mp fe
   have test {y g} (yx : M.mem y b.X) (upd : Senv_update_d I f u y g) :
@@ -170,8 +170,8 @@ theoremₛ reads.call_l {D} (read : b.reads D) (p q : Fin d) :
     b.defines (fun x => D (x p) (x q)) := by
   intro n F old s v ok
   have vw l := (b.omega.isOrdinal (ZF.modelsKP Z)).transitive s ok.1 _ (ok.2.2.2 l).1
-  obtain_dep ⟨a,A,r,first,arg⟩ := b.load_l Z old.program old.root b.right (vw q) (ok.2.2.2 q).2.2
-  obtain_dep ⟨c,C,t,second,call⟩ := b.load_l Z first.program first.root b.left (vw p) (ok.2.2.2 p).2.1
+  haveₛ⟨a,A,r,first,arg⟩ := b.load_l Z old.program old.root b.right (vw q) (ok.2.2.2 q).2.2
+  haveₛ⟨c,C,t,second,call⟩ := b.load_l Z first.program first.root b.left (vw p) (ok.2.2.2 p).2.1
   refine ⟨c,C,t,first.comp I second,fun f fe x hx => (call f fe _ (hx p)).trans ?_⟩
   have fn := (b.space f).mp fe
   have xx l := fn.output_mem_of_pairMember (hx l)
@@ -187,10 +187,10 @@ theoremₛ reads.call_l {D} (read : b.reads D) (p q : Fin d) :
       exact (old.sat_l I Z b.program b.root _ _ _ h).symm.trans
         (read h he _ _ ((gh.2 _ _).mpr (.inr ⟨b.diff,ix⟩)) ((gh.2 _ _).mpr (.inl ⟨rfl,rfl⟩)))
     refine ⟨fun ⟨_,gh,h⟩ => (final gh).mp h,fun h => ?_⟩
-    obtain_dep ⟨z,gz,_⟩ := senv_update_exists_l I Z gn b.right (xx q)
+    haveₛ⟨z,gz,_⟩ := senv_update_exists_l I Z gn b.right (xx q)
     exact ⟨z,gz,(final gz).mpr h⟩
   refine ⟨fun ⟨_,fg,h⟩ => (step fg).mp h,fun h => ?_⟩
-  obtain_dep ⟨g,fg,_⟩ := senv_update_exists_l I Z fn b.left (xx p)
+  haveₛ⟨g,fg,_⟩ := senv_update_exists_l I Z fn b.left (xx p)
   balance via []
 
 end Idf_base_m

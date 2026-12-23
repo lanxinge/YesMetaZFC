@@ -44,16 +44,16 @@ theoremₛ red_refine_l (O L h) {x p q y}
     (hy : Entry_d M q y F) (hxy : Entry_d M x y S) :
     ∃ r, Below_d M P R z r p ∧ Entry_d M r q R ∧ Red_d M R Q S w F x r := by
   obtain ⟨v, hpv⟩ := h.total p hp hpz
-  obtain_dep ⟨a, hax, hav⟩ := hr p v hpv (O.refl p hp)
+  haveₛ⟨a, hax, hav⟩ := hr p v hpv (O.refl p hp)
   have hay := L.trans a x y hax.1 hx (h.domain q y hy).2.2.1 hax.2.2 hxy
-  obtain_dep ⟨r, hrp, hrq⟩ := h.compat p q v y hpv hy ⟨a, ⟨hax.1, hax.2.1, hav⟩, hay⟩
+  haveₛ⟨r, hrp, hrq⟩ := h.compat p q v y hpv hy ⟨a, ⟨hax.1, hax.2.1, hav⟩, hay⟩
   exact ⟨r, hrp, hrq, by balance [red_lower_l]⟩
 
 /-- 每个阶段像以下的正目标条件，都有位于对应源条件以下的实际约减。 -/
 theoremₛ reg_reduce_below_l (O L h) {x p y}
     (hx : M.mem x Q) (hxw : x ≠ w) (hy : Entry_d M p y F) (hxy) :
     ∃ r, Below_d M P R z r p ∧ Red_d M R Q S w F x r := by
-  obtain_dep ⟨q, hq, hqz, hr⟩ := fillₛ h.reduction via []
+  haveₛ⟨q, hq, hqz, hr⟩ := h.reduction via []
   balance via [(fillₛ red_refine_l via [])]
 
 end YesMetaZFC.Model.Forcing.Internal

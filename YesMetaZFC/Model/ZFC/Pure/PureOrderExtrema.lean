@@ -126,7 +126,7 @@ theoremₛ agrees .. (hℳ direction relation subset)
     (output) :
     (extremeGraph direction).satisfies (templateEnv (.cons output (.cons relation (.cons subset .nil)))) ↔
       Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
-  obtain_dep ⟨witness, hWitness⟩ := hExists
+  haveₛ⟨witness, hWitness⟩ := hExists
   apply (fillₛ PureRelationFunctions.totalized_agrees ..
     ⟨witness, (body_correct hℳ direction witness relation subset).mpr ⟨hAsymmetric, hWitness⟩⟩ output).trans
   exact (body_correct hℳ direction output relation subset).trans ⟨And.right, fun h => ⟨hAsymmetric, h⟩⟩

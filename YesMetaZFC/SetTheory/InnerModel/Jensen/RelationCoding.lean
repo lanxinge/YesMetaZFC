@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RelationPair
 import YesMetaZFC.SetTheory.Fiber
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 以原层为标签集的传递集编码
 -/
@@ -49,13 +50,13 @@ theoremₛ rj_eval_l {D e} (fn : Fn0_d L D e) :
 
 theoremₛ Rj_coded_d.chart_l {D} (h : Rj_coded_d L G D) :
     Nonempty (Rj_chart_m L G D) := by
-  obtain_dep ⟨tr, sub, R, A, gr, ga, e, fn, onto, read⟩ := h
-  obtain_dep ⟨π, val⟩ := rj_eval_l fn
+  haveₛ⟨tr, sub, R, A, gr, ga, e, fn, onto, read⟩ := h
+  haveₛ⟨π, val⟩ := rj_eval_l fn
   refine ⟨tr, sub, e, fn, π, val, ?_,
     ⟨R, gr, fun a al b bl => (read a b _ _ (val a al) (val b bl)).1⟩,
     ⟨A, ga, fun a al b bl => (read a b _ _ (val a al) (val b bl)).2⟩⟩
   intro x xd
-  obtain_dep ⟨a, al, ax⟩ := onto x xd
+  haveₛ⟨a, al, ax⟩ := onto x xd
   exact ⟨a, al, fn.2.2 a al _ (fn.bound_l (val a al)).2 x xd (val a al) ax⟩
 
 namespace Rj_chart_m
@@ -70,11 +71,11 @@ theoremₛ eq_l {a x} (ax : Rd_entry_d a x h.e) : h.π a = x :=
   (fn0_function_l k h.fn).1.2 a _ x (h.val _ (h.fn.bound_l ax).1) ax
 
 theoremₛ coded_l : Rj_coded_d L G D := by
-  obtain_dep ⟨R, gr, mr⟩ := h.member
-  obtain_dep ⟨A, ga, ma⟩ := h.old
+  haveₛ⟨R, gr, mr⟩ := h.member
+  haveₛ⟨A, ga, ma⟩ := h.old
   refine ⟨h.tr, h.sub, R, A, gr, ga, h.e, h.fn, ?_, ?_⟩
   · intro x xd
-    obtain_dep ⟨a, al, rfl⟩ := h.onto x xd
+    haveₛ⟨a, al, rfl⟩ := h.onto x xd
     exact ⟨a, al, h.val a al⟩
   · intro a b x y ax by'
     have al := (h.fn.bound_l ax).1
@@ -86,7 +87,7 @@ end Rj_chart_m
 
 include Z t in
 theoremₛ Rj_algebra_d.coded_l : Rj_coded_d L G L := by
-  obtain_dep ⟨e, fn, read⟩ := fn0_identity_l k L
+  haveₛ⟨e, fn, read⟩ := fn0_identity_l k L
   have h : Rj_chart_m L G L :=
     ⟨t.trans, fun _ h => h, e, fn, id, fun x xl => (read x x).mpr ⟨xl, rfl⟩,
       fun x xl => ⟨x, xl, rfl⟩, t.membership_l, (t.id_l Z).graph.flip_l t⟩

@@ -24,8 +24,8 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
     Formula.satisfies ρ φ ↔ ∃ A, M.mem A X ∧ M.mem A U ∧ M.MemberSubset A D ∧
       ∀ v, M.mem v A → ∀ η : Env (smdl_structure_l I (R := R) hm.1.2.1) n,
         (∀ i, Rd_entry_d v (η.bound i).val (f i)) → Formula.satisfies η φ := by
-  obtain_dep ⟨P, U', hp, hu, us, md⟩ := fillₛ rs_restrict_model_l via []
-  obtain_dep ⟨t, ft₀, id⟩ := fn0_identity_l (ZF.modelsKP hZF) D
+  haveₛ⟨P, U', hp, hu, us, md⟩ := rs_restrict_model_l via []
+  haveₛ⟨t, ft₀, id⟩ := fn0_identity_l (ZF.modelsKP hZF) D
   have ft := ft₀.mono_target_l (hX D hD)
   have domain s x (hsx : Rd_entry_d s x t) : Rd_entry_d x D R := by
     obtain ⟨hs, rfl⟩ := (id s x).mp hsx
@@ -38,7 +38,7 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
     intro g
     constructor
     · intro hg
-      obtain_dep ⟨hx, fg⟩ := (hG g).mp hg
+      haveₛ⟨hx, fg⟩ := (hG g).mp hg
       exact ⟨fg, g, by
         balance [Iff.mpr, rf_fun_mem_l, hZF.1, sc_function_domain_l, theory.algebra_l, ZF.modelsKP], decode hx⟩
     · rintro ⟨fg, f, ff, graph⟩
@@ -50,7 +50,7 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
     intro A
     constructor
     · intro hA
-      obtain_dep ⟨hAX, sub⟩ := (hp A).mp hA
+      haveₛ⟨hAX, sub⟩ := (hp A).mp hA
       refine ⟨A, hAX, fun s => ⟨?_, ?_⟩⟩
       · intro hs
         exact ⟨sub s hs, s, (id s s).mpr ⟨sub s hs, rfl⟩, (hm.2 s A).mpr ⟨hX A hAX s hs, hAX, hs⟩⟩
@@ -58,7 +58,7 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
         exact ((id s x).mp hsx).2 ▸ ((hm.2 x A).mp hxA).2.2
     · rintro ⟨B, hB, trace⟩
       let ψ : UnarySchema 1 := { code := .mem 0 1 }
-      obtain_dep ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) envₛ[B] (fun _ => hB) hD
+      haveₛ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) envₛ[B] (fun _ => hB) hD
       have eq : A = A' := by
         apply hZF.1.eq_of_same_members
         intro s
@@ -75,7 +75,7 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
     hf (fun i => decode ((hG (f i)).mp (hf i)).1) ρ values
   refine los.trans ⟨?_, ?_⟩
   · rintro ⟨A, hA, holds⟩
-    obtain_dep ⟨hAP, hAU⟩ := (us A).mp hA
+    haveₛ⟨hAP, hAU⟩ := (us A).mp hA
     exact ⟨A, ((hp A).mp hAP).1, hAU, hu.base.bounds A hA, holds⟩
   · rintro ⟨A, hAX, hAU, sub, holds⟩
     exact ⟨A, (us A).mpr ⟨(hp A).mpr ⟨hAX, sub⟩, hAU⟩, holds⟩

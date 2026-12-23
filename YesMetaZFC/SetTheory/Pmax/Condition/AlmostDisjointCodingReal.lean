@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointCodingDense
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointTaskIndex
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointCodingCCC
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationHereditaryMA
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_AlmostDisjointCodingTasks
 /-! # 在原模型内收集全部 MA 编码任务 -/
@@ -26,21 +27,21 @@ theoremₛ co_code_range_count_l {κ A G} (ord : M.IsOrdinal κ)
     rfl
   have total d (dA : M.mem d A) : ∃ i, ψ.schema.denote ρ d i := by
     obtainₛ C, mem := ⟪j ∈ κ | rd_entry0_sat_l(j, d, G)⟫ via₀ K
-    obtain_dep ⟨i,id⟩ := (ran d).mp dA
-    obtain_dep ⟨j,jC,least⟩ := ord.wellOrder.least C (fun a ha => ((mem a).mp ha).1)
+    haveₛ⟨i,id⟩ := (ran d).mp dA
+    haveₛ⟨j,jC,least⟩ := ord.wellOrder.least C (fun a ha => ((mem a).mp ha).1)
       ⟨i,(mem i).mpr ⟨(fn.bound_l id).1,id⟩⟩
     refine ⟨j,(read d j).mpr ⟨((mem j).mp jC).2,fun r rj rd => ?_⟩⟩
     rcases least r ((mem r).mpr ⟨(fn.bound_l rd).1,rd⟩) with eq | jr
     · exact KP.mem_irrefl_d K j ((K.1.eq_of_same_members j r eq).symm ▸ rj)
     · exact KP.mem_irrefl_d K r ((ord.mem (fn.bound_l rd).1).transitive j jr r rj)
   have unique d (_ : M.mem d A) i j (di : ψ.schema.denote ρ d i) (dj : ψ.schema.denote ρ d j) : i = j := by
-    obtain_dep ⟨id,mi⟩ := (read d i).mp di
-    obtain_dep ⟨jd,mj⟩ := (read d j).mp dj
+    haveₛ⟨id,mi⟩ := (read d i).mp di
+    haveₛ⟨jd,mj⟩ := (read d j).mp dj
     rcases ord.wellOrder.linear.compare i (fn.bound_l id).1 j (fn.bound_l jd).1 with eq | ij | ji
     · exact K.1.eq_of_same_members i j eq
     · exact (mj i ij id).elim
     · exact (mi j ji jd).elim
-  obtain_dep ⟨H,hH,edge⟩ := s1_function_l K ψ ρ A κ total unique
+  haveₛ⟨H,hH,edge⟩ := s1_function_l K ψ ρ A κ total unique
     (fun d _ i h => (fn.bound_l ((read d i).mp h).1).1)
   exact ⟨H,fn0_function_l K hH,fun d e i di ei => (fn0_function_l K fn).1.2 i d e
     ((read d i).mp ((edge d i).mp di).2).1 ((read e i).mp ((edge e i).mp ei).2).1⟩
@@ -88,38 +89,38 @@ theoremₛ co_code_tasks_l {ω κ B V Y Z P R X C}
   have total j (_ : M.mem j κ) : ∃ D, ψ.schema.denote ρ j D := by
     classical
     by_cases h : Co_code_key0_d κ ω X C j
-    · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj⟩ := h
-      obtain_dep ⟨D,task,_⟩ := fillₛ co_code_task_l via [O, iκ]
+    · haveₛ⟨p,pX,i,iκ,n,nw,tag,pj⟩ := h
+      haveₛ⟨D,task,_⟩ := co_code_task_l via [O, iκ]
       exact ⟨D,(read j D).mpr (.inl ⟨p,pX,i,iκ,n,nw,tag,pj,task⟩)⟩
     · exact ⟨P,(read j P).mpr (.inr ⟨h,rfl⟩)⟩
   have single j (_ : M.mem j κ) D E (a : ψ.schema.denote ρ j D) (b : ψ.schema.denote ρ j E) : D = E := by
     rcases (read j D).mp a with h | ⟨h,de⟩ <;> rcases (read j E).mp b with g | ⟨g,ee⟩
     · chaseₛ
-    · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := h
+    · haveₛ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := h
       exact (g ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
-    · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := g
+    · haveₛ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := g
       exact (h ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
     · balance [de.trans]
-  obtain_dep ⟨D,collect⟩ := KP.s1_collection_l K ψ ρ κ total
-  obtain_dep ⟨G,fg,graph⟩ := s1_function_l K ψ ρ κ D total single (by
+  haveₛ⟨D,collect⟩ := KP.s1_collection_l K ψ ρ κ total
+  haveₛ⟨G,fg,graph⟩ := s1_function_l K ψ ρ κ D total single (by
     intro j jκ E je
-    obtain_dep ⟨F,fD,W,_,proof⟩ := collect j jκ
+    haveₛ⟨F,fD,W,_,proof⟩ := collect j jκ
     exact single j jκ F E ((ψ.sat_l ρ j F).mpr ⟨W,proof⟩) je ▸ fD)
   have values j E (h : Rd_entry_d j E G) := ((graph j E).mp h).2
-  obtain_dep ⟨A,ran⟩ := rd_fun_exists_l K .range G G G
+  haveₛ⟨A,ran⟩ := rd_fun_exists_l K .range G G G
   have range : M.IsRangeOf I A G := ran
   have fA : Fn0_d κ A G := fg.retarget_l fun j E h => (range E).mpr ⟨j,h⟩
   refine ⟨A,by balance [co_code_range_count_l] ,?_,?_⟩
   · intro E hE
-    obtain_dep ⟨j,jE⟩ := (range E).mp hE
+    haveₛ⟨j,jE⟩ := (range E).mp hE
     rcases (read j E).mp (values j E jE) with h | ⟨_,eq⟩
-    · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,t⟩ := h
+    · haveₛ⟨p,pX,i,iκ,n,nw,tag,pj,t⟩ := h
       balance via [co_code_task_l K O wf hw wκ pow fn rows iκ nw]
     · subst E
       exact ⟨fun p hp => ⟨hp,fun e => KP.mem_irrefl_d K P (e ▸ hp)⟩,
         fun p hp ne => ⟨p,⟨hp,ne,O.order.refl p hp⟩,hp⟩⟩
   · intro i iκ n nw
-    obtain_dep ⟨p,pX,tag⟩ := grid.2 i iκ n (wκ n nw)
+    haveₛ⟨p,pX,tag⟩ := grid.2 i iκ n (wκ n nw)
     chaseₛ [idx] at p as ⟨j,jκ,pj⟩
     chaseₛ [fA] at j as ⟨E,eA,jE⟩
     refine ⟨E,eA,?_⟩
@@ -159,11 +160,11 @@ theoremₛ co_code_filter_real_l {ω κ B V Y Z P R A H}
   obtainₛ y, read := ⟪m ∈ ω | ∃ p ∈ H, ∃ s ∈ V, ∃ F ∈ V, kpair0_sat_l(p, s, F) ∧ m ∈ s⟫ via₀ K
   have hit i (iκ : M.mem i κ) n (nw : M.mem n ω) :
       ∃ p s F, M.mem p H ∧ KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F ∧ Co_code_hit0_d B Y Z i n s F := by
-    obtain_dep ⟨D,dA,task⟩ := tasks i iκ n nw
-    obtain_dep ⟨p,pH,pD⟩ := meet D dA
+    haveₛ⟨D,dA,task⟩ := tasks i iκ n nw
+    haveₛ⟨p,pH,pD⟩ := meet D dA
     have pp := (filter.1 p pH).1
-    obtain_dep ⟨s,_,F,_,tag,h⟩ := (task.2 p pp).mp pD
-    obtain_dep ⟨t,G,tag',c⟩ := (O.point p).mp pp
+    haveₛ⟨s,_,F,_,tag,h⟩ := (task.2 p pp).mp pD
+    haveₛ⟨t,G,tag',c⟩ := (O.point p).mp pp
     obtain ⟨rfl,rfl⟩ := (kp_pair_l K).injective tag tag'
     exact_pack ⟨p,s,F,pH,tag,c,h⟩
   refine ⟨y,fun m my => ((read m).mp my).1,?_⟩
@@ -171,7 +172,7 @@ theoremₛ co_code_filter_real_l {ω κ B V Y Z P R A H}
   have iκ := (fn.bound_l iz).1
   constructor
   · intro iB n nw
-    obtain_dep ⟨p,s,F,pH,tag,c,h⟩ := hit i iκ n nw
+    haveₛ⟨p,s,F,pH,tag,c,h⟩ := hit i iκ n nw
     rcases h with ⟨no,_⟩ | ⟨_,t,_,it,m,ms,nm,mt⟩
     · exact (no iB).elim
     · have eq := (fn0_function_l K fn).1.2 i t z it iz
@@ -181,16 +182,16 @@ theoremₛ co_code_filter_real_l {ω κ B V Y Z P R A H}
   · intro cof
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨n,_,nw⟩ := hw.1.1
-    obtain_dep ⟨p,s,F,pH,tag,c,h⟩ := hit i iκ n nw
+    haveₛ⟨n,_,nw⟩ := hw.1.1
+    haveₛ⟨p,s,F,pH,tag,c,h⟩ := hit i iκ n nw
     rcases h with ⟨_,iF⟩ | ⟨iB,_⟩
     · obtainₛ L from kp_finite_list_l K wf hw c.2.1
-      obtain_dep ⟨b,bw,bound⟩ := kp_list_omega_bound_l K hw L
-      obtain_dep ⟨m,my,bm,mz⟩ := cof b bw
-      obtain_dep ⟨mw,q,qH,t,_,J,_,qtag,mt⟩ := (read m).mp my
-      obtain_dep ⟨u,uH,up,uq⟩ := filter.2.2.2 p q pH qH
+      haveₛ⟨b,bw,bound⟩ := kp_list_omega_bound_l K hw L
+      haveₛ⟨m,my,bm,mz⟩ := cof b bw
+      haveₛ⟨mw,q,qH,t,_,J,_,qtag,mt⟩ := (read m).mp my
+      haveₛ⟨u,uH,up,uq⟩ := filter.2.2.2 p q pH qH
       have hu := (filter.1 u uH).1
-      obtain_dep ⟨a,G,utag,_⟩ := (O.point u).mp hu
+      haveₛ⟨a,G,utag,_⟩ := (O.point u).mp hu
       have hp := (filter.1 p pH).1
       have hq := (filter.1 q qH).1
       have ma := ((O.edge hu hq utag qtag).mp uq).1 m mt
@@ -210,10 +211,10 @@ theoremₛ co_ad_ma_code_l (sep : Sep_schema_d M) (wf)
     (idx : M.IsSetInjectionFromTo (kp_pair_l K) C X κ)
     (ma : Co_ma_le_d (kp_pair_l K) ω κ) :
     ∃ y, Co_code_real_d ω B Z y := by
-  obtain_dep ⟨P,R,O⟩ := co_code_poset_l K sep (B := B) (Y := Y) (Z := Z) hw wκ pow
+  haveₛ⟨P,R,O⟩ := co_code_poset_l K sep (B := B) (Y := Y) (Z := Z) hw wκ pow
   have ccc := co_code_ccc_l K O sep wf hw wκ pow
-  obtain_dep ⟨A,count,dense,tasks⟩ := fillₛ co_code_tasks_l via []
-  obtain_dep ⟨H,fil,meet⟩ := ma P R A O.inhabited O.order ccc count dense
+  haveₛ⟨A,count,dense,tasks⟩ := co_code_tasks_l via []
+  haveₛ⟨H,fil,meet⟩ := ma P R A O.inhabited O.order ccc count dense
   balance [co_code_filter_real_l]
 
 end YesMetaZFC.SetTheory.Pmax

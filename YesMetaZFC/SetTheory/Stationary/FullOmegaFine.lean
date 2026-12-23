@@ -21,7 +21,7 @@ private theoremₛ fs_fine_of_closed_l (z : M.Models ZF) {ω X S A D T}
   let I := kp_pair_l (ZF.modelsKP z)
   obtainₛ B, law := ⟪a ∈ A | T ⊆ a⟫
   have joint F (hF : M.IsSetFunctionFromTo I F S X) : ∃ a, M.mem a B ∧ Fs_closed_d I ω F a := by
-    obtain_dep ⟨a,ha,cF,cD⟩ := fs_joint_closed_l I z hw stat hF fn
+    haveₛ⟨a,ha,cF,cD⟩ := fs_joint_closed_l I z hw stat hF fn
     exact ⟨a,(law a).mpr ⟨ha,all a ha cD⟩,cF⟩
   exact ⟨B,⟨stat.1,fun a ha => stat.2.1 a ((law a).mp ha).1,
     (joint D fn).imp (fun _ h => h.1),joint⟩,law⟩
@@ -37,22 +37,22 @@ theoremₛ fs_omega_fine_l (z) .. (hw stat) (wX : M.MemberSubset ω X) :
   classical
   let K := ZF.modelsKP z
   let I := kp_pair_l K
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
-  obtain_dep ⟨i,oi,iw⟩ := hw.1.2 o ow
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨i,oi,iw⟩ := hw.1.2 o ow
   obtainₛ D, fn, step := ⟪s ∈ S ↦ y ∈ X |
     (∃ n ∈ ω, Rd_entry_d(o, n, s) ∧ Formula.satisfies_isSuccessor_iff(y, n)) ∨ (¬ ∃ n ∈ ω, Rd_entry_d(o, n, s)) ∧ y = o⟫ using I
   case total =>
     intro s _
     by_cases h : ∃ n, M.mem n ω ∧ Rd_entry_d o n s
-    · obtain_dep ⟨n,hn,edge⟩ := h
-      obtain_dep ⟨y,ny,_⟩ := hw.1.2 n hn
+    · haveₛ⟨n,hn,edge⟩ := h
+      haveₛ⟨y,ny,_⟩ := hw.1.2 n hn
       exact ⟨y,(Or.inl ⟨n,hn,edge,ny⟩)⟩
     · exact ⟨o,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
     intro s hs y y' h h'
     rcases h with ⟨n,hn,edge,ny⟩ | ⟨no,rfl⟩ <;>
       rcases h' with ⟨n',hn',edge',ny'⟩ | ⟨no',rfl⟩
-    · obtain_dep ⟨m,_,fs⟩ := (stat.1 s).mp hs
+    · haveₛ⟨m,_,fs⟩ := (stat.1 s).mp hs
       obtain rfl := fs.1.2 o n n' edge edge'
       exact z.1.eq_of_same_members y y' (fun x => (ny x).trans (ny' x).symm)
     · exact (no' ⟨n,hn,edge⟩).elim
@@ -61,7 +61,7 @@ theoremₛ fs_omega_fine_l (z) .. (hw stat) (wX : M.MemberSubset ω X) :
   case bound =>
     intro s y _ hy
     rcases hy with ⟨n,hn,_,ny⟩ | ⟨_,eq⟩
-    · obtain_dep ⟨v,nv,hw⟩ := hw.1.2 n hn
+    · haveₛ⟨v,nv,hw⟩ := hw.1.2 n hn
       have eq := z.1.eq_of_same_members y v (fun x => (ny x).trans (nv x).symm)
       balance [eq.symm]
     · balance [eq.symm]
@@ -76,7 +76,7 @@ theoremₛ fs_omega_fine_l (z) .. (hw stat) (wX : M.MemberSubset ω X) :
     intro n hn
     have nw := ((cut n).mp hn).1
     have na := ((cut n).mp hn).2
-    obtain_dep ⟨p,np,pw⟩ := hw.1.2 n nw
+    haveₛ⟨p,np,pw⟩ := hw.1.2 n nw
     obtainₛ s, fs, edge := ⟪i ↦ n⟫ using I via na
     have fx : M.IsSetFunctionFromTo I s i X := ⟨fs.1,fs.2.1,
       fun k hk => (fs.2.2 k hk).imp fun v hv => ⟨sub v hv.1,hv.2⟩⟩
@@ -97,23 +97,23 @@ theoremₛ fs_countable_fine_l (z) {ω X S A T} (hw stat wX) (tX : M.MemberSubse
       ∀ a, M.mem a B ↔ M.mem a A ∧ M.MemberSubset ω a ∧ M.MemberSubset T a := by
   classical
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨A',stat',fine⟩ := fs_omega_fine_l z hw stat wX
-  obtain_dep ⟨o,empty,ow⟩ := hw.1.1
-  obtain_dep ⟨i,oi,iw⟩ := hw.1.2 o ow
-  obtain_dep ⟨f,inj⟩ := size
+  haveₛ⟨A',stat',fine⟩ := fs_omega_fine_l z hw stat wX
+  haveₛ⟨o,empty,ow⟩ := hw.1.1
+  haveₛ⟨i,oi,iw⟩ := hw.1.2 o ow
+  haveₛ⟨f,inj⟩ := size
   obtainₛ D, fn, step := ⟪s ∈ S ↦ y ∈ X |
     (∃ n, Rd_entry_d(o, n, s) ∧ Rd_entry_d(y, n, f)) ∨ (¬ ∃ x n, Rd_entry_d(o, n, s) ∧ Rd_entry_d(x, n, f)) ∧ y = o⟫ using I
   case total =>
     intro s _
     by_cases h : ∃ x n, Rd_entry_d o n s ∧ Rd_entry_d x n f
-    · obtain_dep ⟨x,n,on,xn⟩ := h
+    · haveₛ⟨x,n,on,xn⟩ := h
       exact ⟨x,(.inl ⟨n,on,xn⟩)⟩
     · exact ⟨o,(.inr ⟨h,rfl⟩)⟩
   case unique =>
     intro s hs a b ha hb
     rcases ha with ⟨n,on,an⟩ | ⟨h,rfl⟩ <;>
       rcases hb with ⟨m,om,bm⟩ | ⟨h',rfl⟩
-    · obtain_dep ⟨_,_,sf⟩ := (stat.1 s).mp hs
+    · haveₛ⟨_,_,sf⟩ := (stat.1 s).mp hs
       balance [inj.2]
     · exact (h' ⟨a,n,on,an⟩).elim
     · exact (h ⟨b,m,om,bm⟩).elim
@@ -122,9 +122,9 @@ theoremₛ fs_countable_fine_l (z) {ω X S A T} (hw stat wX) (tX : M.MemberSubse
     intro s y _ hy
     exact hy.elim (fun ⟨_,_,edge⟩ => tX y (by chaseₛ))
       (fun ⟨_,eq⟩ => eq.symm ▸ wX o ow)
-  obtain_dep ⟨B,hB,law⟩ := fs_fine_of_closed_l z hw stat' fn (by
+  haveₛ⟨B,hB,law⟩ := fs_fine_of_closed_l z hw stat' fn (by
     intro a ha closed x hx
-    obtain_dep ⟨n,nw,xn⟩ := inj.1.2.2 x hx
+    haveₛ⟨n,nw,xn⟩ := inj.1.2.2 x hx
     obtainₛ s, fs, graph := ⟪i ↦ n⟫ using I via (((fine a).mp ha).2 n nw)
     have fx : M.IsSetFunctionFromTo I s i X := ⟨fs.1,fs.2.1,fun k hk =>
       (fs.2.2 k hk).imp fun v hv => ⟨stat'.2.1 a ha v hv.1,hv.2⟩⟩

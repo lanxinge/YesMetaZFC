@@ -32,19 +32,19 @@ theoremₛ cl_native_run_critical_l (k : M.Models KP) {ω κ z E S F T Qs Gs H A
     refine ⟨fun hx => ?_,fun ⟨t,δ,tδ,xd⟩ => ht.1.transitive δ (h.small t δ tδ) x xd⟩
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨y,hy,xy⟩ := lim.2.2 x hx
+    haveₛ⟨y,hy,xy⟩ := lim.2.2 x hx
     have hh' := hh.retarget_l (C := y) (by
       intro t δ tδ
       rcases ht.1.wellOrder.linear.compare δ (h.small t δ tδ) x hx with eq | dx | xd
       · exact (k.1.eq_of_same_members δ x eq).symm ▸ xy
       · exact (ht.1.mem hy).transitive x xy δ dx
       · exact (no ⟨t,δ,tδ,xd⟩).elim)
-    obtain_dep ⟨f,ff⟩ := (ht.2 y (ht.1.mem hy)).mp hy
+    haveₛ⟨f,ff⟩ := (ht.2 y (ht.1.mem hy)).mp hy
     have fn := fn0_of_function_l k ff.1
-    obtain_dep ⟨g,gg⟩ := cp0_exists_l k hh' fn
+    haveₛ⟨g,gg⟩ := cp0_exists_l k hh' fn
     have gi : M.IsSetInjectionFromTo I g κ ω := ⟨fn0_function_l k gg.1,fun a b n an bn => by
-      obtain_dep ⟨u,au,un⟩ := (gg.entry_l hh' fn).mp an
-      obtain_dep ⟨v,bv,vn⟩ := (gg.entry_l hh' fn).mp bn
+      haveₛ⟨u,au,un⟩ := (gg.entry_l hh' fn).mp an
+      haveₛ⟨v,bv,vn⟩ := (gg.entry_l hh' fn).mp bn
       balance [inj]⟩
     exact KP.mem_irrefl_d k κ ((ht.2 κ ht.1).mpr ⟨g,gi⟩)
   exact ⟨sup,cl_tape_critical_club_l k lim tape hh h.strict sup
@@ -63,9 +63,9 @@ theoremₛ cl_native_tape_critical_l (k) ..
       M.IsRangeOf (kp_pair_l k) C H ∧ Oc_club_d κ C := by
   have lim := co_hartogs_omega_limit_l k hw ht
   have wκ := cl_omega_below_hartogs_l k hw ht
-  obtain_dep ⟨T,Qs,Gs,H,As,L,U,run,keep⟩ := cl_tape_prefix_union_l k hw sep lim branch
+  haveₛ⟨T,Qs,Gs,H,As,L,U,run,keep⟩ := cl_tape_prefix_union_l k hw sep lim branch
     (ht.1.transitive ω wκ) (fun _ h => h) tape
-  obtain_dep ⟨sup,C,range,club⟩ := cl_native_run_critical_l k hw ht tape run
+  haveₛ⟨sup,C,range,club⟩ := cl_native_run_critical_l k hw ht tape run
     (fun i r s ir v u w slots => (keep i r s ir v u w slots).1)
   balance via []
 
@@ -93,18 +93,18 @@ theoremₛ cl_descending_native_run_l {ω Ω z E}
             Cl_stage_prefix_d (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) T Qs Gs H As L ∧ Rd_entry_d i (u 1) U) ∧
           (∀ x, W.mem x P.k ↔ ∃ t δ, Rd_entry_d t δ H ∧ W.mem x δ) ∧
           W.IsRangeOf (kp_pair_l P.kpD) C H ∧ Oc_club_d P.k C := by
-  obtain_dep ⟨δ,a,A,N,J,V,g,d,b,rows,bin,tag,inside⟩ := cl_descending_initial_in_condition_l CM wf hw zero hΩ chain dom step
+  haveₛ⟨δ,a,A,N,J,V,g,d,b,rows,bin,tag,inside⟩ := cl_descending_initial_in_condition_l CM wf hw zero hΩ chain dom step
   refine ⟨b,bin,fun q P bP => ?_⟩
-  obtain_dep ⟨_,hc,own,δκ,initial⟩ := inside q P bP
+  haveₛ⟨_,hc,own,δκ,initial⟩ := inside q P bP
   let W := smdl_structure_l I (R := P.R) P.src.1.2.1
   let v : Fin 10 → W.Domain := fun i => ⟨_,own i⟩
   have eq : v 0 = P.w := Subtype.ext P.omega_eq.symm
   have root : Cl_countable_rows_native_d P.kpD P.w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) :=
     eq ▸ initial
-  obtain_dep ⟨A,B,S,prod,power,fn,genuine,disjoint⟩ := P.ulam_l Z hw
-  obtain_dep ⟨F,_,_,_,_,tape,_,_⟩ := P.scheduled_tape_l CM P.omega_eq (show (v 1).val = z from rfl) wf hw zero hΩ
+  haveₛ⟨A,B,S,prod,power,fn,genuine,disjoint⟩ := P.ulam_l Z hw
+  haveₛ⟨F,_,_,_,_,tape,_,_⟩ := P.scheduled_tape_l CM P.omega_eq (show (v 1).val = z from rfl) wf hw zero hΩ
     chain (cl_chain_condition_roots_l CM hw dom step) δκ root disjoint
-  obtain_dep ⟨T,Qs,Gs,H,As,L,U,C,run,keep,sup,range,club⟩ := cl_native_tape_critical_l P.kpD P.omega P.height
+  haveₛ⟨T,Qs,Gs,H,As,L,U,C,run,keep,sup,range,club⟩ := cl_native_tape_critical_l P.kpD P.omega P.height
     (Co_zf_core_d.separates_l P.circle.core) P.circle.branch tape
   exact_pack ⟨hc,v 1,v 4,A,B,S,F,T,Qs,Gs,H,As,L,U,C,rfl,rfl,prod,power,fn,
     fun p D pd => (genuine p D pd).1,tape,run,keep,sup,range,club⟩

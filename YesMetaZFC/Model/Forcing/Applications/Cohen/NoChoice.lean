@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.Model.SetTheory.CountableGround
 import YesMetaZFC.Model.SetTheory.ProjectSoundness
 import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Cohen 扩张中选择公理的反模型
 取整个 Cohen 行族 A，使用现有的 HOD(A) 模型定理。若 A 有序数枚举，则该图的
@@ -24,13 +25,13 @@ universe u
 /-- 以小图模型的可数初等子模型作为地模型，构造实际的 Project 反模型。 -/
 theoremₛ cohen_no_choice_l :
     ∃ N : Structure.{1}, N.Models ZF ∧ ¬ N.SatisfiesSentence Axioms.choice := by
-  obtain_dep ⟨M, Z, wf, enum, onto⟩ := countable_ground_l
+  haveₛ⟨M, Z, wf, enum, onto⟩ := countable_ground_l
   let ZF₀ := ZFC.models_zf_l Z
   let I := kp_pair_l (ZF.modelsKP ZF₀)
   letₛ κ := ⟪ωₛ[M]⟫
-  obtain_dep ⟨B, R, spec⟩ := cohen_spec_exists_l I ZF₀ κ
+  haveₛ⟨B, R, spec⟩ := cohen_spec_exists_l I ZF₀ κ
   have ord := (cohen_spec_top_l I ZF₀ spec).1
-  obtain_dep ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hB, _, hR⟩ := spec
+  haveₛ⟨ω, o, l, Y, X, hω, ho, hl, hY, hX, hB, _, hR⟩ := spec
   have eq := hκ.eq_l Z.1 hω
   subst κ
   have nz {p} (hp : M.mem p B) : p ≠ B :=
@@ -38,10 +39,10 @@ theoremₛ cohen_no_choice_l :
   have O : Cond_order_d M B R B := ⟨ord.1, ord.2, fun p _ h => (nz ((hR p B).mp h).2.1 rfl).elim⟩
   have ol : o ≠ l := fun e => ho o (e.symm ▸ hl.predecessor_mem)
   have hoB := (hB o).mpr (ZF.fn_empty_l I ZF₀ hω ho)
-  obtain_dep ⟨U, hU, uo⟩ := fillₛ internal_generic_l via [nz hoB]
+  haveₛ⟨U, hU, uo⟩ := internal_generic_l via [nz hoB]
   let E := extension_l M ZF₀ B R B U
   let ZE := preserves_zf_l O ZF₀ hU
-  obtain_dep ⟨e, hv, he, inj, ords⟩ := check_map_ordinals_l O ZF₀ hU uo
+  haveₛ⟨e, hv, he, inj, ords⟩ := check_map_ordinals_l O ZF₀ hU uo
   haveₛ hΩ := image_omega_kp_l via [ZF.modelsKP ZE]
   -- 规范地嵌入不添入旧集合的成员，故保留 ω 的外部可达性。
   have acc (a : M.Domain) (ha : Acc M.mem a) : Acc E.mem (e a) := by
@@ -52,13 +53,13 @@ theoremₛ cohen_no_choice_l :
       obtain ⟨b, bb, rfl⟩ := (he a b).mp ba
       balance [ih]
   have std := (SetTheory.Internal.std_omega_acc_iff_l (ZF.modelsKP ZE) hΩ).mp (acc ω (wf.apply ω))
-  obtain_dep ⟨A, nA, aA⟩ := cr_family_name_l (ω := ω) (l := l) ZF₀ hoB ω
+  haveₛ⟨A, nA, aA⟩ := cr_family_name_l (ω := ω) (l := l) ZF₀ hoB ω
   obtainₛ C from name_value_l (R := R) (z := B) (U := U) nA
   have members {x : E.Domain} : E.mem x C ↔
       ∃ i, M.mem i ω ∧ ∃ t, Cr_name_d M B o ω l i t ∧ Qval_d M B R B U t x := by
     constructor
     · intro xc
-      obtain_dep ⟨t, p, tp, _, tx⟩ := (qval_mem_l O ZF₀ hU hC).mp xc
+      haveₛ⟨t, p, tp, _, tx⟩ := (qval_mem_l O ZF₀ hU hC).mp xc
       balance via [aA]
     · rintro ⟨i, iω, t, ht, tx⟩
       exact (qval_mem_l O ZF₀ hU hC).mpr ⟨t, o, (aA t o).mpr ⟨rfl, i, iω, ht⟩, uo, tx⟩
@@ -68,8 +69,8 @@ theoremₛ cohen_no_choice_l :
     intro x xc
     apply ha_of_members_l ZE (op_member_l ZE xc)
     intro y yx
-    obtain_dep ⟨i, iω, t, ht, tx⟩ := members.mp xc
-    obtain_dep ⟨n, nω, rfl, _, _, _⟩ := (cr_name_val_l ZF₀ O hU hoB ht tx e hv).mp yx
+    haveₛ⟨i, iω, t, ht, tx⟩ := members.mp xc
+    haveₛ⟨n, nω, rfl, _, _, _⟩ := (cr_name_val_l ZF₀ O hU hoB ht tx e hv).mp yx
     balance [ha_ordinal_l, ((hΩ.isOrdinal (ZF.modelsKP ZE)).mem ((he ω (e n)).mpr ⟨n, nω, rfl⟩))]
   let N := hp_model_l ZE C
   let ZN := hp_model_zf_l ZE C
@@ -81,7 +82,7 @@ theoremₛ cohen_no_choice_l :
     | choice => exact ac⟩
   let J := kp_pair_l (ZF.modelsKP ZN)
   let S : N.Domain := ⟨C, hseed⟩
-  obtain_dep ⟨α, f, oα, fn, surj⟩ := ZFC.ordinal_enum_l choiceN J S
+  haveₛ⟨α, f, oα, fn, surj⟩ := ZFC.ordinal_enum_l choiceN J S
   let j (a : N.Domain) : E.Domain := a.val
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have jf (a : N.Domain) (b : E.Domain) : E.mem b (j a) ↔ ∃ c, N.mem c a ∧ j c = b := by
@@ -94,24 +95,24 @@ theoremₛ cohen_no_choice_l :
       exact h
   have fnE := image_function_l (hEM := ZN.1) (hEN := ZE.1)
     (hPM := KP.exists_pair (ZF.modelsKP ZN)) (hPN := KP.exists_pair (ZF.modelsKP ZE)) j ji jf fn
-  obtain_dep ⟨k, v, q, oq, vC, read⟩ := cr_op_read_l ZE hΩ std (ha_oa_l f.property) fnE.1
+  haveₛ⟨k, v, q, oq, vC, read⟩ := cr_op_read_l ZE hΩ std (ha_oa_l f.property) fnE.1
   obtain ⟨g, gh⟩ := Classical.axiomOfChoice (fun a : Fin k => members.mp (vC a))
   obtain ⟨t, th⟩ := Classical.axiomOfChoice (fun a : Fin k => (gh a).2)
   -- 先固定枚举的参数行，再挑出参数行之外的目标。
   let L := List.ofFn g
-  obtain_dep ⟨i, iω, ni, _⟩ := cs_fresh_l Z hω ((hB o).mp hoB).2 L
+  haveₛ⟨i, iω, ni, _⟩ := cs_fresh_l Z hω ((hB o).mp hoB).2 L
   obtainₛ s from cr_name_exists_l (ω := ω) (l := l) ZF₀ hoB i
   obtainₛ x from name_value_l (R := R) (z := B) (U := U) hs.1
   have xC := members.mpr ⟨i, iω, s, hs, hx⟩
   let xN : N.Domain := ⟨x, ha_trans_l hseed xC⟩
-  obtain_dep ⟨ξ, ξα, ξx⟩ := surj xN xC
+  haveₛ⟨ξ, ξα, ξx⟩ := surj xN xC
   have oξ := image_ordinal_l j ji jf ZN.1 (fun _ h => KP.mem_minimal_exists_d (ZF.modelsKP ZE) h) (oα.mem ξα)
   have edge : Entry_d E (j ξ) x f.val := by
     balance [Iff.mp _ ξx, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, ZE.1]
-  obtain_dep ⟨a, _, aq⟩ := (ords q).mp oq
-  obtain_dep ⟨d, _, dξ⟩ := (ords (j ξ)).mp oξ
-  obtain_dep ⟨q', qc, _, _⟩ := zf_check_l M ZF₀ hoB a
-  obtain_dep ⟨ξ', ξc, _, _⟩ := zf_check_l M ZF₀ hoB d
+  haveₛ⟨a, _, aq⟩ := (ords q).mp oq
+  haveₛ⟨d, _, dξ⟩ := (ords (j ξ)).mp oξ
+  haveₛ⟨q', qc, _, _⟩ := zf_check_l M ZF₀ hoB a
+  haveₛ⟨ξ', ξc, _, _⟩ := zf_check_l M ZF₀ hoB d
   let ρ := ((⟨t, fun _ => o⟩ : Env M k).push q').push ξ'
   let η := ((⟨v, fun _ => C⟩ : Env E k).push q).push (j ξ)
   let φ := cr_read_s k
@@ -122,7 +123,7 @@ theoremₛ cohen_no_choice_l :
   have vξ : Qval_d M B R B U ξ' (j ξ) := dξ ▸ hv d ξ' ξc
   have values : ∀ b, Qval_d M B R B U (((ρ.push A).push s).bound b) (((η.push C).push x).bound b) :=
     fin_cases hx (fin_cases hC (fin_cases vξ (fin_cases vq (fun b => (th b).2))))
-  obtain_dep ⟨p, up, hp⟩ := (fillₛ forcing_closed_truth_l via [ψ.code.closed, values]).mpr
+  haveₛ⟨p, up, hp⟩ := (fillₛ forcing_closed_truth_l via [ψ.code.closed, values]).mpr
     ((BinarySchema.denote_iff ψ η C x).mp sat)
   have params : ∀ b, (∃ a, Check_d M o a (ρ.bound b)) ∨
       ∃ i ∈ L, Cr_name_d M B o ω l i (ρ.bound b) :=
@@ -132,7 +133,7 @@ theoremₛ cohen_no_choice_l :
 
 /-- 反模型满足原 Project 的 ZF 与显式否定句。 -/
 theoremₛ zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
-  obtain_dep ⟨N, zf, nac⟩ := cohen_no_choice_l
+  haveₛ⟨N, zf, nac⟩ := cohen_no_choice_l
   have hn : N.SatisfiesSentence not_choice_sentence_l := by
     intro free
     refine_balance [Iff.mpr, Formula.satisfies_neg_iff]

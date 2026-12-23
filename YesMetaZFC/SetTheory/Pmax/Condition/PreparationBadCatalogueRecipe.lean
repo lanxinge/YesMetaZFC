@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationBadProjection
 import YesMetaZFC.Model.Forcing.Truth.ClosedReading
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationSubnamePool
 /-! # 由固定载体名界定所有子集名称 -/
@@ -18,10 +19,10 @@ local_alias "I" => kp_pair_l K
 theoremₛ co_ng_name_rank_l {δ W B V μ} (rank : V_d I δ W)
     (lim : M.IsLimitOrdinal δ) (BV : M.mem B W) (VV : M.mem V W) (nμ : Ng_name_d M B V μ) :
     M.mem μ W := by
-  obtain_dep ⟨U,uW,vU,bU⟩ := v_joint_bound_l I rank VV BV
+  haveₛ⟨U,uW,vU,bU⟩ := v_joint_bound_l I rank VV BV
   refine v_relation_mem_l I rank lim uW (fun q hq => ?_)
-  obtain_dep ⟨t,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B μ).mp nμ.1 q hq
-  obtain_dep ⟨tV,_,pB⟩ := (nμ.2 t p).mp ⟨q,h,hq⟩
+  haveₛ⟨t,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B μ).mp nμ.1 q hq
+  haveₛ⟨tV,_,pB⟩ := (nμ.2 t p).mp ⟨q,h,hq⟩
   balance via []
 
 /-- 载体值的每个实际子集都可用载体名称的一个子集精确命名。 -/
@@ -37,21 +38,21 @@ theoremₛ co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
   have read a p : φ.denote ρ a p ↔ Mem_force_d M B R z p a τ :=
     readₛ mem_force_sat_l M Z.1 ((ρ.push a).push p) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5)
   obtainₛ S from ng_source_exists_l M Z B V
-  obtain_dep ⟨t,nt,mem,entry⟩ := name_comp_l M Z φ ρ B S (fun a h => ((hS a).mp h).2)
+  haveₛ⟨t,nt,mem,entry⟩ := name_comp_l M Z φ ρ B S (fun a h => ((hS a).mp h).2)
   have tμ : M.MemberSubset t μ := by
     intro q hq
-    obtain_dep ⟨a,p,aS,pB,h,_⟩ := (mem q).mp hq
-    obtain_dep ⟨r,hr,rm⟩ := (nμ.2 a p).mpr ⟨((hS a).mp aS).1,((hS a).mp aS).2,pB⟩
+    haveₛ⟨a,p,aS,pB,h,_⟩ := (mem q).mp hq
+    haveₛ⟨r,hr,rm⟩ := (nμ.2 a p).mpr ⟨((hS a).mp aS).1,((hS a).mp aS).2,pB⟩
     exact (kpair_unique_l M Z.1 hr h) ▸ rm
-  obtain_dep ⟨U,vt⟩ := name_value_l (R := R) (z := z) (U := G) nt
+  haveₛ⟨U,vt⟩ := name_value_l (R := R) (z := z) (U := G) nt
   have eq : U = Y := (preserves_zf_l O Z g).1.eq_of_same_members U Y (fun x => by
     constructor
     · intro xu
-      obtain_dep ⟨a,p,ap,pg,ax⟩ := (qval_mem_l O Z g vt).mp xu
+      haveₛ⟨a,p,ap,pg,ax⟩ := (qval_mem_l O Z g vt).mp xu
       exact (qval_mem_forcing_l O Z g ax vτ).mp ⟨p,pg,(read a p).mp ((entry a p).mp ap).2.2⟩
     · intro xy
-      obtain_dep ⟨a,aV,ax⟩ := (ng_value_l O Z g nμ vμ x).mp (sub x xy)
-      obtain_dep ⟨p,pg,pf⟩ := (qval_mem_forcing_l O Z g ax vτ).mpr xy
+      haveₛ⟨a,aV,ax⟩ := (ng_value_l O Z g nμ vμ x).mp (sub x xy)
+      haveₛ⟨p,pg,pf⟩ := (qval_mem_forcing_l O Z g ax vτ).mpr xy
       exact (qval_mem_l O Z g vt).mpr ⟨a,p,(entry a p).mpr
         ⟨(hS a).mpr ⟨aV,qval_name_l ax⟩,(g.proper p pg).1,(read a p).mpr pf⟩,pg,ax⟩)
   balance via []
@@ -108,7 +109,7 @@ theoremₛ co_bad_recipe_exists_l {B R z w k μ A} (nμ : Name_d M B μ) :
       (forces_env_l (B := B) (R := R) (z := z) Z.1 co_bad_test_m co_bad_test_closed_l
         ⟨fun i => (vs i).eval ((ρ.push a).push p),fun _ => μ⟩
         (co_bad_test_env_l w k μ A a) (by rowₛ) p)
-  obtain_dep ⟨D,nD,_,edges⟩ := name_comp_l M Z φ ρ B S (fun a ha =>
+  haveₛ⟨D,nD,_,edges⟩ := name_comp_l M Z φ ρ B S (fun a ha =>
     name_subset_l M (KP.exists_pair (ZF.modelsKP Z)) (KP.exists_union (ZF.modelsKP Z)) nμ ((hS a).mp ha))
   refine ⟨D,nD,fun a p => (edges a p).trans (and_congr (hS a) (and_congr_right fun _ => ?_))⟩
   balance [read]
@@ -119,10 +120,10 @@ theoremₛ co_bad_recipe_rank_l {γ W B R z w k μ A D}
     (nD : Name_d M B D) (recipe : Co_bad_recipe_d B R z w k μ A D) : M.mem D W := by
   obtainₛ S, power := ⟪𝒫(μ)⟫
   haveₛ SW := v_power_mem_l via []
-  obtain_dep ⟨U,uW,sU,bU⟩ := v_joint_bound_l I rank SW BW
+  haveₛ⟨U,uW,sU,bU⟩ := v_joint_bound_l I rank SW BW
   refine v_relation_mem_l I rank lim uW (fun q qD => ?_)
-  obtain_dep ⟨a,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B D).mp nD q qD
-  obtain_dep ⟨aμ,pB,_⟩ := (recipe a p).mp ⟨q,h,qD⟩
+  haveₛ⟨a,p,h,_,_⟩ := (name_unfold_l M (name_ops_l M Z) B D).mp nD q qD
+  haveₛ⟨aμ,pB,_⟩ := (recipe a p).mp ⟨q,h,qD⟩
   exact ⟨a,sU a ((power a).mpr aμ),p,bU p pB,h⟩
 
 /-- 从柱条件与原名字逐点读回目录。在反向用载体名的子集命名实际坏壳。 -/
@@ -153,12 +154,12 @@ theoremₛ co_bad_recipe_value_l {B R z w k μ A D V : M.Domain}
   intro T
   constructor
   · intro h
-    obtain_dep ⟨a,p,entry,pg,va⟩ := (qval_mem_l O Z g vD).mp h
+    haveₛ⟨a,p,entry,pg,va⟩ := (qval_mem_l O Z g vD).mp h
     balance via []
   · intro h
-    obtain_dep ⟨τ,_,vt⟩ := value_name_l T
-    obtain_dep ⟨a,sub,va⟩ := co_ng_subname_l Z O g nμ vμ vt h.1
-    obtain_dep ⟨p,pg,pf⟩ := (truth va).mpr h
+    haveₛ⟨τ,_,vt⟩ := value_name_l T
+    haveₛ⟨a,sub,va⟩ := co_ng_subname_l Z O g nμ vμ vt h.1
+    haveₛ⟨p,pg,pf⟩ := (truth va).mpr h
     exact (qval_mem_l O Z g vD).mpr ⟨a,p,(read a p).mpr ⟨sub,(g.proper p pg).1,pf⟩,pg,va⟩
 
 private set_predicate Co_bad_recipe_data_d / co_bad_recipe_data_m

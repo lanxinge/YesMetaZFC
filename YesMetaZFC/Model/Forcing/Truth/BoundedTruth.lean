@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.BoundedCode
 import YesMetaZFC.Model.SetTheory.ProjectBounded
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 闭支撑的实际值域与有界力迫证书 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -77,22 +78,22 @@ private theoremₛ fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (
       simp only [T,Fb_code_d,Formula.satisfies_existsMem_iff,Formula.satisfies_rename,fb_env_quant_l]
       exact exists_congr fun t => and_congr_right fun _ => fb_code_neg_l kp.1 C (ρ.push t))
   have value t (ht : M.mem t S) : ∃ x : (E).Domain, V t x := by
-    obtain_dep ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ⟨S,ht,supp⟩
+    haveₛ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ⟨S,ht,supp⟩
     exact ⟨⟨x,t,ht,hx⟩,ht,hx⟩
   have eval : Eval_d M B R z U (fun p => ∀ t, M.mem t S → W C (ρ.push t) p)
       (∀ t, M.mem t S → ∃ x, V t x ∧ A x) := by
     refine_balance [eval_all_sep_l, kp.1]
     intro t ht
-    obtain_dep ⟨x,vx⟩ := value t ht
+    haveₛ⟨x,vx⟩ := value t ht
     exact eval_congr_l (h t x vx) ⟨fun a => ⟨x,vx,a⟩,
       fun ⟨y,vy,a⟩ => (Subtype.ext (val_unique_l vy.2 vx.2) : y = x) ▸ a⟩
   refine eval_congr_l eval ⟨?_,?_⟩
   · intro all x
-    obtain_dep ⟨t,ht,vx⟩ := x.property
-    obtain_dep ⟨y,vy,a⟩ := all t ht
+    haveₛ⟨t,ht,vx⟩ := x.property
+    haveₛ⟨y,vy,a⟩ := all t ht
     exact (Subtype.ext (val_unique_l vy.2 vx) : y = x) ▸ a
   · intro h t ht
-    obtain_dep ⟨x,vx⟩ := value t ht
+    haveₛ⟨x,vx⟩ := value t ht
     exact ⟨x,vx,h x⟩
 
 include O kp sep g wf supp table in
@@ -209,8 +210,8 @@ theoremₛ fb_delta_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : 
   have full (x : L.Domain) (y : E.Domain) : E.mem y (e x) ↔ ∃ w : L.Domain, L.mem w x ∧ e w = y := by
     constructor
     · intro h
-      obtain_dep ⟨t,tS,tx⟩ := x.property
-      obtain_dep ⟨s,b,sb,_,sy⟩ := (val_mem_l M tx).mp h
+      haveₛ⟨t,tS,tx⟩ := x.property
+      haveₛ⟨s,b,sb,_,sy⟩ := (val_mem_l M tx).mp h
       exact ⟨⟨y.val,s,(supp_entry_l M supp tS sb).1,sy⟩,h,Subtype.ext rfl⟩
     · rintro ⟨w,h,rfl⟩
       exact h

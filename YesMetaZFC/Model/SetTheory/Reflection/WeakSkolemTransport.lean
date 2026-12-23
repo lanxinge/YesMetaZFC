@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Reflection.WeakSkolem
 import YesMetaZFC.Model.SetTheory.Internal.Isomorphism
 import YesMetaZFC.Model.SetTheory.Internal.Support
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部初等图保持唯一值弱 Skolem 运算
 
@@ -30,11 +31,11 @@ theoremₛ Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u 
     (hs : M.IsSetFunctionFromTo I s n X) (ht : M.IsSetFunctionFromTo I t n Y)
     (hst : Smap_assign_d I n j s t) (hu) (hx : M.PairMember I x y j) :
     Ssk_wit_d I ω c X u a i s x ↔ Ssk_wit_d I ω d Y v a i t y := by
-  obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
-  obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
-  obtain_dep ⟨f', hf', hff'⟩ := senv_update_exists_l I hZF hff hi (h.1.1.input_mem_of_pairMember hx)
-  obtain_dep ⟨g', hg', hgg'⟩ := senv_update_exists_l I hZF hgg hi (h.1.1.output_mem_of_pairMember hx)
-  obtain_dep ⟨C, hC, he⟩ := h.2
+  haveₛ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
+  haveₛ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
+  haveₛ⟨f', hf', hff'⟩ := senv_update_exists_l I hZF hff hi (h.1.1.input_mem_of_pairMember hx)
+  haveₛ⟨g', hg', hgg'⟩ := senv_update_exists_l I hZF hgg hi (h.1.1.output_mem_of_pairMember hx)
+  haveₛ⟨C, hC, he⟩ := h.2
   exact (ssk_wit_decode_l I hZF.1 hn hs hf hf').trans
     ((fillₛ he via [(hC a).mpr ⟨l, F, r, ha⟩, (hst.fill_l I h.1.1.1 hu hf hg).update_l I h.1.1.1 hx hf' hg']).trans
         (ssk_wit_decode_l I hZF.1 hn ht hg hg').symm)
@@ -43,18 +44,18 @@ theoremₛ Smap_d.wsk_wit_l (hZF : M.Models ZF) {ω c d X Y j a i n F r l s t u 
 private theoremₛ wsk_fresh_l (hZF) {ω n F i} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hi) :
     ∃ b k, Sbound_d I F b ∧ M.mem k ω ∧ ¬ M.mem k b ∧ k ≠ i := by
-  obtain_dep ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
+  haveₛ⟨b, hb, hB⟩ := sbound_exists_l I hZF hω hF
   have upper : ∃ k, M.mem k ω ∧ M.mem b k ∧ M.mem i k := by
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare b hb i hi with he | hbi | hib
     · have he := hZF.1.eq_of_same_members b i he
       subst b
-      obtain_dep ⟨k, hk, hkω⟩ := hω.1.2 i hi
+      haveₛ⟨k, hk, hkω⟩ := hω.1.2 i hi
       exact ⟨k, hkω, hk.predecessor_mem, hk.predecessor_mem⟩
-    · obtain_dep ⟨k, hk, hkω⟩ := hω.1.2 i hi
+    · haveₛ⟨k, hk, hkω⟩ := hω.1.2 i hi
       exact ⟨k, hkω, (hk b).mpr (Or.inl hbi), hk.predecessor_mem⟩
-    · obtain_dep ⟨k, hk, hkω⟩ := hω.1.2 b hb
+    · haveₛ⟨k, hk, hkω⟩ := hω.1.2 b hb
       exact ⟨k, hkω, hk.predecessor_mem, (hk i).mpr (Or.inl hib)⟩
-  obtain_dep ⟨k, hk, hbk, hik⟩ := upper
+  haveₛ⟨k, hk, hbk, hik⟩ := upper
   exact_pack ⟨b, k, hB, hk,
     fun hkb => KP.mem_irrefl_d (ZF.modelsKP hZF) k
       ((hω.members_areOrdinals (ZF.modelsKP hZF) k hk).transitive b hbk k hkb),
@@ -66,10 +67,10 @@ theoremₛ sfm_atmost_l (hZF) {ω n F i r} (hω hF hi) (hr : M.mem r n) : ∃ k 
       M.IsFunctionSpace I E ω X → M.mem f E → M.mem x X → Senv_update_d I f k x q →
       (Ssat_d I X R E G m l q ↔ ∀ z h, M.mem z X → Senv_update_d I f i z h →
         Ssat_d I X R E F n r h → z = x) := by
-  obtain_dep ⟨b, k, hb, hk, hkb, hki⟩ := wsk_fresh_l I hZF hω hF hi
-  obtain_dep ⟨n₁, F₁, b₁, e₁⟩ := sfm_eq_l I hZF hω hF hi hk
-  obtain_dep ⟨n₂, F₂, r₂, b₂, e₂⟩ := sfm_imp_l I hZF hω b₁.program (b₁.span r hr) b₁.root
-  obtain_dep ⟨n₃, F₃, r₃, b₃, e₃⟩ := sfm_all_l I hZF hω b₂.program hi b₂.root
+  haveₛ⟨b, k, hb, hk, hkb, hki⟩ := wsk_fresh_l I hZF hω hF hi
+  haveₛ⟨n₁, F₁, b₁, e₁⟩ := sfm_eq_l I hZF hω hF hi hk
+  haveₛ⟨n₂, F₂, r₂, b₂, e₂⟩ := sfm_imp_l I hZF hω b₁.program (b₁.span r hr) b₁.root
+  haveₛ⟨n₃, F₃, r₃, b₃, e₃⟩ := sfm_all_l I hZF hω b₂.program hi b₂.root
   refine_pack ⟨k, n₃, F₃, r₃, hk, (b₁.comp I b₂).comp I b₃, ?_⟩
   intro X R E f x q hE hf hx hq
   have hqE := (hE q).mpr (hq.function_l I ((hE f).mp hf) hk hx)
@@ -86,7 +87,7 @@ theoremₛ sfm_atmost_l (hZF) {ω n F i r} (hω hF hi) (hr : M.mem r n) : ∃ k 
   rw [e₃ X R E q hE hqE]
   constructor
   · intro h z v hz hv hvT
-    obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE q).mp hqE) hi hz
+    haveₛ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE q).mp hqE) hi hz
     balance [read]
   · intro h z v hz hv
     balance [Iff.mpr, read, h] via [senv_update_exists_l I hZF ((hE f).mp hf) hi hz]
@@ -101,11 +102,11 @@ theoremₛ Smap_d.wsk_unique_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
   · intro H
     letₛ E := ⟪ω ⟶ X⟫ using I
     letₛ K := ⟪ω ⟶ Y⟫ using I
-    obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
-    obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
-    obtain_dep ⟨k, m, G, z, hk, hb, he⟩ := sfm_atmost_l I hZF hω ha.2.1 hi ha.2.2
-    obtain_dep ⟨f', hf', hff'⟩ := senv_update_exists_l I hZF hff hk H.1
-    obtain_dep ⟨g', hg', hgg'⟩ := senv_update_exists_l I hZF hgg hk (h.1.1.output_mem_of_pairMember hx)
+    haveₛ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
+    haveₛ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
+    haveₛ⟨k, m, G, z, hk, hb, he⟩ := sfm_atmost_l I hZF hω ha.2.1 hi ha.2.2
+    haveₛ⟨f', hf', hff'⟩ := senv_update_exists_l I hZF hff hk H.1
+    haveₛ⟨g', hg', hgg'⟩ := senv_update_exists_l I hZF hgg hk (h.1.1.output_mem_of_pairMember hx)
     have source : Ssat_d I X R E G m z f' := (fillₛ he via [R, (hE f).mpr hff, H.1]).mpr (by
       intro z w hz hw hT
       exact H.2.2 z hz ((ssk_wit_decode_l I hZF.1 hn hs hf hw).mpr
@@ -115,7 +116,7 @@ theoremₛ Smap_d.wsk_unique_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
       ((hst.fill_l I h.1.1.1 hu hf hg).update_l I h.1.1.1 hx hf' hg')).mp source
     refine ⟨by chaseₛ, (wit hx).mp H.2.1, ?_⟩
     intro z hz hT
-    obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF hgg hi hz
+    haveₛ⟨w, hw, _⟩ := senv_update_exists_l I hZF hgg hi hz
     exact (fillₛ he via [S, (hK g).mpr hgg, h.1.1.output_mem_of_pairMember hx]).mp target
       z w hz hw ((satisfies_decode_l I hZF.1 hY ha hK).mp
         ((ssk_wit_decode_l I hZF.1 hn ht hg hw).mp hT))
@@ -135,16 +136,16 @@ theoremₛ Smap_d.wsk_unique_exists_l (hZF) ..
   · rintro ⟨y, hy⟩
     letₛ E := ⟪ω ⟶ X⟫ using I
     letₛ K := ⟪ω ⟶ Y⟫ using I
-    obtain_dep ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
-    obtain_dep ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
-    obtain_dep ⟨g', hg', _⟩ := senv_update_exists_l I hZF hgg hi hy.1
-    obtain_dep ⟨m, G, z, hb, he⟩ := sfm_ex_l I hZF hω ha.2.1 hi ha.2.2
+    haveₛ⟨f, hf, hff⟩ := senv_fill_exists_l I hZF hs (h.1.1.input_mem_of_pairMember hu)
+    haveₛ⟨g, hg, hgg⟩ := senv_fill_exists_l I hZF ht (h.1.1.output_mem_of_pairMember hu)
+    haveₛ⟨g', hg', _⟩ := senv_update_exists_l I hZF hgg hi hy.1
+    haveₛ⟨m, G, z, hb, he⟩ := sfm_ex_l I hZF hω ha.2.1 hi ha.2.2
     have target : Ssat_d I Y S K G m z g := (he Y S K g ((hK g).mpr hgg)).mpr
       ⟨y, g', hy.1, hg', (satisfies_decode_l I hZF.1 hY ha hK).mp
         ((ssk_wit_decode_l I hZF.1 hn ht hg hg').mp hy.2.1)⟩
     have source := (h.ssat_l I hZF.1 hX hY hb.program hb.root hE hK
       ((hE f).mpr hff) ((hK g).mpr hgg) (hst.fill_l I h.1.1.1 hu hf hg)).mpr target
-    obtain_dep ⟨x, f', hx, hf', hT⟩ := (he X R E f ((hE f).mpr hff)).mp source
+    haveₛ⟨x, f', hx, hf', hT⟩ := (he X R E f ((hE f).mpr hff)).mp source
     have hw := (ssk_wit_decode_l I hZF.1 hn hs hf hf').mpr
       ((satisfies_decode_l I hZF.1 hX ha hE).mpr hT)
     chaseₛ [h.1] at x as ⟨y', hy', hxy⟩

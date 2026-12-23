@@ -34,8 +34,8 @@ include hw m read codes fix wh lh ch xy ab ne sub
 private theoremₛ Lr_map_d.chart_l :
     ∃ c R J T, M.mem c N ∧ M.mem R N ∧ M.mem J N ∧ M.mem T N ∧
       Spred0_d c X A R ∧ Sft_truth_d k ω X R L C J T := by
-  obtain_dep ⟨d,S,dst⟩ := spred_exists_l I Z ne sub
-  obtain_dep ⟨K,U,truth⟩ := sft_truth_exists_l Z hw Y S L codes
+  haveₛ⟨d,S,dst⟩ := spred_exists_l I Z ne sub
+  haveₛ⟨K,U,truth⟩ := sft_truth_exists_l Z hw Y S L codes
   let M₀ := rt_model_l N m.ne_l
   let l := (KPi.models_iff_l.mp m.native).1
   let w : M₀.Domain := ⟨ω,m.src_l (fix _ wh)⟩
@@ -50,7 +50,7 @@ private theoremₛ Lr_map_d.chart_l :
     (lr_chart_sat_l l ρ .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
       (eq.mpr ((lr_chart_sat_l k η .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr
         ⟨d,S,K,U,(spred0_iff_l k).mpr dst,truth⟩))
-  obtain_dep ⟨c,R,J,T,src,tbl⟩ := low
+  haveₛ⟨c,R,J,T,src,tbl⟩ := low
   let ξ : Env M₀ 9 := ⟨fun i => [T,J,R,c,w,u,v,b,a].get i,fun _ => w⟩
   let ξ' : Env M 9 := image_env_l (M := M₀) (N := M) Subtype.val ξ
   have hs := (rt_model_delta_l m.trans m.ne_l (φ := spred0_m (.bound 3) (.bound 7) (.bound 8) (.bound 2))
@@ -64,19 +64,18 @@ private theoremₛ Lr_map_d.chart_l :
 
 include prod ops tr in
 theoremₛ Lr_map_d.predicate_l : ∃ f, M.IsRestrictionOf I f j X ∧ Spred_emb_d I ω X A Y B f := by
-  obtain_dep ⟨c,R,J,T,cn,rn,jn,tn,src,tbl⟩ :=
-    (fillₛ m.chart_l via [codes, lh, xy])
-  obtain_dep ⟨d,cd⟩ := m.value_l cn
-  obtain_dep ⟨S,rs⟩ := m.value_l rn
-  obtain_dep ⟨K,jk⟩ := m.value_l jn
-  obtain_dep ⟨U,tu⟩ := m.value_l tn
+  haveₛ⟨c,R,J,T,cn,rn,jn,tn,src,tbl⟩ := m.chart_l via [codes, lh, xy]
+  haveₛ⟨d,cd⟩ := m.value_l cn
+  haveₛ⟨S,rs⟩ := m.value_l rn
+  haveₛ⟨K,jk⟩ := m.value_l jn
+  haveₛ⟨U,tu⟩ := m.value_l tn
   have delta {n} {φ : Formula 1 n} (dp : φ.IsDelta0) (cp : φ.FreeClosed) := m.delta_l Z hw φ cp dp
   have dst : Spred0_d d Y B S := by
     transferₛ from src via delta using [cd,xy,ab,rs,spred0_delta_l] reading spred0_sat_l
   have left := (spred0_iff_l k).mp src
   have right := (spred0_iff_l k).mp dst
-  obtain_dep ⟨_,_,_,_,_,_,_,_,graph,_⟩ := m.graph
-  obtain_dep ⟨f,res,full⟩ := sft_restriction_l Z delta hw graph.1 m.trans tr wh fix
+  haveₛ⟨_,_,_,_,_,_,_,_,graph,_⟩ := m.graph
+  haveₛ⟨f,res,full⟩ := sft_restriction_l Z delta hw graph.1 m.trans tr wh fix
     left.1 right.1 prod ops codes lh ch xy rs jk tu tbl
   balance via []
 

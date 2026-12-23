@@ -14,8 +14,8 @@ theoremₛ aw_prefix_mono_l (ext : Extensional M)
     (sf : M.MemberSubset s f) (tf : M.MemberSubset t f) (BC : M.MemberSubset B C) :
     M.MemberSubset s t := by
   intro p ps
-  obtain_dep ⟨i,iB,x,_,c⟩ := fs.1 p ps
-  obtain_dep ⟨y,_,q,d,qt⟩ := ft.2.1 i (BC i iB)
+  haveₛ⟨i,iB,x,_,c⟩ := fs.1 p ps
+  haveₛ⟨y,_,q,d,qt⟩ := ft.2.1 i (BC i iB)
   have ix : Rd_entry_d i x f := ⟨p,c,sf p ps⟩
   have iy : Rd_entry_d i y f := ⟨q,d,tf q qt⟩
   have eq := ff.2.2 i (ff.bound_l ix).1 x (ff.bound_l ix).2 y (ff.bound_l iy).2 ix iy
@@ -33,7 +33,7 @@ theoremₛ aw_prefix_l (ext) (sep : Sep0_schema_d M)
   have sub p hp := ((read p).mp hp).1
   refine ⟨s,⟨fun p hp => ((read p).mp hp).2,?_,?_⟩,sub⟩
   · intro i hi
-    obtain_dep ⟨x,hx,p,c,pf⟩ := ff.2.1 i (BA i hi)
+    haveₛ⟨x,hx,p,c,pf⟩ := ff.2.1 i (BA i hi)
     exact ⟨x,hx,p,c,(read p).mpr ⟨pf,i,hi,x,hx,c⟩⟩
   · rintro i hi x hx y hy ⟨p,c,ps⟩ ⟨q,d,qs⟩
     exact ff.2.2 i (BA i hi) x hx y hy ⟨p,c,sub p ps⟩ ⟨q,d,sub q qs⟩
@@ -61,7 +61,7 @@ theoremₛ aw_path_length_l (ext sep)
       exact ⟨fun _ _ _ p hp => (zero p hp).elim,fun i is iz _ => (zero i is).elim⟩
     · intro i iw ih j ij t ht jt
       chaseₛ [path] at i as ⟨s,sT,is⟩
-      obtain_dep ⟨n,nw,m,mw,fs,ft,nm,st⟩ := next i j s t ij is jt
+      haveₛ⟨n,nw,m,mw,fs,ft,nm,st⟩ := next i j s t ij is jt
       have facts := ih s sT is
       have within := facts.1 n nw fs
       have im : M.mem i m := by
@@ -80,7 +80,7 @@ theoremₛ aw_path_length_l (ext sep)
           chaseₛ
   intro j t jt
   have jT := path.bound_l jt
-  obtain_dep ⟨a,b⟩ := all j jT.1 t jT.2 jt
+  haveₛ⟨a,b⟩ := all j jT.1 t jT.2 jt
   chaseₛ
 
 private set_predicate Aw_used_d / aw_used_m (ω T H p) in M :=
@@ -100,8 +100,8 @@ theoremₛ aw_path_union_l (ext sep)
     refine (hf p).trans ⟨?_,?_⟩
     · balance via []
     · rintro ⟨n,t,nt,pt⟩
-      obtain_dep ⟨h,hw,f⟩ := word t (path.bound_l nt).2
-      obtain_dep ⟨i,ih,x,xX,c⟩ := f.1 p pt
+      haveₛ⟨h,hw,f⟩ := word t (path.bound_l nt).2
+      haveₛ⟨i,ih,x,xX,c⟩ := f.1 p pt
       exact_pack ⟨(square p).mpr ⟨i,ord.transitive h hw i ih,x,xX,c⟩,n,(path.bound_l nt).1,t,(path.bound_l nt).2,nt,pt⟩
   have edge i x : Rd_entry_d i x f ↔ ∃ n t, Rd_entry_d n t H ∧ Rd_entry_d i x t := by
     constructor
@@ -111,14 +111,14 @@ theoremₛ aw_path_union_l (ext sep)
       exact ⟨p,c,(read p).mpr ⟨j,t,jt,pt⟩⟩
   refine ⟨f,⟨fun p hp => (square p).mp ((hf p).mp hp).1,?_,?_⟩,read⟩
   · intro i iw
-    obtain_dep ⟨j,ij,jw⟩ := hw.1.2 i iw
+    haveₛ⟨j,ij,jw⟩ := hw.1.2 i iw
     chaseₛ [path] at j as ⟨t,tT,jt⟩
-    obtain_dep ⟨m,mw,ft⟩ := word t tT
+    haveₛ⟨m,mw,ft⟩ := word t tT
     chaseₛ [ft, ((cols j t jt).1 m mw ft i ij.predecessor_mem)] at i as ⟨x,xX,ix⟩
     balance via []
   · intro i _ x _ y _ ix iy
-    obtain_dep ⟨j,s,js,is⟩ := (edge i x).mp ix
-    obtain_dep ⟨k,t,kt,it⟩ := (edge i y).mp iy
+    haveₛ⟨j,s,js,is⟩ := (edge i x).mp ix
+    haveₛ⟨k,t,kt,it⟩ := (edge i y).mp iy
     have sub : M.MemberSubset s t ∨ M.MemberSubset t s := by
       rcases ord.compare_eq_l ext (path.bound_l js).1 (path.bound_l kt).1 with eq | lt | gt
       · have e := eq
@@ -128,12 +128,12 @@ theoremₛ aw_path_union_l (ext sep)
       · exact .inl ((cols k t kt).2 j s lt js)
       · exact .inr ((cols j s js).2 k t gt kt)
     rcases sub with st | ts
-    · obtain_dep ⟨n,_,g⟩ := word t (path.bound_l kt).2
-      obtain_dep ⟨p,c,hp⟩ := is
+    · haveₛ⟨n,_,g⟩ := word t (path.bound_l kt).2
+      haveₛ⟨p,c,hp⟩ := is
       have h : Rd_entry_d i x t := ⟨p,c,st p hp⟩
       balance [g.2.2, (g.bound_l h).1, (g.bound_l h).2, (g.bound_l it).2]
-    · obtain_dep ⟨n,_,g⟩ := word s (path.bound_l js).2
-      obtain_dep ⟨p,c,hp⟩ := it
+    · haveₛ⟨n,_,g⟩ := word s (path.bound_l js).2
+      haveₛ⟨p,c,hp⟩ := it
       have h : Rd_entry_d i y s := ⟨p,c,ts p hp⟩
       balance [g.2.2, (g.bound_l is).1, (g.bound_l is).2, (g.bound_l h).2]
 

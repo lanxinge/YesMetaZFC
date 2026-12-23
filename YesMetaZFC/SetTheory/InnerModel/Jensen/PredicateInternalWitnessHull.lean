@@ -49,12 +49,12 @@ theoremₛ Rnm_witnesses_d.internal_l (oa : M.IsOrdinal α) (lx : Ja_value_d A �
 theoremₛ Rw_hull_d.witnesses_l (tr : M.TransitiveSet X) (h : Rw_hull_d k ω c X H) :
     Rnm_witnesses_d k X R H hs.1.2.1 := by
   intro d φ pr cf η inside ex
-  obtain_dep ⟨u,_,uw⟩ := hw.1.1
+  haveₛ⟨u,_,uw⟩ := hw.1.1
   have uh := h.2.1 u uw
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ := pr_s1_query_l Z hw hs tr h.1 uh pr cf η inside
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ := pr_s1_query_l Z hw hs tr h.1 uh pr cf η inside
   haveₛ sh := rd_finite_seq_mem_l via [h.2.2.1]
   obtain ⟨y,hY⟩ := ex
-  obtain_dep ⟨z,zh,hz⟩ := h.2.2.2 u uh a n F r ha i iw s sh ⟨y.val,y.property,(read y).mpr hY⟩
+  haveₛ⟨z,zh,hz⟩ := h.2.2.2 u uh a n F r ha i iw s sh ⟨y.val,y.property,(read y).mpr hY⟩
   exact ⟨⟨z,h.1 _ zh⟩,zh,(read _).mp hz⟩
 
 theoremₛ Rw_hull_d.pair_l (tr) (h : Rw_hull_d k ω c X H)

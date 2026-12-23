@@ -16,7 +16,7 @@ theoremₛ il_delta_separate_l {c X R A} (src : Smem_d I c X R) (tr : M.Transiti
   let L := smdl_structure_l I (R := R) src.1.2.1
   let a : L.Domain := ⟨A,aX⟩
   let ξ : Env L n := ⟨fun i => ⟨ρ.bound i,params i⟩,fun _ => a⟩
-  obtain_dep ⟨B,sep⟩ := KP.separation_exists_d kp φ ξ a
+  haveₛ⟨B,sep⟩ := KP.separation_exists_d kp φ ξ a
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
   have read (x : L.Domain) : φ.toUnarySchema.denote ξ x ↔ φ.toUnarySchema.denote ρ x.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
@@ -25,7 +25,7 @@ theoremₛ il_delta_separate_l {c X R A} (src : Smem_d I c X R) (tr : M.Transiti
   refine ⟨B.val,B.property,fun x => ⟨?_,?_⟩⟩
   · intro h
     let y : L.Domain := ⟨x,tr B.val B.property x h⟩
-    obtain_dep ⟨u,v⟩ := (sep y).mp ((mem y B).mpr h)
+    haveₛ⟨u,v⟩ := (sep y).mp ((mem y B).mpr h)
     exact ⟨(mem y a).mp u,(read y).mp v⟩
   · rintro ⟨h,v⟩
     let y : L.Domain := ⟨x,tr A aX x h⟩
@@ -45,11 +45,11 @@ theoremₛ il_delta_collect_l .. (src tr kp)
     exact (smem_delta_image_l I src tr φ.delta0 ((ξ.push x).push y)).trans
       (Formula.closed_env_l φ.code.erase φ.toBinarySchema.code.closed (by rowₛ))
   obtain ⟨B,collect⟩ := KP.collection_exists_d kp φ ξ a (fun x hx => by
-    obtain_dep ⟨y,hy,h⟩ := total x.val ((mem x a).mp hx)
+    haveₛ⟨y,hy,h⟩ := total x.val ((mem x a).mp hx)
     exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mpr h⟩)
   refine ⟨B.val,B.property,fun x hx => ?_⟩
   let x₀ : L.Domain := ⟨x,tr A aX x hx⟩
-  obtain_dep ⟨y,hy,h⟩ := collect x₀ ((mem x₀ a).mpr hx)
+  haveₛ⟨y,hy,h⟩ := collect x₀ ((mem x₀ a).mpr hx)
   exact ⟨y.val,(mem y B).mp hy,(read x₀ y).mp h⟩
 
 /-- 源的任一实际 rudimentary 运算可在 KP 中先构造，再用 Δ₀ 绝对性读回。 -/

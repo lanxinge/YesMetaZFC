@@ -29,29 +29,29 @@ theoremₛ Smap_d.countable_factor_l {ω a c d D X R Y S j σ k ι T}
       ⟨hj.1.1.input_mem_of_pairMember hx, hj.1.1.input_mem_of_pairMember hy, h⟩))).2.2,
       fun h => ((hm.2 x y).mp (tr.mpr ((hn.2 u v).mpr
         ⟨hj.1.1.output_mem_of_pairMember hx, hj.1.1.output_mem_of_pairMember hy, h⟩))).2.2⟩
-  obtain_dep ⟨hTX, fixed⟩ := fillₛ mem_embedding_fixed_l via [hj.1]
-  obtain_dep ⟨η, hη, bound, entries⟩ := fillₛ hj.countable_preimage_l via [hTX ω hωT]
+  haveₛ⟨hTX, fixed⟩ := mem_embedding_fixed_l via [hj.1]
+  haveₛ⟨η, hη, bound, entries⟩ := hj.countable_preimage_l via [hTX ω hωT]
   -- 图的每个条目都有原像，故定义域全部落在像中；传递性将其逐点固定。
   have domain x (hx : M.mem x D) : ∃ y, Rd_entry_d y x j := by
-    obtain_dep ⟨y, _, p, code, hp⟩ := hσ.1.1.2.2 x hx
-    obtain_dep ⟨q, _, hqp⟩ := entries p hp
+    haveₛ⟨y, _, p, code, hp⟩ := hσ.1.1.2.2 x hx
+    haveₛ⟨q, _, hqp⟩ := entries p hp
     balance via [hj.kpair_preimage_l hZF hω hX hY hm hn hqp code]
-  obtain_dep ⟨hDX, dx⟩ := fillₛ mem_embedding_fixed_l via [hj.1, hD]
+  haveₛ⟨hDX, dx⟩ := mem_embedding_fixed_l via [hj.1, hD]
   chaseₛ as hkX : M.mem k X
   have pairs p (hp : M.mem p k) : ∃ x, M.mem x D ∧ ∃ y, M.mem y X ∧ KPair_d M p x y := by
     chaseₛ [hj.1, (hX k hkX p hp)] at p as ⟨q, _, hpq⟩
     have hq := (rel p k q σ hpq hk).mp hp
-    obtain_dep ⟨x, y, code⟩ := hσ.1.1.1.1 q hq
+    haveₛ⟨x, y, code⟩ := hσ.1.1.1.1 q hq
     have hx := hσ.1.1.input_mem_of_pairMember ⟨q, code, hq⟩
-    obtain_dep ⟨u, v, _, hv, pair, hu, _⟩ := hj.kpair_preimage_l hZF hω hX hY hm hn hpq code
+    haveₛ⟨u, v, _, hv, pair, hu, _⟩ := hj.kpair_preimage_l hZF hω hX hY hm hn hpq code
     have eq := hj.1.2 u x x hu (dx x hx)
     subst u
     exact ⟨x, hx, v, hv, pair⟩
   have fn : Fn0_d D X k := by
     refine ⟨pairs, fun x hx => ?_, fun x hx y hy z hz hxy hxz => ?_⟩
-    · obtain_dep ⟨y, _, p, code, hp⟩ := hσ.1.1.2.2 x hx
-      obtain_dep ⟨q, hq, hqp⟩ := entries p hp
-      obtain_dep ⟨u, v, _, hv, pair, hu, _⟩ := hj.kpair_preimage_l hZF hω hX hY hm hn hqp code
+    · haveₛ⟨y, _, p, code, hp⟩ := hσ.1.1.2.2 x hx
+      haveₛ⟨q, hq, hqp⟩ := entries p hp
+      haveₛ⟨u, v, _, hv, pair, hu, _⟩ := hj.kpair_preimage_l hZF hω hX hY hm hn hqp code
       have eq := hj.1.2 u x x hu (dx x hx)
       subst u
       balance via []

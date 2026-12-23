@@ -38,8 +38,8 @@ theoremₛ agree_restore_l {p q r s a x y} (ha : I.Codes a x y)
   by_cases he : i = x
   · subst i
     exact (hp.2 x j y hij ⟨a, ha, hap⟩).trans (hq.2 x k y hik ⟨a, ha, haq⟩).symm
-  · obtain_dep ⟨b, hb, hbp⟩ := hij
-    obtain_dep ⟨c, hc, hcq⟩ := hik
+  · haveₛ⟨b, hb, hbp⟩ := hij
+    haveₛ⟨c, hc, hcq⟩ := hik
     exact h i j k ⟨b, hb, (hr b).mpr ⟨hbp, fun e => he (I.injective (e ▸ hb) ha).1⟩⟩
       ⟨c, hc, (hs c).mpr ⟨hcq, fun e => he (I.injective (e ▸ hc) ha).1⟩⟩
 
@@ -51,7 +51,7 @@ theoremₛ fn_set_l (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Fn_d I ω 
   letₛ B := ⟪p ∈ 𝒫((X × Y as P)) | Fn_d(ω, X, Y, p)⟫ using I
   refine ⟨B, fun p => (hB p).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   intro a ha
-  obtain_dep ⟨x, y, hxy⟩ := h.1.1.1 a ha
+  haveₛ⟨x, y, hxy⟩ := h.1.1.1 a ha
   have hb := h.1.2 x y ⟨a, hxy, ha⟩
   exact (hP a).mpr ⟨x, hb.1, y, hb.2, hxy⟩
 
@@ -92,7 +92,7 @@ theoremₛ pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : 
 theoremₛ fn_insert_l .. (hω) (hp : Fn_d I ω X Y p)
     (hx hy hn) :
     ∃ q, Fn_d I ω X Y q ∧ M.MemberSubset p q ∧ M.PairMember I x y q := by
-  obtain_dep ⟨q, a, _, hq, hpq, hxy⟩ := pfn_insert_l I hZF hp.1 hx hy hn
+  haveₛ⟨q, a, _, hq, hpq, hxy⟩ := pfn_insert_l I hZF hp.1 hx hy hn
   exact ⟨q, ⟨hpq, finite_insert_l I hZF hω hp.2 hq⟩, fun v hv => (hq v).mpr (Or.inl hv), hxy⟩
 
 theoremₛ fn_union_l {ω X Y p q} (hω) (hp : Fn_d I ω X Y p) (hq : Fn_d I ω X Y q)
@@ -135,7 +135,7 @@ theoremₛ finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS 
     apply Classical.byContradiction
     intro h
     exact hn ⟨i, hi, fun s hs hφ => h ⟨s, hs, hφ⟩⟩
-  obtain_dep ⟨f, hf, he⟩ := uniformize_formula_l I hZFC φ ρ ht
+  haveₛ⟨f, hf, he⟩ := uniformize_formula_l I hZFC φ ρ ht
   chaseₛ as hi : M.IsSetInjectionFromTo I f ω S
   balance [ZF.omega_not_le_finite_l, models_zf_l, ZF.exists_compositionInjection] via [hS]
 

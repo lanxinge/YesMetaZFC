@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredTailNext
 import YesMetaZFC.Model.SetTheory.DirectedSystem.ElementaryFactor
 import YesMetaZFC.SetTheory.Ord.Recursion
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasuredTailLimit
 /-! # 同一终点中的源侧返回极限 -/
@@ -28,21 +29,21 @@ theoremₛ nm_return_union_l {ω d Y S J H}
       Smem_d I b X R ∧ M.TransitiveSet X ∧ Smap_d I ω b d X Y u ∧ M.IsRangeOf I H u := by
   let kp := ZF.modelsKP Z
   have sub A (hA : M.mem A J) : M.MemberSubset A Y := by
-    obtain_dep ⟨c,X,R,j,src,tx,ej,range⟩ := rows A hA
+    haveₛ⟨c,X,R,j,src,tx,ej,range⟩ := rows A hA
     intro x hx
     balance [ej.1.1.output_mem_of_pairMember] via [(range x).mp hx]
-  obtain_dep ⟨S₀,w,rs⟩ := wf_membership_l Z Y
+  haveₛ⟨S₀,w,rs⟩ := wf_membership_l Z Y
   have wf : Wf_rel_d Y S := fun B sub hB => (w B sub hB).imp fun x hx =>
     ⟨hx.1,fun y hy yx => hx.2 y hy ((rs y x).mpr ((target.2 y x).mp yx))⟩
-  obtain_dep ⟨L,A,p,F,V,q,C,T,g,sys,_,limit,well,fg,order,tag,range,e,fe,read,edge,rel,comm⟩ :=
+  haveₛ⟨L,A,p,F,V,q,C,T,g,sys,_,limit,well,fg,order,tag,range,e,fe,read,edge,rel,comm⟩ :=
     di_union_l Z sub directed wf
   have idx {a i : M.Domain} (ai : Rd_entry_d a i p) : M.mem i J := (sys.index.bound_l ai).2
   have value {a i x : M.Domain} (ai : Rd_entry_d a i p) (ax : Rd_entry_d a x e) : M.mem x i := by
-    obtain_dep ⟨j,hj,y,hy,code⟩ := (tag a).mp (sys.index.bound_l ai).1
+    haveₛ⟨j,hj,y,hy,code⟩ := (tag a).mp (sys.index.bound_l ai).1
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M code (read a i x ai ax)
     exact hy
   have point i x (hi : M.mem i J) (hx : M.mem x i) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e := by
-    obtain_dep ⟨a,code⟩ := (I).total i x
+    haveₛ⟨a,code⟩ := (I).total i x
     have ha := (tag a).mpr ⟨i,hi,x,hx,code⟩
     chaseₛ [sys.index] at a as ⟨j,_,aj⟩
     chaseₛ [fe] at a as ⟨y,_,ay⟩
@@ -52,32 +53,32 @@ theoremₛ nm_return_union_l {ω d Y S J H}
       ∃ k, Smap_d I ω c d X Y k ∧ ∀ a x, Rd_entry_d a x k ↔ M.mem a X ∧ Rd_entry_d a x e := by
     obtainₛ a from stage.1.2.1
     have hi := idx ((stage.2.1 a).mp ha).2
-    obtain_dep ⟨b,N,K,j,mN,tn,ej,rj⟩ := rows i hi
+    haveₛ⟨b,N,K,j,mN,tn,ej,rj⟩ := rows i hi
     letₛ (point) l := ⟪a ∈ X ↦ y ∈ N | ∃ x, Rd_entry_d(a, x, e) ∧ Rd_entry_d(y, x, j)⟫ using I with fl, table
     case value =>
       intro a ha
-      obtain_dep ⟨h, ai⟩ := (stage.2.1 a).mp ha
+      haveₛ⟨h, ai⟩ := (stage.2.1 a).mp ha
       chaseₛ [fe] at a as ⟨x, _, ax⟩
-      obtain_dep ⟨y, yx⟩ := (rj x).mp (value ai ax)
+      haveₛ⟨y, yx⟩ := (rj x).mp (value ai ax)
       refine ⟨y, by chaseₛ, ⟨x, ax, yx⟩, ?_⟩
       chaseₛ
     have bl : M.IsSetBijectionFromTo I l X N := ⟨⟨fl,fun a b y ay by₀ => by
-      obtain_dep ⟨ha,x,ax,yx⟩ := (table a y).mp ay
-      obtain_dep ⟨hb,w,bw,yw⟩ := (table b y).mp by₀
+      haveₛ⟨ha,x,ax,yx⟩ := (table a y).mp ay
+      haveₛ⟨hb,w,bw,yw⟩ := (table b y).mp by₀
       exact kpair_unique_l M Z.1 (read a i x ((stage.2.1 a).mp ha).2 ax)
         (read b i x ((stage.2.1 b).mp hb).2 ((ej.1.1.1.2 y x w yx yw).symm ▸ bw))⟩,fun y hy => by
       chaseₛ [ej.1] at y as ⟨x,_,yx⟩
-      obtain_dep ⟨a,ai,ax⟩ := point i x hi ((rj x).mpr ⟨y,yx⟩)
+      haveₛ⟨a,ai,ax⟩ := point i x hi ((rj x).mpr ⟨y,yx⟩)
       balance via [stage.2, table]⟩
     have le := smap_of_iso_l I Z hw stage.1 mN.1 bl (fun a b x y ax by₀ => by
-      obtain_dep ⟨ha,u,au,xu⟩ := (table a x).mp ax
-      obtain_dep ⟨hb,v,bv,yv⟩ := (table b y).mp by₀
+      haveₛ⟨ha,u,au,xu⟩ := (table a x).mp ax
+      haveₛ⟨hb,v,bv,yv⟩ := (table b y).mp by₀
       balance [stage.2.2, stage.2.1, ej.relation_l, mN.1, target.1])
-    obtain_dep ⟨k,ek,ks⟩ := smap_comp_l I Z le ej
+    haveₛ⟨k,ek,ks⟩ := smap_comp_l I Z le ej
     refine ⟨k,ek,fun a x => (ks a x).trans (and_congr_right fun ha => ?_)⟩
     refine ⟨fun ⟨y,ay,yx⟩ => ?_,fun ax => ?_⟩
     · chaseₛ
-    · obtain_dep ⟨y,yx⟩ := (rj x).mp (value ((stage.2.1 a).mp ha).2 ax)
+    · haveₛ⟨y,yx⟩ := (rj x).mp (value ((stage.2.1 a).mp ha).2 ax)
       balance via []
   have elm : Di_elementary_d I ω L A p F V := by
     intro i j c X R c' X' R' left right ij
@@ -87,39 +88,39 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     case unique =>
       exact fun a _ b c ab ac => sys.unique a b c j ((right.2.1 b).mp ab.1).2
         ((right.2.1 c).mp ac.1).2 ab.2 ac.2
-    obtain_dep ⟨f,ef,fs⟩ := cone i c X R left
-    obtain_dep ⟨g,eg,gs⟩ := cone j c' X' R' right
+    haveₛ⟨f,ef,fs⟩ := cone i c X R left
+    haveₛ⟨g,eg,gs⟩ := cone j c' X' R' right
     refine ⟨k,smap_factor_l I Z ef eg fk (fun a b x ab bx => ?_),table⟩
-    obtain_dep ⟨ha,hb,ab⟩ := (table a b).mp ab
+    haveₛ⟨ha,hb,ab⟩ := (table a b).mp ab
     chaseₛ [fe, ((left.2.1 a).mp ha).1] at a as ⟨u,_,au⟩
     balance via [gs, left.2, right.2, fs]
-  obtain_dep ⟨i,iJ⟩ := ne
-  obtain_dep ⟨c,N,R,j,mi,ti,ei,ri⟩ := rows i iJ
+  haveₛ⟨i,iJ⟩ := ne
+  haveₛ⟨c,N,R,j,mi,ti,ei,ri⟩ := rows i iJ
   obtainₛ x from mi.1.2.1
   chaseₛ [ei.1] at x as ⟨y,_,xy⟩
-  obtain_dep ⟨a,ai,ay⟩ := point i y iJ ((ri y).mpr ⟨x,xy⟩)
-  obtain_dep ⟨bC,bcode⟩ := (I).total C T
+  haveₛ⟨a,ai,ay⟩ := point i y iJ ((ri y).mpr ⟨x,xy⟩)
+  haveₛ⟨bC,bcode⟩ := (I).total C T
   have mc : Smdl_d I bC C T := ⟨bcode,(limit.projection.2.1 a (sys.index.bound_l ai).1).imp fun _ h => h.1,
     limit.graph,limit.bounded⟩
-  obtain_dep ⟨r,er,rs,_⟩ := di_factor_elementary_l Z hw sys limit elm mc target.1 fe (fun a b x y ab ax by₀ => by
+  haveₛ⟨r,er,rs,_⟩ := di_factor_elementary_l Z hw sys limit elm mc target.1 fe (fun a b x y ab ax by₀ => by
     chaseₛ [sys.index.2]) cone
   have eq : r = g := (fn0_of_function_l kp er.1.1).ext_l Z.1 fg (fun b hb => by
-    obtain_dep ⟨a,ab⟩ := (limit.range b).mp hb
+    haveₛ⟨a,ab⟩ := (limit.range b).mp hb
     chaseₛ [fe, (limit.projection.bound_l ab).1] at a as ⟨x,_,ax⟩
     balance via [])
   subst r
   have ext : Wc_ext_d Y S := fun x hx y hy same => Z.1.eq_of_same_members x y fun z =>
     ⟨fun h => ((target.2 z y).mp ((same z (ty x hx z h)).mp ((target.2 z x).mpr ⟨ty x hx z h,hx,h⟩))).2.2,
      fun h => ((target.2 z x).mp ((same z (ty y hy z h)).mpr ((target.2 z y).mpr ⟨ty y hy z h,hy,h⟩))).2.2⟩
-  obtain_dep ⟨n,P,r,hP,hr,extCode⟩ := sext_code_l Z hw
-  obtain_dep ⟨D,hD,f,hf⟩ := senv_space_l I Z ω mc.2.1
+  haveₛ⟨n,P,r,hP,hr,extCode⟩ := sext_code_l Z hw
+  haveₛ⟨D,hD,f,hf⟩ := senv_space_l I Z ω mc.2.1
   letₛ E := ⟪ω ⟶ Y⟫ using I
-  obtain_dep ⟨f',hf',ff'⟩ := smap_assign_exists_l I Z er.1.1 ((hD f).mp hf)
+  haveₛ⟨f',hf',ff'⟩ := smap_assign_exists_l I Z er.1.1 ((hD f).mp hf)
   have ec := (extCode C T D f mc.2.1 hD hf).mp
     ((fillₛ er.ssat_l via [Z.1, target.1, (hE f').mpr hf']).mpr
       ((extCode Y S E f' target.1.2.1 hE ((hE f').mpr hf')).mpr ext))
-  obtain_dep ⟨X,s,w,b,R₁,tx,wc,bi,mx,es,bw,inv,ew⟩ := fillₛ wc_smaps_l via []
-  obtain_dep ⟨u,eu,us⟩ := smap_comp_l I Z ew er
+  haveₛ⟨X,s,w,b,R₁,tx,wc,bi,mx,es,bw,inv,ew⟩ := wc_smaps_l via []
+  haveₛ⟨u,eu,us⟩ := smap_comp_l I Z ew er
   refine_pack ⟨L,A,p,F,V,q,C,T,b,X,R₁,s,u,sys,elm,limit,well,wc,bi,mx,tx,eu,fun y => (union y).trans ((range y).symm.trans ?_)⟩
   chaseₛ
 
@@ -172,7 +173,7 @@ private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
       · exact (none i P ip).elim
       · exact (none i P ip).elim⟩
   by_cases hd : Nm_tail_data_d A s
-  · obtain_dep ⟨i,P,a,li,ip,ia⟩ := hd
+  · haveₛ⟨i,P,a,li,ip,ia⟩ := hd
     letₛ H := ⟪y ∈ Y | ∃ f ∈ P, (∃ C ∈ Y, Fn0_d(K, C, f)) ∧ rd_entry0_sat_l(a, y, f)⟫
     have ev : Nm_tail_eval_d Y K a P H := fun y => hH y
     have same : ∀ j Q b, Nm_tail_last_d s j → Rd_entry_d j Q s → Rd_entry_d j b A → j = i ∧ Q = P ∧ b = a := by
@@ -193,7 +194,7 @@ private theoremₛ nm_tail_op_l {A Y K H₀} (fa : M.IsSetFunction I A) :
         fun ⟨i,P,ip,yP⟩ => ⟨P,(ran P).mpr ⟨i,ip⟩,yP⟩⟩
     refine ⟨H,Or.inr (Or.inr ⟨nonempty,hd,ru⟩),fun H' h => ?_⟩
     rcases h with ⟨none,_⟩ | ⟨i,P,a,li,ip,ia,_⟩ | ⟨_,_,r⟩
-    · obtain_dep ⟨i,P,ip⟩ := nonempty
+    · haveₛ⟨i,P,ip⟩ := nonempty
       exact (none i P ip).elim
     · exact (hd ⟨i,P,a,li,ip,ia⟩).elim
     · exact Z.1.eq_of_same_members H' H fun y => (r y).trans (ru y).symm
@@ -215,21 +216,21 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
   have sat s H : φ.denote ρ s H ↔ Nm_tail_op_d A Y K H₀ s H := readₛ nm_tail_op_sat_l Z.1 ..
   have det : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro s hs
-    obtain_dep ⟨H,hH,un⟩ := nm_tail_op_l Z fa.1 s hs
+    haveₛ⟨H,hH,un⟩ := nm_tail_op_l Z fa.1 s hs
     exact ⟨H,(sat s H).mpr hH,fun H' h => un H' ((sat s H').mp h)⟩
-  obtain_dep ⟨F,seq,rec⟩ := ZF.recursiveSequence_exists Z I ρ φ det (KP.successor_isOrdinal kp ol succ)
+  haveₛ⟨F,seq,rec⟩ := ZF.recursiveSequence_exists Z I ρ φ det (KP.successor_isOrdinal kp ol succ)
   have row i H (ih : Rd_entry_d i H F) : ∃ s, M.IsRestrictionOf I s F i ∧ Nm_tail_op_d A Y K H₀ s H := by
-    obtain_dep ⟨s,cut,h⟩ := rec i ((seq.2.2 i).mpr ⟨H,ih⟩) H ih
+    haveₛ⟨s,cut,h⟩ := rec i ((seq.2.2 i).mpr ⟨H,ih⟩) H ih
     exact ⟨s,cut,(sat s H).mp h⟩
   refine_pack ⟨β,F,succ,seq,?_,?_,?_⟩
   · intro o H empty oh
-    obtain_dep ⟨s,cut,hs⟩ := row o H oh
+    haveₛ⟨s,cut,hs⟩ := row o H oh
     rcases hs with ⟨_,eq⟩ | ⟨i,P,a,_,ip,_,_⟩ | ⟨⟨i,P,ip⟩,_,_⟩
     · exact eq
     · exact (empty i ((cut.2 i P).mp ip).1).elim
     · exact (empty i ((cut.2 i P).mp ip).1).elim
   · intro i j a P H js ia iP jH
-    obtain_dep ⟨s,cut,hs⟩ := row j H jH
+    haveₛ⟨s,cut,hs⟩ := row j H jH
     have ip := (cut.2 i P).mpr ⟨js.predecessor_mem,iP⟩
     have li : Nm_tail_last_d s i := ⟨⟨P,ip⟩,fun v B vb =>
       ((js v).mp ((cut.2 v B).mp vb).1).elim Or.inl (fun e => Or.inr (Z.1.eq_of_same_members v i e))⟩
@@ -240,14 +241,14 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
       chaseₛ [seq.2.1, cut, fa.1]
     · exact (no ⟨i,P,a,li,ip,ia⟩).elim
   · intro α H lim αH y
-    obtain_dep ⟨s,cut,hs⟩ := row α H αH
+    haveₛ⟨s,cut,hs⟩ := row α H αH
     rcases hs with ⟨none,_⟩ | ⟨i,P,a,li,ip,_,_⟩ | ⟨_,_,r⟩
     · obtain ⟨i,iα⟩ := lim.2.1
-      obtain_dep ⟨P,iP⟩ := (seq.2.2 i).mp (seq.1.transitive α ((seq.2.2 α).mpr ⟨H,αH⟩) i iα)
+      haveₛ⟨P,iP⟩ := (seq.2.2 i).mp (seq.1.transitive α ((seq.2.2 α).mpr ⟨H,αH⟩) i iα)
       exact (none i P ((cut.2 i P).mpr ⟨iα,iP⟩)).elim
     · have iα := ((cut.2 i P).mp ip).1
-      obtain_dep ⟨j,jα,ij⟩ := lim.2.2 i iα
-      obtain_dep ⟨Q,jQ⟩ := (seq.2.2 j).mp (seq.1.transitive α ((seq.2.2 α).mpr ⟨H,αH⟩) j jα)
+      haveₛ⟨j,jα,ij⟩ := lim.2.2 i iα
+      haveₛ⟨Q,jQ⟩ := (seq.2.2 j).mp (seq.1.transitive α ((seq.2.2 α).mpr ⟨H,αH⟩) j jα)
       rcases li.2 j Q ((cut.2 j Q).mpr ⟨jα,jQ⟩) with ji | eq
       · exact (KP.mem_irrefl_d kp i ((lim.1.mem iα).transitive j ji i ij)).elim
       · exact (KP.mem_irrefl_d kp i (eq ▸ ij)).elim

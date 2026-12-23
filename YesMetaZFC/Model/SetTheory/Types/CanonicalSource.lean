@@ -11,7 +11,7 @@ variable {M : Structure.{u}}
 theoremₛ sc_node_natural_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω r c z} (hω : M.IsOmega ω) (hr : M.mem r ω)
     (hc : Sfm_node_d I ω r c) (hz : Sc_node_d I c z) : M.mem z ω := by
-  obtain_dep ⟨k, p, i, j, t, code, args, ht, hz⟩ := hz
+  haveₛ⟨k, p, i, j, t, code, args, ht, hz⟩ := hz
   haveₛ nk := sfm_node_components_l via []
   balance [oc_pair_natural_l, nk.1, nk.2.1, nk.2.2]
 
@@ -24,7 +24,7 @@ local_alias "N" => rt_model_l Z nz
 local_alias "J" => rt_pair_l T nz (And.left hZF) P
 
 theoremₛ rt_sc_node_up_l (c z : (N).Domain) (h : Sc_node_d J c z) : Sc_node_d I c.val z.val := by
-  obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
+  haveₛ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
   have code := rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P
   exact_pack ⟨k.val, p.val, i.val, j.val, t.val, (code ..).mp hc, (code ..).mp hp,
     by balance [Iff.mp, rt_oc_pair_l] , by balance [Iff.mp, rt_oc_pair_l]⟩
@@ -52,7 +52,7 @@ theoremₛ rt_sc_rows_l (ω n F G : (N).Domain) (hω)
     constructor
     · intro hrz
       have rz := rd_entry_transitive_l T G.property hrz
-      obtain_dep ⟨hr, c, hrc, hc⟩ := (h ⟨r, rz.1⟩ ⟨z, rz.2⟩).mp ((ent ..).mpr hrz)
+      haveₛ⟨hr, c, hrc, hc⟩ := (h ⟨r, rz.1⟩ ⟨z, rz.2⟩).mp ((ent ..).mpr hrz)
       exact ⟨hr, c.val, (ent ..).mp hrc, by balance [rt_sc_node_up_l]⟩
     · rintro ⟨hr, c, hrc, hc⟩
       have rc := rd_entry_transitive_l T F.property hrc
@@ -107,7 +107,7 @@ theoremₛ rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
     have fk := hf.1.mem_l M T a.property
     have hn := T ω.val ω.property n hf.2.1.1
     have hG := v_relation_mem_l I hV hδ ω.property (fun p hp => by
-      obtain_dep ⟨i, j, code⟩ := hg.1.1.1 p hp
+      haveₛ⟨i, j, code⟩ := hg.1.1.1 p hp
       have hij : M.PairMember I i j G := ⟨p, code, hp⟩
       exact ⟨i, hω.transitive (ZF.modelsKP hZF) n hf.2.1.1 i (by chaseₛ [hg.1]),
         j, by chaseₛ [hg.1] , code⟩)

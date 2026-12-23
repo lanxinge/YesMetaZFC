@@ -1,3 +1,21 @@
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Sequence.Union
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Sequence.CertifiedAppend
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Sequence.Pullback
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Sequence.Local
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Sequence.CutSigma
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Sequence.LargestCardinal
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.DescentHeight
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.CommonGenerators
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.PassiveHull
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedRow
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.CoherentRow
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.ShortIndex
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.RestrictedEdge
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedReflection
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.Seed.OneSmall
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.TableLookup
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.TableInternalComposition
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.TableDomain
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Truncation
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Product
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinTypeStep
@@ -12,6 +30,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.SkolemStep
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Branch
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.LevelTransfer
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.LocalRead
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.CompatibleCardinal
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SourceSuccessors
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.OmegaClosed
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SetCopy
@@ -29,12 +48,21 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.CountableSection
 
 /-! # 扩展器理论的公共入口
 
+`Eu_quot_d.los_l` 给出带谓词 Σ₁ 真值，`Eu_quot_d.compare_l` 构造逐点固定低层商的有界初等因子。
+`Eu_factor_d.projection_l` 确定逐点像上确界以下的共同子集和第二行查询，源由低序数和单参数生成时认回目标投射。
+`Eg_degree_d.evaluate_l` 从最大测试一致段的实际正缺表级构造一级商，非良基时给出下降列和外部坏测试。
+
 ZF 中的有限支撑预扩展器、短扩展器、原公式与语义、实际幂集算子及其布尔、
 乘积、坐标和有界投影运算、长度截断，以及武丁强嵌入的标准短扩展器识别。
 现有源超幂系统与良基极限直接消费 Ex_short_d；源装配的 ZFC 边界单独保留。
 woodin_rank_strength_l 按 ν 选择实际不可达 L>ν，恢复整个 V_L 覆盖、谓词一致性及完整谓词初等嵌入。
 不可达选择消费原武丁测度的正则性和强极限性证明；同一目标缺少某个 L 的子集，最大强度恰为 L。
 `It_ultra_d.hull_l` 与 `It_ultra_d.trace_l` 从实际超幂恢复支撑表示与测度测试。
+`Eg_edge_d.support_l` 取生成元的向下闭包，`Eg_support_d.least_l` 证明它是最小序数支撑。
+`Eg_factor_d.compatible_l` 从一张图的两份分解恢复较小支撑上的全部共同测试。
+`Eg_edge_d.ordinal_image_l` 只用低测度表和低函数名字在另一模型内还原临界点像。
+`Eg_compatible_d.number_l` 用后供体的一张表压小先前行号。
+`Eg_compatible_d.gap_l` 把不能压小的情形限制为临界点的内部后继，并排除中间的生成元。
 `Eg_hull_d.index_l` 计算生成元无界时的目标后继及其遗传大小截面。
 `Eg_hull_d.squash_l` 在相干的后继索引层上给出带活动谓词的低名字解释，
 `Iq_read_d.truth_l` 把原一阶公式翻译为压扁层中等价的公式。
@@ -94,13 +122,46 @@ woodin_rank_strength_l 按 ν 选择实际不可达 L>ν，恢复整个 V_L 覆�
 同一输出自动保留完整源、枝反射、层级、相对幂集及小壳闭包。
 `Ex_short_d.node_l` 自动构造携带上述不变量的实际短扩展器后继；枝反射经同一共同纤维证明。
 `Ep_source_d.rank_l` 与 `skolem_rank_l` 保持内部正则秩段的源证书及小壳性质。
-`It_local_d.apply_l` 从内部所属判断、有限幂的相对幂集及子集一致性直接构造初等定向极限；
+主测度覆盖每个非空的旧子集，补入空集就得到有限幂的相对幂集。
+`It_local_d.finite_power_l` 和 `It_local_d.apply_l` 因而只需内部所属判断及相应子集一致性。
 `bounded_model_l` 自动构造留在所属源中的有界分量商。
-嵌套两源之间的源内可数层族由有限 κ 幂一致性搬运；`source_fiber_l` 再用所属模型的
+`Ea_subset_d.word_index_l` 只用有限幂子集单向包含搬运整张有限列编号，
+`words_l` 和 `rows_l` 随之搬运混合长度的列集和整列测试。`levels_l` 是逐元数的实例。
+`Ek_reflect_d` 记录带两个参数截面的有限元表。它在内部有限复合下封闭。
+`Ex_derived_d.inside_l` 由无重复支撑的测度片段恢复整张表，`Ek_table_d.transport_l`
+利用内部基数层的枚举将整张表送到另一源。`Ek_check_d` 允许一处临界点对应共尾多张表。
+`Ek_tower_d.rank_l` 由后继层塔及所有有限元反射检验恢复不可达秩层。
+`Ek_reflect_d.ultrapower_l` 从表构造实际超幂，`Ek_lift_d.recover_l` 逐项认回原表，
+`Ek_lift_d.predicate_l` 给同一张图赋予完整的带谓词初等性。
+`Ek_match_d.collapse_l` 用成员关系及编号覆盖界还原任意被覆盖的传递集。
+`Ek_tower_d.woodin_l` 给出一项失败关系，或高度满足带谓词强性定义的 Woodin 性。
+`Ek_check_d.preimage_l` 沿传递包含映射回拉检验，内部取得的失败关系因而在外部仍然失败。
+`Ek_tower_d.enumeration_l` 给共同载体按其高度编号。序数关系码与直接给出的被动谓词
+都可用于在相对 Jensen 内模型中寻找反例。`ek_hull_l` 用一条闭句保留所有内部基数的反例界。
+`Ek_hull_d.predicate_l` 回到背景中给出对应的关系及出现高度。
+`Eg_index_d.recover_l` 从一阶判据重建有限支撑壳，`Eg_index_d.row_l` 由索引图构造整行测度。
+`Eg_edge_d.restrict_l` 将一条作用边限制到共同低层，`agreement_l` 比较同一行在不同源上的作用。
+`It_local_d.common_l` 从供体的有限幂幂集及对角论证构造真实的临界点后继层。
+`Eg_hull_d.indexed_models_l` 从后继索引和一致性证明临界点层及其像满足 ZFC。
+`Ek_total_d.extend_l` 与 `reflect_l` 先上移全部检验，再把完整性闭句反射到临界点层。
+`Ek_check_d.image_l` 与 `ek_high_l` 将传递模型中的检验送到外部，用一次序数编码取得真类结论。
+`Eg_record_d.unique_l` 从被动谓词读回临界点和整张测度图，`internal_l` 把图收进含行号的层。
+`Eg_record_d.local_iff_l` 给出供体认可该行的充要条件，即它不能将行号压入临界点。
+`eg_segment_l` 在前驱中取最大的测试一致段，并找出下一层中把这一段压到临界点的单射。
+`Ep_system_d.project_l` 将原始名字满射到直极限，保持并反射相等和隶属，二者良基性等价。
+`Ew_source_d.realize_l` 只用互异可数坐标上的共同分支实现全部大条件。
+`Eg_floor_d.apply_l` 从共同低层构造作用，非良基时给出无法共同编号的代表族与双方缺失的测试并集。
+`It_local_d.bounded_wf_l` 证明同一源内传递集中的代表给出良基子关系，无需源的幂集公理。
+`It_local_d.unbounded_l` 从最大基数上的下降情形提取在每个正集上都无界的函数。
+`Eb_unbounded_d.cofinality_l` 用小值域分色确定层内共尾度。
+`Es_family_d.fiber_l` 在合并测试属于源时回收外部共同赋值。
+`Eg_trace_d.projection_l` 从唯一坐标 d 处读出单种子测度，`Ed_filter_d.inner_l` 只需该测度外部可数完备，
+用一次任意长的有限支撑超幂把高度推到真实基数以上并逐点固定低序数。
+`source_fiber_l` 再用所属模型的
 枝反射和原可数共同纤维公式得到实际源内 κ 值纤维。
 `It_local_d.source_wf_l` 已从任意下降链构造统一源内代表界、实际源内约束列与共同纤维，
 证明相对后继良基性。无枝标签关系复用同一回收与求值，给出后继枝反射保持。
-`It_local_d.node_l` 从内部所属判断直接构造同一实际超幂边及全部下一步不变量。
+`It_local_d.node_l` 只需施加源含有测度图，无需包含其整个所属模型。支撑长度从图本身读出。
 `It_local_d.closed_limit_l` 从所属源对有界值域的背景 ω 序列闭性构造跨模型良基超幂；
 逐步选择的测度一集合均由原所属测度回收，不要求所属源包含于施加源。
 `It_ultra_d.closed_l` 从共同强度秩段和所属源内部的 ω 正则界证明 nice 后继保持
@@ -133,7 +194,8 @@ woodin_rank_strength_l 按 ν 选择实际不可达 L>ν，恢复整个 V_L 覆�
 `It_local_d.rank_l` 保持严格极限秩段中的原短扩展器公式，包括内部极大性及可数共同纤维。
 `It_local_d.of_rank_l` 将同一原公式向上读取；`Ex_strength_d.of_rank_l` 保留同一个
 有界坍塌和最大强度证书，均只要求拥有的极限秩段。
-`It_local_d.return_l` 将指定实际后继的支撑子集送回原所属模型，复制入口同步返回这一性质。
+`It_local_d.subsets_l` 将指定实际后继的支撑子集送回原所属模型。
+`It_local_d.return_l` 还构造所属模型自己的实际后继及两后继在支撑上的一致性。
 迭代层复用这些构造完成整树复制、移位秩及 nice 返回。
 ω 个 Woodin 及其上一个可测基数推出 L(ℝ) AD，主定理为 `wd_lr_ad_l`。
 -/

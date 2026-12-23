@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonPointAbsolute
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonTest
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全平稳性及 Jónsson 闭包检验的共同幂集层绝对性
 
@@ -24,7 +25,7 @@ theoremₛ fj_fseq_space_absolute_l {ω κ V P} (hω : M.IsOmega ω)
   have into x (hx : M.mem x V) : M.mem x P := (power x).mpr (vt x hx)
   have number n (hn : M.mem n ω) : M.mem n P := into n (vt ω omegaV n hn)
   have finite {n s} (hn : M.mem n ω) (fn : M.IsSetFunctionFromTo I s n (xt.eval ρ).val) : M.mem s P := by
-    obtain_dep ⟨_, _, _, hsV⟩ := fillₛ ZF.v_finite_function_l via
+    haveₛ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l via
       [fn.mono_target_l I ((power (xt.eval ρ).val).mp (xt.eval ρ).property)]
     balance [into]
   simp only [fseq_space_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
@@ -48,8 +49,8 @@ theoremₛ fj_fseq_space_absolute_l {ω κ V P} (hω : M.IsOmega ω)
 theoremₛ fj_fseq_subset_l {ω κ V X S} (hω limit above rank)
     (sub : M.MemberSubset X V) (space : Fseq_space_d I ω X S) : M.MemberSubset S V := by
   intro s hs
-  obtain_dep ⟨n, hn, fn⟩ := (space s).mp hs
-  obtain_dep ⟨_, _, _, hsV⟩ := fillₛ ZF.v_finite_function_l via
+  haveₛ⟨n, hn, fn⟩ := (space s).mp hs
+  haveₛ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l via
     [ZF.v_ordinal_mem_l I hZF rank above, fn.mono_target_l I sub]
   exact hsV
 
@@ -89,7 +90,7 @@ theoremₛ fj_stationary_absolute_l .. (hω limit above rank power np) (ρ) (wt 
     refine ⟨h.1, fun a ha => h.2.1 a.val ha, ?_, fun F hF => ?_⟩
     · obtainₛ a from h.2.2.1
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha⟩
-    · obtain_dep ⟨a, ha, closed⟩ := h.2.2.2 F.val hF
+    · haveₛ⟨a, ha, closed⟩ := h.2.2.2 F.val hF
       exact ⟨⟨a, trans _ (atm.eval ρ).property a ha⟩, ha, closed⟩
 
 /-- Jónsson 的单一闭包检验直接在共同幂集层解释，不量化高秩大点集。 -/
@@ -130,7 +131,7 @@ theoremₛ fj_test_absolute_l {ω κ V P T} (hω limit above rank power)
     obtainₛ a from test ⟨F, fj_graph_power_l hZF limit rank power subT (fun _ h => h) hF⟩ hF
     exact ⟨a.val, ha⟩
   · intro test F hF
-    obtain_dep ⟨a, point, closed⟩ := test F.val hF
+    haveₛ⟨a, point, closed⟩ := test F.val hF
     exact ⟨⟨a, (power a).mpr point.1⟩, point, closed⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

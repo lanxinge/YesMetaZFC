@@ -41,7 +41,7 @@ structure Ew_second_d (l : M.Models KP)
   height : Ra_height_d ρ T₀
   size : Ra_local_size_d ζ ρ T₀
   act : ∀ {β X r p}, Ra_power_cut_d A b V d β X → M.mem r V → Ra_generated_d l ω A X r p →
-    ∃ G R, Ew_source_d l ω d ζ X F ∧ En_source_d ω d ζ X F ∧ Ew_raw_d ω d ζ X F G R ∧
+    ∃ G R, Ew_source_d l ω d ζ X F ∧ En_source_d ω d ζ X F ∧ Ew_raw_d ω d ζ X X F G R ∧
       ((¬ M.IsCofinality (kp_pair_l l) ω b ∧ ∃ Y J f,
         Ew_section_d l ω A d b V β X σ ζ F ρ T₀ B G R Y J f ∧
         (Ra_acceptable_d l A β → ∀ {Y₀ Y'}, Rd_entry_d Y₀ Y' σ → M.TransitiveSet Y₀ →
@@ -79,9 +79,9 @@ theoremₛ eg_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   obtainₛ π,res := ⟪σ ↾ V⟫ using I
   obtain ⟨map,pass⟩ := emb.section_l Z tn tw vv res
   have dz := (res.2 d ζ).mpr ⟨((ht d).mp db).1,step⟩
-  obtain_dep ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
-  obtain_dep ⟨F,fam⟩ := es_family_exists_l I Z hw seq π d
-  obtain_dep ⟨ρ,T₀,lr,sup,lt,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
+  haveₛ⟨S,seq⟩ := ZF.fseq_space_exists_l I Z hw ζ
+  haveₛ⟨F,fam⟩ := es_family_exists_l I Z hw seq π d
+  haveₛ⟨ρ,T₀,lr,sup,lt,low⟩ := map.initial_limit_l Z pass lb.1 lv lb lv (fun _ h => h)
   have height := sup.height_l Z map pass lb lv ht (fun _ h => h) lr lt low
   have size := sup.local_size_l Z lv ht num map dz low lr.1 lt
   refine ⟨π,S,F,ρ,T₀,res,map,pass,dz,seq,fam,lr,sup,low,lt,height,size,?_⟩
@@ -89,11 +89,11 @@ theoremₛ eg_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
   haveₛ agree := cut.agree_l via [Z]
   have cl := (ja_value_closed_l K cut.ordinal cut.level).1
   have base := fam.supports_l Z hw lb.1 lv ld.2.1 agree cl map dz seq
-  have norm := fam.normal_l Z hw lb.1 lv agree cl map dz seq
-  obtain_dep ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X F
+  have norm := fam.normal_l Z hw lb.1 lv agree cl map dz seq (fun _ h => h) (fun _ _ _ h _ => h)
+  haveₛ⟨G,R,raw⟩ := ew_raw_l Z hw d ζ X X F
   refine ⟨G,R,base,norm,raw,?_⟩
   by_cases cf : M.IsCofinality I ω b
-  · obtain_dep ⟨H',_,_,_,other,_,cover,_⟩ := st.realize j ju
+  · haveₛ⟨H',_,_,_,other,_,cover,_⟩ := st.realize j ju
     obtain rfl := right.1.unique_l Z other.1
     have bij : M.IsSetBijectionFromTo I σ N H := ⟨right.2.1.2.1,right.2.1.2.2.1⟩
     obtain ⟨sup',ct⟩ := full.internal_sup_l Z hw tn bij cover res map (fun i ib => ((ht i).mp ib).1) bt cf
@@ -101,8 +101,8 @@ theoremₛ eg_second_l (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ)
     exact .inr ⟨cf,eq,ct,fun _ sm ex => raw.reduce_l C hw ld lb lv ht db num cut map dz seq fam
       rv gen series st ju acc right cn bn vn res cf sm ex⟩
   have wf := raw.uncountable_l Z hw ld lb lv ht db num cut map dz seq fam rv gen (ZFC.dc_l I C hw) cf
-  obtain_dep ⟨Y,J,col⟩ := wc_map_exists_l Z wf
-  obtain_dep ⟨f,diag,im,co,hull,trace,_⟩ :=
+  haveₛ⟨Y,J,col⟩ := wc_map_exists_l Z wf
+  haveₛ⟨f,diag,im,co,hull,trace,_⟩ :=
     raw.derived_l Z hw lb.1 lv agree cut.ordinal cut.level map dz ld.2.1 seq fam col
   have sec := raw.section_l Z hw ld lb lv ht db num cut res map pass dz seq fam sup low base norm
     col diag im co hull trace

@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Relations.NumericTraceColumns
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NumericProgramCheck
 /-! # 已装配的真值与见证逐项通过程序 -/
@@ -65,8 +66,8 @@ theoremₛ nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPai
         (edge q (box e q c)).symm)
       exact ⟨fun ⟨r,k,hr⟩ => kpair_unique_l M ext k c ▸ hr,fun h => ⟨q,c,h⟩⟩
   | @neg n φ ih =>
-    obtain_dep ⟨s,l⟩ := l
-    obtain_dep ⟨U,c⟩ := c
+    haveₛ⟨s,l⟩ := l
+    haveₛ⟨U,c⟩ := c
     have h : n ≤ d := by omega
     have sw := tw s (.tail _ (l.root_tag_l φ s))
     let ts : Fin 3 → M.Domain := fun i => [t,s,s].get i
@@ -80,8 +81,8 @@ theoremₛ nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPai
     · exact eq.symm ▸ yes
     · exact ih s l U c height (fun x hx => tw x (.tail _ hx)) check.1 store.2 r tail
   | @bin n b φ ψ ih jh =>
-    obtain_dep ⟨⟨s,l⟩,⟨v,m⟩⟩ := l
-    obtain_dep ⟨⟨U,c⟩,⟨V,a⟩⟩ := c
+    haveₛ⟨⟨s,l⟩,⟨v,m⟩⟩ := l
+    haveₛ⟨⟨U,c⟩,⟨V,a⟩⟩ := c
     have hh : n + max φ.height_l ψ.height_l ≤ d := height
     have hl := Nat.le_trans (Nat.add_le_add_left (Nat.le_max_left φ.height_l ψ.height_l) n) hh
     have hr := Nat.le_trans (Nat.add_le_add_left (Nat.le_max_right φ.height_l ψ.height_l) n) hh
@@ -109,8 +110,8 @@ theoremₛ nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPai
       · balance [imp_congr]
       · balance [iff_congr]
   | @ex n φ ih =>
-    obtain_dep ⟨⟨s,l⟩,w⟩ := l
-    obtain_dep ⟨⟨U,c⟩,W⟩ := c
+    haveₛ⟨⟨s,l⟩,w⟩ := l
+    haveₛ⟨⟨U,c⟩,W⟩ := c
     have hh : n + (φ.height_l+1) ≤ d := height
     have h : n ≤ d := by omega
     have h' : n+1 ≤ d := by omega
@@ -163,9 +164,9 @@ theoremₛ nr_program_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ f, Fn0_d ω ω f ∧ Nr_bits_read_d A k f one ω dt D ∧ Nr_bits_read_d A k f one (X 1) rt R ∧
       nr_stores_d A k f one X φ t l T c ∧ Nr_columns_read_d A k f extra ∧
       ∀ r ∈ nr_program_m ω A k one dt rt X φ t l, ¬ r.reject_d f := by
-  obtain_dep ⟨G,g,hG⟩ := nr_bit_values_l (T := D) ext sep pair zw ow ne prodω
-  obtain_dep ⟨H,h,hH⟩ := nr_bit_values_l (T := R) ext sep pair zw ow ne (grid.witness 1)
-  obtain_dep ⟨cs,tags,fn,source,rec⟩ := nr_trace_columns_l (A := A) (k := k) ext sep pair zw ow ne grid φ t l T c check
+  haveₛ⟨G,g,hG⟩ := nr_bit_values_l (T := D) ext sep pair zw ow ne prodω
+  haveₛ⟨H,h,hH⟩ := nr_bit_values_l (T := R) ext sep pair zw ow ne (grid.witness 1)
+  haveₛ⟨cs,tags,fn,source,rec⟩ := nr_trace_columns_l (A := A) (k := k) ext sep pair zw ow ne grid φ t l T c check
   let a : Nr_column M := ⟨dt,ω,G⟩
   let b : Nr_column M := ⟨rt,X 1,H⟩
   have eq : ((a::b::(cs++extra)).map Nr_column.tag) = dt :: rt :: (nr_tags_l M φ t l ++ extra.map Nr_column.tag) := by
@@ -184,11 +185,11 @@ theoremₛ nr_program_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · subst v
         exact keys 1 hd rt p r (tw rt (.tail _ (.head _))) hp c
       · rcases List.mem_append.mp hv with hv | hv
-        · obtain_dep ⟨j,jd,src⟩ := source v hv
+        · haveₛ⟨j,jd,src⟩ := source v hv
           have vw := tw v.tag (.tail _ (.tail _ (tags ▸ List.mem_map.mpr ⟨v,hv,rfl⟩)))
           balance [keys, Nat.le_trans, src]
         · balance [extra_keys]
-  obtain_dep ⟨f,ff,read⟩ := nr_columns_pack_l ext sep pair ord zw ew ref prodA prodω (a::b::(cs++extra))
+  haveₛ⟨f,ff,read⟩ := nr_columns_pack_l ext sep pair ord zw ew ref prodA prodω (a::b::(cs++extra))
     (eq.symm ▸ distinct) typed cover
   have dom p hp := (read a (.head _) p hp one).trans (hG p hp)
   have edge p hp := (read b (.tail _ (.head _)) p hp one).trans (hH p hp)

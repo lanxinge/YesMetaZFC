@@ -18,14 +18,14 @@ theoremₛ rq_candidate_cut_l {ω P Q T x s t U_t m k}
   constructor
   · intro h
     refine ⟨fun n U nU => ?_,h.2⟩
-    obtain_dep ⟨E,V,X,r,nV,e,xx,fr,rx,sec⟩ := h.1 n U nU
+    haveₛ⟨E,V,X,r,nV,e,xx,fr,rx,sec⟩ := h.1 n U nU
     have nk := mk n (ft.bound_l nU).1
     have ns := ok.transitive.memberSubset nk
     exact_pack ⟨E,V,X,r,nV,e,xx,fr,ds_prefix_mono_l I (fn0_function_l kp fr) sf.1
       ((ds_restrict_iff_l I (fn0_function_l kp fr) xf).mpr rx) cut ns,sec⟩
   · intro h
     refine ⟨fun n U nU => ?_,h.2⟩
-    obtain_dep ⟨E,V,X,r,nV,e,xx,fr,rs,sec⟩ := h.1 n U nU
+    haveₛ⟨E,V,X,r,nV,e,xx,fr,rs,sec⟩ := h.1 n U nU
     exact_pack ⟨E,V,X,r,nV,e,xx,fr,fun p hp => sx p (rs p hp),sec⟩
 
 /-- 一个候选的编号和长度都已进入当前检验阶段。 -/
@@ -68,7 +68,7 @@ theoremₛ Rq_checks_d.restrict_l {ω P Q T U_t e θ J k l x f s g}
     Rq_checks_d ω P Q T U_t e θ J l s g := by
   have lift {t n U i} (r : Rq_ready_d ω P Q T U_t e l s t n U i) :
       Rq_ready_d ω P Q T U_t e k x t n U i := by
-    obtain_dep ⟨il,ti,m,ml,b,ft,nU,c⟩ := (rq_ready_cut_l Z ol xf sf cut).mp r
+    haveₛ⟨il,ti,m,ml,b,ft,nU,c⟩ := (rq_ready_cut_l Z ol xf sf cut).mp r
     exact_pack ⟨lk i il,ti,m,lk m ml,b,ft,nU,c⟩
   exact ⟨fun t n U i r a ia => h.1 t n U i (lift r) a ((gc.2 i a).mp ia).2,
     fun t t' n m U V i j r r' b tt a a' ia ja =>

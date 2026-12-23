@@ -24,7 +24,7 @@ theoremₛ cl_name_read_image_l {F i p a} :
   · rintro ⟨r,ir,tag⟩
     exact ⟨e r,(entry i r F).mp ir,image_kpair_l e full tag⟩
   · rintro ⟨r,ir,tag⟩
-    obtain_dep ⟨i',r',ir',ii,rfl⟩ := image_entry_pull_l k K.1 e ei full ir
+    haveₛ⟨i',r',ir',ii,rfl⟩ := image_entry_pull_l k K.1 e ei full ir
     exact ⟨r',ei ii ▸ ir',(image_kpair_iff_l k K.1 e ei full).mpr tag⟩
 
 theoremₛ cl_name_request_image_l {ω S F δ i p a} :
@@ -39,9 +39,9 @@ theoremₛ cl_name_request_image_l {ω S F δ i p a} :
       (cl_name_read_image_l K k e ei full).mp ip,(rd n a f).mp na⟩
   · rintro ⟨n,nw,t,U,f,tag,tU,dU,⟨r,ir,rp⟩,na⟩
     obtain ⟨n,nw',rfl⟩ := (full ω n).mp nw
-    obtain_dep ⟨t,U,tU',rfl,rfl⟩ := pull tU
-    obtain_dep ⟨i',r,ir',ii,rfl⟩ := pull ir
-    obtain_dep ⟨p',f,rpF,pp,rfl⟩ := image_kpair_pull_l k K.1 e ei full rp
+    haveₛ⟨t,U,tU',rfl,rfl⟩ := pull tU
+    haveₛ⟨i',r,ir',ii,rfl⟩ := pull ir
+    haveₛ⟨p',f,rpF,pp,rfl⟩ := image_kpair_pull_l k K.1 e ei full rp
     exact_pack ⟨n,nw',t,U,f,(image_kpair_iff_l k K.1 e ei full).mpr tag,tU',mem.mp dU,
       ⟨r,ei ii ▸ ir',ei pp ▸ rpF⟩,(rd n a f).mpr na⟩
 

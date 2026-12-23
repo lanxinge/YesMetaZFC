@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.ArithmeticClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单个 oracle 的有限跳跃及其向下闭包
 
@@ -11,8 +12,8 @@ set_option autoImplicit false
 
 theoremₛ Rec_d.join_m {X Y Z} (hy : Rec_d X (bit_l Y)) (hz : Rec_d X (bit_l Z)) :
     Rec_d X (bit_l (join_l Y Z)) := by
-  obtain_dep ⟨p, hp, ep⟩ := hy
-  obtain_dep ⟨q, hq, eq⟩ := hz
+  haveₛ⟨p, hp, ep⟩ := hy
+  haveₛ⟨q, hq, eq⟩ := hz
   let addr (z : Nat) := pair_l (pair_l (fst_l (fst_l z)/2) (snd_l (fst_l z))) (snd_l z)
   let side (z : Nat) := fst_l (fst_l z)%2
   have l := primitive_l.fst_m primitive_l.left
@@ -65,11 +66,11 @@ theoremₛ base_m (X : Nat → Bool) : Hull_d X X := ⟨0, X, .zero, Prim.bit.re
 theoremₛ ideal_m (X : Nat → Bool) : Ideal_d (Hull_d X) where
   inhabited_m := ⟨X, base_m X⟩
   down_m _ _ h r := by
-    obtain_dep ⟨n, J, hn, b⟩ := h
+    haveₛ⟨n, J, hn, b⟩ := h
     exact ⟨n, J, hn, r.trans_m b⟩
   join_m _ _ h k := by
-    obtain_dep ⟨m, A, ha, ra⟩ := h
-    obtain_dep ⟨n, B, hb, rb⟩ := k
+    haveₛ⟨m, A, ha, ra⟩ := h
+    haveₛ⟨n, B, hb, rb⟩ := k
     rcases Nat.le_total m n with le | le
     · exact ⟨n, B, hb, (ra.trans_m (ha.below_m hb le)).join_m rb⟩
     · exact ⟨m, A, ha, ra.join_m (rb.trans_m (hb.below_m ha le))⟩
@@ -78,13 +79,13 @@ theoremₛ Iter_d.mem_m {F} (closed : JumpClosed_d F) (hx : F X) (h : Iter_d X n
   induction h with
   | zero => exact hx
   | succ _ e ih =>
-    obtain_dep ⟨J, hj, eq⟩ := closed _ ih
+    haveₛ⟨J, hj, eq⟩ := closed _ ih
     have same := funext (fun i => Bool.eq_iff_iff.mpr ((e i).symm.trans (eq i)))
     exact same ▸ hj
 
 theoremₛ least_m .. (down : Down_d F) (closed hx)
     (h : Hull_d X A) : F A := by
-  obtain_dep ⟨n, J, hn, r⟩ := h
+  haveₛ⟨n, J, hn, r⟩ := h
   balance [down, hn.mem_m]
 
 theoremₛ stages_m .. (closed hx) (n : Nat) :
@@ -92,8 +93,8 @@ theoremₛ stages_m .. (closed hx) (n : Nat) :
   induction n with
   | zero => exact ⟨X, .zero, hx⟩
   | succ n ih =>
-    obtain_dep ⟨A, ha, hA⟩ := ih
-    obtain_dep ⟨J, hj, e⟩ := closed _ hA
+    haveₛ⟨A, ha, hA⟩ := ih
+    haveₛ⟨J, hj, e⟩ := closed _ hA
     exact ⟨J, .succ ha e, hj⟩
 
 theoremₛ hull_jump_iff_m (X : Nat → Bool) : JumpClosed_d (Hull_d X) ↔ ∀ n, ∃ J, Iter_d X n J := by
@@ -112,7 +113,7 @@ theoremₛ hull_jump_iff_m (X : Nat → Bool) : JumpClosed_d (Hull_d X) ↔ ∀ 
 /-- 任何单个生成实数都不能计算全部有限跳跃，甚至不要求归约指标统一。 -/
 theoremₛ unbounded_m (stages : ∀ n, ∃ J, Iter_d X n J) (h : Hull_d X A) :
     ∃ n J, Iter_d X n J ∧ ¬ Rec_d A (bit_l J) := by
-  obtain_dep ⟨m, Y, hy, red⟩ := h
+  haveₛ⟨m, Y, hy, red⟩ := h
   obtain ⟨J, hj⟩ := stages (m+1)
   exact ⟨m+1, J, hj, fun r => hy.strict_m hj (Nat.lt_succ_self _) (r.trans_m red)⟩
 

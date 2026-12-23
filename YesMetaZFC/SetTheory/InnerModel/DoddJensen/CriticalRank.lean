@@ -44,23 +44,23 @@ include hw
 theoremₛ dj_rank_inside_l (wk : M.mem ω κ) (reg : M.IsRegularCardinal I κ)
     (strong : M.IsStrongLimitCardinal I κ) (rank : V_d I κ L) : Dj_rank_inside_d κ L := by
   intro x xl
-  obtain_dep ⟨α, T, ak, rt, xt⟩ := (ZF.v_limit_mem_l I Z rank reg.isLimitOrdinal.2.2 x).mp xl
-  obtain_dep ⟨u, uk, _, bound⟩ := fillₛ ZFC.inaccessible_level_small_l via []
-  obtain_dep ⟨a, card, f, bij⟩ := ZFC.cardinal_rep_l I C T
+  haveₛ⟨α, T, ak, rt, xt⟩ := (ZF.v_limit_mem_l I Z rank reg.isLimitOrdinal.2.2 x).mp xl
+  haveₛ⟨u, uk, _, bound⟩ := ZFC.inaccessible_level_small_l via []
+  haveₛ⟨a, card, f, bij⟩ := ZFC.cardinal_rep_l I C T
   have small := ZF.exists_compositionInjection Z I bij.1 bound
   have lt : M.mem a κ := by
     rcases KP.ordinal_trichotomy_l k card.1 reg.isCardinal.1 with eq | lt | gt
     · exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal uk (eq ▸ small)).elim
     · exact lt
     · obtainₛ _, inc := ⟪κ ↪ a⟫ using I via (card.1.transitive κ gt)
-      obtain_dep ⟨_, g⟩ := small
+      haveₛ⟨_, g⟩ := small
       exact (ZF.cardinal_not_le_member_l I Z reg.isCardinal uk (ZF.exists_compositionInjection Z I inc g)).elim
   haveₛ tl := ZF.v_mem_l via [Z]
   obtainₛ Q, sq := ⟪a ×ₖ T⟫
   have ql := ZF.v_product_mem_l I Z rank reg.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank lt) tl sq
   have fl := v_subset_mem_l I rank ql (B := f) (by
     intro p pf
-    obtain_dep ⟨i, j, tag⟩ := bij.1.1.1.1 p pf
+    haveₛ⟨i, j, tag⟩ := bij.1.1.1.1 p pf
     have ij : Rd_entry_d i j f := ⟨p, tag, pf⟩
     exact (sq p).mpr ⟨i, bij.1.1.input_mem_of_pairMember ij, j, bij.1.1.output_mem_of_pairMember ij, tag⟩)
   exact ⟨T, tl, a, lt, f, fl, xt, v_transitive_l I rt, fn0_of_function_l k bij.1.1, bij.2⟩

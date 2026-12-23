@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationLimit
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistorySyntax
 /-! # 双行迭代史的对象语言规格 -/
@@ -71,16 +72,16 @@ local_alias "ι" => Fin.natAdd (m := 6) 2
 theoremₛ il_table_subset_l {V W} (vf : M.IsSetRelation I V)
     (keep : ∀ i a, Rd_entry_d i a V → Rd_entry_d i a W) : M.MemberSubset V W := by
   intro p hp
-  obtain_dep ⟨i,a,ia⟩ := vf p hp
-  obtain_dep ⟨q,qa,hq⟩ := keep i a ⟨p,ia,hp⟩
+  haveₛ⟨i,a,ia⟩ := vf p hp
+  haveₛ⟨q,qa,hq⟩ := keep i a ⟨p,ia,hp⟩
   exact kpair_unique_l M Z.1 qa ia ▸ hq
 
 theoremₛ il_arrow_table_subset_l {α T V W} (order : It_order_d α T)
     (vf : M.IsSetFunction I V) (vd : M.IsDomainOf I T V)
     (keep : ∀ i j a, It_map_d V i j a → It_map_d W i j a) : M.MemberSubset V W :=
   il_table_subset_l Z vf.1 (fun p a pa => by
-    obtain_dep ⟨i,j,ij⟩ := order.relation p ((vd p).mpr ⟨a,pa⟩)
-    obtain_dep ⟨q,qj,qa⟩ := keep i j a ⟨p,ij,pa⟩
+    haveₛ⟨i,j,ij⟩ := order.relation p ((vd p).mpr ⟨a,pa⟩)
+    haveₛ⟨q,qj,qa⟩ := keep i j a ⟨p,ij,pa⟩
     exact kpair_unique_l M Z.1 qj ij ▸ qa)
 
 /-- 对实际共尾相容前缀集取并。六张表逐项取并，每份前缀在旧指标和旧箭头上精确恢复。 -/
@@ -95,12 +96,12 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
           (Rd_entry_d i x (U 4) ↔ Rd_entry_d i x (v 6)) ∧ (Rd_entry_d i x (U 5) ↔ Rd_entry_d i x (v 7))) ∧
         ∀ i j f, M.mem j (v 0) →
           (It_map_d (U 1) i j f ↔ It_map_d (v 3) i j f) ∧ (It_map_d (U 3) i j f ↔ It_map_d (v 5) i j f) := by
-  obtain_dep ⟨B,bt,hC,_⟩ := ZF.tc_exists_l I Z C
+  haveₛ⟨B,bt,hC,_⟩ := ZF.tc_exists_l I Z C
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Il_column_member_d a C x := by
     obtainₛ U, us := ⟪x ∈ B | Il_column_member_d[a] (C, x)⟫
     refine ⟨U,fun x => (us x).trans (⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     balance [bt, Rt_tuple_d.members_l] via [q]
-  obtain_dep ⟨U,us⟩ := Classical.axiomOfChoice collect
+  haveₛ⟨U,us⟩ := Classical.axiomOfChoice collect
   have inside {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r) (a : Fin 6) :
       M.MemberSubset (v (ι a)) (U a) := fun x hx => (us a x).mpr ⟨v,r,hr,code,hx⟩
   have entry a i x : Rd_entry_d i x (U a) ↔ ∃ r, ∃ v : Fin 8 → M.Domain,
@@ -114,38 +115,38 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       (Fin.cases s.large.map_function (Fin.cases s.pair.marker (Fin.cases s.pair.factor (fun i => Fin.elim0 i)))))) a
   have funcs (a : Fin 6) : M.IsSetFunction I (U a) := by
     refine ⟨fun p hp => ?_,fun i x y ix iy => ?_⟩
-    · obtain_dep ⟨v,r,hr,code,hp⟩ := (us a p).mp hp
+    · haveₛ⟨v,r,hr,code,hp⟩ := (us a p).mp hp
       exact (funAt hr code a).1 p hp
-    · obtain_dep ⟨r,v,hr,cr,p,px,hp⟩ := (entry a i x).mp ix
-      obtain_dep ⟨s,w,hs,cs,q,qy,hq⟩ := (entry a i y).mp iy
-      obtain_dep ⟨t,u,ht,ct,vu,wu⟩ := h.directed r s v w hr hs cr cs
+    · haveₛ⟨r,v,hr,cr,p,px,hp⟩ := (entry a i x).mp ix
+      haveₛ⟨s,w,hs,cs,q,qy,hq⟩ := (entry a i y).mp iy
+      haveₛ⟨t,u,ht,ct,vu,wu⟩ := h.directed r s v w hr hs cr cs
       exact (funAt ht ct a).2 i x y ⟨p,px,vu a p hp⟩ ⟨q,qy,wu a q hq⟩
   have fixed {r v i x} (hr : M.mem r C) (code : Rt_tuple_d v r) (a : Fin 6)
       (total : ∃ y, Rd_entry_d i y (v (ι a))) : Rd_entry_d i x (U a) ↔ Rd_entry_d i x (v (ι a)) := by
     refine ⟨fun ix => ?_,fun ix => (entry a i x).mpr ⟨r,v,hr,code,ix⟩⟩
-    obtain_dep ⟨y,iy⟩ := total
+    haveₛ⟨y,iy⟩ := total
     exact (funcs a).2 i y x ((entry a i y).mpr ⟨r,v,hr,code,iy⟩) ix ▸ iy
   have setdom (a : Fin 6) (dom : ∀ r (v : Fin 8 → M.Domain), M.mem r C → Rt_tuple_d v r →
       M.IsDomainOf I (v 0) (v (ι a))) : M.IsDomainOf I α (U a) := by
     intro i
     refine ⟨fun hi => ?_,fun ⟨x,ix⟩ => ?_⟩
     · balance via [h.cofinal i hi]
-    · obtain_dep ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix
+    · haveₛ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix
       exact (h.frame r v hr code).length i ((dom r v hr code i).mpr ⟨x,ix⟩)
   have mapdom (a : Fin 6) (dom : ∀ r (v : Fin 8 → M.Domain), M.mem r C → Rt_tuple_d v r →
       M.IsDomainOf I (v 1) (v (ι a))) : M.IsDomainOf I T (U a) := by
     intro p
     refine ⟨fun pt => ?_,fun ⟨f,pf⟩ => ?_⟩
-    · obtain_dep ⟨i,j,pair⟩ := order.relation p pt
-      obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ⟨p,pair,pt⟩).2
-      obtain_dep ⟨b,bpair,bv⟩ := ((h.frame r v hr code).order i j).mpr ⟨⟨p,pair,pt⟩,hj⟩
+    · haveₛ⟨i,j,pair⟩ := order.relation p pt
+      haveₛ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ⟨p,pair,pt⟩).2
+      haveₛ⟨b,bpair,bv⟩ := ((h.frame r v hr code).order i j).mpr ⟨⟨p,pair,pt⟩,hj⟩
       have pv := kpair_unique_l M Z.1 bpair pair ▸ bv
       balance via []
-    · obtain_dep ⟨r,v,hr,code,pf⟩ := (entry a p f).mp pf
+    · haveₛ⟨r,v,hr,code,pf⟩ := (entry a p f).mp pf
       have pv := (dom r v hr code p).mpr ⟨f,pf⟩
       let s := h.frame r v hr code
-      obtain_dep ⟨i,j,pair⟩ := s.small.order.relation p pv
-      obtain_dep ⟨b,bpair,bt⟩ := ((s.order i j).mp ⟨p,pair,pv⟩).1
+      haveₛ⟨i,j,pair⟩ := s.small.order.relation p pv
+      haveₛ⟨b,bpair,bt⟩ := ((s.order i j).mp ⟨p,pair,pv⟩).1
       exact kpair_unique_l M Z.1 bpair pair ▸ bt
   have first {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r)
       {i j : M.Domain} (hj : M.mem j (v 0)) (ij : Rd_entry_d i j T) : M.mem i (v 0) :=
@@ -154,10 +155,10 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       (a : Fin 6) (gd : M.IsDomainOf I (v 1) (v (ι a))) (ud : M.IsDomainOf I T (U a))
       {i j f : M.Domain} (hj : M.mem j (v 0)) : It_map_d (U a) i j f ↔ It_map_d (v (ι a)) i j f := by
     refine ⟨fun ⟨p,pair,pf⟩ => ?_,fun ⟨p,pair,pf⟩ => ⟨p,pair,(entry a p f).mpr ⟨r,v,hr,code,pf⟩⟩⟩
-    obtain_dep ⟨b,bpair,bv⟩ := ((h.frame r v hr code).order i j).mpr ⟨⟨p,pair,(ud p).mpr ⟨f,pf⟩⟩,hj⟩
+    haveₛ⟨b,bpair,bv⟩ := ((h.frame r v hr code).order i j).mpr ⟨⟨p,pair,(ud p).mpr ⟨f,pf⟩⟩,hj⟩
     exact ⟨p,pair,(fixed hr code a ((gd p).mp (kpair_unique_l M Z.1 bpair pair ▸ bv))).mp pf⟩
   have gbound (a : Fin 6) (dom : M.IsDomainOf I T (U a)) {i j f} (hf : It_map_d (U a) i j f) : Rd_entry_d i j T := by
-    obtain_dep ⟨p,pair,pf⟩ := hf
+    haveₛ⟨p,pair,pf⟩ := hf
     exact ⟨p,pair,(dom p).mpr ⟨f,pf⟩⟩
   have diagram (a b : Fin 6) (diag : ∀ r (v : Fin 8 → M.Domain), M.mem r C → Rt_tuple_d v r →
       It_diagram_d I ω (v 0) (v 1) (v (ι a)) (v (ι b))) : It_diagram_d I ω α T (U a) (U b) := by
@@ -171,19 +172,19 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
       balance [map_at, (diag r v hr code).map_domain]
     refine_pack ⟨order,funcs a,qd,?_,funcs b,gd,?_,?_,?_⟩
     · intro i x ix
-      obtain_dep ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix
+      haveₛ⟨r,v,hr,code,ix⟩ := (entry a i x).mp ix
       exact (diag r v hr code).models i x ix
     · intro i j f c X R d Y S hf ic jd mx my
       have ij := gbound b gd hf
-      obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
+      haveₛ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
       exact (diag r v hr code).elementary i j f c X R d Y S ((maps hr code hj).mp hf)
         ((old hr code (first hr code hj ij)).mp ic) ((old hr code hj).mp jd) mx my
     · intro i f hf x y xy
-      obtain_dep ⟨r,v,hr,code,hi⟩ := h.cofinal i (order.bound i i (gbound b gd hf)).2
+      haveₛ⟨r,v,hr,code,hi⟩ := h.cofinal i (order.bound i i (gbound b gd hf)).2
       exact (diag r v hr code).identity i f ((maps hr code hi).mp hf) x y xy
     · intro i j k f g p hf hg hp x y z xy yz
       have jk := gbound b gd hg
-      obtain_dep ⟨r,v,hr,code,hk⟩ := h.cofinal k (order.bound j k jk).2
+      haveₛ⟨r,v,hr,code,hk⟩ := h.cofinal k (order.bound j k jk).2
       exact (diag r v hr code).comp i j k f g p ((maps hr code (first hr code hk jk)).mp hf)
         ((maps hr code hk).mp hg) ((maps hr code hk).mp hp) x y z xy yz
   have sm := diagram 0 1 (fun r v hr code => (h.frame r v hr code).small)
@@ -203,18 +204,18 @@ theoremₛ il_frames_union_l {ω α T C} (order) (h : Il_frames_d I ω α T C) :
   have pair : Il_pair_rows_d I α (U 0) (U 1) (U 2) (U 3) (U 4) (U 5) := by
     refine_pack ⟨funcs 4,ma,funcs 5,fa,?_,?_,?_⟩
     · intro i m f c X R d Y S im if₀ ic id mx my
-      obtain_dep ⟨r,v,hr,code,hi⟩ := h.cofinal i ((ma i).mpr ⟨m,im⟩)
+      haveₛ⟨r,v,hr,code,hi⟩ := h.cofinal i ((ma i).mpr ⟨m,im⟩)
       have h₀ x := keeps r v hr code i x hi
       exact (h.frame r v hr code).pair.row i m f c X R d Y S ((h₀ m).2.2.1.mp im)
         ((h₀ f).2.2.2.mp if₀) ((h₀ c).1.mp ic) ((h₀ d).2.1.mp id) mx my
     · intro i j g m n hg im jn
       have ij := gbound 3 lg.map_domain hg
-      obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
+      haveₛ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
       exact (h.frame r v hr code).pair.marker_move i j g m n ((arrows r v hr code i j g hj).2.mp hg)
         ((keeps r v hr code i m (first hr code hj ij)).2.2.1.mp im) ((fillₛ keeps via [n]).2.2.1.mp jn)
     · intro i j g k f f' hg hk if₀ jf x y a b xy xa ab
       have ij := gbound 1 sm.map_domain hg
-      obtain_dep ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
+      haveₛ⟨r,v,hr,code,hj⟩ := h.cofinal j (order.bound i j ij).2
       exact (h.frame r v hr code).pair.commute i j g k f f' ((arrows r v hr code i j g hj).1.mp hg)
         ((arrows r v hr code i j k hj).2.mp hk) ((keeps r v hr code i f (first hr code hj ij)).2.2.2.mp if₀)
         ((fillₛ keeps via [f']).2.2.2.mp jf) x y a b xy xa ab

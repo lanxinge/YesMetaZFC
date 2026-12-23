@@ -34,15 +34,14 @@ theoremₛ Dj_extract_d.height_l {a r u : N.Domain}
   intro t ta
   let v : N.Domain := ⟨t, h.trans a.val a.property t ta⟩
   obtain ⟨run, moves⟩ := ex.2 v ta
-  obtain_dep ⟨w, tw⟩ := h.value_l v.property
+  haveₛ⟨w, tw⟩ := h.value_l v.property
   have big := ((basis w).mp ((h.mem_l Z hw tw aj).mp ta)).mouse_l
   have small := run.read_l Z hw h tw big
   refine ⟨small, ?_⟩
   intro s short lt
-  obtain_dep ⟨D, X, U, γ, ρ, p, code, _, rt, step, gen⟩ := short
-  obtain_dep ⟨E, Y, V, i, b, W, R, C, P, q, tc, ir, move, init, bc, gb, qc, fin, ord, orig⟩ :=
-    (fillₛ lt.local_l via [])
-  obtain_dep ⟨_, _, _, c, m⟩ := small.mouse_l
+  haveₛ⟨D, X, U, γ, ρ, p, code, _, rt, step, gen⟩ := short
+  haveₛ⟨E, Y, V, i, b, W, R, C, P, q, tc, ir, move, init, bc, gb, qc, fin, ord, orig⟩ := lt.local_l via []
+  haveₛ⟨_, _, _, c, m⟩ := small.mouse_l
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tc c
   let i' : N.Domain := ⟨i, h.trans r.val r.property i ir⟩
   exact (moves i' ir).read_l Z h.trans h.ne_l h.native hw tc m.2.1 move init bc gb rt step qc fin ord orig
@@ -60,7 +59,7 @@ theoremₛ rt_dj_construct_l {a u : N.Domain} (hc : Dj_mouse_construct_d a u) :
       M.mem T B ∧ M.mem α B ∧ M.mem Y B := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l h.trans h.ne_l
-  obtain_dep ⟨T, tc, α, Y, ⟨oa, ly⟩, uy⟩ := hc
+  haveₛ⟨T, tc, α, Y, ⟨oa, ly⟩, uy⟩ := hc
   have out := tc.image_l h.native K e ei full
   haveₛ lv := Relative.ja_value_image_l via [ly]
   exact ⟨T.val, α.val, Y.val, out, (rt_ordinal_iff_l h.trans h.ne_l k α).mp oa,

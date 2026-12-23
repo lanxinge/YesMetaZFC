@@ -33,7 +33,7 @@ theoremₛ exponent_unique
     {ω one prime sequence length index first second : ℳ.Domain} (hω : ℳ.IsOmega ω) (hSequence : ℳ.IsFiniteSequenceOfLength 𝕀 ω sequence length)
     (hFirst : ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index first) (hSecond : ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index second) :
     first = second := by
-  obtain_dep ⟨firstPower, hFirstValue, hFirstPower⟩ := hFirst
+  haveₛ⟨firstPower, hFirstValue, hFirstPower⟩ := hFirst
   balance [hFirstPower.exponent_eq_of_power_eq, hSequence.2.2.1.2] via [hSecond]
 end IsPrimePowerAt
 namespace IsPrimePowerSequenceOfLength
@@ -49,7 +49,7 @@ theoremₛ exponent_existsUnique
         ∀ other,
           ℳ.IsPrimePowerAt 𝕀 ω one prime sequence index other →
             other = exponent := by
-  obtain_dep ⟨exponent, hExponent⟩ := hSequence.2 index hIndex
+  haveₛ⟨exponent, hExponent⟩ := hSequence.2 index hIndex
   refine ⟨exponent, hExponent, fun other hOther => ?_⟩
   balance [Eq.symm, hExponent.exponent_unique, hSequence.1]
 /-- 相同逐位置指数视图唯一决定整条素数幂序列。 -/
@@ -68,9 +68,8 @@ theoremₛ sequence_unique_of_exponents
         ℳ.IsPrimePowerAt 𝕀 ω one prime b index exponent)
       {index value} (hv : ℳ.PairMember 𝕀 index value a) : ℳ.PairMember 𝕀 index value b := by
     have hIndex := (ha.1.2.2.2 index).mpr ⟨value, hv⟩
-    obtain_dep ⟨exponent, firstPower, hFirstPowerValue, hFirstPower⟩ := ha.2 index hIndex
-    obtain_dep ⟨secondPower, hSecondPowerValue, hSecondPower⟩ :=
-      (fillₛ h .. ⟨firstPower, hFirstPowerValue, hFirstPower⟩)
+    haveₛ⟨exponent, firstPower, hFirstPowerValue, hFirstPower⟩ := ha.2 index hIndex
+    haveₛ⟨secondPower, hSecondPowerValue, hSecondPower⟩ := h .. ⟨firstPower, hFirstPowerValue, hFirstPower⟩
     have hValueEq : value = firstPower := by balance [ha.1.2.2.1.2]
     have hPowerEq : firstPower = secondPower := by balance [hFirstPower.power_unique]
     exact hValueEq ▸ hPowerEq ▸ hSecondPowerValue

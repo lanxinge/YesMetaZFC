@@ -32,7 +32,7 @@ theoremₛ natural_term_proof (h𝒩)
     (env : Env 𝒩 [] free) (values hv)
     {input} (hi : TermEvaluates env values input) :
     ProvableCode 𝒩 (formula 𝒩 values (input ∈ₘ ωₘ)) := by
-  obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
+  haveₛ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi.1
   have he := numeralValues_prepend hv hi.1 hn hg
   let namedNatural : SetOpenFormula (.set :: free) := vₘ[.here] ∈ₘ ωₘ
   let result : SetOpenFormula (.set :: free) := input.weakenFree SetSort.set ∈ₘ ωₘ

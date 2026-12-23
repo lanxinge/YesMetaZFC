@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Ultrapower
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SkolemSource
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从传递工作源读取原超幂分量
 
@@ -36,7 +37,7 @@ theoremₛ Fs_read_d.component_read_l (hZF) ..
     (w μ L X R F a c : (rt_model_l Z nz).Domain) (hw : w.val = ω)
     (h : Ep_component_d (rt_pair_l source.transitive nz hZF.1 source.pair) w μ L X R F a c) :
     Ep_component_d (kp_pair_l (ZF.modelsKP hZF)) ω μ.val L.val X.val R.val F.val a.val c.val := by
-  obtain_dep ⟨n, D, U, G, p, C, T, hn, ha, hd, hu, family, model⟩ := h
+  haveₛ⟨n, D, U, G, p, C, T, hn, ha, hd, hu, family, model⟩ := h
   have hn : M.mem n.val ω := hw ▸ hn
   refine_pack ⟨n.val, D.val, U.val, G.val, p.val, C.val, T.val, hn,
     (rt_fn_l source.transitive nz hZF.1 ..).mp ha,
@@ -46,7 +47,7 @@ theoremₛ Fs_read_d.component_read_l (hZF) ..
   intro f
   constructor
   · intro hf
-    obtain_dep ⟨hx, fn⟩ := (family ⟨f, source.transitive G.val G.property f hf⟩).mp hf
+    haveₛ⟨hx, fn⟩ := (family ⟨f, source.transitive G.val G.property f hf⟩).mp hf
     exact ⟨hx, (rt_fn_l source.transitive nz hZF.1 ..).mp fn⟩
   · rintro ⟨hx, fn⟩
     exact (family ⟨f, source.transitive X.val X.property f hx⟩).mpr
@@ -126,7 +127,7 @@ theoremₛ Fs_read_d.fun_read_l (hZF : M.Models ZF) {ω Z}
   · rintro ⟨D, hd, hf⟩
     exact ⟨D.val, by balance [Iff.mp, source.space_read_l] , (rt_fn_l source.transitive nz hZF.1 ..).mp hf⟩
   · intro h
-    obtain_dep ⟨D, hD, hd⟩ := fillₛ source.spaces .. μ.property hn
+    haveₛ⟨D, hD, hd⟩ := source.spaces .. μ.property hn
     exact ⟨⟨D, hD⟩, by balance [Iff.mpr, source.space_read_l] ,
       (rt_fn_l source.transitive nz hZF.1 ..).mpr (h.at_l hZF.1 hd)⟩
 
@@ -241,10 +242,10 @@ theoremₛ Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V}
       exact ⟨q.val, hw ▸ (rt_ei_map_l (ZF.modelsKP hZF) vt nv w L a b q).mp hq⟩
     · rintro ⟨q, hq⟩
       have old := hq
-      obtain_dep ⟨m, n, hm, hn, fn, _⟩ := hq
+      haveₛ⟨m, n, hm, hn, fn, _⟩ := hq
       have hqV := finite hm (vt ω source.omega_mem n hn) fn
       exact ⟨⟨q, hqV⟩, (rt_ei_map_l (ZF.modelsKP hZF) vt nv w L a b _).mpr (hw.symm ▸ old)⟩
-  obtain_dep ⟨B, models⟩ := h.codes
+  haveₛ⟨B, models⟩ := h.codes
   have components := h.components
   refine ⟨⟨rt_di_order_l (ZF.modelsKP hZF) vt nv J O h.order, ?_, (rt_fn_l vt nv hZF.1 ..).mp h.projection,
     ?_, ⟨B.val, (rt_fn_l vt nv hZF.1 ..).mp models⟩, ?_, ?_, ?_, ?_⟩, ?_⟩
@@ -261,19 +262,19 @@ theoremₛ Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V}
       exact hw ▸ (rt_ei_l (ZF.modelsKP hZF) vt nv w L _).mp ((h.indices ⟨a, vt J.val J.property a ha⟩).mp ha)
     · intro ha
       have old := ha
-      obtain_dep ⟨n, hn, fn, _⟩ := ha
+      haveₛ⟨n, hn, fn, _⟩ := ha
       exact (h.indices ⟨a, finite hn L.property fn⟩).mpr
         ((rt_ei_l (ZF.modelsKP hZF) vt nv w L _).mpr (hw.symm ▸ old))
   · intro u
     constructor
     · intro hu
-      obtain_dep ⟨a, B, hp, hat⟩ := (h.nodes ⟨u, vt A.val A.property u hu⟩).mp hu
+      haveₛ⟨a, B, hp, hat⟩ := (h.nodes ⟨u, vt A.val A.property u hu⟩).mp hu
       exact ⟨a.val, B.val, (kp ..).mp hp, (node ..).mp hat⟩
     · rintro ⟨a, B, hp, hat⟩
-      obtain_dep ⟨c, C, R, hc, cp, hb⟩ := hat
+      haveₛ⟨c, C, R, hc, cp, hb⟩ := hat
       have ac := rd_entry_transitive_l vt Z.property hc
       have hB := vt C (cp.mem_l M vt ac.2).1 B hb
-      obtain_dep ⟨u', hu', hp'⟩ := source.kpair_l ac.1 hB
+      haveₛ⟨u', hu', hp'⟩ := source.kpair_l ac.1 hB
       have hu := kpair_unique_l M hZF.1 hp' hp ▸ hu'
       exact (h.nodes ⟨u, hu⟩).mpr ⟨⟨a, ac.1⟩, ⟨B, hB⟩, (kp ..).mpr hp,
         (node ..).mpr ⟨c, C, R, hc, cp, hb⟩⟩
@@ -288,7 +289,7 @@ theoremₛ Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V}
     constructor
     · intro huv
       have uv := rd_entry_transitive_l vt T.property huv
-      obtain_dep ⟨hu, hv, a, b, B, C, hp, hq, hc⟩ := (read ⟨u, uv.1⟩ ⟨v, uv.2⟩).mp ((ent ..).mpr huv)
+      haveₛ⟨hu, hv, a, b, B, C, hp, hq, hc⟩ := (read ⟨u, uv.1⟩ ⟨v, uv.2⟩).mp ((ent ..).mpr huv)
       exact_pack ⟨hu, hv, a.val, b.val, B.val, C.val, (kp ..).mp hp, (kp ..).mp hq, (arrow a b B C hw).mp hc⟩
     · rintro ⟨hu, hv, a, b, B, C, hp, hq, hc⟩
       have uV := vt A.val A.property u hu
@@ -301,7 +302,7 @@ theoremₛ Fs_read_d.graph_read_l (hZF : M.Models ZF) {ω V}
     constructor
     · intro huv
       have uv := rd_entry_transitive_l vt S.property huv
-      obtain_dep ⟨hu, hv, a, B, C, hp, hq, hc⟩ := (h.relations ⟨u, uv.1⟩ ⟨v, uv.2⟩).mp ((ent ..).mpr huv)
+      haveₛ⟨hu, hv, a, B, C, hp, hq, hc⟩ := (h.relations ⟨u, uv.1⟩ ⟨v, uv.2⟩).mp ((ent ..).mpr huv)
       exact_pack ⟨hu, hv, a.val, B.val, C.val, (kp ..).mp hp, (kp ..).mp hq, (rel ..).mp hc⟩
     · rintro ⟨hu, hv, a, B, C, hp, hq, hc⟩
       have uV := vt A.val A.property u hu
@@ -328,7 +329,7 @@ theoremₛ Fs_read_d.system_read_l (hZF) ..
   have uv := rd_entry_transitive_l vt T.property huv
   have ab := hu.mem_l M vt uv.1
   have bc := hv.mem_l M vt uv.2
-  obtain_dep ⟨m, n, q, g, hm, hn, hq, hb, ha, hg, pull⟩ :=
+  haveₛ⟨m, n, q, g, hm, hn, hq, hb, ha, hg, pull⟩ :=
     h.representatives ⟨u, uv.1⟩ ⟨v, uv.2⟩ ⟨a, ab.1⟩ ⟨b, bc.1⟩ ⟨B, ab.2⟩ ⟨C, bc.2⟩
       ((kp ..).mpr hu) ((kp ..).mpr hv) ((ent ..).mpr huv) ⟨f, vt B ab.2 f hf⟩ hf
   exact_pack ⟨m.val, n.val, q.val, g.val, hw ▸ hm, hw ▸ hn, (rt_fn_l vt nv hZF.1 ..).mp hq,

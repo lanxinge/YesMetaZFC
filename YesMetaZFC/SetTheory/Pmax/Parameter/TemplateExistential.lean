@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.PrefixPullbackProjection
 import YesMetaZFC.SetTheory.Pmax.Parameter.TemplateWitness
 import YesMetaZFC.SetTheory.Pmax.Hull.ProjectionRank
 import YesMetaZFC.SetTheory.Pmax.Iteration.LocalTheory
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_TemplatePullback
 /-! # 在实际传递工作模型中构造有限词域及子模板拉回树 -/
@@ -21,15 +22,15 @@ theoremₛ kq_fseq_native_l {X c R ω Q} (src : Smem_d I c X R) (tr : M.Transiti
     (alg : Sc_algebra_d X) (hw : M.IsOmega ω) (wX : M.mem ω X) (qX : M.mem Q X) :
     ∃ F, M.mem F X ∧ Fseq_space_d I ω Q F := by
   let N := smdl_structure_l I (R := R) src.1.2.1
-  obtain_dep ⟨D,dX,prod⟩ := alg.product ω Q wX qX
+  haveₛ⟨D,dX,prod⟩ := alg.product ω Q wX qX
   let d : N.Domain := ⟨D,dX⟩
-  obtain_dep ⟨P,pow⟩ := power d
+  haveₛ⟨P,pow⟩ := power d
   have mem (x y : N.Domain) := smem_member_l I src.1 src.2 x y
   have inside (x : N.Domain) (sub : M.MemberSubset x.val D) : M.mem x.val P.val :=
     (mem x P).mp ((pow x).mpr fun y yx => (mem y d).mpr (sub y.val ((mem y x).mp yx)))
   let φ : UnarySchema 2 := {code := closedₛ set! (F y B) ⟪∃ A ∈ y, ⌜fn0_m⌝ₚ(A, B, F)⟫}
   let ρ := envₛ[N | ω, Q]
-  obtain_dep ⟨F,fX,read⟩ := kq_separate_delta_l Z src tr sep φ (by
+  haveₛ⟨F,fX,read⟩ := kq_separate_delta_l Z src tr sep φ (by
     simp only [schema_read, φ]
     exact .existsMem _ (fn0_delta_l ..)) ρ P
   have eval x : φ.denote (image_env_l (Subtype.val : N.Domain → M.Domain) ρ) x ↔
@@ -38,12 +39,12 @@ theoremₛ kq_fseq_native_l {X c R ω Q} (src : Smem_d I c X R) (tr : M.Transiti
     rfl
   refine ⟨F,fX,fun f => ⟨?_,?_⟩⟩
   · intro h
-    obtain_dep ⟨n,nw,ff⟩ := (eval f).mp ((read f).mp h).2
+    haveₛ⟨n,nw,ff⟩ := (eval f).mp ((read f).mp h).2
     balance [fn0_function_l]
   · rintro ⟨n,nw,ff⟩
     have fN := sc_finite_function_l kp hw tr alg.pair alg.union wX (tr Q qX) nw (fn0_of_function_l kp ff)
     have fD : M.MemberSubset f D := fun p hp => (prod p).mpr (by
-      obtain_dep ⟨i,hi,a,ha,code⟩ := (fn0_of_function_l kp ff).1 p hp
+      haveₛ⟨i,hi,a,ha,code⟩ := (fn0_of_function_l kp ff).1 p hp
       exact ⟨i,hw.transitive kp n nw i hi,a,ha,code⟩)
     exact (read f).mpr ⟨inside ⟨f,fN⟩ fD,(eval f).mpr ⟨n,nw,fn0_of_function_l kp ff⟩⟩
 
@@ -91,16 +92,16 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
     (pair : M.IsCartesianProduct I Q ω P) (words : Fseq_space_d I ω ω K)
     (map : Pf_map_d I ω K g) (tree : ∃ F, Fseq_space_d I ω Q F ∧ Tree_d F T) :
     ∃ F U, Fseq_space_d I ω Q F ∧ M.mem U X ∧ Tree_d F U ∧ Tp_prefix_pull_d ω P Q F g T U := by
-  obtain_dep ⟨F,fX,space⟩ := kq_fseq_native_l Z src tr sep power alg hw wX qX
-  obtain_dep ⟨H,hX,labels⟩ := kq_fseq_native_l Z src tr sep power alg hw wX pX
-  obtain_dep ⟨F₀,w₀,t₀⟩ := tree
+  haveₛ⟨F,fX,space⟩ := kq_fseq_native_l Z src tr sep power alg hw wX qX
+  haveₛ⟨H,hX,labels⟩ := kq_fseq_native_l Z src tr sep power alg hw wX pX
+  haveₛ⟨F₀,w₀,t₀⟩ := tree
   have eq := Z.1.eq_of_same_members F₀ F fun u => (w₀ u).trans (space u).symm
   subst F₀
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ := envₛ[N | ω, P, Q, K, H, g, T]
   let φ : UnarySchema 7 := {
     code := closedₛ set! (b ω P Q K H g T) ⟪⌜kq_pull_node_m⌝ₚ(ω, P, Q, K, H, g, T, b)⟫ }
-  obtain_dep ⟨U,uX,spec⟩ := kq_separate_delta_l Z src tr sep φ (by
+  haveₛ⟨U,uX,spec⟩ := kq_separate_delta_l Z src tr sep φ (by
     simp only [schema_read, φ]
     exact kq_pull_node_delta_l ..) ρ ⟨F,fX⟩
   have read b (bF : M.mem b F) : Kq_pull_node_d ω P Q K H g T b ↔ Tp_pull_node_d ω P Q g T b := by
@@ -109,7 +110,7 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
       exact_pack ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wt,by balance [Iff.mp, kq_zip0_iff_l] ,
         by balance [Iff.mp, kq_zip0_iff_l]⟩
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wt,bz,wz⟩
-      obtain_dep ⟨m,_,fb⟩ := (space b).mp bF
+      haveₛ⟨m,_,fb⟩ := (space b).mp bF
       haveₛ eq := bz.length_l via [fn0_of_function_l kp fb]
       subst m
       have fb₀ := fn0_of_function_l kp fb
@@ -121,7 +122,7 @@ theoremₛ kq_pullback_native_l {X c R ω P Q K g T}
     readₛ kq_pull_node_sat_l Z.1 (η.push b) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
   have pull : Tp_prefix_pull_d ω P Q F g T U := fun b =>
     (spec b).trans (and_congr_right fun bF => (sat b).trans (read b bF))
-  obtain_dep ⟨V,vTree,vSpec⟩ := tp_prefix_pull_l Z map words space t₀
+  haveₛ⟨V,vTree,vSpec⟩ := tp_prefix_pull_l Z map words space t₀
   have eq := Z.1.eq_of_same_members U V fun b => (pull b).trans (vSpec b).symm
   balance [eq.symm]
 
@@ -149,8 +150,8 @@ private theoremₛ kq_left_real_l {X c R ω P Q L q}
     (fq : M.IsSetFunctionFromTo I q ω Q)
     (pair : M.IsCartesianProduct I Q ω P) (prod : M.IsCartesianProduct I L ω ω) :
     ∃ x, M.mem x X ∧ M.IsLeftFunctionProjection I x q ω ω := by
-  obtain_dep ⟨j,left⟩ := tp_left_l I Z pair
-  obtain_dep ⟨x,fx,rows⟩ := ZF.fseq_compose_l I Z left.1 fq
+  haveₛ⟨j,left⟩ := tp_left_l I Z pair
+  haveₛ⟨x,fx,rows⟩ := ZF.fseq_compose_l I Z left.1 fq
   have proj := (left.projection_l I Z fq).mp rows
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 4 := ⟨fun i => [⟨ω,wX⟩,⟨P,pX⟩,⟨Q,qX⟩,⟨q,bX⟩].get i,fun _ => ⟨q,bX⟩⟩
@@ -159,24 +160,24 @@ private theoremₛ kq_left_real_l {X c R ω P Q L q}
     simp only [schema_read, φ]
     exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))))))
-  obtain_dep ⟨y,yX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
+  haveₛ⟨y,yX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
   let η : Env M 4 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have read e : φ.denote η e ↔ Kq_left_entry_d ω P Q q e :=
     readₛ kq_left_entry_sat_l Z.1 (η.push e) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
   have eq : y = x := Z.1.eq_of_same_members _ _ fun e => by
     constructor
     · intro h
-      obtain_dep ⟨i,_,a,_,ia,p,_,b,_,ip,pab⟩ := (read e).mp ((spec e).mp h).2
-      obtain_dep ⟨e',ea,he⟩ := (proj.2 i a).mpr ⟨p,b,ip,pab⟩
+      haveₛ⟨i,_,a,_,ia,p,_,b,_,ip,pab⟩ := (read e).mp ((spec e).mp h).2
+      haveₛ⟨e',ea,he⟩ := (proj.2 i a).mpr ⟨p,b,ip,pab⟩
       exact ((I).unique ea ia) ▸ he
     · intro h
-      obtain_dep ⟨i,a,ia⟩ := fx.1.1 e h
+      haveₛ⟨i,a,ia⟩ := fx.1.1 e h
       have edge : Rd_entry_d i a x := ⟨e,ia,h⟩
-      obtain_dep ⟨p,b,ip,pab⟩ := (proj.2 i a).mp edge
+      haveₛ⟨p,b,ip,pab⟩ := (proj.2 i a).mp edge
       have iw := fx.input_mem_of_pairMember edge
       have aw := fx.output_mem_of_pairMember edge
       have pQ := fq.output_mem_of_pairMember ip
-      obtain_dep ⟨a',_,b',b'P,p'⟩ := (pair p).mp pQ
+      haveₛ⟨a',_,b',b'P,p'⟩ := (pair p).mp pQ
       have bP := (kpair_injective_l M p' pab).2 ▸ b'P
       exact (spec e).mpr ⟨(prod e).mpr ⟨i,iw,a,aw,ia⟩,
         (read e).mpr ⟨i,iw,a,aw,ia,p,pQ,b,bP,ip,pab⟩⟩
@@ -197,21 +198,21 @@ theoremₛ kq_cons_witness_native_l {X c R ω B C L J o a s P Q F T}
     (has : ∃ x t z, M.mem x B ∧ Cons_d I o x s t ∧ Rs_pack_d I ω t z ∧ Tp_projection_d I ω ω Q F T z) :
     ∃ x, M.mem x X ∧ M.mem x B ∧ ∃ b t z, M.SuccessorOf b a ∧ M.IsSetFunctionFromTo I t b B ∧
       Cons_d I o x s t ∧ Rs_pack_d I ω t z ∧ Tp_projection_d I ω ω Q F T z := by
-  obtain_dep ⟨K,kX,words⟩ := kq_fseq_native_l Z src tr sep power alg hw wX wX
-  obtain_dep ⟨g,gX,map,eval⟩ := kq_prefix_graph_l Z src tr sep alg hw hz ow aw wX cX lX jX sX kX ba fs reals table words
-  obtain_dep ⟨F',U,space',uX,trU,pull⟩ :=
+  haveₛ⟨K,kX,words⟩ := kq_fseq_native_l Z src tr sep power alg hw wX wX
+  haveₛ⟨g,gX,map,eval⟩ := kq_prefix_graph_l Z src tr sep alg hw hz ow aw wX cX lX jX sX kX ba fs reals table words
+  haveₛ⟨F',U,space',uX,trU,pull⟩ :=
     kq_pullback_native_l Z src tr sep power alg hw wX pX qX kX gX tX pair words map ⟨F,space,tree⟩
   have eq := Z.1.eq_of_same_members F' F fun q => (space' q).trans (space q).symm
   subst F'
-  obtain_dep ⟨x,t,z,xB,cons,pack,h⟩ := has
+  haveₛ⟨x,t,z,xB,cons,pack,h⟩ := has
   have fx := fn0_of_function_l kp ((ba.2 x).mp xB)
-  obtain_dep ⟨q,fq,qU,_⟩ := (fillₛ pull.projection_l via [pack.1.1, eval x t z xB cons pack]).mpr h
-  obtain_dep ⟨r,rX,fr,rU⟩ := mh_branch_rank_capture_l Z src tr hw rank wX qX uX space trU ⟨q,fq,qU⟩
-  obtain_dep ⟨y,yX,left⟩ := kq_left_real_l Z src tr sep wX pX qX lX rX fr pair prod
+  haveₛ⟨q,fq,qU,_⟩ := (fillₛ pull.projection_l via [pack.1.1, eval x t z xB cons pack]).mpr h
+  haveₛ⟨r,rX,fr,rU⟩ := mh_branch_rank_capture_l Z src tr hw rank wX qX uX space trU ⟨q,fq,qU⟩
+  haveₛ⟨y,yX,left⟩ := kq_left_real_l Z src tr sep wX pX qX lX rX fr pair prod
   have yB := (ba.2 y).mpr left.1
   have tail := (fn0_function_l kp fs).mono_target_l I (fun r hr => (ba.2 r).mpr (fn0_function_l kp (reals r hr)))
-  obtain_dep ⟨b,t,bw,ab,ft,cons⟩ := cons_exists_l I Z hw hz yB aw tail
-  obtain_dep ⟨u,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
+  haveₛ⟨b,t,bw,ab,ft,cons⟩ := cons_exists_l I Z hw hz yB aw tail
+  haveₛ⟨u,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
   exact_pack ⟨y,yX,yB,b,t,u,ab,ft,cons,pack,
     (fillₛ pull.projection_l via [fn0_of_function_l kp left.1, pack.1.1, eval y t u yB cons pack]).mp ⟨r,fr,rU,left⟩⟩
 
@@ -226,12 +227,12 @@ theoremₛ kq_witness_native_l {X c R ω B C L J A P Q F T W G S} {n}
     (v : Fin n → M.Domain) (vX : ∀ i, M.mem (v i) X) (vB : ∀ i, M.mem (v i) B)
     (yes : Rt_truth_d A B (.existsR φ) v) :
     ∃ y, M.mem y X ∧ M.mem y B ∧ Rt_truth_d A B φ (Fin.cases y v) := by
-  obtain_dep ⟨kpX,weak,_,_,th,_⟩ := fillₛ il_source_theory_l via []
+  haveₛ⟨kpX,weak,_,_,th,_⟩ := il_source_theory_l via []
   have alg := th.algebra_l I kp tr src
-  obtain_dep ⟨s,sX,seq⟩ := fillₛ kq_sequence_mem_l via []
-  obtain_dep ⟨o,hz,ow⟩ := hw.1.1
+  haveₛ⟨s,sX,seq⟩ := kq_sequence_mem_l via []
+  haveₛ⟨o,hz,ow⟩ := hw.1.1
   have no : Num_d 0 o := hz
-  obtain_dep ⟨a,na⟩ := num_exists_l kp n
+  haveₛ⟨a,na⟩ := num_exists_l kp n
   have aw := num_mem_l Z.1 hw na
   have fs := fn0_of_function_l kp (seq.function_l I kp na (fun i =>
     (reals (v i) (vX i)).mpr (fn0_of_function_l kp ((ba.2 (v i)).mp (vB i)))))
@@ -244,11 +245,11 @@ theoremₛ kq_witness_native_l {X c R ω B C L J A P Q F T W G S} {n}
       (cons.2 o y).mpr (.inl ⟨rfl,rfl⟩),fun i _ j _ ij x _ edge => ?_⟩
     exact (cons.2 j x).mpr (.inr ⟨i,edge,ij⟩)
   have has : ∃ x t z, M.mem x B ∧ Cons_d I o x s t ∧ Rs_pack_d I ω t z ∧ Tp_projection_d I ω ω Q F T z := by
-    obtain_dep ⟨y,yB,truth⟩ := yes
-    obtain_dep ⟨b,t,bw,ab,ft,cons⟩ := fillₛ cons_exists_l via []
-    obtain_dep ⟨z,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
+    haveₛ⟨y,yB,truth⟩ := yes
+    haveₛ⟨b,t,bw,ab,ft,cons⟩ := cons_exists_l via []
+    haveₛ⟨z,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
     exact_pack ⟨y,t,z,yB,cons,pack,by balance [Iff.mpr, same, repr.truth_l, Fin.cases, cons_seq]⟩
-  obtain_dep ⟨y,yX,yB,b,t,z,ab,ft,cons,pack,branch⟩ :=
+  haveₛ⟨y,yX,yB,b,t,z,ab,ft,cons,pack,branch⟩ :=
     kq_cons_witness_native_l Z src tr weak.sep weak.power alg rank hw hz ow aw wX cX lX jX sX
       pX qX tX ba fs real prod table pair space tree has
   exact ⟨y,yX,yB,by balance [Iff.mp, repr.truth_l, Fin.cases, cons_seq, same]⟩

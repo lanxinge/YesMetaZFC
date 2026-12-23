@@ -41,13 +41,13 @@ theoremₛ woodin_demand_continue_l
       Td_groups_d I ω e n r' a' b' ∧ Tg_node_d I k' S s a' b' ∧
       (∀ i y, M.mem i l → (Rd_entry_d i y s₀ ↔ Rd_entry_d i y r')) ∧
       Tx_exceeds_d hZF ω δ τ n U D w κ m V P u := by
-  obtain_dep ⟨Z,hZ,hS⟩ := bound.2.2
-  obtain_dep ⟨ω',Z',μ,A,d,H,hw',hZ',hμ,hA,lower,all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
+  haveₛ⟨Z,hZ,hS⟩ := bound.2.2
+  haveₛ⟨ω',Z',μ,A,d,H,hw',hZ',hμ,hA,lower,all⟩ := woodin_game_type_l hZFC hd bound.1 bound.2.1
   have eqω := hw'.eq_l hZF.1 hw
   subst ω'
   have eqZ := ZF.v_unique_l I hZF hZ' hZ
   subst Z'
-  obtain_dep ⟨left,right⟩ := node.aux_labels_rank_l hZF hZ hS
+  haveₛ⟨left,right⟩ := node.aux_labels_rank_l hZF hZ hS
   have fn := fn0_function_l (ZF.modelsKP hZF) record.tuple
   have on := hw.members_areOrdinals (ZF.modelsKP hZF) n record.finite
   have ol := on.mem record.height_end.predecessor_mem
@@ -58,9 +58,9 @@ theoremₛ woodin_demand_continue_l
   have ok : M.IsOrdinal k := record.twice.elim (fun _ h => h.1.1.1)
   have hk : M.mem k ω := (ZF.ordinalAddition_left_eq_or_mem hZF I ok record.twice).elim
     (fun eq => eq.symm ▸ hd₀) (hw.transitive (ZF.modelsKP hZF) d₀ hd₀ k)
-  obtain_dep ⟨k₀,next₀,hk₀⟩ := hw.1.2 k hk
+  haveₛ⟨k₀,next₀,hk₀⟩ := hw.1.2 k hk
   have hk' : M.mem k' ω := next₀.eq hZF.1 next ▸ hk₀
-  obtain_dep ⟨v,hv,_⟩ := ZF.ordinalAddition_existsUnique hZF I k' ok
+  haveₛ⟨v,hv,_⟩ := ZF.ordinalAddition_existsUnique hZF I k' ok
   haveₛ step := Structure.natural_add_left_successor via [hZF, record.twice]
   have eq := step.eq hZF.1 record.labels_end
   have twice : M.IsOrdinalAddition I l k' k' :=
@@ -104,13 +104,13 @@ theoremₛ woodin_demand_continue_l
       · balance [cut₀.2]
       · exact pending
   -- 唯一新增的是第二图的末标签；旧 pending 继续占据原槽。
-  obtain_dep ⟨v₀,fv,added₂⟩ := td_tuple_append_l (ZF.modelsKP hZF) ol record.height_end fq₁
+  haveₛ⟨v₀,fv,added₂⟩ := td_tuple_append_l (ZF.modelsKP hZF) ol record.height_end fq₁
     (right p' ((appendB p').mpr (Or.inr rfl)))
   have odd : ¬ Gm_even_d I ω q₀ := fun even =>
     ((gm_even_successor_l I hZF hw hd₀ record.labels_end).mp even) ⟨k,hk,record.twice⟩
   have groups := groups₀.append_pair_l hZF hw empty hq record.pending_end record.height_end
     fq₀ fq₁ odd added₁ added₂ appendA appendB
-  obtain_dep ⟨m,κ,B,V,E,P,r',u,_,_,q,hm,above,hκ,language,full,_,_,elastic,keep,moved,_,_⟩ :=
+  haveₛ⟨m,κ,B,V,E,P,r',u,_,_,q,hm,above,hκ,language,full,_,_,elastic,keep,moved,_,_⟩ :=
     all n v₀ record.finite fv χ hχ
   have agree i y (hi : M.mem i l) : Rd_entry_d i y s₀ ↔ Rd_entry_d i y r' := by
     have hin := on.transitive l record.height_end.predecessor_mem i hi
@@ -127,7 +127,7 @@ theoremₛ woodin_demand_continue_l
       balance [groups.1]
     · intro y
       balance [groups.2]
-  obtain_dep ⟨μ',γ,succ,mid,top⟩ := height
+  haveₛ⟨μ',γ,succ,mid,top⟩ := height
   have eqμ := succ.eq hZF.1 hμ
   subst μ'
   refine_pack ⟨μ,A,d,H,κ,B,V,E,P,m,r',u,q,hμ,hA,lower,above,hκ,language,hm,hk',twice,
@@ -187,15 +187,15 @@ theoremₛ td_counter_continue_l
         Td_groups_d I ω e n r' a' b' ∧ Tg_node_d I k' S s' a' b' ∧
         (∀ i y, M.mem i l → (Rd_entry_d i y s₀ ↔ Rd_entry_d i y r')) ∧
         Tx_exceeds_d hZF ω δ θ n U D w κ m V' P u := by
-  obtain_dep ⟨_,z,cp,letter⟩ := pending
+  haveₛ⟨_,z,cp,letter⟩ := pending
   have hz := (alphabet.1 z).mpr letter
   have hl := hw.transitive (ZF.modelsKP hZF) n record.finite l record.height_end.predecessor_mem
   have hq := hw.transitive (ZF.modelsKP hZF) l hl q₀ record.pending_end.predecessor_mem
   have hd₀ := hw.transitive (ZF.modelsKP hZF) q₀ hq d₀ record.labels_end.predecessor_mem
-  obtain_dep ⟨k',n',h₁,h₂,z',s',a',b',next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',rest,node,
+  haveₛ⟨k',n',h₁,h₂,z',s',a',b',next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',rest,node,
     fa',fb',weave',first,second⟩ :=
-      (fillₛ game.reply_extend_l via [record.twice])
-  obtain_dep ⟨p',cp'⟩ := (I).total k z'
+      game.reply_extend_l via [record.twice]
+  haveₛ⟨p',cp'⟩ := (I).total k z'
   have appendA y : M.mem y a' ↔ M.mem y a ∨ y = p :=
     (first y).trans (or_congr Iff.rfl ⟨fun cy => (I).unique cy cp,fun eq => eq.symm ▸ cp⟩)
   have appendB y : M.mem y b' ↔ M.mem y b ∨ y = p' :=
@@ -276,7 +276,7 @@ theoremₛ td_generic_reply_l
   haveₛ rootS := start.root_l via [hZF]
   have fna := fn0_function_l (ZF.modelsKP hZF) fa
   have fnb := fn0_function_l (ZF.modelsKP hZF) fb
-  obtain_dep ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points⟩ :=
+  haveₛ⟨ν,X,c',H,s,p,β,r₀,ψ,hν,hX,lower,actual,rs,rp,rβ,pending,bound,height,lt,record,perm,points⟩ :=
     td_reply_descend_l hZF hw empty prog hY model type oldHeight hκ hτ hm hB oldConstants
       hC constants pool sub subtype add sq sl sm root groups ⟨fna.1,fna.2.1⟩ ⟨fnb.1,fnb.2.1⟩
       rootS letter pendingQuery boundQuery heightQuery qp qb qh

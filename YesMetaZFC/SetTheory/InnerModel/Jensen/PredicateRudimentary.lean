@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGrowth
 import YesMetaZFC.SetTheory.InnerModel.Condensation.Collapse
 import YesMetaZFC.Model.SetTheory.Internal.PredicateCollapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带谓词闭包沿初等逆坍塌转移
 
@@ -102,7 +103,7 @@ theoremₛ pr_base_sat_l (h) .. (hs ht) {n} (ρ p) (hp : p.IsDelta0) : Formula.s
 theoremₛ spred_cut_image_l (Z : M.Models ZF) {ω X A Y B j x u y v}
     (hw : M.IsOmega ω) (ed : Spred_emb_d I ω X A Y B j) (hx : M.TransitiveSet X) (hy : M.TransitiveSet Y)
     (hxj : M.PairMember I x u j) (hyj : M.PairMember I y v j) : Ra_cut_d A x y ↔ Ra_cut_d B u v := by
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   let a : {z // M.mem z X} := ⟨x, by chaseₛ⟩
   let b : {z // M.mem z X} := ⟨y, by chaseₛ⟩
   let a' : {z // M.mem z Y} := ⟨u, by chaseₛ⟩
@@ -123,7 +124,7 @@ private theoremₛ spred_cut_exists_iff_l (Z) {ω X A Y B j x u}
     (hw ed hx hy)
     (hjx : M.PairMember I x u j) :
     (∃ v, M.mem v X ∧ Ra_cut_d A x v) ↔ ∃ v, M.mem v Y ∧ Ra_cut_d B u v := by
-  obtain_dep ⟨c, R, d, S, hs, ht, hj⟩ := ed
+  haveₛ⟨c, R, d, S, hs, ht, hj⟩ := ed
   let a : {z // M.mem z X} := ⟨x, by chaseₛ⟩
   let a' : {z // M.mem z Y} := ⟨u, by chaseₛ⟩
   have sat := smap_source_l I Z hw hs.1 ht.1 hj (.existsE pr_cut_s.code.erase) pr_cut_s.code.closed
@@ -158,14 +159,14 @@ theoremₛ spred_rud_closed_l (Z) ..
     have read (r : Env M 3) t : (jc_rud_s k).toUnarySchema.denote r t ↔
         Rd_fun_d k (r.bound 0) (r.bound 1) (r.bound 2) t := by
       simp only [schema_read, jc_rud_s, rd_graph_sat_l h]; rfl
-    obtain_dep ⟨w, hw', hkw⟩ := hB.1.exists_l h k ha hb hc
-    obtain_dep ⟨t, ht, hv'⟩ := (spred_exists_delta_l I Z hw ed hx hy (jc_rud_s k) ρ η
+    haveₛ⟨w, hw', hkw⟩ := hB.1.exists_l h k ha hb hc
+    haveₛ⟨t, ht, hv'⟩ := (spred_exists_delta_l I Z hw ed hx hy (jc_rud_s k) ρ η
       (by rowₛ)).mpr ⟨w, hw', (read η w).mpr hkw⟩
     exact rd_fun_unique_l h.1 ((read ρ t).mp hv') hv ▸ ht
   · intro x hx' v hv
     chaseₛ [fn] at x as ⟨u, hu, hxu⟩
     obtain ⟨w, hw'⟩ := ra_cut_exists_l h B u
-    obtain_dep ⟨v', hv', hcut⟩ := (fillₛ spred_cut_exists_iff_l via []).mpr
+    haveₛ⟨v', hv', hcut⟩ := (fillₛ spred_cut_exists_iff_l via []).mpr
       ⟨w, hB.2 u hu w hw', hw'⟩
     exact ra_cut_unique_l h.1 hcut hv ▸ hv'
 
@@ -178,7 +179,7 @@ theoremₛ spred_micro_image_l (Z) ..
   have inj : M.IsSetInjectionFromTo I j X Y := by
     balance via [ed]
   have forward {y v : M.Domain} (edge : M.PairMember I y v j) (step : Ra_micro_d A x y) : Ra_micro_d B u v := by
-    obtain_dep ⟨S, V, hs, hv, hstep⟩ := step
+    haveₛ⟨S, V, hs, hv, hstep⟩ := step
     have hSX := rd_succ_closed_l h hX.1 (by chaseₛ) hs
     have ts := ra_succ_trans_l h.1 tx hs
     haveₛ hVX := rd_step_closed_l via [hX.1]

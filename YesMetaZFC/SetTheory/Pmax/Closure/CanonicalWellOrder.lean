@@ -28,17 +28,17 @@ theoremₛ cl_paired_generic_read_l {ω Ω z q U V} {G}
     (mark : Cl_paired_in_d S.D S.k.val f U V) (comp : It_comp_d (j f) u j₀) (fn : E.IsSetFunction I j₀)
     (ua : Rd_entry_d (j U) a j₀) (vb : Rd_entry_d (j V) b j₀) :
     Cl_canonical_agreement_d K (j Ω) a b := by
-  obtain_dep ⟨γ,γS,π,πS,D,dS,C,cS,B,bS,L,lS,uc,vd,data⟩ := mark
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
+  haveₛ⟨γ,γS,π,πS,D,dS,C,cS,B,bS,L,lS,uc,vd,data⟩ := mark
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,tr,sm,cone,_,zu,ku,_,_,_⟩ := root.terminal
   have src := image_smem_l j ji jf k K S.src
   haveₛ map := cone.elementary .. zu root.history.first src.1
   have send (x : N.Domain) (xS : N.mem x S.D) := map.1.1.2.2 (j x) ((image_member_l j ji jf).mpr xS)
-  obtain_dep ⟨γ',_,rγ⟩ := send γ γS
-  obtain_dep ⟨π',_,rπ⟩ := send π πS
-  obtain_dep ⟨D',_,rd⟩ := send D dS
-  obtain_dep ⟨C',_,rc⟩ := send C cS
-  obtain_dep ⟨B',_,rb⟩ := send B bS
-  obtain_dep ⟨L',_,rl⟩ := send L lS
+  haveₛ⟨γ',_,rγ⟩ := send γ γS
+  haveₛ⟨π',_,rπ⟩ := send π πS
+  haveₛ⟨D',_,rd⟩ := send D dS
+  haveₛ⟨C',_,rc⟩ := send C cS
+  haveₛ⟨B',_,rb⟩ := send B bS
+  haveₛ⟨L',_,rl⟩ := send L lS
   have entry := image_entry_iff_l j ji jf (KP.exists_pair k) ZE.1
   have aC : C' = a := fn.2 _ _ _ ((comp.2 _ _).mpr ⟨j C,(entry ..).mp uc,rc⟩) ua
   have bB : B' = b := fn.2 _ _ _ ((comp.2 _ _).mpr ⟨j B,(entry ..).mp vd,rb⟩) vb
@@ -88,7 +88,7 @@ theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
   have ef := lr_inclusion_full_l Z
   have mem {x y : (LR).Domain} := image_member_l e ei ef (a := x) (b := y)
   have wfL : WellFounded (LR).mem := Subrelation.wf (fun hh => mem.mpr hh) (InvImage.wf e wf)
-  obtain_dep ⟨w₀,h₀,ew₀,eh₀,hwL,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨w₀,h₀,ew₀,eh₀,hwL,_,hc⟩ := lr_hc_agreement_l Z hw hΩ
   have we : w₀ = w := Subtype.ext (ew₀.trans ew.symm)
   have he : h₀ = h := Subtype.ext (eh₀.trans eh.symm)
   subst w₀ h₀
@@ -98,7 +98,7 @@ theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
   have hw' : M.IsOmega (e w) := ew'.symm ▸ hw
   have hΩ' : M.IsHartogsNumber I₀ (e h) (e w) := ew'.symm ▸ eh'.symm ▸ hΩ
   have cover x (hx : Hmem_d I₀ (e h) x) : ∃ a, e a = x := ((hc x).mp (eh' ▸ hx)).imp fun _ h => h.1
-  obtain_dep ⟨D,read,dense⟩ := fillₛ cl_paired_dense_lr_l via []
+  haveₛ⟨D,read,dense⟩ := cl_paired_dense_lr_l via []
   let ρ : Env LR 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
     code := closedₛ set! (x R y u) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ¬ (y = x) ∧ x ∈ u⟫ }
@@ -106,19 +106,19 @@ theoremₛ cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z}
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,rd_entry0_sat_l L.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq L.1,Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨q,gq,qp,ne,qd⟩ := generic_pick_l L generic ⟨3,φ,ρ,pick⟩ gp (fun r rp => by
-    obtain_dep ⟨q,qr,ne,qd⟩ := dense r rp
+  haveₛ⟨q,gq,qp,ne,qd⟩ := generic_pick_l L generic ⟨3,φ,ρ,pick⟩ gp (fun r rp => by
+    haveₛ⟨q,qr,ne,qd⟩ := dense r rp
     exact ⟨q,qr,inner.order.trans q r p qr.1 rp.1 (generic.proper p gp).1 qr.2.2 rp.2.2,ne,qd⟩)
-  obtain_dep ⟨qb,t,arc,Y₀,tag,mark⟩ := (read q).mp qd
+  haveₛ⟨qb,t,arc,Y₀,tag,mark⟩ := (read q).mp qd
   obtain ⟨S⟩ := (inner.carrier q).mp qb
   have pq := ((inner.edges p q P S).mp qp).resolve_left ne
-  obtain_dep ⟨_,row⟩ := P.row_l L wfL hwL
-  obtain_dep ⟨_,tk,ta,tJ,_,_,_,_,_,_,_,_⟩ := fillₛ cl_chain_archive_read_l via [S]
+  haveₛ⟨_,row⟩ := P.row_l L wfL hwL
+  haveₛ⟨_,tk,ta,tJ,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l via [S]
   have same : Y₀ = S.D := congrFun (rt_tuple_inj_l (ta ▸ tJ ▸ tag) S.code) 0
-  obtain_dep ⟨T',Q',F',H',u',Y',hq⟩ := roots q gq S
-  obtain_dep ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l L ZE CM e ei ef j ji jf wf hwL hw' ow hΩ'
+  haveₛ⟨T',Q',F',H',u',Y',hq⟩ := roots q gq S
+  haveₛ⟨_,_,comp,_,_⟩ := co_generic_root_compare_l L ZE CM e ei ef j ji jf wf hwL hw' ow hΩ'
     zeroL cover P S gq pq root hq arc
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_,_,_,_⟩ := root.terminal
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,cone,_,zu,_,_,_,_⟩ := root.terminal
   haveₛ src := image_smem_l via [K, P.src]
   have fn := (cone.elementary _ _ _ _ _ zu root.history.first src.1).1.1.1
   exact cl_paired_generic_read_l L ZE ji jf ow S hq (same ▸ tk ▸ mark) comp fn ua vb
@@ -149,12 +149,12 @@ theoremₛ cl_agreement_club_l {ω Ω γ p q} (hw : M.IsOmega ω) (wΩ : M.mem �
   have fj := fn0_of_function_l K qinv.1.1
   obtainₛ f from cp0_exists_l K fp fj
   obtainₛ g from cp0_exists_l K fq fi
-  obtain_dep ⟨C,hC,c⟩ := oc_fn_club_l I Z hw wΩ reg hf.1
-  obtain_dep ⟨D,hD,d⟩ := oc_fn_club_l I Z hw wΩ reg hg.1
-  obtain_dep ⟨E,hE,e⟩ := oc_inter_club_l I Z hw wΩ reg hC hD
+  haveₛ⟨C,hC,c⟩ := oc_fn_club_l I Z hw wΩ reg hf.1
+  haveₛ⟨D,hD,d⟩ := oc_fn_club_l I Z hw wΩ reg hg.1
+  haveₛ⟨E,hE,e⟩ := oc_inter_club_l I Z hw wΩ reg hC hD
   refine ⟨E,hE,?_⟩
   intro i hi a b ha hb
-  obtain_dep ⟨ic,id⟩ := (e i).mp hi
+  haveₛ⟨ic,id⟩ := (e i).mp hi
   have same {x} : (∃ j, M.mem j i ∧ Rd_entry_d j x p) ↔ ∃ j, M.mem j i ∧ Rd_entry_d j x q := by
     constructor
     · rintro ⟨j,ji,jx⟩
@@ -163,8 +163,8 @@ theoremₛ cl_agreement_club_l {ω Ω γ p q} (hw : M.IsOmega ω) (wΩ : M.mem �
     · rintro ⟨j,ji,jx⟩
       chaseₛ [fi] at x as ⟨k,_,xk⟩
       balance [hg.value_l]
-  obtain_dep ⟨S,R,F,s⟩ := ha
-  obtain_dep ⟨T,L,G,t⟩ := hb
+  haveₛ⟨S,R,F,s⟩ := ha
+  haveₛ⟨T,L,G,t⟩ := hb
   have s' : Cl_slice0_d i γ q S R a F :=
     ⟨s.1,fun x xγ => (s.2.1 x xγ).trans same,s.2.2⟩
   exact cl_slice_unique_l K (ZF.separation_exists_d Z) s' t
@@ -196,37 +196,37 @@ theoremₛ cl_canonical_powerset_l {ω Ω NS F P B C}
   have code X : ∃ A, ∀ x, M.mem x A ↔ M.mem x Ω ∧ Cl_stationary_bit_d F X x := by
     obtainₛ A, a := ⟪x ∈ Ω | Cl_stationary_bit_d(F, X, x)⟫
     exact ⟨A,a⟩
-  obtain_dep ⟨f,fn,data⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := P) (fun X _ => by
-    obtain_dep ⟨A,ax⟩ := code X
-    obtain_dep ⟨γ,π,D,o,b,c,m⟩ := axiom₀ A (fun x hx => ((ax x).mp hx).1) bp cp apart
+  haveₛ⟨f,fn,data⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := P) (fun X _ => by
+    haveₛ⟨A,ax⟩ := code X
+    haveₛ⟨γ,π,D,o,b,c,m⟩ := axiom₀ A (fun x hx => ((ax x).mp hx).1) bp cp apart
     exact ⟨γ,(read X γ).mpr ⟨A,π,D,ax,o,b,c,m⟩⟩) (fun X γ _ mark => by
-    obtain_dep ⟨_,π,_,_,ord,bij,_⟩ := (read X γ).mp mark
+    haveₛ⟨_,π,_,_,ord,bij,_⟩ := (read X γ).mp mark
     balance [bound])
   refine ⟨μ,f,hμ,fn0_function_l K fn,?_⟩
   intro X Y γ xγ yγ
-  obtain_dep ⟨A,p,D,ax,o,bp',d₀,xa⟩ := (read X γ).mp (data X γ xγ)
-  obtain_dep ⟨A',q,E,ay,_,bq,d₁,ya⟩ := (read Y γ).mp (data Y γ yγ)
-  obtain_dep ⟨T,tc,agree⟩ := cl_agreement_club_l Z hw wΩ reg bp' bq
-  obtain_dep ⟨S,sc,ds⟩ := oc_inter_club_l I Z hw wΩ reg d₀ d₁
-  obtain_dep ⟨L,lc,sl⟩ := oc_inter_club_l I Z hw wΩ reg sc tc
+  haveₛ⟨A,p,D,ax,o,bp',d₀,xa⟩ := (read X γ).mp (data X γ xγ)
+  haveₛ⟨A',q,E,ay,_,bq,d₁,ya⟩ := (read Y γ).mp (data Y γ yγ)
+  haveₛ⟨T,tc,agree⟩ := cl_agreement_club_l Z hw wΩ reg bp' bq
+  haveₛ⟨S,sc,ds⟩ := oc_inter_club_l I Z hw wΩ reg d₀ d₁
+  haveₛ⟨L,lc,sl⟩ := oc_inter_club_l I Z hw wΩ reg sc tc
   have same i (hi : M.mem i L) : M.mem i A ↔ M.mem i A' := by
-    obtain_dep ⟨iS,iT⟩ := (sl i).mp hi
-    obtain_dep ⟨iD,iE⟩ := (ds i).mp iS
-    obtain_dep ⟨a,ha,ab⟩ := xa i iD
-    obtain_dep ⟨b,hb,bb⟩ := ya i iE
+    haveₛ⟨iS,iT⟩ := (sl i).mp hi
+    haveₛ⟨iD,iE⟩ := (ds i).mp iS
+    haveₛ⟨a,ha,ab⟩ := xa i iD
+    haveₛ⟨b,hb,bb⟩ := ya i iE
     exact ab.trans ((agree i iT a b ha hb) ▸ bb.symm)
   apply Z.1.eq_of_same_members
   intro i
   by_cases inside : M.mem i Ω
-  · obtain_dep ⟨S,iS⟩ := family i inside
+  · haveₛ⟨S,iS⟩ := family i inside
     have sp := pos i S iS
     have meet : ∃ a, M.mem a S ∧ M.mem a L := Classical.byContradiction fun h =>
       sp.2 ((ns S).mpr ⟨sp.1,L,lc,fun a ha hL => h ⟨a,ha,hL⟩⟩)
-    obtain_dep ⟨a,aS,aL⟩ := meet
+    haveₛ⟨a,aS,aL⟩ := meet
     have bit {X A} (r : ∀ x, M.mem x A ↔ M.mem x Ω ∧ Cl_stationary_bit_d F X x) : M.mem a A ↔ M.mem i X := by
       refine ⟨?_,fun iX => (r a).mpr ⟨sp.1 a aS,i,iX,S,iS,aS⟩⟩
       rintro aA
-      obtain_dep ⟨_,j,jX,T,jT,aT⟩ := (r a).mp aA
+      haveₛ⟨_,j,jX,T,jT,aT⟩ := (r a).mp aA
       by_cases eq : i = j
       · exact eq ▸ jX
       · exact (dis i j S T iS jT eq a aS aT).elim

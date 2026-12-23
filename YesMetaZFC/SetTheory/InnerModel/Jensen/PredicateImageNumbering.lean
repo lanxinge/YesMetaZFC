@@ -31,15 +31,15 @@ theoremₛ Ra_power_cut_d.cardinal_l (hw : M.IsOmega ω)
   have dx := inc _ ((ht d).mp db).1
   refine ⟨bx,lb.1,?_⟩
   rintro i ib ⟨f,fx,inj⟩
-  obtain_dep ⟨g,gv,small⟩ := num i ib
-  obtain_dep ⟨p,px,code⟩ := ja_comp_inj_l Z cut.ordinal cut.level bx (inc _ ((ht i).mp ib).1) dx fx
+  haveₛ⟨g,gv,small⟩ := num i ib
+  haveₛ⟨p,px,code⟩ := ja_comp_inj_l Z cut.ordinal cut.level bx (inc _ ((ht i).mp ib).1) dx fx
     (inc _ gv) ((co_inj0_iff_l k).mp inj) ((co_inj0_iff_l k).mp small)
-  obtain_dep ⟨h,hx,fn,onto,_⟩ := ja_retract_l Z cut.ordinal cut.level dx bx ⟨d,db⟩ px code
+  haveₛ⟨h,hx,fn,onto,_⟩ := ja_retract_l Z cut.ordinal cut.level dx bx ⟨d,db⟩ px code
   balance [cut.no_collapse_l, lb.1]
 
 theoremₛ Ra_image_union_d.image_l (lv) (map : Ra_delta_map_d k V X j)
     (low : Ra_image_union_d j V W) (xy : Rd_entry_d x y j) : M.mem y W := by
-  obtain_dep ⟨U,uv,_,xu⟩ := ja_transitive_enclosure_l Z lv (map.inject.1.input_mem_of_pairMember xy)
+  haveₛ⟨U,uv,_,xu⟩ := ja_transitive_enclosure_l Z lv (map.inject.1.input_mem_of_pairMember xy)
   chaseₛ [map.inject] at U as ⟨T,_,ut⟩
   have yt : M.mem y T := by
     transferₛ from xu via map.delta using [xy,ut] reading Formula.satisfies_mem_iff
@@ -52,9 +52,9 @@ theoremₛ Ra_image_union_d.local_size_l (lv ht)
     (dz : Rd_entry_d d ζ j) (sup : Ra_image_union_d j b ρ) (low)
     (or' : M.IsOrdinal ρ) (lw : Ja_value_d B ρ W) : Ra_local_size_d ζ ρ W := by
   intro y yr
-  obtain_dep ⟨i,ib,t,it,yt⟩ := (sup y).mp yr
-  obtain_dep ⟨f,fv,num⟩ := small i ib
-  obtain_dep ⟨g,_,fg⟩ := map.inject.1.2.2 f fv
+  haveₛ⟨i,ib,t,it,yt⟩ := (sup y).mp yr
+  haveₛ⟨f,fv,num⟩ := small i ib
+  haveₛ⟨g,_,fg⟩ := map.inject.1.2.2 f fv
   have oi := ((ht i).mp ib).2
   have ot : M.IsOrdinal t := by
     transferₛ from oi via map.delta using [it,k,KP.ord0_delta_l] reading KP.ord0_sat_l
@@ -62,7 +62,7 @@ theoremₛ Ra_image_union_d.local_size_l (lv ht)
     transferₛ from num via map.delta using [it,dz,fg,co_inj0_delta_l] reading co_inj0_sat_l
   have gw := low.image_l Z lv map fg
   have yw := ja_value_trans_l K lw _ (low.image_l Z lv map it) _ yt
-  obtain_dep ⟨h,hw,code⟩ := ja_restrict_injection_l Z or' lw gw yw (low.image_l Z lv map dz)
+  haveₛ⟨h,hw,code⟩ := ja_restrict_injection_l Z or' lw gw yw (low.image_l Z lv map dz)
     ((co_inj0_iff_l k).mp inj) (ot.transitive y yt)
   exact ⟨h,hw,(co_inj0_iff_l k).mpr code⟩
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.WeakClub
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderCountable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 工作模型中一族可数集的统一枚举 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -45,19 +46,19 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
   classical
   obtainₛ (via [fn.2.1, count, co_inj0_iff_l K]) D, hD :=
     ⟪∀ i ∈ X, ∃ f ∈ D, cl_row_count_sat_l(U, F, ω, i, f)⟫
-  obtain_dep ⟨ν,d,oν,enum⟩ := choice D
+  haveₛ⟨ν,d,oν,enum⟩ := choice D
   let ψ : Delta0BinarySchema 5 := {
     code := closedₛ set! (s i B e U F ω) ⟪⌜cl_count_pick_m⌝ₚ(B, e, U, F, ω, i, s)⟫
     delta0 := deltaₛ cl_count_pick_delta_l .. }
   let η : Env M 5 := ⟨fun i => [D,d,U,F,ω].get i,fun _ => ω⟩
   have pick i s : ψ.toBinarySchema.denote η i s ↔ Cl_count_pick_d D d U F ω i s := readₛ cl_count_pick_sat_l K.1 ..
-  obtain_dep ⟨e,ef,hpick⟩ := cl_least_ordinal_l K ψ η oν (X := X) (fun i hi => by
-    obtain_dep ⟨f,fD,hf⟩ := hD i hi
-    obtain_dep ⟨s,sν,sf⟩ := enum.2 f fD
+  haveₛ⟨e,ef,hpick⟩ := cl_least_ordinal_l K ψ η oν (X := X) (fun i hi => by
+    haveₛ⟨f,fD,hf⟩ := hD i hi
+    haveₛ⟨s,sν,sf⟩ := enum.2 f fD
     exact ⟨s,sν,(pick i s).mpr ⟨f,fD,sf,hf⟩⟩)
   have valid {i s f A} (is : Rd_entry_d i s e) (sf : Rd_entry_d s f d) (ia : Rd_entry_d i A F) :
       M.IsSetInjectionFromTo (kp_pair_l K) f A ω := by
-    obtain_dep ⟨h,_,sh,B,_,ib,inj⟩ := (pick i s).mp (hpick i s is)
+    haveₛ⟨h,_,sh,B,_,ib,inj⟩ := (pick i s).mp (hpick i s is)
     have eq := enum.1.1.1.2 s h f sh sf
     have ab := (fn0_function_l K fn).1.2 i B A ib ia
     exact (co_inj0_iff_l K).mp (eq ▸ ab ▸ inj)
@@ -80,18 +81,18 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
       Formula.satisfies_neg_iff,cl_union_value_sat_l (hE := K.1)]
     rfl
   have bound {t y} (r : Cl_union_value_d P X ω U F ν J e d D t y) : M.mem y θ := by
-    obtain_dep ⟨p,_,i,_,n,_,A,_,s,_,f,_,tag,pt,iA,is,sf,yA,yn⟩ := r
+    haveₛ⟨p,_,i,_,n,_,A,_,s,_,f,_,tag,pt,iA,is,sf,yA,yn⟩ := r
     exact (cover y).mpr ⟨i,A,iA,yA⟩
   have single {t y x} (r : Cl_union_value_d P X ω U F ν J e d D t y)
       (v : Cl_union_value_d P X ω U F ν J e d D t x) : y = x := by
-    obtain_dep ⟨p,_,i,_,n,_,A,_,s,_,f,_,tag,pt,iA,is,sf,_,yn⟩ := r
-    obtain_dep ⟨q,_,j,_,m,_,C,_,u,_,h,_,tag',qt,jC,ju,uh,_,xm⟩ := v
+    haveₛ⟨p,_,i,_,n,_,A,_,s,_,f,_,tag,pt,iA,is,sf,_,yn⟩ := r
+    haveₛ⟨q,_,j,_,m,_,C,_,u,_,h,_,tag',qt,jC,ju,uh,_,xm⟩ := v
     obtain rfl := pack.2 p q t pt qt
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
     obtain rfl := (fn0_function_l K ef).1.2 i s u is ju
     obtain rfl := enum.1.1.1.2 s f h sf uh
     exact (valid is sf iA).2 y x n yn xm
-  obtain_dep ⟨p,pf,values⟩ := co_bounded_graph_l K T ξ (A := κ) (B := θ) (fun t _ => by
+  haveₛ⟨p,pf,values⟩ := co_bounded_graph_l K T ξ (A := κ) (B := θ) (fun t _ => by
     by_cases h : ∃ y, M.mem y θ ∧ Cl_union_value_d P X ω U F ν J e d D t y
     · balance via []
     · exact ⟨b,bθ,(read t b).mpr (.inr ⟨rfl,fun x hx r => h ⟨x,hx,r⟩⟩)⟩)
@@ -102,12 +103,12 @@ theoremₛ cl_countable_family_surjection_l (K : M.Models KP)
       · exact (no x (bound r) r).elim
       · balance [yb.trans])
   refine ⟨p,pf,fun y yθ => ?_⟩
-  obtain_dep ⟨i,A,iA,ya⟩ := (cover y).mp yθ
+  haveₛ⟨i,A,iA,ya⟩ := (cover y).mp yθ
   have ⟨iX,aU⟩ := fn.bound_l iA
   chaseₛ [ef] at i as ⟨s,sν,is⟩
   chaseₛ [enum] at s as ⟨f,fd,sf⟩
   chaseₛ [(valid is sf iA)] at y as ⟨n,nw,yn⟩
-  obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total i n
+  haveₛ⟨q,tag⟩ := (kp_pair_l K).total i n
   have qP := (prod q).mpr ⟨i,iX,n,nw,tag⟩
   chaseₛ [pack] at q as ⟨t,tκ,qt⟩
   exact ⟨t,tκ,(values t y).mpr ⟨tκ,(read t y).mpr (.inl ⟨q,qP,i,iX,n,nw,A,aU,s,sν,f,fd,

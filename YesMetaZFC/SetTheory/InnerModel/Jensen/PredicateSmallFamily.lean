@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalCompression
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层内的集合编号
 
@@ -29,7 +30,7 @@ theoremₛ ra_small_self_l : Ra_small_d k κ X κ := by
     delta0 := deltaₛ .atom .. }
   let e : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   have sat i x : φ.denote e x i ↔ i = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx kx kx φ e (fun i => i.elim0)
+  haveₛ⟨f,fx,fn,read⟩ := ja_uniform_l Z oa lx kx kx φ e (fun i => i.elim0)
     (fun i h => ⟨i,h,(sat i i).mpr rfl⟩)
   exact ⟨kx,f,fx,fn0_function_l k fn,fun x y v xv yv =>
     ((sat x v).mp (read x v xv)).trans ((sat y v).mp (read y v yv)).symm⟩
@@ -37,14 +38,14 @@ theoremₛ ra_small_self_l : Ra_small_d k κ X κ := by
 theoremₛ ra_small_single_l (zk : M.mem z κ) {x} (xx : M.mem x X) :
     ∃ S, M.IsSingletonOf S x ∧ Ra_small_d k κ X S := by
   have cl := (ja_value_closed_l K oa lx).1
-  obtain_dep ⟨S,sx,s⟩ := cl.exists_l k .pair xx xx xx
+  haveₛ⟨S,sx,s⟩ := cl.exists_l k .pair xx xx xx
   have one : M.IsSingletonOf S x := fun y => (s y).trans ⟨fun e => e.elim id id,Or.inl⟩
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (_ x z) ⟪x = z⟫
     delta0 := deltaₛ .atom .. }
   let e : Env M 1 := ⟨fun _ => z,fun _ => z⟩
   have sat y v : φ.denote e v y ↔ v = z := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨g,gx,fn,_⟩ := ja_uniform_l Z oa lx sx kx φ e
+  haveₛ⟨g,gx,fn,_⟩ := ja_uniform_l Z oa lx sx kx φ e
     (fun _ => ja_value_trans_l K lx κ kx z zk) (fun y _ => ⟨z,zk,(sat y z).mpr rfl⟩)
   exact ⟨S,one,sx,g,gx,fn0_function_l k fn,fun y v _ h u =>
     ((one y).mp (fn.bound_l h).1).trans ((one v).mp (fn.bound_l u).1).symm⟩
@@ -53,16 +54,16 @@ theoremₛ ra_small_single_l (zk : M.mem z κ) {x} (xx : M.mem x X) :
 theoremₛ Ra_small_d.image_l (s : Ra_small_d k κ X D) (fx : M.mem f X)
     (fn : Fn0_d D U f) :
     ∃ R, M.IsRangeOf I R f ∧ Ra_small_d k κ X R := by
-  obtain_dep ⟨dx,_,ix,inj⟩ := s
-  obtain_dep ⟨R,rx,ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range fx fx fx
+  haveₛ⟨dx,_,ix,inj⟩ := s
+  haveₛ⟨R,rx,ran⟩ := (ja_value_closed_l K oa lx).1.exists_l k .range fx fx fx
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let e : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat x y : φ.denote e x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨g,gx,fg,read⟩ := ja_uniform_l Z oa lx rx dx φ e (fun _ => fx) (by
+  haveₛ⟨g,gx,fg,read⟩ := ja_uniform_l Z oa lx rx dx φ e (fun _ => fx) (by
     intro y yr
-    obtain_dep ⟨x,xy⟩ := (ran y).mp yr
+    haveₛ⟨x,xy⟩ := (ran y).mp yr
     chaseₛ)
   have gi : M.IsSetInjectionFromTo I g R D := ⟨fn0_function_l k fg,fun y z x yx zx =>
     (fn0_function_l k fn).1.2 x y z ((sat x y).mp (read y x yx)) ((sat x z).mp (read z x zx))⟩
@@ -73,21 +74,21 @@ include hw lim
 
 theoremₛ Ra_small_d.square_l (s) :
     ∃ B, M.IsCartesianProduct I B D D ∧ Ra_small_d k κ X B := by
-  obtain_dep ⟨dx,_,fx,inj⟩ := s
-  obtain_dep ⟨B,bx,sq⟩ := ja_prod_l k (ja_value_closed_l K oa lx).1 dx dx
-  obtain_dep ⟨Q,_,qx,ix,prod,code⟩ := fillₛ ja_square_into_l via []
-  obtain_dep ⟨_,gx,map⟩ := fillₛ ja_square_map_l via []
+  haveₛ⟨dx,_,fx,inj⟩ := s
+  haveₛ⟨B,bx,sq⟩ := ja_prod_l k (ja_value_closed_l K oa lx).1 dx dx
+  haveₛ⟨Q,_,qx,ix,prod,code⟩ := ja_square_into_l via []
+  haveₛ⟨_,gx,map⟩ := ja_square_map_l via []
   exact ⟨B,sq,bx,(fillₛ ja_comp_inj_l via [])⟩
 
 /-- 两个编号用不同首坐标标记。交集中的点取任一已有编号均可。 -/
 theoremₛ Ra_small_d.union_l (s) (t : Ra_small_d k κ X B) :
     ∃ U, M.IsUnionOfTwo U D B ∧ Ra_small_d k κ X U := by
-  obtain_dep ⟨dx,f,fx,fi⟩ := s
-  obtain_dep ⟨bx,g,gx,gi⟩ := t
-  obtain_dep ⟨U,ux,u⟩ := (ja_value_closed_l K oa lx).1.union_l k dx bx
-  obtain_dep ⟨Q,_,qx,jx,sq,enc⟩ := fillₛ ja_square_into_l via []
-  obtain_dep ⟨a,ak⟩ := lim.2.1
-  obtain_dep ⟨b,bk,ab⟩ := lim.2.2 a ak
+  haveₛ⟨dx,f,fx,fi⟩ := s
+  haveₛ⟨bx,g,gx,gi⟩ := t
+  haveₛ⟨U,ux,u⟩ := (ja_value_closed_l K oa lx).1.union_l k dx bx
+  haveₛ⟨Q,_,qx,jx,sq,enc⟩ := ja_square_into_l via []
+  haveₛ⟨a,ak⟩ := lim.2.1
+  haveₛ⟨b,bk,ab⟩ := lim.2.2 a ak
   have ne : a ≠ b := fun e => KP.mem_irrefl_d k b (e ▸ ab)
   let φ : Delta0BinarySchema 5 := {
     code := closedₛ set! (x p z u v w a) ⟪∃ y ∈ z, ⌜rd_entry0_m⌝ₚ(x, y, u) ∧ ⌜kpair0_m⌝ₚ(p, w, y) ∨
@@ -101,20 +102,20 @@ theoremₛ Ra_small_d.union_l (s) (t : Ra_small_d k κ X B) :
       Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     rfl
   have tr := ja_value_trans_l K lx κ kx
-  obtain_dep ⟨r,rx,fn,edge⟩ := ja_uniform_l Z oa lx ux qx φ ρ (by rowₛ) (by
+  haveₛ⟨r,rx,fn,edge⟩ := ja_uniform_l Z oa lx ux qx φ ρ (by rowₛ) (by
       intro x xu
       rcases (u x).mp xu with xd | xb
-      · obtain_dep ⟨i,ik,xi⟩ := fi.1.2.2 x xd
-        obtain_dep ⟨p,ai⟩ := I.total a i
+      · haveₛ⟨i,ik,xi⟩ := fi.1.2.2 x xd
+        haveₛ⟨p,ai⟩ := I.total a i
         exact ⟨p,(sq p).mpr ⟨a,ak,i,ik,ai⟩,(sat x p).mpr ⟨i,ik,.inl ⟨xi,ai⟩⟩⟩
-      · obtain_dep ⟨i,ik,xi⟩ := gi.1.2.2 x xb
-        obtain_dep ⟨p,bi⟩ := I.total b i
+      · haveₛ⟨i,ik,xi⟩ := gi.1.2.2 x xb
+        haveₛ⟨p,bi⟩ := I.total b i
         exact ⟨p,(sq p).mpr ⟨b,bk,i,ik,bi⟩,(sat x p).mpr ⟨i,ik,.inr ⟨xi,bi⟩⟩⟩)
   have ri : M.IsSetInjectionFromTo I r U Q := by
     refine ⟨fn0_function_l k fn,?_⟩
     intro x y p xp yp
-    obtain_dep ⟨i,_,left⟩ := (sat x p).mp (edge x p xp)
-    obtain_dep ⟨j,_,right⟩ := (sat y p).mp (edge y p yp)
+    haveₛ⟨i,_,left⟩ := (sat x p).mp (edge x p xp)
+    haveₛ⟨j,_,right⟩ := (sat y p).mp (edge y p yp)
     rcases left with ⟨xi,pi⟩ | ⟨xi,pi⟩ <;> rcases right with ⟨yj,pj⟩ | ⟨yj,pj⟩
     · balance [fi.2]
     · exact (ne (I.injective pi pj).1).elim

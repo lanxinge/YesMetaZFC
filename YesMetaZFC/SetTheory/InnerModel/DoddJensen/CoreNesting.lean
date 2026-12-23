@@ -16,9 +16,9 @@ theoremₛ Dj_mouse_lt_d.construct_l (Z : M.Models ZF) {ω s t} (hw : M.IsOmega 
     (h : Dj_mouse_lt_d (ZF.modelsKP Z) ω s t) : Dj_mouse_construct_d t s := by
   let k := ZF.modelsKP Z
   let K₀ := ZF.models_kpi_l Z
-  obtain_dep ⟨κ, E, Y, U, C, W, v, ty, iterate, cv, recovered⟩ := h.construct_from_iterate_l Z hw
+  haveₛ⟨κ, E, Y, U, C, W, v, ty, iterate, cv, recovered⟩ := h.construct_from_iterate_l Z hw
   have m : Dj_mouse1_d k ω E Y U := by
-    obtain_dep ⟨_, _, _, _, _, _, ⟨D, X, V, tx, mouse, _⟩, _⟩ := h
+    haveₛ⟨_, _, _, _, _, _, ⟨D, X, V, tx, mouse, _⟩, _⟩ := h
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l ty tx
     exact mouse
   obtainₛ S from ZF.tc_exists_l (kp_pair_l k) Z t
@@ -40,7 +40,7 @@ theoremₛ dj_mouse_compare_l (Z : M.Models ZFC) {ω s t} (hw)
   let Z₀ := ZFC.models_zf_l Z
   letₛ B := ⟪{s, t}⟫
   have mice x (hx : M.mem x B) := ((hB x).mp hx).elim (fun eq => eq.symm ▸ hs) (fun eq => eq.symm ▸ ht)
-  obtain_dep ⟨R, order, read⟩ := dj_mouse_wellorder_l Z hw mice
+  haveₛ⟨R, order, read⟩ := dj_mouse_wellorder_l Z hw mice
   exact (order.linear.2.2 s ((hB s).mpr (.inl rfl)) t ((hB t).mpr (.inr rfl))).imp
     (Z₀.1.eq_of_same_members s t) (fun h => h.imp (fun h => ((read s t).mp h).2.2) (fun h => ((read t s).mp h).2.2))
 
@@ -53,7 +53,7 @@ theoremₛ dj_constructible_common_l (Z) .. (hw)
   induction n with
   | zero => exact mouse.imp (fun _ h => ⟨h, fun i => i.elim0⟩)
   | succ n ih =>
-    obtain_dep ⟨t, ht, bound⟩ := ih (fun i => f i.succ) (fun i => hf i.succ)
+    haveₛ⟨t, ht, bound⟩ := ih (fun i => f i.succ) (fun i => hf i.succ)
     rcases hf 0 with l | ⟨s, hs, h⟩
     · exact ⟨t, ht, Fin.cases (dj_mouse_construct_of_l_l Z₀ l) bound⟩
     · rcases dj_mouse_compare_l Z hw hs ht with eq | st | ts

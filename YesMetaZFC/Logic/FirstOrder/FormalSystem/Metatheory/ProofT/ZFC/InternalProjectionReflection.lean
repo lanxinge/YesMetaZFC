@@ -57,8 +57,7 @@ theoremₛ projection_get_step (h𝒩)
     (hGraph : Witness (ObjectHorn.step ObjectProjection.rules) (node 𝒩 1 [input, index, output])) :
     HornProv 𝒩 ObjectProjection.rules (node 𝒩 1 [input, index, output]) := by
   have hFields : ∀ v, v ∈ [input, index, output] → mem 𝒩 v (w 𝒩) := by simp [hi, hk, ho]
-  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
-    (fillₛ rule_cases via [node_natural h𝒩 1 hFields])
+  haveₛ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases via [node_natural h𝒩 1 hFields]
   rw [hHead]
   refine_balance [horn_rule_values, ObjectProjection.head_variables]
   intro premise hp
@@ -107,7 +106,7 @@ theoremₛ projection_get_positive (h𝒩)
 theoremₛ projection_positive (h𝒩)
     {root : 𝒩.Carrier .set} (hr : mem 𝒩 root (w 𝒩))
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) root) : HornProv 𝒩 ObjectProjection.rules root := by
-  obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := fillₛ rule_cases via []
+  haveₛ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases via []
   rw [hHead]
   refine_balance [horn_rule_values, ObjectProjection.head_variables]
   intro premise hp

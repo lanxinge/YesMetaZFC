@@ -30,11 +30,11 @@ theoremₛ dj_parameter_hull_l (Φ : List Lr_formula) {T} (tr : M.TransitiveSet 
     (ZF.infinite_insert_l I Z hw inf fm p) q) r
   have pr : M.MemberSubset P R := fun y hy => (r y).mpr (.inl ((q y).mpr (.inl hy)))
   have tt : M.MemberSubset F R := fun y hy => pr y ((p y).mpr (.inl hy))
-  obtain_dep ⟨B, j, h, bound, _, cover⟩ := ZFC.lr_small_model_l C hw inf Φ size
+  haveₛ⟨B, j, h, bound, _, cover⟩ := ZFC.lr_small_model_l C hw inf Φ size
     (fun y hy => tt y ((t y).mpr (.inr hy))) (pr ω ((p ω).mpr (.inr rfl)))
-  obtain_dep ⟨δ, _, rt⟩ := cover θ ((r θ).mpr (.inl ((q θ).mpr (.inr rfl))))
-  obtain_dep ⟨a, _, aa⟩ := cover A ((r A).mpr (.inr rfl))
-  obtain_dep ⟨_, fix⟩ := h.fixed_l Z hw tr (fun y hy => (cover y (tt y ((t y).mpr (.inl hy)))).imp fun _ h => h.2)
+  haveₛ⟨δ, _, rt⟩ := cover θ ((r θ).mpr (.inl ((q θ).mpr (.inr rfl))))
+  haveₛ⟨a, _, aa⟩ := cover A ((r A).mpr (.inr rfl))
+  haveₛ⟨_, fix⟩ := h.fixed_l Z hw tr (fun y hy => (cover y (tt y ((t y).mpr (.inl hy)))).imp fun _ h => h.2)
   balance via []
 
 theoremₛ Dj_core_d.condense_l (hk : M.IsHartogsNumber I κ μ)
@@ -42,12 +42,12 @@ theoremₛ Dj_core_d.condense_l (hk : M.IsHartogsNumber I κ μ)
     ∃ r A T α Y, M.mem r κ ∧ M.IsLimitOrdinal r ∧ M.mem ω r ∧ Dj_front_d k ω r A ∧ Tc_d A T ∧ M.mem α κ ∧
       Relative.Ja_value_d T α Y ∧ M.mem x Y ∧ M.CardinalLessOrEqual I Y μ ∧
       ∀ s, M.mem s A → Hmem_d I κ s := by
-  obtain_dep ⟨θ, P, lim, wθ, basis, hx'⟩ := hx.support_l C hw
+  haveₛ⟨θ, P, lim, wθ, basis, hx'⟩ := hx.support_l C hw
   let p : Lr_formula := ⟨4, dj_extract_m .newest (.bound 1) (.bound 2) (.bound 3),
     by closedₛ⟩
-  obtain_dep ⟨T₀, i, tc₀, ik, _, ti⟩ := small
-  obtain_dep ⟨_, im⟩ := (hk.2 i (hk.1.mem ik)).mp ik
-  obtain_dep ⟨B, j, r, A, h, size, rt, ap, fix⟩ := dj_parameter_hull_l C hw inf [p] tc₀.1
+  haveₛ⟨T₀, i, tc₀, ik, _, ti⟩ := small
+  haveₛ⟨_, im⟩ := (hk.2 i (hk.1.mem ik)).mp ik
+  haveₛ⟨B, j, r, A, h, size, rt, ap, fix⟩ := dj_parameter_hull_l C hw inf [p] tc₀.1
     (ZF.exists_compositionInjection Z I ti im) θ P
   have xx := fix x tc₀.2.1
   let N := rt_model_l B h.ne_l
@@ -58,8 +58,8 @@ theoremₛ Dj_core_d.condense_l (hk : M.IsHartogsNumber I κ μ)
     (basis.extract_l Z hw lim.1 hx')
   have lr := (h.limit_l Z hw rt).mpr lim
   have front := ex.front_l Z hw h basis lr ap
-  obtain_dep ⟨T, α, Y, tc, oa, ly, xy, _, ab, yb⟩ := rt_dj_construct_l Z h (a := a) (u := u) ex.1
-  obtain_dep ⟨f, fm⟩ := size
+  haveₛ⟨T, α, Y, tc, oa, ly, xy, _, ab, yb⟩ := rt_dj_construct_l Z h (a := a) (u := u) ex.1
+  haveₛ⟨f, fm⟩ := size
   have small {U} (ub : M.mem U B) : M.CardinalLessOrEqual I U μ := by
     obtainₛ _, inc := ⟪U ↪ B⟫ using I via (h.trans U ub)
     balance [ZF.exists_compositionInjection Z]

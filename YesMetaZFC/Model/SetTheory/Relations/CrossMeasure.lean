@@ -96,12 +96,12 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
     chaseₛ
   have traces a a' (ha : Rd_entry_d a a' k) A : Rt_trace_d I D t₀ T a A ↔ Rt_trace_d I D t S a' A :=
     rr_trace_transport_l I fk pred ft id rt ha
-  obtain_dep ⟨P, source⟩ := rt_source_exists_l I hZF N T D t₀
+  haveₛ⟨P, source⟩ := rt_source_exists_l I hZF N T D t₀
   have target : Rt_source_d I Y S D t P := by
     intro A
     constructor
     · intro hA
-      obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA
+      haveₛ⟨B, hB, trace⟩ := (source A).mp hA
       obtainₛ a, cut := ⟪z ∈ d | z ∈ ⌜(⟨B, hB⟩ : N₀.Domain)⌝ₛ⟫
       have haU := ownerClosed d.val a.val d.property a.property hdU
         (fun x hx hxa => ((cut ⟨x, hx⟩).mp hxa).1)
@@ -110,13 +110,13 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
       exact and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
         ((cut ⟨x, by chaseₛ⟩).trans (and_iff_right (dom₀ s x hsx))).symm
     · rintro ⟨B, hB, trace⟩
-      obtain_dep ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω mx theory model hq true hb hB
-      obtain_dep ⟨a, ha, haa⟩ := (image a').mp (closed b a' hb ha' hbH
+      haveₛ⟨a', ha', cut⟩ := sc_cut_raw_l I hZF hω mx theory model hq true hb hB
+      haveₛ⟨a, ha, haa⟩ := (image a').mp (closed b a' hb ha' hbH
         (fun x hx hxa => ((cut x hx).mp hxa).1))
       refine (source A).mpr ⟨a, ((carrier a).mp ha).1, (traces a a' haa A).mpr (fun s => (trace s).trans ?_)⟩
       exact and_congr_right fun _ => exists_congr fun x => and_congr_right fun hsx =>
         ((cut x (by chaseₛ)).trans (and_iff_right (dom s x hsx))).symm
-  obtain_dep ⟨V, spec⟩ := rt_measure_exists_l I hZF N T D t₀ u.val
+  haveₛ⟨V, spec⟩ := rt_measure_exists_l I hZF N T D t₀ u.val
   haveₛ ultra := rt_ultra_l via []
   balance via []
 

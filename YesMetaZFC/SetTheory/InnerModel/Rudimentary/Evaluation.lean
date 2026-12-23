@@ -20,7 +20,7 @@ theoremₛ of_singleton_l {S} (sh : M.mem S H) (s : M.IsSingletonOf S x) : M.mem
 include k
 
 theoremₛ unpair_l (ph : M.mem p H) (tag : KPair_d M p x y) : M.mem x H ∧ M.mem y H := by
-  obtain_dep ⟨R,rh,r⟩ := cl.exists_l k .pair ph ph ph
+  haveₛ⟨R,rh,r⟩ := cl.exists_l k .pair ph ph ph
   have edge u v : Rd_entry_d u v R ↔ u = x ∧ v = y := by
     constructor
     · rintro ⟨q,t,qr⟩
@@ -28,33 +28,33 @@ theoremₛ unpair_l (ph : M.mem p H) (tag : KPair_d M p x y) : M.mem x H ∧ M.m
       balance [kpair_injective_l]
     · rintro ⟨rfl,rfl⟩
       exact ⟨p,tag,(r p).mpr (.inl rfl)⟩
-  obtain_dep ⟨B,bh,b⟩ := cl.exists_l k .range rh rh rh
+  haveₛ⟨B,bh,b⟩ := cl.exists_l k .range rh rh rh
   have sy : M.IsSingletonOf B y := fun v => (b v).trans
     ⟨fun ⟨u,h⟩ => ((edge u v).mp h).2,fun e => ⟨x,(edge x v).mpr ⟨rfl,e⟩⟩⟩
   have yh := cl.of_singleton_l bh sy
-  obtain_dep ⟨A,ah,a⟩ := cl.exists_l k .fiber rh yh rh
+  haveₛ⟨A,ah,a⟩ := cl.exists_l k .fiber rh yh rh
   have sx : M.IsSingletonOf A x := fun u => (a u).trans ((edge u y).trans (and_iff_left rfl))
   balance [cl.of_singleton_l]
 
 theoremₛ value_l (fh : M.mem f H) (xh : M.mem x H)
     (fn : M.IsSetFunction (kp_pair_l k) f) (xy : Rd_entry_d x y f) : M.mem y H := by
-  obtain_dep ⟨D,dh,d⟩ := cl.exists_l k .pair xh xh xh
-  obtain_dep ⟨E,eh,e⟩ := cl.exists_l k .range fh fh fh
-  obtain_dep ⟨T,th,t⟩ := cl.exists_l k .prod dh eh dh
-  obtain_dep ⟨U,uh,u⟩ := cl.exists_l k .diff fh th fh
-  obtain_dep ⟨R,rh,r⟩ := cl.exists_l k .diff fh uh fh
-  obtain_dep ⟨B,bh,b⟩ := cl.exists_l k .range rh rh rh
+  haveₛ⟨D,dh,d⟩ := cl.exists_l k .pair xh xh xh
+  haveₛ⟨E,eh,e⟩ := cl.exists_l k .range fh fh fh
+  haveₛ⟨T,th,t⟩ := cl.exists_l k .prod dh eh dh
+  haveₛ⟨U,uh,u⟩ := cl.exists_l k .diff fh th fh
+  haveₛ⟨R,rh,r⟩ := cl.exists_l k .diff fh uh fh
+  haveₛ⟨B,bh,b⟩ := cl.exists_l k .range rh rh rh
   have one : M.IsSingletonOf B y := by
     intro v
     refine (b v).trans ⟨?_,?_⟩
     · rintro ⟨a,p,tag,pr⟩
       obtain ⟨pf,pu⟩ := (r p).mp pr
       have pt := Classical.byContradiction fun h => pu ((u p).mpr ⟨pf,h⟩)
-      obtain_dep ⟨c,_,cd,_,pair⟩ := (t p).mp pt
+      haveₛ⟨c,_,cd,_,pair⟩ := (t p).mp pt
       have ax := (kpair_injective_l M tag pair).1.trans (((d c).mp cd).elim id id)
       exact fn.2 x v y ⟨p,ax ▸ tag,pf⟩ xy
     · rintro rfl
-      obtain_dep ⟨p,tag,pf⟩ := xy
+      haveₛ⟨p,tag,pf⟩ := xy
       have pt := (t p).mpr ⟨x,v,(d x).mpr (.inl rfl),(e v).mpr ⟨x,p,tag,pf⟩,tag⟩
       exact ⟨x,p,tag,(r p).mpr ⟨pf,fun h => ((u p).mp h).2 pt⟩⟩
   balance [cl.of_singleton_l]

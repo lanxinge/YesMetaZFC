@@ -51,7 +51,7 @@ theoremₛ Gn_d.value_l (h : Gn_d B R z b Q T w 𝒟 τ p) (power : M.IsPowerSet
     (full : ∀ a y, (extension_l M hZF B R z G).mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y)
     (checks : ∀ a t, Check_d M b a t → Qval_d M B R z G t (j a)) :
     Generic_d M Q T w (fun q => (extension_l M hZF B R z G).mem (j q) H) := by
-  obtain_dep ⟨_,A,S,v,D,hA,hS,hv,hD,forced⟩ := h
+  haveₛ⟨_,A,S,v,D,hA,hS,hv,hD,forced⟩ := h
   let ρ : Env M 5 := ⟨Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A)))),fun _ => τ⟩
   let η : Env (extension_l M hZF B R z G) 5 :=
     ⟨Fin.cases H (Fin.cases (j 𝒟) (Fin.cases (j w) (Fin.cases (j T) (fun _ => j Q)))),fun _ => H⟩
@@ -71,10 +71,10 @@ theoremₛ gn_of_value_l .. (generic) (hb : G b)
     (bound : ∀ y, (extension_l M hZF B R z G).mem y H → (extension_l M hZF B R z G).mem y (j Q)) :
     ∃ p, G p ∧ Entry_d M p b R ∧ Gn_d B R z b Q T w 𝒟 τ p := by
   have hbB := (generic.proper b hb).1
-  obtain_dep ⟨A,hA,_,_⟩ := zf_check_l M hZF hbB Q
-  obtain_dep ⟨S,hS,_,_⟩ := zf_check_l M hZF hbB T
-  obtain_dep ⟨v,hv,_,_⟩ := zf_check_l M hZF hbB w
-  obtain_dep ⟨D,hD,_,_⟩ := zf_check_l M hZF hbB 𝒟
+  haveₛ⟨A,hA,_,_⟩ := zf_check_l M hZF hbB Q
+  haveₛ⟨S,hS,_,_⟩ := zf_check_l M hZF hbB T
+  haveₛ⟨v,hv,_,_⟩ := zf_check_l M hZF hbB w
+  haveₛ⟨D,hD,_,_⟩ := zf_check_l M hZF hbB 𝒟
   let ρ : Env M 5 := ⟨Fin.cases τ (Fin.cases D (Fin.cases v (Fin.cases S (fun _ => A)))),fun _ => τ⟩
   let η : Env (extension_l M hZF B R z G) 5 :=
     ⟨Fin.cases H (Fin.cases (j 𝒟) (Fin.cases (j w) (Fin.cases (j T) (fun _ => j Q)))),fun _ => H⟩
@@ -89,8 +89,8 @@ theoremₛ gn_of_value_l .. (generic) (hb : G b)
       (image_gset_l hZF (extension_ext_l O hZF generic) j inj full small (fun y =>
         ⟨fun hy => ((full Q y).mp (bound y hy)).elim fun q hq => ⟨q,hq.2.symm ▸ hy,hq.2⟩,
           fun ⟨q,hq,eq⟩ => eq ▸ hq⟩))
-  obtain_dep ⟨q,hq,forced⟩ := (fillₛ forcing_truth_l via [gn_body_closed_l, values]).mpr truth
-  obtain_dep ⟨p,hp,pq,pb⟩ := generic.directed q b hq hb
+  haveₛ⟨q,hq,forced⟩ := (fillₛ forcing_truth_l via [gn_body_closed_l, values]).mpr truth
+  haveₛ⟨p,hp,pq,pb⟩ := generic.directed q b hq hb
   have lower := (fillₛ formula_eval_l via [gn_body_closed_l, values]).1.1
   exact_pack ⟨p,hp,pb,qval_name_l value,A,S,v,D,hA,hS,hv,hD,
     lower q p (generic.proper q hq).1 ⟨(generic.proper p hp).1,(generic.proper p hp).2,pq⟩ forced⟩

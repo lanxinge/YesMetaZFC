@@ -38,7 +38,7 @@ structure Itb_segment_d (A C S Y q P Q L H V f : M.Domain) : Prop where
 theoremₛ Itb_segment_d.total_l (lim : Di_limit_d X π F r q C S) (xa : M.MemberSubset X L)
     (part : Itb_segment_d A C S Y q P Q L H V f) : M.MemberSubset C V := by
   intro u uc
-  obtain_dep ⟨x,xu⟩ := (lim.range u).mp uc
+  haveₛ⟨x,xu⟩ := (lim.range u).mp uc
   balance [part.cover, lim.projection.bound_l]
 
 variable (k : M.Models KP) (lim : Di_limit_d X π F r q C S) (test : Itb_tests_d X E R π F r)
@@ -54,28 +54,28 @@ theoremₛ Itb_part_d.quotient_l (ty : M.TransitiveSet Y) (part : Itb_part_d A X
   have base {x u a} (xu : Rd_entry_d x u q) (xa : Rd_entry_d x a g) : Rd_entry_d u a f := by
     have uc := (lim.projection.bound_l xu).2
     obtain ⟨xd,ay⟩ := part.values.bound_l xa
-    obtain_dep ⟨s,tag⟩ := (kp_pair_l k).total u a
+    haveₛ⟨s,tag⟩ := (kp_pair_l k).total u a
     exact ⟨s,tag,(read s).mpr ⟨(prod s).mpr ⟨u,uc,a,ay,tag⟩,u,uc,a,ay,tag,x,xd,xu,xa⟩⟩
   have rep {u a} (ua : Rd_entry_d u a f) : ∃ x, M.mem x D ∧ Rd_entry_d x u q ∧ Rd_entry_d x a g := by
-    obtain_dep ⟨s,tag,sf⟩ := ua
-    obtain_dep ⟨_,v,_,b,_,key,h⟩ := (read s).mp sf
+    haveₛ⟨s,tag,sf⟩ := ua
+    haveₛ⟨_,v,_,b,_,key,h⟩ := (read s).mp sf
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag key
     exact h
   have val {x u a} (xu : Rd_entry_d x u q) (ua : Rd_entry_d u a f) : Rd_entry_d x a g := by
-    obtain_dep ⟨y,yd,yu,ya⟩ := rep ua
+    haveₛ⟨y,yd,yu,ya⟩ := rep ua
     have xx := (lim.projection.bound_l xu).1
     exact (part.equal xx ya).mp ((test.equal xx (part.sub _ yd)).mpr ((lim.kernel _ _ _ _ xu yu).mp rfl))
   have fun' : Fn0_d V Y f := by
     refine ⟨?_,?_,?_⟩
     · intro s sf
-      obtain_dep ⟨_,u,uc,a,ay,key,x,xd,xu,_⟩ := (read s).mp sf
+      haveₛ⟨_,u,uc,a,ay,key,x,xd,xu,_⟩ := (read s).mp sf
       balance via []
     · intro u uv
-      obtain_dep ⟨_,x,xd,xu⟩ := (cut u).mp uv
-      obtain_dep ⟨a,ay,xa⟩ := part.values.2.1 _ xd
+      haveₛ⟨_,x,xd,xu⟩ := (cut u).mp uv
+      haveₛ⟨a,ay,xa⟩ := part.values.2.1 _ xd
       balance via []
     · intro u _ a _ b _ ua ub
-      obtain_dep ⟨x,_,xu,xa⟩ := rep ua
+      haveₛ⟨x,_,xu,xa⟩ := rep ua
       balance [fn.1.2]
   have below {x y u v b} (xu : Rd_entry_d x u q) (yv : Rd_entry_d y v q) (yb : Rd_entry_d y b g) :
       Rd_entry_d u v S ↔ ∃ a, Rd_entry_d x a g ∧ M.mem a b := by
@@ -83,29 +83,29 @@ theoremₛ Itb_part_d.quotient_l (ty : M.TransitiveSet Y) (part : Itb_part_d A X
     have yy := (lim.projection.bound_l yv).1
     exact (lim.relation _ _ _ _ xu yv).trans ((test.below xx yy).symm.trans (part.below xx yb))
   have extend {x a} (xa : Rd_entry_d x a g) : ∃ u, Rd_entry_d x u q ∧ Rd_entry_d u a f := by
-    obtain_dep ⟨u,_,xu⟩ := lim.projection.2.1 _ (part.sub _ (part.values.bound_l xa).1)
+    haveₛ⟨u,_,xu⟩ := lim.projection.2.1 _ (part.sub _ (part.values.bound_l xa).1)
     exact ⟨u,xu,base xu xa⟩
   refine ⟨V,f,fun _ h => ((cut _).mp h).1,?_,⟨ty,fun',?_,?_,?_⟩,
     fun {_ _ _} xu ua => part.predicate (val xu ua),?_,fun {_ _} xA ay h => extend (part.mark xA ay h)⟩
   · intro u v uv vv
-    obtain_dep ⟨x,xu⟩ := (lim.range u).mp (lim.bounded _ _ uv).1
-    obtain_dep ⟨b,_,vb⟩ := fun'.2.1 _ vv
-    obtain_dep ⟨y,_,yv,yb⟩ := rep vb
-    obtain_dep ⟨a,xa,_⟩ := (below xu yv yb).mp uv
+    haveₛ⟨x,xu⟩ := (lim.range u).mp (lim.bounded _ _ uv).1
+    haveₛ⟨b,_,vb⟩ := fun'.2.1 _ vv
+    haveₛ⟨y,_,yv,yb⟩ := rep vb
+    haveₛ⟨a,xa,_⟩ := (below xu yv yb).mp uv
     chaseₛ
   · intro a ay
-    obtain_dep ⟨x,xa⟩ := part.onto _ ay
-    obtain_dep ⟨u,_,ua⟩ := extend xa
+    haveₛ⟨x,xa⟩ := part.onto _ ay
+    haveₛ⟨u,_,ua⟩ := extend xa
     chaseₛ
   · intro u _ v _ a _ ua va
-    obtain_dep ⟨x,xd,xu,xa⟩ := rep ua
-    obtain_dep ⟨y,yd,yv,ya⟩ := rep va
+    haveₛ⟨x,xd,xu,xa⟩ := rep ua
+    haveₛ⟨y,yd,yv,ya⟩ := rep va
     have xx := part.sub _ xd
     exact (lim.kernel _ _ _ _ xu yv).mpr
       ((test.equal xx (part.sub _ yd)).mp ((part.equal xx ya).mpr xa))
   · intro u _ v _ a _ b _ ua vb
-    obtain_dep ⟨x,_,xu,xa⟩ := rep ua
-    obtain_dep ⟨y,_,yv,yb⟩ := rep vb
+    haveₛ⟨x,_,xu,xa⟩ := rep ua
+    haveₛ⟨y,_,yv,yb⟩ := rep vb
     refine (below xu yv yb).trans ⟨?_,fun ab => ⟨a,xa,ab⟩⟩
     rintro ⟨c,xc,cb⟩
     balance [fn.1.2]

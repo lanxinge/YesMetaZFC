@@ -22,7 +22,7 @@ theoremₛ mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ x from hm.1.2.1
   chaseₛ [hf.function] at x as ⟨b, hb, _⟩
-  obtain_dep ⟨d, S, hd, hs⟩ := smdl_membership_l I hZF ⟨b, hb⟩
+  haveₛ⟨d, S, hd, hs⟩ := smdl_membership_l I hZF ⟨b, hb⟩
   have rel a b x y (ha : M.PairMember I a x F) (hb : M.PairMember I b y F) :
       M.PairMember I a b R ↔ M.PairMember I x y S := by
     have ha' := hf.function.bound_l ha
@@ -46,9 +46,9 @@ theoremₛ selem_collapse_l (hZF) {ω c d U R X S} (hω)
       (∀ x y, M.PairMember I y x j ↔ Rd_entry_d x y F) ∧
       Smem_d I e B T ∧ Smap_d I ω e c B U j := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨B, F, hB, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l hZF)
+  haveₛ⟨B, F, hB, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l hZF)
     ((selem_sigma1_sub_l I hZF hω hm hs he).extensional_l hZF.1 hU)
-  obtain_dep ⟨e, T, j, ht, _, hj, hp, hk⟩ := mc_smaps_l hZF hω hf (smem_sub_l I hm hs)
+  haveₛ⟨e, T, j, ht, _, hj, hp, hk⟩ := mc_smaps_l hZF hω hf (smem_sub_l I hm hs)
   exact_pack ⟨B, F, j, e, T, hB, hf, hj, hp, ht, hk.target_sub_l I hZF.1 hs he⟩
 
 end YesMetaZFC.SetTheory.Internal

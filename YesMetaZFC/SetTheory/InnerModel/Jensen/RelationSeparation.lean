@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.RelationFormula
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同时实现三参数的有界分离及测度截取
 -/
@@ -23,7 +24,7 @@ theoremₛ form_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed)
       ∀ x y z w, M.mem x D → M.mem y D → M.mem z D → M.MemberSubset w D →
         (∀ u, M.mem u D → (M.mem u w ↔ F x y z u)) → M.mem w E := by
   obtain ⟨h⟩ := cd.chart_l
-  obtain_dep ⟨l, r, hl, hr, pair⟩ := t.split_l Z
+  haveₛ⟨l, r, hl, hr, pair⟩ := t.split_l Z
   let ρ (a b : M.Domain) := envₛ[h.π (l a), h.π (l (r a)), h.π (r (r a)), h.π b]
   have rel := t.bind_l Z (fun a b => Formula.satisfies (ρ a b) φ) (by
     intro f g hf hg
@@ -32,14 +33,14 @@ theoremₛ form_l {φ} (d : φ.IsDelta0) (c : φ.FreeClosed)
     exact Fin.cases ⟨_, hl.comp_l t hf, fun _ => rfl⟩
       (Fin.cases ⟨_, hl.comp_l t a, fun _ => rfl⟩ (Fin.cases ⟨_, hr.comp_l t a, fun _ => rfl⟩
         (Fin.cases ⟨_, hg, fun _ => rfl⟩ (fun i => i.elim0)))))
-  obtain_dep ⟨E, ce, sub, add⟩ := h.adjoin_l Z t rel
+  haveₛ⟨E, ce, sub, add⟩ := h.adjoin_l Z t rel
   refine ⟨E, ce, sub, ?_⟩
   intro x y z w xd yd zd wd spec
-  obtain_dep ⟨a, al, rfl⟩ := h.onto x xd
-  obtain_dep ⟨b, bl, rfl⟩ := h.onto y yd
-  obtain_dep ⟨c, cl, rfl⟩ := h.onto z zd
-  obtain_dep ⟨p, bc⟩ := I.total b c
-  obtain_dep ⟨q, aq⟩ := I.total a p
+  haveₛ⟨a, al, rfl⟩ := h.onto x xd
+  haveₛ⟨b, bl, rfl⟩ := h.onto y yd
+  haveₛ⟨c, cl, rfl⟩ := h.onto z zd
+  haveₛ⟨p, bc⟩ := I.total b c
+  haveₛ⟨q, aq⟩ := I.total a p
   have ql := t.pair al (t.pair bl cl bc) aq
   refine add q ql w wd fun i il => (spec _ (h.into_l il)).trans ?_
   obtain ⟨qa, qp⟩ := pair q a p aq
@@ -53,7 +54,7 @@ theoremₛ cut_l {A x y}
     (trace : ∀ {E} (h : Rj_chart_m L G E), Rj_rel_d L G (fun x _ => M.mem (h.π x) A)) (xd : M.mem x D) (xy : Ra_cut_d A x y) :
     ∃ E, Rj_coded_d L G E ∧ M.MemberSubset D E ∧ M.mem y E := by
   obtain ⟨h⟩ := cd.chart_l
-  obtain_dep ⟨a, al, rfl⟩ := h.onto x xd
+  haveₛ⟨a, al, rfl⟩ := h.onto x xd
   have p := (h.member.post_l t (t.const_l Z al)).and_l t (trace h)
   exact h.insert_l Z t (fun z zy => h.tr _ xd _ (xy.1 z zy).1)
     (p.congr_l fun _ _ _ _ => (ra_cut_iff_l.mp xy _).symm)

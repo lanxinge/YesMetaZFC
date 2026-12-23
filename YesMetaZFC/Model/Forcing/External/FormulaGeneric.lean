@@ -141,21 +141,21 @@ theoremₛ fm_generic_of_meets_l (he : Function.Surjective e) (U : Filter_l 𝔹
     constructor
     · apply ih ρ
       intro n
-      obtain_dep ⟨p, hp, hφ, _⟩ := h n
+      haveₛ⟨p, hp, hφ, _⟩ := h n
       balance via []
     · apply jh ρ
       intro n
-      obtain_dep ⟨p, hp, _, hψ⟩ := h n
+      haveₛ⟨p, hp, _, hψ⟩ := h n
       balance via []
   | forallE s φ ih | existsE s φ ih =>
     constructor
-    · obtain_dep ⟨p, hp, hφ, _⟩ := h 0
+    · haveₛ⟨p, hp, hφ, _⟩ := h 0
       balance via []
     · intro a
       obtain ⟨i, rfl⟩ := he a
       apply ih
       intro n
-      obtain_dep ⟨p, hp, _, hφ⟩ := h (NatPairing.pair i n)
+      haveₛ⟨p, hp, _, hφ⟩ := h (NatPairing.pair i n)
       exact ⟨p, hp, by simpa only [NatPairing.first_pair, NatPairing.second_pair] using hφ⟩
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreHullStep
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreGraphs
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverDescentRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 初等壳的传递编码及其逆图都在 K 中
 
@@ -24,7 +25,7 @@ local_alias "e" => (Subtype.val : D.Domain → M.Domain)
 
 theoremₛ Dj_core_d.collapse_l (cx : Dj_core_d k ω X) (tr : M.TransitiveSet U)
     (iso : Mc_iso_d X U f) : Dj_core_d k ω U ∧ Dj_core_d k ω f := by
-  obtain_dep ⟨r,A,h,T,tc,build⟩ := cx
+  haveₛ⟨r,A,h,T,tc,build⟩ := cx
   balance via [Relative.la_mostowski_l Z tc.1 build tr iso]
 
 theoremₛ Dj_core_d.reverse_l {g} (cx) (cu : Dj_core_d k ω U)
@@ -36,17 +37,17 @@ theoremₛ Dj_core_d.reverse_l {g} (cx) (cu : Dj_core_d k ω U)
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have sat y x : φ.denote ρ y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨G,cg,read⟩ := cu.relation_l Z hw cx φ ρ (fun _ => cf)
+  haveₛ⟨G,cg,read⟩ := cu.relation_l Z hw cx φ ρ (fun _ => cf)
   have eq : G = g := by
     apply Z.1.eq_of_same_members
     intro p
     rw [read]
     constructor
     · rintro ⟨y,_,x,_,pair,test⟩
-      obtain_dep ⟨q,tag,qg⟩ := (rev x y).mpr ((sat y x).mp test)
+      haveₛ⟨q,tag,qg⟩ := (rev x y).mpr ((sat y x).mp test)
       exact I.unique tag pair ▸ qg
     · intro pg
-      obtain_dep ⟨y,yu,x,xx,pair⟩ := gn.1 p pg
+      haveₛ⟨y,yu,x,xx,pair⟩ := gn.1 p pg
       exact ⟨y,yu,x,xx,pair,(sat y x).mpr ((rev x y).mp ⟨p,pair,pg⟩)⟩
   exact eq ▸ cg
 
@@ -74,7 +75,7 @@ theoremₛ entry_l : Rd_entry_d b a j ↔ M.mem a X ∧ Mc_value_d X a b := by
     exact mc_value_unique_l L (h.collapse.toMc_map_d.canonical_l L h.trans av) ab ▸ av
 
 theoremₛ carrier_l : Mc_value_d X X U := by
-  obtain_dep ⟨T,t⟩ := mc_value_exists_l L X X
+  haveₛ⟨T,t⟩ := mc_value_exists_l L X X
   have eq : T = U := by
     apply Z.1.eq_of_same_members
     intro u
@@ -93,8 +94,8 @@ include hw in
 theoremₛ Dj_inner_hull_d.code_l (tv : M.TransitiveSet V) (m : Smem_d I d V S)
     (h : Dj_inner_hull_d k ω κ d V S X) :
     ∃ U f j, Dj_hull_code_d k ω X V d U f j := by
-  obtain_dep ⟨sm,_,_,sub,elem⟩ := h
-  obtain_dep ⟨U,f,j,c,R,tr,iso,bij,inv,src,map⟩ := fillₛ selem_collapse_l via []
+  haveₛ⟨sm,_,_,sub,elem⟩ := h
+  haveₛ⟨U,f,j,c,R,tr,iso,bij,inv,src,map⟩ := selem_collapse_l via []
   obtain ⟨cu,cf⟩ := sm.1.collapse_l Z tr iso
   exact ⟨U,f,j,tr,iso,bij,inv,⟨c,R,src,map⟩,cu,cf,
     sm.1.reverse_l Z cu cf (fn0_of_function_l k bij.1.1) inv hw⟩

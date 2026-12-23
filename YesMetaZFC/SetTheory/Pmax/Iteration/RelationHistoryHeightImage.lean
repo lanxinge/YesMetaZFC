@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryHeightBound
 import YesMetaZFC.SetTheory.Pmax.Iteration.RelationHistoryArchiveImage
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一禁止词、地址及下降秩约束外层原历史 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -46,7 +47,7 @@ private theoremₛ il_height_address_match_l {ω P J A k t} {J'}
   constructor
   · rintro ⟨p,pP,tag,h⟩
     obtain ⟨q,qP,rfl⟩ := (full P p).mp pP
-    obtain_dep ⟨r,code⟩ := (I).total a b
+    haveₛ⟨r,code⟩ := (I).total a b
     have eq := kpair_unique_l M Z.1 (image_kpair_l e full code) tag
     exact ⟨q,qP,inj eq ▸ code,(coord q).mpr h⟩
   · rintro ⟨p,pP,tag,h⟩
@@ -86,7 +87,7 @@ theoremₛ il_height_rank_l
       (e ∘ w) q.1 = q.2 := by
     change q ∈ (il_height_slots_m ω L₀ C α z κ J₁ i c).map (fun p => (p.1,e p.2)) at hq
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
-    obtain_dep ⟨j,js,jp⟩ := fix p hp
+    haveₛ⟨j,js,jp⟩ := fix p hp
     exact congrArg e (agree (p.1,j) js p.2 jp)
   haveₛ wf := outer.fixed_wf_l via []
   have mem {x y : N.Domain} := image_member_l e inj full (a := x) (b := y)
@@ -96,7 +97,7 @@ theoremₛ il_height_rank_l
     intro x hx
     balance via [(full U x).mp hx]
   obtainₛ x from neU
-  obtain_dep ⟨y,hy,min⟩ := wf (e U) sub ⟨e x,mem.mpr hx⟩
+  haveₛ⟨y,hy,min⟩ := wf (e U) sub ⟨e x,mem.mpr hx⟩
   obtain ⟨a,ha,rfl⟩ := (full U y).mp hy
   exact ⟨a,ha,fun t ht ta => min (e t) (mem.mpr ht) ((entry t a (w 20)).mp ta)⟩
 
@@ -137,20 +138,20 @@ theoremₛ il_height_outer_archive_l
       M.mem r (e A) := by
     obtain ⟨a,aω,rfl⟩ := (full ω t).mp tω
     obtain ⟨b,bX,rfl⟩ := (full (X n) p).mp pX
-    obtain_dep ⟨q,c⟩ := (I).total a b
+    haveₛ⟨q,c⟩ := (I).total a b
     exact (kpair_unique_l M Z.1 (image_kpair_l e full c) tag) ▸ mem.mpr (keys n nd a b q aω bX c)
-  obtain_dep ⟨J',_,addr',pack,_⟩ := il_height_program_l Z ow (mem.mpr zw) (mem.mpr onew) (inj.ne ne) space
+  haveₛ⟨J',_,addr',pack,_⟩ := il_height_program_l Z ow (mem.mpr zw) (mem.mpr onew) (inj.ne ne) space
     (sub ew) (il_height_iso_image_l W Z e inj full ref) (sub ωA) (sub iw) (il_height_iso_image_l W Z e inj full rank)
     (image_product_l (hEM := W.1) (hPM := KP.exists_pair K) (hEN := Z.1) (hPN := KP.exists_pair K') e inj full prodA)
     (grid.image_l W.1 Z.1 (KP.exists_pair K) (KP.exists_pair K') e inj full) depth (fun n nd => sub (rows n nd))
     keys' (fixed.map (il_fixed_image_m e full)) (b.image_m e) dist' tags spec'
-  obtain_dep ⟨g,gg,ok,bits⟩ := fillₛ pack via [data]
+  haveₛ⟨g,gg,ok,bits⟩ := pack via [data]
   have code' := image_function_l (hEN := Z.1) (hPN := KP.exists_pair K') e inj full code
   refine (ab.image_l W Z e inj full).bounds_l Z ow wf words' code' gg ok ord num ?_
   intro x y a b yx ya xb
   have aw := (num.bound_l ya).2
   have bw := (num.bound_l xb).2
-  obtain_dep ⟨i,ai,ig⟩ := (bits a b aw bw).mp ((read y x a b ya xb).mpr yx)
+  haveₛ⟨i,ai,ig⟩ := (bits a b aw bw).mp ((read y x a b ya xb).mpr yx)
   exact ⟨i,by balance [Iff.mp, il_height_address_match_l, (gg.bound_l ig).1] ,ig⟩
 
 end Image

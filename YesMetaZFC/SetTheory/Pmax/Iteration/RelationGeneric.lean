@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.RelationPair
 import YesMetaZFC.Model.SetTheory.Relations.Ultrafilter
 import YesMetaZFC.SetTheory.Ideal.QuotientOrder
 import YesMetaZFC.Model.Forcing.Boolean.GroundGeneric
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 未坍塌行上的原理想泛型 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -63,21 +64,21 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
   have pos₀ : Id_pos_carrier_d (M := L) ⟨κ,κD⟩ ⟨J,jD⟩ q₀ := fun x =>
     (mem x q₀).trans ((positive (e x)).trans
       (and_congr (compare x ⟨κ,κD⟩).symm (not_congr (mem x ⟨J,jD⟩).symm)))
-  obtain_dep ⟨s₀,ord₀,_,pairs⟩ := id_quotient_order_l kpD q₀
+  haveₛ⟨s₀,ord₀,_,pairs⟩ := id_quotient_order_l kpD q₀
   let s : K.Domain := e s₀
   have spec (x y : K.Domain) : Entry_d K x y s ↔ K.mem x q ∧ K.mem y q ∧ K.MemberSubset x y := by
     rw [image_entries_l e ef pairs x y]
     refine ⟨?_,?_⟩
     · rintro ⟨a,b,ab,rfl,rfl⟩
-      obtain_dep ⟨aq,bq,ab⟩ := (ord₀ a b).mp ab
+      haveₛ⟨aq,bq,ab⟩ := (ord₀ a b).mp ab
       exact ⟨(mem a q₀).mp aq,(mem b q₀).mp bq,(compare a b).mp ab⟩
     · rintro ⟨xq,yq,xy⟩
       obtain ⟨a,aq,rfl⟩ := (ef q₀ x).mp xq
       obtain ⟨b,bq,rfl⟩ := (ef q₀ y).mp yq
       exact ⟨a,b,(ord₀ a b).mpr ⟨aq,bq,(compare a b).mpr xy⟩,rfl,rfl⟩
   have kq := (positive k).mpr ⟨fun _ h => h,ideal.2⟩
-  obtain_dep ⟨Q,a,read,fa,ra⟩ := il_domain_coordinates_l Z (κ := q.val) sub.source
-  obtain_dep ⟨B,algebra⟩ := rt_source_exists_l I Z D R Q a
+  haveₛ⟨Q,a,read,fa,ra⟩ := il_domain_coordinates_l Z (κ := q.val) sub.source
+  haveₛ⟨B,algebra⟩ := rt_source_exists_l I Z D R Q a
   have qN {x} (h : M.mem x Q) : M.mem x N := (sub.source.2.2.2 x q.val ((read x).mp h)).1
   have qSmall {x} (h : M.mem x Q) : M.mem x D :=
     (cut x).mpr (budget.1 q ((cut q.val).mp qD) ⟨x,qN h⟩ ((read x).mp h))
@@ -115,9 +116,9 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
   have dense₀ (F : L.Domain) {C : M.Domain} (tc : Rt_trace_d I Q a R F.val C) (x : L.Domain) :
       Dense_d L q₀ s₀ q₀ (fun z => L.mem z F) x ↔ Dense_d M Q T Q (fun z => M.mem z C) x.val := by
     refine ⟨fun h z hz => ?_,fun h z hz => ?_⟩
-    · obtain_dep ⟨r,hr,rF⟩ := h ⟨z,qSmall hz.1⟩ (below₀.mpr hz)
+    · haveₛ⟨r,hr,rF⟩ := h ⟨z,qSmall hz.1⟩ (below₀.mpr hz)
       exact ⟨r.val,below₀.mp hr,(readD F.property tc r hr.1).mpr rF⟩
-    · obtain_dep ⟨r,hr,rC⟩ := h z.val (below₀.mp hz)
+    · haveₛ⟨r,hr,rC⟩ := h z.val (below₀.mp hz)
       let w : L.Domain := ⟨r,qSmall hr.1⟩
       have h := (below₀ (x := w) (y := z)).mpr hr
       exact ⟨w,h,(readD F.property tc w h.1).mp rC⟩
@@ -132,11 +133,11 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       · obtainₛ x from g.inhabited
         exact ⟨⟨x,qSmall (gp hx)⟩,hx⟩
       · intro x y hx hy
-        obtain_dep ⟨z,hz,zx,zy⟩ := fillₛ g.directed .. hx hy
+        haveₛ⟨z,hz,zx,zy⟩ := g.directed .. hx hy
         exact ⟨⟨z,qSmall (gp hz)⟩,hz,(edge₀ _ x).mpr zx,(edge₀ _ y).mpr zy⟩
       · intro x hx F dense
-        obtain_dep ⟨C,tc⟩ := rt_trace_exists_l I Z Q a R F.val
-        obtain_dep ⟨z,hz,zc⟩ := g.meets x.val hx C ((algebra C).mpr ⟨F.val,F.property,tc⟩) ((dense₀ F tc x).mp dense)
+        haveₛ⟨C,tc⟩ := rt_trace_exists_l I Z Q a R F.val
+        haveₛ⟨z,hz,zc⟩ := g.meets x.val hx C ((algebra C).mpr ⟨F.val,F.property,tc⟩) ((dense₀ F tc x).mp dense)
         let w : L.Domain := ⟨z,qSmall (gp hz)⟩
         exact ⟨w,hz,(readD F.property tc w ((read₀ w).mpr (gp hz))).mp zc⟩
     · rintro ⟨hD,g⟩
@@ -150,12 +151,12 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       · intro x y hx hy
         let a : L.Domain := ⟨x,hD x hx⟩
         let b : L.Domain := ⟨y,hD y hy⟩
-        obtain_dep ⟨z,hz,za,zb⟩ := g.directed a b hx hy
+        haveₛ⟨z,hz,za,zb⟩ := g.directed a b hx hy
         exact ⟨z.val,hz,(edge₀ z a).mp za,(edge₀ z b).mp zb⟩
       · intro x hx C cB dense
-        obtain_dep ⟨F,hF,tc⟩ := (algebra C).mp cB
+        haveₛ⟨F,hF,tc⟩ := (algebra C).mp cB
         let a : L.Domain := ⟨x,hD x hx⟩
-        obtain_dep ⟨z,hz,zF⟩ := g.meets a hx ⟨F,hF⟩ ((dense₀ ⟨F,hF⟩ tc a).mpr dense)
+        haveₛ⟨z,hz,zF⟩ := g.meets a hx ⟨F,hF⟩ ((dense₀ ⟨F,hF⟩ tc a).mpr dense)
         exact ⟨z.val,hz,(readD hF tc z (g.proper z hz).1).mpr zF⟩
   -- 大泛型直接遇到小截面中稠密集的原码，且所有条件已经在小截面。
   have from_big H (hN : M.MemberSubset H N) (g : Generic_d K q s q (fun x => M.mem x.val H)) :
@@ -170,18 +171,18 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
     · intro x y hx hy
       let a : K.Domain := ⟨x,hN x hx⟩
       let b : K.Domain := ⟨y,hN y hy⟩
-      obtain_dep ⟨z,hz,zx,zy⟩ := g.directed a b hx hy
+      haveₛ⟨z,hz,zx,zy⟩ := g.directed a b hx hy
       exact ⟨z.val,hz,(edge z a).mp zx,(edge z b).mp zy⟩
     · intro x hx C cB dense
-      obtain_dep ⟨F,hF,tc⟩ := (algebra C).mp cB
+      haveₛ⟨F,hF,tc⟩ := (algebra C).mp cB
       let a : K.Domain := ⟨x,hN x hx⟩
       let U : K.Domain := ⟨F,sub.subset F hF⟩
       have d : Dense_d K q s q (fun z => K.mem z U) a := by
         intro z hz
-        obtain_dep ⟨r,hr,rc⟩ := dense z.val (below.mp hz)
+        haveₛ⟨r,hr,rc⟩ := dense z.val (below.mp hz)
         let w : K.Domain := ⟨r,qN hr.1⟩
         exact ⟨w,below.mpr hr,(vals tc r hr.1).mp rc⟩
-      obtain_dep ⟨z,hz,zF⟩ := g.meets a hx U d
+      haveₛ⟨z,hz,zF⟩ := g.meets a hx U d
       exact ⟨z.val,hz,(vals tc z.val (hb hz)).mpr zF⟩
   refine_pack ⟨Q,T,B,a,q₀,s₀,q,s,pos₀,ord₀,positive,spec,read,fun _ h => qSmall h,ord,O,ra,algebra,exact_generic,
     from_big,fun H g => ?_⟩
@@ -194,7 +195,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
     · obtainₛ x from g.inhabited
       exact ⟨⟨x,qN (gp hx)⟩,hx⟩
     · intro x y hx hy
-      obtain_dep ⟨z,hz,zx,zy⟩ := fillₛ g.directed .. hx hy
+      haveₛ⟨z,hz,zx,zy⟩ := g.directed .. hx hy
       exact ⟨⟨z,qN (gp hz)⟩,hz,(edge _ x).mpr zx,(edge _ y).mpr zy⟩
     · intro x hx F dense
       obtainₛ B, inter := ⟪z ∈ F | z ∈ q⟫
@@ -202,12 +203,12 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
       have dense' : Dense_d M Q T Q (fun z => Rd_entry_d z B.val R) x.val := by
         intro z hz
         let a : K.Domain := ⟨z,qN hz.1⟩
-        obtain_dep ⟨r,hr,hF⟩ := dense a (below.mpr hz)
+        haveₛ⟨r,hr,hF⟩ := dense a (below.mpr hz)
         exact ⟨r.val,below.mp hr,(inter r).mpr ⟨hF,hr.1⟩⟩
       -- 先对小行的稠密集原码取实际成员迹，再调用同一个小泛型滤子。
-      obtain_dep ⟨C,tc⟩ := rt_trace_exists_l I Z Q a R B.val
-      obtain_dep ⟨r,hr,rc⟩ := g.meets x.val hx C ((algebra C).mpr ⟨B.val,bD,tc⟩) (fun z hz => by
-        obtain_dep ⟨w,hw,wb⟩ := dense' z hz
+      haveₛ⟨C,tc⟩ := rt_trace_exists_l I Z Q a R B.val
+      haveₛ⟨r,hr,rc⟩ := g.meets x.val hx C ((algebra C).mpr ⟨B.val,bD,tc⟩) (fun z hz => by
+        haveₛ⟨w,hw,wb⟩ := dense' z hz
         balance [hw.1])
       exact ⟨⟨r,qN (gp hr)⟩,hr,((inter ⟨r,qN (gp hr)⟩).mp ((vals tc r (gp hr)).mp rc)).1⟩
   letₛ U := ⟪B ∈ (𝒫(E) as W) | ∃ x ∈ H, Rt_trace_d(E, t, R, x, B)⟫ using I with sep
@@ -225,7 +226,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
   · intro x _ hx
     exact ⟨x,(coords x).mpr hx,(rows x x).mpr ⟨(coords x).mpr hx,rfl⟩⟩
   · intro a b ha hb
-    obtain_dep ⟨c,hc,ca,cb⟩ := G.directed a b ha hb
+    haveₛ⟨c,hc,ca,cb⟩ := G.directed a b ha hb
     exact ⟨c,hc,((spec c a).mp ca).2.2,((spec c b).mp cb).2.2⟩
   · intro a b ha ab bk
     have aq := (G.proper a ha).1
@@ -234,7 +235,7 @@ theoremₛ il_relation_generic_l {c N R d D S m κ P J E t A}
   · intro a ha
     apply Classical.byContradiction
     intro h
-    obtain_dep ⟨e,_,ej⟩ := ideal.1.2.1
+    haveₛ⟨e,_,ej⟩ := ideal.1.2.1
     exact ((positive a).mp (G.proper a ha).1).2 (ideal.1.2.2.1 e a ej (fun x xa => (h ⟨x,xa⟩).elim))
   · intro a b ak comp
     classical

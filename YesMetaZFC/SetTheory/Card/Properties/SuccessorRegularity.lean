@@ -33,7 +33,7 @@ theoremₛ hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega �
   · exact Or.inr hκδ
   · apply False.elim
     apply hκ.not_cardinalLessOrEqual (ZF.modelsKP hZF)
-    obtain_dep ⟨A, hA, hU⟩ := hF.isLimit.2.2
+    haveₛ⟨A, hA, hU⟩ := hF.isLimit.2.2
     have hf := hF.isSetFunctionFromTo
     have hfA : M.IsSetFunctionFromTo I F δ A := ⟨hf.1, hf.2.1, fun i hi => by
       chaseₛ [hf] at i as ⟨α, _, hiα⟩

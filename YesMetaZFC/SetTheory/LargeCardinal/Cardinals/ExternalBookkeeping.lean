@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.NatPairing
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 外部代码的相容 bookkeeping
 
@@ -189,7 +190,7 @@ theoremₛ Bk_system.branch_schedule_l
       z n = sys.transport (Nat.le_of_lt h) (sys.decode m c) := by
   refine ⟨fun n => sys.decode n (enum n), ?_⟩
   intro b m c
-  obtain_dep ⟨k, hmk, hbranch⟩ := hit b m c
+  haveₛ⟨k, hmk, hbranch⟩ := hit b m c
   let n := front c k
   have hcode : enum n = c := (replete c k).2
   have hcoh := sys.coherent (Nat.le_of_lt hmk) c
@@ -225,11 +226,11 @@ theoremₛ Bk_cover.condensation_l
     ∃ z : ∀ n, S n, ∀ b y, ∃ n, branch b n ∧
       ∃ m c, cover.embed m (cover.system.decode m c) = y ∧
         cover.embed n (z n) = y := by
-  obtain_dep ⟨z, hz⟩ := fillₛ Bk_system.branch_schedule_l via [cover.system]
+  haveₛ⟨z, hz⟩ := Bk_system.branch_schedule_l via [cover.system]
   refine ⟨z, ?_⟩
   intro b y
-  obtain_dep ⟨m, c, howner⟩ := cover.owner y
-  obtain_dep ⟨n, hbranch, hmn, htransport⟩ := hz b m c
+  haveₛ⟨m, c, howner⟩ := cover.owner y
+  haveₛ⟨n, hbranch, hmn, htransport⟩ := hz b m c
   refine_pack ⟨n, hbranch, m, c, howner, ?_⟩
   rw [htransport]
   balance [Eq.trans, cover.embed_coherent, Nat.le_of_lt]
@@ -286,7 +287,7 @@ theoremₛ Bk_tail_system.schedule_l
     else sys.default n
   refine ⟨z, ?_⟩
   intro b c
-  obtain_dep ⟨k, hmk, hbranch⟩ := hit b 0 c
+  haveₛ⟨k, hmk, hbranch⟩ := hit b 0 c
   let n := slot c k
   have hnstage := (replete c k).2.1
   have hcode := (replete c k).2.2
@@ -304,11 +305,11 @@ theoremₛ Bk_tail_cover.condensation_l
     ∃ z : ∀ n, S n, ∀ b y, ∃ n, branch b n ∧ ∃ c,
       cover.embed n (z n) = y ∧
         cover.embed (cover.system.stage c) (cover.system.decode c) = y := by
-  obtain_dep ⟨z, hz⟩ := fillₛ cover.system.schedule_l via []
+  haveₛ⟨z, hz⟩ := cover.system.schedule_l via []
   refine ⟨z, ?_⟩
   intro b y
-  obtain_dep ⟨c, howner⟩ := cover.owner y
-  obtain_dep ⟨n, hbranch, henum, hstage, hextend⟩ := hz b c
+  haveₛ⟨c, howner⟩ := cover.owner y
+  haveₛ⟨n, hbranch, henum, hstage, hextend⟩ := hz b c
   refine ⟨n, hbranch, c, ?_, howner⟩
   calc
     cover.embed n (z n) = cover.embed n (fillₛ cover.system.extend via []) := by rw [hextend]

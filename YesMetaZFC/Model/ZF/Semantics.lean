@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Zermelo.Tree
 import YesMetaZFC.Model.Zermelo.Project
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Rank
 /-! # 集合树的高度与累积层
@@ -32,8 +33,8 @@ theoremₛ rk_trans {a b c : V.{u}} (h : a ≼ b) (k : b ≼ c) : a ≼ c := by
   induction a generalizing b c with
   | sup _ f ih =>
     intro i
-    obtain_dep ⟨j, hj⟩ := h i
-    obtain_dep ⟨l, hl⟩ := rk_le_iff.mp k j
+    haveₛ⟨j, hj⟩ := h i
+    haveₛ⟨l, hl⟩ := rk_le_iff.mp k j
     balance via []
 
 theoremₛ rk_le_lt {a b c} (h) (k : b ≺ c) : a ≺ c :=
@@ -84,18 +85,18 @@ theoremₛ rk_equiv (em) {a b : V.{u}} (h : V.eq a b) : a ≼ b := by
     cases b with
     | sup _ g =>
       intro i
-      obtain_dep ⟨j, hj⟩ := em_dn em (h.1 i)
+      haveₛ⟨j, hj⟩ := em_dn em (h.1 i)
       exact ⟨j, ih i hj⟩
 
 theoremₛ rk_mem (em) {x a : V.{u}} (h : x ∈ a) : x ≺ a := by
-  obtain_dep ⟨i, hi⟩ := em_dn em h
+  haveₛ⟨i, hi⟩ := em_dn em h
   exact ⟨i, rk_equiv em hi⟩
 
 /-- 任意有见证的性质都有秩最小的见证。这里只在命题内消去存在。 -/
 noncomputable defₛ rk_min (P : V.{u} → Prop) (a) := P a ∧ ∀ b, P b → a ≼ b
 
 theoremₛ rk_min_exists (em) {P : V.{u} → Prop} (h : ∃ a, P a) : ∃ a, rk_min P a := by
-  obtain_dep ⟨a, ha⟩ := h
+  haveₛ⟨a, ha⟩ := h
   induction a using (show WellFounded rk_lt from ⟨rk_acc⟩).induction with
   | h a ih =>
     rcases em (∃ b, b ≺ a ∧ P b) with ⟨b, hb, hp⟩ | hn
@@ -112,8 +113,8 @@ theoremₛ rk_level_mem (em) (a x : V.{u}) : x ∈ rk_level a ↔ x ≺ a := by
     let s := V.sup ι (fun i => V.power (rk_level (f i)))
     constructor
     · intro hx
-      obtain_dep ⟨z, hz, h⟩ := em_dn em ((V.union_mem s x).mp hx)
-      obtain_dep ⟨i, e⟩ := em_dn em hz
+      haveₛ⟨z, hz, h⟩ := em_dn em ((V.union_mem s x).mp hx)
+      haveₛ⟨i, e⟩ := em_dn em hz
       have hs := (V.power_mem _ _).mp ((V.mem_right e).mp h)
       exact ⟨i, rk_le_iff.mpr fun j => (ih i _).mp (hs _ (V.elem_mem x j))⟩
     · rintro ⟨i, hi⟩
@@ -203,8 +204,8 @@ private theoremₛ tuple_rep {b : SortContext ℒ} {a : V.{u}}
   induction b with
 | nil => exact ⟨(fun i => nomatch i), fun i => nomatch i⟩
   | cons s b ih =>
-    obtain_dep ⟨j, hj⟩ := h .here
-    obtain_dep ⟨f, hf⟩ := ih (fun i => p (.there i)) (fun i => h (.there i))
+    haveₛ⟨j, hj⟩ := h .here
+    haveₛ⟨f, hf⟩ := ih (fun i => p (.there i)) (fun i => h (.there i))
     exact ⟨(fun i => match i with | .here => j | .there i => f i),
       fun i => match i with | .here => hj | .there i => hf i⟩
 
@@ -214,7 +215,7 @@ theoremₛ bounded_rep (em : EM) {q : Query V.{u}} {g : V.{u}} (h : q.bounded g)
   let a := rk_level (V.succ g)
   have hp {s} (i : Variable q.ctx s) : q.param i ∈ a :=
     (rk_level_mem em _ _).mpr ⟨.inr ⟨⟩, h i⟩
-  obtain_dep ⟨f, hf⟩ := tuple_rep q.param (fun i => em_dn em (hp i))
+  haveₛ⟨f, hf⟩ := tuple_rep q.param (fun i => em_dn em (hp i))
   refine ⟨⟨q.ctx, q.body, f⟩, fun D y => rk_sat_congr (fun _ => Iff.rfl) q.body ?_⟩
   apply env_push (x := y) (y := y) _ (V.eq_refl y)
   exact ⟨hf, fun i => nomatch i⟩
@@ -226,7 +227,7 @@ theoremₛ finite_bound (em) .. (p)
   induction b with
 | nil => exact ⟨a, ha, rk_refl _, fun i => nomatch i⟩
   | cons s b ih =>
-    obtain_dep ⟨g, hg, hag, hp⟩ := ih (fun i => p (.there i)) (fun i => h (.there i))
+    haveₛ⟨g, hg, hag, hp⟩ := ih (fun i => p (.there i)) (fun i => h (.there i))
     rcases em (p .here ≼ g) with he | hn
     · exact ⟨g, hg, hag, fun i => match i with | .here => he | .there j => hp j⟩
     · have he := rk_weaken (rk_not_le em hn)

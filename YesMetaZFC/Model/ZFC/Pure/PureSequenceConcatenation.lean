@@ -73,7 +73,7 @@ theoremₛ exists_concatenation (hℳ) ..
   let target := (E hℳ).function .binaryUnion (.cons (range hℳ left) (.cons (range hℳ right) .nil))
   have hTarget := (PureRelationSetOperations.binaryUnion_correct hℳ target (range hℳ left) (range hℳ right)).mp
     (((PureNaturalDifferenceStage.realizes hℳ).function .binaryUnion (.cons (range hℳ left) (.cons (range hℳ right) .nil)) target).mpr rfl)
-  obtain_dep ⟨output,hMap,hValues⟩ := PureReplacement.mapping_exists hℳ selectorPure (.cons left (.cons right .nil)) length target
+  haveₛ⟨output,hMap,hValues⟩ := PureReplacement.mapping_exists hℳ selectorPure (.cons left (.cons right .nil)) length target
     (fun input hInput => by
       rcases (add_parts hℳ hLeft.2 hRight.2 input).mp hInput with hFirst | ⟨index,hIndex,hEqual⟩
       · exact ⟨value hℳ left input,(selector_correct hℳ left right input _).mpr (Or.inl ⟨hFirst,rfl⟩)⟩
@@ -149,7 +149,7 @@ theoremₛ body_correct (hℳ left right output) :
 
 theoremₛ exists_body (hℳ) .. (hLeft hRight) :
     ∃ output, body.satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) := by
-  obtain_dep ⟨output,hOutput⟩ := exists_concatenation hℳ hLeft hRight
+  haveₛ⟨output,hOutput⟩ := exists_concatenation hℳ hLeft hRight
   exact ⟨output,(body_correct hℳ left right output).mpr ⟨⟨hLeft,hRight⟩,hOutput⟩⟩
 
 theoremₛ functional (hℳ left right) :

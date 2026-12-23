@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCofinal
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHighHull
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaCondensation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层的传递共尾像
 
@@ -36,14 +37,14 @@ theoremₛ fixed_relation_l (ii : Rd_entry_d i i j)
     (fix : ∀ x, M.mem x i → Rd_entry_d x x j) (rel : M.IsSetRelationOn I A i) : B = A := by
   have src : Ra_pairs_d A i := by
     intro p pa
-    obtain_dep ⟨x,y,tag⟩ := rel.1 p pa
+    haveₛ⟨x,y,tag⟩ := rel.1 p pa
     have ⟨xi,yi⟩ := rel.2 x y ⟨p,tag,pa⟩
     exact ⟨x,xi,y,yi,tag⟩
   have dst : Ra_pairs_d B i := by
     transferₛ from src via f.delta using [ab,ii,ra_pairs_delta_l]
   have same p (pair : ∃ x, M.mem x i ∧ ∃ y, M.mem y i ∧ KPair_d M p x y) :
       M.mem p A ↔ M.mem p B := by
-    obtain_dep ⟨x,xi,y,yi,xy⟩ := pair
+    haveₛ⟨x,xi,y,yi,xy⟩ := pair
     have read D : M.mem p D ↔ Rd_entry_d x y D :=
       ⟨fun h => ⟨p,xy,h⟩,fun ⟨q,tag,h⟩ => I.unique tag xy ▸ h⟩
     rw [read,read]
@@ -68,7 +69,7 @@ theoremₛ trace_l (ty : M.TransitiveSet Y) (A : M.Domain) : ∃ B, M.MemberSubs
     refine ⟨fun x xv => ⟨vu x xv,(read x).mpr ⟨?_,b,v,fun t h => (cut.1 t h).2,bv,xv⟩⟩,?_⟩
     · exact ty v (f.inject.1.output_mem_of_pairMember bv) x xv
     · intro x xu xb
-      obtain_dep ⟨_,P,Q,pa,pq,xq⟩ := (read x).mp xb
+      haveₛ⟨_,P,Q,pa,pq,xq⟩ := (read x).mp xb
       let φ := set! (x y z) ⟪∀ u ∈ x, u ∈ y → u ∈ z⟫
       let ρ (P a b : M.Domain) : Env M 3 := ⟨Fin.cases P (Fin.cases a (fun _ => b)),fun _ => a⟩
       have sat P a b : Formula.satisfies (ρ P a b) φ ↔ ∀ t, M.mem t P → M.mem t a → M.mem t b := by
@@ -86,22 +87,22 @@ omit ab in
 theoremₛ closed_l {H} (cl₀ : Ra_closed_d H X) (fin : Ra_fin_map_d k X H Y B j) : Ra_closed_d B Y := by
   have cl : Rd_closed_d Y := by
     intro op x y z hx hy hz t val
-    obtain_dep ⟨U,V,uv,tu,_,all⟩ := fin.cover_l Z ⟨a,oa,lx⟩ co [x,y,z] (by
+    haveₛ⟨U,V,uv,tu,_,all⟩ := fin.cover_l Z ⟨a,oa,lx⟩ co [x,y,z] (by
       intro w hw
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hw
       rcases hw with rfl | rfl | rfl <;> assumption) ⟨x,hx⟩
-    obtain_dep ⟨D,step⟩ := rd_step_exists_l k U
+    haveₛ⟨D,step⟩ := rd_step_exists_l k U
     have dx := rd_step_closed_l k (ja_value_closed_l K oa lx).1 (f.inject.1.input_mem_of_pairMember uv) tu step
-    obtain_dep ⟨E,ey,de⟩ := f.inject.1.2.2 D dx
+    haveₛ⟨E,ey,de⟩ := f.inject.1.2.2 D dx
     have out : Rd_step_d V E := by
       transferₛ from step via f.delta using [uv,de,k,rd_step_delta_l] reading rd_step_sat_l
     exact ty E ey t ((out t).mpr (.inr ⟨op,x,y,z,all x (by simp),all y (by simp),all z (by simp),val⟩))
   refine ⟨cl,?_⟩
   intro x hx y cut
-  obtain_dep ⟨U,V,uv,_,tv,xv⟩ := fin.cover_l Z ⟨a,oa,lx⟩ co [x] (by simpa using hx) ⟨x,hx⟩
-  obtain_dep ⟨P,trace⟩ := ra_cut_exists_l k H U
+  haveₛ⟨U,V,uv,_,tv,xv⟩ := fin.cover_l Z ⟨a,oa,lx⟩ co [x] (by simpa using hx) ⟨x,hx⟩
+  haveₛ⟨P,trace⟩ := ra_cut_exists_l k H U
   have px := cl₀.2 U (f.inject.1.input_mem_of_pairMember uv) P trace
-  obtain_dep ⟨Q,qy,pq⟩ := f.inject.1.2.2 P px
+  haveₛ⟨Q,qy,pq⟩ := f.inject.1.2.2 P px
   have target := fin.cut uv pq trace
   have sub := tv x (xv x (by simp))
   exact (cl.with_pred_l k qy).2 x hx y
@@ -112,11 +113,11 @@ omit ab in
 /-- 同时识别目标层和谓词。无界见证只需原图在成员意义下共尾。 -/
 theoremₛ active_l (hw : M.IsOmega ω) (ne : ∃ x, M.mem x X) (sub : M.MemberSubset A X) :
     ∃ B, M.MemberSubset B Y ∧ Ra_level_d B Y ∧ Spred_s1_emb_d I X A Y B j ∧ Ra_fin_map_d k X A Y B j := by
-  obtain_dep ⟨B,by',fin⟩ := f.trace_l Z ty A
-  obtain_dep ⟨c,R,sx⟩ := spred_exists_l I Z ne sub
+  haveₛ⟨B,by',fin⟩ := f.trace_l Z ty A
+  haveₛ⟨c,R,sx⟩ := spred_exists_l I Z ne sub
   obtainₛ x from ne
   chaseₛ [f.inject] at x as ⟨y,hy,_⟩
-  obtain_dep ⟨d,S,sy⟩ := spred_exists_l I Z ⟨y,hy⟩ by'
+  haveₛ⟨d,S,sy⟩ := spred_exists_l I Z ⟨y,hy⟩ by'
   have emb : Spred_s1_emb_d I X A Y B j :=
     ⟨c,R,d,S,sx,sy,fin.sigma1_l Z ⟨a,oa,lx⟩ (ja_value_closed_l K oa lx) ty co sx sy⟩
   exact ⟨B,by',spred_cofinal_level_l I Z hw oa lx ty (fillₛ f.closed_l via [ja_value_closed_l K oa lx]) emb co,emb,fin⟩
@@ -125,16 +126,16 @@ theoremₛ active_l (hw : M.IsOmega ω) (ne : ∃ x, M.mem x X) (sub : M.MemberS
 theoremₛ level_l (hw) : Ra_level_d B Y ∧ Spred_s1_emb_d I X A Y B j := by
   chaseₛ [f.inject.1] as ax : M.mem A X
   have sub := ja_value_trans_l K lx A ax
-  obtain_dep ⟨P,py,lev,emb,fin⟩ := f.active_l Z oa lx ty co hw ⟨A,ax⟩ sub
+  haveₛ⟨P,py,lev,emb,fin⟩ := f.active_l Z oa lx ty co hw ⟨A,ax⟩ sub
   have cut := fin.cut ab ab ⟨fun x h => ⟨h,h⟩,fun _ h _ => h⟩
   have eq : P = B := by
     apply Z.1.eq_of_same_members
     intro y
     refine ⟨fun yp => ?_,fun yb => (cut.1 y yb).2⟩
-    obtain_dep ⟨C,D,cd,yd⟩ := co y (py y yp)
-    obtain_dep ⟨E,ce⟩ := ra_cut_exists_l k A C
+    haveₛ⟨C,D,cd,yd⟩ := co y (py y yp)
+    haveₛ⟨E,ce⟩ := ra_cut_exists_l k A C
     have ex := (ja_value_closed_l K oa lx).2 C (f.inject.1.input_mem_of_pairMember cd) E ce
-    obtain_dep ⟨F,_,ef⟩ := f.inject.1.2.2 E ex
+    haveₛ⟨F,_,ef⟩ := f.inject.1.2.2 E ex
     have ea : M.MemberSubset E A := fun x xe => (ce.1 x xe).2
     have fb : M.MemberSubset F B := by
       transferₛ from ea via f.delta using [ef,ab] reading Formula.satisfies_subset_iff

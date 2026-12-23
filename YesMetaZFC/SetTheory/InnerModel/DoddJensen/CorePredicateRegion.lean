@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CorePredicateBound
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreIterates
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSpan
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一有界谓词计算所有中间基数处的 K 遗传片段
 -/
@@ -39,12 +40,12 @@ theoremₛ Dj_core_d.predicate_part_l (cr : Dj_core_d k ω R) (rel : M.IsSetRela
   obtainₛ Q,sq := ⟪i ×ₖ i⟫
   have h := dj_bounded_hered_l C hw wt ct (v := u) it sq cr (.inr (by
     intro p pr
-    obtain_dep ⟨a,b,tag⟩ := rel.1 p pr
+    haveₛ⟨a,b,tag⟩ := rel.1 p pr
     obtain ⟨ai,bi⟩ := rel.2 a b ⟨p,tag,pr⟩
     exact (sq p).mpr ⟨a,ai,b,bi,tag⟩))
-  obtain_dep ⟨H,hh⟩ := ZF.h_exists_l J W ct
+  haveₛ⟨H,hh⟩ := ZF.h_exists_l J W ct
   have hr := (hh r).mp ((dj_region_l Z hw hh R).mpr h)
-  obtain_dep ⟨B,lb⟩ := ja_value_exists_l (ZF.models_kpi_l W) r t
+  haveₛ⟨B,lb⟩ := ja_value_exists_l (ZF.models_kpi_l W) r t
   have out : Ja_value_d R t.val B.val := Ja_value_d.image_l (M := D) (N := M)
     e im.inj im.full (A := r) (a := t) (Y := B) lb
   obtain rfl := ja_value_unique_l (ZF.models_kpi_l Z) lev out
@@ -58,7 +59,7 @@ theoremₛ Dj_core_d.predicate_part_l (cr : Dj_core_d k ω R) (rel : M.IsSetRela
   let y : D.Domain := ⟨x,H.property.transitive_l Z xh⟩
   apply (ja_predicate_bound_l (dj_core_zfc_l C hw) (dj_core_omega_l Z hw) wt ct hr lb (x := y)).mpr
   let b : D.Domain := ⟨α,dj_core_ordinal_l Z α oa⟩
-  obtain_dep ⟨L,ll⟩ := ja_value_exists_l (ZF.models_kpi_l W) r b
+  haveₛ⟨L,ll⟩ := ja_value_exists_l (ZF.models_kpi_l W) r b
   have raw : Ja_value_d R α L.val := Ja_value_d.image_l (M := D) (N := M)
     e im.inj im.full (A := r) (a := b) (Y := L) ll
   have eq := ja_value_unique_l (ZF.models_kpi_l Z) raw lx
@@ -68,7 +69,7 @@ theoremₛ Dj_core_d.predicate_part_l (cr : Dj_core_d k ω R) (rel : M.IsSetRela
 theoremₛ Dj_core_d.predicate_height_l (cr rel) : Ra_height_d t.val Y := by
   have im := dj_core_inner_l Z ω
   have ot := (KP.kp_ord_image_l l k e im.inj im.full).mp ct.1
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ot
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z ot
   intro x
   refine ⟨fun xt => ⟨ja_value_ordinals_l (ZF.models_kpi_l Z) ot lev x xt,ot.mem xt⟩,?_⟩
   rintro ⟨xy,ox⟩
@@ -80,7 +81,7 @@ theoremₛ Dj_local_pred_d.level_l (sub : M.MemberSubset t.val δ)
   intro x
   rw [pred.2.1.predicate_part_l C hw wt ct it lev pred.1 x]
   refine ⟨And.left,fun hx => ⟨hx,?_⟩⟩
-  obtain_dep ⟨T,a,at',rest⟩ := hx
+  haveₛ⟨T,a,at',rest⟩ := hx
   exact pred.2.2 x ⟨T,a,sub a at',rest⟩
 
 end YesMetaZFC.SetTheory.InnerModel

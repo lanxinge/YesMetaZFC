@@ -39,10 +39,10 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
   let ZE := preserves_zf_l O Z g
   let J := kp_pair_l (ZF.modelsKP ZE)
   have tw := wd
-  obtain_dep ⟨w,_,hw',wδ,rδ,_,_,_⟩ := tw
+  haveₛ⟨w,_,hw',wδ,rδ,_,_,_⟩ := tw
   have eq := hw'.eq_l Z.1 hw
   subst w
-  obtain_dep ⟨σ,_,σA⟩ := value_name_l A
+  haveₛ⟨σ,_,σA⟩ := value_name_l A
   obtainₛ C, read := ⟪a ∈ X |
     ∃ u t p, KPair_d(a, ω, u) ∧ KPair_d(u, t, p) ∧ p ∈ Q ∧ Name_d(Q, t) ∧ Mem_force_d(Q, T, z, p, t, σ)⟫
   have code {t p : M.Domain} (tX : M.mem t X) (pX : M.mem p X) :
@@ -51,13 +51,13 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
     · rintro ⟨a,u,aC,au,utp⟩
       chaseₛ
     · rintro ⟨pQ,nt,mem⟩
-      obtain_dep ⟨u,utp⟩ := (I).total t p
-      obtain_dep ⟨a,au⟩ := (I).total ω u
+      haveₛ⟨u,utp⟩ := (I).total t p
+      haveₛ⟨a,au⟩ := (I).total ω u
       have uX := wd_pair_mem_l Z rank rδ.isLimitOrdinal tX pX utp
       have aX := wd_pair_mem_l Z rank rδ.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank wδ) uX au
       exact ⟨a,u,(read a).mpr ⟨aX,u,t,p,au,utp,pQ,nt,mem⟩,au,utp⟩
   obtainₛ f, fn, fc := ⟪δ ↦ θ⟫ using I
-  obtain_dep ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
+  haveₛ⟨w,X',a,D,κ,β,hw',rX',ha,sub,_,tags,κδ,κβ,closed,family⟩ := woodin_budget_l CM wd fn C
   have eq := hw'.eq_l Z.1 hw
   subst w
   have eq := ZF.v_unique_l I Z rX' rank
@@ -65,15 +65,15 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
   have hβ : β = θ := ((fc κ β).mp κβ).2
   subst β
   have θκ : M.mem θ κ := by
-    obtain_dep ⟨L,R,V,N,S,B,j,k,_,_,_,_,_,_,_,strong,_⟩ := family κ κδ
+    haveₛ⟨L,R,V,N,S,B,j,k,_,_,_,_,_,_,_,strong,_⟩ := family κ κδ
     have ωκ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
     balance via []
   have ne : ω ≠ a := by
-    obtain_dep ⟨n,_,hn⟩ := hw.1.1
+    haveₛ⟨n,_,hn⟩ := hw.1.1
     exact fun h => ha n (h ▸ hn)
   have direct (t p : M.Domain) (tX : M.mem t X) (pX : M.mem p X) :
       Wd_budget_d D ω t p ↔ Wd_budget_d C ω t p := by
-    obtain_dep ⟨v,tvp⟩ := (I).total t p
+    haveₛ⟨v,tvp⟩ := (I).total t p
     obtain ⟨u,uωv⟩ := (I).total ω v
     have uX := wd_pair_mem_l Z rank rδ.isLimitOrdinal (ZF.v_ordinal_mem_l I Z rank wδ)
       (wd_pair_mem_l Z rank rδ.isLimitOrdinal tX pX tvp) uωv
@@ -81,7 +81,7 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
     have tr := (tags u other).trans (and_iff_right uX)
     exact (wd_budget_code_l Z.1 uωv tvp D).trans (tr.trans (wd_budget_code_l Z.1 uωv tvp C).symm)
   refine_pack ⟨D,κ,sub,θκ,κδ,⟨σ,σA,fun t p tX pX => (direct t p tX pX).trans (code tX pX)⟩,fun ν νδ => ?_⟩
-  obtain_dep ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,θL,rL,sL,rV,strong,_⟩ := family ν νδ
+  haveₛ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,θL,rL,sL,rV,strong,_⟩ := family ν νδ
   have ωL := rL.isCardinal.1.transitive κ κL ω
     (ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical)
   haveₛ vsub := ZF.v_mono_l via [Z, rδ.isCardinal.1.transitive.memberSubset Lδ]

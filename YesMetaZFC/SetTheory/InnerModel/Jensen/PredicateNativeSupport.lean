@@ -47,10 +47,10 @@ theoremₛ Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s'} (hw : M
     a = a' ∧ i = i' ∧ s = s' := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨_,_,_,_,U,_,n,_,l,_,F,_,j,_,V,_,b,_,X,_,η,_,S,_,t,_,Y,_,θ,_,Q,_,H,_,m,_,D,_,r,_,G,_,c,_,z,_,T,_,E,_,hf,hi,_⟩ := h
-  obtain_dep ⟨_,_,_,_,U',_,n',_,l',_,F',_,j',_,V',_,b',_,X',_,η',_,S',_,t',_,Y',_,θ',_,Q',_,H',_,m',_,D',_,r',_,G',_,c',_,z',_,T',_,E',_,hg,hj,_⟩ := g
+  haveₛ⟨_,_,_,_,U,_,n,_,l,_,F,_,j,_,V,_,b,_,X,_,η,_,S,_,t,_,Y,_,θ,_,Q,_,H,_,m,_,D,_,r,_,G,_,c,_,z,_,T,_,E,_,hf,hi,_⟩ := h
+  haveₛ⟨_,_,_,_,U',_,n',_,l',_,F',_,j',_,V',_,b',_,X',_,η',_,S',_,t',_,Y',_,θ',_,Q',_,H',_,m',_,D',_,r',_,G',_,c',_,z',_,T',_,E',_,hg,hj,_⟩ := g
   obtain ⟨rfl,rfl⟩ := hf.2.1.unique_l Z hw hg.2.1
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have lw := hw'.eq_l Z.1 hw ▸ (nat l).mpr hf.2.1.1
   have no := ((hw.isOrdinal k).mem lw).mem hf.1.predecessor_mem
   have en := Structure.SuccessorOf.predecessor_eq Z.1 no hf.1 hg.1
@@ -58,8 +58,8 @@ theoremₛ Ra_ns_d.unique_l (Z : M.Models ZF) {ω W W' P a a' i i' s s'} (hw : M
   have f := (fn0_function_l k hf.2.1.2.1).1
   have ej := f.2 n j j' hf.2.2.2.1 hg.2.2.2.1
   subst j'
-  obtain_dep ⟨_,ha,_,ci⟩ := hi.read_l Z hw
-  obtain_dep ⟨_,ha',_,cj⟩ := hj.read_l Z hw
+  haveₛ⟨_,ha,_,ci⟩ := hi.read_l Z hw
+  haveₛ⟨_,ha',_,cj⟩ := hj.read_l Z hw
   obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z ci cj
   have eq := sc_num_injective_l I Z hw ha ha'
   have sub {U U' s s'} (h : Ra_ns_arg_d U n l F P s j) (g : Ra_ns_arg_d U' n l F P s' j)
@@ -75,15 +75,15 @@ theoremₛ Ra_ns_d.read_l (Z) {ω ρ W P a i s} (hw)
     ∃ n m D r, Ss1_formula_d (kp_pair_l (ZF.modelsKP Z)) ω a m D r ∧ M.mem i ω ∧ M.mem n ω ∧
       M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s n ρ := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨_,_,_,tw,U,_,n,_,l,_,F,_,j,_,V,_,b,_,X,_,η,_,S,_,t,_,Y,_,θ,_,Q,_,H,_,m,_,D,dW,r,_,G,_,c,_,z,_,T,_,E,_,hf,hi,roots,re⟩ := h
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨_,_,_,tw,U,_,n,_,l,_,F,_,j,_,V,_,b,_,X,_,η,_,S,_,t,_,Y,_,θ,_,Q,_,H,_,m,_,D,dW,r,_,G,_,c,_,z,_,T,_,E,_,hf,hi,roots,re⟩ := h
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have lw := hw'.eq_l Z.1 hw ▸ (nat l).mpr hf.2.1.1
   have nw := hw.transitive k l lw n hf.1.predecessor_mem
-  obtain_dep ⟨ha,_,iw,_⟩ := hi.read_l Z hw
+  haveₛ⟨ha,_,iw,_⟩ := hi.read_l Z hw
   refine ⟨n,m,D,r,⟨ha,T,E,(ss1_roots0_read_l tw dW).mp roots,re⟩,iw,nw,fn0_function_l k (hf.2.2.1.retarget_l (fun u x ux => ?_))⟩
   obtain ⟨un,xU⟩ := hf.2.2.1.bound_l ux
   have ux' := hf.2.2.2.2 u un x xU ux
-  obtain_dep ⟨y,yP,cert⟩ := hf.2.1.2.2.1 u (hf.2.1.2.1.bound_l ux').1 x xU ux'
+  haveₛ⟨y,yP,cert⟩ := hf.2.1.2.2.1 u (hf.2.1.2.1.bound_l ux').1 x xU ux'
   exact (cert.value_l Z hw).bound_l Z hw lim (small y yP)
 
 /-- 低层自行构造原生名字的支持及其有界解码证书。 -/
@@ -100,16 +100,16 @@ theoremₛ ja_ns_exists_l (Z) {ω A α B ρ a m D r i n s} (hw)
   let nat x (hx : M.mem x ω) := low x (ωρ x hx)
   let tr := ja_value_trans_l K hB
   let cl := (ja_value_closed_l K oa hB).1
-  obtain_dep ⟨ha,T,E,roots,re⟩ := ha
-  obtain_dep ⟨V,b,X,η,S,t,Y,θ,Q,H,G,c,z,j,vB,bB,xB,ηB,sB,tB,yB,θB,qB,hB',gB,cB,zB,jB,ix⟩ :=
+  haveₛ⟨ha,T,E,roots,re⟩ := ha
+  haveₛ⟨V,b,X,η,S,t,Y,θ,Q,H,G,c,z,j,vB,bB,xB,ηB,sB,tB,yB,θB,qB,hB',gB,cB,zB,jB,ix⟩ :=
     ja_ix_exists_l Z hw oa hB nat iw ha
-  obtain_dep ⟨_, ⟨m',_,r',_,_,ha',hg,hc,hz'⟩, _, pair⟩ := ix.read_l Z hw
+  haveₛ⟨_, ⟨m',_,r',_,_,ha',hg,hc,hz'⟩, _, pair⟩ := ix.read_l Z hw
   have rw := (hw.isOrdinal k).transitive m' ha'.2.1.1 r' ha'.2.2
   have zw := oc_pair_natural_l I Z hw (oc_seq_natural_l I Z hw hg.1 hc) rw hz'
   have jw := oc_pair_natural_l I Z hw zw iw pair
-  obtain_dep ⟨l,nl,lw⟩ := hw.1.2 n nw
-  obtain_dep ⟨F,fF,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) nl fs (ωρ j jw)
-  obtain_dep ⟨U,P,uB,pB,fin,small,code⟩ := ja_is_exists_l Z hw oa hB lim nat low lw fF
+  haveₛ⟨l,nl,lw⟩ := hw.1.2 n nw
+  haveₛ⟨F,fF,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) nl fs (ωρ j jw)
+  haveₛ⟨U,P,uB,pB,fin,small,code⟩ := ja_is_exists_l Z hw oa hB lim nat low lw fF
   have aB := rd_sformula_mem_l Z hw cl nat ha
   haveₛ s'B := rd_finite_seq_mem_l via [nat n nw, fs.mono_target_l I low]
   haveₛ fB := rd_finite_seq_mem_l via [nat l lw, fF.mono_target_l I low]
@@ -121,8 +121,8 @@ theoremₛ ja_ns_exists_l (Z) {ω A α B ρ a m D r i n s} (hw)
   let row : Fin 26 → {x // M.mem x B} := fun u => [⟨a,aB⟩,⟨i,nat i iw⟩,⟨s,s'B⟩,⟨U,uB⟩,⟨n,nat n nw⟩,⟨l,nat l lw⟩,⟨F,fB⟩,⟨j,jB⟩,
     ⟨V,vB⟩,⟨b,bB⟩,⟨X,xB⟩,⟨η,ηB⟩,⟨S,sB⟩,⟨t,tB⟩,⟨Y,yB⟩,⟨θ,θB⟩,⟨Q,qB⟩,⟨H,hB'⟩,⟨m,nat m ha.2.1.1⟩,
     ⟨D,dB⟩,⟨r,rB⟩,⟨G,gB⟩,⟨c,cB⟩,⟨z,zB⟩,⟨T,finite roots.1.1⟩,⟨E,finite roots.2.1⟩].get u
-  obtain_dep ⟨J,pack⟩ := rt_tuple_exists_l k (fun u => (row u).val)
-  obtain_dep ⟨W,wB,tw,jW⟩ := ja_transitive_enclosure_l Z hB (rd_tuple_mem_l k cl pack fun u => (row u).property)
+  haveₛ⟨J,pack⟩ := rt_tuple_exists_l k (fun u => (row u).val)
+  haveₛ⟨W,wB,tw,jW⟩ := ja_transitive_enclosure_l Z hB (rd_tuple_mem_l k cl pack fun u => (row u).property)
   have mem := Rt_tuple_d.members_l pack tw jW
   have fn := (fn0_of_function_l k fs).retarget_l (fun u x e => (code.2.1.bound_l ((app u x).mpr (.inl e))).2)
   refine ⟨W,P,wB,pB,fin,small,mem 0,mem 1,mem 2,tw,U,mem 3,n,mem 4,l,mem 5,F,mem 6,j,mem 7,V,mem 8,b,mem 9,

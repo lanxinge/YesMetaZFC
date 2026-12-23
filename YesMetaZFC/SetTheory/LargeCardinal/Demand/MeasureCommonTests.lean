@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureBadCandidates
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 给所有非空候选节点同时选择测度一测试 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -14,7 +15,7 @@ noncomputable def Rq_complete_pool_d (ω P κ U_t : M.Domain) : Prop :=
 theoremₛ Rq_complete_pool_d.countably_complete_l {ω P κ U_t}
     (pool : Rq_complete_pool_d ω P κ U_t) (wκ : M.mem ω κ) : Rq_measure_pool_d ω P U_t := by
   intro U hU
-  obtain_dep ⟨n,X,nw,xx,ultra,complete⟩ := pool U hU
+  haveₛ⟨n,X,nw,xx,ultra,complete⟩ := pool U hU
   exact_pack ⟨n,X,nw,xx,ultra,ed_countable_l wκ ultra.2.1 complete⟩
 
 set_predicate Rq_common_row_d / rq_common_row_m (ω P Q T x B G U_t t D) in M using Z.1 :=
@@ -44,25 +45,25 @@ theoremₛ rq_common_table_l (CM : M.Models ZFC)
   let φ : BinarySchema 8 := {code := closedₛ set! (D t z G B x T Q P ω) ⟪
     ⌜rq_common_row_m⌝ₚ(ω, P, Q, T, x, B, G, z, t, D)⟫}
   have sat t D : φ.denote ρ t D ↔ Rq_common_row_d ω P Q T x B G U_t t D := readₛ rq_common_row_sat_l Z ..
-  obtain_dep ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
-    obtain_dep ⟨tk,p,pt⟩ := (dom t).mp ht
-    obtain_dep ⟨tl,cand⟩ := (nodes t).mp tk
-    obtain_dep ⟨m,mw,ft⟩ := (words t).mp tl
-    obtain_dep ⟨i,V,pr⟩ := ft.1.1 p pt
+  haveₛ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
+    haveₛ⟨tk,p,pt⟩ := (dom t).mp ht
+    haveₛ⟨tl,cand⟩ := (nodes t).mp tk
+    haveₛ⟨m,mw,ft⟩ := (words t).mp tl
+    haveₛ⟨i,V,pr⟩ := ft.1.1 p pt
     have im := ft.input_mem_of_pairMember (show Rd_entry_d i V t from ⟨p,pr,pt⟩)
-    obtain_dep ⟨n,_,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
+    haveₛ⟨n,_,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
     chaseₛ [ft, suc.predecessor_mem] at n as ⟨U,u_t,nU⟩
-    obtain_dep ⟨l,X,_,xx,ultra,complete⟩ := pool U u_t
-    obtain_dep ⟨E, U', Y, a, nu, eU, yy, fa, ax, law⟩ := cand.1 n U nU
+    haveₛ⟨l,X,_,xx,ultra,complete⟩ := pool U u_t
+    haveₛ⟨E, U', Y, a, nu, eU, yy, fa, ax, law⟩ := cand.1 n U nU
     have eq := ft.1.2 n U' U nu nU
     subst U'
-    obtain_dep ⟨v,ve⟩ := ultra.2.1 E eU
+    haveₛ⟨v,ve⟩ := ultra.2.1 E eU
     have vX := ultra.1.1 E eU v ve
     have vY := ((law v).mp ve).1
     have len := (fn0_function_l kp ((xx v).mp vX)).2.1.eq Z.1
       (fn0_function_l kp ((yy v).mp vY)).2.1
     subst l
-    obtain_dep ⟨S,sU,test⟩ := bad.inter_l Z CM oκ τκ bound nU ultra.1.2.1 complete
+    haveₛ⟨S,sU,test⟩ := bad.inter_l Z CM oκ τκ bound nU ultra.1.2.1 complete
     obtainₛ D, cut := ⟪z ∈ E | z ∈ S⟫
     have value v : M.mem v D ↔ M.mem v X ∧ M.mem v E ∧
         ∀ N, M.mem N B → M.MemberSubset t N → ∀ A R,
@@ -70,7 +71,7 @@ theoremₛ rq_common_table_l (CM : M.Models ZFC)
       refine (cut v).trans ?_
       rw [test v]
       exact ⟨fun h => ⟨h.2.1,h.1,h.2.2⟩,fun h => ⟨h.2.1,h.1,h.2.2⟩⟩
-    obtain_dep ⟨J,jU,je,js⟩ := ultra.1.2.2.2 E S eU sU
+    haveₛ⟨J,jU,je,js⟩ := ultra.1.2.2.2 E S eU sU
     have dU := ultra.1.2.2.1 J D jU (fun v hv => (cut v).mpr ⟨je v hv,js v hv⟩)
       (fun v hv => ((value v).mp hv).1)
     exact ⟨D,(sat t D).mpr ⟨m,n,U,X,E,fn0_of_function_l kp ft,suc,nU,xx,
@@ -89,11 +90,11 @@ theoremₛ rq_bad_candidate_data_l (CM)
       (∀ N, Fn0_d ω U_t N → (Branch_d L K N ↔ Rq_candidate_d ω P Q T x N)) ∧
       M.CardinalLessOrEqual I B W ∧ Rq_bad_tests_d Z ω P U_t L K B C G ∧
       Rq_common_table_d Z ω P Q T x B G U_t K K₀ C' F := by
-  obtain_dep ⟨L,words⟩ := ZF.fseq_space_exists_l I Z hw U_t
-  obtain_dep ⟨K,tree,nodes,path⟩ := rq_candidates_l Z (P := P) (Q := Q) (D := T) (x := x) hw words
-  obtain_dep ⟨B, C, G, ⟨i,ii⟩, bad⟩ := fillₛ rq_bad_tests_l via []
-  obtain_dep ⟨j,jj⟩ := size
-  obtain_dep ⟨K₀,C',F,common⟩ := rq_common_table_l Z CM hw words nodes bad pool oκ τκ
+  haveₛ⟨L,words⟩ := ZF.fseq_space_exists_l I Z hw U_t
+  haveₛ⟨K,tree,nodes,path⟩ := rq_candidates_l Z (P := P) (Q := Q) (D := T) (x := x) hw words
+  haveₛ⟨B, C, G, ⟨i,ii⟩, bad⟩ := rq_bad_tests_l via []
+  haveₛ⟨j,jj⟩ := size
+  haveₛ⟨K₀,C',F,common⟩ := rq_common_table_l Z CM hw words nodes bad pool oκ τκ
     (ZF.exists_compositionInjection Z I ii jj)
   balance via []
 

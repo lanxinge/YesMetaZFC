@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.WeakClub
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
 import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 源内 club 在共同超滤子中的成员性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -35,7 +36,7 @@ theoremₛ cl_club_complement_ideal_l (K : M.Models KP) {κ J C A}
       delta0 := deltaₛ cl_club_gap_delta_l .. }
     let η : Env M 1 := ⟨fun _ => C,fun _ => C⟩
     have sat i t : ψ.toBinarySchema.denote η i t ↔ Cl_club_gap_d C i t := readₛ cl_club_gap_sat_l ..
-    obtain_dep ⟨f,fn,value⟩ := cl_least_ordinal_l K ψ η (X := B) lim.1 (fun i iB => by
+    haveₛ⟨f,fn,value⟩ := cl_least_ordinal_l K ψ η (X := B) lim.1 (fun i iB => by
       have ik := bsub i iB
       have no : ¬ Oc_acc_d C i := fun acc => ((comp i).mp ((read i).mp iB).1).2 (club.1.2 i ik acc)
       have gap : ∃ t, Cl_club_gap_d C i t := by
@@ -46,17 +47,17 @@ theoremₛ cl_club_complement_ideal_l (K : M.Models KP) {κ J C A}
           intro miss
           apply bad
           exact ⟨t,ti,fun j ji jC tj => miss ⟨j,ji,tj,jC⟩⟩
-        obtain_dep ⟨t,ti⟩ := ((read i).mp iB).2
-        obtain_dep ⟨j,ji,_,jC⟩ := cofinal t ti
+        haveₛ⟨t,ti⟩ := ((read i).mp iB).2
+        haveₛ⟨j,ji,_,jC⟩ := cofinal t ti
         exact no ⟨⟨j,ji,jC⟩,cofinal⟩
-      obtain_dep ⟨t,h⟩ := gap
+      haveₛ⟨t,h⟩ := gap
       exact ⟨t,lim.1.transitive i ik t h.1,(sat i t).mpr h⟩)
-    obtain_dep ⟨t,T,tk,pos,fiber⟩ := normal B f ⟨bsub,nJ⟩ fn (fun i t _ it => ((sat i t).mp (value i t it)).1)
-    obtain_dep ⟨j,jC,tj⟩ := club.2 t tk
+    haveₛ⟨t,T,tk,pos,fiber⟩ := normal B f ⟨bsub,nJ⟩ fn (fun i t _ it => ((sat i t).mp (value i t it)).1)
+    haveₛ⟨j,jC,tj⟩ := club.2 t tk
     have jk := club.1.1 j jC
     have bound : M.MemberSubset T j := by
       intro i iT
-      obtain_dep ⟨iB,it⟩ := (fiber i).mp iT
+      haveₛ⟨iB,it⟩ := (fiber i).mp iT
       have ik := bsub i iB
       have nc := ((comp i).mp ((read i).mp iB).1).2
       rcases lim.1.wellOrder.linear.compare i ik j jk with eq | ij | ji
@@ -66,8 +67,8 @@ theoremₛ cl_club_complement_ideal_l (K : M.Models KP) {κ J C A}
     balance [pos.2, base.2.2.1, small]
   letₛ z := ⟪∅[M]⟫
   have zk := lim.1.empty_mem_of_nonempty K lim.2.1 hz
-  obtain_dep ⟨j,jκ,zj⟩ := lim.2.2 z zk
-  obtain_dep ⟨D,dJ,d⟩ := base.2.2.2 B j bJ (small j jκ)
+  haveₛ⟨j,jκ,zj⟩ := lim.2.2 z zk
+  haveₛ⟨D,dJ,d⟩ := base.2.2.2 B j bJ (small j jκ)
   refine base.2.2.1 D A dJ (fun i iA => (d i).mpr ?_)
   by_cases ne : ∃ t, M.mem t i
   · exact .inl ((read i).mpr ⟨iA,ne⟩)
@@ -99,7 +100,7 @@ theoremₛ cl_ultra_row_club_l {c W R X U} (src : Smem_d I c W R) (tr : M.Transi
     constructor
     · intro hi
       let i₀ : N.Domain := ⟨i,tr A.val A.property i hi⟩
-      obtain_dep ⟨ik,nc⟩ := (ac i₀).mp ((mem i₀ A).mpr hi)
+      haveₛ⟨ik,nc⟩ := (ac i₀).mp ((mem i₀ A).mpr hi)
       exact ⟨(mem i₀ κ).mp ik,fun h => nc ((mem i₀ L).mpr h)⟩
     · rintro ⟨ik,nc⟩
       let i₀ : N.Domain := ⟨i,tr κ.val κ.property i ik⟩

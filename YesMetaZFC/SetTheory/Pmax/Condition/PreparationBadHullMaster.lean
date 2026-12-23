@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Condition.PreparationLevyFactor
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationBadHullBudget
 import YesMetaZFC.SetTheory.Pmax.Condition.PreparationMasterPool
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_PreparationPrefixForce
 /-! # 将两个首段名称的真实隶属力迫降回首段 -/
@@ -36,8 +37,8 @@ theoremₛ co_lcoll_prefix_l {ω κ δ Λ B R P Q p}
       ⟨fun w hw => pc.1.1 w (vsub w hw),fun x y z ⟨a,axy,av⟩ ⟨b,bxz,bv⟩ =>
         pc.1.2 x y z ⟨a,axy,vsub a av⟩ ⟨b,bxz,vsub b bv⟩⟩,?_,?_⟩
     · rintro x y ⟨w,wxy,wv⟩
-      obtain_dep ⟨_,u,z,ξ,γ,wu,uz,ξδ⟩ := (cut w).mp wv
-      obtain_dep ⟨η,ν,hx,_,νκ,yη⟩ := pc.2.1 x y ⟨w,wxy,vsub w wv⟩
+      haveₛ⟨_,u,z,ξ,γ,wu,uz,ξδ⟩ := (cut w).mp wv
+      haveₛ⟨η,ν,hx,_,νκ,yη⟩ := pc.2.1 x y ⟨w,wxy,vsub w wv⟩
       have eq := (kpair_injective_l M wu wxy).1
       exact_pack ⟨η,ν,hx,(kpair_injective_l M (eq ▸ uz) hx).1 ▸ ξδ,νκ,yη⟩
     · obtainₛ _, i := ⟪v ↪ p⟫ using I via vsub
@@ -49,7 +50,7 @@ theoremₛ co_lcoll_prefix_l {ω κ δ Λ B R P Q p}
   letₛ r := ⟪p ∪ u⟫
   have cross x y z a b (axy : KPair_d M a x y) (bxz : KPair_d M b x z)
       (ap : M.mem a p) (bu : M.mem b u) : y = z := by
-    obtain_dep ⟨ξ,γ,hx,ξδ,_,_⟩ := uc.2.1 x z ⟨b,bxz,bu⟩
+    haveₛ⟨ξ,γ,hx,ξδ,_,_⟩ := uc.2.1 x z ⟨b,bxz,bu⟩
     have au := vu a ((cut a).mpr ⟨ap,x,y,ξ,γ,axy,hx,ξδ⟩)
     exact uc.1.2 x y z ⟨a,axy,au⟩ ⟨b,bxz,bu⟩
   have graph : M.IsSetFunction I r := by
@@ -63,7 +64,7 @@ theoremₛ co_lcoll_prefix_l {ω κ δ Λ B R P Q p}
   have rP : M.mem r P := (whole.1 r).mpr ⟨graph,fun x y ⟨w,wxy,wr⟩ => by
     rcases (hr w).mp wr with wp | wu
     · exact pc.2.1 x y ⟨w,wxy,wp⟩
-    · obtain_dep ⟨ξ,γ,hx,ξδ,γκ,yξ⟩ := uc.2.1 x y ⟨w,wxy,wu⟩
+    · haveₛ⟨ξ,γ,hx,ξδ,γκ,yξ⟩ := uc.2.1 x y ⟨w,wxy,wu⟩
       exact ⟨ξ,γ,hx,sub ξ ξδ,γκ,yξ⟩,
     lcoll_card_union_two_omega_l CM hw pc.2.2 uc.2.2 hr⟩
   have rn : r ≠ P := fun e => KP.mem_irrefl_d K P (e ▸ rP)
@@ -88,24 +89,24 @@ end
 private theoremₛ co_lcoll_mem_conflict_l {ω κ δ Λ B R P Q s t p u r}
     (data : Co_lcoll_mem_conflict_d I ω κ δ Λ B R P Q s t p u r)
     {G} (g : Generic_d M P Q P G) (rg : G r) : False := by
-  obtain_dep ⟨hw,hκ,sub,early,whole,ns,nt,uB,pP,rp,ru,yes,no⟩ := data
+  haveₛ⟨hw,hκ,sub,early,whole,ns,nt,uB,pP,rp,ru,yes,no⟩ := data
   let O := (lcoll_on_order_l Z whole).1
   let O₀ := (lcoll_on_order_l Z early).1
   have incl := lcoll_on_sub_l K sub early whole
   have pg := g.upward r p rg pP rp.2.2
   have ug := g.upward r u rg (incl.1 u uB) ru.2.2
-  obtain_dep ⟨U,gu,_,_,_,_,j,_,_,agree,_,_,_,_,_,_,ji,jf,_,_,vals⟩ :=
+  haveₛ⟨U,gu,_,_,_,_,j,_,_,agree,_,_,_,_,_,_,ji,jf,_,_,vals⟩ :=
     co_lcoll_factor_over_l CM hw hκ sub early whole g
   have uu := (agree u uB).mpr ug
-  obtain_dep ⟨x,vx⟩ := name_value_l (R := R) (z := B) (U := U) ns
-  obtain_dep ⟨y,vy⟩ := name_value_l (R := R) (z := B) (U := U) nt
+  haveₛ⟨x,vx⟩ := name_value_l (R := R) (z := B) (U := U) ns
+  haveₛ⟨y,vy⟩ := name_value_l (R := R) (z := B) (U := U) nt
   have value k x' (v : Qval_d M B R B U k x') : Qval_d M P Q P G k (j x') := by
-    obtain_dep ⟨a,va⟩ := name_value_l (R := Q) (z := P) (U := G) (incl.2.2.2.2 k (qval_name_l v))
+    haveₛ⟨a,va⟩ := name_value_l (R := Q) (z := P) (U := G) (incl.2.2.2.2 k (qval_name_l v))
     exact (vals k x' a v va).symm ▸ va
   have h := (qval_mem_forcing_l O Z g (value s x vx) (value t y vy)).mp ⟨p,pg,yes⟩
   have xy := (image_member_l j ji jf).mp h
-  obtain_dep ⟨a,au,mem⟩ := (qval_mem_forcing_l O₀ Z gu vx vy).mpr xy
-  obtain_dep ⟨d,du,da,du'⟩ := gu.directed a u au uu
+  haveₛ⟨a,au,mem⟩ := (qval_mem_forcing_l O₀ Z gu vx vy).mpr xy
+  haveₛ⟨d,du,da,du'⟩ := gu.directed a u au uu
   have dB := gu.proper d du
   exact no d ⟨dB.1,dB.2,du'⟩ ((regular_mem_l O₀ s t).1 a d (gu.proper a au).1 ⟨dB.1,dB.2,da⟩ mem)
 
@@ -114,14 +115,14 @@ theoremₛ co_lcoll_prefix_mem_l {ω κ δ Λ B R P Q p s t}
     (hw) (hκ : M.IsHartogsNumber I κ ω) (sub early whole pP) (ns : Name_d M B s) (nt : Name_d M B t)
     (yes : Mem_force_d M P Q P p s t) :
     ∃ v, M.mem v B ∧ Co_lcoll_prefix_d δ p v ∧ Mem_force_d M B R B v s t := by
-  obtain_dep ⟨v,vB,cut,join⟩ := fillₛ co_lcoll_prefix_l via []
+  haveₛ⟨v,vB,cut,join⟩ := co_lcoll_prefix_l via []
   refine ⟨v,vB,cut,?_⟩
   apply Classical.byContradiction
   intro no
   let O₀ := (lcoll_on_order_l Z early).1
-  obtain_dep ⟨u,uv,neg⟩ := regular_neg_witness_l (regular_mem_l O₀ s t) vB
+  haveₛ⟨u,uv,neg⟩ := regular_neg_witness_l (regular_mem_l O₀ s t) vB
     (fun e => KP.mem_irrefl_d K B (e ▸ vB)) no
-  obtain_dep ⟨r,rp,ru⟩ := join u uv
+  haveₛ⟨r,rp,ru⟩ := join u uv
   let ρ : Env M 13 := ⟨fun i => [ω,κ,δ,Λ,B,R,P,Q,s,t,p,u,r].get i,fun _ => r⟩
   let φ : Formula 1 13 := co_lcoll_mem_conflict_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)
@@ -176,20 +177,19 @@ theoremₛ co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r 
   let E := extension_l M Z L Q L G
   let ZE := preserves_zf_l O Z g
   have incl := lcoll_on_sub_l (ZF.modelsKP Z) sub middle bounded
-  obtain_dep ⟨U,gu,d,p,a,e,j,du,pg,agree,av,ev,_,_,_,_,ji,jf,jc,keep,values⟩ :=
-    (fillₛ co_lcoll_factor_over_l via [])
+  haveₛ⟨U,gu,d,p,a,e,j,du,pg,agree,av,ev,_,_,_,_,ji,jf,jc,keep,values⟩ := co_lcoll_factor_over_l via []
   let F := extension_l M Z C S C U
   let ZF₀ := preserves_zf_l Oγ Z gu
-  obtain_dep ⟨_,bγ,ebγ,bγC,top⟩ := lcoll_on_order_l Z middle
+  haveₛ⟨_,bγ,ebγ,bγC,top⟩ := lcoll_on_order_l Z middle
   have beq : bγ = b := Z.1.eq_of_same_members _ _ fun x =>
     ⟨fun h => (ebγ x h).elim,fun h => (empty x h).elim⟩
   have bU : U b := beq ▸ gu.upward d bγ du bγC (top d (gu.proper d du).1)
   have rU := (agree r rC).mpr (g.upward q r qG (incl.1 r rC) qr.2.2)
   haveₛ cv := check_map_change_l via [av]
-  obtain_dep ⟨H,vH⟩ := name_value_l (R := S) (z := C) (U := U) nμ
-  obtain_dep ⟨D,vD⟩ := name_value_l (R := S) (z := C) (U := U) ns
-  obtain_dep ⟨f,vf⟩ := name_value_l (R := S) (z := C) (U := U) nν
-  obtain_dep ⟨T,vT⟩ := name_value_l (R := S) (z := C) (U := U) nσ
+  haveₛ⟨H,vH⟩ := name_value_l (R := S) (z := C) (U := U) nμ
+  haveₛ⟨D,vD⟩ := name_value_l (R := S) (z := C) (U := U) ns
+  haveₛ⟨f,vf⟩ := name_value_l (R := S) (z := C) (U := U) nν
+  haveₛ⟨T,vT⟩ := name_value_l (R := S) (z := C) (U := U) nσ
   have image t X (v : Qval_d M C S C U t X) : Qval_d M L Q L G t (j X) := by
     obtainₛ Y from name_value_l (R := Q) (z := L) (U := G) (incl.2.2.2.2 t (qval_name_l v))
     exact (values t X Y v hY).symm ▸ hY
@@ -206,13 +206,13 @@ theoremₛ co_lcoll_bad_proj_recover_l {ω κ γ ζ C S L Q b c μ s ν σ τ r 
   rw [← jc κ] at kept
   have d' : Co_bad_projection_d (kp_pair_l (ZF.modelsKP ZE)) (e κ) (j H) (j D) (j f) (j T) :=
     jc κ ▸ (fillₛ co_bad_projection_image_l via [])
-  obtain_dep ⟨Y,vY⟩ := name_value_l (R := Q) (z := L) (U := G) nτ
+  haveₛ⟨Y,vY⟩ := name_value_l (R := Q) (z := L) (U := G) nτ
   let φ := set! (x σ τ) ⟪⌜ns_inter_stat_m⌝ₚ(x, σ, τ)⟫
   let ρ : Env M 3 := ⟨Fin.cases c (Fin.cases σ (fun _ => τ)),fun _ => L⟩
   let ξ' : Env E 3 := ⟨Fin.cases (e κ) (Fin.cases (j T) (fun _ => Y)),fun _ => Y⟩
   have h := (forcing_closed_truth_l Z O g φ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) ρ ξ'
     (Fin.cases cv' (Fin.cases (image σ T vT) (fun _ => vY)))).mp ⟨q,qG,hit⟩
-  obtain_dep ⟨X,st,sT,sY⟩ := (ns_inter_stat_sat_l ξ' (.bound 0) (.bound 1) (.bound 2)).mp h
+  haveₛ⟨X,st,sT,sY⟩ := (ns_inter_stat_sat_l ξ' (.bound 0) (.bound 1) (.bound 2)).mp h
   exact_pack ⟨e,j H,j D,j f,j T,Y,X,cv',image μ H vH,image s D vD,image ν f vf,image σ T vT,vY,d',st,sT,sY⟩
 
 /-- 在任意较长的实际坍缩中恢复同一个坏壳投影和有界平稳交。
@@ -235,12 +235,10 @@ theoremₛ co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ �
   let OL := (lcoll_on_order_l Z bounded).1
   let E := extension_l M Z P R P G
   have incl := lcoll_on_sub_l (ZF.modelsKP Z) sub' bounded whole
-  obtain_dep ⟨U,gu,d,p,a,e₀,j,du,pg,agree,av,ev₀,_,_,_,_,ji,jf,jc,keep,values⟩ :=
-    (fillₛ co_lcoll_factor_over_l via [])
+  haveₛ⟨U,gu,d,p,a,e₀,j,du,pg,agree,av,ev₀,_,_,_,_,ji,jf,jc,keep,values⟩ := co_lcoll_factor_over_l via []
   have qb := (agree q qr.1).mpr qg
-  obtain_dep ⟨a₀,H,D,f,T,Y,X,vκ,vH,vD,vf,vT,vY,old,stat,sT,sY⟩ :=
-    (fillₛ co_lcoll_bad_proj_recover_l via [])
-  obtain_dep ⟨_,b₀,eb,b₀L,top⟩ := lcoll_on_order_l Z bounded
+  haveₛ⟨a₀,H,D,f,T,Y,X,vκ,vH,vD,vf,vT,vY,old,stat,sT,sY⟩ := co_lcoll_bad_proj_recover_l via []
+  haveₛ⟨_,b₀,eb,b₀L,top⟩ := lcoll_on_order_l Z bounded
   have beq : b₀ = b := Z.1.eq_of_same_members _ _ fun x => ⟨fun h => (eb x h).elim,fun h => (empty x h).elim⟩
   have bu : U b := beq ▸ gu.upward d b₀ du b₀L (top d (gu.proper d du).1)
   have kEq : a₀ κ = a κ := by balance [qval_unique_l, check_map_change_l]
@@ -248,7 +246,7 @@ theoremₛ co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ �
     balance [Iff.mp, gval_check_map_l, ((gval_check_map_l O Z g bg e ev κ (e κ)).mpr rfl)]
   have jk : j (a κ) = e κ := (jc κ).trans eEq
   have eval t A (v : Qval_d M L Q L U t A) : Qval_d M P R P G t (j A) := by
-    obtain_dep ⟨A',v'⟩ := name_value_l (R := R) (z := P) (U := G) (incl.2.2.2.2 t (qval_name_l v))
+    haveₛ⟨A',v'⟩ := name_value_l (R := R) (z := P) (U := G) (incl.2.2.2.2 t (qval_name_l v))
     exact (values t A A' v v').symm ▸ v'
   have old' : Co_bad_projection_d (kp_pair_l (ZF.modelsKP (preserves_zf_l OL Z gu))) (a κ) H D f T :=
     kEq ▸ old
@@ -310,14 +308,14 @@ theoremₛ co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν 
   let E := extension_l M Z P J P G
   let K₀ := ZF.modelsKP Z
   have inC := lcoll_on_sub_l K₀ δγ early middle
-  obtain_dep ⟨H,D,f,T,Y,U,vH,vD,_,_,vY,pr,stat,sT,sY⟩ :=
+  haveₛ⟨H,D,f,T,Y,U,vH,vD,_,_,vY,pr,stat,sT,sY⟩ :=
     co_lcoll_bad_proj_over_l CM hw hκ γζ ζΛ middle bounded whole empty check
       (inC.2.2.2.2 μ nμ.1) (inC.2.2.2.2 s ns) nν nσ nτ rC proj qr hit g qg bg e ev
-  obtain_dep ⟨_,b₀,eb,b₀B,_⟩ := lcoll_on_order_l Z early
+  haveₛ⟨_,b₀,eb,b₀B,_⟩ := lcoll_on_order_l Z early
   have bB : M.mem b B := (Z.1.eq_of_same_members b₀ b
     (fun x => ⟨fun h => (eb x h).elim,fun h => (empty x h).elim⟩)) ▸ b₀B
   have δΛ : M.MemberSubset δ Λ := fun x hx => ζΛ x (γζ x (δγ x hx))
-  obtain_dep ⟨α,X,X₀,A,Bad,ακ,αY,bD,xK,xsmall,xC,qX,tr,read₀,small₀,pool,readA,smallA,master⟩ :=
+  haveₛ⟨α,X,X₀,A,Bad,ακ,αY,bD,xK,xsmall,xC,qX,tr,read₀,small₀,pool,readA,smallA,master⟩ :=
     co_lcoll_master_bad_pool_l CM hw hκ δΛ early whole bB κK PK VK g bg qg e ei ef ev nμ vH pr stat sT sY club
   obtain ⟨μ₀,nμ₀⟩ := ng_name_exists_l M Z B X₀
   have nt := (lcoll_on_sub_l K₀ δΛ early whole).2.2.2.2 μ₀ nμ₀.1
@@ -325,7 +323,7 @@ theoremₛ co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν 
   have eq : Z₀ = Bad := (preserves_zf_l O Z g).1.eq_of_same_members _ _ fun x =>
     (co_lcoll_pool_val_l CM O g bB bg nμ₀ vZ₀ x).trans (pool x).symm
   have vBad : Qval_d M P J P G μ₀ Bad := eq ▸ vZ₀
-  obtain_dep ⟨a,ha,_,_⟩ := zf_check_l M Z (g.proper b bg).1 α
+  haveₛ⟨a,ha,_,_⟩ := zf_check_l M Z (g.proper b bg).1 α
   have va := ev α a ha
   let φ := set! (x y z u) ⟪x ∈ y ∧ z ∈ u⟫
   have closed : φ.FreeClosed := ⟨⟨rfl,rfl⟩,rfl,rfl⟩
@@ -335,17 +333,17 @@ theoremₛ co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν 
     Fin.cases vBad (Fin.cases vD (Fin.cases va (fun _ => vY)))
   have sat : Formula.satisfies ξ φ := (Formula.satisfies_conj_iff ..).mpr
     ⟨(Formula.satisfies_mem_iff ..).mpr bD,(Formula.satisfies_mem_iff ..).mpr αY⟩
-  obtain_dep ⟨p,pg,force⟩ := (forcing_closed_truth_l Z O g φ closed ρ ξ vals).mpr sat
-  obtain_dep ⟨p₂,p₂p,p₂q,pm,lower⟩ := master p pg
+  haveₛ⟨p,pg,force⟩ := (forcing_closed_truth_l Z O g φ closed ρ ξ vals).mpr sat
+  haveₛ⟨p₂,p₂p,p₂q,pm,lower⟩ := master p pg
   have names : ∀ t : Term 4, Name_d M P (t.eval ρ) := fun t => by
     cases t with
     | free _ => exact nt
     | bound i => exact Fin.cases nt (Fin.cases (qval_name_l vD)
         (Fin.cases (qval_name_l va) (fun _ => qval_name_l vY))) i
   have fv := (forces_regular_l O Z φ ρ names).1 p p₂ (g.proper p pg).1 p₂p force
-  obtain_dep ⟨m,n⟩ := (forces_conj_l (.mem (.bound 0) (.bound 1)) (.mem (.bound 2) (.bound 3)) ρ p₂).mp fv
+  haveₛ⟨m,n⟩ := (forces_conj_l (.mem (.bound 0) (.bound 1)) (.mem (.bound 2) (.bound 3)) ρ p₂).mp fv
   have m₂ : Mem_force_d M P J P p₂ μ₀ s := by balance [Iff.mp, forces_mem_l, Z.1]
-  obtain_dep ⟨p₀,p₀B,cut,force₀⟩ := fillₛ co_lcoll_prefix_mem_l via [p₂q.1, nμ₀.1]
+  haveₛ⟨p₀,p₀B,cut,force₀⟩ := co_lcoll_prefix_mem_l via [p₂q.1, nμ₀.1]
   exact_pack ⟨α,X,X₀,A,p₂,p₀,μ₀,a,ακ,xK,xsmall,xC,qX,tr,read₀,small₀,readA,smallA,p₂q,pm,lower,nμ₀,ha,m₂,
     by balance [Iff.mp, forces_mem_l, Z.1] ,p₀B,cut,force₀⟩
 

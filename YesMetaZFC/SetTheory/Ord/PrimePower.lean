@@ -87,7 +87,7 @@ theoremₛ exists_unique_power
         ∀ other,
           ℳ.IsPrimePower 𝕀 ω one other prime exponent →
             other = power := by
-  obtain_dep ⟨power, hPower, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
+  haveₛ⟨power, hPower, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
     (hPrime.prime_isOrdinal hZF hω) (fillₛ hω.members_areOrdinals via [ZF.modelsKP hZF])
   exact ⟨power, ⟨hPrime, hExponent, hPower⟩, fun other hOther => hUnique other hOther.power_spec⟩
 /-- 固定素数和指数时，素数幂的模型内部值唯一。 -/
@@ -98,7 +98,7 @@ theoremₛ power_unique
     (hFirst : ℳ.IsPrimePower 𝕀 ω one first prime exponent)
     (hSecond : ℳ.IsPrimePower 𝕀 ω one second prime exponent) :
     first = second := by
-  obtain_dep ⟨_, _, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
+  haveₛ⟨_, _, hUnique⟩ := ZF.ordinalExponentiation_existsUnique hZF 𝕀
     (hFirst.prime_is_prime.prime_isOrdinal hZF hω) (hFirst.exponent_isOrdinal hZF hω)
   exact (hUnique first hFirst.power_spec).trans (hUnique second hSecond.power_spec).symm
 /-- 固定素数底数时，相同幂值只能来自相同指数。 -/
@@ -127,7 +127,7 @@ theoremₛ exists_unique_exponent
         ∀ other,
           ℳ.IsPrimePower 𝕀 ω one power prime other →
             other = exponent := by
-  obtain_dep ⟨exponent, hExponent⟩ := hExists
+  haveₛ⟨exponent, hExponent⟩ := hExists
   exact ⟨exponent, hExponent, fun _ hOther =>
     hOther.exponent_eq_of_power_eq hZF hω hExponent rfl⟩
 /-- 固定素数底数后，幂值相等当且仅当指数相等。 -/

@@ -21,7 +21,7 @@ theoremₛ Ed_push_d.member_l (hE : Extensional M) {X Y U f V A B}
     (h : Ed_push_d X Y U f V) (hA : M.MemberSubset A Y) (hB : FilterZF.Pull_d X f A B) :
     M.mem A V ↔ M.mem B U := by
   refine ⟨fun hA => ?_, fun hB' => (h A).mpr ⟨hA, B, hB', hB⟩⟩
-  obtain_dep ⟨C, hC, hc⟩ := ((h A).mp hA).2
+  haveₛ⟨C, hC, hc⟩ := ((h A).mp hA).2
   exact hE.eq_of_same_members C B (fun x => (hc x).trans (hB x).symm) ▸ hC
 
 /-- 任意实际函数的推前仍为全幂集上的超滤；所有集合和逆像都内部构造。 -/
@@ -41,13 +41,13 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
       refine ⟨fun _ hx => hx, X, hU.1.2.1, fun x => ?_⟩
       chaseₛ
     · intro A B hA hAB hB
-      obtain_dep ⟨C, hCU, hC⟩ := ((spec A).mp hA).2
+      haveₛ⟨C, hCU, hC⟩ := ((spec A).mp hA).2
       obtainₛ D from ed_pull_l hZF X f B
       exact (spec B).mpr ⟨hB, D, hU.1.2.2.1 C D hCU (up hAB hC hD)
         (fun x hx => ((hD x).mp hx).1), hD⟩
     · intro A B hA hB
-      obtain_dep ⟨C, hCU, hC⟩ := ((spec A).mp hA).2
-      obtain_dep ⟨D, hDU, hD⟩ := ((spec B).mp hB).2
+      haveₛ⟨C, hCU, hC⟩ := ((spec A).mp hA).2
+      haveₛ⟨D, hDU, hD⟩ := ((spec B).mp hB).2
       letₛ E := ⟪z ∈ A | z ∈ B⟫
       obtainₛ F from ed_pull_l hZF X f E
       have bound : M.MemberSubset E Y := fun x hx => ((spec A).mp hA).1 x ((hE x).mp hx).1
@@ -55,19 +55,19 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
         intro x
         refine ⟨?_, ?_⟩
         · rintro hx
-          obtain_dep ⟨hx, y, hy, hxy⟩ := (hF x).mp hx
+          haveₛ⟨hx, y, hy, hxy⟩ := (hF x).mp hx
           exact ⟨(hC x).mpr ⟨hx, y, ((hE y).mp hy).1, hxy⟩,
             (hD x).mpr ⟨hx, y, ((hE y).mp hy).2, hxy⟩⟩
         · rintro ⟨hc, hd⟩
-          obtain_dep ⟨hx, y, hy, hxy⟩ := (hC x).mp hc
-          obtain_dep ⟨_, z, hz, hxz⟩ := (hD x).mp hd
+          haveₛ⟨hx, y, hy, hxy⟩ := (hC x).mp hc
+          haveₛ⟨_, z, hz, hxz⟩ := (hD x).mp hd
           have eq := hf.2.2 x hx z (hf.bound_l hxz).2 y (hf.bound_l hxy).2 hxz hxy
           exact (hF x).mpr ⟨hx, y, (hE y).mpr ⟨hy, eq ▸ hz⟩, hxy⟩
       exact ⟨E, (spec E).mpr ⟨bound, F, FilterZF.inter_mem_d hU.1 hCU hDU inter, hF⟩,
         fun x hx => ((hE x).mp hx).1, fun x hx => ((hE x).mp hx).2⟩
   refine ⟨V, spec, FilterZF.maximal_of_decides_d (ZF.modelsKP hZF) hF ?_ ?_⟩
   · intro A hA
-    obtain_dep ⟨B, hBU, hB⟩ := ((spec A).mp hA).2
+    haveₛ⟨B, hBU, hB⟩ := ((spec A).mp hA).2
     obtainₛ x from hU.2.1 B hBU
     balance via [hB]
   · intro A B hA hB
@@ -77,9 +77,9 @@ theoremₛ ed_push_measure_l (hZF) {X Y U f}
       intro x
       refine ⟨?_, ?_⟩
       · rintro hx
-        obtain_dep ⟨hx, y, hy, hxy⟩ := (hD x).mp hx
+        haveₛ⟨hx, y, hy, hxy⟩ := (hD x).mp hx
         refine ⟨hx, fun hc => ?_⟩
-        obtain_dep ⟨_, z, hz, hxz⟩ := (hC x).mp hc
+        haveₛ⟨_, z, hz, hxz⟩ := (hC x).mp hc
         have eq := hf.2.2 x hx z (hf.bound_l hxz).2 y (hf.bound_l hxy).2 hxz hxy
         exact ((hB y).mp hy).2 (eq ▸ hz)
       · rintro ⟨hx, hc⟩
@@ -105,22 +105,22 @@ theoremₛ ed_push_complete_l (hZF) {X Y L U f V}
     refine ⟨B, ?_, ⟨A, hiA, hB⟩, ?_⟩
     · exact (h.member_l hZF.1 ((h A).mp (hF.bound_l hiA).2).1 hB).mp (hF.bound_l hiA).2
     · intro C hC
-      obtain_dep ⟨A', hiA', hC⟩ := hC
+      haveₛ⟨A', hiA', hC⟩ := hC
       have eq := hF.2.2 i hi A' (hF.bound_l hiA').2 A (hF.bound_l hiA).2 hiA' hiA
       exact hZF.1.eq_of_same_members B C fun x => (hB x).trans ((eq ▸ hC) x).symm
-  obtain_dep ⟨E, hEU, hE⟩ := hc μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
+  haveₛ⟨E, hEU, hE⟩ := hc μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
   obtainₛ A, ha := ⟪x ∈ Y | Ed_all_d(μ, V, F, x)⟫
   obtainₛ B from ed_pull_l hZF X f A
   refine ⟨A, (h.member_l hZF.1 (fun x hx => ((ha x).mp hx).1) hB).mpr
     (hU.2.2.1 E B hEU ?_ (fun x hx => ((hB x).mp hx).1)), ha⟩
   intro x hx
-  obtain_dep ⟨hxX, hxE⟩ := (hE x).mp hx
+  haveₛ⟨hxX, hxE⟩ := (hE x).mp hx
   chaseₛ [hf] at x as ⟨y, hyX, hxy⟩
   refine (hB x).mpr ⟨hxX, y, (ha y).mpr ⟨hyX, fun i hi C hCV hiC => ?_⟩, hxy⟩
   chaseₛ [hG] at i as ⟨D, hDU, hiD⟩
-  obtain_dep ⟨C', hiC', hd⟩ := ((spec i D).mp hiD).2
+  haveₛ⟨C', hiC', hd⟩ := ((spec i D).mp hiD).2
   have eq := hF.2.2 i hi C' (hF.bound_l hiC').2 C hCV hiC' hiC
-  obtain_dep ⟨_, z, hz, hxz⟩ := (hd x).mp (hxE i hi D hDU hiD)
+  haveₛ⟨_, z, hz, hxz⟩ := (hd x).mp (hxE i hi D hDU hiD)
   chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -29,7 +29,7 @@ theoremₛ Ra_delta_map_d.internal_continuity_l (hw : M.IsOmega ω) (tn : M.Tran
     (map : Ra_delta_map_d k N W σ) (bij : M.IsSetBijectionFromTo I σ N H)
     (cover : Fc_internal_d I ω H) (bt : Rd_entry_d b θ σ) (cf : M.IsCofinality I ω b) :
     Ra_image_union_d σ b θ := by
-  obtain_dep ⟨A,⟨lb,ab,un⟩,size⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
+  haveₛ⟨A,⟨lb,ab,un⟩,size⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
   chaseₛ as bn : M.mem b N
   have an : M.MemberSubset A N := fun x h => tn b bn x (ab x h)
   obtainₛ f,res := ⟪σ ↾ A⟫ using I
@@ -37,12 +37,12 @@ theoremₛ Ra_delta_map_d.internal_continuity_l (hw : M.IsOmega ω) (tn : M.Tran
   obtainₛ D,ran := ⟪ranₛ(f)⟫ via fn
   have dh : M.MemberSubset D H := fun y h =>
     ((ran y).mp h).elim fun _ e => fn.output_mem_of_pairMember e
-  obtain_dep ⟨P,ph,dp,sub⟩ := cover D dh (fillₛ ZF.range_size_l via [hw.isOrdinal k])
-  obtain_dep ⟨Q,_,qp⟩ := bij.2 P ph
+  haveₛ⟨P,ph,dp,sub⟩ := cover D dh (fillₛ ZF.range_size_l via [hw.isOrdinal k])
+  haveₛ⟨Q,_,qp⟩ := bij.2 P ph
   have low : Ra_above_d b Q := by
     intro x xb
-    obtain_dep ⟨y,ya,xy⟩ := (un x).mp xb
-    obtain_dep ⟨z,_,yz⟩ := fn.2.2 y ya
+    haveₛ⟨y,ya,xy⟩ := (un x).mp xb
+    haveₛ⟨z,_,yz⟩ := fn.2.2 y ya
     have zp := dp z ((ran z).mpr ⟨y,yz⟩)
     have image := ((res.2 y z).mp yz).2
     refine ⟨y,?_,ab y ya,xy⟩
@@ -53,8 +53,8 @@ theoremₛ Ra_delta_map_d.internal_continuity_l (hw : M.IsOmega ω) (tn : M.Tran
     transferₛ from lb.1 via map.delta using [bt,k,KP.ord0_delta_l] reading KP.ord0_sat_l
   apply map.continuous_l Z bt ot
   intro x xt
-  obtain_dep ⟨y,yp,yt,xy⟩ := high x xt
-  obtain_dep ⟨z,_,zy⟩ := bij.2 y (sub y yp)
+  haveₛ⟨y,yp,yt,xy⟩ := high x xt
+  haveₛ⟨z,_,zy⟩ := bij.2 y (sub y yp)
   balance via []
 
 theoremₛ Ra_delta_map_d.internal_sup_l (hw : M.IsOmega ω) (tn : M.TransitiveSet N)

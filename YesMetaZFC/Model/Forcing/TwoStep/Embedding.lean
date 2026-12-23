@@ -38,7 +38,7 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   obtainₛ (point) F, hFunction, edge := ⟪p ∈ P ↦ x ∈ C | KPair_d(x, p, t)⟫ using I
   case value =>
     intro p hp
-    obtain_dep ⟨y₀, hx⟩ := I.total p t
+    haveₛ⟨y₀, hx⟩ := I.total p t
     exact ⟨y₀, mem ((hP p).mp hp) hx, hx, fun _ k => kpair_unique_l M hZF.1 hx k⟩
   have hF p x : Entry_d M p x F ↔ Below_d M B R z p b ∧ KPair_d M x p t :=
     (edge p x).trans (and_congr (hP p) Iff.rfl)
@@ -48,13 +48,13 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     have hyC := mem hq hyq
     constructor
     · rintro ⟨v, hvx, hvy⟩
-      obtain_dep ⟨r, a, hvr, _, hr, _⟩ := (h.conditions v).mp hvx.1
+      haveₛ⟨r, a, hvr, _, hr, _⟩ := (h.conditions v).mp hvx.1
       have hrp := ((two_step_le_l h hvx.1 hx hvr hxp).mp hvx.2.2).1
       have hrq := ((two_step_le_l h hvx.1 hyC hvr hyq).mp hvy).1
       exact ⟨r, ⟨(hP r).mpr hr, hr.2.1, hrp.2.2⟩, hrq.2.2⟩
     · rintro ⟨r, hrp, hrq⟩
       have hr := (hP r).mp hrp.1
-      obtain_dep ⟨v, hvr, hvx⟩ := two_step_lift_l O hZF h L hT hx hxp ⟨hr.1, hr.2.1, hrp.2.2⟩
+      haveₛ⟨v, hvr, hvx⟩ := two_step_lift_l O hZF h L hT hx hxp ⟨hr.1, hr.2.1, hrp.2.2⟩
       have hm := ((two_step_mem_l h hvr).mp hvx.1).2.2
       have hs := ((two_step_mem_l h hxp).mp hx).1
       exact ⟨v, hvx, (two_step_le_l h hvx.1 hyC hvr hyq).mpr
@@ -80,7 +80,7 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     exact ⟨⟨hp.1, hp.2.1, hpq⟩, (top hp).2 t htN (top hp).1⟩
   · balance via []
   · intro x hx _
-    obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
+    haveₛ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
     refine ⟨p, (hP p).mpr hp, hp.2.1, fun q y hqy hqp => ?_⟩
     have hq := ((hF q y).mp hqy).1
     exact (cmp hx hxp hqy).mpr ⟨q, ⟨(hP q).mpr hq, hq.2.1, hqp⟩, O.refl q hq.1⟩

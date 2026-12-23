@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
 import YesMetaZFC.Model.SetTheory.Types.FlatTypePredecessor
 import YesMetaZFC.Model.SetTheory.Internal.TupleCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 前一秩层中 κ 型的完整原公式
 
@@ -104,7 +105,7 @@ private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb 
       M.PairMember Q w ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
   let φ := set! (x y z u v w) ⟪⌜tf_kappa_m⌝ₚ(w, z, v, u, x, y)⟫
-  obtain_dep ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
+  haveₛ⟨a, m, G, u, form, compile⟩ := st_tuple_bind_l hZF hω hb hw hv hn hnb φ
     (tf_kappa_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
     (Fin.cases t (Fin.cases e (Fin.cases v (Fin.cases d (fun _ => w)))))
     (Fin.cases ht (Fin.cases he (Fin.cases hv (Fin.cases hd (fun _ => hw)))))
@@ -130,7 +131,7 @@ private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb 
     (Fin.cases ft (Fin.cases fe (Fin.cases fv (Fin.cases fd (fun _ => fw)))))).trans ⟨?_, ?_⟩
   · chaseₛ
   · intro truth
-    obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
+    haveₛ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     haveₛ hδν := ZF.v_ordinal_height_l via [hδ.1]
     have hων := fun i hi => (v_ordinal_l Q hV).transitive δ hδν i (hδ.1.transitive ω hωδ i hi)
     have hHY := (ZF.v_successor_l Q hZF hV hW hs h).mpr (fp_function_rank_l Q hZF hω hV hων
@@ -147,17 +148,17 @@ theoremₛ st_kappa_build_l .. (hω hn) :
       M.IsSetFunctionFromTo Q f ω Y → (∀ i x, M.mem i n → (M.PairMember Q i x s ↔ M.PairMember Q i x f)) →
       M.PairMember Q n ω f → M.PairMember Q v n f → M.PairMember Q d δ f → M.PairMember Q e κ f → M.PairMember Q t z f →
         (Satisfies_d Q ω c' a f ↔ Tt_truth_d Q ω c n s δ D z) := by
-  obtain_dep ⟨v, hv, hvω⟩ := hω.1.2 n hn
-  obtain_dep ⟨d, hd, hdω⟩ := hω.1.2 v hvω
-  obtain_dep ⟨e, he, heω⟩ := hω.1.2 d hdω
-  obtain_dep ⟨t, ht, htω⟩ := hω.1.2 e heω
-  obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 t htω
+  haveₛ⟨v, hv, hvω⟩ := hω.1.2 n hn
+  haveₛ⟨d, hd, hdω⟩ := hω.1.2 v hvω
+  haveₛ⟨e, he, heω⟩ := hω.1.2 d hdω
+  haveₛ⟨t, ht, htω⟩ := hω.1.2 e heω
+  haveₛ⟨b, hb, hbω⟩ := hω.1.2 t htω
   have et := (hω.members_areOrdinals (ZF.modelsKP hZF) t htω).transitive e ht.predecessor_mem
   have de := (hω.members_areOrdinals (ZF.modelsKP hZF) e heω).transitive d he.predecessor_mem
   have vd := (hω.members_areOrdinals (ZF.modelsKP hZF) d hdω).transitive v hd.predecessor_mem
   have tb := (hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive t hb.predecessor_mem
   have nb := tb n (et n (de n (vd n hv.predecessor_mem)))
-  obtain_dep ⟨a, m, G, u, form, read⟩ := st_kappa_slots_l hZF hω hbω nb
+  haveₛ⟨a, m, G, u, form, read⟩ := st_kappa_slots_l hZF hω hbω nb
     (tb v (et v (de v hd.predecessor_mem))) (tb d (et d he.predecessor_mem))
     (tb e ht.predecessor_mem) hb.predecessor_mem hn ((hω.members_areOrdinals (ZF.modelsKP hZF) b hbω).transitive n nb)
   balance via []

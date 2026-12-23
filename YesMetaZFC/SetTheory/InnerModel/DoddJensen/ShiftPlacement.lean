@@ -19,11 +19,11 @@ include hw wd reg club top
 theoremₛ Dj_club_top_d.place_l {H S} (oa : M.IsOrdinal a)
     (ly : Ja_value_d F a Y) (cut : Ra_cut_d F Y W) (s : Fs_layer_d k ω δ Y H S) :
     M.mem a b ∧ M.mem Y D ∧ M.mem W D := by
-  obtain_dep ⟨c, oc, ac⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨T, lt⟩ := ja_value_exists_l K F c
+  haveₛ⟨c, oc, ac⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨T, lt⟩ := ja_value_exists_l K F c
   haveₛ step := ja_successor_l via [K]
-  obtain_dep ⟨P, trace, it⟩ := fillₛ fs_step_iterable_l via []
-  obtain_dep ⟨ob, ld, _, _, max⟩ := top
+  haveₛ⟨P, trace, it⟩ := fs_step_iterable_l via []
+  haveₛ⟨ob, ld, _, _, max⟩ := top
   have cb := max c ⟨oc,T,P,it,trace,lt,(it.stage_l Z).index⟩
   have ab := cb a ac.predecessor_mem
   have yd := ja_value_mem_l K ab ly ld
@@ -31,7 +31,7 @@ theoremₛ Dj_club_top_d.place_l {H S} (oa : M.IsOrdinal a)
 
 theoremₛ Dj_iterate_d.placed_l (ux : M.MemberSubset U X) (p : Dj_iterate_d k κ X U δ δ Y W)
     (oa ly cut) : M.mem a b ∧ M.mem Y D ∧ M.mem W D := by
-  obtain_dep ⟨_,_,_,_,shift,_⟩ := p.shift_l Z hw wd reg ux
+  haveₛ⟨_,_,_,_,shift,_⟩ := p.shift_l Z hw wd reg ux
   balance [top.place_l]
 
 end YesMetaZFC.SetTheory.InnerModel

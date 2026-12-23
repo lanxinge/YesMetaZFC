@@ -12,14 +12,14 @@ theoremₛ Dj_succ_d.seed_l (Z : M.Models ZF) {D X U b Y V j A B}
     (next : Dj_succ_d D X U b Y V j) (stage : Dj_stage_d D X U)
     (AB : Rd_entry_d A B j) (sub : M.MemberSubset A D) : M.mem A U ↔ M.mem D B := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨a, oa, ha⟩ := stage.level
+  haveₛ⟨a, oa, ha⟩ := stage.level
   have tr := ja_value_trans_l (ZF.models_kpi_l Z) ha
-  obtain_dep ⟨R, G, c, p, C, T, F, raw, iso, _, fn, _, read⟩ := next
+  haveₛ⟨R, G, c, p, C, T, F, raw, iso, _, fn, _, read⟩ := next
   have h := (rp_model0_iff_l k).mp raw.2.2.2
   have hA := (fn.bound_l AB).1
-  obtain_dep ⟨f, J, _, _, id, fJ, JD, _, _, _⟩ :=
+  haveₛ⟨f, J, _, _, id, fJ, JD, _, _, _⟩ :=
     dj_seed_l Z oa ha stage.ordinal stage.index stage.ultra stage.normal stage.tails raw.2.1 raw.2.2.1 h iso
-  obtain_dep ⟨K, ⟨g, gK, val⟩, KB⟩ := ((read A B).mp AB).2
+  haveₛ⟨K, ⟨g, gK, val⟩, KB⟩ := ((read A B).mp AB).2
   have funG := h.map.functions g (by chaseₛ [h.map.projection])
   have edge : Rd_entry_d J K T ↔ ∃ H, M.mem H U ∧ M.MemberSubset H A := by
     refine (h.relation f g J K fJ gK).trans (exists_congr fun H => and_congr_right fun hH => ?_)

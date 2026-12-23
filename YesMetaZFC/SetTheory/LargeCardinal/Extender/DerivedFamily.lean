@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedAgreement
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从共同低层上的图导出长测度族
 
@@ -29,9 +30,9 @@ include map
 private theoremₛ ed_diff_l (ff : Ed_filter_d I π a D U) (cl : Rd_closed_d V)
     (pv : M.mem P V) (qv : M.mem Q V) (pd : M.MemberSubset P D) (qd : M.MemberSubset Q D)
     (diff : Rd_fun_d .diff P Q P R) : M.mem R U ↔ M.mem P U ∧ ¬ M.mem Q U := by
-  obtain_dep ⟨S,_,ps⟩ := map.inject.1.2.2 P pv
-  obtain_dep ⟨T,_,qt⟩ := map.inject.1.2.2 Q qv
-  obtain_dep ⟨B,_,rb⟩ := map.inject.1.2.2 R (cl .diff P Q P pv qv pv R diff)
+  haveₛ⟨S,_,ps⟩ := map.inject.1.2.2 P pv
+  haveₛ⟨T,_,qt⟩ := map.inject.1.2.2 Q qv
+  haveₛ⟨B,_,rb⟩ := map.inject.1.2.2 R (cl .diff P Q P pv qv pv R diff)
   have im : Rd_fun_d .diff S T S B := by
     transferₛ from diff via map.delta using [ps,qt,ps,rb,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
   have rd : M.MemberSubset R D := fun x h => pd _ ((diff x).mp h).1
@@ -44,15 +45,15 @@ theoremₛ Ed_filter_d.source_l (cl) (dd : Rd_entry_d D D' π)
   have dv := map.inject.1.input_mem_of_pairMember dd
   have small t (h : M.mem t U) := ((ff t).mp h).1
   have inside t (h : M.mem t U) : M.mem t V := by
-    obtain_dep ⟨_,_,e,_⟩ := (ff t).mp h
+    haveₛ⟨_,_,e,_⟩ := (ff t).mp h
     exact map.inject.1.input_mem_of_pairMember e
   have top := (ff D).mpr ⟨fun _ h => h,D',dd,ad⟩
   refine ⟨⟨small,top,?_⟩,?_,?_,?_⟩
   · intro P Q pu qu
     have pv := inside _ pu
     have qv := inside _ qu
-    obtain_dep ⟨T,tv,diff⟩ := cl.exists_l k .diff pv qv pv
-    obtain_dep ⟨R,_,meet⟩ := cl.exists_l k .diff pv tv pv
+    haveₛ⟨T,tv,diff⟩ := cl.exists_l k .diff pv qv pv
+    haveₛ⟨R,_,meet⟩ := cl.exists_l k .diff pv tv pv
     have pd := small _ pu
     have td : M.MemberSubset T D := fun x h => pd _ ((diff x).mp h).1
     have no (tu : M.mem T U) := ((ed_diff_l Z map ff cl pv qv pd (small _ qu) diff).mp tu).2 qu
@@ -60,7 +61,7 @@ theoremₛ Ed_filter_d.source_l (cl) (dd : Rd_entry_d D D' π)
       fun x h => Classical.byContradiction fun g =>
         ((meet x).mp h).2 ((diff x).mpr ⟨((meet x).mp h).1,g⟩)⟩
   · intro P pu
-    obtain_dep ⟨_,Q,pq,aq⟩ := (ff P).mp pu
+    haveₛ⟨_,Q,pq,aq⟩ := (ff P).mp pu
     apply Classical.byContradiction
     intro bad
     have zero : Num_d 0 P := fun x h => bad ⟨x,h⟩
@@ -68,8 +69,8 @@ theoremₛ Ed_filter_d.source_l (cl) (dd : Rd_entry_d D D' π)
       transferₛ from zero via map.delta using [pq,num0_delta_l,num0_closed_l 0 (.bound 0 : Term 1) rfl] reading num0_sat_l
     exact empty a aq
   · intro P Q pu qv qd pq
-    obtain_dep ⟨_,S,ps,as'⟩ := (ff P).mp pu
-    obtain_dep ⟨T,_,qt⟩ := map.inject.1.2.2 Q qv
+    haveₛ⟨_,S,ps,as'⟩ := (ff P).mp pu
+    haveₛ⟨T,_,qt⟩ := map.inject.1.2.2 Q qv
     have st : M.MemberSubset S T := by
       transferₛ from pq via map.delta using [ps,qt] reading Formula.satisfies_subset_iff
     exact (ff Q).mpr ⟨qd,T,qt,st a as'⟩
@@ -80,7 +81,7 @@ theoremₛ Ed_filter_d.source_l (cl) (dd : Rd_entry_d D D' π)
 omit map in
 theoremₛ Es_family_d.filter_l (sp : Ep_space_d d n D) (fn : Fn0_d n ζ a)
     (fam : Es_family_d I π d ζ S F) (au : Rd_entry_d a U F) : Ed_filter_d I π a D U := by
-  obtain_dep ⟨_,m,E,g,h,cut⟩ := (fam.2.2 a U).mp au
+  haveₛ⟨_,m,E,g,h,cut⟩ := (fam.2.2 a U).mp au
   obtain rfl := fn.domain_eq_l Z.1 g
   exact Z.1.eq_of_same_members E D (fun x => (h x).trans (sp x).symm) ▸ cut
 
@@ -88,25 +89,25 @@ omit map in
 theoremₛ Es_family_d.trace_l (seq : Fseq_space_d I ω ζ S) (fam)
     (V : M.Domain) : Eg_trace_d ω d ζ V π F := by
   intro n nw a inj x _
-  obtain_dep ⟨D,space⟩ := ZF.exists_functionSpace Z I n d
+  haveₛ⟨D,space⟩ := ZF.exists_functionSpace Z I n d
   have sp : Ep_space_d d n D := fun s => (space s).trans ⟨fn0_of_function_l k,fn0_function_l k⟩
   have sub : M.MemberSubset x D ↔ Eg_arity_d d n x := ⟨fun h s sx => (sp s).mp (h _ sx),
     fun h s sx => (sp s).mpr (h _ sx)⟩
-  obtain_dep ⟨U,au⟩ := (fam.2.1 a).mp ((seq a).mpr ⟨n,nw,fn0_function_l k inj.1⟩)
+  haveₛ⟨U,au⟩ := (fam.2.1 a).mp ((seq a).mpr ⟨n,nw,fn0_function_l k inj.1⟩)
   have read := fam.filter_l Z sp inj.1 au
   refine Iff.trans ?_ ((read x).trans (and_congr sub Iff.rfl))
   exact ⟨fun ⟨Q,aq,xq⟩ => fam.1.2 a Q U aq au ▸ xq,fun xu => ⟨U,au,xu⟩⟩
 
 variable (hw : M.IsOmega ω) (src : Eg_source_d ω d V)
-    (dz : Rd_entry_d d ζ π) (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F)
+    (dz : Rd_entry_d d δ π) (seq : Fseq_space_d I ω ζ S) (fam : Es_family_d I π d ζ S F)
 include hw src dz seq fam
 
-theoremₛ Es_family_d.measures_l : Em_source_d ω d ζ V F := by
+theoremₛ Es_family_d.measures_l (sub : M.MemberSubset ζ δ) : Em_source_d ω d ζ V F := by
   refine ⟨fun n a nw fn => (fam.2.1 a).mp ((seq a).mpr ⟨n,nw,fn0_function_l k fn⟩),fam.1.2,?_⟩
   intro a U au
-  obtain_dep ⟨n,nw,fn⟩ := (seq a).mp (((fam.2.2 a U).mp au).1)
-  obtain_dep ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw map dz nw
+  haveₛ⟨n,nw,fn⟩ := (seq a).mp (((fam.2.2 a U).mp au).1)
+  haveₛ⟨D,D',_,sp,dd,sp'⟩ := src.spaces_l Z hw map dz nw
   have f := fn0_of_function_l k fn
-  exact ⟨n,D,nw,f,sp,(fam.filter_l Z sp f au).source_l Z map src.closed dd ((sp' a).mpr f)⟩
+  exact ⟨n,D,nw,f,sp,(fam.filter_l Z sp f au).source_l Z map src.closed dd ((sp' a).mpr (f.mono_target_l sub))⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

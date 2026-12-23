@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Card.Properties.SuccessorRegularity
 import YesMetaZFC.SetTheory.Card.Cofinality.RangeBound
 import YesMetaZFC.SetTheory.Card.InfiniteBound
 import YesMetaZFC.Model.SetTheory.TransfiniteChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同时控制高共尾度序数上的迹
 
@@ -40,8 +41,8 @@ theoremₛ Fc_high_d.of_bound_l {μ δ} (lim : M.IsLimitOrdinal δ)
     (h : ∀ D, M.MemberSubset D δ → M.CardinalLessOrEqual I D μ → M.IsBoundedSubsetOfOrdinal D δ) :
     Fc_high_d I μ δ := by
   intro D sub small
-  obtain_dep ⟨a, ad, low⟩ := (h D sub small).exists_bound
-  obtain_dep ⟨b, bd, ab⟩ := lim.2.2 a ad
+  haveₛ⟨a, ad, low⟩ := (h D sub small).exists_bound
+  haveₛ⟨b, bd, ab⟩ := lim.2.2 a ad
   exact ⟨b, bd, fun x hx => (low x hx).elim (fun eq => eq.symm ▸ ab)
     ((lim.1.mem bd).transitive a ab x)⟩
 
@@ -89,17 +90,17 @@ theoremₛ fc_upper_l {U} (tr : M.TransitiveSet X) (ux : M.MemberSubset U X)
       ∀ a, Fc_seen_d I R a → Fc_high_d I μ a → ∃ b, M.mem b S ∧ Fc_above_d I R a b := by
   obtainₛ P, read := ⟪a ∈ U | Fc_high_d(μ, a)⟫ using I
   have small {D} (sub : M.MemberSubset D U) : M.CardinalLessOrEqual I D μ := by
-    obtain_dep ⟨g, gi⟩ := um
+    haveₛ⟨g, gi⟩ := um
     obtainₛ f, fi := ⟪D ↪ U⟫ using I
     balance [ZF.exists_compositionInjection Z]
   let ψ : BinarySchema 1 := {code := closedₛ fc_above_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   have sat a b : ψ.denote ρ a b ↔ Fc_above_d I R a b := readₛ fc_above_sat_l I ..
-  obtain_dep ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C ψ ρ (X := P) (Y := X) (by
+  haveₛ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C ψ ρ (X := P) (Y := X) (by
     intro a ha
     obtain ⟨au, high⟩ := (read a).mp ha
     obtainₛ D, hd := ⟪z ∈ U | z ∈ a⟫
-    obtain_dep ⟨b, ba, db⟩ := high D (fun x hx => ((hd x).mp hx).2) (small (fun x hx => ((hd x).mp hx).1))
+    haveₛ⟨b, ba, db⟩ := high D (fun x hx => ((hd x).mp hx).2) (small (fun x hx => ((hd x).mp hx).1))
     exact ⟨b, tr a (ux a au) b ba, (sat a b).mpr ⟨ba, fun x xa xs =>
       db x ((hd x).mpr ⟨(seen x).mpr xs, xa⟩)⟩⟩)
   obtainₛ S, hs := ⟪ranₛ(f)⟫
@@ -115,14 +116,14 @@ private theoremₛ fc_raise_l (tr) (ax : M.MemberSubset A X)
     (am : M.CardinalLessOrEqual I A μ) (fn : M.IsSetFunctionFromTo I K D X)
     (tm : M.CardinalLessOrEqual I T μ) (im seq rows) :
     ∃ Y, Fc_raise_d I ω μ X A T K R Y := by
-  obtain_dep ⟨_, U, _, _, ux, um, seen⟩ := fillₛ fc_prefix_l via []
-  obtain_dep ⟨S, sx, sm, upper⟩ := fillₛ fc_upper_l via []
+  haveₛ⟨_, U, _, _, ux, um, seen⟩ := fc_prefix_l via []
+  haveₛ⟨S, sx, sm, upper⟩ := fc_upper_l via []
   obtainₛ B, hb := ⟪A ∪ U⟫
   obtainₛ E, he := ⟪B ∪ S⟫
   haveₛ em := ZF.infinite_union_two_l via [Z, ZF.infinite_union_two_l I Z hw inf am um hb]
   have ex : M.MemberSubset E X := fun x hx =>
     ((he x).mp hx).elim (fun xb => ((hb x).mp xb).elim (ax x) (ux x)) (sx x)
-  obtain_dep ⟨_, _, Y, _, _, _, _, _, h⟩ := ZF.fc_hull_chain_l I Z hw (T := T) fn ex
+  haveₛ⟨_, _, Y, _, _, _, _, _, h⟩ := ZF.fc_hull_chain_l I Z hw (T := T) fn ex
   have by' : M.MemberSubset B Y := fun x hx => h.1 x ((he x).mpr (.inl hx))
   refine ⟨Y, h.2.1, fun x hx => by' x ((hb x).mpr (.inl hx)),
     by balance [ZFC.fc_hull_bound_l] , h.2.2.1,
@@ -141,11 +142,11 @@ theoremₛ fc_seen_bound_l {θ H L} (reg : M.IsRegularCardinal I θ)
   let φ : BinarySchema 1 := {code := closedₛ fc_enter_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   have sat x i : φ.denote ρ x i ↔ Fc_enter_d I R x i := readₛ fc_enter_sat_l I ..
-  obtain_dep ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ (X := L) (Y := θ) (by
+  haveₛ⟨f, fn, sel⟩ := ZFC.uniformize_formula_l I C φ ρ (X := L) (Y := θ) (by
     intro x hx
-    obtain_dep ⟨i, B, ib, xb⟩ := (seen x).mp (lh x hx)
+    haveₛ⟨i, B, ib, xb⟩ := (seen x).mp (lh x hx)
     exact ⟨i, (seq.2.2 i).mpr ⟨B, ib⟩, (sat x i).mpr ⟨B, ib, xb⟩⟩)
-  obtain_dep ⟨i, it, low⟩ := ZF.ord_range_bound_l I Z reg wt lw fn
+  haveₛ⟨i, it, low⟩ := ZF.ord_range_bound_l I Z reg wt lw fn
   exact ⟨i, it, fun x hx => (low.2.2 x hx).imp fun j hj => ⟨hj.1, (sat x j).mp (sel x j hj.2)⟩⟩
 
 include C hw in
@@ -160,13 +161,13 @@ theoremₛ ZFC.fc_seen_trace_l {θ H} (reg wt)
   have eh : M.MemberSubset E H := fun x xe => ((he x).mp xe).elim (dh x) (fun eq => eq.symm ▸ ah)
   have ew := ZF.infinite_insert_l I Z hw
     ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ p => p)⟩ dw he
-  obtain_dep ⟨i, it, low⟩ := fillₛ fc_seen_bound_l via [ew]
-  obtain_dep ⟨B, ib⟩ := (seq.2.2 i).mp it
-  obtain_dep ⟨S, sr, raise⟩ := read ib
+  haveₛ⟨i, it, low⟩ := fc_seen_bound_l via [ew]
+  haveₛ⟨B, ib⟩ := (seq.2.2 i).mp it
+  haveₛ⟨S, sr, raise⟩ := read ib
   have prior x (xe : M.mem x E) : Fc_seen_d I S x := by
-    obtain_dep ⟨j, ji, Y, jy, xy⟩ := low x xe
+    haveₛ⟨j, ji, Y, jy, xy⟩ := low x xe
     exact ⟨j, Y, (sr.2 j Y).mpr ⟨ji, jy⟩, xy⟩
-  obtain_dep ⟨b, bb, ba, up⟩ := raise a (prior a ((he a).mpr (.inr rfl))) high
+  haveₛ⟨b, bb, ba, up⟩ := raise a (prior a ((he a).mpr (.inr rfl))) high
   exact ⟨b, ba, (seen b).mpr ⟨i, B, ib, bb⟩, fun x xd =>
     up x (da x xd) (prior x ((he x).mpr (.inl xd)))⟩
 
@@ -175,7 +176,7 @@ include C hw inf in
 theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
     ∃ H, M.MemberSubset A H ∧ M.MemberSubset H X ∧ M.CardinalLessOrEqual I H μ ∧ Fc_closed_d I ω T K H ∧
       ∀ a, M.mem a H → Fc_high_d I μ a → Fc_countable_trace_d I ω a H := by
-  obtain_dep ⟨θ, ht⟩ := ZF.exists_hartogsNumber Z I ω
+  haveₛ⟨θ, ht⟩ := ZF.exists_hartogsNumber Z I ω
   have wt := (ht.2 ω (hw.isOrdinal k)).mpr (ZF.exists_inclusionInjection Z I (fun _ p => p))
   have reg := ZFC.hartogs_regular_l I C hw
     ⟨ZF.omega_cardinal_l I Z hw, ZF.exists_inclusionInjection Z I (fun _ p => p)⟩ ht
@@ -190,38 +191,38 @@ theoremₛ ZFC.fc_high_hull_l (wm : M.mem ω μ) (tr ax am fn tm) :
   have sat s y : φ.denote ρ s y ↔ Fc_raise_d I ω μ X A T K s y := readₛ fc_raise_sat_l I Z.1 ..
   have read {i R} (seq : M.IsRecursiveSequence I (φ.denote ρ) R i) {j Y} (jy : M.PairMember I j Y R) :
       ∃ S, M.IsRestrictionOf I S R j ∧ Fc_raise_d I ω μ X A T K S Y := by
-    obtain_dep ⟨S, rs, sy⟩ := seq.2 j ((seq.1.2.2 j).mpr ⟨Y, jy⟩) Y jy
+    haveₛ⟨S, rs, sy⟩ := seq.2 j ((seq.1.2.2 j).mpr ⟨Y, jy⟩) Y jy
     exact ⟨S, rs, (sat S Y).mp sy⟩
   have rows {i R} (seq : M.IsRecursiveSequence I (φ.denote ρ) R i) j Y (jy : M.PairMember I j Y R) :
       M.MemberSubset Y X ∧ M.CardinalLessOrEqual I Y μ :=
     (read seq jy).elim fun _ h => ⟨h.2.1, h.2.2.2.1⟩
-  obtain_dep ⟨R, rs⟩ := ZFC.transfinite_dependent_choice_l I C hw ht.1 φ ρ (by
+  haveₛ⟨R, rs⟩ := ZFC.transfinite_dependent_choice_l I C hw ht.1 φ ρ (by
     intro i R it seq
     exact (fc_raise_l I C hw inf tr ax am fn tm (fun j hj => sub j (ht.1.transitive i it j hj))
       seq.1 (rows seq)).imp fun Y h => (sat R Y).mpr h)
-  obtain_dep ⟨L, H, ran, hu, hx, hm, seen⟩ := fc_prefix_l I C hw inf sub rs.1 (rows rs)
+  haveₛ⟨L, H, ran, hu, hx, hm, seen⟩ := fc_prefix_l I C hw inf sub rs.1 (rows rs)
   have inc {i j B Y} (ij : M.mem i j) (ib : M.PairMember I i B R) (jy : M.PairMember I j Y R) :
       M.MemberSubset B Y := by
-    obtain_dep ⟨S, sr, raise⟩ := read rs jy
+    haveₛ⟨S, sr, raise⟩ := read rs jy
     exact fun x xb => raise.2.2.2.2.1 x ⟨i, B, (sr.2 i B).mpr ⟨ij, ib⟩, xb⟩
-  obtain_dep ⟨Y, wy⟩ := (rs.1.2.2 ω).mp wt
-  obtain_dep ⟨_, _, first⟩ := read rs wy
+  haveₛ⟨Y, wy⟩ := (rs.1.2.2 ω).mp wt
+  haveₛ⟨_, _, first⟩ := read rs wy
   refine ⟨H, fun x xa => (seen x).mpr ⟨ω, Y, wy, first.2.1 x xa⟩, hx, hm,
     ZF.fc_directed_union_l I Z hw ⟨Y, (ran Y).mpr ⟨ω, wy⟩⟩ hu ?_ ?_, ?_⟩
   · intro B E bl el
-    obtain_dep ⟨i, ib⟩ := (ran B).mp bl
-    obtain_dep ⟨j, je⟩ := (ran E).mp el
+    haveₛ⟨i, ib⟩ := (ran B).mp bl
+    haveₛ⟨j, je⟩ := (ran E).mp el
     rcases ht.1.compare_eq_l Z.1 ((rs.1.2.2 i).mpr ⟨B, ib⟩) ((rs.1.2.2 j).mpr ⟨E, je⟩) with eq | lt | gt
     · have be := rs.1.2.1.2 j B E (eq ▸ ib) je
       exact ⟨E, el, be ▸ fun _ h => h, fun _ h => h⟩
     · exact ⟨E, el, inc lt ib je, fun _ h => h⟩
     · exact ⟨B, bl, fun _ h => h, inc gt je ib⟩
   · intro B bl
-    obtain_dep ⟨i, ib⟩ := (ran B).mp bl
+    haveₛ⟨i, ib⟩ := (ran B).mp bl
     balance via [read rs ib]
   · apply ZFC.fc_seen_trace_l I C hw reg wt rs.1 seen
     intro i Y iy
-    obtain_dep ⟨S,sr,raise⟩ := read rs iy
+    haveₛ⟨S,sr,raise⟩ := read rs iy
     balance [raise.2.2.2.2.2]
 
 end YesMetaZFC.SetTheory

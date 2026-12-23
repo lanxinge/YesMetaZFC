@@ -34,7 +34,7 @@ theoremₛ Dj_predicate_gap_d.restrict_l (hw : M.IsOmega ω)
     (m : Lr_map_d k ω B j Φ) (g : Dj_predicate_gap_d i R κ η j L N a X Y) :
     ∃ r, M.IsRestrictionOf I r j L ∧ Dj_gap_map_d k ω R η L a X Y N r := by
   obtainₛ r,res := ⟪j ↾ L⟫ using I
-  obtain_dep ⟨_,_,_,_,_,_,_,_,map,_⟩ := m.graph
+  haveₛ⟨_,_,_,_,_,_,_,_,map,_⟩ := m.graph
   have fn := res.isSetFunctionFromTo map.1.1 (m.trans L (m.src_l g.move))
   have part {x y} (h : Rd_entry_d x y r) := (res.2 x y).mp h
   have into := (fn0_of_function_l k fn).retarget_l (C := N) fun _ _ xy =>
@@ -47,9 +47,9 @@ theoremₛ Dj_predicate_gap_d.restrict_l (hw : M.IsOmega ω)
 theoremₛ Ja_member_d.bounded_gap_l (hw) (oe : M.IsOrdinal η) (le : Ja_value_d R η L)
     (be : M.mem b η) (low : Ra_bounded_d b x) (mem : Ja_member_d R x) (out : ¬ M.mem x L) :
     ∃ a X Y, Ra_first_gap_d R η L a X Y := by
-  obtain_dep ⟨α,T,oa,lt,xt⟩ := mem
-  obtain_dep ⟨β,lim,ab⟩ := kp_ordinal_limit_above_l k (ZF.separates_l Z) hw oa
-  obtain_dep ⟨U,lu⟩ := ja_value_exists_l K R β
+  haveₛ⟨α,T,oa,lt,xt⟩ := mem
+  haveₛ⟨β,lim,ab⟩ := kp_ordinal_limit_above_l k (ZF.separates_l Z) hw oa
+  haveₛ⟨U,lu⟩ := ja_value_exists_l K R β
   have xu := ja_value_mono_l K (lim.1.transitive α ab) lt lu x xt
   balance via [(fillₛ ra_first_gap_l via [])]
 

@@ -121,12 +121,12 @@ theoremₛ functional (hℳ)
   | orderedPairReverse =>
     cases args with | cons input tail =>
     cases tail
-    obtain_dep ⟨left, hLeft, hLeftUnique⟩ := PureRelationFunctions.functional hℳ .leftProjection (.cons input .nil)
-    obtain_dep ⟨right, hRight, hRightUnique⟩ := PureRelationFunctions.functional hℳ .rightProjection (.cons input .nil)
-    obtain_dep ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ right left
+    haveₛ⟨left, hLeft, hLeftUnique⟩ := PureRelationFunctions.functional hℳ .leftProjection (.cons input .nil)
+    haveₛ⟨right, hRight, hRightUnique⟩ := PureRelationFunctions.functional hℳ .rightProjection (.cons input .nil)
+    haveₛ⟨output, hOutput⟩ := PureKuratowski.exists_code hℳ right left
     refine ⟨output, (reverse_graph_correct output input).mpr ⟨left, right, hLeft, hRight, hOutput⟩, ?_⟩
     intro other hOther
-    obtain_dep ⟨otherLeft, otherRight, hOtherLeft, hOtherRight, hOtherCode⟩ := (reverse_graph_correct other input).mp hOther
+    haveₛ⟨otherLeft, otherRight, hOtherLeft, hOtherRight, hOtherCode⟩ := (reverse_graph_correct other input).mp hOther
     have hLeftEq := hLeftUnique otherLeft hOtherLeft
     have hRightEq := hRightUnique otherRight hOtherRight
     subst otherLeft; subst otherRight

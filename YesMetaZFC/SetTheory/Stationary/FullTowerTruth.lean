@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Stationary.FullPartition
 import YesMetaZFC.SetTheory.Stationary.FullTowerRank
 import YesMetaZFC.SetTheory.Stationary.FullTowerQuotient
 import YesMetaZFC.SetTheory.CollectionChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_FullTowerFormula
 /-! # 原始塔代表上的实际逐点公式
@@ -187,13 +188,13 @@ theoremₛ ft_decides_refine_l (hZF : M.Models ZF) {ω δ V a}
       Ft_cond_d I ω V b ∧ M.MemberSubset b a ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
   obtainₛ B from ZF.separation_exists_d hZF φ ρ a
   letₛ C := ⟪z ∈ a | z ∉ B⟫
-  obtain_dep ⟨haV, X, S, hX, stationary⟩ := ha
+  haveₛ⟨haV, X, S, hX, stationary⟩ := ha
   have hba : M.MemberSubset B a := fun z hz => ((hB z).mp hz).1
   have hca : M.MemberSubset C a := fun z hz => ((hC z).mp hz).1
   rcases (fillₛ fs_partition_l via []) with hb | hc
-  · obtain_dep ⟨cond, below⟩ := ft_stationary_refine_l I hZF hω hV ⟨haV, X, S, hX, stationary⟩ hX hba hb
+  · haveₛ⟨cond, below⟩ := ft_stationary_refine_l I hZF hω hV ⟨haV, X, S, hX, stationary⟩ hX hba hb
     exact ⟨B, cond, hba, below, Or.inl (fun z hz => ((hB z).mp hz).2)⟩
-  · obtain_dep ⟨cond, below⟩ := ft_stationary_refine_l I hZF hω hV ⟨haV, X, S, hX, stationary⟩ hX hca hc
+  · haveₛ⟨cond, below⟩ := ft_stationary_refine_l I hZF hω hV ⟨haV, X, S, hX, stationary⟩ hX hca hc
     exact ⟨C, cond, hca, below, Or.inr (fun z hz ht => ((hC z).mp hz).2 ((hB z).mpr ⟨hca z hz, ht⟩))⟩
 
 /-- 决定条件的全体是模型内实际集合。 -/
@@ -216,16 +217,16 @@ theoremₛ ft_generic_decides_l (hZF) {ω δ V P R a}
     {G} (generic : Generic_d M P R P G) (ha : G a)
     {n} (φ ρ) :
     ∃ b, G b ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
-  obtain_dep ⟨D, read⟩ := ft_decides_set_l hZF φ ρ P a
+  haveₛ⟨D, read⟩ := ft_decides_set_l hZF φ ρ P a
   have dense : Dense_d M P R P (fun b => M.mem b D) a := by
     intro q hq
-    obtain_dep ⟨b, hb, sub, below, decided⟩ := fillₛ ft_decides_refine_l via [φ, ρ, carrier.valid q hq.1]
+    haveₛ⟨b, hb, sub, below, decided⟩ := ft_decides_refine_l via [φ, ρ, carrier.valid q hq.1]
     haveₛ hbp := carrier.subset via [hq.1]
     have hqa := ((order q a).mp hq.2.2).2.2
     exact ⟨b, ⟨hbp, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hbp),
       (order b q).mpr ⟨hbp, hq.1, below⟩⟩,
       (read b).mpr ⟨hbp, ft_le_trans_l hZF.1 below hqa, decided⟩⟩
-  obtain_dep ⟨b, hb, hd⟩ := generic.meets a ha D dense
+  haveₛ⟨b, hb, hd⟩ := generic.meets a ha D dense
   balance via []
 
 omit I in
@@ -241,10 +242,10 @@ theoremₛ ft_witness_function_l (hZFC : M.Models ZFC) {n} {G}
           Definitional.Semantics.satisfies Semantics.interpretation
             (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ := by
   let hKP := ZF.modelsKP (ZFC.models_zf_l hZFC)
-  obtain_dep ⟨B, f, hf, graph⟩ := ZFC.collect_choice_l (kp_pair_l hKP) hZFC
+  haveₛ⟨B, f, hf, graph⟩ := ZFC.collect_choice_l (kp_pair_l hKP) hZFC
     (ft_witness_schema_m φ hφ) (ft_parameter_env_l hKP r o) a (by
       intro z hz
-      obtain_dep ⟨w, hw, x, hx⟩ := total z hz
+      haveₛ⟨w, hw, x, hx⟩ := total z hz
       have eq : (⟨w, fun _ => o⟩ : Env M n).push x = (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) := by
         apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
         rowₛ

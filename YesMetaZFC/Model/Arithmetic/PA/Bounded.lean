@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Arithmetic.PA.FiniteClosure.Model
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界算术表达式的内部求值 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Bounded
@@ -69,15 +70,15 @@ theoremₛ Expr.total (p : Expr) (ρ) : ∃ v, p.value ρ v := by
   | zero => exact ⟨Z,rfl⟩
   | head => exact ⟨ρ 0,rfl⟩
   | shift p ih => exact ih _
-  | succ p ih => obtain_dep ⟨x,hx⟩ := ih ρ; exact ⟨_,x,hx,rfl⟩
+  | succ p ih => haveₛ⟨x,hx⟩ := ih ρ; exact ⟨_,x,hx,rfl⟩
   | bin o p q hp hq =>
-    obtain_dep ⟨x,hx⟩ := hp ρ
-    obtain_dep ⟨y,hy⟩ := hq ρ
+    haveₛ⟨x,hx⟩ := hp ρ
+    haveₛ⟨y,hy⟩ := hq ρ
     have e : ∃ v, o.value x y v := by
       cases o <;> first | exact ⟨_,rfl⟩ | exact bit_exists _
     exact e.imp (fun _ hv => ⟨x,y,hx,hy,hv⟩)
   | ex b p hb hp =>
-    obtain_dep ⟨n,hn⟩ := hb ρ
+    haveₛ⟨n,hn⟩ := hb ρ
     exact (bit_exists _).imp (fun _ hv => ⟨n,hn,hv⟩)
 
 theoremₛ Expr.unique (p ρ) {u v} (hu : p.value ρ u) (hv : p.value ρ v) : u=v := by
@@ -90,14 +91,14 @@ theoremₛ Expr.unique (p ρ) {u v} (hu : p.value ρ u) (hv : p.value ρ v) : u=
     obtain ⟨y,hy,rfl⟩ := hv
     balance [congrArg, ih]
   | bin o p q hp hq =>
-    obtain_dep ⟨x,y,hx,hy,hm⟩ := hu
-    obtain_dep ⟨a,b,ha,hb,hn⟩ := hv
+    haveₛ⟨x,y,hx,hy,hm⟩ := hu
+    haveₛ⟨a,b,ha,hb,hn⟩ := hv
     obtain rfl := hp ρ hx ha
     obtain rfl := hq ρ hy hb
     cases o <;> first | exact hm.trans hn.symm | exact bit_unique hm hn
   | ex b p hb hp =>
-    obtain_dep ⟨n,hn,hm⟩ := hu
-    obtain_dep ⟨k,hk,hv⟩ := hv
+    haveₛ⟨n,hn,hm⟩ := hu
+    haveₛ⟨k,hk,hv⟩ := hv
     obtain rfl := hb ρ hn hk
     balance [bit_unique]
 
@@ -218,7 +219,7 @@ private theoremₛ selected_m (h)
   induction l with
   | nil => simp [select,Rule.sat,Formula.satisfies]
   | cons t ts ih =>
-    obtain_dep ⟨j,r⟩ := t
+    haveₛ⟨j,r⟩ := t
     simp only [select,Rule.sat,Formula.satisfies,Numeral.eval_m,ih,List.mem_cons,Prod.mk.injEq]
     change (N i = N j ∧ _ ∨ _) ↔ _
     have e : N i = N j ↔ i=j := ⟨Numeral.injective_m (PA.q_models_m h),congrArg N⟩
@@ -320,15 +321,15 @@ theoremₛ correct_m (h p) (xs : List (num_l A)) (y) :
       · exact .inl ⟨⟨x,hx,read_cons x xs ▸ (hp (x::xs) O).mp ht⟩,ey⟩
       · refine .inr ⟨?_,ey⟩
         rintro ⟨x,hx,hv⟩
-        obtain_dep ⟨z,nz,hs⟩ := ht x hx
+        haveₛ⟨z,nz,hs⟩ := ht x hx
         exact nz (p.unique _ (read_cons x xs ▸ (hp (x::xs) z).mp hs) hv)
     · rintro ⟨n,hn,hs⟩
-      obtain_dep ⟨z,hz⟩ := p.total (read (Z::xs))
+      haveₛ⟨z,hz⟩ := p.total (read (Z::xs))
       refine_pack ⟨N b.code,N p.code,n,rfl,(hb xs n).mpr hn,⟨z,(hp (Z::xs) z).mpr hz⟩,?_⟩
       rcases hs with ⟨⟨x,hx,ht⟩,ey⟩ | ⟨ht,ey⟩
       · exact .inl ⟨ey,x,hx,(hp (x::xs) O).mpr ((read_cons x xs).symm ▸ ht)⟩
       · refine .inr ⟨ey,fun x hx => ?_⟩
-        obtain_dep ⟨u,hu⟩ := p.total (read (x::xs))
+        haveₛ⟨u,hu⟩ := p.total (read (x::xs))
         exact ⟨u,fun e => ht ⟨x,hx,e ▸ (read_cons x xs ▸ hu)⟩,(hp (x::xs) u).mpr hu⟩
 
 /-- 在任意上下文中使用统一求值公式。 -/
@@ -341,8 +342,8 @@ theoremₛ value_sat_m .. (c a y : T Δ) (η) :
 
 private theoremₛ unpack_m (h) (n : Nat)
     {x y} (e : N n = pair x y) : ∃ i j, x = N i ∧ y = N j ∧ n = pn i j := by
-  obtain_dep ⟨i,hi⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_left h x y)
-  obtain_dep ⟨j,hj⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_right h x y)
+  haveₛ⟨i,hi⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_left h x y)
+  haveₛ⟨j,hj⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_right h x y)
   rw [hi,hj,← pn_num h] at e
   exact ⟨i,j,hi,hj,Numeral.injective_m (PA.q_models_m h) e⟩
 
@@ -361,22 +362,22 @@ theoremₛ code_m (h n a y)
     (e : Eval_d (N n) a y) : ∃ p : Expr, p.code = n := by
   induction n using Nat.strongRecOn generalizing a y with
   | ind n ih =>
-    obtain_dep ⟨d,t,eq,hs⟩ := (check_cases_m h (N n) a y).mp e
-    obtain_dep ⟨i,j,rfl,rfl,rfl⟩ := unpack_m h n eq
-    obtain_dep ⟨r,hr,hv⟩ := (selected_m h table _ _ _ _ _).mp hs
+    haveₛ⟨d,t,eq,hs⟩ := (check_cases_m h (N n) a y).mp e
+    haveₛ⟨i,j,rfl,rfl,rfl⟩ := unpack_m h n eq
+    haveₛ⟨r,hr,hv⟩ := (selected_m h table _ _ _ _ _).mp hs
     have sub (hi : 0 < i) (a y : num_l A) (e : Eval_d (N j) a y) := ih j (pn_lt i j hi) a y e
     have children (hi : 0 < i) {x y : num_l A} (e : N j = pair x y) {a b u v : num_l A}
         (hx : Eval_d x a u) (hy : Eval_d y b v) : ∃ p q : Expr, j = pn p.code q.code := by
-      obtain_dep ⟨k,l,rfl,rfl,he⟩ := unpack_m h j e
-      obtain_dep ⟨p,ep⟩ := ih k (Nat.lt_of_le_of_lt (he.symm ▸ (pn_le k l).1) (pn_lt i j hi)) a u hx
-      obtain_dep ⟨q,eq⟩ := ih l (Nat.lt_of_le_of_lt (he.symm ▸ (pn_le k l).2) (pn_lt i j hi)) b v hy
+      haveₛ⟨k,l,rfl,rfl,he⟩ := unpack_m h j e
+      haveₛ⟨p,ep⟩ := ih k (Nat.lt_of_le_of_lt (he.symm ▸ (pn_le k l).1) (pn_lt i j hi)) a u hx
+      haveₛ⟨q,eq⟩ := ih l (Nat.lt_of_le_of_lt (he.symm ▸ (pn_le k l).2) (pn_lt i j hi)) b v hy
       exact ⟨p,q,by rw [ep,eq]; exact he⟩
     have binary (o : Op) (e₀ : i = o.tag) (hi : 0 < o.tag) (hv : (binR o).sat Check
         (frame (key (N (pn o.tag j)) a y) (N j) (N o.tag) a y)) :
         ∃ p : Expr, p.code = pn o.tag j := by
       change ∃ c d u v, N j = pair c d ∧ Eval_d c a u ∧ Eval_d d a v ∧ _ at hv
-      obtain_dep ⟨c,d,u,v,e,hc,hd,_⟩ := hv
-      obtain_dep ⟨p,q,he⟩ := children (e₀.symm ▸ hi) e hc hd
+      haveₛ⟨c,d,u,v,e,hc,hd,_⟩ := hv
+      haveₛ⟨p,q,he⟩ := children (e₀.symm ▸ hi) e hc hd
       exact ⟨.bin o p q,congrArg (pn o.tag) he.symm⟩
     simp only [table,List.mem_cons,Prod.mk.injEq,List.not_mem_nil,or_false] at hr
     rcases hr with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
@@ -384,10 +385,10 @@ theoremₛ code_m (h n a y)
       exact ⟨.zero,congrArg (pn 0) (Numeral.injective_m (PA.q_models_m h) e).symm⟩
     · have e : N j = N 0 := hv.1
       exact ⟨.head,congrArg (pn 1) (Numeral.injective_m (PA.q_models_m h) e).symm⟩
-    · obtain_dep ⟨x,b,_,he⟩ := hv
+    · haveₛ⟨x,b,_,he⟩ := hv
       obtain ⟨p,rfl⟩ := sub (by decide) b y he
       exact ⟨.shift p,rfl⟩
-    · obtain_dep ⟨x,he,_⟩ := hv
+    · haveₛ⟨x,he,_⟩ := hv
       obtain ⟨p,rfl⟩ := sub (by decide) a x he
       exact ⟨.succ p,rfl⟩
     · exact binary .add rfl (by decide) hv
@@ -396,8 +397,8 @@ theoremₛ code_m (h n a y)
     · exact binary .lt rfl (by decide) hv
     · exact binary .and rfl (by decide) hv
     · exact binary .or rfl (by decide) hv
-    · obtain_dep ⟨c,d,z,e,hc,⟨v,hd⟩,_⟩ := hv
-      obtain_dep ⟨p,q,he⟩ := children (by decide) e hc hd
+    · haveₛ⟨c,d,z,e,hc,⟨v,hd⟩,_⟩ := hv
+      haveₛ⟨p,q,he⟩ := children (by decide) e hc hd
       exact ⟨.ex p q,congrArg (pn 10) he.symm⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Bounded

@@ -51,8 +51,8 @@ theoremₛ unique_l (t : Ot_shift_d I κ a b g) : f = g := by
     intro y z xy xz
     apply Classical.byContradiction
     intro neq
-    obtain_dep ⟨i, id', min⟩ := KP.mem_minimal_exists_d k ⟨x, (read x).mpr ⟨xk, y, z, xy, xz, neq⟩⟩
-    obtain_dep ⟨ik, u, v, iu, iv, diff⟩ := (read i).mp id'
+    haveₛ⟨i, id', min⟩ := KP.mem_minimal_exists_d k ⟨x, (read x).mpr ⟨xk, y, z, xy, xz, neq⟩⟩
+    haveₛ⟨ik, u, v, iu, iv, diff⟩ := (read i).mp id'
     have ih j (ji : M.mem j i) r w (jr : M.PairMember I j r f) (jw : M.PairMember I j w g) : r = w :=
       Classical.byContradiction fun ne => min j ((read j).mpr ⟨left.input_mem_of_pairMember jr, r, w, jr, jw, ne⟩) ji
     have ak := ok.transitive b s.2.1 a s.1
@@ -63,9 +63,9 @@ theoremₛ unique_l (t : Ot_shift_d I κ a b g) : f = g := by
     have contra {f₁ f₂ u₁ u₂} (s₁ : Ot_shift_d I κ a b f₁) (s₂ : Ot_shift_d I κ a b f₂)
         (hi₁ : M.PairMember I i u₁ f₁) (hi₂ : M.PairMember I i u₂ f₂) (hu : M.mem u₁ u₂)
         (hih : ∀ j, M.mem j i → ∀ r w, M.PairMember I j r f₁ → M.PairMember I j w f₂ → r = w) : False := by
-      obtain_dep ⟨j, ju⟩ := s₂.onto_l I ((s₁.map_l I).output_mem_of_pairMember hi₁) ((s₁.order_l I (s₁.move_l I) hi₁).mp gt)
+      haveₛ⟨j, ju⟩ := s₂.onto_l I ((s₁.map_l I).output_mem_of_pairMember hi₁) ((s₁.order_l I (s₁.move_l I) hi₁).mp gt)
       have ji := (s₂.order_l I ju hi₂).mpr hu
-      obtain_dep ⟨w, _, jw⟩ := (s₁.map_l I).2.2 j ((s₂.map_l I).input_mem_of_pairMember ju)
+      haveₛ⟨w, _, jw⟩ := (s₁.map_l I).2.2 j ((s₂.map_l I).input_mem_of_pairMember ju)
       exact KP.mem_irrefl_d k u₁ (hih j ji w u₁ jw ju ▸ (s₁.order_l I jw hi₁).mp ji)
     rcases ok.compare_eq_l Z.1 (left.output_mem_of_pairMember iu) (right.output_mem_of_pairMember iv) with eq | lt | gt'
     · exact eq
@@ -75,7 +75,7 @@ theoremₛ unique_l (t : Ot_shift_d I κ a b g) : f = g := by
       (hs : ∀ x, M.mem x κ → ∀ y z, M.PairMember I x y f₁ → M.PairMember I x z f₂ → y = z)
       {i u} (iu : M.PairMember I i u f₁) : M.PairMember I i u f₂ := by
     chaseₛ as ik : M.mem i κ
-    obtain_dep ⟨v, _, iv⟩ := fn₂.2.2 i ik
+    haveₛ⟨v, _, iv⟩ := fn₂.2.2 i ik
     exact (hs i ik u v iu iv).symm ▸ iv
   balance [left.1.1.eq_of_pairMember_iff]
 
@@ -96,12 +96,12 @@ theoremₛ comp_l {d q t} (r : Ot_shift_d I κ d q g) (da : d = a ∨ M.mem d a)
   · have ia := da.elim (fun e => e ▸ id') (fun h => (ok.mem (ok.transitive b s.2.1 a s.1)).transitive d h i id')
     balance [r.fix_l, s.fix_l]
   · balance [r.move_l]
-  · obtain_dep ⟨_, x, ix, xu⟩ := (read i u).mp iu
-    obtain_dep ⟨_, y, jy, yv⟩ := (read j v).mp jv
+  · haveₛ⟨_, x, ix, xu⟩ := (read i u).mp iu
+    haveₛ⟨_, y, jy, yv⟩ := (read j v).mp jv
     balance [r.order_l, s.order_l]
   · have bz := bt.elim (fun e => e.symm ▸ tz) (fun h => (ok.mem zk).transitive t tz b h)
-    obtain_dep ⟨y, yz⟩ := s.onto_l I zk bz
-    obtain_dep ⟨x, xy⟩ := r.onto_l I (fn.input_mem_of_pairMember yz) ((s.order_l I qt yz).mpr tz)
+    haveₛ⟨y, yz⟩ := s.onto_l I zk bz
+    haveₛ⟨x, xy⟩ := r.onto_l I (fn.input_mem_of_pairMember yz) ((s.order_l I qt yz).mpr tz)
     chaseₛ
 
 end Ot_shift_d

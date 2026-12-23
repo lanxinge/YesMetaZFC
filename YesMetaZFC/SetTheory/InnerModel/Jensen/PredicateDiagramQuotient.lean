@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateDiagramReading
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateQuotientSubsets
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 在旧域上解释整份高层结构
 
@@ -51,10 +52,10 @@ include cu ux hs diag gen
 theoremₛ Rnm_diagram_d.quotient_l :
     ∃ (D : UnarySchema 3) (G : BinarySchema 3) (σ : Env N₀ 3),
       Iq_read_d (N := N₁) D G σ (fun w y => Rnm_name_d k X B p w.val y.val) := by
-  obtain_dep ⟨u,uu⟩ := dst.1.2.1
-  obtain_dep ⟨i,iu,zero⟩ := cu.numeral_l k uu 0
-  obtain_dep ⟨j,ju,one⟩ := cu.numeral_l k uu 1
-  obtain_dep ⟨t,tt,two⟩ := cu.numeral_l k uu 2
+  haveₛ⟨u,uu⟩ := dst.1.2.1
+  haveₛ⟨i,iu,zero⟩ := cu.numeral_l k uu 0
+  haveₛ⟨j,ju,one⟩ := cu.numeral_l k uu 1
+  haveₛ⟨t,tt,two⟩ := cu.numeral_l k uu 2
   let σ : Env N₀ 3 := ⟨fun r => [⟨i,iu⟩,⟨j,ju⟩,⟨t,tt⟩].get r,fun _ => ⟨u,uu⟩⟩
   obtain ⟨a,ca,yes⟩ := rnm_answer_formula_l Z tu dst (d := 4) 1 0 0
   obtain ⟨b,cb,bad⟩ := rnm_answer_formula_l Z tu dst (d := 4) 2 0 0
@@ -66,7 +67,7 @@ theoremₛ Rnm_diagram_d.quotient_l :
     apply (fillₛ diag.domain_l via [w.property]).trans
     exact ⟨fun ⟨y,yx,h⟩ => ⟨⟨y,yx⟩,h⟩,fun ⟨y,h⟩ => ⟨y.val,y.property,h⟩⟩
   · intro y
-    obtain_dep ⟨w,wu,h⟩ := gen y.val y.property
+    haveₛ⟨w,wu,h⟩ := gen y.val y.property
     exact ⟨⟨w,wu⟩,h⟩
   · intro a b y z hy hz
     simp only [schema_read]
@@ -85,8 +86,8 @@ theoremₛ Rnm_diagram_d.subset_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (
     ⟨fun w => (read.domain w).trans (exists_congr fun y => (same w y).symm),
       fun y => (read.onto y).imp fun w => (same w y).mpr,
       fun _ _ _ _ a b => read.edge ((same _ _).mp a) ((same _ _).mp b)⟩
-  obtain_dep ⟨u,uu⟩ := dst.1.2.1
-  obtain_dep ⟨i,iu,zero⟩ := cu.numeral_l k uu 0
+  haveₛ⟨u,uu⟩ := dst.1.2.1
+  haveₛ⟨i,iu,zero⟩ := cu.numeral_l k uu 0
   let φ := set! (p y x _) ⟪⌜kpair0_m⌝ₚ(p, x, y)⟫
   have cf : (pr_base_m φ).FreeClosed := pr_base_closed_l _ (kpair0_m_freeClosed _ _ _ rfl rfl rfl)
   let ψ : BinarySchema 2 := ⟨closedₛ[cf] (pr_base_m φ)⟩
@@ -98,7 +99,7 @@ theoremₛ Rnm_diagram_d.subset_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (
   have dx : M.MemberSubset D X := fun x h => ux _ (du x h)
   apply defW.quotient_l I Z hw hs dst.1 diagram tr dx du ψ η
   intro x xd
-  obtain_dep ⟨w,wu,tag⟩ := cu.pair_l k iu (du x xd)
+  haveₛ⟨w,wu,tag⟩ := cu.pair_l k iu (du x xd)
   exact ⟨⟨⟨w,wu⟩,(col _ _).mpr tag⟩,fun v h => (same v ⟨x,dx _ xd⟩).mpr
     (Ra_tag_d.literal_l k ⟨i,ux i iu,zero,(col _ v).mp h⟩)⟩
 

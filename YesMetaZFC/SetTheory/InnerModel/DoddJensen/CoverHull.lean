@@ -23,7 +23,7 @@ theoremₛ dj_core_power_l (Z : M.Models ZF) {a} (hw : M.IsOmega ω) (ha : Dj_co
   obtainₛ P, pow := ⟪𝒫(d)⟫ via (dj_core_zf_l Z hw)
   refine ⟨P.val, P.property, fun x => ⟨?_, ?_⟩⟩
   · intro xp
-    obtain_dep ⟨u, up, rfl⟩ := (dj_core_full_l Z P x).mp xp
+    haveₛ⟨u, up, rfl⟩ := (dj_core_full_l Z P x).mp xp
     exact ⟨fun y hy => ((pow u).mp up) ⟨y, u.property.transitive_l Z hy⟩ hy, u.property⟩
   · rintro ⟨sub, hx⟩
     exact (pow ⟨x, hx⟩).mpr (fun y hy => sub y.val hy)
@@ -66,8 +66,8 @@ private theoremₛ dj_below_l {Φ} (hw)
   let r : N.Domain := ⟨κ, h.src_l mv⟩
   let a : N.Domain := ⟨x, h.src_l xy⟩
   have witness : Dj_below_d l w r a := by transferₛ from low along j
-  obtain_dep ⟨i, ir, sm⟩ := witness
-  obtain_dep ⟨v, iv⟩ := h.value_l i.property
+  haveₛ⟨i, ir, sm⟩ := witness
+  haveₛ⟨v, iv⟩ := h.value_l i.property
   have back : Dj_small_d k ω v y := by transferₛ from sm along j
   exact ⟨i.val, ir, pull i.val v x y iv xy back⟩
 
@@ -80,7 +80,7 @@ theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
     by simp -implicitDefEqProofs⟩
   let q : Lr_formula := ⟨3, dj_below_m .newest (.bound 1) (.bound 2), by closedₛ⟩
   let r : Lr_formula := ⟨3, dj_core_small_m .newest (.bound 1) (.bound 2), by closedₛ⟩
-  obtain_dep ⟨ν, ov, next⟩ := KP.ordinal_successor_l k inf.1.1
+  haveₛ⟨ν, ov, next⟩ := KP.ordinal_successor_l k inf.1.1
   have add x : M.mem x ν ↔ M.mem x μ ∨ x = μ :=
     (next x).trans (or_congr Iff.rfl ⟨Z.1.eq_of_same_members x μ, fun eq => eq ▸ fun _ => Iff.rfl⟩)
   have self : M.CardinalLessOrEqual I μ μ := ZF.exists_inclusionInjection Z I (fun _ h => h)
@@ -90,11 +90,11 @@ theoremₛ dj_cover_hull_l (hw) (inf : M.IsInfiniteCardinal I ω μ)
   haveₛ low := ZF.infinite_insert_l via [Z, ZF.infinite_union_two_l I Z hw inf small size ts]
   have va : M.MemberSubset ν A := fun x hx => (as' x).mpr (.inl ((ts x).mpr (.inl hx)))
   have wv := (add ω).mpr (((ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2).elim Or.inr Or.inl)
-  obtain_dep ⟨B, j, h, pull, shrink, trace, prepared, bμ, cover⟩ := dj_pull_hull_l C hw inf (p :: q :: r :: Φ) low
+  haveₛ⟨B, j, h, pull, shrink, trace, prepared, bμ, cover⟩ := dj_pull_hull_l C hw inf (p :: q :: r :: Φ) low
     (fun i hi => va i (ov.transitive ω wv i hi)) (va ω wv)
-  obtain_dep ⟨_, fixed⟩ := h.fixed_l Z hw ov.transitive (fun x hx => (cover x (va x hx)).imp fun _ h => h.2)
-  obtain_dep ⟨κ, _, mv⟩ := cover δ ((as' δ).mpr (.inr rfl))
-  obtain_dep ⟨lim, mk, kd, pt⟩ := h.critical_l Z hw inf.1.1 hd (ZFC.hartogs_regular_l I C hw inf hd).isLimitOrdinal
+  haveₛ⟨_, fixed⟩ := h.fixed_l Z hw ov.transitive (fun x hx => (cover x (va x hx)).imp fun _ h => h.2)
+  haveₛ⟨κ, _, mv⟩ := cover δ ((as' δ).mpr (.inr rfl))
+  haveₛ⟨lim, mk, kd, pt⟩ := h.critical_l Z hw inf.1.1 hd (ZFC.hartogs_regular_l I C hw inf hd).isLimitOrdinal
     bμ (fixed μ next.predecessor_mem) (fun i hi => fixed i ((add i).mpr (.inl hi))) (List.mem_cons_self ..) mv
   have h' := h.small_l (Ψ := q :: r :: Φ) (fun _ hp => List.mem_cons_of_mem _ hp)
   have take {x y} (xy : Rd_entry_d x y j) (ym : M.CardinalLessOrEqual I y μ) :=
@@ -116,10 +116,10 @@ theoremₛ Dj_hull_map_d.power_l {P} {Φ}
   intro s ss
   refine ⟨?_, hs.transitive_l Z ss⟩
   have g := h.toLr_map_d
-  obtain_dep ⟨t, st⟩ := g.value_l (g.trans S (g.src_l sp) s ss)
+  haveₛ⟨t, st⟩ := g.value_l (g.trans S (g.src_l sp) s ss)
   have td := ((pow t).mp ((g.mem_l Z hw st sp).mp ss)).1
   intro x xs
-  obtain_dep ⟨y, xy⟩ := g.value_l (g.trans s (g.src_l st) x xs)
+  haveₛ⟨y, xy⟩ := g.value_l (g.trans s (g.src_l st) x xs)
   exact (g.mem_l Z hw xy h.move).mpr (td y ((g.mem_l Z hw xy st).mp xs))
 
 end YesMetaZFC.SetTheory.InnerModel

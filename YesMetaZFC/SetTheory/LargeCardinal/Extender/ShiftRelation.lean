@@ -30,7 +30,7 @@ variable (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (lx : InnerModel.Ja_value_d A
     (dd : Rd_entry_d d d' π) (sub : M.MemberSubset δ d') (inj : Co_inj0_d ζ ζ' s)
     (push : Ew_push_d ω ζ ζ' F F' π s)
 include hw ob lx base map dd sub inj push
-variable (raw : Ew_raw_d ω d ζ X F G R) (out : Ew_raw_d ω δ ζ' Y F' G' R')
+variable (raw : Ew_raw_d ω d ζ X X F G R) (out : Ew_raw_d ω δ ζ' Y Y F' G' R')
 include raw out
 
 omit base push in
@@ -40,7 +40,7 @@ theoremₛ Ew_raw_d.motion_l (dst : Eg_source_d ω δ Y) :
   obtainₛ L,fl,read := ⟪p ∈ G ↦ q ∈ G' | q ∈ G' ∧ Ew_move_d(ζ,ζ',δ,π,s,p,q)⟫ using I
   case total =>
     intro p pg
-    obtain_dep ⟨q,nq,m⟩ := ((raw.node p).mp pg).move_l Z hw src dst map dd sub inj
+    haveₛ⟨q,nq,m⟩ := ((raw.node p).mp pg).move_l Z hw src dst map dd sub inj
     exact ⟨q,(out.node q).mpr nq,m⟩
   case unique =>
     rintro p pg q r ⟨qg,m⟩ ⟨rg,n⟩
@@ -58,7 +58,7 @@ theoremₛ Ew_motion_d.relation_l (motion : Ew_motion_d ζ ζ' δ π s G G' L)
 
 theoremₛ Ew_raw_d.shift_wf_l (dst) (wf : Wf_rel_d G' R') :
     Wf_rel_d G R := by
-  obtain_dep ⟨L,motion⟩ := fillₛ raw.motion_l via []
+  haveₛ⟨L,motion⟩ := raw.motion_l via []
   balance [wf_of_map_l, motion.1, motion.relation_l]
 
 theoremₛ Ew_motion_d.edge_iff_l (target : Ew_source_d k ω δ ζ' Y F')

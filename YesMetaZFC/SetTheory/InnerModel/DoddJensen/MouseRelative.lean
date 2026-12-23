@@ -17,7 +17,7 @@ theoremₛ Ra_cut_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domai
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   refine ⟨?_, ?_⟩
   · intro x hx
-    obtain_dep ⟨y, hy, rfl⟩ := (full A x).mp hx
+    haveₛ⟨y, hy, rfl⟩ := (full A x).mp hx
     exact ⟨mem.mpr (cut.1 y hy).1, mem.mpr (cut.1 y hy).2⟩
   · intro x hx hu
     balance [mem.mpr, cut.2, mem.mp] via [(full X x).mp hx]
@@ -30,20 +30,20 @@ theoremₛ Dj_gen1_d.image_l .. {N} (Z : M.Models ZF) (W : N.Models ZF)
   let k := ZF.modelsKP Z
   let l := ZF.modelsKP W
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
-  obtain_dep ⟨hr, fin, op, A, β, R, T, cut, ob, ord, seed, hull⟩ := h
+  haveₛ⟨hr, fin, op, A, β, R, T, cut, ob, ord, seed, hull⟩ := h
   refine ⟨mem.mpr hr, by balance [Iff.mp, image_finite_set_iff_l] , ?_, e A, e β, e R, e T,
     cut.image_l e ei full, (KP.kp_ord_image_l k l e ei full).mp ob, ord.image_l e ei full, ?_,
     by balance [hull.transitive_image_l]⟩
   · intro x hx
-    obtain_dep ⟨y, hy, rfl⟩ := (full p x).mp hx
+    haveₛ⟨y, hy, rfl⟩ := (full p x).mp hx
     balance [Iff.mp, KP.kp_ord_image_l, op]
   · intro x
     constructor
     · intro hx
-      obtain_dep ⟨y, hy, rfl⟩ := (full T x).mp hx
+      haveₛ⟨y, hy, rfl⟩ := (full T x).mp hx
       exact ((seed y).mp hy).imp mem.mpr (congrArg e)
     · rintro (hx | rfl)
-      · obtain_dep ⟨y, hy, rfl⟩ := (full ρ x).mp hx
+      · haveₛ⟨y, hy, rfl⟩ := (full ρ x).mp hx
         balance [mem.mpr]
       · balance [mem.mpr]
 
@@ -61,15 +61,15 @@ theoremₛ generated_l {o x u r p} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
     (h : Ra_generated_d k (e o) (e u) (e x) (e r) (e p)) : Ra_generated_d l o u x r p := by
   have ei := inner.inj
   have full := inner.full
-  obtain_dep ⟨A, β, R, T, cut, ob, ord, seed, hull⟩ := h
-  obtain_dep ⟨a, ca⟩ := ra_cut_exists_l l u x
+  haveₛ⟨A, β, R, T, cut, ob, ord, seed, hull⟩ := h
+  haveₛ⟨a, ca⟩ := ra_cut_exists_l l u x
   obtain rfl := ra_cut_unique_l Z.1 (ca.image_l e ei full) cut
-  obtain_dep ⟨b, rfl⟩ := inner.ord β ob
+  haveₛ⟨b, rfl⟩ := inner.ord β ob
   obtainₛ t, add := ⟪r ∪ {p}⟫ via l
   have et := Z.1.eq_of_same_members (e t) T fun y => (inner.insert_l add y).trans (seed y).symm
   subst T
   have ob₀ := (KP.kp_ord_image_l l k e ei full).mpr ob
-  obtain_dep ⟨Y, R₀, ord₀⟩ := ra_order_value_exists_l K₁ a b
+  haveₛ⟨Y, R₀, ord₀⟩ := ra_order_value_exists_l K₁ a b
   obtain ⟨eqX, eqR⟩ := ra_order_value_unique_l K₀ (ord₀.image_l e ei full) ord
   have yx : Y = x := ei eqX
   subst Y
@@ -95,18 +95,18 @@ theoremₛ dj_mouse1_l {o d x u} (ho hw) :
   constructor
   · rintro ⟨stage, it, sub, r, p, gen⟩
     have base := dj_stage0_iff_l.mp stage
-    obtain_dep ⟨β, ob, hβ⟩ := base.level
+    haveₛ⟨β, ob, hβ⟩ := base.level
     refine ⟨dj_stage0_iff_l.mpr ((dj_stage_image_iff_l l k e ei full ob hβ).mp base), ?_,
       KP.kp_sub_image_l e full sub, e r, e p, by balance [gen.image_l]⟩
     intro a oa
-    obtain_dep ⟨a₀, rfl⟩ := inner.ord a oa
+    haveₛ⟨a₀, rfl⟩ := inner.ord a oa
     have o₀ := (KP.kp_ord_image_l l k e ei full).mpr oa
-    obtain_dep ⟨L, Q, G, K, V, h⟩ := it a₀ o₀
+    haveₛ⟨L, Q, G, K, V, h⟩ := it a₀ o₀
     exact ⟨e L, e Q, e G, e K, e V, (dj_history0_iff_l k).mpr (((dj_history0_iff_l l).mp h).image_l l k e ei full)⟩
   · rintro ⟨stage, it, sub, r, p, gen⟩
     have base := inner.dj_stage_l K₁ K₀ (dj_stage0_iff_l.mp stage)
-    obtain_dep ⟨r₀, rfl⟩ := inner.under_l gen.1
-    obtain_dep ⟨p₀, rfl⟩ := inner.under_l gen.parameter_mem_l
+    haveₛ⟨r₀, rfl⟩ := inner.under_l gen.1
+    haveₛ⟨p₀, rfl⟩ := inner.under_l gen.parameter_mem_l
     exact ⟨dj_stage0_iff_l.mpr base, by balance [Dj_iterable_d.reflect_l] ,
       fun y hy => inner.mem_l.mp (sub (e y) (inner.mem_l.mpr hy)), r₀, p₀, by balance [inner.dj_gen_l]⟩
 
@@ -119,8 +119,8 @@ theoremₛ dj_mouse_l {o s} (ho hw) :
     exact ⟨e d, e x, e u, ⟨e p, image_kpair_l e full hp, image_kpair_l e full hs⟩,
       (inner.dj_mouse1_l W Z ho hw).mp m⟩
   · rintro ⟨D, X, U, ⟨P, hp, hs⟩, m⟩
-    obtain_dep ⟨d, p, hs₀, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full hs
-    obtain_dep ⟨x, u, hp₀, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full hp
+    haveₛ⟨d, p, hs₀, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full hs
+    haveₛ⟨x, u, hp₀, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full hp
     exact ⟨d, x, u, ⟨p, hp₀, hs₀⟩, (inner.dj_mouse1_l W Z ho hw).mpr m⟩
 
 end Im_d
@@ -131,12 +131,12 @@ theoremₛ Op_lt_d.image_iff_l .. {N}
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   constructor
   · rintro ⟨y, hy, ny, h⟩
-    obtain_dep ⟨b, bq, rfl⟩ := (full q y).mp hy
+    haveₛ⟨b, bq, rfl⟩ := (full q y).mp hy
     exact ⟨b, bq, fun bp => ny (mem.mpr bp), fun a ap aq => mem.mp (h (e a) (mem.mpr ap) (fun h => aq (mem.mp h)))⟩
   · rintro ⟨b, bq, bp, h⟩
     refine ⟨e b, mem.mpr bq, fun hy => bp (mem.mp hy), ?_⟩
     intro x xp xq
-    obtain_dep ⟨a, ap, rfl⟩ := (full p x).mp xp
+    haveₛ⟨a, ap, rfl⟩ := (full p x).mp xp
     exact mem.mpr (h a ap (fun h => xq (mem.mpr h)))
 
 namespace Im_d
@@ -152,11 +152,11 @@ theoremₛ dj_std_l {o d x u r p} (ho : N.IsOmega o) (hw : M.IsOmega (e o))
     (h : Dj_std1_d l o d x u r p) : Dj_std1_d k (e o) (e d) (e x) (e u) (e r) (e p) := by
   refine ⟨h.1.image_l W Z e inner.inj inner.full ho hw, ?_, ?_⟩
   · intro s q g
-    obtain_dep ⟨s₀, rfl⟩ := inner.under_l g.1
-    obtain_dep ⟨q₀, rfl⟩ := inner.under_l g.parameter_mem_l
+    haveₛ⟨s₀, rfl⟩ := inner.under_l g.1
+    haveₛ⟨q₀, rfl⟩ := inner.under_l g.parameter_mem_l
     exact (h.2.1 s₀ q₀ (inner.dj_gen_l W Z ho hw g)).imp (congrArg e) inner.mem_l.mpr
   · intro q g
-    obtain_dep ⟨q₀, rfl⟩ := inner.under_l g.parameter_mem_l
+    haveₛ⟨q₀, rfl⟩ := inner.under_l g.parameter_mem_l
     exact (h.2.2 q₀ (inner.dj_gen_l W Z ho hw g)).imp (congrArg e)
       (Op_lt_d.image_iff_l e inner.inj inner.full).mpr
 

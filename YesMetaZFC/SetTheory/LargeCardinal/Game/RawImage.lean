@@ -67,7 +67,7 @@ theoremₛ Tg_context_d.raw_image_l {ω c₁ N S₀} (hω : M.IsOmega ω) (nx : 
   have nw := numbers.omega_l I (ZF.modelsKP hZF) hω hN.1
   have rankC : V_d J η C := (rr_rank_native_l I nx hN η C).mp
     ((rr_rank_truth_l I).mpr context.rank)
-  obtain_dep ⟨L, W, hLC, hWC, X', K', R', F, cN, dN, N', T', jN, θ, U', D', u',
+  haveₛ⟨L, W, hLC, hWC, X', K', R', F, cN, dN, N', T', jN, θ, U', D', u',
     rank, source, hLδ, hκL, hτL, queryRank, queryLow, loc, card, strong, mx, my, ultra,
     crit, bound, limit, hU, hD, hu, pool, reply⟩ :=
     tg_image_absolute_l ground nw rankC fs nc ρ o κ δ l n U D u τ Q v b a r q₀ h σ hw regular valid

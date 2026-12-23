@@ -22,16 +22,16 @@ theoremₛ Ra_delta_map_d.omega_closed_l (hw : M.IsOmega ω) (tn : M.TransitiveS
     (cl : Rd_closed_d N) (map : Ra_delta_map_d k N W σ) (bij : M.IsSetBijectionFromTo I σ N H)
     (wh : M.mem ω H) (lines : ∀ f, M.IsSetFunctionFromTo I f ω H → M.mem f H) :
     M.mem ω N ∧ ∀ f, Fn0_d ω N f → M.mem f N := by
-  obtain_dep ⟨v,vn,vw⟩ := bij.2 ω wh
+  haveₛ⟨v,vn,vw⟩ := bij.2 ω wh
   have hv : Omega0_d v := by
     transferₛ from ((omega0_iff_l K hw).mpr rfl) via map.delta using [vw,omega0_delta_l] reading omega0_sat_l
   obtain rfl := (omega0_iff_l K hw).mp hv
   refine ⟨vn,fun f ff => ?_⟩
   have fs := fn0_of_function_l k bij.1.1
-  obtain_dep ⟨g,comp⟩ := cp0_exists_l k ff fs
-  obtain_dep ⟨h,hn,hg⟩ := bij.2 g (lines g (fn0_function_l k comp.1))
-  obtain_dep ⟨B,bn,ran⟩ := cl.exists_l k .range hn hn hn
-  obtain_dep ⟨D,_,bd⟩ := map.inject.1.2.2 B bn
+  haveₛ⟨g,comp⟩ := cp0_exists_l k ff fs
+  haveₛ⟨h,hn,hg⟩ := bij.2 g (lines g (fn0_function_l k comp.1))
+  haveₛ⟨B,bn,ran⟩ := cl.exists_l k .range hn hn hn
+  haveₛ⟨D,_,bd⟩ := map.inject.1.2.2 B bn
   have out : Rd_fun_d .range g g g D := by
     transferₛ from ran via map.delta using [hg,hg,hg,bd,k,rd_graph_delta_l,rd_graph_closed_l] reading rd_graph_sat_l
   have gd := comp.1.retarget_l (C := D) (fun i y iy => (out y).mpr ⟨i,iy⟩)
@@ -40,8 +40,8 @@ theoremₛ Ra_delta_map_d.omega_closed_l (hw : M.IsOmega ω) (tn : M.TransitiveS
   have eq : f = h := by
     apply ff.ext_l Z.1 fh
     intro i iw
-    obtain_dep ⟨a,an,ia⟩ := ff.2.1 i iw
-    obtain_dep ⟨b,_,ab⟩ := fs.2.1 a an
+    haveₛ⟨a,an,ia⟩ := ff.2.1 i iw
+    haveₛ⟨b,_,ab⟩ := fs.2.1 a an
     have ib := (comp.value_l ff fs ia).mpr ab
     haveₛ ii := map.natural_l via [tn _ vn _ iw]
     refine ⟨a,ia,?_⟩
@@ -65,10 +65,10 @@ theoremₛ ra_omega_hull_l (hw : M.IsOmega ω) (tw : M.TransitiveSet W)
       (∀ f, Fn0_d ω N f → M.mem f N) ∧ Spred_emb_d I ω N D W B σ ∧
       M.IsSetBijectionFromTo I σ N H ∧ M.MemberSubset A H ∧ M.MemberSubset H W ∧
       M.CardinalLessOrEqual I N P := by
-  obtain_dep ⟨c,R,model⟩ := spred_exists_l I Z ⟨ω,aw ω wa⟩ bw
-  obtain_dep ⟨H,d,S,sub,elem,ah,⟨u,size⟩,closed⟩ := selem_power_hull_l I C hw model.1
+  haveₛ⟨c,R,model⟩ := spred_exists_l I Z ⟨ω,aw ω wa⟩ bw
+  haveₛ⟨H,d,S,sub,elem,ah,⟨u,size⟩,closed⟩ := selem_power_hull_l I C hw model.1
     (fun f h => lines f (fn0_of_function_l k h)) aw inf pow ap
-  obtain_dep ⟨N,D,F,σ,tn,_,emb,bij,_,_⟩ := spred_selem_collapse_l Z hw tw model sub elem
+  haveₛ⟨N,D,F,σ,tn,_,emb,bij,_,_⟩ := spred_selem_collapse_l Z hw tw model sub elem
   haveₛ cl := spred_rud_closed_l via [Z]
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k tn tw
   obtain ⟨wn,all⟩ := map.omega_closed_l Z hw tn cl.1 bij (ah ω wa) closed

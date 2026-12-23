@@ -5,6 +5,7 @@ import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Types.Embedding
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 类型坐标的固定标签角色
 
@@ -29,7 +30,7 @@ theoremₛ tr_tag_sat_l (hE : Extensional M) .. (ρ : Env M d) (i p) :
     Formula.satisfies ρ (tr_tag_m i p) ↔ Tr_tag_d (i.eval ρ) (p.eval ρ) := by
   simp (disch := assumption) only [tr_tag_read_l (M := M), Tr_tag_check_d]
   exact ⟨fun ⟨_, _, x, _, h⟩ => ⟨x, h⟩, fun ⟨x, h⟩ => by
-    obtain_dep ⟨a, ha, hx⟩ := (kpair_union_l M h x).mpr (Or.inr rfl)
+    haveₛ⟨a, ha, hx⟩ := (kpair_union_l M h x).mpr (Or.inr rfl)
     balance via []⟩
 
 theoremₛ Tr_tag_d.unique_l {i j p : M.Domain} (h : Tr_tag_d i p) (g : Tr_tag_d j p) : i = j := by
@@ -59,7 +60,7 @@ theoremₛ tr_zero_sat_l (hE) .. (ρ p) :
     Formula.satisfies ρ (tr_zero_m p) ↔ Tr_zero_d (p.eval ρ) := by
   simp (disch := assumption) only [tr_zero_read_l (M := M), Tr_zero_check_d]
   exact ⟨fun ⟨_, _, i, _, hi, hp⟩ => ⟨i, hi, hp⟩, fun ⟨i, hi, x, hp⟩ => by
-    obtain_dep ⟨a, ha, hx⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
+    haveₛ⟨a, ha, hx⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
     exact ⟨a, ha, i, hx, hi, x, hp⟩⟩
 
 theoremₛ tr_step_sat_l (hE) .. (ρ p q) :
@@ -134,7 +135,7 @@ theoremₛ tr_roles_build_l (hZF : M.Models ZF) {ω k} (hω : M.IsOmega ω) (hk 
       Smem_d I c X R → M.TransitiveSet X → M.IsSetFunctionFromTo I f ω X →
         (Satisfies_d I ω c a f ↔ Tr_roles_d I k f) := by
   -- 内部自然数的零／后继分类用于选择固定语法模板，不枚举外部自然数。
-  obtain_dep ⟨Ω, hΩ, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
+  haveₛ⟨Ω, hΩ, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have eq := hΩ.eq_l hZF.1 hω
   subst Ω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
@@ -150,17 +151,17 @@ theoremₛ tr_roles_build_l (hZF : M.Models ZF) {ω k} (hω : M.IsOmega ω) (hk 
       have heω := num_mem_l hZF.1 hω (show Num_d 0 e from he)
       have empty : Sfm_d I ω e e := ⟨heω, Structure.IsSequenceOfLength.empty I he,
         fun _ _ h => h.elim fun p hp => (he p hp.2).elim⟩
-      obtain_dep ⟨m, G, add, read⟩ := sfm_eq_l I hZF hω empty heω heω
+      haveₛ⟨m, G, add, read⟩ := sfm_eq_l I hZF hω empty heω heω
       refine (sat e).mpr ⟨m, G, e, add.program, add.root, fun c X R E f _ _ hE hf => ?_⟩
       chaseₛ [((hE f).mp hf)] at e as ⟨x, _, hx⟩
       exact (fillₛ read via [R]).trans
         ⟨fun _ i _ _ hi => (he i hi).elim, fun _ => rfl⟩
     · intro n hn ih l hl
-      obtain_dep ⟨m, G, u, hG, hu, all⟩ := (sat n).mp ih
+      haveₛ⟨m, G, u, hG, hu, all⟩ := (sat n).mp ih
       have hlω : M.mem l ω := by
-        obtain_dep ⟨l', hl', mem⟩ := hω.1.2 n hn
+        haveₛ⟨l', hl', mem⟩ := hω.1.2 n hn
         exact (hl'.eq hZF.1 hl) ▸ mem
-      obtain_dep ⟨b, hb, hbω⟩ := hω.1.2 l hlω
+      haveₛ⟨b, hb, hbω⟩ := hω.1.2 l hlω
       -- 已有前缀固定第 n 项的标签；新检查只需读取相邻两个坐标。
       have test : ∃ ψ : Formula 1 2, ψ.FreeClosed ∧ ψ.IsDelta0 ∧ ∀ f p q,
           Tr_roles_d I n f → M.PairMember I n p f →
@@ -171,11 +172,11 @@ theoremₛ tr_roles_build_l (hZF : M.Models ZF) {ω k} (hω : M.IsOmega ω) (hk 
         · exact ⟨tr_step_m (.bound 1) .newest, tr_step_m_freeClosed _ _ rfl rfl, tr_step_delta_l _ _,
             fun f p q roles hp => (tr_step_sat_l hZF.1 _ _ _).trans
               (tr_step_iff_l hZF.1 (roles j n p hj succ hp) succ)⟩
-      obtain_dep ⟨ψ, closed, delta, test⟩ := test
-      obtain_dep ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l ψ)
+      haveₛ⟨ψ, closed, delta, test⟩ := test
+      haveₛ⟨m₁, G₁, v, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l ψ)
         (source_core_closed_l ψ closed) (Fin.cases l (fun _ => n)) hbω
         (by rowₛ [hb.predecessor_mem, (hb n).mpr (Or.inl hl.predecessor_mem)]) hG
-      obtain_dep ⟨m₂, G₂, w, conj, both⟩ := sfm_and_l I hZF hω add.program (add.span u hu) add.root
+      haveₛ⟨m₂, G₂, w, conj, both⟩ := sfm_and_l I hZF hω add.program (add.span u hu) add.root
       refine (sat l).mpr ⟨m₂, G₂, w, conj.program, conj.root, fun c X R E f model trans hE hf => ?_⟩
       have fn := (hE f).mp hf
       chaseₛ [fn] at n as ⟨p, hpX, hp⟩
@@ -191,7 +192,7 @@ theoremₛ tr_roles_build_l (hZF : M.Models ZF) {ω k} (hω : M.IsOmega ω) (hk 
       have old := (add.sat_l I hZF hG hu X R E f).symm.trans (all c X R E f model trans hE hf)
       exact (both X R E f hf).trans ((and_congr old atom).trans
         ((and_congr_right fun prev => test f p q prev hp).trans (tr_roles_last_l I hZF.1 hl fn.1 hq).symm))
-  obtain_dep ⟨m, G, u, hG, hu, all⟩ := (sat k).mp built
+  haveₛ⟨m, G, u, hG, hu, all⟩ := (sat k).mp built
   obtainₛ a from I.total G u
   have form : Sformula_d I ω a m G u := ⟨ha, hG, hu⟩
   refine_pack ⟨a, m, G, u, form, fun c X R f model trans fn => ?_⟩
@@ -216,12 +217,12 @@ theoremₛ tt_roles_query_l {ω n k U D} (hω : M.IsOmega ω) (hn : M.mem n ω)
       ∀ c X R s δ t, Smem_d I c X R → M.TransitiveSet X →
         Tt_realized_d I ω c X R n s δ U D t → (M.mem p t ↔ Tr_roles_d I k s) := by
   -- 恒等名字列把原元组直接作为参数，不向常量池加入内部标签列。
-  obtain_dep ⟨N, E, names, seq, prod⟩ := pool
+  haveₛ⟨N, E, names, seq, prod⟩ := pool
   obtainₛ e, fn, column := ⟪i ∈ n ↦ j ∈ N | j = i⟫ using I
   case bound => exact fun i j hi hj => hj.symm ▸ (names i).mpr (Or.inl hi)
   have col i j : M.PairMember I i j e ↔ M.mem i n ∧ j = i := column i j
-  obtain_dep ⟨a, m, G, u, form, guard⟩ := tr_roles_build_l I hZF hω (hω.transitive (ZF.modelsKP hZF) n hn k hk)
-  obtain_dep ⟨z, code⟩ := sc_num_exists_l I hZF hω form
+  haveₛ⟨a, m, G, u, form, guard⟩ := tr_roles_build_l I hZF hω (hω.transitive (ZF.modelsKP hZF) n hn k hk)
+  haveₛ⟨z, code⟩ := sc_num_exists_l I hZF hω form
   obtainₛ p from (I).total z e
   haveₛ hz := sc_num_natural_l via []
   have hpD := (prod p).mpr ⟨z, hz, e, (seq e).mpr ⟨n, hn, fn⟩, hp⟩
@@ -233,11 +234,11 @@ theoremₛ tt_roles_query_l {ω n k U D} (hω : M.IsOmega ω) (hn : M.mem n ω)
     · intro hx
       exact ⟨i, (col i i).mpr ⟨by chaseₛ, rfl⟩, Or.inl hx⟩
     · rintro ⟨j, hj, value⟩
-      obtain_dep ⟨hi, eq⟩ := (col i j).mp hj
+      haveₛ⟨hi, eq⟩ := (col i j).mp hj
       subst j
       chaseₛ [tuple] at i as ⟨y, _, hy⟩
       exact (tn_value_unique_l (ZF.modelsKP hZF) ord type.tuple value (Or.inl hy)).symm ▸ hy
-  obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF tuple type.point
+  haveₛ⟨f, fill, ff⟩ := senv_fill_exists_l I hZF tuple type.point
   -- k<n 保证所有被检查的 i+1 仍在原元组中，补齐赋值不改变查询。
   have bound {i j} (hi : M.mem i k) (hs : M.SuccessorOf j i) : M.mem j n := by
     apply ordinal_down_l (ZF.modelsKP hZF) (KP.successor_isOrdinal (ZF.modelsKP hZF) ((ord.mem hk).mem hi) hs) ord ?_ hk

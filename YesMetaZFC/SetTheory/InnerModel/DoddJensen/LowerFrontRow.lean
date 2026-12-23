@@ -39,7 +39,7 @@ local_alias "K" => ZF.models_kpi_l Z
 
 theoremₛ Dj_front_row_d.congr_l {G} (same : ∀ x, M.mem x E → (M.mem x F ↔ M.mem x G))
     (row : Dj_front_row_d k ω θ r F z s E) : Dj_front_row_d k ω θ r G z s E := by
-  obtain_dep ⟨te, se, a, ae, ρ, re, q, qe, decode, before⟩ := row
+  haveₛ⟨te, se, a, ae, ρ, re, q, qe, decode, before⟩ := row
   exact ⟨te, se, a, ae, ρ, re, q, qe, decode.congr_l Z (fun Y ye x hx => same x (te Y ye x hx)), before⟩
 
 variable (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ) (next : M.IsHartogsNumber I ζ κ) (zt : M.MemberSubset ζ θ)
@@ -50,15 +50,15 @@ theoremₛ Dj_mouse_key_d.row_l (rt : M.mem r ζ) (zb : M.mem z B) (sb : M.mem s
     (short : Dj_short_d k ω r s) (key : Dj_mouse_key_d k ω θ F s v)
     (low : (∀ i, ¬ M.mem i z) ∨ Dj_tuple_lt_d v z) :
     ∃ E, M.mem E B ∧ Dj_front_row_d k ω θ r F z s E := by
-  obtain_dep ⟨D, X, V, code, mouse, sm, a, ρ, q, tag, data⟩ := key
+  haveₛ⟨D, X, V, code, mouse, sm, a, ρ, q, tag, data⟩ := key
   have ab := strict (s := s) (a := a) ⟨v, ρ, q, ⟨D, X, V, code, mouse, sm, a, ρ, q, tag, data⟩, tag⟩
-  obtain_dep ⟨E, eb, te, ze, se, ae, re, qe, record⟩ := data.record_l C hw inf next zt level rt short
+  haveₛ⟨E, eb, te, ze, se, ae, re, qe, record⟩ := data.record_l C hw inf next zt level rt short
     code mouse ab sb zb
   refine ⟨E, eb, te, se, a, ae, ρ, re, q, qe, record, ?_⟩
   rcases low with empty | lt
   · exact .inl empty
   · have keep := lt
-    obtain_dep ⟨_, _, _, c, σ, p, _, hz, _⟩ := lt
+    haveₛ⟨_, _, _, c, σ, p, _, hz, _⟩ := lt
     obtain ⟨ce, he, pe⟩ := rd_triple_mem_l hz te ze
     exact .inr ⟨c, ce, σ, he, p, pe, hz, (dj_tuple_lt_read_l tag hz).mp keep⟩
 
@@ -67,16 +67,15 @@ theoremₛ Dj_front_row_d.read_l (stage : Dj_compare_stage_d k ω θ F) (rr : M.
     (eb : M.MemberSubset E B) (row)
     (upper : (∀ i, ¬ M.mem i z) ∨ Dj_key_tuple_d k ω z) :
     Dj_short_d k ω r s ∧ ∀ v, Dj_mouse_key_d k ω θ F s v → (∀ i, ¬ M.mem i z) ∨ Dj_tuple_lt_d v z := by
-  obtain_dep ⟨_, _, a, _, ρ, _, q, _, record, test⟩ := row
-  obtain_dep ⟨short, Y, V, oa, ly, cut, it, pt, fin, ord, orig⟩ :=
-    record.sound_l Z hw stage.1 rr rt level eb
+  haveₛ⟨_, _, a, _, ρ, _, q, _, record, test⟩ := row
+  haveₛ⟨short, Y, V, oa, ly, cut, it, pt, fin, ord, orig⟩ := record.sound_l Z hw stage.1 rr rt level eb
   refine ⟨short, ?_⟩
   intro v key
   rcases upper with empty | valid
   · exact .inl empty
   rcases test with empty | ⟨c, _, σ, _, p, _, tag, lt⟩
   · exact .inl empty
-  obtain_dep ⟨w, tuple⟩ := pc_triple_exists_l k a ρ q
+  haveₛ⟨w, tuple⟩ := pc_triple_exists_l k a ρ q
   have wz := (dj_tuple_lt_read_l tuple tag).mpr lt
   have good : Dj_key_tuple_d k ω w := ⟨a, ρ, q, tuple, oa, stage.2.1.isCardinal.1.mem pt, fin, ord⟩
   exact .inr ((fillₛ orig.le_key_l via []).elim

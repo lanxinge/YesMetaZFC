@@ -24,10 +24,10 @@ theoremₛ Ee_language_d.defined_l {ω κ n B U D δ η Y c R s t} {q}
     rcases (succ ω).mp (ZF.v_ordinal_height_l hZF hY (hω.isOrdinal (ZF.modelsKP hZF)) (type.constants ω hwU)) with lt | eq
     · exact (v_ordinal_l I hA).transitive ω lt
     · exact fun x hx => (eq x).mp hx
-  obtain_dep ⟨tuple, point, critical⟩ := (fillₛ language.domain via []).mp defined.2
+  haveₛ⟨tuple, point, critical⟩ := (fillₛ language.domain via []).mp defined.2
   haveₛ hkν := ZF.v_ordinal_height_l via [language.limit.1]
   have sub := ZF.v_mono_l I hZF language.rank hA ((v_ordinal_l I hA).transitive κ hkν)
-  obtain_dep ⟨b, Q, v, lower, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type model tuple point
+  haveₛ⟨b, Q, v, lower, minus, realized⟩ := tt_minus_rank_l hZF hω hA hY succ type model tuple point
     (fun x hx => ((language.constants x).mp hx).elim (sub x) (fun eq => eq.symm ▸ critical))
   balance via []
 

@@ -33,8 +33,8 @@ theoremₛ ot_gap_pair_l {α u v} (ok : M.IsOrdinal κ) (ab : M.mem a b) (bk : M
     intro x xk
     have jump (dx : a = x ∨ M.mem a x) :
         ∃ y, (M.mem x a ∧ x = y) ∨ ∃ n, M.PairMember I n x u ∧ M.PairMember I n y v := by
-      obtain_dep ⟨n, nx⟩ := (l.range x).mpr ⟨sub x xk, dx⟩
-      obtain_dep ⟨y, _, ny⟩ := r.inject.1.2.2 n (l.inject.1.input_mem_of_pairMember nx)
+      haveₛ⟨n, nx⟩ := (l.range x).mpr ⟨sub x xk, dx⟩
+      haveₛ⟨y, _, ny⟩ := r.inject.1.2.2 n (l.inject.1.input_mem_of_pairMember nx)
       exact ⟨y, .inr ⟨n, nx, ny⟩⟩
     rcases ok.compare_eq_l Z.1 xk ak with eq | lt | gt
     · balance [jump]
@@ -56,12 +56,12 @@ theoremₛ ot_gap_pair_l {α u v} (ok : M.IsOrdinal κ) (ab : M.mem a b) (bk : M
     ?_, ?_, ?_⟩, edge⟩
   · letₛ z := ⟪∅[M]⟫
     have zk := ok.empty_mem_of_nonempty k ⟨b, bk⟩ hz
-    obtain_dep ⟨x, _, zx⟩ := l.inject.1.2.2 z (sub z zk)
-    obtain_dep ⟨y, _, zy⟩ := r.inject.1.2.2 z (sub z zk)
+    haveₛ⟨x, _, zx⟩ := l.inject.1.2.2 z (sub z zk)
+    haveₛ⟨y, _, zy⟩ := r.inject.1.2.2 z (sub z zk)
     balance [l.root_l, r.root_l]
   · intro i j x y ix jy
-    obtain_dep ⟨ik, left⟩ := (read i x).mp ix
-    obtain_dep ⟨jk, right⟩ := (read j y).mp jy
+    haveₛ⟨ik, left⟩ := (read i x).mp ix
+    haveₛ⟨jk, right⟩ := (read j y).mp jy
     have small {i j y n} (ia : M.mem i a) (nj : M.PairMember I n j u) (ny : M.PairMember I n y v) :
         M.mem i j ∧ M.mem i y := by
       have oj := l.ordinal.mem (l.inject.1.output_mem_of_pairMember nj)
@@ -72,21 +72,21 @@ theoremₛ ot_gap_pair_l {α u v} (ok : M.IsOrdinal κ) (ab : M.mem a b) (bk : M
     rcases left with ⟨ia, rfl⟩ | ⟨n, ni, nx⟩ <;> rcases right with ⟨ja, rfl⟩ | ⟨m, mj, my⟩
     · rfl
     · balance [iff_of_true]
-    · obtain_dep ⟨ji, jx⟩ := small ja ni nx
+    · haveₛ⟨ji, jx⟩ := small ja ni nx
       exact iff_of_false (fun ij => KP.mem_irrefl_d k j ((ok.mem jk).transitive i ij j ji))
         (fun xj => KP.mem_irrefl_d k j ((ok.mem jk).transitive x xj j jx))
     · balance [l.order, r.order]
   · intro y yk by'
-    obtain_dep ⟨n, ny⟩ := (r.range y).mpr ⟨sub _ yk, .inr by'⟩
-    obtain_dep ⟨x, _, nx⟩ := l.inject.1.2.2 n (r.inject.1.input_mem_of_pairMember ny)
+    haveₛ⟨n, ny⟩ := (r.range y).mpr ⟨sub _ yk, .inr by'⟩
+    haveₛ⟨x, _, nx⟩ := l.inject.1.2.2 n (r.inject.1.input_mem_of_pairMember ny)
     balance via []
 
 theoremₛ ot_gap_reindex_l .. (reg : M.IsRegularCardinal I κ) (ab bk sa) :
     ∃ f u v, Ot_shift_d I κ a b f ∧ Ot_reindex_d I α a α u ∧ Ot_reindex_d I α b α v ∧
       M.PairMember I κ κ u ∧ M.PairMember I κ κ v ∧
       ∀ n x y, M.mem n κ → M.PairMember I n x u → M.PairMember I n y v → M.PairMember I x y f := by
-  obtain_dep ⟨u, l, ku⟩ := ot_cardinal_tail_l I Z reg (reg.isCardinal.1.transitive b bk a ab) sa
-  obtain_dep ⟨v, r, kv⟩ := ot_cardinal_tail_l I Z reg bk sa
+  haveₛ⟨u, l, ku⟩ := ot_cardinal_tail_l I Z reg (reg.isCardinal.1.transitive b bk a ab) sa
+  haveₛ⟨v, r, kv⟩ := ot_cardinal_tail_l I Z reg bk sa
   balance via [(fillₛ ot_gap_pair_l via [reg.isCardinal.1])]
 
 theoremₛ Ot_shift_d.fixed_tail_l {t} (reg) (s : Ot_shift_d I κ a b f)
@@ -95,15 +95,15 @@ theoremₛ Ot_shift_d.fixed_tail_l {t} (reg) (s : Ot_shift_d I κ a b f)
   have tk := (s.map_l I).input_mem_of_pairMember tt
   have at' := (reg.isCardinal.1.mem tk).transitive b bt a s.1
   letₛ α := ⟪succₛ(κ)⟫
-  obtain_dep ⟨g, _, _, r, _⟩ := ot_gap_reindex_l I Z reg at' tk hα
-  obtain_dep ⟨h, u, edge⟩ := s.comp_l I Z reg.isCardinal.1 r (.inl rfl) (.inr at') tt
+  haveₛ⟨g, _, _, r, _⟩ := ot_gap_reindex_l I Z reg at' tk hα
+  haveₛ⟨h, u, edge⟩ := s.comp_l I Z reg.isCardinal.1 r (.inl rfl) (.inr at') tt
   have eq := u.unique_l I Z reg.isCardinal.1 r
   subst h
   rcases reg.isCardinal.1.compare_eq_l Z.1 xk tk with eq | lt | gt
   · exact eq.symm ▸ tt
   · exact (xt lt).elim
-  obtain_dep ⟨z,zx⟩ := r.onto_l I xk gt
-  obtain_dep ⟨_, y, zy, yx⟩ := (edge z x).mp zx
+  haveₛ⟨z,zx⟩ := r.onto_l I xk gt
+  haveₛ⟨_, y, zy, yx⟩ := (edge z x).mp zx
   balance [r.map_l]
 
 end YesMetaZFC.SetTheory

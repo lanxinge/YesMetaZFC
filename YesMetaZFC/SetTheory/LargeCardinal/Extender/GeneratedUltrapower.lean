@@ -29,7 +29,7 @@ theoremₛ Eg_hull_d.cofinal_l (hw) (src : Eg_source_d ω d X)
     (emb : Ra_delta_map_d k X Y j) (image : Rd_entry_d d d' j) (span : Eg_hull_d ω X j d L Y) :
     Ra_cofinal_d Y j := by
   intro y yy
-  obtain_dep ⟨n,nw,_,_,rep⟩ := (span.read y).mp yy
+  haveₛ⟨n,nw,_,_,rep⟩ := (span.read y).mp yy
   balance via [(fillₛ rep.enclose_l via [])]
 
 end
@@ -48,13 +48,13 @@ theoremₛ It_ultra_d.generated_l (family : Em_source_d ω d L X F)
     (od : M.IsOrdinal d) (ol : M.IsOrdinal L) (yy : M.mem y Y) :
     Eg_span_d ω X j d L y := by
   have ty := ultra.transitive_l Z my.1
-  obtain_dep ⟨X₀,R₀,Y₀,S₀,J,O,W,B,p,T,V,q,b,D,H,i,h,
+  haveₛ⟨X₀,R₀,Y₀,S₀,J,O,W,B,p,T,V,q,b,D,H,i,h,
     x,y',sys,lim,model,wc,bij,he,_,const,map,comp⟩ := ultra
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I mx.1 x.1
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I my.1 y'.1
-  obtain_dep ⟨E,ed,ey⟩ := bij.2 y yy
-  obtain_dep ⟨n,a,U,f,nw,aj,an,sp,fx,fn,rep⟩ := ep_repr_surjective_l Z family sys lim ed
-  obtain_dep ⟨m,_,am,inj⟩ := (sys.indices a).mp aj
+  haveₛ⟨E,ed,ey⟩ := bij.2 y yy
+  haveₛ⟨n,a,U,f,nw,aj,an,sp,fx,fn,rep⟩ := ep_repr_surjective_l Z family sys lim ed
+  haveₛ⟨m,_,am,inj⟩ := (sys.indices a).mp aj
   obtain rfl := an.domain_eq_l Z.1 am
   have fix := (ep_seed_collapse_l Z src od.transitive ol.transitive family coh atoms normal
     sys lim wc (fn0_of_function_l k bij.1.1)).2
@@ -68,7 +68,7 @@ theoremₛ It_ultra_d.hull_l (family coh atoms normal ol) (crit : Wd_crit_d I X 
   have emb := ultra.delta_l Z mx my src.omega src.transitive
   have base := src.generated_source_l Z
   have ld := ultra.support_l Z src family coh atoms normal crit.ordinal ol mx my crit.image
-  obtain_dep ⟨B,h⟩ := eg_hull_l Z src.omega base emb crit ty ld
+  haveₛ⟨B,h⟩ := eg_hull_l Z src.omega base emb crit ty ld
   have eq : B = Y := Z.1.eq_of_same_members B Y fun z => (h.read z).trans
     ⟨fun p => p.mem_l Z src.omega base emb crit.image ty,
       fun p => ultra.generated_l C src mx my family coh atoms normal crit.ordinal ol p⟩

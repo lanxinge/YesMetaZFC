@@ -35,8 +35,8 @@ theoremₛ kp_natural_list_l (K : M.Models KP) (wf : WellFounded M.mem) {ω} (hw
     induction k generalizing t with
     | zero => exact ⟨[], fun v => iff_of_false (ht v) List.not_mem_nil⟩
     | succ k ih =>
-      obtain_dep ⟨a, ha, hs⟩ := ht
-      obtain_dep ⟨L, h⟩ := ih ha
+      haveₛ⟨a, ha, hs⟩ := ht
+      haveₛ⟨L, h⟩ := ih ha
       exact ⟨a :: L, fun v => ((hs v).trans (or_congr (h v)
         ⟨K.1.eq_of_same_members v a, fun e => e ▸ fun _ => Iff.rfl⟩)).trans or_comm |>.trans List.mem_cons.symm⟩
   exact fun t ht => let ⟨_, h⟩ := Internal.std_of_acc_l K hw (wf.apply t) ht; list h
@@ -69,46 +69,46 @@ theoremₛ oc_finite_square_down_l (Z : M.Models ZF) (wf k e) (inj : Function.In
   let J := kp_pair_l k
   have tω : M.mem (e t) ω := wω ▸ (image_member_l e inj full).mpr tw
   have into {x : M.Domain} (xω : M.mem x ω) : ∃ y : N.Domain, e y = x := by
-    obtain_dep ⟨y, _, h⟩ := (full w x).mp (wω.symm ▸ xω)
+    haveₛ⟨y, _, h⟩ := (full w x).mp (wω.symm ▸ xω)
     exact ⟨y, h⟩
-  obtain_dep ⟨X, prod⟩ := rd_fun_exists_l kp .prod (e t) (e t) (e t)
+  haveₛ⟨X, prod⟩ := rd_fun_exists_l kp .prod (e t) (e t) (e t)
   have cart : M.IsCartesianProduct I X (e t) (e t) := fun p => (prod p).trans
     ⟨fun ⟨a, b, ha, hb, tag⟩ => ⟨a, ha, b, hb, tag⟩, fun ⟨a, ha, b, hb, tag⟩ => ⟨a, b, ha, hb, tag⟩⟩
-  obtain_dep ⟨η, F, cert⟩ := oc_square_exists_l Z ((hw.isOrdinal kp).mem tω) cart
+  haveₛ⟨η, F, cert⟩ := oc_square_exists_l Z ((hw.isOrdinal kp).mem tω) cart
   have bounds p (pX : M.mem p X) : ∃ a b, M.mem a ω ∧ M.mem b ω ∧ KPair_d M p a b := by
-    obtain_dep ⟨a, aT, b, bT, tag⟩ := (cart p).mp pX
+    haveₛ⟨a, aT, b, bT, tag⟩ := (cart p).mp pX
     exact ⟨a, b, hw.transitive kp (e t) tω a aT, hw.transitive kp (e t) tω b bT, tag⟩
   have pullPair {p a b} (ha : ∃ x, e x = a) (hb : ∃ y, e y = b)
       (tag : KPair_d M p a b) : ∃ q : N.Domain, e q = p := by
     obtain ⟨x, rfl⟩ := ha
     obtain ⟨y, rfl⟩ := hb
-    obtain_dep ⟨q, tag'⟩ := J.total x y
+    haveₛ⟨q, tag'⟩ := J.total x y
     exact ⟨q, kpair_unique_l M Z.1 (image_kpair_l e full tag') tag⟩
   have intoX p (pX : M.mem p X) : ∃ q : N.Domain, e q = p :=
     let ⟨a, b, aw, bw, tag⟩ := bounds p pX
     pullPair (into aw) (into bw) tag
   have inc : M.MemberSubset η ω := fun d dη => by
-    obtain_dep ⟨p, pX, pd⟩ := cert.2.2.2.2.1 d dη
-    obtain_dep ⟨a, b, aw, bw, tag⟩ := bounds p pX
+    haveₛ⟨p, pX, pd⟩ := cert.2.2.2.2.1 d dη
+    haveₛ⟨a, b, aw, bw, tag⟩ := bounds p pX
     exact oc_pair_natural_l I Z hw aw bw ((cert.codes_l Z a b d).mpr ⟨p, pX, tag, pd⟩).1
   have fn := cert.2.2.2.1
-  obtain_dep ⟨L, readL⟩ := fillₛ kp_natural_list_l via []
+  haveₛ⟨L, readL⟩ := kp_natural_list_l via []
   let P := L.flatMap (fun a => L.map (fun b => (a, b)))
   have readP (a b : M.Domain) : (a, b) ∈ P ↔ M.mem a (e t) ∧ M.mem b (e t) := by
     simp only [P, List.mem_flatMap, List.mem_map, Prod.mk.injEq, readL]
     exact ⟨fun ⟨c, hc, d, hd, e⟩ => ⟨e.1 ▸ hc, e.2 ▸ hd⟩, fun h => ⟨a, h.1, b, h.2, rfl, rfl⟩⟩
-  obtain_dep ⟨Lx, readX⟩ := finite_list_image_l (fun (p : M.Domain × M.Domain) q => KPair_d M q p.1 p.2) P
+  haveₛ⟨Lx, readX⟩ := finite_list_image_l (fun (p : M.Domain × M.Domain) q => KPair_d M q p.1 p.2) P
     (fun p _ => I.total p.1 p.2) (fun _ _ _ _ a b => I.unique a b)
   have xl p : M.mem p X ↔ p ∈ Lx := (cart p).trans
     ⟨fun ⟨a, ha, b, hb, tag⟩ => (readX p).mpr ⟨(a, b), (readP a b).mpr ⟨ha, hb⟩, tag⟩,
      fun h => let ⟨⟨a, b⟩, ab, tag⟩ := (readX p).mp h; let ⟨ha, hb⟩ := (readP a b).mp ab; ⟨a, ha, b, hb, tag⟩⟩
-  obtain_dep ⟨Ly, readY⟩ := finite_list_image_l (fun p d => Rd_entry_d p d F) Lx
+  haveₛ⟨Ly, readY⟩ := finite_list_image_l (fun p d => Rd_entry_d p d F) Lx
     (fun p hp => (fn.2.1 p ((xl p).mpr hp)).imp (fun _ h => h.2))
     (fun p _ a b pa pb => (fn0_function_l kp fn).1.2 p a b pa pb)
   have yl d : M.mem d η ↔ d ∈ Ly :=
     ⟨fun dη => let ⟨p, pX, pd⟩ := cert.2.2.2.2.1 d dη; (readY d).mpr ⟨p, (xl p).mp pX, pd⟩,
      fun h => let ⟨_, _, pd⟩ := (readY d).mp h; (fn.bound_l pd).2⟩
-  obtain_dep ⟨Lf, readF⟩ := finite_list_image_l (fun p q => M.mem q F ∧ ∃ d, KPair_d M q p d) Lx
+  haveₛ⟨Lf, readF⟩ := finite_list_image_l (fun p q => M.mem q F ∧ ∃ d, KPair_d M q p d) Lx
     (fun p hp => let ⟨d, _, q, tag, qF⟩ := fn.2.1 p ((xl p).mpr hp); ⟨q, qF, d, tag⟩)
     (fun p _ q r ⟨qF, d, qd⟩ ⟨rF, z, rz⟩ =>
       I.unique (((fn0_function_l kp fn).1.2 p d z ⟨q, qd, qF⟩ ⟨r, rz, rF⟩) ▸ qd) rz)
@@ -123,9 +123,9 @@ theoremₛ oc_finite_square_down_l (Z : M.Models ZF) (wf k e) (inj : Function.In
       ∃ A : N.Domain, e A = S0 := by
     obtainₛ A from oc_finite_set_down_l k e full L0 fun x hx => hCov x ((hL0 x).mpr hx)
     exact ⟨A, Z.1.eq_of_spec_l hA hL0⟩
-  obtain_dep ⟨Y, eY⟩ := down Lx xl intoX
-  obtain_dep ⟨ν, eν⟩ := down Ly yl fun x hx => into (inc x hx)
-  obtain_dep ⟨G, eG⟩ := down Lf fl intoF
+  haveₛ⟨Y, eY⟩ := down Lx xl intoX
+  haveₛ⟨ν, eν⟩ := down Ly yl fun x hx => into (inc x hx)
+  haveₛ⟨G, eG⟩ := down Lf fl intoF
   refine ⟨Y, ν, G, ?_, fun x hx =>
     (image_member_l e inj full).mp (wω.symm ▸ inc (e x) (eν ▸ (image_member_l e inj full).mpr hx))⟩
   have h : Oc_square_d (e t) (e Y) (e ν) (e G) := eG.symm ▸ eν.symm ▸ eY.symm ▸ cert

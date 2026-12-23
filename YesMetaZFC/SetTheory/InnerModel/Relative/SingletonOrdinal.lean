@@ -27,7 +27,7 @@ theoremₛ ja_singleton_ob_l (z : M.Models ZF) {ω x B S} (hw : M.IsOmega ω)
   have ⟨seed,base⟩ := tc_real_oa_l z false hw (fun y hy => (single y).mp hy ▸ real) tc
     (fun y hy => (single y).mp hy ▸ oa_bracket_l.mpr xB)
   intro t
-  obtain_dep ⟨a,Y,⟨oa,lev⟩,ht⟩ := all t
+  haveₛ⟨a,Y,⟨oa,lev⟩,ht⟩ := all t
   balance [oa_bracket_l.mp, ja_oa_l]
 
 /-- 真实传递层重新读取原单点实数和原传递种子，内部不需要构造完整实数空间。 -/
@@ -68,7 +68,7 @@ theoremₛ ja_ob_pick_l (z) {B} {n} (φ : UnarySchema n) (ρ : Env M n)
     ∃ x, φ.denote ρ x ∧ ∀ y, Ja_ob_pick_d (kp_pair_l (ZF.modelsKP z)) φ ρ B y ↔ y = x := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  obtain_dep ⟨t,tB,ht⟩ := yes
+  haveₛ⟨t,tB,ht⟩ := yes
   obtainₛ r from (ob_code_l I z).mp tB
   have ord {r t} (h : Ob_eval_d I r B t) : M.IsOrdinal r := h.elim fun _ g => od_eval_ordinal_l I z g.1
   let p (i : Fin n) : Term (n+1+1) := .bound ⟨i.val+2,by omega⟩
@@ -76,8 +76,8 @@ theoremₛ ja_ob_pick_l (z) {B} {n} (φ : UnarySchema n) (ρ : Env M n)
     code := closedₛ[ja_ob_search_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl] ja_ob_search_m φ p (.bound 1) .newest }
   have sat r : ψ.denote (ρ.push B) r ↔ Ja_ob_search_d I φ ρ B r :=
     readₛ ja_ob_search_sat_l I φ z.1 ((ρ.push B).push r) p (.bound 1) .newest
-  obtain_dep ⟨q,oq,hq,hmin⟩ := ZF.ordinal_min_l z ψ (ρ.push B) (ord hr) ((sat r).mpr ⟨t,hr,ht⟩)
-  obtain_dep ⟨x,qx,hx⟩ := (sat q).mp hq
+  haveₛ⟨q,oq,hq,hmin⟩ := ZF.ordinal_min_l z ψ (ρ.push B) (ord hr) ((sat r).mpr ⟨t,hr,ht⟩)
+  haveₛ⟨x,qx,hx⟩ := (sat q).mp hq
   refine ⟨x,hx,fun y => ⟨?_,fun e => e.symm ▸ ⟨hx,q,qx,fun s sq hs => hmin s sq ((sat s).mpr hs)⟩⟩⟩
   rintro ⟨hy,s,sy,sm⟩
   rcases KP.ordinal_trichotomy_l kp (ord sy) oq with eq | sq | qs
@@ -108,11 +108,11 @@ theoremₛ ja_ob_zfc_l (z) (B : M.Domain) (all : ∀ x, Ob_d B x) : M.Models ZFC
       rfl
     letₛ C := ⟪x ∈ (⋃A as U) | sat(x)⟫
     refine ⟨C,fun a ha => ?_⟩
-    obtain_dep ⟨x,xa,pick⟩ := ja_ob_pick_l z (B := B) φ ⟨fun _ => a,f⟩
+    haveₛ⟨x,xa,pick⟩ := ja_ob_pick_l z (B := B) φ ⟨fun _ => a,f⟩
       ((hA.1 a ha).elim fun t ht => ⟨t,all t,ht⟩)
     refine ⟨x,⟨(hC x).mpr ⟨(hU x).mpr ⟨a,ha,xa⟩,⟨a,ha,(pick x).mpr rfl⟩⟩,xa⟩,?_⟩
     intro y hy
-    obtain_dep ⟨b,hb,py⟩ := ((hC y).mp hy.1).2
+    haveₛ⟨b,hb,py⟩ := ((hC y).mp hy.1).2
     by_cases e : a = b
     · exact (pick y).mp (e.symm ▸ py)
     · exact (hA.2 a ha b hb e ⟨y,hy.2,py.1⟩).elim

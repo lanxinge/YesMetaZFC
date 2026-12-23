@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrdinalEnumeration
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层内的有界单射运算 -/
 
@@ -19,14 +20,14 @@ private theoremₛ ja_injection_build_l (Z : M.Models ZF) {A α C D E : M.Domain
       ∀ x y, Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y E ∧ P x y := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨X,xC,hX⟩ := ja_prod_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 dC eC
-  obtain_dep ⟨F,fC,hF⟩ := ja_separation_l Z oa hC xC φ η pars
+  haveₛ⟨X,xC,hX⟩ := ja_prod_l k (ja_value_closed_l (ZF.models_kpi_l Z) oa hC).1 dC eC
+  haveₛ⟨F,fC,hF⟩ := ja_separation_l Z oa hC xC φ η pars
   have entry x y : Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y E ∧ P x y := by
     constructor
     · rintro ⟨q,kq,qF⟩
       chaseₛ
     · rintro ⟨xD,yE,p⟩
-      obtain_dep ⟨q,kq⟩ := I.total x y
+      haveₛ⟨q,kq⟩ := I.total x y
       exact ⟨q,kq,(hF q).mpr ⟨(hX q).mpr ⟨x,xD,y,yE,kq⟩,(read q).mpr ⟨x,xD,y,yE,kq,p⟩⟩⟩
   have rel : M.IsSetRelation I F := fun q hq =>
     ((hX q).mp ((hF q).mp hq).1).elim fun x ⟨_,y,_,kq⟩ => ⟨x,y,kq⟩
@@ -48,7 +49,7 @@ theoremₛ ja_inverse_bij_l (Z) {A α C D E F} (oa hC dC eC) (fC : M.mem F C)
   have read q : φ.toUnarySchema.denote η q ↔ ∃ x, M.mem x E ∧ ∃ y, M.mem y D ∧ KPair_d M q x y ∧ Rd_entry_d y x F := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
-  obtain_dep ⟨G,gC,g,entry⟩ := ja_injection_build_l Z oa hC eC dC φ η
+  haveₛ⟨G,gC,g,entry⟩ := ja_injection_build_l Z oa hC eC dC φ η
     (by rowₛ) read f.2 (fun h j => f.1.2 _ _ _ h j)
     (fun h j => f.1.1.1.2 _ _ _ h j)
   have back x y := (entry x y).trans ⟨And.right ∘ And.right,fun h =>
@@ -71,7 +72,7 @@ theoremₛ ja_comp_inj_l (Z) {A α C D E U F G} (oa hC dC eC) (uC : M.mem U C) (
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     refine exists_congr fun x => and_congr_right fun _ => exists_congr fun y => and_congr_right fun _ => ?_
     exact ⟨fun ⟨z,ze,kq,xz,zy⟩ => ⟨kq,z,ze,xz,zy⟩,fun ⟨kq,z,ze,xz,zy⟩ => ⟨z,ze,kq,xz,zy⟩⟩
-  obtain_dep ⟨H,hC',h,_⟩ := ja_injection_build_l Z oa hC dC uC φ η (by rowₛ) read
+  haveₛ⟨H,hC',h,_⟩ := ja_injection_build_l Z oa hC dC uC φ η (by rowₛ) read
     (fun x hx => (f.1.2.2 x hx).elim fun z ⟨ze,xz⟩ =>
       (g.1.2.2 z ze).imp fun y ⟨yu,zy⟩ => ⟨yu,z,ze,xz,zy⟩)
     (fun ⟨z,_,xz,zy⟩ ⟨t,_,xt,ty⟩ => g.1.1.2 _ _ _ (f.1.1.2 _ _ _ xz xt ▸ zy) ty)
@@ -101,12 +102,12 @@ theoremₛ ja_square_map_l (Z) {A α C D E X Y F} (oa hC dC eC) (xC : M.mem X C)
   have read q : φ.toUnarySchema.denote η q ↔ ∃ p, M.mem p X ∧ ∃ w, M.mem w Y ∧ KPair_d M q p w ∧ Ra_si_prod_d D E F p w := by
     simp only [φ,schema_read,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,ra_si_prod_sat_l k]
     rfl
-  obtain_dep ⟨G,gC,g,_⟩ := ja_injection_build_l Z oa hC xC yC φ η (by rowₛ) read
+  haveₛ⟨G,gC,g,_⟩ := ja_injection_build_l Z oa hC xC yC φ η (by rowₛ) read
     (fun p hp => by
-      obtain_dep ⟨a,ad,b,bd,kp⟩ := (hX p).mp hp
+      haveₛ⟨a,ad,b,bd,kp⟩ := (hX p).mp hp
       chaseₛ [f] at a as ⟨x,xe,ax⟩
       chaseₛ [f] at b as ⟨y,ye,by'⟩
-      obtain_dep ⟨q,kq⟩ := (kp_pair_l k).total x y
+      haveₛ⟨q,kq⟩ := (kp_pair_l k).total x y
       exact ⟨q,(hY q).mpr ⟨x,xe,y,ye,kq⟩,a,ad,b,bd,x,xe,y,ye,kp,kq,ax,by'⟩)
     (fun ⟨a,_,b,_,x,_,y,_,kp,kq,ax,by'⟩ ⟨a',_,b',_,x',_,y',_,kp',kq',ax',by''⟩ => by
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M kp kp'

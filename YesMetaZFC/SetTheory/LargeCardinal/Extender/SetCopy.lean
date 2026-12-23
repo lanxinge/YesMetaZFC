@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.CopyBounded
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.CopySubsets
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RankLift
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SetInclusion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 给定集合复制因子的支撑及全部子集交换
 
@@ -63,7 +64,7 @@ theoremₛ ep_set_support_l
     (hσ.omega_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem) hκσ hLσ hFσ
   haveₛ ord := loc.ordinals_l .. owner.transitive owner.code
   haveₛ ord' := loc'.ordinals_l .. owner'.transitive owner'.code
-  obtain_dep ⟨_,_,_,_,pre⟩ := (it_local_mem_l I owner.code).mp loc
+  haveₛ⟨_,_,_,_,pre⟩ := (it_local_mem_l I owner.code).mp loc
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   have normal := (loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner source agree.subset_l
   have normal' := (loc'.normal_l hZF (owner'.read_source_l hZF) owner'.code).transfer_l hZF owner' ambient agree'.subset_l
@@ -85,37 +86,37 @@ theoremₛ ep_set_support_l
   have seed' := (ep_seed_collapse_l hZF ambient ord'.1.transitive ord'.2.transitive family' coherent'
     (loc'.atoms_l hZF (owner'.read_source_l hZF) owner'.code) normal' system₁ limit₁ wc₁ (fn0_of_function_l (ZF.modelsKP hZF) bij₁.1.1)).2
   have fixed α α' (hα : M.mem α L) (hαα : Rd_entry_d α α' σ) : Rd_entry_d α α' k := by
-    obtain_dep ⟨E,hE,s⟩ := ep_seed_exists_l hZF source family system limit hα
+    haveₛ⟨E,hE,s⟩ := ep_seed_exists_l hZF source family system limit hα
     chaseₛ [fτ] at E as ⟨E',hE',hEE⟩
     chaseₛ [fν] at E' as ⟨x,_,hEx⟩
-    obtain_dep ⟨n,a,i,D,f,ha,hi,hd,fc,rep⟩ := ep_copy_seed_l hZF source small hm hs hπ hκπ
+    haveₛ⟨n,a,i,D,f,ha,hi,hd,fc,rep⟩ := ep_copy_seed_l hZF source small hm hs hπ hκπ
       owner.transitive owner'.transitive h₀ h₁ hσ owner.omega_mem hLσ hFσ family fs system limit system₂ limit₂
       (fn0_of_function_l (ZF.modelsKP hZF) fτ) copy hαα s hEE
-    obtain_dep ⟨E₁,rep',hE₁x⟩ := values a f E' x rep hEx
+    haveₛ⟨E₁,rep',hE₁x⟩ := values a f E' x rep hEx
     have hE₁α := seed' α' E₁ ⟨n,a,i,D,f,ha,hi,hd,fc,rep'⟩
     exact hg₁.1.1.1.2 E₁ x α' hE₁x hE₁α ▸ lift E E' α x (seed α E s) hEE hEx
   -- 同一常值 κ 的像由所属求值图确定，故复制在 Γ 以下与 σ 相同。
   chaseₛ [hj.1] at κ as ⟨Γ,_,hκΓ⟩
   chaseₛ [hj₁.1] at κ' as ⟨Γ',_,hκΓ'⟩
-  obtain_dep ⟨E,hκE,hEΓ⟩ := (square.2 κ Γ).mp hκΓ
-  obtain_dep ⟨E',hκE',hEΓ'⟩ := (square₁.2 κ' Γ').mp hκΓ'
-  obtain_dep ⟨u,a,B,f,D,_,sf,fc,hfB,pair,huE⟩ := constants κ E hκE
-  obtain_dep ⟨u',a',B',f',D',_,sf',fc',hfB',pair',huE'⟩ := constants₁ κ' E' hκE'
+  haveₛ⟨E,hκE,hEΓ⟩ := (square.2 κ Γ).mp hκΓ
+  haveₛ⟨E',hκE',hEΓ'⟩ := (square₁.2 κ' Γ').mp hκΓ'
+  haveₛ⟨u,a,B,f,D,_,sf,fc,hfB,pair,huE⟩ := constants κ E hκE
+  haveₛ⟨u',a',B',f',D',_,sf',fc',hfB',pair',huE'⟩ := constants₁ κ' E' hκE'
   have fv : Ep_repr_d q a f E := ⟨u,B,pair,hfB,huE⟩
   have fv' : Ep_repr_d q₁ a' f' E' := ⟨u',B',pair',hfB',huE'⟩
   have hΓ := hj.ordinal_l hZF source.omega source.transitive hP hm mdl hκΓ ord.1
   have hΓ' := hj₁.ordinal_l hZF source.omega ambient.transitive hZ' hz hz' hκΓ' ord'.1
   have hκV := level.hierarchy.ordinal_subset_l hZF owner.transitive level.member κ pre.1.2.2.2.2.1
-  obtain_dep ⟨hΓH,D₂,Q₂,e₂,eval,_⟩ := eb_owned_value_l hZF source owner agree family system limit wc bij
+  haveₛ⟨hΓH,D₂,Q₂,e₂,eval,_⟩ := eb_owned_value_l hZF source owner agree family system limit wc bij
     (sf.function_l source.transitive) fc fv hEΓ hΓ.transitive power
     (hσ.1.1.input_mem_of_pairMember hLσ) (hσ.1.1.input_mem_of_pairMember hFσ) hlim level hκV
   chaseₛ [hσ.1] at Γ as ⟨Θ,_,hΓΘ⟩
-  obtain_dep ⟨same,below⟩ := ep_copy_bounded_l hZF source ambient small.transitive owner owner' agree agree'
+  haveₛ⟨same,below⟩ := ep_copy_bounded_l hZF source ambient small.transitive owner owner' agree agree'
     hm hs hπ h₀ h₁ hσ hκπ hκσ hLσ hFσ maps family family' system limit system₁ limit₁ wc bij wc₁ bij₁ copied
     (sf.function_l source.transitive) fc fv hEΓ (sf'.function_l ambient.transitive) fc' fv' hEΓ' hΓ'.transitive hΓΘ eval
   have hΓσ : Rd_entry_d Γ Γ' σ := same ▸ hΓΘ
   haveₛ endpoint := commute .. hκπ hκΓ hκΓ'
-  obtain_dep ⟨hfX,n,hnω,ha,D₃,space,fn⟩ := fv.source_l hZF family system limit
+  haveₛ⟨hfX,n,hnω,ha,D₃,space,fn⟩ := fv.source_l hZF family system limit
   have eq := fn.domain_eq_l hZF.1 (sf.function_l source.transitive)
   subst D₃
   have bound := ep_value_support_l hZF source family system limit model mdl hg seed (fv.index_l hZF system limit)
@@ -186,14 +187,14 @@ theoremₛ ep_set_factor_l
   have agree : Ea_agree_d ω κ' Z Y := fun n D B hn hd sub => ⟨by balance [cover] ,inside B⟩
   have fs := family'.transfer_l agree
   have cs := coherent'.transfer_l hZF agree
-  obtain_dep ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,system₂,limit₂,model₂,_⟩ := ep_ultrapower_l hZF small fs cs
-  obtain_dep ⟨τ,_,_,hτ,_,_,copy,_,_,_⟩ := ep_copy_l hZF source small hm hs hπ hκ owner owner'
+  haveₛ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,system₂,limit₂,model₂,_⟩ := ep_ultrapower_l hZF small fs cs
+  haveₛ⟨τ,_,_,hτ,_,_,copy,_,_,_⟩ := ep_copy_l hZF source small hm hs hπ hκ owner owner'
     h₀ h₁ hσ theory hω hL hF family fs coherent cs maps system limit model system₂ limit₂ model₂
-  obtain_dep ⟨v,hv,values⟩ := fillₛ ep_set_inclusion_l via []
-  obtain_dep ⟨k,hk,ks⟩ := smap_comp_l I hZF hτ hv
+  haveₛ⟨v,hv,values⟩ := ep_set_inclusion_l via []
+  haveₛ⟨k,hk,ks⟩ := smap_comp_l I hZF hτ hv
   have copied a a' f f' E x (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π)
       (rep : Ep_repr_d q a f E) (value : Ep_value_d q₁ g₁ a' f' x) : Rd_entry_d E x k := by
-    obtain_dep ⟨hfX,n,hn,fa,D,space,fn⟩ := rep.source_l hZF family system limit
+    haveₛ⟨hfX,n,hn,fa,D,space,fn⟩ := rep.source_l hZF family system limit
     chaseₛ [hπ.1, (source.space_mem_l hZF hn space)] at D as ⟨D',_,hDD⟩
     have space' := ep_space_map_l hZF source small hm hs hπ hκ hn space hDD
     have fa' := (hσ.function_l hZF source.omega owner owner' h₀ h₁
@@ -202,7 +203,7 @@ theoremₛ ep_set_factor_l
       h₀ h₁ hσ hω hL haa ((system.indices a).mp (rep.index_l hZF system limit)))
     have fn' := (hπ.sfun_l hZF source.omega source.transitive small.transitive hm hs hDD hff
       (source.function_l hZF hfX fn)).function_l small.transitive
-    obtain_dep ⟨E',hE',rep'⟩ := ep_repr_exists_l hZF fs system₂ limit₂ haJ' fa' space'
+    haveₛ⟨E',hE',rep'⟩ := ep_repr_exists_l hZF fs system₂ limit₂ haJ' fa' space'
       (hπ.1.1.output_mem_of_pairMember hff) fn'
     chaseₛ [hv.1] at E' as ⟨y,_,hEy⟩
     have eq := (values a' f' E' y rep' hEy).unique_l hZF family' system₁ limit₁
@@ -211,12 +212,12 @@ theoremₛ ep_set_factor_l
     exact eq ▸ (ks E y).mpr ⟨hτ.1.1.input_mem_of_pairMember hEE,E',hEE,hEy⟩
   have commute x x' E y (hxx : Rd_entry_d x x' π) (hxE : Rd_entry_d x E i)
       (hxy : Rd_entry_d x' y j₁) : Rd_entry_d E y k := by
-    obtain_dep ⟨u,a,B,f,D,_,sf,fc,hfB,pair,huE⟩ := constants x E hxE
+    haveₛ⟨u,a,B,f,D,_,sf,fc,hfB,pair,huE⟩ := constants x E hxE
     have rep : Ep_repr_d q a f E := ⟨u,B,pair,hfB,huE⟩
-    obtain_dep ⟨hfX,n,hn,fa,D',space,fn⟩ := rep.source_l hZF family system limit
+    haveₛ⟨hfX,n,hn,fa,D',space,fn⟩ := rep.source_l hZF family system limit
     have eq := fn.domain_eq_l hZF.1 (sf.function_l source.transitive)
     subst D'
-    obtain_dep ⟨U,haU⟩ := family.total n a hn fa
+    haveₛ⟨U,haU⟩ := family.total n a hn fa
     chaseₛ [hσ.1, (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1] at a as ⟨a',_,haa⟩
     chaseₛ [hπ.1] at f as ⟨f',hfY,hff⟩
     chaseₛ [hπ.1, (source.space_mem_l hZF hn space)] at D as ⟨D',_,hDD⟩
@@ -227,7 +228,7 @@ theoremₛ ep_set_factor_l
       h₀ h₁ hσ hω hL haa ((system.indices a).mp (rep.index_l hZF system limit)))
     have ff' := (hπ.sfun_l hZF source.omega source.transitive small.transitive hm hs hDD hff sf).function_l small.transitive
     have fc' := rs_constant_image_l hZF source.omega source.transitive small.transitive hm hs hπ hDD hxx hff fc
-    obtain_dep ⟨g,_,fg,gc,value⟩ := ep_value_constant_l hZF ambient family' system₁ limit₁ constants₁ square₁
+    haveₛ⟨g,_,fg,gc,value⟩ := ep_value_constant_l hZF ambient family' system₁ limit₁ constants₁ square₁
       hn haJ' fa' space' (inside x' (hπ.1.1.output_mem_of_pairMember hxx)) hxy
     have eq := (ff'.mono_target_l inside).ext_l hZF.1 fg (fun s hs => ⟨x',fc' s hs,gc s hs⟩)
     exact fillₛ copied .. haa hff rep (eq.symm ▸ value)
@@ -282,36 +283,36 @@ theoremₛ ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c
   have coherent' := (loc'.coherent_l hZF (owner'.read_source_l hZF) owner'.code).transfer_l hZF reverse'
   have hP := ultra.transitive_l hZF mdl.1
   have hZ' := big.transitive_l hZF hz'.1
-  obtain_dep ⟨X₀, R₀, P₀, Q₀, J, O, U, A, p, T, V, q, e, C, W, i, g,
+  haveₛ⟨X₀, R₀, P₀, Q₀, J, O, U, A, p, T, V, q, e, C, W, i, g,
     mx, mp, system, limit, model, wc, bij, hg, hi, constants, hj, square⟩ := ultra
-  obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
-  obtain_dep ⟨ep, eq⟩ := smdl_unique_l I mp.1 mdl.1
+  haveₛ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
+  haveₛ⟨ep, eq⟩ := smdl_unique_l I mp.1 mdl.1
   subst X₀ R₀ P₀ Q₀
-  obtain_dep ⟨Z₀, R₄, Z₁, R₅, J₁, O₁, U₁, A₁, p₁, T₁, V₁, q₁, e₁, C₁, W₁, i₁, g₁,
+  haveₛ⟨Z₀, R₄, Z₁, R₅, J₁, O₁, U₁, A₁, p₁, T₁, V₁, q₁, e₁, C₁, W₁, i₁, g₁,
     mz, mz', system₁, limit₁, model₁, wc₁, bij₁, hg₁, _, constants₁, hj₁, square₁⟩ := big
-  obtain_dep ⟨ez, er'⟩ := smdl_unique_l I mz.1 hz.1
-  obtain_dep ⟨ez', er''⟩ := smdl_unique_l I mz'.1 hz'.1
+  haveₛ⟨ez, er'⟩ := smdl_unique_l I mz.1 hz.1
+  haveₛ⟨ez', er''⟩ := smdl_unique_l I mz'.1 hz'.1
   subst Z₀ R₄ Z₁ R₅
   have hω := hj₁.omega_l I hZF ambient.omega ambient.transitive hZ' hz hz' ambient.omega_mem
   obtain ⟨K₃, target⟩ := ambient.successor_l hZF hz hz' hZ' hj₁ (hj₁.1.1.output_mem_of_pairMember hω)
     (fun _ h => h) ((hj₁.small_l I hZF ambient.omega hz.1 hz'.1 hω).mp
       (ambient.cardinal_small.mono_mem_l I hz ambient.omega_mem ambient.below))
-  obtain_dep ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,τ,v,t,system₂,limit₂,model₂,hτ,hv,ht,
+  haveₛ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,τ,v,t,system₂,limit₂,model₂,hτ,hv,ht,
       copy,values,raw_copy,raw_square,factor⟩ :=
-    (fillₛ ep_set_factor_l via [owner.transitive, owner'.transitive, owner.theory, owner.omega_mem])
+    ep_set_factor_l via [owner.transitive, owner'.transitive, owner.theory, owner.omega_mem]
   obtainₛ inv, bi, inverse := ⟪invₛ(g)⟫
   have back := smap_of_iso_l I hZF source.omega mdl.1 model bi (fun x y E H hx hy =>
     ((mdl.2 x y).trans ⟨And.right ∘ And.right, fun h =>
       ⟨bi.1.1.input_mem_of_pairMember hx, bi.1.1.input_mem_of_pairMember hy, h⟩⟩).trans
       (wc.member_l (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1) bij.1.2
         ((inverse x E).mp hx) ((inverse y H).mp hy)).symm)
-  obtain_dep ⟨k, hk, ks⟩ := smap_comp_l I hZF back ht
+  haveₛ⟨k, hk, ks⟩ := smap_comp_l I hZF back ht
   -- 同一原坍塌与刚构造的 k 共轭；固定因子的支撑证明不再另选复制。
   have conjugate : It_comp_d g k t := by
     refine ⟨ht.1.1.1.1,fun E y => ⟨?_,?_⟩⟩
     · chaseₛ
     · rintro ⟨x,hEx,hxy⟩
-      obtain_dep ⟨_,E',hxE',hE'y⟩ := (ks x y).mp hxy
+      haveₛ⟨_,E',hxE',hE'y⟩ := (ks x y).mp hxy
       chaseₛ
   exact ⟨k,hk,(fillₛ ep_set_support_l via [hτ.1.1, hv.1.1])⟩
 end YesMetaZFC.SetTheory.LargeCardinal

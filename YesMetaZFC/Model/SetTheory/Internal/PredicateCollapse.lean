@@ -56,13 +56,13 @@ theoremₛ mc_spred_inverse_l (Z) {ω c X A R B F} (hw)
       ⟨And.right, fun ⟨x, hx, hxy⟩ => ⟨(hf.function.bound_l hxy).2, x, hx, hxy⟩⟩
   obtainₛ x from hm.1.2.1
   chaseₛ [hf.function] at x as ⟨b, hb, _⟩
-  obtain_dep ⟨d, S, hs⟩ := spred_exists_l I Z ⟨b, hb⟩ (fun y hy => ((hD y).mp hy).1)
+  haveₛ⟨d, S, hs⟩ := spred_exists_l I Z ⟨b, hb⟩ (fun y hy => ((hD y).mp hy).1)
   have bij := hf.bijection_l h
   obtainₛ j, hj, hji := ⟪invₛ(F)⟫
   have mark x y (hxy : Rd_entry_d x y F) : M.mem x A ↔ M.mem y D := by
     refine ⟨fun hx => (spec y).mpr ⟨x, hx, hxy⟩, ?_⟩
     intro hy
-    obtain_dep ⟨z, hz, hzy⟩ := (spec y).mp hy
+    haveₛ⟨z, hz, hzy⟩ := (spec y).mp hy
     exact hf.injective z x y hzy hxy ▸ hz
   have rel a b x y (ha : M.PairMember I a x F) (hb : M.PairMember I b y F) :
       M.PairMember I a b R ↔ M.PairMember I x y S := by
@@ -87,10 +87,10 @@ theoremₛ spred_selem_collapse_l (Z) {ω c d U A R X S} (hw)
       M.IsSetBijectionFromTo I j B X ∧ (∀ x y, M.PairMember I y x j ↔ Rd_entry_d x y F) ∧
       ∀ y, M.mem y D ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y F := by
   let I := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨B, F, hb, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l Z)
+  haveₛ⟨B, F, hb, hf, _⟩ := mc_collapse_l (ZF.models_kpi_l Z)
     ((spred_sub_sigma1_l I Z hw hm hs he).extensional_l Z.1 hu)
   obtain ⟨C, hc, cut⟩ := spred_sub_l I (ZF.modelsKP Z) hm hs
-  obtain_dep ⟨D, e, T, j, hd, hj, bij, inv, hD⟩ := mc_spred_inverse_l Z hw hc hf
+  haveₛ⟨D, e, T, j, hd, hj, bij, inv, hD⟩ := mc_spred_inverse_l Z hw hc hf
   refine ⟨B, D, F, j, hb, hf, ⟨e, T, c, R, hd, hm, hj.target_sub_l I Z.1 hs he⟩, bij, inv, fun y => ?_⟩
   chaseₛ
 

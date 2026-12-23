@@ -45,10 +45,10 @@ theoremₛ nm_append_full_l {n m H s a} (hn : M.IsOrdinal n) (hm)
     (hs : Fn0_d n H s) (ha : M.mem a H) : ∃ t, Nm_append_d Z n s a t ∧ Fn0_d m H t := by
   let kp := ZF.modelsKP Z
   have fn := fn0_function_l kp hs
-  obtain_dep ⟨t,seq,graph⟩ := Structure.IsSequenceOfLength.exists_append kp I ⟨hn,fn.1,fn.2.1⟩
+  haveₛ⟨t,seq,graph⟩ := Structure.IsSequenceOfLength.exists_append kp I ⟨hn,fn.1,fn.2.1⟩
     (KP.successor_isOrdinal kp hn hm) hm
   have ft : M.IsSetFunctionFromTo I t m H := ⟨seq.2.1,seq.2.2,fun i hi => by
-    obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
+    haveₛ⟨x,ix⟩ := (seq.2.2 i).mp hi
     refine ⟨x,?_,ix⟩
     rcases (graph i x).mp ix with h | ⟨_,rfl⟩
     · chaseₛ
@@ -61,7 +61,7 @@ theoremₛ nm_append_l {n m H s a} (hn hm hs) (hi : M.IsIncreasingOrdinalSequenc
     ∃ t, Nm_append_d Z n s a t ∧ Fn0_d m H t ∧ M.IsIncreasingOrdinalSequence I t m := by
   let kp := ZF.modelsKP Z
   have fn := fn0_function_l kp hs
-  obtain_dep ⟨t,app,fs⟩ := nm_append_full_l Z hn hm hs ha
+  haveₛ⟨t,app,fs⟩ := nm_append_full_l Z hn hm hs ha
   have ft := fn0_function_l kp fs
   have graph := app.2
   refine ⟨t,app,fs,⟨⟨⟨KP.successor_isOrdinal kp hn hm,ft.1,ft.2.1⟩,?_⟩,?_⟩⟩
@@ -102,7 +102,7 @@ theoremₛ nm_append_read_l .. (hn hm ht) (inc : M.IsIncreasingOrdinalSequence I
     ∃ s a, Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n ∧ M.mem a H ∧
       (∀ i x, Rd_entry_d i x s → M.mem x a) ∧ Nm_append_d Z n s a t := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨s,a,hs,ha,app⟩ := nm_append_split_l Z hm ht
+  haveₛ⟨s,a,hs,ha,app⟩ := nm_append_split_l Z hm ht
   have fs := fn0_function_l kp hs
   have sub : M.MemberSubset n m := fun i hi => (hm i).mpr (Or.inl hi)
   have lift {i x} (ix : Rd_entry_d i x s) := (app.2 i x).mpr (Or.inl ix)
@@ -120,9 +120,9 @@ theoremₛ nm_above_l {ω κ U n H s} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
   rcases omega_cases_l (ZF.modelsKP Z) hw hn with empty | ⟨m,hm,succ⟩
   · exact ⟨H,hH,fun _ h => h,fun _ _ i _ ix => (empty i (fn.bound_l ix).1).elim⟩
   · chaseₛ [fn, succ.predecessor_mem] at m as ⟨b,hb,mb⟩
-    obtain_dep ⟨D,hD,tail⟩ := nu_tail_l Z hκ measure.ultra measure.nonprincipal measure.complete
+    haveₛ⟨D,hD,tail⟩ := nu_tail_l Z hκ measure.ultra measure.nonprincipal measure.complete
       (measure.ultra.1.1 H hH b hb)
-    obtain_dep ⟨A,hA,ah,ad⟩ := measure.ultra.1.2.2.2 H D hH hD
+    haveₛ⟨A,hA,ah,ad⟩ := measure.ultra.1.2.2.2 H D hH hD
     refine ⟨A,hA,ah,fun a ha i x ix => ?_⟩
     have hba := ((tail a).mp (ad a ha)).2
     rcases (succ i).mp (fn.bound_l ix).1 with im | eq
@@ -136,7 +136,7 @@ theoremₛ nm_large_tuple_l {ω κ U n H} (hw hκ)
     (wκ : M.mem ω κ) (measure) (hn : M.mem n ω) (hH) :
     ∃ s, Fn0_d n H s ∧ M.IsIncreasingOrdinalSequence I s n := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨e,bij,inc⟩ := nm_large_enumeration_l I Z hκ measure.ultra measure.nonprincipal measure.complete hH
+  haveₛ⟨e,bij,inc⟩ := nm_large_enumeration_l I Z hκ measure.ultra measure.nonprincipal measure.complete hH
   have sub := hκ.transitive n (hκ.transitive ω wκ n hn)
   obtainₛ s, cut := ⟪e ↾ n⟫ using I
   have fs := cut.isSetFunctionFromTo bij.1.1 sub
@@ -154,7 +154,7 @@ theoremₛ nm_fubini_l {ω κ U n m S R B} (hw hκ wκ measure)
   let kp := ZF.modelsKP Z
   have on := hw.members_areOrdinals kp n hn
   have mn : M.mem m ω := by
-    obtain_dep ⟨j,sj,hj⟩ := hw.1.2 n hn
+    haveₛ⟨j,sj,hj⟩ := hw.1.2 n hn
     exact sj.eq Z.1 hm ▸ hj
   have upper {H s : M.Domain} (hH : M.mem H U) (hs : Fn0_d n H s)
       (hi : M.IsIncreasingOrdinalSequence I s n) := nm_above_l Z hw hκ measure hn hH hs hi
@@ -163,25 +163,25 @@ theoremₛ nm_fubini_l {ω κ U n m S R B} (hw hκ wκ measure)
   constructor
   · rintro ⟨H,hH,pos⟩
     refine ⟨H,hH,fun s hs hi => (sections s).mpr ⟨sMem hH hs,?_⟩⟩
-    obtain_dep ⟨A,hA,ah,ab⟩ := upper hH hs hi
-    obtain_dep ⟨D,fiber⟩ := nm_fiber_exists_l Z (κ := κ) (n := n) (s := s) (R := R)
+    haveₛ⟨A,hA,ah,ab⟩ := upper hH hs hi
+    haveₛ⟨D,fiber⟩ := nm_fiber_exists_l Z (κ := κ) (n := n) (s := s) (R := R)
     refine ⟨D,measure.ultra.1.2.2.1 A D hA ?_ (fun x hx => ((fiber x).mp hx).1),fiber⟩
     intro a ha
     have aκ := measure.ultra.1.1 H hH a (ah a ha)
-    obtain_dep ⟨t,app,ft,it⟩ := nm_append_l Z on hm hs hi (ah a ha) (hκ.mem aκ) (ab a ha)
+    haveₛ⟨t,app,ft,it⟩ := nm_append_l Z on hm hs hi (ah a ha) (hκ.mem aκ) (ab a ha)
     exact (fiber a).mpr ⟨aκ,t,app,pos t ft it⟩
   · rintro ⟨H,hH,pos⟩
-    obtain_dep ⟨J,hJ,hom⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal mn R
+    haveₛ⟨J,hJ,hom⟩ := mh_finite_l Z hw hκ measure.ultra measure.normal mn R
     rcases hom with yes | no
     · balance via []
-    · obtain_dep ⟨A,hA,ah,aj⟩ := measure.ultra.1.2.2.2 H J hH hJ
-      obtain_dep ⟨s,hs,incS⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hA
-      obtain_dep ⟨D,hD,fiber⟩ := ((sections s).mp (pos s (hs.mono_target_l ah) incS)).2
-      obtain_dep ⟨K,hK,ka,kb⟩ := upper hA hs incS
-      obtain_dep ⟨C,hC,cd,ck⟩ := measure.ultra.1.2.2.2 D K hD hK
+    · haveₛ⟨A,hA,ah,aj⟩ := measure.ultra.1.2.2.2 H J hH hJ
+      haveₛ⟨s,hs,incS⟩ := nm_large_tuple_l Z hw hκ wκ measure hn hA
+      haveₛ⟨D,hD,fiber⟩ := ((sections s).mp (pos s (hs.mono_target_l ah) incS)).2
+      haveₛ⟨K,hK,ka,kb⟩ := upper hA hs incS
+      haveₛ⟨C,hC,cd,ck⟩ := measure.ultra.1.2.2.2 D K hD hK
       obtainₛ a from measure.ultra.2.1 C hC
-      obtain_dep ⟨aκ,t,app,tr⟩ := (fiber a).mp (cd a ha)
-      obtain_dep ⟨u,app',fu,iu⟩ := nm_append_l Z on hm hs incS (ka a (ck a ha)) (hκ.mem aκ) (kb a (ck a ha))
+      haveₛ⟨aκ,t,app,tr⟩ := (fiber a).mp (cd a ha)
+      haveₛ⟨u,app',fu,iu⟩ := nm_append_l Z on hm hs incS (ka a (ck a ha)) (hκ.mem aκ) (kb a (ck a ha))
       exact (no u (fu.mono_target_l aj) iu (app.unique_l Z app' ▸ tr)).elim
 
 end YesMetaZFC.SetTheory.LargeCardinal

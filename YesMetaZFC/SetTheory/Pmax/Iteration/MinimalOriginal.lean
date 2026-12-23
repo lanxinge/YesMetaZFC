@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.MinimalRealized
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由实际辅助泛型排除原根的坏历史候选 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -30,16 +31,16 @@ theoremₛ il_no_original_bad_l {ω N c R}
   have ji : Function.Injective j := fun _ _ h => Subtype.ext h
   have wfL : WellFounded L.mem := Subrelation.wf
     (fun h => (smem_member_l I src.1 src.2 _ _).mp h) (InvImage.wf j wf)
-  obtain_dep ⟨γ₀,χ₀,η₀,min⟩ := il_min_original_exists_l kp weak.sep bad
+  haveₛ⟨γ₀,χ₀,η₀,min⟩ := il_min_original_exists_l kp weak.sep bad
   let a : Fin 4 → L.Domain := [γ₀, χ₀, η₀, J].get
-  obtain_dep ⟨s,seed,_⟩ := min.1
+  haveₛ⟨s,seed,_⟩ := min.1
   have cert := seed
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,root,_⟩ := cert
-  obtain_dep ⟨_,kpD,th,un⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed root
-  obtain_dep ⟨v,G,g,f,CF,h,hs,vals,_,_,history⟩ := il_aux_original_realize_l kp CM weak.sep weak.power weak.enum
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,root,_⟩ := cert
+  haveₛ⟨_,kpD,th,un⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed root
+  haveₛ⟨v,G,g,f,CF,h,hs,vals,_,_,history⟩ := il_aux_original_realize_l kp CM weak.sep weak.power weak.enum
     wfL wf j ji jf enumerate onto seed root kpD th un min.1
-  obtain_dep ⟨p,pg⟩ := g.inhabited
-  obtain_dep ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l K (ZF.separates_l Z) wf (g.proper p pg).1 pg
+  haveₛ⟨p,pg⟩ := g.inhabited
+  haveₛ⟨e,ev,ei,ef⟩ := il_weak_ground_image_l K (ZF.separates_l Z) wf (g.proper p pg).1 pg
   have eq : e ∘ j = f := funext fun x => Subtype.ext ((ev (j x)).trans (vals x).symm)
   have wfF := ext_wf_l (il_weak_names_l K wf (j (v 6))) G
   rw [← eq] at history

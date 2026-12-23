@@ -102,7 +102,7 @@ theoremₛ exists_of_nonempty
     ∃ predecessor prefix_graph last,
       ℳ.IsFiniteSequenceLastDecomposition
         𝕀 ω sequence length predecessor prefix_graph last := by
-  obtain_dep ⟨predecessor, hPredecessorOmega, hSuccessor⟩ :=
+  haveₛ⟨predecessor, hPredecessorOmega, hSuccessor⟩ :=
     hω.exists_predecessor_of_mem_of_nonempty hZF hSource.1 hNonempty
   have hPredecessorLength : ℳ.mem predecessor length := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
   letₛ prefix_graph := ⟪sequence ↾ predecessor⟫ using 𝕀 with hRestriction
@@ -143,8 +143,7 @@ theoremₛ exists_unique_of_nonempty
             otherPredecessor = predecessor ∧
               otherPrefixGraph = prefix_graph ∧
                 otherLast = last := by
-  obtain_dep ⟨predecessor, prefix_graph, last, hDecomposition⟩ :=
-    (fillₛ exists_of_nonempty via [])
+  haveₛ⟨predecessor, prefix_graph, last, hDecomposition⟩ := exists_of_nonempty via []
   refine ⟨predecessor, prefix_graph, last, hDecomposition, fun _ _ _ hOther => ?_⟩
   have hComponents := components_unique hZF.1 hDecomposition hOther
   balance via []

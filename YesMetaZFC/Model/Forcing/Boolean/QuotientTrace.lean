@@ -32,7 +32,7 @@ theoremₛ ropen_dense_sup_l {B R z C L V Γ E X}
     balance [fn.output_mem_of_pairMember] via [(image Y).mp hY]
   refine_pack ⟨D,image,sub,hX,?_,?_⟩
   · intro Y hY
-    obtain_dep ⟨p,_,px,pY⟩ := (image Y).mp hY
+    haveₛ⟨p,_,px,pY⟩ := (image Y).mp hY
     exact (order Y X (fn.output_mem_of_pairMember pY) hX).mpr ((graph p Y pY).2.2 X ((family X).mp hX).1 px)
   · intro Y hY upper
     apply (order X Y hX hY).mpr
@@ -41,9 +41,9 @@ theoremₛ ropen_dense_sup_l {B R z C L V Γ E X}
     apply ((family Y).mp hY).1.2.2 p pos.1 pos.2
     intro q hq
     have qx := ((family X).mp hX).1.2.1 p q pos.1 hq px
-    obtain_dep ⟨r,hr,re⟩ := dense q qx
+    haveₛ⟨r,hr,re⟩ := dense q qx
     have rx := ((family X).mp hX).1.2.1 q r hq.1 hr qx
-    obtain_dep ⟨Z,hZ,rZ⟩ := fn.2.2 r (((family X).mp hX).2 r rx)
+    haveₛ⟨Z,hZ,rZ⟩ := fn.2.2 r (((family X).mp hX).2 r rx)
     exact ⟨r,hr,(order Z Y hZ hY).mp (upper Z ((image Z).mpr ⟨r,re,rx,rZ⟩)) r (graph r Z rZ).2.1⟩
 
 theoremₛ quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a}
@@ -61,7 +61,7 @@ theoremₛ quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a}
     (dense) :
     ∃ p Y b, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ ∧ Y ≠ d ∧ Entry_d M Y b P ∧
       (∃ q, H q ∧ M.mem q b) ∧ Entry_d M Y X V := by
-  obtain_dep ⟨D,image,sub,sup⟩ := fillₛ ropen_dense_sup_l via [projection.input_mem_of_pairMember xa]
+  haveₛ⟨D,image,sub,sup⟩ := ropen_dense_sup_l via [projection.input_mem_of_pairMember xa]
   obtainₛ F, members := ⟪b ∈ A | ∃ Y ∈ D, entry_sat_l(Y, b, P)⟫
   have imageP b : M.mem b F ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
     exact (members b).trans ⟨And.right,fun ⟨Y,hY,Yb⟩ => ⟨projection.output_mem_of_pairMember Yb,Y,hY,Yb⟩⟩
@@ -69,10 +69,10 @@ theoremₛ quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a}
     balance [projection.output_mem_of_pairMember] via [(imageP b).mp hb]
   have supA := BooleanZF.Badj_d.sup_l I (interval.boolean_l I source).order target hom projection adj imageP sub sup xa
   have supK := (interval.sup_l I source subA).mp supA
-  obtain_dep ⟨b,hb,q,hq,qb⟩ := (ropen_hit_sup_l hZF smallOrder smallFamily smallRelation generic source.order
+  haveₛ⟨b,hb,q,hq,qb⟩ := (ropen_hit_sup_l hZF smallOrder smallFamily smallRelation generic source.order
     (fun b hb => ((interval.carrier b).mp (subA b hb)).1) supK).mp hit
-  obtain_dep ⟨Y,hY,Yb⟩ := (imageP b).mp hb
-  obtain_dep ⟨p,pe,px,pY⟩ := (image Y).mp hY
+  haveₛ⟨Y,hY,Yb⟩ := (imageP b).mp hb
+  haveₛ⟨p,pe,px,pY⟩ := (image Y).mp hY
   exact_pack ⟨p,Y,b,pe,px,pY,(fun eq => empty p (eq ▸ (graph p Y pY).2.1)),Yb,⟨q,hq,qb⟩,sup.2.1 Y hY⟩
 
 end YesMetaZFC.Model.Forcing.Internal

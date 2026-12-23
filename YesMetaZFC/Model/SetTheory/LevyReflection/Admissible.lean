@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.LevyReflection.SmallModel
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从外部有界分离和收集构造传递可容许集合
 -/
@@ -39,17 +40,17 @@ theoremₛ rt_model_admissible_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω)
       Formula.satisfies_extensionalEq_iff_eq ext]
     exact ext.eq_of_same_members
   | emptySet =>
-    obtain_dep ⟨o, zero, ow⟩ := hw.1.1
+    haveₛ⟨o, zero, ow⟩ := hw.1.1
     exact (Axioms.satisfies_emptySet_iff f).mpr ⟨⟨o, tr ω wh o ow⟩, fun x => zero x.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
-    obtain_dep ⟨z, zh, pair⟩ := pairing x.property y.property
+    haveₛ⟨z, zh, pair⟩ := pairing x.property y.property
     exact ⟨⟨z, zh⟩, fun v => (pair v.val).trans (or_congr (same v x).symm (same v y).symm)⟩
   | union =>
     apply (Axioms.satisfies_union_iff f).mpr
     intro x
-    obtain_dep ⟨U, uh, un⟩ := unions x.property
+    haveₛ⟨U, uh, un⟩ := unions x.property
     refine ⟨⟨U, uh⟩, fun y => (un y.val).trans ⟨?_, ?_⟩⟩
     · rintro ⟨z, zx, yz⟩
       exact ⟨⟨z, tr x.val x.property z zx⟩, zx, yz⟩
@@ -58,14 +59,14 @@ theoremₛ rt_model_admissible_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω)
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
     rintro x ⟨z, zx⟩
-    obtain_dep ⟨y, yx, min⟩ := KP.mem_minimal_exists_d k (set := x.val) ⟨z.val, zx⟩
+    haveₛ⟨y, yx, min⟩ := KP.mem_minimal_exists_d k (set := x.val) ⟨z.val, zx⟩
     exact ⟨⟨y, tr x.val x.property y yx⟩, yx, fun v hv => min v.val hv⟩
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
     refine ⟨⟨ω, wh⟩, ?_, fun x hx => ?_⟩
-    · obtain_dep ⟨o, zero, ow⟩ := hw.1.1
+    · haveₛ⟨o, zero, ow⟩ := hw.1.1
       exact ⟨⟨o, tr ω wh o ow⟩, fun y => zero y.val, ow⟩
-    · obtain_dep ⟨s, succ, sw⟩ := hw.1.2 x.val hx
+    · haveₛ⟨s, succ, sw⟩ := hw.1.2 x.val hx
       refine ⟨⟨s, tr ω wh s sw⟩, fun y => (succ y.val).trans (or_congr_right ?_), sw⟩
       exact ⟨fun q z => q z.val, fun q => (same y x).mp q ▸ fun _ => Iff.rfl⟩
   | separation φ =>
@@ -74,7 +75,7 @@ theoremₛ rt_model_admissible_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω)
     let ρ : Env N _ := ⟨v, f⟩
     apply (Axioms.Schema.separation_sat_iff_d ρ φ.toUnarySchema).mpr
     intro x
-    obtain_dep ⟨Y, yh, cut⟩ := sep x.property φ (image_env_l (M := N) (N := M) e ρ)
+    haveₛ⟨Y, yh, cut⟩ := sep x.property φ (image_env_l (M := N) (N := M) e ρ)
       (fun i => (ρ.bound i).property)
     refine ⟨⟨Y, yh⟩, fun z => (cut z.val).trans (and_congr_right fun _ => ?_)⟩
     have abs := delta φ.delta0 (ρ.push z)
@@ -92,13 +93,13 @@ theoremₛ rt_model_admissible_l (Z : M.Models ZF) {ω H} (hw : M.IsOmega ω)
       have abs := delta φ.delta0 ((ρ.push y).push z)
       rw [image_env_push_l (M := N) (N := M) e (ρ.push y) z, image_env_push_l (M := N) (N := M) e ρ y] at abs
       simpa only [BinarySchema.denote_iff] using abs
-    obtain_dep ⟨Y, yh, cover⟩ := collect x.property φ η (fun i => (ρ.bound i).property) (by
+    haveₛ⟨Y, yh, cover⟩ := collect x.property φ η (fun i => (ρ.bound i).property) (by
         intro y yx
         let u : N.Domain := ⟨y, tr x.val x.property y yx⟩
         obtainₛ z from total u yx
         exact ⟨z.val, z.property, (sat u z).mp hz⟩)
     refine ⟨⟨Y, yh⟩, fun y yx => ?_⟩
-    obtain_dep ⟨z, zy, val⟩ := cover y.val yx
+    haveₛ⟨z, zy, val⟩ := cover y.val yx
     exact ⟨⟨z, tr Y yh z zy⟩, zy, (sat y ⟨z, tr Y yh z zy⟩).mpr val⟩
 
 end YesMetaZFC.SetTheory

@@ -48,10 +48,10 @@ theoremₛ oc_less_read_l (hE hP) {t X p q}
     Oc_less_d t p q ↔ M.CanonicalOrdinalPairLess (kpair_interpretation_l M hE hP) p q :=
   ⟨fun ⟨a, _, b, _, c, _, d, _, m, _, n, _, pa, qb, am, bn, lt⟩ => ⟨a, b, c, d, m, n, pa, qb, am, bn, lt⟩,
    fun ⟨a, b, c, d, m, n, pa, qb, am, bn, lt⟩ => by
-    obtain_dep ⟨a', ha, b', hb, pa'⟩ := grid.1 p hp
-    obtain_dep ⟨c', hc, d', hd, qb'⟩ := grid.1 q hq
-    obtain_dep ⟨ea, eb⟩ := kpair_injective_l M pa' pa
-    obtain_dep ⟨ec, ed⟩ := kpair_injective_l M qb' qb
+    haveₛ⟨a', ha, b', hb, pa'⟩ := grid.1 p hp
+    haveₛ⟨c', hc, d', hd, qb'⟩ := grid.1 q hq
+    haveₛ⟨ea, eb⟩ := kpair_injective_l M pa' pa
+    haveₛ⟨ec, ed⟩ := kpair_injective_l M qb' qb
     subst a' b' c' d'
     exact_pack ⟨a, ha, b, hb, c, hc, d, hd, m, am.mem ha hb, n, bn.mem hc hd, pa, qb, am, bn, lt⟩⟩
 
@@ -95,10 +95,10 @@ include hZF
 /-- 有界次序同构恢复原良序坍塌的每个成员方程。 -/
 theoremₛ Oc_square_d.collapse_l {t X η F} (cert : Oc_square_d t X η F) :
     ∃ R, M.IsCanonicalOrdinalPairOrder I R X t ∧ M.IsWellOrderCollapseFunction I F R X X ∧ M.IsRangeOf I η F := by
-  obtain_dep ⟨ordinal, grid, rangeOrdinal, fn, onto, compare⟩ := cert
+  haveₛ⟨ordinal, grid, rangeOrdinal, fn, onto, compare⟩ := cert
   let k := ZF.modelsKP hZF
   have product := (oc_grid_read_l hZF.1 (KP.exists_pair k)).mp grid
-  obtain_dep ⟨R, order, _⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ordinal product
+  haveₛ⟨R, order, _⟩ := ZF.exists_canonicalOrdinalPairWellOrder hZF I ordinal product
   have ff := fn0_function_l k fn
   refine ⟨R, order, ⟨ff.1, ff.2.1, ⟨fun _ h => h, fun _ _ _ h _ => h⟩, fun p hp d pd e => ?_⟩,
     fun d => ⟨fun hd => (onto d hd).elim fun p h => ⟨p, h.2⟩, fun ⟨_, pd⟩ => (fn.bound_l pd).2⟩⟩
@@ -112,8 +112,8 @@ theoremₛ Oc_square_d.collapse_l {t X η F} (cert : Oc_square_d t X η F) :
 
 theoremₛ oc_square_exists_l {t X} (ordinal : M.IsOrdinal t) (product : M.IsCartesianProduct I X t t) :
     ∃ η F, Oc_square_d t X η F := by
-  obtain_dep ⟨R, order, well⟩ := fillₛ ZF.exists_canonicalOrdinalPairWellOrder via []
-  obtain_dep ⟨η, ⟨F, collapse, range⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I well
+  haveₛ⟨R, order, well⟩ := ZF.exists_canonicalOrdinalPairWellOrder via []
+  haveₛ⟨η, ⟨F, collapse, range⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I well
   let k := ZF.modelsKP hZF
   have grid := (oc_grid_read_l hZF.1 (KP.exists_pair k)).mpr product
   have fn : M.IsSetFunctionFromTo I F X η := ⟨collapse.1, collapse.2.1, fun p hp =>
@@ -128,24 +128,24 @@ theoremₛ oc_square_exists_l {t X} (ordinal : M.IsOrdinal t) (product : M.IsCar
 /-- 原代码选择一个实际完整方块图，原配对对象和代码值均保持。 -/
 theoremₛ oc_pair_square_l {a b c} (code : Oc_pair_d I a b c) :
     ∃ t X η F p, Oc_square_d t X η F ∧ KPair_d M p a b ∧ M.mem p X ∧ Rd_entry_d p c F := by
-  obtain_dep ⟨t, p, pair, ordinal, X, R, order, hp, value⟩ := code
-  obtain_dep ⟨η, F, cert⟩ := oc_square_exists_l hZF ordinal order.1
-  obtain_dep ⟨R', order', collapse, _⟩ := cert.collapse_l hZF
+  haveₛ⟨t, p, pair, ordinal, X, R, order, hp, value⟩ := code
+  haveₛ⟨η, F, cert⟩ := oc_square_exists_l hZF ordinal order.1
+  haveₛ⟨R', order', collapse, _⟩ := cert.collapse_l hZF
   exact_pack ⟨t, X, η, F, p, cert, pair, hp, oc_at_function_l I hZF ordinal order' collapse hp ⟨ordinal, X, R, order, hp, value⟩⟩
 
 /-- 图覆盖值域内每个全局规范代码；因值域传递，特别覆盖当前代码的全部前驱。 -/
 theoremₛ Oc_square_d.codes_l .. (cert) (a b c : M.Domain) :
     Oc_pair_d I a b c ∧ M.mem c η ↔ ∃ p, M.mem p X ∧ KPair_d M p a b ∧ Rd_entry_d p c F := by
-  obtain_dep ⟨R, order, collapse, _⟩ := cert.collapse_l hZF
+  haveₛ⟨R, order, collapse, _⟩ := cert.collapse_l hZF
   have well := order.isSetCodedWellOrder hZF cert.1
   have value p (hp : M.mem p X) d (pd : Rd_entry_d p d F) :
       ∃ x y, KPair_d M p x y ∧ Oc_pair_d I x y d := by
-    obtain_dep ⟨x, _, y, _, pair⟩ := cert.2.1.1 p hp
+    haveₛ⟨x, _, y, _, pair⟩ := cert.2.1.1 p hp
     exact_pack ⟨x, y, pair, t, p, pair, cert.1, X, R, order, hp, collapse.collapseValue_of_pairMember hZF I well hp pd⟩
   refine ⟨fun ⟨code, hc⟩ => ?_, fun ⟨p, hp, pair, pc⟩ => ?_⟩
-  · obtain_dep ⟨p, hp, pc⟩ := cert.2.2.2.2.1 c hc
-    obtain_dep ⟨x, y, pair, code'⟩ := value p hp c pc
-    obtain_dep ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF code' code
+  · haveₛ⟨p, hp, pc⟩ := cert.2.2.2.2.1 c hc
+    haveₛ⟨x, y, pair, code'⟩ := value p hp c pc
+    haveₛ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF code' code
     balance via []
   · chaseₛ [cert.2.2.2]
 

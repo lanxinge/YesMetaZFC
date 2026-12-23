@@ -34,11 +34,11 @@ theoremₛ Rnm_hull_d.fixed_domain_l (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s 
   have m := emb.s0_l I
   have delta : Ra_delta_map_d k Y Y j := ⟨m.inject,fun {_ _} d c => m.base_l I k hs hs ty ty d c⟩
   chaseₛ as uy : M.mem U Y
-  obtain_dep ⟨η,S,oe,order⟩ := ja_order_rep_l Z lg.1 lv
+  haveₛ⟨η,S,oe,order⟩ := ja_order_rep_l Z lg.1 lv
   haveₛ seg := ra_order_inside_l via [K]
   have sub : M.MemberSubset U V := by
     intro x xu
-    obtain_dep ⟨y,_,xy⟩ := m.inject.1.2.2 x (ty U uy x xu)
+    haveₛ⟨y,_,xy⟩ := m.inject.1.2.2 x (ty U uy x xu)
     have yv := (m.mem_l k hs hs xy uv).mp xu
     rcases delta.nondecreasing_l Z ob ly od ord aa xy with eq | lt
     · exact eq.symm ▸ yv
@@ -49,16 +49,16 @@ theoremₛ Rnm_hull_d.fixed_domain_l (sy : M.mem s Y) (gen : Rnm_hull_d k Y B s 
     rcases wo.linear.2.2 y (sub y yu) x xv with eq | lt | gt
     · exact (out (Z.1.eq_of_same_members y x eq ▸ yu)).elim
     · exact lt
-    obtain_dep ⟨x',_,xx⟩ := m.inject.1.2.2 x (seg.1 _ xv)
-    obtain_dep ⟨y',_,yy⟩ := m.inject.1.2.2 y (ty _ uy _ yu)
+    haveₛ⟨x',_,xx⟩ := m.inject.1.2.2 x (seg.1 _ xv)
+    haveₛ⟨y',_,yy⟩ := m.inject.1.2.2 y (ty _ uy _ yu)
     have yv := (m.mem_l k hs hs yy uv).mp yu
     have earlier := delta.order_l Z ob ly ob ly od ord od ord aa xx yy ((seg.2 _ _ (sub y yu)).mpr ⟨xv,gt⟩)
     exact (out ((m.mem_l k hs hs xx uv).mpr ((seg.2 _ _ yv).mp earlier).1)).elim
-  obtain_dep ⟨T,_,tv,_,xt,_,_,init⟩ := fillₛ ja_order_window_l via [lg.1]
-  obtain_dep ⟨E,r,f,_,te,et,rs,fv,inj⟩ := ja_earlier_number_l Z hw lg lv ht tv
+  haveₛ⟨T,_,tv,_,xt,_,_,init⟩ := ja_order_window_l via [lg.1]
+  haveₛ⟨E,r,f,_,te,et,rs,fv,inj⟩ := ja_earlier_number_l Z hw lg lv ht tv
   have ry := seg.1 _ ((ht _).mp rs).1
   have ue : M.MemberSubset U E := fun y yu => te _ et _ ((init.2 _ _ xt).mp (bound y yu)).1
-  obtain_dep ⟨g,gy,small⟩ := fillₛ ja_restrict_injection_l via [seg.1 _ fv]
+  haveₛ⟨g,gy,small⟩ := ja_restrict_injection_l via [seg.1 _ fv]
   exact gen.diagonal_l Z hw ob ly hs cl proj sy uy rs (ty _ ry) gy small
 
 theoremₛ Rnm_hull_d.fixed_generator_l (ss : Rd_entry_d t s j)

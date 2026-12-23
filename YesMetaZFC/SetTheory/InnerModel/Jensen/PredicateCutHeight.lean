@@ -31,15 +31,15 @@ theoremₛ Ra_power_cut_d.end_l (hw : M.IsOmega ω) (ln : M.IsLimitOrdinal ν)
     rcases ln.1.compare_eq_l Z.1 cn kn with eq | lt | gt
     · balance [eq]
     · exact (ln.1.mem kn).transitive χ lt
-    · obtain_dep ⟨f,fu,num⟩ := small χ cn
+    · haveₛ⟨f,fu,num⟩ := small χ cn
       exact (cc.2.2 κ gt ⟨f,inc f fu,num⟩).elim
   refine ⟨ck,?_⟩
   rcases KP.ordinal_trichotomy_l k ln.1 s.ordinal with eq | nb | bn
   · exact eq
-  · obtain_dep ⟨f,fx,num⟩ := low ν nb
+  · haveₛ⟨f,fx,num⟩ := low ν nb
     have inj : M.IsSetInjectionFromTo I f ν κ :=
       ⟨fn0_function_l k (num.1.mono_target_l ck),((co_inj0_iff_l k).mp num).2⟩
-    obtain_dep ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z s.ordinal s.level (inc _ ((ht κ).mp kn).1)
+    haveₛ⟨g,gx,fn,onto,_⟩ := ja_retract_l Z s.ordinal s.level (inc _ ((ht κ).mp kn).1)
       (ja_value_ordinals_l K s.ordinal s.level ν nb) ⟨κ,kn⟩ fx inj
     exact (fillₛ s.no_collapse_l via [ln.1]).elim
   · exact (KP.mem_irrefl_d k β (s.above _ bn)).elim

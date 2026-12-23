@@ -22,14 +22,14 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
       Il_pos_generic_d X R κ J q H ∧ Il_rel_ultra_d I ω c X R κ H D u Q W b G r C S j' ∧
       Smdl_d I a₀ B₀ T₀ ∧ M.IsSetBijectionFromTo I ν' C B₀ ∧
       Smap_d I ω b a₀ C B₀ ν' ∧ It_comp_d j' ν' j₀ := by
-  obtain_dep ⟨q,E,t,P,V,a,F,p,B,T,j,ν,gen,power,target,bij,rename,comp⟩ := h
+  haveₛ⟨q,E,t,P,V,a,F,p,B,T,j,ν,gen,power,target,bij,rename,comp⟩ := h
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kX.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => eq z.val z.property))
   let d : (smdl_structure_l I (R := R) src.2.1).Domain := ⟨κ,κX⟩
-  obtain_dep ⟨ft,bd,ot,old,read,small⟩ := fillₛ il_rel_ultra_read_l via []
+  haveₛ⟨ft,bd,ot,old,read,small⟩ := il_rel_ultra_read_l via []
   have source : Rt_source_d I X R E t P := by
     balance via [power]
-  obtain_dep ⟨D,u,cut,fu,idu⟩ := il_domain_coordinates_l Z (κ := κ) src
+  haveₛ⟨D,u,cut,fu,idu⟩ := il_domain_coordinates_l Z (κ := κ) src
   have sub : M.MemberSubset D X := fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
   have ftD := ft.retarget_l fun s x sx => (cut x).mpr (bd s x sx)
   have td x (xd : M.mem x D) := ot x ((cut x).mp xd)
@@ -38,35 +38,35 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
     exact (cut s).mp hs
   have uOnto x (xκ : Rd_entry_d x κ R) : ∃ s, Rd_entry_d s x u :=
     ⟨x,(idu x x).mpr ⟨(cut x).mpr xκ,rfl⟩⟩
-  obtain_dep ⟨ι,ei,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
+  haveₛ⟨ι,ei,id⟩ := smap_identity_l I Z (X := X) (c := c) hw
   have bi : M.IsSetBijectionFromTo I ι X X := ⟨ei.1,fun x hx => ⟨x,hx,(id x x).mpr ⟨hx,rfl⟩⟩⟩
   have chart s x y w (sx : Rd_entry_d s x t) (sy : Rd_entry_d s y t) (yw : Rd_entry_d y w u) :
       Rd_entry_d x w ι := by
     have eq := (fn0_function_l kp ft).1.2 s x y sx sy
     exact (id x w).mpr ⟨(ft.bound_l sx).2,eq.trans ((idu y w).mp yw).2⟩
-  obtain_dep ⟨Q,W,sets,ultra,read',traces⟩ := il_trace_recode_l Z bi
+  haveₛ⟨Q,W,sets,ultra,read',traces⟩ := il_trace_recode_l Z bi
     (fun _ _ _ _ xx aa => ei.relation_l I Z hw src src xx aa) ft fu ftD td chart gen.2.1 gen.2.1
     (fun a b eq => ((id a b).mp eq).2 ▸ Iff.rfl) source read old
-  obtain_dep ⟨G,family,all⟩ := smdl_function_family_l Z src ext d fu ud
+  haveₛ⟨G,family,all⟩ := smdl_function_family_l Z src ext d fu ud
   have ne : ∃ g, M.mem g G := by
     obtainₛ x from small.model.code.2.1
-    obtain_dep ⟨f,fx⟩ := (small.model.map.range x).mp hx
-    obtain_dep ⟨_,Y,k,fn,_⟩ := (small.family f).mp (by chaseₛ [small.model.map.projection])
+    haveₛ⟨f,fx⟩ := (small.model.map.range x).mp hx
+    haveₛ⟨_,Y,k,fn,_⟩ := (small.family f).mp (by chaseₛ [small.model.map.projection])
     exact (all Y k fn).imp fun _ h => h.1
-  obtain_dep ⟨b,r,C,S,model⟩ := rp_model_exists_l I Z ultra.base (fun g hg => ((family g).mp hg).1) ne R
-  obtain_dep ⟨j',elem,rows⟩ := rc_constant_embedding_l Z hw src ext th d unif fu ud sets ultra family model
+  haveₛ⟨b,r,C,S,model⟩ := rp_model_exists_l I Z ultra.base (fun g hg => ((family g).mp hg).1) ne R
+  haveₛ⟨j',elem,rows⟩ := rc_constant_embedding_l Z hw src ext th d unif fu ud sets ultra family model
   have codeFamily : Rc_family_d I X R D κ u G := (rc_family_native_l I src.2.1 kX.1 d fu).mpr family
   have power' : Il_rel_ultra_d I ω c X R κ H D u Q W b G r C S j' :=
     ⟨fu,ud,uOnto,sets,ultra,read',codeFamily,model,elem,rows⟩
-  obtain_dep ⟨_,_,_,_,_,large⟩ := fillₛ il_rel_ultra_read_l via [power']
+  haveₛ⟨_,_,_,_,_,large⟩ := il_rel_ultra_read_l via [power']
   have kk := (id κ κ).mpr ⟨κX,rfl⟩
-  obtain_dep ⟨_,l,_,lb,le,_,_,square⟩ := il_rel_ult_iso_l Z hw src src ei bi kk ext ft fu bd ud ot uOnto
+  haveₛ⟨_,l,_,lb,le,_,_,square⟩ := il_rel_ult_iso_l Z hw src src ei bi kk ext ft fu bd ud ot uOnto
     (fn0_function_l kp ftD) (fun x hx => (td x hx).imp fun _ h => ⟨(ftD.bound_l h).1,h⟩)
     (fun s y x w sy sx yw => chart s x y w sx sy yw) old.base ultra.base traces small large
   obtainₛ k, kb, back := ⟪invₛ(l)⟫
   have ek := smap_of_iso_l I Z hw model.code small.model.code kb (fun x y s t xs yt =>
     (le.relation_l I Z hw small.model.code model.code ((back x s).mp xs) ((back y t).mp yt)).symm)
-  obtain_dep ⟨ν',eν,spec⟩ := smap_comp_l I Z ek rename
+  haveₛ⟨ν',eν,spec⟩ := smap_comp_l I Z ek rename
   have bν : M.IsSetBijectionFromTo I ν' C B₀ := ⟨eν.1,fun y hy => by
     chaseₛ⟩
   have backConst {x y z} (xy : Rd_entry_d x y j) (xz : Rd_entry_d x z j') :
@@ -76,11 +76,11 @@ theoremₛ il_succ_normalize_l {ω c X R κ J H a₀ B₀ T₀ j₀}
   have final : It_comp_d j' ν' j₀ := by
     refine ⟨comp.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain_dep ⟨b,xb,by₀⟩ := (comp.2 x y).mp xy
+      haveₛ⟨b,xb,by₀⟩ := (comp.2 x y).mp xy
       chaseₛ [elem.1, (small.elementary.1.1.input_mem_of_pairMember xb)] at x as ⟨z,zC,xz⟩
       balance via []
     · rintro ⟨z,xz,zy⟩
-      obtain_dep ⟨_,b,zb,by₀⟩ := (spec z y).mp zy
+      haveₛ⟨_,b,zb,by₀⟩ := (spec z y).mp zy
       chaseₛ [small.elementary.1] at x as ⟨a,_,xa⟩
       chaseₛ
   balance via []
@@ -99,14 +99,13 @@ theoremₛ il_succ0_normal_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀}
         Il_succ0_d kp ω L C X R κ J H a₀ B₀ T₀ j₀ u v := by
   constructor
   · intro h
-    obtain_dep ⟨q,D,t,A,U,a,F,p,B,T,j,ν,cut,id,gen,power,target,bij,rename,comp⟩ :=
-      (fillₛ il_succ_normalize_l via [])
+    haveₛ⟨q,D,t,A,U,a,F,p,B,T,j,ν,cut,id,gen,power,target,bij,rename,comp⟩ := il_succ_normalize_l via []
     let u : Fin 12 → M.Domain := fun i => [q,D,t,A,U,a,F,p,B,T,j,ν].get i
     have dx : M.MemberSubset D X := fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
-    obtain_dep ⟨v,sv,check⟩ := il_succ0_archive_l Z hw src kX.1 prod ops codes sizeX (u := u)
+    haveₛ⟨v,sv,check⟩ := il_succ0_archive_l Z hw src kX.1 prod ops codes sizeX (u := u)
       gen power target bij rename comp
     obtainₛ i, di := ⟪D ↪ X⟫ using I
-    obtain_dep ⟨f,xf⟩ := sizeX
+    haveₛ⟨f,xf⟩ := sizeX
     exact_pack ⟨u,v,ZF.exists_compositionInjection Z I di xf,cut,id,sv,check⟩
   · rintro ⟨u,v,_,_,_,_,check⟩
     balance [check.read_l, kX.1]

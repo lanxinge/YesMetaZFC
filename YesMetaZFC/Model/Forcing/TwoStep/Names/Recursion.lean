@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Syntax
 /-! # 两步名称的递归转换规格
@@ -65,8 +66,8 @@ theoremₛ curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Dom
     have sub {H J s t} (hH : Curry_graph_d M B C H) (hJ : Curry_graph_d M B C J)
         (hs : Entry_d M x s H) (ht : Entry_d M x t J) : ∀ v, M.mem v s → M.mem v t := by
       intro v hv
-      obtain_dep ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩ := ((hH.2 x s hs).2 v).mp hv
-      obtain_dep ⟨u', hau'⟩ := (hJ.2 x t ht).1 a c hac
+      haveₛ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩ := ((hH.2 x s hs).2 v).mp hv
+      haveₛ⟨u', hau'⟩ := (hJ.2 x t ht).1 a c hac
       have he := (hφ a).mp (ih a c hac) u u' ⟨⟨H, hH, hau⟩, ⟨J, hJ, hau'⟩⟩
       exact ((hJ.2 x t ht).2 v).mpr ⟨a, c, u', p, b, k, hac, hc, hcp, hau', he ▸ hk, hv⟩
     exact hE.eq_of_same_members s t (fun v => ⟨sub hH hJ hs ht v, sub hJ hH ht hs v⟩)))
@@ -75,12 +76,12 @@ theoremₛ curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Dom
 theoremₛ curry_mem_l (hE hI) {B C x t} (h : Curry_d M B C x t) v :
     M.mem v t ↔ ∃ a c u p s k, Entry_d M a c x ∧ M.mem c C ∧ KPair_d M c p s ∧
       Curry_d M B C a u ∧ Nkpair_d M B u s k ∧ KPair_d M v k p := by
-  obtain_dep ⟨H, hH, ht⟩ := h
+  haveₛ⟨H, hH, ht⟩ := h
   constructor
   · intro hv
     balance via [((hH.2 x t ht).2 v).mp hv]
   · rintro ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩
-    obtain_dep ⟨u', hau'⟩ := (hH.2 x t ht).1 a c hac
+    haveₛ⟨u', hau'⟩ := (hH.2 x t ht).1 a c hac
     have he := curry_unique_l M hE hI B C a u u' hau ⟨H, hH, hau'⟩
     exact ((hH.2 x t ht).2 v).mpr ⟨a, c, u', p, s, k, hac, hc, hcp, hau', he ▸ hk, hv⟩
 
@@ -88,21 +89,21 @@ theoremₛ curry_union_l (hE hI) {B C A H}
     (hA : ∀ J, M.mem J A → Curry_graph_d M B C J) (hH : M.IsUnionOf H A) : Curry_graph_d M B C H := by
   constructor
   · intro v hv
-    obtain_dep ⟨J, hJ, hv⟩ := (hH v).mp hv
+    haveₛ⟨J, hJ, hv⟩ := (hH v).mp hv
     exact (hA J hJ).1 v hv
   · intro x t ht
-    obtain_dep ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
+    haveₛ⟨J, hJ, ht⟩ := (entry_union_l M hH x t).mp ht
     have hj := hA J hJ
     refine ⟨fun a c hac => ?_, fun v => ?_⟩
     · obtainₛ u from (hj.2 x t ht).1 a c hac
       exact ⟨u, (entry_union_l M hH a u).mpr ⟨J, hJ, hu⟩⟩
     · constructor
       · intro hv
-        obtain_dep ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩ := ((hj.2 x t ht).2 v).mp hv
+        haveₛ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩ := ((hj.2 x t ht).2 v).mp hv
         exact_pack ⟨a, c, u, p, s, k, hac, hc, hcp, (entry_union_l M hH a u).mpr ⟨J, hJ, hau⟩, hk, hv⟩
       · rintro ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩
-        obtain_dep ⟨F, hF, hau⟩ := (entry_union_l M hH a u).mp hau
-        obtain_dep ⟨u', hau'⟩ := (hj.2 x t ht).1 a c hac
+        haveₛ⟨F, hF, hau⟩ := (entry_union_l M hH a u).mp hau
+        haveₛ⟨u', hau'⟩ := (hj.2 x t ht).1 a c hac
         have he := curry_unique_l M hE hI B C a u u' ⟨F, hA F hF, hau⟩ ⟨J, hj, hau'⟩
         exact ((hj.2 x t ht).2 v).mpr ⟨a, c, u', p, s, k, hac, hc, hcp, hau', he ▸ hk, hv⟩
 
@@ -130,10 +131,10 @@ theoremₛ curry_adjoin_l (hE hI)
       balance via []
     · constructor
       · intro hv
-        obtain_dep ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩ := (hs.2 v).mp hv
+        haveₛ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩ := (hs.2 v).mp hv
         balance via []
       · rintro ⟨a, c, u, p, b, k, hac, hc, hcp, hau, hk, hv⟩
-        obtain_dep ⟨u', hau'⟩ := hs.1 a c hac
+        haveₛ⟨u', hau'⟩ := hs.1 a c hac
         balance [hs.2]
   refine ⟨J, ⟨?_, ?_⟩, (hj x t).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro v hv
@@ -150,7 +151,7 @@ theoremₛ curry_entry_l (hE hI hP) .. (h) k p :
       Curry_d M B C a u ∧ Nkpair_d M B u s k := by
   constructor
   · rintro ⟨v, hv, hvt⟩
-    obtain_dep ⟨a, c, u, p', s, k', hac, hc, hcp, hau, hk, hv'⟩ := (curry_mem_l M hE hI h v).mp hvt
+    haveₛ⟨a, c, u, p', s, k', hac, hc, hcp, hau, hk, hv'⟩ := (curry_mem_l M hE hI h v).mp hvt
     chaseₛ
   · rintro ⟨a, c, u, s, hac, hc, hcp, hau, hk⟩
     obtainₛ v from (kpair_interpretation_l M hE hP).total k p

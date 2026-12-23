@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Internal.NaturalBasis
 import YesMetaZFC.SetTheory.Collapse.FunctionSupport
 import YesMetaZFC.Model.SetTheory.Internal.BinaryDecode
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 集合结构的完整真值及原 Σ₁(ℝ) 见证
 
@@ -39,7 +40,7 @@ theoremₛ st_image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
           (fun a => ⟨e a.val,(mem a.val Q).mp a.property⟩) ρ) φ := by
     apply formula_image_l
     · intro b
-      obtain_dep ⟨a,ha,eq⟩ := (ef Q b.val).mp b.property
+      haveₛ⟨a,ha,eq⟩ := (ef Q b.val).mp b.property
       exact ⟨⟨a,ha⟩,Subtype.ext eq⟩
     · exact fun a b => mem a.val b.val
   constructor
@@ -62,7 +63,7 @@ theoremₛ st_image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
 theoremₛ Sr_truth_d.image_l (e ei ef)
     {n B} {φ} (hc) {x}
     (truth : Sr_truth_d B φ x) : Sr_truth_d (e B) φ (fun i => e (x i)) := by
-  obtain_dep ⟨reals,Q,sub,sat⟩ := truth
+  haveₛ⟨reals,Q,sub,sat⟩ := truth
   refine ⟨fun i => (ef B (e (x i))).mpr ⟨x i,reals i,rfl⟩,e Q,?_,
     by balance [Iff.mp, st_image_l]⟩
   intro y hy
@@ -236,17 +237,17 @@ theoremₛ st_congr_l (hE : Extensional M) {Q : M.Domain} (ht : M.TransitiveSet 
 theoremₛ st_map_l {Q B F : M.Domain} (hf : Mc_map_d Q B F)
     {n} {φ : Formula 1 n} (hc : φ.FreeClosed) {x : Fin n → M.Domain} (hs : St_d Q φ x) :
     ∃ y, (∀ i, Rd_entry_d (x i) (y i) F) ∧ St_d B φ y := by
-  obtain_dep ⟨hn,ρ,hx,sat⟩ := hs
+  haveₛ⟨hn,ρ,hx,sat⟩ := hs
   have hb := hf.nonempty_l hn
   have liftParams {k} (a : Fin k → (rt_model_l Q hn).Domain) :
       ∃ b : Fin k → (rt_model_l B hb).Domain, ∀ i, Rd_entry_d (a i).val (b i).val F := by
     induction k with
     | zero => exact ⟨Fin.elim0,fun i => Fin.elim0 i⟩
     | succ k ih =>
-      obtain_dep ⟨b,he⟩ := ih (fun i => a i.succ)
+      haveₛ⟨b,he⟩ := ih (fun i => a i.succ)
       chaseₛ [hf.function, (a 0).property] at (a 0).val as ⟨z,hz,edge⟩
       exact ⟨Fin.cases ⟨z,hz⟩ b,Fin.cases edge he⟩
-  obtain_dep ⟨y,he⟩ := liftParams ρ.bound
+  haveₛ⟨y,he⟩ := liftParams ρ.bound
   have ne := hb
   obtain ⟨z⟩ := ne
   let η : Env (rt_model_l B hb) n := ⟨y,fun _ => z⟩
@@ -259,12 +260,12 @@ theoremₛ st_collapse_l (hM : M.Models KPi) {Q} {n} {φ}
     ∃ B F y, M.TransitiveSet B ∧ Mc_map_d Q B F ∧
       (∀ i, Rd_entry_d (x i) (y i) F) ∧ St_d B φ y ∧
       ∀ a b, Rd_entry_d a b F ↔ M.mem a Q ∧ Mc_value_d Q a b := by
-  obtain_dep ⟨hn,ρ,hx,sat⟩ := hs
-  obtain_dep ⟨congr,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
+  haveₛ⟨hn,ρ,hx,sat⟩ := hs
+  haveₛ⟨congr,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   have native := (mc_congr_sat_l ρ).mp congr
   have rel : Mc_congr_d Q := fun a ha b hb eq z hz =>
     native ⟨a,ha⟩ ⟨b,hb⟩ (fun t => eq t.val t.property) ⟨z,hz⟩
-  obtain_dep ⟨B,F,ht,hf,entry⟩ := mc_quotient_l hM rel
+  haveₛ⟨B,F,ht,hf,entry⟩ := mc_quotient_l hM rel
   balance via [st_map_l hf hc ⟨hn,ρ,hx,sat⟩]
 
 end YesMetaZFC.SetTheory.InnerModel
@@ -299,7 +300,7 @@ theoremₛ st_reflect_l (hZF : M.Models ZF) .. (trans ne) (φ hc)
     (closed : Lr_step_d (lr_queries_l φ hc) Q Q) (ρ inside) :
     Formula.satisfies ρ φ ↔ St_d Q φ ρ.bound := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨c,R,model,relation⟩ := smdl_membership_l I hZF ne
+  haveₛ⟨c,R,model,relation⟩ := smdl_membership_l I hZF ne
   let N := smdl_structure_l I (R := R) model.2.1
   obtainₛ z from ne
   let η : Env N n := ⟨fun i => ⟨ρ.bound i,inside i⟩,fun _ => ⟨z,hz⟩⟩
@@ -364,9 +365,9 @@ theoremₛ st_nat_collapse_l (hM : M.Models KPi) {ω Q} (hω : M.IsOmega ω)
   have closed : ((.conj (Formula.isOrdinal (.bound i))
       (.conj (Formula.isOmega (.bound i)) φ)) : Formula 1 n).FreeClosed :=
     ⟨Formula.isOrdinal_freeClosed _ rfl,Formula.isOmega_freeClosed _ rfl,hc⟩
-  obtain_dep ⟨B, F, y, ht, hf, edge, ⟨hn,ρ,values,sat⟩, entry⟩ := st_collapse_l hM closed hs
-  obtain_dep ⟨ordinal,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
-  obtain_dep ⟨natural,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
+  haveₛ⟨B, F, y, ht, hf, edge, ⟨hn,ρ,values,sat⟩, entry⟩ := st_collapse_l hM closed hs
+  haveₛ⟨ordinal,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
+  haveₛ⟨natural,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   have eq := rt_omega_eq_l ht hn (KPi.models_iff_l.mp hM).1 hω (ρ.bound i)
     ((Formula.satisfies_isOrdinal_iff ..).mp ordinal) ((Formula.satisfies_isOmega_iff ..).mp natural)
   exact_pack ⟨B,F,y,ht,hf,(values i).symm.trans eq,edge,⟨hn,ρ,values,sat⟩,entry⟩
@@ -419,8 +420,8 @@ theoremₛ st_basis_collapse_l (hM : M.Models KPi) {ω z₀ Q} {n}
   let hKP := (KPi.models_iff_l.mp hM).1
   have closed : ((.conj (mc_nat_m (.bound w) (.bound z) (.bound c) (.bound s)) φ) : Formula 1 n).FreeClosed :=
     ⟨by balance [mc_nat_m_freeClosed, Eq.refl] ,hc⟩
-  obtain_dep ⟨B, F, y, ht, hf, ew, edge, ⟨hn,ρ,values,sat⟩, entry⟩ := st_nat_collapse_l hM basis.omega closed hs
-  obtain_dep ⟨native,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
+  haveₛ⟨B, F, y, ht, hf, ew, edge, ⟨hn,ρ,values,sat⟩, entry⟩ := st_nat_collapse_l hM basis.omega closed hs
+  haveₛ⟨native,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   have native := (mc_nat_sat_l (rt_model_ext_l hKP.1 ht hn) ρ (.bound w) (.bound z) (.bound c) (.bound s)).mp native
   have hw : M.IsOmega (ρ.bound w).val := ((values w).trans ew).symm ▸ basis.omega
   have raw := rt_nat_out_l ht hn hKP.1 (ρ.bound w) (ρ.bound z) (ρ.bound c) (ρ.bound s) hw native
@@ -430,9 +431,9 @@ theoremₛ st_basis_collapse_l (hM : M.Models KPi) {ω z₀ Q} {n}
   have ec : x c = y c := basis.constant.ext_l hKP.1 target.constant
     (fun a ha => ⟨z₀,(basis.constant_entry a z₀).mpr ⟨ha,rfl⟩,(target.constant_entry a z₀).mpr ⟨ha,rfl⟩⟩)
   have es : x s = y s := basis.successor.ext_l hKP.1 target.successor (fun a ha => by
-    obtain_dep ⟨b,hb,_⟩ := basis.omega.1.2 a ha
+    haveₛ⟨b,hb,_⟩ := basis.omega.1.2 a ha
     exact ⟨b,(basis.successor_entry a b).mpr ⟨ha,hb⟩,(target.successor_entry a b).mpr ⟨ha,hb⟩⟩)
-  obtain_dep ⟨cover,fixed⟩ := hf.naturals_l hKP ht basis (edge c) (edge s)
+  haveₛ⟨cover,fixed⟩ := hf.naturals_l hKP ht basis (edge c) (edge s)
     (fun a ha => (target.constant_entry a z₀).mpr ⟨ha,rfl⟩)
     (fun a ha b hb => (target.successor_entry a b).mpr ⟨ha,hb⟩)
   have binary r v (fr : Fn0_d ω ω r) (bits : ∀ a b, Rd_entry_d a b r → b = z₀ ∨ M.SuccessorOf b a)
@@ -484,7 +485,7 @@ theoremₛ bc_reals_covered_l (hZF : M.Models ZF) {Q U g η z c s}
     (square : Oc_square_d w.val X.val η E.val) (closed : Bc_closed_d w X E) :
     ∀ r, Fn0_d w.val w.val r → M.mem r U := by
   intro r fr
-  obtain_dep ⟨b,binary,read⟩ := bc_encode_l hZF basis.omega fr
+  haveₛ⟨b,binary,read⟩ := bc_encode_l hZF basis.omega fr
   chaseₛ [hg.function, (cover b binary.1)] at b as ⟨v,hv,edge⟩
   have eq := hg.binary_fixed_l ht hZF.1 basis ec es fixed binary.1
     (fun n y ny => (binary.2 n y ny).imp_left (fun hy =>
@@ -492,7 +493,7 @@ theoremₛ bc_reals_covered_l (hZF : M.Models ZF) {Q U g η z c s}
   subst v
   let a : (rt_model_l U hn).Domain := ⟨b,hv⟩
   have graph := (bc_graph_read_l hZF square).mpr read
-  obtain_dep ⟨t,decoded⟩ := closed a ((rt_fn_l ht hn hZF.1 w w a).mpr binary.1)
+  haveₛ⟨t,decoded⟩ := closed a ((rt_fn_l ht hn hZF.1 w w a).mpr binary.1)
     ((rt_bc_valid_l ht hn hZF.1 w X E a).mpr graph.valid_l)
   have exactGraph := (rt_bc_graph_l ht hn hZF.1 w X E a t).mp decoded
   exact (graph.unique_l hZF.1 exactGraph).symm ▸ t.property
@@ -510,7 +511,7 @@ theoremₛ st_reals_closed_l .. (w z c s X a E) {φ} (hc : φ.FreeClosed) :
 theoremₛ st_reals_square_l (hKP : M.Models KP) {Q : M.Domain} (ht)
     {n} {w z c s X a E : Fin n} {φ : Formula 1 n} {x : Fin n → M.Domain}
     (hs : St_d Q (st_reals_m w z c s X a E φ) x) : Oc_square_d (x w) (x X) (x a) (x E) := by
-  obtain_dep ⟨hn,ρ,values,sat⟩ := hs
+  haveₛ⟨hn,ρ,values,sat⟩ := hs
   simp only [st_reals_m,st_basis_m,st_nat_m,Formula.satisfies_conj_iff] at sat
   have square : Oc_square_d (ρ.bound w).val (ρ.bound X).val (ρ.bound a).val (ρ.bound E).val := by
     transferₛ from sat.2.2.2.2.1 via ht
@@ -553,10 +554,10 @@ theoremₛ st_reals_collapse_l (hZF) {ω z₀ Q} {n}
   have closed : ((.conj (oc_square_m (.bound w) (.bound X) (.bound a) (.bound E))
       (.conj (bc_closed_m (.bound w) (.bound X) (.bound E)) φ)) : Formula 1 n).FreeClosed :=
     ⟨by balance [oc_square_m_freeClosed, Eq.refl] ,bc_closed_m_freeClosed _ _ _ rfl rfl rfl,hc⟩
-  obtain_dep ⟨U,g,y,ht,hg,ew,ez,ec,es,_,fixed,binary,edges,truth,entry⟩ := st_basis_collapse_l (ZF.models_kpi_l hZF) closed basis hs
-  obtain_dep ⟨hn,ρ,values,sat⟩ := truth
-  obtain_dep ⟨square,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
-  obtain_dep ⟨closure,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
+  haveₛ⟨U,g,y,ht,hg,ew,ez,ec,es,_,fixed,binary,edges,truth,entry⟩ := st_basis_collapse_l (ZF.models_kpi_l hZF) closed basis hs
+  haveₛ⟨hn,ρ,values,sat⟩ := truth
+  haveₛ⟨square,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
+  haveₛ⟨closure,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   have square := (oc_square_sat_l hKP _ _ _ _ _).mp
     ((rt_model_delta_l ht hn (oc_square_delta_l ..) ρ).mp square)
   have closure := (bc_closed_sat_l (rt_model_ext_l hKP.1 ht hn) ρ (.bound w) (.bound X) (.bound E)).mp closure

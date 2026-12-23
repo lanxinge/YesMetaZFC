@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.TupleValue
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.UltraCertificate
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Step
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一实际超幂中的求值等式 j(f)(a)=[a,f]
 
@@ -23,14 +24,14 @@ theoremₛ ep_value_constant_l (hZ : M.Models ZF)
     (hn : M.mem n ω) (haJ : M.mem a J) (ha : Fn0_d n L a) (space : Ep_space_d κ n D)
     (hx : M.mem x X) (image : Rd_entry_d x y j) :
     ∃ f, M.mem f X ∧ Fn0_d D X f ∧ Rs_const_d D x f ∧ Ep_value_d q e a f y := by
-  obtain_dep ⟨b, code⟩ := source.code
-  obtain_dep ⟨f, B, hf, hB, ff, fs⟩ := sc_constant_l hZ source.omega source.transitive code source.theory
+  haveₛ⟨b, code⟩ := source.code
+  haveₛ⟨f, B, hf, hB, ff, fs⟩ := sc_constant_l hZ source.omega source.transitive code source.theory
     (source.space_mem_l hZ hn space) hx
   have ff := ff.mono_target_l (source.transitive B hB)
   have fc : Rs_const_d D x f := fun s hs => (fs s x).mpr ⟨hs, rfl⟩
-  obtain_dep ⟨H, _, fv⟩ := fillₛ ep_repr_exists_l via []
-  obtain_dep ⟨H', hxH, hHy⟩ := (comp.2 x y).mp image
-  obtain_dep ⟨u, a', B', f', D', _, sf, fc', hfB, pair, huH⟩ := constants x H' hxH
+  haveₛ⟨H, _, fv⟩ := ep_repr_exists_l via []
+  haveₛ⟨H', hxH, hHy⟩ := (comp.2 x y).mp image
+  haveₛ⟨u, a', B', f', D', _, sf, fc', hfB, pair, huH⟩ := constants x H' hxH
   have eq := ep_repr_constant_l hZ source family system limit ff (sf.function_l source.transitive)
     fc fc' fv ⟨u, B', pair, hfB, huH⟩
   exact_pack ⟨f, hf, ff, fc, H, fv, eq.symm ▸ hHy⟩
@@ -44,10 +45,10 @@ theoremₛ ep_value_identity_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
     (he : Smap_d I ω c d C N e) (fixed : ∀ α H, Ep_seed_d κ L q α H → Rd_entry_d H α e)
     (haJ hn ha space) :
     ∃ g, (∀ s t, Rd_entry_d s t g ↔ M.mem s D ∧ s = t) ∧ Ep_value_d q e a g a := by
-  obtain_dep ⟨b, code⟩ := source.code
-  obtain_dep ⟨r, _, fr, rs⟩ := sc_identity_l hZF source.omega source.transitive code source.theory
+  haveₛ⟨b, code⟩ := source.code
+  haveₛ⟨r, _, fr, rs⟩ := sc_identity_l hZF source.omega source.transitive code source.theory
     (source.transitive ω source.omega_mem n hn)
-  obtain_dep ⟨g, hg, fg, gs⟩ := sc_identity_l hZF source.omega source.transitive code source.theory
+  haveₛ⟨g, hg, fg, gs⟩ := sc_identity_l hZF source.omega source.transitive code source.theory
     (source.space_mem_l hZF hn space)
   have diagonal u hu := (rs u u).mpr ⟨hu, rfl⟩
   have same s t (h : Rd_entry_d s t g) := ((gs s t).mp h).2
@@ -62,14 +63,14 @@ theoremₛ ep_value_apply_l {ω κ K L X R F J O Z A p T V q c C W d N S e i j a
     (source family coherent system limit model hN target he fixed)
     (constants comp)
     (image : Rd_entry_d f f' j) (value : Ep_value_d q e a f x) : Rd_entry_d a x f' := by
-  obtain_dep ⟨E, rep, hEx⟩ := value
+  haveₛ⟨E, rep, hEx⟩ := value
   have value : Ep_value_d q e a f x := ⟨E, rep, hEx⟩
-  obtain_dep ⟨hf, n, hn, ha, D, space, fn⟩ := rep.source_l hZF family system limit
+  haveₛ⟨hf, n, hn, ha, D, space, fn⟩ := rep.source_l hZF family system limit
   have haJ := rep.index_l hZF system limit
-  obtain_dep ⟨g,gs,seed⟩ := fillₛ ep_value_identity_l via []
-  obtain_dep ⟨k, _, fk, constant, kv⟩ :=
+  haveₛ⟨g,gs,seed⟩ := ep_value_identity_l via []
+  haveₛ⟨k, _, fk, constant, kv⟩ :=
     ep_value_constant_l hZF source family system limit constants comp hn haJ ha space hf image
-  obtain_dep ⟨U, haU⟩ := family.total n a hn ha
+  haveₛ⟨U, haU⟩ := family.total n a hn ha
   have los := ep_delta_value_l hZFC source family coherent system limit model hN target he haJ ha space haU (k := 3)
     (rd_entry0_m (.bound 2) (.bound 1) (.bound 0)) (by closedₛ) (rd_entry0_delta_l ..)
     (Fin.cases k (Fin.cases f (fun _ => g)))

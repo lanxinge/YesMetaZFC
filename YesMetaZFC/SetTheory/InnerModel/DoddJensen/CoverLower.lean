@@ -21,7 +21,7 @@ theoremₛ Dj_cutoff_d.compare_l (Z : M.Models ZF) {ω κ U V b Y d A W}
     ∀ x, M.MemberSubset x κ → M.mem x A → M.mem x Y := by
   rcases dj_bounded_subsets_compare_l Z it cut.iterable with inc | rev
   · exact fun x xk => inc x (fun i hi => kd i (xk i hi)) xk
-  · obtain_dep ⟨y, yv, na⟩ := cut.escape A small
+  · haveₛ⟨y, yv, na⟩ := cut.escape A small
     have yk := (cut.iterable.stage_l Z).ultra.base.bounds y yv
     exact (na (rev y (fun i hi => kd i (yk i hi)) yk (cut.trace.1 y yv).1)).elim
 
@@ -31,16 +31,16 @@ theoremₛ Dj_cutoff_d.lower_l (hw : M.IsOmega ω) (wk : M.mem ω κ)
   have ok := (cut.iterable.stage_l Z).ordinal
   constructor
   · intro xy
-    obtain_dep ⟨δ, T, W, _, _, kd, _, p, _⟩ := dj_compare_l Z ok cut.iterable cut.iterable
-    obtain_dep ⟨d, A, F, m, kd', xa, _⟩ := (p.iterable_l Z cut.iterable).ordinal_subset_mouse_l Z hw kd
+    haveₛ⟨δ, T, W, _, _, kd, _, p, _⟩ := dj_compare_l Z ok cut.iterable cut.iterable
+    haveₛ⟨d, A, F, m, kd', xa, _⟩ := (p.iterable_l Z cut.iterable).ordinal_subset_mouse_l Z hw kd
       ((p.subsets_l Z xk).mp xy) xk
     exact (dj_lower_ordinal_subset_iff_l Z hw ok xk).mpr (.inr ⟨d, A, F, m, kd', xa⟩)
   · intro low
-    obtain_dep ⟨D, B, P, H, it, rank, xb, xh⟩ := (dj_lower_iff_l Z cut.iterable).mp low
-    obtain_dep ⟨δ, T, W, _, _, kd, _, p, _⟩ := dj_compare_l Z ok it it
+    haveₛ⟨D, B, P, H, it, rank, xb, xh⟩ := (dj_lower_iff_l Z cut.iterable).mp low
+    haveₛ⟨δ, T, W, _, _, kd, _, p, _⟩ := dj_compare_l Z ok it it
     have xt := (p.low_rank_l Z (.inr rfl) rank x xh).mp xb
-    obtain_dep ⟨d, A, F, m, kd', xa, ρ, q, succ, gen⟩ := (p.iterable_l Z it).ordinal_subset_mouse_l Z hw kd xt xk
-    obtain_dep ⟨s, code⟩ := pc_triple_exists_l k d A F
+    haveₛ⟨d, A, F, m, kd', xa, ρ, q, succ, gen⟩ := (p.iterable_l Z it).ordinal_subset_mouse_l Z hw kd xt xk
+    haveₛ⟨s, code⟩ := pc_triple_exists_l k d A F
     have cs : Dj_mouse_code_d k ω s := ⟨d, A, F, code, m⟩
     obtain ⟨_, ca, cf⟩ := Dj_mouse_construct_d.coordinates_l Z code
     have small := gen.2.2.2.core_small_l C hw ok wk (dj_core_of_single_l Z (.inr ⟨s, cs, ca⟩))

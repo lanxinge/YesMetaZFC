@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Closure.NameDecisionCodes
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCSourceFormula
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCNativeFormula
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCCover
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 决定实码在实际准备行的 HC 读取 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -55,7 +56,7 @@ theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
     (elem : ∀ n (φ : Kh_form_m n) (v : Fin n → M.Domain), (∀ i, Kh_counted_in_d X ω (v i)) →
       (Kh_truth_d A' (Kh_counted_in_d X ω) φ v ↔ Kh_truth_d A (Hmem_d I Ω) φ v)) :
     Kh_counted_in_d X ω ω ∧ Kh_counted_in_d X ω f ∧ Kh_counted_in_d X ω g := by
-  obtain_dep ⟨L,J,prod,square⟩ := kc_natural_square_l Z hw
+  haveₛ⟨L,J,prod,square⟩ := kc_natural_square_l Z hw
   haveₛ wH := ZF.h_ordinal_l via []
   have trans : ∀ x, Hmem_d I Ω x → ∀ y, M.mem y x → Hmem_d I Ω y := fun x xH y yx =>
     (hH y).mp (ZF.h_transitive_l I Z hH x ((hH x).mpr xH) y yx)
@@ -79,10 +80,9 @@ theoremₛ co_name_stage_index_l {ω Ω X H A A' f g}
     ⟨ω,(hH ω).mp wH,f,(hH f).mp fH,g,(hH g).mp gH,L,(hH L).mp lH,J,(hH J).mp jH,
       (read trans A ω f g L J ((hH ω).mp wH) ((hH f).mp fH) ((hH g).mp gH)
         ((hH L).mp lH) ((hH J).mp jH)).mpr cert⟩
-  obtain_dep ⟨w,pw,f',pf,g',pg,L',pl,J',pj,ok⟩ :=
+  haveₛ⟨w,pw,f',pf,g',pg,L',pl,J',pj,ok⟩ :=
     (co_name_index_form_sat_l ..).mp ((elem 0 co_name_index_form_l Fin.elim0 (fun i => Fin.elim0 i)).mpr exist)
-  have new := (read kh_counted_trans_l A' w f' g' L' J' pw pf pg pl pj).mp ok
-  obtain_dep ⟨nat',square',ff,fg,rule⟩ := new
+  haveₛ⟨nat',square',ff,fg,rule⟩ := (read kh_counted_trans_l A' w f' g' L' J' pw pf pg pl pj).mp ok
   have weq := (omega0_iff_l (ZF.models_kpi_l Z) hw).mp nat'
   subst w
   have same k (kw : M.mem k ω) : ∃ i j, Rd_entry_d k i f' ∧ Rd_entry_d k i f ∧ Rd_entry_d k j g' ∧ Rd_entry_d k j g := by
@@ -162,10 +162,10 @@ theoremₛ co_name_stage_label_l {ω Ω X H A A' B z f g}
     ∀ p α i, Kh_counted_in_d X ω p → Kh_counted_in_d X ω α → M.mem i ω →
       (Co_name_stage_bit_d (Kh_counted_in_d X ω) A' ω z f g p α i ↔
         ∃ b, M.mem b A ∧ Co_name_label_d H ω z f g b p α i) := by
-  obtain_dep ⟨ww,wf,wg⟩ := fillₛ co_name_stage_index_l via []
+  haveₛ⟨ww,wf,wg⟩ := co_name_stage_index_l via []
   have wz := ww.transitive_l zw
   have hc {x : M.Domain} (h : Kh_counted_in_d X ω x) : Hmem_d I Ω x := by
-    obtain_dep ⟨T,_,a,_,cover⟩ := h
+    haveₛ⟨T,_,a,_,cover⟩ := h
     exact (kc_cover_hmem_l Z hΩ wΩ).mp ⟨T,a,cover⟩
   have tr : ∀ x, Hmem_d I Ω x → ∀ y, M.mem y x → Hmem_d I Ω y :=
     fun x xx y yx => (hH y).mp (ZF.h_transitive_l I Z hH x ((hH x).mpr xx) y yx)
@@ -327,8 +327,8 @@ theoremₛ co_name_chain_bits_l {ω z f g o A C κ D c S}
   refine ⟨E.val,E.property,fun α => ⟨?_,?_⟩⟩
   · intro h
     let i : L.Domain := ⟨α,tr E.val E.property α h⟩
-    obtain_dep ⟨ik,ok⟩ := (hE i).mp ((smem_member_l I sm.1 sm.2 i E).mpr h)
-    obtain_dep ⟨β,bk,s,p,bp,bit⟩ := (read i).mp ok
+    haveₛ⟨ik,ok⟩ := (hE i).mp ((smem_member_l I sm.1 sm.2 i E).mpr h)
+    haveₛ⟨β,bk,s,p,bp,bit⟩ := (read i).mp ok
     exact_pack ⟨(smem_member_l I sm.1 sm.2 i ⟨κ,kD⟩).mp ik,β.val,bk,s,p.val,bp,bit⟩
   · rintro ⟨ak,β,bk,s,p,bp,bit⟩
     let i : L.Domain := ⟨α,tr κ kD α ak⟩

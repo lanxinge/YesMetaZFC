@@ -222,9 +222,14 @@ class CacheTests(unittest.TestCase):
         output = self.prepare_pack()
         root = "YesMetaZFC.Tactic.Flow"
         child = root + ".Index"
+        witness = "YesMetaZFC.Tactic.Witness"
         (self.root / "lakefile.toml").write_text(
-            f'[[lean_lib]]\nname = "ProofSearch"\nroots = ["{root}"]\nprecompileModules = true\n')
+            f'[[lean_lib]]\nname = "ProofSearch"\nroots = ["{root}"]\nprecompileModules = true\n'
+            f'[[lean_lib]]\nname = "ProofWitness"\nroots = []\nglobs = ["{witness}"]\nprecompileLibrary = true\n')
         targets = {
+            "ProofWitness:modules": [witness],
+            "ProofWitness:shared": "lib/libYesMetaZFC_ProofWitness.so",
+            f"+{witness}:o.export": "ir/YesMetaZFC/Tactic/Witness.c.o.export",
             "ProofSearch:modules": [child, root], f"+{root}:precompileImports": [child],
             "ProofSearch:shared": "lib/libYesMetaZFC_ProofSearch.so",
             f"+{child}:o.export": "ir/YesMetaZFC/Tactic/Flow/Index.c.o.export",

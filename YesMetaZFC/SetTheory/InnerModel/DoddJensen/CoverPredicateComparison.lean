@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPredicateSupport
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 不同定义域上的比较表
 
@@ -38,16 +39,16 @@ theoremₛ rectangle_l {D B D' B' E F} (dd' : Rd_entry_d D D' r) (bb' : Rd_entry
       (∀ i j, Rd_entry_d i j H ↔ M.mem i D ∧ M.mem j B ∧ Rd_entry_d i j E) ∧
       (∀ i, M.mem i D' → ∀ j, M.mem j B' → (Rd_entry_d i j F ↔ Rd_entry_d i j K)) := by
   have fn := w.inject.1
-  obtain_dep ⟨Q,ql,prod⟩ := ja_prod_l k w.closed
+  haveₛ⟨Q,ql,prod⟩ := ja_prod_l k w.closed
     (fn.input_mem_of_pairMember dd') (fn.input_mem_of_pairMember bb')
   obtainₛ H,cut := ⟪p ∈ E | p ∈ Q⟫
   have hl := (w.closed.with_pred_l k ql).2 E (fn.input_mem_of_pairMember ef) H (ra_cut_iff_l.mpr cut)
-  obtain_dep ⟨K,_,hk⟩ := fn.2.2 H hl
+  haveₛ⟨K,_,hk⟩ := fn.2.2 H hl
   have rect i j : Rd_entry_d i j H ↔ M.mem i D ∧ M.mem j B ∧ Rd_entry_d i j E := by
     constructor
     · rintro ⟨p,tag,ph⟩
       obtain ⟨pe,pq⟩ := (cut p).mp ph
-      obtain_dep ⟨u,ud,b,hb,tag'⟩ := (prod p).mp pq
+      haveₛ⟨u,ud,b,hb,tag'⟩ := (prod p).mp pq
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag' tag
       balance via []
     · rintro ⟨id',jb,p,tag,pe⟩
@@ -89,17 +90,17 @@ theoremₛ test_iff_l (xp) (yq : y.pads q) :
   constructor
   · rintro ⟨E,F,ef,hit,yes⟩
     refine ⟨E,F,ef,xp.1 ▸ yq.1 ▸ hit,fun i _ j _ ij => ?_⟩
-    obtain_dep ⟨a,b,ia,jb,h⟩ := yes ij
+    haveₛ⟨a,b,ia,jb,h⟩ := yes ij
     exact ⟨a,b,xp.2 ia,yq.2 jb,h⟩
   · rintro ⟨E,F,ef,hit,yes⟩
-    obtain_dep ⟨H,K,hk,rect,keep⟩ := w.rectangle_l Z x.move y.move ef
+    haveₛ⟨H,K,hk,rect,keep⟩ := w.rectangle_l Z x.move y.move ef
     have h := (keep x.pt x.index y.pt y.index).mp (xp.1.symm ▸ yq.1.symm ▸ hit)
     refine ⟨H,K,hk,h,?_⟩
     intro i j ij
     obtain ⟨ix,jy,e⟩ := (rect i j).mp ij
     obtain ⟨iv,back⟩ := w.row_l Z xp ix
     obtain ⟨jv,back'⟩ := w.row_l Z yq jy
-    obtain_dep ⟨a,b,ia,jb,z⟩ := yes i iv j jv e
+    haveₛ⟨a,b,ia,jb,z⟩ := yes i iv j jv e
     exact ⟨a,b,back ia,back' jb,z⟩
 
 /-- 从共同界上的矩阵提取原矩形上的精确表。 -/
@@ -107,16 +108,16 @@ theoremₛ matrix_l (xp yq) (mat : Dj_matrix_in_d v L (Dj_apply_d p.fn q.fn P)) 
     ∃ E F, M.mem E L ∧ Rd_entry_d E F r ∧
       (∀ i j, Rd_entry_d i j E ↔ Dj_apply_d x.fn y.fn P i j) ∧
       (x.test y P ↔ Rd_entry_d x.pt y.pt F) := by
-  obtain_dep ⟨H,hl,read⟩ := mat
-  obtain_dep ⟨K,_,hk⟩ := w.inject.1.2.2 H hl
-  obtain_dep ⟨E,F,ef,rect,_⟩ := w.rectangle_l Z x.move y.move hk
+  haveₛ⟨H,hl,read⟩ := mat
+  haveₛ⟨K,_,hk⟩ := w.inject.1.2.2 H hl
+  haveₛ⟨E,F,ef,rect,_⟩ := w.rectangle_l Z x.move y.move hk
   have table i j : Rd_entry_d i j E ↔ Dj_apply_d x.fn y.fn P i j := by
     rw [rect i j]
     constructor
     · rintro ⟨ix,jy,ij⟩
       obtain ⟨iv,back⟩ := w.row_l Z xp ix
       obtain ⟨jv,back'⟩ := w.row_l Z yq jy
-      obtain_dep ⟨a,b,ia,jb,val⟩ := (read i iv j jv).mp ij
+      haveₛ⟨a,b,ia,jb,val⟩ := (read i iv j jv).mp ij
       exact ⟨a,b,back ia,back' jb,val⟩
     · rintro ⟨a,b,ia,jb,val⟩
       have iv := ((w.functions _ p.member).bound_l (xp.2 ia)).1
@@ -133,8 +134,8 @@ include m
 theoremₛ pair_l (x y : Dj_gap_term_m η X Ξ r) :
     ∃ v δ G, M.mem v η ∧ Dj_window_d k v L δ N r X Ξ G ∧
       ∃ p q : Dj_term_m G δ, x.pads p ∧ y.pads q := by
-  obtain_dep ⟨v,ve,lv,xv,yv⟩ := m.two_l Z x.low y.low
-  obtain_dep ⟨δ,G,w⟩ := m.window ve lv
+  haveₛ⟨v,ve,lv,xv,yv⟩ := m.two_l Z x.low y.low
+  haveₛ⟨δ,G,w⟩ := m.window ve lv
   balance via [w.pad_l]
 
 /-- 对定义域可不同的两个代表，等号和隶属表均在 L 中。
@@ -143,25 +144,25 @@ theoremₛ compare_l (x y : Dj_gap_term_m η X Ξ r) (atom : P = Eq ∨ P = M.me
     ∃ E F, M.mem E L ∧ Rd_entry_d E F r ∧
       (∀ i j, Rd_entry_d i j E ↔ Dj_apply_d x.fn y.fn P i j) ∧
       (x.test y P ↔ Rd_entry_d x.pt y.pt F) := by
-  obtain_dep ⟨_,_,_,_,w,p,q,xp,yq⟩ := m.pair_l Z x y
+  haveₛ⟨_,_,_,_,w,p,q,xp,yq⟩ := m.pair_l Z x y
   apply w.matrix_l Z xp yq
   rcases atom with rfl | rfl
   · exact w.equal _ _ p.member q.member
   · exact w.member _ _ p.member q.member
 
 theoremₛ symm_l (xy : x.test y Eq) : y.test x Eq := by
-  obtain_dep ⟨_,_,_,_,w,_,_,xp,yq⟩ := m.pair_l Z x y
+  haveₛ⟨_,_,_,_,w,_,_,xp,yq⟩ := m.pair_l Z x y
   exact (w.test_iff_l Z yq xp).mpr (w.symm_l Z ((w.test_iff_l Z xp yq).mp xy))
 
 /-- 等号可以在隶属关系的任意一侧替换。三者一次延长到共同界。 -/
 theoremₛ subst_l (xy) (z : Dj_gap_term_m η X Ξ r) :
     (z.test x M.mem ↔ z.test y M.mem) ∧ (x.test z M.mem ↔ y.test z M.mem) := by
   let d : Fin 3 → M.Domain := Fin.cases x.dom (Fin.cases y.dom (fun _ => z.dom))
-  obtain_dep ⟨v,ve,lv,low⟩ := m.bound_l Z d (Fin.cases x.low (Fin.cases y.low (fun _ => z.low)))
-  obtain_dep ⟨δ,G,w⟩ := m.window ve lv
-  obtain_dep ⟨p,xp⟩ := w.pad_l Z x (low 0) lv
-  obtain_dep ⟨q,yq⟩ := w.pad_l Z y (low 1) lv
-  obtain_dep ⟨t,zt⟩ := w.pad_l Z z (low 2) lv
+  haveₛ⟨v,ve,lv,low⟩ := m.bound_l Z d (Fin.cases x.low (Fin.cases y.low (fun _ => z.low)))
+  haveₛ⟨δ,G,w⟩ := m.window ve lv
+  haveₛ⟨p,xp⟩ := w.pad_l Z x (low 0) lv
+  haveₛ⟨q,yq⟩ := w.pad_l Z y (low 1) lv
+  haveₛ⟨t,zt⟩ := w.pad_l Z z (low 2) lv
   have pq := (w.test_iff_l Z xp yq).mp xy
   have qp := w.symm_l Z pq
   rw [w.test_iff_l Z zt xp,w.test_iff_l Z zt yq,w.test_iff_l Z xp zt,w.test_iff_l Z yq zt]
@@ -175,7 +176,7 @@ theoremₛ subst_l (xy) (z : Dj_gap_term_m η X Ξ r) :
 theoremₛ ext_iff_l (x y : Dj_gap_term_m η X Ξ r) :
     x.test y Eq ↔ ∀ z : Dj_gap_term_m η X Ξ r, z.test x M.mem ↔ z.test y M.mem := by
   refine ⟨fun h z => (m.subst_l Z h z).1,fun eq => ?_⟩
-  obtain_dep ⟨v,δ,G,ve,w,p,q,xp,yq⟩ := m.pair_l Z x y
+  haveₛ⟨v,δ,G,ve,w,p,q,xp,yq⟩ := m.pair_l Z x y
   apply (w.test_iff_l Z xp yq).mpr
   apply w.ext_l Z w.project w.distinguish
   intro t

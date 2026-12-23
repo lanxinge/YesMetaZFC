@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.OrdinalChoice
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.ReturnFactor
 import YesMetaZFC.SetTheory.Collapse.RelationRank
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部无限尝试链确定共尾树枝
 
@@ -54,13 +55,13 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
     chaseₛ
   case bound =>
     intro n k _ hk
-    obtain_dep ⟨s, P, hs, hp⟩ := hk
-    obtain_dep ⟨l, Q', hq, node⟩ := (space.nodes s).mp (fg.bound_l hs).2
+    haveₛ⟨s, P, hs, hp⟩ := hk
+    haveₛ⟨l, Q', hq, node⟩ := (space.nodes s).mp (fg.bound_l hs).2
     exact (kpair_injective_l M hq hp).1 ▸ node.length
   have point n k (hk : Rd_entry_d n k f) := ((fs n k).mp hk).2
   have inc n m k l (hnm : M.mem n m) (hk : Rd_entry_d n k f) (hl : Rd_entry_d m l f) : M.mem k l := by
-    obtain_dep ⟨s, P, hs, hp⟩ := point n k hk
-    obtain_dep ⟨t, Q', ht, hq⟩ := point m l hl
+    haveₛ⟨s, P, hs, hp⟩ := point n k hk
+    haveₛ⟨t, Q', ht, hq⟩ := point m l hl
     exact ((fillₛ chain via []).read_l hp hq).1
   have inject : M.IsSetInjective I f := by
     intro n m k hn hm
@@ -71,7 +72,7 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
   have cofinal i (hi : M.mem i ω) : ∃ n k, Rd_entry_d n k f ∧ M.mem i k := by
     apply Classical.byContradiction
     intro no
-    obtain_dep ⟨l, hl, hlω⟩ := hω.1.2 i hi
+    haveₛ⟨l, hl, hlω⟩ := hω.1.2 i hi
     have bound n k (hk : Rd_entry_d n k f) : M.mem k l := by
       rcases h.ordinal.wellOrder.linear.compare k (by chaseₛ) i hi with eq | hki | hik
       · exact hZF.1.eq_of_same_members k i eq ▸ hl.predecessor_mem
@@ -84,8 +85,8 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
     (bs i).trans ⟨And.right, fun ⟨n, s, k, P, hs, hp, hik⟩ =>
       ⟨(h.bound i k hik).1, n, s, k, P, hs, hp, hik⟩⟩
   have compare i j (hi : M.mem i B) (hj : M.mem j B) : Rd_entry_d i j T ∨ Rd_entry_d j i T := by
-    obtain_dep ⟨n, s, k, P, hs, hp, hik⟩ := (seen i).mp hi
-    obtain_dep ⟨m, t, l, Q', ht, hq, hjl⟩ := (seen j).mp hj
+    haveₛ⟨n, s, k, P, hs, hp, hik⟩ := (seen i).mp hi
+    haveₛ⟨m, t, l, Q', ht, hq, hjl⟩ := (seen j).mp hj
     have cmp {i j n m s t k l P Q'} (hnm : M.mem n m) (hs : Rd_entry_d n s g) (ht : Rd_entry_d m t g)
         (hp : KPair_d M s k P) (hq : KPair_d M t l Q') (hik : Rd_entry_d i k T) (hjl : Rd_entry_d j l T) :
         Rd_entry_d i j T ∨ Rd_entry_d j i T :=
@@ -99,15 +100,15 @@ theoremₛ ja_path_l {ω T Q G E Y W z π A R g} (hω : M.IsOmega ω)
     · exact (fillₛ cmp via []).symm
   have branch : It_branch_d ω T B := ⟨fun i hi => (by
       balance via []), compare, fun i j hij hj => by
-      obtain_dep ⟨n, s, k, P, hs, hp, hjk⟩ := (seen j).mp hj
+      haveₛ⟨n, s, k, P, hs, hp, hjk⟩ := (seen j).mp hj
       exact (seen i).mpr ⟨n, s, k, P, hs, hp, h.trans i j k hij hjk⟩, fun i hi => by
-      obtain_dep ⟨n, k, hk, hik⟩ := cofinal i hi
-      obtain_dep ⟨s, P, hs, hp⟩ := point n k hk
+      haveₛ⟨n, k, hk, hik⟩ := cofinal i hi
+      haveₛ⟨s, P, hs, hp⟩ := point n k hk
       exact ⟨k, (seen k).mpr ⟨n, s, k, P, hs, hp, h.refl k (by chaseₛ)⟩, Or.inr hik⟩⟩
   refine ⟨B, branch, seen, chain, fun i a hi ha => ?_⟩
-  obtain_dep ⟨n, s, k, P, hs, hp, hik⟩ := (seen i).mp hi
-  obtain_dep ⟨m, l, hl, hal⟩ := cofinal a ha
-  obtain_dep ⟨t, Q', ht, hq⟩ := point m l hl
+  haveₛ⟨n, s, k, P, hs, hp, hik⟩ := (seen i).mp hi
+  haveₛ⟨m, l, hl, hal⟩ := cofinal a ha
+  haveₛ⟨t, Q', ht, hq⟩ := point m l hl
   rcases h.ordinal.wellOrder.linear.compare n (fg.bound_l hs).1 m (fg.bound_l ht).1 with eq | hnm | hmn
   · have eq := hZF.1.eq_of_same_members n m eq
     chaseₛ
@@ -150,15 +151,15 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
   have row n s k P p (hs : Rd_entry_d n s g) (hp : KPair_d M s k P) (hr : Rd_entry_d i p P) :
       Fn0_d k Y p := ((space.node_l hZF (fg.bound_l hs).2 hp).rows i p c X V e hr hc mx.1 he).1
   have total a (ha : M.mem a ω) : ∃ y, Ja_observe_d g i a y := by
-    obtain_dep ⟨n, s, k, P, hs, hp, hik, hak⟩ := path.wide i a hi ha
-    obtain_dep ⟨p, hr⟩ := ((space.node_l hZF (fg.bound_l hs).2 hp).domain i).mpr hik
+    haveₛ⟨n, s, k, P, hs, hp, hik, hak⟩ := path.wide i a hi ha
+    haveₛ⟨p, hr⟩ := ((space.node_l hZF (fg.bound_l hs).2 hp).domain i).mpr hik
     balance via [(fillₛ row via []).2.1 a hak]
   have unique a u v (hu : Ja_observe_d g i a u) (hv : Ja_observe_d g i a v) : u = v := by
-    obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hau⟩ := hu
-    obtain_dep ⟨m, t, l, Q', q, ht, hq, hr', hav⟩ := hv
+    haveₛ⟨n, s, k, P, p, hs, hp, hr, hau⟩ := hu
+    haveₛ⟨m, t, l, Q', q, ht, hq, hr', hav⟩ := hv
     have eq {p q u v l : M.Domain} (hq : Fn0_d l Y q) (hau : Rd_entry_d a u p) (hav : Rd_entry_d a v q)
         (sub : M.MemberSubset p q) : u = v := by
-      obtain_dep ⟨r, hpair, hr⟩ := hau
+      haveₛ⟨r, hpair, hr⟩ := hau
       exact (fn0_function_l (ZF.modelsKP hZF) hq).1.2 a u v ⟨r, hpair, sub r hr⟩ hav
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare n (fg.bound_l hs).1 m (fg.bound_l ht).1 with hnm | hnm | hmn
     · have hn := hZF.1.eq_of_same_members n m hnm
@@ -173,11 +174,11 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
   letₛ v := ⟪a ∈ ω ↦ y ∈ Y | Ja_observe_d(g, i, a, y)⟫ using I with fv, vs
   case bound =>
     intro a y _ hy
-    obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := hy
+    haveₛ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := hy
     chaseₛ
   have read a y : Rd_entry_d a y v ↔ Ja_observe_d g i a y :=
     (vs a y).trans ⟨fun h => h.2, fun h => by
-      obtain_dep ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := h
+      haveₛ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := h
       exact ⟨hω.transitive (ZF.modelsKP hZF) k (space.node_l hZF (fg.bound_l hs).2 hp).length a
         ((fillₛ row via []).bound_l hay).1, ⟨n, s, k, P, p, hs, hp, hr, hay⟩⟩⟩
   let ψ : BinarySchema 1 := {
@@ -185,16 +186,16 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
       set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
   let η : Env M 1 := ⟨fun _ => e, fun _ => e⟩
   have psat x n : ψ.denote η x n ↔ Rd_entry_d n x e := readₛ rd_entry0_sat_l hZF.1 ..
-  obtain_dep ⟨ι, fι, sect⟩ := ZF.ordinal_uniformize_l hZF ψ η (hω.isOrdinal (ZF.modelsKP hZF))
+  haveₛ⟨ι, fι, sect⟩ := ZF.ordinal_uniformize_l hZF ψ η (hω.isOrdinal (ZF.modelsKP hZF))
     (fun x hx => ((en.rows i e c X V he hc mx.1).2 x hx).elim fun n hn => ⟨n, (psat x n).mpr hn.2⟩)
     (fun x n _ hn => (enum.bound_l ((psat x n).mp hn)).1)
-  obtain_dep ⟨f, ff⟩ := cp0_exists_l (ZF.modelsKP hZF) fι (fn0_of_function_l (ZF.modelsKP hZF) fv)
+  haveₛ⟨f, ff⟩ := cp0_exists_l (ZF.modelsKP hZF) fι (fn0_of_function_l (ZF.modelsKP hZF) fv)
   letₛ o := ⟪∅[M]⟫
   have branch n (hn : M.mem n ω) : ∃ p, At_node_d I ω X V Y W e o n p ∧ M.IsRestrictionOf I p v n := by
-    obtain_dep ⟨m, s, k, P, hs, hp, hik, hnk⟩ := path.wide i n hi hn
+    haveₛ⟨m, s, k, P, hs, hp, hik, hnk⟩ := path.wide i n hi hn
     have node := space.node_l hZF (fg.bound_l hs).2 hp
     obtainₛ q from (node.domain i).mpr hik
-    obtain_dep ⟨fn, coherent, elementary⟩ := node.rows i q c X V e hq hc mx.1 he
+    haveₛ⟨fn, coherent, elementary⟩ := node.rows i q c X V e hq hc mx.1 he
     have atnode : At_node_d I ω X V Y W e o k q := ⟨node.length, fn, coherent,
       fun _ _ _ _ _ _ _ ⟨r, _, hr⟩ => (ho r hr).elim, elementary⟩
     letₛ p := ⟪q ↾ n⟫ using I with pr
@@ -207,7 +208,7 @@ theoremₛ ja_row_l {ω T Q G E Y W z π A R g B i c X V e d}
         chaseₛ [fn] at a as ⟨u, _, hau⟩
         have hav := (read a u).mpr ⟨m, s, k, P, q, hs, hp, hq, hau⟩
         chaseₛ)⟩
-  obtain_dep ⟨elem, _, maps⟩ := at_decode_l hZF hω mx my enum fι (fun x n hn => (psat x n).mp (sect x n hn))
+  haveₛ⟨elem, _, maps⟩ := at_decode_l hZF hω mx my enum fι (fun x n hn => (psat x n).mp (sect x n hn))
     (fn0_of_function_l (ZF.modelsKP hZF) fv) ff branch
   refine ⟨f, elem, elem.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
   · chaseₛ
@@ -224,16 +225,16 @@ private theoremₛ ja_common_l {ω T Q G E Y W z π A R g B i j a b u v}
     (hu : Ja_observe_d g i a u) (hv : Ja_observe_d g j b v) :
     ∃ k P p q, Ja_node_d I ω T Q G E Y W z π k P ∧
       Rd_entry_d i p P ∧ Rd_entry_d j q P ∧ Rd_entry_d a u p ∧ Rd_entry_d b v q := by
-  obtain_dep ⟨n, s, k, P, p, hs, hp, hip, hau⟩ := hu
-  obtain_dep ⟨m, t, l, Q', q, ht, hq, hjq, hbv⟩ := hv
+  haveₛ⟨n, s, k, P, p, hs, hp, hip, hau⟩ := hu
+  haveₛ⟨m, t, l, Q', q, ht, hq, hjq, hbv⟩ := hv
   have np := space.node_l hZF (fg.bound_l hs).2 hp
   have nq := space.node_l hZF (fg.bound_l ht).2 hq
   have move {i k l P Q' p a u} (np : Ja_node_d I ω T Q G E Y W z π k P)
       (nq : Ja_node_d I ω T Q G E Y W z π l Q') (hkl : Rd_entry_d k l T)
       (sub : ∀ i p q, Rd_entry_d i p P → Rd_entry_d i q Q' → M.MemberSubset p q)
       (hip : Rd_entry_d i p P) (hau : Rd_entry_d a u p) : ∃ q, Rd_entry_d i q Q' ∧ Rd_entry_d a u q := by
-    obtain_dep ⟨q, hiq⟩ := (nq.domain i).mpr (h.trans i k l ((np.domain i).mp ⟨p, hip⟩) hkl)
-    obtain_dep ⟨r, hr, hrp⟩ := hau
+    haveₛ⟨q, hiq⟩ := (nq.domain i).mpr (h.trans i k l ((np.domain i).mp ⟨p, hip⟩) hkl)
+    haveₛ⟨r, hr, hrp⟩ := hau
     exact ⟨q, hiq, r, hr, sub i p q hip hiq r hrp⟩
   rcases h.ordinal.wellOrder.linear.compare n (fg.bound_l hs).1 m (fg.bound_l ht).1 with eq | hnm | hmn
   · have eq := hZF.1.eq_of_same_members n m eq
@@ -247,7 +248,7 @@ theoremₛ ja_decode_l ..
     (hω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en my space fg path) :
     ∃ P, It_embedding_d I ω B Q G d Y W P ∧ ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f := by
   have leg i (hi : M.mem i B) : ∃ f, Ja_leg_d E g i f := by
-    obtain_dep ⟨c, X, V, hc, mx⟩ := h.model_l hZF (path.branch.subset i hi)
+    haveₛ⟨c, X, V, hc, mx⟩ := h.model_l hZF (path.branch.subset i hi)
     obtainₛ e from (en.domain i).mp (path.branch.subset i hi)
     balance via [ja_row_l hZF hω en my space fg path hi hc mx he]
   letₛ D := ⟪i ∈ B ↦ f | Ja_leg_d(E, g, i, f)⟫ using I with hd
@@ -258,18 +259,18 @@ theoremₛ ja_decode_l ..
   have typed i f c X V (hf : Rd_entry_d i f P) (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X V) :
       Smap_d I ω c d X Y f := by
     obtainₛ e from (en.domain i).mp (path.branch.subset i ((read i f).mp hf).1)
-    obtain_dep ⟨j, hj, js⟩ := ja_row_l hZF hω en my space fg path ((read i f).mp hf).1 hc mx he
+    haveₛ⟨j, hj, js⟩ := ja_row_l hZF hω en my space fg path ((read i f).mp hf).1 hc mx he
     exact js.unique_l (ZF.modelsKP hZF) ((read i f).mp hf).2 ▸ hj
   refine ⟨P, ⟨my, pf.1, pf.2.1, typed, ?_⟩, read⟩
   intro i j f u v hf hu hv x y a hxy hya
-  obtain_dep ⟨ci, X, S, hci, mx⟩ := h.model_l hZF (path.branch.subset i ((read i u).mp hu).1)
-  obtain_dep ⟨cj, Z, V, hcj, mz⟩ := h.model_l hZF (path.branch.subset j ((read j v).mp hv).1)
+  haveₛ⟨ci, X, S, hci, mx⟩ := h.model_l hZF (path.branch.subset i ((read i u).mp hu).1)
+  haveₛ⟨cj, Z, V, hcj, mz⟩ := h.model_l hZF (path.branch.subset j ((read j v).mp hv).1)
   haveₛ elem := typed via [mx]
   have hx := (fillₛ h.elementary via []).1.1.input_mem_of_pairMember hxy
   chaseₛ [elem.1] at x as ⟨b, _, hxb⟩
-  obtain_dep ⟨e, n, he, hnx, hnb⟩ := (((read i u).mp hu).2.2 x b).mp hxb
-  obtain_dep ⟨e', m, he', hmy, hma⟩ := (((read j v).mp hv).2.2 y a).mp hya
-  obtain_dep ⟨k, H, p, q, node, hp, hq, hnp, hmq⟩ := ja_common_l hZF h.order space fg path hnb hma
+  haveₛ⟨e, n, he, hnx, hnb⟩ := (((read i u).mp hu).2.2 x b).mp hxb
+  haveₛ⟨e', m, he', hmy, hma⟩ := (((read j v).mp hv).2.2 y a).mp hya
+  haveₛ⟨k, H, p, q, node, hp, hq, hnp, hmq⟩ := ja_common_l hZF h.order space fg path hnb hma
   exact node.commute i j p q e e' f n m x y b a hp hq he he' hf hnx hmy hxy hnp hmq ▸ hxb
 
 /-- 根行的原图由有限限制恢复；这里只需要原图是全定义函数。 -/
@@ -282,10 +283,10 @@ theoremₛ ja_root_l {ω T Q G E Y W z π A R g B P c X V}
   obtainₛ e from (en.domain z).mp (path.branch.subset z hz)
   have eq : π = f := fπ.ext_l hZF.1 (fn f hf) (fun x hx => by
     chaseₛ [fπ] at x as ⟨y, hy, hxy⟩
-    obtain_dep ⟨a, ha, hax⟩ := (en.rows z e c X V he hc mx.1).2 x hx
-    obtain_dep ⟨n, s, k, H, hs, hp, hzk, hak⟩ := path.wide z a hz ha
+    haveₛ⟨a, ha, hax⟩ := (en.rows z e c X V he hc mx.1).2 x hx
+    haveₛ⟨n, s, k, H, hs, hp, hzk, hak⟩ := path.wide z a hz ha
     have node := space.node_l hZF (fg.bound_l hs).2 hp
-    obtain_dep ⟨p, hzp⟩ := (node.domain z).mpr hzk
+    haveₛ⟨p, hzp⟩ := (node.domain z).mpr hzk
     have hay := node.root p c X V e hzp hc mx.1 he a hak x hx y hy hax hxy
     exact ⟨y, hxy, (((maps z f).mp hf).2.2 x y).mpr ⟨e, a, he, hax, n, s, k, H, p, hs, hp, hzp, hay⟩⟩)
   exact eq.symm ▸ hf
@@ -303,12 +304,12 @@ theoremₛ ja_counterexample_rank_l {ω T Q G E Y W z π c₀ X₀ V₀ d}
     (my : Smem_d I d Y W) (pi : Fn0_d X₀ Y π) (bad : ¬ It_return_d hZF ω z T Q G d Y π) :
     ∃ A R β F, Ja_space_d I ω T Q G E Y W z π A R ∧ M.IsOrdinal β ∧
       M.IsSetFunctionFromTo I F A β ∧ Wr_d I A R F := by
-  obtain_dep ⟨A, R, space⟩ := ja_space_l hZF hω h en (Y := Y) (W := W) (z := z) (π := π)
+  haveₛ⟨A, R, space⟩ := ja_space_l hZF hω h en (Y := Y) (W := W) (z := z) (π := π)
   have wf : Wf_rel_d A R := wf_of_no_desc_l hZF dc (fun g fg desc => by
-    obtain_dep ⟨B, path⟩ := fillₛ ja_path_l via [h.order]
-    obtain_dep ⟨P, maps, ps⟩ := fillₛ ja_decode_l via [my.1]
+    haveₛ⟨B, path⟩ := ja_path_l via [h.order]
+    haveₛ⟨P, maps, ps⟩ := ja_decode_l via [my.1]
     have hzω := (h.model_domain z).mpr ⟨c₀, hc⟩
-    obtain_dep ⟨k, hk, _⟩ := path.branch.cofinal z hzω
+    haveₛ⟨k, hk, _⟩ := path.branch.cofinal z hzω
     have hzB := path.branch.down z k (h.order.root_l hZF hz k (path.branch.subset k hk)) hk
     have root := ja_root_l hZF en space fg path hzB hc mx pi ps
       (fun f hf => fn0_of_function_l (ZF.modelsKP hZF) (maps.elementary z f c₀ X₀ V₀ hf hc mx).1.1)

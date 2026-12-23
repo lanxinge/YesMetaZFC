@@ -4,6 +4,7 @@ import YesMetaZFC.Model.Forcing.TwoStep.Top
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Maximum.Unique
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NameSyntax
 /-! # 规范 Cohen 名称的原公式规格
@@ -114,8 +115,8 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 1) :
       Formula.satisfies η (.existsE (.existsE φ.code.erase)) := by
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
-    obtain_dep ⟨Q, D, h⟩ := cohen_spec_exists_l I hN (η.bound 0)
-    obtain_dep ⟨hP, o, ho, ht⟩ := cohen_spec_top_l I hN h
+    haveₛ⟨Q, D, h⟩ := cohen_spec_exists_l I hN (η.bound 0)
+    haveₛ⟨hP, o, ho, ht⟩ := cohen_spec_top_l I hN h
     rw [Formula.satisfies_exists_iff]
     refine ⟨D, (Formula.satisfies_exists_iff _ _).mpr ⟨Q, ?_⟩⟩
     simp only [schema_read, φ, Formula.satisfies_conj_iff]
@@ -143,11 +144,11 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     exact (unique_sat_l hN.1 χ η).mpr (fun Q Q' hQ hQ' =>
       (cohen_spec_unique_l _ hN.1 (spec N hN η Q hQ) (spec N hN η Q' hQ')).1)
   -- 先固定完整关系图，再固定条件集；两次均应用原 ZF 的唯一见证混合。
-  obtain_dep ⟨T, hT, hTN, ht, hUT⟩ := unique_maximum_l O hZF ψ ρ (fun _ => hκ)
+  haveₛ⟨T, hT, hTN, ht, hUT⟩ := unique_maximum_l O hZF ψ ρ (fun _ => hκ)
     (fun p hp hz => forces_zf_valid_l O hZF _
       (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) valid ρ (fun _ => hκ) hp hz)
     (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l ψ) uniqT ρ (fun _ => hκ) hp hz)
-  obtain_dep ⟨A, hA, hAN, hf, hUA⟩ := unique_maximum_l O hZF χ (ρ.push T) (by rowₛ) ht
+  haveₛ⟨A, hA, hAN, hf, hUA⟩ := unique_maximum_l O hZF χ (ρ.push T) (by rowₛ) ht
     (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l χ) uniqA (ρ.push T) (by rowₛ) hp hz)
   have hpre p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z π (ord_env_l M A T) p := by
     have h := (forces_conj_l _ _ _ p).mp ((forces_conj_l _ _ _ p).mp (hf p hp hz)).2 |>.1
@@ -177,7 +178,7 @@ theoremₛ cohen_names_l {κ} (hκ : Name_d M B κ) :
     forces_mp_l hZF.1 (forces_regular_l O hZF _ _ hη).1 (forces_regular_l O hZF _ _ hη) hp hz
       (forces_zf_valid_l O hZF μ hμ uniqTop _ (fun i => hη (.bound i)) hp hz)
       ((forces_conj_l _ _ _ p).mp (hf p hp hz)).1
-  obtain_dep ⟨t, ht, htN, htop', hUt⟩ := unique_maximum_l O hZF θ ((ρ.push T).push A) (fun i => hη (.bound i))
+  haveₛ⟨t, ht, htN, htop', hUt⟩ := unique_maximum_l O hZF θ ((ρ.push T).push A) (fun i => hη (.bound i))
     (fun p hp hz => ((forces_conj_l _ _ _ p).mp ((forces_conj_l _ _ _ p).mp (hf p hp hz)).2).2) hUn
   have htop p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z τ (top_env_l A T t) p := by
     have h := (forces_bind_l hZF.1 τ k _ p).mp (htop' p hp hz)
@@ -224,7 +225,7 @@ theoremₛ cohen_names_unique_l {κ A T t A' T' t'} (hκ)
     (h : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A T t)
     (h' : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t') :
     A = A' ∧ T = T' ∧ t = t' := by
-  obtain_dep ⟨Q, D, o, _, hu⟩ := cohen_names_l O hZF hκ
+  haveₛ⟨Q, D, o, _, hu⟩ := cohen_names_l O hZF hκ
   have he := hu A T t h
   have he' := hu A' T' t' h'
   exact ⟨he.1.trans he'.1.symm, he.2.1.trans he'.2.1.symm, he.2.2.trans he'.2.2.symm⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSeparation
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.SetImage
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFinite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层中的有限赋值空间
 
@@ -22,7 +23,7 @@ theoremₛ ra_fs_append_delta_l {d} (n f g x : Term d) : (ra_fs_append_m n f g x
 
 theoremₛ Ra_fs_append_d.mem_l {n f g x p} (h : Ra_fs_append_d n f g x) (hp : KPair_d M p n x)
     (ext : Extensional M) (a : M.Domain) : M.mem a g ↔ M.mem a f ∨ a = p := by
-  obtain_dep ⟨sub, q, qg, tag, cov⟩ := h
+  haveₛ⟨sub, q, qg, tag, cov⟩ := h
   have eq := kpair_unique_l M ext tag hp
   subst q
   exact ⟨cov a, fun h => h.elim (sub a) (fun e => e.symm ▸ qg)⟩
@@ -30,7 +31,7 @@ theoremₛ Ra_fs_append_d.mem_l {n f g x p} (h : Ra_fs_append_d n f g x) (hp : K
 theoremₛ Ra_fs_append_d.entry_l (e : Extensional M) {n f g x i y} (h) :
     Rd_entry_d i y g ↔ Rd_entry_d i y f ∨ i = n ∧ y = x := by
   have data := h
-  obtain_dep ⟨_,p,pg,tag,_⟩ := data
+  haveₛ⟨_,p,pg,tag,_⟩ := data
   refine ⟨?_,fun h' => h'.elim (fun ⟨q,hq,qf⟩ => ⟨q,hq,(h.mem_l tag e q).mpr (.inl qf)⟩)
     (fun ⟨hi,hy⟩ => hi.symm ▸ hy.symm ▸ ⟨p,tag,pg⟩)⟩
   rintro ⟨q,hq,qg⟩
@@ -39,14 +40,14 @@ theoremₛ Ra_fs_append_d.entry_l (e : Extensional M) {n f g x i y} (h) :
 theoremₛ ra_fs_append_of_l (k : M.Models KP) {n f g x}
     (ff : M.IsSetRelation (kp_pair_l k) f) (fg : M.IsSetRelation (kp_pair_l k) g)
     (app : ∀ i y, Rd_entry_d i y g ↔ Rd_entry_d i y f ∨ i = n ∧ y = x) : Ra_fs_append_d n f g x := by
-  obtain_dep ⟨p,tag,pg⟩ := (app n x).mpr (.inr ⟨rfl,rfl⟩)
+  haveₛ⟨p,tag,pg⟩ := (app n x).mpr (.inr ⟨rfl,rfl⟩)
   refine ⟨?_,p,pg,tag,?_⟩
   · intro q qf
-    obtain_dep ⟨i,y,hq⟩ := ff q qf
-    obtain_dep ⟨v,hv,vg⟩ := (app i y).mpr (.inl ⟨q,hq,qf⟩)
+    haveₛ⟨i,y,hq⟩ := ff q qf
+    haveₛ⟨v,hv,vg⟩ := (app i y).mpr (.inl ⟨q,hq,qf⟩)
     exact kpair_unique_l M k.1 hv hq ▸ vg
   · intro q qg
-    obtain_dep ⟨i,y,hq⟩ := fg q qg
+    haveₛ⟨i,y,hq⟩ := fg q qg
     rcases (app i y).mp ⟨q,hq,qg⟩ with ⟨v,hv,vf⟩ | ⟨rfl,rfl⟩
     · exact .inl (kpair_unique_l M k.1 hv hq ▸ vf)
     · exact .inr (kpair_unique_l M k.1 hq tag)
@@ -56,18 +57,18 @@ theoremₛ ra_fs_append_decomp_l (Z : M.Models ZF) {n s X f} (hs : M.SuccessorOf
     ∃ g x, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) g n X ∧ M.mem x X ∧ Ra_fs_append_d n g f x := by
   let I := kp_pair_l (ZF.modelsKP Z)
   obtainₛ g, cut := ⟪f ↾ n⟫ using I
-  obtain_dep ⟨x, hx, p, tag, pf⟩ := hf.2.2 n hs.predecessor_mem
+  haveₛ⟨x, hx, p, tag, pf⟩ := hf.2.2 n hs.predecessor_mem
   have sub : M.MemberSubset g f := by
     intro a ha
-    obtain_dep ⟨i, y, code⟩ := cut.1 a ha
-    obtain_dep ⟨q, code', qf⟩ := ((cut.2 i y).mp ⟨a, code, ha⟩).2
+    haveₛ⟨i, y, code⟩ := cut.1 a ha
+    haveₛ⟨q, code', qf⟩ := ((cut.2 i y).mp ⟨a, code, ha⟩).2
     exact I.unique code' code ▸ qf
   refine ⟨g, x, cut.isSetFunctionFromTo hf (fun a ha => (hs a).mpr (.inl ha)), hx, sub, p, pf, tag, ?_⟩
   intro a ha
-  obtain_dep ⟨i, y, code⟩ := hf.1.1 a ha
+  haveₛ⟨i, y, code⟩ := hf.1.1 a ha
   have edge : M.PairMember I i y f := ⟨a, code, ha⟩
   rcases (hs i).mp (by chaseₛ) with in' | eq
-  · obtain_dep ⟨q, tag', qg⟩ := (cut.2 i y).mpr ⟨in', edge⟩
+  · haveₛ⟨q, tag', qg⟩ := (cut.2 i y).mpr ⟨in', edge⟩
     exact .inl (I.unique tag' code ▸ qg)
   · have eq := Z.1.eq_of_same_members i n eq
     subst i
@@ -84,7 +85,7 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
   let ow := hw.isOrdinal k
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have nt b (hb : M.mem b ω) : M.mem b C := ja_natural_mem_l Z hC hx ((nat b).mp ((hw'.eq_l Z.1 hw).symm ▸ hb))
   let φ : UnarySchema 2 := {
     code := closedₛ Formula.existsMem (.bound 2) (Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 2)) }
@@ -94,22 +95,22 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
   refine (sat n).mp (hw.induction _ (ZF.separation_exists_d Z φ ρ ω) ?_ ?_ n hn)
   · intro e he
     haveₛ ec := ja_natural_mem_l via [KP.n0_empty_l he]
-    obtain_dep ⟨E, hE, prop⟩ := cl.exists_l k .pair ec ec ec
+    haveₛ⟨E, hE, prop⟩ := cl.exists_l k .pair ec ec ec
     refine (sat e).mpr ⟨E, hE, fun f => (prop f).trans ?_⟩
     exact ⟨fun h => (h.elim id id : f = e).symm ▸
       ⟨(Structure.IsSequenceOfLength.empty I he).2.1, (Structure.IsSequenceOfLength.empty I he).2.2,
         fun _ h => (he _ h).elim⟩, fun h => .inl (Z.1.eq_of_empty_l (fun p hp => by
-      obtain_dep ⟨i, y, iy⟩ := h.1.1 p hp
+      haveₛ⟨i, y, iy⟩ := h.1.1 p hp
       exact he i (h.input_mem_of_pairMember ⟨p, iy, hp⟩)) he)⟩
   · intro b bw ih s bs
     apply (sat s).mpr
-    obtain_dep ⟨E, ec, space⟩ := (sat b).mp ih
+    haveₛ⟨E, ec, space⟩ := (sat b).mp ih
     have sw : M.mem s ω := by
-      obtain_dep ⟨s', hs', hs⟩ := hw.1.2 b bw
+      haveₛ⟨s', hs', hs⟩ := hw.1.2 b bw
       exact hs'.eq Z.1 bs ▸ hs
     let L : List {u // M.mem u C} := [⟨X, hx⟩, ⟨b, nt b bw⟩, ⟨s, nt s sw⟩]
-    obtain_dep ⟨U₀, u₀c, tu₀, eU₀⟩ := ja_transitive_enclosure_l Z hC ec
-    obtain_dep ⟨U, uc, tu, sub, hU⟩ := rd_finite_enclosed_l k cl u₀c tu₀ (L.map Subtype.val) (by
+    haveₛ⟨U₀, u₀c, tu₀, eU₀⟩ := ja_transitive_enclosure_l Z hC ec
+    haveₛ⟨U, uc, tu, sub, hU⟩ := rd_finite_enclosed_l k cl u₀c tu₀ (L.map Subtype.val) (by
       intro a ha
       obtain ⟨u, _, rfl⟩ := List.mem_map.mp ha
       exact ja_transitive_enclosure_l Z hC u.property)
@@ -117,20 +118,20 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
         ∃ W, M.mem W C ∧ M.TransitiveSet W ∧ M.MemberSubset V W ∧ Rd_step_d V W := by
       obtainₛ W from rd_step_exists_l k V
       exact ⟨W, rd_step_closed_l k cl vc tv hW, rd_step_transitive_l Z.1 tv hW, fun x hx => (hW x).mpr (.inl hx), hW⟩
-    obtain_dep ⟨U₁, u₁c, tu₁, l₁, st₁⟩ := expand uc tu
-    obtain_dep ⟨U₂, u₂c, tu₂, l₂, st₂⟩ := expand u₁c tu₁
-    obtain_dep ⟨U₃, u₃c, tu₃, l₃, st₃⟩ := expand u₂c tu₂
-    obtain_dep ⟨V, vc, tv, l₄, st₄⟩ := expand u₃c tu₃
+    haveₛ⟨U₁, u₁c, tu₁, l₁, st₁⟩ := expand uc tu
+    haveₛ⟨U₂, u₂c, tu₂, l₂, st₂⟩ := expand u₁c tu₁
+    haveₛ⟨U₃, u₃c, tu₃, l₃, st₃⟩ := expand u₂c tu₂
+    haveₛ⟨V, vc, tv, l₄, st₄⟩ := expand u₃c tu₃
     have gen {Y W a b c v} (hs : Rd_step_d Y W) (f : Rd_sym)
         (ha : M.mem a Y) (hb : M.mem b Y) (hc : M.mem c Y) (val : Rd_fun_d f a b c v) : M.mem v W :=
       (hs v).mpr (.inr ⟨f, a, b, c, ha, hb, hc, val⟩)
     have all f (hf : M.IsSetFunctionFromTo I f s X) : M.mem f V := by
-      obtain_dep ⟨g, x, hg, hx', ins⟩ := ra_fs_append_decomp_l Z bs hf
+      haveₛ⟨g, x, hg, hx', ins⟩ := ra_fs_append_decomp_l Z bs hf
       have gE := (space g).mpr hg
       have gU := tu E (sub E eU₀) g gE
       have bU := hU b (by simp [L])
       have xU := tu X (hU X (by simp [L])) x hx'
-      obtain_dep ⟨p, bp⟩ := I.total b x
+      haveₛ⟨p, bp⟩ := I.total b x
       have p₁ := gen st₁ .opair bU xU bU (rd_opair_value_l Z.1 bp)
       obtainₛ P, pP := ⟪{p, p}⟫
       have p₂ := gen st₂ .pair p₁ p₁ p₁ pP
@@ -148,7 +149,7 @@ theoremₛ ja_finite_space_l (Z) {ω A α C X n} (hw : M.IsOmega ω)
       delta0 := deltaₛ fn0_delta_l .. }
     let η := envₛ[s, X]
     have vpar : ∀ j, M.mem (η.bound j) V := by rowₛ [lift s (hU s (by simp [L])), lift X (hU X (by simp [L]))]
-    obtain_dep ⟨F, fc, spec⟩ := rd_bounded_filter_l k cl tr vc tv ψ η
+    haveₛ⟨F, fc, spec⟩ := rd_bounded_filter_l k cl tr vc tv ψ η
       (fun j => ⟨tr V vc _ (vpar j), tv _ (vpar j)⟩)
     have r f : ψ.toUnarySchema.denote η f ↔ Fn0_d s X f := by
       simp only [ψ, schema_read, fn0_sat_l Z.1]; rfl

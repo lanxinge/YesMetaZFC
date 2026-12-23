@@ -44,7 +44,7 @@ private theoremₛ Dj_mouse_sync_m.later_l {F} {e P R H}
   have back : Dj_later_d l t a b x u y :=
     (dj_later_sat_l l l.1 ρ .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp
       (eq.mpr ((dj_later_sat_l k k.1 ξ .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr run))
-  obtain_dep ⟨⟨v,w,z,code,move⟩,i,c,V,last⟩ := back
+  haveₛ⟨⟨v,w,z,code,move⟩,i,c,V,last⟩ := back
   let f : N.Domain → M.Domain := Subtype.val
   have fi : Function.Injective f := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l m.trans m.ne_l
@@ -69,34 +69,34 @@ theoremₛ Dj_prepared_d.mouse_wf_l {i b V} (hw : M.IsOmega ω) (wm : M.mem ω �
     (cut : M.IsRestrictionOf I r p L) (raw : Dj_gap_raw_d η Y Y r D E) : Wf_rel_d D E := by
   apply wf_of_no_desc_l Z (ZFC.dc_l I C hw)
   intro w fn desc
-  obtain_dep ⟨O,points,_⟩ := raw.points_l Z hw fn
+  haveₛ⟨O,points,_⟩ := raw.points_l Z hw fn
   have bad := dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,desc,points⟩
-  obtain_dep ⟨_,_,_,N,_,tn,_,_,map,_⟩ := top.graph
+  haveₛ⟨_,_,_,N,_,tn,_,_,map,_⟩ := top.graph
   have lb : M.MemberSubset L B := fun x xl => ((dom.read_l x).mp xl).2.1
-  obtain_dep ⟨G,rows⟩ := bad.rows_l k tn (cut.isSetFunctionFromTo map.1.1 lb)
+  haveₛ⟨G,rows⟩ := bad.rows_l k tn (cut.isSetFunctionFromTo map.1.1 lb)
   let F := [d,X,U,Y,L,N,r,G,w]
   obtain ⟨q⟩ := prep.mouse_sync_l C hw wm reg top lim front first et st nv [dj_later_f] F
-  obtain_dep ⟨e,ed⟩ := q.hit d (by simp [F])
-  obtain_dep ⟨P,px⟩ := q.hit X (by simp [F])
-  obtain_dep ⟨R,ru⟩ := q.hit U (by simp [F])
-  obtain_dep ⟨H,hy⟩ := q.hit Y (by simp [F])
-  obtain_dep ⟨J,jl⟩ := q.hit L (by simp [F])
-  obtain_dep ⟨N₀,nn⟩ := q.hit N (by simp [F])
-  obtain_dep ⟨r₀,rr⟩ := q.hit r (by simp [F])
-  obtain_dep ⟨G₀,gg⟩ := q.hit G (by simp [F])
-  obtain_dep ⟨w₀,ww⟩ := q.hit w (by simp [F])
+  haveₛ⟨e,ed⟩ := q.hit d (by simp [F])
+  haveₛ⟨P,px⟩ := q.hit X (by simp [F])
+  haveₛ⟨R,ru⟩ := q.hit U (by simp [F])
+  haveₛ⟨H,hy⟩ := q.hit Y (by simp [F])
+  haveₛ⟨J,jl⟩ := q.hit L (by simp [F])
+  haveₛ⟨N₀,nn⟩ := q.hit N (by simp [F])
+  haveₛ⟨r₀,rr⟩ := q.hit r (by simp [F])
+  haveₛ⟨G₀,gg⟩ := q.hit G (by simp [F])
+  haveₛ⟨w₀,ww⟩ := q.hit w (by simp [F])
   have delta {n} {φ : Formula 1 n} (d : φ.IsDelta0) (c : φ.FreeClosed) := q.map.delta_l Z hw φ c d
   have below : M.MemberSubset q.θ e := by
     transferₛ from high via delta using [q.height,ed] reading Formula.satisfies_subset_iff
   have low : Dj_table_domain_d q.θ q.u H J := by
     transferₛ from dom via delta using [q.height,q.hull,hy,jl,dj_table_domain_delta_l]
-  obtain_dep ⟨base,_,_,_,run⟩ := q.later_l Z hw ed px ru hy ⟨move,i,b,V,next⟩
+  haveₛ⟨base,_,_,_,run⟩ := q.later_l Z hw ed px ru hy ⟨move,i,b,V,next⟩
   obtainₛ f,res := ⟪q.j ↾ J⟫ using I
-  obtain_dep ⟨D₀,E₀,small⟩ := dj_gap_raw_l Z q.θ H H f
+  haveₛ⟨D₀,E₀,small⟩ := dj_gap_raw_l Z q.θ H H f
   have ⟨it,sub⟩ := move.stage_l Z first.1.mouse_l
   have wf := q.reserve.well_founded_l C hw q.map top q.inverse.2.1 q.reach q.commute
     q.index q.pool q.pos q.first base below ed px ru it sub run low res small
-  obtain_dep ⟨_,_,lh⟩ := run.stage_l.level
+  haveₛ⟨_,_,lh⟩ := run.stage_l.level
   have tj := low.trans_l ((q.map.limit_l Z hw q.height).mpr lim).1 q.inverse.1
     (ja_value_trans_l (ZF.models_kpi_l Z) lh)
   exact rows.pull_l Z hw q.map map.1.1 q.inverse.2.1.1 cut res q.commute

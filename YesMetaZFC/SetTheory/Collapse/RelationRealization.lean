@@ -39,7 +39,7 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
   obtainₛ (point) k, fk, spec := ⟪x ∈ B ↦ E ∈ C | ∃ u ∈ A, Rd_entry_d(u, x, e) ∧ Rd_entry_d(u, E, v)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨u, hu, hux⟩ := onto x hx
+    haveₛ⟨u, hu, hux⟩ := onto x hx
     chaseₛ [fv] at u as ⟨E, _, huE⟩
     refine ⟨E, (fv.bound_l huE).2, ⟨u, hu, hux, huE⟩, ?_⟩
     balance via []
@@ -47,11 +47,11 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
     (spec x E).trans (
       ⟨And.right, fun h => ⟨h.elim fun _ h => (fe.bound_l h.2.1).2, h⟩⟩)
   have member x y E H (hx : Rd_entry_d x E k) (hy : Rd_entry_d y H k) : left x y ↔ Rd_entry_d E H W := by
-    obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx
-    obtain_dep ⟨w, _, hwy, hwH⟩ := (read y H).mp hy
+    haveₛ⟨u, _, hux, huE⟩ := (read x E).mp hx
+    haveₛ⟨w, _, hwy, hwH⟩ := (read y H).mp hy
     exact (exact u w x y hux hwy).symm.trans (relation u w E H huE hwH)
   refine ⟨k, ⟨fk, fun x y E hx hy => ?_⟩, read, member, fun x E hx H => ⟨?_, ?_⟩⟩
-  · obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx
+  · haveₛ⟨u, _, hux, huE⟩ := (read x E).mp hx
     balance [Iff.mpr, kernel, Eq.refl] via [(read y E).mp hy]
   · chaseₛ
   · balance [Iff.mp, member] via []

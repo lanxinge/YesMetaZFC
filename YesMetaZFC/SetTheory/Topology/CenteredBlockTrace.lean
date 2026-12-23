@@ -22,7 +22,7 @@ theoremₛ bl_trace_map_l (h : M.Models ZF) {ω P C B} (hp : M.IsPowerSetOf P ω
   obtainₛ (point) g, gf, gr := ⟪A ∈ B ↦ T ∈ P | Psi_lower_trace_d(ω, C, A, T)⟫ using I
   case value =>
     intro A _
-    obtain_dep ⟨T, ht⟩ := bl_trace_exists_l I h ω C A
+    haveₛ⟨T, ht⟩ := bl_trace_exists_l I h ω C A
     refine ⟨T, (hp T).mpr (fun x hx => ((ht x).mp hx).1), ht, ?_⟩
     intro U au
     exact h.1.eq_of_same_members T U (fun x =>

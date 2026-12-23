@@ -83,13 +83,13 @@ theoremₛ rr_cross_functions_l {N T Γ Y S H k D t G}
   intro g
   constructor
   · rintro ⟨hg, bounded⟩
-    obtain_dep ⟨fg, B, f', fn', decode⟩ := (family g).mp hg
+    haveₛ⟨fg, B, f', fn', decode⟩ := (family g).mp hg
     have fn : Fn0_d d' a' f' := fn'.retarget_l (fun x y hxy => by
-      obtain_dep ⟨s, hs, hsx⟩ := (fillₛ pred .. hd x.val).mp (fn'.bound_l hxy).1
+      haveₛ⟨s, hs, hsx⟩ := (fillₛ pred .. hd x.val).mp (fn'.bound_l hxy).1
       have hsD := (dc s).mpr ⟨((carrier s).mp (by chaseₛ)).1, hs⟩
       exact bounded s y.val ((decode s x y ((rt.2 s x.val).mpr ⟨hsD, hsx⟩)).mpr hxy))
-    obtain_dep ⟨f, hf, hff, fn⟩ := rr_cross_capture_l I nx ny hN ey U d a p trans carrier fk image pred closed hp product d' a' f' hd ha fn
-    obtain_dep ⟨D', A, F, dc', ac, fF, graph⟩ := smdl_graph_l hZF nx hN.1 d a f fn
+    haveₛ⟨f, hf, hff, fn⟩ := rr_cross_capture_l I nx ny hN ey U d a p trans carrier fk image pred closed hp product d' a' f' hd ha fn
+    haveₛ⟨D', A, F, dc', ac, fF, graph⟩ := smdl_graph_l hZF nx hN.1 d a f fn
     have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
     subst D'
     have fF := fF.mono_target_l (fun v hv => (carrier v).mpr ⟨((ac v).mp hv).1,

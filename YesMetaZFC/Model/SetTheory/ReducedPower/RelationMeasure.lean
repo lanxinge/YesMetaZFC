@@ -23,7 +23,7 @@ theoremₛ Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A}
     (hP : Rt_source_d I Y S D u P) (hQ : Rt_source_d I Y S E v Q) (hA : M.mem A P) :
     ∃ B, M.mem B Q ∧ Pull_d E t A B := by
   have en := ext.native_l I source.2.1
-  obtain_dep ⟨Z, hZ, trA⟩ := (hP A).mp hA
+  haveₛ⟨Z, hZ, trA⟩ := (hP A).mp hA
   let z : (smdl_structure_l I (R := S) source.2.1).Domain := ⟨Z, hZ⟩
   let ρ := envₛ[p, z]
   let φ : UnarySchema 2 := { code := closedₛ set! (x R z) ⟪∃ y, y ∈ z ∧ ⌜rd_entry0_m⌝ₚ(x, y, R)⟫ }
@@ -31,8 +31,8 @@ theoremₛ Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A}
       Rd_entry_d y.val Z S ∧ Rd_entry_d x y p := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, rd_entry0_sat_l en]; rfl
-  obtain_dep ⟨H, hH, cut⟩ := fillₛ sc_separate_raw_l via [φ, ρ, e]
-  obtain_dep ⟨B, trB⟩ := rt_trace_exists_l I hZF E v S H
+  haveₛ⟨H, hH, cut⟩ := sc_separate_raw_l via [φ, ρ, e]
+  haveₛ⟨B, trB⟩ := rt_trace_exists_l I hZF E v S H
   refine ⟨B, (hQ B).mpr ⟨H, hH, trB⟩, fun s => ?_⟩
   by_cases hs : M.mem s E
   · chaseₛ [ft] at s as ⟨r, hr, hsr⟩

@@ -28,7 +28,7 @@ variable (hw : M.IsOmega ω) (top : Lr_map_d k ω B p Ψ)
 include hw top
 
 theoremₛ lr_natural_l : ∀ i, M.mem i ω → Rd_entry_d i i p := by
-  obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := top.graph
+  haveₛ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := top.graph
   exact map.natural_l Z hw top.trans tr src dst top.omega
 
 /-- 把各值送到 τ。若所得图被 p 命中，则原图本身属于 B。 -/
@@ -38,8 +38,8 @@ theoremₛ lr_line_l (et : Rd_entry_d η τ p) (fn : Fn0_d ω η c) :
   obtainₛ (point) f,ff,read := ⟪i ∈ ω ↦ b ∈ τ | ∃ a, rd_entry0_sat_l(i,a,c) ∧ rd_entry0_sat_l(a,b,p)⟫ using I
   case value =>
     intro i iw
-    obtain_dep ⟨a,ae,ia⟩ := fn.2.1 i iw
-    obtain_dep ⟨b,ab⟩ := top.value_l (top.trans η (top.src_l et) a ae)
+    haveₛ⟨a,ae,ia⟩ := fn.2.1 i iw
+    haveₛ⟨b,ab⟩ := top.value_l (top.trans η (top.src_l et) a ae)
     refine ⟨b,(top.mem_l Z hw ab et).mp ae,⟨a,ia,ab⟩,?_⟩
     rintro d ⟨a',ia',ad⟩
     obtain rfl := (fn0_function_l k fn).1.2 i a' a ia' ia
@@ -52,8 +52,8 @@ theoremₛ lr_line_l (et : Rd_entry_d η τ p) (fn : Fn0_d ω η c) :
   have eq : c = u := by
     apply fn.ext_l Z.1 ug
     intro i iw
-    obtain_dep ⟨a,ae,ia⟩ := fn.2.1 i iw
-    obtain_dep ⟨b,ab⟩ := top.value_l (top.trans η (top.src_l et) a ae)
+    haveₛ⟨a,ae,ia⟩ := fn.2.1 i iw
+    haveₛ⟨b,ab⟩ := top.value_l (top.trans η (top.src_l et) a ae)
     exact ⟨a,ia,(top.entry_l Z hw (lr_natural_l Z hw top i iw) ab uf).mpr ((read i b).mpr ⟨iw,a,ia,ab⟩)⟩
   balance [eq.symm]
 
@@ -74,21 +74,20 @@ private theoremₛ Dj_mouse_sync_m.line_image_l {F} {c₀}
   have eq := m.sat_l Z hw (show roll ∈ [roll] from List.mem_singleton.mpr rfl) ρ ξ
     (by rowₛ [m.omega_l Z hw, q.seed, cc])
   have back : Dj_critical_seq_d l o t u := by transferₛ from seq via eq
-  obtain_dep ⟨D,X,U,code,all⟩ := back
+  haveₛ⟨D,X,U,code,all⟩ := back
   refine ⟨ff,q.θ,q.R,q.t,D.val,X.val,U.val,q.index,q.pool,q.first,rt_triple_image_l m.trans m.ne_l code,?_⟩
   intro i iw
   let v : N.Domain := ⟨i,m.trans ω m.omega i iw⟩
-  obtain_dep ⟨a,Y,V,run,ia⟩ := all v iw
+  haveₛ⟨a,Y,V,run,ia⟩ := all v iw
   let e : N.Domain → M.Domain := Subtype.val
-  have outer := run.image_l l k e (fun _ _ h => Subtype.ext h) (rt_model_full_l m.trans m.ne_l)
-  obtain_dep ⟨α,L,Q,G,K,H,_,_,step,h,at',_⟩ := outer
+  haveₛ⟨α,L,Q,G,K,H,_,_,step,h,at',_⟩ := run.image_l l k e (fun _ _ h => Subtype.ext h) (rt_model_full_l m.trans m.ne_l)
   have ic := (rt_entry_l m.trans m.ne_l Z.1 v a u).mp ia
-  obtain_dep ⟨b,ab⟩ := m.value_l a.property
+  haveₛ⟨b,ab⟩ := m.value_l a.property
   have ib := (m.entry_l Z hw (lr_natural_l Z hw m i iw) ab cc).mp ic
   have low := (m.mem_l Z hw ab q.height).mpr (fn.bound_l ib).2
-  obtain_dep ⟨r,_,ar⟩ := q.inverse.2.1.1.2.2 a.val
+  haveₛ⟨r,_,ar⟩ := q.inverse.2.1.1.2.2 a.val
     (q.inverse.1 q.θ (q.inverse.2.1.1.input_mem_of_pairMember q.index) a.val low)
-  obtain_dep ⟨b',ab',br⟩ := q.commute ar
+  haveₛ⟨b',ab',br⟩ := q.commute ar
   obtain rfl := m.unique_l ab' ab
   have ir := read ib br
   exact ⟨a.val,low,r,(ff.bound_l ir).2,⟨α,L,Q,G,K,H,step,h,at'⟩,ar,ir⟩
@@ -105,9 +104,9 @@ theoremₛ Dj_prepared_d.critical_sequence_l (hw : M.IsOmega ω) (wm : M.mem ω 
     (lim : M.IsLimitOrdinal η) (front : Dj_front_d k ω η S) (first : Dj_first_d k ω η S s)
     (et : Rd_entry_d η τ p) (st : Rd_entry_d S T p)
     (seq : Dj_critical_seq_d k ω s c) (fn : Fn0_d ω η c) : M.mem c B := by
-  obtain_dep ⟨f,ff,read,back⟩ := lr_line_l Z hw top et fn
+  haveₛ⟨f,ff,read,back⟩ := lr_line_l Z hw top et fn
   obtain ⟨q⟩ := prep.mouse_sync_l C hw wm reg top lim front first et st et [roll] [c]
-  obtain_dep ⟨c₀,cc⟩ := q.hit c (List.mem_singleton.mpr rfl)
+  haveₛ⟨c₀,cc⟩ := q.hit c (List.mem_singleton.mpr rfl)
   exact back (q.line f (q.line_image_l Z hw cc seq fn ff read))
 
 end YesMetaZFC.SetTheory.InnerModel

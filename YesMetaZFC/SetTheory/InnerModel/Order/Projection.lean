@@ -55,7 +55,7 @@ theoremₛ rp_proj_schema_l (hE) (ρ : Env M 0) (i p x) :
 theoremₛ rp_proj_total_l (hKP : M.Models KP) (i p) : ∃ x, Rp_proj_d i p x := by
   classical
   by_cases hp : Ri_valid_d p
-  · obtain_dep ⟨a, b, hp⟩ := hp
+  · haveₛ⟨a, b, hp⟩ := hp
     cases i
     · exact ⟨a, Or.inl ⟨b, hp⟩⟩
     · exact ⟨b, Or.inl ⟨a, hp⟩⟩

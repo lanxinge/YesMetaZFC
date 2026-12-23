@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderSeparation
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderRaw
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 扩张坍塌保真与相等判据
 -/
@@ -33,48 +34,48 @@ variable {T F : M.Domain} (s : Dj_real_d k κ X θ δ Y j A G T F)
 include s
 
 theoremₛ trans_l : M.TransitiveSet T := by
-  obtain_dep ⟨_, _, _, _, col⟩ := s.raw
+  haveₛ⟨_, _, _, _, col⟩ := s.raw
   exact col.transitive
 
 theoremₛ value_l (x : Dj_term_m G δ) : ∃ u, M.mem u T ∧ x.value F u := by
-  obtain_dep ⟨_, _, prod, _, col⟩ := s.raw
-  obtain_dep ⟨p, tag⟩ := I.total x.fn x.pt
+  haveₛ⟨_, _, prod, _, col⟩ := s.raw
+  haveₛ⟨p, tag⟩ := I.total x.fn x.pt
   chaseₛ [col.function, ((prod p).mpr ⟨_, x.member, _, x.index, tag⟩)] at p as ⟨u, ut, pu⟩
   exact ⟨u, ut, p, tag, pu⟩
 
 theoremₛ bound_l (xu : x.value F u) : M.mem u T := by
-  obtain_dep ⟨_, _, _, _, col⟩ := s.raw
-  obtain_dep ⟨_, _, pu⟩ := xu
+  haveₛ⟨_, _, _, _, col⟩ := s.raw
+  haveₛ⟨_, _, pu⟩ := xu
   chaseₛ [col]
 
 theoremₛ onto_l (ut : M.mem u T) : ∃ x : Dj_term_m G δ, x.value F u := by
-  obtain_dep ⟨_, _, prod, _, col⟩ := s.raw
-  obtain_dep ⟨p, pd, pu⟩ := col.onto u ut
+  haveₛ⟨_, _, prod, _, col⟩ := s.raw
+  haveₛ⟨p, pd, pu⟩ := col.onto u ut
   balance via [prod]
 
 theoremₛ member_l (xu) (yv : y.value F v) :
     M.mem u v ↔ x.test y κ j M.mem := by
-  obtain_dep ⟨D, R, prod, edges, col⟩ := s.raw
+  haveₛ⟨D, R, prod, edges, col⟩ := s.raw
   have test {p q} {a b : Dj_term_m G δ} (pa : KPair_d M p a.fn a.pt) (qb : KPair_d M q b.fn b.pt) :
       Rd_entry_d p q R ↔ a.test b κ j M.mem := by
     have pd := (prod p).mpr ⟨_, a.member, _, a.index, pa⟩
     have qd := (prod q).mpr ⟨_, b.member, _, b.index, qb⟩
     exact (edges p q).trans ((and_iff_right pd).trans
       ((and_iff_right qd).trans (Dj_term_m.test_iff_l (x := a) (y := b) pa qb)))
-  obtain_dep ⟨p, px, pu⟩ := xu
-  obtain_dep ⟨q, qy, qv⟩ := yv
+  haveₛ⟨p, px, pu⟩ := xu
+  haveₛ⟨q, qy, qv⟩ := yv
   refine Iff.trans (Iff.symm (col.member_l Z ?_ pu qv)) (test (a := x) (b := y) px qy)
   intro a b ad bd eq c cd ac
-  obtain_dep ⟨f, fg, ξ, xd, af⟩ := (prod a).mp ad
-  obtain_dep ⟨g, gg, η, yd, bg⟩ := (prod b).mp bd
-  obtain_dep ⟨h, hg, ζ, zd, ch⟩ := (prod c).mp cd
+  haveₛ⟨f, fg, ξ, xd, af⟩ := (prod a).mp ad
+  haveₛ⟨g, gg, η, yd, bg⟩ := (prod b).mp bd
+  haveₛ⟨h, hg, ζ, zd, ch⟩ := (prod c).mp cd
   let r : Dj_term_m G δ := ⟨f, ξ, fg, xd⟩
   let t : Dj_term_m G δ := ⟨g, η, gg, yd⟩
   let w : Dj_term_m G δ := ⟨h, ζ, hg, zd⟩
   have same : t.test r κ j Eq := by
     apply s.ext_l Z (s.toDj_ext_d.joint_project_l Z s.project) s.distinguish
     intro z
-    obtain_dep ⟨l, lz⟩ := I.total z.fn z.pt
+    haveₛ⟨l, lz⟩ := I.total z.fn z.pt
     have ld := (prod l).mpr ⟨_, z.member, _, z.index, lz⟩
     exact (test (a := z) (b := t) lz bg).symm.trans
       ((eq l ld).symm.trans (test (a := z) (b := r) lz af))
@@ -87,13 +88,13 @@ theoremₛ eq_l (xu yv) : u = v ↔ x.test y κ j Eq := by
   · intro e
     apply s.ext_l Z (s.toDj_ext_d.joint_project_l Z s.project) s.distinguish
     intro z
-    obtain_dep ⟨w, _, zw⟩ := s.value_l Z z
+    haveₛ⟨w, _, zw⟩ := s.value_l Z z
     balance [s.member_l]
   · intro xy
     apply Z.1.eq_of_same_members
     intro w
     by_cases wt : M.mem w T
-    · obtain_dep ⟨z, zw⟩ := s.onto_l Z wt
+    · haveₛ⟨z, zw⟩ := s.onto_l Z wt
       rw [s.member_l Z zw xu, s.member_l Z zw yv]
       exact ⟨fun zx => s.compose_l Z zx xy (s.member _ _ z.member y.member) (fun _ _ _ h e => e ▸ h),
         fun zy => s.compose_l Z zy (s.symm_l Z xy) (s.member _ _ z.member x.member) (fun _ _ _ h e => e ▸ h)⟩

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.UnionIdeal
 import YesMetaZFC.SetTheory.Pmax.Closure.WeakClub
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CommonTasks
 /-! # 共同正集下降列的布尔决定与回归任务 -/
@@ -25,23 +26,23 @@ private theoremₛ cl_source_restrict_l (K : M.Models KP) {X A B κ f}
     (sub : M.MemberSubset A B) (fn : Fn0_d B κ f) :
     ∃ r, M.mem r X ∧ Fn0_d A κ r ∧
       ∀ x y, Rd_entry_d x y r ↔ M.mem x A ∧ Rd_entry_d x y f := by
-  obtain_dep ⟨P,prod⟩ := rd_fun_exists_l K .prod A κ κ
+  haveₛ⟨P,prod⟩ := rd_fun_exists_l K .prod A κ κ
   have pX := closed .prod A κ κ aX kX kX P prod
-  obtain_dep ⟨D,cut⟩ := rd_fun_exists_l K .diff f P P
+  haveₛ⟨D,cut⟩ := rd_fun_exists_l K .diff f P P
   have dX := closed .diff f P P fX pX pX D cut
-  obtain_dep ⟨r,slice⟩ := rd_fun_exists_l K .diff f D D
+  haveₛ⟨r,slice⟩ := rd_fun_exists_l K .diff f D D
   have h t : M.mem t r ↔ M.mem t f ∧ M.mem t P := by
     constructor
     · intro ht
-      obtain_dep ⟨tf,nd⟩ := (slice t).mp ht
+      haveₛ⟨tf,nd⟩ := (slice t).mp ht
       exact ⟨tf,Classical.byContradiction fun np => nd ((cut t).mpr ⟨tf,np⟩)⟩
     · rintro ⟨tf,tp⟩
       exact (slice t).mpr ⟨tf,fun td => ((cut t).mp td).2 tp⟩
   have exactRead x y : Rd_entry_d x y r ↔ M.mem x A ∧ Rd_entry_d x y f := by
     constructor
     · rintro ⟨t,xy,tr⟩
-      obtain_dep ⟨tf,tp⟩ := (h t).mp tr
-      obtain_dep ⟨a,b,ha,_,ab⟩ := (prod t).mp tp
+      haveₛ⟨tf,tp⟩ := (h t).mp tr
+      haveₛ⟨a,b,ha,_,ab⟩ := (prod t).mp tp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M xy ab
       balance via []
     · rintro ⟨xa,t,xy,tf⟩
@@ -49,7 +50,7 @@ private theoremₛ cl_source_restrict_l (K : M.Models KP) {X A B κ f}
       exact ⟨t,xy,(h t).mpr ⟨tf,(prod t).mpr ⟨x,y,xa,yk,xy⟩⟩⟩
   refine ⟨r,by balance [closed] ,⟨?_,?_,?_⟩,exactRead⟩
   · intro t ht
-    obtain_dep ⟨a,b,ha,hb,ab⟩ := (prod t).mp ((h t).mp ht).2
+    haveₛ⟨a,b,ha,hb,ab⟩ := (prod t).mp ((h t).mp ht).2
     balance via []
   · chaseₛ
   · chaseₛ
@@ -60,13 +61,13 @@ private theoremₛ cl_positive_split_l {X κ J P p A}
     ∃ q, M.mem q P ∧ ¬ M.mem q J ∧ M.MemberSubset q p ∧
       (M.MemberSubset q A ∨ ∀ x, M.mem x q → ¬ M.mem x A) := by
   classical
-  obtain_dep ⟨B,bp,b⟩ := field.inter p A pP aP
+  haveₛ⟨B,bp,b⟩ := field.inter p A pP aP
   by_cases bj : M.mem B J
-  · obtain_dep ⟨C,cP,c⟩ := field.diff A aP
-    obtain_dep ⟨D,dP,d⟩ := field.inter p C pP cP
+  · haveₛ⟨C,cP,c⟩ := field.diff A aP
+    haveₛ⟨D,dP,d⟩ := field.inter p C pP cP
     refine ⟨D,dP,?_,fun x xd => ((d x).mp xd).1,.inr fun x xd => ((c x).mp ((d x).mp xd).2).2⟩
     intro dj
-    obtain_dep ⟨T,tJ,t⟩ := id.join B D bj dj
+    haveₛ⟨T,tJ,t⟩ := id.join B D bj dj
     apply pos (id.down T p tJ ((power p).mp pP).1 ?_)
     intro x xp
     by_cases xa : M.mem x A
@@ -80,10 +81,10 @@ theoremₛ cl_common_task_refine_l (K) {X κ J P p a}
     (id power field pP pos) (aX : M.mem a X) :
     ∃ q, M.mem q P ∧ ¬ M.mem q J ∧ M.MemberSubset q p ∧ Cl_task_d X κ a q := by
   classical
-  obtain_dep ⟨p',p'P,nj,sub,dec⟩ : ∃ p', M.mem p' P ∧ ¬ M.mem p' J ∧ M.MemberSubset p' p ∧
+  obtain ⟨p',p'P,nj,sub,dec⟩ : ∃ p', M.mem p' P ∧ ¬ M.mem p' J ∧ M.MemberSubset p' p ∧
       (M.MemberSubset a κ → M.MemberSubset p' a ∨ ∀ x, M.mem x p' → ¬ M.mem x a) := by
     by_cases s : M.MemberSubset a κ
-    · obtain_dep ⟨p',pP,nj,sub,h⟩ := fillₛ cl_positive_split_l via [(power a).mpr ⟨aX,s⟩]
+    · haveₛ⟨p',pP,nj,sub,h⟩ := cl_positive_split_l via [(power a).mpr ⟨aX,s⟩]
       balance via []
     · exact ⟨p,pP,pos,fun _ h => h,fun h => (s h).elim⟩
   have decide {q} (s : M.MemberSubset q p') (aκ : M.MemberSubset a κ) :
@@ -91,15 +92,15 @@ theoremₛ cl_common_task_refine_l (K) {X κ J P p a}
     (dec aκ).imp (fun d x hx => d x (s x hx)) (fun d x hx => d x (s x hx))
   by_cases task : ∃ A, M.mem A X ∧ M.MemberSubset A κ ∧ Fn0_d A κ a ∧
       ∀ x, M.mem x A → ∀ y, M.mem y κ → Rd_entry_d x y a → M.mem y x
-  · obtain_dep ⟨A,aX',ak,fn,reg⟩ := task
-    obtain_dep ⟨s,sP,sj,subS,hit⟩ := cl_positive_split_l id power field p'P nj ((power A).mpr ⟨aX',ak⟩)
-    obtain_dep ⟨q,qP,qj,qs,fiber⟩ : ∃ q, M.mem q P ∧ ¬ M.mem q J ∧ M.MemberSubset q s ∧
+  · haveₛ⟨A,aX',ak,fn,reg⟩ := task
+    haveₛ⟨s,sP,sj,subS,hit⟩ := cl_positive_split_l id power field p'P nj ((power A).mpr ⟨aX',ak⟩)
+    obtain ⟨q,qP,qj,qs,fiber⟩ : ∃ q, M.mem q P ∧ ¬ M.mem q J ∧ M.MemberSubset q s ∧
         ((∀ x, M.mem x q → ¬ M.mem x A) ∨ ∃ y, M.mem y κ ∧
           ∀ x, M.mem x q → M.mem x A ∧ Rd_entry_d x y a) := by
       rcases hit with hit | miss
       · have sX := ((power s).mp sP).1
-        obtain_dep ⟨r,rX,rf,read⟩ := cl_source_restrict_l K id.closed sX id.critical_mem aX hit fn
-        obtain_dep ⟨y,q,yk,qX,qp,hr⟩ := id.press s r sX rX ⟨field.bounds s sP,sj⟩ rf
+        haveₛ⟨r,rX,rf,read⟩ := cl_source_restrict_l K id.closed sX id.critical_mem aX hit fn
+        haveₛ⟨y,q,yk,qX,qp,hr⟩ := id.press s r sX rX ⟨field.bounds s sP,sj⟩ rf
           (fun x y xs xy => reg x (hit x xs) y (rf.bound_l xy).2 ((read x y).mp xy).2)
         have qS x qx := ((hr x).mp qx).1
         refine ⟨q,(power q).mpr ⟨qX,qp.1⟩,qp.2,qS,.inr ⟨y,yk,fun x qx => ?_⟩⟩
@@ -161,12 +162,12 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
     delta0 := deltaₛ cl_run_pick_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [ω,X,Q,κ,e].get i,fun _ => ω⟩
   have sat s n : φ.toBinarySchema.denote ρ s n ↔ Cl_run_pick_d ω X Q κ e s n := readₛ cl_run_pick_sat_l K.1 ..
-  obtain_dep ⟨G,gf,choose⟩ := cl_least_ordinal_l K φ ρ (X := S) (hw.isOrdinal K) (fun s hs => by
-    obtain_dep ⟨i,iw,p,pQ,tag⟩ := (prod s).mp hs
+  haveₛ⟨G,gf,choose⟩ := cl_least_ordinal_l K φ ρ (X := S) (hw.isOrdinal K) (fun s hs => by
+    haveₛ⟨i,iw,p,pQ,tag⟩ := (prod s).mp hs
     chaseₛ [ef] at i as ⟨a,aX,ia⟩
-    obtain_dep ⟨pP,nj⟩ := (pos p).mp pQ
-    obtain_dep ⟨q,qP,qj,sub,task⟩ := fillₛ cl_common_task_refine_l via []
-    obtain_dep ⟨n,nq⟩ := onto q ((power q).mp qP).1
+    haveₛ⟨pP,nj⟩ := (pos p).mp pQ
+    haveₛ⟨q,qP,qj,sub,task⟩ := cl_common_task_refine_l via []
+    haveₛ⟨n,nq⟩ := onto q ((power q).mp qP).1
     exact ⟨n,(ef.bound_l nq).1,(sat s n).mpr
       ⟨i,iw,p,pQ,a,aX,q,(pos q).mpr ⟨qP,qj⟩,tag,ia,nq,sub,task⟩⟩)
   let ψ : Delta0BinarySchema 4 := {
@@ -174,15 +175,15 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
     delta0 := deltaₛ cl_run_next_delta_l .. }
   let η : Env M 4 := ⟨fun i => [ω,Q,e,G].get i,fun _ => ω⟩
   have step s t : ψ.toBinarySchema.denote η s t ↔ Cl_run_next_d ω Q e G s t := readₛ cl_run_next_sat_l K ..
-  obtain_dep ⟨T,tf,values⟩ := co_bounded_graph_l K ψ η (A := S) (B := S) (fun s hs => by
+  haveₛ⟨T,tf,values⟩ := co_bounded_graph_l K ψ η (A := S) (B := S) (fun s hs => by
     chaseₛ [gf] at s as ⟨n,nw,sn⟩
-    obtain_dep ⟨i,iw,p,pQ,a,aX,q,qQ,sp,ia,nq,sub,task⟩ := (sat s n).mp (choose s n sn)
-    obtain_dep ⟨j,succ,jw⟩ := hw.1.2 i iw
-    obtain_dep ⟨t,tq⟩ := I.total j q
+    haveₛ⟨i,iw,p,pQ,a,aX,q,qQ,sp,ia,nq,sub,task⟩ := (sat s n).mp (choose s n sn)
+    haveₛ⟨j,succ,jw⟩ := hw.1.2 i iw
+    haveₛ⟨t,tq⟩ := I.total j q
     exact ⟨t,(prod t).mpr ⟨j,jw,q,qQ,tq⟩,(step s t).mpr ⟨i,iw,j,jw,n,nw,p,pQ,q,qQ,sp,tq,succ,sn,nq⟩⟩) (by
       intro s _ t u ht hu
-      obtain_dep ⟨i,iw,j,_,n,_,p,_,q,_,sp,tq,succ,sn,nq⟩ := (step s t).mp ht
-      obtain_dep ⟨i',_,j',_,n',_,p',_,q',_,sp',uq',succ',sn',n'q'⟩ := (step s u).mp hu
+      haveₛ⟨i,iw,j,_,n,_,p,_,q,_,sp,tq,succ,sn,nq⟩ := (step s t).mp ht
+      haveₛ⟨i',_,j',_,n',_,p',_,q',_,sp',uq',succ',sn',n'q'⟩ := (step s u).mp hu
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp sp'
       have en := (fn0_function_l K gf).1.2 s n n' sn sn'
       subst n'
@@ -192,15 +193,15 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
   have advance {s t} (st : Rd_entry_d s t T) :
       ∃ i j p q, KPair_d M s i p ∧ KPair_d M t j q ∧ M.SuccessorOf j i ∧
         M.MemberSubset q p ∧ ∀ a, Rd_entry_d i a e → Cl_task_d X κ a q := by
-    obtain_dep ⟨i,iw,j,_,n,_,p,_,q,_,sp,tq,succ,sn,nq⟩ := (step s t).mp ((values s t).mp st).2
-    obtain_dep ⟨i',_,p',_,a,_,q',_,sp',ia,nq',sub,task⟩ := (sat s n).mp (choose s n sn)
+    haveₛ⟨i,iw,j,_,n,_,p,_,q,_,sp,tq,succ,sn,nq⟩ := (step s t).mp ((values s t).mp st).2
+    haveₛ⟨i',_,p',_,a,_,q',_,sp',ia,nq',sub,task⟩ := (sat s n).mp (choose s n sn)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp sp'
     have eq := (fn0_function_l K ef).1.2 n q q' nq nq'
     subst q'
     exact_pack ⟨i,j,p,q,sp,tq,succ,sub,fun b ib => (fn0_function_l K ef).1.2 i a b ia ib ▸ task⟩
-  obtain_dep ⟨z,empty,zw⟩ := hw.1.1
+  haveₛ⟨z,empty,zw⟩ := hw.1.1
   obtain ⟨s₀,tag₀⟩ := I.total z p₀
-  obtain_dep ⟨h,hf,zero,iterate⟩ := kp_iterate_l K sep hw empty ((prod s₀).mpr ⟨z,zw,p₀,pQ,tag₀⟩) tf
+  haveₛ⟨h,hf,zero,iterate⟩ := kp_iterate_l K sep hw empty ((prod s₀).mpr ⟨z,zw,p₀,pQ,tag₀⟩) tf
   let χ : Delta0BinarySchema 2 := {
     code := closedₛ set! (y x z R) ⟪∃ v ∈ z, ⌜rd_entry0_m⌝ₚ(x, v, R) ∧ ⌜kpair0_m⌝ₚ(v, x, y)⟫
     delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
@@ -211,8 +212,8 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
       rd_entry0_sat_l K.1,kpair0_sat_l K.1]
     rfl
   have point i p (ip : χ.toBinarySchema.denote ξ i p) : M.mem p Q := by
-    obtain_dep ⟨s,sS,_,tag⟩ := (atStage i p).mp ip
-    obtain_dep ⟨t,_,q,qQ,other⟩ := (prod s).mp sS
+    haveₛ⟨s,sS,_,tag⟩ := (atStage i p).mp ip
+    haveₛ⟨t,_,q,qQ,other⟩ := (prod s).mp sS
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag other
     exact qQ
   have clock i (iw : M.mem i ω) : ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ i p := by
@@ -225,15 +226,15 @@ theoremₛ cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P
       have eq := K.1.eq_of_same_members w z (fun x => iff_of_false (ew x) (empty x))
       exact ⟨p₀,pQ,eq.symm ▸ (atStage z p₀).mpr ⟨s₀,(hf.bound_l zero).2,zero,tag₀⟩⟩
     · intro i iw ih j succ
-      obtain_dep ⟨p,_,ip⟩ := ih
-      obtain_dep ⟨s,_,is,sp⟩ := (atStage i p).mp ip
-      obtain_dep ⟨k,ks,kw⟩ := hw.1.2 i iw
+      haveₛ⟨p,_,ip⟩ := ih
+      haveₛ⟨s,_,is,sp⟩ := (atStage i p).mp ip
+      haveₛ⟨k,ks,kw⟩ := hw.1.2 i iw
       chaseₛ [hf, (ks.eq K.1 succ ▸ kw)] at j as ⟨t,tS,jt⟩
-      obtain_dep ⟨i',j',p',q,sp',tq,ss,_,_⟩ := advance (fillₛ iterate via [])
+      haveₛ⟨i',j',p',q,sp',tq,ss,_,_⟩ := advance (fillₛ iterate via [])
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp' sp
       have jq := (atStage j q).mpr ⟨t,tS,jt,ss.eq K.1 succ ▸ tq⟩
       exact ⟨q,point j q jq,jq⟩
-  obtain_dep ⟨f,ff,read⟩ := co_bounded_graph_l K χ ξ (A := ω) (B := Q) clock (by
+  haveₛ⟨f,ff,read⟩ := co_bounded_graph_l K χ ξ (A := ω) (B := Q) clock (by
     chaseₛ)
   have state {i p} (ip : Rd_entry_d i p f) : ∃ s, Rd_entry_d i s h ∧ KPair_d M s i p := by
     balance via [(atStage i p).mp ((read i p).mp ip).2]

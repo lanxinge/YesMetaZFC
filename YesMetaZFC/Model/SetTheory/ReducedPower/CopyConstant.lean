@@ -40,9 +40,9 @@ theoremₛ Rc_copy_d.constant_l {ω c a X R Y S π D E d e t u x x' g g'}
     (onto : ∀ v, Rd_entry_d v d R → ∃ s, Rd_entry_d s v t)
     (domain : ∀ s v, Rd_entry_d s v u → Rd_entry_d v e S)
     (copy : Rc_copy_d I X R d t Y S u π g g') (constant : Rs_const_d D x g) : Rs_const_d E x' g' := by
-  obtain_dep ⟨f, f', _, graph, hff, graph'⟩ := copy
+  haveₛ⟨f, f', _, graph, hff, graph'⟩ := copy
   have values v (_ : M.mem v X) (hv : Rd_entry_d v d R) : Rf_val_d I X R v x f := by
-    obtain_dep ⟨s, hsv⟩ := onto v hv
+    haveₛ⟨s, hsv⟩ := onto v hv
     balance [Iff.mp, graph, constant, (ft.bound_l hsv).1]
   have next := rf_constant_image_l hZF hω mx my map ext hd hx hff values
   intro s hs

@@ -19,32 +19,32 @@ theoremₛ nm_cmp_of_samples_l {ω κ ℓ U S G X L t u} (hw : M.IsOmega ω)
     (sample : ∀ H, M.mem H U → ∃ p x y, Bl_place_d Z H p ∧
       (∀ f s, KPair_d M t f s → Nm_cover_d p s) ∧ (∀ f s, KPair_d M u f s → Nm_cover_d p s) ∧
       Nm_eval_d p t x ∧ Nm_eval_d p u y ∧ Rd_entry_d x y L) : Nm_cmp_d Z U L t u := by
-  obtain_dep ⟨H,f,s,g,v,hH,ts,uv,pos | neg⟩ := nm_support_decide_l Z hw hκ hℓ measure space funs ht hu
+  haveₛ⟨H,f,s,g,v,hH,ts,uv,pos | neg⟩ := nm_support_decide_l Z hw hκ hℓ measure space funs ht hu
   · exact ⟨H,hH,pos⟩
-  · obtain_dep ⟨p,x,y,place,ct,cu,ex,ey,xy⟩ := sample H hH
+  · haveₛ⟨p,x,y,place,ct,cu,ex,ey,xy⟩ := sample H hH
     exact (neg p place (ct f s ts) (cu g v uv) x y ex ey xy).elim
 
 /-- 两个相邻原子比较可沿同一个递增赋值复合。 -/
 theoremₛ nm_cmp_comp_l {ω κ ℓ U S G X L K B t u v} (hw hκ) (wκ : M.mem ω κ) (hℓ measure space funs ht hu) (hv : Nm_term_d Z ω ℓ G v)
     (left : Nm_cmp_d Z U L t u) (right : Nm_cmp_d Z U K u v)
     (comp : ∀ x y z, Rd_entry_d x y L → Rd_entry_d y z K → Rd_entry_d x z B) : Nm_cmp_d Z U B t v := by
-  obtain_dep ⟨H,hH,pr⟩ := left
-  obtain_dep ⟨J,hJ,qr⟩ := right
-  obtain_dep ⟨C,hC,ch,cj⟩ := measure.ultra.1.2.2.2 H J hH hJ
+  haveₛ⟨H,hH,pr⟩ := left
+  haveₛ⟨J,hJ,qr⟩ := right
+  haveₛ⟨C,hC,ch,cj⟩ := measure.ultra.1.2.2.2 H J hH hJ
   refine_balance [nm_cmp_of_samples_l]
   intro A hA
-  obtain_dep ⟨D,hD,dc,da⟩ := measure.ultra.1.2.2.2 C A hC hA
+  haveₛ⟨D,hD,dc,da⟩ := measure.ultra.1.2.2.2 C A hC hA
   let row : Fin 3 → M.Domain := fun i => [t,u,v].get i
   have valid : ∀ i, Nm_term_d Z ω ℓ G (row i) := by rowₛ
-  obtain_dep ⟨p,pl,cov,x,val⟩ := fillₛ nm_joint_eval_l via [hD, valid]
+  haveₛ⟨p,pl,cov,x,val⟩ := nm_joint_eval_l via [hD, valid]
   have xy := pr.eval_l Z (Bl_place_d.mono_l Z pl (fun z hz => ch z (dc z hz))) (cov 0) (cov 1) (val 0).2 (val 1).2
   have yz := qr.eval_l Z (Bl_place_d.mono_l Z pl (fun z hz => cj z (dc z hz))) (cov 1) (cov 2) (val 1).2 (val 2).2
   exact_pack ⟨p,x 0,x 2,Bl_place_d.mono_l Z pl da,cov 0,cov 2,(val 0).2,(val 2).2,comp _ _ _ xy yz⟩
 
 theoremₛ nm_eval_mem_l {ω ℓ G S X p t x} (funs)
     (term : Nm_term_d Z ω ℓ G t) (eval : Nm_eval_d p t x) : M.mem x X := by
-  obtain_dep ⟨f,s,_,ts,hf,_⟩ := term
-  obtain_dep ⟨g,v,b,tv,bx,_⟩ := eval
+  haveₛ⟨f,s,_,ts,hf,_⟩ := term
+  haveₛ⟨g,v,b,tv,bx,_⟩ := eval
   have e := (kpair_injective_l M tv ts).1
   exact ((funs g).mp (e.symm ▸ hf)).output_mem_of_pairMember bx
 
@@ -64,8 +64,8 @@ theoremₛ nm_quotient_l {ω κ ℓ U S G X A R} (hw hκ wκ hℓ measure space 
     ∃ D E q C T, (∀ x y, Rd_entry_d x y D ↔ M.mem x X ∧ x = y) ∧
       (∀ s t, Rd_entry_d s t E ↔ M.mem s A ∧ M.mem t A ∧ Nm_cmp_d Z U D s t) ∧ Nm_quotient_d Z A R E q C T := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨D,_,ids⟩ := fn0_identity_l kp X
-  obtain_dep ⟨L,_,mem⟩ := wf_membership_l Z X
+  haveₛ⟨D,_,ids⟩ := fn0_identity_l kp X
+  haveₛ⟨L,_,mem⟩ := wf_membership_l Z X
   obtainₛ E, _rel, eqv := ⟪s, t ∈ A | Nm_cmp_d(U, D, s, t)⟫ using I
   have comp {L K B t u v : M.Domain} (ht : M.mem t A) (hu : M.mem u A) (hv : M.mem v A) :=
     nm_cmp_comp_l Z hw hκ wκ hℓ measure space funs ((terms _).mp ht) ((terms _).mp hu) ((terms _).mp hv)
@@ -78,12 +78,12 @@ theoremₛ nm_quotient_l {ω κ ℓ U S G X A R} (hw hκ wκ hℓ measure space 
       refine (eqv t t).mpr ⟨ht,ht,κ,measure.ultra.1.2.1,f,s,f,s,ts,ts,fun p _ _ _ x y ex ey => ?_⟩
       exact (ids x y).mpr ⟨nm_eval_mem_l Z funs term ex,by balance [nm_eval_unique_l]⟩
     · intro s t st
-      obtain_dep ⟨hs,ht,H,hH,f,v,g,w,sv,tw,read⟩ := (eqv s t).mp st
+      haveₛ⟨hs,ht,H,hH,f,v,g,w,sv,tw,read⟩ := (eqv s t).mp st
       refine (eqv t s).mpr ⟨ht,hs,H,hH,g,w,f,v,tw,sv,fun p pl ct cs x y ex ey => ?_⟩
       balance via []
     · intro s t u st tu
-      obtain_dep ⟨hs,ht,st⟩ := (eqv s t).mp st
-      obtain_dep ⟨_,hu,tu⟩ := (eqv t u).mp tu
+      haveₛ⟨hs,ht,st⟩ := (eqv s t).mp st
+      haveₛ⟨_,hu,tu⟩ := (eqv t u).mp tu
       exact (eqv s u).mpr ⟨hs,hu,comp hs ht hu st tu (fun x y z xy yz =>
         (ids x z).mpr ⟨((ids x y).mp xy).1,((ids x y).mp xy).2.trans ((ids y z).mp yz).2⟩)⟩
   have rel s t : Rd_entry_d s t R ↔ M.mem s A ∧ M.mem t A ∧ Nm_cmp_d Z U L s t := by
@@ -97,18 +97,18 @@ theoremₛ nm_quotient_l {ω κ ℓ U S G X A R} (hw hκ wκ hℓ measure space 
       exact_pack ⟨f,v,g,w,sv,tw,fun p pl cs ct x y ex ey => ((mem x y).mp (read p pl cs ct x y ex ey)).2.2⟩
   have changeEdge {s t u v : M.Domain} (su : Rd_entry_d s u E) (tv : Rd_entry_d t v E)
       (st : Rd_entry_d s t R) : Rd_entry_d u v R := by
-    obtain_dep ⟨hu,hs,us⟩ := (eqv u s).mp (eq.symm s u su)
-    obtain_dep ⟨ht,hv,tv⟩ := (eqv t v).mp tv
+    haveₛ⟨hu,hs,us⟩ := (eqv u s).mp (eq.symm s u su)
+    haveₛ⟨ht,hv,tv⟩ := (eqv t v).mp tv
     have ut := comp hu hs ht us ((rel s t).mp st).2.2
       (fun x y z xy yz => ((ids x y).mp xy).2.symm ▸ yz)
     exact (rel u v).mpr ⟨hu,hv,comp hu ht hv ut tv (fun x y z xy yz => ((ids y z).mp yz).2 ▸ xy)⟩
-  obtain_dep ⟨q,C,proj⟩ := qt_map_exists_l Z A E
+  haveₛ⟨q,C,proj⟩ := qt_map_exists_l Z A E
   obtainₛ T, rr, edges := ⟪a, b ∈ C |
     ∃ s t, Rd_entry_d(s, a, q) ∧ Rd_entry_d(t, b, q) ∧ Rd_entry_d(s, t, R)⟫ using I
   have atoms s t a b (sa : Rd_entry_d s a q) (tb : Rd_entry_d t b q) : Rd_entry_d a b T ↔ Rd_entry_d s t R := by
     refine (edges a b).trans ⟨?_,fun st => ⟨(proj.function.bound_l sa).2,(proj.function.bound_l tb).2,⟨s,t,sa,tb,st⟩⟩⟩
     rintro ⟨_,_,h⟩
-    obtain_dep ⟨u,v,ua,vb,uv⟩ := h
+    haveₛ⟨u,v,ua,vb,uv⟩ := h
     exact changeEdge ((proj.kernel_l Z.1 eq ua sa).mp rfl) ((proj.kernel_l Z.1 eq vb tb).mp rfl) uv
   exact_pack ⟨D,E,q,C,T,ids,eqv,eq,proj,rr,atoms,
     (wf_quotient_l Z proj.function (fun a ha => (proj.range a).mp ha) atoms).mpr wf⟩

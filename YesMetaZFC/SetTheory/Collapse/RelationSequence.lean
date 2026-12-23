@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
 import YesMetaZFC.Model.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部良基性、下降序列与关系保持映射
 
@@ -45,12 +46,12 @@ theoremₛ wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R 
   obtainₛ Y, spec := ⟪x ∈ X | ∃ i, rd_entry0_sat_l(i, x, f)⟫ via sep
   have hY x : M.mem x Y ↔ ∃ i, Rd_entry_d i x f := (spec x).trans
     ⟨And.right,fun ⟨i,e⟩ => ⟨(hf.bound_l e).2,i,e⟩⟩
-  obtain_dep ⟨z, _, hzω⟩ := hω.1.1
+  haveₛ⟨z, _, hzω⟩ := hω.1.1
   chaseₛ [hf] at z as ⟨x, _, hzx⟩
-  obtain_dep ⟨a, ha, hm⟩ := hw Y (fun y hy => ((hY y).mp hy).elim fun _ hh => (hf.bound_l hh).2)
+  haveₛ⟨a, ha, hm⟩ := hw Y (fun y hy => ((hY y).mp hy).elim fun _ hh => (hf.bound_l hh).2)
     ⟨x, (hY x).mpr ⟨z, hzx⟩⟩
   obtain ⟨i, hia⟩ := (hY a).mp ha
-  obtain_dep ⟨j, hij, hjω⟩ := hω.1.2 i (hf.bound_l hia).1
+  haveₛ⟨j, hij, hjω⟩ := hω.1.2 i (hf.bound_l hia).1
   chaseₛ [hf] at j as ⟨b, _, hjb⟩
   exact hm b ((hY b).mpr ⟨j, hjb⟩) (hd i j a b hij hia hjb)
 
@@ -67,7 +68,7 @@ theoremₛ wf_of_no_desc_l (hZF) {ω X R}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ S, _rel, spec := ⟪x, y ∈ Y | Rd_entry_d(y, x, R)⟫ using I
   obtainₛ a from hne
-  obtain_dep ⟨f, hf, _, hd⟩ := hDC Y S a ha (fun x hx => by
+  haveₛ⟨f, hf, _, hd⟩ := hDC Y S a ha (fun x hx => by
     have : ∃ y, M.mem y Y ∧ Rd_entry_d y x R := by
       apply Classical.byContradiction
       intro hh
@@ -88,7 +89,7 @@ theoremₛ wf_of_map_l (hZF) {X R Y S f : M.Domain} (hw : Wf_rel_d Y S)
   letₛ C := ⟪ranₛ(g)⟫
   obtainₛ a from hne
   chaseₛ [fn] at a as ⟨x, _, hax⟩
-  obtain_dep ⟨x, hx, hm⟩ := hw C (fun y hy => ((hC y).mp hy).elim fun _ hh => by chaseₛ)
+  haveₛ⟨x, hx, hm⟩ := hw C (fun y hy => ((hC y).mp hy).elim fun _ hh => by chaseₛ)
     ⟨x, (hC x).mpr ⟨a, hax⟩⟩
   obtain ⟨a, hax⟩ := (hC x).mp hx
   refine ⟨a, by chaseₛ, fun b hb hba => ?_⟩
@@ -105,9 +106,9 @@ theoremₛ wf_quotient_l (hZF) {A P C S q} (hq : Fn0_d A C q)
   obtainₛ B, spec := ⟪x ∈ A | ∃ D ∈ Y, Rd_entry_d(x, D, q)⟫
   obtainₛ D from hne
   obtainₛ x from hr D (hY D hD)
-  obtain_dep ⟨a, ha, hm⟩ := hw B (fun x hx => ((spec x).mp hx).1)
+  haveₛ⟨a, ha, hm⟩ := hw B (fun x hx => ((spec x).mp hx).1)
     ⟨x, (spec x).mpr ⟨(hq.bound_l hx).1, D, hD, hx⟩⟩
-  obtain_dep ⟨_, D, hDY, haD⟩ := (spec a).mp ha
+  haveₛ⟨_, D, hDY, haD⟩ := (spec a).mp ha
   refine ⟨D, hDY, fun E hE hED => ?_⟩
   obtain ⟨b, hbE⟩ := hr E (hY E hE)
   exact hm b ((spec b).mpr ⟨(hq.bound_l hbE).1, E, hE, hbE⟩) ((he b a E D hbE haD).mp hED)

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Hull.BranchRecursion
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由类树分支界定阶段档案的实际传递载体 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -21,7 +22,7 @@ theoremₛ cl_branch_transitive_cover_l {Ω} (lim : M.IsLimitOrdinal Ω)
   have law F B : φ.denote ρ F B ↔ Cl_cover_next_d a F B := readₛ cl_cover_next_sat_l K.1 ..
   have step i F (_ : M.mem i Ω) (_ : M.IsRecursiveSequence I (φ.denote ρ) F i) :
       ∃ B, φ.denote ρ F B := by
-    obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
+    haveₛ⟨R,range⟩ := rd_fun_exists_l K .range F F F
     letₛ B := ⟪({a} as S) ∪ ((⋃R as X) ∪ (⋃X as Y) as U)⟫ with tip
     have members x : M.mem x X ↔ ∃ t A, Rd_entry_d t A F ∧ M.mem x A := by
       refine (hX x).trans ⟨?_,?_⟩
@@ -35,32 +36,32 @@ theoremₛ cl_branch_transitive_cover_l {Ω} (lim : M.IsLimitOrdinal Ω)
       rcases (tip x).mp hx with xs | xu
       · exact .inl ((hS x).mp xs)
       · rcases (hU x).mp xu with xx | xy
-        · obtain_dep ⟨t,A,tA,xA⟩ := (members x).mp xx
+        · haveₛ⟨t,A,tA,xA⟩ := (members x).mp xx
           exact .inr ⟨t,A,tA,.inl xA⟩
-        · obtain_dep ⟨y,yX,xy⟩ := (hY x).mp xy
-          obtain_dep ⟨t,A,tA,yA⟩ := (members y).mp yX
+        · haveₛ⟨y,yX,xy⟩ := (hY x).mp xy
+          haveₛ⟨t,A,tA,yA⟩ := (members y).mp yX
           exact .inr ⟨t,A,tA,.inr ⟨y,yA,xy⟩⟩
     · rintro (eq | ⟨t,A,tA,xA | ⟨y,yA,xy⟩⟩)
       · exact (tip x).mpr (.inl ((hS x).mpr eq))
       · exact (tip x).mpr (.inr ((hU x).mpr (.inl ((members x).mpr ⟨t,A,tA,xA⟩))))
       · exact (tip x).mpr (.inr ((hU x).mpr (.inr ((hY x).mpr ⟨y,(members y).mpr ⟨t,A,tA,yA⟩,xy⟩))))
-  obtain_dep ⟨F,run⟩ := cl_branch_recursive_l K lim branch φ ρ step
-  obtain_dep ⟨R,range⟩ := rd_fun_exists_l K .range F F F
+  haveₛ⟨F,run⟩ := cl_branch_recursive_l K lim branch φ ρ step
+  haveₛ⟨R,range⟩ := rd_fun_exists_l K .range F F F
   obtainₛ B, un := ⟪⋃R⟫
   refine ⟨B,?_,?_⟩
   · intro x xB y yx
-    obtain_dep ⟨A,AR,xA⟩ := (un x).mp xB
-    obtain_dep ⟨t,tA⟩ := (range A).mp AR
+    haveₛ⟨A,AR,xA⟩ := (un x).mp xB
+    haveₛ⟨t,tA⟩ := (range A).mp AR
     have tΩ := (run.1.2.2 t).mpr ⟨A,tA⟩
-    obtain_dep ⟨s,sΩ,ts⟩ := lim.2.2 t tΩ
-    obtain_dep ⟨U,sU⟩ := (run.1.2.2 s).mp sΩ
-    obtain_dep ⟨F₀,cut,spec⟩ := run.2 s sΩ U sU
+    haveₛ⟨s,sΩ,ts⟩ := lim.2.2 t tΩ
+    haveₛ⟨U,sU⟩ := (run.1.2.2 s).mp sΩ
+    haveₛ⟨F₀,cut,spec⟩ := run.2 s sΩ U sU
     have tA₀ := (cut.2 t A).mpr ⟨ts,tA⟩
     have yU := ((law F₀ U).mp spec y).mpr (.inr ⟨t,A,tA₀,.inr ⟨x,xA,yx⟩⟩)
     exact (un y).mpr ⟨U,(range U).mpr ⟨s,sU⟩,yU⟩
   · obtain ⟨t,tΩ⟩ := lim.2.1
-    obtain_dep ⟨U,tU⟩ := (run.1.2.2 t).mp tΩ
-    obtain_dep ⟨F₀,_,spec⟩ := run.2 t tΩ U tU
+    haveₛ⟨U,tU⟩ := (run.1.2.2 t).mp tΩ
+    haveₛ⟨F₀,_,spec⟩ := run.2 t tΩ U tU
     exact (un a).mpr ⟨U,(range U).mpr ⟨t,tU⟩,((law F₀ U).mp spec a).mpr (.inl rfl)⟩
 
 end YesMetaZFC.SetTheory.Pmax

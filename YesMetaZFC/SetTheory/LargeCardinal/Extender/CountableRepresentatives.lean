@@ -30,10 +30,10 @@ theoremₛ ew_representatives_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
       Ew_represents_d J j D := by
   obtainₛ W,add := ⟪U ∪ G⟫
   obtainₛ P,rel,read := ⟪x,p ∈ W | ∃ y, rd_entry0_sat_l(x,y,j) ∧ rd_entry0_sat_l(p,y,J)⟫ using I
-  obtain_dep ⟨L,fl,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := G) (R := P) (by
+  haveₛ⟨L,fl,pick⟩ := dc_uniformize_countable_l Z hw dc small (Y := G) (R := P) (by
     intro x xu
-    obtain_dep ⟨y,yy,xy⟩ := fn.2.2 x xu
-    obtain_dep ⟨p,pg,py⟩ := col.onto y yy
+    haveₛ⟨y,yy,xy⟩ := fn.2.2 x xu
+    haveₛ⟨p,pg,py⟩ := col.onto y yy
     exact ⟨p,pg,(read x p).mpr ⟨(add x).mpr (.inl xu),(add p).mpr (.inr pg),y,xy,py⟩⟩)
   obtainₛ B,ran := ⟪ranₛ(L)⟫ via (fn0_function_l k fl)
   haveₛ bw := ZF.range_size_l via [hw.isOrdinal k, fn0_function_l k fl]
@@ -42,8 +42,8 @@ theoremₛ ew_representatives_l (hw : M.IsOmega ω) (dc : Dc_d I ω)
   refine ⟨D,fun p h => (union p).mpr (.inl h),fun p h => ((union p).mp h).elim (ag p) (bg p),
     (fillₛ ZF.countable_union_two_l via []),?_⟩
   intro x y xy
-  obtain_dep ⟨p,_,xp⟩ := fl.2.1 x (fn.input_mem_of_pairMember xy)
-  obtain_dep ⟨_,_,v,xv,pv⟩ := (read x p).mp (pick x p xp)
+  haveₛ⟨p,_,xp⟩ := fl.2.1 x (fn.input_mem_of_pairMember xy)
+  haveₛ⟨_,_,v,xv,pv⟩ := (read x p).mp (pick x p xp)
   exact ⟨p,(union p).mpr (.inr ((ran p).mpr ⟨x,xp⟩)),fn.1.2 x v y xv xy ▸ pv⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

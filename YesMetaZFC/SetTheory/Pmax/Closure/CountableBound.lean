@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.OrderCountable
 import YesMetaZFC.SetTheory.Pmax.Condition.AlmostDisjointTaskIndex
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱工作模型内 ω₁ 的可数序数有界性 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,7 +23,7 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
     (count : M.CardinalLessOrEqual (kp_pair_l K) X ω) (fn : Fn0_d X κ f) :
     ∃ b, M.mem b κ ∧ ∀ x y, Rd_entry_d x y f → M.mem y b := by
   classical
-  obtain_dep ⟨e,inj⟩ := count
+  haveₛ⟨e,inj⟩ := count
   let φ : Delta0BinarySchema 4 := {
     code := closedₛ set! (y n X e f ω) ⟪⌜cl_countable_eval_m⌝ₚ(X, e, f, ω, n, y)⟫
     delta0 := deltaₛ cl_countable_eval_delta_l .. }
@@ -30,7 +31,7 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
   have sat n y : φ.toBinarySchema.denote ρ n y ↔
       (∃ x, M.mem x X ∧ Rd_entry_d x n e ∧ Rd_entry_d x y f) ∨
         (∀ x, M.mem x X → ¬ Rd_entry_d x n e) ∧ y = ω := readₛ cl_countable_eval_sat_l K.1 ..
-  obtain_dep ⟨g,gg,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := κ) (fun n _ => by
+  haveₛ⟨g,gg,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := κ) (fun n _ => by
     by_cases h : ∃ x, M.mem x X ∧ Rd_entry_d x n e
     · chaseₛ
     · exact ⟨ω,wκ,(sat n ω).mpr (.inr ⟨fun x xX xn => h ⟨x,xX,xn⟩,rfl⟩)⟩)
@@ -41,7 +42,7 @@ theoremₛ cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f} (wκ : M.me
       · exact (hz x xX xn).elim
       · exact (hy v vX vn).elim
       · balance [eqy.trans])
-  obtain_dep ⟨b,bκ,cap⟩ := bound gg
+  haveₛ⟨b,bκ,cap⟩ := bound gg
   refine ⟨b,bκ,fun x y xy => ?_⟩
   chaseₛ
 
@@ -74,12 +75,12 @@ theoremₛ cl_countable_bound_l (K)
     (aκ : M.mem α κ) (fn : Fn0_d α κ F) :
     ∃ β, M.mem β κ ∧ ∀ x a, Rd_entry_d x a F → M.mem a β := by
   classical
-  obtain_dep ⟨f,fi⟩ := (height.2 α (olim.1.mem aκ)).mp aκ
+  haveₛ⟨f,fi⟩ := (height.2 α (olim.1.mem aκ)).mp aκ
   obtainₛ B, box := ⟪∀ x ∈ α, ∃ g ∈ B, cl_count_inj_sat_l(κ, ω, F, x, g)⟫
   case total =>
     intro x xa
     chaseₛ [fn] at x as ⟨a,aκ,xa⟩
-    obtain_dep ⟨g,inj⟩ := (height.2 a (olim.1.mem aκ)).mp aκ
+    haveₛ⟨g,inj⟩ := (height.2 a (olim.1.mem aκ)).mp aκ
     exact ⟨g,⟨a,aκ,xa,(co_inj0_iff_l K).mpr inj⟩⟩
   obtainₛ W, ww := ⟪α ×ₖ B⟫
   obtainₛ R, cut := ⟪q ∈ W | ∃ x ∈ α, ∃ g ∈ B,
@@ -89,24 +90,24 @@ theoremₛ cl_countable_bound_l (K)
     · rintro ⟨q,tag,hq⟩
       chaseₛ
     · rintro ⟨ha,hb,h⟩
-      obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total x g
+      haveₛ⟨q,tag⟩ := (kp_pair_l K).total x g
       exact ⟨q,tag,(cut q).mpr ⟨(ww q).mpr ⟨x,ha,g,hb,tag⟩,⟨x,ha,g,hb,tag,h⟩⟩⟩
-  obtain_dep ⟨ν,e,ord,bj⟩ := choice B
-  obtain_dep ⟨G,gf,sub⟩ := co_ordinal_bounded_choice_l K ord bj (R := R) (A := α) (fun x hx => by
+  haveₛ⟨ν,e,ord,bj⟩ := choice B
+  haveₛ⟨G,gf,sub⟩ := co_ordinal_bounded_choice_l K ord bj (R := R) (A := α) (fun x hx => by
     balance via [])
   have inj {x a g} (xa : Rd_entry_d x a F) (xg : Rd_entry_d x g G) :
       M.IsSetInjectionFromTo (kp_pair_l K) g a ω := by
-    obtain_dep ⟨a',_,xa',h⟩ := ((good x g).mp (by
-      obtain_dep ⟨r,tag,hr⟩ := xg
+    haveₛ⟨a',_,xa',h⟩ := ((good x g).mp (by
+      haveₛ⟨r,tag,hr⟩ := xg
       chaseₛ)).2.2
     exact (fn0_function_l K fn).1.2 x a' a xa' xa ▸ (co_inj0_iff_l K).mp h
   apply Classical.byContradiction
   intro no
   have cover y (yκ : M.mem y κ) : ∃ x a, M.mem x α ∧ Rd_entry_d x a F ∧ M.mem y a := by
-    obtain_dep ⟨b,bκ,yb⟩ := olim.2.2 y yκ
+    haveₛ⟨b,bκ,yb⟩ := olim.2.2 y yκ
     have h : ∃ x a, Rd_entry_d x a F ∧ ¬ M.mem a b := Classical.byContradiction fun h =>
       no ⟨b,bκ,fun x a xa => Classical.byContradiction fun na => h ⟨x,a,xa,na⟩⟩
-    obtain_dep ⟨x,a,xa,na⟩ := h
+    haveₛ⟨x,a,xa,na⟩ := h
     have ha := (fn.bound_l xa).2
     refine ⟨x,a,(fn.bound_l xa).1,xa,?_⟩
     rcases olim.1.wellOrder.linear.compare a ha b bκ with ab | ab | ba
@@ -121,27 +122,27 @@ theoremₛ cl_countable_bound_l (K)
         Rd_entry_d x g G ∧ Rd_entry_d y b g := by
     constructor
     · rintro ⟨q,tag,hq⟩
-      obtain_dep ⟨n',nw,x,xa,a,aw,b,bw,t,tP,g,gB,y',yκ,c,tg,tn,xf,xg,yg⟩ := ((cutL q).mp hq).2
+      haveₛ⟨n',nw,x,xa,a,aw,b,bw,t,tP,g,gB,y',yκ,c,tg,tn,xf,xg,yg⟩ := ((cutL q).mp hq).2
       chaseₛ
     · rintro ⟨nw,yκ,x,xa,a,aw,b,bw,t,tP,g,gB,tg,tn,xf,xg,yg⟩
-      obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total n y
+      haveₛ⟨q,tag⟩ := (kp_pair_l K).total n y
       exact ⟨q,tag,(cutL q).mpr ⟨(dd q).mpr ⟨n,nw,y,yκ,tag⟩,
         ⟨n,nw,x,xa,a,aw,b,bw,t,tP,g,gB,y,yκ,tag,tg,tn,xf,xg,yg⟩⟩⟩
   let id : Delta0BinarySchema 0 := {code := closedₛ set! (y x) ⟪x = y⟫,delta0 := deltaₛ .atom ..}
   let ε : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   have idread x y : id.toBinarySchema.denote ε x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
-  obtain_dep ⟨I,idfn,idtab⟩ := co_bounded_graph_l K id ε (A := ω) (B := ω)
+  haveₛ⟨I,idfn,idtab⟩ := co_bounded_graph_l K id ε (A := ω) (B := ω)
     (fun x hx => ⟨x,hx,(idread x x).mpr rfl⟩) (fun x _ y z xy xz =>
       ((idread x y).mp xy).symm.trans ((idread x z).mp xz))
   have ωω : M.CardinalLessOrEqual (kp_pair_l K) ω ω := ⟨I,fn0_function_l K idfn,fun x y n xn yn =>
     ((idread x n).mp ((idtab x n).mp xn).2).trans ((idread y n).mp ((idtab y n).mp yn).2).symm⟩
   apply KP.mem_irrefl_d K κ ((height.2 κ height.1).mpr (co_relation_image_bound_l K oω ωω (R := L) ?_ ?_))
   · intro y yκ
-    obtain_dep ⟨x,a,xa,xf,ya⟩ := cover y yκ
+    haveₛ⟨x,a,xa,xf,ya⟩ := cover y yκ
     chaseₛ [gf] at x as ⟨g,gB,xg⟩
     chaseₛ [(inj xf xg)] at y as ⟨b,bw,yb⟩
     chaseₛ [fi] at x as ⟨d,dw,xd⟩
-    obtain_dep ⟨t,tag⟩ := (kp_pair_l K).total d b
+    haveₛ⟨t,tag⟩ := (kp_pair_l K).total d b
     have tP := (prod t).mpr ⟨d,dw,b,bw,tag⟩
     chaseₛ [pair] at t as ⟨n,nw,tn⟩
     exact ⟨n,nw,(rr n y).mpr ⟨nw,yκ,x,xa,d,dw,b,bw,t,tP,g,gB,tag,tn,xd,xg,yb⟩⟩
@@ -157,7 +158,7 @@ theoremₛ cl_countable_bound_inside_l {L : Structure.{u}} (Z : M.Models ZF)
     (height : L.IsHartogsNumber (kp_pair_l K) κ ω)
     (aκ : L.mem α κ) (fn : Fn0_d α κ F) :
     ∃ β, L.mem β κ ∧ ∀ x a, Rd_entry_d x a F → L.mem a β := by
-  obtain_dep ⟨P,J,grid,pair⟩ := co_ad_nat_index_l Z K sep e ei full hw mw
+  haveₛ⟨P,J,grid,pair⟩ := co_ad_nat_index_l Z K sep e ei full hw mw
   exact fillₛ cl_countable_bound_l via
     [hw.isOrdinal K, co_hartogs_omega_limit_l K hw height, (oc_grid_read_l K.1 (KP.exists_pair K)).mp grid]
 

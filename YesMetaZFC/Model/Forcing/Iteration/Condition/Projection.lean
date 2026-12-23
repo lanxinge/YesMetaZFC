@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Splice
 import YesMetaZFC.Model.Forcing.Truth.Definability
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 坐标阶段之间的限制投影与尾部提升
 
@@ -86,49 +87,49 @@ theoremₛ row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
   · intro p q hp hq
     balance [k.order, h.mem, h.order]
   · intro p hp
-    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
-    obtain_dep ⟨a, ha, hab⟩ := h.restrict b hb
+    haveₛ⟨b, hb, hbp⟩ := k.restrict p hp
+    haveₛ⟨a, ha, hab⟩ := h.restrict b hb
     exact ⟨a, ha, hab.comp_l hbp hαβ⟩
   · intro p a hp ha
-    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
+    haveₛ⟨b, hb, hbp⟩ := k.restrict p hp
     have hab := hbp.trans ha hαβ
-    obtain_dep ⟨a', ha', hab'⟩ := h.restrict b hb
+    haveₛ⟨a', ha', hab'⟩ := h.restrict b hb
     have he := hab.eq hZF.1 hab'
     subst a'
     exact L.trans p b a hp (k.mem b hb) (k.mem a (h.mem a ha')) (k.below p b hp hbp)
       ((k.order b a hb (h.mem a ha')).mpr (h.below b a hb hab))
   · intro p q a b hp hq ha hb hpq
-    obtain_dep ⟨c, hc, hcp⟩ := k.restrict p hp
-    obtain_dep ⟨d, hd, hdq⟩ := k.restrict q hq
+    haveₛ⟨c, hc, hcp⟩ := k.restrict p hp
+    haveₛ⟨d, hd, hdq⟩ := k.restrict q hq
     balance [h.mono, (hcp.trans ha hαβ), (hdq.trans hb hαβ), k.mono]
   · intro p a q r hp ha hq hqa hr
-    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
+    haveₛ⟨b, hb, hbp⟩ := k.restrict p hp
     obtainₛ d from row_splice_exists_l M hZF α q b
-    obtain_dep ⟨hdD, hdb, hdq⟩ := fillₛ h.splice via [hbp.trans ha hαβ]
+    haveₛ⟨hdD, hdb, hdq⟩ := h.splice via [hbp.trans ha hαβ]
     have hrd := row_splice_nested_l hZF.1 hαβ hbp.2 hd hr
-    obtain_dep ⟨hrE, hrp, hrd⟩ := fillₛ k.splice via []
+    haveₛ⟨hrE, hrp, hrd⟩ := k.splice via []
     exact ⟨hrE, hrp, by balance [L.trans, k.mem, h.mem, Iff.mpr, k.order]⟩
   · intro p a q r u hp ha hq hqa hr hu hup huq
-    obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
-    obtain_dep ⟨c, hc, hcu⟩ := k.restrict u hu
+    haveₛ⟨b, hb, hbp⟩ := k.restrict p hp
+    haveₛ⟨c, hc, hcu⟩ := k.restrict u hu
     have self : M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) q q β :=
       ⟨(k.rows q (h.mem q hq)).graph, fun i s =>
         ⟨fun hi => ⟨(k.rows q (h.mem q hq)).domain i s hi, hi⟩, And.right⟩⟩
     haveₛ hcb := k.mono via []
     haveₛ hcq := k.mono via [k.mem q (h.mem q hq)]
     obtainₛ d from row_splice_exists_l M hZF α q b
-    obtain_dep ⟨hdD, hdb, _⟩ := fillₛ h.splice via [hbp.trans ha hαβ]
+    haveₛ⟨hdD, hdb, _⟩ := h.splice via [hbp.trans ha hαβ]
     haveₛ hcd := h.splice_glb via [hbp.trans ha hαβ]
     haveₛ hud := L.trans .. hu (k.mem c hc) (k.mem d hdD) (k.below u c hu hcu) ((k.order c d hc hdD).mpr hcd)
     balance [k.splice_glb, row_splice_nested_l, hZF.1, hbp.2]
   · intro p q a b hp hq ha hb hab hd
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-    obtain_dep ⟨s, hs, hsp⟩ := k.restrict p hp
-    obtain_dep ⟨t, ht, htq⟩ := k.restrict q hq
+    haveₛ⟨s, hs, hsp⟩ := k.restrict p hp
+    haveₛ⟨t, ht, htq⟩ := k.restrict q hq
     have has := hsp.trans ha hαβ
     have hbt := htq.trans hb hαβ
     have pre {u a} (hu : M.mem u D) (ha : M.IsRestrictionOf I a u α) : M.mem a B := by
-      obtain_dep ⟨a', ha', hu'⟩ := h.restrict u hu
+      haveₛ⟨a', ha', hu'⟩ := h.restrict u hu
       exact (ha.eq hZF.1 hu').symm ▸ ha'
     have haB := pre hs has
     have trans x y z (hx : M.mem x B) (hy : M.mem y B) (hz : M.mem z B)
@@ -140,10 +141,10 @@ theoremₛ row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     -- 先将稠密比较投影到中间阶段，再在中间阶段闭合尾部序。
     have hst : Entry_d M s t V := h.tail s t a b hs ht has hbt hab (by
       intro c hc
-      obtain_dep ⟨d, hdc, hdd⟩ := hd c hc
+      haveₛ⟨d, hdc, hdd⟩ := hd c hc
       have hda := trans d c a hdc.1 hc.1 haB hdc.2.2 hc.2.2
       refine ⟨d, hdc, fun u hu => ?_⟩
-      obtain_dep ⟨huD, hus, _⟩ := fillₛ h.splice via [hdc.1]
+      haveₛ⟨huD, hus, _⟩ := h.splice via [hdc.1]
       obtainₛ r from row_splice_exists_l M hZF α d p
       have hru := row_splice_nested_l hZF.1 hαβ hsp.2 hu hr
       haveₛ hrt := k.splice via []
@@ -152,23 +153,23 @@ theoremₛ row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     -- 任意中间前缀先加强其最早前缀；最大下界性质控制两次拼接。
     apply k.tail p q s t hp hq hsp htq hst
     intro v hv
-    obtain_dep ⟨c, hc, hcv⟩ := h.restrict v hv.1
+    haveₛ⟨c, hc, hcv⟩ := h.restrict v hv.1
     have hca : Below_d M B R B c a := ⟨hc, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hc)),
       by balance [h.mono, hv.1, hv.2.2]⟩
-    obtain_dep ⟨d, hdc, hdd⟩ := hd c hca
+    haveₛ⟨d, hdc, hdd⟩ := hd c hca
     obtainₛ w from row_splice_exists_l M hZF α d v
-    obtain_dep ⟨hwD, hwv, hwd⟩ := h.splice v c d w hv.1 hcv hdc.1 hdc.2.2 hw
+    haveₛ⟨hwD, hwv, hwd⟩ := h.splice v c d w hv.1 hcv hdc.1 hdc.2.2 hw
     have hws := (k.order w s hwD hs).mp (L.trans w v s (k.mem w hwD) (k.mem v hv.1) (k.mem s hs)
       ((k.order w v hwD hv.1).mpr hwv) ((k.order v s hv.1 hs).mpr hv.2.2))
     refine ⟨w, ⟨hwD, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hwD)), hwv⟩, fun r hr => ?_⟩
     obtainₛ u from row_splice_exists_l M hZF α d s
     have hda := trans d c a hdc.1 hc haB hdc.2.2 hca.2.2
-    obtain_dep ⟨huD, hus, _⟩ := fillₛ h.splice via [hdc.1]
+    haveₛ⟨huD, hus, _⟩ := h.splice via [hdc.1]
     haveₛ hwu := h.splice_glb via [hdc.1]
     obtainₛ z from row_splice_exists_l M hZF α d p
     have hz' := row_splice_nested_l hZF.1 hαβ hsp.2 hu hz
     have hzE := (fillₛ k.splice via [huD]).1
-    obtain_dep ⟨hrE, hrp, hrw⟩ := fillₛ k.splice via [hr]
+    haveₛ⟨hrE, hrp, hrw⟩ := k.splice via [hr]
     haveₛ hru := L.trans via [k.mem w hwD, k.mem u huD, (k.order w u hwD huD).mpr hwu]
     balance [L.trans, k.splice_glb, hdd]
 
@@ -178,7 +179,7 @@ theoremₛ row_splice_glb_l {I} {α B R D V p a q r u}
     (hp : M.mem p D) (ha : M.IsRestrictionOf I a p α) (hq : M.mem q B) (hqa : Entry_d M q a R)
     (hr : Row_splice_d M α q p r) (hu : M.mem u D) :
     Entry_d M u r V ↔ Entry_d M u p V ∧ Entry_d M u q V := by
-  obtain_dep ⟨hrD, hrp, hrq⟩ := fillₛ h.splice via []
+  haveₛ⟨hrD, hrp, hrq⟩ := h.splice via []
   exact ⟨fun hur => ⟨by balance [L.trans] ,
     by balance [L.trans, h.mem]⟩,
     fun ⟨hup, huq⟩ => h.splice_glb p a q r u hp ha hq hqa hr hu hup huq⟩

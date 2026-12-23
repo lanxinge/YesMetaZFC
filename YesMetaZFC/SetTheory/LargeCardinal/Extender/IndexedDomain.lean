@@ -46,28 +46,27 @@ theoremₛ Eg_hull_d.indexed_domain_l (gap : ¬ Ra_number_d d X χ)
       InnerModel.Ja_value_d A' ρ W ∧ Ra_image_union_d j₀ V W ∧ Eg_domain_d ω d₀ X' H' W ∧
       (Eg_total_d ω d₀ X' H' ↔ ρ = b') := by
   have ob := card.2.1
-  obtain_dep ⟨lim,ht,bd,_,same,C,E,lc,ce,xe⟩ :=
-    (fillₛ span.indexed_floor_l via [])
-  obtain_dep ⟨b,V,db,bc,bcx,size,lb,lv,hv,num,agree⟩ := fillₛ crit.test_level_l via []
+  haveₛ⟨lim,ht,bd,_,same,C,E,lc,ce,xe⟩ := span.indexed_floor_l via []
+  haveₛ⟨b,V,db,bc,bcx,size,lb,lv,hv,num,agree⟩ := crit.test_level_l via []
   have cv := ja_value_mem_l K db lc lv
   have sub := ja_value_ordinals_l K crit.ordinal lc
   have bb := KP.ordinal_mem_transitive_of_subset_l k lb.1 (ob.mem cb) bc ob.transitive cb
   have vx := ja_value_mem_l K bb lv lx
   have ty := ja_value_trans_l K ly
   have below : M.MemberSubset χ d' := fun x h => bd x (ob.transitive χ cb x h)
-  obtain_dep ⟨H,act⟩ := eg_active_exists_l Z ω A X d b χ β F
+  haveₛ⟨H,act⟩ := eg_active_exists_l Z ω A X d b χ β F
   haveₛ cl := act.amenable_l via []
   haveₛ upper := act.response_bound_l via []
   haveₛ ready := act.ready_l via []
-  obtain_dep ⟨d₀,_,dd⟩ := map.inject.1.2.2 d crit.source
-  obtain_dep ⟨b',_,bb'⟩ := map.inject.1.2.2 b bcx.1
-  obtain_dep ⟨V',_,vv⟩ := map.inject.1.2.2 V vx
+  haveₛ⟨d₀,_,dd⟩ := map.inject.1.2.2 d crit.source
+  haveₛ⟨b',_,bb'⟩ := map.inject.1.2.2 b bcx.1
+  haveₛ⟨V',_,vv⟩ := map.inject.1.2.2 V vx
   obtain ⟨lb',lv',hv',num',agree'⟩ :=
     map.successor_image_l Z pass ob lx lb lv bb' hw tz co db dd vv hv num agree
   have card' := map.card_l Z (ja_value_trans_l K lx) co bb' bcx
-  obtain_dep ⟨ρ,W,lr,low,lw,domain⟩ := fillₛ map.initial_limit_l via [agree.sub]
+  haveₛ⟨ρ,W,lr,low,lw,domain⟩ := map.initial_limit_l via [agree.sub]
   have rb := low.sub_l Z pass lb'.1 bb'
-  obtain_dep ⟨H',hz,cl',fin',s1,unique⟩ := map.expansion_l Z co cl ob lx tz ⟨d,crit.source⟩
+  haveₛ⟨H',hz,cl',fin',s1,unique⟩ := map.expansion_l Z co cl ob lx tz ⟨d,crit.source⟩
     (fun p h => ((act p).mp h).1)
   have exact' := ready.domain_l Z hw lim lx lb lv vx agree.index map pass bb' dd domain tz co cl fin' hz upper
     (ja_value_closed_l K lr.1 lw).1

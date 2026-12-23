@@ -50,7 +50,7 @@ theoremₛ functional .. (env body fallback)
     have hAgrees := agrees env body fallback ⟨output, hOutput⟩
     exact ⟨output, (hAgrees output).mpr hOutput,
       fun other hOther => hUnique other output ((hAgrees other).mp hOther) hOutput⟩
-  · obtain_dep ⟨output, hOutput, hOnly⟩ := hFallback
+  · haveₛ⟨output, hOutput, hOnly⟩ := hFallback
     have hAgrees := fallback_of_absent env body fallback hExists
     exact ⟨output, (hAgrees output).mpr hOutput,
       fun other hOther => hOnly other ((hAgrees other).mp hOther)⟩

@@ -17,8 +17,8 @@ theoremₛ ds_restrict_iff_l {s f n X} (hs : M.IsSetFunctionFromTo I s n X)
     (hf : M.IsSetFunction I f) : M.IsRestrictionOf I s f n ↔ M.MemberSubset s f := by
   constructor
   · intro h p hp
-    obtain_dep ⟨i, x, hc⟩ := hs.1.1 p hp
-    obtain_dep ⟨q, hq, hqf⟩ := ((h.2 i x).mp ⟨p, hc, hp⟩).2
+    haveₛ⟨i, x, hc⟩ := hs.1.1 p hp
+    haveₛ⟨q, hq, hqf⟩ := ((h.2 i x).mp ⟨p, hc, hp⟩).2
     balance [I.unique]
   · intro h
     refine ⟨hs.1.1, fun i x => ⟨fun hx => ?_, fun ⟨hi, hx⟩ => ?_⟩⟩
@@ -39,7 +39,7 @@ theoremₛ ds_prefix_l (hZF : M.Models ZF) {ω X f n} (hω : M.IsOmega ω)
 /-- 把有限列延拓为无限列；第一处新坐标可指定为任意字母。 -/
 theoremₛ ds_extend_l (hZF) {ω X s n a} (hω hn hs) (ha : M.mem a X) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧ M.IsRestrictionOf I s f n ∧ M.PairMember I n a f := by
-  obtain_dep ⟨f, he, hf⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hs ha
+  haveₛ⟨f, he, hf⟩ := Internal.senv_fill_exists_l I hZF (ω := ω) hs ha
   have hr : M.IsRestrictionOf I s f n := by
     refine ⟨hs.1.1, fun i x => ⟨fun hx => ?_, fun ⟨hi, hx⟩ => ?_⟩⟩
     · chaseₛ as hi : M.mem i n
@@ -78,8 +78,8 @@ theoremₛ ds_prefix_mono_l {f s t n m X} (hs)
 theoremₛ ds_split_l (hZF) {ω X s n a b} (hω hn hs ha) (hb : M.mem b X) (hab : a ≠ b) :
     ∃ f g, M.IsSetFunctionFromTo I f ω X ∧ M.IsSetFunctionFromTo I g ω X ∧
       M.MemberSubset s f ∧ M.MemberSubset s g ∧ f ≠ g := by
-  obtain_dep ⟨f, hf, hsf, hfa⟩ := ds_extend_l I hZF hω hn hs ha
-  obtain_dep ⟨g, hg, hsg, hgb⟩ := ds_extend_l I hZF hω hn hs hb
+  haveₛ⟨f, hf, hsf, hfa⟩ := ds_extend_l I hZF hω hn hs ha
+  haveₛ⟨g, hg, hsg, hgb⟩ := ds_extend_l I hZF hω hn hs hb
   refine_pack ⟨f, g, hf, hg, (ds_restrict_iff_l I hs hf.1).mp hsf,
     (ds_restrict_iff_l I hs hg.1).mp hsg, ?_⟩
   intro e

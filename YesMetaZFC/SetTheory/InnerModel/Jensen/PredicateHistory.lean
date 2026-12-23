@@ -48,17 +48,17 @@ private theoremₛ ra_row_intro_l (Z : M.Models ZF) {A i B F U} (oi : M.IsOrdina
   rcases oi.classify h.1 with he | ⟨j, oj, hs⟩ | hl
   · exact Or.inr ⟨fun j hj => (he j hj).elim,
       fun t ht => (ja_zero_l K he hu t ht).elim, fun j hj => (he j hj).elim⟩
-  · obtain_dep ⟨V, hVB, hv⟩ := find j hs.predecessor_mem
+  · haveₛ⟨V, hVB, hv⟩ := find j hs.predecessor_mem
     have hV := prev j hs.predecessor_mem V hv
     exact Or.inl ⟨j, hs.predecessor_mem, hs, V, hVB, hv,
       (ra_macro_iff_l Z).mpr ⟨ja_value_trans_l K hV, by balance [ja_successor_l]⟩⟩
   · refine Or.inr ⟨fun j hj hs => ?_, fun t ht => ?_, fun j hj V _ hv t ht => ?_⟩
-    · obtain_dep ⟨k, hk, hjk⟩ := hl.2.2 j hj
+    · haveₛ⟨k, hk, hjk⟩ := hl.2.2 j hj
       rcases (hs k).mp hk with hkj | eq
       · exact KP.mem_irrefl_d h k ((oi.mem hk).transitive j hjk k hkj)
       · exact KP.mem_irrefl_d h j (h.1.eq_of_same_members k j eq ▸ hjk)
-    · obtain_dep ⟨j, hj, V, hv, htV⟩ := (ja_limit_l K hl hu t).mp ht
-      obtain_dep ⟨W, hWB, hw⟩ := find j hj
+    · haveₛ⟨j, hj, V, hv, htV⟩ := (ja_limit_l K hl hu t).mp ht
+      haveₛ⟨W, hWB, hw⟩ := find j hj
       have eq := ja_value_unique_l K hv (prev j hj W hw)
       balance via []
     · exact (ja_limit_l K hl hu t).mpr ⟨j, hj, V, prev j hj V hv, ht⟩

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Computation.Laws
 import YesMetaZFC.SetTheory.InnerModel.Computation.Search
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Constructibility
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Filter
 /-! # 由实际判定程序筛选集合 -/
@@ -36,7 +37,7 @@ theoremₛ cp_filter_iff_l (hKP : M.Models KP) {n} {p : Cp_code n} {q : Cp_code 
   apply iff_congr Iff.rfl
   constructor
   · rintro ⟨z, hz, h⟩
-    obtain_dep ⟨hp, he⟩ := (emit z hz t).mp h
+    haveₛ⟨hp, he⟩ := (emit z hz t).mp h
     balance [he.symm]
   · rintro ⟨ht, hp⟩
     exact ⟨t, ht, (emit t ht t).mpr ⟨hp, rfl⟩⟩
@@ -77,7 +78,7 @@ theoremₛ cs_scan_exists_l (hM : M.Models KPi) {n} (p : Cp_code (n + 2)) (ρ : 
   rintro ⟨hb, v, hv, hn⟩
   classical
   by_cases hl : ∃ c, M.mem c b ∧ ∃ w, Cs_stage_d p (ρ.push x) c w ∧ ∃ t, M.mem t w
-  · obtain_dep ⟨c, hc, w, hw, ht⟩ := hl
+  · haveₛ⟨c, hc, w, hw, ht⟩ := hl
     exact (hψ c).mp (ih c hc) ⟨hb.mem hc, w, hw, ht⟩
   · letₛ e := ⟪∅[M]⟫
     refine_pack ⟨v, b, e, hb, he, hv, hn, fun c hc => ?_⟩
@@ -169,8 +170,8 @@ theoremₛ cd_step_spec_l (hKP) .. (d ρ) (x y A B : M.Domain)
 theoremₛ cd_eval_sound_l (hKP) .. (d ρ x y)
     (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) {v}
     (hv : Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v) : Cp_bit_d (d.pos.schema.denote ρ x y) v := by
-  obtain_dep ⟨B, ⟨a, _, _, _, ⟨A, _, hA⟩, hn, _⟩, hv⟩ := hv
-  obtain_dep ⟨e, o, he, ho, hB⟩ := fillₛ cd_step_spec_l via []
+  haveₛ⟨B, ⟨a, _, _, _, ⟨A, _, hA⟩, hn, _⟩, hv⟩ := hv
+  haveₛ⟨e, o, he, ho, hB⟩ := cd_step_spec_l via []
   have pos : Cd_seen_d d.pos ρ x y A → d.pos.schema.denote ρ x y :=
     fun ⟨w, _, hw⟩ => (d.pos.sat_l ρ x y).mpr ⟨w, hw⟩
   have neg : Cd_seen_d d.neg ρ x y A → ¬ d.pos.schema.denote ρ x y :=
@@ -203,9 +204,9 @@ theoremₛ cd_eval_total_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms
     · have hq := Classical.not_not.mp (fun hq => hp (hc.mpr hq))
       exact ((d.neg.sat_l ρ x y).mp hq).imp (fun _ hw => Or.inr hw)
   obtainₛ w from hit
-  obtain_dep ⟨a, A, ha, hwA⟩ := hL w
+  haveₛ⟨a, A, ha, hwA⟩ := hL w
   obtainₛ B from cp_eval_total_l hKP (cd_compile_l d).step (((ρ.push x).push y).push A)
-  obtain_dep ⟨e, o, _, _, hb⟩ := fillₛ cd_step_spec_l via []
+  haveₛ⟨e, o, _, _, hb⟩ := cd_step_spec_l via []
   apply cs_eval_exists_l hM (cd_compile_l d) (ρ.push x) y ha.1 ⟨A, ha.2, hB⟩
   exact hw.elim (fun hp => ⟨o, (hb o).mpr (Or.inl ⟨rfl, w, hwA, hp⟩)⟩)
     (fun hq => ⟨e, (hb e).mpr (Or.inr ⟨rfl, w, hwA, hq⟩)⟩)

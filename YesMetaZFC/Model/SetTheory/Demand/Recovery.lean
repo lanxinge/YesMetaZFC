@@ -44,7 +44,7 @@ theoremₛ td_two_graph_recovery_l
       (∀ q, M.mem q a' ↔ M.mem q a ∨ KPair_d M q j z) ∧
       M.mem z' U₂ ∧ Rd_entry_d j z' b' ∧
       (∀ q, M.mem q b' ↔ M.mem q b ∨ KPair_d M q j z') := by
-  obtain_dep ⟨A,c,H,r',f,g,π,hA,newModel,newType,ff,_,graph,orig,bij,perm⟩ := witness
+  haveₛ⟨A,c,H,r',f,g,π,hA,newModel,newType,ff,_,graph,orig,bij,perm⟩ := witness
   have moved i v x (vi : Rd_entry_d v i π) (hi : M.mem i m) :
       Rd_entry_d i x r ↔ Rd_entry_d v x r' := by
     chaseₛ as hv : M.mem v n
@@ -54,16 +54,16 @@ theoremₛ td_two_graph_recovery_l
       exact (graph v x).mp ((perm v hv x (by chaseₛ)).mpr
         ⟨i,included i hi,vi,fx⟩)
     · intro hx
-      obtain_dep ⟨i',_,vi',fx⟩ := (perm v hv x (newType.tuple.bound_l hx).2).mp ((graph v x).mpr hx)
+      haveₛ⟨i',_,vi',fx⟩ := (perm v hv x (newType.tuple.bound_l hx).2).mp ((graph v x).mpr hx)
       chaseₛ
   have seen i x (hi : M.mem i m) (hx : Rd_entry_d i x r) :
       ∃ v, M.mem v n ∧ Rd_entry_d v x r' := by
-    obtain_dep ⟨v,hv,vi⟩ := bij.2 i (included i hi)
+    haveₛ⟨v,hv,vi⟩ := bij.2 i (included i hi)
     exact ⟨v,hv,(moved i v x vi hi).mp hx⟩
   have hem := (old.2 e).mpr ⟨S,rS⟩
   chaseₛ [newType.tuple] at e as ⟨T,_,newRoot⟩
   chaseₛ [newType.tuple, hn.predecessor_mem] at l as ⟨β,_,newLast⟩
-  obtain_dep ⟨a',b',_,_,labels,node,groups⟩ :=
+  haveₛ⟨a',b',_,_,labels,node,groups⟩ :=
     (nodeQuery.2 c A H r' δ u T newModel (v_transitive_l I hA) newType newRoot).mp qn
   have hα := v_ordinal_l I hB
   have ne : S ≠ α := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) α
@@ -80,9 +80,9 @@ theoremₛ td_two_graph_recovery_l
   have fb' : M.IsSetFunctionFromTo I b' k U₂ := ⟨node.2.2.1.1,node.2.2.1.2,
     fun i hi => ((node.2.2.1.2 i).mp hi).imp fun x hx => ⟨range.2 i x hx,hx⟩⟩
   have allSeen q (hq : M.mem q a ∨ M.mem q b ∨ q = p) : ∃ v, M.mem v n ∧ Rd_entry_d v q r' := by
-    obtain_dep ⟨i,hi,_,point⟩ := (values q).mp hq
+    haveₛ⟨i,hi,_,point⟩ := (values q).mp hq
     balance [seen, ((hm i).mpr (Or.inl hi))]
-  obtain_dep ⟨_,_,suba,subb,point,first,z',hz',last,second⟩ :=
+  haveₛ⟨_,_,suba,subb,point,first,z',hz',last,second⟩ :=
     td_node_recover_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (KP.mem_irrefl_d (ZF.modelsKP hZF))
       he hk hn (fn0_function_l (ZF.modelsKP hZF) newType.tuple) newRoot newLast labels node
       fa fb fa' fb' disjoint hz pending hα rootS ne firstSeen lastSeen allSeen

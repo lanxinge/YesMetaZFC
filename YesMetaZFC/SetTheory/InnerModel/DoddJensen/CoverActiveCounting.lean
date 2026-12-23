@@ -31,20 +31,20 @@ theoremₛ Dj_val_m.clip_eq_l (x y : Dj_val_m s) (cb xb) (yb : M.mem y.val b)
     (left : Dj_clip_d s.v c x.fn p) (right : Dj_clip_d s.v c y.fn p) : x.val = y.val := by
   have both := s.win.inter_l Z (x.below_l Z cb xb) (y.below_l Z cb yb)
   have same := s.win.inter_l Z both (x.eq_l Z y)
-  obtain_dep ⟨i,iv,hit,eq⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) same
-  obtain_dep ⟨u,_,iu⟩ := x.row_l iv
-  obtain_dep ⟨w,_,iw⟩ := y.row_l iv
+  haveₛ⟨i,iv,hit,eq⟩ := s.win.realize_l Z (s.win.principal_l Z s.coord) same
+  haveₛ⟨u,_,iu⟩ := x.row_l iv
+  haveₛ⟨w,_,iw⟩ := y.row_l iv
   exact (eq u w iu iw).mp ((fn0_function_l k left.1).1.2 i u w
     (left.2 i iv u (hit.1 u iu) iu) (right.2 i iv w (hit.2 w iw) iw))
 
 private theoremₛ dj_clip_name_unique_l (t : Dj_collapse_m k R η L a W N j Ξ)
     (cb) (yb : M.mem y b) (zb : M.mem z b)
     (l : Dj_clip_name_d q y η W Ξ j t.F t.B c) (r : Dj_clip_name_d q z η W Ξ j t.F t.B c) : y = z := by
-  obtain_dep ⟨p,ξ,pair,v,ve,lv,δ,vd,xd,f,fa,fn,fp,fy⟩ := l
-  obtain_dep ⟨_,_,pair',u,_,_,_,_,_,g,ga,gn,gp,gz⟩ := r
+  haveₛ⟨p,ξ,pair,v,ve,lv,δ,vd,xd,f,fa,fn,fp,fy⟩ := l
+  haveₛ⟨_,_,pair',u,_,_,_,_,_,g,ga,gn,gp,gz⟩ := r
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
   obtain rfl := fp.1.domain_eq_l Z.1 gp.1
-  obtain_dep ⟨e,D,w⟩ := t.family.window ve lv
+  haveₛ⟨e,D,w⟩ := t.family.window ve lv
   obtain rfl := t.family.inject.1.1.2 _ _ _ w.move vd
   let s : Dj_site_m t := ⟨v,_,D,ξ,ve,lv,w,xd⟩
   let a : Dj_val_m s := ⟨f,y,(w.pool f).mpr ⟨fn,fa⟩,fy⟩
@@ -66,12 +66,12 @@ theoremₛ Dj_collapse_m.count_l {A τ Q} (t : Dj_collapse_m k R η L a W N j Ξ
   let φ : BinarySchema 7 := ⟨closedₛ dj_clip_name_m⟩
   let ρ : Env M 7 := ⟨fun i => [η,W,Ξ,j,t.F,t.B,c].get i,fun _ => c⟩
   have sat y q : φ.denote ρ y q ↔ Dj_clip_name_d q y η W Ξ j t.F t.B c := readₛ dj_clip_name_sat_l Z.1 _
-  obtain_dep ⟨f,fn,val⟩ := ZFC.uniformize_formula_l I C φ ρ (X := b) (Y := Q) (by
+  haveₛ⟨f,fn,val⟩ := ZFC.uniformize_formula_l I C φ ρ (X := b) (Y := Q) (by
     intro y yb
-    obtain_dep ⟨s,g,gw,out⟩ := t.onto_l Z (t.iso.transitive b (t.map.inject.1.output_mem_of_pairMember cb) y yb)
+    haveₛ⟨s,g,gw,out⟩ := t.onto_l Z (t.iso.transitive b (t.map.inject.1.output_mem_of_pairMember cb) y yb)
     obtain ⟨gn,ga⟩ := (s.win.pool g).mp gw
-    obtain_dep ⟨p,pa,pg⟩ := clip s.low ga gn
-    obtain_dep ⟨q,pair⟩ := I.total p s.ξ
+    haveₛ⟨p,pa,pg⟩ := clip s.low ga gn
+    haveₛ⟨q,pair⟩ := I.total p s.ξ
     exact ⟨q,(prod q).mpr ⟨p,pa,s.ξ,coords s.low s.win.move s.ξ s.coord,pair⟩,
       (sat y q).mpr ⟨p,s.ξ,pair,s.v,s.low,s.limit,s.δ,s.win.move,s.coord,g,ga,gn,pg,out⟩⟩)
   refine ⟨f,fn,?_⟩

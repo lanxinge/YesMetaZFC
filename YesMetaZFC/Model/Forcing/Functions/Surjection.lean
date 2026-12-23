@@ -31,8 +31,8 @@ theoremₛ old_value_lower_l {b f i x} (hb : M.mem b B) (hf : Name_d M B f) :
 theoremₛ old_value_unique_l {a b T w f p i x y} (h : Fn_name_d M B R z a T w f)
     (ha : M.mem a B) (hb) (hpa : Below_d M B R z p a) (hpb : Below_d M B R z p b)
     (hx : Old_value_d M B R z b f p i x) (hy : Old_value_d M B R z b f p i y) : x = y := by
-  obtain_dep ⟨s, hs, t, ht, hst⟩ := hx
-  obtain_dep ⟨s', hs', v, hv, hsv⟩ := hy
+  haveₛ⟨s, hs, t, ht, hst⟩ := hx
+  haveₛ⟨s', hs', v, hv, hsv⟩ := hy
   have he := check_unique_l M hZF.1 (check_ind_l M hZF) b i s' s hs' hs
   subst s'
   balance [check_force_reflect_l, fn_name_eq_l, check_name_l, check_range_l]
@@ -42,7 +42,7 @@ theoremₛ old_value_dense_l {a b T w f D X i} (h hb) (ha : Below_d M B R z a b)
     (hw : Check_d M b X w) (hi : M.mem i D) :
     Dense_d M B R z (fun p => ∃ x, M.mem x X ∧ Old_value_d M B R z b f p i x) a := by
   intro p hp
-  obtain_dep ⟨s, hs, hsN, _⟩ := zf_check_l M hZF hb i
+  haveₛ⟨s, hs, hsN, _⟩ := zf_check_l M hZF hb i
   haveₛ hpb := below_trans_l via []
   haveₛ hsT := check_mem_force_l via [hp.1, hpb.2.2]
   balance via [(fillₛ fn_name_index_l via [ha.1])]
@@ -76,7 +76,7 @@ theoremₛ onto_old_dense_l {a b T w f D X x} (name : Onto_name_d B R z a T w f)
     (hx : M.mem x X) : Dense_d M B R z (fun p => ∃ i, M.mem i D ∧ Old_value_d M B R z b f p i x) a := by
   let ρ := fn_env_l T w f
   have names := fn_env_names_l name.1.1 name.1.2.1 name.1.2.2.1
-  obtain_dep ⟨v,hv,nv,_⟩ := zf_check_l M hZF hb x
+  haveₛ⟨v,hv,nv,_⟩ := zf_check_l M hZF hb x
   have pushed : ∀ t : Term 4, Name_d M B (t.eval (ρ.push v)) := by
     intro t; cases t with
     | free i => exact names (.free i)
@@ -91,12 +91,12 @@ theoremₛ onto_old_dense_l {a b T w f D X x} (name : Onto_name_d B R z a T w f)
     (forces_regular_l O hZF (.mem .newest (.bound 3)) (ρ.push v) pushed).1
     (fillₛ forces_regular_l via [ψ, pushed]) hp.1 hp.2.1 total
       ((forces_mem_l hZF.1 .newest (.bound 3) (ρ.push v) p).mpr member)
-  obtain_dep ⟨q,hq,s,ns,hit⟩ := forces_exists_dense_l hZF.1 existsInput p (below_refl_l O hp.1 hp.2.1)
-  obtain_dep ⟨source,edge⟩ := (forces_conj_l _ _ _ q).mp hit
+  haveₛ⟨q,hq,s,ns,hit⟩ := forces_exists_dense_l hZF.1 existsInput p (below_refl_l O hp.1 hp.2.1)
+  haveₛ⟨source,edge⟩ := (forces_conj_l _ _ _ q).mp hit
   have source : Mem_force_d M B R z q s T := by balance [Iff.mp, forces_mem_l, hZF.1]
   have edge : Rel_force_d M B R z f q s v := by balance [Iff.mp _ edge, force_entry_l, hZF.1]
-  obtain_dep ⟨r,t,c,hr,tc,_,st⟩ := source.2 q (below_refl_l O hq.1 hq.2.1)
-  obtain_dep ⟨_,i,hi,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
+  haveₛ⟨r,t,c,hr,tc,_,st⟩ := source.2 q (below_refl_l O hq.1 hq.2.1)
+  haveₛ⟨_,i,hi,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
     (KP.exists_pair (ZF.modelsKP hZF)) hT t c).mp tc
   have nt := check_name_l M (check_range_l M hZF) hb check
   have edge := (rel_force_regular_l O hZF name.1.2.2.1 ns nv).1 q r hq.1 hr edge
@@ -130,11 +130,11 @@ theoremₛ onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
     (Formula.satisfies_conj_iff η _ _).mpr
       ⟨by balance [Iff.mpr, Formula.satisfies_isFunctionFromTo_iff, extension_ext_l] ,
        by balance [Iff.mpr, onto_body_formula_l, extension_ext_l, internal_pair_l]⟩
-  obtain_dep ⟨p,hp,force⟩ := (fillₛ forcing_truth_l via [values]).mpr truth
-  obtain_dep ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
+  haveₛ⟨p,hp,force⟩ := (fillₛ forcing_truth_l via [values]).mpr truth
+  haveₛ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
   have pos := generic.proper a ha
   have force := (fillₛ formula_eval_l via [values]).1.1 p a (generic.proper p hp).1 ⟨pos.1,pos.2,ap⟩ force
-  obtain_dep ⟨func,surj⟩ := (forces_conj_l _ _ _ a).mp force
+  haveₛ⟨func,surj⟩ := (forces_conj_l _ _ _ a).mp force
   exact ⟨a,ha,⟨pos.1,pos.2,ab⟩,⟨qval_name_l vt,qval_name_l vw,qval_name_l vf,func⟩,surj⟩
 
 end YesMetaZFC.Model.Forcing.Internal

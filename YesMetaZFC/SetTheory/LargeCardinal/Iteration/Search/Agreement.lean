@@ -39,8 +39,8 @@ theoremₛ Itp_last_d.agree_l (left : Itp_last_d T J O G A Y P Q H B i V D g)
   have low := left.fixed_l k diag maps tr (fun {_ _} _ jj => fix jj)
   have low' := right.fixed_l k diag maps tr (fun {_ _} _ jj => fix jj)
   refine (gen.rigidity_l Z hw target gen f f' ?_).2.2
-  obtain_dep ⟨_,_,_,_,_,_,u⟩ := f
-  obtain_dep ⟨_,_,_,_,_,_,v⟩ := f'
+  haveₛ⟨_,_,_,_,_,_,u⟩ := f
+  haveₛ⟨_,_,_,_,_,_,v⟩ := f'
   intro y
   apply exists_congr
   intro x
@@ -55,10 +55,10 @@ theoremₛ Itb_match_d.common_l (rows : It_rows_d J O G A p h t)
     ∃ g, Spred_s1_emb_d I V D Y Q g ∧ Rd_entry_d a b g ∧
       ∀ B', Itb_match_d α T J O G A Y P Q A H B' → M.mem i B' ∧
         Itp_last_d T J O G A Y P Q H B' i V D g := by
-  obtain_dep ⟨_,g,left,ab⟩ := ans.start_l k rows ij src av by' tag mark
+  haveₛ⟨_,g,left,ab⟩ := ans.start_l k rows ij src av by' tag mark
   refine ⟨g,left.elementary_l k diag maps qy,ab,?_⟩
   intro B' other
-  obtain_dep ⟨ib,g',right,ab'⟩ := other.start_l k rows ij src av by' tag mark
+  haveₛ⟨ib,g',right,ab'⟩ := other.start_l k rows ij src av by' tag mark
   obtain rfl := fillₛ left.agree_l via [right]
   balance via []
 

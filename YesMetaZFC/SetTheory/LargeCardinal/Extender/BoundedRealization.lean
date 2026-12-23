@@ -28,15 +28,15 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
       (∀ E, Rd_entry_d E H W ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x E k) ∧
       (∀ x y E P, Rd_entry_d x E k → Rd_entry_d y P k → (M.mem x y ↔ Rd_entry_d E P W)) ∧
       ∀ x E, Rd_entry_d x E k → ∀ P, Rd_entry_d P E W ↔ ∃ y, M.mem y x ∧ Rd_entry_d y P k := by
-  obtain_dep ⟨J₀, P, G, U, V, pool, indices, _, _, _, _, range, membership, _, edges, map, exact⟩ := owned
+  haveₛ⟨J₀, P, G, U, V, pool, indices, _, _, _, _, range, membership, _, edges, map, exact⟩ := owned
   have eq := hZF.1.eq_of_same_members J₀ J (fun a => (indices a).trans (system.indices a).symm)
   subst J₀
-  obtain_dep ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
+  haveₛ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
     ff constant fv range membership edges
-  obtain_dep ⟨b, i, mx, hi, constants, ext⟩ := ep_constant_l hZF source family system limit model
+  haveₛ⟨b, i, mx, hi, constants, ext⟩ := ep_constant_l hZF source family system limit model
     (fillₛ system.toEp_graph_d.elementary_l via [hZF])
   chaseₛ [hi.1] at B as ⟨H', hH', hBH⟩
-  obtain_dep ⟨u, a', B', f', D', _, sf, fc, hfB, pair, huH⟩ := constants B H' hBH
+  haveₛ⟨u, a', B', f', D', _, sf, fc, hfB, pair, huH⟩ := constants B H' hBH
   have eq := ep_repr_constant_l hZF source family system limit (sf.function_l source.transitive) ff
     fc constant ⟨u, B', pair, hfB, huH⟩ fv
   subst H'
@@ -51,7 +51,7 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
       (same : ∀ z, M.mem z Γ → (M.mem z x ↔ M.mem z y)) : x = y :=
     hZF.1.eq_of_same_members x y (fun z => ⟨fun hz => (same z (map.transitive x hx z hz)).mp hz,
       fun hz => (same z (map.transitive y hy z hz)).mpr hz⟩)
-  obtain_dep ⟨k, fk, spec, member, predecessor⟩ := rr_span_realize_l hZF M.mem map.function map.onto leftExt exact
+  haveₛ⟨k, fk, spec, member, predecessor⟩ := rr_span_realize_l hZF M.mem map.function map.onto leftExt exact
     (fun u x hux y hy => map.onto y (map.transitive x (map.function.bound_l hux).2 y hy))
     vf ext reads (fun u E huE P hPE =>
     (covers P).mpr (down E P ((covers E).mp ⟨u, (vf.bound_l huE).1, huE⟩) hPE))

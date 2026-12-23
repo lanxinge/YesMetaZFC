@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSeedMap
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一次压缩 η 的相对 Jensen 后继层
 -/
@@ -26,8 +27,8 @@ local_alias "I" => kp_pair_l k
 private theoremₛ dj_seed_step_l {a Y f i} (oa : M.IsOrdinal a)
     {X} (lx : Relative.Ja_value_d T a X) (step : Jh_step_d X Y) (ie : M.mem i η)
     (fy : M.mem f Y) (inj : M.IsSetInjectionFromTo I f η i) : Dj_seed_step_d k T η a := by
-  obtain_dep ⟨b, _, next⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨W, lw⟩ := Relative.ja_value_exists_l T K b
+  haveₛ⟨b, _, next⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨W, lw⟩ := Relative.ja_value_exists_l T K b
   have eq := jh_step_unique_l K step (fillₛ Relative.ja_successor_l via [K])
   exact ⟨b, W, next, lw, i, ie, f, eq ▸ fy, inj⟩
 
@@ -42,14 +43,14 @@ theoremₛ dj_seed_drop_l {v f} (oe : M.IsOrdinal η) (od : M.IsOrdinal d)
   let φ : UnarySchema 2 := ⟨closedₛ dj_seed_step_m (.bound 1) (.bound 2) .newest⟩
   have sat a : φ.denote ρ a ↔ Dj_seed_step_d k T η a := readₛ dj_seed_step_sat_l k ..
   have hit := (sat r).mpr (fillₛ dj_seed_step_l via [od.mem rd])
-  obtain_dep ⟨a, oa, h, min⟩ := ZF.ordinal_min_l Z φ ρ (od.mem rd) hit
+  haveₛ⟨a, oa, h, min⟩ := ZF.ordinal_min_l Z φ ρ (od.mem rd) hit
   have ad : M.mem a d := by
     rcases KP.ordinal_trichotomy_l k oa (od.mem rd) with eq | lt | gt
     · exact eq.symm ▸ rd
     · balance [od.transitive]
     · exact (min r gt hit).elim
-  obtain_dep ⟨b, Y, next, ly, i, ie, g, gy, gi⟩ := (sat a).mp h
-  obtain_dep ⟨X, lx⟩ := Relative.ja_value_exists_l T K a
+  haveₛ⟨b, Y, next, ly, i, ie, g, gy, gi⟩ := (sat a).mp h
+  haveₛ⟨X, lx⟩ := Relative.ja_value_exists_l T K a
   haveₛ move := Relative.ja_successor_l via [K]
   have ea : M.MemberSubset η a := by
     rcases KP.ordinal_trichotomy_l k oe oa with eq | lt | gt
@@ -85,20 +86,20 @@ theoremₛ Dj_lift_d.seed_drop_l {v u q} {i θ U} (h : Dj_lift_d p ω μ δ κ �
     (read : (⟨3, Relative.ja_value_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ) :
     (∃ L N, Relative.Ja_value_d T η L ∧ Relative.Ja_value_d U τ N ∧ Rd_entry_d L N j) ∧
       Dj_seed_drop_d p T η q.val := by
-  obtain_dep ⟨L, ll⟩ := Relative.ja_value_exists_l T (ZF.models_kpi_l z) η
-  obtain_dep ⟨N, ln, lv, cn⟩ := h.seed_map_l z hw read tt cu ll
+  haveₛ⟨L, ll⟩ := Relative.ja_value_exists_l T (ZF.models_kpi_l z) η
+  haveₛ⟨N, ln, lv, cn⟩ := h.seed_map_l z hw read tt cu ll
   refine ⟨⟨L, N, ll, lv, ln⟩, ?_⟩
   have im := dj_core_inner_l z ω
   have oq := (KP.kp_ord_image_l l p Subtype.val im.inj im.full).mp nq.1
   let e : D.Domain := ⟨η, dj_core_ordinal_l z η h.height⟩
-  obtain_dep ⟨f, inj⟩ := (nq.2 e (nq.1.mem eq)).mp eq
+  haveₛ⟨f, inj⟩ := (nq.2 e (nq.1.mem eq)).mp eq
   haveₛ raw := KP.kp_injection_image_l via [p, im.inj, im.full, inj]
   obtainₛ Q, sq := ⟪η ×ₖ η⟫
   have red : Dj_reduce_card_d p η v.val f.val := .inl raw
   have wq := oq.transitive η eq ω (h.height.transitive _ ve ω wv)
   have hf := dj_bounded_hered_l C hw wq (nq.isCardinal W J) (v := e) eq sq f.property
     (.inr (red.graph_l z h.height ve sq))
-  obtain_dep ⟨H, region, lh⟩ := fillₛ seed.level_l via [nq.isCardinal W J]
+  haveₛ⟨H, region, lh⟩ := seed.level_l via [nq.isCardinal W J]
   exact dj_seed_drop_l z h.height oq ll lh (h.no_collapse_l z hw ut ct ln cn) ve ((region _).mpr hf) raw
 
 end

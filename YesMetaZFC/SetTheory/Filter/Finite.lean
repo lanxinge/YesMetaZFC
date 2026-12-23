@@ -27,9 +27,9 @@ theoremₛ finite_meet_l (hZF : M.Models ZF) {ω D U} (hω : M.IsOmega ω) (hU :
     obtainₛ G, hg := ⟪F ↾ n⟫ using I
     have gn := hg.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hf)
       (fun i hi => (hs i).mpr (Or.inl hi))
-    obtain_dep ⟨C, hCU, hC⟩ := ih G (fn0_of_function_l (ZF.modelsKP hZF) gn)
+    haveₛ⟨C, hCU, hC⟩ := ih G (fn0_of_function_l (ZF.modelsKP hZF) gn)
     chaseₛ [hf, hs.predecessor_mem] at n as ⟨B, hBU, hnB⟩
-    obtain_dep ⟨E, hEU, hEC, hEB⟩ := hU.meet C B hCU hBU
+    haveₛ⟨E, hEU, hEC, hEB⟩ := hU.meet C B hCU hBU
     refine ⟨E, hEU, fun i A hi hiA x hx => ?_⟩
     rcases (hs i).mp hi with hin | hin
     · balance [hC]

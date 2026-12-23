@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CountableCommonCollapse
 import YesMetaZFC.SetTheory.Stationary.CountableOldOrdinals
 import YesMetaZFC.Model.Forcing.Collapse.ProductPrefixExtension
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同偏序的有限延长与原全乘积稠密性 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -28,7 +29,7 @@ theoremₛ cc_heights_mono_l
     have hyz := (sat y z).mp yz
     exact (sat x z).mpr ⟨hyz.2.transitive y hyz.1 x ((sat x y).mp xy).1,hyz.2⟩) (by
       intro i j δ ε sj ie je
-      obtain_dep ⟨_,_,_,_,reg,_,_,_⟩ := h.woodin j ε je
+      haveₛ⟨_,_,_,_,reg,_,_,_⟩ := h.woodin j ε je
       balance [reg.1.1])
   balance via []
 
@@ -50,13 +51,13 @@ theoremₛ cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   classical
   have sw := h.heights.input_mem_of_pairMember s.edge
   have oo := h.omega.isOrdinal (ZF.modelsKP Z)
-  obtain_dep ⟨k,kw,lk,sk⟩ : ∃ k, M.mem k ω ∧ M.MemberSubset l k ∧ M.MemberSubset s.index k := by
+  obtain ⟨k,kw,lk,sk⟩ : ∃ k, M.mem k ω ∧ M.MemberSubset l k ∧ M.MemberSubset s.index k := by
     rcases oo.wellOrder.linear.compare l lw s.index sw with eq | lt | gt
     · exact ⟨s.index,sw,fun x hx => (eq x).mp hx,fun _ h => h⟩
     · exact ⟨s.index,sw,(oo.mem sw).transitive l lt,fun _ h => h⟩
     · exact ⟨l,lw,fun _ h => h,(oo.mem lw).transitive s.index gt⟩
-  obtain_dep ⟨t₀,ks,tw⟩ := h.omega.1.2 k kw
-  obtain_dep ⟨t,eq⟩ := h.stage_l hZFC t₀ tw
+  haveₛ⟨t₀,ks,tw⟩ := h.omega.1.2 k kw
+  haveₛ⟨t,eq⟩ := h.stage_l hZFC t₀ tw
   chaseₛ [h.heights] at k as ⟨κ,_,edge⟩
   have kt : M.mem k t.index := eq.symm ▸ ((ks k).mpr (Or.inr fun _ => Iff.rfl))
   have mo := cc_heights_mono_l hZFC h inc
@@ -69,28 +70,28 @@ theoremₛ cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       · exact (KP.mem_irrefl_d (ZF.modelsKP Z) k (sk k gt)).elim
     exact mo s.index t.index s.height t.height (eq.symm ▸ si) s.edge t.edge
   have kδ := mo k t.index κ t.height kt edge t.edge
-  obtain_dep ⟨w,_,hw,wκ,reg,_,_,_⟩ := h.woodin k κ edge
+  haveₛ⟨w,_,hw,wκ,reg,_,_,_⟩ := h.woodin k κ edge
   have we := hw.eq_l Z.1 h.omega
   have kω : M.mem ω κ := we ▸ wκ
   have inf : M.IsInfiniteCardinal I ω κ := ⟨reg.1,
     ZF.exists_inclusionInjection Z I (reg.1.1.transitive.memberSubset kω)⟩
   have size := large.stage.bound_l Z h.omega lw inf (fun i α hi ep =>
     reg.1.1.transitive.memberSubset (mo i k α κ (lk i hi) ep edge))
-  obtain_dep ⟨Y,family⟩ := dense_family_l Z C' R' C'
+  haveₛ⟨Y,family⟩ := dense_family_l Z C' R' C'
   obtainₛ N, power := ⟪𝒫(C')⟫
-  obtain_dep ⟨w',_,hw',wt,regt,strong,_,_⟩ := fillₛ h.woodin .. t.edge
+  haveₛ⟨w',_,hw',wt,regt,strong,_,_⟩ := h.woodin .. t.edge
   have w'e := hw'.eq_l Z.1 h.omega
-  obtain_dep ⟨μ,hμ,np⟩ := ZF.strong_power_bound_l I Z strong kδ size power
+  haveₛ⟨μ,hμ,np⟩ := ZF.strong_power_bound_l I Z strong kδ size power
   obtainₛ ι, ip := ⟪Y ↪ N⟫ using I via (fun v hv => (power v).mpr (fun x hx => ((family v).mp hv).1 x hx |>.1))
   obtainₛ f₀ from np
   have ys := ZF.exists_compositionInjection Z I ip hf₀
-  obtain_dep ⟨_,j,H₀,gnd,hH₀,HH⟩ := low.raise_l hZFC h st
+  haveₛ⟨_,j,H₀,gnd,hH₀,HH⟩ := low.raise_l hZFC h st
   let g := h.low_generic_l hZFC t
   let O := ct_order_l Z t.carrier t.order
   let F := extension_l M Z t.conditions t.relation t.conditions (fun p => M.mem p t.conditions ∧ G p)
   let zF := preserves_zf_l O Z g
-  obtain_dep ⟨r,gr⟩ := g.inhabited
-  obtain_dep ⟨u,ck,uf,ui⟩ := check_map_l O Z g gr
+  haveₛ⟨r,gr⟩ := g.inhabited
+  haveₛ⟨u,ck,uf,ui⟩ := check_map_l O Z g gr
   have ju : u = j := funext fun x => (gval_check_map_l O Z g gr u ck x (j x)).mp (gnd x)
   subst u
   have jC : F.MemberSubset H₀ (j C) := by
@@ -108,7 +109,7 @@ theoremₛ cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have first' : Generic_d M C R₀ C (fun p => F.mem (j p) H₀) := by
     have eq := funext fun p => propext (HH p)
     exact eq ▸ first
-  obtain_dep ⟨H₁,dH₁,gH₁,proj⟩ := small.stage.extend_in_l Z large.stage nl family zF j ui uf hwF
+  haveₛ⟨H₁,dH₁,gH₁,proj⟩ := small.stage.extend_in_l Z large.stage nl family zF j ui uf hwF
     (ZFDC.dc_l (ZFC.models_zfdc_l (preserves_zfc_l O hZFC g)) hwF) count jC first' dp cd ((HH c).mp hc)
   have own : F.MemberSubset H₁ (j B) := by
     intro x hx
@@ -116,7 +117,7 @@ theoremₛ cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     exact (image_member_l j ui uf).mpr ((product.conditions v).mpr ⟨l,lw,(large.stage.conditions v).mp hv⟩)
   -- 将已经在真实低塔中生成的滤子逐条件读回共同偏序。
   obtainₛ A, prod := ⟪B × t.conditions⟫ using I
-  obtain_dep ⟨F₀,_,read⟩ := (ct_subset_tables_l Z prod (fun _ h => h) O g j gnd).1 H₁ own
+  haveₛ⟨F₀,_,read⟩ := (ct_subset_tables_l Z prod (fun _ h => h) O g j gnd).1 H₁ own
   obtainₛ H', sep := ⟪x ∈ (e B) | ∃ p ∈ Ht, p ∈ ⌜e t.conditions⌝ₛ ∧ rd_entry0_sat_l(x, p, ⌜e F₀⌝ₛ)⟫
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) z.1
   have em {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
@@ -139,14 +140,14 @@ theoremₛ cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     · balance via []
     · balance via []
   obtainₛ D', pd := ⟪𝒫(C')⟫
-  obtain_dep ⟨q,qp⟩ := (kp_pair_l (ZF.modelsKP z)).total (e l) H'
+  haveₛ⟨q,qp⟩ := (kp_pair_l (ZF.modelsKP z)).total (e l) H'
   have qS := (poset.conditions q).mpr ⟨l,C',R',b',D',H',lw,large,pd,qp,
     image_gset_l Z z.1 e ei ef final' mem',t,sub',j,H₁,gnd,own,trace⟩
   have project x : E.mem x H ↔ E.mem x (e C) ∧ ∃ y, E.mem y H' ∧ Entry_d E y x (e T) := by
     constructor
     · intro hx
       obtain ⟨b,bC,rfl⟩ := (ef C x).mp (gen.proper x hx).1
-      obtain_dep ⟨c,hc,cb⟩ := (proj b bC).mp ((HH b).mp hx)
+      haveₛ⟨c,hc,cb⟩ := (proj b bC).mp ((HH b).mp hx)
       have cB := (product.conditions c).mpr ⟨l,lw,(large.stage.conditions c).mp (final.proper c hc).1⟩
       have bB := (product.conditions b).mpr ⟨n,nw,
         (small.stage.conditions b).mp bC⟩
@@ -165,36 +166,36 @@ private theoremₛ cc_accept_dense_l (z) ..
     {p} (hp : E.mem p S) :
     ∃ q H d n C R₀ b, Entry_d E q p V ∧ KPair_d E q (e n) H ∧
       Fp_stage_d Z ω η n C R₀ b ∧ M.mem d C ∧ M.mem d D ∧ E.mem (e d) H := by
-  obtain_dep ⟨n,C,R₀,b,A,H,hn,stage,pow,pair,gH,s,low⟩ := (poset.conditions p).mp hp
+  haveₛ⟨n,C,R₀,b,A,H,hn,stage,pow,pair,gH,s,low⟩ := (poset.conditions p).mp hp
   have old := gH.ground_global_l Z z.1 e ei ef (stage.stage.order_l Z)
     (fun v dense => (pow v).mpr (fun x hx => (dense.1 x hx).1))
   obtainₛ Q, sep := ⟪q ∈ C | ∃ d ∈ D, Formula.satisfies_isRestriction_iff(q, d, n)⟫ using I
   obtain ⟨p₀,gp₀⟩ := old.inhabited
-  obtain_dep ⟨c,hc,cQ⟩ := old.meets p₀ gp₀ Q (by
+  haveₛ⟨c,hc,cQ⟩ := old.meets p₀ gp₀ Q (by
     intro r hr
     have fr := (stage.stage.conditions r).mp hr.1
     have rB := (product.conditions r).mpr ⟨n,hn,fr⟩
-    obtain_dep ⟨d,dr,dD⟩ := dense.2 r rB (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B (eq ▸ rB))
-    obtain_dep ⟨l,hl,fd⟩ := (product.conditions d).mp dr.1
+    haveₛ⟨d,dr,dD⟩ := dense.2 r rB (fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B (eq ▸ rB))
+    haveₛ⟨l,hl,fd⟩ := (product.conditions d).mp dr.1
     have le := ((product.order d r).mp dr.2.2).2.2
     have sub := le.domain_l I fd fr
-    obtain_dep ⟨c,cut,fc⟩ := fd.restrict_l Z sub
+    haveₛ⟨c,cut,fc⟩ := fd.restrict_l Z sub
     have cC := (stage.stage.conditions c).mpr fc
     have cr : Fp_le_d I c r := by
       intro i x ix
-      obtain_dep ⟨y,iy,xy⟩ := le i x ix
+      haveₛ⟨y,iy,xy⟩ := le i x ix
       exact ⟨y,(cut.2 i y).mpr ⟨(fr.domain i).mpr ⟨x,ix⟩,iy⟩,xy⟩
     exact ⟨c,⟨cC,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) C (eq ▸ cC),
       (stage.stage.order c r).mpr ⟨cC,hr.1,cr⟩⟩,(sep c).mpr ⟨cC,⟨d,dD,cut⟩⟩⟩)
-  obtain_dep ⟨d,dD,cut⟩ := ((sep c).mp cQ).2
-  obtain_dep ⟨l,hl,fd⟩ := (product.conditions d).mp (dense.1 d dD).1
+  haveₛ⟨d,dD,cut⟩ := ((sep c).mp cQ).2
+  haveₛ⟨l,hl,fd⟩ := (product.conditions d).mp (dense.1 d dD).1
   have fc := (stage.stage.conditions c).mp (old.proper c hc).1
   have sub : M.MemberSubset n l := by
     intro i hi
     chaseₛ [fc.domain, fd.domain]
-  obtain_dep ⟨C',R',b',large⟩ := product.stage_l Z h.omega hl h.heights
+  haveₛ⟨C',R',b',large⟩ := product.stage_l Z h.omega hl h.heights
   have dC := (large.stage.conditions d).mpr fd
-  obtain_dep ⟨q,H',qp,pair',gd⟩ := fillₛ cc_extend_l via []
+  haveₛ⟨q,H',qp,pair',gd⟩ := cc_extend_l via []
   balance via []
 
 /-- 任何已接受前缀的较短限制本身仍是共同偏序的条件，且保留同一个低塔来源。 -/
@@ -205,22 +206,22 @@ private theoremₛ cc_project_condition_l (z) ..
     {q H} {n l C R₀ b C' R' b'} (qS : E.mem q S) (pair : KPair_d E q (e l) H)
     (large small nw nl) :
     ∃ p H', Entry_d E q p V ∧ KPair_d E p (e n) H' := by
-  obtain_dep ⟨l',Q,F,d,D,J,hl,stage,pow,pair',gh,t,sub,j,y,base,yB,tr⟩ := (poset.conditions q).mp qS
-  obtain_dep ⟨el,ej⟩ := kpair_injective_l E pair' pair
+  haveₛ⟨l',Q,F,d,D,J,hl,stage,pow,pair',gh,t,sub,j,y,base,yB,tr⟩ := (poset.conditions q).mp qS
+  haveₛ⟨el,ej⟩ := kpair_injective_l E pair' pair
   have el' := ei el
   subst l' J
-  obtain_dep ⟨eq,eR,eb⟩ := stage.unique_l Z large
+  haveₛ⟨eq,eR,eb⟩ := stage.unique_l Z large
   subst Q F d
   let O := ct_order_l Z t.carrier t.order
   let gt := h.low_generic_l hZFC t
   let E₀ := extension_l M Z t.conditions t.relation t.conditions (fun p => M.mem p t.conditions ∧ G p)
   have Z₀ := preserves_zf_l O Z gt
-  obtain_dep ⟨p,gp⟩ := gt.inhabited
-  obtain_dep ⟨j',checks,jf,ji⟩ := check_map_l O Z gt gp
+  haveₛ⟨p,gp⟩ := gt.inhabited
+  haveₛ⟨j',checks,jf,ji⟩ := check_map_l O Z gt gp
   have eq : j' = j := funext fun x => (gval_check_map_l O Z gt gp j' checks x (j x)).mp (base x)
   subst j'
-  obtain_dep ⟨H',project⟩ := fp_filter_project_l (ZF.modelsKP z) (e C) (e T) H
-  obtain_dep ⟨y',value⟩ := fp_filter_project_l (ZF.modelsKP Z₀) (j C) (j T) y
+  haveₛ⟨H',project⟩ := fp_filter_project_l (ZF.modelsKP z) (e C) (e T) H
+  haveₛ⟨y',value⟩ := fp_filter_project_l (ZF.modelsKP Z₀) (j C) (j T) y
   have subC : M.MemberSubset C B := fun p hp =>
     (product.conditions p).mpr ⟨n,nw,(small.stage.conditions p).mp hp⟩
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) z.1
@@ -257,7 +258,7 @@ private theoremₛ cc_project_condition_l (z) ..
       balance via []
     · balance via []
   obtainₛ D', power := ⟪𝒫(C)⟫
-  obtain_dep ⟨p,pp⟩ := (kp_pair_l (ZF.modelsKP z)).total (e n) H'
+  haveₛ⟨p,pp⟩ := (kp_pair_l (ZF.modelsKP z)).total (e n) H'
   have pS := (poset.conditions p).mpr ⟨n,C,R₀,b,D',H',nw,small,power,pp,
     image_gset_l Z z.1 e ei ef gen em,t,
       (fun x hx => (image_subset_iff_l e ei ef).mpr subC x ((project x).mp hx).1),j,y',base,
@@ -287,7 +288,7 @@ theoremₛ cc_union_generic_l (z) ..
         ∀ n, M.mem n ω → ∃ p H₀ C R₀ b, g p ∧ KPair_d E p (e n) H₀ ∧ Fp_stage_d Z ω η n C R₀ b := by
   let F := extension_l E z S V S g
   have zF := preserves_zf_l poset.order z gen
-  obtain_dep ⟨j,ji,jf,gnd,H,sub,read,filter,restrict⟩ := fillₛ poset.union_filter_l via []
+  haveₛ⟨j,ji,jf,gnd,H,sub,read,filter,restrict⟩ := poset.union_filter_l via []
   let k := j ∘ e
   have ki : Function.Injective k := ji.comp ei
   have kf A x : F.mem x (k A) ↔ ∃ a, M.mem a A ∧ k a = x :=
@@ -295,23 +296,22 @@ theoremₛ cc_union_generic_l (z) ..
   have meet D (hd : Dense_set_d M B T B D) : ∃ q H₀ d l P R₀ b, g q ∧ KPair_d E q (e l) H₀ ∧
       Fp_stage_d Z ω η l P R₀ b ∧ M.mem d P ∧ M.mem d D ∧ F.mem (k d) H := by
     obtainₛ C, sep := ⟪p ∈ S | ∃ n H, KPair_d(p, n, H) ∧ ∃ d ∈ H, d ∈ ⌜e D⌝ₛ⟫
-    obtain_dep ⟨p,gp⟩ := gen.inhabited
-    obtain_dep ⟨q,gq,qC⟩ := gen.meets p gp C (by
+    haveₛ⟨p,gp⟩ := gen.inhabited
+    haveₛ⟨q,gq,qC⟩ := gen.meets p gp C (by
       intro r hr
-      obtain_dep ⟨q,H,d,n,P,R₀,b,qr,pair,stage,dP,dD,dH⟩ :=
-        (fillₛ cc_accept_dense_l via [hr.1])
+      haveₛ⟨q,H,d,n,P,R₀,b,qr,pair,stage,dP,dD,dH⟩ := cc_accept_dense_l via [hr.1]
       have qS := ((poset.edges q r).mp qr).1
       exact ⟨q,⟨qS,fun eq => KP.mem_irrefl_d (ZF.modelsKP z) S (eq ▸ qS),qr⟩,
         (sep q).mpr ⟨qS,⟨e n,H,pair,e d,dH,(image_member_l e ei ef).mpr dD⟩⟩⟩)
-    obtain_dep ⟨n,H₀,pair,x,hx,xd⟩ := ((sep q).mp qC).2
-    obtain_dep ⟨l,P,R₀,b,A,H₁,_,stage,_,pair',gH,_⟩ := (poset.conditions q).mp (gen.proper q gq).1
+    haveₛ⟨n,H₀,pair,x,hx,xd⟩ := ((sep q).mp qC).2
+    haveₛ⟨l,P,R₀,b,A,H₁,_,stage,_,pair',gH,_⟩ := (poset.conditions q).mp (gen.proper q gq).1
     obtain ⟨_,rfl⟩ := kpair_injective_l E pair' pair
     obtain ⟨d,dD,rfl⟩ := (ef D x).mp xd
     have dP := (gH.proper (e d) hx).1
     exact_pack ⟨q,H₁,d,l,P,R₀,b,gq,pair',stage,(image_member_l e ei ef).mp dP,dD,
       (fillₛ restrict via [(image_member_l j ji jf).mpr dP]).mpr
         ((image_member_l j ji jf).mpr hx)⟩
-  obtain_dep ⟨D,family⟩ := dense_family_l Z B T B
+  haveₛ⟨D,family⟩ := dense_family_l Z B T B
   have gH := (filter (k D)).mpr (by
     balance via [])
   refine_pack ⟨j,ji,jf,gnd,H,sub,gH.ground_global_l Z zF.1 k ki kf (product.order_l Z)
@@ -322,22 +322,22 @@ theoremₛ cc_union_generic_l (z) ..
     refine ⟨fun p hp => ⟨((sep p).mp hp).1,
       fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B (eq ▸ ((sep p).mp hp).1)⟩,?_⟩
     intro p hp pos
-    obtain_dep ⟨l,hl,fp⟩ := (product.conditions p).mp hp
+    haveₛ⟨l,hl,fp⟩ := (product.conditions p).mp hp
     have stay (nl : M.MemberSubset n l) : ∃ q, Below_d M B T B q p ∧ M.mem q D :=
       ⟨p,below_refl_l (product.order_l Z) hp pos,(sep p).mpr ⟨hp,⟨l,hl,nl,fp⟩⟩⟩
     rcases (h.omega.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare n hn l hl with eq | lt | gt
     · exact stay (fun x hx => (eq x).mp hx)
     · exact stay ((h.omega.members_areOrdinals (ZF.modelsKP Z) l hl).transitive n lt)
-    · obtain_dep ⟨q,fq,_,qp⟩ := fp.pad_l Z h.omega hn h.heights
+    · haveₛ⟨q,fq,_,qp⟩ := fp.pad_l Z h.omega hn h.heights
         ((h.omega.members_areOrdinals (ZF.modelsKP Z) n hn).transitive l gt)
       have qB := (product.conditions q).mpr ⟨n,hn,fq⟩
       exact ⟨q,⟨qB,fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) B (eq ▸ qB),(product.order q p).mpr ⟨qB,hp,qp⟩⟩,
         (sep q).mpr ⟨qB,⟨n,hn,fun _ h => h,fq⟩⟩⟩
-  obtain_dep ⟨p,H₀,d,l,C,R₀,b,gp,pair,stage,dC,dD,_⟩ := meet D dense
-  obtain_dep ⟨l',_,nl',fd⟩ := ((sep d).mp dD).2
+  haveₛ⟨p,H₀,d,l,C,R₀,b,gp,pair,stage,dC,dD,_⟩ := meet D dense
+  haveₛ⟨l',_,nl',fd⟩ := ((sep d).mp dD).2
   have eq := fd.domain.eq Z.1 ((stage.stage.conditions d).mp dC).domain
-  obtain_dep ⟨C',R',b',small⟩ := product.stage_l Z h.omega hn h.heights
-  obtain_dep ⟨q,H₁,pq,ph⟩ := cc_project_condition_l hZFC h z ei ef product poset
+  haveₛ⟨C',R',b',small⟩ := product.stage_l Z h.omega hn h.heights
+  haveₛ⟨q,H₁,pq,ph⟩ := cc_project_condition_l hZFC h z ei ef product poset
     (gen.proper p gp).1 pair stage small hn (eq ▸ nl')
   exact_pack ⟨q,H₁,C',R',b',gen.upward p q gp ((poset.edges p q).mp pq).2.1 pq,ph,small⟩
 

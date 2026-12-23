@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaWitness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderMap
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 含生成见证的传递容器
 -/
@@ -34,7 +35,7 @@ theoremₛ ra_box_local_l {S D} (sw : ∀ T, M.mem T w → M.MemberSubset T S)
 
 theoremₛ ra_box_sound_l (Z : M.Models ZF) (hw : M.IsOmega ω)
     (tr : M.TransitiveSet X) (wx : M.mem w X) (h : Ra_box_d A t w) : Ra_covered_d A X t := by
-  obtain_dep ⟨_, _, _, B, bw, _, _, _, _, _, _, _, _, _, _, cut, gen⟩ := h
+  haveₛ⟨_, _, _, B, bw, _, _, _, _, _, _, _, _, _, _, cut, gen⟩ := h
   balance [ra_generation_sound_l, tr]
 
 /-- 一个集合及其所有成员共用同一份传递见证界。 -/
@@ -42,11 +43,11 @@ theoremₛ ra_box_uniform_l (Z hw)
     (oa : M.IsOrdinal α) (lx : Ja_value_d A α X) (tx : M.mem t X) :
     ∃ w, M.mem w X ∧ ∀ x, x = t ∨ M.mem x t → Ra_box_d A x w := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨a, B, H, n, F, T, D, cut, gen⟩ := ra_generation_uniform_l Z hw oa lx tx
+  haveₛ⟨a, B, H, n, F, T, D, cut, gen⟩ := ra_generation_uniform_l Z hw oa lx tx
   let v : Fin 7 → {x // M.mem x X} := fun i => [a,B,H,n,F,T,D].get i
   let l := (List.ofFn v).map Subtype.val
-  obtain_dep ⟨S, sx, ts, _⟩ := ja_transitive_enclosure_l Z lx tx
-  obtain_dep ⟨w, wx, tr, _, all⟩ := rd_finite_enclosed_l k
+  haveₛ⟨S, sx, ts, _⟩ := ja_transitive_enclosure_l Z lx tx
+  haveₛ⟨w, wx, tr, _, all⟩ := rd_finite_enclosed_l k
     (ja_value_closed_l (ZF.models_kpi_l Z) oa lx).1 sx ts l (by
       intro z zl
       obtain ⟨u, _, rfl⟩ := List.mem_map.mp zl
@@ -70,12 +71,12 @@ theoremₛ Spred_s0map_d.box_minimum_l (Z) {B β Y P a b c R d S j u}
   have tx := ja_value_trans_l K lx
   have ty := ja_value_trans_l K ly
   chaseₛ as wx : M.mem w X
-  obtain_dep ⟨T, _, U, _, wt, lo, hi, tU, _⟩ := f.order_segment_l Z oa lx ob ly op ol oq ord sx sy wx
-  obtain_dep ⟨C, cx, tc, tc'⟩ := ja_transitive_enclosure_l Z lx (f.inject.1.input_mem_of_pairMember tU)
+  haveₛ⟨T, _, U, _, wt, lo, hi, tU, _⟩ := f.order_segment_l Z oa lx ob ly op ol oq ord sx sy wx
+  haveₛ⟨C, cx, tc, tc'⟩ := ja_transitive_enclosure_l Z lx (f.inject.1.input_mem_of_pairMember tU)
   chaseₛ [f.inject] at C as ⟨D, _, cd⟩
   have td := (f.transitive_l I k sx sy tx ty cd).mp tc
   have ud := (f.mem_l k sx sy tU cd).mp tc'
-  obtain_dep ⟨E, cut⟩ := ra_cut_exists_l k A C
+  haveₛ⟨E, cut⟩ := ra_cut_exists_l k A C
   chaseₛ [f.inject, ((ja_value_closed_l K oa lx).2 C cx E cut)] at E as ⟨H, _, eh⟩
   have cut' := (f.cut_l I k sx sy tx ty cd eh).mp cut
   let ψ : Delta0UnarySchema 2 := {
@@ -102,16 +103,16 @@ theoremₛ Spred_s0map_d.box_l (Z) {B β Y P a b c R d S j u}
       ∀ z, M.mem z Y → Rd_entry_d z v P → ¬ Ra_box_d B u z := by
   let k := ZF.modelsKP Z
   let K := ZF.models_kpi_l Z
-  obtain_dep ⟨α, L, op, ol⟩ := ja_order_rep_l Z oa lx
+  haveₛ⟨α, L, op, ol⟩ := ja_order_rep_l Z oa lx
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ set! (t w A) ⟪⌜ra_box_m⌝ₚ(A, t, w)⟫
     delta0 := deltaₛ ra_box_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => t⟩
   have read w : φ.denote ρ w t ↔ Ra_box_d A t w := readₛ ra_box_sat_l k ..
-  obtain_dep ⟨w, wx, val, least⟩ := rw_fiber_min_exists_l k φ ρ (ra_order_coherence_l K op ol).2.1
+  haveₛ⟨w, wx, val, least⟩ := rw_fiber_min_exists_l k φ ρ (ra_order_coherence_l K op ol).2.1
     ((ra_box_uniform_l Z hw oa lx (f.inject.1.input_mem_of_pairMember tu)).imp fun v h =>
       ⟨h.1, (read v).mpr (h.2 t (.inl rfl))⟩)
-  obtain_dep ⟨v, vy, wv⟩ := f.inject.1.2.2 w wx
+  haveₛ⟨v, vy, wv⟩ := f.inject.1.2.2 w wx
   exact ⟨v,⟨w,wv⟩,vy,f.box_minimum_l Z oa lx ob ly op ol oq ord sx sy tu wv ((read w).mp val)
     (fun z zx zw good => least z zx zw ((read z).mpr good))⟩
 

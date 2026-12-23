@@ -25,7 +25,7 @@ include tn tw cn cw emb
 theoremₛ Spred_s1_emb_d.level_preimage_l (bt : Rd_entry_d b θ σ)
     (ot : M.IsOrdinal θ) (lu : Ja_value_d B θ U) (uw : M.mem U W) :
     ∃ V, M.mem V N ∧ M.IsOrdinal b ∧ Ja_value_d D b V ∧ Rd_entry_d V U σ := by
-  obtain_dep ⟨c,R,d,S,sn,sw,map⟩ := emb
+  haveₛ⟨c,R,d,S,sn,sw,map⟩ := emb
   let p := class! ⟪x | ∃ y, ⌜pr_level_at_m⌝ₚ(x, y)⟫
   let ρ : Env (smdl_structure_l I (R := R) sn.1.2.1) 1 :=
     ⟨fun _ => ⟨b,map.inject.1.input_mem_of_pairMember bt⟩,fun _ => ⟨b,map.inject.1.input_mem_of_pairMember bt⟩⟩
@@ -35,16 +35,16 @@ theoremₛ Spred_s1_emb_d.level_preimage_l (bt : Rd_entry_d b θ σ)
     (.existsE (pr_level_at_sigma1_l ..)) ρ η (fun _ => bt)
   have up : Formula.satisfies η p := (Formula.satisfies_exists_iff ..).mpr
     ⟨⟨U,uw⟩,(pr_level_at_sat_l I Z sw tw cw (η.push ⟨U,uw⟩) (.bound 1) .newest).mpr ⟨ot,lu⟩⟩
-  obtain_dep ⟨v,hit⟩ := (Formula.satisfies_exists_iff ..).mp (law.mpr up)
+  haveₛ⟨v,hit⟩ := (Formula.satisfies_exists_iff ..).mp (law.mpr up)
   have ⟨ob,lv⟩ := (pr_level_at_sat_l I Z sn tn cn (ρ.push v) (.bound 1) .newest).mp hit
-  obtain_dep ⟨T,_,vt⟩ := map.inject.1.2.2 v.val v.property
+  haveₛ⟨T,_,vt⟩ := map.inject.1.2.2 v.val v.property
   have lt := (map.s0_l.level_l I Z sn sw tn tw cn bt vt ob lv).2
   exact ⟨v.val,v.property,ob,lv,ja_value_unique_l K lt lu ▸ vt⟩
 
 omit cn cw in
 theoremₛ Spred_s1_emb_d.section_l (vu : Rd_entry_d V U σ) (res : M.IsRestrictionOf I j σ V) :
     Ra_delta_map_d k V U j ∧ Ra_fin_map_d k V D U B j := by
-  obtain_dep ⟨_,_,_,_,sn,sw,map⟩ := emb
+  haveₛ⟨_,_,_,_,sn,sw,map⟩ := emb
   have fin := (map.s0_l.fin_map_l k sn sw tn tw).restrict_l Z tn vu res
   exact ⟨⟨fin.inject,fun hd hc ρ η val => map.s0_l.base_l I k sn sw tn tw hd hc ρ η
     (fun i => ((res.2 _ _).mp (val i)).2)⟩,fin⟩

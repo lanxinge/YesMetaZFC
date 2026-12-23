@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullChainClosed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 端延伸评价壳中的实际复合与坐标图
 
@@ -57,7 +58,7 @@ theoremₛ ce_coord_exists_l (hZF : M.Models ZF) (i) {D}
   case total =>
     intro p _
     by_cases h : ∃ a, M.mem a D ∧ ∃ b, M.mem b D ∧ KPair_d M p a b
-    · obtain_dep ⟨a,ha,b,hb,hp⟩ := h
+    · haveₛ⟨a,ha,b,hb,hp⟩ := h
       exact ⟨if i then a else b, (Or.inl ⟨a,ha,b,hb,hp,rfl⟩)⟩
     · exact ⟨o,(Or.inr ⟨h,rfl⟩)⟩
   case unique =>
@@ -91,7 +92,7 @@ include hω regular above hH model sub elem
 /-- 坐标图由唯一的配对坐标实际构造；入壳反射只需参数 D。 -/
 theoremₛ ce_coord_mem_l .. (hDX : M.mem D X) (ne i) :
     ∃ f, M.mem f X ∧ Ce_coord_d i D f := by
-  obtain_dep ⟨f,coord⟩ := ce_coord_exists_l Z i ne
+  haveₛ⟨f,coord⟩ := ce_coord_exists_l Z i ne
   have trans := ZF.h_transitive_l I Z hH
   haveₛ hfH := ZFC.h_function_l via
     [sub.subset D hDX, fn0_function_l (ZF.modelsKP Z) (coord.1.mono_target_l (trans D (sub.subset D hDX)))]
@@ -100,7 +101,7 @@ theoremₛ ce_coord_mem_l .. (hDX : M.mem D X) (ne i) :
     code := closedₛ ce_coord_m i (.bound 1) .newest
     delta0 := deltaₛ ce_coord_delta_l .. }
   have read f : φ.toUnarySchema.denote ρ f ↔ Ce_coord_d i D f := readₛ ce_coord_sat_l Z.1 ..
-  obtain_dep ⟨g,hg,h⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
+  haveₛ⟨g,hg,h⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
     (fun _ => hDX) hfH ((read f).mpr coord)
   balance via []
 
@@ -108,8 +109,8 @@ theoremₛ ce_range_mem_l {D f} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     ∃ C, M.mem C X ∧ M.IsRangeOf I C f := by
   obtainₛ C, range := ⟪ranₛ(f)⟫ via fn0_function_l (ZF.modelsKP Z) fn
   haveₛ algebra := sc_h_algebra_l via []
-  obtain_dep ⟨U,hUH,hu⟩ := algebra.union f (sub.subset f hfX)
-  obtain_dep ⟨V,hVH,hv⟩ := algebra.union U hUH
+  haveₛ⟨U,hUH,hu⟩ := algebra.union f (sub.subset f hfX)
+  haveₛ⟨V,hVH,hv⟩ := algebra.union U hUH
   have hCH := ZF.h_subsets_l I Z regular.isLimitOrdinal hH hVH C
     (fun x hx => ((range x).mp hx).elim fun a ax => (rd_entry_bound_l hu hv ax).2)
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
@@ -118,16 +119,16 @@ theoremₛ ce_range_mem_l {D f} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     delta0 := deltaₛ rd_graph_delta_l .. }
   have read C : φ.toUnarySchema.denote ρ C ↔ M.IsRangeOf I C f :=
     readₛ rd_graph_sat_l (ZF.modelsKP Z) (ρ.push C) .range (.bound 1) (.bound 1) (.bound 1) .newest
-  obtain_dep ⟨C',hC',hr⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
+  haveₛ⟨C',hC',hr⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
     (fun _ => hfX) hCH ((read C).mpr range)
   balance via []
 
 theoremₛ ce_comp_mem_l {D E p f} (hDX) (hEX : M.mem E X)
     (hpX : M.mem p X) (hfX)
     (fp : Fn0_d D E p) (ff : Fn0_d E H f) : ∃ g, M.mem g X ∧ Cp0_d D E H p f g := by
-  obtain_dep ⟨C,hCX,range⟩ := fillₛ ce_range_mem_l via []
+  haveₛ⟨C,hCX,range⟩ := ce_range_mem_l via []
   have fc : Fn0_d E C f := ff.retarget_l (fun {a} {x} ax => (range x).mpr ⟨a,ax⟩)
-  obtain_dep ⟨g,comp⟩ := cp0_exists_l (ZF.modelsKP Z) fp fc
+  haveₛ⟨g,comp⟩ := cp0_exists_l (ZF.modelsKP Z) fp fc
   have hCH := sub.subset C hCX
   have trans := ZF.h_transitive_l I Z hH
   haveₛ hgH := ZFC.h_function_l via
@@ -137,7 +138,7 @@ theoremₛ ce_comp_mem_l {D E p f} (hDX) (hEX : M.mem E X)
     code := closedₛ set! (t s q K n m) ⟪⌜cp0_m⌝ₚ(m, n, K, q, s, t)⟫
     delta0 := deltaₛ cp0_delta_l .. }
   have read g : φ.toUnarySchema.denote ρ g ↔ Cp0_d D E C p f g := readₛ cp0_sat_l Z.1 ..
-  obtain_dep ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ (by rowₛ) hgH ((read g).mpr comp)
+  haveₛ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ (by rowₛ) hgH ((read g).mpr comp)
   exact ⟨g',hgX,cp0_mono_l (trans C hCH) ((read g').mp hg)⟩
 
 /-- 一个配对参数同时容纳两个评价壳；共同上界仍是实际单点评价壳。 -/
@@ -147,11 +148,11 @@ theoremₛ ce_pair_stage_l {D a b p A B E} (hDX)
     M.MemberSubset A E ∧ M.MemberSubset B E := by
   have incl (i : Bool) {v V} (ev : Mh_eval_d D H X v V) (hv : v = if i then a else b) :
       M.MemberSubset V E := by
-    obtain_dep ⟨q,hqX,coord⟩ := ce_coord_mem_l hZFC hω regular above hH model sub elem hDX ⟨a,ha⟩ i
+    haveₛ⟨q,hqX,coord⟩ := ce_coord_mem_l hZFC hω regular above hH model sub elem hDX ⟨a,ha⟩ i
     have point : Rd_entry_d p v q := hv ▸ coord.2 a ha b hb p hp pair
     intro y hy
-    obtain_dep ⟨f,hfX,fn,edge⟩ := (ev y).mp hy
-    obtain_dep ⟨g,hgX,comp⟩ := fillₛ ce_comp_mem_l via [coord.1]
+    haveₛ⟨f,hfX,fn,edge⟩ := (ev y).mp hy
+    haveₛ⟨g,hgX,comp⟩ := ce_comp_mem_l via [coord.1]
     exact (ep y).mpr ⟨g,hgX,comp.1,(comp.value_l coord.1 fn point).mpr edge⟩
   exact ⟨incl true ea rfl,incl false eb rfl⟩
 

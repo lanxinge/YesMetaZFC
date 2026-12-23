@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpCompare
 import YesMetaZFC.SetTheory.Stationary.CountableSharpShellQuotient
 import YesMetaZFC.SetTheory.Stationary.CountableSharpBadShell
 import YesMetaZFC.SetTheory.Stationary.CountableSharpShellRead
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpShellCompare
 /-! # 原小滤子与原塔滤子的完整实数 sharp 比较 -/
@@ -65,8 +66,7 @@ theoremₛ cr_shell_sharp_l {ω η B S L o κ P R Q T b}
   classical
   let F := Ext M Z P R P G
   let E := Ext M Z Q T Q (fun q => F.mem (i q) Y)
-  have wd := seq.woodin o κ row
-  obtain_dep ⟨w,_,hw',wκ,reg,strong,_,_⟩ := wd
+  haveₛ⟨w,_,hw',wκ,reg,strong,_,_⟩ := seq.woodin o κ row
   have eq : w = ω := hw'.eq_l Z.1 hw
   subst w
   have within : F.MemberSubset Y (i Q) := fun _ h => (filter.proper _ h).1
@@ -74,15 +74,15 @@ theoremₛ cr_shell_sharp_l {ω η B S L o κ P R Q T b}
   have small : Generic_d M Q T Q (fun q => F.mem (i q) Y) :=
     Gset_d.ground_global_l Z (preserves_zf_l O Z g).1 i ii ifull OQ
       (fun D hd => sub D (v_subset_mem_l I rankχ qV (fun q hq => (hd.1 q hq).1))) filter
-  obtain_dep ⟨τ,_,ty⟩ := value_name_l Y
+  haveₛ⟨τ,_,ty⟩ := value_name_l Y
   haveₛ lowK := ZF.v_mono_l via [Z, reg.isCardinal.1.transitive.memberSubset χκ]
   have qK := lowK _ qV
   have tK := lowK _ tV
-  obtain_dep ⟨μ,hμ,qsize⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rankκ, qK]
-  obtain_dep ⟨β,βκ,_,size⟩ := fillₛ ZFC.inaccessible_member_small_l via [hw, rankκ, pK]
+  haveₛ⟨μ,hμ,qsize⟩ := ZFC.inaccessible_member_small_l via [hw, rankκ, qK]
+  haveₛ⟨β,βκ,_,size⟩ := ZFC.inaccessible_member_small_l via [hw, rankκ, pK]
   obtainₛ a, incl := ⟪β ↪ κ⟫ using I via (reg.isCardinal.1.transitive.memberSubset βκ)
   haveₛ psize := ZF.exists_compositionInjection via [Z]
-  obtain_dep ⟨c,hc,k,ki,kf,kc,l,li,lf,base,n,s,hn,hs,top⟩ :=
+  haveₛ⟨c,hc,k,ki,kf,kc,l,li,lf,base,n,s,hn,hs,top⟩ :=
     cr_shell_top_l CM hw height empty row ⟨reg.isCardinal,wκ⟩ p O OQ psize hμ qsize
       g gb i ii ifull ic ty within small
   have low j d (jd : Rd_entry_d j d η) : M.MemberSubset κ d := by
@@ -100,10 +100,10 @@ theoremₛ cr_shell_sharp_l {ω η B S L o κ P R Q T b}
       exact ((lim.1.mem (bound j d jd)).transitive.memberSubset (seq.increasing o j κ d jo row jd))
   have inc i j a b (s : M.SuccessorOf j i) (ia : Rd_entry_d i a η) (jb : Rd_entry_d j b η) :=
     seq.increasing i j a b s.predecessor_mem ia jb
-  obtain_dep ⟨W₀,A,ν₀,S₀,ac₀,B₀⟩ := sh12_extension_budget_l CM hw height seq.woodin inc lim bound below
+  haveₛ⟨W₀,A,ν₀,S₀,ac₀,B₀⟩ := sh12_extension_budget_l CM hw height seq.woodin inc lim bound below
     meas acc αm wα regα strα rU bU sU p (regα.isCardinal.1.transitive κ κa μ hμ) qsize OQ
     rankκ qK tK qK low small hc k ki kf kc hn
-  obtain_dep ⟨W₁,A₁,ν₁,S₁,ac₁,B₁⟩ := sh12_extension_budget_l CM hw height seq.woodin inc lim bound below
+  haveₛ⟨W₁,A₁,ν₁,S₁,ac₁,B₁⟩ := sh12_extension_budget_l CM hw height seq.woodin inc lim bound below
     meas acc αm wα regα strα rU bU sU p κa psize O rankκ pK rK pK low g gb i ii ifull ic hs
   have right : Sh12_budget_d (preserves_zf_l O Z g) (l (k ω)) (i η) (i L) (i ρ) (i m) W₁
       (l (k B)) (l (k S)) s A₁ (l (k α)) ν₁ S₁ := by
@@ -111,7 +111,7 @@ theoremₛ cr_shell_sharp_l {ω η B S L o κ P R Q T b}
   have point x : Cr_top_d (k ω) (k α) (k B) (k S) n x ↔
       Cr_top_d (l (k ω)) (l (k α)) (l (k B)) (l (k S)) s (l x) := by
     simpa only [base] using top α x
-  obtain_dep ⟨J₀,J₁,D,D₁,j₀,j₁,d₀,d₁,long₀,long₁,c₀,c₁,law₀,law₁,agree,trace⟩ :=
+  haveₛ⟨J₀,J₁,D,D₁,j₀,j₁,d₀,d₁,long₀,long₁,c₀,c₁,law₀,law₁,agree,trace⟩ :=
     B₀.compare_l (preserves_zfc_l OQ CM small) (preserves_zfc_l O CM g) l li lf right ac₀ ac₁ point
   refine_pack ⟨small,c,k,l,A,J₀,D,n,A₁,J₁,D₁,s,within,hc,ki,kf,kc,li,lf,base,B₀.regular,B₁.regular,
     hn,hs,B₀.reals,B₁.reals,j₀,?_,d₀,?_,c₀,?_,law₀,?_,?_,trace,long₀,?_⟩
@@ -194,17 +194,17 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
       exact ih _ (eq ▸ h') t rfl
   have xacc : Acc M.mem X := .intro _ (fun x hx =>
     pullAcc (aW.inv (e ⟨x,hx⟩).property) ⟨x,hx⟩ rfl)
-  obtain_dep ⟨q',t',b',τ',p',h',S',x',qu,tu,qx,tx,bx,τx,px,_,_,sx,
+  haveₛ⟨q',t',b',τ',p',h',S',x',qu,tu,qx,tx,bx,τx,px,_,_,sx,
     order',coded,bh,ph,supp',v',sign⟩ := bad
   have pull {y : N.Domain} (hy : N.mem y X') : ∃ x, M.mem x X ∧ π y = i x := by
-    obtain_dep ⟨x,hx,eq⟩ := (ifull X (π y)).mp (xeq ▸ (pf X' _).mpr ⟨y,hy,rfl⟩)
+    haveₛ⟨x,hx,eq⟩ := (ifull X (π y)).mp (xeq ▸ (pf X' _).mpr ⟨y,hy,rfl⟩)
     exact ⟨x,hx,eq.symm⟩
-  obtain_dep ⟨Q,qX,qeq⟩ := pull qx
-  obtain_dep ⟨T,tX,teq⟩ := pull tx
-  obtain_dep ⟨b₀,bX,beq⟩ := pull bx
-  obtain_dep ⟨τ,τX,τeq⟩ := pull τx
-  obtain_dep ⟨p,pX,peq⟩ := pull px
-  obtain_dep ⟨S₀,sX,seq'⟩ := pull sx
+  haveₛ⟨Q,qX,qeq⟩ := pull qx
+  haveₛ⟨T,tX,teq⟩ := pull tx
+  haveₛ⟨b₀,bX,beq⟩ := pull bx
+  haveₛ⟨τ,τX,τeq⟩ := pull τx
+  haveₛ⟨p,pX,peq⟩ := pull px
+  haveₛ⟨S₀,sX,seq'⟩ := pull sx
   have κm := meas.1.1.transitive α αm κ κa
   have χm := meas.1.1.transitive κ κm χ χκ
   have acχ := acc.inv χm
@@ -221,9 +221,9 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
   let g₀ : M.Domain → Prop := fun p => E.mem (i p) (π h')
   have hF : Gset_d (i Q) (i T) (i Q) (i X) (π h') := by
     simpa only [qeq,teq,xeq] using coded.image_l ZN ZE.1 π pi pf
-  obtain_dep ⟨smallG,c₀,k,l,A,J₀,D,_,A₁,_,D₁,_,hsub,hc,ki,kf,kc,li,lf,base,
+  haveₛ⟨smallG,c₀,k,l,A,J₀,D,_,A₁,_,D₁,_,hsub,hc,ki,kf,kc,li,lf,base,
     reg,reg₁,_,_,ba₀,ba₁,dom,_,sharp₀,sharp₁,_,_,_,_,agree,_⟩ :=
-    (fillₛ cr_shell_sharp_l via [])
+    cr_shell_sharp_l via []
   -- 先独立取得塔扩张的完整 sharp，再与原地面 sharp 的塔像识别。
   have aeq₁ := baire_unique_l J ZE.1 ba₁ ba
   subst A₁
@@ -238,8 +238,8 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
     exact peq ▸ (pf h' (π p')).mpr ⟨p',ph,rfl⟩
   have sm : Supp_d M Q S₀ := (image_supp_l (ZF.modelsKP Z) ZE.1 i ii ifull).mpr (by
     simpa only [qeq,seq'] using (image_supp_l (ZF.modelsKP ZN) ZE.1 π pi pf).mp supp')
-  obtain_dep ⟨τS',R₀,V₀,F₀,edges,ev,edge⟩ := v'
-  obtain_dep ⟨edges',ev'⟩ := fillₛ nv_eval_image_l via []
+  haveₛ⟨τS',R₀,V₀,F₀,edges,ev,edge⟩ := v'
+  haveₛ⟨edges',ev'⟩ := nv_eval_image_l via []
   have edge' := (image_entry_iff_l π pi pf (KP.exists_pair (ZF.modelsKP ZN)) ZE.1 _ _ _).mp edge
   have vF : Nv_value_d (π h') (i S₀) (i τ) (π x') :=
     ⟨by simpa only [seq',τeq] using (image_member_l π pi pf).mpr τS',
@@ -261,11 +261,11 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
   have GH : Generic_d H q t q (g₀ ∘ Subtype.val) := smallG.ground_pull_l (ZF.modelsKP ZH) Z.1 Subtype.val ti full
   have nt : Name_d H q τ₀ := ⟨S₁,(@image_member_l H M Subtype.val ti full τ₀ S₁).mp τS,
     (image_supp_l (ZF.modelsKP ZH) Z.1 Subtype.val ti full).mpr sm⟩
-  obtain_dep ⟨r,rv⟩ := name_value_l (R := t) (z := q) (U := g₀ ∘ Subtype.val) nt
+  haveₛ⟨r,rv⟩ := name_value_l (R := t) (z := q) (U := g₀ ∘ Subtype.val) nt
   let η : Env H 7 := ⟨fun i => [q,t,w,a,b₁,τ₀,p₁].get i,fun _ => b₁⟩
   have known (s : Bool) (check : Formula.satisfies η (cr_query_force_m s)) :
       if s then E.mem (π x') (π D') else ¬ E.mem (π x') (π D') := by
-    obtain_dep ⟨w₁,a₁,A₁,J₁,gw,ga,b0,tasks,_,sgn⟩ :=
+    haveₛ⟨w₁,a₁,A₁,J₁,gw,ga,b0,tasks,_,sgn⟩ :=
       cr_query_accepted_l ZH OH GH (b := b₁) (p := p₁) hitB hitP s check rv
     have wm := meas.1.1.transitive α αm ω wa
     have read := cr_small_shell_read_l CM src tr dst hw wm (meas.regular_l I Z)

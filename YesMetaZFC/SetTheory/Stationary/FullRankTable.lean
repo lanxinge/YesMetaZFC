@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullHeightBound
 import YesMetaZFC.SetTheory.Stationary.FullTowerLos
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原始秩片段代表的实际地面秩编译表
 
@@ -47,7 +48,7 @@ theoremₛ ft_rank_graph_exists_l {m V A f} (rank : V_d I m V) (fn : Fn0_d A V f
     refine ⟨α, ?_, ⟨x, hzx, hα⟩, ?_⟩
     · balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2]
     · intro β hβ
-      obtain_dep ⟨y, hzy, ranky⟩ := hβ
+      haveₛ⟨y, hzy, ranky⟩ := hβ
       have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 z y x hzy hzx
       exact rk_unique_l I hZF.1 hα (eq ▸ ranky)
   exact ⟨g, by balance [fn0_of_function_l] , hg.1.1,
@@ -55,7 +56,7 @@ theoremₛ ft_rank_graph_exists_l {m V A f} (rank : V_d I m V) (fn : Fn0_d A V f
 
 /-- 精确秩图规格本身恢复同定义域的实际 m 值函数性。 -/
 theoremₛ Ft_rank_graph_d.function_l {m V A f g} (rank fn) (graph : Ft_rank_graph_d I A f g) : Fn0_d A m g := by
-  obtain_dep ⟨h, hh, graphh⟩ := ft_rank_graph_exists_l hZF rank fn
+  haveₛ⟨h, hh, graphh⟩ := ft_rank_graph_exists_l hZF rank fn
   balance [graphh.unique_l]
 
 end YesMetaZFC.SetTheory.Stationary
@@ -100,9 +101,9 @@ theoremₛ ft_rank_graph_mem_l {ω m V P A f} (hω : M.IsOmega ω) (above : M.me
     (rank : V_d I m V) (carrier : Ft_carrier_d I ω V P)
     (hAP : M.mem A P) (fn : Fn0_d A V f) :
     ∃ g, M.mem g V ∧ Fn0_d A m g ∧ Ft_rank_graph_d I A f g := by
-  obtain_dep ⟨g, hg, graph⟩ := ft_rank_graph_exists_l Z rank fn
+  haveₛ⟨g, hg, graph⟩ := ft_rank_graph_exists_l Z rank fn
   have hAV := ((carrier A).mp hAP).1
-  obtain_dep ⟨μ, hμ, small⟩ := fillₛ ZFC.inaccessible_member_small_l via []
+  haveₛ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l via []
   have fnV := hg.mono_target_l (ZF.v_ordinal_subset_l I Z rank)
   balance via [ZF.v_small_function_l Z regular hμ small hAV rank (fn0_function_l (ZF.modelsKP Z) fnV)]
 
@@ -110,12 +111,12 @@ theoremₛ ft_rank_graph_mem_l {ω m V P A f} (hω : M.IsOmega ω) (above : M.me
 theoremₛ ft_rank_table_exists_l .. (hω above regular strong rank carrier) :
     ∃ T, Fn0_d V V T ∧ ∀ f g, Rd_entry_d f g T ↔ M.mem f V ∧ Ft_rank_next_d I V P f g := by
   classical
-  obtain_dep ⟨o, empty, ho⟩ := hω.1.1
+  haveₛ⟨o, empty, ho⟩ := hω.1.1
   have hoV := (v_transitive_l I rank) ω (ZF.v_ordinal_mem_l I Z rank above) o ho
   have total f : ∃ g, Ft_rank_next_d I V P f g ∧ M.mem g V := by
     by_cases good : Ft_rank_source_d V P f
-    · obtain_dep ⟨A, hA, fn⟩ := good
-      obtain_dep ⟨g, hgv, _, graph⟩ := fillₛ ft_rank_graph_mem_l via []
+    · haveₛ⟨A, hA, fn⟩ := good
+      haveₛ⟨g, hgv, _, graph⟩ := ft_rank_graph_mem_l via []
       exact ⟨g, (.inl ⟨A, hA, fn, graph⟩), hgv⟩
     · exact ⟨o, (.inr ⟨good, empty⟩), hoV⟩
   have unique f g h (hg : Ft_rank_next_d I V P f g) (hh : Ft_rank_next_d I V P f h) : g = h :=
@@ -123,7 +124,7 @@ theoremₛ ft_rank_table_exists_l .. (hω above regular strong rank carrier) :
   obtainₛ T, table, graph := ⟪f ∈ V ↦ g ∈ V | Ft_rank_next_d(V, P, f, g)⟫ using I
   case bound =>
     intro f g _ hg
-    obtain_dep ⟨h, hh, hhv⟩ := total f
+    haveₛ⟨h, hh, hhv⟩ := total f
     balance [unique]
   exact ⟨T, by balance [fn0_of_function_l] ,
     graph⟩
@@ -163,9 +164,9 @@ theoremₛ ft_rank_graph_los_l {r s} (same : s.condition = r.condition)
     exact ft_le_refl_l r.union
   have holds : Ft_holds_d Z ψ reps m := by
     refine ⟨r.condition, r.generic, cover, fun z hz => ?_⟩
-    obtain_dep ⟨x, hzx⟩ := (r.domain z).mp hz
+    haveₛ⟨x, hzx⟩ := (r.domain z).mp hz
     obtain ⟨α, hzα⟩ := (s.domain z).mp (same.symm ▸ hz)
-    obtain_dep ⟨_, y, hzy, rk⟩ := (graph.2 z α).mp hzα
+    haveₛ⟨_, y, hzy, rk⟩ := (graph.2 z α).mp hzα
     have hrk : Rk_d I x α := r.function.2 z y x hzy hzx ▸ rk
     let values : Fin 2 → M.Domain := [x, α].get
     let ρ : Env M 2 := ⟨values, fun _ => m⟩

@@ -18,18 +18,18 @@ theoremₛ ZF.strong_limit_of_powers_l (ok : M.IsOrdinal κ)
     refine ⟨ok, ?_⟩
     rintro a ak eq
     obtainₛ P, pow := ⟪𝒫(a)⟫
-    obtain_dep ⟨i, ik, _, pi⟩ := power a ak P pow
+    haveₛ⟨i, ik, _, pi⟩ := power a ak P pow
     obtainₛ _, inc := ⟪i ↪ κ⟫ using I via (ok.transitive i ik)
-    obtain_dep ⟨_, ka⟩ := eq.symm Z I
-    obtain_dep ⟨_, ia⟩ := ZF.exists_compositionInjection Z I inc ka.1
+    haveₛ⟨_, ka⟩ := eq.symm Z I
+    haveₛ⟨_, ia⟩ := ZF.exists_compositionInjection Z I inc ka.1
     have lt := ZF.cardinalLess_powerSet Z I pow
     exact lt.2 (ZF.equinumerous_of_cardinalLessOrEqual Z I lt.1 (ZF.exists_compositionInjection Z I pi ia))
   refine ⟨card, ?_⟩
   intro a ak P pow
-  obtain_dep ⟨i, ik, _, pi⟩ := power a ak P pow
+  haveₛ⟨i, ik, _, pi⟩ := power a ak P pow
   obtainₛ _, inc := ⟪i ↪ κ⟫ using I via (ok.transitive i ik)
   refine ⟨ZF.exists_compositionInjection Z I pi inc, fun eq => ?_⟩
-  obtain_dep ⟨_, kp⟩ := eq.symm Z I
+  haveₛ⟨_, kp⟩ := eq.symm Z I
   exact ZF.cardinal_not_le_member_l I Z card ik (ZF.exists_compositionInjection Z I kp.1 pi)
 
 /-- 只排除一个指定基数的后继等于 κ，就可控制所有大小不超过它的底集。 -/
@@ -37,14 +37,14 @@ theoremₛ GCH_d.below_l (hw : M.IsOmega ω) (hg : GCH_d I) (card : M.IsCardinal
     (inf : M.IsInfiniteCardinal I ω q) (qk : M.mem q κ) (gap : ¬ M.IsHartogsNumber I κ q)
     {S T} (sq : M.CardinalLessOrEqual I S q) (power : M.IsPowerSetOf T S) :
     ∃ i, M.mem i κ ∧ M.CardinalLessOrEqual I T i := by
-  obtain_dep ⟨P, t, _, pow, next, bij⟩ := ZF.gch_power_l I Z hg hw inf
+  haveₛ⟨P, t, _, pow, next, bij⟩ := ZF.gch_power_l I Z hg hw inf
   have tk : M.mem t κ := by
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP Z) next.1 card.1 with same | lt | gt
     · exact (gap (same ▸ next)).elim
     · exact lt
     · exact (ZF.cardinal_not_le_member_l I Z card qk ((next.2 κ card.1).mp gt)).elim
-  obtain_dep ⟨_, inj⟩ := sq
-  obtain_dep ⟨_, g⟩ := fillₛ ZF.power_injection_l via []
+  haveₛ⟨_, inj⟩ := sq
+  haveₛ⟨_, g⟩ := ZF.power_injection_l via []
   exact ⟨t, tk, ZF.exists_compositionInjection Z I g bij.1⟩
 
 theoremₛ GCH_d.limit_l (hw hg card)
@@ -52,7 +52,7 @@ theoremₛ GCH_d.limit_l (hw hg card)
     M.IsStrongLimitCardinal I κ := by
   apply ZF.strong_limit_of_powers_l I Z card.1
   intro a ak P pow
-  obtain_dep ⟨q, qk, inf, aq, _⟩ := ZF.common_cardinal_l I Z card.1 wk ak ak
+  haveₛ⟨q, qk, inf, aq, _⟩ := ZF.common_cardinal_l I Z card.1 wk ak ak
   exact hg.below_l I Z hw card inf qk (limit q inf.1) aq pow
 
 end YesMetaZFC.SetTheory

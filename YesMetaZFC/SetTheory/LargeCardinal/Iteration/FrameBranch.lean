@@ -35,30 +35,30 @@ theoremₛ It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → F
     ∃ B, It_branch_d ω (U 0) B ∧ ∀ x, M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := by
   letₛ B := ⟪x ∈ ω | Tg_even_d[n, (idx 7)] (f, ⌜U 0⌝ₛ, x)⟫ with bs
   have bound {x} (hx : Tg_even_d (idx 7) f (U 0) x) : M.mem x ω := by
-    obtain_dep ⟨v,_,_,_,_,edge⟩ := hx
+    haveₛ⟨v,_,_,_,_,edge⟩ := hx
     exact (fillₛ tree.diagram.order.bound via []).1
   have iff x : M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := (bs x).trans
     (⟨And.right,fun hx => ⟨bound hx,hx⟩⟩)
   have keep {i s} {v : Fin (n+1) → M.Domain} (hs : Rd_entry_d i s f) (code : Rt_tuple_d v s)
       {x y} (xy : Rd_entry_d x y (v (idx 8))) : Rd_entry_d x y (U 0) := by
-    obtain_dep ⟨p,pair,hp⟩ := xy
+    haveₛ⟨p,pair,hp⟩ := xy
     exact ⟨p,pair,(columns 0 p).mpr ⟨v,i,s,hs,code,hp⟩⟩
   refine ⟨B,⟨fun x hx => bound ((iff x).mp hx),?_,?_,?_⟩,iff⟩
   · intro x y hx hy
-    obtain_dep ⟨v,i,s,hs,ps,xv⟩ := (iff x).mp hx
-    obtain_dep ⟨w,j,t,ht,pt,yw⟩ := (iff y).mp hy
-    obtain_dep ⟨k,r,z,hr,pr,vz,wz⟩ := h.merge i j s t v w hs ht ps pt
+    haveₛ⟨v,i,s,hs,ps,xv⟩ := (iff x).mp hx
+    haveₛ⟨w,j,t,ht,pt,yw⟩ := (iff y).mp hy
+    haveₛ⟨k,r,z,hr,pr,vz,wz⟩ := h.merge i j s t v w hs ht ps pt
     have vh := keep hr pr (vz.2.2.2 (v (idx 7))
       ((h.read_l hZF v hs ps).tree.diagram.order.refl _ (heads i s v hs ps).predecessor_mem))
     have wh := keep hr pr (wz.2.2.2 (w (idx 7))
       ((h.read_l hZF w ht pt).tree.diagram.order.refl _ (heads j t w ht pt).predecessor_mem))
     balance [tree.diagram.order.chain, tree.diagram.order.trans]
   · intro x y xy hy
-    obtain_dep ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
+    haveₛ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
     exact (iff x).mpr ⟨v,i,s,hs,ps,(fillₛ tree.diagram.order.trans via [])⟩
   · intro i hi
     chaseₛ [h.function] at i as ⟨s,_,hs⟩
-    obtain_dep ⟨v,code,frame⟩ := h.rows i s hs
+    haveₛ⟨v,code,frame⟩ := h.rows i s hs
     haveₛ succ := heads via []
     have hv := tree.omega.transitive (ZF.modelsKP hZF) _ frame.finite _ succ.predecessor_mem
     exact ⟨v (idx 7),(iff _).mpr ⟨v,i,s,hs,code,tree.diagram.order.refl _ hv⟩,

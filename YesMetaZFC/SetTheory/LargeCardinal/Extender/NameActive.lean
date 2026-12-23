@@ -78,11 +78,11 @@ theoremₛ eg_active_formula_l :
   have wc := hw.subset_limitOrdinal k (crit.limit_l Z emb)
   have wx := ((ht ω).mp (KP.ordinal_mem_transitive_of_subset_l k (hw.isOrdinal k) crit.ordinal
     wc lim.1.transitive ((ht d).mpr ⟨crit.source,crit.ordinal⟩))).1
-  obtain_dep ⟨ask,ask'⟩ := fillₛ eg_request_formula_l via [agree.index, agree.sub]
+  haveₛ⟨ask,ask'⟩ := eg_request_formula_l via [agree.index, agree.sub]
   let rel := fun (p : N.Domain) x => Eg_denote_d ω V j d χ C p.val x
-  obtain_dep ⟨seq,seq'⟩ := eg_tuple_formula_l Z (name := rel) dst read src.transitive wx crit.source iw id'
-  obtain_dep ⟨val,val'⟩ := eg_valid_formula_l Z (name := rel) dst read src.transitive wx crit.source iw id' hw lim ht
-  obtain_dep ⟨ψ,test⟩ := eg_query_formula_l Z hs ρ P r i₀ i₁ D G ask seq val
+  haveₛ⟨seq,seq'⟩ := eg_tuple_formula_l Z (name := rel) dst read src.transitive wx crit.source iw id'
+  haveₛ⟨val,val'⟩ := eg_valid_formula_l Z (name := rel) dst read src.transitive wx crit.source iw id' hw lim ht
+  haveₛ⟨ψ,test⟩ := eg_query_formula_l Z hs ρ P r i₀ i₁ D G ask seq val
   refine ⟨ψ,fun p t a x pa tx => ?_⟩
   apply (test p t).trans
   haveₛ valid := val' .. a.property x.property pa tx
@@ -92,7 +92,7 @@ theoremₛ eg_active_formula_l :
   apply Iff.trans _ (fillₛ trace.recognize_l via [x.property]).symm
   have hit (u z : N.Domain) (uv : M.mem u.val V) (s : U.Domain) (zs : rel z s.val) :
       ask.denote ρ z u ↔ Eg_test_d j s.val u.val := by
-    obtain_dep ⟨y,_,uy⟩ := emb.inject.1.2.2 u.val (agree.sub _ uv)
+    haveₛ⟨y,_,uy⟩ := emb.inject.1.2.2 u.val (agree.sub _ uv)
     exact (fillₛ ask' .. zs uv uy).trans (Eg_test_d.image_l Z emb uy).symm
   have member (z : N.Domain) (s : U.Domain) (zs : rel z s.val) :
       (G.denote σ z t ∧ ¬ G.denote σ t z) ↔ M.mem s.val x.val :=
@@ -103,14 +103,14 @@ theoremₛ eg_active_formula_l :
     refine ⟨u.val,uv,(hit u p uv a pa).mp up,?_⟩
     intro s sx tuple
     let b : U.Domain := ⟨s,sx⟩
-    obtain_dep ⟨z,zs⟩ := read.onto b
+    haveₛ⟨z,zs⟩ := read.onto b
     have holds := all z ((read.domain z).mpr ⟨b,zs⟩) ((seq' z s sx zs).mpr tuple)
     exact (member z b zs).symm.trans (holds.trans (hit u z uv b zs))
   · rintro ⟨u,uv,up,all⟩
     let v : N.Domain := ⟨u,tw _ (ρ.bound 1).property _ uv⟩
     refine ⟨v,uv,(hit v p uv a pa).mpr up,?_⟩
     intro z dz hs'
-    obtain_dep ⟨s,zs⟩ := (read.domain z).mp dz
+    haveₛ⟨s,zs⟩ := (read.domain z).mp dz
     haveₛ holds := all .. s.property ((seq' z s.val s.property zs).mp hs')
     exact (member z s zs).trans (holds.trans (hit v z uv s zs).symm)
 

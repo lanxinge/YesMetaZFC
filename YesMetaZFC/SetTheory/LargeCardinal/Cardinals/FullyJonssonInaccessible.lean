@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.FullyJonssonPointAbsolute
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 不可达性在完整幂集秩层中的精确读取
 
@@ -60,7 +61,7 @@ theoremₛ fj_regular_absolute_l .. (ρ kt hk) :
   haveₛ subκ := ZF.v_ordinal_subset_l via []
   have graphs {μ f} (sub : M.MemberSubset μ κ) (cf : M.IsCofinalOrdinalSequence I f μ κ) :
       M.mem f P ∧ ∃ A, M.mem A P ∧ M.IsRangeOf I A f := by
-    obtain_dep ⟨A, rangeA, _⟩ := cf.2.2.1.2.2
+    haveₛ⟨A, rangeA, _⟩ := cf.2.2.1.2.2
     exact ⟨fj_graph_power_l hZF limit rank power (fun x hx => subκ x (sub x hx)) subκ cf.isSetFunctionFromTo,
       A, (power A).mpr (fun x hx => subκ x ((cf.range_isCofinalSubset hZF.1 rangeA).2.1 x hx)), rangeA⟩
   simp only [Formula.isRegularCardinal, Formula.isCofinality, Formula.satisfies_conj_iff,
@@ -77,13 +78,13 @@ theoremₛ fj_regular_absolute_l .. (ρ kt hk) :
     · exact .inl (hZF.1.eq_of_same_members κ μ eq)
     · exact .inr lt
     · have subμ := limit.1.transitive μ gt
-      obtain_dep ⟨hg, range⟩ := graphs subμ cg
+      haveₛ⟨hg, range⟩ := graphs subμ cg
       rcases minimal ⟨μ, (power μ).mpr (fun x hx => subκ x (subμ x hx))⟩ ⟨⟨g, hg⟩, cg, range⟩ with eq | lt
       · exact .inl (hk.symm.trans (congrArg Subtype.val eq))
       · exact .inr (hk ▸ lt)
   · intro regular
-    obtain_dep ⟨f, cf⟩ := regular.2.1
-    obtain_dep ⟨hf, range⟩ := graphs (fun _ h => h) cf
+    haveₛ⟨f, cf⟩ := regular.2.1
+    haveₛ⟨hf, range⟩ := graphs (fun _ h => h) cf
     refine ⟨regular.1, ⟨⟨f, hf⟩, cf, range⟩, ?_⟩
     rintro μ ⟨g, cg, _⟩
     exact (regular.2.2 μ.val ⟨g.val, cg⟩).imp (fun eq => Subtype.ext (hk.trans eq))
@@ -111,12 +112,12 @@ theoremₛ fj_strong_limit_absolute_l .. (ρ kt hk) :
     have haq : (N).mem ⟨a, haP⟩ (kt.eval ρ) := by
       change M.mem a (kt.eval ρ).val
       exact hk.symm ▸ ha
-    obtain_dep ⟨⟨f, hf⟩, no⟩ := small ⟨a, haP⟩ haq ⟨Q, hQP⟩ hQ
+    haveₛ⟨⟨f, hf⟩, no⟩ := small ⟨a, haP⟩ haq ⟨Q, hQP⟩ hQ
     refine ⟨⟨f.val, hf⟩, fun ⟨g, hg⟩ => ?_⟩
     exact no ⟨⟨g, fj_graph_power_l hZF limit rank power ((power Q).mp hQP) subκ hg.1.1⟩, hg⟩
   · intro strong
     refine ⟨strong.1, fun a ha Q hQ => ?_⟩
-    obtain_dep ⟨⟨f, hf⟩, no⟩ := strong.2 a.val (hk ▸ ha) Q.val hQ
+    haveₛ⟨⟨f, hf⟩, no⟩ := strong.2 a.val (hk ▸ ha) Q.val hQ
     exact ⟨⟨⟨f, fj_graph_power_l hZF limit rank power ((power Q.val).mp Q.property) subκ hf.1⟩, hf⟩,
       fun ⟨g, hg⟩ => no ⟨g.val, hg⟩⟩
 

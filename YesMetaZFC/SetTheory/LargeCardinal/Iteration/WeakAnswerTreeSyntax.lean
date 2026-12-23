@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.WeakAnswer
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.WeakBranch
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.SystemSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原树枝、带标号系统与规范极限的纯公式
 
@@ -99,19 +100,19 @@ theoremₛ wi_limit_tree_sat_l .. (η ω B T Q G c N W P) :
   iterate 6 (refine (Formula.satisfies_exists_iff _ _).trans (exists_congr fun _ => ?_))
   repeat rw [Formula.satisfies_conj_iff]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_)))))
-  · rw [it_system_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [it_system_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
   · iterate 2 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
     rw [Formula.satisfies_iff_iff]; repeat rw [Formula.satisfies_conj_iff]
     rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1, rd_entry0_sat_l hZF.1]
-    (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [di_limit_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [smem_sat_l I]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)])
-  · rw [it_cone_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)])
+    (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [di_limit_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [smem_sat_l I]; (repeat rw [Definitional.Term.eval_weaken])
+  · rw [it_cone_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken])
   · iterate 2 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
     rw [Formula.satisfies_iff_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       rd_entry0_sat_l hZF.1, it_project_sat_l hZF.1]
-    (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [wf_rel_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)])
+    (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [wf_rel_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken])
 
 end
 
@@ -141,16 +142,16 @@ theoremₛ di_elementary_sat_l {d} (hE η)
   iterate 8 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
   rw [Formula.satisfies_imp_iff, Formula.satisfies_imp_iff, Formula.satisfies_imp_iff,
     di_stage_sat_l I hE, di_stage_sat_l I hE, rd_entry0_sat_l hE]
-  repeat rw [Definitional.Term.eval_weaken (ℳ := M)]
+  repeat rw [Definitional.Term.eval_weaken]
   refine imp_congr Iff.rfl (imp_congr Iff.rfl (imp_congr Iff.rfl ?_))
   refine (Formula.satisfies_exists_iff _ _).trans (exists_congr fun _ => ?_)
   rw [Formula.satisfies_conj_iff]
   refine and_congr ?_ ?_
-  · rw [smap_sat_l I hE]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [smap_sat_l I hE]; (repeat rw [Definitional.Term.eval_weaken]); rfl
   · iterate 2 (refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_))
     rw [Formula.satisfies_iff_iff]; repeat rw [Formula.satisfies_conj_iff]
     rw [Formula.satisfies_mem_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE, rd_entry0_sat_l hE]
-    (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+    (repeat rw [Definitional.Term.eval_weaken]); rfl
 
 end
 
@@ -235,7 +236,7 @@ theoremₛ wi_chain_past_l {ω D H} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
     (fun _ empty i _ _ _ _ _ _ _ _ hi => (empty i hi).elim) (by
       intro k hk ih j succ i T Q G P U Q' G' P' hij first last
       chaseₛ [(fn0_function_l (ZF.modelsKP hZF) fn)] at k as ⟨s, _, ks⟩
-      obtain_dep ⟨V, Q₀, G₀, P₀, quad⟩ := rows k s ks
+      haveₛ⟨V, Q₀, G₀, P₀, quad⟩ := rows k s ks
       have mid : Wi_at_d H k V Q₀ G₀ P₀ := ⟨s, ks, quad⟩
       have tail := step k j V Q₀ G₀ P₀ U Q' G' P' succ mid last
       rcases (succ i).mp hij with lt | eq
@@ -243,7 +244,7 @@ theoremₛ wi_chain_past_l {ω D H} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
       · have eq := hZF.1.eq_of_same_members i k eq
         balance via [])
   intro i j T Q G P U Q' G' P' hij first last
-  obtain_dep ⟨s, js, quad⟩ := last
+  haveₛ⟨s, js, quad⟩ := last
   exact all j (fn.bound_l js).1 i T Q G P U Q' G' P' hij first ⟨s, js, quad⟩
 
 end
@@ -353,17 +354,17 @@ theoremₛ wi_success_tree_sat_l .. (η ω α t B Q G) :
   repeat rw [Formula.satisfies_conj_iff]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_
     (and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_)))))))
-  · rw [KP.succ0_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [wi_tree_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [rd_entry0_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [it_branch_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [it_wf_branch_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [wi_limit_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [wi_limit_tree_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
-  · rw [it_map_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken (ℳ := M)]); rfl
+  · rw [KP.succ0_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [wi_tree_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [rd_entry0_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [it_branch_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [it_wf_branch_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [wi_limit_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [wi_limit_tree_sat_l hZF]; (repeat rw [Definitional.Term.eval_weaken]); rfl
+  · rw [it_map_sat_l hZF.1]; (repeat rw [Definitional.Term.eval_weaken]); rfl
   · refine (Formula.satisfies_forall_iff _ _).trans (forall_congr' fun _ => ?_)
     rw [Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff, rd_entry0_sat_l hZF.1]
-    repeat rw [Definitional.Term.eval_weaken (ℳ := M)]
+    repeat rw [Definitional.Term.eval_weaken]
     (repeat rw [Definitional.Term.eval_newest (ℳ := M)])
 
 /-! ## 强迭代应答的总公式

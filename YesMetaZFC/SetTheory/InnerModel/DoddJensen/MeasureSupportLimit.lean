@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureSupportEdge
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限支撑给出规范直极限良基
 
@@ -31,9 +32,9 @@ include h hw sample zero so
 private theoremₛ labeled_edge_l {i a Y N c R p x y t u} (si : Dj_at_d Q K V i a Y N c R)
     (op : It_map_d G o i p) (tx : Dj_label_d z ω κ X K i a p x t) (uy : Dj_label_d z ω κ X K i a p y u)
     (xy : M.mem x y) : ∃ H, M.mem H U ∧ Nm_edge_d z H t u := by
-  obtain_dep ⟨n, hn, P, px, A, _, s, A', ts, sp, fa, ss, aa, sx⟩ := tx
-  obtain_dep ⟨m, hm, D, dx, B, _, v, B', uv, sd, fb, vv, bb, vy⟩ := uy
-  obtain_dep ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ :=
+  haveₛ⟨n, hn, P, px, A, _, s, A', ts, sp, fa, ss, aa, sx⟩ := tx
+  haveₛ⟨m, hm, D, dx, B, _, v, B', uv, sd, fb, vv, bb, vy⟩ := uy
+  haveₛ⟨l, e, q, r, hl, seeds, fq, fr, cs, cv, cover⟩ :=
     ss.merge_l z hw (h.stages i a Y N c R si).1.ordinal hn hm vv
   exact h.measure_edge_l Z hw sample zero so si op hl hn hm sp sd px dx fa fb aa bb
     ts uv seeds.1 seeds.2.1 fq fr cs cv cover (.inl ⟨e, seeds, fun _ => ⟨s, v, x, y, cs, cv, sx, vy, xy⟩⟩)
@@ -46,12 +47,12 @@ theoremₛ sample_limit_wf_l {A p H R q c C S E}
   have ord := h.diagram.order.ordinal
   have origin i (hi : M.mem i α) := h.map_l ho hi
     ((ord.compare_eq_l z.1 ho hi).imp_right fun t => t.resolve_right (zero i))
-  obtain_dep ⟨D, hQ⟩ := it_model_family_l k h.diagram.model_function h.diagram.model_domain
+  haveₛ⟨D, hQ⟩ := it_model_family_l k h.diagram.model_function h.diagram.model_domain
   obtainₛ J, ran := ⟪ranₛ(K)⟫ via h.index_function, h.index_domain
   obtainₛ ℓ, un := ⟪⋃J⟫
   have ol := Structure.IsOrdinal.of_union k un (fun a ha => by
-    obtain_dep ⟨i, ia⟩ := (ran a).mp ha
-    obtain_dep ⟨Y, N, d, T, si⟩ := h.at_index_l ia
+    haveₛ⟨i, ia⟩ := (ran a).mp ha
+    haveₛ⟨Y, N, d, T, si⟩ := h.at_index_l ia
     exact (h.stages i a Y N d T si).1.ordinal)
   let ρ : Env M 7 := ⟨fun i => [ω,κ,X,K,G,o,q].get i, fun _ => κ⟩
   let φ : BinarySchema 7 := ⟨closedₛ dj_limit_label_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
@@ -59,35 +60,35 @@ theoremₛ sample_limit_wf_l {A p H R q c C S E}
   have sat B t : φ.denote ρ B t ↔ Dj_limit_label_d z ω κ X K G o q B t := readₛ dj_limit_label_sat_l z ..
   refine nm_labeled_wf_l Z (X := X) hw ol sample φ ρ ?_ ?_ ?_
   · intro B bc
-    obtain_dep ⟨u, ub⟩ := (lim.range B).mp bc
-    obtain_dep ⟨i, x, hi, ux, d, Y, T, id, dy, xy⟩ := (sys.tags.nodes u).mp (lim.projection.bound_l ub).1
-    obtain_dep ⟨a, Y', N, d', T', si⟩ := h.at_l hi
+    haveₛ⟨u, ub⟩ := (lim.range B).mp bc
+    haveₛ⟨i, x, hi, ux, d, Y, T, id, dy, xy⟩ := (sys.tags.nodes u).mp (lim.projection.bound_l ub).1
+    haveₛ⟨a, Y', N, d', T', si⟩ := h.at_l hi
     have eq := h.diagram.model_function.2 i d d' id si.2.2.1
     subst d'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M dy ((smdl0_iff_l k).mp si.2.2.2).1
-    obtain_dep ⟨g, og⟩ := origin i hi
-    obtain_dep ⟨t, tag⟩ := fillₛ h.supported_l via [z]
+    haveₛ⟨g, og⟩ := origin i hi
+    haveₛ⟨t, tag⟩ := h.supported_l via [z]
     exact ⟨t, (sat B t).mpr ⟨u, i, x, a, g, ub, ux, si.1, og, tag⟩⟩
   · intro B t bt
-    obtain_dep ⟨_, i, _, a, _, _, _, ia, _, n, hn, P, _, f, _, s, _, tag, sp, ff, seeds, _⟩ := (sat B t).mp bt
+    haveₛ⟨_, i, _, a, _, _, _, ia, _, n, hn, P, _, f, _, s, _, tag, sp, ff, seeds, _⟩ := (sat B t).mp bt
     have sub : M.MemberSubset a ℓ := fun x hx => (un x).mpr ⟨a, (ran a).mpr ⟨i, ia⟩, hx⟩
     exact ⟨f, s, n, tag, hn, seeds.1.mono_target_l sub, fun w fw =>
       ff.2.1 w ((sp w).mpr (fn0_function_l k fw))⟩
   · intro B D t u bd bt du
-    obtain_dep ⟨v, i, x, a, g, vb, vx, ia, og, tx⟩ := (sat B t).mp bt
-    obtain_dep ⟨w, j, y, b, f, wd, wy, jb, of', uy⟩ := (sat D u).mp du
-    obtain_dep ⟨l, v', w', vl, wl, vv, ww⟩ := sys.system.common_l
+    haveₛ⟨v, i, x, a, g, vb, vx, ia, og, tx⟩ := (sat B t).mp bt
+    haveₛ⟨w, j, y, b, f, wd, wy, jb, of', uy⟩ := (sat D u).mp du
+    haveₛ⟨l, v', w', vl, wl, vv, ww⟩ := sys.system.common_l
       (lim.projection.bound_l vb).1 (lim.projection.bound_l wd).1
-    obtain_dep ⟨x', vx', _⟩ := sys.tags.label_l vl
-    obtain_dep ⟨y', wy', _⟩ := sys.tags.label_l wl
-    obtain_dep ⟨_, _, r, ir, xx⟩ := (fillₛ sys.arrows .. vx vx').mp vv
-    obtain_dep ⟨_, _, s, js, yy⟩ := (fillₛ sys.arrows .. wy wy').mp ww
+    haveₛ⟨x', vx', _⟩ := sys.tags.label_l vl
+    haveₛ⟨y', wy', _⟩ := sys.tags.label_l wl
+    haveₛ⟨_, _, r, ir, xx⟩ := (fillₛ sys.arrows .. vx vx').mp vv
+    haveₛ⟨_, _, s, js, yy⟩ := (fillₛ sys.arrows .. wy wy').mp ww
     have hl := (sys.tags.projection.bound_l vl).2
-    obtain_dep ⟨a', Y, N, d, T, sl⟩ := h.at_l hl
-    obtain_dep ⟨_, _, src⟩ := h.stages l a' Y N d T sl
-    obtain_dep ⟨Y₁, N₁, d₁, T₁, si⟩ := h.at_index_l ia
-    obtain_dep ⟨Y₂, N₂, d₂, T₂, sj⟩ := h.at_index_l jb
-    obtain_dep ⟨p', op⟩ := origin l hl
+    haveₛ⟨a', Y, N, d, T, sl⟩ := h.at_l hl
+    haveₛ⟨_, _, src⟩ := h.stages l a' Y N d T sl
+    haveₛ⟨Y₁, N₁, d₁, T₁, si⟩ := h.at_index_l ia
+    haveₛ⟨Y₂, N₂, d₂, T₂, sj⟩ := h.at_index_l jb
+    haveₛ⟨p', op⟩ := origin l hl
     have atom := (di_mem_at_l sys.system lim raw.2.2.2.2.1 vb wd vl wl vv ww).mp bd
     have xy := (dj_tag_mem_l k sys.tags hQ sl.2.2.1 src.2 vx' wy' vl wl).mp atom
     balance [h.labeled_edge_l, h.label_image_l]

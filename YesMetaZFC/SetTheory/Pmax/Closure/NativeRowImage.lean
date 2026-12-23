@@ -29,26 +29,26 @@ theoremₛ cl_countable_rows_image_l (K k e ei full)
   have entry x y A := image_entry_iff_l e ei full (KP.exists_pair k) K.1 x y A
   have value {G i : W.Domain} (gf : W.IsSetFunction I G) {y : M.Domain} (iy : Rd_entry_d (e i) y (e G)) :
       ∃ x, Rd_entry_d i x G ∧ e x = y := by
-    obtain_dep ⟨j,x,jx,ej,ex⟩ := (image_entries_l e full gf.1 (e i) y).mp iy
+    haveₛ⟨j,x,jx,ej,ex⟩ := (image_entries_l e full gf.1 (e i) y).mp iy
     have eq := ei ej
     exact ⟨x,eq ▸ jx,ex⟩
-  obtain_dep ⟨⟨ff,fd,nf,nd,jf,jd,valid,links,un⟩,f,fi⟩ := rows
+  haveₛ⟨⟨ff,fd,nf,nd,jf,jd,valid,links,un⟩,f,fi⟩ := rows
   haveₛ af := cl_fn_domain_image_l via [fd]
   haveₛ an := cl_fn_domain_image_l via [nd]
   haveₛ aj := cl_fn_domain_image_l via [jd]
   have hcount := image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full ((co_inj0_iff_l k).mp fi)
   refine ⟨⟨af.1,af.2,an.1,an.2,aj.1,aj.2,?_,?_,?_⟩,e f,(co_inj0_iff_l K).mpr hcount⟩
   · intro i r ir
-    obtain_dep ⟨i,r,entryF,rfl,rfl⟩ := (image_entries_l e full ff.1 i r).mp ir
-    obtain_dep ⟨p,v,ip,tag,cert,iy,il⟩ := valid i r entryF
+    haveₛ⟨i,r,entryF,rfl,rfl⟩ := (image_entries_l e full ff.1 i r).mp ir
+    haveₛ⟨p,v,ip,tag,cert,iy,il⟩ := valid i r entryF
     exact_pack ⟨e p,fun j => e (v j),(entry i p E).mp ip,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
       by balance [Iff.mp, cl_limit_record_image_l] ,(entry i (v 12) N).mp iy,(entry i (v 15) J).mp il⟩
   · intro i j Y U L V ij iy il ju jv
-    obtain_dep ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
-    obtain_dep ⟨j,U,jU,rfl,rfl⟩ := (image_entries_l e full nf.1 j U).mp ju
+    haveₛ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
+    haveₛ⟨j,U,jU,rfl,rfl⟩ := (image_entries_l e full nf.1 j U).mp ju
     obtain ⟨L,iL,rfl⟩ := value jf il
     obtain ⟨V,jV,rfl⟩ := value jf jv
-    obtain_dep ⟨yU,tr,⟨f,fU,fi⟩,p,r,rU,T,tU,g,gU,v,ip,hc,tag,cert,vy,vl⟩ := links i j Y U L V (mem.mp ij) iY iL jU jV
+    haveₛ⟨yU,tr,⟨f,fU,fi⟩,p,r,rU,T,tU,g,gU,v,ip,hc,tag,cert,vy,vl⟩ := links i j Y U L V (mem.mp ij) iY iL jU jV
     let ρ : Env W 3 := ⟨fun i => [L,Y,V].get i,fun _ => L⟩
     let σ : Env W 4 := ⟨fun i => [ω,T,g,p].get i,fun _ => ω⟩
     have tr' : Co_ns_trace0_d (e L) (e Y) (e V) := by transferₛ from tr via e
@@ -61,10 +61,10 @@ theoremₛ cl_countable_rows_image_l (K k e ei full)
     constructor
     · intro hx
       obtain ⟨y,hy,rfl⟩ := (full X x).mp hx
-      obtain_dep ⟨i,iw,Y,iy,hy⟩ := (un y).mp hy
+      haveₛ⟨i,iw,Y,iy,hy⟩ := (un y).mp hy
       exact ⟨e i,mem.mpr iw,e Y,(entry i Y N).mp iy,mem.mpr hy⟩
     · rintro ⟨i,iw,Y,iy,xY⟩
-      obtain_dep ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
+      haveₛ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
       obtain ⟨y,hy,rfl⟩ := (full Y x).mp xY
       balance [mem.mpr]
 

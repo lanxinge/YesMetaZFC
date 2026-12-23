@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.ZFC.Pure.PureKuratowskiProject
 import YesMetaZFC.Model.ZFC.Pure.PureRelationDefinitions
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 笛卡尔积、映射及映射收集的纯定义
 
@@ -61,13 +62,13 @@ theoremₛ mapping_spec (hℳ : Theory.Models ℳ theory) (function source targe
     refine ⟨hFunction, extensionality hℳ source domain (fun input =>
       (hSource input).trans (hDomain input).symm), ?_⟩
     intro output hOutput
-    obtain_dep ⟨input, hPair⟩ := (hRange output).mp hOutput
-    obtain_dep ⟨value, hValue, hGraph⟩ := hTarget input ((hSource input).mpr ⟨output, hPair⟩)
+    haveₛ⟨input, hPair⟩ := (hRange output).mp hOutput
+    haveₛ⟨value, hValue, hGraph⟩ := hTarget input ((hSource input).mpr ⟨output, hPair⟩)
     balance [hFunction.2]
   · rintro ⟨hFunction, rfl, hTarget⟩
     refine ⟨hFunction, hDomain, ?_⟩
     intro input hInput
-    obtain_dep ⟨output, hPair⟩ := (hDomain input).mp hInput
+    haveₛ⟨output, hPair⟩ := (hDomain input).mp hInput
     balance via []
 
 noncomputable def cartesianBody : Formula ℒ [] [setSort, setSort, setSort] :=
@@ -118,14 +119,14 @@ theoremₛ exists_output (hℳ)
     cases args with | cons left tail =>
     cases tail with | cons right tail =>
     cases tail
-    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    haveₛ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) left right
     exact ⟨output, (cartesian_correct output left right).mpr hOutput⟩
   | mappingCollection =>
     cases args with | cons source tail =>
     cases tail with | cons target tail =>
     cases tail
-    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_functionSpace
+    haveₛ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_functionSpace
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) source target
     exact ⟨output, (mappingCollection_correct output source target).mpr hOutput⟩
 
@@ -134,7 +135,7 @@ theoremₛ functional (hℳ)
     .. (primitive args) :
     ∃ output : Carrier ℳ, (graph primitive).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (graph primitive).satisfies (templateEnv (.cons other args)) → other = output := by
-  obtain_dep ⟨output, hOutput⟩ := exists_output hℳ primitive args
+  haveₛ⟨output, hOutput⟩ := exists_output hℳ primitive args
   exact ⟨output, hOutput, fun other hOther =>
     PureFunctionDefinitions.comprehension_unique hℳ (body primitive) args other output hOther hOutput⟩
 

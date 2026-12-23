@@ -28,11 +28,11 @@ theoremₛ index_label_l {ξ} (xb : M.mem ξ b) :
   have fn := h.arrow_function_l oj so sj
   have st := (h.stages o κ X U c R so).1
   have dst := (h.stages j b Y W d S sj).1
-  obtain_dep ⟨a, oa, lx⟩ := st.level
-  obtain_dep ⟨_, _, ly⟩ := dst.level
-  obtain_dep ⟨_, n, hn, P, px, g, gx, s, g', _, sp, fg, ss, gg, sx⟩ :=
-    (fillₛ h.supported_l via [ja_value_trans_l (ZF.models_kpi_l Z) ly b dst.index ξ xb])
-  obtain_dep ⟨F, fx, ff, agree⟩ := ja_retarget_l Z oa lx px st.index st.limit_l.2.1 gx fg
+  haveₛ⟨a, oa, lx⟩ := st.level
+  haveₛ⟨_, _, ly⟩ := dst.level
+  haveₛ⟨_, n, hn, P, px, g, gx, s, g', _, sp, fg, ss, gg, sx⟩ :=
+    h.supported_l via [ja_value_trans_l (ZF.models_kpi_l Z) ly b dst.index ξ xb]
+  haveₛ⟨F, fx, ff, agree⟩ := ja_retarget_l Z oa lx px st.index st.limit_l.2.1 gx fg
   chaseₛ [fn] at F as ⟨F', _, FF⟩
   chaseₛ [fn] at P as ⟨P', _, pp⟩
   let η (P κ g F : M.Domain) : Env M 4 := ⟨Fin.cases P (Fin.cases κ (Fin.cases g (fun _ => F))), fun _ => P⟩

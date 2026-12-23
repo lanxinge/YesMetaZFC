@@ -29,7 +29,7 @@ theoremₛ Dj_present_d.choice_l {γ ε L P}
   have sub : M.MemberSubset A Y := fun y ya => ((ran y).mp ya).elim fun _ xy => fn.output_mem_of_pairMember xy
   constructor
   · intro n h hg φ d c
-    obtain_dep ⟨S, cs, read⟩ := (pool.stock_l Z).trace_l Z cy sub h hg d c
+    haveₛ⟨S, cs, read⟩ := (pool.stock_l Z).trace_l Z cy sub h hg d c
     exact ⟨S, full S (fun i hi => ((read i).mp hi).1) cs, read⟩
   intro n h hg t ht φ d c
   let θ : Delta0UnarySchema n := {
@@ -37,21 +37,21 @@ theoremₛ Dj_present_d.choice_l {γ ε L P}
       .conj (.mem .newest t.weaken) φ
     delta0 := deltaₛ .conj (.mem ..) d }
   have ec := (Formula.existsMem_freeClosed t φ).mpr ⟨ht, c⟩
-  obtain_dep ⟨S, cs, read⟩ := (pool.stock_l Z).trace_l Z cy sub h hg (.existsMem t d) ec
+  haveₛ⟨S, cs, read⟩ := (pool.stock_l Z).trace_l Z cy sub h hg (.existsMem t d) ec
   have sk : M.MemberSubset S κ := fun i hi => ((read i).mp hi).1
-  obtain_dep ⟨g, gg, sel⟩ := s.select_l Z lev cy cv ran pool h hg cs sk θ (by
+  haveₛ⟨g, gg, sel⟩ := s.select_l Z lev cy cv ran pool h hg cs sk θ (by
     intro i is' x y iy xy
     let ρ : Env M n := ⟨x, fun _ => i⟩
     let η : Env M n := ⟨y, fun _ => i⟩
     have ysat : Formula.satisfies η (Formula.existsMem t φ) :=
       (dj_point_env_l (fun r => ((pool.2 _).mp (hg r)).1) (sk i is') y iy _).mp ((read i).mp is').2
     have xsat := (s.delta_l Z (.existsMem t d) ec ρ η xy).mpr ysat
-    obtain_dep ⟨u, ut, val⟩ := (Formula.satisfies_existsMem_iff ..).mp xsat
+    haveₛ⟨u, ut, val⟩ := (Formula.satisfies_existsMem_iff ..).mp xsat
     have tl : M.mem (t.eval ρ) L := by
       cases t with
       | bound l => exact fn.input_mem_of_pairMember (xy l)
       | free l => cases ht
-    obtain_dep ⟨_, _, lx⟩ := s.level
+    haveₛ⟨_, _, lx⟩ := s.level
     refine ⟨u, ja_value_trans_l K lx _ tl u ut, ?_⟩
     simp only [θ, schema_read, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken]

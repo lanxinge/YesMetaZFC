@@ -23,7 +23,7 @@ theoremₛ standard_iff_m {E : Nat → Nat → Nat → Prop} (p : Nat → Nat)
   | succ n ih =>
     constructor
     · intro h
-      obtain_dep ⟨a, ha, he⟩ := last_m (n := n) hPA h
+      haveₛ⟨a, ha, he⟩ := last_m (n := n) hPA h
       rw [←(ih a).mp ha] at he
       balance [step]
     · intro h

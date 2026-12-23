@@ -149,12 +149,12 @@ theoremₛ co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q}
     (carrier : ∀ r, Rd_entry_d r p R → Nonempty (Co_pmax_condition_d Z ω Ω z r)) :
     ∃ r, Kh_counted_in_d X ω r ∧ r ≠ p ∧ Rd_entry_d r p R ∧
       (Rd_entry_d r α V ∨ Rd_entry_d r α W) ∧ ∃ D : Co_pmax_condition_d Z ω Ω z r, M.mem α D.k.val := by
-  obtain_dep ⟨wh,fh,gh⟩ := fillₛ co_name_stage_index_l via []
+  haveₛ⟨wh,fh,gh⟩ := co_name_stage_index_l via []
   have tr : M.TransitiveSet H := ZF.h_transitive_l I Z hH
   have trH : ∀ x, Hmem_d I Ω x → ∀ y, M.mem y x → Hmem_d I Ω y :=
     fun x hx y hy => (hH y).mp (tr x ((hH x).mpr hx) y hy)
   have hc {x : M.Domain} (h : Kh_counted_in_d X ω x) : Hmem_d I Ω x := by
-    obtain_dep ⟨T,_,a,_,cover⟩ := h
+    haveₛ⟨T,_,a,_,cover⟩ := h
     exact (kc_cover_hmem_l Z hΩ wΩ).mp ⟨T,a,cover⟩
   have label {b c t : M.Domain} (h : ∃ r, M.mem r A ∧ Co_name_label_d H ω z f g r b c t) :
       Co_name_stage_bit_d (Hmem_d I Ω) A ω z f g b c t :=
@@ -175,7 +175,7 @@ theoremₛ co_name_stage_step_l {ω Ω X H A A' B z o i f g V W R p α q}
       ⟨q,(hH q).mp qH,ne,label ((codes q p).2.2.mp qp),
         dec.imp (fun h => label ((codes q α).1.mp h)) (fun h => label ((codes q α).2.1.mp h)),
         C.D,D,C.J.val,J,C.a.val,a,C.k.val,k,C.code,cl_condition_height_l Z C,high⟩
-  obtain_dep ⟨r,rh,nr,rp,rd,D₀,_,J₀,_,a₀,_,δ,_,code,height,above⟩ :=
+  haveₛ⟨r,rh,nr,rp,rd,D₀,_,J₀,_,a₀,_,δ,_,code,height,above⟩ :=
     (co_name_step_sat_l Z (fun _ h _ m => h.transitive_l m) A' ω z f g p α o i wh zv fh gh pp hα ov iv).mp
       ((elem 8 co_name_step_form_l v own).mpr sat)
   have read := co_name_stage_label_l Z hw lim wΩ hΩ hH baire sub zw index elem

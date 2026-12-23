@@ -25,11 +25,11 @@ theoremₛ two_step_eq_pick_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     intro q hq
     have hqc := below_trans_l L he.1 hq hw
     have hqd := L.trans q w d hq.1 hw.1 (name_entry_l M hx had).2 hq.2.2 hwd
-    obtain_dep ⟨r, e, f, hr, hef, hrf, hae⟩ := ((eq_force_unfold_l M hZF hx hy).mp he).2.1 a d had q hqc hqd
+    haveₛ⟨r, e, f, hr, hef, hrf, hae⟩ := ((eq_force_unfold_l M hZF hx hy).mp he).2.1 a d had q hqc hqd
     exact ⟨r, hr, (hD r).mpr ⟨hr.1, e, f, hef, hrf, hae⟩⟩
-  obtain_dep ⟨q, hq, r, t, hr, hrD, hrq, hrw⟩ := fillₛ generic_pick_l via
+  haveₛ⟨q, hq, r, t, hr, hrD, hrq, hrw⟩ := generic_pick_l via
     [proj_below_defined_l M hZF.1 C S D w, (fillₛ two_step_projection_dense_l via [hw.1])]
-  obtain_dep ⟨e, f, hef, hrf, hae⟩ := ((hD r).mp hrD).2
+  haveₛ⟨e, f, hef, hrf, hae⟩ := ((hD r).mp hrD).2
   exact_pack ⟨r, q, t, e, f, ⟨hr, fun hh => KP.mem_irrefl_d (ZF.modelsKP hZF) C (hh ▸ hr), hrw⟩,
     hrq, hq, hef, hrf, hae⟩
 

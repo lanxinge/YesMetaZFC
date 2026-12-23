@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryStep
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单测度迭代递归到首个不良基阶段
 
@@ -28,13 +29,13 @@ theoremₛ Dj_history_d.stop_l (Z : M.Models ZF) {D X U α L Q G K V β l q g a 
   let k := ZF.modelsKP Z
   have sub := long.diagram.order.ordinal.transitive α hb
   have pref := long.compare_prefix_l Z h sub
-  obtain_dep ⟨b, Y, W, d, S, tip⟩ := long.at_l hb
+  haveₛ⟨b, Y, W, d, S, tip⟩ := long.at_l hb
   rcases fail with ⟨i, a₀, X₀, U₀, c, R, si, st, bad⟩ | ⟨lim, bad⟩
   · have old : Dj_at_d q a u i a₀ X₀ U₀ c R :=
       ⟨((pref.2.2.2.2.1.2 i a₀).mp st.1).2, ((pref.2.2.2.2.2.2 i U₀).mp st.2.1).2,
         ((pref.2.2.1.2 i c).mp st.2.2.1).2, st.2.2.2⟩
     balance [dj_succ_disjoint_l] via [(fillₛ long.successor via [])]
-  · obtain_dep ⟨l', q', g', a', u', P, p, next, _⟩ := fillₛ long.limit via []
+  · haveₛ⟨l', q', g', a', u', P, p, next, _⟩ := long.limit via []
     obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := pref.unique_l k p
     balance [dj_limit_disjoint_l]
 
@@ -61,7 +62,7 @@ theoremₛ dj_history_recursion_l (Z) {D X U α} (oα : M.IsOrdinal α)
   by_cases good : F α
   · exact .inl good
   · right
-    obtain_dep ⟨α', oα', sα⟩ := KP.ordinal_successor_l k oα
+    haveₛ⟨α', oα', sα⟩ := KP.ordinal_successor_l k oα
     let φ : UnarySchema 3 := {code := closedₛ set! (α D X U) ⟪⌜dj_has_history_m⌝ₚ(D, X, U, α)⟫}
     let ρ : Env M 3 := ⟨fun i => [D, X, U].get i, fun _ => α⟩
     have read β : φ.denote ρ β ↔ F β := by
@@ -69,10 +70,10 @@ theoremₛ dj_history_recursion_l (Z) {D X U α} (oα : M.IsOrdinal α)
         simp only [φ, schema_eval, dj_has_history_sat_l k]; rfl
       exact e.trans (exists_congr fun _ => exists_congr fun _ => exists_congr fun _ =>
         exists_congr fun _ => exists_congr fun _ => dj_history0_iff_l k)
-    obtain_dep ⟨B, spec⟩ := ZF.separation_exists_d Z φ.neg ρ α'
+    haveₛ⟨B, spec⟩ := ZF.separation_exists_d Z φ.neg ρ α'
     have bad β : M.mem β B ↔ M.mem β α' ∧ ¬ F β := by
       rw [spec, UnarySchema.denote_neg, read]
-    obtain_dep ⟨μ, hm, first⟩ := KP.mem_minimal_exists_d k ⟨α, (bad α).mpr ⟨sα.predecessor_mem, good⟩⟩
+    haveₛ⟨μ, hm, first⟩ := KP.mem_minimal_exists_d k ⟨α, (bad α).mpr ⟨sα.predecessor_mem, good⟩⟩
     have ⟨hmα, absent⟩ := (bad μ).mp hm
     have old i (hi : M.mem i μ) : F i := Classical.byContradiction fun n =>
       first i ((bad i).mpr ⟨oα'.transitive μ hmα i hi, n⟩) hi
@@ -81,26 +82,26 @@ theoremₛ dj_history_recursion_l (Z) {D X U α} (oα : M.IsOrdinal α)
       · balance [oα.transitive]
       · exact (eq β).mp hb
     rcases (oα'.mem hmα).classify Z.1 with zero | ⟨β, oβ, suc⟩ | lim
-    · obtain_dep ⟨ν, L, Q, G, K, V, hn, root, _⟩ := dj_history_root_l Z zero stage
-      obtain_dep ⟨l, q, g, a, u, p⟩ := dj_prefix_exists_l Z μ L Q G K V
+    · haveₛ⟨ν, L, Q, G, K, V, hn, root, _⟩ := dj_history_root_l Z zero stage
+      haveₛ⟨l, q, g, a, u, p⟩ := dj_prefix_exists_l Z μ L Q G K V
       exact (absent ⟨l, q, g, a, u, root.prefix_l (oα'.mem hmα) (fun x hx => (zero x hx).elim) p⟩).elim
     · have hβ := suc.predecessor_mem
       have align {ν : M.Domain} (hn : M.SuccessorOf ν β) : ν = μ :=
         Z.1.eq_of_same_members ν μ fun i => (hn i).trans (suc i).symm
       rcases oβ.classify Z.1 with zero | ⟨i, _, pre⟩ | lim
-      · obtain_dep ⟨ν, L, Q, G, K, V, hn, root, _⟩ := dj_history_root_l Z zero stage
+      · haveₛ⟨ν, L, Q, G, K, V, hn, root, _⟩ := dj_history_root_l Z zero stage
         exact (absent ⟨L, Q, G, K, V, align hn ▸ root⟩).elim
-      · obtain_dep ⟨L, Q, G, K, V, h⟩ := old β hβ
-        obtain_dep ⟨a, Y, W, c, R, si⟩ := h.at_l pre.predecessor_mem
-        obtain_dep ⟨r, result, _⟩ := dj_succ_out_total_l Z (h.stages i a Y W c R si).1
+      · haveₛ⟨L, Q, G, K, V, h⟩ := old β hβ
+        haveₛ⟨a, Y, W, c, R, si⟩ := h.at_l pre.predecessor_mem
+        haveₛ⟨r, result, _⟩ := dj_succ_out_total_l Z (h.stages i a Y W c R si).1
         rcases result with ⟨b, T, N, f, _, _, _, next⟩ | ⟨_, fail⟩
-        · obtain_dep ⟨ν, l, q, g, k', u, hn, extend, _⟩ := fillₛ dj_history_successor_l via []
+        · haveₛ⟨ν, l, q, g, k', u, hn, extend, _⟩ := dj_history_successor_l via []
           exact (absent ⟨l, q, g, k', u, align hn ▸ extend⟩).elim
         · exact ⟨β, L, Q, G, K, V, want hβ, h, .inl ⟨i, a, Y, W, c, R, pre, si, fail⟩⟩
-      · obtain_dep ⟨L, Q, G, K, V, h⟩ := old β hβ
-        obtain_dep ⟨r, result, _⟩ := dj_limit_out_total_l Z (h.elementary_l Z) lim.2.1
+      · haveₛ⟨L, Q, G, K, V, h⟩ := old β hβ
+        haveₛ⟨r, result, _⟩ := dj_limit_out_total_l Z (h.elementary_l Z) lim.2.1
         rcases result with ⟨b, Y, W, P, _, _, _, next⟩ | ⟨_, fail⟩
-        · obtain_dep ⟨ν, l, q, g, k', u, hn, extend, _⟩ := dj_history_limit_l Z h lim next
+        · haveₛ⟨ν, l, q, g, k', u, hn, extend, _⟩ := dj_history_limit_l Z h lim next
           exact (absent ⟨l, q, g, k', u, align hn ▸ extend⟩).elim
         · exact ⟨β, L, Q, G, K, V, want hβ, h, .inr ⟨lim, fail⟩⟩
     · exact (absent (dj_history_union_l Z lim old)).elim
@@ -117,8 +118,8 @@ theoremₛ dj_iterable_iff_l (Z) .. (stage) :
   let k := ZF.modelsKP Z
   constructor
   · rintro h ⟨α, L, Q, G, K, V, p, fail⟩
-    obtain_dep ⟨β, ob, hs⟩ := KP.ordinal_successor_l k p.diagram.order.ordinal
-    obtain_dep ⟨l, q, g, a, u, longer⟩ := h β ob
+    haveₛ⟨β, ob, hs⟩ := KP.ordinal_successor_l k p.diagram.order.ordinal
+    haveₛ⟨l, q, g, a, u, longer⟩ := h β ob
     balance [p.stop_l, Iff.mp, dj_history0_iff_l, hs.predecessor_mem]
   · intro h α oα
     rcases dj_history_recursion_l Z oα stage with ⟨L, Q, G, K, V, p⟩ | ⟨β, L, Q, G, K, V, _, p, fail⟩

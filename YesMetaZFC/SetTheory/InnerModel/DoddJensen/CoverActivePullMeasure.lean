@@ -25,17 +25,17 @@ theoremₛ sample_l {ret} (mf : Rd_entry_d m F P) (mg : Rd_entry_d m G P)
   intro x a y b xa xy ab
   have aa := r.onto.1.1.output_mem_of_pairMember xa
   have ba := r.span.2.1.lower_l Z h.t h.degree mg le aa ab
-  obtain_dep ⟨v,_,vb⟩ := r.onto.2 b ba
+  haveₛ⟨v,_,vb⟩ := r.onto.2 b ba
   have xr := (gn.bound_l xy).1
-  obtain_dep ⟨p,pa,tag⟩ := r.span.2.1.2.1.pair_l k aa ba
-  obtain_dep ⟨i,il,tail⟩ := r.late_l Z pa
+  haveₛ⟨p,pa,tag⟩ := r.span.2.1.2.1.pair_l k aa ba
+  haveₛ⟨i,il,tail⟩ := r.late_l Z pa
   suffices ans : Dj_late_answer_d ret l r.c r.R F₀ x v from
     (fn0_function_l k gn).1.2 x v y (back xr ans) xy ▸ vb
   refine ⟨i,il,?_⟩
   rintro j z w jl ji jz ⟨q,qr,xz,qw⟩
-  obtain_dep ⟨A,c,pc⟩ := tail j jl ji
+  haveₛ⟨A,c,pc⟩ := tail j jl ji
   obtain ⟨ac,bc⟩ := c.2.1.unpair_l Z h.t h.degree pc tag
-  obtain_dep ⟨u,ju,zu⟩ := r.original_l Z jz
+  haveₛ⟨u,ju,zu⟩ := r.original_l Z jz
   chaseₛ [(r.delta_l Z).inject] at q as ⟨s,sw,qs⟩
   have au : KPair_d M s a u := by
     transferₛ from xz via (r.delta_l Z).delta using [qs,xa,zu,kpair0_delta_l] reading kpair0_sat_l

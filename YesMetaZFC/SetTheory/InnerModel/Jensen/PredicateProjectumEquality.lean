@@ -23,30 +23,32 @@ local_alias "I" => kp_pair_l k
 
 variable {Y : M.Domain}
 variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
-    (hs : Spred_d I c X A R) (proj : Ra_pr1_d k ω c X σ) (ws : M.mem ω σ)
-include hw oa lx hs proj ws
+    (hs : Spred_d I c X B R) (amen : Ra_closed_d B X)
+    (old : Rs_def_d hs (n := 2) (fun v => Ra_cut_d A (v 0) (v 1)))
+    (proj : Ra_pr1_d k ω c X σ) (ws : M.mem ω σ)
+include hw oa lx hs amen old proj ws
 
 /-- 只用内部第一投射，外部可以已经将它坍缩。 -/
 theoremₛ Ra_pr1_d.all_tables_l (ds : M.mem d σ) (px : M.mem p X)
     (tab : Ra_mc_d k ω c X d p Q) : M.mem Q X := by
-  obtain_dep ⟨τ,other,sub⟩ := ra_pr1_exists_l Z hw hs (ja_value_trans_l K lx)
+  haveₛ⟨τ,other,sub⟩ := ra_pr1_exists_l Z hw hs (ja_value_trans_l K lx)
   obtain rfl := proj.unique_l k other
-  obtain_dep ⟨β,V,ob,ba,vx,_,lv,ht⟩ := fillₛ ja_pr1_layer_l via []
+  haveₛ⟨β,V,ob,ba,vx,_,lv,ht⟩ := ja_pr1_layer_l via []
   haveₛ lb := proj.limit_index_l via []
   have dv := ((ht d).mp ds).1
-  obtain_dep ⟨δ,db,Y,ly,dy⟩ := (ja_limit_l K lb lv d).mp dv
-  obtain_dep ⟨T,r,f,tv,tr,yt,rs,fv,inj⟩ := ja_earlier_number_l Z hw lb lv ht (ja_value_mem_l K db ly lv)
-  obtain_dep ⟨e,zero,_⟩ := hw.1.1
+  haveₛ⟨δ,db,Y,ly,dy⟩ := (ja_limit_l K lb lv d).mp dv
+  haveₛ⟨T,r,f,tv,tr,yt,rs,fv,inj⟩ := ja_earlier_number_l Z hw lb lv ht (ja_value_mem_l K db ly lv)
+  haveₛ⟨e,zero,_⟩ := hw.1.1
   have base : Rth_table_d k ω c X σ e d p Q := .inl ⟨zero,tab⟩
   have low := base.bounded_l Z hw (ja_value_closed_l K (ob.mem db) ly).1
     (ja_nat_subset_l Z hw ly dy) (ja_value_trans_l K ly d dy)
-  exact proj.table_mem_l Z hw oa lx hs (ja_value_closed_l K oa lx) rs
+  exact proj.table_mem_l Z hw oa lx hs amen rs
     (ja_value_trans_l K lx _ (sub _ rs)) (vx _ fv) inj (vx _ tv) (vx _ dv) px tab
     (fun z h => tr _ yt _ (low z h))
 
 theoremₛ Ra_pr1_d.pure_l (ht : Ra_height_d θ X) (base : Rth_base_d k ω c X θ D) :
     Rth_project_d θ X D σ := by
-  obtain_dep ⟨τ,other,sub⟩ := ra_pr1_exists_l Z hw hs (ja_value_trans_l K lx)
+  haveₛ⟨τ,other,sub⟩ := ra_pr1_exists_l Z hw hs (ja_value_trans_l K lx)
   obtain rfl := proj.unique_l k other
   have ot := (ht.nonempty_limit_l Z oa lx (sub ω ws)).1
   have st : M.MemberSubset σ θ := fun x h => (ht x).mpr ⟨sub _ h,proj.1.mem h⟩
@@ -54,19 +56,19 @@ theoremₛ Ra_pr1_d.pure_l (ht : Ra_height_d θ X) (base : Rth_base_d k ω c X �
   · rcases KP.ordinal_trichotomy_l k proj.1 ot with eq | lt | gt
     · exact .inl eq
     · refine .inr ⟨lt,fun full => ?_⟩
-      obtain_dep ⟨W,miss,defW⟩ := proj.2.1
+      haveₛ⟨W,miss,defW⟩ := proj.2.1
       have sx := ((ht σ).mp lt).1
-      exact miss (base.separate_l Z hw oa lx hs (ja_value_closed_l K oa lx) proj.1 sx full sx
+      exact miss (base.separate_l Z hw oa lx hs amen proj.1 sx full sx
         (fun _ h => h) defW)
     · exact (KP.mem_irrefl_d k θ (st _ gt)).elim
   · intro d ds p px
-    obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := d) (p := p) hw
+    haveₛ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := d) (p := p) hw
     haveₛ qx := proj.all_tables_l via []
     balance [base.read_l.mpr]
 
 theoremₛ Rth_level_d.first_eq_l (ht)
     (lev : Rth_level_d k ω c X θ n D ρ) (zero : Num_d 0 n) : ρ = σ := by
-  obtain_dep ⟨x,xx⟩ := hs.1.2.1
+  haveₛ⟨x,xx⟩ := hs.1.2.1
   exact lev.unfold_l.2.1.unique_l k (ht.nonempty_limit_l Z oa lx xx).1
     (fillₛ proj.pure_l via [lev.zero_l zero])
 

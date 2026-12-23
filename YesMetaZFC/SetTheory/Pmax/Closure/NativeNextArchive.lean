@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.ArchiveTransport
 import YesMetaZFC.SetTheory.Pmax.Closure.NativeCommonModel
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从晚行的实际见证收集条件内的原档案列 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -30,20 +31,20 @@ theoremₛ cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
     code := closedₛ set! (s i ω z δ a E N J V) ⟪⌜cl_arch_pick_m⌝ₚ(ω, z, δ, a, E, N, J, V, i, s)⟫ }
   let ρ : Env W 8 := ⟨fun i => [ω,z,δ,a,E,N,J,V].get i,fun _ => V⟩
   have sat i s : φ.denote ρ i s ↔ Cl_arch_pick_d ω z δ a E N J V i s := readₛ cl_arch_pick_sat_l k ..
-  obtain_dep ⟨F',_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
+  haveₛ⟨F',_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
     intro i iw
     chaseₛ [nFn] at i as ⟨Y,_,iy⟩
     chaseₛ [jFn] at i as ⟨L,_,il⟩
-    obtain_dep ⟨l,succ,lw⟩ := hw.1.2 (e i) (m.mpr iw)
-    obtain_dep ⟨A,lA⟩ := (h.models.2 l).mp lw
-    obtain_dep ⟨B,lB⟩ := (h.ideals.2 l).mp lw
-    obtain_dep ⟨_,_,_,p,s,v,ip,_,sA,tag,check,vY,vL⟩ :=
+    haveₛ⟨l,succ,lw⟩ := hw.1.2 (e i) (m.mpr iw)
+    haveₛ⟨A,lA⟩ := (h.models.2 l).mp lw
+    haveₛ⟨B,lB⟩ := (h.ideals.2 l).mp lw
+    haveₛ⟨_,_,_,p,s,v,ip,_,sA,tag,check,vY,vL⟩ :=
       h.link succ.predecessor_mem ((rd i Y N).mp iy) ((rd i L J).mp il) lA lB
-    obtain_dep ⟨s₀,sV,es⟩ := (full V s).mp ((h.union s).mpr ⟨l,lw,A,lA,sA⟩)
+    haveₛ⟨s₀,sV,es⟩ := (full V s).mp ((h.union s).mpr ⟨l,lw,A,lA,sA⟩)
     subst s
-    obtain_dep ⟨r,rpair,rE⟩ := ip
+    haveₛ⟨r,rpair,rE⟩ := ip
     obtain ⟨r₀,_,rfl⟩ := (full E r).mp rE
-    obtain_dep ⟨_,p₀,ep⟩ := cl_pair_coordinates_l e full rpair
+    haveₛ⟨_,p₀,ep⟩ := cl_pair_coordinates_l e full rpair
     subst p
     obtain ⟨v₀,ev⟩ := cl_tuple_coordinates_l e full tag
     have tip : Rd_entry_d (e i) (e p₀) (e E) := ⟨e r₀,rpair,rE⟩
@@ -58,18 +59,18 @@ theoremₛ cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
   have cert i s (is : Rd_entry_d i s (e F')) : ∃ p, ∃ v : Fin 19 → M.Domain,
       Rd_entry_d i p (e E) ∧ Rt_tuple_d v s ∧ Cl_limit_record_d (e ω) (e z) (e δ) (e a) p v ∧
       Rd_entry_d i (v 12) (e N) ∧ Rd_entry_d i (v 15) (e J) := by
-    obtain_dep ⟨j,t,jt,rfl,rfl⟩ := (image_entries_l e full ff.1.1 i s).mp is
-    obtain_dep ⟨_,p,v,jp,tag,check,y,L⟩ := (sat j t).mp (read j t jt)
+    haveₛ⟨j,t,jt,rfl,rfl⟩ := (image_entries_l e full ff.1.1 i s).mp is
+    haveₛ⟨_,p,v,jp,tag,check,y,L⟩ := (sat j t).mp (read j t jt)
     exact_pack ⟨e p,fun i => e (v i),(rd j p E).mp jp,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
       by balance [Iff.mp, cl_limit_record_image_l] ,(rd j (v 12) N).mp y,(rd j (v 15) J).mp L⟩
   refine ⟨F',fnV,⟨⟨lift.1,lift.2.1⟩,h.models,h.ideals,?_,?_,h.theory,h.link,h.union,h.transitive⟩⟩
   · intro i s is
-    obtain_dep ⟨p,v,ip,tag,check,_,_⟩ := cert i s is
+    haveₛ⟨p,v,ip,tag,check,_,_⟩ := cert i s is
     exact ⟨p,v,ip,tag,check⟩
   · intro i Y L iy il
     chaseₛ [lift, ((h.models.2 i).mpr ⟨Y,iy⟩)] at i as ⟨s,_,is⟩
-    obtain_dep ⟨p,v,ip,tag,check,iy',il'⟩ := cert i s is
-    obtain_dep ⟨q,P,_,_,iq,_,_,_,_,_⟩ := h.row i Y L iy il
+    haveₛ⟨p,v,ip,tag,check,iy',il'⟩ := cert i s is
+    haveₛ⟨q,P,_,_,iq,_,_,_,_,_⟩ := h.row i Y L iy il
     exact_pack ⟨p,(ef.2 i q p iq ip) ▸ P,s,v,ip,is,tag,check,h.models.1.2 i _ _ iy' iy,h.ideals.1.2 i _ _ il' il⟩
 
 end YesMetaZFC.SetTheory.Pmax

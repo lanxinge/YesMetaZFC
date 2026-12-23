@@ -39,11 +39,11 @@ include Z oa lx og ord
 
 theoremₛ Ra_small_d.weak_step_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal κ) (kx : M.mem κ X)
     (s : Ra_small_d k κ X B) : ∃ D, Ra_small_d k κ X D ∧ Ra_weak_step_d A X L B D := by
-  obtain_dep ⟨R,r,step⟩ := fillₛ s.step_l via []
-  obtain_dep ⟨E,e,small⟩ := fillₛ s.members_l via []
-  obtain_dep ⟨V,v,box⟩ := fillₛ s.boxes_l via []
-  obtain_dep ⟨T,u,t⟩ := fillₛ e.union_l via [v]
-  obtain_dep ⟨D,q,d⟩ := fillₛ r.union_l via [t]
+  haveₛ⟨R,r,step⟩ := s.step_l via []
+  haveₛ⟨E,e,small⟩ := s.members_l via []
+  haveₛ⟨V,v,box⟩ := s.boxes_l via []
+  haveₛ⟨T,u,t⟩ := e.union_l via [v]
+  haveₛ⟨D,q,d⟩ := r.union_l via [t]
   have rd y ry := (q y).mpr (.inl ((step y).mpr ry))
   refine ⟨D,d,fun y h => rd y (.inl h),fun y h => rd y (.inr (.inl h)),?_⟩
   rintro x xb y (cut | pick | b)
@@ -58,7 +58,7 @@ theoremₛ Ra_weak_step_d.condensation_l (hw) (hx : M.MemberSubset H X)
   refine ⟨⟨fun r x y z xh yh zh v op => h.2.1 v ⟨r,x,y,z,xh,yh,zh,op⟩,
     fun x xh y c => h.2.2 x xh y (.inl c)⟩,?_,?_⟩
   · intro x xh ne
-    obtain_dep ⟨y,yx,min⟩ := wo.least x (tr x (hx x xh)) ne
+    haveₛ⟨y,yx,min⟩ := wo.least x (tr x (hx x xh)) ne
     have yy := tr x (hx x xh) y yx
     refine ⟨y,h.2.2 x xh y (.inr (.inl ⟨yy,.inl yx,?_⟩)),yx⟩
     rintro z zx zy (hit | empty)
@@ -67,9 +67,9 @@ theoremₛ Ra_weak_step_d.condensation_l (hw) (hx : M.MemberSubset H X)
       · exact wo.linear.2.1.1 y yy (wo.linear.2.1.2 y yy z zx y yy yz zy)
     · exact empty.1 y yx
   · intro x xh
-    obtain_dep ⟨w,wx,box⟩ := ra_box_uniform_l Z hw oa lx (hx x xh)
+    haveₛ⟨w,wx,box⟩ := ra_box_uniform_l Z hw oa lx (hx x xh)
     obtainₛ S,cut := ⟪v ∈ X | Ra_box_d(A,x,v)⟫
-    obtain_dep ⟨v,vs,min⟩ := wo.least S (fun y hy => ((cut y).mp hy).1)
+    haveₛ⟨v,vs,min⟩ := wo.least S (fun y hy => ((cut y).mp hy).1)
       ⟨w,(cut w).mpr ⟨wx,box x (.inl rfl)⟩⟩
     obtain ⟨vx,cert⟩ := (cut v).mp vs
     refine ⟨v,h.2.2 x xh v (.inr (.inr ⟨vx,cert,?_⟩)),cert⟩

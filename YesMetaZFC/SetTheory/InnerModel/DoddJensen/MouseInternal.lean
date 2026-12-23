@@ -39,17 +39,17 @@ include Z tr l
 /-- 层号不超过层的序数部，故由载体和谓词在壳中即可重作该层。 -/
 theoremₛ Ra_level_d.reflect_l {U X} (lev : Ra_level_d U.val X.val) :
     Ra_level_d (M := N) U X := by
-  obtain_dep ⟨a,oa,lx⟩ := lev
+  haveₛ⟨a,oa,lx⟩ := lev
   have tx := ja_value_trans_l K lx
   have tx' : N.TransitiveSet X := fun x hx y hy => tx x.val hx y.val hy
-  obtain_dep ⟨b,ob,part⟩ := KP.ordinal_part_l p tx'
+  haveₛ⟨b,ob,part⟩ := KP.ordinal_part_l p tx'
   have ab : M.mem a B := by
     rcases KP.ordinal_trichotomy_l k oa ((rt_ordinal_iff_l tr ne k b).mp ob) with eq | lt | gt
     · exact eq.symm ▸ b.property
     · exact tr b.val b.property a lt
     · exact (KP.mem_irrefl_d p b ((part b).mpr ⟨ja_value_ordinals_l K oa lx b.val gt,ob⟩)).elim
   let c : N.Domain := ⟨a,ab⟩
-  obtain_dep ⟨Y,ly⟩ := ja_value_exists_l l U c
+  haveₛ⟨Y,ly⟩ := ja_value_exists_l l U c
   have ly' : Ja_value_d U.val a Y.val := Ja_value_d.image_l (M := N) (N := M)
     e (fun _ _ h => Subtype.ext h) (rt_model_full_l tr ne) (A := U) (a := c) (Y := Y) ly
   have eq : Y = X := Subtype.ext (ja_value_unique_l K ly' lx)
@@ -64,7 +64,7 @@ theoremₛ Dj_stage_rules_d.iterable_l {D X U} (sub : N.MemberSubset U X)
   have st := it.stage_l Z
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
-  obtain_dep ⟨a,oa,lev⟩ := st.level.reflect_l Z tr ne l (U := U) (X := X)
+  haveₛ⟨a,oa,lev⟩ := st.level.reflect_l Z tr ne l (U := U) (X := X)
   have sx := (dj_stage_image_iff_l p k e ei full (D := D) oa lev).mpr st
   refine ⟨sx,(rules D X U (dj_stage0_iff_l.mpr sx) sub).2 ?_⟩
   rintro ⟨b,L,Q,G,I,V,run,stop⟩
@@ -73,7 +73,7 @@ theoremₛ Dj_stage_rules_d.iterable_l {D X U} (sub : N.MemberSubset U X)
 
 theoremₛ Dj_stage_rules_d.short_l {b s} (hw : M.IsOmega w.val)
     (short : Dj_short_d k w.val b.val s.val) : Dj_short_d p w b s := by
-  obtain_dep ⟨D,X,U,γ,ρ,q,code,m,rb,step,gen⟩ := short
+  haveₛ⟨D,X,U,γ,ρ,q,code,m,rb,step,gen⟩ := short
   obtain ⟨db,xb,ub⟩ := rd_triple_mem_l code tr s.property
   let d : N.Domain := ⟨D,db⟩
   let x : N.Domain := ⟨X,xb⟩

@@ -54,17 +54,17 @@ theoremₛ kc_index_in_source_l {ω θ K X a R d S l L J}
     simp only [ψ,Formula.satisfies_exists_iff,read_body]
     exact ⟨fun ⟨f,g,h⟩ => ⟨f.val,f.property,g.val,g.property,h⟩,fun ⟨f,fC,g,gC,h⟩ => ⟨⟨f,fC⟩,⟨g,gC⟩,h⟩⟩
   have closed : ψ.FreeClosed := by closedₛ [ψ, body, kc_columns_m]
-  obtain_dep ⟨f,g,index⟩ := kc_index_exists_l Z hw
+  haveₛ⟨f,g,index⟩ := kc_index_exists_l Z hw
   haveₛ wK := ZF.h_ordinal_l via []
   have small {r} (rf : Fn0_d ω ω r) := kq_function_hmem_l Z hw lim wθ hK wK wK (fn0_function_l kp rf)
   have yes : Kc_columns_d ω L J f g :=
     ⟨index.fst,index.snd,fun k _ i _ j _ => (index.read k i j).trans (table i j k).symm⟩
   have reflected := (smap_source_l I Z hw src.1 top.1 inverse ψ closed ρ σ points).mpr
     ((read top trK σ (fun _ => rfl)).mpr ⟨f,small index.fst,g,small index.snd,yes⟩)
-  obtain_dep ⟨p,pX,q,qX,h⟩ := (read src trX ρ (fun _ => rfl)).mp reflected
+  haveₛ⟨p,pX,q,qX,h⟩ := (read src trX ρ (fun _ => rfl)).mp reflected
   refine_pack ⟨p,pX,q,qX,h.1,h.2.1,fun k i j => ⟨?_,?_⟩⟩
   · intro ij
-    obtain_dep ⟨kw,iw⟩ := h.1.bound_l ij.1
+    haveₛ⟨kw,iw⟩ := h.1.bound_l ij.1
     chaseₛ [h.2, ij]
   · rintro ⟨iw,jw,code⟩
     balance [Iff.mpr, h.2.2, oc_pair_natural_l, ((table i j k).mpr ⟨iw,jw,code⟩)]
@@ -83,7 +83,7 @@ theoremₛ kc_stage_codes_l {ω θ K d S X a R Y e U l j A B L J}
       ∀ b, M.mem b Y → M.mem b B → Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) →
         ∃ z, (∀ x, ¬ M.mem x z) ∧ ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
           ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
-  obtain_dep ⟨f,fX,g,gX,h⟩ := fillₛ kc_index_in_source_l via []
+  haveₛ⟨f,fX,g,gX,h⟩ := kc_index_in_source_l via []
   haveₛ ww := iterate.omega_l via []
   have nat := iterate.natural_l Z hw trX trY src dst wX
   have inside {r} (rX : M.mem r X) (rf : Fn0_d ω ω r) : M.mem r Y :=
@@ -117,7 +117,7 @@ theoremₛ kc_coding_hmem_l {ω θ X z f g} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hX : H_d I θ X)
     (zw : M.mem z ω) (index : Kc_index_d I ω f g) : Kc_coding_d X ω z f g := by
   intro T tX h _ x _ cover
-  obtain_dep ⟨b,D,F,bin,cert⟩ := fillₛ kc_object_encode_l via []
+  haveₛ⟨b,D,F,bin,cert⟩ := kc_object_encode_l via []
   haveₛ wX := ZF.h_ordinal_l via []
   have dX := ZF.h_subsets_l I Z lim hX wX D cert.1
   exact_pack ⟨b,by balance [kq_function_hmem_l, fn0_function_l, bin.1] ,bin.1,D,dX,F,
@@ -152,10 +152,10 @@ private theoremₛ kc_coding_model_l {X a R} (src : Smem_d I a X R) (tr : M.Tran
     Formula.satisfies_conj_iff,cover,real,iso,Kc_coding_d]
   constructor
   · intro h T tX e eX x xX c
-    obtain_dep ⟨b,bf,D,F,cert⟩ := h ⟨T,tX⟩ ⟨e,eX⟩ ⟨x,xX⟩ c
+    haveₛ⟨b,bf,D,F,cert⟩ := h ⟨T,tX⟩ ⟨e,eX⟩ ⟨x,xX⟩ c
     exact_pack ⟨b.val,b.property,bf,D.val,D.property,F.val,F.property,cert⟩
   · intro h T e x c
-    obtain_dep ⟨b,bX,bf,D,dX,F,fX,cert⟩ := h T.val T.property e.val e.property x.val x.property c
+    haveₛ⟨b,bX,bf,D,dX,F,fX,cert⟩ := h T.val T.property e.val e.property x.val x.property c
     exact ⟨⟨b,bX⟩,bf,⟨D,dX⟩,⟨F,fX⟩,cert⟩
 
 /-- 有限的实际编码句沿完整初等图保持。 -/
@@ -194,7 +194,7 @@ theoremₛ kc_iso_cover_in_l {X a R ω z f g b D T F x}
     have sat : Formula.satisfies (image_env_l Subtype.val ρ) φ ↔ Kc_iso_d ω z f g b D T F x :=
       kc_iso_sat_l Z.1 ..
     transferₛ from cert via src
-  obtain_dep ⟨h,hc⟩ := iso.cover_kp_l kX
+  haveₛ⟨h,hc⟩ := iso.cover_kp_l kX
   let ξ := ρ.push h
   let ψ := kc_cover_m (.bound (1 : Fin 10)) (.bound 7) .newest (.bound 9)
   have delta : ψ.IsDelta0 := kc_cover_delta_l ..
@@ -217,8 +217,8 @@ theoremₛ kc_stage_objects_l {ω θ K d S X a R Y e U l j A B L J}
       ∀ b, M.mem b Y → M.mem b B → Rt_truth_d A B kc_valid_t (fun i => [f,g,b].get i) →
         ∃ D, M.mem D Y ∧ ∃ T, M.mem T Y ∧ ∃ F, M.mem F Y ∧
           ∃ x, M.mem x Y ∧ Kc_iso_d ω z f g b D T F x := by
-  obtain_dep ⟨z,hz,zw⟩ := hw.1.1
-  obtain_dep ⟨f,fX,g,gX,index⟩ := fillₛ kc_index_in_source_l via []
+  haveₛ⟨z,hz,zw⟩ := hw.1.1
+  haveₛ⟨f,fX,g,gX,index⟩ := kc_index_in_source_l via []
   have trK := ZF.h_transitive_l I Z hK
   let v : Fin 4 → M.Domain := fun i => [ω,z,f,g].get i
   have points {Y' d' R' j'} (tr : M.TransitiveSet Y') (dst : Smem_d I d' Y' R')

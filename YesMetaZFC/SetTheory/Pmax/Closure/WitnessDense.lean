@@ -19,9 +19,8 @@ theoremₛ Co_prepared_q_d.trace_archive_l {ω Ω A z X p₀ s x p r} {v}
     (arc : Cl_chain_archive_d ω z Q.c Q.k.val Q.J.val Q.a.val r t) :
     ∃ B, M.mem B (t 12) ∧ Rd_entry_d Q.A₀ B (t 14) ∧
       ∀ a, M.mem a B ↔ M.mem a A ∧ M.mem a (t 12) := by
-  obtain_dep ⟨_,row⟩ := (Q.condition_l CM code).row_l Z wf hw
-  obtain_dep ⟨own,_,_,_,hist,_,tip,tr,src,last,_,_⟩ :=
-    (fillₛ cl_chain_archive_read_l via [S, row, arc])
+  haveₛ⟨_,row⟩ := (Q.condition_l CM code).row_l Z wf hw
+  haveₛ⟨own,_,_,_,hist,_,tip,tr,src,last,_,_⟩ := cl_chain_archive_read_l via [S, row, arc]
   letₛ e := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨e,he.1⟩
   obtainₛ H from ZF.h_exists_l I Z (hΩ.isCardinal Z I)
@@ -51,7 +50,7 @@ theoremₛ cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x}
           ∃ A₁, M.mem A₁ (u 12) ∧ Rd_entry_d A₀ A₁ (u 14) ∧
             ∀ a, M.mem a A₁ ↔ M.mem a A ∧ M.mem a (u 12) := by
   letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as S₀)⟫ with letters
-  obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
+  haveₛ⟨C,codes⟩ := scode_exists_l I Z hw
   have extend {a y} (U : Co_pmax_condition_d Z ω Ω z a) (yU : M.mem y U.D) :
       ∃ (q s a₁ : M.Domain) (v : Fin 29 → M.Domain) (X p₀ : M.Domain)
         (Q : Co_prepared_q_d CM ω Ω A z X p₀ s a₁ v),
@@ -62,34 +61,34 @@ theoremₛ cl_witness_dense_l {ω Ω Λ A V W τ Y W' ρ B R b z p r x}
     have small := co_rw_source_hc_l CM hw hΩ zero U yU hS₀ letters codes
     have put := co_witness_forced_reflect_l CM d wf hw hΩ zero U yU ψ hS₀ letters codes
       rank bV rV oβ pow size τβ prod pow' size' ρβ O hb tn names forces
-    obtain_dep ⟨w,cert⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ v rfl zero small hS₀ letters codes).mp put
+    haveₛ⟨w,cert⟩ := (co_witness_reflect_iff_l CM wf hw hΩ ψ v rfl zero small hS₀ letters codes).mp put
     exact co_witness_ground_prepare_l CM d wf hw hΩ zero U yU hS₀ letters codes ψ cert
-  obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
+  haveₛ⟨_,root⟩ := P.row_l Z wf hw
   rcases below with rfl | pr
-  · obtain_dep ⟨q,_,_,_,_,_,Q,code,j,count,at₀,mark⟩ := extend P xP
+  · haveₛ⟨q,_,_,_,_,_,Q,code,j,count,at₀,mark⟩ := extend P xP
     let Q' := Q.condition_l CM code
     have pq : Co_pmax_lt_d Z P Q' := ⟨count,(co_strength_at_iff_l Z P Q').mpr ⟨j,at₀⟩⟩
-    obtain_dep ⟨t,arc,_⟩ := fillₛ cl_strength_archive_l via [pq]
+    haveₛ⟨t,arc,_⟩ := cl_strength_archive_l via [pq]
     have eq := cl_chain_archive_arrow_l CM wf hw zero P Q' root at₀ arc
     exact_pack ⟨q,Q',(cl_strength_code_iff_l Z P S Q' Q').mp pq,pq,t,Q.A₀,arc,Q.A_mem,Q.A_trace,eq.symm ▸ mark,
       fun {_} U {u} hu => Q.trace_archive_l CM wf hw hΩ code U (t := u) hu⟩
-  obtain_dep ⟨v,av,_⟩ := fillₛ cl_strength_archive_l via []
-  obtain_dep ⟨own,_,_,_,hist,tip,rd,tr,sm,zr,_,_⟩ := cl_chain_archive_read_l Z hw P S root av
+  haveₛ⟨v,av,_⟩ := cl_strength_archive_l via []
+  haveₛ⟨own,_,_,_,hist,tip,rd,tr,sm,zr,_,_⟩ := cl_chain_archive_read_l Z hw P S root av
   haveₛ f := hist.diagram.elementary via [hist.first, P.src.1, sm.1]
   chaseₛ [f.1] at x as ⟨x',x'Y,xx⟩
-  obtain_dep ⟨q,_,_,_,_,_,Q,code,j,count,at₀,mark⟩ := extend S (S.transitive (v 12) (own 12) x' x'Y)
+  haveₛ⟨q,_,_,_,_,_,Q,code,j,count,at₀,mark⟩ := extend S (S.transitive (v 12) (own 12) x' x'Y)
   let Q' := Q.condition_l CM code
   have rq : Co_pmax_lt_d Z S Q' := ⟨count,(co_strength_at_iff_l Z S Q').mpr ⟨j,at₀⟩⟩
   haveₛ pq := co_pmax_lt_trans_l via [pr, rq]
-  obtain_dep ⟨_,srow⟩ := S.row_l Z wf hw
-  obtain_dep ⟨u,au,_⟩ := fillₛ cl_strength_archive_l via [rq]
-  obtain_dep ⟨w,aw,_⟩ := fillₛ cl_strength_archive_l via [pq]
-  obtain_dep ⟨⟨t,rt,restrict⟩,_,_⟩ := fillₛ cl_chain_archive_join_l via [pr, rq]
-  obtain_dep ⟨_,_,_,_,wh,_,_,_,_,zw,_,_⟩ := cl_chain_archive_read_l Z hw P Q' root aw
+  haveₛ⟨_,srow⟩ := S.row_l Z wf hw
+  haveₛ⟨u,au,_⟩ := cl_strength_archive_l via [rq]
+  haveₛ⟨w,aw,_⟩ := cl_strength_archive_l via [pq]
+  haveₛ⟨⟨t,rt,restrict⟩,_,_⟩ := cl_chain_archive_join_l via [pr, rq]
+  haveₛ⟨_,_,_,_,wh,_,_,_,_,zw,_,_⟩ := cl_chain_archive_read_l Z hw P Q' root aw
   have before := ((fillₛ cl_chain_archive_prefix_l via [pr, rq, tip.predecessor_mem]).arrows z
     (hist.diagram.order.forward _ _ (hist.diagram.map_bound_l Z zr)) _).mp zr
   have eq := cl_chain_archive_arrow_l CM wf hw zero S Q' srow at₀ au
-  obtain_dep ⟨a,y,D,g,aQ,yQ,dQ,gQ,xy,trans,yd,inj,matrix⟩ := mark
+  haveₛ⟨a,y,D,g,aQ,yQ,dQ,gQ,xy,trans,yd,inj,matrix⟩ := mark
   have image : Rd_entry_d x a (w 14) := by balance via [wh.diagram]
   exact_pack ⟨q,Q',rq,pq,w,Q.A₀,aw,Q.A_mem,Q.A_trace,⟨a,y,D,g,aQ,yQ,dQ,gQ,image,trans,yd,inj,matrix⟩,
     fun {_} U {u} hu => Q.trace_archive_l CM wf hw hΩ code U (t := u) hu⟩

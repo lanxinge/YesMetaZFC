@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreGCH
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 核心模型的覆盖与第一个反例
 
@@ -38,15 +39,15 @@ theoremₛ dj_first_failure_l {a} (oa : M.IsOrdinal a) (h : Dj_uncovered_d k ω 
   let η := envₛ[ω, μ]
   let φ : UnarySchema 2 := ⟨closedₛ dj_uncovered_m (.bound 1) (.bound 2) .newest⟩
   have sat b : φ.denote η b ↔ Dj_uncovered_d k ω μ b := readₛ dj_uncovered_sat_l k ..
-  obtain_dep ⟨b, ob, hb, min⟩ := ZF.ordinal_min_l Z φ η oa ((sat a).mpr h)
-  obtain_dep ⟨Y, sub, size, bad⟩ := (sat b).mp hb
+  haveₛ⟨b, ob, hb, min⟩ := ZF.ordinal_min_l Z φ η oa ((sat a).mpr h)
+  haveₛ⟨Y, sub, size, bad⟩ := (sat b).mp hb
   exact ⟨b, Y, ob, sub, size, bad, fun α ab X xa hX => Classical.byContradiction fun no =>
     min α ab ((sat α).mpr ⟨X, xa, hX, no⟩)⟩
 
 theoremₛ Dj_cover_d.shrink_l (hw : M.IsOmega ω) (cov : Dj_cover_d k ω μ X)
     (ha : Dj_core_d k ω A) (xa : M.MemberSubset X A) :
     ∃ Y, Dj_core_d k ω Y ∧ M.MemberSubset X Y ∧ M.MemberSubset Y A ∧ M.CardinalLessOrEqual I Y μ := by
-  obtain_dep ⟨T, ht, xt, f, tf⟩ := cov
+  haveₛ⟨T, ht, xt, f, tf⟩ := cov
   let t : D.Domain := ⟨T, ht⟩
   let a : D.Domain := ⟨A, ha⟩
   obtainₛ Y, cut := ⟪z ∈ t | z ∈ a⟫ via₀ (dj_core_zf_l Z hw)
@@ -88,7 +89,7 @@ theoremₛ Dj_core_d.cover_index_l (hw) (om : M.IsOrdinal μ) {Y α f}
   have qy : M.MemberSubset Q.val Y := fun x hx => ((test ⟨x, Q.property.transitive_l Z hx⟩).mp hx).1
   have xq : M.MemberSubset X Q.val := by
     intro x hx
-    obtain_dep ⟨b, ba, xb⟩ := ga.2.2 x hx
+    haveₛ⟨b, ba, xb⟩ := ga.2.2 x hx
     let a : D.Domain := ⟨x, hy.transitive_l Z (xy x hx)⟩
     let v : D.Domain := ⟨b, ht.transitive_l Z (inc b ba)⟩
     exact (test a).mpr ⟨xy x hx, v, inc b ba, (edge a v).mpr ((res.2 x b).mp xb).2⟩
@@ -99,7 +100,7 @@ theoremₛ Dj_core_d.cover_index_l (hw) (om : M.IsOrdinal μ) {Y α f}
       inj.2 x y z ((part.2 x z).mp xz).2 ((part.2 y z).mp yz).2⟩
     intro x hx
     let a : D.Domain := ⟨x, Q.property.transitive_l Z hx⟩
-    obtain_dep ⟨_, b, bt, ab⟩ := (test a).mp hx
+    haveₛ⟨_, b, bt, ab⟩ := (test a).mp hx
     exact ⟨b.val, bt, (part.2 x b.val).mpr ⟨hx, (edge a b).mp ab⟩⟩
   exact ⟨Q.val, Q.property, xq, ZF.exists_compositionInjection Z I qt small⟩
 
@@ -111,7 +112,7 @@ include hw om in
 /-- 最小反例在 K 中也不能注入更小的序数。 -/
 theoremₛ no_short_l .. (hy xy)
     (at' : M.mem α τ) (hf inj) : False := by
-  obtain_dep ⟨A,sub,size,back⟩ := fillₛ hy.cover_index_l via [h.size]
+  haveₛ⟨A,sub,size,back⟩ := hy.cover_index_l via [h.size]
   balance [h.bad, back, h.prior]
 
 include hw om in
@@ -123,7 +124,7 @@ theoremₛ cardinal_l : D.IsCardinal (kp_pair_l (ZF.modelsKP (dj_core_zf_l Z hw)
   have oa := (KP.kp_ord_image_l (ZF.modelsKP W) k Subtype.val inner.inj inner.full (a := a)).mpr h.ordinal
   refine ⟨oa, ?_⟩
   intro d dt bij
-  obtain_dep ⟨f, fe⟩ := bij.symm W (kp_pair_l (ZF.modelsKP W))
+  haveₛ⟨f, fe⟩ := bij.symm W (kp_pair_l (ZF.modelsKP W))
   exact h.no_short_l Z hw om a.property h.sub dt f.property
     (fillₛ KP.kp_injection_image_l via [k, inner.inj, inner.full, fe.1])
 

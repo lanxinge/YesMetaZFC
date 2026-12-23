@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.Ultrapower
 import YesMetaZFC.Model.SetTheory.DirectedSystem.Relative
 import YesMetaZFC.SetTheory.CountableChoice
 import YesMetaZFC.SetTheory.Fiber
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 极限边的共同有限支撑约束
 
@@ -35,19 +36,19 @@ theoremₛ ee_common_edge_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S u v
     (hvz : Rd_entry_d v z T) (hwz : Rd_entry_d w z S) : ∃ E U, Rd_entry_d c U F ∧ M.mem E U ∧
       Ee_constraint_d (kp_pair_l (ZF.modelsKP hZF)) κ L X R a f b g c E := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨Q, hz⟩ := h.codes
+  haveₛ⟨Q, hz⟩ := h.codes
   have models := h.components
-  obtain_dep ⟨D, hw, hatD⟩ := h.toEp_graph_d.label_l hwc
-  obtain_dep ⟨E, he, hatE⟩ := h.toEp_graph_d.label_l hzc
-  obtain_dep ⟨m, l, q, f', _, hl, hq, hlc, hqa, hf', hff'⟩ := h.representatives u w a c B D hu hw huw f hf
-  obtain_dep ⟨n, l', r, g', _, _, hr, hlc', hrb, hg', hgg'⟩ := h.representatives v z b c C E hv he hvz g hg
+  haveₛ⟨D, hw, hatD⟩ := h.toEp_graph_d.label_l hwc
+  haveₛ⟨E, he, hatE⟩ := h.toEp_graph_d.label_l hzc
+  haveₛ⟨m, l, q, f', _, hl, hq, hlc, hqa, hf', hff'⟩ := h.representatives u w a c B D hu hw huw f hf
+  haveₛ⟨n, l', r, g', _, _, hr, hlc', hrb, hg', hgg'⟩ := h.representatives v z b c C E hv he hvz g hg
   have el := hlc'.domain_eq_l hZF.1 hlc
   subst l'
-  obtain_dep ⟨d, Y, V, hcd, hcM, hm, hDY⟩ := ep_at_model_l hZF models hatD
+  haveₛ⟨d, Y, V, hcd, hcM, hm, hDY⟩ := ep_at_model_l hZF models hatD
   have hEY := (ep_at_read_l hz hcd hm.1).mp hatE
   have rel := (ep_rel_read_l hz hcd hm.1).mp (((h.toEp_graph_d.relation_l hw he).mp hwz).2.2)
-  obtain_dep ⟨U, hcU⟩ := hF.total l c hl hlc
-  obtain_dep ⟨H, hHU, point⟩ := (ep_relation_l I hZF.1 hF hcM hm hDY hEY hf' hg' hcU).mp rel
+  haveₛ⟨U, hcU⟩ := hF.total l c hl hlc
+  haveₛ⟨H, hHU, point⟩ := (ep_relation_l I hZF.1 hF hcM hm hDY hEY hf' hg' hcU).mp rel
   balance via []
 
 theoremₛ Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c E H K s}
@@ -55,13 +56,13 @@ theoremₛ Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c 
     (hs : M.mem s E) (eval : Ec_eval_d ω κ L H K c s) : ∃ r t x y,
       Ec_eval_d ω κ L H K a r ∧ Ec_eval_d ω κ L H K b t ∧
       Rd_entry_d r x f ∧ Rd_entry_d t y g ∧ M.PairMember I x y R := by
-  obtain_dep ⟨m, n, l, q, p, f', g', hq, hp, hc, hqa, hpb, hf, hg, point⟩ := he
-  obtain_dep ⟨l', u, hlu, hu, hsfn⟩ := eval
+  haveₛ⟨m, n, l, q, p, f', g', hq, hp, hc, hqa, hpb, hf, hg, point⟩ := he
+  haveₛ⟨l', u, hlu, hu, hsfn⟩ := eval
   have el := hu.1.domain_eq_l hKP.1 hc
   subst l'
   obtainₛ r from cp0_exists_l hKP hq hsfn.1
   obtainₛ t from cp0_exists_l hKP hp hsfn.1
-  obtain_dep ⟨x, _, y, _, hsx, hsy, hxy⟩ := point s hs
+  haveₛ⟨x, _, y, _, hsx, hsy, hxy⟩ := point s hs
   have ev : Ec_eval_d ω κ L H K c s := ⟨l, u, hlu, hu, hsfn⟩
   exact_pack ⟨r, t, x, y, by balance [ec_eval_comp_l] , by balance [ec_eval_comp_l] ,
     (hf.2.2 s r hsfn.1 hr x).mp hsx, (hg.2.2 s t hsfn.1 ht y).mp hsy, hxy⟩
@@ -84,11 +85,11 @@ set_predicate Ee_hit_d / ee_hit_m (κ L X R a f b g c s) in M using I :=
 
 theoremₛ ee_hit_length_l (hE : Extensional M) {κ L X R a f b g c s n}
     (hc : Fn0_d n L c) (hh : Ee_hit_d I κ L X R a f b g c s) : Fn0_d n κ s := by
-  obtain_dep ⟨E, hs, m, k, l, q, r, f', g', _, _, hlc, _, _, hf, _, point⟩ := hh
+  haveₛ⟨E, hs, m, k, l, q, r, f', g', _, _, hlc, _, _, hf, _, point⟩ := hh
   have en := hlc.domain_eq_l hE hc
   subst l
-  obtain_dep ⟨D, hD, hff⟩ := hf.2.1
-  obtain_dep ⟨x, _, _, _, hsx, _⟩ := point s hs
+  haveₛ⟨D, hD, hff⟩ := hf.2.1
+  haveₛ⟨x, _, _, _, hsx, _⟩ := point s hs
   exact (hD s).mp (hff.bound_l hsx).1
 
 set_predicate Ee_rep_d / ee_rep_m (H i a f) in M :=
@@ -99,8 +100,8 @@ set_predicate Ee_row_d / ee_row_m (H G i a f) in M :=
 
 theoremₛ ee_row_unique_l {ω A X H G i a b f g : M.Domain} (hH : Fn0_d ω A H) (hG : Fn0_d ω X G)
     (hf : Ee_row_d H G i a f) (hg : Ee_row_d H G i b g) : a = b ∧ f = g := by
-  obtain_dep ⟨hif, u, B, hiu, hu, _⟩ := hf
-  obtain_dep ⟨hig, v, C, hiv, hv, _⟩ := hg
+  haveₛ⟨hif, u, B, hiu, hu, _⟩ := hf
+  haveₛ⟨hig, v, C, hiv, hv, _⟩ := hg
   chaseₛ
 
 set_predicate_rule ee_test_succ := Formula.satisfies_isSuccessor_iff
@@ -129,24 +130,24 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     (wf : Wf_rel_d X R) : Wf_rel_d C V := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have h := system.toEp_graph_d
-  obtain_dep ⟨Q, hz⟩ := h.codes
+  haveₛ⟨Q, hz⟩ := h.codes
   have models := h.components
   apply di_wf_of_no_step_l hZF hDC system.diagram limit
   intro H hH step
   -- 固定指标递增的下降节点链 H；DC 在每个类中选出源代表，组成实际函数图 G。
   have rep i a f (hr : Ee_rep_d H i a f) : M.mem f X ∧ ∃ n, M.mem n ω ∧ Fn0_d n L a ∧ Ep_fun_d κ X n f := by
-    obtain_dep ⟨u, B, hiu, hu, hf⟩ := hr
-    obtain_dep ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models (h.at_l (hH.bound_l hiu).2 hu)
-    obtain_dep ⟨n, hn, ha, _, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
+    haveₛ⟨u, B, hiu, hu, hf⟩ := hr
+    haveₛ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models (h.at_l (hH.bound_l hiu).2 hu)
+    haveₛ⟨n, hn, ha, _, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
     exact ⟨(funcs f hf).1, n, hn, ha, (funcs f hf).2⟩
   let choose : BinarySchema 1 := { code := closedₛ set! (f i H) ⟪∃ a, ⌜ee_rep_m⌝ₚ(H, i, a, f)⟫ }
   have cs i f : choose.denote ⟨fun _ => H, fun _ => H⟩ i f ↔ ∃ a, Ee_rep_d H i a f := by
     simp only [choose, schema_eval, Formula.satisfies_exists_iff, ee_rep_sat_l hZF.1]; rfl
-  obtain_dep ⟨G, hG, gs⟩ := dc_uniformize_formula_l hZF choose ⟨fun _ => H, fun _ => H⟩ hω hDC (X := X) (fun i hi => by
+  haveₛ⟨G, hG, gs⟩ := dc_uniformize_formula_l hZF choose ⟨fun _ => H, fun _ => H⟩ hω hDC (X := X) (fun i hi => by
     chaseₛ [hH] at i as ⟨u, huA, hiu⟩
-    obtain_dep ⟨a, B, hu, hat⟩ := (h.nodes u).mp huA
-    obtain_dep ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models hat
-    obtain_dep ⟨_, _, _, ⟨f, hf⟩, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
+    haveₛ⟨a, B, hu, hat⟩ := (h.nodes u).mp huA
+    haveₛ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models hat
+    haveₛ⟨_, _, _, ⟨f, hf⟩, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
     exact ⟨f, (funcs f hf).1, (cs i f).mpr ⟨a, u, B, hiu, hu, hf⟩⟩)
   have rows i (hi : M.mem i ω) : ∃ a f, Ee_row_d H G i a f := by
     chaseₛ [hG] at i as ⟨f, _, hif⟩
@@ -156,8 +157,8 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     ∃ m u, Formula.satisfies_isSuccessor_iff(m, i) ∧ Rd_entry_d(m, u, H) ∧ Rd_entry_d(u, a, p)⟫ using I
   case unique =>
     intro i _ a b ha hb
-    obtain_dep ⟨m, u, hmi, hmu, hua⟩ := ha
-    obtain_dep ⟨m', v, hm'i, hmv, hvb⟩ := hb
+    haveₛ⟨m, u, hmi, hmu, hua⟩ := ha
+    haveₛ⟨m', v, hm'i, hmv, hvb⟩ := hb
     have em := Structure.SuccessorOf.eq hZF.1 hm'i hmi
     subst m'
     have eu := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v u hmv hmu
@@ -173,57 +174,57 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     code := closedₛ set! (s i A G H R X L κ) ⟪⌜ee_test_m⌝ₚ(κ, L, X, R, H, G, A, i, s)⟫ }
   have tests i s : test.denote η i s ↔ Ee_test_d I κ L X R H G N i s := readₛ ee_test_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
   -- 分离并收集精确真值集 B(i)，由公共后继分量的关系证书证明 B(i) 属于对应测度。
-  obtain_dep ⟨P, _, B, hb, bs⟩ := ZF.fiber_function_l I hZF test η ω K
+  haveₛ⟨P, _, B, hb, bs⟩ := ZF.fiber_function_l I hZF test η ω K
   have sets i E (hiE : Rd_entry_d i E B) s : M.mem s E ↔ M.mem s K ∧ Ee_test_d I κ L X R H G N i s :=
     (((bs i E).mp hiE).2 s).trans (and_congr_right fun _ => tests i s)
   have large i c E U (hic : Rd_entry_d i c N) (hiE : Rd_entry_d i E B) (hcU : Rd_entry_d c U F) : M.mem E U := by
-    obtain_dep ⟨hi, ht⟩ := (nn i c).mp hic
-    obtain_dep ⟨m, v, hmi, hmv, hvc⟩ := ht
-    obtain_dep ⟨a, f, hif, u, C₀, hiu, hu, hf⟩ := rows i hi
-    obtain_dep ⟨b, g, hmg, v', C₁, hmv', hv, hg⟩ := rows m (hH.bound_l hmv).1
+    haveₛ⟨hi, ht⟩ := (nn i c).mp hic
+    haveₛ⟨m, v, hmi, hmv, hvc⟩ := ht
+    haveₛ⟨a, f, hif, u, C₀, hiu, hu, hf⟩ := rows i hi
+    haveₛ⟨b, g, hmg, v', C₁, hmv', hv, hg⟩ := rows m (hH.bound_l hmv).1
     have ev := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v' v hmv' hmv
     subst v'
-    obtain_dep ⟨c', w, hvc', hwc, huw, hvw⟩ := fillₛ step via []
+    haveₛ⟨c', w, hvc', hwc, huw, hvw⟩ := step via []
     have ec := (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 v c' c hvc' hvc
     subst c'
-    obtain_dep ⟨E₀, U', hcU', hE₀, constraint⟩ := ee_common_edge_l hZF (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) system hv hu hg hf hvc hwc
+    haveₛ⟨E₀, U', hcU', hE₀, constraint⟩ := ee_common_edge_l hZF (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) system hv hu hg hf hvc hwc
       (system.diagram.identity v (hH.bound_l hmv).2) huw hvw
     haveₛ eu := hF.function .. hcU' hcU
     subst U'
-    obtain_dep ⟨n, D, hnω, hnc, hD, hU⟩ := hF.measure c U hcU
+    haveₛ⟨n, D, hnω, hnc, hD, hU⟩ := hF.measure c U hcU
     apply hU.1.2.2.1 E₀ E hE₀
     · intro s hs
       exact (sets i E hiE s).mpr ⟨(hK s).mpr ⟨n, hnω, fn0_function_l (ZF.modelsKP hZF)
         ((hD s).mp (hU.1.1 E₀ hE₀ s hs))⟩,
         m, a, b, f, g, c, hmi, ⟨hif, u, C₀, hiu, hu, hf⟩, ⟨hmg, v, C₁, hmv, hv, hg⟩, hic, E₀, hs, constraint⟩
     · intro s hs
-      obtain_dep ⟨_, _, _, _, _, c', _, _, _, hic', hit⟩ := ((sets i E hiE s).mp hs).2
+      haveₛ⟨_, _, _, _, _, c', _, _, _, hic', hit⟩ := ((sets i E hiE s).mp hs).2
       have ec := hn.1.2 i c' c hic' hic
       exact (hD s).mpr (ee_hit_length_l I hZF.1 hnc (ec ▸ hit))
-  obtain_dep ⟨e, t, he, ht, cover, meet⟩ := fillₛ es_joint_fiber_l via [fn0_of_function_l (ZF.modelsKP hZF) hb]
+  haveₛ⟨e, t, he, ht, cover, meet⟩ := es_joint_fiber_l via [fn0_of_function_l (ZF.modelsKP hZF) hb]
   -- 同一个共同纤维解释全部支撑。坐标投影保证解释唯一，替代因而给出值图 Y。
   have covered i a f (row : Ee_row_d H G i a f) j x (hjx : Rd_entry_d j x a) : ∃ k, Rd_entry_d k x e := by
-    obtain_dep ⟨_, u, C₀, hiu, hu, _⟩ := row
+    haveₛ⟨_, u, C₀, hiu, hu, _⟩ := row
     have hi := (hH.bound_l hiu).1
-    obtain_dep ⟨m, hmi, hmω⟩ := hω.1.2 i hi
+    haveₛ⟨m, hmi, hmω⟩ := hω.1.2 i hi
     chaseₛ [hH] at m as ⟨v, _, hmv⟩
-    obtain_dep ⟨c, w, hvc, hwc, huw, _⟩ := fillₛ step via []
+    haveₛ⟨c, w, hvc, hwc, huw, _⟩ := step via []
     have hic := (nn i c).mpr ⟨hi, ⟨m, v, hmi, hmv, hvc⟩⟩
-    obtain_dep ⟨D, hw, _⟩ := h.label_l hwc
-    obtain_dep ⟨l, n, r, _, _, _, _, hr, hnc, hra, _⟩ := ((h.arrow_l hu hw).mp huw).2.2
+    haveₛ⟨D, hw, _⟩ := h.label_l hwc
+    haveₛ⟨l, n, r, _, _, _, _, hr, hnc, hra, _⟩ := ((h.arrow_l hu hw).mp huw).2.2
     chaseₛ [hr, (hra.1.bound_l hjx).1] at j as ⟨k, _, hjk⟩
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
   obtainₛ (point) Y, hy, ys := ⟪i ∈ ω ↦ x ∈ X |
     ∃ a f r, Ee_row_d(H, G, i, a, f) ∧ Ec_eval_d(ω, κ, L, e, t, a, r) ∧ Rd_entry_d(r, x, f)⟫ using I
   case value =>
     intro i hi
-    obtain_dep ⟨a, f, row⟩ := rows i hi
-    obtain_dep ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
-    obtain_dep ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
+    haveₛ⟨a, f, row⟩ := rows i hi
+    haveₛ⟨_, n, _, ha, D, hD, hf⟩ := rep i a f row.2
+    haveₛ⟨r, er⟩ := ec_eval_exists_l hZF ha he ht (covered i a f row)
     chaseₛ [hf, ((hD r).mpr (ec_eval_type_l hZF.1 ha er))] at r as ⟨x, _, hrx⟩
     refine ⟨x, (hf.bound_l hrx).2, ⟨a, f, r, row, er, hrx⟩, ?_⟩
     intro y hy
-    obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
+    haveₛ⟨b, g, s, row', es, hsy⟩ := hy
     obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
     have e := ec_eval_unique_l hZF.1 he.2 ht es er
     chaseₛ
@@ -233,14 +234,14 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
   have hi := hy.input_mem_of_pairMember hix
   chaseₛ [hn] at i as ⟨c, _, hic⟩
   chaseₛ [hb] at i as ⟨E, _, hiE⟩
-  obtain_dep ⟨s, hs, es⟩ := meet i c E hic hiE
-  obtain_dep ⟨m', a, b, f, g, c', hmi', ra, rb, hic', hit⟩ := ((sets i E hiE s).mp hs).2
+  haveₛ⟨s, hs, es⟩ := meet i c E hic hiE
+  haveₛ⟨m', a, b, f, g, c', hmi', ra, rb, hic', hit⟩ := ((sets i E hiE s).mp hs).2
   have ec := hn.1.2 i c' c hic' hic
   subst c'
   have em := Structure.SuccessorOf.eq hZF.1 hmi' hmi
   subst m'
-  obtain_dep ⟨E', hs', constraint⟩ := hit
-  obtain_dep ⟨r, u, y', x', eb, ea, hry, hux, hr⟩ := constraint.realize_l I (ZF.modelsKP hZF)
+  haveₛ⟨E', hs', constraint⟩ := hit
+  haveₛ⟨r, u, y', x', eb, ea, hry, hux, hr⟩ := constraint.realize_l I (ZF.modelsKP hZF)
     (fn0_of_function_l (ZF.modelsKP hZF) he.1) ht hs' es
   have ex := hy.1.2 i x' x ((ys i x').mpr ⟨hi, ⟨a, f, u, ra, ea, hux⟩⟩) hix
   have ey := hy.1.2 m y' y ((ys m y').mpr ⟨hy.input_mem_of_pairMember hmy, ⟨b, g, r, rb, eb, hry⟩⟩) hmy

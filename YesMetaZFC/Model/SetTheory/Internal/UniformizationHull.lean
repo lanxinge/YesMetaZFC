@@ -25,10 +25,10 @@ theoremₛ h_uniform_hull_l (hZFC : M.Models ZFC) {ω A} (hω : M.IsOmega ω)
           (i ≠ j → ∃ g C, M.mem g B ∧ M.mem C B ∧ Suniform_d I B S E F n r i j f D C g) := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
+  haveₛ⟨χ, H, hχ, hωχ, hH, hAH⟩ := ZFC.h_cover_l I hZFC hω A
   have hHt := ZF.h_transitive_l I hZF hH
-  obtain_dep ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF ⟨A, hAH⟩
-  obtain_dep ⟨X, e, T, B, F, q, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hq⟩ :=
+  haveₛ⟨c, R, hm, hr⟩ := smdl_membership_l I hZF ⟨A, hAH⟩
+  haveₛ⟨X, e, T, B, F, q, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hq⟩ :=
     selem_hull_collapse_l hZFC hω hHt ⟨hm, hr⟩ (hHt A hAH) hc
   refine_pack ⟨χ, H, B, c, R, d, S, q, hχ, hωχ, hH, hB, hb, ⟨hm, hr⟩, hs, hq, ?_, ?_⟩
   · balance via [hf.function.2]

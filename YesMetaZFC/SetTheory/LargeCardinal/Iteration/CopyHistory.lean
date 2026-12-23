@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyAnchor
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 保留全部前驱和实际超幂的有限复制历史
 
@@ -23,8 +24,8 @@ set_predicate Ic_cell_d / ic_cell_m (r X A π z Z α) in M :=
 theoremₛ Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
     (h : Ic_cell_d r X A π z Z α) (g : Ic_cell_d r Y B σ u U β) :
     X = Y ∧ A = B ∧ π = σ ∧ z = u ∧ Z = U ∧ α = β := by
-  obtain_dep ⟨s, t, h₀, h₁, h₂⟩ := h
-  obtain_dep ⟨s', t', g₀, g₁, g₂⟩ := g
+  haveₛ⟨s, t, h₀, h₁, h₂⟩ := h
+  haveₛ⟨s', t', g₀, g₁, g₂⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l h₀ g₀
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l h₁ g₁
   chaseₛ
@@ -44,8 +45,8 @@ set_predicate Ic_at_d / ic_at_m (H i X A π z Z α) in M :=
 theoremₛ Ic_at_d.unique_l (hKP) {H i X A π z Z α Y B σ u U β}
     (hf : M.IsSetFunction (kp_pair_l hKP) H) (h : Ic_at_d H i X A π z Z α) (g : Ic_at_d H i Y B σ u U β) :
     X = Y ∧ A = B ∧ π = σ ∧ z = u ∧ Z = U ∧ α = β := by
-  obtain_dep ⟨r, hr, hc⟩ := h
-  obtain_dep ⟨s, hs, sc⟩ := g
+  haveₛ⟨r, hr, hc⟩ := h
+  haveₛ⟨s, hs, sc⟩ := g
   exact hc.unique_l (hf.2 i s r hs hr ▸ sc)
 
 /-- 只比较已经实施的支撑：较后操作的后继必须在当前历史内。 -/
@@ -122,16 +123,16 @@ theoremₛ ic_history_sat_l {d} (η : Env M d) (ω T Q G E L n H S Q' G' : Term 
 theoremₛ Ic_history_d.row_l {ω T Q G E L n H S Q' G' i X A π z Z α}
     (h : Ic_history_d hZF ω T Q G E L n H S Q' G') (hi : Ic_at_d H i X A π z Z α) :
     ∃ c, Rd_entry_d i c Q ∧ Rd_entry_d i z Q' ∧ Ic_row_d hZF ω c X A π z Z α := by
-  obtain_dep ⟨r, hr, cell⟩ := hi
-  obtain_dep ⟨c, Y, B, σ, u, U, β, cell', hc, hz, row⟩ := h.rows i r hr
-  obtain_dep ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := cell'.unique_l cell
+  haveₛ⟨r, hr, cell⟩ := hi
+  haveₛ⟨c, Y, B, σ, u, U, β, cell', hc, hz, row⟩ := h.rows i r hr
+  haveₛ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ := cell'.unique_l cell
   balance via []
 
 theoremₛ Ic_history_d.at_l {ω T Q G E L n H S Q' G' i}
     (h) (hi : M.mem i n) :
     ∃ c X A π z Z α, Ic_at_d H i X A π z Z α ∧ Rd_entry_d i c Q ∧ Rd_entry_d i z Q' ∧ Ic_row_d hZF ω c X A π z Z α := by
   obtainₛ r from (h.domain i).mp hi
-  obtain_dep ⟨c, X, A, π, z, Z, α, cell, hc, hz, row⟩ := h.rows i r hr
+  haveₛ⟨c, X, A, π, z, Z, α, cell, hc, hz, row⟩ := h.rows i r hr
   balance via []
 
 theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
@@ -139,12 +140,12 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
     (ho : ∀ x, ¬ M.mem x o) (hc : Rd_entry_d o c Q) :
     ∃ m H S Q' G', M.SuccessorOf m o ∧ Ic_history_d hZF ω T Q G E L m H S Q' G' ∧ Ic_at_d H o X A π z Z α := by
   have data := row
-  obtain_dep ⟨_, _, V, _, _, K, _, _, hz, _, full, hA, _⟩ := data
-  obtain_dep ⟨o₀, m, S, Q', G', ho₀, hm, root⟩ := it_root_l hZF (it_source_mem_l hZF hz full.source)
+  haveₛ⟨_, _, V, _, _, K, _, _, hz, _, full, hA, _⟩ := data
+  haveₛ⟨o₀, m, S, Q', G', ho₀, hm, root⟩ := it_root_l hZF (it_source_mem_l hZF hz full.source)
   have eq := hZF.1.eq_of_same_members o₀ o (fun x => iff_of_false (ho₀ x) (ho x))
   subst o₀
   have one i (hi : M.mem i m) : i = o := ((hm i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
-  obtain_dep ⟨r, cell⟩ := ic_cell_exists_l (ZF.modelsKP hZF) X A π z Z α
+  haveₛ⟨r, cell⟩ := ic_cell_exists_l (ZF.modelsKP hZF) X A π z Z α
   letₛ H := ⟪m ↦ r ∈ ({r} as C)⟫ using I via ((hC r).mpr rfl) with hf, hs
   have top : Ic_at_d H o X A π z Z α := ⟨r, (hs o r).mpr ⟨hm.predecessor_mem, rfl⟩, cell⟩
   have index {i Y B σ u U β} (hi : Ic_at_d H i Y B σ u U β) : i = o :=
@@ -153,7 +154,7 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
   have order i j : Rd_entry_d i j S ↔ Rd_entry_d i j T ∧ M.mem j m := by
     constructor
     · intro hij
-      obtain_dep ⟨hi, hj⟩ := root.diagram.order.bound i j hij
+      haveₛ⟨hi, hj⟩ := root.diagram.order.bound i j hij
       have ei := one i hi
       have ej := one j hj
       subst i j
@@ -166,7 +167,7 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
       balance [root.diagram.order.refl]
   refine_pack ⟨m, H, S, Q', G', hm, ⟨root.diagram, order, hf.1, hf.2.1, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, top⟩
   · intro i t ht
-    obtain_dep ⟨hi, et⟩ := (hs i t).mp ht
+    haveₛ⟨hi, et⟩ := (hs i t).mp ht
     have ei := one i hi
     subst i t
     exact_pack ⟨c, X, A, π, z, Z, α, cell, hc, root.root o ho, row⟩

@@ -23,7 +23,7 @@ theoremₛ Spred_s0map_d.function_image_l (k : M.Models KP)
     (fn : M.IsSetFunctionFromTo (kp_pair_l k) s m X) : M.IsSetFunctionFromTo (kp_pair_l k) t m' Y := by
   let I := kp_pair_l k
   chaseₛ as sX : M.mem s X
-  obtain_dep ⟨E,eX,range⟩ := cl.exists_l k .range sX sX sX
+  haveₛ⟨E,eX,range⟩ := cl.exists_l k .range sX sX sX
   chaseₛ [f.inject] at E as ⟨D,dY,ed⟩
   have cert := (fn0_of_function_l k fn).retarget_l (C := E) fun x y xy => (range y).mpr ⟨x,xy⟩
   let ρ (m E s : M.Domain) : Env M 3 := ⟨fun i => [m,E,s].get i,fun _ => s⟩
@@ -63,7 +63,7 @@ theoremₛ Spred_s1map_d.sw_graph_l (Z : M.Models ZF)
         (Fin.cases xy par)).trans (right ⟨y,cr xy⟩))
   refine ⟨read,fun y yY val => ?_⟩
   have ex := f.source (.existsE pr_skw_m) pr_skw_closed_l (.existsE pr_skw_sigma1_l) ρ η par
-  obtain_dep ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp
+  haveₛ⟨x,hx⟩ := (Formula.satisfies_exists_iff ..).mp
     (ex.mpr ((Formula.satisfies_exists_iff ..).mpr ⟨⟨y,yY⟩,(right ⟨y,yY⟩).mpr val⟩))
   chaseₛ [f.inject, x.property] at x.val as ⟨v,_,xv⟩
   have src := (left x).mp hx

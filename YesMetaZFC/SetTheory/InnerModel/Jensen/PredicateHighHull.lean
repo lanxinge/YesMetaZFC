@@ -16,7 +16,7 @@ variable {M : Structure.{u}} {ω κ F b B X V H Y f : M.Domain}
 theoremₛ Rd_closed_d.with_pred_l (k : M.Models KP) (cl : Rd_closed_d B) (vb : M.mem V B) :
     Ra_closed_d V B := by
   refine ⟨cl, fun x xb y cut => ?_⟩
-  obtain_dep ⟨A, ab, diff⟩ := cl.exists_l k .diff xb vb xb
+  haveₛ⟨A, ab, diff⟩ := cl.exists_l k .diff xb vb xb
   apply cl .diff x A x xb ab xb y
   intro z
   refine (ra_cut_iff_l.mp cut z).trans ⟨fun p => ⟨p.1, fun za => ((diff z).mp za).2 p.2⟩, ?_⟩
@@ -25,8 +25,8 @@ theoremₛ Rd_closed_d.with_pred_l (k : M.Models KP) (cl : Rd_closed_d B) (vb : 
 theoremₛ Ra_order_value_d.mem_l (K : M.Models KPi) {a L}
     (cl) (tr : M.TransitiveSet B) (vb) (xb : M.mem X B)
     (oa : M.IsOrdinal a) (order : Ra_order_value_d V a X L) : M.mem L B := by
-  obtain_dep ⟨p, rec', pair⟩ := order
-  obtain_dep ⟨T, tb, tt, pt, _⟩ := fillₛ ra_order_history_in_l via [cl.with_pred_l (KPi.models_iff_l.mp K).1 vb]
+  haveₛ⟨p, rec', pair⟩ := order
+  haveₛ⟨T, tb, tt, pt, _⟩ := ra_order_history_in_l via [cl.with_pred_l (KPi.models_iff_l.mp K).1 vb]
   balance [tr, (po_pair_bound_l tt pt pair).2]
 
 variable (C : M.Models ZFC)
@@ -41,15 +41,15 @@ include h
 
 theoremₛ mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.CardinalLessOrEqual I H κ)
     (ty : M.TransitiveSet Y) (g : Mc_map_d H Y f) : M.mem Y B ∧ M.mem f B := by
-  obtain_dep ⟨R, rb, rel⟩ := (ja_value_closed_l K h.limit.1 h.level).1.exists_l k .mem hb hb hb
+  haveₛ⟨R, rb, rel⟩ := (ja_value_closed_l K h.limit.1 h.level).1.exists_l k .mem hb hb hb
   have edge a c : Rd_entry_d a c R ↔ M.mem a H ∧ M.mem c H ∧ M.mem a c := by
     constructor
     · rintro ⟨p, tag, pr⟩
-      obtain_dep ⟨x, y, xh, yh, xy, tag'⟩ := (rel p).mp pr
+      haveₛ⟨x, y, xh, yh, xy, tag'⟩ := (rel p).mp pr
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
       balance via []
     · intro s
-      obtain_dep ⟨p, tag⟩ := I.total a c
+      haveₛ⟨p, tag⟩ := I.total a c
       exact ⟨p, tag, (rel p).mpr ⟨a, c, s.1, s.2.1, s.2.2, tag⟩⟩
   have graph : Wc_graph_d H R f := by
     refine ⟨(fn0_function_l k g.function).1.1, ?_⟩
@@ -57,7 +57,7 @@ theoremₛ mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.Cardinal
     obtain ⟨ah, xy⟩ := g.function.bound_l ax
     refine ⟨ah, fun c ch _ => (g.function.2.1 c ch).imp fun _ h => h.2, fun y => ⟨?_, ?_⟩⟩
     · intro yx
-      obtain_dep ⟨c, cy⟩ := g.onto y (ty x xy y yx)
+      haveₛ⟨c, cy⟩ := g.onto y (ty x xy y yx)
       have ch := (g.function.bound_l cy).1
       exact ⟨c, ch, (edge c a).mpr ⟨ch, ah, by balance [Iff.mpr, g.member]⟩, cy⟩
     · rintro ⟨c, _, ca, cy⟩
@@ -72,7 +72,7 @@ theoremₛ hull_l {α a L T} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I �
     (tk : M.CardinalLessOrEqual I T κ) (hull : Ra_sw_hull_d k ω V X L T H) :
     M.mem H B ∧ M.CardinalLessOrEqual I H κ := by
   have lb := ord.mem_l K (ja_value_closed_l K h.limit.1 h.level).1 (ja_value_trans_l K h.level) vb xb oα
-  obtain_dep ⟨_, _, _, _, fn, _, _, _, _, _, _, fc⟩ := hull.chain_l Z hw oα ord
+  haveₛ⟨_, _, _, _, fn, _, _, _, _, _, _, fc⟩ := hull.chain_l Z hw oα ord
   exact ⟨(fillₛ hull.inside_l via [Z, h.limit.1, h.level, ja_value_trans_l K lev,
     (ja_value_closed_l K oa lev).1]), (fillₛ ZFC.fc_hull_bound_l via [inf.2])⟩
 

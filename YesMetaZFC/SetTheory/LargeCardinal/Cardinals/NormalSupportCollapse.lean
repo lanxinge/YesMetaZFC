@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportQuotient
 import YesMetaZFC.SetTheory.Collapse.RelationIso
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限支撑商的外延性与传递坍塌 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -32,16 +33,16 @@ theoremₛ nm_witness_term_l {ω κ ℓ S G X t u b} (hw : M.IsOmega ω)
   let kp := ZF.modelsKP Z
   let row : Fin 2 → M.Domain := fun i => [t,u].get i
   have terms : ∀ i, Nm_term_d Z ω ℓ G (row i) := by rowₛ
-  obtain_dep ⟨A,fa,aℓ,scope⟩ := nm_term_scopes_l Z hw row terms
-  obtain_dep ⟨n,e,hn,ee,ei⟩ := nm_support_order_l Z hw hℓ fa aℓ
+  haveₛ⟨A,fa,aℓ,scope⟩ := nm_term_scopes_l Z hw row terms
+  haveₛ⟨n,e,hn,ee,ei⟩ := nm_support_order_l Z hw hℓ fa aℓ
   let ρ : Env M 6 := ⟨fun i => [κ,A,e,t,u,b].get i,fun _ => b⟩
   let φ : BinarySchema 6 := {code := closedₛ set! (w z κ A e t u b) ⟪⌜nm_pick_m⌝ₚ(κ, A, e, t, u, b, z, w)⟫}
   have sat z w : φ.denote ρ z w ↔ Nm_pick_d κ A e t u b z w := readₛ nm_pick_sat_l Z.1 ..
-  obtain_dep ⟨g,fg,choice⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := S) (Y := X) (by
+  haveₛ⟨g,fg,choice⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := S) (Y := X) (by
     intro z _
     classical
     by_cases h : ∃ p x y, Nm_diff_row_d κ A e t u z p x y
-    · obtain_dep ⟨p,x,y,fn,eq,ex,ey,ne⟩ := h
+    · haveₛ⟨p,x,y,fn,eq,ex,ey,ne⟩ := h
       haveₛ hx := nm_eval_mem_l via [ht]
       haveₛ hy := nm_eval_mem_l via [hu]
       obtain ⟨w,hw⟩ : ∃ w, (M.mem w x ∧ ¬ M.mem w y) ∨ (M.mem w y ∧ ¬ M.mem w x) := by
@@ -53,12 +54,12 @@ theoremₛ nm_witness_term_l {ω κ ℓ S G X t u b} (hw : M.IsOmega ω)
       exact ⟨w,hw.elim (fun a => xt x hx w a.1) (fun a => xt y hy w a.1),
         (sat z w).mpr (Or.inl ⟨p,x,y,⟨fn,eq,ex,ey,ne⟩,hw⟩)⟩
     · exact ⟨b,hb,(sat z b).mpr (Or.inr ⟨h,rfl⟩)⟩)
-  obtain_dep ⟨w,we⟩ := (I).total g e
+  haveₛ⟨w,we⟩ := (I).total g e
   refine_pack ⟨w,g,e,⟨g,e,n,we,(funs g).mpr fg,hn,fn0_of_function_l kp (ee.1.1.mono_target_l I aℓ),ei⟩,we,?_⟩
   intro p H sub place cov x y ex ey ne
-  obtain_dep ⟨⟨D,fp⟩,_⟩ := place
+  haveₛ⟨⟨D,fp⟩,_⟩ := place
   have ad : M.MemberSubset A D := fun a ha => by
-    obtain_dep ⟨i,_,ia⟩ := ee.2 a ha
+    haveₛ⟨i,_,ia⟩ := ee.2 a ha
     exact (cov i a ia).elim fun _ h => fp.input_mem_of_pairMember h
   obtainₛ q, cut := ⟪p ↾ A⟫ using I
   have fq := (cut.isSetFunctionFromTo fp ad).mono_target_l I sub
@@ -77,13 +78,13 @@ theoremₛ nm_witness_term_l {ω κ ℓ S G X t u b} (hw : M.IsOmega ω)
   have wz : Nm_eval_d p w z := ⟨g,e,r,we,rz,fun i a => (graph i a).trans
     ⟨fun ⟨_,c,ic,ca⟩ => ⟨c,ic,((cut.2 c a).mp ca).2⟩,fun ⟨c,ic,ca⟩ =>
       ⟨by chaseₛ,c,ic,(cut.2 c a).mpr ⟨by chaseₛ,ca⟩⟩⟩⟩
-  obtain_dep ⟨q',x',y',⟨_,pair',ex',ey',_⟩,diff⟩ := ((sat r z).mp (choice r z rz)).elim id
+  haveₛ⟨q',x',y',⟨_,pair',ex',ey',_⟩,diff⟩ := ((sat r z).mp (choice r z rz)).elim id
     (fun h => (h.1 ⟨q,x,y,real⟩).elim)
   have agree {i : Fin 2} {a : M.Domain} (ev : Nm_eval_d q' (row i) a) : Nm_eval_d p (row i) a := by
     have ⟨f,s,_,ts,_⟩ := terms i
     refine ev.change_l ts (fun j c jc d => ?_)
     haveₛ cA := scope via []
-    obtain_dep ⟨k,_,kc⟩ := ee.2 c cA
+    haveₛ⟨k,_,kc⟩ := ee.2 c cA
     exact (pair' k c d kc).symm.trans ((pair k c d kc).trans
       ⟨fun h => ((cut.2 c d).mp h).2,fun h => (cut.2 c d).mpr ⟨cA,h⟩⟩)
   have eqx := nm_eval_unique_l Z space funs ht (agree (i := 0) ex') ex
@@ -103,12 +104,12 @@ theoremₛ nm_edge_read_l {ω κ ℓ U S G X t u A R} (hZF : M.Models ZF)
       Nm_eval_d p t x → Nm_eval_d p u y → (Rd_entry_d t u R ↔ M.mem x y) := by
   classical
   by_cases e : Rd_entry_d t u R
-  · obtain_dep ⟨_,_,H,hH,f,s,g,v,ts,uv,read⟩ := (edge t u).mp e
+  · haveₛ⟨_,_,H,hH,f,s,g,v,ts,uv,read⟩ := (edge t u).mp e
     exact ⟨H,hH,fun p pl cp dp x y ex ey => ⟨fun _ => read p pl (cp f s ts) (dp g v uv) x y ex ey,fun _ => e⟩⟩
-  · obtain_dep ⟨L,_,mem⟩ := wf_membership_l hZF X
-    obtain_dep ⟨H,f,s,g,v,hH,ts,uv,pos | neg⟩ := nm_support_decide_l hZF hw hκ hℓ measure space funs
+  · haveₛ⟨L,_,mem⟩ := wf_membership_l hZF X
+    haveₛ⟨H,f,s,g,v,hH,ts,uv,pos | neg⟩ := nm_support_decide_l hZF hw hκ hℓ measure space funs
       ((terms t).mp ht) ((terms u).mp hu) (L := L)
-    · obtain_dep ⟨f,s,g,v,ts,uv,read⟩ := pos
+    · haveₛ⟨f,s,g,v,ts,uv,read⟩ := pos
       exact (e ((edge t u).mpr ⟨ht,hu,H,hH,f,s,g,v,ts,uv,
         fun p pl cp dp x y ex ey => ((mem x y).mp (read p pl cp dp x y ex ey)).2.2⟩)).elim
     · refine ⟨H,hH,fun p pl cp dp x y ex ey => ⟨fun h => (e h).elim,fun xy => ?_⟩⟩
@@ -121,8 +122,8 @@ private theoremₛ nm_meet_rows_l {κ U} (hU : FilterZF.IsFilter_d κ U) {k}
   induction k with
   | zero => exact ⟨κ,hU.2.1,fun i => i.elim0⟩
   | succ k ih =>
-    obtain_dep ⟨A,hA,sub⟩ := ih (fun i => s i.succ) (fun i => hs i.succ)
-    obtain_dep ⟨H,hH,ha,h₀⟩ := hU.2.2.2 A (s 0) hA (hs 0)
+    haveₛ⟨A,hA,sub⟩ := ih (fun i => s i.succ) (fun i => hs i.succ)
+    haveₛ⟨H,hH,ha,h₀⟩ := hU.2.2.2 A (s 0) hA (hs 0)
     exact ⟨H,hH,Fin.cases h₀ (fun i x hx => sub i x (ha x hx))⟩
 
 /-- 一个递增赋值同时读取有限组项的所有成员原子。 -/
@@ -138,9 +139,9 @@ theoremₛ nm_diagram_eval_l (hZF) {ω κ ℓ U S G X A R H} (hw hκ) (wκ : M.m
     nm_edge_read_l hZF hw hκ hℓ measure space funs terms edge (ht i) (ht j)))
   obtainₛ K from Classical.axiomOfChoice (fun i : Fin k => nm_meet_rows_l measure.ultra.1
     (J i) (fun j => ((hJ i) j).1))
-  obtain_dep ⟨B,hB,jb⟩ := nm_meet_rows_l measure.ultra.1 K (fun i => (hK i).1)
-  obtain_dep ⟨C,hC,cb,ch⟩ := measure.ultra.1.2.2.2 B H hB hH
-  obtain_dep ⟨p,pl,cover,x,eval⟩ := nm_joint_eval_l hZF hw wκ hκ hℓ measure space funs hC t
+  haveₛ⟨B,hB,jb⟩ := nm_meet_rows_l measure.ultra.1 K (fun i => (hK i).1)
+  haveₛ⟨C,hC,cb,ch⟩ := measure.ultra.1.2.2.2 B H hB hH
+  haveₛ⟨p,pl,cover,x,eval⟩ := nm_joint_eval_l hZF hw wκ hκ hℓ measure space funs hC t
     (fun i => (terms _).mp (ht i))
   exact_pack ⟨p,Bl_place_d.mono_l hZF pl ch,cover,x,eval,fun i j => ((hJ i) j).2 p
     (Bl_place_d.mono_l hZF pl (fun y hy => (hK i).2 j y (jb i y (cb y hy))))
@@ -157,35 +158,35 @@ theoremₛ nm_quotient_collapse_l {ω κ ℓ U S G X A R D E q C T} (hw hκ wκ 
       ∀ a b x y, Rd_entry_d a x f → Rd_entry_d b y f → (Rd_entry_d a b T ↔ M.mem x y) := by
   have ext : Wc_ext_d C T := by
     intro c hc d hd same
-    obtain_dep ⟨t,tc⟩ := (quot.projection.range c).mp hc
-    obtain_dep ⟨u,ud⟩ := (quot.projection.range d).mp hd
+    haveₛ⟨t,tc⟩ := (quot.projection.range c).mp hc
+    haveₛ⟨u,ud⟩ := (quot.projection.range d).mp hd
     have ht := (quot.projection.function.bound_l tc).1
     have hu := (quot.projection.function.bound_l ud).1
     have tA := (terms t).mp ht
     have uA := (terms u).mp hu
-    obtain_dep ⟨H,f,s,g,v,hH,ts,uv,pos | neg⟩ := nm_support_decide_l Z hw hκ hℓ measure space funs tA uA (L := D)
+    haveₛ⟨H,f,s,g,v,hH,ts,uv,pos | neg⟩ := nm_support_decide_l Z hw hκ hℓ measure space funs tA uA (L := D)
     · exact (quot.projection.kernel_l Z.1 quot.equal tc ud).mpr ((eqv t u).mpr ⟨ht,hu,H,hH,pos⟩)
     · let row : Fin 2 → M.Domain := fun i => [t,u].get i
       have valid : ∀ i, Nm_term_d Z ω ℓ G (row i) := by rowₛ
-      obtain_dep ⟨_,_,_,val,ev⟩ := fillₛ nm_joint_eval_l via [valid]
-      obtain_dep ⟨w,r,e,wA,we,wit⟩ := nm_witness_term_l hZFC hw hℓ space funs xt (ev 0).1 tA uA
+      haveₛ⟨_,_,_,val,ev⟩ := nm_joint_eval_l via [valid]
+      haveₛ⟨w,r,e,wA,we,wit⟩ := nm_witness_term_l hZFC hw hℓ space funs xt (ev 0).1 tA uA
       have wt := (terms w).mpr wA
       chaseₛ [quot.projection.function] at w as ⟨b,bc,wb⟩
       have both : Rd_entry_d w t R ↔ Rd_entry_d w u R :=
         (quot.membership w t b c wb tc).symm.trans ((same b bc).trans (quot.membership w u b d wb ud))
-      obtain_dep ⟨J,hJ,left⟩ := nm_edge_read_l Z hw hκ hℓ measure space funs terms edge wt ht
-      obtain_dep ⟨K,hK,right⟩ := nm_edge_read_l Z hw hκ hℓ measure space funs terms edge wt hu
-      obtain_dep ⟨P,hP,pH,pJ⟩ := measure.ultra.1.2.2.2 H J hH hJ
-      obtain_dep ⟨Q,hQ,qP,qK⟩ := measure.ultra.1.2.2.2 P K hP hK
+      haveₛ⟨J,hJ,left⟩ := nm_edge_read_l Z hw hκ hℓ measure space funs terms edge wt ht
+      haveₛ⟨K,hK,right⟩ := nm_edge_read_l Z hw hκ hℓ measure space funs terms edge wt hu
+      haveₛ⟨P,hP,pH,pJ⟩ := measure.ultra.1.2.2.2 H J hH hJ
+      haveₛ⟨Q,hQ,qP,qK⟩ := measure.ultra.1.2.2.2 P K hP hK
       let row' : Fin 3 → M.Domain := fun i => [t,u,w].get i
       have valid' : ∀ i, Nm_term_d Z ω ℓ G (row' i) := by rowₛ
-      obtain_dep ⟨p,pl,cov,x,eval⟩ := fillₛ nm_joint_eval_l via [hQ, valid']
+      haveₛ⟨p,pl,cov,x,eval⟩ := nm_joint_eval_l via [hQ, valid']
       have plH := Bl_place_d.mono_l Z pl (fun a ha => pH a (qP a ha))
       have plJ := Bl_place_d.mono_l Z pl (fun a ha => pJ a (qP a ha))
       have plK := Bl_place_d.mono_l Z pl qK
       have ne : x 0 ≠ x 1 := fun eq => neg p plH (cov 0 f s ts) (cov 1 g v uv)
         (x 0) (x 1) (eval 0).2 (eval 1).2 ((diag _ _).mpr ⟨(eval 0).1,eq⟩)
-      obtain_dep ⟨z,ez,diff⟩ := wit p Q (measure.ultra.1.1 Q hQ) pl (cov 2 r e we) (x 0) (x 1) (eval 0).2 (eval 1).2 ne
+      haveₛ⟨z,ez,diff⟩ := wit p Q (measure.ultra.1.1 Q hQ) pl (cov 2 r e we) (x 0) (x 1) (eval 0).2 (eval 1).2 ne
       have xe := nm_eval_unique_l Z space funs wA ez (eval 2).2
       have eq : M.mem (x 2) (x 0) ↔ M.mem (x 2) (x 1) :=
         (left p plJ (cov 2) (cov 0) _ _ (eval 2).2 (eval 0).2).symm.trans

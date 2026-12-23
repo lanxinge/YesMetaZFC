@@ -16,7 +16,7 @@ theoremₛ cl_collapse_values_l {W R D Y e} (ne : ∃ x, M.mem x W)
       ∀ φ : Formula 1 (n+1), φ.FreeClosed → φ.IsDelta0 →
         (Formula.satisfies (⟨v,fun _ => v 0⟩ : Env (smdl_structure_l I (R := R) ne) (n+1)) φ ↔
         Formula.satisfies (⟨a,fun _ => a 0⟩ : Env M (n+1)) φ) := by
-  obtain_dep ⟨a,edges⟩ := Classical.axiomOfChoice (fun i => iso.function.2.1 (v i).val (owned i))
+  haveₛ⟨a,edges⟩ := Classical.axiomOfChoice (fun i => iso.function.2.1 (v i).val (owned i))
   refine ⟨a,fun i => (edges i).2,fun φ cl δ => ?_⟩
   exact cl_initial_collapse_delta_l Z ne ⟨(v 0).val,owned 0⟩ init iso φ cl δ
     ⟨v,fun _ => v 0⟩ ⟨a,fun _ => a 0⟩ (fun i => (edges i).2)
@@ -53,8 +53,8 @@ theoremₛ cl_collapse_section_l {W R D Y e D₀ A f} (ne init iso)
       chaseₛ [old.function, ((carrier x.val).mpr ⟨x.property,xa⟩)] at x.val as ⟨v,vA,xv⟩
       chaseₛ [iso]
     · intro yA
-      obtain_dep ⟨x,xd,xy⟩ := old.onto y yA
-      obtain_dep ⟨xW,xa⟩ := (carrier x).mp xd
+      haveₛ⟨x,xd,xy⟩ := old.onto y yA
+      haveₛ⟨xW,xa⟩ := (carrier x).mp xd
       exact ⟨⟨x,xW⟩,xa,keep x y xy⟩)
   balance via []
 
@@ -87,8 +87,8 @@ theoremₛ Cl_prefix_scope_d.length_read_l {W R B D Y e β f : M.Domain} {ne : �
       ∀ i, M.mem i β ↔ ∃ t : (smdl_structure_l I (R := R) ne).Domain,
         (smdl_structure_l I (R := R) ne).mem t (w 10) ∧ Rd_entry_d t.val i e := by
   let N := smdl_structure_l I (R := R) ne
-  obtain_dep ⟨be,_⟩ := fillₛ cl_collapse_section_l via [scope.initial, scope.iso, scope.height_mem]
-  obtain_dep ⟨α,_,ae⟩ := scope.iso.function.2.1 _ scope.length_mem
+  haveₛ⟨be,_⟩ := cl_collapse_section_l via [scope.initial, scope.iso, scope.height_mem]
+  haveₛ⟨α,_,ae⟩ := scope.iso.function.2.1 _ scope.length_mem
   let ρ := envₛ[w 10, w 1]
   let η := envₛ[β, α]
   let φ := set! (a _) ⟪⌜KP.limit0_m⌝ₚ(a)⟫
@@ -114,13 +114,13 @@ theoremₛ Cl_prefix_scope_d.chart_read_l .. {ne}
       ∀ x, M.mem x A ↔ ∃ a : (smdl_structure_l I (R := R) ne).Domain,
         (smdl_structure_l I (R := R) ne).mem a X ∧ Rd_entry_d a.val x e := by
   let N := smdl_structure_l I (R := R) ne
-  obtain_dep ⟨cd,xd,sd⟩ := fillₛ scope.chart via []
+  haveₛ⟨cd,xd,sd⟩ := scope.chart via []
   let v : Fin 3 → N.Domain := fun i => [c,X,S].get i
-  obtain_dep ⟨a,edges,move⟩ := cl_collapse_values_l Z ne scope.initial scope.iso v (by rowₛ)
+  haveₛ⟨a,edges,move⟩ := cl_collapse_values_l Z ne scope.initial scope.iso v (by rowₛ)
   let φ := co_member0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   have src := (co_member0_sat_l kp.1 (⟨v,fun _ => v 0⟩ : Env N 3) (.bound 0) (.bound 1) (.bound 2)).mpr chart
   have dst : Co_member0_d (a 0) (a 1) (a 2) := by transferₛ from src via move
-  obtain_dep ⟨tr,sm⟩ := (co_member0_iff_l K).mp dst
+  haveₛ⟨tr,sm⟩ := (co_member0_iff_l K).mp dst
   exact_pack ⟨a 0,a 1,a 2,edges 0,edges 1,edges 2,tr,sm,cl_collapse_members_l Z ne scope.initial scope.iso (edges 1)⟩
 
 /-- 从原档案解码任意两个严格早期行之间的实际函数，并保留全部逐点对应。 -/
@@ -158,15 +158,15 @@ theoremₛ Cl_prefix_scope_d.identity_read_l {ω W R B D V e A g b} {ne}
     (hi ic src) (leg : It_map0_d (w 4) i i f)
     (xa fg) :
     Smap_d I ω b b A A g ∧ ∀ x y, Rd_entry_d x y g ↔ M.mem x A ∧ x = y := by
-  obtain_dep ⟨h,fh,hf,read⟩ := fillₛ scope.arrow_read_l via []
+  haveₛ⟨h,fh,hf,read⟩ := scope.arrow_read_l via []
   have eq := (fn0_function_l K scope.iso.function).1.2 f.val h g fh fg
   subst h
-  obtain_dep ⟨ia,_,_,_,sub⟩ := cl_archive_chart_l kp cert.1 ic src
-  obtain_dep ⟨p,_,pf⟩ := it_map0_iff_l.mp leg
+  haveₛ⟨ia,_,_,_,sub⟩ := cl_archive_chart_l kp cert.1 ic src
+  haveₛ⟨p,_,pf⟩ := it_map0_iff_l.mp leg
   have fb := (cert.1.1.2.2.1.bound_l pf).2
   have atoms := cert.1.1.2.2.2.2.1 i ia f fb leg
   have names := cl_collapse_members_l Z ne scope.initial scope.iso xa
-  obtain_dep ⟨k,iden,row⟩ := smap_identity_l I Z (c := b) (X := A) hw
+  haveₛ⟨k,iden,row⟩ := smap_identity_l I Z (c := b) (X := A) hw
   have same : g = k := (fn0_of_function_l K hf).ext_l Z.1 (fn0_of_function_l K iden.1.1) (by
     intro x xA
     chaseₛ)

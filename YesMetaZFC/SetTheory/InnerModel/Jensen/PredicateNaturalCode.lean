@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Code.FiniteCertificate
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Finite
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaCompile
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对 Jensen 层内的自然数列解码
 
@@ -22,7 +23,7 @@ theoremₛ rd_nat_square_mem_l {ω C t X η P} (hw : M.IsOmega ω) (tr : M.Trans
   have tc := nt t tw
   have ow := hw.isOrdinal k
   have prod := (oc_grid_read_l Z.1 (KP.exists_pair k)).mp sq.2.1
-  obtain_dep ⟨U, hU, u⟩ := cl.exists_l k .prod tc tc tc
+  haveₛ⟨U, hU, u⟩ := cl.exists_l k .prod tc tc tc
   have product : M.IsCartesianProduct I U t t := fun p => (u p).trans
     ⟨fun ⟨a, b, ha, hb, hp⟩ => ⟨a, ha, b, hb, hp⟩, fun ⟨a, ha, b, hb, hp⟩ => ⟨a, b, ha, hb, hp⟩⟩
   have eq : U = X := Z.1.eq_of_same_members U X fun p => (product p).trans (prod p).symm
@@ -34,11 +35,11 @@ theoremₛ rd_nat_square_mem_l {ω C t X η P} (hw : M.IsOmega ω) (tr : M.Trans
   haveₛ finiteη := ZF.finite_image_l via []
   have inc : M.MemberSubset η ω := by
     intro d hd
-    obtain_dep ⟨p, hp, pd⟩ := onto d hd
-    obtain_dep ⟨a, ha, b, hb, tag⟩ := (prod p).mp hp
+    haveₛ⟨p, hp, pd⟩ := onto d hd
+    haveₛ⟨a, ha, b, hb, tag⟩ := (prod p).mp hp
     balance [oc_pair_natural_l, ow.transitive, ((sq.codes_l Z a b d).mpr ⟨p, hp, tag, pd⟩).1]
   have ηC := rd_finite_mem_l Z hw cl tc finiteη (fun a ha => nt a (inc a ha))
-  obtain_dep ⟨V, vC, v⟩ := cl.exists_l k .prod xC ηC ηC
+  haveₛ⟨V, vC, v⟩ := cl.exists_l k .prod xC ηC ηC
   have prod' : M.IsCartesianProduct I V X η := fun p => (v p).trans
     ⟨fun ⟨a, b, ha, hb, hp⟩ => ⟨a, ha, b, hb, hp⟩, fun ⟨a, ha, b, hb, hp⟩ => ⟨a, b, ha, hb, hp⟩⟩
   have sub : M.MemberSubset P V := fun p hp => (prod' p).mpr (sq.2.2.2.1.1 p hp)
@@ -54,12 +55,12 @@ theoremₛ ja_nat_seq_cert_l {ω A α C n s c} (hw) (oa : M.IsOrdinal α)
   let K := ZF.models_kpi_l Z
   have tr := ja_value_trans_l K hC
   have cl := (ja_value_closed_l K oa hC).1
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have nt : M.MemberSubset ω C := fun i hi => ja_natural_mem_l Z hC hc ((nat i).mp ((hw'.eq_l Z.1 hw).symm ▸ hi))
-  obtain_dep ⟨t, X, η, P, H, tw, cert⟩ := code.finite_certificate_l Z hw hf hn
+  haveₛ⟨t, X, η, P, H, tw, cert⟩ := code.finite_certificate_l Z hw hf hn
   obtain ⟨xC, ηC, pC⟩ := fillₛ rd_nat_square_mem_l via [cert.2.1]
   have hH : M.mem H C := by
-    obtain_dep ⟨n, _, m, mt, _, _, hg, _⟩ := cert.2.2
+    haveₛ⟨n, _, m, mt, _, _, hg, _⟩ := cert.2.2
     exact rd_finite_seq_mem_l Z hw cl hc (hw.transitive k t tw m mt)
       ((fn0_function_l k hg).mono_target_l I (fun y yt => nt y (hw.transitive k t tw y yt)))
   balance via []
@@ -91,14 +92,13 @@ private theoremₛ pr_nat_seq_sat_l {ω A B α C R e} (hw oa hC) (hs : Spred_d I
   · rintro ⟨t, X, η, P, H, h⟩
     have cert := (read t X η P H).mp h
     have code := (cert.sound_l Z hw).1
-    obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+    haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
     have tw : M.mem t.val ω := (hw'.eq_l Z.1 hw) ▸ (nat t.val).mpr cert.1
-    obtain_dep ⟨n, nt, m, _, _, fn, _⟩ := cert.2.2
+    haveₛ⟨n, nt, m, _, _, fn, _⟩ := cert.2.2
     exact ⟨code, n, hw.transitive k _ tw n nt,
       (fn0_function_l k fn).mono_target_l I (fun y yt => hw.transitive k _ tw y yt)⟩
   · rintro ⟨code, n, hn, hf⟩
-    obtain_dep ⟨t, X, η, P, H, ht, hx, he, hp, hh, cert⟩ :=
-      (fillₛ ja_nat_seq_cert_l via [(ρ.bound 1).property])
+    haveₛ⟨t, X, η, P, H, ht, hx, he, hp, hh, cert⟩ := ja_nat_seq_cert_l via [(ρ.bound 1).property]
     exact ⟨⟨t, ht⟩, ⟨X, hx⟩, ⟨η, he⟩, ⟨P, hp⟩, ⟨H, hh⟩, (read _ _ _ _ _).mpr cert⟩
 
 /-- 一个实际的内部 Σ₁ 公式读回自然数列。唯一性为原有限列编码的单射性。 -/
@@ -107,7 +107,7 @@ theoremₛ ja_nat_seq_internal_l .. (hw) :
       ∀ {e α C A B R f b x}, M.IsOrdinal α → Ja_value_d A α C → Spred_d I e C B R →
         M.IsSetFunctionFromTo I f ω C → M.PairMember I v b f → M.PairMember I u x f →
         (Satisfies_d I ω e a f ↔ Oc_seq_d I ω x b ∧ ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo I x n ω) := by
-  obtain_dep ⟨a, n, F, r, v, ha, hv, h⟩ := pr_s1_code_l I Z hw pr_nat_seq_s1_l pr_nat_seq_closed_l
+  haveₛ⟨a, n, F, r, v, ha, hv, h⟩ := pr_s1_code_l I Z hw pr_nat_seq_s1_l pr_nat_seq_closed_l
   refine ⟨a, n, F, r, v 0, v 1, ha, hv 0, hv 1, fun {e α C A B R f b x} oa hC hs hf hb hx => ?_⟩
   let y : {z // M.mem z C} := ⟨x, by chaseₛ⟩
   let z : {z // M.mem z C} := ⟨b, by chaseₛ⟩

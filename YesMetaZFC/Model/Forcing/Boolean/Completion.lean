@@ -125,7 +125,7 @@ theoremₛ ro_reg_dense_iff_l (D p) :
     intro n
     exact h q hq (fun r hr hd => n ⟨r, hr, hd⟩)
   · intro h q hq n
-    obtain_dep ⟨r, hr, hd⟩ := h q hq
+    haveₛ⟨r, hr, hd⟩ := h q hq
     exact n r hr hd
 
 end YesMetaZFC.Model.Forcing.PO_pre

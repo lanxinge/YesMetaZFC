@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureSupportTest
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportOrder
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共同支撑上的隶属比较
 
@@ -38,24 +39,24 @@ theoremₛ Dj_seeds_d.merge_l {ω K j b n m s v}
       ∀ i a, Rd_entry_d i a e → (∃ u, Rd_entry_d u a s) ∨ ∃ u, Rd_entry_d u a v := by
   have support {n s} (hn : M.mem n ω) (seeds : Dj_seeds_d Z K j b n s) :
       ∃ C, Finite_d I ω C ∧ M.MemberSubset C b ∧ ∀ a, M.mem a C ↔ ∃ i, Rd_entry_d i a s := by
-    obtain_dep ⟨p, tag⟩ := I.total n s
+    haveₛ⟨p, tag⟩ := I.total n s
     exact nm_term_support_l Z (G := ω) hw ⟨n, s, n, tag, hn, hn, seeds.1, seeds.2.1⟩ tag
-  obtain_dep ⟨C, fc, cb, rc⟩ := support hn ss
-  obtain_dep ⟨D, fd, db, rd⟩ := support hm vv
+  haveₛ⟨C, fc, cb, rc⟩ := support hn ss
+  haveₛ⟨D, fd, db, rd⟩ := support hm vv
   obtainₛ A, un := ⟪C ∪ D⟫
   have sub : M.MemberSubset A b := fun a ha => ((un a).mp ha).elim (cb a) (db a)
-  obtain_dep ⟨l, e, hl, bij, inc⟩ := nm_support_order_l Z hw ob (ZF.finite_union_l I Z hw fc fd un) sub
+  haveₛ⟨l, e, hl, bij, inc⟩ := nm_support_order_l Z hw ob (ZF.finite_union_l I Z hw fc fd un) sub
   obtainₛ g, inv, rev := ⟪invₛ(e)⟫
   have project {n s} (fs : Fn0_d n b s) (bound : ∀ i a, Rd_entry_d i a s → M.mem a A) :
       ∃ q, Fn0_d n l q ∧ Cp0_d n l b q e s := by
     have src := fs.retarget_l bound
-    obtain_dep ⟨q, comp⟩ := cp0_exists_l k src (fn0_of_function_l k inv.1.1)
+    haveₛ⟨q, comp⟩ := cp0_exists_l k src (fn0_of_function_l k inv.1.1)
     refine ⟨q, comp.1, fs, fun i hi => ?_⟩
     chaseₛ [fs] at i as ⟨a, ab, ia⟩
     chaseₛ [inv] at a as ⟨u, ul, au⟩
     exact ⟨u, ul, a, ab, (comp.value_l src (fn0_of_function_l k inv.1.1) ia).mpr au, (rev a u).mp au, ia⟩
-  obtain_dep ⟨q, fq, cs⟩ := project ss.1 (fun i a ia => (un a).mpr (.inl ((rc a).mpr ⟨i, ia⟩)))
-  obtain_dep ⟨r, fr, cv⟩ := project vv.1 (fun i a ia => (un a).mpr (.inr ((rd a).mpr ⟨i, ia⟩)))
+  haveₛ⟨q, fq, cs⟩ := project ss.1 (fun i a ia => (un a).mpr (.inl ((rc a).mpr ⟨i, ia⟩)))
+  haveₛ⟨r, fr, cv⟩ := project vv.1 (fun i a ia => (un a).mpr (.inr ((rd a).mpr ⟨i, ia⟩)))
   have cover i a (ia : Rd_entry_d i a e) :=
     ((un a).mp (by chaseₛ)).imp (rc a).mp (rd a).mp
   exact ⟨l, e, q, r, hl, ⟨fn0_of_function_l k (bij.1.1.mono_target_l I sub), inc,
@@ -67,7 +68,7 @@ private theoremₛ dj_project_value_l {κ l n q e s P F t p u x y b r}
     (fq : Fn0_d n l q) (fe : Fn0_d l b e) (cs : Cp0_d n l b q e s)
     (fu : Fn0_d l κ u) (read : ∀ i z, Rd_entry_d i z u ↔ ∃ a, Rd_entry_d i a e ∧ Rd_entry_d a z p)
     (cr : Cp0_d n l κ q u r) (rx : Rd_entry_d r x F) (ev : Nm_eval_d p t y) : x = y := by
-  obtain_dep ⟨F', s', v, tag, vy, graph⟩ := ev
+  haveₛ⟨F', s', v, tag, vy, graph⟩ := ev
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair tag
   have fv := fn0_of_function_l k ((space v).mp (ff.bound_l vy).1)
   have eq : r = v := by
@@ -75,7 +76,7 @@ private theoremₛ dj_project_value_l {κ l n q e s P F t p u x y b r}
     intro i hi
     chaseₛ [cr.1] at i as ⟨a, _, ia⟩
     chaseₛ [fq] at i as ⟨j, _, ij⟩
-    obtain_dep ⟨d, jd, da⟩ := (read j a).mp ((cr.value_l fq fu ij).mp ia)
+    haveₛ⟨d, jd, da⟩ := (read j a).mp ((cr.value_l fq fu ij).mp ia)
     exact ⟨a, ia, (graph i a).mpr ⟨d, (cs.value_l fq fe ij).mpr jd, da⟩⟩
   chaseₛ
 
@@ -104,20 +105,19 @@ theoremₛ dj_merge_eval_l (z : M.Models ZF)
   refine ⟨F, s, J, v, ts, uv, ?_⟩
   rintro p ⟨⟨A₀, fp⟩, ip⟩ cp dp x y ex ey
   have fe' := fe.retarget_l (C := A₀) fun i a ia => by
-    obtain_dep ⟨_, ax⟩ := (cover i a ia).elim (fun ⟨w, wa⟩ => cp w a wa) (fun ⟨w, wa⟩ => dp w a wa)
+    haveₛ⟨_, ax⟩ := (cover i a ia).elim (fun ⟨w, wa⟩ => cp w a wa) (fun ⟨w, wa⟩ => dp w a wa)
     chaseₛ
   have fk := fn0_of_function_l k fp
-  obtain_dep ⟨w, comp⟩ := cp0_exists_l k fe' fk
+  haveₛ⟨w, comp⟩ := cp0_exists_l k fe' fk
   have val := fun i a => comp.entry_l (x := i) (z := a) fe' fk
   have fw := comp.1.mono_target_l (hk)
   have iw : M.IsIncreasingOrdinalSequence I w l := by
     have funw := fn0_function_l k fw
     refine ⟨⟨⟨inc.1.1.1, funw.1, funw.2.1⟩, fun _ _ _ ia => ok.mem (fw.bound_l ia).2⟩, ?_⟩
     intro i hi j hj ij a b ia jb
-    obtain_dep ⟨c, ic, ca⟩ := (val i a).mp ia
+    haveₛ⟨c, ic, ca⟩ := (val i a).mp ia
     balance [ip, inc.2] via [(val j b).mp jb]
-  obtain_dep ⟨w₁, w₂, x', y', cq, cr, wx, wy, xy⟩ :=
-    pos w comp.1 iw
+  haveₛ⟨w₁, w₂, x', y', cq, cr, wx, wy, xy⟩ := pos w comp.1 iw
   haveₛ eqx := dj_project_value_l via [ff]
   haveₛ eqy := dj_project_value_l via [fj]
   balance [eqx]
@@ -136,10 +136,10 @@ theoremₛ Dj_history_d.measure_edge_l
         Rd_entry_d s' x F' ∧ Rd_entry_d v' y J' ∧ M.mem x y)) :
     ∃ H, M.mem H U ∧ Nm_edge_d z H t u := by
   have st := (h.stages o κ X U c R so).1
-  obtain_dep ⟨_, _, lev⟩ := st.level
+  haveₛ⟨_, _, lev⟩ := st.level
   have fn := h.arrow_function_l oj so sj
-  obtain_dep ⟨A, ax, ta, fa⟩ := ja_transitive_enclosure_l z lev (fn.input_mem_of_pairMember ff')
-  obtain_dep ⟨B, bx, tb, jb⟩ := ja_transitive_enclosure_l z lev (fn.input_mem_of_pairMember jj')
+  haveₛ⟨A, ax, ta, fa⟩ := ja_transitive_enclosure_l z lev (fn.input_mem_of_pairMember ff')
+  haveₛ⟨B, bx, tb, jb⟩ := ja_transitive_enclosure_l z lev (fn.input_mem_of_pairMember jj')
   chaseₛ [fn] at A as ⟨A', _, aa⟩
   chaseₛ [fn] at B as ⟨B', _, bb⟩
   chaseₛ [fn] at P as ⟨P', _, pp⟩
@@ -160,13 +160,13 @@ theoremₛ Dj_history_d.measure_edge_l
   have read w (hit : Fn0_d l b w → ∃ s' v' x y, Cp0_d n l b q w s' ∧ Cp0_d m l b r w v' ∧
       Rd_entry_d s' x F' ∧ Rd_entry_d v' y J' ∧ M.mem x y) (fw : Fn0_d l b w) :
       φ.toUnarySchema.denote (ρ b P' D' F' J' A' B') w := by
-    obtain_dep ⟨s', v', x, y, qs, rv, sx, vy, xy⟩ := hit fw
+    haveₛ⟨s', v', x, y, qs, rv, sx, vy, xy⟩ := hit fw
     have ps := (h.tuple_space_l z oj so sj hw hn sp pp s').mpr (fn0_function_l k qs.1)
     have dv := (h.tuple_space_l z oj so sj hw hm sd dd v').mpr (fn0_function_l k rv.1)
     have xa := (rd_entry_transitive_l (h.trans_image_l z so sj oj aa ta) ((h.mem_iff_l oj ff' aa).mp fa) sx).2
     have yb := (rd_entry_transitive_l (h.trans_image_l z so sj oj bb tb) ((h.mem_iff_l oj jj' bb).mp jb) vy).2
     exact (sat b P' D' F' J' A' B' w).mpr ⟨s', ps, v', dv, x, xa, y, yb, qs, rv, sx, vy, xy⟩
-  obtain_dep ⟨H, hc, pos⟩ := h.measure_test_l Z hw sample zero so sj oj hl φ _ _ params (by
+  haveₛ⟨H, hc, pos⟩ := h.measure_test_l Z hw sample zero so sj oj hl φ _ _ params (by
     rcases test with ⟨w, seeds, hit⟩ | ⟨i, w, E, succ, seeds, ew, hit⟩
     · exact .inl ⟨w, seeds, read w hit⟩
     · exact .inr ⟨i, w, E, succ, seeds, ew, fun a ha t app => read t (hit a ha t app)⟩)

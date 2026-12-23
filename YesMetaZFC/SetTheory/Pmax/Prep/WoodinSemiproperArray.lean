@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Prep.WoodinSemiproperPull
 import YesMetaZFC.SetTheory.Cumulative
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # §7.3a `NS_κ⁺` 预稠密族向落入 `V_η` 的 nice 名称阵列的混合回拉（阵列构造）
 
@@ -83,7 +84,7 @@ private theoremₛ arr_v_eta_card_lt_l
     (hVη : V_d I η V_η) (hPV : M.mem P V_η) : M.CardinalLess I P η := by
   let hZF := Z
   haveₛ hH := ZFC.inaccessible_hereditary_l via []
-  obtain_dep ⟨T, μ, hT, hμη, fT, hfT⟩ := (hH P).mp hPV
+  haveₛ⟨T, μ, hT, hμη, fT, hfT⟩ := (hH P).mp hPV
   letₛ incT := ⟪P ↪ T⟫ using I via (hT.1 P hT.2.1)
   obtainₛ fP, hfP := ⟪fT ∘ incT⟫ via hincT, hfT
   exact arr_card_lt_of_le_mem_l hZFC hRegη hμη ⟨fP, hfP⟩
@@ -103,7 +104,7 @@ private theoremₛ arr_union_in_v_eta_l
     have hSubF : M.IsSetFunctionFromTo I F κ C_fam :=
       ⟨hF.1, hF.2.1, fun α hα => let ⟨P, _, hαP⟩ := hF.2.2 α hα; ⟨P, (hCfam P).mpr ⟨α, hαP⟩, hαP⟩⟩
     balance [ZFC.surjection_bound_l]
-  obtain_dep ⟨ν, hνη, hUleq⟩ := ZFC.small_union_l I hZFC hω hRegη hωη hκη hCleqκ hU (fun P hPC => by
+  haveₛ⟨ν, hνη, hUleq⟩ := ZFC.small_union_l I hZFC hω hRegη hωη hκη hCleqκ hU (fun P hPC => by
     obtain ⟨α, hαP⟩ := (hCfam P).mp hPC
     haveₛ hPη := arr_v_eta_card_lt_l via [hF.output_mem_of_pairMember hαP]
     balance [ZF.ordinal_small_bound_l, hRegη.isCardinal.1])
@@ -155,27 +156,27 @@ private theoremₛ arr_row_build_l
   have hXiSpec ξ τ : φXi.denote ρXi ξ τ ↔
       Arr_row_xi_d τ ξ K_perp c_n α_F κ p₀ e₀ R_η B_η :=
     readₛ arr_row_xi_sat_l hZFC.1 ((ρXi.push ξ).push τ)
-  obtain_dep ⟨F_n, hFn, hFnSpec⟩ := ZFC.uniformize_formula_l I hZFC φXi ρXi (X := η) (Y := V_η) (fun ξ hξ => by
-    obtain_dep ⟨c_ξ, hcξ, _, _⟩ := zf_check_l M hZF he₀B ξ
+  haveₛ⟨F_n, hFn, hFnSpec⟩ := ZFC.uniformize_formula_l I hZFC φXi ρXi (X := η) (Y := V_η) (fun ξ hξ => by
+    haveₛ⟨c_ξ, hcξ, _, _⟩ := zf_check_l M hZF he₀B ξ
     let ρAl : Env M 7 := (⟨Fin.elim0, fun _ => B_η⟩ : Env M 0) |>.push B_η |>.push R_η |>.push e₀
       |>.push p₀ |>.push α_F |>.push c_n |>.push c_ξ
     let φAl : BinarySchema 7 := { code := closedₛ arr_al_piece_m }
     have hAlSpec α P : φAl.denote ρAl α P ↔ Arr_al_piece_d P α c_ξ c_n α_F p₀ e₀ R_η B_η :=
       readₛ arr_al_piece_sat_l hZFC.1 ((ρAl.push α).push P)
-    obtain_dep ⟨F_α, hFα, hFαSpec⟩ := ZFC.uniformize_formula_l I hZFC φAl ρAl (X := κ) (Y := V_η) (fun α hα => by
-      obtain_dep ⟨c_α, hcα, _, _⟩ := zf_check_l M hZF he₀B α
+    haveₛ⟨F_α, hFα, hFαSpec⟩ := ZFC.uniformize_formula_l I hZFC φAl ρAl (X := κ) (Y := V_η) (fun α hα => by
+      haveₛ⟨c_α, hcα, _, _⟩ := zf_check_l M hZF he₀B α
       let ρD := arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)
       have closedD := arr_mem_m_freeClosed
       letₛ D_α := ⟪q ∈ B_η | q ≠ B_η ∧ Below_d(B_η, R_η, B_η, q, p₀) ∧
         force_at_sat_l[arr_mem_m] (ρD, B_η, R_η, B_η, q)⟫
-      obtain_dep ⟨A_α, hAsub, hAanti, hAmax⟩ := antichain_subset_l hZFC O D_α
+      haveₛ⟨A_α, hAsub, hAanti, hAmax⟩ := antichain_subset_l hZFC O D_α
       haveₛ hAless := lcoll_eta_cc_l via []
-      obtain_dep ⟨μ_α, hμαη, hAleq⟩ := ZF.ordinal_small_bound_l I hZF hRegη.isCardinal.1 hAless
+      haveₛ⟨μ_α, hμαη, hAleq⟩ := ZF.ordinal_small_bound_l I hZF hRegη.isCardinal.1 hAless
       obtainₛ (via [I.total c_α, kpair_unique_l M hZF.1]) P_α, hPα, G_p, hGpFun, hGpSpec :=
         ⟪q ∈ A_α ↦ w | KPair_d(w, c_α, q)⟫ using I
       haveₛ hcαV := lcoll_check_v_mem_l via [hRegη.isCardinal.1.transitive κ hκη α hα]
       have hPsubV : M.MemberSubset P_α V_η := fun w hw => by
-        obtain_dep ⟨q, hqA, hKw⟩ := (hPα w).mp hw
+        haveₛ⟨q, hqA, hKw⟩ := (hPα w).mp hw
         have hqB := ((hD_α q).mp (hAsub q hqA)).1
         balance [wd_pair_mem_l, hBsubV, hRegη.isLimitOrdinal]
       have hPleq : M.CardinalLessOrEqual I P_α μ_α := by
@@ -192,40 +193,40 @@ private theoremₛ arr_row_build_l
         hPα⟩⟩)
     letₛ P_ξ := ⟪⋃ (ranₛ(F_α) as C_fam)⟫
     have hPξNice : Lcoll_nice_sub_d M e₀ κ B_η P_ξ := fun w hw => by
-      obtain_dep ⟨P, hPC, hwP⟩ := (hP_ξ w).mp hw
+      haveₛ⟨P, hPC, hwP⟩ := (hP_ξ w).mp hw
       obtain ⟨α, hαP⟩ := (hC_fam P).mp hPC
-      obtain_dep ⟨c_α, A_α, hcα, hAsub, _, _, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
+      haveₛ⟨c_α, A_α, hcα, hAsub, _, _, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
       chaseₛ
     have hPξSubV : M.MemberSubset P_ξ V_η := fun w hw => by
-      obtain_dep ⟨α, s, q, hακ, hs, hqB, _, hKw⟩ := hPξNice w hw
+      haveₛ⟨α, s, q, hακ, hs, hqB, _, hKw⟩ := hPξNice w hw
       balance [wd_pair_mem_l, lcoll_check_v_mem_l, hRegη.isCardinal.1.transitive, hBsubV,
         hRegη.isLimitOrdinal]
     have hPξV := arr_union_in_v_eta_l hZFC hω hωη hκη hRegη hStrη hVη hFα hC_fam hP_ξ hPξSubV
     have hPξSound : ∀ w, M.mem w P_ξ → ∃ α c_α c_ξ' q, M.mem α κ ∧ Check_d M e₀ α c_α ∧ Check_d M e₀ ξ c_ξ' ∧
         KPair_d M w c_α q ∧ Below_d M B_η R_η B_η q p₀ ∧ Forces_d M B_η R_η B_η arr_mem_m
           ⟨Surface.sp_cons c_α (Surface.sp_cons c_ξ' (Surface.sp_cons c_n (fun _ => α_F))), fun _ => B_η⟩ q := fun w hw => by
-      obtain_dep ⟨P, hPC, hwP⟩ := (hP_ξ w).mp hw
+      haveₛ⟨P, hPC, hwP⟩ := (hP_ξ w).mp hw
       obtain ⟨α, hαP⟩ := (hC_fam P).mp hPC
-      obtain_dep ⟨c_α, A_α, hcα, hAsub, _, _, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
-      obtain_dep ⟨q, hqA, hKw⟩ := (hPspec w).mp hwP
+      haveₛ⟨c_α, A_α, hcα, hAsub, _, _, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
+      haveₛ⟨q, hqA, hKw⟩ := (hPspec w).mp hwP
       exact_pack ⟨α, c_α, c_ξ, q, by chaseₛ, hcα, hcξ, hKw, (hAsub q hqA).2.2⟩
     have hPξComp : ∀ α, M.mem α κ → ∀ c_ξ' c_α r, Check_d M e₀ ξ c_ξ' → Check_d M e₀ α c_α →
         Below_d M B_η R_η B_η r p₀ → Forces_d M B_η R_η B_η arr_mem_m
           ⟨Surface.sp_cons c_α (Surface.sp_cons c_ξ' (Surface.sp_cons c_n (fun _ => α_F))), fun _ => B_η⟩ r →
         ∃ q, Entry_d M c_α q P_ξ ∧ Cmp_d M B_η R_η B_η r q := fun α hα c_ξ' c_α r hcξ' hcα hr hfrc => by
       chaseₛ [hFα] at α as ⟨P, _, hαP⟩
-      obtain_dep ⟨c_α', A_α, hcα', _, _, hAmax, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
+      haveₛ⟨c_α', A_α, hcα', _, _, hAmax, hPspec⟩ := (hAlSpec α P).mp (hFαSpec α P hαP)
       have hEqcα := check_unique_l M hZF.1 (check_ind_l M hZF) e₀ α c_α c_α' hcα hcα'
       have hEqcξ := check_unique_l M hZF.1 (check_ind_l M hZF) e₀ ξ c_ξ' c_ξ hcξ' hcξ
       subst hEqcα; subst hEqcξ
-      obtain_dep ⟨a, haA, hCmp⟩ := hAmax r hr.1 hr.2.1 hr hfrc
-      obtain_dep ⟨w, hKw⟩ := I.total c_α a
+      haveₛ⟨a, haA, hCmp⟩ := hAmax r hr.1 hr.2.1 hr hfrc
+      haveₛ⟨w, hKw⟩ := I.total c_α a
       exact ⟨a, ⟨w, hKw, (hP_ξ w).mpr ⟨P, (hC_fam P).mpr ⟨α, hαP⟩, (hPspec w).mpr ⟨a, haA, hKw⟩⟩⟩, hCmp⟩
     by_cases hξEmpty : ∀ x, ¬ M.mem x ξ
     · letₛ τ := ⟪P_ξ ∪ K_perp⟫
       have hτNice : Lcoll_nice_sub_d M e₀ κ B_η τ := fun w hw =>
         ((hτ w).mp hw).elim (hPξNice w) (hKperpNice w)
-      obtain_dep ⟨α₀, V₀, hα₀η, hV₀, hInV₀⟩ := ZF.v_list_bound_l I hZF hVη hRegη.isLimitOrdinal
+      haveₛ⟨α₀, V₀, hα₀η, hV₀, hInV₀⟩ := ZF.v_list_bound_l I hZF hVη hRegη.isLimitOrdinal
         [P_ξ, K_perp] (fun x hx => by
           rcases List.mem_cons.mp hx with rfl | hx
           · exact hPξV
@@ -246,18 +247,18 @@ private theoremₛ arr_row_build_l
       Below_d M B_η R_η B_η q p₀ ∧ Forces_d M B_η R_η B_η arr_mem_m
         (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) q := by
     intro ξ hξ τ hEnt α hα c_α c_ξ q hcα hcξ ⟨w, hKw, hwτ⟩ hqnAp
-    obtain_dep ⟨_, P_ξ, hPξSnd, _, hEq0, hNeq0⟩ := (hXiSpec ξ τ).mp
+    haveₛ⟨_, P_ξ, hPξSnd, _, hEq0, hNeq0⟩ := (hXiSpec ξ τ).mp
       (hFnSpec ξ τ ((prep_pm_iff_l hZF.1 I F_n ξ τ).mpr hEnt))
     have hwP : M.mem w P_ξ := by
       by_cases hξ0 : ∀ x, ¬ M.mem x ξ
       · rcases (hEq0 hξ0 w).mp hwτ with hwP | hwK
         · exact hwP
-        · obtain_dep ⟨_, _, a', _, _, ha'Ap, hKw'⟩ := hKperpMem w hwK
+        · haveₛ⟨_, _, a', _, _, ha'Ap, hKw'⟩ := hKperpMem w hwK
           obtain ⟨_, rfl⟩ := kpair_injective_l M hKw hKw'
           exact False.elim (hqnAp ha'Ap)
       · balance [hNeq0]
-    obtain_dep ⟨_, c_α', c_ξ', q', _, hcα', hcξ', hKw', hq'p₀, hq'Frc⟩ := hPξSnd w hwP
-    obtain_dep ⟨hcEq, hqEq⟩ := kpair_injective_l M hKw hKw'
+    haveₛ⟨_, c_α', c_ξ', q', _, hcα', hcξ', hKw', hq'p₀, hq'Frc⟩ := hPξSnd w hwP
+    haveₛ⟨hcEq, hqEq⟩ := kpair_injective_l M hKw hKw'
     have hEqξ := check_unique_l M hZF.1 (check_ind_l M hZF) e₀ ξ c_ξ c_ξ' hcξ hcξ'
     rw [hcEq, hEqξ, hqEq]
     exact ⟨hq'p₀, (arr_forces_sp_iff_env4_l hZFC.1).mp hq'Frc⟩
@@ -267,9 +268,9 @@ private theoremₛ arr_row_build_l
         (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) r →
       ∃ q, Entry_d M c_α q τ ∧ Cmp_d M B_η R_η B_η r q := by
     intro ξ hξ τ hEnt α hα c_ξ c_α r hcξ hcα hr hfrc
-    obtain_dep ⟨_, P_ξ, _, hPξCmp, hEq0, hNeq0⟩ := (hXiSpec ξ τ).mp
+    haveₛ⟨_, P_ξ, _, hPξCmp, hEq0, hNeq0⟩ := (hXiSpec ξ τ).mp
       (hFnSpec ξ τ ((prep_pm_iff_l hZF.1 I F_n ξ τ).mpr hEnt))
-    obtain_dep ⟨q, ⟨w, hKw, hwP⟩, hCmp⟩ := fillₛ hPξCmp via [(arr_forces_sp_iff_env4_l hZFC.1).mpr hfrc]
+    haveₛ⟨q, ⟨w, hKw, hwP⟩, hCmp⟩ := hPξCmp via [(arr_forces_sp_iff_env4_l hZFC.1).mpr hfrc]
     refine ⟨q, ⟨w, hKw, ?_⟩, hCmp⟩
     by_cases hξ0 : ∀ x, ¬ M.mem x ξ
     · balance [hEq0]
@@ -278,9 +279,9 @@ private theoremₛ arr_row_build_l
       ∀ α, M.mem α κ → ∀ c_α, Check_d M e₀ α c_α → ∀ a, M.mem a A_perp → Entry_d M c_α a τ₀ := by
     chaseₛ [hFn] at e₀ as ⟨τ₀, _, he₀τ₀⟩
     have hEnt₀ := (prep_pm_iff_l hZF.1 I F_n e₀ τ₀).mpr he₀τ₀
-    obtain_dep ⟨_, P₀, _, _, hEq0, _⟩ := (hXiSpec e₀ τ₀).mp (hFnSpec e₀ τ₀ he₀τ₀)
+    haveₛ⟨_, P₀, _, _, hEq0, _⟩ := (hXiSpec e₀ τ₀).mp (hFnSpec e₀ τ₀ he₀τ₀)
     refine ⟨he₀η, τ₀, hEnt₀, fun α hα c_α hcα a haAp => ?_⟩
-    obtain_dep ⟨w, hKw, hwK⟩ := fillₛ hKperpCov via []
+    haveₛ⟨w, hKw, hwK⟩ := hKperpCov via []
     exact ⟨w, hKw, (hEq0 he₀ w).mpr (Or.inr hwK)⟩
   balance [hFn.1, hFn.2.1]
 
@@ -320,18 +321,18 @@ theoremₛ ns_nice_array_from_ext_l
   have hcκN : Name_d M B_η c_κ := by balance [check_name_l, check_range_l]
   -- 1. 构造与 `p₀` 不相容的极大反链 `A_perp`
   letₛ D_perp := ⟪a ∈ B_η | a ≠ B_η ∧ ¬ Cmp_d(B_η, R_η, B_η, a, p₀)⟫
-  obtain_dep ⟨A_perp, hApSub, hApAnti, hApMax⟩ := antichain_subset_l hZFC O D_perp
+  haveₛ⟨A_perp, hApSub, hApAnti, hApMax⟩ := antichain_subset_l hZFC O D_perp
   have hPerpD : (∀ a, M.mem a A_perp → M.mem a B_η ∧ a ≠ B_η ∧ ¬ Cmp_d M B_η R_η B_η a p₀) ∧
       ∀ r, M.mem r B_η → r ≠ B_η → ∃ v, Below_d M B_η R_η B_η v r ∧
         (Below_d M B_η R_η B_η v p₀ ∨ ∃ a, M.mem a A_perp ∧ Below_d M B_η R_η B_η v a) := by
     refine ⟨fun a ha => (hD_perp a).mp (hApSub a ha), fun r hrB hrne => ?_⟩
     by_cases hCmp : Cmp_d M B_η R_η B_η r p₀
-    · obtain_dep ⟨v, hvr, hvp₀⟩ := hCmp
+    · haveₛ⟨v, hvr, hvp₀⟩ := hCmp
       exact ⟨v, hvr, Or.inl ⟨hvr.1, hvr.2.1, hvp₀⟩⟩
-    · obtain_dep ⟨a, haAp, v, hvr, hva⟩ := hApMax r ((hD_perp r).mpr ⟨hrB, hrne, hCmp⟩) hrB hrne
+    · haveₛ⟨a, haAp, v, hvr, hva⟩ := hApMax r ((hD_perp r).mpr ⟨hrB, hrne, hCmp⟩) hrB hrne
       exact ⟨v, hvr, Or.inr ⟨a, haAp, ⟨hvr.1, hvr.2.1, hva⟩⟩⟩
   haveₛ hApLess := lcoll_eta_cc_l via []
-  obtain_dep ⟨μ_p, hμpη, hApLeq⟩ := ZF.ordinal_small_bound_l I hZF hRegη.isCardinal.1 hApLess
+  haveₛ⟨μ_p, hμpη, hApLeq⟩ := ZF.ordinal_small_bound_l I hZF hRegη.isCardinal.1 hApLess
   -- 2. 将 `{⟨c_α, a⟩ | α ∈ κ ∧ a ∈ A_perp}` 打包成 `K_perp ∈ V_η`
   let ρPerp : Env M 2 := (⟨Fin.elim0, fun _ => A_perp⟩ : Env M 0) |>.push e₀ |>.push A_perp
   let φPerp : BinarySchema 2 := { code := closedₛ arr_perp_piece_m }
@@ -340,17 +341,17 @@ theoremₛ ns_nice_array_from_ext_l
     have hRaw : φPerp.denote ρPerp α P ↔ Arr_perp_piece_d P α A_perp e₀ :=
       arr_perp_piece_sat_l hZFC.1 ((ρPerp.push α).push P)
     exact hRaw
-  obtain_dep ⟨F_perp, hFperp, hFperpSpec⟩ := ZFC.uniformize_formula_l I hZFC φPerp ρPerp (X := κ) (Y := V_η) (fun α hα => by
-    obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF he₀B α
+  haveₛ⟨F_perp, hFperp, hFperpSpec⟩ := ZFC.uniformize_formula_l I hZFC φPerp ρPerp (X := κ) (Y := V_η) (fun α hα => by
+    haveₛ⟨s, hs, _, _⟩ := zf_check_l M hZF he₀B α
     obtainₛ (via [I.total s, kpair_unique_l M hZF.1]) P_α, hPα, G_p, hGpFun, hGpSpec :=
       ⟪a ∈ A_perp ↦ w | KPair_d(w, s, a)⟫ using I
     haveₛ hsV := lcoll_check_v_mem_l via [hRegη.isCardinal.1.transitive κ hκη α hα]
     have hPsubV : M.MemberSubset P_α V_η := fun w hw => by
-      obtain_dep ⟨a, haAp, hKw⟩ := (hPα w).mp hw
+      haveₛ⟨a, haAp, hKw⟩ := (hPα w).mp hw
       balance [wd_pair_mem_l, hBsubV, (hPerpD.1 a haAp).1, hRegη.isLimitOrdinal]
     have hPleq : M.CardinalLessOrEqual I P_α μ_p := by
       have hSurj : M.IsSetSurjectiveOnto I G_p A_perp P_α := fun w hw => by
-        obtain_dep ⟨a, haAp, hKw⟩ := (hPα w).mp hw
+        haveₛ⟨a, haAp, hKw⟩ := (hPα w).mp hw
         balance via []
       obtainₛ gA from hApLeq
       balance [ZF.exists_compositionInjection] via [(fillₛ ZFC.surjection_bound_l via [])]
@@ -359,24 +360,24 @@ theoremₛ ns_nice_array_from_ext_l
   letₛ K_perp := ⟪⋃ (ranₛ(F_perp) as C_perp)⟫
   have hKperpMem : ∀ w, M.mem w K_perp →
       ∃ α s a, M.mem α κ ∧ Check_d M e₀ α s ∧ M.mem a A_perp ∧ KPair_d M w s a := fun w hw => by
-    obtain_dep ⟨P, hPC, hwP⟩ := (hK_perp w).mp hw
+    haveₛ⟨P, hPC, hwP⟩ := (hK_perp w).mp hw
     obtain ⟨α, hαP⟩ := (hC_perp P).mp hPC
     chaseₛ
   have hKperpNice : Lcoll_nice_sub_d M e₀ κ B_η K_perp := fun w hw => by
-    obtain_dep ⟨α, s, a, hα, hs, haAp, hKw⟩ := hKperpMem w hw
+    haveₛ⟨α, s, a, hα, hs, haAp, hKw⟩ := hKperpMem w hw
     balance [hPerpD.1]
   have hKperpSubV : M.MemberSubset K_perp V_η := fun w hw => by
-    obtain_dep ⟨α, s, a, hα, hs, haAp, hKw⟩ := hKperpMem w hw
+    haveₛ⟨α, s, a, hα, hs, haAp, hKw⟩ := hKperpMem w hw
     balance [wd_pair_mem_l, lcoll_check_v_mem_l, hRegη.isCardinal.1.transitive, hBsubV,
       (hPerpD.1 a haAp).1, hRegη.isLimitOrdinal]
   have hKperpV := arr_union_in_v_eta_l hZFC hω hωη hκη hRegη hStrη hVη hFperp hC_perp hK_perp hKperpSubV
   have hKperpCov : ∀ α c_α a, M.mem α κ → Check_d M e₀ α c_α → M.mem a A_perp → Entry_d M c_α a K_perp := by
     intro α c_α a hα hcα haAp
     chaseₛ [hFperp] at α as ⟨P, _, hαP⟩
-    obtain_dep ⟨s, hs, hPspec⟩ := (hPerpSpec α P).mp (hFperpSpec α P hαP)
+    haveₛ⟨s, hs, hPspec⟩ := (hPerpSpec α P).mp (hFperpSpec α P hαP)
     have hEqs := check_unique_l M hZF.1 (check_ind_l M hZF) e₀ α s c_α hs hcα
     subst s
-    obtain_dep ⟨w, hKw⟩ := I.total c_α a
+    haveₛ⟨w, hKw⟩ := I.total c_α a
     exact ⟨w, hKw, (hK_perp w).mpr ⟨P, (hC_perp P).mpr ⟨α, hαP⟩, (hPspec w).mpr ⟨a, haAp, hKw⟩⟩⟩
   -- 3. 对 `n ∈ ω` 均匀化整张阵列 `T_arr : ω → 𝒫(η × V_η)`
   letₛ P_row := ⟪𝒫((η × V_η as Prod_row))⟫ using I
@@ -413,13 +414,13 @@ theoremₛ ns_nice_array_from_ext_l
         forall_congr' fun c_ξ => forall_congr' fun c_α => forall_congr' fun r =>
         imp_congr_right fun _ => imp_congr_right fun _ => imp_congr_right fun _ =>
         imp_congr (arr_forces_sp_iff_env4_l hZFC.1) Iff.rfl
-  obtain_dep ⟨T_arr, hT, hTSat⟩ := ZFC.uniformize_formula_l I hZFC φT ρT (X := ω) (Y := P_row) (fun n _ => by
-    obtain_dep ⟨c_n, hcn, _, _⟩ := zf_check_l M hZF he₀B n
-    obtain_dep ⟨F_n, hFnFun, hFnDom, hNiceAll, hSoundAll, hCompAll, hTopCovAll⟩ :=
+  haveₛ⟨T_arr, hT, hTSat⟩ := ZFC.uniformize_formula_l I hZFC φT ρT (X := ω) (Y := P_row) (fun n _ => by
+    haveₛ⟨c_n, hcn, _, _⟩ := zf_check_l M hZF he₀B n
+    haveₛ⟨F_n, hFnFun, hFnDom, hNiceAll, hSoundAll, hCompAll, hTopCovAll⟩ :=
       arr_row_build_l hZFC hω _hωκ hωη hκ hκη hRegη hStrη hVη hColη O
         he₀ he₀B he₀η hBsubV hKperpNice hKperpV hKperpMem hKperpCov hcn
     have hFnInRow : M.mem F_n P_row := (hP_row F_n).mpr fun q hq => by
-      obtain_dep ⟨ξ, τ, hξτC⟩ := hFnFun.1 q hq
+      haveₛ⟨ξ, τ, hξτC⟩ := hFnFun.1 q hq
       have hPm : M.PairMember I ξ τ F_n := ⟨q, hξτC, hq⟩
       have hξ := (hFnDom ξ).mpr ⟨τ, hPm⟩
       have hτV := (hNiceAll ξ τ hPm).2
@@ -430,14 +431,14 @@ theoremₛ ns_nice_array_from_ext_l
   have hRowTauV : ∀ n F_n, M.PairMember I n F_n T_arr → ∀ ξ τ, M.PairMember I ξ τ F_n → M.mem τ V_η := by
     intro n F_n hnFn ξ τ ⟨q, hqPair, hqFn⟩
     chaseₛ as hFnIn : M.mem F_n P_row
-    obtain_dep ⟨ξ', _, τ', hτ'V, hqPair'⟩ := (hProd_row q).mp ((hP_row F_n).mp hFnIn q hqFn)
+    haveₛ⟨ξ', _, τ', hτ'V, hqPair'⟩ := (hProd_row q).mp ((hP_row F_n).mp hFnIn q hqFn)
     exact (kpair_injective_l M ((prep_kpair_iff_l hZF.1 I q ξ τ).mp hqPair)
       ((prep_kpair_iff_l hZF.1 I q ξ' τ').mp hqPair')).2 ▸ hτ'V
   refine ⟨T_arr, ⟨hT.1, hT.2.1, he₀, he₀B, fun n F_n hnFn => ?_⟩, ?_⟩
   · chaseₛ as hnω : M.mem n ω
-    obtain_dep ⟨c_n, hcn, hFnFun, hFnDom, hNiceRow, hSoundRow, hCompRow, hTopCovRow⟩ :=
+    haveₛ⟨c_n, hcn, hFnFun, hFnDom, hNiceRow, hSoundRow, hCompRow, hTopCovRow⟩ :=
       (hTSpec n F_n).mp (hTSat n F_n hnFn)
-    obtain_dep ⟨A_n, hFam⟩ := ns_nice_fam_name_exists_l hZF e₀ η F_n
+    haveₛ⟨A_n, hFam⟩ := ns_nice_fam_name_exists_l hZF e₀ η F_n
     haveₛ hAnN := ns_nice_fam_name_name_l via []
     haveₛ hForceRow := arr_row_force_predense_l via []
     exact_pack ⟨hFnFun, hFnDom,
@@ -446,8 +447,7 @@ theoremₛ ns_nice_array_from_ext_l
       c_κ, A_n, hcκ, hFam, hForceRow⟩
   · intro U hU he₀U hp₀U e hi he hv α_A_val α_F_val hAAVal hAFVal n F_n A_n A_n_val hnω hnFn hFam hAnVal
     have hUFn : M.PairMember I n F_n T_arr := by balance [Iff.mpr, prep_pm_iff_l, hZF.1]
-    obtain_dep ⟨c_n, hcn, _, hFnDom, hNiceRow, hSoundRow, hCompRow, _⟩ :=
-      (hTSpec n F_n).mp (hTSat n F_n hUFn)
+    haveₛ⟨c_n, hcn, _, hFnDom, hNiceRow, hSoundRow, hCompRow, _⟩ := (hTSpec n F_n).mp (hTSat n F_n hUFn)
     let E := extension_l M hZF B_η R_η B_η U
     let hEext := extension_ext_l O hZF hU
     let J := kpair_interpretation_l E hEext (internal_pair_l O hZF hU)
@@ -458,7 +458,7 @@ theoremₛ ns_nice_array_from_ext_l
       cases v with
       | free _ => exact hAAVal
       | bound i =>
-        obtain_dep ⟨k, _⟩ := i
+        haveₛ⟨k, _⟩ := i
         match k with
         | 0 => exact hv _ _ hcω
         | 1 => exact hv _ _ hcκ
@@ -471,14 +471,14 @@ theoremₛ ns_nice_array_from_ext_l
         (arr_ext_spec_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
         (arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
         (arr_env5_d c_ω c_κ c_η α_A α_F (fun _ => B_η)) σExt (fun _ => rfl) p₀).mp hForceExt
-    obtain_dep ⟨_, hAADom, hAFFun, hAFDom, hExtAll⟩ :=
+    haveₛ⟨_, hAADom, hAFFun, hAFDom, hExtAll⟩ :=
       (arr_ext_spec_sat_l hEext J ξExt (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
         ((forcing_truth_l O hZF hU (arr_ext_spec_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4))
           (arr_ext_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) σExt ξExt hEnvExt).mp ⟨p₀, hp₀U, hForceExt'⟩)
     have henω : E.mem (e n) (e ω) := (he ω (e n)).mpr ⟨n, hnω, rfl⟩
-    obtain_dep ⟨A', hPairA'⟩ := (hAADom (e n)).mp henω
-    obtain_dep ⟨f', hPairf'⟩ := (hAFDom (e n)).mp henω
-    obtain_dep ⟨hPredA', hf'Fn, hf'Surj⟩ := fillₛ hExtAll via []
+    haveₛ⟨A', hPairA'⟩ := (hAADom (e n)).mp henω
+    haveₛ⟨f', hPairf'⟩ := (hAFDom (e n)).mp henω
+    haveₛ⟨hPredA', hf'Fn, hf'Surj⟩ := hExtAll via []
     have hEqA' := arr_row_eval_eq_l hZF O hU (hEKext := hEext) (J := J)
       he₀U hp₀U e hi he hv hPerpDisj hFnDom hNiceRow hFam
       hSoundRow hCompRow hcn hAFN hAFVal hf'Fn hf'Surj hPredA'.1 hPairf' hAFFun hAnVal

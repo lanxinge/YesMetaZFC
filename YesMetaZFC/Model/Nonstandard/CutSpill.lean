@@ -23,7 +23,7 @@ noncomputable def Min_d (r : A → A → Prop) (P : A → Prop) : Prop :=
 
 theoremₛ Min_d.congr_l (h : Min_d r P) (e : ∀ a, P a ↔ Q a) : Min_d r Q := by
   rintro ⟨b, hb⟩
-  obtain_dep ⟨a, ha, hm⟩ := h ⟨b, (e b).mpr hb⟩
+  haveₛ⟨a, ha, hm⟩ := h ⟨b, (e b).mpr hb⟩
   exact ⟨a, (e a).mp ha, fun b hba hb => hm b hba ((e b).mpr hb)⟩
 
 /-- 若 b 下方没有截面外的 P 点，则「到 b 之前再无 P 点」恰好定义截面外侧。 -/
@@ -37,7 +37,7 @@ theoremₛ overspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b)
   intro no
   have stop (a : A) (ha : ¬ I a) : ∀ x, r a x → r x b → ¬ P x :=
     fun x hax hxb hx => no ⟨x, fun hi => ha (down hax hi), hxb, hx⟩
-  obtain_dep ⟨a, ha, hm⟩ := min b hb ⟨b, stop b hb⟩
+  haveₛ⟨a, ha, hm⟩ := min b hb ⟨b, stop b hb⟩
   have na : ¬ I a := by
     intro ia
     balance [ha, cross] via [h a ia]
@@ -49,10 +49,10 @@ theoremₛ underspill_l (cross) (proper : ∃ b, ¬ I b)
     (h : Coi_d r I P) : Cof_d r I P := by
   intro a ha
   obtain ⟨b, nb⟩ := proper
-  obtain_dep ⟨x, nx, _, hx⟩ := h b nb
-  obtain_dep ⟨y, hy, hm⟩ := min a ha ⟨x, cross ha nx, hx⟩
+  haveₛ⟨x, nx, _, hx⟩ := h b nb
+  haveₛ⟨y, hy, hm⟩ := min a ha ⟨x, cross ha nx, hx⟩
   refine ⟨y, Classical.byContradiction (fun ny => ?_), hy⟩
-  obtain_dep ⟨z, nz, hzy, hz⟩ := h y ny
+  haveₛ⟨z, nz, hzy, hz⟩ := h y ny
   exact hm z hzy ⟨cross ha nz, hz⟩
 
 /-- 若 P 包含整条截面，则对 ¬P 应用欠留可得延入截面外的初段。 -/
@@ -67,7 +67,7 @@ theoremₛ initial_l (spill : Coi_d r I (fun x => ¬ P x) → Cof_d r I (fun x =
     exact no ⟨b, hb, fun a hab => Classical.byContradiction
       (fun na => nb ⟨a, fun ia => na (h a ia), hab, na⟩)⟩
   obtain ⟨a, ha⟩ := nonempty
-  obtain_dep ⟨b, hb, _, nb⟩ := spill d a ha
+  haveₛ⟨b, hb, _, nb⟩ := spill d a ha
   balance [nb, h]
 
 /-- 若 P 包含截面外侧，则对 ¬P 应用强溢流可得从截面内开始的尾段。 -/
@@ -82,7 +82,7 @@ theoremₛ final_l (spill : Cof_d r I (fun x => ¬ P x) → Coi_d r I (fun x => 
     exact no ⟨a, ha, fun b hab => Classical.byContradiction
       (fun nb => na ⟨b, Classical.byContradiction (fun ib => nb (h b ib)), hab, nb⟩)⟩
   obtain ⟨b, hb⟩ := proper
-  obtain_dep ⟨a, ha, _, na⟩ := spill d b hb
+  haveₛ⟨a, ha, _, na⟩ := spill d b hb
   balance [na, h]
 
 end YesMetaZFC.Model.Nonstandard.Cut

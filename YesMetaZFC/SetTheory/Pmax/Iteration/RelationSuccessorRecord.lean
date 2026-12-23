@@ -75,9 +75,9 @@ theoremₛ il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀}
     (prod : M.IsCartesianProduct I P ω ω) (ops : M.IsCartesianProduct I L ω P) (codes : Scode_d I ω C)
     (sizeX : M.CardinalLessOrEqual I X ω) (h : Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀) :
     ∃ p, ∀ S, M.TransitiveSet S → M.mem p S → Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀ := by
-  obtain_dep ⟨u,v,_,cut,id,_,check⟩ := (il_succ0_normal_l Z hw src κX kX th unif prod ops codes sizeX).mp h
+  haveₛ⟨u,v,_,cut,id,_,check⟩ := (il_succ0_normal_l Z hw src κX kX th unif prod ops codes sizeX).mp h
   let w (i : Fin 20) : M.Domain := Fin.addCases (m := 12) (n := 8) (motive := fun _ => M.Domain) u v i
-  obtain_dep ⟨p,rec⟩ := rt_tuple_exists_l kp w
+  haveₛ⟨p,rec⟩ := rt_tuple_exists_l kp w
   refine ⟨p,fun S tr hp => ⟨w,by balance [Rt_tuple_d.members_l] ,rec,?_,?_,?_,?_⟩⟩
   · exact fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
   · exact fun x _ => cut x
@@ -91,7 +91,7 @@ theoremₛ Il_succ_record0_d.read_l {S p ω L C P c X R κ J H a₀ B₀ T₀ j�
     (prod ops codes)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) :
     Il_succ_d I ω c X R κ J H a₀ B₀ T₀ j₀ := by
-  obtain_dep ⟨w,_,_,_,_,_,check⟩ := h
+  haveₛ⟨w,_,_,_,_,_,check⟩ := h
   balance [check.read_l]
 
 end YesMetaZFC.SetTheory.Pmax

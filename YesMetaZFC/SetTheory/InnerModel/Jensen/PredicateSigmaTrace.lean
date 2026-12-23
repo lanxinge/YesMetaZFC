@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureBound
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaSubstitution
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 高层带参数 Σ₁ 关系在旧层的迹
 
@@ -35,7 +36,7 @@ private theoremₛ rth_index_query_l (tr : M.TransitiveSet X) (cl : Rd_closed_d 
   have ct : test.FreeClosed := by constructor <;> closedₛ
   let arg : Fin 2 → Term 5 := Fin.cases .newest (fun _ => .bound 1)
   have ca j : (arg j).freeSupport = [] := by revert j; rowₛ
-  obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure d) (pr_base_closed_l _ ct) (pr.bind_l arg)
+  haveₛ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure d) (pr_base_closed_l _ ct) (pr.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg ca φ).mpr hc)
   refine rth_query_l Z hw tr cl wx hs (φ := .existsE (.existsE (.existsE ψ)))
     (.existsE (.existsE (.existsE hψ))) cψ ?_
@@ -68,14 +69,14 @@ theoremₛ Rth_base_d.trace_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν 
   have ku := ((ht κ).mp kn).1
   have kx := ux _ ku
   haveₛ wu := ja_nat_subset_l via []
-  obtain_dep ⟨t,tx,query⟩ := rth_index_query_l Z hw hs pr hc spec tr cl (fun x h => ux _ (wu x h))
+  haveₛ⟨t,tx,query⟩ := rth_index_query_l Z hw hs pr hc spec tr cl (fun x h => ux _ (wu x h))
   refine ⟨(ja_value_closed_l K lim.1 lu).1,?_⟩
   intro a au W cut
-  obtain_dep ⟨C,g,_,tc,ac,gu,inj⟩ := ja_container_l Z hw lim lu ht kn num au
-  obtain_dep ⟨f,fu,fn⟩ := ja_restrict_injection_l Z lim.1 lu gu au ku inj (tc a ac)
-  obtain_dep ⟨u,uX,pair⟩ := cl.pair_l k px (ux _ fu)
-  obtain_dep ⟨Q,qx,tab⟩ := full u uX
-  obtain_dep ⟨E,ex,img⟩ := cl.exists_l k .fiber qx tx qx
+  haveₛ⟨C,g,_,tc,ac,gu,inj⟩ := ja_container_l Z hw lim lu ht kn num au
+  haveₛ⟨f,fu,fn⟩ := ja_restrict_injection_l Z lim.1 lu gu au ku inj (tc a ac)
+  haveₛ⟨u,uX,pair⟩ := cl.pair_l k px (ux _ fu)
+  haveₛ⟨Q,qx,tab⟩ := full u uX
+  haveₛ⟨E,ex,img⟩ := cl.exists_l k .fiber qx tx qx
   have read i : M.mem i E ↔ M.mem i κ ∧ ∃ x, Rd_entry_d x i f ∧ Φ x p := by
     refine (img i).trans ((query.base_l base tab (lim.1.mem kn) (tr κ kx)).trans (and_congr_right fun _ => ?_))
     refine ⟨?_,fun ⟨x,edge,yes⟩ => ⟨x,p,f,pair,edge,yes⟩⟩
@@ -88,10 +89,10 @@ theoremₛ Rth_base_d.trace_l (lim : M.IsLimitOrdinal ν) (lu : Ja_value_d A ν 
   rw [ra_cut_iff_l.mp cut x]
   constructor
   · rintro ⟨xa,xh⟩
-    obtain_dep ⟨i,ik,xi⟩ := fn.1.2.2 x xa
+    haveₛ⟨i,ik,xi⟩ := fn.1.2.2 x xa
     exact ⟨i,(read i).mpr ⟨ik,x,xi,(defH x (ja_value_trans_l K lu a au x xa)).mp xh⟩,xi⟩
   · rintro ⟨i,ie,xi⟩
-    obtain_dep ⟨_,y,yi,yes⟩ := (read i).mp ie
+    haveₛ⟨_,y,yi,yes⟩ := (read i).mp ie
     chaseₛ as xa : M.mem x a
     exact ⟨xa,(defH _ (ja_value_trans_l K lu a au x xa)).mpr ((fn.2 y x i yi xi) ▸ yes)⟩
 

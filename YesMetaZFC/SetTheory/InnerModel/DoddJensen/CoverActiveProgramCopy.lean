@@ -37,8 +37,8 @@ omit p in
 theoremₛ Dj_base_d.program_copy_l (g : Dj_base_d k b A J θ T V e)
     (rw : Rd_entry_d R W e) (t : Ra_measured_m k ω θ V W Y P) :
     Nonempty (Dj_program_copy_m b A J T R e t) := by
-  obtain_dep ⟨_,oa,lev⟩ := g.level
-  obtain_dep ⟨_,_,_,_,s,u,f⟩ := g.graph
+  haveₛ⟨_,oa,lev⟩ := g.level
+  haveₛ⟨_,_,_,_,s,u,f⟩ := g.graph
   have fin := f.fin_map_l k s u (ja_value_trans_l K lev) g.trans
   obtainₛ C,ran := ⟪ranₛ(e)⟫ via f.inject.1
   have cl := fin.closed_image_l Z (ja_value_closed_l K oa lev) ran
@@ -47,9 +47,9 @@ theoremₛ Dj_base_d.program_copy_l (g : Dj_base_d k b A J θ T V e)
   have b' := t.base_l Z
   have h : Rd_local_d W C := ⟨b'.trans,b'.closed,wc,cl.1⟩
   have vc := cl.2 W wc t.V t.cut
-  obtain_dep ⟨L,order⟩ := (ran _).mp (t.local_order_l Z h vc).1
-  obtain_dep ⟨H,eval⟩ := (ran _).mp (t.local_eval_l Z h vc)
-  obtain_dep ⟨Q,q⟩ := ra_finite_ops_l Z ω b J R A L H
+  haveₛ⟨L,order⟩ := (ran _).mp (t.local_order_l Z h vc).1
+  haveₛ⟨H,eval⟩ := (ran _).mp (t.local_eval_l Z h vc)
+  haveₛ⟨Q,q⟩ := ra_finite_ops_l Z ω b J R A L H
   exact ⟨L,H,Q,g,rw,order,eval,q,fun _ _ row => (ran _).mp (t.local_l Z cl wc tc row)⟩
 
 namespace Dj_program_copy_m
@@ -66,7 +66,7 @@ theoremₛ small_l (mf : Rd_entry_d m F P) : ∃ g, Rd_entry_d m g p.Q ∧ Rd_en
     obtain ⟨iw,fy,_⟩ := t.ops.bound_l v.1
     exact ⟨(ja_step_spec_l K t.step).2.1 _ ((t.base_l Z).trans ω t.index i iw),fy,v⟩
   intro D read i f row rule
-  obtain_dep ⟨g,gf⟩ := p.range row
+  haveₛ⟨g,gf⟩ := p.range row
   have src {x y} (xy : Rd_entry_d x y e) := (p.map.inject_l Z).1.input_mem_of_pairMember xy
   refine ⟨g,p.ops.closed_l i (t.ops.bound_l row).1 g (src gf) (p.bound_l Z gf (t.bound_l Z row)) ?_,gf⟩
   rcases rule with rfl | id | left | right | ⟨u,_,a,op⟩ | ⟨j,ji,old⟩
@@ -79,12 +79,12 @@ theoremₛ small_l (mf : Rd_entry_d m F P) : ∃ g, Rd_entry_d m g p.Q ∧ Rd_en
   · exact .inr (.inr (.inr (.inl (by
       transferₛ from right via (p.map.delta_l Z) using [p.carrier,gf,ra_coord_graph_delta_l]
         reading ra_coord_graph_sat_l))))
-  · obtain_dep ⟨_,x,ix,xu⟩ := (read i u).mp a
+  · haveₛ⟨_,x,ix,xu⟩ := (read i u).mp a
     refine .inr (.inr (.inr (.inr (.inl ⟨x,src xu,ix,?_⟩))))
     rcases op with q | ret | ⟨v,_,b,op⟩
     · exact .inl (p.map.quant_graph_l Z p.carrier xu gf q)
     · exact .inr (.inl (p.map.return_graph_l Z p.carrier xu gf ret))
-    obtain_dep ⟨_,y,iy,yv⟩ := (read i v).mp b
+    haveₛ⟨_,y,iy,yv⟩ := (read i v).mp b
     refine .inr (.inr ⟨y,src yv,iy,?_⟩)
     rcases op with zip | comp
     · exact .inl (by
@@ -93,9 +93,9 @@ theoremₛ small_l (mf : Rd_entry_d m F P) : ∃ g, Rd_entry_d m g p.Q ∧ Rd_en
         transferₛ from comp via (p.map.delta_l Z) using [p.carrier,xu,yv,gf,cp0_delta_l] reading cp0_sat_l)
   · refine .inr (.inr (.inr (.inr (.inr ⟨j,ji,?_⟩))))
     rcases old with jf | ⟨u,_,ju,win⟩
-    · obtain_dep ⟨_,x,jx,xf⟩ := (read j f).mp jf
+    · haveₛ⟨_,x,jx,xf⟩ := (read j f).mp jf
       exact .inl ((p.map.inject_l Z).2 x g f xf gf ▸ jx)
-    obtain_dep ⟨_,x,jx,xu⟩ := (read j u).mp ju
+    haveₛ⟨_,x,jx,xu⟩ := (read j u).mp ju
     refine .inr ⟨x,src xu,jx,?_⟩
     transferₛ from win via (p.map.delta_l Z) using [p.carrier,p.order,xu,gf,ra_mgraph_delta_l]
       reading ra_mgraph_sat_l

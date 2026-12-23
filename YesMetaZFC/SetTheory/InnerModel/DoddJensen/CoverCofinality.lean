@@ -24,7 +24,7 @@ theoremₛ Dj_cutoff_d.height_l {d t} (wk : M.mem ω d.val) (card : D.IsCardinal
   let ne : Nonempty {x // M.mem x Y} := ⟨⟨d.val, (cut.iterable.stage_l Z).index⟩⟩
   have height := ja_admissible_height_l Z cut.limit.1 cut.layer ne (cut.model_l C hw wk ne)
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
+  haveₛ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   haveₛ eq := cut.hereditary_l via []
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
   haveₛ ew := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]
@@ -38,8 +38,8 @@ theoremₛ Dj_cutoff_d.height_l {d t} (wk : M.mem ω d.val) (card : D.IsCardinal
   · rintro ⟨xh, ox⟩
     let a : D.Domain := ⟨x, H.property.transitive_l Z xh⟩
     have oa := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := a)).mpr ox
-    obtain_dep ⟨μ, mt, _, f⟩ := ZF.hmem_size_l J W ((hh a).mp xh)
-    obtain_dep ⟨_, g⟩ := (next.2 μ (next.1.mem mt)).mp mt
+    haveₛ⟨μ, mt, _, f⟩ := ZF.hmem_size_l J W ((hh a).mp xh)
+    haveₛ⟨_, g⟩ := (next.2 μ (next.1.mem mt)).mp mt
     exact (next.2 a oa).mpr (ZF.exists_compositionInjection W J f g)
   · intro xt
     let a : D.Domain := ⟨x, t.property.transitive_l Z xt⟩

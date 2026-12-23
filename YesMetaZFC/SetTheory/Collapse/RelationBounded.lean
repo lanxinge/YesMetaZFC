@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Collapse.RelationIso
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Mostowski 同构的有界证书
 
@@ -61,7 +62,7 @@ theoremₛ wc_iso_sat_l (hE) .. (ρ A R B F) :
 
 theoremₛ wc_iso_exists_l (kp : M.Models KP) (sep : Sep_schema_d M) {A R : M.Domain}
     (hw : Wf_rel_d A R) (he : Wc_ext_d A R) : ∃ B F, Wc_iso_d A R B F := by
-  obtain_dep ⟨B, F, ht, _, hf, hm⟩ := wc_iso_l kp sep hw he
+  haveₛ⟨B, F, ht, _, hf, hm⟩ := wc_iso_l kp sep hw he
   exact_pack ⟨B, F, ht, fn0_of_function_l kp hf.1.1, hf.2,
     fun a _ b _ x _ => hf.1.2 a b x, fun a _ b _ x _ y _ => hm a b x y⟩
 
@@ -78,7 +79,7 @@ theoremₛ Wc_iso_d.graph_l .. (h) : Wc_graph_d A R F := by
   refine ⟨haA, fun b hb _ => (h.function.2.1 b hb).imp fun y hy => hy.2, fun y => ⟨?_, ?_⟩⟩
   · intro hy
     have hyB := h.transitive x hxB y hy
-    obtain_dep ⟨b, hb, hby⟩ := h.onto y hyB
+    haveₛ⟨b, hb, hby⟩ := h.onto y hyB
     exact ⟨b, hb, by balance [Iff.mpr, h.member] , hby⟩
   · chaseₛ [h]
 
@@ -93,7 +94,7 @@ theoremₛ Wc_iso_d.extensional_l (hE) .. (h) :
       (same : ∀ z, M.mem z A → (Rd_entry_d z a R ↔ Rd_entry_d z b R)) : M.MemberSubset x y := by
     intro v hv
     have hvB := h.transitive x hx v hv
-    obtain_dep ⟨z, hz, hzv⟩ := h.onto v hvB
+    haveₛ⟨z, hz, hzv⟩ := h.onto v hvB
     balance [Iff.mp, h.member, ((same z hz).mp ((h.member z hz a ha v hvB x hx hzv hax).mpr hv))]
   have eq : x = y := hE.eq_of_same_members x y (fun v =>
     ⟨by balance [sub] , sub hb ha hy hx hby hax (fun z hz => (same z hz).symm) v⟩)
@@ -105,8 +106,8 @@ theoremₛ Wc_iso_d.well_founded_l (hKP) .. (h) :
   intro Y hs ⟨a, ha⟩
   obtainₛ Z, read := ⟪x ∈ B | ∃ a ∈ Y, rd_entry0_sat_l(a, x, F)⟫ via₀ hKP
   chaseₛ [h.function] at a as ⟨x, hx, hax⟩
-  obtain_dep ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
-  obtain_dep ⟨hyB, b, hb, hby⟩ := (read y).mp hy
+  haveₛ⟨y, hy, minimal⟩ := KP.mem_minimal_exists_d hKP ⟨x, (read x).mpr ⟨hx, a, ha, hax⟩⟩
+  haveₛ⟨hyB, b, hb, hby⟩ := (read y).mp hy
   refine ⟨b, hb, fun c hc hcb => ?_⟩
   chaseₛ [h.function] at c as ⟨v, hv, hcv⟩
   exact minimal v ((read v).mpr ⟨hv, c, hc, hcv⟩)
@@ -118,7 +119,7 @@ theoremₛ Wc_iso_d.unique_l (hZF : M.Models ZF) {A R B C F G}
   have hw := h.well_founded_l (ZF.modelsKP hZF)
   have sub {B C F G} (h : Wc_iso_d A R B F) (g : Wc_iso_d A R C G) : M.MemberSubset B C := by
     intro x hx
-    obtain_dep ⟨a, ha, hax⟩ := h.onto x hx
+    haveₛ⟨a, ha, hax⟩ := h.onto x hx
     chaseₛ [g.function] at a as ⟨y, hy, hay⟩
     exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)

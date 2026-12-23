@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestArguments
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestGraphs
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 作为提升代表的有限项限制图
 
@@ -36,8 +37,8 @@ theoremₛ Ra_stock_d.extend_l (oa : M.IsOrdinal α) (lev : Ja_value_d A α X) (
     (t : Ra_base_d X) (eval : Ra_tm_graph_d k X G H)
     (hy : M.mem H Y) (h : Ra_stock_d k X Y G Ξ) (vx : M.mem v X) (px : M.mem p X) :
     ∃ f, M.mem f Ξ ∧ Fn0_d v X f ∧ ∀ i y, Rd_entry_d i y f → Ra_tm_d k X G p i y := by
-  obtain_dep ⟨β,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨W,lw⟩ := ja_value_exists_l K A β
+  haveₛ⟨β,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨W,lw⟩ := ja_value_exists_l K A β
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lev lw)
   have ⟨_,sub,xy⟩ := ja_step_spec_l K step
   let φ : Delta0BinarySchema 3 := {
@@ -45,14 +46,14 @@ theoremₛ Ra_stock_d.extend_l (oa : M.IsOrdinal α) (lev : Ja_value_d A α X) (
     delta0 := deltaₛ .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) }
   let σ : Env M 3 := ⟨Fin.cases p (Fin.cases X (fun _ => H)),fun _ => X⟩
   have read y i : φ.denote σ y i ↔ Ra_eval_row_d i y p X H := readₛ ra_eval_row_sat_l Z.1 _
-  obtain_dep ⟨f,fy,ff,rows⟩ := ja_uniform_l Z ob lw (sub _ vx) xy φ σ (by rowₛ) (by
+  haveₛ⟨f,fy,ff,rows⟩ := ja_uniform_l Z ob lw (sub _ vx) xy φ σ (by rowₛ) (by
       intro i iv
       have ix := t.trans v vx i iv
-      obtain_dep ⟨q,qx,pair⟩ := t.closed.pair_l k px ix
-      obtain_dep ⟨y,yx,qy⟩ := eval.1.2.2 q qx
+      haveₛ⟨q,qx,pair⟩ := t.closed.pair_l k px ix
+      haveₛ⟨y,yx,qy⟩ := eval.1.2.2 q qx
       exact ⟨y,yx,(read y i).mpr ⟨q,qx,pair,qy⟩⟩)
   have val i y (iy : Rd_entry_d i y f) : Ra_tm_d k X G p i y := by
-    obtain_dep ⟨_,_,pair,edge⟩ := (read y i).mp (rows i y iy)
+    haveₛ⟨_,_,pair,edge⟩ := (read y i).mp (rows i y iy)
     exact (eval.2 _ y edge).read_l px (t.trans v vx i (ff.bound_l iy).1) pair
   exact ⟨f,(h f).mpr ⟨fy,p,px,val⟩,ff,val⟩
 
@@ -84,24 +85,24 @@ theoremₛ Ra_grade_d.apply_l (vx) (fx : M.mem f X) (fn : Fn0_d v X f) :
       (pr_base_sat_l I k hs t.trans _ φ hd).trans (ra_apply_wit_sat_l Z.1 _ .newest (.bound 2) (.bound 1))
     rw [Formula.satisfies_exists_iff]
     exact ⟨fun ⟨u,h⟩ => ⟨u.val,u.property,(val u).mp h⟩,fun ⟨u,ux,h⟩ => ⟨⟨u,ux⟩,(val ⟨u,ux⟩).mpr h⟩⟩
-  obtain_dep ⟨a,ax,run⟩ := g.partial_l Z hw oa lev
+  haveₛ⟨a,ax,run⟩ := g.partial_l Z hw oa lev
       (ja_value_closed_l K oa lev) (ra_order_coherence_l K og ord).2.1 hs (D := D)
     (.existsE (.bounded (.pure hd))) (pr_base_closed_l φ cl) read (by
       rintro _ y z _ _ _ ⟨_,_,_,_,_,_,_,_,s,sn,iy⟩ ⟨_,_,_,_,_,_,_,_,r,_,iz⟩
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M s r
       chaseₛ)
-  obtain_dep ⟨b,bx,var⟩ := t.var_l k
-  obtain_dep ⟨r,rx,pair⟩ := t.prefix_l k fx bx
-  obtain_dep ⟨p,px,comp⟩ := t.comp_l k rx ax
-  obtain_dep ⟨w,wx,fv⟩ := t.closed.pair_l k fx vx
-  obtain_dep ⟨T,tx,tr,wt⟩ := ja_transitive_enclosure_l Z lev wx
+  haveₛ⟨b,bx,var⟩ := t.var_l k
+  haveₛ⟨r,rx,pair⟩ := t.prefix_l k fx bx
+  haveₛ⟨p,px,comp⟩ := t.comp_l k rx ax
+  haveₛ⟨w,wx,fv⟩ := t.closed.pair_l k fx vx
+  haveₛ⟨T,tx,tr,wt⟩ := ja_transitive_enclosure_l Z lev wx
   obtain ⟨ft,vt⟩ := fv.mem_l M tr wt
   have nt := fn.retarget_l (C := T) (fun _ _ e => (rd_entry_transitive_l tr ft e).2)
   refine ⟨p,px,?_⟩
   intro i y iy
   have it := tr v vt i (fn.bound_l iy).1
   have ix := t.trans T tx i it
-  obtain_dep ⟨q,qx,fi⟩ := t.closed.pair_l k fx ix
+  haveₛ⟨q,qx,fi⟩ := t.closed.pair_l k fx ix
   exact comp (pair (var ix) fi) (run qx (fn.bound_l iy).2 ⟨T,tx,f,ft,i,it,v,vt,fi,nt,iy⟩)
 
 end YesMetaZFC.SetTheory.InnerModel

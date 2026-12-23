@@ -31,12 +31,12 @@ end
 
 theoremₛ tg_index_unique_l {c n r i j} (hc : M.IsOrdinal c)
     (hi : M.IsOrdinalDivision I i c n r) (hj : M.IsOrdinalDivision I j c n r) : i = j := by
-  obtain_dep ⟨hn, hr, p, hp, ai⟩ := hi
-  obtain_dep ⟨_, _, q, hq, aj⟩ := hj
-  obtain_dep ⟨t, _, unique⟩ := ZF.ordinalMultiplication_existsUnique hZF I c hn
+  haveₛ⟨hn, hr, p, hp, ai⟩ := hi
+  haveₛ⟨_, _, q, hq, aj⟩ := hj
+  haveₛ⟨t, _, unique⟩ := ZF.ordinalMultiplication_existsUnique hZF I c hn
   have eq := (unique p hp).trans (unique q hq).symm
   subst q
-  obtain_dep ⟨s, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I p (hc.mem hr)
+  haveₛ⟨s, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I p (hc.mem hr)
   balance [unique]
 
 variable (J : kpair_convention_l.Interpretation M) (hE : Extensional M) in
@@ -54,27 +54,27 @@ theoremₛ tg_index_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extens
 /-- 追加任意一种走法都保留此前事件，包含非标准内部轮号。 -/
 theoremₛ Tg_event_d.end_l {J : kpair_convention_l.Interpretation M} {ω c n r h t v a : M.Domain}
     (event : Tg_event_d J c n r h v) (step : Fseq_end_d J ω t h a) : Tg_event_d J c n r t v := by
-  obtain_dep ⟨i, clock, p, pair, hp⟩ := event
+  haveₛ⟨i, clock, p, pair, hp⟩ := event
   exact ⟨i, clock, p, pair, step.subset_l J p hp⟩
 
 theoremₛ Tg_event_d.unique_l {c n r h v w} (hc) (fn : M.IsSetFunction I h)
     (a : Tg_event_d I c n r h v) (b : Tg_event_d I c n r h w) : v = w := by
-  obtain_dep ⟨i, hi, vi⟩ := a
-  obtain_dep ⟨j, hj, wj⟩ := b
+  haveₛ⟨i, hi, vi⟩ := a
+  haveₛ⟨j, hj, wj⟩ := b
   exact fn.2 i v w vi ((tg_index_unique_l hZF hc hi hj).symm ▸ wj)
 
 /-- 同一轮内推进一个阶段；所有计数均为模型自身的序数。 -/
 theoremₛ tg_division_next_l {c n r s i j} (hc)
     (div : M.IsOrdinalDivision I i c n r) (next : M.SuccessorOf s r)
     (step : M.SuccessorOf j i) (hs : M.mem s c) : M.IsOrdinalDivision I j c n s := by
-  obtain_dep ⟨hn, hr, p, mul, add⟩ := div
+  haveₛ⟨hn, hr, p, mul, add⟩ := div
   exact ⟨hn, hs, p, mul, (ZF.ordinalAddition_successor_iff hZF I (hc.mem hr) next).mpr ⟨i, add, step⟩⟩
 
 /-- 最后一阶段后进入下一轮，不依赖内部自然数的外部标准性。 -/
 theoremₛ tg_division_cycle_l {c n n' r i j e} (hc div) (last : M.SuccessorOf c r)
     (next : M.SuccessorOf n' n) (step) (empty : ∀ x, ¬ M.mem x e) :
     M.IsOrdinalDivision I j c n' e := by
-  obtain_dep ⟨hn, hr, p, mul, add⟩ := div
+  haveₛ⟨hn, hr, p, mul, add⟩ := div
   have sum := (ZF.ordinalAddition_successor_iff hZF I (hc.mem hr) last).mpr ⟨i, add, step⟩
   exact ⟨KP.successor_isOrdinal (ZF.modelsKP hZF) hn next,
     hc.empty_mem_of_nonempty (ZF.modelsKP hZF) ⟨r, last.predecessor_mem⟩ empty, j,
@@ -93,11 +93,11 @@ theoremₛ Tg_owner_d.read_l {ω c a b J i n r} (owner : Tg_owner_d hZF ω c a b
     (hω : M.IsOrdinal ω) (hc) (nonzero : ∃ x, M.mem x c) (hi : M.mem i ω)
     (hn : M.mem n ω) (div) :
     M.mem i J ↔ r = a ∨ r = b ∧ Gm_even_d I ω n := by
-  obtain_dep ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hω.mem hi) hc nonzero
-  obtain_dep ⟨en, er⟩ := unique n r div
+  haveₛ⟨q, s, _, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hω.mem hi) hc nonzero
+  haveₛ⟨en, er⟩ := unique n r div
   refine (owner i).trans ⟨?_, fun own => ⟨hi, n, r, hn, div, own⟩⟩
   rintro ⟨_, n', r', _, d', own⟩
-  obtain_dep ⟨en', er'⟩ := unique n' r' d'
+  haveₛ⟨en', er'⟩ := unique n' r' d'
   exact (en'.trans en.symm) ▸ (er'.trans er.symm) ▸ own
 
 /-- 每个内部时刻都有唯一商余分解，余数恰为原三阶段之一。 -/
@@ -106,10 +106,10 @@ theoremₛ tg_clock_l {ω e a b c i} (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem 
     M.mem c ω ∧ ∃ n r, M.mem n ω ∧ M.IsOrdinalDivision I i c n r ∧ (r = e ∨ r = a ∨ r = b) ∧
       ∀ n' r', M.IsOrdinalDivision I i c n' r' → n' = n ∧ r' = r := by
   have next {x y : M.Domain} (hx : M.mem x ω) (hy : M.SuccessorOf y x) : M.mem y ω := by
-    obtain_dep ⟨z, hz, hzω⟩ := hω.1.2 x hx
+    haveₛ⟨z, hz, hzω⟩ := hω.1.2 x hx
     exact hz.eq hZF.1 hy ▸ hzω
   have hcω := next (next (next (num_mem_l hZF.1 hω (show Num_d 0 e from he)) ha) hb) hc
-  obtain_dep ⟨n, r, div, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hω.members_areOrdinals (ZF.modelsKP hZF) i hi)
+  haveₛ⟨n, r, div, unique⟩ := ZF.ordinalDivision_existsUnique_pair hZF I (hω.members_areOrdinals (ZF.modelsKP hZF) i hi)
     (hω.members_areOrdinals (ZF.modelsKP hZF) c hcω) ⟨b, hc.predecessor_mem⟩
   refine_pack ⟨hcω, n, r, Structure.nat_div_quotient_mem_omega hZF I hω hi hcω ⟨b, hc.predecessor_mem⟩ div, div, ?_, unique⟩
   rcases (hc r).mp div.2.1 with hr | hr
@@ -131,7 +131,7 @@ theoremₛ tg_digits_exists_l {c r n A h} (hc fn)
   case unique => exact fun i _ v w hv hw => hv.unique_l hZF hc fn hw
   case bound =>
     intro i v hi hv
-    obtain_dep ⟨w, hw, event⟩ := values i hi
+    haveₛ⟨w, hw, event⟩ := values i hi
     exact (event.unique_l hZF hc fn hv) ▸ hw
   exact ⟨x, by balance [fn0_of_function_l] , fun i v hi =>
     (graph i v).trans (and_iff_right hi)⟩
@@ -173,7 +173,7 @@ theoremₛ Tg_digits_d.image_l {ω c b n A h z r} (hw : M.IsOmega ω) (hc : M.me
   obtain ⟨i₀, hi₀, rfl⟩ := (he n i).mp hin
   chaseₛ [digits.1] at i₀ as ⟨v, _, iv⟩
   have ev : Tg_event_d J (e c) (e i₀) (e b) (e h) (e v) := by
-    obtain_dep ⟨j, clock, jv⟩ := (digits.2 i₀ v hi₀).mp iv
+    haveₛ⟨j, clock, jv⟩ := (digits.2 i₀ v hi₀).mp iv
     exact ⟨e j, by balance [image_nat_div_l, hw.transitive, ZF.modelsKP] ,
       (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 j v h).mp jv⟩
   have iv' := (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i₀ v z).mp iv

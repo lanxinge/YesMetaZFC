@@ -38,11 +38,11 @@ theoremₛ td_arity_exists_l (hZF : M.Models ZF) {ω k}
     ∃ d q n m, Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d q n m ∧
       M.mem d ω ∧ M.mem q ω ∧ M.mem n ω ∧ M.mem m ω := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain_dep ⟨d,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I k (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
+  haveₛ⟨d,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I k (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
   haveₛ hd := ZF.ordinalAddition_mem_omega via [add]
-  obtain_dep ⟨q,sq,hq⟩ := hw.1.2 d hd
-  obtain_dep ⟨n,sn,hn⟩ := hw.1.2 q hq
-  obtain_dep ⟨m,sm,hm⟩ := hw.1.2 n hn
+  haveₛ⟨q,sq,hq⟩ := hw.1.2 d hd
+  haveₛ⟨n,sn,hn⟩ := hw.1.2 q hq
+  haveₛ⟨m,sm,hm⟩ := hw.1.2 n hn
   balance via []
 
 /-- 同一节点长度的两份实际元数证书逐项一致。 -/
@@ -52,7 +52,7 @@ theoremₛ Td_arity_d.unique_l (hZF)
     (b : Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d' q' n' m') :
     d = d' ∧ q = q' ∧ n = n' ∧ m = m' := by
   have ok : M.IsOrdinal k := a.1.elim (fun _ h => h.1.1.1)
-  obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique hZF (kp_pair_l (ZF.modelsKP hZF)) k ok
+  haveₛ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique hZF (kp_pair_l (ZF.modelsKP hZF)) k ok
   have ed := (unique d a.1).trans (unique d' b.1).symm
   subst d'
   have eq := a.2.1.eq hZF.1 b.2.1
@@ -68,7 +68,7 @@ theoremₛ Td_arity_d.next_l (hZF) {ω j k d q n m d' q' n' m'}
     (next : Td_arity_d (kp_pair_l (ZF.modelsKP hZF)) k d' q' n' m') : m = q' := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hj := hw.transitive (ZF.modelsKP hZF) k hk j step.predecessor_mem
-  obtain_dep ⟨v,add,sv⟩ := (ZF.ordinalAddition_successor_iff hZF I
+  haveₛ⟨v,add,sv⟩ := (ZF.ordinalAddition_successor_iff hZF I
     (hw.members_areOrdinals (ZF.modelsKP hZF) j hj) step).mp next.1
   have ev := (Structure.natural_add_left_successor hZF I hw hj step hj old.1 add).eq hZF.1 old.2.1
   have ed := (ev ▸ sv).eq hZF.1 old.2.2.1

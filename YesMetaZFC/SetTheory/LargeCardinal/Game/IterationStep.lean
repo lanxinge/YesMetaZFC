@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.AnswerNativeInput
 import YesMetaZFC.SetTheory.LargeCardinal.Game.NativeEntry
 import YesMetaZFC.SetTheory.LargeCardinal.Game.Basis
 import YesMetaZFC.SetTheory.LargeCardinal.Game.ArchiveEdge
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原字母表输入、实际落子与同一次下一请求
 
@@ -69,20 +70,20 @@ theoremₛ Tg_answer_step_d.input_l
         ∃ t, Tg_prefix_d I k L X R C' (ι.bound 4).val.val (ι.bound 3).val.val (ι.bound 20).val.val z' q' s₀ ∧
           Tg_prefix_d I k' L X R C' (ε.bound 4).val.val (ε.bound 3).val.val (ε.bound 20).val.val z' q' t ∧
           Fseq_end_d I Ω t s₀ y₀ := by
-  obtain_dep ⟨_,oldLinks,target,ext,w',η',C',_,_,_,context,q',root,function,injective,basis,nc,ι,ρ,
+  haveₛ⟨_,oldLinks,target,ext,w',η',C',_,_,_,context,q',root,function,injective,basis,nc,ι,ρ,
     points,comp,issued,_,_,_,_,_,_,_,_,_,_,_,_,_,
     Bq,Uq,Dq,rq,mq,bq,hq,qq,_,_,_,_,_,_,_,z',m,numbers,source,index',transfer,parity,answer,_,_,columns⟩ := h
   have eq := numbers.injection.2 m k (v 19) source index
   subst m
   have roots (i : Fin 46) (a : M.Domain) (ha : M.PairMember I a (v i) q₀) :
       M.PairMember I a (ι.bound i).val.val q' := comp a (v i) (ι.bound i).val.val ha (points i)
-  obtain_dep ⟨_,u,i,_,position,_,_,_,_,inputs⟩ := answer
-  obtain_dep ⟨a,point,move⟩ := inputs L hL (roots 6 L alphabet) x hx
-  obtain_dep ⟨y,u',i',n',hy,even,odd,endt,succ,start,ε,head,num,issued',value,aux,
+  haveₛ⟨_,u,i,_,position,_,_,_,_,inputs⟩ := answer
+  haveₛ⟨a,point,move⟩ := inputs L hL (roots 6 L alphabet) x hx
+  haveₛ⟨y,u',i',n',hy,even,odd,endt,succ,start,ε,head,num,issued',value,aux,
     growth,keepχ,lower,keep,proper,trace,view,preserve,k',succ',next,r,code,append⟩ := move
-  obtain_dep ⟨D',seq',entries,updated,linked,named,select,state⟩ := append D seq
+  haveₛ⟨D',seq',entries,updated,linked,named,select,state⟩ := append D seq
   -- 旧列先沿原边搬运，再向同一列追加本次真实回答；下一记录使用这一份列。
-  obtain_dep ⟨r',state⟩ := state (columns D b bound below links views) (oldLinks D links) names
+  haveₛ⟨r',state⟩ := state (columns D b bound below links views) (oldLinks D links) names
   have control (i : Fin 19) : ε.bound (i.castAdd 27) = ι.bound (i.castAdd 27) := by
     simpa +zetaDelta only [tg_position_env_d,Fin.addCases_left] using head i
   have same (i : Fin 19) : (ε.bound (i.castAdd 27)).val.val = (ι.bound (i.castAdd 27)).val.val :=
@@ -92,14 +93,14 @@ theoremₛ Tg_answer_step_d.input_l
     Eq.mpr (congrArg (fun b => M.PairMember I a b q') (same i)) (roots (i.castAdd 27) a ha)
   -- 原状态中的同一个背景前缀沿原边保持，再从实际下一请求读取延伸前缀。
   haveₛ prefix₀ := transfer .. hL (index'.omega.transitive (ZF.modelsKP hZF) k index'.finite) prior
-  obtain_dep ⟨L₁,t₁,carrier,bijection,restriction⟩ :=
+  haveₛ⟨L₁,t₁,carrier,bijection,restriction⟩ :=
     (basis.anchor_l I).alphabet_l hZF function hL (rootValues 6 L alphabet)
   obtain ⟨s₁,prefix₁⟩ := context.prefix_l hZF target.2.1 (ext.native_l I target.2.1) nc ε issued'
     state.numbers state.index carrier bijection restriction
   -- 同一数字图识别外部奇偶；实际落子在偶数轮读回给定输入，奇数轮服从原策略。
   have hy' : Rd_entry_d y.val.val (ε.bound 6).val.val R :=
     Eq.mpr (congrArg (fun A => Rd_entry_d y.val.val A R) (same 6)) hy
-  obtain_dep ⟨y₀,hyL,hyb⟩ := bijection.2 y.val.val ((carrier y.val.val).mpr ⟨y.val.property,hy'⟩)
+  haveₛ⟨y₀,hyL,hyb⟩ := bijection.2 y.val.val ((carrier y.val.val).mpr ⟨y.val.property,hy'⟩)
   have played : M.PairMember I y₀ y.val.val q' := ((restriction.2 y₀ y.val.val).mp hyb).2
   -- 同一阶段2位置给出最后一个真实事件，完整前缀因此恰好追加读回的字母。
   have extN := ext.native_l I target.2.1
@@ -233,13 +234,13 @@ theoremₛ Tg_iteration_d.finish_l
   have alphabet₀ := Eq.mpr (congrArg (fun a => M.PairMember I A (a 6) (v 16)) eq) h.alphabet
   have play₀ := Eq.mpr (congrArg (fun a => Tg_prefix_d I (v 27) A (v 0) (v 1) (v 5)
     (a 4) (a 3) (a 20) (v 3) (v 16) (v 28)) eq) h.play
-  obtain_dep ⟨model,w',η',C',z',q',context,root,basis,nc,ι,ε,points,issued,
+  haveₛ⟨model,w',η',C',z',q',context,root,basis,nc,ι,ε,points,issued,
     k',D',r',succ,request,images,_,alphabet,r,code,entries,
     a',y,t',i,t'',_,_,y₀,_,_,_,even,_,_,_,_,_,_,_,keep,proper,f,_,play,ends⟩ :=
-    (fillₛ ready.input_l via [request₀.index, request₀.sequence, h.bound, request₀.links, request₀.names, request₀.views])
-  obtain_dep ⟨m₀,hm₀,hmω⟩ := h.tree.omega.1.2 (v 7) h.finite
+    ready.input_l via [request₀.index, request₀.sequence, h.bound, request₀.links, request₀.names, request₀.views]
+  haveₛ⟨m₀,hm₀,hmω⟩ := h.tree.omega.1.2 (v 7) h.finite
   have em : m₀ = v 6 := hm₀.eq hZF.1 h.successor
-  obtain_dep ⟨n₀,hn₀,hnω⟩ := h.tree.omega.1.2 (v 6) (em ▸ hmω)
+  haveₛ⟨n₀,hn₀,hnω⟩ := h.tree.omega.1.2 (v 6) (em ▸ hmω)
   have en : n₀ = n := hn₀.eq hZF.1 first.1
   let w : Fin 29 → M.Domain := fun i =>
     [X,R,w',z',η',C',m,n,T₂,Q₂,G₂,E₂,Λ₂,D',χ,c,q',r',B,σ,H₂,ST₂,QT₂,GT₂,u,U,β,k',f].get i

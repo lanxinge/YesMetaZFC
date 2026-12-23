@@ -11,6 +11,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.RawReply
 import YesMetaZFC.SetTheory.LargeCardinal.Game.NativeRecord
 import YesMetaZFC.SetTheory.LargeCardinal.Game.TraceImage
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawCritical
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原关系模型实际产生回答事件与下一请求
 
@@ -162,7 +163,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
   have labels : Fn0_d (M := N₀) (θ.bound 26).val w₀ (θ.bound 23).val := by
     rw [← same]
     transferₛ from state.labels via fs.transitive
-  obtain_dep ⟨v, t, q, pair, next, endt, trace, advance⟩ :=
+  haveₛ⟨v, t, q, pair, next, endt, trace, advance⟩ :=
     tg_answer_advance_l hN fs nc θ issued below request query reply
   have record (h : P.Domain)
       (event : Tg_round_event_d J (θ.bound 4) (θ.bound 1) (θ.bound 2) (θ.bound 19) h (θ.bound 23) v) :
@@ -177,7 +178,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
       (keep : N₀.MemberSubset (θ.bound 20).val h.val) :
       Tg_saved_view_d I s.X s.R s.w s.U s.q γ g N R w C (θ.bound 4).val.val
         (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z m₀ h.val.val := by
-    obtain_dep ⟨s,is,play⟩ := short
+    haveₛ⟨s,is,play⟩ := short
     exact_pack ⟨o,code,lower,(θ.bound 19).val.val,(θ.bound 23).val.val,τ.val.val,u.val.val,
       index.point,label,domain,type,record h event,s,is,
       play.native_mono_l I nx hN.1 C₀ fs.transitive nc J
@@ -189,7 +190,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
         ⟨s,fs.transitive _ (θ.bound 20).property s hs⟩ hs
     refine_pack ⟨v,t,q,pair,next,endt,record t trace,archive t trace keep,moves,?_⟩
     intro A hA hAa x hx
-    obtain_dep ⟨_,_,_,b,_,layer,_,fixed⟩ := anchor
+    haveₛ⟨_,_,_,b,_,layer,_,fixed⟩ := anchor
     chaseₛ [layer.injection] at A as ⟨a₀,_,hAa₀⟩
     have equal : a₀ = (θ.bound 6).val.val := function.2 A a₀ (θ.bound 6).val.val
       (fixed A a₀ hAa₀) hAa
@@ -200,7 +201,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
     let a : P.Domain := ⟨⟨y,hy⟩,fs.transitive (θ.bound 6).val (θ.bound 6).property ⟨y,hy⟩ member⟩
     exact ⟨a,fixed x y hxy,moves a member⟩
   intro x hx
-  obtain_dep ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
+  haveₛ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
     growth, keep, proper, trace⟩ := advance x hx
   -- χ≤当前候选，而真实下一请求严格增大候选，故 χ 严格低于下一候选。
   let η₀ : N₀.Domain := ⟨η,context.height⟩
@@ -212,16 +213,16 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
   have nextBound : N₀.mem χ (ε.bound 24).val :=
     ordinal_down_l hN ordinalχ (regularε.isCardinal.1.mem boundε) lowerχ growth
   have nextLower : It_lower_d I γ N R (ε.bound 24).val.val := by
-    obtain_dep ⟨a,s,layer,down⟩ := currentLower
+    haveₛ⟨a,s,layer,down⟩ := currentLower
     refine ⟨a,s,layer,fun x hx => ?_⟩
-    obtain_dep ⟨b,_,bx⟩ := (layer.image x).mp hx
+    haveₛ⟨b,_,bx⟩ := (layer.image x).mp hx
     exact (regularε.isCardinal.1.mem boundε).transitive (θ.bound 24).val growth
       ⟨x,by chaseₛ [layer.injection.1]⟩ (down x hx)
   -- 下一请求保存为同一原模型中的真实记录码，后续读取无需重新构造走法。
-  obtain_dep ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
+  haveₛ⟨rε,recordε,valuesε⟩ := rf_record_save_l I nx hN.1 tg_issued0_m tg_issued0_closed_l
     C₀ fs.transitive fs.pair nc ε issued'
   -- 实际外部后继追加本轮完整原行，原结点与根图、工作图随记录一起保存。
-  obtain_dep ⟨m',hm',nextIndex,imageIndex,append⟩ := index.next n'.val
+  haveₛ⟨m',hm',nextIndex,imageIndex,append⟩ := index.next n'.val
     ((rt_successor_l fs.transitive nc hN.1 n' (θ.bound 19)).mp succ)
   have imageIndex : M.PairMember I m' (ε.bound 19).val.val z := by
     rw [num]
@@ -230,7 +231,7 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
     (congrArg (fun a => a.val.val) (head 0)).trans hw
   have numbers : Rr_layer_d I Ω N R (ε.bound 0).val.val z :=
     Eq.mpr (congrArg (fun a => Rr_layer_d I Ω N R a z) sameω) index.numbers
-  obtain_dep ⟨m'',future⟩ := tg_round_index_l I (ZF.modelsKP hZF) index.omega nx hN.1
+  haveₛ⟨m'',future⟩ := tg_round_index_l I (ZF.modelsKP hZF) index.omega nx hN.1
     (ε.bound 0).val (ε.bound 19).val numbers ((numbers.image _).mpr ⟨m',hm',imageIndex⟩)
   have eq := numbers.injection.2 m'' m' (ε.bound 19).val.val future.point imageIndex
   subst m''
@@ -244,27 +245,27 @@ theoremₛ Tg_context_d.answer_native_l {N R w η C}
     growth,nextBound,nextLower,keep,proper,record (ε.bound 20) trace,archive (ε.bound 20) trace keep,
     preserve,m',nextIndex,future,r₀,code₀,?_⟩
   intro H seq
-  obtain_dep ⟨H',seq',entries⟩ := append H seq r₀
+  haveₛ⟨H',seq',entries⟩ := append H seq r₀
   have updated (old : Tg_archive_views_d I Ω γ Bγ Cᵣ H N R Ac sc w C (θ.bound 4).val.val
       (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z (θ.bound 20).val.val) :
       Tg_archive_views_d I Ω γ Bγ Cᵣ H' N R Ac sc w C (θ.bound 4).val.val
         (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z (ε.bound 20).val.val := by
     intro l r hr
     rcases (entries l r).mp hr with hr | ⟨rfl,rfl⟩
-    · obtain_dep ⟨s,cs,ms,ss,ns,rs,l₀,φ,V,Γ,g₀,common₀,v,cv,low,n,t,κ,u,ix,it,iκ,iu,event,s₀,is₀,play⟩ := old l r hr
+    · haveₛ⟨s,cs,ms,ss,ns,rs,l₀,φ,V,Γ,g₀,common₀,v,cv,low,n,t,κ,u,ix,it,iκ,iu,event,s₀,is₀,play⟩ := old l r hr
       have members := event.elim fun m _ => m
       exact_pack ⟨s,cs,ms,ss,ns,rs,l₀,φ,V,Γ,g₀,common₀,v,cv,low,n,t,κ,u,ix,it,iκ,iu,
         preserve ⟨n,members 5⟩ ⟨t,members 7⟩ ⟨κ,members 8⟩ ⟨u,members 9⟩ event,s₀,is₀,
         play.native_mono_l I nx hN.1 C₀ fs.transitive nc J
           (θ.bound 4) (θ.bound 3) (θ.bound 20) (ε.bound 20) keep⟩
-    · obtain_dep ⟨l,φ,V,Γ,common⟩ := common
+    · haveₛ⟨l,φ,V,Γ,common⟩ := common
       exact_pack ⟨s,code₀,model,saved,numbers₀,sourceRoot,l,φ,V,Γ,g,common,(fillₛ archive via [keep])⟩
   have linked (old : Tg_archive_links_d I frame H) : Tg_archive_links_d I frame H' := by
     balance [old.push_l]
   have named (old : Tg_archive_names_d I S₀ H) : Tg_archive_names_d I S₀ H' := by balance [old.push_l]
   refine_pack ⟨H',seq',entries,updated,linked,named,?_,?_⟩
   · intro old roots k hk
-    obtain_dep ⟨l,r,hl,point,entry⟩ := future.select H' seq' k hk
+    haveₛ⟨l,r,hl,point,entry⟩ := future.select H' seq' k hk
     exact_pack ⟨l,r,hl,point,entry,updated old l r entry,fun s code => linked roots l r s entry code⟩
   · intro old roots names
     have e₇ : (ε.bound 7).val.val = (θ.bound 7).val.val := congrArg (fun x => x.val.val) (head 7)
@@ -372,10 +373,10 @@ theoremₛ tg_reply_rank_reflect_l {ω η C} (hω : M.IsOmega ω)
   have data := (tg_reply_sat_l (ZF.modelsKP hZF) (image_env_l Subtype.val ρ)
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
     (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) slots).mp valid
-  obtain_dep ⟨subset, v, drop, subtype, hr, hq, hh⟩ := data
+  haveₛ⟨subset, v, drop, subtype, hr, hq, hh⟩ := data
   have hv : M.mem v C := v_subset_mem_l I rank (ρ.bound 6).property
     (fun x hx => ((drop.2 x).mp hx).1)
-  obtain_dep ⟨A, names⟩ := tn_names_exists_l hZF (ρ.bound 1).val (ρ.bound 5).val
+  haveₛ⟨A, names⟩ := tn_names_exists_l hZF (ρ.bound 1).val (ρ.bound 5).val
   haveₛ hA := names.rank_mem_l via [rank, fs.omega_mem, (ρ.bound 5).property]
   let v₀ : (rt_model_l C nc).Domain := ⟨v, hv⟩
   have sub : Formula.satisfies ρ (Formula.subset (.bound 9) (.bound 7)) := by transferₛ from subset via fs.transitive
@@ -398,9 +399,9 @@ theoremₛ tg_query_request_rank_l .. (hω rank limit fs nc) (τ k e : (rt_model
     Formula.satisfies (⟨fun i => [⟨ω, fs.omega_mem⟩,τ,k,e,e].get i,
       fun _ => ⟨ω, fs.omega_mem⟩⟩ : Env (rt_model_l C nc) 5) tg_query_request0_m := by
   have hτη := ZF.v_ordinal_height_l hZF rank hτ.1 τ.property
-  obtain_dep ⟨B, U, rB, hUC, constants⟩ := fillₛ tt_constants_exists_l via []
+  haveₛ⟨B, U, rB, hUC, constants⟩ := tt_constants_exists_l via []
   haveₛ hBC := ZF.v_mem_l via []
-  obtain_dep ⟨D, f, hD, hf, history, _⟩ := fillₛ vr_source_l via []
+  haveₛ⟨D, f, hD, hf, history, _⟩ := vr_source_l via []
   have relative : Vr_d C τ.val B := ⟨D, f, hD, hf, fun x _ => history x⟩
   have heω := num_mem_l hZF.1 hω (show Num_d 0 e.val from he)
   have heB := KP.v_ordinal_subset_l (ZF.modelsKP hZF) rB e.val
@@ -428,7 +429,7 @@ theoremₛ tg_reply_table_l .. (hω rank limit fs nc ρ hl) (reply : Formula.sat
   have actual := tg_reply_source_l (ZF.modelsKP hZF) fs.transitive nc fs.pair ρ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
     (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) slots reply
-  obtain_dep ⟨sub,v,drop,subtype,_,_,_⟩ := actual
+  haveₛ⟨sub,v,drop,subtype,_,_,_⟩ := actual
   let θ := tg_reply_table_env_d ρ r b h
   let ε : Env M 22 := image_env_l Subtype.val θ
   have values : (fun i => (slots i).eval ε) = (fun i => ((slots i).eval ρ).val) := by
@@ -471,7 +472,7 @@ theoremₛ tg_answer_input_l .. (hω rank limit fs nc) (ι : Env (rt_model_l C n
   have actual := (tg_reply_sat_l hKP ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11)
     (.bound 12) (.bound 13) (.bound 14) slots).mp reply
-  obtain_dep ⟨_, _, _, ⟨bound, _, _, query, _⟩, hr, hb, hh⟩ := actual
+  haveₛ⟨_, _, _, ⟨bound, _, _, query, _⟩, hr, hb, hh⟩ := actual
   have small x (hx : M.mem x (ρ.bound 5)) := fs.transitive _ (inC 4) x hx
   have hwC := small _ query.constants.1
   have members : ∀ i, M.mem (ρ.bound i) C := by
@@ -483,7 +484,7 @@ theoremₛ tg_answer_input_l .. (hω rank limit fs nc) (ι : Env (rt_model_l C n
   let θ : Env (rt_model_l C nc) 22 := ⟨fun i => ⟨ρ.bound i, members i⟩, fun _ => ⟨ρ.bound 0, members 0⟩⟩
   have reflected := tg_reply_rank_reflect_l hZF hω rank limit fs nc θ hn
     ((Formula.closed_env_l tg_reply0_m tg_reply0_closed_l (ρ := ρ) (η := image_env_l Subtype.val θ) rfl).mp reply)
-  obtain_dep ⟨below, regular⟩ := tg_issued_control_l hKP rank limit fs nc ι issued
+  haveₛ⟨below, regular⟩ := tg_issued_control_l hKP rank limit fs nc ι issued
   have hτκ : M.mem (ρ.bound 4) (ι.bound 24).val :=
     Eq.mp (congrArg (M.mem (ρ.bound 4)) (same 3).symm) bound
   have hτδ := regular.isCardinal.1.transitive _ below _ hτκ
@@ -510,7 +511,7 @@ theoremₛ tg_answer_input_l .. (hω rank limit fs nc) (ι : Env (rt_model_l C n
     (Formula.closed_env_l tg_control0_m tg_control0_closed_l
       (ρ := (⟨fun i => ι.bound (i.castAdd 27), fun _ => ι.bound 0⟩ : Env (rt_model_l C nc) 19))
       (η := control) rfl).mp state.control
-  obtain_dep ⟨B,U,D,r,m,b,h,q,l,n,table,sl,sn,language,queries⟩ :=
+  haveₛ⟨B,U,D,r,m,b,h,q,l,n,table,sl,sn,language,queries⟩ :=
     tg_control_query_l ext control key controlTruth rfl hτδ truth
   have eql := sl.eq ext state.first
   have eqn := sn.eq ext (eql.symm ▸ state.last)

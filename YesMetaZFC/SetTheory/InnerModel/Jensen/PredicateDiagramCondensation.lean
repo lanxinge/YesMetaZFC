@@ -38,13 +38,13 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
   have tv := ja_value_trans_l K lv
   have cv := (ja_value_closed_l K lg.1 lv).1
   have sub := ty V vy
-  obtain_dep ⟨_,v,vv,nv'⟩ := (gen V).mp vy
-  obtain_dep ⟨_,w,wv,np⟩ := (gen p).mp py
-  obtain_dep ⟨z,zv,code⟩ := cv.pair_l k vv wv
+  haveₛ⟨_,v,vv,nv'⟩ := (gen V).mp vy
+  haveₛ⟨_,w,wv,np⟩ := (gen p).mp py
+  haveₛ⟨z,zv,code⟩ := cv.pair_l k vv wv
   refine ⟨z,zv,?_⟩
   intro U h nu zu
   obtain ⟨vu,wu⟩ := fillₛ h.pair_l via []
-  obtain_dep ⟨H,hull⟩ := rnm_hull_l Z Y B s U
+  haveₛ⟨H,hull⟩ := rnm_hull_l Z Y B s U
   have uy : M.MemberSubset U Y := fun x a => sub _ (h.1 x a)
   have uh := hull.seed_l h.2.2.1 uy
   have nh : M.MemberSubset N H := fun i a => uh _ (nu i a)
@@ -53,12 +53,12 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
   have ph := (hull _).mpr ⟨py,w,wu,np⟩
   have vh := (hull _).mpr ⟨vy,v,vu,nv'⟩
   have low := diag.pull_l Z hw tv cv sub dst h hull
-  obtain_dep ⟨Z₀,C,F,j,d,Q,tz,iso,bij,inv,_,alt,src,emb⟩ := fillₛ cond.collapse_l via []
-  obtain_dep ⟨T,tz',tv'⟩ := bij.2 V vh
+  haveₛ⟨Z₀,C,F,j,d,Q,tz,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l via []
+  haveₛ⟨T,tz',tv'⟩ := bij.2 V vh
   have vt := (inv _ _).mp tv'
   have m := emb.s0_l I
   have tt := (m.transitive_l I k src hs tz ty tv').mpr tv
-  obtain_dep ⟨P,G,image,pt,pull⟩ := rw_restrict_l Z tz iso inv vt tt h.1 low dst.2.1
+  haveₛ⟨P,G,image,pt,pull⟩ := rw_restrict_l Z tz iso inv vt tt h.1 low dst.2.1
   have into {x y} (xt : M.mem x T) (xy : Rd_entry_d x y j) := (m.mem_l k src hs xy tv').mp xt
   obtain ⟨φ,pr,cf,read⟩ := rnm_cell_formula_l Z hs ty
   let N₀ := smdl_structure_l I (R := R) hs.1.2.1
@@ -73,16 +73,16 @@ theoremₛ Rnm_diagram_d.cond_l (hw : M.IsOmega ω)
     exact .inl ⟨tx,emb.collect_l Z hw oa lx tz src zx cx tx (tz _ tz') pt hs bij pr cf η (fun _ => sh) law⟩
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
   haveₛ aa := rw_fixed_l via [K]
-  obtain_dep ⟨t,_,ts⟩ := bij.2 s sh
+  haveₛ⟨t,_,ts⟩ := bij.2 s sh
   have pre x (xu : M.mem x U) : ∃ y, M.mem y T ∧ Rd_entry_d y x j := by
-    obtain_dep ⟨y,_,yx⟩ := bij.2 x (uh _ xu)
+    haveₛ⟨y,_,yx⟩ := bij.2 x (uh _ xu)
     exact ⟨y,(m.mem_l k src src yx tv').mpr (h.1 _ xu),yx⟩
   obtain ⟨eqV,eqS⟩ := hull.fixed_generator_l Z hw ob ly src cl proj lg lv ht vy od ord emb aa tv'
     ts bij.1.1.2.2 pre first
   subst T t
   refine .inr ⟨rfl,Z.1.eq_of_same_members P E fun x => ?_⟩
   have inside (xv : M.mem x V) : M.mem x P ↔ M.mem x E := by
-    obtain_dep ⟨y,yy,xy⟩ := emb.inject.1.2.2 x (sub _ xv)
+    haveₛ⟨y,yy,xy⟩ := emb.inject.1.2.2 x (sub _ xv)
     let x₀ : N₀.Domain := ⟨x,sub _ xv⟩
     let y₀ : N₀.Domain := ⟨y,yy⟩
     have pair : ∀ i, Rd_entry_d ((η.push x₀).bound i).val ((η.push y₀).bound i).val j := by rowₛ

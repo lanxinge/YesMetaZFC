@@ -20,8 +20,8 @@ structure Ep_alphabet_d (ω B A o p : M.Domain) : Prop where
 theoremₛ ep_alphabet_l (z : M.Models ZF) {ω B} (hw : M.IsOmega ω) :
     ∃ A o p, Ep_alphabet_d ω B A o p ∧ M.mem o ω ∧ M.mem p ω := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨o,_,ho⟩ := hw.1.1
-  obtain_dep ⟨p,succ,hp⟩ := hw.1.2 o ho
+  haveₛ⟨o,_,ho⟩ := hw.1.1
+  haveₛ⟨p,succ,hp⟩ := hw.1.2 o ho
   obtain ⟨C₀,c₀⟩ := ZF.exists_cartesianRow z I o B
   obtain ⟨C₁,c₁⟩ := ZF.exists_cartesianRow z I p ω
   obtainₛ A, union := ⟪C₀ ∪ C₁⟫
@@ -34,8 +34,8 @@ theoremₛ Ep_alphabet_d.bound_l (z) {ω B A o p μ}
     (hB : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) B μ) :
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP z)) A μ := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtain_dep ⟨b,ib⟩ := hB
-  obtain_dep ⟨w,iw⟩ := hμ.2
+  haveₛ⟨b,ib⟩ := hB
+  haveₛ⟨w,iw⟩ := hμ.2
   obtainₛ P, prod := ⟪ω × μ⟫ using I
   let x : Term 6 := .bound 1
   let y : Term 6 := .newest
@@ -56,15 +56,15 @@ theoremₛ Ep_alphabet_d.bound_l (z) {ω B A o p μ}
     intro x hx
     rcases (alphabet.read x).mp hx with ⟨a,ha,pair⟩ | ⟨a,ha,pair⟩
     · chaseₛ [ib] at a as ⟨ξ,_,edge⟩
-      obtain_dep ⟨y,out⟩ := I.total o ξ
+      haveₛ⟨y,out⟩ := I.total o ξ
       exact ⟨y,⟨a,ξ,Or.inl ⟨pair,edge,out⟩⟩⟩
     · chaseₛ [iw] at a as ⟨ξ,_,edge⟩
-      obtain_dep ⟨y,out⟩ := I.total p ξ
+      haveₛ⟨y,out⟩ := I.total p ξ
       exact ⟨y,⟨a,ξ,Or.inr ⟨pair,edge,out⟩⟩⟩
   case unique =>
     intro x _ y y' hy hy'
-    obtain_dep ⟨a,ξ,h⟩ := hy
-    obtain_dep ⟨a',ξ',h'⟩ := hy'
+    haveₛ⟨a,ξ,h⟩ := hy
+    haveₛ⟨a',ξ',h'⟩ := hy'
     rcases h with ⟨l,e,r⟩ | ⟨l,e,r⟩ <;> rcases h' with ⟨l',e',r'⟩ | ⟨l',e',r'⟩
     · balance [same ib.1.1]
     · exact (alphabet.distinct (kpair_injective_l M l l').1).elim
@@ -72,7 +72,7 @@ theoremₛ Ep_alphabet_d.bound_l (z) {ω B A o p μ}
     · balance [same iw.1.1]
   case bound =>
     intro x y _ hy
-    obtain_dep ⟨a,ξ,h⟩ := hy
+    haveₛ⟨a,ξ,h⟩ := hy
     rcases h with ⟨_,e,r⟩ | ⟨_,e,r⟩
     · exact (prod y).mpr ⟨o,ho,ξ,by chaseₛ,r⟩
     · exact (prod y).mpr ⟨p,hp,ξ,by chaseₛ,r⟩
@@ -85,14 +85,14 @@ theoremₛ Ep_alphabet_d.bound_l (z) {ω B A o p μ}
     exact I.unique xa xa'
   have fInj : M.IsSetInjectionFromTo I f A P := ⟨ff,by
     intro x x' y xy x'y
-    obtain_dep ⟨a,ξ,h⟩ := ((spec x y).mp xy).2
-    obtain_dep ⟨a',ξ',h'⟩ := ((spec x' y).mp x'y).2
+    haveₛ⟨a,ξ,h⟩ := ((spec x y).mp xy).2
+    haveₛ⟨a',ξ',h'⟩ := ((spec x' y).mp x'y).2
     rcases h with ⟨l,e,r⟩ | ⟨l,e,r⟩ <;> rcases h' with ⟨l',e',r'⟩ | ⟨l',e',r'⟩
     · balance [inv]
     · exact (alphabet.distinct (kpair_injective_l M r r').1).elim
     · exact (alphabet.distinct (kpair_injective_l M r' r).1).elim
     · balance [inv]⟩
-  obtain_dep ⟨j,jInj⟩ := ZF.infinite_product_l I z hw hμ hμ.2
+  haveₛ⟨j,jInj⟩ := ZF.infinite_product_l I z hw hμ hμ.2
     (ZF.exists_inclusionInjection z I (source := μ) (fun _ h => h)) prod
   balance [ZF.exists_compositionInjection]
 
@@ -121,8 +121,8 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
       exact ⟨x,⟨a,ia,Or.inr ⟨j,aj,jx⟩⟩⟩
   case unique =>
     intro i _ x y hx hy
-    obtain_dep ⟨a,ia,ax⟩ := hx
-    obtain_dep ⟨b,ib,by₀⟩ := hy
+    haveₛ⟨a,ia,ax⟩ := hx
+    haveₛ⟨b,ib,by₀⟩ := hy
     obtain rfl := word.1.2 i a b ia ib
     rcases ax with ax | ⟨j,aj,jx⟩ <;> rcases by₀ with ay | ⟨l,al,ly⟩
     · chaseₛ
@@ -131,7 +131,7 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
     · chaseₛ
   case bound =>
     intro i x _ hx
-    obtain_dep ⟨a,ia,ax⟩ := hx
+    haveₛ⟨a,ia,ax⟩ := hx
     rcases ax with ax | ⟨j,_,jx⟩
     · rcases (alphabet.read a).mp (by chaseₛ) with ⟨y,hy,ay⟩ | ⟨j,_,aj⟩
       · balance [sub]
@@ -162,15 +162,15 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
     intro i hi
     chaseₛ [params] at i as ⟨x,_,ix⟩
     by_cases hx : M.mem x B
-    · obtain_dep ⟨a,code⟩ := I.total o x
+    · haveₛ⟨a,code⟩ := I.total o x
       exact ⟨a,⟨x,ix,Or.inl ⟨hx,code⟩⟩⟩
-    · obtain_dep ⟨j,jx⟩ := (cover i x ix).resolve_left hx
-      obtain_dep ⟨a,code⟩ := I.total p j
+    · haveₛ⟨j,jx⟩ := (cover i x ix).resolve_left hx
+      haveₛ⟨a,code⟩ := I.total p j
       exact ⟨a,⟨x,ix,Or.inr ⟨hx,j,jx,code⟩⟩⟩
   case unique =>
     intro i _ a b ha hb
-    obtain_dep ⟨x,ix,code⟩ := ha
-    obtain_dep ⟨y,iy,code'⟩ := hb
+    haveₛ⟨x,ix,code⟩ := ha
+    haveₛ⟨y,iy,code'⟩ := hb
     obtain rfl := params.1.2 i x y ix iy
     rcases code with ⟨hx,ca⟩ | ⟨hx,j,jx,ca⟩ <;> rcases code' with ⟨hx',cb⟩ | ⟨hx',l,lx,cb⟩
     · exact I.unique ca cb
@@ -180,17 +180,17 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
       exact I.unique ca cb
   case bound =>
     intro i a _ ha
-    obtain_dep ⟨x,_,code⟩ := ha
+    haveₛ⟨x,_,code⟩ := ha
     rcases code with ⟨hx,ca⟩ | ⟨_,j,jx,ca⟩
     · balance [alphabet.read]
     · chaseₛ [alphabet.read]
   have exactSlot i a (ia : Rd_entry_d i a w) : ∃ x, Rd_entry_d i x t ∧ Ep_read_d o p s a x := by
-    obtain_dep ⟨x,ix,code⟩ := ((edge i a).mp ia).2
+    haveₛ⟨x,ix,code⟩ := ((edge i a).mp ia).2
     exact ⟨x,ix,code.elim (fun h => Or.inl h.2) (fun h => Or.inr (h.2.imp fun _ h => ⟨h.2,h.1⟩))⟩
   refine ⟨w,fn,fun i x => ⟨?_,?_⟩,?_⟩
   · chaseₛ [fn.2, params.1]
   · rintro ⟨a,ia,ax⟩
-    obtain_dep ⟨y,iy,ay⟩ := exactSlot i a ia
+    haveₛ⟨y,iy,ay⟩ := exactSlot i a ia
     have eq : x = y := by
       rcases ax with ax | ⟨j,aj,jx⟩ <;> rcases ay with ay | ⟨l,al,ly⟩
       · chaseₛ
@@ -199,7 +199,7 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
       · chaseₛ
     exact eq.symm ▸ iy
   · intro i a j ia aj
-    obtain_dep ⟨x,_,ax⟩ := exactSlot i a ia
+    haveₛ⟨x,_,ax⟩ := exactSlot i a ia
     rcases ax with ax | ⟨l,al,lx⟩
     · exact (alphabet.distinct (kpair_injective_l M ax aj).1).elim
     · chaseₛ
@@ -214,8 +214,8 @@ set_predicate Ep_eval_d / ep_eval_m (ω c X u o p l w s x) in M using I :=
 theoremₛ Ep_eval_d.unique_l (z) {ω c X u o p l w s x y}
     (hx : Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w s x)
     (hy : Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w s y) : x = y := by
-  obtain_dep ⟨t,a,ta,tt,code,vx⟩ := hx
-  obtain_dep ⟨t',a',ta',tt',code',vy⟩ := hy
+  haveₛ⟨t,a,ta,tt,code,vx⟩ := hx
+  haveₛ⟨t',a',ta',tt',code',vy⟩ := hy
   have e := ta.eq_of_pairMember_iff z.1 ta' (fun i x => (tt i x).trans (tt' i x).symm)
   subst t'
   obtain rfl := kpair_unique_l M z.1 code code'

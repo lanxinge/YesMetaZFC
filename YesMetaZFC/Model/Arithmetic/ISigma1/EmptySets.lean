@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.Arithmetic.ISigma1.Order
 import YesMetaZFC.Model.Arithmetic.RCA0.InternalOrder
 import YesMetaZFC.Model.Arithmetic.Z2.SetDomain
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 任意 IΣ₁ 数域的单元素集域扩张
 
@@ -79,25 +80,25 @@ private theoremₛ bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.
     · rw [Arithmetic.lt_sat_m, Z2.lt_sat_m, show (term_m t).eval ν = t.eval η from term_eval_m e t, show (term_m s).eval ν = s.eval η from term_eval_m e s]; rfl
   | mem t X => exact ⟨.falsum, .falsum, fun η _ _ => ⟨False.elim, (X.eval η).property (t.eval η)⟩⟩
   | neg _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     exact ⟨.neg p, .neg hp, fun η ν e => not_congr (ep η ν e)⟩
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
-    obtain_dep ⟨q, hq, eq⟩ := jh
+    haveₛ⟨p, hp, ep⟩ := ih
+    haveₛ⟨q, hq, eq⟩ := jh
     first
     | exact ⟨.conj p q, .conj hp hq, fun η ν e => and_congr (ep η ν e) (eq η ν e)⟩
     | exact ⟨.disj p q, .disj hp hq, fun η ν e => or_congr (ep η ν e) (eq η ν e)⟩
     | exact ⟨.imp p q, .imp hp hq, fun η ν e => imp_congr (ep η ν e) (eq η ν e)⟩
     | exact ⟨.iff p q, .iff hp hq, fun η ν e => iff_congr (ep η ν e) (eq η ν e)⟩
   | all t _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.all_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩
     · balance [Logic.Arithmetic.ISigma1.all_bounded_m]
     · simp only [ISigma1.all_sat_m,
         RCA0.Internal.all_m, show (term_m t).eval ν = t.eval η from term_eval_m e t]
       balance [forall_congr', ep, bound_m]
   | ex t _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.ex_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩
     · balance [Logic.Arithmetic.ISigma1.ex_bounded_m]
     · simp only [ISigma1.ex_sat_m,
@@ -107,12 +108,12 @@ private theoremₛ bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.
 private theoremₛ prefix_m {q : Bool} {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Prefix_m q φ) :
     ∃ p, Logic.Arithmetic.RCA0.Prefix_m q (Logic.Arithmetic.PA.Translation.formula_m p) ∧ Represents_d M φ p := by
   induction h with
-  | bounded h => obtain_dep ⟨p, hp, e⟩ := bounded_m (M := M) h; exact ⟨p, .bounded hp, e⟩
+  | bounded h => haveₛ⟨p, hp, e⟩ := bounded_m (M := M) h; exact ⟨p, .bounded hp, e⟩
   | ex _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     exact ⟨.existsE N p, .ex hp, fun _ _ e => exists_congr (fun n => ep _ _ (bound_m e n))⟩
   | all _ ih =>
-    obtain_dep ⟨p, hp, ep⟩ := ih
+    haveₛ⟨p, hp, ep⟩ := ih
     exact ⟨.forallE N p, .all hp, fun _ _ e => forall_congr' (fun n => ep _ _ (bound_m e n))⟩
 
 private theoremₛ names_m {Δ} (v : Assignment L Δ) :
@@ -120,7 +121,7 @@ private theoremₛ names_m {Δ} (v : Assignment L Δ) :
   induction Δ with
   | nil => exact ⟨Assignment.empty, fun i => nomatch i⟩
   | cons s Δ ih =>
-    obtain_dep ⟨f, hf⟩ := ih (fun i => v (.there i))
+    haveₛ⟨f, hf⟩ := ih (fun i => v (.there i))
     cases s with
     | num =>
       refine ⟨Assignment.push (M := M) (show M.Carrier N from v .here) f, ?_⟩
@@ -135,8 +136,8 @@ theoremₛ section_m {Δ : SortContext τ} {q : Bool} {φ : OpenFormula τ (N₂
     ∃ (p : OpenFormula σ (N :: ctx_m Δ)) (ν : Env M [] (ctx_m Δ)),
       Logic.Arithmetic.RCA0.Prefix_m q (Logic.Arithmetic.PA.Translation.formula_m p) ∧
       ∀ n : num_l M, p.satisfies (ν.pushFree n) ↔ φ.satisfies (η.pushFree (show (L).Carrier N₂ from n)) := by
-  obtain_dep ⟨p, hp, ep⟩ := prefix_m (M := M) h
-  obtain_dep ⟨f, hf⟩ := names_m η.freeVal
+  haveₛ⟨p, hp, ep⟩ := prefix_m (M := M) h
+  haveₛ⟨f, hf⟩ := names_m η.freeVal
   refine ⟨p, ⟨Assignment.empty, f⟩, hp, fun n => ep _ _ ?_⟩
   constructor
   · intro i; cases i
@@ -154,7 +155,7 @@ theoremₛ models_m (h : Theory.Models M Logic.Arithmetic.ISigma1.theory_m) :
     intro η
     apply (Z2.induction_sat_m φ η).mpr
     intro step
-    obtain_dep ⟨p, ν, hp, ep⟩ := section_m hφ η
+    haveₛ⟨p, ν, hp, ep⟩ := section_m hφ η
     exact Fragment.induct_m h p hp ν _ ep step.1 step.2
 
 end YesMetaZFC.Model.Arithmetic.ISigma1.EmptySets

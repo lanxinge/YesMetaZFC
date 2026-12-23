@@ -45,21 +45,21 @@ theoremₛ Ra_ix_d.read_l (Z : M.Models ZF) {ω U b X η P t Y θ Q H a m F r G 
     Sformula_d I ω a m F r ∧ Sc_num_d I ω a z ∧ M.mem i ω ∧ Oc_pair_d I z i j := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
-  obtain_dep ⟨bn,sq,mb,rm,ib,tag,prog,fn,rows,seq,zf,ji⟩ := h
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨bn,sq,mb,rm,ib,tag,prog,fn,rows,seq,zf,ji⟩ := h
   have bw := hw'.eq_l Z.1 hw ▸ (nat b).mpr bn
   have mw := hw.transitive k b bw m mb
   have Gf := fn0_function_l k fn
   have hF := ((show Fb_program_d k ω b m U F from ⟨bw,mw,prog.2.2⟩).read_l Z hw).1
   have hf : Sformula_d I ω a m F r := ⟨tag,hF,rm⟩
   have rhs {l x} (lx : Rd_entry_d l x G) : ∃ p, Rd_entry_d l p F ∧ Sc_node_d I p x := by
-    obtain_dep ⟨p,_,lp,code⟩ := rows l (fn.bound_l lx).1 x (fn.bound_l lx).2 lx
-    obtain_dep ⟨o,_,v,_,i,_,j,_,t,_,op,ij,it,ot⟩ := code
+    haveₛ⟨p,_,lp,code⟩ := rows l (fn.bound_l lx).1 x (fn.bound_l lx).2 lx
+    haveₛ⟨o,_,v,_,i,_,j,_,t,_,op,ij,it,ot⟩ := code
     exact ⟨p,lp,o,v,i,j,t,op,ij,((sq.codes_l Z i j t).mpr it).1,((sq.codes_l Z o t x).mpr ot).1⟩
   have hg : Sc_rows_d I ω m F G := ⟨Gf.mono_target_l I (hw.transitive k b bw),fun l x => ⟨
     fun lx => ⟨fn.bound_l lx |>.1,rhs lx⟩,fun ⟨lm,p,lp,pz⟩ => by
       chaseₛ [Gf] at l as ⟨y,_,ly⟩
-      obtain_dep ⟨p',lp',py⟩ := rhs ly
+      haveₛ⟨p',lp',py⟩ := rhs ly
       have eq := hF.2.1.2.1.2 l p p' lp lp'
       subst p'
       exact sc_node_unique_l I Z py pz ▸ ly⟩⟩
@@ -81,29 +81,29 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
   let ow := hw.isOrdinal k
   have mw := ha.2.1.1
   have rw := ow.transitive m mw r ha.2.2
-  obtain_dep ⟨z,n,F',r',G,c,ha',rest⟩ := sc_num_exists_l I Z hw ha
+  haveₛ⟨z,n,F',r',G,c,ha',rest⟩ := sc_num_exists_l I Z hw ha
   obtain ⟨hm,hF,hr⟩ := sformula_unique_l I Z.1 ha' ha
   subst n F' r'
   obtain ⟨hg,seq,cz⟩ := rest
   haveₛ cw := oc_seq_natural_l via [hg.1]
   haveₛ zw := oc_pair_natural_l via [cz]
-  obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z (ow.mem zw) (ow.mem iw)
+  haveₛ⟨j,idx⟩ := oc_pair_exists_l I Z (ow.mem zw) (ow.mem iw)
   haveₛ jw := oc_pair_natural_l via [idx]
-  obtain_dep ⟨s,sw,small⟩ := sbound_exists_l I Z hw ha.2.1
-  obtain_dep ⟨v,vw,cap⟩ := oc_range_nat_bound_l Z hw mw hg.1
-  obtain_dep ⟨b,bw,cap'⟩ := kp_list_omega_bound_l k hw [s,v,c,r,z,i,m]
+  haveₛ⟨s,sw,small⟩ := sbound_exists_l I Z hw ha.2.1
+  haveₛ⟨v,vw,cap⟩ := oc_range_nat_bound_l Z hw mw hg.1
+  haveₛ⟨b,bw,cap'⟩ := kp_list_omega_bound_l k hw [s,v,c,r,z,i,m]
   have top x (hx : x ∈ [s,v,c,r,z,i,m]) : M.mem x b := by
     refine cap' x hx ?_
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
   have inc x (xv : M.mem x v) : M.mem x b := (ow.mem bw).transitive v (top _ (by simp)) x xv
   obtainₛ X, xp := ⟪b × b⟫ using I
-  obtain_dep ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem bw) xp
+  haveₛ⟨η,P,sq⟩ := oc_square_exists_l Z (ow.mem bw) xp
   obtain ⟨xB,ηB,pB⟩ := fillₛ rd_nat_square_mem_l via []
   haveₛ GB := rd_finite_seq_mem_l via [nat _ mw, hg.1.mono_target_l I nat]
   have FB := (ha.1.mem_l M tr (rd_sformula_mem_l Z hw cl nat ha)).1
-  obtain_dep ⟨U,uB,tu,fu⟩ := ja_transitive_enclosure_l Z hB FB
-  obtain_dep ⟨U',uB',tu',_,inside⟩ := rd_finite_enclosed_l k cl uB tu [F,b,m] (by
+  haveₛ⟨U,uB,tu,fu⟩ := ja_transitive_enclosure_l Z hB FB
+  haveₛ⟨U',uB',tu',_,inside⟩ := rd_finite_enclosed_l k cl uB tu [F,b,m] (by
     intro x hx
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     rcases hx with e | e | e
@@ -113,13 +113,13 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
   have fU := inside F (by simp)
   have sU {x} (hx : M.mem x s) := (ow.mem bw).transitive s (top _ (by simp)) x hx
   have ffn : Fn0_d m U' F := fn0_of_function_l k ⟨ha.2.1.2.1.2.1,ha.2.1.2.1.2.2,fun i hi => by
-    obtain_dep ⟨p,ip⟩ := (ha.2.1.2.1.2.2 i).mp hi
+    haveₛ⟨p,ip⟩ := (ha.2.1.2.1.2.2 i).mp hi
     exact ⟨p,(rd_entry_transitive_l tu' fU ip).2,ip⟩⟩
   have prog := fb_program_of_l k ha.2.1 bw (fun i a b h =>
     ⟨sU (small i a b h).1,sU (small i a b h).2⟩) ffn
-  obtain_dep ⟨t,Y,θ,Q,H,tB,yB,θB,qB,hB',cert⟩ := fillₛ ja_nat_seq_cert_l via [nat c cw, hg.1]
+  haveₛ⟨t,Y,θ,Q,H,tB,yB,θB,qB,hB',cert⟩ := ja_nat_seq_cert_l via [nat c cw, hg.1]
   have hb : KP.N0_d b := by
-    obtain_dep ⟨o,ho,read⟩ := KPi.exists_omega_l K
+    haveₛ⟨o,ho,read⟩ := KPi.exists_omega_l K
     exact (read b).mp ((ho.eq_l Z.1 hw).symm ▸ bw)
   refine ⟨U',b,X,η,P,t,Y,θ,Q,H,G,c,z,j,uB',nat b bw,xB,ηB,pB,tB,yB,θB,qB,hB',GB,nat c cw,nat z zw,nat j jw,
     hb,sq,top _ (by simp),ha.2.2,top _ (by simp),ha.1,⟨inside b (by simp),inside m (by simp),prog.2.2⟩,
@@ -127,14 +127,14 @@ theoremₛ ja_ix_exists_l (Z) {ω A α B a m F r i} (hw)
     (sq.entry_l Z (top _ (by simp)) (top _ (by simp))).mpr cz,
     (sq.entry_l Z (top _ (by simp)) (top _ (by simp))).mpr idx⟩
   intro l lm x xb lx
-  obtain_dep ⟨p,lp,o,q,i,j,t,op,ij,it,ot⟩ := ((hg.2 l x).mp lx).2
+  haveₛ⟨p,lp,o,q,i,j,t,op,ij,it,ot⟩ := ((hg.2 l x).mp lx).2
   have pU := (rd_entry_transitive_l tu' fU lp).2
   letₛ T := ⟪ω × (ω × ω as S)⟫ using I
-  obtain_dep ⟨o',ow',q',qS,op'⟩ := (hT p).mp (sfm_node_mem_l I Z hw hS hT
+  haveₛ⟨o',ow',q',qS,op'⟩ := (hT p).mp (sfm_node_mem_l I Z hw hS hT
     (ow.transitive m mw l lm) (ha.2.1.2.2 l p lp))
   obtain ⟨eo,eq⟩ := kpair_injective_l M op' op
   subst o' q'
-  obtain_dep ⟨i',i'w,j',j'w,ij'⟩ := (hS q).mp qS
+  haveₛ⟨i',i'w,j',j'w,ij'⟩ := (hS q).mp qS
   obtain ⟨ei,ej⟩ := kpair_injective_l M ij' ij
   subst i' j'
   haveₛ tw := oc_pair_natural_l via [it]

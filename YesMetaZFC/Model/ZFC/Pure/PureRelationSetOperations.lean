@@ -2,6 +2,7 @@ import YesMetaZFC.Model.ZFC.Pure.PureProjectTemplate
 import YesMetaZFC.Model.ZFC.Pure.PureRelationCoordinates
 import YesMetaZFC.Model.ZFC.Pure.PureMappingOperations
 import YesMetaZFC.SetTheory.Ord.Natural
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 第一轮的七个分离构造
 
@@ -257,7 +258,7 @@ theoremₛ functional (hℳ)
     cases args with | cons left tail =>
     cases tail with | cons right tail =>
     cases tail
-    obtain_dep ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.KP.exists_unionOfTwo
+    haveₛ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.KP.exists_unionOfTwo
       (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left right
     apply bounded_functional hℳ binaryUnionSchema (.cons left (.cons right .nil)) left ambient
     intro element hElement
@@ -266,7 +267,7 @@ theoremₛ functional (hℳ)
     cases args with | cons left tail =>
     cases tail with | cons right tail =>
     cases tail
-    obtain_dep ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.KP.exists_unionOfTwo
+    haveₛ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.KP.exists_unionOfTwo
       (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left right
     apply bounded_functional hℳ symmetricDifferenceSchema (.cons left (.cons right .nil)) left ambient
     intro element hElement
@@ -275,13 +276,13 @@ theoremₛ functional (hℳ)
   | relationConverse =>
     cases args with | cons relation tail =>
     cases tail
-    obtain_dep ⟨domain, hDomain⟩ := PureRelationCoordinates.exists_coordinate hℳ .domain relation
-    obtain_dep ⟨range, hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range relation
-    obtain_dep ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    haveₛ⟨domain, hDomain⟩ := PureRelationCoordinates.exists_coordinate hℳ .domain relation
+    haveₛ⟨range, hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range relation
+    haveₛ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) range domain
     apply bounded_functional hℳ relationConverseSchema (.cons relation .nil) relation ambient
     intro element hElement
-    obtain_dep ⟨left, right, hCode, hPair⟩ := (relationConverseSchema_correct hℳ _ element).mp hElement
+    haveₛ⟨left, right, hCode, hPair⟩ := (relationConverseSchema_correct hℳ _ element).mp hElement
     exact (hAmbient element).mpr ⟨left,
       ((PureRelationCoordinates.coordinate_correct .range range relation).mp hRange left).mpr ⟨right, hPair⟩,
       right, ((PureRelationCoordinates.coordinate_correct .domain domain relation).mp hDomain right).mpr
@@ -290,39 +291,39 @@ theoremₛ functional (hℳ)
     cases args with | cons second tail =>
     cases tail with | cons first tail =>
     cases tail
-    obtain_dep ⟨domain, hDomain⟩ := PureRelationCoordinates.exists_coordinate hℳ .domain first
-    obtain_dep ⟨range, hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range second
-    obtain_dep ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    haveₛ⟨domain, hDomain⟩ := PureRelationCoordinates.exists_coordinate hℳ .domain first
+    haveₛ⟨range, hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range second
+    haveₛ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) domain range
     have hNative := bounded_functional hℳ relationCompositionSchema
       (.cons first (.cons second .nil)) first ambient (by
         intro element hElement
-        obtain_dep ⟨left, right, middle, hCode, hFirst, hSecond⟩ :=
+        haveₛ⟨left, right, middle, hCode, hFirst, hSecond⟩ :=
           (relationCompositionSchema_correct hℳ _ element).mp hElement
         exact (hAmbient element).mpr ⟨left,
           ((PureRelationCoordinates.coordinate_correct .domain domain first).mp hDomain left).mpr ⟨middle, hFirst⟩,
           right, ((PureRelationCoordinates.coordinate_correct .range range second).mp hRange right).mpr
             ⟨middle, hSecond⟩, hCode⟩)
-    obtain_dep ⟨output, hOutput, hUnique⟩ := hNative
+    haveₛ⟨output, hOutput, hUnique⟩ := hNative
     exact ⟨output, (relationComposition_order output second first).mpr hOutput,
       fun other hOther => hUnique other ((relationComposition_order other second first).mp hOther)⟩
   | membershipRelation =>
     cases args with | cons source tail =>
     cases tail
-    obtain_dep ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
+    haveₛ⟨ambient, hAmbient⟩ := _root_.YesMetaZFC.SetTheory.ZF.exists_cartesianProduct
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) source source
     apply bounded_functional hℳ membershipRelationSchema (.cons source .nil) source ambient
     intro element hElement
-    obtain_dep ⟨left, right, hLeft, hRight, hCode, _⟩ := (membershipRelationSchema_correct hℳ _ element).mp hElement
+    haveₛ⟨left, right, hLeft, hRight, hCode, _⟩ := (membershipRelationSchema_correct hℳ _ element).mp hElement
     exact (hAmbient element).mpr ⟨left, hLeft, right, hRight, hCode⟩
   | image =>
     cases args with | cons function tail =>
     cases tail with | cons source tail =>
     cases tail
-    obtain_dep ⟨range, hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range function
+    haveₛ⟨range, hRange⟩ := PureRelationCoordinates.exists_coordinate hℳ .range function
     apply bounded_functional hℳ imageSchema (.cons function (.cons source .nil)) source range
     intro element hElement
-    obtain_dep ⟨input, _, hPair⟩ := (imageSchema_correct hℳ _ element).mp hElement
+    haveₛ⟨input, _, hPair⟩ := (imageSchema_correct hℳ _ element).mp hElement
     exact ((PureRelationCoordinates.coordinate_correct .range range function).mp hRange element).mpr ⟨input, hPair⟩
   | inductiveCore =>
     cases args with | cons source tail =>

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalReflection
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureCopyTail
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 搬动一个背景基数而固定两侧参数
 
@@ -42,13 +43,13 @@ theoremₛ swap_l (mv : M.mem μ v.val) (reg : M.IsRegularCardinal I v.val) (vr 
         ∀ m, M.mem j.val m → M.mem m v.val → (M.mem m E ∨ M.IsCardinal I m) → Rd_entry_d m m f := by
   have ov := reg.isCardinal.1
   have wv := ov.transitive μ mv _ wm
-  obtain_dep ⟨α, L, Q', G, H, B, s, rec, vv⟩ := cut.iterable.cardinal_fixed_l C hw wv reg.isCardinal mv size
+  haveₛ⟨α, L, Q', G, H, B, s, rec, vv⟩ := cut.iterable.cardinal_fixed_l C hw wv reg.isCardinal mv size
   have h := (dj_history0_iff_l k).mp rec
-  obtain_dep ⟨T, P, e, N, sv⟩ := h.at_index_l vv
+  haveₛ⟨T, P, e, N, sv⟩ := h.at_index_l vv
   have atv : Dj_iterate_d k d.val Y V v.val v.val T P := ⟨α, L, Q', G, H, B, e, N, s, rec, sv⟩
-  obtain_dep ⟨E₀, ce, fixed⟩ := h.fixed_club_l Z hw wv reg vv
-  obtain_dep ⟨E₁, cf, re⟩ := oc_reindex_club_l C hw wv reg s
-  obtain_dep ⟨E, club, both⟩ := oc_inter_club_l I Z hw wv reg ce cf
+  haveₛ⟨E₀, ce, fixed⟩ := h.fixed_club_l Z hw wv reg vv
+  haveₛ⟨E₁, cf, re⟩ := oc_reindex_club_l C hw wv reg s
+  haveₛ⟨E, club, both⟩ := oc_inter_club_l I Z hw wv reg ce cf
   have row m (mm : M.mem μ m) (mt : M.mem m v.val) (mc : M.mem m E ∨ M.IsCardinal I m) :
       Rd_entry_d m m H := by
     rcases mc with me | card'
@@ -59,21 +60,21 @@ theoremₛ swap_l (mv : M.mem μ v.val) (reg : M.IsRegularCardinal I v.val) (vr 
   intro i j A mi ij jv ci cj ai
   have iv := ov.transitive j.val jv _ ij
   have mj := (ov.mem jv).transitive i.val ij _ mi
-  obtain_dep ⟨_, _, _, _, si⟩ := h.at_index_l (row _ mi iv ci)
-  obtain_dep ⟨_, _, _, _, sj⟩ := h.at_index_l (row _ mj jv cj)
+  haveₛ⟨_, _, _, _, si⟩ := h.at_index_l (row _ mi iv ci)
+  haveₛ⟨_, _, _, _, sj⟩ := h.at_index_l (row _ mj jv cj)
   have ati := h.iterate_l Z si
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨S, rank⟩ := ZF.v_exists_l I Z (ov.mem iv)
-  obtain_dep ⟨u, left, vu, lo⟩ := re _ iv
-  obtain_dep ⟨w, right, vw, hi⟩ := re _ jv
-  obtain_dep ⟨f, base, cof, move, fix, above⟩ :=
+  haveₛ⟨S, rank⟩ := ZF.v_exists_l I Z (ov.mem iv)
+  haveₛ⟨u, left, vu, lo⟩ := re _ iv
+  haveₛ⟨w, right, vw, hi⟩ := re _ jv
+  haveₛ⟨f, base, cof, move, fix, above⟩ :=
     h.tail_action_l Z (fun x xv => (cut.trace.1 x xv).1) si sj sv ij jv hw rank left right vu vw
   obtain ⟨rt, inside, outside⟩ := fillₛ out.rank_data_l via [atv]
   haveₛ rs := base.rank_l via [Z]
   refine ⟨f, base, rs, move, ?_, ?_⟩
   · intro x xa
     have ar := (fillₛ out.rank_data_l via [ati]).1
-    obtain_dep ⟨_, _, lx⟩ := ati.stage_l.level
+    haveₛ⟨_, _, lx⟩ := ati.stage_l.level
     exact fix x.val (ja_value_trans_l K lx A.val ar x.val xa)
       ((rk_image_mem_l W Z Subtype.val im.inj im.full ai rank x).mp xa)
   · intro m jm mn cm
@@ -99,13 +100,13 @@ theoremₛ exchange_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ σ : Env D
         (D.mem (ρ.bound h) A ∨ M.mem j.val (ρ.bound h).val ∧ M.IsCardinal I (ρ.bound h).val))) :
     Formula.satisfies ρ φ ↔ Formula.satisfies σ φ := by
   have im := dj_core_inner_l Z ω
-  obtain_dep ⟨L, all⟩ := kp_finite_cover_l l (j :: (List.ofFn ρ.bound ++ List.ofFn σ.bound))
-  obtain_dep ⟨a, E, lev, le⟩ := ZF.v_cover_l J W L
+  haveₛ⟨L, all⟩ := kp_finite_cover_l l (j :: (List.ofFn ρ.bound ++ List.ofFn σ.bound))
+  haveₛ⟨a, E, lev, le⟩ := ZF.v_cover_l J W L
   have oa := (KP.kp_ord_image_l l k Subtype.val im.inj im.full).mp (v_ordinal_l J lev)
-  obtain_dep ⟨ν, _, _, high, _, reg, _⟩ := dj_club_above_l C hw oa Y
+  haveₛ⟨ν, _, _, high, _, reg, _⟩ := dj_club_above_l C hw oa Y
   let u : D.Domain := ⟨ν, dj_core_ordinal_l Z ν reg.isCardinal.1⟩
   have ou := (KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := u)).mpr reg.isCardinal.1
-  obtain_dep ⟨B, rank⟩ := ZF.v_exists_l J W ou
+  haveₛ⟨B, rank⟩ := ZF.v_exists_l J W ou
   have eb := ZF.v_mem_l J W lev rank high
   have tr := v_transitive_l J rank
   have sub := tr L (tr E eb L le)
@@ -114,8 +115,8 @@ theoremₛ exchange_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ σ : Env D
   have old h := sub (ρ.bound h) (all _ (List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_ofFn.mpr ⟨h, rfl⟩)))).2
   have new h := sub (σ.bound h) (all _ (List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_ofFn.mpr ⟨h, rfl⟩)))).2
   have mu := reg.isCardinal.1.transitive j.val jn μ (cj.1.transitive i.val ij μ mi)
-  obtain_dep ⟨_, _, _, p, _, swap⟩ := out.swap_l C hw wk card cut wm size (v := u) mu reg rank
-  obtain_dep ⟨f, base, bb, move, fix, late⟩ := swap i j A mi ij jn (.inr ci) (.inr cj) ai
+  haveₛ⟨_, _, _, p, _, swap⟩ := out.swap_l C hw wk card cut wm size (v := u) mu reg rank
+  haveₛ⟨f, base, bb, move, fix, late⟩ := swap i j A mi ij jn (.inr ci) (.inr cj) ai
   have read h : Rd_entry_d (ρ.bound h).val (σ.bound h).val f := by
     rcases args h with ⟨x, y⟩ | ⟨eq, cond⟩
     · rw [x, y]

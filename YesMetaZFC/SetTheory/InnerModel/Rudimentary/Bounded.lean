@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # Jensen 运算图的有界表示
 
@@ -37,7 +38,7 @@ theoremₛ ri_valid_sat_l (hE : Extensional M) .. (ρ : Env M n) (p) :
   constructor
   · rintro ⟨_, _, a, _, _, _, b, _, h⟩; exact ⟨a, b, h⟩
   · rintro ⟨a, b, h⟩
-    obtain_dep ⟨s, hs, ha⟩ := (kpair_union_l M h a).mpr (Or.inl rfl)
+    haveₛ⟨s, hs, ha⟩ := (kpair_union_l M h a).mpr (Or.inl rfl)
     balance via [(kpair_union_l M h b).mpr (Or.inr rfl)]
 
 variable (hE : Extensional M) (k : Ri_sym) in
@@ -102,12 +103,12 @@ theoremₛ ri_value_sat_l (hE) .. (ρ k x a b w) :
   · constructor
     · rintro ⟨_, _, p, _, _, _, q, _, h, g⟩; exact ⟨p, q, h, g⟩
     · rintro ⟨p, q, h, g⟩
-      obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
+      haveₛ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
       balance via [(kpair_union_l M h q).mpr (Or.inr rfl)]
   · constructor
     · rintro ⟨_, _, p, _, _, _, q, _, h, g⟩; exact ⟨p, q, h, g⟩
     · rintro ⟨p, q, h, g⟩
-      obtain_dep ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
+      haveₛ⟨s, hs, hp⟩ := (kpair_union_l M h p).mpr (Or.inl rfl)
       balance via [(kpair_union_l M h q).mpr (Or.inr rfl)]
   · constructor
     · rintro ⟨_, _, p, _, h⟩; exact ⟨p, h⟩
@@ -118,31 +119,31 @@ theoremₛ ri_total_l (hKP : M.Models KP) (k) (x a b : M.Domain)
     (h : Ri_guard_d k a b) : ∃ w, Ri_value_d k x a b w := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   have triple (p q r : M.Domain) : ∃ w, Rd_triple_d w p q r := by
-    obtain_dep ⟨s, hs⟩ := I.total q r
+    haveₛ⟨s, hs⟩ := I.total q r
     balance via [I.total p s]
   cases k with
   | prod => exact I.total a b
-  | mid => obtain_dep ⟨p, q, hp⟩ := h; exact (triple p b q).imp (fun w hw => ⟨p, q, hp, hw⟩)
-  | last => obtain_dep ⟨p, q, hp⟩ := h; exact (triple p q b).imp (fun w hw => ⟨p, q, hp, hw⟩)
-  | range => obtain_dep ⟨p, q, hp⟩ := h; exact ⟨q, p, hp⟩
+  | mid => haveₛ⟨p, q, hp⟩ := h; exact (triple p b q).imp (fun w hw => ⟨p, q, hp, hw⟩)
+  | last => haveₛ⟨p, q, hp⟩ := h; exact (triple p q b).imp (fun w hw => ⟨p, q, hp, hw⟩)
+  | range => haveₛ⟨p, q, hp⟩ := h; exact ⟨q, p, hp⟩
   | mem => exact (I.total a b).imp (fun _ hw => ⟨h, hw⟩)
   | fibers => balance [rd_fiber_exists_l]
 
 theoremₛ ri_unique_l (hE) {k : Ri_sym} {x a b v w : M.Domain}
     (h : Ri_value_d k x a b v) (g : Ri_value_d k x a b w) : v = w := by
   have triple {v w a b c : M.Domain} (h : Rd_triple_d v a b c) (g : Rd_triple_d w a b c) : v = w := by
-    obtain_dep ⟨p, hp, hv⟩ := h
-    obtain_dep ⟨q, hq, hw⟩ := g
+    haveₛ⟨p, hp, hv⟩ := h
+    haveₛ⟨q, hq, hw⟩ := g
     have he := kpair_unique_l M hE hp hq
     subst q
     balance [kpair_unique_l]
   cases k with
   | prod => exact kpair_unique_l M hE h g
   | mid | last =>
-    obtain_dep ⟨p, q, hp, hv⟩ := h
-    obtain_dep ⟨r, s, hr, hw⟩ := g
+    haveₛ⟨p, q, hp, hv⟩ := h
+    haveₛ⟨r, s, hr, hw⟩ := g
     chaseₛ
-  | range => obtain_dep ⟨p, hp⟩ := h; obtain_dep ⟨q, hq⟩ := g; exact (kpair_injective_l M hp hq).2
+  | range => haveₛ⟨p, hp⟩ := h; haveₛ⟨q, hq⟩ := g; exact (kpair_injective_l M hp hq).2
   | mem => exact kpair_unique_l M hE h.2 g.2
   | fibers => exact hE.eq_of_same_members v w (fun t => (h t).trans (g t).symm)
 
@@ -182,7 +183,7 @@ theoremₛ ri_image_sat_l (hKP) {n} (ρ k x y W) :
   constructor
   · rintro ⟨h, g⟩ t
     refine ⟨h t, fun ⟨a, ha, b, hb, ht⟩ => ?_⟩
-    obtain_dep ⟨s, hs, hv⟩ := g a ha b hb (ri_guard_of_value_l ht)
+    haveₛ⟨s, hs, hv⟩ := g a ha b hb (ri_guard_of_value_l ht)
     exact (ri_unique_l hKP.1 hv ht) ▸ hs
   · intro h
     exact ⟨fun t => (h t).mp, fun a ha b hb hg =>

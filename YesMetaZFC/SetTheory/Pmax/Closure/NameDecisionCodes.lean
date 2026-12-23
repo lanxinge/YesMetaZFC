@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCNativeCollapse
 import YesMetaZFC.SetTheory.Pmax.Parameter.HCLR
 import YesMetaZFC.SetTheory.HereditaryPairBound
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NameDecisions
 /-! # 实际序数子集名称的双侧决定关系 -/
@@ -44,15 +45,15 @@ theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
     obtainₛ U, read := ⟪a ∈ D | ∃ p α, KPair_d(a, p, α) ∧ Co_name_bit_d[s] (B, R, z, t, α, p)⟫
     refine ⟨U,fun p α => ⟨?_,?_⟩⟩
     · rintro ⟨a,code,aU⟩
-      obtain_dep ⟨aD,ok⟩ := (read a).mp aU
-      obtain_dep ⟨p',pB,α',ακ,code'⟩ := (prod a).mp aD
+      haveₛ⟨aD,ok⟩ := (read a).mp aU
+      haveₛ⟨p',pB,α',ακ,code'⟩ := (prod a).mp aD
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code code'
       chaseₛ
     · rintro ⟨pB,ακ,ok⟩
-      obtain_dep ⟨a,code⟩ := I.total p α
+      haveₛ⟨a,code⟩ := I.total p α
       exact ⟨a,code,(read a).mpr ⟨(prod a).mpr ⟨p,pB,α,ακ,code⟩,⟨p,α,code,ok⟩⟩⟩
-  obtain_dep ⟨V,readV⟩ := table true
-  obtain_dep ⟨W,readW⟩ := table false
+  haveₛ⟨V,readV⟩ := table true
+  haveₛ⟨W,readW⟩ := table false
   have rebase {p q a s u : M.Domain} (pB : M.mem p B) (qB : M.mem q B)
       (cs : Check_d M p a s) (cu : Check_d M q a u) {r : M.Domain} (rB : M.mem r B)
       (rp : Entry_d M r p R) (rq : Entry_d M r q R) :
@@ -69,10 +70,10 @@ theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
     ((readW p α).mp h).2.2.2
   have dense α (aκ : M.mem α κ) p : Dense_d M B R z (fun q => Rd_entry_d q α V ∨ Rd_entry_d q α W) p := by
     intro q qp
-    obtain_dep ⟨a,ca,_,_⟩ := zf_check_l M Z qp.1 α
+    haveₛ⟨a,ca,_,_⟩ := zf_check_l M Z qp.1 α
     by_cases hit : ∃ r, Below_d M B R z r q ∧ Mem_force_d M B R z r a t
-    · obtain_dep ⟨r,rq,ra⟩ := hit
-      obtain_dep ⟨b,cb,_,_⟩ := zf_check_l M Z rq.1 α
+    · haveₛ⟨r,rq,ra⟩ := hit
+      haveₛ⟨b,cb,_,_⟩ := zf_check_l M Z rq.1 α
       have rb := (rebase qp.1 rq.1 ca cb rq.1 rq.2.2 (ord.refl r rq.1)).mp ra
       exact ⟨r,rq,.inl ((readV r α).mpr ⟨rq.1,aκ,rq.2.1,b,cb,rb⟩)⟩
     · exact ⟨q,below_refl_l ord qp.1 qp.2.1,.inr ((readW q α).mpr
@@ -80,44 +81,44 @@ theoremₛ co_name_decisions_l (Z : M.Models ZF) {B R z t κ}
   refine_pack ⟨V,W,fun p α h => ⟨((readV p α).mp h).1,((readV p α).mp h).2.1⟩,
     fun p α h => ⟨((readW p α).mp h).1,((readW p α).mp h).2.1⟩,dense,?_,?_,?_⟩
   · intro α p q qp
-    obtain_dep ⟨b,cb,_,_⟩ := zf_check_l M Z qp.1 α
+    haveₛ⟨b,cb,_,_⟩ := zf_check_l M Z qp.1 α
     constructor
     · intro hp
-      obtain_dep ⟨a,ca,pa⟩ := positive hp
+      haveₛ⟨a,ca,pa⟩ := positive hp
       have pB := ((readV p α).mp hp).1
       have qa := (regular_mem_l ord a t).1 p q pB qp pa
       exact (readV q α).mpr ⟨qp.1,((readV p α).mp hp).2.1,qp.2.1,b,cb,
         (rebase pB qp.1 ca cb qp.1 qp.2.2 (ord.refl q qp.1)).mp qa⟩
     · intro hp
-      obtain_dep ⟨a,ca,na⟩ := negative hp
+      haveₛ⟨a,ca,na⟩ := negative hp
       have pB := ((readW p α).mp hp).1
       refine (readW q α).mpr ⟨qp.1,((readW p α).mp hp).2.1,qp.2.1,b,cb,?_⟩
       intro r rq rb
       haveₛ rp := below_trans_l via []
       exact na r rp ((rebase pB qp.1 ca cb rq.1 rp.2.2 rq.2.2).mpr rb)
   · intro p α pv pw
-    obtain_dep ⟨a,ca,yes⟩ := positive pv
-    obtain_dep ⟨b,cb,no⟩ := negative pw
+    haveₛ⟨a,ca,yes⟩ := positive pv
+    haveₛ⟨b,cb,no⟩ := negative pw
     have pB := ((readV p α).mp pv).1
     have e := check_unique_l M Z.1 (check_ind_l M Z) p α a b ca cb
     exact no p (below_refl_l ord pB ((readV p α).mp pv).2.2.1) (e ▸ yes)
   · intro G generic x a α tx ground aκ
     have value {p s} (gp : G p) (cs : Check_d M p α s) : Qval_d M B R z G s a := by
-      obtain_dep ⟨b,sb⟩ := name_value_l (R := R) (z := z) (U := G)
+      haveₛ⟨b,sb⟩ := name_value_l (R := R) (z := z) (U := G)
         (check_name_l M (check_range_l M Z) (generic.proper p gp).1 cs)
       exact (Gval_d.unique_l ord Z generic ⟨p,s,gp,cs,sb⟩ ground) ▸ sb
     have yes {p} (gp : G p) (pv : Rd_entry_d p α V) :
         (extension_l M Z B R z G).mem a x := by
-      obtain_dep ⟨s,cs,force⟩ := positive pv
+      haveₛ⟨s,cs,force⟩ := positive pv
       exact (qval_mem_forcing_l ord Z generic (value gp cs) tx).mp ⟨p,gp,force⟩
     have no {p} (gp : G p) (pw : Rd_entry_d p α W) :
         ¬ (extension_l M Z B R z G).mem a x := by
-      obtain_dep ⟨s,cs,force⟩ := negative pw
+      haveₛ⟨s,cs,force⟩ := negative pw
       have n := (generic_neg_l ord Z generic (mem_force_defined_l M Z.1 B R z s t)
         (regular_mem_l ord s t).1).mp ⟨p,gp,force⟩
       exact fun h => n ((qval_mem_forcing_l ord Z generic (value gp cs) tx).mpr h)
-    obtain_dep ⟨p,gp⟩ := generic.inhabited
-    obtain_dep ⟨r,gr,dec⟩ := generic_pick_l Z generic
+    haveₛ⟨p,gp⟩ := generic.inhabited
+    haveₛ⟨r,gr,dec⟩ := generic_pick_l Z generic
       (show Defined_d M (fun q => Rd_entry_d q α V ∨ Rd_entry_d q α W) from by
         let ρ : Env M 3 := ⟨fun i => [α,W,V].get i,fun _ => V⟩
         let φ : UnarySchema 3 := {
@@ -178,8 +179,8 @@ theoremₛ Co_name_label_d.unique_l (ext : Extensional M) (wf : WellFounded M.me
     {H ω z f g b p α i q β j : M.Domain}
     (s : Co_name_label_d H ω z f g b p α i) (t : Co_name_label_d H ω z f g b q β j) :
     p = q ∧ α = β ∧ i = j := by
-  obtain_dep ⟨r,_,x,_,D,_,T,_,F,_,tag,root,iso⟩ := s
-  obtain_dep ⟨r',_,x',_,D',_,T',_,F',_,tag',root',iso'⟩ := t
+  haveₛ⟨r,_,x,_,D,_,T,_,F,_,tag,root,iso⟩ := s
+  haveₛ⟨r',_,x',_,D',_,T',_,F',_,tag',root',iso'⟩ := t
   obtain rfl := iso.root_eq_l ext wf iso'
   chaseₛ
 
@@ -190,16 +191,16 @@ theoremₛ co_name_label_exists_l {ω Ω z f g H p α i}
     (index : Kc_index_d I ω f g)
     (pH : M.mem p H) (aH : M.mem α H) (iH : M.mem i H) :
     ∃ b, Bc_binary_d ω b ∧ Co_name_label_d H ω z f g b p α i := by
-  obtain_dep ⟨r,ai⟩ := (I).total α i
+  haveₛ⟨r,ai⟩ := (I).total α i
   have rH := ZF.h_kpair_limit_l Z hw lim wΩ hH aH iH ai
-  obtain_dep ⟨x,px⟩ := (I).total p r
+  haveₛ⟨x,px⟩ := (I).total p r
   have xH := ZF.h_kpair_limit_l Z hw lim wΩ hH pH rH px
-  obtain_dep ⟨T,μ,tc,mΩ,a,inj⟩ := (hH x).mp xH
-  obtain_dep ⟨e,em⟩ := (hΩ.2 μ (hΩ.1.mem mΩ)).mp mΩ
+  haveₛ⟨T,μ,tc,mΩ,a,inj⟩ := (hH x).mp xH
+  haveₛ⟨e,em⟩ := (hΩ.2 μ (hΩ.1.mem mΩ)).mp mΩ
   obtainₛ h, ih := ⟪e ∘ a⟫
   have cover : Kc_cover_d ω T h x := ⟨tc.1,tc.2.1,fn0_of_function_l K ih.1,
     fun a _ b _ n _ an bn => ih.2 a b n an bn⟩
-  obtain_dep ⟨b,D,F,bin,iso⟩ := fillₛ kc_object_encode_l via []
+  haveₛ⟨b,D,F,bin,iso⟩ := kc_object_encode_l via []
   have tH := (hH T).mpr (ZF.hmem_of_subset_l I Z lim tc.1 (fun _ h => h) wΩ ⟨h,ih⟩)
   have dH := ZF.h_subsets_l I Z lim hH (ZF.h_ordinal_l I Z lim hH wΩ) D iso.1
   haveₛ fH := kq_function_hmem_l via [fn0_function_l K iso.fn_l]
@@ -223,7 +224,7 @@ theoremₛ co_name_real_set_image_l (ext) {N : Structure} (W₀ : N.Models ZF)
   refine ⟨A,fun b => ⟨?_,?_⟩⟩
   · intro hb
     obtain ⟨r,hr,rfl⟩ := (ef A b).mp hb
-    obtain_dep ⟨rr,rb⟩ := (read r).mp hr
+    haveₛ⟨rr,rb⟩ := (read r).mp hr
     balance [image_member_l]
   · rintro ⟨hb,code⟩
     obtain ⟨r,hr,rfl⟩ := (ef ℝ b).mp hb
@@ -248,22 +249,22 @@ theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have ef := lr_inclusion_full_l Z
   have seed : Lr_seed_d Z ω B₀ K₀ := ⟨baire,tc⟩
-  obtain_dep ⟨w,k,ew,ek,_,hk,HC⟩ := lr_hc_agreement_l Z hw hΩ
-  obtain_dep ⟨H,HH⟩ := fillₛ ZF.h_exists_l .. N₀ (hk.isCardinal N₀ (kp_pair_l (ZF.modelsKP N₀)))
+  haveₛ⟨w,k,ew,ek,_,hk,HC⟩ := lr_hc_agreement_l Z hw hΩ
+  haveₛ⟨H,HH⟩ := ZF.h_exists_l .. N₀ (hk.isCardinal N₀ (kp_pair_l (ZF.modelsKP N₀)))
   have hH : H_d I Ω (e H) := by
     intro x
     refine (ef H x).trans ((exists_congr fun y => ?_).trans (HC x).symm)
     exact ⟨fun ⟨m,eq⟩ => ⟨eq,(HH y).mp m⟩,fun ⟨eq,m⟩ => ⟨(HH y).mpr m,eq⟩⟩
-  obtain_dep ⟨z,empty,zw⟩ := hw.1.1
-  obtain_dep ⟨o,succ,ow⟩ := hw.1.2 z zw
-  obtain_dep ⟨t,tsucc,tw⟩ := hw.1.2 o ow
+  haveₛ⟨z,empty,zw⟩ := hw.1.1
+  haveₛ⟨o,succ,ow⟩ := hw.1.2 z zw
+  haveₛ⟨t,tsucc,tw⟩ := hw.1.2 o ow
   let z₀ : N.Domain := ⟨z,lr_ordinal_l Z ((hw.isOrdinal K).mem zw)⟩
   let o₀ : N.Domain := ⟨o,lr_ordinal_l Z ((hw.isOrdinal K).mem ow)⟩
   let t₀ : N.Domain := ⟨t,lr_ordinal_l Z ((hw.isOrdinal K).mem tw)⟩
   have zo : z ≠ o := fun h => empty z (h.symm ▸ succ.predecessor_mem)
   have zt : z ≠ t := fun h => empty o (h.symm ▸ tsucc.predecessor_mem)
   have ot : o ≠ t := fun h => KP.mem_irrefl_d K o (h.symm ▸ tsucc.predecessor_mem)
-  obtain_dep ⟨f,g,ind⟩ := kc_index_exists_l Z hw
+  haveₛ⟨f,g,ind⟩ := kc_index_exists_l Z hw
   let f₀ : N.Domain := ⟨f,lr_real_l Z baire ((baire.2 f).mpr (fn0_function_l K ind.fst))⟩
   let g₀ : N.Domain := ⟨g,lr_real_l Z baire ((baire.2 g).mpr (fn0_function_l K ind.snd))⟩
   let ℝ : N.Domain := ⟨B₀,by balance [Iff.mpr, lr_iff_l, lr_reals_in_seed_l]⟩
@@ -279,17 +280,17 @@ theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
         (Co_name_label_d (e H) ω z f g b p α z ∧ Rd_entry_d p α W.val) ∨
         (Co_name_label_d (e H) ω z f g b p α t ∧ Rd_entry_d p α R.val)) :
       ∃ b, M.mem b (e A) ∧ Co_name_label_d (e H) ω z f g b p α i := by
-    obtain_dep ⟨pHC,aHC⟩ := scope p α test
+    haveₛ⟨pHC,aHC⟩ := scope p α test
     have hp := (hH p).mpr pHC
     have ha := (hH α).mpr aHC
     have hi := ZF.h_ordinal_l I Z lim hH (hΩ.1.transitive ω wΩ i iw)
-    obtain_dep ⟨b,bb,label⟩ := co_name_label_exists_l Z hw hΩ lim wΩ zw hH ind hp ha hi
+    haveₛ⟨b,bb,label⟩ := co_name_label_exists_l Z hw hΩ lim wΩ zw hH ind hp ha hi
     exact ⟨b,(read b).mpr ⟨(baire.2 b).mpr (fn0_function_l K bb.1),p,hp,α,ha,branch b label⟩,label⟩
   refine_pack ⟨e A,e H,z,o,t,f,g,(lr_iff_l Z seed _).mp A.property,fun b bb => ((read b).mp bb).1,
     hH,empty,succ,ow,tsucc,tw,ind,fun p α => ⟨⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩⟩⟩
   · exact fun h => code (.inl h) ow fun _ l => .inl ⟨l,h⟩
   · rintro ⟨b,bA,label⟩
-    obtain_dep ⟨q,_,β,_,h⟩ := ((read b).mp bA).2
+    haveₛ⟨q,_,β,_,h⟩ := ((read b).mp bA).2
     rcases h with ⟨l,hq⟩ | ⟨l,hq⟩ | ⟨l,hq⟩
     · obtain ⟨rfl,rfl,_⟩ := label.unique_l Z.1 wf l
       exact hq
@@ -297,7 +298,7 @@ theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
     · exact (ot (label.unique_l Z.1 wf l).2.2).elim
   · exact fun h => code (.inr (.inl h)) zw fun _ l => .inr (.inl ⟨l,h⟩)
   · rintro ⟨b,bA,label⟩
-    obtain_dep ⟨q,_,β,_,h⟩ := ((read b).mp bA).2
+    haveₛ⟨q,_,β,_,h⟩ := ((read b).mp bA).2
     rcases h with ⟨l,hq⟩ | ⟨l,hq⟩ | ⟨l,hq⟩
     · exact (zo (label.unique_l Z.1 wf l).2.2).elim
     · obtain ⟨rfl,rfl,_⟩ := label.unique_l Z.1 wf l
@@ -305,7 +306,7 @@ theoremₛ co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
     · exact (zt (label.unique_l Z.1 wf l).2.2).elim
   · exact fun h => code (.inr (.inr h)) tw fun _ l => .inr (.inr ⟨l,h⟩)
   · rintro ⟨b,bA,label⟩
-    obtain_dep ⟨q,_,β,_,h⟩ := ((read b).mp bA).2
+    haveₛ⟨q,_,β,_,h⟩ := ((read b).mp bA).2
     rcases h with ⟨l,hq⟩ | ⟨l,hq⟩ | ⟨l,hq⟩
     · exact (ot (label.unique_l Z.1 wf l).2.2.symm).elim
     · exact (zt (label.unique_l Z.1 wf l).2.2.symm).elim

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemFlag
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 初等图同时保存选值成功和失败
 
@@ -27,8 +28,8 @@ theoremₛ subsingleton_l (uv : Rd_entry_d u v j) (one : ∀ x y, M.mem x u → 
   intro y
   refine ⟨fun yv => ?_,fun ⟨_,xu,xy⟩ => (f.mem_l k sx sy xy uv).mp xu⟩
   by_cases ne : ∃ x, M.mem x u
-  · obtain_dep ⟨x,xu⟩ := ne
-    obtain_dep ⟨z,_,xz⟩ := f.inject.1.2.2 x (tx u (f.inject.1.input_mem_of_pairMember uv) x xu)
+  · haveₛ⟨x,xu⟩ := ne
+    haveₛ⟨z,_,xz⟩ := f.inject.1.2.2 x (tx u (f.inject.1.input_mem_of_pairMember uv) x xu)
     have pair : Rd_fun_d .pair x x x u :=
       fun w => ⟨fun h => .inl (one w x h xu),fun h => (h.elim id id).symm ▸ xu⟩
     have pair' := (f.rud_l _ k sx sy tx ty .pair xz xz xz uv).mp pair
@@ -43,7 +44,7 @@ theoremₛ subsingleton_l (uv : Rd_entry_d u v j) (one : ∀ x y, M.mem x u → 
 theoremₛ quad_l {a b x y a' b' x' y'} (qr : Rd_entry_d q r j)
     (aa : Rd_entry_d a a' j) (bb : Rd_entry_d b b' j) (xx : Rd_entry_d x x' j) (yy : Rd_entry_d y y' j)
     (quad : Rd_quad_d q a b x y) : Rd_quad_d r a' b' x' y' := by
-  obtain_dep ⟨p,xy,t,bp,at'⟩ := quad
+  haveₛ⟨p,xy,t,bp,at'⟩ := quad
   have tX := (at'.mem_l M tx (by chaseₛ)).2
   chaseₛ [f.inject] at t as ⟨t',_,tt⟩
   chaseₛ [f.inject, (bp.mem_l M tx tX).2] at p as ⟨p',_,pp⟩
@@ -53,9 +54,9 @@ theoremₛ quad_l {a b x y a' b' x' y'} (qr : Rd_entry_d q r j)
 theoremₛ quad_preimage_l {a b x y} (qr) (quad : Rd_quad_d r a b x y) :
     ∃ a' b' x' y', Rd_entry_d a' a j ∧ Rd_entry_d b' b j ∧ Rd_entry_d x' x j ∧
       Rd_entry_d y' y j ∧ Rd_quad_d q a' b' x' y' := by
-  obtain_dep ⟨p,xy,t,bp,at'⟩ := quad
-  obtain_dep ⟨a',t',aa,tt,h⟩ := fillₛ f.kpair_preimage_l via []
-  obtain_dep ⟨b',p',bb,pp,g⟩ := f.kpair_preimage_l k sx sy tx ty tt bp
+  haveₛ⟨p,xy,t,bp,at'⟩ := quad
+  haveₛ⟨a',t',aa,tt,h⟩ := f.kpair_preimage_l via []
+  haveₛ⟨b',p',bb,pp,g⟩ := f.kpair_preimage_l k sx sy tx ty tt bp
   balance via [f.kpair_preimage_l k sx sy tx ty pp xy]
 
 end Spred_s0map_d
@@ -77,26 +78,26 @@ theoremₛ Spred_s1map_d.sw_flag_l {α β γ δ L P G H}
   have m := f.s0_l I
   intro q r u v qr qu rv
   have one x y (xu : M.mem x u) (yu : M.mem y u) : x = y := by
-    obtain_dep ⟨_,_,_,_,_,_,_,_,p,px⟩ := ((g.2 q u qu x).mp xu).2
-    obtain_dep ⟨_,_,_,_,_,_,_,_,t,py⟩ := ((g.2 q u qu y).mp yu).2
+    haveₛ⟨_,_,_,_,_,_,_,_,p,px⟩ := ((g.2 q u qu x).mp xu).2
+    haveₛ⟨_,_,_,_,_,_,_,_,t,py⟩ := ((g.2 q u qu y).mp yu).2
     obtain ⟨rfl,rfl,rfl,rfl⟩ := p.unique_l t
     exact px.unique_l py (ra_order_coherence_l K og hl).2.1
-  obtain_dep ⟨w,_,uw⟩ := m.inject.1.2.2 u (g.1.output_mem_of_pairMember qu)
+  haveₛ⟨w,_,uw⟩ := m.inject.1.2.2 u (g.1.output_mem_of_pairMember qu)
   have eq : v = w := by
     apply Z.1.eq_of_same_members
     intro y
     rw [m.subsingleton_l k sx sy tx ty uw one y,h.2 r v rv y]
     constructor
     · rintro ⟨yy,a,_,b,_,i,_,s,_,p,py⟩
-      obtain_dep ⟨a',b',i',s',aa,bb,ii,ss,t⟩ := fillₛ m.quad_preimage_l via []
-      obtain_dep ⟨x,xy,px⟩ := (f.sw_graph_l Z oa hx ob hy og hl od hp sx sy aa bb ii ss).2 y yy py
+      haveₛ⟨a',b',i',s',aa,bb,ii,ss,t⟩ := m.quad_preimage_l via []
+      haveₛ⟨x,xy,px⟩ := (f.sw_graph_l Z oa hx ob hy og hl od hp sx sy aa bb ii ss).2 y yy py
       exact ⟨x,(g.decode_l tx t qu x).mpr ⟨m.inject.1.input_mem_of_pairMember xy,px⟩,xy⟩
     · rintro ⟨x,xu,xy⟩
-      obtain_dep ⟨a,ax,b,bx,i,ix,s,ss,p,px⟩ := ((g.2 q u qu x).mp xu).2
-      obtain_dep ⟨a',ay,aa⟩ := m.inject.1.2.2 a ax
-      obtain_dep ⟨b',by',bb⟩ := m.inject.1.2.2 b bx
-      obtain_dep ⟨i',iy,ii⟩ := m.inject.1.2.2 i ix
-      obtain_dep ⟨s',sy',st⟩ := m.inject.1.2.2 s ss
+      haveₛ⟨a,ax,b,bx,i,ix,s,ss,p,px⟩ := ((g.2 q u qu x).mp xu).2
+      haveₛ⟨a',ay,aa⟩ := m.inject.1.2.2 a ax
+      haveₛ⟨b',by',bb⟩ := m.inject.1.2.2 b bx
+      haveₛ⟨i',iy,ii⟩ := m.inject.1.2.2 i ix
+      haveₛ⟨s',sy',st⟩ := m.inject.1.2.2 s ss
       exact ⟨m.inject.1.output_mem_of_pairMember xy,a',ay,b',by',i',iy,s',sy',
         m.quad_l k sx sy tx ty qr aa bb ii st p,
         ((f.sw_graph_l Z oa hx ob hy og hl od hp sx sy aa bb ii st).1 x y xy).mp px⟩

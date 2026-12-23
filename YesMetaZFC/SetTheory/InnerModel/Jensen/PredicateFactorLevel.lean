@@ -27,18 +27,18 @@ theoremₛ Ra_image_union_d.level_l (tn : M.TransitiveSet N) (tw : M.TransitiveS
   have full := emb.bounded_l k tn tw
   have la : M.IsLimitOrdinal a := by
     transferₛ from lb via full.delta using [ab,k,KP.limit0_delta_l] reading KP.limit0_sat_l
-  obtain_dep ⟨V,vn,oa,lv,vu⟩ := fillₛ emb.level_preimage_l via [lb.1]
+  haveₛ⟨V,vn,oa,lv,vu⟩ := emb.level_preimage_l via [lb.1]
   obtainₛ j,res := ⟪σ ↾ V⟫ using I
   obtain ⟨map,pass⟩ := emb.section_l Z tn tw vu res
   have span : Ra_image_union_d j a b := fun x => (sup x).trans
     (exists_congr fun i => and_congr_right fun ia => exists_congr fun y =>
       and_congr ((res.2 i y).trans (and_iff_right (ja_value_ordinals_l K oa lv i ia))).symm Iff.rfl)
-  obtain_dep ⟨ρ,T,_,high,lt,union⟩ := map.initial_limit_l Z pass oa lv la lv (fun _ h => h)
+  haveₛ⟨ρ,T,_,high,lt,union⟩ := map.initial_limit_l Z pass oa lv la lv (fun _ h => h)
   obtain rfl := Z.1.eq_of_same_members b ρ fun y => (span y).trans (high y).symm
   obtain rfl := ja_value_unique_l K lu lt
   refine ⟨V,j,la,lv,vu,res,map,pass,span,union,?_⟩
   intro x xu
-  obtain_dep ⟨P,_,Q,pq,xq⟩ := (union x).mp xu
+  haveₛ⟨P,_,Q,pq,xq⟩ := (union x).mp xu
   balance via []
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -55,7 +55,7 @@ theoremₛ Badj_d.sup_l {A R B S F P D E b a}
   have bt := (h.2.2 a t ha).mpr (L.refl a h.2.1)
   refine ⟨h.2.1,?_,?_⟩
   · intro y hy
-    obtain_dep ⟨x,hx,xy⟩ := (image y).mp hy
+    haveₛ⟨x,hx,xy⟩ := (image y).mp hy
     exact ((adj x y xy).2.2 a t ha).mp (K.trans x b t (sub x hx) sup.1 ht (sup.2.1 x hx) bt)
   · intro c hc upper
     chaseₛ [fn] at c as ⟨v,hv,cv⟩
@@ -71,19 +71,19 @@ include hZF
 theoremₛ Cbh_d.adjoint_value_l {A R z B S w F b} (h : Cbh_d I A R z B S w F)
     (L : Cba_d I A R z) (K : Boolean_d I B S w) (hb : M.mem b B) :
     ∃ a, Badj_d I A R B S F b a := by
-  obtain_dep ⟨n,bn⟩ := K.imp b w hb K.bot_mem
+  haveₛ⟨n,bn⟩ := K.imp b w hb K.bot_mem
   obtainₛ N, members := ⟪a ∈ A | ∃ y, ⟨a, y⟩[_] ∈ F ∧ ⟨y, n⟩[_] ∈ S⟫ using I
   have sub : M.MemberSubset N A := fun a ha => ((members a).mp ha).1
-  obtain_dep ⟨k,sup⟩ := L.sup N sub
+  haveₛ⟨k,sup⟩ := L.sup N sub
   chaseₛ [h.function, sup.1] at k as ⟨v,hv,kv⟩
   have vn : M.PairMember I v n S := (fillₛ h.sup via []).2 n bn.1 (by
     balance via [h.function.1])
-  obtain_dep ⟨a,ka⟩ := L.imp k z sup.1 L.bot_mem
+  haveₛ⟨a,ka⟩ := L.imp k z sup.1 L.bot_mem
   refine ⟨a,hb,ka.1,fun c y cy => ?_⟩
   chaseₛ [h.function] as hc : M.mem c A
-  obtain_dep ⟨d,cd⟩ := L.imp c z hc L.bot_mem
+  haveₛ⟨d,cd⟩ := L.imp c z hc L.bot_mem
   chaseₛ [h.function, cd.1] at d as ⟨x,hx,dx⟩
-  obtain_dep ⟨c',dc⟩ := L.imp d z cd.1 L.bot_mem
+  haveₛ⟨c',dc⟩ := L.imp d z cd.1 L.bot_mem
   have dc : Imp_d I A R d z c := by balance [L.double_neg] ▸ dc
   apply (K.neg_order_l I (by chaseₛ [h.function]) hb (h.neg c d y x cy dx cd) bn).symm.trans
   apply Iff.trans (show M.PairMember I x n S ↔ M.PairMember I d k R from

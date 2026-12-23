@@ -29,7 +29,7 @@ theoremₛ index_l {A B' a b}
   let m : N.Domain := ⟨A, h.src_l mv⟩
   have low : N.CardinalLessOrEqual (kp_pair_l l) x m := by
     transferₛ from size via h reading Formula.satisfies_cardinalLessOrEqual_iff
-  obtain_dep ⟨f, ff⟩ := low
+  haveₛ⟨f, ff⟩ := low
   exact ⟨f.val, f.property, KP.kp_injection_image_l l k Subtype.val (fun _ _ h => Subtype.ext h)
     (rt_model_full_l h.trans h.ne_l) ff⟩
 
@@ -37,8 +37,8 @@ theoremₛ small_range_l .. (fix : Rd_entry_d μ μ j)
     (point : ∀ i, M.mem i μ → Rd_entry_d i i j) (om : M.IsOrdinal μ)
     (mem ab) (size : M.CardinalLessOrEqual I b μ) :
     ∀ y, M.mem y b ↔ ∃ x, M.mem x a ∧ Rd_entry_d x y j := by
-  obtain_dep ⟨f, fb, inj⟩ := fillₛ h.index_l via []
-  obtain_dep ⟨_, _, _, _, _, tv, src, dst, map, _⟩ := h.graph
+  haveₛ⟨f, fb, inj⟩ := h.index_l via []
+  haveₛ⟨_, _, _, _, _, tv, src, dst, map, _⟩ := h.graph
   balance via [(fillₛ map.index_image_l via [h.trans])]
 
 theoremₛ critical_l (om) (hk : M.IsHartogsNumber I δ μ)
@@ -48,20 +48,20 @@ theoremₛ critical_l (om) (hk : M.IsHartogsNumber I δ μ)
   have lk := (h.limit_l Z hw move).mpr lim
   have md := (hk.2 μ om).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
   obtainₛ _, sub := ⟪κ ↪ B⟫ using I via (h.trans κ (h.src_l move))
-  obtain_dep ⟨_, inj⟩ := size
+  haveₛ⟨_, inj⟩ := size
   have kd := (hk.2 κ lk.1).mpr (ZF.exists_compositionInjection Z I sub inj)
   refine ⟨lk, (h.mem_l Z hw fix move).mpr md, kd, ?_⟩
   intro a ak
-  obtain_dep ⟨b, ab⟩ := h.value_l (h.trans κ (h.src_l move) a ak)
+  haveₛ⟨b, ab⟩ := h.value_l (h.trans κ (h.src_l move) a ak)
   have bd := (h.mem_l Z hw ab move).mp ak
   have ob := hk.1.mem bd
   have all := h.small_range_l Z hw fix point om mem ab ((hk.2 b ob).mp bd)
-  obtain_dep ⟨_, fixed⟩ := h.fixed_l Z hw ob.transitive
+  haveₛ⟨_, fixed⟩ := h.fixed_l Z hw ob.transitive
     (fun y hy => ((all y).mp hy).imp fun _ g => g.2)
   have eq : a = b := Z.1.eq_of_same_members a b fun i => by
     constructor
     · intro ia
-      obtain_dep ⟨u, iu⟩ := h.value_l (h.trans a (h.src_l ab) i ia)
+      haveₛ⟨u, iu⟩ := h.value_l (h.trans a (h.src_l ab) i ia)
       have ub := (h.mem_l Z hw iu ab).mp ia
       chaseₛ
     · intro ib

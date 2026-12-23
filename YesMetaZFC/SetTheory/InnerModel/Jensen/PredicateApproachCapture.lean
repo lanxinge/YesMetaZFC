@@ -35,12 +35,12 @@ theoremₛ Lr_stage_d.capture_l (sub : M.MemberSubset A N') (size : M.CardinalLe
   haveₛ small := ZF.range_size_l via [hw.isOrdinal k]
   obtainₛ T,cut := ⟪R ↾ j⟫ using I
   have lim := acc.limit_l right.2.2.2.ordinal
-  obtain_dep ⟨v,vj,bound⟩ := fillₛ fc_countable_prefix_l via [seq.restriction jm cut, right.1.seen_l k cut]
-  obtain_dep ⟨i,ij,vi,is'⟩ := acc.2 v vj
+  haveₛ⟨v,vj,bound⟩ := fc_countable_prefix_l via [seq.restriction jm cut, right.1.seen_l k cut]
+  haveₛ⟨i,ij,vi,is'⟩ := acc.2 v vj
   refine ⟨i,ij,is',?_⟩
   intro H part x xa
-  obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xa
-  obtain_dep ⟨r,rv,P,rp,yp⟩ := bound y ((ran y).mpr ⟨x,xy⟩)
+  haveₛ⟨y,_,xy⟩ := fn.2.2 x xa
+  haveₛ⟨r,rv,P,rp,yp⟩ := bound y ((ran y).mpr ⟨x,xy⟩)
   exact ⟨y,((res.2 x y).mp xy).2,(part y).mpr
     ⟨r,(lim.1.mem ij).transitive v vi _ rv,P,((cut.2 r P).mp rp).2,yp⟩⟩
 
@@ -50,7 +50,7 @@ theoremₛ Lr_stage_d.continuous_factor_l (sub size)
       ∃ τ a, Spred_emb_d I ω N D N' D' τ ∧ Wd_crit_d I N τ i j ∧
         (∀ x y, Rd_entry_d x y τ ↔ ∃ z, Rd_entry_d x z σ ∧ Rd_entry_d y z π) ∧
         (∀ x, M.mem x A → ∃ y, Rd_entry_d y x τ) ∧ Rd_entry_d a b τ ∧ Ra_image_union_d τ a b := by
-  obtain_dep ⟨P,⟨lb,pb,un⟩,pw⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
+  haveₛ⟨P,⟨lb,pb,un⟩,pw⟩ := (ZF.cf_omega_countable_l I Z hw).mp cf
   obtainₛ U,add := ⟪A ∪ P⟫
   obtainₛ X,ins := ⟪U ∪ {b}⟫
   have tn := right.2.1.1
@@ -59,21 +59,21 @@ theoremₛ Lr_stage_d.continuous_factor_l (sub size)
   have inf : M.IsInfiniteCardinal I ω ω :=
     ⟨ZF.omega_cardinal_l I Z hw,ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
   haveₛ low := ZF.infinite_insert_l via [ZF.countable_union_two_l I Z hw size pw add]
-  obtain_dep ⟨i,ij,is',cover⟩ := fillₛ right.capture_l via [seq, xs]
+  haveₛ⟨i,ij,is',cover⟩ := right.capture_l via [seq, xs]
   refine ⟨i,ij,is',?_⟩
   intro H N D σ left
-  obtain_dep ⟨τ,emb,crit,law⟩ := left.factor_l Z right ij
+  haveₛ⟨τ,emb,crit,law⟩ := left.factor_l Z right ij
   have hit x (xx : M.mem x X) : ∃ y, Rd_entry_d y x τ := by
-    obtain_dep ⟨z,xz,zh⟩ := cover H left.1 x xx
-    obtain_dep ⟨y,_,yz⟩ := left.2.1.2.2.1 z zh
+    haveₛ⟨z,xz,zh⟩ := cover H left.1 x xx
+    haveₛ⟨y,_,yz⟩ := left.2.1.2.2.1 z zh
     exact ⟨y,(law y x).mpr ⟨z,yz,xz⟩⟩
-  obtain_dep ⟨a,ab⟩ := hit b ((ins b).mpr (.inr rfl))
+  haveₛ⟨a,ab⟩ := hit b ((ins b).mpr (.inr rfl))
   have map := (spred_s1_of_emb_l I Z hw emb).bounded_l k left.2.1.1 tn
   refine ⟨τ,a,emb,crit,law,fun x xa => hit x ((ins x).mpr (.inl ((add x).mpr (.inl xa)))),
     ab,map.continuous_l Z ab lb.1 ?_⟩
   intro x xb
-  obtain_dep ⟨y,yp,xy⟩ := (un x).mp xb
-  obtain_dep ⟨z,zy⟩ := hit y ((ins y).mpr (.inl ((add y).mpr (.inr yp))))
+  haveₛ⟨y,yp,xy⟩ := (un x).mp xb
+  haveₛ⟨z,zy⟩ := hit y ((ins y).mpr (.inl ((add y).mpr (.inr yp))))
   balance via []
 
 end YesMetaZFC.SetTheory

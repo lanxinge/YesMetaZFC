@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.Tests
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 共尾枝在指定指标集上的带标号系统
 
@@ -33,7 +34,7 @@ theoremₛ itb_cut_l (k : M.Models KP) (tree : It_order_d α T) (branch : It_bra
     code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  obtain_dep ⟨K,rel⟩ := rw_rel_exists_l k φ ρ U
+  haveₛ⟨K,rel⟩ := rw_rel_exists_l k φ ρ U
   have read i j : Rd_entry_d i j K ↔ M.mem i U ∧ M.mem j U ∧ Rd_entry_d i j T :=
     (rel.entry_l k).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l k.1 ..)
   have ub : M.MemberSubset U B := fun _ h => ((meet _).mp h).2
@@ -68,22 +69,22 @@ theoremₛ It_system_d.trace_iff_l (branch) :
     (sys.row_l rows xi).trans ((cut.nodes i).trans (and_iff_right (rows.tags.projection.bound_l xi).2))
   constructor
   · intro trace i ia
-    obtain_dep ⟨x,j,xx,xj,le⟩ := trace.cofinal i ia
-    obtain_dep ⟨v,tag,_⟩ := rows.tags.label_l xj
+    haveₛ⟨x,j,xx,xj,le⟩ := trace.cofinal i ia
+    haveₛ⟨v,tag,_⟩ := rows.tags.label_l xj
     exact ⟨x,j,(sys.tags.index _ _ _ tag).mpr xx,le⟩
   · intro co
     refine ⟨branch,sub,fun {_ _} => active,?_⟩
     intro i ia
-    obtain_dep ⟨x,j,xj,le⟩ := co i ia
+    haveₛ⟨x,j,xj,le⟩ := co i ia
     have xx := (sys.tags.projection.bound_l xj).1
-    obtain_dep ⟨v,tag,_⟩ := sys.tags.label_l xj
+    haveₛ⟨v,tag,_⟩ := sys.tags.label_l xj
     exact ⟨x,j,xx,(rows.tags.index _ _ _ tag).mpr (sub _ xx),le⟩
 
 theoremₛ It_system_d.trace_domain_l (e : Extensional M) (trace : Itb_trace_d α T A p B X') : X = X' := by
   apply e.eq_of_same_members
   intro x
   by_cases xa : M.mem x A
-  · obtain_dep ⟨i,_,xi⟩ := rows.tags.projection.2.1 _ xa
+  · haveₛ⟨i,_,xi⟩ := rows.tags.projection.2.1 _ xa
     exact (sys.row_l rows xi).trans (((cut.nodes i).trans (and_iff_right
       (rows.tags.projection.bound_l xi).2)).trans (trace.active xi).symm)
   exact iff_of_false (mt (sys.subrows_l rows cut.sub_l x) xa) (mt (trace.names x) xa)

@@ -11,9 +11,9 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 
 theoremₛ il_fn0_rank_l {ν V A B f} (lim : M.IsLimitOrdinal ν) (rank : V_d I ν V)
     (aV : M.mem A V) (bV : M.mem B V) (fn : Fn0_d A B f) : M.mem f V := by
-  obtain_dep ⟨X,xV,ax,bx⟩ := v_joint_bound_l I rank aV bV
+  haveₛ⟨X,xV,ax,bx⟩ := v_joint_bound_l I rank aV bV
   exact v_relation_mem_l I rank lim xV (fun p hp => by
-    obtain_dep ⟨a,ha,b,hb,pair⟩ := fn.1 p hp
+    haveₛ⟨a,ha,b,hb,pair⟩ := fn.1 p hp
     balance via [])
 
 theoremₛ rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Domain}
@@ -21,7 +21,7 @@ theoremₛ rt_tuple_rank_l {n : Nat} {ν V p : M.Domain} {v : Fin (n+1) → M.Do
   induction n generalizing p with
   | zero => exact code ▸ cols 0
   | succ n ih =>
-    obtain_dep ⟨q,pair,rest⟩ := code
+    haveₛ⟨q,pair,rest⟩ := code
     balance [ZF.v_kpair_mem_l, cols, ih]
 
 /-- 规范坐标属于原行，代表是坐标到原行的函数，商点是代表族的实际子集。
@@ -30,9 +30,9 @@ theoremₛ Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S �
     (hw : M.IsOmega ω) (lim rank)
     (wV : M.mem ω V) (cV : M.mem C V) (xV : M.mem X V) (bV : M.mem B₀ V)
     (h : Il_succ_record0_d kp S p ω L C X R κ J H a₀ B₀ T₀ j₀) : M.mem p V := by
-  obtain_dep ⟨v,_,code,sub,_,_,gen,data,_,chart,rename,_,_⟩ := h
+  haveₛ⟨v,_,code,sub,_,_,gen,data,_,chart,rename,_,_⟩ := h
   have dV := v_subset_mem_l I rank xV sub
-  obtain_dep ⟨ft,_,_,sets,ul,_,_,model,fj,_⟩ := data
+  haveₛ⟨ft,_,_,sets,ul,_,_,model,fj,_⟩ := data
   have m := (rp_model0_iff_l kp).mp model
   obtainₛ P, pow := ⟪𝒫(v 1)⟫
   have pV := v_power_mem_l I rank lim dV pow
@@ -42,21 +42,21 @@ theoremₛ Il_succ_record0_d.rank_l {ω L C X R κ J H a₀ B₀ T₀ j₀ p S �
     exact (pow A).mpr tr.1
   haveₛ aV := v_subset_mem_l via []
   have uV := v_subset_mem_l I rank pV (fun B hB => admissible B ((rul0_iff_l.mp ul).admissible B hB))
-  obtain_dep ⟨D,DV,dx,xx⟩ := v_joint_bound_l I rank dV xV
+  haveₛ⟨D,DV,dx,xx⟩ := v_joint_bound_l I rank dV xV
   have gV := v_relations_mem_l I rank lim DV (fun f hf q hq => by
-    obtain_dep ⟨x,hx,y,hy,xy⟩ := (m.map.functions f hf).1 q hq
+    haveₛ⟨x,hx,y,hy,xy⟩ := (m.map.functions f hf).1 q hq
     exact ⟨x,dx x hx,y,xx y hy,xy⟩)
   obtainₛ Q, qpow := ⟪𝒫(v 6)⟫
   have zV := v_subset_mem_l I rank (v_power_mem_l I rank lim gV qpow) (fun a ha =>
     (qpow a).mpr (fun f hf => m.map.member_family_l I ha hf))
   have rV := v_relation_mem_l I rank lim zV (fun p hp => by
-    obtain_dep ⟨x,y,xy⟩ := m.code.2.2.1 p hp
+    haveₛ⟨x,y,xy⟩ := m.code.2.2.1 p hp
     have ⟨hx,hy⟩ := m.code.2.2.2 x y ⟨p,xy,hp⟩
     balance via [])
   have c₀V := ZF.v_kpair_mem_l Z lim rank zV rV m.code.1
   haveₛ prV := il_fn0_rank_l via [fn0_of_function_l kp m.map.projection]
-  obtain_dep ⟨jV,kV,tV,u₀V⟩ := fillₛ chart.rank_l via []
-  obtain_dep ⟨j'V,k'V,t'V,u'V⟩ := fillₛ rename.rank_l via []
+  haveₛ⟨jV,kV,tV,u₀V⟩ := chart.rank_l via []
+  haveₛ⟨j'V,k'V,t'V,u'V⟩ := rename.rank_l via []
   refine_balance [rt_tuple_rank_l (v := v)]
   refine Fin.cases (v_transitive_l I rank X xV _ gen.1) ?_
   refine Fin.cases dV (Fin.cases (il_fn0_rank_l Z lim rank dV xV ft) ?_)

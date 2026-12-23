@@ -16,6 +16,7 @@ import YesMetaZFC.SetTheory.InaccessibleEnumeration
 import YesMetaZFC.SetTheory.CumulativeFinite
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有限初段条件的可数坍缩
 
@@ -57,7 +58,7 @@ private theoremₛ fseq_generic_pick_l (hZF : M.Models ZF) {F R} {G}
 theoremₛ fseq_collapse_order_l {ω} (hw : M.IsOmega ω) (X : M.Domain) :
     ∃ F R, Fseq_space_d I ω X F ∧ Cond_order_d M F R F ∧
       (∀ p q, Entry_d M p q R ↔ M.mem p F ∧ M.mem q F ∧ M.MemberSubset q p) := by
-  obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hw X
+  haveₛ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hw X
   balance via [subset_order_l M hZF F]
 
 variable {ω X F R : M.Domain} {G : M.Domain → Prop}
@@ -71,13 +72,13 @@ omit generic in
 theoremₛ fseq_input_extend_l (inh : ∃ x, M.mem x X) {i p} (hi : M.mem i ω) (hp : M.mem p F) :
     ∃ q, Below_d M F R F q p ∧ ∃ y, Entry_d M i y q := by
   classical
-  obtain_dep ⟨n, hn, fn⟩ := (space p).mp hp
+  haveₛ⟨n, hn, fn⟩ := (space p).mp hp
   by_cases hin : M.mem i n
   · exact ⟨p, subset_below_l hZF order hp hp (fun _ h => h),
       (fn.2.2 i hin).imp fun y hy => hy.2⟩
   · obtainₛ x from inh
-    obtain_dep ⟨f, ff, cut, _⟩ := fillₛ ds_extend_l via []
-    obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i hi
+    haveₛ⟨f, ff, cut, _⟩ := ds_extend_l via []
+    haveₛ⟨j, succ, hj⟩ := hw.1.2 i hi
     letₛ q := ⟪f ↾ j⟫ using I with qr
     have fq := qr.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) j hj)
     have ni : M.MemberSubset n j := by
@@ -91,8 +92,8 @@ theoremₛ fseq_input_extend_l (inh : ∃ x, M.mem x X) {i p} (hi : M.mem i ω) 
 omit generic in
 theoremₛ fseq_output_extend_l {x p} (hx : M.mem x X) (hp) :
     ∃ q, Below_d M F R F q p ∧ ∃ i, Entry_d M i x q := by
-  obtain_dep ⟨n, hn, fn⟩ := (space p).mp hp
-  obtain_dep ⟨m, q, hm, fq, m', n', decomp⟩ := fillₛ ZF.fseq_end_exists_l via []
+  haveₛ⟨n, hn, fn⟩ := (space p).mp hp
+  haveₛ⟨m, q, hm, fq, m', n', decomp⟩ := ZF.fseq_end_exists_l via []
   obtain rfl := decomp.prefix_sequence.2.2.2.eq hZF.1 fn.2.1
   exact ⟨q, (fillₛ subset_below_l via
     [(space q).mpr ⟨m, hm, fq⟩, Fseq_end_d.subset_l I ⟨m', n', decomp⟩]), n', decomp.last_value⟩
@@ -116,15 +117,15 @@ theoremₛ fseq_generic_surjection_l (O : Cond_order_d M F R F) (inh)
     ∃ g, (N).IsSetFunctionFromTo J g (e ω) (e X) ∧ (N).IsSetSurjectiveOnto J g (e ω) (e X) ∧
       ∀ x y, Entry_d N x y g ↔ ∃ p, G p ∧ ∃ a c, Entry_d M a c p ∧ e a = x ∧ e c = y := by
   have pf {p} (hp : G p) : Pfn_d I ω X p := by
-    obtain_dep ⟨n, hn, fn⟩ := (space p).mp (generic.proper p hp).1
+    haveₛ⟨n, hn, fn⟩ := (space p).mp (generic.proper p hp).1
     exact ⟨fn.1, fun i x ix => ⟨by balance [hw.transitive, ZF.modelsKP, fn.input_mem_of_pairMember] , fn.output_mem_of_pairMember ix⟩⟩
-  obtain_dep ⟨g, fn, graph⟩ := generic_function_l (hEN := extension_ext_l O hZF generic) (hPN := internal_pair_l O hZF generic)
+  haveₛ⟨g, fn, graph⟩ := generic_function_l (hEN := extension_ext_l O hZF generic) (hPN := internal_pair_l O hZF generic)
     O hZF generic hb pf (fun p q h => ((order p q).mp h).2.2)
     (fun _ hi => fseq_generic_input_l hZF hw space order generic inh hi) e hi he hv
   refine ⟨g, fn, ?_, graph⟩
   intro x hx
   obtain ⟨a, ha, rfl⟩ := (he X x).mp hx
-  obtain_dep ⟨p, hp, i, ia⟩ := fillₛ fseq_generic_output_l via []
+  haveₛ⟨p, hp, i, ia⟩ := fseq_generic_output_l via []
   exact ⟨e i, (image_member_l e hi he).mpr ((pf hp).2 i a ia).1,
     (graph (e i) (e a)).mpr ⟨p, hp, i, a, ia, rfl, rfl⟩⟩
 
@@ -157,15 +158,15 @@ theoremₛ fseq_small_enumeration_l {ω δ B R X b} (O : Cond_order_d M B R B)
   have hN : N.Models ZF := by balance [preserves_zf_l]
   let J := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
   obtainₛ a from inh
-  obtain_dep ⟨f,ff⟩ := bound
+  haveₛ⟨f,ff⟩ := bound
   chaseₛ [ff] at a as ⟨d,hd,_⟩
-  obtain_dep ⟨g,fg,onto,_⟩ := fseq_generic_surjection_l hZF hw space order generic O ⟨d,hd⟩ hb j inj full checks
+  haveₛ⟨g,fg,onto,_⟩ := fseq_generic_surjection_l hZF hw space order generic O ⟨d,hd⟩ hb j inj full checks
   have image : N.IsSetInjectionFromTo J (j f) (j X) (j δ) := image_injection_l j inj full ff
-  obtain_dep ⟨r,fr,back⟩ := ZF.injection_retract_l J hN image (fun _ hx => hx) ((image_member_l j inj full).mpr ha)
+  haveₛ⟨r,fr,back⟩ := ZF.injection_retract_l J hN image (fun _ hx => hx) ((image_member_l j inj full).mpr ha)
   letₛ e := ⟪r ∘ g⟫ via fg, fr with fe, graph
   refine ⟨e,fe,fun x hx => ?_⟩
   chaseₛ [image] at x as ⟨d,hd,xd⟩
-  obtain_dep ⟨n,hn,nd⟩ := onto d hd
+  haveₛ⟨n,hn,nd⟩ := onto d hd
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -201,15 +202,15 @@ theoremₛ fseq_product_names_l {ω X} (hw : M.IsOmega ω)
             (kpair_interpretation_l _ (extension_ext_l K hZF generic)
               (internal_pair_l K hZF generic)) y d x →
           ∃ v, M.mem v A ∧ Qval_d M C R C G v y := by
-  obtain_dep ⟨Q,T,qs,O,qt⟩ := fseq_collapse_order_l hZF hw κ
-  obtain_dep ⟨P,U,ps,L,pt⟩ := fseq_collapse_order_l hZF hw δ
-  obtain_dep ⟨C,R,product,K⟩ := product_order_l hZF O L
-  obtain_dep ⟨b,empty,hb⟩ := hw.1.1
-  obtain_dep ⟨bQ, topQ⟩ := fillₛ fseq_empty_top_l via [qt]
-  obtain_dep ⟨bP, topP⟩ := fillₛ fseq_empty_top_l via [pt]
-  obtain_dep ⟨c,cc⟩ := (I).total b b
-  obtain_dep ⟨hc,top⟩ := product.top_l hZF bQ bP topQ topP cc
-  obtain_dep ⟨t,w,Z,a,f,s,W,A,ht,hw',hz,ha,hf,hs,pool,chosen,family,cover⟩ :=
+  haveₛ⟨Q,T,qs,O,qt⟩ := fseq_collapse_order_l hZF hw κ
+  haveₛ⟨P,U,ps,L,pt⟩ := fseq_collapse_order_l hZF hw δ
+  haveₛ⟨C,R,product,K⟩ := product_order_l hZF O L
+  haveₛ⟨b,empty,hb⟩ := hw.1.1
+  haveₛ⟨bQ, topQ⟩ := fseq_empty_top_l via [qt]
+  haveₛ⟨bP, topP⟩ := fseq_empty_top_l via [pt]
+  haveₛ⟨c,cc⟩ := (I).total b b
+  haveₛ⟨hc,top⟩ := product.top_l hZF bQ bP topQ topP cc
+  haveₛ⟨t,w,Z,a,f,s,W,A,ht,hw',hz,ha,hf,hs,pool,chosen,family,cover⟩ :=
     function_names_l hZF K hc top inh (D := ω)
   exact_pack ⟨Q,T,P,U,C,R,b,c,t,w,Z,a,f,s,W,A,qs,ps,qt,pt,O,L,product,K,
     empty,cc,hc,top,ht,hw',hz,ha,hf,hs,pool,chosen,family,cover⟩
@@ -241,12 +242,12 @@ theoremₛ fseq_dense_names_l {ω κ B R} (hw : M.IsOmega ω)
         Qval_d M B R B U A C → Qval_d M B R B U T V →
         Dense_set_d (extension_l M hZF B R B U) C V C K →
         ∃ s, M.mem s D ∧ Qval_d M B R B U s K := by
-  obtain_dep ⟨F, S, fs, L, ord⟩ := fseq_collapse_order_l hZF hw δ
-  obtain_dep ⟨b, empty, hbω⟩ := hw.1.1
-  obtain_dep ⟨hb, top⟩ := fillₛ fseq_empty_top_l via [order]
-  obtain_dep ⟨A, hA, hnA, _⟩ := zf_check_l M hZF hb F
-  obtain_dep ⟨T, hT, hnT, _⟩ := zf_check_l M hZF hb S
-  obtain_dep ⟨W, D, pool, spec, cover⟩ := dense_names_l O hZF hnA hnT (fun p hp hz =>
+  haveₛ⟨F, S, fs, L, ord⟩ := fseq_collapse_order_l hZF hw δ
+  haveₛ⟨b, empty, hbω⟩ := hw.1.1
+  haveₛ⟨hb, top⟩ := fseq_empty_top_l via [order]
+  haveₛ⟨A, hA, hnA, _⟩ := zf_check_l M hZF hb F
+  haveₛ⟨T, hT, hnT, _⟩ := zf_check_l M hZF hb S
+  haveₛ⟨W, D, pool, spec, cover⟩ := dense_names_l O hZF hnA hnT (fun p hp hz =>
     check_preord_force_l O hZF hb hA hT ⟨L.refl, L.trans⟩ ⟨hp, hz, top p hp⟩)
   balance via []
 
@@ -273,9 +274,9 @@ theoremₛ Smem_d.fseq_rank_l {c X R μ V} (xt : M.TransitiveSet X)
   apply rank.relations_mem_l xt hV limit hωV hκV P.property
   intro f hf p hp
   let f' : A.Domain := ⟨f, xt P.val P.property f hf⟩
-  obtain_dep ⟨n, hn, fn⟩ := (space f').mp ((mx.2 f P.val).mpr ⟨f'.property, P.property, hf⟩)
+  haveₛ⟨n, hn, fn⟩ := (space f').mp ((mx.2 f P.val).mpr ⟨f'.property, P.property, hf⟩)
   have fn' : Fn0_d n.val κ.val f := by transferₛ from (fn0_of_function_l (ZF.modelsKP hA) fn) via mx
-  obtain_dep ⟨i, hi, a, ha, pair⟩ := fn'.1 p hp
+  haveₛ⟨i, hi, a, ha, pair⟩ := fn'.1 p hp
   exact ⟨i, by balance [hw.transitive, ZF.modelsKP, ((mx.2 n.val ω.val).mp hn).2.2] , a, ha, pair⟩
 
 /-- 原内部有限条件及给定小泛型，自动提升已有初等图并保持同一个滤子。 -/
@@ -328,12 +329,12 @@ theoremₛ fseq_check_code_l {ω κ δ B F b A W P}
     (power : M.IsPowerSetOf P δ) : M.CardinalLessOrEqual I W P := by
   have infinite : M.IsInfiniteCardinal I ω δ := ⟨regular.isCardinal,
     ZF.exists_inclusionInjection hZF I (regular.isCardinal.1.transitive ω above)⟩
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
   have hv := v_transitive_l I rank
   have finite : M.MemberSubset F V := by
     intro s hs
-    obtain_dep ⟨n,hn,fn⟩ := (space s).mp hs
-    obtain_dep ⟨_,_,_,member⟩ := ZF.v_finite_function_l hZF hw regular.isLimitOrdinal rank
+    haveₛ⟨n,hn,fn⟩ := (space s).mp hs
+    haveₛ⟨_,_,_,member⟩ := ZF.v_finite_function_l hZF hw regular.isLimitOrdinal rank
       (ZF.v_ordinal_mem_l I hZF rank above) hn
       (Structure.IsSetFunctionFromTo.mono_target_l I fn (ZF.v_ordinal_subset_l I hZF rank))
     exact member
@@ -342,7 +343,7 @@ theoremₛ fseq_check_code_l {ω κ δ B F b A W P}
     intro x hx y hy
     apply (insert y).mpr
     exact Or.inl (((insert x).mp hx).elim (fun hx => hv x hx y hy) (fun eq => finite y (eq ▸ hy)))
-  obtain_dep ⟨f,bijection⟩ := fillₛ ZFC.inaccessible_enumeration_l via []
+  haveₛ⟨f,bijection⟩ := ZFC.inaccessible_enumeration_l via []
   letₛ g := ⟪invₛ(f)⟫ via bijection with inverse
   have count := ZF.infinite_insert_l I hZF hw infinite ⟨g,inverse.1⟩ insert
   have base := ZF.fseq_bound_l I hZF hw infinite (ZF.exists_inclusionInjection hZF I small) conditions
@@ -360,10 +361,10 @@ theoremₛ fseq_dense_names_code_l {ω κ δ B R} (hw above regular strong small
         Qval_d M B R B U A C → Qval_d M B R B U T V →
         Dense_set_d (extension_l M hZF B R B U) C V C K →
         ∃ s, M.mem s D ∧ Qval_d M B R B U s K := by
-  obtain_dep ⟨F,S,b,A,T,W,D,finite,ord,orders,empty,hb,check,relation,pool,spec,cover⟩ :=
+  haveₛ⟨F,S,b,A,T,W,D,finite,ord,orders,empty,hb,check,relation,pool,spec,cover⟩ :=
     fseq_dense_names_l hZF hw space O order δ
   letₛ P := ⟪𝒫(δ)⟫ with power
-  obtain_dep ⟨f,fn⟩ := fillₛ fseq_check_code_l via []
+  haveₛ⟨f,fn⟩ := fseq_check_code_l via []
   letₛ g := ⟪D ↪ W⟫ using I via (fun s hs => ((spec s).mp hs).1) with sub
   -- 全条件域的规范名称是库中实际选定元素，可直接满足第一辅助域的非空要求。
   have chosen : M.mem A D := (spec A).mpr ⟨pool.left,fun p hp hz =>

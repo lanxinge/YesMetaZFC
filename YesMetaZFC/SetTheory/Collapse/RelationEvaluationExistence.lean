@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationEvaluation
 /-! # 有集合值域界的内部良基递归
@@ -93,7 +94,7 @@ theoremₛ wfr_adjoin_l
     (ready : ∀ b, M.mem b X → Rd_entry_d b a R → ∃ d, M.mem d Y ∧ M.PairMember I b d G)
     (hop : φ.denote (ρ.push G) a c) : ∃ F, Wfr_d I φ ρ X R Y F ∧ M.PairMember I a c F := by
   obtainₛ p from I.total a c
-  obtain_dep ⟨F, hf⟩ := insert G p
+  haveₛ⟨F, hf⟩ := insert G p
   have pair b d : M.PairMember I b d F ↔ M.PairMember I b d G ∨ (b = a ∧ d = c) := by
     constructor
     · rintro ⟨q, hq, hqF⟩
@@ -112,10 +113,10 @@ theoremₛ wfr_adjoin_l
   have transfer {b d} (hb : M.mem b X)
       (hr : ∀ s, M.mem s X → Rd_entry_d s b R → ∃ v, M.mem v Y ∧ M.PairMember I s v G)
       (hv : φ.denote (ρ.push G) b d) : φ.denote (ρ.push F) b d := by
-    obtain_dep ⟨e, _, he⟩ := ht b F hb fn (fun s hs hsb => (hr s hs hsb).imp fun v hv => ⟨hv.1, (pair s v).mpr (Or.inl hv.2)⟩)
+    haveₛ⟨e, _, he⟩ := ht b F hb fn (fun s hs hsb => (hr s hs hsb).imp fun v hv => ⟨hv.1, (pair s v).mpr (Or.inl hv.2)⟩)
     have eqn s v (hs : M.mem s X) (hsb : Rd_entry_d s b R) : M.PairMember I s v G ↔ M.PairMember I s v F := by
       refine ⟨fun h => (pair s v).mpr (Or.inl h), fun hv => ?_⟩
-      obtain_dep ⟨w, _, hw⟩ := hr s hs hsb
+      haveₛ⟨w, _, hw⟩ := hr s hs hsb
       exact fn.2 s w v ((pair s w).mpr (Or.inl hw)) hv ▸ hw
     exact (fillₛ hu via [hG.1]).symm ▸ he
   refine ⟨F, ⟨fn, fun b d hbd => ?_⟩, (pair a c).mpr (Or.inr ⟨rfl, rfl⟩)⟩
@@ -144,33 +145,33 @@ theoremₛ wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d 
     simp only [ψ, η, schema_eval, wfr_sat_l I ext, Definitional.TermVector.evalEnv_boundParameters_four]; rfl
   obtainₛ C, hC' := ⟪H ∈ Q | hp(H)⟫ via sep
   have hC H : M.mem H C ↔ Wfr_d I φ ρ X R Y H := (hC' H).trans ⟨And.right, fun h => ⟨(hQ H).mpr (fun p hp => by
-      obtain_dep ⟨a, c, hac⟩ := h.1.1 p hp
+      haveₛ⟨a, c, hac⟩ := h.1.1 p hp
       have hh := h.2 a c ⟨p, hac, hp⟩
       exact (hP p).mpr ⟨a, hh.1, c, hh.2.1, hac⟩), h⟩⟩
-  obtain_dep ⟨G, hg⟩ := union C
+  haveₛ⟨G, hg⟩ := union C
   have pair a c : M.PairMember I a c G ↔ ∃ H, Wfr_d I φ ρ X R Y H ∧ M.PairMember I a c H := by
     constructor
     · rintro ⟨p, hp, hpg⟩
-      obtain_dep ⟨H, hHC, hpH⟩ := (hg p).mp hpg
+      haveₛ⟨H, hHC, hpH⟩ := (hg p).mp hpg
       exact ⟨H, (hC H).mp hHC, p, hp, hpH⟩
     · rintro ⟨H, hH, p, hp, hpH⟩
       exact ⟨p, hp, (hg p).mpr ⟨H, (hC H).mpr hH, hpH⟩⟩
   have fn : M.IsSetFunction I G := by
     refine ⟨fun p hp => ((hg p).mp hp).elim fun H h => ((hC H).mp h.1).1.1 p h.2, ?_⟩
     intro a c d hc hd
-    obtain_dep ⟨H, hH, hc⟩ := (pair a c).mp hc
+    haveₛ⟨H, hH, hc⟩ := (pair a c).mp hc
     balance [wfr_agree_l] via [(pair a d).mp hd]
   have part : Wfr_d I φ ρ X R Y G := by
     refine ⟨fn, fun a c hac => ?_⟩
-    obtain_dep ⟨H, hH, hac⟩ := (pair a c).mp hac
+    haveₛ⟨H, hH, hac⟩ := (pair a c).mp hac
     have h := hH.2 a c hac
     have ready b (hb : M.mem b X) (hba : Rd_entry_d b a R) : ∃ d, M.mem d Y ∧ M.PairMember I b d G := by
       obtainₛ d from h.2.2.1 b hb hba
       exact ⟨d, (hH.2 b d hd).2.1, (pair b d).mpr ⟨H, hH, hd⟩⟩
-    obtain_dep ⟨d, _, hd⟩ := ht a G h.1 fn ready
+    haveₛ⟨d, _, hd⟩ := ht a G h.1 fn ready
     have eqn b v (hb : M.mem b X) (hba : Rd_entry_d b a R) : M.PairMember I b v H ↔ M.PairMember I b v G := by
       refine ⟨fun hv => (pair b v).mpr ⟨H, hH, hv⟩, fun hv => ?_⟩
-      obtain_dep ⟨w, hw⟩ := h.2.2.1 b hb hba
+      haveₛ⟨w, hw⟩ := h.2.2.1 b hb hba
       exact fn.2 b w v ((pair b w).mpr ⟨H, hH, hw⟩) hv ▸ hw
     exact ⟨h.1, h.2.1, fun b hb hba => (ready b hb hba).imp fun _ hv => hv.2,
       (hu a H G c d h.1 hH.1 fn eqn h.2.2.2 hd).symm ▸ hd⟩
@@ -185,8 +186,8 @@ theoremₛ wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d 
       · have ready b (hb : M.mem b X) (hba : Rd_entry_d b a R) : ∃ c, M.mem c Y ∧ M.PairMember I b c G := by
           obtainₛ c from (hp b).mp (ih b hb hba)
           exact ⟨c, (part.2 b c hc).2.1, hc⟩
-        obtain_dep ⟨c, hcY, hc⟩ := fillₛ ht via []
-        obtain_dep ⟨F, hF, hac⟩ := fillₛ wfr_adjoin_l via []
+        haveₛ⟨c, hcY, hc⟩ := ht via []
+        haveₛ⟨F, hF, hac⟩ := wfr_adjoin_l via []
         balance via []))
     exact fun a ha => (hp a).mp (all a ha)
   exact ⟨G, ⟨fn, fun a => ⟨total a, fun ⟨c, hc⟩ => (part.2 a c hc).1⟩,

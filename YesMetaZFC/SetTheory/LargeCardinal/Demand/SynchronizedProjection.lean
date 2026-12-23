@@ -20,7 +20,7 @@ private theoremₛ td_sync_bit_iff_l {J K D ω a b c d e q i}
 private theoremₛ td_sync_mark_bound_l {ω F L A B T h n u p i}
     (t : Td_mark_tree_d Z ω F L A B T) (fh : M.IsSetFunctionFromTo I h ω A)
     (nu : Rd_entry_d n u h) (up : KPair_d M u p i) : M.mem p F ∧ M.mem i ω := by
-  obtain_dep ⟨q,qF,j,jw,uq⟩ := (t.alphabet u).mp (by chaseₛ)
+  haveₛ⟨q,qF,j,jw,uq⟩ := (t.alphabet u).mp (by chaseₛ)
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M uq up
   exact ⟨qF,jw⟩
 
@@ -33,16 +33,16 @@ theoremₛ Td_sync_tables_d.node_iff_l {ω o A S C V ν c X T Q G E B f w x h k 
     (col : Td_sync_columns_d Z ω μ.Y w x h k) (row : Td_sync_at_d w n a u l) (up) :
     Td_sync_node_d ω μ.L b.ζ b.τ b.J b.N w n u l ↔
       ∃ y v, Rd_entry_d y l ν ∧ KPair_d M v i y ∧ It_prefix_test_d Z ω o Q G B A S x n v := by
-  obtain_dep ⟨na,nu,nl⟩ := (col.rows n a u l).mp row
+  haveₛ⟨na,nu,nl⟩ := (col.rows n a u l).mp row
   chaseₛ [col.real] as nw : M.mem n ω
-  obtain_dep ⟨pF,iw⟩ := td_sync_mark_bound_l Z (pool.time ▸ pool.tree) col.mark nu up
+  haveₛ⟨pF,iw⟩ := td_sync_mark_bound_l Z (pool.time ▸ pool.tree) col.mark nu up
   chaseₛ [pool.table.function] at p as ⟨s,sC,ps⟩
-  obtain_dep ⟨ib,_,v,sv,iv,cut⟩ := trace.records n u p i s nu up ps
+  haveₛ⟨ib,_,v,sv,iv,cut⟩ := trace.records n u p i s nu up ps
   chaseₛ [tables.states] at s as ⟨σ,σω,sσ⟩
-  obtain_dep ⟨m,su,mw⟩ := hw.1.2 n nw
-  obtain_dep ⟨x₀,fx₀,restrict,_⟩ := ds_prefix_l I Z hw col.real mw
+  haveₛ⟨m,su,mw⟩ := hw.1.2 n nw
+  haveₛ⟨x₀,fx₀,restrict,_⟩ := ds_prefix_l I Z hw col.real mw
   chaseₛ [tables.digits, ((tables.words x₀).mpr ⟨m,mw,fx₀⟩)] at x₀ as ⟨d,dw,xd⟩
-  obtain_dep ⟨q,qv⟩ := rt_tuple_exists_l (ZF.modelsKP Z) (fun j : Fin 5 => [σ,i,l,n,d].get j)
+  haveₛ⟨q,qv⟩ := rt_tuple_exists_l (ZF.modelsKP Z) (fun j : Fin 5 => [σ,i,l,n,d].get j)
   have qw := (tables.tuples q).mpr ⟨_,qv,by rowₛ [col.number.output_mem_of_pairMember nl]⟩
   chaseₛ [tables.indices] at q as ⟨j,_,qj⟩
   have test {y v'} (yl : Rd_entry_d y l ν) (yv : KPair_d M v' i y) :
@@ -58,8 +58,7 @@ theoremₛ Td_sync_tables_d.node_iff_l {ω o A S C V ν c X T Q G E B f w x h k 
     obtain rfl := restrict.eq Z.1 ((col.real_iff_l Z su mw hw).mp real)
     obtain rfl := tables.digits.1.1.2 x₀ d d' xd xd'
     have good := bit.mp b'
-    obtain_dep ⟨w',qw',_,y,_,_,_,v',_,_,yl,_,_,_,pair,_,_,_⟩ :=
-      show Td_node_query_d Z ω o A S b.ζ ν b.τ q from good
+    haveₛ⟨w',qw',_,y,_,_,_,v',_,_,yl,_,_,_,pair,_,_,_⟩ := show Td_node_query_d Z ω o A S b.ζ ν b.τ q from good
     have eq : w' = fun j => [σ,i,l,n,d].get j := rt_tuple_inj_l qw' qv
     subst w'
     exact ⟨y,v',yl,pair,(test yl pair).mp good⟩
@@ -76,12 +75,12 @@ theoremₛ Td_sync_tables_d.edge_iff_l {ω o A S C V ν c X T Q G E B f h n m u 
     (ay : KPair_d M a i y) (bz : KPair_d M b j z) :
     Td_sync_edge_d μ.L e.ζ e.J e.E u v k l ↔ It_prefix_link_d Z Q G a b := by
   have ht := pool.time ▸ pool.tree
-  obtain_dep ⟨_,iw⟩ := td_sync_mark_bound_l Z ht fh nu up
-  obtain_dep ⟨qF,jw⟩ := td_sync_mark_bound_l Z ht fh mv vq
+  haveₛ⟨_,iw⟩ := td_sync_mark_bound_l Z ht fh nu up
+  haveₛ⟨qF,jw⟩ := td_sync_mark_bound_l Z ht fh mv vq
   chaseₛ [pool.table.function] at q as ⟨s,sC,qs⟩
-  obtain_dep ⟨_,_,r,sr,jr,cut⟩ := trace.records m v q j s mv vq qs
+  haveₛ⟨_,_,r,sr,jr,cut⟩ := trace.records m v q j s mv vq qs
   chaseₛ [tables.states] at s as ⟨σ,σω,sσ⟩
-  obtain_dep ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP Z) (fun j' : Fin 5 => [σ,i,j,k,l].get j')
+  haveₛ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP Z) (fun j' : Fin 5 => [σ,i,j,k,l].get j')
   have tD := (tables.tuples t).mpr ⟨_,tuple,(by rowₛ)⟩
   chaseₛ [tables.indices] at t as ⟨d,_,td⟩
   have bit := (td_sync_bit_iff_l Z tables.indices tuple td).trans ((tables.edge t d td).trans
@@ -120,20 +119,20 @@ private theoremₛ td_sync_numbering_l {ω F H h k} (letters : M.IsCartesianProd
     intro n nw
     chaseₛ [fh] at n as ⟨u,uH,nu⟩
     chaseₛ [fk] at n as ⟨l,_,nl⟩
-    obtain_dep ⟨p,_,i,_,up⟩ := (letters u).mp uH
+    haveₛ⟨p,_,i,_,up⟩ := (letters u).mp uH
     balance via [(I).total i l]
   case unique =>
     intro n _ v v' hv hv'
-    obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
-    obtain_dep ⟨u',l',p',i',nu',nl',up',vi'⟩ := hv'
+    haveₛ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
+    haveₛ⟨u',l',p',i',nu',nl',up',vi'⟩ := hv'
     obtain rfl := fh.1.2 n u u' nu nu'
     obtain rfl := fk.1.2 n l l' nl nl'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M up up'
     balance [kpair_unique_l, Z.1]
   case bound =>
     intro n v _ hv
-    obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
-    obtain_dep ⟨p',_,i',iw,up'⟩ := (letters u).mp (by chaseₛ)
+    haveₛ⟨u,l,p,i,nu,nl,up,vi⟩ := hv
+    haveₛ⟨p',_,i',iw,up'⟩ := (letters u).mp (by chaseₛ)
     exact (pair v).mpr ⟨i,(kpair_injective_l M up' up).2 ▸ iw,l,by chaseₛ,vi⟩
   refine ⟨D,J,pair,fJ,fun n v => (read n v).trans (?_)⟩
   exact ⟨And.right,fun h => ⟨h.elim fun _ h => let ⟨_,_,_,nu,_⟩ := h; fh.input_mem_of_pairMember nu,h⟩⟩
@@ -150,13 +149,13 @@ private theoremₛ td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U
   have mark := ((pool.time ▸ pool.tree).branch_iff_l Z hw col.mark).mp mh
   have read {n a u l} (row : Td_sync_at_d w n a u l) :
       ∃ q i v, KPair_d M u q i ∧ KPair_d M v i l ∧ Rd_entry_d n v J := by
-    obtain_dep ⟨_,nu,nl⟩ := (col.rows n a u l).mp row
-    obtain_dep ⟨q,_,i,_,ui⟩ := (pool.tree.alphabet u).mp (by chaseₛ [col.mark])
-    obtain_dep ⟨v,vi⟩ := (I).total i l
+    haveₛ⟨_,nu,nl⟩ := (col.rows n a u l).mp row
+    haveₛ⟨q,_,i,_,ui⟩ := (pool.tree.alphabet u).mp (by chaseₛ [col.mark])
+    haveₛ⟨v,vi⟩ := (I).total i l
     exact_pack ⟨q,i,v,ui,vi,(number.read n v).mpr ⟨u,l,q,i,nu,nl,ui,vi⟩⟩
   have decode {n v} (nv : Rd_entry_d n v J) :
       ∃ a u l q i, Td_sync_at_d w n a u l ∧ KPair_d M u q i ∧ KPair_d M v i l := by
-    obtain_dep ⟨u,l,q,i,nu,nl,ui,vi⟩ := (number.read n v).mp nv
+    haveₛ⟨u,l,q,i,nu,nl,ui,vi⟩ := (number.read n v).mp nv
     chaseₛ [col.real, (col.mark.input_mem_of_pairMember nu)] at n as ⟨a,_,na⟩
     exact_pack ⟨a,u,l,q,i,(col.rows n a u l).mpr ⟨na,nu,nl⟩,ui,vi⟩
   have node {n a u l q i v} (row : Td_sync_at_d w n a u l) (ui : KPair_d M u q i) (vi : KPair_d M v i l) :
@@ -172,8 +171,8 @@ private theoremₛ td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U
       (si : KPair_d M s i k') (tj : KPair_d M t j l)
       (sr : It_prefix_decode_d ν s r) (tr : It_prefix_decode_d ν t r') :
       Td_sync_edge_d μ.L p.ζ p.J p.E u v k' l ↔ It_prefix_link_d Z Q G r r' := by
-    obtain_dep ⟨i',k'',y,si',ry,yk⟩ := sr
-    obtain_dep ⟨j',l',z,tj',rz,zl⟩ := tr
+    haveₛ⟨i',k'',y,si',ry,yk⟩ := sr
+    haveₛ⟨j',l',z,tj',rz,zl⟩ := tr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M si si'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tj tj'
     balance [tables.edge_iff_l, ((col.rows n a u k').mp row).2.1, ((col.rows m b v l).mp row').2.1, col.mark]
@@ -181,22 +180,22 @@ private theoremₛ td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U
   · intro all
     refine ⟨number.pair,number.function,?_,?_⟩
     · intro n v nv
-      obtain_dep ⟨a,u,l,_,_,row,ui,vi⟩ := decode nv
+      haveₛ⟨a,u,l,_,_,row,ui,vi⟩ := decode nv
       balance [Iff.mp, node, (all.1 n a u l row).2]
     · intro n m s t r r' nm ns mt sr tr
-      obtain_dep ⟨a,u,k',_,_,row,ui,si⟩ := decode ns
-      obtain_dep ⟨b,v,l,_,_,row',vj,tj⟩ := decode mt
+      haveₛ⟨a,u,k',_,_,row,ui,si⟩ := decode ns
+      haveₛ⟨b,v,l,_,_,row',vj,tj⟩ := decode mt
       balance [Iff.mp, edge, (all.2 n m a b u v k' l nm row row').2]
   · intro code
     refine ⟨?_,?_⟩
     · intro n a u l row
-      obtain_dep ⟨_,_,v,ui,vi,nv⟩ := read row
+      haveₛ⟨_,_,v,ui,vi,nv⟩ := read row
       exact ⟨mark.1 n u ((col.rows n a u l).mp row).2.1,by balance [Iff.mpr, node, code.row]⟩
     · intro n m a b u v k' l nm row row'
-      obtain_dep ⟨_,_,s,ui,si,ns⟩ := read row
-      obtain_dep ⟨_,_,t,vj,tj,mt⟩ := read row'
-      obtain_dep ⟨r,sr,_⟩ := code.row n s ns
-      obtain_dep ⟨r',tr,_⟩ := code.row m t mt
+      haveₛ⟨_,_,s,ui,si,ns⟩ := read row
+      haveₛ⟨_,_,t,vj,tj,mt⟩ := read row'
+      haveₛ⟨r,sr,_⟩ := code.row n s ns
+      haveₛ⟨r',tr,_⟩ := code.row m t mt
       exact ⟨mark.2 n m u v nm ((col.rows n a u k').mp row).2.1 ((col.rows m b v l).mp row').2.1,
         by balance [Iff.mpr, edge, code.link]⟩
 
@@ -211,9 +210,9 @@ theoremₛ Td_sync_tree_d.tests_l (CM : M.Models ZFC) {ω o A S C V ν c X T Q G
     (t tables hw pool objects)
     (path : Td_sync_path_d Z ω Y F U T Q G E B x h f μ) :
     ∃ D J, It_prefix_tests_d Z ω o Q G B A S x D J := by
-  obtain_dep ⟨w,k,fw,branch,col,trace⟩ := path
+  haveₛ⟨w,k,fw,branch,col,trace⟩ := path
   have mh := col.mark_branch_l Z (pool.time ▸ pool.tree) hw ((t.branch_iff_l Z hw fw).mp branch)
-  obtain_dep ⟨D,J,numbers⟩ := td_sync_numbering_l Z (pool.time ▸ pool.tree.alphabet) col.mark col.number
+  haveₛ⟨D,J,numbers⟩ := td_sync_numbering_l Z (pool.time ▸ pool.tree.alphabet) col.mark col.number
   exact ((fillₛ td_sync_branch_iff_l via []).mp branch).tests_l Z CM objects
 
 /-- 用指定原运行和代表图构造同步枝，供同一运行的共用复制读取。 -/
@@ -225,21 +224,21 @@ theoremₛ Td_sync_tree_d.path_of_run_l {ω o A S C V ν c X B H Y F U x f R D J
     (b : It_branch_d ω (V₀ 0) B) (fx : M.IsSetFunctionFromTo I x ω ω)
     (code : It_prefix_codes_d Z ω o (V₀ 1) (V₀ 2) B A S x ν D J) :
     ∃ h, Td_sync_path_d Z ω Y F U (V₀ 0) (V₀ 1) (V₀ 2) (V₀ 3) B x h f μ := by
-  obtain_dep ⟨h,fh,path,trace,align⟩ := fillₛ pool.run_trace_l via []
-  obtain_dep ⟨_,e,_,fe,read⟩ := cl_pair_maps_l Z code.pair
-  obtain_dep ⟨k,fk,comp⟩ := ZF.fseq_compose_l I Z fe code.function
-  obtain_dep ⟨w,fw,col⟩ := t.join_l Z fx fh fk
+  haveₛ⟨h,fh,path,trace,align⟩ := pool.run_trace_l via []
+  haveₛ⟨_,e,_,fe,read⟩ := cl_pair_maps_l Z code.pair
+  haveₛ⟨k,fk,comp⟩ := ZF.fseq_compose_l I Z fe code.function
+  haveₛ⟨w,fw,col⟩ := t.join_l Z fx fh fk
   have number : Td_sync_numbering_d Z ω h k D J := by
     refine ⟨code.pair,code.function,fun n v => ⟨?_,?_⟩⟩
     · intro nv
-      obtain_dep ⟨i,_,l,_,vi⟩ := (code.pair v).mp (by chaseₛ [code.function])
+      haveₛ⟨i,_,l,_,vi⟩ := (code.pair v).mp (by chaseₛ [code.function])
       chaseₛ [fh, (code.function.input_mem_of_pairMember nv)] at n as ⟨u,uH,nu⟩
-      obtain_dep ⟨q,_,j,_,uj⟩ := (pool.tree.alphabet u).mp uH
+      haveₛ⟨q,_,j,_,uj⟩ := (pool.tree.alphabet u).mp uH
       have nl := (comp.2 n l).mpr ⟨v,nv,(read v i l (by chaseₛ [code.function]) vi).2⟩
       exact_pack ⟨u,l,q,j,nu,nl,uj,(align n u v q j i l nu nv uj vi).symm ▸ vi⟩
     · rintro ⟨u,l,q,i,nu,nl,ui,vi⟩
-      obtain_dep ⟨s,ns,sl⟩ := (comp.2 n l).mp nl
-      obtain_dep ⟨j,_,l',_,sj⟩ := (code.pair s).mp (by chaseₛ)
+      haveₛ⟨s,ns,sl⟩ := (comp.2 n l).mp nl
+      haveₛ⟨j,_,l',_,sj⟩ := (code.pair s).mp (by chaseₛ)
       obtain rfl := fe.1.2 s l l' sl (read s j l' (by chaseₛ) sj).2
       haveₛ eq := align .. nu ns ui sj
       exact kpair_unique_l M Z.1 (eq ▸ vi) sj ▸ ns
@@ -260,10 +259,10 @@ theoremₛ Td_sync_tree_d.restore_l (CM) {ω o A S C V ν c X H Y F U w}
       Td_mark_trace_d Z ω μ.L h f B (U₀ 0) (U₀ 1) (U₀ 2) (U₀ 3) ∧
       ∃ D J, It_prefix_codes_d Z ω o (U₀ 1) (U₀ 2) B A S x ν D J := by
   let Z := ZFC.models_zf_l CM
-  obtain_dep ⟨x,h,k,col⟩ := t.split_l Z fw
+  haveₛ⟨x,h,k,col⟩ := t.split_l Z fw
   have mh := col.mark_branch_l Z (pool.time ▸ pool.tree) hw ((t.branch_iff_l Z hw fw).mp path)
-  obtain_dep ⟨f,_,B,U₀,_,_,union,copy,trace⟩ := pool.copyable_run_l CM empty col.mark mh
-  obtain_dep ⟨D,J,numbers⟩ := td_sync_numbering_l Z (pool.time ▸ pool.tree.alphabet) col.mark col.number
+  haveₛ⟨f,_,B,U₀,_,_,union,copy,trace⟩ := pool.copyable_run_l CM empty col.mark mh
+  haveₛ⟨D,J,numbers⟩ := td_sync_numbering_l Z (pool.time ▸ pool.tree.alphabet) col.mark col.number
   exact_pack ⟨x,h,k,f,B,U₀,col,by simpa only [pool.time,pool.root] using union.tree,copy,trace,
     D,J,by balance [Iff.mp, td_sync_branch_iff_l]⟩
 

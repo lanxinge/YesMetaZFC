@@ -28,7 +28,7 @@ theoremₛ Dmap_d.small_range_l {P R z Q S w F κ} (h : Dmap_d P R z Q S w F)
     exact ⟨x,(image x).mpr ⟨p,hp,px⟩,px⟩⟩
   refine ⟨E,image,sub,by balance [ZF.ordinal_image_bound_l] ,?_⟩
   intro q hq nz
-  obtain_dep ⟨p,r,pr,rq⟩ := h.dense q hq nz
+  haveₛ⟨p,r,pr,rq⟩ := h.dense q hq nz
   exact ⟨r,(image r).mpr ⟨p,fn.input_mem_of_pairMember pr,pr⟩,
     (h.domain p r pr).2.1,(h.domain p r pr).2.2,rq⟩
 

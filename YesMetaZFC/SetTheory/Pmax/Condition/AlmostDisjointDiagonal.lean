@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Condition.ParameterOrder
 import YesMetaZFC.SetTheory.InnerModel.Relative.Admissible
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_AlmostDisjointChoice
 /-! # 规范几乎不交族的单步选择与传递末行比较 -/
@@ -34,9 +35,9 @@ theoremₛ co_ad_pick_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_s
     ∃ R s r, Co_seed_order0_d κ a x S R ∧ KPair_d M s S R ∧
       Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l ω F) S s r := by
   let kp := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨R,order,wo⟩ := co_seed_order_l kp ord seed
-  obtain_dep ⟨s,tag⟩ := (kp_pair_l kp).total S R
-  obtain_dep ⟨r,least⟩ := ja_order_least_l K wf sep tag (co_parameter_seed_transitive_l ord aκ xκ seed) wo order.1
+  haveₛ⟨R,order,wo⟩ := co_seed_order_l kp ord seed
+  haveₛ⟨s,tag⟩ := (kp_pair_l kp).total S R
+  haveₛ⟨r,least⟩ := ja_order_least_l K wf sep tag (co_parameter_seed_transitive_l ord aκ xκ seed) wo order.1
     co_ad_next_s.toUnarySchema (co_ad_env_l ω F) (candidate.imp fun r h => ⟨h.1,(co_ad_next_sat_l ω F r).mpr h.2⟩)
   exact_pack ⟨R,s,r,order,tag,least⟩
 
@@ -73,9 +74,9 @@ theoremₛ co_ad_pick_agree_l {L N : Structure.{u}} (K wf)
     (seed' : Co_parameter_seed0_d η b y T) (order' : Co_seed_order0_d η b y T V)
     (tag' : KPair_d N t T V) (least' : Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l w H) T t q) : e r = f q := by
   let kp := (KPi.models_iff_l.mp K).1
-  obtain_dep ⟨h₀,o₀,p₀,r₀⟩ := fillₛ co_ad_pick_image_l via [k]
-  obtain_dep ⟨h₁,o₁,p₁,r₁⟩ := fillₛ co_ad_pick_image_l via [l]
-  obtain_dep ⟨sw,sk,sa,sx,sF⟩ := same
+  haveₛ⟨h₀,o₀,p₀,r₀⟩ := co_ad_pick_image_l via [k]
+  haveₛ⟨h₁,o₁,p₁,r₁⟩ := co_ad_pick_image_l via [l]
+  haveₛ⟨sw,sk,sa,sx,sF⟩ := same
   rw [←sk,←sa,←sx] at h₁ o₁
   have se := co_parameter_seed_unique_l kp.1 h₀ h₁
   rw [←se] at o₁ p₁ r₁
@@ -83,7 +84,7 @@ theoremₛ co_ad_pick_agree_l {L N : Structure.{u}} (K wf)
   rw [←oe] at p₁
   have pe := (kp_pair_l kp).unique p₀ p₁
   rw [←pe,←sw,←sF] at r₁
-  obtain_dep ⟨G,o,w⟩ := co_seed_order_l kp ord h₀
+  haveₛ⟨G,o,w⟩ := co_seed_order_l kp ord h₀
   have eq := co_seed_order_unique_l kp.1 o o₀
   exact ja_order_least_unique_l K wf p₀ (co_parameter_seed_transitive_l ord aκ xκ h₀) (eq ▸ w) o₀.1 r₀ r₁
 
@@ -123,12 +124,12 @@ theoremₛ co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω 
     ∀ n, M.mem n ω → ∃ v j, M.mem v F ∧ Rd_entry_d v j c ∧ M.mem n j := by
   let W := {x : M.Domain // M.mem x ω}
   have ow := hw.isOrdinal K
-  obtain_dep ⟨z,zero,zω⟩ := hw.1.1
+  haveₛ⟨z,zero,zω⟩ := hw.1.1
   let z₀ : W := ⟨z,zω⟩
   have step (a : W) : ∃ b : W, M.SuccessorOf b.val a.val := by
-    obtain_dep ⟨b,ab,bw⟩ := hw.1.2 a.val a.property
+    haveₛ⟨b,ab,bw⟩ := hw.1.2 a.val a.property
     exact ⟨⟨b,bw⟩,ab⟩
-  obtain_dep ⟨s,succ⟩ := Classical.axiomOfChoice step
+  haveₛ⟨s,succ⟩ := Classical.axiomOfChoice step
   have injective : Function.Injective s := by
     intro a b eq
     have e : (s a).val = (s b).val := congrArg Subtype.val eq
@@ -150,7 +151,7 @@ theoremₛ co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω 
             (ga : ∀ i, g i ≠ a) : False := ih a ab₀ aw g gi fun i =>
           ((ab (g i)).mp (gb i)).resolve_right (fun h => ga i (K.1.eq_of_same_members _ _ h))
         by_cases hit : ∃ i, f i = a
-        · obtain_dep ⟨i,ia⟩ := hit
+        · haveₛ⟨i,ia⟩ := hit
           classical
           let skip (q : W) : W := if s q = i then z₀ else s q
           have miss q : skip q ≠ i := by
@@ -171,24 +172,24 @@ theoremₛ co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω 
             (fun q e => miss q (fi (e.trans ia.symm)))
         · exact lower f fi fb (fun q e => hit ⟨q,e⟩)
       · balance [KP.mem_irrefl_d, hw.subset_limitOrdinal]
-  obtain_dep ⟨g,gg⟩ := infinite
+  haveₛ⟨g,gg⟩ := infinite
   have image (i : W) : ∃ j, ∃ y, M.mem y F ∧ Rd_entry_d i.val y g ∧ Rd_entry_d y j c := by
     chaseₛ [gg, i.property] at i.val as ⟨y,yF,iy⟩
     balance via [count.1.2.2 y yF]
   obtainₛ f from Classical.axiomOfChoice image
   have fi : Function.Injective f := by
     intro p q eq
-    obtain_dep ⟨x,_,px,xp⟩ := hf p
-    obtain_dep ⟨y,_,qy,yq⟩ := hf q
+    haveₛ⟨x,_,px,xp⟩ := hf p
+    haveₛ⟨y,_,qy,yq⟩ := hf q
     have xy := count.2 x y (f q) (eq ▸ xp) yq
     exact Subtype.ext (gg.2 p.val q.val y (xy ▸ px) qy)
   intro n nw
   apply Classical.byContradiction
   intro fail
-  obtain_dep ⟨b,nb,bw⟩ := hw.1.2 n nw
+  haveₛ⟨b,nb,bw⟩ := hw.1.2 n nw
   apply no_bound b bw f fi
   intro i
-  obtain_dep ⟨y,yF,_,yj⟩ := hf i
+  haveₛ⟨y,yF,_,yj⟩ := hf i
   have jw := count.1.output_mem_of_pairMember yj
   rcases ow.wellOrder.linear.compare (f i) jw n nw with eq | lt | gt
   · exact (nb _).mpr (.inr eq)
@@ -202,11 +203,11 @@ theoremₛ co_ad_available_l (K wf) {ω F c}
     (cofinal : ∀ n, M.mem n ω → ∃ v j, M.mem v F ∧ Rd_entry_d v j c ∧ M.mem n j) :
     ∀ n, M.mem n ω → ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m := by
   have ow := hw.isOrdinal K
-  obtain_dep ⟨z,zero,zω⟩ := hw.1.1
+  haveₛ⟨z,zero,zω⟩ := hw.1.1
   intro n nω
-  obtain_dep ⟨v,j,vF,vj,nj⟩ := cofinal n nω
+  haveₛ⟨v,j,vF,vj,nj⟩ := cofinal n nω
   chaseₛ as jw : M.mem j ω
-  obtain_dep ⟨s,sn,sw⟩ := hw.1.2 n nω
+  haveₛ⟨s,sn,sw⟩ := hw.1.2 n nω
   have sj : M.MemberSubset s j := fun k ks => ((sn k).mp ks).elim
     ((ow.mem jw).transitive n nj k) (fun eq => (K.1.eq_of_same_members k n eq).symm ▸ nj)
   have bound (s : M.Domain) : M.mem s ω → M.MemberSubset s j →
@@ -220,13 +221,13 @@ theoremₛ co_ad_available_l (K wf) {ω F c}
       · have as' := sa.predecessor_mem
         have aw := ow.transitive s sω a as'
         have ae : M.MemberSubset a s := fun i ia => (sa i).mpr (.inl ia)
-        obtain_dep ⟨b,bw,prior⟩ := ih a as' aw (fun i ia => sj i (ae i ia))
+        haveₛ⟨b,bw,prior⟩ := ih a as' aw (fun i ia => sj i (ae i ia))
         by_cases hit : ∃ u, M.mem u F ∧ Rd_entry_d u a c
-        · obtain_dep ⟨u,uF,ua⟩ := hit
+        · haveₛ⟨u,uF,ua⟩ := hit
           have ne : v ≠ u := fun eq =>
             KP.mem_irrefl_d K j ((fn.1.1.2 u a j ua (eq ▸ vj)) ▸ sj a as')
-          obtain_dep ⟨d,dw,one⟩ := fam.2 v vF u uF ne
-          obtain_dep ⟨e,ew,subb,subd⟩ : ∃ e, M.mem e ω ∧ M.MemberSubset b e ∧ M.MemberSubset d e := by
+          haveₛ⟨d,dw,one⟩ := fam.2 v vF u uF ne
+          obtain ⟨e,ew,subb,subd⟩ : ∃ e, M.mem e ω ∧ M.MemberSubset b e ∧ M.MemberSubset d e := by
             rcases ow.wellOrder.linear.compare b bw d dw with eq | bd | db
             · exact ⟨d,dw,fun m hm => (eq m).mp hm,fun _ h => h⟩
             · exact ⟨d,dw,(ow.mem dw).transitive b bd,fun _ h => h⟩
@@ -241,13 +242,13 @@ theoremₛ co_ad_available_l (K wf) {ω F c}
           · balance [prior]
           · exact (hit ⟨y,yF,K.1.eq_of_same_members i a eq ▸ yi⟩).elim
       · balance [KP.mem_irrefl_d, hw.subset_limitOrdinal]
-  obtain_dep ⟨b,bw,bd⟩ := bound s sw sj
-  obtain_dep ⟨k,kw,nk,bk⟩ : ∃ k, M.mem k ω ∧ (n = k ∨ M.mem n k) ∧ (b = k ∨ M.mem b k) := by
+  haveₛ⟨b,bw,bd⟩ := bound s sw sj
+  obtain ⟨k,kw,nk,bk⟩ : ∃ k, M.mem k ω ∧ (n = k ∨ M.mem n k) ∧ (b = k ∨ M.mem b k) := by
     rcases ow.wellOrder.linear.compare n nω b bw with eq | nb | bn
     · exact ⟨b,bw,.inl (K.1.eq_of_same_members n b eq),.inl rfl⟩
     · exact ⟨b,bw,.inr nb,.inl rfl⟩
     · exact ⟨n,nω,.inl rfl,.inr bn⟩
-  obtain_dep ⟨m,mv,km⟩ := (fam.1 v vF).2 k kw
+  haveₛ⟨m,mv,km⟩ := (fam.1 v vF).2 k kw
   have mw := (fam.1 v vF).1 m mv
   have extend x (h : x = k ∨ M.mem x k) : M.mem x m :=
     h.elim (fun e => e.symm ▸ km) ((ow.mem mw).transitive k km x)
@@ -264,9 +265,9 @@ theoremₛ co_ad_diagonal_l (K) {ω F c} (hw)
   have least n (nw : M.mem n ω) : ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m ∧
       ∀ q, M.mem q m → ¬ Co_ad_avoid0_d ω F c n q := by
     obtainₛ A, spec := ⟪t ∈ ω | Co_ad_avoid0_d(ω, F, c, n, t)⟫ via₀ K
-    obtain_dep ⟨m,mw,hm⟩ := available n nw
-    obtain_dep ⟨b,ba,min⟩ := ow.wellOrder.least A (fun x hx => ((spec x).mp hx).1) ⟨m,(spec m).mpr ⟨mw,hm⟩⟩
-    obtain_dep ⟨bw,hb⟩ := (spec b).mp ba
+    haveₛ⟨m,mw,hm⟩ := available n nw
+    haveₛ⟨b,ba,min⟩ := ow.wellOrder.least A (fun x hx => ((spec x).mp hx).1) ⟨m,(spec m).mpr ⟨mw,hm⟩⟩
+    haveₛ⟨bw,hb⟩ := (spec b).mp ba
     refine ⟨b,bw,hb,fun q qb hq => ?_⟩
     have qw := ow.transitive b bw q qb
     rcases min q ((spec q).mpr ⟨qw,hq⟩) with eq | bq
@@ -275,14 +276,14 @@ theoremₛ co_ad_diagonal_l (K) {ω F c} (hw)
   obtainₛ r, read := ⟪m ∈ ω | Co_ad_diagonal0_d(ω, F, c, m)⟫ via₀ K
   refine ⟨r,fun x hx => ((read x).mp hx).1,?_,?_⟩
   · intro n nw
-    obtain_dep ⟨m,mw,avail,min⟩ := least n nw
+    haveₛ⟨m,mw,avail,min⟩ := least n nw
     exact ⟨m,(read m).mpr ⟨mw,n,nw,avail,min⟩,avail.1⟩
   · intro y yF
     chaseₛ [schedule] at y as ⟨i,iw,yi⟩
-    obtain_dep ⟨b,bw,avail,_⟩ := least i iw
-    obtain_dep ⟨t,sb,tw⟩ := hw.1.2 b bw
+    haveₛ⟨b,bw,avail,_⟩ := least i iw
+    haveₛ⟨t,sb,tw⟩ := hw.1.2 b bw
     refine ⟨t,tw,fun m mr my => ?_⟩
-    obtain_dep ⟨mw,n,nw,hn,hmin⟩ := (read m).mp mr
+    haveₛ⟨mw,n,nw,hn,hmin⟩ := (read m).mp mr
     have ni : M.mem n i := by
       rcases ow.wellOrder.linear.compare n nw i iw with eq | ni | inn
       · exact (hn.2 y yF i iw yi (.inr (K.1.eq_of_same_members n i eq).symm) my).elim
@@ -308,7 +309,7 @@ theoremₛ co_ad_diagonal_relative_l (K : M.Models KPi) (wf) {S ω F c}
   let w : E.Domain := ⟨ω,la_ordinal_l S K tr (hw.isOrdinal kp)⟩
   let f : E.Domain := ⟨F,hF⟩
   let d : E.Domain := ⟨c,hc⟩
-  obtain_dep ⟨w',hw',_⟩ := KPi.exists_omega_l H
+  haveₛ⟨w',hw',_⟩ := KPi.exists_omega_l H
   let ρ : Env E 1 := ⟨fun _ => w',fun _ => w'⟩
   have eq : w'.val = ω := (omega0_iff_l K hw).mp
     ((omega0_sat_l kp.1 (image_env_l (M := E) (N := M) Subtype.val ρ) .newest).mp
@@ -321,7 +322,7 @@ theoremₛ co_ad_diagonal_relative_l (K : M.Models KPi) (wf) {S ω F c}
       ((fn0_sat_l kp.1 (image_env_l (M := E) (N := M) Subtype.val η) (.bound 0) (.bound 1) (.bound 2)).mpr schedule))
   obtainₛ r from co_ad_diagonal_l k ow fn (by
     intro n nw
-    obtain_dep ⟨m,mw,hm⟩ := available n.val nw
+    haveₛ⟨m,mw,hm⟩ := available n.val nw
     let m₀ : E.Domain := ⟨m,la_transitive_l S K tr w.property mw⟩
     let τ : Env E 5 := ⟨fun i => [w,f,d,n,m₀].get i,fun _ => w⟩
     exact ⟨m₀,mw,(co_ad_avoid0_sat_l k.1 τ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
@@ -344,13 +345,13 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
       M.CardinalLessOrEqual (kp_pair_l (KPi.models_iff_l.mp K).1) ω F := by
   let kp := (KPi.models_iff_l.mp K).1
   let I := kp_pair_l kp
-  obtain_dep ⟨g,hg,inj⟩ := (cut.2 α seq.1).mp hα
-  obtain_dep ⟨F,rF⟩ := rd_fun_exists_l kp .range Z Z Z
+  haveₛ⟨g,hg,inj⟩ := (cut.2 α seq.1).mp hα
+  haveₛ⟨F,rF⟩ := rd_fun_exists_l kp .range Z Z Z
   haveₛ hF := la_closed_l via []
   have rang : M.IsRangeOf I F Z := rF
   have hω := la_ordinal_l S K tr (hw.isOrdinal kp)
   have hA := la_ordinal_l S K tr seq.1
-  obtain_dep ⟨P,pr⟩ := rd_fun_exists_l kp .prod F ω F
+  haveₛ⟨P,pr⟩ := rd_fun_exists_l kp .prod F ω F
   haveₛ hP := la_closed_l via [hF]
   let φ : Delta0UnarySchema 5 := {
     code := closedₛ Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 5) <|
@@ -364,17 +365,17 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
     simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1]
     rfl
   have pars : ∀ i, La_d S (ρ.bound i) := by rowₛ
-  obtain_dep ⟨c,hc,cs⟩ := la_separation_l S K tr φ ρ pars hP
+  haveₛ⟨c,hc,cs⟩ := la_separation_l S K tr φ ρ pars hP
   have typed p (pc : M.mem p c) := (sat p).mp ((cs p).mp pc).2
   have entry y j : Rd_entry_d y j c ↔ M.mem y F ∧ M.mem j ω ∧ ∃ i, M.mem i α ∧ Rd_entry_d i y Z ∧ Rd_entry_d i j g := by
     constructor
     · rintro ⟨p,tag,pc⟩
       chaseₛ
     · rintro ⟨yF,jw,i,ia,iy,ij⟩
-      obtain_dep ⟨p,tag⟩ := I.total y j
+      haveₛ⟨p,tag⟩ := I.total y j
       exact ⟨p,tag,(cs p).mpr ⟨(pr p).mpr ⟨y,j,yF,jw,tag⟩,(sat p).mpr ⟨y,yF,j,jw,i,ia,tag,iy,ij⟩⟩⟩
   have total y (yF : M.mem y F) : ∃ j, M.mem j ω ∧ Rd_entry_d y j c := by
-    obtain_dep ⟨i,iy⟩ := (rang y).mp yF
+    haveₛ⟨i,iy⟩ := (rang y).mp yF
     chaseₛ [seq.2, entry]
   have cf : M.IsSetFunctionFromTo I c F ω := by
     refine ⟨⟨fun p pc => ?_,fun y j k yj yk => ?_⟩,
@@ -384,9 +385,9 @@ theoremₛ co_ad_count_prefix_l (K) {S ω κ α Z}
   have cz : M.IsSetInjectionFromTo I c F ω := ⟨cf,fun u v j uj vj => by
     chaseₛ [seq.2.1, inj]⟩
   have full : Fn0_d α F Z := fn0_of_function_l kp ⟨seq.2.1,seq.2.2,fun i ia => by
-    obtain_dep ⟨y,iy⟩ := (seq.2.2 i).mp ia
+    haveₛ⟨y,iy⟩ := (seq.2.2 i).mp ia
     exact ⟨y,(rang y).mpr ⟨i,iy⟩,iy⟩⟩
-  obtain_dep ⟨B,hs⟩ := res0_exists_l kp Z ω F
+  haveₛ⟨B,hs⟩ := res0_exists_l kp Z ω F
   haveₛ restr := res0_restriction_l via []
   have ff : Fn0_d ω F B := ⟨hs.2.1,fun i iw => by
     chaseₛ,
@@ -412,10 +413,10 @@ theoremₛ co_ad_pick_countable_l (K wf) (sep : Sep_schema_d M)
   dsimp only
   let kp := (KPi.models_iff_l.mp K).1
   haveₛ tr := co_parameter_seed_transitive_l via []
-  obtain_dep ⟨v,hv,next⟩ := fillₛ co_ad_diagonal_relative_l via
+  haveₛ⟨v,hv,next⟩ := co_ad_diagonal_relative_l via
     [fn0_of_function_l kp fn.1, co_ad_available_l kp wf hw fam fn (co_ad_count_cofinal_l kp wf hw fn infinite)]
-  obtain_dep ⟨R,s,r,rel,pair,least⟩ := co_ad_pick_l K wf sep ord aκ xκ seed ⟨v,hv,next⟩
-  obtain_dep ⟨O,t,_,lt,ord',pair'⟩ := fillₛ co_seed_order_in_la_l via []
+  haveₛ⟨R,s,r,rel,pair,least⟩ := co_ad_pick_l K wf sep ord aκ xκ seed ⟨v,hv,next⟩
+  haveₛ⟨O,t,_,lt,ord',pair'⟩ := co_seed_order_in_la_l via []
   have eq := co_seed_order_unique_l kp.1 ord' rel
   have e := (kp_pair_l kp).unique (eq ▸ pair') pair
   let E := la_model_l S K
@@ -426,7 +427,7 @@ theoremₛ co_ad_pick_countable_l (K wf) (sep : Sep_schema_d M)
     Env.mk.injEq .. |>.mpr ⟨by rowₛ,rfl⟩
   have h : Ja_order_least_d co_ad_next_s.toUnarySchema
       (image_env_l (M := E) (N := M) Subtype.val (co_ad_env_l w f)) S s₀.val r := env.symm ▸ least
-  obtain_dep ⟨r₀,er,hr⟩ := ja_order_least_in_la_l K wf tr co_ad_next_s (co_ad_env_l w f) s₀ h
+  haveₛ⟨r₀,er,hr⟩ := ja_order_least_in_la_l K wf tr co_ad_next_s (co_ad_env_l w f) s₀ h
   exact_pack ⟨R,s,r,rel,pair,least,s₀,r₀,rfl,er,hr⟩
 
 /-- 给定已经落在相对构造类的原前缀，从参数条款直接完成下一项，无需另给前缀计数图。 -/
@@ -437,8 +438,8 @@ theoremₛ co_ad_pick_prefix_l (K wf sep)
       Co_seed_order0_d κ a x S R ∧ KPair_d M s S R ∧ La_d S r ∧
       Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l ω F) S s r := by
   haveₛ tr := co_parameter_seed_transitive_l via [cut.1]
-  obtain_dep ⟨F,c,rF,hF,hc,fn,inf⟩ := fillₛ co_ad_count_prefix_l via []
-  obtain_dep ⟨R,s,r,order,tag,least,s₀,r₀,es,er,_⟩ :=
+  haveₛ⟨F,c,rF,hF,hc,fn,inf⟩ := co_ad_count_prefix_l via []
+  haveₛ⟨R,s,r,order,tag,least,s₀,r₀,es,er,_⟩ :=
     co_ad_pick_countable_l K wf sep hw cut.1 aκ xκ seed hF hc (fam F rF) fn inf
   exact_pack ⟨F,R,s,r,rF,order,tag,er ▸ r₀.property,least⟩
 

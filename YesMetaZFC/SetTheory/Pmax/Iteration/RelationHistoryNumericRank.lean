@@ -16,12 +16,12 @@ theoremₛ Il_numeric_rows_d.carrier_l {ω α T Q G z E N c X R C}
     (diag : It_diagram_d I ω α T Q G) (rows : Il_numeric_rows_d I ω α Q z E N)
     (root : Rd_entry_d z c Q) (src : Smdl_d I c X R) (xC : M.MemberSubset X C) (wC : M.MemberSubset ω C)
     {i d Y S} (id : Rd_entry_d i d N) (dst : Smdl_d I d Y S) : M.MemberSubset Y C := by
-  obtain_dep ⟨a,A,V,p,b,Y',S',π,row⟩ := rows.toIl_recode_rows_d.node_l Z diag ((rows.model_domain i).mpr ⟨d,id⟩)
+  haveₛ⟨a,A,V,p,b,Y',S',π,row⟩ := rows.toIl_recode_rows_d.node_l Z diag ((rows.model_domain i).mpr ⟨d,id⟩)
   have eb := rows.models.2 i b d row.new_entry id
   subst b
-  obtain_dep ⟨ey,es⟩ := smdl_unique_l I row.new_model dst
+  haveₛ⟨ey,es⟩ := smdl_unique_l I row.new_model dst
   subst Y' S'
-  obtain_dep ⟨atRoot,small⟩ := fillₛ rows.bounds .. row.archive row.old_entry row.old_model row.code dst
+  haveₛ⟨atRoot,small⟩ := rows.bounds .. row.archive row.old_entry row.old_model row.code dst
   by_cases eq : i = z
   · have ec := diag.model_function.2 z a c (eq ▸ row.old_entry) root
     chaseₛ
@@ -51,58 +51,58 @@ theoremₛ il_history_numeric_rank_l {ω α T Q G z c X R κ J H ν V}
       M.mem T V ∧ M.mem N V ∧ M.mem K V ∧ M.mem H' V ∧ M.mem C V ∧
       (∀ i d Y S, Rd_entry_d i d N → Smdl_d I d Y S → M.MemberSubset Y C) := by
   have size := il_input_rows_countable_l ZC hw diag linear zα empty root src κX JX kx steps limits sizeα sizeX
-  obtain_dep ⟨E,N,rows⟩ := il_history_numeric_rows_l ZC (z := z) hw diag size
+  haveₛ⟨E,N,rows⟩ := il_history_numeric_rows_l ZC (z := z) hw diag size
   let recode := rows.toIl_recode_rows_d
-  obtain_dep ⟨K,arrows⟩ := fillₛ il_history_recode_arrows_l via []
+  haveₛ⟨K,arrows⟩ := il_history_recode_arrows_l via []
   have new := il_recode_diagram_l Z hw diag recode arrows
-  obtain_dep ⟨m,A',R',q,e,X',R'',σ,base⟩ := recode.node_l Z diag zα
+  haveₛ⟨m,A',R',q,e,X',R'',σ,base⟩ := recode.node_l Z diag zα
   have em := diag.model_function.2 z m c base.old_entry root
   subst m
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I base.old_model src
+  haveₛ⟨ex,er⟩ := smdl_unique_l I base.old_model src
   subst A' R'
   have id := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
-  obtain_dep ⟨e',fix⟩ := id
+  haveₛ⟨e',fix⟩ := id
   subst e
-  obtain_dep ⟨H',root',steps',hread⟩ := fillₛ il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
+  haveₛ⟨H',root',steps',hread⟩ := il_recode_successors_l via [base.archive, base.code, fix κ κX, fix J JX]
   have limits' := il_recode_limits_l Z diag recode arrows limits
-  obtain_dep ⟨C,CV,xC,wC⟩ := v_joint_bound_l I rank ((src.1).mem_l M (v_transitive_l I rank) cV).1 wV
+  haveₛ⟨C,CV,xC,wC⟩ := v_joint_bound_l I rank ((src.1).mem_l M (v_transitive_l I rank) cV).1 wV
   have cap {i d A B : M.Domain} (nd : Rd_entry_d i d N) (m : Smdl_d I d A B) : M.MemberSubset A C :=
     rows.carrier_l Z diag root src xC wC nd m
   have TV := v_relation_mem_l I rank lim aV (fun p hp => by
-    obtain_dep ⟨k,l,code⟩ := diag.order.relation p hp
+    haveₛ⟨k,l,code⟩ := diag.order.relation p hp
     have h := diag.order.bound k l ⟨p,code,hp⟩
     balance [h.1, h.2])
   have NV := rows.model_rank_l Z diag root lim rank wV aV cV
-  obtain_dep ⟨F,FV,cut⟩ := v_relation_cover_l I rank lim CV
-  obtain_dep ⟨A,AV,ta,fa⟩ := v_joint_bound_l I rank TV FV
+  haveₛ⟨F,FV,cut⟩ := v_relation_cover_l I rank lim CV
+  haveₛ⟨A,AV,ta,fa⟩ := v_joint_bound_l I rank TV FV
   have KV := v_relation_mem_l I rank lim AV (fun p hp => by
-    obtain_dep ⟨r,l,code⟩ := arrows.function.1 p hp
+    haveₛ⟨r,l,code⟩ := arrows.function.1 p hp
     have rl : Rd_entry_d r l K := ⟨p,code,hp⟩
     have rt := (arrows.domain r).mpr ⟨l,rl⟩
-    obtain_dep ⟨i,j,pair⟩ := diag.order.relation r rt
+    haveₛ⟨i,j,pair⟩ := diag.order.relation r rt
     obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,pair,rt⟩
-    obtain_dep ⟨a,P,R,ia,mi⟩ := new.model_l Z iα
-    obtain_dep ⟨b,Q',S,jb,mj⟩ := new.model_l Z jα
+    haveₛ⟨a,P,R,ia,mi⟩ := new.model_l Z iα
+    haveₛ⟨b,Q',S,jb,mj⟩ := new.model_l Z jα
     haveₛ e := new.elementary .. ⟨r,pair,rl⟩ ia jb mi mj
     have lF := cut l fun q hq => by
-      obtain_dep ⟨x,y,xy⟩ := e.1.1.1.1 q hq
+      haveₛ⟨x,y,xy⟩ := e.1.1.1.1 q hq
       have xy' : Rd_entry_d x y l := ⟨q,xy,hq⟩
       exact ⟨x,cap ia mi x (by chaseₛ),y,
         cap jb mj y (by chaseₛ),xy⟩
     exact ⟨r,ta r rt,l,fa l lF,code⟩)
   obtainₛ P, pow := ⟪𝒫(C)⟫
-  obtain_dep ⟨L,LV,αL,pL⟩ := v_joint_bound_l I rank aV (fillₛ v_power_mem_l via [])
+  haveₛ⟨L,LV,αL,pL⟩ := v_joint_bound_l I rank aV (fillₛ v_power_mem_l via [])
   have HV := v_relation_mem_l I rank lim LV (fun p hp => by
-    obtain_dep ⟨i,u,code⟩ := steps'.1.1 p hp
-    obtain_dep ⟨iα,k,q,e,π,g,s,kq,qcode,ig,read⟩ := hread i u ⟨p,code,hp⟩
+    haveₛ⟨i,u,code⟩ := steps'.1.1 p hp
+    haveₛ⟨iα,k,q,e,π,g,s,kq,qcode,ig,read⟩ := hread i u ⟨p,code,hp⟩
     have kα := diag.order.ordinal.transitive i iα k s.predecessor_mem
-    obtain_dep ⟨m,B,T₀,q',e',B',T₁,π',node⟩ := recode.node_l Z diag kα
+    haveₛ⟨m,B,T₀,q',e',B',T₁,π',node⟩ := recode.node_l Z diag kα
     have eq := rows.archives.2 k q q' kq node.archive
     subst q
     have ep := (kpair_injective_l M qcode node.code).2
     subst π
     have uP := (pow u).mpr (fun x hx => by
-      obtain_dep ⟨y,_,yx⟩ := (read x).mp hx
+      haveₛ⟨y,_,yx⟩ := (read x).mp hx
       exact cap node.new_entry node.new_model x (by chaseₛ [node.bij.1.1]))
     exact ⟨i,αL i iα,u,pL u uP,code⟩)
   balance via []
@@ -119,41 +119,40 @@ theoremₛ il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V}
       Rd_entry_d i d' N ∧ Smdl_d I d' Y' S' ∧ It_map_d K z i j' ∧ Rd_entry_d a b' j' ∧
       Il_descent0_d ω Y' S' b' f' ∧
       M.mem T V ∧ M.mem N V ∧ M.mem K V ∧ M.mem H' V ∧ M.mem b' V ∧ M.mem f' V := by
-  obtain_dep ⟨E,N,K,H',C,rows,arrows,new,root',steps',limits',TV,NV,KV,HV,CV,cap⟩ :=
-    (fillₛ il_history_numeric_rank_l via [])
+  haveₛ⟨E,N,K,H',C,rows,arrows,new,root',steps',limits',TV,NV,KV,HV,CV,cap⟩ := il_history_numeric_rank_l via []
   let recode := rows.toIl_recode_rows_d
-  obtain_dep ⟨m,A',R',q,e,X',R'',σ,base⟩ := recode.node_l Z diag zα
+  haveₛ⟨m,A',R',q,e,X',R'',σ,base⟩ := recode.node_l Z diag zα
   have em := diag.model_function.2 z m c base.old_entry root
   subst m
-  obtain_dep ⟨ex,er⟩ := smdl_unique_l I base.old_model src
+  haveₛ⟨ex,er⟩ := smdl_unique_l I base.old_model src
   subst A' R'
-  obtain_dep ⟨e',fix⟩ := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
+  haveₛ⟨e',fix⟩ := (fillₛ rows.bounds via [base.archive, base.code, base.new_model]).1 rfl
   subst e
   have iα := (diag.order.bound z i (diag.map_bound_l Z ij)).2
-  obtain_dep ⟨m,A',R',p,d',Y',S',π,row⟩ := recode.node_l Z diag iα
+  haveₛ⟨m,A',R',p,d',Y',S',π,row⟩ := recode.node_l Z diag iα
   have em := diag.model_function.2 i m d row.old_entry id
   subst m
-  obtain_dep ⟨ey,er⟩ := smdl_unique_l I row.old_model dst
+  haveₛ⟨ey,er⟩ := smdl_unique_l I row.old_model dst
   subst A' R'
   haveₛ old := diag.elementary via []
   chaseₛ [row.bij] at b as ⟨b',bY,bb⟩
-  obtain_dep ⟨j',ij'⟩ := arrows.image_edge_l Z diag.map_domain ij
+  haveₛ⟨j',ij'⟩ := arrows.image_edge_l Z diag.map_domain ij
   haveₛ jtest := arrows.read via [base.archive, row.archive, base.code, row.code]
   have ab' := (jtest.2 a b').mpr ⟨a,b,fix a (by chaseₛ),ab,bb⟩
   obtainₛ f', fn, read := ⟪π ∘ f⟫ via (fn0_function_l kp bad.1), row.bij.1.1
   have descent : Il_descent0_d ω Y' S' b' f' := by
     refine ⟨fn0_of_function_l kp fn,?_,?_⟩
     · intro k kω x xY kx
-      obtain_dep ⟨_,v,kv,vx⟩ := (read k x).mp kx
+      haveₛ⟨_,v,kv,vx⟩ := (read k x).mp kx
       exact (row.elem.relation_l I Z hw dst row.new_model vx bb).mp (bad.2.1 k kω v (bad.1.bound_l kv).2 kv)
     · intro k kω l lω kl x xY y yY kx ly
-      obtain_dep ⟨_,u,ku,ux⟩ := (read k x).mp kx
-      obtain_dep ⟨_,v,lv,vy⟩ := (read l y).mp ly
+      haveₛ⟨_,u,ku,ux⟩ := (read k x).mp kx
+      haveₛ⟨_,v,lv,vy⟩ := (read l y).mp ly
       exact (row.elem.relation_l I Z hw dst row.new_model vy ux).mp
         (bad.2.2 k kω l lω kl u (bad.1.bound_l ku).2 v (bad.1.bound_l lv).2 ku lv)
-  obtain_dep ⟨W,WV,ww,cw⟩ := v_joint_bound_l I rank wV CV
+  haveₛ⟨W,WV,ww,cw⟩ := v_joint_bound_l I rank wV CV
   have fV := v_relation_mem_l I rank lim WV (fun p hp => by
-    obtain_dep ⟨n,x,px⟩ := fn.1.1 p hp
+    haveₛ⟨n,x,px⟩ := fn.1.1 p hp
     have entry : Rd_entry_d n x f' := ⟨p,px,hp⟩
     exact ⟨n,ww n (fn.input_mem_of_pairMember entry),x,
       cw x (cap i d' Y' S' row.new_entry row.new_model x (by chaseₛ)),px⟩)

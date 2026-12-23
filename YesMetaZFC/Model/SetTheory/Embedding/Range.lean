@@ -18,10 +18,10 @@ private theoremₛ smap_comp_of_graph_l {ω c d e X Y Z j k l}
       ∃ v, M.IsSetFunctionFromTo I v ω Y ∧ Smap_assign_d I ω j f v) : Smap_d I ω c e X Z l := by
   have inj x y z (hx : M.PairMember I x z l) (hy : M.PairMember I y z l) : x = y := by
     chaseₛ
-  obtain_dep ⟨C, hC, read⟩ := h.2
-  obtain_dep ⟨D, hD, next⟩ := g.2
+  haveₛ⟨C, hC, read⟩ := h.2
+  haveₛ⟨D, hD, next⟩ := g.2
   refine ⟨⟨hl, inj⟩, C, hC, fun a f u ha hf hu hfu => ?_⟩
-  obtain_dep ⟨v, hv, assign⟩ := lift f hf
+  haveₛ⟨v, hv, assign⟩ := lift f hf
   have compose : Smap_assign_d I ω k v u := by
     intro i hi y z hiy hyz
     chaseₛ [hf] at i as ⟨x, hx, hix⟩
@@ -60,10 +60,10 @@ theoremₛ smap_factor_l (hZF) {ω c d e X Y Z f g j}
     Smap_d I ω c d X Y f := by
   have inj a b y (ha : M.PairMember I a y f) (hb : M.PairMember I b y f) : a = b := by
     balance [hg.1.2, comm] via [hj.1.1.2.2 y (hf.output_mem_of_pairMember ha)]
-  obtain_dep ⟨C, hC, read⟩ := hg.2
-  obtain_dep ⟨D, hD, next⟩ := hj.2
+  haveₛ⟨C, hC, read⟩ := hg.2
+  haveₛ⟨D, hD, next⟩ := hj.2
   refine ⟨⟨hf, inj⟩, C, hC, fun a t s ha ht hs assign => ?_⟩
-  obtain_dep ⟨u, hu, su⟩ := smap_assign_exists_l I hZF hj.1.1 hs
+  haveₛ⟨u, hu, su⟩ := smap_assign_exists_l I hZF hj.1.1 hs
   have tu : Smap_assign_d I ω g t u := by
     intro i hi x z hix hxz
     chaseₛ [hf] at x as ⟨y, hy, hxy⟩
@@ -99,7 +99,7 @@ theoremₛ smap_same_range_l {ω X C N Y b c d R S f i g k}
   case value =>
     intro E hE
     chaseₛ [hg] at E as ⟨y, _, hEy⟩
-    obtain_dep ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
+    haveₛ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
     refine ⟨z, by chaseₛ, ⟨y, hEy, hzy⟩, ?_⟩
     chaseₛ
   have bij : M.IsSetBijectionFromTo I e C N := by
@@ -108,7 +108,7 @@ theoremₛ smap_same_range_l {ω X C N Y b c d R S f i g k}
     · chaseₛ
   have elem := smap_of_iso_l I hZF hω hc hd bij (fun E H z w hEz hHw => by
     balance via [])
-  obtain_dep ⟨i', hi', cs⟩ := smap_comp_l I hZF hf elem
+  haveₛ⟨i', hi', cs⟩ := smap_comp_l I hZF hf elem
   chaseₛ [cs, spec, comm] as eq : i' = i
   exact eq ▸ hi'
 

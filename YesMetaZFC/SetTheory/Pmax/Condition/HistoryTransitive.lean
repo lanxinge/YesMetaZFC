@@ -56,13 +56,13 @@ theoremₛ Co_trans_history_d.tail_critical_l
     (step : ∃ W, Il_succ_d I ω b B S η I₀ W d D U f) :
     Rd_entry_d η η t ∧ ∀ K, Rd_entry_d κ K g → M.mem η K := by
   have jα := jl.elim (fun e => e.symm ▸ lf) (fun jh => a.diagram.order.ordinal.transitive l lf j jh)
-  obtain_dep ⟨_,succ⟩ := step
+  haveₛ⟨_,succ⟩ := step
   have fm := (succ.arrow_l Z).2
   haveₛ tm := a.diagram.elementary via [next.1, last.1]
   chaseₛ [fm.1, row.kappa_mem] at η as ⟨η',h,kk⟩
   have move := (il_succ_critical_read_l Z hw row.model next row.transitive trD row.kappa_mem row.ideal_mem
     row.kp row.theory row.uniform wf row.limit row.bounded row.normal succ).2.2.1 η' kk
-  obtain_dep ⟨u,zu⟩ := a.root_leg_l Z zero jα
+  haveₛ⟨u,zu⟩ := a.root_leg_l Z zero jα
   haveₛ ku := a.diagram.comp .. ri fi zu κ η η' kr kk
   have fix := co_history_tail_fixed_l Z wf hw zero a.diagram a.linear a.steps a.limits
     (fun _ _ i => a.model_l Z i) root a.first jd next trD zu ku l lf jl t tj η move
@@ -78,7 +78,7 @@ theoremₛ Co_trans_history_d.critical_lt_l {X R P i l f g η K}
     (fη : Rd_entry_d κ η f) (gK : Rd_entry_d κ K g) : M.mem η K := by
   have ol := a.diagram.order.ordinal.mem lf
   have iα := a.diagram.order.ordinal.transitive l lf i il
-  obtain_dep ⟨j,oj,sj⟩ := KP.ordinal_successor_l k (ol.mem il)
+  haveₛ⟨j,oj,sj⟩ := KP.ordinal_successor_l k (ol.mem il)
   have jl : j = l ∨ M.mem j l := by
     rcases oj.trichotomy Z.1 ol (KP.difference_exists_d k) (KP.intersection_exists_d k j l) with eq | jl | lj
     · exact .inl (Z.1.eq_of_same_members j l eq)
@@ -87,16 +87,16 @@ theoremₛ Co_trans_history_d.critical_lt_l {X R P i l f g η K}
       · exact (KP.mem_irrefl_d k l (ol.transitive i il l li)).elim
       · exact (KP.mem_irrefl_d k i (Z.1.eq_of_same_members l i eq ▸ il)).elim
   have jα := jl.elim (fun eq => eq.symm ▸ lf) (fun jr => a.diagram.order.ordinal.transitive l lf j jr)
-  obtain_dep ⟨b,B,S,ib,trB,m⟩ := a.rows i iα
-  obtain_dep ⟨d,D,U,jd,trD,next⟩ := a.rows j jα
-  obtain_dep ⟨e,E,V,le,_,last⟩ := a.rows l lf
+  haveₛ⟨b,B,S,ib,trB,m⟩ := a.rows i iα
+  haveₛ⟨d,D,U,jd,trD,next⟩ := a.rows j jα
+  haveₛ⟨e,E,V,le,_,last⟩ := a.rows l lf
   haveₛ fm := a.diagram.elementary via [a.first, root.model.1, m.1]
-  obtain_dep ⟨η',I₀,_,kk,ji,_,row⟩ := root.image_l Z hw trB m fm
+  haveₛ⟨η',I₀,_,kk,ji,_,row⟩ := root.image_l Z hw trB m fm
   have eq := fm.1.1.1.2 κ η' η kk fη
   subst η'
-  obtain_dep ⟨r,ir⟩ := a.leg_l Z jα (.inr sj.predecessor_mem)
-  obtain_dep ⟨t,jt⟩ := a.leg_l Z lf jl
-  obtain_dep ⟨H,_,steps⟩ := a.steps.2 j i jα sj
+  haveₛ⟨r,ir⟩ := a.leg_l Z jα (.inr sj.predecessor_mem)
+  haveₛ⟨t,jt⟩ := a.leg_l Z lf jl
+  haveₛ⟨H,_,steps⟩ := a.steps.2 j i jα sj
   haveₛ succ := steps via [m.1, next.1]
   exact (a.tail_critical_l Z wf hw zero root row zf fη jd le next trD last jl lf ir jt zg ⟨H,succ⟩).2 K gK
 

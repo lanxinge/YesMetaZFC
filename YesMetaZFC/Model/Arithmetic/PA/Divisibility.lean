@@ -38,7 +38,7 @@ theoremₛ exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
     · balance [dvd_mul_m, (hcd d hd ((lt_succ_m (PA.qf_models_m hPA)).mp hdn))]
 
 theoremₛ bounded_m (n b : num_l ℳ) : ∃ c, lt_l b c ∧ common_l n c := by
-  obtain_dep ⟨c, hc, hcd⟩ := exists_m hPA n
+  haveₛ⟨c, hc, hcd⟩ := exists_m hPA n
   have hb := mul_le_mul_right_m (PA.qf_models_m hPA) (succ_l b) hc
   rw [one_mul_m (PA.qf_models_m hPA)] at hb
   exact ⟨mul_l c (succ_l b), hb, le_lt_trans_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) b) hb,

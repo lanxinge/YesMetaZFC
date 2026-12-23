@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.HereditaryAlgebra
 import YesMetaZFC.Model.Forcing.Order.QueryContext
 import YesMetaZFC.SetTheory.Stationary.CountableSharpTreeRoot
 import YesMetaZFC.SetTheory.LargeCardinal.Game.ShiftedProjection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableSharpTreeNames
 /-! # 初始树的小传递源覆盖扩张中的全部实数名 -/
@@ -21,14 +22,14 @@ private theoremₛ ck_bound_hereditary_l {ω κ H P b D τ}
   have tr := ZF.h_transitive_l I Z hH
   obtainₛ X, prod := ⟪D × P⟫ using I
   have xH := ZFC.h_product_l zC hw reg above hH dH pH prod
-  obtain_dep ⟨μ,hμ,small⟩ := ZF.hmem_size_l I Z ((hH X).mp xH)
+  haveₛ⟨μ,hμ,small⟩ := ZF.hmem_size_l I Z ((hH X).mp xH)
   have complete v (hv : M.mem v τ) : ∃ w, M.mem w X ∧ (∃ s p d, KPair_d M v s p ∧ KPair_d M w d p ∧ Check_d M b d s) := by
-    obtain_dep ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
-    obtain_dep ⟨w,dp⟩ := (I).total d p
+    haveₛ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
+    haveₛ⟨w,dp⟩ := (I).total d p
     exact ⟨w,(prod w).mpr ⟨d,hd,p,hp,dp⟩,⟨s,p,d,sp,dp,check⟩⟩
   have unique v w w' (h : ∃ s p d, KPair_d M v s p ∧ KPair_d M w d p ∧ Check_d M b d s) (h' : ∃ s p d, KPair_d M v s p ∧ KPair_d M w' d p ∧ Check_d M b d s) : w = w' := by
-    obtain_dep ⟨s,p,d,sp,dp,ds⟩ := h
-    obtain_dep ⟨s',p',d',sp',dp',ds'⟩ := h'
+    haveₛ⟨s,p,d,sp,dp,ds⟩ := h
+    haveₛ⟨s',p',d',sp',dp',ds'⟩ := h'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M sp sp'
     have eq := check_injective_l M Z.1 (check_ind_l M Z) (KP.exists_pair (ZF.modelsKP Z)) b d d' s ds ds'
     exact (I).unique dp (eq.symm ▸ dp')
@@ -36,15 +37,15 @@ private theoremₛ ck_bound_hereditary_l {ω κ H P b D τ}
   case bound => exact fun v w hv h => (complete v hv).elim fun w' h' => unique v w' w h'.2 h ▸ h'.1
   have inj : M.IsSetInjectionFromTo I F τ X := ⟨fn,by
     intro v v' w vw vw'
-    obtain_dep ⟨s,p,d,sp,dp,ds⟩ := ((edges v w).mp vw).2
-    obtain_dep ⟨s',p',d',sp',dp',ds'⟩ := ((edges v' w).mp vw').2
+    haveₛ⟨s,p,d,sp,dp,ds⟩ := ((edges v w).mp vw).2
+    haveₛ⟨s',p',d',sp',dp',ds'⟩ := ((edges v' w).mp vw').2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M dp dp'
     have eq := check_unique_l M Z.1 (check_ind_l M Z) b d s s' ds ds'
     exact (I).unique sp (eq.symm ▸ sp')⟩
   obtainₛ G from small
   apply ZFC.h_small_closed_l I zC hw reg above hH ?_ hμ (ZF.exists_compositionInjection Z I inj hG)
   intro v hv
-  obtain_dep ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
+  haveₛ⟨s,p,d,sp,hp,hd,check⟩ := name v hv
   balance [ZFC.h_kpair_l, (ready d s hd check), (tr P pH p hp)]
 
 /-- 规范检查名及原小力迫的规范子集名字都保留遗传小性，整个名字库的幂集大小无须受界。 -/
@@ -63,7 +64,7 @@ theoremₛ ck_bound_small_l ..
     apply ck_bound_hereditary_l zC hw reg above hH pH hx
       (fun d s hd ds => (sat d).mp (ih d hd) (tr x hx d hd) s ds)
     intro v hv
-    obtain_dep ⟨d,s,hd,ds,pair⟩ := (check_mem_l M Z.1 (check_ind_l M Z) ct v).mp hv
+    haveₛ⟨d,s,hd,ds,pair⟩ := (check_mem_l M Z.1 (check_ind_l M Z) ct v).mp hv
     balance via []))
   exact ck_bound_hereditary_l zC hw reg above hH pH dH
     (fun d s hd ds => (sat d).mp (ready d) (tr D dH d hd) s ds) name
@@ -95,21 +96,21 @@ theoremₛ Smem_d.hereditary_real_names_l {ω κ H c X R}
   let ZW := preserves_zf_l O' Z gen
   obtainₛ b from g.inhabited
   have hbP := (gen.proper b.val hb).1
-  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O' Z gen hb
+  haveₛ⟨j,jc,jf,ji⟩ := check_map_l O' Z gen hb
   have eq : j = k := funext fun a => (gval_check_map_l O' Z gen hb j jc a (k a)).mp (ground a)
   subst j
   obtainₛ D, square := ⟪w × w⟫ using (kp_pair_l (ZF.modelsKP native))
   have sq := image_product_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) Subtype.val inj full square
   haveₛ wH := ZF.h_ordinal_l via [Z, reg.isLimitOrdinal]
   have dH := ZFC.h_product_l zC hw reg above hered wH wH sq
-  obtain_dep ⟨A,pool⟩ := ck_pool_exists_l Z hbP D.val
-  obtain_dep ⟨t,check,_,_⟩ := zf_check_l M Z hbP D.val
+  haveₛ⟨A,pool⟩ := ck_pool_exists_l Z hbP D.val
+  haveₛ⟨t,check,_,_⟩ := zf_check_l M Z hbP D.val
   have sqW := image_product_l (hEN := ZW.1) (hPN := KP.exists_pair (ZF.modelsKP ZW)) k ji jf sq
   refine ⟨g,fun x real => ?_⟩
   have sub : W.MemberSubset x (k D.val) := by
     intro v hv
     balance via [real.1 v hv, sqW]
-  obtain_dep ⟨τ,hτ,value⟩ := pool.represent_l Z O' hbP check gen (jc D.val t check) sub
+  haveₛ⟨τ,hτ,value⟩ := pool.represent_l Z O' hbP check gen (jc D.val t check) sub
   have bounded := (pool τ).mp hτ
   let τ₀ : N.Domain := ⟨τ,by balance [contains, ck_bound_small_l]⟩
   have boundN := (image_ck_bound_l native Z Subtype.val inj full).mpr (show Ck_bound_d P.val b.val D.val τ₀.val from bounded)
@@ -167,7 +168,7 @@ theoremₛ Nr_link_d.hereditary_cover_l
   let zWC := preserves_zfc_l O' zC gen
   let ZW := ZFC.models_zf_l zWC
   haveₛ hw' := image_omega_kp_l via [Z, ZF.modelsKP ZW]
-  obtain_dep ⟨source',trans',native',U,_,e,point,_,elem,trace,g,values⟩ :=
+  haveₛ⟨source',trans',native',U,_,e,point,_,elem,trace,g,values⟩ :=
     Smem_d.extension_source_l Z source trans native O gen j ji jf ground
   let N' := smdl_structure_l (kp_pair_l (ZF.modelsKP ZW)) (R := j R) source'.1.2.1
   let f : N.Domain → N'.Domain := fun a => ⟨j a.val,(image_member_l j ji jf).mpr a.property⟩
@@ -184,7 +185,7 @@ theoremₛ Nr_link_d.hereditary_cover_l
   dsimp only
   intro x real
   obtain ⟨τ,named⟩ := names x real
-  obtain_dep ⟨N,cN,RN,H',q,q',h',t',z',v',s',w',B,π,h,cB,RB,P',V',U',fq',branch',cols,_,_,_,collapse,ev,hp,_⟩ :=
+  haveₛ⟨N,cN,RN,H',q,q',h',t',z',v',s',w',B,π,h,cB,RB,P',V',U',fq',branch',cols,_,_,_,collapse,ev,hp,_⟩ :=
     link'.complete_l zWC source' trans' (f ω) (f P) (f V) (f p₀) (f b₀) (f τ)
       hw' certificate' O'' g sh' gn' joint' params' ((trace p₀).mpr g₀) ((trace b₀).mpr gb)
       real (values ω τ x named)
@@ -193,7 +194,7 @@ theoremₛ Nr_link_d.hereditary_cover_l
   constructor
   · rintro ⟨z,iz,zv⟩
     have hz := fq'.output_mem_of_pairMember iz
-    obtain_dep ⟨a,_,t,_,pair⟩ := (link'.tree.letters.product z).mp hz
+    haveₛ⟨a,_,t,_,pair⟩ := (link'.tree.letters.product z).mp hz
     have za := (link'.tree.letters.read z a t hz pair).1
     have eq := link'.tree.letters.query.1.2 z a v za zv
     exact ⟨z,t,iz,eq ▸ pair⟩
@@ -214,15 +215,15 @@ theoremₛ cr_initial_tree_core_l {κ H c X R B}
         ∀ x : W.Domain, Fn0_d (j ω.val) (j ω.val) x →
           ∃ q, Fn0_d (j ω.val) (j Y) q ∧ Branch_d (j L) (j A) q ∧
             ∀ i v, Entry_d W i v x ↔ ∃ z t, Entry_d W i z q ∧ KPair_d W z v t := by
-  obtain_dep ⟨C,registered,_⟩ := jt_params_l Z hw P.property V.property params
-  obtain_dep ⟨o,empty,_⟩ := hw.1.1
+  haveₛ⟨C,registered,_⟩ := jt_params_l Z hw P.property V.property params
+  haveₛ⟨o,empty,_⟩ := hw.1.1
   have em : M.CardinalLessOrEqual I o ω.val := ZF.exists_inclusionInjection Z I (fun a ha => (empty a ha).elim)
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,sh,_⟩ := sh_tree_exists_l zC hw source.1
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,sh,_⟩ := sh_tree_exists_l zC hw source.1
     (fun a ha => (empty a ha).elim) em
-  obtain_dep ⟨_,_,_,_,_,_,_,_,gn⟩ := gn_tree_exists_l Z hw X P.val V.val
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,joint⟩ := jt_tree_l Z (C := C) hw sh.left gn.left gn.right gn.condition
+  haveₛ⟨_,_,_,_,_,_,_,_,gn⟩ := gn_tree_exists_l Z hw X P.val V.val
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,joint⟩ := jt_tree_l Z (C := C) hw sh.left gn.left gn.right gn.condition
     sh.sequences gn.sequences sh.tree gn.tree
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,Y,_,_,L,A,link⟩ := nr_link_l Z hw joint V.val
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,Y,_,_,L,A,link⟩ := nr_link_l Z hw joint V.val
   refine_pack ⟨Y,L,A,link.tree.sequences,link.tree.tree,?_⟩
   intro G gen j ground
   obtainₛ p from gen.inhabited
@@ -231,12 +232,12 @@ theoremₛ cr_initial_tree_core_l {κ H c X R B}
   let native := ZFC.models_zf_l (certificate.native_l I Z hw)
   let O' := image_cond_order_l (ZF.modelsKP native) Z.1 Subtype.val (fun _ _ eq => Subtype.ext eq)
     (smem_full_l I source trans) O
-  obtain_dep ⟨k,kc,jf,ji⟩ := check_map_l O' Z gen hp
+  haveₛ⟨k,kc,jf,ji⟩ := check_map_l O' Z gen hp
   have eq : k = j := funext fun a => (gval_check_map_l O' Z gen hp k kc a (j a)).mp (ground a)
   subst k
   dsimp only
   intro x real
-  obtain_dep ⟨q,qf,qb,read,_⟩ := link.hereditary_cover_l zC source trans ω P V p₀ p₀ hw certificate
+  haveₛ⟨q,qf,qb,read,_⟩ := link.hereditary_cover_l zC source trans ω P V p₀ p₀ hw certificate
     reg above hered contains pH O gen hp hp j ji jf ground sh gn joint registered x real
   balance via []
 
@@ -273,24 +274,24 @@ theoremₛ cr_signed_extension_cover_l
   let W := extension_l M Z P.val V.val P.val G
   let G₀ : N.Domain → Prop := G ∘ Subtype.val
   let U := extension_l N native P V P G₀
-  obtain_dep ⟨g,names⟩ := Smem_d.hereditary_real_names_l zC hw reg above hered source trans contains native pH
+  haveₛ⟨g,names⟩ := Smem_d.hereditary_real_names_l zC hw reg above hered source trans contains native pH
     ω.property O gen j ground
   obtainₛ b from g.inhabited
-  obtain_dep ⟨j₀,checks,jf,ji⟩ := check_map_l O' Z gen hb
+  haveₛ⟨j₀,checks,jf,ji⟩ := check_map_l O' Z gen hb
   have eq : j₀ = j := funext fun a => (gval_check_map_l O' Z gen hb j₀ checks a (j a)).mp (ground a)
   subst j₀
   dsimp only
   intro x real
-  obtain_dep ⟨τ, k, y, value, check, typed, graph⟩ := names x real
-  obtain_dep ⟨z,zv⟩ := name_value_l (R := V) (z := P) (U := G₀) name
+  haveₛ⟨τ, k, y, value, check, typed, graph⟩ := names x real
+  haveₛ⟨z,zv⟩ := name_value_l (R := V) (z := P) (U := G₀) name
   let ρ : Env U 4 := ⟨fun i => [z,k ω,k a₀,y].get i,fun _ => z⟩
   let ZU := preserves_zf_l O native g
   have branch (s : Bool) (B : M.Domain) (tree : Qs_tree_d Z (cr_tree_root_m s) link.tree σ.val a₀.val B)
       (sat : Formula.satisfies ρ (cr_tree_root_m s)) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP ZW)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j B) x := by
-    obtain_dep ⟨p,hp,force⟩ := (qs_truth_l native O g (cr_tree_root_closed_l s) (ω := ω) (a := a₀)
+    haveₛ⟨p,hp,force⟩ := (qs_truth_l native O g (cr_tree_root_closed_l s) (ω := ω) (a := a₀)
       hb k check zv value).mpr sat
-    obtain_dep ⟨q,fq,br,read⟩ := tree.extension_complete_l zC (cr_tree_root_closed_l s) source trans ω P V σ a₀ p b τ
+    haveₛ⟨q,fq,br,read⟩ := tree.extension_complete_l zC (cr_tree_root_closed_l s) source trans ω P V σ a₀ p b τ
       hw certificate O gen j ji jf ground sh gn joint link params hp hb real ⟨k,y,value,check,typed,graph⟩ name force
     exact ⟨q,by balance [fn0_function_l] ,br,⟨by balance [fn0_function_l] ,read⟩⟩
   by_cases hx : Cr_real_query_d ZU (k ω) (k a₀) y

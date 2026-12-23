@@ -27,14 +27,14 @@ theoremₛ sc_uniform_of_schema_l (wf : WellFounded M.mem) {ω c X R D} (hw : M.
   have ext := smem_ext_l I src.1 src.2 tr Z.1
   apply (sc_uniform_mem_l I Z.1 tr src dX).mpr
   intro E F n r i j f A space program hr hi hj _ hf hA sub total
-  obtain_dep ⟨m,ψ,ρ,test⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space program hr hi hj hf
+  haveₛ⟨m,ψ,ρ,test⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space program hr hi hj hf
   let A₀ : L.Domain := ⟨A,hA⟩
   let D₀ : L.Domain := ⟨D,dX⟩
   have sub₀ : L.MemberSubset A₀ D₀ := fun x hx => (mem x D₀).mpr (sub x.val ((mem x A₀).mp hx))
   have total₀ x (hx : L.mem x A₀) : ∃ y, ψ.denote ρ x y := by
-    obtain_dep ⟨y,hy,ty⟩ := total x.val ((mem x A₀).mp hx)
+    haveₛ⟨y,hy,ty⟩ := total x.val ((mem x A₀).mp hx)
     exact ⟨⟨y,hy⟩,(test x ⟨y,hy⟩).mp ty⟩
-  obtain_dep ⟨B,C,sel,select⟩ := un ψ ρ A₀ sub₀ total₀
+  haveₛ⟨B,C,sel,select⟩ := un ψ ρ A₀ sub₀ total₀
   have f₀ := (smem_fn0_l I Z.1 src tr A₀ C B).mp sel
   refine_pack ⟨B.val,C.val,B.property,C.property,f₀,fun x y xy => ?_⟩
   let x₀ : L.Domain := ⟨x,tr A hA x (f₀.bound_l xy).1⟩
@@ -57,8 +57,7 @@ theoremₛ Sc_uniform_d.delta_l {ω c X R D A} (hw src tr) (dx : M.mem D X) (sel
   let N := smdl_structure_l I (R := R) src.1.2.1
   let η : Env N m := ⟨fun i => ⟨ρ.bound i,par i⟩,fun _ => ⟨A,ax⟩⟩
   obtainₛ E,space := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨F,n,r,i,j,g,prog,hr,hi,hj,ne,hg,read⟩ :=
-    sbin_compile_l Z hw src.1 space φ.toBinarySchema η
+  haveₛ⟨F,n,r,i,j,g,prog,hr,hi,hj,ne,hg,read⟩ := sbin_compile_l Z hw src.1 space φ.toBinarySchema η
   have test x y (xx : M.mem x X) (yx : M.mem y X) :
       Sbin_d I X R E F n r i j g x y ↔ φ.toBinarySchema.denote ρ x y := by
     apply (read ⟨x,xx⟩ ⟨y,yx⟩).trans
@@ -66,7 +65,7 @@ theoremₛ Sc_uniform_d.delta_l {ω c X R D A} (hw src tr) (dx : M.mem D X) (sel
     apply (smem_delta_image_l I src tr φ.delta0 ((η.push ⟨x,xx⟩).push ⟨y,yx⟩)).trans
     apply Iff.trans _ (BinarySchema.denote_iff φ.toBinarySchema ρ x y).symm
     exact Formula.closed_env_l _ φ.code.closed (by rowₛ)
-  obtain_dep ⟨f,B,fx,bx,fn,law⟩ := (sc_uniform_mem_l I Z.1 tr src dx).mp sel
+  haveₛ⟨f,B,fx,bx,fn,law⟩ := (sc_uniform_mem_l I Z.1 tr src dx).mp sel
     E F n r i j g A space prog hr hi hj ne hg ax sub fun x xa =>
       (total x xa).imp fun y h => ⟨h.1,(test x y (tr A ax x xa) h.1).mpr h.2⟩
   exact ⟨f,B,fx,bx,fn,fun x y xy =>

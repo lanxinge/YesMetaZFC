@@ -62,7 +62,7 @@ theoremₛ Dj_first_d.pull_l
   refine ⟨(front s rp).1,localFirst.2.1,?_,?_⟩
   · intro x xs
     let a : N.Domain := ⟨x,h.trans S u.property x xs⟩
-    obtain_dep ⟨y,xy⟩ := h.value_l a.property
+    haveₛ⟨y,xy⟩ := h.value_l a.property
     have ap : N.mem a p := (h.mem_l Z hw xy pq).mpr (sub y ((h.mem_l Z hw xy mv).mp xs))
     exact (pool.order_l C hw h basis pq le ap rp).mp (localFirst.2.2.1 a xs)
   · intro x short lt

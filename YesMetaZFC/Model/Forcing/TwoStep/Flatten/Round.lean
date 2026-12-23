@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.TwoStep.Flatten.Construction
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Forcing
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RoundSyntax
 /-! # 名称摊平后求值还原的内部归纳公式
@@ -101,7 +102,7 @@ theoremₛ flat_round_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
   let hPair := KP.exists_pair (ZF.modelsKP hZF)
   have hEN := preserves_zf_l O hZF hU
   have refl (r : (E).Domain) (hr : r ∈ Q) : Entry_d E r r D := by
-    obtain_dep ⟨c, p, s, hc, hp, hcp, hs⟩ := (fillₛ two_step_fiber_l via [r]).mp hr
+    haveₛ⟨c, p, s, hc, hp, hcp, hs⟩ := (fillₛ two_step_fiber_l via [r]).mp hr
     exact (rel_force_truth_l O hZF hU hs hs hT).mp ⟨p, hp, ((fillₛ two_step_le_l via []).mp (L.refl c hc)).2⟩
   have child {y fy ty} {v w : (E).Domain} (hy : Entry_path_d M 3 x y)
       (hfy : Flat_d M B R z C y fy) (hty : Curry_d M B C fy ty)
@@ -112,23 +113,22 @@ theoremₛ flat_round_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
   apply (eq_force_unfold_l E hEN ha (fillₛ curry_second_name_l via [flat_name_l M hZF hf])).mpr
   refine ⟨hq, ?_, ?_⟩
   · intro v w hvw r hr hrw
-    obtain_dep ⟨y, hy, hyv⟩ := qval_entry_path_l O hZF hU hxa hvw
-    obtain_dep ⟨c, p, s, hc, hp, hcp, hsw⟩ := (fillₛ two_step_fiber_l via [w]).mp (name_entry_l E ha hvw).2
-    obtain_dep ⟨j, hj, hjp, hfRel⟩ := fillₛ rel_force_below_l via [hp, hvw]
-    obtain_dep ⟨c', hcj, hc'⟩ := fillₛ two_step_lift_l via [qval_name_l hT]
+    haveₛ⟨y, hy, hyv⟩ := qval_entry_path_l O hZF hU hxa hvw
+    haveₛ⟨c, p, s, hc, hp, hcp, hsw⟩ := (fillₛ two_step_fiber_l via [w]).mp (name_entry_l E ha hvw).2
+    haveₛ⟨j, hj, hjp, hfRel⟩ := rel_force_below_l via [hp, hvw]
+    haveₛ⟨c', hcj, hc'⟩ := two_step_lift_l via [qval_name_l hT]
     obtainₛ fy from flat_exists_l M hZF B R z C y
-    obtain_dep ⟨ty, hty, htyN, _⟩ := two_step_curry_l M hZF h fy
-    obtain_dep ⟨v', htv⟩ := name_value_l (R := R) (z := z) (U := U) htyN
+    haveₛ⟨ty, hty, htyN, _⟩ := two_step_curry_l M hZF h fy
+    haveₛ⟨v', htv⟩ := name_value_l (R := R) (z := z) (U := U) htyN
     have hfc := (flat_entry_l M hZF.1 hI hPair hf fy c').mpr ⟨y, j, s, hy, hc'.1, hcj, hfRel, hfy⟩
     have hv'w := (curry_val_entry_l O hZF hU h ht htd).mpr ⟨fy, c', ty, j, s, hfc, hc'.1, hcj, hj, hty, htv, hsw⟩
     exact_pack ⟨r, v', w, ⟨hr.1, hr.2.1, refl r hr.1⟩, hv'w, hrw,
       child hy hfy hty hyv htv (name_entry_l E ha hvw).1 r hr.1⟩
   · intro v w hvw r hr hrw
-    obtain_dep ⟨fy, c, ty, p, s, hfc, hc, hcp, hp, hty, htv, hsw⟩ :=
-      (curry_val_entry_l O hZF hU h ht htd).mp hvw
-    obtain_dep ⟨y, p', s', hy, _, hcp', hfRel, hfy⟩ := (flat_entry_l M hZF.1 hI hPair hf fy c).mp hfc
+    haveₛ⟨fy, c, ty, p, s, hfc, hc, hcp, hp, hty, htv, hsw⟩ := (curry_val_entry_l O hZF hU h ht htd).mp hvw
+    haveₛ⟨y, p', s', hy, _, hcp', hfRel, hfy⟩ := (flat_entry_l M hZF.1 hI hPair hf fy c).mp hfc
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hcp hcp'
-    obtain_dep ⟨v', hyv⟩ := name_value_l (R := R) (z := z) (U := U) (entry_path_name_l 3 hx hy)
+    haveₛ⟨v', hyv⟩ := name_value_l (R := R) (z := z) (U := U) (entry_path_name_l 3 hx hy)
     have hv'w := (rel_force_truth_l O hZF hU hyv hsw hxa).mp ⟨p, hp, hfRel⟩
     exact_pack ⟨r, v', w, ⟨hr.1, hr.2.1, refl r hr.1⟩, hv'w, hrw,
       child hy hfy hty hyv htv (name_entry_l E ha hv'w).1 r hr.1⟩
@@ -155,7 +155,7 @@ private theoremₛ flat_round_global_step_l {x}
     (ih : ∀ y, Entry_path_d M 3 x y → Flat_round_d M B R z b A T C y) : Flat_round_d M B R z b A T C x := by
   rintro hx f t p ⟨hf, ht, hp⟩
   have htN : Name_d M B t := curry_name_l M hZF (fun c p s hc hcp => by
-    obtain_dep ⟨hs, hp, _⟩ := (two_step_mem_l h hcp).mp hc
+    haveₛ⟨hs, hp, _⟩ := (two_step_mem_l h hcp).mp hc
     exact ⟨hp.1, W, hs, h.closed⟩) ht
   let α : Formula 1 13 := .conj
     (two_step_m (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 12) (.bound 11) (.bound 3) (.bound 2) (.bound 1))
@@ -178,7 +178,7 @@ private theoremₛ flat_round_global_step_l {x}
   · intro N hN η K _ _ _ hraw U hU hpU ξ hξ
     simp only [α, Formula.satisfies_conj_iff, two_step_sat_l hN.1, cond_order_sat_l hN.1,
       flat_sat_l N hN.1, curry_sat_l N hN.1, below_sat_l N hN.1, flat_round_children_sat_l hN.1] at hraw
-    obtain_dep ⟨hstep, J, hf', ht', hp', hi⟩ := hraw
+    haveₛ⟨hstep, J, hf', ht', hp', hi⟩ := hraw
     have hbU := hU.upward (η.bound 5) (η.bound 4) hpU hstep.base hp'.2.2
     exact (round_body_sat_l (extension_ext_l K hN hU) ξ).mpr (fun hx' q hq =>
       flat_round_step_l K hN hU hstep J hbU (hξ 3) (hξ 2) (qval_name_l (hξ 1)) hf' ht' (hξ 1) (hξ 0) hx' hi q hq)

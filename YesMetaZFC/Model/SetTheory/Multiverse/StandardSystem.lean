@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.NonstandardOmega
 import YesMetaZFC.Model.SetTheory.Multiverse.TypeSyntax
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 可计算饱和模型的标准系统
 
@@ -43,11 +44,11 @@ private theoremₛ bit_sat_l (K : M.Models KP) {Δ}
   constructor
   · rintro ⟨x, xw, xa, no, yes⟩
     by_cases std : Std_d x
-    · obtain_dep ⟨j, jx⟩ := std
+    · haveₛ⟨j, jx⟩ := std
       have lo := (gh_desc_num_l K n jx).mp yes
       have hi : ¬ n+1 ≤ j := fun h => no ((gh_desc_num_l K (n+1) jx).mpr h)
       exact ⟨x, (show j = n by omega) ▸ jx, xa⟩
-    · obtain_dep ⟨y, ny⟩ := num_exists_l K n
+    · haveₛ⟨y, ny⟩ := num_exists_l K n
       exact (no ⟨y, ns_above_l K hw xw std ⟨n,ny⟩, (gh_desc_num_l K n ny).mpr (Nat.le_refl _)⟩).elim
   · rintro ⟨x, nx, xa⟩
     exact ⟨x, num_mem_l K.1 hw nx, xa, fun h => Nat.not_succ_le_self n ((gh_desc_num_l K _ nx).mp h),
@@ -107,8 +108,8 @@ theoremₛ gh_trace_finite_l (K) (l : List Nat) :
     obtainₛ a, empty := ⟪∅[M]⟫
     exact ⟨a, fun n => ⟨fun ⟨x, _, hx⟩ => (empty x hx).elim, fun h => nomatch h⟩⟩
   | cons j l ih =>
-    obtain_dep ⟨b, tr⟩ := ih
-    obtain_dep ⟨y, jy⟩ := num_exists_l K j
+    haveₛ⟨b, tr⟩ := ih
+    haveₛ⟨y, jy⟩ := num_exists_l K j
     obtainₛ a, ins := ⟪b ∪ {y}⟫
     refine ⟨a, fun n => ⟨?_, ?_⟩⟩
     · rintro ⟨x, nx, xa⟩
@@ -118,7 +119,7 @@ theoremₛ gh_trace_finite_l (K) (l : List Nat) :
     · intro h
       rcases List.mem_cons.mp h with rfl | h
       · exact ⟨y,jy,(ins y).mpr (.inr rfl)⟩
-      · obtain_dep ⟨x,nx,xb⟩ := (tr n).mpr h
+      · haveₛ⟨x,nx,xb⟩ := (tr n).mpr h
         exact ⟨x,nx,(ins x).mpr (.inl xb)⟩
 
 /-- 固定有限参数的完整型由模型中的一个集合编码。 -/
@@ -168,12 +169,12 @@ theoremₛ gh_type_ssy_l (K) {w} (hw : M.IsOmega w)
   have finite (l : List (OpenFormula ℒ (s :: s :: Δ))) (h : ∀ φ ∈ l, p φ) :
       ∃ a, ∀ φ ∈ l, φ.satisfies (ξ.pushFree a) := by
     obtain ⟨L, rfl⟩ := list_preimage_l f l h
-    obtain_dep ⟨a, tr⟩ := gh_trace_finite_l K (L.filter (fun n => decide (Mv_type_d η n)))
+    haveₛ⟨a, tr⟩ := gh_trace_finite_l K (L.filter (fun n => decide (Mv_type_d η n)))
     refine ⟨a, fun φ hφ => ?_⟩
     obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hφ
     exact (read n a).mpr ((tr n).trans ⟨fun h => of_decide_eq_true (List.mem_filter.mp h).2,
       fun h => List.mem_filter.mpr ⟨hn,decide_eq_true h⟩⟩)
-  obtain_dep ⟨a, all⟩ := S (s :: Δ) ξ p r finite
+  haveₛ⟨a, all⟩ := S (s :: Δ) ξ p r finite
   exact ⟨a, fun n => (read n a).mp (all (f n) ⟨n,rfl⟩)⟩
 
 private noncomputable def insert_m {Δ : SortContext ℒ} : VariableRenaming (s :: Δ) (s :: s :: s :: Δ)
@@ -188,7 +189,7 @@ theoremₛ gh_ssy_realize_l (K) .. (hw S) {Δ} (η)
       ∃ x, ∀ φ ∈ l, φ.satisfies (η.pushFree x)) :
     ∃ x, ∀ φ, p φ → φ.satisfies (η.pushFree x) := by
   classical
-  obtain_dep ⟨a, tr⟩ := P
+  haveₛ⟨a, tr⟩ := P
   let ξ := (η.pushFree (sort := s) w).pushFree (sort := s) a
   let d (n : Nat) := GhSyntax.read_m [] (s :: Δ) (s :: s :: s :: Δ) insert_m (n+1) n
   let f (n : Nat) := FirstOrder.Formula.imp (bit_m (.there .here) (.there (.there .here)) n) (d n)
@@ -238,7 +239,7 @@ theoremₛ gh_ssy_realize_l (K) .. (hw S) {Δ} (η)
     have he := (read (φ n) x).mpr (fun _ => hx _ (List.mem_map_of_mem (List.mem_filter.mpr ⟨hn,decide_eq_true tn⟩)))
     rw [eq] at he
     exact he b
-  obtain_dep ⟨x, all⟩ := S (s :: s :: Δ) ξ q r fin
+  haveₛ⟨x, all⟩ := S (s :: s :: Δ) ξ q r fin
   exact ⟨x, fun φ h => (read φ x).mp (all _ ⟨enc φ, rfl⟩) ((tr _).mpr ⟨φ, rfl, h⟩)⟩
 
 end YesMetaZFC.SetTheory.Multiverse

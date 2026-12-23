@@ -24,7 +24,7 @@ theoremₛ Smem_d.dense_enumeration_l {ω c X R}
         Dense_set_d (smdl_structure_l I (R := R) source.1.2.1) P T P E) ∧
       ∃ e, M.IsSetFunctionFromTo I e ω D.val ∧ M.IsSetSurjectiveOnto I e ω D.val := by
   let N := smdl_structure_l I (R := R) source.1.2.1
-  obtain_dep ⟨D,family⟩ := dense_family_l native P T P
+  haveₛ⟨D,family⟩ := dense_family_l native P T P
   have self : N.mem P D := (family P).mpr
     ⟨fun p hp => ⟨hp,fun eq => KP.mem_irrefl_d (ZF.modelsKP native) P (eq ▸ hp)⟩,
       fun p hp nz => ⟨p,below_refl_l O hp nz,hp⟩⟩
@@ -32,9 +32,9 @@ theoremₛ Smem_d.dense_enumeration_l {ω c X R}
   have full := smem_full_l I source trans
   have inhabited : M.mem P.val D.val := by balance [Iff.mpr, image_member_l, Subtype.val]
   obtainₛ i, fi := ⟪D.val ↪ X⟫ using I via (trans D.val D.property)
-  obtain_dep ⟨j,fj⟩ := count
+  haveₛ⟨j,fj⟩ := count
   obtainₛ k, fk := ⟪j ∘ i⟫
-  obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fk (fun _ hx => hx) inhabited
+  haveₛ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fk (fun _ hx => hx) inhabited
   refine ⟨D,family,e,fe,fun E hE => ?_⟩
   chaseₛ
 

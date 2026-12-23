@@ -94,20 +94,20 @@ theoremₛ Tg_setup_d.tables_l (hZFC : M.Models ZFC) {p} {X}
   · intro κ hk n hn B U D g h i z limit row
     exact setup.elastic.elim fun _ table => table.read_l hZFC hk hn limit row
   · intro n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ row
-    obtain_dep ⟨H, _, table, _⟩ := setup.programs
-    obtain_dep ⟨a, prog⟩ := table.read_l hZFC row
+    haveₛ⟨H, _, table, _⟩ := setup.programs
+    haveₛ⟨a, prog⟩ := table.read_l hZFC row
     refine ⟨a, Eq.mp ?_ prog⟩
     congr 1
     rowₛ
   · intro n hn
-    obtain_dep ⟨H, _, table, _⟩ := setup.programs
-    obtain_dep ⟨b, z, σ, _, row, _⟩ := table.get_l hZFC hn
+    haveₛ⟨H, _, table, _⟩ := setup.programs
+    haveₛ⟨b, z, σ, _, row, _⟩ := table.get_l hZFC hn
     have eq : Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
         (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6)))))) = σ := by
       rowₛ
     exact_pack ⟨b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6, eq.symm ▸ row⟩
   · intro κ hk k s t B U D r m b h q request row
-    obtain_dep ⟨l, n, hl, hn, lang, max, node, base⟩ := setup.queries.read_l hZFC hk request row
+    haveₛ⟨l, n, hl, hn, lang, max, node, base⟩ := setup.queries.read_l hZFC hk request row
     exact_pack ⟨l, n, hl, hn, lang, max, node, ((tg_query_row_sat_l I (ZF.modelsKP hZF) _).mp base).1⟩
 
 /-- 记录依次保存十二个原参数、走法全集及五个控制集合。 -/

@@ -55,7 +55,7 @@ theoremₛ ja_endpoint_l {b} (ob : M.IsOrdinal b) (ly : Ja_value_d U b Y)
     M.mem d Y := by
   by_cases inside : M.mem d W
   · exact ja_value_trans_l K ly W wy d inside
-  obtain_dep ⟨t,ty,ord⟩ := ja_ordinal_part_l Z ob ly wy
+  haveₛ⟨t,ty,ord⟩ := ja_ordinal_part_l Z ob ly wy
   suffices t = d from this ▸ ty
   apply Z.1.eq_of_same_members
   intro i
@@ -71,18 +71,18 @@ theoremₛ ra_measured_l (hw : M.IsOmega ω) (ww : M.mem ω W)
     (meet : ∀ A B, M.mem A U → M.mem B U → ∃ i, M.mem i A ∧ M.mem i B)
     (oa : M.IsOrdinal a) (lev : Ja_value_d U a W) (step : Ja_step_d U W Y) :
     ∃ P, Nonempty (Ra_measured_m k ω d U W Y P) := by
-  obtain_dep ⟨V,cut⟩ := ra_cut_exists_l k U W
+  haveₛ⟨V,cut⟩ := ra_cut_exists_l k U W
   have lw := ja_value_congr_l K oa lev fun x xw => ((ra_cut_iff_l.mp cut x).trans (and_iff_right xw)).symm
-  obtain_dep ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨T,ly⟩ := ja_value_exists_l K U b
+  haveₛ⟨b,ob,ab⟩ := KP.ordinal_successor_l k oa
+  haveₛ⟨T,ly⟩ := ja_value_exists_l K U b
   obtain rfl := ja_step_unique_l K step (ja_successor_l K oa ab lev ly)
   haveₛ dy := ja_endpoint_l via [(ja_step_spec_l K step).2.2, ja_value_trans_l K lw]
-  obtain_dep ⟨γ,L,oγ,order⟩ := ja_order_rep_l Z oa lw
-  obtain_dep ⟨c,R,hs⟩ := spred_exists_l I Z ⟨ω,ww⟩ (fun x xv => (cut.1 x xv).1)
-  obtain_dep ⟨z,zero,zw⟩ := hw.1.1
+  haveₛ⟨γ,L,oγ,order⟩ := ja_order_rep_l Z oa lw
+  haveₛ⟨c,R,hs⟩ := spred_exists_l I Z ⟨ω,ww⟩ (fun x xv => (cut.1 x xv).1)
+  haveₛ⟨z,zero,zw⟩ := hw.1.1
   obtainₛ E,space := ⟪ω ⟶ W⟫ using I
-  obtain_dep ⟨G,H,grade,_⟩ := fillₛ ra_grade_exists_l via []
-  obtain_dep ⟨P,ops⟩ := ra_finite_ops_l Z ω d U W Y L H
+  haveₛ⟨G,H,grade,_⟩ := ra_grade_exists_l via []
+  haveₛ⟨P,ops⟩ := ra_finite_ops_l Z ω d U W Y L H
   exact ⟨P,⟨a,b,V,γ,L,c,R,z,G,H,hw,ww,od,dw,meet,oa,lw,step,cut,ob,ly,dy,oγ,order,hs,zero,grade,ops⟩⟩
 
 namespace Ra_measured_m

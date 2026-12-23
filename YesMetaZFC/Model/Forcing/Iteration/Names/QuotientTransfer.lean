@@ -67,14 +67,14 @@ theoremₛ row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ �
     (fun A hA η O' _ _ _ hh U hU hpU ξ hξ => ?_) hZF ρ O (by rowₛ [hK.1]) hp.1 hp.2.1
       ((raw M hZF ρ).mpr ⟨hb, hp, hf, hF, hc, hν, hγ, hK, hσ, hτc, hτν, hτσ, hσγ⟩)
   · exact (forces_mem_l hZF.1 (.bound 0) (.bound 1) ⟨fun i => (es i).eval ρ, ρ.free⟩ p).mp hf'
-  · obtain_dep ⟨hb', hp', hf', hF', hc', hν', hγ', hK', hσ', hτc', hτν', hτσ', hσγ'⟩ := (raw A hA η).mp hh
+  · haveₛ⟨hb', hp', hf', hF', hc', hν', hγ', hK', hσ', hτc', hτν', hτσ', hσγ'⟩ := (raw A hA η).mp hh
     let E := extension_l A hA (η.bound 13) (η.bound 12) (η.bound 13) U
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
-    obtain_dep ⟨e, hv, hm, hi⟩ := check_map_l O' hA hU hbU
+    haveₛ⟨e, hv, hm, hi⟩ := check_map_l O' hA hU hbU
     obtainₛ y from name_value_l (R := η.bound 12) (z := η.bound 13) (U := U) hσ'
     obtainₛ G from name_value_l (R := η.bound 12) (z := η.bound 13) (U := U) hγ'.1
     have hxD := (qval_mem_forcing_l O' hA hU (hξ 0) (hv _ _ hc')).mp ⟨η.bound 0, hpU, hτc'⟩
-    obtain_dep ⟨r, hr, hrx⟩ := (hm (η.bound 10) (ξ.bound 0)).mp hxD
+    haveₛ⟨r, hr, hrx⟩ := (hm (η.bound 10) (ξ.bound 0)).mp hxD
     have hxN := (qval_mem_forcing_l O' hA hU (hξ 0) (hv _ _ hν')).mp ⟨η.bound 0, hpU, hτν'⟩
     have hrN := (image_member_l e hi hm).mp (hrx.symm ▸ hxN)
     have hry := (rel_force_truth_l O' hA hU (hξ 0) hy (hv _ _ hF')).mp ⟨η.bound 0, hpU, hτσ'⟩
@@ -84,7 +84,7 @@ theoremₛ row_quot_enter_l (hZF : M.Models ZF) {β B R b D N f F c ν γ K τ �
     have hea := (image_entry_iff_l e hi hm (KP.exists_pair (ZF.modelsKP hA)) hEN r a (η.bound 8)).mp hra
     have hya : y = e a := hFunc.1.2 (e r) y (e a) (hrx.symm ▸ hry) hea
     have hyG := (qval_mem_forcing_l O' hA hU hy hG).mp ⟨η.bound 0, hpU, hσγ'⟩
-    obtain_dep ⟨a', haU, hae⟩ := (gname_value_l hA O' hU hγ' hG e hv y).mp hyG
+    haveₛ⟨a', haU, hae⟩ := (gname_value_l hA O' hU hγ' hG e hv y).mp hyG
     have haa := hi (hae.trans hya)
     apply (Formula.satisfies_mem_iff ξ (.bound 0) (.bound 1)).mpr
     exact (row_quot_value_l hA O' hU hK' (hξ 1) e hv (ξ.bound 0)).mpr
@@ -123,8 +123,8 @@ theoremₛ row_quot_transfer_l (hZF : M.Models ZF) {α B R b β E T D N τ σ p 
   have hqp : Below_d M E T E q p := ⟨hq, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) E (he ▸ hq)), k.below q p hq hpq⟩
   have hqb : Below_d M E T E q b := ⟨hq, hqp.2.1,
     L.trans q p b hq (k.mem p hp) hb hqp.2.2 ((k.order p b hp h.base).mpr (h.top p hp))⟩
-  obtain_dep ⟨c, hc, hcn, _⟩ := zf_check_l M hZF h.base D
-  obtain_dep ⟨ν, hν, hνn, _⟩ := zf_check_l M hZF h.base N
+  haveₛ⟨c, hc, hcn, _⟩ := zf_check_l M hZF h.base D
+  haveₛ⟨ν, hν, hνn, _⟩ := zf_check_l M hZF h.base N
   have mem {X v} (hv : Check_d M b X v) (hvn : Name_d M B v)
       (hX : ∀ r, M.mem r D → M.mem r N → M.mem r X) : Mem_force_d M E T E q τ v :=
     (regular_mem_l L τ v).1 p q (k.mem p hp) hqp ((row_mem_force_l hZF h.order L k hp hτ hvn).mp
@@ -152,14 +152,14 @@ theoremₛ row_quot_lower_comp_l (hZF) {ω χ H c J d N S α B R b β E T D V τ
     (h₁ : Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β E T b D V N τ q r) :
     Row_quot_lower_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B R b D V N τ p r := by
   intro u a v c hc hcp w hw
-  obtain_dep ⟨hu, huN, ha, hau, huv, hca, heq⟩ := hc
+  haveₛ⟨hu, huN, ha, hau, huv, hca, heq⟩ := hc
   chaseₛ [hf.1] at u as ⟨x, hx, hux⟩
   have hxu := ((hf.2 u x).mp hux).2
   haveₛ hxN := selem_restriction_l via []
-  obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF h.base x
+  haveₛ⟨t, ht, _, _⟩ := zf_check_l M hZF h.base x
   have hσt := hApp c u x v t ⟨hcp.1, hcp.2.1, h.top c hcp.1⟩ hux huv ht heq
   obtainₛ q' from row_splice_exists_l M hZF α c q
-  obtain_dep ⟨hq'E, hq'q, hq'c⟩ := fillₛ k.splice via [hcp.1, hcp.2.2]
+  haveₛ⟨hq'E, hq'q, hq'c⟩ := k.splice via [hcp.1, hcp.2.2]
   have hq'x := h₀ x a t c ⟨hx, hxN, ha, hxu.trans hau hαβ, ht, hca, hσt⟩ hcp q' hq'
   have hvn := check_name_l M (check_range_l M hZF) h.base huv
   have heq' := (row_eq_force_l hZF h.order L k hcp.1 hτ hvn).mp heq

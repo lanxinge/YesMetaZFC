@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.WitnessDenseLR
 import YesMetaZFC.SetTheory.Pmax.Closure.GenericRootCompare
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际泛型末模型中的带参数见证 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,25 +23,25 @@ theoremₛ Co_generic_root_d.real_trace_l
     (real : ∀ x, E.mem x (j A) → Fn0_d (j ω) (j ω) x)
     (stable : Cl_trace_cone_d ω z P.c P.k.val P.J.val P.a.val B A A₀) :
     ∃ A', E.mem A' Y ∧ Rd_entry_d (j A₀) A' u ∧ Cl_parameter_trace_d (j A) Y A' := by
-  obtain_dep ⟨_,prow⟩ := P.row_l W wf hw
-  obtain_dep ⟨_,_,_,_,dY,SY,C,_,_,_,trY,srcY,cone,_,zu,_,_,_,_⟩ := root.terminal
+  haveₛ⟨_,prow⟩ := P.row_l W wf hw
+  haveₛ⟨_,_,_,_,dY,SY,C,_,_,_,trY,srcY,cone,_,zu,_,_,_,_⟩ := root.terminal
   let src := image_smem_l j ji jf k K P.src
   haveₛ head := cone.elementary .. zu root.history.first src.1
   chaseₛ [head.1] at (j A₀) as ⟨A',aY,aa⟩
   have wP : N.mem ω P.D := by simpa only [P.omega_eq] using P.w.property
   have wX := (image_member_l j ji jf).mpr wP
-  obtain_dep ⟨C₀,sub,cof,mark⟩ := root.markers
+  haveₛ⟨C₀,sub,cof,mark⟩ := root.markers
   refine ⟨A',aY,aa,cl_parameter_trace_iff_l.mpr fun x => ?_⟩
   suffices hx : E.mem x Y → (E.mem x A' ↔ E.mem x (j A)) by
     exact ⟨fun ax => let xy := trY A' aY x ax; ⟨(hx xy).mp ax,xy⟩,fun ⟨ax,xy⟩ => (hx xy).mpr ax⟩
   intro xY
-  obtain_dep ⟨l,h,t,lh,tx⟩ := cone.cover x xY
-  obtain_dep ⟨i,iC,li⟩ := cof l ((cone.domain l).mpr ⟨h,lh⟩)
+  haveₛ⟨l,h,t,lh,tx⟩ := cone.cover x xY
+  haveₛ⟨i,iC,li⟩ := cof l ((cone.domain l).mpr ⟨h,lh⟩)
   have iΩ := sub i iC
-  obtain_dep ⟨p',gq,U,lt,rfl⟩ := (mark i).mp iC
-  obtain_dep ⟨v, D, check⟩ := root.archives p' U lt
-  obtain_dep ⟨A₁,aD,arc,trA⟩ := stable p' (feed p' gq) D v check
-  obtain_dep ⟨_,_,_,_,old,last,tip,tr,srcD,zf,_,_⟩ := cl_chain_archive_read_l W hw P U prow ⟨D,check⟩
+  haveₛ⟨p',gq,U,lt,rfl⟩ := (mark i).mp iC
+  haveₛ⟨v, D, check⟩ := root.archives p' U lt
+  haveₛ⟨A₁,aD,arc,trA⟩ := stable p' (feed p' gq) D v check
+  haveₛ⟨_,_,_,_,old,last,tip,tr,srcD,zf,_,_⟩ := cl_chain_archive_read_l W hw P U prow ⟨D,check⟩
   have keep := root.prefixes p' gq U lt v ⟨D,check⟩ _ ((image_member_l j ji jf).mpr last.predecessor_mem)
   have en := image_entry_iff_l j ji jf (KP.exists_pair k) Z.1
   have id := (keep.model _).mp ((en ..).mp tip)
@@ -49,15 +50,15 @@ theoremₛ Co_generic_root_d.real_trace_l
     ((co_history_leg_iff_l W Z j ji jf).mp zf)
   have trD := image_transitive_l j jf tr
   have dst := image_smem_l j ji jf k K srcD
-  obtain_dep ⟨b,lb⟩ := root.history.leg_l Z iΩ (.inr li)
-  obtain_dep ⟨g,ig⟩ := (cone.domain _).mp iΩ
-  obtain_dep ⟨s,_,sx⟩ := ((cone.toIt_embedding_d.comp_l Z root.history.diagram (fun _ h => h) lb lh ig).2 _ _).mp tx
+  haveₛ⟨b,lb⟩ := root.history.leg_l Z iΩ (.inr li)
+  haveₛ⟨g,ig⟩ := (cone.domain _).mp iΩ
+  haveₛ⟨s,_,sx⟩ := ((cone.toIt_embedding_d.comp_l Z root.history.diagram (fun _ h => h) lb lh ig).2 _ _).mp tx
   haveₛ first := root.history.diagram.elementary .. f root.history.first id src.1 dst.1
   haveₛ tail := cone.elementary .. ig id dst.1
   have wD := first.1.1.output_mem_of_pairMember (fillₛ first.omega_l via [image_transitive_l j jf P.transitive])
   have trace : Cl_trace_step_d (j A) (j (v 12)) (j A₀) (j (v 14)) :=
     (cl_trace_step_image_l K k j ji jf).mp ⟨A₁,aD,arc,trA⟩
-  obtain_dep ⟨A₂,ai,ea,ta⟩ := trace
+  haveₛ⟨A₂,ai,ea,ta⟩ := trace
   chaseₛ [tail.1] at A₂ as ⟨A₃,_,ab⟩
   have eq := head.1.1.1.2 _ _ _ (cone.commute _ _ _ _ _ f zu ig _ _ _ ea ab) aa
   have own := (tail.member_l I Z ow dst srcY sx (eq ▸ ab)).symm
@@ -97,7 +98,7 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
     (dense : ∃ D, (∀ q, N.mem q D ↔ N.mem q B ∧ Cl_witness_pick_d k ψ ω z P.c P.k.val P.J.val P.a.val B A q x) ∧
       ∀ r, Below_d N B R B r p → ∃ q, Below_d N B R B q r ∧ p ≠ q ∧ N.mem q D) :
     ∃ z', Hmem_d I μ z' ∧ Co_matrix_truth_d NS (j A) ψ (Fin.cases y fun _ => z') := by
-  obtain_dep ⟨D,read,dense⟩ := dense
+  haveₛ⟨D,read,dense⟩ := dense
   let ρ : Env N 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
     code := closedₛ set! (x R y u) ⟪⌜rd_entry0_m⌝ₚ(x, y, R) ∧ ¬ (y = x) ∧ x ∈ u⟫ }
@@ -105,16 +106,16 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,rd_entry0_sat_l W.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq W.1,Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨q,gq,qp,ne,qd⟩ := generic_pick_l W gen ⟨3,φ,ρ,sat⟩ gp (fun r rp => by
-    obtain_dep ⟨q,qr,ne,qd⟩ := dense r rp
+  haveₛ⟨q,gq,qp,ne,qd⟩ := generic_pick_l W gen ⟨3,φ,ρ,sat⟩ gp (fun r rp => by
+    haveₛ⟨q,qr,ne,qd⟩ := dense r rp
     exact ⟨q,qr,ord.order.trans q r p qr.1 rp.1 (gen.proper p gp).1 qr.2.2 rp.2.2,ne,qd⟩)
-  obtain_dep ⟨qb,D₀,C₀,R₀,t,arc,model,A₀,aD,_,wit,stable⟩ := (read q).mp qd
+  haveₛ⟨qb,D₀,C₀,R₀,t,arc,model,A₀,aD,_,wit,stable⟩ := (read q).mp qd
   obtain ⟨S⟩ := (ord.carrier q).mp qb
   have pq := ((ord.edges p q P S).mp qp).resolve_left ne
   have wfN : WellFounded N.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
-  obtain_dep ⟨_,prow⟩ := P.row_l W wfN hw
+  haveₛ⟨_,prow⟩ := P.row_l W wfN hw
   have av : Cl_chain_archive_d ω z P.c P.k.val P.J.val P.a.val q t := ⟨D₀,arc⟩
-  obtain_dep ⟨own,tk,ta,tJ,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P S prow av
+  haveₛ⟨own,tk,ta,tJ,_,_,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P S prow av
   have tag : Rt_tuple_d (fun i : Fin 3 => [D₀,t 18,t 17].get i) q := arc.1
   rw [tJ,ta] at tag
   have eq : D₀ = S.D := congrFun (rt_tuple_inj_l tag S.code) 0
@@ -123,25 +124,25 @@ theoremₛ cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   have trace : Cl_trace_cone_d ω z S.c S.k.val S.J.val S.a.val B A A₀ := by
     change Cl_trace_cone_d ω z C₀ (t 10) (t 18) (t 17) B A A₀ at stable
     rwa [ce,tk,tJ,ta] at stable
-  obtain_dep ⟨T',Q',F',H',u',Y',root'⟩ := roots q gq S
-  obtain_dep ⟨_,_,comp,ju,_⟩ := fillₛ co_generic_root_compare_l via []
-  obtain_dep ⟨A',_,aa,realTrace⟩ := root'.real_trace_l W Z j ji jf wfN hw ow S (fun r gr => (gen.proper r gr).1) aD real trace
-  obtain_dep ⟨J',jj,nsTrace⟩ := fillₛ ns via [gq]
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,tr,srcY,cone,_,zu,ku,_,_,_⟩ := root'.terminal
+  haveₛ⟨T',Q',F',H',u',Y',root'⟩ := roots q gq S
+  haveₛ⟨_,_,comp,ju,_⟩ := co_generic_root_compare_l via []
+  haveₛ⟨A',_,aa,realTrace⟩ := root'.real_trace_l W Z j ji jf wfN hw ow S (fun r gr => (gen.proper r gr).1) aD real trace
+  haveₛ⟨J',jj,nsTrace⟩ := ns via [gq]
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,tr,srcY,cone,_,zu,ku,_,_,_⟩ := root'.terminal
   let src := image_smem_l j ji jf k K S.src
   haveₛ map := cone.elementary .. zu root'.history.first src.1
   have w' : Co_witness_in_d K ψ (j S.D) (j S.k.val) (j (t 14)) (j S.J.val) (j A₀) (j x) :=
     (co_witness_image_l K k j ji jf ψ).mp (tk ▸ tJ ▸ wit)
   have xS : N.mem x S.D := by
-    obtain_dep ⟨b,v,C,g,_,_,_,_,⟨c,pair,ct⟩,_⟩ := wit
-    obtain_dep ⟨s,sc,xs⟩ := (kpair_union_l N pair x).mpr (.inl rfl)
+    haveₛ⟨b,v,C,g,_,_,_,_,⟨c,pair,ct⟩,_⟩ := wit
+    haveₛ⟨s,sc,xs⟩ := (kpair_union_l N pair x).mpr (.inl rfl)
     balance [S.transitive, (S.transitive c (S.transitive (t 14) (own 14) c ct) s sc)]
   chaseₛ [map.1] at (j x) as ⟨x',_,xx'⟩
-  obtain_dep ⟨l,v,C,g,lY,vY,_,_,entry,tC,vC,inj,matrix⟩ := co_witness_move_l Z ow
+  haveₛ⟨l,v,C,g,lY,vY,_,_,entry,tC,vC,inj,matrix⟩ := co_witness_move_l Z ow
     (image_transitive_l j jf S.transitive) tr src srcY map ku ju jj aa xx' w'
-  obtain_dep ⟨l₀,_,_,_,l₀S,_,_,_,xl₀,_⟩ := w'
+  haveₛ⟨l₀,_,_,_,l₀S,_,_,_,xl₀,_⟩ := w'
   chaseₛ [map.1] at l₀ as ⟨l',_,ll'⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,pc,_,zp,_,_,_,_⟩ := root.terminal
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,pc,_,zp,_,_,_,_⟩ := root.terminal
   let psrc := image_smem_l j ji jf k K P.src
   haveₛ pmap := pc.elementary .. zp root.history.first psrc.1
   have old : l' = y := pmap.1.1.1.2 _ _ _ ((comp.2 _ _).mpr ⟨l₀,xl₀,ll'⟩) xy

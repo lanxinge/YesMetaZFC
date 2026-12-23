@@ -23,7 +23,7 @@ theoremₛ Dj_history_d.critical_sequence_l (Z : M.Models ZF)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have hj := (h.index_domain j).mpr ⟨b,jb⟩
-  obtain_dep ⟨Y,W,d,S,sj⟩ := h.at_index_l jb
+  haveₛ⟨Y,W,d,S,sj⟩ := h.at_index_l jb
   have st := (h.stages j b Y W d S sj).1
   obtainₛ f, res := ⟪K ↾ j⟫ using I
   have fn := res.isSetFunction h.index_function
@@ -63,19 +63,19 @@ theoremₛ Dj_history_d.club_trace_l (Z)
     Ra_cut_d F Y W := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨_,C,cof,norm,ran,read⟩ := h.critical_sequence_l Z lim sj.1
+  haveₛ⟨_,C,cof,norm,ran,read⟩ := h.critical_sequence_l Z lim sj.1
   have hC := oc_normal_range_club_l I Z cof norm ran
   have hj := (h.index_domain j).mpr ⟨b,sj.1⟩
-  obtain_dep ⟨_,_,_,_,_,_,_,_,model,_⟩ := h.limit_access_l Z hj lim sj
+  haveₛ⟨_,_,_,_,_,_,_,_,model,_⟩ := h.limit_access_l Z hj lim sj
   have st := (h.stages j b Y W d S sj).1
   have measured {A} (AY : M.mem A Y) (sub : M.MemberSubset A b) : M.mem A W ↔ M.mem A F := by
-    obtain_dep ⟨i,hi,tail⟩ := fillₛ h.limit_measure_tail_l via []
-    obtain_dep ⟨a,ia⟩ := (h.index_domain i).mp (h.diagram.order.ordinal.transitive j hj i hi)
-    obtain_dep ⟨B,hB,sB⟩ := oc_tail_club_l k st.limit_l (h.index_lt_l Z hi ia sj.1)
-    obtain_dep ⟨T,hT,sT⟩ := oc_inter_club_l I Z hw wb reg hC hB
+    haveₛ⟨i,hi,tail⟩ := h.limit_measure_tail_l via []
+    haveₛ⟨a,ia⟩ := (h.index_domain i).mp (h.diagram.order.ordinal.transitive j hj i hi)
+    haveₛ⟨B,hB,sB⟩ := oc_tail_club_l k st.limit_l (h.index_lt_l Z hi ia sj.1)
+    haveₛ⟨T,hT,sT⟩ := oc_inter_club_l I Z hw wb reg hC hB
     have test x (xT : M.mem x T) : M.mem A W ↔ M.mem x A := by
       obtain ⟨xC,xB⟩ := (sT x).mp xT
-      obtain_dep ⟨t,ht,tx⟩ := (read x).mp xC
+      haveₛ⟨t,ht,tx⟩ := (read x).mp xC
       have ax := ((sB x).mp xB).2
       have le : i = t ∨ M.mem i t := by
         rcases lim.1.compare_eq_l Z.1 hi ht with eq | it | ti
@@ -85,9 +85,9 @@ theoremₛ Dj_history_d.club_trace_l (Z)
       balance [tail]
     refine ⟨fun h => (Fcl A).mpr ⟨sub,T,hT,fun x hx => (test x hx).mp h⟩,?_⟩
     intro hF
-    obtain_dep ⟨_,B',hB',sub'⟩ := (Fcl A).mp hF
-    obtain_dep ⟨P,hP,sP⟩ := oc_inter_club_l I Z hw wb reg hT hB'
-    obtain_dep ⟨x,xP,_⟩ := hP.2 ω wb
+    haveₛ⟨_,B',hB',sub'⟩ := (Fcl A).mp hF
+    haveₛ⟨P,hP,sP⟩ := oc_inter_club_l I Z hw wb reg hT hB'
+    haveₛ⟨x,xP,_⟩ := hP.2 ω wb
     exact (test x ((sP x).mp xP).1).mpr (sub' x ((sP x).mp xP).2)
   refine ra_cut_iff_l.mpr fun A => ⟨?_,?_⟩
   · intro AW
@@ -102,10 +102,10 @@ theoremₛ Dj_iterate_d.club_level_l (Z) {ω D X U j b Y W F}
     (hw wb reg lim Fcl) :
     Ra_cut_d F Y W ∧ Ra_level_d F Y := by
   let k := ZF.modelsKP Z
-  obtain_dep ⟨α,L,Q,G,K,V,d,S,_,rec,sj⟩ := p
+  haveₛ⟨α,L,Q,G,K,V,d,S,_,rec,sj⟩ := p
   have h := (dj_history0_iff_l k).mp rec
   haveₛ cut := h.club_trace_l via []
-  obtain_dep ⟨a,oa,hy⟩ := (h.stages j b Y W d S sj).1.level
+  haveₛ⟨a,oa,hy⟩ := (h.stages j b Y W d S sj).1.level
   exact ⟨cut,a,oa,ja_value_congr_l (ZF.models_kpi_l Z) oa hy (fun x hx =>
     ⟨fun h => (cut.1 x h).2,cut.2 x hx⟩)⟩
 

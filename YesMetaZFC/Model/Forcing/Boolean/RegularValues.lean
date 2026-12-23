@@ -15,7 +15,7 @@ theoremₛ ropen_neg_values_l (algebra : BooleanZF.Boolean_d I K S e)
     (empty : ∀ p, ¬ M.mem p e) {A V} (hA : M.mem A K)
     (neg : BooleanZF.Imp_d I K S A e V) :
     ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Neg_d M B R z (fun q => M.mem q A) p := by
-  obtain_dep ⟨W,regular,values⟩ := ropen_imp_l hZF O ((family A).mp hA) ((family e).mp algebra.bot_mem)
+  haveₛ⟨W,regular,values⟩ := ropen_imp_l hZF O ((family A).mp hA) ((family e).mp algebra.bot_mem)
   have hw := (family W).mpr regular
   have imp : BooleanZF.Imp_d I K S A e W := by
     refine ⟨hw,fun D hd => ⟨?_,?_⟩⟩
@@ -28,7 +28,7 @@ theoremₛ ropen_neg_values_l (algebra : BooleanZF.Boolean_d I K S e)
       exact ((values p).mp (((order D W).mp dw).2.2 p pD)).2.2 p (below_refl_l O pos.1 pos.2)
         (((order J A).mp bounds.2).2.2 p hp)
     · intro all
-      obtain_dep ⟨J,meet⟩ := algebra.meet D A hd hA
+      haveₛ⟨J,meet⟩ := algebra.meet D A hd hA
       have inter : ∀ p, M.mem p J ↔ M.mem p D ∧ M.mem p A := by balance [ropen_meet_values_l]
       apply (order D W).mpr
       refine ⟨hd,hw,fun p hp => ?_⟩
@@ -45,11 +45,11 @@ theoremₛ ropen_sup_values_l (algebra : BooleanZF.Order_d I K S) {D V} (sub : M
     (sup : BooleanZF.Bsup_d I K S D V) : ∃ U, M.IsUnionOf U D ∧
       ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Dense_d M B R z (fun q => M.mem q U) p := by
   obtainₛ U, union := ⟪⋃D⟫
-  obtain_dep ⟨W,regular,values⟩ := ropen_closure_l hZF O U
+  haveₛ⟨W,regular,values⟩ := ropen_closure_l hZF O U
   have hw := (family W).mpr regular
   have lower : Lower_d M B R z (fun q => M.mem q U) := by
     intro p q hp hq hu
-    obtain_dep ⟨A,hA,pa⟩ := (union p).mp hu
+    haveₛ⟨A,hA,pa⟩ := (union p).mp hu
     exact (union q).mpr ⟨A,hA,((family A).mp (sub A hA)).2.1 p q hp hq pa⟩
   have upper A (ha : M.mem A D) : Entry_d M A W S := by
     apply (order A W).mpr
@@ -60,11 +60,11 @@ theoremₛ ropen_sup_values_l (algebra : BooleanZF.Order_d I K S) {D V} (sub : M
   have wv : Entry_d M W V S := by
     apply (order W V).mpr
     refine ⟨hw,sup.1,fun p hp => ?_⟩
-    obtain_dep ⟨hp,hz,dense⟩ := (values p).mp hp
+    haveₛ⟨hp,hz,dense⟩ := (values p).mp hp
     apply ((family V).mp sup.1).2.2 p hp hz
     intro q hq
-    obtain_dep ⟨r,hr,hu⟩ := dense q hq
-    obtain_dep ⟨A,ha,ra⟩ := (union r).mp hu
+    haveₛ⟨r,hr,hu⟩ := dense q hq
+    haveₛ⟨A,ha,ra⟩ := (union r).mp hu
     exact ⟨r,hr,((order A V).mp (sup.2.1 A ha)).2.2 r ra⟩
   have eq := algebra.antisymm W V hw sup.1 wv vw
   subst W
@@ -86,10 +86,10 @@ theoremₛ ropen_hit_neg_l (algebra : BooleanZF.Boolean_d I K S e)
 theoremₛ ropen_hit_sup_l (algebra : BooleanZF.Order_d I K S)
     .. (sub sup) :
     (∃ p, G p ∧ M.mem p V) ↔ ∃ A, M.mem A D ∧ ∃ p, G p ∧ M.mem p A := by
-  obtain_dep ⟨U,union,values⟩ := fillₛ ropen_sup_values_l via []
+  haveₛ⟨U,union,values⟩ := ropen_sup_values_l via []
   constructor
   · rintro ⟨p,hp,pV⟩
-    obtain_dep ⟨q,hq,qU⟩ := generic.meets p hp U ((values p).mp pV).2.2
+    haveₛ⟨q,hq,qU⟩ := generic.meets p hp U ((values p).mp pV).2.2
     balance via [union]
   · rintro ⟨A,ha,p,hp,pa⟩
     exact ⟨p,hp,((order A V).mp (sup.2.1 A ha)).2.2 p pa⟩

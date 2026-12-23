@@ -24,7 +24,7 @@ theoremₛ word_bounds_m (f n) : 2^n ≤ word_l f n ∧ word_l f n < 2^(n+1) := 
   induction n with
   | zero => simp [word_l]
   | succ n ih =>
-    have b : (f n).toNat ≤ 1 := by cases f n <;> decide
+    have b := Bool.toNat_le (f n)
     simp only [word_l, Nat.pow_succ] at ih ⊢
     constructor <;> omega
 
@@ -33,6 +33,12 @@ theoremₛ word_ne_zero_m (f n) : word_l f n ≠ 0 :=
 
 theoremₛ word_height_m (f n) : (word_l f n).log2 = n :=
   (Nat.log2_eq_iff (word_ne_zero_m f n)).mpr (word_bounds_m f n)
+
+/-- 除去最后追加的一位，得到前缀的堆码。 -/
+theoremₛ word_parent_m (f n) : word_l f (n+1) / 2 = word_l f n := by
+  have b := Bool.toNat_le (f n)
+  simp only [word_l]
+  omega
 
 theoremₛ word_bit_m (f) {i n} (hi : i < n) :
     (word_l f n).testBit (n-(i+1)) = f i := by
@@ -44,9 +50,7 @@ theoremₛ word_bit_m (f) {i n} (hi : i < n) :
       simp only [word_l, Nat.sub_self, Nat.testBit_zero]
       cases f n <;> simp [Bool.toNat] <;> omega
     · have hk : i < n := by omega
-      rw [word_l, show n+1-(i+1) = n-(i+1)+1 by omega, Nat.testBit_succ]
-      have b : (f n).toNat ≤ 1 := by cases f n <;> decide
-      rw [show (word_l f n + word_l f n + (f n).toNat)/2 = word_l f n by omega]
+      rw [show n+1-(i+1) = n-(i+1)+1 by omega, Nat.testBit_succ, word_parent_m]
       exact ih hk
 
 /-- 去掉最低位得到父节点，反复进行即可把每个正堆码还原成一个有限词。 -/
@@ -55,7 +59,7 @@ theoremₛ exists_word_m (a : Nat) (ha : 0 < a) : ∃ (f : Nat → Bool) (n : Na
   | ind a ih =>
     by_cases e : a = 1
     · exact ⟨fun _ => false, 0, e.symm⟩
-    obtain_dep ⟨f, k, hk⟩ := ih (a/2) (by omega) (by omega)
+    haveₛ⟨f, k, hk⟩ := ih (a/2) (by omega) (by omega)
     let g (i : Nat) := if i=k then decide (a%2=1) else f i
     have same : word_l g k = word_l f k := word_congr_m k (fun i hi => ite_eq_right (Nat.ne_of_lt hi))
     refine ⟨g, k+1, ?_⟩

@@ -17,7 +17,7 @@ theoremₛ mh_h_uniform_schema_l {ω θ ν K c S κ} (hw : M.IsOmega ω)
     (layer : H_d I θ K) (src : Smem_d I c K S) :
     Sc_uniform_schema_d (smdl_structure_l I (R := S) src.1.2.1)
       ⟨κ,ZF.h_ordinal_l I Z (cf.hasCofinalSequence.elim fun _ h => h.isLimitOrdinal) layer kθ⟩ := by
-  obtain_dep ⟨_,cc⟩ := cf.hasCofinalSequence
+  haveₛ⟨_,cc⟩ := cf.hasCofinalSequence
   let L := smdl_structure_l I (R := S) src.1.2.1
   let tr := ZF.h_transitive_l I Z layer
   let ext := smem_ext_l I src.1 src.2 tr Z.1
@@ -33,7 +33,7 @@ theoremₛ mh_h_uniform_schema_l {ω θ ν K c S κ} (hw : M.IsOmega ω)
   have small : M.MemberSubset A.val κ := fun x hx => by
     let y : L.Domain := ⟨x,tr A.val A.property x hx⟩
     exact (smem_member_l I src.1 src.2 y _).mp (sub y ((smem_member_l I src.1 src.2 y A).mpr hx))
-  obtain_dep ⟨f,fn,readF⟩ := ZFC.uniformize_formula_l I CM ψ η (X := A.val) (Y := K) (by
+  haveₛ⟨f,fn,readF⟩ := ZFC.uniformize_formula_l I CM ψ η (X := A.val) (Y := K) (by
     intro x hx
     let a : L.Domain := ⟨x,tr A.val A.property x hx⟩
     obtainₛ b from total a ((smem_member_l I src.1 src.2 a A).mpr hx)

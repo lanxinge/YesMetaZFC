@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部函数图的逐坐标名称装配
 
@@ -31,12 +32,12 @@ theoremₛ nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
   case total =>
     intro i hi
     chaseₛ [hf] at i as ⟨s, _, his⟩
-    obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
+    haveₛ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
     balance via [nkpair_l M hZF B c s]
   case unique =>
     intro i _ q r hq hr
-    obtain_dep ⟨s, c, his, hc, hq⟩ := hq
-    obtain_dep ⟨v, d, hiv, hd, hr⟩ := hr
+    haveₛ⟨s, c, his, hc, hq⟩ := hq
+    haveₛ⟨v, d, hiv, hd, hr⟩ := hr
     have hvs := hf.1.2 i s v his hiv
     have hcd := check_unique_l M hZF.1 (check_ind_l M hZF) b i c d hc hd
     subst v d
@@ -46,18 +47,18 @@ theoremₛ nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
     constructor
     · balance via []
     · rintro ⟨i, hi⟩
-      obtain_dep ⟨s, c, his, hc, hq⟩ := hi
+      haveₛ⟨s, c, his, hc, hq⟩ := hi
       exact ⟨i, hf.input_mem_of_pairMember his, ⟨s, c, his, hc, hq⟩⟩
   have hn q (hq : M.mem q T) : Name_d M B q := by
     balance [nkpair_name_l, check_name_l, check_range_l, hs] via [(ht q).mp hq]
-  obtain_dep ⟨t, htn⟩ := ng_name_exists_l M hZF B T
+  haveₛ⟨t, htn⟩ := ng_name_exists_l M hZF B T
   refine ⟨t, htn.1, fun q p => (htn.2 q p).trans ?_⟩
   balance via []
 
 theoremₛ nseq_unique_l (hE : Extensional M) {B b f s t}
     (hs : Nseq_d M B b f s) (ht : Nseq_d M B b f t) : s = t := by
   have rel {t} (ht : Name_d M B t) : ∀ p, M.mem p t → ∃ a b, KPair_d M p a b := by
-    obtain_dep ⟨S, ht, hS⟩ := ht
+    haveₛ⟨S, ht, hS⟩ := ht
     exact fun p hp => (hS t ht p hp).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
   exact entry_ext_l M hE (rel hs.1) (rel ht.1) (fun q p => (hs.2 q p).trans (ht.2 q p).symm)
 
@@ -76,13 +77,13 @@ theoremₛ nseq_value_l {b f t} {v : (E).Domain} (hb ht)
     rw [qval_mem_l O hZF hU hv]
     constructor
     · rintro ⟨q, r, hqr, _, hqp⟩
-      obtain_dep ⟨_, i, s, c, his, hc, hq⟩ := (ht.2 q r).mp hqr
-      obtain_dep ⟨ys, hy⟩ := name_value_l (R := R) (z := z) (U := U)
+      haveₛ⟨_, i, s, c, his, hc, hq⟩ := (ht.2 q r).mp hqr
+      haveₛ⟨ys, hy⟩ := name_value_l (R := R) (z := z) (U := U)
         (nkpair_components_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hb (name_entry_l M ht.1 hqr).1 hq).2
       exact_pack ⟨i, s, ys, his, hy, by balance [nkpair_val_l, he]⟩
     · rintro ⟨i, s, y, his, hy, hp⟩
       obtainₛ r from hU.inhabited
-      obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
+      haveₛ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i
       obtainₛ q from nkpair_l M hZF B c s
       have hqr := (ht.2 q r).mpr ⟨(hU.proper r hr).1, i, s, c, his, hc, hq⟩
       obtainₛ p' from name_value_l (R := R) (z := z) (U := U) (name_entry_l M ht.1 hqr).1
@@ -91,8 +92,8 @@ theoremₛ nseq_value_l {b f t} {v : (E).Domain} (hb ht)
   refine ⟨fun p hp => (members p).mp hp |>.elim fun i h => h.elim fun _ h => h.elim fun y h => ⟨e i, y, h.2.2⟩, fun x y => ?_⟩
   constructor
   · rintro ⟨p, hp, hpv⟩
-    obtain_dep ⟨i, s, y', his, hy, hp'⟩ := (members p).mp hpv
-    obtain_dep ⟨hx, heq⟩ := kpair_injective_l E hp' hp
+    haveₛ⟨i, s, y', his, hy, hp'⟩ := (members p).mp hpv
+    haveₛ⟨hx, heq⟩ := kpair_injective_l E hp' hp
     balance via []
   · rintro ⟨i, s, his, rfl, hy⟩
     obtainₛ p from (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total (e i) y
@@ -135,8 +136,8 @@ theoremₛ nseq_entry_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b 
       ((raw M hZF.1 ρ).mpr ⟨hb, hp, ht, hic, his⟩)
   · exact (force_entry_l hZF.1 (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M 3)
       p (.bound 1) .newest (.bound 2)).mp hh
-  · obtain_dep ⟨hb', hp', ht', hc', his'⟩ := (raw N hN.1 η).mp ha
-    obtain_dep ⟨j, hv, _, _⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
+  · haveₛ⟨hb', hp', ht', hc', his'⟩ := (raw N hN.1 η).mp ha
+    haveₛ⟨j, hv, _, _⟩ := check_map_l L hN hU (hU.upward _ _ hpU hb' hp'.2.2)
     have hci := qval_unique_l (hv _ _ hc') (hξ 1)
     exact (entry_sat_l _ (extension_ext_l L hN hU) ξ (.bound 1) .newest (.bound 2)).mpr
       (((nseq_value_l L hN hU hb' ht' (hξ 2) j hv).2 _ _).mpr ⟨_, _, his', hci, hξ 0⟩)

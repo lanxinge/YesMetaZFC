@@ -42,7 +42,7 @@ theoremₛ co_history_tail_fixed_l
       haveₛ ff := diag.elementary via [start.1, start.1]
       chaseₛ [ff.1, (trA η ηA β βη)] at β as ⟨β',_,b⟩
       balance [diag.identity]
-    obtain_dep ⟨b,Y,V,jb,trY,dst⟩ := point jα
+    haveₛ⟨b,Y,V,jb,trY,dst⟩ := point jα
     haveₛ last := diag.elementary via [start.1, dst.1]
     rcases (diag.order.ordinal.mem jα).classify Z.1 with empty | ⟨i,_,pred⟩ | lim
     · exact (empty s sj).elim
@@ -50,12 +50,12 @@ theoremₛ co_history_tail_fixed_l
       have iα := diag.order.ordinal.transitive j jα i ij
       have si : s = i ∨ M.mem s i := ((pred s).mp sj).elim (fun h => .inr h)
         (fun h => .inl (Z.1.eq_of_same_members s i h))
-      obtain_dep ⟨d,C,D,id,trC,mid⟩ := point iα
-      obtain_dep ⟨g,sg⟩ := link iα si
-      obtain_dep ⟨l,il⟩ := diag.map_l Z (linear i j jα ij)
-      obtain_dep ⟨r,zr⟩ := il_root_map_l Z diag linear zero zα iα
+      haveₛ⟨d,C,D,id,trC,mid⟩ := point iα
+      haveₛ⟨g,sg⟩ := link iα si
+      haveₛ⟨l,il⟩ := diag.map_l Z (linear i j jα ij)
+      haveₛ⟨r,zr⟩ := il_root_map_l Z diag linear zero zα iα
       haveₛ rootMap := diag.elementary via [root.model.1, mid.1]
-      obtain_dep ⟨h,J',P',kh,jj,_,row⟩ := fillₛ root.image_l via [trC]
+      haveₛ⟨h,J',P',kh,jj,_,row⟩ := root.image_l via [trC]
       haveₛ gm := diag.elementary via [start.1, mid.1]
       chaseₛ [gm.1] at η as ⟨η',_,ee⟩
       haveₛ kh' := diag.comp .. zs sg zr κ η η' kη ee
@@ -63,7 +63,7 @@ theoremₛ co_history_tail_fixed_l
       have ηh : Rd_entry_d η h g := same ▸ ee
       have bb := ih i ij iα si g sg β βη
       have βh := (Smap_d.member_l I Z hw start mid gm bb ηh).mp βη
-      obtain_dep ⟨U,_,st⟩ := steps.2 j i jα pred
+      haveₛ⟨U,_,st⟩ := steps.2 j i jα pred
       haveₛ sc := st via [kh, mid.1, dst.1]
       have fix := (fillₛ il_succ_critical_read_l via
         [row.kp, row.theory, row.uniform, row.limit, row.bounded, row.normal]).2.1
@@ -80,9 +80,9 @@ theoremₛ co_history_tail_fixed_l
             have vη := oη.transitive x xη v vx
             exact (Smap_d.member_l I Z hw start dst last (nx v vx vη) xy).mp vx
           · intro vy
-            obtain_dep ⟨i,ij,g,u,ig,uv⟩ := limits j b Y V jα lim jb dst.1 v (trY y yY v vy)
+            haveₛ⟨i,ij,g,u,ig,uv⟩ := limits j b Y V jα lim jb dst.1 v (trY y yY v vy)
             have iα := diag.order.ordinal.transitive j jα i ij
-            obtain_dep ⟨d,C,D,id,_,mid⟩ := point iα
+            haveₛ⟨d,C,D,id,_,mid⟩ := point iα
             haveₛ gm := diag.elementary via [mid.1, dst.1]
             rcases (diag.order.ordinal.mem jα).wellOrder.linear.compare s sj i ij with eq | si | is
             · have e := Z.1.eq_of_same_members s i eq
@@ -91,7 +91,7 @@ theoremₛ co_history_tail_fixed_l
               subst g
               have ux := (Smap_d.member_l I Z hw start dst last uv xy).mpr vy
               exact last.1.1.1.2 u v u uv (nx u ux (oη.transitive x xη u ux)) ▸ ux
-            · obtain_dep ⟨l,sl⟩ := link iα (.inr si)
+            · haveₛ⟨l,sl⟩ := link iα (.inr si)
               have xx := ih i ij iα (.inr si) l sl x xη
               haveₛ lm := diag.elementary via [start.1, mid.1]
               chaseₛ [gm.1] at x as ⟨y',_,xy'⟩
@@ -102,7 +102,7 @@ theoremₛ co_history_tail_fixed_l
               haveₛ uf := diag.comp via []
               exact last.1.1.1.2 u v u uf (nx u ux (oη.transitive x xη u ux)) ▸ ux
             · have sα := diag.order.ordinal.transitive j jα s sj
-              obtain_dep ⟨l,il⟩ := diag.map_l Z (linear i s sα is)
+              haveₛ⟨l,il⟩ := diag.map_l Z (linear i s sα is)
               haveₛ lm := diag.elementary via [mid.1, start.1]
               chaseₛ [diag] as ⟨u', uf⟩ : ∃ u', Rd_entry_d u' v f
               have ux := (Smap_d.member_l I Z hw start dst last uf xy).mpr vy

@@ -38,7 +38,7 @@ theoremₛ il_window_cover_large_l {ω θ K c R κ η J} (hw : M.IsOmega ω) (li
   have pK := mh_power_hmem_l Z lim strong hK κK pow
   let a : Fin 4 → M.Domain := Fin.cases κ (Fin.cases η (Fin.cases J (fun _ => P)))
   have aK : ∀ i, M.mem (a i) K := by rowₛ
-  obtain_dep ⟨χ,D,χθ,reg,wχ,dK,hD,memD,below⟩ := fillₛ mh_regular_cover_l via []
+  haveₛ⟨χ,D,χθ,reg,wχ,dK,hD,memD,below⟩ := mh_regular_cover_l via []
   have kχ := below 0 oκ
   have ηχ := below 1 oη
   have χK := ZF.h_ordinal_l I Z lim hK χθ

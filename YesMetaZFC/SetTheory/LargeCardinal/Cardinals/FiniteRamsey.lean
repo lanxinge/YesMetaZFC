@@ -21,7 +21,7 @@ theoremₛ mh_finite_l (hZF : M.Models ZF) {ω κ U n}
   letₛ P := ⟪𝒫(S)⟫
   letₛ R' := ⟪z ∈ R | z ∈ S⟫
   have hrP := (hP R').mpr (fun s hs => ((hR' s).mp hs).2)
-  obtain_dep ⟨V, Q, _, hQ, tables⟩ := fillₛ mh_iteration_l via []
+  haveₛ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l via []
   chaseₛ [hQ] at n as ⟨F, _, hnF⟩
   have table := tables n F hnF
   chaseₛ [table.1] at R' as ⟨H, hHU, hrH⟩
@@ -39,7 +39,7 @@ theoremₛ measurable_finite_homogeneous_l {𝒞 : OrderedPairConvention} (I : �
     ∃ U H, FilterZF.Maximal_d (ℳ := M) κ U ∧ Ed_nonprincipal_d U ∧
       Ed_complete_d κ κ U ∧ Nm_normal_d κ U ∧ M.mem H U ∧
         Mh_hom_d (kp_pair_l (ZF.modelsKP (ZFDC.models_zf_l hM))) n H R := by
-  obtain_dep ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l I hM hm
+  haveₛ⟨U, hU, nonprincipal, complete, normal⟩ := measurable_normal_l I hM hm
   balance via [mh_finite_l (ZFDC.models_zf_l hM) hω hm.1.1 hU normal hn R]
 
 end YesMetaZFC.SetTheory.LargeCardinal

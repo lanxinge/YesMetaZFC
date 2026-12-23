@@ -19,11 +19,11 @@ include hw oa lev hs st cut
 
 theoremₛ ra_idf_graph_mem_l (space : M.IsFunctionSpace I E ω X)
     (rel : M.IsSetRelationOn I Q X) (h : Idf_rel_d I ω X R E Q) : M.mem Q Y := by
-  obtain_dep ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space h
+  haveₛ⟨b,rfl,rfl,rfl,rfl,read⟩ := Idf_rel_d.unpack_l I hw space h
   have t := ja_base_l K oa lev hs.1.2.1
   have sub : M.MemberSubset Q b.X := by
     intro p pq
-    obtain_dep ⟨x,y,code⟩ := rel.1 p pq
+    haveₛ⟨x,y,code⟩ := rel.1 p pq
     obtain ⟨xx,yx⟩ := rel.2 x y ⟨p,code,pq⟩
     exact t.closed .opair x y x xx yx xx p (rd_opair_value_l Z.1 code)
   have pair := ra_idf_kpair_l Z (b := b) t.trans hs (2 : Fin 4) 1 0
@@ -36,12 +36,12 @@ theoremₛ ra_idf_graph_mem_l (space : M.IsFunctionSpace I E ω X)
       have eq : q = v 0 := kpair_unique_l M Z.1 xy code
       exact eq ▸ qQ
     · intro pq
-      obtain_dep ⟨x,y,code⟩ := rel.1 _ pq
+      haveₛ⟨x,y,code⟩ := rel.1 _ pq
       have edge : M.PairMember I x y Q := ⟨_,code,pq⟩
       obtain ⟨xx,yx⟩ := rel.2 x y edge
       balance via []
-  obtain_dep ⟨S,defS,_,edge⟩ := Idf_base_m.defines.relation_l Z (P := fun p _ => M.mem p Q) test
-  obtain_dep ⟨u,ux⟩ := t.nonempty
+  haveₛ⟨S,defS,_,edge⟩ := Idf_base_m.defines.relation_l Z (P := fun p _ => M.mem p Q) test
+  haveₛ⟨u,ux⟩ := t.nonempty
   have defQ : Ra_def_subset_d I b.ω c b.X b.X Q :=
     ra_def_section_l Z hw hs.1 space defS ux (fun _ h => h) fun p =>
       ⟨fun pq => ⟨sub p pq,(edge p u (sub p pq) ux).mpr pq⟩,fun h => (edge p u h.1 ux).mp h.2⟩
@@ -71,7 +71,7 @@ theoremₛ Ra_sw_closed_d.apply_l {f x y} (og ord)
   have hc : φ.FreeClosed := by closedₛ
   have read (v : N.Domain) : Formula.satisfies (ρ.push v) (pr_base_m φ) ↔ Rd_entry_d x v.val f :=
     (pr_base_sat_l I k hs tr _ φ hd).trans (rd_entry0_sat_l Z.1 _ (.bound 1) .newest (.bound 2))
-  obtain_dep ⟨v,vu,val⟩ := h.host_witness_l Z hw oa lev og ord hs (fun _ _ => Iff.rfl)
+  haveₛ⟨v,vu,val⟩ := h.host_witness_l Z hw oa lev og ord hs (fun _ _ => Iff.rfl)
     fu (.bounded (.pure hd)) (pr_base_closed_l φ hc) ρ (by rowₛ)
     ⟨⟨y,yx⟩,(read ⟨y,yx⟩).mpr xy⟩
   balance [fn.2]

@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.Collapse.RelationMap
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 实际接受集上的名字递归 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -32,7 +33,7 @@ private theoremₛ nv_wf_l (z : M.Models ZF) {H S R} (edges : Nv_edges_d (M := M
   let I := kp_pair_l k
   intro Y _ h
   obtainₛ t from h
-  obtain_dep ⟨b,V,rV,tV⟩ := ZF.v_cover_l I z t
+  haveₛ⟨b,V,rV,tV⟩ := ZF.v_cover_l I z t
   let ρ : Env M 1 := ⟨fun _ => Y,fun _ => S⟩
   let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 1) .newest)
     (Formula.existsMem (.bound 2) (.mem .newest (.bound 1)))) }
@@ -40,12 +41,12 @@ private theoremₛ nv_wf_l (z : M.Models ZF) {H S R} (edges : Nv_edges_d (M := M
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       v_sat_l I z.1,Formula.satisfies_existsMem_iff,Formula.satisfies_mem_iff]
     rfl
-  obtain_dep ⟨a,_,ha,min⟩ := ZF.ordinal_min_l z φ ρ (v_ordinal_l I rV) ((test b).mpr ⟨V,rV,t,ht,tV⟩)
-  obtain_dep ⟨V,rV,t,ht,tV⟩ := (test a).mp ha
-  obtain_dep ⟨b,W,hba,rW,tW⟩ := (ZF.v_unfold_l I z rV t).mp tV
+  haveₛ⟨a,_,ha,min⟩ := ZF.ordinal_min_l z φ ρ (v_ordinal_l I rV) ((test b).mpr ⟨V,rV,t,ht,tV⟩)
+  haveₛ⟨V,rV,t,ht,tV⟩ := (test a).mp ha
+  haveₛ⟨b,W,hba,rW,tW⟩ := (ZF.v_unfold_l I z rV t).mp tV
   refine ⟨t,ht,fun s hs st => ?_⟩
-  obtain_dep ⟨_,_,_,_,p,pair,pt⟩ := (edges.read s t).mp st
-  obtain_dep ⟨a₀,_,ha₀,_,hp⟩ := pair
+  haveₛ⟨_,_,_,_,p,pair,pt⟩ := (edges.read s t).mp st
+  haveₛ⟨a₀,_,ha₀,_,hp⟩ := pair
   have pa := (hp a₀).mpr (Or.inl rfl)
   have sW := v_transitive_l I rW a₀ (v_transitive_l I rW p (tW p pt) a₀ pa) s ((ha₀ s).mpr rfl)
   exact min b hba ((test b).mpr ⟨W,rW,s,hs,sW⟩)
@@ -71,11 +72,11 @@ theoremₛ nv_eval_image_l (z) (zN : N.Models ZF) (e : M.Domain → N.Domain)
     refine ⟨?_,fun s t => ⟨?_,?_⟩⟩
     · intro p hp
       obtain ⟨v,hv,rfl⟩ := (full R p).mp hp
-      obtain_dep ⟨s,t,pair⟩ := edges.pairs v hv
+      haveₛ⟨s,t,pair⟩ := edges.pairs v hv
       exact ⟨e s,e t,image_kpair_l e full pair⟩
     · intro st
-      obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full edges.pairs s t).mp st
-      obtain_dep ⟨aS,bS,p,pH,ap⟩ := (edges.read a b).mp ab
+      haveₛ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full edges.pairs s t).mp st
+      haveₛ⟨aS,bS,p,pH,ap⟩ := (edges.read a b).mp ab
       balance [mem.mpr]
     · rintro ⟨sS,tS,p,pH,sp⟩
       obtain ⟨a,aS,rfl⟩ := (full S s).mp sS
@@ -115,16 +116,16 @@ theoremₛ nv_eval_generic_l (z zN) {B R b : M.Domain}
       constructor
       · rintro ⟨s,sS,st,sy⟩
         obtain ⟨u,uS,rfl⟩ := (ef S s).mp sS
-        obtain_dep ⟨_,_,p,pH,up⟩ := (edges.read _ _).mp st
+        haveₛ⟨_,_,p,pH,up⟩ := (edges.read _ _).mp st
         obtain ⟨q,qB,rfl⟩ := (ef B p).mp (hH p pH)
         have ent := (pair u q t).mpr up
-        obtain_dep ⟨w,uw⟩ := name_value_l (R := R) (z := b) (U := G) ⟨S,uS,supp⟩
+        haveₛ⟨w,uw⟩ := name_value_l (R := R) (z := b) (U := G) ⟨S,uS,supp⟩
         have wv := ih u (entry_descent_l M ent) uS w uw
         have eq := (fn0_function_l (ZF.modelsKP zN) ev.function).1.2 (e u) (j w) y wv sy
         exact (jf x y).mpr ⟨w,(qval_mem_l O z gen tx).mpr ⟨u,q,ent,(hits q).mpr pH,uw⟩,eq⟩
       · intro hy
         obtain ⟨w,wx,rfl⟩ := (jf x y).mp hy
-        obtain_dep ⟨u,p,ent,pG,uw⟩ := (qval_mem_l O z gen tx).mp wx
+        haveₛ⟨u,p,ent,pG,uw⟩ := (qval_mem_l O z gen tx).mp wx
         have uS := (supp_entry_l M supp ht ent).1
         exact ⟨e u,em.mpr uS,(edges.read _ _).mpr ⟨em.mpr uS,em.mpr ht,e p,(hits p).mp pG,(pair u p t).mp ent⟩,
           by balance [ih, entry_descent_l]⟩
@@ -142,7 +143,7 @@ theoremₛ nv_value_image_l (z zN) ..
   · rintro ⟨_,A,V,F,edges,ev,edge⟩
     chaseₛ [ev]
   · rintro rfl
-    obtain_dep ⟨A,V,F,edges,ev⟩ := nv_eval_exists_l zN H (e S)
+    haveₛ⟨A,V,F,edges,ev⟩ := nv_eval_exists_l zN H (e S)
     exact_pack ⟨τS,A,V,F,edges,ev,read edges ev⟩
 
 open SetTheory.InnerModel in
@@ -159,8 +160,8 @@ theoremₛ nv_generic_in_transitive_l (z zN) {B R b : M.Domain}
   let i : U.Domain → N.Domain := Subtype.val
   have fi (a : U.Domain) y : N.mem y (i a) ↔ ∃ p : U.Domain, U.mem p a ∧ i p = y :=
     ⟨fun h => ⟨⟨y,trans a.val a.property y h⟩,h,rfl⟩,fun ⟨_,hp,eq⟩ => eq ▸ hp⟩
-  obtain_dep ⟨E,V,F,er,ev⟩ := nv_eval_exists_l native (⟨H,HS⟩ : U.Domain) ⟨e S,SS⟩
-  obtain_dep ⟨er,ev⟩ := nv_eval_image_l native zN i (fun _ _ eq => Subtype.ext eq) fi er ev
+  haveₛ⟨E,V,F,er,ev⟩ := nv_eval_exists_l native (⟨H,HS⟩ : U.Domain) ⟨e S,SS⟩
+  haveₛ⟨er,ev⟩ := nv_eval_image_l native zN i (fun _ _ eq => Subtype.ext eq) fi er ev
   have vb := nv_eval_generic_l z zN O gen e ei ef j jf supp ht hits hH er ev acc tx
   exact_pack ⟨E.val,V.val,F.val,F.property,er,ev,vb,trans V.val V.property (j x) (ev.function.bound_l vb).2⟩
 

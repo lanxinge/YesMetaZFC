@@ -22,9 +22,9 @@ theoremₛ Smap_d.range_l (Z : M.Models ZF) {ω a X R b Y S f A} (hw : M.IsOmega
   have bij : M.IsSetBijectionFromTo I f X A :=
     ⟨⟨⟨inj.1,inj.2.1,fun x hx => (inj.2.2 x hx).imp fun _ hy => ⟨into hy.2,hy.2⟩⟩,h.1.2⟩,fun y ya =>
       ((ran y).mp ya).imp fun _ xy => ⟨by chaseₛ,xy⟩⟩
-  obtain_dep ⟨x,xx⟩ := src.2.1
+  haveₛ⟨x,xx⟩ := src.2.1
   chaseₛ [inj] at x as ⟨y,_,xy⟩
-  obtain_dep ⟨c,T,inc⟩ := smdl_substructure_l I Z dst sub ⟨y,into xy⟩
+  haveₛ⟨c,T,inc⟩ := smdl_substructure_l I Z dst sub ⟨y,into xy⟩
   obtainₛ g,gb,inv := ⟪invₛ(f)⟫
   have rev := smap_of_iso_l I Z hw inc.target src gb (by
     intro u v p q up vq
@@ -32,7 +32,7 @@ theoremₛ Smap_d.range_l (Z : M.Models ZF) {ω a X R b Y S f A} (hw : M.IsOmega
     have qv := (inv v q).mp vq
     exact (inc.relation u v).trans ((and_iff_right (into pu)).trans
       ((and_iff_right (into qv)).trans (h.relation_l I Z hw src dst pu qv).symm)))
-  obtain_dep ⟨j,map,read⟩ := smap_comp_l I Z rev h
+  haveₛ⟨j,map,read⟩ := smap_comp_l I Z rev h
   refine ⟨c,T,inc,map.inclusion_selem_l I inc ?_⟩
   chaseₛ
 

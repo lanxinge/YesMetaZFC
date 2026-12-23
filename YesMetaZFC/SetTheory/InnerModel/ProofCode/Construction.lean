@@ -14,13 +14,13 @@ variable {M : Structure.{u}}
 
 theoremₛ Pc_read_d.mono_l {F G h c x} (hq : Pc_read_d F h c x) (hf : M.MemberSubset F G) :
     Pc_read_d G h c x := by
-  obtain_dep ⟨n, hn, r, hr, he⟩ := hq
+  haveₛ⟨n, hn, r, hr, he⟩ := hq
   exact ⟨n, hn, r, hf r hr, he⟩
 
 theoremₛ Pc_apply_d.mono_l {k} {T U F G h c x} (hx : Pc_apply_d k T F h c x)
     (ht : M.MemberSubset T U) (hf) : Pc_apply_d k U G h c x := by
-  obtain_dep ⟨a, ha, b, hb, d, hd, u, hu, v, hv, w, hw, hc, h1, h2, h3, hx⟩ := hx
-  obtain_dep ⟨t, htT, p, hpT, ho, hp, hc⟩ := hc
+  haveₛ⟨a, ha, b, hb, d, hd, u, hu, v, hv, w, hw, hc, h1, h2, h3, hx⟩ := hx
+  haveₛ⟨t, htT, p, hpT, ho, hp, hc⟩ := hc
   exact ⟨a, ht a ha, b, ht b hb, d, ht d hd, u, ht u hu, v, ht v hv, w, ht w hw,
     ⟨t, ht t htT, p, ht p hpT, ho, hp, hc⟩, h1.mono_l hf, h2.mono_l hf, h3.mono_l hf, hx⟩
 
@@ -32,8 +32,8 @@ theoremₛ pc_step_mono_l {T U F G h c x} (ht hf)
 
 theoremₛ pc_cover_l (hM : M.Models KPi) (L : List M.Domain) :
     ∃ T, M.TransitiveSet T ∧ ∀ x ∈ L, M.mem x T := by
-  obtain_dep ⟨U, hu⟩ := kp_finite_cover_l (KPi.models_iff_l.mp hM).1 L
-  obtain_dep ⟨T, ht, hU⟩ := KPi.transitive_cover_l hM U
+  haveₛ⟨U, hu⟩ := kp_finite_cover_l (KPi.models_iff_l.mp hM).1 L
+  haveₛ⟨T, ht, hU⟩ := KPi.transitive_cover_l hM U
   exact ⟨T, ht, fun x hx => ht U hU x (hu x hx).2⟩
 
 theoremₛ pc_triple_exists_l (hKP : M.Models KP) (a b c : M.Domain) : ∃ r, Rd_triple_d r a b c := by
@@ -47,7 +47,7 @@ theoremₛ pc_height_bound_l (hM L) (hn : ∀ x ∈ L, KP.N0_d x) :
   | nil => obtainₛ e, he := ⟪∅[M]⟫; exact ⟨e, KP.n0_empty_l he, fun _ h => (List.not_mem_nil h).elim⟩
   | cons a L ih =>
     have ha := hn a (by simp)
-    obtain_dep ⟨n, ho, hL⟩ := ih (fun x hx => hn x (List.mem_cons_of_mem _ hx))
+    haveₛ⟨n, ho, hL⟩ := ih (fun x hx => hn x (List.mem_cons_of_mem _ hx))
     have oa := KPi.n0_ordinal_l hM ha
     have on := KPi.n0_ordinal_l hM ho
     rcases KP.ordinal_trichotomy_l hKP oa on with he | he | he
@@ -67,8 +67,8 @@ theoremₛ pc_leaf_exists_l (hM) {a x} (ha : M.IsOrdinal a) (hx : Jh_value_d a x
   obtainₛ c from (kp_pair_l hKP).total e a
   obtainₛ r from pc_triple_exists_l hKP e c x
   letₛ F := ⟪{r, r}⟫
-  obtain_dep ⟨W, hw⟩ := (pc_jh_value_l a x).mpr hx
-  obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [a, e, c, x, W, F]
+  haveₛ⟨W, hw⟩ := (pc_jh_value_l a x).mpr hx
+  haveₛ⟨T, ht, hT⟩ := pc_cover_l hM [a, e, c, x, W, F]
   have cert : Pc_cert_d F T := by
     refine ⟨ht, hT F (by simp), fun s hs => ?_⟩
     have hs : s = r := ((hF s).mp hs).elim id id; subst s
@@ -80,10 +80,10 @@ theoremₛ pc_apply_exists_l (hM) (k : Rd_sym) {a b d u v w x : M.Domain}
     (ha : Pc_eval_d a u) (hb : Pc_eval_d b v) (hd : Pc_eval_d d w) (hx : Rd_fun_d k u v w x) :
     ∃ c T, Pc_node_d k T c a b d ∧ Pc_eval_d c x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  obtain_dep ⟨i, A, F, hF, ha⟩ := ha
-  obtain_dep ⟨j, B, G, hG, hb⟩ := hb
-  obtain_dep ⟨l, C, H, hH, hd⟩ := hd
-  obtain_dep ⟨n, hn, hN⟩ := pc_height_bound_l hM [i, j, l] (by
+  haveₛ⟨i, A, F, hF, ha⟩ := ha
+  haveₛ⟨j, B, G, hG, hb⟩ := hb
+  haveₛ⟨l, C, H, hH, hd⟩ := hd
+  haveₛ⟨n, hn, hN⟩ := pc_height_bound_l hM [i, j, l] (by
     intro t ht; simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
     rcases ht with rfl | rfl | rfl
     · balance [hF.at_l]
@@ -97,13 +97,13 @@ theoremₛ pc_apply_exists_l (hM) (k : Rd_sym) {a b d u v w x : M.Domain}
   have fi : M.MemberSubset F K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inl ((hE s).mpr (Or.inl hs)))))
   have gi : M.MemberSubset G K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inl ((hE s).mpr (Or.inr hs)))))
   have hi : M.MemberSubset H K := fun s hs => (hk s).mpr (Or.inl ((hD s).mpr (Or.inr hs)))
-  obtain_dep ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, C, K, n, c, x, tag, p]
+  haveₛ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, C, K, n, c, x, tag, p]
   have ai : M.MemberSubset A T := ht A (hT A (by simp))
   have bi : M.MemberSubset B T := ht B (hT B (by simp))
   have ci : M.MemberSubset C T := ht C (hT C (by simp))
   have old {V U} (hu : Pc_cert_d V U) (hv : M.MemberSubset V K) (hU : M.MemberSubset U T) (s : M.Domain) (hs : M.mem s V) :
       ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧ ∃ x, M.mem x T ∧ Rd_triple_d s h c x ∧ KP.N0_d h ∧ Pc_step_d T K h c x := by
-    obtain_dep ⟨h, hh, c, hc, x, hx, hE, hn, hs⟩ := hu.row s hs
+    haveₛ⟨h, hh, c, hc, x, hx, hE, hn, hs⟩ := hu.row s hs
     exact_pack ⟨h, hU h hh, c, hU c hc, x, hU x hx, hE, hn, pc_step_mono_l hU hv hs⟩
   have read {V h c x} (hv : M.MemberSubset V K) (hh : M.mem h n) (hx : Pc_at_d V h c x) : Pc_read_d K n c x :=
     ⟨h, hh, hx.elim fun s hs => ⟨s, hv s hs.1, hs.2⟩⟩
@@ -124,12 +124,12 @@ theoremₛ pc_apply_exists_l (hM) (k : Rd_sym) {a b d u v w x : M.Domain}
 
 theoremₛ pc_leaf_value_l (hM) {T c a x} (hc : Pc_leaf_d T c a)
     (ha hx) : Pc_eval_d c x := by
-  obtain_dep ⟨d, _, hd, hx⟩ := pc_leaf_exists_l hM ha hx
+  haveₛ⟨d, _, hd, hx⟩ := pc_leaf_exists_l hM ha hx
   exact pc_leaf_unique_l (KPi.models_iff_l.mp hM).1.1 hd hc ▸ hx
 
 theoremₛ pc_node_value_l (hM) {T k c a b d u v w x} (hc : Pc_node_d (M := M) k T c a b d)
     (ha : Pc_eval_d a u) (hb hd) (hx : Rd_fun_d k u v w x) : Pc_eval_d c x := by
-  obtain_dep ⟨e, _, he, hx⟩ := fillₛ pc_apply_exists_l via []
+  haveₛ⟨e, _, he, hx⟩ := pc_apply_exists_l via []
   exact pc_node_unique_l (KPi.models_iff_l.mp hM).1.1 he hc ▸ hx
 
 end YesMetaZFC.SetTheory.InnerModel

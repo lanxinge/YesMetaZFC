@@ -28,7 +28,7 @@ theoremₛ oc_tail_delta_l {d} (U c n l F a : Term d) : (oc_tail_m U c n l F a).
 theoremₛ Oc_tail_d.retarget_l {U V c n l F a} (h : Oc_tail_d U c n l F a)
     (inside : ∀ i x, Rd_entry_d i x F → M.mem x V) :
     Oc_tail_d V c n l F a := by
-  obtain_dep ⟨nn,base,nl,ff,na,start,step⟩ := h
+  haveₛ⟨nn,base,nl,ff,na,start,step⟩ := h
   refine ⟨nn,base,nl,ff.retarget_l inside,na,start,fun i hi => ?_⟩
   balance via []
 
@@ -49,8 +49,8 @@ theoremₛ Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a} (hw : M.IsOmega 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtain_dep ⟨nn, base, nl, ff, na, ⟨z, _, zz, zc⟩, step⟩ := h
-  obtain_dep ⟨ω', hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨nn, base, nl, ff, na, ⟨z, _, zz, zc⟩, step⟩ := h
+  haveₛ⟨ω', hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have nw := hw'.eq_l Z.1 hw ▸ (nat n).mpr nn
   have all : ∀ i, M.mem i ω → Oc_tail_at_d I U l F c i := by
     apply hw.induction
@@ -63,7 +63,7 @@ theoremₛ Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a} (hw : M.IsOmega 
     · intro i iw ih j ij jl y _ jy
       have in' : M.mem i n := ((nl j).mp jl).elim (fun hj => (ow.mem nw).transitive j hj i ij.predecessor_mem)
         (fun h => Z.1.eq_of_same_members j n h ▸ ij.predecessor_mem)
-      obtain_dep ⟨j', _, ij', x, xU, y', _, ix, jy', xy⟩ := step i in'
+      haveₛ⟨j', _, ij', x, xU, y', _, ix, jy', xy⟩ := step i in'
       have eq := ij'.eq Z.1 ij
       subst j'
       have eq := (fn0_function_l k ff).1.2 j y' y jy' jy
@@ -95,17 +95,17 @@ theoremₛ oc_tail_coordinates_l (Z) {𝒞 : OrderedPairConvention} (I : 𝒞.In
 
 theoremₛ oc_tail_exists_l (Z) {ω U a} (hw) (lim : M.IsLimitOrdinal U)
     (aU : M.mem a U) : ∃ c n l F, Oc_tail_d U c n l F a := by
-  obtain_dep ⟨n,nw,l,F,G,b,nl,ff,_,na,_,⟨z,zl,c,_,zz,base,zc,_⟩,step⟩ := oc_double_exists_l Z hw lim aU
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨n,nw,l,F,G,b,nl,ff,_,na,_,⟨z,zl,c,_,zz,base,zc,_⟩,step⟩ := oc_double_exists_l Z hw lim aU
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have nn := (nat n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw)
   refine ⟨c,n,l,F,nn,base,nl,ff,na,⟨z,zl,zz,zc⟩,fun i hi => ?_⟩
   balance via [step i hi]
 
 theoremₛ oc_tail_cert_l (Z) {ω U c n a} (hw lim aU hc nw)
     (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) a c n) : ∃ l F, Oc_tail_d U c n l F a := by
-  obtain_dep ⟨d, m, l, F, h⟩ := oc_tail_exists_l Z hw lim aU
-  obtain_dep ⟨mw, hd, value⟩ := h.value_l Z hw
-  obtain_dep ⟨rfl, rfl⟩ := oc_tail_coordinates_l Z (kp_pair_l (ZF.modelsKP Z)) hw nw mw hc hd add value
+  haveₛ⟨d, m, l, F, h⟩ := oc_tail_exists_l Z hw lim aU
+  haveₛ⟨mw, hd, value⟩ := h.value_l Z hw
+  haveₛ⟨rfl, rfl⟩ := oc_tail_coordinates_l Z (kp_pair_l (ZF.modelsKP Z)) hw nw mw hc hd add value
   exact ⟨l, F, h⟩
 
 end YesMetaZFC.SetTheory

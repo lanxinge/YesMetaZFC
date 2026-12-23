@@ -195,14 +195,14 @@ theoremₛ Er_rank_cut_at_d.alphabet_image_l
     (below : (smdl_structure_l I (R := S₀) nx).MemberSubset α ξ)
     (image : Rd_entry_d a.val b k) (next : Rd_entry_d b b' j) :
     ∀ E, Rd_entry_d E b' W ↔ ∃ x, Rd_entry_d x b S ∧ Rd_entry_d x E j := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,agreement,_,_,_,_,
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,agreement,_,_,_,_,
     U,_,_,_,_,l,H,D,u,common,_,_,P,rankP,keep,_⟩ := data
   have ha := (fillₛ KP.v_compare_l via []).1 a member
   have hA := (keep a b b' ha image).mpr next
   intro E
   constructor
   · intro hE
-    obtain_dep ⟨x,hxa,hxE⟩ := (common.pred a.val b' hA E).mp hE
+    haveₛ⟨x,hxa,hxE⟩ := (common.pred a.val b' hA E).mp hE
     have hx := ((common.carrier x).mp (by chaseₛ [common.injection.1])).1
     haveₛ hxΓ := agreement.downward .. (agreement.injection.1.input_mem_of_pairMember image) hx hxa
     chaseₛ [agreement.injection] at x as ⟨y,_,hxy⟩
@@ -210,7 +210,7 @@ theoremₛ Er_rank_cut_at_d.alphabet_image_l
     exact ⟨y,(agreement.predecessors a.val b image y).mpr ⟨x,hxa,hxy⟩,
       (keep ⟨x,hx⟩ y E low hxy).mp hxE⟩
   · rintro ⟨y,hy,hyE⟩
-    obtain_dep ⟨x,hxa,hxy⟩ := (agreement.predecessors a.val b image y).mp hy
+    haveₛ⟨x,hxa,hxy⟩ := (agreement.predecessors a.val b image y).mp hy
     have hx := agreement.domain x (by chaseₛ [agreement.injection.1])
     have low := v_transitive_l (kp_pair_l hN) rankP a ha ⟨x,hx⟩ hxa
     exact (common.pred a.val b' hA E).mpr ⟨x,hxa,(keep ⟨x,hx⟩ y E low hxy).mpr hyE⟩
@@ -225,7 +225,7 @@ theoremₛ Er_rank_cut_at_d.alphabet_l
       M.IsSetBijectionFromTo I t D E ∧ M.IsRestrictionOf I t j D ∧
       ∀ n f, Fn0_d n D f → ∃ f', Fn0_d n E f' ∧ Smap_assign_d I n j f f' := by
   have full := data.alphabet_image_l hZF α B a rank member below image next
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,embed,_⟩ := data
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,embed,_⟩ := data
   obtainₛ D, domain := ⟪x ∈ Y | rd_entry0_sat_l(x, b, S)⟫
   obtainₛ E, range := ⟪x ∈ C | rd_entry0_sat_l(x, b', W)⟫
   obtainₛ t, rest := ⟪j ↾ D⟫ using I
@@ -259,14 +259,13 @@ theoremₛ Er_rank_cut_at_d.alphabet_codes_l
       ∀ n f F, Fn0_d n D f → Rr_finite_d I ω D Y S z₀ f F →
         ∃ f' F', Fn0_d n E f' ∧ Smap_assign_d I n j f f' ∧ Rd_entry_d F F' j ∧
           Rr_finite_d I ω E C W z₁ f' F' := by
-  obtain_dep ⟨D,E,t,domain,range,bij,rest,lift⟩ :=
-    (fillₛ data.alphabet_l via [])
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,target,_,_,_,embed,_,_,_,_,_,_,_,tail⟩ := data
-  obtain_dep ⟨U,_,_,_,_,l,H,D₀,u,_,_,_,P,_,_,κ₀,bκ,κ',_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, w₀, w₁, z₀, z₁, _, _, _, source, numbers, _⟩ := tail
+  haveₛ⟨D,E,t,domain,range,bij,rest,lift⟩ := data.alphabet_l via []
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,target,_,_,_,embed,_,_,_,_,_,_,_,tail⟩ := data
+  haveₛ⟨U,_,_,_,_,l,H,D₀,u,_,_,_,P,_,_,κ₀,bκ,κ',_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, w₀, w₁, z₀, z₁, _, _, _, source, numbers, _⟩ := tail
   refine_pack ⟨D,E,t,w₀,w₁,z₀,z₁,domain,range,bij,rest,source,numbers,?_⟩
   intro n f F fn code
-  obtain_dep ⟨f',fn',assign⟩ := lift n f fn
+  haveₛ⟨f',fn',assign⟩ := lift n f fn
   have memberF := code.elim fun _ h => h.elim fun _ h => h.2.2.2.1.mem_l I
   chaseₛ [embed.1] at F as ⟨F',_,iF⟩
   exact_pack ⟨f', F', fn', assign, iF, by balance [code.image_l]⟩

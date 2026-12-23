@@ -9,14 +9,14 @@ variable {M : Structure.{u}}
 
 theoremₛ pc_triple_inj_l {p a b c x y z : M.Domain} (h : Rd_triple_d p a b c) (g : Rd_triple_d p x y z) :
     a = x ∧ b = y ∧ c = z := by
-  obtain_dep ⟨q, hq, hp⟩ := h
-  obtain_dep ⟨r, hr, hg⟩ := g
+  haveₛ⟨q, hq, hp⟩ := h
+  haveₛ⟨r, hr, hg⟩ := g
   chaseₛ
 
 theoremₛ pn_triple_unique_l (hE : Extensional M) {v w a h c : M.Domain}
     (hv : Rd_triple_d v a h c) (hw : Rd_triple_d w a h c) : v = w := by
-  obtain_dep ⟨p, hp, hv⟩ := hv
-  obtain_dep ⟨q, hq, hw⟩ := hw
+  haveₛ⟨p, hp, hv⟩ := hv
+  haveₛ⟨q, hq, hw⟩ := hw
   have he := kpair_unique_l M hE hp hq; subst q
   balance [kpair_unique_l]
 
@@ -40,16 +40,16 @@ theoremₛ pn_proj_sat_l (hE i) (ρ : Env M 1) (v x) :
 
 theoremₛ pn_proj_value_l (i) {T v x a h c} (hv) (hx : Pn_proj_d i T v x) :
     x = Fin.cases a (Fin.cases h (fun _ => c)) i := by
-  obtain_dep ⟨a', _, h', _, c', _, hv', hx⟩ := hx
+  haveₛ⟨a', _, h', _, c', _, hv', hx⟩ := hx
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hv' hv
   exact hx
 
 theoremₛ pn_proj_unique_l (i) {T v x y} (hx) (hy : Pn_proj_d i T v y) : x = y := by
-  obtain_dep ⟨a, _, h, _, c, _, hv, hx⟩ := hx
+  haveₛ⟨a, _, h, _, c, _, hv, hx⟩ := hx
   exact hx.trans (pn_proj_value_l i hv hy).symm
 
 theoremₛ Pn_proj_d.bound_l {U p x} {i} (h : Pn_proj_d i U p x) : M.mem x U := by
-  obtain_dep ⟨a, ha, b, hb, c, hc, _, rfl⟩ := h
+  haveₛ⟨a, ha, b, hb, c, hc, _, rfl⟩ := h
   have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases hi with rfl | rfl | rfl
   · exact ha
@@ -58,7 +58,7 @@ theoremₛ Pn_proj_d.bound_l {U p x} {i} (h : Pn_proj_d i U p x) : M.mem x U := 
 
 theoremₛ pn_fields_l {T v a h c} (ht : M.TransitiveSet T) (hv : M.mem v T)
     (hn : Rd_triple_d v a h c) (i) : Pn_proj_d i T v (Fin.cases a (Fin.cases h (fun _ => c)) i) := by
-  obtain_dep ⟨p, hp, hq⟩ := hn
+  haveₛ⟨p, hp, hq⟩ := hn
   have hb := po_pair_bound_l ht hv hq
   have hc := po_pair_bound_l ht hb.2 hp
   exact_pack ⟨a, hb.1, h, hc.1, c, hc.2, ⟨p, hp, hq⟩, rfl⟩

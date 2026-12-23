@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CommonConstantMap
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 同一次共同超幂的实际旧临界点与测度种子 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -22,7 +23,7 @@ theoremₛ cl_work_tail_l {ω δ X U d W T J Q}
   let η : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
   have mem := smem_member_l I work.model.1 work.model.2
   have lim : L.IsLimitOrdinal k := by transferₛ from work.limit via work.model
-  obtain_dep ⟨H,club,ht⟩ := oc_tail_club_l work.kp lim ((mem a k).mpr nδ)
+  haveₛ⟨H,club,ht⟩ := oc_tail_club_l work.kp lim ((mem a k).mpr nδ)
   have out := (oc_club_transfer_l Subtype.val (fun _ _ h => Subtype.ext h)
     (smem_full_l I work.model work.transitive) k H).mpr club
   have small : Id_bounded_d k j := fun b bk => (mem b j).mpr (work.bounded b.val ((mem b k).mp bk))
@@ -37,11 +38,11 @@ theoremₛ cl_seed_class_l {ω δ X U G P C}
     (pool : ∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d δ X f)
     (map : Rp_map_d I δ X U G P C) :
     ∃ f d, Fn0_d δ δ f ∧ Rd_entry_d f d P ∧ ∀ i, M.mem i δ → Rd_entry_d i i f := by
-  obtain_dep ⟨W,c,S,J,Q,sub,_,work⟩ := cover [δ] (by simpa using δX)
+  haveₛ⟨W,c,S,J,Q,sub,_,work⟩ := cover [δ] (by simpa using δX)
   let φ : BinarySchema 1 := {code := closedₛ set! (y x _) ⟪y = x⟫}
   let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
   have sat x y : φ.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain_dep ⟨f,fW,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
+  haveₛ⟨f,fW,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
     simp only [schema_read, φ]
     exact .atom ..)
     ρ (fun _ => work.kappa_mem) work.kappa_mem work.kappa_mem (fun x hx => ⟨x,hx,(sat x x).mpr rfl⟩)
@@ -62,34 +63,34 @@ theoremₛ cl_seed_below_l {ω δ X U G P C R c T f d}
   have ff := model.map.functions f (by chaseₛ [model.map.projection])
   constructor
   · intro h
-    obtain_dep ⟨g,gq⟩ := (model.map.range q).mp qc
+    haveₛ⟨g,gq⟩ := (model.map.range q).mp qc
     chaseₛ [model.map.projection] as gg : M.mem g G
-    obtain_dep ⟨A,au,pt⟩ := (model.relation g f q d gq fd).mp h
-    obtain_dep ⟨W,c₀,S,J,Q,into,own,work⟩ := cover [A,g] (by simpa using ⟨sub A au,((pool g).mp gg).1⟩)
+    haveₛ⟨A,au,pt⟩ := (model.relation g f q d gq fd).mp h
+    haveₛ⟨W,c₀,S,J,Q,into,own,work⟩ := cover [A,g] (by simpa using ⟨sub A au,((pool g).mp gg).1⟩)
     have restrict i (hi : M.mem i A) : ∃ n, M.mem n i ∧ Rd_entry_d i n g := by
-      obtain_dep ⟨n,_,j,_,in₀,ij,nj⟩ := pt i hi
+      haveₛ⟨n,_,j,_,in₀,ij,nj⟩ := pt i hi
       have e := (fn0_function_l K ff).1.2 i j i ij (id i (u.base.bounds A au i hi))
       exact ⟨n,e ▸ ((cl_mem_graph_l K rel).mp nj).2.2,in₀⟩
     let φ : BinarySchema 1 := {code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫}
     let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
     have sat i n : φ.denote ρ i n ↔ Rd_entry_d i n g := readₛ rd_entry0_sat_l Z.1 ..
-    obtain_dep ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
+    haveₛ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
       (by
         simp only [schema_read, φ]
         exact rd_entry0_delta_l ..) ρ (fun _ => own g (by simp)) (own A (by simp)) work.kappa_mem (fun i hi => by
-        obtain_dep ⟨n,ni,ig⟩ := restrict i hi
+        haveₛ⟨n,ni,ig⟩ := restrict i hi
         exact ⟨n,by balance [work.limit.1.transitive, u.base.bounds] ,(sat i n).mpr ig⟩)
-    obtain_dep ⟨n,nδ,B,bu,_,hit⟩ := norm A r au (into r rW) rf (fun i n ir => by
+    haveₛ⟨n,nδ,B,bu,_,hit⟩ := norm A r au (into r rW) rf (fun i n ir => by
       chaseₛ)
     have nX := into n (work.transitive δ work.kappa_mem n nδ)
-    obtain_dep ⟨g₀,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX nX
+    haveₛ⟨g₀,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX nX
     have fg := (pool g₀).mpr ⟨gX,gf⟩
     chaseₛ [model.map.projection] at g₀ as ⟨q₀,_,g₀q⟩
     have eq := (rp_kernel_l I Z.1 u.base model.map gq g₀q).mpr ⟨B,bu,fun i ib =>
       ⟨n,nX,(sat i n).mp (read i n (hit i ib)),(gc i n).mpr ⟨u.base.bounds B bu i ib,rfl⟩⟩⟩
     exact_pack ⟨n,nδ,g₀,fg,eq.symm ▸ g₀q,fun i hi => (gc i n).mpr ⟨hi,rfl⟩⟩
   · rintro ⟨n,nδ,g,gg,gq,gc⟩
-    obtain_dep ⟨A,au,above⟩ := tail n nδ
+    haveₛ⟨A,au,above⟩ := tail n nδ
     exact (model.relation g f q d gq fd).mpr ⟨A,au,fun i hi =>
       let hiδ := u.base.bounds A au i hi
       let nX := ((model.map.functions g gg).bound_l (gc i hiδ)).2
@@ -101,13 +102,13 @@ theoremₛ cl_seed_measure_l {δ X U R G c P C T f d A q}
     (u rel model fd id)
     (aX : M.mem A X) (aδ : M.MemberSubset A δ) (h : Cl_const0_d δ G P A q) :
     Rd_entry_d d q T ↔ M.mem A U := by
-  obtain_dep ⟨g,gg,gq,gc⟩ := h
+  haveₛ⟨g,gg,gq,gc⟩ := h
   have ff := fn0_function_l K (model.map.functions f (by chaseₛ [model.map.projection]))
   have gf := fn0_function_l K (model.map.functions g gg)
   refine (model.relation f g d q fd gq).trans ⟨?_,?_⟩
   · rintro ⟨B,bu,pt⟩
     refine u.upward B A bu aX aδ (fun i hi => ?_)
-    obtain_dep ⟨x,_,y,_,ix,iy,xy⟩ := pt i hi
+    haveₛ⟨x,_,y,_,ix,iy,xy⟩ := pt i hi
     have iδ := u.base.bounds B bu i hi
     exact ff.1.2 i x i ix (id i iδ) ▸ gf.1.2 i y A iy (gc i iδ) ▸ ((cl_mem_graph_l K rel).mp xy).2.2
   · intro au
@@ -124,9 +125,9 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
     (below : ∀ q, M.mem q C → (Rd_entry_d q d T ↔ ∃ n, M.mem n δ ∧ Cl_const0_d δ G P n q)) :
     Rd_entry_d d δ e ∧ ∀ n, M.mem n δ → ∀ q, Cl_const0_d δ G P n q → Rd_entry_d q n e := by
   chaseₛ [model.map.projection] as dc : M.mem d C
-  obtain_dep ⟨W,_,_,into,own,tr,_,_,_⟩ := kp [δ] (by simpa using δX)
+  haveₛ⟨W,_,_,into,own,tr,_,_,_⟩ := kp [δ] (by simpa using δX)
   have constants {n} (nδ : M.mem n δ) : ∃ q, Cl_const0_d δ G P n q := by
-    obtain_dep ⟨g,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX (into n (tr δ (own δ (by simp)) n nδ))
+    haveₛ⟨g,gX,gf,gc⟩ := cl_constant_cover_l Z kp δX (into n (tr δ (own δ (by simp)) n nδ))
     have gg := (pool g).mpr ⟨gX,gf⟩
     chaseₛ [model.map.projection] at g as ⟨q,_,gq⟩
     exact ⟨q,g,gg,gq,fun i hi => (gc i n).mpr ⟨hi,rfl⟩⟩
@@ -135,8 +136,8 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
   have down {n q r} (nδ : M.mem n δ) (h : Cl_const0_d δ G P n q) (rc : M.mem r C)
       (rq : Rd_entry_d r q T) : Rd_entry_d r d T := by
     have qd := (below q (range h)).mpr ⟨n,nδ,h⟩
-    obtain_dep ⟨g,gg,gq,_⟩ := h
-    obtain_dep ⟨t,rt⟩ := (model.map.range r).mp rc
+    haveₛ⟨g,gg,gq,_⟩ := h
+    haveₛ⟨t,rt⟩ := (model.map.range r).mp rc
     have ff := model.map.functions f (by chaseₛ [model.map.projection])
     have o i z (iz : Rd_entry_d i z f) : M.IsOrdinal z := by
       have hi := (ff.bound_l iz).1
@@ -152,12 +153,12 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
         have row := (iso.graph_l.2 q v qv).2.2 a
         refine row.trans ⟨?_,?_⟩
         · rintro ⟨r,rc,rq,ra⟩
-          obtain_dep ⟨m,mδ,old⟩ := (below r rc).mp (down nδ const rc rq)
+          haveₛ⟨m,mδ,old⟩ := (below r rc).mp (down nδ const rc rq)
           have mn := (cl_const_mem_l Z u rel model old const).mp rq
           chaseₛ [iso]
         · intro an
           have aδ := ord.transitive n nδ a an
-          obtain_dep ⟨r,old⟩ := constants aδ
+          haveₛ⟨r,old⟩ := constants aδ
           exact ⟨r,range old,by balance [Iff.mpr, cl_const_mem_l] ,ih a an aδ r old⟩
       exact eq ▸ qv
   refine ⟨?_,fixed⟩
@@ -167,7 +168,7 @@ theoremₛ cl_seed_collapse_l {δ X U R G c P C T f d V e}
     · rintro ⟨q,qc,qd,qa⟩
       chaseₛ [iso]
     · intro aδ
-      obtain_dep ⟨q,old⟩ := constants aδ
+      haveₛ⟨q,old⟩ := constants aδ
       balance via []
   exact eq ▸ dv
 
@@ -188,23 +189,23 @@ theoremₛ Cl_limit_row_table_d.common_seed_l {ω Ω z δ a E F N J X U R G c P 
         M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e) ∧
       Rd_entry_d δ β j ∧ M.mem δ β ∧ (∀ n, M.mem n δ → Rd_entry_d n n j) ∧
       ∀ A y, M.MemberSubset A δ → Rd_entry_d A y j → (M.mem δ y ↔ M.mem A U) := by
-  obtain_dep ⟨i,_,iw⟩ := hw.1.1
-  obtain_dep ⟨W,iW⟩ := (h.models.2 i).mp iw
-  obtain_dep ⟨L,iL⟩ := (h.ideals.2 i).mp iw
-  obtain_dep ⟨d₀,S,Q,work,_⟩ := h.theory i W L iW iL
+  haveₛ⟨i,_,iw⟩ := hw.1.1
+  haveₛ⟨W,iW⟩ := (h.models.2 i).mp iw
+  haveₛ⟨L,iL⟩ := (h.ideals.2 i).mp iw
+  haveₛ⟨d₀,S,Q,work,_⟩ := h.theory i W L iW iL
   have into : M.MemberSubset W X := fun x hx => (h.union x).mpr ⟨i,iw,W,iW,hx⟩
   have kX := into δ work.kappa_mem
   have cover := cl_work_cover_chain_l CM hw h
   have kp := h.kp_cover_l CM hw
   have tail n (hn : M.mem n δ) := cl_work_tail_l Z₀ work into u (avoid i L · iL ·) hn
-  obtain_dep ⟨f,d,_,fd,id⟩ := cl_seed_class_l Z₀ hw cover kX pool model.map
+  haveₛ⟨f,d,_,fd,id⟩ := cl_seed_class_l Z₀ hw cover kX pool model.map
   have below q (qc : M.mem q C) := cl_seed_below_l Z₀ hw cover kp kX u sub norm tail pool rel model fd id qc
-  obtain_dep ⟨de,nfix⟩ := fillₛ cl_seed_collapse_l via [kp, work.limit.1]
-  obtain_dep ⟨j,jf,read⟩ := fillₛ cl_constant_map_l via [kp, model.map]
+  haveₛ⟨de,nfix⟩ := cl_seed_collapse_l via [kp, work.limit.1]
+  haveₛ⟨j,jf,read⟩ := cl_constant_map_l via [kp, model.map]
   have trace A y (hA : M.MemberSubset A δ) (ay : Rd_entry_d A y j) : M.mem δ y ↔ M.mem A U := by
-    obtain_dep ⟨aX,q,cq,qy⟩ := (read A y).mp ay
+    haveₛ⟨aX,q,cq,qy⟩ := (read A y).mp ay
     obtain ⟨dc,δV⟩ := iso.function.bound_l de
-    obtain_dep ⟨qc,yV⟩ := iso.function.bound_l qy
+    haveₛ⟨qc,yV⟩ := iso.function.bound_l qy
     exact (iso.member d dc q qc δ δV y yV de qy).symm.trans
       (cl_seed_measure_l Z₀ u rel model fd id aX hA cq)
   have δβ := (read δ β).mpr ⟨kX,b,crit,be⟩

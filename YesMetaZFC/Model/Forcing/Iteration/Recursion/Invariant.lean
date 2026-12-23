@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Recursion.Syntax
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_InvariantSyntax
 /-! # 递归轨迹合法性的实际归纳公式 -/
@@ -47,7 +48,7 @@ include hZF
 omit hZF in
 theoremₛ successor_not_union_l {δ α} (hα : M.IsOrdinal α) (hδ : M.SuccessorOf δ α)
     (h : M.IsUnionOf δ δ) : False := by
-  obtain_dep ⟨β, hβ, hαβ⟩ := (h α).mp hδ.predecessor_mem
+  haveₛ⟨β, hβ, hαβ⟩ := (h α).mp hδ.predecessor_mem
   rcases (hδ β).mp hβ with hβα | hβα
   · balance [hα.wellOrder.linear.irrefl, hα.transitive]
   · balance [hα.wellOrder.linear.irrefl, Iff.mp, hβα]
@@ -59,7 +60,7 @@ theoremₛ row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F 
       ∀ D' V', Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D' V' → D' = D ∧ V' = V := by
   classical
   by_cases hs : ∃ α, M.SuccessorOf δ α
-  · obtain_dep ⟨D, V, hd, he, hu⟩ := hRule δ F H e h hSupp hs
+  · haveₛ⟨D, V, hd, he, hu⟩ := hRule δ F H e h hSupp hs
     rw [← row_rule_env_cons_l ρ δ F H e] at hd hu
     refine ⟨D, V, Or.inl ⟨hs, hd⟩, he, fun D' V' h' => ?_⟩
     rcases h' with h' | h'
@@ -68,10 +69,10 @@ theoremₛ row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F 
   · have hδ : M.IsUnionOf δ δ := by
       rcases Structure.IsOrdinal.classify hZF.1 h.conditions.1 with hz | hs' | hl
       · exact fun x => ⟨fun hx => False.elim (hz x hx), fun ⟨y, hy, _⟩ => False.elim (hz y hy)⟩
-      · obtain_dep ⟨α, _, hα⟩ := hs'
+      · haveₛ⟨α, _, hα⟩ := hs'
         exact False.elim (hs ⟨α, hα⟩)
       · exact fun x => ⟨fun hx => hl.2.2 x hx, fun ⟨y, hy, hx⟩ => h.conditions.1.transitive y hy x hx⟩
-    obtain_dep ⟨σ, D, V, hSpec, hStage, hLinks⟩ := fillₛ row_limit_l via []
+    haveₛ⟨σ, D, V, hSpec, hStage, hLinks⟩ := row_limit_l via []
     have he := hSpec.sup.eq hZF.1 hδ
     subst σ
     refine ⟨D, V, Or.inr hSpec, ⟨hStage, fun α B R hB hR => (hLinks α B R hB hR).1,
@@ -95,12 +96,12 @@ theoremₛ row_op_total_l .. {φ} {ρ} {k ω e}
     ∃ c, Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c ∧ ∀ c', Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c' → c' = c := by
   classical
   by_cases hg : ∃ δ F H, Row_good_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e S δ F H
-  · obtain_dep ⟨δ, F, H, hg⟩ := hg
-    obtain_dep ⟨D, V, ha, _, hu⟩ := row_action_l hZF hω hRule hg.2.2.1 hg.2.2.2
+  · haveₛ⟨δ, F, H, hg⟩ := hg
+    haveₛ⟨D, V, ha, _, hu⟩ := row_action_l hZF hω hRule hg.2.2.1 hg.2.2.2
     obtainₛ c from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total D V
     refine ⟨c, Or.inl ⟨δ, F, H, D, V, hg, ha, hc⟩, fun c' h' => ?_⟩
-    obtain_dep ⟨D', V', ha', hc'⟩ := fillₛ row_op_decode_l .. hg h'
-    obtain_dep ⟨hd, hv⟩ := hu D' V' ha'
+    haveₛ⟨D', V', ha', hc'⟩ := row_op_decode_l .. hg h'
+    haveₛ⟨hd, hv⟩ := hu D' V' ha'
     subst D'; subst V'
     exact kpair_unique_l M hZF.1 hc' hc
   · obtainₛ c, hc := ⟪∅[M]⟫
@@ -114,8 +115,8 @@ theoremₛ row_op_extend_l .. {φ} {ρ} {k ω e S c δ F H}
     (hω hRule)
     (h : Row_good_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e S δ F H) (hc : Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c) :
     ∃ D V, KPair_d M c D V ∧ Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V := by
-  obtain_dep ⟨D, V, ha, he, hu⟩ := row_action_l hZF hω hRule h.2.2.1 h.2.2.2
-  obtain_dep ⟨D', V', ha', hc'⟩ := fillₛ row_op_decode_l .. h hc
+  haveₛ⟨D, V, ha, he, hu⟩ := row_action_l hZF hω hRule h.2.2.1 h.2.2.2
+  haveₛ⟨D', V', ha', hc'⟩ := row_op_decode_l .. h hc
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -155,19 +156,19 @@ theoremₛ row_recursive_good_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)
         ∃ Q F H D V, M.IsRestrictionOf I Q T i ∧ Row_good_d I k ω e Q i F H ∧
           KPair_d M c D V ∧ Row_extend_d I k ω i F H e D V := by
       have hi := (hT.1.2.2 i).mpr ⟨c, hic⟩
-      obtain_dep ⟨Q, hQ, hc⟩ := hT.2 i hi c hic
-      obtain_dep ⟨F, H, hg⟩ := (row_invariant_sat_l I hZF.1 φ ρ k ω e i).mp (ih i hi) Q (hT.restriction hi hQ)
+      haveₛ⟨Q, hQ, hc⟩ := hT.2 i hi c hic
+      haveₛ⟨F, H, hg⟩ := (row_invariant_sat_l I hZF.1 φ ρ k ω e i).mp (ih i hi) Q (hT.restriction hi hQ)
       balance via [(fillₛ row_op_extend_l via [])]
     have hpairs i c (hic : Entry_d M i c T) : ∃ D V, KPair_d M c D V := by
       balance via [step i c hic]
-    obtain_dep ⟨F, H, hh, hF, hH⟩ := row_history_exists_l hZF hT.1 hpairs
+    haveₛ⟨F, H, hh, hF, hH⟩ := row_history_exists_l hZF hT.1 hpairs
     -- 双投影在每个前缀上与归纳所得系统相同，故可直接转移前缀链接。
     have stage i B R (hB : Entry_d M i B F) (hR : Entry_d M i R H) :
         Row_stage_d M i B R e ∧ (∀ p, M.mem p B → Row_supp_d I k ω p) ∧
         ∀ j P V, M.mem j i → Entry_d M j P F → Entry_d M j V H → Row_link_d I j P V B R := by
-      obtain_dep ⟨c, hic, hbr⟩ := (fillₛ row_history_entry_l .. hT.1 hh i B R).mp ⟨hB, hR⟩
-      obtain_dep ⟨Q, A, C, D, V, hQ, hg, hdv, hExt⟩ := step i c hic
-      obtain_dep ⟨hb, hr⟩ := kpair_injective_l M hbr hdv
+      haveₛ⟨c, hic, hbr⟩ := (fillₛ row_history_entry_l .. hT.1 hh i B R).mp ⟨hB, hR⟩
+      haveₛ⟨Q, A, C, D, V, hQ, hg, hdv, hExt⟩ := step i c hic
+      haveₛ⟨hb, hr⟩ := kpair_injective_l M hbr hdv
       subst D; subst V
       haveₛ hA := row_part_restrict_l .. hQ hh.1 hg.2.1.1
       haveₛ hC := row_part_restrict_l .. hQ hh.2 hg.2.1.2

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Demand.RawReset
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.RawContinue
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyStart
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.ArchiveUpdate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原 II 胜策的 demanding 迭代初态
 
@@ -65,13 +66,13 @@ theoremₛ Td_game_d.raw_start_l
   have ground := certificate.native_l I hZF hΩ
   have native := ZFC.models_zf_l ground
   let K := kp_pair_l (ZF.modelsKP native)
-  obtain_dep ⟨v,pair⟩ := K.total p.e a
+  haveₛ⟨v,pair⟩ := K.total p.e a
   have root := (show Td_pending_d K p.ω p.A p.e p.S v from
     ⟨treeS,a,pair,(alphabet.1 a).mp chosen⟩).root_l native game.setup.omega game.setup.empty
-  obtain_dep ⟨H,_,_,control,_⟩ := game.control_record_l ground woodin root win
+  haveₛ⟨H,_,_,control,_⟩ := game.control_record_l ground woodin root win
   let ν : Env N 19 := ⟨fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i,fun _ => p.ω⟩
-  obtain_dep ⟨ι,head,issued,zero,reset,first,ending⟩ := td_issued_start_l native ν control
+  haveₛ⟨ι,head,issued,zero,reset,first,ending⟩ := td_issued_start_l native ν control
   have h0 : ι.bound 0 = p.ω := head 0
   have h1 : ι.bound 1 = p.e := head 1
   have h5 : ι.bound 5 = p.δ := head 5
@@ -94,13 +95,13 @@ theoremₛ Td_game_d.raw_start_l
   have reset' : ι.bound 23 = ι.bound 1 := reset.trans h1.symm
   have tree' : Td_tree_d K (ι.bound 0) (ι.bound 6) (ι.bound 7) := by
     exact h0.symm ▸ h6.symm ▸ h7.symm ▸ treeS
-  obtain_dep ⟨ξ,_,_,low,mid,ρ,same,round,_,_,_⟩ := td_issued_reset_l ground ι issued resetControl reset'
+  haveₛ⟨ξ,_,_,low,mid,ρ,same,round,_,_,_⟩ := td_issued_reset_l ground ι issued resetControl reset'
     tree' (h7.symm ▸ alphabet) chosen (h5.symm ▸ heδ) (h7.symm ▸ separated)
   -- 首个短扩展器本身给出 ω<κ；不把内部基数性当作背景基数性。
-  obtain_dep ⟨_,_,_,_,_,L₁,W₁,X₁,K₁,R₁,F₁,c₁,d₁,Y₁,S₁,j₁,κ₁,U',E',u',image⟩ :=
+  haveₛ⟨_,_,_,_,_,L₁,W₁,X₁,K₁,R₁,F₁,c₁,d₁,Y₁,S₁,j₁,κ₁,U',E',u',image⟩ :=
     td_round_native_l (ZF.modelsKP native) ρ round
-  obtain_dep ⟨_,_,_,_,_,_,_,locality,_,_,model,_⟩ := image
-  obtain_dep ⟨_,_,_,_,short⟩ := (it_local_mem_l K ⟨c₁,model⟩).mp locality
+  haveₛ⟨_,_,_,_,_,_,_,locality,_,_,model,_⟩ := image
+  haveₛ⟨_,_,_,_,short⟩ := (it_local_mem_l K ⟨c₁,model⟩).mp locality
   have pre := (Formula.satisfies_conj_iff ..).mp short |>.1
   simp only [ex_pre_m,Formula.satisfies_conj_iff] at pre
   have above : N.mem (ρ.bound 19) (ρ.bound 24) := (Formula.satisfies_mem_iff ..).mp pre.2.2.1
@@ -112,16 +113,16 @@ theoremₛ Td_game_d.raw_start_l
   have aux := state.auxiliary
   simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l K native.1,td_aux_fields_sat_l native] at aux
-  obtain_dep ⟨h,_,aux⟩ := aux
+  haveₛ⟨h,_,aux⟩ := aux
   change Td_aux_d native (tg_control_params_d (fun i => ι.bound (i.castAdd 28)))
     (ι.bound 19) h (ι.bound 21) at aux
   rw [hp] at aux
-  obtain_dep ⟨ℓ,k,κ,u,d,q₁,n₁,m₁,x,s,B₁,U,Du,Dw,pn,pm,pp,pb,ph,C₁,V₁,E₁,g₀,g₁,g₂,g₃,
+  haveₛ⟨ℓ,k,κ,u,d,q₁,n₁,m₁,x,s,B₁,U,Du,Dw,pn,pm,pp,pb,ph,C₁,V₁,E₁,g₀,g₁,g₂,g₃,
     move,_,hκδ,_,_,_,request,query,_,_,_,_,growth,_⟩ := aux
   have eqκ : κ = ι.bound 24 := (move.unique_l state.payload.1).2.2.1
-  obtain_dep ⟨_,_,_,_,_,rank,_,_⟩ := game.setup.queries.read_l ground hκδ request query
+  haveₛ⟨_,_,_,_,_,rank,_,_⟩ := game.setup.queries.read_l ground hκδ request query
   have letters : N.mem p.A B₁ := growth.elim And.right (fun old => by
-    obtain_dep ⟨j,_,_,_,_,_,succ,_⟩ := old
+    haveₛ⟨j,_,_,_,_,_,succ,_⟩ := old
     exact (game.setup.empty j (zero ▸ succ.predecessor_mem)).elim)
   have rank : V_d K (ι.bound 24) B₁ := eqκ ▸ rank
   have limit : N.IsLimitOrdinal (ι.bound 24) := eqκ ▸ request.1
@@ -132,28 +133,27 @@ theoremₛ Td_game_d.raw_start_l
     (by closedₛ) (fun _ : Fin 1 => ι.bound 24)).mpr
       ((Formula.satisfies_isLimitOrdinal_iff ..).mpr limit)
   obtain ⟨K₀,source⟩ := certificate.source_l hZF hΩ numbers
-  obtain_dep ⟨o,m,T,Q,G₀,empty,succ,tree⟩ :=
-    it_root_l hZF ⟨hΩ,X,R,p.ω.val,K₀,z,certificate.model,source,numbers⟩
+  haveₛ⟨o,m,T,Q,G₀,empty,succ,tree⟩ := it_root_l hZF ⟨hΩ,X,R,p.ω.val,K₀,z,certificate.model,source,numbers⟩
   have node := tree.root o empty
-  obtain_dep ⟨q,edge⟩ := tree.diagram.map_l hZF (tree.diagram.order.refl o succ.predecessor_mem)
+  haveₛ⟨q,edge⟩ := tree.diagram.map_l hZF (tree.diagram.order.refl o succ.predecessor_mem)
   haveₛ map := tree.diagram.elementary via [certificate.model, certificate.model]
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
     chaseₛ [tree.diagram]
   obtainₛ A₀, carrier := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜p.A.val⌝ₛ, R)⟫
   obtain ⟨D₀,cut⟩ := tg_root_cut_l hZF certificate.model rawRank rawLimit omegaLow
     letters carrier
-  obtain_dep ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property
+  haveₛ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property
   have ho := num_mem_l hZF.1 hΩ (show Num_d 0 o from empty)
   chaseₛ [numbers.injection] at o as ⟨e,he,point⟩
   have ee : e = p.e.val := congrArg Subtype.val (native.1.eq_of_same_members (⟨e,he⟩ : N.Domain) p.e
     (fun x => iff_of_false (fun hx => by
-      obtain_dep ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
+      haveₛ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
       balance [empty]) (game.setup.empty x)))
-  obtain_dep ⟨sequence,archive⟩ := td_archive_empty_l I (Ar := p.A.val) (Sr := p.S.val)
+  haveₛ⟨sequence,archive⟩ := td_archive_empty_l I (Ar := p.A.val) (Sr := p.S.val)
     (Ω := Ω) (c₀ := c) (X₀ := X) (N := X) (R := R) (χ := p.e.val)
     (c := (ι.bound 4).val) (e := (ι.bound 1).val) (a := (ι.bound 2).val)
     (z := z) (h := (ι.bound 20).val) (D₀ := D₀) (q := q) empty
-  obtain_dep ⟨P,hP,code⟩ := coding
+  haveₛ⟨P,hP,code⟩ := coding
   have alphabetCode := td_code_l hZF certificate.model.2.1 (ZF.modelsKP native)
     p.S p.δ U₁ U₂ P alphabet hP code
   refine_pack ⟨H,ι,head,issued,resetControl,zero,reset',first,?_,o,m,T,Q,G₀,q,A₀,D₀,B₁.val,t,

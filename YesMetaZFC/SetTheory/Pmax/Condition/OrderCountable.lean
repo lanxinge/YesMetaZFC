@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Injection
 import YesMetaZFC.SetTheory.Pmax.Condition.ConditionUniform
 import YesMetaZFC.SetTheory.Pmax.Hull.TransitiveKP
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 弱条件模型中的可数满像 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -15,7 +16,7 @@ theoremₛ co_injection_restrict_l (K : M.Models KP) {X Y W f}
   let φ : Delta0BinarySchema 1 := {code := closedₛ set! (y x R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫,delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   have read x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l K.1 ..
-  obtain_dep ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := X) (B := W) (by
+  haveₛ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := X) (B := W) (by
     chaseₛ)
     (fun x _ a b xa xb => inj.1.1.2 x a b ((read x a).mp xa) ((read x b).mp xb))
   exact ⟨g,fn0_function_l K fn,fun x y n xn yn => inj.2 x y n
@@ -35,7 +36,7 @@ theoremₛ co_relation_image_bound_l (K) {W X Y R}
     (onto : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ Rd_entry_d x y R)
     (single : ∀ x y z, M.mem x X → M.mem y Y → M.mem z Y → Rd_entry_d x y R → Rd_entry_d x z R → y = z) :
     M.CardinalLessOrEqual (kp_pair_l K) Y W := by
-  obtain_dep ⟨F,inj⟩ := size
+  haveₛ⟨F,inj⟩ := size
   let φ : Delta0BinarySchema 4 := {
     code := closedₛ set! (x y X F R w) ⟪x ∈ w ∧ ⌜co_range_index0_m⌝ₚ(X, F, R, y, x) ∧ ∀ r ∈ x,
       ¬ ⌜co_range_index0_m⌝ₚ(X, F, R, y, r)⟫
@@ -46,30 +47,30 @@ theoremₛ co_relation_image_bound_l (K) {W X Y R}
     simp only [φ,schema_eval,Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff,Formula.satisfies_forallMem_iff,co_range_index0_sat_l K.1]
     rfl
-  obtain_dep ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := Y) (B := W) (by
+  haveₛ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := Y) (B := W) (by
     intro y yY
     obtainₛ U, test := ⟪n ∈ W | Co_range_index0_d(X, F, R, y, n)⟫ via₀ K
-    obtain_dep ⟨x,xX,xy⟩ := onto y yY
+    haveₛ⟨x,xX,xy⟩ := onto y yY
     chaseₛ [inj] at x as ⟨n,nW,xn⟩
-    obtain_dep ⟨m,mU,min⟩ := ord.wellOrder.least U (fun i iU => ((test i).mp iU).1)
+    haveₛ⟨m,mU,min⟩ := ord.wellOrder.least U (fun i iU => ((test i).mp iU).1)
       ⟨n,(test n).mpr ⟨nW,x,xX,xn,xy⟩⟩
-    obtain_dep ⟨mW,fiber⟩ := (test m).mp mU
+    haveₛ⟨mW,fiber⟩ := (test m).mp mU
     exact ⟨m,mW,(read y m).mpr ⟨mW,fiber,fun t tm ty => by
       rcases min t ((test t).mpr ⟨ord.transitive m mW t tm,ty⟩) with eq | mt
       · exact KP.mem_irrefl_d K m ((K.1.eq_of_same_members m t eq).symm ▸ tm)
       · exact KP.mem_irrefl_d K m (fillₛ ord.wellOrder.linear.trans via [ord.transitive m mW t tm])⟩⟩) (by
     intro y _ n m hn hm
-    obtain_dep ⟨nW,ny,nmin⟩ := (read y n).mp hn
-    obtain_dep ⟨mW,my,mmin⟩ := (read y m).mp hm
+    haveₛ⟨nW,ny,nmin⟩ := (read y n).mp hn
+    haveₛ⟨mW,my,mmin⟩ := (read y m).mp hm
     rcases ord.wellOrder.linear.compare n nW m mW with eq | nm | mn
     · exact K.1.eq_of_same_members n m eq
     · exact (mmin n nm ny).elim
     · exact (nmin m mn my).elim)
   refine ⟨g,fn0_function_l K fn,fun y z n yn zn => ?_⟩
-  obtain_dep ⟨yY,hy⟩ := (rows y n).mp yn
-  obtain_dep ⟨zY,hz⟩ := (rows z n).mp zn
-  obtain_dep ⟨x,xX,xn,xy⟩ := ((read y n).mp hy).2.1
-  obtain_dep ⟨v,_,vn,vz⟩ := ((read z n).mp hz).2.1
+  haveₛ⟨yY,hy⟩ := (rows y n).mp yn
+  haveₛ⟨zY,hz⟩ := (rows z n).mp zn
+  haveₛ⟨x,xX,xn,xy⟩ := ((read y n).mp hy).2.1
+  haveₛ⟨v,_,vn,vz⟩ := ((read z n).mp hz).2.1
   balance [single]
 
 variable (Z : M.Models ZF)
@@ -105,9 +106,9 @@ theoremₛ co_relation_image_inside_l {c E L W X Y R f}
   have entry (x y r : N.Domain) : Rd_entry_d x y r ↔ Rd_entry_d x.val y.val r.val := by
     transferₛ via src
   have ow : N.IsOrdinal w := by transferₛ from ord via src
-  obtain_dep ⟨g,gi⟩ := co_relation_image_bound_l K (X := a) (Y := b) (R := r) ow
+  haveₛ⟨g,gi⟩ := co_relation_image_bound_l K (X := a) (Y := b) (R := r) ow
     ⟨⟨f,fE⟩,by balance [Iff.mpr, co_injection_inside_l]⟩ (fun y yb => by
-      obtain_dep ⟨x,h,xy⟩ := onto y.val ((mem y b).mp yb)
+      haveₛ⟨x,h,xy⟩ := onto y.val ((mem y b).mp yb)
       let x₀ : N.Domain := ⟨x,tr X xE x h⟩
       exact ⟨x₀,(mem x₀ a).mpr h,(entry x₀ y r).mpr xy⟩)
     (fun x y z xa yb zb xy xz => ei (single x.val y.val z.val ((mem x a).mp xa) ((mem y b).mp yb)

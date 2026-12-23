@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreExtenderFloor
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverDescentFloor
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原像完整时，长扩张的最早下降界严格高于 K 后继
 
@@ -33,7 +34,7 @@ theoremₛ Dj_long_desc_d.least_l {α r} (oa : M.IsOrdinal α)
   let φ : UnarySchema 4 := ⟨closedₛ dj_long_desc_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest⟩
   let ρ : Env M 4 := ⟨fun i => [ω,κ,r,δ].get i,fun _ => ω⟩
   have read i : φ.denote ρ i ↔ Dj_long_desc_d k ω κ r δ i := readₛ dj_long_desc_sat_l k ..
-  obtain_dep ⟨b,ob,h,min⟩ := ZF.ordinal_min_l Z φ ρ oa ((read α).mpr desc)
+  haveₛ⟨b,ob,h,min⟩ := ZF.ordinal_min_l Z φ ρ oa ((read α).mpr desc)
   exact ⟨b,ob,(read b).mp h,fun i ib d => min i ib ((read i).mpr d)⟩
 
 namespace Dj_reduction_d
@@ -53,8 +54,8 @@ theoremₛ long_floor_l {r α} (wk) (m : Dj_frame_d k κ E δ F r)
     (oa) (d : Dj_long_desc_d k ω κ r δ α) : M.mem η α := by
   haveₛ reg := g.full_regular_l via []
   have hh := (g.full_l C hw hd.1 bad.ordinal agree).2.2.1
-  obtain_dep ⟨T,Y,chain⟩ := d
-  obtain_dep ⟨n,u,nu,miss⟩ := m.escape_l Z hw g.targetTrans chain
+  haveₛ⟨T,Y,chain⟩ := d
+  haveₛ⟨n,u,nu,miss⟩ := m.escape_l Z hw g.targetTrans chain
   obtain ⟨cu,fn⟩ := chain.2.2.1 n u nu
   have im := dj_core_inner_l Z ω
   letₛ o := ⟪ωₛ[K]⟫ via W
@@ -81,14 +82,14 @@ theoremₛ long_l (no : ¬ Im_measurable_d Z) :
   have wk := g.limit.1.transitive μ g.lower ω wm
   haveₛ reg := g.full_regular_l via []
   have hh := (g.full_l C hw hd.1 bad.ordinal agree).2.2.1
-  obtain_dep ⟨r,res,m⟩ := g.elementary.region_l C hw reg.isLimitOrdinal
+  haveₛ⟨r,res,m⟩ := g.elementary.region_l C hw reg.isLimitOrdinal
     (g.height.transitive κ g.above ω wk) hh g.targetTrans g.critical g.limit g.move
   obtainₛ _, sub := ⟪E ↪ B⟫ using I via (fun x xe => g.subLevel x (g.subPart x xe))
-  obtain_dep ⟨_,sz⟩ := g.size
+  haveₛ⟨_,sz⟩ := g.size
   have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ h => h))
-  obtain_dep ⟨b,ob,d⟩ := m.descent_l C hw (hd.1.transitive μ md ω wm) (ZFC.hartogs_regular_l I C hw inf hd)
+  haveₛ⟨b,ob,d⟩ := m.descent_l C hw (hd.1.transitive μ md ω wm) (ZFC.hartogs_regular_l I C hw inf hd)
     md (ZF.exists_compositionInjection Z I sub sz) no
-  obtain_dep ⟨α,oa,desc,first⟩ := d.least_l C ob
+  haveₛ⟨α,oa,desc,first⟩ := d.least_l C ob
   exact ⟨r,α,res,m,oa,(by balance [g.long_floor_l, m.toDj_frame_d]),desc,first⟩
 
 end Dj_reduction_d

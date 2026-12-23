@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullChainClosed
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinCountableRecovery
 import YesMetaZFC.Model.SetTheory.Reflection.ElementaryRecovery
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableHullSandwich
 /-! # 坏壳反证中的实际壳包含关系
@@ -31,7 +32,7 @@ include hω regular above hH model sub elem
 /-- X 中的内部可数集合，其每个元素都属于 X；计数图通过真实初等性反射。 -/
 theoremₛ ch_countable_subset_l (hwX : M.mem ω X) {A} (hAX : M.mem A X)
     (count : M.CardinalLessOrEqual I A ω) : M.MemberSubset A X := by
-  obtain_dep ⟨f,fn⟩ := count
+  haveₛ⟨f,fn⟩ := count
   have ff := fn0_of_function_l (ZF.modelsKP Z) fn.1
   have hfH := ZFC.h_relation_l hZFC hω regular above hH (sub.subset A hAX) (sub.subset ω hwX) ff.1
   let ρ := envₛ[A, ω]
@@ -40,16 +41,16 @@ theoremₛ ch_countable_subset_l (hwX : M.mem ω X) {A} (hAX : M.mem A X)
     delta0 := deltaₛ .conj (fn0_delta_l ..) (sc_index_delta_l ..) }
   have read g : φ.toUnarySchema.denote ρ g ↔ Fn0_d A ω g ∧ Sc_index_d ω A g := by
     simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,sc_index_sat_l (ZF.modelsKP Z)]; rfl
-  obtain_dep ⟨g,hgX,hg⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ (by rowₛ) hfH
+  haveₛ⟨g,hgX,hg⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ (by rowₛ) hfH
     ((read f).mpr ⟨ff,(fillₛ Sc_index_d.of_injection_l .. (hω.isOrdinal (ZF.modelsKP Z)) fn)⟩)
-  obtain_dep ⟨gf,gi⟩ := (read g).mp hg
+  haveₛ⟨gf,gi⟩ := (read g).mp hg
   intro a ha
   chaseₛ [gf] at a as ⟨n,hn,an⟩
   haveₛ hnX := mh_natural_mem_l via []
   let σ := envₛ[n, g]
   let ψ : Delta0UnarySchema 2 := {code := closedₛ set! (x y R) ⟪⌜rd_entry0_m⌝ₚ(x, y, R)⟫,delta0 := deltaₛ rd_entry0_delta_l ..}
   have entry x : ψ.denote σ x ↔ Rd_entry_d x n g := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨b,hbX,hb⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem ψ σ
+  haveₛ⟨b,hbX,hb⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem ψ σ
     (by rowₛ) ((ZF.h_transitive_l I Z hH) A (sub.subset A hAX) a ha)
     ((entry a).mpr an)
   have bn : Rd_entry_d b n g := (entry b).mp hb
@@ -62,7 +63,7 @@ theoremₛ ch_skolem_closed_l (hwX) {T K D U}
   haveₛ labels := ch_countable_subset_l via []
   rintro x ⟨n,s,t,p,hn,fs,ht,pair,px⟩
   haveₛ hsX := mh_finite_mem_l via [fn0_of_function_l (ZF.modelsKP Z) fs]
-  obtain_dep ⟨p',hpX,hp⟩ := mh_kpair_l hZFC hω regular above hH model sub elem (labels t ht) hsX
+  haveₛ⟨p',hpX,hp⟩ := mh_kpair_l hZFC hω regular above hH model sub elem (labels t ht) hsX
   have eq := kpair_unique_l M Z.1 hp pair
   exact mh_function_value_mem_l Z hω (ZF.h_transitive_l I Z hH) model sub elem hKX (eq ▸ hpX) fn px
 
@@ -76,9 +77,9 @@ theoremₛ ch_hull_inside_l (hwX) {e U V u C T D K A Q}
   obtainₛ id, hi := ⟪idₛ(ω)⟫ using I
   have ct := ZF.countable_product_l I Z hω (scode_countable_l I Z hω skolem.codes) ⟨id,hi.1⟩ skolem.labels
   haveₛ closedX := ch_skolem_closed_l via [fn0_of_function_l (ZF.modelsKP Z) skolem.graph]
-  obtain_dep ⟨_,_,Y,_,_,_,_,_,hull⟩ := ZF.fc_hull_chain_l I Z hω skolem.graph hAU
+  haveₛ⟨_,_,Y,_,_,_,_,_,hull⟩ := ZF.fc_hull_chain_l I Z hω skolem.graph hAU
   haveₛ point := skolem.point_mem_l via [Z, hull.2.2.1]
-  obtain_dep ⟨b,W,sy,ey⟩ := selem_of_skolem_l I Z hω target skolem.codes hull.2.1 point
+  haveₛ⟨b,W,sy,ey⟩ := selem_of_skolem_l I Z hω target skolem.codes hull.2.1 point
     (skolem.closed_l I hull.2.1 hull.2.2.1)
   exact_pack ⟨Y,b,W,sy,ey,hull.1,hull.2.2.2 X hAX closedX,
     mh_finitary_bound_l I hZFC hω ⟨ZF.omega_cardinal_l I Z hω,id,hi.1⟩
@@ -135,15 +136,15 @@ theoremₛ ch_target_hull_l {ω χ H c R X d S κ ℓ V R₀ A₀ V₀ N S₀ B�
       M.IsSetInjectionFromTo I g Y ω ∧ M.mem e N ∧ M.mem b N ∧
       Rr_truth_d I (n := 2) N S₀ (selem_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)
         (Fin.cases b (Fin.cases e (fun _ => ω))) := by
-  obtain_dep ⟨Y,b,W,sy,ey,by',yx,small⟩ := fillₛ ch_hull_inside_l via [target.1]
-  obtain_dep ⟨hYN,g,hgN,inj⟩ := strong.countable_l hω
+  haveₛ⟨Y,b,W,sy,ey,by',yx,small⟩ := ch_hull_inside_l via [target.1]
+  haveₛ⟨hYN,g,hgN,inj⟩ := strong.countable_l hω
     (fun y hy => strong.transitive U hUN y (sy.subset y hy)) small
-  obtain_dep ⟨_,n,_,mn,_,_,zn⟩ := strong.models
+  haveₛ⟨_,n,_,mn,_,_,zn⟩ := strong.models
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,strong.omega_mem⟩⟩
   let 𝒩 := rt_model_l N nn
   have native := ZFC.models_zf_l (zn.membership_l I Z hω mn nn)
   let J := kp_pair_l (ZF.modelsKP native)
-  obtain_dep ⟨e',T',b',W',_,_,inside,eqe,eqb⟩ := rt_selem_recover_l Z strong.transitive nn native
+  haveₛ⟨e',T',b',W',_,_,inside,eqe,eqb⟩ := rt_selem_recover_l Z strong.transitive nn native
     hω strong.omega_mem hUN hYN target sy ey
   let φ : Formula 1 3 := selem_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒩 3 := ⟨Fin.cases b' (Fin.cases e' (fun _ => ⟨ω,strong.omega_mem⟩)),fun _ => b'⟩
@@ -218,16 +219,16 @@ theoremₛ ch_target_capture_l {ω χ H c R X d S κ ℓ V R₀ A₀ V₀ N S₀
     (fun h => ((hB x).mp h).elim (hAU x) (tU x)) (fun h => (hs x).mp h ▸ hbU)
   have pX : M.MemberSubset P X := fun x hx => ((joinP x).mp hx).elim
     (fun h => ((hB x).mp h).elim (hAX x) (hit.1 x)) (fun h => (hs x).mp h ▸ hbX)
-  obtain_dep ⟨o,_,ho⟩ := hω.1.1
+  haveₛ⟨o,_,ho⟩ := hω.1.1
   obtainₛ k, kf, _ := ⟪s ↦ o⟫ using I
   have smalls : M.CardinalLessOrEqual I s ω := ⟨k,kf,fun x y _ hx hy =>
     ((hs x).mp (by chaseₛ)).trans ((hs y).mp (by chaseₛ)).symm⟩
   haveₛ smallP := ZF.countable_union_two_l via [Z, ZF.countable_union_two_l I Z hω smallA smallt hB]
-  obtain_dep ⟨Y,a,W,g,sy,ey,py,yx,hYN,hgN,gi,_,_,internal⟩ :=
+  haveₛ⟨Y,a,W,g,sy,ey,py,yx,hYN,hgN,gi,_,_,internal⟩ :=
     ch_target_hull_l hZFC hω regular above hH model sub elem hwX strong hUN target skolem hDX hFX pU pX smallP
   have hitY : Ch_hit_d b Y t := ⟨fun x hx => py x (tP x hx),hit.2.1,
     fun z hz x hx hxy => hit.2.2 z hz x hx (yx x hxy)⟩
-  obtain_dep ⟨n,mn⟩ := strong.target
+  haveₛ⟨n,mn⟩ := strong.target
   have capture : Ch_capture_d E Y := ⟨b,hbE,py b bP,t,htb,hitY⟩
   have captureTruth := (ch_capture_sat_l envₛ[Y, E] (.bound 1) .newest).mpr capture
   have truth := (rr_truth_mem_l I strong.transitive mn (ch_capture_m (d := 2) (.bound 1) .newest)

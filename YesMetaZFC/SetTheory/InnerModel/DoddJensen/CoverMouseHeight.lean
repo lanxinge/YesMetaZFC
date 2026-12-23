@@ -43,10 +43,10 @@ theoremₛ Dj_tail_rules_d.capture_l (l : N.Models KP) (rules : Dj_tail_rules_d 
     (level : Dj_tail_level_d ξ.val c.val d.val a X U) (st : Dj_stage_d d.val X U) :
     M.mem a B ∧ M.mem X B ∧ M.mem U B := by
   have od := (rt_ordinal_iff_l tr ne k d).mpr st.ordinal
-  obtain_dep ⟨make,b,Y,V,ly,dy,bad⟩ := rules ξ c d od wd
+  haveₛ⟨make,b,Y,V,ly,dy,bad⟩ := rules ξ c d od wd
   have high := ly.image_l Z tr ne
   have notBelow (ba : M.MemberSubset b.val a) : False := by
-    obtain_dep ⟨i,j,oi,_,ij,left,right,cut⟩ := high.initial_l Z level ba
+    haveₛ⟨i,j,oi,_,ij,left,right,cut⟩ := high.initial_l Z level ba
     have stage := st.restrict_l Z oi left (ja_value_mono_l K ij left right) dy cut
     have ei : Function.Injective e := fun _ _ h => Subtype.ext h
     exact bad (dj_stage0_iff_l.mpr ((dj_stage_image_iff_l l k e ei (rt_model_full_l tr ne)
@@ -57,9 +57,9 @@ theoremₛ Dj_tail_rules_d.capture_l (l : N.Models KP) (rules : Dj_tail_rules_d 
     · exact lt
     · exact (notBelow (level.1.transitive b.val gt)).elim
   let i : N.Domain := ⟨a,tr b.val b.property a ab⟩
-  obtain_dep ⟨T,W,internal⟩ := make i ((rt_ordinal_iff_l tr ne k i).mpr level.1)
+  haveₛ⟨T,W,internal⟩ := make i ((rt_ordinal_iff_l tr ne k i).mpr level.1)
   have copy := internal.image_l Z tr ne
-  obtain_dep ⟨F,read⟩ := dj_tail_filter_l Z ξ.val c.val d.val
+  haveₛ⟨F,read⟩ := dj_tail_filter_l Z ξ.val c.val d.val
   have src := copy.trace_l Z read
   have dst := level.trace_l Z read
   have tx : T.val = X := ja_value_unique_l K src.1 dst.1

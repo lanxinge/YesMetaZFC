@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Substitution
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # KP 中的 Σ₁ 收集与 Δ₁ 分离
 
@@ -98,14 +99,14 @@ theoremₛ s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env 
     rfl
   obtain ⟨C, hC⟩ := collection_exists_d hKP ψ ρ X (by
     intro x hx
-    obtain_dep ⟨y, hy⟩ := ht x hx
-    obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x y).mp hy
-    obtain_dep ⟨v, hv⟩ := exists_pair hKP y w
+    haveₛ⟨y, hy⟩ := ht x hx
+    haveₛ⟨w, hw⟩ := (φ.sat_l ρ x y).mp hy
+    haveₛ⟨v, hv⟩ := exists_pair hKP y w
     exact ⟨v, (hψ x v).mpr ⟨y, (hv y).mpr (Or.inl rfl), w, (hv w).mpr (Or.inr rfl), hw⟩⟩)
-  obtain_dep ⟨B, hB⟩ := exists_union hKP C
+  haveₛ⟨B, hB⟩ := exists_union hKP C
   refine ⟨B, fun x hx => ?_⟩
-  obtain_dep ⟨v, hv, hvψ⟩ := hC x hx
-  obtain_dep ⟨y, hyv, w, hwv, hw⟩ := (hψ x v).mp hvψ
+  haveₛ⟨v, hv, hvψ⟩ := hC x hx
+  haveₛ⟨y, hyv, w, hwv, hw⟩ := (hψ x v).mp hvψ
   exact ⟨y, (hB y).mpr ⟨v, hv, hyv⟩, w, (hB w).mpr ⟨v, hv, hwv⟩, hw⟩
 
 /-- 互补的两条 Σ₁ 定义在任意集合上给出实际分离集。 -/
@@ -125,7 +126,7 @@ theoremₛ d1_separation_l (hKP) .. (φ ψ : Delta0BinarySchema n)
     intro x hx
     by_cases h : ∃ w, φ.toBinarySchema.denote ρ x w
     · balance [h.elim]
-    · obtain_dep ⟨w, hw⟩ := Classical.not_not.mp (fun hn => h ((hc x hx).mpr hn))
+    · haveₛ⟨w, hw⟩ := Classical.not_not.mp (fun hn => h ((hc x hx).mpr hn))
       balance via [])
   let e : Fin (n + 2) → Fin (n + 3) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 3, by omega⟩))
   let δ : Delta0UnarySchema (n + 1) := {
@@ -138,19 +139,19 @@ theoremₛ d1_separation_l (hKP) .. (φ ψ : Delta0BinarySchema n)
       ∃ w, M.mem w B ∧ φ.toBinarySchema.denote ρ x w := by
     simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
-  obtain_dep ⟨Y, hY⟩ := separation_exists_d hKP δ (ρ.push B) X
+  haveₛ⟨Y, hY⟩ := separation_exists_d hKP δ (ρ.push B) X
   refine ⟨Y, fun x => (hY x).trans ?_⟩
   change (M.mem x X ∧ δ.toUnarySchema.denote (ρ.push B) x) ↔ _
   rw [hδ x]
   refine ⟨fun ⟨hx, w, _, hw⟩ => ⟨hx, w, hw⟩, fun ⟨hx, hp⟩ => ?_⟩
-  obtain_dep ⟨w, hwB, hw⟩ := hB x hx
+  haveₛ⟨w, hwB, hw⟩ := hB x hx
   exact ⟨hx, w, hwB, ((ht x w).mp hw).elim id (fun h => ((hc x hx).mp hp ⟨w, h⟩).elim)⟩
 
 /-- Σ₁ 单值关系在集合上的精确像集；收集见证后只需一次 Δ₀ 分离。 -/
 theoremₛ s1_image_l (hKP) .. (φ ρ X ht)
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     ∃ Y, ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ φ.schema.denote ρ x y := by
-  obtain_dep ⟨B, hB⟩ := s1_collection_l hKP φ ρ X ht
+  haveₛ⟨B, hB⟩ := s1_collection_l hKP φ ρ X ht
   let e : Fin (n + 3) → Fin (n + 5) :=
     Fin.cases 0 (Fin.cases 2 (Fin.cases 1 (fun i => ⟨i.val + 5, by omega⟩)))
   let ψ : Delta0UnarySchema (n + 2) := {
@@ -164,7 +165,7 @@ theoremₛ s1_image_l (hKP) .. (φ ρ X ht)
       φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
     simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
-  obtain_dep ⟨Y, hY⟩ := separation_exists_d hKP ψ η B
+  haveₛ⟨Y, hY⟩ := separation_exists_d hKP ψ η B
   refine ⟨Y, fun y => (hY y).trans ?_⟩
   change (M.mem y B ∧ ψ.toUnarySchema.denote η y) ↔ _
   rw [hψ y]
@@ -172,7 +173,7 @@ theoremₛ s1_image_l (hKP) .. (φ ρ X ht)
   · rintro ⟨_, x, hx, w, _, hw⟩
     exact ⟨x, hx, (φ.sat_l ρ x y).mpr ⟨w, hw⟩⟩
   · rintro ⟨x, hx, hy⟩
-    obtain_dep ⟨z, hz, w, hwB, hw⟩ := hB x hx
+    haveₛ⟨z, hz, w, hwB, hw⟩ := hB x hx
     have heq := hu x hx y z hy ((φ.sat_l ρ x z).mpr ⟨w, hw⟩)
     subst z
     balance via []

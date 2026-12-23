@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullElementaryWitness
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureHullElementaryProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureHullElementaryRepresentatives
 /-! # 评价参数的实际函数代表
@@ -26,9 +27,9 @@ theoremₛ mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d �
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1]
     rfl
-  obtain_dep ⟨g, fn, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (fun i hi => by
+  haveₛ⟨g, fn, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (fun i hi => by
     chaseₛ [params] at i as ⟨y, hy, hiy⟩
-    obtain_dep ⟨a, ha, fn, value⟩ := (eval y).mp hy
+    haveₛ⟨a, ha, fn, value⟩ := (eval y).mp hy
     balance via [])
   refine ⟨g, by balance [fn0_of_function_l] , fun i a hia => ?_⟩
   chaseₛ
@@ -57,26 +58,26 @@ theoremₛ mh_eval_elementary_l {ω χ c d H R X S κ α Y}
     ∃ d' S', Ssub_d I c d' H R Y S' ∧ Selem_d I ω c d' := by
   have trans := ZF.h_transitive_l I hZF hH
   haveₛ old := eval.contains_l via []
-  obtain_dep ⟨e, heX⟩ := sub.target.2.1
-  obtain_dep ⟨d', S', subY⟩ := smdl_substructure_l I hZF model.1 eval.subset_l ⟨e, old e heX⟩
-  obtain_dep ⟨C, codes⟩ := scode_exists_l I hZF hω
+  haveₛ⟨e, heX⟩ := sub.target.2.1
+  haveₛ⟨d', S', subY⟩ := smdl_substructure_l I hZF model.1 eval.subset_l ⟨e, old e heX⟩
+  haveₛ⟨C, codes⟩ := scode_exists_l I hZF hω
   refine ⟨d', S', subY, selem_of_tv_l I hZF subY codes ?_⟩
   rintro a i f ha hi params ⟨y, g, hy, update, truth⟩
-  obtain_dep ⟨n, F, r, code⟩ := (codes a).mp ha
-  obtain_dep ⟨b, hb, bound, hib, _⟩ := sbound_above_l I hZF hω code.2.1 hi hi
+  haveₛ⟨n, F, r, code⟩ := (codes a).mp ha
+  haveₛ⟨b, hb, bound, hib, _⟩ := sbound_above_l I hZF hω code.2.1 hi hi
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   have hbi : b ≠ i := fun eq => ir i (eq ▸ hib)
-  obtain_dep ⟨m, G, k, build, read⟩ := mh_eval_program_l I hZF hω code.2.1 code.2.2 hb bound hb (ir b) (i := i)
+  haveₛ⟨m, G, k, build, read⟩ := mh_eval_program_l I hZF hω code.2.1 code.2.2 hb bound hb (ir b) (i := i)
   obtainₛ E, space := ⟪ω ⟶ H⟫ using I
-  obtain_dep ⟨p, pf, representatives⟩ := mh_representatives_l hZFC eval (fn0_of_function_l (ZF.modelsKP hZF) params)
+  haveₛ⟨p, pf, representatives⟩ := mh_representatives_l hZFC eval (fn0_of_function_l (ZF.modelsKP hZF) params)
   have pX := fn0_function_l (ZF.modelsKP hZF) pf
   have pH := pX.mono_target_l I sub.subset
   have fH := params.mono_target_l I eval.subset_l
   have hαH := trans κ (sub.subset κ hκ) α hα
   have transform z (hz : M.mem z H) q (uq : Senv_update_d I f i z q) :
       Sbin_d I H R E G m k b i p α z ↔ Ssat_d I H R E F n r q := by
-    obtain_dep ⟨p₁, up₁, fp₁⟩ := senv_update_exists_l I hZF pH hb hαH
-    obtain_dep ⟨p₂, up₂, fp₂⟩ := senv_update_exists_l I hZF fp₁ hi hz
+    haveₛ⟨p₁, up₁, fp₁⟩ := senv_update_exists_l I hZF pH hb hαH
+    haveₛ⟨p₂, up₂, fp₂⟩ := senv_update_exists_l I hZF fp₁ hi hz
     haveₛ fq := uq.function_l via []
     have input := (up₂.2 b α).mpr (Or.inr ⟨hbi, (up₁.2 b α).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
     have columns : Mh_columns_d I b i κ H α p₂ q := by
@@ -95,11 +96,11 @@ theoremₛ mh_eval_elementary_l {ω χ c d H R X S κ α Y}
       (fillₛ read via [(space p₂).mpr fp₂, (space q).mpr fq])
   have witness : ∃ z, M.mem z H ∧ Sbin_d I H R E G m k b i p α z :=
     ⟨y, hy, by balance [Iff.mpr, transform, Iff.mp, satisfies_decode_l, hZF.1, model.1]⟩
-  obtain_dep ⟨B, hBX, fn, select⟩ := mh_partial_uniform_mem_l hZFC hω hχ hωχ hH model sub elem space
+  haveₛ⟨B, hBX, fn, select⟩ := mh_partial_uniform_mem_l hZFC hω hχ hωχ hH model sub elem space
     build.program build.root hb hi hbi pX hκ
   chaseₛ [fn] at α as ⟨z, hzH, edge⟩
   have hzY := (eval z).mpr ⟨B, hBX, fn, edge⟩
-  obtain_dep ⟨q, uq, _⟩ := senv_update_exists_l I hZF params hi hzY
+  haveₛ⟨q, uq, _⟩ := senv_update_exists_l I hZF params hi hzY
   exact ⟨z, q, hzY, uq, (satisfies_decode_l I hZF.1 model.1 code space).mpr
     ((transform z hzH q uq).mp (fillₛ select via []))⟩
 

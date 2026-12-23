@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSupportQuotient
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedFinite
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 有界嵌入搬运名字查询
 
@@ -64,7 +65,7 @@ theoremₛ Ra_nr_d.forward_l (k) {c R X A d S Y B j P P' N N'}
     (sx sy f tx ty)
     {v v'} (vv pp nn) {o}
     (h : Ra_nr_d k o X A P N v) : Ra_nr_d k o Y B P' N' v' := by
-  obtain_dep ⟨U,ux,F,fx,pair,w,wx,mark,cert⟩ := h
+  haveₛ⟨U,ux,F,fx,pair,w,wx,mark,cert⟩ := h
   chaseₛ [f.inject] at U as ⟨U',uy,uu⟩
   chaseₛ [f.inject] at F as ⟨F',fy,ff⟩
   have row l := f.inject.1.2.2 (w l) (wx l)
@@ -82,11 +83,11 @@ private theoremₛ Ra_fq_params_d.hf_mem_l (Z : M.Models ZF) {ω V}
   let I := kp_pair_l k
   have nat x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I Z rank hx
   have cl := rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank
-  obtain_dep ⟨T,roots,rt⟩ := h.root
-  obtain_dep ⟨a,tag⟩ := I.total (v 5) (v 6)
+  haveₛ⟨T,roots,rt⟩ := h.root
+  haveₛ⟨a,tag⟩ := I.total (v 5) (v 6)
   have av := rd_sformula_mem_l Z hw cl nat ⟨tag,h.program,roots.1 _ rt⟩
   have mem := tag.mem_l M (v_transitive_l I rank) av
-  obtain_dep ⟨b,bs,bw⟩ := hw.1.2 (v 0) h.length
+  haveₛ⟨b,bs,bw⟩ := hw.1.2 (v 0) h.length
   have next := Structure.SuccessorOf.eq Z.1 bs h.next ▸ bw
   exact Fin.cases (nat _ h.length) (Fin.cases (nat _ next)
     (Fin.cases (nat _ (hw.transitive k _ h.length _ h.input)) (Fin.cases (nat _ (hw.transitive k _ h.length _ h.defaultSlot))
@@ -102,9 +103,9 @@ theoremₛ Spred_s0map_d.low_image_l (Z) {ω B₀ Q₀ ρ₀ c₀ R₀ B Q ρ c�
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P' ∧ M.MemberSubset P' ρ := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨fin',im⟩ := f.finite_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat pp fp
+  haveₛ⟨fin',im⟩ := f.finite_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat pp fp
   refine ⟨fin',fun y hy => ?_⟩
-  obtain_dep ⟨x,hx,xy⟩ := (im y).mp hy
+  haveₛ⟨x,hx,xy⟩ := (im y).mp hy
   let φ := KP.ord0_m (.newest : Term 1)
   let η (u : M.Domain) : Env M 1 := ⟨fun _ => u,fun _ => u⟩
   have read y : Formula.satisfies (η y) φ ↔ M.IsOrdinal y := KP.ord0_sat_l k (η y) .newest
@@ -131,16 +132,16 @@ theoremₛ Ra_nq_d.pullback_query_l (Z)
   haveₛ ωρ₀ := ra_limit_omega_l via []
   have low : M.MemberSubset ρ₀ B₀ := fun x hx => ((ht₀ x).mp hx).1
   have nat : M.MemberSubset ω B₀ := fun x hx => low x (ωρ₀ x hx)
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z ow
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z ow
   have fixed := f.hf_fixed_l Z hw rank s₀ s₁ tr₀ tr cl₀ nat
   have par := (h.codes o).hf_mem_l Z hw rank
   have vv l := fixed (v o l) (par l)
-  obtain_dep ⟨fp',pr'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht pp fp pr
-  obtain_dep ⟨fo',orr'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht oo fo orr
+  haveₛ⟨fp',pr'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht pp fp pr
+  haveₛ⟨fo',orr'⟩ := f.low_image_l Z hw s₀ s₁ tr₀ tr cl₀ nat lim₀.1 ht oo fo orr
   have opposite := h.decisions o (by chaseₛ) (by chaseₛ) fp' fo' pr' orr'
   have push {t : Bool} := Ra_nr_d.forward_l k s₀ s₁ f tr₀ tr vv pp oo (o := t)
   refine ⟨push,fun ht => ?_⟩
-  obtain_dep ⟨t,w⟩ := ja_nr_decide_l Z hw ob h₀ lim₀ nat low (h.codes o)
+  haveₛ⟨t,w⟩ := ja_nr_decide_l Z hw ob h₀ lim₀ nat low (h.codes o)
     (by chaseₛ) (by chaseₛ) fp fo pr orr
   cases sign <;> cases t
   · exact w

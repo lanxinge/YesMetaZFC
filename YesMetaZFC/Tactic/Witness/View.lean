@@ -335,7 +335,7 @@ variable {C : OrderedPairConvention} (I : C.Interpretation M) {T : Prop}
 theorem relation_l (Z : M.Models ZF)
     (k : ∀ R, M.IsSetRelationOn I R X →
       (∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ P x y) → T) : T := by
-  obtain_dep ⟨R,f,h⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ X
+  haveₛ⟨R,f,h⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ X
   exact k R f fun x y => (h x y).trans <|
     and_congr Iff.rfl (and_congr Iff.rfl (read x y))
 
@@ -353,7 +353,7 @@ theorem graph_l (Y : M.Domain)
     (b : ∀ x y, M.mem x X → P x y → M.mem y Y)
     (k : ∀ F, M.IsSetFunctionFromTo I F X Y →
       (∀ x y, M.PairMember I x y F ↔ M.mem x X ∧ P x y) → T) : T := by
-  obtain_dep ⟨F,f,h⟩ := make (total_l ρ φ P read X t) (unique_l ρ φ P read X u)
+  haveₛ⟨F,f,h⟩ := make (total_l ρ φ P read X t) (unique_l ρ φ P read X u)
     (fun x y hx a => b x y hx ((read x y).mp a))
   exact k F f fun x y => (h x y).trans (and_congr Iff.rfl (read x y))
 

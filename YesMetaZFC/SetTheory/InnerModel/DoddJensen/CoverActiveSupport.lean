@@ -41,7 +41,7 @@ theoremₛ Dj_active_lift_m.support_l (sys : Fs_system_d k ω θ T H S) :
   obtainₛ D,_rel,read := ⟪y,p ∈ U | Dj_rep_support_d(η,W,P,n,Ξ,j,F,J,S,y,p)⟫ using I
   refine ⟨D,fun y p => (read y p).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,_,v,ve,lv,δ,vd,ξ,xd,u,ua,out,A,x,key,xp⟩
-    obtain_dep ⟨e,G,w⟩ := h.target.family.window ve lv
+    haveₛ⟨e,G,w⟩ := h.target.family.window ve lv
     have eq := h.target.family.inject.1.1.2 v δ e vd w.move
     subst e
     exact ⟨⟨v,δ,G,ξ,ve,lv,w,xd⟩,u,A,x,(w.pool u).mpr ⟨key.2.1,ua⟩,out,key,xp⟩
@@ -56,17 +56,17 @@ include code
 
 include gap sys in
 theoremₛ total_l (y : M.Domain) (yu : M.mem y h.target.U) : ∃ p, Rd_entry_d y p D := by
-  obtain_dep ⟨s,u,uw,out⟩ := h.target.onto_l Z yu
+  haveₛ⟨s,u,uw,out⟩ := h.target.onto_l Z yu
   obtain ⟨fn,fa⟩ := (s.win.pool u).mp uw
-  obtain_dep ⟨A,x,key⟩ := h.param_l Z fa fn
+  haveₛ⟨A,x,key⟩ := h.param_l Z fa fn
   have xt := gap.inside x ((ja_step_spec_l (ZF.models_kpi_l Z) gap.step).2.1 x key.1)
-  obtain_dep ⟨p,xp⟩ := sys.total x xt
+  haveₛ⟨p,xp⟩ := sys.total x xt
   exact ⟨p,(code y p).mpr ⟨s,u,A,x,uw,out,key,xp⟩⟩
 
 include sys in
 theoremₛ finite_l {y} (yp : Rd_entry_d y p D) :
     M.mem y h.target.U ∧ Finite_d I ω p ∧ M.MemberSubset p θ := by
-  obtain_dep ⟨s,_,_,_,_,out,_,xp⟩ := (code y p).mp yp
+  haveₛ⟨s,_,_,_,_,out,_,xp⟩ := (code y p).mp yp
   exact ⟨h.target.value_l Z s out,(sys.finite xp).2⟩
 
 include gap in
@@ -77,24 +77,24 @@ theoremₛ action_l (m : Dj_base_d k θ T V θ T V g) (fix : ∀ z, M.mem z η �
   haveₛ e := h.shift_l via []
   refine ⟨act.shift,q.1,?_,?_,?_⟩
   · intro y p z yp yz
-    obtain_dep ⟨s,u,A,x,uw,out,key,xp⟩ := (code y p).mp yp
-    obtain_dep ⟨v,vw,uv,vz⟩ := fillₛ e.represent_l via []
-    obtain_dep ⟨w,_,xw⟩ := e.inject.1.2.2 x (e.sub x key.1)
-    obtain_dep ⟨r,wr,pr⟩ := act.push xp xw
+    haveₛ⟨s,u,A,x,uw,out,key,xp⟩ := (code y p).mp yp
+    haveₛ⟨v,vw,uv,vz⟩ := e.represent_l via []
+    haveₛ⟨w,_,xw⟩ := e.inject.1.2.2 x (e.sub x key.1)
+    haveₛ⟨r,wr,pr⟩ := act.push xp xw
     exact ⟨r,(code z r).mpr ⟨s,v,A,w,vw,vz,h.push_l Z gap m fix s.low key xw uv,wr⟩,pr⟩
   · intro z r zr avoid
-    obtain_dep ⟨s,v,A,w,vw,vz,key,wr⟩ := (code z r).mp zr
-    obtain_dep ⟨x,p,xp,xw,pr⟩ := act.pull wr avoid
-    obtain_dep ⟨u,ua,src,uv⟩ := fillₛ h.pull_l via [s.low]
+    haveₛ⟨s,v,A,w,vw,vz,key,wr⟩ := (code z r).mp zr
+    haveₛ⟨x,p,xp,xw,pr⟩ := act.pull wr avoid
+    haveₛ⟨u,ua,src,uv⟩ := h.pull_l via [s.low]
     have uw := (s.win.pool u).mpr ⟨src.2.1,ua⟩
-    obtain_dep ⟨y,_,uy⟩ := h.target.total_l Z s uw
+    haveₛ⟨y,_,uy⟩ := h.target.total_l Z s uw
     have yz := (q.2 y z).mpr ⟨s.v,s.low,s.δ,s.win.move,s.ξ,s.coord,u,ua,v,
       ((s.win.pool v).mp vw).2,src.2.1,key.2.1,uv,uy,vz⟩
     exact ⟨y,p,(code y p).mpr ⟨s,u,A,x,uw,uy,src,xp⟩,yz,pr⟩
   · intro y p yp fixed
-    obtain_dep ⟨s,u,A,x,uw,out,key,xp⟩ := (code y p).mp yp
+    haveₛ⟨s,u,A,x,uw,out,key,xp⟩ := (code y p).mp yp
     have ua := ((s.win.pool u).mp uw).2
-    obtain_dep ⟨v,_,uv⟩ := e.inject.1.2.2 u (e.stock _ ua)
+    haveₛ⟨v,_,uv⟩ := e.inject.1.2.2 u (e.stock _ ua)
     have eq := h.unique_l Z (h.push_l Z gap m fix s.low key (act.fixed xp fixed) uv) key
     subst v
     exact (q.2 y y).mpr ⟨s.v,s.low,s.δ,s.win.move,s.ξ,s.coord,u,ua,u,ua,

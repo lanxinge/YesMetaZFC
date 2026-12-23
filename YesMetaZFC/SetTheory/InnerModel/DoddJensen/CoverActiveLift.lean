@@ -44,7 +44,7 @@ theoremₛ iterate_gap_l :
   have bad := g.not_readable_l C hw wm reg move
   have same := run.readable_iff_l Z (it.stage_l Z).limit_l move.above (B := B)
   refine ⟨?_,g.first_table_l Z hw run.stage_l (fun ok => bad (same.mpr ok))⟩
-  obtain_dep ⟨f,leg⟩ := run.leg_l Z
+  haveₛ⟨f,leg⟩ := run.leg_l Z
   obtain ⟨m,_,_,fix⟩ := leg.base_l Z sub
   intro x xe
   have xd := move.above x xe
@@ -53,28 +53,28 @@ theoremₛ iterate_gap_l :
 /-- 不对手中的迭代长度附加基数性或共尾度要求。 -/
 theoremₛ active_lift_l :
     ∃ a W Y P, Dj_active_gap_d η B b T V a W Y ∧ Nonempty (Dj_active_lift_m k ω η B j b V W Y P) := by
-  obtain_dep ⟨low,a,W,Y,gap⟩ := fillₛ g.iterate_gap_l via []
+  haveₛ⟨low,a,W,Y,gap⟩ := g.iterate_gap_l via []
   have we := g.height.transitive κ g.above ω ((g.height.mem g.above).transitive μ g.lower ω wm)
-  obtain_dep ⟨P,l,⟨u⟩,deg⟩ := gap.measured_l Z hw we low run.stage_l
+  haveₛ⟨P,l,⟨u⟩,deg⟩ := gap.measured_l Z hw we low run.stage_l
   have ew x xe := gap.tall x (low x xe)
   have wy := (ja_step_spec_l K gap.step).2.1
   have wt x xw := gap.inside x (wy x xw)
   refine ⟨a,W,Y,P,gap,?_⟩
   by_cases pos : ∃ z, M.mem z l
-  · obtain_dep ⟨m,_,ml⟩ := hw.exists_predecessor_of_mem_of_nonempty Z deg.1 pos
-    obtain_dep ⟨h,_,_⟩ := deg.stock_l Z u ew ml
-    obtain_dep ⟨N,family⟩ := h.family_l Z g
-    obtain_dep ⟨D,E,raw⟩ := dj_gap_raw_l Z η W h.Ξ j
+  · haveₛ⟨m,_,ml⟩ := hw.exists_predecessor_of_mem_of_nonempty Z deg.1 pos
+    haveₛ⟨h,_,_⟩ := deg.stock_l Z u ew ml
+    haveₛ⟨N,family⟩ := h.family_l Z g
+    haveₛ⟨D,E,raw⟩ := dj_gap_raw_l Z η W h.Ξ j
     have wf := g.raw_wf_l C hw wm reg move run family wt
       (fun x hx => gap.inside x (h.stock.sub_l x hx)) raw
     obtain ⟨t⟩ := family.collapse_l Z raw wf
-    obtain_dep ⟨Q,c,R,lift,dst,los⟩ := h.target_l Z t
+    haveₛ⟨Q,c,R,lift,dst,los⟩ := h.target_l Z t
     exact ⟨h.toRa_measured_m,h.n,N,h.Ξ,t,Q,h.degree,lift,.inr ⟨h.m,h.succ,h.stock,c,R,dst,los⟩⟩
-  · obtain_dep ⟨N,family⟩ := g.family_l Z hw ew u.old u.layer gap.old
-    obtain_dep ⟨D,E,raw⟩ := dj_gap_raw_l Z η W W j
+  · haveₛ⟨N,family⟩ := g.family_l Z hw ew u.old u.layer gap.old
+    haveₛ⟨D,E,raw⟩ := dj_gap_raw_l Z η W W j
     have wf := g.raw_wf_l C hw wm reg move run family wt wt raw
     obtain ⟨t⟩ := family.collapse_l Z raw wf
-    obtain_dep ⟨Q,lift,_⟩ := t.ordinary_layer_l Z hw u.model.2.1
+    haveₛ⟨Q,lift,_⟩ := t.ordinary_layer_l Z hw u.model.2.1
     exact ⟨u,l,N,W,t,Q,deg,lift,.inl ⟨fun x xl => pos ⟨x,xl⟩,rfl⟩⟩
 
 end Dj_mouse_hull_d

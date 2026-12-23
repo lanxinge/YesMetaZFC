@@ -30,16 +30,16 @@ theoremₛ oc_index0_delta_l {d} (U i a b : Term d) : (oc_index0_m U i a b).IsDe
 
 theoremₛ Oc_index0_d.mono_l {U V i a b} (h : Oc_index0_d U i a b) (sub : M.MemberSubset U V) :
     Oc_index0_d V i a b := by
-  obtain_dep ⟨c,cU,n,nU,m,mU,l,lU,s,sU,F,fU,G,gU,t,tU,X,xU,η,ηU,P,pU,ha,hb,tn,it,nt,sq,pair⟩ := h
+  haveₛ⟨c,cU,n,nU,m,mU,l,lU,s,sU,F,fU,G,gU,t,tU,X,xU,η,ηU,P,pU,ha,hb,tn,it,nt,sq,pair⟩ := h
   exact ⟨c,sub c cU,n,sub n nU,m,sub m mU,l,sub l lU,s,sub s sU,F,sub F fU,G,sub G gU,t,sub t tU,
     X,sub X xU,η,sub η ηU,P,sub P pU,ha.mono_l sub,hb.mono_l sub,tn,it,nt,sq,pair⟩
 
 theoremₛ Oc_index0_d.value_l (Z : M.Models ZF) {ω U i a b} (hw : M.IsOmega ω) (h) :
     Oc_index_d (kp_pair_l (ZF.modelsKP Z)) ω i a b := by
-  obtain_dep ⟨c,_,n,_,m,_,l,_,s,_,F,_,G,_,t,_,X,_,η,_,P,_,ha,hb,tn,it,nt,sq,pair⟩ := h
-  obtain_dep ⟨nw,base,add⟩ := ha.value_l Z hw
-  obtain_dep ⟨mw,_,add'⟩ := hb.value_l Z hw
-  obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨c,_,n,_,m,_,l,_,s,_,F,_,G,_,t,_,X,_,η,_,P,_,ha,hb,tn,it,nt,sq,pair⟩ := h
+  haveₛ⟨nw,base,add⟩ := ha.value_l Z hw
+  haveₛ⟨mw,_,add'⟩ := hb.value_l Z hw
+  haveₛ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have tw := hw'.eq_l Z.1 hw ▸ (nat t).mpr tn
   exact ⟨c,n,m,base,hw.transitive (ZF.modelsKP Z) t tw i it,nw,mw,add,(sq.entry_l Z it nt).mp pair,add'⟩
 
@@ -52,16 +52,16 @@ private theoremₛ oc_add_unique (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.In
 theoremₛ Oc_index_d.injective_l (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     {ω i j a b x : M.Domain} (hw) (h : Oc_index_d I ω i a x) (g : Oc_index_d I ω j b x) :
     i = j ∧ a = b := by
-  obtain_dep ⟨c,n,m,hc,_,nw,mw,ha,hm,hx⟩ := h
-  obtain_dep ⟨d,p,q,hd,_,_,qw,hb,hq,hy⟩ := g
+  haveₛ⟨c,n,m,hc,_,nw,mw,ha,hm,hx⟩ := h
+  haveₛ⟨d,p,q,hd,_,_,qw,hb,hq,hy⟩ := g
   obtain ⟨rfl,rfl⟩ := oc_tail_coordinates_l Z I hw mw qw hc hd hx hy
   obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I Z hm hq
   exact ⟨rfl, oc_add_unique Z hw nw ha hb⟩
 
 theoremₛ Oc_index_d.unique_l (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     {ω i a b x} (hw) (h : Oc_index_d I ω i a b) (g : Oc_index_d I ω i a x) : b = x := by
-  obtain_dep ⟨c,n,m,hc,_,nw,mw,ha,hm,hb⟩ := h
-  obtain_dep ⟨d,p,q,hd,_,pw,_,ha',hq,hx⟩ := g
+  haveₛ⟨c,n,m,hc,_,nw,mw,ha,hm,hb⟩ := h
+  haveₛ⟨d,p,q,hd,_,pw,_,ha',hq,hx⟩ := g
   obtain ⟨rfl,rfl⟩ := oc_tail_coordinates_l Z I hw nw pw hc hd ha ha'
   obtain rfl := oc_pair_unique_l I Z hm hq
   balance [oc_add_unique]
@@ -69,7 +69,7 @@ theoremₛ Oc_index_d.unique_l (Z) {𝒞 : OrderedPairConvention} {I : 𝒞.Inte
 /-- 解码也保留限序数界。 -/
 theoremₛ Oc_index_d.bound_l (Z) {𝒞} {I} {ω ρ i a b} (hw) (lim : M.IsLimitOrdinal ρ)
     (br : M.mem b ρ) (h) : M.mem a ρ := by
-  obtain_dep ⟨c, n, m, _, _, nw, mw, ha, _, hb⟩ := h
+  haveₛ⟨c, n, m, _, _, nw, mw, ha, _, hb⟩ := h
   exact ZF.oa_finite_bound_l Z I hw lim ((ZF.ordinalAddition_left_eq_or_mem Z I
     ((hw.isOrdinal (ZF.modelsKP Z)).mem mw) hb).elim (fun e => e ▸ br) (lim.1.transitive b br c)) nw ha
 

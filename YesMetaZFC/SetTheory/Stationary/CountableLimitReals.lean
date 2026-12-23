@@ -31,8 +31,8 @@ theoremₛ cr_rank_reals_l (hE : E.Models ZF)
   obtainₛ B, space := ⟪ω ⟶ ω⟫ using I
   have hw := ZF.v_ordinal_mem_l I Z h.rank above
   have hB := ZF.v_function_space_mem_l I Z h.rank regular.isLimitOrdinal hw (fun _ hx => hx) space
-  obtain_dep ⟨w,iw⟩ := cr_image_total_l hZFC h ω
-  obtain_dep ⟨r,ir⟩ := cr_image_total_l hZFC h B
+  haveₛ⟨w,iw⟩ := cr_image_total_l hZFC h ω
+  haveₛ⟨r,ir⟩ := cr_image_total_l hZFC h B
   have ground x y {p q : (N).Domain} (ix : Cr_image_d hZFC h x p) (iy : Cr_image_d hZFC h y q) :
       (N).mem p q ↔ M.mem x y := by
     let σ := envₛ[x, y]
@@ -40,10 +40,10 @@ theoremₛ cr_rank_reals_l (hE : E.Models ZF)
     exact (cr_ground_elementary_l hZFC h (.mem (.bound 0) (.bound 1)) (by decide) σ τ (by rowₛ)).symm
   have wb := (ground _ _ iw ib).mpr hw
   have rb := (ground _ _ ir ib).mpr hB
-  obtain_dep ⟨v,wv⟩ := (rel.left w).mp wb
-  obtain_dep ⟨A,rA⟩ := (rel.left r).mp rb
-  obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h m
-  obtain_dep ⟨_,trans,_,m₀⟩ := fillₛ cr_rank_model_l via []
+  haveₛ⟨v,wv⟩ := (rel.left w).mp wb
+  haveₛ⟨A,rA⟩ := (rel.left r).mp rb
+  haveₛ⟨t,it⟩ := cr_image_total_l hZFC h m
+  haveₛ⟨_,trans,_,m₀⟩ := cr_rank_model_l via []
   let σ := envₛ[ω, B]
   let τ := envₛ[w, r]
   let φ : Formula 1 2 := baire_m (𝒞 := kpair_convention_l) (.bound 0) (.bound 1)
@@ -83,7 +83,7 @@ theoremₛ cr_rank_reals_l (hE : E.Models ZF)
   · intro x
     constructor
     · intro hx
-      obtain_dep ⟨p,px⟩ := (rel.right x).mp (td A A₀.property x hx)
+      haveₛ⟨p,px⟩ := (rel.right x).mp (td A A₀.property x hx)
       exact ⟨p,(rel.compare p r x A px rA).2.mpr hx,px⟩
     · rintro ⟨p,hp,px⟩
       balance [rel.compare]

@@ -26,32 +26,32 @@ include ut card
 theoremₛ pull_region_l {H} (hh : H_d J u H) :
     ∃ S, Rd_entry_d S H.val j ∧ Dj_core_d k ω S ∧ M.MemberSubset S A ∧
       ∀ x, M.mem x S → Dj_hered_d k ω η x := by
-  obtain_dep ⟨S, G, sg, _, good⟩ := h.region
+  haveₛ⟨S, G, sg, _, good⟩ := h.region
   have read := dj_region_l Z hw hh
   have reg : Dj_region_d k ω τ H.val := ut ▸ read
   have eg : G = H.val := Z.1.eq_of_same_members G H.val fun x => (good x).trans (reg x).symm
   subst G
-  obtain_dep ⟨R, V, ar, rank, lim, _, slice⟩ := h.slice
+  haveₛ⟨R, V, ar, rank, lim, _, slice⟩ := h.slice
   have im := dj_core_inner_l Z ω
   have lu := (KP.kp_limit_image_l l k Subtype.val im.inj im.full (a := u)).mpr
     (show M.IsLimitOrdinal u.val from ut.symm ▸ lim)
-  obtain_dep ⟨L, lv⟩ := ZF.v_exists_l J W card.1
+  haveₛ⟨L, lv⟩ := ZF.v_exists_l J W card.1
   have rank' : V_d I u.val V := ut.symm ▸ rank
   have m := h.toLr_map_d
   have sub : M.MemberSubset S A := by
     intro x xs
-    obtain_dep ⟨y, xy⟩ := m.value_l (m.trans _ (m.src_l sg) x xs)
+    haveₛ⟨y, xy⟩ := m.value_l (m.trans _ (m.src_l sg) x xs)
     have yh := (m.mem_l Z hw xy sg).mp xs
     let a : D.Domain := ⟨y, H.property.transitive_l Z yh⟩
-    obtain_dep ⟨T, b, tc, bu, small⟩ := (hh a).mp yh
+    haveₛ⟨T, b, tc, bu, small⟩ := (hh a).mp yh
     have yl := ZF.rk_transitive_bound_l J W tc.1 card bu small lv a tc.2.1
     have yv := (rk_image_mem_l W Z Subtype.val im.inj im.full lv rank' a).mp yl
     exact (m.mem_l Z hw xy ar).mpr ((slice y yv).mpr a.property)
   refine ⟨S, sg, h.pull _ _ sg H.property, sub, ?_⟩
   intro x xs
-  obtain_dep ⟨y, xy⟩ := m.value_l (h.subLevel _ (sub x xs))
+  haveₛ⟨y, xy⟩ := m.value_l (h.subLevel _ (sub x xs))
   let a : D.Domain := ⟨y, h.target _ _ (sub x xs) xy⟩
-  obtain_dep ⟨T, b, tc, bu, small⟩ := (hh a).mp ((m.mem_l Z hw xy sg).mp xs)
+  haveₛ⟨T, b, tc, bu, small⟩ := (hh a).mp ((m.mem_l Z hw xy sg).mp xs)
   have th : M.mem T.val H.val := (hh T).mpr
     (ZF.hmem_of_subset_l J W lu tc.1 (fun _ h => h) bu small)
   let φ := set! (x y) ⟪∃ z ∈ x, Trans(z) ∧ y ∈ z⟫
@@ -62,10 +62,10 @@ theoremₛ pull_region_l {H} (hh : H_d J u H) :
   have eq := m.delta_l Z hw φ ((Formula.existsMem_freeClosed ..).mpr ⟨rfl, (Formula.isTransitive_freeClosed _ rfl), rfl, rfl⟩)
     (.existsMem _ (.conj (Formula.isTransitive_delta0 _) (.mem ..))) (ρ S x) (ρ H.val y) (by rowₛ)
   have tr := (tc.image_l (ZF.models_kpi_l W) (ZF.models_kpi_l Z) Subtype.val im.inj im.full).1
-  obtain_dep ⟨P, ps, tp, xp⟩ := (sat S x).mp (eq.mpr ((sat H.val y).mpr ⟨T.val, th, tr, tc.2.1⟩))
-  obtain_dep ⟨Q, pq⟩ := m.value_l (h.subLevel _ (sub P ps))
+  haveₛ⟨P, ps, tp, xp⟩ := (sat S x).mp (eq.mpr ((sat H.val y).mpr ⟨T.val, th, tr, tc.2.1⟩))
+  haveₛ⟨Q, pq⟩ := m.value_l (h.subLevel _ (sub P ps))
   let q : D.Domain := ⟨Q, h.target _ _ (sub P ps) pq⟩
-  obtain_dep ⟨i, it, sm⟩ := ZF.hmem_size_l J W ((hh q).mp ((m.mem_l Z hw pq sg).mp ps))
+  haveₛ⟨i, it, sm⟩ := ZF.hmem_size_l J W ((hh q).mp ((m.mem_l Z hw pq sg).mp ps))
   have bound : M.mem i.val τ := ut ▸ (show M.mem i.val u.val from it)
   balance via [h.below h.image pq ⟨i.val, bound, dj_core_small_l Z hw (a := q) (d := i) sm⟩]
 
@@ -73,9 +73,9 @@ theoremₛ enter_l {H S : M.Domain} {a : D.Domain} {T Q x}
     (sh : Rd_entry_d S H j) (reg : Dj_region_d k ω τ H) (ae : M.mem a.val η)
     (sq : M.IsCartesianProduct I Q a.val a.val) (agree : Dj_agree_d k ω a.val Q A)
     (tr : M.TransitiveSet T) (sm : Dj_small_d k ω a.val T) (xt : M.mem x T) : M.mem x S := by
-  obtain_dep ⟨ta, β, P, ab, tp, trans, small⟩ := fillₛ h.transitive_l via []
+  haveₛ⟨ta, β, P, ab, tp, trans, small⟩ := h.transitive_l via []
   have m := h.toLr_map_d
-  obtain_dep ⟨y, xy⟩ := m.value_l (h.subLevel x (h.transLevel T ta x xt))
+  haveₛ⟨y, xy⟩ := m.value_l (h.subLevel x (h.transLevel T ta x xt))
   exact (m.mem_l Z hw xy sh).mpr ((reg y).mpr
     ⟨P, β, (m.mem_l Z hw ab h.image).mp ae, trans, (m.mem_l Z hw xy tp).mp xt, small⟩)
 
@@ -85,7 +85,7 @@ theoremₛ region_l {H T v} (hh) (ve : v.val = η) (ht : H_d J v T)
     (bases : ∀ a, D.mem a v → ∃ (b : D.Domain) (Q : M.Domain), D.mem b v ∧ D.CardinalLessOrEqual J a b ∧
       M.IsCartesianProduct I Q b.val b.val ∧ Dj_agree_d k ω b.val Q A) :
     Rd_entry_d T.val H.val j ∧ M.MemberSubset T.val A := by
-  obtain_dep ⟨S, sh, _, sub, small⟩ := fillₛ h.pull_region_l via []
+  haveₛ⟨S, sh, _, sub, small⟩ := h.pull_region_l via []
   have lhs : Dj_region_d k ω η T.val := ve ▸ dj_region_l Z hw ht
   have rhs : Dj_region_d k ω τ H.val := ut ▸ dj_region_l Z hw hh
   have eq : S = T.val := by
@@ -93,8 +93,8 @@ theoremₛ region_l {H T v} (hh) (ve : v.val = η) (ht : H_d J v T)
     intro x
     refine ⟨fun xs => (lhs x).mpr (small x xs), fun xt => ?_⟩
     let y : D.Domain := ⟨x, T.property.transitive_l Z xt⟩
-    obtain_dep ⟨R, a, tc, av, _, f⟩ := (ht y).mp xt
-    obtain_dep ⟨b, Q, bv, ⟨_, g⟩, sq, agree⟩ := bases a av
+    haveₛ⟨R, a, tc, av, _, f⟩ := (ht y).mp xt
+    haveₛ⟨b, Q, bv, ⟨_, g⟩, sq, agree⟩ := bases a av
     have size := dj_core_small_l Z hw (a := R) (d := b) (ZF.exists_compositionInjection W J f g)
     have im := dj_core_inner_l Z ω
     have tr := (tc.image_l (ZF.models_kpi_l W) (ZF.models_kpi_l Z) Subtype.val im.inj im.full).1

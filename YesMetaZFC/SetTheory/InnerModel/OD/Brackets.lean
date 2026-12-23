@@ -31,8 +31,8 @@ set_predicate Ob_eval_d / ob_eval_m (q A x) in M using I :=
 
 theoremₛ ob_eval_unique_l (I) (hZF : M.Models ZF) {q A x y}
     (h : Ob_eval_d I q A x) (g : Ob_eval_d I q A y) : x = y := by
-  obtain_dep ⟨F, hf, hF, hx⟩ := h
-  obtain_dep ⟨G, hg, _, hy⟩ := g
+  haveₛ⟨F, hf, hF, hx⟩ := h
+  haveₛ⟨G, hg, _, hy⟩ := g
   have eq := od_eval_unique_l I hZF hg hf; subst G
   balance [hF.2]
 

@@ -32,7 +32,7 @@ noncomputable defₛ ground_graph_l (hM : _root_.WellFounded M.mem) {I : Type v}
 theoremₛ ground_decode_l (hM) (hL : Setlike_d.{u, v} M)
     {x S} (hx : M.mem x S) (hS : M.TransitiveSet S) :
     ∃ G : WF_graph.{v}, Ground_rep_d M x G := by
-  obtain_dep ⟨I, f, hf⟩ := hL S
+  haveₛ⟨I, f, hf⟩ := hL S
   have hc (a : Option I) : M.mem (ground_node_l M x f a) S := by
     cases a with
     | none => exact hx
@@ -45,8 +45,8 @@ theoremₛ ground_decode_l (hM) (hL : Setlike_d.{u, v} M)
 /-- 任意两幅忠实呈现同一地模型对象的小图，都给出同一个商集合。 -/
 theoremₛ ground_rep_eq_l {x} {G H : WF_graph.{v}}
     (h : Ground_rep_d M x G) (k : Ground_rep_d M x H) : SG_set.mk G = SG_set.mk H := by
-  obtain_dep ⟨c, hc, hf, hb⟩ := h
-  obtain_dep ⟨d, hd, kf, kb⟩ := k
+  haveₛ⟨c, hc, hf, hb⟩ := h
+  haveₛ⟨d, hd, kf, kb⟩ := k
   apply SG_set.mk_eq.mpr
   refine ⟨fun a b => c a = d b, ?_, hc.trans hd.symm⟩
   intro a b hab
@@ -77,7 +77,7 @@ theoremₛ ground_map_full_l (wf x) (y : SG_set.{u}) :
     y ∈ ground_map_l M wf x ↔ ∃ a, M.mem a x ∧ ground_map_l M wf a = y := by
   let G := ground_graph_l M wf x id
   have same a : SG_set.mk (G.at_node a) = ground_map_l M wf (ground_node_l M x id a) := by
-    obtain_dep ⟨H,hH,e⟩ := ground_map_rep_l M wf (ground_node_l M x id a)
+    haveₛ⟨H,hH,e⟩ := ground_map_rep_l M wf (ground_node_l M x id a)
     balance [Eq.trans, ground_rep_eq_l, ground_map_at_l]
   refine (SG_set.mem_mk G y).trans ⟨?_,?_⟩
   · rintro ⟨a,ha,e⟩
@@ -96,11 +96,11 @@ theoremₛ ground_map_injective_l (wf) (ext : Extensional M) :
     constructor
     · intro ha
       have h := (ground_map_full_l M wf x _).mpr ⟨a,ha,rfl⟩
-      obtain_dep ⟨b,hb,ab⟩ := (ground_map_full_l M wf y _).mp (e ▸ h)
+      haveₛ⟨b,hb,ab⟩ := (ground_map_full_l M wf y _).mp (e ▸ h)
       exact (ih a ha ab.symm).symm ▸ hb
     · intro ha
       have h := (ground_map_full_l M wf y _).mpr ⟨a,ha,rfl⟩
-      obtain_dep ⟨b,hb,ba⟩ := (ground_map_full_l M wf x _).mp (e.symm ▸ h)
+      haveₛ⟨b,hb,ba⟩ := (ground_map_full_l M wf x _).mp (e.symm ▸ h)
       exact ih b hb ba ▸ hb
 
 end YesMetaZFC.Model.Forcing.Internal

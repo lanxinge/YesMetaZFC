@@ -34,20 +34,20 @@ theoremₛ Dj_failure_d.region_size_l {H} (no : ¬ Im_measurable_d Z)
   have card := KP.kp_cardinal_reflect_l l k e im.inj im.full (a := d) cd
   have id : M.IsInfiniteCardinal I ω δ :=
     ⟨cd,ZF.exists_inclusionInjection Z I (hd.1.transitive ω wd)⟩
-  obtain_dep ⟨o₀,ho⟩ := ZF.exists_omega W
+  haveₛ⟨o₀,ho⟩ := ZF.exists_omega W
   have eq := KP.kp_omega_image_eq_l l k e im.inj im.full ho hw
   have od : K.mem o₀ d := Eq.mpr (congrArg (fun x => M.mem x δ) eq) wd
-  obtain_dep ⟨p,pi⟩ := dj_core_count_l C hw no ho
+  haveₛ⟨p,pi⟩ := dj_core_count_l C hw no ho
     ⟨card,ZF.exists_inclusionInjection W J (card.1.transitive o₀ od)⟩ next
     (P := H) (fun x xh => (hh x).mp xh)
   have sm (x : M.Domain) (xt : M.mem x τ) : M.CardinalLessOrEqual I x δ := by
     let b : K.Domain := ⟨x,dj_core_ordinal_l Z x (bad.ordinal.mem xt)⟩
-    obtain_dep ⟨_,inj⟩ := (next.2 b (next.1.mem xt)).mp xt
+    haveₛ⟨_,inj⟩ := (next.2 b (next.1.mem xt)).mp xt
     exact ⟨_,KP.kp_injection_image_l l k e im.inj im.full inj⟩
-  obtain_dep ⟨_,xm⟩ := bad.size
+  haveₛ⟨_,xm⟩ := bad.size
   have xd : M.CardinalLessOrEqual I X δ := ⟨_,xm.1.mono_target_l I (hd.1.transitive μ md),xm.2⟩
   have un : M.IsUnionOf τ X := (bad.cofinal_l Z hw inf).2.2
-  obtain_dep ⟨_,inj⟩ := ZFC.infinite_union_l I C hw id xd un (fun x hx => sm x (bad.sub x hx))
+  haveₛ⟨_,inj⟩ := ZFC.infinite_union_l I C hw id xd un (fun x hx => sm x (bad.sub x hx))
   exact ZF.exists_compositionInjection Z I (KP.kp_injection_image_l l k e im.inj im.full pi) inj
 
 end YesMetaZFC.SetTheory.InnerModel

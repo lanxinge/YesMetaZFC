@@ -21,7 +21,7 @@ theoremₛ ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (q.eval ρ).val := by
   simp only [ts_query_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_forallMem_iff] at h
-  obtain_dep ⟨constants, A, C, v₀, v₁, v₂, v₃, v₄, v₅, v₆, names, fn, old, slots, values, pair⟩ := h
+  haveₛ⟨constants, A, C, v₀, v₁, v₂, v₃, v₄, v₅, v₆, names, fn, old, slots, values, pair⟩ := h
   have Δ {k} {η : Env N k} {φ : Formula 1 k} (hd : φ.IsDelta0) (h : Formula.satisfies η φ) :=
     (rt_model_delta_l hX nx hd η).mp h
   have names := Δ (tn_names0_delta_l ..) names
@@ -33,7 +33,7 @@ theoremₛ ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d
   have entry {k} (η : Env N k) (a c F : Term k) (h : Formula.satisfies η (rd_entry0_m a c F)) :
       Rd_entry_d (a.eval η).val (c.eval η).val (F.eval η).val := by
     transferₛ from h via hX
-  obtain_dep ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
+  haveₛ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
   haveₛ h₀ := entry .. h₀
   haveₛ h₁ := entry .. h₁
   haveₛ h₂ := entry .. h₂
@@ -56,7 +56,7 @@ theoremₛ ts_subtype_source_l .. (ρ) (ω n κ τ m U w b z u : Term d) (σ)
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (u.eval ρ).val := by
   simp only [ts_subtype_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff] at h
-  obtain_dep ⟨ht, sub, q, query, mem⟩ := h
+  haveₛ⟨ht, sub, q, query, mem⟩ := h
   have subset := (rt_model_delta_l hX nx (φ := Formula.subset n m) (.atom ..) ρ).mp sub
   have sub : M.MemberSubset (n.eval ρ).val (m.eval ρ).val := by
     simpa only [Structure.MemberSubset, @eval_image_env_l N M Subtype.val] using (Formula.satisfies_subset_iff _ n m).mp subset
@@ -86,7 +86,7 @@ theoremₛ ts_query_reflect_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term 
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (q.eval ρ).val) :
     Formula.satisfies ρ (ts_query_m ω n κ τ m U w b z q σ) := by
   have constants := query.1
-  obtain_dep ⟨C, ⟨fn, old, v, _, slots, values⟩, code⟩ := query.column_l hKP.1 names
+  haveₛ⟨C, ⟨fn, old, v, _, slots, values⟩, code⟩ := query.column_l hKP.1 names
   have hC := (code.mem_l M hX (q.eval ρ).property).2
   have hv i := (rd_entry_transitive_l hX hC (slots i)).2
   let a₀ : (N).Domain := ⟨A, hA⟩
@@ -134,7 +134,7 @@ theoremₛ ts_subtype_reflect_l .. (ρ) (ω n κ τ m U w b z u : Term d) (σ) (
     (subtype : Ts_subtype_d (ω.eval ρ).val (n.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val (m.eval ρ).val
       (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (σ i).eval ρ |>.val) (z.eval ρ).val (u.eval ρ).val) :
     Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ) := by
-  obtain_dep ⟨bound, sub, q, query, hq⟩ := subtype
+  haveₛ⟨bound, sub, q, query, hq⟩ := subtype
   simp only [ts_subtype_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   have subset : Formula.satisfies ρ (Formula.subset n m) := by

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.BoundedRepresentatives
 import YesMetaZFC.SetTheory.Pmax.Closure.CanonicalInitial
 import YesMetaZFC.SetTheory.Pmax.Closure.InitialGlue
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 由共尾的规范函数识别共同真实临界初段 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -46,20 +47,20 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       (∀ x, M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T) ∧
       M.IsUnionOf Θ W ∧ M.IsOrdinal Θ ∧ Wc_iso_d D T Θ J := by
   obtain ⟨z,zκ⟩ := ne
-  obtain_dep ⟨h,hX,hf,hc⟩ := cl_constant_cover_l Z cover kX kX
-  obtain_dep ⟨R,Rm⟩ := rd_fun_exists_l K .mem X X X
-  obtain_dep ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z u.base hX hf R
+  haveₛ⟨h,hX,hf,hc⟩ := cl_constant_cover_l Z cover kX kX
+  haveₛ⟨R,Rm⟩ := rd_fun_exists_l K .mem X X X
+  haveₛ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z u.base hX hf R
   chaseₛ [model.map.projection] at h as ⟨b,_,hb⟩
   obtainₛ D, below := ⟪x ∈ C | rd_entry0_sat_l(x, b, T)⟫
   have sub : M.MemberSubset κ X := by
-    obtain_dep ⟨B,_,_,ss,own,tr,_,_,_⟩ := cover [κ] (by simpa using kX)
+    haveₛ⟨B,_,_,ss,own,tr,_,_,_⟩ := cover [κ] (by simpa using kX)
     exact fun x hx => ss x (tr κ (own κ (by simp)) x hx)
   have constantOrd i t (it : Rd_entry_d i t h) : M.IsOrdinal t := ((hc i t).mp it).2.symm ▸ ok
   have representative x (xD : M.mem x D) : ∃ f, M.mem f G ∧ Fn0_d κ κ f ∧ Rd_entry_d f x P :=
     cl_member_representative_l Z cover u.base Rm pool model kX kX zκ hc hb ((below x).mp xD).1 ((below x).mp xD).2
   have linear x (xD : M.mem x D) y (yD : M.mem y D) : x = y ∨ Rd_entry_d x y T ∨ Rd_entry_d y x T := by
-    obtain_dep ⟨f,fG,ff,fx⟩ := representative x xD
-    obtain_dep ⟨g,gG,gf,gy⟩ := representative y yD
+    haveₛ⟨f,fG,ff,fx⟩ := representative x xD
+    haveₛ⟨g,gG,gf,gy⟩ := representative y yD
     exact (cl_bounded_compare_l Z cover u Rm ok kX ((pool f).mp fG).1 ((pool g).mp gG).1 ff gf).imp
       (fun h => (rp_kernel_l I Z.1 u.base model.map fx gy).mpr h)
       (fun h => h.imp (fun h => (model.relation f g x y fx gy).mpr h) (fun h => (model.relation g f y x gy fx).mpr h))
@@ -67,7 +68,7 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       (∀ x, M.mem x A ↔ M.mem x C ∧ Rd_entry_d x a T) ∧ Cl_initial_d A D T ∧ Wc_iso_d A T θ F := by
     have gf := data.function.mono_target_l sub
     chaseₛ [model.map.projection, ((pool g).mpr ⟨data.function_mem,gf⟩)] at g as ⟨a,_,ga⟩
-    obtain_dep ⟨A,F,read,iso,_⟩ := cl_canonical_initial_in_l Z cover u.base u.proper inSource normal tail
+    haveₛ⟨A,F,read,iso,_⟩ := cl_canonical_initial_in_l Z cover u.base u.proper inSource normal tail
       ok data.ordinal kX data.ordinal_mem data.projection_mem data.projection data.onto Rm pool model data.rank ga
     have gh : Rp_rel_d I X U R g h := by
       refine ⟨κ,u.base.top,fun i iκ => ?_⟩
@@ -75,15 +76,15 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
       exact_pack ⟨t,sub t tκ,κ,kX,it,(hc i κ).mpr ⟨iκ,rfl⟩,(cl_mem_graph_l K Rm).mpr ⟨sub t tκ,kX,tκ⟩⟩
     refine_pack ⟨a,A,F,ga,read,⟨?_,?_⟩,iso⟩
     · intro x xA
-      obtain_dep ⟨xC,xa⟩ := (read x).mp xA
-      obtain_dep ⟨f,fx⟩ := (model.map.range x).mp xC
+      haveₛ⟨xC,xa⟩ := (read x).mp xA
+      haveₛ⟨f,fx⟩ := (model.map.range x).mp xC
       have fg := (model.relation f g x a fx ga).mp xa
       exact (below x).mpr ⟨xC,by balance [Iff.mpr, model.relation, cl_rp_ord_trans_l, u.base]⟩
     · intro x xA y yD yx
-      obtain_dep ⟨xC,xa⟩ := (read x).mp xA
+      haveₛ⟨xC,xa⟩ := (read x).mp xA
       have yC := ((below y).mp yD).1
-      obtain_dep ⟨f,fx⟩ := (model.map.range x).mp xC
-      obtain_dep ⟨r,ry⟩ := (model.map.range y).mp yC
+      haveₛ⟨f,fx⟩ := (model.map.range x).mp xC
+      haveₛ⟨r,ry⟩ := (model.map.range y).mp yC
       have rf := (model.relation r f y x ry fx).mp yx
       have fg := (model.relation f g x a fx ga).mp xa
       have ord i t (it : Rd_entry_d i t g) := ok.mem (data.function.bound_l it).2
@@ -93,22 +94,22 @@ theoremₛ cl_critical_initial_l {X κ U W} (cover : Cl_kp_cover_d Z X)
   have oΘ : M.IsOrdinal Θ := by
     apply KP.ordinal_of_transitive_l K
     · intro x hx y hy
-      obtain_dep ⟨θ,θW,xθ⟩ := (un x).mp hx
-      obtain_dep ⟨p,g,data⟩ := each θ θW
+      haveₛ⟨θ,θW,xθ⟩ := (un x).mp hx
+      haveₛ⟨p,g,data⟩ := each θ θW
       exact (un y).mpr ⟨θ,θW,data.ordinal.transitive x xθ y hy⟩
     · intro x hx
-      obtain_dep ⟨θ,θW,xθ⟩ := (un x).mp hx
-      obtain_dep ⟨p,g,data⟩ := each θ θW
+      haveₛ⟨θ,θW,xθ⟩ := (un x).mp hx
+      haveₛ⟨p,g,data⟩ := each θ θW
       exact data.ordinal.mem xθ
-  obtain_dep ⟨J,iso,_⟩ := cl_initial_union_l K (ZF.separates_l Z) (D := D) (T := T) linear (by
+  haveₛ⟨J,iso,_⟩ := cl_initial_union_l K (ZF.separates_l Z) (D := D) (T := T) linear (by
     intro x xD
-    obtain_dep ⟨f,fG,ff,fx⟩ := representative x xD
-    obtain_dep ⟨θ,p,g,θW,data,dom⟩ := cofinal f ((pool f).mp fG).1 ff
-    obtain_dep ⟨a,A,F,ga,read,initial,iso⟩ := segment data
-    obtain_dep ⟨B,bU,d⟩ := dom
+    haveₛ⟨f,fG,ff,fx⟩ := representative x xD
+    haveₛ⟨θ,p,g,θW,data,dom⟩ := cofinal f ((pool f).mp fG).1 ff
+    haveₛ⟨a,A,F,ga,read,initial,iso⟩ := segment data
+    haveₛ⟨B,bU,d⟩ := dom
     have lt : Rp_rel_d I X U R f g := by
       refine ⟨B,bU,fun i ib => ?_⟩
-      obtain_dep ⟨v,w,iv,iw,vw⟩ := d i ib
+      haveₛ⟨v,w,iv,iw,vw⟩ := d i ib
       have vX := sub v (ff.bound_l iv).2
       have wX := sub w (data.function.bound_l iw).2
       exact_pack ⟨v,vX,w,wX,iv,iw,(cl_mem_graph_l K Rm).mpr ⟨vX,wX,vw⟩⟩

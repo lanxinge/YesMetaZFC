@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderClosure
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带测度截面的扩张及闭性
 -/
@@ -16,14 +17,14 @@ theoremₛ Dj_present_d.cut_family_l {L D W p g}
     (pool : Dj_pool_d Λ κ A G) (gg : M.mem g G) :
     ∃ h, M.mem h G ∧ ∀ i x y, Rd_entry_d i x g → Rd_entry_d i y h → Ra_cut_d W x y := by
   obtain ⟨m, level, cd, cw, _, ran⟩ := pres.base_l Z
-  obtain_dep ⟨_, _, _, _, src, dst, j'⟩ := m.graph
-  obtain_dep ⟨_, oa, ll⟩ := m.level
+  haveₛ⟨_, _, _, _, src, dst, j'⟩ := m.graph
+  haveₛ⟨_, oa, ll⟩ := m.level
   obtain ⟨fg, cg⟩ := (pool.2 _).mp gg
   have cut i x (ix : Rd_entry_d i x g) : ∃ y, M.mem y A ∧ Ra_cut_d W x y := by
-    obtain_dep ⟨u, ux⟩ := (ran x).mp (fg.bound_l ix).2
-    obtain_dep ⟨v, cv⟩ := ra_cut_exists_l k U u
+    haveₛ⟨u, ux⟩ := (ran x).mp (fg.bound_l ix).2
+    haveₛ⟨v, cv⟩ := ra_cut_exists_l k U u
     have vl := (ja_value_closed_l K oa ll).2 u (j'.inject.1.input_mem_of_pairMember ux) v cv
-    obtain_dep ⟨y, _, vy⟩ := j'.inject.1.2.2 v vl
+    haveₛ⟨y, _, vy⟩ := j'.inject.1.2.2 v vl
     exact ⟨y, (ran y).mpr ⟨v, vy⟩,
       (j'.cut_l I k src dst (ja_value_trans_l K ll) m.trans ux vy).mp cv⟩
   have sub : M.MemberSubset A D := fun y ya => ((ran y).mp ya).elim fun _ xy =>
@@ -37,18 +38,18 @@ theoremₛ Dj_present_d.cut_family_l {L D W p g}
       rd_entry0_sat_l Z.1, ra_cut_sat_l]
     rfl
   have sat {i x y} (ix : Rd_entry_d i x g) (h : φ.denote ρ y i) : Ra_cut_d W x y := by
-    obtain_dep ⟨v, _, iv, val⟩ := (read i y).mp h
+    haveₛ⟨v, _, iv, val⟩ := (read i y).mp h
     exact (fn0_function_l k fg).1.2 i v x iv ix ▸ val
-  obtain_dep ⟨_,_,ob,lev⟩ := pool.1.2
-  obtain_dep ⟨h, ch, fh, spec⟩ := ja_uniform_l Z ob lev pool.1.1 cd φ ρ (by rowₛ) (by
+  haveₛ⟨_,_,ob,lev⟩ := pool.1.2
+  haveₛ⟨h, ch, fh, spec⟩ := ja_uniform_l Z ob lev pool.1.1 cd φ ρ (by rowₛ) (by
       intro i ik
-      obtain_dep ⟨x, xa, ix⟩ := fg.2.1 i ik
-      obtain_dep ⟨y, ya, val⟩ := cut i x ix
+      haveₛ⟨x, xa, ix⟩ := fg.2.1 i ik
+      haveₛ⟨y, ya, val⟩ := cut i x ix
       balance via [])
   refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i _ y ix iy => sat ix (spec i y iy)⟩
   intro i y iy
-  obtain_dep ⟨_, _, ix⟩ := fg.2.1 i (fh.bound_l iy).1
-  obtain_dep ⟨_, va, val⟩ := cut i _ ix
+  haveₛ⟨_, _, ix⟩ := fg.2.1 i (fh.bound_l iy).1
+  haveₛ⟨_, va, val⟩ := cut i _ ix
   exact ra_cut_unique_l Z.1 val (sat ix (spec i y iy)) ▸ va
 
 namespace Dj_extension_d
@@ -67,15 +68,15 @@ theoremₛ cut_l {ξ f g x y} (xd : M.mem ξ δ) (fg : M.mem f G) (gg)
   let t : Dj_term_m G δ := ⟨f, ξ, fg, xd⟩
   let u : Dj_term_m G δ := ⟨g, ξ, gg, xd⟩
   have check z (zt : M.mem z T) : M.mem z y ↔ M.mem z x ∧ M.mem z V := by
-    obtain_dep ⟨w, wz⟩ := s.onto_l Z zt
-    obtain_dep ⟨η, l, r, yd, xl, wr⟩ := s.joint xd w.index
-    obtain_dep ⟨a, ag, fa⟩ := s.reduce_l Z (x := t) s.project xl
-    obtain_dep ⟨b, bg, gb⟩ := s.reduce_l Z (x := u) s.project xl
-    obtain_dep ⟨c, cg, wc, cz⟩ := s.reindex_l Z yd w.index wr w.member wz
+    haveₛ⟨w, wz⟩ := s.onto_l Z zt
+    haveₛ⟨η, l, r, yd, xl, wr⟩ := s.joint xd w.index
+    haveₛ⟨a, ag, fa⟩ := s.reduce_l Z (x := t) s.project xl
+    haveₛ⟨b, bg, gb⟩ := s.reduce_l Z (x := u) s.project xl
+    haveₛ⟨c, cg, wc, cz⟩ := s.reindex_l Z yd w.index wr w.member wz
     have left := s.truth_l Z (x := w) (y := t) yd wr xl (s.member _ _ w.member fg) wc fa
     have right := s.truth_l Z (x := w) (y := u) yd wr xl (s.member _ _ w.member gg) wc gb
     have measure := s.measure_l Z pool sq full choice origin target pres (x := ⟨c, η, cg, yd⟩) cz
-    obtain_dep ⟨i, ⟨v, iv, val⟩, he, hp, hm⟩ :=
+    haveₛ⟨i, ⟨v, iv, val⟩, he, hp, hm⟩ :=
       s.realize_l Z (s.pull_l Z yd xl pt) (s.inter_l Z left (s.inter_l Z right measure))
     chaseₛ [(s.functions _ fg), (xl.1.bound_l iv).2] at v as ⟨x', _, vx⟩
     chaseₛ [(s.functions _ gg), (xl.1.bound_l iv).2] at v as ⟨y', _, vy⟩
@@ -92,9 +93,9 @@ theoremₛ cut_l {ξ f g x y} (xd : M.mem ξ δ) (fg : M.mem f G) (gg)
 theoremₛ closed_l : Ra_closed_d V T := by
   refine ⟨(fillₛ s.rud_l via []), ?_⟩
   intro x xt y cut
-  obtain_dep ⟨t, tx⟩ := s.onto_l Z xt
-  obtain_dep ⟨g, gg, all⟩ := pres.cut_family_l Z pool t.member
-  obtain_dep ⟨v, vt, gv⟩ := s.value_l Z ⟨g, t.pt, gg, t.index⟩
+  haveₛ⟨t, tx⟩ := s.onto_l Z xt
+  haveₛ⟨g, gg, all⟩ := pres.cut_family_l Z pool t.member
+  haveₛ⟨v, vt, gv⟩ := s.value_l Z ⟨g, t.pt, gg, t.index⟩
   have val := s.cut_l Z pool sq full choice origin target pres t.index t.member gg tx gv
     ((s.principal_l Z t.index).mono_l fun i _ => all i)
   exact ra_cut_unique_l Z.1 val cut ▸ vt

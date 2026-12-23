@@ -21,11 +21,11 @@ theoremₛ ja_admissible_height_l (Z : M.Models ZF) (ob : M.IsOrdinal b) (lev : 
   have miss : ¬ M.mem b Y := by
     intro by'
     let a : N.Domain := ⟨b, by'⟩
-    obtain_dep ⟨T, lt⟩ := ja_value_exists_l model a a
+    haveₛ⟨T, lt⟩ := ja_value_exists_l model a a
     have level := lt.image_l e (fun _ _ h => Subtype.ext h) (rt_model_full_l tr ne)
     obtainₛ ω, hw := ⟪ωₛ[M]⟫
-    obtain_dep ⟨δ, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z (kp_pair_l k) ω ob
-    obtain_dep ⟨v, vy, part⟩ := ja_ordinal_part_l Z ob lev T.property
+    haveₛ⟨δ, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z (kp_pair_l k) ω ob
+    haveₛ⟨v, vy, part⟩ := ja_ordinal_part_l Z ob lev T.property
     have ht := ja_height_l Z hw ob mul level
     have eq : v = δ := Z.1.eq_of_same_members v δ (fun x => (part x).trans (ht x).symm)
     haveₛ od := ZF.ordinalMultiplication_isOrdinal via [hw.isOrdinal k, mul]

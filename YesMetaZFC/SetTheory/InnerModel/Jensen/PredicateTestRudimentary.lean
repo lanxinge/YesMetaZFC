@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestDefinition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 基本运算与编号图的层内项
 
@@ -51,8 +52,8 @@ theoremₛ ra_rud_query_l (o) :
   · rintro ⟨_,_,x,_,y,_,z,_,u,h⟩
     balance via []
   rintro ⟨x,y,z,code,h⟩
-  obtain_dep ⟨T,tx,tr,qt⟩ := ja_transitive_enclosure_l Z lev (ρ.bound 1).property
-  obtain_dep ⟨r,yz,xr⟩ := code
+  haveₛ⟨T,tx,tr,qt⟩ := ja_transitive_enclosure_l Z lev (ρ.bound 1).property
+  haveₛ⟨r,yz,xr⟩ := code
   obtain ⟨xt,rt⟩ := xr.mem_l M tr qt
   obtain ⟨yt,zt⟩ := yz.mem_l M tr rt
   exact ⟨T,tx,x,xt,y,yt,z,zt,⟨r,yz,xr⟩,h⟩
@@ -63,9 +64,9 @@ theoremₛ Ra_grade_d.rud_l (o) :
     ∃ p, M.mem p X ∧ ∀ ⦃q x y z w⦄, M.mem q X → Rd_triple_d q x y z →
       Rd_fun_d o x y z w → Ra_tm_d k X G p q w := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨φ,pr,cl,read⟩ := ra_rud_query_l Z oa lev hs o
+  haveₛ⟨φ,pr,cl,read⟩ := ra_rud_query_l Z oa lev hs o
   let P (q w : M.Domain) := ∃ x y z, Rd_triple_d q x y z ∧ Rd_fun_d o x y z w
-  obtain_dep ⟨p,px,run⟩ := g.partial_l Z hw oa lev closed well hs (D := P) pr cl read (by
+  haveₛ⟨p,px,run⟩ := g.partial_l Z hw oa lev closed well hs (D := P) pr cl read (by
     rintro _ _ _ _ _ _ ⟨_,_,_,u,h⟩ ⟨_,_,_,v,l⟩
     obtain ⟨rfl,rfl,rfl⟩ := u.unique_l v
     exact rd_fun_unique_l Z.1 h l)
@@ -79,27 +80,27 @@ theoremₛ Ra_grade_d.combine_l (o) (ax : M.mem a X) (bx : M.mem b X) (dx : M.me
     ∃ p, M.mem p X ∧ ∀ ⦃u x y z w⦄, Ra_tm_d k X G a u x → Ra_tm_d k X G b u y →
       Ra_tm_d k X G d u z → Rd_fun_d o x y z w → Ra_tm_d k X G p u w := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨q,qx,pair⟩ := t.pair_l k bx dx
-  obtain_dep ⟨r,rx,triple⟩ := t.pair_l k ax qx
-  obtain_dep ⟨l,lx,op⟩ := fillₛ g.rud_l via [o]
-  obtain_dep ⟨p,px,comp⟩ := t.comp_l k rx lx
+  haveₛ⟨q,qx,pair⟩ := t.pair_l k bx dx
+  haveₛ⟨r,rx,triple⟩ := t.pair_l k ax qx
+  haveₛ⟨l,lx,op⟩ := g.rud_l via [o]
+  haveₛ⟨p,px,comp⟩ := t.comp_l k rx lx
   refine ⟨p,px,?_⟩
   intro u x y z w hu hv hj val
-  obtain_dep ⟨s,sx,yz⟩ := t.closed.pair_l k (hv.mem_l t.trans).2.2 (hj.mem_l t.trans).2.2
-  obtain_dep ⟨v,vx,xs⟩ := t.closed.pair_l k (hu.mem_l t.trans).2.2 sx
+  haveₛ⟨s,sx,yz⟩ := t.closed.pair_l k (hv.mem_l t.trans).2.2 (hj.mem_l t.trans).2.2
+  haveₛ⟨v,vx,xs⟩ := t.closed.pair_l k (hu.mem_l t.trans).2.2 sx
   exact comp (triple hu (pair hv hj yz) xs) (op vx ⟨s,yz,xs⟩ val)
 
 theoremₛ Ra_grade_d.inverse_l (fx : M.mem f X) (inj : M.IsSetInjectionFromTo I f D v) :
     ∃ p, M.mem p X ∧ ∀ ⦃x y⦄, Rd_entry_d x y f → Ra_tm_d k X G p y x := by
   have t := ja_base_l K oa lev hs.1.2.1
-  obtain_dep ⟨a,ax,con⟩ := t.const_l k fx
-  obtain_dep ⟨b,bx,var⟩ := t.var_l k
-  obtain_dep ⟨q,qx,fiber⟩ := g.combine_l Z hw oa lev closed well hs .fiber ax bx ax
-  obtain_dep ⟨p,px,un⟩ := t.union_l k qx
+  haveₛ⟨a,ax,con⟩ := t.const_l k fx
+  haveₛ⟨b,bx,var⟩ := t.var_l k
+  haveₛ⟨q,qx,fiber⟩ := g.combine_l Z hw oa lev closed well hs .fiber ax bx ax
+  haveₛ⟨p,px,un⟩ := t.union_l k qx
   refine ⟨p,px,?_⟩
   intro x y xy
   have yx := (rd_entry_transitive_l t.trans fx xy).2
-  obtain_dep ⟨B,hb⟩ := rd_fun_exists_l k .fiber f y f
+  haveₛ⟨B,hb⟩ := rd_fun_exists_l k .fiber f y f
   have single : M.IsSingletonOf B x :=
     fun z => (hb z).trans ⟨fun zy => inj.2 z x y zy xy,fun e => e.symm ▸ xy⟩
   balance [un, fiber, con, var, ra_unwrap_l]

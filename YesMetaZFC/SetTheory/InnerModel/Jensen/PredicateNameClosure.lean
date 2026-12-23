@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateNameComposition
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 单值名字定义的闭包
 
@@ -34,7 +35,7 @@ theoremₛ Rnm_hull_d.sub_l {l} (h : Rnm_hull_d l X B p V H) : M.MemberSubset H 
 theoremₛ Rnm_hull_d.seed_l {l} (cv : Rd_closed_d V) (vx : M.MemberSubset V X)
     (h : Rnm_hull_d l X B p V H) : M.MemberSubset V H := by
   intro y yv
-  obtain_dep ⟨w,wv,t,tv,num,tag⟩ := cv.tag_l l 0 yv
+  haveₛ⟨w,wv,t,tv,num,tag⟩ := cv.tag_l l 0 yv
   exact (h y).mpr ⟨vx _ yv,w,wv,Ra_tag_d.literal_l l ⟨t,vx _ tv,num,tag⟩⟩
 
 variable (hw : M.IsOmega ω) (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
@@ -50,7 +51,7 @@ theoremₛ Rnm_hull_d.unique_value_l {d} {φ} (pr : Pr_sigma1_d φ) (cf : φ.Fre
     M.mem y H := by
   have tr := ja_value_trans_l K lx
   obtain ⟨ψ,hψ,cψ,exec⟩ := rnm_compose_l Z tr hs pr cf
-  obtain_dep ⟨w,names⟩ := Classical.axiomOfChoice fun i => ((hull _).mp (args i)).2
+  haveₛ⟨w,names⟩ := Classical.axiomOfChoice fun i => ((hull _).mp (args i)).2
   let v (i : Fin d) : N₀.Domain := ⟨w i,vx _ (names i).1⟩
   let η : Env N₀ (d+1) := ⟨Fin.lastCases ⟨p,px⟩ v,fun _ => ⟨p,px⟩⟩
   have par i : η.bound (Fin.castSucc i) = v i :=
@@ -58,8 +59,8 @@ theoremₛ Rnm_hull_d.unique_value_l {d} {φ} (pr : Pr_sigma1_d φ) (cf : φ.Fre
   have last : (η.bound (Fin.last d)).val = p :=
     congrArg (fun u : N₀.Domain => u.val)
       (Fin.lastCases_last (motive := fun _ => N₀.Domain) (last := ⟨p,px⟩) (cast := v))
-  obtain_dep ⟨e,_,ew⟩ := hw.1.1
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ := pr_s1_default_query_l Z hw hs tr vx px (wv _ ew)
+  haveₛ⟨e,_,ew⟩ := hw.1.1
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ := pr_s1_default_query_l Z hw hs tr vx px (wv _ ew)
     hψ cψ η (fun j => (par j).symm ▸ (names j).1) last
   refine (hull y).mpr ⟨yx,rnm_program_name_l Z hw oa lx hs cl cv wv (fun _ h => h) vx px yx ha iw mw fn ?_⟩
   intro z zx
@@ -73,9 +74,9 @@ theoremₛ Rnm_hull_d.unique_value_l {d} {φ} (pr : Pr_sigma1_d φ) (cf : φ.Fre
 theoremₛ Rnm_hull_d.param_l : M.mem p H := by
   let φ := set! (x y) ⟪x = y⟫
   let η : Env N₀ 1 := ⟨fun _ => ⟨p,px⟩,fun _ => ⟨p,px⟩⟩
-  obtain_dep ⟨e,_,ew⟩ := hw.1.1
+  haveₛ⟨e,_,ew⟩ := hw.1.1
   have tr := ja_value_trans_l K lx
-  obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ :=
+  haveₛ⟨a,n,F,r,i,m,s,ha,iw,mw,fn,read⟩ :=
     pr_s1_default_query_l Z hw hs tr vx px (wv _ ew) (d := 0) (p := pr_base_m φ)
       (.bounded (.pure (.atom ..))) (pr_base_closed_l _ (by simp [φ])) η (fun j => j.elim0) rfl
   refine (hull p).mpr ⟨px,rnm_program_name_l Z hw oa lx hs cl cv wv (fun _ h => h) vx px px ha iw mw fn ?_⟩

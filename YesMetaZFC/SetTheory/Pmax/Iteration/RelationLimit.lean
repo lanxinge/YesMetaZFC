@@ -36,10 +36,10 @@ theoremₛ Il_pair_rows_d.cut_l {ω B Q G Q' G' A F i m f c X R d Y S}
     (mx : Smdl_d I c X R) (my : Smdl_d I d Y S) :
     ∃ D e V, M.mem m Y ∧ (∀ y, M.mem y D ↔ Rd_entry_d y m S) ∧ Ssub_d I d e Y S D V ∧
       M.IsSetBijectionFromTo I f X D ∧ Smap_d I ω c e X D f := by
-  obtain_dep ⟨hm,ff,onto,rel⟩ := fillₛ h.row via []
+  haveₛ⟨hm,ff,onto,rel⟩ := h.row via []
   obtainₛ x from mx.2.1
   chaseₛ [ff] at x as ⟨y,_,xy⟩
-  obtain_dep ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z my ⟨y,(onto y).mpr ⟨x,xy⟩⟩
+  haveₛ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z my ⟨y,(onto y).mpr ⟨x,xy⟩⟩
   have fd : M.IsSetFunctionFromTo I f X D := ⟨ff.1.1,ff.1.2.1,fun x hx => by
     chaseₛ⟩
   have fd' : M.IsSetBijectionFromTo I f X D := ⟨⟨fd,ff.2⟩,fun y hy => by
@@ -57,11 +57,11 @@ theoremₛ il_pair_root_l {ω d D V c N R m} (hw)
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) ∧
       Rd_entry_d z d Q ∧ Rd_entry_d z c Q' ∧ Rd_entry_d z m A ∧ Rd_entry_d z f F ∧
       ∀ x y, Rd_entry_d x y f ↔ M.mem x D ∧ x = y := by
-  obtain_dep ⟨z,hz,zω⟩ := hw.1.1
-  obtain_dep ⟨α,hα,αω⟩ := hw.1.2 z zω
-  obtain_dep ⟨T,order,lin,_⟩ := it_linear_order_l (ZF.modelsKP Z) (hw.members_areOrdinals (ZF.modelsKP Z) α αω)
-  obtain_dep ⟨Q,G,f,small,qs,gs,fs⟩ := it_constant_diagram_l Z hw order sub.target
-  obtain_dep ⟨Q',G',g,large,qt,gt,gr⟩ := it_constant_diagram_l Z hw order sub.source
+  haveₛ⟨z,hz,zω⟩ := hw.1.1
+  haveₛ⟨α,hα,αω⟩ := hw.1.2 z zω
+  haveₛ⟨T,order,lin,_⟩ := it_linear_order_l (ZF.modelsKP Z) (hw.members_areOrdinals (ZF.modelsKP Z) α αω)
+  haveₛ⟨Q,G,f,small,qs,gs,fs⟩ := it_constant_diagram_l Z hw order sub.target
+  haveₛ⟨Q',G',g,large,qt,gt,gr⟩ := it_constant_diagram_l Z hw order sub.source
   letₛ C := ⟪{m}⟫
   letₛ E := ⟪{f}⟫
   obtainₛ A, fa, as := ⟪α ↦ m⟫ using I via ((hC m).mpr rfl)
@@ -103,45 +103,45 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
       (∀ x y, Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y) := by
   have c₁ := cp.model
   have c₂ := cq.model
-  obtain_dep ⟨L,order,ls⟩ := br.order_l (ZF.modelsKP Z) small.order
+  haveₛ⟨L,order,ls⟩ := br.order_l (ZF.modelsKP Z) small.order
   have go i j (hi : M.mem i B) (hj : M.mem j B) : ∃ k, M.mem k B ∧ Rd_entry_d i k T ∧ Rd_entry_d j k T := by
-    obtain_dep ⟨k,hk,a,b⟩ := order.directed i j hi hj
+    haveₛ⟨k,hk,a,b⟩ := order.directed i j hi hj
     exact ⟨k,hk,((ls i k).mp a).2.2,((ls j k).mp b).2.2⟩
   have advance {i j x y} (ij : Rd_entry_d i j T) (hj : M.mem j B)
       (a : Il_limit_row_d P P' F i x y) : Il_limit_row_d P P' F j x y := by
-    obtain_dep ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := a
-    obtain_dep ⟨g,ig⟩ := small.map_l Z ij
-    obtain_dep ⟨k,ik⟩ := large.map_l Z ij
-    obtain_dep ⟨c₀,X₀,R₀,ci,mi⟩ := small.model_l Z ((small.order.bound i j ij).1)
-    obtain_dep ⟨c₁,X₁,R₁,cj,mj⟩ := small.model_l Z (br.subset j hj)
-    obtain_dep ⟨d₀,Y₀,S₀,di,ni⟩ := large.model_l Z ((large.order.bound i j ij).1)
-    obtain_dep ⟨d₁,Y₁,S₁,dj,nj⟩ := large.model_l Z (br.subset j hj)
+    haveₛ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := a
+    haveₛ⟨g,ig⟩ := small.map_l Z ij
+    haveₛ⟨k,ik⟩ := large.map_l Z ij
+    haveₛ⟨c₀,X₀,R₀,ci,mi⟩ := small.model_l Z ((small.order.bound i j ij).1)
+    haveₛ⟨c₁,X₁,R₁,cj,mj⟩ := small.model_l Z (br.subset j hj)
+    haveₛ⟨d₀,Y₀,S₀,di,ni⟩ := large.model_l Z ((large.order.bound i j ij).1)
+    haveₛ⟨d₁,Y₁,S₁,dj,nj⟩ := large.model_l Z (br.subset j hj)
     haveₛ fg := small.elementary via []
     haveₛ fk := large.elementary via []
     haveₛ fu := cp.elementary via []
     haveₛ fv := cq.elementary via []
     chaseₛ [fg.1] at a as ⟨a',_,aa⟩
     chaseₛ [fk.1] at b as ⟨b',_,bb⟩
-    obtain_dep ⟨u',ju⟩ := (cp.domain j).mp hj
-    obtain_dep ⟨v',jv⟩ := (cq.domain j).mp hj
-    obtain_dep ⟨f',jf⟩ := (h.factor_domain j).mp hj
-    obtain_dep ⟨s,as,ax'⟩ := ((cp.toIt_embedding_d.comp_l Z small br.subset ig iu ju).2 a x).mp ax
-    obtain_dep ⟨t,bt,by'⟩ := ((cq.toIt_embedding_d.comp_l Z large br.subset ik iv jv).2 b y).mp by₀
+    haveₛ⟨u',ju⟩ := (cp.domain j).mp hj
+    haveₛ⟨v',jv⟩ := (cq.domain j).mp hj
+    haveₛ⟨f',jf⟩ := (h.factor_domain j).mp hj
+    haveₛ⟨s,as,ax'⟩ := ((cp.toIt_embedding_d.comp_l Z small br.subset ig iu ju).2 a x).mp ax
+    haveₛ⟨t,bt,by'⟩ := ((cq.toIt_embedding_d.comp_l Z large br.subset ik iv jv).2 b y).mp by₀
     exact_pack ⟨u',v',f',a',b',ju,jv,jf,fg.1.1.1.2 a s a' as aa ▸ ax',
       h.commute i j g k f f' ig ik if₀ jf a a' b b' aa ab bb,fk.1.1.1.2 b t b' bt bb ▸ by'⟩
   have same {i x y z w} (a : Il_limit_row_d P P' F i x y) (t : Il_limit_row_d P P' F i z w) :
       (x = z ↔ y = w) ∧ (Rd_entry_d x z R ↔ Rd_entry_d y w S) := by
-    obtain_dep ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := a
-    obtain_dep ⟨u',v',f',r,s,iu',iv',if',rz,rs,sw⟩ := t
+    haveₛ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := a
+    haveₛ⟨u',v',f',r,s,iu',iv',if',rz,rs,sw⟩ := t
     have eu := cp.function.2 i u u' iu iu'
     have ev := cq.function.2 i v v' iv iv'
     have ef := h.factor.2 i f f' if₀ if'
     subst u' v' f'
     have hi := br.subset i ((cp.domain i).mpr ⟨u,iu⟩)
-    obtain_dep ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z hi
-    obtain_dep ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z hi
-    obtain_dep ⟨m,im⟩ := (h.marker_domain i).mp ((cp.domain i).mpr ⟨u,iu⟩)
-    obtain_dep ⟨_,ff,_,rel⟩ := fillₛ h.row .. im if₀ ic id mc md
+    haveₛ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z hi
+    haveₛ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z hi
+    haveₛ⟨m,im⟩ := (h.marker_domain i).mp ((cp.domain i).mpr ⟨u,iu⟩)
+    haveₛ⟨_,ff,_,rel⟩ := h.row .. im if₀ ic id mc md
     haveₛ hu := cp.elementary via []
     haveₛ hv := cq.elementary via []
     refine ⟨⟨fun e => ?_,fun e => ?_⟩,((hu.relation_l I Z hw mc c₁ ax rz).symm.trans
@@ -154,13 +154,13 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
       fun ⟨u,_,_,_,_,iu,_⟩ => (cp.domain i).mpr ⟨u,iu⟩
     balance [same, advance] via [go i j (side a) (side b)]
   have paired x (hx : M.mem x X) : ∃ y i, Il_limit_row_d P P' F i x y := by
-    obtain_dep ⟨i,u,a,iu,ax⟩ := cp.cover x hx
+    haveₛ⟨i,u,a,iu,ax⟩ := cp.cover x hx
     have hi := (cp.domain i).mpr ⟨u,iu⟩
-    obtain_dep ⟨v,iv⟩ := (cq.domain i).mp hi
+    haveₛ⟨v,iv⟩ := (cq.domain i).mp hi
     obtain ⟨f,if₀⟩ := (h.factor_domain i).mp hi
-    obtain_dep ⟨m,im⟩ := (h.marker_domain i).mp hi
-    obtain_dep ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z (br.subset i hi)
-    obtain_dep ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z (br.subset i hi)
+    haveₛ⟨m,im⟩ := (h.marker_domain i).mp hi
+    haveₛ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z (br.subset i hi)
+    haveₛ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z (br.subset i hi)
     haveₛ fu := cp.elementary via []
     haveₛ fv := cq.elementary .. iv id md
     have ff := (fillₛ h.row .. im if₀ ic id mc md).2.1
@@ -168,35 +168,35 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
     chaseₛ [fv.1] at b as ⟨y,_,by₀⟩
     balance via []
   have read {i x y} (h : Il_limit_row_d P P' F i x y) : M.mem x X ∧ M.mem y Y := by
-    obtain_dep ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := h
+    haveₛ⟨u,v,f,a,b,iu,iv,if₀,ax,ab,by₀⟩ := h
     have hi := br.subset i ((cp.domain i).mpr ⟨u,iu⟩)
-    obtain_dep ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z hi
-    obtain_dep ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z hi
+    haveₛ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z hi
+    haveₛ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z hi
     exact ⟨(fillₛ cp.elementary via []).1.1.output_mem_of_pairMember ax,
       (fillₛ cq.elementary via []).1.1.output_mem_of_pairMember by₀⟩
   have mark_image i a v (ia : Rd_entry_d i a A) (iv : Rd_entry_d i v P') : ∃ y, M.mem y Y ∧ Rd_entry_d a y v := by
     have hi := (h.marker_domain i).mpr ⟨a,ia⟩
     obtain ⟨f,if₀⟩ := (h.factor_domain i).mp hi
-    obtain_dep ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z (br.subset i hi)
-    obtain_dep ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z (br.subset i hi)
+    haveₛ⟨c₀,X₀,R₀,ic,mc⟩ := small.model_l Z (br.subset i hi)
+    haveₛ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z (br.subset i hi)
     exact (fillₛ cq.elementary via []).1.1.2.2 a (fillₛ h.row .. ia if₀ ic id mc md).1
   obtainₛ x from c₁.2.1
-  obtain_dep ⟨i,u,_,iu,_⟩ := cp.cover x hx
+  haveₛ⟨i,u,_,iu,_⟩ := cp.cover x hx
   have hi := (cp.domain i).mpr ⟨u,iu⟩
-  obtain_dep ⟨a,ia⟩ := (h.marker_domain i).mp hi
-  obtain_dep ⟨v,iv⟩ := (cq.domain i).mp hi
-  obtain_dep ⟨m,hm,am⟩ := mark_image i a v ia iv
+  haveₛ⟨a,ia⟩ := (h.marker_domain i).mp hi
+  haveₛ⟨v,iv⟩ := (cq.domain i).mp hi
+  haveₛ⟨m,hm,am⟩ := mark_image i a v ia iv
   have marks j b w (jb : Rd_entry_d j b A) (jw : Rd_entry_d j w P') : Rd_entry_d b m w := by
-    obtain_dep ⟨k,hk,ik,jk⟩ := go i j hi ((h.marker_domain j).mpr ⟨b,jb⟩)
-    obtain_dep ⟨n,kn⟩ := (h.marker_domain k).mp hk
-    obtain_dep ⟨g,ig⟩ := large.map_l Z ik
-    obtain_dep ⟨l,jl⟩ := large.map_l Z jk
-    obtain_dep ⟨r,kr⟩ := (cq.domain k).mp hk
+    haveₛ⟨k,hk,ik,jk⟩ := go i j hi ((h.marker_domain j).mpr ⟨b,jb⟩)
+    haveₛ⟨n,kn⟩ := (h.marker_domain k).mp hk
+    haveₛ⟨g,ig⟩ := large.map_l Z ik
+    haveₛ⟨l,jl⟩ := large.map_l Z jk
+    haveₛ⟨r,kr⟩ := (cq.domain k).mp hk
     haveₛ an := h.marker_move .. ig ia kn
     haveₛ bn := h.marker_move .. jl jb kn
-    obtain_dep ⟨n',an',n'm⟩ := ((cq.toIt_embedding_d.comp_l Z large br.subset ig iv kr).2 a m).mp am
-    obtain_dep ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z (br.subset i hi)
-    obtain_dep ⟨d₁,Y₁,S₁,kd,nd⟩ := large.model_l Z (br.subset k hk)
+    haveₛ⟨n',an',n'm⟩ := ((cq.toIt_embedding_d.comp_l Z large br.subset ig iv kr).2 a m).mp am
+    haveₛ⟨d₀,Y₀,S₀,id,md⟩ := large.model_l Z (br.subset i hi)
+    haveₛ⟨d₁,Y₁,S₁,kd,nd⟩ := large.model_l Z (br.subset k hk)
     haveₛ fg := large.elementary via []
     have en := fg.1.1.1.2 a n' n an' an
     exact cq.commute j k l w r jl jw kr b n m bn (en ▸ n'm)
@@ -204,30 +204,30 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
     constructor
     · intro ym
       -- 大极限元素与内部小模型的标记可在代表所属的同一阶段比较。
-      obtain_dep ⟨j,w,b,jw,by₀⟩ := cq.cover y (c₂.2.2.2 y m ym).1
+      haveₛ⟨j,w,b,jw,by₀⟩ := cq.cover y (c₂.2.2.2 y m ym).1
       have hj := (cq.domain j).mpr ⟨w,jw⟩
-      obtain_dep ⟨n,jn⟩ := (h.marker_domain j).mp hj
-      obtain_dep ⟨f,jf⟩ := (h.factor_domain j).mp hj
-      obtain_dep ⟨u,ju⟩ := (cp.domain j).mp hj
-      obtain_dep ⟨c₀,X₀,R₀,jc,mc⟩ := small.model_l Z (br.subset j hj)
-      obtain_dep ⟨d₀,Y₀,S₀,jd,md⟩ := large.model_l Z (br.subset j hj)
+      haveₛ⟨n,jn⟩ := (h.marker_domain j).mp hj
+      haveₛ⟨f,jf⟩ := (h.factor_domain j).mp hj
+      haveₛ⟨u,ju⟩ := (cp.domain j).mp hj
+      haveₛ⟨c₀,X₀,R₀,jc,mc⟩ := small.model_l Z (br.subset j hj)
+      haveₛ⟨d₀,Y₀,S₀,jd,md⟩ := large.model_l Z (br.subset j hj)
       haveₛ fw := cq.elementary via []
       haveₛ fu := cp.elementary .. ju jc mc
-      obtain_dep ⟨_,ff,onto,_⟩ := fillₛ h.row .. jn jf jc jd mc md
+      haveₛ⟨_,ff,onto,_⟩ := h.row .. jn jf jc jd mc md
       have bn := (fw.relation_l I Z hw md c₂ by₀ (marks j n w jn jw)).mpr ym
-      obtain_dep ⟨a,ab⟩ := (onto b).mp bn
+      haveₛ⟨a,ab⟩ := (onto b).mp bn
       chaseₛ [fu.1] at a as ⟨x,_,ax⟩
       balance via []
     · rintro ⟨x,j,u,w,f,a,b,ju,jw,jf,ax,ab,by₀⟩
       have hj := (cq.domain j).mpr ⟨w,jw⟩
-      obtain_dep ⟨n,jn⟩ := (h.marker_domain j).mp hj
-      obtain_dep ⟨c₀,X₀,R₀,jc,mc⟩ := small.model_l Z (br.subset j hj)
-      obtain_dep ⟨d₀,Y₀,S₀,jd,md⟩ := large.model_l Z (br.subset j hj)
+      haveₛ⟨n,jn⟩ := (h.marker_domain j).mp hj
+      haveₛ⟨c₀,X₀,R₀,jc,mc⟩ := small.model_l Z (br.subset j hj)
+      haveₛ⟨d₀,Y₀,S₀,jd,md⟩ := large.model_l Z (br.subset j hj)
       haveₛ fw := cq.elementary via []
       have onto := (fillₛ h.row .. jn jf jc jd mc md).2.2.1
       balance [fw.relation_l]
-  obtain_dep ⟨y,i₀,hy⟩ := paired x hx
-  obtain_dep ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z c₂ ⟨y,(cover y).mpr ⟨x,i₀,hy⟩⟩
+  haveₛ⟨y,i₀,hy⟩ := paired x hx
+  haveₛ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z c₂ ⟨y,(cover y).mpr ⟨x,i₀,hy⟩⟩
   obtainₛ (via [cut, cover]) f, ff, graph := ⟪x ∈ X ↦ y ∈ D | ∃ i, Il_limit_row_d(P, P', F, i, x, y)⟫ using I
   case unique =>
     balance via []
@@ -243,9 +243,9 @@ theoremₛ il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P'}
 private theoremₛ il_branch_cone_l {ω α T B Q G}
     (hw) (diagram : It_diagram_d I ω α T Q G)
     (br) (ne : ∃ i, M.mem i B) : ∃ c X R P, It_cone_d I ω B Q G c X R P := by
-  obtain_dep ⟨L,A,p,H,V,q,c,X,R,_,s,u,l,model⟩ := fillₛ it_branch_data_l via []
-  obtain_dep ⟨f,fe,fv⟩ := smap_identity_l I Z (c := c) (X := X) hw
-  obtain_dep ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw diagram br.subset s u l model model fe
+  haveₛ⟨L,A,p,H,V,q,c,X,R,_,s,u,l,model⟩ := it_branch_data_l via []
+  haveₛ⟨f,fe,fv⟩ := smap_identity_l I Z (c := c) (X := X) hw
+  haveₛ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw diagram br.subset s u l model model fe
     (fun x hx => ⟨x,hx,(fv x x).mpr ⟨hx,rfl⟩⟩)
   balance via []
 
@@ -258,9 +258,9 @@ theoremₛ il_given_limit_l ..
       M.IsSetBijectionFromTo I f X D ∧ Smap_d I ω c e X D f ∧
       (∀ x y, Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y) := by
   obtainₛ x from cp.model.2.1
-  obtain_dep ⟨i,u,_,iu,_⟩ := cp.cover x hx
-  obtain_dep ⟨d,Y,S,P',cq⟩ := il_branch_cone_l Z hw large br ⟨i,(cp.domain i).mpr ⟨u,iu⟩⟩
-  obtain_dep ⟨m,D,e,V,f,rest⟩ := fillₛ il_pair_cones_l via []
+  haveₛ⟨i,u,_,iu,_⟩ := cp.cover x hx
+  haveₛ⟨d,Y,S,P',cq⟩ := il_branch_cone_l Z hw large br ⟨i,(cp.domain i).mpr ⟨u,iu⟩⟩
+  haveₛ⟨m,D,e,V,f,rest⟩ := il_pair_cones_l via []
   balance via []
 
 /-- 同时构造不指定表示的两份实际原关系极限。 -/
@@ -272,8 +272,8 @@ theoremₛ il_pair_limit_l ..
       (∀ y, M.mem y D ↔ Rd_entry_d y m S) ∧ Ssub_d I d e Y S D V ∧
       M.IsSetBijectionFromTo I f X D ∧ Smap_d I ω c e X D f ∧
       (∀ x y, Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y) := by
-  obtain_dep ⟨c,X,R,P,cp⟩ := il_branch_cone_l Z hw small br ne
-  obtain_dep ⟨d,Y,S,P',m,D,e,V,f,rest⟩ := fillₛ il_given_limit_l via []
+  haveₛ⟨c,X,R,P,cp⟩ := il_branch_cone_l Z hw small br ne
+  haveₛ⟨d,Y,S,P',m,D,e,V,f,rest⟩ := il_given_limit_l via []
   balance via []
 
 end YesMetaZFC.SetTheory.Pmax

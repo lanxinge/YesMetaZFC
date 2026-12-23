@@ -44,13 +44,13 @@ theoremₛ bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P} (hω : M.IsOmega ω
     intro X hX
     obtain ⟨i,edge⟩ := (range X).mp hX
     balance [rows])
-  obtain_dep ⟨o,_,ho⟩ := hω.1.1
+  haveₛ⟨o,_,ho⟩ := hω.1.1
   chaseₛ [fn] at o as ⟨X₀,_,first⟩
-  obtain_dep ⟨c,R,d,S,model,_,_⟩ := (rows o X₀ first).1
+  haveₛ⟨c,R,d,S,model,_,_⟩ := (rows o X₀ first).1
   have stages : ∀ X, M.mem X A → ∃ d S, Ssub_d I c d H R X S ∧ Selem_d I ω c d := by
     intro X hX
     obtain ⟨i,edge⟩ := (range X).mp hX
-    obtain_dep ⟨c',R',d,S,model',sub,elem⟩ := (rows i X edge).1
+    haveₛ⟨c',R',d,S,model',sub,elem⟩ := (rows i X edge).1
     obtain ⟨rfl,rfl⟩ := smem_unique_l I Z.1 model' model
     exact ⟨d,S,sub,elem⟩
   have directed : ∀ X W, M.mem X A → M.mem W A →
@@ -66,7 +66,7 @@ theoremₛ bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P} (hω : M.IsOmega ω
       exact ⟨X,hX,fun _ h => h,fun _ h => h⟩
     · exact ⟨W,hW,increasing i j X W ij hi hj,fun _ h => h⟩
     · exact ⟨X,hX,fun _ h => h,increasing j i W X ji hj hi⟩
-  obtain_dep ⟨e,T,sub,elem⟩ := mh_elementary_union_l I Z hω model.1
+  haveₛ⟨e,T,sub,elem⟩ := mh_elementary_union_l I Z hω model.1
     ⟨X₀,(range X₀).mpr ⟨o,first⟩⟩ union directed stages
   exact_pack ⟨A,Y,range,union,⟨c,R,e,T,model,sub,elem⟩,count⟩
 

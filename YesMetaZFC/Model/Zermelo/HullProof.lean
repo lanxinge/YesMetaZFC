@@ -136,7 +136,7 @@ theoremₛ hl_replay {f} {φ}
   induction p with
   | logical_axiom p => balance [sc_axiom]
   | @theory_axiom f _ hp =>
-    obtain_dep ⟨s, hs, e⟩ := hp
+    haveₛ⟨s, hs, e⟩ := hp
     cases e
     cases f with
     | nil => balance [hl_z]

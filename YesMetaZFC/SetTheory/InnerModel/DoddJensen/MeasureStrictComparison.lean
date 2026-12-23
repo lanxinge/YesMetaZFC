@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureHistoryCopyRecursion
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureComparison
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureInitial
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHeight
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 严格初段的同步迭代仍有严格高度差
 
@@ -55,7 +56,7 @@ theoremₛ dj_initial_strict_iterates_l (Z)
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let Kp := ZF.models_kpi_l Z
-  obtain_dep ⟨s,t,os,ot,le,hY,hX,cut⟩ := init
+  haveₛ⟨s,t,os,ot,le,hY,hX,cut⟩ := init
   have yX : M.mem Y X := by
     rcases KP.ordinal_trichotomy_l k os ot with e | lt | gt
     · exact (ne (ja_value_unique_l Kp (e ▸ hY) hX)).elim
@@ -66,36 +67,35 @@ theoremₛ dj_initial_strict_iterates_l (Z)
   have hi := (h.index_domain i).mpr ⟨b,ti.1⟩
   obtainₛ z, zero := ⟪∅[M]⟫
   have hz := h.diagram.order.ordinal.empty_mem_of_nonempty k ⟨i,hi⟩ zero
-  obtain_dep ⟨a₀,Y₀,B₀,c,R,s₀⟩ := h₀.at_l hz
-  obtain_dep ⟨b₀,X₀,U₀,d,S,t₀⟩ := h.at_l hz
+  haveₛ⟨a₀,Y₀,B₀,c,R,s₀⟩ := h₀.at_l hz
+  haveₛ⟨b₀,X₀,U₀,d,S,t₀⟩ := h.at_l hz
   obtain ⟨ea,ey,eb⟩ := fillₛ h₀.root via []
   obtain ⟨ed,ex,eu⟩ := fillₛ h.root via []
   subst a₀ Y₀ B₀ b₀ X₀ U₀
-  obtain_dep ⟨st,P,sY⟩ := h₀.stages z D Y B c R s₀
-  obtain_dep ⟨en,Q',sX⟩ := h.stages z D X U d S t₀
-  obtain_dep ⟨j, emb, graph, dd⟩ :=
-    dj_initial_embedding_l Z ⟨s, t, os, ot, le, hY, hX, cut⟩ st.index sY sX
+  haveₛ⟨st,P,sY⟩ := h₀.stages z D Y B c R s₀
+  haveₛ⟨en,Q',sX⟩ := h.stages z D X U d S t₀
+  haveₛ⟨j, emb, graph, dd⟩ := dj_initial_embedding_l Z ⟨s, t, os, ot, le, hY, hX, cut⟩ st.index sY sX
   have eq := dj_copy_order_l k (h₀.elementary_l Z) (h.elementary_l Z)
   subst L
-  obtain_dep ⟨J,rec⟩ := fillₛ dj_copy_record_exists_l via []
+  haveₛ⟨J,rec⟩ := dj_copy_record_exists_l via []
   let m := (dj_copy_check_iff_l Z h₀ h).mp rec.1
   have zi : z = i ∨ M.mem z i := (h.diagram.order.ordinal.compare_eq_l Z.1 hz hi).elim Or.inl
     (fun h => h.elim Or.inr (fun iz => (zero i iz).elim))
-  obtain_dep ⟨f,zf⟩ := h.map_l hz hi zi
+  haveₛ⟨f,zf⟩ := h.map_l hz hi zi
   chaseₛ [(h.arrow_function_l zf t₀ ti)] at Y as ⟨C,cX,YC⟩
-  obtain_dep ⟨g,ig⟩ := (m.domain i).mp hi
+  haveₛ⟨g,ig⟩ := (m.domain i).mp hi
   have bound := rec.range_bounded_l Z h₀ h hz zero yX ty (fun x y xy => ((graph x y).mp xy).2 ▸ ((graph x y).mp xy).1)
     i f C g zf YC ig
-  obtain_dep ⟨st',P',sY'⟩ := fillₛ h₀.stages .. si
-  obtain_dep ⟨en',Q'',sX'⟩ := fillₛ h.stages .. ti
-  obtain_dep ⟨p,op,hY'⟩ := st'.level
-  obtain_dep ⟨q,oq,hX'⟩ := en'.level
+  haveₛ⟨st',P',sY'⟩ := h₀.stages .. si
+  haveₛ⟨en',Q'',sX'⟩ := h.stages .. ti
+  haveₛ⟨p,op,hY'⟩ := st'.level
+  haveₛ⟨q,oq,hX'⟩ := en'.level
   have ty' := ja_value_trans_l Kp hY'
   have tx' := ja_value_trans_l Kp hX'
   have f₁ := (h.elementary_l Z).arrows z i f d X Q' S d' X' Q'' S' zf t₀.2.2.1 ti.2.2.1 sX.2 sX'.2
   have trC := ((f₁.s0_l I).transitive_l I k sX.2 sX'.2 tx tx' YC).mp ty
-  obtain_dep ⟨ξ,ξX,mem⟩ := ja_ordinal_part_l Z oq hX' cX
-  obtain_dep ⟨η,oη,mem'⟩ := KP.ordinal_part_l k trC
+  haveₛ⟨ξ,ξX,mem⟩ := ja_ordinal_part_l Z oq hX' cX
+  haveₛ⟨η,oη,mem'⟩ := KP.ordinal_part_l k trC
   have oe : ξ = η := Z.1.eq_of_same_members ξ η (fun x => (mem x).trans (mem' x).symm)
   have oξ := oe.symm ▸ oη
   haveₛ g₀ := m.stages .. ig si.2.2.1 ti.2.2.1 sY'.2 sX'.2

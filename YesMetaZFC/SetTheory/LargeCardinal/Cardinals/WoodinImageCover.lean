@@ -17,16 +17,16 @@ theoremₛ Wd_closed_strength_d.image_cover_l {ω δ κ L X R A V N S B i κ' K 
     (hω : M.IsOmega ω) (rank : V_d I δ X) (limit : M.IsLimitOrdinal δ)
     (rankV : V_d I L V) (rankK : V_d I κ K) (imageK : Rd_entry_d K K' i) :
     M.MemberSubset V K' := by
-  obtain_dep ⟨_,_,_,_,map,_,_⟩ := strong.models
+  haveₛ⟨_,_,_,_,map,_,_⟩ := strong.models
   have hkδ := ZF.v_ordinal_height_l hZF rank strong.critical.ordinal strong.critical.source
-  obtain_dep ⟨H,F,Q,H',F',_,_,iq,_,_,_,_,cert,read⟩ := ed_hierarchy_l hZF hω rank limit
+  haveₛ⟨H,F,Q,H',F',_,_,iq,_,_,_,_,cert,read⟩ := ed_hierarchy_l hZF hω rank limit
     strong.embedding strong.transitive hkδ strong.critical.image rankK
   have eq := map.1.1.1.2 K Q K' iq imageK
   subst Q
   chaseₛ as hK'N : M.mem K' N
   have fn := (cert K' hK'N).2.1
   intro x hx
-  obtain_dep ⟨β,P,hβ,hP,sub⟩ := (ZF.v_unfold_l I hZF rankV x).mp hx
+  haveₛ⟨β,P,hβ,hP,sub⟩ := (ZF.v_unfold_l I hZF rankV x).mp hx
   haveₛ hPV := ZF.v_mem_l via [hP]
   have coverP : M.MemberSubset P N := fun y hy => strong.cover y (v_transitive_l I rankV P hPV y hy)
   haveₛ edge := read via [strong.above β hβ]

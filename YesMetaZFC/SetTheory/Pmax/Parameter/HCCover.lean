@@ -67,12 +67,12 @@ noncomputable def Kh_counted_in_d (Y ω x : M.Domain) : Prop :=
 
 theoremₛ Kh_counted_in_d.mem_l {Y ω x} (tr : M.TransitiveSet Y) (h : Kh_counted_in_d Y ω x) :
     M.mem x Y := by
-  obtain_dep ⟨T,tY,_,_,cover⟩ := h
+  haveₛ⟨T,tY,_,_,cover⟩ := h
   balance [tr, cover.2.1]
 
 theoremₛ Kh_counted_in_d.transitive_l {Y ω x y}
     (h) (yx : M.mem y x) : Kh_counted_in_d Y ω y := by
-  obtain_dep ⟨T,tY,f,fY,tr,xT,fn,inj⟩ := h
+  haveₛ⟨T,tY,f,fY,tr,xT,fn,inj⟩ := h
   exact_pack ⟨T,tY,f,fY,tr,tr x xT y yx,fn,inj⟩
 
 /-- 实际传递行之间的初等映射固定源行内部 HC 的对象。 -/
@@ -80,12 +80,12 @@ theoremₛ Kh_counted_in_d.fixed_l {ω X a R Y d S j x} (hw)
     (trX : M.TransitiveSet X) (trY : M.TransitiveSet Y)
     (src) (dst : Smem_d I d Y S) (map : Smap_d I ω a d X Y j)
     (wX : M.mem ω X) (hc : Kh_counted_in_d X ω x) : Rd_entry_d x x j := by
-  obtain_dep ⟨T,tX,h,hX,cover⟩ := hc
+  haveₛ⟨T,tX,h,hX,cover⟩ := hc
   have fn := fn0_function_l (ZF.modelsKP Z) cover.2.2.1
   have inj : M.IsSetInjectionFromTo I h T ω := ⟨fn,fun a b i ai bi =>
     cover.2.2.2 a (by chaseₛ) b (by chaseₛ) i
       (by chaseₛ) ai bi⟩
-  obtain_dep ⟨_,fix,_⟩ := map.countable_fixed_l Z hw trX trY src dst wX tX cover.1 hX inj
+  haveₛ⟨_,fix,_⟩ := map.countable_fixed_l Z hw trX trY src dst wX tX cover.1 hX inj
   exact fix x cover.2.1
 
 /-- 计数证书位于实际载体内，故沿任意成员满包含双向保持。 -/

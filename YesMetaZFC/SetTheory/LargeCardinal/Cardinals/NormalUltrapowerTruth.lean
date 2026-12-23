@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalUltrapower
 import YesMetaZFC.Model.SetTheory.EM.StandardTerm
 import YesMetaZFC.SetTheory.Definitional.Project.PureLift
 import YesMetaZFC.SetTheory.CollectionChoice
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_NormalUltrapowerFormula
 /-! # 普通超幂代表的实际地面真值公式
@@ -173,7 +174,7 @@ theoremₛ nu_holds_false_l .. (r o) :
     ¬ Nu_holds_d hZF U (.falsum : Formula 0 n) r o := by
   rintro ⟨A, hA, truth⟩
   obtainₛ ξ from hU.proper A hA
-  obtain_dep ⟨_, _, h⟩ := truth ξ hξ
+  haveₛ⟨_, _, h⟩ := truth ξ hξ
   exact h
 
 theoremₛ nu_holds_true_l .. (r o) :
@@ -187,9 +188,9 @@ theoremₛ nu_holds_and_l .. (φ ψ : Formula 0 n) (r o) :
     exact ⟨⟨A, hA, fun ξ hξ => (truth ξ hξ).elim fun w hw => ⟨w, hw.1, hw.2.1⟩⟩,
       ⟨A, hA, fun ξ hξ => (truth ξ hξ).elim fun w hw => ⟨w, hw.1, hw.2.2⟩⟩⟩
   · rintro ⟨⟨A, hA, ta⟩, ⟨B, hB, tb⟩⟩
-    obtain_dep ⟨C, hC, ca, cb⟩ := hU.directed A B hA hB
+    haveₛ⟨C, hC, ca, cb⟩ := hU.directed A B hA hB
     refine ⟨C, hC, fun ξ hξ => ?_⟩
-    obtain_dep ⟨w, hw, hφ⟩ := ta ξ (ca ξ hξ)
+    haveₛ⟨w, hw, hφ⟩ := ta ξ (ca ξ hξ)
     exact ⟨w, hw, hφ, by balance [Iff.mp, nu_point_decode_l, tb, cb]⟩
 
 theoremₛ nu_holds_neg_l .. (φ) (hφ : φ.FreeClosed)
@@ -197,11 +198,11 @@ theoremₛ nu_holds_neg_l .. (φ) (hφ : φ.FreeClosed)
     Nu_holds_d hZF U (.neg φ) r o ↔ ¬ Nu_holds_d hZF U φ r o := by
   constructor
   · rintro ⟨A, hA, ta⟩ ⟨B, hB, tb⟩
-    obtain_dep ⟨C, hC, ca, cb⟩ := hU.directed A B hA hB
+    haveₛ⟨C, hC, ca, cb⟩ := hU.directed A B hA hB
     obtainₛ ξ from hU.proper C hC
     exact (nu_point_neg_l hZF φ r o (hU.bounds C hC ξ hξ)).mp (ta ξ (ca ξ hξ)) (tb ξ (cb ξ hξ))
   · intro no
-    obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d hZF (nu_point_schema_m φ hφ) (nu_parameter_env_l hKP r o) κ
+    haveₛ⟨A, ha⟩ := ZF.separation_exists_d hZF (nu_point_schema_m φ hφ) (nu_parameter_env_l hKP r o) κ
     have spec ξ : M.mem ξ A ↔ M.mem ξ κ ∧ Nu_point_d hKP φ r o ξ :=
       (ha ξ).trans (and_congr_right fun _ => nu_point_schema_sat_l hKP φ hφ r o ξ)
     obtainₛ B, hb := ⟪z ∈ κ | z ∉ A⟫
@@ -232,9 +233,9 @@ theoremₛ nu_witness_function_l (hZFC : M.Models ZFC) .. (φ : Formula 0 (n+1))
       Formula.satisfies_mem_iff, nu_witness_sat_l hKP, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
-  obtain_dep ⟨B, f, hf, spec⟩ := ZFC.collect_choice_l I hZFC ψ ρ κ (fun ξ _ => by
+  haveₛ⟨B, f, hf, spec⟩ := ZFC.collect_choice_l I hZFC ψ ρ κ (fun ξ _ => by
     by_cases hξ : M.mem ξ A
-    · obtain_dep ⟨w, hw, x, hx⟩ := truth ξ hξ
+    · haveₛ⟨w, hw, x, hx⟩ := truth ξ hξ
       refine ⟨x, (read ξ x).mpr (.inl ⟨hξ, w, hw, ?_⟩)⟩
       have eq : (⟨w, fun _ => o⟩ : Env M n).push x = (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) := by
         apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
@@ -247,14 +248,14 @@ theoremₛ nu_holds_exists_l (hZFC) .. (φ hφ r o) :
     Nu_holds_d hZF U (.existsE φ) r o ↔ ∃ s : Nu_rep_m I κ, Nu_holds_d hZF U φ (Fin.cases s r) o := by
   constructor
   · rintro ⟨A, hA, truth⟩
-    obtain_dep ⟨s, values⟩ := fillₛ nu_witness_function_l via []
+    haveₛ⟨s, values⟩ := nu_witness_function_l via []
     refine ⟨s, A, hA, fun ξ hξ => ?_⟩
     obtainₛ x from s.total_l I (hU.bounds A hA ξ hξ)
-    obtain_dep ⟨w, hw, ht⟩ := values ξ x hξ hx
+    haveₛ⟨w, hw, ht⟩ := values ξ x hξ hx
     exact ⟨Fin.cases x w, Fin.cases hx hw, ht⟩
   · rintro ⟨s, A, hA, truth⟩
     refine ⟨A, hA, fun ξ hξ => ?_⟩
-    obtain_dep ⟨w, hw, ht⟩ := truth ξ hξ
+    haveₛ⟨w, hw, ht⟩ := truth ξ hξ
     refine ⟨fun i => w i.succ, fun i => hw i.succ, w 0, ?_⟩
     have eq : (⟨fun i => w i.succ, fun _ => o⟩ : Env M n).push (w 0) = (⟨w, fun _ => o⟩ : Env M (n+1)) := by
       apply congrArg (fun b => (⟨b, fun _ => o⟩ : Env M (n+1)))
@@ -271,7 +272,7 @@ theoremₛ nu_holds_equiv_l .. (φ ψ : Formula 0 n) (r o)
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) φ →
       Definitional.Semantics.satisfies Semantics.interpretation (⟨w, fun _ => o⟩ : Env M n) ψ)
       (h : Nu_holds_d hZF U φ r o) : Nu_holds_d hZF U ψ r o := by
-    obtain_dep ⟨a, ha, truth⟩ := h
+    haveₛ⟨a, ha, truth⟩ := h
     exact ⟨a, ha, fun z hz => (truth z hz).elim fun w hw => ⟨w, hw.1, same w hw.2⟩⟩
   exact ⟨change (fun w => (same w).mp), change (fun w => (same w).mpr)⟩
 
@@ -329,7 +330,7 @@ theoremₛ nu_holds_mem_l .. (r o) (i j : Fin n) :
   · rintro ⟨A, hA, truth⟩
     refine ⟨A, hA, fun ξ hξ => ?_⟩
     obtainₛ w from nu_values_total_l hZF r (hU.bounds A hA ξ hξ)
-    obtain_dep ⟨x, y, hx, hy, hxy⟩ := truth ξ hξ
+    haveₛ⟨x, y, hx, hy, hxy⟩ := truth ξ hξ
     refine ⟨w, hw, ?_⟩
     change M.mem (w i) (w j)
     exact ((r i).function.2 ξ x (w i) hx (hw i)) ▸ ((r j).function.2 ξ y (w j) hy (hw j)) ▸ hxy

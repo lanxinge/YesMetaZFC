@@ -27,12 +27,12 @@ theoremₛ Ck_bound_d.real_pull_l (hM : M.Models ZF) (hN : N.Models ZF)
     (real : Fn0_d (k (e ω)) (k (e ω)) y) :
     Fn_value_d hM (k ∘ e) B R z ω τ G y := by
   haveₛ O' := image_cond_order_l via [ZF.modelsKP hM, hN.1]
-  obtain_dep ⟨k₀,kc,kf,ki⟩ := check_map_l O' hN h ((same b).mp hb)
+  haveₛ⟨k₀,kc,kf,ki⟩ := check_map_l O' hN h ((same b).mp hb)
   have eq : k₀ = k := funext fun a => (gval_check_map_l O' hN h ((same b).mp hb) k₀ kc a (k a)).mp (ground a)
   subst k₀
-  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O hM g hb
-  obtain_dep ⟨x,vx⟩ := name_value_l (R := R) (z := z) (U := G) (bound.name_l hM (g.proper b hb).1)
-  obtain_dep ⟨equivalent,read⟩ := fillₛ bound.real_compare_l via []
+  haveₛ⟨j,jc,jf,ji⟩ := check_map_l O hM g hb
+  haveₛ⟨x,vx⟩ := name_value_l (R := R) (z := z) (U := G) (bound.name_l hM (g.proper b hb).1)
+  haveₛ⟨equivalent,read⟩ := bound.real_compare_l via []
   exact_pack ⟨j,x,vx,fun a => (gval_check_map_l O hM g hb j jc a (j a)).mpr rfl,equivalent.mpr real,read real⟩
 
 /-- 反向实际构造目标值，而不是预设原实数已经在目标扩张中。 -/
@@ -47,14 +47,14 @@ theoremₛ Ck_bound_d.real_push_l (hM hN e inj full)
     ∃ y, Qval_d N (e B) (e R) (e z) H (e τ) y ∧
       Fn0_d (k (e ω)) (k (e ω)) y ∧ Fn_read_d (k ∘ e) j x y := by
   haveₛ O' := image_cond_order_l via [ZF.modelsKP hM, hN.1]
-  obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O hM g hb
+  haveₛ⟨j₀,jc,jf,ji⟩ := check_map_l O hM g hb
   have eqj : j₀ = j := funext fun a => (gval_check_map_l O hM g hb j₀ jc a (j a)).mp (base a)
   subst j₀
-  obtain_dep ⟨k₀,kc,kf,ki⟩ := check_map_l O' hN h ((same b).mp hb)
+  haveₛ⟨k₀,kc,kf,ki⟩ := check_map_l O' hN h ((same b).mp hb)
   have eqk : k₀ = k := funext fun a => (gval_check_map_l O' hN h ((same b).mp hb) k₀ kc a (k a)).mp (ground a)
   subst k₀
   have target := (image_ck_bound_l hM hN e inj full).mp bound
-  obtain_dep ⟨y,vy⟩ := name_value_l (R := e R) (z := e z) (U := H)
+  haveₛ⟨y,vy⟩ := name_value_l (R := e R) (z := e z) (U := H)
     (target.name_l hN (h.proper (e b) ((same b).mp hb)).1)
   balance via [bound.real_compare_l hM hN e inj full product O g h same j k jc kc ji jf ki kf value vy]
 
@@ -66,18 +66,18 @@ theoremₛ check_real_image_l (hM hN e inj full)
     ∃ τ y, Qval_d M B R z G τ x ∧ Qval_d N (e B) (e R) (e z) H (e τ) y ∧
       Fn0_d (k (e ω)) (k (e ω)) y ∧ Fn_read_d (k ∘ e) j x y := by
   have hE := preserves_zf_l O hM g
-  obtain_dep ⟨b,hb⟩ := g.inhabited
-  obtain_dep ⟨j₀,jc,jf,ji⟩ := check_map_l O hM g hb
+  haveₛ⟨b,hb⟩ := g.inhabited
+  haveₛ⟨j₀,jc,jf,ji⟩ := check_map_l O hM g hb
   have eq : j₀ = j := funext fun a => (gval_check_map_l O hM g hb j₀ jc a (j a)).mp (base a)
   subst j₀
   obtainₛ D, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP hM))
-  obtain_dep ⟨W,pool⟩ := ck_pool_exists_l hM (g.proper b hb).1 D
-  obtain_dep ⟨t,check,_,_⟩ := zf_check_l M hM (g.proper b hb).1 D
+  haveₛ⟨W,pool⟩ := ck_pool_exists_l hM (g.proper b hb).1 D
+  haveₛ⟨t,check,_,_⟩ := zf_check_l M hM (g.proper b hb).1 D
   have product' := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) j ji jf product
   have sub : ∀ v, v ∈ x → v ∈ j D := by
     intro v hv
     exact (product' v).mpr (by balance via [real.1 v hv])
-  obtain_dep ⟨τ,hτ,value⟩ := fillₛ pool.represent_l via [(g.proper b hb).1, jc D t check]
+  haveₛ⟨τ,hτ,value⟩ := pool.represent_l via [(g.proper b hb).1, jc D t check]
   balance via [((pool τ).mp hτ).real_push_l hM hN e inj full product O g h same hb j base k ground value real]
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -115,13 +115,13 @@ theoremₛ Smem_d.check_real_names_l
   haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
   haveₛ hE := preserves_zf_l via [O']
   obtainₛ b from g.inhabited
-  obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O' hZF generic hb
+  haveₛ⟨j,jc,jf,ji⟩ := check_map_l O' hZF generic hb
   have eq : j = k := funext fun a => (gval_check_map_l O' hZF generic hb j jc a (k a)).mp (ground a)
   subst j
   obtainₛ D, product := ⟪ω × ω⟫ using (kp_pair_l (ZF.modelsKP native))
-  obtain_dep ⟨W,pool⟩ := ck_pool_exists_l native (g.proper b hb).1 D
+  haveₛ⟨W,pool⟩ := ck_pool_exists_l native (g.proper b hb).1 D
   haveₛ pool' := Smem_d.check_pool_l via []
-  obtain_dep ⟨t,check,_,_⟩ := zf_check_l N native (g.proper b hb).1 D
+  haveₛ⟨t,check,_,_⟩ := zf_check_l N native (g.proper b hb).1 D
   haveₛ check' := image_check_l .. inj full (ZF.modelsKP native) hZF.1 check
   have product' := image_product_l (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full product
   have productE := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) k ji jf product'
@@ -129,7 +129,7 @@ theoremₛ Smem_d.check_real_names_l
   have sub : E.MemberSubset x (k D.val) := by
     intro v hv
     balance via [real.1 v hv, productE]
-  obtain_dep ⟨τ,hτ,value⟩ := pool'.represent_l hZF O' (generic.proper b.val hb).1 check' generic (fillₛ jc via []) sub
+  haveₛ⟨τ,hτ,value⟩ := pool'.represent_l hZF O' (generic.proper b.val hb).1 check' generic (fillₛ jc via []) sub
   obtain ⟨τ₀,hτ₀,rfl⟩ := (full W τ).mp hτ
   exact ⟨τ₀,((pool τ₀).mp hτ₀).real_pull_l native hZF Subtype.val inj full product O g generic
     (fun _ => Iff.rfl) hb k ground value real⟩
@@ -146,17 +146,17 @@ theoremₛ Smem_d.check_real_value_l {V : Structure}
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l (kp_pair_l (ZF.modelsKP hZF)) source trans
   haveₛ O' := image_cond_order_l via [ZF.modelsKP native, hZF.1, inj]
-  obtain_dep ⟨j,y,_,ground,real,read⟩ := named
+  haveₛ⟨j,y,_,ground,real,read⟩ := named
   obtainₛ b from generic.inhabited
-  obtain_dep ⟨j₀,jc,_,ji⟩ := fillₛ check_map_l via []
+  haveₛ⟨j₀,jc,_,ji⟩ := check_map_l via []
   have eq : j₀ = j := funext fun a => (gval_check_map_l O' hZF generic hb j₀ jc a (j a)).mp (ground a)
   subst j₀
-  obtain_dep ⟨σ,l,v,value,base,fv,old⟩ :=
+  haveₛ⟨σ,l,v,value,base,fv,old⟩ :=
     (Smem_d.check_real_names_l hZF source trans rank native O generic j ground).2 y real
   refine_pack ⟨σ,l,v,value,base,fv,fun a d => ⟨?_,?_⟩⟩
   · intro ad
-    obtain_dep ⟨a₀,d₀,ea,ed,edge⟩ := (read a d).mp ad
-    obtain_dep ⟨a₁,d₁,ea',ed',edge'⟩ := (old (j a₀) (j d₀)).mp edge
+    haveₛ⟨a₀,d₀,ea,ed,edge⟩ := (read a d).mp ad
+    haveₛ⟨a₁,d₁,ea',ed',edge'⟩ := (old (j a₀) (j d₀)).mp edge
     exact ⟨a₁,d₁,(congrArg k (ji ea')).trans ea,(congrArg k (ji ed')).trans ed,edge'⟩
   · rintro ⟨a₀,d₀,rfl,rfl,edge⟩
     exact (read (k a₀.val) (k d₀.val)).mpr

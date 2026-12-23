@@ -29,12 +29,12 @@ theoremₛ bp_common_sequence_eq_l (hZF : M.Models ZF)
   apply hZF.1.eq_of_same_members D E
   intro j
   by_cases hj : M.mem j J
-  · obtain_dep ⟨v, hv, p, hp, jp⟩ := (family.domain j).mp hj
-    obtain_dep ⟨a, ha, n, hn, an⟩ := (family.labels v).mp hv
-    obtain_dep ⟨l, G, r, code⟩ := (family.codes a).mp ha
-    obtain_dep ⟨m, hm, param⟩ := (family.params p).mp hp
+  · haveₛ⟨v, hv, p, hp, jp⟩ := (family.domain j).mp hj
+    haveₛ⟨a, ha, n, hn, an⟩ := (family.labels v).mp hv
+    haveₛ⟨l, G, r, code⟩ := (family.codes a).mp ha
+    haveₛ⟨m, hm, param⟩ := (family.params p).mp hp
     have task : Mc_task_d I j a n p := ⟨v, an, jp⟩
-    obtain_dep ⟨L', s, _, sub, _, fs, hs⟩ := bp_initial_exists_l I hZF
+    haveₛ⟨L', s, _, sub, _, fs, hs⟩ := bp_initial_exists_l I hZF
       (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
       (hω.transitive (ZF.modelsKP hZF) n hn) he inc
     have source := fn0_of_function_l (ZF.modelsKP hZF) fs.1.1
@@ -56,8 +56,8 @@ theoremₛ bp_same_measure_eq_l (hZF)
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtainₛ L, hl := ⟪z ∈ H | z ∈ K⟫
   haveₛ hLU := FilterZF.inter_mem_d via [hU.1]
-  obtain_dep ⟨e, he, increasing⟩ := fillₛ nm_large_enumeration_l via [I, hU, hLU]
-  obtain_dep ⟨N, f, _, sub, _, hf, hfinc⟩ := fillₛ bp_initial_exists_l via [hω.isOrdinal (ZF.modelsKP hZF), he.1.1]
+  haveₛ⟨e, he, increasing⟩ := nm_large_enumeration_l via [I, hU, hLU]
+  haveₛ⟨N, f, _, sub, _, hf, hfinc⟩ := bp_initial_exists_l via [hω.isOrdinal (ZF.modelsKP hZF), he.1.1]
   exact bp_common_sequence_eq_l hZF hω family hD hE indH indK hf.1.1 hfinc
     (fun x hx => ((hl x).mp (sub x hx)).1) (fun x hx => ((hl x).mp (sub x hx)).2)
 

@@ -20,24 +20,24 @@ include hM hN inj full
 theoremₛ image_kpair_pull_l {p} {x y} (pair : KPair_d N (j p) x y) :
     ∃ a b, KPair_d M p a b ∧ j a = x ∧ j b = y := by
   have saved := pair
-  obtain_dep ⟨_,t,_,tp,pt⟩ := saved
-  obtain_dep ⟨t₀,_,eq⟩ := (full p t).mp ((pt t).mpr (Or.inr rfl))
-  obtain_dep ⟨a,_,ax⟩ := (full t₀ x).mp (eq.symm ▸ (tp x).mpr (Or.inl rfl))
-  obtain_dep ⟨b,_,by'⟩ := (full t₀ y).mp (eq.symm ▸ (tp y).mpr (Or.inr rfl))
-  obtain_dep ⟨q,qp⟩ := (kpair_interpretation_l M hM.1 (KP.exists_pair hM)).total a b
+  haveₛ⟨_,t,_,tp,pt⟩ := saved
+  haveₛ⟨t₀,_,eq⟩ := (full p t).mp ((pt t).mpr (Or.inr rfl))
+  haveₛ⟨a,_,ax⟩ := (full t₀ x).mp (eq.symm ▸ (tp x).mpr (Or.inl rfl))
+  haveₛ⟨b,_,by'⟩ := (full t₀ y).mp (eq.symm ▸ (tp y).mpr (Or.inr rfl))
+  haveₛ⟨q,qp⟩ := (kpair_interpretation_l M hM.1 (KP.exists_pair hM)).total a b
   have eq := inj (kpair_unique_l N hN (ax ▸ by' ▸ image_kpair_l j full qp) pair)
   exact ⟨a,b,eq ▸ qp,ax,by'⟩
 
 theoremₛ image_kpair_iff_l {p a b} :
     KPair_d M p a b ↔ KPair_d N (j p) (j a) (j b) := by
   refine ⟨image_kpair_l j full,fun pair => ?_⟩
-  obtain_dep ⟨x,y,xy,xa,yb⟩ := fillₛ image_kpair_pull_l via []
+  haveₛ⟨x,y,xy,xa,yb⟩ := image_kpair_pull_l via []
   exact inj xa ▸ inj yb ▸ xy
 
 /-- 原集合的关系条目必有原坐标；集合本身不必预先证明为关系。 -/
 theoremₛ image_entry_pull_l {F} {a b} (edge : Entry_d N a b (j F)) :
     ∃ x y, Entry_d M x y F ∧ j x = a ∧ j y = b := by
-  obtain_dep ⟨p,pair,hp⟩ := edge
+  haveₛ⟨p,pair,hp⟩ := edge
   obtain ⟨q,hq,rfl⟩ := (full F p).mp hp
   balance via [(fillₛ image_kpair_pull_l via [])]
 
@@ -79,28 +79,28 @@ include inj full
 
 theoremₛ image_check_l (hM : M.Models KP) (hN : Extensional N) {b x t}
     (check : Check_d M b x t) : Check_d N (e b) (e x) (e t) := by
-  obtain_dep ⟨F,graph,xt⟩ := check
+  haveₛ⟨F,graph,xt⟩ := check
   have edge := image_entry_iff_l e inj full (KP.exists_pair hM) hN
   refine ⟨e F,⟨?_,?_⟩,(edge x t F).mp xt⟩
   · intro p hp
     obtain ⟨q,hq,rfl⟩ := (full F p).mp hp
-    obtain_dep ⟨a,s,pair⟩ := graph.1 q hq
+    haveₛ⟨a,s,pair⟩ := graph.1 q hq
     exact ⟨e a,e s,image_kpair_l e full pair⟩
   · intro x t xt
-    obtain_dep ⟨a,s,as,rfl,rfl⟩ := (image_entries_l e full graph.1 x t).mp xt
-    obtain_dep ⟨children,members⟩ := graph.2 a s as
+    haveₛ⟨a,s,as,rfl,rfl⟩ := (image_entries_l e full graph.1 x t).mp xt
+    haveₛ⟨children,members⟩ := graph.2 a s as
     refine ⟨?_,fun p => ⟨?_,?_⟩⟩
     · intro y hy
       obtain ⟨c,hc,rfl⟩ := (full a y).mp hy
-      obtain_dep ⟨r,cr⟩ := children c hc
+      haveₛ⟨r,cr⟩ := children c hc
       balance via []
     · intro hp
       obtain ⟨q,hq,rfl⟩ := (full s p).mp hp
-      obtain_dep ⟨c,r,hc,cr,pair⟩ := (members q).mp hq
+      haveₛ⟨c,r,hc,cr,pair⟩ := (members q).mp hq
       exact ⟨e c,e r,(image_member_l e inj full).mpr hc,(edge c r F).mp cr,image_kpair_l e full pair⟩
     · rintro ⟨y,r,hy,yr,pair⟩
       obtain ⟨c,hc,rfl⟩ := (full a y).mp hy
-      obtain_dep ⟨c',r₀,cr,eq,rfl⟩ := (image_entries_l e full graph.1 (e c) r).mp yr
+      haveₛ⟨c',r₀,cr,eq,rfl⟩ := (image_entries_l e full graph.1 (e c) r).mp yr
       have eqc := inj eq
       subst c'
       obtain ⟨q,pair₀⟩ := (kpair_interpretation_l M hM.1 (KP.exists_pair hM)).total r₀ b
@@ -110,7 +110,7 @@ theoremₛ image_check_l (hM : M.Models KP) (hN : Extensional N) {b x t}
 theoremₛ image_check_iff_l (hM : M.Models ZF) (hN : N.Models ZF) (b x t : M.Domain) :
     Check_d M b x t ↔ Check_d N (e b) (e x) (e t) := by
   refine ⟨image_check_l e inj full (ZF.modelsKP hM) hN.1,fun check => ?_⟩
-  obtain_dep ⟨s,cs⟩ := check_exists_l M hM.1 (check_ind_l M hM) (check_ops_l M hM) b x
+  haveₛ⟨s,cs⟩ := check_exists_l M hM.1 (check_ind_l M hM) (check_ops_l M hM) b x
   have eq := inj (check_unique_l N hN.1 (check_ind_l N hN) (e b) (e x) (e s) (e t)
     (image_check_l e inj full (ZF.modelsKP hM) hN.1 cs) check)
   exact eq ▸ cs
@@ -144,16 +144,16 @@ theoremₛ Generic_d.ground_pull_l (hM : M.Models KP) (hN : Extensional N)
   · intro p q hp hq pq
     exact fillₛ generic.upward .. hp ((image_member_l e inj full).mpr hq) ((edge p q R).mp pq)
   · intro p q hp hq
-    obtain_dep ⟨r,hr,rp,rq⟩ := fillₛ generic.directed .. hp hq
+    haveₛ⟨r,hr,rp,rq⟩ := generic.directed .. hp hq
     obtain ⟨s,_,rfl⟩ := (full B r).mp (generic.proper r hr).1
     exact ⟨s,hr,(edge s p R).mpr rp,(edge s q R).mpr rq⟩
   · intro p hp D dense
     have dense' : Dense_d N (e B) (e R) (e z) (fun q => N.mem q (e D)) (e p) := by
       intro q hq
       obtain ⟨q₀,_,rfl⟩ := (full B q).mp hq.1
-      obtain_dep ⟨r,hr,rd⟩ := dense q₀ ((below q₀ p).mpr hq)
+      haveₛ⟨r,hr,rd⟩ := dense q₀ ((below q₀ p).mpr hq)
       exact ⟨e r,(below r q₀).mp hr,(image_member_l e inj full).mpr rd⟩
-    obtain_dep ⟨q,hq,qd⟩ := generic.meets (e p) hp (e D) dense'
+    haveₛ⟨q,hq,qd⟩ := generic.meets (e p) hp (e D) dense'
     obtain ⟨r,_,rfl⟩ := (full B q).mp (generic.proper q hq).1
     exact ⟨r,hq,(image_member_l e inj full).mp qd⟩
 
@@ -188,8 +188,8 @@ theoremₛ Miso_over_d.check_step_l (O : Cond_order_d M B R z) (L : Cond_order_d
         (fun a => Gval_d E (j P) (j T) (j v) (Em_generic_d j K) (j a))
         (fun a => Gval_d D (k P) (k T) (k v) (Em_generic_d k K) (k a)) := by
   obtainₛ c from generic.inhabited
-  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l L hM generic hc
-  obtain_dep ⟨f,fm,fi,fs,over⟩ := iso
+  haveₛ⟨k,kc,kf,ki⟩ := check_map_l L hM generic hc
+  haveₛ⟨f,fm,fi,fs,over⟩ := iso
   have square : Miso_over_d E D (fun x y => j x = y) (fun x y => k x = y) :=
     ⟨f,fm,fi,fs,fun x y => (gval_check_map_l O hM small hb j checks x y).symm.trans
       ((over x y).trans (gval_check_map_l L hM generic hc k kc x (f y)))⟩
@@ -217,12 +217,12 @@ theoremₛ image_ck_bound_l (hM : M.Models ZF) (hN : N.Models ZF)
   constructor
   · intro bound v hv
     obtain ⟨q,hq,rfl⟩ := (full t v).mp hv
-    obtain_dep ⟨s,p,d,pair,hp,hd,check⟩ := bound q hq
+    haveₛ⟨s,p,d,pair,hp,hd,check⟩ := bound q hq
     exact_pack ⟨e s,e p,e d,image_kpair_l e full pair,(image_member_l e inj full).mpr hp,
       (image_member_l e inj full).mpr hd,(fillₛ image_check_l via [ZF.modelsKP hM, hN.1])⟩
   · intro bound v hv
-    obtain_dep ⟨s,p,d,pair,hp,hd,check⟩ := bound (e v) ((image_member_l e inj full).mpr hv)
-    obtain_dep ⟨s₀,p₀,pair₀,es,ep⟩ := fillₛ image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
+    haveₛ⟨s,p,d,pair,hp,hd,check⟩ := bound (e v) ((image_member_l e inj full).mpr hv)
+    haveₛ⟨s₀,p₀,pair₀,es,ep⟩ := image_kpair_pull_l via [ZF.modelsKP hM, hN.1]
     obtain ⟨d₀,hd₀,rfl⟩ := (full D d).mp hd
     exact_pack ⟨s₀,p₀,d₀,pair₀,(image_member_l e inj full).mp (ep.symm ▸ hp),hd₀,
       (image_check_iff_l e inj full hM hN b d₀ s₀).mpr (es.symm ▸ check)⟩
@@ -247,7 +247,7 @@ theoremₛ Smem_d.check_pool_l (hZF) {c X R θ : M.Domain}
   · intro bound
     have sub : M.MemberSubset t Z.val := by
       intro v hv
-      obtain_dep ⟨s,p,d,pair,hp,hd,check⟩ := bound v hv
+      haveₛ⟨s,p,d,pair,hp,hd,check⟩ := bound v hv
       obtain ⟨p₀,hp₀,rfl⟩ := (full B p).mp hp
       obtain ⟨d₀,hd₀,rfl⟩ := (full D d).mp hd
       obtain ⟨s₀,cs⟩ := check_exists_l L native.1 (check_ind_l L native) (check_ops_l L native) b d₀

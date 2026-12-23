@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.SigmaOneProgram
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 内部 Σ₁ 真值在有向并中的回读
 
@@ -42,18 +43,18 @@ theoremₛ ss1_reflect_l (Z : M.Models ZF) {ω c A Y R E D n F T U r W f}
   rcases h.2.2 s hs with ht | ⟨i, q, hq, e⟩
   · chaseₛ [fu, hF.1] at n as ⟨v, hv, _⟩
     letₛ A' := ⟪z ∈ X | z ∈ A⟫
-    obtain_dep ⟨d, S, hd⟩ := spred_exists_l I Z ⟨v, hv⟩ (fun z hz => ((hA' z).mp hz).1)
+    haveₛ⟨d, S, hd⟩ := spred_exists_l I Z ⟨v, hv⟩ (fun z hz => ((hA' z).mp hz).1)
     letₛ P := ⟪ω ⟶ X⟫ using I
     have cut z hz := (hA' z).trans (and_iff_right hz)
     exact ⟨X, hx, fun _ h => h, d, A', S, P, hd, cut, hP,
       (fillₛ sb_absolute_l via [h.1, tr X hx, sub X hx, (hP u).mpr fu]).mpr p⟩
-  · obtain_dep ⟨hi, lt⟩ := e.refs_l I K hF
-    obtain_dep ⟨a, ha, op⟩ := e
-    obtain_dep ⟨x, g, xy, hg, gq⟩ := (fillₛ ssat_exists_l via []).mp p
-    obtain_dep ⟨V, hv, xv⟩ := (hy x).mp xy
-    obtain_dep ⟨B, hb, xb, vb⟩ := dir X V hx hv
+  · haveₛ⟨hi, lt⟩ := e.refs_l I K hF
+    haveₛ⟨a, ha, op⟩ := e
+    haveₛ⟨x, g, xy, hg, gq⟩ := (fillₛ ssat_exists_l via []).mp p
+    haveₛ⟨V, hv, xv⟩ := (hy x).mp xy
+    haveₛ⟨B, hb, xb, vb⟩ := dir X V hx hv
     have gb := hg.function_l I (fu.mono_target_l I xb) hi (vb x xv)
-    obtain_dep ⟨C, hc, bc, d, A', S, P, hd, cut, hP, gq'⟩ := (sat q).mp (ih q lt) hq B hb g gb gq
+    haveₛ⟨C, hc, bc, d, A', S, P, hd, cut, hP, gq'⟩ := (sat q).mp (ih q lt) hq B hb g gb gq
     have xc z hz := bc z (xb z hz)
     obtainₛ J from seval_exists_l I Z C S P F hF.2.1.1
     exact ⟨C, hc, xc, d, A', S, P, hd, cut, hP,
@@ -64,9 +65,9 @@ theoremₛ Ss1_formula_d.reflect_l (Z) {ω a n F r c Y A R D W f}
     (h : Ss1_formula_d I ω a n F r) (hY hy tr dir hw hf) (p : Satisfies_d I ω c a f) :
     ∃ X, M.mem X D ∧ M.MemberSubset W X ∧ ∃ d B S,
       Spred_d I d X B S ∧ (∀ x, M.mem x X → (M.mem x B ↔ M.mem x A)) ∧ Satisfies_d I ω d a f := by
-  obtain_dep ⟨T, U, hTU, hr⟩ := h.2
+  haveₛ⟨T, U, hTU, hr⟩ := h.2
   letₛ E := ⟪ω ⟶ Y⟫ using I
-  obtain_dep ⟨X, hx, wx, d, B, S, P, hd, cut, hP, q⟩ := fillₛ ss1_reflect_l via
+  haveₛ⟨X, hx, wx, d, B, S, P, hd, cut, hP, q⟩ := ss1_reflect_l via
     [h.1.2.1, (satisfies_decode_l I Z.1 hY.1 h.1 hE).mp p]
   exact ⟨X, hx, wx, d, B, S, hd, cut, (satisfies_decode_l I Z.1 hd.1 h.1 hP).mpr q⟩
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.Logic.Arithmetic.BinaryWord
 import YesMetaZFC.Model.Arithmetic.ACA0.Tree
 import YesMetaZFC.Model.Arithmetic.PA.StandardWalk
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 标准数域中 WKL 公式与普通有限二叉词的对应
 
@@ -48,7 +49,7 @@ theoremₛ omega_inf_m (T) : Inf_d T (root_l 𝒩) ↔
         exact ht.1
       | succ n ih =>
         obtain ⟨(a : Nat), ha, he⟩ := PA.Walk.last_m (n := n) hPA h
-        obtain_dep ⟨f, hf, hT⟩ := ih _ ha
+        haveₛ⟨f, hf, hT⟩ := ih _ ha
         obtain ⟨b, hb⟩ : ∃ b : Bool, a+a+b.toNat = y := by
           rcases he.2 with e | e
           · exact ⟨false, e.symm⟩
@@ -62,13 +63,13 @@ theoremₛ omega_inf_m (T) : Inf_d T (root_l 𝒩) ↔
         · rw [same k (by omega)]; exact hT _ (by omega)
         · rw [last]; exact he.1
     intro n
-    obtain_dep ⟨y, hy⟩ := ht.2 n
-    obtain_dep ⟨f, _, hf⟩ := decode n y hy
+    haveₛ⟨y, hy⟩ := ht.2 n
+    haveₛ⟨f, _, hf⟩ := decode n y hy
     exact ⟨f, hf⟩
   · intro h
-    obtain_dep ⟨f, hf⟩ := h 0
+    haveₛ⟨f, hf⟩ := h 0
     refine ⟨hf 0 (Nat.le_refl _), fun n => ?_⟩
-    obtain_dep ⟨g, hg⟩ := h n
+    haveₛ⟨g, hg⟩ := h n
     exact ⟨word_l g n, word_walk_m _ g n (fun i hi => word_edge_m T g i (hg (i+1) hi))⟩
 
 theoremₛ omega_path_m (T B : Z2.set_l 𝒩) (f) (hf : ∀ i, B.val i ↔ f i = true) :
@@ -84,7 +85,7 @@ theoremₛ omega_path_m (T B : Z2.set_l 𝒩) (f) (hf : ∀ i, B.val i ↔ f i =
         exact ⟨e.symm, e ▸ hp.1⟩
       | succ n ih =>
         obtain ⟨(a : Nat), ha, hd⟩ := PA.Walk.last_m (n := n) hPA h
-        obtain_dep ⟨ea, _⟩ := ih _ ha
+        haveₛ⟨ea, _⟩ := ih _ ha
         refine ⟨?_, hd.1⟩
         rcases hd.2 with ⟨nb, e⟩ | ⟨b, e⟩
         · have hb : f n = false := Bool.eq_false_iff.mpr (fun h => nb ((hf n).mpr h))
@@ -93,7 +94,7 @@ theoremₛ omega_path_m (T B : Z2.set_l 𝒩) (f) (hf : ∀ i, B.val i ↔ f i =
         · change y = a+a+1 at e
           simpa only [word_l, ea, (hf n).mp b, Bool.toNat_true] using e.symm
     intro n
-    obtain_dep ⟨y, hy⟩ := hp.2 n
+    haveₛ⟨y, hy⟩ := hp.2 n
     obtain ⟨rfl, ht⟩ := read n y hy
     exact ht
   · intro h

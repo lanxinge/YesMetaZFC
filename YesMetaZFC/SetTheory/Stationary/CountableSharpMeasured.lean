@@ -28,9 +28,9 @@ noncomputable def Cr_long_d (ω B : M.Domain) (P : M.Domain → Prop) : Prop :=
 
 theoremₛ Cr_long_d.congr_l {ω B} {P Q}
     (h : Cr_long_d zC ω B P) (eq : ∀ a, P a ↔ Q a) : Cr_long_d zC ω B Q := by
-  obtain_dep ⟨C,T,codes,labels,h⟩ := h
+  haveₛ⟨C,T,codes,labels,h⟩ := h
   refine ⟨C,T,codes,labels,fun α oa => ?_⟩
-  obtain_dep ⟨types,β,ob,r,down⟩ := h α oa
+  haveₛ⟨types,β,ob,r,down⟩ := h α oa
   exact ⟨types.congr_l _ eq,β,ob,r,fun s t st => down s t ((bp_atom_on_congr_l I eq).mpr st)⟩
 
 /-- 先固定公式码、不可分辨元数与参数尾，再把每个输入列编成唯一的单实参数。 -/
@@ -61,13 +61,13 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
   let kp := ZF.modelsKP Z
   let kpi := ZF.models_kpi_l Z
   have oκ := meas.1.1
-  obtain_dep ⟨w, U₀, hw₀, wκ, _⟩ := meas.2
+  haveₛ⟨w, U₀, hw₀, wκ, _⟩ := meas.2
   have eq := hw₀.eq_l Z.1 hw
   subst w
   have regular := meas.regular_l I Z
   have strong := meas.strong_limit_l I zC
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z oκ
-  obtain_dep ⟨X,lev⟩ := ja_value_exists_l S kpi κ
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z oκ
+  haveₛ⟨X,lev⟩ := ja_value_exists_l S kpi κ
   have realB x (hx : M.mem x B) : Fn0_d ω ω x :=
     (real x ⟨κ,X,⟨oκ,lev⟩,by balance [ja_seed_l, tc.1, tc.2.1]⟩).mpr hx
   have wV := ZF.v_ordinal_mem_l I Z rank wκ
@@ -75,17 +75,17 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
   obtainₛ A, space := ⟪ω ⟶ ω⟫ using I
   have AV := ZF.v_function_space_mem_l I Z rank regular.isLimitOrdinal wV (fun _ hx => hx) space
   have BV := v_subset_mem_l I rank AV (fun x hx => (space x).mpr (fn0_function_l kp (realB x hx)))
-  obtain_dep ⟨β,U,hβ,rU,sub⟩ := (ZF.v_unfold_l I Z rank B).mp BV
-  obtain_dep ⟨γ,hγ,βγ⟩ := regular.isLimitOrdinal.2.2 β hβ
-  obtain_dep ⟨W,rW⟩ := ZF.v_exists_l I Z (oκ.mem hγ)
+  haveₛ⟨β,U,hβ,rU,sub⟩ := (ZF.v_unfold_l I Z rank B).mp BV
+  haveₛ⟨γ,hγ,βγ⟩ := regular.isLimitOrdinal.2.2 β hβ
+  haveₛ⟨W,rW⟩ := ZF.v_exists_l I Z (oκ.mem hγ)
   have BW := (ZF.v_unfold_l I Z rW B).mpr ⟨β,U,βγ,rU,sub⟩
   have SV := v_subset_mem_l I rank (ZF.v_mem_l I Z rW rank hγ) (tc.2.2 W (v_transitive_l I rW) BW)
   let nv : Nonempty {x // M.mem x V} := ⟨⟨ω,wV⟩⟩
-  obtain_dep ⟨_,_,model,theory⟩ := fillₛ zc_inaccessible_l via []
+  haveₛ⟨_,_,model,theory⟩ := zc_inaccessible_l via []
   have zV := ZFC.models_zf_l (theory.membership_l I Z hw model nv)
   have cut x : M.mem x κ ↔ M.mem x V ∧ M.IsOrdinal x :=
     ⟨fun hx => ⟨ZF.v_ordinal_mem_l I Z rank hx,oκ.mem hx⟩,fun h => ZF.v_ordinal_height_l Z rank h.2 h.1⟩
-  obtain_dep ⟨nx,zX,sX,sS,all⟩ := ja_level_zf_l Z trV nv zV ⟨S,SV⟩ tc.1 oκ cut lev
+  haveₛ⟨nx,zX,sX,sS,all⟩ := ja_level_zf_l Z trV nv zV ⟨S,SV⟩ tc.1 oκ cut lev
   haveₛ ord := ja_ordinal_subset_l via [tc.1]
   haveₛ tr := ja_transitive_l via [tc.1]
   have bx := ja_seed_l S kpi lev B tc.2.1
@@ -95,7 +95,7 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
     exact KP.mem_irrefl_d kp κ ((cut κ).mpr ⟨all.1 κ hx,oκ⟩)
   have nspace := ja_rt_op_l Z hw (fun x hx => (real x ⟨κ,X,⟨oκ,lev⟩,hx⟩).symm.trans
     ⟨fn0_function_l kp,fn0_of_function_l kp⟩) tc tr nx zX (ord ω wκ) bx sX sS all
-  obtain_dep ⟨c,R,smdl,mem⟩ := smdl_membership_l I Z ⟨B,bx⟩
+  haveₛ⟨c,R,smdl,mem⟩ := smdl_membership_l I Z ⟨B,bx⟩
   let src : Smem_d I c X R := ⟨smdl,mem⟩
   have upper : ∃ β, M.mem β κ ∧ M.MemberSubset μ β ∧ M.MemberSubset ω β ∧
       ∀ δ, M.mem μ δ → M.mem ω δ → M.mem β δ := by
@@ -103,9 +103,9 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
     · exact ⟨ω,wκ,fun x hx => (eq x).mp hx,fun _ h => h,fun _ _ h => h⟩
     · exact ⟨ω,wκ,(oκ.mem wκ).transitive.memberSubset mw,fun _ h => h,fun _ _ h => h⟩
     · exact ⟨μ,hμ,fun _ h => h,(oκ.mem hμ).transitive.memberSubset wm,fun _ h _ => h⟩
-  obtain_dep ⟨β,hβ,mβ,wβ,low⟩ := upper
-  obtain_dep ⟨ν,hν,_⟩ := ZF.ordinalCardinal_existsUnique Z I (oκ.mem hβ)
-  obtain_dep ⟨f,bf⟩ := hν.2.symm Z I
+  haveₛ⟨β,hβ,mβ,wβ,low⟩ := upper
+  haveₛ⟨ν,hν,_⟩ := ZF.ordinalCardinal_existsUnique Z I (oκ.mem hβ)
+  haveₛ⟨f,bf⟩ := hν.2.symm Z I
   have νle : ν = β ∨ M.mem ν β := by
     rcases hν.1.1.trichotomy Z.1 (oκ.mem hβ) (KP.difference_exists_d kp) (KP.intersection_exists_d kp ν β) with eq | lt | gt
     · exact Or.inl (Z.1.eq_of_same_members ν β eq)
@@ -115,13 +115,13 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
     νle.elim (fun eq => eq.symm ▸ bd) (od.transitive β bd ν)
   obtainₛ iω, fiω := ⟪ω ↪ β⟫ using I
   have inf : M.IsInfiniteCardinal I ω ν := ⟨hν.1,ZF.exists_compositionInjection Z I fiω bf.1⟩
-  obtain_dep ⟨i,bi⟩ := small
+  haveₛ⟨i,bi⟩ := small
   obtainₛ j, ij := ⟪μ ↪ β⟫ using I
   obtainₛ k, ki := ⟪j ∘ i⟫
   have bound := ZF.exists_compositionInjection Z I ki bf.1
-  obtain_dep ⟨U,H,g,C,Q,S₀,P,T,J,A₀,F,D,measure,large,en,inc,ind,family,bp,ready⟩ :=
+  haveₛ⟨U,H,g,C,Q,S₀,P,T,J,A₀,F,D,measure,large,en,inc,ind,family,bp,ready⟩ :=
     bp_measurable_ready_l (ZFC.models_zfdc_l zC) I hw meas (νmem oκ hβ) (c := c) (X := X) (u := B) inf bound
-  obtain_dep ⟨C',S',T',D',K',weak⟩ := wsk_exists_l I Z hw c bx
+  haveₛ⟨C',S',T',D',K',weak⟩ := wsk_exists_l I Z hw c bx
   have cap := measure.ultra.1.1 H large
   have lowH x hx := ord x (cap x hx)
   have long : Cr_long_d zC ω B (fun a => M.mem a D) :=
@@ -129,9 +129,9 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
       ⟨bl_types_l Z hw oκ oa src tr weak reals lowH cap family bp ind wκ en.1.1 inc,
         by balance [bl_blueprint_rank_l, regular.isCardinal, en.1.1]⟩⟩
   refine ⟨D,long,fun δ hδ above reg hμδ => ?_⟩
-  obtain_dep ⟨K,height⟩ := ep_height_l Z hw oκ above reg (oκ.transitive δ hδ) (νmem (oκ.mem hδ) (low δ hμδ above)) bound
+  haveₛ⟨K,height⟩ := ep_height_l Z hw oκ above reg (oκ.transitive δ hδ) (νmem (oκ.mem hδ) (low δ hμδ above)) bound
     src tr ord (fun hx => top hx) reals bx measure large ready en inc
-  obtain_dep ⟨L,_,_,_,_,_,_,_,_,_,_,_,C',_,j,g',init,_,_,_,lev',jf,_,onto,bj,normal,club,_,c',R',src',bp',ind',fix⟩ :=
+  haveₛ⟨L,_,_,_,_,_,_,_,_,_,_,_,C',_,j,g',init,_,_,_,lev',jf,_,onto,bj,normal,club,_,c',R',src',bp',ind',fix⟩ :=
     height.relative_collapse_l Z lev tc oκ hw realB src weak family bp ind en.1.1 (measure.ultra.1.1 H large)
       ((oκ.mem hδ).transitive ω above) (ord ω wκ) zX nspace.1 nspace.2 sX sS all std
   obtainₛ r, hr := ⟪idₛ((⟨ω,ord ω wκ⟩ : (rt_model_l X nx).Domain))⟫ using (kp_pair_l (ZF.modelsKP zX))
@@ -140,7 +140,7 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
   refine ⟨⟨K,g',S,C',c',R',J,hw,above,tc,realB,ne,lev',src',tasks,club,bj.1.1,normal.1,bp',ind'⟩,?_⟩
   refine ⟨T',J,tasks,fun A sub con => ?_⟩
   have ab : M.mem A C' := by balance [la_real_set_capture_l, νmem, reg.isCardinal.1, low, reg.isCardinal]
-  obtain_dep ⟨x,t,ax,tx⟩ := (onto A).mp ab
+  haveₛ⟨x,t,ax,tx⟩ := (onto A).mp ab
   have eq := jf.1.1.2 A x A ax (fix A ab sub)
   subst x
   chaseₛ as ax' : M.mem A X
@@ -149,11 +149,11 @@ theoremₛ cr_measured_sharp_family_l {ω B S κ μ}
   let ext := smem_ext_l I src.1 src.2 tr Z.1
   have rel x (hx : M.mem x B) : M.PairMember I x A R ↔ M.mem x A :=
     (src.2 x A).trans ((and_iff_right (reals x hx)).trans (and_iff_right ax'))
-  obtain_dep ⟨a,n,r,hn,query⟩ := bp_packed_member_query_l Z hw oκ src tr zX nspace.1 ord reals weak family bp ind t.val ts tx
+  haveₛ⟨a,n,r,hn,query⟩ := bp_packed_member_query_l Z hw oκ src tr zX nspace.1 ord reals weak family bp ind t.val ts tx
   refine ⟨⟨t.val,fun x hx => (rel x hx).symm.trans ?_⟩,⟨a,n,r,hn,fun x hx => ?_⟩⟩
   · exact (bp_mem_iff_l Z hw oκ src.1 ord reals bx weak ext family bp ind
       (.gen (.inl ⟨x,hx⟩)) t.val (fun _ h => (List.not_mem_nil h).elim) ts rfl tx).symm
-  · obtain_dep ⟨q,b,p,j,hq,pack,bB,hp,task,jJ,read⟩ := query x hx
+  · haveₛ⟨q,b,p,j,hq,pack,bB,hp,task,jJ,read⟩ := query x hx
     exact_pack ⟨q,b,p,j,hq,pack,bB,hp,task,jJ,read.trans (rel x hx)⟩
 
 /-- 相对类的实数恰为 B 时，选定正则高度上的短层证书与全长度项秩共用一份蓝图。 -/
@@ -161,7 +161,7 @@ theoremₛ cr_measured_sharp_l {ω B S κ δ μ}
     (hw std tc real meas) (hδ : M.mem δ κ) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
     (hμ : M.mem μ δ) (small) :
     ∃ D, Cr_sharp_club_d Z ω B δ D ∧ Cr_long_d zC ω B (fun a => M.mem a D) := by
-  obtain_dep ⟨D,long,family⟩ := fillₛ cr_measured_sharp_family_l via [meas.1.1.transitive δ hδ μ hμ]
+  haveₛ⟨D,long,family⟩ := cr_measured_sharp_family_l via [meas.1.1.transitive δ hδ μ hμ]
   balance via []
 
 /-- 在同一个 ZFC 模型内，从可测基数实际构造全部实数的 sharp。
@@ -170,31 +170,31 @@ theoremₛ cr_baire_sharp_l .. (hw std meas) :
     ∃ B μ D, Baire_d I ω B ∧ M.mem μ κ ∧ M.CardinalLessOrEqual I B μ ∧
       Cr_long_d zC ω B (fun a => M.mem a D) ∧
       ∀ δ, M.mem δ κ → M.mem ω δ → M.IsRegularCardinal I δ → M.mem μ δ → Cr_sharp_club_d Z ω B δ D := by
-  obtain_dep ⟨B,space⟩ := baire_exists_l I Z hw
+  haveₛ⟨B,space⟩ := baire_exists_l I Z hw
   obtainₛ T, product := ⟪ω × ω⟫ using I
   have self : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have infinite : M.IsInfiniteCardinal I ω ω := ⟨ZF.omega_cardinal_l I Z hw,self⟩
   haveₛ size := ZF.infinite_product_l via [Z]
-  obtain_dep ⟨w,_,hw₀,wκ,_⟩ := meas.2
+  haveₛ⟨w,_,hw₀,wκ,_⟩ := meas.2
   have eq := hw₀.eq_l Z.1 hw
   have above : M.mem ω κ := eq ▸ wκ
   obtainₛ P, power := ⟪𝒫(T)⟫
-  obtain_dep ⟨μ,hμ,g,hg⟩ := fillₛ ZF.strong_power_bound_l via [Z, meas.strong_limit_l I zC]
+  haveₛ⟨μ,hμ,g,hg⟩ := ZF.strong_power_bound_l via [Z, meas.strong_limit_l I zC]
   have sub : M.MemberSubset B P := by
     intro x hx
     have fn := (space.2 x).mp hx
     apply (power x).mpr
     intro p hp
-    obtain_dep ⟨i,v,code⟩ := fn.1.1 p hp
+    haveₛ⟨i,v,code⟩ := fn.1.1 p hp
     have iv : M.PairMember I i v x := ⟨p,code,hp⟩
     exact (product p).mpr ⟨i,by chaseₛ,v,by chaseₛ,code⟩
   obtainₛ f, hf := ⟪B ↪ P⟫ using I
   have bound := ZF.exists_compositionInjection Z I hf hg
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l I Z B
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l I Z B
   have real x (_ : La_d S x) : Fn0_d ω ω x ↔ M.mem x B :=
     ⟨fun h => (space.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((space.2 x).mp h)⟩
-  obtain_dep ⟨D,long,read⟩ := cr_measured_sharp_family_l zC hw std tc real meas hμ bound
+  haveₛ⟨D,long,read⟩ := cr_measured_sharp_family_l zC hw std tc real meas hμ bound
   exact_pack ⟨B,μ,D,space,hμ,bound,long,fun δ hδ hω reg hμδ => (read δ hδ hω reg hμδ).1⟩
 
 /-- 条件是字母有界的二重有限列，因而原全乘积本身已满足小强迫的大小界。 -/
@@ -202,15 +202,15 @@ private theoremₛ cr_product_small_l {ω A P R ρ κ} (hw)
     (product : Fp_product_d Z ω A P R) (hκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (hρ : M.mem ρ κ)
     (bound : ∀ i a, Entry_d M i a A → M.MemberSubset a ρ) :
     ∃ μ, M.mem μ κ ∧ M.CardinalLessOrEqual I P μ := by
-  obtain_dep ⟨μ,hμ,inf,small,_⟩ := ZF.common_cardinal_l I Z hκ wκ hρ hρ
-  obtain_dep ⟨S,rows⟩ := ZF.fseq_space_exists_l I Z hw ρ
-  obtain_dep ⟨C,blocks⟩ := ZF.fseq_space_exists_l I Z hw S
+  haveₛ⟨μ,hμ,inf,small,_⟩ := ZF.common_cardinal_l I Z hκ wκ hρ hρ
+  haveₛ⟨S,rows⟩ := ZF.fseq_space_exists_l I Z hw ρ
+  haveₛ⟨C,blocks⟩ := ZF.fseq_space_exists_l I Z hw S
   have sub : M.MemberSubset P C := by
     intro p hp
-    obtain_dep ⟨n,hn,block⟩ := (product.conditions p).mp hp
+    haveₛ⟨n,hn,block⟩ := (product.conditions p).mp hp
     refine (blocks p).mpr ⟨n,hn,block.function,block.domain,fun i hi => ?_⟩
-    obtain_dep ⟨s,is⟩ := (block.domain i).mp hi
-    obtain_dep ⟨a,j,ia,hj,row⟩ := block.coordinates i s is
+    haveₛ⟨s,is⟩ := (block.domain i).mp hi
+    haveₛ⟨a,j,ia,hj,row⟩ := block.coordinates i s is
     refine ⟨s,(rows s).mpr ⟨j,hj,row.1,row.2.1,fun k hk => ?_⟩,is⟩
     chaseₛ [row] at k as ⟨x,hx,kx⟩
     exact ⟨x,bound i a ia x hx,kx⟩
@@ -233,19 +233,19 @@ theoremₛ cr_small_measure_l {ω P R d μ κ} (hw)
       (∀ Y, E.mem (e Y) V ↔ M.mem Y U) := by
   let E := extension_l M Z P R d G
   let z := preserves_zf_l O Z gen
-  obtain_dep ⟨w,_,hw',wκ,_,_,_⟩ := meas.2
+  haveₛ⟨w,_,hw',wκ,_,_,_⟩ := meas.2
   have eq := hw'.eq_l Z.1 hw
   subst w
   obtainₛ b from gen.inhabited
-  obtain_dep ⟨j,ck,_,_⟩ := check_map_l O Z gen hb
+  haveₛ⟨j,ck,_,_⟩ := check_map_l O Z gen hb
   have eq : j = e := funext fun a => (gval_check_map_l O Z gen hb j ck a (e a)).mp (ground a)
   subst j
   have cap := small_cardinal_l O zC gen hw wκ hμ small hb e ei ef ck meas.1
   haveₛ hwE := image_omega_kp_l via [Z, ZF.modelsKP z]
-  obtain_dep ⟨U,hu,hn,hc,hr⟩ := measurable_normal_l I (ZFC.models_zfdc_l zC) meas
+  haveₛ⟨U,hu,hn,hc,hr⟩ := measurable_normal_l I (ZFC.models_zfdc_l zC) meas
   have nm : Nm_measure_d κ U := ⟨hu,hn,hc,hr⟩
   obtainₛ f from small
-  obtain_dep ⟨V,nm',basis,trace⟩ := fillₛ sm_measure_l via [meas.1.1]
+  haveₛ⟨V,nm',basis,trace⟩ := sm_measure_l via [meas.1.1]
   exact_pack ⟨⟨cap,e ω,V,hwE,(image_member_l e ei ef).mpr wκ,nm'.ultra,nm'.nonprincipal,nm'.complete⟩,
     U,V,nm,nm',basis,trace⟩
 
@@ -297,16 +297,16 @@ theoremₛ cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
   let K := kp_pair_l (ZF.modelsKP z)
   dsimp only
   intro hμ small
-  obtain_dep ⟨w,_,hw₀,wκ,_⟩ := groundMeasure.2
+  haveₛ⟨w,_,hw₀,wκ,_⟩ := groundMeasure.2
   have eq := hw₀.eq_l Z.1 hw
-  obtain_dep ⟨ν,hν,smallP⟩ := cr_product_small_l zC hw product groundMeasure.1.1 (eq ▸ wκ) hρκ bound
+  haveₛ⟨ν,hν,smallP⟩ := cr_product_small_l zC hw product groundMeasure.1.1 (eq ▸ wκ) hρκ bound
   have meas := (fillₛ cr_small_measure_l via [hw, product.order_l Z]).1
-  obtain_dep ⟨e',ground',hw',real⟩ := fillₛ name.no_new_reals_l via []
+  haveₛ⟨e',ground',hw',real⟩ := name.no_new_reals_l via []
   have eq : e' = e := funext fun a => (ground' a).unique_l (product.order_l Z) Z gen (ground a)
   subst e'
-  obtain_dep ⟨S,tc⟩ := ZF.tc_exists_l K z B
+  haveₛ⟨S,tc⟩ := ZF.tc_exists_l K z B
   haveₛ std' := cr_standard_image_l via [Z.1, z.1]
-  obtain_dep ⟨D,long,read⟩ := cr_measured_sharp_family_l
+  haveₛ⟨D,long,read⟩ := cr_measured_sharp_family_l
     (preserves_zfc_l (product.order_l Z) zC gen) hw' std' tc (real S tc) meas hμ small
   exact ⟨D,long,fun δ hδ hω reg hμδ => (read δ hδ hω reg hμδ).1⟩
 
@@ -325,7 +325,7 @@ theoremₛ cr_symmetric_sharp_l {ω A P R W σ ρ κ}
   dsimp only
   intro hδ above reg hμ small
   haveₛ δκ := image_ordinal_l via [Z.1, internal_foundation_l (product.order_l Z) Z gen, groundMeasure.1.1]
-  obtain_dep ⟨D,long,family⟩ := cr_symmetric_sharp_family_l zC name hw std fa product gen e ei ef ground
+  haveₛ⟨D,long,family⟩ := cr_symmetric_sharp_family_l zC name hw std fa product gen e ei ef ground
     hρκ bound groundMeasure value (δκ.transitive δ hδ μ hμ) small
   exact ⟨D,family δ hδ above reg hμ,long⟩
 
@@ -345,10 +345,10 @@ theoremₛ cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
   let N := extension_l M Z P R P G
   let O := product.order_l Z
   let z := preserves_zf_l O Z gen
-  obtain_dep ⟨ho,top⟩ := product.empty_top_l Z hw empty
+  haveₛ⟨ho,top⟩ := product.empty_top_l Z hw empty
   obtainₛ p from gen.inhabited
   haveₛ go := gen.upward via [top p (gen.proper p hp).1]
-  obtain_dep ⟨i,check,_,_⟩ := check_map_l O Z gen go
+  haveₛ⟨i,check,_,_⟩ := check_map_l O Z gen go
   have eq : i = j := funext fun a => (gval_check_map_l O Z gen go i check a (j a)).mp (ground a)
   subst i
   let ρ : Env M 4 := ⟨fun i => [σw,σ,σδ,σc].get i,fun _ => σ⟩
@@ -358,7 +358,7 @@ theoremₛ cr_sharp_top_read_l {ω A P R W σ δ o c σw σδ σc : M.Domain}
   have values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i) := by rowₛ [check ω _ cw, check δ _ cd, check c _ cc]
   let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have sat : Formula.satisfies η φ ↔ Cr_sharp_d z (j ω) B (j δ) (j c) := cr_sharp_sat_l z η ..
-  obtain_dep ⟨S,X,c₀,R,J,hw',above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := cert
+  haveₛ⟨S,X,c₀,R,J,hw',above,tc,_,_,lev,src,tasks,club,_,_,bp,ind⟩ := cert
   exact (name.top_truth_l Z hw fa.1 product empty gen φ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ params η values).trans
     (sat.trans (fillₛ cr_sharp_read_l via [j c]))
 

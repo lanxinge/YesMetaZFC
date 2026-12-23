@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Relations.NumericCertificate
 import YesMetaZFC.Model.SetTheory.Relations.NumericProgramWords
 import YesMetaZFC.Model.SetTheory.Relations.NumericProgramPack
 import YesMetaZFC.Model.SetTheory.Relations.NumericLayout
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RelationHistoryFormula
 /-! # 坏历史根检验的逐子式证书 -/
@@ -42,7 +43,7 @@ theoremₛ il_bad_trace_l (ext : Extensional M) (sep : Sep0_schema_d M)
     balance [il_bad_query_l]
   constructor
   · intro h
-    obtain_dep ⟨p,_,ep⟩ := grid.row_exists_l I.total e
+    haveₛ⟨p,_,ep⟩ := grid.row_exists_l I.total e
     obtain ⟨T,t⟩ := nr_truth_table_l ext sep grid il_bad_query_m
     obtainₛ c from nr_trace_exists_l ext sep I.total ord zw grid il_bad_query_m t
     exact_pack ⟨p,T,c,code ▸ ep,hc,(t.read_l e ep).mpr (root.mpr h)⟩
@@ -84,10 +85,10 @@ theoremₛ il_bad_rules_l (ext : Extensional M) (sep : Sep0_schema_d M)
               (e (Fin.last 22).castSucc).val (fun i => (e i.castSucc.castSucc).val)) := by
   let I := kpair_interpretation_l M ext pair
   have d₁ : 1 ≤ d := by omega
-  obtain_dep ⟨B,sub,pass,read⟩ := nr_program_words_l ext sep I.total hw ord words ew ref ωA grid d₁
+  haveₛ⟨B,sub,pass,read⟩ := nr_program_words_l ext sep I.total hw ord words ew ref ωA grid d₁
     rows keys dtw rtw il_bad_query_m t c depth tw
   refine ⟨B,sub,pass,fun f ff hf => ?_⟩
-  obtain_dep ⟨D,R,dw,hD,hR,root⟩ := read f ff hf
+  haveₛ⟨D,R,dw,hD,hR,root⟩ := read f ff hf
   refine_pack ⟨D,R,dw,hD,hR,fun e p ep => (root e p ep).trans ?_⟩
   have eq : (fun i : Fin 23 => (e i.castSucc).val) =
       Fin.lastCases (e (Fin.last 22).castSucc).val (fun i => (e i.castSucc.castSucc).val) := by
@@ -118,7 +119,7 @@ theoremₛ il_bad_rules_exact_l (ext sep pair)
             Nr_bits_read_d A k f one (X 1) rt R ∧ Nr_tag_value_d A k f t p one) := by
   let I := kpair_interpretation_l M ext pair
   have hd : 1 ≤ d := by omega
-  obtain_dep ⟨B,sub,pass,read⟩ := il_bad_rules_l ext sep pair hw ord words ew ref ωA grid depth rows keys
+  haveₛ⟨B,sub,pass,read⟩ := il_bad_rules_l ext sep pair hw ord words ew ref ωA grid depth rows keys
     (tw dt (.head _)) (tw rt (.tail _ (.head _))) t l (fun s hs => tw s (.tail _ (.tail _ hs)))
   refine ⟨B,sub,fun D R dw rw e p ep => ⟨?_,?_⟩⟩
   · intro root
@@ -134,7 +135,7 @@ theoremₛ il_bad_rules_exact_l (ext sep pair)
       exact (il_bad_query_l I dw).mpr root
     obtain ⟨T,truth⟩ := nr_truth_table_l ext sep grid il_bad_query_m
     obtainₛ c from nr_trace_exists_l ext sep I.total ord zw grid il_bad_query_m truth
-    obtain_dep ⟨f,ff,dom,edge,store,_,ok⟩ := nr_program_pack_l ext sep I.total ord zw ow ne ew ref ωA
+    haveₛ⟨f,ff,dom,edge,store,_,ok⟩ := nr_program_pack_l ext sep I.total ord zw ow ne ew ref ωA
       prodA prodω grid hd rows keys il_bad_query_m t l T c depth tw []
       (fun _ h => (List.not_mem_nil h).elim) (fun _ h => (List.not_mem_nil h).elim)
       (by simpa only [List.map_nil,List.append_nil] using distinct) hc
@@ -142,7 +143,7 @@ theoremₛ il_bad_rules_exact_l (ext sep pair)
     exact_pack ⟨f,ff,(pass f ff).mpr ok,dom,edge,
       by balance [Iff.mpr, nr_stores_root_l, truth.read_l]⟩
   · rintro ⟨f,ff,ok,dom,edge,root⟩
-    obtain_dep ⟨D',R',_,hD,hR,readRoot⟩ := read f ff ok
+    haveₛ⟨D',R',_,hD,hR,readRoot⟩ := read f ff ok
     have dEq : D' = D := ext.eq_of_same_members _ _ fun x =>
       (hD x).trans ⟨fun ⟨xw,h⟩ => (dom x xw).mp h,fun h => ⟨dw x h,(dom x (dw x h)).mpr h⟩⟩
     have rEq : R' = R := ext.eq_of_same_members _ _ fun p =>

@@ -31,8 +31,8 @@ theoremₛ exists_setFunctionFromTo_sep_l (kp : M.Models KP) (sep : Sep_schema_d
     constructor
     · rintro ⟨p,pab,hp⟩
       obtain ⟨hP,h⟩ := (hF p).mp hp
-      obtain_dep ⟨c,cX,d,_,pcd⟩ := (pair p).mp hP
-      obtain_dep ⟨a',b',p',hp'⟩ := (sat p).mp h
+      haveₛ⟨c,cX,d,_,pcd⟩ := (pair p).mp hP
+      haveₛ⟨a',b',p',hp'⟩ := (sat p).mp h
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pcd pab
       chaseₛ
     · rintro ⟨aX,h⟩

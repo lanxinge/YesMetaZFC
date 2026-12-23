@@ -31,12 +31,12 @@ private theoremₛ co_transitive_no_descent_l {ω c X R f} (hw : M.IsOmega ω)
     (m : Smem_d I c X R) (h : Il_descent_d ω X R f) : False := by
   let fn := fn0_function_l K h.1
   obtainₛ B, ran := ⟪ranₛ(f)⟫
-  obtain_dep ⟨o,_,ow⟩ := hw.1.1
+  haveₛ⟨o,_,ow⟩ := hw.1.1
   chaseₛ [fn] at o as ⟨a,_,oa⟩
-  obtain_dep ⟨x,xB,min⟩ := KP.mem_minimal_exists_d K ⟨a,(ran a).mpr ⟨o,oa⟩⟩
-  obtain_dep ⟨i,ix⟩ := (ran x).mp xB
+  haveₛ⟨x,xB,min⟩ := KP.mem_minimal_exists_d K ⟨a,(ran a).mpr ⟨o,oa⟩⟩
+  haveₛ⟨i,ix⟩ := (ran x).mp xB
   have iw := fn.input_mem_of_pairMember ix
-  obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
+  haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
   chaseₛ [fn] at j as ⟨y,yX,jy⟩
   exact min y ((ran y).mpr ⟨j,jy⟩)
     ((m.2 y x).mp (h.2 i iw j jw s x (by chaseₛ) y yX ix jy)).2.2
@@ -46,16 +46,15 @@ theoremₛ co_generic_terminal_no_descent_l {ω Ω z c κ J T Q G H d Y S P} (hw
     (hΩ : M.IsHartogsNumber I Ω ω) (reg : M.IsRegularCardinal I Ω)
     (hist : Co_trans_history_d Z ω z c κ J Ω T Q G H) (cone : It_cone_d I ω Ω Q G d Y S P) :
     ∀ f, ¬ Il_descent_d ω Y S f := by
-  obtain_dep ⟨β,T',Q',G',hβ,diag,lin,steps,limits,models,legs,tip,bd⟩ :=
+  haveₛ⟨β,T',Q',G',hβ,diag,lin,steps,limits,models,legs,tip,bd⟩ :=
     co_history_add_limit_l Z hw reg.isLimitOrdinal hist.diagram hist.linear hist.steps hist.limits cone
   intro f desc
   obtainₛ w, id := ⟪idₛ(ω)⟫ using I
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨w,id.1⟩
-  obtain_dep ⟨i,b,B,U,_,g,iΩ,ib,m,_,down,_⟩ :=
-    (fillₛ il_limit_descent_pull_l via [reg, cone.model])
+  haveₛ⟨i,b,B,U,_,g,iΩ,ib,m,_,down,_⟩ := il_limit_descent_pull_l via [reg, cone.model]
   have old : Rd_entry_d i b Q :=
     ((models i b).mp ib).resolve_right (fun e => KP.mem_irrefl_d K Ω (e.1 ▸ iΩ))
-  obtain_dep ⟨C,V,_,s⟩ := hist.model_l Z old
+  haveₛ⟨C,V,_,s⟩ := hist.model_l Z old
   obtain ⟨rfl,rfl⟩ := smdl_unique_l I s.1 m
   balance [co_transitive_no_descent_l]
 
@@ -65,20 +64,19 @@ theoremₛ co_generic_raw_terminal_l .. (hw hΩ reg hist) :
     Co_raw_terminal_d Z ω Ω z c κ J T Q G H := by
   have lim := reg.isLimitOrdinal
   have branch := co_linear_full_l Z.1 hist.diagram.order hist.linear
-  obtain_dep ⟨L,A,p,D,R,q,d,Y,S,_,system,elem,raw,model⟩ :=
-    it_branch_data_l Z hw hist.diagram branch lim.2.1
-  obtain_dep ⟨e,ident,read⟩ := smap_identity_l I Z (X := Y) (c := d) hw
-  obtain_dep ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw hist.diagram branch.subset system elem raw model model ident
+  haveₛ⟨L,A,p,D,R,q,d,Y,S,_,system,elem,raw,model⟩ := it_branch_data_l Z hw hist.diagram branch lim.2.1
+  haveₛ⟨e,ident,read⟩ := smap_identity_l I Z (X := Y) (c := d) hw
+  haveₛ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw hist.diagram branch.subset system elem raw model model ident
     (fun y hy => ⟨y,hy,(read y y).mpr ⟨hy,rfl⟩⟩)
-  obtain_dep ⟨β,T',Q',G',hβ,diag,lin,steps,limits,models,legs,tip,bd⟩ :=
+  haveₛ⟨β,T',Q',G',hβ,diag,lin,steps,limits,models,legs,tip,bd⟩ :=
     co_history_add_limit_l Z hw lim hist.diagram hist.linear hist.steps hist.limits cone
-  obtain_dep ⟨X,R₀,tr,src⟩ := hist.model_l Z hist.first
+  haveₛ⟨X,R₀,tr,src⟩ := hist.model_l Z hist.first
   have zΩ := (hist.diagram.model_domain z).mpr ⟨c,hist.first⟩
-  obtain_dep ⟨j,zj⟩ := (cone.domain z).mp zΩ
+  haveₛ⟨j,zj⟩ := (cone.domain z).mp zΩ
   haveₛ em := cone.elementary .. zj hist.first src.1
   have ext := em.extensional_l Z hw src.1 model (rf_ext_mem_l I Z.1 tr src)
   have good := co_generic_terminal_no_descent_l Z hw hΩ reg hist cone
-  obtain_dep ⟨O,ord,well⟩ := fillₛ co_terminal_ordinal_wf_l via [hist.diagram]
+  haveₛ⟨O,ord,well⟩ := co_terminal_ordinal_wf_l via [hist.diagram]
   refine_pack ⟨β,T',Q',G',d,Y,S,P,O,hβ,diag,lin,steps,limits,bd,cone,ext,(models z c).mpr (.inl hist.first),?_,?_,tip,good,ord,well⟩
   · intro i k kΩ
     have kβ := (hβ k).mpr (.inl kΩ)
@@ -115,7 +113,7 @@ set_predicate Co_local_ranks_d / co_local_ranks_m () bound in M using hE :=
 theoremₛ co_local_ranks_l (K : M.Models KP) (sep : Sep_schema_d M) (wf : WellFounded M.mem) :
     Co_local_ranks_d (M := M) := by
   intro a
-  obtain_dep ⟨T,θ,F,tr,aT,ord,f,dec⟩ := kp_membership_rank_l K sep wf a
+  haveₛ⟨T,θ,F,tr,aT,ord,f,dec⟩ := kp_membership_rank_l K sep wf a
   exact_pack ⟨T,θ,F,tr,aT,ord,f,fun x _ y _ xy u _ v _ xu yv => dec x y u v xu yv (.single xy)⟩
 
 /-- 同一个原成员结构的两种呈示保留上述原生秩公理。 -/
@@ -149,10 +147,10 @@ private theoremₛ co_terminal_ordinal_read_l {ω Ω z c κ J T Q G H d X R Y S 
     (b : (smdl_structure_l I (R := S) cone.model.2.1).Domain)
     (ob : (smdl_structure_l I (R := S) cone.model.2.1).IsOrdinal b) :
     ∃ i x, Co_terminal_ord_rep_d P i x b.val := by
-  obtain_dep ⟨i,f,x,if',xb⟩ := cone.cover b.val b.property
+  haveₛ⟨i,f,x,if',xb⟩ := cone.cover b.val b.property
   have iΩ := (cone.domain i).mpr ⟨f,if'⟩
-  obtain_dep ⟨c',D,V,ic,tr,sm⟩ := hist.rows i iΩ
-  obtain_dep ⟨g,zg⟩ := hist.root_leg_l Z zero iΩ
+  haveₛ⟨c',D,V,ic,tr,sm⟩ := hist.rows i iΩ
+  haveₛ⟨g,zg⟩ := hist.root_leg_l Z zero iΩ
   haveₛ root := hist.diagram.elementary via [hist.first, src.1, sm.1]
   let kD := root.native_models_l Z hw src.1 sm.1 kx
   haveₛ leg := cone.elementary via [sm.1]
@@ -176,7 +174,7 @@ theoremₛ co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O}
   let A₀ := smdl_structure_l I (R := R) src.1.2.1
   let B := smdl_structure_l I (R := S) cone.model.2.1
   have zΩ := (hist.diagram.model_domain z).mpr ⟨c,hist.first⟩
-  obtain_dep ⟨j,zj⟩ := (cone.domain z).mp zΩ
+  haveₛ⟨j,zj⟩ := (cone.domain z).mp zΩ
   haveₛ e := cone.elementary .. zj hist.first src.1
   let kB := e.native_models_l Z hw src.1 cone.model kx
   have nativeRanks : Co_local_ranks_d (M := B) := by
@@ -186,7 +184,7 @@ theoremₛ co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O}
   intro A ay ne
   obtainₛ a from ne
   let a₀ : B.Domain := ⟨a,ay a ha⟩
-  obtain_dep ⟨U,θ,F,tr,ua,oθ,fn,dec⟩ := nativeRanks a₀
+  haveₛ⟨U,θ,F,tr,ua,oθ,fn,dec⟩ := nativeRanks a₀
   obtainₛ C, read := ⟪b ∈ O | Co_terminal_bad_rank_d(Y, S, A, ⌜U.val⌝ₛ, ⌜F.val⌝ₛ, b)⟫
   have readPair (x b : B.Domain) :
       Rr_truth_d I Y S co_terminal_pair_m
@@ -201,8 +199,8 @@ theoremₛ co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O}
       (xb : Rd_entry_d x b F) : M.mem b.val C :=
     (read b.val).mpr ⟨ownOrd b (oθ.mem bθ),x.val,xa,xu,(readPair x b).mpr xb⟩
   chaseₛ [fn] at a₀ as ⟨ba,baθ,ab⟩
-  obtain_dep ⟨r,hr,rmin⟩ := well C (fun b hb => ((read b).mp hb).1) ⟨ba.val,by balance [intoC]⟩
-  obtain_dep ⟨rO,y,yA,yU,yr⟩ := (read r).mp hr
+  haveₛ⟨r,hr,rmin⟩ := well C (fun b hb => ((read b).mp hb).1) ⟨ba.val,by balance [intoC]⟩
+  haveₛ⟨rO,y,yA,yU,yr⟩ := (read r).mp hr
   let r₀ : B.Domain := ⟨r,((ord r).mp rO).1⟩
   let y₀ : B.Domain := ⟨y,ay y yA⟩
   have yr₀ := (readPair y₀ r₀).mp yr
@@ -236,56 +234,55 @@ theoremₛ co_generic_terminal_l ..
     ∃ j Y, Co_generic_terminal_d Z ω Ω z c κ J Q G H j Y := by
   have branch := co_linear_full_l Z.1 hist.diagram.order hist.linear
   have lim := reg.isLimitOrdinal
-  obtain_dep ⟨L,A,p,D,R₀,q,d,Y,S,_,system,elem,raw,model⟩ :=
-    it_branch_data_l Z hw hist.diagram branch lim.2.1
-  obtain_dep ⟨e,ident,read⟩ := smap_identity_l I Z (X := Y) (c := d) hw
-  obtain_dep ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw hist.diagram branch.subset system elem raw model model ident
+  haveₛ⟨L,A,p,D,R₀,q,d,Y,S,_,system,elem,raw,model⟩ := it_branch_data_l Z hw hist.diagram branch lim.2.1
+  haveₛ⟨e,ident,read⟩ := smap_identity_l I Z (X := Y) (c := d) hw
+  haveₛ⟨P,_,cone,_,_,_⟩ := it_limit_cone_l Z hw hist.diagram branch.subset system elem raw model model ident
     (fun y hy => ⟨y,hy,(read y y).mpr ⟨hy,rfl⟩⟩)
-  obtain_dep ⟨O,ord,well⟩ := co_terminal_ordinal_wf_l Z hw hist.diagram cone
+  haveₛ⟨O,ord,well⟩ := co_terminal_ordinal_wf_l Z hw hist.diagram cone
     (co_generic_terminal_no_descent_l Z hw hΩ reg hist cone)
   haveₛ wf := co_terminal_cone_wf_l via []
   have zΩ := (hist.diagram.model_domain z).mpr ⟨c,hist.first⟩
-  obtain_dep ⟨u,zu⟩ := (cone.domain z).mp zΩ
+  haveₛ⟨u,zu⟩ := (cone.domain z).mp zΩ
   have ext := (cone.elementary z u c X R zu hist.first src.1).extensional_l Z hw src.1 model
     (rf_ext_mem_l I Z.1 tr src)
-  obtain_dep ⟨B,F,_,b,V,tB,_,onto,bm,sm,_,_,_⟩ := fillₛ wc_smaps_l via []
-  obtain_dep ⟨C,_,target,_,_,_⟩ := it_limit_cone_l Z hw hist.diagram branch.subset system elem raw model bm.1 sm onto.2
-  obtain_dep ⟨β,T',Q',G',hβ,next,lin,steps,limits,models,legs,tip,bd⟩ :=
+  haveₛ⟨B,F,_,b,V,tB,_,onto,bm,sm,_,_,_⟩ := wc_smaps_l via []
+  haveₛ⟨C,_,target,_,_,_⟩ := it_limit_cone_l Z hw hist.diagram branch.subset system elem raw model bm.1 sm onto.2
+  haveₛ⟨β,T',Q',G',hβ,next,lin,steps,limits,models,legs,tip,bd⟩ :=
     co_history_add_limit_l Z hw lim hist.diagram hist.linear hist.steps hist.limits target
   have h : Co_trans_history_d Z ω z c κ J β T' Q' G' H := by
     refine_pack ⟨next,lin,(models z c).mpr (.inl hist.first),?_,steps,limits,?_⟩
     · intro i iβ
       rcases (hβ i).mp iβ with iΩ | eq
-      · obtain_dep ⟨a,D,S,ia,tD,m⟩ := hist.rows i iΩ
+      · haveₛ⟨a,D,S,ia,tD,m⟩ := hist.rows i iΩ
         balance via []
       · have e := Z.1.eq_of_same_members _ _ eq
         balance [e.symm]
     · intro i u iu
-      obtain_dep ⟨iΩ,k,sk⟩ := hist.filter_index i u iu
+      haveₛ⟨iΩ,k,sk⟩ := hist.filter_index i u iu
       exact ⟨(hβ i).mpr (.inl iΩ),k,sk⟩
-  obtain_dep ⟨j,zj⟩ := (target.domain z).mp zΩ
+  haveₛ⟨j,zj⟩ := (target.domain z).mp zΩ
   haveₛ root := target.elementary .. zj hist.first src.1
   chaseₛ [root.1] at κ as ⟨a,_,κa⟩
-  obtain_dep ⟨D,seq,values⟩ := co_critical_trace_l Z hist.diagram hist.first src.1 κX zero
+  haveₛ⟨D,seq,values⟩ := co_critical_trace_l Z hist.diagram hist.first src.1 κX zero
   have ord i a (ia : Rd_entry_d i a D) : M.IsOrdinal a := by
-    obtain_dep ⟨iΩ,f,zf,kf⟩ := (values i a).mp ia
-    obtain_dep ⟨b,U,S,ib,tu,mu⟩ := hist.rows i iΩ
+    haveₛ⟨iΩ,f,zf,kf⟩ := (values i a).mp ia
+    haveₛ⟨b,U,S,ib,tu,mu⟩ := hist.rows i iΩ
     exact (fillₛ hist.diagram.elementary via [hist.first, src.1, mu.1]).ordinal_l
       Z hw tr tu src mu kf oκ
-  obtain_dep ⟨hold,F,ran,un⟩ := co_critical_limit_l Z hw hist.diagram hist.linear hist.first src.1
+  haveₛ⟨hold,F,ran,un⟩ := co_critical_limit_l Z hw hist.diagram hist.linear hist.first src.1
     ⟨seq,fun i _ a ia => ord i a ia⟩ values hist.rows
     (fun i k f a x hf ia xa => by
       balance via []) target bm tB zj κa
   have val : a = Ω := Z.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro xa
-      obtain_dep ⟨c₀,cF,xc⟩ := (un x).mp xa
-      obtain_dep ⟨i,ic⟩ := (ran c₀).mp cF
-      obtain_dep ⟨iΩ,p,zp,pc⟩ := (values i c₀).mp ic
-      obtain_dep ⟨k,kΩ,ik,q,zq,qk⟩ := fixed i iΩ
-      obtain_dep ⟨u,iu⟩ := hist.leg_l Z kΩ (.inr ik)
-      obtain_dep ⟨b,U,S,ib,tU,mU⟩ := hist.rows i iΩ
-      obtain_dep ⟨d,D',R',kd,tD,mD⟩ := hist.rows k kΩ
+      haveₛ⟨c₀,cF,xc⟩ := (un x).mp xa
+      haveₛ⟨i,ic⟩ := (ran c₀).mp cF
+      haveₛ⟨iΩ,p,zp,pc⟩ := (values i c₀).mp ic
+      haveₛ⟨k,kΩ,ik,q,zq,qk⟩ := fixed i iΩ
+      haveₛ⟨u,iu⟩ := hist.leg_l Z kΩ (.inr ik)
+      haveₛ⟨b,U,S,ib,tU,mU⟩ := hist.rows i iΩ
+      haveₛ⟨d,D',R',kd,tD,mD⟩ := hist.rows k kΩ
       haveₛ first := hist.diagram.elementary via [hist.first, src.1, mU.1]
       haveₛ tail := hist.diagram.elementary via [mU.1, mD.1]
       haveₛ last := hist.diagram.elementary via [hist.first, src.1, mD.1]
@@ -293,7 +290,7 @@ theoremₛ co_generic_terminal_l ..
       have lk := last.1.1.1.2 κ l k (hist.diagram.comp z i k p u q zp iu zq κ c₀ l pc cl) qk
       exact lim.1.transitive k kΩ x (tail.ordinal_le_l Z hw tU tD mU mD (lk ▸ cl) (ord i c₀ ic) x xc)
     · intro xΩ
-      obtain_dep ⟨k,kΩ,xk,f,zf,kf⟩ := fixed x xΩ
+      haveₛ⟨k,kΩ,xk,f,zf,kf⟩ := fixed x xΩ
       exact (un x).mpr ⟨k,(ran k).mpr ⟨k,(values k k).mpr ⟨kΩ,f,zf,kf⟩⟩,xk⟩
   refine_pack ⟨j,B,β,T',Q',G',b,V,C,hβ,h,bd,tB,bm,target,(tip z j zΩ).mpr zj,zj,val ▸ κa,tip,?_,?_⟩
   · intro i iΩ

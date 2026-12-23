@@ -33,23 +33,23 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
       Rd_entry_d a b π ∧ Rd_entry_d X Y π ∧ Rd_entry_d T W π ∧ M.mem X P ∧ Vr_d P k.val X ∧
       M.TransitiveSet X ∧ M.CardinalLessOrEqual I X ω ∧ Smap_d I ω a b X Y j ∧
       M.IsRestrictionOf I j π X ∧ Rd_entry_d ω ω j ∧ (∀ i, ∃ x, Rd_entry_d x (v i) j) := by
-  obtain_dep ⟨b,W,low,cert⟩ := fillₛ zc_inaccessible_l via []
+  haveₛ⟨b,W,low,cert⟩ := zc_inaccessible_l via []
   let z : Fin 6 → M.Domain := fun i => [ω,κ,U,Y,b,W].get i
   let s : Fin (6+n) → M.Domain := Fin.addCases z v
   letₛ id := ⟪idₛ(ω)⟫ using I
-  obtain_dep ⟨B,finite,params₀⟩ := ZF.finite_params_l I Z hw s
+  haveₛ⟨B,finite,params₀⟩ := ZF.finite_params_l I Z hw s
   letₛ A := ⟪ω ∪ B⟫ with union
   have count := ZF.countable_union_two_l I Z hw ⟨id,hid.1⟩
     (ZF.finite_countable_l I Z hw finite) union
-  obtain_dep ⟨α,V,regular,_,rankV,hA⟩ := ZFC.v_regular_cover_l I hZFC hw A
+  haveₛ⟨α,V,regular,_,rankV,hA⟩ := ZFC.v_regular_cover_l I hZFC hw A
   have vt := v_transitive_l I rankV
-  obtain_dep ⟨d,S,mdl,bm⟩ := smdl_membership_l I Z ⟨A,hA⟩
+  haveₛ⟨d,S,mdl,bm⟩ := smdl_membership_l I Z ⟨A,hA⟩
   have top : Smem_d I d V S := ⟨mdl,bm⟩
-  obtain_dep ⟨C,d₀,S₀,P,F,π,c,R,_,cover,_,_,pt,collapse,size,inverse,high,map⟩ :=
+  haveₛ⟨C,d₀,S₀,P,F,π,c,R,_,cover,_,_,pt,collapse,size,inverse,high,map⟩ :=
     selem_hull_collapse_l hZFC hw vt top (vt A hA) count
   have preimage a (ha : M.mem a A) : ∃ x, Rd_entry_d x a π := by
     chaseₛ [collapse, collapse.function]
-  obtain_dep ⟨digits,fix⟩ := mem_embedding_fixed_l Z pt map.1
+  haveₛ⟨digits,fix⟩ := mem_embedding_fixed_l Z pt map.1
     (fun _ _ _ _ xx yy => map.member_l I Z hw high top xx yy) (hw.transitive (ZF.modelsKP Z))
     (fun i hi => preimage i ((union i).mpr (.inl hi)))
   have hull : Rf_hull_d Z ω ω [] s α V d S P c R π :=
@@ -58,18 +58,18 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   have param (i : Fin 6) : ∃ x, Rd_entry_d x (z i) π := by
     simpa only [s,Fin.addCases_left] using hull.params (Fin.castAdd n i)
   obtain ⟨ω₀,ww⟩ := param 0
-  obtain_dep ⟨k,kk⟩ := param 1
-  obtain_dep ⟨u,uu⟩ := param 2
-  obtain_dep ⟨X,xy⟩ := param 3
-  obtain_dep ⟨a,ab⟩ := param 4
-  obtain_dep ⟨T,tw⟩ := param 5
+  haveₛ⟨k,kk⟩ := param 1
+  haveₛ⟨u,uu⟩ := param 2
+  haveₛ⟨X,xy⟩ := param 3
+  haveₛ⟨a,ab⟩ := param 4
+  haveₛ⟨T,tw⟩ := param 5
   have ww' : Rd_entry_d ω₀ ω π := ww
   have ωω : Rd_entry_d ω ω π :=
     (hull.map.fixed_preimage_l Z hw hull.transitive hull.model hull.target ww' hull.fixed) ▸ ww'
   chaseₛ as hω : M.mem ω P
-  obtain_dep ⟨source,trans⟩ := hull.map.smem_preimage_l Z hw hull.transitive vt hull.model hull.target ab xy tw low
+  haveₛ⟨source,trans⟩ := hull.map.smem_preimage_l Z hw hull.transitive vt hull.model hull.target ab xy tw low
     (v_transitive_l I rank)
-  obtain_dep ⟨j,ret,cut⟩ := hull.restrict_l Z hw hω source.1 low.1 xy tw
+  haveₛ⟨j,ret,cut⟩ := hull.restrict_l Z hw hω source.1 low.1 xy tw
   chaseₛ as hX : M.mem X P
   have hXX := hull.transitive X hX
   obtainₛ f from hull.count
@@ -90,7 +90,7 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
     nm_measure_transitive_l Z.1 vt κV UV (fun _ h => v_subset_mem_l I rankV κV h) measure
   have m : Nm_measure_d k₀ u₀ := by
     transferₛ from ht via [smem_formula_l I top nv, map] using [uu, kk]
-  obtain_dep ⟨F₀,F₁,hF₀,hF₁,vrV,_⟩ := vr_source_l Z rankV regular.isLimitOrdinal
+  haveₛ⟨F₀,F₁,hF₀,hF₁,vrV,_⟩ := vr_source_l Z rankV regular.isLimitOrdinal
     (ZF.v_ordinal_height_l Z rankV reg.isCardinal.1 κV) rank
   have vr := (map.hierarchy_l Z hw pt vt high top kk xy).mpr
     ⟨F₀,F₁,hF₀,hF₁,fun x _ => vrV x⟩

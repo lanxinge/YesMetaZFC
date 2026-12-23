@@ -37,8 +37,8 @@ theoremₛ exists_code (hℳ left right) :
 
 theoremₛ code_unique (hℳ) {first second left right}
     (hFirst : Code ℳ first left right) (hSecond : Code ℳ second left right) : first = second := by
-  obtain_dep ⟨single, pair, hSingle, hPair, hFirst⟩ := hFirst
-  obtain_dep ⟨single', pair', hSingle', hPair', hSecond⟩ := hSecond
+  haveₛ⟨single, pair, hSingle, hPair, hFirst⟩ := hFirst
+  haveₛ⟨single', pair', hSingle', hPair', hSecond⟩ := hSecond
   have hS := single_unique hℳ hSingle hSingle'
   have hP := pair_unique hℳ hPair hPair'
   subst single'
@@ -49,7 +49,7 @@ theoremₛ code_unique (hℳ) {first second left right}
 theoremₛ code_intersection {output left right} (hCode : Code ℳ output left right)
     (element) :
     (∀ member, membership ℳ member output → membership ℳ element member) ↔ element = left := by
-  obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
+  haveₛ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
   constructor
   · intro h
     exact (hSingle element).mp (h single ((hOutput single).mpr (Or.inl rfl)))
@@ -61,7 +61,7 @@ theoremₛ code_intersection {output left right} (hCode : Code ℳ output left r
 theoremₛ code_union .. (hCode element) :
     (∃ member, membership ℳ member output ∧ membership ℳ element member) ↔
       element = left ∨ element = right := by
-  obtain_dep ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
+  haveₛ⟨single, pair, hSingle, hPair, hOutput⟩ := hCode
   constructor
   · rintro ⟨member, hMember, hElement⟩
     rcases (hOutput member).mp hMember with rfl | rfl

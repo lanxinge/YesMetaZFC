@@ -17,7 +17,7 @@ theoremₛ Tp_prefix_pull_d.measured_l {ω P Q F K g T R U x y}
   let kp := ZF.modelsKP z
   have test {N n E : M.Domain} (nw : M.mem n ω) :
       Td_section_test_d ω P Q R x N n E ↔ Td_section_test_d ω P Q T y N n E := by
-    obtain_dep ⟨s,t,fs,ft,sx,ty,st⟩ := fillₛ r.cut_l via []
+    haveₛ⟨s,t,fs,ft,sx,ty,st⟩ := r.cut_l via []
     have move {X : M.Domain} (dom : ∀ v, M.mem v X ↔ Fn0_d n P v) :
         Td_tag_section_d n Q X R s E ↔ Td_tag_section_d n Q X T t E :=
       forall_congr' fun v => iff_congr Iff.rfl (and_congr_right fun vX =>

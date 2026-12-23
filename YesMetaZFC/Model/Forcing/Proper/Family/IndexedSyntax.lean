@@ -23,8 +23,8 @@ theoremₛ ng_index_unique_l (hE : Extensional M) {ω δ F G X k i B R μ a j C 
     (hG : ∀ i R S, Entry_d M i R G → Entry_d M i S G → R = S)
     (h : Ng_index_d I ω δ F G X k i B R μ a) (h' : Ng_index_d I ω δ F G X k j C S ν d) :
     i = j ∧ B = C ∧ R = S ∧ μ = ν ∧ a = d := by
-  obtain_dep ⟨hi, hiB, hiR, hμ, l, f, s, hk, hs, ha⟩ := h
-  obtain_dep ⟨hj, hjC, hjS, hν, l', f', s', hk', hs', hd⟩ := h'
+  haveₛ⟨hi, hiB, hiR, hμ, l, f, s, hk, hs, ha⟩ := h
+  haveₛ⟨hj, hjC, hjS, hν, l', f', s', hk', hs', hd⟩ := h'
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hk hk'
   obtain ⟨rfl, rfl⟩ := fseq_end_unique_l I hE hs hs'
   have hBC := hF i B C hiB hjC

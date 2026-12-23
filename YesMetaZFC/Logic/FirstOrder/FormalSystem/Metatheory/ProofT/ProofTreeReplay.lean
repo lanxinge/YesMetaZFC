@@ -1,5 +1,6 @@
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ProofTreeCode
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.SyntaxCanonical
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 局部证明节点的类型安全重放
 
@@ -22,7 +23,7 @@ theoremₛ readHeader_value ..
     (h) : treeValue (SyntaxEncode.formula formula) = field code 1 := by
   unfold readHeader at h
   split at h
-  · obtain_dep ⟨input, hInput, hFormula⟩ := Option.bind_eq_some_iff.mp h
+  · haveₛ⟨input, hInput, hFormula⟩ := Option.bind_eq_some_iff.mp h
     rw [(fillₛ SyntaxDecode.formula_encode_of_decode via [])]
     balance [treeValue_of_decode]
   · cases h
@@ -37,7 +38,7 @@ theoremₛ HeaderProvable.use {T} {code} (h : HeaderProvable T code)
   have hLength := readHeader_length hRead
   unfold HeaderProvable at h
   rw [hLength, context_of_length] at h
-  obtain_dep ⟨actual, hActual, hProof⟩ := h
+  haveₛ⟨actual, hActual, hProof⟩ := h
   have hEq : actual = formula := Option.some.inj (hActual.symm.trans hRead)
   balance [hEq]
 
@@ -59,46 +60,46 @@ theoremₛ localCheck_sound .. (decoder code) (h : localCheck decoder code = tru
   have hRun := (localCheck_eq_true decoder code).mp h
   unfold localRun at hRun
   dsimp only at hRun
-  obtain_dep ⟨conclusion, hConclusion, hStep⟩ := Option.bind_eq_some_iff.mp hRun
+  haveₛ⟨conclusion, hConclusion, hStep⟩ := Option.bind_eq_some_iff.mp hRun
   refine ⟨conclusion, hConclusion, ?_⟩
   split at hStep
   · rename_i hTag
-    obtain_dep ⟨input, hInput, hRest⟩ := Option.bind_eq_some_iff.mp hStep
-    obtain_dep ⟨certificate, hCertificate, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨input, hInput, hRest⟩ := Option.bind_eq_some_iff.mp hStep
+    haveₛ⟨certificate, hCertificate, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     have hEq : certificate.1 = conclusion := (formulaEqual_eq_true _ _).mp (Option.some.inj hResult)
     exact hEq ▸ Provable.logical_axiom certificate.2
   · rename_i hTag
-    obtain_dep ⟨input, hInput, hRest⟩ := Option.bind_eq_some_iff.mp hStep
-    obtain_dep ⟨certificate, hCertificate, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨input, hInput, hRest⟩ := Option.bind_eq_some_iff.mp hStep
+    haveₛ⟨certificate, hCertificate, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     have hEq : Formula.fromSentence (axioms.sentence certificate) = conclusion :=
       (formulaEqual_eq_true _ _).mp (Option.some.inj hResult)
     exact hEq ▸ Provable.theory_axiom (axioms.sound certificate)
   · rename_i hTag
-    obtain_dep ⟨premise, hPremise, hRest⟩ := Option.bind_eq_some_iff.mp hStep
-    obtain_dep ⟨implication, hImplication, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨premise, hPremise, hRest⟩ := Option.bind_eq_some_iff.mp hStep
+    haveₛ⟨implication, hImplication, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     cases implication <;> try cases hResult
     rename_i antecedent consequent
-    obtain_dep ⟨hLeft, hRight⟩ := Bool.and_eq_true_iff.mp (Option.some.inj hResult)
+    haveₛ⟨hLeft, hRight⟩ := Bool.and_eq_true_iff.mp (Option.some.inj hResult)
     have hLeft := (formulaEqual_eq_true _ _).mp hLeft
     have hRight := (formulaEqual_eq_true _ _).mp hRight
     have hP := (children (field code 2) (by simp [childCodes, hTag])).use hPremise
     have hQ := (children (field code 3) (by simp [childCodes, hTag])).use hImplication
     exact hRight ▸ Provable.modus_ponens (hLeft ▸ hP) hQ
   · rename_i hTag
-    obtain_dep ⟨premise, hPremise, hResult⟩ := Option.bind_eq_some_iff.mp hStep
+    haveₛ⟨premise, hPremise, hResult⟩ := Option.bind_eq_some_iff.mp hStep
     have hEq := (formulaEqual_eq_true _ _).mp (Option.some.inj hResult)
     have hP := (children (field code 2) (by simp [childCodes, hTag])).use hPremise
     exact hEq ▸ Provable.forall_generalization (σ := signature) (T := T)
       (free := List.replicate (field code 0) SetSort.set) (sort := SetSort.set) (formula := premise) hP
   · rename_i hTag
-    obtain_dep ⟨premise, hPremise, hResult⟩ := Option.bind_eq_some_iff.mp hStep
+    haveₛ⟨premise, hPremise, hResult⟩ := Option.bind_eq_some_iff.mp hStep
     have hEq := (formulaEqual_eq_true _ _).mp (Option.some.inj hResult)
     have hP := (children (field code 2) (by simp [childCodes, hTag])).use hPremise
     exact Provable.free_strengthening (sort := SetSort.set) (hEq ▸ hP)
   · rename_i hTag
-    obtain_dep ⟨trees, hTrees, hRest⟩ := Option.bind_eq_some_iff.mp hStep
-    obtain_dep ⟨args, hArgs, hRest⟩ := Option.bind_eq_some_iff.mp hRest
-    obtain_dep ⟨premise, hPremise, hResult⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨trees, hTrees, hRest⟩ := Option.bind_eq_some_iff.mp hStep
+    haveₛ⟨args, hArgs, hRest⟩ := Option.bind_eq_some_iff.mp hRest
+    haveₛ⟨premise, hPremise, hResult⟩ := Option.bind_eq_some_iff.mp hRest
     have hEq := (formulaEqual_eq_true _ _).mp (Option.some.inj hResult)
     have hP := (children (field code 4) (by simp [childCodes, hTag])).use hPremise
     exact hEq ▸ Provable.free_substitution (SyntaxDecode.substitution args) hP

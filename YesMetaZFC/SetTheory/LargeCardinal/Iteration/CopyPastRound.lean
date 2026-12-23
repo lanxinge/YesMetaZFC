@@ -24,7 +24,7 @@ theoremₛ Ic_history_d.archive_agree_l
     (common : Ic_common_d I X R N S L l V W D t) :
     ∃ φ, Ic_agree_d I X R A π N S B σ L l φ V W D t := by
   have support := (levels k L).mpr ⟨p,κ,F,move,payload⟩
-  obtain_dep ⟨l₀,φ,V₀,W₀,D₀,t₀,c₀,d₀,R₀,S₀,qc₀,qd₀,mx₀,mn₀,agree⟩ :=
+  haveₛ⟨l₀,φ,V₀,W₀,D₀,t₀,c₀,d₀,R₀,S₀,qc₀,qd₀,mx₀,mn₀,agree⟩ :=
     (fillₛ hist.past via []).active_l (lf.2 k) support
   have ec := qf.2 k c₀ c qc₀ qc
   have ed := qf.2 n d₀ d qd₀ qd
@@ -32,10 +32,10 @@ theoremₛ Ic_history_d.archive_agree_l
   have eR := (smdl_unique_l I mx₀ mx).2
   have eS := (smdl_unique_l I mn₀ mn).2
   subst R₀ S₀
-  obtain_dep ⟨c',qc',_,row⟩ := hist.row_l hZF old
+  haveₛ⟨c',qc',_,row⟩ := hist.row_l hZF old
   have ec := qf.2 k c' c qc' qc
   subst c'
-  obtain_dep ⟨R',_,_,_,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
+  haveₛ⟨R',_,_,_,_,_,mx',ma,_,_,_,_,_,_,map⟩ := row
   have eR := (smdl_unique_l I mx' mx).2
   subst R'
   balance via [agree.common_unique_l hZF common hω mx ma map ext]
@@ -80,7 +80,7 @@ theoremₛ ic_copy_past_l
     Ic_round_d hZF ω (fun i => [n,m,T,Q,G,E,N,R,χ].get i)
       (fun i => [m,θ,T₁,Q₁,G₁,E₁,P,Rp,l].get i) := by
   intro H ST QT GT ⟨hn,Λ,lf,levels,hist,B,σ,u,U,β,top,bound⟩
-  obtain_dep ⟨m₀,sm,hmω⟩ := tree.omega.1.2 n hn
+  haveₛ⟨m₀,sm,hmω⟩ := tree.omega.1.2 n hn
   have em := sm.eq hZF.1 hm
   subst m₀
   have hk := (tree.diagram.model_domain k).mpr ⟨c,parent⟩
@@ -89,20 +89,20 @@ theoremₛ ic_copy_past_l
     · exact lt
     · have eq := hZF.1.eq_of_same_members k n eq
       subst k
-      obtain_dep ⟨r,hr,sr⟩ := (tree.move_domain n).mp ⟨p₀,oldMove⟩
+      haveₛ⟨r,hr,sr⟩ := (tree.move_domain n).mp ⟨p₀,oldMove⟩
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) m (sr.eq hZF.1 hm ▸ hr)).elim
-  obtain_dep ⟨c',X',A,π,z,Z,α,old,qc,_,row⟩ := hist.at_l hZF hk
+  haveₛ⟨c',X',A,π,z,Z,α,old,qc,_,row⟩ := hist.at_l hZF hk
   have ec := tree.diagram.model_function.2 k c' c qc parent
   subst c'
-  obtain_dep ⟨Rx',_,_,_,_,_,mx',_,_,_,_,_,_,_,left⟩ := row
-  obtain_dep ⟨eX,eR⟩ := smdl_unique_l I mx' mx
+  haveₛ⟨Rx',_,_,_,_,_,mx',_,_,_,_,_,_,_,left⟩ := row
+  haveₛ⟨eX,eR⟩ := smdl_unique_l I mx' mx
   subst X' Rx'
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, right⟩ := hist.row_l hZF top
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, right⟩ := hist.row_l hZF top
   have ext : Rf_ext_d I N R := fun x hx y hy same => congrArg Subtype.val
     (hN.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => same z.val z.property))
   obtain ⟨η,agree⟩ := hist.archive_agree_l hZF tree.omega tree.diagram.model_function lf levels
     old top lt parent current mx mn ext oldMove oldPayload past
-  obtain_dep ⟨D,hA,hB,rA,rB,_,hU⟩ := agree.work
+  haveₛ⟨D,hA,hB,rA,rB,_,hU⟩ := agree.work
   have square x x' y (xx : Rd_entry_d x x' σ) (xy : Rd_entry_d x y ks) : Rd_entry_d y x' π := by
     have yx := (inverse x y).mp xy
     chaseₛ [left.1, ((past.carrier y).mp (past.injection.1.input_mem_of_pairMember yx)).1] at y as ⟨y',_,yy⟩
@@ -116,7 +116,7 @@ theoremₛ ic_copy_past_l
       exact ⟨x,(carrier x).mpr ⟨hx,(past.image x).mpr ⟨y,hd,yx⟩⟩,(inverse x y).mpr yx⟩
     · rintro ⟨x,_,xy⟩
       exact ((past.carrier y).mp (by chaseₛ [past.injection.1])).2
-  obtain_dep ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,_,hist₁,rows,codes,maps,last,bnd,_⟩ :=
+  haveₛ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,_,hist₁,rows,codes,maps,last,bnd,_⟩ :=
     hist.copy_original_cert_l hZFC mx mn hN U₀ w ξ ℓ e β₀ X₀ K₀ jN δ R₀ data
       numbers source rank height loc quality hU hA rA rB agree.limit square image small common
       tree hn hm next extension parent current target edge move payload lf levels old top bound above

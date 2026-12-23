@@ -37,7 +37,7 @@ theoremₛ ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConventi
       exact ⟨y, (hS y).mpr ⟨x, hxy⟩, hxy⟩
     · obtain ⟨x, hxy⟩ := (hS y).mp hy
       chaseₛ
-  obtain_dep ⟨R, a, _, ho, ht⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hθ.1 hs
+  haveₛ⟨R, a, _, ho, ht⟩ := ZF.exists_membershipWellOrderType_of_subsetOrdinal hZF I hθ.1 hs
   have ha := ht.isOrdinal hZF I ho
   have eq : M.Equinumerous I P a := (show M.Equinumerous I P S from ⟨F, hf⟩).trans hZF I (ht.equinumerous hZF I ho)
   rcases ha.trichotomy hZF.1 hθ.1 (KP.difference_exists_d (ZF.modelsKP hZF))

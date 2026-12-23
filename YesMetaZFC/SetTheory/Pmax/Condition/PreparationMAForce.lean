@@ -42,7 +42,7 @@ theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I 
     let L := smdl_structure_l I (R := S) src.1.2.1
     ∃ s : Fin 2 → L.Domain, (∀ i, Check_d L b (v i) (s i)) ∧
       Forces_d L Q R Q co_prepared_ma_m ⟨s,fun _ => Q⟩ b := by
-  obtain_dep ⟨s,check⟩ := Classical.axiomOfChoice (fun i =>
+  haveₛ⟨s,check⟩ := Classical.axiomOfChoice (fun i =>
     co_slice_check_l CM hw reg.isLimitOrdinal wχ hH src bQ (v i))
   obtainₛ μ from ng_name_exists_l M Z Q.val H
   let ρ : Env M 11 := ⟨fun i => [(v 0).val,(v 1).val,η,χ,H,Q.val,R.val,b.val,μ,(s 0).val,(s 1).val].get i,
@@ -60,13 +60,13 @@ theoremₛ co_preparation_ma_force_l {η χ H c S} (reg : M.IsRegularCardinal I 
       (hx : ∀ i, Qval_d N (σ.bound 5) (σ.bound 6) (σ.bound 5) U ((f i).eval σ) (ξ.bound i)) :
       Formula.satisfies ξ φ := by
     let In := kp_pair_l (ZF.modelsKP ZN)
-    obtain_dep ⟨hw,rχ,wχ,hH,qH,data,hμ,cw,cκ,sw,sκ⟩ := (co_levy_slice_data_sat_l In CN.1 σ t).mp premise
+    haveₛ⟨hw,rχ,wχ,hH,qH,data,hμ,cw,cκ,sw,sκ⟩ := (co_levy_slice_data_sat_l In CN.1 σ t).mp premise
     let E := extension_l N ZN (σ.bound 5) (σ.bound 6) (σ.bound 5) U
     let Y := ξ.bound 0
-    obtain_dep ⟨e,ev,ef,ei⟩ := check_map_l ord ZN g bu
+    haveₛ⟨e,ev,ef,ei⟩ := check_map_l ord ZN g bu
     have get := ng_value_l ord ZN g hμ (hx 0)
-    obtain_dep ⟨rc,layer⟩ := h_generic_l ord CN g hw rχ wχ hH qH bu e ei ef ev get
-    obtain_dep ⟨w,k,a,gw,gk,_,wo,_,succ,_,ma⟩ := co_levy_ma_order_extension_l CN data ord g
+    haveₛ⟨rc,layer⟩ := h_generic_l ord CN g hw rχ wχ hH qH bu e ei ef ev get
+    haveₛ⟨w,k,a,gw,gk,_,wo,_,succ,_,ma⟩ := co_levy_ma_order_extension_l CN data ord g
     have ew : w = e (σ.bound 0) := gw.unique_l ord ZN g ⟨σ.bound 7,σ.bound 9,bu,cw,ev _ _ cw⟩
     have xw : ξ.bound 1 = w := (qval_unique_l (hx 1) (ev _ _ cw)).trans ew.symm
     have xk : ξ.bound 2 = k := Gval_d.unique_l ord ZN g ⟨σ.bound 7,σ.bound 10,bu,cκ,hx 2⟩ gk

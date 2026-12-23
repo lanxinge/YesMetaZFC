@@ -44,9 +44,9 @@ theoremₛ l_model_full_collection_l (hZF) {n} (φ : BinarySchema n)
     obtainₛ y from ht z hx
     exact ⟨y.val, (hψ x y.val).mpr ⟨y.property, (tr z y).mp hy⟩⟩)
   obtainₛ D from jl_trace_l hZF B
-  obtain_dep ⟨a, Y, ha, hy⟩ := l_bound_l hM (fun x hx => ((hD x).mp hx).2)
+  haveₛ⟨a, Y, ha, hy⟩ := l_bound_l hM (fun x hx => ((hD x).mp hx).2)
   refine ⟨⟨Y, l_layer_l hM ha⟩, fun x hx => ?_⟩
-  obtain_dep ⟨y, hyB, hp⟩ := hB x.val hx
+  haveₛ⟨y, hyB, hp⟩ := hB x.val hx
   have hp := (hψ x.val y).mp hp
   exact ⟨⟨y, hp.1⟩, hy y ((hD y).mpr ⟨hyB, hp.1⟩), (tr x ⟨y, hp.1⟩).mpr hp.2⟩
 
@@ -75,7 +75,7 @@ theoremₛ l_model_power_l (hZF : M.Models ZF)
     ⟨fun h y hy => h ⟨y, l_transitive_l hM x.property hy⟩ hy, fun h y hy => h y.val hy⟩
   obtainₛ P, hp := ⟪𝒫(X.val)⟫
   obtain ⟨D, hd⟩ := jl_trace_l hZF P
-  obtain_dep ⟨a, U, ha, hu⟩ := l_bound_l hM (fun x hx => ((hd x).mp hx).2)
+  haveₛ⟨a, U, ha, hu⟩ := l_bound_l hM (fun x hx => ((hd x).mp hx).2)
   let W : N.Domain := ⟨U, l_layer_l hM ha⟩
   let φ : Delta0UnarySchema 1 := { code := closedₛ set! (x y) ⟪x ⊆ y⟫, delta0 := deltaₛ .atom _ _ _ }
   let ρ := rd_seed_env_l (M := N) X

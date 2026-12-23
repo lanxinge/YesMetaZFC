@@ -56,28 +56,28 @@ private theoremₛ Dj_prepared_d.not_all_low_l {D X U α L Q G R H}
   have seq : Dj_critical_seq_d k ω s c := by
     refine ⟨D,X,U,code,?_⟩
     intro i iw
-    obtain_dep ⟨a,Y,V,_,_,tip⟩ := h.at_l (up i iw)
+    haveₛ⟨a,Y,V,_,_,tip⟩ := h.at_l (up i iw)
     exact ⟨a,Y,V,h.iterate_l Z tip,(cut.2 i a).mpr ⟨iw,tip.1⟩⟩
   have fn : Fn0_d ω η c := fn0_of_function_l k
     ⟨cut.isSetFunction h.index_function,cut.isDomainOf h.index_domain up,by
       chaseₛ [h.index_domain, cut]⟩
   haveₛ cb := prep.critical_sequence_l via []
-  obtain_dep ⟨z,zero,zw⟩ := hw.1.1
+  haveₛ⟨z,zero,zw⟩ := hw.1.1
   have lw : M.IsLimitOrdinal ω := ⟨hw.isOrdinal k,⟨z,zw⟩,fun i iw =>
     (hw.1.2 i iw).imp fun _ q => ⟨q.2,q.1.predecessor_mem⟩⟩
-  obtain_dep ⟨d,Y,V,_,_,tip⟩ := h.at_l wa
+  haveₛ⟨d,Y,V,_,_,tip⟩ := h.at_l wa
   have stage := (h.stages _ _ _ _ _ _ tip).1
   have db : M.mem d B := by
     have eb := top.src_l et
     rcases KP.ordinal_trichotomy_l k stage.ordinal lim.1 with eq | lt | gt
     · exact eq.symm ▸ eb
     · balance [top.trans]
-    obtain_dep ⟨i,a,iw,ia,ea⟩ := (h.index_limit_l Z lw tip.1 η).mp gt
+    haveₛ⟨i,a,iw,ia,ea⟩ := (h.index_limit_l Z lw tip.1 η).mp gt
     exact (KP.mem_irrefl_d k η (lim.1.transitive a (low i iw a ia) η ea)).elim
-  obtain_dep ⟨_,_,root⟩ := h.root_at_l ⟨ω,wa⟩ zero
+  haveₛ⟨_,_,root⟩ := h.root_at_l ⟨ω,wa⟩ zero
   have wd := ordinal_down_l k lw.1 stage.ordinal
     (ra_limit_omega_l Z hw (h.stages _ _ _ _ _ _ root).1.limit_l) (h.index_lt_l Z zw root.1 tip.1)
-  obtain_dep ⟨_,level⟩ := h.tail_level_l Z sub lw tip cut
+  haveₛ⟨_,level⟩ := h.tail_level_l Z sub lw tip cut
   obtain ⟨tail,restore⟩ := fillₛ lr_move_rules_l via []
   let r : N.Domain := ⟨c,cb⟩
   let b : N.Domain := ⟨d,db⟩
@@ -87,12 +87,12 @@ private theoremₛ Dj_prepared_d.not_all_low_l {D X U α L Q G R H}
 
 /-- 选择最早的一站，此前的全部临界点都仍能作为低序数参数。 -/
 theoremₛ Dj_prepared_d.finite_move_l : ∃ n d X U, Dj_moved_d k ω η s n d X U := by
-  obtain_dep ⟨D,X,U,code,m⟩ := first.1.mouse_l
-  obtain_dep ⟨α,L,Q,G,R,H,step,h⟩ := m.2.1.at_l (hw.isOrdinal k)
+  haveₛ⟨D,X,U,code,m⟩ := first.1.mouse_l
+  haveₛ⟨α,L,Q,G,R,H,step,h⟩ := m.2.1.at_l (hw.isOrdinal k)
   have wa := step.predecessor_mem
   obtainₛ A,readA := ⟪i ∈ ω | ∃ a, rd_entry0_sat_l(i,a,R) ∧ η ⊆ a⟫
   have below {i a} (iw : M.mem i ω) (ia : Rd_entry_d i a R) (out : ¬ M.mem i A) : M.mem a η := by
-    obtain_dep ⟨_,_,_,_,tip⟩ := h.at_index_l ia
+    haveₛ⟨_,_,_,_,tip⟩ := h.at_index_l ia
     have oa := (h.stages _ _ _ _ _ _ tip).1.ordinal
     have no (sub : M.MemberSubset η a) := out ((readA i).mpr ⟨iw,a,ia,sub⟩)
     rcases KP.ordinal_trichotomy_l k oa lim.1 with eq | lt | gt
@@ -104,13 +104,13 @@ theoremₛ Dj_prepared_d.finite_move_l : ∃ n d X U, Dj_moved_d k ω η s n d X
     intro none
     exact prep.not_all_low_l C hw top no read wm reg lim front first et st miss code m.2.2.1 h wa
       fun i iw a ia => below iw ia fun hi => none ⟨i,hi⟩
-  obtain_dep ⟨n,na,least⟩ := KP.mem_minimal_exists_d k ne
-  obtain_dep ⟨nw,d,nd,high⟩ := (readA n).mp na
-  obtain_dep ⟨Y,V,_,_,tip⟩ := h.at_index_l nd
+  haveₛ⟨n,na,least⟩ := KP.mem_minimal_exists_d k ne
+  haveₛ⟨nw,d,nd,high⟩ := (readA n).mp na
+  haveₛ⟨Y,V,_,_,tip⟩ := h.at_index_l nd
   refine ⟨n,d,Y,V,nw,⟨D,X,U,code,h.iterate_l Z tip⟩,high,?_⟩
   intro i a T W inf pos
   have iw := (hw.isOrdinal k).transitive n nw i inf
-  obtain_dep ⟨b,P,F,_,_,here⟩ := h.at_l (h.diagram.order.ordinal.transitive ω wa i iw)
+  haveₛ⟨b,P,F,_,_,here⟩ := h.at_l (h.diagram.order.ordinal.transitive ω wa i iw)
   have station : Dj_mouse_at_d k s i b P F := ⟨D,X,U,code,h.iterate_l Z here⟩
   exact (station.unique_l Z pos).1 ▸ below iw here.1 (fun ia => least i ia inf)
 

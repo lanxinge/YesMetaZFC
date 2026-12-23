@@ -33,10 +33,10 @@ theoremₛ Ra_fw_local_d.witness_l (Z : M.Models ZF) {ω W c U R u a i s x} (hw 
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   let ow := hw.isOrdinal k
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
-  obtain_dep ⟨v, _, vn, n, nv, b, bv, l, lv, L, _, F, _, E, _, D, _, H, _, t, _, r, _, m, _, P, _, G, _, space, h⟩ := h
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
+  haveₛ⟨v, _, vn, n, nv, b, bv, l, lv, L, _, F, _, E, _, D, _, H, _, t, _, r, _, m, _, P, _, G, _, space, h⟩ := h
   have vw : M.mem v ω := (hw'.eq_l Z.1 hw) ▸ (nat v).mpr vn
-  obtain_dep ⟨_, hS, aF, hr, program, _, eval, env, truth⟩ := h
+  haveₛ⟨_, hS, aF, hr, program, _, eval, env, truth⟩ := h
   have prog : Fb_program_d k ω b l L F := ⟨ow.transitive v vw b bv, ow.transitive v vw l lv, program.2.2⟩
   obtainₛ J from ZF.fseq_space_exists_l I Z hw U
   have valid : Fw_cert_d k ω U R J u a i s x n b l L F E D H t r :=
@@ -55,24 +55,24 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
   let ow := hw.isOrdinal k
   have cl := (ja_value_closed_l K oa hC).1
   have tr := ja_value_trans_l K hC
-  obtain_dep ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', wnat⟩ := KPi.exists_omega_l K
   have nat j : M.mem j ω ↔ KP.N0_d j := (hw'.eq_l Z.1 hw) ▸ wnat j
   have nt j (h : M.mem j ω) := ja_natural_mem_l Z hC hU ((nat j).mp h)
-  obtain_dep ⟨n, f, g, nw, sf, fill, upd, truth⟩ := p
+  haveₛ⟨n, f, g, nw, sf, fill, upd, truth⟩ := p
   have gn := upd.function_l I (fill.function_l I sf hu) hi hx
   have code : ∃ l F r, Sformula_d I ω a l F r := by
     balance via [truth]
-  obtain_dep ⟨l, F, r, aF, hF, hr⟩ := code
-  obtain_dep ⟨b, bw, bound⟩ := sbound_exists_l I Z hw hF
-  obtain_dep ⟨p, pa, fp⟩ := (kpair_union_l M aF F).mpr (.inl rfl)
+  haveₛ⟨l, F, r, aF, hF, hr⟩ := code
+  haveₛ⟨b, bw, bound⟩ := sbound_exists_l I Z hw hF
+  haveₛ⟨p, pa, fp⟩ := (kpair_union_l M aF F).mpr (.inl rfl)
   have fC := tr p (tr a ha p pa) F fp
-  obtain_dep ⟨L, lC, range⟩ := cl.exists_l k .range fC fC fC
+  haveₛ⟨L, lC, range⟩ := cl.exists_l k .range fC fC fC
   have pf : Fn0_d l L F := fn0_of_function_l k ⟨hF.2.1.2.1, hF.2.1.2.2, fun j hj => by
-    obtain_dep ⟨o, jo⟩ := (hF.2.1.2.2 j).mp hj
+    haveₛ⟨o, jo⟩ := (hF.2.1.2.2 j).mp hj
     exact ⟨o, (range o).mpr ⟨j, jo⟩, jo⟩⟩
   haveₛ program := fb_program_of_l via [bw]
-  obtain_dep ⟨E, D, H, eC, dC, hH, space, eval⟩ := ja_fv_eval_l Z hw oa hC hU hR program
-  obtain_dep ⟨m, P, G, mC, pC, gC, cert⟩ := rd_finite_space_cert_l Z hw cl nt hU
+  haveₛ⟨E, D, H, eC, dC, hH, space, eval⟩ := ja_fv_eval_l Z hw oa hC hU hR program
+  haveₛ⟨m, P, G, mC, pC, gC, cert⟩ := rd_finite_space_cert_l Z hw cl nt hU
     (fun _ h => ja_finite_space_l Z hw oa hC hU h) bw space
   obtainₛ E₀, space₀ := ⟪ω ⟶ U⟫ using I
   obtainₛ t, cut := ⟪g ↾ b⟫ using I
@@ -87,13 +87,13 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
     ((space₀ g).mpr gn) ((space t).mpr tf) agree).mp val
   have at' := (eval.truth_l Z hw program space hr).mpr val'
   have upper {a b} (aw : M.mem a ω) (bw : M.mem b ω) : ∃ v, M.mem v ω ∧ M.mem a v ∧ M.mem b v := by
-    obtain_dep ⟨m, max⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw bw
-    obtain_dep ⟨v, hv, vw⟩ := hw.1.2 m (max.mem aw bw)
+    haveₛ⟨m, max⟩ := Structure.IsOrdinalMaximum.exists_of_mem Z.1 ow aw bw
+    haveₛ⟨v, hv, vw⟩ := hw.1.2 m (max.mem aw bw)
     exact ⟨v, vw,
       (hv a).mpr (max.left_mem_or_eq.elim Or.inl (fun e => .inr (e ▸ fun _ => Iff.rfl))),
       (hv b).mpr (max.right_mem_or_eq.elim Or.inl (fun e => .inr (e ▸ fun _ => Iff.rfl)))⟩
-  obtain_dep ⟨v, vw, nv, bv⟩ := upper nw bw
-  obtain_dep ⟨q, qw, vq, lq⟩ := upper vw hF.1
+  haveₛ⟨v, vw, nv, bv⟩ := upper nw bw
+  haveₛ⟨q, qw, vq, lq⟩ := upper vw hF.1
   have nq := (ow.mem qw).transitive v vq n nv
   have bq := (ow.mem qw).transitive v vq b bv
   have check : Fw_cert_d k q U R E u a i s x n b l L F E D H t r :=
@@ -101,8 +101,8 @@ theoremₛ ja_fw_local_l (Z) {ω A α C c U R u a i s x} (hw)
       ⟨fun _ h => h, fun f _ => (space f).trans ⟨fn0_of_function_l k, fn0_function_l k⟩⟩, eval, env, at'⟩
   let Ls : List {v // M.mem v C} := [⟨q, nt q qw⟩, ⟨L, lC⟩, ⟨F, fC⟩, ⟨E, eC⟩, ⟨D, dC⟩,
     ⟨H, hH⟩, ⟨t, tC⟩, ⟨r, nt r (ow.transitive l hF.1 r hr)⟩, ⟨m, mC⟩, ⟨P, pC⟩, ⟨G, gC⟩]
-  obtain_dep ⟨V, vc, tv, uv⟩ := ja_transitive_enclosure_l Z hC hU
-  obtain_dep ⟨W, wC, _, _, inside⟩ := rd_finite_enclosed_l k cl vc tv (Ls.map Subtype.val) (by
+  haveₛ⟨V, vc, tv, uv⟩ := ja_transitive_enclosure_l Z hC hU
+  haveₛ⟨W, wC, _, _, inside⟩ := rd_finite_enclosed_l k cl vc tv (Ls.map Subtype.val) (by
     intro v hv
     obtain ⟨j, _, rfl⟩ := List.mem_map.mp hv
     exact ja_transitive_enclosure_l Z hC j.property)

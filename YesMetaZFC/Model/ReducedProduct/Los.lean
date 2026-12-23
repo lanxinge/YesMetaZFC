@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Filter.Logic
 import YesMetaZFC.Model.FirstOrder.Morphism
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Germ
 /-! # 滤子模下的依赖截面商
@@ -143,8 +144,8 @@ theoremₛ assignment_surjective_m (h) {ss}
   induction ss with
   | nil => exact ⟨Assignment.empty, fun i => nomatch i⟩
   | cons s ss ih =>
-      obtain_dep ⟨b, hb⟩ := ih (fun i => a (.there i))
-      obtain_dep ⟨c, hc⟩ := Germ_l.exists_rep_l U (A := fun i => (ℳ i).Carrier s) (a .here)
+      haveₛ⟨b, hb⟩ := ih (fun i => a (.there i))
+      haveₛ⟨c, hc⟩ := Germ_l.exists_rep_l U (A := fun i => (ℳ i).Carrier s) (a .here)
       refine ⟨Assignment.push c b, ?_⟩
       intro t i
       cases i with
@@ -154,8 +155,8 @@ theoremₛ assignment_surjective_m (h) {ss}
 /-- 任意有限商环境都有截面环境，故 Łoś 接口覆盖全部商结构参数。 -/
 theoremₛ env_surjective_m (h) {b f} (ρ : Env (structure_m ℳ U h) b f) :
     ∃ τ : Env (product_m ℳ h) b f, τ.map (quotient_m ℳ U h).map = ρ := by
-  obtain_dep ⟨a, ha⟩ := assignment_surjective_m ℳ U h ρ.boundVal
-  obtain_dep ⟨b, hb⟩ := assignment_surjective_m ℳ U h ρ.freeVal
+  haveₛ⟨a, ha⟩ := assignment_surjective_m ℳ U h ρ.boundVal
+  haveₛ⟨b, hb⟩ := assignment_surjective_m ℳ U h ρ.freeVal
   exact ⟨⟨a, b⟩, Env.ext ha hb⟩
 
 end YesMetaZFC.Logic.FirstOrder.ReducedProduct
@@ -205,10 +206,10 @@ theoremₛ witness_of_choice_m (hC : Choice_m ℳ) (h) : Witness_m ℳ U h := by
   obtain ⟨d⟩ := h s
   have he (i : I) : ∃ a, (∃ b, P i b) → P i a := by
     rcases Classical.em (∃ a, P i a) with hi | hi
-    · obtain_dep ⟨a, ha⟩ := hi
+    · haveₛ⟨a, ha⟩ := hi
       exact ⟨a, fun _ => ha⟩
     · exact ⟨d i, fun ha => False.elim (hi ha)⟩
-  obtain_dep ⟨a, ha⟩ := hC s (fun i a => (∃ b, P i b) → P i a) he
+  haveₛ⟨a, ha⟩ := hC s (fun i a => (∃ b, P i b) → P i a) he
   exact ⟨a, U.upward hφ (fun i hi => ha i hi)⟩
 
 theoremₛ los_m (h) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U h)
@@ -251,7 +252,7 @@ theoremₛ los_m (h) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U h)
         intro a ha
         exact U.upward ((k a).mp ha) (fun i hi => ⟨a i, hi⟩)
       · intro hφ
-        obtain_dep ⟨a, ha⟩ := hW φ ρ hφ
+        haveₛ⟨a, ha⟩ := hW φ ρ hφ
         exact ⟨Germ_l.class_l U a, (k a).mpr ha⟩
   | forallE s φ ih =>
       have k (a : (i : I) → (ℳ i).Carrier s) :
@@ -265,7 +266,7 @@ theoremₛ los_m (h) (hU : U.IsUltrafilter) (hW : Witness_m ℳ U h)
         intro hn
         have hn := (U.neg_iff_l hU _).mpr hn
         have he := U.upward hn (fun _ hi => Classical.not_forall.mp hi)
-        obtain_dep ⟨a, ha⟩ := hW (.neg φ) ρ he
+        haveₛ⟨a, ha⟩ := hW (.neg φ) ρ he
         exact (U.neg_iff_l hU _).mp ha ((k a).mp (hφ (Germ_l.class_l U a)))
       · intro hφ a
         refine Germ_l.induction_l U (A := fun i => (ℳ i).Carrier s)
@@ -281,7 +282,7 @@ theoremₛ los_iff_witness_m (h hU) :
       Witness_m ℳ U h := by
   refine ⟨?_, fun hW => los_m ℳ U h hU hW⟩
   intro hL b f s φ ρ hφ
-  obtain_dep ⟨a, ha⟩ := (hL (.existsE s φ) ρ).mpr hφ
+  haveₛ⟨a, ha⟩ := (hL (.existsE s φ) ρ).mpr hφ
   revert ha
   refine Germ_l.induction_l U (A := fun i => (ℳ i).Carrier s)
     (P := fun a => Formula.satisfies ((ρ.map (quotient_m ℳ U h).map).pushBound a) φ →

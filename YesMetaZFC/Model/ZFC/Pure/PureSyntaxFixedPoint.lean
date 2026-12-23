@@ -75,7 +75,7 @@ theoremₛ equation (hℳ) (kind : Kind) (depth length code : Carrier ℳ) :
   apply (body_correct hℳ _ _).trans
   constructor
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
-    obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ
+    haveₛ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ
       (first := kind) (second := other) (d := depth) (l := length) (c := code)
       (d' := d) (l' := l) (c' := c) hEqual
     exact hCondition

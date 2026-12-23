@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ideal.Precipitous
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 用有界递归构造实际可数细化分割列 -/
 namespace YesMetaZFC.SetTheory.Ideal
@@ -37,7 +38,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
   classical
   let I := kp_pair_l kp
   have ow := hw.isOrdinal kp
-  obtain_dep ⟨ν,t,oν,ft,onto⟩ := enum P
+  haveₛ⟨ν,t,oν,ft,onto⟩ := enum P
   letₛ R := ⟪p ∈ (ω ×ₖ ω as P₀) | ∃ i ∈ ω, ∃ j ∈ ω, kpair0_sat_l(p, i, j) ∧ i ∈ j⟫ via₀ kp
   have edge i j : Rd_entry_d i j R ↔ M.mem i ω ∧ M.mem j ω ∧ M.mem i j := by
     constructor
@@ -48,7 +49,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact ⟨p, hp, (hR p).mpr ⟨(hP₀ p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
   have wf : Wf_rel_d ω R := by
     intro A _ h
-    obtain_dep ⟨i,hi,least⟩ := KP.mem_minimal_exists_d kp h
+    haveₛ⟨i,hi,least⟩ := KP.mem_minimal_exists_d kp h
     exact ⟨i,hi,fun j hj e => least j hj ((edge j i).mp e).2.2⟩
   have partition {E} (sub : M.MemberSubset E Q)
       (d : ∀ B, M.mem B Q → M.MemberSubset B S → ∃ a, M.mem a E ∧ M.MemberSubset a B) :
@@ -72,30 +73,30 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
           fun V nV => hH.1.2 n E V nE nV ▸ s⟩
       by_cases h : ∃ i, M.mem i ω ∧ ∃ V,
           M.SuccessorOf n i ∧ Rd_entry_d i V G ∧ Id_part_d D J S V
-      · obtain_dep ⟨i,hi,V,s,iv,p⟩ := h
+      · haveₛ⟨i,hi,V,s,iv,p⟩ := h
         letₛ C := ⟪a ∈ E | ∃ b ∈ V, a ⊆ b⟫ via sep with cut
         have dC B (bQ : M.mem B Q) (bS : M.MemberSubset B S) :
             ∃ a, M.mem a C ∧ M.MemberSubset a B := by
-          obtain_dep ⟨b,U,bV,uP,ub,uB⟩ := p.2.2.2 B ((hQ B).mp bQ) bS
-          obtain_dep ⟨a,aE,au⟩ := d U ((hQ U).mpr uP) (fun x hx => bS x (uB x hx))
+          haveₛ⟨b,U,bV,uP,ub,uB⟩ := p.2.2.2 B ((hQ B).mp bQ) bS
+          haveₛ⟨a,aE,au⟩ := d U ((hQ U).mpr uP) (fun x hx => bS x (uB x hx))
           exact ⟨a,(cut a).mpr ⟨aE,b,bV,fun x hx => ub x (au x hx)⟩,fun x hx => uB x (au x hx)⟩
-        obtain_dep ⟨W,wC,pW⟩ := partition (fun a ha => subE a ((cut a).mp ha).1) dC
-        obtain_dep ⟨wP,wE⟩ := base pW (fun a ha => ((cut a).mp (wC a ha)).1)
+        haveₛ⟨W,wC,pW⟩ := partition (fun a ha => subE a ((cut a).mp ha).1) dC
+        haveₛ⟨wP,wE⟩ := base pW (fun a ha => ((cut a).mp (wC a ha)).1)
         refine_pack ⟨W,wP,pW,wE,fun j _ U ⟨sj,ju,_⟩ b hb => ?_⟩
         have eq : i = j := Structure.SuccessorOf.predecessor_eq kp.1 (ow.mem hi) s sj
         subst j
         have eq := fg.2 i V U iv ju
         balance [eq]
-      · obtain_dep ⟨W,wE,p⟩ := partition subE d
-        obtain_dep ⟨wP,wH⟩ := base p wE
+      · haveₛ⟨W,wE,p⟩ := partition subE d
+        haveₛ⟨wP,wH⟩ := base p wE
         exact ⟨W,wP,p,wH,fun i hi V hV => (h ⟨i,hi,V,hV⟩).elim⟩
     letₛ C := ⟪i ∈ ν |
       ∃ W, Rd_entry_d(i, W, t) ∧ Part_next_d(ω, D, J, S, H, G, n, W)⟫ via sep with index
-    obtain_dep ⟨W,wP,wG⟩ := candidates
-    obtain_dep ⟨i,hi,iw⟩ := onto W wP
-    obtain_dep ⟨j,hj,least⟩ := oν.wellOrder.least C (fun a ha => ((index a).mp ha).1)
+    haveₛ⟨W,wP,wG⟩ := candidates
+    haveₛ⟨i,hi,iw⟩ := onto W wP
+    haveₛ⟨j,hj,least⟩ := oν.wellOrder.least C (fun a ha => ((index a).mp ha).1)
       ⟨i,(index i).mpr ⟨hi,W,iw,wG⟩⟩
-    obtain_dep ⟨hjν,V,jv,vG⟩ := (index j).mp hj
+    haveₛ⟨hjν,V,jv,vG⟩ := (index j).mp hj
     refine_pack ⟨V,by chaseₛ,(read G n V).mpr ⟨j,hjν,jv,vG,fun k kj U ku hu => ?_⟩⟩
     have hkν := oν.transitive j hjν k kj
     rcases least k ((index k).mpr ⟨hkν,U,ku,hu⟩) with eq | jk
@@ -109,21 +110,21 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
       refine forall_congr' fun hi => forall_congr' fun U => ?_
       exact ⟨fun h ⟨s,e,p⟩ => h ⟨s,(same i U hi ((edge i n).mpr ⟨hi,hn,s.predecessor_mem⟩)).mpr e,p⟩,
         fun h ⟨s,e,p⟩ => h ⟨s,(same i U hi ((edge i n).mpr ⟨hi,hn,s.predecessor_mem⟩)).mp e,p⟩⟩
-    obtain_dep ⟨i,hi,iw,wG,mi⟩ := (read G n W).mp hw
-    obtain_dep ⟨j,hj,jv,vK,mj⟩ := (read K n V).mp hv
+    haveₛ⟨i,hi,iw,wG,mi⟩ := (read G n W).mp hw
+    haveₛ⟨j,hj,jv,vK,mj⟩ := (read K n V).mp hv
     rcases oν.wellOrder.linear.compare i hi j hj with eq | ij | ji
     · exact ft.1.2 i W V iw ((kp.1.eq_of_same_members _ _ eq).symm ▸ jv)
     · exact (mj i ij W iw ((next W).mp wG)).elim
     · exact (mi j ji V jv ((next V).mpr vK)).elim
   letₛ Z := ⟪ω ×ₖ P⟫
   obtainₛ K from power Z
-  obtain_dep ⟨F,ff,step⟩ := wf_bounded_recursion_sep_l I total unique kp sep hZ hK wf
+  haveₛ⟨F,ff,step⟩ := wf_bounded_recursion_sep_l I total unique kp sep hZ hK wf
   have selected {n W} (e : Rd_entry_d n W F) : Part_next_d ω D J S H F n W := by
     balance via [(read F n W).mp (step n W e)]
   refine_pack ⟨F,⟨(hQ S).mp hS,?_,?_,ff.1.2,fun _ _ _ e => (selected e).1,?_⟩,
     fun _ _ _ _ e d => (selected e).2.1 _ d⟩
   · intro p hp
-    obtain_dep ⟨n,W,h⟩ := ff.1.1 p hp
+    haveₛ⟨n,W,h⟩ := ff.1.1 p hp
     exact ⟨n,W,ff.input_mem_of_pairMember ⟨p,h,hp⟩,h⟩
   · intro n hn
     balance [ff.2.2]

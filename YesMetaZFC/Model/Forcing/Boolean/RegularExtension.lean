@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.PrincipalGraph
 import YesMetaZFC.Model.Forcing.Boolean.DenseGround
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原泛型扩张与局部正则开扩张的识别
 
@@ -25,45 +26,45 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
     refl := fun p hp => O.refl p (cone.1 p hp).1
     trans := fun p q r hp hq hr => O.trans p q r (cone.1 p hp).1 (cone.1 q hq).1 (cone.1 r hr).1
     zero := fun p hp => O.zero p (cone.1 p hp).1 }
-  obtain_dep ⟨F,graph,_⟩ := reg_embed_id_l hZF OC
+  haveₛ⟨F,graph,_⟩ := reg_embed_id_l hZF OC
   have inc : Reg_map_d M C R z B R z F := by
     refine ⟨fun p hp nz => ⟨p,(graph p p).mpr ⟨hp,nz,rfl⟩⟩,?_,?_,?_,?_⟩
     · intro p q pq
-      obtain_dep ⟨hp,nz,eq⟩ := (graph p q).mp pq
+      haveₛ⟨hp,nz,eq⟩ := (graph p q).mp pq
       subst q
       exact ⟨hp,nz,(cone.1 p hp).1,nz⟩
     · intro p q x y px qy pq
-      obtain_dep ⟨_,_,eq⟩ := (graph p x).mp px
+      haveₛ⟨_,_,eq⟩ := (graph p x).mp px
       subst x
-      obtain_dep ⟨_,_,eq⟩ := (graph q y).mp qy
+      haveₛ⟨_,_,eq⟩ := (graph q y).mp qy
       subst y
       exact pq
     · intro p q x y px qy cmp
-      obtain_dep ⟨hp,_,eq⟩ := (graph p x).mp px
+      haveₛ⟨hp,_,eq⟩ := (graph p x).mp px
       subst x
-      obtain_dep ⟨_,_,eq⟩ := (graph q y).mp qy
+      haveₛ⟨_,_,eq⟩ := (graph q y).mp qy
       subst y
-      obtain_dep ⟨r,hr,rq⟩ := cmp
+      haveₛ⟨r,hr,rq⟩ := cmp
       exact ⟨r,⟨cone.2.1 p r (cone.1 p hp).1 hr hp,hr.2.1,hr.2.2⟩,rq⟩
     · intro x hx nz p y py xy
-      obtain_dep ⟨hp,_,eq⟩ := (graph p y).mp py
+      haveₛ⟨hp,_,eq⟩ := (graph p y).mp py
       subst y
       have xc := cone.2.1 p x (cone.1 p hp).1 ⟨hx,nz,xy⟩ hp
       refine ⟨x,xc,nz,fun r v rv rx => ?_⟩
-      obtain_dep ⟨hr,rnz,eq⟩ := (graph r v).mp rv
+      haveₛ⟨hr,rnz,eq⟩ := (graph r v).mp rv
       subst v
       exact ⟨r,⟨(cone.1 r hr).1,rnz,rx⟩,O.refl r (cone.1 r hr).1⟩
-  obtain_dep ⟨p,hp,pC⟩ := hit
+  haveₛ⟨p,hp,pC⟩ := hit
   have dense q (hq : Below_d M B R z q p) : ∃ a x, Entry_d M a x F ∧ Entry_d M x q R :=
     ⟨q,q,(graph q q).mpr ⟨cone.2.1 p q (generic.proper p hp).1 hq pC,hq.2.1,rfl⟩,O.refl q hq.1⟩
   have left := inc.dense_ground_l hZF OC O
     (fun q r s qr qs => ((graph q r).mp qr).2.2.trans ((graph q s).mp qs).2.2.symm) generic hp dense
-  obtain_dep ⟨J,fn,principal⟩ := fillₛ rpr_graph_l via []
+  haveₛ⟨J,fn,principal⟩ := rpr_graph_l via []
   haveₛ OL := cond_order_l .. target
   have map : Dmap_d C R z L V d J := by
     refine_pack ⟨fun q hq _ => (fn.2.2 q hq).imp fun X hX => hX.2,?_,fn.1.2,?_,?_,?_⟩
     · intro q X qX
-      obtain_dep ⟨hq,h⟩ := (principal q X).mp qX
+      haveₛ⟨hq,h⟩ := (principal q X).mp qX
       exact ⟨⟨hq,(cone.1 q hq).2⟩,fn.output_mem_of_pairMember qX,fun eq => empty q (eq ▸ h.2.1)⟩
     · intro q r X Y qX rY qr
       have hq := (principal q X).mp qX
@@ -71,7 +72,7 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
       exact (order X Y (fn.output_mem_of_pairMember qX) (fn.output_mem_of_pairMember rY)).mpr
         (hq.2.mono_l hr.2 ⟨(cone.1 q hq.1).1,(cone.1 q hq.1).2,qr⟩)
     · intro q r X Y qX rY cmp
-      obtain_dep ⟨Z,hZ,ZY⟩ := cmp
+      haveₛ⟨Z,hZ,ZY⟩ := cmp
       have nonempty : ∃ t, M.mem t Z := by
         apply Classical.byContradiction
         intro no
@@ -80,9 +81,9 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
       have tx := (order Z X hZ.1 (fn.output_mem_of_pairMember qX)).mp hZ.2.2 t ht
       have ty := (order Z Y hZ.1 (fn.output_mem_of_pairMember rY)).mp ZY t ht
       have ht' := ((family Z).mp hZ.1).1.1 t ht
-      obtain_dep ⟨s,st,sq⟩ := ((principal q X).mp qX).2.dense_l hZF O tx t (below_refl_l O ht'.1 ht'.2)
+      haveₛ⟨s,st,sq⟩ := ((principal q X).mp qX).2.dense_l hZF O tx t (below_refl_l O ht'.1 ht'.2)
       have sy := ((principal r Y).mp rY).2.1.2.1 t s ht'.1 st ty
-      obtain_dep ⟨v,vs,vr⟩ := ((principal r Y).mp rY).2.dense_l hZF O sy s (below_refl_l O st.1 st.2.1)
+      haveₛ⟨v,vs,vr⟩ := ((principal r Y).mp rY).2.dense_l hZF O sy s (below_refl_l O st.1 st.2.1)
       have vq := O.trans v s q vs.1 st.1 (cone.1 q ((principal q X).mp qX).1).1 vs.2.2 sq
       have vc := cone.2.1 q v (cone.1 q ((principal q X).mp qX).1).1 ⟨vs.1,vs.2.1,vq⟩ ((principal q X).mp qX).1
       exact ⟨v,⟨vc,vs.2.1,vq⟩,vr⟩
@@ -91,7 +92,7 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
         apply Classical.byContradiction
         intro no
         exact nz (hZF.1.eq_of_same_members X d (fun q => ⟨fun hq => (no ⟨q,hq⟩).elim,fun hq => (empty q hq).elim⟩))
-      obtain_dep ⟨q,qx⟩ := nonempty
+      haveₛ⟨q,qx⟩ := nonempty
       have qc := ((family X).mp hx).2 q qx
       chaseₛ [fn] at q as ⟨Y,hy,qY⟩
       exact ⟨q,Y,qY,(order Y X hy hx).mpr (((principal q Y).mp qY).2.2.2 X ((family X).mp hx).1 qx)⟩
@@ -101,12 +102,12 @@ theoremₛ ropen_extension_l {B R z C L V d} (O : Cond_order_d M B R z)
     apply propext
     constructor
     · rintro ⟨r,qr,hr⟩
-      obtain_dep ⟨hq,_,eq⟩ := (graph q r).mp qr
+      haveₛ⟨hq,_,eq⟩ := (graph q r).mp qr
       subst r
       chaseₛ [fn] at q as ⟨X,hx,qX⟩
       exact_pack ⟨X,qX,hx,q,hr,((principal q X).mp qX).2.2.1⟩
     · rintro ⟨X,qX,_,hitX⟩
-      obtain_dep ⟨hq,pr⟩ := (principal q X).mp qX
+      haveₛ⟨hq,pr⟩ := (principal q X).mp qX
       have qG := (ropen_condition_hit_l hZF O (cone.1 q hq).1 (cone.1 q hq).2 pr.2.1 pr.2.2 generic).mp hitX
       exact ⟨q,(graph q q).mpr ⟨hq,(cone.1 q hq).2,rfl⟩,qG⟩
   have right : Miso_over_d (extension_l M hZF C R z (Pull_generic_d M F G))

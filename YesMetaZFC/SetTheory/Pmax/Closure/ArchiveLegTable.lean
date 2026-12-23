@@ -84,22 +84,22 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
     ∃ F, Cl_terminal_table_d Z ne w e β N C F := by
   let L := smdl_structure_l I (R := R) ne
   have cw : M.MemberSubset C W := fun y hy => ((carrier y).mp hy).1
-  obtain_dep ⟨A,s,L₀,tags⟩ := it_tags_l K β N
+  haveₛ⟨A,s,L₀,tags⟩ := it_tags_l K β N
   obtain ⟨C₀,Cn⟩ := hist.diagram.family_l Z
   have stage i (hi : M.mem i β) :
       ∃ j c X S f : L.Domain, L.mem j (w 10) ∧ Rd_entry_d j c (w 3) ∧ Co_member0_d c X S ∧
         It_map0_d (w 4) j (w 10) f ∧ Rd_entry_d j.val i e ∧
         ∃ d A T g, Rd_entry_d c.val d e ∧ Rd_entry_d X.val A e ∧ Rd_entry_d S.val T e ∧
           Rd_entry_d i d N ∧ M.TransitiveSet A ∧ Smem_d I d A T ∧ Cl_terminal_leg_d Z ne e A C f g := by
-    obtain_dep ⟨d,id⟩ := (hist.diagram.model_domain i).mp hi
-    obtain_dep ⟨j,c,jβ,jc,ji,cd⟩ := (pre.model i d).mp id
+    haveₛ⟨d,id⟩ := (hist.diagram.model_domain i).mp hi
+    haveₛ⟨j,c,jβ,jc,ji,cd⟩ := (pre.model i d).mp id
     have ja := (cert.2.1 j).mpr (.inl jβ)
     have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
-    obtain_dep ⟨X,_,S,_,ch,_⟩ := cert.1.2.1 j ja c (cert.1.1.2.1.bound_l jc).2 jc
-    obtain_dep ⟨f,jf⟩ := cl_archive_leg_l kp cert.1 ta (.inr jβ)
-    obtain_dep ⟨d',A,T,cd',xa,st,tr,sm,_⟩ := scope.chart_read_l Z kp jβ jc ch
+    haveₛ⟨X,_,S,_,ch,_⟩ := cert.1.2.1 j ja c (cert.1.1.2.1.bound_l jc).2 jc
+    haveₛ⟨f,jf⟩ := cl_archive_leg_l kp cert.1 ta (.inr jβ)
+    haveₛ⟨d',A,T,cd',xa,st,tr,sm,_⟩ := scope.chart_read_l Z kp jβ jc ch
     have eq := (fn0_function_l K scope.iso.function).1.2 c.val d' d cd' cd
-    obtain_dep ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier jc ch jf xa
+    haveₛ⟨g,gg⟩ := scope.terminal_leg_l Z kp cert carrier jc ch jf xa
     exact_pack ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,A,T,g,cd,xa,st,id,tr,eq ▸ sm,gg⟩
   let ρ : Env M 6 := ⟨fun i => [e,W,R,(w 4).val,(w 10).val,C].get i,fun _ => W⟩
   have sat u y := cl_tag_eval_sat_l Z (e := e) ne kp (w 4) (w 10) cw u y
@@ -110,24 +110,24 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
       cl_tag_eval_l.denote ρ u y ↔ Rd_entry_d x y g := by
     constructor
     · intro hy
-      obtain_dep ⟨hy,k,v,tag',i',f',a,ki,av,if₀,fy⟩ := (sat u y).mp hy
-      obtain_dep ⟨ei,ex⟩ := kpair_injective_l M tag' tag
+      haveₛ⟨hy,k,v,tag',i',f',a,ki,av,if₀,fy⟩ := (sat u y).mp hy
+      haveₛ⟨ei,ex⟩ := kpair_injective_l M tag' tag
       subst k v
       have eq : i' = i := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ ki ij)
       have fe := cl_archive_leg_unique_l kp cert.1 (eq ▸ if₀) leg
       exact (terminal.read x y).mpr ⟨(ep_at_read_l Cn jb src.1).mp (tags.at_l uA tag),cw y hy,a,av,fe ▸ fy⟩
     · intro hy
-      obtain_dep ⟨_,yw,a,ax,ay⟩ := (terminal.read x y).mp hy
+      haveₛ⟨_,yw,a,ax,ay⟩ := (terminal.read x y).mp hy
       exact (sat u y).mpr ⟨by chaseₛ [terminal.fn] ,j,x,tag,i,f,a,ij,ax,leg,ay⟩
-  obtain_dep ⟨r,_,rr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I cl_tag_eval_l ρ (source := A) (target := C)
+  haveₛ⟨r,_,rr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I cl_tag_eval_l ρ (source := A) (target := C)
     (fun u uA => by
-      obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
-      obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
+      haveₛ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
+      haveₛ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
       have xY := (ep_at_read_l Cn id sm.1.1).mp (tags.at_l uA tag)
       balance via [term.fn.2, sm])
     (fun u uA y y' h h' => by
-      obtain_dep ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
-      obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
+      haveₛ⟨i,x,hi,tag,_⟩ := (tags.nodes u).mp uA
+      haveₛ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
       balance via [sm, term.fn.1])
     (fun u y _ h => ((sat u y).mp h).1)
   have project {i d Y T g : M.Domain} {j f : L.Domain} (jf : It_map0_d (w 4) j (w 10) f)
@@ -135,16 +135,16 @@ theoremₛ Cl_prefix_scope_d.terminal_tables_l {ω z c κ J W R B D V e β T N G
       (term : Cl_terminal_leg_d Z ne e Y C f g) (hi : M.mem i β) : It_project_d r i g := by
     refine ⟨term.fn.1.1,fun x y => ⟨?_,?_⟩⟩
     · intro xy
-      obtain_dep ⟨u,tag⟩ := (I).total i x
+      haveₛ⟨u,tag⟩ := (I).total i x
       have uA := (tags.nodes u).mpr ⟨i,x,hi,tag,(ep_at_read_l Cn id sm.1).mpr (by chaseₛ [term.fn])⟩
       exact ⟨u,tag,(rr u y).mpr ⟨uA,(value jf ji id sm term uA tag).mpr xy⟩⟩
     · balance via []
-  obtain_dep ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
-    obtain_dep ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
+  haveₛ⟨F,fn,dom,ff⟩ := it_projects_l Z (B := β) (r := r) (fun i hi => by
+    haveₛ⟨j,c,X,S,f,_,_,_,jf,ji,d,Y,T,g,_,_,_,id,_,sm,term⟩ := stage i hi
     balance [sm.1])
   refine ⟨F,fn,dom,fun i g ig => ?_⟩
-  obtain_dep ⟨hi,pg⟩ := (ff i g).mp ig
-  obtain_dep ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,g',cd,xy,st,id,tr,sm,term⟩ := stage i hi
+  haveₛ⟨hi,pg⟩ := (ff i g).mp ig
+  haveₛ⟨j,c,X,S,f,jβ,jc,ch,jf,ji,d,Y,T,g',cd,xy,st,id,tr,sm,term⟩ := stage i hi
   chaseₛ
 
 end YesMetaZFC.SetTheory.Pmax

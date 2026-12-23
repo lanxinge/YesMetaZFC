@@ -15,19 +15,19 @@ theoremₛ sformula_finite_rank_l {ω V a n F k} (hw : M.IsOmega ω)
   let kp := ZF.modelsKP z
   have ow := hw.isOrdinal kp
   have lim : M.IsLimitOrdinal ω := ⟨ow,hw.1.1.imp (fun _ h => h.2),fun i iw => by
-    obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
+    haveₛ⟨j,s,jw⟩ := hw.1.2 i iw
     exact ⟨j,jw,s.predecessor_mem⟩⟩
   have num {i} (iw : M.mem i ω) : M.mem i V := ZF.v_ordinal_mem_l I z rank iw
   letₛ Q := ⟪ω × (ω × ω as P)⟫ using I with triple
   have sub q (hq : M.mem q Q) : M.mem q V := by
-    obtain_dep ⟨i,iw,p,hp,ip⟩ := (triple q).mp hq
-    obtain_dep ⟨j,jw,l,lw,jl⟩ := (hP p).mp hp
+    haveₛ⟨i,iw,p,hp,ip⟩ := (triple q).mp hq
+    haveₛ⟨j,jw,l,lw,jl⟩ := (hP p).mp hp
     exact ZF.v_kpair_mem_l z lim rank (num iw) (ZF.v_kpair_mem_l z lim rank (num jw) (num lw) jl) ip
-  obtain_dep ⟨aF,hF,hk⟩ := ha
+  haveₛ⟨aF,hF,hk⟩ := ha
   have fn : M.IsSetFunctionFromTo I F n V := ⟨hF.2.1.2.1,hF.2.1.2.2,fun i hi => by
     obtain ⟨c,ic⟩ := (hF.2.1.2.2 i).mp hi
     exact ⟨c,by balance [sub, sfm_node_mem_l, ow.transitive, hF.1, hF.2.2] ,ic⟩⟩
-  obtain_dep ⟨_,_,_,fV⟩ := fillₛ ZF.v_finite_function_of_mem_l via [num hF.1, hF.1]
+  haveₛ⟨_,_,_,fV⟩ := ZF.v_finite_function_of_mem_l via [num hF.1, hF.1]
   balance [ZF.v_kpair_mem_l z lim, num, ow.transitive, hF.1]
 
 end YesMetaZFC.SetTheory.Internal

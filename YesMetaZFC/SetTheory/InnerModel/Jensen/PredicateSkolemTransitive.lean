@@ -25,7 +25,7 @@ theoremₛ Ra_sw_hull_d.run_l (Z : M.Models ZF) {ω A C L T H β} (hw : M.IsOmeg
     (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
     (h : Ra_sw_hull_d (ZF.modelsKP Z) ω A C L T H) :
     Ra_sw_run_d (ZF.modelsKP Z) ω A C L T H := by
-  obtain_dep ⟨_, _, P, Q, _, read, hP, hQ, zero, step, un, _⟩ := h.chain_l Z hw ob ord
+  haveₛ⟨_, _, P, Q, _, read, hP, hQ, zero, step, un, _⟩ := h.chain_l Z hw ob ord
   refine ⟨P, Q, hQ, zero, ?_, un⟩
   intro i j B E ij ib je y ye
   exact ((step i j B E ij ib je y).mp ye).imp id
@@ -46,7 +46,7 @@ theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
     (hw) (hw' : N.IsOmega (e ω)) (h : Ra_sw_run_d k ω A C L T H)
     (B : N.Domain) (hTB : N.MemberSubset (e T) B) (hB : Ra_sw_closed_d l (e ω) (e A) (e C) (e L) B) :
     N.MemberSubset (e H) B := by
-  obtain_dep ⟨P, Q, hQ, zero, step, un⟩ := h
+  haveₛ⟨P, Q, hQ, zero, step, un⟩ := h
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have up {i B : M.Domain} (hi : M.PairMember I i B Q) : N.PairMember J (e i) (e B) (e Q) :=
     KP.kp_edge_image_l k l e ei full hi
@@ -55,12 +55,12 @@ theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
     intro x
     constructor
     · intro hx
-      obtain_dep ⟨y, hy, rfl⟩ := (full H x).mp hx
-      obtain_dep ⟨i, B, hi, hyB⟩ := (un y).mp hy
+      haveₛ⟨y, hy, rfl⟩ := (full H x).mp hx
+      haveₛ⟨i, B, hi, hyB⟩ := (un y).mp hy
       balance [mem.mpr]
     · rintro ⟨i, B, hi, hx⟩
-      obtain_dep ⟨j, D, hj, rfl, rfl⟩ := down hi
-      obtain_dep ⟨y, hy, rfl⟩ := (full D x).mp hx
+      haveₛ⟨j, D, hj, rfl, rfl⟩ := down hi
+      haveₛ⟨y, hy, rfl⟩ := (full D x).mp hx
       exact mem.mpr ((un y).mpr ⟨j, D, hj, hy⟩)
   have zero' z (hz : ∀ x, ¬ N.mem x z) : N.PairMember J z (e T) (e Q) := by
     letₛ a := ⟪∅[M]⟫
@@ -71,12 +71,12 @@ theoremₛ Ra_sw_run_d.minimal_l {ω A C L T H}
     transferₛ from hij via e
   refine_balance [un'.subset_of_step_l J W, KP.kp_function_from_to_image_l]
   intro i j X Y hij hi hj hXB x hx
-  obtain_dep ⟨i₀, X₀, hi₀, rfl, rfl⟩ := down hi
-  obtain_dep ⟨j₀, Y₀, hj₀, rfl, rfl⟩ := down hj
-  obtain_dep ⟨y, hy, rfl⟩ := (full Y₀ x).mp hx
+  haveₛ⟨i₀, X₀, hi₀, rfl, rfl⟩ := down hi
+  haveₛ⟨j₀, Y₀, hj₀, rfl, rfl⟩ := down hj
+  haveₛ⟨y, hy, rfl⟩ := (full Y₀ x).mp hx
   rcases step i₀ j₀ X₀ Y₀ (succ hij) hi₀ hj₀ y hy with hyX | v
   · balance [hXB, mem.mpr]
-  · obtain_dep ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, val⟩ := v
+  · haveₛ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, val⟩ := v
     exact hB.2 (e u) (hXB _ (mem.mpr hu)) (e a) (e n) (e F) (e r)
       (fillₛ image_ss1_formula_l via [l]) (e i) (mem.mpr hi) (e b) (mem.mpr hb) (e s)
       ((KP.kp_function_from_to_image_l k l e ei full fs).mono_target_l J hXB) (e y) (mem.mpr hy)
@@ -102,11 +102,11 @@ theoremₛ ra_sw_value_image_l {ω A C L H} (hw) (hw' : N.IsOmega (e ω)) (x : N
     (A := A) (C := C) (L := L) (u := u) (a := a) (i := i) (s := s) (x := y)
   constructor
   · rintro ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hx, hₓ⟩
-    obtain_dep ⟨u₀, uH, rfl⟩ := (full H u).mp hu
-    obtain_dep ⟨i₀, iw, rfl⟩ := (full ω i).mp hi
-    obtain_dep ⟨j, s₀, jw, fs₀, rfl, rfl⟩ := fillₛ image_finite_function_pull_l via [fs]
-    obtain_dep ⟨a₀, n₀, F₀, r₀, hF₀, rfl, rfl, rfl, rfl⟩ := fillₛ image_ss1_formula_pull_l via []
-    obtain_dep ⟨y, hy, rfl⟩ := (full C x).mp hx
+    haveₛ⟨u₀, uH, rfl⟩ := (full H u).mp hu
+    haveₛ⟨i₀, iw, rfl⟩ := (full ω i).mp hi
+    haveₛ⟨j, s₀, jw, fs₀, rfl, rfl⟩ := image_finite_function_pull_l via [fs]
+    haveₛ⟨a₀, n₀, F₀, r₀, hF₀, rfl, rfl, rfl, rfl⟩ := image_ss1_formula_pull_l via []
+    haveₛ⟨y, hy, rfl⟩ := (full C x).mp hx
     exact ⟨y, ⟨u₀, uH, a₀, n₀, F₀, r₀, hF₀, i₀, iw, j, jw, s₀, fs₀, hy, val.mpr hₓ⟩, rfl⟩
   · rintro ⟨y, ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, hₓ⟩, rfl⟩
     exact ⟨e u, mem.mpr hu, e a, e n, e F, e r, by balance [image_ss1_formula_l] ,
@@ -117,7 +117,7 @@ theoremₛ Ra_sw_hull_d.transitive_image_l {ω A β C L T H}
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   refine ⟨KP.kp_sub_image_l e full h.1, ⟨KP.kp_sub_image_l e full h.2.1.1, ?_⟩, ?_⟩
   · intro u hu a n F r hF i hi b hb s fs x hx hₓ
-    obtain_dep ⟨y, ⟨v, hv, a₀, n₀, F₀, r₀, hF₀, i₀, hi₀, j, hj, s₀, fs₀, hy, hᵧ⟩, rfl⟩ :=
+    haveₛ⟨y, ⟨v, hv, a₀, n₀, F₀, r₀, hF₀, i₀, hi₀, j, hj, s₀, fs₀, hy, hᵧ⟩, rfl⟩ :=
       (ra_sw_value_image_l Z W e ei full hw hw' x).mp ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hx, hₓ⟩
     balance [mem.mpr, h.2.1.2]
   · exact (h.run_l Z hw ob ord).minimal_l k W e ei full hw hw'

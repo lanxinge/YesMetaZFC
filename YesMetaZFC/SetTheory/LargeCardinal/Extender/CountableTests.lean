@@ -39,32 +39,32 @@ theoremₛ ew_rows_l :
         Eg_test_d σ a E ∧ ∃ x, Rd_entry_d i x L ∧ Ew_condition_d d ζ R x a E := by
   have total i (iw : M.mem i ω) : ∃ a, M.mem a S ∧ ∃ E, M.mem E V ∧
       Eg_test_d σ a E ∧ ∃ x, Rd_entry_d i x L ∧ Ew_condition_d d ζ R x a E := by
-    obtain_dep ⟨x,xx,ix⟩ := fl.2.1 i iw
-    obtain_dep ⟨n,a,U,E,nw,inj,au,eu,hit⟩ := yes x xx
-    obtain_dep ⟨_,_,_,_,_,read⟩ := (fam.2.2 a U).mp au
-    obtain_dep ⟨_,T,et,at'⟩ := (read E).mp eu
+    haveₛ⟨x,xx,ix⟩ := fl.2.1 i iw
+    haveₛ⟨n,a,U,E,nw,inj,au,eu,hit⟩ := yes x xx
+    haveₛ⟨_,_,_,_,_,read⟩ := (fam.2.2 a U).mp au
+    haveₛ⟨_,T,et,at'⟩ := (read E).mp eu
     have es : Rd_entry_d E T σ := by
-      obtain_dep ⟨v,tag,in'⟩ := et
+      haveₛ⟨v,tag,in'⟩ := et
       exact ⟨v,tag,sub _ in'⟩
     exact ⟨a,(seq a).mpr ⟨n,nw,fn0_function_l k inj.1⟩,E,fn.input_mem_of_pairMember es,
       ⟨T,es,at'⟩,x,ix,n,inj.1,hit⟩
   obtainₛ D,ds := ⟪ω ∪ S⟫
   obtainₛ P,rel₀,first := ⟪i,a ∈ D | ∃ E ∈ V, Eg_test_d(σ,a,E) ∧ ∃ x, rd_entry0_sat_l(i,x,L) ∧ Ew_condition_d(d,ζ,R,x,a,E)⟫ using I
-  obtain_dep ⟨A,fa,chosen⟩ := dc_uniformize_l Z hw dc (X := S) (R := P) (by
+  haveₛ⟨A,fa,chosen⟩ := dc_uniformize_l Z hw dc (X := S) (R := P) (by
     intro i iw
-    obtain_dep ⟨a,as',yes⟩ := total i iw
+    haveₛ⟨a,as',yes⟩ := total i iw
     exact ⟨a,as',(first i a).mpr ⟨(ds i).mpr (.inl iw),(ds a).mpr (.inr as'),yes⟩⟩)
   obtainₛ T,tv := ⟪ω ∪ V⟫
   obtainₛ Q,rel₁,second := ⟪i,E ∈ T | ∃ a, rd_entry0_sat_l(i,a,A) ∧ Eg_test_d(σ,a,E) ∧
     ∃ x, rd_entry0_sat_l(i,x,L) ∧ Ew_condition_d(d,ζ,R,x,a,E)⟫ using I
-  obtain_dep ⟨B,fb,pick⟩ := dc_uniformize_l Z hw dc (X := V) (R := Q) (by
+  haveₛ⟨B,fb,pick⟩ := dc_uniformize_l Z hw dc (X := V) (R := Q) (by
     intro i iw
-    obtain_dep ⟨a,_,ia⟩ := fa.2.1 i iw
-    obtain_dep ⟨_,_,E,ev,yes⟩ := (first i a).mp (chosen i a ia)
+    haveₛ⟨a,_,ia⟩ := fa.2.1 i iw
+    haveₛ⟨_,_,E,ev,yes⟩ := (first i a).mp (chosen i a ia)
     exact ⟨E,ev,(second i E).mpr ⟨(tv i).mpr (.inl iw),(tv E).mpr (.inr ev),a,ia,yes⟩⟩)
   refine ⟨A,B,fa,fb,?_⟩
   intro i a E ia ie
-  obtain_dep ⟨_,_,b,ib,yes⟩ := (second i E).mp (pick i E ie)
+  haveₛ⟨_,_,b,ib,yes⟩ := (second i E).mp (pick i E ie)
   chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

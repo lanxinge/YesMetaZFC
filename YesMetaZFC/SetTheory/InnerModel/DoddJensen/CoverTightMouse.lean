@@ -39,9 +39,9 @@ theoremₛ Dj_lift_d.pool_l {t} (wt : M.mem ω τ) (eq : t.val = τ) (ct : D.IsC
     (basis : Dj_basis_d k ω τ P) (sp : Rd_entry_d S P j) : M.MemberSubset S A := by
   subst τ
   have m := h.toLr_map_d
-  obtain_dep ⟨R, T, ar, rank, _, _, read⟩ := h.slice
+  haveₛ⟨R, T, ar, rank, _, _, read⟩ := h.slice
   intro s ss
-  obtain_dep ⟨y, sy⟩ := m.value_l (m.trans S (m.src_l sp) s ss)
+  haveₛ⟨y, sy⟩ := m.value_l (m.trans S (m.src_l sp) s ss)
   have small := (basis y).mp ((m.mem_l Z hw sy sp).mp ss)
   have yt := (small.hered_l C hw wt ct).rank_l Z hw ct rank
   exact (m.mem_l Z hw sy ar).mpr ((read y yt).mpr (dj_mouse_core_l (Z := Z) small.mouse_l))
@@ -53,13 +53,13 @@ theoremₛ Dj_lift_d.short_gap_l {v d} {r w}
     (stage) (next : M.SuccessorOf r v.val) (step : M.SuccessorOf w r)
     (sq : M.IsCartesianProduct I Q v.val v.val) (miss : Dj_missing_d k ω v.val Q A)
     (sa : M.MemberSubset S A) : ∃ s, Dj_short_d k ω w s ∧ ¬ M.mem s S := by
-  obtain_dep ⟨x, cx, loc, out⟩ := miss
+  haveₛ⟨x, cx, loc, out⟩ := miss
   have xy := stage.2.2.2 x (fillₛ dj_bounded_hered_l via [])
   have it := stage.2.2.1
-  obtain_dep ⟨E, X, V, m, _, xx, ρ, p, suc, gen⟩ := loc.elim
+  haveₛ⟨E, X, V, m, _, xx, ρ, p, suc, gen⟩ := loc.elim
     (it.ordinal_subset_mouse_l Z hw vd xy) (fun sub => it.relation_gen_l Z hw vd sq sub xy)
   have eq := Z.1.eq_of_same_members ρ r fun i => (suc i).trans (next i).symm
-  obtain_dep ⟨s, code⟩ := pc_triple_exists_l k E X V
+  haveₛ⟨s, code⟩ := pc_triple_exists_l k E X V
   refine ⟨s, ⟨E, X, V, v.val, ρ, p, code, m, eq.symm ▸ step.predecessor_mem, suc, gen⟩, fun ss => ?_⟩
   exact out (h.transLevel X (rd_triple_mem_l code h.transLevel (sa s ss)).2.1 x xx)
 
@@ -95,32 +95,32 @@ theoremₛ Dj_lift_d.tight_l {v d u}
   have cd := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := t) (hd.isCardinal Z I)
   have vd := hd.1.transitive η (h.below_l Z hd) v.val ve
   have wd := hd.1.transitive _ vd ω wv
-  obtain_dep ⟨_, _, _, _, lim, dt, _⟩ := h.slice
+  haveₛ⟨_, _, _, _, lim, dt, _⟩ := h.slice
   have le := (g.limit_l Z hw h.image).mpr lim
   have vt := lim.1.transitive δ dt v.val vd
-  obtain_dep ⟨r, or', next⟩ := KP.ordinal_successor_l k (le.1.mem ve)
-  obtain_dep ⟨w, ow, step⟩ := KP.ordinal_successor_l k or'
+  haveₛ⟨r, or', next⟩ := KP.ordinal_successor_l k (le.1.mem ve)
+  haveₛ⟨w, ow, step⟩ := KP.ordinal_successor_l k or'
   have we := oc_succ_in_lim_l k le (oc_succ_in_lim_l k le ve next) step
   haveₛ sa := h.pool_l via [lim.1.transitive _ vt _ wv]
   have gap := h.short_gap_l C hw wd cd (v := v) vd stage next step sq miss sa
-  obtain_dep ⟨s, first⟩ := span.front.first_l C hw ow (le.1.transitive w we) gap
-  obtain_dep ⟨low, E, X, V, tag, m, ve', lt, high⟩ := h.first_bounds_l C hw wv vt cv nd fix basis sp
+  haveₛ⟨s, first⟩ := span.front.first_l C hw ow (le.1.transitive w we) gap
+  haveₛ⟨low, E, X, V, tag, m, ve', lt, high⟩ := h.first_bounds_l C hw wv vt cv nd fix basis sp
     (ld.1.transitive w (oc_succ_in_lim_l k ld (oc_succ_in_lim_l k ld vd' next) step)) first
   have st := m.2.1.stage_l Z
   have regular (ee : M.mem E η) : ∃ β, Rd_entry_d E β j ∧ Dj_lower_regular_d k β := by
-    obtain_dep ⟨β, eb⟩ := g.value_l (g.trans η (g.src_l h.image) E ee)
+    haveₛ⟨β, eb⟩ := g.value_l (g.trans η (g.src_l h.image) E ee)
     exact ⟨β, eb, first.lower_regular_l Z hw g mem lim basis ((g.mem_l Z hw eb h.image).mp ee) sp eb tag m⟩
   have ke : M.MemberSubset κ E := by
     rcases KP.ordinal_trichotomy_l k h.limit.1 st.ordinal with eq | hk | ek
     · balance [eq]
     · exact st.ordinal.transitive _ hk
-    obtain_dep ⟨β, eb, reg⟩ := regular (le.1.transitive κ h.above E ek)
+    haveₛ⟨β, eb, reg⟩ := regular (le.1.transitive κ h.above E ek)
     have eq := g.unique_l eb (h.fixed E ek)
     subst β
     let b : D.Domain := ⟨E, dj_core_ordinal_l Z E st.ordinal⟩
     have rb := stage.regular_l C hw wd cd (b := b) (hd.1.transitive κ h.upper E ek) reg
     exact (ZF.cardinal_not_le_member_l J W (μ := v) rb.isCardinal ve' ((nd.2 b rb.isCardinal.1).mp lt)).elim
-  obtain_dep ⟨_, _, _, _, ρ, q, code, _, rw', _, gen⟩ := first.1
+  haveₛ⟨_, _, _, _, ρ, q, code, _, rw', _, gen⟩ := first.1
   obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l tag code
   have sub : M.MemberSubset ρ r := ((step ρ).mp rw').elim (or'.transitive ρ)
     (fun same i hi => (same i).mp hi)

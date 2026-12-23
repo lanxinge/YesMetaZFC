@@ -34,7 +34,7 @@ theoremₛ il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
   let E := ext_structure_l Q U
   dsimp only
   intro e emap full k ki kfull
-  obtain_dep ⟨b,gb⟩ := g.inhabited
+  haveₛ⟨b,gb⟩ := g.inhabited
   have extE := ext_extensional_l Q U
   have empty : ∃ t, Name_d M B t := by
     letₛ z := ⟪∅[M]⟫
@@ -66,8 +66,8 @@ theoremₛ il_aux_tree_absolute_l {F : Structure.{v}} (extF : Extensional F)
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (kfull K x).mp hx
     exact (kfull (e L) (k y)).mpr ⟨y,KL y hy,rfl⟩
-  obtain_dep ⟨T,S,tree,_,edge⟩ := af_tree_exists_l (ω := e ω) (X := e ω) extE sepE (B := K) (prodE prodD)
-  obtain_dep ⟨treeF,edgeF⟩ := fillₛ af_tree_image_l via [extE]
+  haveₛ⟨T,S,tree,_,edge⟩ := af_tree_exists_l (ω := e ω) (X := e ω) extE sepE (B := K) (prodE prodD)
+  haveₛ⟨treeF,edgeF⟩ := af_tree_image_l via [extE]
   exact (af_desc_iff_l extE sepE pair0E ωE ordE wordsE (prodE prodA) (prodE prodC) KL tree
     (fun _ _ => af_edge_entry_l pair0E edge)).trans
       ((il_aux_descent_absolute_l extF kp sep power enum wf hw (C := L) O g gb e emap full k ki kfull ωF S).trans
@@ -120,12 +120,12 @@ theoremₛ il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_sche
   let E := ext_structure_l Q U
   let F := ext_structure_l T G
   haveₛ small := g.ground_pull_l via [kn.1]
-  obtain_dep ⟨e,D,S,h,D',S',h',emap,ei,ef,ωE,θE,dω,iso,dω',iso'⟩ :=
+  haveₛ⟨e,D,S,h,D',S',h',emap,ei,ef,ωE,θE,dω,iso,dω',iso'⟩ :=
     il_aux_references_l kp sep wf hw oθ trA θX aX inh space O order small
   have empty {L : Structure.{u}} (k : L.Models KP) (P : L.Domain) : ∃ t, Name_d L P t := by
     letₛ o := ⟪∅[L]⟫
     exact ⟨o,name_empty_l L (KP.exists_pair k) P o ho⟩
-  obtain_dep ⟨k,ki,kf,kval⟩ := fillₛ il_weak_extension_image_l via [B, G]
+  haveₛ⟨k,ki,kf,kval⟩ := il_weak_extension_image_l via [B, G]
   have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x := by
     balance [image_full_comp_l]
   have ωF := il_aux_omega_image_l kp wf (ext_extensional_l T G) (k ∘ e) (ki.comp ei) full hw
@@ -136,7 +136,7 @@ theoremₛ il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_sche
     exact (kf (e ω) _).mpr ⟨y,h y hy,rfl⟩
   have image {d r a b : E.Domain} (h : Wc_iso_d d r a b) : Wc_iso_d (k d) (k r) (k a) (k b) := by
     transferₛ from h via k using [(ext_extensional_l Q U), (ext_extensional_l T G)]
-  obtain_dep ⟨L,_,words,_,_⟩ := wfc_order_l kp (X := ω) power hw
+  haveₛ⟨L,_,words,_,_⟩ := wfc_order_l kp (X := ω) power hw
   have wordsE := image_fseq_weak_l kp (ext_extensional_l Q U) wf e ei ef hw words
   have wordsF := image_fseq_weak_l kp (ext_extensional_l T G) wf (k ∘ e) (ki.comp ei) full hw words
   refine_pack ⟨e,k,L,D,S,h,D',S',h',emap,ef,ki,kf,kval,fun a => ?_,ωE,ωF,θF,dω,iso,dω',iso',

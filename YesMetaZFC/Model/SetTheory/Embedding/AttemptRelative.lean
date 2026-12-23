@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
 import YesMetaZFC.SetTheory.Card.FiniteOrdinal
 import YesMetaZFC.SetTheory.Card.OrdinalImage
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 完整初等嵌入的有限尝试
 
@@ -46,7 +47,7 @@ theoremₛ At_node_d.prefix_l {ω A R B S e τ n m p s}
   have res := (Descriptive.ds_restrict_iff_l I₀ (fn0_function_l (ZF.modelsKP hZF) hs)
     (fn0_function_l (ZF.modelsKP hZF) h.function).1).mpr sub
   have hnm : M.MemberSubset n m := fun i hi => by
-    obtain_dep ⟨y, _, hiy⟩ := hs.2.1 i hi
+    haveₛ⟨y, _, hiy⟩ := hs.2.1 i hi
     chaseₛ [h]
   have entry i y (hi : M.mem i n) : Rd_entry_d i y s ↔ Rd_entry_d i y p :=
     (res.2 i y).trans (and_iff_right hi)
@@ -56,7 +57,7 @@ theoremₛ At_node_d.prefix_l {ω A R B S e τ n m p s}
   · balance [Iff.mpr, entry, h.prescribed, hnm]
   · intro b l F E D q a t hb hF bound hE hD hq ha ht
     have ht' : Cp0_d b m B q p t := ⟨ht.1, fun i hi => by
-      obtain_dep ⟨k, hk, y, hy, hik, hky, hiy⟩ := ht.2 i hi
+      haveₛ⟨k, hk, y, hy, hik, hky, hiy⟩ := ht.2 i hi
       balance via []⟩
     balance [h.elementary, hq.mono_target_l]
 
@@ -66,21 +67,21 @@ theoremₛ at_node_of_l {ω c d A R B S j e τ n p}
     (hτj : ∀ x y, Rd_entry_d x y τ → Rd_entry_d x y j)
     (hnω : M.mem n ω) (hp : Cp0_d n A B e j p) : At_node_d I₀ ω A R B S e τ n p := by
   have maps i x y (hi : M.mem i n) (hex : Rd_entry_d i x e) (hpy : Rd_entry_d i y p) : Rd_entry_d x y j := by
-    obtain_dep ⟨a, ha, b, hb, hea, hab, hpb⟩ := hp.2 i hi
+    haveₛ⟨a, ha, b, hb, hea, hab, hpb⟩ := hp.2 i hi
     have ex := (fn0_function_l (ZF.modelsKP hZF) he).1.2 i a x hea hex
     have ey := (fn0_function_l (ZF.modelsKP hZF) hp.1).1.2 i b y hpb hpy
     exact ex ▸ ey ▸ hab
   refine ⟨hnω, hp.1, fun i hi k hk => ⟨?_, ?_⟩, fun i hi x _ y _ hex hτ => ?_, ?_⟩
   · balance via [hp.1.2, hj.1.1.1]
   · rintro ⟨y, _, hiy, hky⟩
-    obtain_dep ⟨x, hx, hix⟩ := he.2.1 i (hω.transitive (ZF.modelsKP hZF) n hnω i hi)
-    obtain_dep ⟨z, _, hkz⟩ := he.2.1 k (hω.transitive (ZF.modelsKP hZF) n hnω k hk)
+    haveₛ⟨x, hx, hix⟩ := he.2.1 i (hω.transitive (ZF.modelsKP hZF) n hnω i hi)
+    haveₛ⟨z, _, hkz⟩ := he.2.1 k (hω.transitive (ZF.modelsKP hZF) n hnω k hk)
     chaseₛ
   · balance via [hp.1.2, hj.1.1.1]
   · intro b l F E D q s t hb hF bound hE hD hq ha ht r hr
     have mapped : Cp0_d b A B s j t := ⟨ht.1, fun v hv => by
-      obtain_dep ⟨i, _, x, hx, hvi, hix, hvx⟩ := ha.2 v hv
-      obtain_dep ⟨k, hk, y, hy, hvk, hky, hvy⟩ := ht.2 v hv
+      haveₛ⟨i, _, x, hx, hvi, hix, hvx⟩ := ha.2 v hv
+      haveₛ⟨k, hk, y, hy, hvk, hky, hvy⟩ := ht.2 v hv
       chaseₛ⟩
     balance [hj.finite_sat_l, ha.1]
 
@@ -108,8 +109,8 @@ theoremₛ at_index_bound_l {ω b q} (hω : M.IsOmega ω) (hb : M.mem b ω)
     (fun x hx => ((hD x).mp hx).elim fun i hi => ⟨i, (hq.bound_l hi).1, hi⟩)⟩
   have hu : M.IsUnionOf ω ω := fun i => ⟨fun hi => (hω.1.2 i hi).elim fun n hn =>
     ⟨n, hn.2, hn.1.predecessor_mem⟩, fun ⟨n, hn, hi⟩ => hω.transitive (ZF.modelsKP hZF) n hn i hi⟩
-  obtain_dep ⟨z, _, hz⟩ := hω.1.1
-  obtain_dep ⟨n, hn, sub⟩ := ZF.finite_union_bound_l I hZF hω (hω.isOrdinal (ZF.modelsKP hZF)) hu ⟨z, hz⟩ finite
+  haveₛ⟨z, _, hz⟩ := hω.1.1
+  haveₛ⟨n, hn, sub⟩ := ZF.finite_union_bound_l I hZF hω (hω.isOrdinal (ZF.modelsKP hZF)) hu ⟨z, hz⟩ finite
     (fun x hx => ((hD x).mp hx).elim fun _ hi => (hq.bound_l hi).2)
   balance [fd.mono_target_l]
 
@@ -119,11 +120,11 @@ theoremₛ at_upper_l {ω i k} (hω) (hi : M.mem i ω) (hk : M.mem k ω) :
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i hi k hk with eq | hik | hki
   · have eq := hZF.1.eq_of_same_members i k eq
     subst k
-    obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 i hi
+    haveₛ⟨n, hn, hnω⟩ := hω.1.2 i hi
     exact ⟨n, hnω, hn.predecessor_mem, hn.predecessor_mem⟩
-  · obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 k hk
+  · haveₛ⟨n, hn, hnω⟩ := hω.1.2 k hk
     exact ⟨n, hnω, (hn i).mpr (Or.inl hik), hn.predecessor_mem⟩
-  · obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 i hi
+  · haveₛ⟨n, hn, hnω⟩ := hω.1.2 i hi
     exact ⟨n, hnω, hn.predecessor_mem, (hn k).mpr (Or.inl hki)⟩
 
 theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
@@ -139,34 +140,34 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
   have jf := fn0_function_l (ZF.modelsKP hZF) hj.1
   have maps i x y (hix : Rd_entry_d i x e) (hiy : Rd_entry_d i y g) : Rd_entry_d x y j := by
     chaseₛ [hι] at x as ⟨k, hk, hxk⟩
-    obtain_dep ⟨n, hn, hin, hkn⟩ := at_upper_l hZF hω (he.bound_l hix).1 hk
-    obtain_dep ⟨p, node, res⟩ := branch n hn
-    obtain_dep ⟨v, _, hip, hkp⟩ := (node.coherent i hin k hkn).mp ⟨x, (he.bound_l hix).2, hix, hsect x k hxk⟩
+    haveₛ⟨n, hn, hin, hkn⟩ := at_upper_l hZF hω (he.bound_l hix).1 hk
+    haveₛ⟨p, node, res⟩ := branch n hn
+    haveₛ⟨v, _, hip, hkp⟩ := (node.coherent i hin k hkn).mp ⟨x, (he.bound_l hix).2, hix, hsect x k hxk⟩
     have eq := (fn0_function_l (ZF.modelsKP hZF) hg).1.2 i v y ((res.2 i v).mp hip).2 hiy
     exact (hj.value_l hι hg hxk).mpr (eq ▸ ((res.2 k v).mp hkp).2)
   have inject : M.IsSetInjective I j := by
     intro x z y hxy hzy
     chaseₛ [hι] at x as ⟨i, hi, hxi⟩
     chaseₛ [hι] at z as ⟨k, hk, hzk⟩
-    obtain_dep ⟨n, hnω, hin, hkn⟩ := at_upper_l hZF hω hi hk
-    obtain_dep ⟨p, node, res⟩ := branch n hnω
+    haveₛ⟨n, hnω, hin, hkn⟩ := at_upper_l hZF hω hi hk
+    haveₛ⟨p, node, res⟩ := branch n hnω
     have hip := (res.2 i y).mpr ⟨hin, (hj.value_l hι hg hxi).mp hxy⟩
     have hkp := (res.2 k y).mpr ⟨hkn, (hj.value_l hι hg hzk).mp hzy⟩
-    obtain_dep ⟨a, _, hia, hka⟩ := (node.coherent i hin k hkn).mpr ⟨y, (hj.1.bound_l hxy).2, hip, hkp⟩
+    haveₛ⟨a, _, hia, hka⟩ := (node.coherent i hin k hkn).mpr ⟨y, (hj.1.bound_l hxy).2, hip, hkp⟩
     exact (ef.1.2 i x a (hsect x i hxi) hia).trans (ef.1.2 k z a (hsect z k hzk) hka).symm
   refine ⟨⟨⟨jf, inject⟩, ?_⟩, (fun x y hx hy hτ => ?_), maps⟩
   · obtainₛ C from scode_exists_l I hZF hω
     refine ⟨C, hC, fun a f v ha hf hv assign => ?_⟩
-    obtain_dep ⟨l, F, r, code⟩ := (hC a).mp ha
-    obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
+    haveₛ⟨l, F, r, code⟩ := (hC a).mp ha
+    haveₛ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω code.2.1
     have sub := hω.transitive (ZF.modelsKP hZF) b hb
     letₛ s := ⟪f ↾ b⟫ using I
     letₛ t := ⟪v ↾ b⟫ using I
     have sf := fn0_of_function_l (ZF.modelsKP hZF) (hs.isSetFunctionFromTo hf sub)
     have tf := fn0_of_function_l (ZF.modelsKP hZF) (ht.isSetFunctionFromTo hv sub)
     obtainₛ q from cp0_exists_l (ZF.modelsKP hZF) sf hι
-    obtain_dep ⟨n, hnω, qn⟩ := at_index_bound_l hZF hω hb hq.1
-    obtain_dep ⟨p, node, res⟩ := branch n hnω
+    haveₛ⟨n, hnω, qn⟩ := at_index_bound_l hZF hω hb hq.1
+    haveₛ⟨p, node, res⟩ := branch n hnω
     have source : Cp0_d b ω A q e s := ⟨sf, fun u hu => by
       chaseₛ [sf] at u as ⟨x, hx, hux⟩
       chaseₛ [hι] at x as ⟨i, hi, hxi⟩
@@ -192,8 +193,8 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
       ((node.elementary b l F E D q s t hb code.2.1 bound hE hD qn source target r code.2.2).trans
         (right.symm.trans (satisfies_decode_l I hZF.1 hn code hD₀).symm)))
   · chaseₛ [hι] at x as ⟨i, hi, hxi⟩
-    obtain_dep ⟨n, hni, hnω⟩ := hω.1.2 i hi
-    obtain_dep ⟨p, node, res⟩ := branch n hnω
+    haveₛ⟨n, hni, hnω⟩ := hω.1.2 i hi
+    haveₛ⟨p, node, res⟩ := branch n hnω
     exact (hj.value_l hι hg hxi).mpr ((res.2 i y).mp
       (node.prescribed i hni.predecessor_mem x hx y hy (hsect x i hxi) hτ)).2
 
@@ -285,7 +286,7 @@ theoremₛ at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term
       ⟨hF.2.1.2.1, hF.2.1.2.2, fun a ha => ((hF.2.1.2.2 a).mp ha).imp
         fun x hx => ⟨(range x).mpr ⟨a, hx⟩, hx⟩⟩
     haveₛ program := fb_program_of_l via [hF]
-    obtain_dep ⟨E', D', C, H, C', H', space, space', ev, ev', test⟩ := h b l L F program
+    haveₛ⟨E', D', C, H, C', H', space, space', ev, ev', test⟩ := h b l L F program
     have eqE := hZF.1.eq_of_same_members E' E (fun f =>
       ((fv_space_l (ZF.modelsKP hZF) hb hJ).mp space f).trans (hE f).symm)
     have eqD := hZF.1.eq_of_same_members D' D (fun f =>
@@ -298,17 +299,17 @@ theoremₛ at_elementary_sat_l {d} (ρ : Env M d) (ω A R B S e n p Q J K : Term
         t ((hD t).mpr (fn0_function_l (ZF.modelsKP hZF) ht.1)) hq hs ht).trans
           (ev'.truth_l hZF hω program hD hr))
   · intro h b l L F program
-    obtain_dep ⟨hF, bound⟩ := program.read_l hZF hω
+    haveₛ⟨hF, bound⟩ := program.read_l hZF hω
     have evaluate A R : ∃ E C H, M.IsFunctionSpace I E b A ∧
         Fv_eval_d (ZF.modelsKP hZF) b A R E l L F C H := by
       obtainₛ E, space := ⟪b ⟶ A⟫ using I
-      obtain_dep ⟨H, ev⟩ := seval_exists_l I hZF A R E F hF.2.1.1
+      haveₛ⟨H, ev⟩ := seval_exists_l I hZF A R E F hF.2.1.1
       obtainₛ C, range := ⟪ranₛ(H)⟫ via ev.1.2
       exact ⟨E, C, H, space, fv_eval_of_l hZF hω program space ev
         (fn0_of_function_l (ZF.modelsKP hZF) ⟨ev.1.2.1, ev.1.2.2, fun a ha =>
           ((ev.1.2.2 a).mp ha).imp fun x hx => ⟨(range x).mpr ⟨a, hx⟩, hx⟩⟩)⟩
-    obtain_dep ⟨E, C, H, space, ev⟩ := evaluate (A.eval ρ) (R.eval ρ)
-    obtain_dep ⟨D, C', H', space', ev'⟩ := evaluate (B.eval ρ) (S.eval ρ)
+    haveₛ⟨E, C, H, space, ev⟩ := evaluate (A.eval ρ) (R.eval ρ)
+    haveₛ⟨D, C', H', space', ev'⟩ := evaluate (B.eval ρ) (S.eval ρ)
     refine_pack ⟨E, D, C, H, C', H', (fv_space_l (ZF.modelsKP hZF) program.1 hJ).mpr space,
       (fv_space_l (ZF.modelsKP hZF) program.1 hK).mpr space', ev, ev', fun r hr q _ s _ t _ hq hs ht => ?_⟩
     exact (ev.truth_l hZF hω program space hr).trans
@@ -353,11 +354,11 @@ theoremₛ at_relative_sat_l (hKP) {Z} (hZ : M.TransitiveSet Z)
     Formula.satisfies_exists_iff, prog, cert, Definitional.Term.eval_weaken]
   constructor
   · intro h b l L F hb hl hL hF hp
-    obtain_dep ⟨E, D, C, H, C', H', cert⟩ := h ⟨b, hb⟩ ⟨l, hl⟩ ⟨L, hL⟩ ⟨F, hF⟩ hp
+    haveₛ⟨E, D, C, H, C', H', cert⟩ := h ⟨b, hb⟩ ⟨l, hl⟩ ⟨L, hL⟩ ⟨F, hF⟩ hp
     exact_pack ⟨E.val, D.val, C.val, H.val, C'.val, H'.val,
       E.property, D.property, C.property, H.property, C'.property, H'.property, cert⟩
   · intro h b l L F hp
-    obtain_dep ⟨E, D, C, H, C', H', hE, hD, hC, hH, hC', hH', cert⟩ :=
+    haveₛ⟨E, D, C, H, C', H', hE, hD, hC, hH, hC', hH', cert⟩ :=
       h b.val l.val L.val F.val b.property l.property L.property F.property hp
     exact_pack ⟨⟨E, hE⟩, ⟨D, hD⟩, ⟨C, hC⟩, ⟨H, hH⟩, ⟨C', hC'⟩, ⟨H', hH'⟩, cert⟩
 

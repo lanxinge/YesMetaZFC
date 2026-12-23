@@ -22,21 +22,21 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
   have dst : Co_member0_d (w 11) (w 12) (w 13) := cert.2.2.2.2.1
   have last : Rd_entry_d (w 10) (w 11) (w 3) := cert.2.2.2.1
   have rmodel := ((co_member0_iff_l kp).mp dst).2.1
-  obtain_dep ⟨S,cut⟩ := res0_exists_l K R C C
-  obtain_dep ⟨d,tag⟩ := (I).total C S
+  haveₛ⟨S,cut⟩ := res0_exists_l K R C C
+  haveₛ⟨d,tag⟩ := (I).total C S
   have nonempty : ∃ y, M.mem y C := by
     obtainₛ y from rmodel.2.1
     exact ⟨y.val,(carrier y.val).mpr ⟨y.property,hy⟩⟩
   have target : Smdl_d I d C S :=
     ⟨tag,nonempty,(fun p hp => by
       balance via [cut.2.1]),fun _ _ h => ⟨(cl_restrict_entry_l cut).mp h |>.1,(cl_restrict_entry_l cut).mp h |>.2.1⟩⟩
-  obtain_dep ⟨F,table⟩ := fillₛ scope.terminal_tables_l via []
+  haveₛ⟨F,table⟩ := scope.terminal_tables_l via []
   have typed i f a X S₀ (if₀ : Rd_entry_d i f F) (ia : Rd_entry_d i a N) (src : Smdl_d I a X S₀) :
       M.IsSetInjectionFromTo I f X C ∧ ∀ x y u v, Rd_entry_d x u f → Rd_entry_d y v f →
         (Rd_entry_d x y S₀ ↔ Rd_entry_d u v S) := by
-    obtain_dep ⟨j,c,A,R₀,g,_,_,_,_,_,b,Y,T₀,_,_,_,ib,_,sm,term⟩ := table.read i f if₀
+    haveₛ⟨j,c,A,R₀,g,_,_,_,_,_,b,Y,T₀,_,_,_,ib,_,sm,term⟩ := table.read i f if₀
     have eq := hist.diagram.model_function.2 i b a ib ia
-    obtain_dep ⟨eX,eS⟩ := smdl_unique_l I (eq ▸ sm).1 src
+    haveₛ⟨eX,eS⟩ := smdl_unique_l I (eq ▸ sm).1 src
     subst Y T₀
     refine ⟨⟨term.fn,fun x y u xu yu => (term.atoms x y u u xu yu).1.mpr rfl⟩,?_⟩
     intro x y u v xu yv
@@ -49,9 +49,9 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
         ((and_iff_right uc).trans (and_iff_right vc))).symm)))
   have comm i j g f h (ij : It_map_d G i j g) (if₀ : Rd_entry_d i f F) (jh : Rd_entry_d j h F) :
       ∀ x y a, Rd_entry_d x y g → Rd_entry_d y a h → Rd_entry_d x a f := by
-    obtain_dep ⟨u,c₀,X₀,S₀,f₀,_,uc,cm,uf,ui,d,A,R₀,_,xa,_,id,_,sm,term⟩ := table.read i f if₀
-    obtain_dep ⟨v,c₁,X₁,S₁,f₁,_,vc,cn,vf,vj,b,Y,R₁,_,_,_,jb,_,sn,next⟩ := table.read j h jh
-    obtain_dep ⟨k,l,p,_,kl,ki,lj,pg⟩ := (pre.arrow i j g).mp ij
+    haveₛ⟨u,c₀,X₀,S₀,f₀,_,uc,cm,uf,ui,d,A,R₀,_,xa,_,id,_,sm,term⟩ := table.read i f if₀
+    haveₛ⟨v,c₁,X₁,S₁,f₁,_,vc,cn,vf,vj,b,Y,R₁,_,_,_,jb,_,sn,next⟩ := table.read j h jh
+    haveₛ⟨k,l,p,_,kl,ki,lj,pg⟩ := (pre.arrow i j g).mp ij
     have ek : k = u := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ ki ui)
     have el : l = v := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ lj vj)
     haveₛ g₀ := hist.diagram.elementary via [sm.1, sn.1]
@@ -61,12 +61,12 @@ theoremₛ Cl_prefix_scope_d.terminal_cone_l {ω z c κ J W R B D V e β T N G H
     let y₀ : L.Domain := ⟨y,((carrier y).mp hy).1⟩
     have yN : L.mem y₀ (w 12) := ((carrier y).mp hy).2
     have ta := (cert.2.1 (w 10)).mpr (.inr (fun _ => Iff.rfl))
-    obtain_dep ⟨k,hk,p,x,kp₀,xy⟩ := cert.1.2.2.2.2.2.read_l kp ta rlim last rmodel yN
+    haveₛ⟨k,hk,p,x,kp₀,xy⟩ := cert.1.2.2.2.2.2.read_l kp ta rlim last rmodel yN
     have kd := scope.initial.2 (w 10).val scope.height_mem k.val k.property hk
     chaseₛ [scope.iso.function] at k.val as ⟨i,_,ki⟩
     have iβ := (cl_collapse_members_l Z ne scope.initial scope.iso βe i).mpr ⟨k,hk,ki⟩
     obtain ⟨f,if₀⟩ := (table.domain i).mp iβ
-    obtain_dep ⟨l,c,X,R₀,g,_,lc,cm,lg,li,d,A,T₀,_,xa,_,_,_,_,term⟩ := table.read i f if₀
+    haveₛ⟨l,c,X,R₀,g,_,lc,cm,lg,li,d,A,T₀,_,xa,_,_,_,_,term⟩ := table.read i f if₀
     have eq : k = l := Subtype.ext ((scope.iso.bijection_l K).1.2 _ _ _ ki li)
     have pg := cl_archive_leg_unique_l kp cert.1 (eq ▸ it_map0_iff_l.mpr kp₀) lg
     have xy : Rd_entry_d x y₀ g := pg ▸ xy
@@ -85,7 +85,7 @@ theoremₛ cl_archive_terminal_wf_l {ω Ω z c κ J β T N G H d C S F R}
     (hist)
     (cone : It_cone_d I ω β N G d C S F) (cut : Res0_d S R C C) :
     WellFounded (fun x y : {a // M.mem a C} => Rd_entry_d x.val y.val R) := by
-  obtain_dep ⟨α,T',N',G',succ,diag,lin,steps,limits,models,_,_,last⟩ :=
+  haveₛ⟨α,T',N',G',succ,diag,lin,steps,limits,models,_,_,last⟩ :=
     co_history_add_limit_l Z hw lim hist.diagram hist.linear hist.steps hist.limits cone
   have bounded i (hi : M.mem i α) : i = Ω ∨ M.mem i Ω := by
     rcases (succ i).mp hi with iβ | eq

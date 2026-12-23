@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.HereditaryPairBound
 import YesMetaZFC.SetTheory.Card.CountableUnion
 import YesMetaZFC.SetTheory.Card.SmallBound
 import YesMetaZFC.SetTheory.InnerModel.Recursion.FunctionGraph
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 遗传片段对小于共尾度的实际集合及函数封闭 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -17,13 +18,13 @@ private theoremₛ mh_cofinal_union_l {ω θ cf μ A U} (hw : M.IsOmega ω)
     (size : M.CardinalLessOrEqual I A μ) (un : M.IsUnionOf U A)
     (rows : ∀ T, M.mem T A → ∃ ξ, M.mem ξ θ ∧ M.CardinalLessOrEqual I T ξ) :
     ∃ ν, M.mem ν θ ∧ M.CardinalLessOrEqual I U ν := by
-  obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := hc.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => θ⟩
   let φ : BinarySchema 0 := {code := closedₛ Formula.cardinalLessOrEqual kpair_convention_l (.bound 1) .newest}
   have read T ξ : φ.denote ρ T ξ ↔ M.CardinalLessOrEqual I T ξ :=
     readₛ Formula.satisfies_cardinalLessOrEqual_iff I Z.1 ..
-  obtain_dep ⟨f,fn,graph⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := θ)
+  haveₛ⟨f,fn,graph⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := θ)
     (fun T h => (rows T h).imp fun _ h => ⟨h.1,(read ..).mpr h.2⟩)
   obtainₛ R, rg := ⟪ranₛ(f)⟫
   have fr : M.IsSetFunctionFromTo I f A R := ⟨fn.1,fn.2.1,fun T tA => by
@@ -32,17 +33,17 @@ private theoremₛ mh_cofinal_union_l {ω θ cf μ A U} (hw : M.IsOmega ω)
   have rμ := ZF.ordinal_image_bound_l I Z (lim.1.mem μθ) size fr
     (fun x hx => ((rg x).mp hx).imp fun _ h => ⟨by chaseₛ,h⟩)
   have rθ : M.MemberSubset R θ := fun x hx => ((rg x).mp hx).elim fun _ h => fn.output_mem_of_pairMember h
-  obtain_dep ⟨β,βθ,ub⟩ := (ZF.small_subset_bounded_l I Z hc rθ μc rμ).exists_bound
-  obtain_dep ⟨ν, νθ, inf, ⟨j,ji⟩, βν⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ βθ
-  obtain_dep ⟨g,gi⟩ := size
+  haveₛ⟨β,βθ,ub⟩ := (ZF.small_subset_bounded_l I Z hc rθ μc rμ).exists_bound
+  haveₛ⟨ν, νθ, inf, ⟨j,ji⟩, βν⟩ := ZF.common_cardinal_l I Z lim.1 wθ μθ βθ
+  haveₛ⟨g,gi⟩ := size
   have aν := ZF.exists_compositionInjection Z I gi ji
   refine ⟨ν,νθ,ZFC.infinite_union_l I CM hw inf aν un (fun T ta => ?_)⟩
   chaseₛ [fn] at T as ⟨ξ,_,tξ⟩
   have sub : M.MemberSubset ξ β := (ub ξ ((rg ξ).mpr ⟨T,tξ⟩)).elim
     (fun h => h ▸ fun _ h => h) (fun h => (lim.1.mem βθ).transitive.memberSubset h)
-  obtain_dep ⟨g,gi⟩ := (read ..).mp (graph T ξ tξ)
+  haveₛ⟨g,gi⟩ := (read ..).mp (graph T ξ tξ)
   obtainₛ j, ji := ⟪ξ ↪ β⟫ using I
-  obtain_dep ⟨k,ki⟩ := βν
+  haveₛ⟨k,ki⟩ := βν
   obtainₛ h, hi := ⟪j ∘ g⟫
   balance [ZF.exists_compositionInjection Z]
 
@@ -55,23 +56,23 @@ theoremₛ mh_cofinal_hmem_l {ω θ cf μ K A} (hw hc wθ μθ μc)
     (fun T tC => ((rc T).mp tC).imp fun a h => ⟨h.1,(graph a T).mpr h⟩)
   obtainₛ U, un := ⟪⋃C⟫
   have tr : M.TransitiveSet U := fun x hx y hy => by
-    obtain_dep ⟨T,tC,xt⟩ := (un x).mp hx
-    obtain_dep ⟨a,_,t⟩ := (rc T).mp tC
+    haveₛ⟨T,tC,xt⟩ := (un x).mp hx
+    haveₛ⟨a,_,t⟩ := (rc T).mp tC
     exact (un y).mpr ⟨T,tC,t.1 x xt y hy⟩
-  obtain_dep ⟨ν,νθ,uν⟩ := mh_cofinal_union_l CM hw hc wθ μθ μc cμ un (fun T tC => by
-    obtain_dep ⟨a,ha,t⟩ := (rc T).mp tC
-    obtain_dep ⟨V,ν,v,νθ,size⟩ := (hK a).mp (sub a ha)
+  haveₛ⟨ν,νθ,uν⟩ := mh_cofinal_union_l CM hw hc wθ μθ μc cμ un (fun T tC => by
+    haveₛ⟨a,ha,t⟩ := (rc T).mp tC
+    haveₛ⟨V,ν,v,νθ,size⟩ := (hK a).mp (sub a ha)
     balance [tc_unique_l, Z.1])
   have aU : M.MemberSubset A U := fun a ha => by
-    obtain_dep ⟨T,t⟩ := row a
+    haveₛ⟨T,t⟩ := row a
     exact (un a).mpr ⟨T,(rc T).mpr ⟨a,ha,t⟩,t.2.1⟩
-  obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := hc.hasCofinalSequence
   exact (hK A).mpr (ZF.hmem_of_subset_l I Z cof.1 tr aU νθ uν)
 
 /-- 迭代所用的有界长列连同其实际函数图属于原片段。 -/
 theoremₛ mh_cofinal_function_l {ω θ cf μ K D f} (hw hc wθ μθ μc hK) (dK : M.mem D K) (small : M.CardinalLessOrEqual I D μ)
     (fn : M.IsSetFunctionFromTo I f D K) : M.mem f K := by
-  obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := hc.hasCofinalSequence
   obtainₛ A, range := ⟪ranₛ(f)⟫
   have fa : M.IsSetFunctionFromTo I f D A := ⟨fn.1,fn.2.1,fun x hx => by
     chaseₛ [fn] at x as ⟨a,_,xa⟩

@@ -73,7 +73,7 @@ theoremₛ program_graph_m (h : Theory.Models M PureModel.theory) (c : code_m) :
   obtainₛ (point) G, hG, hg := ⟪a ∈ (w N : R.Domain) ↦ b ∈ (w N) | spec(a, b)⟫ using I
   case value =>
     intro x hx
-    obtain_dep ⟨y, hy, unique⟩ := exists_unique_m PA c ⟨x, hx⟩
+    haveₛ⟨y, hy, unique⟩ := exists_unique_m PA c ⟨x, hx⟩
     refine ⟨y.val, y.property, (read ⟨x, hx⟩ y).mpr hy, ?_⟩
     intro q hq
     let d : omega_l N := ⟨q, hq.1⟩
@@ -96,14 +96,14 @@ theoremₛ program_type_realize_m (h) (p : code_m)
   let K := ZF.modelsKP Z
   let A := reduct_m (PureZFCModels.models h)
   have ω : R.IsOmega (w N) := (PureFinalArithmetic.omega_final h).symm ▸ PureNaturalInduction.omega_project h
-  obtain_dep ⟨G, gf, ge⟩ := program_graph_m h p
+  haveₛ⟨G, gf, ge⟩ := program_graph_m h p
   have edge (k : Nat) : R.PairMember I (numeral N k) (numeral N (eval_l p k)) G := by
     have e := (ge (Arithmetic.Numeral.value_l (ℳ := A) k)
       (Arithmetic.Numeral.value_l (ℳ := A) (eval_l p k))).mpr (numeral_m (pure_models_pa_m h) p k)
     simpa only [numeral_val_m] using e
-  obtain_dep ⟨f, hf, all⟩ := ct_realize_std_l I K (ZF.separates_l Z) ω nonstandard (by
+  haveₛ⟨f, hf, all⟩ := ct_realize_std_l I K (ZF.separates_l Z) ω nonstandard (by
     rintro d ⟨n, hn⟩
-    obtain_dep ⟨f, hf, ht⟩ := finite n
+    haveₛ⟨f, hf, ht⟩ := finite n
     refine ⟨f, hf, fun i hi a e => ?_⟩
     obtainₛ k from (num_members_l K.1 hn).mp hi
     have q := (PureStandardCut.std_num_iff_m h k.val).mp hk

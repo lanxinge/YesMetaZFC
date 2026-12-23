@@ -25,10 +25,10 @@ include hw
 theoremₛ dj_core_iterable_l {κ} (it : Dj_iterable_d k κ Y V) :
     ∃ m H F : D.Domain, Dj_iterable_d l m H F := by
   have st := it.stage_l Z
-  obtain_dep ⟨δ, T, A, _, _, kd, _, move, _⟩ := dj_compare_l Z st.ordinal it it
-  obtain_dep ⟨d, B, U, mouse, _⟩ := (move.iterable_l Z it).ordinal_subset_mouse_l Z hw kd
+  haveₛ⟨δ, T, A, _, _, kd, _, move, _⟩ := dj_compare_l Z st.ordinal it it
+  haveₛ⟨d, B, U, mouse, _⟩ := (move.iterable_l Z it).ordinal_subset_mouse_l Z hw kd
     ((move.subsets_l Z (fun _ h => h)).mp st.index) (fun _ h => h)
-  obtain_dep ⟨s, code⟩ := pc_triple_exists_l k d B U
+  haveₛ⟨s, code⟩ := pc_triple_exists_l k d B U
   have cs : Dj_mouse_code_d k ω s := ⟨d, B, U, code, mouse⟩
   have im := dj_core_inner_l Z ω
   obtainₛ w, wo := ⟪ωₛ[D]⟫ via W
@@ -48,19 +48,19 @@ theoremₛ Dj_cutoff_d.club_l {d t} (wk : M.mem ω d.val)
   have eq : w.val = ω := KP.kp_omega_image_eq_l l k e im.inj im.full wo hw
   have wd : D.mem w d := Eq.mpr (congrArg (fun z => M.mem z d.val) eq) wk
   have inf : D.IsInfiniteCardinal J w d := ⟨card, ZF.exists_inclusionInjection W J (card.1.transitive w wd)⟩
-  obtain_dep ⟨P, hp⟩ := dj_lower_power_l W d
+  haveₛ⟨P, hp⟩ := dj_lower_power_l W d
   have absolute := dj_lower_power_core_l Z hw card.1 hp
   have read x : M.mem x P.val ↔ M.MemberSubset x d.val ∧ M.mem x Y :=
     (absolute x).trans (and_congr_right fun xk => (cut.lower_l C hw wk xk).symm)
   have big : ¬ D.CardinalLessOrEqual J P d := by
     intro sm
-    obtain_dep ⟨x, xv, np⟩ := cut.escape P.val (dj_core_small_l Z hw (a := P) (d := d) sm)
+    haveₛ⟨x, xv, np⟩ := cut.escape P.val (dj_core_small_l Z hw (a := P) (d := d) sm)
     exact np ((read x).mpr ⟨(cut.iterable.stage_l Z).ultra.base.bounds x xv, (cut.trace.1 x xv).1⟩)
   have dt := (next.2 d card.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
   haveₛ reg := ZFC.hartogs_regular_l via [dj_core_zfc_l C hw]
-  obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l W t
-  obtain_dep ⟨_, _, _, it⟩ := dj_core_iterable_l C hw cut.iterable
-  obtain_dep ⟨a, B, A, low⟩ := dj_low_level_l (dj_core_zfc_l C hw) wo inf dt reg club hp big it
+  haveₛ⟨F, club⟩ := oc_club_filter_exists_l W t
+  haveₛ⟨_, _, _, it⟩ := dj_core_iterable_l C hw cut.iterable
+  haveₛ⟨a, B, A, low⟩ := dj_low_level_l (dj_core_zfc_l C hw) wo inf dt reg club hp big it
   exact ⟨P, F, a, B, A, club, low, big, read⟩
 
 end YesMetaZFC.SetTheory.InnerModel

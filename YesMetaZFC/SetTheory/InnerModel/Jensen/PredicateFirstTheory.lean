@@ -42,8 +42,8 @@ theoremₛ Ra_def_subset_d.first_l (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal �
     ∃ n D ρ, Rth_first_d k ω c X B θ U ν κ n D ρ := by
   have tr := ja_value_trans_l K lx
   have cl := (ja_value_closed_l K oa lx).1
-  obtain_dep ⟨n,D,ρ,drop⟩ := fillₛ defW.project_l via [nt κ kn]
-  obtain_dep ⟨_,p,px,t,tab,no⟩ := drop.missing_l Z hw ot (nt κ kn)
+  haveₛ⟨n,D,ρ,drop⟩ := defW.project_l via [nt κ kn]
+  haveₛ⟨_,p,px,t,tab,no⟩ := drop.missing_l Z hw ot (nt κ kn)
   refine ⟨n,D,ρ,drop,⟨p,t,px,tab,no⟩,fun i h => ?_,fun i h G σ g => ?_⟩
   · exact ⟨(fillₛ drop.amenable_l via []),
       drop.names_l Z hw lim lu ht kn num ux old tr cl hs ot h ((ht κ).mp kn).1 defW

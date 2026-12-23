@@ -45,9 +45,9 @@ theoremₛ fn_def_on_iff_graph_l (Z : M.Models ZF)
     have total x (hx : M.mem x A) : ∃ y, φ.denote ρ x y := ⟨f ⟨x, hx⟩, (h x hx (f ⟨x, hx⟩)).mpr rfl⟩
     obtainₛ B from ZF.collection_exists_d Z φ ρ A total
     have image x (hx : M.mem x A) : M.mem (f ⟨x, hx⟩) B := by
-      obtain_dep ⟨y, hy, hy'⟩ := hB x hx
+      haveₛ⟨y, hy, hy'⟩ := hB x hx
       exact ((h x hx y).mp hy') ▸ hy
-    obtain_dep ⟨F, hF, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
+    haveₛ⟨F, hF, read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total
       (fun x hx y z hy hz => ((h x hx y).mp hy).trans ((h x hx z).mp hz).symm)
       (fun x y hx hy => ((h x hx y).mp hy).symm ▸ image x hx)
     exact ⟨B, F, hF, fun x y => (read x y).trans
@@ -75,7 +75,7 @@ theoremₛ enumerated_no_pred_trace_l (K : M.Models KP) {ω} (hω : M.IsOmega ω
   have diag : M.mem x (e n) ↔ ¬ M.mem x (e n) := by
     constructor
     · intro h
-      obtain_dep ⟨k, kx, no⟩ := ((hB x).mp h).2
+      haveₛ⟨k, kx, no⟩ := ((hB x).mp h).2
       exact num_injective_l K kx nx ▸ no
     · exact fun no => (hB x).mpr ⟨xω, n, nx, no⟩
   have no : ¬ M.mem x (e n) := fun h => diag.mp h h
@@ -85,7 +85,7 @@ theoremₛ enumerated_no_pred_trace_l (K : M.Models KP) {ω} (hω : M.IsOmega ω
 theoremₛ zfc_no_pred_trace_l :
     ∃ M : Structure.{1}, M.Models ZFC ∧ ∃ ω, M.IsOmega ω ∧ ∃ P : M.Domain → Prop,
       ¬ (∃ B, ∀ x, M.mem x B ↔ M.mem x ω ∧ P x) ∧ ¬ Pred_def_on_d ω P := by
-  obtain_dep ⟨M, Z, _, e, onto⟩ := countable_ground_l
+  haveₛ⟨M, Z, _, e, onto⟩ := countable_ground_l
   have ZF₀ := ZFC.models_zf_l Z
   letₛ ω := ⟪ωₛ[M]⟫
   obtain ⟨P, no⟩ := enumerated_no_pred_trace_l (ZF.modelsKP ZF₀) hω e onto

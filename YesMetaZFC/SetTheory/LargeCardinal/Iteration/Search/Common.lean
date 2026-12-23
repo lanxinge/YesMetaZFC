@@ -32,7 +32,7 @@ include left right
 omit right in
 theoremₛ Itp_eval_d.mark_l (sa : M.mem s A) (by' : M.mem b Y)
     (mark : Rd_entry_d s b H) : Rd_entry_d s b w := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,lim,seg,comp⟩ := left
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,lim,seg,comp⟩ := left
   exact (comp.entry_l lim.projection seg.iso.function).mpr (seg.mark sa by' mark)
 
 omit right in
@@ -48,9 +48,9 @@ theoremₛ Itp_same_d.image_l (k : M.Models KP) (same : Itp_same_d i w w')
     (ij : M.mem i J) (ib : M.mem i B) (ib' : M.mem i B') (at' : Ep_at_d O i x)
     (edge : It_arrow_d G i j x y) (tag : KPair_d M t j y)
     (ta : Rd_entry_d t a w) (tb : Rd_entry_d t b w') : a = b := by
-  obtain_dep ⟨s,key⟩ := (kp_pair_l k).total i x
-  obtain_dep ⟨u,su⟩ := left.value_l ij ib key at'
-  obtain_dep ⟨v,sv⟩ := right.value_l ij ib' key at'
+  haveₛ⟨s,key⟩ := (kp_pair_l k).total i x
+  haveₛ⟨u,su⟩ := left.value_l ij ib key at'
+  haveₛ⟨v,sv⟩ := right.value_l ij ib' key at'
   obtain rfl := same x s u v key su sv
   obtain ⟨jj,jb,ay,_⟩ := left.name_l ta tag
   have jb' := (right.name_l tb tag).2.1
@@ -76,10 +76,10 @@ theoremₛ Itp_eval_d.root_l (rows : It_rows_d J O G A p h t) :
   have sb' := right.mark_l sa by' mark
   have ib := (left.name_l sb tag).2.1
   have ib' := (right.name_l sb' tag).2.1
-  obtain_dep ⟨g,u,r₀⟩ := left.row_l k ij ib src
-  obtain_dep ⟨g',v,r₁⟩ := right.row_l k ij ib' src
+  haveₛ⟨g,u,r₀⟩ := left.row_l k ij ib src
+  haveₛ⟨g',v,r₁⟩ := right.row_l k ij ib' src
   obtain rfl := fillₛ u.agree_l via [(r₀ av tag _).mpr sb, (r₁ av tag _).mpr sb']
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,leg⟩ := u
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,leg⟩ := u
   exact ⟨ib,ib',left.same_l src leg.graph r₀ r₁⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

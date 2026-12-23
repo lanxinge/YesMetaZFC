@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原泛型的实际坐标滤子列与全部有限前缀
 
@@ -45,8 +46,8 @@ theoremₛ fp_coords_l (X P G) {n} (on : M.IsOrdinal n) :
     exact ⟨K, (read i K).mpr members⟩
   have unique i K L (hK : φ.denote ρ i K) (hL : φ.denote ρ i L) : K = L :=
     hM.1.eq_of_same_members K L (fun a => ((read i K).mp hK a).trans ((read i L).mp hL a).symm)
-  obtain_dep ⟨W,range⟩ := ZF.exists_functionalImage hM φ ρ n (fun i _ => total i) unique
-  obtain_dep ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (fun i _ => total i)
+  haveₛ⟨W,range⟩ := ZF.exists_functionalImage hM φ ρ n (fun i _ => total i) unique
+  haveₛ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (fun i _ => total i)
     (fun i _ => unique i) (fun i K hi hK => (range K).mpr ⟨i,hi,hK⟩)
   exact ⟨F,⟨on,fn.1,fn.2.1⟩,fun i K => (edges i K).trans (and_congr_right fun _ => read i K)⟩
 
@@ -80,8 +81,8 @@ theoremₛ Smem_d.product_coordinates_l
     edge.choose_spec.1.mem_l M trans (trans q hq _ edge.choose_spec.2)
   have ordinal {a : N.Domain} (oa : N.IsOrdinal a) :=
     (image_ordinal_kp_iff_l (M := N) (N := M) Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hM)).mp oa
-  obtain_dep ⟨F,seq,rows⟩ := fp_coords_l hM X P.val G (ordinal (hw.isOrdinal (ZF.modelsKP native)))
-  obtain_dep ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P G).mp generic
+  haveₛ⟨F,seq,rows⟩ := fp_coords_l hM X P.val G (ordinal (hw.isOrdinal (ZF.modelsKP native)))
+  haveₛ⟨sub,g⟩ := (source.generic_code_l I hM.1 trans (ZF.modelsKP native) P T P G).mp generic
   refine ⟨F,seq,rows,?_⟩
   -- 所有有限列均取同一 F 的原限制，而非逐次选择互不相关的坐标泛型。
   intro n C S hn stage
@@ -94,11 +95,11 @@ theoremₛ Smem_d.product_coordinates_l
   have coords i K : Rd_entry_d i K f ↔ M.mem i n.val ∧ Fp_coord_d X P.val G i K :=
     (cut.2 i K).trans ((and_congr_right fun _ => rows i K).trans
       ⟨fun ⟨hi,_,spec⟩ => ⟨hi,spec⟩,fun ⟨hi,spec⟩ => ⟨hi,small i hi,spec⟩⟩)
-  obtain_dep ⟨K,projection,gK⟩ := fillₛ Smem_d.product_project_l via []
+  haveₛ⟨K,projection,gK⟩ := Smem_d.product_project_l via []
   have read := Smem_d.project_filter_read_l hM source trans native product stage hn sub projection
   have frozen q (gq : M.mem q G) : Fp_ready_d I n.val f q := by
     intro i a hi ia
-    obtain_dep ⟨L,edge⟩ := (dom i).mp hi
+    haveₛ⟨L,edge⟩ := (dom i).mp hi
     exact ⟨L,edge,(((coords i L).mp edge).2 a).mpr
       ⟨(endpoints (trans P.val P.property q (sub q gq)) ia).2,
         ⟨q,sub q gq,ia⟩,q,a,gq,ia,fun _ h => h⟩⟩
@@ -111,8 +112,8 @@ theoremₛ Smem_d.product_coordinates_l
       apply (product.generic_rows_l native hw g qP).mpr
       intro i a ia
       have hi := ((stage.conditions q).mp hq).domain i |>.mpr ⟨a,ia⟩
-      obtain_dep ⟨L,edge,ha⟩ := ready i.val a.val (member.mp hi) ((entry i a q).mp ia)
-      obtain_dep ⟨_,_,p,b,gp,ib,ab⟩ := ((coords i.val L).mp edge).2 a.val |>.mp ha
+      haveₛ⟨L,edge,ha⟩ := ready i.val a.val (member.mp hi) ((entry i a q).mp ia)
+      haveₛ⟨_,_,p,b,gp,ib,ab⟩ := ((coords i.val L).mp edge).2 a.val |>.mp ha
       let p₀ : N.Domain := ⟨p,trans P.val P.property p (sub p gp)⟩
       let b₀ : N.Domain := ⟨b,(endpoints p₀.property ib).2⟩
       exact ⟨p₀,b₀,gp,(entry i b₀ p₀).mpr ib,fun z hz => member.mpr (ab z.val (member.mp hz))⟩
@@ -122,7 +123,7 @@ theoremₛ Smem_d.product_coordinates_l
   · intro hq
     have qc := ((projection q).mp hq).1
     let q₀ : N.Domain := ⟨q,trans C.val C.property q qc⟩
-    obtain_dep ⟨hc,p,gp,pq⟩ := (read q₀).mp hq
+    haveₛ⟨hc,p,gp,pq⟩ := (read q₀).mp hq
     have qP := ((fillₛ stage.product_read_l via []).1 q₀).mp hc |>.1
     have gq := g.upward p q₀ gp qP ((product.order p q₀).mpr ⟨(g.proper p gp).1,qP,pq⟩)
     exact ⟨qc,(accepts q₀ hc).mp gq⟩

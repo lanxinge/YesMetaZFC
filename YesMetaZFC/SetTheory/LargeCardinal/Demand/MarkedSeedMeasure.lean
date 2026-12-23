@@ -48,7 +48,7 @@ theoremₛ Td_seed_section_d.measure_l
   have ad := (words a aV).mpr fn
   obtainₛ o, empty := ⟪∅[M]⟫
   have emb : Spred_emb_d I ω W o V o g := ⟨c,R₀,d,R₁,src.empty_pred_l I empty,dst.empty_pred_l I empty,map⟩
-  obtain_dep ⟨U,u,ultra⟩ := fillₛ ed_ultrafilter_l via []
+  haveₛ⟨U,u,ultra⟩ := ed_ultrafilter_l via []
   have small : M.MemberSubset R D := fun x hx => (space x).mpr (fn0_function_l kp ((sec.members x).mp hx).1)
   exact_pack ⟨D,D',U,dW,space,DD',words,ad,u,ultra,(ed_filter_member_l I map.1.1.1 u small rR).mpr aR⟩
 
@@ -87,19 +87,18 @@ theoremₛ Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   have hw := tree.omega
   have γW := ZF.v_ordinal_mem_l I Z rank γη
-  obtain_dep ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,ms,fs,mv,vj,last,jz,hg,YY₁,aW,seq⟩ :=
-    (fillₛ seeds.sequence_l via [])
+  haveₛ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,ms,fs,mv,vj,last,jz,hg,YY₁,aW,seq⟩ := seeds.sequence_l via []
   have mark : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T := p.time ▸ p.tree
   have sT := ((seeds.domain s).mp (by chaseₛ [seeds.function])).1
-  obtain_dep ⟨l',l'w,fs'⟩ := (mark.words s).mp (mark.tree.1 s sT)
+  haveₛ⟨l',l'w,fs'⟩ := (mark.words s).mp (mark.tree.1 s sT)
   have fs₀ := fn0_function_l kp fs
   have lw := (fs₀.2.1.eq Z.1 fs'.2.1).symm ▸ l'w
-  obtain_dep ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := fillₛ seeds.section_l via [letters, fs₀]
-  obtain_dep ⟨R',RR',aR⟩ := fillₛ sec.concentrates_l via []
-  obtain_dep ⟨_, _, oz, _, _, R₀, _, _, _, _, _, mW, _, work₀, _, _, _, _⟩ := hist.row_l Z root
-  obtain_dep ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, work₁, _, _, _, _⟩ := hist.row_l Z last
+  haveₛ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := seeds.section_l via [letters, fs₀]
+  haveₛ⟨R',RR',aR⟩ := sec.concentrates_l via []
+  haveₛ⟨_, _, oz, _, _, R₀, _, _, _, _, _, mW, _, work₀, _, _, _, _⟩ := hist.row_l Z root
+  haveₛ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, work₁, _, _, _, _⟩ := hist.row_l Z last
   haveₛ map := hist.diagram.elementary via [mW.1, m₁.1]
-  obtain_dep ⟨D₀,D₁,U,dW,measure⟩ := fillₛ sec.measure_l via
+  haveₛ⟨D₀,D₁,U,dW,measure⟩ := sec.measure_l via
     [work₁.source.transitive, work₀.source.omega_mem, seq.function]
   have jw := (hist.diagram.model_domain j).mpr ⟨z₁,jz⟩
   have fixed := (fillₛ hist.continuum_l via []).2 o g hg
@@ -155,7 +154,7 @@ theoremₛ Td_seed_measure_d.project_l
     refine ⟨fun ha => bs.mpr ⟨a',ha,(ds_restrict_iff_l I (fn0_function_l kp ff)
       (fn0_function_l kp ((late.image_words b (st H' (by chaseₛ [late.image]) b late.seed)).mp late.seed)).1).mp restrict⟩,?_⟩
     intro hb
-    obtain_dep ⟨r,ra,rb⟩ := bs.mp hb
+    haveₛ⟨r,ra,rb⟩ := bs.mp hb
     have rV := st A₁ A₁V r ra
     chaseₛ [edge.1, (firstMap.1.1.output_mem_of_pairMember first.image)] at D' as ⟨D₁,_,D'D₁⟩
     haveₛ DD₁ := triangle .. first.image D'D₁

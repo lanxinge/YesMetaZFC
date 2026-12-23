@@ -19,18 +19,18 @@ private theoremₛ Tg_sequence_d.even_trace_l {ω c o C γ Z A D f : M.Domain} {
     Tg_even_trace_d I 18 ω D f (U 1) (U 2) := by
   refine ⟨h.function, ?_, ?_⟩
   · intro i s hs
-    obtain_dep ⟨_, _, v, ps, row, _⟩ := h.rows i s hs
+    haveₛ⟨_, _, v, ps, row, _⟩ := h.rows i s hs
     have src := row.source.source
-    obtain_dep ⟨z, chart, _⟩ := rr_layer_mem_l I hZF row.model src.transitive src.omega_mem
+    haveₛ⟨z, chart, _⟩ := rr_layer_mem_l I hZF row.model src.transitive src.omega_mem
       (tree.omega.isOrdinal (ZF.modelsKP hZF)).transitive
-    obtain_dep ⟨p, pair, hp⟩ := row.node
+    haveₛ⟨p, pair, hp⟩ := row.node
     exact ⟨v, ps, row.finite, ⟨p, pair, (columns 1 p).mpr ⟨v, i, s, hs, ps, hp⟩⟩,
       fun p hp => (columns 2 p).mpr ⟨v, i, s, hs, ps, hp⟩,
       row.model.1, ⟨ω, z, row.context, chart⟩, row.record, row.values⟩
   · intro i j s t succ hs ht
-    obtain_dep ⟨_, _, v, ps, _⟩ := h.rows i s hs
-    obtain_dep ⟨_, _, w, pt, row, _⟩ := h.rows j t ht
-    obtain_dep ⟨_, _, _, _, _, _, _, k, z, _, _, _, _, _, edge, control, hz, sub, ne, _⟩ :=
+    haveₛ⟨_, _, v, ps, _⟩ := h.rows i s hs
+    haveₛ⟨_, _, w, pt, row, _⟩ := h.rows j t ht
+    haveₛ⟨_, _, _, _, _, _, _, k, z, _, _, _, _, _, edge, control, hz, sub, ne, _⟩ :=
       (fillₛ h.steps via []).read_l hZF ps pt
     refine ⟨v, w, ps, pt, k, z, edge, control, hz, ne, ?_⟩
     intro x hx hzx

@@ -48,7 +48,7 @@ theoremₛ rc_copy_class_l (ext)
   · intro hBA
     obtain ⟨f, hfp⟩ := (source.range B).mp (by chaseₛ)
     haveₛ hf := source.representative_l via []
-    obtain_dep ⟨g, hg, copy⟩ := any B A hBA f hf
+    haveₛ⟨g, hg, copy⟩ := any B A hBA f hf
     exact_pack ⟨by chaseₛ, by chaseₛ, f, g, hf, hg, copy⟩
   · rintro ⟨hB, hA, f, g, hf, hg, copy⟩
     have hfp := source.member_l I ext base hB hf

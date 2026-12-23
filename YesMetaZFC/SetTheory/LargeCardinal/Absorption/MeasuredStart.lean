@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.BoundedLimit
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredRoot
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredRealLimit
 import YesMetaZFC.SetTheory.KP.OrdinalLimit
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 携带正规测度的返回图及反例吸收极限 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -37,28 +38,27 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
         (∀ t, ¬ M.mem t i) ∧ Rd_entry_d i p F ∧ KPair_d M p r s ∧ Rt_tuple_d v r ∧
         v 0 = a ∧ v 1 = X ∧ v 2 = T ∧ v 3 = j ∧ v 4 = A₁.val ∧ v 5 = Q.val ∧ v 6 = G.val ∧
         ∃ C V' W', Ab_measured_final_d hZFC Ω P₀ C V' W' π₀ b V d Y κ U F (y 2) ℓ := by
-  obtain_dep ⟨x,seed,data,number⟩ := lr_counterexample_data_l Z bad
+  haveₛ⟨x,seed,data,number⟩ := lr_counterexample_data_l Z bad
   have ew : x 0 = Ω := seed.1.1.eq_l Z.1 hw
   have binary : Bc_binary_d Ω (x 4) := ew ▸ data.binary
   have reg := meas.regular_l I Z
   have strong := meas.strong_limit_l I hZFC
-  obtain_dep ⟨o,K,_,V,μ,empty,first,woodin,_,_,wκ,rank,fa,aV,mV,pV⟩ :=
-    (fillₛ wd_bounded_rank_l via [])
+  haveₛ⟨o,K,_,V,μ,empty,first,woodin,_,_,wκ,rank,fa,aV,mV,pV⟩ := wd_bounded_rank_l via []
   have originalFirst := first
-  obtain_dep ⟨U,ultra,nonprincipal,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l hZFC) meas
+  haveₛ⟨U,ultra,nonprincipal,complete,normal⟩ := measurable_normal_l I (ZFC.models_zfdc_l hZFC) meas
   have measure : Nm_measure_d κ U := ⟨ultra,nonprincipal,complete,normal⟩
   haveₛ wV := ZF.v_ordinal_mem_l via [Z]
   haveₛ ends := rd_entry_transitive_l via [v_transitive_l I rank]
   let z : Fin 6 → M.Domain := fun i => [Ω,A,o,K,μ,x 4].get i
   have inside (i : Fin 6) : M.mem (z i) V :=
     by revert i; rowₛ
-  obtain_dep ⟨α,Y,d,S,P,c,R,π,model,rankY,regular,top,pt,count₀,map,ww,theory,collect,power,
+  haveₛ⟨α,Y,d,S,P,c,R,π,model,rankY,regular,top,pt,count₀,map,ww,theory,collect,power,
     k,u,kk,uu,hm,a,X,T,b,W,j,target,ct,src,cert,ab,xV,tw,xP,rankX,xt,count,low,cut,wj,params⟩ :=
-    (fillₛ nm_root_l via [])
-  obtain_dep ⟨w,A₁,μ₁,o₁,ξ,p,Q,G,σ,wΩ,px,_,clock,binary₁,seq₁,fn,_,zero,initial,image,product,name,H,generic⟩ :=
+    nm_root_l via []
+  haveₛ⟨w,A₁,μ₁,o₁,ξ,p,Q,G,σ,wΩ,px,_,clock,binary₁,seq₁,fn,_,zero,initial,image,product,name,H,generic⟩ :=
     wd_prepare_rank_l hZFC hw binary rank reg.isLimitOrdinal seq fa empty first target ct src cert xt count low
       (by chaseₛ) params
-  obtain_dep ⟨i,F₀,r,v,zero',vr,old,vi,_,head⟩ := ab_original_zero_l Z hw cert src xt count target low clock seq₁ product generic
+  haveₛ⟨i,F₀,r,v,zero',vr,old,vi,_,head⟩ := ab_original_zero_l Z hw cert src xt count target low clock seq₁ product generic
   have ev₀ : v 0 = a := head 0
   have ev₁ : v 1 = X := head 1
   have ev₂ : v 2 = T := head 2
@@ -78,11 +78,11 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
     exact fun t ht => xt Q.val Q.property t (sub t ht)
   let z : Fin 26 → M.Domain := Fin.addCases (m := 8) (n := 18)
     (fun k => [b,V,W,d,Y,κ,U,p₀].get k) x
-  obtain_dep ⟨T₀,β,V₀,d₀,S₀,P₀,c₀,R₀,π₀,test,hωP,hXP,subX,_,_,fixedX,fixedG,fixed,_⟩ :=
+  haveₛ⟨T₀,β,V₀,d₀,S₀,P₀,c₀,R₀,π₀,test,hωP,hXP,subX,_,_,fixedX,fixedG,fixed,_⟩ :=
     ab_test_l hZFC hw src xt (by chaseₛ) (ZF.modelsKP native) count subG
       lr_ad_m lr_ad_closed_l Fin.elim0 (fun k => k.elim0) z ab_measured_queries_l
-  obtain_dep ⟨γ,height,_⟩ := oh_countable_l Z test.transitive test.count
-  obtain_dep ⟨ℓ,lim,γℓ⟩ := kp_ordinal_limit_above_l (ZF.modelsKP Z) (ZF.separates_l Z) hw height.ordinal
+  haveₛ⟨γ,height,_⟩ := oh_countable_l Z test.transitive test.count
+  haveₛ⟨ℓ,lim,γℓ⟩ := kp_ordinal_limit_above_l (ZF.modelsKP Z) (ZF.separates_l Z) hw height.ordinal
   have yt := v_transitive_l I rankY
   have support := nm_support_height_l hZFC hw reg.isCardinal wκ lim.1 measure
     (yt κ (by chaseₛ))
@@ -96,26 +96,26 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   obtain ⟨y,images⟩ := Classical.axiomOfChoice (fun k : Fin 18 => by
     simpa only [z,Fin.addCases_right] using test.params (Fin.natAdd 8 k))
   have yi (k : Fin 18) : Rd_entry_d (y k) (x k) π₀ := images k
-  obtain_dep ⟨eω,ea,reals,tc,finite,bad',present,no⟩ :=
+  haveₛ⟨eω,ea,reals,tc,finite,bad',present,no⟩ :=
     test.counterexample_l Z hw hωP lr_payoff_closed_l ew yi (ew ▸ seed.1) data
   have number' := test.game_number_l Z hw hωP finite (yi 3) (yi 7) (ew ▸ number)
   let B := y 2
   have fx := old.machine.queue.frame.real
   have hx : M.mem (v 13) B := (reals _).mpr ⟨subX _ (ev₁ ▸ old.real_inside),fx⟩
   letₛ f := ⟪B ↪ P₀⟫ using I via (fun t h => ((reals t).mp h).1) with jf
-  obtain_dep ⟨l,jl⟩ := test.count
+  haveₛ⟨l,jl⟩ := test.count
   letₛ g := ⟪l ∘ f⟫ via jf, jl with fg, ge
   have jg : M.IsSetInjectionFromTo I g B Ω := ⟨fg, fun x₁ x₂ z hx₁ hx₂ => by
     chaseₛ⟩
-  obtain_dep ⟨E',fe,onto⟩ := countable_surjection_zf_l Z ⟨g,jg⟩ ⟨v 13,hx⟩
+  haveₛ⟨E',fe,onto⟩ := countable_surjection_zf_l Z ⟨g,jg⟩ ⟨v 13,hx⟩
   have succ : M.SuccessorOf (v 7) i := vi ▸ old.machine.queue.stage
-  obtain_dep ⟨E,enum,first,tail⟩ := ce_prefix_l Z hw old.machine.queue.frame.index hx fe onto
-  obtain_dep ⟨D,F,runFn,start,rows,steps⟩ := ab_measured_hull_run_l hZFC test hw hωP zero' target rank reg
+  haveₛ⟨E,enum,first,tail⟩ := ce_prefix_l Z hw old.machine.queue.frame.index hx fe onto
+  haveₛ⟨D,F,runFn,start,rows,steps⟩ := ab_measured_hull_run_l hZFC test hw hωP zero' target rank reg
     model rankY regular measure source reals enum (params 7) ⟨v 13,first i succ.predecessor_mem,root⟩
   have onto : M.IsSetSurjectiveOnto I E Ω B := fun t ht => (tail t ht).elim fun i hi => ⟨i,hi.1,hi.2.2⟩
-  obtain_dep ⟨C,cC⟩ := source 0
-  obtain_dep ⟨V',vV⟩ := source 1
-  obtain_dep ⟨W',wW⟩ := source 2
+  haveₛ⟨C,cC⟩ := source 0
+  haveₛ⟨V',vV⟩ := source 1
+  haveₛ⟨W',wW⟩ := source 2
   have finish := ab_measured_real_limit_l hZFC test hw hωP
     (C := ⟨C,by chaseₛ [test.map.1.1]⟩)
     (Y := ⟨V',by chaseₛ [test.map.1.1]⟩)

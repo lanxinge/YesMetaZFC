@@ -31,8 +31,8 @@ include hw hs dst old
 theoremₛ Rnm_tagged_d.definition_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d Y)
     (dy : M.MemberSubset D Y) (defW : Ra_def_subset_d I ω c Y D W) :
     Ra_def_subset_d I ω e Y D W := by
-  obtain_dep ⟨u,uy⟩ := dst.1.2.1
-  obtain_dep ⟨i,iy,zero⟩ := cy.numeral_l k uy 0
+  haveₛ⟨u,uy⟩ := dst.1.2.1
+  haveₛ⟨i,iy,zero⟩ := cy.numeral_l k uy 0
   let σ : Env N₀ 1 := ⟨fun _ => ⟨i,iy⟩,fun _ => ⟨u,uy⟩⟩
   let dom : UnarySchema 1 := ⟨closedₛ (.truth : Formula 1 2)⟩
   let pair := kpair0_m (d := 4) .newest (.bound 3) (.bound 2)
@@ -59,7 +59,7 @@ theoremₛ Rnm_tagged_d.definition_l (ty : M.TransitiveSet Y) (cy : Rd_closed_d 
         obtain ⟨we,tag⟩ := (row w).mp h
         exact (old _ x.property w.val w.property ⟨i,iy,zero,tag⟩).mp we
       · intro h
-        obtain_dep ⟨w,wy,tag⟩ := cy.pair_l k iy x.property
+        haveₛ⟨w,wy,tag⟩ := cy.pair_l k iy x.property
         exact ⟨⟨w,wy⟩,(row _).mpr ⟨(old _ x.property _ wy ⟨i,iy,zero,tag⟩).mpr h,tag⟩⟩
     have a : Formula.satisfies η eq ↔ x.val = y.val :=
       (pr_base_sat_l I k dst ty η _ (.atom ..)).trans
@@ -105,22 +105,21 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   have hs := model.1
   have cl := model.2.1
   have ty := ja_value_trans_l K ly
-  obtain_dep ⟨p,py,cond⟩ := model.2.2.2
+  haveₛ⟨p,py,cond⟩ := model.2.2.2
   let L := N₁
   let η : Env L 0 := ⟨Fin.elim0,fun _ => ⟨p,py⟩⟩
-  obtain_dep ⟨a,n,G,r,i,m,s,ha,iw,mw,fn,code⟩ :=
-    pr_s1_query_l Z hw hs ty (fun _ h => h) py pr cf η (fun i => i.elim0)
+  haveₛ⟨a,n,G,r,i,m,s,ha,iw,mw,fn,code⟩ := pr_s1_query_l Z hw hs ty (fun _ h => h) py pr cf η (fun i => i.elim0)
   have defE : Ra_s1_subset_d I ω c Y Y E := by
     refine ⟨a,n,G,r,m,s,p,i,ha,mw,fn,py,iw,fun x =>
       (and_iff_right_of_imp (ey x)).symm.trans (and_congr_right fun xy => ?_)⟩
     let z : L.Domain := ⟨x,xy⟩
     exact (read (η.push z)).symm.trans (code z).symm
   have ce := proj.trace_l Z hw lb.1 ly hs cl lb ly ht (fun _ h => h) (fun _ _ _ h _ => h) defE
-  obtain_dep ⟨e,S,dst⟩ := spred_exists_l I Z hs.1.2.1 ey
+  haveₛ⟨e,S,dst⟩ := spred_exists_l I Z hs.1.2.1 ey
   refine ⟨e,S,dst,ce,old.definition_l Z hw hs dst ty cl.1 ky model.2.2.1,p,py,?_⟩
   intro H h nh ph
   haveₛ base := h.forget_l via []
-  obtain_dep ⟨V,C,F,j,d,T,tv,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l Z hw ty hs base nh ph
+  haveₛ⟨V,C,F,j,d,T,tv,iso,bij,inv,_,alt,src,emb⟩ := cond.collapse_l Z hw ty hs base nh ph
   obtainₛ P,cap := ⟪x ∈ V | ∃ y ∈ E, rd_entry0_sat_l(y,x,F)⟫
   have pv : M.MemberSubset P V := fun x xp => ((cap x).mp xp).1
   have image : Rwc_iso_d H E V P F := by
@@ -140,7 +139,7 @@ theoremₛ Rwc_model_d.expand_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
   obtain ⟨rfl,rfl⟩ := spred_unique_l I Z.1 hs src
   refine .inr ⟨rfl,Z.1.eq_of_same_members P E fun x => ?_⟩
   have inside (xy : M.mem x Y) : M.mem x P ↔ M.mem x E := by
-    obtain_dep ⟨y,yy,f⟩ := emb.inject.1.2.2 x xy
+    haveₛ⟨y,yy,f⟩ := emb.inject.1.2.2 x xy
     let z : L.Domain := ⟨x,xy⟩
     let w : L.Domain := ⟨y,yy⟩
     have pair : ∀ i, Rd_entry_d ((η.push z).bound i).val ((η.push w).bound i).val j := by rowₛ

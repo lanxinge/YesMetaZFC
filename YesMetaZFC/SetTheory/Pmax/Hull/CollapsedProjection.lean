@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Pmax.Prep.Semiproper
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.SetTheory.Collapse.Uniqueness
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.TreeProjectionEmbedding
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_SynchronizedCollapse
 /-! # 共同低片段给出两个实际传递坍塌的同步 -/
@@ -28,15 +29,15 @@ private theoremₛ mh_collapse_agree_l (Z : M.Models ZF) {X Y A B f g}
   apply (sat a).mpr
   intro u au
   have aX := (small.function.bound_l au).1
-  obtain_dep ⟨v,_,av⟩ := large.function.2.1 a (incl a aX)
+  haveₛ⟨v,_,av⟩ := large.function.2.1 a (incl a aX)
   have eq : u = v := Z.1.eq_of_same_members u v fun y => by
     constructor
     · intro yu
-      obtain_dep ⟨z,zf⟩ := small.onto y (trA u (small.function.bound_l au).2 y yu)
+      haveₛ⟨z,zf⟩ := small.onto y (trA u (small.function.bound_l au).2 y yu)
       have za := (small.member z a y u zf au).mpr yu
       balance [large.member]
     · intro yv
-      obtain_dep ⟨z,zg⟩ := large.onto y (trB v (large.function.bound_l av).2 y yv)
+      haveₛ⟨z,zg⟩ := large.onto y (trB v (large.function.bound_l av).2 y yv)
       chaseₛ [large, small]
   exact eq.symm ▸ av
 
@@ -73,10 +74,10 @@ theoremₛ mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U}
   have wK := trK C cK ω wC
   have sCX := (x ω).mpr ⟨wB,wC⟩
   have sKY := (y ω).mpr ⟨incl ω wB,wK⟩
-  obtain_dep ⟨u,RX,subX,EX⟩ := Prep.selem_restrict_l Z hw outer trH low cH (trH C cH) small es cB x ⟨ω,sCX⟩
-  obtain_dep ⟨v,RY,subY,EY⟩ := Prep.selem_restrict_l Z hw outer trH high kH (trH K kH) large el (incl K kB) y ⟨ω,sKY⟩
-  obtain_dep ⟨A,f,j,c₀,R₀,trA,fiso,ji,ij,src₀,e₀⟩ := fillₛ selem_collapse_l via [trC]
-  obtain_dep ⟨N,g,l,c₁,R₁,trN,giso,_,il,src₁,e₁⟩ := fillₛ selem_collapse_l via [trK]
+  haveₛ⟨u,RX,subX,EX⟩ := Prep.selem_restrict_l Z hw outer trH low cH (trH C cH) small es cB x ⟨ω,sCX⟩
+  haveₛ⟨v,RY,subY,EY⟩ := Prep.selem_restrict_l Z hw outer trH high kH (trH K kH) large el (incl K kB) y ⟨ω,sKY⟩
+  haveₛ⟨A,f,j,c₀,R₀,trA,fiso,ji,ij,src₀,e₀⟩ := selem_collapse_l via [trC]
+  haveₛ⟨N,g,l,c₁,R₁,trN,giso,_,il,src₁,e₁⟩ := selem_collapse_l via [trK]
   have sub : M.MemberSubset X Y₀ := fun t tx => (y t).mpr
     ⟨incl t ((x t).mp tx).1,trK C cK t ((x t).mp tx).2⟩
   have down t (tx : M.mem t X) a (at₀ : M.mem a t) (ay : M.mem a Y₀) : M.mem a X := by
@@ -85,22 +86,22 @@ theoremₛ mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U}
   have same := mh_collapse_agree_l Z fiso.toMc_map_d giso.toMc_map_d trA trN down sub
   have graph : M.MemberSubset f g := by
     intro p pf
-    obtain_dep ⟨s,_,t,_,st⟩ := fiso.function.1 p pf
-    obtain_dep ⟨q,sq,qg⟩ := same s t ⟨p,st,pf⟩
+    haveₛ⟨s,_,t,_,st⟩ := fiso.function.1 p pf
+    haveₛ⟨q,sq,qg⟩ := same s t ⟨p,st,pf⟩
     exact kpair_unique_l M Z.1 sq st ▸ qg
   have cY₀ := (y C).mpr ⟨cy,cK⟩
   chaseₛ [giso.function] at C as ⟨D,dN,cd⟩
   have eq : D = A := Z.1.eq_of_same_members D A fun t => by
     constructor
     · intro td
-      obtain_dep ⟨a,ag⟩ := giso.onto t (trN D dN t td)
+      haveₛ⟨a,ag⟩ := giso.onto t (trN D dN t td)
       have ac := (giso.member a C t D ag cd).mpr td
       chaseₛ [giso, fiso, giso.function, fiso.function]
     · intro tA
-      obtain_dep ⟨a,af⟩ := fiso.onto t tA
+      haveₛ⟨a,af⟩ := fiso.onto t tA
       balance [Iff.mp, giso.member, same, ((x a).mp (fiso.function.bound_l af).1).2]
   obtainₛ i, ii := ⟪X ↪ B⟫ using I via (fun a ha => ((x a).mp ha).1)
-  obtain_dep ⟨h,hi⟩ := bc
+  haveₛ⟨h,hi⟩ := bc
   obtainₛ k, ki := ⟪h ∘ i⟫
   have aω := ZF.exists_compositionInjection Z I ji.1 ki
   -- 先固定传递集 ω∪{ω}，再由逆初等图固定每个实际旧实数。
@@ -130,10 +131,10 @@ theoremₛ mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U}
     constructor
     · intro xt
       have xn := trN t tn x xt
-      obtain_dep ⟨y,yx⟩ := giso.onto x xn
+      haveₛ⟨y,yx⟩ := giso.onto x xn
       balance via [giso.member]
     · rintro ⟨xs,xn⟩
-      obtain_dep ⟨y,yx⟩ := giso.onto x xn
+      haveₛ⟨y,yx⟩ := giso.onto x xn
       have fy := (e₁.function_l Z hw trN trK src₁ high wl wl ((il y x).mpr yx)).mp (rs x xs)
       have h := (fn0_function_l kp giso.function).1.2 y y x (real y (giso.function.bound_l yx).1 fy) yx
       balance [giso.member]
@@ -180,16 +181,16 @@ theoremₛ mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T'}
       M.mem s T ∧ M.IsSetFunctionFromTo I s n Q ∧ M.IsSetFunctionFromTo I s' n Q' := by
     chaseₛ [map.1, (trN T' tN s' hs')] at s' as ⟨s,_,ss⟩
     have hs := (map.member_l I Z hw src dst ss tj).mp hs'
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp (tree.1 s hs)
+    haveₛ⟨n,hn,fs⟩ := (space s).mp (tree.1 s hs)
     exact_pack ⟨s,n,hn,ss,hs,fs,fn0_function_l kp ((map.function_l Z hw trN trK src dst (nat n hn) qj ss).mpr
       (fn0_of_function_l kp fs))⟩
   have tree' : Tree_d F' T' := by
     refine ⟨fun s' hs' => ?_,fun s' hs' t' ht' sub => ?_⟩
     · balance via [node s' hs', space']
-    obtain_dep ⟨s,n,_,ss,hs,fs,fs'⟩ := node s' hs'
-    obtain_dep ⟨m,hm,ft'⟩ := (space' t').mp ht'
+    haveₛ⟨s,n,_,ss,hs,fs,fs'⟩ := node s' hs'
+    haveₛ⟨m,hm,ft'⟩ := (space' t').mp ht'
     have mn : M.MemberSubset m n := fun i hi => by
-      obtain_dep ⟨a,_,p,pr,pa⟩ := ft'.2.2 i hi
+      haveₛ⟨a,_,p,pr,pa⟩ := ft'.2.2 i hi
       exact fs'.input_mem_of_pairMember ⟨p,pr,sub p pa⟩
     obtainₛ t, rt := ⟪s ↾ m⟫ using I
     have ft := rt.isSetFunctionFromTo fs mn
@@ -206,7 +207,7 @@ theoremₛ mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T'}
       rfl
     have p := smap_delta_l I Z hw trN trK src dst map φ
       (by closedₛ) delta ρ η (by rowₛ)
-    obtain_dep ⟨v,hv,vs,fv⟩ := (read ρ).mp (p.mpr ((read η).mpr ⟨t,ht,ts,fn0_of_function_l kp ft⟩))
+    haveₛ⟨v,hv,vs,fv⟩ := (read ρ).mp (p.mpr ((read η).mpr ⟨t,ht,ts,fn0_of_function_l kp ft⟩))
     exact ((ds_restrict_iff_l I (fn0_function_l kp fv) fs'.1).mpr vs).eq Z.1
       ((ds_restrict_iff_l I ft' fs'.1).mpr sub) ▸ hv
   obtainₛ E, cut := ⟪z ∈ X | z ∈ Q⟫
@@ -217,11 +218,11 @@ theoremₛ mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T'}
   refine ⟨tree',fun x => ⟨?_,?_⟩⟩
   · exact fun p => p.smap_l Z hw trN trK src dst map (by chaseₛ) qj tj space' space
   intro hp
-  obtain_dep ⟨q,fq,proj,cap⟩ := capture x hp
+  haveₛ⟨q,fq,proj,cap⟩ := capture x hp
   have lift n (hn : M.mem n ω) : ∃ s s', M.mem s' T' ∧ M.IsRestrictionOf I s q n ∧
       M.IsSetFunctionFromTo I s' n Q' ∧ ∀ i b, Rd_entry_d i b s' → ∃ a,
         Rd_entry_d i a s ∧ Rd_entry_d a b k := by
-    obtain_dep ⟨s,sX,sT,sq⟩ := cap n hn
+    haveₛ⟨s,sX,sT,sq⟩ := cap n hn
     chaseₛ [fn] at s as ⟨s',_,ss⟩
     have sj := (inv s s').mpr ss
     have sub := hw.transitive kp n hn
@@ -229,41 +230,41 @@ theoremₛ mh_collapsed_projection_l {ω X N g j K c R d S Q F T Q' F' T'}
     have fs' := fn0_function_l kp ((map.function_l Z hw trN trK src dst (nat n hn) qj sj).mpr
       (fn0_of_function_l kp fs))
     refine_pack ⟨s,s',(iso.member s T s' T' ss tt).mp sT,sq,fs',fun i b ib => ?_⟩
-    obtain_dep ⟨a,ab⟩ := iso.onto b (trN Q' qN b (by chaseₛ))
+    haveₛ⟨a,ab⟩ := iso.onto b (trN Q' qN b (by chaseₛ))
     have ia := (map.entry_l Z hw trN trK src dst (nat i (sub i (by chaseₛ)))
       ((inv a b).mpr ab) sj).mp ib
     exact ⟨a,ia,(restrict.2 a b).mpr ⟨(cut a).mpr ⟨by chaseₛ,by chaseₛ⟩,ab⟩⟩
   have range {i a} (ia : Rd_entry_d i a q) : M.mem a E := by
     chaseₛ as hi : M.mem i ω
-    obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
-    obtain_dep ⟨s,s',_,sq,fs',rows⟩ := lift n hn
+    haveₛ⟨n,succ,hn⟩ := hw.1.2 i hi
+    haveₛ⟨s,s',_,sq,fs',rows⟩ := lift n hn
     chaseₛ [fs', succ.predecessor_mem] at i as ⟨b,_,ib⟩
-    obtain_dep ⟨a₀,i₀,ab⟩ := rows i b ib
+    haveₛ⟨a₀,i₀,ab⟩ := rows i b ib
     exact fq.1.2 i a₀ a ((sq.2 i a₀).mp i₀).2 ia ▸ kf.input_mem_of_pairMember ab
   have fe := fn0_function_l kp ((fn0_of_function_l kp fq).retarget_l (fun _ _ h => range h))
-  obtain_dep ⟨q',fq',graph⟩ := ZF.fseq_compose_l I Z kf fe
+  haveₛ⟨q',fq',graph⟩ := ZF.fseq_compose_l I Z kf fe
   refine ⟨q',fq',?_,proj.1,?_⟩
   · apply (tree_branch_l I Z hw space' fq').mpr
     intro n hn
-    obtain_dep ⟨s,s',hs,sq,fs',rows⟩ := lift n hn
+    haveₛ⟨s,s',hs,sq,fs',rows⟩ := lift n hn
     refine ⟨s',hs,(ds_restrict_iff_l I fs' fq'.1).mpr ?_⟩
     intro p hp
-    obtain_dep ⟨i,b,pr⟩ := fs'.1.1 p hp
-    obtain_dep ⟨a,ia,ab⟩ := rows i b ⟨p,pr,hp⟩
-    obtain_dep ⟨r,rr,rq⟩ := (graph.2 i b).mpr ⟨a,((sq.2 i a).mp ia).2,ab⟩
+    haveₛ⟨i,b,pr⟩ := fs'.1.1 p hp
+    haveₛ⟨a,ia,ab⟩ := rows i b ⟨p,pr,hp⟩
+    haveₛ⟨r,rr,rq⟩ := (graph.2 i b).mpr ⟨a,((sq.2 i a).mp ia).2,ab⟩
     exact kpair_unique_l M Z.1 rr pr ▸ rq
   · intro i a
     have put {a} (ia : Rd_entry_d i a x) : ∃ b z, Rd_entry_d i b q' ∧ KPair_d M b a z := by
-      obtain_dep ⟨v,y,iv,pair⟩ := (proj.2 i a).mp ia
+      haveₛ⟨v,y,iv,pair⟩ := (proj.2 i a).mp ia
       chaseₛ [kf, (range iv)] at v as ⟨b,_,vb⟩
       have bj := (inv v b).mpr ((restrict.2 v b).mp vb).2
-      obtain_dep ⟨a',z,_,_,ab,aj,_⟩ := map.kpair_preimage_l Z hw trN trK src dst bj pair
+      haveₛ⟨a',z,_,_,ab,aj,_⟩ := map.kpair_preimage_l Z hw trN trK src dst bj pair
       have eq := fn.1.2 a a' a ((inv a a').mp aj) ((inv a a).mp (nat a (by chaseₛ [proj.1])))
       exact ⟨b,z,(graph.2 i b).mpr ⟨v,iv,vb⟩,eq ▸ ab⟩
     refine ⟨put,?_⟩
     rintro ⟨b,z,ib,pair⟩
     chaseₛ [proj.1] at i as ⟨a',_,ia'⟩
-    obtain_dep ⟨b',z',ib',pair'⟩ := put ia'
+    haveₛ⟨b',z',ib',pair'⟩ := put ia'
     have eq := fq'.1.2 i b' b ib' ib
     exact (kpair_injective_l M (eq ▸ pair') pair).1 ▸ ia'
 

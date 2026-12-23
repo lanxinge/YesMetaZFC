@@ -40,11 +40,11 @@ theoremₛ Dj_ext_d.simultaneous_l (s : Dj_ext_d k κ X θ δ Y j A G) {ξ : M.D
     (mat : Dj_matrix_in_d κ X (Dj_apply_d x.fn y.fn P)) :
     Dj_at_seed_d j ξ (fun i => ∀ u v, Rd_entry_d i u x.fn → Rd_entry_d i v y.fn →
       (P u v ↔ x.test y κ j P)) := by
-  obtain_dep ⟨p, id, same⟩ := s.identity_l Z (s.sub _ xd)
+  haveₛ⟨p, id, same⟩ := s.identity_l Z (s.sub _ xd)
   have comp g (gg : M.mem g G) : Cp0_d κ κ A p g g := by
     have fg := s.functions g gg
     refine ⟨fg, fun i ik => ?_⟩
-    obtain_dep ⟨v, va, iv⟩ := fg.2.1 i ik
+    haveₛ⟨v, va, iv⟩ := fg.2.1 i ik
     exact ⟨i, ik, v, va, same i ik, iv, iv⟩
   exact s.truth_l Z xd (xe.symm ▸ id) (ye.symm ▸ id) mat (comp _ x.member) (comp _ y.member)
 

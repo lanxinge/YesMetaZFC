@@ -36,18 +36,17 @@ include hw ht cw tw lc ob lv agree cv src emb crit ty span ce cd ol cl bound tra
 theoremₛ eg_interpretation_l :
     ∃ D G, Iq_read_d (N := rt_model_l E ne) D G ρ
       (fun p y => Eg_denote_d ω V j d χ C p.val y.val) := by
-  obtain_dep ⟨D,dom⟩ := fillₛ eg_domain_formula_l via [agree.index]
-  obtain_dep ⟨G,edge⟩ := fillₛ eg_compare_formula_l via [agree.index, agree.sub, false]
+  haveₛ⟨D,dom⟩ := eg_domain_formula_l via [agree.index]
+  haveₛ⟨G,edge⟩ := eg_compare_formula_l via [agree.index, agree.sub, false]
   refine ⟨D,G,fun p => (dom p).trans ?_,?_,?_⟩
   · constructor
     · rintro ⟨n,q,f,tag,name⟩
-      obtain_dep ⟨y,ye,val,_⟩ := name.value_l Z hw src emb crit.image agree.sub cd ce
+      haveₛ⟨y,ye,val,_⟩ := name.value_l Z hw src emb crit.image agree.sub cd ce
       exact ⟨⟨y,ye⟩,n,q,f,tag,name,val⟩
     · balance via []
   · intro y
-    obtain_dep ⟨n,q,f,name,val⟩ :=
-      (fillₛ span.names_iff_l via [y.val]).mp y.property
-    obtain_dep ⟨p,tag⟩ := pc_triple_exists_l k n q f
+    haveₛ⟨n,q,f,name,val⟩ := (fillₛ span.names_iff_l via [y.val]).mp y.property
+    haveₛ⟨p,tag⟩ := pc_triple_exists_l k n q f
     have pw := Eg_word_d.mem_l Z hw ht cw lc (tw _ (ρ.bound 1).property)
       (show Eg_word_d ω V d χ C p from ⟨n,q,f,tag,name⟩)
     exact ⟨⟨p,pw⟩,n,q,f,tag,name,val⟩
@@ -59,7 +58,7 @@ theoremₛ eg_truth_formula_l {n} (p : Formula 1 n) (cp : p.FreeClosed) :
       ∀ (x : Fin n → N.Domain) (η : Env (rt_model_l E ne) n),
         (∀ i, Eg_denote_d ω V j d χ C (x i).val (η.bound i).val) →
         (Formula.satisfies (rt_push_d ρ n x) q ↔ Formula.satisfies η p) := by
-  obtain_dep ⟨_,_,read⟩ := eg_interpretation_l Z hs ρ hw ht cw tw lc ob lv agree cv src emb crit ty
+  haveₛ⟨_,_,read⟩ := eg_interpretation_l Z hs ρ hw ht cw tw lc ob lv agree cv src emb crit ty
     span ce cd ol cl bound trace piece ne
   exact read.truth_l p cp
 

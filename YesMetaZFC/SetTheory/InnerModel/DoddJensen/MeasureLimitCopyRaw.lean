@@ -44,69 +44,69 @@ private theoremₛ dj_copy_tags_l (Z : M.Models ZF)
         (Rd_entry_d x y R₀ ↔ Rd_entry_d u v R) := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨C₀,hQ₀⟩ := it_model_family_l k s.relation.model_function s.relation.model_domain
-  obtain_dep ⟨C,hQ⟩ := it_model_family_l k t.relation.model_function t.relation.model_domain
+  haveₛ⟨C₀,hQ₀⟩ := it_model_family_l k s.relation.model_function s.relation.model_domain
+  haveₛ⟨C,hQ⟩ := it_model_family_l k t.relation.model_function t.relation.model_domain
   have stage {i f} (hf : Rd_entry_d i f J) : ∃ c X R d Y S, Rd_entry_d i c Q₀ ∧ Rd_entry_d i d Q ∧
       Smdl_d I c X R ∧ Smdl_d I d Y S ∧ M.IsSetInjectionFromTo I f X Y ∧
       ∀ a b u v, Rd_entry_d a u f → Rd_entry_d b v f → (Rd_entry_d a b R ↔ Rd_entry_d u v S) := by
     have hi := (h.domain i).mpr ⟨f,hf⟩
     chaseₛ [hQ₀] at i as ⟨c,_,ic⟩
     chaseₛ [hQ] at i as ⟨d,_,id'⟩
-    obtain_dep ⟨X,R,mX⟩ := s.relation.models i c ic
-    obtain_dep ⟨Y,S,mY⟩ := t.relation.models i d id'
-    obtain_dep ⟨_,_,_,_,_,_,sx⟩ := s.source i c X R ic mX
-    obtain_dep ⟨_,_,_,_,_,_,sy⟩ := t.source i d Y S id' mY
+    haveₛ⟨X,R,mX⟩ := s.relation.models i c ic
+    haveₛ⟨Y,S,mY⟩ := t.relation.models i d id'
+    haveₛ⟨_,_,_,_,_,_,sx⟩ := s.source i c X R ic mX
+    haveₛ⟨_,_,_,_,_,_,sy⟩ := t.source i d Y S id' mY
     haveₛ f₀ := h.stages via []
     exact ⟨c,X,R,d,Y,S,ic,id',mX,mY,f₀.inject,fun _ _ _ _ a b => spred_s0_atoms_l I k sx sy f₀ a b⟩
   obtainₛ (point) F, hF, read := ⟪u ∈ A₀ ↦ v ∈ A | Dj_tag_copy_d(J, u, v)⟫ using I
   case value =>
     intro u hu
-    obtain_dep ⟨i, a, hi, ua, at'⟩ := (s₀.tags.nodes u).mp hu
+    haveₛ⟨i, a, hi, ua, at'⟩ := (s₀.tags.nodes u).mp hu
     obtainₛ f from (h.domain i).mp hi
-    obtain_dep ⟨c, _, _, d, Y, S, ic, id', mX, mY, inj, _⟩ := stage hf
+    haveₛ⟨c, _, _, d, Y, S, ic, id', mX, mY, inj, _⟩ := stage hf
     chaseₛ [inj, ((ep_at_read_l hQ₀ ic mX.1).mp at')] at a as ⟨b, hb, ab⟩
     obtain ⟨v, vb⟩ := I.total i b
     refine ⟨v, (s₁.tags.nodes v).mpr ⟨i, b, hi, vb, d, Y, S, id', mY.1, hb⟩,
       ⟨i, a, b, f, ua, vb, hf, ab⟩, ?_⟩
     intro w hw
-    obtain_dep ⟨j, x, y, g, ux, wy, jg, xy⟩ := hw
+    haveₛ⟨j, x, y, g, ux, wy, jg, xy⟩ := hw
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M ua ux
     obtain rfl := h.function.2 i f g hf jg
     exact I.unique (inj.1.1.2 a b y ab xy ▸ vb) wy
   have label {u v i} (ui : Rd_entry_d u i p₀) (uv : Rd_entry_d u v F) :
       ∃ a b f, KPair_d M u i a ∧ KPair_d M v i b ∧ Rd_entry_d i f J ∧ Rd_entry_d a b f := by
-    obtain_dep ⟨hu,j,a,b,f,ua,vb,jf,ab⟩ := (read u v).mp uv
+    haveₛ⟨hu,j,a,b,f,ua,vb,jf,ab⟩ := (read u v).mp uv
     have uj := (s₀.tags.index u j a ua).mpr hu
     obtain rfl := (fn0_function_l k s₀.tags.projection).1.2 u i j ui uj
     exact ⟨a,b,f,ua,vb,jf,ab⟩
   refine ⟨F,⟨hF,?_⟩,read,?_,?_,?_⟩
   · intro u v w uw vw
-    obtain_dep ⟨_,i,a,b,f,ua,wb,if',ab⟩ := (read u w).mp uw
-    obtain_dep ⟨_,j,x,y,g,vx,wy,jg,xy⟩ := (read v w).mp vw
+    haveₛ⟨_,i,a,b,f,ua,wb,if',ab⟩ := (read u w).mp uw
+    haveₛ⟨_,j,x,y,g,vx,wy,jg,xy⟩ := (read v w).mp vw
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M wb wy
     obtain rfl := h.function.2 i f g if' jg
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage if'
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage if'
     exact I.unique (inj.2 a x b ab xy ▸ ua) vx
   · intro u v i ui uv
     balance [Iff.mpr, s₁.tags.index, hF.output_mem_of_pairMember] via [label ui uv]
   · intro x y u v xy xu yv
     chaseₛ [s₀.tags.projection] at x as ⟨i,_,xi⟩
     chaseₛ [s₀.tags.projection] at y as ⟨j,_,yj⟩
-    obtain_dep ⟨a,b,f,xa,ub,if',ab⟩ := label xi xu
-    obtain_dep ⟨a',b',g,ya,vb,jg,ab'⟩ := label yj yv
-    obtain_dep ⟨_,_,p,ijp,aa⟩ := (s₀.arrows x y i j a a' xa ya).mp xy
+    haveₛ⟨a,b,f,xa,ub,if',ab⟩ := label xi xu
+    haveₛ⟨a',b',g,ya,vb,jg,ab'⟩ := label yj yv
+    haveₛ⟨_,_,p,ijp,aa⟩ := (s₀.arrows x y i j a a' xa ya).mp xy
     have ui := (s₁.tags.index u i b ub).mpr (by chaseₛ)
-    obtain_dep ⟨w,wj,uw⟩ := s₁.system.total u i j ui (s₀.system.forward x y i j xi yj xy)
-    obtain_dep ⟨b'',wb,_⟩ := s₁.tags.label_l wj
-    obtain_dep ⟨_,_,q,ijq,bb⟩ := (fillₛ s₁.arrows .. ub wb).mp uw
+    haveₛ⟨w,wj,uw⟩ := s₁.system.total u i j ui (s₀.system.forward x y i j xi yj xy)
+    haveₛ⟨b'',wb,_⟩ := s₁.tags.label_l wj
+    haveₛ⟨_,_,q,ijq,bb⟩ := (fillₛ s₁.arrows .. ub wb).mp uw
     have ag := h.square i j f g p q if' jg ijp ijq a b a' b'' ab aa bb
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage jg
+    haveₛ⟨_,_,_,_,_,_,_,_,_,_,inj,_⟩ := stage jg
     exact I.unique (inj.1.1.2 a' b'' b' ag ab' ▸ wb) vb ▸ uw
   · intro x y i u v xi yi xu yv
-    obtain_dep ⟨a,b,f,xa,ub,if',ab⟩ := label xi xu
-    obtain_dep ⟨a',b',g,ya,vb,ig,ab'⟩ := label yi yv
+    haveₛ⟨a,b,f,xa,ub,if',ab⟩ := label xi xu
+    haveₛ⟨a',b',g,ya,vb,ig,ab'⟩ := label yi yv
     obtain rfl := h.function.2 i f g if' ig
-    obtain_dep ⟨c,X,R,d,Y,S,ic,id',mX,mY,_,atom⟩ := stage if'
+    haveₛ⟨c,X,R,d,Y,S,ic,id',mX,mY,_,atom⟩ := stage if'
     have ui := (s₁.tags.index u i b ub).mpr (by chaseₛ)
     have vi := (s₁.tags.index v i b' vb).mpr (by chaseₛ)
     exact (dj_tag_rel_l s₀.tags hQ₀ ic mX.1 xa ya xi yi).trans
@@ -124,14 +124,14 @@ theoremₛ Dj_limit_raw_d.copy_l (Z)
       ∀ B D U V, Rd_entry_d B U F → Rd_entry_d D V F → (Rd_entry_d B D E₀ ↔ Rd_entry_d U V E) := by
   let l₀ := raw₀.2.1
   let l := raw.2.1
-  obtain_dep ⟨f,f_inj,read,idx,move,atom⟩ := dj_copy_tags_l Z s t copy raw₀.1 raw.1
-  obtain_dep ⟨F,F_inj,proj,rel⟩ := fillₛ di_copy_l via [raw₀.1.system, raw.1.system]
+  haveₛ⟨f,f_inj,read,idx,move,atom⟩ := dj_copy_tags_l Z s t copy raw₀.1 raw.1
+  haveₛ⟨F,F_inj,proj,rel⟩ := di_copy_l via [raw₀.1.system, raw.1.system]
   refine ⟨F,F_inj,fun B D => ⟨?_,?_⟩,?_⟩
   · intro BD
-    obtain_dep ⟨u,ub⟩ := (l₀.range B).mp (by chaseₛ)
+    haveₛ⟨u,ub⟩ := (l₀.range B).mp (by chaseₛ)
     chaseₛ [f_inj, (l₀.projection.bound_l ub).1] at u as ⟨v,hv,uv⟩
     chaseₛ [l.projection] at v as ⟨D',_,vD⟩
-    obtain_dep ⟨_,i,a,b,f,ua,vb,if',ab⟩ := (read u v).mp uv
+    haveₛ⟨_,i,a,b,f,ua,vb,if',ab⟩ := (read u v).mp uv
     have eq := F_inj.1.1.2 B D' D (proj u v B D' ub uv vD) BD
     exact ⟨i,a,b,f,u,v,if',ab,ua,vb,ub,eq ▸ vD⟩
   · rintro ⟨i,a,b,g,u,v,ig,ab,ua,vb,ub,vd⟩

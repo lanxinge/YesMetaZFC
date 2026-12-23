@@ -358,7 +358,7 @@ theoremₛ object_sequence_code_trace_from_step
     (object_sequence_code_trace_from seed elements)[index + 1]? =
       some (object_sequence_code_step
         (object_sequence_code_from seed (elements.take index)) element) := by
-  obtain_dep ⟨hIndex, _⟩ := List.getElem_of_getElem? hElement
+  haveₛ⟨hIndex, _⟩ := List.getElem_of_getElem? hElement
   rw [object_sequence_code_trace_from_eq_scanl, List.getElem?_succ_scanl,
     ← object_sequence_code_trace_from_eq_scanl,
     (fillₛ object_sequence_code_trace_from_getElem? via [seed, Nat.le_of_lt hIndex]), hElement]
@@ -389,7 +389,7 @@ theoremₛ object_sequence_code_trace_from_mem_omega
     Γ ⊢ₘ[T] value ∈ₘ ωₘ := by
   rcases List.mem_iff_getElem?.mp hValue with ⟨index, hGet⟩
   have hIndex : index ≤ elements.length := by
-    obtain_dep ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
+    haveₛ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
     simpa only [object_sequence_code_trace_from_length, Nat.lt_add_one_iff] using hLt
   have hValueEq := Option.some.inj
     (hGet.symm.trans (fillₛ object_sequence_code_trace_from_getElem? via [seed]))
@@ -661,7 +661,7 @@ theoremₛ object_sequence_code_condition_intro_standard
     intro value hValue
     rcases List.mem_iff_getElem?.mp hValue with ⟨index, hGet⟩
     have hIndex : index ≤ elements.length := by
-      obtain_dep ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
+      haveₛ⟨hLt, _⟩ := List.getElem_of_getElem? hGet
       simpa only [object_sequence_code_trace_length, Nat.lt_add_one_iff] using hLt
     have hValueEq := Option.some.inj (hGet.symm.trans
       (object_sequence_code_trace_from_getElem? (numₘ(0)) elements index hIndex))

@@ -29,25 +29,23 @@ theoremₛ Dj_mouse_reserve_d.well_founded_l {i b V Q}
     (cut : M.IsRestrictionOf I r j L) (raw : Dj_gap_raw_d η Y Y r D E) : Wf_rel_d D E := by
   apply wf_of_no_desc_l Z (ZFC.dc_l I C hw)
   intro w fn down
-  obtain_dep ⟨F,pts,_⟩ := raw.points_l Z hw fn
-  obtain_dep ⟨a,c,H,W,J,q,z,run,tables,part,bad⟩ :=
-    (fillₛ res.replay_l via [dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,down,pts⟩])
-  obtain_dep ⟨_,_,h,seq,desc,coords⟩ := dj_gap_bad_iff_l.mp bad
-  obtain_dep ⟨_,Y',_,f,_,copy,keep⟩ :=
-    run.copy_low_l Z hw src de xp ur (move.stage_l Z first.1.mouse_l).2 sub it
-  obtain_dep ⟨_,_,_,V',_,_,_,_,g,_⟩ := dst.graph
+  haveₛ⟨F,pts,_⟩ := raw.points_l Z hw fn
+  haveₛ⟨a,c,H,W,J,q,z,run,tables,part,bad⟩ := res.replay_l via [dj_gap_bad_iff_l.mpr ⟨D,E,raw,fn,down,pts⟩]
+  haveₛ⟨_,_,h,seq,desc,coords⟩ := dj_gap_bad_iff_l.mp bad
+  haveₛ⟨_,Y',_,f,_,copy,keep⟩ := run.copy_low_l Z hw src de xp ur (move.stage_l Z first.1.mouse_l).2 sub it
+  haveₛ⟨_,_,_,V',_,_,_,_,g,_⟩ := dst.graph
   have top : Ra_delta_map_d k B' V' p := ⟨g.1,fun {_ φ} d c => dst.delta_l Z hw φ c d⟩
   refine h.escape_l Z hw seq desc copy top ?_ ?_ (fun _ h => h) coords hit
   · intro x y
-    obtain_dep ⟨α,oa,lev⟩ := run.stage_l.level
+    haveₛ⟨α,oa,lev⟩ := run.stage_l.level
     let pair : Fin 2 → M.Domain := Fin.cases x.fn (fun _ => y.fn)
-    obtain_dep ⟨T,th,_,_,_,bound⟩ := dj_coord_enclosure_l Z oa lev x.member pair (by rowₛ [x.member, y.member])
+    haveₛ⟨T,th,_,_,_,bound⟩ := dj_coord_enclosure_l Z oa lev x.member pair (by rowₛ [x.member, y.member])
     exact ⟨T,th,x.graph.retarget_l (fun i u h => bound i u 0 h),
       y.graph.retarget_l (fun i u h => bound i u 1 h)⟩
   · intro x y xy
     obtain ⟨xj,edge⟩ := (part.2 x y).mp xy
-    obtain_dep ⟨u,xu,uy⟩ := commute edge
-    obtain_dep ⟨xh,_,v,ve,low⟩ := (tables.read_l x).mp xj
+    haveₛ⟨u,xu,uy⟩ := commute edge
+    haveₛ⟨xh,_,v,ve,low⟩ := (tables.read_l x).mp xj
     exact ⟨u,keep xh ⟨v,ed v ve,low⟩ xu,uy⟩
 
 end YesMetaZFC.SetTheory.InnerModel

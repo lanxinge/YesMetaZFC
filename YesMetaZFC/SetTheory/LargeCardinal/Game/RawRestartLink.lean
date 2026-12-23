@@ -73,10 +73,10 @@ theoremₛ Ic_common_d.raw_restart_link_l
   let Vn : Pn.Domain := ⟨V,common.right_rank.2.1⟩
   have rankU := (rr_rank_native_l I mn.2.1 hN ⟨L,common.left_rank.1⟩ Un).mp common.left_rank
   have rankV := (rr_rank_native_l I mp.2.1 hP ⟨l,common.right_rank.1⟩ Vn).mp common.right_rank
-  obtain_dep ⟨Δ,b,carrier,injection,image,pred,inverse⟩ := common.reverse_native_l hZF mn hN
+  haveₛ⟨Δ,b,carrier,injection,image,pred,inverse⟩ := common.reverse_native_l hZF mn hN
   have node := recovered
   simp only [tc_recovered0_m,tc_recovered_m,Formula.satisfies_conj_iff] at node
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,node,_⟩ := node
+  haveₛ⟨_,_,_,_,_,_,_,_,_,node,_⟩ := node
   have node := (tg_node_source_l ft.transitive nd hP.1 (KP.exists_pair hP) r
     (.bound 10) (.bound 24) (.bound 15) (.bound 16) (.bound 2)).mp node
   have targetGraph : Tg_graph_d (kp_pair_l hP) (ζ.bound 4).val (ζ.bound 5).val :=
@@ -96,8 +96,8 @@ theoremₛ Ic_common_d.raw_restart_link_l
   have labelSub : Nn.MemberSubset t.val (ψ.bound 6).val :=
     Eq.mpr (congrArg (fun x => Nn.MemberSubset t.val x) (congrArg Subtype.val (coords 5))) labels
   have low := (fillₛ KP.v_compare_l via []).1
-  obtain_dep ⟨xs,sx,xs'⟩ := oldImages 0
-  obtain_dep ⟨xt,tx,xt'⟩ := oldImages 1
+  haveₛ⟨xs,sx,xs'⟩ := oldImages 0
+  haveₛ⟨xt,tx,xt'⟩ := oldImages 1
   have pointS := (square s.val xs (ρ.bound 40).val.val
     (low _ (v_subset_mem_l (kp_pair_l hN) rankγ lowS shortSub)) sx).mpr xs'
   have pointT := (square t.val xt (ρ.bound 41).val.val
@@ -107,7 +107,7 @@ theoremₛ Ic_common_d.raw_restart_link_l
       (iu : Rd_entry_d u.val u'.val g) (iv : Rd_entry_d v.val v'.val g)
       (sub : Nn.MemberSubset u v) : Pn.MemberSubset u' v' := by
     intro z hz
-    obtain_dep ⟨x,hx,xz⟩ := (fillₛ common.pred .. iu z.val).mp hz
+    haveₛ⟨x,hx,xz⟩ := (fillₛ common.pred .. iu z.val).mp hz
     have xn := ((common.carrier x).mp (by chaseₛ [common.injection.1])).1
     exact (fillₛ common.pred .. iv z.val).mpr ⟨x,sub ⟨x,xn⟩ hx,xz⟩
   have shortNew : Pn.MemberSubset (ρ.bound 40).val (ρ'.bound 40).val :=
@@ -116,7 +116,7 @@ theoremₛ Ic_common_d.raw_restart_link_l
   have labelNew : Pn.MemberSubset (ρ.bound 41).val (ρ'.bound 41).val :=
     Eq.mpr (congrArg (fun x => Pn.MemberSubset (ρ.bound 41).val x) labelEq)
       (fillₛ carry via [images 6])
-  obtain_dep ⟨entry,ends⟩ := tg_recovered_graph_l hP.1 ft.transitive nd r recovered
+  haveₛ⟨entry,ends⟩ := tg_recovered_graph_l hP.1 ft.transitive nd r recovered
   have entry := Eq.mp (congrArg (fun x => Rd_entry_d x (r.bound 1).val (r.bound 2).val) indexEq) entry
   have both : ((r.bound 9).val,(r.bound 26).val) = ((ρ.bound 22).val,(ρ.bound 42).val) := by
     balance [Prod.ext]

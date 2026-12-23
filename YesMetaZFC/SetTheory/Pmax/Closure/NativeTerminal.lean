@@ -47,8 +47,8 @@ theoremₛ Cl_native_terminal_d.tape_archive_prefix_l {ω Ω z q : M.Domain} {P 
   have full := smem_full_l I P.src P.transitive
   have rd := image_entry_iff_l e ei full (KP.exists_pair P.kpD) K.1
   have ik := (image_member_l e ei full).mpr ((tape.1.2.2 i).mpr ⟨r,ir⟩)
-  obtain_dep ⟨_,iκ,ia,_,_,_⟩ := cl_tape_stage_native_l P.kpD h.native tape ir slots (fillₛ h.preserve via []).1
-  obtain_dep ⟨δ,a,F₀,N₀,J₀,X,old,id,ab,charts⟩ := h.stages.stage (e i) ik
+  haveₛ⟨_,iκ,ia,_,_,_⟩ := cl_tape_stage_native_l P.kpD h.native tape ir slots (fillₛ h.preserve via []).1
+  haveₛ⟨δ,a,F₀,N₀,J₀,X,old,id,ab,charts⟩ := h.stages.stage (e i) ik
   have ed : δ = (w 0).val := h.stages.heights.1.2 (e i) δ (e (w 0)) id ((rd ..).mp iκ)
   have ea : a = (w 1).val := h.stages.parameters.1.2 (e i) a (e (w 1)) ab ((rd ..).mp ia)
   rw [← ed,← ea]
@@ -73,9 +73,9 @@ theoremₛ Co_pmax_condition_d.tape_terminal_l .. (P : Co_pmax_condition_d Z ω 
   have lim := co_hartogs_omega_limit_l k wo ht
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l P.circle.core
   have scale := cl_limit_scale_l Z k sep e ei full wo nw ht lim.1 (.inr ⟨rfl,rfl⟩)
-  obtain_dep ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,A,N,J,V,run,keep,h,ctab,cones,legs,core,_,_,sup,params,incoming,move,arch,_⟩ :=
+  haveₛ⟨T,Qs,Gs,H,As,L,U,C,D,β,b,A,N,J,V,run,keep,h,ctab,cones,legs,core,_,_,sup,params,incoming,move,arch,_⟩ :=
     P.tape_limit_rows_l CM wω zz wf hw zero hΩ chain roots lim scale tape
-  obtain_dep ⟨limit,B,range,club⟩ := cl_native_run_critical_l k wo ht tape run
+  haveₛ⟨limit,B,range,club⟩ := cl_native_run_critical_l k wo ht tape run
     (fun i r s ir v u w slots => (keep i r s ir v u w slots).1)
   have height : β = P.k := k.1.eq_of_same_members _ _ fun x => (sup x).trans (limit x).symm
   subst β

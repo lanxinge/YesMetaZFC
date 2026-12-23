@@ -37,7 +37,7 @@ theoremₛ ev_preimage_bound_l (Z) {κ} (ok : M.IsOrdinal κ)
   apply ZF.partial_image_l I Z ok size (R := R)
   · exact fun y _ x z _ _ yx yz => ((read y x).mp yx).2.2.unique_l I Z.1 ((read y z).mp yz).2.2
   · intro x xa
-    obtain_dep ⟨y,yb,pre⟩ := cover x xa
+    haveₛ⟨y,yb,pre⟩ := cover x xa
     exact ⟨y,yb,(read y x).mpr ⟨(u y).mpr (.inl yb),(u x).mpr (.inr xa),pre⟩⟩
 
 end YesMetaZFC.SetTheory

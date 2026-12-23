@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.NamePredicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 两个名字在共同支撑上的原子真值集
 
@@ -81,7 +82,7 @@ theoremₛ eg_truth_exists_l (o : Bool) (ob : M.IsOrdinal β) (lv : InnerModel.J
   let ρ : Env M 11 := ⟨fun i => [d,C,m,n,l,D,E,r,s,f,g].get i,fun _ => V⟩
   have sat u : φ.toUnarySchema.denote ρ u ↔ Eg_atom_d o d C m n l D E r s f g u :=
     readₛ eg_atom_sat_l o Z.1 ..
-  obtain_dep ⟨T,tv,sep⟩ := ja_separation_l Z ob lv Gv φ ρ (by rowₛ)
+  haveₛ⟨T,tv,sep⟩ := ja_separation_l Z ob lv Gv φ ρ (by rowₛ)
   exact ⟨T,tv,fun u h => ((sep u).mp h).1,fun u ug => (sep u).trans ((and_iff_right ug).trans (sat u))⟩
 
 variable (hw : M.IsOmega ω) (src : Eg_source_d ω d X)
@@ -110,15 +111,15 @@ theoremₛ Eg_truth_d.image_l .. (mw : M.mem m ω) (nw : M.mem n ω) (lw : M.mem
   have ss := pos nw fs
   have power {i P} (iw : M.mem i ω) (sp : Ep_space_d d i P) :
       ∃ P', Rd_entry_d P P' j ∧ Ep_space_d d' i P' := by
-    obtain_dep ⟨B,B',_,sb,bb,sb'⟩ := src.spaces_l Z hw emb image iw
+    haveₛ⟨B,B',_,sb,bb,sb'⟩ := src.spaces_l Z hw emb image iw
     obtain rfl := Z.1.eq_of_same_members P B (fun u => (sp u).trans (sb u).symm)
     exact ⟨B',bb,sb'⟩
-  obtain_dep ⟨D',dd,sp'⟩ := power mw sp
-  obtain_dep ⟨E',ee,sq'⟩ := power nw sq
-  obtain_dep ⟨G',gg,sc'⟩ := power lw sc
-  obtain_dep ⟨C',_,cc⟩ := emb.inject.1.2.2 C cx
-  obtain_dep ⟨f',ff,ax'⟩ := ax
-  obtain_dep ⟨g',hh,by''⟩ := by'
+  haveₛ⟨D',dd,sp'⟩ := power mw sp
+  haveₛ⟨E',ee,sq'⟩ := power nw sq
+  haveₛ⟨G',gg,sc'⟩ := power lw sc
+  haveₛ⟨C',_,cc⟩ := emb.inject.1.2.2 C cx
+  haveₛ⟨f',ff,ax'⟩ := ax
+  haveₛ⟨g',hh,by''⟩ := by'
   have fn' : Fn0_d D' C' f' := by
     transferₛ from fn via emb.delta using [dd,cc,ff,fn0_delta_l] reading fn0_sat_l
   have gn' : Fn0_d E' C' g' := by

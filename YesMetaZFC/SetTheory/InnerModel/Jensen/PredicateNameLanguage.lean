@@ -21,8 +21,8 @@ set_predicate Ra_tag_d / ra_tag_m (X p x) in M using e,n :=
 
 theoremₛ Ra_tag_d.unique_l (k : M.Models KP) {n m} {X p x y : M.Domain}
     (a : Ra_tag_d n X p x) (b : Ra_tag_d m X p y) : n = m ∧ x = y := by
-  obtain_dep ⟨_,_,hz,h⟩ := a
-  obtain_dep ⟨_,_,hw,g⟩ := b
+  haveₛ⟨_,_,hz,h⟩ := a
+  haveₛ⟨_,_,hw,g⟩ := b
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M h g
   exact ⟨num_injective_l k hz hw,rfl⟩
 
@@ -31,20 +31,20 @@ theoremₛ Rd_closed_d.numeral_l (k) {X a} (cl : Rd_closed_d X) (az : M.mem a X)
     ∃ z, M.mem z X ∧ Num_d n z := by
   induction n with
   | zero =>
-    obtain_dep ⟨z,zx,diff⟩ := cl.exists_l k .diff az az az
+    haveₛ⟨z,zx,diff⟩ := cl.exists_l k .diff az az az
     exact ⟨z,zx,fun t h => ((diff t).mp h).2 ((diff t).mp h).1⟩
   | succ n ih =>
-    obtain_dep ⟨z,zx,num⟩ := ih
+    haveₛ⟨z,zx,num⟩ := ih
     letₛ y := ⟪succₛ(z)⟫
     exact ⟨y,rd_succ_closed_l k cl zx hy,z,num,hy⟩
 
 theoremₛ Rd_closed_d.pair_l (k) {X x y} (cl)
     (xx : M.mem x X) (yx : M.mem y X) : ∃ p, M.mem p X ∧ KPair_d M p x y := by
-  obtain_dep ⟨p,h⟩ := (kp_pair_l k).total x y
+  haveₛ⟨p,h⟩ := (kp_pair_l k).total x y
   exact ⟨p,cl .opair x y x xx yx xx p (rd_opair_value_l k.1 h),h⟩
 
 theoremₛ Rd_closed_d.tag_l (k) {X x} (cl n) (hx : M.mem x X) : ∃ p, M.mem p X ∧ Ra_tag_d n X p x := by
-  obtain_dep ⟨z,zx,hz⟩ := cl.numeral_l k hx n
+  haveₛ⟨z,zx,hz⟩ := cl.numeral_l k hx n
   balance via [cl.pair_l k zx hx]
 
 section
@@ -58,10 +58,10 @@ theoremₛ ra_idf_template_l {P} (φ : Formula 1 d) (cl : φ.FreeClosed)
     (spec : ∀ ρ : Env (smdl_structure_l I (R := b.R) hs.1.2.1) d,
       Formula.satisfies ρ φ ↔ P (fun i => (ρ.bound i).val)) : b.defines P := by
   intro m G old s v ok
-  obtain_dep ⟨l,H,t,add,comp⟩ := sfm_template_l I Z b.omega old.program
+  haveₛ⟨l,H,t,add,comp⟩ := sfm_template_l I Z b.omega old.program
     φ cl v ok.1 (fun i => (ok.2.2.2 i).1)
   refine ⟨l,H,t,add,fun f fe x hx => ?_⟩
-  obtain_dep ⟨u,ux⟩ := hs.1.2.1
+  haveₛ⟨u,ux⟩ := hs.1.2.1
   let ρ : Env (smdl_structure_l I (R := b.R) hs.1.2.1) d :=
     ⟨fun i => ⟨x i,((b.space f).mp fe).output_mem_of_pairMember (hx i)⟩,fun _ => ⟨u,ux⟩⟩
   exact (comp _ _ hs.1.2.1 _ b.space f fe ρ hx).trans (spec ρ)

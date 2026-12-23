@@ -26,8 +26,8 @@ include hω limit rank small large sub order generic
 /-- 共同加强由低支撑的真实平稳交迹产生，而非假设低塔继承有向性。 -/
 theoremₛ ct_restriction_common_l {a b} (ha : M.mem a Q) (hb : M.mem b Q)
     (ga : G a) (gb : G b) : ∃ c, M.mem c Q ∧ G c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b := by
-  obtain_dep ⟨d,gd,da,db⟩ := ft_generic_common_l order generic ga gb
-  obtain_dep ⟨c,hc,dc,ca,cb⟩ := ct_common_refine_l I hZF hω limit rank ((small a).mp ha) ((small b).mp hb)
+  haveₛ⟨d,gd,da,db⟩ := ft_generic_common_l order generic ga gb
+  haveₛ⟨c,hc,dc,ca,cb⟩ := ct_common_refine_l I hZF hω limit rank ((small a).mp ha) ((small b).mp hb)
     ((large d).mp (generic.proper d gd).1) da db
   have hcQ := (small c).mpr hc
   have hcP := small.full_subset_l I large sub c hcQ
@@ -66,11 +66,11 @@ theoremₛ fe_countable_trace_l {η W} (hη : M.mem η m) (limit : M.IsLimitOrdi
       E.MemberSubset H (e Q) ∧
       (∀ a b, E.mem a H → E.mem b (e Q) → Entry_d E a b (e S) → E.mem b H) ∧
       (∀ a b, E.mem a H → E.mem b H → ∃ c, E.mem c H ∧ Entry_d E c a (e S) ∧ Entry_d E c b (e S)) := by
-  obtain_dep ⟨Q,S,small,read,valid,_⟩ := fillₛ ct_rank_exists_l via []
+  haveₛ⟨Q,S,small,read,valid,_⟩ := ct_rank_exists_l via []
   haveₛ hW := ZF.v_mem_l via [Z]
   have hQ := v_subset_mem_l I rank hW (fun a ha => ((small a).mp ha).1.1)
   have WV := ZF.v_mono_l I Z rankW rank (measurable.1.1.transitive η hη)
-  obtain_dep ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ
+  haveₛ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ
   have entries := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
   haveₛ fj := measurable_fully_jonsson_l via []
   refine_pack ⟨Q,S,small,read,valid,
@@ -79,16 +79,16 @@ theoremₛ fe_countable_trace_l {η W} (hη : M.mem η m) (limit : M.IsLimitOrdi
   · intro y hy
     balance via [(trace y).mp hy]
   · intro x y hx hy xy
-    obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
+    haveₛ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
     obtain ⟨b,hb,rfl⟩ := (full Q y).mp hy
     have ab := ((read a b).mp ((entries a b S).mpr xy)).2.2
     have aP := small.full_subset_l I carrier WV a ha
     have bP := small.full_subset_l I carrier WV b hb
     exact (trace (e b)).mpr ⟨b,hb,generic.upward a b ga bP ((order a b).mpr ⟨aP,bP,ab⟩),rfl⟩
   · intro x y hx hy
-    obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
-    obtain_dep ⟨b,hb,gb,rfl⟩ := (trace y).mp hy
-    obtain_dep ⟨c,hc,gc,ca,cb⟩ := ct_restriction_common_l Z hω limit rankW small carrier WV order generic ha hb ga gb
+    haveₛ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
+    haveₛ⟨b,hb,gb,rfl⟩ := (trace y).mp hy
+    haveₛ⟨c,hc,gc,ca,cb⟩ := ct_restriction_common_l Z hω limit rankW small carrier WV order generic ha hb ga gb
     balance via []
 
 end YesMetaZFC.SetTheory.Stationary

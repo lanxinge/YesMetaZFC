@@ -71,8 +71,8 @@ theoremₛ decide_cert_m {P : Nat → Prop} (p q : Nat → Nat)
 
 theoremₛ RecSet_d.characteristic_m {P} (hp : RecSet_d P) :
     ∃ f : Nat → Bool, Rec_d (fun i => (f i).toNat) ∧ ∀ i, P i ↔ f i = true := by
-  obtain_dep ⟨p, _, ep⟩ := hp.1
-  obtain_dep ⟨q, _, eq⟩ := hp.2
+  haveₛ⟨p, _, ep⟩ := hp.1
+  haveₛ⟨q, _, eq⟩ := hp.2
   obtain ⟨f, e⟩ := decide_cert_m p q ep eq
   exact ⟨f, (RecSet_d.char_iff_m e).mp hp, e⟩
 

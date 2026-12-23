@@ -51,14 +51,14 @@ theoremₛ code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
       Formula.satisfies, lt_sat_m, Term.eval, read, ins]
     rfl
   have std (n : Nat) : θ.satisfies (ρ.pushFree (N n)) := by
-    obtain_dep ⟨a, ha⟩ := finite (fun i => φ.satisfies (ρ.pushFree (N i))) n
+    haveₛ⟨a, ha⟩ := finite (fun i => φ.satisfies (ρ.pushFree (N i))) n
     apply (sat (N n)).mpr
     refine ⟨a, fun x hx => ?_⟩
-    obtain_dep ⟨j,e⟩ := (Numeral.lt_value_m h n).mp hx
+    haveₛ⟨j,e⟩ := (Numeral.lt_value_m h n).mp hx
     rw [e]
     exact ha j.val j.isLt
-  obtain_dep ⟨b, nb, ht⟩ := overspill_m h (non.imp (fun _ hn i e => hn ⟨i,e⟩)) θ ρ std
-  obtain_dep ⟨a,ha⟩ := (sat b).mp ht
+  haveₛ⟨b, nb, ht⟩ := overspill_m h (non.imp (fun _ hn i e => hn ⟨i,e⟩)) θ ρ std
+  haveₛ⟨a,ha⟩ := (sat b).mp ht
   exact ⟨a, fun i => ha (N i) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) i)⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.StdTrace

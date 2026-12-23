@@ -16,18 +16,18 @@ theoremₛ wd_bounded_rank_l {Ω A θ a} (hw : M.IsOmega Ω)
     ∃ o K VK Y μ, (∀ x, ¬ M.mem x o) ∧ Rd_entry_d o K A ∧ Woodin_d I K ∧
       V_d I K VK ∧ M.IsUncountableCardinal I Ω K ∧ M.mem Ω θ ∧ V_d I θ Y ∧
       M.IsSetFunctionFromTo I A Ω μ ∧ M.mem A Y ∧ M.mem μ Y ∧ M.mem a Y := by
-  obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  obtain_dep ⟨K,first⟩ := (seq.domain o).mp ho
-  obtain_dep ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := seq.woodin o K first
-  obtain_dep rfl := (hw₁.eq_l hZF.1 hw).symm
+  haveₛ⟨o,empty,ho⟩ := hw.1.1
+  haveₛ⟨K,first⟩ := (seq.domain o).mp ho
+  haveₛ⟨w₁,VK,hw₁,wK,_,hK,rK,_⟩ := seq.woodin o K first
+  obtain rfl := (hw₁.eq_l hZF.1 hw).symm
   have card : M.IsUncountableCardinal I Ω K := ⟨hK.1,wK⟩
   have wθ := reg.isCardinal.1.transitive K (by chaseₛ) Ω card.2
-  obtain_dep ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
+  haveₛ⟨Y,rank⟩ := ZF.v_exists_l I hZF reg.isCardinal.1
   have wY := ZF.v_ordinal_mem_l I hZF rank wθ
   letₛ id := ⟪idₛ(Ω)⟫ using I with bj
-  obtain_dep ⟨_,_,_,hAY⟩ := ZF.v_small_function_l hZF reg wθ ⟨id,bj.1⟩ wY rank
+  haveₛ⟨_,_,_,hAY⟩ := ZF.v_small_function_l hZF reg wθ ⟨id,bj.1⟩ wY rank
     (bound.mono_target_l I (fun _ h => ZF.v_ordinal_mem_l I hZF rank h))
-  obtain_dep ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A]
+  haveₛ⟨μ,U,μθ,rU,vA⟩ := ZF.v_list_bound_l I hZF rank reg.isLimitOrdinal [A]
     fun _ ht => List.mem_singleton.mp ht ▸ hAY
   have fa' : M.IsSetFunctionFromTo I A Ω μ := ⟨bound.1,bound.2.1,fun i hi => by
     chaseₛ [bound] at i as ⟨δ,hδ,edge⟩
@@ -75,19 +75,18 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
       Lr_seed_d hD w' b s ∧ Fseq_space_d (kp_pair_l (ZF.modelsKP hD)) w' w' T ∧ D.mem a' b ∧
       ∀ q B, Jp_d (kp_pair_l (ZF.modelsKP hD)) lr_payoff_m s b a' q B →
         Det_d (kp_pair_l (ZF.modelsKP hD)) w' b T B := by
-  obtain_dep ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
+  haveₛ⟨x,seed,data,number⟩ := lr_counterexample_data_l hZF bad
   have eΩ : x 0 = Ω := seed.1.1.eq_l hZF.1 hw
   have binary : Bc_binary_d Ω (x 4) := eΩ ▸ data.binary
-  obtain_dep ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,hμ,ha⟩ :=
-    (fillₛ wd_bounded_rank_l via [])
-  obtain_dep ⟨d,S,target,_,c,X,R,π,source,cert,trans,count,map,w,A₁,μ₁,o₁,κ₁,a,Q,U₁,_,ew,ea,_,clock,
+  haveₛ⟨o,K,VK,Y,μ,empty,first,woodin,rK,card,wθ,rank,fa',hAY,hμ,ha⟩ := wd_bounded_rank_l via []
+  haveₛ⟨d,S,target,_,c,X,R,π,source,cert,trans,count,map,w,A₁,μ₁,o₁,κ₁,a,Q,U₁,_,ew,ea,_,clock,
     binary₁,seq₁,fa₁,_,empty₁,first₁,img,prod,_,_,H,g⟩ :=
     wd_initial_rank_l hZFC hw binary rank wθ reg strong seq fa' empty first hAY
       hμ ha (n := 0) Fin.elim0 (fun i => i.elim0)
   have run := ab_counterexample_run_l hZFC hw cert source trans count target rank map clock seq₁ prod g eΩ
     (eΩ ▸ seed.1) data (eΩ ▸ number)
   have hw' : M.IsOmega w.val := ew.symm ▸ hw
-  obtain_dep ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number',present,no,
+  haveₛ⟨T₀,α,V₀,d₀,W₀,P,b₀,R₀,π₀,_,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number',present,no,
     c₂,X₂,R₂,_,η,model,theory,trans',count',_,ret,_,e,_,_,eω,eₐ,clock',binary',seq',fa'',empty',first',
     img',prod',σ,name,H₀,generic,same⟩ :=
     (ew.symm ▸ run).limit_l hZF source hw' (ew.symm ▸ cert) target fa₁ binary₁ empty₁ first₁ img ea
@@ -97,12 +96,12 @@ theoremₛ wd_inaccessible_limit_l .. (hw seq bound reg) (strong : M.IsStrongLim
   let H' : N.Domain → Prop := fun q => M.mem q.val H₀
   have g' : Generic_d N (e Q) (e U₁) (e Q) H' :=
     ((model.generic_code_l I hZF.1 trans' (ZF.modelsKP native) (e Q) (e U₁) (e Q) H₀).mp generic).2
-  obtain_dep ⟨Z,value,_⟩ := name.value_l native clock' fa'' prod' g'
+  haveₛ⟨Z,value,_⟩ := name.value_l native clock' fa'' prod' g'
   obtainₛ q from g'.inhabited
-  obtain_dep ⟨k,checks,_,_⟩ := check_map_l (prod'.order_l native) native g' hq
+  haveₛ⟨k,checks,_,_⟩ := check_map_l (prod'.order_l native) native g' hq
   have ground t := (gval_check_map_l (prod'.order_l native) native g' hq k checks t (k t)).mpr rfl
   have hE := preserves_zf_l (prod'.order_l native) native g'
-  obtain_dep ⟨S',tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
+  haveₛ⟨S',tc⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hE)) hE Z
   have determined := qs_derived_det_l hZFC lr_payoff_closed_l model trans' (e w) (ew' ▸ hw) (eω.symm ▸ theory)
     target rank (eω.symm ▸ ret) fa'' prod' name binary' empty' first' img'
     (ew' ▸ card) seq' woodin rK (ew' ▸ ZF.v_ordinal_mem_l I hZF rK card.2) (fun _ h => h)

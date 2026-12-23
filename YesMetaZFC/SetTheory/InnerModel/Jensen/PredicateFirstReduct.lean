@@ -22,12 +22,12 @@ theoremₛ ja_pr1_layer_l (Z : M.Models ZF) {ω A α c C ρ} (hw : M.IsOmega ω)
   let K := ZF.models_kpi_l Z
   let I := kp_pair_l k
   have ow := hw.isOrdinal k
-  obtain_dep ⟨β, B, ob, mb, hB, height⟩ := ja_height_exists_l Z (A := A) hw (fillₛ ja_pr1_limit_l via [])
+  haveₛ⟨β, B, ob, mb, hB, height⟩ := ja_height_exists_l Z (A := A) hw (fillₛ ja_pr1_limit_l via [])
   have le : M.MemberSubset β α := by
     rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | lt
     · balance [eq]
     · exact oa.transitive β lt
-    · obtain_dep ⟨δ, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
+    · haveₛ⟨δ, mul, _⟩ := ZF.ordinalMultiplication_existsUnique Z I ω oa
       obtain ⟨e, _, ew⟩ := hw.1.1
       have dρ := ZF.ordinalMultiplication_isIncreasingOnOrdinals Z I ow ⟨e, ew⟩ α β oa ob lt δ ρ mul mb
       have od := ZF.ordinalMultiplication_isOrdinal Z I ow oa mul
@@ -63,7 +63,7 @@ private theoremₛ ra_r1_query_mem_l (Z) {ω A β B ρ x t j s b q}
   have sub : M.MemberSubset ρ B := fun x hx => ((height x).mp hx).1
   have xb := sub x xr
   have cl := (ja_value_closed_l K ob hB).1
-  obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
+  haveₛ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   haveₛ jb := ja_natural_mem_l via [(nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw)]
   haveₛ sb := rd_finite_seq_mem_l via [xb, hs.mono_target_l I sub]
   balance [cl .opair, rd_opair_value_l, Z.1, cl]
@@ -72,12 +72,12 @@ theoremₛ ra_r1_exists_l (Z) {ω A α c C ρ p Q} (hw oa hC sub hρ) (hQ : Ra_m
     ∃ β B d R, Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d R := by
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
-  obtain_dep ⟨β, B, ob, le, bc, mul, hB, height⟩ := fillₛ ja_pr1_layer_l via []
+  haveₛ⟨β, B, ob, le, bc, mul, hB, height⟩ := ja_pr1_layer_l via []
   have inc : M.MemberSubset Q B := by
     intro q hq
-    obtain_dep ⟨x, t, j, s, tag, key, xr, ⟨b, bw, hs⟩, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := (hQ q).mp hq
+    haveₛ⟨x, t, j, s, tag, key, xr, ⟨b, bw, hs⟩, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := (hQ q).mp hq
     balance [ra_r1_query_mem_l, oc_pair_natural_l, sc_num_natural_l]
-  obtain_dep ⟨e, _, ew⟩ := hw.1.1
+  haveₛ⟨e, _, ew⟩ := hw.1.1
   have eb := ((height e).mp (ja_pr1_omega_l Z hw oa hC hρ e ew)).1
   balance via [spred_exists_l I Z ⟨e, eb⟩ inc]
 
@@ -101,7 +101,7 @@ theoremₛ Ra_r1_d.query_l (Z) {ω A α c C ρ p β B Q d R q t j s b a n F r i 
 theoremₛ Ra_p1_d.reduct_l (Z) {ω A α c C ρ p} (hw oa hC sub)
     (h : Ra_p1_d (ZF.modelsKP Z) ω c C ρ p) :
     ∃ β B Q d S, Ra_r1_d (ZF.modelsKP Z) ω A α c C ρ p β B Q d S ∧ ¬ M.mem Q C := by
-  obtain_dep ⟨Q, hQ, no⟩ := h.master_l Z hw oa hC sub
+  haveₛ⟨Q, hQ, no⟩ := h.master_l Z hw oa hC sub
   balance via [ra_r1_exists_l Z hw oa hC sub h.1 hQ]
 
 end YesMetaZFC.SetTheory.InnerModel

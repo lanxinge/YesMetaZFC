@@ -20,35 +20,34 @@ include hw sq agree d cc
 
 theoremₛ pass_l (a : M.Domain) (r : Dj_station_d k Λ κ X U δ a) :
     ∃ t e, Dj_pass_d k Λ κ X U δ V j t a e := by
-  obtain_dep ⟨B,R,p,A,code,pres⟩ := r
-  obtain_dep ⟨G,H,F,pool,ext⟩ := fillₛ d.extend_l via []
+  haveₛ⟨B,R,p,A,code,pres⟩ := r
+  haveₛ⟨G,H,F,pool,ext⟩ := d.extend_l via []
   have low := d.square_l Z hw sq agree sq
   have choice := pres.choice_l Z pool (d.power_l Z hw sq agree)
   have fix := (d.leg.base_l Z d.orig).2.2.2
   obtain ⟨st,yt⟩ := d.stages_l Z
   have src := st.ultra.base.bounds
   have dst := yt.ultra.base.bounds
-  obtain_dep ⟨P,b,W,club,top,cut⟩ := d.maximum
-  obtain_dep ⟨S,T,sys,root⟩ := d.moves
-  obtain_dep ⟨_,oy,ly⟩ := yt.level
+  haveₛ⟨P,b,W,club,top,cut⟩ := d.maximum
+  haveₛ⟨S,T,sys,root⟩ := d.moves
+  haveₛ⟨_,oy,ly⟩ := yt.level
   have cl := (ja_value_closed_l (ZF.models_kpi_l Z) oy ly).1
   haveₛ hl := ext.placed_l via [d.wd, d.regular]
-  obtain_dep ⟨m,W',q,E,main,trace,next,comp⟩ :=
-    ext.raise_l Z pool sq low choice src dst pres d.trace hl fix
-  obtain_dep ⟨e, dst⟩ := rd_quad_exists_l k H W' q E
-  obtain_dep ⟨z, zm⟩ := I.total F m
-  obtain_dep ⟨c, gc⟩ := I.total G z
-  obtain_dep ⟨u, ec⟩ := I.total e c
-  obtain_dep ⟨t, at'⟩ := I.total a u
+  haveₛ⟨m,W',q,E,main,trace,next,comp⟩ := ext.raise_l Z pool sq low choice src dst pres d.trace hl fix
+  haveₛ⟨e, dst⟩ := rd_quad_exists_l k H W' q E
+  haveₛ⟨z, zm⟩ := I.total F m
+  haveₛ⟨c, gc⟩ := I.total G z
+  haveₛ⟨u, ec⟩ := I.total e c
+  haveₛ⟨t, at'⟩ := I.total a u
   exact ⟨t,e,c,B,R,p,A,H,W',q,E,G,F,m,⟨u,ec,at'⟩,code,dst,⟨z,zm,gc⟩,
     pres,next,pool,ext.raw,main,trace,comp⟩
 
 /-- 首行取实际迭代。每一步的传递坍塌都严格低于同一个最大层，
 故可沿内部 ω 做依赖选择。 -/
 theoremₛ tower_l : ∃ H, Dj_tower_d k Λ ω κ X U δ V j X Y H := by
-  obtain_dep ⟨A,src⟩ := d.leg.present_l Z d.orig d.range d.trace
-  obtain_dep ⟨a,code⟩ := rd_quad_exists_l k Y V j A
-  obtain_dep ⟨H,log⟩ := dj_log_l Z C hw ⟨a,Y,V,j,A,code,src⟩ (d.pass_l C hw sq agree cc)
+  haveₛ⟨A,src⟩ := d.leg.present_l Z d.orig d.range d.trace
+  haveₛ⟨a,code⟩ := rd_quad_exists_l k Y V j A
+  haveₛ⟨H,log⟩ := dj_log_l Z C hw ⟨a,Y,V,j,A,code,src⟩ (d.pass_l C hw sq agree cc)
   obtain ⟨st,yt⟩ := d.stages_l Z
   refine ⟨H,hw,(d.leg.base_l Z d.orig).1,st.limit_l,d.host,d.power_l Z hw sq agree,
     fun sq' => d.square_l Z hw sq agree sq',st.ultra.base.bounds,yt.ultra.base.bounds,log,?_⟩

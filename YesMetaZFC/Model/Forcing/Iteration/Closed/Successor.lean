@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Representation
 import YesMetaZFC.Model.Forcing.Iteration.Names.Witness
 import YesMetaZFC.Model.Forcing.TwoStep.Closed
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 坐标后继的可数闭性与固定前缀下界
 
@@ -27,8 +28,8 @@ private theoremₛ chain_pull_l {C S D V F ω f} (hF : M.IsSetBijectionFromTo I 
       fun ⟨p, hip, hcp⟩ => ⟨hf.1.input_mem_of_pairMember hip, p, hip, (hInv p c).mpr hcp⟩⟩
   refine ⟨g, ⟨hg, fun i c hic he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hg.output_mem_of_pairMember hic),
     fun i j c d hij hic hjd => ?_⟩, edge⟩
-  obtain_dep ⟨p, hip, hcp⟩ := (edge i c).mp hic
-  obtain_dep ⟨q, hjq, hdq⟩ := (edge j d).mp hjd
+  haveₛ⟨p, hip, hcp⟩ := (edge i c).mp hic
+  haveₛ⟨q, hjq, hdq⟩ := (edge j d).mp hjd
   exact (hmap d c q p hdq hcp).mp (hf.2.2 i j p q hij hip hjq)
 
 omit hZF in
@@ -47,25 +48,25 @@ theoremₛ row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w
       (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) p q α ∧
       ∀ i r, Entry_d M i r f → Entry_d M q r V := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨W, C, S, hW, hs, hk⟩ := hNext
-  obtain_dep ⟨F, hF, hcode, hmap⟩ := row_repr_map_l hZF hs h.rows hk
-  obtain_dep ⟨g, hg, hedge⟩ := chain_pull_l hZF hF hmap hf
+  haveₛ⟨W, C, S, hW, hs, hk⟩ := hNext
+  haveₛ⟨F, hF, hcode, hmap⟩ := row_repr_map_l hZF hs h.rows hk
+  haveₛ⟨g, hg, hedge⟩ := chain_pull_l hZF hF hmap hf
   haveₛ LS := row_repr_order_l via [h.rows]
   have pre c a s r (hc : M.mem c C) (hca : KPair_d M c a s) (hcr : Entry_d M c r F) :
       M.IsRestrictionOf (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))) a r α := by
-    obtain_dep ⟨_, a', s', hc', happ⟩ := (hcode c r).mp hcr
+    haveₛ⟨_, a', s', hc', happ⟩ := (hcode c r).mp hcr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hca hc'
     have ha := ((two_step_mem_l hs hca).mp hc).2.1.1
     exact ⟨(h.rows a ha).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
-  obtain_dep ⟨c, s, hcC, hcp, hcg⟩ := two_step_chain_bound_l h.order hZFC hs hW hT LS hω hw hg
+  haveₛ⟨c, s, hcC, hcp, hcg⟩ := two_step_chain_bound_l h.order hZFC hs hW hT LS hω hw hg
     ⟨hp, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp), h.top p hp⟩ (by
       intro i c a s hic hca
-      obtain_dep ⟨r, hir, hcr⟩ := (hedge i c).mp hic
+      haveₛ⟨r, hir, hcr⟩ := (hedge i c).mp hic
       balance [hpf, pre, hg.1.output_mem_of_pairMember]) hc
   chaseₛ [hF] at c as ⟨q, hq, hcq⟩
   refine ⟨q, hq, by balance [pre] , fun i r hir => ?_⟩
   chaseₛ [hg.1, (hf.1.input_mem_of_pairMember hir)] at i as ⟨d, _, hid⟩
-  obtain_dep ⟨r', hir', hdr⟩ := (hedge i d).mp hid
+  haveₛ⟨r', hir', hdr⟩ := (hedge i d).mp hid
   have he := hf.1.1.2 i r' r hir' hir
   subst r'
   exact (hmap c d q r hcq hdr).mpr (hcg i d hid)
@@ -81,16 +82,16 @@ theoremₛ row_next_closed_l (hZFC) ..
       (((⟨fun _ => w, fun _ => w⟩ : Env M 1).push A).push T) b) :
     Closed_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) D V D ω := by
   have hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨W, C, S, hW, hs, hk⟩ := hNext
-  obtain_dep ⟨F, hF, _, hmap⟩ := row_repr_map_l hZF hs h.rows hk
+  haveₛ⟨W, C, S, hW, hs, hk⟩ := hNext
+  haveₛ⟨F, hF, _, hmap⟩ := row_repr_map_l hZF hs h.rows hk
   haveₛ hClosed := two_step_closed_l via [h.order]
   intro f hf
-  obtain_dep ⟨g, hg, hedge⟩ := chain_pull_l hZF hF hmap hf
-  obtain_dep ⟨c, hc, _, hcg⟩ := hClosed g hg
+  haveₛ⟨g, hg, hedge⟩ := chain_pull_l hZF hF hmap hf
+  haveₛ⟨c, hc, _, hcg⟩ := hClosed g hg
   chaseₛ [hF] at c as ⟨q, hq, hcq⟩
   refine ⟨q, hq, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hq), fun i r hir => ?_⟩
   chaseₛ [hg.1, (hf.1.input_mem_of_pairMember hir)] at i as ⟨d, _, hid⟩
-  obtain_dep ⟨r', hir', hdr⟩ := (hedge i d).mp hid
+  haveₛ⟨r', hir', hdr⟩ := (hedge i d).mp hid
   have he := hf.1.1.2 i r' r hir' hir
   subst r'
   exact (hmap c d q r hcq hdr).mpr (hcg i d hid)

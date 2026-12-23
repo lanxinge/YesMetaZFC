@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Hull.BranchSyntax
 import YesMetaZFC.Model.SetTheory.Source.BinarySchemaCode
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 类树分支模式的一阶集合检验 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -64,22 +65,22 @@ theoremₛ mb_branch_typed_iff_l {ω X R κ E}
     have eq x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y V ↔ Rd_entry_d x y U :=
       ⟨fun ⟨p,hp,pv⟩ => ⟨p,hp,((read p).mp pv).1⟩,
         fun ⟨p,hp,pu⟩ => ⟨p,hp,(read p).mpr ⟨pu,(prod p).mpr ⟨x,hx,y,hy,hp⟩⟩⟩⟩
-    obtain_dep ⟨A,F,n,r,i,j,f,space,p,rn,iw,jw,fa,spec⟩ := d
+    haveₛ⟨A,F,n,r,i,j,f,space,p,rn,iw,jw,fa,spec⟩ := d
     exact ⟨V,fun a ha => ((read a).mp ha).2,⟨A,F,n,r,i,j,f,space,p,rn,iw,jw,fa,
       fun x hx y hy => (eq x hx y hy).trans (spec x hx y hy)⟩,eq⟩
-  obtain_dep ⟨T',tE,dt',et⟩ := cut T dt
-  obtain_dep ⟨S',sE,ds',es⟩ := cut S ds
-  obtain_dep ⟨H',hE,dh',eh⟩ := cut H dh
+  haveₛ⟨T',tE,dt',et⟩ := cut T dt
+  haveₛ⟨S',sE,ds',es⟩ := cut S ds
+  haveₛ⟨H',hE,dh',eh⟩ := cut H dh
   have comp x (hx : M.mem x X) y (hy : M.mem y X) : Mb_rel_comp_d S' x y ↔ Mb_rel_comp_d S x y :=
     or_congr Iff.rfl (or_congr (es x hx y hy) (es y hy x hx))
   have count : Mb_rel_levels_d X κ T' S' H' := by
     refine ⟨fun x hx hT => ?_,fun x hx y hy i ik tx ty ix iy cs => ?_⟩
-    · obtain_dep ⟨i,ik,ix⟩ := levels.1 x hx ((et x hx x hx).mp hT)
+    · haveₛ⟨i,ik,ix⟩ := levels.1 x hx ((et x hx x hx).mp hT)
       balance via []
     · balance [levels.2]
-  obtain_dep ⟨B,bX,hB⟩ := h T' S' H' tE sE hE dt' ds' dh' count
+  haveₛ⟨B,bX,hB⟩ := h T' S' H' tE sE hE dt' ds' dh' count
   refine ⟨B,bX,fun x xb => ?_,fun x xb y yb => ?_,fun x hx xt all => ?_⟩
-  · obtain_dep ⟨hx,xt⟩ := hB.1 x xb
+  · haveₛ⟨hx,xt⟩ := hB.1 x xb
     balance via []
   · balance [Iff.mp, comp, And.left, hB.1, hB.2.1]
   · exact hB.2.2 x hx ((et x hx x hx).mpr xt)
@@ -90,7 +91,7 @@ theoremₛ mb_def_rel_l {ω c X R} (hw : M.IsOmega ω) (src : Smdl_d I c X R)
     {m} (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.2.1) m) :
     ∃ U, Mb_def_rel_d Z ω X R U ∧ ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
-  obtain_dep ⟨F,n,r,i,j,f,p,hr,hi,hj,_,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
+  haveₛ⟨F,n,r,i,j,f,p,hr,hi,hj,_,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
   let I₀ := I
   obtainₛ U, _rel, u := ⟪x, y ∈ X | Sbin_d(X, R, E, F, n, r, i, j, f, x, y)⟫ using I₀
   have edge x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y U ↔ Sbin_d I X R E F n r i j f x y :=
@@ -102,8 +103,8 @@ private theoremₛ mb_def_rel_read_l (wf : WellFounded M.mem) {ω c X R U}
     (hw) (src : Smem_d I c X R) (tr : M.TransitiveSet X) (u : Mb_def_rel_d Z ω X R U) :
     ∃ (m : Nat) (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) m),
       ∀ x y, Rd_entry_d x.val y.val U ↔ ψ.denote ρ x y := by
-  obtain_dep ⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,spec⟩ := u
-  obtain_dep ⟨m,ψ,ρ,read⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space p hr hi hj hf
+  haveₛ⟨E,F,n,r,i,j,f,space,p,hr,hi,hj,hf,spec⟩ := u
+  haveₛ⟨m,ψ,ρ,read⟩ := sbin_schema_l Z wf hw src.1 (rf_ext_mem_l I Z.1 tr src) space p hr hi hj hf
   exact ⟨m,ψ,ρ,fun x y => (spec x.val x.property y.val y.property).trans (read x y)⟩
 
 /-- 用同一成员码比较图的高度检查及极大链检查与原生模式。 -/
@@ -125,14 +126,14 @@ private theoremₛ mb_rel_read_l {c X R κ T S H} (src tr) (kX : M.mem κ X) {m}
   · constructor
     · rintro ⟨hit,single⟩
       refine ⟨fun x hx => ?_,fun x y i ik hx hy xi yi xy => ?_⟩
-      · obtain_dep ⟨i,ik,xi⟩ := hit x.val x.property ((node x).mpr hx)
+      · haveₛ⟨i,ik,xi⟩ := hit x.val x.property ((node x).mpr hx)
         let i₀ : L.Domain := ⟨i,tr κ kX i ik⟩
         exact ⟨i₀,(mem i₀ k).mpr ik,(height x i₀).mp xi⟩
       · exact (eq x y).mp (fillₛ single via [x.property, y.property, (mem i k).mp ik, (node x).mpr hx, (node y).mpr hy,
         (height x i).mpr xi, (height y i).mpr yi, (comp x y).mpr xy])
     · rintro ⟨hit,single⟩
       refine ⟨fun x xX hx => ?_,fun x xX y yX i ik hx hy xi yi xy => ?_⟩
-      · obtain_dep ⟨i,ik,xi⟩ := hit ⟨x,xX⟩ ((node ⟨x,xX⟩).mp hx)
+      · haveₛ⟨i,ik,xi⟩ := hit ⟨x,xX⟩ ((node ⟨x,xX⟩).mp hx)
         exact ⟨i.val,(mem i k).mp ik,(height ⟨x,xX⟩ i).mpr xi⟩
       · let x₀ : L.Domain := ⟨x,xX⟩
         let y₀ : L.Domain := ⟨y,yX⟩
@@ -166,20 +167,20 @@ theoremₛ mb_branch_code_iff_l (wf) ..
   · intro test m t s h ρ levels
     let t₂ : BinarySchema m := {
       code := t.code.reindex Fin.succ }
-    obtain_dep ⟨T,dt,nt⟩ := mb_def_rel_l Z hw src.1 t₂ ρ
-    obtain_dep ⟨S,ds,ns⟩ := mb_def_rel_l Z hw src.1 s ρ
-    obtain_dep ⟨H,dh,nh⟩ := mb_def_rel_l Z hw src.1 h ρ
+    haveₛ⟨T,dt,nt⟩ := mb_def_rel_l Z hw src.1 t₂ ρ
+    haveₛ⟨S,ds,ns⟩ := mb_def_rel_l Z hw src.1 s ρ
+    haveₛ⟨H,dh,nh⟩ := mb_def_rel_l Z hw src.1 h ρ
     have node (x : L.Domain) : Rd_entry_d x.val x.val T ↔ t.denote ρ x := by
       rw [nt, BinarySchema.denote_iff, UnarySchema.denote_iff]
       simp only [t₂, Definitional.ClosedFormula.erase_reindex]
       balance [Formula.satisfies_rename]
-    obtain_dep ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t s h ρ node ns nh
-    obtain_dep ⟨B,bX,hB⟩ := test T S H dt ds dh (read.mpr levels)
+    haveₛ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t s h ρ node ns nh
+    haveₛ⟨B,bX,hB⟩ := test T S H dt ds dh (read.mpr levels)
     exact ⟨⟨B,bX⟩,(chain ⟨B,bX⟩).mp hB⟩
   · intro branch T S H dt ds dh levels
-    obtain_dep ⟨a,t,ρ,nt⟩ := mb_def_rel_read_l Z wf hw src tr dt
-    obtain_dep ⟨b,s,η,ns⟩ := mb_def_rel_read_l Z wf hw src tr ds
-    obtain_dep ⟨d,h,ζ,nh⟩ := mb_def_rel_read_l Z wf hw src tr dh
+    haveₛ⟨a,t,ρ,nt⟩ := mb_def_rel_read_l Z wf hw src tr dt
+    haveₛ⟨b,s,η,ns⟩ := mb_def_rel_read_l Z wf hw src tr ds
+    haveₛ⟨d,h,ζ,nh⟩ := mb_def_rel_read_l Z wf hw src tr dh
     let ξ : Env L (a+b+d) := ⟨Fin.addCases (Fin.addCases ρ.bound η.bound) ζ.bound,ρ.free⟩
     let e₀ (i : Fin a) := (i.castAdd b).castAdd d
     let e₁ (i : Fin b) := (i.natAdd a).castAdd d
@@ -217,7 +218,7 @@ theoremₛ mb_branch_code_iff_l (wf) ..
       exact funext (Fin.cases rfl (Fin.cases rfl fun i => by
         change ξ.bound (e₂ i) = ζ.bound i
         simp only [ξ,e₂,Fin.addCases_right]))
-    obtain_dep ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t₀ s₀ h₀ ξ node rel height
+    haveₛ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t₀ s₀ h₀ ξ node rel height
     obtainₛ B from branch t₀ s₀ h₀ ξ (read.mp levels)
     exact ⟨B.val,B.property,(chain B).mpr hB⟩
 

@@ -49,16 +49,16 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   have nat₀ x (hx : M.mem x ω) := low₀ x (ωρ₀ x hx)
   chaseₛ as pB : M.mem P B₀
   have p'C := h.initial P' (by chaseₛ)
-  obtain_dep ⟨m,mw,le⟩ := pf
-  obtain_dep ⟨n,s,nw,_,se⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
+  haveₛ⟨m,mw,le⟩ := pf
+  haveₛ⟨n,s,nw,_,se⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
   have un : M.IsUnionOf ρ₀ ρ₀ := fun x => ⟨lim₀.2.2 x,fun ⟨b,br,xb⟩ => lim₀.1.transitive b br x xb⟩
-  obtain_dep ⟨b,br,cap⟩ := ZF.finite_union_bound_l I Z hw lim₀.1 un lim₀.2.1 ⟨m,mw,le⟩ pr
-  obtain_dep ⟨a,u,D,r,i,l,ha,iw,lw,nl,read⟩ := pr_s1_finite_value_l I Z hw nw hφ cφ
+  haveₛ⟨b,br,cap⟩ := ZF.finite_union_bound_l I Z hw lim₀.1 un lim₀.2.1 ⟨m,mw,le⟩ pr
+  haveₛ⟨a,u,D,r,i,l,ha,iw,lw,nl,read⟩ := pr_s1_finite_value_l I Z hw nw hφ cφ
   have fn := se.1.1
-  obtain_dep ⟨F,fF,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) nl (fn.mono_target_l I pr) br
+  haveₛ⟨F,fF,app⟩ := Combinatorics.tr_append_l I k ((hw.isOrdinal k).mem nw) nl (fn.mono_target_l I pr) br
   haveₛ fB := rd_finite_seq_mem_l via [fF.mono_target_l I low₀]
   haveₛ sB := rd_finite_seq_mem_l via [pB, fn.mono_target_l I (tr₀ P pB)]
-  obtain_dep ⟨U,uB,tu,fU⟩ := ja_transitive_enclosure_l Z h₀ fB
+  haveₛ⟨U,uB,tu,fU⟩ := ja_transitive_enclosure_l Z h₀ fB
   have src : Ra_pn_d U n l P b s F :=
     ⟨fn0_of_function_l k fn,se.2,cap,(fn0_of_function_l k fF).retarget_l (fun _ _ h => (rd_entry_transitive_l tu fU h).2),
       ra_fs_append_of_l k fn.1.1 fF.1.1 app⟩
@@ -66,7 +66,7 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   chaseₛ [f.inject] at b as ⟨b',_,bb⟩
   chaseₛ [f.inject] at s as ⟨s',_,ss⟩
   chaseₛ [f.inject] at F as ⟨F',_,ff⟩
-  obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
+  haveₛ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
   have fixed := f.hf_fixed_l Z hw rank s₀ h.model tr₀ tr cl₀ nat₀
   have hf x (hx : M.mem x ω) := ZF.v_ordinal_mem_l I Z rank hx
   have nn := fixed n (hf n nw)
@@ -77,7 +77,7 @@ theoremₛ Ra_r1_d.pullback_program_l (Z : M.Models ZF)
   have cp : ψ.FreeClosed := by balance [ra_pn_m_freeClosed, Eq.refl]
   have image : ∀ q, Rd_entry_d ((Θ U P b s F).bound q) ((Θ U' P' b' s' F').bound q) j := by rowₛ
   have dst := (sat ..).mp ((f.base_l I k s₀ h.model tr₀ tr (ra_pn_delta_l ..) cp _ _ image).mp ((sat ..).mpr src))
-  obtain_dep ⟨sf,onto,cap',fF',app'⟩ := dst
+  haveₛ⟨sf,onto,cap',fF',app'⟩ := dst
   have p'r := (f.low_image_l Z hw s₀ h.model tr₀ tr cl₀ nat₀ lim₀.1 h.height pp ⟨m,mw,le⟩ pr).2
   have b'r := (h.height b').mpr ⟨by chaseₛ,
     (f.ordinal_l k s₀ h.model tr₀ tr bb).mp (lim₀.1.mem br)⟩
@@ -110,7 +110,7 @@ theoremₛ Ra_r1_d.pullback_witness_l (Z)
   let tr := ja_value_trans_l (ZF.models_kpi_l Z) h.level
   haveₛ ωρ₀ := ra_limit_omega_l via []
   have low₀ x (hx : M.mem x ρ₀) := ((ht₀ x).mp hx).1
-  obtain_dep ⟨a,u,D,r,i,l,F,F',ha,iw,lw,fF,_,ff,aa,ii,test⟩ :=
+  haveₛ⟨a,u,D,r,i,l,F,F',ha,iw,lw,fF,_,ff,aa,ii,test⟩ :=
     h.pullback_program_l Z hw hC hs pc ob₀ h₀ lim₀ low₀ s₀ f pp pf pr hφ cφ
   chaseₛ as f'B : M.mem F' B
   have aC := h.initial a (by chaseₛ)
@@ -118,9 +118,9 @@ theoremₛ Ra_r1_d.pullback_witness_l (Z)
   let ξ : Env (smdl_structure_l I (R := R) hs.1.2.1) 4 :=
     ⟨fun q => [⟨p,pc⟩,⟨a,aC⟩,⟨i,iC⟩,⟨F',h.initial F' f'B⟩].get q,fun _ => ⟨p,pc⟩⟩
   have sk := ja_skw_l Z hw oa hC hs (fun _ _ => Iff.rfl) ξ ha iw
-  obtain_dep ⟨x,satx,_⟩ := sk.2 (ex.imp fun x hx => (test x).mpr hx)
+  haveₛ⟨x,satx,_⟩ := sk.2 (ex.imp fun x hx => (test x).mpr hx)
   have val := (pr_skw_read_l Z oa hC og hL hs (fun _ _ => Iff.rfl) (ξ.push x)).mp satx
-  obtain_dep ⟨W,T,wB,tB,fin,small,name⟩ := ja_ns_exists_l Z hw ob₀ h₀ lim₀ ωρ₀ low₀ iw lw ha fF
+  haveₛ⟨W,T,wB,tB,fin,small,name⟩ := ja_ns_exists_l Z hw ob₀ h₀ lim₀ ωρ₀ low₀ iw lw ha fF
   chaseₛ [f.inject] at W as ⟨W',w'B,ww⟩
   chaseₛ [f.inject] at T as ⟨T',_,tt⟩
   have name' := (Ra_ns_d.image_l k s₀ h.model f tr₀ tr ww tt aa ii ff).mp name

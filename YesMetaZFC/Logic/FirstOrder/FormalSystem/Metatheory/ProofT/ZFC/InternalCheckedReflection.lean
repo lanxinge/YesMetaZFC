@@ -48,7 +48,7 @@ theoremₛ checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
       (by simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! hp)
     simpa only [polarity, ite_true, hc] using! h
   · intro hp
-    obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
+    haveₛ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
     have h := predicate_transport h𝒩 env values hv false (ObjectCheckedReflection.template rules localCondition) true root root hr hr hn hn hg hg
       (by simpa only [polarity, ite_true, hc] using! hp named hn hg)
     simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! h

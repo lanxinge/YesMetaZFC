@@ -29,19 +29,19 @@ include rows sys sub
 
 theoremₛ It_system_d.subrows_l : M.MemberSubset X A := by
   intro x xx
-  obtain_dep ⟨i,a,iu,xa,val⟩ := (sys.tags.nodes x).mp xx
+  haveₛ⟨i,a,iu,xa,val⟩ := (sys.tags.nodes x).mp xx
   balance [rows.tags.nodes]
 
 omit sub in
 theoremₛ It_system_d.row_l (xi : Rd_entry_d x i p) : M.mem x X ↔ M.mem i U := by
-  obtain_dep ⟨a,tag,val⟩ := rows.tags.label_l xi
+  haveₛ⟨a,tag,val⟩ := rows.tags.label_l xi
   exact ⟨fun h => (sys.tags.projection.bound_l ((sys.tags.index _ _ _ tag).mpr h)).2,
     fun iu => (sys.tags.nodes x).mpr ⟨i,a,iu,tag,val⟩⟩
 
 theoremₛ It_system_d.arrow_iff_l (xx : M.mem x X) (yx : M.mem y X) :
     Rd_entry_d x y F ↔ Rd_entry_d x y h := by
-  obtain_dep ⟨i,a,_,xa,_⟩ := (sys.tags.nodes x).mp xx
-  obtain_dep ⟨j,b,_,yb,_⟩ := (sys.tags.nodes y).mp yx
+  haveₛ⟨i,a,_,xa,_⟩ := (sys.tags.nodes x).mp xx
+  haveₛ⟨j,b,_,yb,_⟩ := (sys.tags.nodes y).mp yx
   have inc := sys.subrows_l rows sub
   rw [sys.arrows _ _ _ _ _ _ xa yb,rows.arrows _ _ _ _ _ _ xa yb,
     and_iff_right xx,and_iff_right yx,and_iff_right (inc x xx),and_iff_right (inc y yx)]

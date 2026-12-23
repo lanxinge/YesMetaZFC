@@ -1,4 +1,5 @@
 import YesMetaZFC.Logic.Arithmetic.Recursive.Table
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带可变参数递归调用的计算证书 -/
 namespace YesMetaZFC.Logic.Arithmetic.Recursive
@@ -68,7 +69,7 @@ theoremₛ eval_support (p r e) (h : p.eval r e ≠ 0) :
   | call p ih =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
     have hv : r (p.eval r e-1) ≠ 0 := by simpa [eval,hz] using h
-    obtain_dep ⟨l,hl,hs⟩ := ih e hz
+    haveₛ⟨l,hl,hs⟩ := ih e hz
     refine ⟨(p.eval r e-1)::l,fun j hj => ?_,fun s he => ?_⟩
     · rcases List.mem_cons.mp hj with rfl | hj
       · exact hv
@@ -77,28 +78,28 @@ theoremₛ eval_support (p r e) (h : p.eval r e ≠ 0) :
       simp [eval,ep,hz,he _ List.mem_cons_self]
   | bind p q hp hq =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
-    obtain_dep ⟨l,hl,al⟩ := hp e hz
-    obtain_dep ⟨m,hm,am⟩ := hq (pair_l (p.eval r e-1) e) (by simpa [eval,hz] using h)
+    haveₛ⟨l,hl,al⟩ := hp e hz
+    haveₛ⟨m,hm,am⟩ := hq (pair_l (p.eval r e-1) e) (by simpa [eval,hz] using h)
     refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
     have p_eq := al s (fun j hj => he j (List.mem_append_left _ hj))
     simp [eval,p_eq,hz,am s (fun j hj => he j (List.mem_append_right _ hj))]
   | bin f hf p q hp hq =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
     have hw : q.eval r e ≠ 0 := fun z => h (by simp [eval,z,hz])
-    obtain_dep ⟨l,hl,al⟩ := hp e hz
-    obtain_dep ⟨m,hm,am⟩ := hq e hw
+    haveₛ⟨l,hl,al⟩ := hp e hz
+    haveₛ⟨m,hm,am⟩ := hq e hw
     refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
     simp [eval,hz,hw,al s (fun j hj => he j (List.mem_append_left _ hj)),
       am s (fun j hj => he j (List.mem_append_right _ hj))]
   | branch p q t hp hq ht =>
     have hz : p.eval r e ≠ 0 := fun z => h (by simp [eval,z])
-    obtain_dep ⟨l,hl,al⟩ := hp e hz
+    haveₛ⟨l,hl,al⟩ := hp e hz
     by_cases v : p.eval r e = 1
-    · obtain_dep ⟨m,hm,am⟩ := ht e (by simpa [eval,hz,v] using h)
+    · haveₛ⟨m,hm,am⟩ := ht e (by simpa [eval,hz,v] using h)
       refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
       simp [eval,al s (fun j hj => he j (List.mem_append_left _ hj)),v,
         am s (fun j hj => he j (List.mem_append_right _ hj))]
-    · obtain_dep ⟨m,hm,am⟩ := hq e (by simpa [eval,hz,v] using h)
+    · haveₛ⟨m,hm,am⟩ := hq e (by simpa [eval,hz,v] using h)
       refine ⟨l++m,append_agree hl hm,fun s he => ?_⟩
       simp [eval,al s (fun j hj => he j (List.mem_append_left _ hj)),hz,v,
         am s (fun j hj => he j (List.mem_append_right _ hj))]
@@ -146,7 +147,7 @@ private theoremₛ table_sound (p b k x) (h : lookup b (table p b k) x ≠ 0) :
   | succ k ih =>
     have hx := mem h
     rw [table_next p b k x hx] at h ⊢
-    obtain_dep ⟨l,hl,he⟩ := eval_support p _ _ h
+    haveₛ⟨l,hl,he⟩ := eval_support p _ _ h
     exact (he (run_l p k) (fun j hj => (ih j (hl j hj)).symm)).symm
 
 private theoremₛ table_complete (p k x) :
@@ -157,17 +158,17 @@ private theoremₛ table_complete (p k x) :
     have hx : x < c := by omega
     simp [lookup,hx,table,rounds_l,entry_pack_l _ hx,run_l]
   | succ k ih =>
-    obtain_dep ⟨l,_,he⟩ := fillₛ eval_support .. (run_pos p (k+1) x)
+    haveₛ⟨l,_,he⟩ := eval_support .. (run_pos p (k+1) x)
     have many (l : List Nat) : ∃ b, ∀ c ≥ b, ∀ j ∈ l, lookup c (table p c k) j = run_l p k j := by
       induction l with
       | nil => exact ⟨0,by simp⟩
       | cons j l it =>
-        obtain_dep ⟨a,ha⟩ := ih j
-        obtain_dep ⟨b,hb⟩ := it
+        haveₛ⟨a,ha⟩ := ih j
+        haveₛ⟨b,hb⟩ := it
         refine ⟨max a b,fun c h => ?_⟩
         exact List.forall_mem_cons.mpr ⟨ha c (Nat.le_trans (Nat.le_max_left _ _) h),
           hb c (Nat.le_trans (Nat.le_max_right _ _) h)⟩
-    obtain_dep ⟨b,hb⟩ := many l
+    haveₛ⟨b,hb⟩ := many l
     refine ⟨max b (x+1),fun c h => ?_⟩
     have hx : x < c := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_trans (Nat.le_max_right _ _) h)
     rw [table_next p c k x hx]
@@ -196,7 +197,7 @@ theoremₛ rec_m (p) : Rec_d (fun z => p.run_l (fst_l z) (snd_l z)) := by
   · rintro ⟨b,hn,hv⟩
     exact (table_sound p b _ _ hn).symm.trans hv
   · intro e
-    obtain_dep ⟨b,hb⟩ := table_complete p (fst_l (fst_l z)) (snd_l (fst_l z))
+    haveₛ⟨b,hb⟩ := table_complete p (fst_l (fst_l z)) (snd_l (fst_l z))
     rw [← e]
     exact ⟨b,(hb b (Nat.le_refl _)).symm ▸ run_pos p _ _,hb b (Nat.le_refl _)⟩
 

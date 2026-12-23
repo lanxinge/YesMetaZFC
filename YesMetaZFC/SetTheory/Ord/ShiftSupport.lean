@@ -23,11 +23,11 @@ theoremₛ support_lt_l {ω p q r} (hw : M.IsOmega ω) (fin : Finite_d I ω p)
     (move : ¬ M.PairMember I r r f) : Op_lt_d q p := by
   letₛ D := ⟪z ∈ p | ¬ ⟨z,z⟩[_] ∈ f⟫ using I
   have sub : M.MemberSubset D p := fun z zd => ((hD z).mp zd).1
-  obtain_dep ⟨t, td, top⟩ := ZF.finite_max_l I Z hw ok (ZF.finite_subset_l I Z fin sub)
+  haveₛ⟨t, td, top⟩ := ZF.finite_max_l I Z hw ok (ZF.finite_subset_l I Z fin sub)
     (fun z zd => pk z (sub z zd)) ⟨r, (hD r).mpr ⟨rp, move⟩⟩
   have fn := s.map_l I
   have below z (zq : M.mem z q) (nz : ¬ M.PairMember I z z f) : M.mem z t := by
-    obtain_dep ⟨w, wk, zw⟩ := fn.2.2 z (qk z zq)
+    haveₛ⟨w, wk, zw⟩ := fn.2.2 z (qk z zq)
     have ne : z ≠ w := fun eq => nz (eq.symm ▸ zw)
     have wd := (hD w).mpr ⟨(im w).mpr ⟨z, zq, zw⟩, fun ww => ne ((s.inject_l I Z ok).2 z w w zw ww)⟩
     have lt := ((ok.compare_eq_l Z.1 (fn.input_mem_of_pairMember zw) wk).resolve_left ne).resolve_right

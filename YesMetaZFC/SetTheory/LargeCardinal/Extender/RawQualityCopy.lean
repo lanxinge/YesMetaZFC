@@ -43,11 +43,11 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
   let ξ' : B.Domain := ⟨κ, by chaseₛ⟩
   let ℓ' : B.Domain := ⟨L, by chaseₛ⟩
   let e' : B.Domain := ⟨F, by chaseₛ⟩
-  obtain_dep ⟨H₀, _, sh⟩ := (source.sequences_l hN).1 ℓ strong.2.2.1
+  haveₛ⟨H₀, _, sh⟩ := (source.sequences_l hN).1 ℓ strong.2.2.1
   chaseₛ [map.1, V.property] at V.val as ⟨v, hv, hV⟩
-  obtain_dep ⟨a, ha, hδ⟩ := map.1.1.2.2 δ.val δ.property
-  obtain_dep ⟨k, hk, hK⟩ := map.1.1.2.2 K.val K.property
-  obtain_dep ⟨b, hb, hH⟩ := map.1.1.2.2 H₀.val H₀.property
+  haveₛ⟨a, ha, hδ⟩ := map.1.1.2.2 δ.val δ.property
+  haveₛ⟨k, hk, hK⟩ := map.1.1.2.2 K.val K.property
+  haveₛ⟨b, hb, hH⟩ := map.1.1.2.2 H₀.val H₀.property
   let V' : B.Domain := ⟨v, hv⟩
   let δ' : B.Domain := ⟨a, ha⟩
   let K' : B.Domain := ⟨k, hk⟩
@@ -101,7 +101,7 @@ private theoremₛ er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F}
         ⟨fun _ => δ, fun _ => δ⟩ ⟨fun _ => δ', fun _ => δ'⟩ (fun _ => hδ)
         ((KP.limit0_sat_l hN (⟨fun _ => δ, fun _ => δ⟩ : Env A 1) .newest).mpr height))
   have vt := relative.transitive_l work.transitive hv
-  obtain_dep ⟨cv, Rv, mv⟩ := smdl_membership_l I hZF ⟨Ω, strength.1⟩
+  haveₛ⟨cv, Rv, mv⟩ := smdl_membership_l I hZF ⟨Ω, strength.1⟩
   have small : It_local_d I Ω v Rv κ L F :=
     (ex_local_sat_l I θ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) vt ⟨cv, mv⟩).mp moved.1
   have inaccessible := (ex_inaccessible_sat_l θ (.bound 6) (.bound 3) (.bound 4) vt).mp moved.2.1
@@ -129,8 +129,8 @@ theoremₛ It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F}
     (hξ : Rd_entry_d ξ κ σ) (hℓ : Rd_entry_d ℓ L σ) (he : Rd_entry_d e F σ) :
     ∃ K, Ep_source_d I Ω κ K Y S ∧ It_local_d I Ω Y S κ L F ∧
       Ex_strength_d I Ω κ L Y F ∧ Sc_inaccessible_d Ω Y L := by
-  obtain_dep ⟨N₀,T₀,model,w,z,numbers,truth⟩ := quality
-  obtain_dep ⟨eqN,eqT⟩ := smdl_unique_l I model mx
+  haveₛ⟨N₀,T₀,model,w,z,numbers,truth⟩ := quality
+  haveₛ⟨eqN,eqT⟩ := smdl_unique_l I model mx
   subst N₀ T₀
   let A := smdl_structure_l I (R := T) mx.2.1
   let w₀ : A.Domain := ⟨w,numbers.member⟩
@@ -143,7 +143,7 @@ theoremₛ It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F}
     funext i; revert i; rowₛ
   have native := (rr_truth_native_l I mx.2.1 it_native_quality0_m
     it_native_quality0_closed_l v).mp (coordinates.symm ▸ truth)
-  obtain_dep ⟨δ,V,K,R,rank,height,source,loc,card,strong⟩ :=
+  haveₛ⟨δ,V,K,R,rank,height,source,loc,card,strong⟩ :=
     (it_native_quality_sat_l hN ⟨v,fun _ => v 0⟩ (.bound 3) (.bound 2) (.bound 1) .newest).mp native
   balance [er_quality_copy_l]
 

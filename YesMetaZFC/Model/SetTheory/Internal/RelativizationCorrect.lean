@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Tactic.DSL.SetTheory
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 全部内部程序的限制翻译
 
@@ -103,10 +104,10 @@ private theoremₛ sr_ex_syntax_l (hZF) {ω b T m G c i j v}
     (hω hG) (hc : Sop_d I 3 c i j)
     (hv : M.mem v m) (hjv : M.PairMember I j v T) (hi : M.mem i ω) (hb : M.mem b ω) :
     ∃ l H k, Sbuild_d I ω m G l H k ∧ Sr_rule_d I b T H c k := by
-  obtain_dep ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hi hb
-  obtain_dep ⟨m₂, G₂, t, h₂, a₂⟩ := sr_and_build_l I hZF hω h₁.program h₁.root (h₁.span v hv)
-  obtain_dep ⟨l, H, h₃, a₃⟩ := sr_ex_add_l I hZF hω h₂.program hi h₂.root
-  obtain_dep ⟨p, q, hp, hq, ht⟩ := a₂
+  haveₛ⟨m₁, G₁, h₁, a₁⟩ := sr_rel_add_l I hZF hω hG hi hb
+  haveₛ⟨m₂, G₂, t, h₂, a₂⟩ := sr_and_build_l I hZF hω h₁.program h₁.root (h₁.span v hv)
+  haveₛ⟨l, H, h₃, a₃⟩ := sr_ex_add_l I hZF hω h₂.program hi h₂.root
+  haveₛ⟨p, q, hp, hq, ht⟩ := a₂
   exact ⟨l, H, m₂, (h₁.comp I h₂).comp I h₃,
     Or.inr (Or.inr (Or.inr ⟨i, j, v, m, p, q, t, hc, hjv,
       a₁.extend_l I (h₂.comp I h₃), hp.extend_l I h₃, hq.extend_l I h₃, ht.extend_l I h₃, a₃⟩))⟩
@@ -118,13 +119,13 @@ theoremₛ sr_step_l (hZF) {ω b F n r c T m G}
     ∃ l H u, Sbuild_d I ω m G l H u ∧ Sr_rule_d I b T H c u := by
   rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ |
     ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-  · obtain_dep ⟨l, H, h, row⟩ := sr_add_l I hZF hω hG (Or.inl ⟨i, j, hs, hi, hj⟩) hs
+  · haveₛ⟨l, H, h, row⟩ := sr_add_l I hZF hω hG (Or.inl ⟨i, j, hs, hi, hj⟩) hs
     exact ⟨l, H, m, h, Or.inl ⟨i, j, hs, row⟩⟩
-  · obtain_dep ⟨l, H, h, row⟩ := sr_add_l I hZF hω hG (Or.inr (Or.inl ⟨i, j, hs, hi, hj⟩)) hs
+  · haveₛ⟨l, H, h, row⟩ := sr_add_l I hZF hω hG (Or.inr (Or.inl ⟨i, j, hs, hi, hj⟩)) hs
     exact ⟨l, H, m, h, Or.inr (Or.inl ⟨i, j, hs, row⟩)⟩
   · chaseₛ [map] at i as ⟨u, hu, hiu⟩
     chaseₛ [map] at j as ⟨v, hv, hjv⟩
-    obtain_dep ⟨l, H, h, row⟩ := sr_nor_add_l I hZF hω hG hu hv
+    haveₛ⟨l, H, h, row⟩ := sr_nor_add_l I hZF hω hG hu hv
     exact ⟨l, H, m, h, Or.inr (Or.inr (Or.inl ⟨i, j, u, v, hs, hiu, hjv, row⟩))⟩
   · balance [sr_ex_syntax_l] via [map.2.2 j hj]
 
@@ -146,7 +147,7 @@ theoremₛ sr_state_append_l (hZF : M.Models ZF) {ω b F k m G T l v H z}
     ∃ U, Sr_state_d I ω b F l v H U := by
   have hko := hω.members_areOrdinals (ZF.modelsKP hZF) k hk
   have seq : M.IsSequenceOfLength I T k := ⟨hko, h.map.1, h.map.2.1⟩
-  obtain_dep ⟨U, hU, val⟩ := seq.exists_append (ZF.modelsKP hZF) I
+  haveₛ⟨U, hU, val⟩ := seq.exists_append (ZF.modelsKP hZF) I
     (KP.successor_isOrdinal (ZF.modelsKP hZF) hko hl) hl (value := z)
   have into i j (h : M.PairMember I i j T) := (val i j).mpr (Or.inl h)
   refine ⟨U, hg.program, ⟨hU.2.1, hU.2.2, fun i hi => ?_⟩, fun r c u hc hu => ?_⟩
@@ -174,9 +175,9 @@ theoremₛ sr_compile_at_l (hZF) {ω F n b}
         fun r _ u _ h => (empty r u h).elim⟩
     · intro k hk ih l hl hln
       have hkn := hln k hl.predecessor_mem
-      obtain_dep ⟨m, G, T, state⟩ := ih (fun i hi => hln i ((hl i).mpr (Or.inl hi)))
+      haveₛ⟨m, G, T, state⟩ := ih (fun i hi => hln i ((hl i).mpr (Or.inl hi)))
       obtainₛ c from (hF.2.1.2.2 k).mp hkn
-      obtain_dep ⟨v, H, r, hg, rule⟩ := sr_step_l I hZF hω hF hb hc state.map state.program
+      haveₛ⟨v, H, r, hg, rule⟩ := sr_step_l I hZF hω hF hb hc state.map state.program
       have rules d (hd : M.PairMember I k d F) : Sr_rule_d I b T H d r :=
         hF.2.1.2.1.2 k c d hc hd ▸ rule
       balance via [(fillₛ sr_state_append_l via [])]
@@ -185,8 +186,8 @@ theoremₛ sr_compile_at_l (hZF) {ω F n b}
 /-- 原程序自动给出支撑外坐标、翻译程序和全部根位置的实际映射。 -/
 theoremₛ sr_compile_l (hZF) .. (hω hF) :
     ∃ b m G T, M.mem b ω ∧ Sbound_d I F b ∧ Sr_state_d I ω b F n m G T := by
-  obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
-  obtain_dep ⟨m, G, T, h⟩ := sr_compile_at_l I hZF hω hF hb
+  haveₛ⟨b, hb, bound⟩ := sbound_exists_l I hZF hω hF
+  haveₛ⟨m, G, T, h⟩ := sr_compile_at_l I hZF hω hF hb
   balance via []
 
 end YesMetaZFC.SetTheory.Internal
@@ -241,11 +242,11 @@ theoremₛ Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E 
     rw [(fillₛ ssat_nor_l via []), ssat_nor_l I hZF h.program hW hd op hg]
     exact not_congr (or_congr ((sat i).mp (ih i refs.1) v hiv f g hf hg hbg agree)
       ((sat j).mp (ih j refs.2) w hjw f g hf hg hbg agree))
-  · obtain_dep ⟨ca, hca, opa⟩ := ha
-    obtain_dep ⟨cp, hcp, opp⟩ := hp
-    obtain_dep ⟨cq, hcq, opq⟩ := hq
-    obtain_dep ⟨ct, hct, opt⟩ := ht
-    obtain_dep ⟨cu, hcu, opu⟩ := hu
+  · haveₛ⟨ca, hca, opa⟩ := ha
+    haveₛ⟨cp, hcp, opp⟩ := hp
+    haveₛ⟨cq, hcq, opq⟩ := hq
+    haveₛ⟨ct, hct, opt⟩ := ht
+    haveₛ⟨cu, hcu, opu⟩ := hu
     have refs := (hF.2.2 r c hc).refs_l I (ZF.modelsKP hZF) code
     have hbi : b ≠ i := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) b
       (eq.symm ▸ (bound.operands_l I hc code).1)
@@ -265,11 +266,11 @@ theoremₛ Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E 
     rw [(fillₛ ssat_exists_l via []), (fillₛ ssat_exists_l via [h.program])]
     constructor
     · rintro ⟨x, f', hx, uf, truth⟩
-      obtain_dep ⟨g', ug, _⟩ := senv_update_exists_l I hZF gg refs.1 (context.subset x hx)
+      haveₛ⟨g', ug, _⟩ := senv_update_exists_l I hZF gg refs.1 (context.subset x hx)
       exact ⟨x, g', context.subset x hx, ug, (body x g' (context.subset x hx) ug).mpr
         ⟨hx, by balance [Iff.mp, transport]⟩⟩
     · rintro ⟨x, g', hx, ug, truth⟩
-      obtain_dep ⟨hxX, truth'⟩ := (body x g' hx ug).mp truth
+      haveₛ⟨hxX, truth'⟩ := (body x g' hx ug).mp truth
       balance via [senv_update_exists_l I hZF ff refs.1 hxX]
 
 end YesMetaZFC.SetTheory.Internal

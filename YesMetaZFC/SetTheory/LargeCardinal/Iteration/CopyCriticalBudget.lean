@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyContinuum
 import YesMetaZFC.SetTheory.LargeCardinal.Game.RawCritical
 import YesMetaZFC.Tactic.Witness.Let
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原根切片给工作复制的指定临界点界 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -25,14 +26,14 @@ theoremₛ Ic_history_d.fixed_budget_l
       M.mem ξ W ∧ ∀ k g, It_map_d G' k j g → ∀ x, M.mem x ξ ∨ x = ξ → Rd_entry_d x x g := by
   let kp := ZF.modelsKP Z
   let diag := hist.diagram
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, s₀, h₀, _, _, m₀⟩ := hist.row_l Z root
+  haveₛ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, s₀, h₀, _, _, m₀⟩ := hist.row_l Z root
   chaseₛ as aX : M.mem a X₀
   have ξW₀ := s₀.source.transitive A₀ h₀ ξ (by chaseₛ)
   have point {W x : M.Domain} (tr : M.TransitiveSet W) (h : M.mem ξ W) (hx : M.mem x ξ ∨ x = ξ) : M.mem x W :=
     hx.elim (tr ξ h x) (fun e => e.symm ▸ h)
   have refl {j X A π z V α g} (atj : Ic_at_d H j X A π z V α) (h : M.mem ξ V)
       (jg : It_map_d G' j j g) (x : M.Domain) (hx : M.mem x ξ ∨ x = ξ) : Rd_entry_d x x g := by
-    obtain_dep ⟨_, _, jz, _, _, R, _, _, _, _, _, m, _, src, _, _, _, _⟩ := hist.row_l Z atj
+    haveₛ⟨_, _, jz, _, _, R, _, _, _, _, _, m, _, src, _, _, _, _⟩ := hist.row_l Z atj
     haveₛ map := diag.elementary via [m.1, m.1]
     chaseₛ [map.1, (point src.source.transitive h hx)] at x as ⟨y,_,xy⟩
     exact (diag.identity j g jg x y xy).symm ▸ xy
@@ -49,17 +50,17 @@ theoremₛ Ic_history_d.fixed_budget_l
         intro _ C B ψ v V γ aj
         classical
         by_cases nonempty : ∃ x, M.mem x j
-        · obtain_dep ⟨i,hi,succ⟩ := tree.omega.exists_predecessor_of_mem_of_nonempty Z hj nonempty
-          obtain_dep ⟨k,b,d,e,f,p,pred,_,_,_,kjf,hp,step⟩ := tree.steps i j hj succ
+        · haveₛ⟨i,hi,succ⟩ := tree.omega.exists_predecessor_of_mem_of_nonempty Z hj nonempty
+          haveₛ⟨k,b,d,e,f,p,pred,_,_,_,kjf,hp,step⟩ := tree.steps i j hj succ
           have hk := tree.omega.transitive kp j hj k pred.1
-          obtain_dep ⟨_,X,A,π,z,W,α,ak,_,hz,parent⟩ := hist.at_l Z hk
-          obtain_dep ⟨cY,Y,D,σ,u,U,β,ai,ic,_,owner⟩ := hist.at_l Z hi
+          haveₛ⟨_,X,A,π,z,W,α,ak,_,hz,parent⟩ := hist.at_l Z hk
+          haveₛ⟨cY,Y,D,σ,u,U,β,ai,ic,_,owner⟩ := hist.at_l Z hi
           have kfix := ih k pred.1 hk X A π z W α ak
           have ifix := ih i succ.predecessor_mem hi Y D σ u U β ai
           obtainₛ g from diag.map_l Z (tree.diagram.map_bound_l Z kjf)
-          obtain_dep ⟨_,_,jv,next⟩ := hist.row_l Z aj
-          obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,sW,_,_,_,_⟩ := parent
-          obtain_dep ⟨_,_,T₀,_,_,_,_,_,mV,_,_,_,_,_,_⟩ := next
+          haveₛ⟨_,_,jv,next⟩ := hist.row_l Z aj
+          haveₛ⟨_,_,R,_,_,_,_,_,mW,_,sW,_,_,_,_⟩ := parent
+          haveₛ⟨_,_,T₀,_,_,_,_,_,mV,_,_,_,_,_,_⟩ := next
           haveₛ map := diag.elementary via [mW.1, mV.1]
           have edge : ∀ x, M.mem x ξ ∨ x = ξ → Rd_entry_d x x g := by
             rcases step with ⟨pad,ki,_,_⟩ | ⟨κ,ℓ,F,_,_,_,_,payload,_⟩
@@ -67,21 +68,21 @@ theoremₛ Ic_history_d.fixed_budget_l
               intro x hx
               chaseₛ [map.1, (point sW.source.transitive kfix.1 hx)] at x as ⟨y,_,xy⟩
               balance [fixed]
-            · obtain_dep ⟨κ',ℓ',F',κκ',_,_,ultra,ag,qual⟩ := fillₛ hist.steps via []
-              obtain_dep ⟨Rᵧ,Sᵧ,S,dy,_,_,mY,mD,mU,_,sU,_,_,_,σmap⟩ := owner
-              obtain_dep ⟨c',Y',R',C',q,γ',V',t,ic',mY',oq,slice,lower⟩ := raw i p κ ℓ F hp payload
+            · haveₛ⟨κ',ℓ',F',κκ',_,_,ultra,ag,qual⟩ := hist.steps via []
+              haveₛ⟨Rᵧ,Sᵧ,S,dy,_,_,mY,mD,mU,_,sU,_,_,_,σmap⟩ := owner
+              haveₛ⟨c',Y',R',C',q,γ',V',t,ic',mY',oq,slice,lower⟩ := raw i p κ ℓ F hp payload
               have ce := tree.diagram.model_function.2 i c' cY ic' ic
-              obtain_dep ⟨hy,hr⟩ := smdl_unique_l I (ce ▸ mY') mY
+              haveₛ⟨hy,hr⟩ := smdl_unique_l I (ce ▸ mY') mY
               subst Y' R'
               chaseₛ [slice.injection] at a as ⟨a',_,aa'⟩
               have a'κ := lower a' ((slice.endpoint.2.2 a').mpr ⟨a,aX,aγ,aa'⟩)
-              obtain_dep ⟨q',oq'⟩ := diag.map_l Z ((hist.order o i).mpr ⟨tree.diagram.order.root_l Z empty i hi,hi⟩)
+              haveₛ⟨q',oq'⟩ := diag.map_l Z ((hist.order o i).mpr ⟨tree.diagram.order.root_l Z empty i hi,hi⟩)
               haveₛ a'ξ := hist.squares via [slice.root a a' aa', ifix.2 o q' oq' ξ (.inr rfl)]
               have below := ((mD.2 ξ κ').mp ((σmap.relation_l I Z tree.omega mY mD.1 a'ξ κκ').mp a'κ)).2.2
-              obtain_dep ⟨S',_,_,mU',loc,_,_⟩ := qual
+              haveₛ⟨S',_,_,mU',loc,_,_⟩ := qual
               have eq := (smdl_unique_l I mU'.1 mU.1).2
               subst S'
-              obtain_dep ⟨_,hκU,_,_,pre⟩ := (it_local_mem_l I ⟨u,mU⟩).mp loc
+              haveₛ⟨_,hκU,_,_,pre⟩ := (it_local_mem_l I ⟨u,mU⟩).mp loc
               rw [ex_short_m,Formula.satisfies_conj_iff,ex_pre_m,Formula.satisfies_conj_iff,
                 Formula.satisfies_conj_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
               have oκ := (loc.ordinals_l kp sU.source.transitive ⟨u,mU⟩).1
@@ -98,7 +99,7 @@ theoremₛ Ic_history_d.fixed_budget_l
           by_cases eq : l = j
           · exact refl aj ξV (eq ▸ hf) x hx
           · have lk := ((pred.2 l).mp (diag.map_bound_l Z hf)).resolve_left eq
-            obtain_dep ⟨h, lh⟩ := diag.map_l Z lk
+            haveₛ⟨h, lh⟩ := diag.map_l Z lk
             exact fillₛ diag.comp via [kfix.2 l h lh x hx, edge x hx]
         · have jo := Z.1.eq_of_same_members j o (fun x =>
             ⟨fun h => (nonempty ⟨x,h⟩).elim,fun h => (empty x h).elim⟩)
@@ -108,7 +109,7 @@ theoremₛ Ic_history_d.fixed_budget_l
           have eq := (diag.order.forward l o (diag.map_bound_l Z hf)).resolve_right (empty l)
           exact refl aj ξV (eq ▸ hf) x hx
   intro j X A π z W α hj aj
-  obtain_dep ⟨s, hs, hsω⟩ := tree.omega.1.2 j hj
+  haveₛ⟨s, hs, hsω⟩ := tree.omega.1.2 j hj
   exact all s hsω j hs.predecessor_mem hj X A π z W α aj
 
 end YesMetaZFC.SetTheory.LargeCardinal

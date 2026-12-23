@@ -49,36 +49,36 @@ theoremₛ push_l (mf : Rd_entry_d m F P) (le : M.mem m n ∨ m = n) :
   have iw := (s.ops.bound_l row).1
   rcases rule with rfl | id | left | right | ⟨A,_,a,op⟩ | ⟨r,ri,old⟩
   · exact ⟨t.H,t.eval_l Z iw,h.eval_l Z iw⟩
-  · obtain_dep ⟨g,ig,gid⟩ := t.identity_l Z iw
+  · haveₛ⟨g,ig,gid⟩ := t.identity_l Z iw
     exact ⟨g,ig,fun _ _ => Ra_link_d.id_l Z id ⟨t.bound_l Z ig,gid⟩⟩
-  · obtain_dep ⟨g,ig,cg⟩ := t.coord_l Z iw true
+  · haveₛ⟨g,ig,cg⟩ := t.coord_l Z iw true
     exact ⟨g,ig,h.coord_l Z left cg⟩
-  · obtain_dep ⟨g,ig,cg⟩ := t.coord_l Z iw false
+  · haveₛ⟨g,ig,cg⟩ := t.coord_l Z iw false
     exact ⟨g,ig,h.coord_l Z right cg⟩
   · obtain ⟨ia,move⟩ := (read i A).mp a
-    obtain_dep ⟨A',ia',v⟩ := move low
+    haveₛ⟨A',ia',v⟩ := move low
     rcases op with q | ret | ⟨B,_,b,op⟩
-    · obtain_dep ⟨g,ig,q'⟩ := t.quant_l Z ia'
+    · haveₛ⟨g,ig,q'⟩ := t.quant_l Z ia'
       balance [h.quant_l]
-    · obtain_dep ⟨g,ig,ret'⟩ := t.return_l Z ia'
+    · haveₛ⟨g,ig,ret'⟩ := t.return_l Z ia'
       balance [h.return_l]
     obtain ⟨ib,move'⟩ := (read i B).mp b
-    obtain_dep ⟨B',ib',w⟩ := move' low
+    haveₛ⟨B',ib',w⟩ := move' low
     have fa := s.bound_l Z ia
     have fb := s.bound_l Z ib
     rcases op with zip | comp
-    · obtain_dep ⟨g,ig,zip'⟩ := t.zip_l Z ia' ib'
+    · haveₛ⟨g,ig,zip'⟩ := t.zip_l Z ia' ib'
       exact ⟨g,ig,h.zip_l Z ia ib row ia' ib' ig v w (fun _ _ _ _ => zip.value_l k fa fb) zip'⟩
-    · obtain_dep ⟨g,ig,comp'⟩ := t.comp_l Z ia' ib'
+    · haveₛ⟨g,ig,comp'⟩ := t.comp_l Z ia' ib'
       exact ⟨g,ig,h.comp_l Z ia ib row ia' ib' ig v w
         (fun _ _ _ xy yz => (comp.entry_l fa fb).mpr ⟨_,xy,yz⟩) comp'⟩
   · have rn := h.earlier_l Z low ri
     rcases old with lift | ⟨A,_,a,min⟩
-    · obtain_dep ⟨g,rg,same⟩ := ((read r f).mp lift).2 (.inl rn)
+    · haveₛ⟨g,rg,same⟩ := ((read r f).mp lift).2 (.inl rn)
       exact ⟨g,t.ops.lift_l rg iw ri,(same.full_l rn h.image).sync_l⟩
     · obtain ⟨ra,move⟩ := (read r A).mp a
-      obtain_dep ⟨A',ra',same⟩ := move (.inl rn)
-      obtain_dep ⟨g,ig,min'⟩ := t.minimum_l Z ra' iw ri
+      haveₛ⟨A',ra',same⟩ := move (.inl rn)
+      haveₛ⟨g,ig,min'⟩ := t.minimum_l Z ra' iw ri
       exact ⟨g,ig,(fillₛ h.min_l via [])⟩
 
 theoremₛ pull_l (mf : Rd_entry_d m F Q) (le) :
@@ -94,36 +94,36 @@ theoremₛ pull_l (mf : Rd_entry_d m F Q) (le) :
   have iw := (t.ops.bound_l row).1
   rcases rule with rfl | id | left | right | ⟨A,_,a,op⟩ | ⟨r,ri,old⟩
   · exact ⟨s.H,s.eval_l Z iw,h.eval_l Z iw⟩
-  · obtain_dep ⟨g,ig,gid⟩ := s.identity_l Z iw
+  · haveₛ⟨g,ig,gid⟩ := s.identity_l Z iw
     exact ⟨g,ig,fun _ _ => Ra_link_d.id_l Z ⟨s.bound_l Z ig,gid⟩ id⟩
-  · obtain_dep ⟨g,ig,cg⟩ := s.coord_l Z iw true
+  · haveₛ⟨g,ig,cg⟩ := s.coord_l Z iw true
     exact ⟨g,ig,h.coord_l Z cg left⟩
-  · obtain_dep ⟨g,ig,cg⟩ := s.coord_l Z iw false
+  · haveₛ⟨g,ig,cg⟩ := s.coord_l Z iw false
     exact ⟨g,ig,h.coord_l Z cg right⟩
   · obtain ⟨ia,move⟩ := (read i A).mp a
-    obtain_dep ⟨A',ia',v⟩ := move low
+    haveₛ⟨A',ia',v⟩ := move low
     rcases op with q | ret | ⟨B,_,b,op⟩
-    · obtain_dep ⟨g,ig,q'⟩ := s.quant_l Z ia'
+    · haveₛ⟨g,ig,q'⟩ := s.quant_l Z ia'
       balance [h.quant_l]
-    · obtain_dep ⟨g,ig,ret'⟩ := s.return_l Z ia'
+    · haveₛ⟨g,ig,ret'⟩ := s.return_l Z ia'
       balance [h.return_l]
     obtain ⟨ib,move'⟩ := (read i B).mp b
-    obtain_dep ⟨B',ib',w⟩ := move' low
+    haveₛ⟨B',ib',w⟩ := move' low
     have fa := t.bound_l Z ia
     have fb := t.bound_l Z ib
     rcases op with zip | comp
-    · obtain_dep ⟨g,ig,zip'⟩ := s.zip_l Z ia' ib'
+    · haveₛ⟨g,ig,zip'⟩ := s.zip_l Z ia' ib'
       exact ⟨g,ig,h.zip_l Z ia' ib' ig ia ib row v w zip' (fun _ _ _ _ => zip.value_l k fa fb)⟩
-    · obtain_dep ⟨g,ig,comp'⟩ := s.comp_l Z ia' ib'
+    · haveₛ⟨g,ig,comp'⟩ := s.comp_l Z ia' ib'
       exact ⟨g,ig,h.comp_l Z ia' ib' ig ia ib row v w comp'
         (fun _ _ _ xy yz => (comp.entry_l fa fb).mpr ⟨_,xy,yz⟩)⟩
   · have rn := h.earlier_l Z low ri
     rcases old with lift | ⟨A,_,a,min⟩
-    · obtain_dep ⟨g,rg,same⟩ := ((read r f).mp lift).2 (.inl rn)
+    · haveₛ⟨g,rg,same⟩ := ((read r f).mp lift).2 (.inl rn)
       exact ⟨g,s.ops.lift_l rg iw ri,(same.full_l rn h.image).sync_l⟩
     · obtain ⟨ra,move⟩ := (read r A).mp a
-      obtain_dep ⟨A',ra',same⟩ := move (.inl rn)
-      obtain_dep ⟨g,ig,min'⟩ := s.minimum_l Z ra' iw ri
+      haveₛ⟨A',ra',same⟩ := move (.inl rn)
+      haveₛ⟨g,ig,min'⟩ := s.minimum_l Z ra' iw ri
       exact ⟨g,ig,(fillₛ h.min_l via [])⟩
 
 end Ra_measured_map_d

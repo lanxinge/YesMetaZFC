@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.ProjectEmbedding
 import YesMetaZFC.SetTheory.InnerModel.Separation.Formula
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Closure
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 带集合谓词的内部初等嵌入
 
@@ -28,7 +29,7 @@ theoremₛ spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA 
     ∃ c R, Spred_d I c X A R := by
   let φ : BinarySchema 1 := {
     code := closedₛ set! (y x z) ⟪x ∈ y ∨ x = y ∧ x ∈ z⟫ }
-  obtain_dep ⟨c, R, hc, hr⟩ := smdl_exists_l I hZF φ ⟨fun _ => A, fun _ => A⟩ hX
+  haveₛ⟨c, R, hc, hr⟩ := smdl_exists_l I hZF φ ⟨fun _ => A, fun _ => A⟩ hX
   refine ⟨c, R, hc, hA, fun x y => (hr x y).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)⟩
   simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
@@ -87,7 +88,7 @@ theoremₛ Smap_d.ssat_l (hE) {ω c d X R Y S E K j n F r f g}
     Ssat_d I X R E F n r f ↔ Ssat_d I Y S K F n r g := by
   obtainₛ a from I.total F r
   have hc : Sformula_d I ω a n F r := ⟨ha, hF, hr⟩
-  obtain_dep ⟨C, hC, hh⟩ := h.2
+  haveₛ⟨C, hC, hh⟩ := h.2
   exact (satisfies_decode_l I hE hX hc hA).symm.trans
     ((hh a f g ((hC a).mpr ⟨n, F, r, hc⟩) ((hA f).mp hf) ((hB g).mp hg) hfg).trans
       (satisfies_decode_l I hE hY hc hB))
@@ -123,8 +124,8 @@ theoremₛ smap_identity_l (hZF) {ω X c} (hω : M.IsOmega ω) :
 
 /-- 恒等图给出每个实际带谓词集合结构的初等嵌入实例。 -/
 theoremₛ spred_identity_l (hZF) {ω X A} (hω hX hA) : ∃ j, Spred_emb_d I ω X A X A j := by
-  obtain_dep ⟨c, R, hc⟩ := spred_exists_l I hZF hX hA
-  obtain_dep ⟨j, hj, _⟩ := smap_identity_l I hZF (X := X) (c := c) hω
+  haveₛ⟨c, R, hc⟩ := spred_exists_l I hZF hX hA
+  haveₛ⟨j, hj, _⟩ := smap_identity_l I hZF (X := X) (c := c) hω
   balance via []
 
 end YesMetaZFC.SetTheory.Internal
@@ -146,16 +147,16 @@ theoremₛ smap_source_l (hZF : M.Models ZF) {ω c d X Y R S j} (hω : M.IsOmega
     (η : Env (smdl_structure_l I (R := S) hY.2.1) n)
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
+  haveₛ⟨a, l, F, k, v, ha, hv, hc⟩ := source_compile_l I hZF hω φ hφ
   letₛ E := ⟪ω ⟶ X⟫ using I
   letₛ D := ⟪ω ⟶ Y⟫ using I
   have hi : Function.Injective v := fun i r h => Fin.ext
     (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv r))
-  obtain_dep ⟨f, hf, hρ⟩ := senv_params_l I hZF hE hX.2.1 v (fun i => (ρ.bound i).val)
+  haveₛ⟨f, hf, hρ⟩ := senv_params_l I hZF hE hX.2.1 v (fun i => (ρ.bound i).val)
     hi (fun i => num_mem_l hZF.1 hω (hv i)) (fun i => (ρ.bound i).property)
-  obtain_dep ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 ((hE f).mp hf)
+  haveₛ⟨g, hg, hfg⟩ := smap_assign_exists_l I hZF hj.1.1 ((hE f).mp hf)
   have hη i := hfg (v i) (num_mem_l hZF.1 hω (hv i)) (ρ.bound i).val (η.bound i).val (hρ i) (hp i)
-  obtain_dep ⟨C, hC, ht⟩ := hj.2
+  haveₛ⟨C, hC, ht⟩ := hj.2
   exact ((satisfies_decode_l I hZF.1 hX ha hE).trans (hc X R hX.2.1 E hE f hf ρ hρ)).symm.trans
     ((ht a f g ((hC a).mpr ⟨l, F, k, ha⟩) ((hE f).mp hf) hg hfg).trans
       ((satisfies_decode_l I hZF.1 hY ha hD).trans (hc Y S hY.2.1 D hD g ((hD g).mpr hg) η hη)))
@@ -195,7 +196,7 @@ theoremₛ Smap_d.project_l (hZF : M.Models ZF) {ω c d X Y R S j} (hw : M.IsOme
       ∃ y : (smdl_structure_l I (R := S) my.2.1).Domain, M.PairMember I x.val y.val j := by
     chaseₛ [map.1, x.property] at x.val as ⟨y, hy, xy⟩
     exact ⟨⟨y, hy⟩, xy⟩
-  obtain_dep ⟨f, values⟩ := Classical.axiomOfChoice values
+  haveₛ⟨f, values⟩ := Classical.axiomOfChoice values
   exact ⟨f, fun φ hc ρ => smap_source_l I hZF hw mx my map φ hc ρ (image_env_l f ρ)
     (fun i => values (ρ.bound i)), values⟩
 
@@ -217,7 +218,7 @@ theoremₛ spred_mem_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
   have asymm {x y} (hxy : M.mem x y) : ¬ M.mem y x := by
     intro hyx
     obtainₛ P, hp := ⟪{x, y}⟫
-    obtain_dep ⟨z, hz, hm⟩ := KP.mem_minimal_exists_d hKP ⟨x, (hp x).mpr (Or.inl rfl)⟩
+    haveₛ⟨z, hz, hm⟩ := KP.mem_minimal_exists_d hKP ⟨x, (hp x).mpr (Or.inl rfl)⟩
     rcases (hp z).mp hz with rfl | rfl
     · exact hm y ((hp y).mpr (Or.inr rfl)) hyx
     · exact hm x ((hp x).mpr (Or.inl rfl)) hxy
@@ -278,7 +279,7 @@ theoremₛ spred_source_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega ω
     (ρ) (η : Env (rt_model_l Y hm) n)
     (hp : ∀ i, M.PairMember I (ρ.bound i).val (η.bound i).val j) :
     Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
   let ψ := spred_core_l (source_core_l φ)
   have tr (Z P Q c) (hz : Spred_d I c Z P Q) (hz' : Nonempty {x // M.mem x Z})
       (ρ : Env (rt_model_l Z hz') n) :=
@@ -292,11 +293,11 @@ theoremₛ spred_delta_l (hZF) {ω X A Y B j} (hω h) (hX : M.TransitiveSet X) (
     {n} (φ) (hf : φ.FreeClosed) (hd : φ.IsDelta0)
     (ρ η : Env M n)
     (hp : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
   have hρ i := hj.1.1.input_mem_of_pairMember (hp i)
   have hη i := hj.1.1.output_mem_of_pairMember (hp i)
-  obtain_dep ⟨x, hxX⟩ := hx.1.2.1
-  obtain_dep ⟨y, hyY⟩ := hy.1.2.1
+  haveₛ⟨x, hxX⟩ := hx.1.2.1
+  haveₛ⟨y, hyY⟩ := hy.1.2.1
   let hn : Nonempty {x // M.mem x X} := ⟨⟨x, hxX⟩⟩
   let hm : Nonempty {x // M.mem x Y} := ⟨⟨y, hyY⟩⟩
   let ρ' : Env (rt_model_l X hn) n := ⟨fun i => ⟨ρ.bound i, hρ i⟩, fun _ => ⟨x, hxX⟩⟩
@@ -315,9 +316,9 @@ theoremₛ spred_forall_delta_l (hZF) {ω X A Y B j} (hω h hX hY)
     {n} (φ : Formula 1 (n + 1)) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η hp) :
     (∀ x, M.mem x X → Formula.satisfies (ρ.push x) φ) ↔
       ∀ y, M.mem y Y → Formula.satisfies (η.push y) φ := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
-  obtain_dep ⟨x, hxX⟩ := hx.1.2.1
-  obtain_dep ⟨y, hyY⟩ := hy.1.2.1
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨x, hxX⟩ := hx.1.2.1
+  haveₛ⟨y, hyY⟩ := hy.1.2.1
   let hn : Nonempty {x // M.mem x X} := ⟨⟨x, hxX⟩⟩
   let hm : Nonempty {x // M.mem x Y} := ⟨⟨y, hyY⟩⟩
   let ρ' : Env (rt_model_l X hn) n :=
@@ -335,7 +336,7 @@ theoremₛ spred_forall_delta_l (hZF) {ω X A Y B j} (hω h hX hY)
     fun h x hx => (hr ⟨x, hx⟩).mp (tr.mpr (fun y => (hs y).mpr (h y.val y.property)) ⟨x, hx⟩)⟩
 
 theoremₛ spred_predicate_l (hZF) {ω X A Y B j x y} (hω h) (hp : M.PairMember I x y j) : M.mem x A ↔ M.mem y B := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
   let x' : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨x, by chaseₛ⟩
   let y' : (smdl_structure_l I (R := S) hy.1.2.1).Domain := ⟨y, by chaseₛ⟩
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj (n := 1) (.mem (.bound 0) (.bound 0))
@@ -346,9 +347,9 @@ theoremₛ spred_predicate_l (hZF) {ω X A Y B j x y} (hω h) (hp : M.PairMember
 
 /-- 谓词自身的传递性由扩张语言的初等性保持，不能只用遗忘谓词后的嵌入代替。 -/
 theoremₛ spred_transitive_l (hZF) {ω X A Y B j} (hω h hY) (hA : M.TransitiveSet A) : M.TransitiveSet B := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
-  obtain_dep ⟨x, hxX⟩ := hx.1.2.1
-  obtain_dep ⟨y, hyY⟩ := hy.1.2.1
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨x, hxX⟩ := hx.1.2.1
+  haveₛ⟨y, hyY⟩ := hy.1.2.1
   let φ := set! ⟪∀ x y, (y ∈ y ∧ x ∈ y ∧ y ∉ x) → x ∈ x⟫
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj φ (by simp [φ, Definitional.Formula.FreeClosed])
     ⟨Fin.elim0, fun _ => ⟨x, hxX⟩⟩ ⟨Fin.elim0, fun _ => ⟨y, hyY⟩⟩ (fun i => Fin.elim0 i)
@@ -409,7 +410,7 @@ attribute [transfer_link] smap_delta_l smap_source_l
 theoremₛ Smap_d.omega_l (hZF) {ω c d X R Y S q}
     (hω hX hY hm hn hq)
     (hωX : M.mem ω X) : M.PairMember I ω ω q := by
-  obtain_dep ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
+  haveₛ⟨ω₀, hω₀, finite⟩ := KPi.exists_omega_l (ZF.models_kpi_l hZF)
   have eq := hω₀.eq_l hZF.1 hω
   subst ω₀
   chaseₛ [hq.1] at ω as ⟨Ω, _, hωΩ⟩
@@ -442,7 +443,7 @@ theoremₛ spred_trace_l (hZF : M.Models ZF) {ω X A Y B j D D' t t'}
     (hD : M.PairMember I D D' j) (ht : M.PairMember I t t' j)
     (trace : ∀ x, M.mem x t ↔ M.mem x D ∧ M.mem x A) :
     ∀ y, M.mem y t' ↔ M.mem y D' ∧ M.mem y B := by
-  obtain_dep ⟨c, R, d, S, hx, hy, hj⟩ := h
+  haveₛ⟨c, R, d, S, hx, hy, hj⟩ := h
   let φ := set! (x y) ⟪∀ z, z ∈ x ∧ x ∉ z ↔ (z ∈ y ∧ y ∉ z) ∧ z ∈ z⟫
   let D₀ : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨D, by chaseₛ⟩
   let t₀ : (smdl_structure_l I (R := R) hx.1.2.1).Domain := ⟨t, by chaseₛ⟩

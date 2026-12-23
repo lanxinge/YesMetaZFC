@@ -15,7 +15,7 @@ noncomputable abbrev mem_lt_l {t : M.Domain} (a b : Elt t) : Prop := M.mem a.val
 private theoremₛ min_members_l {t s} (w : M.MembershipWellOrder t) (sub : M.MemberSubset s t)
     {P} (spec : ∀ a : Elt t, M.mem a.val s ↔ P a) : Min_d mem_lt_l P := by
   rintro ⟨b, hb⟩
-  obtain_dep ⟨a, ha, hm⟩ := w.least s sub ⟨b.val, (spec b).mpr hb⟩
+  haveₛ⟨a, ha, hm⟩ := w.least s sub ⟨b.val, (spec b).mpr hb⟩
   have ht := sub a ha
   refine ⟨⟨a, ht⟩, (spec ⟨a, ht⟩).mp ha, fun x hxa hx => ?_⟩
   rcases hm x.val ((spec x).mpr hx) with e | hax

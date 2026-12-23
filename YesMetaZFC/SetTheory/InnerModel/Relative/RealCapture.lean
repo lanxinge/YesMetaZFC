@@ -22,32 +22,31 @@ theoremₛ la_capture_l {ω μ δ S A P}
     (small : M.CardinalLessOrEqual I P μ) (con : La_d S A) :
     ∃ a X, M.mem a δ ∧ Ja_value_d S a X ∧ M.mem A X := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨w,wit⟩ := (la_witness_l S Z.1 A).mp con
+  haveₛ⟨w,wit⟩ := (la_witness_l S Z.1 A).mp con
   obtainₛ D, pair := ⟪{P, w}⟫
-  obtain_dep ⟨ρ,V,rank,dv⟩ := ZF.v_cover_l I Z D
+  haveₛ⟨ρ,V,rank,dv⟩ := ZF.v_cover_l I Z D
   have vt := v_transitive_l I rank
   have pV := vt D dv P ((pair P).mpr (.inl rfl))
   have wV := vt D dv w ((pair w).mpr (.inr rfl))
   have sV := vt P pV S sp
-  obtain_dep ⟨c,R,src,rel⟩ := smdl_membership_l I Z ⟨S,sV⟩
+  haveₛ⟨c,R,src,rel⟩ := smdl_membership_l I Z ⟨S,sV⟩
   have model : Smem_d I c V R := ⟨src,rel⟩
-  obtain_dep ⟨Y,d,Q,sub,into,ys,el⟩ := selem_hull_bound_l I CM hw inf src (vt P pV) small
-  obtain_dep ⟨C,F,j,c',R',ct,iso,jb,read,target,map⟩ := selem_collapse_l Z hw vt model sub el
+  haveₛ⟨Y,d,Q,sub,into,ys,el⟩ := selem_hull_bound_l I CM hw inf src (vt P pV) small
+  haveₛ⟨C,F,j,c',R',ct,iso,jb,read,target,map⟩ := selem_collapse_l Z hw vt model sub el
   have pre x (xp : M.mem x P) : ∃ y, Rd_entry_d y x j := by
     chaseₛ
-  obtain_dep ⟨_,fix⟩ := mem_embedding_fixed_l Z ct map.1
+  haveₛ⟨_,fix⟩ := mem_embedding_fixed_l Z ct map.1
     (fun _ _ _ _ a b => map.member_l I Z hw target model a b) tr pre
   let ξ := envₛ[S, A]
   let φ := la0_m (.bound 1 : Term 3) .newest (.bound 2)
   have hc : φ.FreeClosed := la0_m_freeClosed _ _ _ rfl rfl rfl
   have move := map.exists_delta_l Z hw ct vt target model φ hc (la0_delta_l ..) ξ ξ (by rowₛ)
   have hwit := (la0_sat_l kp (ξ.push w) (.bound 1) .newest (.bound 2)).mpr wit
-  obtain_dep ⟨w',wC,hs⟩ := move.mpr ⟨w,wV,hwit⟩
-  obtain_dep ⟨a,X,aw,xw,oa,ax,D',G,cert,aD,aX⟩ :=
-    (la0_sat_l kp (ξ.push w') (.bound 1) .newest (.bound 2)).mp hs
+  haveₛ⟨w',wC,hs⟩ := move.mpr ⟨w,wV,hwit⟩
+  haveₛ⟨a,X,aw,xw,oa,ax,D',G,cert,aD,aX⟩ := (la0_sat_l kp (ξ.push w') (.bound 1) .newest (.bound 2)).mp hs
   have aC := ct w' wC a aw
   obtainₛ i, ii := ⟪a ↪ C⟫ using I via (ct a aC)
-  obtain_dep ⟨g,gi⟩ := ys
+  haveₛ⟨g,gi⟩ := ys
   obtainₛ h, hi := ⟪g ∘ j⟫
   have le := ZF.exists_compositionInjection Z I ii hi
   have lt : M.mem a δ := by
@@ -55,7 +54,7 @@ theoremₛ la_capture_l {ω μ δ S A P}
     · exact (ZF.cardinal_not_le_member_l I Z card μδ (eq ▸ le)).elim
     · exact lt
     · obtainₛ i, ii := ⟪δ ↪ a⟫ using I via (oa.transitive.memberSubset gt)
-      obtain_dep ⟨h,hi⟩ := le
+      haveₛ⟨h,hi⟩ := le
       exact (ZF.cardinal_not_le_member_l I Z card μδ (ZF.exists_compositionInjection Z I ii hi)).elim
   exact ⟨a,X,lt,(rc_value_sat_l Z.1 ..).mpr ⟨w',D',G,cert,aD,aX⟩,ax⟩
 
@@ -69,7 +68,7 @@ theoremₛ tc_reals_bound_l {ω B S μ}
   haveₛ dμ := ZF.infinite_product_l via [Z, inf.2, inf.2]
   obtainₛ U, union := ⟪⋃D⟫
   have uμ := ZFC.infinite_union_l I CM hw inf dμ union (fun p pd => by
-    obtain_dep ⟨i,_,j,_,a,b,ha,hb,hp⟩ := (prod p).mp pd
+    haveₛ⟨i,_,j,_,a,b,ha,hb,hp⟩ := (prod p).mp pd
     letₛ s := ⟪(∅[M] as o) ∪ {a}⟫ with ins
     have sm := ZF.infinite_insert_l I Z hw inf (ZF.exists_inclusionInjection Z I (fun x hx => (ho x hx).elim)) ins
     exact ZF.infinite_insert_l I Z hw inf sm (fun x => (hp x).trans
@@ -95,7 +94,7 @@ theoremₛ tc_reals_bound_l {ω B S μ}
     · subst x
       exact intoV q ((hV q).mpr (.inr ((union q).mpr ⟨p,pd rb pr,qp⟩)))
     · subst x
-      obtain_dep ⟨i,iw,j,jw,ij⟩ := (reals r rb).1 p pr
+      haveₛ⟨i,iw,j,jw,ij⟩ := (reals r rb).1 p pr
       have yw := ((kpair_union_l M ij y).mp ⟨q,qp,yq⟩).elim (fun e => e.symm ▸ iw) (fun e => e.symm ▸ jw)
       exact intoW y ((hW y).mpr (.inl yw))
   obtainₛ i, ii := ⟪S ↪ X⟫ using I
@@ -117,7 +116,7 @@ theoremₛ la_real_set_capture_l {ω μ δ B S A X}
   have ap := (ins' A).mpr (.inr rfl)
   haveₛ sb := tc_reals_bound_l via []
   haveₛ pb := ZF.infinite_insert_l via [Z, ZF.infinite_insert_l I Z hw inf sb hT]
-  obtain_dep ⟨a,Y,aδ,hy,ay⟩ := fillₛ la_capture_l via []
+  haveₛ⟨a,Y,aδ,hy,ay⟩ := la_capture_l via []
   balance [ja_mono_l, (ZF.models_kpi_l Z), card.1.transitive.memberSubset]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

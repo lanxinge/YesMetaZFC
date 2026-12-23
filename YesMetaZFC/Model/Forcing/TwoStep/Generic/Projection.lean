@@ -18,7 +18,7 @@ include O hZF
 theoremₛ two_step_lift_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
     (hT : Name_d M B T) {x p s r} (hx : M.mem x C) (hxp : KPair_d M x p s)
     (hr : Below_d M B R z r p) : ∃ y, KPair_d M y r s ∧ Below_d M C S C y x := by
-  obtain_dep ⟨hs, hp, hm⟩ := (two_step_mem_l h hxp).mp hx
+  haveₛ⟨hs, hp, hm⟩ := (two_step_mem_l h hxp).mp hx
   obtainₛ y from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total r s
   have hyC := (two_step_mem_l h hy).mpr ⟨hs, below_trans_l O h.base hr hp,
     (regular_mem_l O s A).1 p r hp.1 hr hm⟩
@@ -45,13 +45,13 @@ theoremₛ two_step_generic_l (h L hT) {V} (hV : Generic_d M C S C V) :
     have hp := (mem hx hxp).2.1
     exact ⟨hq, fun he => hp.2.1 (O.zero p hp.1 (he ▸ hpq))⟩
   · obtainₛ x from hV.inhabited
-    obtain_dep ⟨p, s, hxp, _, hp, _⟩ := coords hx
+    haveₛ⟨p, s, hxp, _, hp, _⟩ := coords hx
     exact_pack ⟨p, hp.1, x, p, s, hx, hxp, O.refl p hp.1⟩
   · rintro q r ⟨hq, x, p, s, hx, hxp, hpq⟩ hr hqr
     exact_pack ⟨hr, x, p, s, hx, hxp, by balance [O.trans, (mem hx hxp).2.1.1]⟩
   · rintro q r ⟨hq, x, p, s, hx, hxp, hpq⟩ ⟨hr, y, t, v, hy, hyt, htr⟩
-    obtain_dep ⟨w, hw, hwx, hwy⟩ := hV.directed x y hx hy
-    obtain_dep ⟨d, a, hwd, _, hd, _⟩ := coords hw
+    haveₛ⟨w, hw, hwx, hwy⟩ := hV.directed x y hx hy
+    haveₛ⟨d, a, hwd, _, hd, _⟩ := coords hw
     have hdp := ((two_step_le_l h (hV.proper w hw).1 (hV.proper x hx).1 hwd hxp).mp hwx).1
     have hdt := ((two_step_le_l h (hV.proper w hw).1 (hV.proper y hy).1 hwd hyt).mp hwy).1
     exact ⟨d, ⟨hd.1, w, d, a, hw, hwd, O.refl d hd.1⟩,
@@ -59,14 +59,14 @@ theoremₛ two_step_generic_l (h L hT) {V} (hV : Generic_d M C S C V) :
       O.trans d t r hd.1 (mem hy hyt).2.1.1 hr hdt.2.2 htr⟩
   · rintro q ⟨hq, x, p, s, hx, hxp, hpq⟩ D hd
     obtainₛ F from liftD D
-    obtain_dep ⟨y, hy, hyF⟩ := hV.meets x hx F (by
+    haveₛ⟨y, hy, hyF⟩ := hV.meets x hx F (by
       intro y hy
-      obtain_dep ⟨r, t, hyr, _, hr, _⟩ := (h.conditions y).mp hy.1
+      haveₛ⟨r, t, hyr, _, hr, _⟩ := (h.conditions y).mp hy.1
       have hrp := ((two_step_le_l h hy.1 (hV.proper x hx).1 hyr hxp).mp hy.2.2).1
-      obtain_dep ⟨d, hd', hdD⟩ := hd r ⟨hr.1, hr.2.1, O.trans r p q hr.1 (mem hx hxp).2.1.1 hq hrp.2.2 hpq⟩
-      obtain_dep ⟨w, hwd, hwy⟩ := fillₛ two_step_lift_l via [hy.1]
+      haveₛ⟨d, hd', hdD⟩ := hd r ⟨hr.1, hr.2.1, O.trans r p q hr.1 (mem hx hxp).2.1.1 hq hrp.2.2 hpq⟩
+      haveₛ⟨w, hwd, hwy⟩ := two_step_lift_l via [hy.1]
       balance [hwy.1])
-    obtain_dep ⟨_, r, t, hyr, hrD⟩ := (hF y).mp hyF
+    haveₛ⟨_, r, t, hyr, hrD⟩ := (hF y).mp hyF
     have hr := (mem hy hyr).2.1
     exact ⟨r, ⟨hr.1, y, r, t, hy, hyr, O.refl r hr.1⟩, hrD⟩
 
@@ -80,9 +80,9 @@ theoremₛ two_step_fiber_l (h) (hb : U b)
     (E).mem q Q ↔ ∃ x p s, M.mem x C ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s q := by
   constructor
   · intro hq
-    obtain_dep ⟨s, d, hsd, _, hs⟩ := (qval_mem_l O hZF hU hA).mp hq
-    obtain_dep ⟨r, hr, hm⟩ := (qval_mem_forcing_l O hZF hU hs hA).mpr hq
-    obtain_dep ⟨p, hp, hpb, hpr⟩ := hU.directed b r hb hr
+    haveₛ⟨s, d, hsd, _, hs⟩ := (qval_mem_l O hZF hU hA).mp hq
+    haveₛ⟨r, hr, hm⟩ := (qval_mem_forcing_l O hZF hU hs hA).mpr hq
+    haveₛ⟨p, hp, hpb, hpr⟩ := hU.directed b r hb hr
     have hp' := hU.proper p hp
     obtainₛ x from (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total p s
     have hxC := (two_step_mem_l h hx).mpr ⟨(supp_entry_l M h.closed h.root hsd).1,
@@ -100,19 +100,19 @@ theoremₛ two_step_common_l (h L)
     ∃ j r u, KPair_d M j r u ∧ U r ∧ Qval_d M B R z U u v ∧
       Below_d M C S C j x ∧ Below_d M C S C j y := by
   have hb := hU.upward p b hp h.base ((two_step_mem_l h hxp).mp hx).2.1.2.2
-  obtain_dep ⟨z', r, u, hz', hr, hzr, hu⟩ := (fillₛ two_step_fiber_l via [v]).mp hv
-  obtain_dep ⟨k, hk, hkp, hkq⟩ := hU.directed p q hp hq
-  obtain_dep ⟨w, hw, hwk, hwr⟩ := hU.directed k r hk hr
+  haveₛ⟨z', r, u, hz', hr, hzr, hu⟩ := (fillₛ two_step_fiber_l via [v]).mp hv
+  haveₛ⟨k, hk, hkp, hkq⟩ := hU.directed p q hp hq
+  haveₛ⟨w, hw, hwk, hwr⟩ := hU.directed k r hk hr
   have hw' := hU.proper w hw
   have hwp : Below_d M B R z w p :=
     ⟨hw'.1, hw'.2, O.trans w k p hw'.1 (hU.proper k hk).1 (hU.proper p hp).1 hwk hkp⟩
   have hwq : Below_d M B R z w q :=
     ⟨hw'.1, hw'.2, O.trans w k q hw'.1 (hU.proper k hk).1 (hU.proper q hq).1 hwk hkq⟩
-  obtain_dep ⟨d, hd, hdw, hus⟩ := fillₛ rel_force_below_l via [hw, hva]
-  obtain_dep ⟨e, he, hed, hut⟩ := fillₛ rel_force_below_l via [hd, hvc]
+  haveₛ⟨d, hd, hdw, hus⟩ := rel_force_below_l via [hw, hva]
+  haveₛ⟨e, he, hed, hut⟩ := rel_force_below_l via [hd, hvc]
   haveₛ hew := below_trans_l via [hw'.1]
   have her := below_trans_l O (hU.proper r hr).1 hew ⟨hw'.1, hw'.2, hwr⟩
-  obtain_dep ⟨j, hje, hjz⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hz' hzr her
+  haveₛ⟨j, hje, hjz⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hz' hzr her
   have hjs := (rel_force_regular_l O hZF (qval_name_l hT) (qval_name_l hu) (qval_name_l hs)).1
     d e (hU.proper d hd).1 hed hus
   exact_pack ⟨j, e, u, hje, he, hu,
@@ -131,12 +131,12 @@ theoremₛ two_step_local_l (Q D : (E).Domain) (hQ : Preord_d E Q D) (hne : ∃ 
   have hA := hρ (.bound 0)
   have hT := hρ (.bound 1)
   have hh : Formula.satisfies η φ := by balance [Iff.mpr, preord_sat_l, extension_ext_l]
-  obtain_dep ⟨b, hb, hp⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hh
+  haveₛ⟨b, hb, hp⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hh
   have hp : Forces_d M B R z φ (ord_env_l M (ρ.bound 0) (ρ.bound 1)) b :=
     (forces_env_l hZF.1 φ hφ ρ _ (by rowₛ) b).mp hp
-  obtain_dep ⟨W, C, S, _, h, L⟩ := two_step_l O hZF (qval_name_l hA) (qval_name_l hT) (hU.proper b hb).1 hp
+  haveₛ⟨W, C, S, _, h, L⟩ := two_step_l O hZF (qval_name_l hA) (qval_name_l hT) (hU.proper b hb).1 hp
   obtainₛ q from hne
-  obtain_dep ⟨x, _, _, hxC, _⟩ := (two_step_fiber_l O hZF hU h hb hA q).mp hq
+  haveₛ⟨x, _, _, hxC, _⟩ := (two_step_fiber_l O hZF hU h hb hA q).mp hq
   exact_pack ⟨b, ρ.bound 0, ρ.bound 1, W, C, S, hb, hA, hT, hp, h, L, x, hxC,
     fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hxC)⟩
 

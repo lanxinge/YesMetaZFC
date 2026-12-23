@@ -23,9 +23,9 @@ theoremₛ rt_fc_hull_l {N} (tr : M.TransitiveSet N)
   let J := kp_pair_l (ZF.modelsKP ZN)
   let K := ZF.modelsKP Z
   have wn := rt_omega_l tr nn Z.1 w hw
-  obtain_dep ⟨P,Q,Y,_,fq,zero,step,union,hull⟩ := ZF.fc_hull_chain_l J ZN wn fn seed
+  haveₛ⟨P,Q,Y,_,fq,zero,step,union,hull⟩ := ZF.fc_hull_chain_l J ZN wn fn seed
   have value {B x : U.Domain} (v : Fc_value_d J w T F B x) : Fc_value_d I w.val T.val F.val B.val x.val := by
-    obtain_dep ⟨n,s,t,p,hn,hs,ht,hp,hx⟩ := v
+    haveₛ⟨n,s,t,p,hn,hs,ht,hp,hx⟩ := v
     have pair : KPair_d M p.val t.val s.val := by transferₛ from hp via tr
     exact_pack ⟨n.val,s.val,t.val,p.val,hn,
       fn0_function_l K ((rt_fn_l tr nn Z.1 n B s).mp (fn0_of_function_l (ZF.modelsKP ZN) hs)),
@@ -56,7 +56,7 @@ theoremₛ rt_fc_hull_l {N} (tr : M.TransitiveSet N)
       let x' : U.Domain := ⟨x,tr B mem.2 x hx⟩
       exact ((law x').mp hx).elim (eL x) (fun v => closed x (fc_value_mono_l I eL (value v)))
   intro x hx
-  obtain_dep ⟨n,B,nB,hxB⟩ := (union ⟨x,tr Y.val Y.property x hx⟩).mp hx
+  haveₛ⟨n,B,nB,hxB⟩ := (union ⟨x,tr Y.val Y.property x hx⟩).mp hx
   exact bound n.val (fq.input_mem_of_pairMember nB) B.val ((rt_entry_l tr nn Z.1 n B Q).mp nB) x hxB
 
 end YesMetaZFC.SetTheory.Internal

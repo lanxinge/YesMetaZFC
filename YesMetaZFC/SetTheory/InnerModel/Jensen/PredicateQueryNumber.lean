@@ -40,19 +40,19 @@ include hw
 theoremₛ Sbc_index_d.read_l (tu : M.TransitiveSet U) (fu : M.mem F U)
     (h : Sbc_index_d k U j i a m F r) :
     Ss1_formula_d I ω a m F r ∧ M.mem i ω ∧ ∃ z, Sc_num_d I ω a z ∧ Oc_pair_d I z i j := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,T,_,W,_,ix,roots,rw⟩ := h
+  haveₛ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,T,_,W,_,ix,roots,rw⟩ := h
   obtain ⟨form,num,iw,idx⟩ := ix.read_l Z hw
   exact ⟨⟨form,T,W,(ss1_roots0_read_l tu fu).mp roots,rw⟩,iw,_,num,idx⟩
 
 theoremₛ sbc_index_l (ob : M.IsOrdinal β) (lu : Ja_value_d A β U)
     (wu : M.MemberSubset ω U) (ha : Ss1_formula_d I ω a m F r) (iw : M.mem i ω)
     (num : Sc_num_d I ω a z) (idx : Oc_pair_d I z i j) : Sbc_index_d k U j i a m F r := by
-  obtain_dep ⟨L,b,X,n,P,t,Y,d,Q,H,G,c,z',j',lU,bU,xU,nU,pU,tU,yU,dU,qU,hU,gU,cU,zU,_,ix⟩ :=
+  haveₛ⟨L,b,X,n,P,t,Y,d,Q,H,G,c,z',j',lU,bU,xU,nU,pU,tU,yU,dU,qU,hU,gU,cU,zU,_,ix⟩ :=
     ja_ix_exists_l Z hw ob lu wu iw ha.1
   obtain ⟨_,num',_,idx'⟩ := ix.read_l Z hw
   have eq := oc_pair_unique_l I Z (sc_num_unique_l I Z num' num ▸ idx') idx
   subst j'
-  obtain_dep ⟨form,T,W,roots,rw⟩ := ha
+  haveₛ⟨form,T,W,roots,rw⟩ := ha
   have cl := (ja_value_closed_l K ob lu).1
   have finite {B} (sub : M.MemberSubset B m) : M.mem B U :=
     rd_finite_mem_l Z hw cl lU (ZF.finite_subset_l I Z
@@ -66,8 +66,8 @@ theoremₛ Sbc_index_d.row_l (tu fu)
     (h : Sbc_index_d k U j i a m F r) (tag : Rd_triple_d w x j s)
     (xa : M.mem x α) (lw : M.mem l ω) (sn : M.IsSetFunctionFromTo I s l α) :
     Ra_mc_row_d k ω c X α p w ↔ Ssk_wit_d I ω c X p a i s x := by
-  obtain_dep ⟨ha,iw,z,num,idx⟩ := h.read_l Z hw tu fu
-  obtain_dep ⟨t,js,xt⟩ := tag
+  haveₛ⟨ha,iw,z,num,idx⟩ := h.read_l Z hw tu fu
+  haveₛ⟨t,js,xt⟩ := tag
   constructor
   · rintro ⟨_,_,_,_,pair,key,_,_,_,_,_,_,_,_,_,idx',num',_,yes⟩
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair xt

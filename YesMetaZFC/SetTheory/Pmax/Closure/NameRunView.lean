@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.NameRunClub
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 从原生运行读回实际 Pmax 条件及加强 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -27,15 +28,15 @@ theoremₛ Cl_name_rows_d.later_l {ω Ω z D κ C E i x} (h : Cl_name_rows_d Z �
       ∃ R : Co_pmax_condition_d Z ω Ω z q, M.mem x R.k.val := by
   have above : ∃ j, M.mem j κ ∧ M.mem i j ∧ M.mem x j := by
     rcases lim.1.wellOrder.linear.compare i ik x xk with eq | ix | xi
-    · obtain_dep ⟨j,jk,ij⟩ := lim.2.2 i ik
+    · haveₛ⟨j,jk,ij⟩ := lim.2.2 i ik
       have e := Z.1.eq_of_same_members i x eq
       balance via []
-    · obtain_dep ⟨j,jk,xj⟩ := lim.2.2 x xk
+    · haveₛ⟨j,jk,xj⟩ := lim.2.2 x xk
       exact ⟨j,jk,(lim.1.mem jk).transitive x xj i ix,xj⟩
-    · obtain_dep ⟨j,jk,ij⟩ := lim.2.2 i ik
+    · haveₛ⟨j,jk,ij⟩ := lim.2.2 i ik
       exact ⟨j,jk,ij,(lim.1.mem jk).transitive i ij x xi⟩
-  obtain_dep ⟨j,jk,ij,xj⟩ := above
-  obtain_dep ⟨q,jq⟩ := (h.conditions.2 j).mp jk
+  haveₛ⟨j,jk,ij,xj⟩ := above
+  haveₛ⟨q,jq⟩ := (h.conditions.2 j).mp jk
   obtain ⟨R⟩ := h.roots j q jq
   exact_pack ⟨j,q,ij,xj,jq,R,(cl_condition_height_l Z R).2.2.1.transitive j (h.height j q jq R) x xj⟩
 
@@ -50,9 +51,9 @@ theoremₛ Co_prepared_q_d.name_counted_height_l {ω Ω A z X p₀ u x p}
     {v₀} (Q : Co_prepared_q_d CM ω Ω A z X p₀ u x v₀)
     (P : Co_pmax_condition_d Z₀ ω Ω z p) (ph : Kh_counted_in_d Q.D ω p) :
     M.mem P.k.val Q.k.val := by
-  obtain_dep ⟨q,code⟩ := Q.code
+  haveₛ⟨q,code⟩ := Q.code
   let R := Q.condition_l CM (p := q) code
-  obtain_dep ⟨T,tD,g,gD,cover⟩ := ph
+  haveₛ⟨T,tD,g,gD,cover⟩ := ph
   have dT := Rt_tuple_d.members_l P.code cover.1 cover.2.1 0
   exact co_counted_below_height_l CM R (cl_condition_height_l Z₀ P).2.2.1
     ⟨T,tD,g,gD,cover.1,cover.1 P.D dT P.k.val P.k.property,cover.2.2⟩
@@ -84,8 +85,8 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
       Kh_counted_in_d Q.D ω p.val ∧
       ∃ D J b ν T : W.Domain, Cl_name_coords_d Q.w p D J b ν ∧ W.mem i ν ∧ Cl_name_enum_d Q.w D ν J T a ∧
         M.mem p.val B := by
-    obtain_dep ⟨r,ir,tag⟩ := entry
-    obtain_dep ⟨_,_,_,p',a',D,J,b,ν,T,tag',hp,_,coords,high,en,self,_⟩ := cl_name_run_at_l k run ir
+    haveₛ⟨r,ir,tag⟩ := entry
+    haveₛ⟨_,_,_,p',a',D,J,b,ν,T,tag',hp,_,coords,high,en,self,_⟩ := cl_name_run_at_l k run ir
     obtain ⟨rfl,rfl⟩ := kpair_injective_l W tag tag'
     have ph := (Q.name_counted_iff_l CM p).mp (ew ▸ hp)
     exact_pack ⟨ph,D,J,b,ν,T,ew ▸ coords,high,ew ▸ en,(ord.relation.2 _ _ ((order p p ph ph).mp self)).1⟩
@@ -95,11 +96,11 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
   have coords {i p a : W.Domain} (entry : Cl_name_read_d F i p a)
       (P : Co_pmax_condition_d Z₀ ω Ω z p.val) :
       M.mem i.val P.k.val ∧ ∃ T, Cl_name_enum_d ω P.D P.k.val P.J.val T a.val := by
-    obtain_dep ⟨_,D,J,b,ν,T,sh,high,en,_⟩ := row entry
+    haveₛ⟨_,D,J,b,ν,T,sh,high,en,_⟩ := row entry
     have sh' := (cl_name_coords_image_l K k e ei full).mp sh
     change Cl_name_coords_d Q.w.val p.val D.val J.val b.val ν.val at sh'
     rw [Q.omega_eq] at sh'
-    obtain_dep ⟨d,j,_,h⟩ := cl_name_coords_identify_l Z₀ P sh'
+    haveₛ⟨d,j,_,h⟩ := cl_name_coords_identify_l Z₀ P sh'
     have en' := (cl_name_enum_image_l K k e ei full).mp en
     change Cl_name_enum_d Q.w.val D.val ν.val J.val T.val a.val at en'
     have hi : M.mem i.val ν.val := mem.mpr high
@@ -109,33 +110,33 @@ theoremₛ Co_prepared_q_d.name_run_rows_l {ω Ω A z X p₀ u x B R : M.Domain}
   refine_pack ⟨cl_fn_domain_image_l K k e ei full cs.2.1 cs.2.2,
     cl_fn_domain_image_l K k e ei full es.2.1 es.2.2,?_,?_,?_,?_,?_⟩
   · intro i p ip
-    obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
-    obtain_dep ⟨_,_,h⟩ := stage ip'
+    haveₛ⟨i,p,ip',rfl,rfl⟩ := pull ip
+    haveₛ⟨_,_,h⟩ := stage ip'
     balance via [row h, ord.carrier]
   · intro i p ip
-    obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
-    obtain_dep ⟨_,_,h⟩ := stage ip'
+    haveₛ⟨i,p,ip',rfl,rfl⟩ := pull ip
+    haveₛ⟨_,_,h⟩ := stage ip'
     exact (row h).1
   · intro i p ip P
-    obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
-    obtain_dep ⟨_,_,h⟩ := stage ip'
+    haveₛ⟨i,p,ip',rfl,rfl⟩ := pull ip
+    haveₛ⟨_,_,h⟩ := stage ip'
     exact (coords h P).1
   · intro i j p q ij ip jq P Q'
-    obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
-    obtain_dep ⟨j,q,jq',rfl,rfl⟩ := pull jq
-    obtain_dep ⟨a,_,entry⟩ := stage ip'
-    obtain_dep ⟨b,_,r,jr,tag⟩ := stage jq'
-    obtain_dep ⟨G,cut,_,q',b',_,_,_,_,_,tag',qh,_,_,_,_,_,_,old,_⟩ := cl_name_run_at_l k run jr
+    haveₛ⟨i,p,ip',rfl,rfl⟩ := pull ip
+    haveₛ⟨j,q,jq',rfl,rfl⟩ := pull jq
+    haveₛ⟨a,_,entry⟩ := stage ip'
+    haveₛ⟨b,_,r,jr,tag⟩ := stage jq'
+    haveₛ⟨G,cut,_,q',b',_,_,_,_,_,tag',qh,_,_,_,_,_,_,old,_⟩ := cl_name_run_at_l k run jr
     obtain ⟨rfl,rfl⟩ := kpair_injective_l W tag tag'
     have ph := (row entry).1
-    obtain_dep ⟨s,is,ts⟩ := entry
-    obtain_dep ⟨distinct,edge⟩ := old i p a ⟨s,(cut.2 i s).mpr ⟨mem.mp ij,is⟩,ts⟩
+    haveₛ⟨s,is,ts⟩ := entry
+    haveₛ⟨distinct,edge⟩ := old i p a ⟨s,(cut.2 i s).mpr ⟨mem.mp ij,is⟩,ts⟩
     have pq := (order q p ((Q.name_counted_iff_l CM q).mp (ew ▸ qh)) ph).mp edge
     exact ((ord.edges _ _ P Q').mp pq).resolve_left fun h => distinct (ei h).symm
   · intro i p a ip ia P
-    obtain_dep ⟨i,p,ip',rfl,rfl⟩ := pull ip
-    obtain_dep ⟨i',a,ia',eq,rfl⟩ := pull ia
-    obtain_dep ⟨_,T,en⟩ := coords ((col i p a).mpr ⟨ip',ei eq ▸ ia'⟩) P
+    haveₛ⟨i,p,ip',rfl,rfl⟩ := pull ip
+    haveₛ⟨i',a,ia',eq,rfl⟩ := pull ia
+    haveₛ⟨_,T,en⟩ := coords ((col i p a).mpr ⟨ip',ei eq ▸ ia'⟩) P
     let fn := fn0_function_l K en.1
     refine ⟨fn.1,fn.2.1,fun b => ?_⟩
     balance [en.range_l]

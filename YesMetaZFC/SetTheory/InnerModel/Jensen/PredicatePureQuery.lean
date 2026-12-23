@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePureHierarchy
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaQuery
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateTestBoolean
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 固定矩阵的统一理论列
 
@@ -25,30 +26,43 @@ local_alias "I" => kp_pair_l k
 
 variable {Φ : M.Domain → M.Domain → Prop}
 
-theoremₛ rth_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
+/-- 统一查询列由一个自然数和唯一的零赋值组成。
+在不允许另带集合常量的公式中，只需记住这个自然数。 -/
+def Rth_label_d (X j t : M.Domain) : Prop :=
+  ∃ s, M.mem s X ∧ ∃ z, M.mem z X ∧ Num_d 0 z ∧ KPair_d M t j s ∧
+    Rd_entry_d z z s ∧ ∀ w, M.mem w s → KPair_d M w z z
+
+theoremₛ rth_numbered_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
     (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) {φ}
     (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed)
     (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
       Formula.satisfies ρ φ ↔ Φ (ρ.bound 0).val (ρ.bound 1).val) :
-    ∃ t, M.mem t X ∧ Rth_query_d k ω c X t Φ := by
-  obtain_dep ⟨a,n,F,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr hc
-  obtain_dep ⟨z,code⟩ := sc_num_exists_l I Z hw ha.1
+    ∃ t j, M.mem t X ∧ M.mem j ω ∧ Rth_label_d X j t ∧ Rth_query_d k ω c X t Φ := by
+  haveₛ⟨a,n,F,r,v,ha,num,compile⟩ := pr_s1_code_l I Z hw pr hc
+  haveₛ⟨z,code⟩ := sc_num_exists_l I Z hw ha.1
   haveₛ zw := sc_num_natural_l via []
   have iw := num_mem_l Z.1 hw (num 0)
   have bw := num_mem_l Z.1 hw (num 1)
-  obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k _ iw)
+  haveₛ⟨j,idx⟩ := oc_pair_exists_l I Z (hw.members_areOrdinals k z zw) (hw.members_areOrdinals k _ iw)
   haveₛ jw := oc_pair_natural_l via []
   have ix := wx _ iw
   obtainₛ s,fn,cs := ⟪(v 1) ↦ (v 0)⟫ using I via ix
   haveₛ sx := rd_finite_seq_mem_l via []
-  obtain_dep ⟨t,tx,key⟩ := cl.pair_l k (wx _ jw) sx
-  refine ⟨t,tx,?_⟩
+  haveₛ⟨t,tx,key⟩ := cl.pair_l k (wx _ jw) sx
+  have first := num_lt_l Z.1 (num 0) (num 1) (by decide)
+  refine ⟨t,j,tx,jw,⟨s,sx,v 0,ix,num 0,key,(cs _ _).mpr ⟨first,rfl⟩,?_⟩,?_⟩
+  · intro w ws
+    haveₛ⟨i,x,tag⟩ := fn.1.1 w ws
+    haveₛ⟨ib,rfl⟩ := (cs i x).mp ⟨w,tag,ws⟩
+    haveₛ⟨o,empty,succ⟩ := num 1
+    have eq := Z.1.eq_of_same_members i o ((succ i).mp ib |>.resolve_left (empty _))
+    exact eq.trans (num_unique_l Z.1 empty (num 0)) ▸ tag
   intro α p w x oa sub px pair
   by_cases xa : M.mem x α
   · have low := oa.empty_mem_of_nonempty k ⟨x,xa⟩ (num 0)
     have sn : M.IsSetFunctionFromTo I s (v 1) α :=
       ⟨fn.1,fn.2.1,fun i h => ⟨v 0,low,(cs i _).mpr ⟨h,rfl⟩⟩⟩
-    obtain_dep ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := α) (p := p) hw
+    haveₛ⟨Q,tab⟩ := ra_mc_exists_l Z (c := c) (C := X) (ρ := α) (p := p) hw
     have row : Ra_mc_row_d k ω c X α p w ↔ Rd_entry_d x t Q := by
       rw [← tab w]
       exact ⟨fun h => ⟨w,pair,h⟩,fun ⟨u,tag,h⟩ => I.unique tag pair ▸ h⟩
@@ -62,6 +76,15 @@ theoremₛ rth_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_clo
     rintro ⟨x',t',_,_,tag,_,h,_⟩
     exact xa ((kpair_injective_l M tag pair).1 ▸ h)
 
+theoremₛ rth_query_l (hw : M.IsOmega ω) (tr : M.TransitiveSet X) (cl : Rd_closed_d X)
+    (wx : M.MemberSubset ω X) (hs : Spred_d I c X A R) {φ}
+    (pr : Pr_sigma1_d φ) (hc : φ.FreeClosed)
+    (spec : ∀ ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) 2,
+      Formula.satisfies ρ φ ↔ Φ (ρ.bound 0).val (ρ.bound 1).val) :
+    ∃ t, M.mem t X ∧ Rth_query_d k ω c X t Φ := by
+  haveₛ⟨t,_,tx,_,_,query⟩ := rth_numbered_l Z hw tr cl wx hs pr hc spec
+  exact ⟨t,tx,query⟩
+
 theoremₛ Rth_query_d.base_l {l} (query : Rth_query_d l ω c X t Φ)
     (base : Rth_base_d l ω c X θ D) (tab : Rth_at_d D a p Q)
     (oa : M.IsOrdinal a) (sub : M.MemberSubset a X) :
@@ -71,7 +94,7 @@ theoremₛ Rth_query_d.base_l {l} (query : Rth_query_d l ω c X t Φ)
   · rintro ⟨z,tag,zq⟩
     exact (query oa sub px tag).mp ((read z).mp zq)
   · intro h
-    obtain_dep ⟨z,tag⟩ := (kp_pair_l l).total x t
+    haveₛ⟨z,tag⟩ := (kp_pair_l l).total x t
     exact ⟨z,tag,(read z).mpr ((query oa sub px tag).mpr h)⟩
 
 theoremₛ Rd_quad_d.closed_l (l cl)
@@ -88,11 +111,11 @@ theoremₛ Rth_query_d.next_l {l} (query cl) (rx : M.MemberSubset ρ X)
   obtain ⟨_,px,_,read⟩ := next.read_l.mp tab
   constructor
   · rintro ⟨z,tag,zq⟩
-    obtain_dep ⟨b,br,q,qx,T,tx,hit,u,code,row⟩ := (read z).mp zq
+    haveₛ⟨b,br,q,qx,T,tx,hit,u,code,row⟩ := (read z).mp zq
     obtain ⟨xa,yes⟩ := (query oa sub (code.closed_l l cl px (rx _ br) qx tx) tag).mp row
     balance via []
   · rintro ⟨xa,b,br,q,qx,T,tx,hit,u,code,yes⟩
-    obtain_dep ⟨z,tag⟩ := (kp_pair_l l).total x t
+    haveₛ⟨z,tag⟩ := (kp_pair_l l).total x t
     exact ⟨z,tag,(read z).mpr ⟨b,br,q,qx,T,tx,hit,u,code,
       (query oa sub (code.closed_l l cl px (rx _ br) qx tx) tag).mpr ⟨xa,yes⟩⟩⟩
 

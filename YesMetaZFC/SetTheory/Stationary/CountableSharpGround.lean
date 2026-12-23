@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpFinish
 import YesMetaZFC.SetTheory.Stationary.CountableRankTaskCodes
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 原全乘积的实际地面真值与 SH33 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -40,7 +41,7 @@ theoremₛ cr_top_checks_l (z : M.Models ZF) {ω δ P R σ r o s t}
 theoremₛ cr_decision_top_l (z) {ω δ P R σ J C r}
     (decision : Cr_sharp_decision_d ω δ P R σ J C) :
     M.mem r C ↔ M.mem r J ∧ Cr_top_d ω δ P R σ r := by
-  obtain_dep ⟨o,s,t,empty,cs,ct,read⟩ := decision
+  haveₛ⟨o,s,t,empty,cs,ct,read⟩ := decision
   exact (read r).trans (and_congr_right fun _ => (cr_top_checks_l z empty cs ct).symm)
 
 /-- 力迫公式由实际分离给出 Cρ，构造只使用原全乘积及地面任务域。 -/
@@ -48,8 +49,8 @@ theoremₛ cr_sharp_decision_l {ω η δ B T σ J} (hw : M.IsOmega ω)
     (product : Fp_product_d Z ω η B T) : ∃ C, Cr_sharp_decision_d ω δ B T σ J C := by
   obtainₛ o, empty := ⟪∅[M]⟫
   have ho := (product.empty_top_l Z hw empty).1
-  obtain_dep ⟨s,hs,_,_⟩ := zf_check_l M Z ho ω
-  obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M Z ho δ
+  haveₛ⟨s,hs,_,_⟩ := zf_check_l M Z ho ω
+  haveₛ⟨t,ht,_,_⟩ := zf_check_l M Z ho δ
   let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   let es : Fin 4 → Term 8 := fun i => [Term.bound 2,.bound 3,.bound 4,.newest].get i
   let ψ : UnarySchema 6 := {
@@ -58,7 +59,7 @@ theoremₛ cr_sharp_decision_l {ω η δ B T σ J} (hw : M.IsOmega ω)
         (by rowₛ) rfl rfl rfl rfl⟩] .existsE (.conj (check_m (.bound 7) (.bound 1) .newest)
       (force_at_m φ es (.bound 5) (.bound 6) (.bound 5) (.bound 7))) }
   let ξ : Env M 6 := ⟨fun i => [s,σ,t,B,T,o].get i,fun _ => σ⟩
-  obtain_dep ⟨C,spec⟩ := ZF.separation_exists_d Z ψ ξ J
+  haveₛ⟨C,spec⟩ := ZF.separation_exists_d Z ψ ξ J
   refine_pack ⟨C,o,s,t,empty,hs,ht,fun r => (spec r).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     check_sat_l M Z.1,force_at_sat_l]
@@ -88,12 +89,12 @@ theoremₛ cr_sharp33_l {V F : Structure}
     (maps : Cr_sharp_common_maps_d e j l k W) (same : l D = j BN)
     (trace : Cr_sharp_ground_d e W ω δ B T σ BN) :
     ∃ C, Cr_sharp_decision_d ω δ B T σ J C ∧ C = dg ∧ Cr_sharp_chain_d e k J dg C BN D := by
-  obtain_dep ⟨C, o, s, t, empty, cs, ct, read⟩ := cr_sharp_decision_l hZFC hw (δ := δ) (σ := σ) (J := J) product
-  obtain_dep ⟨ji,jf,li,lf,fix⟩ := maps
+  haveₛ⟨C, o, s, t, empty, cs, ct, read⟩ := cr_sharp_decision_l hZFC hw (δ := δ) (σ := σ) (J := J) product
+  haveₛ⟨ji,jf,li,lf,fix⟩ := maps
   have base r (hr : M.mem r J) : E.mem (e r) BN ↔ M.mem r C := by
     constructor
     · intro h
-      obtain_dep ⟨u,cu,_,_⟩ := zf_check_l M Z (product.empty_top_l Z hw empty).1 r
+      haveₛ⟨u,cu,_,_⟩ := zf_check_l M Z (product.empty_top_l Z hw empty).1 r
       exact (read r).mpr ⟨hr,u,cu,(trace r (sub r hr) empty cs ct cu).mp h⟩
     · intro h
       balance [Iff.mpr, trace, sub] via [(read r).mp h]
@@ -150,19 +151,19 @@ theoremₛ cr_rank_sharp_l (z : E.Models ZF) (e)
           ∃ (w J d : (N).Domain) (Jg dg Cρ : M.Domain),
             Cr_ground_blueprint_d hZFC h w J d Jg dg ∧ Cr_rank_copy_d hZFC h e q j₀ f d BN ∧
             Cr_sharp_decision_d ω δ B T σ Jg Cρ ∧ Cρ = dg ∧ Cr_sharp_chain_d e k Jg dg Cρ BN D_H := by
-  obtain_dep ⟨A,BN,_,_,_,_,_,w,r,t,s,Y,c,H₀,J,d,g₀,R₁,it,tc,lev,_,_,_,rank,tb,within,_,src,space,wc,_,
+  haveₛ⟨A,BN,_,_,_,_,_,w,r,t,s,Y,c,H₀,J,d,g₀,R₁,it,tc,lev,_,_,_,rank,tb,within,_,src,space,wc,_,
     localY,en,incr,_,_,_,_,_,_,dc,_,rc,readA,ind,tasks,bp,ready,measured,_,Jg,dg,ground⟩ :=
     cr_rank_blueprint_l hZFC h z e ei ef meas quot iso lo map ib rel nd modelD
-  obtain_dep ⟨_,above,reg,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
-  obtain_dep ⟨_,_,nb,model⟩ := fillₛ cr_rank_model_l via [ground.1]
-  obtain_dep ⟨hwY,hrY,ny,zy,nspace,code,sY,sys,all⟩ := localY
-  obtain_dep ⟨U,measure,large⟩ := measured
-  obtain_dep ⟨j,H,sub,gH,A_H,av,l,k,δ,D_H,X,trX,hX,bX,abase,same,modelT,δm,βδ,maps,kg,regH,sizeH,sharp,long,ext,read⟩ :=
+  haveₛ⟨_,above,reg,strong,_⟩ := measurable_fully_jonsson_l hZFC h.omega meas
+  haveₛ⟨_,_,nb,model⟩ := cr_rank_model_l via [ground.1]
+  haveₛ⟨hwY,hrY,ny,zy,nspace,code,sY,sys,all⟩ := localY
+  haveₛ⟨U,measure,large⟩ := measured
+  haveₛ⟨j,H,sub,gH,A_H,av,l,k,δ,D_H,X,trX,hX,bX,abase,same,modelT,δm,βδ,maps,kg,regH,sizeH,sharp,long,ext,read⟩ :=
     cr_sharp_finish_l hZFC h z e ei ef hits inc meas acc βm quot iso lo map ib it rank within lev tc src space
       measure large ready en incr tasks bp ind zy nspace code sY sys all nb model rel wc rc dc nd modelD readA
       tr fixed pHeight modelP trace product name bW tW poset gen
   have origin := cr_rank_ground_trace_l hZFC h z e ei ef reg.isLimitOrdinal above acc quot ib tb lo.transitive rel wc dc ground
-  obtain_dep ⟨Cρ,decision,equal,chain⟩ := cr_sharp33_l hZFC e j l k h.omega product
+  haveₛ⟨Cρ,decision,equal,chain⟩ := cr_sharp33_l hZFC e j l k h.omega product
     (v_transitive_l I h.rank Jg ground.2.2.2.1) ground.2.2.2.2.1 origin maps same read
   exact_pack ⟨A,BN,j,H,sub,gH,A_H,av,l,k,δ,D_H,X,trX,hX,bX,abase,same,modelT,δm,βδ,maps,kg,regH,sizeH,sharp,long,ext,
     by balance via []⟩

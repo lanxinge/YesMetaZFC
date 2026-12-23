@@ -30,7 +30,7 @@ omit t in
 private theoremₛ Ra_after_d.into_l (e : Extensional M) {r B}
     (a : Ra_after_d W P n s q N j x) (h : Ra_mspan_d W P n s q N r B)
     (or' : M.IsOrdinal r) (jr : M.mem j r) : M.mem x B := by
-  obtain_dep ⟨_,_,step,c,xc⟩ := a
+  haveₛ⟨_,_,step,c,xc⟩ := a
   exact c.mono_l h (fun y hy => ((step y).mp hy).elim (or'.transitive _ jr _)
     (fun he => (e.eq_of_same_members _ _ he).symm ▸ jr)) _ xc
 
@@ -39,8 +39,8 @@ private theoremₛ Ra_mspan_d.bounded_l (ol : M.IsOrdinal l) (ne : ∃ j, M.mem 
     ∃ j, M.mem j l ∧ Ra_after_d W P n s q N j x := by
   obtainₛ D,read := ⟪x ∈ W | ∃ j ∈ l, Ra_after_d(W,P,n,s,q,N,j,x)⟫
   have next j (jl : M.mem j l) : ∃ r B, M.IsOrdinal r ∧ M.SuccessorOf r j ∧ Ra_mspan_d W P n s q N r B := by
-    obtain_dep ⟨r,or',jr⟩ := KP.ordinal_successor_l k (ol.mem jl)
-    obtain_dep ⟨B,h⟩ := c.shorten_l Z t (i := r) fun y hy =>
+    haveₛ⟨r,or',jr⟩ := KP.ordinal_successor_l k (ol.mem jl)
+    haveₛ⟨B,h⟩ := c.shorten_l Z t (i := r) fun y hy =>
       ((jr y).mp hy).elim (ol.transitive j jl y) (fun e => (Z.1.eq_of_same_members _ _ e).symm ▸ jl)
     exact ⟨r,B,or',jr,h⟩
   have get {y} (yd : M.mem y D) := ((read y).mp yd).2
@@ -48,11 +48,11 @@ private theoremₛ Ra_mspan_d.bounded_l (ol : M.IsOrdinal l) (ne : ∃ j, M.mem 
       (h : Ra_mspan_d W P n s q N r B) (yb : M.mem y B) :=
     (read y).mpr ⟨h.2.1.1 y yb,j,jl,r,B,jr,h,yb⟩
   have sd : Ra_mseeds_d s q N l D := by
-    obtain_dep ⟨j,jl⟩ := ne
-    obtain_dep ⟨_,_,_,jr,h⟩ := next j jl
+    haveₛ⟨j,jl⟩ := ne
+    haveₛ⟨_,_,_,jr,h⟩ := next j jl
     refine ⟨fun y ys => put jl jr h (h.1.1 _ ys),put jl jr h h.1.2.1,?_⟩
     intro i il z iz
-    obtain_dep ⟨_,_,_,ir,h⟩ := next i il
+    haveₛ⟨_,_,_,ir,h⟩ := next i il
     exact put il ir h (h.1.2.2 i ir.predecessor_mem z iz)
   have join {i j} (a : M.mem i l) (b : M.mem j l) :
       ∃ r, M.mem r l ∧ (i = r ∨ M.mem i r) ∧ (j = r ∨ M.mem j r) := by
@@ -63,44 +63,44 @@ private theoremₛ Ra_mspan_d.bounded_l (ol : M.IsOrdinal l) (ne : ∃ j, M.mem 
   have cl : Ra_mclosed_d W P n D := by
     refine ⟨fun x xd => ((read x).mp xd).1,?_,?_⟩
     · intro o a b c ad bd cd y val
-      obtain_dep ⟨i,il,u⟩ := get ad
-      obtain_dep ⟨j,jl,v⟩ := get bd
-      obtain_dep ⟨m,ml,w⟩ := get cd
-      obtain_dep ⟨p,pl,ip,jp⟩ := join il jl
-      obtain_dep ⟨e,el,pe,me⟩ := join pl ml
-      obtain_dep ⟨r,B,or',er,h⟩ := next e el
+      haveₛ⟨i,il,u⟩ := get ad
+      haveₛ⟨j,jl,v⟩ := get bd
+      haveₛ⟨m,ml,w⟩ := get cd
+      haveₛ⟨p,pl,ip,jp⟩ := join il jl
+      haveₛ⟨e,el,pe,me⟩ := join pl ml
+      haveₛ⟨r,B,or',er,h⟩ := next e el
       have le {a b} (br : M.mem b r) (ab : a = b ∨ M.mem a b) :=
         ab.elim (fun eq => eq.symm ▸ br) (or'.transitive _ br _)
       have pr := le er.predecessor_mem pe
       exact put el er h (h.2.1.2.1 o _ _ _ (u.into_l Z.1 h or' (le pr ip))
         (v.into_l Z.1 h or' (le pr jp)) (w.into_l Z.1 h or' (le er.predecessor_mem me)) _ val)
     · intro F nf a ad y ay
-      obtain_dep ⟨j,jl,_,_,jr,h,ab⟩ := get ad
+      haveₛ⟨j,jl,_,_,jr,h,ab⟩ := get ad
       balance [h.2.1.2.2]
   balance [c.2.2]
 
 /-- 在极限处，每个元素已属于某个严格较早的壳。 -/
 theoremₛ Ra_mspan_d.earlier_l (lim : M.IsLimitOrdinal l) (c : Ra_mspan_d W P n s q N l C)
     (xc : M.mem x C) : ∃ i A, M.mem i l ∧ Ra_mspan_d W P n s q N i A ∧ M.mem x A := by
-  obtain_dep ⟨j,jl,i,A,ji,a,xa⟩ := c.bounded_l Z t lim.1 lim.2.1 xc
+  haveₛ⟨j,jl,i,A,ji,a,xa⟩ := c.bounded_l Z t lim.1 lim.2.1 xc
   exact ⟨i,A,oc_succ_in_lim_l k lim jl ji,a,xa⟩
 
 theoremₛ Ra_mspan_d.first_l (ol) (il : M.mem i l)
     (a : Ra_mspan_d W P n s q N i A) (c xc) (out : ¬ M.mem x A) :
     ∃ j r B D, M.mem j l ∧ (i = j ∨ M.mem i j) ∧ M.SuccessorOf r j ∧
       Ra_mspan_d W P n s q N j B ∧ Ra_mspan_d W P n s q N r D ∧ M.mem x D ∧ ¬ M.mem x B := by
-  obtain_dep ⟨m,ml,u⟩ := c.bounded_l Z t ol ⟨i,il⟩ xc
+  haveₛ⟨m,ml,u⟩ := c.bounded_l Z t ol ⟨i,il⟩ xc
   obtainₛ H,read := ⟪j ∈ l | Ra_after_d(W,P,n,s,q,N,j,x)⟫
-  obtain_dep ⟨j,jh,min⟩ := KP.mem_minimal_exists_d k ⟨m,(read m).mpr ⟨ml,u⟩⟩
+  haveₛ⟨j,jh,min⟩ := KP.mem_minimal_exists_d k ⟨m,(read m).mpr ⟨ml,u⟩⟩
   obtain ⟨jl,hit⟩ := (read j).mp jh
   have ij := (ol.compare_eq_l Z.1 il jl).imp_right fun h =>
     h.resolve_right fun ji => out (hit.into_l Z.1 a (ol.mem il) ji)
-  obtain_dep ⟨r,D,jr,hd,xd⟩ := hit
-  obtain_dep ⟨B,hb⟩ := c.shorten_l Z t (ol.transitive j jl)
+  haveₛ⟨r,D,jr,hd,xd⟩ := hit
+  haveₛ⟨B,hb⟩ := c.shorten_l Z t (ol.transitive j jl)
   refine ⟨j,r,B,D,jl,ij,jr,hb,hd,xd,?_⟩
   intro xb
   by_cases ne : ∃ p, M.mem p j
-  · obtain_dep ⟨p,pj,v⟩ := hb.bounded_l Z t (ol.mem jl) ne xb
+  · haveₛ⟨p,pj,v⟩ := hb.bounded_l Z t (ol.mem jl) ne xb
     exact min p ((read p).mpr ⟨ol.transitive _ jl _ pj,v⟩) pj
   · exact out (hb.mono_l a (fun p pj => (ne ⟨p,pj⟩).elim) x xb)
 

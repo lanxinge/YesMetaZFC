@@ -35,14 +35,14 @@ theoremₛ function_names_l {B R z b D X} (O : Cond_order_d M B R z)
             (kpair_interpretation_l _ (extension_ext_l O hZF generic)
               (internal_pair_l O hZF generic)) y d x →
           ∃ v, M.mem v A ∧ Qval_d M B R z U v y := by
-  obtain_dep ⟨x, hx⟩ := inh
+  haveₛ⟨x, hx⟩ := inh
   letₛ f := ⟪D ↦ x ∈ X⟫ using I via hx with fn
   letₛ P := ⟪D × X⟫ using I with product
-  obtain_dep ⟨t, ht, nt, _⟩ := zf_check_l M hZF hb D
-  obtain_dep ⟨w, hw, nw, _⟩ := zf_check_l M hZF hb X
-  obtain_dep ⟨a, ha, na, _⟩ := zf_check_l M hZF hb P
-  obtain_dep ⟨s, hs, ns, _⟩ := zf_check_l M hZF hb f
-  obtain_dep ⟨W, pool⟩ := name_pool_exists_l M hZF na ns
+  haveₛ⟨t, ht, nt, _⟩ := zf_check_l M hZF hb D
+  haveₛ⟨w, hw, nw, _⟩ := zf_check_l M hZF hb X
+  haveₛ⟨a, ha, na, _⟩ := zf_check_l M hZF hb P
+  haveₛ⟨s, hs, ns, _⟩ := zf_check_l M hZF hb f
+  haveₛ⟨W, pool⟩ := name_pool_exists_l M hZF na ns
   have fallback p hp hz := check_function_force_l O hZF hb ht hw hs fn ⟨hp, hz, top p hp⟩
   letₛ A := ⟪v ∈ W | fn_member_sat_l(B, R, z, t, w, v)⟫
   have family v : M.mem v A ↔ M.mem v W ∧ ∀ p, M.mem p B → p ≠ z →
@@ -56,19 +56,19 @@ theoremₛ function_names_l {B R z b D X} (O : Cond_order_d M B R z)
   let E := extension_l M hZF B R z U
   have hE : E.Models ZF := by balance [preserves_zf_l]
   obtainₛ p from generic.inhabited
-  obtain_dep ⟨j, checks, full, inj⟩ := check_map_l O hZF generic (generic.upward p b hp hb (top p (generic.proper p hp).1))
+  haveₛ⟨j, checks, full, inj⟩ := check_map_l O hZF generic (generic.upward p b hp hb (top p (generic.proper p hp).1))
   have dt := qval_unique_l (checks D t ht) td
   have xw := qval_unique_l (checks X w hw) wx
   have product' := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) j inj full product
   have subset : E.MemberSubset y (j P) := fun q hq => by
-    obtain_dep ⟨i, v, pair⟩ := fy.1.1 q hq
+    haveₛ⟨i, v, pair⟩ := fy.1.1 q hq
     exact (product' q).mpr ⟨i, dt.symm ▸ fy.input_mem_of_pairMember ⟨q, pair, hq⟩,
       v, xw.symm ▸ fy.output_mem_of_pairMember ⟨q, pair, hq⟩, pair⟩
-  obtain_dep ⟨v, _, vy⟩ := value_name_l y
+  haveₛ⟨v, _, vy⟩ := value_name_l y
   have ⟨H, hull, bounds⟩ := pool
-  obtain_dep ⟨q, _, hq, _, qy⟩ := normalize_name_l O hZF generic hull.closed hull.left vy (checks P a ha) subset
+  haveₛ⟨q, _, hq, _, qy⟩ := normalize_name_l O hZF generic hull.closed hull.left vy (checks P a ha) subset
   have qW : M.mem q W := (bounds q).mpr (fun p hp => by
-    obtain_dep ⟨v, r, hv, hr, pair⟩ := hq p hp
+    haveₛ⟨v, r, hv, hr, pair⟩ := hq p hp
     balance via [])
   have values : Env_val_d hZF (fn_env_l t w q) (fn_env_l d x y) := by
     intro v; cases v with
@@ -77,12 +77,12 @@ theoremₛ function_names_l {B R z b D X} (O : Cond_order_d M B R z)
   have truth : Formula.satisfies (fn_env_l d x y) fn_body_m :=
     (Formula.satisfies_isFunctionFromTo_iff
       (kpair_interpretation_l E hE.1 (KP.exists_pair (ZF.modelsKP hE))) hE.1 _ _ _ _).mpr fy
-  obtain_dep ⟨p, hp, forced⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l]).mpr truth
+  haveₛ⟨p, hp, forced⟩ := (fillₛ forcing_truth_l via [fn_body_closed_l]).mpr truth
   let ρ : Env M 2 := (⟨fun _ => w, fun _ => w⟩ : Env M 1).push t
   let φ : UnarySchema 2 := { code := closedₛ[fn_body_closed_l] fn_body_m }
-  obtain_dep ⟨v, vW, all, eq⟩ := name_pool_patch_l O hZF φ ρ (by rowₛ)
+  haveₛ⟨v, vW, all, eq⟩ := name_pool_patch_l O hZF φ ρ (by rowₛ)
     pool qW pool.right fallback
-  obtain_dep ⟨v', vv'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B v from ⟨W, vW, pool.closed⟩)
+  haveₛ⟨v', vv'⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B v from ⟨W, vW, pool.closed⟩)
   have same : v' = y := (qval_eq_l O hZF generic vv' qy).mp ⟨p, hp, eq p (generic.proper p hp).1 forced⟩
   exact ⟨v, (family v).mpr ⟨vW, all⟩, same ▸ vv'⟩
 

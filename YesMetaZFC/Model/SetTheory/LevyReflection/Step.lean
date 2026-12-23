@@ -99,14 +99,14 @@ theoremₛ ZF.lr_next_exists_l (hZF) .. (hω Φ) (X : M.Domain) : ∃ Y, Lr_next
 
 theoremₛ Lr_next_d.unique_l (hZF) {Φ X Y Z}
     (h : Lr_next_d I Φ X Y) (k : Lr_next_d I Φ X Z) : Y = Z := by
-  obtain_dep ⟨α, S, hs, hy⟩ := h
-  obtain_dep ⟨β, T, ht, hz⟩ := k
+  haveₛ⟨α, S, hs, hy⟩ := h
+  haveₛ⟨β, T, ht, hz⟩ := k
   obtain ⟨rfl, _⟩ := ZF.v_min_unique_l I hZF hs ht
   balance [ZF.v_unique_l]
 
 theoremₛ Lr_next_d.cover_l (hZF) {Φ X Y} (h : Lr_next_d I Φ X Y) :
     (∃ α, V_d I α Y) ∧ M.mem X Y ∧ Lr_step_d Φ X Y := by
-  obtain_dep ⟨α, S, ⟨V, hv, ⟨Z, hz⟩, hS, _⟩, hy⟩ := h
+  haveₛ⟨α, S, ⟨V, hv, ⟨Z, hz⟩, hS, _⟩, hy⟩ := h
   have he := ZF.v_unique_l I hZF hv hy
   subst V
   obtain ⟨hzY, hZ⟩ := (hS Z).mp hz

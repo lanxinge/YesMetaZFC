@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.ClassChoice
 import YesMetaZFC.SetTheory.Card.Cofinality.Composition
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
 import YesMetaZFC.Model.Forcing.Iteration.Fusion.Basic
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_Thread
 /-! # 极限下降链的实际下界前缀序列
@@ -42,13 +43,13 @@ theoremₛ row_cl_thread_l {ω δ F G b β D V f A α B R p}
   have hβδ := (h.conditions.2.2 β).mpr ⟨D, hD⟩
   have idx {i ξ} (hi : Entry_d M i ξ A) : M.mem ξ δ :=
     h.conditions.1.transitive β hβδ ξ (hAF.output_mem_of_pairMember hi)
-  obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
+  haveₛ⟨o, ho, hoω⟩ := hω.1.1
   have hob := hZFC.1.eq_of_same_members o b (fun x => iff_of_false (ho x) (h.empty x))
   have hbω := hob ▸ hoω
   chaseₛ [hAF] at b as ⟨ξ₀, hξ₀β, hξ₀⟩
   obtainₛ B₀ from (h.conditions.2.2 ξ₀).mp (idx hξ₀)
   obtainₛ R₀ from (h.relations.2.2 ξ₀).mp (idx hξ₀)
-  obtain_dep ⟨q₀, hq₀, hpq₀, hq₀f⟩ := row_cl_project_l hZF (ha b ξ₀ hξ₀)
+  haveₛ⟨q₀, hq₀, hpq₀, hq₀f⟩ := row_cl_project_l hZF (ha b ξ₀ hξ₀)
     (fillₛ h.links .. hB₀ hR₀ hD hV (hA.1.1.transitive.memberSubset hξ₀β))
     (hPast ξ₀ hξ₀β α B R B₀ R₀ (ha b ξ₀ hξ₀) hB hR hB₀ hR₀) hf hp hpf
   let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push f).push A
@@ -61,23 +62,23 @@ theoremₛ row_cl_thread_l {ω δ F G b β D V f A α B R p}
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hZFC.1, Formula.satisfies_isRestriction_iff I]
     rfl
-  obtain_dep ⟨X, Q, hQ, hz, hv, hs⟩ := ZFC.class_indexed_choice_l I hZFC θ φ ρ hω h.empty
+  haveₛ⟨X, Q, hQ, hz, hv, hs⟩ := ZFC.class_indexed_choice_l I hZFC θ φ ρ hω h.empty
     ((hθ b q₀).mpr ⟨ξ₀, B₀, R₀, hξ₀, hB₀, hR₀, hq₀, hq₀f⟩) (by
       intro i j q hi hij hq
-      obtain_dep ⟨ξ, B', R', hiξ, hB', hR', hqB, hqf⟩ := (hθ i q).mp hq
-      obtain_dep ⟨j', hij', hj'⟩ := hω.1.2 i hi
+      haveₛ⟨ξ, B', R', hiξ, hB', hR', hqB, hqf⟩ := (hθ i q).mp hq
+      haveₛ⟨j', hij', hj'⟩ := hω.1.2 i hi
       have hj : M.mem j ω := Structure.SuccessorOf.eq hZFC.1 hij' hij ▸ hj'
       chaseₛ [hAF] at j as ⟨ζ, hζβ, hjζ⟩
       obtainₛ C from (h.conditions.2.2 ζ).mp (idx hjζ)
       obtainₛ T from (h.relations.2.2 ζ).mp (idx hjζ)
       have hξζ := (hA.1.1.mem hζβ).transitive.memberSubset (hA.isIncreasing.2 i hi j hj hij.predecessor_mem ξ ζ hiξ hjζ)
-      obtain_dep ⟨r, hr, hqr, hrf⟩ := row_cl_project_l hZF hξζ
+      haveₛ⟨r, hr, hqr, hrf⟩ := row_cl_project_l hZF hξζ
         (h.links ζ β C T D V hC hT hD hV (hA.1.1.transitive.memberSubset hζβ))
         (hPast ζ hζβ ξ B' R' C T hξζ hB' hR' hC hT) hf hqB hqf
       exact ⟨r, (hθ j r).mpr ⟨ζ, C, T, hjζ, hC, hT, hr, hrf⟩, (hφ i q r).mpr ⟨ξ, hiξ, hqr⟩⟩)
   refine_pack ⟨X, Q, q₀, hQ, hz, hpq₀, fun i q hi => (hθ i q).mp (hv i q hi), ?_⟩
   intro i j q r ξ hij hiq hjr hiξ
-  obtain_dep ⟨ζ, hiζ, hqr⟩ := (hφ i q r).mp (hs i j q r hij hiq hjr)
+  haveₛ⟨ζ, hiζ, hqr⟩ := (hφ i q r).mp (hs i j q r hij hiq hjr)
   exact hAF.1.2 i ζ ξ hiζ hiξ ▸ hqr
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -105,7 +106,7 @@ private theoremₛ row_cl_coherent_l {ω δ F G b β f A X Q}
       M.MemberSubset α γ → M.IsRestrictionOf I p q α := by
   have hAF := hA.isSetFunctionFromTo
   have rows {i α p} (hiα : Entry_d M i α A) (hip : Entry_d M i p Q) : Row_d M α p := by
-    obtain_dep ⟨ξ, B, R, hiξ, hB, hR, hp, _⟩ := hv i p hip
+    haveₛ⟨ξ, B, R, hiξ, hB, hR, hp, _⟩ := hv i p hip
     exact hAF.1.2 i ξ α hiξ hiα ▸ (h.stages ξ B R hB hR).rows p hp
   have self {α γ p} (hr : Row_d M α p) (ha : M.MemberSubset α γ) : M.IsRestrictionOf I p p γ :=
     ⟨hr.graph, fun i s => ⟨fun his => ⟨ha i (hr.domain i s his), his⟩, And.right⟩⟩
@@ -179,7 +180,7 @@ theoremₛ row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q
     chaseₛ [hQ] at i as ⟨p, hp, hip⟩
     refine ⟨p, hp, ⟨i, hiξ, hip⟩, ?_⟩
     intro q hq
-    obtain_dep ⟨j, hjξ, hjq⟩ := hq
+    haveₛ⟨j, hjξ, hjq⟩ := hq
     exact hQ.1.2 i p q hip ((hAI.2 i j ξ hiξ hjξ).symm ▸ hjq)
   have edge ξ p : Entry_d M ξ p W ↔ ∃ i, Entry_d M i ξ A ∧ Entry_d M i p Q := by
     refine (hw ξ p).trans ⟨fun hh => hh.2, ?_⟩
@@ -187,35 +188,35 @@ theoremₛ row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q
     exact ⟨(hJ ξ).mpr ⟨i, hiξ⟩, ⟨i, hiξ, hip⟩⟩
   have info {ξ p} (hp : Entry_d M ξ p W) : ∃ B R,
       Entry_d M ξ B F ∧ Entry_d M ξ R G ∧ M.mem p B ∧ Row_chain_lower_d I₀ ξ R f p := by
-    obtain_dep ⟨i, hiξ, hip⟩ := (edge ξ p).mp hp
-    obtain_dep ⟨ζ, B, R, hiζ, hB, hR, hp, hpf⟩ := hv i p hip
+    haveₛ⟨i, hiξ, hip⟩ := (edge ξ p).mp hp
+    haveₛ⟨ζ, B, R, hiζ, hB, hR, hp, hpf⟩ := hv i p hip
     have he := hAF.1.2 i ζ ξ hiζ hiξ
     subst ζ
     balance via []
   have wf : Row_fusion_d I₀ β F' J W := ⟨hW.1, hW.2.1, hcof.2.1, fun ξ hξ => (hcof.2.2 ξ).mp hξ,
     (fun ξ p hp => by
-      obtain_dep ⟨B, _, hB, _, hpB, _⟩ := info hp
+      haveₛ⟨B, _, hB, _, hpB, _⟩ := info hp
       exact ⟨B, (hF.2 ξ B).mpr ⟨hcof.2.1 ξ (hW.input_mem_of_pairMember hp), hB⟩, hpB⟩),
     fun ξ ζ p q hp hq hξζ => by
-      obtain_dep ⟨i, hiξ, hip⟩ := (edge ξ p).mp hp
-      obtain_dep ⟨j, hjζ, hjq⟩ := (edge ζ q).mp hq
+      haveₛ⟨i, hiξ, hip⟩ := (edge ξ p).mp hp
+      haveₛ⟨j, hjζ, hjq⟩ := (edge ζ q).mp hq
       balance [coh]⟩
   have part := row_system_restrict_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) h hA.1.1
     (h.conditions.1.transitive.memberSubset hβδ) hF hG
-  obtain_dep ⟨q, hq, _, hpre, _⟩ := row_fusion_l hZFC part hω
+  haveₛ⟨q, hq, _, hpre, _⟩ := row_fusion_l hZFC part hω
     (fun ξ B hB => hS ξ B ((hF.2 ξ B).mp hB).2) hl wf hCount
   refine ⟨q, hq, fun i ξ p hiξ hip => (hpre ξ p ((edge ξ p).mpr ⟨i, hiξ, hip⟩)).1, fun j r hjr => ?_⟩
   refine (hl.relation q r).mpr ⟨hq, hfs j r hjr, fun ζ Rζ hRζ u v hu hv => ?_⟩
   obtain ⟨hζβ, hRζ⟩ := (hG.2 ζ Rζ).mp hRζ
   have hζδ := h.conditions.1.transitive β hβδ ζ hζβ
   obtainₛ Bζ from (h.conditions.2.2 ζ).mp hζδ
-  obtain_dep ⟨ξ, hξJ, hζξ⟩ := (hcof.2.2 ζ).mp hζβ
+  haveₛ⟨ξ, hξJ, hζξ⟩ := (hcof.2.2 ζ).mp hζβ
   chaseₛ [hW] at ξ as ⟨p, _, hξp⟩
-  obtain_dep ⟨Bξ, Rξ, hBξ, hRξ, hpB, hpf⟩ := info hξp
+  haveₛ⟨Bξ, Rξ, hBξ, hRξ, hpB, hpf⟩ := info hξp
   have hξβ := hcof.2.1 ξ hξJ
   have hζξ := (hA.1.1.mem hξβ).transitive.memberSubset hζξ
   haveₛ k := h.links via [hA.1.1.transitive.memberSubset hξβ]
-  obtain_dep ⟨a, ha, har⟩ := k.restrict r (hfs j r hjr)
+  haveₛ⟨a, ha, har⟩ := k.restrict r (hfs j r hjr)
   exact (fillₛ h.links .. hBζ hRζ hBξ hRξ hζξ).mono p a u v hpB ha
     ((hpre ξ p hξp).1.trans hu hζξ) (har.trans hv hζξ) (hpf j r a hjr har)
 

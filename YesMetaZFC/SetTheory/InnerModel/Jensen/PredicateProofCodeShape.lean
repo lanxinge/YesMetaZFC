@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCode
 import YesMetaZFC.SetTheory.Ord.Code.NaturalTuple
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 相对构造推导的编号行表
 
@@ -74,8 +75,8 @@ theoremₛ Ra_si_row_d.pc_l {F R i h c x : M.Domain} (u : Ra_si_row_d F R i h c 
 private theoremₛ Ra_si_row_d.fields_l (k : M.Models KP) {n F R i h c x j d y}
     (r : Fn0_d n F R) (u) (v : Ra_si_row_d F R i j d y) :
     h = j ∧ c = d ∧ x = y := by
-  obtain_dep ⟨p, _, ip, hp⟩ := u
-  obtain_dep ⟨q, _, iq, hq⟩ := v
+  haveₛ⟨p, _, ip, hp⟩ := u
+  haveₛ⟨q, _, iq, hq⟩ := v
   have eq := (fn0_function_l k r).1.2 i p q ip iq
   subst q
   balance [pc_triple_inj_l]
@@ -85,8 +86,8 @@ private theoremₛ Ra_si_trace_d.decode_l (Z : M.Models ZF)
     (g : Ra_si_trace_d A n m S L T F R t X η P) (hi : M.mem i n) (r : Ra_si_row_d F R i h c x) :
     ∃ z q a b d, Rd_entry_d i z S ∧ Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) q a b d z ∧
       Ra_si_rule_d T F R L m h c q a b d := by
-  obtain_dep ⟨cert, sq, fn, ls, fs, read⟩ := g
-  obtain_dep ⟨h', _, c', _, x', _, z, _, r', iz, q, hq, a, ha, b, hb, d, hd, tuple, step⟩ := read i hi
+  haveₛ⟨cert, sq, fn, ls, fs, read⟩ := g
+  haveₛ⟨h', _, c', _, x', _, z, _, r', iz, q, hq, a, ha, b, hb, d, hd, tuple, step⟩ := read i hi
   obtain ⟨rfl, rfl, rfl⟩ := r.fields_l (ZF.modelsKP Z) fn r'
   exact ⟨z, q, a, b, d, iz, by balance [sq.quad_l] , step⟩
 
@@ -106,8 +107,8 @@ private theoremₛ Ra_si_rule_d.equal_l (k)
   · exact ((by decide : ¬ (0 : Nat) = 14) (num_injective_l k q0 r14)).elim
   · exact ((Nat.ne_of_gt (pc_tag_pos_l g)).symm (num_injective_l k q0 rg)).elim
   · exact ((by decide : ¬ (14 : Nat) = 0) (num_injective_l k q14 r0)).elim
-  · obtain_dep ⟨t, _, ht, hc⟩ := hc
-    obtain_dep ⟨s, _, hs, he⟩ := he
+  · haveₛ⟨t, _, ht, hc⟩ := hc
+    haveₛ⟨s, _, hs, he⟩ := he
     have eq := num_unique_l k.1 ht hs
     subst s
     rw [← child a u u' hu hu'] at he
@@ -142,15 +143,15 @@ theoremₛ ra_si_value_unique_l (Z)
   intro h ih
   apply (sat h).mpr
   intro i hi c x l d y r s
-  obtain_dep ⟨z, q, a, b, e, iz, code, step⟩ := g.decode_l Z hi r
-  obtain_dep ⟨z', q', a', b', e', iz', code', step'⟩ := j.decode_l Z hi s
+  haveₛ⟨z, q, a, b, e, iz, code, step⟩ := g.decode_l Z hi r
+  haveₛ⟨z', q', a', b', e', iz', code', step'⟩ := j.decode_l Z hi s
   have eq := (fn0_function_l k g.2.2.2.2.1).1.2 i z z' iz iz'
   subst z'
   obtain ⟨rfl, rfl, rfl, rfl⟩ := code.injective_l (kp_pair_l k) Z code'
   apply step.equal_l k g.2.2.2.1 step'
   intro a v w left right
-  obtain_dep ⟨h', hh, x', _, p⟩ := left
-  obtain_dep ⟨l', _, y', _, q⟩ := right
+  haveₛ⟨h', hh, x', _, p⟩ := left
+  haveₛ⟨l', _, y', _, q⟩ := right
   have ha : M.mem a n := p.elim fun s hs => (fn0_function_l k g.2.2.1).input_mem_of_pairMember hs.2.1
   exact (sat h').mp (ih h' hh) a ha v x' l' w y' p q
 

@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.Reflect
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.SetTheory.Reflection.RankImage
 import YesMetaZFC.Model.Forcing.Ground.RankExtension
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_RankImage
 /-! # 共同秩层的 Ω 真值
@@ -29,7 +30,7 @@ theoremₛ ol_rank_image_l {ω α X T} (hw : M.IsOmega ω)
   · let kp := ZF.modelsKP z
     let kN := ZF.modelsKP Z
     haveₛ eω := image_omega_kp_l via []
-    obtain_dep ⟨c,R,mdl,rel⟩ := smdl_membership_l I z ne
+    haveₛ⟨c,R,mdl,rel⟩ := smdl_membership_l I z ne
     have sm : Smem_d I c X R := ⟨mdl,rel⟩
     haveₛ sm' := image_smem_l via []
     obtainₛ A, space := ⟪ω ⟶ X⟫ using I
@@ -49,8 +50,8 @@ theoremₛ ol_rank_image_l {ω α X T} (hw : M.IsOmega ω)
       have fixed f (hf : M.mem f A) := image_ssat_l e inj full z Z (R := R) hw eω fa.2.1 fa.2.2 space space' hf
       refine ⟨code,⟨?_,?_⟩⟩
       · intro all g hg
-        obtain_dep ⟨b,bω,bd⟩ := sbound_exists_l I z hw fa.2.1
-        obtain_dep ⟨f,hf,agree⟩ := fillₛ image_assignment_l via [(space' g).mp hg]
+        haveₛ⟨b,bω,bd⟩ := sbound_exists_l I z hw fa.2.1
+        haveₛ⟨f,hf,agree⟩ := image_assignment_l via [(space' g).mp hg]
         have bf := (space f).mpr hf
         have sub := eω.transitive kN (e b) (mem.mpr bω)
         haveₛ bd' := image_sbound_l via [fa.2.1]
@@ -59,20 +60,20 @@ theoremₛ ol_rank_image_l {ω α X T} (hw : M.IsOmega ω)
       · intro all f hf
         balance [old]
     have pull a (ha : ∃ n F k, Sformula_d J (e ω) (e a) n F k) : ∃ n F k, Sformula_d I ω a n F k := by
-      obtain_dep ⟨n,F,k,h⟩ := ha
-      obtain_dep ⟨G,r,code,eg,er⟩ := image_kpair_pull_l kp Z.1 e inj full h.1
-      obtain_dep ⟨m,_,em⟩ := (full ω n).mp h.2.1.1
+      haveₛ⟨n,F,k,h⟩ := ha
+      haveₛ⟨G,r,code,eg,er⟩ := image_kpair_pull_l kp Z.1 e inj full h.1
+      haveₛ⟨m,_,em⟩ := (full ω n).mp h.2.1.1
       subst n F k
       exact_pack ⟨m,G,r,code,by balance [Iff.mpr, YesMetaZFC.SetTheory.Internal.image_sfm_l, h.2.1] ,mem.mp h.2.2⟩
     rw [ol_rank_codes_l I z hw rank sm space, ol_rank_codes_l J Z eω target sm' space']
     constructor
     · intro all a ha
       obtain ⟨b,hb,rfl⟩ := (full T a).mp ha
-      obtain_dep ⟨⟨n,F,k,fb⟩,sat⟩ := all b hb
+      haveₛ⟨⟨n,F,k,fb⟩,sat⟩ := all b hb
       balance via []
     · intro all a ha
-      obtain_dep ⟨code,sat⟩ := all (e a) (mem.mpr ha)
-      obtain_dep ⟨n,F,k,fa⟩ := pull a code
+      haveₛ⟨code,sat⟩ := all (e a) (mem.mpr ha)
+      haveₛ⟨n,F,k,fa⟩ := pull a code
       balance via []
   · have empty : ¬ ∃ x, N.mem x (e X) := fun ⟨x,hx⟩ => ne ((full X x).mp hx |>.imp fun _ h => h.1)
     exact iff_of_false (fun ⟨A,_,_,r,sm,_⟩ => ne (ZF.v_unique_l I z r rank ▸ sm.1.2.1))
@@ -137,11 +138,11 @@ theoremₛ ol_small_extension_l {δ} (w : (N).Domain) (hw : M.IsOmega w.val) (ab
   let gN := g.ground_pull_l (ZF.modelsKP zN) Z.1 Subtype.val inj f
   let ZE := preserves_zf_l O Z g
   let ZL := preserves_zf_l ON zN gN
-  obtain_dep ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := fillₛ rank_extension_l via []
+  haveₛ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := rank_extension_l via []
   let bN : (N).Domain := ⟨b,tr B.val B.property b (g.proper b gb).1⟩
-  obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l ON zN gN (b := bN) gb
+  haveₛ⟨k,kc,kf,ki⟩ := check_map_l ON zN gN (b := bN) gb
   have fixed a : j (k a) = e a.val := by
-    obtain_dep ⟨t,ct,_,_⟩ := zf_check_l N zN (gN.proper bN gb).1 a
+    haveₛ⟨t,ct,_,_⟩ := zf_check_l N zN (gN.proper bN gb).1 a
     exact qval_unique_l (jv t (k a) (kc a t ct))
       (fillₛ ec .. (image_check_l Subtype.val inj f (ZF.modelsKP zN) Z.1 ct))
   let nX : Nonempty {x // M.mem x X} := ⟨w⟩
@@ -152,7 +153,7 @@ theoremₛ ol_small_extension_l {δ} (w : (N).Domain) (hw : M.IsOmega w.val) (ab
   haveₛ wL := image_omega_kp_l via [ZF.modelsKP ZL]
   refine ⟨k,kc,fun α oa T a => ?_⟩
   haveₛ αL := image_ordinal_l via [zN.1, internal_foundation_l ON zN gN]
-  obtain_dep ⟨V,rV⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP ZL)) ZL αL
+  haveₛ⟨V,rV⟩ := ZF.v_exists_l (kp_pair_l (ZF.modelsKP ZL)) ZL αL
   have rV' := image_v_of_rank_range_l (ZF.modelsKP ZL) (ZF.modelsKP ZE) j ji jf rY jY rV
   exact ⟨by simpa only [fixed] using ol_rank_image_l ZL ZE j ji jf (T := k T) wL rV rV',
     by simpa only [fixed] using ol_sentence_image_l ZL ZE j ji jf (a := k a) wL rV rV'⟩

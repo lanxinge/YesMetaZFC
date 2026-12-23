@@ -31,20 +31,20 @@ theoremₛ Ra_delta_map_d.order_l (oa : M.IsOrdinal α) (lx : Ja_value_d A α X)
     (od : M.IsOrdinal δ) (or' : Ra_order_value_d B δ Y R)
     (ab : Rd_entry_d A B j) (xu : Rd_entry_d x u j) (yv : Rd_entry_d y v j)
     (xy : Rd_entry_d x y L) : Rd_entry_d u v R := by
-  obtain_dep ⟨a,T,tx,S,ot,lt,yt⟩ := ja_order_cover_l Z oa lx (emb.inject.1.input_mem_of_pairMember yv)
+  haveₛ⟨a,T,tx,S,ot,lt,yt⟩ := ja_order_cover_l Z oa lx (emb.inject.1.input_mem_of_pairMember yv)
   obtain ⟨b,p,U,D,cut,cert⟩ := (ja_order_seg_cert_l Z oa lx tx (fun _ _ => Iff.rfl)).mpr ⟨a,ot,lt⟩
   have sx := (cert.2.1.mem_l M (ja_value_trans_l K lx) p.property).2
-  obtain_dep ⟨T',ty,tt⟩ := emb.inject.1.2.2 T tx
-  obtain_dep ⟨S',sy,ss⟩ := emb.inject.1.2.2 S sx
-  obtain_dep ⟨b',by',bb⟩ := emb.inject.1.2.2 b.val b.property
-  obtain_dep ⟨p',py,pp⟩ := emb.inject.1.2.2 p.val p.property
-  obtain_dep ⟨V,vy,uv⟩ := emb.inject.1.2.2 U.val U.property
-  obtain_dep ⟨D',dy,dd⟩ := emb.inject.1.2.2 D.val D.property
+  haveₛ⟨T',ty,tt⟩ := emb.inject.1.2.2 T tx
+  haveₛ⟨S',sy,ss⟩ := emb.inject.1.2.2 S sx
+  haveₛ⟨b',by',bb⟩ := emb.inject.1.2.2 b.val b.property
+  haveₛ⟨p',py,pp⟩ := emb.inject.1.2.2 p.val p.property
+  haveₛ⟨V,vy,uv⟩ := emb.inject.1.2.2 U.val U.property
+  haveₛ⟨D',dy,dd⟩ := emb.inject.1.2.2 D.val D.property
   have cap : Ra_cut_d B V D' := by
     transferₛ from cut via emb.delta using [ab,uv,dd,ra_cut_delta_l] reading ra_cut_sat_l
   have check : Ra_osc_d D' b' p' V T' S' := by
     transferₛ from cert via emb.delta using [dd,bb,pp,uv,tt,ss,k,ra_osc_delta_l] reading ra_osc_sat_l
-  obtain_dep ⟨b₀,o₀,lt'⟩ := (ja_order_seg_cert_l Z ob ly ty (fun _ _ => Iff.rfl)).mp
+  haveₛ⟨b₀,o₀,lt'⟩ := (ja_order_seg_cert_l Z ob ly ty (fun _ _ => Iff.rfl)).mp
     ⟨⟨b',by'⟩,⟨p',py⟩,⟨V,vy⟩,⟨D',dy⟩,cap,check⟩
   obtain ⟨xt,edge⟩ := ((ra_order_inside_l K ot og lt ol tx).2 x y yt).mp xy
   have vt : M.mem v T' := by transferₛ from yt via emb.delta using [yv,tt] reading Formula.satisfies_mem_iff
@@ -65,10 +65,10 @@ theoremₛ Ra_delta_map_d.nondecreasing_l (oa lx og ol)
   · exact .inr lt
   exfalso
   obtainₛ D,read := ⟪a ∈ X | ∃ b ∈ X, rd_entry0_sat_l(a,b,j) ∧ rd_entry0_sat_l(b,a,L)⟫
-  obtain_dep ⟨a,ad,least⟩ := wo.least D (fun z h => ((read z).mp h).1)
+  haveₛ⟨a,ad,least⟩ := wo.least D (fun z h => ((read z).mp h).1)
     ⟨x,(read x).mpr ⟨xx,y,yx,xy,gt⟩⟩
-  obtain_dep ⟨ax,b,bx,ab,ba⟩ := (read a).mp ad
-  obtain_dep ⟨v,vx,bv⟩ := self.inject.1.2.2 b bx
+  haveₛ⟨ax,b,bx,ab,ba⟩ := (read a).mp ad
+  haveₛ⟨v,vx,bv⟩ := self.inject.1.2.2 b bx
   have vb := self.order_l Z oa lx oa lx og ol og ol aa bv ab ba
   rcases (least b ((read _).mpr ⟨bx,v,vx,bv,vb⟩)).imp_left (Z.1.eq_of_same_members a b) with rfl | lt
   · balance [wo.linear.2.1.1]

@@ -19,10 +19,10 @@ theoremₛ fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X 
   letₛ S := ⟪F ∈ (𝒫((ω × X as D)) as U) | ∃ n ∈ ω, F :[_] n ⟶ X⟫ using I
   refine ⟨S, fun F => (hS F).trans ?_⟩
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-  obtain_dep ⟨n, hn, hF⟩ := h
+  haveₛ⟨n, hn, hF⟩ := h
   apply (hU F).mpr
   intro p hp
-  obtain_dep ⟨i, x, hc⟩ := hF.1.1 p hp
+  haveₛ⟨i, x, hc⟩ := hF.1.1 p hp
   have hi : M.PairMember I i x F := ⟨p, hc, hp⟩
   exact (hD p).mpr ⟨i, by balance [hω.transitive, ZF.modelsKP, hF.input_mem_of_pairMember] ,
     x, by chaseₛ, hc⟩

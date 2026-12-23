@@ -16,7 +16,7 @@ include hw m
 
 theoremₛ dj_ordinal_preimage_l (ba : Rd_entry_d β α j) (oa : M.IsOrdinal α) :
     β = α ∨ M.mem β α := by
-  obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
+  haveₛ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have ob : M.IsOrdinal β := by transferₛ from oa via m
   rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
   · exact .inl eq
@@ -30,15 +30,15 @@ theoremₛ dj_order_preimage_l (fix : ∀ i, M.mem i κ → Rd_entry_d i i j)
       ∃ c d, Rd_entry_d u c G ∧ Rd_entry_d v d F ∧ M.mem c d) :
     ∀ u, M.mem u κ → ∀ v, M.mem v κ → Rd_entry_d u v R →
       ∃ c d, Rd_entry_d u c g ∧ Rd_entry_d v d f ∧ M.mem c d := by
-  obtain_dep ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
+  haveₛ⟨_,_,_,_,_,tr,src,dst,map,_⟩ := m.graph
   have lowF := (map.function_l Z hw m.trans tr src dst kk ba ff).mpr fn
   have lowG := (map.function_l Z hw m.trans tr src dst kk ba gg).mpr gn
   intro u uk v vk uv
-  obtain_dep ⟨c',d',uc',vd',less⟩ := lt u uk v vk uv
+  haveₛ⟨c',d',uc',vd',less⟩ := lt u uk v vk uv
   chaseₛ [lowG] at u as ⟨c,cb,uc⟩
   chaseₛ [lowF] at v as ⟨d,db,vd⟩
-  obtain_dep ⟨w,cw⟩ := m.value_l (m.trans β (m.src_l ba) c cb)
-  obtain_dep ⟨z,dz⟩ := m.value_l (m.trans β (m.src_l ba) d db)
+  haveₛ⟨w,cw⟩ := m.value_l (m.trans β (m.src_l ba) c cb)
+  haveₛ⟨z,dz⟩ := m.value_l (m.trans β (m.src_l ba) d db)
   have wc := (fn0_function_l k gn).1.2 u w c' ((m.entry_l Z hw (fix u uk) cw gg).mp uc) uc'
   have zd := (fn0_function_l k fn).1.2 v z d' ((m.entry_l Z hw (fix v vk) dz ff).mp vd) vd'
   exact ⟨c,d,uc,vd,(m.mem_l Z hw cw dz).mpr (wc.symm ▸ zd.symm ▸ less)⟩

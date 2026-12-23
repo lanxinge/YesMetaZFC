@@ -140,7 +140,7 @@ theoremₛ mapping_condition (h𝒩) (f source target : 𝒩.Carrier .set) :
 theoremₛ mapping_project (h𝒩)
     {f source target} (hMapping : Mapping 𝒩 f source target) :
     PureMappingDefinitions.IsMapping (PureProjectEmbedding.reduct 𝒩) f source target := by
-  obtain_dep ⟨hFunction, hSource, _⟩ := (mapping_condition h𝒩 f source target).mp hMapping
+  haveₛ⟨hFunction, hSource, _⟩ := (mapping_condition h𝒩 f source target).mp hMapping
   refine ⟨(function_predicate h𝒩 f).mp hFunction, ?_, ?_⟩
   · intro input; rw [hSource]; exact domain_member h𝒩 hFunction input
   · intro input hInput

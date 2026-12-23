@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpValue
 import YesMetaZFC.SetTheory.Stationary.CountableSharpTower
 import YesMetaZFC.SetTheory.Stationary.CountableSharpNamePool
 import YesMetaZFC.SetTheory.Stationary.CountableSharpMeasured
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_CountableCommonModel
 /-! # 共同泛型在原传递模型上的实际扩张 -/
@@ -39,7 +40,7 @@ theoremₛ cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transi
     obtain ⟨a,ha₀,rfl⟩ := (jf P a).mp ha
     obtain ⟨b,hb₀,rfl⟩ := (jf a b).mp hb
     balance [mem.mpr, tr]
-  obtain_dep ⟨c,W,model,rel⟩ := smdl_membership_l I zF ⟨j S,mem.mpr sP⟩
+  haveₛ⟨c,W,model,rel⟩ := smdl_membership_l I zF ⟨j S,mem.mpr sP⟩
   let src : Smem_d I c (j P) W := ⟨model,rel⟩
   let Q' := smdl_structure_l I (R := W) src.1.2.1
   let corr (a : Q.Domain) (b : Q'.Domain) := j a.val = b.val
@@ -47,7 +48,7 @@ theoremₛ cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transi
     ⟨fun h => ((src.2 _ _).mp h).2.2,fun h => (src.2 _ _).mpr ⟨a.property,b.property,h⟩⟩
   have zp' : Q'.Models ZFC := pc_models_l corr
     (fun a => ⟨⟨j a.val,mem.mpr a.property⟩,rfl⟩)
-    (fun b => by obtain_dep ⟨a,aP,ab⟩ := (jf P b.val).mp b.property; exact ⟨⟨a,aP⟩,ab⟩)
+    (fun b => by haveₛ⟨a,aP,ab⟩ := (jf P b.val).mp b.property; exact ⟨⟨a,aP⟩,ab⟩)
     (fun {a b x y} (ax : corr a x) (by₀ : corr b y) =>
       (mem (a := a.val) (b := b.val)).symm.trans (ax ▸ by₀ ▸ (mem' x y).symm))
     (fun ha hb => Subtype.ext (ha.symm.trans hb)) zp
@@ -63,33 +64,33 @@ theoremₛ cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transi
       (jf S p.val).mp ((mem' p B).mp hp)
     constructor
     · intro p hp
-      obtain_dep ⟨a,ha,eq⟩ := unpack p hp
+      haveₛ⟨a,ha,eq⟩ := unpack p hp
       exact (ent p p D).mpr (eq ▸ (ee a a R).mp (order.refl a ha))
     · intro p q r hp hq hr pq qr
-      obtain_dep ⟨a,ha,ea⟩ := unpack p hp
-      obtain_dep ⟨b,hb,eb⟩ := unpack q hq
-      obtain_dep ⟨c,hc,ec⟩ := unpack r hr
+      haveₛ⟨a,ha,ea⟩ := unpack p hp
+      haveₛ⟨b,hb,eb⟩ := unpack q hq
+      haveₛ⟨c,hc,ec⟩ := unpack r hr
       have ab := (ee a b R).mpr (ea.symm ▸ eb.symm ▸ (ent p q D).mp pq)
       have bc := (ee b c R).mpr (eb.symm ▸ ec.symm ▸ (ent q r D).mp qr)
       exact (ent p r D).mpr (ea ▸ ec ▸ (ee a c R).mp (fillₛ order.trans via []))
     · intro p hp pz
-      obtain_dep ⟨a,ha,eq⟩ := unpack p hp
+      haveₛ⟨a,ha,eq⟩ := unpack p hp
       have az := (ee a S R).mpr (eq.symm ▸ (ent p B D).mp pz)
       balance [fi, eq.symm.trans, congrArg, order.zero]
-  obtain_dep ⟨L,lmem,lg⟩ := gen.value_set_l z order j jg
+  haveₛ⟨L,lmem,lg⟩ := gen.value_set_l z order j jg
   have coded : Gset_d B.val D.val B.val (j P) L := lg P
   let G := fun p : Q'.Domain => F.mem p.val L
   have generic := ((src.generic_code_l I zF.1 tr' (ZF.modelsKP zQ) B D B L).mp coded).2
   let X := extension_l Q' zQ B D B G
-  obtain_dep ⟨T,f,tt,ran,inj,full,fixed,onto⟩ := fillₛ bg_extension_l via [O]
+  haveₛ⟨T,f,tt,ran,inj,full,fixed,onto⟩ := bg_extension_l via [O]
   obtainₛ p from generic.inhabited
-  obtain_dep ⟨k,ck,_,_,ord⟩ := check_map_ordinals_l O zQ generic hp
+  haveₛ⟨k,ck,_,_,ord⟩ := check_map_ordinals_l O zQ generic hp
   have kg a := (gval_check_map_l O zQ generic hp k ck a (k a)).mpr rfl
   have same a : f (k a) = a.val := fixed a (k a) (kg a)
   have cover : F.MemberSubset (j P) T := fun x hx => by
     have eq : f (k ⟨x,hx⟩) = x := same ⟨x,hx⟩
     exact eq ▸ ran (k ⟨x,hx⟩)
-  obtain_dep ⟨L₀,read,_⟩ := generic.value_set_l zQ O k kg
+  haveₛ⟨L₀,read,_⟩ := generic.value_set_l zQ O k kg
   have lEq : f L₀ = L := zF.1.eq_of_same_members _ _ fun x => by
     rw [full]
     constructor
@@ -121,7 +122,7 @@ theoremₛ cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transi
       obtain ⟨y,rfl⟩ := onto x xT
       have oy := (ord_map zk zf f inj full y).mpr ox
       obtain ⟨a,_,rfl⟩ := (ord y).mp oy
-      obtain_dep ⟨b,hb,eq⟩ := (jf P a.val).mp a.property
+      haveₛ⟨b,hb,eq⟩ := (jf P a.val).mp a.property
       exact ⟨b,hb,(ord_map (ZF.modelsKP z) zf j ji jf b).mpr (eq.symm ▸ ((same a) ▸ ox)),eq.trans (same a).symm⟩
     · rintro ⟨a,ha,oa,rfl⟩
       exact ⟨cover _ (mem.mpr ha),by balance [Iff.mp, ord_map, ZF.modelsKP]⟩
@@ -151,7 +152,7 @@ private theoremₛ cs_real_image_l (zF : F.Models ZF) {N : Structure}
     balance via [fy.1 p hp]
   have rj : F.IsSetRelation (kp_pair_l (ZF.modelsKP zF)) (j y) := fun p hp => by
     obtain ⟨q,hq,rfl⟩ := (jf y p).mp hp
-    obtain_dep ⟨a,b,ab⟩ := rel q hq
+    haveₛ⟨a,b,ab⟩ := rel q hq
     exact ⟨j a,j b,image_kpair_l j jf ab⟩
   have trans : Fn_read_d i k y (j y) := by
     intro a b
@@ -162,8 +163,8 @@ private theoremₛ cs_real_image_l (zF : F.Models ZF) {N : Structure}
       obtain ⟨n,hn,rfl⟩ := (kf ω v).mp (fy.bound_l uv).2
       exact ⟨m,n,(fix m hm).symm.trans ua,(fix n hn).symm.trans vb,uv⟩
     · rintro ⟨m,n,ma,nb,mn⟩
-      obtain_dep ⟨a,ha,ea⟩ := (kf ω (k m)).mp (fy.bound_l mn).1
-      obtain_dep ⟨b,hb,eb⟩ := (kf ω (k n)).mp (fy.bound_l mn).2
+      haveₛ⟨a,ha,ea⟩ := (kf ω (k m)).mp (fy.bound_l mn).1
+      haveₛ⟨b,hb,eb⟩ := (kf ω (k n)).mp (fy.bound_l mn).2
       exact ⟨k m,k n,mn,(fix m (ki ea ▸ ha)).trans ma,(fix n (ki eb ▸ hb)).trans nb⟩
   balance [trans.unique_l, ZF.modelsKP, (fn0_function_l (ZF.modelsKP zF) fx).1.1]
 
@@ -217,8 +218,8 @@ theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   have wW := ZF.v_ordinal_mem_l I Z h.rank above
   have zP := ZFC.models_zf_l modelP
   haveₛ low := cr_rank_in_p_l via [map, rel, zP]
-  obtain_dep ⟨sP,vP⟩ := fillₛ cc_poset_in_p_l via [h, reg.isLimitOrdinal, poset, zP]
-  obtain_dep ⟨j,ji,jf,jg,H,sub,gH,union,A_H,value,k,ki,kf,kg,reals,onto⟩ :=
+  haveₛ⟨sP,vP⟩ := cc_poset_in_p_l via [h, reg.isLimitOrdinal, poset, zP]
+  haveₛ⟨j,ji,jf,jg,H,sub,gH,union,A_H,value,k,ki,kf,kg,reals,onto⟩ :=
     cr_common_real_union_l hZFC h z e ei ef hits reg.isLimitOrdinal inc quot ib rank nb model lo.transitive rel nd modelD readA product name poset gen
   let i := j ∘ e
   have ii : Function.Injective i := ji.comp ei
@@ -230,21 +231,21 @@ theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
       obtain ⟨p,_,rfl⟩ := (ifull B x).mp (sub x hx)
       balance via []
     · balance via []
-  obtain_dep ⟨l,li,lf,fix⟩ := cs_generic_image_l Z zF (product.order_l Z) gH i ii ifull htrace
+  haveₛ⟨l,li,lf,fix⟩ := cs_generic_image_l Z zF (product.order_l Z) gH i ii ifull htrace
   have lg a (ha : M.mem a W) := fix k kg a (acc.inv ha)
   have ln a (ha : M.mem a ω) := lg a (v_transitive_l I h.rank ω wW a ha)
   have same : l A_H = j A := zF.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro hx
       obtain ⟨y,hy,rfl⟩ := (lf A_H x).mp hx
-      obtain_dep ⟨fy,v,hv,read⟩ := onto y hy
+      haveₛ⟨fy,v,hv,read⟩ := onto y hy
       have eq := cs_real_image_l zF l lf k ki kf i ln fy ((reals v).mp hv).1 read
       exact eq.symm ▸ hv
     · intro hx
-      obtain_dep ⟨fx,y,hy,read⟩ := (reals x).mp hx
+      haveₛ⟨fx,y,hy,read⟩ := (reals x).mp hx
       have eq := cs_real_image_l zF l lf k ki kf i ln (onto y hy).1 fx read
       balance via []
-  obtain_dep ⟨X,L,trX,keep,lX,readL,ord,nx,zX⟩ := fillₛ cc_common_model_l via [modelP, poset.order, ji]
+  haveₛ⟨X,L,trX,keep,lX,readL,ord,nx,zX⟩ := cc_common_model_l via [modelP, poset.order, ji]
   have old {a : M.Domain} (ha : M.mem a W) : F.mem (i a) X :=
     keep _ ((image_member_l j ji jf).mpr (fixed _ ((image_member_l e ei ef).mpr ha)))
   have hX := poset.union_in_model_l hZFC z ei ef gen j ji jf trX lX (old bW) (old tW) readL sub union (ZFC.models_zf_l zX)
@@ -292,21 +293,21 @@ theoremₛ cr_common_sharp_at_l (z zF e) (j : E.Domain → F.Domain) (ji : Funct
   have δW := ZF.v_ordinal_mem_l I Z h.rank δm
   have δk : (extension_l M Z B C B (fun p => F.mem (j (e p)) H)).mem (k δ) (k m) := by
     obtainₛ p from gen.inhabited
-    obtain_dep ⟨l',checks,full,inj⟩ := check_map_l O Z gen hp
+    haveₛ⟨l',checks,full,inj⟩ := check_map_l O Z gen hp
     have eq : l' = k := funext fun a => (gval_check_map_l O Z gen hp l' checks a (k a)).mp (kg a)
     subst l'
     balance [Iff.mpr, image_member_l]
-  obtain_dep ⟨_,_,leftShort⟩ := short
-  obtain_dep ⟨δ₀,_,_,copy,_,_,_,hw,ha,hδ,hB,_,_,left⟩ :=
+  haveₛ⟨_,_,leftShort⟩ := short
+  haveₛ⟨δ₀,_,_,copy,_,_,_,hw,ha,hδ,hB,_,_,left⟩ :=
     cr_sharp_left_model_l hZFC h z zF rel trD rank tLim αt wc rc dc zb leftShort j ji jf tr dX zX
   have eq := (fillₛ rel.compare .. copy αc).1.mp rfl
   subst δ₀
-  obtain_dep ⟨H₁,g₁,right⟩ := right
+  haveₛ⟨H₁,g₁,right⟩ := right
   obtain ⟨hH₁,hg₁⟩ := cr_capture_sharp_club_l Z zF h.rank lim src native bW acc O gen k kg
     (j ∘ e) ii ifull l lf hH (fun _ => Iff.rfl) tr hX fixed zX δk right
   haveₛ moved := Cr_sharp_at_d.image_l via []
   rw [fix ω wW,fix δ δW,aEq] at moved
-  obtain_dep ⟨_,valD,cert⟩ := fillₛ Cr_sharp_at_d.in_transitive_l via [zX]
+  haveₛ⟨_,valD,cert⟩ := Cr_sharp_at_d.in_transitive_l via [zX]
   have eqT := Cr_sharp_club_d.eq_l zX regX ⟨_,_,left⟩ ⟨_,_,cert⟩
   have out : j BN = l E_H := (congrArg Subtype.val eqT).trans valD
   refine ⟨hB,out,?_⟩

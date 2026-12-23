@@ -31,17 +31,16 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
       (∀ y, M.mem y D ↔ Rd_entry_d y m S) ∧ Ssub_d I d e Y S D V ∧
       M.IsSetBijectionFromTo I f X D ∧ Smap_d I ω c e X D f ∧
       (∀ x y, Rd_entry_d x y f ↔ ∃ i, Il_limit_row_d P P' F i x y) := by
-  obtain_dep ⟨d,Y,S,P',m,D,e,V,f,cq,hm,marks,cut,sub,bij,iso,vals⟩ :=
-    (fillₛ il_given_limit_l via [])
-  obtain_dep ⟨β,U,Q₁,G₁,u,hβ,p,order,models₁,maps₁⟩ := fillₛ it_limit_diagram_l via [cp]
-  obtain_dep ⟨β',U',Q₂,G₂,v,hβ',q,order',models₂,maps₂⟩ := fillₛ it_limit_diagram_l via [cq]
+  haveₛ⟨d,Y,S,P',m,D,e,V,f,cq,hm,marks,cut,sub,bij,iso,vals⟩ := il_given_limit_l via []
+  haveₛ⟨β,U,Q₁,G₁,u,hβ,p,order,models₁,maps₁⟩ := it_limit_diagram_l via [cp]
+  haveₛ⟨β',U',Q₂,G₂,v,hβ',q,order',models₂,maps₂⟩ := it_limit_diagram_l via [cq]
   have βeq : β' = β := Z.1.eq_of_same_members _ _ fun i => (hβ' i).trans (hβ i).symm
   have Ueq : U' = U := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) Z.1 q.order.relation p.order.relation
     (fun i j => (order' i j).trans (order i j).symm)
   subst β' U'
-  obtain_dep ⟨A',a',as⟩ := Structure.IsSequenceOfLength.exists_append (value := m) (ZF.modelsKP Z) I
+  haveₛ⟨A',a',as⟩ := Structure.IsSequenceOfLength.exists_append (value := m) (ZF.modelsKP Z) I
     ⟨small.order.ordinal,h.marker,h.marker_domain⟩ p.order.ordinal hβ
-  obtain_dep ⟨F',f',fs⟩ := Structure.IsSequenceOfLength.exists_append (value := f) (ZF.modelsKP Z) I
+  haveₛ⟨F',f',fs⟩ := Structure.IsSequenceOfLength.exists_append (value := f) (ZF.modelsKP Z) I
     ⟨small.order.ordinal,h.factor,h.factor_domain⟩ p.order.ordinal hβ
   have no : ¬ M.mem α α := KP.mem_irrefl_d (ZF.modelsKP Z) α
   have split i (hi : M.mem i β) : M.mem i α ∨ i = α := ((hβ i).mp hi).imp id (Z.1.eq_of_same_members i α)
@@ -64,7 +63,7 @@ theoremₛ il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P}
     · exact (no (e ▸ hi)).elim
     · exact a
   have limit_mem y : Rd_entry_d y m S ↔ ∃ x, Rd_entry_d x y f :=
-    (cut y).symm.trans ⟨fun hy => by obtain_dep ⟨x,_,xy⟩ := bij.2 y hy; exact ⟨x,xy⟩,
+    (cut y).symm.trans ⟨fun hy => by haveₛ⟨x,_,xy⟩ := bij.2 y hy; exact ⟨x,xy⟩,
       fun ⟨x,xy⟩ => by chaseₛ⟩
   have new_row : M.mem m Y ∧ M.IsSetInjectionFromTo I f X Y ∧
       (∀ y, Rd_entry_d y m S ↔ ∃ x, Rd_entry_d x y f) ∧
@@ -151,34 +150,34 @@ theoremₛ il_history_limit_l {ω α T Q G C c X R P}
         (∀ y, M.mem y Y → ∃ i g x, M.mem i α ∧ It_map_d (v 5) i α g ∧ Rd_entry_d x y g) ∧
         ∀ i a b k x y z w, Rd_entry_d i a P → Rd_entry_d i b P' → Rd_entry_d i k (v 7) →
           Rd_entry_d x y a → Rd_entry_d x z k → Rd_entry_d z w b → Rd_entry_d y w f := by
-  obtain_dep ⟨U,sm,lg,pp,_,old⟩ := il_frames_union_l Z small.order h
+  haveₛ⟨U,sm,lg,pp,_,old⟩ := il_frames_union_l Z small.order h
   have qm i a (hi : M.mem i α) : Rd_entry_d i a (U 0) ↔ Rd_entry_d i a Q := by
-    obtain_dep ⟨r,v,hr,code,iv⟩ := h.cofinal i hi
+    haveₛ⟨r,v,hr,code,iv⟩ := h.cofinal i hi
     exact (((old r v hr code).2.1 i a iv).1.trans (((input r v hr code).1 i a).trans (and_iff_right iv)))
   have eqQ : U 0 = Q := sm.model_function.1.eq_of_pairMember_iff Z.1 small.model_function.1 (fun i a =>
     ⟨fun a => (qm i _ ((sm.model_domain i).mpr ⟨_,a⟩)).mp a,
       fun a => (qm i _ ((small.model_domain i).mpr ⟨_,a⟩)).mpr a⟩)
   have gm i j a (hj : M.mem j α) : It_map_d (U 1) i j a ↔ It_map_d G i j a := by
-    obtain_dep ⟨r,v,hr,code,jv⟩ := h.cofinal j hj
+    haveₛ⟨r,v,hr,code,jv⟩ := h.cofinal j hj
     exact (((old r v hr code).2.2 i j a jv).1.trans (((input r v hr code).2 i j a).trans (and_iff_right jv)))
   have eqG : U 1 = G := sm.map_function.1.eq_of_pairMember_iff Z.1 small.map_function.1 (fun p f => by
     constructor
     · intro pf
       have pt := (sm.map_domain p).mpr ⟨f,pf⟩
-      obtain_dep ⟨i,j,ij⟩ := small.order.relation p pt
-      obtain_dep ⟨q,qj,qf⟩ := (gm i j f (small.order.bound i j ⟨p,ij,pt⟩).2).mp ⟨p,ij,pf⟩
+      haveₛ⟨i,j,ij⟩ := small.order.relation p pt
+      haveₛ⟨q,qj,qf⟩ := (gm i j f (small.order.bound i j ⟨p,ij,pt⟩).2).mp ⟨p,ij,pf⟩
       exact kpair_unique_l M Z.1 qj ij ▸ qf
     · intro pf
       have pt := (small.map_domain p).mpr ⟨f,pf⟩
-      obtain_dep ⟨i,j,ij⟩ := small.order.relation p pt
-      obtain_dep ⟨q,qj,qf⟩ := (gm i j f (small.order.bound i j ⟨p,ij,pt⟩).2).mpr ⟨p,ij,pf⟩
+      haveₛ⟨i,j,ij⟩ := small.order.relation p pt
+      haveₛ⟨q,qj,qf⟩ := (gm i j f (small.order.bound i j ⟨p,ij,pt⟩).2).mpr ⟨p,ij,pf⟩
       exact kpair_unique_l M Z.1 qj ij ▸ qf)
   have paired : Il_pair_rows_d I α Q G (U 2) (U 3) (U 4) (U 5) := by
     simpa only [eqQ,eqG] using pp
-  obtain_dep ⟨β,T',Q₁,G₁,Q₂,G₂,A',F',d,Y,W,P',m,D,e,S,f,u,v,hβ,sm',lg',pair',cq,ord,qs,qt,
-    gs,gt,as,fs,_marks,cut,sub,fb,fe,vals⟩ := fillₛ il_pair_limit_insert_l via []
+  haveₛ⟨β,T',Q₁,G₁,Q₂,G₂,A',F',d,Y,W,P',m,D,e,S,f,u,v,hβ,sm',lg',pair',cq,ord,qs,qt,
+    gs,gt,as,fs,_marks,cut,sub,fb,fe,vals⟩ := il_pair_limit_insert_l via []
   let w : Fin 8 → M.Domain := fun i => [β,T',Q₁,G₁,Q₂,G₂,A',F'].get i
-  obtain_dep ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) w
+  haveₛ⟨r,code⟩ := rt_tuple_exists_l (ZF.modelsKP Z) w
   have inc : ∀ a : Fin 6, M.MemberSubset (U a) (w (Fin.natAdd 2 a)) := by
     have hq : M.MemberSubset (U 0) Q₁ := eqQ ▸ il_table_subset_l Z small.model_function.1 (fun i a ia => (qs i a).mpr (.inl ia))
     have hg : M.MemberSubset (U 1) G₁ := eqG ▸ il_arrow_table_subset_l Z small.order small.map_function small.map_domain (fun i j a ia => (gs i j a).mpr (.inl ia))
@@ -198,7 +197,7 @@ theoremₛ il_history_limit_l {ω α T Q G C c X R P}
     · exact (KP.mem_irrefl_d (ZF.modelsKP Z) α (e ▸ hi)).elim
     · exact ig
   · intro y hy
-    obtain_dep ⟨i,g,x,ig,xy⟩ := cq.cover y hy
+    haveₛ⟨i,g,x,ig,xy⟩ := cq.cover y hy
     exact_pack ⟨i,g,x,(cq.domain i).mpr ⟨g,ig⟩,(gt i α g).mpr (.inr ⟨rfl,.inr ig⟩),xy⟩
   · intro i a b k x y z w ia ib ik xy xz zw
     have hi := (cp.domain i).mpr ⟨a,ia⟩

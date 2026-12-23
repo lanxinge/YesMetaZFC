@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MeasureOrdinalDescent
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedRepresentation
 import YesMetaZFC.SetTheory.Card.BoundedComparison
+open scoped YesMetaZFC.Tactic.Slim
 
 section _merged_0_MeasureCandidateTree
 /-! # 对同一个实数收集全部集中候选塔 -/
@@ -26,11 +27,11 @@ theoremₛ Rq_candidate_d.tower_l {ω P Q D x U_t N : M.Domain}
     (fn : Fn0_d ω U_t N) : Rq_measure_tower_d ω P U_t N := by
   let kp := ZF.modelsKP Z
   refine ⟨fn,cand.2,fun n U nU => ?_⟩
-  obtain_dep ⟨l,Y,lw,yy,u,cc⟩ := pool U (fn.bound_l nU).2
-  obtain_dep ⟨E,V,X,s,nV,eV,xx,fs,sx,sec⟩ := cand.1 n U nU
+  haveₛ⟨l,Y,lw,yy,u,cc⟩ := pool U (fn.bound_l nU).2
+  haveₛ⟨E,V,X,s,nV,eV,xx,fs,sx,sec⟩ := cand.1 n U nU
   have eq := (fn0_function_l kp fn).1.2 n V U nV nU
   subst V
-  obtain_dep ⟨v,vE⟩ := u.2.1 E eV
+  haveₛ⟨v,vE⟩ := u.2.1 E eV
   have f := fn0_function_l kp ((yy v).mp (u.1.1 E eV v vE))
   have g := fn0_function_l kp ((xx v).mp ((sec v).mp vE).1)
   have e := f.2.1.eq Z.1 g.2.1
@@ -43,7 +44,7 @@ private theoremₛ rq_candidate_restrict_l {ω P Q D x s t}
   have push {n v} (nv : Rd_entry_d n v s) : Rd_entry_d n v t :=
     nv.elim fun p h => ⟨p,h.1,st p h.2⟩
   refine ⟨fun n U nU => ?_,fun n m U V nU mV nm => cand.2 n m U V (push nU) (push mV) nm⟩
-  obtain_dep ⟨E,V,X,a,nV,eV,xx,fa,ax,sec⟩ := cand.1 n U (push nU)
+  haveₛ⟨E,V,X,a,nV,eV,xx,fa,ax,sec⟩ := cand.1 n U (push nU)
   have eq := ft.2 n V U nV (push nU)
   subst V
   balance via []
@@ -57,33 +58,33 @@ theoremₛ rq_candidates_l {ω P Q D x U_t L}
   obtainₛ K, read := ⟪t ∈ L | Rq_candidate_d(ω, P, Q, D, x, t)⟫
   have tree : Tree_d L K := by
     refine ⟨fun t ht => ((read t).mp ht).1,fun t ht s sl st => ?_⟩
-    obtain_dep ⟨m,_,ft⟩ := (words t).mp ((read t).mp ht).1
+    haveₛ⟨m,_,ft⟩ := (words t).mp ((read t).mp ht).1
     exact (read s).mpr ⟨sl,rq_candidate_restrict_l Z ((read t).mp ht).2 st ft.1⟩
   refine ⟨K,tree,read,fun N fn => ⟨?_,?_⟩⟩
   · intro path
     have nf := fn0_function_l kp fn
     have localize n (nw : M.mem n ω) : ∃ p, M.IsRestrictionOf I p N n ∧ Rq_candidate_d ω P Q D x p := by
-      obtain_dep ⟨p,pk,cut⟩ := (tree_branch_l I Z hw words nf).mp path n nw
+      haveₛ⟨p,pk,cut⟩ := (tree_branch_l I Z hw words nf).mp path n nw
       exact ⟨p,cut,((read p).mp pk).2⟩
     constructor
     · intro n U nU
-      obtain_dep ⟨m,suc,mw⟩ := hw.1.2 n (fn.bound_l nU).1
-      obtain_dep ⟨p,cut,cand⟩ := localize m mw
+      haveₛ⟨m,suc,mw⟩ := hw.1.2 n (fn.bound_l nU).1
+      haveₛ⟨p,cut,cand⟩ := localize m mw
       have nU' := (cut.2 n U).mpr ⟨suc.predecessor_mem,nU⟩
-      obtain_dep ⟨E,V,X,a,nV,eV,xx,fa,ax,sec⟩ := cand.1 n U nU'
+      haveₛ⟨E,V,X,a,nV,eV,xx,fa,ax,sec⟩ := cand.1 n U nU'
       exact_pack ⟨E,V,X,a,((cut.2 n V).mp nV).2,eV,xx,fa,ax,sec⟩
     · intro n m U V nU mV nm
       have nw := (fn.bound_l nU).1
       have mw := (fn.bound_l mV).1
-      obtain_dep ⟨s,sw,ns,ms⟩ : ∃ s, M.mem s ω ∧ M.mem n s ∧ M.mem m s := by
+      obtain ⟨s,sw,ns,ms⟩ : ∃ s, M.mem s ω ∧ M.mem n s ∧ M.mem m s := by
         rcases (hw.isOrdinal kp).wellOrder.linear.compare n nw m mw with e | lt | gt
-        · obtain_dep ⟨s,su,sw⟩ := hw.1.2 m mw
+        · haveₛ⟨s,su,sw⟩ := hw.1.2 m mw
           exact ⟨s,sw,(Z.1.eq_of_same_members n m e).symm ▸ su.predecessor_mem,su.predecessor_mem⟩
-        · obtain_dep ⟨s,su,sw⟩ := hw.1.2 m mw
+        · haveₛ⟨s,su,sw⟩ := hw.1.2 m mw
           exact ⟨s,sw,(su n).mpr (.inl lt),su.predecessor_mem⟩
-        · obtain_dep ⟨s,su,sw⟩ := hw.1.2 n nw
+        · haveₛ⟨s,su,sw⟩ := hw.1.2 n nw
           exact ⟨s,sw,su.predecessor_mem,(su m).mpr (.inl gt)⟩
-      obtain_dep ⟨p,cut,cand⟩ := localize s sw
+      haveₛ⟨p,cut,cand⟩ := localize s sw
       balance [cand.2]
   · intro cand t tl sub
     exact (read t).mpr ⟨tl,rq_candidate_restrict_l Z cand sub (fn0_function_l kp fn).1⟩
@@ -99,7 +100,7 @@ theoremₛ rq_measured_candidates_l {ω P Q D x U_t K L : M.Domain}
   · rintro ⟨N,fn,path,complete⟩
     have cand := (test N fn).mp path
     exact ⟨N,fn,fun n nw => by
-      obtain_dep ⟨U,_,nU⟩ := fn.2.1 n nw
+      haveₛ⟨U,_,nU⟩ := fn.2.1 n nw
       balance [cand.1] ,cand.2,complete⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -135,7 +136,7 @@ theoremₛ rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W}
   obtainₛ D, space := ⟪ω ⟶ U_t⟫ using I
   let ρ : Env M 5 := ⟨fun i => [x,T,Q,P,ω].get i,fun _ => x⟩
   let φ : UnarySchema 5 := {code := closedₛ set! (N x D Q P ω) ⟪⌜rq_candidate_m⌝ₚ(ω, P, Q, D, x, N)⟫}
-  obtain_dep ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ D
+  haveₛ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ D
   have branches N : M.mem N B ↔ Fn0_d ω U_t N ∧ Branch_d L K N := by
     refine (sep N).trans (?_ : (M.mem N D ∧ _) ↔ _)
     have cand := rq_candidate_sat_l Z.1 (ρ.push N) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
@@ -148,19 +149,19 @@ theoremₛ rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W}
   obtainₛ V, prod := ⟪ω × U_t⟫ using I
   obtainₛ X, px := ⟪𝒫(V)⟫
   obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
-  obtain_dep ⟨i,iv⟩ := ZF.countable_product_l I Z hw ⟨e,ei.1⟩ small prod
-  obtain_dep ⟨j,jx⟩ := ZF.power_injection_l I Z px power iv
+  haveₛ⟨i,iv⟩ := ZF.countable_product_l I Z hw ⟨e,ei.1⟩ small prod
+  haveₛ⟨j,jx⟩ := ZF.power_injection_l I Z px power iv
   obtainₛ l, lb := ⟪B ↪ X⟫ using I via (fun N nb => (px N).mpr (by
     have fn := fn0_function_l kp ((branches N).mp nb).1
     intro p hp
-    obtain_dep ⟨n,U,pr⟩ := fn.1.1 p hp
+    haveₛ⟨n,U,pr⟩ := fn.1.1 p hp
     have e : Rd_entry_d n U N := ⟨p,pr,hp⟩
     exact (prod p).mpr ⟨n,by chaseₛ,U,by chaseₛ,pr⟩))
   let ξ := envₛ[P, ω]
   let ψ : BinarySchema 2 := {code := closedₛ set! (A N P ω) ⟪⌜rq_bad_test_m⌝ₚ(ω, P, N, A)⟫}
   have sat N A : ψ.denote ξ N A ↔ Rq_bad_test_d ω P N A := readₛ rq_bad_test_sat_l Z.1 ..
-  obtain_dep ⟨C,G,fn,read⟩ := ZFC.collect_choice_l I CM ψ ξ B (fun N hB => by
-    obtain_dep ⟨fn,path⟩ := (branches N).mp hB
+  haveₛ⟨C,G,fn,read⟩ := ZFC.collect_choice_l I CM ψ ξ B (fun N hB => by
+    haveₛ⟨fn,path⟩ := (branches N).mp hB
     have bad : ¬ Rq_thread_complete_d ω P N :=
       fun comp => no ((rq_measured_candidates_l test).mpr ⟨N,fn,path,comp⟩)
     apply Classical.byContradiction
@@ -188,8 +189,8 @@ theoremₛ Rq_bad_tests_d.inter_l (CM)
         Rd_entry_d N A G → Rd_entry_d n E A → M.mem v E := by
   classical
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨μ,e,card,bij⟩ := ZF.bounded_cardinal_l I Z (oκ.mem τκ) bound
-  obtain_dep ⟨b,bi⟩ := bound
+  haveₛ⟨μ,e,card,bij⟩ := ZF.bounded_cardinal_l I Z (oκ.mem τκ) bound
+  haveₛ⟨b,bi⟩ := bound
   have lt : M.mem μ κ := by
     rcases card.1.trichotomy Z.1 (oκ.mem τκ) (KP.difference_exists_d kp) (KP.intersection_exists_d kp μ τ)
       with eq | low | high
@@ -199,14 +200,14 @@ theoremₛ Rq_bad_tests_d.inter_l (CM)
   let ρ : Env M 5 := ⟨fun i => [G,X,t,U,n].get i,fun _ => X⟩
   let φ : BinarySchema 5 := {code := closedₛ set! (E N G X t U n) ⟪⌜rq_branch_test_at_m⌝ₚ(n, U, t, X, G, N, E)⟫}
   have sat N E : φ.denote ρ N E ↔ Rq_branch_test_at_d n U t X G N E := readₛ rq_branch_test_at_sat_l Z.1 ..
-  obtain_dep ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ B (fun N nb => by
+  haveₛ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ B (fun N nb => by
     chaseₛ [bad.function] at N as ⟨A,_,na⟩
-    obtain_dep ⟨D,fa⟩ := (bad.witness N A na).1
+    haveₛ⟨D,fa⟩ := (bad.witness N A na).1
     by_cases tn : M.MemberSubset t N
     · have fnN := fn0_function_l kp ((bad.branches N).mp nb).1
       have nU' : Rd_entry_d n U N := nU.elim fun p h => ⟨p,h.1,tn p h.2⟩
       chaseₛ [fa] at n as ⟨E,_,ne⟩
-      obtain_dep ⟨V,nV,ev⟩ := (bad.witness N A na).2.1 n E ne
+      haveₛ⟨V,nV,ev⟩ := (bad.witness N A na).2.1 n E ne
       have eq := fnN.1.2 n V U nV nU'
       exact ⟨E,(sat N E).mpr ⟨eq ▸ ev,A,na,.inl ⟨tn,ne⟩⟩⟩
     · exact ⟨X,(sat N X).mpr ⟨top,A,na,.inr ⟨tn,rfl⟩⟩⟩)
@@ -214,22 +215,22 @@ theoremₛ Rq_bad_tests_d.inter_l (CM)
   have fn' : M.IsSetFunctionFromTo I F B U := ⟨fn.1,fn.2.1,fun n hn =>
     (fn.2.2 n hn).imp fun E h => ⟨(row h.2).1,h.2⟩⟩
   obtainₛ H, fh, comp := ⟪F ∘ e⟫ via bij.1.1, fn'
-  obtain_dep ⟨D,du,law⟩ := complete μ lt H (fn0_of_function_l kp fh)
+  haveₛ⟨D,du,law⟩ := complete μ lt H (fn0_of_function_l kp fh)
   refine ⟨D,du,fun v => (law v).trans (and_congr_right fun vX => ⟨?_,?_⟩)⟩
   · intro all N nb tn A E na ne
-    obtain_dep ⟨i,iμ,in₀⟩ := bij.2 N nb
+    haveₛ⟨i,iμ,in₀⟩ := bij.2 N nb
     chaseₛ [fn'] at N as ⟨E',_,ne'⟩
     have hit := all i iμ E' (fn'.output_mem_of_pairMember ne') ((comp i E').mpr ⟨iμ,N,in₀,ne'⟩)
-    obtain_dep ⟨_,A',na',at₀⟩ := row ne'
+    haveₛ⟨_,A',na',at₀⟩ := row ne'
     have e := bad.function.1.2 N A' A na' na
     subst A'
     rcases at₀ with ⟨_,he⟩ | ⟨no,_⟩
-    · obtain_dep ⟨D,fa⟩ := (bad.witness N A na).1
+    · haveₛ⟨D,fa⟩ := (bad.witness N A na).1
       exact (fn0_function_l kp fa).1.2 n E' E he ne ▸ hit
     · exact (no tn).elim
   · intro all i iμ E eu ie
-    obtain_dep ⟨_,N,in₀,ne⟩ := (comp i E).mp ie
-    obtain_dep ⟨_,A,na,at₀⟩ := row ne
+    haveₛ⟨_,N,in₀,ne⟩ := (comp i E).mp ie
+    haveₛ⟨_,A,na,at₀⟩ := row ne
     rcases at₀ with ⟨tn,he⟩ | ⟨_,eq⟩
     · balance [all N, fn'.input_mem_of_pairMember]
     · exact eq.symm ▸ vX

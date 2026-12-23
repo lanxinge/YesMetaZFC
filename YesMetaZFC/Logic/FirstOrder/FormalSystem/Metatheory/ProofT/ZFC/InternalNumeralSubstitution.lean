@@ -19,7 +19,7 @@ theoremₛ exists_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       PureSourceNumeralSyntax.Graph 𝒩 input named ∧ PureSourceNumeralSyntax.ClosedTerm 𝒩 named ∧
       PureSourceTransformConstruction.Graph 3 (numeral 𝒩 3) (z 𝒩) (fieldsCode 𝒩 [named])
         ((IntrinsicQuotation.quote body).eval (Env.empty : Env 𝒩 [] [])) output := by
-  obtain_dep ⟨named, hNamed, hGraph, hTerm, _⟩ := PureSourceNumeralSyntax.quotation_exists_unique h𝒩 hInput
+  haveₛ⟨named, hNamed, hGraph, hTerm, _⟩ := PureSourceNumeralSyntax.quotation_exists_unique h𝒩 hInput
   exact_pack ⟨named, PureSourceInstantiation.formula 𝒩 (fun _ => named) body, hNamed,
     PureSourceInstantiation.formula_natural h𝒩 (fun _ => hNamed) body,
     hGraph, hTerm, by balance [PureSourceInstantiation.unary_substitution]⟩

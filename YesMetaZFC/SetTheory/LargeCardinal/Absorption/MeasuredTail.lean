@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredMachineLimit
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.OldProduct
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Realization
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredTailStable
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 吸收之后的正规测度尾后继 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -72,9 +73,9 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw)
   have power := (sc_power_iff_l Z hw xt yt mx my ret).mpr (sc_v_power_l kp regY.isLimitOrdinal rankY)
   have subsets A (sub : M.MemberSubset A κ) : M.mem A Y :=
     v_subset_mem_l I rankY (by chaseₛ) sub
-  obtain_dep ⟨a,X₁,R₁,b,Y₁,S₁,i,j,π₁,mx₁,xt₁,my₁,yt₁,hi,hj,ret₁,square,⟨k₁,u₁,ki,ui,lt,nm⟩,fixed,
+  haveₛ⟨a,X₁,R₁,b,Y₁,S₁,i,j,π₁,mx₁,xt₁,my₁,yt₁,hi,hj,ret₁,square,⟨k₁,u₁,ki,ui,lt,nm⟩,fixed,
     H,t,p,C,T,F,l,owned,rp,collapse,bij,cl,cj⟩ :=
-    (fillₛ nm_copy_step_l via [regκ.isCardinal.1])
+    nm_copy_step_l via [regκ.isCardinal.1]
   chaseₛ as κY : M.mem κ Y
   have κα := ZF.v_ordinal_height_l Z rankY regκ.isCardinal.1 κY
   letₛ _f := ⟪idₛ(κ)⟫ using I with id
@@ -90,12 +91,12 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw)
     chaseₛ [ret.1, (xt N nx x hx)] at x as ⟨y,_,xy⟩
     exact fixed V rankV x y xy ((ret.member_l I Z hw mx my xy nV).mp hx)
   have wk := regY.isCardinal.1.transitive κ κα ω wκ
-  obtain_dep ⟨_,S',full⟩ := fillₛ ic_regular_model_l via [wk]
-  obtain_dep ⟨_,target⟩ := full.source.code
-  obtain_dep ⟨_,eq⟩ := smem_unique_l I Z.1 target my
+  haveₛ⟨_,S',full⟩ := ic_regular_model_l via [wk]
+  haveₛ⟨_,target⟩ := full.source.code
+  haveₛ⟨_,eq⟩ := smem_unique_l I Z.1 target my
   subst S'
   have wx := xt N nx ω wN
-  obtain_dep ⟨_,source⟩ := full.source.pull_l Z xt wx mx my ret wx (hw.isOrdinal kp) (fun _ h => h)
+  haveₛ⟨_,source⟩ := full.source.pull_l Z xt wx mx my ret wx (hw.isOrdinal kp) (fun _ h => h)
   chaseₛ as wx₁ : M.mem ω X₁
   have th := theory.map_l I Z hw mx.1 mx₁.1 hi
   have cl := Sc_collection_d.map_l I Z hw collect mx.1 mx₁.1 ex
@@ -107,25 +108,25 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw)
   obtain ⟨_,source₁⟩ := source.successor_l Z mx mx₁ xt₁ hi wx₁ (fun _ h => h)
     (sc_ordinal_small_l Z hw xt₁ mx₁ th wx₁ (hw.isOrdinal kp))
   have kn₁ := rn.ordinal_subset_l Z xt₁ nx₁ k lt
-  obtain_dep ⟨n₁,D₁,mn₁⟩ := smdl_membership_l I Z ⟨k,kn₁⟩
-  obtain_dep ⟨f,cut,elem⟩ := ep_set_restriction_l Z source source₁ mx mx₁ hi mn.1 mn₁.1 nn
+  haveₛ⟨n₁,D₁,mn₁⟩ := smdl_membership_l I Z ⟨k,kn₁⟩
+  haveₛ⟨f,cut,elem⟩ := ep_set_restriction_l Z source source₁ mx mx₁ hi mn.1 mn₁.1 nn
     (ep_set_membership_l Z source source₁ mx mx₁ hi mn mn₁ nn)
   have high : Nm_tail_high_d hZFC ω ℓ c X k u n N := by
     have ⟨L,B,p,F,V₀,g,W,T,A,dW,J,n₀,m₀,c₀,A₀,T₀,c₁,A₁,T₁,h₀,h₁,d₂,Y₂,T₂,j₂,
       b₂,X₂,R₂,i₂,π₂,G₂,c₂,q₂,C₂,Q₂,s₂,frame,_⟩ := copied
-    obtain_dep ⟨β,F₀,H₀,H,K,U₀,j₀,b₀,P,S₀,e,r,k₀,u₀,s,bs,seq,lH,kJ,uJ,ej₀,rj₀,rs₀,base,next,atLimit,good,
+    haveₛ⟨β,F₀,H₀,H,K,U₀,j₀,b₀,P,S₀,e,r,k₀,u₀,s,bs,seq,lH,kJ,uJ,ej₀,rj₀,rs₀,base,next,atLimit,good,
       mP,tP,er,rr,ee,comm,ke,ue,kr,ur,ok,high,_,_,_⟩ :=
-      (fillₛ nm_tail_end_l via [regκ.isCardinal.1, frame])
-    obtain_dep ⟨N₀,hN₀,nN⟩ := ee.1.1.2.2 N nx
+      nm_tail_end_l via [regκ.isCardinal.1, frame]
+    haveₛ⟨N₀,hN₀,nN⟩ := ee.1.1.2.2 N nx
     have vr := (ee.hierarchy_l Z hw xt tP mx mP ke nN).mp rankN
     haveₛ ωe := ee.omega_l via [Z]
     chaseₛ as ωP : M.mem ω P
     have ωN := (ee.member_l I Z hw mx mP ωe nN).mp wN
-    obtain_dep ⟨cN,RN,mN⟩ := smdl_membership_l I Z ⟨ω,ωN⟩
+    haveₛ⟨cN,RN,mN⟩ := smdl_membership_l I Z ⟨ω,ωN⟩
     have thP := theory.map_l I Z hw mx.1 mP.1 ee
-    obtain_dep ⟨_,sourceP⟩ := source.successor_l Z mx mP tP ee ωP (fun _ h => h)
+    haveₛ⟨_,sourceP⟩ := source.successor_l Z mx mP tP ee ωP (fun _ h => h)
       (sc_ordinal_small_l Z hw tP mP thP ωP (hw.isOrdinal kp))
-    obtain_dep ⟨f₀,cut₀,elem₀⟩ := ep_set_restriction_l Z source sourceP mx mP ee mn.1 mN.1 nN
+    haveₛ⟨f₀,cut₀,elem₀⟩ := ep_set_restriction_l Z source sourceP mx mP ee mn.1 mN.1 nN
       (ep_set_membership_l Z source sourceP mx mP ee mn mN nN)
     chaseₛ as vY : M.mem V Y
     have uY := ret.1.1.output_mem_of_pairMember uu
@@ -133,7 +134,7 @@ theoremₛ nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ} (hw)
     let Ug : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨μ,uY⟩
     let Vg : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨V,vY⟩
     have small : Nm_small_fibers_d Dg Ug Vg := by balance [nm_fibers_ground_l Z, Eq.refl, regκ.isCardinal.1]
-    obtain_dep ⟨V',_,vV⟩ := frame.origin.1.1.2.2 V vY
+    haveₛ⟨V',_,vV⟩ := frame.origin.1.1.2.2 V vY
     have nV' := (rs₀ N V').mpr ⟨nx,V,nV,vV⟩
     have pred := nm_tail_predecessors_l Z hw lim regκ.isCardinal.1 my yt frame (Dₛ := Dg) (Uₛ := Ug) (Vₛ := Vg)
       rfl rfl vV small targetTheory kJ uJ ((rj₀ V').mpr ⟨N,nV'⟩) bs seq base next atLimit good ℓ H lH
@@ -168,9 +169,9 @@ theoremₛ ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁
   letₛ B := ⟪ranₛ(a)⟫ via lim.alphabet.function, lim.alphabet.domain with range
   have fa : L.IsSetFunctionFromTo K a w B := ⟨lim.alphabet.function,lim.alphabet.domain,fun j hj =>
     ((lim.alphabet.domain j).mp hj).imp fun x jx => ⟨(range x).mpr ⟨j,jx⟩,jx⟩⟩
-  obtain_dep ⟨s,name⟩ := rp_name_exists_l native lim.clock fa lim.product
-  obtain_dep ⟨B,_,all⟩ := ZF.finite_params_l K native lim.clock (fun i : Fin 3 => [w,q,s].get i)
-  obtain_dep ⟨δ,U,rank,bu⟩ := ZF.v_cover_l K native B
+  haveₛ⟨s,name⟩ := rp_name_exists_l native lim.clock fa lim.product
+  haveₛ⟨B,_,all⟩ := ZF.finite_params_l K native lim.clock (fun i : Fin 3 => [w,q,s].get i)
+  haveₛ⟨δ,U,rank,bu⟩ := ZF.v_cover_l K native B
   have inside x (hx : x ∈ [w,q,s]) : L.mem x U := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
     exact v_transitive_l K rank B bu x ((all x).mpr (by
@@ -183,7 +184,7 @@ theoremₛ ab_tail_reals_l {ω C Y F R₁ R₂ d N R J σ A Q G H c₁ N₁ S₁
   haveₛ newRank := nm_vr_map_l via [lim.omega, lim.model, lim.transitive]
   have tc := lim.theory.map_l Z lim.omega target.1 map
   let h₁ := ZFC.models_zf_l (tc.native_l I Z lim.omega)
-  obtain_dep ⟨e,_,values,_,prod,names,_,gen,reals⟩ := map.old_product_l Z lim.omega lim.model lim.transitive
+  haveₛ⟨e,_,values,_,prod,names,_,gen,reals⟩ := map.old_product_l Z lim.omega lim.model lim.transitive
     target trans native h₁ oldRank u₁ newRank ff
     (fun x hx => fixed x (lim.transitive U.val U.property x hx)) lim.clock inside fa lim.product name generic
   have eq x : (e x).val = x.val := map.1.1.1.2 _ _ _ (values x) (fixed x.val x.property)

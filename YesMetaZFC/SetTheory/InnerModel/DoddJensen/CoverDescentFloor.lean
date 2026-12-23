@@ -49,12 +49,12 @@ theoremₛ full_l :
 theoremₛ no_low_descent_l {α} (ae : M.mem α η) : ¬ Dj_descent_d k ω κ U α := by
   rintro ⟨Y, down, core⟩
   obtain ⟨_, _, he, _⟩ := fillₛ g.full_l via []
-  obtain_dep ⟨_, _, _, _, lim, _, _⟩ := g.slice
+  haveₛ⟨_, _, _, _, lim, _, _⟩ := g.slice
   have im := dj_core_inner_l Z ω
   have le := (g.toLr_map_d.limit_l Z hw g.image).mpr lim
   have la := (KP.kp_limit_image_l l k Subtype.val im.inj im.full (a := a)).mpr le
   have m := g.toLr_map_d
-  obtain_dep ⟨β, ab⟩ := m.value_l (g.trans η (m.src_l g.image) α ae)
+  haveₛ⟨β, ab⟩ := m.value_l (g.trans η (m.src_l g.image) α ae)
   let b : K.Domain := ⟨α, dj_core_ordinal_l Z α (g.height.mem ae)⟩
   obtainₛ o, wo := ⟪ωₛ[K]⟫ via W
   haveₛ eq := KP.kp_omega_image_eq_l via [l, k, im.inj, im.full]

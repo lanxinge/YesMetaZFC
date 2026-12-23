@@ -42,11 +42,11 @@ theoremₛ cl_canonical_cut_row_l {c D R β p} (src : Smem_d I c D R) (tr : M.Tr
   have entry := image_entry_iff_l e ei full (KP.exists_pair K) Z.1
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
   have o := (cl_inside_ordinal_l Z src tr K b).mpr ob
-  obtain_dep ⟨g,gD,gf,read⟩ := cl_canonical_inside_l Z src tr K sep k.property bD pD ob
+  haveₛ⟨g,gD,gf,read⟩ := cl_canonical_inside_l Z src tr K sep k.property bD pD ob
   have bound i θ (it : Rd_entry_d i θ g) : M.mem θ k.val := by
-    obtain_dep ⟨ik,A,S,F,s⟩ := (read i θ).mp it
+    haveₛ⟨ik,A,S,F,s⟩ := (read i θ).mp it
     let a : L.Domain := ⟨i,tr k.val k.property i ik⟩
-    obtain_dep ⟨A',S',θ',F',s'⟩ := cl_slice_exists_l K sep (i := a) (p := p₀) o
+    haveₛ⟨A',S',θ',F',s'⟩ := cl_slice_exists_l K sep (i := a) (p := p₀) o
     have u := cl_slice_hartogs_l K ow o hk ((mem a k).mpr ik)
       (fun x y z xy xz => ei ((fn0_function_l (ZF.modelsKP Z) fp).1.2 x.val y.val z.val
         ((entry x y p₀).mp xy) ((entry x z p₀).mp xz))) s'

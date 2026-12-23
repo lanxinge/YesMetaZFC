@@ -30,7 +30,7 @@ def Ew_evaluates_d (d ζ J j D e f : M.Domain) : Prop :=
 
 include Z in
 theoremₛ Ew_diagram_d.evaluate_l
-    (raw : Ew_raw_d ω d ζ X F G R) (dg : M.MemberSubset D G)
+    (raw : Ew_raw_d ω d ζ X X F G R) (dg : M.MemberSubset D G)
     (diagram : Ew_diagram_d d ζ X P Y Q J D e) (names : Ew_represents_d J j D)
     (m : Ra_fin_map_d k U B Y Q j) (card : Ra_cards_d U Y j) :
     ∃ f, Ra_fin_map_d k U B X P f ∧ Ra_cards_d U X f ∧ Ew_evaluates_d d ζ J j D e f := by
@@ -43,13 +43,13 @@ theoremₛ Ew_diagram_d.evaluate_l
     rd_entry0_sat_l(p,y,J) ∧ Ew_value_d(d,ζ,p,e,z)⟫ using I
   case total =>
     intro x xu
-    obtain_dep ⟨y,_,xy⟩ := m.inject.1.2.2 x xu
-    obtain_dep ⟨p,pd,py⟩ := names xy
-    obtain_dep ⟨z,_,pz,_⟩ := (node pd).value_l k diagram.1
+    haveₛ⟨y,_,xy⟩ := m.inject.1.2.2 x xu
+    haveₛ⟨p,pd,py⟩ := names xy
+    haveₛ⟨z,_,pz,_⟩ := (node pd).value_l k diagram.1
     balance via []
   case bound =>
     rintro x z _ ⟨_,_,p,pd,_,pz⟩
-    obtain_dep ⟨y,yx,_,eq⟩ := (node pd).value_l k diagram.1
+    haveₛ⟨y,yx,_,eq⟩ := (node pd).value_l k diagram.1
     balance [eq]
   case unique =>
     rintro x _ u v ⟨a,xa,p,pd,pa,pu⟩ ⟨b,xb,q,qd,qb,qv⟩
@@ -58,16 +58,16 @@ theoremₛ Ew_diagram_d.evaluate_l
     intro x y p z xy pd py
     refine ⟨?_,fun pz => (read x z).mpr ⟨m.inject.1.input_mem_of_pairMember xy,y,xy,p,pd,py,pz⟩⟩
     intro xz
-    obtain_dep ⟨v,_,pv,_⟩ := (node pd).value_l k diagram.1
+    haveₛ⟨v,_,pv,_⟩ := (node pd).value_l k diagram.1
     have xv := (read x v).mpr ⟨m.inject.1.input_mem_of_pairMember xy,y,xy,p,pd,py,pv⟩
     exact fn.1.2 x v z xv xz ▸ pv
   have get {x z} (xz : Rd_entry_d x z f) := ((read x z).mp xz).2
   have proof := ra_record_map_l k (P := P) (Q := B) fn (by
     intro x y z t u v w h xu yv zw th
-    obtain_dep ⟨a,xa,p,pd,pa,pu⟩ := get xu
-    obtain_dep ⟨b,yb,q,qd,qb,qv⟩ := get yv
-    obtain_dep ⟨c,zc,r,rd,rc,rw⟩ := get zw
-    obtain_dep ⟨i,ti,s,sd,si,sh⟩ := get th
+    haveₛ⟨a,xa,p,pd,pa,pu⟩ := get xu
+    haveₛ⟨b,yb,q,qd,qb,qv⟩ := get yv
+    haveₛ⟨c,zc,r,rd,rc,rw⟩ := get zw
+    haveₛ⟨i,ti,s,sd,si,sh⟩ := get th
     exact (m.record_l k card xa yb zc ti).trans_l
       (diagram.2 p q r s pd qd rd sd a b c i pa qb rc si u v w h pu qv rw sh))
   balance [proof.1, proof.2]

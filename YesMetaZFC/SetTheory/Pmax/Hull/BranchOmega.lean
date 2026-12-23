@@ -97,7 +97,7 @@ theoremₛ mh_collapse_functions_l {ω χ cf C K c R N d S j κ κ' D}
   intro f fN fn
   chaseₛ [map.1] at f as ⟨g,_,fg⟩
   have gf := (map.function_l Z hw trN trK src dst kk cd fg).mp (fn0_of_function_l (ZF.modelsKP Z) fn)
-  obtain_dep ⟨_,cof⟩ := hc.hasCofinalSequence
+  haveₛ⟨_,cof⟩ := hc.hasCofinalSequence
   have kC := ZF.h_ordinal_l I Z cof.1 hC kχ
   obtainₛ i, ii := ⟪idₛ(κ)⟫ using I
   have gC := mh_cofinal_function_l CM hw hc wχ kχ kc hC kC ⟨i,ii.1⟩

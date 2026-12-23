@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Borel.Relabel
 import YesMetaZFC.SetTheory.Collapse.RelationEvaluationExistence
 import YesMetaZFC.Tactic.DSL.SetTheory.Predicate
+open scoped YesMetaZFC.Tactic.Slim
 
 /-! # 基本柱集的规范单节点码
 
@@ -25,8 +26,8 @@ theoremₛ bbasic_exists_l (hKP : M.Models KP) (s : M.Domain) : ∃ c, Bbasic_d 
   balance via []
 
 theoremₛ bbasic_unique_l (hE : Extensional M) {s c d} (h : Bbasic_d I s c) (k : Bbasic_d I s d) : c = d := by
-  obtain_dep ⟨z, T, p, F, hz, hT, hp, hF, hc⟩ := h
-  obtain_dep ⟨z', T', p', F', hz', hT', hp', hF', hd⟩ := k
+  haveₛ⟨z, T, p, F, hz, hT, hp, hF, hc⟩ := h
+  haveₛ⟨z', T', p', F', hz', hT', hp', hF', hd⟩ := k
   have e := hE.eq_of_same_members z z' (fun x => iff_of_false (hz x) (hz' x))
   subst z'
   have e := hT.eq hE hT'
@@ -40,8 +41,8 @@ theoremₛ bbasic_unique_l (hE : Extensional M) {s c d} (h : Bbasic_d I s c) (k 
 theoremₛ bbasic_correct_l (hZF : M.Models ZF) {ω A S s c} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hs : M.mem s S) (h) :
     Bcode_d I ω A S c ∧ ∀ x, Bsat_d I ω A S c x ↔ M.MemberSubset s x := by
-  obtain_dep ⟨z, T, p, F, hz, hT, hp, hF, hc⟩ := h
-  obtain_dep ⟨e, he, heω⟩ := hω.1.1
+  haveₛ⟨z, T, p, F, hz, hT, hp, hF, hc⟩ := h
+  haveₛ⟨e, he, heω⟩ := hω.1.1
   have e := hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))
   have hzA := (hA z).mpr ⟨z, e ▸ heω, ds_empty_fun_l I hz⟩
   have noedge a b : ¬ Rd_entry_d a b z := fun ⟨q, _, hq⟩ => hz q hq
@@ -63,11 +64,11 @@ theoremₛ bbasic_correct_l (hZF : M.Models ZF) {ω A S s c} (hω : M.IsOmega ω
     · apply (hT t).mpr
       exact hZF.1.eq_of_same_members t z (fun q => iff_of_false (fun hq => hz q ((hT a).mp ha ▸ hta q hq)) (hz q))
     · intro a b hab
-      obtain_dep ⟨ea, eb⟩ := (label a b).mp hab
+      haveₛ⟨ea, eb⟩ := (label a b).mp hab
       subst a b
       exact ⟨(hT z).mpr rfl, hs, hz z, fun b _ => noedge b z⟩
   refine ⟨⟨T, z, z, F, hc, ht⟩, fun x => ?_⟩
-  obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF hw z F x
+  haveₛ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF hw z F x
   exact (bsat_root_l I hZF hc ht hv hz).trans
     (bsem_leaf_l I hv funF ((hT z).mpr rfl) (hz z) ((label z s).mpr ⟨rfl, rfl⟩))
 
@@ -91,8 +92,8 @@ set_predicate Bsup_d / bsup_m (ω H c) in M using I :=
   ⟪∃ x1, Formula.satisfies_isEmpty_iff(x1) ∧ Bjoin_d(ω, x1, H, x1, c)⟫
 
 theoremₛ bsup_unique_l (hE : Extensional M) {ω H c d} (h : Bsup_d I ω H c) (k : Bsup_d I ω H d) : c = d := by
-  obtain_dep ⟨z, hz, h⟩ := h
-  obtain_dep ⟨w, hw, k⟩ := k
+  haveₛ⟨z, hz, h⟩ := h
+  haveₛ⟨w, hw, k⟩ := k
   have e := hE.eq_of_same_members w z (fun x => iff_of_false (hw x) (hz x))
   subst w
   balance [bjoin_unique_l]
@@ -100,8 +101,8 @@ theoremₛ bsup_exists_l (hZF : M.Models ZF) {ω A S H} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hH : Bfam_d I ω A S H) :
     ∃ c, Bsup_d I ω H c ∧ Bcode_d I ω A S c ∧ ∀ x,
       Bsat_d I ω A S c x ↔ ∃ i d, M.PairMember I i d H ∧ Bsat_d I ω A S d x := by
-  obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-  obtain_dep ⟨c, hc, ht, hv⟩ := bjoin_exists_l I hZF hω hA hz hzω hH (E := z) (fun h => (hz z h).elim)
+  haveₛ⟨z, hz, hzω⟩ := hω.1.1
+  haveₛ⟨c, hc, ht, hv⟩ := bjoin_exists_l I hZF hω hA hz hzω hH (E := z) (fun h => (hz z h).elim)
   exact ⟨c, ⟨z, hz, hc⟩, ht, fun x => by
     simpa only [hz z, false_and, not_false_eq_true, true_and, false_or] using hv x⟩
 
@@ -117,49 +118,49 @@ theoremₛ bdual_exists_l (hZF) .. (hω hA hH) :
       (∃ i d, M.PairMember I i d G ∧ Bsat_d I ω A S d x) ↔
         ¬ ∀ i c, M.PairMember I i c H → Bsat_d I ω A S c x := by
   classical
-  obtain_dep ⟨D, _, hD⟩ := family_domain_l I hZF (fun i c hc => (hH.2 i c hc).1)
+  haveₛ⟨D, _, hD⟩ := family_domain_l I hZF (fun i c hc => (hH.2 i c hc).1)
   obtainₛ C, hC, G, hg, eg := ⟪i ∈ D ↦ d | ∃ c, ⟨i, c⟩[_] ∈ H ∧ Bneg_d(ω, c, d)⟫ using I
   case total =>
     exact fun i hi => ((hD i).mp hi).elim fun c hc => (bneg_exists_l I hZF hω hA (hH.2 i c hc).2).imp
       fun d hd => ⟨c, hc, hd.1⟩
   case unique =>
     intro i _ c d hc hd
-    obtain_dep ⟨a, ha, hc⟩ := hc
-    obtain_dep ⟨b, hb, hd⟩ := hd
+    haveₛ⟨a, ha, hc⟩ := hc
+    haveₛ⟨b, hb, hd⟩ := hd
     exact bneg_unique_l I hZF.1 hc (hH.1.2 i b a hb ha ▸ hd)
   have dual : Bdual_d I ω H G := ⟨hg.1.1, fun i d => (eg i d).trans ⟨And.right, fun h => ⟨(hD i).mpr (h.imp fun _ h => h.1), h⟩⟩⟩
   have value i d (hd : M.PairMember I i d G) : ∃ c, M.PairMember I i c H ∧ Bcode_d I ω A S d ∧
       ∀ x, Bsat_d I ω A S d x ↔ ¬ Bsat_d I ω A S c x := by
-    obtain_dep ⟨c, hc, hn⟩ := (dual.2 i d).mp hd
-    obtain_dep ⟨e, he, he', hev⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
+    haveₛ⟨c, hc, hn⟩ := (dual.2 i d).mp hd
+    haveₛ⟨e, he, he', hev⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
     exact ⟨c, hc, bneg_unique_l I hZF.1 he hn ▸ he', bneg_unique_l I hZF.1 he hn ▸ hev⟩
   refine ⟨G, dual, ⟨hg.1, fun i d hd => (value i d hd).elim fun c hc => ⟨(hH.2 i c hc.1).1, hc.2.1⟩⟩, fun x => ?_⟩
   constructor
   · rintro ⟨i, d, hd, hx⟩ hall
-    obtain_dep ⟨c, hc, _, hv⟩ := value i d hd
+    haveₛ⟨c, hc, _, hv⟩ := value i d hd
     exact (hv x).mp hx (hall i c hc)
   · intro hn
-    obtain_dep ⟨i, c, hc, hx⟩ : ∃ i c, M.PairMember I i c H ∧ ¬ Bsat_d I ω A S c x := by
+    obtain ⟨i, c, hc, hx⟩ : ∃ i c, M.PairMember I i c H ∧ ¬ Bsat_d I ω A S c x := by
       exact Classical.byContradiction (fun h => hn (fun i c hc =>
         Classical.byContradiction (fun hx => h ⟨i, c, hc, hx⟩)))
-    obtain_dep ⟨d, hd, _, hv⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
+    haveₛ⟨d, hd, _, hv⟩ := bneg_exists_l I hZF hω hA (hH.2 i c hc).2
     balance [dual.2]
 
 set_predicate Binf_d / binf_m (ω H c) in M using I :=
   ⟪∃ G u, Bdual_d(ω, H, G) ∧ Bsup_d(ω, G, u) ∧ Bneg_d(ω, u, c)⟫
 
 theoremₛ binf_unique_l (hE) {ω H c d} (h : Binf_d I ω H c) (k : Binf_d I ω H d) : c = d := by
-  obtain_dep ⟨G, u, hg, hu, hc⟩ := h
-  obtain_dep ⟨F, v, hf, hv, hd⟩ := k
+  haveₛ⟨G, u, hg, hu, hc⟩ := h
+  haveₛ⟨F, v, hf, hv, hd⟩ := k
   have e := bdual_unique_l I hE hf hg
   subst F
   exact bneg_unique_l I hE hc (bsup_unique_l I hE hv hu ▸ hd)
 theoremₛ binf_exists_l (hZF) .. (hω hA hH) :
     ∃ c, Binf_d I ω H c ∧ Bcode_d I ω A S c ∧ ∀ x,
       Bsat_d I ω A S c x ↔ ∀ i d, M.PairMember I i d H → Bsat_d I ω A S d x := by
-  obtain_dep ⟨G, hg, hf, hv⟩ := bdual_exists_l I hZF hω hA hH
-  obtain_dep ⟨u, hu, hf, uv⟩ := bsup_exists_l I hZF hω hA hf
-  obtain_dep ⟨c, hc, hf, cv⟩ := bneg_exists_l I hZF hω hA hf
+  haveₛ⟨G, hg, hf, hv⟩ := bdual_exists_l I hZF hω hA hH
+  haveₛ⟨u, hu, hf, uv⟩ := bsup_exists_l I hZF hω hA hf
+  haveₛ⟨c, hc, hf, cv⟩ := bneg_exists_l I hZF hω hA hf
   exact ⟨c, ⟨G, u, hg, hu, hc⟩, hf, fun x => (cv x).trans
     ((not_congr ((uv x).trans (hv x))).trans Classical.not_not)⟩
 
@@ -195,29 +196,29 @@ theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
   have pair i c : M.PairMember I i c H ↔ ∃ s, M.mem s S ∧ M.PairMember I s i J ∧ Bcover_d B U s ∧ Bbasic_d I s c := by
     refine (he i c).trans
       ⟨fun h => h.2.2, fun h => ?_⟩
-    obtain_dep ⟨s, hs, hi, hu, hc⟩ := h
+    haveₛ⟨s, hs, hi, hu, hc⟩ := h
     exact_pack ⟨(hW i).mpr (Or.inl (by chaseₛ)),
       (hW c).mpr (Or.inr ((hC c).mpr ⟨s, hs, hc⟩)), s, hs, hi, hu, hc⟩
   have family : Bfam_d I ω A S H := by
     refine ⟨⟨hH.1, ?_⟩, ?_⟩
     · intro i c d hc hd
-      obtain_dep ⟨s, _, hi, _, hc⟩ := (pair i c).mp hc
-      obtain_dep ⟨t, _, hj, _, hd⟩ := (pair i d).mp hd
+      haveₛ⟨s, _, hi, _, hc⟩ := (pair i c).mp hc
+      haveₛ⟨t, _, hj, _, hd⟩ := (pair i d).mp hd
       have e := hJ.2 s t i hi hj
       exact bbasic_unique_l I hZF.1 hc (e.symm ▸ hd)
     · intro i c hc
-      obtain_dep ⟨s, hs, hi, _, hc⟩ := (pair i c).mp hc
+      haveₛ⟨s, hs, hi, _, hc⟩ := (pair i c).mp hc
       exact ⟨by chaseₛ, (fillₛ bbasic_correct_l via []).1⟩
-  obtain_dep ⟨c, hc, hv⟩ := fillₛ bcode_union_l via []
+  haveₛ⟨c, hc, hv⟩ := bcode_union_l via []
   refine ⟨c, hc, fun x => ⟨fun hx => ⟨ho.1 x hx, ?_⟩, ?_⟩⟩
-  · obtain_dep ⟨s, hs, hsx, hu⟩ := ho.2 x hx
+  · haveₛ⟨s, hs, hsx, hu⟩ := ho.2 x hx
     obtainₛ d from bbasic_exists_l I (ZF.modelsKP hZF) s
     chaseₛ [hJ] at s as ⟨i, _, hi⟩
     exact (hv x).mpr ⟨i, d, (pair i d).mpr ⟨s, hs, hi, hu, hd⟩,
       ((fillₛ bbasic_correct_l via []).2 x).mpr hsx⟩
   · rintro ⟨hxB, hx⟩
-    obtain_dep ⟨i, d, hi, hx⟩ := (hv x).mp hx
-    obtain_dep ⟨s, hs, _, hu, hd⟩ := (pair i d).mp hi
+    haveₛ⟨i, d, hi, hx⟩ := (hv x).mp hx
+    haveₛ⟨s, hs, _, hu, hd⟩ := (pair i d).mp hi
     balance [hu, (((fillₛ bbasic_correct_l via []).2 x).mp hx)]
 
 set_predicate Borel_d / borel_m (ω A S B K) in M using I :=
@@ -226,8 +227,8 @@ set_predicate Borel_d / borel_m (ω A S B K) in M using I :=
 /-- 取补直接作用于码，返回实际相对补集。 -/
 theoremₛ borel_compl_l (hZF) {ω A S B K} (hω hA) (hK : Borel_d I ω A S B K) :
     ∃ L, (∀ x, M.mem x L ↔ M.mem x B ∧ ¬ M.mem x K) ∧ Borel_d I ω A S B L := by
-  obtain_dep ⟨c, hc, hK⟩ := hK
-  obtain_dep ⟨d, hd, hv⟩ := bcode_compl_l I hZF hω hA hc
+  haveₛ⟨c, hc, hK⟩ := hK
+  haveₛ⟨d, hd, hv⟩ := bcode_compl_l I hZF hω hA hc
   letₛ L := ⟪z ∈ B | z ∉ K⟫
   refine ⟨L, hL, d, hd, fun x => (hL x).trans (and_congr_right fun hx => ?_)⟩
   exact (not_congr ((hK x).trans ⟨And.right, fun h => ⟨hx, h⟩⟩)).trans (hv x).symm
@@ -235,9 +236,9 @@ theoremₛ borel_compl_l (hZF) {ω A S B K} (hω hA) (hK : Borel_d I ω A S B K)
 theoremₛ tree_body_borel_l (hZF) {ω A S B T K} (hω hA hs) (hK : Body_d S B T K) :
     Borel_d I ω A S B K := by
   classical
-  obtain_dep ⟨U, hU, ho⟩ := tree_body_closed_l (M := M) (ZF.modelsKP hZF) hK
-  obtain_dep ⟨c, hc, hv⟩ := fillₛ bcode_open_l via []
-  obtain_dep ⟨d, hd, he⟩ := bcode_compl_l I hZF hω hA hc
+  haveₛ⟨U, hU, ho⟩ := tree_body_closed_l (M := M) (ZF.modelsKP hZF) hK
+  haveₛ⟨c, hc, hv⟩ := bcode_open_l via []
+  haveₛ⟨d, hd, he⟩ := bcode_compl_l I hZF hω hA hc
   refine ⟨d, hd, fun x => ⟨?_, ?_⟩⟩
   · intro hx
     refine ⟨((hK x).mp hx).1, (he x).mpr (fun hn => ?_)⟩
@@ -266,15 +267,15 @@ theoremₛ borel_collection_l (hZF : M.Models ZF) (ω A S B : M.Domain) :
   letₛ C := ⟪K ∈ (𝒫(B) as P) | Borel_d(ω, A, S, B, K)⟫ using I
   refine ⟨C, fun K => (hC K).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
-  obtain_dep ⟨c, _, hk⟩ := h
+  haveₛ⟨c, _, hk⟩ := h
   exact (hP K).mpr (fun x hx => ((hk x).mp hx).1)
 
 /-- 同一码限制到内部子空间，解释恰为原解释与子空间的交。 -/
 theoremₛ borel_restrict_l (hZF) {ω A S B D K} (hD : M.MemberSubset D B)
     (hK : Borel_d I ω A S B K) :
     ∃ L, Borel_d I ω A S D L ∧ ∀ x, M.mem x L ↔ M.mem x D ∧ M.mem x K := by
-  obtain_dep ⟨c, hc, hK⟩ := hK
-  obtain_dep ⟨L, hL, _⟩ := bden_exists_unique_l I hZF ω A S D c
+  haveₛ⟨c, hc, hK⟩ := hK
+  haveₛ⟨L, hL, _⟩ := bden_exists_unique_l I hZF ω A S D c
   exact ⟨L, ⟨c, hc, hL⟩, fun x => (hL x).trans (and_congr_right fun hx =>
     ((hK x).trans ⟨And.right, fun h => ⟨hD x hx, h⟩⟩).symm)⟩
 
@@ -285,7 +286,7 @@ theoremₛ baire_cantor_borel_l (hZF) : ∃ ω D B C A S,
     (∀ U, Open_d S C U → Borel_d I ω A S C U) ∧
     (∀ T, ∃ K, Body_d A B T K ∧ Borel_d I ω A A B K) ∧
     (∀ T, ∃ K, Body_d S C T K ∧ Borel_d I ω A S C K) := by
-  obtain_dep ⟨ω, D, B, C, A, S, hB, hD, hC, hA, ha, hS, hs⟩ := ds_spaces_l I hZF
+  haveₛ⟨ω, D, B, C, A, S, hB, hD, hC, hA, ha, hS, hs⟩ := ds_spaces_l I hZF
   have body {P Y} (hp : M.CardinalLessOrEqual I P ω) (T : M.Domain) :
       ∃ K, Body_d P Y T K ∧ Borel_d I ω A P Y K := by
     obtainₛ K from tree_body_exists_l (ZF.modelsKP hZF) P Y T
@@ -313,14 +314,14 @@ theoremₛ bcode_universe_l (hZF : M.Models ZF) (ω A S : M.Domain) :
   letₛ C := ⟪c ∈ (P × (Q × (P × W as U) as L) as K) | Bcode_d(ω, A, S, c)⟫ using I
   refine ⟨C, fun c => (hC c).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
-  obtain_dep ⟨T, R, N, F, ⟨p, q, hc, hp, hq⟩, ht⟩ := h
+  haveₛ⟨T, R, N, F, ⟨p, q, hc, hp, hq⟩, ht⟩ := h
   have hR : M.mem R Q := (hQ R).mpr (fun r hr => by
-    obtain_dep ⟨b, a, hb⟩ := ht.edges.1 r hr
+    haveₛ⟨b, a, hb⟩ := ht.edges.1 r hr
     have ha := (ht.edges.2 a b).mp ⟨r, hb, hr⟩
     exact (hD r).mpr ⟨b, ht.tree.1 b ha.2.1, a, ht.tree.1 a ha.1, hb⟩)
   have hN : M.mem N P := (hP N).mpr (fun a ha => ht.tree.1 a (ht.neg_sub a ha))
   have hF : M.mem F W := (hW F).mpr (fun r hr => by
-    obtain_dep ⟨a, s, ha⟩ := ht.leaf_fn.1 r hr
+    haveₛ⟨a, s, ha⟩ := ht.leaf_fn.1 r hr
     have hh := ht.leaf a s ⟨r, ha, hr⟩
     exact (hV r).mpr ⟨a, ht.tree.1 a hh.1, s, hh.2.1, ha⟩)
   exact (hK c).mpr ⟨T, (hP T).mpr ht.tree.1, p,
@@ -333,7 +334,7 @@ theoremₛ bf_defined_l (hZF) {ω A S} {n} (φ : BinarySchema n) (ρ : Env M n)
     ∃ H, Bfam_d I ω A S H ∧ ∀ i c, M.PairMember I i c H ↔ φ.denote ρ i c := by
   obtainₛ C from bcode_universe_l I hZF ω A S
   letₛ V := ⟪ω ∪ C⟫
-  obtain_dep ⟨H, hh, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ V
+  haveₛ⟨H, hh, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ V
   have pair i c : M.PairMember I i c H ↔ φ.denote ρ i c := (he i c).trans
     ⟨fun h => h.2.2, fun h => ⟨(hV i).mpr (Or.inl (bound i c h).1),
       (hV c).mpr (Or.inr ((hC c).mpr (bound i c h).2)), h⟩⟩

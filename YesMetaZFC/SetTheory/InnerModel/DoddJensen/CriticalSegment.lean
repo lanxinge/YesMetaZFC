@@ -25,13 +25,13 @@ theoremₛ Dj_iterable_d.critical_core_l {a p} (hw : M.IsOmega ω)
       Dj_iterable_d k κ Y V ∧ Ra_generated_d k ω V Y κ u := by
   have st := it.stage_l Z
   have tx := ja_value_trans_l K lx
-  obtain_dep ⟨c, A, R, src⟩ := dj_stage_model_exists_l Z st
+  haveₛ⟨c, A, R, src⟩ := dj_stage_model_exists_l Z st
   have lev := ja_value_trace_l K oa lx src.1
-  obtain_dep ⟨H, Y, V, f, b, core⟩ := ra_c1_exists_l Z hw oa lev src.2 st.ordinal.transitive
+  haveₛ⟨H, Y, V, f, b, core⟩ := ra_c1_exists_l Z hw oa lev src.2 st.ordinal.transitive
     (tx κ st.index) px
   obtain ⟨ob, ly, ba⟩ := core.level
-  obtain_dep ⟨u, d, S, β, L, T, sy, m, up, seed, oβ, order, hull⟩ := core.generated_l Z hw oa lev src.2
-  obtain_dep ⟨γ, dst, gk⟩ := fillₛ st.pullback_l via []
+  haveₛ⟨u, d, S, β, L, T, sy, m, up, seed, oβ, order, hull⟩ := core.generated_l Z hw oa lev src.2
+  haveₛ⟨γ, dst, gk⟩ := st.pullback_l via []
   have g := m.s0_l I
   have ty := ja_value_trans_l K ly
   have kg : M.MemberSubset κ γ := fun i ik => (g.mem_l k sy src.2 (core.fixed i ik) gk).mpr ik
@@ -67,9 +67,9 @@ theoremₛ Dj_iterable_d.critical_segment_l {a Q p} (hw it oa lx)
     (small : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
     ∃ b Y V, M.IsOrdinal b ∧ M.MemberSubset b a ∧ Ja_value_d U b Y ∧ Ra_cut_d U Y V ∧
       M.mem κ Y ∧ M.mem p Y ∧ Dj_core_d k ω Y ∧ Dj_core_d k ω V ∧ Ra_generated_d k ω U Y κ p := by
-  obtain_dep ⟨A, H, Y, V, f, b, u, _, core, gk, up, level, cut, inner, W, β, L, T, tr, oβ, order,
+  haveₛ⟨A, H, Y, V, f, b, u, _, core, gk, up, level, cut, inner, W, β, L, T, tr, oβ, order,
     seed, hull⟩ := it.critical_core_l Z hw oa lx px
-  obtain_dep ⟨_, _, _, _, sy, sx, m⟩ := core.embedding
+  haveₛ⟨_, _, _, _, sy, sx, m⟩ := core.embedding
   have vv : Ra_cut_d V Y V := ⟨fun x hx => ⟨sy.2.1 x hx, hx⟩, fun _ _ hx => hx⟩
   obtain rfl := ra_cut_unique_l Z.1 vv tr
   have g := m.s0_l I
@@ -78,7 +78,7 @@ theoremₛ Dj_iterable_d.critical_segment_l {a Q p} (hw it oa lx)
   have pu : u = p := small.elim (fun pk => g.low_subset_l Z sy sx ty tx core.fixed gk up (.inr pk))
     (g.low_relation_l Z sy sx ty tx core.fixed (ja_value_closed_l K core.level.1 level).1 sq up)
   subst u
-  obtain_dep ⟨s, mouse, base, trace⟩ := inner.critical_hull_l Z hw sy.2.1 oβ order seed hull
+  haveₛ⟨s, mouse, base, trace⟩ := inner.critical_hull_l Z hw sy.2.1 oβ order seed hull
   exact ⟨b, Y, V, core.level.1, core.level.2.2, level, cut, (inner.stage_l Z).index,
     g.inject.1.input_mem_of_pairMember up, dj_core_of_single_l Z (.inr ⟨s, mouse, base⟩),
     dj_core_of_single_l Z (.inr ⟨s, mouse, trace⟩), V, β, L, T, cut, oβ, order, seed, hull⟩
